@@ -1,0 +1,105 @@
+#include "grafica/caratteri.hpp"
+
+#include <fstream>
+#include <iterator>
+#include <stdexcept>
+
+#include "grafica/tela.hpp"
+
+namespace prizrak {
+
+std::vector<char32_t> decodifica_utf8(std::string_view s) {
+    std::vector<char32_t> out;
+    for (std::size_t i = 0; i < s.size();) {
+        const auto b = static_cast<unsigned char>(s[i]);
+        int n = b < 0x80 ? 0 : (b >> 5) == 0x6 ? 1 : (b >> 4) == 0xe ? 2 : (b >> 3) == 0x1e ? 3 : -1;
+        if (n < 0 || i + static_cast<std::size_t>(n) >= s.size() + (n == 0 ? 1 : 0)) {   // byte non valido: «?»
+            out.push_back(U'?');
+            ++i;
+            continue;
+        }
+        char32_t c = n == 0 ? b : static_cast<char32_t>(b & (0x3f >> n));
+        for (int k = 1; k <= n; ++k) c = (c << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3f);
+        out.push_back(c);
+        i += static_cast<std::size_t>(n) + 1;
+    }
+    return out;
+}
+
+Carattere Carattere::carica(const std::string& percorso) {
+    std::ifstream f(percorso, std::ios::binary);
+    if (!f) throw std::runtime_error("impossibile aprire " + percorso);
+    const std::vector<std::uint8_t> b{std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>()};
+    std::size_t p = 0;
+    auto serve = [&](std::size_t n) {
+        if (p + n > b.size()) throw std::runtime_error(percorso + ": file troncato");
+    };
+    serve(11);
+    if (b[0] != 'F' || b[1] != 'N' || b[2] != 'T' || b[3] != '2') throw std::runtime_error(percorso + ": non è FNT2");
+    Carattere c;
+    c.altezza_ = b[4];
+    c.interlinea_ = b[5];
+    c.spazio_ = b[6];
+    c.spaziatura_ = b[7];
+    c.monospazio_ = b[8];
+    const int n = b[9] | (b[10] << 8);
+    p = 11;
+    for (int i = 0; i < n; ++i) {
+        serve(7);
+        const char32_t cp = static_cast<char32_t>(b[p] | (b[p + 1] << 8) | (b[p + 2] << 16) | (b[p + 3] << 24));
+        Glifo g;
+        g.w = b[p + 4];
+        g.h = b[p + 5];
+        g.riga = static_cast<std::int8_t>(b[p + 6]);
+        p += 7;
+        const std::size_t byte = static_cast<std::size_t>((g.w + 7) / 8) * static_cast<std::size_t>(g.h);
+        serve(byte);
+        g.bit.assign(b.begin() + static_cast<std::ptrdiff_t>(p), b.begin() + static_cast<std::ptrdiff_t>(p + byte));
+        p += byte;
+        c.glifi_.emplace(cp, std::move(g));
+    }
+    return c;
+}
+
+const Carattere::Glifo* Carattere::glifo(char32_t c) const {
+    if (const auto it = glifi_.find(c); it != glifi_.end()) return &it->second;
+    if (const auto it = glifi_.find(U'?'); it != glifi_.end()) return &it->second;
+    return nullptr;
+}
+
+int Carattere::avanzamento(char32_t c) const {
+    if (c == U' ') return monospazio_ ? monospazio_ : spazio_;
+    if (monospazio_) return monospazio_;
+    const Glifo* g = glifo(c);
+    return g ? g->w + spaziatura_ : spazio_;
+}
+
+int Carattere::misura(std::string_view testo) const {
+    int w = 0;
+    for (const char32_t c : decodifica_utf8(testo)) w += avanzamento(c);
+    return testo.empty() || monospazio_ ? w : w - spaziatura_;
+}
+
+int Carattere::disegna(Tela& t, int x, int y, std::string_view testo, std::uint8_t colore, Allinea a,
+                       std::optional<std::uint8_t> ombra) const {
+    if (a == Allinea::destra) x -= misura(testo);
+    else if (a == Allinea::centro) x -= misura(testo) / 2;
+    for (const char32_t c : decodifica_utf8(testo)) {
+        if (c != U' ') {
+            if (const Glifo* g = glifo(c)) {
+                const int dx = monospazio_ ? (monospazio_ - g->w) / 2 : 0;
+                for (int pass = ombra ? 0 : 1; pass < 2; ++pass) {
+                    const int o = pass == 0 ? 1 : 0;
+                    const std::uint8_t col = pass == 0 ? *ombra : colore;
+                    for (int yy = 0; yy < g->h; ++yy)
+                        for (int xx = 0; xx < g->w; ++xx)
+                            if (g->acceso(xx, yy)) t.pixel(x + dx + xx + o, y + g->riga + yy + o, col);
+                }
+            }
+        }
+        x += avanzamento(c);
+    }
+    return x;
+}
+
+}  // namespace prizrak

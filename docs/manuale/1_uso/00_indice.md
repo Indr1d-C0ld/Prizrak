@@ -1,0 +1,21 @@
+# Volume 1 — Manuale d'uso: indice
+
+| Cap. | Titolo | Contenuto | Fonti | Stato |
+|---|---|---|---|---|
+| 1 | Introduzione | Che cos'è Prizrak, il lato sovietico, come si legge il manuale, il primo volo guidato | visione §1–2 | da scrivere |
+| 2 | [Il cockpit](02_cockpit.md) | Viste, pannelli, strumenti, comandi, ingrandimento delle zone | `docs/03_telaio_cockpit.md`, dossier 02 §5, 10 §4 | scritto (concept) |
+| 3 | Il volo | Decollo da piste semipreparate, bassa quota, autopilota e inseguimento del terreno, atterraggio, emergenze | dossier 09 | da scrivere |
+| 4 | Navigazione | Inerziale e deriva, FIX, RSBN, la carta, i punti di rotta | dossier 02 §6 | da scrivere |
+| 5 | Firma e stealth | RCS per aspetto e banda, baie, torretta, emissioni, scie, l'indicatore di firma | dossier 01 §7, 06, 07 | da scrivere |
+| 6 | Radar e guerra elettronica | SPO-15, il nostro radar, disturbo, localizzatore, Kh-58 | dossier 02 §3–4, 04, 06 | da scrivere |
+| 7 | [La torretta ottica e laser](07_torretta.md) | TV, bassa luminosità, termico sperimentale, laser, pagine dell'MFD, sequenza d'attacco | `docs/02_concept_torretta_ottica.md` | scritto (concept) |
+| 8 | [La ricognizione](08_ricognizione.md) | Torretta e fotoregistratore, contenitore «Rakurs», fascicolo del bersaglio e confronto in volo, restare non visti, tavolo luminoso, valore dell'informazione | `docs/05_concept_ricognizione.md`, dossier 18 | scritto (concept) |
+| 9 | Le armi | Bombe guidate e libere, missili aria-superficie e aria-aria, cannone, contromisure, carico | dossier 03 | da scrivere |
+| 10 | Il nemico | Come vede e reagisce la difesa aerea NATO, punti deboli | dossier 04, 05 | da scrivere |
+| 11 | Meteo, notte e Luna | Nubi, scie, crossover termico, luce | dossier 07 | da scrivere |
+| 12 | Missioni | Livelli di tensione, briefing, pianificatore, regole d'ingaggio, debriefing | dossier 05, visione §10 | da scrivere |
+| 13 | Carriera e statistiche | Gradi, classi, decorazioni, achievement, statistiche | dossier 05 | da scrivere |
+| 14 | Editor, seme e scambio | Editor a strati, missioni rapide, codice missione e partita, pacchetti | visione §10.8 | da scrivere |
+| 15 | Il replay | Vista divina, linea temporale, riprendere da un istante, scambio | visione §10.4 | da scrivere |
+| App. A | Tasti | Tutti i comandi da tastiera, mouse e joystick | `docs/02_concept_torretta_ottica.md` §4.2, telaio | da scrivere |
+| App. B | Sigle sul cockpit | Ogni scritta dei pannelli e degli MFD | telaio | da scrivere |

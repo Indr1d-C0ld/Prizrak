@@ -1,0 +1,59 @@
+cmake_minimum_required(VERSION 3.25)
+project(prizrak VERSION 0.1.0 LANGUAGES C CXX)
+
+# Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
+#   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
+#   grafica     tela 640x480 a 256 colori indicizzati, palette, colormap, caratteri della guida di stile (senza SDL)
+#   piattaforma finestra, ingressi (tastiere, mouse, joystick, gamepad) e presentazione con SDL3
+#   prizrak     l'eseguibile; prove: i test (doctest)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo)
+endif()
+
+option(PRIZRAK_FINESTRA "Compila la piattaforma SDL3 e l'eseguibile" ON)
+set(PRIZRAK_DATI "${CMAKE_CURRENT_SOURCE_DIR}/../data" CACHE PATH "Cartella dei dati del progetto")
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra> $<$<COMPILE_LANGUAGE:CXX>:-Wpedantic>
+                      $<$<COMPILE_LANGUAGE:CXX>:-Wshadow> $<$<COMPILE_LANGUAGE:CXX>:-Wconversion> $<$<COMPILE_LANGUAGE:CXX>:-Wno-sign-conversion>)
+endif()
+
+add_library(nucleo STATIC
+  nucleo/src/brandeggio.cpp
+  nucleo/src/torretta.cpp)
+target_include_directories(nucleo PUBLIC nucleo/include)
+
+add_library(grafica STATIC
+  grafica/src/tela.cpp
+  grafica/src/palette.cpp
+  grafica/src/caratteri.cpp)
+target_include_directories(grafica PUBLIC grafica/include)
+target_link_libraries(grafica PUBLIC nucleo)
+
+# la scena di prova si disegna anche senza finestra (istantanee per le verifiche)
+add_library(scene STATIC app/banco_prova.cpp)
+target_include_directories(scene PUBLIC app)
+target_link_libraries(scene PUBLIC grafica)
+
+if(PRIZRAK_FINESTRA)
+  find_package(SDL3 3.2 REQUIRED CONFIG COMPONENTS SDL3-shared)
+  add_library(piattaforma STATIC piattaforma/src/finestra.cpp piattaforma/src/ingressi.cpp)
+  target_include_directories(piattaforma PUBLIC piattaforma/include)
+  target_link_libraries(piattaforma PUBLIC scene SDL3::SDL3-shared)   # gli ingressi producono i comandi del banco
+
+  add_executable(prizrak app/main.cpp)
+  target_link_libraries(prizrak PRIVATE piattaforma scene)
+  target_compile_definitions(prizrak PRIVATE PRIZRAK_DATI_PREDEFINITI="${PRIZRAK_DATI}")
+endif()
+
+enable_testing()
+add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp)
+target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
+target_link_libraries(prove PRIVATE scene)
+target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")
+add_test(NAME prove COMMAND prove)

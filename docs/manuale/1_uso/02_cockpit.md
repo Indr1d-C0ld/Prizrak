@@ -1,0 +1,105 @@
+# Capitolo 2 — Il cockpit
+
+*Stato: concept (30/10/2026). Le figure sono le tavole della guida di stile; il gioco non esiste ancora.*
+
+Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
+pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
+sulle console e si guarda quando c'è tempo.
+
+## 2.1 Le viste
+
+| Tasto | Vista | Quando usarla |
+|---|---|---|
+| F1 | **Cockpit frontale**: fuori, HUD, e la fila degli strumenti principali | sempre, è la vista di lavoro |
+| F2 | **Vista alta**: il pannello si abbassa, resta una striscia | bassa quota tra le valli, quando serve vedere fuori |
+| F3 | **Carta a pieno schermo** | pianificare, controllare la rotta, ritrovarsi |
+| F6 | **Sensore a pieno schermo** | cercare e inseguire un bersaglio con la torretta |
+| F7 | **Pannello completo**: lo sguardo in basso | motori, carburante, armamento, carrello, strumenti di riserva |
+| F8 | **Console sinistra** | manette, avviamento, pompe, contromisure, luci, radio |
+| F9 | **Console destra** | navigazione, radar, guerra elettronica, IFF, sensori, elettrico, ossigeno |
+
+*Figure: `tavole/03_cockpit_giorno.png`, `tavole/04_cockpit_notte.png`, `tavole/cockpit/` (F7, F8, F9 di giorno e di
+notte), `tavole/telaio/t2_viste.png` (tutte le viste in scala).*
+
+**Sempre visibili** in ogni vista interna: l'avvisatore SPO-15, la striscia Ekran dei guasti, velocità, quota,
+carburante e arma scelta. Sapete sempre dove andate, chi vi vede e cosa avete armato.
+
+## 2.2 Ingrandire una zona
+
+Ogni zona del cockpit si può ingrandire e usare da ingrandita: un MFD, l'SPO-15, il carburante, una console.
+
+- **Clic col tasto centrale** (o doppio clic) sulla zona: passa a 2×, in una finestra sopra il cockpit.
+- Di nuovo: **pieno schermo**, dove è previsto (gli MFD: a pieno schermo l'MFD destro diventa la vista sensore F6,
+  il sinistro la carta F3).
+- **Esc**: si torna indietro.
+
+Da ingrandita la zona risponde ai clic e ai tasti come nella sua vista. Attenzione: a pieno schermo il mondo esterno
+sparisce, e a 50 metri dal suolo pochi secondi bastano.
+
+## 2.3 La fila principale (vista F1)
+
+Da sinistra a destra, sotto la palpebra con l'Ekran:
+
+1. **Strumenti di volo.** In alto l'orizzonte **KPP** con la convenzione sovietica: il beccheggio si legge su un nastro
+   bianco sopra e nero sotto che sale e scende, ma **in virata ruota la sagoma dell'aereo, non l'orizzonte**; la scala
+   del rollio è in basso. Se venite da simulatori occidentali, i primi voli sembreranno al contrario: in virata a
+   destra la sagoma si inclina a destra e l'orizzonte resta piatto. Sotto, velocità in km/h, quota barometrica in
+   metri, quota radar.
+2. **MFD sinistro, verde**: la carta con rotta, minacce note e bersaglio; navigazione; piano di volo; RCS; radar.
+3. **MFD destro, ambra**: le pagine della torretta (capitolo 7) e del sensore infrarosso.
+4. **Minacce e firma**, su un pannello turchese più vecchio: l'**SPO-15** e l'**indicatore di firma**, che mostra
+   quanto siete visibili, settore per settore, verso i radar che conoscete. Sotto, le spie del radar (emissione),
+   del laser e dell'autopilota.
+
+Tutti gli MFD hanno la stessa grammatica: cinque tasti sopra e cinque sotto, l'etichetta scritta sullo schermo accanto
+al tasto, il tasto PAG sempre in basso a destra.
+
+## 2.4 Il pannello completo (F7)
+
+Sotto la fila principale:
+- **Armamento**: l'interruttore *armamento inserito* sotto coperchio rosso, il selettore delle stazioni, il modo delle
+  baie (automatico, aperte, chiuse).
+- **Carrello**: la leva, tre spie verdi e tre rosse, il paracadute freno, il **getto d'emergenza** a strisce gialle e
+  nere.
+- **Motori**: giri e temperatura dei gas su strumenti a due lancette, numerate 1 e 2 come sui bimotori sovietici;
+  idraulica.
+- **Carburante**: cinque serbatoi (9300 kg in tutto) e la **sequenza automatica**, che li consuma nell'ordine giusto
+  per tenere il baricentro. Se la sequenza si guasta, la spia del baricentro si spegne e l'aereo diventa difficile:
+  ripristinatela a mano dalla console sinistra.
+- **Strumenti di riserva**: orizzonte, velocità, quota, orologio di bordo, bussola.
+
+In basso, la **cloche** con sette tasti: grilletto (cannone e sgancio), aggancio a due scatti, cappello del cursore,
+cappello del compensatore, autopilota fuori, **ritorno all'orizzonte** (riporta l'aereo livellato: usatelo quando vi
+perdete), laser.
+
+## 2.5 Le console
+
+**Console sinistra (F8)**: le **manette** con le posizioni ARR, MIN, MAX e il fermo del postbruciatore, e sei tasti
+(emissione del radar, freno aerodinamico, bengala, chaff, radio, campo della torretta); avviamento; pompe e
+sequenza; contromisure (programma, salva, cartucce rimaste); luci, da tenere spente in missione; la radio R-862.
+
+**Console destra (F9)**: navigazione (punto di rotta, deriva dell'inerziale, FIX); radar (modo, settore, potenza
+ridotta, inseguimento del terreno); guerra elettronica (disturbo, banda del localizzatore, volume e prova dell'SPO-15);
+IFF; alimentazione della torretta, del canale termico e dell'IRST; elettrico; ossigeno; registratore.
+
+## 2.6 Ogni emissione si paga
+
+Il Prizrak è invisibile solo finché tace. Questi interruttori **emettono**, e la NATO può sentirvi:
+
+| Comando | Dove | Cosa emette |
+|---|---|---|
+| Radar | console destra e tasto sulla manetta | il radar di bordo, in banda X |
+| Inseguimento del terreno | console destra, sotto coperchio | il radar dedicato, sempre in avanti |
+| Radioaltimetro | strumenti di volo | verso il basso |
+| IFF | console destra | quando risponde a un'interrogazione |
+| Disturbo | console destra | il ripetitore d'inganno |
+| Radio | console sinistra | in trasmissione |
+
+L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, bassa luminosità, IRST, ricevitori)
+è passivo.
+
+## 2.7 Di notte
+
+Il cockpit è illuminato a luce ultravioletta: pannelli quasi neri, scritte e scale fluorescenti verde-giallo. Display
+e spie si attenuano; l'HUD si regola. La luce rossa diffusa (console sinistra, LUCI) aiuta a leggere ma rovina la
+visione notturna: usatela poco.

@@ -1,0 +1,38 @@
+# Glossario delle sigle
+
+Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
+
+| Sigla | Significato |
+|---|---|
+| **AWACS** | Aereo radar di scoperta e controllo; per la NATO l'E-3, con radar in banda S |
+| **BL** | Bassa luminosità: canale TV a intensificazione d'immagine della torretta |
+| **CEP** | Errore circolare probabile: il raggio entro cui cade metà dei colpi |
+| **CW, CWAR** | Onda continua; radar di scoperta a onda continua della batteria HAWK |
+| **EEI** | Elementi essenziali d'informazione: ciò che il comando chiede di vedere in una ricognizione |
+| **Ekran** | Striscia dei guasti sulla palpebra (Экран, «schermo») |
+| **ELINT** | Ricognizione elettronica: ascolto e localizzazione dei radar altrui |
+| **ESM** | Ricevitori che ascoltano le emissioni radar altrui |
+| **Fascicolo** | Dossier del bersaglio nel briefing: carta, materiale di riferimento, schema, sagome, criteri d'identificazione |
+| **FIX** | Correzione della posizione dell'inerziale su un punto noto |
+| **FKP** | Fotoregistratore di bordo (ФКП): fotografa l'MFD destro a ogni scatto |
+| **GCI** | Guida da terra dei caccia (controllo d'intercettazione) |
+| **GRD** | Risoluzione al suolo: la dimensione più piccola leggibile su un'immagine |
+| **HPI** | Illuminatore della batteria HAWK: segnala che un missile può partire |
+| **HUD** | Visore a testa alta collimato all'infinito |
+| **IADS** | Difesa aerea integrata: radar, comandi, missili e caccia in rete |
+| **IFF** | Identificazione amico o nemico; sul Prizrak il sistema Parol' |
+| **IR** | Infrarosso; nella torretta, il canale termico sperimentale (anacronismo dichiarato) |
+| **IRST** | Sensore infrarosso passivo di ricerca e inseguimento (tipo OLS-27) |
+| **KAB** | Bomba guidata sovietica (корректируемая авиабомба): -L laser, -Kr TV |
+| **KPP** | Orizzonte artificiale con indicatore di comando (командно-пилотажный прибор) |
+| **MFD** | Display multifunzione a pagine, con i tasti attorno |
+| **PAR** | Radar d'acquisizione a impulsi della batteria HAWK |
+| **PI** | Punto iniziale: l'ultimo punto noto prima del bersaglio |
+| **Rakurs** | Contenitore da ricognizione nella baia (nome fittizio): panoramica, obliqua da 1000 mm, IR a righe, ELINT |
+| **RCS** | Superficie equivalente radar: quanto un oggetto riflette verso un radar, in m² |
+| **RSBN** | Radionavigazione sovietica a corto raggio (azimut e distanza da un faro) |
+| **SAM** | Missile superficie-aria |
+| **SOXMIS** | Missione militare sovietica di collegamento in RFT: fotografava da terra, fonte del materiale di riferimento |
+| **SPO-15** | Avvisatore radar sovietico «Beryoza»: settori, tipo, potenza, aggancio |
+| **STIMA** | Valore scelto per il gioco dove le fonti tacciono |
+| **TV** | Canale televisivo diurno della torretta |

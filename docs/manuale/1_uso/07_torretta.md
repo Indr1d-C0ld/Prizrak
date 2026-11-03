@@ -1,0 +1,163 @@
+# Capitolo 7 — La torretta ottica e laser
+
+*Stato: concept (30/10/2026). Riferimento: `docs/02_concept_torretta_ottica.md`; figure in `tavole/concept/`.*
+
+## 7.1 Cosa avete (e cosa no)
+
+Avete la torretta «Sova», un prisma retrattile **sotto la fusoliera, dietro le baie**, come la Kaira-24 del Su-24M,
+con:
+
+| Canale | Quando | Campi | Come si vede |
+|---|---|---|---|
+| **TV** | di giorno | 16°×12°, 4,7°×3,3°, 1°×0,75° (16 ingrandimenti) | nitida, con le ombre del Sole |
+| **BL**, bassa luminosità | di notte, con la Luna | 7,3°×5,5°, zoom elettronico ×2 | granulosa; i lampi e le luci la abbagliano |
+| **IR**, termico sperimentale | di notte e col fumo, quando serve davvero | 3°×2° | grezza, a strisce; vede il caldo, non la luce |
+
+Più un **laser** che misura la distanza e illumina il bersaglio per le bombe e i missili a guida laser.
+
+Il termico è un **anacronismo dichiarato**: nel 1987 nessun aereo d'attacco sovietico ne aveva uno, e il Prizrak lo
+ha come apparato sperimentale. Va trattato con cura:
+- **raffreddamento**: dall'accensione servono **5 minuti** prima dell'immagine; accendetelo per tempo;
+- **riserva**: una bombola di gas lo tiene freddo per **25 minuti** in tutta la missione; finita la bombola, finito
+  il termico;
+- **uso continuo**: dopo **4 minuti** di fila il rivelatore si scalda e l'immagine si riempie di rumore; servono
+  **2 minuti** di pausa;
+- **guasti**: circa una missione su dieci si guasta qualcosa, di più se lo usate a lungo e sotto carico;
+- **danni**: se l'aereo viene colpito, la torretta può perdere canali, incrinare la finestra o restare **bloccata
+  fuori**, con la firma alta fino al rientro.
+
+La pagina LASER mostra lo stato del termico, la bombola e i minuti d'uso continuo; l'Ekran annuncia guasti e danni.
+
+## 7.2 Il prezzo di guardare
+
+La torretta **rientrata** non si vede. **Fuori** aumenta la vostra firma: di molto verso il basso, di un po' anche
+davanti, proprio verso i radar che vi aspettano. Fuori il meno possibile: estraetela tardi, rientratela appena
+finito. Il pannello minacce lo ricorda con l'avviso RCS.
+
+## 7.3 Dove guarda
+
+Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° (indietro) in elevazione, ma solo
+**±35° di lato**. L'indicatore del brandeggio, in basso a sinistra sulla pagina TV, mostra dove sta guardando.
+
+Conseguenze pratiche:
+- sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto
+  mentre vi allontanate col bersaglio in coda;
+- **l'uscita si fa per intero**: una virata di 135–180° tiene il bersaglio in coda, dove il prisma lo vede; una
+  virata di soli 90° lo porta di lato, oltre i 35°, e il laser si perde;
+- con le **baie aperte** la vista in avanti e in basso è coperta (zona tratteggiata sull'indicatore): agganciate il
+  bersaglio prima di aprirle.
+
+## 7.4 I comandi
+
+| Azione | Tastiera | Mouse | Joystick |
+|---|---|---|---|
+| Torretta fuori / dentro | `T` | — | tasto 5 |
+| Muovere la linea di mira (§7.4.1) | tastierino numerico; frecce (Maiuscolo: lento) | trascinare sull'immagine | asse analogico libero, oppure cappello |
+| Aggancio: area, poi punto; due volte: sgancia | `Invio` | clic | grilletto a metà corsa |
+| Campo | `Z` | rotella | tasto 4 |
+| Canale TV, BL, IR | `C` | tasto dell'MFD | — |
+| Laser: misura / designa | `L` / `Maiusc+L` | tasti dell'MFD | grilletto a fine corsa |
+| Asservire a punto di rotta, HUD, bersaglio | `A` | tasti dell'MFD | tasto 3 |
+| Vista sensore a pieno schermo | `F6` | doppio clic sull'MFD | — |
+| Registratore | `R` | tasto dell'MFD | — |
+| Autopilota d'attacco | `Ctrl+A` | — | tasto 2 |
+
+L'**autopilota d'attacco** tiene l'aereo sulla soluzione di sgancio mentre lavorate sulla torretta. Non schiva le
+minacce: l'SPO-15 resta compito vostro.
+
+### 7.4.1 Muovere la linea di mira
+
+Sull'aereo vero la torretta si muove con un piccolo comando a pollice. Voi potete usare, anche insieme:
+- un **asse analogico** libero: la levetta di un gamepad, il mini-stick di una manetta, un asse del joystick. È il più
+  vicino al vero;
+- il **tastierino numerico**, quello della tastiera o uno USB dedicato (§7.4.2);
+- il **cappello** del joystick;
+- il **mouse**: trascinando, «afferrate» il terreno e lo spostate, come con le sfere delle consolle radar.
+
+Tre cose da sapere:
+1. **Spingete per far girare, non per puntare.** Più spingete, più in fretta gira. Un tocco breve sul tastierino o sul
+   cappello sposta di un passo piccolo; tenuto, la velocità cresce.
+2. **La velocità segue il campo.** A pieno comando l'immagine scorre di un campo al secondo: nel campo stretto
+   (1°) la torretta va piano e precisa, nel largo va veloce. Per la precisione cambiate campo; per i ritocchi tenete
+   il tasto **lento** (Maiuscolo, oppure `0` del tastierino).
+3. **Se lasciate, resta lì.** La torretta tiene il punto del terreno che stava guardando anche mentre l'aereo vola:
+   potete guardare altrove e tornare. Ha anche una sua massa: parte e si ferma con un attimo di ritardo, e la sentite
+   ronzare.
+
+Con il bersaglio **agganciato**, il comando non sposta la torretta: corregge il punto inseguito, piano. Così si
+affina il punto di mira.
+
+**Cappello e mouse servono anche ad altro.** Nella vista sensore (`F6`) o con l'MFD destro ingrandito muovono la
+torretta; nella vista dal cockpit girano lo sguardo e premono i tasti, e passano alla torretta solo finché tenete il
+**tasto di cambio** (un tasto del joystick, o il destro del mouse). Tastierino e asse analogico sono sempre della
+torretta.
+
+### 7.4.2 Il tastierino come pannello della torretta
+
+Un tastierino USB a sinistra della tastiera vi dà tutta la torretta con una mano, senza lasciare la cloche:
+
+| Tasto | Funzione |
+|---|---|
+| `8` `2` `4` `6` e diagonali `7` `9` `1` `3` | muovere la linea di mira |
+| `5` | aggancio: area, poi punto; due tocchi: sgancia |
+| `+` / `−` | campo più stretto / più largo |
+| `Invio` del tastierino | laser: tocco telemetro, tenuto designa (l'`Invio` della tastiera resta l'aggancio) |
+| `0` tenuto | lento |
+| `.` | asservire: punto di rotta, HUD, bersaglio |
+| `/` | canale TV, BL, IR |
+| `*` | scatto del fotoregistratore; tenuto, serie (capitolo 8) |
+
+Funziona con num lock acceso o spento. Tutto si può rimappare. Nella pagina delle opzioni c'è una prova del comando
+per regolare zona morta, curva e velocità guardando l'immagine.
+
+**Assistenza «punta qui»**: un clic sull'immagine e la torretta ci va da sola. È comoda, ma non è come si lavorava, e
+le statistiche la segnano.
+
+## 7.5 Le pagine dell'MFD destro
+
+- **TV**: l'immagine, il reticolo, la finestra d'inseguimento (quadrato sull'area, rombo sul punto, tratteggiata in
+  memoria), il brandeggio, il codice e la distanza del laser, la barra del laser, i secondi all'impatto, gli avvisi
+  (RCS, MASCHERATA, LIMITE, MEMORIA, LUCE, SOLE).
+- **ARMA**: l'arma, la zona di lancio come barra delle distanze, quota e velocità, la salva, quando accendere il laser.
+  Per le bombe a guida TV e per la Kh-29T, l'immagine del cercatore dell'arma.
+- **LASER**: il codice di ogni bomba (con il codice sbagliato la bomba è cieca), energia, temperatura, il ciclo
+  termico, il tempo di designazione che serve e quello che resta. AUTO accende il laser da solo a 12 secondi
+  dall'impatto.
+- **REG**: il nastro, con i segni automatici. Al rientro è il filmato del debriefing.
+
+*Figure: `tavole/concept/c1_pagina_tv.png`, `c2_pagine.png`, `c4_vista_sensore.png`.*
+
+## 7.6 Un attacco, passo per passo
+
+Di notte, mezza Luna, due KAB-500L su una batteria HAWK (`tavole/concept/c3_sequenza.png`):
+
+1. **Sei minuti prima**: torretta pronta ma dentro, asservita al bersaglio. Accendete la bassa luminosità perché si
+   scaldi.
+2. **Al punto iniziale**: fuori per dieci secondi, misura laser su un incrocio noto, la posizione si corregge, dentro.
+   Dieci secondi di firma in più valgono qualche centinaio di metri di errore in meno.
+3. **A cinquanta secondi**: fuori. Il bersaglio non sarà al centro: l'inerziale sbaglia. Cercatelo confrontando
+   l'immagine con la foto del briefing: la strada, la radura, la piazzola.
+4. **Campo medio**, inseguimento d'area sulla radura; poi **campo stretto**, inseguimento sul punto: il radar.
+   Misurate la distanza.
+5. Passate al **termico** per il campo stretto: radar e generatore caldi spiccano anche dove la bassa luminosità non
+   ha contrasto. **Autopilota d'attacco**: richiamata a 4 g fino a 20°, baie aperte due secondi e mezzo, sgancio a
+   circa 4,6 km. Le bombe volano venti secondi. A 120 m in volo livellato lo sgancio è negato: la bomba cadrebbe
+   sotto di voi.
+6. **Uscita**: virata di 150° e di nuovo bassi. A virata finita il bersaglio è in coda; il **laser** si accende negli
+   ultimi dodici secondi, con il codice giusto.
+7. **Impatto**, registrazione, torretta dentro, via bassi.
+
+## 7.7 Quando non funziona
+
+Le immagini sono imperfette come quelle degli apparati veri dell'epoca: grana, aloni, sfocatura, strisce. È voluto.
+Chi lo preferisce può attivare l'assistenza «immagine pulita», che resta segnata nel debriefing.
+
+
+- **Nubi, foschia, pioggia** fra voi e il bersaglio: niente immagine e niente laser.
+- **Fumo e polvere** delle esplosioni precedenti: la seconda bomba può non vedere il punto.
+- **Poco contrasto**: un radar spento di notte si confonde col terreno, l'inseguimento sul punto non tiene.
+- **Troppa luce**: il Sole basso chiude l'otturatore della TV; un lampo abbaglia la bassa luminosità.
+- **Il crossover**: all'alba e al tramonto, nel termico, quasi tutto ha la stessa temperatura e spiccano solo i motori
+  accesi.
+- **Vibrazioni**: oltre i 4 g e in turbolenza l'immagine trema.
+- **Termico esaurito o guasto**: si torna alla bassa luminosità e alla Luna.
