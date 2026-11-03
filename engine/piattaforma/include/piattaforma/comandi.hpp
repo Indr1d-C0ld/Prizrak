@@ -25,6 +25,7 @@ enum class Azione {
     manetta_piu, manetta_meno, postbruciatore, orizzonte, quota, riparti, vista_carta,
     baie, sgancio,   // armi (nodo 5); il laser è «laser»
     vista_alta, vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra,   // viste del cockpit
+    conferma, fine_missione, vista_esterna,   // missione e vista esterna (nodo 6)
     quante
 };
 

@@ -1,6 +1,6 @@
 # Appendice A — Tasti
 
-*Stato: i comandi nel gioco al nodo 5 del motore (3/11/2026). Sono i predefiniti, uguali a
+*Stato: i comandi nel gioco al nodo 6 del motore (3/11/2026). Sono i predefiniti, uguali a
 `data/comandi/comandi.toml`; si cambiano lì (capitolo 3 §3.2 e capitolo 7 §7.4). I tasti si leggono per posizione:
 valgono con qualunque disposizione della tastiera e col num lock acceso o spento. I comandi previsti dai concept e non
 ancora nel gioco sono nei capitoli 7, 8 e 9.*
@@ -15,10 +15,20 @@ ancora nel gioco sono nei capitoli 7, 8 e 9.*
 | `F6` | sensore a pieno schermo |
 | `F7` | pannello completo |
 | `F8` / `F9` | console sinistra / destra |
-| `F11` | banco di prova della torretta (un tasto di vista torna al volo) |
+| `F5` | vista esterna; di nuovo: inseguimento, di lato, dietro l'arma in volo |
+| `F11` | banco di prova della torretta (un tasto di vista torna alla missione) |
 | `F10` | uscita nitida a multipli interi o sharp bilinear |
 | `F12` | istantanea in `istantanee/` |
 | `Esc` | esce |
+
+## Missione
+
+| Tasto | Comando |
+|---|---|
+| `Invio` | decollo dal briefing; nuova missione dal debriefing |
+| `E` | chiude la missione in volo e va al debriefing |
+
+In missione `R` non riparte (capitolo 12).
 
 ## Volo
 

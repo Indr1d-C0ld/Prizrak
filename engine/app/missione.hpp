@@ -1,0 +1,99 @@
+#pragma once
+// Una missione (nodo 6): i dati di data/missioni/<nome>.toml (partenza, punti di rotta coi tempi previsti, obiettivi
+// per ruolo su un sito della difesa, finestra, testo dell'ordine) e il suo svolgimento: punti passati, esposizione a
+// ogni radar, cronologia degli eventi, fine (rientro, abbattimento, schianto o interruzione), esito e voto per il
+// debriefing. Deterministica: avanza col passo della scena di volo e legge solo il suo stato.
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace prizrak {
+
+class Terreno;
+class VoloProva;
+
+struct PuntoRotta {
+    std::string nome;
+    double lat = 0, lon = 0, x = 0, y = 0;   // geografiche e piano locale
+    double tempo_s = 0;                      // tempo previsto dalla partenza
+};
+
+struct DatiMissione {
+    std::string nome, data, scenario = "slice_fulda";
+    int ordine = 1;
+    int ora[3] = {11, 0, 0};
+    double partenza[4] = {50.5, 10.4, 300.0, 215.0};   // lat, lon, metri sul terreno, prua
+    std::vector<PuntoRotta> rotta;
+    std::string sito;
+    std::vector<std::string> primari, secondari;
+    double finestra_s = 600.0, raggio_punto_m = 2000.0, raggio_uscita_m = 3000.0;
+    std::string timbro, esemplare, protocollo, foto;
+    std::vector<std::string> righe;   // l'ordine, con i segnaposto già sostituiti
+
+    // Lancia std::runtime_error; il terreno dà il piano locale dei punti
+    static DatiMissione carica(const std::string& percorso, const Terreno& terreno);
+    std::string orologio(double t) const;   // «11:24:07» al tempo t dalla partenza
+};
+
+enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta };
+enum class EsitoMissione : std::uint8_t { in_corso, riuscita, parziale, fallita };
+const char* nome_esito(EsitoMissione e);
+
+class Missione {
+public:
+    struct Evento {
+        double t = 0.0;
+        std::string testo;
+        bool registro = false;   // dal registro della scena (maiuscolo, come sull'HUD)
+    };
+    struct Esposizione {
+        std::string radar;   // nome dell'elemento del sito o del radar
+        double secondi = 0.0;
+        double prima = -1.0;   // primo istante in traccia, −1 se mai
+    };
+
+    explicit Missione(DatiMissione d) : d_(std::move(d)) {}
+
+    // Un passo dopo VoloProva::passo; `interrompi` chiude la missione a comando
+    void passo(const VoloProva& v, double dt, bool interrompi = false);
+
+    const DatiMissione& dati() const { return d_; }
+    double tempo() const { return t_; }
+    FineMissione fine() const { return fine_; }
+    bool finita() const { return fine_ != FineMissione::in_corso; }
+    EsitoMissione esito() const;
+    int voto() const;                        // 5 ottimo … 1 pessimo
+    const char* giudizio() const;            // la parola del voto
+    std::vector<std::string> osservazioni() const;   // le note del comandante, al più due
+    int primari_distrutti() const { return primari_distrutti_; }
+    int primari_totali() const { return primari_totali_; }
+    int secondari_distrutti() const { return secondari_distrutti_; }
+    double t_primari() const { return t_primari_; }   // quando sono caduti tutti i primari, −1 se no
+    const std::vector<double>& passaggi() const { return passaggi_; }   // tempo di passaggio per punto, −1 se no
+    const std::vector<Esposizione>& esposizione() const { return esposizione_; }
+    const std::vector<Evento>& eventi() const { return eventi_; }       // della missione (punti, scoperte)
+    // la cronologia per il debriefing: eventi della missione e registro della scena, in ordine di tempo
+    std::vector<Evento> cronologia(const VoloProva& v) const;
+    const std::vector<std::array<double, 2>>& traccia() const { return traccia_; }   // ogni secondo
+    std::vector<double> scarti_impatti(const VoloProva& v) const;   // da ogni impatto al primario più vicino, m
+    double carburante_finale() const { return carburante_; }
+
+private:
+    void evento(const std::string& testo) { eventi_.push_back({t_, testo}); }
+
+    DatiMissione d_;
+    double t_ = 0.0, t_fine_ = -1.0, t_primari_ = -1.0, carburante_ = 0.0;
+    std::uint64_t passi_ = 0;
+    FineMissione fine_ = FineMissione::in_corso, fine_pendente_ = FineMissione::in_corso;
+    int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;
+    bool b_passato_ = false;
+    std::vector<double> passaggi_;
+    std::vector<Esposizione> esposizione_;
+    std::vector<char> in_traccia_, agganciato_;
+    std::vector<Evento> eventi_;
+    std::vector<std::array<double, 2>> traccia_;
+};
+
+}  // namespace prizrak

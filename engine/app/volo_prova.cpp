@@ -35,8 +35,11 @@ std::array<double, 3> corpo_a_mondo(double prua, double becc, double rollio, con
     return {e, n, -d};
 }
 
+// la linea di mira negli assi del corpo: il prisma ruota attorno all'asse trasversale (elevazione: 0 avanti, −90 sotto,
+// −160 indietro) e devia di lato (azimut ±35°) dentro quel piano (concept 02 §2), quindi copre ±35° di lato anche
+// sotto l'aereo
 std::array<double, 3> verso_torretta(double az, double el) {
-    return {std::cos(el * G) * std::cos(az * G), std::cos(el * G) * std::sin(az * G), -std::sin(el * G)};
+    return {std::cos(az * G) * std::cos(el * G), std::sin(az * G), -std::cos(az * G) * std::sin(el * G)};
 }
 
 // la manetta in percentuale e il postbruciatore, per l'HUD e i valori
@@ -75,6 +78,14 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         firma_vera_ = true;
     }
     if (const std::string f = d + "/armi/kab500l.toml"; std::filesystem::exists(f)) kab_ = std::make_unique<DatiArma>(DatiArma::carica(f));
+    // i modelli per la vista esterna (nodo 6)
+    auto modello = [&](const char* nome) -> std::unique_ptr<Modello> {
+        const std::string f = d + "/modelli/" + nome + ".toml";
+        return std::filesystem::exists(f) ? std::make_unique<Modello>(Modello::carica(f)) : nullptr;
+    };
+    mod_prizrak_ = modello("prizrak");
+    mod_kab_ = modello("kab500l");
+    mod_mim_ = modello("mim23b");
     riparti();
 }
 
@@ -107,6 +118,7 @@ void VoloProva::riparti() {
         prua = partenza_[3];
     }
     aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
+    passi_ = 0;   // il tempo del volo (registro, difesa) riparte da zero
     volo_ = {};
     volo_.manetta = aereo_.manetta_equilibrio();
     cloche_kx_ = cloche_ky_ = pedale_k_ = 0.0;
@@ -136,13 +148,24 @@ void VoloProva::riparti() {
     ekran_.clear();
     avviso_.clear();
     registro_.clear();
+    impatti_.clear();
+    guidate_.clear();
+    t_ultimo_impatto_ = -1e9;
+    prossimo_ = 0;
+    registrazione_ = {};
     crea_difesa();
 }
 
 void VoloProva::annota(const std::string& riga) {
-    registro_.push_back(numero(static_cast<double>(passi_) / 60.0, 1) + " S · " + riga);
+    registro_.push_back({static_cast<double>(passi_) / 60.0, riga});
     avviso_ = riga;
     avviso_s_ = 4.0;
+}
+
+void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
+    rotta_ = std::move(rotta);
+    raggio_punto_ = raggio_m;
+    prossimo_ = 0;
 }
 
 bool VoloProva::mascherata() const {
@@ -244,18 +267,23 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     const Riferimento nessuno;
     for (auto& b : bombe_) {
         Balistica::avanza(b, dt, rif, nessuno, terreno_);
+        if (b.guidato && std::find(guidate_.begin(), guidate_.end(), b.id) == guidate_.end()) guidate_.push_back(b.id);
         if (b.esito == EsitoOrdigno::esploso_impatto) {
             effetti_.esplosione(b.ex, b.ey, b.ez, 18.0, true);
+            impatti_.push_back({b.ex, b.ey, b.ez});
+            t_ultimo_impatto_ = static_cast<double>(passi_) / 60.0;
             std::string dove;
             if (punto_) dove = " · A " + numero(std::hypot(b.ex - (*punto_)[0], b.ey - (*punto_)[1]), 0) + " M DAL PUNTO";
-            annota("IMPATTO KAB N. " + std::to_string(b.id) + (b.guidato ? " GUIDATA" : " BALISTICA") + dove);
+            const bool guidata = std::find(guidate_.begin(), guidate_.end(), b.id) != guidate_.end();
+            annota("IMPATTO KAB N. " + std::to_string(b.id) + (guidata ? " GUIDATA" : " BALISTICA") + dove);
             if (difesa_) difesa_->colpo(b.ex, b.ey, b.ez, b.d->testata);
         }
     }
     std::erase_if(bombe_, [](const Ordigno& b) { return b.esito != EsitoOrdigno::in_volo; });
 
-    // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida (10 volte al secondo)
-    if (kab_ && kab_rimaste_ > 0 && !schianto_ && passi_ % 6 == 0) {
+    // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida (10 volte al secondo, a ogni passo quando si
+    // sgancia: in cabrata cambia in fretta)
+    if (kab_ && kab_rimaste_ > 0 && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
         impatto_ = Balistica::impatto_balistico(*kab_, {s.x, s.y, s.z}, vel, terreno_, &caduta_s_);
     } else if (kab_rimaste_ <= 0) {
         impatto_.reset();
@@ -344,10 +372,9 @@ void VoloProva::stabilizza_torretta(bool comando, double dt) {
         const double dx = p[0] - s.x, dy = p[1] - s.y, dz = p[2] - (s.z - 2.0);
         const double n = std::sqrt(dx * dx + dy * dy + dz * dz);
         const auto b = aereo_.verso_corpo({dx / n, dy / n, dz / n});
-        // elevazione 0…−90° davanti, −90…−160° dietro (concept 02 §2): dietro l'azimut si misura dalla coda
-        const double giu = std::asin(std::clamp(b[2], -1.0, 1.0)) / G;
-        const double az = b[0] >= 0.0 ? std::atan2(b[1], b[0]) / G : std::atan2(-b[1], -b[0]) / G;
-        const double el = b[0] >= 0.0 ? -giu : -180.0 + giu;
+        // l'inversa di verso_torretta: azimut di lato, elevazione nel piano di simmetria (continua da avanti a dietro)
+        const double az = std::asin(std::clamp(b[1], -1.0, 1.0)) / G;
+        const double el = -std::atan2(b[2], b[0]) / G;
         if (comandava_ || !stabilizzata_) torretta_.punta(az, el);   // appena agganciato: senza anticipo
         else torretta_.stabilizza(az, el, dt);
     }
@@ -417,6 +444,10 @@ void VoloProva::passo(const ComandiBanco& c, double dt) {
     torretta_.aggiorna(cb, dt);
     posa_ = {s.x, s.y, s.z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
     if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
+    // il punto di rotta si passa entrando nel suo raggio
+    if (prossimo_ < static_cast<int>(rotta_.size()) &&
+        std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_)
+        ++prossimo_;
 
     // la difesa aerea guarda il Prizrak: posizione, velocità, assi del corpo e configurazione (torretta fuori)
     if (difesa_) {
@@ -489,7 +520,7 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
     const int riga_h = grande ? 14 : 9, m = grande ? 6 : 2;
     if (!torretta_fuori()) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, scuro);
-        const char* testo = torretta_moto_ > 0.0 ? (torretta_fuori_ ? "IN USCITA" : "IN RIENTRO") : "RIENTRATA · T";
+        const char* testo = torretta_moto_ > 0.0 ? (torretta_fuori_ ? "IN USCITA" : "IN RIENTRO") : "RIENTRATA (T)";
         f.disegna(t, r.x + r.w / 2, r.y + r.h / 2 - riga_h / 2, testo, static_cast<std::uint8_t>(blocco::AMBRA + 5), Allinea::centro);
         return;
     }
@@ -551,6 +582,15 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
                     Allinea::centro, scuro);
     }
     t.togli_ritaglio();
+    // il registratore: l'ultima immagine con una bomba in volo o caduta da meno di un secondo
+    const double ora = static_cast<double>(passi_) / 60.0;
+    if (!bombe_.empty() || ora - t_ultimo_impatto_ < 1.0) {
+        registrazione_.w = r.w;
+        registrazione_.h = r.h;
+        registrazione_.t = ora;
+        registrazione_.pixel.resize(static_cast<std::size_t>(r.w) * r.h);
+        for (int y = 0; y < r.h; ++y) std::copy_n(t.riga(r.y + y) + r.x, r.w, registrazione_.pixel.begin() + static_cast<std::ptrdiff_t>(y) * r.w);
+    }
 }
 
 void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r) {
@@ -662,6 +702,16 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
         if (g % 10 == 0) b7_.disegna(t, x, py, numero(std::fmod(g / 10.0 + 36.0, 36.0), 0), verde, Allinea::centro);
     }
     t.linea_verticale(r.x + r.w / 2, py + 16, py + 19, verde);
+    // il prossimo punto di rotta: un cappelletto sul nastro della prua, la sigla e la distanza in km
+    if (prossimo_ < static_cast<int>(rotta_.size())) {
+        const Punto& pr = rotta_[static_cast<std::size_t>(prossimo_)];
+        const double ril = std::fmod(std::atan2(pr.x - a.x, pr.y - a.y) / G + 360.0, 360.0);
+        const int x = r.x + r.w / 2 + static_cast<int>(std::lround(std::clamp(std::remainder(ril - prua, 360.0), -17.0, 17.0) * 3.0));
+        t.linea(x - 3, py + 23, x, py + 20, verde);
+        t.linea(x, py + 20, x + 3, py + 23, verde);
+        b7_.disegna(t, r.x + r.w - 4, py + 22,
+                    "PR " + pr.nome + " " + numero(std::hypot(pr.x - a.x, pr.y - a.y) / 1000.0, 1), verde, Allinea::destra, ombra);
+    }
     // velocità indicata (km/h) e quota (m) nei riquadri, unità sovietiche
     const int ym = r.y + r.h / 2 - 6;
     const std::string v = numero(aereo_.velocita_indicata() * 3.6, 0), h = numero(a.z, 0);
@@ -869,6 +919,18 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         schermo(scia_[i][0], scia_[i][1], bx, by);
         t.linea(ax, ay, bx, by, inchiostro);
     }
+    // la rotta della missione a matita rossa, coi punti
+    for (std::size_t i = 0; i < rotta_.size(); ++i) {
+        int px, py;
+        schermo(rotta_[i].x, rotta_[i].y, px, py);
+        if (i > 0) {
+            int qx, qy;
+            schermo(rotta_[i - 1].x, rotta_[i - 1].y, qx, qy);
+            t.linea(qx, qy, px, py, timbro);
+        }
+        t.cornice(px - 3, py - 3, 7, 7, timbro);
+        b7_.disegna(t, px + 6, py - 3, rotta_[i].nome, timbro);
+    }
     if (difesa_) {
         const auto& s = aereo_.stato();
         const auto avanti = aereo_.verso_mondo({1, 0, 0}), destra = aereo_.verso_mondo({0, 1, 0}), giu = aereo_.verso_mondo({0, 0, 1});
@@ -920,7 +982,8 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     b7_.disegna(t, r.x + 8, r.y + 6, "CARTA DI CONTROLLO · 1 PX = 250 M · F1 TORNA AL COCKPIT", inchiostro);
     b7_.disegna(t, r.x + 8, r.y + 18, "CERCHI: PORTATA A PD 0,5 NELL'ASPETTO ATTUALE (SENZA TERRENO) · X: SCOPERTE", inchiostro);
     for (std::size_t i = registro_.size() > 4 ? registro_.size() - 4 : 0, k = 0; i < registro_.size(); ++i, ++k)
-        b7_.disegna(t, r.x + 8, r.y + r.h - 50 + static_cast<int>(k) * 11, registro_[i], inchiostro);
+        b7_.disegna(t, r.x + 8, r.y + r.h - 50 + static_cast<int>(k) * 11,
+                    numero(registro_[i].t, 1) + " S · " + registro_[i].testo, inchiostro);
     t.togli_ritaglio();
 }
 
@@ -941,6 +1004,19 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         schermo(scia_[i - 1][0], scia_[i - 1][1], ax, ay);
         schermo(scia_[i][0], scia_[i][1], bx, by);
         t.linea(ax, ay, bx, by, tenue);
+    }
+    // la rotta: segmenti e punti, il prossimo pieno
+    for (std::size_t i = 0; i < rotta_.size(); ++i) {
+        int px, py;
+        schermo(rotta_[i].x, rotta_[i].y, px, py);
+        if (i > 0) {
+            int qx, qy;
+            schermo(rotta_[i - 1].x, rotta_[i - 1].y, qx, qy);
+            t.linea(qx, qy, px, py, verde);
+        }
+        if (static_cast<int>(i) == prossimo_) t.rettangolo_pieno(px - 2, py - 2, 5, 5, verde);
+        else t.cornice(px - 2, py - 2, 5, 5, verde);
+        fosforo_.disegna(t, px + 4, py - 3, rotta_[i].nome, verde);
     }
     if (difesa_) {
         const auto& s = aereo_.stato();
@@ -1019,9 +1095,9 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.ekran = ekran_;
     s.ppr = 24;   // contromisure: non ancora nel gioco
     s.ppi = 18;
-    // ora di bordo: la luce della tavola 5 è delle 14
-    const double minuti = static_cast<double>(passi_) / 3600.0;
-    s.ore = 14.0 + std::floor(minuti / 60.0);
+    // ora di bordo
+    const double minuti = (ora_partenza_ + static_cast<double>(passi_) / 60.0) / 60.0;
+    s.ore = std::fmod(std::floor(minuti / 60.0), 24.0);
     s.minuti = std::fmod(minuti, 60.0);
     s.mfd_acceso[0] = 0;   // CART
     s.mfd_acceso[1] = 0;   // TV
@@ -1050,8 +1126,104 @@ StrumentiVolo VoloProva::strumenti() const {
 }
 
 void VoloProva::scegli_vista(const std::string& id) {
+    if (id == "esterna") {
+        if (!mod_prizrak_) return;
+        inquadratura_ = vista_ == "esterna" ? (inquadratura_ + 1) % 3 : 0;
+        vista_ = id;
+        return;
+    }
     for (const auto& v : cockpit_.viste())
         if (v == id) vista_ = id;
+}
+
+void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
+    // la vista esterna: il Prizrak col suo modello (baie, torretta ed elevoni nelle loro posizioni), le armi in volo,
+    // la difesa e gli effetti, su tutto lo schermo. Inquadrature: 0 inseguimento (dietro e sopra, l'orizzonte resta
+    // dritto), 1 di lato, 2 dietro l'arma in volo (la prima bomba, se no il primo MIM-23B) verso il suo bersaglio.
+    const Rettangolo r{0, 0, LARGHEZZA_TELA, ALTEZZA_TELA};
+    const double p = a.prua * G;
+    const std::array<double, 3> avanti{std::sin(p), std::cos(p), 0.0}, destra{std::cos(p), -std::sin(p), 0.0};
+    std::array<double, 3> da{}, verso{a.x, a.y, a.z};
+    std::string nome = "INSEGUIMENTO";
+    const Ordigno* arma = nullptr;
+    if (!bombe_.empty()) arma = &bombe_.front();
+    else if (difesa_ && !difesa_->missili().empty()) arma = &difesa_->missili().front().o;
+    if (inquadratura_ == 2 && arma) {
+        const double v = std::max(std::sqrt(arma->vx * arma->vx + arma->vy * arma->vy + arma->vz * arma->vz), 1.0);
+        da = {arma->x - arma->vx / v * 25.0, arma->y - arma->vy / v * 25.0, arma->z - arma->vz / v * 25.0 + 4.0};
+        verso = arma->d->tipo == TipoArma::missile ? std::array<double, 3>{a.x, a.y, a.z}
+                                                   : std::array<double, 3>{arma->x + arma->vx, arma->y + arma->vy, arma->z + arma->vz};
+        if (arma->d->tipo != TipoArma::missile && punto_) verso = *punto_;
+        nome = arma->d->tipo == TipoArma::missile ? "DIETRO IL MIM-23B" : "DIETRO LA KAB-500L";
+    } else if (inquadratura_ == 1) {
+        da = {a.x + destra[0] * 32.0 + avanti[0] * 10.0, a.y + destra[1] * 32.0 + avanti[1] * 10.0, a.z + 4.0};
+        nome = "DI LATO";
+    } else {
+        da = {a.x - avanti[0] * 38.0, a.y - avanti[1] * 38.0, a.z + 9.0};
+    }
+    da[2] = std::max(da[2], terreno_.quota(da[0], da[1]) + 2.0);
+    const double dx = verso[0] - da[0], dy = verso[1] - da[1], dz = verso[2] - da[2];
+    const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, 60.0);
+    resa_->disegna(t, cam, il_);
+    // il Prizrak e le armi come istanze: l'origine del modello è al suolo al centro dell'ingombro, il baricentro
+    // 1,4 m dietro e 1,5 m sopra (STIMA dal modello e dal dossier 09 §5.3)
+    std::vector<Istanza> ist = difesa_ ? difesa_->istanze() : std::vector<Istanza>{};
+    if (!schianto_ || abbattuto_) {
+        Istanza io;
+        io.modello = mod_prizrak_.get();
+        const auto o = corpo_a_mondo(a.prua, a.becc, a.rollio, {1.4, 0.0, 1.5});
+        io.x = a.x + o[0];
+        io.y = a.y + o[1];
+        io.z = a.z + o[2];
+        io.prua = a.prua;
+        io.beccheggio = a.becc;
+        io.rollio = a.rollio;
+        io.relitto = abbattuto_;
+        io.angoli.assign(io.modello->parti.size(), 0.0);
+        const double baie = std::clamp(baie_aperte_ ? 1.0 - baie_moto_ / BAIE_S : baie_moto_ / BAIE_S, 0.0, 1.0) * 90.0;
+        const double torre = std::clamp(torretta_fuori_ ? 1.0 - torretta_moto_ / 4.0 : torretta_moto_ / 4.0, 0.0, 1.0) * 90.0;
+        for (std::size_t k = 0; k < io.modello->parti.size(); ++k) {
+            const std::string& n = io.modello->parti[k].nome;
+            if (n.rfind("porta_baia", 0) == 0) io.angoli[k] = baie;
+            else if (n == "torretta") io.angoli[k] = torre;
+            else if (n.rfind("elevone", 0) == 0) io.angoli[k] = aereo_.equilibratore();
+        }
+        ist.push_back(std::move(io));
+    }
+    auto arma_in_volo = [&](const Ordigno& o, const Modello* m) {
+        if (!m) return;
+        Istanza x;
+        x.modello = m;
+        const double vh = std::hypot(o.vx, o.vy);
+        x.prua = std::atan2(o.vx, o.vy) / G;
+        x.beccheggio = std::atan2(o.vz, vh) / G;
+        // l'origine del modello è al suolo al centro: il punto materiale sta mezzo diametro più su
+        x.x = o.x;
+        x.y = o.y;
+        x.z = o.z - 0.5 * o.d->diametro * std::cos(x.beccheggio * G);
+        x.angoli.assign(m->parti.size(), 0.0);
+        ist.push_back(std::move(x));
+    };
+    for (const auto& b : bombe_) arma_in_volo(b, mod_kab_.get());
+    if (difesa_)
+        for (const auto& mi : difesa_->missili()) arma_in_volo(mi.o, mod_mim_.get());
+    resa_->disegna_istanze(t, cam, ist, static_cast<double>(passi_) / 60.0);
+    resa_->disegna_particelle(t, cam, effetti_.particelle());
+    // didascalia e dati essenziali
+    const auto ch = static_cast<std::uint8_t>(blocco::HUD + 6), om = static_cast<std::uint8_t>(blocco::HUD);
+    b7_.disegna(t, 6, 5, "VISTA ESTERNA · " + nome + " · F5 CAMBIA · F1 COCKPIT", ch, Allinea::sinistra, om);
+    b7_.disegna(t, 6, ALTEZZA_TELA - 14,
+                "V " + numero(aereo_.velocita_indicata() * 3.6, 0) + "  H " + numero(a.z, 0) + "  R " +
+                    numero(a.z - terreno_.quota(a.x, a.y), 0) + "  PRUA " + numero(std::fmod(a.prua + 360.0, 360.0), 0),
+                ch, Allinea::sinistra, om);
+    if (!ekran_.empty()) b7_.disegna(t, LARGHEZZA_TELA - 6, ALTEZZA_TELA - 14, "EKRAN: " + ekran_, ch, Allinea::destra, om);
+}
+
+void VoloProva::fotografia(Tela& t, const Rettangolo& r, const std::array<double, 3>& da, const std::array<double, 3>& verso,
+                           double campo) {
+    const double dx = verso[0] - da[0], dy = verso[1] - da[1], dz = verso[2] - da[2];
+    const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, campo);
+    disegna_mondo(t, cam);
 }
 
 Rettangolo VoloProva::area_torretta() const {
@@ -1071,6 +1243,11 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     const auto t0 = std::chrono::steady_clock::now();
     const StrumentiVolo s = strumenti(a);
 
+    if (vista_ == "esterna") {
+        disegna_esterna(t, a);
+        ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
+        return;
+    }
     // 1. il mondo nella zona «mondo» della vista (o la carta, o l'immagine del sensore)
     t.riempi(blocco::NERI);
     const Rettangolo mondo = cockpit_.zona(vista_, "mondo");

@@ -42,6 +42,10 @@ TEST_CASE("comandi: il file distribuito coincide con i predefiniti") {
     CHECK(p.azione_tasto("", SDL_SCANCODE_B) == Azione::baie);
     CHECK(p.azione_tasto("", SDL_SCANCODE_L) == Azione::laser);
     CHECK(p.azione_tasto("", SDL_SCANCODE_SPACE) == Azione::sgancio);
+    // missione e vista esterna (nodo 6)
+    CHECK(p.azione_tasto("", SDL_SCANCODE_RETURN) == Azione::conferma);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_E) == Azione::fine_missione);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F5) == Azione::vista_esterna);
 }
 
 TEST_CASE("comandi: il tastierino per posizione, la tastiera dedicata prima della comune") {

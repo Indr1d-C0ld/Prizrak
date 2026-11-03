@@ -1,7 +1,8 @@
-# Modelli 3D della difesa aerea (vertical slice, Fulda 1986)
+# Modelli 3D della vertical slice (Fulda 1986)
 
 Gli oggetti del nodo 4 del motore, «il nemico che vede». Ci sono la batteria I-HAWK PIP II e il radar di scoperta
-AN/TPS-43E della USAF, cioè il set minimo del dossier 04 §6.4, più le piante dei loro siti. Il formato è quello di
+AN/TPS-43E della USAF, cioè il set minimo del dossier 04 §6.4, più le piante dei loro siti. Per la vista esterna del
+nodo 6 ci sono anche il Prizrak e le due armi che si vedono volare, la KAB-500L e il MIM-23B. Il formato è quello di
 `data/modelli/FORMATO.md`, che il motore legge così com'è (`engine/grafica/src/modello.cpp`).
 
 ```bash
@@ -22,6 +23,7 @@ python3 -I tools/modelli/verifica.py .
 |---|---|
 | `forme.py` | Classe `Modello` (punti, facce, materiali, parti mobili), primitive chiuse (scatola a pannelli, inviluppo convesso, tronco di cono, fuso, asta, ruota, lastra curva, piatto) ed esportazione in TOML |
 | `catalogo.py` | Gli otto modelli e il terrapieno, con misure e fonti |
+| `velivolo.py` | Il Prizrak dalle tavole (`tools/stile/prizrak_modello.py`), la KAB-500L e il MIM-23B |
 | `siti.py` | Piante della batteria e del sito del TPS-43E |
 | `verifica.py` | Controllo di modelli e siti, indipendente dalla libreria: legge solo i TOML |
 | `anteprime.py` | Tavole 640 × 480 con la palette «12» e la luce delle tavole del Prizrak |
@@ -40,6 +42,9 @@ python3 -I tools/modelli/verifica.py .
 | `m35_camion` | 170 | 6,70 × 2,40 × 2,85 | — |
 | `an_tps43e` | 282 | 14,57 × 6,31 × 7,66 | `antenna`, 6 giri/min |
 | `terrapieno_lanciatore` | 22 | 14,70 × 17,00 × 1,60 | — |
+| `prizrak` | 362 | 21,65 × 14,00 × 3,95 | 4 porte delle baie, `torretta`, 2 elevoni, 2 timoni; comandate |
+| `kab500l` | 84 | 3,05 × 0,54 × 0,54 | — |
+| `mim23b` | 51 | 5,04 × 0,88 × 0,88 | — |
 
 Ogni file ha nel campo `fonti` la provenienza delle misure con la confidenza [A]/[M]/[B]; le STIME sono marcate.
 Il metodo è quello del Prizrak: poligoni larghi con le linee vere. Le mimetiche sono poligoni di colore, come chiede
@@ -67,6 +72,52 @@ larghe sul baricentro della faccia, quindi non è casuale e resta lo stesso a og
   missili sono orizzontali; l'elevazione utile è tra 0 e 45° (STIMA: oltre, le code toccano il carrello).
 - **Posa di riposo.** Le antenne guardano +x. Il TPS-43E contiene i due shelter: quello dell'antenna è davanti, quello
   dell'operatore 6 m dietro. Il perno dell'antenna è quindi a x = +5,0, non nell'origine.
+
+## Il Prizrak e le armi
+
+Il T-6S è il modello delle tavole p1 e p2, con le stesse sezioni della fusoliera, l'ala a diamante, le prese, le
+derive, gli ugelli, il tettuccio e le vernici di `tavola_prizrak.py` (`MATERIALI`; prese, scarichi e stelle sono
+indici fissi). Il modello delle tavole però ha facce aperte e quadrilateri non piani, quindi qui è rifatto a solidi
+chiusi:
+
+- I quadrilateri storti diventano due triangoli.
+- La radice dell'ala scende da y = 1,70 a 1,0 e il piede delle derive di 0,5 m, sugli stessi piani, dentro la
+  fusoliera. Le derive diventano lastre di 6 cm.
+- Le baie principali (2 × 5,0 × 1,25 m, da x −2,4 a 2,6 come nelle tavole) non entrano nel ventre piatto, largo
+  1,6–1,8 m. Stanno quindi in una carenatura piatta 4 cm sotto il ventre, col fondo scuro (`vano`) e rampe davanti e
+  dietro. Le baie non hanno profondità: dentro non c'è posto per le bombe.
+- Le prese, che nelle tavole restavano aperte dietro, si raccordano all'ala con una rampa.
+- Le stelle sono lastrine di 8 cm a cavallo della deriva, quindi si vedono dai due lati.
+
+**Origine** al suolo al centro dell'ingombro, come gli altri modelli, a carrello retratto (il carrello non c'è). Rispetto
+alle coordinate di `prizrak_modello.py` il modello è spostato di +0,075 m in x e +0,98 m in z. Ne viene che:
+
+- il muso è a x = +10,825 e la coda degli ugelli a −10,825;
+- il punto più basso a riposo, cioè z = 0, è il bordo inferiore delle prese;
+- il baricentro del dossier 09 §5.3 (12,23 m dal muso al decollo, campo 12,15–12,41 m) cade a x ≈ −1,40
+  (da −1,32 a −1,59), y = 0. La quota è una STIMA: z ≈ +0,98 m, sulla linea di riferimento della fusoliera.
+
+Per mettere l'aereo nel punto del baricentro, l'origine va a (+1,40; 0; −0,98) m da lì, negli assi dell'aereo. Porte
+aperte e torretta fuori scendono fino a z = −0,545 e −0,38.
+
+**Parti**, tutte comandate (`giri_min = 0`) e disgiunte. Sono nell'ordine del file, cioè l'ordine di `Istanza::angoli`;
+angolo 0 = chiuso o rientrato, perni e assi nel file:
+
+| # | Parte | Asse | Angolo positivo |
+|---|---|---|---|
+| 0–3 | `porta_baia_sx_esterna`, `…_sx_interna`, `…_dx_interna`, `…_dx_esterna` | ±x, sul bordo lungo della porta | apre verso il basso; 90° = verticale |
+| 4 | `torretta` | −y, sul bordo anteriore | 90° = fuori, finestra verso dietro e in basso; a 0 sta tutta dentro la fusoliera |
+| 5–6 | `elevone_sx`, `elevone_dx` | lungo la cerniera, verso −y per tutti e due | bordo d'uscita in basso, come l'equilibratore positivo di `comandi_volo.toml` (muso giù) |
+| 7–8 | `timone_sx`, `timone_dx` | lungo la cerniera, dalla punta al piede | bordo d'uscita a destra (+y), muso a destra |
+
+Gli elevoni sono il 20% posteriore della corda tra y = 2,6 e 6,2 m; i timoni il 30% posteriore delle derive. Per il
+rollio ci vuole un elevone in su e l'altro in giù: `elevone_sx = eq + al`, `elevone_dx = eq − al`. Il segno degli
+alettoni lo decide il motore.
+
+**Armi.** Asse x verso il muso, origine al suolo al centro, quindi l'asse del corpo è a z = +0,272 m (KAB-500L) e
++0,438 m (MIM-23B). La KAB-500L ha il cercatore a collare col vetro scuro, le alette canard e gli impennaggi a X di
+0,75 m d'apertura, in `verde` 10 come la bomba delle tavole. Il MIM-23B è lo stesso missile del lanciatore M192
+(`catalogo.missile_mim23b`) più l'ugello scuro, che sporge di 5 mm.
 
 ## Siti
 
@@ -103,6 +154,12 @@ radar è legato all'origine dell'istanza, mentre l'antenna sta 5 m più avanti l
 differenza non conta.
 
 ## Lacune e stime principali
+
+- **Prizrak.** Mancano il carrello, le baie laterali per gli R-73, il portello del cannone, la sonda e i bordi
+  dentellati delle porte. Le baie stanno nella carenatura invece che nel ventre e non hanno profondità.
+  - Le tavole mettono le baie a x da −2,4 a 2,6, cioè 10,65 m dal muso, e la torretta dietro le baie. Il dossier 09
+    §5.3 le mette a 12,6 m e la torretta a 3,0 m dal muso, cioè sotto il muso come nel dossier 01 §7.8. Qui
+    valgono le tavole.
 
 - **Misure dei rimorchi e degli shelter.** Il dossier non le dà e il TM non è stato trovato in rete: sono STIME da foto
   [B]. Le stesse misure servono per quote dei perni, diametro dei piatti dell'HPI (1,5 m), pianale del lanciatore e

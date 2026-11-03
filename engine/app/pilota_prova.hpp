@@ -1,0 +1,108 @@
+#pragma once
+// Un pilota di prova per le istantanee e le prove della missione (nodo 6), non per il gioco: segue i punti di rotta con
+// la cloche analogica a una quota sul terreno (guardando il terreno 3 km avanti), e sul bersaglio fa la corsa del
+// concept 02 §5: a 120 m a manetta piena, torretta fuori sull'elemento scelto, baie aperte, cabrata a 4 g, sgancio
+// quando l'indice arriva sul bersaglio, baie chiuse e laser acceso. Poi non vira: sale a 45° a manetta ridotta, così
+// resta indietro rispetto alla bomba e la linea di mira gira più piano del servo (passando sopra il bersaglio gira a
+// V/h, oltre i 15°/s; in virata il bersaglio in coda va oltre i −160° del brandeggio). Dopo l'impatto, verso l'uscita.
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include <string>
+
+#include "scena.hpp"
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+class PilotaProva {
+public:
+    explicit PilotaProva(std::string bersaglio = "HPI della sezione A", double quota_m = 200.0, double quota_attacco_m = 120.0)
+        : bersaglio_(std::move(bersaglio)), quota_(quota_m), quota_attacco_(quota_attacco_m) {}
+
+    ComandiBanco comandi(VoloProva& v) {
+        constexpr double G = std::numbers::pi / 180.0;
+        ComandiBanco c;
+        ++passi_;
+        const auto& s = v.aereo().stato();
+        const auto& rotta = v.rotta();
+        const int k = v.prossimo_punto();
+        // il bersaglio della missione: il punto «B» e l'elemento scelto della difesa
+        double bx = 0, by = 0, bz = 0, dist_b = 1e18;
+        const Istanza* el = nullptr;
+        if (const DifesaAerea* d = v.difesa())
+            for (const auto& e : d->elementi())
+                if (e.nome == bersaglio_) el = &d->istanze()[e.istanza];
+        if (el) {
+            bx = el->x, by = el->y, bz = el->z;
+            dist_b = std::hypot(bx - s.x, by - s.y);
+        }
+        const bool in_attacco = el && v.kab_rimaste() == 2 && dist_b < 16000.0 && k < static_cast<int>(rotta.size()) &&
+                                rotta[static_cast<std::size_t>(k)].nome == "B";
+        // rotta: virata coordinata verso il prossimo punto (o il bersaglio in attacco)
+        double tx = s.x + std::sin(v.aereo().prua() * G), ty = s.y + std::cos(v.aereo().prua() * G);
+        if (in_attacco) tx = bx, ty = by;
+        else if (k < static_cast<int>(rotta.size())) tx = rotta[static_cast<std::size_t>(k)].x, ty = rotta[static_cast<std::size_t>(k)].y;
+        const double voluta = std::atan2(tx - s.x, ty - s.y) / G;
+        const double errore = std::remainder(voluta - v.aereo().prua(), 360.0);
+        const double sbandamento = std::clamp(errore * 2.0, -50.0, 50.0);
+        c.volo.cloche_analogica = true;
+        c.volo.cloche_x = std::clamp((sbandamento - v.aereo().rollio()) / 40.0, -1.0, 1.0);
+        // quota sul terreno più alto dei prossimi 3 km
+        const auto vel = v.aereo().verso_mondo({s.u, s.v, s.w});
+        const double vh = std::max(std::hypot(vel[0], vel[1]), 1.0);
+        double suolo = 0.0;
+        for (double d = 0.0; d <= 3000.0; d += 250.0)
+            suolo = std::max(suolo, v.terreno().quota(s.x + vel[0] / vh * d, s.y + vel[1] / vh * d));
+        const double quota = in_attacco ? quota_attacco_ : quota_;
+        double nz = std::clamp(1.0 / std::cos(std::clamp(v.aereo().rollio(), -60.0, 60.0) * G) + 0.004 * (suolo + quota - s.z) -
+                                   0.05 * v.aereo().velocita_verticale(),
+                               -1.0, 4.0);
+        // l'attacco, a manetta piena
+        const auto sc = v.scarto_sgancio();
+        if (in_attacco) {
+            c.volo.manetta_analogica = true;
+            c.volo.manetta = 1.0;
+            if (dist_b < 14000.0 && !v.torretta_fuori() && !torretta_chiesta_) c.torretta = torretta_chiesta_ = true;
+            if (v.torretta_fuori() && !puntata_) {
+                v.punta_torretta_su(bx, by, bz);
+                c.campo_stretto = puntata_ = true;   // campo medio, ×3,5
+            }
+            // baie 2,5 s prima della cabrata, cabrata a 5,4 km: 4 g fino a 20°, poi dritti fino allo sgancio
+            if (dist_b < 6000.0 && !v.baie_aperte() && !v.baie_in_moto()) c.baie = true;
+            if (dist_b < 5400.0) cabrata_ = true;
+            if (cabrata_) nz = v.aereo().beccheggio() < 20.0 ? 4.0 : std::cos(20.0 * G);
+            if (cabrata_ && sc && *sc >= 0.0 && v.baie_aperte()) {
+                c.sgancio = true;
+                dopo_ = static_cast<long long>(passi_);
+            }
+        }
+        // dopo lo sgancio: baie chiuse e laser dopo un secondo, salita a 45° verso il bersaglio finché la bomba cade
+        if (dopo_ >= 0) {
+            const auto da = static_cast<long long>(passi_) - dopo_;
+            if (da == 60) {
+                if (v.baie_aperte()) c.baie = true;
+                if (!v.laser_acceso()) c.laser = true;
+            }
+            if (da < 35 * 60 && v.impatti().empty()) {
+                const double e = std::remainder(std::atan2(bx - s.x, by - s.y) / G - v.aereo().prua(), 360.0);
+                c.volo.cloche_x = std::clamp((std::clamp(e * 2.0, -20.0, 20.0) - v.aereo().rollio()) / 40.0, -1.0, 1.0);
+                nz = std::clamp(1.0 + 0.08 * (45.0 - v.aereo().beccheggio()), 0.0, 4.0);
+                c.volo.manetta_analogica = true;
+                c.volo.manetta = 0.8;
+            }
+        }
+        c.volo.cloche_y = nz >= 1.0 ? (nz - 1.0) / 6.0 : (nz - 1.0) / 3.5;
+        return c;
+    }
+
+private:
+    std::string bersaglio_;
+    double quota_, quota_attacco_;
+    std::uint64_t passi_ = 0;
+    long long dopo_ = -1;   // passo dello sgancio
+    bool torretta_chiesta_ = false, puntata_ = false, cabrata_ = false;
+};
+
+}  // namespace prizrak

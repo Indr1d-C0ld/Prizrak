@@ -81,7 +81,8 @@ void Ingressi::premi(Azione a, const std::string& da, EventiFotogramma& ev) {
     if (a == Azione::uscita_schermo) ev.cambia_uscita = true;
     if (a == Azione::vista_banco) ev.scena = 1;
     if (a == Azione::vista_frontale || a == Azione::vista_alta || a == Azione::vista_carta || a == Azione::vista_sensore ||
-        a == Azione::vista_pannello || a == Azione::vista_console_sinistra || a == Azione::vista_console_destra)
+        a == Azione::vista_pannello || a == Azione::vista_console_sinistra || a == Azione::vista_console_destra ||
+        a == Azione::vista_esterna)
         ev.scena = 2;   // dal banco si torna al volo, nella vista scelta
 }
 
@@ -275,12 +276,14 @@ ComandiBanco Ingressi::comandi_passo() {
     static constexpr std::pair<Azione, const char*> VISTE[] = {
         {Azione::vista_frontale, "frontale"}, {Azione::vista_alta, "alta"}, {Azione::vista_carta, "carta"},
         {Azione::vista_sensore, "sensore"}, {Azione::vista_pannello, "basso"}, {Azione::vista_console_sinistra, "console_s"},
-        {Azione::vista_console_destra, "console_d"}};
+        {Azione::vista_console_destra, "console_d"}, {Azione::vista_esterna, "esterna"}};
     for (const auto& [a, id] : VISTE)
         if (fronte(a)) c.vista = id;
     c.baie = fronte(Azione::baie);
     c.laser = fronte(Azione::laser);
     c.sgancio = fronte(Azione::sgancio);
+    c.conferma = fronte(Azione::conferma);
+    c.fine_missione = fronte(Azione::fine_missione);
 
     if (ax || ay) ultima_sorgente_ = "TASTI O PULSANTI";
     else if (hx || hy) ultima_sorgente_ = "CAPPELLO";

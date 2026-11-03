@@ -1,0 +1,267 @@
+#include "missione.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <stdexcept>
+
+#define TOML_EXCEPTIONS 1
+#include "toml.hpp"
+
+#include "nucleo/terreno.hpp"
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+namespace {
+
+[[noreturn]] void errore(const std::string& p, const std::string& cosa) { throw std::runtime_error(p + ": " + cosa); }
+
+std::vector<std::string> stringhe(const toml::node* n) {
+    std::vector<std::string> v;
+    if (const auto* a = n ? n->as_array() : nullptr)
+        for (const auto& e : *a) v.push_back(e.value<std::string>().value_or(""));
+    return v;
+}
+
+void sostituisci(std::string& s, const std::string& da, const std::string& a) {
+    for (std::size_t p = s.find(da); p != std::string::npos; p = s.find(da, p + a.size())) s.replace(p, da.size(), a);
+}
+
+bool contiene(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
+
+}  // namespace
+
+const char* nome_esito(EsitoMissione e) {
+    switch (e) {
+        case EsitoMissione::in_corso: return "IN CORSO";
+        case EsitoMissione::riuscita: return "RIUSCITA";
+        case EsitoMissione::parziale: return "PARZIALE";
+        case EsitoMissione::fallita: return "FALLITA";
+    }
+    return "?";
+}
+
+DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) {
+    toml::table t;
+    try {
+        t = toml::parse_file(p);
+    } catch (const toml::parse_error& e) {
+        errore(p, std::string("riga ") + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
+    }
+    DatiMissione d;
+    d.nome = t["nome"].value_or(std::string{"?"});
+    d.ordine = t["ordine"].value_or(1);
+    d.data = t["data"].value_or(std::string{});
+    d.scenario = t["scenario"].value_or(d.scenario);
+    if (const auto* o = t["ora_partenza"].as_array())
+        for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);
+    if (const auto* pa = t["partenza"].as_table()) {
+        d.partenza[0] = (*pa)["lat"].value_or(d.partenza[0]);
+        d.partenza[1] = (*pa)["lon"].value_or(d.partenza[1]);
+        d.partenza[2] = (*pa)["sul_terreno_m"].value_or(d.partenza[2]);
+        d.partenza[3] = (*pa)["prua"].value_or(d.partenza[3]);
+    }
+    if (const auto* r = t["rotta"].as_array())
+        for (const auto& n : *r)
+            if (const auto* x = n.as_table()) {
+                PuntoRotta pr;
+                pr.nome = (*x)["nome"].value_or(std::string{"?"});
+                pr.lat = (*x)["lat"].value_or(0.0);
+                pr.lon = (*x)["lon"].value_or(0.0);
+                pr.tempo_s = (*x)["tempo_s"].value_or(0.0);
+                terreno.metri(pr.lat, pr.lon, pr.x, pr.y);
+                d.rotta.push_back(pr);
+            }
+    if (d.rotta.empty()) errore(p, "manca la [[rotta]]");
+    if (const auto* o = t["obiettivi"].as_table()) {
+        d.sito = (*o)["sito"].value_or(std::string{});
+        d.primari = stringhe(o->get("primari"));
+        d.secondari = stringhe(o->get("secondari"));
+        d.finestra_s = (*o)["finestra_s"].value_or(d.finestra_s);
+        d.raggio_punto_m = (*o)["raggio_punto_m"].value_or(d.raggio_punto_m);
+        d.raggio_uscita_m = (*o)["raggio_uscita_m"].value_or(d.raggio_uscita_m);
+    }
+    if (d.primari.empty()) errore(p, "[obiettivi] senza «primari»");
+    if (const auto* b = t["briefing"].as_table()) {
+        d.timbro = (*b)["timbro"].value_or(std::string{});
+        d.esemplare = (*b)["esemplare"].value_or(std::string{});
+        d.protocollo = (*b)["protocollo"].value_or(std::string{});
+        d.foto = (*b)["foto"].value_or(std::string{});
+        d.righe = stringhe(b->get("righe"));
+    }
+    char ora[16], fin[16];
+    std::snprintf(ora, sizeof ora, "%02d:%02d", d.ora[0], d.ora[1]);
+    const int f = d.ora[0] * 3600 + d.ora[1] * 60 + d.ora[2] + static_cast<int>(d.finestra_s);
+    std::snprintf(fin, sizeof fin, "%02d:%02d", f / 3600 % 24, f / 60 % 60);
+    for (auto& r : d.righe) {
+        sostituisci(r, "{ordine}", std::to_string(d.ordine));
+        sostituisci(r, "{data}", d.data);
+        sostituisci(r, "{ora}", ora);
+        sostituisci(r, "{finestra}", fin);
+    }
+    return d;
+}
+
+std::string DatiMissione::orologio(double t) const {
+    const int s = ora[0] * 3600 + ora[1] * 60 + ora[2] + static_cast<int>(std::floor(t));
+    char b[16];
+    std::snprintf(b, sizeof b, "%02d:%02d:%02d", s / 3600 % 24, s / 60 % 60, s % 60);
+    return b;
+}
+
+void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
+    if (fine_ != FineMissione::in_corso) return;
+    t_ += dt;
+    ++passi_;
+    const auto& s = v.aereo().stato();
+    carburante_ = v.aereo().carburante();
+    if (passi_ % 60 == 1) traccia_.push_back({s.x, s.y});
+
+    // punti di rotta: il primo passaggio nel raggio, con lo scarto dal tempo previsto
+    passaggi_.resize(d_.rotta.size(), -1.0);
+    for (std::size_t i = 0; i < d_.rotta.size(); ++i) {
+        const auto& p = d_.rotta[i];
+        if (passaggi_[i] < 0.0 && std::hypot(p.x - s.x, p.y - s.y) < d_.raggio_punto_m) {
+            passaggi_[i] = t_;
+            const int ritardo = static_cast<int>(std::lround(t_ - p.tempo_s));
+            evento("punto " + p.nome + (ritardo == 0 ? " in orario" : ritardo > 0 ? " con " + std::to_string(ritardo) + " s di ritardo"
+                                                                                 : " con " + std::to_string(-ritardo) + " s di anticipo"));
+            if (p.nome == "B") b_passato_ = true;
+        }
+    }
+
+    // esposizione: per ogni radar i secondi in cui ha la traccia del Prizrak; gli agganci degli illuminatori
+    if (const DifesaAerea* d = v.difesa()) {
+        const auto& radar = d->radar();
+        if (esposizione_.empty()) {
+            for (std::size_t i = 0; i < radar.size(); ++i) {
+                // nomi brevi per il debriefing: «HPI A», «PAR», «TPS-43E»
+                std::string nome = radar[i]->dati().nome;
+                for (const auto& e : d->elementi())
+                    if (e.radar == static_cast<int>(i)) nome = e.ruolo == "hpi" ? "HPI " + e.nome.substr(e.nome.size() - 1) : e.nome;
+                if (const auto p = nome.find("TPS-43E"); p != std::string::npos) nome = "TPS-43E";
+                esposizione_.push_back({nome, 0.0, -1.0});
+            }
+            in_traccia_.assign(radar.size(), 0);
+            agganciato_.assign(radar.size(), 0);
+        }
+        for (std::size_t i = 0; i < radar.size(); ++i) {
+            const bool tr = radar[i]->traccia(1);
+            if (tr) {
+                esposizione_[i].secondi += dt;
+                if (esposizione_[i].prima < 0.0) {
+                    esposizione_[i].prima = t_;
+                    evento("visto dal radar " + esposizione_[i].radar);
+                }
+            } else if (in_traccia_[i] && esposizione_[i].secondi > 0.0) {
+                evento("perso dal radar " + esposizione_[i].radar);
+            }
+            in_traccia_[i] = tr;
+            const bool ag = radar[i]->emette_su(1);
+            if (ag && !agganciato_[i]) evento("illuminato da " + esposizione_[i].radar);
+            agganciato_[i] = ag;
+        }
+        // obiettivi: elementi dei ruoli primari e secondari fuori uso
+        int pt = 0, pd = 0, sd = 0;
+        for (const auto& e : d->elementi()) {
+            if (contiene(d_.primari, e.ruolo)) {
+                ++pt;
+                if (e.distrutto) ++pd;
+            } else if (contiene(d_.secondari, e.ruolo) && e.distrutto) {
+                ++sd;
+            }
+        }
+        primari_totali_ = pt;
+        primari_distrutti_ = pd;
+        secondari_distrutti_ = sd;
+        if (pt > 0 && pd == pt && t_primari_ < 0.0) {
+            t_primari_ = t_;
+            evento(t_ <= d_.finestra_s ? "obiettivi primari distrutti nella finestra" : "obiettivi primari distrutti, fuori finestra");
+        }
+    }
+    danni_ = v.danni();
+
+    // fine: abbattuto o a terra (dopo 4 s, per vedere), rientro all'ultimo punto, interruzione a comando
+    if (fine_pendente_ == FineMissione::in_corso) {
+        if (v.abbattuto()) fine_pendente_ = FineMissione::abbattuto;
+        else if (v.schiantato()) fine_pendente_ = FineMissione::schianto;
+        if (fine_pendente_ != FineMissione::in_corso) t_fine_ = t_ + 4.0;
+    }
+    const auto& u = d_.rotta.back();
+    if (fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0) &&
+        std::hypot(u.x - s.x, u.y - s.y) < d_.raggio_uscita_m) {
+        fine_ = FineMissione::rientro;
+        evento("rientro oltre il punto " + u.nome);
+    } else if (fine_pendente_ != FineMissione::in_corso && t_ >= t_fine_) {
+        fine_ = fine_pendente_;
+    } else if (interrompi && fine_pendente_ == FineMissione::in_corso) {
+        fine_ = FineMissione::interrotta;
+        evento("missione interrotta");
+    }
+}
+
+EsitoMissione Missione::esito() const {
+    if (fine_ == FineMissione::in_corso) return EsitoMissione::in_corso;
+    if (fine_ == FineMissione::abbattuto || fine_ == FineMissione::schianto) return EsitoMissione::fallita;
+    if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= d_.finestra_s && fine_ == FineMissione::rientro)
+        return EsitoMissione::riuscita;
+    return primari_distrutti_ > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
+}
+
+int Missione::voto() const {
+    // la scala sovietica dei voti: 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO)
+    switch (esito()) {
+        case EsitoMissione::riuscita: return danni_ == 0 ? 5 : 4;
+        case EsitoMissione::parziale: return fine_ == FineMissione::rientro ? 3 : 2;
+        case EsitoMissione::fallita: return fine_ == FineMissione::rientro || fine_ == FineMissione::interrotta ? 2 : 1;
+        case EsitoMissione::in_corso: break;
+    }
+    return 0;
+}
+
+const char* Missione::giudizio() const {
+    static constexpr const char* PAROLE[6] = {"", "pessimo", "insufficiente", "sufficiente", "buono", "ottimo"};
+    return PAROLE[std::clamp(voto(), 0, 5)];
+}
+
+std::vector<std::string> Missione::osservazioni() const {
+    std::vector<std::string> o;
+    if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
+    if (fine_ == FineMissione::schianto) o.push_back("Aereo perso contro il terreno.");
+    for (const auto& e : esposizione_)
+        if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)
+            o.push_back("Troppo a lungo sotto l'" + e.radar + ".");
+    for (std::size_t i = 0; i < passaggi_.size() && o.size() < 2; ++i)
+        if (d_.rotta[i].nome == "PI" && passaggi_[i] >= 0.0 && std::abs(passaggi_[i] - d_.rotta[i].tempo_s) > 15.0)
+            o.push_back("Ritardo al PI.");
+    if (o.size() < 2 && primari_distrutti_ > 0 && primari_distrutti_ < primari_totali_)
+        o.push_back("Un HPI resta: ripassare.");
+    if (o.empty()) o.push_back(esito() == EsitoMissione::riuscita ? "Esecuzione pulita." : "Bersaglio non colpito.");
+    return o;
+}
+
+std::vector<Missione::Evento> Missione::cronologia(const VoloProva& v) const {
+    std::vector<Evento> c = eventi_;
+    for (const auto& r : v.registro()) c.push_back({r.t, r.testo, true});
+    std::stable_sort(c.begin(), c.end(), [](const Evento& a, const Evento& b) { return a.t < b.t; });
+    return c;
+}
+
+std::vector<double> Missione::scarti_impatti(const VoloProva& v) const {
+    std::vector<double> out;
+    const DifesaAerea* d = v.difesa();
+    if (!d) return out;
+    for (const auto& p : v.impatti()) {
+        double m = 1e18;
+        for (const auto& e : d->elementi())
+            if (contiene(d_.primari, e.ruolo)) {
+                const Istanza& ist = d->istanze()[e.istanza];
+                m = std::min(m, std::hypot(ist.x - p[0], ist.y - p[1]));
+            }
+        out.push_back(m);
+    }
+    return out;
+}
+
+}  // namespace prizrak

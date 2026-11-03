@@ -1,0 +1,96 @@
+# Capitolo 12 — Missioni
+
+*Stato: nel gioco la missione di prova «Porta aperta» con briefing, rotta, obiettivi, esito e debriefing (nodo 6 del
+motore, 3/11/2026); concept il resto: livelli di tensione, pianificatore, regole d'ingaggio, carriera (visione §10).
+Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
+`data/missioni/porta_aperta.toml`.*
+
+## 12.1 Come si svolge una missione
+
+1. **Briefing**, sul tavolo: l'ordine di combattimento battuto a macchina, la carta di lavoro, la foto di
+   ricognizione. `Invio` decolla.
+2. **Volo**, nel cockpit (capitolo 2): la rotta è sull'HUD, sulla pagina CART e sulla carta (`F3`).
+3. **Fine**, in uno di quattro modi:
+   - **rientro**: arrivate a 3 km dall'ultimo punto di rotta dopo aver passato il bersaglio (o dopo averlo colpito);
+   - **abbattuti** o **a terra**: quattro secondi dopo, per vedere com'è andata;
+   - **interruzione**: `E` chiude la missione dove siete.
+4. **Debriefing**, sul tavolo: com'è andata e il voto. `Invio` prepara la missione da capo.
+
+In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice il debriefing.
+
+## 12.2 «Porta aperta»
+
+*Prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
+varco della prima ondata del reggimento. Dovete distruggerne i due **HPI**, gli illuminatori: senza di loro i suoi
+missili non si guidano. Avete **due KAB-500L** e il laser della torretta. La posizione della batteria è «vecchia di 6
+ore»; nel gioco, per ora, è quella vera.
+
+| Punto | Che cosa | Previsto |
+|---|---|---|
+| partenza | sopra la Turingia, 300 m sul terreno, prua 215° | 11:20:00 |
+| 1 | il confine, bassi | 11:21:01 |
+| PI | punto iniziale: da qui la corsa d'attacco, 13 km | 11:22:17 |
+| B | la batteria | 11:23:14 |
+| 3 | uscita verso est | 11:24:05 |
+| U | di nuovo oltre il confine: fine | 11:26:21 |
+
+- **Obiettivi primari:** i due HPI, entro le **11:30** (la finestra di 10 minuti prima dell'ondata). **Secondari:**
+  PAR e CWAR.
+- **Un punto è passato** quando ci arrivate entro 2 km.
+- **Due HPI e due bombe.** Gli HPI sono 120 m l'uno dall'altro: una bomba ne mette fuori uso uno e lascia l'altro
+  (capitolo 9 §9.6). Il laser illumina un punto alla volta, quindi per tutti e due servono due passaggi, o un secondo
+  sgancio dopo il primo impatto.
+
+## 12.3 Il briefing
+
+- **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
+  lettere ispirate al cirillico) e la firma del comandante.
+- **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo
+  puntinato, acqua, abitati, curve di livello ogni 40 m con la quinta più grossa, reticolo ogni 10 km. A matita rossa
+  la rotta, i punti e il bersaglio (la croce); a matita blu le minacce: l'anello di 20 km dell'I-HAWK, il radar della
+  Wasserkuppe. Il nemico è blu e noi rossi, come nelle carte sovietiche.
+- **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
+
+## 12.4 In volo
+
+- **HUD:** sotto il nastro della prua un cappelletto segna la direzione del prossimo punto; a destra «PR B 12,4»: il
+  punto e la distanza in km.
+- **MFD sinistro (CART):** la rotta coi punti, il prossimo pieno.
+- **Carta (`F3`):** la rotta a inchiostro rosso coi punti, oltre a radar, cerchi di scoperta e registro.
+- **Orologio di bordo:** l'ora della missione (nel pannello completo, `F7`).
+
+## 12.5 Il debriefing
+
+Sul tavolo, come la tavola 11:
+- **la carta** con la rotta prevista (rossa, tratteggiata), quella volata (a penna), i punti in cui un radar vi ha
+  scoperti (cerchietti blu) e gli impatti delle bombe;
+- **l'ultima immagine del registratore**: la torretta mentre la bomba era in volo o appena caduta, con l'ora;
+- **l'analisi battuta a macchina**:
+  - la cronologia: punti passati con l'anticipo o il ritardo, sganci, impatti, elementi fuori uso, missili, rientro.
+    Se non ci sta tutta, si tolgono prima le perdite di traccia, poi scoperte e agganci (che hanno le loro barre), i
+    danni lievi, i lanci;
+  - l'**esposizione**: per ogni radar, i secondi in cui ha avuto la vostra traccia;
+  - le bombe e la distanza di ogni impatto dall'HPI più vicino; quanti HPI e quanti radar sono fuori uso; il
+    carburante al rientro; l'esito;
+- **il voto** a penna e cerchiato, con al più due note del comandante.
+
+| Esito | Quando |
+|---|---|
+| **Riuscita** | tutti gli HPI fuori uso entro la finestra, e rientro |
+| **Parziale** | almeno un HPI fuori uso, ma non tutti (o fuori finestra, o senza rientro) |
+| **Fallita** | nessun HPI, oppure aereo perso |
+
+| Voto | Quando (PROPOSTA DI GIOCO) |
+|---|---|
+| 5 ottimo | riuscita senza danni |
+| 4 buono | riuscita con danni |
+| 3 sufficiente | parziale, rientrati |
+| 2 insufficiente | parziale senza rientro, o rientrati senza colpire, o interrotta |
+| 1 pessimo | aereo perso |
+
+## 12.6 Che cosa non c'è ancora
+
+- Una sola missione; niente scelta, seme, editor, carriera.
+- La posizione della batteria non è spostata rispetto al briefing; niente fascicolo del bersaglio (capitolo 8).
+- Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
+- Il registratore conserva solo l'ultima immagine, non il filmato; il replay arriverà più avanti.

@@ -6,8 +6,11 @@
 //   prizrak --istantanea-volo <file.bmp> [s]   senza finestra: s secondi (predefiniti 20) di volo di prova
 //   prizrak --da lat,lon,m,prua ...            partenza del volo (metri sul terreno, prua in gradi)
 //   prizrak --vista <id> ...                   vista del cockpit dell'istantanea (frontale, alta, carta, sensore, basso,
-//                                              console_s, console_d)
+//                                              console_s, console_d) o esterna (esterna, esterna1, esterna2)
 //   prizrak --attacco ...                      con --da: attacco con la KAB-500L sull'HPI della sezione A
+//   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
+//                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
+//   prizrak --istantanea-debriefing <file>     senza finestra: tutta la missione col pilota di prova, poi il debriefing
 
 #include <chrono>
 #include <cstdio>
@@ -24,13 +27,13 @@
 #include "piattaforma/comandi.hpp"
 #include "piattaforma/finestra.hpp"
 #include "piattaforma/ingressi.hpp"
+#include "pilota_prova.hpp"
+#include "scena_missione.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
 
 namespace {
-
-constexpr Rettangolo SFERA_BANCO{16, 36, 416, 312};
 
 void salva(Scena& s, const std::string& file, const char* nota) {
     Tela t;
@@ -40,6 +43,16 @@ void salva(Scena& s, const std::string& file, const char* nota) {
     t.salva_bmp(file, s.palette());
     std::printf("%s: %llu passi, impronta %016llX, disegno %.1f ms\n", file.c_str(),
                 static_cast<unsigned long long>(s.passi()), static_cast<unsigned long long>(s.impronta()), ms);
+}
+
+// --vista: un id del telaio, oppure «esterna», «esterna1», «esterna2» per le inquadrature della vista esterna
+void scegli(VoloProva& v, const std::string& vista) {
+    if (vista.rfind("esterna", 0) == 0) {
+        const int n = vista.size() > 7 ? vista[7] - '0' : 0;
+        for (int k = 0; k <= n; ++k) v.scegli_vista("esterna");
+    } else if (!vista.empty()) {
+        v.scegli_vista(vista);
+    }
 }
 
 // Senza finestra, banco: campo medio, un tocco a destra, poi mezzo secondo tenuto in basso
@@ -63,7 +76,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
                     const std::string& vista, bool attacco) {
     VoloProva volo(dati);
     if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
-    if (!vista.empty()) volo.scegli_vista(vista);
+    scegli(volo, vista);
     const int n = static_cast<int>(secondi * 60.0);
     int sganciata = -1;
     for (int i = 0; i < n; ++i) {
@@ -97,7 +110,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
         volo.passo(c, 1.0 / 60.0);
     }
     salva(volo, file, "ISTANTANEA SENZA FINESTRA");
-    for (const auto& r : volo.registro()) std::printf("  %s\n", r.c_str());
+    for (const auto& r : volo.registro()) std::printf("  %5.1f S · %s\n", r.t, r.testo.c_str());
     // tempi di disegno su 60 fotogrammi di volo (vista dal muso e torretta)
     Tela t;
     const auto t0 = std::chrono::steady_clock::now();
@@ -110,11 +123,40 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     return 0;
 }
 
+// Senza finestra, missione: il briefing (s = 0), il volo col pilota di prova fino a s secondi, o il debriefing (s < 0:
+// fino alla fine della missione, al più 15 minuti)
+int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const std::string& vista) {
+    ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
+    scegli(m.volo(), vista);
+    PilotaProva pilota;
+    if (secondi != 0.0) {
+        ComandiBanco c;
+        c.conferma = true;
+        m.passo(c, 1.0 / 60.0);
+        const int n = static_cast<int>((secondi > 0.0 ? secondi : 900.0) * 60.0);
+        // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
+        Tela t;
+        for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
+            m.passo(pilota.comandi(m.volo()), 1.0 / 60.0);
+            const auto& im = m.volo().impatti();
+            if (i % 10 == 0 && (!m.volo().bombe().empty() || (!im.empty() && m.volo().registrazione().t > m.volo().tempo() - 1.5)))
+                m.disegna(t, 1.0, {});
+        }
+    }
+    salva(m, file, "ISTANTANEA DELLA MISSIONE");
+    const Missione& mi = m.missione();
+    std::printf("fase %d, fine %d, esito %s, voto %d, tempo %.1f s\n", static_cast<int>(m.fase()), static_cast<int>(mi.fine()),
+                nome_esito(mi.esito()), mi.voto(), mi.tempo());
+    for (const auto& e : mi.cronologia(m.volo())) std::printf("  %s %s\n", mi.dati().orologio(e.t).c_str(), e.testo.c_str());
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     try {
-        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v, vista;
+        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v, istantanea_m, vista;
+        double secondi_m = 0.0;
         bool attacco = false;
         double secondi = 20.0;
         std::vector<double> da;   // --da lat,lon,metri_sul_terreno,prua
@@ -131,12 +173,20 @@ int main(int argc, char** argv) {
                     da.push_back(std::stod(v.substr(p, q - p)));
                     p = q + 1;
                 }
+            } else if (a == "--istantanea-missione" && i + 1 < argc) {
+                istantanea_m = argv[++i];
+                secondi_m = 0.0;
+                if (i + 1 < argc && argv[i + 1][0] != '-') secondi_m = std::stod(argv[++i]);
+            } else if (a == "--istantanea-debriefing" && i + 1 < argc) {
+                istantanea_m = argv[++i];
+                secondi_m = -1.0;
             } else if (a == "--istantanea-volo" && i + 1 < argc) {
                 istantanea_v = argv[++i];
                 if (i + 1 < argc && argv[i + 1][0] != '-') secondi = std::stod(argv[++i]);
             }
         }
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
+        if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista);
         if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco);
 
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
@@ -145,7 +195,13 @@ int main(int argc, char** argv) {
         const RegolazioniBrandeggio regolazioni = comandi.brandeggio;
         Finestra finestra("Prizrak — scene di prova del motore", 2);
         Ingressi ingressi(finestra, std::move(comandi));
-        std::unique_ptr<Scena> scena = std::make_unique<VoloProva>(dati, regolazioni);
+        // la missione, se c'è il suo file; altrimenti il volo libero
+        const std::string file_missione = dati + "/missioni/porta_aperta.toml";
+        auto volo = [&]() -> std::unique_ptr<Scena> {
+            if (std::filesystem::exists(file_missione)) return std::make_unique<ScenaMissione>(dati, file_missione, regolazioni);
+            return std::make_unique<VoloProva>(dati, regolazioni);
+        };
+        std::unique_ptr<Scena> scena = volo();
         Orologio orologio(1.0 / 60.0);
         Tela tela;
         double prima = Finestra::secondi(), fps = 0.0;
@@ -154,10 +210,10 @@ int main(int argc, char** argv) {
             const auto ev = ingressi.raccogli();
             if (ev.esci) break;
             if (ev.cambia_uscita) finestra.cambia_uscita();
-            if (ev.scena == 1) { scena = std::make_unique<BancoProva>(dati, regolazioni); ingressi.area_sfera(SFERA_BANCO); }
-            if (ev.scena == 2 && !dynamic_cast<VoloProva*>(scena.get())) scena = std::make_unique<VoloProva>(dati, regolazioni);
-            // il mouse a sfera afferra l'immagine della torretta dove la vista del cockpit la mostra
-            if (auto* volo = dynamic_cast<VoloProva*>(scena.get())) ingressi.area_sfera(volo->area_torretta());
+            if (ev.scena == 1) scena = std::make_unique<BancoProva>(dati, regolazioni);
+            if (ev.scena == 2 && dynamic_cast<BancoProva*>(scena.get())) scena = volo();
+            // il mouse a sfera afferra l'immagine della torretta dove la scena la mostra
+            ingressi.area_sfera(scena->area_sfera());
             const double ora = Finestra::secondi();
             const double dt = ora - prima;
             prima = ora;

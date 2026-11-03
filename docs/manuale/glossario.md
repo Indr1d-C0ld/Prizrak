@@ -30,8 +30,9 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **M192** | Lanciatore trainato della batteria HAWK, con tre missili sulle rotaie |
 | **MFD** | Display multifunzione a pagine, con i tasti attorno |
 | **MIM-23B** | Il missile della batteria I-HAWK: semiattivo, guidato dall'eco dell'HPI, spoletta di prossimità |
+| **Ordine di combattimento** | Il compito scritto della missione, battuto a macchina, consegnato nel briefing |
 | **PAR** | Radar d'acquisizione a impulsi della batteria HAWK |
-| **PI** | Punto iniziale: l'ultimo punto noto prima del bersaglio |
+| **PI** | Punto iniziale: l'ultimo punto noto prima del bersaglio; da lì comincia la corsa d'attacco |
 | **Rakurs** | Contenitore da ricognizione nella baia (nome fittizio): panoramica, obliqua da 1000 mm, IR a righe, ELINT |
 | **RCS** | Superficie equivalente radar: quanto un oggetto riflette verso un radar, in m² |
 | **RSBN** | Radionavigazione sovietica a corto raggio (azimut e distanza da un faro) |

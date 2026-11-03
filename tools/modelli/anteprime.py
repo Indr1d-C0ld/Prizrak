@@ -192,7 +192,14 @@ def _testo_lungo(car, testo, larghezza):
 
 
 POSE = {"an_mpq50_par": {"antenna": 35}, "an_mpq55_cwar": {"antenna": 35}, "an_mpq57_hpi": {"brandeggio": 25},
-        "m192_lanciatore": {"brandeggio": 20, "elevazione": 30}, "an_tps43e": {"antenna": 30}}
+        "m192_lanciatore": {"brandeggio": 20, "elevazione": 30}, "an_tps43e": {"antenna": 30},
+        "prizrak": {"porta_baia_sx_esterna": 90, "porta_baia_sx_interna": 90, "porta_baia_dx_interna": 90,
+                    "porta_baia_dx_esterna": 90, "torretta": 90, "elevone_sx": 10, "elevone_dx": -10}}
+# chi vola si disegna sollevato dal prato (metri) e visto da sotto (azimut ed elevazione della camera)
+SOLLEVA = {"prizrak": 9.0, "kab500l": 2.0, "mim23b": 2.0}
+CAMERE = {"prizrak": (145.0, -9.0)}
+DIDASCALIE = {"velivolo": "BAIE APERTE - TORRETTA FUORI - VERNICI DELLE TAVOLE - PALETTE «12»",
+              "arma": "VERNICI DELLE TAVOLE - PALETTE «12»"}
 
 
 def tavola_modello(nome, t, f):
@@ -203,22 +210,25 @@ def tavola_modello(nome, t, f):
     b7, fos = f["gost_b7"], f["fosforo_5x7"]
     prato = P.indice("prato", 7)
     W, H = 640, 300
-    scena = triangoli_mondo(t, prua=120.0, angoli=POSE.get(nome))
+    scena = triangoli_mondo(t, pos=(0.0, 0.0, SOLLEVA.get(nome, 0.0)), prua=120.0, angoli=POSE.get(nome))
     pts = scena["tri"].reshape(-1, 3)
     centro = (pts.min(0) + pts.max(0)) / 2
     raggio = np.linalg.norm(pts.max(0) - pts.min(0)) / 2
-    cam = camera_verso(centro, 160.0, 12.0, raggio * 3.0, W, H, 540.0)
+    cam = camera_verso(centro, *CAMERE.get(nome, (160.0, 12.0)), raggio * 3.0, W, H, 540.0)
     img, _ = rendi(cam, scena, luce, prato=prato)
     tela.pix[0:H, :] = img
     scrivi(fos, tela, 8, 8, t["nome"].upper(), P.HUD + 6)
     scrivi(fos, tela, 632, 8, f"{len(t['geometria']['facce'])} FACCE", P.HUD + 6, allinea="destra")
-    scrivi(fos, tela, 8, H - 14, "VERDE NATO A TRE COLORI - ANTENNE GRIGIE - PALETTE «12»", P.HUD + 6)
+    scrivi(fos, tela, 8, H - 14, DIDASCALIE.get(t["categoria"], "VERDE NATO A TRE COLORI - ANTENNE GRIGIE - PALETTE «12»"),
+           P.HUD + 6)
 
     FONDO, LINEA, TENUE = int(T[5, 3]), int(T[5, 15]), int(T[5, 10])
     tela.riempi(0, H, 640, 480 - H, FONDO)
     dim = t["dimensioni_m"]
     scena0 = triangoli_mondo(t, prua=0.0)
-    for k, (titolo, az, el, x0) in enumerate((("FIANCO", 90.0, 0.0, 6), ("PIANTA", 180.0, 89.9, 216))):
+    # i mezzi lunghi e stretti in volo hanno la pianta col muso a destra, come il fianco
+    az_pianta = 90.0 if t["categoria"] in ("velivolo", "arma") else 180.0
+    for k, (titolo, az, el, x0) in enumerate((("FIANCO", 90.0, 0.0, 6), ("PIANTA", az_pianta, 89.9, 216))):
         w, h = 204, 150
         larg = dim[0] if k == 0 else max(dim[0], 0.1)
         alt = dim[2] if k == 0 else dim[1]

@@ -74,13 +74,43 @@ public:
     int danni() const { return danni_; }
     const std::string& ekran() const { return ekran_; }
     const Effetti& effetti() const { return effetti_; }
-    const std::vector<std::string>& registro() const { return registro_; }   // esiti (sgancio, impatti, missili)
+    struct VoceRegistro {
+        double t = 0.0;   // secondi dalla partenza
+        std::string testo;
+    };
+    const std::vector<VoceRegistro>& registro() const { return registro_; }   // esiti (sgancio, impatti, missili)
+    const std::vector<std::array<double, 3>>& impatti() const { return impatti_; }   // dove sono esplose le bombe
+    double tempo() const { return static_cast<double>(passi_) / 60.0; }   // dalla partenza (o da R)
+
+    // --- navigazione (nodo 6): i punti di rotta della missione, sull'HUD, sulla pagina CART e sulla carta ---
+    struct Punto {
+        std::string nome;
+        double x = 0, y = 0;
+    };
+    void imposta_rotta(std::vector<Punto> rotta, double raggio_m);
+    void imposta_ora(double secondi_del_giorno) { ora_partenza_ = secondi_del_giorno; }   // orologio di bordo
+    const std::vector<Punto>& rotta() const { return rotta_; }
+    int prossimo_punto() const { return prossimo_; }   // indice in rotta(); rotta().size() a rotta finita
+    // l'ultima immagine della torretta mentre una bomba era in volo o appena caduta (registratore, per il debriefing)
+    struct Fotogramma {
+        int w = 0, h = 0;
+        std::vector<std::uint8_t> pixel;
+        double t = 0.0;
+    };
+    const Fotogramma& registrazione() const { return registrazione_; }
 
     // --- cockpit ---
     const std::string& vista() const { return vista_; }
-    void scegli_vista(const std::string& id);   // un id del telaio; gli altri si ignorano
+    // un id del telaio, o «esterna» (vista esterna: richiesta di nuovo, passa all'inquadratura successiva); gli altri si
+    // ignorano
+    void scegli_vista(const std::string& id);
+    int inquadratura() const { return inquadratura_; }   // vista esterna: 0 inseguimento, 1 lato, 2 sull'arma in volo
     const Cockpit& cockpit() const { return cockpit_; }
     Rettangolo area_torretta() const;           // dove si trascina l'immagine della torretta (mouse a sfera)
+    Rettangolo area_sfera() const override { return area_torretta(); }
+    // Una foto: terreno, modelli e fumo da `da` verso `verso` con il campo in gradi, nel rettangolo r, coi colori della
+    // scena (il briefing la stampa a retino)
+    void fotografia(Tela& t, const Rettangolo& r, const std::array<double, 3>& da, const std::array<double, 3>& verso, double campo);
     StrumentiVolo strumenti() const;            // dal modello di volo e dai sistemi, per Cockpit::disegna
 
 private:
@@ -99,6 +129,7 @@ private:
     void disegna_firma(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_carta(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a);
+    void disegna_esterna(Tela& t, const Posa& a);   // vista esterna (nodo 6), tutto lo schermo
     StrumentiVolo strumenti(const Posa& a) const;
     void crea_difesa();
     void passo_armi(const ComandiBanco& c, double dt);
@@ -111,6 +142,8 @@ private:
     Carattere a14_, b10_, b7_, fosforo_;
     Cockpit cockpit_;
     std::string vista_ = "frontale";
+    int inquadratura_ = 0;
+    std::unique_ptr<Modello> mod_prizrak_, mod_kab_, mod_mim_;   // data/modelli/, se ci sono
     Terreno terreno_;
     std::unique_ptr<ResaTerreno> resa_;
     Illuminazione il_;
@@ -156,7 +189,15 @@ private:
     int danni_ = 0;
     std::string ekran_, avviso_;
     double avviso_s_ = 0.0;
-    std::vector<std::string> registro_;
+    std::vector<VoceRegistro> registro_;
+    std::vector<std::array<double, 3>> impatti_;
+    std::vector<int> guidate_;   // le bombe il cui cercatore ha visto la macchia
+    double t_ultimo_impatto_ = -1e9;
+    std::vector<Punto> rotta_;
+    int prossimo_ = 0;
+    double raggio_punto_ = 2000.0;
+    double ora_partenza_ = 14.0 * 3600.0;   // la luce della tavola 5 è delle 14
+    Fotogramma registrazione_;
 };
 
 }  // namespace prizrak

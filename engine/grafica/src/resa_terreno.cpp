@@ -369,8 +369,12 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                     loc[static_cast<std::size_t>(vi)] = o + v * c + vettoriale(a, v) * s + a * (punto(a, v) * (1 - c));
                 }
         }
-        const double p = ist.prua * G;
-        const V3 avanti{std::sin(p), std::cos(p), 0.0}, destra{std::cos(p), -std::sin(p), 0.0}, su{0, 0, 1};
+        // assi del modello nel mondo: prua, poi beccheggio, poi rollio (come la Camera)
+        const double p = ist.prua * G, bc = ist.beccheggio * G, rl = ist.rollio * G;
+        const V3 avanti{std::sin(p) * std::cos(bc), std::cos(p) * std::cos(bc), std::sin(bc)};
+        const V3 destra0{std::cos(p), -std::sin(p), 0.0};
+        const V3 su0 = vettoriale(destra0, avanti);
+        const V3 destra = destra0 * std::cos(rl) - su0 * std::sin(rl), su = su0 * std::cos(rl) + destra0 * std::sin(rl);
         if (ist.relitto)   // il relitto: alto la metà e piegato su un fianco
             for (auto& v : loc) {
                 v.z *= 0.45;

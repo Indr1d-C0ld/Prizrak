@@ -1,7 +1,7 @@
 # Motore di «Prizrak»
 
 C++20 + SDL3, CMake. Struttura e piattaforma riprese da melchior-688 (per copia, non come dipendenza).
-Stato al 3/11/2026: **nodo 5**. Ci sono:
+Stato al 3/11/2026: **nodo 6**. Ci sono:
 - il file dei comandi;
 - il terreno vero di Fulda e la resa 3D software;
 - il Prizrak che vola col modello a 6 gradi di libertà, il fly-by-wire, l'autopilota, l'HUD e la torretta stabilizzata
@@ -9,7 +9,8 @@ Stato al 3/11/2026: **nodo 5**. Ci sono:
 - la difesa aerea della slice: radar, firma, catena d'ingaggio dell'I-HAWK, Beryoza, oggetti 3D, carta di controllo;
 - le armi: i MIM-23B della batteria, le baie, il laser e le KAB-500L del Prizrak, i danni al sito, esplosioni, fumo e
   scie;
-- il cockpit con tutte le viste del telaio, collegato alla scena di volo.
+- il cockpit con tutte le viste del telaio, collegato alla scena di volo;
+- la missione «Porta aperta» giocabile: briefing, rotta, obiettivi, esito, debriefing; la vista esterna.
 
 ## Struttura
 
@@ -17,10 +18,10 @@ Stato al 3/11/2026: **nodo 5**. Ci sono:
 |---|---|---|---|
 | nucleo | `nucleo/` | orologio a passo fisso (1/60 s), generatore casuale deterministico, brandeggio della torretta da tutte le sorgenti (concept 02 §4.5), meccanica della torretta (limiti, velocità, accelerazione, campi), terreno (griglia di quote e classi del suolo, file di `tools/terreno`, o procedurale), **modello di volo** (`volo.hpp`), radar (`radar.hpp`), **armi** (`armi.hpp`) | toml++ |
 | grafica | `grafica/` | tela 640×480 a 256 colori indicizzati, palette e colormap della guida di stile, caratteri FNT2, istantanee BMP, camera prospettica, **resa del terreno**, modelli a facce piatte, **effetti** (fuoco, fumo, scie), **cockpit** | nucleo |
-| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `difesa.*` | il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11) | grafica |
+| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `difesa.*`, `missione.*`, `scena_missione.*`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (55): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, determinismo | scene, piattaforma |
+| prove | `test/` | doctest (60): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, determinismo | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registrerà
@@ -130,6 +131,33 @@ contro il file e i pixel contro le tavole. `VoloProva::disegna` segue l'ordine d
 Le viste si scelgono con `ComandiBanco::vista` (gli id del telaio); il mouse a sfera afferra l'immagine della torretta
 dove la vista la mostra (`VoloProva::area_torretta`).
 
+### La missione e la vista esterna (nodo 6)
+
+- **Dati** (`data/missioni/porta_aperta.toml`): partenza, punti di rotta coi tempi previsti, obiettivi per ruolo su un
+  sito (primari gli HPI, secondari PAR e CWAR), finestra, raggi dei punti e dell'uscita, testo dell'ordine coi
+  segnaposto.
+- **Svolgimento** (`app/missione.*`): punti passati con anticipo o ritardo, esposizione per radar (secondi con la
+  traccia), scoperte e agganci, obiettivi distrutti, fine (rientro entro 3 km dall'ultimo punto dopo il bersaglio,
+  abbattimento o schianto dopo 4 s, interruzione con `E`), esito, voto da 5 a 1, note del comandante, cronologia
+  unita al registro della scena, distanza degli impatti dai primari.
+- **Scena** (`app/scena_missione.*`): briefing e debriefing sul tavolo con la palette della carta
+  (`data/stile/palette_carta.pal`, esportata da `tools/stile/palette.py`), come le tavole 7 e 11: ordine battuto a
+  macchina col timbro, carta di lavoro dal terreno vero (suolo, curve ogni 40 m, reticolo, rotta e minacce a matita),
+  foto di ricognizione resa dal motore e stampata a retino; nel debriefing la rotta prevista e volata, le scoperte,
+  l'ultima immagine del registratore, l'analisi, il voto. `Invio` decolla e ricomincia.
+- **Navigazione** nel volo: punti di rotta sull'HUD (cappelletto sul nastro della prua, sigla e distanza), sulla pagina
+  CART e sulla carta; orologio di bordo all'ora della missione.
+- **Vista esterna** (`F5`): il Prizrak (`data/modelli/prizrak.toml`, fatto da `tools/modelli/velivolo.py` dal modello
+  delle tavole) con baie, torretta ed elevoni nella loro posizione, la KAB-500L e il MIM-23B in volo; inquadrature
+  inseguimento, di lato, dietro l'arma in volo. Le istanze dei modelli hanno ora anche beccheggio e rollio.
+- **Torretta:** la linea di mira ha l'elevazione come asse esterno (avanti, sotto, dietro) e l'azimut ±35° dentro quel
+  piano (concept 02 §2): copre i lati anche sotto l'aereo, senza il salto da avanti a dietro.
+- **Pilota di prova** (`app/pilota_prova.hpp`): segue la rotta a quota sul terreno e fa la corsa d'attacco con la
+  cabrata; dopo lo sgancio sale a 45° per tenere la macchia. Lo usano le istantanee e le prove, non il gioco.
+- **Limite trovato:** la sequenza del concept 02 §5 (virata di 150° e laser in coda da bassi) chiede alla torretta più
+  dei −160° del brandeggio, e sorvolando il bersaglio la linea di mira gira più dei 15°/s del servo (manuale, cap. 9
+  §9.5.1).
+
 ### La resa del terreno
 
 È il «Gouraud a retino con texture leggera» della tavola 5, portato da `tools/stile/raster3d.py` e
@@ -146,7 +174,9 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 
 Con l'aereo inclinato oltre 45° le fasce diventano verticali. Tempi sul banco (Xeon E5-2696 v2, 24 thread), nodo 4:
 il volo, cioè vista dal muso 640×236 con l'HUD più torretta 256×192, si disegna in 12–18 ms secondo l'assetto, con
-25 000–50 000 triangoli.
+25 000–50 000 triangoli. Nodo 6, a 500 m sul terreno, media su 60 fotogrammi con la macchina carica (carico medio
+circa 8 su 24 thread): cockpit frontale 23 ms, vista alta 16, sensore 15, vista esterna 14. Il cockpit si ridisegna
+tutto a ogni fotogramma: tenerne in memoria le parti ferme è il primo risparmio possibile.
 
 ## Compilazione (senza sudo)
 
@@ -170,8 +200,9 @@ Configura, compila e lancia le prove; `--pulito` riparte da zero.
 engine/build/prizrak
 ```
 
-Si apre sul volo nel cockpit frontale; F1–F3 e F6–F9 scelgono le viste, F11 passa al banco di prova della torretta e
-un tasto di vista torna al volo. Senza finestra:
+Si apre sul briefing della missione «Porta aperta» (senza il suo file, sul volo libero); `Invio` decolla. In volo
+F1–F3 e F6–F9 scelgono le viste del cockpit, F5 la vista esterna, `E` chiude la missione; F11 passa al banco di prova
+della torretta e un tasto di vista torna alla missione. Senza finestra:
 
 ```bash
 engine/build/prizrak --istantanea istantanee/banco.bmp
@@ -189,12 +220,20 @@ engine/build/prizrak --da 50.1635,10.0742,120,45 --istantanea-volo istantanee/ba
 engine/build/prizrak --da 50.180508,10.022447,1000,90 --attacco --vista sensore --istantanea-volo istantanee/kab.bmp 25
 ```
 
+```bash
+engine/build/prizrak --istantanea-debriefing istantanee/debriefing.bmp
+```
+
 - La prima forma fa tre secondi di brandeggio sul banco, poi salva l'istantanea.
 - La seconda simula i secondi indicati di volo (una virata a destra con una tirata e la torretta spostata e lasciata),
   salva l'istantanea e misura il tempo medio di disegno su 60 fotogrammi.
 - Con `--da` si parte da latitudine, longitudine, metri sul terreno e prua, dritti, con la torretta sul primo oggetto
   della difesa.
-- `--vista` sceglie la vista del cockpit (frontale, alta, carta, sensore, basso, console_s, console_d).
+- `--vista` sceglie la vista del cockpit (frontale, alta, carta, sensore, basso, console_s, console_d) o
+  l'inquadratura esterna (esterna, esterna1, esterna2).
+- `--istantanea-missione <file> [s]`: la missione; senza secondi il briefing, altrimenti s secondi di volo col pilota
+  di prova (o il debriefing, se finisce prima). `--istantanea-debriefing <file>`: tutta la missione, poi il debriefing.
+  Stampano esito, voto e cronologia.
 - `--attacco` (con `--da`): SAU in quota, torretta sull'HPI della sezione A, laser e baie a 5 s, sgancio di una KAB
   quando l'indice arriva sul bersaglio, baie chiuse un secondo dopo; stampa il registro della missione. La partenza
   dell'esempio è 5,5 km a ovest dell'HPI, a 1000 m: la bomba cade a 0 m dal punto dopo 15 s.
@@ -227,6 +266,8 @@ sbagliato.
 | gamepad | levetta sinistra = cloche, destra = torretta; grilletti = pedaliera; croce su e giù = manetta, a sinistra e a destra = campo; dorsale destro = postbruciatore, sinistro = lento; Back orizzonte, Start quota; Y asservire, A aggancio, B laser, X scatto; pressione della levetta sinistra = baie, della destra = sgancio |
 | joystick | assi 0 e 1 = cloche; pedaliera, manetta e brandeggio si assegnano nel file (`asse_pedaliera`, `asse_manetta`, `asse_x`, `asse_y`) leggendo l'indice nella diagnostica del banco; cappello = come il tastierino |
 | F1, F2, F3, F6, F7, F8, F9 | viste del cockpit: frontale, alta, carta, sensore, pannello completo, console sinistra e destra |
+| F5 | vista esterna; di nuovo: di lato, dietro l'arma in volo |
+| `Invio` / `E` | decollo dal briefing e nuova missione dal debriefing / fine della missione in volo |
 | F11 / F10 / F12 / Esc | banco di prova / uscita nitida o sharp bilinear / istantanea in `istantanee/` / esce |
 
 La diagnostica del banco (F11) dice quante tastiere vede il sistema e da quale è arrivato l'ultimo tasto del
@@ -243,7 +284,9 @@ tastierino, mostra i valori di tutti gli assi dei joystick e l'ultimo comando co
 | `data/aerei/prizrak/aereo.toml` | aerodinamica, masse, motore, prestazioni attese | dossier 09, tarato con `tools/volo/prestazioni.py` |
 | `data/aerei/prizrak/comandi_volo.toml` | leggi del fly-by-wire e del SAU | dossier 09 §3, tarato sulle prove del motore |
 | `data/aerei/prizrak/firma.toml`, `data/radar/*.toml`, `data/sensori/spo15.toml` | firma, radar, avvisatore (formato in `data/radar/FORMATO.md`) | `tools/radar/` (93 prove sui casi del dossier 06) |
-| `data/modelli/*.toml`, `data/siti/*.toml` | modelli a facce piatte e piante dei siti (formato in `data/modelli/FORMATO.md`) | `tools/modelli/` |
+| `data/modelli/*.toml`, `data/siti/*.toml` | modelli a facce piatte (difesa, Prizrak, KAB-500L, MIM-23B) e piante dei siti (formato in `data/modelli/FORMATO.md`) | `tools/modelli/` |
 | `data/scenari/slice_fulda.toml` | siti, radar ai ruoli, tempi della catena, lanci | a mano, dossier 04 e 08 |
 | `data/armi/*.toml`, `data/danni/*.toml` | armi e vulnerabilità (formato in `data/armi/FORMATO.md`) | `tools/armi/` (47 prove sui casi dei dossier 04, 16 e 17) |
+| `data/missioni/*.toml` | missioni: partenza, rotta, obiettivi, ordine (commentato nel file) | a mano, dossier 08 §4.9 |
+| `data/stile/palette_carta.pal` | la palette del tavolo di briefing e debriefing | `tools/stile/esporta_motore.py` |
 | `data/terreno/fulda/quote.ter`, `suolo.ter`, `terreno.toml` | `TER1` e `SUO1` (formato in `tools/terreno/README.md`), griglia 1334 × 1360 da 90 m | `tools/terreno/costruisci_fulda.py` |

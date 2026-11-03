@@ -1,0 +1,61 @@
+#pragma once
+// La missione giocabile (nodo 6): briefing sul tavolo (tavola 7: ordine battuto a macchina col timbro, carta di
+// lavoro a matite con rotta e minacce, foto di ricognizione a retino), il volo (VoloProva con la rotta e la difesa della
+// missione), il debriefing (tavola 11: carta col volo previsto e volato e le scoperte, analisi battuta a macchina con la
+// cronologia, esposizione per radar, precisione, carburante, esito, voto a penna, l'ultima immagine del registratore).
+// Invio decolla dal briefing e ricomincia dal debriefing; E chiude la missione in volo.
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "grafica/caratteri.hpp"
+#include "grafica/palette.hpp"
+#include "missione.hpp"
+#include "scena.hpp"
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+class ScenaMissione : public Scena {
+public:
+    enum class Fase : std::uint8_t { briefing, volo, debriefing };
+
+    // cartella dei dati e file della missione; lancia std::runtime_error se mancano
+    ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {});
+
+    void passo(const ComandiBanco& c, double dt) override;
+    void disegna(Tela& t, double alfa, const Diagnostica& d) override;
+    const Palette& palette() const override;
+    std::uint64_t impronta() const override;
+    std::uint64_t passi() const override { return passi_; }
+    Rettangolo area_sfera() const override;
+
+    Fase fase() const { return fase_; }
+    VoloProva& volo() { return *volo_; }
+    const VoloProva& volo() const { return *volo_; }
+    const Missione& missione() const { return *missione_; }
+
+private:
+    void nuova();   // il volo alla partenza, la rotta, una missione nuova; poi il briefing
+    void disegna_briefing(Tela& t);
+    void disegna_debriefing(Tela& t);
+    // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
+    void disegna_carta(Tela& t, const Rettangolo& r, bool debriefing);
+    void scrivi(Tela& t, int x, int y, const std::string& riga, std::uint64_t seme, bool penna = false) const;
+
+    std::string dati_;
+    DatiMissione dm_;
+    std::unique_ptr<VoloProva> volo_;
+    std::unique_ptr<Missione> missione_;
+    Fase fase_ = Fase::briefing;
+    Palette carta_;
+    Carattere macchina_, stampino_, b7_, b10_, b10i_, a14_;
+    std::vector<std::uint8_t> legno_;   // il tavolo, 640 × 480
+    std::vector<std::uint8_t> foto_;    // la foto di ricognizione, già nella rampa della foto
+    int foto_w_ = 0, foto_h_ = 0;
+    double bx0_ = 0, by0_ = 0, bx1_ = 0, by1_ = 0;   // la zona della carta nel piano locale, m
+    std::uint64_t passi_ = 0;
+};
+
+}  // namespace prizrak

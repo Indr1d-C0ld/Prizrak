@@ -66,7 +66,10 @@ Conseguenze pratiche:
 campo, `A` per asservire; il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
 tastierino (telemetro e `Maiusc+L` non ci sono ancora), col ciclo di 40 s accesi e 60 s di raffreddamento descritto al
 capitolo 9. Lasciato il comando, la torretta resta stabilizzata sul punto del terreno anche quando, sorvolato il
-bersaglio, deve guardare dietro (elevazione oltre −90°).
+bersaglio, deve guardare dietro (elevazione oltre −90°). Il prisma ruota attorno all'asse trasversale
+dell'aereo (l'elevazione, da avanti a sotto a dietro) e devia di lato dentro quel piano (l'azimut, ±35°): così vede
+±35° di lato anche proprio sotto l'aereo. In volo il brandeggio va al più a 15°/s: passando sopra il bersaglio a
+bassa quota la linea di mira gira più in fretta e la torretta resta indietro (capitolo 9 §9.5.1).
 
 L'**autopilota d'attacco** tiene l'aereo sulla soluzione di sgancio mentre lavorate sulla torretta. Non schiva le
 minacce: l'SPO-15 resta compito vostro.

@@ -43,6 +43,7 @@ struct Istanza {
     const Modello* modello = nullptr;
     double x = 0, y = 0, z = 0;   // origine del modello (al suolo)
     double prua = 0;              // gradi dal nord, senso orario (l'asse x del modello verso la prua)
+    double beccheggio = 0, rollio = 0;   // gradi, per i velivoli e le armi in volo (muso su, ala destra giù)
     std::vector<double> angoli;   // gradi, uno per parte (le parti a giri continui li calcolano dal tempo)
     bool relitto = false;         // distrutto: schiacciato, inclinato, annerito, antenne ferme
 };

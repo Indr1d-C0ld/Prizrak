@@ -95,6 +95,27 @@ Le bombe rimaste sono sulle strisce delle viste alta, sensore e carta e sul sele
 prima parte dalla baia 1). Sull'MFD della torretta, per ogni bomba in volo: «KAB T+8» (secondi dallo sgancio), con una
 G quando il cercatore vede la macchia.
 
+### 9.5.1 Tenere la macchia fino all'impatto
+
+La bomba guida solo se vede la macchia, e la macchia sta dove guarda la torretta. Tre cose la fanno scappare (le
+prove del nodo 6 le hanno trovate tutte):
+- **Le baie aperte** coprono la torretta in avanti e in basso (MASCHERATA): richiudetele appena la bomba è partita.
+- **Il sorvolo.** Passando sopra il bersaglio la linea di mira gira di V/h radianti al secondo: a 600 m e 950 km/h
+  sono 25°/s, più dei 15°/s del brandeggio. La torretta resta indietro e la macchia corre sul terreno, e la bomba le
+  va dietro. La bomba vola più lenta dell'aereo: se dopo lo sgancio andate dritti, sorvolate il bersaglio poco prima
+  dell'impatto.
+- **La linea di mira radente.** Bassi e lontani, il raggio sfiora il terreno: la macchia finisce sul primo rilievo
+  davanti al bersaglio, anche centinaia di metri prima.
+
+Che cosa funziona: dopo lo sgancio in cabrata, **continuate a salire ripidi** (40–45°) verso il bersaglio e togliete
+manetta. Restate dietro la bomba, il bersaglio resta davanti e sotto, e la linea di mira gira piano. Il prezzo è
+l'altezza: siete visibili ai radar della batteria per quei venti secondi. Se la bomba mette fuori uso l'HPI che vi
+illumina, i suoi missili perdono la guida.
+
+*Limite noto.* La sequenza del concept (`docs/02_concept_torretta_ottica.md` §5) prevede, dopo lo sgancio, una virata
+di 150° e il laser «da 5–6 km in coda», bassi. Con i limiti attuali della torretta non funziona: in coda, a bassa quota,
+il bersaglio è a −175° circa, oltre i −160° del brandeggio. È una domanda di progetto aperta (capitolo 7).
+
 ## 9.6 Che cosa fa una KAB a una batteria HAWK
 
 La bomba scoppia al suolo. Ogni elemento della batteria ha la sua tabella di vulnerabilità (dossier 16): il soffio

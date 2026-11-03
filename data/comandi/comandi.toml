@@ -8,11 +8,14 @@
 # campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, esci,
 # vista_banco (il banco di prova della torretta).
 # Viste del cockpit: vista_frontale, vista_alta, vista_carta (la carta di controllo con le bolle di scoperta),
-# vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra.
+# vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra; vista_esterna (di nuovo: l'inquadratura
+# successiva).
 # Volo: cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro, manetta_piu,
 # manetta_meno (tenuti), postbruciatore (acceso o spento), orizzonte e quota (autopilota), riparti.
 # Armi: baie (aperte o chiuse), laser (designatore acceso o spento: 40 s di calore, poi 60 s per smaltirlo), sgancio
 # (apre le baie se sono chiuse).
+# Missione: conferma (decollo dal briefing, nuova missione dal debriefing), fine_missione (chiude il volo e va al
+# debriefing).
 
 # Il brandeggio: tutte le sorgenti diventano un comando di velocità in «campi al secondo».
 [brandeggio]
@@ -74,10 +77,13 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "F7" = "vista_pannello"
 "F8" = "vista_console_sinistra"
 "F9" = "vista_console_destra"
+"F5" = "vista_esterna"
 "F11" = "vista_banco"
 "B" = "baie"
 "L" = "laser"
 "Space" = "sgancio"
+"Return" = "conferma"
+"E" = "fine_missione"
 
 # Tastierino USB dedicato: se il sistema distingue le tastiere (la diagnostica del banco lo dice), qui gli si dà
 # una mappa sua. «nome» è una parte del nome che il sistema gli dà, come appare nella diagnostica.

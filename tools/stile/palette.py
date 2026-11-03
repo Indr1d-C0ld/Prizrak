@@ -253,3 +253,6 @@ def salva_dati(cartella):
     with open(os.path.join(cartella, "palette_notte_cockpit.pal"), "wb") as f:
         f.write(bytes(v for c in pal_notte for v in c))
     colormap_luce(costruisci("giorno")).tofile(os.path.join(cartella, "luce.cmap"))
+    # la palette del tavolo di briefing e debriefing (tavole 7 e 11): legno, foglio, foto, matite, tinte della carta
+    with open(os.path.join(cartella, "palette_carta.pal"), "wb") as f:
+        f.write(bytes(v for c in costruisci_carta() for v in c))

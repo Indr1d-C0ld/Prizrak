@@ -242,7 +242,7 @@ TEST_CASE("volo: KAB-500L sganciata sull'indice e guidata dal laser sull'HPI del
     CHECK_FALSE(v.difesa()->radar()[static_cast<std::size_t>(e.radar)]->acceso());
     CHECK_FALSE(v.effetti().particelle().empty());
     bool annotato = false;
-    for (const auto& r : v.registro()) annotato = annotato || r.find("FUORI USO: HPI DELLA SEZIONE A") != std::string::npos ||
-                                                  r.find("FUORI USO: HPI della sezione A") != std::string::npos;
+    for (const auto& r : v.registro()) annotato = annotato || r.testo.find("FUORI USO: HPI DELLA SEZIONE A") != std::string::npos ||
+                                                  r.testo.find("FUORI USO: HPI della sezione A") != std::string::npos;
     CHECK(annotato);
 }

@@ -1,0 +1,88 @@
+# Missione di prova «Porta aperta» (dossier 08 §4.9 n. 2): prima ora della guerra convenzionale, la batteria I-HAWK
+# di Reiterswiesen copre il varco della prima ondata; il Prizrak deve distruggerne gli illuminatori (HPI per primi) con
+# le KAB-500L e la designazione laser, entro la finestra prima dell'ondata. Letta da engine/app/missione.cpp; manuale,
+# volume 1 capitolo 12. Posizioni geografiche: lat, lon in gradi; quote in metri sul terreno; tempi in secondi dalla
+# partenza. Tutto PROPOSTA DI GIOCO: rotta, tempi e soglie sono scelti per la slice, non storici.
+
+nome = "Porta aperta"
+ordine = 9                          # numero dell'ordine di combattimento
+data = "17 ottobre 1986"
+ora_partenza = [11, 20, 0]          # ore, minuti, secondi all'inizio del volo (luce del giorno della tavola 5)
+scenario = "slice_fulda"            # data/scenari/<scenario>.toml
+
+# partenza: sopra la Turingia, a nord-est del confine, bassi verso sud-ovest
+[partenza]
+lat = 50.52
+lon = 10.45
+sul_terreno_m = 300.0
+prua = 215.0
+
+# punti di rotta con il tempo previsto dalla partenza (a 850 km/h); «B» è il bersaglio, l'ultimo è l'uscita
+[[rotta]]
+nome = "1"
+lat = 50.40
+lon = 10.38
+tempo_s = 61
+
+[[rotta]]
+nome = "PI"                         # punto iniziale: da qui la corsa d'attacco, 13 km
+lat = 50.26
+lon = 10.25
+tempo_s = 137
+
+[[rotta]]
+nome = "B"
+lat = 50.18
+lon = 10.10
+tempo_s = 194
+
+[[rotta]]
+nome = "3"
+lat = 50.13
+lon = 10.25
+tempo_s = 245
+
+[[rotta]]
+nome = "U"                          # uscita: di nuovo oltre il confine
+lat = 50.35
+lon = 10.55
+tempo_s = 381
+
+[obiettivi]
+sito = "batteria_ihawk"
+primari = ["hpi"]                   # tutti gli elementi di questi ruoli, fuori uso
+secondari = ["par", "cwar"]
+finestra_s = 600                    # i primari vanno distrutti entro questo tempo (la prima ondata arriva alle 11:30)
+raggio_punto_m = 2000.0             # un punto di rotta è passato a questa distanza
+raggio_uscita_m = 3000.0            # entro questa distanza dall'ultimo punto la missione finisce: rientro
+
+# Il testo dell'ordine, battuto a macchina riga per riga (32 caratteri al più). «{ordine}», «{data}», «{ora}» e
+# «{finestra}» si sostituiscono coi valori sopra.
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 0151/S   17.10.86"
+foto = "Foto 2  17.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Situazione: prima ora delle",
+  "   operazioni. La batteria I-HAWK",
+  "   di Reiterswiesen copre il",
+  "   varco della prima ondata.",
+  "   Posizione vecchia di 6 ore.",
+  "2. Compito: distruggere i due",
+  "   HPI della batteria entro le",
+  "   {finestra}; poi PAR e CWAR.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "4. Bassi per 1 e PI, attacco in",
+  "   cabrata, rientro per 3 e U.",
+  "5. Emissioni radar vietate.",
+  "6. Meteo: sereno, foschia a",
+  "   45 km, vento 250° 4.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

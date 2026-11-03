@@ -526,6 +526,22 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Prossimo nodo (proposta): la missione «Porta aperta» giocabile dall'inizio alla fine (briefing e debriefing
      minimi, obiettivi, esito), vista esterna, ingrandimento delle zone del cockpit; poi il replay con le bolle di
      scoperta.
+2i. **Motore, nodo 6** (3/11/2026): la prima missione.
+   - «Porta aperta» (`data/missioni/porta_aperta.toml`, dossier 08 §4.9): briefing sul tavolo come la tavola 7 (ordine
+     battuto a macchina col timbro, carta di lavoro dal terreno vero con rotta e minacce a matita, foto di ricognizione
+     resa dal motore), volo con la rotta su HUD, CART e carta, fine per rientro, abbattimento, schianto o interruzione,
+     debriefing come la tavola 11 (rotta prevista e volata, scoperte, cronologia, esposizione per radar, precisione,
+     carburante, esito, voto da 5 a 1, ultima immagine del registratore).
+   - Vista esterna (F5) col modello del Prizrak fatto da una sottosessione (`tools/modelli/velivolo.py`): baie, torretta
+     ed elevoni nella loro posizione; KAB-500L e MIM-23B in volo; tre inquadrature.
+   - Torretta: elevazione come asse esterno e azimut ±35° nel suo piano (concept 02 §2).
+   - Un pilota di prova per istantanee e prove; la missione intera finisce «parziale»: un HPI distrutto a 1 m, rientro.
+   - Trovato un limite di progetto: la sequenza del concept 02 §5 (virata di 150° e laser in coda da bassi) va oltre i
+     −160° del brandeggio, e il sorvolo del bersaglio supera i 15°/s del servo. Da decidere: limiti della torretta o
+     tattica.
+   - 60 prove. Manuale: nuovo capitolo 12 «Missioni», capitoli 2, 7, 9 e appendice A aggiornati.
+   - Prossimo nodo (proposta): ingrandimento delle zone del cockpit e pagine degli MFD coi tasti; poi il replay con le
+     bolle di scoperta e la decisione sui limiti della torretta.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

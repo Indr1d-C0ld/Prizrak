@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "grafica/tela.hpp"
 #include "nucleo/brandeggio.hpp"
 
 namespace prizrak {
@@ -30,6 +31,8 @@ struct ComandiBanco {
     bool baie = false;       // baie aperte o chiuse
     bool laser = false;      // designatore acceso o spento
     bool sgancio = false;    // sgancia l'arma scelta (apre le baie se servono)
+    bool conferma = false;   // Invio: decollo dal briefing, nuova missione dal debriefing
+    bool fine_missione = false;   // chiude la missione e va al debriefing
 };
 
 // Righe di diagnostica che la piattaforma fornisce (dispositivi, sorgente attiva)
@@ -47,6 +50,8 @@ public:
     virtual const Palette& palette() const = 0;
     virtual std::uint64_t impronta() const = 0;
     virtual std::uint64_t passi() const = 0;
+    // dove il mouse a sfera afferra il terreno (l'immagine della torretta), {0,0,0,0} se da nessuna parte
+    virtual Rettangolo area_sfera() const { return {}; }
 };
 
 }  // namespace prizrak

@@ -19,6 +19,7 @@ sulle console e si guarda quando c'è tempo.
 | F7 | **Pannello completo**: lo sguardo in basso | motori, carburante, armamento, carrello, strumenti di riserva |
 | F8 | **Console sinistra** | manette, avviamento, pompe, contromisure, luci, radio |
 | F9 | **Console destra** | navigazione, radar, guerra elettronica, IFF, sensori, elettrico, ossigeno |
+| F5 | *Vista esterna* (non è una vista del cockpit): di nuovo `F5` cambia inquadratura | guardare l'aereo, le baie, la bomba in volo |
 | F11 | *Banco di prova della torretta* (non è una vista del cockpit) | provare i comandi e leggere la diagnostica dei dispositivi |
 
 *Figure: `tavole/03_cockpit_giorno.png`, `tavole/04_cockpit_notte.png`, `tavole/cockpit/` (F7, F8, F9 di giorno e di
@@ -129,6 +130,11 @@ che cambiano a ogni fotogramma.
   ora di bordo (la missione di prova parte alle 14). Temperatura dei gas e idraulica sono stime dai giri e dai danni.
 - **Le spie** della palpebra: PERICOLO con l'aggancio di un illuminatore, con danni gravi o abbattuti; ATTENZIONE con
   un danno, col laser in raffreddamento, al limite di g o d'incidenza, con la torretta mascherata dalle baie.
+- **La vista esterna** (`F5`, nodo 6) mostra il Prizrak col suo modello a facce piatte, a tutto schermo, con le porte
+  delle baie, la torretta e gli elevoni nella loro posizione vera. Tre inquadrature, in ciclo con `F5`:
+  **inseguimento** (38 m dietro e 9 m sopra, l'orizzonte resta dritto), **di lato** (32 m a destra), **dietro l'arma
+  in volo** (la vostra KAB verso il bersaglio designato, o un MIM-23B verso di voi; senza armi in volo come
+  l'inseguimento). In basso velocità, quota, quota radar e prua; l'Ekran se c'è un guasto. `F1` torna al cockpit.
 - **Contromisure** (PPR 24, PPI 18) e **luci** sono disegnate ma non si usano ancora. Di notte e l'ingrandimento
   delle zone (§2.2) arriveranno più avanti.
 
