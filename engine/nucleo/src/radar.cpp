@@ -1,0 +1,331 @@
+#include "nucleo/radar.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <numbers>
+#include <stdexcept>
+
+#define TOML_EXCEPTIONS 1
+#include "toml.hpp"
+
+#include "nucleo/terreno.hpp"
+
+namespace prizrak {
+
+namespace {
+
+constexpr double GRADI = std::numbers::pi / 180.0;
+constexpr double RAGGIO_EFFICACE = 4.0 / 3.0 * 6'371'000.0;   // terra di raggio 4/3 (dossier 06 §2.1)
+
+[[noreturn]] void errore(const std::string& p, const std::string& cosa) { throw std::runtime_error(p + ": " + cosa); }
+
+toml::table leggi(const std::string& p) {
+    try {
+        return toml::parse_file(p);
+    } catch (const toml::parse_error& e) {
+        errore(p, std::string("riga ") + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
+    }
+}
+
+std::vector<double> vettore(const toml::node* n, const std::string& p, const std::string& k) {
+    const auto* a = n ? n->as_array() : nullptr;
+    if (!a) errore(p, "manca «" + k + "»");
+    std::vector<double> v;
+    for (const auto& e : *a) v.push_back(e.value<double>().value_or(0.0));
+    return v;
+}
+
+// generatore a contatore: lo stesso numero per la stessa quadrupla, in qualunque ordine si valuti
+double uniforme(std::uint64_t seme, std::uint64_t a, std::uint64_t b, std::uint64_t c) {
+    std::uint64_t z = seme ^ (a * 0x9E3779B97F4A7C15ull) ^ (b * 0xC2B2AE3D27D4EB4Full) ^ (c * 0x165667B19E3779F9ull);
+    for (int i = 0; i < 2; ++i) {
+        z += 0x9E3779B97F4A7C15ull;
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        z ^= z >> 31;
+    }
+    return static_cast<double>(z >> 11) * 0x1.0p-53;
+}
+
+// posizione e peso d'interpolazione lineare su un asse crescente
+void posizione(const std::vector<double>& ax, double v, std::size_t& i, double& t) {
+    if (ax.size() < 2 || v <= ax.front()) { i = 0; t = 0.0; return; }
+    if (v >= ax.back()) { i = ax.size() - 2; t = 1.0; return; }
+    i = static_cast<std::size_t>(std::upper_bound(ax.begin(), ax.end(), v) - ax.begin()) - 1;
+    t = (v - ax[i]) / (ax[i + 1] - ax[i]);
+}
+
+}  // namespace
+
+// --- calibrazione ---
+
+double snr_richiesto_sw1(double pd, double pfa) { return std::log(pfa) / std::log(pd) - 1.0; }
+
+double pd_sw1(double snr, double pfa) { return snr <= 0.0 ? 0.0 : std::pow(pfa, 1.0 / (1.0 + snr)); }
+
+double DatiRadar::k_r() const {
+    const double r = r_rif_km * 1000.0;
+    return snr_richiesto_sw1(pd_rif, pfa) * r * r * r * r / sigma_rif;
+}
+
+DatiRadar DatiRadar::carica(const std::string& p) {
+    const toml::table t = leggi(p);
+    DatiRadar d;
+    auto num = [&](const char* k, double& v) {
+        if (const auto x = t[k].value<double>()) v = *x;
+        else errore(p, std::string("manca «") + k + "»");
+    };
+    d.nome = t["nome"].value_or(std::string{"?"});
+    d.banda = t["banda"].value_or(std::string{"?"});
+    num("f_ghz", d.f_ghz);
+    num("r_rif_km", d.r_rif_km);
+    num("sigma_rif_m2", d.sigma_rif);
+    num("pd_rif", d.pd_rif);
+    num("pfa", d.pfa);
+    const std::string tipo = t["tipo"].value_or(std::string{"rotante"});
+    d.tipo = tipo == "settore" ? TipoRadar::settore : tipo == "inseguimento" ? TipoRadar::inseguimento : TipoRadar::rotante;
+    d.giri_min = t["giri_min"].value_or(d.giri_min);
+    d.settore_deg = t["settore_deg"].value_or(d.settore_deg);
+    d.el_min = t["el_min_deg"].value_or(d.el_min);
+    d.el_max = t["el_max_deg"].value_or(d.el_max);
+    d.fascio_az = t["fascio_az_deg"].value_or(d.fascio_az);
+    const std::string el = t["elaborazione"].value_or(std::string{"mti"});
+    d.elaborazione = el == "nessuna" ? Elaborazione::nessuna : el == "pd" ? Elaborazione::pd : el == "cw" ? Elaborazione::cw
+                                                                                                         : Elaborazione::mti;
+    d.v_min = t["v_min_ms"].value_or(d.v_min);
+    d.h_antenna = t["h_antenna_m"].value_or(d.h_antenna);
+    if (const auto* mn = t["m_di_n"].as_array(); mn && mn->size() == 2) {
+        d.m = static_cast<int>((*mn)[0].value<double>().value_or(2.0));
+        d.n = static_cast<int>((*mn)[1].value<double>().value_or(3.0));
+    }
+    d.potenza_picco_kw = t["potenza_picco_kw"].value_or(d.potenza_picco_kw);
+    d.lobi_laterali_db = t["lobi_laterali_db"].value_or(d.lobi_laterali_db);
+    d.guadagno_dbi = t["guadagno_dbi"].value_or(d.guadagno_dbi);
+    if (d.pd_rif <= 0.0 || d.pd_rif >= 1.0 || d.pfa <= 0.0 || d.pfa >= 1.0 || d.r_rif_km <= 0.0 || d.sigma_rif <= 0.0)
+        errore(p, "calibrazione fuori campo (0 < pd_rif, pfa < 1; portata e σ positive)");
+    if (d.m < 1 || d.n < d.m) errore(p, "m_di_n: serve 1 ≤ m ≤ n");
+    return d;
+}
+
+// --- firma ---
+
+FirmaRadar FirmaRadar::carica(const std::string& p) {
+    const toml::table t = leggi(p);
+    FirmaRadar f;
+    f.bande_ = vettore(t.get("bande_ghz"), p, "bande_ghz");
+    f.az_ = vettore(t.get("az_deg"), p, "az_deg");
+    f.el_ = vettore(t.get("el_deg"), p, "el_deg");
+    const auto* b = t["base_dbsm"].as_array();
+    if (!b || b->size() != f.bande_.size()) errore(p, "base_dbsm: serve una tabella per banda");
+    for (const auto& banda : *b) {
+        const auto* righe = banda.as_array();
+        if (!righe || righe->size() != f.el_.size()) errore(p, "base_dbsm: serve una riga per elevazione");
+        for (const auto& r : *righe) {
+            const auto* c = r.as_array();
+            if (!c || c->size() != f.az_.size()) errore(p, "base_dbsm: serve un valore per azimut");
+            for (const auto& v : *c) f.base_.push_back(v.value<double>().value_or(-40.0));
+        }
+    }
+    if (const auto* pk = t["picchi"].as_array())
+        for (const auto& n : *pk) {
+            const auto* x = n.as_table();
+            if (!x) continue;
+            Picco pc{(*x)["az_deg"].value_or(90.0), (*x)["larghezza_deg"].value_or(1.5), (*x)["el_larghezza_deg"].value_or(8.0),
+                     vettore(x->get("dbsm"), p, "picchi.dbsm")};
+            if (pc.db.size() != f.bande_.size()) errore(p, "picchi: serve un valore per banda");
+            f.picchi_.push_back(std::move(pc));
+        }
+    if (const auto* cf = t["configurazioni"].as_array())
+        for (const auto& n : *cf) {
+            const auto* x = n.as_table();
+            if (!x) continue;
+            const auto az = vettore(x->get("az_deg"), p, "configurazioni.az_deg");
+            const auto el = vettore(x->get("el_deg"), p, "configurazioni.el_deg");
+            const std::string nome = (*x)["nome"].value_or(std::string{"?"});
+            auto it = std::find(f.nomi_conf_.begin(), f.nomi_conf_.end(), nome);
+            if (it == f.nomi_conf_.end()) it = f.nomi_conf_.insert(f.nomi_conf_.end(), nome);
+            Configurazione c{static_cast<int>(it - f.nomi_conf_.begin()), az.at(0), az.at(1), el.at(0), el.at(1),
+                             vettore(x->get("db"), p, "configurazioni.db")};
+            if (c.db.size() != f.bande_.size()) errore(p, "configurazioni: serve un valore per banda");
+            f.conf_.push_back(std::move(c));
+        }
+    return f;
+}
+
+FirmaRadar FirmaRadar::costante(double sigma_m2) {
+    FirmaRadar f;
+    f.bande_ = {1.0};
+    f.az_ = {0.0, 180.0};
+    f.el_ = {-90.0, 90.0};
+    f.base_.assign(4, 10.0 * std::log10(sigma_m2));
+    return f;
+}
+
+int FirmaRadar::indice_configurazione(const std::string& nome) const {
+    for (std::size_t i = 0; i < nomi_conf_.size(); ++i)
+        if (nomi_conf_[i] == nome) return static_cast<int>(i);
+    return -1;
+}
+
+double FirmaRadar::sigma_banda(std::size_t b, double az, double el, unsigned conf) const {
+    // base in dBsm: Catmull-Rom in azimut con estensione speculare ai bordi (v(−1) = v(1), v(n) = v(n−2)), lineare in
+    // elevazione (dossier 06 §4.4; tools/radar/README.md)
+    std::size_t i = 0, j = 0;
+    double ti = 0, tj = 0;
+    posizione(el_, el, i, ti);
+    posizione(az_, az, j, tj);
+    const std::size_t na = az_.size(), base = b * el_.size() * na;
+    auto V = [&](std::size_t r, long c) {
+        if (c < 0) c = -c;
+        if (c >= static_cast<long>(na)) c = 2 * static_cast<long>(na) - 2 - c;
+        return base_[base + r * na + static_cast<std::size_t>(c)];
+    };
+    auto riga = [&](std::size_t r) {
+        if (na < 2) return V(r, 0);
+        const long k = static_cast<long>(j);
+        const double p0 = V(r, k - 1), p1 = V(r, k), p2 = V(r, k + 1), p3 = V(r, k + 2), t = tj;
+        return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+    };
+    const double db = el_.size() < 2 ? riga(0) : riga(i) * (1 - ti) + riga(i + 1) * ti;
+    double s = std::pow(10.0, db / 10.0);
+    for (const auto& p : picchi_) {
+        const double a = (az - p.az) / p.larghezza, e = el / p.el_larghezza;
+        s += std::pow(10.0, p.db[b] / 10.0) * std::exp(-0.5 * (a * a + e * e));
+    }
+    for (const auto& c : conf_) {
+        if ((conf >> c.nome) & 1u && az >= c.az0 && az <= c.az1 && el >= c.el0 && el <= c.el1) s *= std::pow(10.0, c.db[b] / 10.0);
+    }
+    return s;
+}
+
+double FirmaRadar::sigma(double f_ghz, double az_deg, double el_deg, unsigned conf) const {
+    double az = std::fmod(std::abs(az_deg), 360.0);
+    if (az > 180.0) az = 360.0 - az;
+    const double el = std::clamp(el_deg, -90.0, 90.0);
+    if (bande_.size() == 1 || f_ghz <= bande_.front()) return sigma_banda(0, az, el, conf);
+    if (f_ghz >= bande_.back()) return sigma_banda(bande_.size() - 1, az, el, conf);
+    // interpolazione in dB e in log f tra le due bande vicine (dossier 06 §4.4)
+    const auto k = static_cast<std::size_t>(std::upper_bound(bande_.begin(), bande_.end(), f_ghz) - bande_.begin()) - 1;
+    const double t = std::log10(f_ghz / bande_[k]) / std::log10(bande_[k + 1] / bande_[k]);
+    const double a = 10.0 * std::log10(sigma_banda(k, az, el, conf)), b = 10.0 * std::log10(sigma_banda(k + 1, az, el, conf));
+    return std::pow(10.0, (a + (b - a) * t) / 10.0);
+}
+
+// --- radar ---
+
+Radar::Radar(DatiRadar d, int id, double x, double y, double z_suolo, double prua_settore)
+    : d_(std::move(d)), id_(id), x_(x), y_(y), z_(z_suolo + d_.h_antenna), prua_settore_(prua_settore) {
+    k_r_ = d_.k_r();
+    antenna_ = std::fmod(id * 47.0, 360.0);   // fasi diverse per radar diversi, deterministiche
+}
+
+Radar::Stato& Radar::stato(int id) {
+    for (auto& s : stati_)
+        if (s.id == id) return s;
+    stati_.push_back({});
+    stati_.back().id = id;
+    return stati_.back();
+}
+
+bool Radar::traccia(int id) const {
+    for (const auto& s : stati_)
+        if (s.id == id) return s.traccia;
+    return false;
+}
+
+bool Radar::emette_su(int id) const { return acceso_ && d_.tipo == TipoRadar::inseguimento && inseguito_ == id; }
+
+const std::vector<Passaggio>& Radar::storia(int id) const {
+    static const std::vector<Passaggio> vuota;
+    for (const auto& s : stati_)
+        if (s.id == id) return s.storia;
+    return vuota;
+}
+
+bool Radar::linea_di_vista(const Terreno& t, double xa, double ya, double za, double xb, double yb, double zb) {
+    const double d = std::hypot(xb - xa, yb - ya);
+    const int n = std::max(2, static_cast<int>(d / (t.lato() * 0.75)));
+    for (int i = 1; i < n; ++i) {
+        const double s = static_cast<double>(i) / n;
+        const double d1 = s * d, d2 = d - d1;
+        const double linea = za + (zb - za) * s;
+        const double rigonfio = d1 * d2 / (2.0 * RAGGIO_EFFICACE);   // la Terra curva si alza in mezzo
+        if (t.quota(xa + (xb - xa) * s, ya + (yb - ya) * s) + rigonfio > linea) return false;
+    }
+    return true;
+}
+
+void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme) {
+    Stato& s = stato(b.id);
+    ++s.scansioni;
+    Passaggio p;
+    p.t = t;
+    p.x = b.x;
+    p.y = b.y;
+    const double dx = b.x - x_, dy = b.y - y_, dz = b.z - z_;
+    const double r = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+    p.distanza = r;
+    const double el_radar = std::asin(dz / r) / GRADI;
+    p.visibile = el_radar >= d_.el_min && el_radar <= d_.el_max && linea_di_vista(terreno, x_, y_, z_, b.x, b.y, b.z);
+    // aspetto: la direzione dal bersaglio al radar negli assi dell'aereo
+    const double ux = -dx / r, uy = -dy / r, uz = -dz / r;
+    const double bx = ux * b.avanti[0] + uy * b.avanti[1] + uz * b.avanti[2];
+    const double by = ux * b.destra[0] + uy * b.destra[1] + uz * b.destra[2];
+    const double bz = ux * b.giu[0] + uy * b.giu[1] + uz * b.giu[2];
+    const double az = std::atan2(by, bx) / GRADI, el = std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI;
+    p.sigma = firma.sigma(d_.f_ghz, az, el, b.configurazioni);
+    // notch Doppler o velocità cieca: la velocità radiale sotto la soglia non passa il filtro
+    const double vr = (b.vx * dx + b.vy * dy + b.vz * dz) / r;
+    p.nel_notch = d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min;
+    if (p.visibile && !p.nel_notch) {
+        p.snr = k_r_ * p.sigma / (r * r * r * r);
+        p.pd = pd_sw1(p.snr, d_.pfa);
+    }
+    p.scoperto = uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni) < p.pd;
+    s.esiti.push_back(p.scoperto);
+    while (static_cast<int>(s.esiti.size()) > d_.n) s.esiti.pop_front();
+    const int presi = static_cast<int>(std::count(s.esiti.begin(), s.esiti.end(), true));
+    if (!s.traccia && presi >= d_.m) s.traccia = true;
+    if (s.traccia && presi == 0) s.traccia = false;
+    if (s.storia.size() < 20000) s.storia.push_back(p);
+}
+
+void Radar::passo(double t, double dt, const std::vector<BersaglioRadar>& bersagli, const FirmaRadar& firma,
+                  const Terreno& terreno, std::uint64_t seme) {
+    if (!acceso_) return;
+    if (d_.tipo == TipoRadar::inseguimento) {
+        // l'illuminatore valuta il bersaglio puntato quattro volte al secondo
+        const double prima = antenna_;
+        antenna_ = std::fmod(antenna_ + 360.0 * 4.0 * dt, 360.0);
+        if (antenna_ >= prima) return;
+        for (const auto& b : bersagli)
+            if (b.id == inseguito_) valuta(t, b, firma, terreno, seme);
+        return;
+    }
+    const double giro = 360.0 * d_.giri_min / 60.0 * dt;
+    const double prima = antenna_;
+    antenna_ = std::fmod(antenna_ + giro, 360.0);
+    for (const auto& b : bersagli) {
+        double rilevamento = std::atan2(b.x - x_, b.y - y_) / GRADI;
+        if (rilevamento < 0) rilevamento += 360.0;
+        if (d_.tipo == TipoRadar::settore) {
+            const double fuori = std::abs(std::remainder(rilevamento - prua_settore_, 360.0));
+            if (fuori > d_.settore_deg / 2) continue;
+        }
+        const double avanzato = std::fmod(rilevamento - prima + 360.0, 360.0);
+        if (avanzato < giro) valuta(t, b, firma, terreno, seme);   // il fascio è passato sul bersaglio
+    }
+}
+
+std::uint64_t Radar::impronta() const {
+    std::uint64_t h = std::bit_cast<std::uint64_t>(antenna_) ^ static_cast<std::uint64_t>(id_);
+    for (const auto& s : stati_) {
+        h = (h ^ s.scansioni) * 1099511628211ull;
+        h = (h ^ (s.traccia ? 1u : 0u)) * 1099511628211ull;
+        for (const bool e : s.esiti) h = (h ^ (e ? 3u : 5u)) * 1099511628211ull;
+    }
+    return h;
+}
+
+}  // namespace prizrak

@@ -25,6 +25,8 @@ struct ComandiBanco {
     IngressoBrandeggio brandeggio;
     IngressoVolo volo;
     bool campo_stretto = false, campo_largo = false, campo_ciclo = false, asservire = false;
+    bool torretta = false;   // fuori o dentro
+    bool carta = false;      // vista dal muso ⇄ carta di controllo
 };
 
 // Righe di diagnostica che la piattaforma fornisce (dispositivi, sorgente attiva)

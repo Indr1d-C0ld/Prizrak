@@ -7,7 +7,7 @@
 | 3 | [Il volo](03_volo.md) | Comandi, fly-by-wire e limitatori, autopilota, HUD, motori; poi decollo da piste semipreparate, bassa quota, inseguimento del terreno, atterraggio, emergenze | dossier 09 | in parte (volo in aria, nodo 3) |
 | 4 | Navigazione | Inerziale e deriva, FIX, RSBN, la carta, i punti di rotta | dossier 02 §6 | da scrivere |
 | 5 | Firma e stealth | RCS per aspetto e banda, baie, torretta, emissioni, scie, l'indicatore di firma | dossier 01 §7, 06, 07 | da scrivere |
-| 6 | Radar e guerra elettronica | SPO-15, il nostro radar, disturbo, localizzatore, Kh-58 | dossier 02 §3–4, 04, 06 | da scrivere |
+| 6 | [Radar e guerra elettronica](06_radar.md) | Come vi vede un radar, come gli si sfugge, la batteria I-HAWK e la sua catena, il TPS-43E, l'SPO-15, il prezzo della torretta, la carta di controllo; poi disturbo, radar di bordo, Kh-58 | dossier 01, 02 §3–4, 04, 06 | in parte (nodo 4) |
 | 7 | [La torretta ottica e laser](07_torretta.md) | TV, bassa luminosità, termico sperimentale, laser, pagine dell'MFD, sequenza d'attacco | `docs/02_concept_torretta_ottica.md` | scritto (concept) |
 | 8 | [La ricognizione](08_ricognizione.md) | Torretta e fotoregistratore, contenitore «Rakurs», fascicolo del bersaglio e confronto in volo, restare non visti, tavolo luminoso, valore dell'informazione | `docs/05_concept_ricognizione.md`, dossier 18 | scritto (concept) |
 | 9 | Le armi | Bombe guidate e libere, missili aria-superficie e aria-aria, cannone, contromisure, carico | dossier 03 | da scrivere |

@@ -1,0 +1,49 @@
+#pragma once
+// Modelli 3D a facce piatte (data/modelli/<nome>.toml, formato in data/modelli/FORMATO.md): poligoni convessi con un
+// materiale della palette (vernice e gradino, o indice fisso) e parti mobili che ruotano attorno a un perno (antenne
+// rotanti, brandeggio dell'HPI, elevazione dei lanciatori). Si disegnano nello z-buffer del terreno (ResaTerreno).
+
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace prizrak {
+
+// Indice della palette per una rampa della scena o una vernice, con il gradino da 0 a 15 come nelle tavole
+// (tools/stile/palette.py, indice); −1 se il nome non esiste
+int indice_rampa(std::string_view nome, int gradino16);
+
+struct Modello {
+    struct Materiale {
+        std::string nome;
+        std::uint8_t indice = 0;   // colore di base (o fisso)
+        bool fisso = false;        // colore fisso: niente luce, solo la foschia
+    };
+    struct Parte {
+        std::string nome;
+        float perno[3]{}, asse[3]{0, 0, 1};
+        int prima = 0, ultima = -1;   // facce
+        double giri_min = 0.0;        // 0: angolo comandato
+    };
+    std::string nome, categoria;
+    std::vector<float> vertici;             // x, y, z
+    std::vector<std::vector<int>> facce;    // indici dei vertici
+    std::vector<int> materiale_faccia;
+    std::vector<Materiale> materiali;
+    std::vector<Parte> parti;
+    float raggio = 0.0f;                    // raggio della sfera che lo contiene (per lo scarto)
+
+    static Modello carica(const std::string& percorso);   // lancia std::runtime_error
+    int parte(std::string_view chi) const;                // −1 se manca
+};
+
+// Un modello messo nel mondo
+struct Istanza {
+    const Modello* modello = nullptr;
+    double x = 0, y = 0, z = 0;   // origine del modello (al suolo)
+    double prua = 0;              // gradi dal nord, senso orario (l'asse x del modello verso la prua)
+    std::vector<double> angoli;   // gradi, uno per parte (le parti a giri continui li calcolano dal tempo)
+};
+
+}  // namespace prizrak

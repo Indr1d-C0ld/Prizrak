@@ -500,8 +500,15 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    autopilota SAU-6S (ritorno all'orizzonte, quota); dati in `data/aerei/prizrak/` (aerodinamica tarata da una
    sottosessione con `tools/volo/prestazioni.py`); comandi di volo da tastiera, joystick e gamepad; HUD; torretta
    stabilizzata sul terreno; schianto; 34 prove. Manuale, capitolo 3.
-   Prossimi nodi: vista dal cockpit col telaio, carrello e decollo, oggetti sul terreno (strade, paesi, la batteria
-   HAWK), radar e Beryoza.
+2g. **Motore, nodo 4** (3/11/2026): il nemico che vede.
+   - Radar del dossier 06: calibrazione, Swerling 1, orizzonte 4/3 e terreno, notch Doppler, M su N, estrazioni a
+     contatore.
+   - Firma del Prizrak per banda e aspetto, con le configurazioni.
+   - TPS-43E e batteria I-HAWK PIP II con i loro modelli 3D sul terreno di Fulda, e la catena d'ingaggio fino a
+     «pronta al lancio».
+   - SPO-15 «Beryoza»; torretta che esce e rientra; carta di controllo con le bolle di scoperta.
+   - 41 prove. Dati da due sottosessioni (`tools/radar/`, `tools/modelli/`). Manuale, capitolo 6.
+   - Prossimo nodo 5: missili MIM-23B, armi del Prizrak (KAB-500L col laser), vista dal cockpit.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

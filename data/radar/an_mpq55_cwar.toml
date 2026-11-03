@@ -1,0 +1,39 @@
+# AN/MPQ-55 CWAR (Continuous Wave Acquisition Radar) della batteria I-HAWK PIP II: scoperta a bassa quota.
+# Formato: data/radar/FORMATO.md. Fonti: dossier 04 §1.5, §2.3, §6.3 e §6.4; dossier 06 §3.4 e §9.2.
+# Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico.
+
+nome = "AN/MPQ-55 CWAR"
+banda = "J"                      # NATO I/J, X IEEE [M] (dossier 04 §2.3). Dentro la Beryoza: lettera «Х»
+f_ghz = 10.0                     # «~10 GHz» [M]
+
+# Calibrazione: 69 km su 3 m² in CW (63 km in FM) [B] `[ARMS-HAWK]`. Pd 0,5 per scansione, Pfa 10⁻⁶, SW1 come
+# il PAR (dossier 06 §9.2) [B]. Contro il Prizrak: frontale ~0,03 m² → ~22 km; laterale 0,55 m² → ~45 km.
+r_rif_km = 69.0
+sigma_rif_m2 = 3.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+
+tipo = "rotante"
+giri_min = 20.0                  # sincrono col PAR [M]
+settore_deg = 360.0
+el_min_deg = -1.0                # STIMA [B]
+el_max_deg = 20.0                # STIMA [B]: radar di bassa quota, copertura non pubblicata
+fascio_az_deg = 2.0              # STIMA [B]: antenne non documentate
+
+# Onda continua Doppler, distanza con modulazione FM [M]. Notch: |v_r| rispetto al terreno < v_min = invisibile
+# (dossier 06 §3.4). v_n non pubblicata: STIMA [B] 15 m/s, come l'E-3 del dossier 06 §9.3. A 250 m/s il beaming
+# lo acceca entro ±3,4° dal traverso, proprio dove sta il picco dei fianchi.
+elaborazione = "cw"
+v_min_ms = 15.0
+h_antenna_m = 3.0                # STIMA [B]
+m_di_n = [2, 3]                  # STIMA [B], come il PAR
+
+# CW: potenza media = potenza di picco. 400 W medi [M] `[RT-CWAR]`.
+potenza_picco_kw = 0.4
+lobi_laterali_db = -30.0         # STIMA [B]
+# CHIAVE NUOVA, non in FORMATO.md (vedi an_mpq50_par.toml). STIMA [B]: fascio a ventaglio di ~2° × ~13°.
+guadagno_dbi = 30.0
+
+fonti = ["dossier 04 §1.5", "dossier 04 §2.3", "dossier 04 §6.3", "dossier 04 §6.4", "dossier 06 §3.4",
+         "dossier 06 §9.2", "[RT-CWAR]", "[ARMS-HAWK]"]

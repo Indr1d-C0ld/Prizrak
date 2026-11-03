@@ -17,6 +17,7 @@ class Terreno {
 public:
     static Terreno carica(const std::string& cartella);   // quote.ter e suolo.ter; lancia std::runtime_error
     static Terreno procedurale(int lato_celle = 513, double lato_m = 90.0, std::uint64_t seme = 1986);
+    static Terreno piatto(int lato_celle, double lato_m, double quota);   // per le prove
 
     int colonne() const { return colonne_; }
     int righe() const { return righe_; }

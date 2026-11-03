@@ -1,0 +1,44 @@
+# AN/MPQ-57 HPI (High Power Illuminator) della batteria I-HAWK PIP II: acquisizione, inseguimento e
+# illuminazione continua fino all'impatto. Due per batteria: due bersagli simultanei («one lock, one kill»).
+# Formato: data/radar/FORMATO.md. Fonti: dossier 04 §1.5, §2.3 e §6.4; dossier 06 §3.4 e §7.2.
+# Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico.
+
+nome = "AN/MPQ-57 HPI"
+banda = "J"                      # NATO I/J, X IEEE [M]. Dentro la Beryoza: lettera «Х», spia rossa di aggancio
+f_ghz = 10.0                     # «~10 GHz» [M]
+
+# Calibrazione: 99 km su 3 m² (93 km nell'altro modo) [B] `[ARMS-HAWK]`; «oltre 80 km» [M] `[VA16-2]`; il
+# dossier 04 §1.5 usa ~100 km. Pd 0,5, Pfa 10⁻⁶, SW1 come gli altri radar della batteria [B].
+r_rif_km = 99.0
+sigma_rif_m2 = 3.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+
+# Illuminatore puntato: cerca nel settore indicato dal BCC, aggancia, insegue. Per «inseguimento» giri_min e
+# settore_deg descrivono la ricerca di acquisizione attorno alla designazione: STIMA [B] (dossier 04 §2.3, passo 3,
+# senza cifre). Agganciato, il fascio resta sul bersaglio: il motore valuta la Pd al ritmo del suo tick di
+# inseguimento.
+tipo = "inseguimento"
+giri_min = 30.0                  # STIMA [B]: una passata del settore ogni 2 s
+settore_deg = 20.0               # STIMA [B]
+el_min_deg = -1.0                # STIMA [B]
+el_max_deg = 85.0                # STIMA [B]: inseguitore orientabile
+fascio_az_deg = 1.7              # STIMA [B]: 1,2·λ/D con un paraboloide di ~1,2 m
+
+# Onda continua: stesso notch del CWAR (dossier 06 §3.4) [A] fisica, [B] soglia. Il cercatore semiattivo del
+# MIM-23B ha lo stesso limite (dossier 06 §7.2).
+elaborazione = "cw"
+v_min_ms = 15.0
+h_antenna_m = 3.0                # STIMA [B]
+m_di_n = [2, 3]                  # STIMA [B]: conferme per l'aggancio automatico
+
+potenza_picco_kw = 0.125         # 125 W [B] `[ARMS-HAWK]`; CW: media = picco
+lobi_laterali_db = -30.0         # STIMA [B]
+# CHIAVE NUOVA, non in FORMATO.md (vedi an_mpq50_par.toml). STIMA [B]: paraboloide di ~1,2 m a 10 GHz, η 0,6.
+guadagno_dbi = 39.5
+
+# Non nel formato: TAS (inseguitore TV della PIP II) che permette di accendere l'HPI solo all'ultimo [M]; si spegne
+# se rileva un ARM (STIMA, dossier 04 §6.4).
+fonti = ["dossier 04 §1.5", "dossier 04 §2.3", "dossier 04 §6.4", "dossier 06 §3.4", "dossier 06 §7.2",
+         "[ARMS-HAWK]", "[VA16-2]", "[GS-HAWKR]"]

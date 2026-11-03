@@ -1,0 +1,133 @@
+# Avvisatore radar SPO-15LM «Beryoza» (L006) del Prizrak. Formato: data/radar/FORMATO.md (sezione «Avvisatore»).
+# Fonti: dossier 02 §0.1, §4.1 e §7 (dotazione del Prizrak); dossier 04 §6.3; dossier 06 §6.1 (ricevitore a una via).
+# Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico.
+#
+# Il fatto chiave (dossier 04 §6.3): la banda 4,4–10 GHz NON copre la banda S (TPS-43E, E-3, HADR, MPR) né l'UHF e
+# l'L (PAR dell'HAWK, FPS-20, HIPAR). Vede CWAR e HPI dell'HAWK (X, ~10 GHz), il TTR del Nike, il Patriot, i radar
+# dei caccia. Il giocatore deduce la scoperta dai comportamenti nemici, non dall'avvisatore.
+#
+# Attenzione TOML: le chiavi semplici stanno tutte prima della prima tabella ([tempi], [[...]]).
+
+nome = "SPO-15LM «Beryoza» (L006)"
+fonti = ["dossier 02 §0.1", "dossier 02 §4.1", "dossier 02 §7", "dossier 04 §6.3", "dossier 06 §6.1",
+         "[CYC-SPO15]", "[ACAD-SPO15]", "[ED-M29A]", "[ED-QA]"]
+
+# --- ricezione ---
+banda_ghz = [4.4, 10.0]          # [M] `[CYC-SPO15]` `[ACAD-SPO15]`. Estremi inclusi: l'HAWK (~10 GHz) è nella
+                                 # libreria di serie (lettera Х), quindi il limite alto si intende comprensivo.
+# «divisa in due sottobande selezionabili» [M]; il punto di divisione non è documentato: STIMA [B].
+sottobande_ghz = [[4.4, 7.0], [7.0, 10.0]]
+az_copertura_deg = 360.0         # [A] `[CYC-SPO15]` `[ED-M29A]`
+el_min_deg = -30.0               # ±30° [A]
+el_max_deg = 30.0
+
+# Sensibilità: NON TROVATA (dossier 02 §4.1, dossier 06 §10.1 lacuna 5). STIMA [B]:
+# - impulsi: −45 dBm, centro di −40…−50 dBm dei RWR a cristallo video (dossier 06 §6.1) [M] come classe;
+# - CW: −60 dBm. La Beryoza ha un canale CW dedicato (lettera Х); un segnale continuo si integra con un filtro video
+#   stretto e guadagna 10–20 dB sul cristallo video a larga banda. Senza questo margine l'HPI (125 W) si sentirebbe
+#   sul lobo principale a soli ~10 km, cioè dopo che l'HPI ha già visto il Prizrak (~31 km): contro la fisica della
+#   via singola (dossier 06 §6.1). Va tarata.
+# Portata: R_i = √(P_t·G_t·G_i·λ² / ((4π)²·S_min·L_i)), con G_t ridotto di lobi_laterali_db fuori dal fascio.
+sensibilita_dbm = -45.0
+sensibilita_cw_dbm = -60.0
+guadagno_dbi = 0.0               # STIMA [B], come l'esempio del dossier 06 §6.1
+perdite_db = 3.0                 # STIMA [B], idem
+dinamica_db = 30.0               # sopra la soglia, indicata a passi di 2 dB [A] `[CYC-SPO15]` `[ED-QA]`
+passo_potenza_db = 2.0
+separazione_impulsi_db = 6.0     # due radar a impulsi nello stesso settore: distinti solo se differiscono di 6 dB [M]
+
+# --- direzione: 10 canali fisici di azimut, 8 logici; spie a ±10, ±30, ±50, ±90° e due settori posteriori [M]
+# `[ED-M29A]`. Sull'LM il 90° è virtuale (posteriore + 50° insieme). Davanti: lenti di Luneburg, fascio di ogni canale
+# 20° in az e 60° in el. La precisione in azimut è nelle righe [[precisione]] più sotto.
+spie_az_deg = [10.0, 30.0, 50.0, 90.0]
+errore_el_deg = 15.0             # [M]; due spie «В» alto e «Н» basso, poco sensibili
+
+# --- elaborazione ---
+tracce = 1                       # un radar principale seguito in automatico [M]
+# Quando il radar di bordo emette, la metà anteriore è spenta: non filtra la propria alta PRF [M] `[ED-M29A]`.
+cieca_avanti_con_radar_di_bordo = true
+# PRF instabile (jitter, stagger) = tipo non riconosciuto: direzione sì, lettera no [M].
+prf_instabile_senza_lettera = true
+
+# Priorità della minaccia principale [M] (MiG-29, `[ED-M29A]`): lancio Nike; in inseguimento; nella fascia
+# pericolosa e primo nella riga; fuori fascia e primo nella riga; PRF sopra 781 Hz; segnale più forte.
+priorita_alta = ["П", "З", "Х", "Н", "F", "С"]
+priorita_bassa = ["Х", "Н", "F", "П", "З", "С"]
+quote_riferimento_km = [1.0, 5.0, 8.0, 16.0, 30.0]   # commutatore ВЫСОТА–ТИП [M]
+
+# --- tempi [M] `[CYC-SPO15]` `[ED-M29A]` ---
+[tempi]
+pronta_s = 20.0                  # dall'accensione
+lampo_min_s = 0.125              # lampo verde sulla spia di azimut a ogni rilevazione, almeno 125 ms
+soglia_inseguimento_s = 0.2      # «inseguimento» = illuminazione più lunga di 125–250 ms; non misura il modo vero
+memoria_ricerca_s = 10.0         # memoria della minaccia principale: 8–12 s in ricerca
+memoria_inseguimento_s = 3.0     # 2–4 s in inseguimento
+tono_ricerca_hz = 400.0
+tono_inseguimento_hz = 800.0
+intermittenza_s = 0.25           # 800 Hz intermittente: la minaccia principale ti insegue
+
+# Precisione in azimut (|az| dal muso, estremi inclusi, vale la prima riga): ±10° nel settore anteriore ±50°, ±20°
+# oltre, ±45° dietro [M] `[ED-M29A]` `[CYC-SPO15]`. Il confine tra «oltre» e «dietro» non è documentato: 90°, STIMA [B].
+[[precisione]]
+az_deg = [0.0, 50.0]
+errore_deg = 10.0
+
+[[precisione]]
+az_deg = [50.0, 90.0]
+errore_deg = 20.0
+
+[[precisione]]
+az_deg = [90.0, 180.0]
+errore_deg = 45.0
+
+# Libreria: 6 tipi, cartuccia per teatro non riprogrammabile in volo [A] numero, [M] significato (manuale DCS 2025
+# sulla documentazione dell'LM, `[ED-M29A]`). Senza tipo riconosciuto la direzione si vede, la lettera no.
+[[libreria]]
+lettera = "П"
+classe = "impulsi a bassa PRF con illuminatore CW in guida semiattiva: vale come avviso di lancio"
+
+[[libreria]]
+lettera = "З"
+classe = "contraerea e SAM a corto e medio raggio (tiro)"
+
+[[libreria]]
+lettera = "Х"
+classe = "onda continua (HAWK CWAR e HPI); anche alta PRF a bassa potenza"
+
+[[libreria]]
+lettera = "Н"
+classe = "SAM strategico, ricerca e tiro (Nike Hercules)"
+
+[[libreria]]
+lettera = "F"
+classe = "radar di caccia di 4ª generazione ad alta e media PRF"
+
+[[libreria]]
+lettera = "С"
+classe = "impulsi a bassa PRF (caccia vecchi, radar navali)"
+
+# Radar della vertical slice (Fulda 1986): che cosa sente il Prizrak. Il motore lo ricava da f_ghz e banda_ghz; qui
+# serve da controllo (tools/radar/verifica.py lo verifica). Dossier 04 §6.3, punto 1.
+[[radar_slice]]
+file = "data/radar/an_tps43e.toml"
+vede = false
+lettera = ""
+motivo = "banda S, 2,9–3,1 GHz: sotto i 4,4 GHz"
+
+[[radar_slice]]
+file = "data/radar/an_mpq50_par.toml"
+vede = false
+lettera = ""
+motivo = "UHF 0,5–1 GHz (o L): sotto i 4,4 GHz"
+
+[[radar_slice]]
+file = "data/radar/an_mpq55_cwar.toml"
+vede = true
+lettera = "Х"
+motivo = "X ~10 GHz, onda continua; rotante: un lampo ogni 3 s, «ricerca»"
+
+[[radar_slice]]
+file = "data/radar/an_mpq57_hpi.toml"
+vede = true
+lettera = "Х"
+motivo = "X ~10 GHz, onda continua puntata: illuminazione continua, spia rossa di aggancio"

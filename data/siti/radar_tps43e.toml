@@ -1,0 +1,58 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# pianta del sito, letta da engine/app/difesa.cpp: x e y in metri dal centro (x est, y nord), prua in gradi
+# dal nord in senso orario (l'asse x del modello punta lì); la quota la dà il terreno; il centro lo dà lo scenario
+nome = "Radar di scoperta AN/TPS-43E della USAF (Fulda 1986)"
+fonti = [
+    "dossier 04 §6.4: un TPS-43E mobile della USAF nella slice, antenna a 8 m (STIMA) [A]",
+    "Wikipedia, AN/TPS-43: il sistema si smonta e viaggia su due M35 [M]",
+    "disposizione di generatori e camion e posizione del sito: STIMA [B]",
+]
+dimensioni_m = [120.0, 120.0]
+prua_minaccia = 90.0   # verso il confine, gradi dal nord in senso orario (STIMA)
+stima = true
+note = "Il centro lo dà lo scenario (data/scenari/slice_fulda.toml: la Wasserkuppe). Tutte le posizioni sono STIMA."
+
+[[elementi]]
+ruolo = "tps43e"
+modello = "an_tps43e"
+nome = "AN/TPS-43E (antenna e shelter dell'operatore)"
+x = 0.0
+y = 0.0
+prua = 90.0
+stima = true
+
+[[elementi]]
+ruolo = "generatore"
+modello = "generatore"
+nome = "generatore 1"
+x = -30.0
+y = 18.0
+prua = 180.0
+stima = true
+
+[[elementi]]
+ruolo = "generatore"
+modello = "generatore"
+nome = "generatore 2"
+x = -30.0
+y = 8.0
+prua = 180.0
+stima = true
+
+[[elementi]]
+ruolo = "camion"
+modello = "m35_camion"
+nome = "M35 1"
+x = -45.0
+y = -10.0
+prua = 270.0
+stima = true
+
+[[elementi]]
+ruolo = "camion"
+modello = "m35_camion"
+nome = "M35 2"
+x = -45.0
+y = -20.0
+prua = 270.0
+stima = true

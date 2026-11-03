@@ -1,0 +1,242 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# pianta del sito, letta da engine/app/difesa.cpp: x e y in metri dal centro (x est, y nord), prua in gradi
+# dal nord in senso orario (l'asse x del modello punta lì); la quota la dà il terreno; il centro lo dà lo scenario
+nome = "Batteria I-HAWK PIP II, posizione permanente (Fulda 1986)"
+fonti = [
+    "dossier 08 §4.8: batteria I-HAWK vicino a Reiterswiesen, ~50,18; 10,10, circa 300 × 300 m (STIMA) [B]",
+    "dossier 04 §2.3: due sezioni di tiro, ognuna con un HPI e 3 lanciatori da 3 missili; PAR, CWAR, BCC e ICC comuni [M]",
+    "dossier 15 §6.1: radar al centro, HPI a 50–100 m dai lanciatori, lanciatori a ventaglio a 100–200 m dal centro in terrapieni a ferro di cavallo, BCC e generatori dietro i radar [B]",
+    "Wikipedia, MIM-23 Hawk: fino alla fase III cavi pesanti, dispersione dei mezzi di circa 110 m (360 piedi) [M]; qui ogni lanciatore è a 75 m dal suo HPI",
+    "dossier 15 §30 punto 5: pianta reale da un FM della serie 44 non trovata; tutte le posizioni sono STIMA",
+    "ROR AN/MPQ-51 non modellato: nella slice serve solo sotto disturbo (dossier 04 §6.4) [M]",
+]
+dimensioni_m = [300.0, 300.0]
+centro_latlon = [50.18, 10.1]   # STIMA
+prua_minaccia = 45.0   # verso il confine, gradi dal nord in senso orario (STIMA)
+stima = true
+note = "Tutte le posizioni sono STIMA. Il centro è il rilievo dei radar di scoperta; il motore poggia ogni elemento sul terreno. Recinto e strada d'accesso non modellati."
+
+[[elementi]]
+ruolo = "par"
+modello = "an_mpq50_par"
+nome = "PAR"
+x = -24.7
+y = 3.5
+prua = 225.0
+stima = true
+
+[[elementi]]
+ruolo = "cwar"
+modello = "an_mpq55_cwar"
+nome = "CWAR"
+x = 3.5
+y = -24.7
+prua = 225.0
+stima = true
+
+[[elementi]]
+ruolo = "bcc"
+modello = "an_tsw8_bcc"
+nome = "BCC con l'ICC"
+x = -38.9
+y = -38.9
+prua = 225.0
+stima = true
+
+[[elementi]]
+ruolo = "generatore"
+modello = "generatore"
+nome = "generatore del BCC"
+x = -63.6
+y = -42.4
+prua = 135.0
+stima = true
+
+[[elementi]]
+ruolo = "generatore"
+modello = "generatore"
+nome = "generatore dei radar di scoperta"
+x = -42.4
+y = -63.6
+prua = 135.0
+stima = true
+
+[[elementi]]
+ruolo = "hpi"
+modello = "an_mpq57_hpi"
+nome = "HPI della sezione A"
+x = -28.3
+y = 56.6
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "generatore"
+modello = "generatore"
+nome = "generatore della sezione A"
+x = -51.6
+y = 58.7
+prua = 135.0
+stima = true
+
+[[elementi]]
+ruolo = "lanciatore"
+modello = "m192_lanciatore"
+nome = "lanciatore A1"
+x = -47.7
+y = 129.0
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "terrapieno"
+modello = "terrapieno_lanciatore"
+nome = "terrapieno A1"
+x = -47.7
+y = 129.0
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "lanciatore"
+modello = "m192_lanciatore"
+nome = "lanciatore A2"
+x = 9.2
+y = 121.5
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "terrapieno"
+modello = "terrapieno_lanciatore"
+nome = "terrapieno A2"
+x = 9.2
+y = 121.5
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "lanciatore"
+modello = "m192_lanciatore"
+nome = "lanciatore A3"
+x = 44.2
+y = 76.0
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "terrapieno"
+modello = "terrapieno_lanciatore"
+nome = "terrapieno A3"
+x = 44.2
+y = 76.0
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "hpi"
+modello = "an_mpq57_hpi"
+nome = "HPI della sezione B"
+x = 56.6
+y = -28.3
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "generatore"
+modello = "generatore"
+nome = "generatore della sezione B"
+x = 58.7
+y = -51.6
+prua = 135.0
+stima = true
+
+[[elementi]]
+ruolo = "lanciatore"
+modello = "m192_lanciatore"
+nome = "lanciatore B1"
+x = 129.0
+y = -47.7
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "terrapieno"
+modello = "terrapieno_lanciatore"
+nome = "terrapieno B1"
+x = 129.0
+y = -47.7
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "lanciatore"
+modello = "m192_lanciatore"
+nome = "lanciatore B2"
+x = 121.5
+y = 9.2
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "terrapieno"
+modello = "terrapieno_lanciatore"
+nome = "terrapieno B2"
+x = 121.5
+y = 9.2
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "lanciatore"
+modello = "m192_lanciatore"
+nome = "lanciatore B3"
+x = 76.0
+y = 44.2
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "terrapieno"
+modello = "terrapieno_lanciatore"
+nome = "terrapieno B3"
+x = 76.0
+y = 44.2
+prua = 45.0
+stima = true
+
+[[elementi]]
+ruolo = "camion"
+modello = "m35_camion"
+nome = "M35 1 (rifornimento missili e servizi)"
+x = -95.5
+y = -53.0
+prua = 225.0
+stima = true
+
+[[elementi]]
+ruolo = "camion"
+modello = "m35_camion"
+nome = "M35 2 (rifornimento missili e servizi)"
+x = -81.3
+y = -67.2
+prua = 225.0
+stima = true
+
+[[elementi]]
+ruolo = "camion"
+modello = "m35_camion"
+nome = "M35 3 (rifornimento missili e servizi)"
+x = -67.2
+y = -81.3
+prua = 225.0
+stima = true
+
+[[elementi]]
+ruolo = "camion"
+modello = "m35_camion"
+nome = "M35 4 (rifornimento missili e servizi)"
+x = -53.0
+y = -95.5
+prua = 225.0
+stima = true

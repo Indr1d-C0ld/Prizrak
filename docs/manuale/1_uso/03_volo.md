@@ -27,6 +27,8 @@ quello del Su-27, l'unico sovietico in servizio negli anni '80.
 | Ritorno all'orizzonte | `H` | — | `Back` |
 | Quota barometrica | `Q` | — | `Start` |
 | Ripartire dopo uno schianto | `R` | — | — |
+| Torretta fuori o dentro | `T` | — | — |
+| Carta di controllo | `F3` | — | — |
 
 Con i tasti la cloche non scatta a fondo corsa: si sposta a 3 unità al secondo finché tenete il tasto e torna al
 centro quando lo lasciate. Gli assi e i tasti si cambiano in `data/comandi/comandi.toml`. Per sapere quale indice ha

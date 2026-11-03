@@ -1,0 +1,45 @@
+# AN/MPQ-50 PAR (Pulse Acquisition Radar) della batteria I-HAWK PIP II: scoperta a media e alta quota.
+# Formato: data/radar/FORMATO.md. Fonti: dossier 04 §2.3 e §6.4; dossier 06 §1.3, §3.2, §9.2 (caso di prova 1).
+# Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico.
+
+nome = "AN/MPQ-50 PAR"
+# Banda «C» NATO = 0,5–1 GHz (UHF IEEE) oppure L secondo la fonte: incerta [B] (dossier 04 §2.3 e lacuna 2). Si
+# usa l'UHF come il dossier 06 §9.2. Fuori dalla Beryoza in entrambi i casi (4,4–10 GHz).
+banda = "UHF"
+f_ghz = 0.75                     # centro di 0,5–1 GHz, λ = 0,4 m [B]
+
+# Calibrazione: 96 km su 3,0 m², PRF bassa (Jane's via dossier 06 [WP-HAWK]) [M]. Pd 0,5 per scansione, Pfa 10⁻⁶,
+# Swerling 1: interpretazione del dossier 06 §9.2 [B] (Jane's non dice la Pd). Le portate su 2,4 e 1,0 m² (91 e
+# 73 km) seguono R ∝ σ^¼ entro 1 km [A]: la calibrazione è legittima.
+r_rif_km = 96.0
+sigma_rif_m2 = 3.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+
+tipo = "rotante"
+giri_min = 20.0                  # 3 s a giro, sincrono col CWAR [M] (dossier 04 §2.3)
+settore_deg = 360.0
+el_min_deg = -1.0                # STIMA [B]: riflettore a cosecante quadrata, copertura non pubblicata
+el_max_deg = 30.0                # STIMA [B]
+fascio_az_deg = 4.1              # 1,2·λ/D con D = 6,7 m, l'antenna dell'MPQ-35 (dossier 06 §1.3) CALCOLO [B]
+
+# MTI digitale dalla PIP fase I [M] (dossier 04 §2.3, dossier 06 §3.2). Nel gioco: |v_r| < v_min = invisibile
+# (dossier 04 §6.2). MDV 10–30 m/s per i radar terrestri dell'epoca: STIMA [B] (dossier 06 §3.2). Le velocità
+# cieche (160 m/s con PRF 800 Hz) non sono nel formato: le PRF scaglionate le spostano in alto.
+elaborazione = "mti"
+v_min_ms = 20.0
+h_antenna_m = 4.0                # dossier 06 §9.2 [B]
+m_di_n = [2, 3]                  # dossier 06 §1.6 e §9.2: 2 su 3 giri, da 6 a 9 s [M]
+
+# 450 kW di picco: è il predecessore MPQ-35 (1250–1350 MHz, 3 µs, 667/800 Hz) [M]; il «1 kW» citato per l'MPQ-50
+# è improbabile per un radar a impulsi [B] (dossier 04 §2.3).
+potenza_picco_kw = 450.0
+lobi_laterali_db = -30.0         # STIMA [B], come l'esempio del dossier 06 §6.1
+# CHIAVE NUOVA, non in FORMATO.md: guadagno d'antenna, serve alla portata a cui un RWR sente il radar (dossier 06
+# §6.1: P_i ∝ P_t·G_t). STIMA [B] da G ≈ 26 000 / (θ_az·θ_el) con 4,1° × ~10° di fascio a cosecante.
+guadagno_dbi = 28.0
+
+# Non nel formato: cieco sotto i 5 km per il clutter [M] (dossier 04 §2.3); IFF; ECCM non dettagliate.
+fonti = ["dossier 04 §2.3", "dossier 04 §6.4", "dossier 06 §1.3", "dossier 06 §3.2", "dossier 06 §9.2",
+         "[WP-HAWK]", "[RT-MPQ50]", "[RT-MPQ35]"]

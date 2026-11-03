@@ -1,0 +1,72 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 22 facce, 26 vertici
+nome = "terrapieno a ferro di cavallo del lanciatore"
+categoria = "struttura"
+fonti = [
+    "dossier 15 §6.1: ogni lanciatore in un terrapieno a ferro di cavallo nelle posizioni permanenti, pianta STIMA [B]",
+    "piazzola libera di 10 × 10 m, argine alto 1,6 m, base 3,5 m, cresta 1,0 m, aperto dietro (verso −x): STIMA [B]",
+]
+dimensioni_m = [14.7, 17.0, 1.6]
+
+[materiali]
+erba = ["prato", 7]
+terra = ["roccia", 6]
+
+[geometria]
+vertici = [
+    [5.1, 8.5, 1.6],
+    [3.85, 8.5, 0.0],
+    [3.85, -8.5, 0.0],
+    [5.1, -8.5, 1.6],
+    [7.35, -8.5, 0.0],
+    [7.35, 8.5, 0.0],
+    [6.1, -8.5, 1.6],
+    [6.1, 8.5, 1.6],
+    [-6.15, 6.25, 1.6],
+    [-7.35, 6.75, 0.0],
+    [-6.15, 5.0, 0.0],
+    [-6.15, 8.5, 0.0],
+    [5.6, 8.5, 0.0],
+    [5.6, 5.0, 0.0],
+    [-6.15, 7.25, 1.6],
+    [5.6, 6.25, 1.6],
+    [5.6, 7.25, 1.6],
+    [-6.15, -7.25, 1.6],
+    [-7.35, -6.75, 0.0],
+    [-6.15, -8.5, 0.0],
+    [-6.15, -5.0, 0.0],
+    [5.6, -5.0, 0.0],
+    [5.6, -8.5, 0.0],
+    [-6.15, -6.25, 1.6],
+    [5.6, -7.25, 1.6],
+    [5.6, -6.25, 1.6],
+]
+facce = [
+    [0, 1, 2, 3],
+    [4, 2, 1, 5],
+    [6, 3, 2, 4],
+    [5, 1, 0, 7],
+    [7, 0, 3, 6],
+    [5, 7, 6, 4],
+    [8, 9, 10],
+    [11, 12, 13, 10, 9],
+    [14, 9, 8],
+    [11, 9, 14],
+    [8, 10, 13, 15],
+    [14, 8, 15, 16],
+    [11, 14, 16, 12],
+    [16, 15, 13, 12],
+    [17, 18, 19],
+    [20, 21, 22, 19, 18],
+    [23, 18, 17],
+    [20, 18, 23],
+    [17, 19, 22, 24],
+    [23, 17, 24, 25],
+    [20, 23, 25, 21],
+    [25, 24, 22, 21],
+]
+materiali_facce = [
+    "terra", "terra", "terra", "terra", "erba", "terra", "terra", "terra",
+    "terra", "terra", "terra", "erba", "terra", "terra", "terra", "terra",
+    "terra", "terra", "terra", "erba", "terra", "terra",
+]

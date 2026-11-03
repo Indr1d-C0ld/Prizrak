@@ -4,6 +4,7 @@
 //   prizrak --dati <cartella>                  altri dati (predefinita: data/ del progetto)
 //   prizrak --istantanea <file.bmp>            senza finestra: 3 s di brandeggio sul banco, poi l'istantanea
 //   prizrak --istantanea-volo <file.bmp> [s]   senza finestra: s secondi (predefiniti 20) di volo di prova
+//   prizrak --da lat,lon,m,prua ...            partenza del volo (metri sul terreno, prua in gradi)
 
 #include <chrono>
 #include <cstdio>
@@ -12,6 +13,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "banco_prova.hpp"
 #include "grafica/tela.hpp"
@@ -52,16 +54,29 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 }
 
 // Senza finestra, volo: virata a destra con una tirata, torretta spostata e poi lasciata (si stabilizza sul terreno)
-int istantanea_volo(const std::string& dati, const std::string& file, double secondi) {
+int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da) {
     VoloProva volo(dati);
+    if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
     const int n = static_cast<int>(secondi * 60.0);
     for (int i = 0; i < n; ++i) {
         ComandiBanco c;
-        c.campo_stretto = i == 0;
-        if (i < 40) c.volo.dir_x = 1;
-        if (i >= 60 && i < 200) c.volo.dir_y = 1;
-        if (i < 90) c.brandeggio.asse_x = 0.6;
-        if (i >= 90 && i < 150) c.brandeggio.asse_y = -0.5;
+        c.torretta = i == 0;   // fuori: dopo 4 s l'immagine
+        if (da.size() == 4) {
+            // dritti verso il punto scelto, torretta sul primo oggetto della difesa (il centro della batteria)
+            if (i == 1 && volo.difesa() && !volo.difesa()->istanze().empty()) {
+                const auto& o = volo.difesa()->istanze().front();
+                volo.punta_torretta_su(o.x, o.y, o.z + 2.0);
+            }
+            if (i == 2) {
+                c.campo_stretto = true;
+            }
+        } else {
+            c.campo_stretto = i == 0;
+            if (i < 40) c.volo.dir_x = 1;
+            if (i >= 60 && i < 200) c.volo.dir_y = 1;
+            if (i < 90) c.brandeggio.asse_x = 0.6;
+            if (i >= 90 && i < 150) c.brandeggio.asse_y = -0.5;
+        }
         volo.passo(c, 1.0 / 60.0);
     }
     salva(volo, file, "ISTANTANEA SENZA FINESTRA");
@@ -83,17 +98,25 @@ int main(int argc, char** argv) {
     try {
         std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v;
         double secondi = 20.0;
+        std::vector<double> da;   // --da lat,lon,metri_sul_terreno,prua
         for (int i = 1; i < argc; ++i) {
             const std::string a = argv[i];
             if (a == "--dati" && i + 1 < argc) dati = argv[++i];
             else if (a == "--istantanea" && i + 1 < argc) istantanea = argv[++i];
-            else if (a == "--istantanea-volo" && i + 1 < argc) {
+            else if (a == "--da" && i + 1 < argc) {
+                std::string v = argv[++i];
+                for (std::size_t p = 0; p <= v.size();) {
+                    const std::size_t q = std::min(v.find(',', p), v.size());
+                    da.push_back(std::stod(v.substr(p, q - p)));
+                    p = q + 1;
+                }
+            } else if (a == "--istantanea-volo" && i + 1 < argc) {
                 istantanea_v = argv[++i];
                 if (i + 1 < argc && argv[i + 1][0] != '-') secondi = std::stod(argv[++i]);
             }
         }
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
-        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi);
+        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da);
 
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
         const std::string file_comandi = dati + "/comandi/comandi.toml";

@@ -268,6 +268,8 @@ ComandiBanco Ingressi::comandi_passo() {
     c.campo_largo = fronte(Azione::campo_largo);
     c.campo_ciclo = fronte(Azione::campo_ciclo);
     c.asservire = fronte(Azione::asservire);
+    c.torretta = fronte(Azione::torretta);
+    c.carta = fronte(Azione::vista_carta);
 
     if (ax || ay) ultima_sorgente_ = "TASTI O PULSANTI";
     else if (hx || hy) ultima_sorgente_ = "CAPPELLO";

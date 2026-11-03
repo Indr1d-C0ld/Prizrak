@@ -22,7 +22,7 @@ constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI
     "aggancio", "laser", "canale", "scatto", "torretta",
     "istantanea", "uscita_schermo", "esci", "vista_banco", "vista_volo",
     "cloche_avanti", "cloche_indietro", "cloche_sinistra", "cloche_destra", "pedale_sinistro", "pedale_destro",
-    "manetta_piu", "manetta_meno", "postbruciatore", "orizzonte", "quota", "riparti"};
+    "manetta_piu", "manetta_meno", "postbruciatore", "orizzonte", "quota", "riparti", "vista_carta"};
 
 std::string minuscolo(std::string s) {
     for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -96,7 +96,8 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_Z, Azione::campo_ciclo}, {SDL_SCANCODE_A, Azione::asservire},
         {SDL_SCANCODE_T, Azione::torretta}, {SDL_SCANCODE_K, Azione::scatto},
         {SDL_SCANCODE_F10, Azione::uscita_schermo}, {SDL_SCANCODE_F12, Azione::istantanea},
-        {SDL_SCANCODE_ESCAPE, Azione::esci}, {SDL_SCANCODE_F1, Azione::vista_banco}, {SDL_SCANCODE_F2, Azione::vista_volo}};
+        {SDL_SCANCODE_ESCAPE, Azione::esci}, {SDL_SCANCODE_F1, Azione::vista_banco}, {SDL_SCANCODE_F2, Azione::vista_volo},
+        {SDL_SCANCODE_F3, Azione::vista_carta}};
     for (const auto& [sc, a] : tasti) c.tastiera.tasti[sc] = a;
     c.joystick.push_back({});
     c.gamepad.asse_x = SDL_GAMEPAD_AXIS_RIGHTX;

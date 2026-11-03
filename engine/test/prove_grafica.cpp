@@ -1,6 +1,12 @@
+#include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <string>
 
 #include "banco_prova.hpp"
+#include "difesa.hpp"
+#include "nucleo/radar.hpp"
+#include "nucleo/terreno.hpp"
 #include "volo_prova.hpp"
 #include "doctest.h"
 #include "grafica/caratteri.hpp"
@@ -102,4 +108,149 @@ TEST_CASE("volo: la scena intera è deterministica") {
         return v.impronta();
     };
     CHECK(corsa() == corsa());
+}
+
+namespace {
+// una cartella di dati di prova: i radar e la firma veri, un cubo al posto di ogni modello, un sito con PAR, CWAR, HPI
+std::string dati_difesa_di_prova() {
+    namespace fs = std::filesystem;
+    const fs::path d = fs::temp_directory_path() / "prizrak_difesa_prova";
+    fs::create_directories(d / "siti");
+    fs::create_directories(d / "modelli");
+    fs::create_directories(d / "radar");
+    fs::create_directories(d / "sensori");
+    for (const char* r : {"an_mpq50_par", "an_mpq55_cwar", "an_mpq57_hpi"})
+        fs::copy_file(DATI + "/radar/" + r + ".toml", d / "radar" / (std::string(r) + ".toml"), fs::copy_options::overwrite_existing);
+    if (fs::exists(DATI + "/sensori/spo15.toml"))
+        fs::copy_file(DATI + "/sensori/spo15.toml", d / "sensori" / "spo15.toml", fs::copy_options::overwrite_existing);
+    std::ofstream(d / "modelli" / "cubo.toml") << R"(nome = "cubo"
+categoria = "prova"
+[materiali]
+pelle = ["verde", 9]
+[geometria]
+vertici = [[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[-1,-1,2],[1,-1,2],[1,1,2],[-1,1,2]]
+facce = [[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]
+materiali_facce = ["pelle","pelle","pelle","pelle","pelle","pelle"]
+[[parti]]
+nome = "antenna"
+perno = [0,0,1]
+asse = [0,0,1]
+facce = [1, 1]
+giri_min = 0.0
+)";
+    std::ofstream(d / "siti" / "batteria.toml") << R"(nome = "batteria di prova"
+[[elementi]]
+modello = "cubo"
+ruolo = "par"
+x = 0.0
+y = 0.0
+prua = 90.0
+[[elementi]]
+modello = "cubo"
+ruolo = "cwar"
+x = 50.0
+y = 0.0
+prua = 90.0
+[[elementi]]
+modello = "cubo"
+ruolo = "hpi"
+x = 0.0
+y = 60.0
+prua = 90.0
+)";
+    std::ofstream(d / "scenario.toml") << R"(seme = 7
+[radar_per_ruolo]
+par = "an_mpq50_par"
+cwar = "an_mpq55_cwar"
+hpi = "an_mpq57_hpi"
+[catena_ihawk]
+valutazione_s = 15.0
+acquisizione_max_s = 15.0
+lancio_dopo_aggancio_s = 6.0
+perdita_s = 10.0
+[[siti]]
+sito = "batteria"
+lat = 50.6
+lon = 9.9
+)";
+    return d.string();
+}
+}  // namespace
+
+TEST_CASE("difesa: il Prizrak in arrivo è scoperto, la batteria lo aggancia e la Beryoza lo dice") {
+    const std::string d = dati_difesa_di_prova();
+    const Terreno t = Terreno::piatto(801, 90.0, 300.0);
+    DifesaAerea difesa(d, d + "/scenario.toml", t);
+    REQUIRE(difesa.radar().size() == 3);
+    const FirmaRadar firma = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    BersaglioRadar b;
+    b.id = 1;
+    b.x = -30000.0;
+    b.y = 200.0;
+    b.z = 600.0;
+    b.vx = 250.0;   // verso est, dritto sulla batteria: di fronte
+    b.avanti = {1, 0, 0};
+    b.destra = {0, -1, 0};
+    b.giu = {0, 0, -1};
+    bool cwar_sentito = false, aggancio_sentito = false, pronta = false;
+    double distanza_scoperta = 0.0;
+    for (int i = 0; i < 60 * 115; ++i) {   // 115 s: arriva a ~1 km dalla batteria
+        b.x += b.vx / 60.0;
+        difesa.passo(i / 60.0, 1.0 / 60.0, b, firma, 90.0, 0.0);
+        if (distanza_scoperta == 0.0 && difesa.stato_batteria() != StatoBatteria::riposo) distanza_scoperta = -b.x;
+        for (const auto& c : difesa.beryoza()) {
+            if (c.tipo == 'X') cwar_sentito = true;
+            if (c.aggancio) aggancio_sentito = true;
+        }
+        if (difesa.stato_batteria() == StatoBatteria::lancio) pronta = true;
+    }
+    // il Prizrak di fronte al CWAR (~0,03 m² in banda X) si fa scoprire tra i 15 e i 30 km (dossier 06 §9.2: ~22 km)
+    CHECK(distanza_scoperta > 12000.0);
+    CHECK(distanza_scoperta < 32000.0);
+    CHECK(cwar_sentito);
+    CHECK(aggancio_sentito);
+    CHECK(pronta);
+}
+
+TEST_CASE("difesa: di traverso alla batteria il CWAR non vede (notch Doppler)") {
+    const std::string d = dati_difesa_di_prova();
+    const Terreno t = Terreno::piatto(801, 90.0, 300.0);
+    DifesaAerea difesa(d, d + "/scenario.toml", t);
+    const FirmaRadar firma = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    BersaglioRadar b;
+    b.id = 1;
+    b.y = 12000.0;   // a 12 km a nord, in volo verso est: velocità radiale ~0 vicino al traverso
+    b.z = 600.0;
+    b.vx = 250.0;
+    b.x = -1500.0 - 250.0 / 60.0;   // al primo passo è a −1500
+    b.avanti = {1, 0, 0};
+    b.destra = {0, -1, 0};
+    b.giu = {0, 0, -1};
+    for (int i = 0; i < 60 * 12; ++i) {   // 12 s attorno al traverso (±1,5 km)
+        b.x += b.vx / 60.0;
+        difesa.passo(i / 60.0, 1.0 / 60.0, b, firma, 90.0, 0.0);
+    }
+    // x(t) = −1500 + 250·t; il CWAR è a x = 50: entro ±700 m dal traverso |v_r| < 15 m/s, cioè t tra 3,6 e 8,8 s
+    const Radar& cwar = *difesa.radar()[1];
+    int nel_traverso = 0;
+    for (const auto& p : cwar.storia(1))
+        if (p.t > 3.6 && p.t < 8.8) {
+            ++nel_traverso;
+            CHECK(p.nel_notch);
+            CHECK_FALSE(p.scoperto);
+        }
+    CHECK(nel_traverso >= 2);   // 20 giri/min: un passaggio ogni 3 s
+}
+
+TEST_CASE("difesa: lo scenario vero di Fulda si carica con i suoi modelli e radar") {
+    if (!std::filesystem::exists(DATI + "/terreno/fulda/quote.ter") || !std::filesystem::exists(DATI + "/siti/batteria_ihawk.toml"))
+        return;
+    const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
+    const DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", t);
+    CHECK(d.radar().size() == 5);   // PAR, CWAR, due HPI, TPS-43E
+    CHECK(d.istanze().size() >= 20);
+    for (const auto& i : d.istanze()) {
+        CHECK(i.modello != nullptr);
+        CHECK(i.z == doctest::Approx(t.quota(i.x, i.y)));
+    }
 }

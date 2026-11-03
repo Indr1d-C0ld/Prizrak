@@ -1,0 +1,40 @@
+# AN/TPS-43E della USAF (601st Tactical Control Wing): radar 3D mobile di scoperta, il radar di sorveglianza
+# della vertical slice di Fulda 1986. Formato: data/radar/FORMATO.md.
+# Fonti: dossier 04 §1.1, §1.5, §6.1 e §6.4; dossier 06 §2.1 e §3.2. Confidenza tra parentesi quadre; STIMA = valore
+# di gioco, non dato storico.
+
+nome = "AN/TPS-43E"
+banda = "S"                      # NATO E/F, 2,9–3,1 GHz [A] `[RT-TPS43]` `[WP-TPS43]`. Fuori dalla Beryoza
+f_ghz = 3.0
+
+# Calibrazione: 400 km su 5 m² al 50% per scansione, STIMA del dossier 04 §1.5 e §6.4 (strumentale 450 km [A]).
+# Pfa 10⁻⁶ e SW1 come gli altri radar [B]. Contro il Prizrak di fronte (0,07 m² in banda S): ~140 km.
+r_rif_km = 400.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+
+tipo = "rotante"
+giri_min = 6.0                   # [A]
+settore_deg = 360.0
+el_min_deg = -1.0                # STIMA [B]: il fascio più basso (1,5°) scende un po' sotto l'orizzonte
+el_max_deg = 20.0                # 6 fasci di 1,5–8,1°, 20° in tutto [A]
+fascio_az_deg = 1.1              # [A]
+
+# MTI coerente digitale [A]; MDV STIMA 15–25 m/s (dossier 04 §6.1) → 20. 250 Hz con 6 PRF scaglionate [A]: la
+# velocità cieca singola (12,5 m/s in banda S) sparisce. Nel gioco: |v_r| < v_min = invisibile (dossier 04 §6.2).
+elaborazione = "mti"
+v_min_ms = 20.0
+h_antenna_m = 8.0                # STIMA del dossier 04 §6.4 (5–15 m in §6.1)
+m_di_n = [2, 3]                  # STIMA del dossier 04 §6.1: 2 su 3 giri, da 20 a 30 s
+
+potenza_picco_kw = 2800.0        # 2,8 MW di picco, 6,7 kW media; 6,5 µs [A]
+lobi_laterali_db = -30.0         # STIMA [B]; l'antenna ha SLB (cancellazione dei lobi laterali) [A]
+# CHIAVE NUOVA, non in FORMATO.md (vedi an_mpq50_par.toml). STIMA [B]: trasmette un ventaglio di 1,1° × 20°.
+guadagno_dbi = 31.0
+
+# Non nel formato: agilità di frequenza impulso per impulso, JATS, SLB [A]; ritardo traccia → CRC 10–30 s (STIMA,
+# dossier 04 §6.4); si sposta in ore (STIMA).
+fonti = ["dossier 04 §1.1", "dossier 04 §1.5", "dossier 04 §6.1", "dossier 04 §6.4", "dossier 06 §2.1",
+         "[RT-TPS43]", "[WP-TPS43]"]

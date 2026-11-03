@@ -31,7 +31,8 @@ add_library(nucleo STATIC
   nucleo/src/brandeggio.cpp
   nucleo/src/terreno.cpp
   nucleo/src/torretta.cpp
-  nucleo/src/volo.cpp)
+  nucleo/src/volo.cpp
+  nucleo/src/radar.cpp)
 target_include_directories(nucleo PUBLIC nucleo/include)
 target_include_directories(nucleo SYSTEM PRIVATE terzi/tomlplusplus)   # data/aerei/<aereo>/*.toml
 target_compile_definitions(nucleo PRIVATE "TOML_ASSERT=(void)sizeof")
@@ -40,13 +41,18 @@ add_library(grafica STATIC
   grafica/src/tela.cpp
   grafica/src/palette.cpp
   grafica/src/caratteri.cpp
-  grafica/src/resa_terreno.cpp)
+  grafica/src/resa_terreno.cpp
+  grafica/src/modello.cpp)
 target_include_directories(grafica PUBLIC grafica/include)
+target_include_directories(grafica SYSTEM PRIVATE terzi/tomlplusplus)   # data/modelli/*.toml
+target_compile_definitions(grafica PRIVATE "TOML_ASSERT=(void)sizeof")
 target_link_libraries(grafica PUBLIC nucleo)
 
 # la scena di prova si disegna anche senza finestra (istantanee per le verifiche)
-add_library(scene STATIC app/banco_prova.cpp app/volo_prova.cpp)
+add_library(scene STATIC app/banco_prova.cpp app/volo_prova.cpp app/difesa.cpp)
 target_include_directories(scene PUBLIC app)
+target_include_directories(scene SYSTEM PRIVATE terzi/tomlplusplus)   # data/scenari, data/siti
+target_compile_definitions(scene PRIVATE "TOML_ASSERT=(void)sizeof")
 target_link_libraries(scene PUBLIC grafica)
 
 if(PRIZRAK_FINESTRA)
@@ -63,7 +69,7 @@ if(PRIZRAK_FINESTRA)
 endif()
 
 enable_testing()
-add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp)
+add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

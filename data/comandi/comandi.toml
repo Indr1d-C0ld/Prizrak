@@ -8,7 +8,7 @@
 # campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, esci,
 # vista_banco, vista_volo; per il volo cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro,
 # pedale_destro, manetta_piu, manetta_meno (tenuti), postbruciatore (acceso o spento), orizzonte e quota (autopilota),
-# riparti.
+# riparti; vista_carta (la carta di controllo con le bolle di scoperta).
 
 # Il brandeggio: tutte le sorgenti diventano un comando di velocità in «campi al secondo».
 [brandeggio]
@@ -65,6 +65,7 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "Escape" = "esci"
 "F1" = "vista_banco"
 "F2" = "vista_volo"
+"F3" = "vista_carta"
 
 # Tastierino USB dedicato: se il sistema distingue le tastiere (la diagnostica del banco lo dice), qui gli si dà
 # una mappa sua. «nome» è una parte del nome che il sistema gli dà, come appare nella diagnostica.

@@ -69,17 +69,43 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         const auto c = pal_.rgb(i);
         luminanza_[static_cast<std::size_t>(i)] = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0;
     }
+    dati_ = d;
+    if (const std::string f = d + "/aerei/prizrak/firma.toml"; std::filesystem::exists(f)) {
+        firma_ = FirmaRadar::carica(f);
+        firma_vera_ = true;
+    }
     riparti();
+}
+
+void VoloProva::imposta_partenza(double lat, double lon, double sul_terreno, double prua) {
+    partenza_[0] = lat;
+    partenza_[1] = lon;
+    partenza_[2] = sul_terreno;
+    partenza_[3] = prua;
+    riparti();
+}
+
+void VoloProva::crea_difesa() {
+    // la difesa della slice, se ci sono i dati (scenario, siti, modelli, radar); altrimenti si vola senza
+    difesa_.reset();
+    errore_difesa_.clear();
+    const std::string sc = dati_ + "/scenari/slice_fulda.toml";
+    if (terreno_.origine() == "procedurale" || !std::filesystem::exists(sc)) return;
+    try {
+        difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_);
+    } catch (const std::exception& e) {
+        errore_difesa_ = e.what();
+    }
 }
 
 void VoloProva::riparti() {
     // a ovest di Fulda verso la Wasserkuppe, 500 m sul terreno, 850 km/h; al centro sul terreno procedurale
     double x = 0.0, y = 0.0, prua = 0.0;
     if (terreno_.origine() != "procedurale") {
-        terreno_.metri(50.53, 9.55, x, y);
-        prua = 100.0;
+        terreno_.metri(partenza_[0], partenza_[1], x, y);
+        prua = partenza_[3];
     }
-    aereo_.inizia(x, y, terreno_.quota(x, y) + 500.0, prua, 236.0, 4650.0);
+    aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
     volo_ = {};
     volo_.manetta = aereo_.manetta_equilibrio();
     cloche_kx_ = cloche_ky_ = pedale_k_ = 0.0;
@@ -91,6 +117,10 @@ void VoloProva::riparti() {
     comandava_ = false;
     posa_ = {aereo_.stato().x, aereo_.stato().y, aereo_.stato().z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
     posa_prec_ = posa_;
+    torretta_fuori_ = false;
+    torretta_moto_ = 0.0;
+    scia_.clear();
+    crea_difesa();
 }
 
 std::optional<std::array<double, 3>> VoloProva::punto_a_terra(const std::array<double, 3>& da,
@@ -135,6 +165,7 @@ void VoloProva::passo(const ComandiBanco& c, double dt) {
     precedente_ = torretta_;
     posa_prec_ = posa_;
     ++passi_;
+    if (c.carta) carta_ = !carta_;
     if (c.volo.riparti) {
         riparti();
         return;
@@ -161,7 +192,12 @@ void VoloProva::passo(const ComandiBanco& c, double dt) {
     const auto& s = aereo_.stato();
     if (s.z < terreno_.quota(s.x, s.y) + 1.0) schianto_ = true;
 
-    // torretta: campo, asservimento, brandeggio e stabilizzazione sul terreno
+    // torretta: fuori o dentro (4 s, concept 02 §2), campo, asservimento, brandeggio e stabilizzazione sul terreno
+    if (c.torretta && torretta_moto_ <= 0.0) {
+        torretta_fuori_ = !torretta_fuori_;
+        torretta_moto_ = 4.0;
+    }
+    torretta_moto_ = std::max(0.0, torretta_moto_ - dt);
     if (c.campo_stretto) torretta_.campo_stretto();
     if (c.campo_largo) torretta_.campo_largo();
     if (c.campo_ciclo) torretta_.campo_ciclo();
@@ -175,6 +211,26 @@ void VoloProva::passo(const ComandiBanco& c, double dt) {
     stabilizza_torretta(comando);
     torretta_.aggiorna(cb, dt);
     posa_ = {s.x, s.y, s.z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
+    if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
+
+    // la difesa aerea guarda il Prizrak: posizione, velocità, assi del corpo e configurazione (torretta fuori)
+    if (difesa_) {
+        BersaglioRadar b;
+        b.id = 1;
+        b.x = s.x;
+        b.y = s.y;
+        b.z = s.z;
+        const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+        b.vx = v[0];
+        b.vy = v[1];
+        b.vz = v[2];
+        b.avanti = aereo_.verso_mondo({1, 0, 0});
+        b.destra = aereo_.verso_mondo({0, 1, 0});
+        b.giu = aereo_.verso_mondo({0, 0, 1});
+        const int k = firma_.indice_configurazione("torretta_fuori");
+        if (k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) b.configurazioni |= 1u << k;
+        difesa_->passo(static_cast<double>(passi_) / 60.0, dt, b, firma_, aereo_.prua(), aereo_.rollio());
+    }
 }
 
 std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
@@ -182,14 +238,26 @@ std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
     return punto_a_terra({s.x, s.y, s.z - 2.0}, aereo_.verso_mondo(verso_torretta(torretta_.az(), torretta_.el())));
 }
 
-std::uint64_t VoloProva::impronta() const { return aereo_.impronta() ^ torretta_.impronta() ^ passi_; }
+std::uint64_t VoloProva::impronta() const {
+    return aereo_.impronta() ^ torretta_.impronta() ^ passi_ ^ (difesa_ ? difesa_->impronta() : 0u);
+}
 
 void VoloProva::disegna_torretta(Tela& t, const Posa& a, double az, double el) {
     // linea di mira dagli assi dell'aereo al mondo; immagine raddrizzata (niente rollio)
     const auto d = corpo_a_mondo(a.prua, a.becc, a.rollio, verso_torretta(az, el));
+    const auto chiaro = static_cast<std::uint8_t>(blocco::AMBRA + 7), scuro = static_cast<std::uint8_t>(blocco::AMBRA);
+    if (!torretta_fuori()) {
+        t.rettangolo_pieno(MFD.x, MFD.y, MFD.w, MFD.h, scuro);
+        const char* testo = torretta_moto_ > 0.0 ? (torretta_fuori_ ? "TORRETTA IN USCITA" : "TORRETTA IN RIENTRO")
+                                                 : "TORRETTA RIENTRATA · T";
+        b10_.disegna(t, MFD.x + MFD.w / 2, MFD.y + MFD.h / 2 - 5, testo, static_cast<std::uint8_t>(blocco::AMBRA + 5),
+                     Allinea::centro);
+        return;
+    }
     const Camera cam({a.x, a.y, a.z - 2.0}, std::atan2(d[0], d[1]) / G, std::asin(std::clamp(d[2], -1.0, 1.0)) / G, 0.0,
                      MFD, torretta_.campo_deg());
     resa_->disegna(t, cam, il_);
+    if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
     // l'immagine a colori diventa quella del vidicon, ambra a 8 livelli col retino
     for (int y = MFD.y; y < MFD.y + MFD.h; ++y) {
         std::uint8_t* riga = t.riga(y);
@@ -201,11 +269,15 @@ void VoloProva::disegna_torretta(Tela& t, const Posa& a, double az, double el) {
         }
     }
     const int cx = MFD.x + MFD.w / 2, cy = MFD.y + MFD.h / 2;
-    const auto chiaro = static_cast<std::uint8_t>(blocco::AMBRA + 7), scuro = static_cast<std::uint8_t>(blocco::AMBRA);
     for (const int s : {-1, 1}) {
         t.linea_orizzontale(cx + s * 6, cx + s * 24, cy, chiaro);
         t.linea_verticale(cx, cy + s * 6, cy + s * 24, chiaro);
     }
+    // indicatore del brandeggio in alto a destra: 0…−160° × ±35° a un quarto di pixel per grado
+    const int bx = MFD.x + MFD.w - 24, by = MFD.y + 18;
+    t.cornice(bx - 1, by - 1, 20, 42, chiaro);
+    t.rettangolo_pieno(bx + static_cast<int>(std::lround((az + 35.0) / 4.0)) - 1, by + static_cast<int>(std::lround(-el / 4.0)) - 1,
+                       3, 3, chiaro);
     static const char* ZOOM[CAMPI_TV] = {"×1", "×3,5", "×16"};
     b7_.disegna(t, MFD.x + 5, MFD.y + 5, punto_ ? "TV · STAB" : "TV", chiaro, Allinea::sinistra, scuro);
     b7_.disegna(t, MFD.x + MFD.w - 5, MFD.y + 5, ZOOM[torretta_.campo()], chiaro, Allinea::destra, scuro);
@@ -298,6 +370,152 @@ void VoloProva::disegna_hud(Tela& t, const Posa& a) {
     if (!avviso.empty()) b10_.disegna(t, cx, FINESTRA.y + FINESTRA.h - 44, avviso, verde, Allinea::centro, ombra);
 }
 
+void VoloProva::disegna_beryoza(Tela& t, int x0, int y0) {
+    // l'indicatore dell'SPO-15 (dossier 02 §4.1): sagoma dell'aereo con le spie d'azimut attorno (10°, 30°, 50°, 90°
+    // e i due settori posteriori), la spia rossa d'aggancio al centro, la scala di potenza a passi di 2 dB e le lettere
+    // dei tipi. Verde a ogni rilevazione, giallo per la minaccia principale.
+    const int w = 96, h = 196;
+    t.rettangolo_pieno(x0, y0, w, h, blocco::NERI + 1);
+    t.cornice(x0, y0, w, h, blocco::NERI + 4);
+    b7_.disegna(t, x0 + w / 2, y0 + 4, "SPO-15", blocco::NERI + 6, Allinea::centro);
+    const int cx = x0 + w / 2, cy = y0 + 62;
+    const auto spia = [](int colore, int stato) { return static_cast<std::uint8_t>(blocco::SPIE + colore * 4 + stato); };
+    constexpr int ROSSO = 0, GIALLO = 1, VERDE = 2;
+    // sagoma
+    t.linea_verticale(cx, cy - 12, cy + 12, blocco::NERI + 6);
+    t.linea_orizzontale(cx - 10, cx + 10, cy + 2, blocco::NERI + 6);
+    t.linea_orizzontale(cx - 4, cx + 4, cy + 11, blocco::NERI + 6);
+    static constexpr double SETTORI[10] = {-10, 10, -30, 30, -50, 50, -90, 90, -150, 150};
+    const auto& cont = difesa_ ? difesa_->beryoza() : std::vector<Contatto>{};
+    // minaccia principale: in aggancio, altrimenti la più forte
+    const Contatto* principale = nullptr;
+    for (const auto& c : cont)
+        if (!principale || (c.aggancio && !principale->aggancio) ||
+            (c.aggancio == principale->aggancio && c.livello_db > principale->livello_db))
+            principale = &c;
+    auto settore = [](double r) {
+        int k = 0;
+        for (int i = 1; i < 10; ++i)
+            if (std::abs(std::remainder(r - SETTORI[i], 360.0)) < std::abs(std::remainder(r - SETTORI[k], 360.0))) k = i;
+        return k;
+    };
+    for (int i = 0; i < 10; ++i) {
+        const double a = SETTORI[i] * G;
+        const int lx = cx + static_cast<int>(std::lround(std::sin(a) * 34.0)), ly = cy - static_cast<int>(std::lround(std::cos(a) * 34.0));
+        std::uint8_t col = spia(VERDE, 0);
+        for (const auto& c : cont)
+            if (settore(c.rilevamento) == i) col = &c == principale ? spia(GIALLO, 2) : spia(VERDE, 2);
+        t.rettangolo_pieno(lx - 3, ly - 3, 7, 7, col);
+    }
+    const bool aggancio = principale && principale->aggancio;
+    t.rettangolo_pieno(cx - 4, cy - 22, 9, 7, aggancio && (passi_ / 8) % 2 == 0 ? spia(ROSSO, 2) : spia(ROSSO, 0));
+    // scala di potenza: 15 spie da 2 dB
+    const int livelli = principale ? static_cast<int>(principale->livello_db / 2.0) : 0;
+    for (int i = 0; i < 15; ++i) {
+        const int colore = i < 8 ? VERDE : i < 12 ? GIALLO : ROSSO;
+        t.rettangolo_pieno(x0 + 6 + i * 6, y0 + 114, 5, 8, spia(colore, i < livelli ? 2 : 0));
+    }
+    b7_.disegna(t, x0 + 6, y0 + 126, "POTENZA", blocco::NERI + 5);
+    // lettere dei tipi (libreria a 6 tipi): П З Х Н F С
+    static constexpr const char* LETTERE[6] = {"П", "З", "X", "H", "F", "C"};
+    static constexpr char CODICI[6] = {'P', 'Z', 'X', 'N', 'F', 'C'};
+    for (int i = 0; i < 6; ++i) {
+        const bool acceso = principale && principale->tipo == CODICI[i];
+        const int lx = x0 + 6 + (i % 3) * 30, ly = y0 + 142 + (i / 3) * 22;
+        t.rettangolo_pieno(lx, ly, 24, 18, acceso ? spia(GIALLO, 2) : blocco::NERI + 2);
+        b10_.disegna(t, lx + 12, ly + 4, LETTERE[i], acceso ? blocco::NERI : blocco::NERI + 4, Allinea::centro);
+    }
+    if (!difesa_) b7_.disegna(t, cx, y0 + h - 12, "NESSUNA MINACCIA", blocco::NERI + 4, Allinea::centro);
+}
+
+void VoloProva::disegna_carta(Tela& t, const Posa& a) {
+    // carta di controllo (F3): la carta d'epoca dal suolo e dalle curve di livello, i radar con la portata a Pd 0,5
+    // contro il Prizrak nell'aspetto di questo momento (senza terreno), la scia e i punti in cui è stato scoperto
+    constexpr double SCALA = 250.0;   // metri per pixel
+    const Rettangolo& r = FINESTRA;
+    const double cx = r.x + r.w / 2.0, cy = r.y + r.h / 2.0;
+    auto mondo = [&](double px, double py, double& x, double& y) { x = a.x + (px - cx) * SCALA; y = a.y - (py - cy) * SCALA; };
+    auto schermo = [&](double x, double y, int& px, int& py) {
+        px = static_cast<int>(std::lround(cx + (x - a.x) / SCALA));
+        py = static_cast<int>(std::lround(cy - (y - a.y) / SCALA));
+    };
+    const double x0 = terreno_.x(0) - terreno_.lato() / 2, y0 = terreno_.y(0) + terreno_.lato() / 2;
+    for (int py = r.y; py < r.y + r.h; ++py) {
+        std::uint8_t* riga = t.riga(py);
+        for (int px = r.x; px < r.x + r.w; ++px) {
+            double x, y;
+            mondo(px + 0.5, py + 0.5, x, y);
+            const int c = static_cast<int>((x - x0) / terreno_.lato()), rr = static_cast<int>((y0 - y) / terreno_.lato());
+            if (c < 0 || rr < 0 || c >= terreno_.colonne() || rr >= terreno_.righe()) { riga[px] = blocco::NERI + 1; continue; }
+            std::uint8_t col = blocco::CARTA;   // carta bianca
+            switch (terreno_.suolo_cella(c, rr)) {
+                case Suolo::latifoglie: case Suolo::conifere: col = blocco::CARTA + 1; break;
+                case Suolo::acqua: col = blocco::CARTA + 2; break;
+                case Suolo::abitato: col = blocco::CARTA + 4; break;
+                case Suolo::industria: col = blocco::CARTA + 3; break;
+                default: break;
+            }
+            // curve di livello ogni 100 m
+            const int q = static_cast<int>(terreno_.quota(x, y) / 100.0);
+            double xd, yd;
+            mondo(px + 1.5, py + 0.5, xd, yd);
+            const int qd = static_cast<int>(terreno_.quota(xd, yd) / 100.0);
+            mondo(px + 0.5, py + 1.5, xd, yd);
+            const int qb = static_cast<int>(terreno_.quota(xd, yd) / 100.0);
+            if (q != qd || q != qb) col = blocco::CARTA + 3;
+            riga[px] = col;
+        }
+    }
+    t.imposta_ritaglio(r);
+    const auto inchiostro = static_cast<std::uint8_t>(blocco::CARTA + 6), timbro = static_cast<std::uint8_t>(blocco::CARTA + 7);
+    // scia del volo e punti di scoperta
+    for (std::size_t i = 1; i < scia_.size(); ++i) {
+        int ax, ay, bx, by;
+        schermo(scia_[i - 1][0], scia_[i - 1][1], ax, ay);
+        schermo(scia_[i][0], scia_[i][1], bx, by);
+        t.linea(ax, ay, bx, by, inchiostro);
+    }
+    if (difesa_) {
+        const auto& s = aereo_.stato();
+        const auto avanti = aereo_.verso_mondo({1, 0, 0}), destra = aereo_.verso_mondo({0, 1, 0}), giu = aereo_.verso_mondo({0, 0, 1});
+        for (const auto& rp : difesa_->radar()) {
+            const Radar& rd = *rp;
+            int px, py;
+            schermo(rd.x(), rd.y(), px, py);
+            // portata a Pd 0,5 contro la σ che il Prizrak mostra ora a quel radar
+            const double dx = s.x - rd.x(), dy = s.y - rd.y(), dz = s.z - rd.z(), dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+            const double ux = -dx / dist, uy = -dy / dist, uz = -dz / dist;
+            const double bxv = ux * avanti[0] + uy * avanti[1] + uz * avanti[2], byv = ux * destra[0] + uy * destra[1] + uz * destra[2];
+            const double bzv = ux * giu[0] + uy * giu[1] + uz * giu[2];
+            const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G);
+            const double r50 = std::pow(rd.dati().k_r() * sigma / snr_richiesto_sw1(0.5, rd.dati().pfa), 0.25) / SCALA;
+            const int n = 72;
+            for (int k = 0; k < n; k += 2) {
+                const double a0 = 2 * std::numbers::pi * k / n, a1 = 2 * std::numbers::pi * (k + 1) / n;
+                t.linea(px + static_cast<int>(r50 * std::sin(a0)), py - static_cast<int>(r50 * std::cos(a0)),
+                        px + static_cast<int>(r50 * std::sin(a1)), py - static_cast<int>(r50 * std::cos(a1)), timbro);
+            }
+            for (const auto& p : rd.storia(1))
+                if (p.scoperto) {
+                    int qx, qy;
+                    schermo(p.x, p.y, qx, qy);
+                    t.linea(qx - 2, qy - 2, qx + 2, qy + 2, timbro);
+                    t.linea(qx - 2, qy + 2, qx + 2, qy - 2, timbro);
+                }
+            t.rettangolo_pieno(px - 2, py - 2, 5, 5, rd.traccia(1) ? timbro : inchiostro);
+            b7_.disegna(t, px + 5, py - 3, rd.dati().nome, inchiostro);
+        }
+    }
+    // il Prizrak: una freccia nella direzione della prua
+    const double p = a.prua * G;
+    const int ex = static_cast<int>(cx + 9 * std::sin(p)), ey = static_cast<int>(cy - 9 * std::cos(p));
+    t.linea(static_cast<int>(cx), static_cast<int>(cy), ex, ey, inchiostro);
+    t.rettangolo_pieno(static_cast<int>(cx) - 1, static_cast<int>(cy) - 1, 3, 3, inchiostro);
+    t.togli_ritaglio();
+    b7_.disegna(t, r.x + 8, r.y + 6, "CARTA DI CONTROLLO · 1 PX = 250 M · F3 TORNA AL MUSO", inchiostro);
+    b7_.disegna(t, r.x + 8, r.y + 18, "CERCHI: PORTATA A PD 0,5 NELL'ASPETTO ATTUALE (SENZA TERRENO) · X: SCOPERTE", inchiostro);
+}
+
 void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     // posa interpolata tra due passi (la prua per la via più corta)
     auto mix = [alfa](double a, double b) { return a + (b - a) * alfa; };
@@ -310,12 +528,18 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     t.riempi(blocco::SUKHOI + 2);
     t.rettangolo_pieno(0, 0, LARGHEZZA_TELA, 28, blocco::NERI + 1);
     a14_.disegna(t, 12, 7, "ПPИЗPAK · VOLO", blocco::NERI + 7);
-    b7_.disegna(t, 628, 11, "NODO 3 · MODELLO DI VOLO A 6 GDL", blocco::NERI + 5, Allinea::destra);
+    b7_.disegna(t, 628, 11, "NODO 4 · IL NEMICO CHE VEDE", blocco::NERI + 5, Allinea::destra);
 
     const auto t0 = std::chrono::steady_clock::now();
-    resa_->disegna(t, Camera({a.x, a.y, a.z}, a.prua, a.becc, a.rollio, FINESTRA, CAMPO_MUSO), il_);
+    const Camera muso({a.x, a.y, a.z}, a.prua, a.becc, a.rollio, FINESTRA, CAMPO_MUSO);
+    if (carta_) {
+        disegna_carta(t, a);
+    } else {
+        resa_->disegna(t, muso, il_);
+        if (difesa_) resa_->disegna_istanze(t, muso, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
+        disegna_hud(t, a);
+    }
     const auto st = resa_->statistiche();
-    disegna_hud(t, a);
     t.rettangolo_pieno(MFD.x - 4, MFD.y - 4, MFD.w + 8, MFD.h + 8, blocco::NERI + 2);
     t.cornice(MFD.x - 4, MFD.y - 4, MFD.w + 8, MFD.h + 8, blocco::NERI + 4);
     disegna_torretta(t, a, az, el);
@@ -327,14 +551,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
         a14_.disegna(t, 320, cy - 7, "SCHIANTO · R PER RIPARTIRE", blocco::ROSSI + 3, Allinea::centro);
     }
 
-    // brandeggio: lo spazio 0…−160° × ±35° a mezzo pixel per grado
-    const int bx = 284, by = 290;
-    t.rettangolo_pieno(bx, by, 36, 81, blocco::NERI + 1);
-    t.cornice(bx - 1, by - 1, 38, 83, blocco::NERI + 5);
-    t.linea_orizzontale(bx, bx + 35, by + 45, blocco::NERI + 3);
-    const int px = bx + static_cast<int>(std::lround((az + 35.0) / 2.0)), py = by + static_cast<int>(std::lround(-el / 2.0));
-    t.rettangolo_pieno(px - 1, py - 1, 3, 3, blocco::AMBRA + 7);
-    b7_.disegna(t, bx - 2, by + 90, "BRANDEGGIO", blocco::NERI + 6);
+    disegna_beryoza(t, 280, 276);
 
     const std::uint8_t et = blocco::NERI + 6, va = blocco::AMBRA + 6;
     int y = 284;
@@ -349,10 +566,20 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
                                           numero(a.rollio, 0));
     riga("MANETTA · SPINTA", manetta_testo(aereo_) + " · " + numero(aereo_.spinta() / 9806.65, 1) + " T");
     riga("CARBURANTE · MASSA", numero(aereo_.carburante(), 0) + " · " + numero(aereo_.massa(), 0) + " KG");
-    riga("EQUILIBRATORE", numero(aereo_.equilibratore(), 1, true) + "°");
+    if (difesa_) {
+        std::string tr;
+        for (const auto& r : difesa_->radar()) tr += r->traccia(1) ? "T" : "·";
+        riga("HAWK · TRACCE", std::string(nome_stato(difesa_->stato_batteria())) + " · " + tr);
+    } else {
+        riga("DIFESA", errore_difesa_.empty() ? "ASSENTE" : "ERRORE NEI DATI");
+    }
     riga("TRIANGOLI · RESA", std::to_string(st.triangoli) + " · " + numero(ms_resa_, 1) + " MS");
     riga("FOTOGRAMMI/S", numero(d.fps, 0));
     y += 2;
+    if (!errore_difesa_.empty()) {
+        b7_.disegna(t, 384, y, errore_difesa_.substr(errore_difesa_.size() > 44 ? errore_difesa_.size() - 44 : 0), blocco::ROSSI + 3);
+        y += 11;
+    }
     b7_.disegna(t, 384, y, "FRECCE CLOCHE · = − MANETTA · TAB PB", blocco::NERI + 5);
     b7_.disegna(t, 384, y + 11, ", . PEDALI · H ORIZZONTE · Q QUOTA · R", blocco::NERI + 5);
     b7_.disegna(t, 384, y + 22, "TASTIERINO TORRETTA · F1 BANCO", blocco::NERI + 5);

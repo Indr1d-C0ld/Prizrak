@@ -327,4 +327,123 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
     }
 }
 
+void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo) {
+    // facce piatte come la tavola del Prizrak: luce per faccia verso la camera (le facce valgono dai due lati),
+    // un lampo speculare sulle facce allineate al Sole, foschia per la distanza della faccia
+    constexpr double G = std::numbers::pi / 180.0;
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale();
+    const V3 cp = cam.pos();
+    std::vector<V3> mondo;
+    std::vector<char> ruotato;
+    for (const auto& ist : istanze) {
+        const Modello& m = *ist.modello;
+        const V3 centro{ist.x, ist.y, ist.z};
+        const double dist_c = norma(centro - cp);
+        if (dist_c - m.raggio > il_.visibilita) continue;
+        const V3 qc = cam.in_camera(centro);
+        if (qc.z < -m.raggio) continue;
+        if (std::abs(qc.x) - m.raggio > qc.z * (vv.w / 2.0 + 2.0) / f + m.raggio) continue;
+        // vertici: prima le parti mobili attorno ai loro perni, poi la prua, poi la posizione
+        const std::size_t nv = m.vertici.size() / 3;
+        mondo.resize(nv);
+        std::vector<V3> loc(nv);
+        for (std::size_t i = 0; i < nv; ++i) loc[i] = {m.vertici[3 * i], m.vertici[3 * i + 1], m.vertici[3 * i + 2]};
+        ruotato.assign(nv, 0);
+        for (std::size_t k = 0; k < m.parti.size(); ++k) {
+            const auto& pt = m.parti[k];
+            double ang = pt.giri_min > 0 ? std::fmod(tempo * pt.giri_min * 6.0 + ist.x * 0.01, 360.0)
+                                         : (k < ist.angoli.size() ? ist.angoli[k] : 0.0);
+            ang *= G;
+            V3 a{pt.asse[0], pt.asse[1], pt.asse[2]};
+            a = a * (1.0 / std::max(norma(a), 1e-9));
+            const V3 o{pt.perno[0], pt.perno[1], pt.perno[2]};
+            const double c = std::cos(ang), s = std::sin(ang);
+            for (int fi = pt.prima; fi <= pt.ultima; ++fi)
+                for (const int vi : m.facce[static_cast<std::size_t>(fi)]) {
+                    auto& r = ruotato[static_cast<std::size_t>(vi)];
+                    if (r) continue;
+                    r = 1;
+                    const V3 v = loc[static_cast<std::size_t>(vi)] - o;   // Rodrigues
+                    loc[static_cast<std::size_t>(vi)] = o + v * c + vettoriale(a, v) * s + a * (punto(a, v) * (1 - c));
+                }
+        }
+        const double p = ist.prua * G;
+        const V3 avanti{std::sin(p), std::cos(p), 0.0}, destra{std::cos(p), -std::sin(p), 0.0}, su{0, 0, 1};
+        for (std::size_t i = 0; i < nv; ++i) mondo[i] = centro + avanti * loc[i].x + destra * loc[i].y + su * loc[i].z;
+
+        for (std::size_t fi = 0; fi < m.facce.size(); ++fi) {
+            const auto& fc = m.facce[fi];
+            const auto& mat = m.materiali[static_cast<std::size_t>(m.materiale_faccia[fi])];
+            const V3 a = mondo[static_cast<std::size_t>(fc[0])], b = mondo[static_cast<std::size_t>(fc[1])],
+                     c = mondo[static_cast<std::size_t>(fc[2])];
+            V3 n = vettoriale(b - a, c - a);
+            const double nn = norma(n);
+            if (nn < 1e-12) continue;
+            n = n * (1.0 / nn);
+            V3 bar{0, 0, 0};
+            for (const int vi : fc) bar = bar + mondo[static_cast<std::size_t>(vi)];
+            bar = bar * (1.0 / static_cast<double>(fc.size()));
+            V3 verso = cp - bar;
+            const double dist = norma(verso);
+            verso = verso * (1.0 / std::max(dist, 1e-9));
+            if (punto(n, verso) < 0) n = n * -1.0;
+            std::uint8_t colore = mat.indice;
+            if (!mat.fisso) {
+                double lv = il_.ambiente + il_.diffusa * std::max(0.0, punto(n, il_.sole));
+                V3 h = il_.sole + verso;
+                h = h * (1.0 / std::max(norma(h), 1e-9));
+                if (punto(n, h) > 0.985) lv += 5.0;
+                colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), colore);
+            }
+            colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
+            // ventaglio di triangoli, ritagliati sul piano vicino, nello z-buffer
+            for (std::size_t k = 1; k + 1 < fc.size(); ++k) {
+                V3 tri[3] = {cam.in_camera(a), cam.in_camera(mondo[static_cast<std::size_t>(fc[k])]),
+                             cam.in_camera(mondo[static_cast<std::size_t>(fc[k + 1])])};
+                V3 poli[4];
+                int np = 0;
+                for (int i = 0; i < 3; ++i) {
+                    const V3& u = tri[i];
+                    const V3& w = tri[(i + 1) % 3];
+                    if (u.z >= 0.5) poli[np++] = u;
+                    if ((u.z >= 0.5) != (w.z >= 0.5)) poli[np++] = u + (w - u) * ((0.5 - u.z) / (w.z - u.z));
+                }
+                for (int i = 1; i + 1 < np; ++i) {
+                    const V3* q[3] = {&poli[0], &poli[i], &poli[i + 1]};
+                    double sx[3], sy[3], iw[3];
+                    for (int j = 0; j < 3; ++j) {
+                        iw[j] = 1.0 / q[j]->z;
+                        sx[j] = cam.cx() + f * q[j]->x * iw[j];
+                        sy[j] = cam.cy() - f * q[j]->y * iw[j];
+                    }
+                    const double area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0]);
+                    if (std::abs(area) < 1e-9) continue;
+                    const int x0 = std::max(static_cast<int>(std::floor(std::min({sx[0], sx[1], sx[2]}))), vv.x);
+                    const int x1 = std::min(static_cast<int>(std::ceil(std::max({sx[0], sx[1], sx[2]}))), vv.x + vv.w);
+                    const int y0 = std::max(static_cast<int>(std::floor(std::min({sy[0], sy[1], sy[2]}))), vv.y);
+                    const int y1 = std::min(static_cast<int>(std::ceil(std::max({sy[0], sy[1], sy[2]}))), vv.y + vv.h);
+                    const double kk = 1.0 / area;
+                    for (int py = y0; py < y1; ++py) {
+                        std::uint8_t* riga = tela.riga(py);
+                        float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+                        for (int px = x0; px < x1; ++px) {
+                            const double cx = px + 0.5, cy = py + 0.5;
+                            const double l0 = ((sx[1] - cx) * (sy[2] - cy) - (sx[2] - cx) * (sy[1] - cy)) * kk;
+                            const double l1 = ((sx[2] - cx) * (sy[0] - cy) - (sx[0] - cx) * (sy[2] - cy)) * kk;
+                            const double l2 = 1.0 - l0 - l1;
+                            if (l0 < -1e-9 || l1 < -1e-9 || l2 < -1e-9) continue;
+                            const double z = l0 * iw[0] + l1 * iw[1] + l2 * iw[2];
+                            if (z <= zr[px]) continue;
+                            zr[px] = static_cast<float>(z);
+                            riga[px] = colore;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 }  // namespace prizrak

@@ -22,7 +22,7 @@ enum class Azione {
     aggancio, laser, canale, scatto, torretta,   // nel banco solo mostrati: arrivano con la torretta completa
     istantanea, uscita_schermo, esci, vista_banco, vista_volo,
     cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro,
-    manetta_piu, manetta_meno, postbruciatore, orizzonte, quota, riparti,
+    manetta_piu, manetta_meno, postbruciatore, orizzonte, quota, riparti, vista_carta,
     quante
 };
 

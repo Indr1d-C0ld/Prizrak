@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "grafica/camera.hpp"
+#include "grafica/modello.hpp"
 #include "grafica/palette.hpp"
 #include "nucleo/terreno.hpp"
 
@@ -27,6 +28,8 @@ public:
     ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia);
 
     void disegna(Tela& tela, const Camera& cam, const Illuminazione& il);
+    // Dopo disegna(), con la stessa camera: i modelli a facce piatte nello stesso z-buffer (tempo in s per le antenne)
+    void disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo);
 
     struct Statistiche {
         int blocchi = 0, triangoli = 0;

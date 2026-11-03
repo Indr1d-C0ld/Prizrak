@@ -1,0 +1,134 @@
+#pragma once
+// Radar e firme (dossier 06 §1.9, §2.1–2.2, §3.4, §4.4; dossier 04 §6.1). Modello comune calibrato su una portata di
+// riferimento: SNR = K_r·σ/R⁴ con K_r = SNR_richiesto(Pd_rif)·R_rif⁴/σ_rif; Pd di Swerling 1 per passaggio del fascio
+// (Pd = Pfa^(1/(1+SNR))); orizzonte e mascheramento del terreno con la Terra di raggio 4/3; notch Doppler per i radar
+// MTI, Doppler a impulsi e a onda continua; traccia con la logica M su N. Le estrazioni usano un generatore a contatore
+// (seme, radar, bersaglio, scansione): il risultato non dipende dall'ordine di valutazione. Dati in data/radar e
+// data/aerei/<aereo>/firma.toml (formato in data/radar/FORMATO.md).
+
+#include <array>
+#include <cstdint>
+#include <deque>
+#include <string>
+#include <vector>
+
+namespace prizrak {
+
+class Terreno;
+
+enum class Elaborazione : std::uint8_t { nessuna, mti, pd, cw };
+enum class TipoRadar : std::uint8_t { rotante, settore, inseguimento };
+
+struct DatiRadar {
+    std::string nome, banda;
+    double f_ghz = 3.0;
+    double r_rif_km = 100.0, sigma_rif = 5.0, pd_rif = 0.5, pfa = 1e-6;
+    TipoRadar tipo = TipoRadar::rotante;
+    double giri_min = 6.0, settore_deg = 360.0, el_min = -1.0, el_max = 30.0, fascio_az = 1.0;
+    Elaborazione elaborazione = Elaborazione::mti;
+    double v_min = 15.0, h_antenna = 5.0;
+    int m = 2, n = 3;
+    double potenza_picco_kw = 100.0, lobi_laterali_db = -30.0, guadagno_dbi = 33.0;
+
+    double k_r() const;   // costante calibrata (m⁴/m²)
+    static DatiRadar carica(const std::string& percorso);   // lancia std::runtime_error
+};
+
+// SNR richiesto per Pd e Pfa con Swerling 1 su un passaggio: Pd = Pfa^(1/(1+SNR))
+double snr_richiesto_sw1(double pd, double pfa);
+double pd_sw1(double snr, double pfa);
+
+// Firma radar di un aereo per banda, aspetto e configurazione (dossier 06 §4.4)
+class FirmaRadar {
+public:
+    static FirmaRadar carica(const std::string& percorso);
+    // σ in m²; az 0 = radar di fronte all'aereo, 0–180 (simmetria); el positivo = radar sopra l'aereo
+    double sigma(double f_ghz, double az_deg, double el_deg, unsigned configurazioni = 0) const;
+    int indice_configurazione(const std::string& nome) const;   // −1 se manca; bit = 1 << indice
+
+    // per le prove: una firma costante in tutte le direzioni
+    static FirmaRadar costante(double sigma_m2);
+
+private:
+    struct Picco {
+        double az, larghezza, el_larghezza;
+        std::vector<double> db;   // per banda
+    };
+    struct Configurazione {   // un settore di una configurazione; più settori possono avere lo stesso nome
+        int nome;                 // indice in nomi_conf_
+        double az0, az1, el0, el1;
+        std::vector<double> db;
+    };
+    double sigma_banda(std::size_t b, double az, double el, unsigned conf) const;
+
+    std::vector<double> bande_, az_, el_;
+    std::vector<double> base_;   // [banda][el][az] in dBsm
+    std::vector<Picco> picchi_;
+    std::vector<Configurazione> conf_;
+    std::vector<std::string> nomi_conf_;
+};
+
+// Un bersaglio come lo vede la simulazione radar
+struct BersaglioRadar {
+    int id = 0;
+    double x = 0, y = 0, z = 0;             // m, piano locale
+    double vx = 0, vy = 0, vz = 0;          // m/s
+    // direzioni del corpo nel mondo (per l'aspetto): avanti e destra e giù, unitari
+    std::array<double, 3> avanti{0, 1, 0}, destra{1, 0, 0}, giu{0, 0, -1};
+    unsigned configurazioni = 0;
+};
+
+// Esito di un passaggio del fascio, per le bolle di scoperta e il debriefing
+struct Passaggio {
+    double t = 0, distanza = 0, sigma = 0, snr = 0, pd = 0;
+    double x = 0, y = 0;   // dove era il bersaglio
+    bool visibile = false, nel_notch = false, scoperto = false;
+};
+
+class Radar {
+public:
+    Radar(DatiRadar d, int id, double x, double y, double z_suolo, double prua_settore = 0.0);
+
+    // Avanza di dt: ruota l'antenna e valuta ogni bersaglio su cui passa il fascio
+    void passo(double t, double dt, const std::vector<BersaglioRadar>& bersagli, const FirmaRadar& firma,
+               const Terreno& terreno, std::uint64_t seme);
+    // Un illuminatore in inseguimento punta il bersaglio indicato (−1: nessuno) e lo valuta a ogni passo
+    void insegui(int id_bersaglio) { inseguito_ = id_bersaglio; }
+
+    const DatiRadar& dati() const { return d_; }
+    int id() const { return id_; }
+    double x() const { return x_; }
+    double y() const { return y_; }
+    double z() const { return z_; }                 // quota dell'antenna
+    double antenna() const { return antenna_; }     // gradi dal nord
+    bool acceso() const { return acceso_; }
+    void accendi(bool si) { acceso_ = si; }
+    bool traccia(int id_bersaglio) const;            // traccia aperta (M su N)
+    bool emette_su(int id_bersaglio) const;          // illuminatore puntato su quel bersaglio
+    const std::vector<Passaggio>& storia(int id_bersaglio) const;
+    std::uint64_t impronta() const;
+
+    // Visibilità geometrica: orizzonte 4/3 e terreno lungo il raggio (dossier 06 §2.1–2.2)
+    static bool linea_di_vista(const Terreno& t, double xa, double ya, double za, double xb, double yb, double zb);
+
+private:
+    struct Stato {
+        int id = 0;
+        std::deque<bool> esiti;   // ultimi N passaggi
+        bool traccia = false;
+        std::vector<Passaggio> storia;
+        std::uint64_t scansioni = 0;
+    };
+    Stato& stato(int id);
+    void valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme);
+
+    DatiRadar d_;
+    int id_;
+    double x_, y_, z_, prua_settore_;
+    double antenna_ = 0.0, k_r_ = 0.0;
+    bool acceso_ = true;
+    int inseguito_ = -1;
+    std::vector<Stato> stati_;
+};
+
+}  // namespace prizrak

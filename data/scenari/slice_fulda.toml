@@ -1,0 +1,30 @@
+# Vertical slice di Fulda, 1986: il set minimo della difesa aerea (dossier 04 §6.4, dossier 08 §4.8).
+# Posizioni STIMA [B]: la batteria I-HAWK alla posizione di Reiterswiesen indicata dal dossier 08; il TPS-43E,
+# mobile, sulla Wasserkuppe accanto alla stazione radar (dossier 08 §4.8 n. 2).
+
+nome = "Fulda 1986, set minimo"
+seme = 1986
+
+# quale file radar per ogni ruolo degli elementi dei siti
+[radar_per_ruolo]
+par = "an_mpq50_par"
+cwar = "an_mpq55_cwar"
+hpi = "an_mpq57_hpi"
+tps43e = "an_tps43e"
+
+# catena d'ingaggio dell'I-HAWK (dossier 04 §2.3, §2.13): da scoperta a lancio circa 30–35 s
+[catena_ihawk]
+valutazione_s = 15.0         # ICC e ufficiale di batteria: assegnazione a una sezione (STIMA)
+acquisizione_max_s = 15.0    # l'HPI cerca e aggancia; oltre, rinuncia (STIMA)
+lancio_dopo_aggancio_s = 6.0 # ordine di fuoco dopo l'aggancio (STIMA)
+perdita_s = 10.0             # senza tracce per questo tempo, la batteria torna a riposo (STIMA)
+
+[[siti]]
+sito = "batteria_ihawk"
+lat = 50.18
+lon = 10.10
+
+[[siti]]
+sito = "radar_tps43e"
+lat = 50.4976
+lon = 9.9363
