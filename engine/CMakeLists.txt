@@ -25,25 +25,29 @@ endif()
 
 add_library(nucleo STATIC
   nucleo/src/brandeggio.cpp
+  nucleo/src/terreno.cpp
   nucleo/src/torretta.cpp)
 target_include_directories(nucleo PUBLIC nucleo/include)
 
 add_library(grafica STATIC
   grafica/src/tela.cpp
   grafica/src/palette.cpp
-  grafica/src/caratteri.cpp)
+  grafica/src/caratteri.cpp
+  grafica/src/resa_terreno.cpp)
 target_include_directories(grafica PUBLIC grafica/include)
 target_link_libraries(grafica PUBLIC nucleo)
 
 # la scena di prova si disegna anche senza finestra (istantanee per le verifiche)
-add_library(scene STATIC app/banco_prova.cpp)
+add_library(scene STATIC app/banco_prova.cpp app/volo_prova.cpp)
 target_include_directories(scene PUBLIC app)
 target_link_libraries(scene PUBLIC grafica)
 
 if(PRIZRAK_FINESTRA)
   find_package(SDL3 3.2 REQUIRED CONFIG COMPONENTS SDL3-shared)
-  add_library(piattaforma STATIC piattaforma/src/finestra.cpp piattaforma/src/ingressi.cpp)
+  add_library(piattaforma STATIC piattaforma/src/finestra.cpp piattaforma/src/ingressi.cpp piattaforma/src/comandi.cpp)
   target_include_directories(piattaforma PUBLIC piattaforma/include)
+  target_include_directories(piattaforma SYSTEM PRIVATE terzi/tomlplusplus)   # data/comandi/comandi.toml
+  target_compile_definitions(piattaforma PRIVATE "TOML_ASSERT=(void)sizeof")   # un file rovinato: errore, non assert
   target_link_libraries(piattaforma PUBLIC scene SDL3::SDL3-shared)   # gli ingressi producono i comandi del banco
 
   add_executable(prizrak app/main.cpp)
@@ -52,8 +56,12 @@ if(PRIZRAK_FINESTRA)
 endif()
 
 enable_testing()
-add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp)
+add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")
 add_test(NAME prove COMMAND prove)
+if(PRIZRAK_FINESTRA)   # il file dei comandi usa i nomi dei tasti di SDL
+  target_sources(prove PRIVATE test/prove_comandi.cpp)
+  target_link_libraries(prove PRIVATE piattaforma)
+endif()

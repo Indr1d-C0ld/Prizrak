@@ -6,6 +6,7 @@
 #include <numbers>
 
 #include "grafica/tela.hpp"
+#include "testo.hpp"
 
 namespace prizrak {
 
@@ -91,24 +92,15 @@ double terreno(double x, double y) {
     return l;
 }
 
-std::string numero(double v, int decimali, bool segno = false) {
-    if (std::abs(v) < 0.5 * std::pow(10.0, -decimali)) v = 0.0;   // niente «−0,00»
-    char b[32];
-    std::snprintf(b, sizeof b, segno ? "%+.*f" : "%.*f", decimali, v);
-    std::string s = b;
-    std::replace(s.begin(), s.end(), '.', ',');
-    if (!s.empty() && s[0] == '-') s.replace(0, 1, "−");
-    return s;
-}
-
 }  // namespace
 
-BancoProva::BancoProva(const std::string& d)
+BancoProva::BancoProva(const std::string& d, RegolazioniBrandeggio r)
     : pal_(Palette::carica(d + "/stile/palette_giorno.pal")),
       a14_(Carattere::carica(d + "/stile/caratteri/gost_a14.fnt")),
       b10_(Carattere::carica(d + "/stile/caratteri/gost_b10.fnt")),
       b7_(Carattere::carica(d + "/stile/caratteri/gost_b7.fnt")),
-      fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")) {
+      fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")),
+      brandeggio_(r) {
     torretta_.punta(0.0, -30.0);
     precedente_ = torretta_;
 }
@@ -192,7 +184,7 @@ void BancoProva::disegna_brandeggio(Tela& t, double az, double el) const {
     t.rettangolo_pieno(px - 1, py - 1, 3, 3, blocco::AMBRA + 7);
 }
 
-void BancoProva::disegna(Tela& t, double alfa, const Diagnostica& d) const {
+void BancoProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     const double az = precedente_.az() + (torretta_.az() - precedente_.az()) * alfa;
     const double el = precedente_.el() + (torretta_.el() - precedente_.el()) * alfa;
 

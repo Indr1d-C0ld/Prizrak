@@ -489,7 +489,12 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
 2d. **Motore, nodo 1** (3/11/2026, `engine/README.md`): C++20, SDL3, CMake senza nulla d'installato; nucleo a passo
    fisso con interpolazione, tela 640×480 con palette, colormap e caratteri della guida di stile, ingressi
    (tastiere, tastierino, mouse, gamepad, joystick), brandeggio e meccanica della torretta, banco di prova e 16 prove.
-   Prossimi nodi: il file dei comandi, la resa 3D software col terreno di Fulda, il Prizrak in volo.
+2e. **Motore, nodo 2** (3/11/2026): file dei comandi (`data/comandi/comandi.toml`: tasti per posizione, tastiere
+   dedicate, assi e pulsanti di joystick e gamepad, regolazioni del brandeggio); terreno della slice
+   (`tools/terreno/`, `data/terreno/fulda/`: Copernicus GLO-90 e CORINE 1990 su griglia da 90 m); resa 3D software
+   del terreno con luce, foschia e retino della tavola 5, dettaglio per distanza e fasce parallele (circa 13 ms per
+   fotogramma); volo di prova in virata sul terreno vero con la torretta in ambra; 23 prove.
+   Prossimo nodo: il Prizrak in volo (modello di volo, stabilizzazione della torretta sul terreno, vista dal cockpit).
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

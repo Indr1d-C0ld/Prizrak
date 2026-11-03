@@ -1,0 +1,322 @@
+#include "grafica/resa_terreno.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include <thread>
+
+namespace prizrak {
+
+namespace {
+
+constexpr int BLOCCO = 32;           // celle per lato di un blocco
+constexpr int PASSO_MASSIMO = 16;
+constexpr double VICINO = 1.0;       // m, piano vicino
+constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+
+// Rampe della scena nella disposizione «12» (tools/stile/palette.py, rampe_scena)
+struct Rampa {
+    int inizio, gradini;
+};
+constexpr Rampa BOSCO{blocco::BOSCO, 12}, PRATO{blocco::PRATO, 12}, ROCCIA{blocco::ROCCIA, 12},
+    SABBIA{blocco::SABBIA, 12}, ACQUA{blocco::ACQUA, 12}, CEMENTO{blocco::CEMENTO, 8};
+
+// gradino da 0 a 15 come nella tabella tab() delle tavole, poi l'indice nella rampa
+inline int indice(Rampa r, int g16) { return r.inizio + (g16 * (r.gradini - 1) * 2 + 15) / 30; }
+
+// lo stesso hash delle tavole (tavola5_terreno._hash), con l'aritmetica a 64 bit che si avvolge come in numpy
+inline std::int64_t hash(std::int64_t a, std::int64_t b, std::int64_t seme) {
+    auto mul = [](std::int64_t x, std::int64_t k) {
+        return static_cast<std::int64_t>(static_cast<std::uint64_t>(x) * static_cast<std::uint64_t>(k));
+    };
+    const std::int64_t h = mul(a, 73856093) ^ mul(b, 19349663) ^ mul(seme, 83492791);
+    return mul(h ^ (h >> 13), 1274126177) & 0x7fffffff;
+}
+
+inline std::int64_t cella(double v, double lato) { return static_cast<std::int64_t>(std::floor(v / lato)); }
+
+// Il colore di base (indice della scena) di un punto del suolo: grana dei campi stretti e lunghi, chiome da 30 m
+int colore_suolo(std::uint8_t mat, double x, double y) {
+    switch (static_cast<Suolo>(mat)) {
+        case Suolo::campi: {
+            const std::int64_t h = hash(cella(x, 70.0), cella(y, 220.0), 2);
+            return indice(h % 100 < 30 ? SABBIA : PRATO, 8 + static_cast<int>((h >> 7) % 4));
+        }
+        case Suolo::prati: {
+            const std::int64_t h = hash(cella(x, 90.0), cella(y, 160.0), 4);
+            return indice(PRATO, 9 + static_cast<int>((h >> 7) % 3));
+        }
+        case Suolo::latifoglie:
+            return indice(BOSCO, 7 + static_cast<int>((hash(cella(x, 30.0), cella(y, 30.0), 3) >> 5) % 3));
+        case Suolo::conifere:
+            return indice(BOSCO, 4 + static_cast<int>((hash(cella(x, 30.0), cella(y, 30.0), 3) >> 5) % 3));
+        case Suolo::acqua: return indice(ACQUA, 9);
+        case Suolo::abitato:
+            return indice(CEMENTO, 8 + static_cast<int>((hash(cella(x, 30.0), cella(y, 30.0), 3) >> 5) % 4));
+        case Suolo::industria:
+            return indice(ROCCIA, 11 + static_cast<int>((hash(cella(x, 40.0), cella(y, 40.0), 5) >> 5) % 3));
+        case Suolo::roccia:
+            return indice(ROCCIA, 8 + static_cast<int>((hash(cella(x, 30.0), cella(y, 30.0), 3) >> 5) % 4));
+    }
+    return indice(PRATO, 9);
+}
+
+}  // namespace
+
+// Vertice nello spazio della camera con gli attributi da interpolare
+struct ResaTerreno::Vertice {
+    double x, y, z;            // camera: destra, su, avanti
+    double luce, dist, wx, wy; // livello di luce, distanza, coordinate del mondo
+};
+
+ResaTerreno::ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia)
+    : t_(t), luce_(luce), nebbia_(nebbia) {
+    const int nc = t.colonne(), nr = t.righe();
+    const std::size_t n = static_cast<std::size_t>(nc) * nr;
+    nx_.resize(n);
+    ny_.resize(n);
+    nz_.resize(n);
+    for (int r = 0; r < nr; ++r)
+        for (int c = 0; c < nc; ++c) {
+            const int ca = std::max(c - 1, 0), cb = std::min(c + 1, nc - 1);
+            const int ra = std::max(r - 1, 0), rb = std::min(r + 1, nr - 1);
+            const double dzdx = (t.quota_cella(cb, r) - t.quota_cella(ca, r)) / ((cb - ca) * t.lato());
+            const double dzdy = (t.quota_cella(c, ra) - t.quota_cella(c, rb)) / ((rb - ra) * t.lato());   // y verso nord
+            const double k = 1.0 / std::sqrt(dzdx * dzdx + dzdy * dzdy + 1.0);
+            const std::size_t i = static_cast<std::size_t>(r) * nc + c;
+            nx_[i] = static_cast<float>(-dzdx * k);
+            ny_[i] = static_cast<float>(-dzdy * k);
+            nz_[i] = static_cast<float>(k);
+        }
+    // quote minime e massime di ogni blocco, con un margine per gli alberi e le gonne
+    blocchi_c_ = (nc - 2) / BLOCCO + 1;
+    const int blocchi_r = (nr - 2) / BLOCCO + 1;
+    scatole_.resize(static_cast<std::size_t>(blocchi_c_) * blocchi_r);
+    for (int br = 0; br < blocchi_r; ++br)
+        for (int bc = 0; bc < blocchi_c_; ++bc) {
+            double zmin = 1e9, zmax = -1e9;
+            for (int r = br * BLOCCO; r <= std::min((br + 1) * BLOCCO, nr - 1); ++r)
+                for (int c = bc * BLOCCO; c <= std::min((bc + 1) * BLOCCO, nc - 1); ++c) {
+                    zmin = std::min<double>(zmin, t.quota_cella(c, r));
+                    zmax = std::max<double>(zmax, t.quota_cella(c, r));
+                }
+            scatole_[static_cast<std::size_t>(br) * blocchi_c_ + bc] = {zmin - 30.0 - PASSO_MASSIMO * t.lato(), zmax + 30.0};
+        }
+}
+
+void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& v) const {
+    const double f = cam.focale();
+    for (int py = v.y; py < v.y + v.h; ++py) {
+        std::uint8_t* riga = tela.riga(py);
+        const double sv = (cam.cy() - (py + 0.5)) / f;
+        for (int px = v.x; px < v.x + v.w; ++px) {
+            const double su = (px + 0.5 - cam.cx()) / f;
+            const double dz = cam.avanti().z + cam.destra().z * su + cam.su().z * sv;
+            const double elev = std::asin(std::clamp(dz / std::sqrt(1.0 + su * su + sv * sv), -1.0, 1.0)) * 180.0 / std::numbers::pi;
+            const double fascia = std::clamp(15.0 - elev / 30.0 * 15.0, 0.0, 15.0);
+            const int k = std::min(static_cast<int>(fascia), 14);
+            riga[px] = static_cast<std::uint8_t>(blocco::CIELO + k + (BAYER4[py & 3][px & 3] < (fascia - k) * 16 ? 1 : 0));
+        }
+    }
+}
+
+void ResaTerreno::rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Banda& b_) const {
+    // proiezione e attributi divisi per w (correzione prospettica)
+    struct S { double sx, sy, iw, l, d, x, y; } s[3];
+    const double f = cam.focale();
+    for (int i = 0; i < 3; ++i) {
+        const double iw = 1.0 / v[i].z;
+        s[i] = {cam.cx() + f * v[i].x * iw, cam.cy() - f * v[i].y * iw, iw,
+                v[i].luce * iw, v[i].dist * iw, v[i].wx * iw, v[i].wy * iw};
+    }
+    const S &a = s[0], &b = s[1], &c = s[2];
+    const double area = (b.sx - a.sx) * (c.sy - a.sy) - (c.sx - a.sx) * (b.sy - a.sy);
+    if (std::abs(area) < 1e-9) return;
+    const Rettangolo& vv = b_.r;
+    const int x0 = std::max(static_cast<int>(std::floor(std::min({a.sx, b.sx, c.sx}))), vv.x);
+    const int x1 = std::min(static_cast<int>(std::ceil(std::max({a.sx, b.sx, c.sx}))), vv.x + vv.w);
+    const int y0 = std::max(static_cast<int>(std::floor(std::min({a.sy, b.sy, c.sy}))), vv.y);
+    const int y1 = std::min(static_cast<int>(std::ceil(std::max({a.sy, b.sy, c.sy}))), vv.y + vv.h);
+    if (x0 >= x1 || y0 >= y1) return;
+    ++b_.triangoli;
+    // coordinate baricentriche lineari nello schermo: l = A x + B y + C
+    const double k = 1.0 / area;
+    const double A0 = (b.sy - c.sy) * k, B0 = (c.sx - b.sx) * k, C0 = (b.sx * c.sy - c.sx * b.sy) * k;
+    const double A1 = (c.sy - a.sy) * k, B1 = (a.sx - c.sx) * k, C1 = (c.sx * a.sy - a.sx * c.sy) * k;
+    const int W = tela.larghezza();
+    const double gx0 = t_.x(0), gy0 = t_.y(0), lato = t_.lato();
+    const int nc = t_.colonne(), nr = t_.righe();
+    for (int py = y0; py < y1; ++py) {
+        const double pcy = py + 0.5;
+        double l0 = A0 * (x0 + 0.5) + B0 * pcy + C0, l1 = A1 * (x0 + 0.5) + B1 * pcy + C1;
+        std::uint8_t* riga = tela.riga(py);
+        float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+        const int* bayer = BAYER4[py & 3];
+        for (int px = x0; px < x1; ++px, l0 += A0, l1 += A1) {
+            const double l2 = 1.0 - l0 - l1;
+            if (l0 < -1e-9 || l1 < -1e-9 || l2 < -1e-9) continue;
+            const double iw = l0 * a.iw + l1 * b.iw + l2 * c.iw;
+            if (iw <= zr[px]) continue;
+            zr[px] = static_cast<float>(iw);
+            const double w = 1.0 / iw;
+            const double luce = (l0 * a.l + l1 * b.l + l2 * c.l) * w;
+            const double dist = (l0 * a.d + l1 * b.d + l2 * c.d) * w;
+            const double wx = (l0 * a.x + l1 * b.x + l2 * c.x) * w;
+            const double wy = (l0 * a.y + l1 * b.y + l2 * c.y) * w;
+            const int soglia = bayer[px & 3];
+            // la classe del suolo per pixel, con uno scarto di mezza cella a macchie di 20 m: bordi irregolari
+            // invece dei quadrati della griglia
+            const std::int64_t h = hash(cella(wx, 20.0), cella(wy, 20.0), 7);
+            const double jx = (static_cast<double>(h & 255) / 255.0 - 0.5) * 0.9;
+            const double jy = (static_cast<double>((h >> 8) & 255) / 255.0 - 0.5) * 0.9;
+            const int cc = std::clamp(static_cast<int>(std::lround((wx - gx0) / lato + jx)), 0, nc - 1);
+            const int cr = std::clamp(static_cast<int>(std::lround((gy0 - wy) / lato + jy)), 0, nr - 1);
+            const auto base = static_cast<std::uint8_t>(colore_suolo(static_cast<std::uint8_t>(t_.suolo_cella(cc, cr)), wx, wy));
+            const double lv = std::clamp(luce, 0.0, 30.999);
+            int liv = static_cast<int>(lv);
+            if (soglia < (lv - liv) * 16) ++liv;
+            const double nf = std::clamp(dist / il_.visibilita * 15.0, 0.0, 14.999);
+            int kf = static_cast<int>(nf);
+            if (soglia < (nf - kf) * 16) ++kf;
+            riga[px] = nebbia_(kf, luce_(liv, base));
+        }
+    }
+}
+
+void ResaTerreno::triangolo(Tela& tela, const Camera& cam, const Vertice& a, const Vertice& b, const Vertice& c,
+                            Banda& banda) const {
+    const bool ia = a.z >= VICINO, ib = b.z >= VICINO, ic = c.z >= VICINO;
+    if (ia && ib && ic) {
+        const Vertice v[3] = {a, b, c};
+        rasterizza(tela, cam, v, banda);
+        return;
+    }
+    if (!ia && !ib && !ic) return;
+    // Sutherland-Hodgman sul piano vicino, nello spazio della camera (dove l'interpolazione è lineare)
+    const Vertice in[3] = {a, b, c};
+    Vertice out[4];
+    int n = 0;
+    for (int i = 0; i < 3; ++i) {
+        const Vertice& p = in[i];
+        const Vertice& q = in[(i + 1) % 3];
+        const bool pi = p.z >= VICINO, qi = q.z >= VICINO;
+        if (pi) out[n++] = p;
+        if (pi != qi) {
+            const double t = (VICINO - p.z) / (q.z - p.z);
+            auto l = [t](double u, double v) { return u + (v - u) * t; };
+            out[n++] = {l(p.x, q.x), l(p.y, q.y), VICINO, l(p.luce, q.luce), l(p.dist, q.dist), l(p.wx, q.wx), l(p.wy, q.wy)};
+        }
+    }
+    for (int i = 1; i + 1 < n; ++i) {
+        const Vertice v[3] = {out[0], out[i], out[i + 1]};
+        rasterizza(tela, cam, v, banda);
+    }
+}
+
+void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il) {
+    il_ = il;
+    const Rettangolo& vv = cam.vista();
+    zbuf_.resize(static_cast<std::size_t>(tela.larghezza()) * tela.altezza());
+    for (int y = vv.y; y < vv.y + vv.h; ++y)
+        std::fill_n(zbuf_.begin() + static_cast<std::ptrdiff_t>(y) * tela.larghezza() + vv.x, vv.w, 0.0f);
+    // fasce orizzontali in parallelo: righe disgiunte della tela e dello z-buffer, ognuna col suo frustum
+    const int n = std::clamp(vv.h / 24, 1, std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime));
+    std::vector<Banda> fasce(static_cast<std::size_t>(n));
+    for (int i = 0; i < n; ++i) {
+        const int y0 = vv.y + vv.h * i / n, y1 = vv.y + vv.h * (i + 1) / n;
+        fasce[static_cast<std::size_t>(i)].r = {vv.x, y0, vv.w, y1 - y0};
+    }
+    {
+        std::vector<std::jthread> lavori;
+        for (int i = 1; i < n; ++i) lavori.emplace_back([&, i] { disegna_banda(tela, cam, fasce[static_cast<std::size_t>(i)]); });
+        disegna_banda(tela, cam, fasce[0]);
+    }
+    stat_ = {};
+    for (const auto& b : fasce) {
+        stat_.blocchi = std::max(stat_.blocchi, b.blocchi);
+        stat_.triangoli += b.triangoli;
+    }
+}
+
+void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) const {
+    disegna_cielo(tela, cam, banda.r);
+    const double f = cam.focale();
+    // i quattro piani della fascia per l'origine della camera, con 2 pixel di margine
+    const double xs = (banda.r.x - 2.0 - cam.cx()) / f, xd = (banda.r.x + banda.r.w + 2.0 - cam.cx()) / f;
+    const double ya = (cam.cy() - banda.r.y + 2.0) / f, yb = (cam.cy() - banda.r.y - banda.r.h - 2.0) / f;
+    const double lontano = std::min(il_.visibilita * 1.05, 90000.0);
+    const V3 cp = cam.pos();
+    const int nc = t_.colonne(), nr = t_.righe();
+    const double lato = t_.lato();
+    std::vector<Vertice> griglia;
+    std::vector<int> col, rig;
+
+    auto vertice = [&](int c, int r, double abbassa) {
+        const std::size_t i = static_cast<std::size_t>(r) * nc + c;
+        const V3 p{t_.x(c), t_.y(r), t_.quota_cella(c, r) - abbassa};
+        const V3 q = cam.in_camera(p);
+        const auto& s = il_.sole;
+        const double luce = il_.ambiente + il_.diffusa * std::max(0.0, nx_[i] * s.x + ny_[i] * s.y + nz_[i] * s.z);
+        return Vertice{q.x, q.y, q.z, luce, norma(p - cp), p.x, p.y};
+    };
+
+    for (int r0 = 0; r0 < nr - 1; r0 += BLOCCO) {
+        const int r1 = std::min(r0 + BLOCCO, nr - 1);
+        for (int c0 = 0; c0 < nc - 1; c0 += BLOCCO) {
+            const int c1 = std::min(c0 + BLOCCO, nc - 1);
+            // scatola del blocco e scarto fuori dalla fascia (un blocco tutto oltre un piano è fuori)
+            const auto& [zmin, zmax] = scatole_[static_cast<std::size_t>(r0 / BLOCCO) * blocchi_c_ + c0 / BLOCCO];
+            const double xa = t_.x(c0), xb = t_.x(c1), y_a = t_.y(r1), y_b = t_.y(r0);
+            int dentro_vicino = 0, fuori[4] = {0, 0, 0, 0};
+            for (int k = 0; k < 8; ++k) {
+                const V3 q = cam.in_camera({k & 1 ? xb : xa, k & 2 ? y_b : y_a, k & 4 ? zmax : zmin});
+                dentro_vicino += q.z >= VICINO;
+                fuori[0] += q.x > q.z * xd;
+                fuori[1] += q.x < q.z * xs;
+                fuori[2] += q.y > q.z * ya;
+                fuori[3] += q.y < q.z * yb;
+            }
+            if (!dentro_vicino || fuori[0] == 8 || fuori[1] == 8 || fuori[2] == 8 || fuori[3] == 8) continue;
+            const double dx = std::max({xa - cp.x, 0.0, cp.x - xb}), dy = std::max({y_a - cp.y, 0.0, cp.y - y_b});
+            const double dz = std::max({zmin - cp.z, 0.0, cp.z - zmax});
+            const double d = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+            if (d > lontano) continue;
+            int s = 1;
+            while (s < PASSO_MASSIMO && f * lato * (2 * s) / d <= pixel_per_cella) s *= 2;
+            ++banda.blocchi;
+
+            col.clear();
+            rig.clear();
+            for (int c = c0; c < c1; c += s) col.push_back(c);
+            col.push_back(c1);
+            for (int r = r0; r < r1; r += s) rig.push_back(r);
+            rig.push_back(r1);
+            const int nx = static_cast<int>(col.size()), ny = static_cast<int>(rig.size());
+            griglia.resize(static_cast<std::size_t>(nx) * ny);
+            for (int j = 0; j < ny; ++j)
+                for (int i = 0; i < nx; ++i) griglia[static_cast<std::size_t>(j) * nx + i] = vertice(col[i], rig[j], 0.0);
+            auto G = [&](int i, int j) -> const Vertice& { return griglia[static_cast<std::size_t>(j) * nx + i]; };
+            for (int j = 0; j + 1 < ny; ++j)
+                for (int i = 0; i + 1 < nx; ++i) {
+                    triangolo(tela, cam, G(i, j), G(i + 1, j), G(i + 1, j + 1), banda);
+                    triangolo(tela, cam, G(i, j), G(i + 1, j + 1), G(i, j + 1), banda);
+                }
+            // gonne lungo i quattro bordi: coprono le crepe verso i blocchi con un altro passo
+            const double gonna = lato * s * 0.6 + 10.0;
+            auto bordo = [&](int i0, int j0, int di, int dj, int m) {
+                for (int k = 0; k + 1 < m; ++k) {
+                    const int ia = i0 + di * k, ja = j0 + dj * k, ib = ia + di, jb = ja + dj;
+                    const Vertice pb = vertice(col[ia], rig[ja], gonna), qb = vertice(col[ib], rig[jb], gonna);
+                    triangolo(tela, cam, G(ia, ja), G(ib, jb), qb, banda);
+                    triangolo(tela, cam, G(ia, ja), qb, pb, banda);
+                }
+            };
+            bordo(0, 0, 1, 0, nx);
+            bordo(0, ny - 1, 1, 0, nx);
+            bordo(0, 0, 0, 1, ny);
+            bordo(nx - 1, 0, 0, 1, ny);
+        }
+    }
+}
+
+}  // namespace prizrak

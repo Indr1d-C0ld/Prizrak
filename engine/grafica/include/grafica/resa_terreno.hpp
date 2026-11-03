@@ -1,0 +1,60 @@
+#pragma once
+// Resa software del terreno (tavola 5, «Gouraud a retino con texture leggera»): triangoli della griglia con z-buffer
+// e attributi corretti in prospettiva; per pixel il materiale dalla classe del suolo con la grana dei campi e delle
+// chiome, la luce dalla colormap a 32 livelli e la foschia da quella a 16, entrambe col retino Bayer 4×4; il cielo a
+// fasce secondo l'elevazione. Blocchi di 32 celle con il passo che cresce con la distanza e «gonne» verticali contro
+// le crepe tra blocchi di dettaglio diverso; ritaglio sul piano vicino per volare bassi.
+
+#include <cstdint>
+#include <utility>
+#include <vector>
+
+#include "grafica/camera.hpp"
+#include "grafica/palette.hpp"
+#include "nucleo/terreno.hpp"
+
+namespace prizrak {
+
+struct Illuminazione {
+    V3 sole{0.0, -0.6, 0.8};      // verso la sorgente (Sole o Luna), unitario
+    double ambiente = 9.0;        // livelli di colormap
+    double diffusa = 19.0;
+    double visibilita = 45000.0;  // m: a questa distanza la foschia è piena
+};
+
+class ResaTerreno {
+public:
+    ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia);
+
+    void disegna(Tela& tela, const Camera& cam, const Illuminazione& il);
+
+    struct Statistiche {
+        int blocchi = 0, triangoli = 0;
+    };
+    const Statistiche& statistiche() const { return stat_; }
+    double pixel_per_cella = 10.0;   // dettaglio: passo più largo finché una cella resta sotto questi pixel
+    int fasce_massime = 12;          // fasce orizzontali disegnate in parallelo
+
+private:
+    struct Vertice;   // nello spazio della camera, con gli attributi
+    struct Banda {    // una fascia orizzontale della vista, disegnata da un thread
+        Rettangolo r;
+        int blocchi = 0, triangoli = 0;
+    };
+    void disegna_banda(Tela& tela, const Camera& cam, Banda& banda) const;
+    void disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& r) const;
+    void triangolo(Tela& tela, const Camera& cam, const Vertice& a, const Vertice& b, const Vertice& c, Banda& banda) const;
+    void rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Banda& banda) const;
+
+    const Terreno& t_;
+    const Colormap& luce_;
+    const Colormap& nebbia_;
+    std::vector<float> nx_, ny_, nz_;   // normali dei vertici della griglia
+    std::vector<std::pair<double, double>> scatole_;   // quota minima e massima di ogni blocco
+    int blocchi_c_ = 0;
+    mutable std::vector<float> zbuf_;   // 1/w della tela intera (righe disgiunte per fascia)
+    Illuminazione il_;
+    Statistiche stat_;
+};
+
+}  // namespace prizrak

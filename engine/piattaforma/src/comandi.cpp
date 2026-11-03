@@ -1,0 +1,210 @@
+#include "piattaforma/comandi.hpp"
+
+#include <SDL3/SDL.h>
+
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <stdexcept>
+
+#define TOML_EXCEPTIONS 1
+#include "toml.hpp"
+
+namespace prizrak {
+
+namespace {
+
+constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI = {
+    "nessuna",
+    "brandeggio_su", "brandeggio_giu", "brandeggio_sinistra", "brandeggio_destra",
+    "brandeggio_su_sinistra", "brandeggio_su_destra", "brandeggio_giu_sinistra", "brandeggio_giu_destra",
+    "lento", "campo_stretto", "campo_largo", "campo_ciclo", "asservire",
+    "aggancio", "laser", "canale", "scatto", "torretta",
+    "istantanea", "uscita_schermo", "esci", "vista_banco", "vista_volo"};
+
+std::string minuscolo(std::string s) {
+    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+[[noreturn]] void errore(const std::string& percorso, const std::string& cosa) {
+    throw std::runtime_error(percorso + ": " + cosa);
+}
+
+Azione azione(const std::string& percorso, const toml::node& n, const std::string& dove) {
+    const auto s = n.value<std::string>();
+    if (!s) errore(percorso, dove + ": serve il nome di un'azione tra virgolette");
+    const Azione a = azione_da_nome(*s);
+    if (a == Azione::nessuna) errore(percorso, dove + ": azione sconosciuta «" + *s + "»");
+    return a;
+}
+
+MappaTasti leggi_tasti(const std::string& percorso, const toml::table& t, const std::string& sezione) {
+    MappaTasti m;
+    for (const auto& [chiave, valore] : t) {
+        const std::string nome(chiave.str());
+        const SDL_Scancode sc = SDL_GetScancodeFromName(nome.c_str());
+        if (sc == SDL_SCANCODE_UNKNOWN) errore(percorso, "[" + sezione + "] tasto sconosciuto «" + nome + "»");
+        m.tasti[sc] = azione(percorso, valore, "[" + sezione + "] " + nome);
+    }
+    return m;
+}
+
+int asse_gamepad(const std::string& percorso, const toml::table& t, const char* chiave) {
+    const auto s = t[chiave].value<std::string>();
+    if (!s) return -1;
+    const SDL_GamepadAxis a = SDL_GetGamepadAxisFromString(s->c_str());
+    if (a == SDL_GAMEPAD_AXIS_INVALID) errore(percorso, std::string("[gamepad] ") + chiave + ": asse sconosciuto «" + *s + "»");
+    return a;
+}
+
+}  // namespace
+
+Azione azione_da_nome(std::string_view nome) {
+    for (std::size_t i = 1; i < NOMI.size(); ++i)
+        if (nome == NOMI[i]) return static_cast<Azione>(i);
+    return Azione::nessuna;
+}
+
+const char* nome_azione(Azione a) { return NOMI[static_cast<std::size_t>(a)]; }
+
+bool azione_tenuta(Azione a) {
+    return (a >= Azione::brandeggio_su && a <= Azione::brandeggio_giu_destra) || a == Azione::lento;
+}
+
+Comandi Comandi::predefiniti() {
+    Comandi c;
+    const std::pair<SDL_Scancode, Azione> tasti[] = {
+        {SDL_SCANCODE_KP_8, Azione::brandeggio_su}, {SDL_SCANCODE_KP_2, Azione::brandeggio_giu},
+        {SDL_SCANCODE_KP_4, Azione::brandeggio_sinistra}, {SDL_SCANCODE_KP_6, Azione::brandeggio_destra},
+        {SDL_SCANCODE_KP_7, Azione::brandeggio_su_sinistra}, {SDL_SCANCODE_KP_9, Azione::brandeggio_su_destra},
+        {SDL_SCANCODE_KP_1, Azione::brandeggio_giu_sinistra}, {SDL_SCANCODE_KP_3, Azione::brandeggio_giu_destra},
+        {SDL_SCANCODE_KP_5, Azione::aggancio}, {SDL_SCANCODE_KP_0, Azione::lento},
+        {SDL_SCANCODE_KP_PERIOD, Azione::asservire}, {SDL_SCANCODE_KP_ENTER, Azione::laser},
+        {SDL_SCANCODE_KP_PLUS, Azione::campo_stretto}, {SDL_SCANCODE_KP_MINUS, Azione::campo_largo},
+        {SDL_SCANCODE_KP_DIVIDE, Azione::canale}, {SDL_SCANCODE_KP_MULTIPLY, Azione::scatto},
+        {SDL_SCANCODE_UP, Azione::brandeggio_su}, {SDL_SCANCODE_DOWN, Azione::brandeggio_giu},
+        {SDL_SCANCODE_LEFT, Azione::brandeggio_sinistra}, {SDL_SCANCODE_RIGHT, Azione::brandeggio_destra},
+        {SDL_SCANCODE_LSHIFT, Azione::lento}, {SDL_SCANCODE_RSHIFT, Azione::lento},
+        {SDL_SCANCODE_Z, Azione::campo_ciclo}, {SDL_SCANCODE_A, Azione::asservire},
+        {SDL_SCANCODE_T, Azione::torretta}, {SDL_SCANCODE_K, Azione::scatto},
+        {SDL_SCANCODE_F10, Azione::uscita_schermo}, {SDL_SCANCODE_F12, Azione::istantanea},
+        {SDL_SCANCODE_ESCAPE, Azione::esci}, {SDL_SCANCODE_F1, Azione::vista_banco}, {SDL_SCANCODE_F2, Azione::vista_volo}};
+    for (const auto& [sc, a] : tasti) c.tastiera.tasti[sc] = a;
+    c.joystick.push_back({});
+    c.gamepad.asse_x = SDL_GAMEPAD_AXIS_RIGHTX;
+    c.gamepad.asse_y = SDL_GAMEPAD_AXIS_RIGHTY;
+    c.gamepad.grilletto_lento = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
+    c.gamepad.pulsanti = {{SDL_GAMEPAD_BUTTON_DPAD_UP, Azione::brandeggio_su},
+                          {SDL_GAMEPAD_BUTTON_DPAD_DOWN, Azione::brandeggio_giu},
+                          {SDL_GAMEPAD_BUTTON_DPAD_LEFT, Azione::brandeggio_sinistra},
+                          {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, Azione::brandeggio_destra},
+                          {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, Azione::campo_stretto},
+                          {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, Azione::campo_largo},
+                          {SDL_GAMEPAD_BUTTON_NORTH, Azione::asservire},
+                          {SDL_GAMEPAD_BUTTON_SOUTH, Azione::aggancio},
+                          {SDL_GAMEPAD_BUTTON_EAST, Azione::laser},
+                          {SDL_GAMEPAD_BUTTON_WEST, Azione::scatto}};
+    return c;
+}
+
+Comandi Comandi::carica(const std::string& percorso) {
+    toml::table radice;
+    try {
+        radice = toml::parse_file(percorso);
+    } catch (const toml::parse_error& e) {
+        errore(percorso, std::string("riga ") + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
+    }
+    Comandi c;
+    c.origine = percorso;
+
+    if (const auto* b = radice["brandeggio"].as_table()) {
+        auto& r = c.brandeggio;
+        r.fondo_scala = (*b)["fondo_scala"].value_or(r.fondo_scala);
+        r.lento = (*b)["lento"].value_or(r.lento);
+        r.zona_morta = (*b)["zona_morta"].value_or(r.zona_morta);
+        r.esponente = (*b)["esponente"].value_or(r.esponente);
+        r.passo_campi = (*b)["passo_campi"].value_or(r.passo_campi);
+        r.tocco_s = (*b)["tocco_s"].value_or(r.tocco_s);
+        if (const auto* rampa = (*b)["rampa"].as_array(); rampa && rampa->size() == 2) {
+            r.rampa_inizio = (*rampa)[0].value_or(r.rampa_inizio);
+            r.rampa_fine = (*rampa)[1].value_or(r.rampa_fine);
+        }
+        r.rampa_s = (*b)["rampa_s"].value_or(r.rampa_s);
+        r.conteggi_per_campo = (*b)["conteggi_per_campo"].value_or(r.conteggi_per_campo);
+        r.inverti_mouse = (*b)["inverti_mouse"].value_or(r.inverti_mouse);
+        r.pixel_fondo_scala = (*b)["pixel_fondo_scala"].value_or(r.pixel_fondo_scala);
+        if (r.zona_morta < 0.0 || r.zona_morta >= 1.0 || r.conteggi_per_campo <= 0.0 || r.pixel_fondo_scala <= 0.0)
+            errore(percorso, "[brandeggio] valori fuori campo (zona_morta 0-1, conteggi e pixel positivi)");
+    }
+    if (const auto* t = radice["tastiera"].as_table()) c.tastiera = leggi_tasti(percorso, *t, "tastiera");
+    if (const auto* d = radice["tastiera_dedicata"].as_array()) {
+        for (const auto& n : *d) {
+            const auto* t = n.as_table();
+            if (!t) continue;
+            TastieraDedicata td;
+            td.nome = (*t)["nome"].value_or(std::string{});
+            if (td.nome.empty()) errore(percorso, "[[tastiera_dedicata]] senza nome");
+            if (const auto* tasti = (*t)["tasti"].as_table()) td.mappa = leggi_tasti(percorso, *tasti, "tastiera_dedicata.tasti");
+            c.dedicate.push_back(std::move(td));
+        }
+    }
+    if (const auto* j = radice["joystick"].as_array()) {
+        for (const auto& n : *j) {
+            const auto* t = n.as_table();
+            if (!t) continue;
+            MappaJoystick m;
+            m.nome = (*t)["nome"].value_or(m.nome);
+            m.asse_x = (*t)["asse_x"].value_or(m.asse_x);
+            m.asse_y = (*t)["asse_y"].value_or(m.asse_y);
+            m.inverti_x = (*t)["inverti_x"].value_or(m.inverti_x);
+            m.inverti_y = (*t)["inverti_y"].value_or(m.inverti_y);
+            m.cappello = (*t)["cappello"].value_or(m.cappello);
+            if (const auto* p = (*t)["pulsanti"].as_table())
+                for (const auto& [k, v] : *p) {
+                    const std::string s(k.str());
+                    if (s.empty() || !std::all_of(s.begin(), s.end(), ::isdigit))
+                        errore(percorso, "[joystick.pulsanti] «" + s + "»: serve il numero del pulsante");
+                    m.pulsanti[std::stoi(s)] = azione(percorso, v, "[joystick.pulsanti] " + s);
+                }
+            c.joystick.push_back(std::move(m));
+        }
+    }
+    if (const auto* g = radice["gamepad"].as_table()) {
+        auto& m = c.gamepad;
+        m.asse_x = asse_gamepad(percorso, *g, "asse_x");
+        m.asse_y = asse_gamepad(percorso, *g, "asse_y");
+        m.grilletto_lento = asse_gamepad(percorso, *g, "grilletto_lento");
+        m.inverti_x = (*g)["inverti_x"].value_or(m.inverti_x);
+        m.inverti_y = (*g)["inverti_y"].value_or(m.inverti_y);
+        if (const auto* p = (*g)["pulsanti"].as_table())
+            for (const auto& [k, v] : *p) {
+                const std::string s(k.str());
+                const SDL_GamepadButton b = SDL_GetGamepadButtonFromString(s.c_str());
+                if (b == SDL_GAMEPAD_BUTTON_INVALID) errore(percorso, "[gamepad.pulsanti] pulsante sconosciuto «" + s + "»");
+                m.pulsanti[b] = azione(percorso, v, "[gamepad.pulsanti] " + s);
+            }
+    }
+    return c;
+}
+
+Azione Comandi::azione_tasto(const std::string& nome_tastiera, int scancode) const {
+    const std::string n = minuscolo(nome_tastiera);
+    for (const auto& d : dedicate)
+        if (n.find(minuscolo(d.nome)) != std::string::npos)
+            if (const auto it = d.mappa.tasti.find(scancode); it != d.mappa.tasti.end()) return it->second;
+    const auto it = tastiera.tasti.find(scancode);
+    return it == tastiera.tasti.end() ? Azione::nessuna : it->second;
+}
+
+const MappaJoystick* Comandi::per_joystick(const std::string& nome) const {
+    const std::string n = minuscolo(nome);
+    const MappaJoystick* qualunque = nullptr;
+    for (const auto& j : joystick) {
+        if (j.nome == "*") { if (!qualunque) qualunque = &j; }
+        else if (n.find(minuscolo(j.nome)) != std::string::npos) return &j;
+    }
+    return qualunque;
+}
+
+}  // namespace prizrak

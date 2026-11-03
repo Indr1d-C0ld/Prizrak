@@ -1,26 +1,44 @@
-// Prizrak, nodo 1: il banco di prova del motore. Simulazione a passo fisso di 1/60 s, disegno a ogni fotogramma
-// dello schermo con lo stato interpolato, presentazione a 640x480 indicizzati.
-//   prizrak                                  finestra
-//   prizrak --dati <cartella>                altri dati (predefinita: data/ del progetto)
-//   prizrak --istantanea <file.bmp>          senza finestra: 3 s di brandeggio di prova, poi l'istantanea
+// Prizrak: le scene di prova del motore. Simulazione a passo fisso di 1/60 s, disegno a ogni fotogramma dello schermo
+// con lo stato interpolato, presentazione a 640x480 indicizzati.
+//   prizrak                                    finestra; F1 banco di prova della torretta, F2 volo di prova (nodo 2)
+//   prizrak --dati <cartella>                  altri dati (predefinita: data/ del progetto)
+//   prizrak --istantanea <file.bmp>            senza finestra: 3 s di brandeggio sul banco, poi l'istantanea
+//   prizrak --istantanea-volo <file.bmp> [s]   senza finestra: s secondi (predefiniti 20) di volo di prova
 
+#include <chrono>
 #include <cstdio>
 #include <exception>
 #include <filesystem>
+#include <memory>
 #include <string>
+#include <utility>
 
 #include "banco_prova.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/orologio.hpp"
+#include "piattaforma/comandi.hpp"
 #include "piattaforma/finestra.hpp"
 #include "piattaforma/ingressi.hpp"
+#include "volo_prova.hpp"
 
 using namespace prizrak;
 
 namespace {
 
-// Senza finestra: campo medio, un tocco a destra, poi mezzo secondo tenuto in basso
-int istantanea_senza_finestra(const std::string& dati, const std::string& file) {
+constexpr Rettangolo SFERA_BANCO{16, 36, 416, 312}, SFERA_VOLO{12, 280, 256, 192};
+
+void salva(Scena& s, const std::string& file, const char* nota) {
+    Tela t;
+    const auto t0 = std::chrono::steady_clock::now();
+    s.disegna(t, 0.0, {{nota}, 0.0});
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    t.salva_bmp(file, s.palette());
+    std::printf("%s: %llu passi, impronta %016llX, disegno %.1f ms\n", file.c_str(),
+                static_cast<unsigned long long>(s.passi()), static_cast<unsigned long long>(s.impronta()), ms);
+}
+
+// Senza finestra, banco: campo medio, un tocco a destra, poi mezzo secondo tenuto in basso
+int istantanea_banco(const std::string& dati, const std::string& file) {
     BancoProva banco(dati);
     for (int i = 0; i < 180; ++i) {
         ComandiBanco c;
@@ -29,11 +47,31 @@ int istantanea_senza_finestra(const std::string& dati, const std::string& file) 
         if (i >= 60 && i < 90) c.brandeggio.dir_y = -1;
         banco.passo(c, 1.0 / 60.0);
     }
+    salva(banco, file, "ISTANTANEA SENZA FINESTRA: 180 PASSI DI BRANDEGGIO DI PROVA");
+    return 0;
+}
+
+// Senza finestra, volo: la torretta a destra e in basso, campo medio
+int istantanea_volo(const std::string& dati, const std::string& file, double secondi) {
+    VoloProva volo(dati);
+    const int n = static_cast<int>(secondi * 60.0);
+    for (int i = 0; i < n; ++i) {
+        ComandiBanco c;
+        c.campo_stretto = i == 0;
+        if (i < 90) c.brandeggio.asse_x = 0.6;
+        if (i >= 90 && i < 150) c.brandeggio.asse_y = -0.5;
+        volo.passo(c, 1.0 / 60.0);
+    }
+    salva(volo, file, "ISTANTANEA SENZA FINESTRA");
+    // tempi di disegno su 60 fotogrammi di volo (vista dal muso e torretta)
     Tela t;
-    banco.disegna(t, 0.0, {{"ISTANTANEA SENZA FINESTRA: 180 PASSI DI BRANDEGGIO DI PROVA"}, 0.0});
-    t.salva_bmp(file, banco.palette());
-    std::printf("%s: %llu passi, impronta %016llX\n", file.c_str(), static_cast<unsigned long long>(banco.passi()),
-                static_cast<unsigned long long>(banco.impronta()));
+    const auto t0 = std::chrono::steady_clock::now();
+    for (int i = 0; i < 60; ++i) {
+        volo.passo({}, 1.0 / 60.0);
+        volo.disegna(t, 0.5, {});
+    }
+    std::printf("disegno medio su 60 fotogrammi: %.1f ms\n",
+                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() / 60.0);
     return 0;
 }
 
@@ -41,17 +79,28 @@ int istantanea_senza_finestra(const std::string& dati, const std::string& file) 
 
 int main(int argc, char** argv) {
     try {
-        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea;
+        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v;
+        double secondi = 20.0;
         for (int i = 1; i < argc; ++i) {
             const std::string a = argv[i];
             if (a == "--dati" && i + 1 < argc) dati = argv[++i];
             else if (a == "--istantanea" && i + 1 < argc) istantanea = argv[++i];
+            else if (a == "--istantanea-volo" && i + 1 < argc) {
+                istantanea_v = argv[++i];
+                if (i + 1 < argc && argv[i + 1][0] != '-') secondi = std::stod(argv[++i]);
+            }
         }
-        if (!istantanea.empty()) return istantanea_senza_finestra(dati, istantanea);
+        if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
+        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi);
 
-        BancoProva banco(dati);
-        Finestra finestra("Prizrak — banco di prova del motore", 2);
-        Ingressi ingressi(finestra);
+        // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
+        const std::string file_comandi = dati + "/comandi/comandi.toml";
+        Comandi comandi = std::filesystem::exists(file_comandi) ? Comandi::carica(file_comandi) : Comandi::predefiniti();
+        const RegolazioniBrandeggio regolazioni = comandi.brandeggio;
+        Finestra finestra("Prizrak — scene di prova del motore", 2);
+        Ingressi ingressi(finestra, std::move(comandi));
+        std::unique_ptr<Scena> scena = std::make_unique<VoloProva>(dati, regolazioni);
+        ingressi.area_sfera(SFERA_VOLO);
         Orologio orologio(1.0 / 60.0);
         Tela tela;
         double prima = Finestra::secondi(), fps = 0.0;
@@ -60,20 +109,22 @@ int main(int argc, char** argv) {
             const auto ev = ingressi.raccogli();
             if (ev.esci) break;
             if (ev.cambia_uscita) finestra.cambia_uscita();
+            if (ev.scena == 1) { scena = std::make_unique<BancoProva>(dati, regolazioni); ingressi.area_sfera(SFERA_BANCO); }
+            if (ev.scena == 2) { scena = std::make_unique<VoloProva>(dati, regolazioni); ingressi.area_sfera(SFERA_VOLO); }
             const double ora = Finestra::secondi();
             const double dt = ora - prima;
             prima = ora;
             if (dt > 0) fps += (1.0 / dt - fps) * 0.05;
             const int passi = orologio.avanza(dt);
-            for (int i = 0; i < passi; ++i) banco.passo(ingressi.comandi_passo(), orologio.passo());
-            banco.disegna(tela, orologio.alfa(), {ingressi.diagnostica(), fps});
+            for (int i = 0; i < passi; ++i) scena->passo(ingressi.comandi_passo(), orologio.passo());
+            scena->disegna(tela, orologio.alfa(), {ingressi.diagnostica(), fps});
             if (ev.istantanea) {
                 std::filesystem::create_directories("istantanee");
-                const std::string f = "istantanee/banco_" + std::to_string(++n_istantanea) + ".bmp";
-                tela.salva_bmp(f, banco.palette());
+                const std::string f = "istantanee/scena_" + std::to_string(++n_istantanea) + ".bmp";
+                tela.salva_bmp(f, scena->palette());
                 std::printf("istantanea: %s\n", f.c_str());
             }
-            finestra.presenta(tela, banco.palette());
+            finestra.presenta(tela, scena->palette());
         }
         return 0;
     } catch (const std::exception& e) {

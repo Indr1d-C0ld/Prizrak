@@ -1,0 +1,156 @@
+# Terreno della vertical slice di Fulda (1986). Generato da tools/terreno/costruisci_fulda.py:
+# non modificare a mano. Formato dei file binari in tools/terreno/README.md.
+
+nome = "Fulda 1986"
+generato = "2026-11-03"
+
+[riquadro]
+lat_sud = 50.05
+lat_nord = 51.15
+lon_ovest = 9.05
+lon_est = 10.75
+
+[proiezione]
+tipo = "equirettangolare locale attorno al centro del riquadro"
+x = "(lon - lon_c) · cos(lat_c) · R, con gli angoli in radianti; verso est"
+y = "(lat - lat_c) · R, con gli angoli in radianti; verso nord"
+lat_c = 50.6
+lon_c = 9.9
+raggio_m = 6371000.0
+datum = "WGS84 (lat e lon); le quote sono sul geoide EGM2008"
+
+[griglia]
+colonne = 1334
+righe = 1360
+cella_m = 90.0
+x_colonna0_m = -59985.0
+y_riga0_m = 61155.0
+larghezza_m = 120060.0
+altezza_m = 122400.0
+ordine = "riga 0 = nord, colonna 0 = ovest; le righe una dopo l'altra, ogni riga da ovest a est"
+nota = "x e y sono i centri delle celle; la cella (r, c) ha centro x = x_colonna0_m + c · cella_m, y = y_riga0_m - r · cella_m"
+
+[quote]
+file = "quote.ter"
+codifica = "u16 little endian; quota_m = valore · scala + offset"
+scala = 0.1
+offset = -100.0
+ricampionamento = "bilineare sui centri dei pixel del GLO-90"
+superficie = "modello di superficie (DSM): le quote comprendono chiome ed edifici del 2011–2015"
+minima_m = 108.2
+massima_m = 985.3
+mediana_m = 353.3
+media_m = 372.3
+percentile_5_m = 209.9
+percentile_95_m = 609.4
+attese_m = "circa 105–986 (dossier 08 §4.2, stessa fonte)"
+
+[suolo]
+file = "suolo.ter"
+codifica = "u8, una classe per cella, sulla stessa griglia delle quote"
+metodo = "poligoni CLC1990 rasterizzati a 30 m; in ogni cella la classe più frequente dei 9 punti; bosco misto (313) a macchie di 270 m metà latifoglie e metà conifere; fiumi da priority-flood e D8"
+poligoni_clc = 7784
+celle_senza_poligono = 6
+
+[[suolo.classi]]
+codice = 0
+nome = "campi"
+clc1990 = ["211", "212", "213", "221", "222", "223", "241", "242"]
+percentuale = 36.26
+
+[[suolo.classi]]
+codice = 1
+nome = "prati e pascoli"
+clc1990 = ["142", "231", "243", "244", "321", "322", "323", "411", "412", "421"]
+percentuale = 15.57
+
+[[suolo.classi]]
+codice = 2
+nome = "bosco di latifoglie"
+clc1990 = ["311", "313", "324"]
+percentuale = 21.65
+
+[[suolo.classi]]
+codice = 3
+nome = "bosco di conifere"
+clc1990 = ["312", "313"]
+percentuale = 21.02
+
+[[suolo.classi]]
+codice = 4
+nome = "acqua (fiumi, laghi)"
+clc1990 = ["511", "512", "521", "522", "523"]
+percentuale = 1.16
+
+[[suolo.classi]]
+codice = 5
+nome = "abitato"
+clc1990 = ["111", "112", "141"]
+percentuale = 3.89
+
+[[suolo.classi]]
+codice = 6
+nome = "industria e cave"
+clc1990 = ["121", "122", "123", "124", "131", "132", "133", "422"]
+percentuale = 0.43
+
+[[suolo.classi]]
+codice = 7
+nome = "roccia e terreno nudo"
+clc1990 = ["331", "332", "333", "334", "335", "423"]
+percentuale = 0.02
+
+[fiumi]
+metodo = "priority-flood (tools/stile/carta.py) e D8 sul DEM mediato 3 × 3, su una griglia allargata (3 km a ovest, 60 km a est, 5 km a nord e a sud); percorsi diagonali resi 4-connessi"
+soglia_bacino_km2 = 50.0
+tolleranza_controllo_m = 2500.0
+aggancio_primo_punto_m = 1000.0
+nota = "una cella d'acqua è larga 90 m: i fiumi del riquadro sono larghi 20–60 m"
+
+[[fiumi.principali]]
+nome = "Fulda"
+bacino_al_primo_punto_km2 = 31
+distanze_m = { "Gersfeld" = 982, "Fulda" = 556, "Bad Hersfeld" = 630, "Rotenburg an der Fulda" = 156 }
+
+[[fiumi.principali]]
+nome = "Werra"
+bacino_al_primo_punto_km2 = 1164
+distanze_m = { "Meiningen" = 959, "Bad Salzungen" = 648, "Vacha" = 421, "Philippsthal" = 163, "Heringen" = 1574 }
+
+[[fiumi.principali]]
+nome = "Haune"
+bacino_al_primo_punto_km2 = 306
+distanze_m = { "Hünfeld" = 899, "Bad Hersfeld" = 961 }
+
+[[fiumi.principali]]
+nome = "Fliede"
+bacino_al_primo_punto_km2 = 160
+distanze_m = { "Neuhof" = 966, "Fulda" = 556 }
+
+[[fiumi.principali]]
+nome = "Sinn"
+bacino_al_primo_punto_km2 = 28
+distanze_m = { "Wildflecken" = 954, "Bad Brückenau" = 135 }
+
+[[fonti]]
+nome = "Copernicus DEM GLO-90 (DGED, release 2021)"
+url = "https://registry.opendata.aws/copernicus-dem/"
+scaricamento = "https://copernicus-dem-90m.s3.amazonaws.com/"
+tasselli = ["Copernicus_DSM_COG_30_N50_00_E009_00_DEM", "Copernicus_DSM_COG_30_N50_00_E010_00_DEM", "Copernicus_DSM_COG_30_N51_00_E009_00_DEM", "Copernicus_DSM_COG_30_N51_00_E010_00_DEM"]
+tasselli_solo_idrografia = ["Copernicus_DSM_COG_30_N50_00_E011_00_DEM", "Copernicus_DSM_COG_30_N51_00_E011_00_DEM"]
+licenza = "licenza Copernicus DEM: uso libero, anche commerciale, con attribuzione"
+licenza_url = "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+attribuzione = "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+epoca = "2011–2015 (TanDEM-X)"
+scaricato = ["2026-10-30", "2026-11-03"]
+
+[[fonti]]
+nome = "CORINE Land Cover 1990 (CLC1990), vettoriale"
+url = "https://land.copernicus.eu/en/products/corine-land-cover/clc-1990"
+scaricamento = "https://image.discomap.eea.europa.eu/arcgis/rest/services/Corine/CLC1990/MapServer/0/query (servizio pubblico EEA, coordinate richieste in WGS84)"
+licenza = "politica dei dati Copernicus: accesso pieno, libero e aperto, con attribuzione (regolamento delegato UE 1159/2013)"
+licenza_url = "https://land.copernicus.eu/en/data-policy"
+attribuzione = "© European Union, Copernicus Land Monitoring Service 1990, European Environment Agency (EEA)"
+epoca = "immagini Landsat 1986–1998; per la Germania intorno al 1990"
+unita_minima = "25 ha; elementi lineari larghi almeno 100 m"
+scaricato = ["2026-11-03"]

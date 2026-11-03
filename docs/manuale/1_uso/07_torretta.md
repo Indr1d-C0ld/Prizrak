@@ -107,8 +107,14 @@ Un tastierino USB a sinistra della tastiera vi dà tutta la torretta con una man
 | `/` | canale TV, BL, IR |
 | `*` | scatto del fotoregistratore; tenuto, serie (capitolo 8) |
 
-Funziona con num lock acceso o spento. Tutto si può rimappare. Nella pagina delle opzioni c'è una prova del comando
-per regolare zona morta, curva e velocità guardando l'immagine.
+Funziona con num lock acceso o spento. Tutto si può rimappare nel file `data/comandi/comandi.toml`, commentato. Lì si
+assegnano anche:
+- gli assi del mini-stick di una manetta o della levetta di un mini pad;
+- una mappa propria al tastierino USB, se il sistema lo distingue da quello della tastiera.
+
+Per scoprire l'indice di un asse e se il tastierino viene distinto, aprite il banco di prova (F1): la diagnostica lo
+mostra. Nella pagina delle opzioni ci sarà anche una prova del comando, per regolare zona morta, curva e velocità
+guardando l'immagine.
 
 **Assistenza «punta qui»**: un clic sull'immagine e la torretta ci va da sola. È comoda, ma non è come si lavorava, e
 le statistiche la segnano.

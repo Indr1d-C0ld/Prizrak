@@ -13,13 +13,19 @@ namespace prizrak {
 
 namespace {
 
-// L'immagine del sensore nel banco di prova (app/banco_prova.cpp): il mouse a sfera parte solo da lì
-constexpr int SX = 16, SY = 36, SW = 416, SH = 312;
+// spazi dei dispositivi nella mappa delle pressioni
+constexpr std::uint64_t TASTIERA = 1ull << 32, JOYSTICK = 2ull << 32, GAMEPAD = 3ull << 32;
 
 std::string maiuscolo(const char* s) {
     std::string r = s ? s : "?";
     for (auto& c : r) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     return r.size() > 40 ? r.substr(0, 40) : r;
+}
+
+std::string nome_maiuscolo(Azione a) {
+    std::string s = nome_azione(a);
+    for (auto& c : s) c = c == '_' ? ' ' : static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    return s;
 }
 
 bool tastierino(int sc) { return sc >= SDL_SCANCODE_KP_DIVIDE && sc <= SDL_SCANCODE_KP_PERIOD; }
@@ -28,7 +34,7 @@ double asse(Sint16 v) { return std::clamp(static_cast<double>(v) / 32767.0, -1.0
 
 }  // namespace
 
-Ingressi::Ingressi(Finestra& f) : f_(f) {
+Ingressi::Ingressi(Finestra& f, Comandi comandi) : f_(f), comandi_(std::move(comandi)) {
     int n = 0;
     if (SDL_JoystickID* ids = SDL_GetJoysticks(&n)) {
         for (int i = 0; i < n; ++i) apri_dispositivo(ids[i]);
@@ -53,6 +59,38 @@ void Ingressi::apri_dispositivo(std::uint32_t id) {
 void Ingressi::chiudi_dispositivo(std::uint32_t id) {
     if (auto it = gamepad_.find(id); it != gamepad_.end()) { SDL_CloseGamepad(it->second); gamepad_.erase(it); }
     if (auto it = joystick_.find(id); it != joystick_.end()) { SDL_CloseJoystick(it->second); joystick_.erase(it); }
+    // ciò che il dispositivo teneva si rilascia
+    for (auto it = pressioni_.begin(); it != pressioni_.end();) {
+        if ((it->first.first & 0xffffffffull) == id && (it->first.first >> 32) >= 2) {
+            rilascia(it->second);
+            it = pressioni_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void Ingressi::premi(Azione a, const std::string& da, EventiFotogramma& ev) {
+    if (a == Azione::nessuna) return;
+    const auto i = static_cast<std::size_t>(a);
+    ++tenute_[i];
+    premute_[i] = true;
+    ultimo_comando_ = nome_maiuscolo(a) + " · DA " + da;
+    if (a == Azione::esci) ev.esci = true;
+    if (a == Azione::istantanea) ev.istantanea = true;
+    if (a == Azione::uscita_schermo) ev.cambia_uscita = true;
+    if (a == Azione::vista_banco) ev.scena = 1;
+    if (a == Azione::vista_volo) ev.scena = 2;
+}
+
+void Ingressi::rilascia(Azione a) {
+    auto& n = tenute_[static_cast<std::size_t>(a)];
+    if (n > 0) --n;
+}
+
+bool Ingressi::attiva(Azione a) const {
+    const auto i = static_cast<std::size_t>(a);
+    return tenute_[i] > 0 || premute_[i];
 }
 
 EventiFotogramma Ingressi::raccogli() {
@@ -64,28 +102,26 @@ EventiFotogramma Ingressi::raccogli() {
             case SDL_EVENT_KEY_DOWN: {
                 if (e.key.repeat) break;
                 const int sc = e.key.scancode;
-                tenuti_.insert(sc);
-                premuti_.insert(sc);
                 tastiere_viste_.insert(e.key.which);
                 if (tastierino(sc)) tastiera_tastierino_ = e.key.which;
-                switch (sc) {
-                    case SDL_SCANCODE_ESCAPE: ev.esci = true; break;
-                    case SDL_SCANCODE_F12: ev.istantanea = true; break;
-                    case SDL_SCANCODE_F10: ev.cambia_uscita = true; break;
-                    case SDL_SCANCODE_KP_PLUS: campo_stretto_ = true; break;
-                    case SDL_SCANCODE_KP_MINUS: campo_largo_ = true; break;
-                    case SDL_SCANCODE_Z: campo_ciclo_ = true; break;
-                    case SDL_SCANCODE_KP_PERIOD:
-                    case SDL_SCANCODE_A: asservire_ = true; break;
-                    default: break;
-                }
+                const char* grezzo = SDL_GetKeyboardNameForID(e.key.which);
+                const std::string nome = maiuscolo(grezzo);
+                const Azione a = comandi_.azione_tasto(grezzo ? grezzo : "", sc);
+                pressioni_[{TASTIERA | e.key.which, sc}] = a;
+                premi(a, nome.empty() ? "TASTIERA" : nome, ev);
                 break;
             }
-            case SDL_EVENT_KEY_UP: tenuti_.erase(e.key.scancode); break;
+            case SDL_EVENT_KEY_UP:
+                if (const auto it = pressioni_.find({TASTIERA | e.key.which, e.key.scancode}); it != pressioni_.end()) {
+                    rilascia(it->second);
+                    pressioni_.erase(it);
+                }
+                break;
             case SDL_EVENT_MOUSE_BUTTON_DOWN: {
                 int x = 0, y = 0;
                 f_.in_tela(e.button.x, e.button.y, x, y);
-                if (e.button.button == SDL_BUTTON_LEFT && x >= SX && y >= SY && x < SX + SW && y < SY + SH) sfera_ = true;
+                const Rettangolo& a = area_sfera_;
+                if (e.button.button == SDL_BUTTON_LEFT && x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) sfera_ = true;
                 if (e.button.button == SDL_BUTTON_RIGHT) {
                     leva_ = true;
                     leva_x_ = leva_y_ = 0.0;
@@ -106,10 +142,35 @@ EventiFotogramma Ingressi::raccogli() {
                 break;
             case SDL_EVENT_JOYSTICK_ADDED: apri_dispositivo(e.jdevice.which); break;
             case SDL_EVENT_JOYSTICK_REMOVED: chiudi_dispositivo(e.jdevice.which); break;
-            case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-                if (e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) campo_stretto_ = true;
-                if (e.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) campo_largo_ = true;
-                if (e.gbutton.button == SDL_GAMEPAD_BUTTON_NORTH) asservire_ = true;
+            case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
+                if (const auto it = joystick_.find(e.jbutton.which); it != joystick_.end()) {
+                    if (const MappaJoystick* m = comandi_.per_joystick(SDL_GetJoystickName(it->second))) {
+                        const auto p = m->pulsanti.find(e.jbutton.button);
+                        const Azione a = p == m->pulsanti.end() ? Azione::nessuna : p->second;
+                        pressioni_[{JOYSTICK | e.jbutton.which, e.jbutton.button}] = a;
+                        premi(a, maiuscolo(SDL_GetJoystickName(it->second)), ev);
+                    }
+                }
+                break;
+            case SDL_EVENT_JOYSTICK_BUTTON_UP:
+                if (const auto it = pressioni_.find({JOYSTICK | e.jbutton.which, e.jbutton.button}); it != pressioni_.end()) {
+                    rilascia(it->second);
+                    pressioni_.erase(it);
+                }
+                break;
+            case SDL_EVENT_GAMEPAD_BUTTON_DOWN: {
+                const auto p = comandi_.gamepad.pulsanti.find(e.gbutton.button);
+                const Azione a = p == comandi_.gamepad.pulsanti.end() ? Azione::nessuna : p->second;
+                pressioni_[{GAMEPAD | e.gbutton.which, e.gbutton.button}] = a;
+                if (const auto g = gamepad_.find(e.gbutton.which); g != gamepad_.end())
+                    premi(a, maiuscolo(SDL_GetGamepadName(g->second)), ev);
+                break;
+            }
+            case SDL_EVENT_GAMEPAD_BUTTON_UP:
+                if (const auto it = pressioni_.find({GAMEPAD | e.gbutton.which, e.gbutton.button}); it != pressioni_.end()) {
+                    rilascia(it->second);
+                    pressioni_.erase(it);
+                }
                 break;
             default: break;
         }
@@ -119,58 +180,62 @@ EventiFotogramma Ingressi::raccogli() {
 
 ComandiBanco Ingressi::comandi_passo() {
     ComandiBanco c;
-    auto t = [&](SDL_Scancode s) { return tenuti_.contains(s) || premuti_.contains(s); };
-    // tastierino (per posizione, con num lock acceso o spento) e frecce della tastiera
-    const int kx = (t(SDL_SCANCODE_KP_6) || t(SDL_SCANCODE_KP_9) || t(SDL_SCANCODE_KP_3)) -
-                   (t(SDL_SCANCODE_KP_4) || t(SDL_SCANCODE_KP_7) || t(SDL_SCANCODE_KP_1));
-    const int ky = (t(SDL_SCANCODE_KP_8) || t(SDL_SCANCODE_KP_7) || t(SDL_SCANCODE_KP_9)) -
-                   (t(SDL_SCANCODE_KP_2) || t(SDL_SCANCODE_KP_1) || t(SDL_SCANCODE_KP_3));
-    const int fx = t(SDL_SCANCODE_RIGHT) - t(SDL_SCANCODE_LEFT), fy = t(SDL_SCANCODE_UP) - t(SDL_SCANCODE_DOWN);
-    // cappello del joystick e croce del gamepad
+    auto& b = c.brandeggio;
+    // azioni direzionali (tastiere, pulsanti del joystick e del gamepad)
+    const int ax = (attiva(Azione::brandeggio_destra) || attiva(Azione::brandeggio_su_destra) || attiva(Azione::brandeggio_giu_destra)) -
+                   (attiva(Azione::brandeggio_sinistra) || attiva(Azione::brandeggio_su_sinistra) || attiva(Azione::brandeggio_giu_sinistra));
+    const int ay = (attiva(Azione::brandeggio_su) || attiva(Azione::brandeggio_su_sinistra) || attiva(Azione::brandeggio_su_destra)) -
+                   (attiva(Azione::brandeggio_giu) || attiva(Azione::brandeggio_giu_sinistra) || attiva(Azione::brandeggio_giu_destra));
+    // cappelli e assi dei joystick secondo la loro mappa
     int hx = 0, hy = 0;
+    auto prendi_asse = [&b](double x, double y) {   // vince l'asse più deflesso
+        if (std::hypot(x, y) > std::hypot(b.asse_x, b.asse_y)) { b.asse_x = x; b.asse_y = y; }
+    };
     for (auto& [id, j] : joystick_) {
-        if (SDL_GetNumJoystickHats(j) < 1) continue;
-        const Uint8 h = SDL_GetJoystickHat(j, 0);
-        hx += ((h & SDL_HAT_RIGHT) ? 1 : 0) - ((h & SDL_HAT_LEFT) ? 1 : 0);
-        hy += ((h & SDL_HAT_UP) ? 1 : 0) - ((h & SDL_HAT_DOWN) ? 1 : 0);
+        const MappaJoystick* m = comandi_.per_joystick(SDL_GetJoystickName(j));
+        if (!m) continue;
+        if (m->cappello >= 0 && m->cappello < SDL_GetNumJoystickHats(j)) {
+            const Uint8 h = SDL_GetJoystickHat(j, m->cappello);
+            hx += ((h & SDL_HAT_RIGHT) ? 1 : 0) - ((h & SDL_HAT_LEFT) ? 1 : 0);
+            hy += ((h & SDL_HAT_UP) ? 1 : 0) - ((h & SDL_HAT_DOWN) ? 1 : 0);
+        }
+        const int na = SDL_GetNumJoystickAxes(j);
+        if (m->asse_x >= 0 && m->asse_x < na && m->asse_y >= 0 && m->asse_y < na)
+            prendi_asse((m->inverti_x ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_x)),
+                        (m->inverti_y ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_y)));
     }
     bool lento_pad = false;
+    const auto& mg = comandi_.gamepad;
     for (auto& [id, g] : gamepad_) {
-        hx += SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) - SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
-        hy += SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_UP) - SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
-        // levetta destra: l'asse analogico (la prima che si muove)
-        const double ax = asse(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHTX));
-        const double ay = -asse(SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHTY));
-        if (std::hypot(ax, ay) > std::hypot(c.brandeggio.asse_x, c.brandeggio.asse_y)) {
-            c.brandeggio.asse_x = ax;
-            c.brandeggio.asse_y = ay;
-        }
-        lento_pad = lento_pad || SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16000;
+        if (mg.asse_x >= 0 && mg.asse_y >= 0)
+            prendi_asse((mg.inverti_x ? -1 : 1) * asse(SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(mg.asse_x))),
+                        (mg.inverti_y ? -1 : 1) * asse(SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(mg.asse_y))));
+        if (mg.grilletto_lento >= 0)
+            lento_pad = lento_pad || SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(mg.grilletto_lento)) > 16000;
     }
-    c.brandeggio.dir_x = std::clamp(kx + fx + hx, -1, 1);
-    c.brandeggio.dir_y = std::clamp(ky + fy + hy, -1, 1);
-    c.brandeggio.lento = t(SDL_SCANCODE_KP_0) || t(SDL_SCANCODE_LSHIFT) || t(SDL_SCANCODE_RSHIFT) || lento_pad;
-    c.brandeggio.mouse_x = mouse_x_;
-    c.brandeggio.mouse_y = mouse_y_;
-    c.brandeggio.leva = leva_;
-    c.brandeggio.leva_x = leva_x_;
-    c.brandeggio.leva_y = leva_y_;
-    c.campo_stretto = campo_stretto_;
-    c.campo_largo = campo_largo_;
-    c.campo_ciclo = campo_ciclo_;
-    c.asservire = asservire_;
+    b.dir_x = std::clamp(ax + hx, -1, 1);
+    b.dir_y = std::clamp(ay + hy, -1, 1);
+    b.lento = attiva(Azione::lento) || lento_pad;
+    b.mouse_x = mouse_x_;
+    b.mouse_y = mouse_y_;
+    b.leva = leva_;
+    b.leva_x = leva_x_;
+    b.leva_y = leva_y_;
+    auto fronte = [&](Azione a) { return premute_[static_cast<std::size_t>(a)]; };
+    c.campo_stretto = fronte(Azione::campo_stretto);
+    c.campo_largo = fronte(Azione::campo_largo);
+    c.campo_ciclo = fronte(Azione::campo_ciclo);
+    c.asservire = fronte(Azione::asservire);
 
-    if (kx || ky) ultima_sorgente_ = "TASTIERINO";
-    else if (fx || fy) ultima_sorgente_ = "FRECCE";
-    else if (hx || hy) ultima_sorgente_ = "CAPPELLO O CROCE";
-    else if (std::hypot(c.brandeggio.asse_x, c.brandeggio.asse_y) > 0.06) ultima_sorgente_ = "LEVETTA ANALOGICA";
+    if (ax || ay) ultima_sorgente_ = "TASTI O PULSANTI";
+    else if (hx || hy) ultima_sorgente_ = "CAPPELLO";
+    else if (std::hypot(b.asse_x, b.asse_y) > comandi_.brandeggio.zona_morta) ultima_sorgente_ = "ASSE ANALOGICO";
     else if (mouse_x_ != 0.0 || mouse_y_ != 0.0) ultima_sorgente_ = "MOUSE A SFERA";
     else if (leva_ && (leva_x_ != 0.0 || leva_y_ != 0.0)) ultima_sorgente_ = "MOUSE A LEVA";
 
     // consumati dal primo passo
-    premuti_.clear();
+    premute_.fill(false);
     mouse_x_ = mouse_y_ = 0.0;
-    campo_stretto_ = campo_largo_ = campo_ciclo_ = asservire_ = false;
     return c;
 }
 
@@ -183,7 +248,7 @@ std::vector<std::string> Ingressi::diagnostica() const {
         SDL_free(ids);
     }
     r.push_back("TASTIERE VISTE DAL SISTEMA: " + std::to_string(n) + " —" + tastiere);
-    char b[160];
+    char b[200];
     std::snprintf(b, sizeof b, "TASTIERINO DALLA TASTIERA: %s (ID %u) · TASTIERE CHE HANNO SCRITTO: %zu",
                   tastiera_tastierino_ ? maiuscolo(SDL_GetKeyboardNameForID(tastiera_tastierino_)).c_str() : "—",
                   static_cast<unsigned>(tastiera_tastierino_), tastiere_viste_.size());
@@ -196,15 +261,17 @@ std::vector<std::string> Ingressi::diagnostica() const {
     for (const auto& [id, j] : joystick_) {
         std::string s = "JOYSTICK: " + maiuscolo(SDL_GetJoystickName(j)) + " · ASSI";
         for (int a = 0; a < std::min(SDL_GetNumJoystickAxes(j), 8); ++a) {
-            std::snprintf(b, sizeof b, " %+.2f", asse(SDL_GetJoystickAxis(j, a)));
+            std::snprintf(b, sizeof b, " %d:%+.2f", a, asse(SDL_GetJoystickAxis(j, a)));
             s += b;
         }
         r.push_back(s);
     }
     if (gamepad_.empty() && joystick_.empty()) r.push_back("NESSUN JOYSTICK O GAMEPAD");
     r.push_back("SORGENTE DEL BRANDEGGIO: " + ultima_sorgente_ + (sfera_ ? " · SFERA TENUTA" : "") + (leva_ ? " · LEVA TENUTA" : ""));
-    r.push_back("TASTIERINO: FRECCE E DIAGONALI · 5 AGGANCIO · +/− CAMPO · 0 LENTO · . ASSERVIRE · TASTIERA: FRECCE, Z, A");
-    r.push_back("MOUSE: SINISTRO SULL'IMMAGINE A SFERA, DESTRO A LEVA · F10 USCITA · F12 ISTANTANEA · ESC ESCE");
+    r.push_back("ULTIMO COMANDO: " + ultimo_comando_);
+    std::string origine = comandi_.origine;
+    if (const auto p = origine.find("data/"); p != std::string::npos) origine = origine.substr(p);
+    r.push_back("COMANDI: " + maiuscolo(origine.c_str()) + " · MOUSE: SINISTRO SULL'IMMAGINE A SFERA, DESTRO A LEVA");
     return r;
 }
 

@@ -1,16 +1,21 @@
 #pragma once
-// Ingressi dal sistema (concept 02 §4.5): tastiere riconosciute per dispositivo dove il sistema lo permette,
-// tastierino letto per codice di scansione (num lock acceso o spento), mouse a sfera (sinistro tenuto
-// sull'immagine) e a leva (destro tenuto), gamepad (levetta destra, croce) e joystick (cappello). Tutto diventa i
-// comandi di un passo di simulazione; i movimenti del mouse e i tasti premuti vanno al primo passo che li consuma.
+// Ingressi dal sistema (concept 02 §4.5), tradotti in azioni dal file dei comandi (piattaforma/comandi.hpp):
+// tastiere riconosciute per dispositivo dove il sistema lo permette, tasti per codice di scansione, mouse a sfera
+// (sinistro tenuto sull'immagine) e a leva (destro tenuto), gamepad e joystick con assi, cappello e pulsanti.
+// Tutto diventa i comandi di un passo di simulazione; movimenti del mouse e fronti di pressione vanno al primo
+// passo che li consuma.
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
-#include "banco_prova.hpp"
+#include "grafica/tela.hpp"
+#include "piattaforma/comandi.hpp"
+#include "scena.hpp"
 
 struct SDL_Gamepad;
 struct SDL_Joystick;
@@ -21,40 +26,51 @@ class Finestra;
 
 struct EventiFotogramma {
     bool esci = false;
-    bool istantanea = false;      // F12
-    bool cambia_uscita = false;   // F10
+    bool istantanea = false;
+    bool cambia_uscita = false;
+    int scena = 0;                // 1 banco di prova, 2 volo di prova (0: invariata)
 };
 
 class Ingressi {
 public:
-    explicit Ingressi(Finestra& f);
+    Ingressi(Finestra& f, Comandi comandi);
     ~Ingressi();
     Ingressi(const Ingressi&) = delete;
     Ingressi& operator=(const Ingressi&) = delete;
 
-    // Una volta per fotogramma: legge gli eventi e lo stato dei dispositivi
+    // Una volta per fotogramma: legge gli eventi
     EventiFotogramma raccogli();
     // Per ogni passo di simulazione: i comandi, con i fronti e i movimenti accumulati consumati dal primo passo
     ComandiBanco comandi_passo();
     // Righe per la diagnostica a schermo
     std::vector<std::string> diagnostica() const;
+    // Dove il tasto sinistro afferra il terreno (mouse a sfera): l'immagine della torretta della scena
+    void area_sfera(Rettangolo r) { area_sfera_ = r; }
 
 private:
+    static constexpr std::size_t N_AZIONI = static_cast<std::size_t>(Azione::quante);
     void apri_dispositivo(std::uint32_t id);
     void chiudi_dispositivo(std::uint32_t id);
+    void premi(Azione a, const std::string& da, EventiFotogramma& ev);
+    void rilascia(Azione a);
+    bool attiva(Azione a) const;   // tenuta, o premuta dopo l'ultimo passo
 
     Finestra& f_;
+    Comandi comandi_;
     std::map<std::uint32_t, SDL_Gamepad*> gamepad_;
     std::map<std::uint32_t, SDL_Joystick*> joystick_;
     std::set<std::uint32_t> tastiere_viste_;
     std::uint32_t tastiera_tastierino_ = 0;   // l'ultima tastiera da cui è arrivato un tasto del tastierino
-    std::set<int> tenuti_, premuti_;          // codici di scansione
-    // fronti in attesa del prossimo passo
-    bool campo_stretto_ = false, campo_largo_ = false, campo_ciclo_ = false, asservire_ = false;
+    // azioni tenute (quanti tasti o pulsanti le tengono) e premute dopo l'ultimo passo
+    std::array<int, N_AZIONI> tenute_{};
+    std::array<bool, N_AZIONI> premute_{};
+    // chi tiene che cosa: (dispositivo, tasto o pulsante) → azione, per il rilascio
+    std::map<std::pair<std::uint64_t, int>, Azione> pressioni_;
     double mouse_x_ = 0.0, mouse_y_ = 0.0;    // conteggi del mouse a sfera
+    Rettangolo area_sfera_{16, 36, 416, 312};
     bool sfera_ = false, leva_ = false;
     double leva_x_ = 0.0, leva_y_ = 0.0;
-    std::string ultima_sorgente_ = "—";
+    std::string ultima_sorgente_ = "—", ultimo_comando_ = "—";
 };
 
 }  // namespace prizrak

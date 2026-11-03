@@ -12,34 +12,24 @@
 #include "grafica/palette.hpp"
 #include "nucleo/brandeggio.hpp"
 #include "nucleo/torretta.hpp"
+#include "scena.hpp"
 
 namespace prizrak {
 
 class Tela;
 
-struct ComandiBanco {
-    IngressoBrandeggio brandeggio;
-    bool campo_stretto = false, campo_largo = false, campo_ciclo = false, asservire = false;
-};
-
-// Righe di diagnostica che la piattaforma fornisce (dispositivi, sorgente attiva)
-struct Diagnostica {
-    std::vector<std::string> righe;
-    double fps = 0.0;
-};
-
-class BancoProva {
+class BancoProva : public Scena {
 public:
-    explicit BancoProva(const std::string& cartella_dati);   // lancia std::runtime_error se mancano i dati
+    // lancia std::runtime_error se mancano i dati
+    explicit BancoProva(const std::string& cartella_dati, RegolazioniBrandeggio r = {});
 
-    void passo(const ComandiBanco& c, double dt);
-    // alfa: frazione del passo successivo già trascorsa (interpolazione)
-    void disegna(Tela& t, double alfa, const Diagnostica& d) const;
+    void passo(const ComandiBanco& c, double dt) override;
+    void disegna(Tela& t, double alfa, const Diagnostica& d) override;
 
-    const Palette& palette() const { return pal_; }
+    const Palette& palette() const override { return pal_; }
     const Torretta& torretta() const { return torretta_; }
-    std::uint64_t passi() const { return passi_; }
-    std::uint64_t impronta() const { return torretta_.impronta() ^ passi_; }
+    std::uint64_t passi() const override { return passi_; }
+    std::uint64_t impronta() const override { return torretta_.impronta() ^ passi_; }
 
 private:
     void disegna_sensore(Tela& t, double az, double el) const;

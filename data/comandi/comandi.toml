@@ -1,0 +1,93 @@
+# Comandi di Prizrak (concept 02 §4.5; manuale, capitolo 7).
+# Tasti per codice di scansione, cioè per posizione fisica: valgono con num lock acceso o spento e con qualunque
+# disposizione della tastiera. I nomi sono quelli di SDL3: "Keypad 8", "Keypad +", "Keypad Enter", "Up", "Z",
+# "Left Shift", "F12", "Escape". Un'azione può avere più tasti.
+#
+# Azioni: brandeggio_su, brandeggio_giu, brandeggio_sinistra, brandeggio_destra, brandeggio_su_sinistra,
+# brandeggio_su_destra, brandeggio_giu_sinistra, brandeggio_giu_destra, lento, campo_stretto, campo_largo,
+# campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, esci,
+# vista_banco, vista_volo.
+
+# Il brandeggio: tutte le sorgenti diventano un comando di velocità in «campi al secondo».
+[brandeggio]
+fondo_scala = 1.0            # campi/s a pieno comando
+lento = 0.25                 # tasto lento tenuto
+zona_morta = 0.06            # assi analogici, radiale
+esponente = 2.0              # curva degli assi
+passo_campi = 0.0625         # tocco breve del tastierino o del cappello (1/16 di campo)
+tocco_s = 0.2                # oltre questo tempo il tasto tenuto diventa velocità
+rampa = [0.15, 1.0]          # campi/s all'inizio e alla fine della rampa
+rampa_s = 1.2
+conteggi_per_campo = 400.0   # mouse a sfera
+inverti_mouse = false
+pixel_fondo_scala = 80.0     # mouse a leva
+
+# Tastiera comune (anche il tastierino integrato)
+[tastiera]
+"Keypad 8" = "brandeggio_su"
+"Keypad 2" = "brandeggio_giu"
+"Keypad 4" = "brandeggio_sinistra"
+"Keypad 6" = "brandeggio_destra"
+"Keypad 7" = "brandeggio_su_sinistra"
+"Keypad 9" = "brandeggio_su_destra"
+"Keypad 1" = "brandeggio_giu_sinistra"
+"Keypad 3" = "brandeggio_giu_destra"
+"Keypad 5" = "aggancio"
+"Keypad 0" = "lento"
+"Keypad ." = "asservire"
+"Keypad Enter" = "laser"
+"Keypad +" = "campo_stretto"
+"Keypad -" = "campo_largo"
+"Keypad /" = "canale"
+"Keypad *" = "scatto"
+"Up" = "brandeggio_su"
+"Down" = "brandeggio_giu"
+"Left" = "brandeggio_sinistra"
+"Right" = "brandeggio_destra"
+"Left Shift" = "lento"
+"Right Shift" = "lento"
+"Z" = "campo_ciclo"
+"A" = "asservire"
+"T" = "torretta"
+"K" = "scatto"
+"F10" = "uscita_schermo"
+"F12" = "istantanea"
+"Escape" = "esci"
+"F1" = "vista_banco"
+"F2" = "vista_volo"
+
+# Tastierino USB dedicato: se il sistema distingue le tastiere (la diagnostica del banco lo dice), qui gli si dà
+# una mappa sua. «nome» è una parte del nome che il sistema gli dà, come appare nella diagnostica.
+# [[tastiera_dedicata]]
+# nome = "Numeric Keypad"
+# [tastiera_dedicata.tasti]
+# "Backspace" = "torretta"
+
+# Joystick (non gamepad). Gli indici degli assi si leggono nella diagnostica del banco muovendo lo stick.
+# «nome» = "*" vale per tutti; si possono aggiungere blocchi per un dispositivo preciso, che vengono prima.
+[[joystick]]
+nome = "*"
+asse_x = -1          # per un mini-stick della manetta, per esempio 3
+asse_y = -1          # e 4
+inverti_y = true
+cappello = 0
+[joystick.pulsanti]
+# "0" = "aggancio"
+
+# Gamepad (anche i mini pad a una mano riconosciuti come gamepad): nomi di SDL3 per assi e pulsanti
+[gamepad]
+asse_x = "rightx"
+asse_y = "righty"
+inverti_y = true
+grilletto_lento = "lefttrigger"
+[gamepad.pulsanti]
+"dpup" = "brandeggio_su"
+"dpdown" = "brandeggio_giu"
+"dpleft" = "brandeggio_sinistra"
+"dpright" = "brandeggio_destra"
+"rightshoulder" = "campo_stretto"
+"leftshoulder" = "campo_largo"
+"y" = "asservire"
+"a" = "aggancio"
+"b" = "laser"
+"x" = "scatto"
