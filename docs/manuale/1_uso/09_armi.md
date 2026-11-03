@@ -115,8 +115,8 @@ Un **danno** che non mette fuori uso per ora è solo annotato. Una KAB a 7 m dal
 quasi sempre, danneggia il PAR a 53 m con buona probabilità e lascia intatto l'HPI della sezione B, a 120 m: la batteria
 resta con una sezione. Per chiuderla serve la seconda bomba.
 
-Gli elementi fuori uso diventano **relitti** anneriti e piegati, e i relitti in fiamme fanno una colonna di fumo nero
-che il vento piega. L'esito di ogni colpo compare per qualche secondo nell'HUD e resta nel registro della missione.
+Gli elementi fuori uso diventano **relitti** anneriti e piegati, e ogni relitto fa una colonna di fumo nero che il
+vento piega; generatori, lanciatori e camion esplodono anche in una palla di fuoco. L'esito di ogni colpo compare per qualche secondo nell'HUD e resta nel registro della missione.
 
 ## 9.7 Esplosioni, fumo e scie
 
