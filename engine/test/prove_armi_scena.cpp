@@ -1,0 +1,248 @@
+#include <cmath>
+#include <numbers>
+#include <string>
+
+#include "difesa.hpp"
+#include "doctest.h"
+#include "nucleo/terreno.hpp"
+#include "volo_prova.hpp"
+
+using namespace prizrak;
+
+// Le armi nella scena (nodo 5): i MIM-23B della batteria, lo sgancio della KAB-500L col laser, i danni al sito.
+namespace {
+const std::string DATI = PRIZRAK_DATI;
+
+int elemento(const DifesaAerea& d, const std::string& nome) {
+    for (std::size_t k = 0; k < d.elementi().size(); ++k)
+        if (d.elementi()[k].nome == nome) return static_cast<int>(k);
+    return -1;
+}
+
+// Il Prizrak che vola dritto verso la batteria di Fulda, 900 m sul terreno piatto, di fronte ai radar
+struct Avvicinamento {
+    Terreno t = Terreno::piatto(1201, 100.0, 300.0);
+    DifesaAerea difesa{DATI, DATI + "/scenari/slice_fulda.toml", t};
+    FirmaRadar firma = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    BersaglioRadar b;
+    double t_s = 0.0;
+    Avvicinamento() {
+        const Istanza& hpi = difesa.istanze()[difesa.elementi()[static_cast<std::size_t>(elemento(difesa, "HPI della sezione A"))].istanza];
+        b.id = 1;
+        b.x = hpi.x - 30000.0;
+        b.y = hpi.y;
+        b.z = 1200.0;
+        b.vx = 250.0;
+        b.avanti = {1, 0, 0};
+        b.destra = {0, -1, 0};
+        b.giu = {0, 0, -1};
+    }
+    void passo() {
+        t_s += 1.0 / 60.0;
+        b.x += b.vx / 60.0;
+        difesa.passo(t_s, 1.0 / 60.0, b, firma, 90.0, 0.0);
+    }
+};
+}  // namespace
+
+TEST_CASE("difesa: pronta al lancio parte un MIM-23B dalla sezione dell'HPI, guidato finché illumina") {
+    Avvicinamento a;
+    int lanci = 0, scoppi = 0, esiti = 0, lanciatore = -1;
+    bool guidato = false;
+    double t_scoppio = -1.0, t_lancio = -1.0;
+    // fino al primo esito sul Prizrak (abbattuto o danneggiato): dopo un missile mancato la batteria rilancia
+    for (int i = 0; i < 60 * 120 && esiti == 0; ++i) {
+        a.passo();
+        for (const auto& e : a.difesa.eventi()) {
+            if (e.tipo == TipoEvento::lancio) {
+                ++lanci;
+                if (lanci == 1) lanciatore = e.elemento;
+                if (t_scoppio >= 0.0) CHECK(a.t_s - t_scoppio >= 5.0 - 1e-9);   // intervallo dello scenario
+                t_lancio = a.t_s;
+                CHECK(a.difesa.stato_batteria() == StatoBatteria::lancio);
+                CHECK(a.difesa.missili().size() == 1);   // uno alla volta
+            }
+            if (e.tipo == TipoEvento::scoppio) {
+                ++scoppi;
+                t_scoppio = a.t_s;
+                CHECK(e.distanza <= 15.0);   // spoletta di prossimità
+                CHECK(a.t_s - t_lancio < 80.0);
+            }
+            if (e.tipo == TipoEvento::abbattuto || e.tipo == TipoEvento::danneggiato) ++esiti;
+        }
+        a.difesa.consuma_eventi();
+        for (const auto& m : a.difesa.missili()) guidato = guidato || m.o.guidato;
+    }
+    REQUIRE(lanci >= 1);
+    const auto& l = a.difesa.elementi()[static_cast<std::size_t>(lanciatore)];
+    CHECK(l.ruolo == "lanciatore");
+    CHECK(l.missili <= 2);
+    CHECK(a.difesa.elementi()[static_cast<std::size_t>(l.sezione)].ruolo == "hpi");
+    CHECK(a.difesa.missili_lanciati() == lanci);
+    CHECK(guidato);
+    CHECK(scoppi == lanci);
+    // con lo scoppio entro 15 m p_danno è ≥ 0,92 (data/danni/prizrak.toml): l'esito arriva entro pochi missili
+    CHECK(esiti == 1);
+    CHECK(lanci <= 3);
+}
+
+TEST_CASE("difesa: senza l'HPI il missile perde la guida e la sezione non ingaggia più") {
+    Avvicinamento a;
+    for (int i = 0; i < 60 * 120 && a.difesa.missili().empty(); ++i) {
+        a.passo();
+        a.difesa.consuma_eventi();
+    }
+    REQUIRE(a.difesa.missili().size() == 1);
+    const int hpi = a.difesa.missili().front().hpi;
+    // l'HPI che guida viene distrutto: una KAB a 3 m
+    int el_hpi = -1;
+    for (std::size_t k = 0; k < a.difesa.elementi().size(); ++k)
+        if (a.difesa.elementi()[k].radar == hpi) el_hpi = static_cast<int>(k);
+    REQUIRE(el_hpi >= 0);
+    const Istanza& ist = a.difesa.istanze()[a.difesa.elementi()[static_cast<std::size_t>(el_hpi)].istanza];
+    a.difesa.colpo(ist.x + 3.0, ist.y, ist.z, "scoppio");
+    CHECK(a.difesa.elementi()[static_cast<std::size_t>(el_hpi)].distrutto);
+    CHECK_FALSE(a.difesa.radar()[static_cast<std::size_t>(hpi)]->acceso());
+    CHECK(ist.relitto);
+    bool scoppio_vicino = false;
+    for (int i = 0; i < 60 * 3; ++i) {
+        a.passo();
+        for (const auto& m : a.difesa.missili()) CHECK_FALSE(m.o.guidato);
+        for (const auto& e : a.difesa.eventi())
+            if (e.tipo == TipoEvento::abbattuto) scoppio_vicino = true;
+        a.difesa.consuma_eventi();
+    }
+    CHECK_FALSE(scoppio_vicino);
+    CHECK(a.difesa.stato_batteria() != StatoBatteria::lancio);
+}
+
+TEST_CASE("danni: una KAB-500L sull'HPI della sezione A (dossier 16 §9.4)") {
+    const Terreno t = Terreno::piatto(1201, 100.0, 300.0);
+    DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", t);
+    const int a = elemento(d, "HPI della sezione A"), b = elemento(d, "HPI della sezione B");
+    REQUIRE(a >= 0);
+    REQUIRE(b >= 0);
+    const Istanza& hpi = d.istanze()[d.elementi()[static_cast<std::size_t>(a)].istanza];
+    d.colpo(hpi.x + 7.0, hpi.y, hpi.z, "scoppio");
+    CHECK(d.elementi()[static_cast<std::size_t>(a)].distrutto);
+    CHECK_FALSE(d.radar()[static_cast<std::size_t>(d.elementi()[static_cast<std::size_t>(a)].radar)]->acceso());
+    CHECK_FALSE(d.elementi()[static_cast<std::size_t>(b)].distrutto);   // a 120 m: la sezione B resta
+    CHECK(d.radar()[static_cast<std::size_t>(d.elementi()[static_cast<std::size_t>(b)].radar)]->acceso());
+    int fuori = 0;
+    for (const auto& e : d.eventi())
+        if (e.tipo == TipoEvento::distrutto_elemento) ++fuori;
+    CHECK(fuori >= 1);
+    // un terrapieno non ha tabella: non si rompe
+    for (const auto& e : d.elementi())
+        if (e.ruolo == "terrapieno") CHECK_FALSE(e.distrutto);
+    // lontano dal sito non succede niente
+    DifesaAerea lontano(DATI, DATI + "/scenari/slice_fulda.toml", t);
+    lontano.colpo(hpi.x + 2000.0, hpi.y, hpi.z, "scoppio");
+    CHECK(lontano.eventi().empty());
+}
+
+TEST_CASE("volo: baie, laser a 40 s con 60 s di raffreddamento, sgancio negato sotto la quota minima") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.55, 150.0, 100.0);   // 150 m sul terreno: sotto i 200 m della KAB
+    ComandiBanco c;
+    c.volo.quota = true;   // SAU: tiene la quota
+    v.passo(c, 1.0 / 60.0);
+    c = {};
+    c.baie = true;
+    v.passo(c, 1.0 / 60.0);
+    CHECK(v.baie_in_moto());
+    CHECK_FALSE(v.baie_aperte());
+    c = {};
+    for (int i = 0; i < 160; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.baie_aperte());
+    c.sgancio = true;
+    v.passo(c, 1.0 / 60.0);
+    CHECK(v.kab_rimaste() == 2);   // negato: quota
+    CHECK(v.bombe().empty());
+
+    // laser: con la torretta dentro non si accende
+    c = {};
+    c.laser = true;
+    v.passo(c, 1.0 / 60.0);
+    CHECK_FALSE(v.laser_acceso());
+    c = {};
+    c.torretta = true;
+    v.passo(c, 1.0 / 60.0);
+    c = {};
+    for (int i = 0; i < 4 * 60 + 2; ++i) v.passo(c, 1.0 / 60.0);
+    REQUIRE(v.torretta_fuori());
+    c.laser = true;
+    v.passo(c, 1.0 / 60.0);
+    CHECK(v.laser_acceso());
+    c = {};
+    for (int i = 0; i < 39 * 60; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.laser_acceso());
+    for (int i = 0; i < 90; ++i) v.passo(c, 1.0 / 60.0);   // a 40 s si spegne: 0,5 s di raffreddamento
+    CHECK_FALSE(v.laser_acceso());
+    CHECK(v.laser_in_raffreddamento());
+    c.laser = true;   // bloccato
+    v.passo(c, 1.0 / 60.0);
+    CHECK_FALSE(v.laser_acceso());
+    c = {};
+    for (int i = 0; i < 59 * 60; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.laser_in_raffreddamento());
+    for (int i = 0; i < 2 * 60; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK_FALSE(v.laser_in_raffreddamento());
+}
+
+TEST_CASE("volo: KAB-500L sganciata sull'indice e guidata dal laser sull'HPI della sezione A") {
+    VoloProva v(DATI);
+    REQUIRE(v.difesa());
+    // da 5,5 km a ovest dell'HPI A, 1000 m sul terreno, prua est
+    const int a = elemento(*v.difesa(), "HPI della sezione A");
+    REQUIRE(a >= 0);
+    const double lat = 50.18 + 56.6 / 111320.0, lon = 10.10 + (-28.3 - 5500.0) / (111320.0 * std::cos(50.18 * std::numbers::pi / 180.0));
+    v.imposta_partenza(lat, lon, 1000.0, 90.0);
+    ComandiBanco c;
+    c.volo.quota = true;
+    c.torretta = true;
+    v.passo(c, 1.0 / 60.0);
+    const Istanza& hpi = v.difesa()->istanze()[v.difesa()->elementi()[static_cast<std::size_t>(a)].istanza];
+    v.punta_torretta_su(hpi.x, hpi.y, hpi.z);
+    c = {};
+    for (int i = 0; i < 4 * 60 + 2; ++i) v.passo(c, 1.0 / 60.0);
+    REQUIRE(v.torretta_fuori());
+    c.laser = true;
+    c.baie = true;
+    v.passo(c, 1.0 / 60.0);
+    CHECK(v.laser_acceso());
+    c = {};
+    // sgancio quando l'impatto previsto arriva sul bersaglio, poi si richiudono le baie
+    bool sganciata = false;
+    for (int i = 0; i < 60 * 30 && !sganciata; ++i) {
+        const auto sc = v.scarto_sgancio();
+        c.sgancio = v.baie_aperte() && sc && *sc >= 0.0;
+        v.passo(c, 1.0 / 60.0);
+        sganciata = !v.bombe().empty();
+    }
+    REQUIRE(sganciata);
+    CHECK(v.kab_rimaste() == 1);
+    c = {};
+    c.baie = true;
+    v.passo(c, 1.0 / 60.0);
+    c = {};
+    bool guidata = false;
+    double x = 0, y = 0;
+    for (int i = 0; i < 60 * 30 && !v.bombe().empty(); ++i) {
+        guidata = guidata || v.bombe().front().guidato;
+        x = v.bombe().front().x;
+        y = v.bombe().front().y;
+        v.passo(c, 1.0 / 60.0);
+    }
+    CHECK(v.bombe().empty());
+    CHECK(guidata);
+    CHECK(std::hypot(x - hpi.x, y - hpi.y) < 12.0);
+    const auto& e = v.difesa()->elementi()[static_cast<std::size_t>(a)];
+    CHECK(e.distrutto);
+    CHECK_FALSE(v.difesa()->radar()[static_cast<std::size_t>(e.radar)]->acceso());
+    CHECK_FALSE(v.effetti().particelle().empty());
+    bool annotato = false;
+    for (const auto& r : v.registro()) annotato = annotato || r.find("FUORI USO: HPI DELLA SEZIONE A") != std::string::npos ||
+                                                  r.find("FUORI USO: HPI della sezione A") != std::string::npos;
+    CHECK(annotato);
+}

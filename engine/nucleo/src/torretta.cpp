@@ -9,9 +9,11 @@ namespace prizrak {
 namespace {
 // Un asse del servo: velocità desiderata verso l'obiettivo, limitata dalla velocità massima e da quella da cui si
 // riesce ancora a frenare (v² = 2 a d), poi cambiata al più di acc_max · dt.
-void servo(double& pos, double& vel, double obiettivo, const LimitiTorretta& l, double dt) {
+void servo(double& pos, double& vel, double obiettivo, const LimitiTorretta& l, double dt, double anticipo = 0.0) {
     const double err = obiettivo - pos;
-    const double v_des = std::copysign(std::min({l.vel_max, std::abs(err) / l.tau, std::sqrt(2.0 * l.acc_max * std::abs(err))}), err);
+    const double v_des = std::clamp(
+        anticipo + std::copysign(std::min({l.vel_max, std::abs(err) / l.tau, std::sqrt(2.0 * l.acc_max * std::abs(err))}), err),
+        -l.vel_max, l.vel_max);
     vel += std::clamp(v_des - vel, -l.acc_max * dt, l.acc_max * dt);
     if (std::abs(vel * dt) > std::abs(err) && vel * err >= 0.0) vel = err / dt;   // l'ultimo passo non supera
     pos += vel * dt;
@@ -26,8 +28,17 @@ void Torretta::aggiorna(const ComandoBrandeggio& c, double dt) {
     az_ob_ = std::clamp(az_voluto, l_.az_min, l_.az_max);
     el_ob_ = std::clamp(el_voluto, l_.el_min, l_.el_max);
     al_limite_ = az_ob_ != az_voluto || el_ob_ != el_voluto;
-    servo(az_, vaz_, az_ob_, l_, dt);
-    servo(el_, vel_, el_ob_, l_, dt);
+    servo(az_, vaz_, az_ob_, l_, dt, anticipo_az_);
+    servo(el_, vel_, el_ob_, l_, dt, anticipo_el_);
+    anticipo_az_ = anticipo_el_ = 0.0;
+}
+
+void Torretta::stabilizza(double az, double el, double dt) {
+    const double a = std::clamp(az, l_.az_min, l_.az_max), e = std::clamp(el, l_.el_min, l_.el_max);
+    anticipo_az_ = std::clamp((a - az_ob_) / dt, -l_.vel_max, l_.vel_max);
+    anticipo_el_ = std::clamp((e - el_ob_) / dt, -l_.vel_max, l_.vel_max);
+    az_ob_ = a;
+    el_ob_ = e;
 }
 
 void Torretta::punta(double az, double el) {

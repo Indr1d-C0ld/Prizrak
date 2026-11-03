@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "grafica/camera.hpp"
+#include "grafica/effetti.hpp"
 #include "grafica/modello.hpp"
 #include "grafica/palette.hpp"
 #include "nucleo/terreno.hpp"
@@ -30,6 +31,9 @@ public:
     void disegna(Tela& tela, const Camera& cam, const Illuminazione& il);
     // Dopo disegna(), con la stessa camera: i modelli a facce piatte nello stesso z-buffer (tempo in s per le antenne)
     void disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo);
+    // Dopo disegna_istanze(), con la stessa camera: fuoco e fumo come dischi a retino, dietro il terreno e i modelli
+    // che li coprono (lo z-buffer si legge, non si scrive), dal più lontano al più vicino, con la foschia
+    void disegna_particelle(Tela& tela, const Camera& cam, const std::vector<Particella>& particelle) const;
 
     struct Statistiche {
         int blocchi = 0, triangoli = 0;

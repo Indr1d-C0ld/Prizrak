@@ -26,7 +26,10 @@ struct ComandiBanco {
     IngressoVolo volo;
     bool campo_stretto = false, campo_largo = false, campo_ciclo = false, asservire = false;
     bool torretta = false;   // fuori o dentro
-    bool carta = false;      // vista dal muso ⇄ carta di controllo
+    std::string vista;       // vista del cockpit scelta in questo passo («frontale», «carta», …); vuota: invariata
+    bool baie = false;       // baie aperte o chiuse
+    bool laser = false;      // designatore acceso o spento
+    bool sgancio = false;    // sgancia l'arma scelta (apre le baie se servono)
 };
 
 // Righe di diagnostica che la piattaforma fornisce (dispositivi, sorgente attiva)

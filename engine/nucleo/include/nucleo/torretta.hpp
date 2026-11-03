@@ -30,6 +30,9 @@ public:
     void campo_largo() { if (campo_ > 0) --campo_; }
     void campo_ciclo() { campo_ = (campo_ + 1) % CAMPI_TV; }   // `Z`: largo, medio, stretto, largo…
     void punta(double az, double el);   // asservimento: nuovo obiettivo
+    // Stabilizzata su un punto: nuovo obiettivo a ogni passo, e la sua velocità (dal passo prima) entra nel servo come
+    // anticipo, come fanno i giroscopi della piattaforma: la linea di mira vera non resta indietro
+    void stabilizza(double az, double el, double dt);
 
     double az() const { return az_; }
     double el() const { return el_; }
@@ -48,6 +51,7 @@ private:
     LimitiTorretta l_;
     double az_ = 0.0, el_ = -30.0, az_ob_ = 0.0, el_ob_ = -30.0;
     double vaz_ = 0.0, vel_ = 0.0;
+    double anticipo_az_ = 0.0, anticipo_el_ = 0.0;   // gradi/s, per il prossimo aggiorna
     int campo_ = 0;
     bool al_limite_ = false;
 };

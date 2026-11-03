@@ -161,7 +161,7 @@ comparatore a intermittenza degli interpreti. Il fascicolo non si allinea da sol
 | Scegliere il sensore del contenitore | `Maiusc+J` (ciclo) | — |
 | Finestrelle aperte o chiuse | `O` («окно») | — |
 | Automatico sopra gli obiettivi | `Ctrl+J` | — |
-| Fascicolo sull'MFD / affiancato in vista sensore | `B` / `Maiusc+B` | — |
+| Fascicolo sull'MFD / affiancato in vista sensore | `F` / `Maiusc+F` (`B` apre e chiude le baie) | — |
 | Criterio verificato (sul criterio scelto nella pagina CRITERI) | `Invio` sulla pagina | — |
 | Dichiarare l'identificazione | `I` | tasto 8 |
 
@@ -396,7 +396,7 @@ serbatoio. R-73 nelle laterali. Termico della Sova acceso 6 minuti prima del pun
 | T−20 min | ingresso dalla Rhön, 150 m nelle valli | ELINT in ascolto; carta con le ellissi che si stringono sul CWAR e sul radar della Wasserkuppe | nessuna emissione propria; IFF spento |
 | T−6 min | punto iniziale | termico della Sova acceso (5 min di raffreddamento) | la bombola parte da 25 min |
 | T−2 min | avvicinamento | torretta fuori, termico campo stretto verso il punto dello schizzo; si vede calore nel bosco a nord-est | torretta fuori: RCS inferiore ×5, per meno tempo possibile |
-| T−1 min | confronto | `F6`, poi `Maiusc+B`: torretta e satellite affiancati; si ruota il riferimento sulla direzione d'arrivo; il bosco nuovo corrisponde allo schizzo; due sagome calde a 200 m: PAR e HPI | criteri 1 e 2 spuntati; scatti FKP |
+| T−1 min | confronto | `F6`, poi `Maiusc+F`: torretta e satellite affiancati; si ruota il riferimento sulla direzione d'arrivo; il bosco nuovo corrisponde allo schizzo; due sagome calde a 200 m: PAR e HPI | criteri 1 e 2 spuntati; scatti FKP |
 | T−0 | sorvolo | `Ctrl+J`: finestrelle aperte, IR a righe sulla batteria a 300 m, ali livellate | finestrelle: RCS inferiore ×2–3 per 20 s; rumore su un villaggio a 2 km |
 | T+0,5 min | uscita | finestrelle chiuse, torretta dentro; verso la Werra | il CWAR ha avuto una scoperta di 4 s: «sospettato», non tracciato |
 | rientro | tavolo luminoso | IR a righe: sei lanciatori, di cui **due freddi** senza tracce di cingoli: esche; il PAR caldo; generatori a est | marche giuste sulle esche: valore pieno |

@@ -32,7 +32,8 @@ add_library(nucleo STATIC
   nucleo/src/terreno.cpp
   nucleo/src/torretta.cpp
   nucleo/src/volo.cpp
-  nucleo/src/radar.cpp)
+  nucleo/src/radar.cpp
+  nucleo/src/armi.cpp)
 target_include_directories(nucleo PUBLIC nucleo/include)
 target_include_directories(nucleo SYSTEM PRIVATE terzi/tomlplusplus)   # data/aerei/<aereo>/*.toml
 target_compile_definitions(nucleo PRIVATE "TOML_ASSERT=(void)sizeof")
@@ -42,7 +43,9 @@ add_library(grafica STATIC
   grafica/src/palette.cpp
   grafica/src/caratteri.cpp
   grafica/src/resa_terreno.cpp
-  grafica/src/modello.cpp)
+  grafica/src/modello.cpp
+  grafica/src/cockpit.cpp
+  grafica/src/effetti.cpp)
 target_include_directories(grafica PUBLIC grafica/include)
 target_include_directories(grafica SYSTEM PRIVATE terzi/tomlplusplus)   # data/modelli/*.toml
 target_compile_definitions(grafica PRIVATE "TOML_ASSERT=(void)sizeof")
@@ -69,7 +72,8 @@ if(PRIZRAK_FINESTRA)
 endif()
 
 enable_testing()
-add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp)
+add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp test/prove_cockpit.cpp test/prove_armi.cpp
+  test/prove_armi_scena.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

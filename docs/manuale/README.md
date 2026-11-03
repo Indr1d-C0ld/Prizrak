@@ -30,7 +30,8 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 - **Omaggio, non copia**: del manuale di F-19 e F-117A si può parlare e si possono citare frasi brevissime; non se ne
   copiano testi, figure o tabelle.
 
-## Stato al 30/10/2026
+## Stato al 3/11/2026
 
-Impianto fatto; scritti i primi capitoli: volume 1 cap. 2 (il cockpit) e cap. 7 (la torretta), volume 3 cap. 2
-(Ufimtsev e la stealth). Gli indici dei volumi elencano tutti i capitoli previsti con le loro fonti.
+Scritti: volume 1 cap. 2 (il cockpit), 3 (il volo), 6 (radar e guerra elettronica), 7 (la torretta), 8 (la
+ricognizione) e 9 (le armi), che dicono che cosa è già nel gioco (motore, nodo 5) e che cosa è concept; volume 3
+cap. 2 (Ufimtsev e la stealth). Gli indici dei volumi elencano tutti i capitoli previsti con le loro fonti.

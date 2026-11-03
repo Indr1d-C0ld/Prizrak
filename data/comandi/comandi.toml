@@ -1,4 +1,4 @@
-# Comandi di Prizrak (concept 02 §4.5; manuale, capitolo 7).
+# Comandi di Prizrak (concept 02 §4.5; manuale, capitoli 2, 3, 7 e 9).
 # Tasti per codice di scansione, cioè per posizione fisica: valgono con num lock acceso o spento e con qualunque
 # disposizione della tastiera. I nomi sono quelli di SDL3: "Keypad 8", "Keypad +", "Keypad Enter", "Up", "Z",
 # "Left Shift", "F12", "Escape". Un'azione può avere più tasti.
@@ -6,9 +6,13 @@
 # Azioni: brandeggio_su, brandeggio_giu, brandeggio_sinistra, brandeggio_destra, brandeggio_su_sinistra,
 # brandeggio_su_destra, brandeggio_giu_sinistra, brandeggio_giu_destra, lento, campo_stretto, campo_largo,
 # campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, esci,
-# vista_banco, vista_volo; per il volo cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro,
-# pedale_destro, manetta_piu, manetta_meno (tenuti), postbruciatore (acceso o spento), orizzonte e quota (autopilota),
-# riparti; vista_carta (la carta di controllo con le bolle di scoperta).
+# vista_banco (il banco di prova della torretta).
+# Viste del cockpit: vista_frontale, vista_alta, vista_carta (la carta di controllo con le bolle di scoperta),
+# vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra.
+# Volo: cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro, manetta_piu,
+# manetta_meno (tenuti), postbruciatore (acceso o spento), orizzonte e quota (autopilota), riparti.
+# Armi: baie (aperte o chiuse), laser (designatore acceso o spento: 40 s di calore, poi 60 s per smaltirlo), sgancio
+# (apre le baie se sono chiuse).
 
 # Il brandeggio: tutte le sorgenti diventano un comando di velocità in «campi al secondo».
 [brandeggio]
@@ -63,9 +67,17 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "F10" = "uscita_schermo"
 "F12" = "istantanea"
 "Escape" = "esci"
-"F1" = "vista_banco"
-"F2" = "vista_volo"
+"F1" = "vista_frontale"
+"F2" = "vista_alta"
 "F3" = "vista_carta"
+"F6" = "vista_sensore"
+"F7" = "vista_pannello"
+"F8" = "vista_console_sinistra"
+"F9" = "vista_console_destra"
+"F11" = "vista_banco"
+"B" = "baie"
+"L" = "laser"
+"Space" = "sgancio"
 
 # Tastierino USB dedicato: se il sistema distingue le tastiere (la diagnostica del banco lo dice), qui gli si dà
 # una mappa sua. «nome» è una parte del nome che il sistema gli dà, come appare nella diagnostica.
@@ -115,3 +127,5 @@ inverti_y = true
 "a" = "aggancio"
 "b" = "laser"
 "x" = "scatto"
+"leftstick" = "baie"
+"rightstick" = "sgancio"

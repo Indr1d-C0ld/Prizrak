@@ -3,19 +3,19 @@
 | Cap. | Titolo | Contenuto | Fonti | Stato |
 |---|---|---|---|---|
 | 1 | Introduzione | Che cos'è Prizrak, il lato sovietico, come si legge il manuale, il primo volo guidato | visione §1–2 | da scrivere |
-| 2 | [Il cockpit](02_cockpit.md) | Viste, pannelli, strumenti, comandi, ingrandimento delle zone | `docs/03_telaio_cockpit.md`, dossier 02 §5, 10 §4 | scritto (concept) |
+| 2 | [Il cockpit](02_cockpit.md) | Viste, pannelli, strumenti, comandi, ingrandimento delle zone | `docs/03_telaio_cockpit.md`, dossier 02 §5, 10 §4 | in parte (nodo 5: viste e strumenti) |
 | 3 | [Il volo](03_volo.md) | Comandi, fly-by-wire e limitatori, autopilota, HUD, motori; poi decollo da piste semipreparate, bassa quota, inseguimento del terreno, atterraggio, emergenze | dossier 09 | in parte (volo in aria, nodo 3) |
 | 4 | Navigazione | Inerziale e deriva, FIX, RSBN, la carta, i punti di rotta | dossier 02 §6 | da scrivere |
 | 5 | Firma e stealth | RCS per aspetto e banda, baie, torretta, emissioni, scie, l'indicatore di firma | dossier 01 §7, 06, 07 | da scrivere |
-| 6 | [Radar e guerra elettronica](06_radar.md) | Come vi vede un radar, come gli si sfugge, la batteria I-HAWK e la sua catena, il TPS-43E, l'SPO-15, il prezzo della torretta, la carta di controllo; poi disturbo, radar di bordo, Kh-58 | dossier 01, 02 §3–4, 04, 06 | in parte (nodo 4) |
+| 6 | [Radar e guerra elettronica](06_radar.md) | Come vi vede un radar, come gli si sfugge, la batteria I-HAWK, la sua catena e i suoi MIM-23B, il TPS-43E, l'SPO-15, il prezzo della torretta, la carta di controllo; poi disturbo, radar di bordo, Kh-58 | dossier 01, 02 §3–4, 04, 06, 16 | in parte (nodi 4 e 5) |
 | 7 | [La torretta ottica e laser](07_torretta.md) | TV, bassa luminosità, termico sperimentale, laser, pagine dell'MFD, sequenza d'attacco | `docs/02_concept_torretta_ottica.md` | scritto (concept) |
 | 8 | [La ricognizione](08_ricognizione.md) | Torretta e fotoregistratore, contenitore «Rakurs», fascicolo del bersaglio e confronto in volo, restare non visti, tavolo luminoso, valore dell'informazione | `docs/05_concept_ricognizione.md`, dossier 18 | scritto (concept) |
-| 9 | Le armi | Bombe guidate e libere, missili aria-superficie e aria-aria, cannone, contromisure, carico | dossier 03 | da scrivere |
+| 9 | [Le armi](09_armi.md) | Baie, laser, KAB-500L, indice di sgancio, danni a una batteria, effetti; poi bombe libere, missili aria-superficie e aria-aria, cannone, contromisure, carico | dossier 03, 16, 17, concept 02 | in parte (nodo 5: KAB-500L) |
 | 10 | Il nemico | Come vede e reagisce la difesa aerea NATO, punti deboli | dossier 04, 05 | da scrivere |
 | 11 | Meteo, notte e Luna | Nubi, scie, crossover termico, luce | dossier 07 | da scrivere |
 | 12 | Missioni | Livelli di tensione, briefing, pianificatore, regole d'ingaggio, debriefing | dossier 05, visione §10 | da scrivere |
 | 13 | Carriera e statistiche | Gradi, classi, decorazioni, achievement, statistiche | dossier 05 | da scrivere |
 | 14 | Editor, seme e scambio | Editor a strati, missioni rapide, codice missione e partita, pacchetti | visione §10.8 | da scrivere |
 | 15 | Il replay | Vista divina, linea temporale, riprendere da un istante, scambio | visione §10.4 | da scrivere |
-| App. A | Tasti | Tutti i comandi da tastiera, mouse e joystick | `docs/02_concept_torretta_ottica.md` §4.2, telaio | da scrivere |
+| App. A | [Tasti](A_tasti.md) | Tutti i comandi da tastiera, mouse e joystick | `data/comandi/comandi.toml`, `docs/02_concept_torretta_ottica.md` §4.2, telaio | in parte (i comandi del nodo 5) |
 | App. B | Sigle sul cockpit | Ogni scritta dei pannelli e degli MFD | telaio | da scrivere |

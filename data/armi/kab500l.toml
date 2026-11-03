@@ -1,0 +1,55 @@
+# KAB-500L, bomba guidata da 500 kg a guida laser semiattiva (cercatore 27N), l'arma del Prizrak nella vertical slice
+# (missione «Porta aperta»: due KAB-500L sulla batteria I-HAWK, sgancio in cabrata, designazione dal «Sova» in coda).
+# Formato: data/armi/FORMATO.md. Fonti: dossier 03 §2.8 e §8.1; dossier 16 §2.2, §2.7 e §9.4; dossier 17 §8.5;
+# docs/02_concept_torretta_ottica.md §5. Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico.
+# Controllo: python3 -I tools/armi/traiettorie.py (casi 1–4 del dossier 17 §8.5, sgancio guidato del concept §5).
+
+nome = "KAB-500L"
+tipo = "bomba_guidata"
+massa_kg = 525.0                 # 525 kg `[ENW-KAB500L]`, 534 kg `[AC-KAB500L]` [M]; 525 come nel dossier 17 §8.5
+massa_vuota_kg = 525.0           # niente motore
+diametro_m = 0.40                # 400 mm [M] (dossier 03 §2.8)
+lunghezza_m = 3.05               # [M]; impennaggi fissi di 0,75 m
+
+# Resistenza: le stesse ipotesi del dossier 17 §8.5 [B]: Cd 0,30 sotto Mach 0,7, sale fino a 0,55 a Mach 1,0. Oltre
+# Mach 1 la bomba non ci arriva (950 km/h = Mach 0,78 al suolo): valori di riempimento, STIMA [B].
+cd_mach = [0.0, 0.7, 1.0, 1.2, 2.0]
+cd = [0.30, 0.30, 0.55, 0.55, 0.45]
+
+# niente [[fasi]]: nessun motore
+
+[guida]
+tipo = "laser"
+# Il motore ha solo la navigazione proporzionale. N' = 3 STIMA [B] (dossier 03 §8.1: N 3–4 per i missili; le bombe
+# laser dell'epoca usavano leggi più rozze, la differenza al giocatore non si vede).
+navigazione = 3.0
+# Alette canard di una bomba da 500 kg: STIMA [B] 4 g, compresa la compensazione della gravità. Basta per correggere
+# ±200 m di errore di sgancio negli ultimi 12 s (controllo dello strumento).
+g_max = 4.0
+# 24N1: campo 2°, angolo massimo 30° (dossier 03 §8.1) [M]; per il 27N stesso valore, STIMA [B]. Il motore misura il
+# cono dalla velocità della bomba: all'accensione del laser (12 s prima dell'impatto, concept §5) la macchia è a
+# 15–20° sotto la traiettoria.
+cercatore_cono_deg = 30.0
+ritardo_guida_s = 1.0            # STIMA [B]: separazione dalla baia (dossier 17 §1.4) e armamento delle alette
+# Portate: STIMA [B] dal dossier 17 §8.5. La minima esclude gli sganci troppo vicini (aereo nelle schegge); la massima
+# è il caso 4 (livellato da 5 km a 950 km/h: 7,57 km) arrotondato.
+portata_min_m = 1500.0
+portata_max_m = 8000.0
+# Dossier 03 §2.8: sgancio da 0,5–5 km [M]. Quella minima vale per il volo livellato; la cabrata della slice sgancia a
+# ~261 m (dossier 17 §8.5 caso 2, apice 649 m). Qui 200 m, STIMA [B]: nega il livellato a 120 m (caso 1, impatto a
+# 11° con l'aereo a 43 m sopra il punto) e permette la cabrata.
+quota_min_m = 200.0
+quota_max_m = 5000.0             # [M] dossier 03 §2.8
+tempo_volo_max_s = 60.0          # STIMA [B]: la caduta più lunga in campo è ~41 s (cabrata a 45°, dossier 17 §8.5 c.3b)
+
+[testata]
+# Testata in conflitto tra le fonti (dossier 03 §2.8): 450 kg con circa metà esplosivo, oppure 360 kg [B]. Per lo
+# scoppio vale il TNT equivalente W_aria del dossier 16 §2.2: C 200 kg, involucro 250 kg, RE 1,1, correzione di Fisher
+# → 159 kg [B]. È l'estremo basso del campo 159–324 kg: la slice è tarata su questo (dossier 16 §9.4 e §9.5 caso 4).
+tipo = "scoppio"
+massa_esplosivo_kg = 159.0
+spoletta = "impatto"             # istantanea sui bersagli molli della batteria (dossier 16 §9.4) [B]
+raggio_spoletta_m = 0.0
+
+fonti = ["dossier 03 §2.8", "dossier 03 §8.1", "dossier 16 §2.2", "dossier 16 §9.4", "dossier 17 §8.5",
+         "docs/02_concept_torretta_ottica.md §5", "[ENW-KAB500L]", "[AC-KAB500L]"]

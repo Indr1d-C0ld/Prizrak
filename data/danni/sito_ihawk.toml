@@ -1,0 +1,81 @@
+# Vulnerabilità degli elementi della batteria I-HAWK (data/siti/batteria_ihawk.toml) per ruolo, in funzione della
+# distanza dal punto d'impatto. Formato: data/armi/FORMATO.md. Fonti: dossier 16 §2.4, §2.6, §2.7, §3.1, §3.2, §5.4 e
+# §9.4; dossier 04 §2.3. Tutto STIMA [B]: per HAWK e mezzi NATO non ci sono dati aperti di vulnerabilità (dossier 16
+# §11, lacuna 8). Controllo: python3 -I tools/armi/traiettorie.py.
+#
+# p_distruzione: fuori uso (relitto, incendio, F-kill: il pezzo non serve più alla batteria finché non è sostituito).
+# p_danno: almeno un danno, distruzione compresa. Per i radar vuol dire «degradato»: portata −20–50% (dossier 16 §5.4).
+#
+# Tarate per la KAB-500L con spoletta a impatto: W_aria = 159 kg TNT (data/armi/kab500l.toml), scoppio al suolo.
+# Per altre cariche le distanze andrebbero scalate con W^(1/3) (Hopkinson, dossier 16 §2.3): il motore non lo fa.
+# Come sono fatte (formule in tools/armi/README.md):
+# - fuori uso: soffio con Kingery-Bulmash (dossier 16 §2.4) sulle soglie di danno grave del §2.6: antenne 35–70 kPa
+#   → 50% a 21–31 m; shelter 70–140 kPa → 15–21 m; mezzi 100–200 kPa → 13–17 m; più incendio per generatori e
+#   lanciatori (gasolio e motori dei missili presi dalle schegge, §3.2);
+# - danno: soffio lieve del §2.6 (antenne 10–20 kPa, shelter 20–35, mezzi 35–70) combinato con le schegge della
+#   KAB (Mott e Gurney, §2.7: ~1300/R² schegge oltre 10 g per m², cioè 0,5 a 50 m) su un'area esposta per ruolo e una
+#   probabilità che un colpo rompa qualcosa che serve: P = 1 − exp(−n·A·k).
+# I terrapieni non hanno tabella: non si rompono.
+
+nome = "Batteria I-HAWK"
+
+# PAR AN/MPQ-50: riflettore di 1,6 × 6,7 m su carrello, il bersaglio più largo (A·k ≈ 4,5 m², STIMA)
+[ruoli.par]
+[[ruoli.par.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 1.0, 0.95, 0.85, 0.60, 0.40, 0.15, 0.05, 0.02, 0.0, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.92, 0.64, 0.44, 0.23, 0.12, 0.0]
+
+# CWAR AN/MPQ-55: due antenne più piccole (A·k ≈ 1,8 m²)
+[ruoli.cwar]
+[[ruoli.cwar.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 1.0, 0.95, 0.85, 0.60, 0.40, 0.15, 0.05, 0.02, 0.0, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.97, 0.85, 0.48, 0.25, 0.12, 0.06, 0.0]
+
+# HPI AN/MPQ-57: parabole di trasmissione e ricezione su carrello (A·k ≈ 2,4 m²). È il bersaglio della missione:
+# senza HPI la sua sezione non ingaggia (dossier 04 §2.3, dossier 16 §3.1)
+[ruoli.hpi]
+[[ruoli.hpi.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 1.0, 0.95, 0.85, 0.60, 0.40, 0.15, 0.05, 0.02, 0.0, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.98, 0.88, 0.52, 0.30, 0.14, 0.07, 0.0]
+
+# BCC con l'ICC: shelter elettronico in alluminio (A·k ≈ 3,6 m²); con lui la batteria perde il comando, non il tiro
+# delle sezioni (STIMA, dossier 04 §2.3)
+[ruoli.bcc]
+[[ruoli.bcc.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 1.0, 0.85, 0.50, 0.30, 0.15, 0.06, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.95, 0.84, 0.56, 0.37, 0.19, 0.10, 0.0]
+
+# Generatore diesel su rimorchio (A·k ≈ 1,6 m²). Fuori uso anche per incendio: 5–15% per scheggia veloce sul gasolio
+# (dossier 16 §3.2); è la colonna di fumo nero del dossier 16 §9.4. Fermo il generatore, si spengono i radar che
+# alimenta (lo decide il motore)
+[ruoli.generatore]
+[[ruoli.generatore.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 1.0, 0.85, 0.65, 0.55, 0.42, 0.28, 0.20, 0.06, 0.02, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.90, 0.75, 0.40, 0.20, 0.09, 0.04, 0.0]
+
+# Lanciatore M192 con 3 missili (A·k ≈ 1,2 m²: il terrapieno ne copre metà, STIMA). Fuori uso anche se una scheggia
+# accende il motore di un missile, che brucia sulla rampa (dossier 16 §3.2)
+[ruoli.lanciatore]
+[[ruoli.lanciatore.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 0.95, 0.80, 0.60, 0.42, 0.30, 0.18, 0.12, 0.06, 0.03, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 0.95, 0.90, 0.70, 0.55, 0.30, 0.18, 0.08, 0.03, 0.0]
+
+# Camion M35 (A ≈ 10 m², k ≈ 0,2: dossier 16 §2.7, «un camion a 100 m prende 1–2 schegge»)
+[ruoli.camion]
+[[ruoli.camion.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 0.95, 0.65, 0.40, 0.28, 0.20, 0.12, 0.08, 0.03, 0.0, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 0.95, 0.80, 0.64, 0.40, 0.23, 0.11, 0.05, 0.0]

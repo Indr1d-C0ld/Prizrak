@@ -353,7 +353,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
         ruotato.assign(nv, 0);
         for (std::size_t k = 0; k < m.parti.size(); ++k) {
             const auto& pt = m.parti[k];
-            double ang = pt.giri_min > 0 ? std::fmod(tempo * pt.giri_min * 6.0 + ist.x * 0.01, 360.0)
+            double ang = pt.giri_min > 0 ? std::fmod((ist.relitto ? 0.0 : tempo * pt.giri_min * 6.0) + ist.x * 0.01, 360.0)
                                          : (k < ist.angoli.size() ? ist.angoli[k] : 0.0);
             ang *= G;
             V3 a{pt.asse[0], pt.asse[1], pt.asse[2]};
@@ -371,6 +371,11 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
         }
         const double p = ist.prua * G;
         const V3 avanti{std::sin(p), std::cos(p), 0.0}, destra{std::cos(p), -std::sin(p), 0.0}, su{0, 0, 1};
+        if (ist.relitto)   // il relitto: alto la metà e piegato su un fianco
+            for (auto& v : loc) {
+                v.z *= 0.45;
+                v.z += 0.12 * v.y;
+            }
         for (std::size_t i = 0; i < nv; ++i) mondo[i] = centro + avanti * loc[i].x + destra * loc[i].y + su * loc[i].z;
 
         for (std::size_t fi = 0; fi < m.facce.size(); ++fi) {
@@ -395,6 +400,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                 V3 h = il_.sole + verso;
                 h = h * (1.0 / std::max(norma(h), 1e-9));
                 if (punto(n, h) > 0.985) lv += 5.0;
+                if (ist.relitto) lv *= 0.35;   // bruciato
                 colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), colore);
             }
             colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
@@ -441,6 +447,67 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+void ResaTerreno::disegna_particelle(Tela& tela, const Camera& cam, const std::vector<Particella>& particelle) const {
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale();
+    struct Da {
+        const Particella* p;
+        V3 q;
+    };
+    std::vector<Da> ordine;
+    ordine.reserve(particelle.size());
+    for (const auto& p : particelle) {
+        const V3 q = cam.in_camera({p.x, p.y, p.z});
+        if (q.z > VICINO && q.z < il_.visibilita) ordine.push_back({&p, q});
+    }
+    std::sort(ordine.begin(), ordine.end(), [](const Da& a, const Da& b) { return a.q.z > b.q.z; });
+    for (const auto& [p, q] : ordine) {
+        const double fr = std::clamp(p->t / p->durata, 0.0, 1.0);
+        const double raggio = p->r0 + (p->r1 - p->r0) * std::sqrt(fr);
+        // colore lungo la rampa del fuoco (0 bianco … 11 fumo scuro … 15 fumo chiaro) e copertura del retino
+        int gradino = 0;
+        double copertura = p->densita;
+        switch (p->tipo) {
+            case TipoParticella::fuoco:
+                gradino = std::min(static_cast<int>(fr * 13.0), 12);
+                copertura = fr < 0.7 ? 1.0 : (1.0 - fr) / 0.3;
+                break;
+            case TipoParticella::fumo:
+                gradino = 12 + std::min(static_cast<int>(fr * 3.0), 2);
+                copertura = p->densita * (1.0 - fr);
+                break;
+            case TipoParticella::scia:   // fumo bianco al sole, poi grigio
+                gradino = fr < 0.4 ? 0 : 15;
+                copertura = p->densita * (1.0 - fr);
+                break;
+            case TipoParticella::fiamma:
+                gradino = 1;
+                copertura = 1.0;
+                break;
+        }
+        const std::uint8_t colore =
+            nebbia_(std::clamp(static_cast<int>(q.z / il_.visibilita * 15.0), 0, 15), static_cast<std::uint8_t>(blocco::FUOCO + gradino));
+        const double sx = cam.cx() + f * q.x / q.z, sy = cam.cy() - f * q.y / q.z;
+        // un raggio minimo: da lontano fiamma e scia restano un punto, come a occhio
+        const double rp = std::max(raggio * f / q.z, p->tipo == TipoParticella::fiamma ? 1.5 : p->tipo == TipoParticella::scia ? 0.9 : 0.6);
+        const float iw = static_cast<float>(1.0 / q.z);
+        const int x0 = std::max(static_cast<int>(std::floor(sx - rp)), vv.x), x1 = std::min(static_cast<int>(std::ceil(sx + rp)), vv.x + vv.w);
+        const int y0 = std::max(static_cast<int>(std::floor(sy - rp)), vv.y), y1 = std::min(static_cast<int>(std::ceil(sy + rp)), vv.y + vv.h);
+        for (int py = y0; py < y1; ++py) {
+            std::uint8_t* riga = tela.riga(py);
+            const float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+            for (int px = x0; px < x1; ++px) {
+                if (zr[px] >= iw) continue;   // coperto dal terreno o da un modello
+                const double d = std::hypot(px + 0.5 - sx, py + 0.5 - sy) / rp;
+                if (d > 1.0) continue;
+                const double c = copertura * std::min(1.0, 1.6 * (1.0 - d));
+                if (c * 16.0 > BAYER4[py & 3][px & 3] + 0.5) riga[px] = colore;
             }
         }
     }

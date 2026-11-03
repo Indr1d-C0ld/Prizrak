@@ -1,0 +1,59 @@
+# MIM-23B, il missile della batteria I-HAWK PIP II (3 per lanciatore M192, 6 lanciatori per batteria). Semiattivo a
+# onda continua: vola in navigazione proporzionale sull'eco dell'HPI che illumina il bersaglio fino all'impatto.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 04 §2.1, §2.3 e §2.13; dossier 06 §7.1, §7.2 e §7.5; dossier 16 §2.2
+# e §2.12. Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico.
+# Controllo: python3 -I tools/armi/traiettorie.py (40 km in ~55 s, Mach 2,5, quote e portate del dossier 04).
+
+nome = "MIM-23B"
+tipo = "missile"
+massa_kg = 635.0                 # [M] `[DS-M23]` (dossier 04 §2.3)
+# Massa a motore esaurito: non trovata. STIMA [B]: 272 kg di propellente (frazione 0,43, alta ma non assurda per un
+# SAM monostadio a due spinte), che con l'impulso delle fasi sotto dà un impulso specifico di 245 s.
+massa_vuota_kg = 363.0
+diametro_m = 0.37                # 370 mm [M] `[DS-M23]`
+lunghezza_m = 5.03               # [M] `[DS-M23]`
+
+# Resistenza sull'area del corpo: forma tipica (picco transonico, discesa supersonica), ma valori TARATI, non stimati
+# dall'aerodinamica [B]: sono quelli che danno i 40 km in ~55 s del dossier 04 §2.13. Con Cd supersonici «da manuale»
+# (0,3–0,4) il missile, spento il motore, perde ~400 m/s in 30 s e ci mette 65–70 s (tools/armi/README.md).
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.30, 0.32, 0.45, 0.30, 0.19, 0.16]
+
+# Motore a doppia spinta (M112): spinta forte, poi mantenimento, poi planata (dossier 04 §2.3) [M]. Durate: 5 s + 21 s,
+# la ripartizione comunemente citata per l'M112, non verificata [B]; la scia resta visibile per tutto il mantenimento
+# (dossier 16 §7.2 e §10.2: 20–60 s). Spinte: STIMA [B], tarate su Mach 2,5 a fine spinta forte (2,6 col bersaglio
+# in quota) e sui 55 s. Il motore del gioco fa calare la massa in modo lineare su tutta la combustione.
+[[fasi]]
+durata_s = 5.0
+spinta_n = 95000.0
+
+[[fasi]]
+durata_s = 21.0
+spinta_n = 8500.0
+
+[guida]
+tipo = "sar"
+navigazione = 4.0                # dossier 06 §7.1: N' = 3–5 [A] per la legge; 4 STIMA [B]
+g_max = 15.0                     # 15 g `[WP-HAWK]` [M] nel dossier 06 §7.1; il dossier 04 §2.3 non lo trova
+cercatore_cono_deg = 45.0        # STIMA [B]: limite del giunto del cercatore
+ritardo_guida_s = 1.0            # STIMA [B]: la spinta forte stacca il missile dal lanciatore, poi guida
+# Dossier 04 §2.3 [M]: 1,5–40 km in quota, 2,5–20 km a bassa quota; quota 60 m–17,7 km. Il formato ha una sola
+# coppia di portate: a bassa quota il limite viene dall'orizzonte dell'HPI e dalla resistenza, non da qui.
+portata_min_m = 1500.0
+portata_max_m = 40000.0
+quota_min_m = 60.0
+quota_max_m = 17700.0
+# STIMA [B]: l'incontro più lungo controllato (17,7 km di quota) sta sotto i 60 s; oltre, autodistruzione
+tempo_volo_max_s = 80.0
+
+[testata]
+# 74 kg a scoppio-frammentazione [M] (dossier 04 §2.3). TNT equivalente per lo scoppio, CALCOLO del dossier 16 §2.2
+# con ipotesi [B]: esplosivo C ≈ 36 kg, corpo M ≈ 38 kg, Fisher 0,73, RE 1,1 → ~30 kg. In quota uccidono le schegge
+# (dossier 16 §2.3): la letalità contro il Prizrak sta in data/danni/prizrak.toml, non in questa massa.
+tipo = "frammentazione"
+massa_esplosivo_kg = 30.0
+spoletta = "prossimita"          # di prossimità radar e a impatto [M]
+raggio_spoletta_m = 15.0         # dossier 06 §7.5: 10–20 m per SAM medi, STIMA [B]
+
+fonti = ["dossier 04 §2.1", "dossier 04 §2.3", "dossier 04 §2.13", "dossier 06 §7.1", "dossier 06 §7.2",
+         "dossier 06 §7.5", "dossier 16 §2.2", "dossier 16 §2.12", "[DS-M23]", "[WP-HAWK]", "[VA16-2]", "[GS-HAWKS]"]

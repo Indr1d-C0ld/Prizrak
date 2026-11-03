@@ -44,6 +44,7 @@ struct Istanza {
     double x = 0, y = 0, z = 0;   // origine del modello (al suolo)
     double prua = 0;              // gradi dal nord, senso orario (l'asse x del modello verso la prua)
     std::vector<double> angoli;   // gradi, uno per parte (le parti a giri continui li calcolano dal tempo)
+    bool relitto = false;         // distrutto: schiacciato, inclinato, annerito, antenne ferme
 };
 
 }  // namespace prizrak

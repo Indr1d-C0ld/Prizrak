@@ -1,6 +1,8 @@
 # Capitolo 2 — Il cockpit
 
-*Stato: concept (30/10/2026). Le figure sono le tavole della guida di stile; il gioco non esiste ancora.*
+*Stato: nel gioco le sette viste, gli strumenti mossi dal modello di volo, HUD, MFD della carta e della torretta,
+SPO-15 e firma (nodo 5 del motore, 3/11/2026, §2.8); concept l'ingrandimento delle zone, i tasti degli MFD col mouse,
+le altre pagine, la notte e i comandi delle console. Le figure sono le tavole della guida di stile.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -17,6 +19,7 @@ sulle console e si guarda quando c'è tempo.
 | F7 | **Pannello completo**: lo sguardo in basso | motori, carburante, armamento, carrello, strumenti di riserva |
 | F8 | **Console sinistra** | manette, avviamento, pompe, contromisure, luci, radio |
 | F9 | **Console destra** | navigazione, radar, guerra elettronica, IFF, sensori, elettrico, ossigeno |
+| F11 | *Banco di prova della torretta* (non è una vista del cockpit) | provare i comandi e leggere la diagnostica dei dispositivi |
 
 *Figure: `tavole/03_cockpit_giorno.png`, `tavole/04_cockpit_notte.png`, `tavole/cockpit/` (F7, F8, F9 di giorno e di
 notte), `tavole/telaio/t2_viste.png` (tutte le viste in scala).*
@@ -103,3 +106,29 @@ L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, b
 Il cockpit è illuminato a luce ultravioletta: pannelli quasi neri, scritte e scale fluorescenti verde-giallo. Display
 e spie si attenuano; l'HUD si regola. La luce rossa diffusa (console sinistra, LUCI) aiuta a leggere ma rovina la
 visione notturna: usatela poco.
+
+## 2.8 Che cosa funziona oggi
+
+*Nodo 5 del motore (3/11/2026).* Ogni vista disegna prima il mondo nella sua zona, poi il cockpit sopra, poi le zone
+che cambiano a ogni fotogramma.
+
+| Vista | Il mondo | Che cosa si muove |
+|---|---|---|
+| F1 frontale | sotto il tettuccio, 64° di campo | HUD; MFD sinistro sulla pagina CART (§6.7), MFD destro sull'immagine della torretta (capitolo 7); SPO-15 e indicatore di firma (capitolo 6); strumenti di volo, palpebra con l'Ekran e il carburante |
+| F2 alta | 640 × 420, lo sguardo un po' più in basso perché l'asse cada al centro dell'HUD | HUD; striscia con SPO-15, Ekran, velocità, quota, carburante e arma |
+| F3 carta | — | la carta di controllo a pieno schermo (§6.7), la striscia |
+| F6 sensore | — | l'immagine della torretta a pieno schermo con il brandeggio e gli angoli; la striscia |
+| F7 pannello completo | la striscia sopra la palpebra | la fila principale come in F1, motori (giri, temperatura dei gas, idraulica), carburante, selettore delle stazioni con le KAB rimaste e quello delle baie, strumenti di riserva |
+| F8 e F9 console | fuori dal fianco, 75° di lato e 25° in basso | le console sono ancora ferme: i loro comandi arriveranno col resto dei sistemi |
+
+- **Il mouse a sfera** (tasto sinistro tenuto) afferra l'immagine della torretta dove la vista la mostra: l'MFD destro
+  in F1 e F7, lo schermo intero in F6.
+- **Le pagine degli MFD** sono fisse: CART a sinistra, TV a destra. I tasti si vedono ma non si premono ancora.
+- **Gli strumenti** vengono dal modello di volo: velocità indicata, Mach, quota, radioaltimetro, variometro, assetto,
+  fattore di carico, giri e manette (i due motori hanno lo stesso comando), carburante (ripartito sui serbatoi),
+  ora di bordo (la missione di prova parte alle 14). Temperatura dei gas e idraulica sono stime dai giri e dai danni.
+- **Le spie** della palpebra: PERICOLO con l'aggancio di un illuminatore, con danni gravi o abbattuti; ATTENZIONE con
+  un danno, col laser in raffreddamento, al limite di g o d'incidenza, con la torretta mascherata dalle baie.
+- **Contromisure** (PPR 24, PPI 18) e **luci** sono disegnate ma non si usano ancora. Di notte e l'ingrandimento
+  delle zone (§2.2) arriveranno più avanti.
+

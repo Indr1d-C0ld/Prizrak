@@ -1,0 +1,106 @@
+#pragma once
+// Il cockpit del Prizrak (docs/03_telaio_cockpit.md, data/cockpit/prizrak.toml): pannelli, strumenti e comandi
+// disegnati sulla tela come nelle tavole 3, F7, F8 e F9 (tools/stile/tavola3_cockpit.py, pannelli.py) e C4
+// (concept_torretta.py), per ogni vista dello schermo.
+//
+// Ordine di disegno di un fotogramma:
+//   1. la scena disegna la zona «mondo» (o chiama disegna_fuori, il fuori di ripiego delle tavole);
+//   2. Cockpit::disegna: tettuccio sopra il mondo, palpebra, pannelli, strumenti, cornici e tasti degli MFD;
+//   3. la scena disegna le zone dinamiche, i rettangoli di zone_dinamiche(): l'HUD, l'interno degli MFD, SPO-15 e
+//      firma, l'immagine del sensore, la carta.
+// Cockpit::disegna non scrive mai dentro le zone dinamiche. Il colore è sempre un indice dei blocchi del cockpit: di
+// notte la scena carica palette_notte_cockpit.pal e il disegno resta lo stesso (docs/03 §6).
+
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "grafica/caratteri.hpp"
+#include "grafica/palette.hpp"
+#include "grafica/tela.hpp"
+
+namespace prizrak {
+
+// Lo stato degli strumenti in un fotogramma (unità sovietiche: km/h, metri)
+struct StrumentiVolo {
+    double velocita_kmh = 0.0, mach = 0.0, quota_m = 0.0, quota_radar_m = 0.0, variometro_ms = 0.0;
+    double prua_deg = 0.0, beccheggio_deg = 0.0, rollio_deg = 0.0, nz = 1.0, alfa_deg = 0.0;
+    double giri[2] = {0.0, 0.0};          // % per motore
+    double temperatura_gas[2] = {0.0, 0.0};
+    bool postbruciatore[2] = {false, false};
+    double carburante_kg = 0.0, carburante_massimo_kg = 9300.0;
+    bool carrello_giu = false, baie_aperte[2] = {false, false}, torretta_fuori = false;
+    int armi_rimaste[4] = {0, 0, 0, 0};   // B1, B2, L1, L2
+    int arma_scelta = 0;                  // 0–3
+    std::string ekran;                    // testo della striscia dei guasti (vuoto: nessuno)
+    bool spia_pericolo = false, spia_attenzione = false;
+    double ore = 22.0, minuti = 30.0;     // orologio di bordo
+    bool notte = false;
+
+    // --- aggiunti col cockpit (nodo 5) ---
+    double manetta[2] = {0.0, 0.0};       // 0 = MIN, 1 = MAX; col postbruciatore la manetta va su PC (F8)
+    double idraulica_bar[2] = {0.0, 0.0};
+    double serbatoi_kg[5] = {0, 0, 0, 0, 0};   // T0, T1, T2, T3, ALI; tutti 0: il totale ripartito sulle capacità
+    bool baricentro_ok = true;            // spia BARIC. (sequenza automatica dei serbatoi)
+    bool carrello_in_moto = false;        // spie rosse del carrello
+    int baie_modo = 0;                    // selettore delle baie: 0 AUT, 1 APR, 2 CHI
+    bool armamento_inserito = false;      // coperchio rosso aperto e levetta su
+    std::string arma_nome;                // arma della stazione scelta («KAB-500L»), per le strisce
+    int ppr = 0, ppi = 0;                 // cartucce di chaff (PPR) e di bengala (PPI)
+    int mfd_acceso[2] = {0, 2};           // tasto in alto acceso negli MFD sinistro e destro (la pagina); −1 nessuno
+    int sensore_acceso = 0;               // tasto in alto acceso nella vista sensore (F6)
+    std::string campo_torretta = "×3,5";  // etichetta del secondo tasto della vista sensore
+    // SPO-15 nelle strisce delle viste alta, sensore e carta (nel frontale lo disegna la scena)
+    bool spo_contatto = false, spo_aggancio = false;
+    double spo_rilevamento_deg = 0.0;     // rispetto alla prua, positivo a destra
+    std::string spo_tipo;                 // sigla del tipo («MED»)
+};
+
+class Cockpit {
+public:
+    explicit Cockpit(const std::string& cartella_dati);   // lancia std::runtime_error
+
+    std::vector<std::string> viste() const;                // id delle viste del telaio
+    std::string tasto(std::string_view vista) const;       // «F1», «F7», …
+    // Rettangolo di una zona di una vista («frontale», «mondo»); {0,0,0,0} se manca
+    Rettangolo zona(std::string_view vista, std::string_view zona) const;
+
+    // Disegna la vista: pannelli, strumenti, cornici degli MFD e dell'HUD. Le zone «mondo», «hud», l'interno degli
+    // MFD e «minacce» restano alla scena, che le disegna prima (mondo) o dopo (il resto).
+    void disegna(Tela& t, std::string_view vista, const StrumentiVolo& s) const;
+
+    // Una zona dinamica: cosa ci va («hud», «mfd_s», «mfd_d», «spo15», «firma», «immagine», «carta») e dove
+    struct ZonaDinamica {
+        std::string id;
+        Rettangolo r;
+    };
+    // I rettangoli che disegna lascia alla scena, nella vista indicata
+    std::vector<ZonaDinamica> zone_dinamiche(std::string_view vista) const;
+    // Il rettangolo di una zona dinamica («mfd_s» è lo schermo tra le righe delle etichette dei tasti, «minacce» il
+    // riquadro che contiene «spo15» e «firma»); {0,0,0,0} se nella vista non c'è
+    Rettangolo interno(std::string_view vista, std::string_view zona) const;
+
+    // Il fuori di ripiego nella zona «mondo»: cielo, colline e campi della tavola 3 con prua, assetto e quota radar,
+    // il fianco in virata della tavola F8/F9 nelle console; di notte terreno al livello di luce 3 e stelle. Per le
+    // istantanee e per le viste che la scena non rende ancora.
+    void disegna_fuori(Tela& t, std::string_view vista, const StrumentiVolo& s) const;
+
+private:
+    struct Zona {
+        std::string id;
+        Rettangolo r;
+        std::string descrizione;
+    };
+    struct Vista {
+        std::string id, nome, tasto;
+        std::vector<Zona> zone;
+    };
+    const Vista* vista(std::string_view id) const;
+
+    std::vector<Vista> viste_;
+    Carattere b7_, b10_, cifre5_, fosforo_;
+    Colormap luce_, nebbia_giorno_, nebbia_notte_;
+};
+
+}  // namespace prizrak

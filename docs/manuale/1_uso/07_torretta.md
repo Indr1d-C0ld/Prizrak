@@ -62,6 +62,12 @@ Conseguenze pratiche:
 | Registratore | `R` | tasto dell'MFD | — |
 | Autopilota d'attacco | `Ctrl+A` | — | tasto 2 |
 
+*Nel gioco oggi (nodo 5):* `T` torretta, tastierino e mouse per la linea di mira, `Z` e `+`/`−` del tastierino per il
+campo, `A` per asservire; il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
+tastierino (telemetro e `Maiusc+L` non ci sono ancora), col ciclo di 40 s accesi e 60 s di raffreddamento descritto al
+capitolo 9. Lasciato il comando, la torretta resta stabilizzata sul punto del terreno anche quando, sorvolato il
+bersaglio, deve guardare dietro (elevazione oltre −90°).
+
 L'**autopilota d'attacco** tiene l'aereo sulla soluzione di sgancio mentre lavorate sulla torretta. Non schiva le
 minacce: l'SPO-15 resta compito vostro.
 
@@ -112,7 +118,7 @@ assegnano anche:
 - gli assi del mini-stick di una manetta o della levetta di un mini pad;
 - una mappa propria al tastierino USB, se il sistema lo distingue da quello della tastiera.
 
-Per scoprire l'indice di un asse e se il tastierino viene distinto, aprite il banco di prova (F1): la diagnostica lo
+Per scoprire l'indice di un asse e se il tastierino viene distinto, aprite il banco di prova (F11): la diagnostica lo
 mostra. Nella pagina delle opzioni ci sarà anche una prova del comando, per regolare zona morta, curva e velocità
 guardando l'immagine.
 

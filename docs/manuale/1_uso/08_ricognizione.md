@@ -60,7 +60,7 @@ Leggete sempre **fonte, data e qualità** di ogni informazione. Un satellite di 
 sito undici giorni fa: i mezzi mobili possono essersi spostati, una difesa può essere arrivata, un'esca può
 aspettarvi. Lo schizzo di un agente è fresco ma può essere sbagliato.
 
-In volo il fascicolo si apre sull'MFD (`B`). Nella vista sensore a pieno schermo, `Maiusc+B` lo affianca all'immagine
+In volo il fascicolo si apre sull'MFD (`F`; `B` è delle baie, capitolo 9). Nella vista sensore a pieno schermo, `Maiusc+F` lo affianca all'immagine
 della torretta; il tasto LAMPO alterna le due immagini. Ruotatelo sulla vostra direzione d'arrivo.
 
 ## 8.5 Riconoscere il bersaglio

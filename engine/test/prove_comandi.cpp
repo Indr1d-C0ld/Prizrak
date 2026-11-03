@@ -30,6 +30,18 @@ TEST_CASE("comandi: il file distribuito coincide con i predefiniti") {
     CHECK(f.brandeggio.rampa_fine == p.brandeggio.rampa_fine);
     REQUIRE(f.joystick.size() == 1);
     CHECK(f.joystick[0].cappello == 0);
+    // le viste del cockpit sui loro tasti (telaio, data/cockpit/prizrak.toml), il banco su F11; armi su B, L, Spazio
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F1) == Azione::vista_frontale);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F2) == Azione::vista_alta);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F3) == Azione::vista_carta);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F6) == Azione::vista_sensore);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F7) == Azione::vista_pannello);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F8) == Azione::vista_console_sinistra);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F9) == Azione::vista_console_destra);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F11) == Azione::vista_banco);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_B) == Azione::baie);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_L) == Azione::laser);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_SPACE) == Azione::sgancio);
 }
 
 TEST_CASE("comandi: il tastierino per posizione, la tastiera dedicata prima della comune") {

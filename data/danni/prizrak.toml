@@ -1,0 +1,24 @@
+# Vulnerabilità del Prizrak in volo: probabilità di distruzione e di danno in funzione della distanza di passaggio
+# (per il motore: la distanza a cui scoppia la testata). Formato: data/armi/FORMATO.md. Fonti: dossier 06 §7.5; dossier
+# 16 §2.7, §2.12, §3.5 e §4.7. Tutto STIMA [B]: per la vulnerabilità degli aerei non ci sono dati aperti (dossier 16
+# §11, lacuna 8). Controllo: python3 -I tools/armi/traiettorie.py.
+#
+# p_distruzione: l'aereo cade (K-kill, subito o dopo una catena di danni, dossier 16 §4).
+# p_danno: almeno un danno, distruzione compresa (quindi p_danno ≥ p_distruzione). Il danno che non abbatte, per ora,
+# peggiora firma e manovra: fori nel RAM, perdite di carburante, un pannello sollevato che moltiplica la RCS per 10–1000
+# in un settore (dossier 16 §3.5, §4.7 caso 3).
+
+nome = "Prizrak"
+
+# Contro la testata a frammentazione del MIM-23B (74 kg, ~30 kg TNT equivalente).
+# Distruzione: la legge del dossier 06 §7.5, P = 2^(−(m/r_50)²), con r_50 = 15 m: l'estremo alto dei 10–15 m indicati
+# per l'HAWK [B]. Scelto alto perché la spoletta del motore scoppia al primo ingresso nel raggio di 15 m, cioè a
+# 11–15 m anche quando il missile passerebbe più vicino: con r_50 = 15 m un missile vale circa 0,6 e «Ripple Two»
+# circa 0,85, vicino alle Pk dichiarate di 0,7–0,9 (dossier 06 §7.5, taratura).
+# Danno: stessa legge con 40 m, STIMA [B]: a 50–70 m uno scoppio di questa classe fora ancora il rivestimento e qualche
+# serbatoio (dossier 16 §4.7 caso 3, Patriot a 70 m: 20–30 fori). Oltre i 15 m serve solo se la spoletta cambia.
+[[contro]]
+testata = "frammentazione"
+distanza_m = [0.0, 5.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0]
+p_distruzione = [1.0, 0.93, 0.74, 0.64, 0.50, 0.29, 0.15, 0.06, 0.01, 0.0, 0.0, 0.0]
+p_danno = [1.0, 0.99, 0.96, 0.94, 0.92, 0.87, 0.80, 0.68, 0.50, 0.34, 0.09, 0.01]

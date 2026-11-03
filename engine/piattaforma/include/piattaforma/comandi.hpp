@@ -19,10 +19,12 @@ enum class Azione {
     brandeggio_su, brandeggio_giu, brandeggio_sinistra, brandeggio_destra,
     brandeggio_su_sinistra, brandeggio_su_destra, brandeggio_giu_sinistra, brandeggio_giu_destra,
     lento, campo_stretto, campo_largo, campo_ciclo, asservire,
-    aggancio, laser, canale, scatto, torretta,   // nel banco solo mostrati: arrivano con la torretta completa
-    istantanea, uscita_schermo, esci, vista_banco, vista_volo,
+    aggancio, laser, canale, scatto, torretta,   // aggancio, canale e scatto per ora solo mostrati nella diagnostica
+    istantanea, uscita_schermo, esci, vista_banco, vista_frontale,
     cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro,
     manetta_piu, manetta_meno, postbruciatore, orizzonte, quota, riparti, vista_carta,
+    baie, sgancio,   // armi (nodo 5); il laser è «laser»
+    vista_alta, vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra,   // viste del cockpit
     quante
 };
 

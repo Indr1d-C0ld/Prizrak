@@ -91,8 +91,41 @@ TEST_CASE("volo: la torretta lasciata resta sul punto del terreno mentre l'aereo
     for (int i = 0; i < 180; ++i) v.passo(c, 1.0 / 60.0);   // tre secondi di volo, 700 m più avanti
     const auto g = v.punto_guardato();
     REQUIRE(g.has_value());
-    CHECK(std::hypot((*g)[0] - p[0], (*g)[1] - p[1]) < 60.0);
+    CHECK(std::hypot((*g)[0] - p[0], (*g)[1] - p[1]) < 5.0);   // il servo ha l'anticipo della linea di mira
     CHECK(!v.schiantato());
+}
+
+TEST_CASE("volo: le viste del cockpit si scelgono e si disegnano, gli strumenti vengono dal modello di volo") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.55, 800.0, 100.0);
+    CHECK(v.vista() == "frontale");
+    ComandiBanco c;
+    c.vista = "nessuna";   // un id che il telaio non ha: la vista resta
+    v.passo(c, 1.0 / 60.0);
+    CHECK(v.vista() == "frontale");
+    Tela t;
+    for (const auto& id : v.cockpit().viste()) {
+        CAPTURE(id);
+        c.vista = id;
+        v.passo(c, 1.0 / 60.0);
+        CHECK(v.vista() == id);
+        v.disegna(t, 0.5, {});
+        // nella zona «mondo» il terreno o il cielo, non il nero del fondo
+        const Rettangolo m = v.cockpit().zona(id, "mondo");
+        if (m.w > 0) CHECK(t.at(m.x + m.w / 2, m.y + 2) != blocco::NERI);
+        // il mouse a sfera afferra la torretta dove la vista la mostra
+        const Rettangolo a = v.area_torretta();
+        if (id == "frontale" || id == "basso") CHECK(a.w == 128);
+        if (id == "sensore") CHECK(a.w == 640);
+        if (id == "carta" || id == "alta") CHECK(a.w == 0);
+    }
+    const StrumentiVolo s = v.strumenti();
+    CHECK(s.velocita_kmh == doctest::Approx(v.aereo().velocita_indicata() * 3.6));
+    CHECK(s.quota_radar_m == doctest::Approx(v.aereo().stato().z - v.terreno().quota(v.aereo().stato().x, v.aereo().stato().y)));
+    CHECK(s.carburante_kg == doctest::Approx(v.aereo().carburante()));
+    CHECK(s.armi_rimaste[0] + s.armi_rimaste[1] == 2);
+    CHECK(s.arma_nome == "KAB-500L");
+    CHECK_FALSE(s.baie_aperte[0]);
 }
 
 TEST_CASE("volo: la scena intera è deterministica") {

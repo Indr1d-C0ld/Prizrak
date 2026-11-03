@@ -230,7 +230,7 @@ Radar::Stato& Radar::stato(int id) {
 
 bool Radar::traccia(int id) const {
     for (const auto& s : stati_)
-        if (s.id == id) return s.traccia;
+        if (s.id == id) return acceso_ && s.traccia;   // spento (o distrutto) non traccia
     return false;
 }
 

@@ -1,6 +1,7 @@
 #include "difesa.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <filesystem>
 #include <numbers>
@@ -79,7 +80,9 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
         acquisizione_max_s_ = (*c)["acquisizione_max_s"].value_or(acquisizione_max_s_);
         lancio_dopo_s_ = (*c)["lancio_dopo_aggancio_s"].value_or(lancio_dopo_s_);
         perdita_s_ = (*c)["perdita_s"].value_or(perdita_s_);
+        intervallo_lanci_s_ = (*c)["intervallo_lanci_s"].value_or(intervallo_lanci_s_);
     }
+    const int missili_per_lanciatore = sc["catena_ihawk"]["missili_per_lanciatore"].value_or(3);
     const auto* siti = sc["siti"].as_array();
     if (!siti) errore(scenario, "manca [[siti]]");
     for (const auto& n : *siti) {
@@ -105,7 +108,11 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
             ist.z = terreno_.quota(ist.x, ist.y);
             ist.prua = (*x)["prua"].value_or(0.0);
             ist.angoli.assign(ist.modello->parti.size(), 0.0);
-            Elemento el_{istanze_.size(), -1, (*x)["ruolo"].value_or(std::string{})};
+            ElementoSito el_;
+            el_.istanza = istanze_.size();
+            el_.ruolo = (*x)["ruolo"].value_or(std::string{});
+            el_.nome = (*x)["nome"].value_or(el_.ruolo);
+            if (el_.ruolo == "lanciatore") el_.missili = missili_per_lanciatore;
             if (const auto it = radar_per_ruolo.find(el_.ruolo); it != radar_per_ruolo.end()) {
                 const int id = static_cast<int>(radar_.size()) + 1;
                 radar_.push_back(std::make_unique<Radar>(DatiRadar::carica(dati + "/radar/" + it->second + ".toml"), id, ist.x,
@@ -116,8 +123,113 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
             elementi_.push_back(el_);
         }
     }
+    // ogni lanciatore appartiene alla sezione dell'HPI più vicino
+    for (auto& e : elementi_) {
+        if (e.ruolo != "lanciatore") continue;
+        double migliore = 1e18;
+        for (std::size_t k = 0; k < elementi_.size(); ++k) {
+            if (elementi_[k].ruolo != "hpi") continue;
+            const Istanza& a = istanze_[e.istanza];
+            const Istanza& b = istanze_[elementi_[k].istanza];
+            const double d = std::hypot(a.x - b.x, a.y - b.y);
+            if (d < migliore) {
+                migliore = d;
+                e.sezione = static_cast<int>(k);
+            }
+        }
+    }
     const std::string spo = dati + "/sensori/spo15.toml";
     if (std::filesystem::exists(spo)) beryoza_ = DatiBeryoza::carica(spo);
+    // missili e vulnerabilità (nodo 5): senza i file la batteria arriva solo a «pronta al lancio»
+    if (const std::string f = dati + "/armi/mim23b.toml"; std::filesystem::exists(f)) hawk_ = std::make_unique<DatiArma>(DatiArma::carica(f));
+    if (const std::string f = dati + "/danni/prizrak.toml"; std::filesystem::exists(f)) danni_prizrak_ = TabelleDanni::carica(f);
+    if (const std::string f = dati + "/danni/sito_ihawk.toml"; std::filesystem::exists(f)) danni_sito_ = TabelleDanni::carica(f);
+}
+
+bool DifesaAerea::fuori_uso(const std::string& ruolo) const {
+    bool c_e = false;
+    for (const auto& e : elementi_)
+        if (e.ruolo == ruolo) {
+            if (!e.distrutto) return false;
+            c_e = true;
+        }
+    return c_e;
+}
+
+void DifesaAerea::lancia(double t, const BersaglioRadar& p) {
+    // il primo lanciatore della sezione dell'HPI assegnato con missili e in condizione di tirare
+    int scelto = -1;
+    for (std::size_t k = 0; k < elementi_.size() && scelto < 0; ++k) {
+        const auto& e = elementi_[k];
+        if (e.ruolo == "lanciatore" && !e.distrutto && e.missili > 0 && e.sezione >= 0 && elementi_[static_cast<std::size_t>(e.sezione)].radar == hpi_)
+            scelto = static_cast<int>(k);
+    }
+    if (scelto < 0) return;
+    ElementoSito& e = elementi_[static_cast<std::size_t>(scelto)];
+    const Istanza& ist = istanze_[e.istanza];
+    // zona di lancio del missile (data/armi/mim23b.toml): portata e quota del bersaglio sul terreno
+    const double dx = p.x - ist.x, dy = p.y - ist.y, dz = p.z - (ist.z + 3.0);
+    const double dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+    const double sul_terreno = p.z - terreno_.quota(p.x, p.y);
+    if (dist < hawk_->portata_min || dist > hawk_->portata_max || sul_terreno < hawk_->quota_min || p.z > hawk_->quota_max) return;
+    // puntamento del lanciatore (tools/armi/README.md, STIMA [B]): verso il punto d'incontro stimato a 700 m/s medi,
+    // alzato di 5°, mai sotto 10°; uscita dalla rotaia a 30 m/s
+    double mx = p.x, my = p.y, mz = p.z, t_stima = dist / 700.0;
+    for (int i = 0; i < 3; ++i) {
+        mx = p.x + p.vx * t_stima;
+        my = p.y + p.vy * t_stima;
+        mz = p.z + p.vz * t_stima;
+        t_stima = std::sqrt((mx - ist.x) * (mx - ist.x) + (my - ist.y) * (my - ist.y) + (mz - ist.z) * (mz - ist.z)) / 700.0;
+    }
+    const double az = std::atan2(mx - ist.x, my - ist.y);
+    const double el = std::max(std::atan2(mz - ist.z - 3.0, std::hypot(mx - ist.x, my - ist.y)) / GRADI + 5.0, 10.0) * GRADI;
+    MissileHawk m;
+    m.o.d = hawk_.get();
+    m.o.id = ++lanciati_;
+    m.o.bersaglio = p.id;
+    m.o.massa = hawk_->massa;
+    m.o.x = ist.x;
+    m.o.y = ist.y;
+    m.o.z = ist.z + 3.0;
+    m.o.vx = 30.0 * std::cos(el) * std::sin(az);
+    m.o.vy = 30.0 * std::cos(el) * std::cos(az);
+    m.o.vz = 30.0 * std::sin(el);
+    m.hpi = hpi_;
+    m.lanciatore = scelto;
+    missili_.push_back(m);
+    --e.missili;
+    t_ultimo_lancio_ = t;
+    eventi_.push_back({TipoEvento::lancio, m.o.x, m.o.y, m.o.z, 0.0, scelto});
+}
+
+void DifesaAerea::colpo(double x, double y, double z, const std::string& testata) {
+    ++colpi_;
+    for (std::size_t k = 0; k < elementi_.size(); ++k) {
+        ElementoSito& e = elementi_[k];
+        if (e.distrutto) continue;
+        const Vulnerabilita* v = danni_sito_.contro(e.ruolo, testata);
+        if (!v) continue;   // i terrapieni non si rompono
+        const Istanza& ist = istanze_[e.istanza];
+        const double d = std::sqrt((ist.x - x) * (ist.x - x) + (ist.y - y) * (ist.y - y) + (ist.z - z) * (ist.z - z));
+        const double u = 0.5 * (scarto(seme_, 5000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
+        if (u < v->p_distruzione(d)) {
+            e.distrutto = e.danneggiato = true;
+            istanze_[e.istanza].relitto = true;
+            if (e.radar >= 0) {
+                radar_[static_cast<std::size_t>(e.radar)]->accendi(false);
+                if (e.radar == hpi_) {
+                    radar_[static_cast<std::size_t>(hpi_)]->insegui(-1);
+                    hpi_ = -1;
+                    cambia(StatoBatteria::valutazione);   // l'ICC riassegna a un'altra sezione, se c'è
+                }
+            }
+            if (e.ruolo == "lanciatore") e.missili = 0;
+            eventi_.push_back({TipoEvento::distrutto_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+        } else if (u < v->p_danno(d) && !e.danneggiato) {
+            e.danneggiato = true;
+            eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+        }
+    }
 }
 
 void DifesaAerea::cambia(StatoBatteria s) {
@@ -142,7 +254,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         if (e.radar < 0) continue;
         const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
         if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia(p.id)) scoperto = true;
-        if (e.ruolo == "hpi" && hpi_libero < 0) hpi_libero = e.radar;
+        if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
     }
     const bool hpi_traccia = hpi_ >= 0 && radar_[static_cast<std::size_t>(hpi_)]->traccia(p.id);
     if (scoperto || hpi_traccia) t_ultima_traccia_ = t;
@@ -155,10 +267,10 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     switch (stato_) {
         case StatoBatteria::riposo:
         case StatoBatteria::scoperta:
-            if (scoperto) cambia(StatoBatteria::valutazione);
+            if (scoperto && !fuori_uso("bcc")) cambia(StatoBatteria::valutazione);   // senza BCC non c'è chi valuta
             break;
         case StatoBatteria::valutazione:
-            if (t - t_ultima_traccia_ > perdita_s_) rinuncia();
+            if (t - t_ultima_traccia_ > perdita_s_ || fuori_uso("bcc")) rinuncia();
             else if (nello_stato >= valutazione_s_ && hpi_libero >= 0) {
                 hpi_ = hpi_libero;
                 radar_[static_cast<std::size_t>(hpi_)]->insegui(p.id);
@@ -179,14 +291,50 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
             break;
     }
 
-    // l'HPI si brandeggia verso il bersaglio che illumina (parte mobile del modello)
+    // pronta al lancio: un MIM-23B alla volta dai lanciatori della sezione, il successivo quando il precedente è
+    // finito e passato l'intervallo dello scenario
+    if (hawk_ && stato_ == StatoBatteria::lancio && hpi_ >= 0 && missili_.empty() && t - t_ultimo_lancio_ >= intervallo_lanci_s_)
+        lancia(t, p);
+
+    // missili in volo: guidati finché il loro HPI illumina il Prizrak; la spoletta guarda il Prizrak
+    Riferimento bersaglio{true, p.x, p.y, p.z, p.vx, p.vy, p.vz};
+    for (auto& m : missili_) {
+        Riferimento rif = bersaglio;
+        rif.valido = m.hpi >= 0 && radar_[static_cast<std::size_t>(m.hpi)]->emette_su(p.id);
+        Balistica::avanza(m.o, dt, rif, bersaglio, terreno_);
+        if (m.o.esito == EsitoOrdigno::esploso_prossimita) {
+            // esito sul Prizrak (data/danni/prizrak.toml), con un'estrazione deterministica per missile
+            const double d = m.o.distanza_minima;
+            eventi_.push_back({TipoEvento::scoppio, m.o.ex, m.o.ey, m.o.ez, d, -1});
+            if (const Vulnerabilita* v = danni_prizrak_.contro("", m.o.d->testata)) {
+                const double u = 0.5 * (scarto(seme_, 9000 + static_cast<std::uint64_t>(m.o.id), 1) + 1.0);
+                if (u < v->p_distruzione(d)) eventi_.push_back({TipoEvento::abbattuto, p.x, p.y, p.z, d, -1});
+                else if (u < v->p_danno(d)) eventi_.push_back({TipoEvento::danneggiato, p.x, p.y, p.z, d, -1});
+            }
+        } else if (m.o.esito == EsitoOrdigno::esploso_impatto) {
+            eventi_.push_back({TipoEvento::scoppio, m.o.ex, m.o.ey, m.o.ez, m.o.distanza_minima, -1});
+        }
+    }
+    // l'intervallo per il prossimo lancio conta dalla fine del missile (valutazione del colpo)
+    if (std::erase_if(missili_, [](const MissileHawk& m) { return m.o.esito != EsitoOrdigno::in_volo; }) > 0) t_ultimo_lancio_ = t;
+
+    // l'HPI si brandeggia verso il bersaglio che illumina, i lanciatori della sua sezione lo seguono (parti mobili)
     for (const auto& e : elementi_) {
-        if (e.radar < 0 || e.ruolo != "hpi") continue;
+        if (e.distrutto || e.radar < 0 || e.ruolo != "hpi") continue;
         Istanza& ist = istanze_[e.istanza];
         if (radar_[static_cast<std::size_t>(e.radar)]->emette_su(p.id) && !ist.angoli.empty()) {
             const double rilev = std::atan2(p.x - ist.x, p.y - ist.y) / GRADI;
             ist.angoli[0] = std::remainder(rilev - ist.prua, 360.0);
         }
+    }
+    for (const auto& e : elementi_) {
+        if (e.distrutto || e.ruolo != "lanciatore" || e.sezione < 0) continue;
+        const int r = elementi_[static_cast<std::size_t>(e.sezione)].radar;
+        Istanza& ist = istanze_[e.istanza];
+        if (r < 0 || !radar_[static_cast<std::size_t>(r)]->emette_su(p.id) || ist.angoli.size() < 2) continue;
+        const double rilev = std::atan2(p.x - ist.x, p.y - ist.y) / GRADI;
+        ist.angoli[0] = std::remainder(rilev - ist.prua, 360.0);
+        ist.angoli[1] = std::clamp(std::atan2(p.z - ist.z, std::hypot(p.x - ist.x, p.y - ist.y)) / GRADI + 5.0, 10.0, 65.0);
     }
 
     // Beryoza: radar in banda, lobo principale sul Prizrak (o lobi laterali se forti), linea di vista
@@ -233,6 +381,9 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
 std::uint64_t DifesaAerea::impronta() const {
     std::uint64_t h = static_cast<std::uint64_t>(stato_) * 0x9E3779B97F4A7C15ull;
     for (const auto& r : radar_) h = (h ^ r->impronta()) * 1099511628211ull;
+    for (const auto& m : missili_) h = (h ^ std::bit_cast<std::uint64_t>(m.o.x + m.o.y + m.o.z)) * 1099511628211ull;
+    for (const auto& e : elementi_) h = (h ^ (e.distrutto ? 2u : 0u) ^ (e.danneggiato ? 1u : 0u)) * 1099511628211ull;
+    h ^= static_cast<std::uint64_t>(lanciati_) << 40;
     return h;
 }
 

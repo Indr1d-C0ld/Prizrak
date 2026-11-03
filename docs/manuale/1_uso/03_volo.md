@@ -28,11 +28,11 @@ quello del Su-27, l'unico sovietico in servizio negli anni '80.
 | Quota barometrica | `Q` | — | `Start` |
 | Ripartire dopo uno schianto | `R` | — | — |
 | Torretta fuori o dentro | `T` | — | — |
-| Carta di controllo | `F3` | — | — |
+| Viste del cockpit | `F1`–`F3`, `F6`–`F9` (capitolo 2) | — | — |
 
 Con i tasti la cloche non scatta a fondo corsa: si sposta a 3 unità al secondo finché tenete il tasto e torna al
 centro quando lo lasciate. Gli assi e i tasti si cambiano in `data/comandi/comandi.toml`. Per sapere quale indice ha
-lo stick o la manetta del vostro joystick, guardate la diagnostica del banco di prova (F1).
+lo stick o la manetta del vostro joystick, guardate la diagnostica del banco di prova (F11).
 
 ## 3.3 Che cosa fa il fly-by-wire
 
@@ -56,17 +56,22 @@ lo stick o la manetta del vostro joystick, guardate la diagnostica del banco di 
 
 ## 3.5 L'HUD
 
+L'HUD sta nella sua zona del cockpit frontale (F1) e della vista alta (F2), al centro del vetro. È **collimato**: la
+scala di beccheggio, l'asse e il vettore velocità sono proiettati sul mondo e lo coprono esattamente.
+
 | Dove | Che cosa |
 |---|---|
-| In alto al centro | la prua, in gradi |
+| In alto | la prua su un nastro, a decine di gradi (24 = 240°), con una tacca ogni 5° |
 | Al centro | il riferimento dell'asse dell'aereo (la «W»), il **vettore velocità** (il quadratino con le ali: dove sta andando davvero l'aereo) e la scala di beccheggio, tratteggiata sotto l'orizzonte, che ruota col rollio |
-| A sinistra | velocità indicata in km/h (**V**) e numero di Mach (**M**) |
-| A destra | quota barometrica in metri (**H**) e altezza sul terreno (**SUOLO**) |
-| In basso a sinistra | fattore di carico (**N**) e incidenza (**ALFA**) |
-| In basso a destra | manetta in percentuale, con **PB** quando il postbruciatore è acceso |
-| In basso al centro | modi dell'autopilota e avvisi; **TERRA** lampeggia se siete sotto 150 m e scendete |
+| A sinistra, nel riquadro | velocità indicata in km/h |
+| A destra, nel riquadro | quota barometrica in metri |
+| In basso a sinistra | numero di Mach (**M**) e fattore di carico (**G**) |
+| In basso a destra | altezza sul terreno dal radioaltimetro (**R**) e manetta in percentuale, con **PB** quando il postbruciatore è acceso |
+| In basso al centro | modi dell'autopilota e avvisi; **TERRA** lampeggia se siete sotto 150 m e scendete; gli esiti delle armi per qualche secondo |
+| Con una bomba a bordo | l'indice di sgancio (capitolo 9): «ATT KAB-500L ×2 T 20,5», lo scarto, «SGANCIO» |
 
-Le unità sono quelle sovietiche: km/h e metri.
+Le unità sono quelle sovietiche: km/h e metri. L'incidenza non è più sull'HUD: la mostrano i limitatori (ANGOLO
+CRITICO) e, più avanti, la pagina di volo.
 
 ## 3.6 Motori e carburante
 
@@ -77,5 +82,6 @@ Le unità sono quelle sovietiche: km/h e metri.
 
 ## 3.7 Schianto
 
-Se toccate il terreno il volo si ferma e compare **SCHIANTO**: `R` riparte dal punto iniziale, a ovest di Fulda, 500 m
+Se toccate il terreno il volo si ferma e compare **SCHIANTO** (o **ABBATTUTO**, se vi ha preso un missile: capitolo
+6): `R` riparte dal punto iniziale, a ovest di Fulda, 500 m
 sopra il terreno verso la Wasserkuppe.

@@ -1,14 +1,15 @@
 # Capitolo 6 — Radar e guerra elettronica
 
-*Stato: prima versione giocabile (nodo 4 del motore, 3/11/2026). Riferimenti:*
+*Stato: nel gioco (nodi 4 e 5 del motore, 3/11/2026). Riferimenti:*
 - *dossier 01 §7.9, la firma del Prizrak;*
 - *dossier 02 §4.1, l'SPO-15;*
 - *dossier 04, i radar NATO;*
 - *dossier 06, i modelli fisici;*
-- *i dati in `data/radar/`, `data/aerei/prizrak/firma.toml` e `data/sensori/spo15.toml`.*
+- *i dati in `data/radar/`, `data/aerei/prizrak/firma.toml`, `data/sensori/spo15.toml`, `data/armi/mim23b.toml` e
+  `data/danni/prizrak.toml`.*
 
-*Ci sono il radar di scoperta TPS-43E e la batteria I-HAWK della slice di Fulda. Missili, disturbo e radar di bordo
-arriveranno più avanti.*
+*Ci sono il radar di scoperta TPS-43E e la batteria I-HAWK della slice di Fulda, che dal nodo 5 lancia i suoi MIM-23B.
+Disturbo, contromisure e radar di bordo arriveranno più avanti.*
 
 ## 6.1 Come vi vede un radar
 
@@ -24,8 +25,8 @@ supera il rumore, e l'eco dipende da quattro cose.
    prima; quelle corte, in banda X come CWAR e HPI, molto meno.
 3. **Quanto siete lontani.** L'eco cala con la quarta potenza della distanza: dimezzare la firma accorcia la portata
    solo del 16%.
-4. **Cosa avete aperto.** La torretta fuori moltiplica la firma verso il basso. Le baie aperte la moltiplicano di
-   molto.
+4. **Cosa avete aperto.** La torretta fuori moltiplica la firma verso il basso. Le baie aperte (`B`) la moltiplicano
+   di molto: 10 volte davanti, 50 volte dai lati e da sotto.
 
 Ogni volta che il fascio vi passa sopra, il radar ha una **probabilità** di scoprirvi, non una certezza. Per aprire una
 traccia gli servono più conferme: per esempio 2 passaggi su 3.
@@ -56,10 +57,41 @@ traccia gli servono più conferme: per esempio 2 passaggi su 3.
 | **Valutazione** | circa 15 s: l'ufficiale di batteria assegna il bersaglio |
 | **Acquisizione** | un HPI cerca e illumina |
 | **Aggancio** | l'HPI vi insegue |
-| **Pronta al lancio** | dopo circa 6 s di aggancio |
+| **Pronta al lancio** | dopo circa 6 s di aggancio parte il primo missile |
 
-Se la batteria perde ogni traccia per 10 secondi torna a riposo. In questa versione la batteria non lancia ancora: i
-missili arriveranno col prossimo nodo.
+Se la batteria perde ogni traccia per 10 secondi torna a riposo.
+
+### 6.3.1 I missili MIM-23B
+
+*Nel gioco dal nodo 5.*
+
+La batteria ha due **sezioni**, ognuna con un HPI e tre lanciatori M192 da tre missili: 18 missili in tutto.
+- **Il lancio.** Quando la batteria è pronta al lancio, parte un MIM-23B da un lanciatore della sezione dell'HPI che vi
+  illumina. Il lanciatore si gira verso di voi mentre l'HPI vi aggancia: dal lanciatore esce una vampata di fumo.
+- **Uno alla volta.** Il missile successivo parte quando il precedente è esploso o caduto, e dopo altri 5 secondi: il
+  tempo di capire se vi ha presi.
+- **Quando non lancia.** Oltre 40 km o sotto 1,5 km dal lanciatore, sotto 60 m dal terreno o sopra 17,7 km di quota.
+- **Il volo.** Spinta forte per 5 s fino a Mach 2,5, poi mantenimento per altri 21 s: per tutto quel tempo lascia una
+  **scia bianca** ben visibile. 40 km in poco meno di un minuto.
+- **La guida.** Il missile insegue l'eco dell'HPI che vi illumina, in navigazione proporzionale, fino a 15 g. **È
+  guidato solo finché l'HPI vi illumina**: se l'HPI vi perde (terreno, notch, una bomba sull'HPI) il missile vola
+  dritto e cade. La spia rossa d'aggancio della Beryoza è la vostra assicurazione: finché lampeggia, il missile vede.
+- **La spoletta.** Scoppia di prossimità appena arriva entro 15 m da voi.
+
+**Che cosa vi fa.** La testata è a frammentazione. L'esito dipende dalla distanza dello scoppio:
+
+| Scoppio a | Abbattuto | Almeno un danno |
+|---|---|---|
+| 5 m | 93% | 99% |
+| 10 m | 74% | 96% |
+| 15 m | 50% | 92% |
+
+Un missile che scoppia vicino abbatte più di una volta su due; un **danno** che non abbatte si scrive sull'**Ekran**:
+«DANNI: RIVESTIMENTO», poi serbatoio, idraulica, gravi. Per ora il danno è solo segnato; più avanti peggiorerà firma e
+manovra (dossier 16). Abbattuti, la missione finisce: `R` per ripartire.
+
+Una bomba sull'HPI della sezione che vi illumina toglie la guida al missile in volo e ferma la sezione; senza BCC la
+batteria non valuta più nuovi bersagli (capitolo 9).
 
 ## 6.4 Il TPS-43E
 
@@ -69,16 +101,24 @@ capite solo da come reagisce il nemico.
 
 ## 6.5 L'avvisatore SPO-15 «Beryoza»
 
-Il pannello sta a destra dell'MFD della torretta.
+Il pannello sta in alto nel riquadro turchese delle minacce, a destra dell'MFD della torretta (cockpit frontale F1 e
+pannello completo F7); nelle viste alta, sensore e carta ne resta il riassunto nella striscia in basso.
 
-- **Spie d'azimut** attorno alla sagoma dell'aereo: davanti a 10°, 30°, 50° e 90° per lato, più due settori dietro.
-  - Si accendono **in verde** a ogni rilevazione. Un radar rotante dà un lampo a ogni giro.
-  - **In giallo** indicano la minaccia principale.
+- **Spie d'azimut** rosse attorno alla sagoma dell'aereo: 10°, 30°, 50°, 90° e 150° per lato.
+  - Si accendono a ogni rilevazione. Un radar rotante dà un lampo a ogni giro.
+  - La minaccia principale ha l'**alone**.
   - La precisione è di ±10° davanti, ±20° di lato e ±45° dietro.
-- **Spia rossa al centro: aggancio.** Un illuminatore vi sta inseguendo. Lampeggia.
-- **Scala di potenza:** 15 spie a passi di 2 dB. Più spie accese vogliono dire più vicino, o più dritti nel suo
-  fascio.
-- **Lettere dei tipi:** П З X H F C. Per la batteria HAWK si accende la **X**, il radar a onda continua.
+- **Tipo dell'emettitore**, con sigle nostre al posto delle lettere cirilliche: CAC (caccia), LUN, MED, COR (missili a
+  lunga, media e corta portata), SCO (scoperta), ALT. L'HPI dell'HAWK accende **MED**, il CWAR **SCO**.
+- **Scala di potenza:** 10 spie a passi di 3 dB, le ultime tre rosse. Più spie accese vogliono dire più vicino, o più
+  dritti nel suo fascio.
+- **AGG: aggancio.** Un illuminatore vi sta inseguendo: lampeggia.
+- **CW:** la minaccia principale è un radar a onda continua (CWAR o HPI).
+
+Sotto l'SPO-15 c'è l'**indicatore di firma**: una rosa con la vostra firma in banda X per settore di 30° (verde sotto
+0,1 m², gialla fino a 2, rossa oltre), con le baie e la torretta di adesso; le tacche bianche sul bordo sono i radar
+noti; a destra la firma che mostrate al radar più vicino, lo stato di baie e torretta e le spie RAD, LAS (laser
+acceso) e AP (autopilota).
 
 L'SPO-15 copre solo da 4,4 a 10 GHz: non sente il PAR dell'HAWK, il TPS-43E, gli AWACS. Non dice nulla neanche dei radar
 che non stanno emettendo verso di voi.
@@ -91,13 +131,18 @@ uscire tardi e rientrare appena finito.
 
 ## 6.7 La carta di controllo (F3)
 
-`F3` sostituisce la vista dal muso con una carta d'epoca vista dall'alto, centrata su di voi (250 m per pixel). Sulla
-carta trovate:
+`F3` è la carta a pieno schermo: una carta d'epoca vista dall'alto, centrata su di voi (250 m per pixel), con la
+striscia degli strumenti in basso. `F1` torna al cockpit. Sulla carta trovate:
 - i boschi, l'acqua, i paesi e le curve di livello;
 - i radar, col nome; il quadratino diventa rosso quando quel radar ha la vostra traccia;
 - per ogni radar, un cerchio tratteggiato con la distanza a cui vi scoprirebbe con probabilità 0,5 nell'aspetto che
   gli mostrate **adesso**, senza contare il terreno. Virate e lo vedete cambiare;
-- la vostra scia e una **X** in ogni punto in cui un radar vi ha scoperti.
+- la vostra scia e una **X** in ogni punto in cui un radar vi ha scoperti;
+- i missili in volo (quadratini rossi) e le vostre bombe (quadratini vuoti); un radar distrutto è «SPENTO»;
+- in basso, le ultime righe del registro della missione (sganci, impatti, lanci, danni).
+
+La stessa carta, in piccolo e a fosforo verde, è la pagina CART dell'MFD sinistro: 40 km di lato, nord in alto, i
+cerchi dei radar, la scia, i missili e lo stato della batteria.
 
 È una vista di prova: serve a capire come funziona la scoperta. Nel gioco finito diventerà parte del debriefing e del
 replay.

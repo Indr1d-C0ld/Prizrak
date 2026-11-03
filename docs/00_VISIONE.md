@@ -508,7 +508,24 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
      «pronta al lancio».
    - SPO-15 «Beryoza»; torretta che esce e rientra; carta di controllo con le bolle di scoperta.
    - 41 prove. Dati da due sottosessioni (`tools/radar/`, `tools/modelli/`). Manuale, capitolo 6.
-   - Prossimo nodo 5: missili MIM-23B, armi del Prizrak (KAB-500L col laser), vista dal cockpit.
+2h. **Motore, nodo 5** (3/11/2026): le armi e il cockpit.
+   - Ordigni a punto materiale (`nucleo/armi.*`): resistenza per Mach, spinta a fasi, navigazione proporzionale con
+     limite di g e cono del cercatore, spoletta di prossimità e d'impatto; dati in `data/armi/` e vulnerabilità in
+     `data/danni/`, controllati da `tools/armi/traiettorie.py` (47 prove sui dossier 04, 16 e 17); il motore rifà gli
+     stessi numeri (KAB in cabrata a 20°: 4,57 km in 20,5 s; MIM-23B a 40 km in 58 s, Mach 2,6).
+   - La batteria I-HAWK lancia i MIM-23B dalla sezione dell'HPI che illumina; guidati finché l'HPI illumina; esito sul
+     Prizrak dalle tabelle: abbattuto, o danno sull'Ekran.
+   - Il Prizrak: baie (firma ×10–50), laser della torretta (40 s accesi, 60 s di raffreddamento), due KAB-500L guidate
+     sulla macchia, indice di sgancio nell'HUD; danni al sito per ruolo (HPI distrutto non illumina, radar distrutto
+     si spegne, relitti); esplosioni, fumo e scie nella rampa del fuoco.
+   - Il cockpit del telaio collegato al volo: F1 frontale, F2 alta, F3 carta, F6 sensore, F7 pannello completo, F8 e F9
+     console, banco su F11; strumenti dal modello di volo, HUD collimato, MFD con la carta e la torretta, SPO-15 e firma
+     come nella tavola 3. Torretta stabilizzata con l'anticipo del servo, anche guardando dietro.
+   - 56 prove. Dati delle armi e cockpit da sottosessioni. Manuale: capitoli 2, 3, 6, 7, 8 e il nuovo 9 «Le armi»,
+     appendice A dei tasti; il fascicolo della ricognizione passa da `B` a `F`.
+   - Prossimo nodo (proposta): la missione «Porta aperta» giocabile dall'inizio alla fine (briefing e debriefing
+     minimi, obiettivi, esito), vista esterna, ingrandimento delle zone del cockpit; poi il replay con le bolle di
+     scoperta.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

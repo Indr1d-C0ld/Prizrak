@@ -28,7 +28,7 @@ struct EventiFotogramma {
     bool esci = false;
     bool istantanea = false;
     bool cambia_uscita = false;
-    int scena = 0;                // 1 banco di prova, 2 volo di prova (0: invariata)
+    int scena = 0;                // 1 banco di prova, 2 volo (una vista del cockpit; 0: invariata)
 };
 
 class Ingressi {

@@ -18,6 +18,10 @@ valutazione_s = 15.0         # ICC e ufficiale di batteria: assegnazione a una s
 acquisizione_max_s = 15.0    # l'HPI cerca e aggancia; oltre, rinuncia (STIMA)
 lancio_dopo_aggancio_s = 6.0 # ordine di fuoco dopo l'aggancio (STIMA)
 perdita_s = 10.0             # senza tracce per questo tempo, la batteria torna a riposo (STIMA)
+# nodo 5: i MIM-23B (data/armi/mim23b.toml). Un missile alla volta dalla sezione dell'HPI che illumina; il successivo
+# quando il precedente è esploso o perso, dopo l'intervallo (STIMA [B]: il «Ripple Two» del dossier 06 §7.5 è per dopo)
+intervallo_lanci_s = 5.0
+missili_per_lanciatore = 3   # M192: 3 rotaie (dossier 04 §2.3)
 
 [[siti]]
 sito = "batteria_ihawk"

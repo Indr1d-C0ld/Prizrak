@@ -5,6 +5,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | Sigla | Significato |
 |---|---|
 | **AWACS** | Aereo radar di scoperta e controllo; per la NATO l'E-3, con radar in banda S |
+| **BCC, ICC** | Posto comando della batteria HAWK e centro d'informazione e coordinamento che ci sta dentro: valutano i bersagli e li assegnano alle sezioni |
 | **BL** | Bassa luminosità: canale TV a intensificazione d'immagine della torretta |
 | **CEP** | Errore circolare probabile: il raggio entro cui cade metà dei colpi |
 | **CW, CWAR** | Onda continua; radar di scoperta a onda continua della batteria HAWK |
@@ -17,15 +18,18 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **FKP** | Fotoregistratore di bordo (ФКП): fotografa l'MFD destro a ogni scatto |
 | **GCI** | Guida da terra dei caccia (controllo d'intercettazione) |
 | **GRD** | Risoluzione al suolo: la dimensione più piccola leggibile su un'immagine |
-| **HPI** | Illuminatore della batteria HAWK: segnala che un missile può partire |
+| **HPI** | Illuminatore della batteria HAWK: illumina il bersaglio, e il missile ne insegue l'eco |
 | **HUD** | Visore a testa alta collimato all'infinito |
+| **Indice di sgancio** | Sull'HUD, il cerchio dove cadrebbe ora la bomba e lo scarto dal bersaglio; dice quando sganciare |
 | **IADS** | Difesa aerea integrata: radar, comandi, missili e caccia in rete |
 | **IFF** | Identificazione amico o nemico; sul Prizrak il sistema Parol' |
 | **IR** | Infrarosso; nella torretta, il canale termico sperimentale (anacronismo dichiarato) |
 | **IRST** | Sensore infrarosso passivo di ricerca e inseguimento (tipo OLS-27) |
 | **KAB** | Bomba guidata sovietica (корректируемая авиабомба): -L laser, -Kr TV |
 | **KPP** | Orizzonte artificiale con indicatore di comando (командно-пилотажный прибор) |
+| **M192** | Lanciatore trainato della batteria HAWK, con tre missili sulle rotaie |
 | **MFD** | Display multifunzione a pagine, con i tasti attorno |
+| **MIM-23B** | Il missile della batteria I-HAWK: semiattivo, guidato dall'eco dell'HPI, spoletta di prossimità |
 | **PAR** | Radar d'acquisizione a impulsi della batteria HAWK |
 | **PI** | Punto iniziale: l'ultimo punto noto prima del bersaglio |
 | **Rakurs** | Contenitore da ricognizione nella baia (nome fittizio): panoramica, obliqua da 1000 mm, IR a righe, ELINT |
