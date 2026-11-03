@@ -1,6 +1,7 @@
 #include <string>
 
 #include "banco_prova.hpp"
+#include "volo_prova.hpp"
 #include "doctest.h"
 #include "grafica/caratteri.hpp"
 #include "grafica/palette.hpp"
@@ -68,6 +69,37 @@ TEST_CASE("banco di prova: si disegna senza finestra e resta deterministico") {
         std::uint64_t h = 1469598103934665603ull;
         for (int i = 0; i < LARGHEZZA_TELA * ALTEZZA_TELA; ++i) h = (h ^ t.dati()[i]) * 1099511628211ull;
         return std::pair{b.impronta(), h};
+    };
+    CHECK(corsa() == corsa());
+}
+
+TEST_CASE("volo: la torretta lasciata resta sul punto del terreno mentre l'aereo vola") {
+    VoloProva v(DATI);
+    ComandiBanco c;
+    c.brandeggio.asse_y = -0.6;   // in basso per un secondo
+    for (int i = 0; i < 60; ++i) v.passo(c, 1.0 / 60.0);
+    c = {};
+    for (int i = 0; i < 30; ++i) v.passo(c, 1.0 / 60.0);   // il servo raggiunge il punto agganciato
+    REQUIRE(v.punto_stabilizzato().has_value());
+    const auto p = *v.punto_stabilizzato();
+    for (int i = 0; i < 180; ++i) v.passo(c, 1.0 / 60.0);   // tre secondi di volo, 700 m più avanti
+    const auto g = v.punto_guardato();
+    REQUIRE(g.has_value());
+    CHECK(std::hypot((*g)[0] - p[0], (*g)[1] - p[1]) < 60.0);
+    CHECK(!v.schiantato());
+}
+
+TEST_CASE("volo: la scena intera è deterministica") {
+    auto corsa = [] {
+        VoloProva v(DATI);
+        for (int i = 0; i < 300; ++i) {
+            ComandiBanco c;
+            c.volo.dir_x = i < 30 ? 1 : 0;
+            c.volo.dir_y = i > 60 && i < 150 ? 1 : 0;
+            c.brandeggio.dir_x = i % 50 < 5 ? 1 : 0;
+            v.passo(c, 1.0 / 60.0);
+        }
+        return v.impronta();
     };
     CHECK(corsa() == corsa());
 }

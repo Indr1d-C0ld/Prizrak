@@ -494,7 +494,14 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    (`tools/terreno/`, `data/terreno/fulda/`: Copernicus GLO-90 e CORINE 1990 su griglia da 90 m); resa 3D software
    del terreno con luce, foschia e retino della tavola 5, dettaglio per distanza e fasce parallele (circa 13 ms per
    fotogramma); volo di prova in virata sul terreno vero con la torretta in ambra; 23 prove.
-   Prossimo nodo: il Prizrak in volo (modello di volo, stabilizzazione della torretta sul terreno, vista dal cockpit).
+2f. **Motore, nodo 3** (3/11/2026): il Prizrak in volo. Modello a 6 gradi di libertà del dossier 09 (quaternione,
+   RK4 a 1/120 s, ISA, aerodinamica a somma di contributi, due motori con postbruciatore e consumi); fly-by-wire
+   SDU-6S a comando di g con limitatori di α (24°) e di g (+7/−2,5), rollio a comando di velocità, smorzatore;
+   autopilota SAU-6S (ritorno all'orizzonte, quota); dati in `data/aerei/prizrak/` (aerodinamica tarata da una
+   sottosessione con `tools/volo/prestazioni.py`); comandi di volo da tastiera, joystick e gamepad; HUD; torretta
+   stabilizzata sul terreno; schianto; 34 prove. Manuale, capitolo 3.
+   Prossimi nodi: vista dal cockpit col telaio, carrello e decollo, oggetti sul terreno (strade, paesi, la batteria
+   HAWK), radar e Beryoza.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

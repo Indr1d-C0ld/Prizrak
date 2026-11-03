@@ -6,7 +6,9 @@
 # Azioni: brandeggio_su, brandeggio_giu, brandeggio_sinistra, brandeggio_destra, brandeggio_su_sinistra,
 # brandeggio_su_destra, brandeggio_giu_sinistra, brandeggio_giu_destra, lento, campo_stretto, campo_largo,
 # campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, esci,
-# vista_banco, vista_volo.
+# vista_banco, vista_volo; per il volo cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro,
+# pedale_destro, manetta_piu, manetta_meno (tenuti), postbruciatore (acceso o spento), orizzonte e quota (autopilota),
+# riparti.
 
 # Il brandeggio: tutte le sorgenti diventano un comando di velocità in «campi al secondo».
 [brandeggio]
@@ -40,10 +42,18 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "Keypad -" = "campo_largo"
 "Keypad /" = "canale"
 "Keypad *" = "scatto"
-"Up" = "brandeggio_su"
-"Down" = "brandeggio_giu"
-"Left" = "brandeggio_sinistra"
-"Right" = "brandeggio_destra"
+"Up" = "cloche_avanti"
+"Down" = "cloche_indietro"
+"Left" = "cloche_sinistra"
+"Right" = "cloche_destra"
+"," = "pedale_sinistro"
+"." = "pedale_destro"
+"=" = "manetta_piu"
+"-" = "manetta_meno"
+"Tab" = "postbruciatore"
+"H" = "orizzonte"
+"Q" = "quota"
+"R" = "riparti"
 "Left Shift" = "lento"
 "Right Shift" = "lento"
 "Z" = "campo_ciclo"
@@ -63,30 +73,43 @@ pixel_fondo_scala = 80.0     # mouse a leva
 # [tastiera_dedicata.tasti]
 # "Backspace" = "torretta"
 
-# Joystick (non gamepad). Gli indici degli assi si leggono nella diagnostica del banco muovendo lo stick.
+# Joystick (non gamepad). Gli indici degli assi si leggono nella diagnostica del banco (F1) muovendo lo stick.
 # «nome» = "*" vale per tutti; si possono aggiungere blocchi per un dispositivo preciso, che vengono prima.
 [[joystick]]
 nome = "*"
-asse_x = -1          # per un mini-stick della manetta, per esempio 3
+asse_rollio = 0      # cloche
+asse_beccheggio = 1  # indietro = tirare
+inverti_beccheggio = false
+asse_pedaliera = -1  # per esempio 2 (torsione dello stick) o una pedaliera a parte
+inverti_pedaliera = false
+asse_manetta = -1    # per esempio 2 o 3, secondo il joystick
+inverti_manetta = true   # quasi tutte le manette danno −1 in avanti
+asse_x = -1          # brandeggio con un mini-stick della manetta, per esempio 3
 asse_y = -1          # e 4
 inverti_y = true
 cappello = 0
 [joystick.pulsanti]
 # "0" = "aggancio"
 
-# Gamepad (anche i mini pad a una mano riconosciuti come gamepad): nomi di SDL3 per assi e pulsanti
+# Gamepad (anche i mini pad a una mano riconosciuti come gamepad): nomi di SDL3 per assi e pulsanti.
+# Levetta sinistra = cloche, destra = torretta, grilletti = pedaliera.
 [gamepad]
+cloche_x = "leftx"
+cloche_y = "lefty"
+pedale_sinistro = "lefttrigger"
+pedale_destro = "righttrigger"
 asse_x = "rightx"
 asse_y = "righty"
 inverti_y = true
-grilletto_lento = "lefttrigger"
 [gamepad.pulsanti]
-"dpup" = "brandeggio_su"
-"dpdown" = "brandeggio_giu"
-"dpleft" = "brandeggio_sinistra"
-"dpright" = "brandeggio_destra"
-"rightshoulder" = "campo_stretto"
-"leftshoulder" = "campo_largo"
+"dpup" = "manetta_piu"
+"dpdown" = "manetta_meno"
+"dpleft" = "campo_largo"
+"dpright" = "campo_stretto"
+"rightshoulder" = "postbruciatore"
+"leftshoulder" = "lento"
+"back" = "orizzonte"
+"start" = "quota"
 "y" = "asservire"
 "a" = "aggancio"
 "b" = "laser"

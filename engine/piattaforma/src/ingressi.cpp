@@ -222,6 +222,48 @@ ComandiBanco Ingressi::comandi_passo() {
     b.leva_x = leva_x_;
     b.leva_y = leva_y_;
     auto fronte = [&](Azione a) { return premute_[static_cast<std::size_t>(a)]; };
+    // volo: tasti tenuti e fronti, poi gli assi analogici di joystick e gamepad
+    auto& vo = c.volo;
+    vo.dir_x = attiva(Azione::cloche_destra) - attiva(Azione::cloche_sinistra);
+    vo.dir_y = attiva(Azione::cloche_indietro) - attiva(Azione::cloche_avanti);
+    vo.pedale = attiva(Azione::pedale_destro) - attiva(Azione::pedale_sinistro);
+    vo.manetta_dir = attiva(Azione::manetta_piu) - attiva(Azione::manetta_meno);
+    vo.postbruciatore = fronte(Azione::postbruciatore);
+    vo.orizzonte = fronte(Azione::orizzonte);
+    vo.quota = fronte(Azione::quota);
+    vo.riparti = fronte(Azione::riparti);
+    auto zona = [](double v) { return std::abs(v) < 0.02 ? 0.0 : v; };
+    for (auto& [id, j] : joystick_) {
+        const MappaJoystick* m = comandi_.per_joystick(SDL_GetJoystickName(j));
+        if (!m) continue;
+        const int na = SDL_GetNumJoystickAxes(j);
+        auto ha = [na](int k) { return k >= 0 && k < na; };
+        if (!vo.cloche_analogica && ha(m->asse_rollio) && ha(m->asse_beccheggio)) {
+            vo.cloche_analogica = true;
+            vo.cloche_x = zona(asse(SDL_GetJoystickAxis(j, m->asse_rollio)));
+            vo.cloche_y = zona((m->inverti_beccheggio ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_beccheggio)));
+        }
+        if (!vo.pedaliera_analogica && ha(m->asse_pedaliera)) {
+            vo.pedaliera_analogica = true;
+            vo.pedaliera = zona((m->inverti_pedaliera ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_pedaliera)));
+        }
+        if (!vo.manetta_analogica && ha(m->asse_manetta)) {
+            vo.manetta_analogica = true;
+            vo.manetta = ((m->inverti_manetta ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_manetta)) + 1.0) / 2.0;
+        }
+    }
+    for (auto& [id, g] : gamepad_) {
+        if (!vo.cloche_analogica && mg.cloche_x >= 0 && mg.cloche_y >= 0) {
+            vo.cloche_analogica = true;
+            vo.cloche_x = zona(asse(SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(mg.cloche_x))));
+            vo.cloche_y = zona(asse(SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(mg.cloche_y))));
+        }
+        if (!vo.pedaliera_analogica && mg.pedale_sinistro >= 0 && mg.pedale_destro >= 0) {
+            vo.pedaliera_analogica = true;
+            vo.pedaliera = zona(asse(SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(mg.pedale_destro))) -
+                                asse(SDL_GetGamepadAxis(g, static_cast<SDL_GamepadAxis>(mg.pedale_sinistro))));
+        }
+    }
     c.campo_stretto = fronte(Azione::campo_stretto);
     c.campo_largo = fronte(Azione::campo_largo);
     c.campo_ciclo = fronte(Azione::campo_ciclo);

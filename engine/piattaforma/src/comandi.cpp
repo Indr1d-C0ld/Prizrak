@@ -20,7 +20,9 @@ constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI
     "brandeggio_su_sinistra", "brandeggio_su_destra", "brandeggio_giu_sinistra", "brandeggio_giu_destra",
     "lento", "campo_stretto", "campo_largo", "campo_ciclo", "asservire",
     "aggancio", "laser", "canale", "scatto", "torretta",
-    "istantanea", "uscita_schermo", "esci", "vista_banco", "vista_volo"};
+    "istantanea", "uscita_schermo", "esci", "vista_banco", "vista_volo",
+    "cloche_avanti", "cloche_indietro", "cloche_sinistra", "cloche_destra", "pedale_sinistro", "pedale_destro",
+    "manetta_piu", "manetta_meno", "postbruciatore", "orizzonte", "quota", "riparti"};
 
 std::string minuscolo(std::string s) {
     for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -69,7 +71,8 @@ Azione azione_da_nome(std::string_view nome) {
 const char* nome_azione(Azione a) { return NOMI[static_cast<std::size_t>(a)]; }
 
 bool azione_tenuta(Azione a) {
-    return (a >= Azione::brandeggio_su && a <= Azione::brandeggio_giu_destra) || a == Azione::lento;
+    return (a >= Azione::brandeggio_su && a <= Azione::brandeggio_giu_destra) || a == Azione::lento ||
+           (a >= Azione::cloche_avanti && a <= Azione::manetta_meno);
 }
 
 Comandi Comandi::predefiniti() {
@@ -83,8 +86,12 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_KP_PERIOD, Azione::asservire}, {SDL_SCANCODE_KP_ENTER, Azione::laser},
         {SDL_SCANCODE_KP_PLUS, Azione::campo_stretto}, {SDL_SCANCODE_KP_MINUS, Azione::campo_largo},
         {SDL_SCANCODE_KP_DIVIDE, Azione::canale}, {SDL_SCANCODE_KP_MULTIPLY, Azione::scatto},
-        {SDL_SCANCODE_UP, Azione::brandeggio_su}, {SDL_SCANCODE_DOWN, Azione::brandeggio_giu},
-        {SDL_SCANCODE_LEFT, Azione::brandeggio_sinistra}, {SDL_SCANCODE_RIGHT, Azione::brandeggio_destra},
+        {SDL_SCANCODE_UP, Azione::cloche_avanti}, {SDL_SCANCODE_DOWN, Azione::cloche_indietro},
+        {SDL_SCANCODE_LEFT, Azione::cloche_sinistra}, {SDL_SCANCODE_RIGHT, Azione::cloche_destra},
+        {SDL_SCANCODE_COMMA, Azione::pedale_sinistro}, {SDL_SCANCODE_PERIOD, Azione::pedale_destro},
+        {SDL_SCANCODE_EQUALS, Azione::manetta_piu}, {SDL_SCANCODE_MINUS, Azione::manetta_meno},
+        {SDL_SCANCODE_TAB, Azione::postbruciatore}, {SDL_SCANCODE_H, Azione::orizzonte},
+        {SDL_SCANCODE_Q, Azione::quota}, {SDL_SCANCODE_R, Azione::riparti},
         {SDL_SCANCODE_LSHIFT, Azione::lento}, {SDL_SCANCODE_RSHIFT, Azione::lento},
         {SDL_SCANCODE_Z, Azione::campo_ciclo}, {SDL_SCANCODE_A, Azione::asservire},
         {SDL_SCANCODE_T, Azione::torretta}, {SDL_SCANCODE_K, Azione::scatto},
@@ -94,13 +101,18 @@ Comandi Comandi::predefiniti() {
     c.joystick.push_back({});
     c.gamepad.asse_x = SDL_GAMEPAD_AXIS_RIGHTX;
     c.gamepad.asse_y = SDL_GAMEPAD_AXIS_RIGHTY;
-    c.gamepad.grilletto_lento = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
-    c.gamepad.pulsanti = {{SDL_GAMEPAD_BUTTON_DPAD_UP, Azione::brandeggio_su},
-                          {SDL_GAMEPAD_BUTTON_DPAD_DOWN, Azione::brandeggio_giu},
-                          {SDL_GAMEPAD_BUTTON_DPAD_LEFT, Azione::brandeggio_sinistra},
-                          {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, Azione::brandeggio_destra},
-                          {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, Azione::campo_stretto},
-                          {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, Azione::campo_largo},
+    c.gamepad.cloche_x = SDL_GAMEPAD_AXIS_LEFTX;
+    c.gamepad.cloche_y = SDL_GAMEPAD_AXIS_LEFTY;
+    c.gamepad.pedale_sinistro = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
+    c.gamepad.pedale_destro = SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+    c.gamepad.pulsanti = {{SDL_GAMEPAD_BUTTON_DPAD_UP, Azione::manetta_piu},
+                          {SDL_GAMEPAD_BUTTON_DPAD_DOWN, Azione::manetta_meno},
+                          {SDL_GAMEPAD_BUTTON_DPAD_LEFT, Azione::campo_largo},
+                          {SDL_GAMEPAD_BUTTON_DPAD_RIGHT, Azione::campo_stretto},
+                          {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, Azione::postbruciatore},
+                          {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, Azione::lento},
+                          {SDL_GAMEPAD_BUTTON_BACK, Azione::orizzonte},
+                          {SDL_GAMEPAD_BUTTON_START, Azione::quota},
                           {SDL_GAMEPAD_BUTTON_NORTH, Azione::asservire},
                           {SDL_GAMEPAD_BUTTON_SOUTH, Azione::aggancio},
                           {SDL_GAMEPAD_BUTTON_EAST, Azione::laser},
@@ -160,6 +172,13 @@ Comandi Comandi::carica(const std::string& percorso) {
             m.inverti_x = (*t)["inverti_x"].value_or(m.inverti_x);
             m.inverti_y = (*t)["inverti_y"].value_or(m.inverti_y);
             m.cappello = (*t)["cappello"].value_or(m.cappello);
+            m.asse_rollio = (*t)["asse_rollio"].value_or(m.asse_rollio);
+            m.asse_beccheggio = (*t)["asse_beccheggio"].value_or(m.asse_beccheggio);
+            m.asse_pedaliera = (*t)["asse_pedaliera"].value_or(m.asse_pedaliera);
+            m.asse_manetta = (*t)["asse_manetta"].value_or(m.asse_manetta);
+            m.inverti_beccheggio = (*t)["inverti_beccheggio"].value_or(m.inverti_beccheggio);
+            m.inverti_pedaliera = (*t)["inverti_pedaliera"].value_or(m.inverti_pedaliera);
+            m.inverti_manetta = (*t)["inverti_manetta"].value_or(m.inverti_manetta);
             if (const auto* p = (*t)["pulsanti"].as_table())
                 for (const auto& [k, v] : *p) {
                     const std::string s(k.str());
@@ -175,6 +194,10 @@ Comandi Comandi::carica(const std::string& percorso) {
         m.asse_x = asse_gamepad(percorso, *g, "asse_x");
         m.asse_y = asse_gamepad(percorso, *g, "asse_y");
         m.grilletto_lento = asse_gamepad(percorso, *g, "grilletto_lento");
+        m.cloche_x = asse_gamepad(percorso, *g, "cloche_x");
+        m.cloche_y = asse_gamepad(percorso, *g, "cloche_y");
+        m.pedale_sinistro = asse_gamepad(percorso, *g, "pedale_sinistro");
+        m.pedale_destro = asse_gamepad(percorso, *g, "pedale_destro");
         m.inverti_x = (*g)["inverti_x"].value_or(m.inverti_x);
         m.inverti_y = (*g)["inverti_y"].value_or(m.inverti_y);
         if (const auto* p = (*g)["pulsanti"].as_table())

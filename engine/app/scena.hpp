@@ -12,8 +12,18 @@ namespace prizrak {
 class Tela;
 class Palette;
 
+// Ingressi di volo di un passo: assi analogici (se ci sono) e tasti, che la scena trasforma in cloche, pedaliera e
+// manetta con le loro rampe (deterministiche, dentro il passo)
+struct IngressoVolo {
+    bool cloche_analogica = false, pedaliera_analogica = false, manetta_analogica = false;
+    double cloche_x = 0.0, cloche_y = 0.0, pedaliera = 0.0, manetta = 0.0;   // -1..1; manetta 0..1
+    int dir_x = 0, dir_y = 0, pedale = 0, manetta_dir = 0;                    // tasti tenuti: -1, 0, +1
+    bool postbruciatore = false, orizzonte = false, quota = false, riparti = false;   // fronti
+};
+
 struct ComandiBanco {
     IngressoBrandeggio brandeggio;
+    IngressoVolo volo;
     bool campo_stretto = false, campo_largo = false, campo_ciclo = false, asservire = false;
 };
 

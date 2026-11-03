@@ -51,13 +51,15 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
     return 0;
 }
 
-// Senza finestra, volo: la torretta a destra e in basso, campo medio
+// Senza finestra, volo: virata a destra con una tirata, torretta spostata e poi lasciata (si stabilizza sul terreno)
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi) {
     VoloProva volo(dati);
     const int n = static_cast<int>(secondi * 60.0);
     for (int i = 0; i < n; ++i) {
         ComandiBanco c;
         c.campo_stretto = i == 0;
+        if (i < 40) c.volo.dir_x = 1;
+        if (i >= 60 && i < 200) c.volo.dir_y = 1;
         if (i < 90) c.brandeggio.asse_x = 0.6;
         if (i >= 90 && i < 150) c.brandeggio.asse_y = -0.5;
         volo.passo(c, 1.0 / 60.0);

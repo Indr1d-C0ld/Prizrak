@@ -18,6 +18,10 @@ endif()
 option(PRIZRAK_FINESTRA "Compila la piattaforma SDL3 e l'eseguibile" ON)
 set(PRIZRAK_DATI "${CMAKE_CURRENT_SOURCE_DIR}/../data" CACHE PATH "Cartella dei dati del progetto")
 
+# determinismo del replay (dossier 09 §1.3): niente contrazioni FMA che cambiano gli arrotondamenti
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  add_compile_options(-ffp-contract=off)
+endif()
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wall> $<$<COMPILE_LANGUAGE:CXX>:-Wextra> $<$<COMPILE_LANGUAGE:CXX>:-Wpedantic>
                       $<$<COMPILE_LANGUAGE:CXX>:-Wshadow> $<$<COMPILE_LANGUAGE:CXX>:-Wconversion> $<$<COMPILE_LANGUAGE:CXX>:-Wno-sign-conversion>)
@@ -26,8 +30,11 @@ endif()
 add_library(nucleo STATIC
   nucleo/src/brandeggio.cpp
   nucleo/src/terreno.cpp
-  nucleo/src/torretta.cpp)
+  nucleo/src/torretta.cpp
+  nucleo/src/volo.cpp)
 target_include_directories(nucleo PUBLIC nucleo/include)
+target_include_directories(nucleo SYSTEM PRIVATE terzi/tomlplusplus)   # data/aerei/<aereo>/*.toml
+target_compile_definitions(nucleo PRIVATE "TOML_ASSERT=(void)sizeof")
 
 add_library(grafica STATIC
   grafica/src/tela.cpp
@@ -56,7 +63,7 @@ if(PRIZRAK_FINESTRA)
 endif()
 
 enable_testing()
-add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp)
+add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

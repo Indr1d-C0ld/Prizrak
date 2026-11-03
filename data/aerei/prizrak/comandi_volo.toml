@@ -1,0 +1,41 @@
+# Prizrak: leggi dei comandi di volo (dossier 09 §3). Fly-by-wire «SDU-6S» nel beccheggio sul modello dell'SDU-10 del
+# Su-27, rollio a comando di velocità, smorzatore e coordinazione nell'imbardata, autopilota «SAU-6S». Tutto STIMA [B],
+# tarato sul modello del motore (engine/nucleo/src/volo.cpp) e controllato dalle prove automatiche.
+
+[limiti]
+alfa_deg = 24.0             # limitatore OPR (§3.2)
+nz_max = 7.0
+nz_min = -2.5
+rollio_max_deg_s = 200.0
+
+[superfici]
+equilibratore_min_deg = -25.0   # negativo = muso su
+equilibratore_max_deg = 15.0
+alettoni_deg = 25.0
+timone_deg = 30.0
+attuatore_tau_s = 0.04
+attuatore_vel_deg_s = 60.0
+
+[guadagni]
+q_riferimento_pa = 30000.0  # i guadagni scalano come q_riferimento / q
+q_minimo_pa = 4000.0
+
+[beccheggio]
+kq = 0.5                    # equilibratore (rad) per errore di velocità di beccheggio (rad/s)
+kp_nz = 0.4
+ki_nz = 0.8
+k_alfa = 1.5                # limitatore di α: velocità di beccheggio (rad/s) per radiante di scarto da α_max
+
+[rollio]
+kp = 0.35
+
+[imbardata]
+k_beta = 1.5
+k_r = 2.0
+
+[sau]
+k_rollio = 2.0              # velocità di rollio per radiante di rollio, per livellare le ali
+k_gamma = 4.0               # g per radiante d'angolo di traiettoria (ritorno all'orizzonte)
+k_quota = 0.004             # g per metro di scarto dalla quota tenuta
+k_vz = 0.06                 # g per m/s di velocità verticale
+soglia_cloche = 0.12        # oltre questa deflessione il pilota scollega il modo

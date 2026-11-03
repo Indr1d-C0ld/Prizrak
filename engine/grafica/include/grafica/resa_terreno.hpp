@@ -33,7 +33,7 @@ public:
     };
     const Statistiche& statistiche() const { return stat_; }
     double pixel_per_cella = 10.0;   // dettaglio: passo più largo finché una cella resta sotto questi pixel
-    int fasce_massime = 12;          // fasce orizzontali disegnate in parallelo
+    int fasce_massime = 20;          // fasce orizzontali disegnate in parallelo
 
 private:
     struct Vertice;   // nello spazio della camera, con gli attributi

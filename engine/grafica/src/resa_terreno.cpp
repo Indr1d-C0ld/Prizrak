@@ -220,11 +220,19 @@ void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il
     for (int y = vv.y; y < vv.y + vv.h; ++y)
         std::fill_n(zbuf_.begin() + static_cast<std::ptrdiff_t>(y) * tela.larghezza() + vv.x, vv.w, 0.0f);
     // fasce orizzontali in parallelo: righe disgiunte della tela e dello z-buffer, ognuna col suo frustum
-    const int n = std::clamp(vv.h / 24, 1, std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime));
+    const int n = std::clamp(std::max(vv.w, vv.h) / 24, 1, std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime));
+    // con l'aereo inclinato oltre 45° il terreno attraversa la vista in verticale: fasce verticali, così ognuna
+    // vede una parte del terreno e non tutto
+    const bool verticali = std::abs(cam.destra().z) > std::abs(cam.su().z);
     std::vector<Banda> fasce(static_cast<std::size_t>(n));
     for (int i = 0; i < n; ++i) {
-        const int y0 = vv.y + vv.h * i / n, y1 = vv.y + vv.h * (i + 1) / n;
-        fasce[static_cast<std::size_t>(i)].r = {vv.x, y0, vv.w, y1 - y0};
+        if (verticali) {
+            const int x0 = vv.x + vv.w * i / n, x1 = vv.x + vv.w * (i + 1) / n;
+            fasce[static_cast<std::size_t>(i)].r = {x0, vv.y, x1 - x0, vv.h};
+        } else {
+            const int y0 = vv.y + vv.h * i / n, y1 = vv.y + vv.h * (i + 1) / n;
+            fasce[static_cast<std::size_t>(i)].r = {vv.x, y0, vv.w, y1 - y0};
+        }
     }
     {
         std::vector<std::jthread> lavori;

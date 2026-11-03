@@ -1,0 +1,303 @@
+# Prizrak (izdeliye T-6S), monoposto: aerodinamica, masse, motore e prestazioni attese per il modello di volo a 6 gradi
+# di libertà del motore (engine/nucleo/volo). Fonte: dossier 09 (docs/ricerca/09_aerodinamica_e_modello_di_volo.md),
+# §2 aerodinamica, §4 motori, §5 masse, §7.1 prestazioni. Tutto STIMA [B] salvo dove detto.
+# Unità SI; angoli nelle tabelle in gradi; derivate per radiante.
+#
+# Convenzioni dei segni:
+# - assi corpo x avanti, y a destra, z in basso;
+# - δe positivo = muso giù (Cm negativo); δa positivo = rollio a destra (Cl positivo); δr positivo = muso a destra
+#   (Cn positivo);
+# - p̂ = p·b/(2V), q̂ = q·c̄/(2V), r̂ = r·b/(2V).
+#
+# Le leggi dei comandi (fly-by-wire, autopilota, limiti) stanno in comandi_volo.toml.
+#
+# Controllato e tarato il 3/11/2026 con tools/volo/prestazioni.py (modello a punto-massa, vedi tools/volo/README.md):
+# tutte le righe [[prestazioni]] in fondo passano. Le confidenze [A]/[M]/[B] sono quelle del dossier 09.
+
+nome = "Prizrak T-6S monoposto"
+
+[riferimenti]
+# §2.2: ala trapezoidale, rastremazione 0,2; c̄ CALCOLO dalla pianta. S come il Su-27 (62,04 m²) [M]; il resto [B]
+superficie_m2 = 62.0
+apertura_m = 14.0
+corda_media_m = 5.08
+
+[masse]
+# §5.1–5.2 [B]
+vuoto_kg = 15300.0            # §5.1: biposto 15 800 − 500
+pilota_kg = 100.0
+carburante_massimo_kg = 9300.0   # §5.3: T0 800 + T1 2300 + T2 2400 + ali 1800 + T3 2000
+# configurazione di prova: 2 KAB-500L, 2 R-73, 150 colpi. Era 1600: corretto a 1391 perché il decollo normale
+# della §5.2 (CALCOLO 26 091 kg) = vuoto + pilota + carburante + 1391. Per confronto, dossier 03: KAB-500L 525–534 kg
+# [M], R-73 ~105 kg, 150 colpi da 30 mm ~60 kg con le maglie.
+carico_kg = 1391.0
+# CHIAVE NUOVA. Massa delle prove [[prestazioni]] (§7.1: «massa 21 650 kg, metà carburante, 2 KAB-500L e 2 R-73
+# interni»). È anche il punto centrale delle inerzie qui sotto. Con carico_kg e metà carburante verrebbero 21 441 kg:
+# i 209 kg di scarto vengono dalla scheda biposto (15 800 + 200 + 4250 + 1400 = 21 650) e il dossier li ha tenuti.
+# La prova si fa a 21 650 kg come la §7.1 (l'1% di massa sposta salita e virata di meno dell'1%).
+massa_prova_kg = 21650.0
+# inerzie per massa totale (§5.4 [B]: raggi d'inerzia adimensionali dell'F-16 di Stevens & Lewis [A] applicati al
+# Prizrak), interpolate linearmente. Ixz positivo nella convenzione z in basso (come Stevens & Lewis; JSBSim ha il
+# segno opposto).
+masse_kg = [17500.0, 21650.0, 26300.0]
+ixx = [57000.0, 70000.0, 85000.0]
+iyy = [290000.0, 359000.0, 436000.0]
+izz = [346000.0, 429000.0, 521000.0]
+ixz = [5400.0, 6700.0, 8000.0]
+
+# --- aerodinamica (§2.1–2.4) ---
+[aero.portanza]
+# CL(α) a basso Mach (§2.3–2.4 [B]): pendenza 3,2 /rad a piccoli α (DATCOM per l'ala sola dà 3,1 a M 0,2, §2.2), poi
+# portanza vorticosa di Polhamus contenuta dai flap di bordo d'attacco; CL massimo utile 1,05 a 22–24°. Oltre lo
+# stallo, forma dell'F-16 (TP-1538) riscalata (§2.2 punto 4).
+alfa_deg = [-20.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 24.0, 28.0, 35.0, 45.0, 60.0, 90.0]
+cl = [-0.85, -0.55, -0.27, 0.0, 0.28, 0.57, 0.82, 0.99, 1.05, 1.02, 0.95, 0.85, 0.60, 0.0]
+# fattore di Mach sulla portanza. Subsonico dai rapporti DATCOM della §2.2 (3,5/3,1 = 1,13 a M 0,8; 3,7/3,1 = 1,19 a
+# M 0,9) [M] come metodo; transonico e supersonico [B] (forma di 4/√(M²−1) per ala bassa).
+mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 1.6, 2.0]
+fattore_mach = [1.0, 1.05, 1.13, 1.19, 1.15, 1.0, 0.85, 0.75]
+# CLq [B]: dalla coda, CLq ≈ −Cmq·c̄/l_t = 5,0/1,34 ≈ 3,7, più l'ala. L'F-16 di Stevens & Lewis ha −CZq ≈ 29 (§2.1),
+# ma pesa poco: serve solo alla dinamica, non alle prestazioni.
+cl_q = 5.0
+# CORRETTO il segno (era −0,40). δe positivo (muso giù) è il bordo d'uscita del semistabilizzatore in basso, quindi
+# la coda dà PIÙ portanza: CLδe > 0. Valore [B] da CLδe ≈ −Cmδe·c̄/l_t = 0,60/1,34 = 0,45 (braccio della coda
+# l_t ≈ 6,8 m dal baricentro della §5.3); l'F-16 di Stevens & Lewis ha 0,19 per 25° = 0,44 /rad [A] `[AB-F16]`.
+cl_de = 0.45
+
+[aero.resistenza]
+# Polare della §2.4 [B], letta allo stesso modo da engine/nucleo/src/volo.cpp e da tools/volo/prestazioni.py:
+#   CD = cd0 + dcd_onda(M) + K(CL, M)·CL²
+#   K subsonico (M ≤ 0,95): k_subsonico fino a |CL| = cl_rottura, poi lineare fino a k_alto a CL 1,05 (il CL massimo
+#   della tabella di portanza), costante oltre;
+#   K supersonico (M ≥ 1,05): formula di Raymer K = AR·(M² − 1)·cosΛ / (4·AR·√(M² − 1) − 2) [M] (0,11 a M 1,05;
+#   0,15 a M 1,2; 0,26 a M 1,7); fra M 0,95 e 1,05 lineare in Mach verso Raymer a M 1,05 (la formula vale 0 a M 1
+#   e non è definita appena sopra).
+cd0 = 0.021                   # §2.4: pulito, baie chiuse, M ≤ 0,8, vernice RAM compresa. Non toccato.
+# §2.4: profilo F-16 di JSBSim (+0,023 a M 1,1; +0,015 a M 1,8) [A] aumentato del ~10% [B]; il valore a M 2,0 è
+# estrapolato [B]
+mach = [0.0, 0.8, 0.9, 1.0, 1.1, 1.2, 1.6, 1.8, 2.0]
+dcd_onda = [0.0, 0.0, 0.002, 0.013, 0.025, 0.025, 0.019, 0.017, 0.016]
+# §2.3 metodo della depressione di bordo d'attacco [M]: S ≈ 0,9 → K = 0,121; S ≈ 0,8 → 0,14; S = 0,5 → 0,20.
+# Non toccati: con questi valori la virata sostenuta a 1000 m viene 16,2 °/s (forchetta della §7.1: 16–19).
+# Sensibilità: K è il parametro che sposta di più la virata (§2.4). Abbassare k_subsonico a 0,121 (S = 0,9) dà
+# +0,1 °/s: il rateo resta limitato dai 7 g del limitatore a M 0,71–0,72.
+k_subsonico = 0.126           # per CL fino a cl_rottura (S ≈ 0,85)
+cl_rottura = 0.55
+k_alto = 0.20                 # a CL 1,05; tra i due lineare (§2.3)
+# §2.2: AR = b²/S; freccia del bordo d'attacco ricavata da quella a metà corda (34,6°) con rastremazione 0,2: 48,0°
+allungamento = 3.16
+freccia_bordo_attacco_deg = 48.0
+# resistenza dopo lo stallo, come lastra (si prende il massimo con la polare) [B]
+alfa_alto_deg = [30.0, 45.0, 60.0, 90.0]
+cd_alto = [0.60, 1.10, 1.50, 1.80]
+
+[aero.beccheggio]
+cm0 = 0.0
+# §3.2: margine statico −2…−4% di c̄ in subsonico [B]. Cmα = −margine·CLα: con CLα 3,1 (§2.2) e −3% fa 0,093;
+# con la pendenza della tabella (3,2 × fattore di Mach) il margine va da −2,9% a M 0 a −2,4% a M 0,9: nella forchetta.
+cm_alfa = 0.093
+# CORRETTO (era −0,25, cioè +8–9% di margine, fuori dalla forchetta +4…+6% della §3.2). +5% con la pendenza
+# supersonica della tabella (3,2 × 0,85…1,0 = 2,7…3,2 /rad) fa −0,14…−0,16. [B]
+cm_alfa_supersonico = -0.15   # oltre M 1,1 il fuoco arretra
+cm_q = -5.0                   # F-16 di Stevens & Lewis −5,23 a α = 0 [A] (§2.1); Prizrak [B]
+cm_alfa_punto = -2.0          # [B]
+cm_de = -0.60                 # [B]; F-16 ~−0,5 /rad
+
+[aero.laterale]
+# Nessun valore nel dossier: ordini di grandezza dell'F-16 di Stevens & Lewis (§2.1 [A]) riportati sull'ala da 62 m²
+# (coefficienti più piccoli a parità di derive). Tutto [B]; non entra nelle prestazioni di tools/volo.
+cy_beta = -0.90               # F-16 −0,02 /° = −1,15 /rad
+cy_dr = 0.17                  # F-16 0,086 per 30° = 0,16 /rad
+alfa_deg = [0.0, 10.0, 20.0, 30.0, 40.0]
+cl_beta = [-0.08, -0.10, -0.12, -0.08, -0.03]   # effetto diedro
+cn_beta = [0.10, 0.09, 0.05, -0.01, -0.04]      # stabilità direzionale che cala oltre 20° e s'inverte oltre 30° (§2.3)
+cl_p = -0.40                  # F-16 −0,443
+cl_r = 0.10
+# AUMENTATO da 0,08 a 0,11 il 3/11/2026, su richiesta della sessione del motore: con 0,08 e 25° di alettoni il modello
+# a 6 gradi di libertà rollava 93 °/s a 160 m/s e 140 °/s a 236 m/s, contro i 200 °/s del limite. Base: nell'F-16 di
+# Stevens & Lewis la tabella DLDA vale 0,048–0,052 per 20° di alettone fra α 0° e 10° (letta in `[AB-F16]`,
+# dlda.py), cioè 0,14–0,15 /rad [A]; scende a ~0,12 a 15–20° e si dimezza verso 35°. Il Prizrak rolla con alettoni
+# e stabilizzatore differenziale (§8.2) su un'ala di allungamento simile (3,16 contro 3,0). 0,11 [B] è circa 3/4
+# dell'F-16: il Prizrak deve restare sotto l'F-16 (324 °/s, §7.5) e sotto i caccia da duello (§7.1, «vira peggio»).
+# Rollio stazionario p̂ = cl_da·δa/|cl_p|: con 25° fa 0,12, cioè ~230 °/s a 236 m/s prima del limite di 200 °/s.
+cl_da = 0.11
+cl_dr = 0.01                  # derive inclinate di 30° (§2.3): un po' di rollio dal timone
+cn_p = -0.03
+cn_r = -0.35                  # F-16 −0,378
+cn_da = -0.005                # imbardata inversa
+cn_dr = 0.06
+
+# --- motore (§4.2): due «izdeliye 99S» ---
+[motore]
+numero = 2
+spinta_secco_kgf = 7600.0              # dossier 01 §7.4 [B]; AL-31F al banco 7670–7800 [A]
+spinta_postbruciatore_kgf = 12500.0    # come l'AL-31F al banco [A]
+minimo_frazione = 0.045       # spinta al minimo rispetto al massimale, al suolo: 4–5% (IdleThrust del file F100 [A])
+# Variazione della spinta con quota e Mach (lapse), INSTALLATA: righe = quote, colonne = Mach. Le quote sono quote di
+# densità (in ISA uguali alla quota). RIFATTE il 3/11/2026 (la prima stesura era inventata) con
+# tools/volo/lapse_f100.py:
+# - forma: tabelle MilThrust e AugThrust del motore F100 di JSBSim, file engine/F100-PW-229.xml (Aero-Matic v0.8),
+#   https://github.com/JSBSim-Team/jsbsim/blob/master/engine/F100-PW-229.xml , progetto JSBSim, licenza GNU LGPL 2.1
+#   [A] come file, [B] come rappresentazione dell'AL-31F `[JSB-F100]`;
+# - riscalatura sull'AL-31F (§4.2): le tabelle sono normalizzate e si moltiplicano per le spinte al banco qui sopra;
+#   il rapporto postbruciatore/secco dell'F100 (1,58) è quasi quello dell'AL-31F (1,61) [A];
+# - griglia del file: quote −10 000…60 000 ft a passi di 10 000 ft, Mach a passi di 0,2. Il valore 0 a 60 000 ft del
+#   file è tenuto: dà la tangenza di ~17 km col postbruciatore della §7.1. MilThrust finisce a M 1,4: oltre si
+#   ripete l'ultimo valore, come fa JSBSim;
+# - presa a S fissa (§4.3 [B]): recupero 0,95 in subsonico, 0,94 a M 1,4, 0,90 a M 1,7, 0,80 a M 2,0; spinta ×
+#   (1 − 1,2·(1 − recupero)). Per questo al suolo fermo la lapse vale 0,94 e non 1,00, e oltre M 1,6 cala.
+# Punti di controllo del file (senza la presa, ×0,94 in subsonico): a secco 1,00 al suolo fermo, 0,372 a 9,1 km,
+# 1,12 a M 1,0 al suolo; col postbruciatore 0,528 a 9,1 km, 1,053 a M 1,0 al suolo, 0,687 a M 1,6 e 9,1 km.
+quote_km = [-3.048, 0.000, 3.048, 6.096, 9.144, 12.192, 15.240, 18.288]
+lapse_mach = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0]
+lapse_secco = [
+  [1.184, 1.101, 1.081, 1.110, 1.183, 1.287, 1.387, 1.479, 1.428, 1.339, 1.212],
+  [0.940, 0.878, 0.866, 0.894, 0.959, 1.053, 1.149, 1.244, 1.201, 1.126, 1.018],
+  [0.696, 0.655, 0.650, 0.678, 0.735, 0.819, 0.911, 1.008, 0.973, 0.912, 0.825],
+  [0.502, 0.476, 0.476, 0.500, 0.547, 0.612, 0.695, 0.784, 0.757, 0.710, 0.642],
+  [0.350, 0.334, 0.336, 0.355, 0.392, 0.446, 0.509, 0.583, 0.563, 0.528, 0.477],
+  [0.227, 0.217, 0.219, 0.233, 0.259, 0.296, 0.340, 0.393, 0.380, 0.356, 0.322],
+  [0.140, 0.134, 0.136, 0.145, 0.160, 0.183, 0.210, 0.244, 0.236, 0.221, 0.200],
+  [0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000],
+]
+lapse_postbruciatore = [
+  [1.111, 1.063, 1.048, 1.061, 1.100, 1.167, 1.241, 1.333, 1.408, 1.453, 1.392],
+  [0.940, 0.902, 0.891, 0.901, 0.935, 0.990, 1.051, 1.127, 1.188, 1.225, 1.193],
+  [0.769, 0.742, 0.733, 0.742, 0.769, 0.813, 0.861, 0.922, 0.968, 0.996, 0.995],
+  [0.623, 0.602, 0.596, 0.603, 0.625, 0.660, 0.697, 0.744, 0.780, 0.799, 0.796],
+  [0.496, 0.481, 0.477, 0.483, 0.499, 0.526, 0.554, 0.590, 0.616, 0.630, 0.624],
+  [0.353, 0.343, 0.340, 0.344, 0.356, 0.374, 0.394, 0.418, 0.435, 0.444, 0.440],
+  [0.219, 0.212, 0.211, 0.213, 0.220, 0.232, 0.244, 0.259, 0.270, 0.275, 0.272],
+  [0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.000],
+]
+# §4.2 [B] su AL-31F [M]: minimo → massimale 3–5 s a bassa quota, 5 s a media, 8 s in alto
+tempo_minimo_massimale_s = 4.0   # al suolo; più lento in quota (§4.2)
+postbruciatore_ritardo_s = 1.2   # 1–1,5 s
+postbruciatore_salita_s = 1.0
+# TSFC al banco dell'AL-31F [M] `[AW-SU27]`. Forma di Mattingly della §4.2 (come la usa lo strumento):
+#   θ = (T/288,15)·(1 + 0,2·M²); a secco TSFC = (0,9 + 0,30·M)·√θ·(consumo_secco/0,9)·f(x);
+#   postbruciatore TSFC = (1,6 + 0,27·M)·√θ·(consumo_postbruciatore/1,6);
+#   f = 0,893 + 1,19·(x − 0,7)² per x > 0,7, 0,893 + 0,8·(0,7 − x)² per x < 0,7, x = spinta / spinta di massimale
+#   (installata, alla stessa quota e allo stesso Mach).
+consumo_secco = 0.75             # kg/(kgf·h) al massimale, al suolo fermo
+consumo_postbruciatore = 1.92
+
+# --- prestazioni attese (§7.1): le legge la prova automatica, con le tolleranze ---
+# Condizioni: massa_prova_kg, ISA, configurazione pulita con le armi nelle baie chiuse. Limiti d'esercizio usati dallo
+# strumento: q ≤ 73,8 kPa, M ≤ 1,70, n ≤ 7 g, α ≤ 24°. Valori calcolati da tools/volo/prestazioni.py nella nota.
+# Nomi delle prove: velocita_massima[_secco]_<suolo|NNNNm>_<kmh|mach> con i limiti; velocita_spinta_... senza i limiti
+# di q e di Mach (solo spinta = resistenza); rateo_salita_<quota>_ms (Ps massima); virata_sostenuta_<quota>_gradi_s;
+# tangenza_<secco|postbruciatore>_m (Ps = 5 m/s); consumo_crociera_<quota>_kg_km (100 m a M 0,69; 11 000 m a M 0,85).
+[[prestazioni]]
+prova = "velocita_massima_suolo_kmh"
+valore = 1250.0
+tolleranza = 0.02
+nota = "limite di q 73,8 kPa; la spinta darebbe M 1,12. Calcolato: 1250 km/h (M 1,020), limite di q"
+
+[[prestazioni]]
+prova = "velocita_spinta_suolo_mach"
+valore = 1.12
+tolleranza = 0.03
+nota = "senza il limite di q, che è d'esercizio e non fisico. Calcolato: M 1,112 (1362 km/h, q 87,7 kPa)"
+
+[[prestazioni]]
+prova = "velocita_massima_secco_suolo_mach"
+valore = 1.01
+tolleranza = 0.03
+nota = "supercrociera leggera. Calcolato: M 1,008, limite di spinta"
+
+[[prestazioni]]
+prova = "velocita_massima_1000m_kmh"
+valore = 1310.0
+tolleranza = 0.02
+nota = "limite di q. Calcolato: 1312 km/h; la spinta darebbe M 1,15"
+
+[[prestazioni]]
+prova = "velocita_massima_3000m_kmh"
+valore = 1440.0
+tolleranza = 0.03
+nota = "§7.1: limite di spinta. Calcolato: 1451 km/h, limite di q; la spinta darebbe M 1,245 (1473 km/h)"
+
+[[prestazioni]]
+prova = "velocita_massima_5000m_kmh"
+valore = 1610.0
+tolleranza = 0.03
+nota = "§7.1: limite di q. Calcolato: 1605 km/h (M 1,39), limite di spinta appena sotto quello di q"
+
+[[prestazioni]]
+prova = "velocita_massima_8000m_kmh"
+valore = 1850.0
+tolleranza = 0.03
+nota = "limite di spinta. Calcolato: 1816 km/h (M 1,64)"
+
+[[prestazioni]]
+prova = "velocita_massima_11000m_mach"
+valore = 1.70
+tolleranza = 0.02
+nota = "limite di progetto (presa e vernice). Calcolato: M 1,70; la spinta darebbe M 1,82"
+
+[[prestazioni]]
+prova = "velocita_spinta_11000m_mach"
+valore = 1.82
+tolleranza = 0.03
+nota = "§7.1: la spinta darebbe M 1,8–1,85. Calcolato: M 1,815"
+
+[[prestazioni]]
+prova = "velocita_massima_15000m_mach"
+valore = 1.70
+tolleranza = 0.02
+nota = "limite di progetto. Calcolato: M 1,70; la spinta darebbe M 1,78"
+
+[[prestazioni]]
+prova = "velocita_massima_secco_5000m_mach"
+valore = 1.05
+tolleranza = 0.03
+nota = "Calcolato: M 1,051"
+
+[[prestazioni]]
+prova = "velocita_massima_secco_11000m_mach"
+valore = 1.08
+tolleranza = 0.03
+nota = "Calcolato: M 1,088"
+
+[[prestazioni]]
+prova = "rateo_salita_suolo_ms"
+valore = 230.0
+tolleranza = 0.10
+nota = "a M 0,9. Calcolato: 220 m/s a M 0,89"
+
+[[prestazioni]]
+prova = "tangenza_secco_m"
+valore = 15500.0
+tolleranza = 0.05
+nota = "Calcolato: 14 940 m"
+
+[[prestazioni]]
+prova = "tangenza_postbruciatore_m"
+valore = 17000.0
+tolleranza = 0.05
+nota = "Calcolato: 16 670 m; dipende dallo zero della lapse a 18,3 km"
+
+[[prestazioni]]
+prova = "virata_sostenuta_1000m_gradi_s"
+valore = 17.5
+tolleranza = 0.09
+nota = "16–19 °/s a M 0,55–0,7 secondo K. Calcolato: 16,2 °/s a M 0,72, al limite di 7 g"
+
+[[prestazioni]]
+prova = "virata_sostenuta_5000m_gradi_s"
+valore = 12.0
+tolleranza = 0.09
+nota = "11–13 °/s a M 0,7–0,9. Calcolato: 11,7 °/s a M 0,90, 6,1 g"
+
+[[prestazioni]]
+prova = "consumo_crociera_100m_kg_km"
+valore = 5.3
+tolleranza = 0.10
+nota = "100 m, M 0,69 (850 km/h), L/D ≈ 5. Calcolato: 5,37 kg/km, L/D 4,6"
+
+[[prestazioni]]
+prova = "consumo_crociera_11000m_kg_km"
+valore = 2.2
+tolleranza = 0.10
+nota = "11 000 m, M 0,85, L/D ≈ 9. Calcolato: 2,21 kg/km, L/D 9,0"

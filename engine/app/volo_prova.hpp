@@ -1,12 +1,13 @@
 #pragma once
-// Volo di prova (nodo 2): il Prizrak gira in tondo attorno alla Wasserkuppe a 250 m sul suolo, inclinato nella virata
-// coordinata, sul terreno vero di Fulda (data/terreno/fulda) o, se manca, su quello procedurale. In alto la vista dal
-// muso a colori; in basso l'MFD destro con la torretta che guarda lo stesso terreno in ambra, il brandeggio e i valori.
-// Niente modello di volo ancora (nodo 3): la traiettoria è una funzione del tempo, quindi deterministica.
+// Volo (nodo 3): il Prizrak col modello di volo a 6 gradi di libertà sul terreno di Fulda (o procedurale), comandato
+// dal pilota con cloche, pedaliera e manetta, fly-by-wire e autopilota. In alto la vista dal muso con l'HUD; in basso
+// l'MFD destro con la torretta stabilizzata sul terreno (lasciato il comando, resta sul punto che guardava), il
+// brandeggio e i valori. Schianto col terreno; R per ripartire.
 
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "grafica/caratteri.hpp"
@@ -15,14 +16,10 @@
 #include "nucleo/brandeggio.hpp"
 #include "nucleo/terreno.hpp"
 #include "nucleo/torretta.hpp"
+#include "nucleo/volo.hpp"
 #include "scena.hpp"
 
 namespace prizrak {
-
-struct StatoAereo {
-    double x = 0.0, y = 0.0, z = 0.0;   // m, piano locale
-    double prua = 0.0, rollio = 0.0;    // gradi
-};
 
 class VoloProva : public Scena {
 public:
@@ -34,10 +31,22 @@ public:
     std::uint64_t passi() const override { return passi_; }
     std::uint64_t impronta() const override;
     const Terreno& terreno() const { return terreno_; }
+    const Aereo& aereo() const { return aereo_; }
+    bool schiantato() const { return schianto_; }
+    const Torretta& torretta() const { return torretta_; }
+    const std::optional<std::array<double, 3>>& punto_stabilizzato() const { return punto_; }
+    // Dove la linea di mira vera della torretta incontra il terreno (per le prove)
+    std::optional<std::array<double, 3>> punto_guardato() const;
 
 private:
-    StatoAereo aereo_al(double t) const;
-    void disegna_torretta(Tela& t, const StatoAereo& a, double az, double el);
+    struct Posa {
+        double x, y, z, prua, becc, rollio;
+    };
+    void riparti();
+    void stabilizza_torretta(bool comando);
+    std::optional<std::array<double, 3>> punto_a_terra(const std::array<double, 3>& da, const std::array<double, 3>& dir) const;
+    void disegna_torretta(Tela& t, const Posa& a, double az, double el);
+    void disegna_hud(Tela& t, const Posa& a);
 
     Palette pal_;
     Colormap luce_, nebbia_;
@@ -45,10 +54,16 @@ private:
     Terreno terreno_;
     std::unique_ptr<ResaTerreno> resa_;
     Illuminazione il_;
-    std::array<double, 256> luminanza_{};   // per l'immagine ambra della torretta
-    double cx_ = 0.0, cy_ = 0.0;            // centro del circuito
+    std::array<double, 256> luminanza_{};
+    Aereo aereo_;
+    Posa posa_{}, posa_prec_{};
+    ComandiVolo volo_;                 // cloche, pedaliera e manetta dopo le rampe dei tasti
+    double cloche_kx_ = 0.0, cloche_ky_ = 0.0, pedale_k_ = 0.0;   // contributo dei tasti
+    bool schianto_ = false;
     Brandeggio brandeggio_;
     Torretta torretta_, precedente_;
+    std::optional<std::array<double, 3>> punto_;   // punto del terreno su cui la torretta è stabilizzata
+    bool comandava_ = false;                        // il brandeggio era comandato al passo prima
     std::uint64_t passi_ = 0;
     double ms_resa_ = 0.0;
 };

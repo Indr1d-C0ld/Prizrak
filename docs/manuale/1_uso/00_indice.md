@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 1 | Introduzione | Che cos'è Prizrak, il lato sovietico, come si legge il manuale, il primo volo guidato | visione §1–2 | da scrivere |
 | 2 | [Il cockpit](02_cockpit.md) | Viste, pannelli, strumenti, comandi, ingrandimento delle zone | `docs/03_telaio_cockpit.md`, dossier 02 §5, 10 §4 | scritto (concept) |
-| 3 | Il volo | Decollo da piste semipreparate, bassa quota, autopilota e inseguimento del terreno, atterraggio, emergenze | dossier 09 | da scrivere |
+| 3 | [Il volo](03_volo.md) | Comandi, fly-by-wire e limitatori, autopilota, HUD, motori; poi decollo da piste semipreparate, bassa quota, inseguimento del terreno, atterraggio, emergenze | dossier 09 | in parte (volo in aria, nodo 3) |
 | 4 | Navigazione | Inerziale e deriva, FIX, RSBN, la carta, i punti di rotta | dossier 02 §6 | da scrivere |
 | 5 | Firma e stealth | RCS per aspetto e banda, baie, torretta, emissioni, scie, l'indicatore di firma | dossier 01 §7, 06, 07 | da scrivere |
 | 6 | Radar e guerra elettronica | SPO-15, il nostro radar, disturbo, localizzatore, Kh-58 | dossier 02 §3–4, 04, 06 | da scrivere |

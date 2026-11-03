@@ -21,12 +21,14 @@ enum class Azione {
     lento, campo_stretto, campo_largo, campo_ciclo, asservire,
     aggancio, laser, canale, scatto, torretta,   // nel banco solo mostrati: arrivano con la torretta completa
     istantanea, uscita_schermo, esci, vista_banco, vista_volo,
+    cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro,
+    manetta_piu, manetta_meno, postbruciatore, orizzonte, quota, riparti,
     quante
 };
 
 Azione azione_da_nome(std::string_view nome);   // Azione::nessuna se sconosciuta
 const char* nome_azione(Azione a);
-bool azione_tenuta(Azione a);   // brandeggio e lento contano finché si tiene; le altre al fronte di pressione
+bool azione_tenuta(Azione a);   // brandeggio, cloche, pedali, manetta e lento contano finché si tiene; le altre al fronte
 
 struct MappaTasti {
     std::unordered_map<int, Azione> tasti;   // codice di scansione SDL
@@ -42,6 +44,9 @@ struct MappaJoystick {
     int asse_x = -1, asse_y = -1;   // indici degli assi del brandeggio; -1 = nessuno
     bool inverti_x = false, inverti_y = true;   // per gli assi la «su» è negativa
     int cappello = 0;               // -1 = nessuno
+    // assi di volo: cloche (rollio, beccheggio: indietro = tirare), pedaliera, manetta
+    int asse_rollio = 0, asse_beccheggio = 1, asse_pedaliera = -1, asse_manetta = -1;
+    bool inverti_beccheggio = false, inverti_pedaliera = false, inverti_manetta = true;   // manetta: avanti = −1
     std::map<int, Azione> pulsanti;
 };
 
@@ -49,6 +54,8 @@ struct MappaGamepad {
     int asse_x = -1, asse_y = -1;   // SDL_GamepadAxis; -1 = nessuno
     bool inverti_x = false, inverti_y = true;
     int grilletto_lento = -1;       // SDL_GamepadAxis di un grilletto
+    int cloche_x = -1, cloche_y = -1;   // SDL_GamepadAxis della cloche (levetta sinistra)
+    int pedale_sinistro = -1, pedale_destro = -1;   // grilletti come pedaliera
     std::map<int, Azione> pulsanti; // SDL_GamepadButton
 };
 

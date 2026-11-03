@@ -1,0 +1,149 @@
+#pragma once
+// Modello di volo a 6 gradi di libertà (dossier 09 §1–§5): corpo rigido in assi corpo (x avanti, y a destra, z in
+// basso) con quaternione d'assetto, integrato con RK4 a sotto-passi di 1/120 s; atmosfera ISA; aerodinamica a somma
+// di contributi da data/aerei/<aereo>/aereo.toml; due motori con dinamica dei giri e postbruciatore; fly-by-wire nel
+// beccheggio (SDU-6S, sul modello SDU-10 del Su-27) con limitatori di α e di g, rollio a comando di velocità,
+// smorzatore e coordinazione nell'imbardata; autopilota SAU-6S (ritorno all'orizzonte, quota). Leggi e guadagni in
+// comandi_volo.toml. Posizione nel piano locale del terreno (x est, y nord, z in alto). Deterministico.
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace prizrak {
+
+// --- atmosfera ISA fino a 20 km (dossier 09 §1.5) ---
+struct Aria {
+    double t = 288.15, p = 101325.0, rho = 1.225, a = 340.29;   // K, Pa, kg/m³, m/s
+};
+Aria isa(double quota_m);
+
+// --- tabelle interpolate linearmente, bloccate agli estremi ---
+struct Tabella1D {
+    std::vector<double> x, y;
+    double operator()(double v) const;
+};
+struct Tabella2D {
+    std::vector<double> righe, colonne;   // righe: primo ingresso; colonne: secondo
+    std::vector<double> valori;           // righe × colonne
+    double operator()(double r, double c) const;
+};
+
+struct DatiAereo {
+    std::string nome;
+    double superficie = 62.0, apertura = 14.0, corda = 5.08;
+    double vuoto = 15300.0, pilota = 100.0, carburante_massimo = 9300.0, carico = 1600.0;
+    Tabella1D ixx, iyy, izz, ixz;                         // per massa
+    Tabella1D cl_alfa, cl_mach;                           // CL(α°), fattore di Mach
+    double cl_q = 0.0, cl_de = 0.0;
+    double cd0 = 0.02, k_sub = 0.126, cl_rottura = 0.55, k_alto = 0.2, allungamento = 3.16, freccia_ba = 48.0;
+    Tabella1D cd_onda, cd_alto;                           // per Mach; per α° oltre lo stallo
+    double cm0 = 0.0, cm_alfa = 0.0, cm_alfa_super = 0.0, cm_q = 0.0, cm_alfa_punto = 0.0, cm_de = 0.0;
+    double cy_beta = 0.0, cy_dr = 0.0;
+    Tabella1D cl_beta, cn_beta;                           // per α°
+    double cl_p = 0.0, cl_r = 0.0, cl_da = 0.0, cl_dr = 0.0, cn_p = 0.0, cn_r = 0.0, cn_da = 0.0, cn_dr = 0.0;
+    int motori = 2;
+    double spinta_secco = 7600.0, spinta_pb = 12500.0, minimo = 0.045;   // kgf
+    Tabella2D lapse_secco, lapse_pb;                      // (quota km, Mach)
+    double tempo_minimo_massimale = 4.0, pb_ritardo = 1.2, pb_salita = 1.0;
+    double consumo_secco = 0.75, consumo_pb = 1.92;       // kg/(kgf·h)
+
+    static DatiAereo carica(const std::string& percorso);   // lancia std::runtime_error
+};
+
+struct LeggiVolo {
+    double alfa_max = 24.0, nz_max = 7.0, nz_min = -2.5, p_max = 200.0;   // gradi, g, °/s
+    double de_min = -25.0, de_max = 15.0, da_max = 20.0, dr_max = 30.0;   // gradi
+    double attuatore_tau = 0.04, attuatore_vel = 60.0;                    // s, °/s
+    double q_rif = 30000.0, q_min = 4000.0;                               // Pa, per i guadagni
+    double kq = 0.5, kp_nz = 0.4, ki_nz = 0.8, k_alfa = 1.5;              // beccheggio
+    double kp_rollio = 0.35;                                              // rollio
+    double k_beta = 1.5, k_r = 2.0;                                       // imbardata
+    double sau_k_rollio = 2.0, sau_k_gamma = 4.0, sau_k_quota = 0.004, sau_k_vz = 0.06;   // autopilota
+    double sau_soglia = 0.12;                                             // cloche oltre: scollega
+
+    static LeggiVolo carica(const std::string& percorso);
+};
+
+// Ingressi del pilota (o dell'IA) per un passo
+struct ComandiVolo {
+    double cloche_x = 0.0, cloche_y = 0.0;   // -1..1; y positivo = tirare (muso su)
+    double pedaliera = 0.0;                  // -1..1; positivo = muso a destra
+    double manetta = 0.7;                    // 0 minimo … 1 massimale
+    bool postbruciatore = false;
+};
+
+enum class ModoSau : std::uint8_t { spento, orizzonte, quota };
+
+struct StatoVolo {
+    double x = 0.0, y = 0.0, z = 1000.0;               // m, piano locale (est, nord, su)
+    double u = 220.0, v = 0.0, w = 0.0;                // m/s, assi corpo
+    std::array<double, 4> q{1.0, 0.0, 0.0, 0.0};       // quaternione corpo → NED
+    double p = 0.0, qr = 0.0, r = 0.0;                 // rad/s
+};
+
+class Aereo {
+public:
+    Aereo(DatiAereo dati, LeggiVolo leggi);
+
+    // Volo livellato a quota, prua (gradi) e velocità date, con l'assetto e la manetta di equilibrio approssimati
+    void inizia(double x, double y, double z, double prua_deg, double velocita, double carburante_kg);
+    void passo(const ComandiVolo& c, double dt);   // dt = passo della simulazione; dentro, sotto-passi da 1/120 s
+    void sau(ModoSau m);                           // inserisce un modo (o lo spegne)
+
+    const StatoVolo& stato() const { return s_; }
+    // Angoli di Eulero in gradi (prua 0–360 dal nord in senso orario, beccheggio, rollio con l'ala destra in basso)
+    double prua() const;
+    double beccheggio() const;
+    double rollio() const;
+    double velocita() const;          // m/s rispetto all'aria
+    double alfa() const { return alfa_; }   // gradi
+    double beta() const { return beta_; }
+    double mach() const { return mach_; }
+    double nz() const { return nz_; }        // fattore di carico (g)
+    double velocita_indicata() const;        // m/s (equivalente)
+    double velocita_verticale() const;       // m/s, positiva in salita
+    double massa() const { return massa_; }
+    double carburante() const { return carburante_; }
+    double spinta() const { return spinta_; }   // N, totale
+    double giri() const { return n2_; }         // 0..1 (frazione del massimale)
+    double postbruciatore() const { return pb_frazione_; }
+    ModoSau modo_sau() const { return sau_; }
+    bool limite_alfa() const { return limite_alfa_; }
+    bool limite_g() const { return limite_g_; }
+    double equilibratore() const { return de_; }   // gradi
+    double manetta_equilibrio() const { return manetta_equilibrio_; }   // quella trovata da inizia()
+    // Direzioni tra assi corpo (x avanti, y destra, z giù) e piano locale (x est, y nord, z su)
+    std::array<double, 3> verso_mondo(const std::array<double, 3>& corpo) const;
+    std::array<double, 3> verso_corpo(const std::array<double, 3>& mondo) const;
+    std::uint64_t impronta() const;
+
+private:
+    struct Derivate {
+        double dx, dy, dz, du, dv, dw, dq0, dq1, dq2, dq3, dp, dqr, dr;
+    };
+    Derivate derivate(const StatoVolo& s) const;
+    void leggi_di_controllo(const ComandiVolo& c, double dt);
+    void aggiorna_motore(const ComandiVolo& c, double dt);
+    void calcola_uscite();
+
+    DatiAereo d_;
+    LeggiVolo l_;
+    StatoVolo s_;
+    double massa_ = 21650.0, carburante_ = 4650.0;
+    double ixx_ = 0, iyy_ = 0, izz_ = 0, ixz_ = 0;
+    // superfici (gradi) e comandi interni
+    double de_ = 0.0, da_ = 0.0, dr_ = 0.0;
+    double int_nz_ = 0.0;
+    // motori
+    double n2_ = 0.7, pb_frazione_ = 0.0, pb_attesa_ = 0.0, spinta_ = 0.0;
+    // uscite del passo
+    double alfa_ = 0.0, beta_ = 0.0, mach_ = 0.0, nz_ = 1.0;
+    bool limite_alfa_ = false, limite_g_ = false;
+    ModoSau sau_ = ModoSau::spento;
+    double sau_quota_ = 0.0;
+    double manetta_equilibrio_ = 0.7;
+};
+
+}  // namespace prizrak
