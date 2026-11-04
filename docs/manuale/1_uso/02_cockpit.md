@@ -73,7 +73,7 @@ al tasto, il tasto PAG sempre in basso a destra.
   destra, `6`…`0` quelli in basso. `M` passa all'altro MFD; un clic su un MFD lo rende attivo.
 
 L'etichetta dice lo stato: **brillante** il tasto acceso o la pagina scelta, **normale** quello che si può premere,
-**tenue** quello che non fa ancora niente. Ogni tasto porta la sigla anche sul pulsante, e cambia con la pagina. Col puntatore fermo su un tasto per mezzo secondo compare un cartellino: che cosa fa e come si
+**tenue** quello che non fa ancora niente. I pulsanti sono lisci: la legenda sullo schermo, accanto a ciascuno, dice che cosa fa in quella pagina. Col puntatore fermo su un tasto per mezzo secondo compare un cartellino: che cosa fa e come si
 preme da tastiera. I tasti che agiscono sui sistemi fanno esattamente ciò che fa il loro tasto
 della tastiera: laser, baie, campo, asservimento.
 
@@ -87,14 +87,14 @@ della tastiera: laser, baie, campo, asservimento.
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |
 | **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · PAG |
 
-**MFD sinistro, verde.** I tasti in alto scelgono la pagina, MENU le percorre in ciclo. PUL, il radar di bordo, arriverà
-col radar. Quelli in basso cambiano con la pagina: CART ha MIN, ORA, + e −; NAV ha CIRC, R-, R+ e VER; PIAN ha SEL, INS, TOG e DIR.
+**MFD sinistro, verde.** I tasti in alto scelgono la pagina; quelli in basso cambiano con la pagina: CART ha MIN, ORA, + e −; PIAN ha +, −, SEL, TOG e DIR; SAU ha ROT, CIR, QUO, Q+ e Q-.
 
 | Pagina | Che cosa mostra |
 |---|---|
 | **CART** | La carta col nord in alto: rotta, scia, radar con la portata a Pd 0,5, missili e, a torretta fuori, il **cono della linea di mira** con una croce sul punto guardato: dove state guardando davvero. In basso `+` e `−` cambiano il lato della carta (10, 20, 40, 80 km), MIN toglie e rimette i cerchi dei radar |
-| **NAV** | In circuitazione, il cerchio (capitolo 3, §3.4.1). Altrimenti: prua e velocità al suolo; il prossimo punto col suo rilevamento e la distanza; quanto manca, l'arrivo stimato alla velocità di adesso, l'ora prevista e lo scarto (brillante oltre i 30 s) |
+| **NAV** | Prua e velocità al suolo; il prossimo punto col suo rilevamento e la distanza; quanto manca, l'arrivo stimato alla velocità di adesso, l'ora prevista e lo scarto (brillante oltre i 30 s) |
 | **PIAN** | La carta di tutto il tragitto, che si cambia (capitolo 12, §12.4). Di nuovo PIAN: l'elenco, per ogni punto l'ora prevista e quella in cui l'avete passato; `>` segna il prossimo |
+| **SAU** | L'autopilota: il modo, la quota, la rotta o il cerchio (capitolo 3, §3.4.1) |
 | **RCS** | La firma per settore in banda X con le configurazioni di adesso (baie, torretta), e per i quattro radar accesi più vicini la distanza e la σ che gli mostrate adesso |
 
 ## 2.4 Il pannello completo (F7)

@@ -94,15 +94,17 @@ TEST_CASE("mfd: i tasti scelgono le pagine, col clic e con la tastiera sull'MFD 
     CHECK(v.pagina_mfd(1) == VoloProva::TV);
     tasto(v, MFD_D_X, 5);   // REG dalla pagina TV
     CHECK(v.pagina_mfd(1) == VoloProva::REG);
-    // sinistro: i tasti in alto vanno alla pagina, PUL non c'è ancora, MENU in ciclo; il clic lo fa attivo
+    // sinistro: i tasti in alto vanno alla pagina; il clic lo fa attivo
     tasto(v, MFD_S_X, 2);
     CHECK(v.pagina_mfd(0) == VoloProva::PIAN);
     CHECK(v.mfd_attivo() == 0);
     tasto(v, MFD_S_X, 4);
-    CHECK(v.pagina_mfd(0) == VoloProva::PIAN);
+    CHECK(v.pagina_mfd(0) == VoloProva::SAU);
     tasto(v, MFD_S_X, 3);
     CHECK(v.pagina_mfd(0) == VoloProva::RCS);
-    tasto(v, MFD_S_X, 9);
+    tasto(v, MFD_S_X, 9);   // MENU, in ciclo
+    CHECK(v.pagina_mfd(0) == VoloProva::SAU);
+    tasto(v, MFD_S_X, 0);
     CHECK(v.pagina_mfd(0) == VoloProva::CART);
     // la scala della carta, dentro i suoi limiti
     CHECK(v.scala_carta_km() == 40.0);
@@ -165,7 +167,7 @@ TEST_CASE("mfd: un tasto che agisce sui sistemi è un comando come il suo tasto"
     CHECK(s.tasti_mfd[1][0].stato == 0);
     CHECK(s.tasti_mfd[1][9].testo == "PAG");
     CHECK(s.tasti_mfd[0][0].stato == 2);
-    CHECK(s.tasti_mfd[0][4].stato == 0);
+    CHECK(s.tasti_mfd[0][4].stato == 1);
 }
 
 TEST_CASE("ingrandimento: 2× a pixel raddoppiati, pieno schermo, Esc torna indietro") {
@@ -502,7 +504,7 @@ TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {
     // ogni tasto che ha un'etichetta, in ogni pagina di ogni MFD, ha il suo aiuto, e dice se è nel gioco; gli altri no
     int nel_gioco = 0, non_ancora = 0;
     for (int mfd = 0; mfd < 2; ++mfd)
-        for (int pagina = 0; pagina < (mfd == 0 ? 4 : 5); ++pagina) {
+        for (int pagina = 0; pagina < 5; ++pagina) {
             v.scegli_pagina(mfd, pagina);
             for (int tasto = 0; tasto < 10; ++tasto) {
                 CAPTURE(mfd);
@@ -626,31 +628,20 @@ TEST_CASE("volo: appena uscita la torretta guarda avanti e 20° in basso, finch�
     CHECK_FALSE(v.guarda_avanti());
 }
 
-TEST_CASE("cockpit: i tasti degli MFD portano la loro sigla, e cambia con la pagina") {
+TEST_CASE("cockpit: i pulsanti degli MFD sono lisci, la funzione la dice la legenda sullo schermo") {
     VoloProva v(DATI);
     Tela a, b;
     v.disegna(a, 0.5, {});
     const Rettangolo z = v.cockpit().zona("frontale", "mfd_d");
-    // il tasto PAG resta uguale tra TV e ARMA; il primo in basso è REG sulla TV e vuoto su ARMA
+    // cambiando pagina il pulsante non cambia; cambia la legenda sullo schermo
     v.scegli_pagina(1, VoloProva::ARMA);
     v.disegna(b, 0.5, {});
-    const auto diverso = [&](int kx, int ky) {
-        int n = 0;
-        for (int y = 0; y < 12; ++y)
-            for (int x = 0; x < 22; ++x) n += a.at(kx + x, ky + y) != b.at(kx + x, ky + y);
-        return n;
-    };
-    const auto chiari = [](const Tela& t, int kx, int ky) {
-        int n = 0;
-        for (int y = 2; y < 10; ++y)
-            for (int x = 2; x < 20; ++x) n += t.at(kx + x, ky + y) != blocco::NERI + 3;   // la faccia del tasto
-        return n;
-    };
-    const int sx = z.x + 16;
-    const int primo_giu = sx + 4 - 2, y_giu = z.y + 146, y_su = z.y + 10;
-    CHECK(chiari(a, primo_giu, y_giu) > 4);       // «REG» scritto sul tasto
-    CHECK(chiari(b, primo_giu, y_giu) == 0);      // su ARMA quel tasto è liscio
-    CHECK(diverso(primo_giu, y_giu) > 4);
-    CHECK(diverso(primo_giu + 4 * 25, y_giu) == 0);   // PAG
-    CHECK(chiari(a, primo_giu, y_su) > 4);
+    const int primo_giu = z.x + 16 + 4, y_giu = z.y + 146, sy = z.y + 28 + 101;
+    int pulsante = 0, legenda = 0;
+    for (int y = 0; y < 12; ++y)
+        for (int x = 0; x < 18; ++x) pulsante += a.at(primo_giu + x, y_giu + y) != b.at(primo_giu + x, y_giu + y);
+    for (int y = 0; y < 11; ++y)
+        for (int x = 0; x < 18; ++x) legenda += a.at(primo_giu + x, sy + y) != b.at(primo_giu + x, sy + y);
+    CHECK(pulsante == 0);
+    CHECK(legenda > 4);
 }

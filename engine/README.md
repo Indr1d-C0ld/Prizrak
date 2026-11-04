@@ -22,7 +22,7 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (113): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (117): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -177,6 +177,14 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### La pagina SAU (nodo 11, 0.11.0)
+
+- **`ModoSau::rotta`** (`nucleo/volo`, `Aereo::sau_rotta`): dritti al punto con inclinazione da errore di rotta, fino a `rollio_rotta`; quota impostata (`quota_impostata`), che resta passando fra rotta, cerchio e quota; salite morbide (il termine di quota limitato a ±1 g).
+- **Rotta** (`app/volo_rotta.cpp`): `aggiorna_rotta_sau` passa il prossimo punto a ogni passo; finiti i punti, quota e ali livellate. `punto_mancato_sau`: un punto dentro il cerchio di virata, sorpassato di fianco, conta come passato, altrimenti l'aereo gli girerebbe attorno.
+- **Pulsanti degli MFD:** di nuovo lisci, dopo la prova del nodo 9: la funzione sta nella legenda sullo schermo, come sui veri MFD.
+- **Pagina SAU** sull'MFD sinistro, al posto di PUL: ROT, CIR, QUO (in cerchio VER), Q+ e Q- (in cerchio R+ e R-). Tolti `O`, INS e i tasti del cerchio da NAV. `--sau` per le istantanee.
+- **Misurato:** da 2500 m su quattro punti a zig-zag: quota entro 4 m, inclinazione 40°, punti in ordine. In missione, dalla partenza: punti 1, PI e B entro 7 s dall'ora prevista; poi, a quota costante sopra la batteria, abbattuto.
+
 ### I sistemi e i danni (nodo 10, 0.10.0)
 
 - **Due motori** (`nucleo/volo`): ognuno coi suoi giri, postbruciatore, spinta e stato; spento va in autorotazione al 15–25% e frena (`q·0,4 m²`, grippato il doppio), la spinta diversa dà imbardata a 1,1 m dall'asse. Da sani il volo è quello di prima
@@ -195,8 +203,8 @@ dove la vista la mostra (`VoloProva::area_torretta`).
   toccano; i tempi si rifanno da lì in poi alla velocità media del piano; al massimo 24 punti. Ogni punto ha un `id` stabile, e `Missione` ricorda i passaggi per id.
 - **Sul nastro:** in volo si passa solo da clic e tasti, già sul nastro; il piano del briefing va nell'intestazione (formato `PRZRPLY2`). L'impronta conta rotta e prossimo
   punto: un piano alterato si denuncia. Dall'Invio si riparte puliti: quel che si fa sul tavolo non resta nel registro del volo.
-- **Pagina PIAN:** la carta del tragitto (griglia `PIANO_W`×`PIANO_H`, riscalata con la rotta, `griglia_piano`), o l'elenco col secondo PIAN. Le sigle in basso dipendono dalla
-  pagina (`tasti_mfd`), e stanno anche sul pulsante.
+- **Pagina PIAN:** la carta del tragitto (griglia `PIANO_W`×`PIANO_H`, riscalata con la rotta, `griglia_piano`), o l'elenco col secondo PIAN. Le legende in basso dipendono dalla
+  pagina (`tasti_mfd`).
 - **Circuitazione** (`ModoSau::circuito` in `nucleo/volo`): rotta voluta sulla tangente, piegata di `atan(1,5·(d−r)/r)` fuori raggio; inclinazione di virata coordinata più
   `k_rotta` per l'errore di rotta, fino a `rollio_max` (`[sau]` di `comandi_volo.toml`); il raggio non scende sotto quello volabile a 0,9 del limite. Quota come `SAU QUOTA`.
   Misurato da 2500 m sul terreno, a 6 km di raggio: 4 minuti entro ±5%, quota entro pochi metri, inclinazione 40°.

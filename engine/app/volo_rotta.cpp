@@ -11,7 +11,7 @@ namespace prizrak {
 
 namespace {
 constexpr int MAX_PUNTI = 24;
-constexpr double R_MIN = 1000.0, R_MAX = 20000.0, PASSO_R = 500.0;
+constexpr double R_MIN = 1000.0, R_MAX = 20000.0, PASSO_R = 500.0, PASSO_Q = 100.0;
 }  // namespace
 
 bool VoloProva::punto_modificabile(int i) const {
@@ -114,18 +114,6 @@ void VoloProva::scegli_prossimo_selezionabile() {
     if (n == 0) return;
     if (selezionato_ < prossimo_) selezionato_ = std::min(prossimo_, n - 1);
     else selezionato_ = selezionato_ + 1 < n ? selezionato_ + 1 : -1;
-}
-
-void VoloProva::inserisci_col_tasto() {
-    // INS: un punto a metà del tratto dopo quello scelto (o davanti, verso il prossimo); resta scelto, così il clic dopo lo mette
-    const int n = static_cast<int>(rotta_.size());
-    if (n == 0 || prossimo_ >= n) return;
-    const int i = selezionato_ >= prossimo_ ? std::min(selezionato_ + 1, n - 1) : prossimo_;
-    const auto& s = aereo_.stato();
-    const double ax = i > prossimo_ ? rotta_[static_cast<std::size_t>(i - 1)].x : s.x;
-    const double ay = i > prossimo_ ? rotta_[static_cast<std::size_t>(i - 1)].y : s.y;
-    const Punto& b = rotta_[static_cast<std::size_t>(i)];
-    selezionato_ = inserisci_punto(i, (ax + b.x) / 2.0, (ay + b.y) / 2.0);
 }
 
 void VoloProva::diretto_al_selezionato() {
@@ -275,6 +263,53 @@ void VoloProva::comando_circuito() {
 void VoloProva::cambia_raggio(int verso) {
     if (aereo_.modo_sau() != ModoSau::circuito) return;
     aereo_.circuito_raggio(std::clamp(aereo_.circuito().raggio + verso * PASSO_R, R_MIN, R_MAX));
+}
+
+void VoloProva::cambia_quota(int verso) {
+    const ModoSau m = aereo_.modo_sau();
+    if (m != ModoSau::quota && m != ModoSau::rotta) return;
+    // a multipli tondi: da 1234 m, un tocco in su va a 1300
+    const double q = aereo_.quota_impostata();
+    aereo_.quota_impostata(verso > 0 ? (std::floor(q / PASSO_Q) + 1.0) * PASSO_Q : (std::ceil(q / PASSO_Q) - 1.0) * PASSO_Q);
+}
+
+void VoloProva::comando_rotta() {
+    if (aereo_.modo_sau() == ModoSau::rotta) {
+        aereo_.sau(ModoSau::spento);
+        annota("SAU SPENTO");
+        return;
+    }
+    if (prossimo_ >= static_cast<int>(rotta_.size())) {
+        annota("ROTTA: NESSUN PUNTO DAVANTI");
+        return;
+    }
+    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    aereo_.sau_rotta(p.x, p.y);
+    annota("SAU ROTTA VERSO " + p.nome);
+}
+
+void VoloProva::aggiorna_rotta_sau() {
+    if (aereo_.modo_sau() != ModoSau::rotta) return;
+    if (prossimo_ >= static_cast<int>(rotta_.size())) {
+        const double q = aereo_.quota_impostata();
+        aereo_.sau(ModoSau::quota);
+        aereo_.quota_impostata(q);
+        annota("ROTTA FINITA: SAU IN QUOTA");
+        return;
+    }
+    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    aereo_.sau_rotta(p.x, p.y);
+}
+
+bool VoloProva::punto_mancato_sau() const {
+    // un punto troppo stretto per la virata resterebbe di lato, e l'aereo gli girerebbe attorno per sempre: passato di fianco, vale come passato
+    if (aereo_.modo_sau() != ModoSau::rotta) return false;
+    const auto& s = aereo_.stato();
+    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double dx = p.x - s.x, dy = p.y - s.y, dist = std::hypot(dx, dy), vh = std::max(std::hypot(v[0], v[1]), 50.0);
+    const double raggio_virata = vh * vh / (9.81 * std::tan(40.0 * 3.14159265358979 / 180.0));
+    return dist < 1.2 * raggio_virata && (dx * v[0] + dy * v[1]) / (dist * vh) < 0.17;   // oltre 80° dal muso
 }
 
 }  // namespace prizrak

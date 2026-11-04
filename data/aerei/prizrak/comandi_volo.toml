@@ -40,4 +40,5 @@ k_quota = 0.004             # g per metro di scarto dalla quota tenuta
 k_vz = 0.06                 # g per m/s di velocità verticale
 soglia_cloche = 0.12        # oltre questa deflessione il pilota scollega il modo
 rollio_max = 55.0           # circuitazione: inclinazione massima, gradi (PROPOSTA DI GIOCO)
+rollio_rotta = 40.0         # seguendo la rotta, inclinazione massima, gradi (PROPOSTA DI GIOCO)
 k_rotta = 1.2               # circuitazione: radianti di inclinazione per radiante di errore di rotta

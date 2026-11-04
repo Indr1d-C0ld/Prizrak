@@ -19,8 +19,7 @@
 # MFD (manuale, cap. 2): mfd_tasto_1…mfd_tasto_5 sono i tasti in alto dell'MFD attivo da sinistra a destra,
 # mfd_tasto_6…mfd_tasto_10 quelli in basso; mfd_attivo passa all'altro MFD. Le zone si ingrandiscono solo con la rotella del
 # mouse; ingrandisci serve al replay. «esci» (Esc) torna indietro di un livello; se non c'è niente di ingrandito, esce.
-# Computer di bordo (manuale, cap. 12 e 3): circuito accende o spegne la circuitazione attorno a un punto; togli_punto toglie
-# il punto di rotta scelto, in volo e nel briefing. pagina_stato porta l'MFD destro sullo stato del mezzo.
+# Computer di bordo (manuale, cap. 12): togli_punto toglie il punto di rotta scelto, in volo e nel briefing. pagina_stato porta l'MFD destro sullo stato del mezzo.
 # Replay (manuale, cap. 15): vista_divina (F4) è la vista dall'alto coi radar; gli altri tasti restano quelli sopra e nel
 # replay valgono così: sgancio pausa, cloche_sinistra e cloche_destra evento prima e dopo, cloche_avanti e cloche_indietro
 # velocità, ingrandisci scala della carta, mfd_attivo radar successivo, riparti riprende il volo da quell'istante.
@@ -87,7 +86,6 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "F9" = "vista_console_destra"
 "F5" = "vista_esterna"
 "F4" = "vista_divina"
-"O" = "circuito"
 "Delete" = "togli_punto"
 "S" = "pagina_stato"
 "F11" = "vista_banco"

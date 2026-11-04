@@ -466,6 +466,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     else volo_.manetta = std::clamp(volo_.manetta + c.volo.manetta_dir * 0.5 * dt, 0.0, 1.0);
     if (c.volo.postbruciatore) volo_.postbruciatore = !volo_.postbruciatore;
     if (c.circuito) comando_circuito();
+    aggiorna_rotta_sau();
     if (c.volo.orizzonte) aereo_.sau(aereo_.modo_sau() == ModoSau::orizzonte ? ModoSau::spento : ModoSau::orizzonte);
     if (c.volo.quota) aereo_.sau(aereo_.modo_sau() == ModoSau::quota ? ModoSau::spento : ModoSau::quota);
     aereo_.passo(volo_, dt);
@@ -497,7 +498,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
     // il punto di rotta si passa entrando nel suo raggio
     if (prossimo_ < static_cast<int>(rotta_.size()) &&
-        std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_) {
+        (std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_ ||
+         punto_mancato_sau())) {
         passati_[static_cast<std::size_t>(prossimo_)] = tempo();
         segna("PR " + rotta_[static_cast<std::size_t>(prossimo_)].nome);
         ++prossimo_;
@@ -848,7 +850,11 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     std::string avviso;
     if (aereo_.modo_sau() == ModoSau::orizzonte) avviso = "SAU ORIZZONTE";
     if (aereo_.modo_sau() == ModoSau::quota) avviso = "SAU QUOTA";
-    if (aereo_.modo_sau() == ModoSau::circuito) avviso = "SAU CIRCUITO " + numero(aereo_.circuito().raggio / 1000.0, 1) + " KM";
+    if (aereo_.modo_sau() == ModoSau::quota) avviso += " " + numero(aereo_.quota_impostata(), 0);
+    if (aereo_.modo_sau() == ModoSau::circuito)
+        avviso = "SAU CIRCUITO " + numero(aereo_.circuito().raggio / 1000.0, 1) + " KM · " + numero(aereo_.quota_impostata(), 0);
+    if (aereo_.modo_sau() == ModoSau::rotta && prossimo_ < static_cast<int>(rotta_.size()))
+        avviso = "SAU ROTTA " + rotta_[static_cast<std::size_t>(prossimo_)].nome + " · " + numero(aereo_.quota_impostata(), 0);
     if (aereo_.limite_g()) avviso = "SOVRACCARICO";
     if (aereo_.limite_alfa()) avviso = "ANGOLO CRITICO";
     if (avviso_s_ > 0.0) avviso = avviso_;

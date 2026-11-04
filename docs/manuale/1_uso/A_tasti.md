@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.10.0 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.11.0 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -24,8 +24,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `-` (italiana: `'`) | `manetta_meno` | meno manetta, finché è tenuto |
 | `Tab` | `postbruciatore` | postbruciatore acceso o spento |
 | `H` | `orizzonte` | autopilota: torna all'orizzonte e lo tiene |
-| `Q` | `quota` | autopilota: tiene la quota di adesso |
-| `O` | `circuito` | autopilota: circuitazione attorno a un punto, accesa o spenta (capitolo 3) |
+| `Q` | `quota` | autopilota: tiene la quota di adesso. Rotta e cerchio si comandano dalla pagina SAU (capitolo 3, §3.4) |
 | `R` | `riparti` | fuori missione: riparte dopo uno schianto. Nel briefing: torna al piano dell'ordine. Nel debriefing: rivede il volo. Nel replay: riprende il volo da lì. In missione, in volo, non fa niente |
 
 ### Torretta
@@ -102,8 +101,8 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 
 ## I tasti degli MFD
 
-Ogni tasto porta la sua sigla, che cambia con la pagina, e la ripete sullo schermo. Da tastiera valgono sull'**MFD attivo**, quello con la
-cornice accesa. Una sigla tenue è un tasto che non fa ancora niente, o che ora non può fare niente.
+I pulsanti sono lisci: la funzione la dice la legenda sullo schermo, accanto a ciascuno, e cambia con la pagina. Da tastiera valgono sull'**MFD attivo**, quello con la
+cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che ora non può fare niente.
 
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
@@ -134,18 +133,16 @@ cornice accesa. Una sigla tenue è un tasto che non fa ancora niente, o che ora 
 
 | `1` | `2` | `3` | `4` | `5` |
 |---|---|---|---|---|
-| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma | PUL: radar *(non ancora)* |
+| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma | SAU: autopilota |
 
 In basso, secondo la pagina.
 
 | Pagina | `6` | `7` | `8` | `9` | `0` |
 |---|---|---|---|---|---|
 | **CART** | MIN: portate dei radar | ORA *(non ancora)* | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
-| **NAV** | CIRC: circuitazione accesa o spenta | R-: raggio 500 m in meno | R+: raggio 500 m in più | VER: gira nell'altro verso | MENU |
-| **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | INS: punto nuovo dopo quello scelto | TOG: toglie il punto scelto |
-| **RCS** | | | | | MENU |
-
-Sulla pagina PIAN il `5` è DIR, diretti al punto scelto, al posto di PUL, e non c'è MENU: le pagine si scelgono coi tasti in alto.
+| **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
+| **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto | QUO: tiene la quota (in cerchio, VER: gira nell'altro verso) | Q+: quota +100 m (in cerchio, R+: raggio +500 m) | Q-: quota −100 m (in cerchio, R-: raggio −500 m) |
+| **NAV**, **RCS** | | | | | MENU |
 
 ## Nel replay (capitolo 15)
 

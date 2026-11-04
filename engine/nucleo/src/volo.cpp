@@ -216,6 +216,7 @@ LeggiVolo LeggiVolo::carica(const std::string& p) {
     v("sau", "k_vz", l.sau_k_vz);
     v("sau", "soglia_cloche", l.sau_soglia);
     v("sau", "rollio_max", l.sau_rollio_max);
+    v("sau", "rollio_rotta", l.sau_rollio_rotta);
     v("sau", "k_rotta", l.sau_k_rotta);
     return l;
 }
@@ -371,7 +372,19 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
 
 void Aereo::sau_circuito(double x, double y, double raggio, int verso) {
     circuito_ = {x, y, raggio, verso};
+    const bool teneva = sau_ == ModoSau::quota || sau_ == ModoSau::rotta || sau_ == ModoSau::circuito;
+    const double q = sau_quota_;
     sau(ModoSau::circuito);
+    if (teneva) sau_quota_ = q;
+}
+
+void Aereo::sau_rotta(double x, double y) {
+    rotta_x_ = x, rotta_y_ = y;
+    if (sau_ == ModoSau::rotta) return;
+    const bool teneva = sau_ == ModoSau::quota || sau_ == ModoSau::circuito;
+    const double q = sau_quota_;
+    sau(ModoSau::rotta);
+    if (teneva) sau_quota_ = q;
 }
 
 void Aereo::sau(ModoSau m) {
@@ -412,11 +425,18 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
             const double lim = l_.sau_rollio_max * GRADI;
             phi_cmd = std::clamp(verso * std::atan(vh * vh / (G0 * r)) + l_.sau_k_rotta * errore, -lim, lim);
         }
+        if (sau_ == ModoSau::rotta) {
+            // dritti al punto: l'inclinazione viene dall'errore di rotta, fino al limite
+            const auto vm = verso_mondo({s_.u, s_.v, s_.w});
+            const double errore = std::remainder(std::atan2(rotta_x_ - s_.x, rotta_y_ - s_.y) - std::atan2(vm[0], vm[1]), 2.0 * std::numbers::pi);
+            const double lim = l_.sau_rollio_rotta * GRADI;
+            phi_cmd = std::clamp(l_.sau_k_rotta * errore, -lim, lim);
+        }
         p_cmd = std::clamp(l_.sau_k_rollio * (phi_cmd - phi), -pmax * 0.5, pmax * 0.5);
         const double gamma = std::asin(std::clamp(velocita_verticale() / v, -1.0, 1.0));
         const double base = std::abs(phi) < 75.0 * GRADI ? 1.0 / std::max(std::cos(phi), 0.3) : 0.5;
         if (sau_ == ModoSau::orizzonte) nz_cmd = base - l_.sau_k_gamma * gamma;
-        else nz_cmd = base + l_.sau_k_quota * (sau_quota_ - s_.z) - l_.sau_k_vz * velocita_verticale();
+        else nz_cmd = base + std::clamp(l_.sau_k_quota * (sau_quota_ - s_.z), -1.0, 1.0) - l_.sau_k_vz * velocita_verticale();   // limitato: i cambi di quota sono salite morbide
         nz_cmd = std::clamp(nz_cmd, 0.0, 4.0);
     }
     nz_cmd = std::clamp(nz_cmd, l_.nz_min, l_.nz_max);

@@ -11,6 +11,7 @@
 //                                              destra (TV, ARMA, LASER, REG)
 //   prizrak --zona <id>[,livello] ...          zona ingrandita nell'istantanea (mfd_d, volo, …; livello 2 o 3)
 //   prizrak --guasti <lista> ...               guasti nell'istantanea: fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia
+//   prizrak --sau ...                          con la missione: niente pilota di prova, il SAU in ROTTA dal decollo
 //   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
 //   prizrak --attacco ...                      con --da: attacco con la KAB-500L sull'HPI della sezione A
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
@@ -63,6 +64,7 @@ struct SceltaVista {
     std::string vista, zona;
     int pagine[2] = {-1, -1}, livello = 2;
     int puntatore[2] = {-1, -1};
+    bool sau = false;     // la missione col SAU in ROTTA invece del pilota di prova
     std::string guasti;   // fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia, separati da virgole
 };
 
@@ -178,11 +180,12 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         c.conferma = true;
         m.passo(c, 1.0 / 60.0);
         scegli(m.volo(), vista);
+        if (vista.sau) m.volo().comando_rotta();
         const int n = static_cast<int>((secondi > 0.0 ? secondi : 900.0) * 60.0);
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
-            m.passo(pilota.comandi(m.volo()), 1.0 / 60.0);
+            m.passo(vista.sau ? ComandiBanco{} : pilota.comandi(m.volo()), 1.0 / 60.0);
             const auto& im = m.volo().impatti();
             if (i % 10 == 0 && (!m.volo().bombe().empty() || (!im.empty() && m.volo().registrazione().t > m.volo().tempo() - 1.5)))
                 m.disegna(t, 1.0, {});
@@ -263,6 +266,7 @@ int main(int argc, char** argv) {
             else if (a == "--vista" && i + 1 < argc) vista.vista = argv[++i];
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
             else if (a == "--guasti" && i + 1 < argc) vista.guasti = argv[++i];
+            else if (a == "--sau") vista.sau = true;
             else if (a == "--puntatore" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.puntatore[0], &vista.puntatore[1]);
             else if (a == "--zona" && i + 1 < argc) {
                 vista.zona = argv[++i];

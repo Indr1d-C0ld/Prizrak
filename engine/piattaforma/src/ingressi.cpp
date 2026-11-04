@@ -305,7 +305,6 @@ ComandiBanco Ingressi::comandi_passo() {
         {Azione::vista_console_destra, "console_d"}, {Azione::vista_esterna, "esterna"}, {Azione::vista_divina, "divina"}};
     for (const auto& [a, id] : VISTE)
         if (fronte(a)) c.vista = id;
-    c.circuito = fronte(Azione::circuito);
     c.togli_punto = fronte(Azione::togli_punto);
     c.pagina_stato = fronte(Azione::pagina_stato);
     c.baie = fronte(Azione::baie);

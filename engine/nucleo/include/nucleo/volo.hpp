@@ -62,6 +62,7 @@ struct LeggiVolo {
     double kp_rollio = 0.35;                                              // rollio
     double k_beta = 1.5, k_r = 2.0;                                       // imbardata
     double sau_k_rollio = 2.0, sau_k_gamma = 4.0, sau_k_quota = 0.004, sau_k_vz = 0.06;   // autopilota
+    double sau_rollio_rotta = 40.0;                                       // seguendo la rotta, inclinazione massima, gradi
     double sau_rollio_max = 55.0, sau_k_rotta = 1.2;                      // circuitazione: inclinazione massima, gradi; inclinazione per errore di rotta
     double sau_soglia = 0.12;                                             // cloche oltre: scollega
 
@@ -76,7 +77,7 @@ struct ComandiVolo {
     bool postbruciatore = false;
 };
 
-enum class ModoSau : std::uint8_t { spento, orizzonte, quota, circuito };
+enum class ModoSau : std::uint8_t { spento, orizzonte, quota, circuito, rotta };
 
 struct StatoVolo {
     double x = 0.0, y = 0.0, z = 1000.0;               // m, piano locale (est, nord, su)
@@ -104,6 +105,11 @@ public:
     const Circuito& circuito() const { return circuito_; }
     void circuito_raggio(double r) { circuito_.raggio = r; }
     void circuito_verso(int v) { circuito_.verso = v; }
+    // La rotta (dossier 09 §3.3, «Rotta e percorso»): dritti verso il punto dato, alla quota impostata. Chi usa l'aereo lo aggiorna a ogni
+    // passo. Passando fra rotta, cerchio e quota la quota impostata non cambia
+    void sau_rotta(double x, double y);
+    double quota_impostata() const { return sau_quota_; }
+    void quota_impostata(double z) { sau_quota_ = z; }
 
     const StatoVolo& stato() const { return s_; }
     // Angoli di Eulero in gradi (prua 0–360 dal nord in senso orario, beccheggio, rollio con l'ala destra in basso)
@@ -179,6 +185,7 @@ private:
     ModoSau sau_ = ModoSau::spento;
     double sau_quota_ = 0.0;
     Circuito circuito_;
+    double rotta_x_ = 0.0, rotta_y_ = 0.0;
     double manetta_equilibrio_ = 0.7;
 };
 

@@ -75,12 +75,11 @@ scelto cerchiato, i radar accesi con la portata a Pd 0,5 nell'aspetto di adesso 
 | Clic altrove | sposta il punto scelto, o senza punto scelto ne mette uno nuovo sul tratto ancora da volare più vicino |
 | + e − | avvicinano e allontanano la carta, fino a 16 volte; − fino in fondo torna a tutto il tragitto |
 | Destro tenuto e trascinato | sposta la carta, quando è ingrandita |
-| INS | punto nuovo dopo quello scelto, a metà del tratto, già scelto: il clic dopo lo mette al suo posto |
 | TOG, `Canc` | toglie il punto scelto |
 | DIR | da qui diretti al punto scelto; quelli saltati restano non passati |
 | PIAN di nuovo | l'elenco degli orari previsti e veri |
 
-Un punto già passato non si tocca, B e U nemmeno. Lo stesso clic vale con la pagina a 2× e a pieno schermo, e sulla carta a pieno schermo (`F3`), a 250 m per
+L'autopilota può seguire il piano da solo: pagina SAU, tasto ROTTA (capitolo 3, §3.4.1). Un punto già passato non si tocca, B e U nemmeno. Lo stesso clic vale con la pagina a 2× e a pieno schermo, e sulla carta a pieno schermo (`F3`), a 250 m per
 pixel. Senza zoom la carta si riscala quando la rotta cambia, e tutto il tragitto ci sta sempre. Ogni modifica finisce nel registro della missione e nel
 replay: chi rivede il volo la vede accadere.
 

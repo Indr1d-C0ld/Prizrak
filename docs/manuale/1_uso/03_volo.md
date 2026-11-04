@@ -1,6 +1,6 @@
 # Capitolo 3 — Il volo
 
-*Stato: prima versione giocabile (nodo 3 del motore, 3/11/2026), con la circuitazione dal nodo 9 e i danni dal nodo 10. Riferimenti: dossier 09 (aerodinamica e modello di
+*Stato: prima versione giocabile (nodo 3 del motore, 3/11/2026), con la circuitazione dal nodo 9, i danni dal nodo 10 e la pagina SAU dal nodo 11. Riferimenti: dossier 09 (aerodinamica e modello di
 volo), `data/aerei/prizrak/`. Decollo, atterraggio e carrello arriveranno più avanti: per ora si parte già in volo.*
 
 ## 3.1 Che aereo pilotate
@@ -52,27 +52,34 @@ lo stick o la manetta del vostro joystick, guardate la diagnostica del banco di 
   orizzontale. È il pulsante da premere quando non sapete più dov'è il cielo.
 - **Quota barometrica** (`Q`): livella le ali e tiene la quota del momento in cui lo inserite.
 - Se muovete la cloche oltre una piccola soglia, l'autopilota si scollega: comandate voi.
-- L'HUD mostra il modo inserito (**SAU ORIZZONTE**, **SAU QUOTA**, **SAU CIRCUITO**).
+- L'HUD mostra il modo inserito (**SAU ORIZZONTE**, **SAU QUOTA**, **SAU CIRCUITO**, **SAU ROTTA**) e la quota impostata.
 
-### 3.4.1 La circuitazione
+### 3.4.1 La pagina SAU
 
-*Nodo 9 del motore, versione 0.9.0 (4/11/2026).* `O`, o CIRC sulla pagina NAV dell'MFD sinistro: l'autopilota gira attorno a un punto, alla
-quota di adesso, come un AC-130.
+*Nodi 9 e 11 del motore, versione 0.11.0 (4/11/2026). Dossier 09 §3.3: i modi sono quelli dei SAU reali.* L'autopilota si comanda dalla pagina **SAU** dell'MFD sinistro. Dice il modo, la quota impostata e quella vera,
+l'altezza sul suolo, l'inclinazione, e dove state andando. Premere il modo acceso lo spegne; muovere la cloche scollega tutto. `H` e `Q` restano da tastiera.
 
-- **Il punto** è quello che la torretta sta guardando, se è fuori e stabilizzata sul terreno; altrimenti il punto di rotta scelto sulla pagina
-  PIAN, altrimenti il prossimo.
-- **Il raggio** è la distanza di adesso, fra 1 e 20 km; R- e R+ lo cambiano di 500 m. **Il verso** è quello in cui state già andando; VER lo
-  rovescia, e l'aereo esce dal cerchio per rientrarci.
-- **L'inclinazione** viene dal raggio e dalla velocità, al massimo 55°. Un raggio più stretto di quanto si può volare a quella velocità non si
-  raggiunge: l'autopilota vola il cerchio più stretto possibile. A 850 km/h sono poco meno di 5 km; stringe se rallentate.
-- **La manetta è vostra.** In virata stretta l'aereo perde velocità: se la lasciate lì, il cerchio si stringe e il margine cala.
-- **Il terreno non lo guarda:** tiene la quota, non l'altezza. Se davanti c'è una montagna più alta, ci finite dentro.
-- La pagina NAV mostra il raggio voluto e quello vero, il verso, l'inclinazione e la quota; la pagina PIAN disegna il cerchio.
-- Muovere la cloche scollega; `O` di nuovo la spegne.
+| Tasto | Che cosa fa |
+|---|---|
+| **ROT** | Segue i punti del piano in ordine, cambiandoli man mano, alla quota impostata; inclinazione al massimo 40°. Finiti i punti resta in quota con le ali livellate. Cambiate il piano (capitolo 12) e va subito dove dite |
+| **CIR** | Gira attorno a un punto, come un AC-130 |
+| **QUO** | Ali livellate e la quota di adesso. Durante la rotta: smette di seguire i punti e tiene la quota impostata |
+| **Q+**, **Q-** | La quota impostata, a multipli di 100 m; ci va in salita o in discesa morbida. Passando fra rotta, cerchio e quota, la quota impostata resta |
+| **VER**, **R+**, **R-** | In cerchio, al posto di QUOTA, Q+ e Q-: il verso e il raggio |
 
-**La torretta non tiene il punto per tutto il giro.** In una virata coordinata attorno a un punto, quel punto sta lungo l'ala interna, non sotto la
-pancia: è il motivo per cui l'AC-130 spara dal fianco. A circa 70° di lato si è oltre i ±35° del brandeggio, che è quello vero della Kaira. La torretta arriva al limite e perde il
-punto: la circuitazione serve ad aspettare, non a tenere il bersaglio inquadrato.
+**La circuitazione.** Il punto è quello che la torretta sta guardando, se è fuori e stabilizzata sul terreno; altrimenti il punto di rotta scelto sulla pagina PIAN, altrimenti il prossimo. Il raggio è la
+distanza di adesso, fra 1 e 20 km, e cambia di 500 m. Il verso è quello in cui state già andando. L'inclinazione viene dal raggio e dalla velocità, al massimo 55°: un raggio più stretto di quanto si può volare a quella velocità non si
+raggiunge, e l'autopilota vola il cerchio più stretto possibile. A 850 km/h sono poco meno di 5 km.
+
+**La torretta non tiene il punto per tutto il giro.** In una virata coordinata attorno a un punto, quel punto sta lungo l'ala interna, non sotto la pancia: è il motivo per cui l'AC-130 spara dal fianco. Si è oltre i ±35° del brandeggio, che è quello vero
+della Kaira. La torretta arriva al limite e perde il punto: la circuitazione serve ad aspettare, non a tenere il bersaglio inquadrato.
+
+**Che cosa non fa, in nessun modo:**
+- **Non guarda il terreno.** Tiene la quota, non l'altezza. Se davanti c'è una montagna più alta, ci finite dentro: la pagina dice quanto suolo avete sotto, e l'HUD fa lampeggiare TERRA sotto i 150 m in discesa. L'inseguimento del terreno verrà col radar che serve, e che si fa sentire.
+- **Non tocca la manetta.** In virata stretta l'aereo perde velocità: lasciata lì, il cerchio si stringe e il margine cala.
+- **Non evita niente.** La rotta dell'ordine, seguita da sola in quota costante, vi porta sopra la batteria.
+
+Un punto troppo stretto per la virata, che resterebbe di lato, conta come passato quando lo si sorpassa di fianco: altrimenti l'aereo gli girerebbe attorno per sempre.
 
 ## 3.5 L'HUD
 

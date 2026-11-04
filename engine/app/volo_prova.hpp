@@ -110,7 +110,6 @@ public:
     void togli_scelto() { togli_punto(selezionato_); }
     void togli_punto(int i);
     void scegli_prossimo_selezionabile();
-    void inserisci_col_tasto();
     void diretto_al_selezionato();
     bool piano_elenco() const { return piano_elenco_; }
     // la carta della pagina PIAN: zoom 0 è tutto il tragitto, ogni gradino raddoppia; il destro tenuto la trascina
@@ -120,6 +119,8 @@ public:
     Rettangolo area_carta() const override;                            // dov'è sullo schermo, se è lì
     void comando_circuito();                            // accesa o spenta
     void cambia_raggio(int verso);
+    void comando_rotta();                               // il SAU segue i punti del piano, acceso o spento
+    void cambia_quota(int verso);                       // la quota impostata, 100 m per volta
     // l'ultima immagine della torretta mentre una bomba era in volo o appena caduta (registratore, per il debriefing)
     struct Fotogramma {
         int w = 0, h = 0;
@@ -129,7 +130,7 @@ public:
     const Fotogramma& registrazione() const { return registrazione_; }
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
-    enum PaginaSinistra { CART, NAV, PIAN, RCS };
+    enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU };
     enum PaginaDestra { TV, ARMA, LASER, REG, STAT };
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
@@ -216,6 +217,8 @@ private:
     // volo_rotta.cpp
     void ricalcola_tempi(int da);
     int inserisci_punto(int i, double x, double y);
+    void aggiorna_rotta_sau();                      // il SAU verso il prossimo punto; finiti i punti, quota e ali livellate
+    bool punto_mancato_sau() const;                 // seguendo la rotta, il punto è di lato e il cerchio non lo prende più
     void zoom_carta_piano(int verso);
     void trascina_carta_piano(int dx, int dy);
     int pixel_per_griglia() const;                  // quanti pixel dello schermo vale uno della griglia: 1, 2 nella finestra, 4 a pieno schermo
@@ -233,6 +236,7 @@ private:
     void pagina_piano();
     void pagina_elenco();
     void pagina_stato(const Posa& a);
+    void pagina_sau(const Posa& a);
     void pagina_rcs(const Posa& a);
     void disegna_ingrandimento(Tela& t);
     std::string orologio(double t) const;           // «11:24:07» al tempo t dalla partenza

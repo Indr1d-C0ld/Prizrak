@@ -562,7 +562,7 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
 
    l. **Computer di bordo** (nodo 9, versione 0.9.0, 4/11/2026):
    - Piano di volo che si cambia nel briefing, sulla carta di lavoro, e in volo, dalla pagina PIAN e dalla carta F3; sul nastro anche il piano del briefing.
-   - Circuitazione attorno a un punto, modo dell'autopilota; pagina NAV col cerchio. Sigle sui pulsanti degli MFD.
+   - Circuitazione attorno a un punto, modo dell'autopilota; pagina NAV col cerchio.
    - 101 prove. Manuale: capitoli 3 §3.4.1, 12 §12.3.1 e §12.4, 2, appendice A.
    - **Scelta del 4/11/2026:** i limiti della torretta restano quelli reali della Kaira (±35°, 0…−160°). In circuitazione il punto, a circa 70° di lato, resta fuori; dopo lo sgancio si sale verso il bersaglio invece di virare. A riposo la torretta guarda avanti e 20° in basso (scelta di gioco, non un dato storico).
 
@@ -571,7 +571,12 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Zoom e pan della carta PIAN. Il pieno schermo degli MFD non è più una vista: F3 e F6 si raggiungono solo coi loro tasti.
    - 113 prove. Manuale: capitolo 3 §3.6.1, 2, 7, 12, appendice A.
    - Richieste dell'utente del 4/11/2026, da fare: **HUD più ricco e informativo**, col riquadro dell'obiettivo designato; **carta del briefing** ripensata (sopra); **il mondo a terra**: mezzi civili e militari con schede tecniche, dottrine e comportamenti, infrastrutture, traffico civile, con l'errore di identificazione e il danno collaterale come rischi veri (dossier 11–15, 19; catalogo 04; visione §10.5).
-   - Prossimi nodi (proposta): 11 l'HUD; 12 la carta del briefing; 13 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti, il primo con strade, traffico, un paese, una colonna, identificazione e danni collaterali.
+
+   n. **La pagina SAU** (nodo 11, versione 0.11.0, 4/11/2026):
+   - Modo ROTTA, che segue i punti del piano; quota impostabile; i modi raccolti in una pagina dell'MFD sinistro. I pulsanti degli MFD tornano lisci: la funzione sta nella legenda sullo schermo, come sui veri MFD.
+   - 117 prove. Manuale: capitolo 3 §3.4.1, 2, 12, appendice A.
+   - Richieste dell'utente del 4/11/2026, da fare: **uso diretto di ogni sezione del cockpit**, pannelli, pulsanti e interruttori, anche sulle console; **guardarsi attorno** a sinistra e a destra della cabina, sopra la strumentazione (dossier 10 §«sguardi laterali e indietro con il tettuccio, padlock»).
+   - Prossimi nodi (proposta): 12 l'HUD; 13 la carta del briefing; 14 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti, il primo con strade, traffico, un paese, una colonna, identificazione e danni collaterali. L'inseguimento del terreno col radar di bordo, che si fa sentire.
    - Richiesta dell'utente del 4/11/2026, da fare: **ripensare la carta del briefing**, oggi confusa: zoom e pan, annotazioni che restano in volo con le note presenti, modifica del piano, simbologia tattica in stile NATO/URSS, più dettagliata e leggibile.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori

@@ -465,18 +465,11 @@ void mfd(Pennello& p, Rettangolo z, bool sinistro, const StrumentiVolo& s) {
     static constexpr int TINTA[3] = {2, 4, 7};   // per lo stato dell'etichetta
     for (int i = 0; i < 5; ++i) {
         const int bx = sx + 4 + i * 25;
-        // in volo il tasto è un po' più largo e porta la sua sigla, che cambia con la pagina; la tavola 3 ha i tasti lisci
-        if (!s.tasti_mfd_validi)
-            for (const int by : {y + 10, y + 146}) p.smusso(bx, by, 18, 12, NERI + 4, NERI, NERI + 3);
+        // i pulsanti sono lisci: la funzione la dice la legenda sullo schermo, accanto a ciascuno, e cambia con la pagina
+        for (const int by : {y + 10, y + 146}) p.smusso(bx, by, 18, 12, NERI + 4, NERI, NERI + 3);
         if (s.tasti_mfd_validi) {
             const auto& su = s.tasti_mfd[n][static_cast<std::size_t>(i)];
             const auto& giu = s.tasti_mfd[n][static_cast<std::size_t>(i + 5)];
-            static constexpr int SIGLA[3] = {NERI + 1, NERI + 7, -1};   // per lo stato, sulla faccia del tasto; acceso: la tinta dello schermo
-            for (const auto* e : {&su, &giu}) {
-                const int by = e == &su ? y + 10 : y + 146;
-                p.smusso(bx - 2, by, 22, 12, NERI + 4, NERI, NERI + 3);
-                p.scrivi(p.f.b7, bx + 9, by + 3, e->testo, e->stato == 2 ? col + 7 : SIGLA[e->stato], Allinea::centro);
-            }
             p.scrivi(p.f.b7, bx + 9, sy + 2, su.testo, col + TINTA[su.stato], Allinea::centro);
             p.scrivi(p.f.b7, bx + 9, sy + 103, giu.testo, col + TINTA[giu.stato], Allinea::centro);
         } else {

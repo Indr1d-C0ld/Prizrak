@@ -67,15 +67,15 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     REQUIRE(v.rotta().size() == 4);
     // etichette di questa pagina e aiuti
     auto etichette = v.strumenti().tasti_mfd[0];
-    CHECK(etichette[4].testo == "DIR");
+    CHECK(etichette[4].testo == "SAU");
     CHECK(etichette[5].testo == "+");
     CHECK(etichette[6].testo == "−");
     CHECK(etichette[7].testo == "SEL");
-    CHECK(etichette[8].testo == "INS");
-    CHECK(etichette[9].testo == "TOG");
-    CHECK(etichette[9].stato == 0);   // niente scelto: TOG e DIR tenui
-    CHECK(etichette[4].stato == 0);
-    CHECK(v.aiuto(0, 8).find("NUOVO PUNTO") != std::string::npos);
+    CHECK(etichette[8].testo == "TOG");
+    CHECK(etichette[9].testo == "DIR");
+    CHECK(etichette[8].stato == 0);   // niente scelto: TOG e DIR tenui
+    CHECK(etichette[9].stato == 0);
+    CHECK(v.aiuto(0, 8).find("TOGLIE") != std::string::npos);
 
     // SEL sceglie i punti in giro; TOG su B e sull'uscita non fa niente
     v.passo(tasto(7), DT);
@@ -84,12 +84,12 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     v.passo(tasto(7), DT);
     CHECK(v.punto_scelto() == 2);
     CHECK_FALSE(v.punto_modificabile(2));
-    v.passo(tasto(9), DT);
+    v.passo(tasto(8), DT);
     CHECK(v.rotta().size() == 4);
     v.passo(tasto(7), DT);
     CHECK(v.punto_scelto() == 3);
     CHECK_FALSE(v.punto_modificabile(3));
-    v.passo(tasto(9), DT);
+    v.passo(tasto(8), DT);
     CHECK(v.rotta().size() == 4);
     v.passo(tasto(7), DT);
     CHECK(v.punto_scelto() == -1);
@@ -127,14 +127,15 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     CHECK(v.rotta().size() == 4);
     CHECK(v.punto_scelto() == -1);
 
-    // INS mette un punto a metà del tratto e lo lascia scelto: il clic dopo lo manda dove si vuole
-    v.passo(tasto(8), DT);
+    // DIR: diretti a un punto nuovo, scelto
+    v.passo(clic(x, y), DT);
     REQUIRE(v.rotta().size() == 5);
-    REQUIRE(v.punto_scelto() >= 0);
-    CHECK(v.rotta()[static_cast<std::size_t>(v.punto_scelto())].nome == "W1");
-    // DIR: diretti a quel punto
-    const int scelto = v.punto_scelto();
-    v.passo(tasto(4), DT);
+    int scelto = -1;
+    for (int i = 0; i < 5; ++i)
+        if (v.rotta()[static_cast<std::size_t>(i)].nome == "W1") scelto = i;
+    REQUIRE(scelto >= 0);
+    while (v.punto_scelto() != scelto) v.passo(tasto(7), DT);
+    v.passo(tasto(9), DT);
     CHECK(v.prossimo_punto() == scelto);
     // PIAN di nuovo: l'elenco degli orari, e lì un clic non cambia niente
     v.passo(tasto(2), DT);
@@ -215,7 +216,7 @@ TEST_CASE("computer di bordo: un punto già passato non si tocca, e i passaggi s
     m.passo(tasto(7), DT);
     m.passo(tasto(7), DT);
     REQUIRE(v.punto_scelto() == 1);
-    m.passo(tasto(4), DT);
+    m.passo(tasto(9), DT);
     REQUIRE(v.prossimo_punto() == 1);
     CHECK_FALSE(v.punto_modificabile(0));
     const auto& s = v.aereo().stato();
@@ -280,7 +281,6 @@ TEST_CASE("computer di bordo: il piano del briefing si cambia sulla carta, vola,
     for (int i = 0; i < 600; ++i) m.passo({}, DT);
     m.passo(clic(pg.x + 90, pg.y + 8), DT);
     REQUIRE(m.volo().rotta().size() == 8);
-    m.passo(tasto(8), DT);
     m.passo(clic(pg.x + 20, pg.y + 55), DT);
     for (int i = 0; i < 300; ++i) {
         ComandiBanco k;
@@ -368,20 +368,22 @@ TEST_CASE("circuitazione: gira attorno al punto, alla quota e al raggio voluti")
     CHECK(inc < 56.0);
     CHECK(giri > 1.0);   // orario: la prua cresce
     CHECK(v.aereo().modo_sau() == ModoSau::circuito);
-    // il raggio si cambia dalla pagina NAV, e l'aereo ci va; VER gira dall'altra parte
+    // il raggio si cambia dalla pagina SAU, e l'aereo ci va; VER gira dall'altra parte
     ComandiBanco m;
     m.mfd_attivo = true;
     v.passo(m, DT);
-    v.passo(tasto(1), DT);
-    REQUIRE(v.pagina_mfd(0) == VoloProva::NAV);
+    v.passo(tasto(4), DT);
+    REQUIRE(v.pagina_mfd(0) == VoloProva::SAU);
     Tela t;
     v.disegna(t, 0.5, {});
-    CHECK(v.strumenti().tasti_mfd[0][5].stato == 2);
-    for (int i = 0; i < 4; ++i) v.passo(tasto(7), DT);
+    CHECK(v.strumenti().tasti_mfd[0][6].stato == 2);
+    CHECK(v.strumenti().tasti_mfd[0][7].testo == "VER");
+    CHECK(v.strumenti().tasti_mfd[0][8].testo == "R+");
+    for (int i = 0; i < 4; ++i) v.passo(tasto(8), DT);
     CHECK(v.aereo().circuito().raggio == doctest::Approx(k.raggio + 2000.0));
     for (int i = 0; i < 60 * 90; ++i) v.passo({}, DT);
     CHECK(std::hypot(s.x - k.x, s.y - k.y) == doctest::Approx(k.raggio + 2000.0).epsilon(0.05));
-    v.passo(tasto(8), DT);
+    v.passo(tasto(7), DT);
     CHECK(v.aereo().circuito().verso == -1);
     // prima deve voltarsi: si esce dal cerchio e ci si rientra nel verso nuovo
     for (int i = 0; i < 60 * 120; ++i) v.passo({}, DT);
@@ -611,4 +613,177 @@ TEST_CASE("computer di bordo: zoom e pan vanno sul nastro: un clic dopo lo zoom 
     CHECK(r.impronta() == m.impronta());
     REQUIRE(r.dal_vivo().volo().rotta().size() == 6);
     for (std::size_t i = 0; i < 6; ++i) CHECK(r.dal_vivo().volo().rotta()[i].x == m.volo().rotta()[i].x);
+}
+
+// --- la rotta del SAU (nodo 11) ---
+namespace {
+// quattro punti a zig-zag, in quota, in una zona dove il terreno non arriva a 3000 m di quota
+struct VoloSau {
+    VoloProva v{DATI};
+    VoloSau() {
+        v.imposta_partenza(50.53, 9.55, 2500.0, 90.0);
+        const auto& s = v.aereo().stato();
+        v.imposta_rotta({{"1", s.x + 15000.0, s.y + 4000.0, 60.0, 1},
+                         {"2", s.x + 30000.0, s.y - 8000.0, 130.0, 2},
+                         {"B", s.x + 45000.0, s.y + 6000.0, 200.0, 3},
+                         {"U", s.x + 62000.0, s.y, 280.0, 4}},
+                        2000.0);
+        ComandiBanco m;
+        m.mfd_attivo = true;
+        v.passo(m, DT);
+        v.passo(tasto(4), DT);
+        REQUIRE(v.pagina_mfd(0) == VoloProva::SAU);
+    }
+    void avanti(double sec) {
+        for (int i = 0; i < static_cast<int>(sec * 60.0); ++i) v.passo({}, DT);
+    }
+};
+}  // namespace
+
+TEST_CASE("SAU: la rotta segue i punti del piano in ordine, alla quota impostata, e alla fine resta in quota") {
+    VoloSau b;
+    VoloProva& v = b.v;
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+    CHECK(v.strumenti().tasti_mfd[0][5].testo == "ROT");
+    CHECK(v.strumenti().tasti_mfd[0][5].lungo == "ROTTA");
+    CHECK(v.strumenti().tasti_mfd[0][8].stato == 0);   // Q+ tenue: nessun modo che tenga la quota
+    const auto& s = v.aereo().stato();
+    const double z0 = s.z;
+    v.passo(tasto(5), DT);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::rotta);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(z0).epsilon(0.001));
+    double dz = 0.0, incl = 0.0;
+    int prossimo = 0;
+    bool in_ordine = true;
+    Tela t;
+    for (int i = 0; i < 60 * 400 && v.aereo().modo_sau() == ModoSau::rotta; ++i) {
+        v.passo({}, DT);
+        if (i > 60 * 3) dz = std::max(dz, std::abs(s.z - z0));
+        incl = std::max(incl, std::abs(v.aereo().rollio()));
+        if (v.prossimo_punto() < prossimo) in_ordine = false;
+        prossimo = v.prossimo_punto();
+        if (i % 600 == 0) v.disegna(t, 0.5, {});
+    }
+    CAPTURE(dz);
+    CAPTURE(incl);
+    CHECK(in_ordine);
+    CHECK(v.prossimo_punto() == 4);
+    for (const double p : v.punti_passati()) CHECK(p > 0.0);
+    CHECK(dz < 60.0);
+    CHECK(incl < 45.0);
+    // finiti i punti: ali livellate e la stessa quota, e lo dice
+    CHECK(v.aereo().modo_sau() == ModoSau::quota);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(z0).epsilon(0.001));
+    bool detto = false;
+    for (const auto& r : v.registro()) detto = detto || r.testo == "ROTTA FINITA: SAU IN QUOTA";
+    CHECK(detto);
+    b.avanti(40.0);
+    CHECK(std::abs(v.aereo().rollio()) < 3.0);
+    CHECK(std::abs(s.z - z0) < 60.0);
+}
+
+TEST_CASE("SAU: la quota si cambia a passi di 100 m, in salita morbida, e passa fra i modi senza saltare") {
+    VoloSau b;
+    VoloProva& v = b.v;
+    const auto& s = v.aereo().stato();
+    v.passo(tasto(7), DT);   // QUOTA
+    REQUIRE(v.aereo().modo_sau() == ModoSau::quota);
+    CHECK(v.strumenti().tasti_mfd[0][7].stato == 2);
+    const double z0 = v.aereo().quota_impostata();
+    // a multipli tondi
+    v.passo(tasto(8), DT);
+    const double q1 = v.aereo().quota_impostata();
+    CHECK(q1 > z0);
+    CHECK(q1 - z0 <= 100.0);
+    CHECK(std::fmod(q1, 100.0) == doctest::Approx(0.0));
+    for (int i = 0; i < 4; ++i) v.passo(tasto(8), DT);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(q1 + 400.0));
+    double nz_max = 0.0;
+    for (int i = 0; i < 60 * 90; ++i) {
+        v.passo({}, DT);
+        nz_max = std::max(nz_max, v.aereo().nz());
+    }
+    CAPTURE(nz_max);
+    CHECK(std::abs(s.z - (q1 + 400.0)) < 25.0);
+    CHECK(nz_max < 2.2);   // non una tirata
+    v.passo(tasto(9), DT);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(q1 + 300.0));
+    // dalla quota alla rotta, e dalla rotta al cerchio e di nuovo: la quota impostata resta
+    const double q = v.aereo().quota_impostata();
+    v.passo(tasto(5), DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::rotta);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(q));
+    v.passo(tasto(6), DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::circuito);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(q));
+    CHECK(v.strumenti().tasti_mfd[0][7].testo == "VER");
+    CHECK(v.strumenti().tasti_mfd[0][8].testo == "R+");
+    v.passo(tasto(5), DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::rotta);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(q));
+    // QUOTA durante la rotta: smette di seguire i punti, e tiene quella quota
+    v.passo(tasto(7), DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::quota);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(q));
+    // di nuovo QUOTA, o ROTTA da accesa: spento
+    v.passo(tasto(7), DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+    v.passo(tasto(5), DT);
+    v.passo(tasto(5), DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+}
+
+TEST_CASE("SAU: un punto troppo stretto non fa girare attorno per sempre, e la rotta cambiata si segue") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.55, 2500.0, 90.0);
+    const auto& s = v.aereo().stato();
+    // un punto 3 km a destra, dentro il cerchio di virata; poi uno lontano
+    v.imposta_rotta({{"1", s.x, s.y - 3000.0, -1.0, 1}, {"2", s.x + 30000.0, s.y, -1.0, 2}}, 500.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    v.passo(tasto(4), DT);
+    v.passo(tasto(5), DT);
+    for (int i = 0; i < 60 * 60 && v.prossimo_punto() == 0; ++i) v.passo({}, DT);
+    CHECK(v.prossimo_punto() == 1);
+    // il punto si sposta in volo: il SAU ci va subito
+    v.clic_piano(s.x + 20000.0, s.y + 20000.0, 1.0);   // nuovo punto prima del 2
+    REQUIRE(v.rotta()[1].nome == "W1");
+    for (int i = 0; i < 60 * 50; ++i) v.passo({}, DT);
+    const double b = std::atan2(v.rotta()[1].x - s.x, v.rotta()[1].y - s.y) * 180.0 / 3.14159265358979;
+    if (v.prossimo_punto() == 1) CHECK(std::abs(std::remainder(b - v.aereo().prua(), 360.0)) < 12.0);
+    // la cloche scollega, H passa all'orizzonte
+    ComandiBanco c;
+    c.volo.cloche_analogica = true;
+    c.volo.cloche_y = 0.5;
+    v.passo(c, DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+    v.passo(tasto(5), DT);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::rotta);
+    ComandiBanco h;
+    h.volo.orizzonte = true;
+    v.passo(h, DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::orizzonte);
+}
+
+TEST_CASE("SAU: la missione intera in ROTTA arriva all'uscita, e il nastro la ripete") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.passo(invio(), DT);
+    VoloProva& v = m.volo();
+    ComandiBanco a;
+    a.mfd_attivo = true;
+    m.passo(a, DT);
+    m.passo(tasto(4), DT);
+    m.passo(tasto(7), DT);   // QUOTA
+    for (int i = 0; i < 15; ++i) m.passo(tasto(8), DT);   // alto sopra le colline: il SAU non guarda il terreno
+    for (int i = 0; i < 60 * 30; ++i) m.passo({}, DT);
+    m.passo(tasto(5), DT);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::rotta);
+    for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo({}, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    CAPTURE(static_cast<int>(m.missione().fine()));
+    CHECK((m.missione().fine() == FineMissione::rientro || m.missione().fine() == FineMissione::abbattuto));
+    ScenaReplay r(DATI, RegistroComandi::da_byte(m.registro().in_byte()));
+    r.completa();
+    CHECK_FALSE(r.divergenza());
 }
