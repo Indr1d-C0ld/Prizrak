@@ -251,3 +251,116 @@ TEST_CASE("ingressi: clic, doppio clic, tasto centrale ed Esc dagli eventi di SD
     SDL_PushEvent(&giu);
     in.raccogli();
 }
+
+TEST_CASE("ingressi: l'ingrandimento senza tasto centrale, con la rotella e col tocco del destro") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+    Finestra f("prove", 2);
+    Ingressi in(f, Comandi::predefiniti());
+    VoloProva v(DATI);
+    constexpr double DT = 1.0 / 60.0;
+    constexpr Uint64 MS = 1000000;
+    Uint64 ora = 1000000 * MS;   // gli istanti degli eventi li decide la prova, così i tempi non dipendono dalla macchina
+    auto destro = [&](float x, float y, float muovi, Uint64 durata_ms) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+        e.button.button = SDL_BUTTON_RIGHT;
+        e.button.down = true;
+        e.button.clicks = 1;
+        e.button.x = x, e.button.y = y;
+        e.button.timestamp = ora += 1000 * MS;
+        SDL_PushEvent(&e);
+        in.raccogli();   // SDL scarta i movimenti in coda quando passa al mouse relativo: arrivano dopo la pressione, come in realtà
+        if (muovi != 0.0f) {
+            SDL_Event m{};
+            m.type = SDL_EVENT_MOUSE_MOTION;
+            m.motion.xrel = muovi;
+            m.motion.timestamp = ora + MS;
+            SDL_PushEvent(&m);
+        }
+        e.type = SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.down = false;
+        e.button.timestamp = ora += durata_ms * MS;
+        SDL_PushEvent(&e);
+    };
+    auto rotella = [&](float x, float y, float tacche, Uint64 dopo_ms = 1000) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_MOUSE_WHEEL;
+        e.wheel.y = tacche;
+        e.wheel.direction = SDL_MOUSEWHEEL_NORMAL;
+        e.wheel.mouse_x = x, e.wheel.mouse_y = y;
+        e.wheel.timestamp = ora += dopo_ms * MS;
+        SDL_PushEvent(&e);
+    };
+
+    // la rotella avanti sull'MFD destro (tela 400, 396): 2×; ancora: pieno schermo; indietro: un livello alla volta
+    rotella(800.0f, 792.0f, 1.0f);
+    in.raccogli();
+    ComandiBanco c = in.comandi_passo();
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::ingrandisci);
+    CHECK(c.clic.x == 400);
+    CHECK(c.clic.y == 396);
+    v.passo(c, DT);
+    CHECK(v.livello_ingrandimento() == 2);
+    rotella(800.0f, 792.0f, -1.0f);
+    in.raccogli();
+    c = in.comandi_passo();
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::riduci);
+    CHECK_FALSE(c.indietro);   // non è Esc: nel replay e senza niente di ingrandito non deve uscire da nessuna parte
+    v.passo(c, DT);
+    CHECK(v.livello_ingrandimento() == 1);
+    // indietro quando non c'è niente di ingrandito: non succede niente
+    rotella(800.0f, 792.0f, -1.0f);
+    in.raccogli();
+    v.passo(in.comandi_passo(), DT);
+    CHECK(v.livello_ingrandimento() == 1);
+    // molti eventi in pochi millisecondi (un touchpad) valgono un gesto solo; dopo una pausa si riparte
+    for (int i = 0; i < 5; ++i) rotella(800.0f, 792.0f, 0.2f, i == 0 ? 1000 : 10);
+    in.raccogli();
+    CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::ingrandisci);
+    CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
+    // fuori dalla tela la rotella non conta
+    rotella(5000.0f, 5000.0f, 1.0f);
+    in.raccogli();
+    CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
+
+    // il tocco breve del destro ingrandisce dove è stato premuto
+    destro(800.0f, 792.0f, 0.0f, 100);
+    in.raccogli();
+    c = in.comandi_passo();
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::ingrandisci);
+    CHECK(c.clic.x == 400);
+    CHECK_FALSE(c.brandeggio.leva);
+    // il destro tenuto è la leva e non ingrandisce, se dura o se il mouse si muove
+    destro(800.0f, 792.0f, 0.0f, 600);
+    in.raccogli();
+    CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
+    destro(800.0f, 792.0f, 30.0f, 100);
+    in.raccogli();
+    CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
+    // la leva tenuta funziona ancora, e intanto la rotella non conta
+    SDL_Event g{};
+    g.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+    g.button.button = SDL_BUTTON_RIGHT;
+    g.button.down = true;
+    g.button.x = 800.0f, g.button.y = 792.0f;
+    g.button.timestamp = ora += 1000 * MS;
+    SDL_PushEvent(&g);
+    in.raccogli();
+    SDL_Event m{};
+    m.type = SDL_EVENT_MOUSE_MOTION;
+    m.motion.xrel = 40.0f;
+    SDL_PushEvent(&m);
+    rotella(800.0f, 792.0f, 1.0f);
+    in.raccogli();
+    c = in.comandi_passo();
+    CHECK(c.brandeggio.leva);
+    CHECK(c.brandeggio.leva_x == 40.0);
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::nessuno);
+    g.type = SDL_EVENT_MOUSE_BUTTON_UP;
+    g.button.down = false;
+    g.button.timestamp = ora += 1000 * MS;
+    SDL_PushEvent(&g);
+    in.raccogli();
+    CHECK_FALSE(in.comandi_passo().brandeggio.leva);
+}

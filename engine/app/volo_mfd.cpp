@@ -141,6 +141,10 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     }
     if (c.mfd_tasto >= 0) premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
     if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
+    if (c.clic.tipo == ClicSchermo::Tipo::riduci) {
+        indietro();
+        return;
+    }
     int x = c.clic.x, y = c.clic.y;
     // dentro la finestra a 2× il clic vale nel punto che la finestra sta mostrando
     if (ingr_.livello == 2) {

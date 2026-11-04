@@ -32,17 +32,19 @@ carburante e arma scelta. Sapete sempre dove andate, chi vi vede e cosa avete ar
 
 Ogni zona del cockpit si può ingrandire e usare da ingrandita: un MFD, l'SPO-15, il carburante, una console.
 
-- **Clic col tasto centrale** (o doppio clic) sulla zona: passa a 2×, in una finestra sopra il cockpit. I pixel si
+- **Rotella avanti** sulla zona, o **tocco breve del tasto destro**: passa a 2×, in una finestra sopra il cockpit. Fanno lo
+  stesso il tasto centrale e il doppio clic, che però sopra un tasto d'MFD prima preme il tasto. Rotella indietro: un livello
+  indietro. I pixel si
   raddoppiano senza filtri e attorno si vedono ancora il mondo e gli altri pannelli.
 - Di nuovo: **pieno schermo**, dove è previsto. Solo gli MFD ci arrivano: il destro diventa la vista sensore e mostra
   la sua pagina, il sinistro la carta (`F3`) o, se è su NAV, PIAN o RCS, quella pagina coi suoi tasti sopra e sotto.
 - Con la tastiera: **`G`** fa lo stesso sull'MFD attivo.
-- **Esc** torna indietro di un livello, e alla vista da cui eravate partiti. Con niente di ingrandito, Esc esce dal
-  programma. Un tasto di vista (`F1`…) chiude tutto.
+- **Esc** o la **rotella indietro** tornano indietro di un livello, e alla vista da cui eravate partiti. Con niente di ingrandito, Esc esce dal
+  programma, la rotella non fa niente. Un tasto di vista (`F1`…) chiude tutto.
 
 Da ingrandita la zona risponde ai clic come nella sua vista: i tasti dell'MFD si premono dalla finestra e il mouse a
 sfera afferra l'immagine dov'è adesso. Un clic dentro la finestra è suo, anche se sotto c'è un'altra zona; un clic con
-il tasto centrale fuori dalla finestra apre al suo posto la zona su cui è caduto.
+la rotella o il tocco fuori dalla finestra aprono al suo posto la zona su cui è caduto.
 
 Una zona che raddoppiata non entra nello schermo, come la palpebra o la radio, si ingrandisce per la parte attorno al
 clic. Non si ingrandiscono il mondo, l'HUD, la cloche e le strisce. Attenzione: a pieno schermo il mondo esterno sparisce,

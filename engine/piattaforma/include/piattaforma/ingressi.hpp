@@ -72,6 +72,10 @@ private:
     Rettangolo area_sfera_{16, 36, 416, 312};
     bool sfera_ = false, leva_ = false;
     double leva_x_ = 0.0, leva_y_ = 0.0;
+    // il tocco breve del destro e la rotella ingrandiscono; gli istanti sono quelli degli eventi di SDL, in nanosecondi
+    static constexpr std::uint64_t TOCCO_DESTRO_NS = 250000000, ROTELLA_NS = 150000000;
+    std::uint64_t destro_t_ = 0, rotella_t_ = 0;
+    int destro_px_ = -1, destro_py_ = -1;
     std::deque<ClicSchermo> clic_;            // i clic vanno ai passi, uno per passo
     std::string ultima_sorgente_ = "—", ultimo_comando_ = "—";
 };

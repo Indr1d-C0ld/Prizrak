@@ -134,15 +134,34 @@ EventiFotogramma Ingressi::raccogli() {
                 if (e.button.button == SDL_BUTTON_RIGHT) {
                     leva_ = true;
                     leva_x_ = leva_y_ = 0.0;
+                    destro_t_ = e.button.timestamp;
+                    destro_px_ = x, destro_py_ = y;
                 }
                 if (sfera_ || leva_) f_.mouse_relativo(true);
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_UP:
                 if (e.button.button == SDL_BUTTON_LEFT) sfera_ = false;
-                if (e.button.button == SDL_BUTTON_RIGHT) leva_ = false;
+                if (e.button.button == SDL_BUTTON_RIGHT && leva_) {
+                    leva_ = false;
+                    // un tocco breve, senza muovere il mouse, non è la leva: ingrandisce come il tasto centrale
+                    if (destro_px_ >= 0 && e.button.timestamp - destro_t_ < TOCCO_DESTRO_NS && std::abs(leva_x_) < 4.0 && std::abs(leva_y_) < 4.0)
+                        clic_.push_back({ClicSchermo::Tipo::ingrandisci, destro_px_, destro_py_});
+                }
                 if (!sfera_ && !leva_) f_.mouse_relativo(false);
                 break;
+            case SDL_EVENT_MOUSE_WHEEL: {
+                // una tacca avanti ingrandisce la zona sotto il puntatore, una indietro torna di un livello. Il rallentamento è
+                // per i touchpad e le rotelle fini, che mandano molti eventi per un solo gesto
+                if (sfera_ || leva_ || e.wheel.y == 0.0f || e.wheel.timestamp - rotella_t_ < ROTELLA_NS) break;
+                int x = 0, y = 0;
+                f_.in_tela(e.wheel.mouse_x, e.wheel.mouse_y, x, y);
+                if (x < 0) break;
+                rotella_t_ = e.wheel.timestamp;
+                const bool avanti = (e.wheel.y > 0.0f) == (e.wheel.direction == SDL_MOUSEWHEEL_NORMAL);
+                clic_.push_back({avanti ? ClicSchermo::Tipo::ingrandisci : ClicSchermo::Tipo::riduci, x, y});
+                break;
+            }
             case SDL_EVENT_MOUSE_MOTION:
                 // a sfera: si afferra il terreno e lo si trascina (la linea di mira va al contrario del mouse)
                 if (sfera_) { mouse_x_ -= e.motion.xrel; mouse_y_ += e.motion.yrel; }
@@ -344,7 +363,7 @@ std::vector<std::string> Ingressi::diagnostica() const {
     r.push_back("ULTIMO COMANDO: " + ultimo_comando_);
     std::string origine = comandi_.origine;
     if (const auto p = origine.find("data/"); p != std::string::npos) origine = origine.substr(p);
-    r.push_back("COMANDI: " + maiuscolo(origine.c_str()) + " · MOUSE: SINISTRO SULL'IMMAGINE A SFERA, DESTRO A LEVA");
+    r.push_back("COMANDI: " + maiuscolo(origine.c_str()) + " · MOUSE: SINISTRO SULL'IMMAGINE A SFERA, DESTRO TENUTO A LEVA, ROTELLA O TOCCO DEL DESTRO INGRANDISCE");
     return r;
 }
 

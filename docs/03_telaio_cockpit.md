@@ -79,7 +79,7 @@ console. Tre livelli:
 3. **pieno schermo**, come la vista sensore (F6) e la carta (F3), che sono gli ingrandimenti massimi dell'MFD destro
    e della carta.
 
-Comandi: clic col tasto centrale (o doppio clic) sulla zona per passare al livello successivo, `G` per l'MFD attivo,
+Comandi: rotella avanti o tocco breve del destro sulla zona (anche tasto centrale o doppio clic) per passare al livello successivo, rotella indietro per tornare, `G` per l'MFD attivo,
 `Esc` per tornare. Da ingrandita la zona risponde ai clic e ai tasti come nella sua vista. A 2× i pixel si raddoppiano
 senza filtri, come il resto della grafica. Nel file dati `[ingrandimento]` dà il livello massimo di ogni pannello; le
 zone che non ci sono non si ingrandiscono.

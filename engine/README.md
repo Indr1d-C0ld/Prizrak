@@ -22,7 +22,7 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (86): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (87): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -181,7 +181,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 
 ### Le versioni
 
-`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt` (0.8.1: la bolla rispetta i limiti di elevazione, sopra e sotto il radar); `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
+`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt` (0.8.1: la bolla rispetta i limiti di elevazione, sopra e sotto il radar; 0.8.2: rotella e tocco del destro per l'ingrandimento); `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
 legge con `prizrak --versione`, nel titolo della finestra e nell'intestazione dei file di replay.
 
 ### Le pagine degli MFD e l'ingrandimento (nodo 7)
@@ -338,7 +338,7 @@ sbagliato.
 | F4 | nel replay: la vista divina (i tasti del replay sono nel manuale, cap. 15) |
 | `Invio` / `E` | decollo dal briefing e nuova missione dal debriefing / fine della missione in volo |
 | `1`…`5`, `6`…`0`; `M`; `G` | tasti dell'MFD attivo in alto e in basso; passa all'altro MFD; ingrandisce l'MFD attivo |
-| mouse: sinistro su un tasto d'MFD; centrale o doppio clic su una zona | preme il tasto; ingrandisce la zona |
+| mouse: sinistro su un tasto d'MFD; rotella avanti, tocco del destro, centrale o doppio clic su una zona; rotella indietro | preme il tasto; ingrandisce la zona; torna di un livello |
 | F11 / F10 / F12 / Esc | banco di prova / uscita nitida o sharp bilinear / istantanea in `istantanee/` / indietro di un livello d'ingrandimento, se no esce |
 
 La diagnostica del banco (F11) dice quante tastiere vede il sistema e da quale è arrivato l'ultimo tasto del

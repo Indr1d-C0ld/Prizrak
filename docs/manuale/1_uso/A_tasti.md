@@ -30,7 +30,9 @@ ancora nel gioco sono nei capitoli 7, 8 e 9.*
 | `M` | passa all'altro MFD |
 | `G` | ingrandisce l'MFD attivo: 2×, poi pieno schermo |
 | mouse, sinistro su un tasto d'MFD | preme il tasto |
-| mouse, centrale o doppio clic su una zona | la ingrandisce: 2×, poi pieno schermo dove è previsto |
+| rotella avanti su una zona, o tocco breve del destro | la ingrandisce: 2×, poi pieno schermo dove è previsto |
+| rotella indietro | torna indietro di un livello (non esce mai dal programma) |
+| mouse, centrale; doppio clic fuori dai tasti | ingrandiscono come la rotella |
 
 Tasti e pagine sono nel capitolo 2, §2.3.1.
 
@@ -42,6 +44,9 @@ Tasti e pagine sono nel capitolo 2, §2.3.1.
 | `E` | chiude la missione in volo e va al debriefing |
 
 In missione `R` non riparte (capitolo 12).
+
+I tasti valgono per posizione, come su una tastiera americana. Sulla tastiera italiana la manetta è quindi su `ì` (più) e `'` (meno),
+i due tasti a sinistra di Backspace: il `-` e il `+` italiani non fanno niente. `,` e `.` sono al loro posto. Per cambiarli: `data/comandi/comandi.toml`.
 
 ## Replay (capitolo 15)
 
@@ -63,7 +68,7 @@ In missione `R` non riparte (capitolo 12).
 |---|---|---|
 | frecce | cloche: ↑ spinge, ↓ tira, ← → rollio | levetta sinistra |
 | `,` `.` | pedaliera | grilletti |
-| `=` `-` | manetta | croce su e giù |
+| `=` `-` | manetta (sulla tastiera italiana: `ì` e `'`, vedi sotto) | croce su e giù |
 | `Tab` | postbruciatore acceso o spento | dorsale destro |
 | `H` | autopilota: ritorno all'orizzonte | Back |
 | `Q` | autopilota: quota barometrica | Start |
@@ -79,7 +84,7 @@ In missione `R` non riparte (capitolo 12).
 | tastierino `0`, Maiuscolo | lento (× 0,25) | dorsale sinistro |
 | tastierino `.`, `A` | asservire | Y |
 | mouse, sinistro tenuto sull'immagine della torretta | a sfera: si trascina il terreno | — |
-| mouse, destro tenuto | a leva: lo scarto dal punto di pressione è la deflessione | — |
+| mouse, destro tenuto | a leva: lo scarto dal punto di pressione è la deflessione (un tocco breve ingrandisce) | — |
 | tastierino `5`, `/`, `*`; `K` | aggancio, canale, scatto: per ora solo nella diagnostica del banco | A, —, X |
 
 ## Armi

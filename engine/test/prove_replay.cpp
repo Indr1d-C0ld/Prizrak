@@ -88,7 +88,7 @@ TEST_CASE("replay: il file conserva ogni comando, esatto") {
     c.volo.postbruciatore = c.volo.orizzonte = c.volo.quota = c.volo.cloche_analogica = c.volo.pedaliera_analogica = c.volo.manetta_analogica = true;
     c.volo.dir_x = -1, c.volo.dir_y = 1, c.volo.pedale = -1, c.volo.manetta_dir = 1;
     c.volo.cloche_x = 0.1, c.volo.cloche_y = -0.7, c.volo.pedaliera = 1.0 / 3.0, c.volo.manetta = 0.9;
-    c.clic = {ClicSchermo::Tipo::ingrandisci, 449, 3};
+    c.clic = {ClicSchermo::Tipo::riduci, 449, 3};
     c.mfd_tasto = 9;
     c.vista = "console_s";
     c.punta = std::array<double, 3>{1234.5678, -9876.54321, 321.0};
