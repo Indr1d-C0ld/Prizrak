@@ -5,7 +5,8 @@
 // F3 carta, F6 sensore, F7 pannello completo, F8 e F9 console. La torretta si stabilizza sul terreno (lasciato il
 // comando, resta sul punto che guardava). Armi (nodo 5): baie (2,5 s), laser della torretta sul punto guardato (40 s di calore, 60 s per
 // smaltirlo), due KAB-500L guidate sulla macchia con l'indice di sgancio nell'HUD, danni al sito, MIM-23B della
-// batteria con l'esito sul Prizrak, esplosioni, fumo e scie. Schianto col terreno; R per ripartire.
+// batteria con l'esito sul Prizrak, esplosioni, fumo e scie. Schianto col terreno; R per ripartire. Pagine degli MFD coi
+// tasti e ingrandimento delle zone (nodo 7, volo_mfd.cpp).
 
 #include <array>
 #include <cstdint>
@@ -86,6 +87,7 @@ public:
     struct Punto {
         std::string nome;
         double x = 0, y = 0;
+        double tempo_s = -1.0;   // tempo previsto dalla partenza; negativo: nessuno
     };
     void imposta_rotta(std::vector<Punto> rotta, double raggio_m);
     void imposta_ora(double secondi_del_giorno) { ora_partenza_ = secondi_del_giorno; }   // orologio di bordo
@@ -98,6 +100,35 @@ public:
         double t = 0.0;
     };
     const Fotogramma& registrazione() const { return registrazione_; }
+
+    // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
+    enum PaginaSinistra { CART, NAV, PIAN, RCS };
+    enum PaginaDestra { TV, ARMA, LASER, REG };
+    static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
+    int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
+    void scegli_pagina(int mfd, int pagina) { pagina_[mfd] = pagina; }
+    int mfd_attivo() const { return mfd_attivo_; }
+    double scala_carta_km() const { return carta_km_; }
+    bool laser_auto() const { return laser_auto_; }
+    const std::optional<double>& tempo_impatto() const { return t_impatto_; }   // stima, per la bomba più vicina a terra
+    // il nastro del registratore: parte con la missione, 20 minuti; i segni agli eventi, automatici o a mano
+    struct SegnoNastro {
+        double nastro = 0.0, t = 0.0;   // secondi sul nastro e dalla partenza
+        std::string testo;
+    };
+    bool nastro_acceso() const { return nastro_acceso_; }
+    double nastro() const { return nastro_s_; }
+    const std::vector<SegnoNastro>& segni() const { return segni_; }
+    const std::vector<double>& punti_passati() const { return passati_; }   // quando, per punto di rotta; negativo: non ancora
+
+    // --- ingrandimento delle zone (nodo 7, docs/03_telaio_cockpit.md §4.1) ---
+    // Porta la zona della vista corrente al livello successivo: 2× nella finestra attorno a (x, y), poi a pieno schermo
+    // dove il telaio lo ammette (l'MFD destro diventa la vista sensore, il sinistro la carta)
+    void ingrandisci(const std::string& zona, int x, int y);
+    bool ingrandita() const override { return ingr_.livello > 1; }
+    int livello_ingrandimento() const { return ingr_.livello; }   // 1 normale, 2 a 2×, 3 a pieno schermo
+    const std::string& zona_ingrandita() const { return ingr_.zona; }
+    Rettangolo finestra_ingrandita() const { return ingr_.finestra; }
 
     // --- cockpit ---
     const std::string& vista() const { return vista_; }
@@ -130,6 +161,22 @@ private:
     void disegna_carta(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_esterna(Tela& t, const Posa& a);   // vista esterna (nodo 6), tutto lo schermo
+    // pagine degli MFD e ingrandimento (nodo 7, volo_mfd.cpp)
+    void comandi_interfaccia(ComandiBanco& c);      // clic e tasti: cambia pagina e livello, o diventa un comando
+    void premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c);
+    void indietro();
+    bool pagina_piena_sinistra() const;             // a pieno schermo l'MFD sinistro su una pagina che non è la carta
+    std::array<EtichettaMfd, 10> tasti_mfd(int mfd) const;
+    void disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa& a);
+    void pagina_arma();
+    void pagina_laser();
+    void pagina_reg();
+    void pagina_nav(const Posa& a);
+    void pagina_piano();
+    void pagina_rcs(const Posa& a);
+    void disegna_ingrandimento(Tela& t);
+    std::string orologio(double t) const;           // «11:24:07» al tempo t dalla partenza
+    void segna(const std::string& testo);           // un segno sul nastro, se gira
     StrumentiVolo strumenti(const Posa& a) const;
     void crea_difesa();
     void passo_armi(const ComandiBanco& c, double dt);
@@ -198,6 +245,25 @@ private:
     double raggio_punto_ = 2000.0;
     double ora_partenza_ = 14.0 * 3600.0;   // la luce della tavola 5 è delle 14
     Fotogramma registrazione_;
+
+    // pagine degli MFD e ingrandimento (nodo 7)
+    int pagina_[2] = {CART, TV};
+    int mfd_attivo_ = 1;
+    double carta_km_ = 40.0;             // scala della pagina CART, lato in km
+    bool carta_minacce_ = true;          // portate dei radar sulla pagina CART
+    bool laser_auto_ = false, laser_da_auto_ = false;   // AUTO: acceso a T−12 s, spento quando le bombe sono cadute
+    std::optional<double> t_impatto_;
+    bool nastro_acceso_ = true;
+    double nastro_s_ = 0.0;
+    std::vector<SegnoNastro> segni_;
+    std::vector<double> passati_;
+    struct Ingrandimento {
+        std::string zona, vista;         // vista: quella da cui si è passati al pieno schermo
+        int livello = 1;
+        Rettangolo sorgente, finestra;   // la parte della tela che si raddoppia e dove va
+    };
+    Ingrandimento ingr_;
+    Tela pagina_tela_{128, 90};          // le pagine si disegnano qui e si copiano nell'MFD, ×4 a pieno schermo
 };
 
 }  // namespace prizrak

@@ -153,6 +153,13 @@ void VoloProva::riparti() {
     t_ultimo_impatto_ = -1e9;
     prossimo_ = 0;
     registrazione_ = {};
+    laser_auto_ = laser_da_auto_ = false;
+    t_impatto_.reset();
+    nastro_acceso_ = true;
+    nastro_s_ = 0.0;
+    segni_.clear();
+    passati_.assign(rotta_.size(), -1.0);
+    ingr_ = {};
     crea_difesa();
 }
 
@@ -166,6 +173,7 @@ void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
     rotta_ = std::move(rotta);
     raggio_punto_ = raggio_m;
     prossimo_ = 0;
+    passati_.assign(rotta_.size(), -1.0);
 }
 
 bool VoloProva::mascherata() const {
@@ -204,11 +212,30 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     // laser: si accende e si spegne a comando; il calore sale di 1 s/s acceso e scende di 40/60 s/s spento: a 40 s si
     // spegne da solo e resta bloccato finché non si è raffreddato del tutto (40 s accesi, 60 s per smaltirli)
     if (c.laser) {
-        if (laser_) laser_ = false;
-        else if (raffredda_) annota("LASER IN RAFFREDDAMENTO");
+        laser_da_auto_ = false;
+        if (laser_) {
+            laser_ = laser_auto_ = false;   // spento a mano: anche AUTO si disinserisce, o lo riaccenderebbe
+        } else if (raffredda_) annota("LASER IN RAFFREDDAMENTO");
         else if (!torretta_fuori()) annota("LASER: TORRETTA RIENTRATA");
         else laser_ = true;
     }
+    // il tempo all'impatto: la stima balistica, dieci volte al secondo, per la bomba più vicina a terra
+    if (bombe_.empty()) {
+        t_impatto_.reset();
+    } else if (passi_ % 6 == 0 || !t_impatto_) {
+        t_impatto_ = 1e9;
+        for (const auto& b : bombe_) {
+            double caduta = 0.0;
+            Balistica::impatto_balistico(*b.d, {b.x, b.y, b.z}, {b.vx, b.vy, b.vz}, terreno_, &caduta);
+            t_impatto_ = std::min(*t_impatto_, caduta);
+        }
+    } else {
+        *t_impatto_ = std::max(0.0, *t_impatto_ - dt);
+    }
+    // AUTO (concept 02 §4.3): si accende a T−12 s e si spegne quando le bombe sono cadute
+    if (laser_auto_ && !laser_ && !raffredda_ && !schianto_ && torretta_fuori() && t_impatto_ && *t_impatto_ <= LASER_AUTO_S)
+        laser_ = laser_da_auto_ = true;
+    if (laser_ && laser_da_auto_ && bombe_.empty()) laser_ = laser_da_auto_ = false;
     if (!torretta_fuori()) laser_ = false;
     if (laser_) {
         calore_s_ += dt;
@@ -259,6 +286,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         const auto sc = scarto_sgancio();
         annota("SGANCIO KAB-500L N. " + std::to_string(b.id) + " · QUOTA " + numero(sul_terreno, 0) + " M" +
                (sc ? " · SCARTO " + numero(*sc, 0, true) + " M" : ""));
+        segna("SGANCIO");
     }
 
     // bombe in volo: guidate sulla macchia finché il laser la illumina e il cercatore la vede nel suo cono
@@ -276,6 +304,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             if (punto_) dove = " · A " + numero(std::hypot(b.ex - (*punto_)[0], b.ey - (*punto_)[1]), 0) + " M DAL PUNTO";
             const bool guidata = std::find(guidate_.begin(), guidate_.end(), b.id) != guidate_.end();
             annota("IMPATTO KAB N. " + std::to_string(b.id) + (guidata ? " GUIDATA" : " BALISTICA") + dove);
+            segna("IMPATTO");
             if (difesa_) difesa_->colpo(b.ex, b.ey, b.ez, b.d->testata);
         }
     }
@@ -306,6 +335,7 @@ void VoloProva::esiti_difesa() {
                 abbattuto_ = schianto_ = true;   // lo scoppio c'è già; l'aereo che cade si vedrà dalla vista esterna
                 ekran_ = "ABBATTUTO";
                 annota("ABBATTUTO DA UN MIM-23B");
+                segna("ABBATTUTO");
                 break;
             case TipoEvento::danneggiato: {
                 ++danni_;
@@ -382,14 +412,20 @@ void VoloProva::stabilizza_torretta(bool comando, double dt) {
     comandava_ = comando;
 }
 
-void VoloProva::passo(const ComandiBanco& c, double dt) {
+void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     precedente_ = torretta_;
     posa_prec_ = posa_;
     ++passi_;
-    if (!c.vista.empty()) scegli_vista(c.vista);
+    // clic e tasti degli MFD: un tasto può diventare un comando (laser, baie, campo)
+    ComandiBanco c = ingresso;
+    comandi_interfaccia(c);
     if (c.volo.riparti) {
         riparti();
         return;
+    }
+    if (nastro_acceso_) {
+        nastro_s_ = std::min(nastro_s_ + dt, NASTRO_MAX_S);
+        if (nastro_s_ >= NASTRO_MAX_S) nastro_acceso_ = false;   // nastro finito
     }
     if (schianto_) {
         // a terra o abbattuto: le bombe già sganciate finiscono la caduta, il fumo continua
@@ -446,8 +482,11 @@ void VoloProva::passo(const ComandiBanco& c, double dt) {
     if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
     // il punto di rotta si passa entrando nel suo raggio
     if (prossimo_ < static_cast<int>(rotta_.size()) &&
-        std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_)
+        std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_) {
+        passati_[static_cast<std::size_t>(prossimo_)] = tempo();
+        segna("PR " + rotta_[static_cast<std::size_t>(prossimo_)].nome);
         ++prossimo_;
+    }
 
     // la difesa aerea guarda il Prizrak: posizione, velocità, assi del corpo e configurazione (torretta fuori)
     if (difesa_) {
@@ -547,6 +586,8 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
     if (laser_ && macchia_ && (passi_ / 10) % 2 == 0) t.rettangolo_pieno(cx - k, cy - k, 2 * k + 1, 2 * k + 1, chiaro);
     static const char* ZOOM[CAMPI_TV] = {"×1", "×3,5", "×16"};
     f.disegna(t, r.x + m, r.y + m, ZOOM[torretta_.campo()], chiaro, Allinea::sinistra, scuro);
+    // i secondi all'impatto (concept 02 §4.4): il laser deve essere acceso almeno negli ultimi 12
+    if (t_impatto_) f.disegna(t, r.x + m, r.y + m + riga_h, "T-" + numero(*t_impatto_, 0), chiaro, Allinea::sinistra, scuro);
     if (punto_) {
         const double dx = (*punto_)[0] - a.x, dy = (*punto_)[1] - a.y, dz = (*punto_)[2] - a.z;
         f.disegna(t, r.x + r.w - m, r.y + m, "D " + numero(std::sqrt(dx * dx + dy * dy + dz * dz) / 1000.0, 2), chiaro,
@@ -989,9 +1030,9 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
 
 void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     // la pagina CART dell'MFD sinistro, a fosforo verde col nord in alto: i radar con la portata a Pd 0,5 come
-    // nella carta di controllo, la scia, i missili, la prua; 40 km di lato
+    // nella carta di controllo, la scia, i missili, la prua, il cono della linea di mira; 10–80 km di lato
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), tenue = static_cast<std::uint8_t>(blocco::HUD + 4);
-    const double scala = 40000.0 / r.w;
+    const double scala = carta_km_ * 1000.0 / r.w;
     const double cx = r.x + r.w / 2.0, cy = r.y + r.h / 2.0 + 10.0;
     auto schermo = [&](double x, double y, int& px, int& py) {
         px = static_cast<int>(std::lround(cx + (x - a.x) / scala));
@@ -1025,7 +1066,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
             const Radar& rd = *rp;
             int px, py;
             schermo(rd.x(), rd.y(), px, py);
-            if (rd.acceso()) {
+            if (rd.acceso() && carta_minacce_) {
                 const double dx = s.x - rd.x(), dy = s.y - rd.y(), dz = s.z - rd.z(), dist = std::sqrt(dx * dx + dy * dy + dz * dz);
                 const double ux = -dx / dist, uy = -dy / dist, uz = -dz / dist;
                 const double bxv = ux * avanti[0] + uy * avanti[1] + uz * avanti[2], byv = ux * destra[0] + uy * destra[1] + uz * destra[2];
@@ -1048,11 +1089,24 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
             t.linea(px, py - 2, px, py + 2, verde);
         }
     }
+    // il cono della linea di mira fino al punto guardato (concept 02 §4.3: dove sto guardando davvero?)
+    if (torretta_fuori()) {
+        if (const auto g = punto_guardato()) {
+            const double ril = std::atan2((*g)[0] - a.x, (*g)[1] - a.y), dist = std::hypot((*g)[0] - a.x, (*g)[1] - a.y) / scala;
+            const double mezzo = torretta_.campo_deg() / 2.0 * G;
+            for (const double d : {ril - mezzo, ril + mezzo})
+                t.linea(static_cast<int>(cx), static_cast<int>(cy), static_cast<int>(cx + dist * std::sin(d)), static_cast<int>(cy - dist * std::cos(d)), tenue);
+            int gx, gy;
+            schermo((*g)[0], (*g)[1], gx, gy);
+            t.linea(gx - 2, gy - 2, gx + 2, gy + 2, verde);
+            t.linea(gx - 2, gy + 2, gx + 2, gy - 2, verde);
+        }
+    }
     const double p = a.prua * G;
     t.linea(static_cast<int>(cx), static_cast<int>(cy), static_cast<int>(cx + 7 * std::sin(p)), static_cast<int>(cy - 7 * std::cos(p)), verde);
     t.linea(static_cast<int>(cx) - 3, static_cast<int>(cy), static_cast<int>(cx) + 3, static_cast<int>(cy), verde);
     fosforo_.disegna(t, r.x + 2, r.y + 2, "N", verde);
-    fosforo_.disegna(t, r.x + r.w - 2, r.y + r.h - 9, "40 KM", verde, Allinea::destra);
+    fosforo_.disegna(t, r.x + r.w - 2, r.y + r.h - 9, numero(carta_km_, 0) + " KM", verde, Allinea::destra);
     if (difesa_) {
         // lo stato della batteria in breve, che non tocchi la scala
         static constexpr const char* BREVE[] = {"HAWK RIP", "HAWK SCOP", "HAWK VAL", "HAWK ACQ", "HAWK AGG", "HAWK LANC"};
@@ -1099,8 +1153,12 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     const double minuti = (ora_partenza_ + static_cast<double>(passi_) / 60.0) / 60.0;
     s.ore = std::fmod(std::floor(minuti / 60.0), 24.0);
     s.minuti = std::fmod(minuti, 60.0);
-    s.mfd_acceso[0] = 0;   // CART
-    s.mfd_acceso[1] = 0;   // TV
+    s.mfd_acceso[0] = pagina_[0];
+    s.mfd_acceso[1] = pagina_[1];
+    s.tasti_mfd_validi = true;
+    s.tasti_mfd[0] = tasti_mfd(0);
+    s.tasti_mfd[1] = tasti_mfd(1);
+    s.mfd_attivo = mfd_attivo_;
     static const char* ZOOM[CAMPI_TV] = {"×1", "×3,5", "×16"};
     s.campo_torretta = ZOOM[torretta_.campo()];
     if (difesa_) {
@@ -1130,10 +1188,15 @@ void VoloProva::scegli_vista(const std::string& id) {
         if (!mod_prizrak_) return;
         inquadratura_ = vista_ == "esterna" ? (inquadratura_ + 1) % 3 : 0;
         vista_ = id;
+        ingr_ = {};
         return;
     }
     for (const auto& v : cockpit_.viste())
-        if (v == id) vista_ = id;
+        if (v == id) {
+            vista_ = id;
+            ingr_ = {};
+            if (id == "sensore") pagina_[1] = TV;   // F6 è il sensore: l'immagine, qualunque pagina avesse l'MFD
+        }
 }
 
 void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
@@ -1227,9 +1290,18 @@ void VoloProva::fotografia(Tela& t, const Rettangolo& r, const std::array<double
 }
 
 Rettangolo VoloProva::area_torretta() const {
+    if (pagina_[1] != TV) return {0, 0, 0, 0};
     if (vista_ == "sensore") return cockpit_.interno("sensore", "immagine");
-    if (vista_ == "frontale" || vista_ == "basso") return cockpit_.interno(vista_, "mfd_d");
-    return {0, 0, 0, 0};
+    if (vista_ != "frontale" && vista_ != "basso") return {0, 0, 0, 0};
+    const Rettangolo r = cockpit_.interno(vista_, "mfd_d");
+    if (ingr_.livello == 2) {
+        const Rettangolo& so = ingr_.sorgente;
+        const Rettangolo& fi = ingr_.finestra;
+        if (ingr_.zona == "mfd_d") return {fi.x + (r.x - so.x) * 2, fi.y + (r.y - so.y) * 2, r.w * 2, r.h * 2};
+        // la finestra di un'altra zona sopra l'immagine: lì il clic è suo
+        if (r.x < fi.x + fi.w && fi.x < r.x + r.w && r.y < fi.y + fi.h && fi.y < r.y + r.h) return {0, 0, 0, 0};
+    }
+    return r;
 }
 
 void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
@@ -1268,12 +1340,25 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     // 3. le zone dinamiche
     for (const auto& z : cockpit_.zone_dinamiche(vista_)) {
         if (z.id == "hud" && cam) disegna_hud(t, *cam, z.r, a);
-        else if (z.id == "mfd_s") disegna_mfd_carta(t, z.r, a);
-        else if (z.id == "mfd_d" || z.id == "immagine") disegna_torretta(t, z.r, a, az, el);
-        else if (z.id == "spo15") disegna_spo15(t, z.r);
+        else if (z.id == "mfd_s") {
+            if (pagina_[0] == CART) disegna_mfd_carta(t, z.r, a);
+            else disegna_pagina(t, z.r, 0, a);
+        } else if (z.id == "mfd_d" || z.id == "immagine") {
+            if (pagina_[1] == TV) disegna_torretta(t, z.r, a, az, el);
+            else disegna_pagina(t, z.r, 1, a);
+        } else if (z.id == "spo15") disegna_spo15(t, z.r);
         else if (z.id == "firma") disegna_firma(t, z.r, a);
-        else if (z.id == "carta") disegna_carta(t, z.r, a);
+        else if (z.id == "carta") {
+            if (pagina_piena_sinistra()) {
+                // l'MFD sinistro a pieno schermo su una pagina che non è la carta: i suoi tasti sopra e sotto
+                cockpit_.disegna_fasce(t, {z.r.x, z.r.y, z.r.w, 40}, {z.r.x, z.r.y + z.r.h - 40, z.r.w, 40}, s.tasti_mfd[0], blocco::HUD);
+                disegna_pagina(t, {z.r.x, z.r.y + 40, z.r.w, z.r.h - 80}, 0, a);
+            } else {
+                disegna_carta(t, z.r, a);
+            }
+        }
     }
+    if (ingr_.livello == 2) disegna_ingrandimento(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
     if (schianto_) {
         const int cy = mondo.w > 0 ? mondo.y + mondo.h / 2 : 220;

@@ -11,7 +11,9 @@
 // Cockpit::disegna non scrive mai dentro le zone dinamiche. Il colore è sempre un indice dei blocchi del cockpit: di
 // notte la scena carica palette_notte_cockpit.pal e il disegno resta lo stesso (docs/03 §6).
 
+#include <array>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -21,6 +23,13 @@
 #include "grafica/tela.hpp"
 
 namespace prizrak {
+
+// L'etichetta di un tasto d'MFD, scritta sullo schermo accanto al tasto (nodo 7)
+struct EtichettaMfd {
+    std::string testo;
+    int stato = 1;        // 0 non funziona ancora (tenue), 1 disponibile, 2 acceso
+    std::string lungo;    // per i tasti grandi della vista sensore; vuoto: come testo
+};
 
 // Lo stato degli strumenti in un fotogramma (unità sovietiche: km/h, metri)
 struct StrumentiVolo {
@@ -55,6 +64,11 @@ struct StrumentiVolo {
     bool spo_contatto = false, spo_aggancio = false;
     double spo_rilevamento_deg = 0.0;     // rispetto alla prua, positivo a destra
     std::string spo_tipo;                 // sigla del tipo («MED»)
+
+    // --- aggiunti con le pagine degli MFD (nodo 7) ---
+    std::array<EtichettaMfd, 10> tasti_mfd[2];   // sinistro e destro; 0–4 sopra, 5–9 sotto
+    bool tasti_mfd_validi = false;        // false: le etichette fisse della tavola 3
+    int mfd_attivo = -1;                  // quello con la cornice accesa: 0 sinistro, 1 destro, −1 nessuno
 };
 
 class Cockpit {
@@ -81,6 +95,19 @@ public:
     // riquadro che contiene «spo15» e «firma»); {0,0,0,0} se nella vista non c'è
     Rettangolo interno(std::string_view vista, std::string_view zona) const;
 
+    // --- tasti degli MFD e ingrandimento delle zone (nodo 7, docs/03_telaio_cockpit.md §4.1) ---
+    // Il tasto d'MFD sotto il punto (sul tasto o sulla sua etichetta): mfd 0 sinistro, 1 destro; tasto 0–4 sopra, 5–9 sotto
+    bool tasto_mfd(std::string_view vista, int x, int y, int& mfd, int& tasto) const;
+    // Il tasto sotto il punto in una coppia di fasce di tasti grandi come quelle della vista sensore; −1 nessuno
+    static int tasto_fascia(const Rettangolo& su, const Rettangolo& giu, int x, int y);
+    // Disegna le fasce di tasti grandi con le etichette; colore: la rampa (blocco::AMBRA o blocco::HUD)
+    void disegna_fasce(Tela& t, const Rettangolo& su, const Rettangolo& giu, const std::array<EtichettaMfd, 10>& tasti,
+                       int colore) const;
+    // Livello massimo di una zona secondo [ingrandimento]: 1 solo nella sua vista, 2 anche a 2×, 3 anche a pieno schermo
+    int livello_massimo(std::string_view vista, std::string_view zona) const;
+    // La zona ingrandibile sotto il punto; vuota se non ce n'è
+    std::string zona_ingrandibile(std::string_view vista, int x, int y) const;
+
     // Il fuori di ripiego nella zona «mondo»: cielo, colline e campi della tavola 3 con prua, assetto e quota radar,
     // il fianco in virata della tavola F8/F9 nelle console; di notte terreno al livello di luce 3 e stelle. Per le
     // istantanee e per le viste che la scena non rende ancora.
@@ -99,6 +126,7 @@ private:
     const Vista* vista(std::string_view id) const;
 
     std::vector<Vista> viste_;
+    std::map<std::string, int, std::less<>> ingrandimento_;   // pannello → livello massimo
     Carattere b7_, b10_, cifre5_, fosforo_;
     Colormap luce_, nebbia_giorno_, nebbia_notte_;
 };

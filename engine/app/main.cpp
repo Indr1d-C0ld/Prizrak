@@ -7,6 +7,9 @@
 //   prizrak --da lat,lon,m,prua ...            partenza del volo (metri sul terreno, prua in gradi)
 //   prizrak --vista <id> ...                   vista del cockpit dell'istantanea (frontale, alta, carta, sensore, basso,
 //                                              console_s, console_d) o esterna (esterna, esterna1, esterna2)
+//   prizrak --pagine <s>,<d> ...               pagine degli MFD nell'istantanea: 0–3 a sinistra (CART, NAV, PIAN, RCS) e a
+//                                              destra (TV, ARMA, LASER, REG)
+//   prizrak --zona <id>[,livello] ...          zona ingrandita nell'istantanea (mfd_d, volo, …; livello 2 o 3)
 //   prizrak --attacco ...                      con --da: attacco con la KAB-500L sull'HPI della sezione A
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
 //                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
@@ -45,13 +48,25 @@ void salva(Scena& s, const std::string& file, const char* nota) {
                 static_cast<unsigned long long>(s.passi()), static_cast<unsigned long long>(s.impronta()), ms);
 }
 
+// Cosa mostra l'istantanea: la vista, le pagine degli MFD, la zona ingrandita
+struct SceltaVista {
+    std::string vista, zona;
+    int pagine[2] = {-1, -1}, livello = 2;
+};
+
 // --vista: un id del telaio, oppure «esterna», «esterna1», «esterna2» per le inquadrature della vista esterna
-void scegli(VoloProva& v, const std::string& vista) {
-    if (vista.rfind("esterna", 0) == 0) {
-        const int n = vista.size() > 7 ? vista[7] - '0' : 0;
+void scegli(VoloProva& v, const SceltaVista& s) {
+    if (s.vista.rfind("esterna", 0) == 0) {
+        const int n = s.vista.size() > 7 ? s.vista[7] - '0' : 0;
         for (int k = 0; k <= n; ++k) v.scegli_vista("esterna");
-    } else if (!vista.empty()) {
-        v.scegli_vista(vista);
+    } else if (!s.vista.empty()) {
+        v.scegli_vista(s.vista);
+    }
+    for (int m = 0; m < 2; ++m)
+        if (s.pagine[m] >= 0) v.scegli_pagina(m, s.pagine[m]);
+    if (!s.zona.empty()) {
+        const Rettangolo r = v.cockpit().zona(v.vista(), s.zona);
+        for (int k = 2; k <= s.livello; ++k) v.ingrandisci(s.zona, r.x + r.w / 2, r.y + r.h / 2);
     }
 }
 
@@ -73,7 +88,7 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
-                    const std::string& vista, bool attacco) {
+                    const SceltaVista& vista, bool attacco) {
     VoloProva volo(dati);
     if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
     scegli(volo, vista);
@@ -125,7 +140,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
 
 // Senza finestra, missione: il briefing (s = 0), il volo col pilota di prova fino a s secondi, o il debriefing (s < 0:
 // fino alla fine della missione, al più 15 minuti)
-int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const std::string& vista) {
+int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const SceltaVista& vista) {
     ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
     scegli(m.volo(), vista);
     PilotaProva pilota;
@@ -155,7 +170,8 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
 
 int main(int argc, char** argv) {
     try {
-        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v, istantanea_m, vista;
+        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v, istantanea_m;
+        SceltaVista vista;
         double secondi_m = 0.0;
         bool attacco = false;
         double secondi = 20.0;
@@ -164,8 +180,15 @@ int main(int argc, char** argv) {
             const std::string a = argv[i];
             if (a == "--dati" && i + 1 < argc) dati = argv[++i];
             else if (a == "--istantanea" && i + 1 < argc) istantanea = argv[++i];
-            else if (a == "--vista" && i + 1 < argc) vista = argv[++i];
-            else if (a == "--attacco") attacco = true;
+            else if (a == "--vista" && i + 1 < argc) vista.vista = argv[++i];
+            else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
+            else if (a == "--zona" && i + 1 < argc) {
+                vista.zona = argv[++i];
+                if (const auto k = vista.zona.find(','); k != std::string::npos) {
+                    vista.livello = std::stoi(vista.zona.substr(k + 1));
+                    vista.zona.resize(k);
+                }
+            } else if (a == "--attacco") attacco = true;
             else if (a == "--da" && i + 1 < argc) {
                 std::string v = argv[++i];
                 for (std::size_t p = 0; p <= v.size();) {
@@ -208,7 +231,7 @@ int main(int argc, char** argv) {
         int n_istantanea = 0;
         for (;;) {
             const auto ev = ingressi.raccogli();
-            if (ev.esci) break;
+            if (ev.esci || (ev.indietro && !scena->ingrandita())) break;
             if (ev.cambia_uscita) finestra.cambia_uscita();
             if (ev.scena == 1) scena = std::make_unique<BancoProva>(dati, regolazioni);
             if (ev.scena == 2 && dynamic_cast<BancoProva*>(scena.get())) scena = volo();

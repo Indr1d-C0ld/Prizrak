@@ -141,8 +141,8 @@ striscia degli strumenti in basso. `F1` torna al cockpit. Sulla carta trovate:
 - i missili in volo (quadratini rossi) e le vostre bombe (quadratini vuoti); un radar distrutto è «SPENTO»;
 - in basso, le ultime righe del registro della missione (sganci, impatti, lanci, danni).
 
-La stessa carta, in piccolo e a fosforo verde, è la pagina CART dell'MFD sinistro: 40 km di lato, nord in alto, i
-cerchi dei radar, la scia, i missili e lo stato della batteria.
+La stessa carta, in piccolo e a fosforo verde, è la pagina CART dell'MFD sinistro: da 10 a 80 km di lato (40 all'inizio,
+capitolo 2, §2.3.1), nord in alto, i cerchi dei radar, la scia, i missili e lo stato della batteria.
 
 È una vista di prova: serve a capire come funziona la scoperta. Nel gioco finito diventerà parte del debriefing e del
 replay.

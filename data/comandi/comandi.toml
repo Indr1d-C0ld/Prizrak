@@ -16,6 +16,9 @@
 # (apre le baie se sono chiuse).
 # Missione: conferma (decollo dal briefing, nuova missione dal debriefing), fine_missione (chiude il volo e va al
 # debriefing).
+# MFD (manuale, cap. 2): mfd_tasto_1…mfd_tasto_5 sono i tasti in alto dell'MFD attivo da sinistra a destra,
+# mfd_tasto_6…mfd_tasto_10 quelli in basso; mfd_attivo passa all'altro MFD; ingrandisci porta l'MFD attivo al livello
+# successivo (2×, poi pieno schermo). «esci» (Esc) torna indietro di un livello; se non c'è niente di ingrandito, esce.
 
 # Il brandeggio: tutte le sorgenti diventano un comando di velocità in «campi al secondo».
 [brandeggio]
@@ -84,6 +87,18 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "Space" = "sgancio"
 "Return" = "conferma"
 "E" = "fine_missione"
+"M" = "mfd_attivo"
+"G" = "ingrandisci"
+"1" = "mfd_tasto_1"
+"2" = "mfd_tasto_2"
+"3" = "mfd_tasto_3"
+"4" = "mfd_tasto_4"
+"5" = "mfd_tasto_5"
+"6" = "mfd_tasto_6"
+"7" = "mfd_tasto_7"
+"8" = "mfd_tasto_8"
+"9" = "mfd_tasto_9"
+"0" = "mfd_tasto_10"
 
 # Tastierino USB dedicato: se il sistema distingue le tastiere (la diagnostica del banco lo dice), qui gli si dà
 # una mappa sua. «nome» è una parte del nome che il sistema gli dà, come appare nella diagnostica.

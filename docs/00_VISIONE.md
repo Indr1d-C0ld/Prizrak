@@ -542,6 +542,15 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - 60 prove. Manuale: nuovo capitolo 12 «Missioni», capitoli 2, 7, 9 e appendice A aggiornati.
    - Prossimo nodo (proposta): ingrandimento delle zone del cockpit e pagine degli MFD coi tasti; poi il replay con le
      bolle di scoperta e la decisione sui limiti della torretta.
+2j. **Motore, nodo 7** (3/11/2026): le mani sul cockpit.
+   - Pagine degli MFD: a destra TV, ARMA, LASER, REG; a sinistra CART, NAV, PIAN, RCS, coi dati veri del simulatore.
+   - Tasti col mouse e con la tastiera sull'MFD attivo; etichette con lo stato, tenui quelli che non fanno ancora niente.
+   - Ingrandimento di ogni zona prevista dal telaio: 2× a pixel raddoppiati, pieno schermo per gli MFD, Esc per tornare.
+   - Sistemi nuovi dietro i tasti: AUTO del laser a T−12 s, tempo all'impatto, nastro coi segni, ore di passaggio dei punti,
+     cono della linea di mira e scala sulla carta.
+   - 71 prove, compresi gli eventi veri di SDL senza schermo. Manuale: capitoli 2, 6, 7, 9, 12, appendice A.
+   - Prossimo nodo (proposta): il replay con le bolle di scoperta, che usa il nastro e i suoi segni; resta da decidere sui
+     limiti della torretta.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

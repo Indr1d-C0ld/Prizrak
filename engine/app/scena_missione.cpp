@@ -148,7 +148,7 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
 void ScenaMissione::nuova() {
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     std::vector<VoloProva::Punto> rotta;
-    for (const auto& p : dm_.rotta) rotta.push_back({p.nome, p.x, p.y});
+    for (const auto& p : dm_.rotta) rotta.push_back({p.nome, p.x, p.y, p.tempo_s});
     volo_->imposta_rotta(std::move(rotta), dm_.raggio_punto_m);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     missione_ = std::make_unique<Missione>(dm_);

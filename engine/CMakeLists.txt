@@ -52,7 +52,7 @@ target_compile_definitions(grafica PRIVATE "TOML_ASSERT=(void)sizeof")
 target_link_libraries(grafica PUBLIC nucleo)
 
 # la scena di prova si disegna anche senza finestra (istantanee per le verifiche)
-add_library(scene STATIC app/banco_prova.cpp app/volo_prova.cpp app/difesa.cpp app/missione.cpp app/scena_missione.cpp)
+add_library(scene STATIC app/banco_prova.cpp app/volo_prova.cpp app/volo_mfd.cpp app/difesa.cpp app/missione.cpp app/scena_missione.cpp)
 target_include_directories(scene PUBLIC app)
 target_include_directories(scene SYSTEM PRIVATE terzi/tomlplusplus)   # data/scenari, data/siti
 target_compile_definitions(scene PRIVATE "TOML_ASSERT=(void)sizeof")
@@ -73,7 +73,7 @@ endif()
 
 enable_testing()
 add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp test/prove_cockpit.cpp test/prove_armi.cpp
-  test/prove_armi_scena.cpp test/prove_missione.cpp)
+  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

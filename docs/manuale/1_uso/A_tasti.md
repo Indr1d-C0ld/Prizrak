@@ -1,6 +1,6 @@
 # Appendice A — Tasti
 
-*Stato: i comandi nel gioco al nodo 6 del motore (3/11/2026). Sono i predefiniti, uguali a
+*Stato: i comandi nel gioco al nodo 7 del motore (3/11/2026). Sono i predefiniti, uguali a
 `data/comandi/comandi.toml`; si cambiano lì (capitolo 3 §3.2 e capitolo 7 §7.4). I tasti si leggono per posizione:
 valgono con qualunque disposizione della tastiera e col num lock acceso o spento. I comandi previsti dai concept e non
 ancora nel gioco sono nei capitoli 7, 8 e 9.*
@@ -19,7 +19,20 @@ ancora nel gioco sono nei capitoli 7, 8 e 9.*
 | `F11` | banco di prova della torretta (un tasto di vista torna alla missione) |
 | `F10` | uscita nitida a multipli interi o sharp bilinear |
 | `F12` | istantanea in `istantanee/` |
-| `Esc` | esce |
+| `Esc` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce |
+
+## MFD e ingrandimento
+
+| Tasto | Comando |
+|---|---|
+| `1` … `5` | i tasti in alto dell'MFD attivo, da sinistra a destra |
+| `6` … `0` | i tasti in basso dell'MFD attivo; `0` è PAG o MENU |
+| `M` | passa all'altro MFD |
+| `G` | ingrandisce l'MFD attivo: 2×, poi pieno schermo |
+| mouse, sinistro su un tasto d'MFD | preme il tasto |
+| mouse, centrale o doppio clic su una zona | la ingrandisce: 2×, poi pieno schermo dove è previsto |
+
+Tasti e pagine sono nel capitolo 2, §2.3.1.
 
 ## Missione
 

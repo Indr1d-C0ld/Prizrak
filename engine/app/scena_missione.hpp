@@ -30,6 +30,7 @@ public:
     std::uint64_t impronta() const override;
     std::uint64_t passi() const override { return passi_; }
     Rettangolo area_sfera() const override;
+    bool ingrandita() const override { return fase_ == Fase::volo && volo_->ingrandita(); }
 
     Fase fase() const { return fase_; }
     VoloProva& volo() { return *volo_; }

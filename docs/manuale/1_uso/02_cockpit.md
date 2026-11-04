@@ -1,8 +1,8 @@
 # Capitolo 2 — Il cockpit
 
-*Stato: nel gioco le sette viste, gli strumenti mossi dal modello di volo, HUD, MFD della carta e della torretta,
-SPO-15 e firma (nodo 5 del motore, 3/11/2026, §2.8); concept l'ingrandimento delle zone, i tasti degli MFD col mouse,
-le altre pagine, la notte e i comandi delle console. Le figure sono le tavole della guida di stile.*
+*Stato: nel gioco le sette viste, gli strumenti mossi dal modello di volo, HUD, SPO-15 e firma (nodo 5 del motore,
+3/11/2026, §2.8), l'ingrandimento delle zone (§2.2) e le pagine degli MFD coi tasti (nodo 7, stesso giorno, §2.3.1);
+concept la notte e i comandi delle console. Le figure sono le tavole della guida di stile.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -32,13 +32,21 @@ carburante e arma scelta. Sapete sempre dove andate, chi vi vede e cosa avete ar
 
 Ogni zona del cockpit si può ingrandire e usare da ingrandita: un MFD, l'SPO-15, il carburante, una console.
 
-- **Clic col tasto centrale** (o doppio clic) sulla zona: passa a 2×, in una finestra sopra il cockpit.
-- Di nuovo: **pieno schermo**, dove è previsto (gli MFD: a pieno schermo l'MFD destro diventa la vista sensore F6,
-  il sinistro la carta F3).
-- **Esc**: si torna indietro.
+- **Clic col tasto centrale** (o doppio clic) sulla zona: passa a 2×, in una finestra sopra il cockpit. I pixel si
+  raddoppiano senza filtri e attorno si vedono ancora il mondo e gli altri pannelli.
+- Di nuovo: **pieno schermo**, dove è previsto. Solo gli MFD ci arrivano: il destro diventa la vista sensore e mostra
+  la sua pagina, il sinistro la carta (`F3`) o, se è su NAV, PIAN o RCS, quella pagina coi suoi tasti sopra e sotto.
+- Con la tastiera: **`G`** fa lo stesso sull'MFD attivo.
+- **Esc** torna indietro di un livello, e alla vista da cui eravate partiti. Con niente di ingrandito, Esc esce dal
+  programma. Un tasto di vista (`F1`…) chiude tutto.
 
-Da ingrandita la zona risponde ai clic e ai tasti come nella sua vista. Attenzione: a pieno schermo il mondo esterno
-sparisce, e a 50 metri dal suolo pochi secondi bastano.
+Da ingrandita la zona risponde ai clic come nella sua vista: i tasti dell'MFD si premono dalla finestra e il mouse a
+sfera afferra l'immagine dov'è adesso. Un clic dentro la finestra è suo, anche se sotto c'è un'altra zona; un clic con
+il tasto centrale fuori dalla finestra apre al suo posto la zona su cui è caduto.
+
+Una zona che raddoppiata non entra nello schermo, come la palpebra o la radio, si ingrandisce per la parte attorno al
+clic. Non si ingrandiscono il mondo, l'HUD, la cloche e le strisce. Attenzione: a pieno schermo il mondo esterno sparisce,
+e a 50 metri dal suolo pochi secondi bastano.
 
 ## 2.3 La fila principale (vista F1)
 
@@ -57,6 +65,36 @@ Da sinistra a destra, sotto la palpebra con l'Ekran:
 
 Tutti gli MFD hanno la stessa grammatica: cinque tasti sopra e cinque sotto, l'etichetta scritta sullo schermo accanto
 al tasto, il tasto PAG sempre in basso a destra.
+
+### 2.3.1 I tasti e le pagine degli MFD
+
+*Nodo 7 del motore (3/11/2026).* Un tasto si preme in due modi:
+- **col mouse**, un clic sinistro sul tasto o sulla sua etichetta;
+- **con la tastiera**, sull'**MFD attivo**, quello con la cornice accesa: `1`…`5` sono i tasti in alto da sinistra a
+  destra, `6`…`0` quelli in basso. `M` passa all'altro MFD; un clic su un MFD lo rende attivo.
+
+L'etichetta dice lo stato: **brillante** il tasto acceso o la pagina scelta, **normale** quello che si può premere,
+**tenue** quello che non fa ancora niente. I tasti che agiscono sui sistemi fanno esattamente ciò che fa il loro tasto
+della tastiera: laser, baie, campo, asservimento.
+
+**MFD destro, ambra** (le pagine sono nel capitolo 7, §7.5). PAG le percorre in ciclo.
+
+| Pagina | In alto | In basso |
+|---|---|---|
+| **TV** | TV (canale) · campo · SERV (asservire) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · CON · INS · POS · PAG |
+| **ARMA** | ARMA · BAIA (baie aperte o chiuse) · SAL · AGG · TV (torna alla pagina TV) | PAG |
+| **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) | PAG |
+| **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |
+
+**MFD sinistro, verde.** I tasti in alto scelgono la pagina, MENU le percorre in ciclo. PUL, il radar di bordo, arriverà
+col radar.
+
+| Pagina | Che cosa mostra |
+|---|---|
+| **CART** | La carta col nord in alto: rotta, scia, radar con la portata a Pd 0,5, missili e, a torretta fuori, il **cono della linea di mira** con una croce sul punto guardato: dove state guardando davvero. In basso `+` e `−` cambiano il lato della carta (10, 20, 40, 80 km), MIN toglie e rimette i cerchi dei radar |
+| **NAV** | Prua e velocità al suolo; il prossimo punto col suo rilevamento e la distanza; quanto manca, l'arrivo stimato alla velocità di adesso, l'ora prevista e lo scarto (brillante oltre i 30 s) |
+| **PIAN** | Il piano di volo: per ogni punto l'ora prevista e quella in cui l'avete passato; `>` segna il prossimo |
+| **RCS** | La firma per settore in banda X con le configurazioni di adesso (baie, torretta), e per i quattro radar accesi più vicini la distanza e la σ che gli mostrate adesso |
 
 ## 2.4 Il pannello completo (F7)
 
@@ -124,7 +162,8 @@ che cambiano a ogni fotogramma.
 
 - **Il mouse a sfera** (tasto sinistro tenuto) afferra l'immagine della torretta dove la vista la mostra: l'MFD destro
   in F1 e F7, lo schermo intero in F6.
-- **Le pagine degli MFD** sono fisse: CART a sinistra, TV a destra. I tasti si vedono ma non si premono ancora.
+- **Le pagine degli MFD** e i loro tasti: §2.3.1. Anche `F6` è un MFD: mostra l'immagine (`F6` riporta l'MFD destro sulla
+  pagina TV) e ai bordi ha gli stessi tasti, che si premono. Il mouse a sfera vale solo sulla pagina TV.
 - **Gli strumenti** vengono dal modello di volo: velocità indicata, Mach, quota, radioaltimetro, variometro, assetto,
   fattore di carico, giri e manette (i due motori hanno lo stesso comando), carburante (ripartito sui serbatoi),
   ora di bordo (la missione di prova parte alle 14). Temperatura dei gas e idraulica sono stime dai giri e dai danni.
@@ -135,6 +174,5 @@ che cambiano a ogni fotogramma.
   **inseguimento** (38 m dietro e 9 m sopra, l'orizzonte resta dritto), **di lato** (32 m a destra), **dietro l'arma
   in volo** (la vostra KAB verso il bersaglio designato, o un MIM-23B verso di voi; senza armi in volo come
   l'inseguimento). In basso velocità, quota, quota radar e prua; l'Ekran se c'è un guasto. `F1` torna al cockpit.
-- **Contromisure** (PPR 24, PPI 18) e **luci** sono disegnate ma non si usano ancora. Di notte e l'ingrandimento
-  delle zone (§2.2) arriveranno più avanti.
+- **Contromisure** (PPR 24, PPI 18) e **luci** sono disegnate ma non si usano ancora. La notte arriverà più avanti.
 

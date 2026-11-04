@@ -76,7 +76,7 @@ void Ingressi::premi(Azione a, const std::string& da, EventiFotogramma& ev) {
     ++tenute_[i];
     premute_[i] = true;
     ultimo_comando_ = nome_maiuscolo(a) + " · DA " + da;
-    if (a == Azione::esci) ev.esci = true;
+    if (a == Azione::esci) ev.indietro = true;
     if (a == Azione::istantanea) ev.istantanea = true;
     if (a == Azione::uscita_schermo) ev.cambia_uscita = true;
     if (a == Azione::vista_banco) ev.scena = 1;
@@ -124,7 +124,13 @@ EventiFotogramma Ingressi::raccogli() {
                 int x = 0, y = 0;
                 f_.in_tela(e.button.x, e.button.y, x, y);
                 const Rettangolo& a = area_sfera_;
-                if (e.button.button == SDL_BUTTON_LEFT && x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) sfera_ = true;
+                // il doppio clic ingrandisce, come il tasto centrale; il sinistro afferra anche il terreno
+                const bool doppio = e.button.button == SDL_BUTTON_LEFT && e.button.clicks == 2;
+                if (x >= 0 && (doppio || e.button.button == SDL_BUTTON_MIDDLE))
+                    clic_.push_back({ClicSchermo::Tipo::ingrandisci, x, y});
+                else if (x >= 0 && e.button.button == SDL_BUTTON_LEFT)
+                    clic_.push_back({ClicSchermo::Tipo::sinistro, x, y});
+                if (e.button.button == SDL_BUTTON_LEFT && !doppio && x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) sfera_ = true;
                 if (e.button.button == SDL_BUTTON_RIGHT) {
                     leva_ = true;
                     leva_x_ = leva_y_ = 0.0;
@@ -284,6 +290,15 @@ ComandiBanco Ingressi::comandi_passo() {
     c.sgancio = fronte(Azione::sgancio);
     c.conferma = fronte(Azione::conferma);
     c.fine_missione = fronte(Azione::fine_missione);
+    c.mfd_attivo = fronte(Azione::mfd_attivo);
+    c.ingrandisci = fronte(Azione::ingrandisci);
+    c.indietro = fronte(Azione::esci);
+    for (int i = 0; i < 10; ++i)
+        if (fronte(static_cast<Azione>(static_cast<int>(Azione::mfd_tasto_1) + i))) c.mfd_tasto = i;
+    if (!clic_.empty()) {
+        c.clic = clic_.front();
+        clic_.pop_front();
+    }
 
     if (ax || ay) ultima_sorgente_ = "TASTI O PULSANTI";
     else if (hx || hy) ultima_sorgente_ = "CAPPELLO";

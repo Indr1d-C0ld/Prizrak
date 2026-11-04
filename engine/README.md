@@ -1,7 +1,7 @@
 # Motore di «Prizrak»
 
 C++20 + SDL3, CMake. Struttura e piattaforma riprese da melchior-688 (per copia, non come dipendenza).
-Stato al 3/11/2026: **nodo 6**. Ci sono:
+Stato al 3/11/2026: **nodo 7**. Ci sono:
 - il file dei comandi;
 - il terreno vero di Fulda e la resa 3D software;
 - il Prizrak che vola col modello a 6 gradi di libertà, il fly-by-wire, l'autopilota, l'HUD e la torretta stabilizzata
@@ -10,7 +10,8 @@ Stato al 3/11/2026: **nodo 6**. Ci sono:
 - le armi: i MIM-23B della batteria, le baie, il laser e le KAB-500L del Prizrak, i danni al sito, esplosioni, fumo e
   scie;
 - il cockpit con tutte le viste del telaio, collegato alla scena di volo;
-- la missione «Porta aperta» giocabile: briefing, rotta, obiettivi, esito, debriefing; la vista esterna.
+- la missione «Porta aperta» giocabile: briefing, rotta, obiettivi, esito, debriefing; la vista esterna;
+- le pagine degli MFD coi tasti (mouse e tastiera) e l'ingrandimento delle zone a 2× e a pieno schermo.
 
 ## Struttura
 
@@ -18,10 +19,10 @@ Stato al 3/11/2026: **nodo 6**. Ci sono:
 |---|---|---|---|
 | nucleo | `nucleo/` | orologio a passo fisso (1/60 s), generatore casuale deterministico, brandeggio della torretta da tutte le sorgenti (concept 02 §4.5), meccanica della torretta (limiti, velocità, accelerazione, campi), terreno (griglia di quote e classi del suolo, file di `tools/terreno`, o procedurale), **modello di volo** (`volo.hpp`), radar (`radar.hpp`), **armi** (`armi.hpp`) | toml++ |
 | grafica | `grafica/` | tela 640×480 a 256 colori indicizzati, palette e colormap della guida di stile, caratteri FNT2, istantanee BMP, camera prospettica, **resa del terreno**, modelli a facce piatte, **effetti** (fuoco, fumo, scie), **cockpit** | nucleo |
-| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `difesa.*`, `missione.*`, `scena_missione.*`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
+| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (60): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, determinismo | scene, piattaforma |
+| prove | `test/` | doctest (71): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registrerà
@@ -158,6 +159,31 @@ dove la vista la mostra (`VoloProva::area_torretta`).
   dei −160° del brandeggio, e sorvolando il bersaglio la linea di mira gira più dei 15°/s del servo (manuale, cap. 9
   §9.5.1).
 
+### Le pagine degli MFD e l'ingrandimento (nodo 7)
+
+- **Comandi** (`ComandiBanco`, `ClicSchermo` in `app/scena.hpp`): clic, tasti dell'MFD attivo (`1`…`0`), `M`, `G`, Esc passano
+  come comandi di un passo, un clic per passo. Il replay li registrerà come gli altri ingressi. Il programma esce con
+  Esc solo se la scena non ha una zona ingrandita (`Scena::ingrandita`).
+- **Tasti** (`Cockpit::tasto_mfd`, `tasto_fascia`, `VoloProva::comandi_interfaccia` in `app/volo_mfd.cpp`): pagine e livelli
+  sono stato dell'interfaccia e non toccano l'impronta; un tasto che agisce sui sistemi diventa il comando del passo
+  (`c.laser`, `c.baie`, `c.campo_ciclo`, `c.asservire`). Le etichette con lo stato vanno al cockpit in `StrumentiVolo::tasti_mfd`;
+  senza, restano quelle fisse della tavola 3, che le prove confrontano ancora.
+- **Pagine** (`app/volo_mfd.cpp`): a destra ARMA, LASER e REG come la tavola C2, a sinistra NAV, PIAN e RCS. Si disegnano su
+  una tela da 128×90 (`pagina_tela_`) e si copiano nell'MFD, o ×4 a pieno schermo. TV e CART restano le loro funzioni, che
+  disegnano direttamente: la TV è renderizzata alla risoluzione della vista.
+- **Ingrandimento** (`VoloProva::ingrandisci`, `disegna_ingrandimento`): a 2× si raddoppiano i pixel già disegnati, quindi vale
+  per ogni zona senza che la zona lo sappia. I clic dentro la finestra si riportano alla zona originale e seguono la stessa
+  strada. A pieno schermo cambia la vista, che si ricorda per tornare. I livelli sono in `[ingrandimento]` del telaio.
+- **Sistemi nuovi:** AUTO del laser (T−12 s, spento alla caduta dell'ultima bomba), tempo all'impatto stimato ogni 6 passi,
+  nastro da 20 minuti coi segni (registra i segni, non ancora il filmato), ore di passaggio dei punti di rotta, cono della
+  linea di mira e scala 10–80 km sulla pagina CART.
+- **Tasti tenui:** TV/BL/IR (solo TV), CON, INS, POS, SAL, AGG, C-, C+, TEL, RIAV, ORA, PUL sono disegnati ma non fanno
+  niente: arriveranno con i canali, l'inseguimento, la salva, i codici, il replay e il radar di bordo.
+- **Limite:** il registratore prende l'immagine per il debriefing solo mentre è disegnata (né con F2 né con l'MFD su un'altra
+  pagina).
+- **Tempi:** nella corsa d'attacco di `--attacco`, media su 60 fotogrammi: cockpit frontale 9,9 ms, con l'MFD destro a 2× 10,3 ms.
+  Le altre pagine dell'MFD destro non rendono il mondo una seconda volta: costano meno della TV.
+
 ### La resa del terreno
 
 È il «Gouraud a retino con texture leggera» della tavola 5, portato da `tools/stile/raster3d.py` e
@@ -224,6 +250,10 @@ engine/build/prizrak --da 50.180508,10.022447,1000,90 --attacco --vista sensore 
 engine/build/prizrak --istantanea-debriefing istantanee/debriefing.bmp
 ```
 
+```bash
+engine/build/prizrak --istantanea-missione istantanee/pagine.bmp 180 --pagine 1,2 --zona mfd_d
+```
+
 - La prima forma fa tre secondi di brandeggio sul banco, poi salva l'istantanea.
 - La seconda simula i secondi indicati di volo (una virata a destra con una tirata e la torretta spostata e lasciata),
   salva l'istantanea e misura il tempo medio di disegno su 60 fotogrammi.
@@ -231,6 +261,8 @@ engine/build/prizrak --istantanea-debriefing istantanee/debriefing.bmp
   della difesa.
 - `--vista` sceglie la vista del cockpit (frontale, alta, carta, sensore, basso, console_s, console_d) o
   l'inquadratura esterna (esterna, esterna1, esterna2).
+- `--pagine <s>,<d>`: le pagine degli MFD, da 0 a 3: a sinistra CART, NAV, PIAN, RCS, a destra TV, ARMA, LASER, REG.
+  `--zona <id>[,livello]`: la zona ingrandita (`mfd_d`, `volo`, `motori`, …), livello 2 o 3.
 - `--istantanea-missione <file> [s]`: la missione; senza secondi il briefing, altrimenti s secondi di volo col pilota
   di prova (o il debriefing, se finisce prima). `--istantanea-debriefing <file>`: tutta la missione, poi il debriefing.
   Stampano esito, voto e cronologia.
@@ -268,7 +300,9 @@ sbagliato.
 | F1, F2, F3, F6, F7, F8, F9 | viste del cockpit: frontale, alta, carta, sensore, pannello completo, console sinistra e destra |
 | F5 | vista esterna; di nuovo: di lato, dietro l'arma in volo |
 | `Invio` / `E` | decollo dal briefing e nuova missione dal debriefing / fine della missione in volo |
-| F11 / F10 / F12 / Esc | banco di prova / uscita nitida o sharp bilinear / istantanea in `istantanee/` / esce |
+| `1`…`5`, `6`…`0`; `M`; `G` | tasti dell'MFD attivo in alto e in basso; passa all'altro MFD; ingrandisce l'MFD attivo |
+| mouse: sinistro su un tasto d'MFD; centrale o doppio clic su una zona | preme il tasto; ingrandisce la zona |
+| F11 / F10 / F12 / Esc | banco di prova / uscita nitida o sharp bilinear / istantanea in `istantanee/` / indietro di un livello d'ingrandimento, se no esce |
 
 La diagnostica del banco (F11) dice quante tastiere vede il sistema e da quale è arrivato l'ultimo tasto del
 tastierino, mostra i valori di tutti gli assi dei joystick e l'ultimo comando con il dispositivo che l'ha dato.

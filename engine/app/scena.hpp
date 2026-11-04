@@ -22,6 +22,13 @@ struct IngressoVolo {
     bool postbruciatore = false, orizzonte = false, quota = false, riparti = false;   // fronti
 };
 
+// Un clic sullo schermo, in coordinate della tela (nodo 7): passa come comando di un passo, come tutti gli ingressi
+struct ClicSchermo {
+    enum class Tipo : std::uint8_t { nessuno, sinistro, ingrandisci };   // ingrandisci: tasto centrale o doppio clic
+    Tipo tipo = Tipo::nessuno;
+    int x = 0, y = 0;
+};
+
 struct ComandiBanco {
     IngressoBrandeggio brandeggio;
     IngressoVolo volo;
@@ -33,6 +40,12 @@ struct ComandiBanco {
     bool sgancio = false;    // sgancia l'arma scelta (apre le baie se servono)
     bool conferma = false;   // Invio: decollo dal briefing, nuova missione dal debriefing
     bool fine_missione = false;   // chiude la missione e va al debriefing
+    // pagine degli MFD e ingrandimento delle zone (nodo 7)
+    ClicSchermo clic;
+    int mfd_tasto = -1;           // tasto 0–9 dell'MFD attivo (0–4 sopra, 5–9 sotto); −1 nessuno
+    bool mfd_attivo = false;      // passa all'altro MFD
+    bool ingrandisci = false;     // l'MFD attivo al livello d'ingrandimento successivo
+    bool indietro = false;        // torna indietro di un livello d'ingrandimento
 };
 
 // Righe di diagnostica che la piattaforma fornisce (dispositivi, sorgente attiva)
@@ -52,6 +65,8 @@ public:
     virtual std::uint64_t passi() const = 0;
     // dove il mouse a sfera afferra il terreno (l'immagine della torretta), {0,0,0,0} se da nessuna parte
     virtual Rettangolo area_sfera() const { return {}; }
+    // c'è una zona ingrandita: Esc torna indietro di un livello invece di uscire dal programma
+    virtual bool ingrandita() const { return false; }
 };
 
 }  // namespace prizrak

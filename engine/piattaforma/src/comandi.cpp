@@ -25,7 +25,10 @@ constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI
     "manetta_piu", "manetta_meno", "postbruciatore", "orizzonte", "quota", "riparti", "vista_carta",
     "baie", "sgancio",
     "vista_alta", "vista_sensore", "vista_pannello", "vista_console_sinistra", "vista_console_destra",
-    "conferma", "fine_missione", "vista_esterna"};
+    "conferma", "fine_missione", "vista_esterna",
+    "mfd_attivo", "ingrandisci",
+    "mfd_tasto_1", "mfd_tasto_2", "mfd_tasto_3", "mfd_tasto_4", "mfd_tasto_5",
+    "mfd_tasto_6", "mfd_tasto_7", "mfd_tasto_8", "mfd_tasto_9", "mfd_tasto_10"};
 
 std::string minuscolo(std::string s) {
     for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -104,7 +107,11 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_F8, Azione::vista_console_sinistra}, {SDL_SCANCODE_F9, Azione::vista_console_destra},
         {SDL_SCANCODE_F11, Azione::vista_banco}, {SDL_SCANCODE_B, Azione::baie}, {SDL_SCANCODE_SPACE, Azione::sgancio},
         {SDL_SCANCODE_L, Azione::laser}, {SDL_SCANCODE_RETURN, Azione::conferma}, {SDL_SCANCODE_E, Azione::fine_missione},
-        {SDL_SCANCODE_F5, Azione::vista_esterna}};
+        {SDL_SCANCODE_F5, Azione::vista_esterna}, {SDL_SCANCODE_M, Azione::mfd_attivo}, {SDL_SCANCODE_G, Azione::ingrandisci},
+        {SDL_SCANCODE_1, Azione::mfd_tasto_1}, {SDL_SCANCODE_2, Azione::mfd_tasto_2}, {SDL_SCANCODE_3, Azione::mfd_tasto_3},
+        {SDL_SCANCODE_4, Azione::mfd_tasto_4}, {SDL_SCANCODE_5, Azione::mfd_tasto_5}, {SDL_SCANCODE_6, Azione::mfd_tasto_6},
+        {SDL_SCANCODE_7, Azione::mfd_tasto_7}, {SDL_SCANCODE_8, Azione::mfd_tasto_8}, {SDL_SCANCODE_9, Azione::mfd_tasto_9},
+        {SDL_SCANCODE_0, Azione::mfd_tasto_10}};
     for (const auto& [sc, a] : tasti) c.tastiera.tasti[sc] = a;
     c.joystick.push_back({});
     c.gamepad.asse_x = SDL_GAMEPAD_AXIS_RIGHTX;

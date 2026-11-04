@@ -1,6 +1,7 @@
 # Capitolo 7 — La torretta ottica e laser
 
-*Stato: concept (30/10/2026). Riferimento: `docs/02_concept_torretta_ottica.md`; figure in `tavole/concept/`.*
+*Stato: concept (30/10/2026); nel gioco il canale TV, il brandeggio, il laser e le pagine dell'MFD di §7.5 (nodi 5 e 7).
+Riferimento: `docs/02_concept_torretta_ottica.md`; figure in `tavole/concept/`.*
 
 ## 7.1 Cosa avete (e cosa no)
 
@@ -139,6 +140,24 @@ le statistiche la segnano.
   termico, il tempo di designazione che serve e quello che resta. AUTO accende il laser da solo a 12 secondi
   dall'impatto.
 - **REG**: il nastro, con i segni automatici. Al rientro è il filmato del debriefing.
+
+**Che cosa c'è oggi nel gioco** (nodo 7, 3/11/2026; i tasti sono nel capitolo 2, §2.3.1):
+- **TV**: l'immagine e i suoi simboli, in più **T-n**, i secondi all'impatto della bomba più vicina a terra (una stima
+  balistica, che la guida può correggere di poco). Solo il canale TV, senza inseguimento né contrasto.
+- **ARMA**: la KAB-500L e le baie che ne hanno ancora una. La **zona di lancio** è una barra con la portata balistica di
+  adesso, più o meno 250 m (quanto la guida può recuperare, come «SGANCIO» nell'HUD), e una linea alla distanza dal
+  bersaglio designato. Sotto, quota (OK dentro i limiti dell'arma), velocità, chi accende il laser, caduta o impatto.
+  **BAIA** apre e chiude le baie.
+- **LASER**: **PRONTO**, **ACCESO** o **RAFFR**; la barra del **ciclo**, piena da freddo, che si svuota designando; **SERVE
+  / DISP**, cioè i secondi di designazione che servono (all'impatto, o la caduta prima dello sgancio) contro quelli che
+  restano, brillante se non bastano. **AUTO** accende il laser da solo a T−12 s e lo spegne quando le bombe sono cadute;
+  spegnere il laser a mano disinserisce AUTO. Il codice è K2 per tutti e non si cambia ancora; il termico è spento.
+- **REG**: il nastro da 20 minuti, che parte con la missione, con la barra e le tacche dei segni, più gli ultimi sei
+  segni con l'ora. Sono automatici al passaggio dei punti di rotta, allo sgancio, all'impatto e all'abbattimento; SEGN
+  ne aggiunge uno a mano. Per ora il nastro registra solo i segni: il filmato arriverà col replay.
+
+Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno schermo ogni pixel della pagina diventa
+4×4, con i tasti ai bordi.
 
 *Figure: `tavole/concept/c1_pagina_tv.png`, `c2_pagine.png`, `c4_vista_sensore.png`.*
 

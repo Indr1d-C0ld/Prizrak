@@ -93,7 +93,8 @@ Finché c'è una bomba nelle baie l'HUD mostra l'**indice di sgancio**:
 
 Le bombe rimaste sono sulle strisce delle viste alta, sensore e carta e sul selettore delle stazioni (F7: B1, B2; la
 prima parte dalla baia 1). Sull'MFD della torretta, per ogni bomba in volo: «KAB T+8» (secondi dallo sgancio), con una
-G quando il cercatore vede la macchia.
+G quando il cercatore vede la macchia; a sinistra «T-12», i secondi all'impatto della prima che cade, stimati (capitolo 7,
+§7.5, che dice anche della pagina ARMA e di AUTO, il laser che si accende da solo a T−12 s).
 
 ### 9.5.1 Tenere la macchia fino all'impatto
 

@@ -452,21 +452,29 @@ void colonna_volo(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
 }
 
 // MFD: cornice, dieci tasti, etichette sullo schermo; l'immagine tra le etichette la disegna la scena
-void mfd(Pennello& p, Rettangolo z, bool sinistro, int acceso) {
-    const int x0 = z.x, y = z.y;
+void mfd(Pennello& p, Rettangolo z, bool sinistro, const StrumentiVolo& s) {
+    const int x0 = z.x, y = z.y, n = sinistro ? 0 : 1;
     p.smusso(x0 + 2, y + 2, 156, 164, NERI + 4, NERI + 1, NERI + 2);
     const int sx = x0 + 16, sy = y + 28;
+    const int col = sinistro ? HUD : AMBRA;
     p.riempi(sx, sy, 128, 11, NERI);
     p.riempi(sx, sy + 101, 128, 11, NERI);
-    p.cornice(sx - 1, sy - 1, 130, 114, NERI + 1);
+    p.cornice(sx - 1, sy - 1, 130, 114, s.mfd_attivo == n ? col + 5 : NERI + 1);
     static constexpr std::string_view SU[2][5] = {{"TV", "BL", "LAS", "AGG", "ARMI"}, {"CART", "NAV", "PIAN", "RCS", "PUL"}};
     static constexpr std::string_view GIU[2][5] = {{"×8", "CONT", "INS", "MARC", "PAG"}, {"MIN", "ORA", "+", "−", "MENU"}};
-    const int col = sinistro ? HUD : AMBRA;
+    static constexpr int TINTA[3] = {2, 4, 7};   // per lo stato dell'etichetta
     for (int i = 0; i < 5; ++i) {
         const int bx = sx + 4 + i * 25;
         for (const int by : {y + 10, y + 146}) p.smusso(bx, by, 18, 12, NERI + 4, NERI, NERI + 3);
-        p.scrivi(p.f.b7, bx + 9, sy + 2, SU[sinistro][i], col + (i == acceso ? 7 : 4), Allinea::centro);
-        p.scrivi(p.f.b7, bx + 9, sy + 103, GIU[sinistro][i], col + 4, Allinea::centro);
+        if (s.tasti_mfd_validi) {
+            const auto& su = s.tasti_mfd[n][static_cast<std::size_t>(i)];
+            const auto& giu = s.tasti_mfd[n][static_cast<std::size_t>(i + 5)];
+            p.scrivi(p.f.b7, bx + 9, sy + 2, su.testo, col + TINTA[su.stato], Allinea::centro);
+            p.scrivi(p.f.b7, bx + 9, sy + 103, giu.testo, col + TINTA[giu.stato], Allinea::centro);
+        } else {
+            p.scrivi(p.f.b7, bx + 9, sy + 2, SU[sinistro][i], col + (i == s.mfd_acceso[n] ? 7 : 4), Allinea::centro);
+            p.scrivi(p.f.b7, bx + 9, sy + 103, GIU[sinistro][i], col + 4, Allinea::centro);
+        }
     }
 }
 
@@ -482,8 +490,8 @@ void piano_alto(Pennello& p, Rettangolo zpalpebra, Rettangolo zvolo, Rettangolo 
     palpebra(p, zpalpebra.y, s);
     p.riempi(0, zvolo.y, 640, 168, SUKHOI + 2);
     colonna_volo(p, zvolo, s);
-    mfd(p, zs, true, s.mfd_acceso[0]);
-    mfd(p, zd, false, s.mfd_acceso[1]);
+    mfd(p, zs, true, s);
+    mfd(p, zd, false, s);
     colonna_minacce(p, zm);
 }
 
@@ -870,19 +878,38 @@ void striscia_alta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     spo15_breve(p, 458, y + 10, s);
 }
 
-// Vista sensore (F6): i tasti dell'MFD destro sopra e sotto l'immagine, ingranditi
-void tasti_sensore(Pennello& p, Rettangolo su, Rettangolo giu, const StrumentiVolo& s) {
+// I tasti di un MFD sopra e sotto l'immagine, ingranditi (vista sensore, pagine a pieno schermo)
+void fasce_tasti(Pennello& p, Rettangolo su, Rettangolo giu, const std::array<EtichettaMfd, 10>& tasti, int col) {
     p.riempi(su.x, su.y, su.w, su.h, NERI);
     p.riempi(giu.x, giu.y, giu.w, giu.h, NERI);
-    const std::string_view alto[5] = {"TV", s.campo_torretta, "ASSERV", "LASER", "ARMI"};
-    const std::string_view basso[5] = {"REG", "CONTR", "INS", "POS", "PAG"};
+    static constexpr int TINTA[3] = {3, 5, 7};   // per lo stato dell'etichetta
+    auto testo = [&](int k) -> const std::string& {
+        const auto& e = tasti[static_cast<std::size_t>(k)];
+        return e.lungo.empty() ? e.testo : e.lungo;
+    };
     for (int i = 0; i < 5; ++i) {
         const int x = su.x + 64 + i * 128;
         p.smusso(x - 40, su.y + 4, 80, 30, NERI + 4, NERI, NERI + 2);
-        p.scrivi(p.f.b10, x, su.y + 14, alto[i], AMBRA + (i == s.sensore_acceso ? 7 : 5), Allinea::centro);
+        p.scrivi(p.f.b10, x, su.y + 14, testo(i), col + TINTA[tasti[static_cast<std::size_t>(i)].stato], Allinea::centro);
         p.smusso(x - 40, giu.y + 4, 80, 30, NERI + 4, NERI, NERI + 2);
-        p.scrivi(p.f.b10, x, giu.y + 14, basso[i], AMBRA + 5, Allinea::centro);
+        p.scrivi(p.f.b10, x, giu.y + 14, testo(i + 5), col + TINTA[tasti[static_cast<std::size_t>(i + 5)].stato], Allinea::centro);
     }
+}
+
+// Vista sensore (F6): i tasti dell'MFD destro; senza pagine, le etichette della tavola C4
+void tasti_sensore(Pennello& p, Rettangolo su, Rettangolo giu, const StrumentiVolo& s) {
+    if (s.tasti_mfd_validi) {
+        fasce_tasti(p, su, giu, s.tasti_mfd[1], AMBRA);
+        return;
+    }
+    std::array<EtichettaMfd, 10> t;
+    const std::string_view alto[5] = {"TV", s.campo_torretta, "ASSERV", "LASER", "ARMI"};
+    const std::string_view basso[5] = {"REG", "CONTR", "INS", "POS", "PAG"};
+    for (int i = 0; i < 5; ++i) {
+        t[static_cast<std::size_t>(i)] = {std::string(alto[i]), i == s.sensore_acceso ? 2 : 1, ""};
+        t[static_cast<std::size_t>(i + 5)] = {std::string(basso[i]), 1, ""};
+    }
+    fasce_tasti(p, su, giu, t, AMBRA);
 }
 
 // --- il fuori di ripiego (tavola3_cockpit.py, scena; pannelli.py, mondo_laterale) ---
@@ -929,6 +956,8 @@ Cockpit::Cockpit(const std::string& d) {
             viste_.push_back(std::move(vi));
         }
     if (viste_.empty()) throw std::runtime_error(p + ": nessuna [[vista]]");
+    if (const auto* in = t["ingrandimento"].as_table())
+        for (const auto& [chiave, valore] : *in) ingrandimento_[std::string(chiave.str())] = static_cast<int>(valore.value_or(1));
     const std::string c = d + "/stile/caratteri/";
     b7_ = Carattere::carica(c + "gost_b7.fnt");
     b10_ = Carattere::carica(c + "gost_b10.fnt");
@@ -989,6 +1018,60 @@ Rettangolo Cockpit::interno(std::string_view vista_id, std::string_view zona_id)
     for (const auto& z : zone_dinamiche(vista_id))
         if (z.id == zona_id) return z.r;
     return {0, 0, 0, 0};
+}
+
+int Cockpit::tasto_fascia(const Rettangolo& su, const Rettangolo& giu, int x, int y) {
+    const bool sopra = y >= su.y && y < su.y + su.h, sotto = y >= giu.y && y < giu.y + giu.h;
+    if ((!sopra && !sotto) || x < su.x || x >= su.x + su.w) return -1;
+    const int i = (x - su.x) / 128;   // i tasti sono larghi 80 px nelle loro colonne da 128: conta tutta la colonna
+    return i > 4 ? -1 : (sopra ? i : i + 5);
+}
+
+bool Cockpit::tasto_mfd(std::string_view vista_id, int x, int y, int& mfd_n, int& tasto_n) const {
+    if (vista_id == "sensore") {
+        tasto_n = tasto_fascia(zona(vista_id, "tasti_su"), zona(vista_id, "tasti_giu"), x, y);
+        mfd_n = 1;
+        return tasto_n >= 0;
+    }
+    for (int n = 0; n < 2; ++n) {
+        const Rettangolo z = zona(vista_id, n == 0 ? "mfd_s" : "mfd_d");
+        if (z.w == 0) continue;
+        // il tasto (y+10 e y+146, 18×12) e la sua etichetta sullo schermo (y+28 e y+129, 11 px), con un margine
+        const bool sopra = y >= z.y + 8 && y < z.y + 39, sotto = y >= z.y + 129 && y < z.y + 160;
+        if (!sopra && !sotto) continue;
+        for (int i = 0; i < 5; ++i) {
+            const int bx = z.x + 20 + i * 25;
+            if (x >= bx - 3 && x < bx + 21) {
+                mfd_n = n;
+                tasto_n = sopra ? i : i + 5;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void Cockpit::disegna_fasce(Tela& t, const Rettangolo& su, const Rettangolo& giu, const std::array<EtichettaMfd, 10>& tasti,
+                            int colore) const {
+    const Fonti f{b7_, b10_, cifre5_, fosforo_};
+    Pennello p(t, f);
+    fasce_tasti(p, su, giu, tasti, colore);
+}
+
+int Cockpit::livello_massimo(std::string_view vista_id, std::string_view zona_id) const {
+    // i pannelli delle console hanno il livello della console intera
+    const std::string_view pannello = vista_id == "console_s" || vista_id == "console_d" ? vista_id : zona_id;
+    if (zona_id == "mondo") return 1;
+    const auto it = ingrandimento_.find(pannello);
+    return it == ingrandimento_.end() ? 1 : it->second;
+}
+
+std::string Cockpit::zona_ingrandibile(std::string_view vista_id, int x, int y) const {
+    if (const Vista* v = vista(vista_id))
+        for (const auto& z : v->zone)
+            if (x >= z.r.x && y >= z.r.y && x < z.r.x + z.r.w && y < z.r.y + z.r.h && livello_massimo(vista_id, z.id) >= 2)
+                return z.id;
+    return {};
 }
 
 void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s) const {

@@ -1,0 +1,482 @@
+#include <cmath>
+#include <numbers>
+#include <string>
+
+#include "difesa.hpp"
+#include "doctest.h"
+#include "grafica/cockpit.hpp"
+#include "grafica/tela.hpp"
+#include "scena_missione.hpp"
+#include "volo_prova.hpp"
+
+using namespace prizrak;
+
+// Le pagine degli MFD coi tasti e l'ingrandimento delle zone (nodo 7).
+namespace {
+const std::string DATI = PRIZRAK_DATI;
+constexpr double DT = 1.0 / 60.0;
+constexpr int MFD_S_X = 160, MFD_D_X = 320, MFD_Y = 312;   // zone mfd_s e mfd_d della vista frontale
+
+void clic(VoloProva& v, int x, int y, ClicSchermo::Tipo tipo = ClicSchermo::Tipo::sinistro) {
+    ComandiBanco c;
+    c.clic = {tipo, x, y};
+    v.passo(c, DT);
+}
+void medio(VoloProva& v, int x, int y) { clic(v, x, y, ClicSchermo::Tipo::ingrandisci); }
+
+// Il centro di un tasto d'MFD nella vista frontale: 0–4 sopra, 5–9 sotto
+void tasto(VoloProva& v, int zona_x, int k) {
+    const int i = k % 5;
+    clic(v, zona_x + 20 + i * 25 + 9, MFD_Y + (k < 5 ? 16 : 152));
+}
+}  // namespace
+
+TEST_CASE("cockpit: i tasti degli MFD e le zone ingrandibili secondo il telaio") {
+    const Cockpit c(DATI);
+    int m = -1, k = -1;
+    // sul tasto e sulla sua etichetta sullo schermo
+    REQUIRE(c.tasto_mfd("frontale", 320 + 20 + 9, 312 + 16, m, k));
+    CHECK(m == 1);
+    CHECK(k == 0);
+    REQUIRE(c.tasto_mfd("frontale", 160 + 20 + 4 * 25 + 9, 312 + 28 + 5, m, k));
+    CHECK(m == 0);
+    CHECK(k == 4);
+    REQUIRE(c.tasto_mfd("frontale", 320 + 20 + 2 * 25 + 9, 312 + 152, m, k));
+    CHECK(m == 1);
+    CHECK(k == 7);
+    REQUIRE(c.tasto_mfd("basso", 320 + 20 + 9, 74 + 16, m, k));
+    // dentro lo schermo, tra i tasti e nelle viste senza MFD non c'è niente da premere
+    CHECK_FALSE(c.tasto_mfd("frontale", 400, 390, m, k));
+    CHECK_FALSE(c.tasto_mfd("frontale", 320 + 2, 312 + 16, m, k));
+    CHECK_FALSE(c.tasto_mfd("alta", 349, 328, m, k));
+    // la vista sensore: colonne da 128 px, sopra e sotto
+    REQUIRE(c.tasto_mfd("sensore", 64, 20, m, k));
+    CHECK(m == 1);
+    CHECK(k == 0);
+    REQUIRE(c.tasto_mfd("sensore", 600, 460, m, k));
+    CHECK(k == 9);
+    CHECK_FALSE(c.tasto_mfd("sensore", 320, 200, m, k));
+    // i livelli di [ingrandimento]
+    CHECK(c.livello_massimo("frontale", "mfd_d") == 3);
+    CHECK(c.livello_massimo("frontale", "mfd_s") == 3);
+    CHECK(c.livello_massimo("frontale", "volo") == 2);
+    CHECK(c.livello_massimo("frontale", "mondo") == 1);
+    CHECK(c.livello_massimo("basso", "cloche") == 1);
+    CHECK(c.livello_massimo("console_s", "radio") == 2);
+    CHECK(c.livello_massimo("console_s", "mondo") == 1);
+    CHECK(c.zona_ingrandibile("frontale", 400, 400) == "mfd_d");
+    CHECK(c.zona_ingrandibile("frontale", 80, 400) == "volo");
+    CHECK(c.zona_ingrandibile("frontale", 320, 100).empty());
+    CHECK(c.zona_ingrandibile("basso", 320, 300) == "motori");
+    CHECK(c.zona_ingrandibile("console_d", 100, 180) == "navigazione_pnk");
+    CHECK(c.zona_ingrandibile("sensore", 320, 200).empty());
+}
+
+TEST_CASE("mfd: i tasti scelgono le pagine, col clic e con la tastiera sull'MFD attivo") {
+    VoloProva v(DATI);
+    CHECK(v.pagina_mfd(0) == VoloProva::CART);
+    CHECK(v.pagina_mfd(1) == VoloProva::TV);
+    CHECK(v.mfd_attivo() == 1);
+    // destro: PAG in ciclo, ARMI e TV, REG
+    tasto(v, MFD_D_X, 9);
+    CHECK(v.pagina_mfd(1) == VoloProva::ARMA);
+    tasto(v, MFD_D_X, 4);   // TV dalla pagina ARMA
+    CHECK(v.pagina_mfd(1) == VoloProva::TV);
+    tasto(v, MFD_D_X, 4);   // ARMI dalla pagina TV
+    CHECK(v.pagina_mfd(1) == VoloProva::ARMA);
+    tasto(v, MFD_D_X, 9);
+    CHECK(v.pagina_mfd(1) == VoloProva::LASER);
+    tasto(v, MFD_D_X, 9);
+    CHECK(v.pagina_mfd(1) == VoloProva::REG);
+    tasto(v, MFD_D_X, 9);
+    CHECK(v.pagina_mfd(1) == VoloProva::TV);
+    tasto(v, MFD_D_X, 5);   // REG dalla pagina TV
+    CHECK(v.pagina_mfd(1) == VoloProva::REG);
+    // sinistro: i tasti in alto vanno alla pagina, PUL non c'è ancora, MENU in ciclo; il clic lo fa attivo
+    tasto(v, MFD_S_X, 2);
+    CHECK(v.pagina_mfd(0) == VoloProva::PIAN);
+    CHECK(v.mfd_attivo() == 0);
+    tasto(v, MFD_S_X, 4);
+    CHECK(v.pagina_mfd(0) == VoloProva::PIAN);
+    tasto(v, MFD_S_X, 9);
+    CHECK(v.pagina_mfd(0) == VoloProva::RCS);
+    tasto(v, MFD_S_X, 9);
+    CHECK(v.pagina_mfd(0) == VoloProva::CART);
+    // la scala della carta, dentro i suoi limiti
+    CHECK(v.scala_carta_km() == 40.0);
+    tasto(v, MFD_S_X, 7);
+    tasto(v, MFD_S_X, 7);
+    tasto(v, MFD_S_X, 7);
+    CHECK(v.scala_carta_km() == 10.0);
+    for (int i = 0; i < 4; ++i) tasto(v, MFD_S_X, 8);
+    CHECK(v.scala_carta_km() == 80.0);
+    // tastiera: i tasti dell'MFD attivo; M passa all'altro
+    ComandiBanco c;
+    c.mfd_tasto = 1;
+    v.passo(c, DT);
+    CHECK(v.pagina_mfd(0) == VoloProva::NAV);
+    c = {};
+    c.mfd_attivo = true;
+    v.passo(c, DT);
+    CHECK(v.mfd_attivo() == 1);
+    c = {};
+    c.mfd_tasto = 9;
+    v.passo(c, DT);
+    CHECK(v.pagina_mfd(1) == VoloProva::TV);
+    // F6 è il sensore: l'immagine, anche se l'MFD era su un'altra pagina
+    v.scegli_pagina(1, VoloProva::LASER);
+    v.scegli_vista("sensore");
+    CHECK(v.pagina_mfd(1) == VoloProva::TV);
+}
+
+TEST_CASE("mfd: un tasto che agisce sui sistemi è un comando come il suo tasto") {
+    VoloProva v(DATI);
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, DT);
+    c = {};
+    for (int i = 0; i < 4 * 60 + 2; ++i) v.passo(c, DT);
+    REQUIRE(v.torretta_fuori());
+    // pagina TV: campo, asservimento, laser
+    const int campo = v.torretta().campo();
+    tasto(v, MFD_D_X, 1);
+    CHECK(v.torretta().campo() != campo);
+    tasto(v, MFD_D_X, 3);
+    CHECK(v.laser_acceso());
+    tasto(v, MFD_D_X, 3);
+    CHECK_FALSE(v.laser_acceso());
+    // ARMA: BAIA; LASER: DES
+    v.scegli_pagina(1, VoloProva::ARMA);
+    tasto(v, MFD_D_X, 1);
+    CHECK(v.baie_in_moto());
+    v.scegli_pagina(1, VoloProva::LASER);
+    tasto(v, MFD_D_X, 4);
+    CHECK(v.laser_acceso());
+    // le etichette dicono lo stato: il tasto acceso è il terzo stato, il tenue quello che non funziona ancora
+    const StrumentiVolo s = v.strumenti();
+    CHECK(s.tasti_mfd_validi);
+    CHECK(s.mfd_attivo == 1);
+    CHECK(s.tasti_mfd[1][4].testo == "DES");
+    CHECK(s.tasti_mfd[1][4].stato == 2);
+    CHECK(s.tasti_mfd[1][0].stato == 0);
+    CHECK(s.tasti_mfd[1][9].testo == "PAG");
+    CHECK(s.tasti_mfd[0][0].stato == 2);
+    CHECK(s.tasti_mfd[0][4].stato == 0);
+}
+
+TEST_CASE("ingrandimento: 2× a pixel raddoppiati, pieno schermo, Esc torna indietro") {
+    VoloProva v(DATI);
+    Tela prima, dopo;
+    v.disegna(prima, 0.0, {});
+    CHECK_FALSE(v.ingrandita());
+    // un clic sul mondo non ingrandisce
+    medio(v, 320, 100);
+    CHECK_FALSE(v.ingrandita());
+    // MFD destro: finestra 320×336 centrata sulla zona, dentro lo schermo
+    v.ingrandisci("mfd_d", 400, 396);
+    CHECK(v.livello_ingrandimento() == 2);
+    const Rettangolo f = v.finestra_ingrandita();
+    CHECK(f.w == 320);
+    CHECK(f.h == 336);
+    CHECK(f.x == 240);
+    CHECK(f.y == 144);
+    v.disegna(dopo, 0.0, {});
+    // ogni pixel dello schermo dell'MFD raddoppiato, senza filtri
+    const Rettangolo in = v.cockpit().interno("frontale", "mfd_d");
+    int diversi = 0;
+    for (int y = 0; y < in.h; ++y)
+        for (int x = 0; x < in.w; ++x)
+            for (int k = 0; k < 4; ++k) {
+                const int fx = f.x + (in.x - 320 + x) * 2 + (k & 1), fy = f.y + (in.y - 312 + y) * 2 + (k >> 1);
+                if (dopo.at(fx, fy) != prima.at(in.x + x, in.y + y)) ++diversi;
+            }
+    CHECK(diversi == 0);
+    // attorno si vede ancora il cockpit: l'MFD sinistro non è toccato
+    const Rettangolo sin = v.cockpit().interno("frontale", "mfd_s");
+    for (int y = 0; y < sin.h; y += 7)
+        for (int x = 0; x < sin.w && sin.x + x < f.x - 1; x += 7) CHECK(dopo.at(sin.x + x, sin.y + y) == prima.at(sin.x + x, sin.y + y));
+    // il mouse a sfera afferra l'immagine dov'è adesso
+    const Rettangolo sf = v.area_sfera();
+    CHECK(sf.w == 256);
+    CHECK(sf.h == 180);
+    CHECK(sf.x == f.x + (in.x - 320) * 2);
+    // i tasti rispondono dalla finestra: PAG è il decimo, in basso a destra
+    clic(v, f.x + (20 + 4 * 25 + 9) * 2, f.y + 152 * 2);
+    CHECK(v.pagina_mfd(1) == VoloProva::ARMA);
+    CHECK(v.area_sfera().w == 0);
+    v.scegli_pagina(1, VoloProva::TV);
+    // di nuovo: pieno schermo, la vista sensore
+    medio(v, f.x + 10, f.y + 10);
+    CHECK(v.livello_ingrandimento() == 3);
+    CHECK(v.vista() == "sensore");
+    medio(v, 320, 200);   // oltre non si va
+    CHECK(v.livello_ingrandimento() == 3);
+    // Esc: un livello per volta, tornando alla vista di prima
+    ComandiBanco c;
+    c.indietro = true;
+    v.passo(c, DT);
+    CHECK(v.livello_ingrandimento() == 2);
+    CHECK(v.vista() == "frontale");
+    v.passo(c, DT);
+    CHECK(v.livello_ingrandimento() == 1);
+    CHECK_FALSE(v.ingrandita());
+    // col tasto, sull'MFD attivo
+    c = {};
+    c.ingrandisci = true;
+    v.passo(c, DT);
+    CHECK(v.zona_ingrandita() == "mfd_d");
+    CHECK(v.livello_ingrandimento() == 2);
+    // un tasto di vista chiude tutto
+    c = {};
+    c.vista = "alta";
+    v.passo(c, DT);
+    CHECK_FALSE(v.ingrandita());
+    // nell'alta non c'è un MFD da ingrandire
+    c = {};
+    c.ingrandisci = true;
+    v.passo(c, DT);
+    CHECK_FALSE(v.ingrandita());
+}
+
+TEST_CASE("ingrandimento: gli strumenti arrivano a 2×, le zone larghe attorno al clic, il sinistro alla carta") {
+    VoloProva v(DATI);
+    // gli strumenti di volo: livello massimo 2, restano lì
+    medio(v, 80, 400);
+    CHECK(v.zona_ingrandita() == "volo");
+    medio(v, v.finestra_ingrandita().x + 20, v.finestra_ingrandita().y + 20);
+    CHECK(v.livello_ingrandimento() == 2);
+    CHECK(v.vista() == "frontale");
+    // un'altra zona prende il posto della finestra
+    medio(v, 560, 400);
+    CHECK(v.zona_ingrandita() == "minacce");
+    // un clic dentro la finestra è suo: non apre la zona che copre
+    medio(v, 600, 305);
+    CHECK(v.zona_ingrandita() == "minacce");
+    ComandiBanco c;
+    c.indietro = true;
+    v.passo(c, DT);
+    // la palpebra non entra raddoppiata: se ne ingrandisce la metà attorno al clic, sempre dentro lo schermo
+    medio(v, 600, 305);
+    CHECK(v.zona_ingrandita() == "palpebra");
+    CHECK(v.finestra_ingrandita().w == 640);
+    CHECK(v.finestra_ingrandita().h == 24);
+    Tela t;
+    v.disegna(t, 0.0, {});
+    // l'MFD sinistro: a pieno schermo è la carta; sulle altre pagine la pagina coi suoi tasti, che rispondono
+    v.passo(c, DT);
+    v.scegli_pagina(0, VoloProva::NAV);
+    v.ingrandisci("mfd_s", 240, 396);
+    v.ingrandisci("mfd_s", 240, 396);
+    CHECK(v.vista() == "carta");
+    CHECK(v.mfd_attivo() == 0);
+    v.disegna(t, 0.0, {});
+    clic(v, 64 + 3 * 128, 20);   // RCS
+    CHECK(v.pagina_mfd(0) == VoloProva::RCS);
+    clic(v, 64, 20);             // CART: ora è la carta di controllo, senza tasti
+    CHECK(v.pagina_mfd(0) == VoloProva::CART);
+    clic(v, 64 + 128, 20);
+    CHECK(v.pagina_mfd(0) == VoloProva::CART);
+}
+
+TEST_CASE("mfd: ogni pagina si disegna nell'MFD e, uguale ×4, a pieno schermo") {
+    VoloProva v(DATI);
+    v.imposta_rotta({{"1", 1000.0, 1000.0, 60.0}, {"PI", 2000.0, 9000.0, 300.0}}, 500.0);
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, DT);
+    c = {};
+    for (int i = 0; i < 300; ++i) v.passo(c, DT);
+    const Rettangolo in = v.cockpit().interno("frontale", "mfd_d");
+    const Rettangolo is = v.cockpit().interno("frontale", "mfd_s");
+    // pagine diverse, immagini diverse, sempre nel fosforo del loro MFD
+    Tela t[4];
+    for (int p = VoloProva::ARMA; p <= VoloProva::REG; ++p) {
+        v.scegli_pagina(1, p);
+        v.disegna(t[p], 0.0, {});
+        int accesi = 0;
+        for (int y = 0; y < in.h; ++y)
+            for (int x = 0; x < in.w; ++x) {
+                const int col = t[p].at(in.x + x, in.y + y);
+                CHECK(col >= blocco::AMBRA);
+                CHECK(col < blocco::AMBRA + 8);
+                if (col != blocco::AMBRA) ++accesi;
+            }
+        CHECK(accesi > 100);
+    }
+    Tela s[4];
+    for (int p = VoloProva::NAV; p <= VoloProva::RCS; ++p) {
+        v.scegli_pagina(0, p);
+        v.disegna(s[p], 0.0, {});
+        int accesi = 0;
+        for (int y = 0; y < is.h; ++y)
+            for (int x = 0; x < is.w; ++x) {
+                const int col = s[p].at(is.x + x, is.y + y);
+                CHECK(col >= blocco::HUD);
+                CHECK(col < blocco::HUD + 8);
+                if (col != blocco::HUD) ++accesi;
+            }
+        CHECK(accesi > 100);
+    }
+    auto diversi = [](const Tela& a, const Tela& b, const Rettangolo& r) {
+        int n = 0;
+        for (int y = 0; y < r.h; ++y)
+            for (int x = 0; x < r.w; ++x) n += a.at(r.x + x, r.y + y) != b.at(r.x + x, r.y + y);
+        return n;
+    };
+    CHECK(diversi(t[VoloProva::ARMA], t[VoloProva::LASER], in) > 50);
+    CHECK(diversi(t[VoloProva::LASER], t[VoloProva::REG], in) > 50);
+    CHECK(diversi(s[VoloProva::NAV], s[VoloProva::PIAN], is) > 50);
+    CHECK(diversi(s[VoloProva::PIAN], s[VoloProva::RCS], is) > 50);
+    // a pieno schermo la stessa pagina ×4, centrata nell'immagine (640×372): 512×360 da (64, 46)
+    v.scegli_vista("sensore");
+    v.scegli_pagina(1, VoloProva::LASER);
+    Tela piena;
+    v.disegna(piena, 0.0, {});
+    int errori = 0;
+    for (int y = 0; y < in.h; ++y)
+        for (int x = 0; x < in.w; ++x)
+            for (const int k : {0, 3}) errori += piena.at(64 + x * 4 + k, 46 + y * 4 + k) != t[VoloProva::LASER].at(in.x + x, in.y + y);
+    CHECK(errori == 0);
+}
+
+TEST_CASE("mfd: AUTO accende il laser a T−12 e la bomba arriva guidata; il nastro segna gli eventi") {
+    VoloProva v(DATI);
+    REQUIRE(v.difesa());
+    const DifesaAerea& d = *v.difesa();
+    const Istanza* hpi = nullptr;
+    for (const auto& e : d.elementi())
+        if (e.nome == "HPI della sezione A") hpi = &d.istanze()[e.istanza];
+    REQUIRE(hpi);
+    // da più lontano che nella prova dello sgancio: dalla rotta alla caduta ci sono più di 12 s
+    const double lat = 50.18 + 56.6 / 111320.0, lon = 10.10 + (-28.3 - 7500.0) / (111320.0 * std::cos(50.18 * std::numbers::pi / 180.0));
+    v.imposta_partenza(lat, lon, 2200.0, 90.0);
+    ComandiBanco c;
+    c.volo.quota = true;
+    c.torretta = true;
+    v.passo(c, DT);
+    hpi = nullptr;
+    for (const auto& e : v.difesa()->elementi())
+        if (e.nome == "HPI della sezione A") hpi = &v.difesa()->istanze()[e.istanza];
+    v.punta_torretta_su(hpi->x, hpi->y, hpi->z);
+    c = {};
+    for (int i = 0; i < 4 * 60 + 2; ++i) v.passo(c, DT);
+    REQUIRE(v.torretta_fuori());
+    // AUTO dalla pagina LASER; il laser resta spento
+    v.scegli_pagina(1, VoloProva::LASER);
+    tasto(v, MFD_D_X, 2);
+    CHECK(v.laser_auto());
+    CHECK_FALSE(v.laser_acceso());
+    CHECK(v.strumenti().tasti_mfd[1][2].stato == 2);
+    c.baie = true;
+    v.passo(c, DT);
+    c = {};
+    bool sganciata = false;
+    for (int i = 0; i < 60 * 30 && !sganciata; ++i) {
+        const auto sc = v.scarto_sgancio();
+        c.sgancio = v.baie_aperte() && sc && *sc >= 0.0;
+        v.passo(c, DT);
+        sganciata = !v.bombe().empty();
+    }
+    REQUIRE(sganciata);
+    c = {};
+    c.baie = true;
+    v.passo(c, DT);
+    c = {};
+    // con più di 12 s di caduta il laser aspetta; poi si accende e non prima
+    v.passo(c, DT);
+    REQUIRE(v.tempo_impatto());
+    CHECK(*v.tempo_impatto() > 12.5);
+    CHECK_FALSE(v.laser_acceso());
+    double t_acceso = -1.0;
+    for (int i = 0; i < 60 * 40 && !v.bombe().empty(); ++i) {
+        v.passo(c, DT);
+        if (t_acceso < 0.0 && v.laser_acceso()) {
+            REQUIRE(v.tempo_impatto());
+            t_acceso = *v.tempo_impatto();
+        }
+    }
+    CHECK(v.bombe().empty());
+    CHECK(t_acceso > 11.0);
+    CHECK(t_acceso <= 12.0);
+    // la bomba è arrivata guidata, e caduta l'ultima il laser si è spento da solo
+    REQUIRE(!v.impatti().empty());
+    CHECK(std::hypot(v.impatti().back()[0] - hpi->x, v.impatti().back()[1] - hpi->y) < 15.0);
+    v.passo(c, DT);
+    CHECK_FALSE(v.laser_acceso());
+    CHECK_FALSE(v.tempo_impatto());
+    // il nastro: sgancio e impatto segnati da soli, alle loro ore
+    bool sgancio = false, impatto = false;
+    for (const auto& s : v.segni()) {
+        sgancio = sgancio || s.testo == "SGANCIO";
+        impatto = impatto || s.testo == "IMPATTO";
+    }
+    CHECK(sgancio);
+    CHECK(impatto);
+    // un segno a mano; a nastro fermo non si segna e il tempo non corre
+    v.scegli_pagina(1, VoloProva::REG);
+    const std::size_t n = v.segni().size();
+    tasto(v, MFD_D_X, 1);
+    CHECK(v.segni().size() == n + 1);
+    CHECK(v.segni().back().testo == "SEGNO");
+    tasto(v, MFD_D_X, 0);
+    CHECK_FALSE(v.nastro_acceso());
+    const double fermo = v.nastro();
+    for (int i = 0; i < 30; ++i) v.passo(c, DT);
+    CHECK(v.nastro() == fermo);
+    tasto(v, MFD_D_X, 1);
+    CHECK(v.segni().size() == n + 1);
+}
+
+TEST_CASE("mfd: la rotta passata va sul piano e sul nastro") {
+    VoloProva v(DATI);
+    const auto& s = v.aereo().stato();
+    v.imposta_rotta({{"A", s.x, s.y + 300.0, 2.0}, {"B", s.x, s.y + 90000.0, 400.0}}, 1000.0);
+    ComandiBanco c;
+    v.passo(c, DT);
+    CHECK(v.prossimo_punto() == 1);
+    REQUIRE(v.punti_passati().size() == 2);
+    CHECK(v.punti_passati()[0] >= 0.0);
+    CHECK(v.punti_passati()[1] < 0.0);
+    REQUIRE(!v.segni().empty());
+    CHECK(v.segni().back().testo == "PR A");
+}
+
+TEST_CASE("mfd: pagine e ingrandimento non toccano la simulazione") {
+    // stessi comandi di volo, una delle due sfoglia pagine e ingrandisce: la stessa impronta
+    VoloProva a(DATI), b(DATI);
+    Tela t;
+    for (int i = 0; i < 240; ++i) {
+        ComandiBanco c;
+        c.volo.dir_x = i < 60 ? 1 : 0;
+        ComandiBanco d = c;
+        if (i % 20 == 3) d.mfd_tasto = 9;
+        if (i % 40 == 7) d.mfd_attivo = true;
+        if (i == 50) d.ingrandisci = true;
+        if (i == 90) d.ingrandisci = true;
+        if (i == 120) d.indietro = true;
+        if (i == 150) d.clic = {ClicSchermo::Tipo::ingrandisci, 80, 400};
+        if (i == 170) d.indietro = true;
+        a.passo(c, DT);
+        b.passo(d, DT);
+        if (i % 30 == 0) b.disegna(t, 0.5, {});
+    }
+    CHECK(a.impronta() == b.impronta());
+}
+
+TEST_CASE("missione: Esc torna indietro solo quando in volo c'è una zona ingrandita") {
+    ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
+    CHECK_FALSE(m.ingrandita());
+    ComandiBanco c;
+    c.conferma = true;
+    m.passo(c, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    CHECK_FALSE(m.ingrandita());
+    c = {};
+    c.ingrandisci = true;
+    m.passo(c, DT);
+    CHECK(m.ingrandita());
+    c = {};
+    c.indietro = true;
+    m.passo(c, DT);
+    CHECK_FALSE(m.ingrandita());
+}

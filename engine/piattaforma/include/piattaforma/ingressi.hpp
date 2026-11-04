@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <set>
 #include <string>
@@ -25,7 +26,8 @@ namespace prizrak {
 class Finestra;
 
 struct EventiFotogramma {
-    bool esci = false;
+    bool esci = false;            // la finestra chiusa
+    bool indietro = false;        // Esc: un livello d'ingrandimento in meno, o esce se la scena non ha niente di ingrandito
     bool istantanea = false;
     bool cambia_uscita = false;
     int scena = 0;                // 1 banco di prova, 2 volo (una vista del cockpit; 0: invariata)
@@ -70,6 +72,7 @@ private:
     Rettangolo area_sfera_{16, 36, 416, 312};
     bool sfera_ = false, leva_ = false;
     double leva_x_ = 0.0, leva_y_ = 0.0;
+    std::deque<ClicSchermo> clic_;            // i clic vanno ai passi, uno per passo
     std::string ultima_sorgente_ = "—", ultimo_comando_ = "—";
 };
 

@@ -55,7 +55,8 @@ ore»; nel gioco, per ora, è quella vera.
 
 - **HUD:** sotto il nastro della prua un cappelletto segna la direzione del prossimo punto; a destra «PR B 12,4»: il
   punto e la distanza in km.
-- **MFD sinistro (CART):** la rotta coi punti, il prossimo pieno.
+- **MFD sinistro:** CART, la rotta coi punti, il prossimo pieno; NAV, il prossimo punto, l'arrivo stimato e lo scarto
+  dal previsto; PIAN, tutto il piano con le ore previste e quelle vere (capitolo 2, §2.3.1).
 - **Carta (`F3`):** la rotta a inchiostro rosso coi punti, oltre a radar, cerchi di scoperta e registro.
 - **Orologio di bordo:** l'ora della missione (nel pannello completo, `F7`).
 
@@ -93,4 +94,5 @@ Sul tavolo, come la tavola 11:
 - Una sola missione; niente scelta, seme, editor, carriera.
 - La posizione della batteria non è spostata rispetto al briefing; niente fascicolo del bersaglio (capitolo 8).
 - Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
-- Il registratore conserva solo l'ultima immagine, non il filmato; il replay arriverà più avanti.
+- Il registratore conserva solo l'ultima immagine, non il filmato; il replay arriverà più avanti. E la prende solo se
+  l'immagine della torretta è sullo schermo: nella vista alta o con l'MFD destro su un'altra pagina non si aggiorna.
