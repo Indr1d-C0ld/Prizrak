@@ -282,7 +282,7 @@ ComandiBanco Ingressi::comandi_passo() {
     static constexpr std::pair<Azione, const char*> VISTE[] = {
         {Azione::vista_frontale, "frontale"}, {Azione::vista_alta, "alta"}, {Azione::vista_carta, "carta"},
         {Azione::vista_sensore, "sensore"}, {Azione::vista_pannello, "basso"}, {Azione::vista_console_sinistra, "console_s"},
-        {Azione::vista_console_destra, "console_d"}, {Azione::vista_esterna, "esterna"}};
+        {Azione::vista_console_destra, "console_d"}, {Azione::vista_esterna, "esterna"}, {Azione::vista_divina, "divina"}};
     for (const auto& [a, id] : VISTE)
         if (fronte(a)) c.vista = id;
     c.baie = fronte(Azione::baie);

@@ -66,7 +66,7 @@ public:
             c.volo.manetta = 1.0;
             if (dist_b < 14000.0 && !v.torretta_fuori() && !torretta_chiesta_) c.torretta = torretta_chiesta_ = true;
             if (v.torretta_fuori() && !puntata_) {
-                v.punta_torretta_su(bx, by, bz);
+                c.punta = std::array<double, 3>{bx, by, bz};
                 c.campo_stretto = puntata_ = true;   // campo medio, ×3,5
             }
             // baie 2,5 s prima della cabrata, cabrata a 5,4 km: 4 g fino a 20°, poi dritti fino allo sgancio

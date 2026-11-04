@@ -27,6 +27,7 @@ enum class Azione {
     vista_alta, vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra,   // viste del cockpit
     conferma, fine_missione, vista_esterna,   // missione e vista esterna (nodo 6)
     mfd_attivo, ingrandisci,                  // pagine degli MFD e ingrandimento (nodo 7)
+    vista_divina,                             // replay (nodo 8)
     mfd_tasto_1, mfd_tasto_2, mfd_tasto_3, mfd_tasto_4, mfd_tasto_5,
     mfd_tasto_6, mfd_tasto_7, mfd_tasto_8, mfd_tasto_9, mfd_tasto_10,
     quante

@@ -7,6 +7,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **AWACS** | Aereo radar di scoperta e controllo; per la NATO l'E-3, con radar in banda S |
 | **BCC, ICC** | Posto comando della batteria HAWK e centro d'informazione e coordinamento che ci sta dentro: valutano i bersagli e li assegnano alle sezioni |
 | **BL** | Bassa luminosità: canale TV a intensificazione d'immagine della torretta |
+| **Bolla di scoperta** | La zona attorno a un radar in cui il Prizrak, com'è in quel momento, avrebbe almeno il 50% di probabilità di essere visto a ogni passaggio (capitolo 15) |
 | **CEP** | Errore circolare probabile: il raggio entro cui cade metà dei colpi |
 | **CW, CWAR** | Onda continua; radar di scoperta a onda continua della batteria HAWK |
 | **EEI** | Elementi essenziali d'informazione: ciò che il comando chiede di vedere in una ricognizione |
@@ -30,8 +31,10 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **M192** | Lanciatore trainato della batteria HAWK, con tre missili sulle rotaie |
 | **MFD** | Display multifunzione a pagine, con i tasti attorno |
 | **MIM-23B** | Il missile della batteria I-HAWK: semiattivo, guidato dall'eco dell'HPI, spoletta di prossimità |
+| **Notch** | Il filtro Doppler dei radar: chi vola di traverso, con velocità radiale sotto una soglia, non passa e non si vede |
 | **Ordine di combattimento** | Il compito scritto della missione, battuto a macchina, consegnato nel briefing |
 | **PAR** | Radar d'acquisizione a impulsi della batteria HAWK |
+| **Pd** | Probabilità di scoperta di un singolo passaggio del fascio radar |
 | **PI** | Punto iniziale: l'ultimo punto noto prima del bersaglio; da lì comincia la corsa d'attacco |
 | **Rakurs** | Contenitore da ricognizione nella baia (nome fittizio): panoramica, obliqua da 1000 mm, IR a righe, ELINT |
 | **RCS** | Superficie equivalente radar: quanto un oggetto riflette verso un radar, in m² |

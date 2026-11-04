@@ -144,5 +144,5 @@ striscia degli strumenti in basso. `F1` torna al cockpit. Sulla carta trovate:
 La stessa carta, in piccolo e a fosforo verde, è la pagina CART dell'MFD sinistro: da 10 a 80 km di lato (40 all'inizio,
 capitolo 2, §2.3.1), nord in alto, i cerchi dei radar, la scia, i missili e lo stato della batteria.
 
-È una vista di prova: serve a capire come funziona la scoperta. Nel gioco finito diventerà parte del debriefing e del
-replay.
+È una vista di prova: serve a capire come funziona la scoperta, in volo. Per l'analisi a volo finito c'è la vista divina del
+replay (capitolo 15), con le bolle vere: i cerchi di questa carta ignorano terreno, notch e lobi, le bolle no.

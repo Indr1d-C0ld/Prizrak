@@ -1,0 +1,142 @@
+# Capitolo 15 — Il replay
+
+*Stato: nel gioco il nastro dei comandi, il file, la vista divina con fasci, bolle di scoperta e lobi della firma, la linea
+temporale, velocità e salti, il cockpit e la vista esterna nel replay, la ripresa del volo da un istante (nodo 8 del motore,
+versione 0.8.0, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita.
+Riferimenti: visione §5.4 e §10.4, concept 02 §4.5, dossier 06.*
+
+Il replay è il modo per capire perché vi hanno visti, o perché non vi hanno visti. Non è un filmato: è **lo stesso volo
+rifatto**, dalla stessa simulazione, con gli stessi comandi. Per questo potete guardarlo da dove volete, anche da dove in volo
+non potevate guardare.
+
+## 15.1 Come si apre
+
+- **Dal debriefing:** `R` rivede il volo appena finito. `Esc` torna al debriefing.
+- **Da un file:** a ogni fine missione il gioco salva il nastro in `replay/`, col nome della missione, la data e l'ora, per
+  esempio `replay/porta_aperta_20261104_153012.prz`. Lo si riapre così:
+
+```bash
+engine/build/prizrak --replay replay/porta_aperta_20261104_153012.prz
+```
+
+Il nastro si salva quando la missione finisce: se chiudete il programma col volo in corso, quel volo non viene salvato.
+
+All'apertura compare per un momento **ANALISI DEL NASTRO**: il gioco rifà tutto il volo a tutta velocità, senza disegnarlo, per
+costruire la linea temporale e controllare che il volo torni. Un volo di 7 minuti richiede poco meno di 2 secondi.
+
+## 15.2 La vista divina (`F4`)
+
+È la vista dall'alto, al buio. In alto l'ora della missione, i secondi sul totale e la velocità.
+
+**Sulla carta:**
+
+- il **fascio** di ogni radar di scoperta, verde, che gira col suo ritmo vero; il TPS-43E è lento, il PAR è veloce;
+- il **filo rosso** di un illuminatore dal radar all'aereo, finché lo illumina;
+- la **bolla di scoperta** di ogni radar, spiegata sotto;
+- la rotta prevista tratteggiata, la **scia** volata fin lì in ambra chiaro, una **X rossa** dove un radar vi ha scoperti;
+- un filo sottile dal radar all'aereo a ogni passaggio del fascio, con la Pd di quel passaggio se è il radar scelto;
+- i missili in volo (quadratini rossi), le bombe (quadratini vuoti), gli impatti (gialli);
+- il Prizrak, una freccia bianca sulla prua, dentro i **lobi della firma** in turchese.
+
+**La bolla di scoperta** risponde a questa domanda: *se il Prizrak fosse lì, adesso, alla stessa quota, con la stessa prua, la
+stessa velocità e le stesse baie, questo radar avrebbe almeno il 50% di probabilità di vederlo a ogni passaggio?* Dentro il
+contorno sì, fuori no. Non è un cerchio, e la sua forma è la lezione:
+
+- **le punte e i rientri** sono i lobi della firma: dove mostrereste il fianco la bolla si allunga, dove mostrereste il muso
+  si stringe;
+- **i tagli verso il radar** sono il **notch** Doppler: nelle direzioni in cui volereste di traverso rispetto al radar, la velocità
+  radiale scende sotto la soglia del filtro e il radar non vi vede;
+- **i lembi tagliati netti** sono il terreno: dietro il crinale, a quella quota, siete nascosti. Scendendo, la bolla si
+  ritira dietro le colline; salendo, si apre di colpo;
+- **il settore**, per i radar che non girano a 360°.
+
+Il radar scelto ha la bolla piena, a retino; gli altri solo il contorno, rosso se hanno la vostra traccia. Si sceglie con `M`, o
+con un clic sul radar, sulla carta o nel pannello. La bolla usa la stessa fisica del passaggio vero (capitolo 6): viene dagli
+stessi numeri, non è un disegno a parte. Non tiene conto del piccolo cono di silenzio sopra il radar.
+
+**I lobi** mostrano la σ come la vede il radar scelto, nella sua banda e dalla sua elevazione: scala logaritmica, da 0,01 m² vicino
+al centro a circa 40 m² sul bordo. La tacca ambra indica la direzione di quel radar. Se la tacca cade su una punta, in quel momento
+state mostrando il lato sbagliato.
+
+**A destra**, per ogni radar:
+
+| Riga | Che cosa dice |
+|---|---|
+| Spia e nome | rossa se ha la traccia, spenta se è fuori uso |
+| A destra del nome | adesso: la Pd di un passaggio, o NASCOSTO (terreno, orizzonte, elevazione), NOTCH, SPENTO |
+| La barra | la probabilità d'avervi visto **almeno una volta** fin qui: 1 − Π(1 − Pd) su tutti i passaggi. Sale a ogni giro d'antenna e non scende mai |
+| Sotto | quanti passaggi, quante scoperte vere, la distanza, la σ verso quel radar |
+
+La barra è una probabilità, le scoperte sono ciò che è successo davvero con le estrazioni di quel volo: si può avere la barra al
+60% senza nessuna scoperta. Avete avuto fortuna, e il replay ve lo dice.
+
+## 15.3 La linea temporale
+
+In basso, da sinistra a destra tutto il volo. La riga bianca è dove siete, sopra c'è l'ultimo evento accaduto.
+
+- **Le tacche in alto** sono gli eventi, per colore: bianco i punti di rotta, ambra scoperte e perdite di traccia, verde le armi
+  del Prizrak, rosso i missili nemici, giallo i danni.
+- **Le strisce** sono una per radar: scure dove il fascio è passato senza speranza, ambra sempre più chiara al crescere della
+  Pd, **rosse dove vi ha scoperti**. Si vede a colpo d'occhio chi vi ha visti e quando.
+- Un clic sulla linea temporale porta a quell'istante.
+
+Per tornare indietro il gioco rifà il volo da capo (**RICERCA SUL NASTRO**, al massimo un paio
+di secondi); andare avanti è più rapido.
+
+| Tasto | Nel replay |
+|---|---|
+| `Spazio` | pausa; a nastro finito, ricomincia |
+| Freccia a destra, a sinistra | evento dopo, evento prima (si arriva 2 s prima, per vederlo accadere) |
+| Freccia su, giù | più veloce, più lento: ¼, ½, 1, 2, 4, 8, 16 |
+| `G` | la carta segue il Prizrak (100 m per pixel), o torna su tutta la zona. Nel cockpit: la vista del pilota |
+| `M`, clic su un radar | sceglie il radar |
+| `F4` | vista divina |
+| `F1`–`F3`, `F5`–`F9` | cockpit e vista esterna, come in volo |
+| `R` | riprende il volo da qui (§15.5) |
+| `Esc` | esce: al debriefing, o dal programma se il replay è stato aperto da un file |
+
+## 15.4 Il cockpit nel replay
+
+Con `F1`, `F2`, `F3`, `F5`–`F9` guardate il volo da quella vista, con tutti gli strumenti, gli MFD e le pagine come li teneva il
+pilota. Guardare altrove non cambia il volo: i clic sul nastro valgono nella vista in cui il pilota li ha fatti. Con `G` seguite
+proprio la vista del pilota, con i suoi cambi e i suoi ingrandimenti.
+
+## 15.5 Riprendere da un istante
+
+`R` rientra in volo **da quell'istante**: da lì i comandi sono vostri, e la missione va avanti come una missione vera, con la sua
+fine, il suo debriefing e il suo voto. Serve per riprovare: tornate 30 secondi prima di quel crinale e passatelo meglio.
+
+Il nastro nuovo contiene il volo vecchio fino a quel punto e il vostro da lì in poi, e si salva a fine missione come tutti gli altri.
+Il file da cui siete partiti non cambia.
+
+## 15.6 Il nastro è fedele?
+
+Il file contiene i comandi di ogni passo, mai gli stati. Ogni 10 secondi di volo porta anche un'impronta dello stato della
+simulazione. All'analisi il gioco le confronta tutte, e in alto a destra dice che cosa ha trovato:
+
+| Scritta | Significato |
+|---|---|
+| NASTRO FEDELE | tutte le impronte tornano: è lo stesso volo, bit per bit |
+| DIVERGE A 11:23:10 | da quell'ora in poi state vedendo un volo diverso da quello registrato |
+| ALTRI DATI, STESSO VOLO | il nastro viene da dati diversi (radar, terreno, armi…), ma le impronte per ora tornano |
+| ALTRA VERSIONE, STESSO VOLO | il nastro viene da un'altra versione del gioco, ma le impronte per ora tornano |
+
+Un nastro scritto da una versione più vecchia può divergere: è normale finché il motore cambia. La versione è scritta in alto a sinistra.
+
+Il brandeggio è registrato come comando finale (concept 02 §4.5): un volo fatto col mouse si rivede uguale da chi usa il tastierino e
+altre regolazioni. Lo stesso vale per il file di un altro giocatore: basta avere gli stessi dati. Un file rovinato non si apre, e il
+messaggio dice perché.
+
+## 15.7 Quanto pesa
+
+Si scrivono solo i passi in cui i comandi cambiano. Da tastiera sono pochi byte per ogni tasto premuto o lasciato; con una cloche
+analogica, che cambia di continuo, è di più: il volo di prova di 7 minuti, con la cloche che si muove quasi a ogni passo, pesa 345 kB.
+
+## 15.8 Che cosa non c'è ancora
+
+- La camera libera e le camere sui mezzi nemici; per ora c'è la vista esterna del capitolo 2.
+- I segnalibri, le statistiche e il codice partita: il seme è quello dello scenario.
+- La pagina REG del registratore resta quella del capitolo 7, con i segni e il tasto RIAV spento: il replay non passa da lì.
+- L'immagine del registratore nel debriefing si prende solo se la TV è sullo schermo: rivedere il volo non la cambia.
+- I lobi della firma non hanno scritte: i numeri sono nel pannello.
+- Nessuno l'ha ancora provato a mano in una finestra vera: tasti e clic sono verificati con gli eventi di SDL, senza schermo.

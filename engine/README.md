@@ -19,13 +19,13 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 |---|---|---|---|
 | nucleo | `nucleo/` | orologio a passo fisso (1/60 s), generatore casuale deterministico, brandeggio della torretta da tutte le sorgenti (concept 02 §4.5), meccanica della torretta (limiti, velocità, accelerazione, campi), terreno (griglia di quote e classi del suolo, file di `tools/terreno`, o procedurale), **modello di volo** (`volo.hpp`), radar (`radar.hpp`), **armi** (`armi.hpp`) | toml++ |
 | grafica | `grafica/` | tela 640×480 a 256 colori indicizzati, palette e colormap della guida di stile, caratteri FNT2, istantanee BMP, camera prospettica, **resa del terreno**, modelli a facce piatte, **effetti** (fuoco, fumo, scie), **cockpit** | nucleo |
-| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
+| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (71): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo | scene, piattaforma |
+| prove | `test/` | doctest (84): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
-interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registrerà
+interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
 il comando di brandeggio quantizzato (`Brandeggio::quantizza`), non i dispositivi.
 
 ### Il modello di volo
@@ -159,10 +159,35 @@ dove la vista la mostra (`VoloProva::area_torretta`).
   dei −160° del brandeggio, e sorvolando il bersaglio la linea di mira gira più dei 15°/s del servo (manuale, cap. 9
   §9.5.1).
 
+### Il replay (nodo 8)
+
+- **Nastro** (`RegistroComandi`, `app/replay.*`): a ogni passo del volo i comandi puliti (assi analogici in `float`, esatti nel file)
+  col brandeggio finale quantizzato, in memoria e nel file solo dove cambiano; un'impronta della scena ogni 600 passi. Il file `.prz`
+  ha il formato in fondo a `replay.cpp`; il caricamento controlla tutto e rifiuta con la causa (è pensato per lo scambio: il nome
+  della missione non può uscire da `data/missioni`).
+- **Determinismo:** `ScenaMissione::decolla` rifà la missione uguale al primo decollo, interfaccia compresa (`azzera_interfaccia`), senza
+  ricaricare i dati. Quanto il pilota di prova puntava a mano ora è un comando (`c.punta`).
+- **Scena** (`ScenaReplay`): gira su una `ScenaMissione` viva e non salva stati. All'apertura analizza tutto il nastro (1,6 s per 425 s
+  di volo, a pezzi da 10 ms per passo): linea temporale e controllo delle impronte. Indietro si rigioca da capo. `R` rientra in volo: la
+  scena viva continua coi comandi veri e il suo nastro va avanti da lì.
+- **Vista divina** (`app/vista_divina.cpp`): sfondo in cache finché la carta non si sposta di un pixel, bolle una per fotogramma a turno
+  (`Radar::bolla`, 72 raggi, bisezione sulla SNR e sul terreno), 5–6 ms a fotogramma. `Radar::stima` è il calcolo del passaggio,
+  ora separato dall'estrazione: `valuta` lo usa, l'impronta non è cambiata. Il disegno non tocca lo stato della simulazione.
+- **Viste:** `VoloProva::disegna_osservando` mostra un'altra vista senza toccare quella del pilota, perché i clic del nastro valgono nella
+  sua. `G` nel cockpit segue quella del pilota.
+- **Cambia l'impronta del pilota di prova** rispetto al nodo 7 (`E546…` → `7BE8…`), solo per gli assi in `float`: stesso esito, stesso voto.
+- **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
+  si salva. Tutto verificato senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL, ma nessuno l'ha giocato in una finestra.
+
+### Le versioni
+
+`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt`; `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
+legge con `prizrak --versione`, nel titolo della finestra e nell'intestazione dei file di replay.
+
 ### Le pagine degli MFD e l'ingrandimento (nodo 7)
 
 - **Comandi** (`ComandiBanco`, `ClicSchermo` in `app/scena.hpp`): clic, tasti dell'MFD attivo (`1`…`0`), `M`, `G`, Esc passano
-  come comandi di un passo, un clic per passo. Il replay li registrerà come gli altri ingressi. Il programma esce con
+  come comandi di un passo, un clic per passo. Il replay li registra come gli altri ingressi. Il programma esce con
   Esc solo se la scena non ha una zona ingrandita (`Scena::ingrandita`).
 - **Tasti** (`Cockpit::tasto_mfd`, `tasto_fascia`, `VoloProva::comandi_interfaccia` in `app/volo_mfd.cpp`): pagine e livelli
   sono stato dell'interfaccia e non toccano l'impronta; un tasto che agisce sui sistemi diventa il comando del passo
@@ -177,7 +202,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Sistemi nuovi:** AUTO del laser (T−12 s, spento alla caduta dell'ultima bomba), tempo all'impatto stimato ogni 6 passi,
   nastro da 20 minuti coi segni (registra i segni, non ancora il filmato), ore di passaggio dei punti di rotta, cono della
   linea di mira e scala 10–80 km sulla pagina CART.
-- **Tasti tenui:** TV/BL/IR (solo TV), CON, INS, POS, SAL, AGG, C-, C+, TEL, RIAV, ORA, PUL sono disegnati ma non fanno
+- **Tasti tenui:** BL e IR (TV è brillante: è il canale scelto), CON, INS, POS, SAL, AGG, C-, C+, TEL, RIAV, ORA, PUL sono disegnati ma non fanno
   niente: arriveranno con i canali, l'inseguimento, la salva, i codici, il replay e il radar di bordo.
 - **Limite:** il registratore prende l'immagine per il debriefing solo mentre è disegnata (né con F2 né con l'MFD su un'altra
   pagina).
@@ -228,7 +253,8 @@ engine/build/prizrak
 
 Si apre sul briefing della missione «Porta aperta» (senza il suo file, sul volo libero); `Invio` decolla. In volo
 F1–F3 e F6–F9 scelgono le viste del cockpit, F5 la vista esterna, `E` chiude la missione; F11 passa al banco di prova
-della torretta e un tasto di vista torna alla missione. Senza finestra:
+della torretta e un tasto di vista torna alla missione. Dal debriefing `R` rivede il volo; il nastro si salva in `replay/`
+e si riapre con `--replay` (versione: `--versione`). Senza finestra:
 
 ```bash
 engine/build/prizrak --istantanea istantanee/banco.bmp
@@ -252,6 +278,16 @@ engine/build/prizrak --istantanea-debriefing istantanee/debriefing.bmp
 
 ```bash
 engine/build/prizrak --istantanea-missione istantanee/pagine.bmp 180 --pagine 1,2 --zona mfd_d
+```
+
+Un volo col pilota di prova salvato su nastro, e il replay all'istante scelto (vista divina, o `--vista`; `--segui` per la carta che segue l'aereo):
+
+```bash
+engine/build/prizrak --istantanea-debriefing istantanee/debriefing.bmp --salva-replay istantanee/volo.prz
+```
+
+```bash
+engine/build/prizrak --istantanea-replay istantanee/replay.bmp istantanee/volo.prz 90
 ```
 
 - La prima forma fa tre secondi di brandeggio sul banco, poi salva l'istantanea.
@@ -299,6 +335,7 @@ sbagliato.
 | joystick | assi 0 e 1 = cloche; pedaliera, manetta e brandeggio si assegnano nel file (`asse_pedaliera`, `asse_manetta`, `asse_x`, `asse_y`) leggendo l'indice nella diagnostica del banco; cappello = come il tastierino |
 | F1, F2, F3, F6, F7, F8, F9 | viste del cockpit: frontale, alta, carta, sensore, pannello completo, console sinistra e destra |
 | F5 | vista esterna; di nuovo: di lato, dietro l'arma in volo |
+| F4 | nel replay: la vista divina (i tasti del replay sono nel manuale, cap. 15) |
 | `Invio` / `E` | decollo dal briefing e nuova missione dal debriefing / fine della missione in volo |
 | `1`…`5`, `6`…`0`; `M`; `G` | tasti dell'MFD attivo in alto e in basso; passa all'altro MFD; ingrandisce l'MFD attivo |
 | mouse: sinistro su un tasto d'MFD; centrale o doppio clic su una zona | preme il tasto; ingrandisce la zona |

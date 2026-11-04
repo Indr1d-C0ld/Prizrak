@@ -1,0 +1,64 @@
+#pragma once
+// Il nastro dei comandi (nodo 8, visione §10.4): a ogni passo del volo i comandi come li usa la simulazione, col brandeggio
+// già quantizzato (concept 02 §4.5), non i dispositivi. Si rigioca tutto dagli ingressi, gli stati non si salvano mai.
+// Il file è piccolo: intestazione, punti di controllo dell'impronta e i soli passi in cui i comandi cambiano.
+// Formato in fondo a replay.cpp. Un file viene anche da altri giocatori: il caricamento controlla ogni campo.
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "scena.hpp"
+
+namespace prizrak {
+
+class RegistroComandi {
+public:
+    static constexpr int PASSI_CONTROLLO = 600;   // un punto di controllo ogni 10 s di volo
+
+    struct Intestazione {
+        std::string versione;                // del motore che ha scritto il nastro (0.NODO.CORREZIONE)
+        std::string missione;                // il nome del file in data/missioni, senza estensione
+        std::uint64_t dati = 0;              // impronta dei dati della simulazione (impronta_dati)
+        std::uint64_t seme = 0;              // il seme della difesa
+        std::uint64_t impronta_finale = 0;   // della scena alla fine del nastro; 0 finché il volo non è finito
+        std::uint8_t fine = 0, esito = 0, voto = 0;
+    };
+    Intestazione testa;
+
+    // I comandi che la simulazione usa davvero: assi analogici in singola precisione (il file li conserva esatti),
+    // niente Invio né ripartenza, che in volo non contano
+    static ComandiBanco puliti(const ComandiBanco& c);
+    // Un passo: i comandi puliti e il brandeggio finale che la scena ha usato
+    void aggiungi(ComandiBanco c, const ComandoBrandeggio& finale);
+    void controllo(std::uint64_t impronta) { controlli_.push_back(impronta); }
+    void svuota();
+
+    std::uint32_t passi() const { return passi_; }
+    double secondi() const { return passi_ / 60.0; }
+    const ComandiBanco& al_passo(std::uint32_t i) const;        // i < passi()
+    const std::vector<std::uint64_t>& controlli() const { return controlli_; }
+    std::size_t cambi() const { return cambi_.size(); }
+    std::vector<std::uint8_t> in_byte() const;
+    void salva(const std::string& percorso) const;              // lancia std::runtime_error
+    static RegistroComandi da_byte(const std::vector<std::uint8_t>& byte);   // lancia std::runtime_error, con la causa
+    static RegistroComandi carica(const std::string& percorso);
+
+    // solo per le prove: cambia un comando sul nastro
+    void altera(std::uint32_t cambio, const ComandiBanco& c) { cambi_.at(cambio).c = c; }
+
+private:
+    struct Cambio {
+        std::uint32_t passo = 0;
+        ComandiBanco c;
+    };
+    std::vector<Cambio> cambi_;
+    std::vector<std::uint64_t> controlli_;
+    std::uint32_t passi_ = 0;
+};
+
+// L'impronta dei dati che decidono la simulazione (aerei, armi, danni, missioni, modelli, radar, scenari, sensori, siti,
+// terreno): due giocatori con la stessa impronta rivedono lo stesso volo. Non conta i tasti né l'aspetto.
+std::uint64_t impronta_dati(const std::string& cartella_dati);
+
+}  // namespace prizrak

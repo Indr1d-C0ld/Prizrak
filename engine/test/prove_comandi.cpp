@@ -49,6 +49,7 @@ TEST_CASE("comandi: il file distribuito coincide con i predefiniti") {
     CHECK(p.azione_tasto("", SDL_SCANCODE_RETURN) == Azione::conferma);
     CHECK(p.azione_tasto("", SDL_SCANCODE_E) == Azione::fine_missione);
     CHECK(p.azione_tasto("", SDL_SCANCODE_F5) == Azione::vista_esterna);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_F4) == Azione::vista_divina);
     CHECK(p.azione_tasto("", SDL_SCANCODE_M) == Azione::mfd_attivo);
     CHECK(p.azione_tasto("", SDL_SCANCODE_G) == Azione::ingrandisci);
     CHECK(p.azione_tasto("", SDL_SCANCODE_1) == Azione::mfd_tasto_1);
@@ -227,4 +228,26 @@ TEST_CASE("ingressi: clic, doppio clic, tasto centrale ed Esc dagli eventi di SD
     c = in.comandi_passo();
     CHECK(c.mfd_attivo);
     CHECK(c.ingrandisci);
+
+    // il replay dagli stessi tasti: F4 la vista divina, Spazio pausa, Giù più lento, R riprende il volo
+    evento_tasto(SDL_SCANCODE_F4);
+    evento_tasto(SDL_SCANCODE_SPACE);
+    in.raccogli();
+    c = in.comandi_passo();
+    CHECK(c.vista == "divina");
+    CHECK(c.sgancio);
+    SDL_Event giu{};
+    giu.type = SDL_EVENT_KEY_DOWN;
+    giu.key.scancode = SDL_SCANCODE_DOWN;
+    giu.key.down = true;
+    SDL_PushEvent(&giu);
+    evento_tasto(SDL_SCANCODE_R);
+    in.raccogli();
+    c = in.comandi_passo();
+    CHECK(c.volo.dir_y == 1);
+    CHECK(c.volo.riparti);
+    giu.type = SDL_EVENT_KEY_UP;
+    giu.key.down = false;
+    SDL_PushEvent(&giu);
+    in.raccogli();
 }

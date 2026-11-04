@@ -256,11 +256,8 @@ bool Radar::linea_di_vista(const Terreno& t, double xa, double ya, double za, do
     return true;
 }
 
-void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme) {
-    Stato& s = stato(b.id);
-    ++s.scansioni;
+Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno) const {
     Passaggio p;
-    p.t = t;
     p.x = b.x;
     p.y = b.y;
     const double dx = b.x - x_, dy = b.y - y_, dz = b.z - z_;
@@ -282,6 +279,80 @@ void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, c
         p.snr = k_r_ * p.sigma / (r * r * r * r);
         p.pd = pd_sw1(p.snr, d_.pfa);
     }
+    return p;
+}
+
+std::vector<Radar::RaggioBolla> Radar::bolla(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, int raggi,
+                                             double pd) const {
+    std::vector<RaggioBolla> out(static_cast<std::size_t>(raggi));
+    const double snr_soglia = snr_richiesto_sw1(pd, d_.pfa);
+    BersaglioRadar c = b;
+    auto a_distanza = [&](double az, double r) {
+        c.x = x_ + r * std::sin(az * GRADI);
+        c.y = y_ + r * std::cos(az * GRADI);
+    };
+    // la SNR del bersaglio dove si trova ora `c`, senza terreno: come in stima, per il solo aspetto
+    auto snr = [&] {
+        const double dx = c.x - x_, dy = c.y - y_, dz = c.z - z_;
+        const double r = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+        const double ux = -dx / r, uy = -dy / r, uz = -dz / r;
+        const double bx = ux * c.avanti[0] + uy * c.avanti[1] + uz * c.avanti[2];
+        const double by = ux * c.destra[0] + uy * c.destra[1] + uz * c.destra[2];
+        const double bz = ux * c.giu[0] + uy * c.giu[1] + uz * c.giu[2];
+        const double sigma = firma.sigma(d_.f_ghz, std::atan2(by, bx) / GRADI, std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI, c.configurazioni);
+        return k_r_ * sigma / (r * r * r * r);
+    };
+    for (int k = 0; k < raggi; ++k) {
+        RaggioBolla& q = out[static_cast<std::size_t>(k)];
+        q.az = 360.0 * k / raggi;
+        if (d_.tipo == TipoRadar::settore && std::abs(std::remainder(q.az - prua_settore_, 360.0)) > d_.settore_deg / 2) continue;
+        // il notch dipende dalla direzione, quasi non dalla distanza: si guarda a 20 km
+        a_distanza(q.az, 20000.0);
+        {
+            const double dx = c.x - x_, dy = c.y - y_, dz = c.z - z_;
+            const double r = std::sqrt(dx * dx + dy * dy + dz * dz);
+            const double vr = (c.vx * dx + c.vy * dy + c.vz * dz) / r;
+            if (d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min) {
+                q.notch = true;
+                continue;
+            }
+        }
+        // la distanza a cui la SNR scende alla soglia: la si raddoppia finché non la si passa, poi per bisezione
+        double lo = 500.0, hi = 2000.0;
+        for (a_distanza(q.az, hi); hi < 800000.0 && snr() > snr_soglia; a_distanza(q.az, hi)) lo = hi, hi *= 2.0;
+        a_distanza(q.az, lo);
+        if (snr() < snr_soglia) continue;
+        for (int i = 0; i < 9; ++i) {
+            const double m = 0.5 * (lo + hi);
+            a_distanza(q.az, m);
+            (snr() > snr_soglia ? lo : hi) = m;
+        }
+        q.r = lo;
+        // il terreno: a quota costante l'angolo verso il bersaglio scende con la distanza, quindi dal primo punto nascosto
+        // in poi è nascosto tutto; bisezione anche qui. Il cono di silenzio sopra il radar è troppo piccolo per la carta.
+        auto visibile = [&](double r) {
+            a_distanza(q.az, r);
+            const double dz = c.z - z_, dist = std::sqrt(r * r + dz * dz);
+            return std::asin(dz / dist) / GRADI >= d_.el_min && linea_di_vista(terreno, x_, y_, z_, c.x, c.y, c.z);
+        };
+        if (!visibile(q.r)) {
+            q.mascherato = true;
+            double vis = 0.0, nas = q.r;
+            for (int i = 0; i < 8; ++i) {
+                const double m = 0.5 * (vis + nas);
+                (visibile(m) ? vis : nas) = m;
+            }
+            q.r = vis;
+        }
+    }
+    return out;
+}
+
+void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme) {
+    Stato& s = stato(b.id);
+    ++s.scansioni;
+    Passaggio p = stima(b, firma, terreno);
+    p.t = t;
     p.scoperto = uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni) < p.pd;
     s.esiti.push_back(p.scoperto);
     while (static_cast<int>(s.esiti.size()) > d_.n) s.esiti.pop_front();

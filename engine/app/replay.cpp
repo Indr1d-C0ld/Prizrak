@@ -1,0 +1,340 @@
+#include "replay.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <stdexcept>
+
+namespace prizrak {
+
+namespace {
+
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '1'};
+constexpr std::uint32_t PASSI_MASSIMI = 60u * 3600u * 24u;   // un giorno di volo: oltre, il file è rovinato
+constexpr std::size_t TESTO_MASSIMO = 64;
+
+// i bit di un passo sul nastro: i tasti e quali parti seguono
+enum Bit : std::uint32_t {
+    B_STRETTO = 1u << 0, B_LARGO = 1u << 1, B_CICLO = 1u << 2, B_ASSERVIRE = 1u << 3, B_TORRETTA = 1u << 4, B_BAIE = 1u << 5,
+    B_LASER = 1u << 6, B_SGANCIO = 1u << 7, B_FINE = 1u << 8, B_MFD_ATTIVO = 1u << 9, B_INGRANDISCI = 1u << 10,
+    B_INDIETRO = 1u << 11, B_POST = 1u << 12, B_ORIZZONTE = 1u << 13, B_QUOTA = 1u << 14, B_CLOCHE_AN = 1u << 15,
+    B_PEDALIERA_AN = 1u << 16, B_MANETTA_AN = 1u << 17,
+    B_DIREZIONI = 1u << 18, B_BRANDEGGIO = 1u << 19, B_CLOCHE_X = 1u << 20, B_CLOCHE_Y = 1u << 21, B_PEDALIERA = 1u << 22,
+    B_MANETTA = 1u << 23, B_CLIC = 1u << 24, B_TASTO = 1u << 25, B_VISTA = 1u << 26, B_PUNTA = 1u << 27,
+    B_TUTTI = (1u << 28) - 1u
+};
+
+struct Scrittura {
+    std::vector<std::uint8_t> b;
+    void u8(std::uint8_t v) { b.push_back(v); }
+    void fisso(std::uint64_t v, int byte) {
+        for (int i = 0; i < byte; ++i) b.push_back(static_cast<std::uint8_t>(v >> (8 * i)));
+    }
+    void varint(std::uint64_t v) {
+        while (v >= 0x80) {
+            b.push_back(static_cast<std::uint8_t>(v | 0x80));
+            v >>= 7;
+        }
+        b.push_back(static_cast<std::uint8_t>(v));
+    }
+    void zigzag(std::int64_t v) { varint((static_cast<std::uint64_t>(v) << 1) ^ static_cast<std::uint64_t>(v >> 63)); }
+    void testo(const std::string& s) {
+        varint(s.size());
+        b.insert(b.end(), s.begin(), s.end());
+    }
+};
+
+struct Lettura {
+    const std::vector<std::uint8_t>& b;
+    std::size_t p = 0;
+    std::size_t restano() const { return b.size() - p; }
+    void serve(std::size_t n) const {
+        if (n > restano()) throw std::runtime_error("replay: il file è tagliato");
+    }
+    std::uint8_t u8() {
+        serve(1);
+        return b[p++];
+    }
+    std::uint64_t fisso(int byte) {
+        serve(static_cast<std::size_t>(byte));
+        std::uint64_t v = 0;
+        for (int i = 0; i < byte; ++i) v |= static_cast<std::uint64_t>(b[p++]) << (8 * i);
+        return v;
+    }
+    std::uint64_t varint() {
+        std::uint64_t v = 0;
+        for (int s = 0; s < 64; s += 7) {
+            const std::uint8_t c = u8();
+            v |= static_cast<std::uint64_t>(c & 0x7F) << s;
+            if (!(c & 0x80)) return v;
+        }
+        throw std::runtime_error("replay: un numero troppo lungo, il file è rovinato");
+    }
+    std::int64_t zigzag() {
+        const std::uint64_t v = varint();
+        return static_cast<std::int64_t>(v >> 1) ^ -static_cast<std::int64_t>(v & 1);
+    }
+    std::string testo() {
+        const std::uint64_t n = varint();
+        if (n > TESTO_MASSIMO) throw std::runtime_error("replay: una scritta troppo lunga, il file è rovinato");
+        serve(n);
+        std::string s(b.begin() + static_cast<std::ptrdiff_t>(p), b.begin() + static_cast<std::ptrdiff_t>(p + n));
+        p += n;
+        return s;
+    }
+    double reale32() {
+        const float f = std::bit_cast<float>(static_cast<std::uint32_t>(fisso(4)));
+        if (!std::isfinite(f)) throw std::runtime_error("replay: un asse non è un numero, il file è rovinato");
+        return f;
+    }
+    double reale64() {
+        const double d = std::bit_cast<double>(fisso(8));
+        if (!std::isfinite(d)) throw std::runtime_error("replay: una coordinata non è un numero, il file è rovinato");
+        return d;
+    }
+};
+
+// il nome della missione diventa un percorso in data/missioni: solo lettere, cifre, _ e -
+bool nome_valido(const std::string& s) {
+    if (s.empty()) return false;
+    return std::all_of(s.begin(), s.end(), [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+    });
+}
+
+void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
+    const auto& v = c.volo;
+    const ComandoBrandeggio fin = c.brandeggio_finale.value_or(ComandoBrandeggio{});
+    std::uint32_t f = 0;
+    const auto se = [&f](bool cond, std::uint32_t bit) { if (cond) f |= bit; };
+    se(c.campo_stretto, B_STRETTO), se(c.campo_largo, B_LARGO), se(c.campo_ciclo, B_CICLO), se(c.asservire, B_ASSERVIRE);
+    se(c.torretta, B_TORRETTA), se(c.baie, B_BAIE), se(c.laser, B_LASER), se(c.sgancio, B_SGANCIO), se(c.fine_missione, B_FINE);
+    se(c.mfd_attivo, B_MFD_ATTIVO), se(c.ingrandisci, B_INGRANDISCI), se(c.indietro, B_INDIETRO);
+    se(v.postbruciatore, B_POST), se(v.orizzonte, B_ORIZZONTE), se(v.quota, B_QUOTA);
+    se(v.cloche_analogica, B_CLOCHE_AN), se(v.pedaliera_analogica, B_PEDALIERA_AN), se(v.manetta_analogica, B_MANETTA_AN);
+    se(v.dir_x != 0 || v.dir_y != 0 || v.pedale != 0 || v.manetta_dir != 0, B_DIREZIONI);
+    se(fin != ComandoBrandeggio{}, B_BRANDEGGIO);
+    se(v.cloche_x != 0.0, B_CLOCHE_X), se(v.cloche_y != 0.0, B_CLOCHE_Y), se(v.pedaliera != 0.0, B_PEDALIERA), se(v.manetta != 0.0, B_MANETTA);
+    se(c.clic.tipo != ClicSchermo::Tipo::nessuno, B_CLIC), se(c.mfd_tasto >= 0, B_TASTO), se(!c.vista.empty(), B_VISTA);
+    se(c.punta.has_value(), B_PUNTA);
+    w.varint(f);
+    if (f & B_DIREZIONI)
+        w.u8(static_cast<std::uint8_t>((v.dir_x + 1) | ((v.dir_y + 1) << 2) | ((v.pedale + 1) << 4) | ((v.manetta_dir + 1) << 6)));
+    if (f & B_BRANDEGGIO) {
+        // esatti: il brandeggio è già quantizzato a 1/4096 di campo/s e 1/65536 di campo (Brandeggio::quantizza)
+        w.zigzag(std::llround(fin.vel_x * 4096.0));
+        w.zigzag(std::llround(fin.vel_y * 4096.0));
+        w.zigzag(std::llround(fin.passo_x * 65536.0));
+        w.zigzag(std::llround(fin.passo_y * 65536.0));
+    }
+    const auto asse = [&w](double a) { w.fisso(std::bit_cast<std::uint32_t>(static_cast<float>(a)), 4); };
+    if (f & B_CLOCHE_X) asse(v.cloche_x);
+    if (f & B_CLOCHE_Y) asse(v.cloche_y);
+    if (f & B_PEDALIERA) asse(v.pedaliera);
+    if (f & B_MANETTA) asse(v.manetta);
+    if (f & B_CLIC) {
+        w.u8(static_cast<std::uint8_t>(c.clic.tipo));
+        w.zigzag(c.clic.x);
+        w.zigzag(c.clic.y);
+    }
+    if (f & B_TASTO) w.u8(static_cast<std::uint8_t>(c.mfd_tasto));
+    if (f & B_VISTA) w.testo(c.vista);
+    if (f & B_PUNTA)
+        for (const double x : *c.punta) w.fisso(std::bit_cast<std::uint64_t>(x), 8);
+}
+
+ComandiBanco leggi_passo(Lettura& r) {
+    ComandiBanco c;
+    auto& v = c.volo;
+    const std::uint64_t f = r.varint();
+    if (f & ~static_cast<std::uint64_t>(B_TUTTI)) throw std::runtime_error("replay: un passo con bit sconosciuti, il file è rovinato");
+    c.campo_stretto = f & B_STRETTO, c.campo_largo = f & B_LARGO, c.campo_ciclo = f & B_CICLO, c.asservire = f & B_ASSERVIRE;
+    c.torretta = f & B_TORRETTA, c.baie = f & B_BAIE, c.laser = f & B_LASER, c.sgancio = f & B_SGANCIO, c.fine_missione = f & B_FINE;
+    c.mfd_attivo = f & B_MFD_ATTIVO, c.ingrandisci = f & B_INGRANDISCI, c.indietro = f & B_INDIETRO;
+    v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
+    v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
+    if (f & B_DIREZIONI) {
+        const int d = r.u8();
+        const auto dir = [d](int s) {
+            const int x = (d >> s) & 3;
+            if (x == 3) throw std::runtime_error("replay: una direzione sbagliata, il file è rovinato");
+            return x - 1;
+        };
+        v.dir_x = dir(0), v.dir_y = dir(2), v.pedale = dir(4), v.manetta_dir = dir(6);
+    }
+    ComandoBrandeggio fin;
+    if (f & B_BRANDEGGIO) {
+        fin.vel_x = static_cast<double>(r.zigzag()) / 4096.0;
+        fin.vel_y = static_cast<double>(r.zigzag()) / 4096.0;
+        fin.passo_x = static_cast<double>(r.zigzag()) / 65536.0;
+        fin.passo_y = static_cast<double>(r.zigzag()) / 65536.0;
+    }
+    c.brandeggio_finale = fin;
+    if (f & B_CLOCHE_X) v.cloche_x = r.reale32();
+    if (f & B_CLOCHE_Y) v.cloche_y = r.reale32();
+    if (f & B_PEDALIERA) v.pedaliera = r.reale32();
+    if (f & B_MANETTA) v.manetta = r.reale32();
+    if (f & B_CLIC) {
+        const int t = r.u8();
+        if (t < 1 || t > 2) throw std::runtime_error("replay: un clic sconosciuto, il file è rovinato");
+        c.clic.tipo = static_cast<ClicSchermo::Tipo>(t);
+        c.clic.x = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, LARGHEZZA_TELA));
+        c.clic.y = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, ALTEZZA_TELA));
+    }
+    if (f & B_TASTO) {
+        c.mfd_tasto = r.u8();
+        if (c.mfd_tasto > 9) throw std::runtime_error("replay: un tasto dell'MFD che non esiste, il file è rovinato");
+    }
+    if (f & B_VISTA) c.vista = r.testo();
+    if (f & B_PUNTA) {
+        std::array<double, 3> a{};
+        for (double& x : a) x = r.reale64();
+        c.punta = a;
+    }
+    return c;
+}
+
+}  // namespace
+
+ComandiBanco RegistroComandi::puliti(const ComandiBanco& c) {
+    ComandiBanco o = c;
+    o.conferma = false;
+    o.volo.riparti = false;
+    o.volo.cloche_x = static_cast<float>(c.volo.cloche_x);
+    o.volo.cloche_y = static_cast<float>(c.volo.cloche_y);
+    o.volo.pedaliera = static_cast<float>(c.volo.pedaliera);
+    o.volo.manetta = static_cast<float>(c.volo.manetta);
+    return o;
+}
+
+void RegistroComandi::aggiungi(ComandiBanco c, const ComandoBrandeggio& finale) {
+    c.brandeggio = {};
+    c.brandeggio_finale = finale;
+    if (cambi_.empty() || !(cambi_.back().c == c)) cambi_.push_back({passi_, std::move(c)});
+    ++passi_;
+}
+
+void RegistroComandi::svuota() {
+    cambi_.clear();
+    controlli_.clear();
+    passi_ = 0;
+    testa.impronta_finale = 0;
+    testa.fine = testa.esito = testa.voto = 0;
+}
+
+const ComandiBanco& RegistroComandi::al_passo(std::uint32_t i) const {
+    const auto it = std::upper_bound(cambi_.begin(), cambi_.end(), i, [](std::uint32_t p, const Cambio& k) { return p < k.passo; });
+    return std::prev(it)->c;
+}
+
+std::vector<std::uint8_t> RegistroComandi::in_byte() const {
+    Scrittura w;
+    w.b.insert(w.b.end(), std::begin(MAGIA), std::end(MAGIA));
+    w.testo(testa.versione);
+    w.testo(testa.missione);
+    w.fisso(testa.dati, 8);
+    w.fisso(testa.seme, 8);
+    w.fisso(testa.impronta_finale, 8);
+    w.u8(testa.fine);
+    w.u8(testa.esito);
+    w.u8(testa.voto);
+    w.fisso(passi_, 4);
+    w.varint(controlli_.size());
+    for (const std::uint64_t h : controlli_) w.fisso(h, 8);
+    w.varint(cambi_.size());
+    std::uint32_t prima = 0;
+    for (const Cambio& k : cambi_) {
+        w.varint(k.passo - prima);
+        prima = k.passo;
+        scrivi_passo(w, k.c);
+    }
+    return std::move(w.b);
+}
+
+void RegistroComandi::salva(const std::string& percorso) const {
+    const auto byte = in_byte();
+    std::ofstream f(percorso, std::ios::binary);
+    if (f) f.write(reinterpret_cast<const char*>(byte.data()), static_cast<std::streamsize>(byte.size()));
+    if (!f) throw std::runtime_error("replay: non riesco a scrivere " + percorso);
+}
+
+RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) {
+    Lettura r{byte};
+    r.serve(sizeof MAGIA);
+    if (!std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin())) throw std::runtime_error("replay: non è un file di replay di questa versione");
+    r.p = sizeof MAGIA;
+    RegistroComandi o;
+    o.testa.versione = r.testo();
+    o.testa.missione = r.testo();
+    if (!nome_valido(o.testa.missione)) throw std::runtime_error("replay: il nome della missione non è valido");
+    o.testa.dati = r.fisso(8);
+    o.testa.seme = r.fisso(8);
+    o.testa.impronta_finale = r.fisso(8);
+    o.testa.fine = r.u8();
+    o.testa.esito = r.u8();
+    o.testa.voto = r.u8();
+    o.passi_ = static_cast<std::uint32_t>(r.fisso(4));
+    if (o.passi_ == 0 || o.passi_ > PASSI_MASSIMI) throw std::runtime_error("replay: la durata non è valida");
+    const std::uint64_t nc = r.varint();
+    if (nc != o.passi_ / PASSI_CONTROLLO || nc * 8 > r.restano()) throw std::runtime_error("replay: i punti di controllo non tornano");
+    o.controlli_.reserve(nc);
+    for (std::uint64_t i = 0; i < nc; ++i) o.controlli_.push_back(r.fisso(8));
+    const std::uint64_t n = r.varint();
+    if (n == 0 || n > o.passi_ || n > r.restano()) throw std::runtime_error("replay: il numero dei comandi non torna");
+    o.cambi_.reserve(n);
+    std::uint64_t passo = 0;
+    for (std::uint64_t i = 0; i < n; ++i) {
+        const std::uint64_t salto = r.varint();
+        passo += salto;
+        if ((i == 0) != (salto == 0) || passo >= o.passi_) throw std::runtime_error("replay: i passi dei comandi non tornano");
+        o.cambi_.push_back({static_cast<std::uint32_t>(passo), leggi_passo(r)});
+    }
+    if (r.restano() != 0) throw std::runtime_error("replay: ci sono byte in più in fondo al file");
+    return o;
+}
+
+RegistroComandi RegistroComandi::carica(const std::string& percorso) {
+    std::ifstream f(percorso, std::ios::binary);
+    if (!f) throw std::runtime_error("replay: non riesco ad aprire " + percorso);
+    const std::vector<std::uint8_t> byte{std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>()};
+    return da_byte(byte);
+}
+
+std::uint64_t impronta_dati(const std::string& cartella_dati) {
+    namespace fs = std::filesystem;
+    static const char* CARTELLE[] = {"aerei", "armi", "danni", "missioni", "modelli", "radar", "scenari", "sensori", "siti", "terreno"};
+    std::uint64_t h = 14695981039346656037ull;
+    const auto mescola = [&h](const char* p, std::size_t n) {
+        for (std::size_t i = 0; i < n; ++i) h = (h ^ static_cast<unsigned char>(p[i])) * 1099511628211ull;
+    };
+    for (const char* c : CARTELLE) {
+        const fs::path base = fs::path(cartella_dati) / c;
+        if (!fs::exists(base)) continue;
+        std::vector<fs::path> file;
+        for (const auto& e : fs::recursive_directory_iterator(base))
+            if (e.is_regular_file()) file.push_back(e.path());
+        std::sort(file.begin(), file.end());
+        std::vector<char> buf(1 << 16);
+        for (const auto& p : file) {
+            const std::string nome = fs::relative(p, cartella_dati).generic_string();
+            mescola(nome.data(), nome.size());
+            std::ifstream f(p, std::ios::binary);
+            while (f.read(buf.data(), static_cast<std::streamsize>(buf.size())) || f.gcount() > 0)
+                mescola(buf.data(), static_cast<std::size_t>(f.gcount()));
+        }
+    }
+    return h;
+}
+
+// Il file (tutti i numeri in little endian; varint a 7 bit per byte, zigzag per quelli con segno):
+//   «PRZRPLY1» · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
+//   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
+//   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:
+//     direzioni (u8, 2 bit a testa: x, y, pedale, manetta + 1) · brandeggio (4 zigzag a 1/4096 e 1/65536) · assi (float)
+//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double)
+// Un cambio vale fino al successivo.
+
+}  // namespace prizrak

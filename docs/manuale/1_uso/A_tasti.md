@@ -43,6 +43,20 @@ Tasti e pagine sono nel capitolo 2, §2.3.1.
 
 In missione `R` non riparte (capitolo 12).
 
+## Replay (capitolo 15)
+
+| Tasto | Azione | |
+|---|---|---|
+| `R` | dal debriefing: rivede il volo. Nel replay: riprende il volo da quell'istante | |
+| `F4` | vista divina (solo nel replay) | |
+| `Spazio` | pausa; a nastro finito, ricomincia | |
+| Frecce a destra e a sinistra | evento dopo, evento prima | |
+| Frecce su e giù | velocità: ¼, ½, 1, 2, 4, 8, 16 | |
+| `G` | la carta segue il Prizrak o mostra tutta la zona; nel cockpit, la vista del pilota | |
+| `M`, clic su un radar | sceglie il radar | |
+| Clic sulla linea temporale | porta a quell'istante | |
+| `Esc` | torna al debriefing; se il replay è stato aperto da un file, esce | |
+
 ## Volo
 
 | Tasto | Comando | Gamepad |

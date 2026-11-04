@@ -29,11 +29,13 @@ struct IngressoBrandeggio {
     bool leva = false;                     // mouse a leva attivo
     double leva_x = 0.0, leva_y = 0.0;     // scarto in pixel dal punto di pressione
     bool lento = false;
+    bool operator==(const IngressoBrandeggio&) const = default;
 };
 
 struct ComandoBrandeggio {
     double vel_x = 0.0, vel_y = 0.0;     // campi/s
     double passo_x = 0.0, passo_y = 0.0; // campi, da applicare una volta
+    bool operator==(const ComandoBrandeggio&) const = default;
 };
 
 class Brandeggio {

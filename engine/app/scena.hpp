@@ -1,7 +1,9 @@
 #pragma once
 // Una scena del banco di prova: avanza a passo fisso e si disegna con lo stato interpolato.
 
+#include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -20,6 +22,7 @@ struct IngressoVolo {
     double cloche_x = 0.0, cloche_y = 0.0, pedaliera = 0.0, manetta = 0.0;   // -1..1; manetta 0..1
     int dir_x = 0, dir_y = 0, pedale = 0, manetta_dir = 0;                    // tasti tenuti: -1, 0, +1
     bool postbruciatore = false, orizzonte = false, quota = false, riparti = false;   // fronti
+    bool operator==(const IngressoVolo&) const = default;
 };
 
 // Un clic sullo schermo, in coordinate della tela (nodo 7): passa come comando di un passo, come tutti gli ingressi
@@ -27,6 +30,7 @@ struct ClicSchermo {
     enum class Tipo : std::uint8_t { nessuno, sinistro, ingrandisci };   // ingrandisci: tasto centrale o doppio clic
     Tipo tipo = Tipo::nessuno;
     int x = 0, y = 0;
+    bool operator==(const ClicSchermo&) const = default;
 };
 
 struct ComandiBanco {
@@ -46,6 +50,12 @@ struct ComandiBanco {
     bool mfd_attivo = false;      // passa all'altro MFD
     bool ingrandisci = false;     // l'MFD attivo al livello d'ingrandimento successivo
     bool indietro = false;        // torna indietro di un livello d'ingrandimento
+    // dal nastro del replay (nodo 8): il comando di brandeggio già quantizzato, che sostituisce `brandeggio`, così un
+    // volo si rivede uguale con qualunque dispositivo e regolazione (concept 02 §4.5)
+    std::optional<ComandoBrandeggio> brandeggio_finale;
+    // la torretta stabilizzata su un punto del mondo (l'assistenza «punta qui» del concept 02, per ora del pilota di prova)
+    std::optional<std::array<double, 3>> punta;
+    bool operator==(const ComandiBanco&) const = default;
 };
 
 // Righe di diagnostica che la piattaforma fornisce (dispositivi, sorgente attiva)

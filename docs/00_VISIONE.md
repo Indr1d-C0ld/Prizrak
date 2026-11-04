@@ -549,8 +549,14 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Sistemi nuovi dietro i tasti: AUTO del laser a T−12 s, tempo all'impatto, nastro coi segni, ore di passaggio dei punti,
      cono della linea di mira e scala sulla carta.
    - 71 prove, compresi gli eventi veri di SDL senza schermo. Manuale: capitoli 2, 6, 7, 9, 12, appendice A.
-   - Prossimo nodo (proposta): il replay con le bolle di scoperta, che usa il nastro e i suoi segni; resta da decidere sui
-     limiti della torretta.
+   - Versione 0.7.0.
+
+   k. **Replay** (nodo 8, versione 0.8.0, 4/11/2026; da qui ogni nodo ha una versione 0.NODO.CORREZIONE, 1.0.0 alla slice completa):
+   - Nastro dei comandi finali, un file `.prz` piccolo con le impronte ogni 10 s, verifica all'apertura; si rigioca tutto, gli stati non si salvano.
+   - Vista divina: fasci che girano, bolle di scoperta con la fisica del radar (lobi, notch, terreno), lobi della firma, probabilità cumulata per radar.
+   - Linea temporale con eventi e strisce dei radar, salti, velocità da ¼ a 16, cockpit e vista esterna nel replay, ripresa del volo da un istante.
+   - 84 prove. Manuale: capitolo 15 nuovo, capitoli 6, 7, 12, appendice A, glossario.
+   - Prossimo nodo (proposta): resta da decidere sui limiti della torretta; poi il canale IR o una seconda missione, per stringere la slice.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

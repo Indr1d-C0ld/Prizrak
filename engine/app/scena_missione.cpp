@@ -1,11 +1,16 @@
 #include "scena_missione.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <ctime>
+#include <filesystem>
 #include <numbers>
 
 #include "grafica/tela.hpp"
 #include "nucleo/terreno.hpp"
+#include "scena_replay.hpp"
 #include "testo.hpp"
 
 namespace prizrak {
@@ -109,8 +114,13 @@ std::string da_registro(const std::string& s) {
 
 }  // namespace
 
+ScenaMissione::~ScenaMissione() = default;
+
 ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, RegolazioniBrandeggio r)
     : dati_(d),
+      nome_missione_(std::filesystem::path(missione).stem().string()),
+      regolazioni_(r),
+      impronta_dati_(impronta_dati(d)),
       volo_(std::make_unique<VoloProva>(d, r)),
       carta_(Palette::carica(d + "/stile/palette_carta.pal")),
       macchina_(Carattere::carica(d + "/stile/caratteri/macchina.fnt")),
@@ -142,10 +152,47 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
         for (const auto& rd : volo_->difesa()->radar()) allarga(rd->x(), rd->y());
     const double m = 0.08 * std::max(bx1_ - bx0_, by1_ - by0_);
     bx0_ -= m, bx1_ += m, by0_ -= m, by1_ += m;
+    limiti_carta_ = {bx0_, by0_, bx1_, by1_};
     nuova();
 }
 
+void ScenaMissione::decolla() {
+    replay_.reset();
+    nuova();
+    fase_ = Fase::volo;
+}
+
+bool ScenaMissione::ingrandita() const {
+    if (fase_ == Fase::replay) return !replay_->ripreso() || replay_->ingrandita();
+    return fase_ == Fase::volo && volo_->ingrandita();
+}
+
+void ScenaMissione::fine_volo() {
+    fase_ = Fase::debriefing;
+    registro_.testa.impronta_finale = impronta();
+    registro_.testa.fine = static_cast<std::uint8_t>(missione_->fine());
+    registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());
+    registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
+    ultimo_replay_.clear();
+    if (cartella_replay_.empty()) return;
+    // il nome viene dall'orologio del calcolatore; la simulazione non lo vede
+    const std::time_t ora = std::time(nullptr);
+    char quando[32] = "";
+    if (const std::tm* l = std::localtime(&ora)) std::strftime(quando, sizeof quando, "%Y%m%d_%H%M%S", l);
+    try {
+        std::filesystem::create_directories(cartella_replay_);
+        const std::string f = cartella_replay_ + "/" + nome_missione_ + "_" + quando + ".prz";
+        registro_.salva(f);
+        ultimo_replay_ = f;
+        std::printf("replay: %s\n", f.c_str());
+    } catch (const std::exception& e) {
+        // un disco pieno non deve togliere il debriefing
+        std::fprintf(stderr, "prizrak: %s\n", e.what());
+    }
+}
+
 void ScenaMissione::nuova() {
+    volo_->azzera_interfaccia();
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     std::vector<VoloProva::Punto> rotta;
     for (const auto& p : dm_.rotta) rotta.push_back({p.nome, p.x, p.y, p.tempo_s});
@@ -153,6 +200,12 @@ void ScenaMissione::nuova() {
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     missione_ = std::make_unique<Missione>(dm_);
     fase_ = Fase::briefing;
+    registro_.svuota();
+    registro_.testa.versione = PRIZRAK_VERSIONE;
+    registro_.testa.missione = nome_missione_;
+    registro_.testa.dati = impronta_dati_;
+    registro_.testa.seme = volo_->difesa() ? volo_->difesa()->seme() : 0;
+    if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
     foto_h_ = 104;
@@ -182,13 +235,19 @@ void ScenaMissione::nuova() {
         }
 }
 
-const Palette& ScenaMissione::palette() const { return fase_ == Fase::volo ? volo_->palette() : carta_; }
+const Palette& ScenaMissione::palette() const {
+    if (fase_ == Fase::replay) return replay_->palette();
+    return fase_ == Fase::volo ? volo_->palette() : carta_;
+}
 
 std::uint64_t ScenaMissione::impronta() const {
     return volo_->impronta() ^ (static_cast<std::uint64_t>(fase_) << 56) ^ static_cast<std::uint64_t>(missione_->fine());
 }
 
-Rettangolo ScenaMissione::area_sfera() const { return fase_ == Fase::volo ? volo_->area_sfera() : Rettangolo{}; }
+Rettangolo ScenaMissione::area_sfera() const {
+    if (fase_ == Fase::replay) return replay_->area_sfera();
+    return fase_ == Fase::volo ? volo_->area_sfera() : Rettangolo{};
+}
 
 void ScenaMissione::passo(const ComandiBanco& c, double dt) {
     ++passi_;
@@ -198,21 +257,36 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             break;
         case Fase::volo: {
             // in missione R non riparte: la missione finisce da sola 4 s dopo lo schianto o l'abbattimento
-            ComandiBanco cv = c;
-            cv.volo.riparti = false;
+            const ComandiBanco cv = RegistroComandi::puliti(c);
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, c.fine_missione);
-            if (missione_->finita()) fase_ = Fase::debriefing;
+            registro_.aggiungi(cv, volo_->ultimo_brandeggio());
+            if (missione_->finita()) fine_volo();
+            if (registro_.passi() % RegistroComandi::PASSI_CONTROLLO == 0) registro_.controllo(impronta());
             break;
         }
         case Fase::debriefing:
             if (c.conferma) nuova();
+            else if (c.volo.riparti && registro_.passi() > 0) {
+                // R: si rivede il volo appena finito
+                replay_ = std::make_unique<ScenaReplay>(dati_, registro_, regolazioni_);
+                replay_->salva_replay_in(cartella_replay_);
+                fase_ = Fase::replay;
+            }
+            break;
+        case Fase::replay:
+            replay_->passo(c, dt);
+            if (replay_->uscita()) {
+                replay_.reset();
+                fase_ = Fase::debriefing;
+            }
             break;
     }
 }
 
 void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
-    if (fase_ == Fase::volo) volo_->disegna(t, alfa, d);
+    if (fase_ == Fase::replay) replay_->disegna(t, alfa, d);
+    else if (fase_ == Fase::volo) volo_->disegna(t, alfa, d);
     else if (fase_ == Fase::briefing) disegna_briefing(t);
     else disegna_debriefing(t);
 }
@@ -559,7 +633,7 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
         t.pixel(vx + static_cast<int>(std::lround(19 * std::cos(a))), vy + static_cast<int>(std::lround(15 * std::sin(a))), tinta::MATITA_ROSSA);
     }
     a14_.disegna(t, vx, vy - 7, std::to_string(m.voto()), tinta::MATITA_ROSSA, Allinea::centro);
-    b7_.disegna(t, ax + 6, ay + 452, "IL COMANDANTE DI SQUADRIGLIA · INVIO: NUOVA MISSIONE", blocco::NERI + 2);
+    b7_.disegna(t, ax + 6, ay + 452, "INVIO: NUOVA MISSIONE · R: RIVEDI IL VOLO", blocco::NERI + 2);
 }
 
 }  // namespace prizrak

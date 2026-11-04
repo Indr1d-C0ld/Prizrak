@@ -1,0 +1,615 @@
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+
+#include "doctest.h"
+#include "grafica/tela.hpp"
+#include "nucleo/terreno.hpp"
+#include "pilota_prova.hpp"
+#include "replay.hpp"
+#include "scena_missione.hpp"
+#include "scena_replay.hpp"
+
+using namespace prizrak;
+
+// Il replay (nodo 8): il nastro e il suo file, lo stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta.
+namespace {
+const std::string DATI = PRIZRAK_DATI;
+const std::string FILE_MISSIONE = DATI + "/missioni/porta_aperta.toml";
+constexpr double DT = 1.0 / 60.0;
+
+ComandiBanco invio() {
+    ComandiBanco c;
+    c.conferma = true;
+    return c;
+}
+
+// il volo intero del pilota di prova, una volta sola: costa un paio di secondi e lo usano in molti
+struct VoloRegistrato {
+    RegistroComandi nastro;
+    std::uint64_t impronta = 0;
+    int voto = 0;
+    std::vector<std::string> cronologia;
+};
+const VoloRegistrato& volo_registrato() {
+    static const VoloRegistrato v = [] {
+        ScenaMissione m(DATI, FILE_MISSIONE);
+        m.passo(invio(), DT);
+        PilotaProva pilota;
+        for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), DT);
+        REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+        VoloRegistrato o;
+        o.nastro = m.registro();
+        o.impronta = m.impronta();
+        o.voto = m.missione().voto();
+        for (const auto& e : m.missione().cronologia(m.volo())) o.cronologia.push_back(e.testo);
+        return o;
+    }();
+    return v;
+}
+
+// un volo breve da tastiera e mouse: tasti tenuti, brandeggio grezzo, clic sui tasti degli MFD, viste, pagine
+ComandiBanco comandi_breve(int i) {
+    ComandiBanco c;
+    if (i == 0) c.torretta = true;
+    if (i < 40) c.volo.dir_x = 1;
+    if (i >= 60 && i < 150) c.volo.dir_y = 1;
+    if (i >= 300 && i < 360) c.brandeggio.dir_x = 1;
+    if (i >= 360 && i < 420) c.brandeggio.mouse_x = 12.0;
+    if (i == 10) c.mfd_tasto = 9;         // PAG: ARMA
+    if (i == 20) c.mfd_attivo = true;
+    if (i == 30) c.mfd_tasto = 1;         // NAV sull'MFD sinistro
+    if (i == 40) c.ingrandisci = true;
+    if (i == 50) c.indietro = true;
+    if (i == 70) c.vista = "alta";
+    if (i == 80) c.vista = "frontale";
+    if (i == 90) c.clic = {ClicSchermo::Tipo::sinistro, 449, 464};
+    if (i == 500) c.laser = true;
+    if (i == 600) c.baie = true;
+    return c;
+}
+}  // namespace
+
+TEST_CASE("replay: il file conserva ogni comando, esatto") {
+    RegistroComandi r;
+    r.testa.versione = "0.8.0";
+    r.testa.missione = "porta_aperta";
+    r.testa.dati = 0x1122334455667788ull;
+    r.testa.seme = 1986;
+    r.testa.impronta_finale = 0xFEDCBA9876543210ull;
+    r.testa.fine = 1, r.testa.esito = 2, r.testa.voto = 3;
+    ComandiBanco c;
+    r.aggiungi(RegistroComandi::puliti(c), {});
+    r.aggiungi(RegistroComandi::puliti(c), {});   // uguale: non è un cambio
+    c.campo_stretto = c.campo_largo = c.campo_ciclo = c.asservire = c.torretta = c.baie = c.laser = c.sgancio = true;
+    c.fine_missione = c.mfd_attivo = c.ingrandisci = c.indietro = true;
+    c.volo.postbruciatore = c.volo.orizzonte = c.volo.quota = c.volo.cloche_analogica = c.volo.pedaliera_analogica = c.volo.manetta_analogica = true;
+    c.volo.dir_x = -1, c.volo.dir_y = 1, c.volo.pedale = -1, c.volo.manetta_dir = 1;
+    c.volo.cloche_x = 0.1, c.volo.cloche_y = -0.7, c.volo.pedaliera = 1.0 / 3.0, c.volo.manetta = 0.9;
+    c.clic = {ClicSchermo::Tipo::ingrandisci, 449, 3};
+    c.mfd_tasto = 9;
+    c.vista = "console_s";
+    c.punta = std::array<double, 3>{1234.5678, -9876.54321, 321.0};
+    r.aggiungi(RegistroComandi::puliti(c), Brandeggio::quantizza({0.123, -0.456, 1.0 / 16, -1.0 / 16}));
+    for (int i = 0; i < 1300; ++i) r.aggiungi(RegistroComandi::puliti({}), {});
+    r.controllo(111);
+    r.controllo(222);
+    CHECK(r.passi() == 1303);
+    CHECK(r.cambi() == 3);
+
+    const std::string f = (std::filesystem::temp_directory_path() / "prizrak_prova.prz").string();
+    r.salva(f);
+    const RegistroComandi l = RegistroComandi::carica(f);
+    CHECK(l.testa.versione == "0.8.0");
+    CHECK(l.testa.missione == "porta_aperta");
+    CHECK(l.testa.dati == r.testa.dati);
+    CHECK(l.testa.seme == 1986);
+    CHECK(l.testa.impronta_finale == r.testa.impronta_finale);
+    CHECK(l.testa.voto == 3);
+    CHECK(l.passi() == r.passi());
+    CHECK(l.controlli() == r.controlli());
+    for (std::uint32_t i = 0; i < r.passi(); ++i) {
+        CAPTURE(i);
+        CHECK(l.al_passo(i) == r.al_passo(i));
+    }
+    CHECK(l.in_byte() == r.in_byte());
+}
+
+TEST_CASE("replay: un file rovinato o malevolo si rifiuta con la causa, mai a metà") {
+    RegistroComandi r;
+    r.testa.versione = "0.8.0";
+    r.testa.missione = "porta_aperta";
+    ComandiBanco c;
+    c.mfd_tasto = 3;
+    c.volo.cloche_x = 0.5;
+    r.aggiungi(RegistroComandi::puliti(c), {});
+    const auto buoni = r.in_byte();
+    CHECK(RegistroComandi::da_byte(buoni).passi() == 1);
+    // tagliato in ogni punto
+    for (std::size_t n = 0; n < buoni.size(); ++n) {
+        CAPTURE(n);
+        CHECK_THROWS_AS(RegistroComandi::da_byte({buoni.begin(), buoni.begin() + static_cast<std::ptrdiff_t>(n)}), std::runtime_error);
+    }
+    CHECK_THROWS_WITH_AS(RegistroComandi::da_byte({'n', 'o', 'n', 'e', 'u', 'n', 'o', '!', 0, 0}), doctest::Contains("non è un file"), std::runtime_error);
+    auto lunghi = buoni;
+    lunghi.push_back(0);
+    CHECK_THROWS_WITH_AS(RegistroComandi::da_byte(lunghi), doctest::Contains("in più"), std::runtime_error);
+    // il nome della missione diventa un percorso: niente ../
+    RegistroComandi cattivo = r;
+    cattivo.testa.missione = "../../segreti";
+    CHECK_THROWS_WITH_AS(RegistroComandi::da_byte(cattivo.in_byte()), doctest::Contains("nome della missione"), std::runtime_error);
+    CHECK_THROWS_AS(RegistroComandi::carica("/non/esiste.prz"), std::runtime_error);
+    // qualunque byte sbagliato: o si rifiuta o resta un nastro leggibile (non deve mai rompersi)
+    for (std::size_t i = 8; i < buoni.size(); ++i)
+        for (const std::uint8_t x : {std::uint8_t{0x00}, std::uint8_t{0xFF}, std::uint8_t{0x80}}) {
+            auto v = buoni;
+            v[i] = x;
+            try {
+                const RegistroComandi l = RegistroComandi::da_byte(v);
+                CHECK(l.passi() > 0);
+                CHECK(l.al_passo(0).mfd_tasto <= 9);
+            } catch (const std::runtime_error&) {
+            }
+        }
+}
+
+TEST_CASE("replay: la missione intera rigiocata dal file dà lo stesso volo") {
+    const VoloRegistrato& v = volo_registrato();
+    CHECK(v.nastro.controlli().size() == v.nastro.passi() / 600);
+    CHECK(v.nastro.testa.versione == PRIZRAK_VERSIONE);
+    CHECK(v.nastro.testa.impronta_finale == v.impronta);
+    const RegistroComandi l = RegistroComandi::da_byte(v.nastro.in_byte());
+    ScenaReplay r(DATI, l);
+    CHECK(r.stato() == ScenaReplay::Stato::analisi);
+    r.completa();
+    CHECK(r.stato() == ScenaReplay::Stato::riproduzione);
+    CHECK_FALSE(r.divergenza());
+    CHECK_FALSE(r.dati_diversi());
+    CHECK_FALSE(r.versione_diversa());
+    CHECK(r.durata() == doctest::Approx(l.secondi()));
+    REQUIRE(r.eventi().size() == v.cronologia.size());
+    for (std::size_t i = 0; i < v.cronologia.size(); ++i) CHECK(r.eventi()[i].testo == v.cronologia[i]);
+    // riprodotto fino in fondo: stessa impronta, stesso voto, e il nastro riscritto è lo stesso
+    r.salta(r.durata());
+    r.completa();
+    CHECK(r.dal_vivo().fase() == ScenaMissione::Fase::debriefing);
+    CHECK(r.impronta() == v.impronta);
+    CHECK(r.dal_vivo().missione().voto() == v.voto);
+    CHECK(r.dal_vivo().registro().in_byte() == v.nastro.in_byte());
+}
+
+TEST_CASE("replay: ogni decollo è uguale al primo, anche se quello prima ha cambiato l'interfaccia") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    const auto vola = [&m] {
+        m.passo(invio(), DT);
+        for (int i = 0; i < 900; ++i) m.passo(comandi_breve(i), DT);
+        return m.impronta();
+    };
+    const std::uint64_t prima = vola();
+    const auto nastro = m.registro().in_byte();
+    // sporca tutto, chiude e ricomincia
+    ComandiBanco c;
+    c.mfd_tasto = 9;
+    m.passo(c, DT);
+    m.volo().scegli_pagina(0, VoloProva::RCS);
+    m.volo().scegli_vista("console_d");
+    c = {};
+    c.fine_missione = true;
+    m.passo(c, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    m.passo(invio(), DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::briefing);
+    CHECK(m.volo().vista() == "frontale");
+    CHECK(m.volo().pagina_mfd(0) == VoloProva::CART);
+    CHECK(m.volo().pagina_mfd(1) == VoloProva::TV);
+    CHECK(vola() == prima);
+    CHECK(m.registro().in_byte() == nastro);
+}
+
+TEST_CASE("replay: il brandeggio è il comando finale, le regolazioni di chi guarda non contano") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.passo(invio(), DT);
+    for (int i = 0; i < 700; ++i) m.passo(comandi_breve(i), DT);
+    ComandiBanco fine;
+    fine.fine_missione = true;
+    m.passo(fine, DT);
+    RegolazioniBrandeggio altre;
+    altre.fondo_scala = 7.0;
+    altre.conteggi_per_campo = 3.0;
+    altre.passo_campi = 0.5;
+    ScenaReplay r(DATI, m.registro(), altre);
+    r.completa();
+    CHECK_FALSE(r.divergenza());
+    r.salta(r.durata());
+    r.completa();
+    CHECK(r.impronta() == m.impronta());
+}
+
+TEST_CASE("replay: salti avanti e indietro, viste e disegni non cambiano il volo") {
+    const VoloRegistrato& v = volo_registrato();
+    ScenaReplay r(DATI, v.nastro);
+    r.completa();
+    Tela t;
+    r.salta(120.0);
+    r.completa();
+    const std::uint64_t a = r.impronta();
+    CHECK(r.cursore() == 7200);
+    r.salta(210.0);
+    r.completa();
+    const std::uint64_t b = r.impronta();
+    CHECK(a != b);
+    // disegni in tutte le viste: quelle di chi guarda non toccano quella del pilota, né i clic del nastro
+    for (const char* w : {"divina", "frontale", "alta", "carta", "sensore", "basso", "console_s", "console_d", "esterna", "esterna", "esterna", "pilota"}) {
+        CAPTURE(w);
+        r.scegli_vista(w);
+        r.disegna(t, 0.5, {});
+    }
+    r.segui(true);
+    r.scegli_vista("divina");
+    r.disegna(t, 0.5, {});
+    CHECK(r.dal_vivo().volo().vista() == "frontale");
+    r.salta(120.0);
+    r.completa();
+    CHECK(r.impronta() == a);
+    r.salta(210.0);
+    r.completa();
+    CHECK(r.impronta() == b);
+    // dallo stesso punto, 5 s in vista frontale o divina: stessa impronta
+    ComandiBanco f;
+    f.vista = "frontale";
+    r.passo(f, DT);
+    for (int i = 0; i < 300; ++i) {
+        r.passo({}, DT);
+        if (i % 50 == 0) r.disegna(t, 0.5, {});
+    }
+    const std::uint64_t c = r.impronta();
+    r.salta(210.0);
+    r.completa();
+    for (int i = 0; i < 301; ++i) r.passo({}, DT);
+    CHECK(r.impronta() == c);
+}
+
+TEST_CASE("replay: pausa, velocità, eventi, clic sulla linea temporale, Esc") {
+    const VoloRegistrato& v = volo_registrato();
+    ScenaReplay r(DATI, v.nastro);
+    int guardia = 0;
+    while (r.stato() == ScenaReplay::Stato::analisi && ++guardia < 100000) r.passo({}, DT);   // l'analisi a pezzi, come in finestra
+    REQUIRE(r.stato() == ScenaReplay::Stato::riproduzione);
+    CHECK(r.cursore() == 0);
+    CHECK_FALSE(r.eventi().empty());
+    bool visto = false, arma = false, minaccia = false;
+    for (const auto& e : r.eventi()) {
+        visto = visto || e.tipo == ScenaReplay::TipoEvento::scoperta;
+        arma = arma || e.tipo == ScenaReplay::TipoEvento::arma;
+        minaccia = minaccia || e.tipo == ScenaReplay::TipoEvento::minaccia;
+    }
+    CHECK(visto);
+    CHECK(arma);
+    CHECK(minaccia);
+
+    for (int i = 0; i < 60; ++i) r.passo({}, DT);
+    CHECK(r.cursore() == 60);
+    // Spazio: pausa
+    ComandiBanco c;
+    c.sgancio = true;
+    r.passo(c, DT);
+    CHECK(r.in_pausa());
+    const auto fermo = r.cursore();
+    for (int i = 0; i < 30; ++i) r.passo({}, DT);
+    CHECK(r.cursore() == fermo);
+    r.passo(c, DT);
+    CHECK_FALSE(r.in_pausa());
+    // Giù: più lento; Su: più veloce. Si tiene il tasto: conta il fronte
+    c = {};
+    c.volo.dir_y = 1;
+    r.passo(c, DT);
+    r.passo(c, DT);
+    CHECK(r.velocita() == doctest::Approx(0.5));
+    r.passo({}, DT);
+    r.passo(c, DT);
+    CHECK(r.velocita() == doctest::Approx(0.25));
+    r.passo({}, DT);
+    r.passo(c, DT);
+    CHECK(r.velocita() == doctest::Approx(0.25));   // il minimo
+    auto da = r.cursore();
+    for (int i = 0; i < 40; ++i) r.passo({}, DT);
+    CHECK(r.cursore() == da + 10);
+    c = {};
+    c.volo.dir_y = -1;
+    for (int k = 0; k < 6; ++k) {
+        r.passo({}, DT);
+        r.passo(c, DT);
+    }
+    CHECK(r.velocita() == doctest::Approx(16.0));
+    da = r.cursore();
+    for (int i = 0; i < 10; ++i) r.passo({}, DT);
+    CHECK(r.cursore() == da + 160);
+    // Destra: si salta 2 s prima del prossimo evento; Sinistra: si torna a quello prima
+    r.pausa(true);
+    const double t0 = r.tempo();
+    double atteso = -1.0;
+    for (const auto& e : r.eventi())
+        if (e.t - 2.0 > t0 + 0.5) {
+            atteso = e.t - 2.0;
+            break;
+        }
+    REQUIRE(atteso > 0.0);
+    c = {};
+    c.volo.dir_x = 1;
+    r.passo({}, DT);
+    r.passo(c, DT);
+    r.completa();
+    CHECK(r.tempo() == doctest::Approx(atteso).epsilon(0.001));
+    c.volo.dir_x = -1;
+    r.passo({}, DT);
+    r.passo(c, DT);
+    r.completa();
+    CHECK(r.tempo() < atteso);
+    // il clic sulla linea temporale: a metà, metà del volo
+    c = {};
+    c.clic = {ClicSchermo::Tipo::sinistro, 56 + 576 / 2, 430};
+    r.passo(c, DT);
+    r.completa();
+    CHECK(r.tempo() == doctest::Approx(r.durata() / 2.0).epsilon(0.01));
+    // il clic su un radar del pannello e M: si sceglie il radar
+    Tela t;
+    r.disegna(t, 1.0, {});
+    c = {};
+    c.clic = {ClicSchermo::Tipo::sinistro, 500, 16 + 14 + 46 * 2 + 10};
+    r.passo(c, DT);
+    CHECK(r.radar_scelto() == 2);
+    c = {};
+    c.mfd_attivo = true;
+    r.passo(c, DT);
+    CHECK(r.radar_scelto() == 3);
+    // G: la carta segue l'aereo; F1: il cockpit; F4: di nuovo la vista divina
+    c = {};
+    c.vista = "frontale";
+    r.passo(c, DT);
+    CHECK(r.vista() == "frontale");
+    r.disegna(t, 1.0, {});
+    c.vista = "divina";
+    r.passo(c, DT);
+    CHECK(r.vista() == "divina");
+    // un nastro alla fine si ferma; Spazio lo riavvolge
+    r.salta(r.durata());
+    r.completa();
+    r.pausa(false);
+    r.passo({}, DT);
+    r.passo({}, DT);
+    CHECK(r.in_pausa());
+    CHECK(r.cursore() == r.nastro().passi());
+    c = {};
+    c.sgancio = true;
+    r.passo(c, DT);
+    r.completa();
+    CHECK(r.cursore() < 60);
+    CHECK_FALSE(r.in_pausa());
+    // Esc
+    CHECK_FALSE(r.uscita());
+    c = {};
+    c.indietro = true;
+    r.passo(c, DT);
+    CHECK(r.uscita());
+}
+
+TEST_CASE("replay: dal debriefing con R, Esc torna al debriefing") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.passo(invio(), DT);
+    for (int i = 0; i < 200; ++i) m.passo(comandi_breve(i), DT);
+    ComandiBanco c;
+    c.fine_missione = true;
+    m.passo(c, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    Tela t;
+    m.disegna(t, 0.0, {});
+    c = {};
+    c.volo.riparti = true;
+    m.passo(c, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::replay);
+    CHECK(m.ingrandita());   // Esc non chiude il programma
+    REQUIRE(m.replay());
+    m.replay()->completa();
+    m.passo({}, DT);
+    m.disegna(t, 0.5, {});
+    CHECK(&m.palette() == &m.replay()->palette());
+    c = {};
+    c.indietro = true;
+    m.passo(c, DT);
+    CHECK(m.fase() == ScenaMissione::Fase::debriefing);
+    CHECK_FALSE(m.ingrandita());
+    CHECK(m.replay() == nullptr);
+    // la nuova missione funziona come sempre
+    m.passo(invio(), DT);
+    CHECK(m.fase() == ScenaMissione::Fase::briefing);
+}
+
+TEST_CASE("replay: R riprende il volo da quell'istante, e il nuovo nastro continua da lì") {
+    const VoloRegistrato& v = volo_registrato();
+    ScenaReplay r(DATI, v.nastro);
+    r.completa();
+    r.salta(100.0);
+    r.completa();
+    const std::uint32_t qui = r.cursore();
+    ComandiBanco c;
+    c.volo.riparti = true;
+    r.passo(c, DT);
+    REQUIRE(r.ripreso());
+    CHECK(r.stato() == ScenaReplay::Stato::ripreso);
+    CHECK(r.dal_vivo().fase() == ScenaMissione::Fase::volo);
+    CHECK(r.area_sfera().w == r.dal_vivo().area_sfera().w);
+    CHECK_FALSE(r.ingrandita());
+    // ora i comandi sono di chi gioca: una virata che il nastro non contiene, poi la fine
+    for (int i = 0; i < 300; ++i) {
+        ComandiBanco g;
+        g.volo.dir_x = -1;
+        r.passo(g, DT);
+    }
+    Tela t;
+    r.disegna(t, 0.5, {});
+    c = {};
+    c.fine_missione = true;
+    r.passo(c, DT);
+    REQUIRE(r.dal_vivo().fase() == ScenaMissione::Fase::debriefing);
+    const RegistroComandi& n = r.dal_vivo().registro();
+    CHECK(n.passi() == qui + 301);
+    for (std::uint32_t i = 0; i < qui; i += 97) CHECK(n.al_passo(i) == v.nastro.al_passo(i));
+    CHECK(n.al_passo(qui + 10).volo.dir_x == -1);
+    // e quel nastro, rigiocato, è fedele e porta allo stesso stato
+    ScenaReplay r2(DATI, n);
+    r2.completa();
+    CHECK_FALSE(r2.divergenza());
+    r2.salta(r2.durata());
+    r2.completa();
+    CHECK(r2.impronta() == r.dal_vivo().impronta());
+}
+
+TEST_CASE("replay: un nastro alterato o scritto con altri dati si denuncia") {
+    const VoloRegistrato& v = volo_registrato();
+    RegistroComandi alterato = v.nastro;
+    ComandiBanco c = alterato.al_passo(1000);
+    c.volo.cloche_y = 1.0f;
+    alterato.altera(900, c);
+    ScenaReplay r(DATI, alterato);
+    r.completa();
+    REQUIRE(r.divergenza());
+    CHECK(*r.divergenza() < 60.0);
+    Tela t;
+    r.disegna(t, 0.0, {});
+
+    RegistroComandi altri = v.nastro;
+    altri.testa.dati ^= 1;
+    altri.testa.versione = "0.1.0";
+    ScenaReplay a(DATI, altri);
+    CHECK(a.dati_diversi());
+    CHECK(a.versione_diversa());
+
+    RegistroComandi manca = v.nastro;
+    manca.testa.missione = "non_esiste";
+    CHECK_THROWS_WITH_AS(ScenaReplay(DATI, manca), doctest::Contains("non_esiste"), std::runtime_error);
+}
+
+TEST_CASE("replay: l'impronta dei dati cambia coi dati, non coi comandi") {
+    namespace fs = std::filesystem;
+    const fs::path d = fs::temp_directory_path() / "prizrak_prova_dati";
+    fs::remove_all(d);
+    fs::create_directories(d / "radar");
+    fs::create_directories(d / "comandi");
+    std::ofstream(d / "radar" / "a.toml") << "x = 1\n";
+    std::ofstream(d / "comandi" / "c.toml") << "tasto = 1\n";
+    const std::uint64_t h = impronta_dati(d.string());
+    CHECK(h == impronta_dati(d.string()));
+    std::ofstream(d / "comandi" / "c.toml") << "tasto = 2\n";
+    CHECK(impronta_dati(d.string()) == h);
+    std::ofstream(d / "radar" / "a.toml") << "x = 2\n";
+    CHECK(impronta_dati(d.string()) != h);
+    fs::remove_all(d);
+}
+
+TEST_CASE("radar: la stima è il passaggio vero, senza estrazioni; la bolla ha lobi, notch e terreno") {
+    DatiRadar dr;
+    dr.nome = "prova";
+    dr.r_rif_km = 100.0;
+    dr.sigma_rif = 1.0;
+    dr.pd_rif = 0.5;
+    dr.elaborazione = Elaborazione::mti;
+    dr.v_min = 15.0;
+    Radar rd(dr, 1, 0.0, 0.0, 100.0);
+    const Terreno piatto = Terreno::piatto(401, 1000.0, 0.0);
+    const FirmaRadar uno = FirmaRadar::costante(1.0);
+    BersaglioRadar b;
+    b.id = 1;
+    b.z = 2000.0;
+    b.vx = 250.0;   // verso est
+    b.y = 50000.0;
+    b.x = 30000.0;
+    // la stima coincide con ciò che finisce nella storia al passaggio del fascio
+    const Passaggio st = rd.stima(b, uno, piatto);
+    CHECK(st.visibile);
+    CHECK_FALSE(st.nel_notch);
+    CHECK(st.pd > 0.0);
+    std::vector<BersaglioRadar> bb{b};
+    for (double t = 0.0; t < 12.0; t += DT) rd.passo(t, DT, bb, uno, piatto, 7);
+    REQUIRE_FALSE(rd.storia(1).empty());
+    CHECK(rd.storia(1).back().pd == doctest::Approx(st.pd));
+    CHECK(rd.storia(1).back().snr == doctest::Approx(st.snr));
+    // la bolla: σ costante e velocità verso est: 100 km di raggio, tranne il notch a nord e a sud
+    constexpr int RAGGI = 72;
+    const auto bo = rd.bolla(b, uno, piatto, RAGGI);
+    REQUIRE(bo.size() == RAGGI);
+    CHECK(bo[0].notch);            // nord: la velocità è tutta di traverso
+    CHECK(bo[0].r == 0.0);
+    CHECK(bo[36].notch);           // sud
+    CHECK_FALSE(bo[18].notch);     // est
+    CHECK(bo[18].r == doctest::Approx(100000.0).epsilon(0.01));
+    CHECK(bo[54].r == doctest::Approx(100000.0).epsilon(0.01));
+    // la soglia è quella della Pd: su quel bordo la stima dà proprio 0,5
+    BersaglioRadar ai = b;
+    ai.x = bo[18].r;
+    ai.y = 0.0;
+    CHECK(rd.stima(ai, uno, piatto).pd == doctest::Approx(0.5).epsilon(0.01));
+    // quattro volte la σ: la portata cresce di √2, come dice la radice quarta su 4
+    const auto gr = rd.bolla(b, FirmaRadar::costante(4.0), piatto, RAGGI);
+    CHECK(gr[18].r / bo[18].r == doctest::Approx(std::sqrt(2.0)).epsilon(0.01));
+    // basso sulla Terra curva: l'orizzonte taglia la bolla
+    b.z = 150.0;
+    const auto bassa = rd.bolla(b, uno, piatto, RAGGI);
+    CHECK(bassa[18].mascherato);
+    CHECK(bassa[18].r < 100000.0);
+    BersaglioRadar sopra = b;
+    sopra.x = bassa[18].r * 0.97;
+    sopra.y = 0.0;
+    BersaglioRadar oltre = sopra;
+    oltre.x = bassa[18].r * 1.03;
+    CHECK(rd.stima(sopra, uno, piatto).visibile);
+    CHECK_FALSE(rd.stima(oltre, uno, piatto).visibile);
+    // la bolla e la stima non toccano il radar
+    const std::uint64_t h = rd.impronta();
+    rd.bolla(b, uno, piatto, RAGGI);
+    rd.stima(b, uno, piatto);
+    CHECK(rd.impronta() == h);
+    // un radar a settore vede solo il suo settore
+    DatiRadar ds = dr;
+    ds.tipo = TipoRadar::settore;
+    ds.settore_deg = 90.0;
+    Radar rs(ds, 2, 0.0, 0.0, 100.0, 90.0);
+    b.z = 2000.0;
+    b.vx = 0.0, b.vy = 250.0;
+    const auto se = rs.bolla(b, uno, piatto, RAGGI);
+    CHECK(se[18].r == 0.0);          // est, il centro del settore: velocità tutta di traverso, nel notch
+    CHECK(se[16].r > 0.0);           // dentro il settore, fuori dal notch
+    CHECK(se[36].r == 0.0);          // sud: fuori dal settore
+}
+
+TEST_CASE("replay: la vista divina disegna fasci, bolle, lobi e linea temporale") {
+    const VoloRegistrato& v = volo_registrato();
+    ScenaReplay r(DATI, v.nastro);
+    Tela t;
+    r.disegna(t, 0.0, {});   // mentre analizza: la barra
+    r.completa();
+    r.salta(80.0);
+    r.completa();
+    r.pausa(true);
+    r.disegna(t, 1.0, {});
+    int ambra = 0, verdi = 0, turchese = 0;
+    for (int y = 16; y < 384; ++y)
+        for (int x = 0; x < 448; ++x) {
+            const int c = t.at(x, y);
+            if (c >= blocco::AMBRA + 2 && c <= blocco::AMBRA + 5) ++ambra;   // retino e contorni
+            if (c == blocco::HUD + 6) ++verdi;                              // i fasci
+            if (c == blocco::TURCHESE + 6) ++turchese;                      // i lobi
+        }
+    CHECK(ambra > 200);
+    CHECK(verdi > 20);
+    CHECK(turchese > 40);
+    // pannello e linea temporale non sono vuoti
+    int pieni = 0;
+    for (int x = 56; x < 632; ++x)
+        for (int y = 416; y < 460; ++y) pieni += t.at(x, y) != blocco::NERI && t.at(x, y) != blocco::NERI + 1;
+    CHECK(pieni > 100);
+    // la scena di prima non cambia solo perché si è disegnato
+    const std::uint64_t h = r.impronta();
+    r.disegna(t, 1.0, {});
+    CHECK(r.impronta() == h);
+}

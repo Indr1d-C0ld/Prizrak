@@ -423,6 +423,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         riparti();
         return;
     }
+    if (c.punta) punta_torretta_su((*c.punta)[0], (*c.punta)[1], (*c.punta)[2]);
+    ultimo_brandeggio_ = {};
     if (nastro_acceso_) {
         nastro_s_ = std::min(nastro_s_ + dt, NASTRO_MAX_S);
         if (nastro_s_ >= NASTRO_MAX_S) nastro_acceso_ = false;   // nastro finito
@@ -474,7 +476,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         stabilizzata_ = false;
         comandava_ = true;   // al passo dopo si aggancia il nuovo punto
     }
-    const ComandoBrandeggio cb = Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
+    const ComandoBrandeggio cb = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
+    ultimo_brandeggio_ = cb;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
     stabilizza_torretta(comando, dt);
     torretta_.aggiorna(cb, dt);
@@ -489,31 +492,59 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     }
 
     // la difesa aerea guarda il Prizrak: posizione, velocità, assi del corpo e configurazione (torretta fuori)
-    if (difesa_) {
-        BersaglioRadar b;
-        b.id = 1;
-        b.x = s.x;
-        b.y = s.y;
-        b.z = s.z;
-        const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
-        b.vx = v[0];
-        b.vy = v[1];
-        b.vz = v[2];
-        b.avanti = aereo_.verso_mondo({1, 0, 0});
-        b.destra = aereo_.verso_mondo({0, 1, 0});
-        b.giu = aereo_.verso_mondo({0, 0, 1});
-        const int k = firma_.indice_configurazione("torretta_fuori");
-        if (k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) b.configurazioni |= 1u << k;
-        const int kb = firma_.indice_configurazione("baie_aperte");
-        if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
-        difesa_->passo(static_cast<double>(passi_) / 60.0, dt, b, firma_, aereo_.prua(), aereo_.rollio());
-    }
+    if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio());
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
     if (passi_ % 30 == 0)
         for (const auto& r : relitti_) effetti_.colonna(r[0], r[1], r[2]);
     effetti_.passo(dt);
+}
+
+BersaglioRadar VoloProva::bersaglio() const {
+    const auto& s = aereo_.stato();
+    BersaglioRadar b;
+    b.id = 1;
+    b.x = s.x;
+    b.y = s.y;
+    b.z = s.z;
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    b.vx = v[0];
+    b.vy = v[1];
+    b.vz = v[2];
+    b.avanti = aereo_.verso_mondo({1, 0, 0});
+    b.destra = aereo_.verso_mondo({0, 1, 0});
+    b.giu = aereo_.verso_mondo({0, 0, 1});
+    const int k = firma_.indice_configurazione("torretta_fuori");
+    if (k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) b.configurazioni |= 1u << k;
+    const int kb = firma_.indice_configurazione("baie_aperte");
+    if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
+    return b;
+}
+
+void VoloProva::azzera_interfaccia() {
+    vista_ = "frontale";
+    inquadratura_ = 0;
+    pagina_[0] = CART;
+    pagina_[1] = TV;
+    mfd_attivo_ = 1;
+    carta_km_ = 40.0;
+    carta_minacce_ = true;
+    ingr_ = {};
+    avviso_s_ = 0.0;
+}
+
+void VoloProva::disegna_osservando(Tela& t, double alfa, const Diagnostica& d, const std::string& vista, int inquadratura) {
+    const std::string v = vista_;
+    const int q = inquadratura_;
+    const Ingrandimento z = ingr_;
+    vista_ = vista;
+    inquadratura_ = inquadratura;
+    ingr_ = {};
+    disegna(t, alfa, d);
+    vista_ = v;
+    inquadratura_ = q;
+    ingr_ = z;
 }
 
 std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {

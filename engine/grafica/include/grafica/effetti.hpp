@@ -32,7 +32,10 @@ public:
     void colonna(double x, double y, double z);
 
     void passo(double dt);
-    void svuota() { p_.clear(); }
+    void svuota() {
+        p_.clear();
+        n_ = 0;
+    }
     const std::vector<Particella>& particelle() const { return p_; }
 
     double vento_x = 3.0, vento_y = 1.5;   // m/s: piega il fumo (dossier 07)

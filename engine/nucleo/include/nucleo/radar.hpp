@@ -108,6 +108,20 @@ public:
     const std::vector<Passaggio>& storia(int id_bersaglio) const;
     std::uint64_t impronta() const;
 
+    // Che cosa succederebbe se il fascio passasse ora su quel bersaglio: σ, visibilità, notch, Pd, senza estrazioni e
+    // senza toccare lo stato. La stessa fisica del passaggio vero.
+    Passaggio stima(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno) const;
+    // La bolla di scoperta, per il replay e il debriefing: per ogni direzione attorno al radar, fino a che distanza un
+    // bersaglio come `b` (stessa quota, stessi assi, stessa velocità, stesse configurazioni) avrebbe Pd ≥ `pd`. Dipende
+    // dall'aspetto (i lobi della firma), dal notch Doppler (r = 0 dove la velocità radiale non passa il filtro), dal
+    // settore e dal terreno (a quota costante, dietro il primo crinale resta tutto nascosto).
+    struct RaggioBolla {
+        double az = 0.0, r = 0.0;           // gradi dal nord, metri
+        bool notch = false, mascherato = false;
+    };
+    std::vector<RaggioBolla> bolla(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, int raggi,
+                                   double pd = 0.5) const;
+
     // Visibilità geometrica: orizzonte 4/3 e terreno lungo il raggio (dossier 06 §2.1–2.2)
     static bool linea_di_vista(const Terreno& t, double xa, double ya, double za, double xb, double yb, double zb);
 

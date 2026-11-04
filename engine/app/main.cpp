@@ -14,6 +14,11 @@
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
 //                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
 //   prizrak --istantanea-debriefing <file>     senza finestra: tutta la missione col pilota di prova, poi il debriefing
+//   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
+//   prizrak --replay <file.prz>                finestra: rivede un volo
+//   prizrak --istantanea-replay <file> <nastro.prz> [s]   senza finestra: il replay all'istante s, in vista divina o --vista
+//   prizrak --segui ...                        con la precedente: la carta segue il Prizrak
+//   prizrak --versione                         scrive la versione ed esce
 
 #include <chrono>
 #include <cstdio>
@@ -31,7 +36,9 @@
 #include "piattaforma/finestra.hpp"
 #include "piattaforma/ingressi.hpp"
 #include "pilota_prova.hpp"
+#include "replay.hpp"
 #include "scena_missione.hpp"
+#include "scena_replay.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -140,7 +147,8 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
 
 // Senza finestra, missione: il briefing (s = 0), il volo col pilota di prova fino a s secondi, o il debriefing (s < 0:
 // fino alla fine della missione, al più 15 minuti)
-int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const SceltaVista& vista) {
+int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const SceltaVista& vista,
+                        const std::string& salva_nastro) {
     ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
     scegli(m.volo(), vista);
     PilotaProva pilota;
@@ -159,6 +167,11 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         }
     }
     salva(m, file, "ISTANTANEA DELLA MISSIONE");
+    if (!salva_nastro.empty()) {
+        m.registro().salva(salva_nastro);
+        std::printf("nastro %s: %u passi, %zu cambi, %ju byte\n", salva_nastro.c_str(), m.registro().passi(), m.registro().cambi(),
+                    static_cast<std::uintmax_t>(std::filesystem::file_size(salva_nastro)));
+    }
     const Missione& mi = m.missione();
     std::printf("fase %d, fine %d, esito %s, voto %d, tempo %.1f s\n", static_cast<int>(m.fase()), static_cast<int>(mi.fine()),
                 nome_esito(mi.esito()), mi.voto(), mi.tempo());
@@ -166,11 +179,36 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     return 0;
 }
 
+// Senza finestra, replay: analisi del nastro, salto all'istante scelto, l'istantanea
+int istantanea_replay(const std::string& dati, const std::string& file, const std::string& nastro, double secondi,
+                      const SceltaVista& vista, bool segui) {
+    ScenaReplay r(dati, RegistroComandi::carica(nastro));
+    const auto t0 = std::chrono::steady_clock::now();
+    r.completa();
+    const double ms_analisi = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    if (!vista.vista.empty()) r.scegli_vista(vista.vista);
+    r.segui(segui);
+    r.salta(secondi);
+    r.completa();
+    r.pausa(true);
+    salva(r, file, "ISTANTANEA DEL REPLAY");
+    std::printf("nastro v%s, %u passi, %zu cambi; analisi %.0f ms; %zu eventi; %s\n", r.nastro().testa.versione.c_str(), r.nastro().passi(),
+                r.nastro().cambi(), ms_analisi, r.eventi().size(), r.divergenza() ? "DIVERGE" : "fedele");
+    // il disegno, con le bolle che si rifanno una a turno
+    Tela t;
+    const auto t1 = std::chrono::steady_clock::now();
+    for (int i = 0; i < 60; ++i) r.disegna(t, 1.0, {});
+    std::printf("disegno medio su 60 fotogrammi: %.1f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count() / 60.0);
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     try {
-        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v, istantanea_m;
+        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_v, istantanea_m, istantanea_r, nastro, salva_nastro, replay;
+        double secondi_r = 0.0;
+        bool segui = false;
         SceltaVista vista;
         double secondi_m = 0.0;
         bool attacco = false;
@@ -178,7 +216,19 @@ int main(int argc, char** argv) {
         std::vector<double> da;   // --da lat,lon,metri_sul_terreno,prua
         for (int i = 1; i < argc; ++i) {
             const std::string a = argv[i];
+            if (a == "--versione") {
+                std::printf("prizrak %s\n", PRIZRAK_VERSIONE);
+                return 0;
+            }
             if (a == "--dati" && i + 1 < argc) dati = argv[++i];
+            else if (a == "--replay" && i + 1 < argc) replay = argv[++i];
+            else if (a == "--salva-replay" && i + 1 < argc) salva_nastro = argv[++i];
+            else if (a == "--segui") segui = true;
+            else if (a == "--istantanea-replay" && i + 2 < argc) {
+                istantanea_r = argv[++i];
+                nastro = argv[++i];
+                if (i + 1 < argc && argv[i + 1][0] != '-') secondi_r = std::stod(argv[++i]);
+            }
             else if (a == "--istantanea" && i + 1 < argc) istantanea = argv[++i];
             else if (a == "--vista" && i + 1 < argc) vista.vista = argv[++i];
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
@@ -209,22 +259,34 @@ int main(int argc, char** argv) {
             }
         }
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
-        if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista);
+        if (!istantanea_r.empty()) return istantanea_replay(dati, istantanea_r, nastro, secondi_r, vista, segui);
+        if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista, salva_nastro);
         if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco);
 
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
         const std::string file_comandi = dati + "/comandi/comandi.toml";
         Comandi comandi = std::filesystem::exists(file_comandi) ? Comandi::carica(file_comandi) : Comandi::predefiniti();
         const RegolazioniBrandeggio regolazioni = comandi.brandeggio;
-        Finestra finestra("Prizrak — scene di prova del motore", 2);
+        Finestra finestra(std::string("Prizrak ") + PRIZRAK_VERSIONE + " — scene di prova del motore", 2);
         Ingressi ingressi(finestra, std::move(comandi));
         // la missione, se c'è il suo file; altrimenti il volo libero
         const std::string file_missione = dati + "/missioni/porta_aperta.toml";
         auto volo = [&]() -> std::unique_ptr<Scena> {
-            if (std::filesystem::exists(file_missione)) return std::make_unique<ScenaMissione>(dati, file_missione, regolazioni);
+            if (std::filesystem::exists(file_missione)) {
+                auto m = std::make_unique<ScenaMissione>(dati, file_missione, regolazioni);
+                m->salva_replay_in("replay");
+                return m;
+            }
             return std::make_unique<VoloProva>(dati, regolazioni);
         };
-        std::unique_ptr<Scena> scena = volo();
+        std::unique_ptr<Scena> scena;
+        if (!replay.empty()) {
+            auto r = std::make_unique<ScenaReplay>(dati, RegistroComandi::carica(replay), regolazioni);
+            r->salva_replay_in("replay");
+            scena = std::move(r);
+        } else {
+            scena = volo();
+        }
         Orologio orologio(1.0 / 60.0);
         Tela tela;
         double prima = Finestra::secondi(), fps = 0.0;

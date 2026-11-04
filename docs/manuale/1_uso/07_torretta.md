@@ -154,7 +154,7 @@ le statistiche la segnano.
   spegnere il laser a mano disinserisce AUTO. Il codice è K2 per tutti e non si cambia ancora; il termico è spento.
 - **REG**: il nastro da 20 minuti, che parte con la missione, con la barra e le tacche dei segni, più gli ultimi sei
   segni con l'ora. Sono automatici al passaggio dei punti di rotta, allo sgancio, all'impatto e all'abbattimento; SEGN
-  ne aggiunge uno a mano. Per ora il nastro registra solo i segni: il filmato arriverà col replay.
+  ne aggiunge uno a mano. Questo nastro registra solo i segni; per rivedere il volo c'è il replay (capitolo 15).
 
 Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno schermo ogni pixel della pagina diventa
 4×4, con i tasti ai bordi.

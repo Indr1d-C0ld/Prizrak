@@ -94,5 +94,7 @@ Sul tavolo, come la tavola 11:
 - Una sola missione; niente scelta, seme, editor, carriera.
 - La posizione della batteria non è spostata rispetto al briefing; niente fascicolo del bersaglio (capitolo 8).
 - Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
-- Il registratore conserva solo l'ultima immagine, non il filmato; il replay arriverà più avanti. E la prende solo se
-  l'immagine della torretta è sullo schermo: nella vista alta o con l'MFD destro su un'altra pagina non si aggiorna.
+- Il registratore conserva solo l'ultima immagine, e la prende solo se l'immagine della torretta è sullo schermo: nella
+  vista alta o con l'MFD destro su un'altra pagina non si aggiorna. Per rivedere il volo c'è il replay: `R` dal debriefing
+  (capitolo 15).
+- Ogni decollo riparte dalla stessa interfaccia: vista dal muso, pagine CART e TV, carta a 40 km.

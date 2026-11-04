@@ -1,0 +1,240 @@
+#include "scena_replay.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <filesystem>
+
+#include "grafica/tela.hpp"
+
+namespace prizrak {
+
+namespace {
+
+ScenaReplay::TipoEvento tipo_di(const std::string& s) {
+    using T = ScenaReplay::TipoEvento;
+    const auto inizia = [&s](const char* p) { return s.rfind(p, 0) == 0; };
+    if (inizia("visto dal") || inizia("perso dal") || inizia("illuminato")) return T::scoperta;
+    if (inizia("SGANCIO") || inizia("IMPATTO") || inizia("LASER") || inizia("BOMBA") || inizia("KAB")) return T::arma;
+    if (inizia("LANCIO") || inizia("SCOPPIO") || inizia("ABBATTUTO") || inizia("COLPITO")) return T::minaccia;
+    if (inizia("DANNEGGIATO") || inizia("FUORI USO")) return T::danno;
+    return T::rotta;
+}
+
+constexpr double ANTICIPO_SALTO_S = 2.0;   // ai salti si arriva un po' prima dell'evento, per vederlo accadere
+
+}  // namespace
+
+ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, RegolazioniBrandeggio r)
+    : dati_(d),
+      nastro_(std::move(nastro)),
+      b7_(Carattere::carica(d + "/stile/caratteri/gost_b7.fnt")),
+      b10_(Carattere::carica(d + "/stile/caratteri/gost_b10.fnt")),
+      a14_(Carattere::carica(d + "/stile/caratteri/gost_a14.fnt")),
+      fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")) {
+    const std::string f = d + "/missioni/" + nastro_.testa.missione + ".toml";
+    if (!std::filesystem::exists(f)) throw std::runtime_error("replay: manca la missione «" + nastro_.testa.missione + "» (" + f + ")");
+    live_ = std::make_unique<ScenaMissione>(d, f, r);
+    dati_diversi_ = live_->registro().testa.dati != nastro_.testa.dati;
+    versione_diversa_ = nastro_.testa.versione != PRIZRAK_VERSIONE;
+    live_->decolla();
+    obiettivo_ = nastro_.passi();
+}
+
+const Palette& ScenaReplay::palette() const { return ripreso() ? live_->palette() : live_->volo().palette(); }
+
+void ScenaReplay::un_passo() {
+    live_->passo(nastro_.al_passo(cursore_), dt_);
+    ++cursore_;
+    if (stato_ == Stato::analisi && !divergenza_) {
+        const auto& k = nastro_.controlli();
+        const std::size_t n = cursore_ / RegistroComandi::PASSI_CONTROLLO;
+        if (cursore_ % RegistroComandi::PASSI_CONTROLLO == 0 && n <= k.size() && k[n - 1] != live_->impronta()) divergenza_ = tempo();
+    }
+}
+
+void ScenaReplay::avanza_fino(std::uint32_t passo, double budget_ms) {
+    const auto t0 = std::chrono::steady_clock::now();
+    while (cursore_ < passo) {
+        un_passo();
+        if (cursore_ % 32 == 0 && std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() > budget_ms) break;
+    }
+}
+
+void ScenaReplay::fine_analisi() {
+    if (!divergenza_ && nastro_.testa.impronta_finale != 0 && nastro_.testa.impronta_finale != live_->impronta()) divergenza_ = durata();
+    const VoloProva& v = live_->volo();
+    for (const auto& e : live_->missione().cronologia(v)) eventi_.push_back({e.t, e.testo, tipo_di(e.testo)});
+    // le strisce dei radar per la linea temporale, col loro nome nel debriefing
+    constexpr int COLONNE = 576;
+    if (const DifesaAerea* d = v.difesa()) {
+        const auto& es = live_->missione().esposizione();
+        for (std::size_t i = 0; i < d->radar().size(); ++i) {
+            Corsia c;
+            c.nome = i < es.size() ? es[i].radar : d->radar()[i]->dati().nome;
+            c.pd.assign(COLONNE, 0);
+            for (const auto& p : d->radar()[i]->storia(1)) {
+                const int x = std::clamp(static_cast<int>(p.t / std::max(durata(), 1.0) * COLONNE), 0, COLONNE - 1);
+                const auto liv = static_cast<std::uint8_t>(p.scoperto ? 6 : p.pd >= 0.75 ? 5 : p.pd >= 0.5 ? 4 : p.pd >= 0.25 ? 3 : p.pd >= 0.05 ? 2 : 1);
+                c.pd[static_cast<std::size_t>(x)] = std::max(c.pd[static_cast<std::size_t>(x)], liv);
+            }
+            corsie_.push_back(std::move(c));
+        }
+    }
+    live_->decolla();
+    cursore_ = 0;
+    obiettivo_ = 0;
+    stato_ = Stato::riproduzione;
+    bolle_vecchie_ = true;
+}
+
+void ScenaReplay::completa() {
+    if (stato_ == Stato::analisi) {
+        avanza_fino(nastro_.passi(), 1e12);
+        fine_analisi();
+    } else if (stato_ == Stato::ricerca) {
+        avanza_fino(obiettivo_, 1e12);
+        stato_ = Stato::riproduzione;
+        bolle_vecchie_ = true;
+    }
+}
+
+void ScenaReplay::salta(double secondi) {
+    if (stato_ == Stato::analisi || ripreso()) return;
+    obiettivo_ = static_cast<std::uint32_t>(std::clamp(secondi * 60.0, 0.0, static_cast<double>(nastro_.passi())));
+    accumulo_ = 0.0;
+    if (obiettivo_ < cursore_) {
+        // gli stati non si salvano: indietro si rigioca da capo
+        live_->decolla();
+        cursore_ = 0;
+    }
+    stato_ = Stato::ricerca;
+}
+
+void ScenaReplay::scegli_vista(const std::string& id) {
+    if (id == "esterna") {
+        inquadratura_ = vista_ == "esterna" ? (inquadratura_ + 1) % 3 : 0;
+        vista_ = id;
+        return;
+    }
+    if (id == "divina" || id == "pilota") {
+        vista_ = id;
+        return;
+    }
+    const auto& vv = live_->volo().cockpit().viste();
+    if (std::find(vv.begin(), vv.end(), id) != vv.end()) vista_ = id;
+}
+
+void ScenaReplay::evento_vicino(int verso) {
+    if (verso > 0) {
+        for (const auto& e : eventi_)
+            if (e.t - ANTICIPO_SALTO_S > tempo() + 0.5) {
+                salta(e.t - ANTICIPO_SALTO_S);
+                return;
+            }
+        return;
+    }
+    for (auto it = eventi_.rbegin(); it != eventi_.rend(); ++it)
+        if (it->t - ANTICIPO_SALTO_S < tempo() - 0.5) {
+            salta(it->t - ANTICIPO_SALTO_S);
+            return;
+        }
+    salta(0.0);
+}
+
+void ScenaReplay::riprendi() {
+    // solo in volo: la missione viva continua coi comandi di chi gioca, e il suo nastro va avanti da qui
+    if (live_->fase() != ScenaMissione::Fase::volo) return;
+    live_->salva_replay_in(cartella_replay_);
+    stato_ = Stato::ripreso;
+}
+
+void ScenaReplay::comandi(const ComandiBanco& c) {
+    if (c.indietro) uscita_ = true;
+    if (stato_ == Stato::analisi) return;
+    if (!c.vista.empty()) scegli_vista(c.vista);
+    if (c.volo.riparti) {
+        if (stato_ == Stato::ricerca) completa();
+        riprendi();
+        if (ripreso()) return;
+    }
+    if (c.sgancio) {
+        if (cursore_ >= nastro_.passi()) {
+            salta(0.0);
+            pausa_ = false;
+        } else {
+            pausa_ = !pausa_;
+        }
+    }
+    const int dx = c.volo.dir_x, dy = c.volo.dir_y;
+    if (dx != 0 && dir_x_prima_ == 0) evento_vicino(dx);
+    if (dy != 0 && dir_y_prima_ == 0) indice_velocita_ = std::clamp(indice_velocita_ - dy, 0, static_cast<int>(std::size(VELOCITA)) - 1);
+    dir_x_prima_ = dx;
+    dir_y_prima_ = dy;
+    if (c.mfd_attivo && !bolle_.empty()) scelto_ = (scelto_ + 1) % static_cast<int>(bolle_.size());
+    if (c.ingrandisci) {
+        if (vista_ == "divina") segui_ = !segui_;
+        else vista_ = "pilota";
+    }
+    if (c.clic.tipo == ClicSchermo::Tipo::sinistro && vista_ == "divina") clic(c.clic);
+}
+
+void ScenaReplay::passo(const ComandiBanco& c, double dt) {
+    ++passi_;
+    if (ripreso()) {
+        live_->passo(c, dt);
+        return;
+    }
+    dt_ = dt;
+    comandi(c);
+    if (ripreso()) return;
+    constexpr double BUDGET_MS = 10.0;   // per passo: la finestra resta viva, la barra avanza
+    if (stato_ == Stato::analisi) {
+        avanza_fino(nastro_.passi(), BUDGET_MS);
+        if (cursore_ >= nastro_.passi()) fine_analisi();
+        return;
+    }
+    if (stato_ == Stato::ricerca) {
+        avanza_fino(obiettivo_, BUDGET_MS);
+        if (cursore_ >= obiettivo_) {
+            stato_ = Stato::riproduzione;
+            bolle_vecchie_ = true;
+        }
+        return;
+    }
+    if (pausa_) return;
+    accumulo_ += velocita();
+    while (accumulo_ >= 1.0) {
+        accumulo_ -= 1.0;
+        if (cursore_ >= nastro_.passi()) {
+            pausa_ = true;
+            accumulo_ = 0.0;
+            break;
+        }
+        un_passo();
+    }
+}
+
+void ScenaReplay::disegna(Tela& t, double alfa, const Diagnostica& d) {
+    if (ripreso()) {
+        live_->disegna(t, alfa, d);
+        return;
+    }
+    if (stato_ == Stato::analisi) {
+        disegna_attesa(t);
+        return;
+    }
+    // l'interpolazione tiene conto del rallentatore; in pausa, lo stato di adesso
+    alfa_ = pausa_ || stato_ == Stato::ricerca ? 1.0 : std::clamp(accumulo_ + alfa * velocita(), 0.0, 1.0);
+    if (vista_ == "divina") {
+        disegna_divina(t);
+    } else {
+        VoloProva& v = live_->volo();
+        if (vista_ == "pilota") v.disegna(t, alfa_, d);
+        else v.disegna_osservando(t, alfa_, d, vista_, inquadratura_);
+        disegna_testata(t);
+    }
+    if (stato_ == Stato::ricerca) disegna_attesa(t);
+}
+
+}  // namespace prizrak

@@ -12,17 +12,21 @@
 #include "grafica/caratteri.hpp"
 #include "grafica/palette.hpp"
 #include "missione.hpp"
+#include "replay.hpp"
 #include "scena.hpp"
 #include "volo_prova.hpp"
 
 namespace prizrak {
 
+class ScenaReplay;
+
 class ScenaMissione : public Scena {
 public:
-    enum class Fase : std::uint8_t { briefing, volo, debriefing };
+    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay };
 
     // cartella dei dati e file della missione; lancia std::runtime_error se mancano
     ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {});
+    ~ScenaMissione() override;
 
     void passo(const ComandiBanco& c, double dt) override;
     void disegna(Tela& t, double alfa, const Diagnostica& d) override;
@@ -30,23 +34,42 @@ public:
     std::uint64_t impronta() const override;
     std::uint64_t passi() const override { return passi_; }
     Rettangolo area_sfera() const override;
-    bool ingrandita() const override { return fase_ == Fase::volo && volo_->ingrandita(); }
+    bool ingrandita() const override;   // nel replay Esc torna al debriefing; riprendendo il volo, come in volo
 
     Fase fase() const { return fase_; }
     VoloProva& volo() { return *volo_; }
     const VoloProva& volo() const { return *volo_; }
     const Missione& missione() const { return *missione_; }
 
+    // --- replay (nodo 8) ---
+    // il nastro del volo: parte dal decollo e, a volo finito, ha l'impronta finale, l'esito e il voto
+    const RegistroComandi& registro() const { return registro_; }
+    // Riparte come dopo l'Invio del briefing: stessi dati, interfaccia e difesa del primo decollo (per rigiocare il nastro)
+    void decolla();
+    // A volo finito salva il nastro in questa cartella (replay/<missione>_<data>.prz); vuota: non salva
+    void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
+    const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
+    const std::string& cartella_dati() const { return dati_; }
+    const std::vector<double>& limiti_carta() const { return limiti_carta_; }   // x0, y0, x1, y1: la zona della carta, m
+    ScenaReplay* replay() { return replay_.get(); }
+
 private:
     void nuova();   // il volo alla partenza, la rotta, una missione nuova; poi il briefing
+    void fine_volo();   // chiude il nastro, lo salva, passa al debriefing
     void disegna_briefing(Tela& t);
     void disegna_debriefing(Tela& t);
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
     void disegna_carta(Tela& t, const Rettangolo& r, bool debriefing);
     void scrivi(Tela& t, int x, int y, const std::string& riga, std::uint64_t seme, bool penna = false) const;
 
-    std::string dati_;
+    std::string dati_, nome_missione_;
     DatiMissione dm_;
+    RegolazioniBrandeggio regolazioni_;
+    RegistroComandi registro_;
+    std::uint64_t impronta_dati_ = 0;
+    std::string cartella_replay_, ultimo_replay_;
+    std::vector<double> limiti_carta_;
+    std::unique_ptr<ScenaReplay> replay_;
     std::unique_ptr<VoloProva> volo_;
     std::unique_ptr<Missione> missione_;
     Fase fase_ = Fase::briefing;

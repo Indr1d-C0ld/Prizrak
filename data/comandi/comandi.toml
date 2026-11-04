@@ -19,6 +19,9 @@
 # MFD (manuale, cap. 2): mfd_tasto_1…mfd_tasto_5 sono i tasti in alto dell'MFD attivo da sinistra a destra,
 # mfd_tasto_6…mfd_tasto_10 quelli in basso; mfd_attivo passa all'altro MFD; ingrandisci porta l'MFD attivo al livello
 # successivo (2×, poi pieno schermo). «esci» (Esc) torna indietro di un livello; se non c'è niente di ingrandito, esce.
+# Replay (manuale, cap. 15): vista_divina (F4) è la vista dall'alto coi radar; gli altri tasti restano quelli sopra e nel
+# replay valgono così: sgancio pausa, cloche_sinistra e cloche_destra evento prima e dopo, cloche_avanti e cloche_indietro
+# velocità, ingrandisci scala della carta, mfd_attivo radar successivo, riparti riprende il volo da quell'istante.
 
 # Il brandeggio: tutte le sorgenti diventano un comando di velocità in «campi al secondo».
 [brandeggio]
@@ -81,6 +84,7 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "F8" = "vista_console_sinistra"
 "F9" = "vista_console_destra"
 "F5" = "vista_esterna"
+"F4" = "vista_divina"
 "F11" = "vista_banco"
 "B" = "baie"
 "L" = "laser"

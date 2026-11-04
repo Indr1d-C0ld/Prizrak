@@ -139,6 +139,18 @@ public:
     const Cockpit& cockpit() const { return cockpit_; }
     Rettangolo area_torretta() const;           // dove si trascina l'immagine della torretta (mouse a sfera)
     Rettangolo area_sfera() const override { return area_torretta(); }
+
+    // --- per il replay (nodo 8) ---
+    BersaglioRadar bersaglio() const;           // il Prizrak come lo vede la difesa, in questo passo
+    const FirmaRadar& firma() const { return firma_; }
+    const std::vector<std::array<double, 2>>& scia() const { return scia_; }
+    const ComandoBrandeggio& ultimo_brandeggio() const { return ultimo_brandeggio_; }   // quello usato nell'ultimo passo
+    // vista, pagine, MFD attivo, scala della carta, ingrandimento come all'inizio: una missione nuova non eredita
+    // l'interfaccia di quella prima (i clic del nastro valgono solo a parità di interfaccia)
+    void azzera_interfaccia();
+    // disegna questa vista al posto di quella del pilota, senza toccare il suo stato: chi rivede il volo può guardare
+    // altrove, e i clic del nastro continuano a valere nella vista in cui sono stati fatti
+    void disegna_osservando(Tela& t, double alfa, const Diagnostica& d, const std::string& vista, int inquadratura);
     // Una foto: terreno, modelli e fumo da `da` verso `verso` con il campo in gradi, nel rettangolo r, coi colori della
     // scena (il briefing la stampa a retino)
     void fotografia(Tela& t, const Rettangolo& r, const std::array<double, 3>& da, const std::array<double, 3>& verso, double campo);
@@ -201,6 +213,7 @@ private:
     double cloche_kx_ = 0.0, cloche_ky_ = 0.0, pedale_k_ = 0.0;   // contributo dei tasti
     bool schianto_ = false;
     Brandeggio brandeggio_;
+    ComandoBrandeggio ultimo_brandeggio_;
     Torretta torretta_, precedente_;
     std::optional<std::array<double, 3>> punto_;   // punto del terreno su cui la torretta è stabilizzata
     bool comandava_ = false;                        // il brandeggio era comandato al passo prima
