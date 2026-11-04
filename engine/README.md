@@ -22,7 +22,7 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (84): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (86): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -170,8 +170,8 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Scena** (`ScenaReplay`): gira su una `ScenaMissione` viva e non salva stati. All'apertura analizza tutto il nastro (1,6 s per 425 s
   di volo, a pezzi da 10 ms per passo): linea temporale e controllo delle impronte. Indietro si rigioca da capo. `R` rientra in volo: la
   scena viva continua coi comandi veri e il suo nastro va avanti da lì.
-- **Vista divina** (`app/vista_divina.cpp`): sfondo in cache finché la carta non si sposta di un pixel, bolle una per fotogramma a turno
-  (`Radar::bolla`, 72 raggi, bisezione sulla SNR e sul terreno), 5–6 ms a fotogramma. `Radar::stima` è il calcolo del passaggio,
+- **Vista divina** (`app/vista_divina.cpp`): sfondo in cache finché la carta non si sposta di un pixel, bolle
+  (`Radar::bolla`, 72 raggi: bisezione sulla SNR, limiti di elevazione, campioni e bisezione sul terreno; ogni raggio è un tratto da-a). Si rifanno a turno, 16 raggi a fotogramma e nessuno in pausa. Mentre il nastro corre, media su 60 fotogrammi con carico circa 11 su 24 thread: 1,9–4,7 ms, al peggio 16,5; il primo fotogramma dopo un salto rifà tutte le bolle (43–108 ms, di più in quota). `Radar::stima` è il calcolo del passaggio,
   ora separato dall'estrazione: `valuta` lo usa, l'impronta non è cambiata. Il disegno non tocca lo stato della simulazione.
 - **Viste:** `VoloProva::disegna_osservando` mostra un'altra vista senza toccare quella del pilota, perché i clic del nastro valgono nella
   sua. `G` nel cockpit segue quella del pilota.
@@ -181,7 +181,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 
 ### Le versioni
 
-`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt`; `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
+`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt` (0.8.1: la bolla rispetta i limiti di elevazione, sopra e sotto il radar); `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
 legge con `prizrak --versione`, nel titolo della finestra e nell'intestazione dei file di replay.
 
 ### Le pagine degli MFD e l'ingrandimento (nodo 7)

@@ -113,7 +113,7 @@ private:
     std::vector<std::uint8_t> sfondo_;
     double sfondo_scala_ = 0.0;
     long long sfondo_x_ = 0, sfondo_y_ = 0;
-    // le bolle si ricalcolano una per fotogramma, a turno: nello stato della simulazione non entrano
+    // le bolle si ricalcolano a turno, pochi raggi a fotogramma: nello stato della simulazione non entrano
     std::vector<std::vector<Radar::RaggioBolla>> bolle_;
     std::size_t prossima_bolla_ = 0;
     bool bolle_vecchie_ = true;

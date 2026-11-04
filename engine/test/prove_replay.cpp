@@ -2,6 +2,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <numbers>
 
 #include "doctest.h"
 #include "grafica/tela.hpp"
@@ -580,6 +581,119 @@ TEST_CASE("radar: la stima è il passaggio vero, senza estrazioni; la bolla ha l
     CHECK(se[18].r == 0.0);          // est, il centro del settore: velocità tutta di traverso, nel notch
     CHECK(se[16].r > 0.0);           // dentro il settore, fuori dal notch
     CHECK(se[36].r == 0.0);          // sud: fuori dal settore
+}
+
+TEST_CASE("radar: la bolla rispetta i limiti di elevazione, sopra e sotto il radar") {
+    DatiRadar dr;
+    dr.nome = "prova";
+    dr.r_rif_km = 100.0;
+    dr.sigma_rif = 1.0;
+    dr.elaborazione = Elaborazione::nessuna;
+    dr.el_min = -1.0;
+    dr.el_max = 30.0;
+    const Terreno piatto = Terreno::piatto(601, 1000.0, 0.0);
+    const FirmaRadar uno = FirmaRadar::costante(1.0);
+    constexpr int RAGGI = 36;
+    const auto visto = [&](const Radar& rd, BersaglioRadar b, double r) {
+        b.x = rd.x() + r;   // verso est, il raggio 9 su 36
+        b.y = rd.y();
+        return rd.stima(b, uno, piatto).visibile;
+    };
+    // alto sopra il radar: il cono di silenzio, che a 5 km di quota non è piccolo
+    {
+        Radar rd(dr, 1, 0.0, 0.0, 0.0);
+        BersaglioRadar b;
+        b.id = 1;
+        b.z = 5000.0;
+        const auto bo = rd.bolla(b, uno, piatto, RAGGI);
+        const double atteso = (5000.0 - rd.z()) / std::tan(30.0 * std::numbers::pi / 180.0);
+        CHECK(atteso > 8000.0);
+        for (const auto& q : bo) CHECK(q.dentro == doctest::Approx(atteso).epsilon(0.001));
+        CHECK(bo[9].r == doctest::Approx(100000.0).epsilon(0.01));
+        CHECK_FALSE(visto(rd, b, atteso * 0.98));
+        CHECK(visto(rd, b, atteso * 1.02));
+    }
+    // un radar su un crinale, bersaglio sotto di lui: il buco è il limite basso, e il tratto lontano non deve sparire
+    {
+        Radar rd(dr, 2, 0.0, 0.0, 1000.0);
+        BersaglioRadar b;
+        b.id = 1;
+        b.z = 500.0;
+        const auto bo = rd.bolla(b, uno, piatto, RAGGI);
+        const double atteso = (rd.z() - 500.0) / std::tan(1.0 * std::numbers::pi / 180.0);
+        CHECK(bo[9].dentro == doctest::Approx(atteso).epsilon(0.001));
+        CHECK(bo[9].r > 2.0 * atteso);
+        CHECK_FALSE(visto(rd, b, atteso * 0.98));
+        CHECK(visto(rd, b, atteso * 1.02));
+        CHECK(visto(rd, b, bo[9].r * 0.98));
+    }
+    // un bersaglio raso a un radar alto, oltre l'orizzonte: tutto vuoto, nessun tratto inventato
+    {
+        DatiRadar dv = dr;
+        dv.r_rif_km = 400.0;
+        dv.el_min = -0.01;
+        Radar rd(dv, 3, 0.0, 0.0, 300.0);
+        BersaglioRadar b;
+        b.id = 1;
+        b.z = 2.0;
+        const auto bo = rd.bolla(b, uno, piatto, RAGGI);
+        for (const auto& q : bo) {
+            CHECK(q.dentro == 0.0);
+            CHECK(q.r == 0.0);
+        }
+    }
+}
+
+TEST_CASE("replay: sul volo vero la bolla dice le stesse cose della stima, a ogni radar") {
+    // il Prizrak è dentro la bolla di un radar se e solo se il calcolo del passaggio gli dà Pd ≥ 0,5, tranne vicino ai bordi:
+    // i raggi sono ogni 5°, e l'aspetto cambia fra un raggio e l'altro
+    const VoloRegistrato& v = volo_registrato();
+    ScenaReplay r(DATI, v.nastro);
+    r.completa();
+    int casi = 0, uguali = 0, visti = 0;
+    for (double s = 5.0; s < r.durata(); s += 5.0) {
+        r.salta(s);
+        r.completa();
+        const VoloProva& vo = r.dal_vivo().volo();
+        const BersaglioRadar b = vo.bersaglio();
+        for (const auto& rp : vo.difesa()->radar()) {
+            if (!rp->acceso()) continue;
+            const auto bo = rp->bolla(b, vo.firma(), vo.terreno(), 72);
+            const double dx = b.x - rp->x(), dy = b.y - rp->y();
+            const double dist = std::hypot(dx, dy);
+            double az = std::atan2(dx, dy) * 180.0 / std::numbers::pi;
+            if (az < 0.0) az += 360.0;
+            const auto& q = bo[static_cast<std::size_t>(std::lround(az / 5.0)) % 72];
+            const Passaggio p = rp->stima(b, vo.firma(), vo.terreno());
+            const bool vero = p.visibile && !p.nel_notch && p.pd >= 0.5;
+            const bool bolla = q.r > 0.0 && dist >= q.dentro && dist <= q.r;
+            ++casi;
+            uguali += vero == bolla;
+            visti += vero;
+        }
+    }
+    CAPTURE(casi);
+    CAPTURE(uguali);
+    CAPTURE(visti);
+    CHECK(casi > 200);
+    CHECK(visti > 20);
+    CHECK(static_cast<double>(uguali) / casi > 0.95);
+    // l'istante che ha fatto trovare l'errore: a 200 s, 4 km di quota quasi sopra il PAR. Il pannello dice NASCOSTO, e l'aereo
+    // deve stare nel buco della sua bolla
+    r.salta(200.0);
+    r.completa();
+    const VoloProva& vo = r.dal_vivo().volo();
+    const BersaglioRadar b = vo.bersaglio();
+    bool trovato = false;
+    for (const auto& rp : vo.difesa()->radar())
+        if (rp->dati().nome.find("PAR") != std::string::npos || rp->dati().nome.find("MPQ-50") != std::string::npos) {
+            trovato = true;
+            CHECK_FALSE(rp->stima(b, vo.firma(), vo.terreno()).visibile);
+            const double dist = std::hypot(b.x - rp->x(), b.y - rp->y());
+            for (const auto& q : rp->bolla(b, vo.firma(), vo.terreno(), 72))
+                if (q.r > 0.0) CHECK(dist < q.dentro);
+        }
+    CHECK(trovato);
 }
 
 TEST_CASE("replay: la vista divina disegna fasci, bolle, lobi e linea temporale") {

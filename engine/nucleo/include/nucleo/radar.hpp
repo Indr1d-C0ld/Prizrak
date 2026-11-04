@@ -111,16 +111,20 @@ public:
     // Che cosa succederebbe se il fascio passasse ora su quel bersaglio: σ, visibilità, notch, Pd, senza estrazioni e
     // senza toccare lo stato. La stessa fisica del passaggio vero.
     Passaggio stima(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno) const;
-    // La bolla di scoperta, per il replay e il debriefing: per ogni direzione attorno al radar, fino a che distanza un
-    // bersaglio come `b` (stessa quota, stessi assi, stessa velocità, stesse configurazioni) avrebbe Pd ≥ `pd`. Dipende
-    // dall'aspetto (i lobi della firma), dal notch Doppler (r = 0 dove la velocità radiale non passa il filtro), dal
-    // settore e dal terreno (a quota costante, dietro il primo crinale resta tutto nascosto).
+    // La bolla di scoperta, per il replay e il debriefing: per ogni direzione attorno al radar, in quale tratto di distanze
+    // un bersaglio come `b` (stessa quota, stessi assi, stessa velocità, stesse configurazioni) avrebbe Pd ≥ `pd`. Dipende
+    // dall'aspetto (i lobi della firma), dal notch Doppler, dal settore, dai limiti di elevazione (il cono di silenzio sopra
+    // il radar, e sotto di lui se il bersaglio vola più basso) e dal terreno. Vale il primo tratto visibile da vicino verso
+    // fuori; un tratto vuoto ha dentro = r = 0.
     struct RaggioBolla {
-        double az = 0.0, r = 0.0;           // gradi dal nord, metri
+        double az = 0.0, dentro = 0.0, r = 0.0;   // gradi dal nord; distanze al suolo, metri
         bool notch = false, mascherato = false;
     };
     std::vector<RaggioBolla> bolla(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, int raggi,
                                    double pd = 0.5) const;
+    // un raggio solo, il k-esimo di `raggi`: in quota costa, e chi disegna può distribuirli su più fotogrammi
+    RaggioBolla raggio_bolla(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, int k, int raggi,
+                             double pd = 0.5) const;
 
     // Visibilità geometrica: orizzonte 4/3 e terreno lungo il raggio (dossier 06 §2.1–2.2)
     static bool linea_di_vista(const Terreno& t, double xa, double ya, double za, double xb, double yb, double zb);

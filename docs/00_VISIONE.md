@@ -555,7 +555,8 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Nastro dei comandi finali, un file `.prz` piccolo con le impronte ogni 10 s, verifica all'apertura; si rigioca tutto, gli stati non si salvano.
    - Vista divina: fasci che girano, bolle di scoperta con la fisica del radar (lobi, notch, terreno), lobi della firma, probabilità cumulata per radar.
    - Linea temporale con eventi e strisce dei radar, salti, velocità da ¼ a 16, cockpit e vista esterna nel replay, ripresa del volo da un istante.
-   - 84 prove. Manuale: capitolo 15 nuovo, capitoli 6, 7, 12, appendice A, glossario.
+   - 86 prove. Manuale: capitolo 15 nuovo, capitoli 6, 7, 12, appendice A, glossario.
+   - Versione 0.8.1: la bolla rispetta i limiti di elevazione del radar, sopra e sotto di lui.
    - Prossimo nodo (proposta): resta da decidere sui limiti della torretta; poi il canale IR o una seconda missione, per stringere la slice.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori

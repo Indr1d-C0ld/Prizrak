@@ -284,9 +284,30 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
 
 std::vector<Radar::RaggioBolla> Radar::bolla(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, int raggi,
                                              double pd) const {
-    std::vector<RaggioBolla> out(static_cast<std::size_t>(raggi));
+    std::vector<RaggioBolla> out;
+    out.reserve(static_cast<std::size_t>(raggi));
+    for (int k = 0; k < raggi; ++k) out.push_back(raggio_bolla(b, firma, terreno, k, raggi, pd));
+    return out;
+}
+
+Radar::RaggioBolla Radar::raggio_bolla(const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, int k, int raggi,
+                                       double pd) const {
+    RaggioBolla q;
+    q.az = 360.0 * k / raggi;
     const double snr_soglia = snr_richiesto_sw1(pd, d_.pfa);
     BersaglioRadar c = b;
+    // l'elevazione dipende solo dalla distanza: sopra il radar scende allontanandosi, sotto il radar sale verso lo zero
+    const double dz_b = b.z - z_;
+    double el_dentro = 0.0, el_fuori = 1e12;
+    if (dz_b > 0.0) {
+        if (d_.el_max < 0.0) return q;
+        if (d_.el_max > 0.0 && d_.el_max < 90.0) el_dentro = dz_b / std::tan(d_.el_max * GRADI);
+        if (d_.el_min > 0.0) el_fuori = dz_b / std::tan(d_.el_min * GRADI);
+    } else if (dz_b < 0.0) {
+        if (d_.el_min > 0.0) return q;
+        if (d_.el_min < 0.0 && d_.el_min > -90.0) el_dentro = -dz_b / std::tan(-d_.el_min * GRADI);
+        if (d_.el_max < 0.0) el_fuori = -dz_b / std::tan(-d_.el_max * GRADI);
+    }
     auto a_distanza = [&](double az, double r) {
         c.x = x_ + r * std::sin(az * GRADI);
         c.y = y_ + r * std::cos(az * GRADI);
@@ -302,50 +323,67 @@ std::vector<Radar::RaggioBolla> Radar::bolla(const BersaglioRadar& b, const Firm
         const double sigma = firma.sigma(d_.f_ghz, std::atan2(by, bx) / GRADI, std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI, c.configurazioni);
         return k_r_ * sigma / (r * r * r * r);
     };
-    for (int k = 0; k < raggi; ++k) {
-        RaggioBolla& q = out[static_cast<std::size_t>(k)];
-        q.az = 360.0 * k / raggi;
-        if (d_.tipo == TipoRadar::settore && std::abs(std::remainder(q.az - prua_settore_, 360.0)) > d_.settore_deg / 2) continue;
-        // il notch dipende dalla direzione, quasi non dalla distanza: si guarda a 20 km
-        a_distanza(q.az, 20000.0);
-        {
-            const double dx = c.x - x_, dy = c.y - y_, dz = c.z - z_;
-            const double r = std::sqrt(dx * dx + dy * dy + dz * dz);
-            const double vr = (c.vx * dx + c.vy * dy + c.vz * dz) / r;
-            if (d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min) {
-                q.notch = true;
-                continue;
-            }
-        }
-        // la distanza a cui la SNR scende alla soglia: la si raddoppia finché non la si passa, poi per bisezione
-        double lo = 500.0, hi = 2000.0;
-        for (a_distanza(q.az, hi); hi < 800000.0 && snr() > snr_soglia; a_distanza(q.az, hi)) lo = hi, hi *= 2.0;
-        a_distanza(q.az, lo);
-        if (snr() < snr_soglia) continue;
-        for (int i = 0; i < 9; ++i) {
-            const double m = 0.5 * (lo + hi);
-            a_distanza(q.az, m);
-            (snr() > snr_soglia ? lo : hi) = m;
-        }
-        q.r = lo;
-        // il terreno: a quota costante l'angolo verso il bersaglio scende con la distanza, quindi dal primo punto nascosto
-        // in poi è nascosto tutto; bisezione anche qui. Il cono di silenzio sopra il radar è troppo piccolo per la carta.
-        auto visibile = [&](double r) {
-            a_distanza(q.az, r);
-            const double dz = c.z - z_, dist = std::sqrt(r * r + dz * dz);
-            return std::asin(dz / dist) / GRADI >= d_.el_min && linea_di_vista(terreno, x_, y_, z_, c.x, c.y, c.z);
-        };
-        if (!visibile(q.r)) {
-            q.mascherato = true;
-            double vis = 0.0, nas = q.r;
-            for (int i = 0; i < 8; ++i) {
-                const double m = 0.5 * (vis + nas);
-                (visibile(m) ? vis : nas) = m;
-            }
-            q.r = vis;
+    if (d_.tipo == TipoRadar::settore && std::abs(std::remainder(q.az - prua_settore_, 360.0)) > d_.settore_deg / 2) return q;
+    // il notch dipende dalla direzione, quasi non dalla distanza: si guarda a 20 km
+    a_distanza(q.az, 20000.0);
+    {
+        const double dx = c.x - x_, dy = c.y - y_, dz = c.z - z_;
+        const double r = std::sqrt(dx * dx + dy * dy + dz * dz);
+        const double vr = (c.vx * dx + c.vy * dy + c.vz * dz) / r;
+        if (d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min) {
+            q.notch = true;
+            return q;
         }
     }
-    return out;
+    // la distanza a cui la SNR scende alla soglia: la si raddoppia finché non la si passa, poi per bisezione
+    double lo = 500.0, hi = 2000.0;
+    for (a_distanza(q.az, hi); hi < 800000.0 && snr() > snr_soglia; a_distanza(q.az, hi)) lo = hi, hi *= 2.0;
+    a_distanza(q.az, lo);
+    if (snr() < snr_soglia) return q;
+    for (int i = 0; i < 9; ++i) {
+        const double m = 0.5 * (lo + hi);
+        a_distanza(q.az, m);
+        (snr() > snr_soglia ? lo : hi) = m;
+    }
+    // i limiti di elevazione tagliano un intervallo di distanze, uguale in tutte le direzioni (la quota è costante)
+    const double r_soglia = lo;
+    const double r0 = std::max(el_dentro, 1.0), r1 = std::min(r_soglia, el_fuori);
+    if (r1 <= r0) return q;
+    // il terreno: se il bersaglio è sopra il radar, dal primo punto nascosto in poi è nascosto tutto; se è sotto (un radar
+    // su un crinale) può essere nascosto da vicino e visibile da lontano. Si campiona, poi si raffinano i due bordi
+    const auto visibile = [&](double r) {
+        a_distanza(q.az, r);
+        return linea_di_vista(terreno, x_, y_, z_, c.x, c.y, c.z);
+    };
+    constexpr int CAMPIONI = 12;
+    const auto campione = [&](int i) { return r0 + (r1 - r0) * i / CAMPIONI; };
+    int primo = 0;
+    while (primo <= CAMPIONI && !visibile(campione(primo))) ++primo;
+    if (primo > CAMPIONI) {
+        q.mascherato = true;
+        return q;
+    }
+    int ultimo = primo;
+    while (ultimo < CAMPIONI && visibile(campione(ultimo + 1))) ++ultimo;
+    double dentro = campione(primo), fuori = campione(ultimo);
+    if (primo > 0) {
+        double nas = campione(primo - 1);
+        for (int i = 0; i < 5; ++i) {
+            const double m = 0.5 * (nas + dentro);
+            (visibile(m) ? dentro : nas) = m;
+        }
+    }
+    if (ultimo < CAMPIONI) {
+        double nas = campione(ultimo + 1);
+        for (int i = 0; i < 6; ++i) {
+            const double m = 0.5 * (fuori + nas);
+            (visibile(m) ? fuori : nas) = m;
+        }
+        q.mascherato = true;
+    }
+    q.dentro = dentro;
+    q.r = fuori;
+    return q;
 }
 
 void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme) {

@@ -20,6 +20,7 @@
 //   prizrak --segui ...                        con la precedente: la carta segue il Prizrak
 //   prizrak --versione                         scrive la versione ed esce
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <exception>
@@ -194,11 +195,19 @@ int istantanea_replay(const std::string& dati, const std::string& file, const st
     salva(r, file, "ISTANTANEA DEL REPLAY");
     std::printf("nastro v%s, %u passi, %zu cambi; analisi %.0f ms; %zu eventi; %s\n", r.nastro().testa.versione.c_str(), r.nastro().passi(),
                 r.nastro().cambi(), ms_analisi, r.eventi().size(), r.divergenza() ? "DIVERGE" : "fedele");
-    // il disegno, con le bolle che si rifanno una a turno
+    // il disegno mentre il nastro corre, con le bolle che si rifanno a turno
+    r.pausa(false);
     Tela t;
-    const auto t1 = std::chrono::steady_clock::now();
-    for (int i = 0; i < 60; ++i) r.disegna(t, 1.0, {});
-    std::printf("disegno medio su 60 fotogrammi: %.1f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count() / 60.0);
+    double totale = 0.0, peggiore = 0.0;
+    for (int i = 0; i < 60; ++i) {
+        r.passo({}, 1.0 / 60.0);
+        const auto t1 = std::chrono::steady_clock::now();
+        r.disegna(t, 1.0, {});
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count();
+        totale += ms;
+        peggiore = std::max(peggiore, ms);
+    }
+    std::printf("disegno su 60 fotogrammi: medio %.1f ms, peggiore %.1f ms\n", totale / 60.0, peggiore);
     return 0;
 }
 

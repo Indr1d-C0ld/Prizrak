@@ -2,7 +2,7 @@
 
 *Stato: nel gioco il nastro dei comandi, il file, la vista divina con fasci, bolle di scoperta e lobi della firma, la linea
 temporale, velocità e salti, il cockpit e la vista esterna nel replay, la ripresa del volo da un istante (nodo 8 del motore,
-versione 0.8.0, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita.
+versione 0.8.1, 4/11/2026); concept il resto: camera libera, camere sui mezzi, segnalibri, statistiche, codice partita.
 Riferimenti: visione §5.4 e §10.4, concept 02 §4.5, dossier 06.*
 
 Il replay è il modo per capire perché vi hanno visti, o perché non vi hanno visti. Non è un filmato: è **lo stesso volo
@@ -48,11 +48,13 @@ contorno sì, fuori no. Non è un cerchio, e la sua forma è la lezione:
   radiale scende sotto la soglia del filtro e il radar non vi vede;
 - **i lembi tagliati netti** sono il terreno: dietro il crinale, a quella quota, siete nascosti. Scendendo, la bolla si
   ritira dietro le colline; salendo, si apre di colpo;
+- **il buco attorno al radar** sono i suoi limiti di elevazione. Sopra di lui c'è il cono di silenzio: a 4 km di quota un radar che guarda fino a 30° non vi vede entro 7 km. Se volate più bassi di lui, su un crinale, il limite basso apre un buco ancora più largo: un radar a 950 m che scende di 1° non vede un aereo a 550 m entro 23 km. Lì il pannello dice NASCOSTO;
 - **il settore**, per i radar che non girano a 360°.
 
 Il radar scelto ha la bolla piena, a retino; gli altri solo il contorno, rosso se hanno la vostra traccia. Si sceglie con `M`, o
 con un clic sul radar, sulla carta o nel pannello. La bolla usa la stessa fisica del passaggio vero (capitolo 6): viene dagli
-stessi numeri, non è un disegno a parte. Non tiene conto del piccolo cono di silenzio sopra il radar.
+stessi numeri, non è un disegno a parte. Per ogni direzione mostra il primo tratto visibile, andando dal radar verso fuori: se oltre
+un crinale ce n'è un altro, sulla carta non compare, e nemmeno una fessura più stretta dei 5° fra una direzione e l'altra.
 
 **I lobi** mostrano la σ come la vede il radar scelto, nella sua banda e dalla sua elevazione: scala logaritmica, da 0,01 m² vicino
 al centro a circa 40 m² sul bordo. La tacca ambra indica la direzione di quel radar. Se la tacca cade su una punta, in quel momento

@@ -123,16 +123,26 @@ void ScenaReplay::aggiorna_bolle() {
         bolle_vecchie_ = true;
     }
     const BersaglioRadar b = v.bersaglio();
-    const auto rifai = [&](std::size_t i) {
-        const Radar& rd = *d->radar()[i];
-        if (rd.acceso()) bolle_[i] = rd.bolla(b, v.firma(), v.terreno(), RAGGI);
-        else bolle_[i].clear();
-    };
     if (bolle_vecchie_) {
-        for (std::size_t i = 0; i < n; ++i) rifai(i);
+        for (std::size_t i = 0; i < n; ++i) {
+            const Radar& rd = *d->radar()[i];
+            if (rd.acceso()) bolle_[i] = rd.bolla(b, v.firma(), v.terreno(), RAGGI);
+            else bolle_[i].clear();
+        }
         bolle_vecchie_ = false;
-    } else if (n > 0) {
-        rifai(prossima_bolla_ % n);
+        return;
+    }
+    // cambiano piano, e in quota costano: pochi raggi a fotogramma, a turno, così nessun fotogramma paga un radar intero;
+    // ferma la simulazione, ferme le bolle
+    if (pausa_ || n == 0) return;
+    constexpr int RAGGI_A_FOTOGRAMMA = 16;
+    for (int k = 0; k < RAGGI_A_FOTOGRAMMA; ++k) {
+        const std::size_t i = prossima_bolla_ / RAGGI % n;
+        const int raggio = static_cast<int>(prossima_bolla_ % RAGGI);
+        const Radar& rd = *d->radar()[i];
+        if (!rd.acceso()) bolle_[i].clear();
+        else if (bolle_[i].size() != RAGGI) bolle_[i] = rd.bolla(b, v.firma(), v.terreno(), RAGGI);
+        else bolle_[i][static_cast<std::size_t>(raggio)] = rd.raggio_bolla(b, v.firma(), v.terreno(), raggio, RAGGI);
         ++prossima_bolla_;
     }
 }
@@ -149,21 +159,35 @@ void ScenaReplay::disegna_bolle(Tela& t) {
             if (bo.empty()) continue;
             const bool scelto = static_cast<int>(i) == scelto_, traccia = rd.traccia(1);
             if (passata == 0 && !scelto) continue;
-            int cx, cy;
-            a_schermo(rd.x(), rd.y(), cx, cy);
             const std::uint8_t colore = passata == 0 ? (traccia ? ROSSO_CUPO : static_cast<std::uint8_t>(blocco::AMBRA + 2))
                                                      : (traccia ? ROSSO : scelto ? BOLLA : BOLLA_TENUE);
-            int qx = 0, qy = 0;
-            const auto punta = [&](const Radar::RaggioBolla& q, int& px, int& py) {
-                a_schermo(rd.x() + q.r * std::sin(q.az * G), rd.y() + q.r * std::cos(q.az * G), px, py);
+            const auto punto = [&](const Radar::RaggioBolla& q, double r, int& px, int& py) {
+                a_schermo(rd.x() + r * std::sin(q.az * G), rd.y() + r * std::cos(q.az * G), px, py);
             };
-            punta(bo.back(), qx, qy);
-            for (const auto& q : bo) {
-                int px, py;
-                punta(q, px, py);
-                if (passata == 0) retino(t, cx, cy, qx, qy, px, py, colore);
-                else t.linea(qx, qy, px, py, colore);
-                qx = px, qy = py;
+            // ogni raggio è un tratto da «dentro» a «fuori»: tra due raggi pieni un settore di corona, con i due archi; dove il
+            // vicino è vuoto (notch, settore, terreno) il bordo si chiude lungo il raggio
+            for (std::size_t k = 0; k < bo.size(); ++k) {
+                const auto& q0 = bo[k];
+                const auto& q1 = bo[(k + 1) % bo.size()];
+                const bool p0 = q0.r > 0.0, p1 = q1.r > 0.0;
+                if (!p0 && !p1) continue;
+                int ax0, ay0, ax1, ay1, bx0, by0, bx1, by1;
+                punto(q0, q0.dentro, ax0, ay0);
+                punto(q0, q0.r, ax1, ay1);
+                punto(q1, q1.dentro, bx0, by0);
+                punto(q1, q1.r, bx1, by1);
+                if (p0 && p1) {
+                    if (passata == 0) {
+                        retino(t, ax0, ay0, ax1, ay1, bx1, by1, colore);
+                        retino(t, ax0, ay0, bx1, by1, bx0, by0, colore);
+                    } else {
+                        t.linea(ax1, ay1, bx1, by1, colore);
+                        t.linea(ax0, ay0, bx0, by0, colore);
+                    }
+                } else if (passata == 1) {
+                    if (p0) t.linea(ax0, ay0, ax1, ay1, colore);
+                    else t.linea(bx0, by0, bx1, by1, colore);
+                }
             }
         }
 }
