@@ -144,7 +144,9 @@ void VoloProva::riparti() {
     guidate_.clear();
     t_ultimo_impatto_ = -1e9;
     prossimo_ = 0;
-    rotta_diritta_ = false;
+    rotta_diritta_ = rotta_abbandona_ = false;
+    rotta_rientro_ = 0;
+    rotta_rientro_id_ = -1;
     armamento_ = true;
     registrazione_ = {};
     laser_auto_ = laser_da_auto_ = false;
@@ -169,7 +171,9 @@ void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
         if (rotta_[i].id == 0) rotta_[i].id = static_cast<int>(i) + 1;
     raggio_punto_ = raggio_m;
     prossimo_ = 0;
-    rotta_diritta_ = false;
+    rotta_diritta_ = rotta_abbandona_ = false;
+    rotta_rientro_ = 0;
+    rotta_rientro_id_ = -1;
     armamento_ = true;
     selezionato_ = -1;
     passati_.assign(rotta_.size(), -1.0);
@@ -214,7 +218,8 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         chiudi_baie_tra_ = -1.0;
     }
     baie_moto_ = std::max(0.0, baie_moto_ - dt);
-    if (chiudi_baie_tra_ >= 0.0 && (chiudi_baie_tra_ -= dt) < 0.0 && baie_aperte_ && baie_moto_ <= 0.0) {
+    // il secondo si conta dallo sgancio: mentre le baie si aprono la bomba non è ancora partita
+    if (chiudi_baie_tra_ >= 0.0 && !sgancio_chiesto_ && (chiudi_baie_tra_ -= dt) < 0.0 && baie_aperte_ && baie_moto_ <= 0.0) {
         baie_aperte_ = false;
         baie_moto_ = BAIE_S;
     }
@@ -858,7 +863,7 @@ void VoloProva::disegna_fondo_carta() {
     fondo_carta_.resize(static_cast<std::size_t>(r.w) * r.h);
     static constexpr double CURVE_M[VistaCarta::LIVELLO_MAX + 1] = {200.0, 100.0, 50.0, 20.0};
     const double passo = CURVE_M[carta_.livello()];
-    const double xo = terreno_.ovest(), yn = terreno_.nord(), lato = terreno_.lato();
+    const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     // una riga di quote in più e un pixel in più a destra, per le curve
     std::vector<int> quote(static_cast<std::size_t>(r.w + 1) * (r.h + 1));
     for (int py = 0; py <= r.h; ++py)

@@ -246,6 +246,87 @@ TEST_CASE("carta del briefing: si apre sulla missione, ha zoom e spostamento, e 
     CHECK(m.vista_briefing().livello() == inizio.livello());
 }
 
+// Un piano accettato dal gioco, col SAU in ROTTA, a nord-ovest, lontano dalla difesa: quanto si è arrivati vicini al limite, e come è finita
+struct VoloPiano {
+    double al_limite = 1e9;
+    int prossimo = 0;
+    ModoSau modo = ModoSau::rotta;
+    bool avviso = false;
+};
+VoloPiano vola_piano(const std::vector<std::array<double, 2>>& punti, double x0, double y0, double prua, double manetta) {
+    VoloProva v(DATI);
+    const Terreno& t = v.terreno();
+    double xa, ya, xb, yb;
+    t.metri(t.lat_c(), t.lon_c(), xa, ya);
+    t.metri(t.lat_c() + 1.0, t.lon_c() + 1.0, xb, yb);
+    v.imposta_partenza(t.lat_c() + (y0 - ya) / (yb - ya), t.lon_c() + (x0 - xa) / (xb - xa), 1500.0, prua);
+    std::vector<VoloProva::Punto> r;
+    int id = 1;
+    for (const auto& p : punti) r.push_back({"P" + std::to_string(id), p[0], p[1], -1.0, id}), ++id;
+    v.imposta_rotta(r, 2000.0);
+    v.comando_rotta();
+    VoloPiano e;
+    ComandiBanco c;
+    if (manetta > 0.0) c.volo.manetta_analogica = true, c.volo.manetta = manetta;
+    for (int i = 0; i < 700 * 60 && v.prossimo_punto() < static_cast<int>(r.size()) && v.aereo().modo_sau() == ModoSau::rotta; ++i) {
+        v.passo(c, DT);
+        e.al_limite = std::min(e.al_limite, v.distanza_limite());
+    }
+    e.prossimo = v.prossimo_punto();
+    e.modo = v.aereo().modo_sau();
+    for (const auto& n : v.registro()) e.avviso = e.avviso || n.testo.find("TROPPO VICINO AL LIMITE") != std::string::npos;
+    return e;
+}
+
+TEST_CASE("SAU: un piano accettato non porta oltre il limite, e i punti si prendono tutti") {
+    VoloProva v0(DATI);
+    const double o = v0.terreno().ovest(), n = v0.terreno().nord();
+    // verso il bordo ovest: quanto dentro i dati, e dove sta il punto dopo. Prima di questa correzione, dritti per i punti stretti, si usciva fino a 10,8 km oltre i dati
+    struct Caso {
+        double dentro, lato;
+    };
+    for (const Caso& k : {Caso{2000.0, 3000.0}, Caso{2000.0, 8000.0}, Caso{5000.0, 3000.0}, Caso{9000.0, 3000.0}}) {
+        CAPTURE(k.dentro);
+        CAPTURE(k.lato);
+        const double px = o + k.dentro;
+        const VoloPiano e = vola_piano({{px, 10000.0}, {px, 10000.0 + k.lato}, {px + 30000.0, 10000.0 + k.lato}}, px + 25000.0, 10000.0, 270.0, 0.0);
+        MESSAGE("a ", k.dentro, " m dal bordo: al limite ", e.al_limite, " m");
+        CHECK(e.al_limite > 0.0);
+        CHECK(e.prossimo == 3);
+    }
+    // nell'angolo: la virata verso il centro passa per la perpendicolare a un lato. Prima di contarla si usciva di 13 km
+    const VoloPiano a = vola_piano({{o + 12000.0, n - 12000.0}, {o + 2000.0, n - 2000.0}, {o + 9000.0, n - 3000.0}, {o + 30000.0, n - 30000.0}}, o + 40000.0, n - 40000.0, 315.0, 0.0);
+    MESSAGE("nell'angolo: al limite ", a.al_limite, " m");
+    CHECK(a.al_limite > 0.0);
+    CHECK(a.prossimo == 4);
+}
+
+TEST_CASE("SAU: troppo veloce per un punto vicino al limite, lo dice, passa in quota e non esce") {
+    VoloProva v0(DATI);
+    const double px = v0.terreno().ovest() + 2000.0;
+    const VoloPiano e = vola_piano({{px, 10000.0}, {px, 13000.0}}, px + 25000.0, 10000.0, 270.0, 1.0);   // a manetta piena, 330 m/s: il raggio di virata è di 13 km
+    MESSAGE("a manetta piena: al limite ", e.al_limite, " m");
+    CHECK(e.al_limite > 0.0);
+    CHECK(e.modo == ModoSau::quota);
+    CHECK(e.avviso);
+    CHECK(e.prossimo == 0);
+}
+
+TEST_CASE("oltre il bordo: il suolo dello schianto è quello disegnato, volando bassi sul piano non si cade") {
+    VoloProva v(DATI);
+    const Terreno& t = v.terreno();
+    const double x = t.est() + 8000.0;
+    v.aereo_prova().inizia(x, 0.0, t.quota_oltre() + 150.0, 0.0, 236.0, 4650.0);
+    ComandiBanco c;
+    c.volo.quota = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 30 * 60; ++i) v.passo({}, DT);
+    CHECK_FALSE(v.schiantato());
+    const auto& s = v.aereo().stato();
+    CHECK(t.quota(s.x, s.y) == doctest::Approx(t.quota_oltre()).epsilon(1e-4));
+    CHECK(s.z - t.quota(s.x, s.y) == doctest::Approx(150.0).epsilon(0.1));
+}
+
 TEST_CASE("limite della zona: a 10 km lo dicono registro, Ekran e spia; un guasto vale di più; niente punti sul bordo") {
     VoloProva v(DATI);
     v.imposta_partenza(50.6, 9.9, 1500.0, 90.0);   // al centro del teatro

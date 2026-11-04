@@ -162,6 +162,9 @@ public:
     // (il punto 3 dell'ordine è a 9 km dal bordo, e il pilota di prova, virando, ne esce di 1 km). Metri fino al limite, negativi se oltre.
     // L'avviso è a 10 km dal limite; un punto di rotta deve stare almeno 2 km dentro i dati
     static constexpr double LIMITE_OLTRE_DATI_M = 5000.0, LIMITE_AVVISO_M = 10000.0, LIMITE_PUNTO_M = LIMITE_OLTRE_DATI_M + 2000.0;
+    // Il SAU in ROTTA non passa il limite: quanto si percorre entrando in virata e quanto margine resta; poi verso il centro, entro questi gradi e con questo
+    // spazio oltre il raggio di virata
+    static constexpr double RIENTRO_ENTRATA_M = 1500.0, RIENTRO_MARGINE_M = 500.0, RIENTRO_PRUA_DEG = 15.0, RIENTRO_SPAZIO_M = 3000.0;
     double distanza_limite(double x, double y) const;
     double distanza_limite() const { return distanza_limite(aereo_.stato().x, aereo_.stato().y); }
     bool limite_vicino() const { return limite_vicino_; }
@@ -280,7 +283,9 @@ private:
     void ricalcola_tempi(int da);
     int inserisci_punto(int i, double x, double y);
     void aggiorna_rotta_sau();                      // il SAU verso il prossimo punto; finiti i punti, quota e ali livellate
+    double raggio_virata_sau() const;               // alla velocità di adesso, con l'inclinazione del modo ROTTA
     bool punto_dentro_virata(const Punto& p, double margine) const;   // il cerchio di virata non lo prende
+    int verso_rientro() const;                      // 0: c'è spazio; altrimenti da che parte virare ora per restare dentro il limite: +1 a destra, −1 a sinistra
     void zoom_carta_piano(int verso);
     void trascina_carta_piano(int dx, int dy);
     int pixel_per_griglia() const;                  // quanti pixel dello schermo vale uno della griglia: 1, 2 nella finestra, 4 a pieno schermo
@@ -373,6 +378,9 @@ private:
     std::vector<Punto> rotta_;
     int prossimo_ = 0;
     bool rotta_diritta_ = false;                    // SAU in ROTTA: dritti per allontanarsi da un punto troppo stretto
+    int rotta_rientro_ = 0;                         // SAU in ROTTA: verso il centro del teatro, per non passare il limite della zona; da che parte vira
+    bool rotta_abbandona_ = false;                  // e, finito il rientro, in quota: il punto da qui non si prende
+    int rotta_rientro_id_ = -1;                     // il punto per cui si è già rientrati
     int selezionato_ = -1;               // il punto scelto sulla pagina PIAN o sulla carta
     bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
     VistaCarta carta_;

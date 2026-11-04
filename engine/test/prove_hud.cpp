@@ -4,6 +4,7 @@
 
 #include "doctest.h"
 #include "grafica/tela.hpp"
+#include "nucleo/armi.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -111,6 +112,55 @@ SganciVero sgancia(double quota, double scarto, double lato, bool raffreddamento
     REQUIRE(v.kab_rimaste() == 1);
     for (int i = 0; i < 90 * 60 && v.impatti().empty(); ++i) {
         c = {};
+        c.baie = i == 60;
+        v.passo(c, DT);
+    }
+    REQUIRE(v.impatti().size() == 1);
+    e.dal_punto = std::hypot(v.impatti()[0][0] - PUNTO_X, v.impatti()[0][1] - PUNTO_Y);
+    return e;
+}
+
+// lo stesso sgancio a una velocità tenuta con la manetta, da 2000 m sopra il punto. Restituisce anche la velocità al suolo allo sgancio
+struct SganciLento : SganciVero {
+    double v_suolo;
+};
+SganciLento sgancia_lento(double velocita, double scarto) {
+    VoloProva v(DATI);
+    const double zp = v.terreno().quota(PUNTO_X, PUNTO_Y);
+    v.aereo_prova().inizia(PUNTO_X - 14000.0, PUNTO_Y, zp + 2000.0, 90.0, velocita, 4650.0);
+    const double manetta = v.aereo().manetta_equilibrio();
+    auto base = [&] {
+        ComandiBanco b;
+        b.volo.manetta_analogica = true;
+        b.volo.manetta = manetta;
+        return b;
+    };
+    ComandiBanco c = base();
+    c.volo.quota = true;
+    c.torretta = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo(base(), DT);
+    REQUIRE(v.torretta_fuori());
+    v.punta_torretta_su(PUNTO_X, PUNTO_Y, zp);
+    SganciLento e{};
+    bool baie = false;
+    for (int i = 0; i < 120 * 60 && v.kab_rimaste() == 2; ++i) {
+        c = base();
+        const auto sc = v.scarto_sgancio();
+        const auto& s = v.aereo().stato();
+        const auto m = v.aereo().verso_mondo({s.u, s.v, s.w});
+        const double vh = std::hypot(m[0], m[1]);
+        if (sc && !baie && *sc + BAIE_ANTICIPO_S * vh >= scarto) c.baie = baie = true;
+        if (sc && v.baie_aperte() && *sc >= scarto) {
+            e.hud = v.situazione_attacco().sgancio;
+            e.v_suolo = vh;
+            c.laser = c.sgancio = true;
+        }
+        v.passo(c, DT);
+    }
+    REQUIRE(v.kab_rimaste() == 1);
+    for (int i = 0; i < 90 * 60 && v.impatti().empty(); ++i) {
+        c = base();
         c.baie = i == 60;
         v.passo(c, DT);
     }
@@ -290,6 +340,25 @@ TEST_CASE("HUD: col laser in raffreddamento vale solo la caduta libera, ±50 m")
     MESSAGE("in raffreddamento, da 2000 m, 500 corto: a ", fuori.dal_punto, " m dal punto");
     CHECK(fuori.hud == Sgancio::attendi);
     CHECK(fuori.dal_punto > 400.0);
+}
+
+TEST_CASE("HUD: più piano la finestra si stringe, e il consenso resta vero") {
+    using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
+    const DatiArma kab = DatiArma::carica(DATI + "/armi/kab500l.toml");
+    const auto piena = kab.finestra.limiti(20.0, 222.0), meta = kab.finestra.limiti(20.0, 111.0), veloce = kab.finestra.limiti(20.0, 320.0);
+    CHECK(piena.corto == doctest::Approx(-2750.0));
+    CHECK(meta.corto == doctest::Approx(-2750.0 / 8.0));
+    CHECK(meta.lungo == doctest::Approx(1000.0 / 4.0));
+    CHECK(meta.laterale == doctest::Approx(1400.0 / 2.0));
+    CHECK(veloce.corto == doctest::Approx(piena.corto));   // più veloce non si allarga: la misura non lo dice per tutti i casi
+    // a circa 650 km/h al suolo: dentro cade sul punto; 2500 m prima, buoni alla velocità della misura, qui no, e la bomba davvero non ci arriva
+    const SganciLento dentro = sgancia_lento(205.0, -500.0), corto = sgancia_lento(205.0, -2500.0);
+    MESSAGE("a ", dentro.v_suolo * 3.6, " km/h al suolo: dentro a ", dentro.dal_punto, " m, 2500 m prima a ", corto.dal_punto, " m");
+    CHECK(dentro.v_suolo < 200.0);
+    CHECK(dentro.hud == Sgancio::pronto);
+    CHECK(dentro.dal_punto < 5.0);
+    CHECK(corto.hud == Sgancio::attendi);
+    CHECK(corto.dal_punto > 100.0);
 }
 
 TEST_CASE("HUD: fuori dalle quote della KAB non si dà un conto alla rovescia") {

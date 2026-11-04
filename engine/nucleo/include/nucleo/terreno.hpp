@@ -15,7 +15,10 @@ enum class Suolo : std::uint8_t {
 
 class Terreno {
 public:
-    static Terreno carica(const std::string& cartella);   // quote.ter e suolo.ter; lancia std::runtime_error
+    // Attorno ai dati, MARGINE_CELLE di griglia in più: una rampa di campi dalla quota del bordo a un piano alla quota media del bordo, che continua
+    // oltre (quota() bloccata all'ultima cella). Così il suolo che si vede è quello che si tocca. Un multiplo di 32, i blocchi della resa non si spostano
+    static constexpr int MARGINE_CELLE = 64;
+    static Terreno carica(const std::string& cartella, int margine = MARGINE_CELLE);   // quote.ter e suolo.ter; lancia std::runtime_error
     static Terreno procedurale(int lato_celle = 513, double lato_m = 90.0, std::uint64_t seme = 1986);
     static Terreno piatto(int lato_celle, double lato_m, double quota);   // per le prove
 
@@ -32,11 +35,12 @@ public:
     double quota(double x, double y) const;   // bilineare, bloccata ai bordi
     double quota_minima() const { return zmin_; }
     double quota_massima() const { return zmax_; }
-    // I bordi della griglia, in metri: la zona in cui ci sono i dati
-    double ovest() const { return x0_ - lato_ / 2.0; }
-    double est() const { return x0_ + (colonne_ - 0.5) * lato_; }
-    double nord() const { return y0_ + lato_ / 2.0; }
-    double sud() const { return y0_ - (righe_ - 0.5) * lato_; }
+    // I bordi della zona in cui ci sono i dati, in metri: la griglia va oltre, del margine
+    double ovest() const { return x0_ + (margine_ - 0.5) * lato_; }
+    double est() const { return x0_ + (colonne_ - margine_ - 0.5) * lato_; }
+    double nord() const { return y0_ - (margine_ - 0.5) * lato_; }
+    double sud() const { return y0_ - (righe_ - margine_ - 0.5) * lato_; }
+    double quota_oltre() const { return quota_oltre_; }   // quella del piano
     // Dal geografico al piano locale (equirettangolare attorno al centro)
     void metri(double lat, double lon, double& x, double& y) const;
     const std::string& origine() const { return origine_; }
@@ -44,8 +48,10 @@ public:
 private:
     std::size_t indice(int c, int r) const { return static_cast<std::size_t>(r) * colonne_ + c; }
     void calcola_estremi();
+    void allarga(int margine);
 
-    int colonne_ = 0, righe_ = 0;
+    int colonne_ = 0, righe_ = 0, margine_ = 0;
+    double quota_oltre_ = 0.0;
     double lato_ = 90.0, lat_c_ = 50.6, lon_c_ = 9.9, x0_ = 0.0, y0_ = 0.0;
     double zmin_ = 0.0, zmax_ = 0.0;
     std::vector<float> quote_;

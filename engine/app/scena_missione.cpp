@@ -392,7 +392,7 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
     const double curve = curve_lavoro_m(v);
     auto mondo = [&](double px, double py, double& x, double& y) { v.mondo(px, py, x, y); };
     auto carta = [&](double x, double y, int& px, int& py) { v.schermo(x, y, px, py); };
-    const double x0 = ter.ovest(), y0 = ter.nord();
+    const double x0 = ter.x(0) - ter.lato() / 2.0, y0 = ter.y(0) + ter.lato() / 2.0;
     auto suolo = [&](double x, double y) {
         const int c = std::clamp(static_cast<int>((x - x0) / ter.lato()), 0, ter.colonne() - 1), rr = std::clamp(static_cast<int>((y0 - y) / ter.lato()), 0, ter.righe() - 1);
         return static_cast<int>(ter.suolo_cella(c, rr));

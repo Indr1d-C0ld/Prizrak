@@ -126,8 +126,8 @@ void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo&
 }
 
 void ResaTerreno::disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& v) const {
-    // Oltre la griglia non ci sono dati: un piano di campi alla quota media del bordo, con la stessa luce e la stessa foschia, così l'orizzonte
-    // non finisce nel vuoto. Solo dove il terreno non ha scritto niente e la foschia non ha già coperto tutto: altrove l'immagine non cambia.
+    // Oltre la griglia: un piano di campi alla quota dell'ultimo giro di celle, con la stessa luce e la stessa foschia, così l'orizzonte non finisce nel
+    // vuoto. È lo stesso suolo di Terreno::quota. Solo dove il terreno non ha scritto niente e la foschia non ha già coperto tutto: altrove l'immagine non cambia.
     const double h = cam.pos().z - quota_bordo_;
     if (h <= 1.0) return;
     const double f = cam.focale();

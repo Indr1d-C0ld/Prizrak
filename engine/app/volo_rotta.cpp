@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 #include "volo_prova.hpp"
 
@@ -286,6 +287,9 @@ void VoloProva::comando_rotta() {
         return;
     }
     const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    rotta_abbandona_ = false;
+    rotta_rientro_ = 0;
+    rotta_rientro_id_ = -1;
     aereo_.sau_rotta(p.x, p.y);
     annota("SAU ROTTA VERSO " + p.nome);
 }
@@ -300,6 +304,37 @@ void VoloProva::aggiorna_rotta_sau() {
         return;
     }
     const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    // Il limite della zona viene prima del punto: il SAU si gira verso il centro del teatro, dalla parte scelta da verso_rientro, e ci va finché non ha spazio
+    // per tornare indietro. Se per lo stesso punto torna qui una seconda volta, a questa velocità il punto non si prende: finito il rientro lo dice e passa in quota
+    if (rotta_rientro_ == 0) {
+        rotta_rientro_ = verso_rientro();
+        if (rotta_rientro_ != 0) {
+            rotta_abbandona_ = rotta_rientro_id_ == p.id;
+            rotta_rientro_id_ = p.id;
+            annota("SAU: LIMITE DELLA ZONA, RIENTRO");
+        }
+    }
+    if (rotta_rientro_ != 0) {
+        const auto& st = aereo_.stato();
+        const double xc = (terreno_.ovest() + terreno_.est()) / 2.0, yc = (terreno_.sud() + terreno_.nord()) / 2.0;
+        const double errore = std::remainder(std::atan2(xc - st.x, yc - st.y) * 180.0 / std::numbers::pi - aereo_.prua(), 360.0);
+        if (std::abs(errore) > RIENTRO_PRUA_DEG) {
+            // virando dalla parte scelta, anche se verso il centro l'altra fosse più corta
+            const double a = (aereo_.prua() + rotta_rientro_ * 90.0) * std::numbers::pi / 180.0;
+            aereo_.sau_rotta(st.x + std::sin(a) * 20000.0, st.y + std::cos(a) * 20000.0);
+            return;
+        }
+        aereo_.sau_rotta(xc, yc);
+        if (distanza_limite() <= raggio_virata_sau() + RIENTRO_SPAZIO_M || (!rotta_abbandona_ && punto_dentro_virata(p, 1.05))) return;
+        rotta_rientro_ = 0;
+        if (rotta_abbandona_) {
+            const double q = aereo_.quota_impostata();
+            aereo_.sau(ModoSau::quota);
+            aereo_.quota_impostata(q);
+            annota("ROTTA: " + p.nome + " TROPPO VICINO AL LIMITE: SAU IN QUOTA");
+        }
+        return;
+    }
     // un punto dentro il cerchio di virata non si prende virando: dritti, finché il punto non ne esce con un po' di margine, poi si torna.
     // Così ogni punto si sorvola davvero, anche se costa un giro
     if (rotta_diritta_) rotta_diritta_ = punto_dentro_virata(p, 1.3);
@@ -314,14 +349,45 @@ void VoloProva::aggiorna_rotta_sau() {
     aereo_.sau_rotta(p.x, p.y);
 }
 
+double VoloProva::raggio_virata_sau() const {
+    const auto& s = aereo_.stato();
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double vh = std::max(std::hypot(v[0], v[1]), 50.0);
+    return vh * vh / (9.81 * std::tan(aereo_.leggi().sau_rollio_rotta * 3.14159265358979 / 180.0));
+}
+
 bool VoloProva::punto_dentro_virata(const Punto& p, double margine) const {
     // il cerchio tangente alla rotta di adesso e passante per il punto: se è più stretto del raggio di virata, virando il punto resta dentro
     const auto& s = aereo_.stato();
     const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
     const double dx = p.x - s.x, dy = p.y - s.y, vh = std::max(std::hypot(v[0], v[1]), 50.0);
     const double di_lato = std::abs(dx * v[1] - dy * v[0]) / vh;
-    const double raggio_virata = vh * vh / (9.81 * std::tan(aereo_.leggi().sau_rollio_rotta * 3.14159265358979 / 180.0));
-    return (dx * dx + dy * dy) < 2.0 * di_lato * raggio_virata * margine;
+    return (dx * dx + dy * dy) < 2.0 * di_lato * raggio_virata_sau() * margine;
+}
+
+int VoloProva::verso_rientro() const {
+    // Le due virate a inclinazione piena da qui alla prua verso il centro del teatro: si guarda quanto ognuna si avvicina al limite, partendo un po' più avanti
+    // sulla rotta (l'entrata in virata). Finché una delle due ha margine si va avanti; quando l'ultima sta per perderlo, si vira da quella parte. Lontano dai
+    // bordi non serve contare
+    const double raggio = raggio_virata_sau();
+    if (distanza_limite() > 3.0 * raggio + RIENTRO_ENTRATA_M) return 0;
+    constexpr double G = std::numbers::pi / 180.0;
+    const auto& s = aereo_.stato();
+    const double h = aereo_.prua() * G, x0 = s.x + std::sin(h) * RIENTRO_ENTRATA_M, y0 = s.y + std::cos(h) * RIENTRO_ENTRATA_M;
+    const double xc = (terreno_.ovest() + terreno_.est()) / 2.0, yc = (terreno_.sud() + terreno_.nord()) / 2.0;
+    const double verso_centro = std::atan2(xc - x0, yc - y0);
+    auto margine = [&](int lato) {
+        const double arco = std::fmod(lato * (verso_centro - h) + 4.0 * std::numbers::pi, 2.0 * std::numbers::pi);
+        double m = distanza_limite(x0, y0);
+        for (double d = 0.0; d < arco + 5.0 * G; d += 5.0 * G) {
+            const double u = h + lato * std::min(d, arco);
+            m = std::min(m, distanza_limite(x0 + lato * raggio * (std::cos(h) - std::cos(u)), y0 + lato * raggio * (std::sin(u) - std::sin(h))));
+        }
+        return m;
+    };
+    const double destra = margine(1), sinistra = margine(-1);
+    if (std::max(destra, sinistra) > RIENTRO_MARGINE_M) return 0;
+    return destra >= sinistra ? 1 : -1;
 }
 
 }  // namespace prizrak

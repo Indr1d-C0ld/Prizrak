@@ -39,6 +39,7 @@ corto_m = [-2000.0, -2750.0]     # quanto prima del punto balistico, in metri de
 lungo_m = [1000.0, 1000.0]       # quanto dopo
 laterale_m = [750.0, 1400.0]     # quanto di lato
 balistico_m = 50.0               # senza guida
+velocita_m_s = 222.0             # al suolo, quella della misura: più piano la finestra si stringe
 # spoletta e testata
 [testata]
 tipo = "frammentazione"          # frammentazione, scoppio, penetrante

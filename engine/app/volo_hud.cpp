@@ -120,15 +120,16 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
     } else {
         // la finestra misurata sulla bomba (kab500l.toml): di lato si restringe, sia verso il corto sia verso il lungo. Senza laser, solo la caduta libera
         const DatiArma::Finestra& f = kab_->finestra;
+        const DatiArma::Finestra::Limiti l = f.limiti(caduta_s_, std::hypot(v[0], v[1]));
         const bool guida = !raffredda_;
-        const double lat_max = guida ? f.laterale(caduta_s_) : f.balistico;
+        const double lat_max = guida ? l.laterale : f.balistico;
         if (std::abs(*lat) >= lat_max) {
             // troppo di lato: nessun punto di questa rotta è buono. Se il bersaglio è già indietro non c'è da virare, è passato
-            o.sgancio = *sc > (guida ? f.lungo(caduta_s_) : f.balistico) ? Sgancio::oltre : *lat > 0.0 ? Sgancio::vira_sinistra : Sgancio::vira_destra;
+            o.sgancio = *sc > (guida ? l.lungo : f.balistico) ? Sgancio::oltre : *lat > 0.0 ? Sgancio::vira_sinistra : Sgancio::vira_destra;
         } else {
             const double k = *lat / lat_max * (*lat / lat_max);
-            const double corto = guida ? f.corto(caduta_s_) * (1.0 - 0.2 * k) : -f.balistico * std::sqrt(1.0 - k);
-            const double lungo = guida ? f.lungo(caduta_s_) * (1.0 - k) : f.balistico * std::sqrt(1.0 - k);
+            const double corto = guida ? l.corto * (1.0 - 0.2 * k) : -f.balistico * std::sqrt(1.0 - k);
+            const double lungo = guida ? l.lungo * (1.0 - k) : f.balistico * std::sqrt(1.0 - k);
             if (*sc > lungo) {
                 o.sgancio = Sgancio::oltre;
             } else if (*sc < corto) {

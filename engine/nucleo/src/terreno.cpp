@@ -7,6 +7,7 @@
 #include <iterator>
 #include <numbers>
 #include <stdexcept>
+#include <utility>
 
 #include "nucleo/casuale.hpp"
 
@@ -33,7 +34,7 @@ T valore(const std::vector<std::uint8_t>& b, std::size_t& p, const std::string& 
 
 }  // namespace
 
-Terreno Terreno::carica(const std::string& cartella) {
+Terreno Terreno::carica(const std::string& cartella, int margine) {
     Terreno t;
     const std::string pq = cartella + "/quote.ter", ps = cartella + "/suolo.ter";
     const auto q = leggi(pq);
@@ -60,8 +61,38 @@ Terreno Terreno::carica(const std::string& cartella) {
     if (s.size() - p != n) throw std::runtime_error(ps + ": dimensione dei dati diversa da colonne × righe");
     t.suolo_.assign(s.begin() + static_cast<std::ptrdiff_t>(p), s.end());
     t.origine_ = cartella;
+    t.allarga(margine);
     t.calcola_estremi();
     return t;
+}
+
+void Terreno::allarga(int margine) {
+    if (margine <= 0) return;
+    double somma = 0.0;
+    for (int c = 0; c < colonne_; ++c) somma += quota_cella(c, 0) + quota_cella(c, righe_ - 1);
+    for (int r = 0; r < righe_; ++r) somma += quota_cella(0, r) + quota_cella(colonne_ - 1, r);
+    quota_oltre_ = somma / (2.0 * (colonne_ + righe_));
+    const int nc = colonne_ + 2 * margine, nr = righe_ + 2 * margine;
+    std::vector<float> quote(static_cast<std::size_t>(nc) * nr);
+    std::vector<std::uint8_t> suolo(quote.size(), static_cast<std::uint8_t>(Suolo::campi));
+    for (int r = 0; r < nr; ++r)
+        for (int c = 0; c < nc; ++c) {
+            // la cella dei dati più vicina e quante celle ne dista: 0 dentro i dati, il margine sull'ultimo giro, che è tutto alla quota del piano
+            const int cd = std::clamp(c - margine, 0, colonne_ - 1), rd = std::clamp(r - margine, 0, righe_ - 1);
+            const int d = std::max(std::abs(c - margine - cd), std::abs(r - margine - rd));
+            const std::size_t i = static_cast<std::size_t>(r) * nc + c;
+            const double z = quota_cella(cd, rd);
+            const double s = static_cast<double>(d) / margine;
+            quote[i] = static_cast<float>(d == margine ? quota_oltre_ : z + (quota_oltre_ - z) * s * s * (3.0 - 2.0 * s));
+            if (d == 0) suolo[i] = suolo_[indice(cd, rd)];
+        }
+    x0_ -= margine * lato_;
+    y0_ += margine * lato_;
+    colonne_ = nc;
+    righe_ = nr;
+    margine_ = margine;
+    quote_ = std::move(quote);
+    suolo_ = std::move(suolo);
 }
 
 Terreno Terreno::procedurale(int lato_celle, double lato_m, std::uint64_t seme) {

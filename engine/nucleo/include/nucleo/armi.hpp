@@ -37,6 +37,11 @@ struct DatiArma {
     struct Finestra {
         Tabella1D corto, lungo, laterale;
         double balistico = 0.0;
+        double velocita = 0.0;   // m/s al suolo della misura: più piano la bomba arriva meno lontano; 0: non conta
+        struct Limiti {
+            double corto, lungo, laterale;
+        };
+        Limiti limiti(double caduta, double v_suolo) const;
     };
     Finestra finestra;
     std::string testata = "frammentazione", spoletta = "prossimita";

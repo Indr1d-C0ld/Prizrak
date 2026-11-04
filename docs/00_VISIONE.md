@@ -601,7 +601,8 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - La guida della KAB ora costa resistenza, e il cerchio tiene conto dell'eiettore. La finezza 2 è una STIMA e la tabella è una misura del motore, 5940 sganci veri: non sono dati storici. I nastri vecchi non sono più fedeli, perché sono cambiati i dati dell'arma.
    - Manuale: capitolo 7 §7.5, capitolo 9 §9.4 e §9.5.
    - Il pilota di prova sgancia al consenso dell'HUD. Da correggere: a manetta piena, in cabrata, il consenso dura 0,35 s, troppo poco per chi vola a mano, perché il calcolo della torretta suppone il volo diritto.
-   - Prossimi nodi (proposta, non confermata): i due difetti della 0.14.0, poi annotazioni e simboli della carta del briefing, centro di controllo che chiude la slice, schede dei mezzi con le armi, strade e traffico a lotti, schermata del carico, cannone e missioni di azione.
+   - Correzione 0.15.1: il suolo oltre il bordo è lo stesso per chi guarda e per chi si schianta; il SAU non porta oltre il limite della zona, e se un punto non si prende lo dice; lo sgancio automatico richiude le baie; sotto gli 800 km/h al suolo la finestra si stringe con la velocità. Da fare: la finestra in cabrata, che non è misurata.
+   - Prossimi nodi (proposta, non confermata): annotazioni e simboli della carta del briefing, centro di controllo che chiude la slice, schede dei mezzi con le armi, strade e traffico a lotti, schermata del carico, cannone e missioni di azione.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

@@ -554,7 +554,9 @@ void VoloProva::pagina_arma() {
     if (impatto_ && kab_rimaste_ > 0) {
         const double portata = std::hypot((*impatto_)[0] - s.x, (*impatto_)[1] - s.y) / 1000.0;
         const DatiArma::Finestra& f = kab_->finestra;
-        const double lungo = raffredda_ ? f.balistico : f.lungo(caduta_s_), corto = raffredda_ ? -f.balistico : f.corto(caduta_s_);
+        const auto vel = aereo_.verso_mondo({s.u, s.v, s.w});
+        const DatiArma::Finestra::Limiti l = f.limiti(caduta_s_, std::hypot(vel[0], vel[1]));
+        const double lungo = raffredda_ ? f.balistico : l.lungo, corto = raffredda_ ? -f.balistico : l.corto;
         const double dmin = std::max(portata - lungo / 1000.0, 0.0), dmax = portata - corto / 1000.0;
         const double fondo = std::max({8.0, dmax * 1.25, distanza.value_or(0.0) * 1.1});
         const double k = 120.0 / fondo;

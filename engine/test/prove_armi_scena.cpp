@@ -190,6 +190,28 @@ TEST_CASE("volo: baie, laser a 40 s con 60 s di raffreddamento, sgancio negato s
     CHECK_FALSE(v.laser_in_raffreddamento());
 }
 
+TEST_CASE("volo: lo sgancio con le baie chiuse le apre, e un secondo dopo la partenza le richiude") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.55, 1500.0, 100.0);
+    ComandiBanco c;
+    c.sgancio = true;
+    v.passo(c, 1.0 / 60.0);
+    c = {};
+    CHECK(v.baie_in_moto());
+    CHECK(v.kab_rimaste() == 2);   // aspetta le baie aperte
+    int passi = 1;
+    while (v.kab_rimaste() == 2 && passi < 10 * 60) v.passo(c, 1.0 / 60.0), ++passi;
+    REQUIRE(v.kab_rimaste() == 1);
+    CHECK(passi == doctest::Approx(VoloProva::BAIE_S * 60.0).epsilon(0.02));
+    for (int i = 0; i < 50; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.baie_aperte());        // il secondo non è ancora passato
+    for (int i = 0; i < 20; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.baie_in_moto());       // si stanno richiudendo
+    for (int i = 0; i < static_cast<int>(VoloProva::BAIE_S * 60.0) + 1; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK_FALSE(v.baie_aperte());
+    CHECK_FALSE(v.baie_in_moto());
+}
+
 TEST_CASE("volo: KAB-500L sganciata sull'indice e guidata dal laser sull'HPI della sezione A") {
     VoloProva v(DATI);
     REQUIRE(v.difesa());

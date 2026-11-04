@@ -81,6 +81,8 @@ della Kaira. La torretta arriva al limite e perde il punto: la circuitazione ser
 
 Un punto troppo stretto per la virata, cioè dentro il cerchio che l'aereo può descrivere, non si prende virando: il SAU prosegue dritto finché il punto non ne è uscito, poi torna indietro. Il punto conta come passato solo quando ci si arriva davvero, cioè entro il raggio della missione (2 km): non è un sorvolo esatto. Punti troppo ravvicinati costano giri larghi: a 850 km/h il raggio di virata è quasi 7 km.
 
+**Il limite della zona viene prima del punto.** In ROTTA il SAU calcola se riesce ancora a girarsi verso il centro del teatro senza passare il limite (capitolo 12, §12.4.1). Quando non ha più margine scrive «SAU: LIMITE DELLA ZONA, RIENTRO», vira dalla parte che tiene dentro e riprende appena ha spazio. Se gli capita di nuovo per lo stesso punto, a quella velocità il punto non si prende: scrive «TROPPO VICINO AL LIMITE: SAU IN QUOTA» e lascia a voi. A manetta piena, oltre 1100 km/h, il raggio di virata è di 13 km e succede spesso. Solo ROT è protetto: in QUOTA e a mano il limite resta affar vostro.
+
 ## 3.5 L'HUD
 
 *Nodo 12 del motore, versione 0.12.0 (4/11/2026). Tavola 3, concept 02 §4.1. La forma dei simboli del vero ILS-31 non è stata trovata (dossier 10 §4.3): quella che vedete è una proposta, con le sigle in italiano.*

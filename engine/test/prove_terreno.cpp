@@ -1,6 +1,8 @@
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <string>
+#include <utility>
 
 #include "doctest.h"
 #include "grafica/camera.hpp"
@@ -64,4 +66,61 @@ TEST_CASE("resa del terreno: guardando in basso non resta cielo, ed è determini
     const Tela a = disegna(-3.0, 25.0), b = disegna(-3.0, 25.0);
     CHECK(impronta(a) == impronta(b));
     CHECK(a.at(160, 5) >= blocco::CIELO);   // in alto al centro: cielo
+}
+
+TEST_CASE("terreno: dentro i dati non cambia niente; attorno, una rampa fino al piano che continua oltre") {
+    const Terreno d = Terreno::carica(DATI + "/terreno/fulda", 0), t = Terreno::carica(DATI + "/terreno/fulda");
+    CHECK(t.ovest() == doctest::Approx(d.ovest()));
+    CHECK(t.est() == doctest::Approx(d.est()));
+    CHECK(t.nord() == doctest::Approx(d.nord()));
+    CHECK(t.sud() == doctest::Approx(d.sud()));
+    CHECK(t.colonne() == d.colonne() + 2 * Terreno::MARGINE_CELLE);
+    bool uguali = true;
+    for (int r = 0; r < d.righe(); ++r)
+        for (int c = 0; c < d.colonne(); ++c) {
+            const int cc = c + Terreno::MARGINE_CELLE, rr = r + Terreno::MARGINE_CELLE;
+            uguali = uguali && t.quota_cella(cc, rr) == d.quota_cella(c, r) && t.suolo_cella(cc, rr) == d.suolo_cella(c, r) && t.x(cc) == doctest::Approx(d.x(c));
+        }
+    CHECK(uguali);
+    // oltre la griglia il suolo è il piano, da tutte le parti e negli angoli
+    const double lontano = 40000.0;
+    for (const auto& [x, y] : {std::pair{t.ovest() - lontano, 0.0}, std::pair{t.est() + lontano, 0.0}, std::pair{0.0, t.nord() + lontano}, std::pair{0.0, t.sud() - lontano},
+                               std::pair{t.ovest() - lontano, t.nord() + lontano}, std::pair{t.est() + lontano, t.sud() - lontano}})
+        CHECK(t.quota(x, y) == doctest::Approx(t.quota_oltre()).epsilon(1e-4));
+    // la rampa non ha gradini: fra una cella e la sua vicina verso il fuori, al più 1,5 volte la pendenza media del dislivello più grande
+    double salto = 0.0;
+    for (int r = Terreno::MARGINE_CELLE; r < t.righe() - Terreno::MARGINE_CELLE; ++r)
+        for (int c = 0; c < Terreno::MARGINE_CELLE; ++c) salto = std::max<double>(salto, std::abs(t.quota_cella(c + 1, r) - t.quota_cella(c, r)));
+    CHECK(salto <= 1.5 * (t.quota_massima() - t.quota_minima()) / Terreno::MARGINE_CELLE);
+}
+
+TEST_CASE("resa: oltre il bordo, bassi sul suolo, sotto l'orizzonte c'è sempre terreno") {
+    const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
+    const auto luce = Colormap::carica(DATI + "/stile/luce.cmap", LIVELLI_LUCE);
+    const auto nebbia = Colormap::carica(DATI + "/stile/nebbia_giorno.cmap", LIVELLI_NEBBIA);
+    ResaTerreno r(t, luce, nebbia);
+    const Rettangolo vista{0, 0, 320, 240};
+    int prove = 0;
+    // lungo i quattro lati, sulla rampa e sul piano, a 60 m dal suolo: guardando in fuori, indietro e di lato, con la prua 5° in basso
+    for (double oltre : {2500.0, 4500.0, 8000.0})
+        for (int k = 0; k < 24; ++k) {
+            const double u = (k + 0.5) / 24.0;
+            const int lato = k % 4;
+            const double x = lato == 0 ? t.ovest() - oltre : lato == 1 ? t.est() + oltre : t.ovest() + u * (t.est() - t.ovest());
+            const double y = lato == 2 ? t.sud() - oltre : lato == 3 ? t.nord() + oltre : t.sud() + u * (t.nord() - t.sud());
+            for (double prua : {0.0, 90.0, 180.0, 270.0}) {
+                CAPTURE(x);
+                CAPTURE(y);
+                CAPTURE(prua);
+                Tela tela(320, 240);
+                const Camera cam({x, y, t.quota(x, y) + 60.0}, prua, -5.0, 0.0, vista, 60.0);
+                r.disegna(tela, cam, {});
+                int cielo = 0;
+                for (int py = 170; py < 240; ++py)
+                    for (int px = 0; px < 320; ++px) cielo += tela.at(px, py) >= blocco::CIELO && tela.at(px, py) <= blocco::CIELO + 15;
+                CHECK(cielo == 0);
+                ++prove;
+            }
+        }
+    CHECK(prove == 288);
 }

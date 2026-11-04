@@ -105,8 +105,7 @@ una virata larga non chiuda la missione. Il punto 3 dell'ordine è a 9 km dal bo
 
 - **A 10 km dal limite**, cioè 5 km dentro i dati: «VICINI AL LIMITE DELLA ZONA» nel registro, «LIMITE ZONA: PRUA 090» sull'Ekran, con la prua
   verso il centro del teatro, «LIMITE ZONA» a intermittenza sull'HUD e la spia ATTENZIONE. Un guasto ha la precedenza sull'Ekran.
-- **Fra il bordo e il limite** sotto di voi non c'è più il terreno vero, ma un piano di campi alla quota media del bordo, senza paesi, boschi e radar. Il
-  suolo che conta per uno schianto resta però la quota dell'ultima cella del bordo, che può essere più alta o più bassa di quel che vedete: lì non volate bassi.
+- **Fra il bordo e il limite** sotto di voi non c'è più il terreno vero, ma campi senza paesi, boschi e radar: una rampa di quasi 6 km dalla quota del bordo a un piano alla quota media del bordo, circa 323 m, che continua oltre. Quello che vedete è il suolo che tocca l'aereo, che vede il radar e su cui cade la bomba. La rampa e il piano sono una regola di gioco, non terreno vero: dove il bordo è alto o basso, la rampa sale o scende fino a 620 m.
 - **Al limite** la missione finisce e si va al debriefing: «uscito dalla zona delle operazioni», esito secondo quel che avete distrutto, voto 2.
 - **A est, dopo il bersaglio,** è la vostra parte del confine: conta come rientro.
 

@@ -58,6 +58,12 @@ double tempo_motore(const DatiArma& d) {
 
 }  // namespace
 
+DatiArma::Finestra::Limiti DatiArma::Finestra::limiti(double caduta, double v_suolo) const {
+    // sotto la velocità della misura la finestra si stringe: esponenti misurati con sganci veri (kab500l.toml), oltre non si allarga
+    const double k = velocita > 0.0 ? std::min(v_suolo / velocita, 1.0) : 1.0;
+    return {corto(caduta) * k * k * k, lungo(caduta) * k * k, laterale(caduta) * k};
+}
+
 DatiArma DatiArma::carica(const std::string& p) {
     const toml::table t = leggi(p);
     DatiArma d;
@@ -92,6 +98,7 @@ DatiArma DatiArma::carica(const std::string& p) {
         d.finestra.lungo = tabella(f->get("caduta_s"), f->get("lungo_m"), p, "finestra.lungo_m");
         d.finestra.laterale = tabella(f->get("caduta_s"), f->get("laterale_m"), p, "finestra.laterale_m");
         d.finestra.balistico = (*f)["balistico_m"].value_or(d.finestra.balistico);
+        d.finestra.velocita = (*f)["velocita_m_s"].value_or(d.finestra.velocita);
     }
     if (const auto* w = t["testata"].as_table()) {
         d.testata = (*w)["tipo"].value_or(d.testata);
