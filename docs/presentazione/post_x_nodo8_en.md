@@ -56,7 +56,7 @@ MOVING THROUGH IT
 86 automated tests, all passing. 15 are new, all on the replay.
 
 WHERE WE ARE, HONESTLY
-- Nobody has played this in a real window. Keys and clicks go through real SDL events without a screen, and --replay runs with the dummy driver. How it feels to scrub through a flight is still unknown.
+- The automated checks run without a screen: keys and clicks go through real SDL events, and --replay runs with the dummy driver. Testing by hand only began on 4 November, and it isn't enough yet to say how it feels to scrub through a flight.
 - No free camera and no cameras on the enemy's vehicles. You have the external view from node 6. No bookmarks, no statistics, no game code: the seed is the scenario's.
 - The decision on the turret's limits is still open. It's the same question as in the last two posts: the concept's turn of 150° with the laser in your tail ends at about −175°, past the turret's −160°. The replay is a good tool for looking at it. It hasn't answered it.
 - The test pilot's fingerprint changed since node 7, from E546824C5EA1EA95 to 7BE8DBDB69875A61. Stick axes now go through a float, so that the file holds them exactly, and that changes the flight in tiny ways. The outcome and grade are the same, partial and 3. Changes like this one are why a tape from an older version can diverge while the engine keeps changing, and the header will tell you when it does.
