@@ -22,7 +22,7 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `volo_hud.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (132): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (140): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -176,6 +176,15 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Cambia l'impronta del pilota di prova** rispetto al nodo 7 (`E546…` → `7BE8…`), solo per gli assi in `float`: stesso esito, stesso voto.
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
+
+### La carta del teatro, il limite della zona, il quadrante (nodo 14, 0.14.0)
+
+- **`VistaCarta`** (`app/vista_carta.hpp`, senza dipendenze dal volo): un riquadro dello schermo sempre coperto dalla zona dei dati, quattro livelli, il centro limitato e su un multiplo del pixel. La usano `F3` (`carta_`) e il briefing (`vista_briefing_`); il debriefing se ne fa una con `adatta`.
+- **`F3`**: zona `carta` 432×440 e `carta_lato` 208×440 nel telaio. Il fondo (`disegna_fondo_carta`) è un foglio che si rifà solo quando la carta si sposta; prima si ricalcolava a ogni disegno. Rotella, trascinamento e clic passano da `comandi_interfaccia` e stanno sul nastro. Chi guarda il replay vede sempre il teatro intero.
+- **Limite** (`distanza_limite`, `avvisi_limite`, `FineMissione::fuori_zona`): 5 km oltre il bordo dei dati, avviso a 10 km da lì. **Scoperta:** col limite sul bordo il pilota di prova finiva fuori zona (esce di 1,0 km per 27 s virando dopo l'attacco) e il punto 3 è a 8,9 km dal bordo: da qui il margine. La quota della simulazione oltre il bordo resta quella bloccata all'ultima cella, per non cambiare il volo; il piano disegnato è alla quota media del bordo, e i due non coincidono.
+- **Resa** (`ResaTerreno::disegna_oltre`): dove il terreno non ha scritto niente, sotto l'orizzonte e prima che la foschia copra tutto, un piano di campi. Altrove i pixel non cambiano.
+- **Quadrante** (`Cockpit::QUADRANTE_PUNTO`, `StrumentiVolo::punto`): l'Ekran si accorcia da 250 a 186 px; il suo messaggio più lungo, «RIVESTIMENTO DANNEGGIATO», ci entra di misura.
+- **Impronta** del pilota di prova invariata, `8C4496D0C03C20DA`; ha una riga in più nel registro, «VICINI AL LIMITE DELLA ZONA». Un nastro vecchio con clic sulla `F3` o che esce oltre il limite non è più fedele: i clic valevano altri punti. `--carta <tacche>,<x>,<y>` per le istantanee. Provato con prove e istantanee, non ancora a mano.
 
 ### Calotta, viste laterali, comandi cliccabili (nodo 13, 0.13.0)
 
@@ -389,7 +398,7 @@ sbagliato.
 | mouse: destro tenuto | a leva: lo scarto dal punto di pressione è la deflessione |
 | gamepad | levetta sinistra = cloche, destra = torretta; grilletti = pedaliera; croce su e giù = manetta, a sinistra e a destra = campo; dorsale destro = postbruciatore, sinistro = lento; Back orizzonte, Start quota; Y asservire, A aggancio, B laser, X scatto; pressione della levetta sinistra = baie, della destra = sgancio |
 | joystick | assi 0 e 1 = cloche; pedaliera, manetta e brandeggio si assegnano nel file (`asse_pedaliera`, `asse_manetta`, `asse_x`, `asse_y`) leggendo l'indice nella diagnostica del banco; cappello = come il tastierino |
-| F1, F2, F3, F6, F7, F8, F9 | viste del cockpit: frontale, alta, carta, sensore, pannello completo, console sinistra e destra |
+| F1, F2, F3, F6, F7, F8, F9 | viste del cockpit: frontale, alta, carta (rotella e destro la muovono), sensore, pannello completo, console sinistra e destra |
 | F5 | vista esterna; di nuovo, in ciclo: destra, davanti, sinistra, sopra, sotto e, se ne vola una, dietro l'arma |
 | F4 | nel replay: la vista divina (i tasti del replay sono nel manuale, cap. 15) |
 | `Invio` / `E` | decollo dal briefing e nuova missione dal debriefing / fine della missione in volo |

@@ -153,6 +153,7 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     const double m = 0.08 * std::max(bx1_ - bx0_, by1_ - by0_);
     bx0_ -= m, bx1_ += m, by0_ -= m, by1_ += m;
     limiti_carta_ = {bx0_, by0_, bx1_, by1_};
+    vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
     piano_ = piano_originale();
     // i tempi dei punti nuovi: la velocità media della rotta della missione
     double lung = 0.0, xp = px, yp = py;
@@ -162,6 +163,14 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     }
     if (!dm_.rotta.empty() && dm_.rotta.back().tempo_s > 0.0) volo_->imposta_velocita_piano(lung / dm_.rotta.back().tempo_s);
     nuova();
+}
+
+VistaCarta ScenaMissione::vista_iniziale(const Rettangolo& r) const {
+    // la carta del teatro: si apre sulla zona della missione, poi la si muove
+    const Terreno& ter = volo_->terreno();
+    VistaCarta v(ter.ovest(), ter.sud(), ter.est(), ter.nord(), r);
+    v.adatta(bx0_, by0_, bx1_, by1_);
+    return v;
 }
 
 std::vector<VoloProva::Punto> ScenaMissione::piano_originale() const {
@@ -179,12 +188,15 @@ void ScenaMissione::comandi_briefing(const ComandiBanco& c) {
         return;
     }
     if (c.togli_punto) volo_->togli_scelto();
-    const Rettangolo& r = CARTA_BRIEFING;
-    if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= r.x && c.clic.y >= r.y && c.clic.x < r.x + r.w && c.clic.y < r.y + r.h) {
-        const double scala = std::max((bx1_ - bx0_) / r.w, (by1_ - by0_) / r.h);
-        const double x = (bx0_ + bx1_) / 2.0 + (c.clic.x + 0.5 - (r.x + r.w / 2.0)) * scala;
-        const double y = (by0_ + by1_) / 2.0 - (c.clic.y + 0.5 - (r.y + r.h / 2.0)) * scala;
-        volo_->clic_piano(x, y, 7.0 * scala);
+    if (c.carta_dx != 0 || c.carta_dy != 0) vista_briefing_.trascina(c.carta_dx, c.carta_dy);
+    if (c.clic.tipo != ClicSchermo::Tipo::nessuno && vista_briefing_.contiene(c.clic.x, c.clic.y)) {
+        if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
+            double x, y;
+            vista_briefing_.mondo(c.clic.x + 0.5, c.clic.y + 0.5, x, y);
+            volo_->clic_piano(x, y, 7.0 * vista_briefing_.scala());
+        } else {
+            vista_briefing_.zoom(c.clic.tipo == ClicSchermo::Tipo::ingrandisci ? 1 : -1, c.clic.x, c.clic.y);
+        }
     }
     piano_ = volo_->rotta();
 }
@@ -202,6 +214,7 @@ bool ScenaMissione::ingrandita() const {
 
 Rettangolo ScenaMissione::area_carta() const {
     if (fase_ == Fase::replay) return replay_->area_carta();
+    if (fase_ == Fase::briefing) return CARTA_BRIEFING;
     return fase_ == Fase::volo ? volo_->area_carta() : Rettangolo{};
 }
 
@@ -236,6 +249,7 @@ void ScenaMissione::fine_volo() {
 
 void ScenaMissione::nuova() {
     volo_->azzera_interfaccia();
+    vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
@@ -363,24 +377,24 @@ void ScenaMissione::scrivi(Tela& t, int x, int y, const std::string& riga, std::
     }
 }
 
-void ScenaMissione::disegna_carta(Tela& t, const Rettangolo& r, bool debriefing) {
-    // la carta di lavoro dal terreno vero: foglio, boschi col bordo puntinato, acqua, abitati, curve ogni 40 m con la
-    // quinta ingrossata; poi a matita rossa la rotta (nel debriefing tratteggiata, «prevista») e a matita blu le minacce
+// le curve della carta di lavoro: la quinta è sempre più grossa, e a piena carta non diventano un groviglio
+double ScenaMissione::curve_lavoro_m(const VistaCarta& v) {
+    static constexpr double CURVE_M[VistaCarta::LIVELLO_MAX + 1] = {200.0, 100.0, 40.0, 20.0};
+    return CURVE_M[v.livello()];
+}
+
+void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing) {
+    // la carta di lavoro dal terreno vero: foglio, boschi col bordo puntinato, acqua, abitati, curve più fitte man mano che si ingrandisce,
+    // con la quinta ingrossata; poi a matita rossa la rotta (nel debriefing tratteggiata, «prevista») e a matita blu le minacce
     const Terreno& ter = volo_->terreno();
-    const double scala = std::max((bx1_ - bx0_) / r.w, (by1_ - by0_) / r.h);   // m per pixel
-    const double cxm = (bx0_ + bx1_) / 2.0, cym = (by0_ + by1_) / 2.0;
-    auto mondo = [&](double px, double py, double& x, double& y) {
-        x = cxm + (px - (r.x + r.w / 2.0)) * scala;
-        y = cym - (py - (r.y + r.h / 2.0)) * scala;
-    };
-    auto carta = [&](double x, double y, int& px, int& py) {
-        px = static_cast<int>(std::lround(r.x + r.w / 2.0 + (x - cxm) / scala));
-        py = static_cast<int>(std::lround(r.y + r.h / 2.0 - (y - cym) / scala));
-    };
-    const double x0 = ter.x(0) - ter.lato() / 2, y0 = ter.y(0) + ter.lato() / 2;
+    const Rettangolo& r = v.area();
+    const double scala = v.scala();   // m per pixel
+    const double curve = curve_lavoro_m(v);
+    auto mondo = [&](double px, double py, double& x, double& y) { v.mondo(px, py, x, y); };
+    auto carta = [&](double x, double y, int& px, int& py) { v.schermo(x, y, px, py); };
+    const double x0 = ter.ovest(), y0 = ter.nord();
     auto suolo = [&](double x, double y) {
-        const int c = static_cast<int>((x - x0) / ter.lato()), rr = static_cast<int>((y0 - y) / ter.lato());
-        if (c < 0 || rr < 0 || c >= ter.colonne() || rr >= ter.righe()) return -1;
+        const int c = std::clamp(static_cast<int>((x - x0) / ter.lato()), 0, ter.colonne() - 1), rr = std::clamp(static_cast<int>((y0 - y) / ter.lato()), 0, ter.righe() - 1);
         return static_cast<int>(ter.suolo_cella(c, rr));
     };
     std::vector<int> classe(static_cast<std::size_t>(r.w) * r.h), quota(static_cast<std::size_t>(r.w) * r.h);
@@ -389,7 +403,7 @@ void ScenaMissione::disegna_carta(Tela& t, const Rettangolo& r, bool debriefing)
             double x, y;
             mondo(r.x + px + 0.5, r.y + py + 0.5, x, y);
             classe[static_cast<std::size_t>(py) * r.w + px] = suolo(x, y);
-            quota[static_cast<std::size_t>(py) * r.w + px] = static_cast<int>(std::floor(ter.quota(x, y) / 40.0));
+            quota[static_cast<std::size_t>(py) * r.w + px] = static_cast<int>(std::floor(ter.quota(x, y) / curve));
         }
     auto bosco = [&](int px, int py) {
         if (px < 0 || py < 0 || px >= r.w || py >= r.h) return true;
@@ -401,8 +415,7 @@ void ScenaMissione::disegna_carta(Tela& t, const Rettangolo& r, bool debriefing)
         for (int px = 0; px < r.w; ++px) {
             const int k = classe[static_cast<std::size_t>(py) * r.w + px];
             std::uint8_t c = tinta::FOGLIO + 14;
-            if (k < 0) c = tinta::FOGLIO + 10;
-            else if (bosco(px, py)) {
+            if (bosco(px, py)) {
                 const bool bordo = !bosco(px - 1, py) || !bosco(px + 1, py) || !bosco(px, py - 1) || !bosco(px, py + 1);
                 c = bordo && (px + py) % 2 == 0 ? tinta::T_BOSCO_BORDO : tinta::T_BOSCO;
             } else if (k == static_cast<int>(Suolo::acqua)) c = tinta::T_ACQUA;
@@ -417,12 +430,13 @@ void ScenaMissione::disegna_carta(Tela& t, const Rettangolo& r, bool debriefing)
     }
     t.imposta_ritaglio(r);
     // reticolo chilometrico ogni 10 km
-    for (double gx = std::ceil(bx0_ / 10000.0) * 10000.0; gx < bx1_; gx += 10000.0) {
+    const double vx0 = v.cx() - r.w * scala / 2.0, vx1 = v.cx() + r.w * scala / 2.0, vy0 = v.cy() - r.h * scala / 2.0, vy1 = v.cy() + r.h * scala / 2.0;
+    for (double gx = std::ceil(vx0 / 10000.0) * 10000.0; gx < vx1; gx += 10000.0) {
         int px, py;
         carta(gx, 0, px, py);
         for (int y = r.y; y < r.y + r.h; y += 2) t.pixel(px, y, tinta::S_GRIGIO);
     }
-    for (double gy = std::ceil(by0_ / 10000.0) * 10000.0; gy < by1_; gy += 10000.0) {
+    for (double gy = std::ceil(vy0 / 10000.0) * 10000.0; gy < vy1; gy += 10000.0) {
         int px, py;
         carta(0, gy, px, py);
         for (int x = r.x; x < r.x + r.w; x += 2) t.pixel(x, py, tinta::S_GRIGIO);
@@ -518,10 +532,10 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     // la carta di lavoro, piegata sul tavolo
     const Rettangolo rc = CARTA_BRIEFING;
     ombra_e_foglio(t, rc.x - 12, 8, rc.w + 22, rc.h + 40, tinta::FOGLIO + 13);
-    disegna_carta(t, rc, false);
+    disegna_carta(t, vista_briefing_, false);
     b10_.disegna(t, rc.x, 12, "CARTA DI LAVORO · RHÖN", tinta::S_NERO);
     b7_.disegna(t, rc.x + rc.w, 13, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
-    b7_.disegna(t, rc.x, rc.y + rc.h + 6, "RETICOLO 10 KM · CURVE 40 M", tinta::S_NERO);
+    b7_.disegna(t, rc.x, rc.y + rc.h + 6, "RETICOLO 10 KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
     // l'ordine dattiloscritto col timbro
     const int ox = 6, oy = 18, ol = 312, oa = 456;
@@ -560,7 +574,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
 
     // la legenda su un cartoncino e il comando
     const int lx = 504, ly = 322;
-    ombra_e_foglio(t, lx, ly, 130, 150, tinta::FOGLIO + 14);
+    ombra_e_foglio(t, lx, ly, 130, 154, tinta::FOGLIO + 14);
     b7_.disegna(t, lx + 6, ly + 6, "CARTA DI LAVORO", tinta::S_NERO);
     matita(t, lx + 6, ly + 26, lx + 26, ly + 26, tinta::MATITA_ROSSA + 1, 9);
     b10i_.disegna(t, lx + 32, ly + 20, "rotta", tinta::MATITA_ROSSA + 1);
@@ -571,11 +585,13 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     b10i_.disegna(t, lx + 32, ly + 56, "bersaglio", tinta::MATITA_ROSSA);
     cerchio(t, lx + 16, ly + 80, 4, tinta::MATITA_ROSSA);
     b10i_.disegna(t, lx + 32, ly + 74, "punti di rotta", tinta::MATITA_ROSSA);
-    b7_.disegna(t, lx + 6, ly + 98, "NEMICO BLU · NOI ROSSI", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 108, "CLIC: PUNTO, O SPOSTA", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 118, "CANC TOGLIE · R DA CAPO", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 128, "INVIO: DECOLLO", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 138, "ESC: ESCE", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 90, "NEMICO BLU · NOI ROSSI", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 99, "CLIC: PUNTO, O SPOSTA", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 108, "CANC TOGLIE · R DA CAPO", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 117, "ROTELLA: ZOOM", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 126, "DESTRO TENUTO: SPOSTA", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 135, "INVIO: DECOLLO", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 144, "ESC: ESCE", tinta::S_NERO);
 }
 
 void ScenaMissione::disegna_debriefing(Tela& t) {
@@ -584,7 +600,14 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
     // la carta col volo previsto e volato
     const Rettangolo rc{20, 22, 296, 258};
     ombra_e_foglio(t, 6, 6, 324, 300, tinta::FOGLIO + 13);
-    disegna_carta(t, rc, true);
+    // tutta la missione prevista e tutto il volo vero, dentro i dati. Qui la carta non si muove: la scala è quella che ci entra, non un gradino di zoom
+    const Terreno& ter = volo_->terreno();
+    double xa = bx0_, xb = bx1_, ya = by0_, yb = by1_;
+    for (const auto& q : m.traccia()) xa = std::min(xa, q[0]), xb = std::max(xb, q[0]), ya = std::min(ya, q[1]), yb = std::max(yb, q[1]);
+    const double sd = std::max((xb - xa) / rc.w, (yb - ya) / rc.h), ld = rc.w * sd, ad = rc.h * sd;
+    const double xd = std::clamp((xa + xb - ld) / 2.0, ter.ovest(), std::max(ter.ovest(), ter.est() - ld));
+    const double yd = std::clamp((ya + yb - ad) / 2.0, ter.sud(), std::max(ter.sud(), ter.nord() - ad));
+    disegna_carta(t, VistaCarta(xd, yd, xd + ld, yd + ad, rc), true);
     b7_.disegna(t, 312, 10, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + ".10.86", tinta::S_NERO,
                 Allinea::destra);
     b10i_.disegna(t, 20, 286, "prevista", tinta::MATITA_ROSSA + 1);

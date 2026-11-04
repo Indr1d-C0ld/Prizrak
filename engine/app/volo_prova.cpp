@@ -73,6 +73,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     mod_prizrak_ = modello("prizrak");
     mod_kab_ = modello("kab500l");
     mod_mim_ = modello("mim23b");
+    carta_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), cockpit_.zona("carta", "carta"));
     riparti();
 }
 
@@ -98,6 +99,7 @@ void VoloProva::crea_difesa() {
 }
 
 void VoloProva::riparti() {
+    limite_vicino_ = false;
     // a ovest di Fulda verso la Wasserkuppe, 500 m sul terreno, 850 km/h; al centro sul terreno procedurale
     double x = 0.0, y = 0.0, prua = 0.0;
     if (terreno_.origine() != "procedurale") {
@@ -509,6 +511,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     }
     for (const auto& m : sistemi_.messaggi()) annota(m);
     if (!abbattuto_) ekran_ = sistemi_.ekran(aereo_);
+    avvisi_limite();
     // il motore che brucia si vede da fuori: fiamma e fumo a poppa; il carburante che esce lascia una scia
     if (sistemi_.fuoco() && passi_ % 3 == 0) {
         const auto dietro = aereo_.verso_mondo({-9.0, 0.0, 0.0});
@@ -560,6 +563,8 @@ void VoloProva::azzera_interfaccia() {
     carta_minacce_ = true;
     piano_elenco_ = false;
     piano_zoom_ = 0;
+    carta_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), cockpit_.zona("carta", "carta"));
+    carta_segue_ = false;
     selezionato_ = -1;
     ingr_ = {};
     avviso_s_ = 0.0;
@@ -569,13 +574,16 @@ void VoloProva::disegna_osservando(Tela& t, double alfa, const Diagnostica& d, c
     const std::string v = vista_;
     const int q = inquadratura_;
     const Ingrandimento z = ingr_;
+    const VistaCarta c = carta_;
     vista_ = vista;
     inquadratura_ = inquadratura;
     ingr_ = {};
+    carta_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), c.area());
     disegna(t, alfa, d);
     vista_ = v;
     inquadratura_ = q;
     ingr_ = z;
+    carta_ = c;
 }
 
 std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
@@ -839,25 +847,29 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
     }
 }
 
-void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
-    // carta di controllo (F3): la carta d'epoca dal suolo e dalle curve di livello, i radar con la portata a Pd 0,5
-    // contro il Prizrak nell'aspetto di questo momento (senza terreno), la scia, i punti in cui è stato scoperto, i
-    // missili in volo e gli elementi del sito fuori uso
-    constexpr double SCALA = 250.0;   // metri per pixel
-    const double cx = r.x + r.w / 2.0, cy = r.y + r.h / 2.0;
-    auto mondo = [&](double px, double py, double& x, double& y) { x = a.x + (px - cx) * SCALA; y = a.y - (py - cy) * SCALA; };
-    auto schermo = [&](double x, double y, int& px, int& py) {
-        px = static_cast<int>(std::lround(cx + (x - a.x) / SCALA));
-        py = static_cast<int>(std::lround(cy - (y - a.y) / SCALA));
-    };
-    const double x0 = terreno_.x(0) - terreno_.lato() / 2, y0 = terreno_.y(0) + terreno_.lato() / 2;
-    for (int py = r.y; py < r.y + r.h; ++py) {
-        std::uint8_t* riga = t.riga(py);
-        for (int px = r.x; px < r.x + r.w; ++px) {
+void VoloProva::disegna_fondo_carta() {
+    // Il fondo della carta di controllo: la carta d'epoca dal suolo e dalle curve di livello, più fitte man mano che si ingrandisce, e il
+    // reticolo di 10 km. Non si muove con l'aereo: si rifà solo quando la carta si sposta
+    const Rettangolo& r = carta_.area();
+    if (fondo_livello_ == carta_.livello() && fondo_cx_ == carta_.cx() && fondo_cy_ == carta_.cy()) return;
+    fondo_livello_ = carta_.livello(), fondo_cx_ = carta_.cx(), fondo_cy_ = carta_.cy();
+    fondo_carta_.resize(static_cast<std::size_t>(r.w) * r.h);
+    static constexpr double CURVE_M[VistaCarta::LIVELLO_MAX + 1] = {200.0, 100.0, 50.0, 20.0};
+    const double passo = CURVE_M[carta_.livello()];
+    const double xo = terreno_.ovest(), yn = terreno_.nord(), lato = terreno_.lato();
+    // una riga di quote in più e un pixel in più a destra, per le curve
+    std::vector<int> quote(static_cast<std::size_t>(r.w + 1) * (r.h + 1));
+    for (int py = 0; py <= r.h; ++py)
+        for (int px = 0; px <= r.w; ++px) {
             double x, y;
-            mondo(px + 0.5, py + 0.5, x, y);
-            const int c = static_cast<int>((x - x0) / terreno_.lato()), rr = static_cast<int>((y0 - y) / terreno_.lato());
-            if (c < 0 || rr < 0 || c >= terreno_.colonne() || rr >= terreno_.righe()) { riga[px] = blocco::NERI + 1; continue; }
+            carta_.mondo(r.x + px + 0.5, r.y + py + 0.5, x, y);
+            quote[static_cast<std::size_t>(py) * (r.w + 1) + px] = static_cast<int>(terreno_.quota(x, y) / passo);
+        }
+    for (int py = 0; py < r.h; ++py)
+        for (int px = 0; px < r.w; ++px) {
+            double x, y;
+            carta_.mondo(r.x + px + 0.5, r.y + py + 0.5, x, y);
+            const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), rr = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
             std::uint8_t col = blocco::CARTA;   // carta bianca
             switch (terreno_.suolo_cella(c, rr)) {
                 case Suolo::latifoglie: case Suolo::conifere: col = blocco::CARTA + 1; break;
@@ -866,17 +878,85 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
                 case Suolo::industria: col = blocco::CARTA + 3; break;
                 default: break;
             }
-            // curve di livello ogni 100 m
-            const int q = static_cast<int>(terreno_.quota(x, y) / 100.0);
-            double xd, yd;
-            mondo(px + 1.5, py + 0.5, xd, yd);
-            const int qd = static_cast<int>(terreno_.quota(xd, yd) / 100.0);
-            mondo(px + 0.5, py + 1.5, xd, yd);
-            const int qb = static_cast<int>(terreno_.quota(xd, yd) / 100.0);
-            if (q != qd || q != qb) col = blocco::CARTA + 3;
-            riga[px] = col;
+            const std::size_t k = static_cast<std::size_t>(py) * (r.w + 1) + px;
+            if (quote[k] != quote[k + 1] || quote[k] != quote[k + r.w + 1]) col = blocco::CARTA + 3;
+            fondo_carta_[static_cast<std::size_t>(py) * r.w + px] = col;
         }
+    const auto reticolo = static_cast<std::uint8_t>(blocco::CARTA + 6);
+    const double m = carta_.scala() * r.w / 2.0, n = carta_.scala() * r.h / 2.0;
+    for (double gx = std::ceil((carta_.cx() - m) / 10000.0) * 10000.0; gx < carta_.cx() + m; gx += 10000.0) {
+        int px, py;
+        carta_.schermo(gx, carta_.cy(), px, py);
+        for (int y = 0; y < r.h; y += 4)
+            if (px >= r.x && px < r.x + r.w) fondo_carta_[static_cast<std::size_t>(y) * r.w + (px - r.x)] = reticolo;
     }
+    for (double gy = std::ceil((carta_.cy() - n) / 10000.0) * 10000.0; gy < carta_.cy() + n; gy += 10000.0) {
+        int px, py;
+        carta_.schermo(carta_.cx(), gy, px, py);
+        for (int x = 0; x < r.w; x += 4)
+            if (py >= r.y && py < r.y + r.h) fondo_carta_[static_cast<std::size_t>(py - r.y) * r.w + x] = reticolo;
+    }
+}
+
+Rettangolo VoloProva::tasto_segui() const {
+    const Rettangolo m = cockpit_.zona("carta", "carta_lato");
+    return {m.x + 8, m.y + 74, m.w - 16, 13};
+}
+
+void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& a) {
+    // il margine del foglio: quel che serve a leggere la carta, che così resta tutta carta
+    const auto inchiostro = static_cast<std::uint8_t>(blocco::CARTA + 6), timbro = static_cast<std::uint8_t>(blocco::CARTA + 7);
+    t.rettangolo_pieno(m.x, m.y, m.w, m.h, blocco::CARTA);
+    t.linea(m.x, m.y, m.x, m.y + m.h - 1, inchiostro);
+    t.imposta_ritaglio(m);
+    const int x = m.x + 8;
+    static constexpr int CURVE_M[VistaCarta::LIVELLO_MAX + 1] = {200, 100, 50, 20};
+    b7_.disegna(t, x, m.y + 6, "CARTA DI CONTROLLO", timbro);
+    b7_.disegna(t, x, m.y + 17, "F1 TORNA AL COCKPIT", inchiostro);
+    b7_.disegna(t, x, m.y + 32, "×" + std::to_string(1 << carta_.livello()) + " · 1 PX = " + numero(carta_.scala(), 0) + " M", inchiostro);
+    b7_.disegna(t, x, m.y + 43, "CURVE " + std::to_string(CURVE_M[carta_.livello()]) + " M · RETICOLO 10 KM", inchiostro);
+    b7_.disegna(t, x, m.y + 54, "ROTELLA: ZOOM · DESTRO: SPOSTA", inchiostro);
+    const Rettangolo tasto = tasto_segui();
+    t.cornice(tasto.x, tasto.y, tasto.w, tasto.h, inchiostro);
+    if (carta_segue_) t.rettangolo_pieno(tasto.x + 1, tasto.y + 1, tasto.w - 2, tasto.h - 2, inchiostro);
+    b7_.disegna(t, tasto.x + tasto.w / 2, tasto.y + 3, carta_segue_ ? "SEGUE L'AEREO" : "SEGUI L'AEREO", carta_segue_ ? static_cast<std::uint8_t>(blocco::CARTA) : inchiostro, Allinea::centro);
+    // il limite della zona: quanto manca, e da che parte si rientra
+    const double d = distanza_limite(a.x, a.y);
+    const double xc = (terreno_.ovest() + terreno_.est()) / 2.0, yc = (terreno_.sud() + terreno_.nord()) / 2.0;
+    const double prua_c = std::fmod(std::atan2(xc - a.x, yc - a.y) / G + 360.0, 360.0);
+    b7_.disegna(t, x, m.y + 98, "ZONA " + numero((terreno_.est() - terreno_.ovest()) / 1000.0, 0) + " × " + numero((terreno_.nord() - terreno_.sud()) / 1000.0, 0) + " KM", inchiostro);
+    b7_.disegna(t, x, m.y + 109, "AL LIMITE " + numero(std::max(d, 0.0) / 1000.0, 1) + " KM", limite_vicino_ ? timbro : inchiostro);
+    if (limite_vicino_) b7_.disegna(t, x, m.y + 120, "PER RIENTRARE, PRUA " + numero(prua_c, 0), timbro);
+    // la legenda
+    int y = m.y + 138;
+    t.cornice(x, y, 7, 7, timbro);
+    b7_.disegna(t, x + 12, y, "PUNTO DI ROTTA, IN ROSSO", inchiostro);
+    y += 11;
+    t.rettangolo_pieno(x + 1, y + 1, 5, 5, inchiostro);
+    b7_.disegna(t, x + 12, y, "RADAR; ROSSO SE TI TRACCIA", inchiostro);
+    y += 11;
+    for (int k = 0; k < 8; k += 3) t.linea(x + k, y + 3, x + k + 1, y + 3, timbro);
+    b7_.disegna(t, x + 12, y, "PORTATA A PD 0,5, ORA,", inchiostro);
+    b7_.disegna(t, x + 12, y + 9, "SENZA IL TERRENO", inchiostro);
+    y += 20;
+    t.linea(x + 1, y + 1, x + 5, y + 5, timbro);
+    t.linea(x + 1, y + 5, x + 5, y + 1, timbro);
+    b7_.disegna(t, x + 12, y, "DOVE TI HA SCOPERTO", inchiostro);
+    // il registro, dal basso: gli ultimi messaggi
+    const std::size_t da = registro_.size() > 12 ? registro_.size() - 12 : 0;
+    b7_.disegna(t, x, m.y + m.h - 14 - static_cast<int>(registro_.size() - da) * 11, "REGISTRO", timbro);
+    for (std::size_t i = da, k = 0; i < registro_.size(); ++i, ++k)
+        b7_.disegna(t, x, m.y + m.h - 14 - static_cast<int>(registro_.size() - da - k - 1) * 11, numero(registro_[i].t, 0) + " " + registro_[i].testo, inchiostro);
+    t.togli_ritaglio();
+}
+
+void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
+    // carta di controllo (F3): tutto il teatro e nient'altro, con sopra i radar con la portata a Pd 0,5 contro il Prizrak nell'aspetto di
+    // questo momento (senza terreno), la scia, i punti in cui è stato scoperto, i missili in volo e gli elementi del sito fuori uso
+    disegna_fondo_carta();
+    for (int py = 0; py < r.h; ++py) std::copy_n(fondo_carta_.begin() + static_cast<std::ptrdiff_t>(py) * r.w, r.w, t.riga(r.y + py) + r.x);
+    const double SCALA = carta_.scala();
+    auto schermo = [&](double x, double y, int& px, int& py) { carta_.schermo(x, y, px, py); };
     t.imposta_ritaglio(r);
     const auto inchiostro = static_cast<std::uint8_t>(blocco::CARTA + 6), timbro = static_cast<std::uint8_t>(blocco::CARTA + 7);
     for (std::size_t i = 1; i < scia_.size(); ++i) {
@@ -940,17 +1020,17 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         schermo(b.x, b.y, px, py);
         t.cornice(px - 2, py - 2, 5, 5, inchiostro);
     }
-    // il Prizrak: una freccia nella direzione della prua
+    // il Prizrak: una freccia nella direzione della prua. Fuori dalla carta ingrandita resta sul bordo, in un quadrato, dalla sua parte
+    int ax0, ay0;
+    schermo(a.x, a.y, ax0, ay0);
+    const bool fuori = !carta_.contiene(ax0, ay0);
+    ax0 = std::clamp(ax0, r.x + 6, r.x + r.w - 7), ay0 = std::clamp(ay0, r.y + 6, r.y + r.h - 7);
     const double p = a.prua * G;
-    const int ex = static_cast<int>(cx + 9 * std::sin(p)), ey = static_cast<int>(cy - 9 * std::cos(p));
-    t.linea(static_cast<int>(cx), static_cast<int>(cy), ex, ey, inchiostro);
-    t.rettangolo_pieno(static_cast<int>(cx) - 1, static_cast<int>(cy) - 1, 3, 3, inchiostro);
-    b7_.disegna(t, r.x + 8, r.y + 6, "CARTA DI CONTROLLO · 1 PX = 250 M · F1 TORNA AL COCKPIT", inchiostro);
-    b7_.disegna(t, r.x + 8, r.y + 18, "CERCHI: PORTATA A PD 0,5 NELL'ASPETTO ATTUALE (SENZA TERRENO) · X: SCOPERTE", inchiostro);
-    for (std::size_t i = registro_.size() > 4 ? registro_.size() - 4 : 0, k = 0; i < registro_.size(); ++i, ++k)
-        b7_.disegna(t, r.x + 8, r.y + r.h - 50 + static_cast<int>(k) * 11,
-                    numero(registro_[i].t, 1) + " S · " + registro_[i].testo, inchiostro);
+    t.linea(ax0, ay0, ax0 + static_cast<int>(9 * std::sin(p)), ay0 - static_cast<int>(9 * std::cos(p)), inchiostro);
+    t.rettangolo_pieno(ax0 - 1, ay0 - 1, 3, 3, inchiostro);
+    if (fuori) t.cornice(ax0 - 5, ay0 - 5, 11, 11, inchiostro);
     t.togli_ritaglio();
+    disegna_margine_carta(t, cockpit_.zona("carta", "carta_lato"), a);
 }
 
 void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
@@ -1105,7 +1185,8 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
         }
     }
     s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || s.spo_aggancio;
-    s.spia_attenzione = sistemi_.attenzione(aereo_) || raffredda_ || aereo_.limite_g() || aereo_.limite_alfa() || mascherata();
+    s.spia_attenzione = sistemi_.attenzione(aereo_) || raffredda_ || aereo_.limite_g() || aereo_.limite_alfa() || mascherata() || limite_vicino_;
+    s.punto = indicatore_punto(s.punto_fuori_tempo);
     return s;
 }
 
@@ -1127,6 +1208,29 @@ void VoloProva::scegli_vista(const std::string& id) {
             ingr_ = {};
             if (id == "sensore") pagina_[1] = TV;   // F6 è il sensore: l'immagine, qualunque pagina avesse l'MFD
         }
+}
+
+double VoloProva::distanza_limite(double x, double y) const {
+    return std::min({x - terreno_.ovest(), terreno_.est() - x, y - terreno_.sud(), terreno_.nord() - y}) + LIMITE_OLTRE_DATI_M;
+}
+
+void VoloProva::avvisi_limite() {
+    // Oltre il limite la missione finisce: a 10 km lo dicono il registro, l'Ekran e l'HUD, con la prua verso il centro del teatro. Si riavvisa
+    // solo dopo essersi allontanati di un altro chilometro
+    const double d = distanza_limite();
+    if (!limite_vicino_ && d < LIMITE_AVVISO_M) {
+        limite_vicino_ = true;
+        annota("VICINI AL LIMITE DELLA ZONA");
+    } else if (limite_vicino_ && d > LIMITE_AVVISO_M + 1000.0) {
+        limite_vicino_ = false;
+    }
+    if (!limite_vicino_ || abbattuto_ || !ekran_.empty()) return;   // un guasto vale di più
+    const auto& s = aereo_.stato();
+    const double xc = (terreno_.ovest() + terreno_.est()) / 2.0, yc = (terreno_.sud() + terreno_.nord()) / 2.0;
+    const int prua = static_cast<int>(std::lround(std::fmod(std::atan2(xc - s.x, yc - s.y) / G + 360.0, 360.0))) % 360;
+    char riga[32];
+    std::snprintf(riga, sizeof riga, "LIMITE ZONA: PRUA %03d", prua);
+    ekran_ = riga;
 }
 
 const Ordigno* VoloProva::arma_osservata() const {

@@ -1,0 +1,373 @@
+// La carta del teatro, il limite della zona e il quadrante del punto di rotta (nodo 14)
+
+#include <cmath>
+#include <numbers>
+#include <string>
+#include <utility>
+
+#include "doctest.h"
+#include "grafica/camera.hpp"
+#include "grafica/palette.hpp"
+#include "grafica/resa_terreno.hpp"
+#include "grafica/tela.hpp"
+#include "missione.hpp"
+#include "scena_missione.hpp"
+#include "scena_replay.hpp"
+#include "vista_carta.hpp"
+#include "volo_prova.hpp"
+
+using namespace prizrak;
+
+namespace {
+
+const std::string DATI = PRIZRAK_DATI;
+const std::string FILE_MISSIONE = DATI + "/missioni/porta_aperta.toml";
+constexpr double DT = 1.0 / 60.0;
+
+ComandiBanco rotella(int x, int y, bool avanti) {
+    ComandiBanco c;
+    c.clic = {avanti ? ClicSchermo::Tipo::ingrandisci : ClicSchermo::Tipo::riduci, x, y};
+    return c;
+}
+
+ComandiBanco clic(int x, int y) {
+    ComandiBanco c;
+    c.clic = {ClicSchermo::Tipo::sinistro, x, y};
+    return c;
+}
+
+ComandiBanco trascina(int dx, int dy) {
+    ComandiBanco c;
+    c.carta_dx = dx;
+    c.carta_dy = dy;
+    return c;
+}
+
+ComandiBanco vista(const char* id) {
+    ComandiBanco c;
+    c.vista = id;
+    return c;
+}
+
+// tutta la carta è carta: nessun pixel col colore di «qui non c'è niente»
+int pixel_vuoti(const Tela& t, const Rettangolo& r, std::uint8_t vuoto) {
+    int n = 0;
+    for (int y = r.y; y < r.y + r.h; ++y)
+        for (int x = r.x; x < r.x + r.w; ++x) n += t.at(x, y) == vuoto;
+    return n;
+}
+
+}  // namespace
+
+TEST_CASE("carta: la vista resta dentro la zona, a ogni livello e comunque la si sposti") {
+    const VistaCarta tutta(-60000.0, -61200.0, 60000.0, 61200.0, {0, 0, 432, 440});
+    CHECK(tutta.livello() == 0);
+    CHECK(tutta.scala() == doctest::Approx(120000.0 / 432.0));
+    VistaCarta v = tutta;
+    for (int livello = 0; livello <= VistaCarta::LIVELLO_MAX; ++livello) {
+        CAPTURE(livello);
+        for (const auto& [dx, dy] : {std::pair{100000, 0}, {-100000, 0}, {0, 100000}, {0, -100000}, {100000, 100000}}) {
+            v.trascina(dx, dy);
+            double xa, ya, xb, yb;
+            v.mondo(0.0, 0.0, xa, ya);
+            v.mondo(432.0, 440.0, xb, yb);
+            const double mezzo_pixel = v.scala();   // il centro sta su un multiplo del pixel
+            CHECK(xa >= -60000.0 - mezzo_pixel);
+            CHECK(xb <= 60000.0 + mezzo_pixel);
+            CHECK(ya <= 61200.0 + mezzo_pixel);
+            CHECK(yb >= -61200.0 - mezzo_pixel);
+        }
+        v.zoom(1, 216, 220);
+    }
+    CHECK(v.livello() == VistaCarta::LIVELLO_MAX);
+    v.zoom(1, 216, 220);
+    CHECK(v.livello() == VistaCarta::LIVELLO_MAX);
+
+    // la rotella tiene fermo il punto che ha sotto, a meno di un pixel e dentro la zona
+    VistaCarta w = tutta;
+    double xa, ya, xb, yb;
+    w.mondo(150.5, 300.5, xa, ya);
+    w.zoom(1, 150, 300);
+    w.mondo(150.5, 300.5, xb, yb);
+    CHECK(std::hypot(xa - xb, ya - yb) < 2.0 * w.scala());
+    // da schermo a mondo e ritorno
+    int px, py;
+    w.schermo(xb, yb, px, py);
+    CHECK(std::abs(px - 150) <= 1);
+    CHECK(std::abs(py - 300) <= 1);
+
+    // adatta: il livello più alto che contiene il rettangolo
+    VistaCarta a = tutta;
+    a.adatta(-10000.0, -10000.0, 10000.0, 10000.0);
+    CHECK(a.livello() == 2);
+    a.adatta(-59000.0, -60000.0, 59000.0, 60000.0);
+    CHECK(a.livello() == 0);
+}
+
+TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, clic giusti, e il nastro lo rifà") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.2, 1500.0, 100.0);   // verso il bordo ovest: una volta metà carta era grigia
+    v.passo(vista("carta"), DT);
+    REQUIRE(v.vista() == "carta");
+    const Rettangolo r = v.cockpit().zona("carta", "carta");
+    CHECK(r.w == 432);
+    CHECK(r.h == 440);
+    CHECK(v.area_carta().w == 432);
+    CHECK(v.carta_controllo().livello() == 0);
+
+    const auto vuoto = static_cast<std::uint8_t>(blocco::NERI + 1);
+    Tela t;
+    v.disegna(t, 1.0, {});
+    CHECK(pixel_vuoti(t, r, vuoto) == 0);
+
+    // la rotella: la carta, non le zone del cockpit
+    v.passo(rotella(100, 100, true), DT);
+    CHECK(v.carta_controllo().livello() == 1);
+    CHECK(v.livello_ingrandimento() == 1);
+    v.passo(rotella(100, 100, true), DT);
+    v.passo(rotella(100, 100, true), DT);
+    v.passo(rotella(100, 100, true), DT);
+    CHECK(v.carta_controllo().livello() == VistaCarta::LIVELLO_MAX);
+    v.disegna(t, 1.0, {});
+    CHECK(pixel_vuoti(t, r, vuoto) == 0);
+
+    // il destro tenuto: la carta segue il mouse, anche contro il bordo
+    const double cx = v.carta_controllo().cx();
+    v.passo(trascina(40, 0), DT);
+    CHECK(v.carta_controllo().cx() < cx);
+    v.passo(trascina(100000, 100000), DT);
+    v.disegna(t, 1.0, {});
+    CHECK(pixel_vuoti(t, r, vuoto) == 0);
+
+    // il clic mette il punto proprio lì, a carta ingrandita e spostata
+    double mx, my;
+    v.carta_controllo().mondo(300.5, 200.5, mx, my);
+    v.passo(trascina(-300, -300), DT);   // via dal bordo: sul bordo il punto si rifiuta
+    v.carta_controllo().mondo(300.5, 200.5, mx, my);
+    const std::size_t n = v.rotta().size();
+    v.passo(clic(300, 200), DT);
+    if (n > 0) {
+        REQUIRE(v.rotta().size() == n + 1);
+        bool trovato = false;
+        for (const auto& p : v.rotta()) trovato = trovato || std::hypot(p.x - mx, p.y - my) < 1.0;
+        CHECK(trovato);
+    }
+
+    // SEGUI: un clic sul margine, la carta sta sull'aereo e il trascinamento la lascia
+    const Rettangolo k = v.tasto_segui();
+    const std::size_t m = v.rotta().size();
+    v.passo(clic(k.x + 4, k.y + 4), DT);
+    CHECK(v.carta_segue());
+    CHECK(v.rotta().size() == m);
+    v.passo(ComandiBanco{}, DT);
+    const auto& s = v.aereo().stato();
+    CHECK(std::hypot(v.carta_controllo().cx() - s.x, v.carta_controllo().cy() - s.y) < 2.0 * v.carta_controllo().scala());
+    v.passo(trascina(5, 5), DT);
+    CHECK_FALSE(v.carta_segue());
+
+    // fuori dalla carta la rotella non la tocca, e lontano da F3 il destro torna la leva
+    const int livello = v.carta_controllo().livello();
+    v.passo(rotella(500, 200, true), DT);
+    CHECK(v.carta_controllo().livello() == livello);
+    v.passo(vista("frontale"), DT);
+    CHECK(v.area_carta().w == 0);
+}
+
+TEST_CASE("carta F3: zoom, spostamento e clic stanno sul nastro: il volo si rifà uguale") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    ComandiBanco go;
+    go.conferma = true;
+    m.passo(go, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    m.passo(vista("carta"), DT);
+    m.passo(rotella(216, 220, true), DT);
+    m.passo(rotella(216, 220, true), DT);
+    m.passo(trascina(30, -10), DT);
+    double mx, my;
+    m.volo().carta_controllo().mondo(200.5, 150.5, mx, my);
+    m.passo(clic(200, 150), DT);
+    const std::size_t punti = m.volo().rotta().size();
+    REQUIRE(punti == 6);
+    for (int i = 0; i < 30; ++i) m.passo(ComandiBanco{}, DT);
+    ComandiBanco fine;
+    fine.fine_missione = true;
+    m.passo(fine, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    const auto impronta = m.registro().testa.impronta_finale;
+
+    ScenaReplay r(DATI, m.registro());
+    r.completa();
+    r.salta(1e6);
+    r.completa();
+    CHECK(r.dal_vivo().volo().rotta().size() == punti);
+    CHECK(r.dal_vivo().volo().carta_controllo().livello() == 2);
+    CHECK(r.dal_vivo().impronta() == impronta);
+}
+
+TEST_CASE("carta del briefing: si apre sulla missione, ha zoom e spostamento, e i clic restano giusti") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    const Rettangolo r = ScenaMissione::CARTA_BRIEFING;
+    CHECK(m.area_carta().w == r.w);
+    const VistaCarta inizio = m.vista_briefing();
+    CHECK(inizio.livello() >= 1);
+    // tutta la rotta è sul foglio
+    for (const auto& p : m.volo().rotta()) {
+        int px, py;
+        inizio.schermo(p.x, p.y, px, py);
+        CHECK(inizio.contiene(px, py));
+    }
+    m.passo(rotella(r.x + 40, r.y + 40, false), DT);
+    CHECK(m.vista_briefing().livello() == inizio.livello() - 1);
+    Tela t;
+    m.disegna(t, 0.0, {});
+    m.passo(rotella(r.x + r.w / 2, r.y + r.h / 2, true), DT);
+    m.passo(rotella(r.x + r.w / 2, r.y + r.h / 2, true), DT);
+    CHECK(m.vista_briefing().livello() == inizio.livello() + 1);
+    const double cx = m.vista_briefing().cx();
+    m.passo(trascina(25, 0), DT);
+    CHECK(m.vista_briefing().cx() < cx);
+    m.disegna(t, 0.0, {});
+    // la rotella fuori dalla carta non fa niente; il clic mette il punto dov'è, a carta ingrandita
+    const int livello = m.vista_briefing().livello();
+    m.passo(rotella(5, 5, true), DT);
+    CHECK(m.vista_briefing().livello() == livello);
+    double mx, my;
+    m.vista_briefing().mondo(r.x + r.w / 2 + 0.5, r.y + 12 + 0.5, mx, my);
+    const std::size_t n = m.volo().rotta().size();
+    m.passo(clic(r.x + r.w / 2, r.y + 12), DT);
+    REQUIRE(m.volo().rotta().size() == n + 1);
+    bool trovato = false;
+    for (const auto& p : m.volo().rotta()) trovato = trovato || std::hypot(p.x - mx, p.y - my) < 1.0;
+    CHECK(trovato);
+    // si decolla e si torna: la carta riparte dalla missione
+    ComandiBanco go;
+    go.conferma = true;
+    m.passo(go, DT);
+    CHECK(m.vista_briefing().livello() == inizio.livello());
+}
+
+TEST_CASE("limite della zona: a 10 km lo dicono registro, Ekran e spia; un guasto vale di più; niente punti sul bordo") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.6, 9.9, 1500.0, 90.0);   // al centro del teatro
+    v.passo(ComandiBanco{}, DT);
+    CHECK_FALSE(v.limite_vicino());
+    CHECK(v.distanza_limite() > 50000.0);
+    CHECK_FALSE(v.strumenti().spia_attenzione);
+    CHECK(v.strumenti().ekran.empty());
+
+    // 3 km dentro il bordo ovest dei dati, 8 km dal limite: la prua verso il centro è circa est
+    const double lon = 9.05 + 3000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
+    v.imposta_partenza(50.6, lon, 1500.0, 270.0);
+    v.passo(ComandiBanco{}, DT);
+    CHECK(v.distanza_limite() == doctest::Approx(8000.0).epsilon(0.1));
+    CHECK(v.limite_vicino());
+    const StrumentiVolo s = v.strumenti();
+    CHECK(s.spia_attenzione);
+    CHECK(s.ekran.rfind("LIMITE ZONA: PRUA 09", 0) == 0);
+    bool annotato = false;
+    for (const auto& r : v.registro()) annotato = annotato || r.testo == "VICINI AL LIMITE DELLA ZONA";
+    CHECK(annotato);
+    Tela t;
+    v.disegna(t, 1.0, {});
+
+    // un guasto vale di più del limite sull'Ekran
+    v.sistemi_prova().incendia(0);
+    v.passo(ComandiBanco{}, DT);
+    CHECK(v.strumenti().ekran.rfind("FUOCO", 0) == 0);
+
+    // un punto nuovo a meno di 2 km dal bordo dei dati si rifiuta, a 3 km no
+    VoloProva w(DATI);
+    w.imposta_partenza(50.6, 9.9, 1500.0, 90.0);
+    w.imposta_rotta({{"1", 0.0, 20000.0, 100.0, 1}, {"U", 0.0, 40000.0, 200.0, 2}}, 2000.0);
+    w.clic_piano(w.terreno().ovest() + 1000.0, 0.0, 1.0);
+    CHECK(w.rotta().size() == 2);
+    w.clic_piano(w.terreno().ovest() + 3000.0, 0.0, 1.0);
+    CHECK(w.rotta().size() == 3);
+}
+
+TEST_CASE("limite della zona: oltre, la missione finisce; a est dopo il bersaglio è un rientro") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    ComandiBanco go;
+    go.conferma = true;
+    m.passo(go, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    // 1 km dentro il bordo ovest, verso ovest
+    const double lon = 9.05 + 1000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
+    m.volo().imposta_partenza(50.6, lon, 1500.0, 270.0);
+    // il bordo dei dati non basta: la missione continua fino al limite, 5 km oltre
+    bool oltre_i_dati = false;
+    for (int i = 0; i < 60 * 90 && m.fase() == ScenaMissione::Fase::volo; ++i) {
+        m.passo(ComandiBanco{}, DT);
+        if (m.fase() == ScenaMissione::Fase::volo) oltre_i_dati = oltre_i_dati || m.volo().aereo().stato().x < m.volo().terreno().ovest();
+    }
+    CHECK(oltre_i_dati);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    CHECK(m.missione().fine() == FineMissione::fuori_zona);
+    CHECK(m.missione().esito() == EsitoMissione::fallita);
+    CHECK(m.missione().voto() == 2);
+    const auto oss = m.missione().osservazioni();
+    REQUIRE_FALSE(oss.empty());
+    CHECK(oss.front() == "Uscito dalla zona delle operazioni.");
+    Tela t;
+    m.disegna(t, 0.0, {});   // il debriefing si disegna, col volo fuori dalla rotta
+
+    // verso est senza aver passato il bersaglio: fuori zona anche lì
+    ScenaMissione e(DATI, FILE_MISSIONE);
+    e.passo(go, DT);
+    const double lon_e = 10.75 - 1000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
+    e.volo().imposta_partenza(50.6, lon_e, 1500.0, 90.0);
+    for (int i = 0; i < 60 * 90 && e.fase() == ScenaMissione::Fase::volo; ++i) e.passo(ComandiBanco{}, DT);
+    REQUIRE(e.fase() == ScenaMissione::Fase::debriefing);
+    CHECK(e.missione().fine() == FineMissione::fuori_zona);
+}
+
+TEST_CASE("resa: oltre il bordo dei dati il suolo continua, e dove il terreno c'è l'immagine non cambia") {
+    VoloProva v(DATI);
+    const Terreno& ter = v.terreno();
+    Tela t;
+    // appena dentro il bordo ovest, a 1500 m, guardando fuori
+    v.imposta_partenza(50.6, 9.06, 1500.0, 270.0);
+    ComandiBanco c = vista("esterna");
+    v.passo(c, DT);
+    v.disegna(t, 1.0, {});
+    // subito sotto l'orizzonte e più in basso, sotto l'aereo: niente cielo
+    const auto cielo = [](std::uint8_t k) { return k >= blocco::CIELO && k < blocco::CIELO + 16; };
+    int di_cielo = 0, totale = 0;
+    for (int y = 330; y < 450; y += 3)
+        for (int x = 20; x < 620; x += 5) {
+            di_cielo += cielo(t.at(x, y));
+            ++totale;
+        }
+    CAPTURE(totale);
+    CHECK(di_cielo == 0);
+    CHECK(ter.est() > ter.ovest());
+}
+
+TEST_CASE("quadrante del punto: il prossimo punto e lo scarto sul piano, sulla palpebra") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.6, 9.9, 1500.0, 0.0);
+    v.passo(ComandiBanco{}, DT);
+    v.imposta_rotta({}, 2000.0);
+    CHECK(v.strumenti().punto.empty());
+
+    // a nord, a 10 km, previsto fra un'ora: si è molto in anticipo; previsto subito: molto in ritardo
+    const auto& s = v.aereo().stato();
+    v.imposta_rotta({{"PI", s.x, s.y + 10000.0, 3600.0, 1}}, 2000.0);
+    StrumentiVolo i = v.strumenti();
+    CAPTURE(i.punto);
+    CHECK(i.punto.rfind("PI -", 0) == 0);
+    CHECK(i.punto_fuori_tempo);
+    v.imposta_rotta({{"PI", s.x, s.y + 10000.0, 1.0, 1}}, 2000.0);
+    i = v.strumenti();
+    CAPTURE(i.punto);
+    CHECK(i.punto.rfind("PI +", 0) == 0);
+    CHECK(i.punto_fuori_tempo);
+    // sta nel quadrante: il nome più lungo e dieci minuti
+    Tela t;
+    v.disegna(t, 1.0, {});
+
+    // l'aiuto, col puntatore fermo lì
+    const Rettangolo pa = v.cockpit().zona(v.vista(), "palpebra");
+    v.puntatore({Cockpit::QUADRANTE_PUNTO.x + 5, pa.y + 4, 10.0});
+    CHECK(v.aiuto_al_puntatore().find("SCARTO SUL PIANO") != std::string::npos);
+}

@@ -588,7 +588,15 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - I primi comandi dei pannelli rispondono al clic, con una levetta dell'armamento vera. Il SAU raggiunge ogni punto entro il raggio della missione, invece di saltare quelli troppo stretti.
    - 131 prove. Manuale: capitolo 2 §2.8 e §2.9, 3 §3.4.1, appendice A.
    - Da rivedere: la finestra di SGANCIO (±250 m), troppo prudente in quota e ottimista in basso in volo livellato (capitolo 9, §9.5).
-   - Prossimi nodi (proposta): 14 la carta del briefing; 15 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti.
+   - Prossimi nodi allora proposti: 14 la carta del briefing; 15 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti.
+   - Dopo la prova a mano: `F5` gira su tutti i lati dell'aereo (destra, davanti, sinistra, sopra, sotto), l'arma solo se ne vola una.
+   q. **La carta del teatro e il limite della zona** (nodo 14, versione 0.14.0, 4/11/2026):
+   - La carta `F3` è tutto il teatro, a zoom e spostamento col mouse, senza grigio; a destra il margine del foglio. Anche la carta di lavoro del briefing ha zoom e spostamento.
+   - Il mondo non finisce nel vuoto: oltre i dati un piano di campi. La missione si chiude 5 km oltre il bordo dei dati, con l'avviso 10 km prima.
+   - Il quadrante sulla palpebra: il prossimo punto e lo scarto sul piano.
+   - 140 prove. Manuale: capitolo 2, 6 §6.7, 12 §12.3 e §12.4.1, 15, appendice A, glossario.
+   - Da fare ancora della carta del briefing: annotazioni che restano in volo, simboli NATO e sovietici; la carta PIAN è ancora a blocchi.
+   - Prossimi nodi (proposta): 15 la finestra di SGANCIO sulla bomba vera e le annotazioni e i simboli della carta; 16 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

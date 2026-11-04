@@ -56,6 +56,7 @@ public:
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
     const std::string& cartella_dati() const { return dati_; }
+    const VistaCarta& vista_briefing() const { return vista_briefing_; }
     const std::vector<double>& limiti_carta() const { return limiti_carta_; }   // x0, y0, x1, y1: la zona della carta, m
     ScenaReplay* replay() { return replay_.get(); }
 
@@ -67,7 +68,9 @@ private:
     void disegna_briefing(Tela& t);
     void disegna_debriefing(Tela& t);
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
-    void disegna_carta(Tela& t, const Rettangolo& r, bool debriefing);
+    void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
+    VistaCarta vista_iniziale(const Rettangolo& r) const;
+    static double curve_lavoro_m(const VistaCarta& v);
     void scrivi(Tela& t, int x, int y, const std::string& riga, std::uint64_t seme, bool penna = false) const;
 
     std::string dati_, nome_missione_;
@@ -78,6 +81,7 @@ private:
     std::uint64_t impronta_dati_ = 0;
     std::string cartella_replay_, ultimo_replay_;
     std::vector<double> limiti_carta_;
+    VistaCarta vista_briefing_;
     std::unique_ptr<ScenaReplay> replay_;
     std::unique_ptr<VoloProva> volo_;
     std::unique_ptr<Missione> missione_;

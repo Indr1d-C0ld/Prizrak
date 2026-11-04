@@ -14,7 +14,7 @@ sulle console e si guarda quando c'è tempo.
 |---|---|---|
 | F1 | **Cockpit frontale**: fuori, HUD, e la fila degli strumenti principali | sempre, è la vista di lavoro |
 | F2 | **Vista alta**: il pannello si abbassa, resta una striscia | bassa quota tra le valli, quando serve vedere fuori |
-| F3 | **Carta a pieno schermo** | pianificare, controllare la rotta, ritrovarsi |
+| F3 | **Carta di tutto il teatro**, con zoom e spostamento col mouse (§6.7) | pianificare, controllare la rotta, ritrovarsi |
 | F6 | **Sensore a pieno schermo** | cercare e inseguire un bersaglio con la torretta |
 | F7 | **Pannello completo**: lo sguardo in basso | motori, carburante, armamento, carrello, strumenti di riserva |
 | F8 | **Console sinistra** | manette, avviamento, pompe, contromisure, luci, radio |
@@ -50,7 +50,10 @@ e a 50 metri dal suolo pochi secondi bastano.
 
 ## 2.3 La fila principale (vista F1)
 
-Da sinistra a destra, sotto la palpebra con l'Ekran:
+La **palpebra** è la striscia in alto: l'Ekran coi guasti, il **quadrante del punto** (il prossimo punto di rotta e lo scarto sul piano, capitolo 12, §12.4),
+le spie PERICOLO e ATTENZIONE, carburante e cartucce. Il quadrante è una scelta di gioco, non la copia di uno strumento documentato.
+
+Da sinistra a destra, sotto la palpebra:
 
 1. **Strumenti di volo.** In alto l'orizzonte **KPP** con la convenzione sovietica: il beccheggio si legge su un nastro
    bianco sopra e nero sotto che sale e scende, ma **in virata ruota la sagoma dell'aereo, non l'orizzonte**; la scala
@@ -157,7 +160,7 @@ che cambiano a ogni fotogramma.
 |---|---|---|
 | F1 frontale | sotto il tettuccio, 64° di campo | HUD; MFD sinistro sulla pagina CART (§6.7), MFD destro sull'immagine della torretta (capitolo 7); SPO-15 e indicatore di firma (capitolo 6); strumenti di volo, palpebra con l'Ekran e il carburante |
 | F2 alta | 640 × 420, lo sguardo un po' più in basso perché l'asse cada al centro dell'HUD | HUD; striscia con SPO-15, Ekran, velocità, quota, carburante e arma |
-| F3 carta | — | la carta di controllo a pieno schermo (§6.7), la striscia |
+| F3 carta | — | la carta di controllo di tutto il teatro e il suo margine (§6.7), la striscia |
 | F6 sensore | — | l'immagine della torretta a pieno schermo con il brandeggio e gli angoli; la striscia |
 | F7 pannello completo | la striscia sopra la palpebra | la fila principale come in F1, motori (giri, temperatura dei gas, idraulica), carburante, selettore delle stazioni con le KAB rimaste e quello delle baie, strumenti di riserva |
 | F8 e F9 console | una striscia del fuori, 75° di lato con l'orizzonte in vista | sola strumentazione: manette, avviamento, contromisure, radio e gli altri pannelli (§2.5, §2.9) |
@@ -171,7 +174,7 @@ che cambiano a ogni fotogramma.
   fattore di carico, giri e manette (i due motori hanno lo stesso comando), carburante (ripartito sui serbatoi),
   ora di bordo (la missione di prova parte alle 14). Temperatura dei gas e idraulica sono stime dai giri e dai danni.
 - **Le spie** della palpebra: PERICOLO con l'aggancio di un illuminatore, con danni gravi o abbattuti; ATTENZIONE con
-  un danno, col laser in raffreddamento, al limite di g o d'incidenza, con la torretta mascherata dalle baie.
+  un danno, col laser in raffreddamento, al limite di g o d'incidenza, con la torretta mascherata dalle baie, vicino al limite della zona.
 - **La vista esterna** (`F5`, nodo 6) mostra il Prizrak col suo modello a facce piatte, a tutto schermo, con le porte
   delle baie, la torretta e gli elevoni nella loro posizione vera. Le inquadrature, in ciclo con `F5`, mostrano
   tutti i lati dell'aereo e seguono solo la prua, così l'orizzonte resta dritto: **inseguimento** (38 m dietro e 9 m

@@ -117,7 +117,7 @@ pixel_fondo_scala = 80.0     # mouse a leva
 # [tastiera_dedicata.tasti]
 # "Backspace" = "torretta"
 
-# Joystick (non gamepad). Gli indici degli assi si leggono nella diagnostica del banco (F1) muovendo lo stick.
+# Joystick (non gamepad). Gli indici degli assi si leggono nella diagnostica del banco (F11) muovendo lo stick.
 # «nome» = "*" vale per tutti; si possono aggiungere blocchi per un dispositivo preciso, che vengono prima.
 [[joystick]]
 nome = "*"

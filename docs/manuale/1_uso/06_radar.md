@@ -131,15 +131,26 @@ uscire tardi e rientrare appena finito.
 
 ## 6.7 La carta di controllo (F3)
 
-`F3` è la carta a pieno schermo: una carta d'epoca vista dall'alto, centrata su di voi (250 m per pixel), con la
-striscia degli strumenti in basso. `F1` torna al cockpit. Sulla carta trovate:
+`F3` è la carta di tutto il teatro: una carta d'epoca vista dall'alto, 120 × 122 km, con a destra il margine del foglio
+e in basso la striscia degli strumenti. `F1` torna al cockpit.
+
+**Si muove col mouse.** La **rotella** ingrandisce sul punto che ha sotto: ×1 (278 m per pixel), ×2, ×4, ×8 (35 m per pixel); le curve di
+livello passano da 200 a 100, 50 e 20 m. Oltre ×8 una cella dei dati, da 90 m, sarebbe più di tre pixel: più grande, non più dettagliata. Il
+**destro tenuto** sposta la carta. Il tasto **SEGUI L'AEREO** sul margine la tiene su di voi, finché non la spostate. La carta non esce mai dalla
+zona dei dati, quindi niente grigio; se ingrandita non vi comprende più, la vostra freccia resta sul bordo, in un quadrato, dalla vostra parte. Il
+clic mette o sposta un punto di rotta (capitolo 12, §12.3.1), alla scala e nel posto che state guardando.
+
+Sulla carta trovate:
 - i boschi, l'acqua, i paesi e le curve di livello;
 - i radar, col nome; il quadratino diventa rosso quando quel radar ha la vostra traccia;
 - per ogni radar, un cerchio tratteggiato con la distanza a cui vi scoprirebbe con probabilità 0,5 nell'aspetto che
   gli mostrate **adesso**, senza contare il terreno. Virate e lo vedete cambiare;
 - la vostra scia e una **X** in ogni punto in cui un radar vi ha scoperti;
 - i missili in volo (quadratini rossi) e le vostre bombe (quadratini vuoti); un radar distrutto è «SPENTO»;
-- in basso, le ultime righe del registro della missione (sganci, impatti, lanci, danni).
+- il reticolo ogni 10 km.
+
+Sul margine: la scala, le curve, la distanza dal limite della zona (capitolo 12, §12.4.1), la legenda e le ultime righe del registro della
+missione (sganci, impatti, lanci, danni).
 
 La stessa carta, in piccolo e a fosforo verde, è la pagina CART dell'MFD sinistro: da 10 a 80 km di lato (40 all'inizio,
 capitolo 2, §2.3.1), nord in alto, i cerchi dei radar, la scia, i missili e lo stato della batteria.

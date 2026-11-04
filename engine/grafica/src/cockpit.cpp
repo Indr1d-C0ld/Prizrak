@@ -467,10 +467,16 @@ std::string testo_ekran(const StrumentiVolo& s) { return s.ekran.empty() ? "NESS
 void palpebra(Pennello& p, int y0, const StrumentiVolo& s) {
     p.riempi(0, y0, 640, 12, NERI + 1);
     p.linea(0, y0, 639, y0, NERI + 3);
-    p.riempi(4, y0 + 2, 250, 9, NERI);
-    p.ritaglia(4, y0 + 2, 254, y0 + 11);
+    p.riempi(4, y0 + 2, 186, 9, NERI);
+    p.ritaglia(4, y0 + 2, 190, y0 + 11);
     p.scrivi(p.f.fos, 6, y0 + 3, "EKRAN", AMBRA + 3);
     p.scrivi(p.f.fos, 46, y0 + 3, testo_ekran(s), AMBRA + (s.ekran.empty() ? 6 : 7));
+    p.senza_ritaglio();
+    // il quadrante del punto di rotta (nodo 14): il prossimo punto e quanto si è in ritardo o in anticipo sul piano
+    const Rettangolo q = Cockpit::QUADRANTE_PUNTO;
+    p.riempi(q.x, y0 + q.y, q.w, q.h, NERI);
+    p.ritaglia(q.x, y0 + q.y, q.x + q.w, y0 + q.y + q.h);
+    p.scrivi(p.f.fos, q.x + 2, y0 + 3, s.punto, AMBRA + (s.punto_fuori_tempo ? 7 : 6));
     p.senza_ritaglio();
     const auto lampada = [&](int x, int w, int colore, bool acceso, std::string_view testo) {
         p.riempi(x, y0 + 2, w, 9, spia(colore, acceso ? ACCESO : SPENTO));

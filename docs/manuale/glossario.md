@@ -12,6 +12,8 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **CW, CWAR** | Onda continua; radar di scoperta a onda continua della batteria HAWK |
 | **EEI** | Elementi essenziali d'informazione: ciò che il comando chiede di vedere in una ricognizione |
 | **Ekran** | Striscia dei guasti sulla palpebra (Экран, «schermo») |
+| **Limite della zona** | Dove finisce la missione, 5 km oltre il bordo dei dati del terreno (capitolo 12, §12.4.1) |
+| **Quadrante del punto** | Sulla palpebra: il prossimo punto di rotta e lo scarto sul piano (capitolo 12, §12.4) |
 | **ELINT** | Ricognizione elettronica: ascolto e localizzazione dei radar altrui |
 | **ESM** | Ricevitori che ascoltano le emissioni radar altrui |
 | **Fascicolo** | Dossier del bersaglio nel briefing: carta, materiale di riferimento, schema, sagome, criteri d'identificazione |

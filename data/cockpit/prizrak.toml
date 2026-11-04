@@ -309,7 +309,8 @@ id = "carta"
 nome = "Carta a pieno schermo"
 tasto = "F3"
 zone = [
-  ["carta", 0, 0, 640, 440, "carta di lavoro"],
+  ["carta", 0, 0, 432, 440, "carta di controllo: tutto il teatro, zoom e spostamento"],
+  ["carta_lato", 432, 0, 208, 440, "margine del foglio: scala, legenda, limite della zona, registro"],
   ["striscia", 0, 440, 640, 40, "SPO-15, V, H, carburante"],
 ]
 

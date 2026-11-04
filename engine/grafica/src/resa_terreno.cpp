@@ -102,6 +102,11 @@ ResaTerreno::ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap&
                 }
             scatole_[static_cast<std::size_t>(br) * blocchi_c_ + bc] = {zmin - 30.0 - PASSO_MASSIMO * t.lato(), zmax + 30.0};
         }
+    // la quota media del bordo: lì sta il piano di campi che continua oltre la griglia
+    double somma = 0.0;
+    for (int c = 0; c < nc; ++c) somma += t.quota_cella(c, 0) + t.quota_cella(c, nr - 1);
+    for (int r = 0; r < nr; ++r) somma += t.quota_cella(0, r) + t.quota_cella(nc - 1, r);
+    quota_bordo_ = somma / (2.0 * (nc + nr));
 }
 
 void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& v) const {
@@ -116,6 +121,39 @@ void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo&
             const double fascia = std::clamp(15.0 - elev / 30.0 * 15.0, 0.0, 15.0);
             const int k = std::min(static_cast<int>(fascia), 14);
             riga[px] = static_cast<std::uint8_t>(blocco::CIELO + k + (BAYER4[py & 3][px & 3] < (fascia - k) * 16 ? 1 : 0));
+        }
+    }
+}
+
+void ResaTerreno::disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& v) const {
+    // Oltre la griglia non ci sono dati: un piano di campi alla quota media del bordo, con la stessa luce e la stessa foschia, così l'orizzonte
+    // non finisce nel vuoto. Solo dove il terreno non ha scritto niente e la foschia non ha già coperto tutto: altrove l'immagine non cambia.
+    const double h = cam.pos().z - quota_bordo_;
+    if (h <= 1.0) return;
+    const double f = cam.focale();
+    const int W = tela.larghezza();
+    const double lv = std::clamp(il_.ambiente + il_.diffusa * std::max(0.0, il_.sole.z), 0.0, 30.999);
+    const int livello = static_cast<int>(lv);
+    const V3 &av = cam.avanti(), &de = cam.destra(), &us = cam.su();
+    for (int py = v.y; py < v.y + v.h; ++py) {
+        std::uint8_t* riga = tela.riga(py);
+        const float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+        const int* bayer = BAYER4[py & 3];
+        const double sv = (cam.cy() - (py + 0.5)) / f;
+        for (int px = v.x; px < v.x + v.w; ++px) {
+            if (zr[px] != 0.0f) continue;
+            const double su = (px + 0.5 - cam.cx()) / f;
+            const double dz = av.z + de.z * su + us.z * sv;
+            if (dz >= 0.0) continue;
+            const double t = h / -dz, dist = t * std::sqrt(1.0 + su * su + sv * sv);
+            const double nf = dist / il_.visibilita * 15.0;
+            if (nf >= 15.0) continue;
+            const int soglia = bayer[px & 3];
+            const double wx = cam.pos().x + t * (av.x + de.x * su + us.x * sv), wy = cam.pos().y + t * (av.y + de.y * su + us.y * sv);
+            const auto base = static_cast<std::uint8_t>(colore_suolo(static_cast<std::uint8_t>(Suolo::campi), wx, wy));
+            int kf = static_cast<int>(nf);
+            if (soglia < (nf - kf) * 16) ++kf;
+            riga[px] = nebbia_(kf, luce_(livello + (soglia < (lv - livello) * 16 ? 1 : 0), base));
         }
     }
 }
@@ -325,6 +363,7 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
             bordo(nx - 1, 0, 0, 1, ny);
         }
     }
+    disegna_oltre(tela, cam, banda.r);
 }
 
 void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo) {

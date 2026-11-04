@@ -79,6 +79,11 @@ void VoloProva::clic_piano(double x, double y, double raggio) {
         selezionato_ = selezionato_ == vicino ? -1 : vicino;
         return;
     }
+    // un punto sul limite della zona porterebbe fuori, e la missione finirebbe lì
+    if (distanza_limite(x, y) < LIMITE_PUNTO_M) {
+        annota("ROTTA: TROPPO VICINO AL LIMITE DELLA ZONA");
+        return;
+    }
     // altrove, con un punto scelto: lo sposta lì
     if (selezionato_ >= 0) {
         if (punto_modificabile(selezionato_)) {
@@ -174,6 +179,7 @@ void VoloProva::trascina_carta_piano(int dx, int dy) {
 }
 
 Rettangolo VoloProva::area_carta() const {
+    if (vista_ == "carta" && ingr_.livello != 3) return carta_.area();
     if (pagina_[0] != PIAN || piano_elenco_) return {};
     if (mfd_pieno(0)) return {(640 - 128 * 4) / 2, 40 + (400 - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4};
     if (ingr_.livello == 3) return {};
@@ -218,14 +224,10 @@ bool VoloProva::punto_in_pagina_piano(int x, int y, double& mx, double& my, doub
 }
 
 bool VoloProva::punto_in_carta(int x, int y, double& mx, double& my, double& raggio) const {
-    // la carta a pieno schermo (F3): 250 m per pixel, attorno all'aereo
-    if (vista_ != "carta" || ingr_.livello == 3) return false;
-    const Rettangolo z = cockpit_.zona("carta", "carta");
-    if (x < z.x || y < z.y || x >= z.x + z.w || y >= z.y + z.h) return false;
-    constexpr double SCALA = 250.0;
-    mx = posa_.x + (x + 0.5 - (z.x + z.w / 2.0)) * SCALA;
-    my = posa_.y - (y + 0.5 - (z.y + z.h / 2.0)) * SCALA;
-    raggio = 6.0 * SCALA;
+    // la carta di controllo (F3), alla scala e al centro di adesso
+    if (vista_ != "carta" || ingr_.livello == 3 || !carta_.contiene(x, y)) return false;
+    carta_.mondo(x + 0.5, y + 0.5, mx, my);
+    raggio = 6.0 * carta_.scala();
     return true;
 }
 

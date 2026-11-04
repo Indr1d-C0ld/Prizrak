@@ -50,6 +50,7 @@ private:
     };
     void disegna_banda(Tela& tela, const Camera& cam, Banda& banda) const;
     void disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& r) const;
+    void disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void triangolo(Tela& tela, const Camera& cam, const Vertice& a, const Vertice& b, const Vertice& c, Banda& banda) const;
     void rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Banda& banda) const;
 
@@ -59,6 +60,7 @@ private:
     std::vector<float> nx_, ny_, nz_;   // normali dei vertici della griglia
     std::vector<std::pair<double, double>> scatole_;   // quota minima e massima di ogni blocco
     int blocchi_c_ = 0;
+    double quota_bordo_ = 0.0;
     mutable std::vector<float> zbuf_;   // 1/w della tela intera (righe disgiunte per fascia)
     Illuminazione il_;
     Statistiche stat_;

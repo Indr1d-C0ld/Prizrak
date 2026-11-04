@@ -41,7 +41,7 @@ tettuccio.
 
 | Pannello | Contenuto | Note |
 |---|---|---|
-| Palpebra | Ekran, spie PERICOLO e ATTENZIONE, contatori di carburante e cartucce | Sempre visibile |
+| Palpebra | Ekran, quadrante del punto di rotta, spie PERICOLO e ATTENZIONE, contatori di carburante e cartucce | Sempre visibile |
 | Strumenti di volo | KPP (convenzione sovietica), velocità, altimetro, radioaltimetro, variometro, Mach, accelerometro | Il radioaltimetro emette |
 | MFD sinistro (verde) | Carta, navigazione, piano di volo, RCS, radar | |
 | MFD destro (ambra) | Pagine della torretta (TV, ARMA, LASER, REG), IRST | `docs/02_concept_torretta_ottica.md` |
@@ -62,7 +62,7 @@ autopilota fuori, **ritorno all'orizzonte** (il tasto dei SAU sovietici che rime
 |---|---|---|
 | F1 | Cockpit frontale | Mondo 640×300 con l'HUD; palpebra; quattro colonne da 160 px (tavole 3 e 4) |
 | F2 | Vista alta | Mondo 640×420; striscia di 60 px con gli strumenti sempre visibili |
-| F3 | Carta a pieno schermo | Carta di lavoro; striscia |
+| F3 | Carta di tutto il teatro | Carta di controllo 432×440 con zoom e spostamento, margine del foglio 208×440; striscia |
 | F6 | Sensore a pieno schermo | Tasti dell'MFD sopra e sotto; immagine 640×372; striscia (tavola C4) |
 | F7 | Pannello completo | Una striscia di mondo, la palpebra, i due piani del pannello frontale, la cloche |
 | F8 | Console sinistra | Fianco sinistro fuori; manette e pannelli |

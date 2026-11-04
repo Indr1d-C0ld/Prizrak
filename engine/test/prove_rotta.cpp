@@ -178,19 +178,19 @@ TEST_CASE("computer di bordo: la carta del tragitto risponde anche a 2× e a pie
     v.passo(e, DT);
     v.passo(e, DT);
     REQUIRE(v.livello_ingrandimento() == 1);
-    // la carta di controllo, F3: 250 m per pixel attorno all'aereo
+    // la carta di controllo, F3: tutto il teatro; il clic vale il punto del mondo che la carta mostra lì
     ComandiBanco f;
     f.vista = "carta";
     v.passo(f, DT);
     REQUIRE(v.vista() == "carta");
     const Rettangolo zc = v.cockpit().zona("carta", "carta");
-    const auto& s = v.aereo().stato();
-    const double xa = s.x, ya = s.y;
-    v.passo(clic(zc.x + zc.w / 2, zc.y + zc.h / 2 - 60), DT);   // 15 km a nord dell'aereo
+    double xa, ya;
+    v.carta_controllo().mondo(zc.x + zc.w / 2 + 0.5, zc.y + zc.h / 2 - 60 + 0.5, xa, ya);
+    v.passo(clic(zc.x + zc.w / 2, zc.y + zc.h / 2 - 60), DT);
     REQUIRE(v.rotta().size() == 7);
     bool trovato = false;
     for (const auto& p : v.rotta())
-        if (std::hypot(p.x - xa, p.y - (ya + 15000.0)) < 1000.0) trovato = true;
+        if (std::hypot(p.x - xa, p.y - ya) < 1.0) trovato = true;
     CHECK(trovato);
     // si possono disegnare tutte: non si deve rompere niente
     Tela t;

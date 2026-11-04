@@ -22,6 +22,7 @@
 #include "grafica/palette.hpp"
 #include "grafica/resa_terreno.hpp"
 #include "difesa.hpp"
+#include "vista_carta.hpp"
 #include "nucleo/armi.hpp"
 #include "nucleo/brandeggio.hpp"
 #include "nucleo/radar.hpp"
@@ -151,6 +152,18 @@ public:
     int zoom_piano() const { return piano_zoom_; }
     void griglia_piano(double& cx, double& cy, double& scala) const;   // centro e metri per pixel della griglia
     Rettangolo area_carta() const override;                            // dov'è sullo schermo, se è lì
+    // la carta di controllo F3 (nodo 14): tutto il teatro; la rotella ingrandisce, il destro tenuto sposta, SEGUI tiene l'aereo al centro
+    const VistaCarta& carta_controllo() const { return carta_; }
+    bool carta_segue() const { return carta_segue_; }
+    Rettangolo tasto_segui() const;
+    void zoom_carta_controllo(int verso, int px, int py) { carta_.zoom(verso, px, py); }   // per le istantanee
+    // Il limite della zona delle operazioni: 5 km oltre il bordo dei dati, perché una virata larga vicino al bordo non chiuda la missione
+    // (il punto 3 dell'ordine è a 9 km dal bordo, e il pilota di prova, virando, ne esce di 1 km). Metri fino al limite, negativi se oltre.
+    // L'avviso è a 10 km dal limite; un punto di rotta deve stare almeno 2 km dentro i dati
+    static constexpr double LIMITE_OLTRE_DATI_M = 5000.0, LIMITE_AVVISO_M = 10000.0, LIMITE_PUNTO_M = LIMITE_OLTRE_DATI_M + 2000.0;
+    double distanza_limite(double x, double y) const;
+    double distanza_limite() const { return distanza_limite(aereo_.stato().x, aereo_.stato().y); }
+    bool limite_vicino() const { return limite_vicino_; }
     void comando_circuito();                            // accesa o spenta
     void cambia_raggio(int verso);
     void comando_rotta();                               // il SAU segue i punti del piano, acceso o spento
@@ -246,6 +259,11 @@ private:
     void disegna_spo15(Tela& t, const Rettangolo& r);
     void disegna_firma(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_carta(Tela& t, const Rettangolo& r, const Posa& a);
+    void disegna_fondo_carta();                     // terreno e reticolo della carta F3, in un foglio che si rifà solo se la carta si muove
+    void disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& a);
+    void avvisi_limite();                           // l'Ekran e il registro, vicino al limite della zona
+    double arrivo_stimato(const Punto& p) const;    // il tempo d'arrivo al punto alla velocità al suolo di adesso; negativo se ferma
+    std::string indicatore_punto(bool& fuori_tempo) const;   // il quadrante sulla palpebra
     void disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_esterna(Tela& t, const Posa& a);   // vista esterna (nodo 6), tutto lo schermo
     const Ordigno* arma_osservata() const;          // la prima bomba, se no il primo MIM-23B; nullptr se non vola niente
@@ -356,6 +374,11 @@ private:
     bool rotta_diritta_ = false;                    // SAU in ROTTA: dritti per allontanarsi da un punto troppo stretto
     int selezionato_ = -1;               // il punto scelto sulla pagina PIAN o sulla carta
     bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
+    VistaCarta carta_;
+    bool carta_segue_ = false, limite_vicino_ = false;
+    std::vector<std::uint8_t> fondo_carta_;
+    int fondo_livello_ = -1;
+    double fondo_cx_ = 0.0, fondo_cy_ = 0.0;
     int piano_zoom_ = 0;
     double piano_cx_ = 0.0, piano_cy_ = 0.0;   // il centro della carta, da zoom 1 in su
     double v_piano_ = 0.0;

@@ -32,6 +32,11 @@ public:
     double quota(double x, double y) const;   // bilineare, bloccata ai bordi
     double quota_minima() const { return zmin_; }
     double quota_massima() const { return zmax_; }
+    // I bordi della griglia, in metri: la zona in cui ci sono i dati
+    double ovest() const { return x0_ - lato_ / 2.0; }
+    double est() const { return x0_ + (colonne_ - 0.5) * lato_; }
+    double nord() const { return y0_ + lato_ / 2.0; }
+    double sud() const { return y0_ - (righe_ - 0.5) * lato_; }
     // Dal geografico al piano locale (equirettangolare attorno al centro)
     void metri(double lat, double lon, double& x, double& y) const;
     const std::string& origine() const { return origine_; }

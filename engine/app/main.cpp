@@ -13,6 +13,7 @@
 //   prizrak --guasti <lista> ...               guasti nell'istantanea: fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia
 //   prizrak --sau ...                          con la missione: niente pilota di prova, il SAU in ROTTA dal decollo
 //   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
+//   prizrak --carta <tacche>,<x>,<y> ...       la carta F3 ingrandita di tante tacche sul punto (x, y) dello schermo
 //   prizrak --attacco ...                      con --da: attacco con la KAB-500L sull'HPI della sezione A
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
 //                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
@@ -64,6 +65,7 @@ struct SceltaVista {
     std::string vista, zona;
     int pagine[2] = {-1, -1}, livello = 2;
     int puntatore[2] = {-1, -1};
+    int carta[3] = {0, 320, 220};   // la carta F3: quante tacche di rotella, su quale punto dello schermo
     bool sau = false;     // la missione col SAU in ROTTA invece del pilota di prova
     std::string guasti;   // fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia, separati da virgole
 };
@@ -95,6 +97,7 @@ void scegli(VoloProva& v, const SceltaVista& s) {
         else if (g == "torr") v.sistemi_prova().colpisci(K::torretta, v.aereo_prova());
         else if (g == "baia") v.sistemi_prova().colpisci(K::baia, v.aereo_prova());
     }
+    for (int k = 0; k < s.carta[0]; ++k) v.zoom_carta_controllo(1, s.carta[1], s.carta[2]);
     if (!s.zona.empty()) {
         const Rettangolo r = v.cockpit().zona(v.vista(), s.zona);
         for (int k = 2; k <= s.livello; ++k) v.ingrandisci(s.zona, r.x + r.w / 2, r.y + r.h / 2);
@@ -268,6 +271,7 @@ int main(int argc, char** argv) {
             else if (a == "--guasti" && i + 1 < argc) vista.guasti = argv[++i];
             else if (a == "--sau") vista.sau = true;
             else if (a == "--puntatore" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.puntatore[0], &vista.puntatore[1]);
+            else if (a == "--carta" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d,%d", &vista.carta[0], &vista.carta[1], &vista.carta[2]);
             else if (a == "--zona" && i + 1 < argc) {
                 vista.zona = argv[++i];
                 if (const auto k = vista.zona.find(','); k != std::string::npos) {

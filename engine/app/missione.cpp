@@ -203,6 +203,15 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     } else if (interrompi && fine_pendente_ == FineMissione::in_corso) {
         fine_ = FineMissione::interrotta;
         evento("missione interrotta");
+    } else if (fine_pendente_ == FineMissione::in_corso && v.distanza_limite() <= 0.0) {
+        // Oltre il limite la missione finisce. A est si è dalla nostra parte del confine: dopo il bersaglio è un rientro
+        if ((b_passato_ || primari_distrutti_ > 0) && s.x >= v.terreno().est()) {
+            fine_ = FineMissione::rientro;
+            evento("rientro oltre il limite est");
+        } else {
+            fine_ = FineMissione::fuori_zona;
+            evento("uscito dalla zona delle operazioni");
+        }
     }
 }
 
@@ -219,7 +228,7 @@ int Missione::voto() const {
     switch (esito()) {
         case EsitoMissione::riuscita: return danni_ == 0 ? 5 : 4;
         case EsitoMissione::parziale: return fine_ == FineMissione::rientro ? 3 : 2;
-        case EsitoMissione::fallita: return fine_ == FineMissione::rientro || fine_ == FineMissione::interrotta ? 2 : 1;
+        case EsitoMissione::fallita: return fine_ == FineMissione::rientro || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1;
         case EsitoMissione::in_corso: break;
     }
     return 0;
@@ -234,6 +243,7 @@ std::vector<std::string> Missione::osservazioni() const {
     std::vector<std::string> o;
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
     if (fine_ == FineMissione::schianto) o.push_back("Aereo perso contro il terreno.");
+    if (fine_ == FineMissione::fuori_zona) o.push_back("Uscito dalla zona delle operazioni.");
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)
             o.push_back("Troppo a lungo sotto l'" + e.radar + ".");

@@ -46,9 +46,11 @@ ore»; nel gioco, per ora, è quella vera.
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
   lettere ispirate al cirillico) e la firma del comandante.
 - **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo
-  puntinato, acqua, abitati, curve di livello ogni 40 m con la quinta più grossa, reticolo ogni 10 km. A matita rossa
+  puntinato, acqua, abitati, curve di livello con la quinta più grossa, reticolo ogni 10 km. A matita rossa
   la rotta, i punti e il bersaglio (la croce); a matita blu le minacce: l'anello di 20 km dell'I-HAWK, il radar della
-  Wasserkuppe. Il nemico è blu e noi rossi, come nelle carte sovietiche.
+  Wasserkuppe. Il nemico è blu e noi rossi, come nelle carte sovietiche. Si apre sulla zona della missione; la **rotella**
+  ingrandisce fino a ×8 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 200 m a 100, 40 e 20. Sotto la carta
+  trovate le curve e la scala di adesso. La carta non esce dalla zona dei dati. Annotazioni e simboli NATO e sovietici non ci sono ancora.
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
 ## 12.3.1 Cambiare il piano di volo
@@ -88,8 +90,28 @@ replay: chi rivede il volo la vede accadere.
   punto e la distanza in km.
 - **MFD sinistro:** CART, la rotta coi punti, il prossimo pieno; NAV, il prossimo punto, l'arrivo stimato e lo scarto
   dal previsto; PIAN, la carta del tragitto o l'elenco con le ore previste e quelle vere (capitolo 2, §2.3.1).
-- **Carta (`F3`):** la rotta a inchiostro rosso coi punti, oltre a radar, cerchi di scoperta e registro.
+- **Carta (`F3`):** la rotta a inchiostro rosso coi punti, oltre a radar, cerchi di scoperta e registro; rotella e destro la muovono
+  (capitolo 6, §6.7).
+- **Quadrante del punto**, sulla palpebra, accanto all'Ekran: il prossimo punto e lo scarto sul piano. `PI +00:12` vuol dire che, alla
+  velocità al suolo di adesso, arrivereste al PI 12 secondi dopo il previsto; `-` è in anticipo. Più di 30 secondi, e la scritta si accende di più.
+  `--:--` se non c'è un'ora prevista, `FINE` a rotta finita, vuoto senza rotta. Il puntatore fermo sopra lo spiega. Lo scarto è lo stesso
+  della pagina NAV, ma si vede senza cambiare pagina.
 - **Orologio di bordo:** l'ora della missione (nel pannello completo, `F7`).
+
+## 12.4.1 Il limite della zona
+
+Il terreno del teatro è un riquadro di dati veri di 120 × 122 km. La zona delle operazioni finisce **5 km oltre quel bordo**: il margine c'è perché
+una virata larga non chiuda la missione. Il punto 3 dell'ordine è a 9 km dal bordo sud, e il pilota di prova, virando dopo l'attacco, ne esce di 1 km.
+
+- **A 10 km dal limite**, cioè 5 km dentro i dati: «VICINI AL LIMITE DELLA ZONA» nel registro, «LIMITE ZONA: PRUA 090» sull'Ekran, con la prua
+  verso il centro del teatro, «LIMITE ZONA» a intermittenza sull'HUD e la spia ATTENZIONE. Un guasto ha la precedenza sull'Ekran.
+- **Fra il bordo e il limite** sotto di voi non c'è più il terreno vero, ma un piano di campi alla quota media del bordo, senza paesi, boschi e radar. Il
+  suolo che conta per uno schianto resta però la quota dell'ultima cella del bordo, che può essere più alta o più bassa di quel che vedete: lì non volate bassi.
+- **Al limite** la missione finisce e si va al debriefing: «uscito dalla zona delle operazioni», esito secondo quel che avete distrutto, voto 2.
+- **A est, dopo il bersaglio,** è la vostra parte del confine: conta come rientro.
+
+Un punto di rotta nuovo o spostato deve stare almeno 2 km dentro i dati: più vicino si rifiuta, col messaggio nel registro. Il limite è una regola di gioco: un aereo vero non
+ha un bordo del mondo.
 
 ## 12.5 Il debriefing
 

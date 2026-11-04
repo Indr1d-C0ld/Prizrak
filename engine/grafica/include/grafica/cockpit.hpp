@@ -43,6 +43,8 @@ struct StrumentiVolo {
     int armi_rimaste[4] = {0, 0, 0, 0};   // B1, B2, L1, L2
     int arma_scelta = 0;                  // 0–3
     std::string ekran;                    // testo della striscia dei guasti (vuoto: nessuno)
+    std::string punto;                    // il quadrante del punto di rotta: nome e scarto sul piano (vuoto: niente rotta)
+    bool punto_fuori_tempo = false;       // lo scarto è grande
     bool spia_pericolo = false, spia_attenzione = false;
     double ore = 22.0, minuti = 30.0;     // orologio di bordo
     bool notte = false;
@@ -74,6 +76,7 @@ struct StrumentiVolo {
 
 class Cockpit {
 public:
+    static constexpr Rettangolo QUADRANTE_PUNTO{196, 2, 58, 9};   // sulla palpebra: y dal suo bordo alto
     explicit Cockpit(const std::string& cartella_dati);   // lancia std::runtime_error
 
     std::vector<std::string> viste() const;                // id delle viste del telaio

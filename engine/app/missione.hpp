@@ -38,7 +38,7 @@ struct DatiMissione {
     std::string orologio(double t) const;   // «11:24:07» al tempo t dalla partenza
 };
 
-enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta };
+enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta, fuori_zona };
 enum class EsitoMissione : std::uint8_t { in_corso, riuscita, parziale, fallita };
 const char* nome_esito(EsitoMissione e);
 

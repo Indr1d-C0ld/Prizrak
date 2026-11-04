@@ -206,6 +206,7 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
         {"postbruciatore", "console_s", [](StrumentiVolo& s) { s.postbruciatore[1] = true; }, {40, 140, 150, 300}},
         {"cartucce", "console_s", [](StrumentiVolo& s) { s.ppr = 6; }, {318, 276, 72, 12}},
         {"SPO-15 nella striscia", "sensore", [](StrumentiVolo& s) { s.spo_rilevamento_deg = -80; }, {460, 412, 180, 28}},
+        {"quadrante del punto", "frontale", [](StrumentiVolo& s) { s.punto = "PI +0:12"; }, {196, 302, 58, 9}},
         {"arma nella striscia", "carta", [](StrumentiVolo& s) { s.arma_scelta = 1; s.armi_rimaste[1] = 0; },
          {0, 460, 400, 20}},
     };

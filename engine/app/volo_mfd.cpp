@@ -174,10 +174,37 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
     }
 }
 
+double VoloProva::arrivo_stimato(const Punto& p) const {
+    const auto& s = aereo_.stato();
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double v_suolo = std::hypot(v[0], v[1]);
+    return v_suolo > 1.0 ? tempo() + std::hypot(p.x - s.x, p.y - s.y) / v_suolo : -1.0;
+}
+
+std::string VoloProva::indicatore_punto(bool& fuori_tempo) const {
+    fuori_tempo = false;
+    if (rotta_.empty()) return "";
+    if (prossimo_ >= static_cast<int>(rotta_.size())) return "FINE";
+    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    const double arrivo = arrivo_stimato(p);
+    if (arrivo < 0.0 || p.tempo_s < 0.0) return p.nome + " --:--";
+    const double scarto = arrivo - p.tempo_s;
+    fuori_tempo = std::abs(scarto) > 30.0;   // come la pagina NAV
+    return p.nome + (scarto < 0.0 ? " -" : " +") + minuti_secondi(std::abs(scarto));
+}
+
 void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (c.indietro) indietro();
     if (c.togli_punto) togli_scelto();
-    if (c.carta_dx != 0 || c.carta_dy != 0) trascina_carta_piano(c.carta_dx, c.carta_dy);
+    if (c.carta_dx != 0 || c.carta_dy != 0) {
+        if (vista_ == "carta") {
+            carta_.trascina(c.carta_dx, c.carta_dy);
+            carta_segue_ = false;
+        } else {
+            trascina_carta_piano(c.carta_dx, c.carta_dy);
+        }
+    }
+    if (carta_segue_) carta_.centra(aereo_.stato().x, aereo_.stato().y);
     if (c.pagina_stato) {
         pagina_[1] = STAT;
         mfd_attivo_ = 1;
@@ -188,6 +215,12 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (c.mfd_attivo) mfd_attivo_ = 1 - mfd_attivo_;
     if (c.mfd_tasto >= 0) premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
     if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
+    // la rotella sulla carta F3: la carta, non le zone del cockpit
+    if (vista_ == "carta" && c.clic.tipo != ClicSchermo::Tipo::sinistro && carta_.contiene(c.clic.x, c.clic.y)) {
+        carta_.zoom(c.clic.tipo == ClicSchermo::Tipo::ingrandisci ? 1 : -1, c.clic.x, c.clic.y);
+        if (carta_segue_) carta_.centra(aereo_.stato().x, aereo_.stato().y);
+        return;
+    }
     if (c.clic.tipo == ClicSchermo::Tipo::riduci) {
         indietro();
         return;
@@ -217,6 +250,14 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
             usa_comando_pannello(cp, c);
             return;
         }
+    if (vista_ == "carta") {
+        const Rettangolo k = tasto_segui();
+        if (x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) {
+            carta_segue_ = !carta_segue_;
+            if (carta_segue_) carta_.centra(aereo_.stato().x, aereo_.stato().y);
+            return;
+        }
+    }
     // sulla carta del tragitto, o sulla carta a pieno schermo: il gesto sul piano di volo
     double mx, my, raggio;
     if (punto_in_pagina_piano(x, y, mx, my, raggio) || punto_in_carta(x, y, mx, my, raggio)) clic_piano(mx, my, raggio);
@@ -368,6 +409,9 @@ std::string VoloProva::aiuto_al_puntatore() const {
     if (ingr_.livello == 3) return "";
     int x = puntatore_.x, y = puntatore_.y;
     punto_in_sorgente(x, y);
+    const Rettangolo pa = cockpit_.zona(vista_, "palpebra"), q = Cockpit::QUADRANTE_PUNTO;
+    if (pa.w > 0 && x >= q.x && x < q.x + q.w && y >= pa.y + q.y && y < pa.y + q.y + q.h)
+        return "PROSSIMO PUNTO E SCARTO SUL PIANO: + IN RITARDO, - IN ANTICIPO";
     return aiuto_comando(cockpit_.comando_sotto(vista_, x, y).id);
 }
 
@@ -610,7 +654,7 @@ void VoloProva::pagina_nav(const Posa& a) {
     scrivi(4, 27, "RIL  " + numero(ril, 0), 6);
     scrivi(124, 27, numero(dist / 1000.0, 1) + " KM", 6, Allinea::destra);
     // l'arrivo stimato alla velocità al suolo di adesso, contro il tempo previsto
-    const double arrivo = v_suolo > 1.0 ? tempo() + dist / v_suolo : -1.0;
+    const double arrivo = arrivo_stimato(p);
     scrivi(4, 39, "TRA  " + (arrivo >= 0.0 ? minuti_secondi(arrivo - tempo()) : std::string("--:--")), 6);
     if (arrivo >= 0.0) scrivi(4, 51, "STIMA " + orologio(arrivo), 6);
     if (p.tempo_s >= 0.0) {
