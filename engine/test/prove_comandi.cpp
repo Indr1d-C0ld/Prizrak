@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <string>
 
 #include "doctest.h"
@@ -191,14 +192,14 @@ TEST_CASE("ingressi: clic, doppio clic, tasto centrale ed Esc dagli eventi di SD
     CHECK(v.pagina_mfd(1) == VoloProva::ARMA);
     v.scegli_pagina(1, VoloProva::TV);
 
-    // il sinistro sull'immagine afferra il terreno: il mouse a sfera di sempre
+    // il sinistro sull'immagine afferra la linea di mira: va dove va il mouse
     in.area_sfera(v.area_sfera());
     evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT);
     in.raccogli();
     passo();
     SDL_PushEvent(&m);
     in.raccogli();
-    CHECK(in.comandi_passo().brandeggio.mouse_x == -10.0);
+    CHECK(in.comandi_passo().brandeggio.mouse_x == 10.0);
     evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT, 1, false);
     in.raccogli();
 
@@ -363,4 +364,93 @@ TEST_CASE("ingressi: l'ingrandimento senza tasto centrale, con la rotella e col 
     SDL_PushEvent(&g);
     in.raccogli();
     CHECK_FALSE(in.comandi_passo().brandeggio.leva);
+}
+
+TEST_CASE("ingressi: ogni sorgente del brandeggio muove la linea di mira nel verso giusto, fino al mondo") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+    Finestra f("prove", 2);
+    Ingressi in(f, Comandi::predefiniti());
+    VoloProva v(DATI);
+    constexpr double DT = 1.0 / 60.0;
+    constexpr float IMM_X = 800.0f, IMM_Y = 792.0f;   // l'immagine della torretta nell'MFD destro
+    struct Scarto {
+        double az, el, a_destra, avanti;
+    };
+    // 30 passi di comando dalla partenza: quanto è cambiata la mira, e dove è andato nel mondo il punto guardato, negli assi
+    // orizzontali dell'aereo (a destra e avanti)
+    const auto prova = [&](const std::function<void()>& inizia, const std::function<void()>& ogni_passo, const std::function<void()>& finisci) {
+        v.imposta_partenza(50.53, 9.55, 2000.0, 100.0);
+        in.area_sfera(v.area_sfera());
+        const double az0 = v.torretta().az(), el0 = v.torretta().el();
+        const auto p0 = v.punto_guardato();
+        REQUIRE(p0);
+        const auto& s0 = v.aereo().stato();
+        const double x0 = s0.x, y0 = s0.y;
+        inizia();
+        in.raccogli();
+        for (int i = 0; i < 30; ++i) {
+            ogni_passo();
+            in.raccogli();
+            v.passo(in.comandi_passo(), DT);
+        }
+        finisci();
+        in.raccogli();
+        const auto p1 = v.punto_guardato();
+        REQUIRE(p1);
+        const auto& s = v.aereo().stato();
+        const auto av = v.aereo().verso_mondo({1, 0, 0});
+        const auto de = v.aereo().verso_mondo({0, 1, 0});
+        const double dx = ((*p1)[0] - s.x) - ((*p0)[0] - x0), dy = ((*p1)[1] - s.y) - ((*p0)[1] - y0);
+        return Scarto{v.torretta().az() - az0, v.torretta().el() - el0, dx * de[0] + dy * de[1], dx * av[0] + dy * av[1]};
+    };
+    const auto tasto = [](SDL_Scancode sc, bool giu) {
+        SDL_Event e{};
+        e.type = giu ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+        e.key.scancode = sc;
+        e.key.down = giu;
+        SDL_PushEvent(&e);
+    };
+    const auto mouse = [](Uint8 b, bool giu) {
+        SDL_Event e{};
+        e.type = giu ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.button = b;
+        e.button.clicks = 1;
+        e.button.down = giu;
+        e.button.x = IMM_X, e.button.y = IMM_Y;
+        SDL_PushEvent(&e);
+    };
+    const auto muovi = [](float x, float y) {
+        SDL_Event e{};
+        e.type = SDL_EVENT_MOUSE_MOTION;
+        e.motion.xrel = x, e.motion.yrel = y;
+        SDL_PushEvent(&e);
+    };
+    const auto a_destra = [](const Scarto& s) {
+        CAPTURE(s.az);
+        CAPTURE(s.a_destra);
+        CHECK(s.az > 0.3);
+        CHECK(s.a_destra > 0.0);
+    };
+    const auto in_alto = [](const Scarto& s) {
+        CAPTURE(s.el);
+        CAPTURE(s.avanti);
+        CHECK(s.el > 0.3);
+        CHECK(s.avanti > 0.0);   // la mira sale: il punto a terra si allontana davanti all'aereo
+    };
+
+    SUBCASE("tastierino") {
+        a_destra(prova([&] { tasto(SDL_SCANCODE_KP_6, true); }, [] {}, [&] { tasto(SDL_SCANCODE_KP_6, false); }));
+        in_alto(prova([&] { tasto(SDL_SCANCODE_KP_8, true); }, [] {}, [&] { tasto(SDL_SCANCODE_KP_8, false); }));
+    }
+    SUBCASE("mouse a sfera: dove va il mouse") {
+        a_destra(prova([&] { mouse(SDL_BUTTON_LEFT, true); }, [&] { muovi(4.0f, 0.0f); }, [&] { mouse(SDL_BUTTON_LEFT, false); }));
+        in_alto(prova([&] { mouse(SDL_BUTTON_LEFT, true); }, [&] { muovi(0.0f, -4.0f); }, [&] { mouse(SDL_BUTTON_LEFT, false); }));
+    }
+    SUBCASE("mouse a leva") {
+        bool mosso = false;
+        a_destra(prova([&] { mouse(SDL_BUTTON_RIGHT, true); }, [&] { if (!mosso) muovi(70.0f, 0.0f); mosso = true; }, [&] { mouse(SDL_BUTTON_RIGHT, false); }));
+        mosso = false;
+        in_alto(prova([&] { mouse(SDL_BUTTON_RIGHT, true); }, [&] { if (!mosso) muovi(0.0f, -70.0f); mosso = true; }, [&] { mouse(SDL_BUTTON_RIGHT, false); }));
+    }
 }

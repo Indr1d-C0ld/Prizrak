@@ -163,8 +163,8 @@ EventiFotogramma Ingressi::raccogli() {
                 break;
             }
             case SDL_EVENT_MOUSE_MOTION:
-                // a sfera: si afferra il terreno e lo si trascina (la linea di mira va al contrario del mouse)
-                if (sfera_) { mouse_x_ -= e.motion.xrel; mouse_y_ += e.motion.yrel; }
+                // a sfera: la linea di mira va dove va il mouse (inverti_mouse: si trascina il terreno, al contrario)
+                if (sfera_) { mouse_x_ += e.motion.xrel; mouse_y_ -= e.motion.yrel; }
                 // a leva: lo scarto dal punto di pressione è la deflessione di uno stick
                 if (leva_) { leva_x_ += e.motion.xrel; leva_y_ -= e.motion.yrel; }
                 break;

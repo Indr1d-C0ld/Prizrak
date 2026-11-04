@@ -167,7 +167,7 @@ In **INSEGUIMENTO** il comando non sposta la torretta ma **corregge il punto ins
 | **Asse analogico** (mini-stick della manetta, levetta destra di un gamepad, assi liberi di un joystick) | Il più vicino al vero: deflessione = velocità | zona morta 6 %; curva esponenziale (velocità ∝ deflessione²); fondo scala 1 campo/s |
 | **Tastierino numerico** (quello della tastiera o uno USB dedicato) | 8 direzioni; un tocco breve = un passo; tenuto = velocità che cresce | tocco (< 0,2 s): 1/16 di campo; tenuto: da 0,15 a 1 campo/s in 1,2 s; diagonali a 0,71 per asse |
 | **Cappello del joystick** | Come il tastierino, 8 direzioni | stessa rampa del tastierino |
-| **Mouse a sfera** | Lo spostamento del mouse ruota la linea di mira, come le sfere delle consolle radar dell'epoca: si «afferra» il terreno e lo si trascina | 400 conteggi = un campo (sensibilità regolabile); inversione a scelta; nessun limite di velocità oltre quello della torretta |
+| **Mouse a sfera** | Lo spostamento del mouse ruota la linea di mira nello stesso verso, come le sfere delle consolle radar dell'epoca (a scelta si «afferra» il terreno e lo si trascina) | 400 conteggi = un campo (sensibilità regolabile); inversione a scelta; nessun limite di velocità oltre quello della torretta |
 | **Mouse a leva** (variante) | Tasto tenuto: lo scarto dal punto di pressione fa da deflessione di uno stick | 80 pixel = fondo scala; stessa curva dell'asse analogico |
 
 Le sorgenti si sommano: un tocco del tastierino affina mentre il mouse sposta. Il tasto **lento** (Maiuscolo, `0` del

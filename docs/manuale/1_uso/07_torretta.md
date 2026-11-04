@@ -53,7 +53,7 @@ Conseguenze pratiche:
 | Azione | Tastiera | Mouse | Joystick |
 |---|---|---|---|
 | Torretta fuori / dentro | `T` | — | tasto 5 |
-| Muovere la linea di mira (§7.4.1) | tastierino numerico; frecce (Maiuscolo: lento) | trascinare sull'immagine | asse analogico libero, oppure cappello |
+| Muovere la linea di mira (§7.4.1) | tastierino numerico (Maiuscolo: lento) | sinistro tenuto sull'immagine | asse analogico libero, oppure cappello |
 | Aggancio: area, poi punto; due volte: sgancia | `Invio` | clic | grilletto a metà corsa |
 | Campo | `Z` | rotella | tasto 4 |
 | Canale TV, BL, IR | `C` | tasto dell'MFD | — |
@@ -82,7 +82,9 @@ Sull'aereo vero la torretta si muove con un piccolo comando a pollice. Voi potet
   vicino al vero;
 - il **tastierino numerico**, quello della tastiera o uno USB dedicato (§7.4.2);
 - il **cappello** del joystick;
-- il **mouse**: trascinando, «afferrate» il terreno e lo spostate, come con le sfere delle consolle radar.
+- il **mouse**: tenendo premuto il sinistro sull'immagine, la linea di mira va dove va il mouse, come con le sfere delle consolle
+  radar: a destra guarda a destra, in su guarda in su, e l'immagine scorre al contrario. Chi preferisce afferrare il terreno e
+  trascinarlo mette `inverti_mouse = true` in `data/comandi/comandi.toml`.
 
 Tre cose da sapere:
 1. **Spingete per far girare, non per puntare.** Più spingete, più in fretta gira. Un tocco breve sul tastierino o sul

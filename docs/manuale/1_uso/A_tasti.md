@@ -83,7 +83,7 @@ i due tasti a sinistra di Backspace: il `-` e il `+` italiani non fanno niente. 
 | tastierino `+` / `−`; `Z` | campo più stretto / più largo; `Z` in ciclo | croce a destra / a sinistra |
 | tastierino `0`, Maiuscolo | lento (× 0,25) | dorsale sinistro |
 | tastierino `.`, `A` | asservire | Y |
-| mouse, sinistro tenuto sull'immagine della torretta | a sfera: si trascina il terreno | — |
+| mouse, sinistro tenuto sull'immagine della torretta | a sfera: la linea di mira va dove va il mouse | — |
 | mouse, destro tenuto | a leva: lo scarto dal punto di pressione è la deflessione (un tocco breve ingrandisce) | — |
 | tastierino `5`, `/`, `*`; `K` | aggancio, canale, scatto: per ora solo nella diagnostica del banco | A, —, X |
 

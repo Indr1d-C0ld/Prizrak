@@ -34,7 +34,7 @@ tocco_s = 0.2                # oltre questo tempo il tasto tenuto diventa veloci
 rampa = [0.15, 1.0]          # campi/s all'inizio e alla fine della rampa
 rampa_s = 1.2
 conteggi_per_campo = 400.0   # mouse a sfera
-inverti_mouse = false
+inverti_mouse = false        # true: si afferra il terreno e lo si trascina, al contrario del mouse
 pixel_fondo_scala = 80.0     # mouse a leva
 
 # Tastiera comune (anche il tastierino integrato)
