@@ -1390,7 +1390,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
         const auto [destra, giu] = cockpit_.sguardo(vista_);
         cam = camera_corpo(a, mondo, destra, giu);
         disegna_mondo(t, *cam);
-        cockpit_.disegna_vetro(t, vista_);
+        cockpit_.disegna_vetro(t, vista_, &luce_);
     }
     // 2. il cockpit sopra il mondo
     cockpit_.disegna(t, vista_, s);

@@ -188,7 +188,7 @@ che cambiano a ogni fotogramma.
 
 *Nodo 13 del motore, versione 0.13.0 (4/11/2026).*
 
-**La calotta** non è più un arco disegnato a mano: è il tettuccio del modello del Prizrak (`data/modelli/prizrak.toml`, dossier 01 §7.8), visto dall'occhio del pilota con la stessa camera del mondo. Senza montanti trasversali: in avanti si vedono il davanzale a V, le due giunzioni oblique che salgono verso la cima, sopra la testa, e la giunzione al centro, a puntini. La posizione dell'occhio è una stima (`data/cockpit/prizrak.toml`, sezione `calotta`).
+**La calotta** non è più un arco disegnato a mano: è il tettuccio del modello del Prizrak (`data/modelli/prizrak.toml`, dossier 01 §7.8), visto dall'occhio del pilota con la stessa camera del mondo. Senza montanti trasversali: in avanti si vedono il davanzale a V, i due montanti obliqui che salgono verso la cima, sopra la testa, e la giunzione al centro, a puntini. I montanti sono fasce scure col bordo chiaro verso la cabina, più spesse in basso. I pannelli di vetro tingono appena il fuori: pochissimo davanti, dove c'è l'HUD, di più di lato e dietro. Telaio e tinta sono disegno di gioco: lo spessore non viene dal modello, che ha solo le facce. La posizione dell'occhio è una stima (`data/cockpit/prizrak.toml`, sezione `calotta`).
 
 **Niente sguardo libero, per scelta.** Si guarda fuori con viste fisse, come nei simulatori dell'epoca: `[` a sinistra e `]` a destra, sopra la strumentazione. Le viste di sola strumentazione (`F7`, `F8`, `F9`) restano com'erano. Il disegno, stando alla geometria del modello, non mostra le ali: da dove siede il pilota il bordo d'attacco sta fra 140° e 150° dal muso, dietro le spalle.
 

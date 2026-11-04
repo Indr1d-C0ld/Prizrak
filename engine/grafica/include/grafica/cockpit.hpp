@@ -125,8 +125,9 @@ public:
         std::array<double, 3> fianco{5.475, 0.56, 1.84}, coda{2.975, 0.25, 1.83};   // a destra; a sinistra si specchiano
     };
     const Calotta& calotta() const { return calotta_; }
-    // La calotta sopra il mondo, prima di disegna(): nella zona dell'HUD si vede il fuori, e disegna() la lascia alla scena
-    void disegna_vetro(Tela& t, std::string_view vista) const;
+    // La calotta sopra il mondo, prima di disegna(): nella zona dell'HUD si vede il fuori, e disegna() la lascia alla scena. Con la tabella di luce
+    // anche la tinta dei pannelli di vetro; senza, solo il telaio
+    void disegna_vetro(Tela& t, std::string_view vista, const Colormap* luce = nullptr) const;
 
     // --- comandi dei pannelli che rispondono al mouse (nodo 13) ---
     // Il comando sotto il punto: «inserito», «baie», «mot1», «mot2», «est1», «est2», «fermo_pc», «manetta» (valore: la posizione, 0–1), «las», «ap».

@@ -177,6 +177,12 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### I montanti della calotta (0.15.2)
+
+- **`disegna_calotta`:** i due fili obliqui diventano fasce (`montante`): `NERI + 1`, bordo `SUKHOI + 5` dalla parte della cabina, una striscia riempita e non una linea, per essere simmetrico, 8 px in basso e 3 in alto, calate fino al bordo alto dello schermo. Lo spessore è in pixel, perché il modello ha solo le facce: disegno di gioco, non misura.
+- **Tinta del vetro** (`Pennello::tinta`, `disegna_vetro(t, vista, &luce)`): dentro ogni pannello i pixel della matrice di Bayer passano a un livello di luce più basso (davanti 22, di lato 20, dietro 18), con la matrice specchiata sull'asse. Il cielo la tabella di luce non lo tocca: lì si sale di 1, 2 o 3 gradini nella sua rampa. Il primo tentativo, puntini scuri, sporcava cielo e HUD. Solo disegno: impronta invariata. Senza tabella di luce resta il telaio, come nelle prove.
+- Provato con prove e istantanee, non ancora a mano.
+
 ### I due difetti del bordo e le baie (0.15.1)
 
 - **Suolo oltre il bordo** (`Terreno::allarga`): la griglia caricata ha `MARGINE_CELLE` = 64 celle in più per lato, quasi 6 km: campi, con una rampa dalla quota del bordo al piano `quota_oltre()`, che `quota()` continua oltre. Schianto, radar, bomba e resa usano tutti questo suolo. 64 è un multiplo dei blocchi della resa, che dentro i dati non si spostano. `ovest()`, `est()`, `nord()`, `sud()` restano i bordi dei dati; le carte calcolano l'origine da `x(0)`. Provato: dentro i dati ogni cella è identica a `carica(…, 0)`; 288 inquadrature a 60 m dal suolo oltre il bordo, senza cielo sotto l'orizzonte.

@@ -118,6 +118,33 @@ public:
         }
     }
     // Riempimento a scansione, regola pari-dispari, centri dei pixel
+    // Vetro colorato su quello che c'è già: dentro il poligono e dentro `r`, i pixel della matrice di Bayer sotto `soglia` (0–16) passano al livello di luce `livello`.
+    // Il cielo la tabella di luce non lo tocca: lì si sale di `cielo` gradini verso lo zenit, più scuro. La matrice è specchiata attorno a `asse`, così il disegno
+    // resta simmetrico
+    void tinta(const Punti& p, const Colormap& luce, int livello, int cielo, int soglia, int asse, const Rettangolo& r) {
+        double ymin = p[0].second, ymax = p[0].second;
+        for (const auto& q : p) ymin = std::min(ymin, q.second), ymax = std::max(ymax, q.second);
+        std::vector<double> xs;
+        for (int yy = std::max(static_cast<int>(std::floor(ymin)), r.y); yy <= std::min(static_cast<int>(std::ceil(ymax)), r.y + r.h - 1); ++yy) {
+            const double yc = yy + 0.5;
+            xs.clear();
+            for (std::size_t i = 0; i < p.size(); ++i) {
+                const auto& [xa, ya] = p[i];
+                const auto& [xb, yb] = p[(i + 1) % p.size()];
+                if ((ya <= yc && yc < yb) || (yb <= yc && yc < ya)) xs.push_back(xa + (yc - ya) * (xb - xa) / (yb - ya));
+            }
+            std::sort(xs.begin(), xs.end());
+            for (std::size_t i = 0; i + 1 < xs.size(); i += 2)
+                for (int xx = std::max(static_cast<int>(std::ceil(xs[i] - 0.5)), r.x); xx <= std::min(static_cast<int>(std::floor(xs[i + 1] - 0.5)), r.x + r.w - 1); ++xx) {
+                    const int mx = xx < asse ? asse - 1 - xx : xx - asse;
+                    if (BAYER4[yy & 3][mx & 3] >= soglia) continue;
+                    const std::uint8_t q = t_.at(xx, yy);
+                    const bool sopra = q >= blocco::CIELO && q < blocco::CIELO + 16;
+                    t_.pixel(xx, yy, sopra ? u8(std::max<int>(q - cielo, blocco::CIELO)) : luce(livello, q));
+                }
+        }
+    }
+
     void poligono(const Punti& p, int c) {
         double ymin = p[0].second, ymax = p[0].second;
         for (const auto& q : p) ymin = std::min(ymin, q.second), ymax = std::max(ymax, q.second);
@@ -376,7 +403,7 @@ void orologio(Pennello& p, int cx, int cy, int r, double ore, double minuti) {
 // La calotta vista dall'occhio del pilota: i vertici del tettuccio del modello (senza montanti trasversali, dossier 01 §7.8) proiettati con
 // la camera della vista, che è fissa rispetto all'aereo, quindi un disegno fermo come nei simulatori dell'epoca. Sotto il davanzale, il
 // fianco della cabina; il davanzale ha spessore, mentre fra le facce di vetro c'è solo la giunzione.
-void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, double destra, double giu) {
+void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, double destra, double giu, const Colormap* luce) {
     using P3 = std::array<double, 3>;
     const P3 &occhio = k.occhio, &avanti = k.avanti, &cima = k.cima, &dietro = k.dietro, &fianco = k.fianco, &coda = k.coda;
     const double cd = std::cos(rad(destra)), sd = std::sin(rad(destra)), cg = std::cos(rad(giu)), sg = std::sin(rad(giu));
@@ -417,18 +444,41 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
         faccia({avanti, fi, dentro, a_dentro}, SUKHOI + 1);
         faccia({fi, co, c_dentro, dentro}, SUKHOI + 1);
     }
-    // una giunzione fra due facce di vetro, un filo; col passo > 1 a tratti, perché il centro del vetro resti libero
-    const auto giunzione = [&](const P3& a, const P3& b, int colore, int passo) {
+    // Un montante fra due facce di vetro: una fascia scura con il bordo chiaro dalla parte della cabina, che si assottiglia salendo. Il modello ha solo le facce,
+    // quindi lo spessore è in pixel, non in metri: visto da qui, il montante vero è un telaio di pochi centimetri che si avvicina all'occhio
+    const auto clip = [&](const P3& a, const P3& b, double& xa, double& ya, double& xb, double& yb) {
         P3 u = camera(a), w = camera(b);
-        if (u[2] < VICINO && w[2] < VICINO) return;
+        if (u[2] < VICINO && w[2] < VICINO) return false;
         const auto taglia = [&](P3& q, const P3& o) {
             const double t = (VICINO - q[2]) / (o[2] - q[2]);
             q = {q[0] + (o[0] - q[0]) * t, q[1] + (o[1] - q[1]) * t, VICINO};
         };
         if (u[2] < VICINO) taglia(u, w);
         else if (w[2] < VICINO) taglia(w, u);
-        const auto [xa, ya] = schermo(u);
-        const auto [xb, yb] = schermo(w);
+        std::tie(xa, ya) = schermo(u);
+        std::tie(xb, yb) = schermo(w);
+        return true;
+    };
+    const auto montante = [&](const P3& a, const P3& b, double spessore_basso, double spessore_alto, double verso_cabina) {
+        double xa, ya, xb, yb;
+        if (!clip(a, b, xa, ya, xb, yb)) return;
+        const double n = std::max(std::hypot(xb - xa, yb - ya), 1.0), ox = -(yb - ya) / n, oy = (xb - xa) / n;
+        // lo spessore cala fra il punto basso e il bordo alto dello schermo, anche se il vertice è molto più su
+        const double t_alto = std::abs(yb - ya) > 1.0 ? std::clamp((m.y - ya) / (yb - ya), 0.0, 1.0) : 1.0;
+        const double xc = xa + (xb - xa) * t_alto, yc = ya + (yb - ya) * t_alto;
+        const auto lato = [&](double d0, double d1) { return Punti{{xa + ox * d0, ya + oy * d0}, {xc + ox * d1, yc + oy * d1}}; };
+        const double s0 = spessore_basso / 2.0, s1 = spessore_alto / 2.0;
+        const Punti l1 = lato(-s0, -s1), l2 = lato(s0, s1);
+        p.poligono({l1[0], l1[1], l2[1], l2[0]}, NERI + 1);
+        // il bordo è una striscia riempita come la fascia, non una linea: così è uguale dalle due parti dello schermo
+        const double v = verso_cabina > 0.0 ? 1.0 : -1.0;
+        const Punti b1 = lato(v * s0, v * s1), b2 = lato(v * (s0 - 1.3), v * (s1 - 1.3));
+        p.poligono({b1[0], b1[1], b2[1], b2[0]}, SUKHOI + 5);
+    };
+    // una giunzione fra due facce di vetro, un filo; col passo > 1 a tratti, perché il centro del vetro resti libero
+    const auto giunzione = [&](const P3& a, const P3& b, int colore, int passo) {
+        double xa, ya, xb, yb;
+        if (!clip(a, b, xa, ya, xb, yb)) return;
         if (passo <= 1) {
             p.linea(xa, ya, xb, yb, colore);
             return;
@@ -438,15 +488,38 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
         for (int i = 0; i <= static_cast<int>(n); ++i)
             if (i % passo == 0) p.punto(arr(xa + (xb - xa) * i / n), arr(ya + (yb - ya) * i / n), colore);
     };
+    // La tinta dei pannelli di vetro, a retino sul mondo: si fa sentire di lato e dietro, dove il vetro si vede di taglio; davanti, dov'è l'HUD, appena
+    const auto vetro = [&](std::initializer_list<P3> vertici, int livello, int cielo, int soglia) {
+        if (!luce) return;
+        std::vector<P3> c;
+        for (const auto& q : vertici) c.push_back(camera(q));
+        Punti poli;
+        for (std::size_t i = 0; i < c.size(); ++i) {
+            const P3& u = c[i];
+            const P3& w = c[(i + 1) % c.size()];
+            if (u[2] >= VICINO) poli.push_back(schermo(u));
+            if ((u[2] >= VICINO) != (w[2] >= VICINO)) {
+                const double t = (VICINO - u[2]) / (w[2] - u[2]);
+                poli.push_back(schermo({u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t, VICINO}));
+            }
+        }
+        if (poli.size() >= 3) p.tinta(poli, *luce, livello, cielo, soglia, m.x + m.w / 2, m);
+    };
     for (const double lato : {-1.0, 1.0}) {
         const P3 fi = piega(fianco, lato), co = piega(coda, lato);
-        giunzione(fi, cima, SUKHOI + 1, 1);
-        giunzione(co, cima, SUKHOI + 1, 1);
-        giunzione(avanti, fi, SUKHOI + 3, 1);
-        giunzione(fi, co, SUKHOI + 3, 1);
+        vetro({avanti, fi, cima}, 22, 1, 6);
+        vetro({fi, co, cima}, 20, 2, 8);
+        vetro({co, dietro, cima}, 18, 3, 12);
     }
     giunzione(avanti, cima, SUKHOI + 1, 2);
     giunzione(cima, dietro, SUKHOI + 1, 2);
+    for (const double lato : {-1.0, 1.0}) {
+        const P3 fi = piega(fianco, lato), co = piega(coda, lato);
+        montante(co, cima, 4.0, 2.0, lato);
+        montante(fi, cima, 8.0, 3.0, -lato);
+        giunzione(avanti, fi, SUKHOI + 3, 1);
+        giunzione(fi, co, SUKHOI + 3, 1);
+    }
 }
 
 // L'unità dell'HUD e il vetro combinatore, sul bordo basso del fuori. `dy`: spostamento verticale (lo sguardo in basso di F7)
@@ -1144,14 +1217,14 @@ void Cockpit::disegna_fasce(Tela& t, const Rettangolo& su, const Rettangolo& giu
     fasce_tasti(p, su, giu, tasti, colore);
 }
 
-void Cockpit::disegna_vetro(Tela& t, std::string_view vista_id) const {
+void Cockpit::disegna_vetro(Tela& t, std::string_view vista_id, const Colormap* luce) const {
     const Rettangolo m = zona(vista_id, "mondo");
     if (m.w <= 0 || vista_id == "console_s" || vista_id == "console_d") return;   // nelle console c'è il davanzale
     const Fonti f{b7_, b10_, cifre5_, fosforo_};
     Pennello p(t, f);
     p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
     const Sguardo g = sguardo(vista_id);
-    disegna_calotta(p, calotta_, m, g.destra, g.giu);
+    disegna_calotta(p, calotta_, m, g.destra, g.giu, luce);
     p.senza_ritaglio();
 }
 

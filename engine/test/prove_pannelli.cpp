@@ -100,6 +100,78 @@ TEST_CASE("calotta: nel frontale è simmetrica, ha il davanzale dove lo dice la 
     CHECK(coperti < 12);
 }
 
+TEST_CASE("calotta: i montanti sono fasce scure col bordo chiaro, più spesse in basso, e il vetro tinge il mondo senza coprirlo") {
+    const Cockpit c(DATI);
+    Tela t;
+    t.riempi(VUOTO);
+    c.disegna_vetro(t, "frontale");
+    const Rettangolo m = c.zona("frontale", "mondo");
+    // quanti pixel di telaio ha il montante sinistro in una riga, e se ci sono il colore della fascia e quello del bordo
+    auto riga = [&](int y, int& scuri, int& chiari) {
+        scuri = chiari = 0;
+        for (int x = 0; x < 320 - 4; ++x) {
+            scuri += t.at(x, y) == blocco::NERI + 1;
+            chiari += t.at(x, y) == blocco::SUKHOI + 5;
+        }
+    };
+    // sopra il davanzale: si scende dalla cima dello schermo fin dove il montante c'è ancora
+    int scuri_alto = 0, chiari_alto = 0, scuri_basso = 0, chiari_basso = 0;
+    riga(m.y + 8, scuri_alto, chiari_alto);
+    riga(m.y + 200, scuri_basso, chiari_basso);
+    CHECK(chiari_alto > 0);
+    CHECK(chiari_basso > 0);
+    // il bordo è attaccato alla fascia, dai due lati dello schermo: nessun pixel di vetro fra i due
+    for (int y : {m.y + 8, m.y + 100, m.y + 200}) {
+        CAPTURE(y);
+        for (const int verso : {1, -1}) {
+            int x = verso > 0 ? 0 : 639, ultimo = -1, buchi = 0, visti = 0;
+            for (int i = 0; i < 316; ++i, x += verso) {
+                const bool telaio = t.at(x, y) == blocco::NERI + 1 || t.at(x, y) == blocco::SUKHOI + 5;
+                if (telaio && ultimo >= 0 && i - ultimo > 1 && i - ultimo < 5) ++buchi;
+                if (telaio) ultimo = i, ++visti;
+            }
+            CHECK(visti > 0);
+            CHECK(buchi == 0);
+        }
+    }
+    CHECK(scuri_alto > 0);
+    CHECK(scuri_basso > scuri_alto + 2);
+
+    // la tinta: senza tabella di luce niente; con la tabella ogni pixel è quello di prima o la sua versione più scura, mai un colore fisso
+    const auto luce = Colormap::carica(DATI + "/stile/luce.cmap", LIVELLI_LUCE);
+    const auto mondo = static_cast<std::uint8_t>(blocco::PRATO + 6);
+    Tela chiara, tinta;
+    chiara.riempi(mondo);
+    tinta.riempi(mondo);
+    c.disegna_vetro(chiara, "frontale");
+    c.disegna_vetro(tinta, "frontale", &luce);
+    int tinti_centro = 0, tinti_lato = 0, area_centro = 0, area_lato = 0, estranei = 0;
+    for (int y = m.y + 10; y < m.y + 120; ++y)
+        for (int x = 0; x < 640; ++x) {
+            if (chiara.at(x, y) != mondo) continue;   // il telaio
+            const bool cambiato = tinta.at(x, y) != mondo;
+            estranei += cambiato && tinta.at(x, y) != luce(22, mondo) && tinta.at(x, y) != luce(20, mondo) && tinta.at(x, y) != luce(18, mondo);
+            if (x > 280 && x < 360) area_centro++, tinti_centro += cambiato;
+            if (x < 40) area_lato++, tinti_lato += cambiato;
+        }
+    CHECK(estranei == 0);
+    REQUIRE(area_centro > 0);
+    REQUIRE(area_lato > 0);
+    CHECK(tinti_centro > 0);
+    CHECK(tinti_lato > 0);
+    // davanti, dov'è l'HUD, meno che di lato
+    CHECK(static_cast<double>(tinti_centro) / area_centro < static_cast<double>(tinti_lato) / area_lato);
+    // il cielo la tabella di luce non lo tocca: si tinge lo stesso, salendo nella sua rampa
+    const auto azzurro = static_cast<std::uint8_t>(blocco::CIELO + 10);
+    Tela cielo;
+    cielo.riempi(azzurro);
+    c.disegna_vetro(cielo, "frontale", &luce);
+    int scuriti = 0;
+    for (int x = 280; x < 360; ++x)
+        for (int y = m.y + 10; y < m.y + 120; ++y) scuriti += cielo.at(x, y) >= blocco::CIELO && cielo.at(x, y) < azzurro;
+    CHECK(scuriti > 0);
+}
+
 TEST_CASE("viste laterali: guardano di lato, sono speculari e lo stesso tasto riporta alla frontale") {
     const Cockpit c(DATI);
     CHECK(c.sguardo("fianco_s").destra == doctest::Approx(-90.0));
