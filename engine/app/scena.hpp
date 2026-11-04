@@ -27,7 +27,7 @@ struct IngressoVolo {
 
 // Un clic sullo schermo, in coordinate della tela (nodo 7): passa come comando di un passo, come tutti gli ingressi
 struct ClicSchermo {
-    // ingrandisci: rotella avanti, tocco del destro, tasto centrale o doppio clic; riduci: rotella indietro
+    // ingrandisci: rotella avanti, l'unico gesto per farlo; riduci: rotella indietro
     enum class Tipo : std::uint8_t { nessuno, sinistro, ingrandisci, riduci };
     Tipo tipo = Tipo::nessuno;
     int x = 0, y = 0;
@@ -49,11 +49,13 @@ struct ComandiBanco {
     ClicSchermo clic;
     int mfd_tasto = -1;           // tasto 0–9 dell'MFD attivo (0–4 sopra, 5–9 sotto); −1 nessuno
     bool mfd_attivo = false;      // passa all'altro MFD
-    bool ingrandisci = false;     // l'MFD attivo al livello d'ingrandimento successivo
+    bool ingrandisci = false;     // G: solo nel replay, la scala della carta (in volo si ingrandisce con la rotella)
     bool indietro = false;        // torna indietro di un livello d'ingrandimento
     // computer di bordo (nodo 9)
     bool circuito = false;        // circuitazione accesa o spenta
     bool togli_punto = false;     // toglie il punto di rotta scelto
+    bool pagina_stato = false;    // l'MFD destro sulla pagina dello stato del mezzo
+    int carta_dx = 0, carta_dy = 0;   // la carta della pagina PIAN trascinata, in pixel dello schermo
     // dal nastro del replay (nodo 8): il comando di brandeggio già quantizzato, che sostituisce `brandeggio`, così un
     // volo si rivede uguale con qualunque dispositivo e regolazione (concept 02 §4.5)
     std::optional<ComandoBrandeggio> brandeggio_finale;
@@ -96,6 +98,8 @@ public:
     // c'è una zona ingrandita: Esc torna indietro di un livello invece di uscire dal programma
     virtual bool ingrandita() const { return false; }
     virtual void puntatore(const Puntatore&) {}
+    // dove il destro tenuto trascina una carta invece di muovere la torretta, {0,0,0,0} se da nessuna parte
+    virtual Rettangolo area_carta() const { return {}; }
 };
 
 }  // namespace prizrak

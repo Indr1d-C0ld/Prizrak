@@ -42,6 +42,7 @@ public:
     std::uint64_t passi() const override { return passi_; }
     Rettangolo area_sfera() const override { return ripreso() ? live_->area_sfera() : Rettangolo{}; }
     bool ingrandita() const override { return ripreso() && live_->ingrandita(); }
+    Rettangolo area_carta() const override { return ripreso() ? live_->area_carta() : Rettangolo{}; }
     void puntatore(const Puntatore& p) override {   // nel replay i tasti degli MFD non si premono: gli aiuti solo in volo
         if (ripreso()) live_->puntatore(p);
     }

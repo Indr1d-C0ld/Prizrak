@@ -200,6 +200,11 @@ bool ScenaMissione::ingrandita() const {
     return fase_ == Fase::volo && volo_->ingrandita();
 }
 
+Rettangolo ScenaMissione::area_carta() const {
+    if (fase_ == Fase::replay) return replay_->area_carta();
+    return fase_ == Fase::volo ? volo_->area_carta() : Rettangolo{};
+}
+
 void ScenaMissione::puntatore(const Puntatore& p) {
     if (fase_ == Fase::replay) replay_->puntatore(p);
     else volo_->puntatore(p);

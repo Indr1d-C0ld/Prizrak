@@ -227,8 +227,8 @@ dati = ["contromisure.programma"]
 [ingrandimento]
 palpebra = 2
 volo = 2
-mfd_s = 3        # a pieno schermo è la carta (F3)
-mfd_d = 3        # a pieno schermo è la vista sensore (F6)
+mfd_s = 3        # a pieno schermo: quell'MFD coi suoi tasti; non è la vista F3
+mfd_d = 3        # a pieno schermo: quell'MFD coi suoi tasti; non è la vista F6
 minacce = 2
 motori = 2
 armi = 2

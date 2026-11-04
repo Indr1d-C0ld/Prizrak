@@ -50,6 +50,8 @@ public:
     void area_sfera(Rettangolo r) { area_sfera_ = r; }
     // Dov'è il puntatore e da quanto è fermo, per gli aiuti
     Puntatore puntatore() const;
+    // Dove il destro tenuto trascina una carta invece di muovere la torretta
+    void area_carta(Rettangolo r) { area_carta_ = r; }
 
 private:
     static constexpr std::size_t N_AZIONI = static_cast<std::size_t>(Azione::quante);
@@ -74,10 +76,12 @@ private:
     Rettangolo area_sfera_{16, 36, 416, 312};
     bool sfera_ = false, leva_ = false;
     double leva_x_ = 0.0, leva_y_ = 0.0;
-    // il tocco breve del destro e la rotella ingrandiscono; gli istanti sono quelli degli eventi di SDL, in nanosecondi
-    static constexpr std::uint64_t TOCCO_DESTRO_NS = 250000000, ROTELLA_NS = 150000000;
-    std::uint64_t destro_t_ = 0, rotella_t_ = 0;
-    int destro_px_ = -1, destro_py_ = -1;
+    // la rotella ingrandisce, una tacca per gesto; gli istanti sono quelli degli eventi di SDL, in nanosecondi
+    static constexpr std::uint64_t ROTELLA_NS = 150000000;
+    std::uint64_t rotella_t_ = 0;
+    Rettangolo area_carta_{};
+    bool trascina_ = false;
+    double carta_x_ = 0.0, carta_y_ = 0.0;
     int punt_x_ = -1, punt_y_ = -1;
     std::uint64_t punt_t_ = 0;
     std::deque<ClicSchermo> clic_;            // i clic vanno ai passi, uno per passo

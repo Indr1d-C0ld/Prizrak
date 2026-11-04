@@ -6,6 +6,7 @@
 // smorzatore e coordinazione nell'imbardata; autopilota SAU-6S (ritorno all'orizzonte, quota). Leggi e guadagni in
 // comandi_volo.toml. Posizione nel piano locale del terreno (x est, y nord, z in alto). Deterministico.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <string>
@@ -119,8 +120,23 @@ public:
     double massa() const { return massa_; }
     double carburante() const { return carburante_; }
     double spinta() const { return spinta_; }   // N, totale
-    double giri() const { return n2_; }         // 0..1 (frazione del massimale)
-    double postbruciatore() const { return pb_frazione_; }
+    double giri() const { return (motori_[0].n2 + motori_[1].n2) / 2.0; }   // 0..1 (frazione del massimale), media
+    double postbruciatore() const { return (motori_[0].pb + motori_[1].pb) / 2.0; }
+
+    // --- i due motori e i danni (nodo 10; dossier 09 §4.2, §8.3, §8.6). 0 il sinistro, 1 il destro ---
+    double giri(int i) const { return motori_[i].n2; }
+    double postbruciatore(int i) const { return motori_[i].pb; }
+    double spinta(int i) const { return motori_[i].spinta; }   // N; negativa da spento: la resistenza di autorotazione
+    bool motore_acceso(int i) const { return motori_[i].acceso; }
+    bool motore_grippato(int i) const { return motori_[i].grippato; }
+    void motore_acceso(int i, bool si) { motori_[i].acceso = si; }
+    void motore_grippa(int i) { motori_[i].acceso = false, motori_[i].grippato = true; }
+    void motore_limite(int i, double n2_max) { motori_[i].n2_max = n2_max; }
+    void impianti_idraulici(int n) { impianti_ = n; }   // 2 tutto bene, 1 attuatori a metà velocità, 0 comandi fermi
+    int impianti_idraulici() const { return impianti_; }
+    void aggiungi_resistenza(double cd) { cd_extra_ += cd; }   // i fori e quanto sporge
+    double resistenza_extra() const { return cd_extra_; }
+    void perdi_carburante(double kg) { carburante_ = std::max(0.0, carburante_ - kg); }
     ModoSau modo_sau() const { return sau_; }
     bool limite_alfa() const { return limite_alfa_; }
     bool limite_g() const { return limite_g_; }
@@ -149,7 +165,14 @@ private:
     double de_ = 0.0, da_ = 0.0, dr_ = 0.0;
     double int_nz_ = 0.0;
     // motori
-    double n2_ = 0.7, pb_frazione_ = 0.0, pb_attesa_ = 0.0, spinta_ = 0.0;
+    struct Motore {
+        double n2 = 0.7, pb = 0.0, pb_attesa = 0.0, spinta = 0.0, n2_max = 1.0;
+        bool acceso = true, grippato = false;
+    };
+    Motore motori_[2];
+    double spinta_ = 0.0, imbardata_motori_ = 0.0;   // N e N·m
+    int impianti_ = 2;
+    double cd_extra_ = 0.0;
     // uscite del passo
     double alfa_ = 0.0, beta_ = 0.0, mach_ = 0.0, nz_ = 1.0;
     bool limite_alfa_ = false, limite_g_ = false;

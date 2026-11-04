@@ -59,7 +59,7 @@ Conseguenze pratiche:
 | Canale TV, BL, IR | `C` | tasto dell'MFD | — |
 | Laser: misura / designa | `L` / `Maiusc+L` | tasti dell'MFD | grilletto a fine corsa |
 | Asservire a punto di rotta, HUD, bersaglio | `A` | tasti dell'MFD | tasto 3 |
-| Vista sensore a pieno schermo | `F6` | doppio clic sull'MFD | — |
+| Vista sensore a pieno schermo | `F6` | — | — |
 | Registratore | `R` | tasto dell'MFD | — |
 | Autopilota d'attacco | `Ctrl+A` | — | tasto 2 |
 
@@ -156,6 +156,7 @@ le statistiche la segnano.
   / DISP**, cioè i secondi di designazione che servono (all'impatto, o la caduta prima dello sgancio) contro quelli che
   restano, brillante se non bastano. **AUTO** accende il laser da solo a T−12 s e lo spegne quando le bombe sono cadute;
   spegnere il laser a mano disinserisce AUTO. Il codice è K2 per tutti e non si cambia ancora; il termico è spento.
+- **STAT**: lo stato del mezzo (capitolo 3, §3.6.1). Se è guasta, la torretta qui lo dice, e l'immagine sparisce.
 - **REG**: il nastro da 20 minuti, che parte con la missione, con la barra e le tacche dei segni, più gli ultimi sei
   segni con l'ora. Sono automatici al passaggio dei punti di rotta, allo sgancio, all'impatto e all'abbattimento; SEGN
   ne aggiunge uno a mano. Questo nastro registra solo i segni; per rivedere il volo c'è il replay (capitolo 15).

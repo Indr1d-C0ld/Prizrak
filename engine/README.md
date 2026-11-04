@@ -22,7 +22,7 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (101): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (113): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -177,6 +177,17 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### I sistemi e i danni (nodo 10, 0.10.0)
+
+- **Due motori** (`nucleo/volo`): ognuno coi suoi giri, postbruciatore, spinta e stato; spento va in autorotazione al 15–25% e frena (`q·0,4 m²`, grippato il doppio), la spinta diversa dà imbardata a 1,1 m dall'asse. Da sani il volo è quello di prima
+  al bit: l'impronta del pilota di prova non cambia. Un minuto con un motore spento, in quota: β 0,3°, prua 2° fuori.
+- **Sistemi** (`app/sistemi.*`, `[sistemi]` di `data/danni/prizrak.toml`, tutto stima): lo scoppio che non abbatte estrae colpi, per sistema coi loro pesi. Fuoco (a 20 s l'idraulica, a 60 s l'esplosione), estintore (0,9 da spento, 0,3 da acceso),
+  riaccensione (15 s, 0,8), idraulica con perdita (`Aereo::impianti_idraulici`: metà velocità, poi comandi fermi), serbatoi con perdita e isolamento (`perdi_carburante`), firma (`BersaglioRadar::moltiplica_sigma`, vale anche per le bolle), torretta, baia. Estrazioni da un
+  contatore: non dipendono dal disegno.
+- **Pagina STAT** (`pagina_stato`, tasti MOT, EST, ISOL; `S`). Strumenti veri (`StrumentiVolo::giri`, `idraulica_bar`, `serbatoi_kg`, `fuoco_motore`). `--guasti fuoco1,idr2,…` per le istantanee.
+- **Carta del teatro** sotto la pagina PIAN: rifatta solo se la scala cambia. **Zoom e pan** (`griglia_piano`, `Scena::area_carta`): + e − fino a 16×, destro tenuto per trascinare; `c.carta_dx`, `c.carta_dy` vanno sul nastro, perché da loro dipende dove cade un clic.
+- **Pieno schermo** (`disegna_mfd_pieno`): il terzo livello non cambia più vista: è quell'MFD, con la sua pagina e i suoi tasti. `F3` e `F6` si raggiungono solo coi loro tasti. Dalla 0.10.0 si ingrandisce solo con la rotella.
+
 ### Il computer di bordo (nodo 9, 0.9.0)
 
 - **Piano di volo** (`app/volo_rotta.cpp`, `PuntoPiano` in `scena.hpp`): la rotta di `VoloProva` si cambia con `clic_piano` (su un punto lo sceglie, altrove sposta il
@@ -202,12 +213,12 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 
 ### Le versioni
 
-`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt` (0.8.1: la bolla rispetta i limiti di elevazione, sopra e sotto il radar; 0.8.2: rotella e tocco del destro per l'ingrandimento; 0.8.3: col mouse a sfera la mira va dove va il mouse; 0.8.4: la torretta esce guardando avanti, aiuti sui tasti degli MFD, appendice A completa e controllata da una prova); `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
+`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt` (0.8.1: la bolla rispetta i limiti di elevazione, sopra e sotto il radar; 0.8.2: rotella per l'ingrandimento; 0.8.3: col mouse a sfera la mira va dove va il mouse; 0.8.4: la torretta esce guardando avanti, aiuti sui tasti degli MFD, appendice A completa e controllata da una prova); `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
 legge con `prizrak --versione`, nel titolo della finestra e nell'intestazione dei file di replay.
 
 ### Le pagine degli MFD e l'ingrandimento (nodo 7)
 
-- **Comandi** (`ComandiBanco`, `ClicSchermo` in `app/scena.hpp`): clic, tasti dell'MFD attivo (`1`…`0`), `M`, `G`, Esc passano
+- **Comandi** (`ComandiBanco`, `ClicSchermo` in `app/scena.hpp`): clic e rotella, tasti dell'MFD attivo (`1`…`0`), `M`, Esc passano
   come comandi di un passo, un clic per passo. Il replay li registra come gli altri ingressi. Il programma esce con
   Esc solo se la scena non ha una zona ingrandita (`Scena::ingrandita`).
 - **Tasti** (`Cockpit::tasto_mfd`, `tasto_fascia`, `VoloProva::comandi_interfaccia` in `app/volo_mfd.cpp`): pagine e livelli
@@ -219,7 +230,7 @@ legge con `prizrak --versione`, nel titolo della finestra e nell'intestazione de
   disegnano direttamente: la TV è renderizzata alla risoluzione della vista.
 - **Ingrandimento** (`VoloProva::ingrandisci`, `disegna_ingrandimento`): a 2× si raddoppiano i pixel già disegnati, quindi vale
   per ogni zona senza che la zona lo sappia. I clic dentro la finestra si riportano alla zona originale e seguono la stessa
-  strada. A pieno schermo cambia la vista, che si ricorda per tornare. I livelli sono in `[ingrandimento]` del telaio.
+  strada. A pieno schermo l'MFD occupa tutto, senza cambiare vista (dalla 0.10.0). I livelli sono in `[ingrandimento]` del telaio.
 - **Sistemi nuovi:** AUTO del laser (T−12 s, spento alla caduta dell'ultima bomba), tempo all'impatto stimato ogni 6 passi,
   nastro da 20 minuti coi segni (registra i segni, non ancora il filmato), ore di passaggio dei punti di rotta, cono della
   linea di mira e scala 10–80 km sulla pagina CART.
@@ -358,8 +369,8 @@ sbagliato.
 | F5 | vista esterna; di nuovo: di lato, dietro l'arma in volo |
 | F4 | nel replay: la vista divina (i tasti del replay sono nel manuale, cap. 15) |
 | `Invio` / `E` | decollo dal briefing e nuova missione dal debriefing / fine della missione in volo |
-| `1`…`5`, `6`…`0`; `M`; `G` | tasti dell'MFD attivo in alto e in basso; passa all'altro MFD; ingrandisce l'MFD attivo |
-| mouse: sinistro su un tasto d'MFD; rotella avanti, tocco del destro, centrale o doppio clic su una zona; rotella indietro | preme il tasto; ingrandisce la zona; torna di un livello |
+| `1`…`5`, `6`…`0`; `M` | tasti dell'MFD attivo in alto e in basso; passa all'altro MFD |
+| mouse: sinistro su un tasto d'MFD; rotella avanti su una zona; rotella indietro | preme il tasto; ingrandisce la zona, ed è l'unico modo; torna di un livello |
 | F11 / F10 / F12 / Esc | banco di prova / uscita nitida o sharp bilinear / istantanea in `istantanee/` / indietro di un livello d'ingrandimento, se no esce |
 
 La diagnostica del banco (F11) dice quante tastiere vede il sistema e da quale è arrivato l'ultimo tasto del

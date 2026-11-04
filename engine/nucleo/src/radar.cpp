@@ -271,7 +271,7 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
     const double by = ux * b.destra[0] + uy * b.destra[1] + uz * b.destra[2];
     const double bz = ux * b.giu[0] + uy * b.giu[1] + uz * b.giu[2];
     const double az = std::atan2(by, bx) / GRADI, el = std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI;
-    p.sigma = firma.sigma(d_.f_ghz, az, el, b.configurazioni);
+    p.sigma = firma.sigma(d_.f_ghz, az, el, b.configurazioni) * b.moltiplica_sigma;
     // notch Doppler o velocità cieca: la velocità radiale sotto la soglia non passa il filtro
     const double vr = (b.vx * dx + b.vy * dy + b.vz * dz) / r;
     p.nel_notch = d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min;
@@ -320,7 +320,7 @@ Radar::RaggioBolla Radar::raggio_bolla(const BersaglioRadar& b, const FirmaRadar
         const double bx = ux * c.avanti[0] + uy * c.avanti[1] + uz * c.avanti[2];
         const double by = ux * c.destra[0] + uy * c.destra[1] + uz * c.destra[2];
         const double bz = ux * c.giu[0] + uy * c.giu[1] + uz * c.giu[2];
-        const double sigma = firma.sigma(d_.f_ghz, std::atan2(by, bx) / GRADI, std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI, c.configurazioni);
+        const double sigma = firma.sigma(d_.f_ghz, std::atan2(by, bx) / GRADI, std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI, c.configurazioni) * c.moltiplica_sigma;
         return k_r_ * sigma / (r * r * r * r);
     };
     if (d_.tipo == TipoRadar::settore && std::abs(std::remainder(q.az - prua_settore_, 360.0)) > d_.settore_deg / 2) return q;

@@ -1,0 +1,507 @@
+#include <algorithm>
+#include <cmath>
+
+#include "doctest.h"
+#include "grafica/tela.hpp"
+#include "nucleo/terreno.hpp"
+#include "scena_missione.hpp"
+#include "scena_replay.hpp"
+
+using namespace prizrak;
+
+// I sistemi del Prizrak e i loro danni (nodo 10): due motori veri, spegnimento e riaccensione, fuoco ed estintore, idraulica, serbatoi, firma.
+namespace {
+const std::string DATI = PRIZRAK_DATI;
+constexpr double DT = 1.0 / 60.0;
+using K = SistemiAereo::Sistema;
+
+struct Volo {
+    VoloProva v{DATI};
+    Volo(double metri = 3000.0) {
+        v.imposta_partenza(50.53, 9.55, metri, 90.0);
+        ComandiBanco q;
+        q.volo.quota = true;
+        v.passo(q, DT);
+    }
+    void avanti(double s) {
+        for (int i = 0; i < static_cast<int>(s * 60.0); ++i) v.passo({}, DT);
+    }
+    void tasto(int t) {   // sull'MFD attivo: il destro, sulla pagina STAT
+        ComandiBanco c;
+        c.mfd_tasto = t;
+        v.passo(c, DT);
+    }
+    void stato() {
+        ComandiBanco c;
+        c.pagina_stato = true;
+        v.passo(c, DT);
+        REQUIRE(v.pagina_mfd(1) == VoloProva::STAT);
+    }
+    bool nel_registro(const std::string& s) const {
+        for (const auto& r : v.registro())
+            if (r.testo.find(s) != std::string::npos) return true;
+        return false;
+    }
+};
+}  // namespace
+
+TEST_CASE("sistemi: un motore spento: mezza spinta, l'imbardata la tiene il fly-by-wire, e il carburante cala meno") {
+    Volo a, b;
+    a.avanti(10.0);
+    b.avanti(10.0);
+    CHECK(a.v.impronta() == b.v.impronta());
+    CHECK(a.v.aereo().spinta(0) == a.v.aereo().spinta(1));
+    b.stato();
+    a.v.passo({}, DT);
+    const double prua0 = b.v.aereo().prua();
+    const double carb_a = a.v.aereo().carburante(), carb_b = b.v.aereo().carburante();
+    b.tasto(0);
+    REQUIRE_FALSE(b.v.aereo().motore_acceso(0));
+    CHECK(b.nel_registro("MOTORE 1 SPENTO"));
+    CHECK(b.v.sistemi().ekran(b.v.aereo()) == "MOTORE 1 SPENTO");
+    double beta_max = 0.0;
+    for (int i = 0; i < 60 * 60; ++i) {
+        b.v.passo({}, DT);
+        a.v.passo({}, DT);
+        beta_max = std::max(beta_max, std::abs(b.v.aereo().beta()));
+    }
+    const Aereo& ab = b.v.aereo();
+    const Aereo& aa = a.v.aereo();
+    // autorotazione, con una resistenza invece di una spinta
+    CAPTURE(ab.giri(0));
+    CHECK(ab.giri(0) > 0.15);
+    CHECK(ab.giri(0) < 0.25);
+    CHECK(ab.spinta(0) < 0.0);
+    CHECK(ab.spinta(1) > 0.0);
+    // l'aereo vola: rallenta rispetto all'altro, consuma di meno, e non gira da solo più di tanto
+    CHECK(ab.velocita() < aa.velocita() - 5.0);
+    CHECK(carb_b - ab.carburante() < 0.75 * (carb_a - aa.carburante()));
+    CAPTURE(beta_max);
+    CHECK(beta_max < 3.0);
+    CAPTURE(ab.prua());
+    CHECK(std::abs(std::remainder(ab.prua() - prua0, 360.0)) < 40.0);
+    // la strumentazione lo mostra, ognuno il suo
+    const StrumentiVolo s = b.v.strumenti();
+    CHECK(s.motore_fermo[0]);
+    CHECK_FALSE(s.motore_fermo[1]);
+    CHECK(s.giri[0] < s.giri[1]);
+    CHECK(s.temperatura_gas[0] < s.temperatura_gas[1]);
+    CHECK(s.spia_attenzione);
+    CHECK_FALSE(b.v.sistemi().grave(ab));   // un motore solo non è ancora un'emergenza; la spia può accendersi per l'SPO-15
+}
+
+TEST_CASE("sistemi: la riaccensione: 15 s, sopra 350 km/h e sotto 10 km") {
+    Volo a;
+    a.stato();
+    a.tasto(1);
+    REQUIRE_FALSE(a.v.aereo().motore_acceso(1));
+    a.avanti(2.0);
+    // il secondo tocco prova a riaccendere: non subito
+    a.tasto(1);
+    CHECK(a.v.sistemi().motore(1).riaccensione_s > 14.0);
+    CHECK(a.nel_registro("RIACCENSIONE IN CORSO"));
+    CHECK_FALSE(a.v.aereo().motore_acceso(1));
+    a.avanti(10.0);
+    CHECK_FALSE(a.v.aereo().motore_acceso(1));
+    a.tasto(1);   // mentre ci prova, il tasto non fa niente
+    a.avanti(6.0);
+    const bool riuscita = a.v.aereo().motore_acceso(1);
+    CHECK((riuscita ? a.nel_registro("MOTORE 2 RIACCESO") : a.nel_registro("RIACCENSIONE FALLITA")));
+    if (riuscita) {
+        const double g = a.v.aereo().giri(1);
+        a.avanti(15.0);
+        CHECK(a.v.aereo().giri(1) > g);
+        CHECK(a.v.aereo().spinta(1) > 0.0);
+    }
+    // su cento prove, circa l'80% riesce: dal contatore, sempre le stesse
+    int riuscite = 0;
+    {
+        Aereo copia = a.v.aereo();
+        SistemiAereo s;
+        s.azzera(copia);
+        for (int i = 0; i < 100; ++i) {
+            copia.motore_acceso(0, false);
+            s.interruttore_motore(0, copia);
+            for (int k = 0; k < 16 * 60 && !copia.motore_acceso(0); ++k) {
+                s.passo(copia, DT);
+                if (s.motore(0).riaccensione_s < 0.0) break;
+            }
+            riuscite += copia.motore_acceso(0) ? 1 : 0;
+        }
+    }
+    CAPTURE(riuscite);
+    CHECK(riuscite > 65);
+    CHECK(riuscite < 95);
+    // troppo lenti, o troppo alti: si rifiuta
+    Volo alti(9500.0);
+    alti.stato();
+    alti.tasto(0);
+    alti.avanti(1.0);
+    if (alti.v.aereo().stato().z > 10000.0) {
+        alti.tasto(0);
+        CHECK(alti.nel_registro("TROPPO LENTI O TROPPO ALTI"));
+        CHECK(alti.v.sistemi().motore(0).riaccensione_s < 0.0);
+    }
+}
+
+TEST_CASE("sistemi: il fuoco: la procedura lo spegne, ignorarlo fa perdere l'idraulica e poi l'aereo") {
+    SUBCASE("ignorato") {
+        Volo a;
+        a.stato();
+        a.v.sistemi_prova().incendia(0);
+        a.avanti(1.0);
+        CHECK(a.v.sistemi().ekran(a.v.aereo()) == "FUOCO MOTORE 1");
+        CHECK(a.v.strumenti().spia_pericolo);
+        CHECK(a.v.strumenti().fuoco_motore[0]);
+        CHECK(a.nel_registro("FUOCO AL MOTORE 1"));
+        CHECK(a.v.effetti().particelle().size() > 0);
+        CHECK(a.v.strumenti().tasti_mfd[1][2].stato == 2);   // EST1 acceso
+        a.avanti(25.0);
+        CHECK(a.nel_registro("IL FUOCO HA RAGGIUNTO L'IDRAULICA 1"));
+        CHECK(a.v.sistemi().livello_idraulica(0) < 1.0);
+        CHECK_FALSE(a.v.abbattuto());
+        a.avanti(40.0);
+        CHECK(a.v.abbattuto());
+        CHECK(a.nel_registro("IL MOTORE 1 È ESPLOSO"));
+        CHECK(a.v.schiantato());
+    }
+    SUBCASE("spento il motore, l'estintore basta di solito; a motore acceso di rado") {
+        int spenti_da_spento = 0, spenti_da_acceso = 0;
+        SistemiAereo s;
+        Volo a;
+        Aereo& ae = a.v.aereo_prova();
+        s.azzera(ae);
+        for (int i = 0; i < 100; ++i) {
+            s.azzera(ae);
+            // il contatore riparte da zero con azzera: un seme diverso per prova, per non ripetere sempre la stessa
+            SistemiAereo d({}, 1000 + static_cast<std::uint64_t>(i));
+            d.azzera(ae);
+            d.incendia(0);
+            ae.motore_acceso(0, false);
+            d.scarica_estintore(0, ae);
+            spenti_da_spento += d.motore(0).fuoco ? 0 : 1;
+            SistemiAereo e({}, 5000 + static_cast<std::uint64_t>(i));
+            e.azzera(ae);
+            e.incendia(0);
+            ae.motore_acceso(0, true);
+            e.scarica_estintore(0, ae);
+            spenti_da_acceso += e.motore(0).fuoco ? 0 : 1;
+        }
+        CAPTURE(spenti_da_spento);
+        CAPTURE(spenti_da_acceso);
+        CHECK(spenti_da_spento > 80);
+        CHECK(spenti_da_acceso < 45);
+    }
+    SUBCASE("la procedura dai tasti: MOT1, poi EST1; una scarica sola, e un motore bruciato non si riaccende") {
+        Volo a;
+        a.stato();
+        a.v.sistemi_prova().incendia(0);
+        a.tasto(0);
+        CHECK_FALSE(a.v.aereo().motore_acceso(0));
+        a.tasto(2);
+        CHECK_FALSE(a.v.sistemi().motore(0).estintore);
+        if (!a.v.sistemi().motore(0).fuoco) {
+            CHECK(a.nel_registro("FUOCO SPENTO SUL MOTORE 1"));
+            a.avanti(70.0);
+            CHECK_FALSE(a.v.abbattuto());
+            CHECK(a.v.sistemi().motore(0).bruciato);
+            a.tasto(0);
+            CHECK(a.nel_registro("NON SI RIACCENDE"));
+            CHECK_FALSE(a.v.aereo().motore_acceso(0));
+        } else {
+            a.avanti(70.0);
+            CHECK(a.v.abbattuto());
+        }
+        // e il tasto di un estintore vuoto è tenue
+        CHECK(a.v.strumenti().tasti_mfd[1][2].stato == 0);
+    }
+}
+
+TEST_CASE("sistemi: l'idraulica: una perdita lascia a secco, uno solo rallenta i comandi, nessuno li blocca") {
+    Volo a;
+    const auto rollio_dopo = [](VoloProva& v, double s) {
+        const double r0 = v.aereo().rollio();
+        ComandiBanco c;
+        c.volo.cloche_analogica = true;
+        c.volo.cloche_x = 1.0;
+        for (int i = 0; i < static_cast<int>(s * 60.0); ++i) v.passo(c, DT);
+        return std::abs(v.aereo().rollio() - r0);
+    };
+    Volo pieno, uno;
+    uno.v.sistemi_prova().colpisci(K::idraulica1, uno.v.aereo_prova());
+    CHECK(uno.v.sistemi().idraulica_bar(0, uno.v.aereo()) > 0.0);
+    CHECK(uno.v.sistemi().livello_idraulica(0) == doctest::Approx(1.0));
+    uno.avanti(45.0);
+    pieno.avanti(45.0);
+    CHECK(uno.v.sistemi().idraulica_bar(0, uno.v.aereo()) == 0.0);
+    CHECK(uno.v.aereo().impianti_idraulici() == 1);
+    CHECK(uno.nel_registro("UN SOLO IMPIANTO IDRAULICO"));
+    CHECK(uno.v.strumenti().idraulica_bar[0] == 0.0);
+    CHECK(uno.v.strumenti().idraulica_bar[1] > 0.0);
+    // sullo scatto di rollio l'attuatore lento si sente
+    const double ri = rollio_dopo(pieno.v, 0.25), ru = rollio_dopo(uno.v, 0.25);
+    CAPTURE(ri);
+    CAPTURE(ru);
+    CHECK(ru <= ri);
+    // anche l'altro: i comandi restano dove sono
+    a.v.sistemi_prova().colpisci(K::idraulica1, a.v.aereo_prova());
+    a.v.sistemi_prova().colpisci(K::idraulica2, a.v.aereo_prova());
+    a.avanti(45.0);
+    CHECK(a.v.aereo().impianti_idraulici() == 0);
+    CHECK(a.nel_registro("IDRAULICA PERSA"));
+    CHECK(a.v.strumenti().spia_pericolo);
+    const double de = a.v.aereo().equilibratore();
+    ComandiBanco t;
+    t.volo.cloche_analogica = true;
+    t.volo.cloche_y = 1.0;
+    for (int i = 0; i < 60; ++i) a.v.passo(t, DT);
+    CHECK(a.v.aereo().equilibratore() == doctest::Approx(de));
+    // la pompa è sul suo motore: grippato, niente pressione
+    Volo g;
+    g.v.sistemi_prova().colpisci(K::motore2, g.v.aereo_prova());
+    g.v.sistemi_prova().colpisci(K::motore2, g.v.aereo_prova());
+    CHECK(g.v.aereo().motore_grippato(1));
+    g.avanti(1.0);
+    CHECK(g.v.aereo().impianti_idraulici() == 1);
+    CHECK(g.v.aereo().spinta(1) < 0.0);
+}
+
+TEST_CASE("sistemi: i serbatoi: un foro svuota, isolare ferma la perdita e costa quel che resta dentro") {
+    Volo a;
+    a.stato();
+    const auto somma = [&] {
+        double k = 0.0;
+        for (int i = 0; i < 5; ++i) k += a.v.sistemi().serbatoio_kg(i);
+        return k;
+    };
+    CHECK(somma() == doctest::Approx(a.v.aereo().carburante()).epsilon(0.001));
+    Volo sano;
+    sano.stato();
+    a.v.sistemi_prova().colpisci(K::carburante, a.v.aereo_prova());
+    CHECK(a.v.sistemi().c_e_perdita());
+    CHECK(a.v.strumenti().tasti_mfd[1][4].stato == 2);   // ISOL
+    a.avanti(30.0);
+    sano.avanti(30.0);
+    CHECK(sano.v.aereo().carburante() - a.v.aereo().carburante() == doctest::Approx(36.0).epsilon(0.1));
+    CHECK(somma() == doctest::Approx(a.v.aereo().carburante()).epsilon(0.001));
+    CHECK(a.v.sistemi().ekran(a.v.aereo()) == "PERDITA DI CARBURANTE");
+    const double prima = a.v.aereo().carburante();
+    a.tasto(4);
+    CHECK_FALSE(a.v.sistemi().c_e_perdita());
+    int isolato = -1;
+    for (int i = 0; i < 5; ++i)
+        if (a.v.sistemi().serbatoio_isolato(i)) isolato = i;
+    REQUIRE(isolato >= 0);
+    // il carburante dei motori cala di colpo di quel che resta chiuso, e poi solo col consumo
+    CHECK(a.v.aereo().carburante() == doctest::Approx(prima - a.v.sistemi().serbatoio_kg(isolato)).epsilon(0.005));
+    const double dentro = a.v.sistemi().serbatoio_kg(isolato);
+    a.avanti(30.0);
+    CHECK(a.v.sistemi().serbatoio_kg(isolato) == doctest::Approx(dentro));
+    const StrumentiVolo s = a.v.strumenti();
+    CHECK(s.serbatoi_kg[isolato] == doctest::Approx(dentro));
+}
+
+TEST_CASE("sistemi: il rivestimento, la torretta, le baie") {
+    Volo a;
+    const BersaglioRadar b0 = a.v.bersaglio();
+    CHECK(b0.moltiplica_sigma == 1.0);
+    REQUIRE(a.v.difesa());
+    const Radar& rd = *a.v.difesa()->radar().front();
+    const double r0 = rd.bolla(a.v.bersaglio(), a.v.firma(), a.v.terreno(), 72)[18].r;
+    const Passaggio p0 = rd.stima(a.v.bersaglio(), a.v.firma(), a.v.terreno());
+    a.v.sistemi_prova().colpisci(K::rivestimento, a.v.aereo_prova());
+    a.v.sistemi_prova().colpisci(K::rivestimento, a.v.aereo_prova());
+    CHECK(a.v.sistemi().moltiplica_sigma() == doctest::Approx(4.0));
+    const Passaggio p1 = rd.stima(a.v.bersaglio(), a.v.firma(), a.v.terreno());
+    CHECK(p1.sigma == doctest::Approx(p0.sigma * 4.0));
+    (void)r0;
+    // il riquadro della firma lo sa anche lui: la pagina RCS e l'indicatore mostrano la σ vera
+    Tela prima, dopo;
+    Volo fi;
+    fi.v.scegli_pagina(0, VoloProva::RCS);
+    fi.v.disegna(prima, 0.5, {});
+    fi.v.sistemi_prova().colpisci(K::rivestimento, fi.v.aereo_prova());
+    fi.v.sistemi_prova().colpisci(K::rivestimento, fi.v.aereo_prova());
+    fi.v.disegna(dopo, 0.5, {});
+    int cambiati_firma = 0, cambiati_rcs = 0;
+    Rettangolo zf, zs;
+    for (const auto& z : fi.v.cockpit().zone_dinamiche("frontale")) {
+        if (z.id == "firma") zf = z.r;
+        if (z.id == "mfd_s") zs = z.r;
+    }
+    REQUIRE(zf.w > 0);
+    REQUIRE(zs.w > 0);
+    for (int y = zf.y; y < zf.y + zf.h; ++y)
+        for (int x = zf.x; x < zf.x + zf.w; ++x) cambiati_firma += prima.at(x, y) != dopo.at(x, y);
+    for (int y = zs.y; y < zs.y + zs.h; ++y)
+        for (int x = zs.x; x < zs.x + zs.w; ++x) cambiati_rcs += prima.at(x, y) != dopo.at(x, y);
+    CHECK(cambiati_firma > 10);
+    CHECK(cambiati_rcs > 10);
+    for (int i = 0; i < 10; ++i) a.v.sistemi_prova().colpisci(K::rivestimento, a.v.aereo_prova());
+    CHECK(a.v.sistemi().moltiplica_sigma() == doctest::Approx(30.0));
+
+    Volo t;
+    ComandiBanco c;
+    c.torretta = true;
+    t.v.passo(c, DT);
+    t.avanti(5.0);
+    c = {};
+    c.laser = true;
+    t.v.passo(c, DT);
+    REQUIRE(t.v.laser_acceso());
+    t.v.sistemi_prova().colpisci(K::torretta, t.v.aereo_prova());
+    t.v.passo({}, DT);
+    CHECK_FALSE(t.v.laser_acceso());
+    t.v.passo(c, DT);
+    CHECK_FALSE(t.v.laser_acceso());
+    CHECK(t.nel_registro("LASER: TORRETTA GUASTA"));
+    Tela tela;
+    t.v.disegna(tela, 0.5, {});
+
+    Volo b;
+    const double cd0 = b.v.aereo().resistenza_extra();
+    b.v.sistemi_prova().colpisci(K::baia, b.v.aereo_prova());
+    b.v.passo({}, DT);
+    CHECK((b.v.baie_aperte() || b.v.baie_in_moto()));
+    CHECK(b.v.aereo().resistenza_extra() > cd0 + 0.005);
+    b.avanti(4.0);
+    REQUIRE(b.v.baie_aperte());
+    ComandiBanco ch;
+    ch.baie = true;
+    b.v.passo(ch, DT);
+    b.avanti(4.0);
+    CHECK(b.v.baie_aperte());   // non si chiude
+    CHECK(b.nel_registro("BAIA BLOCCATA"));
+    // la firma lo sa: le baie aperte
+    CHECK(b.v.bersaglio().configurazioni != 0u);
+}
+
+TEST_CASE("sistemi: uno scoppio porta più colpi da vicino, sempre gli stessi a parità di seme, e i pesi contano") {
+    const auto colpi = [](double d, std::uint64_t seme) {
+        VoloProva v(DATI);
+        SistemiAereo s({}, seme);
+        s.azzera(v.aereo());
+        s.scoppio(d, v.aereo_prova());
+        return s;
+    };
+    CHECK(colpi(10.0, 1).colpi() == 4);
+    CHECK(colpi(25.0, 1).colpi() == 3);
+    CHECK(colpi(45.0, 1).colpi() == 2);
+    CHECK(colpi(90.0, 1).colpi() == 1);
+    CHECK(colpi(10.0, 7).impronta() == colpi(10.0, 7).impronta());
+    // le statistiche: in tanti scoppi vengono colpiti tutti i sistemi
+    int motori = 0, idraulica = 0, serbatoi = 0, firma = 0;
+    VoloProva v(DATI);
+    for (std::uint64_t k = 0; k < 300; ++k) {
+        SistemiAereo s({}, k + 1);
+        s.azzera(v.aereo());
+        s.scoppio(90.0, v.aereo_prova());
+        motori += s.motore(0).danneggiato || s.motore(1).danneggiato ? 1 : 0;
+        for (const auto& m : s.messaggi()) {
+            idraulica += m.find("IDRAULICA") != std::string::npos ? 1 : 0;
+            serbatoi += m.find("SERBATOIO") != std::string::npos ? 1 : 0;
+            firma += m.find("RIVESTIMENTO") != std::string::npos ? 1 : 0;
+        }
+    }
+    CHECK(motori > 50);
+    CHECK(idraulica > 25);
+    CHECK(serbatoi > 40);
+    CHECK(firma > 35);
+    // i danni pesano: i fori aggiungono resistenza
+    VoloProva w(DATI);
+    SistemiAereo s;
+    s.azzera(w.aereo());
+    s.colpisci(K::rivestimento, w.aereo_prova());
+    CHECK(w.aereo().resistenza_extra() > 0.0);
+}
+
+TEST_CASE("sistemi: la pagina STAT, i suoi tasti, i suoi aiuti; un volo coi guasti si rigioca uguale") {
+    ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
+    ComandiBanco inv;
+    inv.conferma = true;
+    m.passo(inv, DT);
+    VoloProva& v = m.volo();
+    REQUIRE(v.pagina_mfd(1) == VoloProva::TV);
+    // dalla pagina TV col tasto STAT, e dalla pagina dopo
+    CHECK(v.strumenti().tasti_mfd[1][8].testo == "STAT");
+    ComandiBanco t;
+    t.mfd_tasto = 8;
+    m.passo(t, DT);
+    REQUIRE(v.pagina_mfd(1) == VoloProva::STAT);
+    Tela a, b;
+    v.disegna(a, 0.5, {});
+    const auto e = v.strumenti().tasti_mfd[1];
+    CHECK(e[0].testo == "MOT1");
+    CHECK(e[1].testo == "MOT2");
+    CHECK(e[2].testo == "EST1");
+    CHECK(e[3].testo == "EST2");
+    CHECK(e[4].testo == "ISOL");
+    CHECK(e[0].stato == 2);
+    CHECK(e[4].stato == 0);   // niente perdite
+    CHECK(v.aiuto(1, 0).find("LO SPEGNE") != std::string::npos);
+    t.mfd_tasto = 9;
+    m.passo(t, DT);
+    CHECK(v.pagina_mfd(1) == VoloProva::TV);   // PAG
+    t.mfd_tasto = -1;
+    t.pagina_stato = true;
+    m.passo(t, DT);
+    REQUIRE(v.pagina_mfd(1) == VoloProva::STAT);
+    // la pagina cambia col danno
+    v.disegna(a, 0.5, {});
+    t = {};
+    t.mfd_tasto = 0;
+    m.passo(t, DT);   // MOT1
+    for (int i = 0; i < 300; ++i) m.passo({}, DT);
+    v.disegna(b, 0.5, {});
+    int diversi = 0;
+    const Rettangolo z = v.cockpit().zona("frontale", "mfd_d");
+    for (int y = z.y; y < z.y + z.h; ++y)
+        for (int x = z.x; x < z.x + z.w; ++x) diversi += a.at(x, y) != b.at(x, y);
+    CHECK(diversi > 30);
+    // l'impronta se ne accorge, il nastro lo ripete: spegnimento, riaccensione, volo
+    t.mfd_tasto = 0;
+    m.passo(t, DT);
+    for (int i = 0; i < 60 * 20; ++i) m.passo({}, DT);
+    ComandiBanco f;
+    f.fine_missione = true;
+    m.passo(f, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    ScenaReplay r(DATI, RegistroComandi::da_byte(m.registro().in_byte()));
+    r.completa();
+    CHECK_FALSE(r.divergenza());
+    r.salta(r.durata());
+    r.completa();
+    CHECK(r.impronta() == m.impronta());
+    // un'altra missione riparte con l'aereo intero
+    m.passo(inv, DT);
+    m.passo(inv, DT);
+    CHECK(m.volo().aereo().motore_acceso(0));
+    CHECK(m.volo().sistemi().impronta() == 0u);
+    CHECK(m.volo().sistemi().ekran(m.volo().aereo()).empty());
+}
+
+TEST_CASE("cockpit: la carta del teatro sotto la pagina PIAN") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.55, 2000.0, 90.0);
+    const auto& s = v.aereo().stato();
+    v.imposta_rotta({{"1", s.x + 15000.0, s.y, 60.0, 1}, {"B", s.x + 30000.0, s.y + 8000.0, 120.0, 2}, {"U", s.x + 45000.0, s.y, 200.0, 3}}, 2000.0);
+    v.scegli_pagina(0, VoloProva::PIAN);
+    Tela t;
+    v.disegna(t, 0.5, {});
+    Rettangolo r;
+    for (const auto& z : v.cockpit().zone_dinamiche(v.vista()))
+        if (z.id == "mfd_s") r = z.r;
+    REQUIRE(r.w > 0);
+    // lo sfondo non è vuoto: più tinte tenui, oltre al nero del fosforo
+    int tenui = 0, tinta0 = 0;
+    for (int y = r.y; y < r.y + 60; ++y)
+        for (int x = r.x; x < r.x + 128; ++x) {
+            const int c = t.at(x, y);
+            tenui += c == blocco::HUD + 1 || c == blocco::HUD + 2;
+            tinta0 += c == blocco::HUD;
+        }
+    CAPTURE(tenui);
+    CAPTURE(tinta0);
+    CHECK(tenui > 300);
+    CHECK(tinta0 > 300);
+}

@@ -89,6 +89,8 @@ TEST_CASE("mfd: i tasti scelgono le pagine, col clic e con la tastiera sull'MFD 
     tasto(v, MFD_D_X, 9);
     CHECK(v.pagina_mfd(1) == VoloProva::REG);
     tasto(v, MFD_D_X, 9);
+    CHECK(v.pagina_mfd(1) == VoloProva::STAT);
+    tasto(v, MFD_D_X, 9);
     CHECK(v.pagina_mfd(1) == VoloProva::TV);
     tasto(v, MFD_D_X, 5);   // REG dalla pagina TV
     CHECK(v.pagina_mfd(1) == VoloProva::REG);
@@ -98,7 +100,7 @@ TEST_CASE("mfd: i tasti scelgono le pagine, col clic e con la tastiera sull'MFD 
     CHECK(v.mfd_attivo() == 0);
     tasto(v, MFD_S_X, 4);
     CHECK(v.pagina_mfd(0) == VoloProva::PIAN);
-    tasto(v, MFD_S_X, 9);
+    tasto(v, MFD_S_X, 3);
     CHECK(v.pagina_mfd(0) == VoloProva::RCS);
     tasto(v, MFD_S_X, 9);
     CHECK(v.pagina_mfd(0) == VoloProva::CART);
@@ -121,6 +123,8 @@ TEST_CASE("mfd: i tasti scelgono le pagine, col clic e con la tastiera sull'MFD 
     CHECK(v.mfd_attivo() == 1);
     c = {};
     c.mfd_tasto = 9;
+    v.passo(c, DT);
+    CHECK(v.pagina_mfd(1) == VoloProva::STAT);
     v.passo(c, DT);
     CHECK(v.pagina_mfd(1) == VoloProva::TV);
     // F6 è il sensore: l'immagine, anche se l'MFD era su un'altra pagina
@@ -205,10 +209,15 @@ TEST_CASE("ingrandimento: 2× a pixel raddoppiati, pieno schermo, Esc torna indi
     CHECK(v.pagina_mfd(1) == VoloProva::ARMA);
     CHECK(v.area_sfera().w == 0);
     v.scegli_pagina(1, VoloProva::TV);
-    // di nuovo: pieno schermo, la vista sensore
+    // di nuovo: pieno schermo. Non è una vista: F6 è un'altra cosa, e la vista resta quella
     medio(v, f.x + 10, f.y + 10);
     CHECK(v.livello_ingrandimento() == 3);
-    CHECK(v.vista() == "sensore");
+    CHECK(v.vista() == "frontale");
+    CHECK(v.area_sfera().w == 640);   // l'immagine della TV, a tutto schermo, si afferra
+    // i tasti ai bordi: PAG in basso a destra
+    clic(v, 576, 460);
+    CHECK(v.pagina_mfd(1) == VoloProva::ARMA);
+    v.scegli_pagina(1, VoloProva::TV);
     medio(v, 320, 200);   // oltre non si va
     CHECK(v.livello_ingrandimento() == 3);
     // Esc: un livello per volta, tornando alla vista di prima
@@ -220,20 +229,17 @@ TEST_CASE("ingrandimento: 2× a pixel raddoppiati, pieno schermo, Esc torna indi
     v.passo(c, DT);
     CHECK(v.livello_ingrandimento() == 1);
     CHECK_FALSE(v.ingrandita());
-    // col tasto, sull'MFD attivo
+    // G in volo non ingrandisce: solo la rotella
     c = {};
     c.ingrandisci = true;
     v.passo(c, DT);
+    CHECK_FALSE(v.ingrandita());
+    medio(v, 400, 396);
     CHECK(v.zona_ingrandita() == "mfd_d");
     CHECK(v.livello_ingrandimento() == 2);
     // un tasto di vista chiude tutto
     c = {};
     c.vista = "alta";
-    v.passo(c, DT);
-    CHECK_FALSE(v.ingrandita());
-    // nell'alta non c'è un MFD da ingrandire
-    c = {};
-    c.ingrandisci = true;
     v.passo(c, DT);
     CHECK_FALSE(v.ingrandita());
 }
@@ -262,20 +268,28 @@ TEST_CASE("ingrandimento: gli strumenti arrivano a 2×, le zone larghe attorno a
     CHECK(v.finestra_ingrandita().h == 24);
     Tela t;
     v.disegna(t, 0.0, {});
-    // l'MFD sinistro: a pieno schermo è la carta; sulle altre pagine la pagina coi suoi tasti, che rispondono
+    // l'MFD sinistro: a pieno schermo la sua pagina coi suoi tasti, sempre, anche CART: non è la carta di F3
     v.passo(c, DT);
     v.scegli_pagina(0, VoloProva::NAV);
     v.ingrandisci("mfd_s", 240, 396);
     v.ingrandisci("mfd_s", 240, 396);
-    CHECK(v.vista() == "carta");
+    CHECK(v.livello_ingrandimento() == 3);
+    CHECK(v.vista() == "frontale");
     CHECK(v.mfd_attivo() == 0);
     v.disegna(t, 0.0, {});
     clic(v, 64 + 3 * 128, 20);   // RCS
     CHECK(v.pagina_mfd(0) == VoloProva::RCS);
-    clic(v, 64, 20);             // CART: ora è la carta di controllo, senza tasti
+    clic(v, 64, 20);             // CART
     CHECK(v.pagina_mfd(0) == VoloProva::CART);
-    clic(v, 64 + 128, 20);
-    CHECK(v.pagina_mfd(0) == VoloProva::CART);
+    v.disegna(t, 0.0, {});
+    clic(v, 64 + 128, 20);       // i tasti rispondono anche da qui
+    CHECK(v.pagina_mfd(0) == VoloProva::NAV);
+    // F3 è un'altra cosa: una vista, che chiude lo zoom, e lì non c'è un MFD da ingrandire
+    ComandiBanco f3;
+    f3.vista = "carta";
+    v.passo(f3, DT);
+    CHECK(v.vista() == "carta");
+    CHECK_FALSE(v.ingrandita());
 }
 
 TEST_CASE("mfd: ogni pagina si disegna nell'MFD e, uguale ×4, a pieno schermo") {
@@ -451,8 +465,8 @@ TEST_CASE("mfd: pagine e ingrandimento non toccano la simulazione") {
         ComandiBanco d = c;
         if (i % 20 == 3) d.mfd_tasto = 9;
         if (i % 40 == 7) d.mfd_attivo = true;
-        if (i == 50) d.ingrandisci = true;
-        if (i == 90) d.ingrandisci = true;
+        if (i == 50) d.clic = {ClicSchermo::Tipo::ingrandisci, 400, 396};
+        if (i == 90) d.clic = {ClicSchermo::Tipo::ingrandisci, 400, 396};
         if (i == 120) d.indietro = true;
         if (i == 150) d.clic = {ClicSchermo::Tipo::ingrandisci, 80, 400};
         if (i == 170) d.indietro = true;
@@ -472,7 +486,7 @@ TEST_CASE("missione: Esc torna indietro solo quando in volo c'è una zona ingran
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     CHECK_FALSE(m.ingrandita());
     c = {};
-    c.ingrandisci = true;
+    c.clic = {ClicSchermo::Tipo::ingrandisci, 400, 396};
     m.passo(c, DT);
     CHECK(m.ingrandita());
     c = {};
@@ -488,7 +502,7 @@ TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {
     // ogni tasto che ha un'etichetta, in ogni pagina di ogni MFD, ha il suo aiuto, e dice se è nel gioco; gli altri no
     int nel_gioco = 0, non_ancora = 0;
     for (int mfd = 0; mfd < 2; ++mfd)
-        for (int pagina = 0; pagina < 4; ++pagina) {
+        for (int pagina = 0; pagina < (mfd == 0 ? 4 : 5); ++pagina) {
             v.scegli_pagina(mfd, pagina);
             for (int tasto = 0; tasto < 10; ++tasto) {
                 CAPTURE(mfd);

@@ -36,6 +36,7 @@ public:
     Rettangolo area_sfera() const override;
     bool ingrandita() const override;   // nel replay Esc torna al debriefing; riprendendo il volo, come in volo
     void puntatore(const Puntatore& p) override;
+    Rettangolo area_carta() const override;
 
     Fase fase() const { return fase_; }
     VoloProva& volo() { return *volo_; }

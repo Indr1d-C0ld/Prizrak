@@ -27,6 +27,7 @@
 #include "nucleo/torretta.hpp"
 #include "nucleo/volo.hpp"
 #include "scena.hpp"
+#include "sistemi.hpp"
 
 namespace prizrak {
 
@@ -93,6 +94,11 @@ public:
     const std::vector<Punto>& rotta() const { return rotta_; }
     int prossimo_punto() const { return prossimo_; }   // indice in rotta(); rotta().size() a rotta finita
 
+    // --- i sistemi e i danni (nodo 10, sistemi.*): pagina STAT dell'MFD destro ---
+    const SistemiAereo& sistemi() const { return sistemi_; }
+    SistemiAereo& sistemi_prova() { return sistemi_; }      // per le prove e le istantanee
+    Aereo& aereo_prova() { return aereo_; }
+
     // --- computer di bordo (nodo 9, volo_rotta.cpp): il piano che si cambia e la circuitazione ---
     static constexpr int PIANO_W = 128, PIANO_H = 66;   // la carta del tragitto sulla pagina PIAN
     void imposta_velocita_piano(double v) { v_piano_ = v; }   // m/s, per i tempi dei punti nuovi
@@ -107,6 +113,11 @@ public:
     void inserisci_col_tasto();
     void diretto_al_selezionato();
     bool piano_elenco() const { return piano_elenco_; }
+    // la carta della pagina PIAN: zoom 0 è tutto il tragitto, ogni gradino raddoppia; il destro tenuto la trascina
+    static constexpr int PIANO_ZOOM_MAX = 4;
+    int zoom_piano() const { return piano_zoom_; }
+    void griglia_piano(double& cx, double& cy, double& scala) const;   // centro e metri per pixel della griglia
+    Rettangolo area_carta() const override;                            // dov'è sullo schermo, se è lì
     void comando_circuito();                            // accesa o spenta
     void cambia_raggio(int verso);
     // l'ultima immagine della torretta mentre una bomba era in volo o appena caduta (registratore, per il debriefing)
@@ -119,7 +130,7 @@ public:
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
     enum PaginaSinistra { CART, NAV, PIAN, RCS };
-    enum PaginaDestra { TV, ARMA, LASER, REG };
+    enum PaginaDestra { TV, ARMA, LASER, REG, STAT };
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
     void scegli_pagina(int mfd, int pagina) { pagina_[mfd] = pagina; }
@@ -143,8 +154,9 @@ public:
     const std::vector<double>& punti_passati() const { return passati_; }   // quando, per punto di rotta; negativo: non ancora
 
     // --- ingrandimento delle zone (nodo 7, docs/03_telaio_cockpit.md §4.1) ---
-    // Porta la zona della vista corrente al livello successivo: 2× nella finestra attorno a (x, y), poi a pieno schermo
-    // dove il telaio lo ammette (l'MFD destro diventa la vista sensore, il sinistro la carta)
+    // Porta la zona della vista corrente al livello successivo: 2× nella finestra attorno a (x, y), poi a pieno schermo dove il
+    // telaio lo ammette: quell'MFD, con la pagina che ha e i suoi tasti ai bordi. Non è una vista: F3 e F6 sono altre cose, e ci si va
+    // solo coi loro tasti
     void ingrandisci(const std::string& zona, int x, int y);
     bool ingrandita() const override { return ingr_.livello > 1; }
     int livello_ingrandimento() const { return ingr_.livello; }   // 1 normale, 2 a 2×, 3 a pieno schermo
@@ -204,11 +216,14 @@ private:
     // volo_rotta.cpp
     void ricalcola_tempi(int da);
     int inserisci_punto(int i, double x, double y);
-    void griglia_piano(double& cx, double& cy, double& scala) const;
+    void zoom_carta_piano(int verso);
+    void trascina_carta_piano(int dx, int dy);
+    int pixel_per_griglia() const;                  // quanti pixel dello schermo vale uno della griglia: 1, 2 nella finestra, 4 a pieno schermo
     bool punto_in_pagina_piano(int x, int y, double& mx, double& my, double& raggio) const;
     bool punto_in_carta(int x, int y, double& mx, double& my, double& raggio) const;
     void disegna_aiuto(Tela& t);
-    bool pagina_piena_sinistra() const;             // a pieno schermo l'MFD sinistro su una pagina che non è la carta
+    bool mfd_pieno(int mfd) const;                  // quell'MFD è a pieno schermo
+    void disegna_mfd_pieno(Tela& t, const Posa& a, double az, double el, const StrumentiVolo& s);
     std::array<EtichettaMfd, 10> tasti_mfd(int mfd) const;
     void disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa& a);
     void pagina_arma();
@@ -217,6 +232,7 @@ private:
     void pagina_nav(const Posa& a);
     void pagina_piano();
     void pagina_elenco();
+    void pagina_stato(const Posa& a);
     void pagina_rcs(const Posa& a);
     void disegna_ingrandimento(Tela& t);
     std::string orologio(double t) const;           // «11:24:07» al tempo t dalla partenza
@@ -290,6 +306,8 @@ private:
     int prossimo_ = 0;
     int selezionato_ = -1;               // il punto scelto sulla pagina PIAN o sulla carta
     bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
+    int piano_zoom_ = 0;
+    double piano_cx_ = 0.0, piano_cy_ = 0.0;   // il centro della carta, da zoom 1 in su
     double v_piano_ = 0.0;
     double partenza_xy_[2] = {0.0, 0.0};
     double raggio_punto_ = 2000.0;
@@ -308,12 +326,15 @@ private:
     std::vector<SegnoNastro> segni_;
     std::vector<double> passati_;
     struct Ingrandimento {
-        std::string zona, vista;         // vista: quella da cui si è passati al pieno schermo
+        std::string zona;
         int livello = 1;
         Rettangolo sorgente, finestra;   // la parte della tela che si raddoppia e dove va
     };
     Ingrandimento ingr_;
     Puntatore puntatore_;
+    SistemiAereo sistemi_;
+    std::vector<std::uint8_t> sfondo_piano_;   // la carta del teatro sotto la pagina PIAN, finché la scala non cambia
+    double sfondo_piano_chiave_[3] = {0.0, 0.0, 0.0};
     Tela pagina_tela_{128, 90};          // le pagine si disegnano qui e si copiano nell'MFD, ×4 a pieno schermo
 };
 

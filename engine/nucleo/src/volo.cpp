@@ -252,7 +252,8 @@ Aereo::Aereo(DatiAereo dati, LeggiVolo leggi) : d_(std::move(dati)), l_(leggi) {
 
 namespace {
 // coefficienti e forze aerodinamiche più la spinta, per uno stato e le superfici date
-Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, double dr, double spinta) {
+Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, double dr, double spinta, double imbardata = 0.0,
+                  double cd_extra = 0.0) {
     Forze f{};
     const double v = std::max(std::sqrt(s.u * s.u + s.v * s.v + s.w * s.w), 1.0);
     const Aria aria = isa(s.z);
@@ -278,7 +279,7 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
         const double t = std::clamp((f.mach - 0.95) / 0.10, 0.0, 1.0);
         k = k_sub + (k_sup - k_sub) * t;
     }
-    double cd = d.cd0 + d.cd_onda(f.mach) + k * cl * cl;
+    double cd = d.cd0 + cd_extra + d.cd_onda(f.mach) + k * cl * cl;
     if (std::abs(ad) > 25.0) cd = std::max(cd, d.cd_alto(std::abs(ad)));
     const double cy = d.cy_beta * f.beta + d.cy_dr * dr_r;
     const double t_sup = std::clamp((f.mach - 0.9) / 0.2, 0.0, 1.0);
@@ -294,13 +295,13 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
     f.fz = qs * (-cd * sa - cl * ca);
     f.l = qs * d.apertura * cll;
     f.m = qs * d.corda * cm;
-    f.n = qs * d.apertura * cn;
+    f.n = qs * d.apertura * cn + imbardata;
     return f;
 }
 }  // namespace
 
 Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
-    const Forze f = forze_aereo(d_, s, de_, da_, dr_, spinta_);
+    const Forze f = forze_aereo(d_, s, de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
     const Dcm c(s.q);
     const double m = massa_;
     const double gx = G0 * c.m[0][2], gy = G0 * c.m[1][2], gz = G0 * c.m[2][2];
@@ -353,14 +354,18 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
     int_nz_ = 0.0;
     sau_ = ModoSau::spento;
     // manetta d'equilibrio: spinta = resistenza
-    pb_frazione_ = pb_attesa_ = 0.0;
+    for (Motore& mo : motori_) mo = {};
+    impianti_ = 2;
+    cd_extra_ = imbardata_motori_ = 0.0;
     spinta_ = 0.0;
     const Forze f = forze_aereo(d_, s_, de_, 0.0, 0.0, 0.0);
     const double resistenza = -f.fx;
     const double massimale = d_.motori * d_.spinta_secco * G0 * d_.lapse_secco(z / 1000.0, mach);
-    n2_ = std::clamp((resistenza / massimale - d_.minimo) / (1.0 - d_.minimo), 0.0, 1.0);
-    manetta_equilibrio_ = n2_;
-    spinta_ = massimale * (d_.minimo + (1.0 - d_.minimo) * n2_);
+    const double n2 = std::clamp((resistenza / massimale - d_.minimo) / (1.0 - d_.minimo), 0.0, 1.0);
+    manetta_equilibrio_ = n2;
+    for (Motore& mo : motori_) mo.n2 = n2;
+    spinta_ = massimale * (d_.minimo + (1.0 - d_.minimo) * n2);
+    for (Motore& mo : motori_) mo.spinta = spinta_ / 2.0;
     calcola_uscite();
 }
 
@@ -438,9 +443,12 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
     const double dr_cmd = (l_.k_beta * ks * f.beta + l_.k_r * ks * (r_coord - s_.r)) / GRADI + c.pedaliera * l_.dr_max;
     // attuatori del primo ordine con velocità limitata
     auto attuatore = [&](double& x, double cmd, double lo, double hi) {
+        // l'idraulica: con un impianto solo la metà della velocità, senza nessuno la superficie resta dov'è (dossier 09 §3.4)
+        if (impianti_ <= 0) return;
         const double t = std::clamp(cmd, lo, hi);
         const double passo = (t - x) * (1.0 - std::exp(-h / l_.attuatore_tau));
-        x += std::clamp(passo, -l_.attuatore_vel * h, l_.attuatore_vel * h);
+        const double vel = impianti_ == 1 ? 0.5 * l_.attuatore_vel : l_.attuatore_vel;
+        x += std::clamp(passo, -vel * h, vel * h);
     };
     attuatore(de_, de_cmd, l_.de_min, l_.de_max);
     attuatore(da_, da_cmd, -l_.da_max, l_.da_max);
@@ -448,35 +456,59 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
 }
 
 void Aereo::aggiorna_motore(const ComandiVolo& c, double h) {
-    const double voluto = carburante_ <= 0.0 ? 0.0 : (c.postbruciatore ? 1.0 : std::clamp(c.manetta, 0.0, 1.0));
-    double tau = d_.tempo_minimo_massimale / 3.0 * (1.0 + std::max(s_.z, 0.0) / 11000.0);
-    if (voluto < n2_) tau /= 1.5;
-    n2_ += (voluto - n2_) * (1.0 - std::exp(-h / tau));
-    if (c.postbruciatore && n2_ > 0.97 && carburante_ > 0.0) {
-        pb_attesa_ += h;
-        if (pb_attesa_ >= d_.pb_ritardo) pb_frazione_ = std::min(1.0, pb_frazione_ + h / d_.pb_salita);
-    } else {
-        pb_attesa_ = 0.0;
-        pb_frazione_ = std::max(0.0, pb_frazione_ - h / 0.5);
-    }
+    // due motori con lo stesso comando, ognuno col suo stato: da spento va in autorotazione (dossier 09 §4.2), e la spinta diversa
+    // dà imbardata (§8.6). Da sani i due sono identici, e il volo è quello di un motore solo moltiplicato per due
+    constexpr double Y_MOTORE = 1.1;                                  // m, STIMA del dossier
+    constexpr double AREA_AUTOROTAZIONE = 0.4, AREA_GRIPPATO = 0.8;   // m², per motore
     const Aria aria = isa(s_.z);
     const double hk = s_.z / 1000.0;
-    const double rel = d_.minimo + (1.0 - d_.minimo) * n2_;   // spinta relativa a secco
     const double secco = d_.spinta_secco * d_.lapse_secco(hk, mach_);   // kgf per motore al massimale
     const double pieno = d_.spinta_pb * d_.lapse_pb(hk, mach_);
-    const double kgf = carburante_ > 0.0 ? secco * rel + (pieno - secco * rel) * pb_frazione_ : 0.0;
-    spinta_ = d_.motori * kgf * G0;
-    // consumo (forma di Mattingly, dossier 09 §4.2)
     const double theta = aria.t / 288.15 * (1.0 + 0.2 * mach_ * mach_);
-    const double fx = rel > 0.7 ? 0.893 + 1.19 * (rel - 0.7) * (rel - 0.7) : 0.893 + 0.8 * (0.7 - rel) * (0.7 - rel);
-    const double tsfc_s = d_.consumo_secco * (0.9 + 0.3 * mach_) / 0.9 * std::sqrt(theta) * fx;
-    const double tsfc_pb = d_.consumo_pb * (1.6 + 0.27 * mach_) / 1.6 * std::sqrt(theta);
-    const double kg_h = d_.motori * (secco * rel * tsfc_s * (1.0 - pb_frazione_) + kgf * tsfc_pb * pb_frazione_);
+    const double v2 = s_.u * s_.u + s_.v * s_.v + s_.w * s_.w, qbar = 0.5 * aria.rho * v2;
+    double kg_h = 0.0;
+    spinta_ = 0.0;
+    imbardata_motori_ = 0.0;
+    for (int i = 0; i < 2; ++i) {
+        Motore& mo = motori_[i];
+        double voluto = carburante_ <= 0.0 ? 0.0 : (c.postbruciatore ? 1.0 : std::clamp(c.manetta, 0.0, 1.0));
+        if (mo.n2_max < voluto) voluto = mo.n2_max;
+        double tau = d_.tempo_minimo_massimale / 3.0 * (1.0 + std::max(s_.z, 0.0) / 11000.0);
+        if (!mo.acceso) {
+            // i giri cadono verso l'autorotazione, 15–25% secondo la pressione dinamica; grippato, a zero
+            voluto = mo.grippato ? 0.0 : 0.15 + 0.10 * std::min(qbar / 40000.0, 1.0);
+            tau = 3.0;
+        } else if (voluto < mo.n2) {
+            tau /= 1.5;
+        }
+        mo.n2 += (voluto - mo.n2) * (1.0 - std::exp(-h / tau));
+        if (mo.acceso && c.postbruciatore && mo.n2 > 0.97 && carburante_ > 0.0) {
+            mo.pb_attesa += h;
+            if (mo.pb_attesa >= d_.pb_ritardo) mo.pb = std::min(1.0, mo.pb + h / d_.pb_salita);
+        } else {
+            mo.pb_attesa = 0.0;
+            mo.pb = std::max(0.0, mo.pb - h / 0.5);
+        }
+        if (!mo.acceso) {
+            mo.spinta = -qbar * (mo.grippato ? AREA_GRIPPATO : AREA_AUTOROTAZIONE);
+        } else {
+            const double rel = d_.minimo + (1.0 - d_.minimo) * mo.n2;   // spinta relativa a secco
+            const double kgf = carburante_ > 0.0 ? secco * rel + (pieno - secco * rel) * mo.pb : 0.0;
+            mo.spinta = kgf * G0;
+            // consumo (forma di Mattingly, dossier 09 §4.2)
+            const double fx = rel > 0.7 ? 0.893 + 1.19 * (rel - 0.7) * (rel - 0.7) : 0.893 + 0.8 * (0.7 - rel) * (0.7 - rel);
+            const double tsfc_s = d_.consumo_secco * (0.9 + 0.3 * mach_) / 0.9 * std::sqrt(theta) * fx;
+            const double tsfc_pb = d_.consumo_pb * (1.6 + 0.27 * mach_) / 1.6 * std::sqrt(theta);
+            kg_h += secco * rel * tsfc_s * (1.0 - mo.pb) + kgf * tsfc_pb * mo.pb;
+        }
+        spinta_ += mo.spinta;
+        imbardata_motori_ += (i == 0 ? Y_MOTORE : -Y_MOTORE) * mo.spinta;   // il sinistro spinge il muso a destra
+    }
     carburante_ = std::max(0.0, carburante_ - kg_h / 3600.0 * h);
 }
 
 void Aereo::calcola_uscite() {
-    const Forze f = forze_aereo(d_, s_, de_, da_, dr_, spinta_);
+    const Forze f = forze_aereo(d_, s_, de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
     alfa_ = f.alfa / GRADI;
     beta_ = f.beta / GRADI;
     mach_ = f.mach;
@@ -559,7 +591,7 @@ std::array<double, 3> Aereo::verso_corpo(const std::array<double, 3>& w) const {
 std::uint64_t Aereo::impronta() const {
     std::uint64_t h = 1469598103934665603ull;
     for (const double v : {s_.x, s_.y, s_.z, s_.u, s_.v, s_.w, s_.q[0], s_.q[1], s_.q[2], s_.q[3], s_.p, s_.qr, s_.r,
-                           carburante_, n2_, de_}) {
+                           carburante_, giri(), de_}) {
         h ^= std::bit_cast<std::uint64_t>(v);
         h *= 1099511628211ull;
     }

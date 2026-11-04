@@ -67,28 +67,31 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     REQUIRE(v.rotta().size() == 4);
     // etichette di questa pagina e aiuti
     auto etichette = v.strumenti().tasti_mfd[0];
-    CHECK(etichette[5].testo == "SEL");
-    CHECK(etichette[6].testo == "INS");
-    CHECK(etichette[7].testo == "TOG");
-    CHECK(etichette[8].testo == "DIR");
-    CHECK(etichette[7].stato == 0);   // niente scelto: TOG e DIR tenui
-    CHECK(v.aiuto(0, 6).find("NUOVO PUNTO") != std::string::npos);
+    CHECK(etichette[4].testo == "DIR");
+    CHECK(etichette[5].testo == "+");
+    CHECK(etichette[6].testo == "−");
+    CHECK(etichette[7].testo == "SEL");
+    CHECK(etichette[8].testo == "INS");
+    CHECK(etichette[9].testo == "TOG");
+    CHECK(etichette[9].stato == 0);   // niente scelto: TOG e DIR tenui
+    CHECK(etichette[4].stato == 0);
+    CHECK(v.aiuto(0, 8).find("NUOVO PUNTO") != std::string::npos);
 
     // SEL sceglie i punti in giro; TOG su B e sull'uscita non fa niente
-    v.passo(tasto(5), DT);
+    v.passo(tasto(7), DT);
     CHECK(v.punto_scelto() == 0);
-    v.passo(tasto(5), DT);
-    v.passo(tasto(5), DT);
+    v.passo(tasto(7), DT);
+    v.passo(tasto(7), DT);
     CHECK(v.punto_scelto() == 2);
     CHECK_FALSE(v.punto_modificabile(2));
-    v.passo(tasto(7), DT);
+    v.passo(tasto(9), DT);
     CHECK(v.rotta().size() == 4);
-    v.passo(tasto(5), DT);
+    v.passo(tasto(7), DT);
     CHECK(v.punto_scelto() == 3);
     CHECK_FALSE(v.punto_modificabile(3));
-    v.passo(tasto(7), DT);
+    v.passo(tasto(9), DT);
     CHECK(v.rotta().size() == 4);
-    v.passo(tasto(5), DT);
+    v.passo(tasto(7), DT);
     CHECK(v.punto_scelto() == -1);
 
     // un clic sulla carta, lontano dai punti: un punto nuovo sul tratto più vicino, e i tempi dopo di lui si rifanno
@@ -107,8 +110,8 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     CHECK(v.punti_passati().size() == 5);
     // col punto scelto, il clic lo sposta: e solo lui
     v.punta_torretta_su(0, 0, 0);
-    v.passo(tasto(5), DT);
-    while (v.punto_scelto() != nuovo) v.passo(tasto(5), DT);
+    v.passo(tasto(7), DT);
+    while (v.punto_scelto() != nuovo) v.passo(tasto(7), DT);
     const double x_prima = v.rotta()[static_cast<std::size_t>(nuovo)].x;
     const double y_prima = v.rotta()[static_cast<std::size_t>(nuovo)].y;
     v.passo(clic(x + 20, y + 3), DT);
@@ -117,7 +120,7 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     // la carta si riscala con la rotta: conta che il punto si sia mosso, e di quanto vuole quel clic
     CHECK(std::hypot(v.rotta()[static_cast<std::size_t>(nuovo)].x - x_prima, v.rotta()[static_cast<std::size_t>(nuovo)].y - y_prima) > 1000.0);
     // Canc toglie il punto scelto
-    while (v.punto_scelto() != nuovo) v.passo(tasto(5), DT);
+    while (v.punto_scelto() != nuovo) v.passo(tasto(7), DT);
     ComandiBanco canc;
     canc.togli_punto = true;
     v.passo(canc, DT);
@@ -125,13 +128,13 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     CHECK(v.punto_scelto() == -1);
 
     // INS mette un punto a metà del tratto e lo lascia scelto: il clic dopo lo manda dove si vuole
-    v.passo(tasto(6), DT);
+    v.passo(tasto(8), DT);
     REQUIRE(v.rotta().size() == 5);
     REQUIRE(v.punto_scelto() >= 0);
     CHECK(v.rotta()[static_cast<std::size_t>(v.punto_scelto())].nome == "W1");
     // DIR: diretti a quel punto
     const int scelto = v.punto_scelto();
-    v.passo(tasto(8), DT);
+    v.passo(tasto(4), DT);
     CHECK(v.prossimo_punto() == scelto);
     // PIAN di nuovo: l'elenco degli orari, e lì un clic non cambia niente
     v.passo(tasto(2), DT);
@@ -150,24 +153,24 @@ TEST_CASE("computer di bordo: la carta del tragitto risponde anche a 2× e a pie
     Banco b;
     VoloProva& v = b.v;
     // a 2×: la finestra mostra la pagina, il clic vale dove la finestra sta mostrando
-    v.passo([&] {
-        ComandiBanco g;
-        g.ingrandisci = true;
-        return g;
-    }(), DT);
+    const Rettangolo pg = b.pagina();
+    ComandiBanco g;
+    g.clic = {ClicSchermo::Tipo::ingrandisci, pg.x + 64, pg.y + 45};
+    v.passo(g, DT);
     REQUIRE(v.livello_ingrandimento() == 2);
     const Rettangolo fi = v.finestra_ingrandita();
     const Rettangolo r = b.pagina();
     const int dx = (r.x - v.cockpit().zona("frontale", "mfd_s").x) * 2, dy = (r.y - v.cockpit().zona("frontale", "mfd_s").y) * 2;
     v.passo(clic(fi.x + dx + 128, fi.y + dy + 20), DT);
     CHECK(v.rotta().size() == 5);
-    // a pieno schermo la pagina è ×4
-    ComandiBanco g;
-    g.ingrandisci = true;
+    // a pieno schermo la pagina è ×4: la rotella dentro la finestra
+    g.clic = {ClicSchermo::Tipo::ingrandisci, fi.x + 10, fi.y + 10};
     v.passo(g, DT);
     REQUIRE(v.livello_ingrandimento() == 3);
-    const Rettangolo z = v.cockpit().zona("carta", "carta");
-    v.passo(clic(z.x + z.w / 2 + 60, z.y + 40 + 20), DT);
+    CHECK(v.vista() == "frontale");   // il pieno schermo non è una vista
+    const Rettangolo zp = v.area_carta();
+    CHECK(zp.w == VoloProva::PIANO_W * 4);
+    v.passo(clic(zp.x + zp.w / 2 + 60, zp.y + 20), DT);
     CHECK(v.rotta().size() == 6);
     ComandiBanco e;
     e.indietro = true;
@@ -209,10 +212,10 @@ TEST_CASE("computer di bordo: un punto già passato non si tocca, e i passaggi s
     att.mfd_attivo = true;
     m.passo(att, DT);
     m.passo(tasto(2), DT);
-    m.passo(tasto(5), DT);
-    m.passo(tasto(5), DT);
+    m.passo(tasto(7), DT);
+    m.passo(tasto(7), DT);
     REQUIRE(v.punto_scelto() == 1);
-    m.passo(tasto(8), DT);
+    m.passo(tasto(4), DT);
     REQUIRE(v.prossimo_punto() == 1);
     CHECK_FALSE(v.punto_modificabile(0));
     const auto& s = v.aereo().stato();
@@ -277,7 +280,7 @@ TEST_CASE("computer di bordo: il piano del briefing si cambia sulla carta, vola,
     for (int i = 0; i < 600; ++i) m.passo({}, DT);
     m.passo(clic(pg.x + 90, pg.y + 8), DT);
     REQUIRE(m.volo().rotta().size() == 8);
-    m.passo(tasto(6), DT);
+    m.passo(tasto(8), DT);
     m.passo(clic(pg.x + 20, pg.y + 55), DT);
     for (int i = 0; i < 300; ++i) {
         ComandiBanco k;
@@ -468,4 +471,144 @@ TEST_CASE("circuitazione: attorno al punto che la torretta guarda, che però res
     CHECK(az_max == doctest::Approx(v.torretta().limiti().az_max));
     // il cerchio regge comunque
     CHECK(std::hypot(s.x - tx, s.y - ty) == doctest::Approx(v.aereo().circuito().raggio).epsilon(0.1));
+}
+
+TEST_CASE("computer di bordo: la carta della pagina PIAN ha zoom e pan, e i clic restano giusti") {
+    Banco b;
+    VoloProva& v = b.v;
+    const Rettangolo a = v.area_carta();
+    REQUIRE(a.w == VoloProva::PIANO_W);
+    REQUIRE(a.h == VoloProva::PIANO_H);
+    double cx0, cy0, sc0;
+    v.griglia_piano(cx0, cy0, sc0);
+    // da dove un punto del mondo cade sullo schermo: la stessa regola del disegno
+    const auto schermo = [&](double x, double y, int& px, int& py) {
+        double cx, cy, sc;
+        v.griglia_piano(cx, cy, sc);
+        px = a.x + static_cast<int>(std::lround(VoloProva::PIANO_W / 2.0 + (x - cx) / sc));
+        py = a.y + static_cast<int>(std::lround(VoloProva::PIANO_H / 2.0 - (y - cy) / sc));
+    };
+    CHECK(v.zoom_piano() == 0);
+    CHECK(v.strumenti().tasti_mfd[0][6].stato == 0);   // − tenue: è già tutto il tragitto
+    // + stringe: ogni gradino raddoppia, fino al massimo
+    v.passo(tasto(5), DT);
+    CHECK(v.zoom_piano() == 1);
+    double cx, cy, sc;
+    v.griglia_piano(cx, cy, sc);
+    CHECK(sc == doctest::Approx(sc0 / 2.0).epsilon(0.02));
+    for (int i = 0; i < 6; ++i) v.passo(tasto(5), DT);
+    CHECK(v.zoom_piano() == VoloProva::PIANO_ZOOM_MAX);
+    CHECK(v.strumenti().tasti_mfd[0][5].stato == 0);
+    for (int i = 0; i < 3; ++i) v.passo(tasto(6), DT);
+    CHECK(v.zoom_piano() == 1);
+    // il pan: la carta segue il mouse. 20 pixel a destra e 10 in giù: il centro va a ovest e a nord
+    double px0, py0, sc1;
+    v.griglia_piano(px0, py0, sc1);
+    ComandiBanco t;
+    t.carta_dx = 20;
+    t.carta_dy = 10;
+    v.passo(t, DT);
+    double px1, py1, sc2;
+    v.griglia_piano(px1, py1, sc2);
+    CHECK(px1 == doctest::Approx(px0 - 20.0 * sc1).epsilon(0.001));
+    CHECK(py1 == doctest::Approx(py0 + 10.0 * sc1).epsilon(0.001));
+    // il clic su un punto, a carta spostata e ingrandita, sceglie proprio quello: e un clic altrove mette il punto dove si è cliccato
+    int sx, sy;
+    schermo(v.rotta()[0].x, v.rotta()[0].y, sx, sy);
+    if (sx >= a.x && sy >= a.y && sx < a.x + a.w && sy < a.y + a.h) {
+        v.passo(clic(sx, sy), DT);
+        CHECK(v.punto_scelto() == 0);
+        v.passo(clic(sx, sy), DT);
+        CHECK(v.punto_scelto() == -1);
+    }
+    const int qx = a.x + 100, qy = a.y + 12;
+    double gx, gy, gs;
+    v.griglia_piano(gx, gy, gs);
+    const double mx = gx + (qx - a.x - VoloProva::PIANO_W / 2.0) * gs, my = gy - (qy - a.y - VoloProva::PIANO_H / 2.0) * gs;
+    const std::size_t n = v.rotta().size();
+    v.passo(clic(qx, qy), DT);
+    REQUIRE(v.rotta().size() == n + 1);
+    bool trovato = false;
+    for (const auto& p : v.rotta())
+        if (p.nome == "W1") trovato = std::hypot(p.x - mx, p.y - my) < 2.0 * gs;
+    CHECK(trovato);
+    // a zoom 0 il pan non fa niente; − torna a tutto il tragitto, che contiene anche il punto nuovo
+    v.passo(tasto(6), DT);
+    CHECK(v.zoom_piano() == 0);
+    double fx, fy, fs;
+    v.griglia_piano(fx, fy, fs);
+    v.passo(t, DT);
+    double ex, ey, es;
+    v.griglia_piano(ex, ey, es);
+    CHECK(ex == doctest::Approx(fx).epsilon(0.001));
+    // non si esce dalla zona del tragitto, per quanto si trascini
+    v.passo(tasto(5), DT);
+    t.carta_dx = 100000;
+    t.carta_dy = 0;
+    for (int i = 0; i < 20; ++i) v.passo(t, DT);
+    double lx, ly, ls;
+    v.griglia_piano(lx, ly, ls);
+    CHECK(std::abs(lx - fx) < 100000.0);
+    // sulle altre pagine, o sull'elenco, l'area non c'è: il destro resta la leva
+    v.passo(tasto(2), DT);
+    CHECK(v.piano_elenco());
+    CHECK(v.area_carta().w == 0);
+    v.passo(tasto(2), DT);
+    CHECK(v.area_carta().w > 0);
+    v.passo(tasto(1), DT);
+    CHECK(v.area_carta().w == 0);
+    // a 2× l'area è raddoppiata, e la griglia vale due pixel
+    v.passo(tasto(2), DT);
+    const Rettangolo pz = b.pagina();
+    ComandiBanco g;
+    g.clic = {ClicSchermo::Tipo::ingrandisci, pz.x + 64, pz.y + 45};
+    v.passo(g, DT);
+    REQUIRE(v.livello_ingrandimento() == 2);
+    CHECK(v.area_carta().w == VoloProva::PIANO_W * 2);
+    const Rettangolo fz = v.finestra_ingrandita();
+    double dx0, dy0, ds0;
+    v.griglia_piano(dx0, dy0, ds0);
+    ComandiBanco w;
+    w.carta_dx = -20;   // via dal limite a cui l'ha portata il trascinamento di prima
+    v.passo(w, DT);
+    double dx1, dy1, ds1;
+    v.griglia_piano(dx1, dy1, ds1);
+    CHECK(dx1 == doctest::Approx(dx0 + 10.0 * ds0).epsilon(0.001));
+    // a pieno schermo ×4
+    g.clic = {ClicSchermo::Tipo::ingrandisci, fz.x + 10, fz.y + 10};
+    v.passo(g, DT);
+    REQUIRE(v.livello_ingrandimento() == 3);
+    CHECK(v.area_carta().w == VoloProva::PIANO_W * 4);
+    Tela tela;
+    v.disegna(tela, 0.5, {});
+}
+
+TEST_CASE("computer di bordo: zoom e pan vanno sul nastro: un clic dopo lo zoom si rigioca uguale") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.passo(invio(), DT);
+    ComandiBanco att;
+    att.mfd_attivo = true;
+    m.passo(att, DT);
+    m.passo(tasto(2), DT);
+    m.passo(tasto(5), DT);
+    m.passo(tasto(5), DT);
+    ComandiBanco t;
+    t.carta_dx = 15;
+    t.carta_dy = -9;
+    m.passo(t, DT);
+    const Rettangolo a = m.volo().area_carta();
+    m.passo(clic(a.x + 90, a.y + 10), DT);
+    REQUIRE(m.volo().rotta().size() == 6);
+    ComandiBanco fine;
+    fine.fine_missione = true;
+    m.passo(fine, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    ScenaReplay r(DATI, RegistroComandi::da_byte(m.registro().in_byte()));
+    r.completa();
+    CHECK_FALSE(r.divergenza());
+    r.salta(r.durata());
+    r.completa();
+    CHECK(r.impronta() == m.impronta());
+    REQUIRE(r.dal_vivo().volo().rotta().size() == 6);
+    for (std::size_t i = 0; i < 6; ++i) CHECK(r.dal_vivo().volo().rotta()[i].x == m.volo().rotta()[i].x);
 }

@@ -19,7 +19,8 @@ namespace prizrak {
 namespace {
 
 constexpr double G = std::numbers::pi / 180.0;
-constexpr int PAGINE = 4;   // quelle coi contenuti, per ogni MFD (PUL arriverà col radar di bordo)
+constexpr int PAGINE = 4;   // quelle coi contenuti dell'MFD sinistro (PUL arriverà col radar di bordo)
+constexpr int PAGINE_D = 5;  // dell'MFD destro
 
 std::string minuti_secondi(double s) {
     char b[16];
@@ -50,13 +51,24 @@ void VoloProva::segna(const std::string& testo) {
 
 // --- i comandi ---
 
-bool VoloProva::pagina_piena_sinistra() const {
-    return ingr_.livello == 3 && ingr_.zona == "mfd_s" && pagina_[0] != CART;
+namespace {
+// un MFD a pieno schermo: i tasti in due fasce sopra e sotto, la pagina in mezzo
+constexpr Rettangolo PIENO_SU{0, 0, 640, 40}, PIENO_GIU{0, 440, 640, 40}, PIENO_PAGINA{0, 40, 640, 400};
+}  // namespace
+
+bool VoloProva::mfd_pieno(int mfd) const { return ingr_.livello == 3 && ingr_.zona == (mfd == 0 ? "mfd_s" : "mfd_d"); }
+
+void VoloProva::disegna_mfd_pieno(Tela& t, const Posa& a, double az, double el, const StrumentiVolo& s) {
+    const int n = mfd_pieno(0) ? 0 : 1;
+    t.riempi(blocco::NERI);
+    cockpit_.disegna_fasce(t, PIENO_SU, PIENO_GIU, s.tasti_mfd[n], n == 0 ? blocco::HUD : blocco::AMBRA);
+    if (n == 1 && pagina_[1] == TV) disegna_torretta(t, PIENO_PAGINA, a, az, el);
+    else if (n == 0 && pagina_[0] == CART) disegna_mfd_carta(t, PIENO_PAGINA, a);
+    else disegna_pagina(t, PIENO_PAGINA, n, a);
 }
 
 void VoloProva::indietro() {
     if (ingr_.livello == 3) {
-        vista_ = ingr_.vista;
         ingr_.livello = 2;
     } else if (ingr_.livello == 2) {
         ingr_ = {};
@@ -69,9 +81,7 @@ void VoloProva::ingrandisci(const std::string& zona, int x, int y) {
     if (zona == "mfd_s" || zona == "mfd_d") mfd_attivo_ = zona == "mfd_d" ? 1 : 0;
     if (ingr_.livello == 2 && ingr_.zona == zona) {
         if (massimo < 3) return;
-        ingr_.vista = vista_;
         ingr_.livello = 3;
-        vista_ = zona == "mfd_d" ? "sensore" : "carta";
         return;
     }
     const Rettangolo z = cockpit_.zona(vista_, zona);
@@ -91,7 +101,17 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         // MFD sinistro: i tasti in alto scelgono la pagina; in basso la carta ha le sue regolazioni, MENU va avanti
         if (tasto == PIAN && pagina_[0] == PIAN) piano_elenco_ = !piano_elenco_;   // di nuovo PIAN: carta o elenco
         if (tasto <= RCS) pagina_[0] = tasto;
-        if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
+        const bool era_piano = pagina_[0] == PIAN;
+        if (tasto == 9 && !era_piano) pagina_[0] = (pagina_[0] + 1) % PAGINE;
+        if (era_piano && tasto >= 4) {
+            if (tasto == 4) diretto_al_selezionato();
+            if (tasto == 5) zoom_carta_piano(1);
+            if (tasto == 6) zoom_carta_piano(-1);
+            if (tasto == 7) scegli_prossimo_selezionabile();
+            if (tasto == 8) inserisci_col_tasto();
+            if (tasto == 9) togli_scelto();
+            return;
+        }
         if (pagina_[0] == CART) {
             if (tasto == 5) carta_minacce_ = !carta_minacce_;
             if (tasto == 7) carta_km_ = std::max(carta_km_ / 2.0, 10.0);
@@ -101,16 +121,11 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 6) cambia_raggio(-1);
             if (tasto == 7) cambia_raggio(1);
             if (tasto == 8 && aereo_.modo_sau() == ModoSau::circuito) aereo_.circuito_verso(-aereo_.circuito().verso);
-        } else if (pagina_[0] == PIAN) {
-            if (tasto == 5) scegli_prossimo_selezionabile();
-            if (tasto == 6) inserisci_col_tasto();
-            if (tasto == 7) togli_scelto();
-            if (tasto == 8) diretto_al_selezionato();
         }
         return;
     }
     if (tasto == 9) {   // PAG, in ogni pagina
-        pagina_[1] = (pagina_[1] + 1) % PAGINE;
+        pagina_[1] = (pagina_[1] + 1) % PAGINE_D;
         return;
     }
     switch (pagina_[1]) {
@@ -120,6 +135,13 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 3) c.laser = true;
             if (tasto == 4) pagina_[1] = ARMA;
             if (tasto == 5) pagina_[1] = REG;
+            if (tasto == 8) pagina_[1] = STAT;
+            break;
+        case STAT:
+            if (tasto == 0 || tasto == 1) sistemi_.interruttore_motore(tasto, aereo_);
+            if (tasto == 2 || tasto == 3) sistemi_.scarica_estintore(tasto - 2, aereo_);
+            if (tasto == 4) sistemi_.isola_serbatoi(aereo_);
+            if (tasto == 5) pagina_[1] = TV;
             break;
         case ARMA:
             if (tasto == 1) c.baie = true;
@@ -143,14 +165,14 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
 void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (c.indietro) indietro();
     if (c.togli_punto) togli_scelto();
+    if (c.carta_dx != 0 || c.carta_dy != 0) trascina_carta_piano(c.carta_dx, c.carta_dy);
+    if (c.pagina_stato) {
+        pagina_[1] = STAT;
+        mfd_attivo_ = 1;
+    }
     if (!c.vista.empty()) scegli_vista(c.vista);
     if (vista_ == "esterna") return;
     if (c.mfd_attivo) mfd_attivo_ = 1 - mfd_attivo_;
-    if (c.ingrandisci) {
-        const std::string zona = mfd_attivo_ == 1 ? "mfd_d" : "mfd_s";
-        const Rettangolo r = cockpit_.zona(vista_, zona);
-        if (r.w > 0) ingrandisci(zona, r.x + r.w / 2, r.y + r.h / 2);
-    }
     if (c.mfd_tasto >= 0) premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
     if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
     if (c.clic.tipo == ClicSchermo::Tipo::riduci) {
@@ -189,9 +211,9 @@ bool VoloProva::tasto_sotto(int x, int y, int& mfd, int& tasto) const {
         }
     }
     mfd = 0;
-    if (pagina_piena_sinistra()) {
-        const Rettangolo z = cockpit_.zona("carta", "carta");
-        tasto = Cockpit::tasto_fascia({z.x, z.y, z.w, 40}, {z.x, z.y + z.h - 40, z.w, 40}, x, y);
+    if (ingr_.livello == 3) {
+        mfd = mfd_pieno(0) ? 0 : 1;
+        tasto = Cockpit::tasto_fascia(PIENO_SU, PIENO_GIU, x, y);
         return tasto >= 0;
     }
     return cockpit_.tasto_mfd(vista_, x, y, mfd, tasto);
@@ -209,6 +231,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
         static const char* PAGINE_S[4] = {"CARTA: ROTTA, RADAR, SCIA, MISSILI, LINEA DI MIRA", "NAVIGAZIONE: PROSSIMO PUNTO, DISTANZA, ORARI",
                                           "PIANO DI VOLO: LA CARTA DEL TRAGITTO, CHE SI CAMBIA; DI NUOVO: L'ELENCO DEGLI ORARI", "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI"};
         if (tasto >= 0 && tasto < 4) cosa = PAGINE_S[tasto];
+        else if (tasto == 4 && pagina_[0] == PIAN) cosa = "VOLA DIRETTI AL PUNTO SCELTO";
         else if (tasto == 4) futuro("IL RADAR DI BORDO");
         else if (tasto >= 5 && tasto <= 8) {
             switch (pagina_[0]) {
@@ -225,17 +248,18 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                     else cosa = "GIRA NELL'ALTRO VERSO";
                     break;
                 case PIAN:
-                    if (tasto == 5) cosa = "SCEGLIE IL PUNTO SUCCESSIVO DELLA ROTTA";
-                    else if (tasto == 6) cosa = "NUOVO PUNTO DOPO QUELLO SCELTO; UN CLIC SULLA CARTA LO METTE AL SUO POSTO";
-                    else if (tasto == 7) cosa = "TOGLIE IL PUNTO SCELTO; B E L'USCITA RESTANO";
-                    else cosa = "VOLA DIRETTI AL PUNTO SCELTO";
+                    if (tasto == 5) cosa = "AVVICINA LA CARTA; COL DESTRO TENUTO SI TRASCINA";
+                    else if (tasto == 6) cosa = "ALLONTANA LA CARTA, FINO A TUTTO IL TRAGITTO";
+                    else if (tasto == 7) cosa = "SCEGLIE IL PUNTO SUCCESSIVO DELLA ROTTA";
+                    else cosa = "NUOVO PUNTO DOPO QUELLO SCELTO; UN CLIC SULLA CARTA LO METTE AL SUO POSTO";
                     break;
                 default: break;
             }
         }
+        else if (tasto == 9 && pagina_[0] == PIAN) cosa = "TOGLIE IL PUNTO SCELTO; B E L'USCITA RESTANO";
         else if (tasto == 9) cosa = "LA PAGINA SUCCESSIVA";
     } else if (tasto == 9) {
-        cosa = "LA PAGINA SUCCESSIVA: TV, ARMA, LASER, REG";
+        cosa = "LA PAGINA SUCCESSIVA: TV, ARMA, LASER, REG, STAT";
     } else {
         switch (pagina_[1]) {
             case ARMA:
@@ -251,6 +275,12 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 3) futuro("IL TELEMETRO");
                 else if (tasto == 4) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
                 break;
+            case STAT:
+                if (tasto == 0 || tasto == 1) cosa = "ACCESO: LO SPEGNE. SPENTO: PROVA A RIACCENDERLO, 15 S, SOPRA 350 KM/H E SOTTO 10 KM";
+                else if (tasto == 2 || tasto == 3) cosa = "UNA SCARICA SOLA SUL SUO MOTORE: PRIMA SPEGNETELO, O DI RADO BASTA";
+                else if (tasto == 4) cosa = "CHIUDE I SERBATOI CHE PERDONO: SMETTONO, E QUEL CHE RESTA DENTRO NON SI USA PIÙ";
+                else if (tasto == 5) cosa = "TORNA ALLA PAGINA TV";
+                break;
             case REG:
                 if (tasto == 0) cosa = "FA PARTIRE O FERMA IL NASTRO DA 20 MINUTI";
                 else if (tasto == 1) cosa = "METTE UN SEGNO SUL NASTRO";
@@ -265,7 +295,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 5) cosa = "VA ALLA PAGINA DEL REGISTRATORE";
                 else if (tasto == 6) futuro("IL CONTRASTO");
                 else if (tasto == 7) futuro("L'INSEGUIMENTO DEL BERSAGLIO");
-                else if (tasto == 8) futuro("QUESTO COMANDO");
+                else if (tasto == 8) cosa = "VA ALLA PAGINA DELLO STATO DEL MEZZO: DANNI, MOTORI, IDRAULICA, CARBURANTE";
                 break;
         }
     }
@@ -334,10 +364,14 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[7] = {"R+", circ ? 1 : 0, "RAGGIO +"};
             e[8] = {"VER", circ ? 1 : 0, "VERSO"};
         } else if (pagina_[0] == PIAN) {
-            e[5] = {"SEL", selezionato_ >= 0 ? 2 : 1, "SCEGLI"};
-            e[6] = {"INS", 1, "INSERISCI"};
-            e[7] = {"TOG", selezionato_ >= 0 && punto_modificabile(selezionato_) ? 1 : 0, "TOGLI"};
-            e[8] = {"DIR", selezionato_ >= 0 ? 1 : 0, "DIRETTO"};
+            // qui i tasti servono tutti alla carta: DIR al posto di PUL, TOG al posto di MENU; le pagine si scelgono coi tasti in alto
+            e[4] = {"DIR", selezionato_ >= 0 ? 1 : 0, "DIRETTO"};
+            e[5] = {"+", piano_zoom_ < PIANO_ZOOM_MAX ? 1 : 0, ""};
+            e[6] = {"−", piano_zoom_ > 0 ? 1 : 0, ""};
+            e[7] = {"SEL", selezionato_ >= 0 ? 2 : 1, "SCEGLI"};
+            e[8] = {"INS", 1, "INSERISCI"};
+            e[9] = {"TOG", selezionato_ >= 0 && punto_modificabile(selezionato_) ? 1 : 0, "TOGLI"};
+            return e;
         }
         e[9] = {"MENU", 1, ""};
         return e;
@@ -359,6 +393,16 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[3] = {"TEL", 0, "TELEMETRO"};
             e[4] = {"DES", laser_ ? 2 : 1, "DESIGNA"};
             break;
+        case STAT:
+            for (int i = 0; i < 2; ++i) {
+                const bool acceso = aereo_.motore_acceso(i);
+                e[static_cast<std::size_t>(i)] = {"MOT" + std::to_string(i + 1), acceso ? 2 : aereo_.motore_grippato(i) || sistemi_.motore(i).bruciato ? 0 : 1, "MOTORE " + std::to_string(i + 1)};
+                const auto& mo = sistemi_.motore(i);
+                e[static_cast<std::size_t>(i + 2)] = {"EST" + std::to_string(i + 1), !mo.estintore ? 0 : mo.fuoco ? 2 : 1, "ESTINTORE " + std::to_string(i + 1)};
+            }
+            e[4] = {"ISOL", sistemi_.c_e_perdita() ? 2 : 0, "ISOLA"};
+            e[5] = {"TV", 1, ""};
+            break;
         case REG:
             e[0] = {"REG", nastro_acceso_ ? 2 : 1, ""};
             e[1] = {"SEGN", nastro_acceso_ ? 1 : 0, "SEGNA"};
@@ -373,7 +417,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[5] = {"REG", 1, ""};
             e[6] = {"CON", 0, "CONTR"};
             e[7] = {"INS", 0, ""};
-            e[8] = {"POS", 0, ""};
+            e[8] = {"STAT", sistemi_.attenzione(aereo_) ? 2 : 1, "STATO"};
             break;
     }
     e[9] = {"PAG", 1, ""};
@@ -577,17 +621,51 @@ void VoloProva::pagina_piano() {
         gx = static_cast<int>(std::lround(PIANO_W / 2.0 + (x - cx) / scala));
         gy = static_cast<int>(std::lround(PIANO_H / 2.0 - (y - cy) / scala));
     };
+    // sotto tutto, la carta del teatro in fosforo tenue: boschi a retino, acqua, abitati, curve ogni 200 m. Si rifà solo se la scala cambia
+    if (sfondo_piano_.empty() || sfondo_piano_chiave_[0] != cx || sfondo_piano_chiave_[1] != cy || sfondo_piano_chiave_[2] != scala) {
+        sfondo_piano_.resize(static_cast<std::size_t>(PIANO_W) * PIANO_H);
+        sfondo_piano_chiave_[0] = cx, sfondo_piano_chiave_[1] = cy, sfondo_piano_chiave_[2] = scala;
+        const double x0 = terreno_.x(0) - terreno_.lato() / 2, y0 = terreno_.y(0) + terreno_.lato() / 2;
+        const auto mondo_x = [&](int gx) { return cx + (gx - PIANO_W / 2.0) * scala; };
+        const auto mondo_y = [&](int gy) { return cy - (gy - PIANO_H / 2.0) * scala; };
+        for (int gy = 0; gy < PIANO_H; ++gy)
+            for (int gx = 0; gx < PIANO_W; ++gx) {
+                const double x = mondo_x(gx), y = mondo_y(gy);
+                const int col = static_cast<int>((x - x0) / terreno_.lato()), rig = static_cast<int>((y0 - y) / terreno_.lato());
+                std::uint8_t c = colore(0);
+                if (col >= 0 && rig >= 0 && col < terreno_.colonne() && rig < terreno_.righe()) {
+                    switch (terreno_.suolo_cella(col, rig)) {
+                        case Suolo::latifoglie: case Suolo::conifere: c = (gx + gy) % 2 == 0 ? colore(1) : colore(0); break;
+                        case Suolo::acqua: c = colore(2); break;
+                        case Suolo::abitato: case Suolo::industria: c = colore(2); break;
+                        default: break;
+                    }
+                    const int q = static_cast<int>(terreno_.quota(x, y) / 200.0);
+                    if (q != static_cast<int>(terreno_.quota(mondo_x(gx + 1), y) / 200.0) || q != static_cast<int>(terreno_.quota(x, mondo_y(gy + 1)) / 200.0))
+                        c = colore(1);
+                }
+                sfondo_piano_[static_cast<std::size_t>(gy) * PIANO_W + gx] = c;
+            }
+    }
+    for (int gy = 0; gy < PIANO_H; ++gy) std::copy_n(sfondo_piano_.begin() + static_cast<std::ptrdiff_t>(gy) * PIANO_W, PIANO_W, t.riga(gy));
     t.imposta_ritaglio({0, 0, PIANO_W, PIANO_H});
     int qx, qy, px, py;
-    if (difesa_)
+    // i radar accesi, con la portata a Pd 0,5 verso l'aspetto di adesso, senza terreno, come sulla pagina CART
+    if (difesa_) {
+        const BersaglioRadar b = bersaglio();
         for (const auto& rd : difesa_->radar())
             if (rd->acceso()) {
                 griglia(rd->x(), rd->y(), px, py);
-                t.pixel(px, py, colore(3));
-                t.pixel(px + 1, py, colore(3));
-                t.pixel(px, py + 1, colore(3));
-                t.pixel(px + 1, py + 1, colore(3));
+                t.rettangolo_pieno(px, py, 2, 2, colore(4));
+                const Passaggio st = rd->stima(b, firma_, terreno_);
+                const double r50 = std::pow(rd->dati().k_r() * st.sigma / snr_richiesto_sw1(0.5, rd->dati().pfa), 0.25) / scala;
+                for (int k = 0; k < 48; k += 2) {
+                    const double a0 = 2.0 * std::numbers::pi * k / 48, a1 = 2.0 * std::numbers::pi * (k + 1) / 48;
+                    t.linea(px + static_cast<int>(r50 * std::sin(a0)), py - static_cast<int>(r50 * std::cos(a0)), px + static_cast<int>(r50 * std::sin(a1)),
+                            py - static_cast<int>(r50 * std::cos(a1)), colore(3));
+                }
             }
+    }
     griglia(partenza_xy_[0], partenza_xy_[1], qx, qy);
     for (std::size_t i = 0; i < rotta_.size(); ++i) {
         griglia(rotta_[i].x, rotta_[i].y, px, py);
@@ -615,6 +693,13 @@ void VoloProva::pagina_piano() {
     const double pr = posa_.prua * G;
     t.linea(px, py, px + static_cast<int>(std::lround(std::sin(pr) * 5)), py - static_cast<int>(std::lround(std::cos(pr) * 5)), colore(7));
     t.rettangolo_pieno(px - 1, py - 1, 2, 2, colore(7));
+    // la scala: una tacca tonda, in un angolo
+    const double km = scala * 40.0 / 1000.0;
+    const double tonda = km >= 20.0 ? 20.0 : km >= 10.0 ? 10.0 : km >= 5.0 ? 5.0 : km >= 2.0 ? 2.0 : km >= 1.0 ? 1.0 : 0.5;
+    const int barra = static_cast<int>(tonda * 1000.0 / scala);
+    t.rettangolo_pieno(1, 1, barra + 4, 9, colore(0));
+    t.linea_orizzontale(3, 3 + barra, 8, colore(7));
+    fosforo_.disegna(t, 3, 0, numero(tonda, tonda < 1.0 ? 1 : 0) + " KM", colore(7));
     t.togli_ritaglio();
     // sotto, il punto scelto, o che cosa si può fare
     t.linea_orizzontale(0, 127, PIANO_H, colore(3));
@@ -629,6 +714,50 @@ void VoloProva::pagina_piano() {
     }
 }
 
+void VoloProva::pagina_stato(const Posa&) {
+    // lo stato del mezzo, una riga per sistema: i motori con giri e stato, l'idraulica, il carburante, firma, torretta, baie; brillante se c'è da fare
+    Tela& t = pagina_tela_;
+    const int C = blocco::AMBRA;
+    auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) {
+        fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al);
+    };
+    t.riempi(static_cast<std::uint8_t>(C));
+    int y = 3;
+    for (int i = 0; i < 2; ++i, y += 10) {
+        const auto& m = sistemi_.motore(i);
+        std::string st = "OK";
+        int g = 5;
+        if (m.fuoco) st = "FUOCO " + numero(m.fuoco_s, 0), g = 7;
+        else if (aereo_.motore_grippato(i)) st = "GRIPPATO", g = 7;
+        else if (m.riaccensione_s >= 0.0) st = "ACCENS " + numero(m.riaccensione_s, 0), g = 7;
+        else if (!aereo_.motore_acceso(i)) st = m.bruciato ? "BRUCIATO" : "SPENTO", g = 7;
+        else if (m.bruciato) st = "BRUCIATO", g = 7;
+        else if (m.danneggiato) st = "DANNO", g = 7;
+        scrivi(3, y, "MOT" + std::to_string(i + 1) + " " + numero(aereo_.giri(i) * 100.0, 0) + "%", 6);
+        scrivi(125, y, st, g, Allinea::destra);
+    }
+    for (int i = 0; i < 2; ++i, y += 10) {
+        const double bar = sistemi_.idraulica_bar(i, aereo_), liv = sistemi_.livello_idraulica(i);
+        scrivi(3, y, "IDR" + std::to_string(i + 1) + " " + numero(bar, 0), 6);
+        scrivi(125, y, bar <= 0.0 ? "A SECCO" : liv < 1.0 ? "PERDE " + numero(liv * 100.0, 0) + "%" : "OK", bar <= 0.0 || liv < 1.0 ? 7 : 5, Allinea::destra);
+    }
+    const double perdita = sistemi_.perdita_kg_s();
+    scrivi(3, y, "CARB " + numero(aereo_.carburante(), 0), 6);
+    scrivi(125, y, perdita > 0.0 ? "-" + numero(perdita, 1) + " KG/S" : "OK", perdita > 0.0 ? 7 : 5, Allinea::destra);
+    y += 10;
+    scrivi(3, y, "FIRMA", 6);
+    scrivi(125, y, sistemi_.moltiplica_sigma() > 1.0 ? "×" + numero(sistemi_.moltiplica_sigma(), 0) : "OK", sistemi_.moltiplica_sigma() > 1.0 ? 7 : 5, Allinea::destra);
+    y += 10;
+    scrivi(3, y, "TORR", 6);
+    scrivi(50, y, sistemi_.torretta_guasta() ? "GUASTA" : "OK", sistemi_.torretta_guasta() ? 7 : 5);
+    scrivi(125, y, sistemi_.baia_bloccata() ? "BAIA APERTA" : "BAIE OK", sistemi_.baia_bloccata() ? 7 : 5, Allinea::destra);
+    y += 10;
+    scrivi(3, y, "COLPI " + std::to_string(sistemi_.colpi()), 5);
+    const auto& mo0 = sistemi_.motore(0);
+    const auto& mo1 = sistemi_.motore(1);
+    scrivi(125, y, std::string("EST ") + (mo0.estintore ? "1" : "-") + (mo1.estintore ? "2" : "-"), 5, Allinea::destra);
+}
+
 void VoloProva::pagina_rcs(const Posa& a) {
     Tela& t = pagina_tela_;
     const int C = blocco::HUD;
@@ -641,7 +770,7 @@ void VoloProva::pagina_rcs(const Posa& a) {
     if (const int k = firma_.indice_configurazione("torretta_fuori"); k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("baie_aperte"); k >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) conf |= 1u << k;
     for (int i = 0; i < 12; ++i) {
-        const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf);
+        const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma();
         const double lung = std::clamp((std::log10(std::max(val, 1e-3)) + 2.0) / 3.6, 0.05, 1.0) * (raggio - 2);
         for (int k = -12; k <= 12; k += 3) {
             const double an = (i * 30 + k) * G;
@@ -669,7 +798,7 @@ void VoloProva::pagina_rcs(const Posa& a) {
             if (!rd.acceso()) continue;
             const double dx = rd.x() - a.x, dy = rd.y() - a.y, dist = std::hypot(dx, dy);
             const double ril = std::atan2(dx, dy) / G - a.prua, el = std::atan2(rd.z() - a.z, dist) / G;
-            righe.push_back({dist, firma_.sigma(rd.dati().f_ghz, std::remainder(ril, 360.0), el - a.becc, conf), sigla_radar(rd.dati().nome)});
+            righe.push_back({dist, firma_.sigma(rd.dati().f_ghz, std::remainder(ril, 360.0), el - a.becc, conf) * sistemi_.moltiplica_sigma(), sigla_radar(rd.dati().nome)});
         }
     std::sort(righe.begin(), righe.end(), [](const Riga& p, const Riga& q) { return p.dist < q.dist; });
     if (righe.empty()) {
@@ -695,7 +824,8 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
     } else {
         if (pagina_[1] == ARMA) pagina_arma();
         else if (pagina_[1] == LASER) pagina_laser();
-        else pagina_reg();
+        else if (pagina_[1] == REG) pagina_reg();
+        else pagina_stato(a);
     }
     // nell'MFD pixel per pixel; a pieno schermo al multiplo intero più grande che entra, centrata
     const int k = std::max(std::min(r.w / 128, r.h / 90), 1);

@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.9.0 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.10.0 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -81,6 +81,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 |---|---|---|
 | `Invio` (`Return`) | `conferma` | decollo dal briefing; nuova missione dal debriefing |
 | `E` | `fine_missione` | chiude il volo e va al debriefing |
+| `S` | `pagina_stato` | l'MFD destro sullo stato del mezzo: danni, motori, estintori (capitolo 3) |
 | `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
 | `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
 
@@ -94,11 +95,10 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Puntatore fermo su un tasto d'MFD, mezzo secondo | l'aiuto: che cosa fa quel tasto e come si preme da tastiera |
 | Sinistro su un tasto d'MFD | preme il tasto |
 | Sinistro tenuto sull'immagine della torretta | la mira va dove va il mouse (`inverti_mouse = true`: si trascina il terreno, al contrario) |
-| Destro tenuto, ovunque | a leva: lo scarto dal punto di pressione è la deflessione di uno stick |
-| Tocco breve del destro su una zona | la ingrandisce: 2×, poi pieno schermo dove è previsto |
-| Rotella avanti su una zona | la ingrandisce come il tocco |
+| Destro tenuto sulla carta della pagina PIAN | la trascina, quando è ingrandita |
+| Destro tenuto, altrove | a leva: lo scarto dal punto di pressione è la deflessione di uno stick |
+| Rotella avanti su una zona | la ingrandisce: 2×, poi pieno schermo dove è previsto. È l'unico modo |
 | Rotella indietro | indietro di un livello; non esce mai dal programma |
-| Tasto centrale, doppio clic | ingrandiscono come la rotella; il doppio clic, sopra un tasto d'MFD, prima preme il tasto |
 
 ## I tasti degli MFD
 
@@ -108,7 +108,7 @@ cornice accesa. Una sigla tenue è un tasto che non fa ancora niente, o che ora 
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
 | `M` | `mfd_attivo` | passa all'altro MFD (anche un clic su un MFD lo rende attivo) |
-| `G` | `ingrandisci` | ingrandisce l'MFD attivo: 2×, poi pieno schermo |
+| `G` | `ingrandisci` | in volo niente, si ingrandisce con la rotella; nel replay, la scala della carta |
 | `1` | `mfd_tasto_1` | primo tasto in alto |
 | `2` | `mfd_tasto_2` | secondo tasto in alto |
 | `3` | `mfd_tasto_3` | terzo tasto in alto |
@@ -124,10 +124,11 @@ cornice accesa. Una sigla tenue è un tasto che non fa ancora niente, o che ora 
 
 | Pagina | `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | CON *(non ancora)* | INS *(non ancora)* | POS *(non ancora)* | PAG: pagina dopo |
+| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | CON *(non ancora)* | INS *(non ancora)* | STAT: pagina STAT | PAG: pagina dopo |
 | **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
+| **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | | | | PAG |
 
 ### MFD sinistro
 
@@ -135,14 +136,16 @@ cornice accesa. Una sigla tenue è un tasto che non fa ancora niente, o che ora 
 |---|---|---|---|---|
 | CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma | PUL: radar *(non ancora)* |
 
-In basso, secondo la pagina; `0` è sempre MENU, la pagina dopo.
+In basso, secondo la pagina.
 
-| Pagina | `6` | `7` | `8` | `9` |
-|---|---|---|---|---|
-| **CART** | MIN: portate dei radar | ORA *(non ancora)* | +: avvicina, fino a 10 km | −: allontana, fino a 80 km |
-| **NAV** | CIRC: circuitazione accesa o spenta | R-: raggio 500 m in meno | R+: raggio 500 m in più | VER: gira nell'altro verso |
-| **PIAN** | SEL: sceglie il punto dopo | INS: punto nuovo dopo quello scelto | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
-| **RCS** | | | | |
+| Pagina | `6` | `7` | `8` | `9` | `0` |
+|---|---|---|---|---|---|
+| **CART** | MIN: portate dei radar | ORA *(non ancora)* | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
+| **NAV** | CIRC: circuitazione accesa o spenta | R-: raggio 500 m in meno | R+: raggio 500 m in più | VER: gira nell'altro verso | MENU |
+| **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | INS: punto nuovo dopo quello scelto | TOG: toglie il punto scelto |
+| **RCS** | | | | | MENU |
+
+Sulla pagina PIAN il `5` è DIR, diretti al punto scelto, al posto di PUL, e non c'è MENU: le pagine si scelgono coi tasti in alto.
 
 ## Nel replay (capitolo 15)
 

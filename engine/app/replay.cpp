@@ -25,8 +25,8 @@ enum Bit : std::uint32_t {
     B_PEDALIERA_AN = 1u << 16, B_MANETTA_AN = 1u << 17,
     B_DIREZIONI = 1u << 18, B_BRANDEGGIO = 1u << 19, B_CLOCHE_X = 1u << 20, B_CLOCHE_Y = 1u << 21, B_PEDALIERA = 1u << 22,
     B_MANETTA = 1u << 23, B_CLIC = 1u << 24, B_TASTO = 1u << 25, B_VISTA = 1u << 26, B_PUNTA = 1u << 27,
-    B_CIRCUITO = 1u << 28, B_TOGLI = 1u << 29,
-    B_TUTTI = (1u << 30) - 1u
+    B_CIRCUITO = 1u << 28, B_TOGLI = 1u << 29, B_STATO = 1u << 30, B_CARTA = 1u << 31,
+    B_TUTTI = 0xFFFFFFFFu
 };
 
 struct Scrittura {
@@ -122,7 +122,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(v.cloche_x != 0.0, B_CLOCHE_X), se(v.cloche_y != 0.0, B_CLOCHE_Y), se(v.pedaliera != 0.0, B_PEDALIERA), se(v.manetta != 0.0, B_MANETTA);
     se(c.clic.tipo != ClicSchermo::Tipo::nessuno, B_CLIC), se(c.mfd_tasto >= 0, B_TASTO), se(!c.vista.empty(), B_VISTA);
     se(c.punta.has_value(), B_PUNTA);
-    se(c.circuito, B_CIRCUITO), se(c.togli_punto, B_TOGLI);
+    se(c.circuito, B_CIRCUITO), se(c.togli_punto, B_TOGLI), se(c.pagina_stato, B_STATO), se(c.carta_dx != 0 || c.carta_dy != 0, B_CARTA);
     w.varint(f);
     if (f & B_DIREZIONI)
         w.u8(static_cast<std::uint8_t>((v.dir_x + 1) | ((v.dir_y + 1) << 2) | ((v.pedale + 1) << 4) | ((v.manetta_dir + 1) << 6)));
@@ -147,6 +147,10 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     if (f & B_VISTA) w.testo(c.vista);
     if (f & B_PUNTA)
         for (const double x : *c.punta) w.fisso(std::bit_cast<std::uint64_t>(x), 8);
+    if (f & B_CARTA) {
+        w.zigzag(c.carta_dx);
+        w.zigzag(c.carta_dy);
+    }
 }
 
 ComandiBanco leggi_passo(Lettura& r) {
@@ -157,7 +161,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.campo_stretto = f & B_STRETTO, c.campo_largo = f & B_LARGO, c.campo_ciclo = f & B_CICLO, c.asservire = f & B_ASSERVIRE;
     c.torretta = f & B_TORRETTA, c.baie = f & B_BAIE, c.laser = f & B_LASER, c.sgancio = f & B_SGANCIO, c.fine_missione = f & B_FINE;
     c.mfd_attivo = f & B_MFD_ATTIVO, c.ingrandisci = f & B_INGRANDISCI, c.indietro = f & B_INDIETRO;
-    c.circuito = f & B_CIRCUITO, c.togli_punto = f & B_TOGLI;
+    c.circuito = f & B_CIRCUITO, c.togli_punto = f & B_TOGLI, c.pagina_stato = f & B_STATO;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
     if (f & B_DIREZIONI) {
@@ -197,6 +201,10 @@ ComandiBanco leggi_passo(Lettura& r) {
         std::array<double, 3> a{};
         for (double& x : a) x = r.reale64();
         c.punta = a;
+    }
+    if (f & B_CARTA) {
+        c.carta_dx = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -100000, 100000));
+        c.carta_dy = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -100000, 100000));
     }
     return c;
 }
@@ -360,7 +368,7 @@ std::uint64_t impronta_dati(const std::string& cartella_dati) {
 //   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
 //   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:
 //     direzioni (u8, 2 bit a testa: x, y, pedale, manetta + 1) · brandeggio (4 zigzag a 1/4096 e 1/65536) · assi (float)
-//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double)
+//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double) · carta trascinata (2 zigzag)
 // Un cambio vale fino al successivo.
 
 }  // namespace prizrak

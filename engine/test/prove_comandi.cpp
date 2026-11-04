@@ -112,6 +112,19 @@ void evento_mouse(float x, float y, Uint8 tasto, Uint8 clic = 1, bool giu = true
     SDL_PushEvent(&e);
 }
 
+void evento_rotella(float x, float y, float tacche) {
+    // ogni tacca un po' dopo l'ultima, perché il rallentamento dei touchpad non la scarti
+    static Uint64 dopo = 0;
+    dopo += 1000000000ull;
+    SDL_Event e{};
+    e.type = SDL_EVENT_MOUSE_WHEEL;
+    e.wheel.y = tacche;
+    e.wheel.direction = SDL_MOUSEWHEEL_NORMAL;
+    e.wheel.mouse_x = x, e.wheel.mouse_y = y;
+    e.wheel.timestamp = SDL_GetTicksNS() + dopo;
+    SDL_PushEvent(&e);
+}
+
 void evento_tasto(SDL_Scancode sc) {
     SDL_Event e{};
     e.type = SDL_EVENT_KEY_DOWN;
@@ -124,7 +137,7 @@ void evento_tasto(SDL_Scancode sc) {
 }
 }  // namespace
 
-TEST_CASE("ingressi: clic, doppio clic, tasto centrale ed Esc dagli eventi di SDL fino alla scena") {
+TEST_CASE("ingressi: clic, rotella ed Esc dagli eventi di SDL fino alla scena") {
     // gli eventi veri nella coda di SDL, senza schermo: la finestra è 1280×960, ogni pixel della tela ne vale due
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
@@ -147,8 +160,8 @@ TEST_CASE("ingressi: clic, doppio clic, tasto centrale ed Esc dagli eventi di SD
     CHECK_FALSE(v.ingrandita());
     passo();
 
-    // il tasto centrale sull'MFD destro (tela 400, 396): 2×
-    evento_mouse(800.0f, 792.0f, SDL_BUTTON_MIDDLE);
+    // la rotella sull'MFD destro (tela 400, 396): 2×
+    evento_rotella(800.0f, 792.0f, 1.0f);
     in.raccogli();
     ComandiBanco c = passo();
     CHECK(c.clic.tipo == ClicSchermo::Tipo::ingrandisci);
@@ -164,24 +177,23 @@ TEST_CASE("ingressi: clic, doppio clic, tasto centrale ed Esc dagli eventi di SD
     CHECK(c.indietro);
     CHECK_FALSE(v.ingrandita());
 
-    // il doppio clic ingrandisce come il centrale e non afferra il terreno, nemmeno sull'immagine
+    // si ingrandisce solo con la rotella: il tasto centrale e il doppio clic no, e il doppio clic è un clic come gli altri
     in.area_sfera(v.area_sfera());
+    evento_mouse(800.0f, 792.0f, SDL_BUTTON_MIDDLE);
+    in.raccogli();
+    c = passo();
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::nessuno);
+    CHECK_FALSE(v.ingrandita());
     evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT, 2);
     in.raccogli();
     c = passo();
-    CHECK(c.clic.tipo == ClicSchermo::Tipo::ingrandisci);
-    CHECK(v.livello_ingrandimento() == 2);
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::sinistro);
+    CHECK_FALSE(v.ingrandita());
+    evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT, 2, false);
+    in.raccogli();
     SDL_Event m{};
     m.type = SDL_EVENT_MOUSE_MOTION;
     m.motion.xrel = 10.0f;
-    SDL_PushEvent(&m);
-    in.raccogli();
-    CHECK(in.comandi_passo().brandeggio.mouse_x == 0.0);
-    evento_mouse(800.0f, 792.0f, SDL_BUTTON_LEFT, 2, false);
-    evento_tasto(SDL_SCANCODE_ESCAPE);
-    in.raccogli();
-    passo();
-    CHECK_FALSE(v.ingrandita());
 
     // il sinistro su un tasto preme il tasto: PAG, in basso a destra dell'MFD destro (tela 449, 464)
     evento_mouse(898.0f, 928.0f, SDL_BUTTON_LEFT);
@@ -253,7 +265,7 @@ TEST_CASE("ingressi: clic, doppio clic, tasto centrale ed Esc dagli eventi di SD
     in.raccogli();
 }
 
-TEST_CASE("ingressi: l'ingrandimento senza tasto centrale, con la rotella e col tocco del destro") {
+TEST_CASE("ingressi: si ingrandisce con la rotella, e il destro resta la leva") {
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
     Finestra f("prove", 2);
@@ -325,14 +337,12 @@ TEST_CASE("ingressi: l'ingrandimento senza tasto centrale, con la rotella e col 
     in.raccogli();
     CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
 
-    // il tocco breve del destro ingrandisce dove è stato premuto
+    // il destro non ingrandisce, né col tocco breve né tenuto: è la leva
     destro(800.0f, 792.0f, 0.0f, 100);
     in.raccogli();
     c = in.comandi_passo();
-    CHECK(c.clic.tipo == ClicSchermo::Tipo::ingrandisci);
-    CHECK(c.clic.x == 400);
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::nessuno);
     CHECK_FALSE(c.brandeggio.leva);
-    // il destro tenuto è la leva e non ingrandisce, se dura o se il mouse si muove
     destro(800.0f, 792.0f, 0.0f, 600);
     in.raccogli();
     CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
@@ -524,4 +534,65 @@ TEST_CASE("comandi: l'appendice A del manuale elenca ogni tasto del file, con la
         ++visti;
     }
     CHECK(visti > 60);
+}
+
+TEST_CASE("ingressi: sopra la carta il destro tenuto la trascina, altrove è la leva; un tocco breve non fa niente") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+    Finestra f("prove", 2);
+    Ingressi in(f, Comandi::predefiniti());
+    in.area_carta({100, 100, 128, 66});   // in pixel della tela; la finestra è il doppio
+    const auto destro = [&](bool giu, float x, float y) {
+        SDL_Event e{};
+        e.type = giu ? SDL_EVENT_MOUSE_BUTTON_DOWN : SDL_EVENT_MOUSE_BUTTON_UP;
+        e.button.button = SDL_BUTTON_RIGHT;
+        e.button.down = giu;
+        e.button.x = x, e.button.y = y;
+        e.button.timestamp = SDL_GetTicksNS() + (giu ? 0u : 1000000000u);   // al rilascio, un secondo dopo: non è un tocco
+        SDL_PushEvent(&e);
+        in.raccogli();
+    };
+    const auto muovi = [&](float x, float y) {
+        SDL_Event m{};
+        m.type = SDL_EVENT_MOUSE_MOTION;
+        m.motion.xrel = x, m.motion.yrel = y;
+        SDL_PushEvent(&m);
+        in.raccogli();
+    };
+    // dentro: la carta si sposta, la torretta no
+    destro(true, 300.0f, 260.0f);
+    muovi(14.5f, -6.0f);
+    ComandiBanco c = in.comandi_passo();
+    CHECK(c.carta_dx == 14);
+    CHECK(c.carta_dy == -6);
+    CHECK_FALSE(c.brandeggio.leva);
+    muovi(0.5f, 0.0f);   // il mezzo pixel avanzato non si perde
+    CHECK(in.comandi_passo().carta_dx == 1);
+    CHECK(in.puntatore().x == -1);
+    destro(false, 300.0f, 260.0f);
+    c = in.comandi_passo();
+    CHECK(c.carta_dx == 0);
+    CHECK(c.clic.tipo == ClicSchermo::Tipo::nessuno);
+    // fuori: la leva
+    destro(true, 800.0f, 700.0f);
+    muovi(30.0f, 0.0f);
+    c = in.comandi_passo();
+    CHECK(c.brandeggio.leva);
+    CHECK(c.carta_dx == 0);
+    destro(false, 800.0f, 700.0f);
+    in.comandi_passo();
+    // il tocco breve, sulla carta: niente
+    SDL_Event e{};
+    e.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+    e.button.button = SDL_BUTTON_RIGHT;
+    e.button.down = true;
+    e.button.x = 300.0f, e.button.y = 260.0f;
+    e.button.timestamp = SDL_GetTicksNS();
+    SDL_PushEvent(&e);
+    e.type = SDL_EVENT_MOUSE_BUTTON_UP;
+    e.button.down = false;
+    e.button.timestamp += 50000000u;
+    SDL_PushEvent(&e);
+    in.raccogli();
+    CHECK(in.comandi_passo().clic.tipo == ClicSchermo::Tipo::nessuno);
 }

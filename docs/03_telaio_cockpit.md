@@ -76,17 +76,15 @@ console. Tre livelli:
 1. **normale**, nella sua vista;
 2. **2×**, in una finestra sopra il cockpit centrata sulla zona, con il mondo e gli strumenti fissi ancora visibili
    attorno;
-3. **pieno schermo**, come la vista sensore (F6) e la carta (F3), che sono gli ingrandimenti massimi dell'MFD destro
-   e della carta.
+3. **pieno schermo**, solo per gli MFD: quell'MFD con la pagina che ha e i suoi tasti ai bordi. Non è una vista (decisione del 4/11/2026): le viste
+   F3 e F6 si raggiungono solo coi loro tasti, e l'ingrandimento non ci porta.
 
-Col puntatore fermo su un tasto d'MFD, un cartellino d'aiuto (nodo 8). Comandi: rotella avanti o tocco breve del destro sulla zona (anche tasto centrale o doppio clic) per passare al livello successivo, rotella indietro per tornare, `G` per l'MFD attivo,
-`Esc` per tornare. Da ingrandita la zona risponde ai clic e ai tasti come nella sua vista. A 2× i pixel si raddoppiano
+Col puntatore fermo su un tasto d'MFD, un cartellino d'aiuto (nodo 8). Comandi (decisione del 4/11/2026): solo la rotella avanti sulla zona per passare al livello successivo; rotella indietro o `Esc` per tornare. Da ingrandita la zona risponde ai clic e ai tasti come nella sua vista. A 2× i pixel si raddoppiano
 senza filtri, come il resto della grafica. Nel file dati `[ingrandimento]` dà il livello massimo di ogni pannello; le
 zone che non ci sono non si ingrandiscono.
 
 Nel motore dal nodo 7. Tre precisazioni venute facendolo: una zona che raddoppiata non entra nello schermo (la palpebra,
-la radio) si ingrandisce per la parte attorno al clic; a pieno schermo l'MFD destro mostra la sua pagina nella vista
-sensore e il sinistro, se non è sulla carta, la sua pagina coi tasti nella zona della carta, ×4; `F6` da tastiera riporta
+la radio) si ingrandisce per la parte attorno al clic; a pieno schermo la pagina è ×4; `F6` da tastiera riporta
 sempre l'MFD destro sulla pagina TV, perché chi preme `F6` vuole l'immagine.
 
 ## 5. Il file dati

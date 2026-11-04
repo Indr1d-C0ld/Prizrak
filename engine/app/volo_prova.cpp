@@ -73,6 +73,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         luminanza_[static_cast<std::size_t>(i)] = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0;
     }
     dati_ = d;
+    sistemi_ = SistemiAereo(SistemiAereo::Dati::carica(d + "/danni/prizrak.toml"));
     if (const std::string f = d + "/aerei/prizrak/firma.toml"; std::filesystem::exists(f)) {
         firma_ = FirmaRadar::carica(f);
         firma_vera_ = true;
@@ -120,6 +121,7 @@ void VoloProva::riparti() {
     aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
     partenza_xy_[0] = x, partenza_xy_[1] = y;
     selezionato_ = -1;
+    sistemi_.azzera(aereo_);
     passi_ = 0;   // il tempo del volo (registro, difesa) riparte da zero
     volo_ = {};
     volo_.manetta = aereo_.manetta_equilibrio();
@@ -203,7 +205,15 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     avviso_s_ = std::max(0.0, avviso_s_ - dt);
 
     // baie: B apre o chiude (2,5 s, concept 02 §5); lo sgancio con le baie chiuse le apre e le richiude dopo
-    if (c.baie && baie_moto_ <= 0.0) {
+    // una baia colpita resta aperta: resistenza, firma, e le bombe che escono comunque
+    if (sistemi_.baia_bloccata() && !baie_aperte_) {
+        baie_aperte_ = true;
+        baie_moto_ = BAIE_S;
+        chiudi_baie_tra_ = -1.0;
+        aereo_.aggiungi_resistenza(0.01);
+    }
+    if (c.baie && sistemi_.baia_bloccata()) annota("BAIA BLOCCATA");
+    else if (c.baie && baie_moto_ <= 0.0) {
         baie_aperte_ = !baie_aperte_;
         baie_moto_ = BAIE_S;
         chiudi_baie_tra_ = -1.0;
@@ -221,6 +231,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         if (laser_) {
             laser_ = laser_auto_ = false;   // spento a mano: anche AUTO si disinserisce, o lo riaccenderebbe
         } else if (raffredda_) annota("LASER IN RAFFREDDAMENTO");
+        else if (sistemi_.torretta_guasta()) annota("LASER: TORRETTA GUASTA");
         else if (!torretta_fuori()) annota("LASER: TORRETTA RIENTRATA");
         else laser_ = true;
     }
@@ -241,7 +252,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     if (laser_auto_ && !laser_ && !raffredda_ && !schianto_ && torretta_fuori() && t_impatto_ && *t_impatto_ <= LASER_AUTO_S)
         laser_ = laser_da_auto_ = true;
     if (laser_ && laser_da_auto_ && bombe_.empty()) laser_ = laser_da_auto_ = false;
-    if (!torretta_fuori()) laser_ = false;
+    if (!torretta_fuori() || sistemi_.torretta_guasta()) laser_ = false;
     if (laser_) {
         calore_s_ += dt;
         if (calore_s_ >= LASER_MAX_S) {
@@ -342,13 +353,10 @@ void VoloProva::esiti_difesa() {
                 annota("ABBATTUTO DA UN MIM-23B");
                 segna("ABBATTUTO");
                 break;
-            case TipoEvento::danneggiato: {
+            case TipoEvento::danneggiato:
                 ++danni_;
-                static const char* DANNI[] = {"DANNI: RIVESTIMENTO", "DANNI: SERBATOIO", "DANNI: IDRAULICA", "DANNI: GRAVI"};
-                ekran_ = DANNI[std::min(danni_, 4) - 1];
-                annota("SCHEGGE: " + ekran_);
+                sistemi_.scoppio(e.distanza, aereo_);
                 break;
-            }
             case TipoEvento::distrutto_elemento: {
                 const auto& el = difesa_->elementi()[static_cast<std::size_t>(e.elemento)];
                 if (el.ruolo == "generatore" || el.ruolo == "lanciatore" || el.ruolo == "camion")
@@ -500,6 +508,23 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
+    // i sistemi: fuoco, perdite, riaccensioni; quel che succede va nel registro e sull'Ekran
+    if (sistemi_.passo(aereo_, dt)) {
+        abbattuto_ = schianto_ = true;
+        ekran_ = "ABBATTUTO";
+        effetti_.esplosione(s.x, s.y, s.z, 12.0, false);
+        segna("ABBATTUTO");
+    }
+    for (const auto& m : sistemi_.messaggi()) annota(m);
+    if (!abbattuto_) ekran_ = sistemi_.ekran(aereo_);
+    // il motore che brucia si vede da fuori: fiamma e fumo a poppa; il carburante che esce lascia una scia
+    if (sistemi_.fuoco() && passi_ % 3 == 0) {
+        const auto dietro = aereo_.verso_mondo({-9.0, 0.0, 0.0});
+        effetti_.fiamma(s.x + dietro[0], s.y + dietro[1], s.z + dietro[2]);
+        effetti_.scia(s.x + dietro[0], s.y + dietro[1], s.z + dietro[2]);
+    } else if (sistemi_.c_e_perdita() && passi_ % 6 == 0) {
+        effetti_.scia(s.x, s.y, s.z);
+    }
     if (passi_ % 30 == 0)
         for (const auto& r : relitti_) effetti_.colonna(r[0], r[1], r[2]);
     effetti_.passo(dt);
@@ -529,6 +554,7 @@ BersaglioRadar VoloProva::bersaglio() const {
     if (k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) b.configurazioni |= 1u << k;
     const int kb = firma_.indice_configurazione("baie_aperte");
     if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
+    b.moltiplica_sigma = sistemi_.moltiplica_sigma();
     return b;
 }
 
@@ -541,6 +567,7 @@ void VoloProva::azzera_interfaccia() {
     carta_km_ = 40.0;
     carta_minacce_ = true;
     piano_elenco_ = false;
+    piano_zoom_ = 0;
     selezionato_ = -1;
     ingr_ = {};
     avviso_s_ = 0.0;
@@ -569,6 +596,7 @@ std::uint64_t VoloProva::impronta() const {
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
     h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
+    h ^= sistemi_.impronta();
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
 }
 
@@ -602,6 +630,11 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
     const bool grande = r.w >= 320;
     const Carattere& f = grande ? b10_ : fosforo_;
     const int riga_h = grande ? 14 : 9, m = grande ? 6 : 2;
+    if (sistemi_.torretta_guasta()) {
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::AMBRA);
+        (r.w >= 320 ? b10_ : fosforo_).disegna(t, r.x + r.w / 2, r.y + r.h / 2 - 4, "TORRETTA GUASTA", blocco::AMBRA + 6, Allinea::centro);
+        return;
+    }
     if (!torretta_fuori()) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, scuro);
         const char* testo = torretta_moto_ > 0.0 ? (torretta_fuori_ ? "IN USCITA" : "IN RIENTRO") : "RIENTRATA (T)";
@@ -819,6 +852,7 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     if (aereo_.limite_g()) avviso = "SOVRACCARICO";
     if (aereo_.limite_alfa()) avviso = "ANGOLO CRITICO";
     if (avviso_s_ > 0.0) avviso = avviso_;
+    if (sistemi_.fuoco() && (passi_ / 20) % 2 == 0) avviso = ekran_;   // il fuoco lampeggia sopra tutto
     if (suolo < 150.0 && aereo_.velocita_verticale() < -5.0 && (passi_ / 15) % 2 == 0) avviso = "TERRA";
     if (!avviso.empty()) b7_.disegna(t, r.x + r.w / 2, r.y + r.h - 46, avviso, verde, Allinea::centro, ombra);
     t.togli_ritaglio();
@@ -911,7 +945,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
     if (const int k = firma_.indice_configurazione("torretta_fuori"); k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("baie_aperte"); k >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) conf |= 1u << k;
     for (int i = 0; i < 12; ++i) {
-        const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf);
+        const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma();
         const double lung = std::clamp((std::log10(std::max(val, 1e-3)) + 2.0) / 3.6, 0.05, 1.0) * (raggio - 3);
         const std::uint8_t c = spia(val < 0.1 ? VERDE : val < 2.0 ? GIALLO : ROSSO, 2);
         for (int k = -12; k <= 12; k += 3) {
@@ -938,7 +972,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
             if (dist < piu_vicino) {
                 piu_vicino = dist;
                 const double el = std::atan2(rd.z() - a.z, dist) / G;
-                sigma = firma_.sigma(rd.dati().f_ghz, std::remainder(ril, 360.0), el - a.becc, conf);
+                sigma = firma_.sigma(rd.dati().f_ghz, std::remainder(ril, 360.0), el - a.becc, conf) * sistemi_.moltiplica_sigma();
             }
         }
     t.linea(cx, cy - 4, cx, cy + 4, blocco::NERI + 7);
@@ -1031,7 +1065,7 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
                 const double ux = -dx / dist, uy = -dy / dist, uz = -dz / dist;
                 const double bxv = ux * avanti[0] + uy * avanti[1] + uz * avanti[2], byv = ux * destra[0] + uy * destra[1] + uz * destra[2];
                 const double bzv = ux * giu[0] + uy * giu[1] + uz * giu[2];
-                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G);
+                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G) * sistemi_.moltiplica_sigma();
                 const double r50 = std::pow(rd.dati().k_r() * sigma / snr_richiesto_sw1(0.5, rd.dati().pfa), 0.25) / SCALA;
                 const int n = 72;
                 for (int k = 0; k < n; k += 2) {
@@ -1117,7 +1151,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
                 const double ux = -dx / dist, uy = -dy / dist, uz = -dz / dist;
                 const double bxv = ux * avanti[0] + uy * avanti[1] + uz * avanti[2], byv = ux * destra[0] + uy * destra[1] + uz * destra[2];
                 const double bzv = ux * giu[0] + uy * giu[1] + uz * giu[2];
-                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G);
+                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G) * sistemi_.moltiplica_sigma();
                 const double r50 = std::pow(rd.dati().k_r() * sigma / snr_richiesto_sw1(0.5, rd.dati().pfa), 0.25) / scala;
                 for (int k = 0; k < 48; k += 2) {
                     const double a0 = 2 * std::numbers::pi * k / 48, a1 = 2 * std::numbers::pi * (k + 1) / 48;
@@ -1174,16 +1208,21 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.nz = aereo_.nz();
     s.alfa_deg = aereo_.alfa();
     // i due motori hanno lo stesso comando: stessi giri; temperatura dei gas STIMA dai giri e dal postbruciatore
-    const double giri = aereo_.giri(), pb = aereo_.postbruciatore();
     for (int i = 0; i < 2; ++i) {
+        const double giri = aereo_.giri(i), pb = aereo_.postbruciatore(i);
         s.giri[i] = giri * 100.0;
-        s.temperatura_gas[i] = 300.0 + 380.0 * giri * giri + 120.0 * pb;
+        // la temperatura dei gas: STIMA dai giri e dal postbruciatore; spento si raffredda, in fiamme sale
+        s.temperatura_gas[i] = aereo_.motore_acceso(i) ? 300.0 + 380.0 * giri * giri + 120.0 * pb : 300.0;
+        if (sistemi_.motore(i).fuoco) s.temperatura_gas[i] = 880.0;
         s.postbruciatore[i] = pb > 0.02;
         s.manetta[i] = volo_.manetta;
-        s.idraulica_bar[i] = danni_ >= 3 && i == 1 ? 0.0 : 210.0;
+        s.idraulica_bar[i] = sistemi_.idraulica_bar(i, aereo_);
+        s.motore_fermo[i] = !aereo_.motore_acceso(i);
+        s.fuoco_motore[i] = sistemi_.motore(i).fuoco;
         s.baie_aperte[i] = baie_aperte_ || baie_moto_ > 0.0;
     }
     s.carburante_kg = aereo_.carburante();
+    for (int i = 0; i < 5; ++i) s.serbatoi_kg[i] = sistemi_.serbatoio_kg(i);
     s.torretta_fuori = torretta_fuori_ || torretta_moto_ > 0.0;
     // la prima KAB parte dalla baia 1
     s.armi_rimaste[0] = kab_rimaste_ >= 2 ? 1 : 0;
@@ -1220,8 +1259,8 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
             s.spo_tipo = difesa_->radar()[static_cast<std::size_t>(principale->radar)]->dati().tipo == TipoRadar::inseguimento ? "MED" : "SCO";
         }
     }
-    s.spia_pericolo = abbattuto_ || danni_ >= 3 || s.spo_aggancio;
-    s.spia_attenzione = danni_ > 0 || raffredda_ || aereo_.limite_g() || aereo_.limite_alfa() || mascherata();
+    s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || s.spo_aggancio;
+    s.spia_attenzione = sistemi_.attenzione(aereo_) || raffredda_ || aereo_.limite_g() || aereo_.limite_alfa() || mascherata();
     return s;
 }
 
@@ -1337,6 +1376,7 @@ void VoloProva::fotografia(Tela& t, const Rettangolo& r, const std::array<double
 
 Rettangolo VoloProva::area_torretta() const {
     if (pagina_[1] != TV) return {0, 0, 0, 0};
+    if (ingr_.livello == 3) return mfd_pieno(1) ? Rettangolo{0, 40, 640, 400} : Rettangolo{0, 0, 0, 0};
     if (vista_ == "sensore") return cockpit_.interno("sensore", "immagine");
     if (vista_ != "frontale" && vista_ != "basso") return {0, 0, 0, 0};
     const Rettangolo r = cockpit_.interno(vista_, "mfd_d");
@@ -1361,6 +1401,12 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     const auto t0 = std::chrono::steady_clock::now();
     const StrumentiVolo s = strumenti(a);
 
+    if (ingr_.livello == 3) {
+        disegna_mfd_pieno(t, a, az, el, s);
+        disegna_aiuto(t);
+        ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
+        return;
+    }
     if (vista_ == "esterna") {
         disegna_esterna(t, a);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
@@ -1394,15 +1440,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
             else disegna_pagina(t, z.r, 1, a);
         } else if (z.id == "spo15") disegna_spo15(t, z.r);
         else if (z.id == "firma") disegna_firma(t, z.r, a);
-        else if (z.id == "carta") {
-            if (pagina_piena_sinistra()) {
-                // l'MFD sinistro a pieno schermo su una pagina che non è la carta: i suoi tasti sopra e sotto
-                cockpit_.disegna_fasce(t, {z.r.x, z.r.y, z.r.w, 40}, {z.r.x, z.r.y + z.r.h - 40, z.r.w, 40}, s.tasti_mfd[0], blocco::HUD);
-                disegna_pagina(t, {z.r.x, z.r.y + 40, z.r.w, z.r.h - 80}, 0, a);
-            } else {
-                disegna_carta(t, z.r, a);
-            }
-        }
+        else if (z.id == "carta") disegna_carta(t, z.r, a);
     }
     if (ingr_.livello == 2) disegna_ingrandimento(t);
     disegna_aiuto(t);

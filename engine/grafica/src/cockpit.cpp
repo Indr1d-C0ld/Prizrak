@@ -551,6 +551,10 @@ void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
                      {{300, "3"}, {500, "5"}, {700, "7"}, {900, "9"}}, "T GAS ×100");
     quadrante_doppio(p, x + 67, y + 116, 16, s.idraulica_bar[0], s.idraulica_bar[1], 0, 300, 100, 50,
                      {{0, "0"}, {100, "1"}, {200, "2"}, {300, "3"}}, "IDRAUL.");
+    if (s.tasti_mfd_validi) {
+        spia_tonda(p, x + 22, y + 116, ROSSO, s.fuoco_motore[0], "FUOCO 1");
+        spia_tonda(p, x + 112, y + 116, ROSSO, s.fuoco_motore[1], "FUOCO 2");
+    }
     gruppo(p, x + 138, y + 10, 176, 134, "CARBURANTE");
     // capacità: 9300 kg in tutto (dossier 09 §5)
     static constexpr std::string_view NOMI[5] = {"T0", "T1", "T2", "T3", "ALI"};
@@ -703,8 +707,8 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
         } else if (id == "avviamento") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "AVVIAMENTO");
-            leva(p, x + 30, y + 50, true, "MOT 1", "ACC");
-            leva(p, x + 66, y + 50, true, "MOT 2", "ACC");
+            leva(p, x + 30, y + 50, !s.motore_fermo[0], "MOT 1", "ACC");
+            leva(p, x + 66, y + 50, !s.motore_fermo[1], "MOT 2", "ACC");
             leva(p, x + 102, y + 50, false, "POMPA", "ACC.");
             pulsante(p, x + 128, y + 38, 44, 18, "AVVIO");
             spia_tonda(p, x + 150, y + 68, VERDE, false, "ACCENS.");

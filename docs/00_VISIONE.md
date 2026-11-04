@@ -565,7 +565,14 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Circuitazione attorno a un punto, modo dell'autopilota; pagina NAV col cerchio. Sigle sui pulsanti degli MFD.
    - 101 prove. Manuale: capitoli 3 §3.4.1, 12 §12.3.1 e §12.4, 2, appendice A.
    - **Scelta del 4/11/2026:** i limiti della torretta restano quelli reali della Kaira (±35°, 0…−160°). In circuitazione il punto, a circa 70° di lato, resta fuori; dopo lo sgancio si sale verso il bersaglio invece di virare. A riposo la torretta guarda avanti e 20° in basso (scelta di gioco, non un dato storico).
-   - Prossimi nodi (proposta): 10, lo stato del mezzo e i danni per sistema; poi il centro di controllo coi suoi ritardi, che chiude la slice.
+
+   m. **Stato del mezzo e danni** (nodo 10, versione 0.10.0, 4/11/2026):
+   - Due motori veri, spegnimento, riaccensione, spinta asimmetrica. Danni per sistema: fuoco ed estintori, idraulica, serbatoi forati e isolati, firma, torretta, baia. Pagina STAT, strumenti veri sul pannello. Carta del teatro sotto la pagina PIAN.
+   - Zoom e pan della carta PIAN. Il pieno schermo degli MFD non è più una vista: F3 e F6 si raggiungono solo coi loro tasti.
+   - 113 prove. Manuale: capitolo 3 §3.6.1, 2, 7, 12, appendice A.
+   - Richieste dell'utente del 4/11/2026, da fare: **HUD più ricco e informativo**, col riquadro dell'obiettivo designato; **carta del briefing** ripensata (sopra); **il mondo a terra**: mezzi civili e militari con schede tecniche, dottrine e comportamenti, infrastrutture, traffico civile, con l'errore di identificazione e il danno collaterale come rischi veri (dossier 11–15, 19; catalogo 04; visione §10.5).
+   - Prossimi nodi (proposta): 11 l'HUD; 12 la carta del briefing; 13 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti, il primo con strade, traffico, un paese, una colonna, identificazione e danni collaterali.
+   - Richiesta dell'utente del 4/11/2026, da fare: **ripensare la carta del briefing**, oggi confusa: zoom e pan, annotazioni che restano in volo con le note presenti, modifica del piano, simbologia tattica in stile NATO/URSS, più dettagliata e leggibile.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

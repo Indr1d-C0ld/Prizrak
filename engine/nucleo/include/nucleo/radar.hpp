@@ -76,6 +76,7 @@ struct BersaglioRadar {
     // direzioni del corpo nel mondo (per l'aspetto): avanti e destra e giù, unitari
     std::array<double, 3> avanti{0, 1, 0}, destra{1, 0, 0}, giu{0, 0, -1};
     unsigned configurazioni = 0;
+    double moltiplica_sigma = 1.0;          // il rivestimento danneggiato (nodo 10)
 };
 
 // Esito di un passaggio del fascio, per le bolle di scoperta e il debriefing

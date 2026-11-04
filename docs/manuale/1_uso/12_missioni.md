@@ -66,20 +66,22 @@ la missione successiva, finché non premete `R`.
 
 ## 12.4 In volo
 
-La stessa cosa si fa in volo dalla **pagina PIAN** dell'MFD sinistro, che è la carta di tutto il tragitto: la rotta, i punti, il prossimo pieno, quello
-scelto cerchiato, i radar accesi, l'aereo.
+La stessa cosa si fa in volo dalla **pagina PIAN** dell'MFD sinistro, che è la carta di tutto il tragitto: sotto, il teatro in fosforo tenue (boschi a retino, acqua, abitati, curve ogni 200 m); sopra, la rotta, i punti, il prossimo pieno, quello
+scelto cerchiato, i radar accesi con la portata a Pd 0,5 nell'aspetto di adesso (senza terreno: le bolle vere sono nel replay), l'aereo.
 
 | Gesto | Che cosa fa |
 |---|---|
 | Clic su un punto, o SEL | lo sceglie; sotto compaiono la distanza e l'ora prevista |
 | Clic altrove | sposta il punto scelto, o senza punto scelto ne mette uno nuovo sul tratto ancora da volare più vicino |
+| + e − | avvicinano e allontanano la carta, fino a 16 volte; − fino in fondo torna a tutto il tragitto |
+| Destro tenuto e trascinato | sposta la carta, quando è ingrandita |
 | INS | punto nuovo dopo quello scelto, a metà del tratto, già scelto: il clic dopo lo mette al suo posto |
 | TOG, `Canc` | toglie il punto scelto |
 | DIR | da qui diretti al punto scelto; quelli saltati restano non passati |
 | PIAN di nuovo | l'elenco degli orari previsti e veri |
 
 Un punto già passato non si tocca, B e U nemmeno. Lo stesso clic vale con la pagina a 2× e a pieno schermo, e sulla carta a pieno schermo (`F3`), a 250 m per
-pixel. La carta della pagina si riscala quando la rotta cambia: tutto il tragitto ci sta sempre. Ogni modifica finisce nel registro della missione e nel
+pixel. Senza zoom la carta si riscala quando la rotta cambia, e tutto il tragitto ci sta sempre. Ogni modifica finisce nel registro della missione e nel
 replay: chi rivede il volo la vede accadere.
 
 

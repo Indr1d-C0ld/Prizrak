@@ -50,6 +50,7 @@ struct StrumentiVolo {
     // --- aggiunti col cockpit (nodo 5) ---
     double manetta[2] = {0.0, 0.0};       // 0 = MIN, 1 = MAX; col postbruciatore la manetta va su PC (F8)
     double idraulica_bar[2] = {0.0, 0.0};
+    bool motore_fermo[2] = {false, false}, fuoco_motore[2] = {false, false};   // nodo 10
     double serbatoi_kg[5] = {0, 0, 0, 0, 0};   // T0, T1, T2, T3, ALI; tutti 0: il totale ripartito sulle capacità
     bool baricentro_ok = true;            // spia BARIC. (sequenza automatica dei serbatoi)
     bool carrello_in_moto = false;        // spie rosse del carrello

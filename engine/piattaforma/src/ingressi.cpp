@@ -97,7 +97,7 @@ bool Ingressi::attiva(Azione a) const {
 }
 
 Puntatore Ingressi::puntatore() const {
-    if (sfera_ || leva_) return {};
+    if (sfera_ || leva_ || trascina_) return {};
     const std::uint64_t ora = SDL_GetTicksNS();
     return {punt_x_, punt_y_, ora > punt_t_ ? static_cast<double>(ora - punt_t_) * 1e-9 : 0.0};
 }
@@ -131,36 +131,27 @@ EventiFotogramma Ingressi::raccogli() {
                 int x = 0, y = 0;
                 f_.in_tela(e.button.x, e.button.y, x, y);
                 const Rettangolo& a = area_sfera_;
-                // il doppio clic ingrandisce, come il tasto centrale; il sinistro afferra anche il terreno
-                const bool doppio = e.button.button == SDL_BUTTON_LEFT && e.button.clicks == 2;
-                if (x >= 0 && (doppio || e.button.button == SDL_BUTTON_MIDDLE))
-                    clic_.push_back({ClicSchermo::Tipo::ingrandisci, x, y});
-                else if (x >= 0 && e.button.button == SDL_BUTTON_LEFT)
-                    clic_.push_back({ClicSchermo::Tipo::sinistro, x, y});
-                if (e.button.button == SDL_BUTTON_LEFT && !doppio && x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) sfera_ = true;
+                if (x >= 0 && e.button.button == SDL_BUTTON_LEFT) clic_.push_back({ClicSchermo::Tipo::sinistro, x, y});
+                if (e.button.button == SDL_BUTTON_LEFT && x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) sfera_ = true;
                 if (e.button.button == SDL_BUTTON_RIGHT) {
-                    leva_ = true;
+                    // sopra una carta il destro la trascina; altrove è la leva della torretta
+                    const Rettangolo& k = area_carta_;
+                    if (x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) trascina_ = true;
+                    else leva_ = true;
                     leva_x_ = leva_y_ = 0.0;
-                    destro_t_ = e.button.timestamp;
-                    destro_px_ = x, destro_py_ = y;
                 }
-                if (sfera_ || leva_) f_.mouse_relativo(true);
+                if (sfera_ || leva_ || trascina_) f_.mouse_relativo(true);
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_UP:
                 if (e.button.button == SDL_BUTTON_LEFT) sfera_ = false;
-                if (e.button.button == SDL_BUTTON_RIGHT && leva_) {
-                    leva_ = false;
-                    // un tocco breve, senza muovere il mouse, non è la leva: ingrandisce come il tasto centrale
-                    if (destro_px_ >= 0 && e.button.timestamp - destro_t_ < TOCCO_DESTRO_NS && std::abs(leva_x_) < 4.0 && std::abs(leva_y_) < 4.0)
-                        clic_.push_back({ClicSchermo::Tipo::ingrandisci, destro_px_, destro_py_});
-                }
-                if (!sfera_ && !leva_) f_.mouse_relativo(false);
+                if (e.button.button == SDL_BUTTON_RIGHT) leva_ = trascina_ = false;
+                if (!sfera_ && !leva_ && !trascina_) f_.mouse_relativo(false);
                 break;
             case SDL_EVENT_MOUSE_WHEEL: {
-                // una tacca avanti ingrandisce la zona sotto il puntatore, una indietro torna di un livello. Il rallentamento è
+                // l'unico modo d'ingrandire: una tacca avanti, sulla zona sotto il puntatore; una indietro torna di un livello. Il rallentamento è
                 // per i touchpad e le rotelle fini, che mandano molti eventi per un solo gesto
-                if (sfera_ || leva_ || e.wheel.y == 0.0f || e.wheel.timestamp - rotella_t_ < ROTELLA_NS) break;
+                if (sfera_ || leva_ || trascina_ || e.wheel.y == 0.0f || e.wheel.timestamp - rotella_t_ < ROTELLA_NS) break;
                 int x = 0, y = 0;
                 f_.in_tela(e.wheel.mouse_x, e.wheel.mouse_y, x, y);
                 if (x < 0) break;
@@ -175,7 +166,8 @@ EventiFotogramma Ingressi::raccogli() {
                 // a sfera: la linea di mira va dove va il mouse (inverti_mouse: si trascina il terreno, al contrario)
                 if (sfera_) { mouse_x_ += e.motion.xrel; mouse_y_ -= e.motion.yrel; }
                 // a leva: lo scarto dal punto di pressione è la deflessione di uno stick
-                if (leva_) { leva_x_ += e.motion.xrel; leva_y_ -= e.motion.yrel; }
+                if (leva_ || trascina_) { leva_x_ += e.motion.xrel; leva_y_ -= e.motion.yrel; }
+                if (trascina_) { carta_x_ += e.motion.xrel; carta_y_ += e.motion.yrel; }
                 break;
             case SDL_EVENT_JOYSTICK_ADDED: apri_dispositivo(e.jdevice.which); break;
             case SDL_EVENT_JOYSTICK_REMOVED: chiudi_dispositivo(e.jdevice.which); break;
@@ -315,6 +307,7 @@ ComandiBanco Ingressi::comandi_passo() {
         if (fronte(a)) c.vista = id;
     c.circuito = fronte(Azione::circuito);
     c.togli_punto = fronte(Azione::togli_punto);
+    c.pagina_stato = fronte(Azione::pagina_stato);
     c.baie = fronte(Azione::baie);
     c.laser = fronte(Azione::laser);
     c.sgancio = fronte(Azione::sgancio);
@@ -339,6 +332,11 @@ ComandiBanco Ingressi::comandi_passo() {
     // consumati dal primo passo
     premute_.fill(false);
     mouse_x_ = mouse_y_ = 0.0;
+    // la carta trascinata: pixel interi, il resto al passo dopo
+    c.carta_dx = static_cast<int>(carta_x_);
+    c.carta_dy = static_cast<int>(carta_y_);
+    carta_x_ -= c.carta_dx;
+    carta_y_ -= c.carta_dy;
     return c;
 }
 
@@ -374,7 +372,7 @@ std::vector<std::string> Ingressi::diagnostica() const {
     r.push_back("ULTIMO COMANDO: " + ultimo_comando_);
     std::string origine = comandi_.origine;
     if (const auto p = origine.find("data/"); p != std::string::npos) origine = origine.substr(p);
-    r.push_back("COMANDI: " + maiuscolo(origine.c_str()) + " · MOUSE: SINISTRO SULL'IMMAGINE A SFERA, DESTRO TENUTO A LEVA, ROTELLA O TOCCO DEL DESTRO INGRANDISCE");
+    r.push_back("COMANDI: " + maiuscolo(origine.c_str()) + " · MOUSE: SINISTRO SULL'IMMAGINE A SFERA, DESTRO TENUTO A LEVA, ROTELLA INGRANDISCE");
     return r;
 }
 

@@ -1,6 +1,6 @@
 # Capitolo 3 — Il volo
 
-*Stato: prima versione giocabile (nodo 3 del motore, 3/11/2026), con la circuitazione dal nodo 9. Riferimenti: dossier 09 (aerodinamica e modello di
+*Stato: prima versione giocabile (nodo 3 del motore, 3/11/2026), con la circuitazione dal nodo 9 e i danni dal nodo 10. Riferimenti: dossier 09 (aerodinamica e modello di
 volo), `data/aerei/prizrak/`. Decollo, atterraggio e carrello arriveranno più avanti: per ora si parte già in volo.*
 
 ## 3.1 Che aereo pilotate
@@ -99,6 +99,33 @@ CRITICO) e, più avanti, la pagina di volo.
 - **Postbruciatore:** si accende solo con i motori al massimale e dopo circa un secondo. La spinta sale del 65%, ma il
   consumo si moltiplica: a pieno postbruciatore al suolo, due motori bruciano circa 800 kg al minuto.
 - **Riserva:** la missione di prova parte con 4650 kg, metà del pieno.
+
+### 3.6.1 Lo stato del mezzo e i danni
+
+*Nodo 10 del motore, versione 0.10.0 (4/11/2026). Riferimenti: dossier 09 §4.2 e §8, dossier 16 §4; `data/danni/prizrak.toml`. Pesi e tempi sono stime: per i guasti in volo non ci sono
+dati aperti.*
+
+I due motori sono due: ognuno ha i suoi giri, la sua spinta, il suo stato. Una scheggia che non vi abbatte colpisce un sistema preciso, e da lì il danno va avanti nel tempo finché non fate
+qualcosa. Più vicino lo scoppio, più colpi: 4 entro 15 m, 1 oltre 50 m.
+
+Si guarda tutto sulla pagina **STAT** dell'MFD destro: `S`, o il tasto STAT dalla pagina TV, o PAG. L'**Ekran** dice la cosa più grave, le spie **PERICOLO** e **ATTENZIONE** si accendono, l'HUD fa lampeggiare il
+fuoco, e il tasto STAT brilla quando c'è qualcosa.
+
+| Sistema | Che cosa succede | Che cosa fate |
+|---|---|---|
+| **Motore colpito** | giri massimi all'80%, niente postbruciatore; il secondo colpo lo grippa, e un motore grippato non si riaccende e frena di più | meno velocità: ripensate il rientro |
+| **Fuoco a un motore** | 35% per colpo. A 20 s raggiunge il suo impianto idraulico, **a 60 s il motore esplode e l'aereo è perso** | **MOT1 o MOT2 per spegnerlo, poi EST1 o EST2.** A motore spento basta quasi sempre (90%), acceso di rado (30%). Una scarica per motore. Un motore bruciato non si riaccende |
+| **Motore spento** | autorotazione al 15–25%: frena invece di spingere. Il fly-by-wire tiene l'imbardata da solo | di nuovo MOT1 o MOT2 per riaccenderlo: 15 s, sopra 350 km/h e sotto 10 km, riesce 4 volte su 5 |
+| **Idraulica forata** | l'impianto si svuota in 40 s. Con **uno solo** gli attuatori vanno a metà velocità. Con **nessuno i comandi restano dove sono**: non c'è più modo di pilotare | non si ripara. La pompa di un impianto è sul suo motore: grippato il motore, niente pressione |
+| **Serbatoio forato** | 1,2 kg/s, che fanno circa 70 kg al minuto, e una scia che si vede | **ISOL** chiude i serbatoi che perdono: smette, ma il carburante rimasto dentro non arriva più ai motori |
+| **Rivestimento** | la firma raddoppia a ogni colpo, fino a 30 volte: i radar vi vedono da più lontano, e le bolle del replay lo mostrano | niente: il rientro va pensato più basso e più lontano |
+| **Torretta guasta** | niente immagine, niente laser | si bombarda senza guida, o si torna a casa |
+| **Baia bloccata** | resta aperta: firma e resistenza alte; la vista in avanti della torretta è coperta | le bombe escono ancora |
+
+Ogni colpo aggiunge anche un po' di resistenza. Tutto finisce nel registro della missione, nel debriefing e nel replay.
+
+*Che cosa non c'è ancora.* Eiezione e atterraggio: un aereo senza idraulica è perso. Pompaggio, ugello bloccato, regolatore in avaria, sovraccarichi che rompono la struttura, ali e derive colpite, cambi del baricentro coi serbatoi. Il
+suono. E il danno non aggiunge rischi nuovi alla manovra.
 
 ## 3.7 Schianto
 

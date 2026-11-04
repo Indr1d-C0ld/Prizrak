@@ -32,19 +32,16 @@ carburante e arma scelta. Sapete sempre dove andate, chi vi vede e cosa avete ar
 
 Ogni zona del cockpit si può ingrandire e usare da ingrandita: un MFD, l'SPO-15, il carburante, una console.
 
-- **Rotella avanti** sulla zona, o **tocco breve del tasto destro**: passa a 2×, in una finestra sopra il cockpit. Fanno lo
-  stesso il tasto centrale e il doppio clic, che però sopra un tasto d'MFD prima preme il tasto. Rotella indietro: un livello
-  indietro. I pixel si
+- **Rotella avanti** sulla zona: passa a 2×, in una finestra sopra il cockpit; è l'unico modo per ingrandire. I pixel si
   raddoppiano senza filtri e attorno si vedono ancora il mondo e gli altri pannelli.
-- Di nuovo: **pieno schermo**, dove è previsto. Solo gli MFD ci arrivano: il destro diventa la vista sensore e mostra
-  la sua pagina, il sinistro la carta (`F3`) o, se è su NAV, PIAN o RCS, quella pagina coi suoi tasti sopra e sotto.
-- Con la tastiera: **`G`** fa lo stesso sull'MFD attivo.
-- **Esc** o la **rotella indietro** tornano indietro di un livello, e alla vista da cui eravate partiti. Con niente di ingrandito, Esc esce dal
+- Di nuovo: **pieno schermo**, dove è previsto. Solo gli MFD ci arrivano: tutto lo schermo è quell'MFD, con la pagina che ha e i suoi tasti
+  sopra e sotto. Non è una vista: `F3` (la carta di controllo) e `F6` (il sensore) sono altre schermate, che si raggiungono solo coi loro tasti.
+- **Esc** o la **rotella indietro** tornano indietro di un livello, Con niente di ingrandito, Esc esce dal
   programma, la rotella non fa niente. Un tasto di vista (`F1`…) chiude tutto.
 
 Da ingrandita la zona risponde ai clic come nella sua vista: i tasti dell'MFD si premono dalla finestra e il mouse a
 sfera afferra l'immagine dov'è adesso. Un clic dentro la finestra è suo, anche se sotto c'è un'altra zona; un clic con
-la rotella o il tocco fuori dalla finestra aprono al suo posto la zona su cui è caduto.
+la rotella fuori dalla finestra apre al suo posto la zona che ha sotto.
 
 Una zona che raddoppiata non entra nello schermo, come la palpebra o la radio, si ingrandisce per la parte attorno al
 clic. Non si ingrandiscono il mondo, l'HUD, la cloche e le strisce. Attenzione: a pieno schermo il mondo esterno sparisce,
@@ -80,14 +77,15 @@ L'etichetta dice lo stato: **brillante** il tasto acceso o la pagina scelta, **n
 preme da tastiera. I tasti che agiscono sui sistemi fanno esattamente ciò che fa il loro tasto
 della tastiera: laser, baie, campo, asservimento.
 
-**MFD destro, ambra** (le pagine sono nel capitolo 7, §7.5). PAG le percorre in ciclo.
+**MFD destro, ambra** (le pagine sono nel capitolo 7, §7.5). PAG le percorre in ciclo. Sul pannello completo (`F7`) giri, temperature, pressioni e serbatoi sono quelli veri di ogni sistema, con le spie FUOCO 1 e FUOCO 2.
 
 | Pagina | In alto | In basso |
 |---|---|---|
-| **TV** | TV (canale) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · CON · INS · POS · PAG |
+| **TV** | TV (canale) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · CON · INS · STAT (va alla pagina dello stato, anche con `S`: capitolo 3, §3.6.1) · PAG |
 | **ARMA** | ARMA · BAIA (baie aperte o chiuse) · SAL · AGG · TV (torna alla pagina TV) | PAG |
 | **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) | PAG |
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |
+| **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · PAG |
 
 **MFD sinistro, verde.** I tasti in alto scelgono la pagina, MENU le percorre in ciclo. PUL, il radar di bordo, arriverà
 col radar. Quelli in basso cambiano con la pagina: CART ha MIN, ORA, + e −; NAV ha CIRC, R-, R+ e VER; PIAN ha SEL, INS, TOG e DIR.
