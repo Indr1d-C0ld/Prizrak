@@ -1,6 +1,6 @@
 # Capitolo 3 — Il volo
 
-*Stato: prima versione giocabile (nodo 3 del motore, 3/11/2026), con la circuitazione dal nodo 9, i danni dal nodo 10 e la pagina SAU dal nodo 11. Riferimenti: dossier 09 (aerodinamica e modello di
+*Stato: prima versione giocabile (nodo 3 del motore, 3/11/2026), con la circuitazione dal nodo 9, i danni dal nodo 10, la pagina SAU dal nodo 11 e l'HUD completo dal nodo 12. Riferimenti: dossier 09 (aerodinamica e modello di
 volo), `data/aerei/prizrak/`. Decollo, atterraggio e carrello arriveranno più avanti: per ora si parte già in volo.*
 
 ## 3.1 Che aereo pilotate
@@ -52,7 +52,7 @@ lo stick o la manetta del vostro joystick, guardate la diagnostica del banco di 
   orizzontale. È il pulsante da premere quando non sapete più dov'è il cielo.
 - **Quota barometrica** (`Q`): livella le ali e tiene la quota del momento in cui lo inserite.
 - Se muovete la cloche oltre una piccola soglia, l'autopilota si scollega: comandate voi.
-- L'HUD mostra il modo inserito (**SAU ORIZZONTE**, **SAU QUOTA**, **SAU CIRCUITO**, **SAU ROTTA**) e la quota impostata.
+- L'HUD mostra il modo inserito in alto a sinistra (**SAU ORIZZ**, **SAU QUOTA**, **SAU CERCHIO** col raggio, **SAU ROTTA**) e la quota impostata sul nastro della quota.
 
 ### 3.4.1 La pagina SAU
 
@@ -83,22 +83,42 @@ Un punto troppo stretto per la virata, che resterebbe di lato, conta come passat
 
 ## 3.5 L'HUD
 
+*Nodo 12 del motore, versione 0.12.0 (4/11/2026). Tavola 3, concept 02 §4.1. La forma dei simboli del vero ILS-31 non è stata trovata (dossier 10 §4.3): quella che vedete è una proposta, con le sigle in italiano.*
+
 L'HUD sta nella sua zona del cockpit frontale (F1) e della vista alta (F2), al centro del vetro. È **collimato**: la
-scala di beccheggio, l'asse e il vettore velocità sono proiettati sul mondo e lo coprono esattamente.
+scala di beccheggio, l'asse, il vettore velocità, il punto di rotta e l'obiettivo sono proiettati sul mondo e lo coprono esattamente.
+
+Ha due modi, scritti in alto a sinistra, che decide il sistema d'arma: **NAV**, e **ATT** quando la torretta è fuori e sana.
 
 | Dove | Che cosa |
 |---|---|
-| In alto | la prua su un nastro, a decine di gradi (24 = 240°), con una tacca ogni 5° |
-| Al centro | il riferimento dell'asse dell'aereo (la «W»), il **vettore velocità** (il quadratino con le ali: dove sta andando davvero l'aereo) e la scala di beccheggio, tratteggiata sotto l'orizzonte, che ruota col rollio |
-| A sinistra, nel riquadro | velocità indicata in km/h |
-| A destra, nel riquadro | quota barometrica in metri |
+| In alto | la prua su un nastro, a decine di gradi (24 = 240°), con una tacca ogni 5°. Sotto, il **cappelletto** verso il prossimo punto di rotta e il **rombo** verso l'obiettivo; arrivati al bordo si fermano lì |
+| In alto a sinistra | il modo e le bombe (**ATT KAB ×2**), poi solo quello che è acceso: il modo del SAU, **BAIE APERTE** o **IN MOTO** (la firma sale), **TV GUASTA**, **LASER 37** coi secondi che restano o **LASER RAFFR 23**, **AGG +30°** se un radar d'inseguimento ci tiene agganciati, col rilevamento dal muso |
+| In alto a destra | il prossimo punto (**PR B 12,4**: sigla e km), e sotto il tempo per arrivarci a questa velocità e quanto siete in ritardo (+) o in anticipo (−) sul piano: **01:32 +00:12**. Senza avvicinarvi, il tempo sparisce |
+| Al centro | il riferimento dell'asse dell'aereo (la «W»), il **vettore velocità** (il quadratino con le ali: dove sta andando davvero l'aereo) e la scala di beccheggio, tratteggiata sotto l'orizzonte. Un **triangolo** sul terreno segna il punto di rotta, se è nel campo |
+| A sinistra | velocità indicata in km/h: nastro e riquadro, una tacca ogni 50, il numero ogni 100 |
+| A destra | quota barometrica in metri: nastro e riquadro. In un modo del SAU che tiene la quota, la **marca** sul nastro e il numero in cima sono la quota impostata |
 | In basso a sinistra | numero di Mach (**M**) e fattore di carico (**G**) |
-| In basso a destra | altezza sul terreno dal radioaltimetro (**R**) e manetta in percentuale, con **PB** quando il postbruciatore è acceso |
-| In basso al centro | modi dell'autopilota e avvisi; **TERRA** lampeggia se siete sotto 150 m e scendete; gli esiti delle armi per qualche secondo |
-| Con una bomba a bordo | l'indice di sgancio (capitolo 9): «ATT KAB-500L ×2 T 20,5», lo scarto, «SGANCIO» |
+| In basso a destra | velocità verticale in m/s (**VY**), carburante in kg (**C**), altezza sul terreno dal radioaltimetro (**R**), manetta in percentuale, con **PB** quando il postbruciatore è acceso |
+| Sopra il centro basso | gli avvisi, uno alla volta: gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER** |
+| Con la torretta fuori | il **quadrato** sull'obiettivo, o la **freccia** se è fuori campo, e il **riquadro dei dati** (qui sotto) |
+| Con una bomba a bordo, in ATT o a baie aperte | l'indice di sgancio (capitolo 9, §9.5): il cerchio, la caduta, gli scarti, quanto manca, «SGANCIO» |
+
+**L'obiettivo designato.** Il **quadrato** sta sul punto dove la torretta è stabilizzata. Il quadratino che lampeggia al centro è il laser che segna il punto. Se la torretta non è stabilizzata su niente, per esempio appena uscita, guarda avanti e in basso, e del quadrato restano solo gli angoli. L'HUD è stretto, poco più di 26° per 24°, mentre il bersaglio sta spesso molto sotto il muso: allora al posto del quadrato c'è una **freccia** dal centro verso la linea di mira, coi gradi dall'asse dell'aereo.
+
+**Il riquadro**, in basso a sinistra, si legge dall'alto:
+
+| Riga | Che cosa |
+|---|---|
+| **D 4,33** | distanza dall'obiettivo in km, in linea d'aria |
+| **T 00:52** | tempo per sorvolarlo a questa velocità; **--:--** se non vi state avvicinando |
+| **A+12 E−35** | azimut ed elevazione della torretta. I limiti sono ±35° e 0…−160°: da qui si vede quanto manca a perderlo |
+| **STAB** | stabilizzata sul punto. **AREA**: non è su nessun punto. **LIMITE**: è arrivata al limite e non lo tiene più. **MASCHERATA**: le baie aperte coprono la linea di mira. Gli ultimi due spengono la macchia dove serve, e vale la pena accorgersene senza guardare giù |
 
 Le unità sono quelle sovietiche: km/h e metri. L'incidenza non è più sull'HUD: la mostrano i limitatori (ANGOLO
 CRITICO) e, più avanti, la pagina di volo.
+
+**Limiti di questo HUD.** Il tempo dello sgancio e quello del sorvolo valgono «a questa velocità»: se rallentate sono ottimisti. Il vero ILS-31 traccia 120 simboli, o 60 più un raster (dossier 02 §5.1): con tutto acceso qui ci sono circa 160 caratteri, più scale e marche; la fonte non dice come si contano, e il limite non è ancora applicato. La distanza viene dal punto vero sul terreno anche col laser spento, mentre un sistema dell'epoca, senza telemetro, la stimerebbe da quota e angolo. **AGG** sull'HUD è una scelta di gioco: non ho una fonte che ripeta lo SPO-15 sul vetro.
 
 ## 3.6 Motori e carburante
 

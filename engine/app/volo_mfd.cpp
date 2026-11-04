@@ -22,13 +22,6 @@ constexpr double G = std::numbers::pi / 180.0;
 constexpr int PAGINE = 5;   // quelle dell'MFD sinistro
 constexpr int PAGINE_D = 5;  // dell'MFD destro
 
-std::string minuti_secondi(double s) {
-    char b[16];
-    const int t = static_cast<int>(std::max(s, 0.0));
-    std::snprintf(b, sizeof b, "%02d:%02d", t / 60, t % 60);
-    return b;
-}
-
 // il nome corto d'un radar per le righe della pagina RCS: «AN/MPQ-57 HPI» → «HPI», «AN/TPS-43E» → «TPS-43E»
 std::string sigla_radar(const std::string& nome) {
     if (const auto k = nome.rfind(' '); k != std::string::npos) return nome.substr(k + 1);

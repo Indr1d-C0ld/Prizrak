@@ -81,15 +81,22 @@ salita sganciate (siete a circa 260 m), richiudete, virate e illuminate.
 |---|---|---|
 | Sgancio | `Spazio` | pressione della levetta destra |
 
-Finché c'è una bomba nelle baie l'HUD mostra l'**indice di sgancio**:
+Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte, l'HUD mostra l'**indice di sgancio**. Con la torretta dentro e le baie chiuse è spento, per non sporcare il vetro durante la navigazione. Con la torretta guasta resta il cerchio, per lo sgancio senza guida.
 - un **cerchio** dove cadrebbe ora la bomba senza guida, ricalcolato dieci volte al secondo con lo stesso modello che
   la fa volare;
-- un **rombo** sul bersaglio designato, cioè il punto su cui è stabilizzata la torretta (solo con la torretta fuori);
-- una **linea tratteggiata** fra i due;
-- sotto: «KAB-500L ×2 · CADUTA 20,5 S · SCARTO −340 M». Lo **scarto** è la distanza lungo la rotta fra l'impatto
-  previsto e il bersaglio: negativo, la bomba cadrebbe corta; positivo, lunga;
-- **«SGANCIO»** lampeggia in alto quando lo scarto è entro ±250 m e la quota è giusta: la guida può recuperare il
-  resto. Tirando in cabrata il cerchio corre in avanti verso il rombo.
+- una **linea tratteggiata** dal cerchio al **quadrato** dell'obiettivo (capitolo 3, §3.5), quando si vedono entrambi;
+- sotto, tre righe. «**CADUTA 20,5 S**»: quanto durerebbe la caduta. «**LUN −340 LAT +80**»: gli scarti dell'impatto dal bersaglio, in metri (oltre il chilometro, in km: −9,0K). **LUN** è lungo la rotta: negativo, la bomba cadrebbe corta; positivo, lunga. **LAT** è di lato: positivo, cadrebbe a destra. L'ultima dice che cosa fare:
+
+| Riga | Che cosa vuol dire |
+|---|---|
+| **SGANCIO TRA 00:37** | mancano tanti secondi, in volo diritto a questa velocità |
+| **VIRA A DESTRA**, **VIRA A SINISTRA** | la bomba cadrebbe di lato più di quanto la guida recupera: su questa rotta non c'è un punto buono |
+| **OLTRE** | il punto buono è passato |
+| **SOTTO 200 M**, **SOPRA 5000 M** | l'altezza sul suolo è fuori dai limiti dell'arma: lo sgancio verrebbe negato |
+
+- **«SGANCIO»** lampeggia in grande quando la guida può recuperare il resto: lungo e di lato **insieme** entro 250 m (STIMA di gioco), alla quota giusta. Prima del nodo 12 contava solo lo scarto lungo la rotta, e si accendeva anche con la bomba destinata a cadere un chilometro di lato. Tirando in cabrata il cerchio corre in avanti verso il quadrato.
+
+Con una bomba in volo, l'ultima riga diventa **KAB T−18**, i secondi all'impatto della prima che cade, con una **G** quando il cercatore vede la macchia. Negli ultimi 12 secondi, se non c'è una macchia, lampeggia **KAB SENZA LASER**.
 
 Le bombe rimaste sono sulle strisce delle viste alta, sensore e carta e sul selettore delle stazioni (F7: B1, B2; la
 prima parte dalla baia 1). Sull'MFD della torretta, per ogni bomba in volo: «KAB T+8» (secondi dallo sgancio), con una

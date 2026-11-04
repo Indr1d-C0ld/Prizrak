@@ -9,8 +9,10 @@
 // tasti e ingrandimento delle zone (nodo 7, volo_mfd.cpp).
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <string>
 
@@ -30,6 +32,25 @@
 #include "sistemi.hpp"
 
 namespace prizrak {
+
+// direzione dagli assi corpo (x avanti, y destra, z giù) al piano locale (est, nord, su) con gli angoli di Eulero
+inline std::array<double, 3> corpo_a_mondo(double prua, double becc, double rollio, const std::array<double, 3>& b) {
+    constexpr double G = std::numbers::pi / 180.0;
+    const double cf = std::cos(rollio * G), sf = std::sin(rollio * G), ct = std::cos(becc * G), st = std::sin(becc * G);
+    const double cp = std::cos(prua * G), sp = std::sin(prua * G);
+    const double n = ct * cp * b[0] + (sf * st * cp - cf * sp) * b[1] + (cf * st * cp + sf * sp) * b[2];
+    const double e = ct * sp * b[0] + (sf * st * sp + cf * cp) * b[1] + (cf * st * sp - sf * cp) * b[2];
+    const double d = -st * b[0] + sf * ct * b[1] + cf * ct * b[2];
+    return {e, n, -d};
+}
+
+// la linea di mira negli assi del corpo: il prisma ruota attorno all'asse trasversale (elevazione: 0 avanti, −90 sotto,
+// −160 indietro) e devia di lato (azimut ±35°) dentro quel piano (concept 02 §2), quindi copre ±35° di lato anche
+// sotto l'aereo
+inline std::array<double, 3> verso_torretta(double az, double el) {
+    constexpr double G = std::numbers::pi / 180.0;
+    return {std::cos(az * G) * std::cos(el * G), std::sin(az * G), -std::cos(az * G) * std::sin(el * G)};
+}
 
 class VoloProva : public Scena {
 public:
@@ -75,6 +96,19 @@ public:
     double caduta_prevista() const { return caduta_s_; }
     // il bersaglio designato (dove la torretta è stabilizzata) e lo scarto dell'impatto previsto lungo la rotta
     std::optional<double> scarto_sgancio() const;
+    std::optional<double> scarto_laterale() const;   // di traverso alla rotta: positivo, la bomba cadrebbe a destra del bersaglio
+    // Quello che l'HUD dice dell'attacco (nodo 12, volo_hud.cpp): si calcola al bisogno, non è stato della simulazione
+    static constexpr double SCARTO_GUIDA_M = 250.0;   // quanto la guida può recuperare: STIMA di gioco
+    struct SituazioneAttacco {
+        enum class Sgancio : std::uint8_t { niente, attendi, pronto, vira_sinistra, vira_destra, oltre, quota_bassa, quota_alta };
+        bool attacco = false, obiettivo = false;   // il modo ATT (torretta fuori e sana); un punto designato
+        double distanza_m = 0.0, rilevamento_deg = 0.0;
+        double sorvolo_s = -1.0;                   // al punto, alla velocità di adesso; negativo se non ci si avvicina
+        double scarto_m = 0.0, laterale_m = 0.0;
+        double tra_s = -1.0;                       // allo sgancio, in volo diritto
+        Sgancio sgancio = Sgancio::niente;
+    };
+    SituazioneAttacco situazione_attacco() const;
     bool abbattuto() const { return abbattuto_; }
     int danni() const { return danni_; }
     const std::string& ekran() const { return ekran_; }
@@ -246,7 +280,8 @@ private:
     void passo_armi(const ComandiBanco& c, double dt);
     void esiti_difesa();
     void annota(const std::string& riga);
-    void disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r);
+    void disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r, const SituazioneAttacco& o);
+    void disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a, const SituazioneAttacco& o);
 
     Palette pal_;
     Colormap luce_, nebbia_;

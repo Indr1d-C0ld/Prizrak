@@ -18,4 +18,12 @@ inline std::string numero(double v, int decimali, bool segno = false) {
     return s;
 }
 
+// «01:32»: minuti e secondi, troncati
+inline std::string minuti_secondi(double s) {
+    char b[16];
+    const int t = static_cast<int>(std::max(s, 0.0));
+    std::snprintf(b, sizeof b, "%02d:%02d", t / 60, t % 60);
+    return b;
+}
+
 }  // namespace prizrak

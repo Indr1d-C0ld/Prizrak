@@ -69,6 +69,8 @@ autopilota fuori, **ritorno all'orizzonte** (il tasto dei SAU sovietici che rime
 | F9 | Console destra | Fianco destro fuori; pannelli |
 | F4, F5 | Sguardi laterali e indietro, viste esterne | Da definire con le viste esterne |
 
+**Scelta del 4/11/2026:** niente sguardo libero, che toglierebbe sapore MS-DOS alla simulazione. Per guardare fuori ci sono viste fisse laterali, sopra la strumentazione, come negli originali dell'epoca. La calotta si sagoma sulle forme e sulle linee del disegno del progetto (dossier 01 §7, `tavole/modelli/prizrak.png`): il tettuccio è senza montanti trasversali.
+
 ### 4.1 Ingrandimento delle zone (scelta del 30/10/2026)
 
 Ogni zona del cockpit si può **ingrandire** e usare da ingrandita: un MFD, l'SPO-15, il pannello del carburante, una

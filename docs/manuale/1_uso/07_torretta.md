@@ -166,6 +166,9 @@ Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno
 
 *Figure: `tavole/concept/c1_pagina_tv.png`, `c2_pagine.png`, `c4_vista_sensore.png`.*
 
+
+**Sull'HUD**, senza guardare giù (capitolo 3, §3.5): il quadrato sull'obiettivo o la freccia verso la linea di mira, un riquadro con distanza, tempo al sorvolo, angoli e stato (STAB, AREA, LIMITE, MASCHERATA), il laser coi secondi che restano. Le pagine servono a lavorare sull'immagine; l'HUD, a volare mentre la torretta lavora.
+
 ## 7.6 Un attacco, passo per passo
 
 Di notte, mezza Luna, due KAB-500L su una batteria HAWK (`tavole/concept/c3_sequenza.png`):
