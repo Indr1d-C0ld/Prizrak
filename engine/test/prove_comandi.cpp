@@ -454,3 +454,74 @@ TEST_CASE("ingressi: ogni sorgente del brandeggio muove la linea di mira nel ver
         in_alto(prova([&] { mouse(SDL_BUTTON_RIGHT, true); }, [&] { if (!mosso) muovi(0.0f, -70.0f); mosso = true; }, [&] { mouse(SDL_BUTTON_RIGHT, false); }));
     }
 }
+
+TEST_CASE("ingressi: il puntatore per gli aiuti, da quanto è fermo e nascosto mentre si tiene la torretta") {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
+    Finestra f("prove", 2);
+    Ingressi in(f, Comandi::predefiniti());
+    CHECK(in.puntatore().x == -1);
+    SDL_Event m{};
+    m.type = SDL_EVENT_MOUSE_MOTION;
+    m.motion.x = 800.0f, m.motion.y = 792.0f;
+    m.motion.timestamp = SDL_GetTicksNS();
+    SDL_PushEvent(&m);
+    in.raccogli();
+    SDL_Delay(80);
+    const Puntatore p = in.puntatore();
+    CHECK(p.x == 400);
+    CHECK(p.y == 396);
+    CHECK(p.fermo_s >= 0.07);
+    // appena mosso: l'orologio riparte
+    m.motion.timestamp = SDL_GetTicksNS();
+    SDL_PushEvent(&m);
+    in.raccogli();
+    CHECK(in.puntatore().fermo_s < p.fermo_s);
+    // il destro tenuto è la leva: mentre è tenuto il puntatore non c'è
+    SDL_Event b{};
+    b.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+    b.button.button = SDL_BUTTON_RIGHT;
+    b.button.down = true;
+    b.button.x = 800.0f, b.button.y = 792.0f;
+    SDL_PushEvent(&b);
+    in.raccogli();
+    CHECK(in.puntatore().x == -1);
+    b.type = SDL_EVENT_MOUSE_BUTTON_UP;
+    b.button.down = false;
+    SDL_PushEvent(&b);
+    in.raccogli();
+    CHECK(in.puntatore().x == 400);
+}
+
+TEST_CASE("comandi: l'appendice A del manuale elenca ogni tasto del file, con la sua azione") {
+    // il documento dei tasti non deve restare indietro: per ogni riga «"tasto" = "azione"» di [tastiera], una riga di tabella
+    // con il tasto e l'azione fra apici inversi
+    const auto leggi = [](const std::string& percorso) {
+        std::ifstream f(percorso);
+        REQUIRE(f.good());
+        std::vector<std::string> righe;
+        for (std::string r; std::getline(f, r);) righe.push_back(r);
+        return righe;
+    };
+    const auto doc = leggi(DATI + "/../docs/manuale/1_uso/A_tasti.md");
+    const auto in_doc = [&doc](const std::string& tasto, const std::string& azione) {
+        const std::string a = "`" + tasto + "`", b = "`" + azione + "`";
+        for (const auto& r : doc)
+            if (r.find(a) != std::string::npos && r.find(b) != std::string::npos) return true;
+        return false;
+    };
+    bool tastiera = false;
+    int visti = 0;
+    for (const auto& r : leggi(DATI + "/comandi/comandi.toml")) {
+        if (!r.empty() && r[0] == '[') tastiera = r == "[tastiera]";
+        if (!tastiera || r.empty() || r[0] != '"') continue;
+        const std::size_t a = r.find('"', 1), b = r.find('"', a + 1), c = r.find('"', b + 1);
+        REQUIRE(c != std::string::npos);
+        const std::string tasto = r.substr(1, a - 1), azione = r.substr(b + 1, c - b - 1);
+        CAPTURE(tasto);
+        CAPTURE(azione);
+        CHECK(in_doc(tasto, azione));
+        ++visti;
+    }
+    CHECK(visti > 60);
+}

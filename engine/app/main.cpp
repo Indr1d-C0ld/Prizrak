@@ -10,6 +10,7 @@
 //   prizrak --pagine <s>,<d> ...               pagine degli MFD nell'istantanea: 0–3 a sinistra (CART, NAV, PIAN, RCS) e a
 //                                              destra (TV, ARMA, LASER, REG)
 //   prizrak --zona <id>[,livello] ...          zona ingrandita nell'istantanea (mfd_d, volo, …; livello 2 o 3)
+//   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
 //   prizrak --attacco ...                      con --da: attacco con la KAB-500L sull'HPI della sezione A
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
 //                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
@@ -60,6 +61,7 @@ void salva(Scena& s, const std::string& file, const char* nota) {
 struct SceltaVista {
     std::string vista, zona;
     int pagine[2] = {-1, -1}, livello = 2;
+    int puntatore[2] = {-1, -1};
 };
 
 // --vista: un id del telaio, oppure «esterna», «esterna1», «esterna2» per le inquadrature della vista esterna
@@ -72,6 +74,7 @@ void scegli(VoloProva& v, const SceltaVista& s) {
     }
     for (int m = 0; m < 2; ++m)
         if (s.pagine[m] >= 0) v.scegli_pagina(m, s.pagine[m]);
+    if (s.puntatore[0] >= 0) v.puntatore({s.puntatore[0], s.puntatore[1], 10.0});
     if (!s.zona.empty()) {
         const Rettangolo r = v.cockpit().zona(v.vista(), s.zona);
         for (int k = 2; k <= s.livello; ++k) v.ingrandisci(s.zona, r.x + r.w / 2, r.y + r.h / 2);
@@ -241,6 +244,7 @@ int main(int argc, char** argv) {
             else if (a == "--istantanea" && i + 1 < argc) istantanea = argv[++i];
             else if (a == "--vista" && i + 1 < argc) vista.vista = argv[++i];
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
+            else if (a == "--puntatore" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.puntatore[0], &vista.puntatore[1]);
             else if (a == "--zona" && i + 1 < argc) {
                 vista.zona = argv[++i];
                 if (const auto k = vista.zona.find(','); k != std::string::npos) {
@@ -308,6 +312,7 @@ int main(int argc, char** argv) {
             if (ev.scena == 2 && dynamic_cast<BancoProva*>(scena.get())) scena = volo();
             // il mouse a sfera afferra l'immagine della torretta dove la scena la mostra
             ingressi.area_sfera(scena->area_sfera());
+            scena->puntatore(ingressi.puntatore());
             const double ora = Finestra::secondi();
             const double dt = ora - prima;
             prima = ora;

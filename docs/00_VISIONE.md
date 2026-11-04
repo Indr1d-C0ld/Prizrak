@@ -557,7 +557,9 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Linea temporale con eventi e strisce dei radar, salti, velocità da ¼ a 16, cockpit e vista esterna nel replay, ripresa del volo da un istante.
    - 86 prove. Manuale: capitolo 15 nuovo, capitoli 6, 7, 12, appendice A, glossario.
    - Versione 0.8.1: la bolla rispetta i limiti di elevazione del radar, sopra e sotto di lui.
-   - Prossimo nodo (proposta): resta da decidere sui limiti della torretta; poi il canale IR o una seconda missione, per stringere la slice.
+   - Versioni 0.8.2–0.8.4, dalla prima prova a mano (4/11/2026): rotella e tocco del destro per ingrandire, mira che segue il mouse, torretta che esce guardando avanti, aiuti sui tasti degli MFD, appendice A completa.
+   - Richieste dell'utente del 4/11/2026, da fare: **waypoint propri** nel briefing e in volo, da una pagina dell'MFD che mostra il tragitto previsto e lo cambia; **punto di circuitazione** come l'AC-130, girando a quota costante attorno a un punto designato; **tutti i tasti degli MFD operativi**, anche senza ingrandire; **pagina di stato del mezzo** con il rapporto danni, lo spegnimento di un motore in avaria o in fiamme e quanto la rende più profonda.
+   - Prossimi nodi (proposta): 9, il computer di bordo (waypoint e circuitazione); 10, lo stato del mezzo e i danni per sistema; poi il centro di controllo coi suoi ritardi, che chiude la slice. Resta da decidere sui limiti della torretta.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

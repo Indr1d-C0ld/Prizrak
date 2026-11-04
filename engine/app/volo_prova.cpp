@@ -127,7 +127,7 @@ void VoloProva::riparti() {
     torretta_.punta(0.0, -20.0);
     precedente_ = torretta_;
     punto_.reset();
-    comandava_ = stabilizzata_ = false;
+    comandava_ = stabilizzata_ = guarda_avanti_ = false;
     posa_ = {aereo_.stato().x, aereo_.stato().y, aereo_.stato().z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
     posa_prec_ = posa_;
     torretta_fuori_ = false;
@@ -465,21 +465,19 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.torretta && torretta_moto_ <= 0.0) {
         torretta_fuori_ = !torretta_fuori_;
         torretta_moto_ = 4.0;
+        if (torretta_fuori_) metti_avanti();
     }
     torretta_moto_ = std::max(0.0, torretta_moto_ - dt);
     if (c.campo_stretto) torretta_.campo_stretto();
     if (c.campo_largo) torretta_.campo_largo();
     if (c.campo_ciclo) torretta_.campo_ciclo();
-    if (c.asservire) {
-        torretta_.punta(0.0, -20.0);
-        punto_.reset();
-        stabilizzata_ = false;
-        comandava_ = true;   // al passo dopo si aggancia il nuovo punto
-    }
+    if (c.asservire) metti_avanti();
     const ComandoBrandeggio cb = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
     ultimo_brandeggio_ = cb;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
-    stabilizza_torretta(comando, dt);
+    if (comando) guarda_avanti_ = false;
+    if (guarda_avanti_) torretta_.punta(0.0, torretta_.limiti().el_max);
+    else stabilizza_torretta(comando, dt);
     torretta_.aggiorna(cb, dt);
     posa_ = {s.x, s.y, s.z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
     if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
@@ -499,6 +497,12 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (passi_ % 30 == 0)
         for (const auto& r : relitti_) effetti_.colonna(r[0], r[1], r[2]);
     effetti_.passo(dt);
+}
+
+void VoloProva::metti_avanti() {
+    guarda_avanti_ = true;
+    punto_.reset();
+    comandava_ = stabilizzata_ = false;
 }
 
 BersaglioRadar VoloProva::bersaglio() const {
@@ -1390,6 +1394,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
         }
     }
     if (ingr_.livello == 2) disegna_ingrandimento(t);
+    disegna_aiuto(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
     if (schianto_) {
         const int cy = mondo.w > 0 ? mondo.y + mondo.h / 2 : 220;

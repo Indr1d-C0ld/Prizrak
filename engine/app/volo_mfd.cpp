@@ -145,35 +145,141 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
         indietro();
         return;
     }
-    int x = c.clic.x, y = c.clic.y;
-    // dentro la finestra a 2× il clic vale nel punto che la finestra sta mostrando
-    if (ingr_.livello == 2) {
-        const Rettangolo& fi = ingr_.finestra;
-        if (x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
-            if (c.clic.tipo == ClicSchermo::Tipo::ingrandisci) {
-                ingrandisci(ingr_.zona, x, y);
-                return;
-            }
-            x = ingr_.sorgente.x + (x - fi.x) / 2;
-            y = ingr_.sorgente.y + (y - fi.y) / 2;
-        }
-    }
+    const int x = c.clic.x, y = c.clic.y;
     if (c.clic.tipo == ClicSchermo::Tipo::ingrandisci) {
+        const Rettangolo& fi = ingr_.finestra;
+        if (ingr_.livello == 2 && x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
+            ingrandisci(ingr_.zona, x, y);
+            return;
+        }
         const std::string zona = cockpit_.zona_ingrandibile(vista_, x, y);
         if (!zona.empty()) ingrandisci(zona, x, y);
         return;
     }
     int mfd = 0, tasto = -1;
-    if (pagina_piena_sinistra()) {
-        const Rettangolo z = cockpit_.zona("carta", "carta");
-        tasto = Cockpit::tasto_fascia({z.x, z.y, z.w, 40}, {z.x, z.y + z.h - 40, z.w, 40}, x, y);
-    } else if (!cockpit_.tasto_mfd(vista_, x, y, mfd, tasto)) {
-        tasto = -1;
-    }
-    if (tasto >= 0) {
+    if (tasto_sotto(x, y, mfd, tasto)) {
         mfd_attivo_ = mfd;
         premi_tasto_mfd(mfd, tasto, c);
     }
+}
+
+bool VoloProva::tasto_sotto(int x, int y, int& mfd, int& tasto) const {
+    // dentro la finestra a 2× vale il punto che la finestra sta mostrando
+    if (ingr_.livello == 2) {
+        const Rettangolo& fi = ingr_.finestra;
+        if (x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
+            x = ingr_.sorgente.x + (x - fi.x) / 2;
+            y = ingr_.sorgente.y + (y - fi.y) / 2;
+        }
+    }
+    mfd = 0;
+    if (pagina_piena_sinistra()) {
+        const Rettangolo z = cockpit_.zona("carta", "carta");
+        tasto = Cockpit::tasto_fascia({z.x, z.y, z.w, 40}, {z.x, z.y + z.h - 40, z.w, 40}, x, y);
+        return tasto >= 0;
+    }
+    return cockpit_.tasto_mfd(vista_, x, y, mfd, tasto);
+}
+
+std::string VoloProva::aiuto(int mfd, int tasto) const {
+    // che cosa fa ogni tasto, pagina per pagina: lo stesso ordine di premi_tasto_mfd e tasti_mfd
+    const char* cosa = "";
+    bool nel_gioco = true;
+    const auto futuro = [&](const char* s) {
+        cosa = s;
+        nel_gioco = false;
+    };
+    if (mfd == 0) {
+        static const char* PAGINE_S[4] = {"CARTA: ROTTA, RADAR, SCIA, MISSILI, LINEA DI MIRA", "NAVIGAZIONE: PROSSIMO PUNTO, DISTANZA, ORARI",
+                                          "PIANO DI VOLO: ORE PREVISTE E ORE VERE DEI PUNTI", "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI"};
+        if (tasto >= 0 && tasto < 4) cosa = PAGINE_S[tasto];
+        else if (tasto == 4) futuro("IL RADAR DI BORDO");
+        else if (tasto == 5) cosa = "SULLA CARTA: MOSTRA O NASCONDE LE PORTATE DEI RADAR";
+        else if (tasto == 6) futuro("L'ORA SULLA CARTA");
+        else if (tasto == 7) cosa = "SULLA CARTA: AVVICINA, FINO A 10 KM DI LATO";
+        else if (tasto == 8) cosa = "SULLA CARTA: ALLONTANA, FINO A 80 KM DI LATO";
+        else if (tasto == 9) cosa = "LA PAGINA SUCCESSIVA";
+    } else if (tasto == 9) {
+        cosa = "LA PAGINA SUCCESSIVA: TV, ARMA, LASER, REG";
+    } else {
+        switch (pagina_[1]) {
+            case ARMA:
+                if (tasto == 0) cosa = "SIETE SU QUESTA PAGINA: L'ARMA SCELTA E LA ZONA DI LANCIO";
+                else if (tasto == 1) cosa = "APRE O CHIUDE LE BAIE (2,5 S); APERTE, AUMENTANO LA FIRMA";
+                else if (tasto == 2) futuro("LA SALVA DI BOMBE");
+                else if (tasto == 3) futuro("L'AGGANCIO DEL BERSAGLIO");
+                else if (tasto == 4) cosa = "TORNA ALLA PAGINA TV";
+                break;
+            case LASER:
+                if (tasto == 0 || tasto == 1) futuro("IL CAMBIO DI CODICE DEL LASER");
+                else if (tasto == 2) cosa = "LASER DA SOLO: ACCESO A T−12 S, SPENTO QUANDO LE BOMBE SONO CADUTE";
+                else if (tasto == 3) futuro("IL TELEMETRO");
+                else if (tasto == 4) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
+                break;
+            case REG:
+                if (tasto == 0) cosa = "FA PARTIRE O FERMA IL NASTRO DA 20 MINUTI";
+                else if (tasto == 1) cosa = "METTE UN SEGNO SUL NASTRO";
+                else if (tasto == 2) futuro("IL RIAVVOLGIMENTO");
+                break;
+            default:   // TV
+                if (tasto == 0) cosa = "IL CANALE: PER ORA C'È SOLO LA TV";
+                else if (tasto == 1) cosa = "CAMBIA IL CAMPO: ×1, ×3,5, ×16";
+                else if (tasto == 2) cosa = "RIPORTA LA TORRETTA A GUARDARE AVANTI";
+                else if (tasto == 3) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
+                else if (tasto == 4) cosa = "VA ALLA PAGINA ARMA";
+                else if (tasto == 5) cosa = "VA ALLA PAGINA DEL REGISTRATORE";
+                else if (tasto == 6) futuro("IL CONTRASTO");
+                else if (tasto == 7) futuro("L'INSEGUIMENTO DEL BERSAGLIO");
+                else if (tasto == 8) futuro("QUESTO COMANDO");
+                break;
+        }
+    }
+    if (*cosa == '\0') return "";
+    const auto e = tasti_mfd(mfd)[static_cast<std::size_t>(tasto)];
+    std::string s = (e.lungo.empty() ? e.testo : e.lungo) + ": ";
+    if (!nel_gioco) return s + cosa + " NON C'È ANCORA";
+    s += cosa;
+    // la tastiera: 1…5 in alto, 6…0 in basso, sull'MFD attivo
+    s += " · TASTO " + std::to_string((tasto + 1) % 10);
+    if (mfd != mfd_attivo_) s += " DOPO M";
+    return s;
+}
+
+std::string VoloProva::aiuto_al_puntatore() const {
+    int mfd = 0, tasto = -1;
+    if (puntatore_.x < 0 || puntatore_.fermo_s < AIUTO_DOPO_S || vista_ == "esterna" || !tasto_sotto(puntatore_.x, puntatore_.y, mfd, tasto)) return "";
+    return aiuto(mfd, tasto);
+}
+
+void VoloProva::disegna_aiuto(Tela& t) {
+    const std::string testo = aiuto_al_puntatore();
+    if (testo.empty()) return;
+    // a capo per parole, sul cartellino; sopra il puntatore, dentro lo schermo
+    constexpr int LARGHEZZA = 200;
+    std::vector<std::string> righe;
+    std::string riga;
+    for (std::size_t p = 0; p <= testo.size();) {
+        const std::size_t q = std::min(testo.find(' ', p), testo.size());
+        const std::string parola = testo.substr(p, q - p);
+        const std::string prova = riga.empty() ? parola : riga + " " + parola;
+        if (!riga.empty() && b7_.misura(prova) > LARGHEZZA) {
+            righe.push_back(riga);
+            riga = parola;
+        } else {
+            riga = prova;
+        }
+        p = q + 1;
+    }
+    if (!riga.empty()) righe.push_back(riga);
+    int w = 0;
+    for (const auto& r : righe) w = std::max(w, b7_.misura(r));
+    w += 10;
+    const int h = static_cast<int>(righe.size()) * 10 + 7;
+    const int x = std::clamp(puntatore_.x - w / 2, 2, LARGHEZZA_TELA - w - 2);
+    const int y = puntatore_.y - h - 8 >= 2 ? puntatore_.y - h - 8 : puntatore_.y + 14;
+    t.rettangolo_pieno(x, y, w, h, blocco::NERI);
+    t.cornice(x, y, w, h, blocco::AMBRA + 6);
+    for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, x + 5, y + 4 + static_cast<int>(i) * 10, righe[i], blocco::NERI + 7);
 }
 
 std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {

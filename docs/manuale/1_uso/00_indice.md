@@ -17,5 +17,5 @@
 | 13 | Carriera e statistiche | Gradi, classi, decorazioni, achievement, statistiche | dossier 05 | da scrivere |
 | 14 | Editor, seme e scambio | Editor a strati, missioni rapide, codice missione e partita, pacchetti | visione §10.8 | da scrivere |
 | 15 | [Il replay](15_replay.md) | Vista divina con fasci, bolle di scoperta e lobi della firma, linea temporale, velocità e salti, cockpit nel replay, riprendere da un istante, fedeltà del nastro; poi camera libera, segnalibri, statistiche | visione §5.4 e §10.4, concept 02 §4.5 | in parte (nodo 8) |
-| App. A | [Tasti](A_tasti.md) | Tutti i comandi da tastiera, mouse e joystick | `data/comandi/comandi.toml`, `docs/02_concept_torretta_ottica.md` §4.2, telaio | in parte (i comandi al nodo 8) |
+| App. A | [Tasti](A_tasti.md) | Tutti i comandi da tastiera, mouse e joystick | `data/comandi/comandi.toml`, `docs/02_concept_torretta_ottica.md` §4.2, telaio | tutti i comandi nel gioco, si aggiorna a ogni modifica |
 | App. B | Sigle sul cockpit | Ogni scritta dei pannelli e degli MFD | telaio | da scrivere |

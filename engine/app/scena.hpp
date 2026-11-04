@@ -65,6 +65,12 @@ struct Diagnostica {
     double fps = 0.0;
 };
 
+// Dov'è il puntatore e da quanto è fermo, per gli aiuti. Non è un comando: non passa dalla simulazione e non va sul nastro
+struct Puntatore {
+    int x = -1, y = -1;     // in coordinate della tela; −1 fuori dalla tela, o mentre il mouse afferra la torretta
+    double fermo_s = 0.0;
+};
+
 class Scena {
 public:
     virtual ~Scena() = default;
@@ -78,6 +84,7 @@ public:
     virtual Rettangolo area_sfera() const { return {}; }
     // c'è una zona ingrandita: Esc torna indietro di un livello invece di uscire dal programma
     virtual bool ingrandita() const { return false; }
+    virtual void puntatore(const Puntatore&) {}
 };
 
 }  // namespace prizrak

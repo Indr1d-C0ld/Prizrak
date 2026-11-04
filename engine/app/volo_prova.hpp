@@ -44,6 +44,9 @@ public:
     bool schiantato() const { return schianto_; }
     const Torretta& torretta() const { return torretta_; }
     const std::optional<std::array<double, 3>>& punto_stabilizzato() const { return punto_; }
+    // appena uscita, o col tasto SERV (A), la torretta guarda avanti lungo la fusoliera, senza agganciare il terreno; il primo
+    // comando di brandeggio le lascia il passo, e da lì si stabilizza sul terreno come sempre
+    bool guarda_avanti() const { return guarda_avanti_; }
     const DifesaAerea* difesa() const { return difesa_.get(); }
     bool torretta_fuori() const { return torretta_fuori_ && torretta_moto_ <= 0.0; }
     // Punto di partenza (e di ripartenza con R): latitudine, longitudine, metri sul terreno, prua
@@ -51,7 +54,7 @@ public:
     // La torretta stabilizzata su un punto del mondo (asservimento a un bersaglio noto)
     void punta_torretta_su(double x, double y, double z) {
         punto_ = std::array<double, 3>{x, y, z};
-        comandava_ = stabilizzata_ = false;
+        comandava_ = stabilizzata_ = guarda_avanti_ = false;
     }
     // Dove la linea di mira vera della torretta incontra il terreno (per le prove)
     std::optional<std::array<double, 3>> punto_guardato() const;
@@ -108,6 +111,11 @@ public:
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
     void scegli_pagina(int mfd, int pagina) { pagina_[mfd] = pagina; }
     int mfd_attivo() const { return mfd_attivo_; }
+    // l'aiuto del tasto d'MFD sotto al puntatore, dopo mezzo secondo da fermo: che cosa fa e come si preme da tastiera
+    static constexpr double AIUTO_DOPO_S = 0.5;
+    void puntatore(const Puntatore& p) override { puntatore_ = p; }
+    std::string aiuto(int mfd, int tasto) const;   // vuoto se quel tasto, in questa pagina, non c'è
+    std::string aiuto_al_puntatore() const;        // l'aiuto da mostrare ora, o vuoto
     double scala_carta_km() const { return carta_km_; }
     bool laser_auto() const { return laser_auto_; }
     const std::optional<double>& tempo_impatto() const { return t_impatto_; }   // stima, per la bomba più vicina a terra
@@ -161,6 +169,7 @@ private:
         double x, y, z, prua, becc, rollio;
     };
     void riparti();
+    void metti_avanti();
     void stabilizza_torretta(bool comando, double dt);
     std::optional<std::array<double, 3>> punto_a_terra(const std::array<double, 3>& da, const std::array<double, 3>& dir) const;
     // la camera sull'asse del corpo, girata a destra e abbassata (gradi), sul rettangolo r
@@ -177,6 +186,9 @@ private:
     void comandi_interfaccia(ComandiBanco& c);      // clic e tasti: cambia pagina e livello, o diventa un comando
     void premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c);
     void indietro();
+    // il tasto d'MFD sotto al punto (x, y) della tela, nella vista di adesso, anche dentro la finestra a 2×
+    bool tasto_sotto(int x, int y, int& mfd, int& tasto) const;
+    void disegna_aiuto(Tela& t);
     bool pagina_piena_sinistra() const;             // a pieno schermo l'MFD sinistro su una pagina che non è la carta
     std::array<EtichettaMfd, 10> tasti_mfd(int mfd) const;
     void disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa& a);
@@ -218,6 +230,7 @@ private:
     std::optional<std::array<double, 3>> punto_;   // punto del terreno su cui la torretta è stabilizzata
     bool comandava_ = false;                        // il brandeggio era comandato al passo prima
     bool stabilizzata_ = false;                     // al passo prima era già sul punto (anticipo del servo)
+    bool guarda_avanti_ = false;                    // linea di mira sull'asse della fusoliera, in attesa di un comando
     std::uint64_t passi_ = 0;
     double ms_resa_ = 0.0;
     std::string dati_;
@@ -276,6 +289,7 @@ private:
         Rettangolo sorgente, finestra;   // la parte della tela che si raddoppia e dove va
     };
     Ingrandimento ingr_;
+    Puntatore puntatore_;
     Tela pagina_tela_{128, 90};          // le pagine si disegnano qui e si copiano nell'MFD, ×4 a pieno schermo
 };
 

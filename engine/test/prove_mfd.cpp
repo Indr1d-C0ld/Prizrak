@@ -480,3 +480,128 @@ TEST_CASE("missione: Esc torna indietro solo quando in volo c'è una zona ingran
     m.passo(c, DT);
     CHECK_FALSE(m.ingrandita());
 }
+
+TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {
+    VoloProva v(DATI);
+    Tela senza, con;
+    v.disegna(senza, 0.5, {});
+    // ogni tasto che ha un'etichetta, in ogni pagina di ogni MFD, ha il suo aiuto, e dice se è nel gioco; gli altri no
+    int nel_gioco = 0, non_ancora = 0;
+    for (int mfd = 0; mfd < 2; ++mfd)
+        for (int pagina = 0; pagina < 4; ++pagina) {
+            v.scegli_pagina(mfd, pagina);
+            for (int tasto = 0; tasto < 10; ++tasto) {
+                CAPTURE(mfd);
+                CAPTURE(pagina);
+                CAPTURE(tasto);
+                const std::string a = v.aiuto(mfd, tasto);
+                const bool ha_etichetta = !v.strumenti().tasti_mfd[mfd][static_cast<std::size_t>(tasto)].testo.empty();
+                CHECK(a.empty() != ha_etichetta);
+                if (a.empty()) continue;
+                if (a.find("NON C'È ANCORA") != std::string::npos) ++non_ancora;
+                else {
+                    ++nel_gioco;
+                    CHECK(a.find(" · TASTO " + std::to_string((tasto + 1) % 10)) != std::string::npos);   // come si preme
+                }
+            }
+        }
+    CHECK(nel_gioco > 20);
+    CHECK(non_ancora > 8);
+    v.scegli_pagina(0, VoloProva::CART);
+    v.scegli_pagina(1, VoloProva::TV);
+    // l'MFD attivo è il destro: il tasto dell'altro va preso dopo M
+    CHECK(v.aiuto(1, 3).find("LAS") == 0);
+    CHECK(v.aiuto(1, 3).find("DOPO M") == std::string::npos);
+    CHECK(v.aiuto(0, 1).find("DOPO M") != std::string::npos);
+
+    // il tasto LAS sul cockpit frontale, dal rettangolo dell'MFD destro: prima del mezzo secondo niente, dopo l'aiuto
+    const Rettangolo z = v.cockpit().zona("frontale", "mfd_d");
+    const int x = z.x + 20 + 3 * 25 + 9, y = z.y + 16;
+    v.puntatore({x, y, VoloProva::AIUTO_DOPO_S - 0.1});
+    CHECK(v.aiuto_al_puntatore().empty());
+    v.puntatore({x, y, VoloProva::AIUTO_DOPO_S + 0.1});
+    CHECK(v.aiuto_al_puntatore().find("LAS") == 0);
+    v.disegna(con, 0.5, {});
+    int diversi = 0;
+    for (int yy = 0; yy < 480; ++yy)
+        for (int xx = 0; xx < 640; ++xx) diversi += senza.at(xx, yy) != con.at(xx, yy);
+    CHECK(diversi > 200);
+    // l'aiuto dice lo stesso tasto che il clic premerebbe: quel punto, cliccato, accende il laser
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, 1.0 / 60.0);
+    for (int i = 0; i < 300; ++i) v.passo({}, 1.0 / 60.0);
+    c = {};
+    c.clic = {ClicSchermo::Tipo::sinistro, x, y};
+    v.passo(c, 1.0 / 60.0);
+    CHECK(v.laser_acceso());
+    // fuori dai tasti, fuori dalla tela, o mentre il mouse tiene la torretta: niente
+    v.puntatore({5, 5, 9.0});
+    CHECK(v.aiuto_al_puntatore().empty());
+    v.puntatore({-1, -1, 9.0});
+    CHECK(v.aiuto_al_puntatore().empty());
+    // il puntatore non entra nella simulazione
+    VoloProva a(DATI), b(DATI);
+    b.puntatore({x, y, 9.0});
+    for (int i = 0; i < 120; ++i) {
+        a.passo({}, 1.0 / 60.0);
+        b.passo({}, 1.0 / 60.0);
+        if (i % 30 == 0) b.disegna(con, 0.5, {});
+    }
+    CHECK(a.impronta() == b.impronta());
+}
+
+TEST_CASE("volo: appena uscita la torretta guarda avanti, finché non la si comanda") {
+    constexpr double DT = 1.0 / 60.0;
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.55, 300.0, 100.0);
+    CHECK_FALSE(v.guarda_avanti());
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, DT);
+    CHECK(v.guarda_avanti());
+    const auto dopo = [&](int n, const ComandiBanco& k = {}) {
+        for (int i = 0; i < n; ++i) v.passo(k, DT);
+    };
+    dopo(5 * 60);
+    REQUIRE(v.torretta_fuori());
+    // sull'asse della fusoliera, al limite del brandeggio (0° è il massimo in alto), e non ha agganciato il terreno
+    CHECK(v.torretta().az() == doctest::Approx(0.0).epsilon(0.001));
+    CHECK(v.torretta().el() == doctest::Approx(v.torretta().limiti().el_max).epsilon(0.001));
+    CHECK_FALSE(v.punto_stabilizzato());
+    // resta avanti: anche se davanti sale il terreno, non si appiccica lì a guardarlo passare
+    dopo(10 * 60);
+    CHECK(v.guarda_avanti());
+    CHECK(v.torretta().el() == doctest::Approx(0.0).epsilon(0.001));
+    // il primo comando le lascia il passo; lasciato il comando, si stabilizza sul terreno se lo guarda
+    ComandiBanco giu;
+    giu.brandeggio.dir_y = -1;
+    dopo(4 * 60, giu);
+    CHECK_FALSE(v.guarda_avanti());
+    CHECK(v.torretta().el() < -3.0);
+    dopo(6 * 60, giu);
+    dopo(2);
+    REQUIRE(v.punto_stabilizzato());
+    // SERV (A) la riporta avanti, con il servo, ai suoi 15°/s
+    ComandiBanco a;
+    a.asservire = true;
+    v.passo(a, DT);
+    CHECK(v.guarda_avanti());
+    CHECK_FALSE(v.punto_stabilizzato());
+    dopo(12 * 60);
+    CHECK(v.torretta().el() == doctest::Approx(0.0).epsilon(0.001));
+    // dentro e di nuovo fuori: di nuovo avanti, anche se l'avevo puntata altrove
+    dopo(1, giu);
+    dopo(120, giu);
+    c = {};
+    c.torretta = true;
+    v.passo(c, DT);   // dentro
+    dopo(5 * 60);
+    v.passo(c, DT);   // fuori
+    CHECK(v.guarda_avanti());
+    dopo(8 * 60);
+    CHECK(v.torretta().el() == doctest::Approx(0.0).epsilon(0.001));
+    // puntarla su un punto (il comando del pilota di prova) esce dalla guardia in avanti
+    v.punta_torretta_su(v.aereo().stato().x + 5000.0, v.aereo().stato().y, v.terreno().quota(v.aereo().stato().x + 5000.0, v.aereo().stato().y));
+    CHECK_FALSE(v.guarda_avanti());
+}

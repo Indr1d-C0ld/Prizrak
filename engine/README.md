@@ -22,7 +22,7 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (88): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (92): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -177,11 +177,20 @@ dove la vista la mostra (`VoloProva::area_torretta`).
   sua. `G` nel cockpit segue quella del pilota.
 - **Cambia l'impronta del pilota di prova** rispetto al nodo 7 (`E546…` → `7BE8…`), solo per gli assi in `float`: stesso esito, stesso voto.
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
-  si salva. Tutto verificato senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL, ma nessuno l'ha giocato in una finestra.
+  si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
+
+### Aiuti e torretta (0.8.4)
+
+- **Aiuti** (`Scena::puntatore`, `VoloProva::aiuto`): col puntatore fermo su un tasto d'MFD per mezzo secondo, un cartellino dice che cosa fa e come
+  si preme. Il puntatore non è un comando: non passa dalla simulazione e non va sul nastro. `tasto_sotto` è lo stesso controllo del clic, anche nella
+  finestra a 2× e a pieno schermo. `--puntatore x,y` lo mostra nelle istantanee.
+- **Torretta** (`VoloProva::guarda_avanti`): appena uscita, e con SERV o `A`, resta sull'asse della fusoliera (azimut 0, elevazione 0, il massimo in alto del
+  brandeggio) senza agganciare il terreno; il primo comando le lascia il passo. L'impronta del pilota di prova non cambia, perché punta il bersaglio subito.
+- **Documento dei tasti:** `docs/manuale/1_uso/A_tasti.md`; una prova fallisce se un tasto del file comandi non è lì.
 
 ### Le versioni
 
-`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt` (0.8.1: la bolla rispetta i limiti di elevazione, sopra e sotto il radar; 0.8.2: rotella e tocco del destro per l'ingrandimento; 0.8.3: col mouse a sfera la mira va dove va il mouse); `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
+`0.NODO.CORREZIONE`, da `project(... VERSION ...)` in `CMakeLists.txt` (0.8.1: la bolla rispetta i limiti di elevazione, sopra e sotto il radar; 0.8.2: rotella e tocco del destro per l'ingrandimento; 0.8.3: col mouse a sfera la mira va dove va il mouse; 0.8.4: la torretta esce guardando avanti, aiuti sui tasti degli MFD, appendice A completa e controllata da una prova); `1.0.0` quando è completa la fetta verticale (visione §16). La versione si
 legge con `prizrak --versione`, nel titolo della finestra e nell'intestazione dei file di replay.
 
 ### Le pagine degli MFD e l'ingrandimento (nodo 7)

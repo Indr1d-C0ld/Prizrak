@@ -1,98 +1,174 @@
-# Appendice A — Tasti
+# Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco al nodo 7 del motore (3/11/2026). Sono i predefiniti, uguali a
-`data/comandi/comandi.toml`; si cambiano lì (capitolo 3 §3.2 e capitolo 7 §7.4). I tasti si leggono per posizione:
-valgono con qualunque disposizione della tastiera e col num lock acceso o spento. I comandi previsti dai concept e non
-ancora nel gioco sono nei capitoli 7, 8 e 9.*
+*Stato: i comandi nel gioco alla versione 0.8.4 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
+usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
-## Viste
+**La tastiera italiana.** I tasti valgono per posizione, come su una tastiera americana, con qualunque disposizione e col num lock
+acceso o spento. Sono quasi tutti al loro posto; fa eccezione la manetta: `=` è il tasto `ì` e `-` è il tasto `'`, i due a sinistra di
+Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 
-| Tasto | Vista |
+## In volo
+
+### Pilotaggio
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| Freccia su, `Up` | `cloche_avanti` | spinge la cloche: il muso scende |
+| Freccia giù, `Down` | `cloche_indietro` | tira la cloche: il muso sale |
+| Freccia a sinistra, `Left` | `cloche_sinistra` | rollio a sinistra |
+| Freccia a destra, `Right` | `cloche_destra` | rollio a destra |
+| `,` | `pedale_sinistro` | pedaliera a sinistra |
+| `.` | `pedale_destro` | pedaliera a destra |
+| `=` (italiana: `ì`) | `manetta_piu` | più manetta, finché è tenuto |
+| `-` (italiana: `'`) | `manetta_meno` | meno manetta, finché è tenuto |
+| `Tab` | `postbruciatore` | postbruciatore acceso o spento |
+| `H` | `orizzonte` | autopilota: torna all'orizzonte e lo tiene |
+| `Q` | `quota` | autopilota: tiene la quota di adesso |
+| `R` | `riparti` | fuori missione: riparte dopo uno schianto. Nel debriefing: rivede il volo. Nel replay: riprende il volo da lì. In missione, in volo, non fa niente |
+
+### Torretta
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| `T` | `torretta` | fuori o dentro (4 s). Appena uscita guarda avanti, finché non la si comanda |
+| `A`, tastierino `.` (`Keypad .`) | `asservire` | la riporta a guardare avanti |
+| `Z` | `campo_ciclo` | campo in ciclo: ×1, ×3,5, ×16 |
+| `Keypad +` | `campo_stretto` | campo più stretto |
+| `Keypad -` | `campo_largo` | campo più largo |
+| `Keypad 8` | `brandeggio_su` | mira in su: un tocco è 1/16 di campo, tenuto accelera |
+| `Keypad 2` | `brandeggio_giu` | mira in giù |
+| `Keypad 4` | `brandeggio_sinistra` | mira a sinistra |
+| `Keypad 6` | `brandeggio_destra` | mira a destra |
+| `Keypad 7` | `brandeggio_su_sinistra` | diagonale |
+| `Keypad 9` | `brandeggio_su_destra` | diagonale |
+| `Keypad 1` | `brandeggio_giu_sinistra` | diagonale |
+| `Keypad 3` | `brandeggio_giu_destra` | diagonale |
+| `Left Shift`, `Right Shift`, `Keypad 0` | `lento` | tenuto: la mira va a un quarto della velocità |
+| `Keypad 5` | `aggancio` | non fa ancora niente (si vede solo nella diagnostica del banco) |
+| `Keypad /` | `canale` | non fa ancora niente |
+| `Keypad *`, `K` | `scatto` | non fa ancora niente |
+
+### Armi
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| `B` | `baie` | baie aperte o chiuse (2,5 s) |
+| `L`, `Keypad Enter` | `laser` | laser acceso o spento: 40 s di calore, poi 60 s per smaltirlo |
+| `Spazio` (`Space`) | `sgancio` | sgancia; con le baie chiuse le apre e poi le richiude |
+
+### Viste
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| `F1` | `vista_frontale` | cockpit frontale |
+| `F2` | `vista_alta` | vista alta: il pannello si abbassa |
+| `F3` | `vista_carta` | carta a pieno schermo (carta di controllo) |
+| `F5` | `vista_esterna` | vista esterna; di nuovo: inseguimento, di lato, dietro l'arma in volo |
+| `F6` | `vista_sensore` | immagine della torretta a pieno schermo |
+| `F7` | `vista_pannello` | pannello completo |
+| `F8` | `vista_console_sinistra` | console sinistra |
+| `F9` | `vista_console_destra` | console destra |
+| `F4` | `vista_divina` | vista divina; solo nel replay |
+| `F11` | `vista_banco` | banco di prova della torretta; un tasto di vista torna alla missione |
+| `F10` | `uscita_schermo` | uscita nitida a multipli interi o sharp bilinear |
+| `F12` | `istantanea` | salva l'immagine in `istantanee/` |
+
+### Missione e programma
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| `Invio` (`Return`) | `conferma` | decollo dal briefing; nuova missione dal debriefing |
+| `E` | `fine_missione` | chiude il volo e va al debriefing |
+| `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
+
+## Il mouse
+
+Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tasto sull'immagine o il destro.
+
+| Gesto | Che cosa fa |
 |---|---|
-| `F1` | cockpit frontale |
-| `F2` | vista alta |
-| `F3` | carta a pieno schermo (carta di controllo) |
-| `F6` | sensore a pieno schermo |
-| `F7` | pannello completo |
-| `F8` / `F9` | console sinistra / destra |
-| `F5` | vista esterna; di nuovo: inseguimento, di lato, dietro l'arma in volo |
-| `F11` | banco di prova della torretta (un tasto di vista torna alla missione) |
-| `F10` | uscita nitida a multipli interi o sharp bilinear |
-| `F12` | istantanea in `istantanee/` |
-| `Esc` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce |
+| Puntatore fermo su un tasto d'MFD, mezzo secondo | l'aiuto: che cosa fa quel tasto e come si preme da tastiera |
+| Sinistro su un tasto d'MFD | preme il tasto |
+| Sinistro tenuto sull'immagine della torretta | la mira va dove va il mouse (`inverti_mouse = true`: si trascina il terreno, al contrario) |
+| Destro tenuto, ovunque | a leva: lo scarto dal punto di pressione è la deflessione di uno stick |
+| Tocco breve del destro su una zona | la ingrandisce: 2×, poi pieno schermo dove è previsto |
+| Rotella avanti su una zona | la ingrandisce come il tocco |
+| Rotella indietro | indietro di un livello; non esce mai dal programma |
+| Tasto centrale, doppio clic | ingrandiscono come la rotella; il doppio clic, sopra un tasto d'MFD, prima preme il tasto |
 
-## MFD e ingrandimento
+## I tasti degli MFD
 
-| Tasto | Comando |
+Da tastiera valgono sull'**MFD attivo**, quello con la cornice accesa. Un'etichetta tenue è un tasto che non fa ancora niente.
+
+| Tasto | Nel file | Che cosa fa |
+|---|---|---|
+| `M` | `mfd_attivo` | passa all'altro MFD (anche un clic su un MFD lo rende attivo) |
+| `G` | `ingrandisci` | ingrandisce l'MFD attivo: 2×, poi pieno schermo |
+| `1` | `mfd_tasto_1` | primo tasto in alto |
+| `2` | `mfd_tasto_2` | secondo tasto in alto |
+| `3` | `mfd_tasto_3` | terzo tasto in alto |
+| `4` | `mfd_tasto_4` | quarto tasto in alto |
+| `5` | `mfd_tasto_5` | quinto tasto in alto |
+| `6` | `mfd_tasto_6` | primo tasto in basso |
+| `7` | `mfd_tasto_7` | secondo tasto in basso |
+| `8` | `mfd_tasto_8` | terzo tasto in basso |
+| `9` | `mfd_tasto_9` | quarto tasto in basso |
+| `0` | `mfd_tasto_10` | quinto tasto in basso |
+
+### MFD destro
+
+| Pagina | `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira avanti | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | CON *(non ancora)* | INS *(non ancora)* | POS *(non ancora)* | PAG: pagina dopo |
+| **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
+| **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
+| **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
+
+### MFD sinistro
+
+| `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
+|---|---|---|---|---|---|---|---|---|---|
+| CART: carta | NAV: navigazione | PIAN: piano di volo | RCS: firma | PUL: radar *(non ancora)* | MIN: portate dei radar, sulla carta | ORA *(non ancora)* | +: avvicina la carta, fino a 10 km | −: allontana la carta, fino a 80 km | MENU: pagina dopo |
+
+## Nel replay (capitolo 15)
+
+Gli stessi tasti, con un altro significato.
+
+| Tasto | Che cosa fa |
 |---|---|
-| `1` … `5` | i tasti in alto dell'MFD attivo, da sinistra a destra |
-| `6` … `0` | i tasti in basso dell'MFD attivo; `0` è PAG o MENU |
-| `M` | passa all'altro MFD |
-| `G` | ingrandisce l'MFD attivo: 2×, poi pieno schermo |
-| mouse, sinistro su un tasto d'MFD | preme il tasto |
-| rotella avanti su una zona, o tocco breve del destro | la ingrandisce: 2×, poi pieno schermo dove è previsto |
-| rotella indietro | torna indietro di un livello (non esce mai dal programma) |
-| mouse, centrale; doppio clic fuori dai tasti | ingrandiscono come la rotella |
+| `F4` | vista divina |
+| `F1`–`F3`, `F5`–`F9` | cockpit e vista esterna, come in volo |
+| `Spazio` | pausa; a nastro finito, ricomincia |
+| Frecce a destra e a sinistra | evento dopo, evento prima |
+| Frecce su e giù | velocità: ¼, ½, 1, 2, 4, 8, 16 |
+| `G` | la carta segue il Prizrak o mostra tutta la zona; nel cockpit, la vista del pilota |
+| `M`, clic su un radar | sceglie il radar |
+| Clic sulla linea temporale | porta a quell'istante |
+| `R` | riprende il volo da quell'istante |
+| `Esc` | torna al debriefing; se il replay è stato aperto da un file, esce |
 
-Tasti e pagine sono nel capitolo 2, §2.3.1.
+## Gamepad e joystick
 
-## Missione
+Il gamepad (anche i mini pad a una mano): levetta sinistra cloche, levetta destra mira, grilletti pedaliera.
 
-| Tasto | Comando |
-|---|---|
-| `Invio` | decollo dal briefing; nuova missione dal debriefing |
-| `E` | chiude la missione in volo e va al debriefing |
-
-In missione `R` non riparte (capitolo 12).
-
-I tasti valgono per posizione, come su una tastiera americana. Sulla tastiera italiana la manetta è quindi su `ì` (più) e `'` (meno),
-i due tasti a sinistra di Backspace: il `-` e il `+` italiani non fanno niente. `,` e `.` sono al loro posto. Per cambiarli: `data/comandi/comandi.toml`.
-
-## Replay (capitolo 15)
-
-| Tasto | Azione | |
+| Pulsante | Nel file | Che cosa fa |
 |---|---|---|
-| `R` | dal debriefing: rivede il volo. Nel replay: riprende il volo da quell'istante | |
-| `F4` | vista divina (solo nel replay) | |
-| `Spazio` | pausa; a nastro finito, ricomincia | |
-| Frecce a destra e a sinistra | evento dopo, evento prima | |
-| Frecce su e giù | velocità: ¼, ½, 1, 2, 4, 8, 16 | |
-| `G` | la carta segue il Prizrak o mostra tutta la zona; nel cockpit, la vista del pilota | |
-| `M`, clic su un radar | sceglie il radar | |
-| Clic sulla linea temporale | porta a quell'istante | |
-| `Esc` | torna al debriefing; se il replay è stato aperto da un file, esce | |
+| croce su e giù | `manetta_piu`, `manetta_meno` | manetta |
+| croce a destra e a sinistra | `campo_stretto`, `campo_largo` | campo |
+| dorsale destro | `postbruciatore` | postbruciatore |
+| dorsale sinistro | `lento` | mira lenta |
+| Back, Start | `orizzonte`, `quota` | autopilota |
+| Y | `asservire` | mira avanti |
+| B | `laser` | laser |
+| pressione della levetta sinistra | `baie` | baie |
+| pressione della levetta destra | `sgancio` | sgancio |
+| A, X | `aggancio`, `scatto` | non fanno ancora niente |
 
-## Volo
+Il joystick ha cloche sugli assi 0 e 1 e mira sul cappello; manetta, pedaliera e mini-stick si assegnano nel file, leggendo gli indici
+nella diagnostica del banco (`F11`).
 
-| Tasto | Comando | Gamepad |
-|---|---|---|
-| frecce | cloche: ↑ spinge, ↓ tira, ← → rollio | levetta sinistra |
-| `,` `.` | pedaliera | grilletti |
-| `=` `-` | manetta (sulla tastiera italiana: `ì` e `'`, vedi sotto) | croce su e giù |
-| `Tab` | postbruciatore acceso o spento | dorsale destro |
-| `H` | autopilota: ritorno all'orizzonte | Back |
-| `Q` | autopilota: quota barometrica | Start |
-| `R` | ripartire dopo uno schianto o un abbattimento | — |
+## Cambiare un tasto
 
-## Torretta
-
-| Tasto | Comando | Gamepad |
-|---|---|---|
-| `T` | torretta fuori o dentro (4 s) | — |
-| tastierino `8` `2` `4` `6`, diagonali `7` `9` `1` `3` | linea di mira: tocco = passo di 1/16 di campo, tenuto = velocità in rampa | levetta destra |
-| tastierino `+` / `−`; `Z` | campo più stretto / più largo; `Z` in ciclo | croce a destra / a sinistra |
-| tastierino `0`, Maiuscolo | lento (× 0,25) | dorsale sinistro |
-| tastierino `.`, `A` | asservire | Y |
-| mouse, sinistro tenuto sull'immagine della torretta | a sfera: la linea di mira va dove va il mouse | — |
-| mouse, destro tenuto | a leva: lo scarto dal punto di pressione è la deflessione (un tocco breve ingrandisce) | — |
-| tastierino `5`, `/`, `*`; `K` | aggancio, canale, scatto: per ora solo nella diagnostica del banco | A, —, X |
-
-## Armi
-
-| Tasto | Comando | Gamepad |
-|---|---|---|
-| `B` | baie aperte o chiuse (2,5 s) | pressione della levetta sinistra |
-| `L`, tastierino `Invio` | laser acceso o spento | B |
-| `Spazio` | sgancio (con le baie chiuse le apre e poi le richiude) | pressione della levetta destra |
-
-Il fascicolo della ricognizione (capitolo 8, concept) è su `F`, perché `B` è delle baie.
+Si scrive in `data/comandi/comandi.toml`, nella sezione `[tastiera]`: `"Nome del tasto" = "nome_dell_azione"`. Un tasto o un'azione
+sbagliati fermano il programma con l'errore e la riga. Si può dare una mappa a parte a un tastierino USB dedicato (capitolo 3 §3.2 e capitolo 7 §7.4).

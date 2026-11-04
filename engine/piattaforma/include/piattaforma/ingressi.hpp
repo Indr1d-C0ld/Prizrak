@@ -48,6 +48,8 @@ public:
     std::vector<std::string> diagnostica() const;
     // Dove il tasto sinistro afferra il terreno (mouse a sfera): l'immagine della torretta della scena
     void area_sfera(Rettangolo r) { area_sfera_ = r; }
+    // Dov'è il puntatore e da quanto è fermo, per gli aiuti
+    Puntatore puntatore() const;
 
 private:
     static constexpr std::size_t N_AZIONI = static_cast<std::size_t>(Azione::quante);
@@ -76,6 +78,8 @@ private:
     static constexpr std::uint64_t TOCCO_DESTRO_NS = 250000000, ROTELLA_NS = 150000000;
     std::uint64_t destro_t_ = 0, rotella_t_ = 0;
     int destro_px_ = -1, destro_py_ = -1;
+    int punt_x_ = -1, punt_y_ = -1;
+    std::uint64_t punt_t_ = 0;
     std::deque<ClicSchermo> clic_;            // i clic vanno ai passi, uno per passo
     std::string ultima_sorgente_ = "—", ultimo_comando_ = "—";
 };

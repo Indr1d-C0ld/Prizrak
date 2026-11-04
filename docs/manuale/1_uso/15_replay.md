@@ -141,4 +141,4 @@ analogica, che cambia di continuo, è di più: il volo di prova di 7 minuti, con
 - La pagina REG del registratore resta quella del capitolo 7, con i segni e il tasto RIAV spento: il replay non passa da lì.
 - L'immagine del registratore nel debriefing si prende solo se la TV è sullo schermo: rivedere il volo non la cambia.
 - I lobi della firma non hanno scritte: i numeri sono nel pannello.
-- Nessuno l'ha ancora provato a mano in una finestra vera: tasti e clic sono verificati con gli eventi di SDL, senza schermo.
+- Le prove automatiche passano dagli eventi di SDL, senza schermo; la prima prova a mano è del 4/11/2026.

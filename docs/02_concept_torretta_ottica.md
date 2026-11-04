@@ -104,7 +104,7 @@ Il monoposto fa tutto: comandi pochi e sempre uguali, ispirati ai tasti d'impugn
 | Torretta fuori / dentro | `T` | — | tasto 5 |
 | Muovere la linea di mira (§4.5) | tastierino numerico, anche dedicato; frecce (con Maiuscolo: fine) | trascinare sull'immagine (a sfera) | asse analogico libero, oppure cappello |
 | Aggancio: area, poi punto; due volte = sgancia l'aggancio | `Invio` | clic | grilletto a metà corsa |
-| Campo largo / medio / stretto | `Z` | rotella | tasto 4 |
+| Campo largo / medio / stretto | `Z` | — (la rotella ingrandisce le zone del cockpit) | tasto 4 |
 | Canale TV / BL / IR | `C` | tasto dell'MFD | — |
 | Laser: telemetro (tocco) / designa (tenuto o commutato) | `L` / `Maiusc+L` | tasti dell'MFD | grilletto a fine corsa |
 | Asservire al punto di rotta, all'HUD, al bersaglio | `A` (ciclo) | tasti dell'MFD | tasto 3 |

@@ -96,6 +96,12 @@ bool Ingressi::attiva(Azione a) const {
     return tenute_[i] > 0 || premute_[i];
 }
 
+Puntatore Ingressi::puntatore() const {
+    if (sfera_ || leva_) return {};
+    const std::uint64_t ora = SDL_GetTicksNS();
+    return {punt_x_, punt_y_, ora > punt_t_ ? static_cast<double>(ora - punt_t_) * 1e-9 : 0.0};
+}
+
 EventiFotogramma Ingressi::raccogli() {
     EventiFotogramma ev;
     SDL_Event e;
@@ -121,6 +127,7 @@ EventiFotogramma Ingressi::raccogli() {
                 }
                 break;
             case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+                punt_t_ = e.button.timestamp;   // dopo un clic l'aiuto sparisce, e torna se il puntatore resta lì
                 int x = 0, y = 0;
                 f_.in_tela(e.button.x, e.button.y, x, y);
                 const Rettangolo& a = area_sfera_;
@@ -163,6 +170,8 @@ EventiFotogramma Ingressi::raccogli() {
                 break;
             }
             case SDL_EVENT_MOUSE_MOTION:
+                f_.in_tela(e.motion.x, e.motion.y, punt_x_, punt_y_);
+                punt_t_ = e.motion.timestamp;
                 // a sfera: la linea di mira va dove va il mouse (inverti_mouse: si trascina il terreno, al contrario)
                 if (sfera_) { mouse_x_ += e.motion.xrel; mouse_y_ -= e.motion.yrel; }
                 // a leva: lo scarto dal punto di pressione è la deflessione di uno stick

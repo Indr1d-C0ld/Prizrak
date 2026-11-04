@@ -76,14 +76,15 @@ al tasto, il tasto PAG sempre in basso a destra.
   destra, `6`…`0` quelli in basso. `M` passa all'altro MFD; un clic su un MFD lo rende attivo.
 
 L'etichetta dice lo stato: **brillante** il tasto acceso o la pagina scelta, **normale** quello che si può premere,
-**tenue** quello che non fa ancora niente. I tasti che agiscono sui sistemi fanno esattamente ciò che fa il loro tasto
+**tenue** quello che non fa ancora niente. Col puntatore fermo su un tasto per mezzo secondo compare un cartellino: che cosa fa e come si
+preme da tastiera. I tasti che agiscono sui sistemi fanno esattamente ciò che fa il loro tasto
 della tastiera: laser, baie, campo, asservimento.
 
 **MFD destro, ambra** (le pagine sono nel capitolo 7, §7.5). PAG le percorre in ciclo.
 
 | Pagina | In alto | In basso |
 |---|---|---|
-| **TV** | TV (canale) · campo · SERV (asservire) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · CON · INS · POS · PAG |
+| **TV** | TV (canale) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · CON · INS · POS · PAG |
 | **ARMA** | ARMA · BAIA (baie aperte o chiuse) · SAL · AGG · TV (torna alla pagina TV) | PAG |
 | **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) | PAG |
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |

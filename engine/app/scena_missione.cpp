@@ -167,6 +167,11 @@ bool ScenaMissione::ingrandita() const {
     return fase_ == Fase::volo && volo_->ingrandita();
 }
 
+void ScenaMissione::puntatore(const Puntatore& p) {
+    if (fase_ == Fase::replay) replay_->puntatore(p);
+    else volo_->puntatore(p);
+}
+
 void ScenaMissione::fine_volo() {
     fase_ = Fase::debriefing;
     registro_.testa.impronta_finale = impronta();
