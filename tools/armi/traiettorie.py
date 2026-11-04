@@ -96,6 +96,7 @@ class Arma:
         self.guida = g.get("tipo", "nessuna")
         self.n = g.get("navigazione", 4.0)
         self.g_max = g.get("g_max", 20.0)
+        self.finezza = g.get("finezza_max", 0.0)
         self.cono = g.get("cercatore_cono_deg", 45.0)
         self.ritardo = g.get("ritardo_guida_s", 0.5)
         self.tempo_max = g.get("tempo_volo_max_s", 80.0)
@@ -150,9 +151,14 @@ def simula(arma, pos, vel, rif=None, bersaglio=None, guida=True):
                 g = (g[0], g[1], g[2] + G0)
                 g = diff(g, per(vel, punto(g, vel) / (v * v)))
                 gm, lim = norma(g), arma.g_max * G0
+                portanza = min(gm, lim)
                 if gm > lim:
                     g = per(g, lim / gm)
                 acc = somma(acc, g)
+                if arma.finezza > 0.0:
+                    cl = portanza * massa / max(q * arma.area, 1.0)
+                    indotta = cl * cl / (4.0 * arma.cd(v / a_suono) * arma.finezza ** 2) * q * arma.area / massa
+                    acc = somma(acc, per(vel, -indotta / v))
         p_prima = pos
         vel = somma(vel, per(acc, h))
         pos = somma(pos, per(vel, h))

@@ -55,11 +55,11 @@ contromisure arriveranno più avanti.
 |---|---|
 | Massa | 525 kg, 159 kg di TNT equivalente nello scoppio |
 | Cercatore | laser semiattivo, vede la macchia entro 30° dalla sua direzione di volo |
-| Guida | navigazione proporzionale, al più 4 g: corregge qualche centinaio di metri negli ultimi 12 s |
+| Guida | navigazione proporzionale, al più 4 g, finezza massima 2 (STIMA, §9.5): la portanza costa velocità, quindi non plana |
 | Sgancio | da 200 m a 5000 m sul terreno; sotto o sopra lo sgancio è negato («SGANCIO NEGATO: QUOTA…») |
 | Spoletta | a impatto |
 
-Dove arriva, a 950 km/h (dossier 17 §8.5; li verifica `tools/armi/traiettorie.py` e li riproduce il motore):
+Dove arriva, a 950 km/h, senza eiettore (dossier 17 §8.5; li verifica `tools/armi/traiettorie.py` e li riproduce il motore). Nel gioco la bomba esce con 6 m/s verso il ventre, e cade circa 110 m prima e 0,6 s prima:
 
 | Sgancio | Distanza | Caduta |
 |---|---|---|
@@ -91,12 +91,32 @@ Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte,
 |---|---|
 | **SGANCIO TRA 00:37** | mancano tanti secondi, in volo diritto a questa velocità |
 | **VIRA A DESTRA**, **VIRA A SINISTRA** | senza guida la bomba cadrebbe a lato oltre la finestra: su questa rotta l'HUD non dà il consenso |
+| **TORRETTA NON TIENE: CABRA** | la bomba ci arriverebbe, ma continuando diritti da qui la torretta perderebbe la macchia negli ultimi 12 s: fuori dal brandeggio, o più veloce dei suoi 15°/s |
 | **OLTRE** | il punto buono è passato |
 | **SOTTO 200 M**, **SOPRA 5000 M** | l'altezza sul suolo è fuori dai limiti dell'arma: lo sgancio verrebbe negato |
 
-- **«SGANCIO»** lampeggia in grande quando lo scarto senza guida, lungo e di lato **insieme**, è entro 250 m, alla quota giusta. Prima del nodo 12 contava solo lo scarto lungo la rotta. Tirando in cabrata il cerchio corre in avanti verso il quadrato.
+- **«SGANCIO»** lampeggia in grande quando il cerchio è dentro la **finestra** della bomba, alla quota giusta, e la torretta regge. Tirando in cabrata il cerchio corre in avanti verso il quadrato.
 
-**Quei 250 m sono una regola di gioco, e non descrivono bene la bomba.** Misurato in volo livellato col laser acceso: sganciata a 1 km di lato dal bersaglio, da 2000 a 4000 m sul suolo cade entro 1 m (senza laser, a 1006 m); da 1000 m cade a 274 m. Da 700 m in giù manca anche con scarto zero, di 60–450 m, perché le baie aperte coprono la linea di mira e la guida lavora solo negli ultimi secondi. In alto l'HUD è quindi molto più prudente della bomba; in basso, in volo livellato, promette troppo. La cabrata del concept 02 resta il modo giusto: il pilota di prova, da 220 m, cade a 1 m dal punto.
+**La finestra.** Una bomba guidata non deve cadere sul cerchio: basta che dal cerchio riesca ad arrivare al bersaglio. Quanto può arrivare dipende dal tempo di caduta, e la barra della pagina ARMA (capitolo 7, §7.5) mostra lo stesso dato in chilometri:
+
+| Caduta senza guida | Circa da | Il bersaglio oltre il cerchio | Il bersaglio prima del cerchio | Di lato |
+|---|---|---|---|---|
+| 14 s | 1000 m | 2000 m | 1000 m | 750 m |
+| 17 s | 1500 m | 2500 m | 1000 m | 1000 m |
+| 20 s | 2000 m | 2750 m | 1000 m | 1400 m |
+| 25 s | 3000 m | 3000 m | 1000 m | 1600 m |
+| 30 s | 4000 m | 2500 m | 1000 m | 1800 m |
+| 34 s | 5000 m | 2000 m | 1000 m | 1800 m |
+
+In **LUN** si legge così: da 2000 m è buono tutto fra −2750 e +1000. Oltre i 25 s il primo limite cala perché il laser dura 40 s. La finestra è per scarti presi uno alla volta: più siete di lato, più si restringe. Al bordo laterale il limite sul corto perde il 20%, quello sul lungo arriva a zero: da 3000 m e 1500 di lato il cerchio può superare il bersaglio solo di 120 m. Il motivo è il cercatore: con il laser acceso a T−12 s, un bersaglio troppo di lato sta fuori dai suoi 30° e la bomba non lo vede mai.
+
+**Senza laser** (in raffreddamento, RAFFR sull'MFD) non si guida niente. La finestra è di **±50 m** attorno al cerchio, e la riga LUN dice dove cadrà davvero la bomba.
+
+**La torretta.** Da circa 900 m in giù, in volo diritto, sorvolando il bersaglio la linea di mira gira più in fretta dei 15°/s del brandeggio (§9.5.1): l'HUD non dà il consenso e dice di cabrare. Il calcolo vale per il volo diritto da qui, alla velocità e con l'assetto di adesso. Quindi durante una tirata è prudente, e a manetta piena il consenso può durare pochissimo. Il pilota di prova, a 5,4 km dal bersaglio e a 1170 km/h, tira 4 g e ha il consenso solo da 265 a 300 m, per **0,35 s**; lo coglie perché guarda a ogni passo, e la bomba cade a meno di 1 m dal punto. Chi vola a mano può non vederlo: la riga è un avviso e non nega lo sgancio. Sganciando poco prima, ancora su «TORRETTA NON TIENE», e continuando a salire a 45°, la bomba cade lo stesso sul punto (misurato: da 229 m, a 1 m). È un limite noto di questa versione, da correggere con misure in cabrata.
+
+**Che cosa è misurato e che cosa no.** La tabella viene da 5940 sganci veri col motore (da 1000 a 4800 m, in volo diritto a circa 800 km/h, 11 scarti di lato e 45 lungo la rotta, laser dallo sgancio o solo a T−12) tenendo quello che cade entro 5 m in tutti i casi. In quella griglia, con questa logica, i consensi sono 2006 e il peggiore cade a 2,8 m. Sono **misure del motore, non dati storici**, e dipendono da una **STIMA**: la finezza massima 2 della bomba, per cui non ci sono dati pubblici. Non vanno prese per le prestazioni della KAB-500L vera. Sono provati col volo diritto, non tutti i casi di cabrata.
+
+Fuori finestra la bomba manca davvero: da 2000 m e 5000 m prima cade a 3,4 km dal bersaglio, da 1000 m e 5000 m prima a 3,5 km, da 2000 m e 1500 m oltre a 1,5 km; a 600 m in volo livellato, con la torretta che non regge, a 128 m. Prima di questa versione il consenso era un cerchio di ±250 m, una regola di gioco, e la guida era gratis: da 1000 m la bomba planava per 8 km.
 
 Con una bomba in volo, l'ultima riga diventa **KAB T−18**, i secondi all'impatto della prima che cade, con una **G** quando il cercatore vede la macchia. Negli ultimi 12 secondi, se non c'è una macchia, lampeggia **KAB SENZA LASER**.
 
@@ -113,7 +133,7 @@ prove del nodo 6 le hanno trovate tutte):
 - **Il sorvolo.** Passando sopra il bersaglio la linea di mira gira di V/h radianti al secondo: a 600 m e 950 km/h
   sono 25°/s, più dei 15°/s del brandeggio. La torretta resta indietro e la macchia corre sul terreno, e la bomba le
   va dietro. La bomba vola più lenta dell'aereo: se dopo lo sgancio andate dritti, sorvolate il bersaglio poco prima
-  dell'impatto.
+  dell'impatto. L'HUD lo avverte prima dello sgancio: «TORRETTA NON TIENE: CABRA» (§9.5).
 - **La linea di mira radente.** Bassi e lontani, il raggio sfiora il terreno: la macchia finisce sul primo rilievo
   davanti al bersaglio, anche centinaia di metri prima.
 

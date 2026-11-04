@@ -81,8 +81,25 @@ TEST_CASE("missione: «Porta aperta» intera col pilota di prova, una KAB sull'H
     c.conferma = true;
     m.passo(c, 1.0 / 60.0);
     PilotaProva pilota;
-    for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), 1.0 / 60.0);
+    // lo sgancio: sotto i 600 m di quota e col consenso dell'HUD, che in cabrata dura meno di mezzo secondo (manuale §9.5)
+    bool sganciato = false;
+    double quota_sgancio = 0.0;
+    auto hud_sgancio = VoloProva::SituazioneAttacco::Sgancio::niente;
+    for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) {
+        const ComandiBanco comandi = pilota.comandi(m.volo());
+        if (!sganciato && comandi.sgancio) {
+            const auto& s = m.volo().aereo().stato();
+            sganciato = true;
+            quota_sgancio = s.z - m.volo().terreno().quota(s.x, s.y);
+            hud_sgancio = m.volo().situazione_attacco().sgancio;
+        }
+        m.passo(comandi, 1.0 / 60.0);
+    }
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    REQUIRE(sganciato);
+    MESSAGE("sgancio a ", quota_sgancio, " m sul terreno");
+    CHECK(quota_sgancio < 600.0);
+    CHECK(hud_sgancio == VoloProva::SituazioneAttacco::Sgancio::pronto);
     const Missione& mi = m.missione();
     CHECK(mi.fine() == FineMissione::rientro);
     // tutti i punti passati (l'uscita chiude la missione a 3 km, prima del suo raggio di 2 km), PI quasi in orario

@@ -596,7 +596,12 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Il quadrante sulla palpebra: il prossimo punto e lo scarto sul piano.
    - 140 prove. Manuale: capitolo 2, 6 §6.7, 12 §12.3 e §12.4.1, 15, appendice A, glossario.
    - Da fare ancora della carta del briefing: annotazioni che restano in volo, simboli NATO e sovietici; la carta PIAN è ancora a blocchi.
-   - Prossimi nodi (proposta): 15 la finestra di SGANCIO sulla bomba vera e le annotazioni e i simboli della carta; 16 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti.
+   r. **La finestra di SGANCIO sulla bomba vera** (nodo 15, versione 0.15.0, 4/11/2026):
+   - «SGANCIO» si accende solo dove la bomba arriva davvero, per tempo di caduta, e se la torretta tiene il punto; altrimenti «TORRETTA NON TIENE: CABRA». Via il cerchio di ±250 m. La pagina ARMA mostra la stessa finestra. Col laser in raffreddamento, ±50 m.
+   - La guida della KAB ora costa resistenza, e il cerchio tiene conto dell'eiettore. La finezza 2 è una STIMA e la tabella è una misura del motore, 5940 sganci veri: non sono dati storici. I nastri vecchi non sono più fedeli, perché sono cambiati i dati dell'arma.
+   - Manuale: capitolo 7 §7.5, capitolo 9 §9.4 e §9.5.
+   - Il pilota di prova sgancia al consenso dell'HUD. Da correggere: a manetta piena, in cabrata, il consenso dura 0,35 s, troppo poco per chi vola a mano, perché il calcolo della torretta suppone il volo diritto.
+   - Prossimi nodi (proposta, non confermata): i due difetti della 0.14.0, poi annotazioni e simboli della carta del briefing, centro di controllo che chiude la slice, schede dei mezzi con le armi, strade e traffico a lotti, schermata del carico, cannone e missioni di azione.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

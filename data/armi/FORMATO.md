@@ -24,6 +24,7 @@ spinta_n = 0.0
 tipo = "sar"                     # sar (semiattiva, serve l'illuminatore), laser, comando, nessuna
 navigazione = 4.0                # costante N' della navigazione proporzionale
 g_max = 20.0                     # fattore di carico massimo di manovra
+finezza_max = 2.0                # facoltativo: portanza su resistenza massima, la portanza costa resistenza indotta
 cercatore_cono_deg = 45.0        # semi-angolo entro cui il cercatore vede il bersaglio o la macchia laser
 ritardo_guida_s = 0.5            # dopo il lancio o lo sgancio, prima di guidare
 portata_min_m = 1500.0
@@ -31,6 +32,13 @@ portata_max_m = 40000.0
 quota_min_m = 60.0
 quota_max_m = 17700.0
 tempo_volo_max_s = 80.0          # poi si autodistrugge o cade
+# facoltativo: la finestra di sgancio di una bomba guidata (kab500l.toml dice come misurarla)
+[finestra]
+caduta_s = [14.0, 20.0]          # tempo di caduta senza guida
+corto_m = [-2000.0, -2750.0]     # quanto prima del punto balistico, in metri dell'indice di sgancio
+lungo_m = [1000.0, 1000.0]       # quanto dopo
+laterale_m = [750.0, 1400.0]     # quanto di lato
+balistico_m = 50.0               # senza guida
 # spoletta e testata
 [testata]
 tipo = "frammentazione"          # frammentazione, scoppio, penetrante

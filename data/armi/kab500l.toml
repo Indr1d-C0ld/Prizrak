@@ -26,6 +26,9 @@ navigazione = 3.0
 # Alette canard di una bomba da 500 kg: STIMA [B] 4 g, compresa la compensazione della gravità. Basta per correggere
 # ±200 m di errore di sgancio negli ultimi 12 s (controllo dello strumento).
 g_max = 4.0
+# La portanza delle alette costa resistenza indotta. Finezza massima (portanza su resistenza) 2, STIMA [B]: una bomba senza ali
+# non ha dati pubblici su questo. Senza, la guida annullava la gravità gratis e da 1000 m la bomba planava per 8 km (nodo 15).
+finezza_max = 2.0
 # 24N1: campo 2°, angolo massimo 30° (dossier 03 §8.1) [M]; per il 27N stesso valore, STIMA [B]. Il motore misura il
 # cono dalla velocità della bomba: all'accensione del laser (12 s prima dell'impatto, concept §5) la macchia è a
 # 15–20° sotto la traiettoria.
@@ -41,6 +44,18 @@ portata_max_m = 8000.0
 quota_min_m = 200.0
 quota_max_m = 5000.0             # [M] dossier 03 §2.8
 tempo_volo_max_s = 60.0          # STIMA [B]: la caduta più lunga in campo è ~41 s (cabrata a 45°, dossier 17 §8.5 c.3b)
+
+# La finestra di sgancio, misurata: 5940 sganci veri col motore (da 1000 a 4800 m sopra il punto, in volo diritto a 800 km/h, 11 scarti di lato e 45 lungo la
+# rotta, ogni 125 m, laser dallo sgancio o solo a T-12), tenendo gli scarti che cadono entro 5 m in tutti i casi. Per tempo di caduta senza guida, in metri
+# dell'indice di sgancio, che tiene conto dell'eiettore: prima del punto balistico (corto), dopo (lungo), di lato. Vale la STIMA della finezza qui sopra.
+# Oltre 25 s il corto cala: il laser dura 40 s. Sotto i 14 s i valori sono prudenti: lì in volo livellato decide la torretta, e la misura non separa i due limiti.
+# Di lato la finestra si restringe (situazione_attacco, volo_hud.cpp): il corto del 20% al bordo, il lungo con 1 − (lato/laterale)²: oltre, il cercatore non vede la macchia a T-12.
+[finestra]
+caduta_s =   [8.0, 11.0, 14.0, 17.0, 20.0, 25.0, 30.0, 34.0]
+corto_m =    [-500.0, -1000.0, -2000.0, -2500.0, -2750.0, -3000.0, -2500.0, -2000.0]
+lungo_m =    [500.0, 750.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0]
+laterale_m = [300.0, 500.0, 750.0, 1000.0, 1400.0, 1600.0, 1800.0, 1800.0]
+balistico_m = 50.0               # senza laser non si corregge niente: STIMA [B], l'errore di una caduta libera dell'epoca
 
 [testata]
 # Testata in conflitto tra le fonti (dossier 03 §2.8): 450 kg con circa metà esplosivo, oppure 360 kg [B]. Per lo

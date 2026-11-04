@@ -193,6 +193,9 @@ std::optional<double> VoloProva::scarto_sgancio() const {
 void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     const auto& s = aereo_.stato();
     const auto vel = aereo_.verso_mondo({s.u, s.v, s.w});
+    const auto giu = aereo_.verso_mondo({0, 0, 1});
+    // la bomba lascia la baia con la velocità dell'aereo più 6 m/s dall'eiettore, verso il ventre
+    constexpr double BAIA_M = 1.5, EIETTORE_M_S = 6.0;
     const double sul_terreno = s.z - terreno_.quota(s.x, s.y);
     avviso_s_ = std::max(0.0, avviso_s_ - dt);
 
@@ -277,18 +280,16 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     }
     if (sgancio_chiesto_ && baie_aperte() && !schianto_) {
         sgancio_chiesto_ = false;
-        // la bomba lascia la baia con la velocità dell'aereo più 6 m/s dall'eiettore, verso il ventre
-        const auto giu = aereo_.verso_mondo({0, 0, 1});
         Ordigno b;
         b.d = kab_.get();
         b.id = ++bombe_lanciate_;
         b.massa = kab_->massa;
-        b.x = s.x + giu[0] * 1.5;
-        b.y = s.y + giu[1] * 1.5;
-        b.z = s.z + giu[2] * 1.5;
-        b.vx = vel[0] + giu[0] * 6.0;
-        b.vy = vel[1] + giu[1] * 6.0;
-        b.vz = vel[2] + giu[2] * 6.0;
+        b.x = s.x + giu[0] * BAIA_M;
+        b.y = s.y + giu[1] * BAIA_M;
+        b.z = s.z + giu[2] * BAIA_M;
+        b.vx = vel[0] + giu[0] * EIETTORE_M_S;
+        b.vy = vel[1] + giu[1] * EIETTORE_M_S;
+        b.vz = vel[2] + giu[2] * EIETTORE_M_S;
         bombe_.push_back(b);
         --kab_rimaste_;
         if (chiudi_baie_tra_ >= 0.0) chiudi_baie_tra_ = 1.0;
@@ -319,10 +320,11 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     }
     std::erase_if(bombe_, [](const Ordigno& b) { return b.esito != EsitoOrdigno::in_volo; });
 
-    // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida (10 volte al secondo, a ogni passo quando si
-    // sgancia: in cabrata cambia in fretta)
+    // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida, con l'eiettore: senza, il cerchio sta 100–130 m oltre la bomba vera
+    // (10 volte al secondo, a ogni passo quando si sgancia: in cabrata cambia in fretta)
     if (kab_ && kab_rimaste_ > 0 && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
-        impatto_ = Balistica::impatto_balistico(*kab_, {s.x, s.y, s.z}, vel, terreno_, &caduta_s_);
+        impatto_ = Balistica::impatto_balistico(*kab_, {s.x + giu[0] * BAIA_M, s.y + giu[1] * BAIA_M, s.z + giu[2] * BAIA_M},
+                                                {vel[0] + giu[0] * EIETTORE_M_S, vel[1] + giu[1] * EIETTORE_M_S, vel[2] + giu[2] * EIETTORE_M_S}, terreno_, &caduta_s_);
     } else if (kab_rimaste_ <= 0) {
         impatto_.reset();
     }

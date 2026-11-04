@@ -13,6 +13,7 @@ namespace {
 const std::string DATI = PRIZRAK_DATI;
 constexpr double DT = 1.0 / 60.0;
 constexpr double G = std::numbers::pi / 180.0;
+constexpr double BAIE_ANTICIPO_S = 3.0;
 
 // in quota col SAU, la prua verso est, con la torretta fuori
 struct Volo {
@@ -36,6 +37,86 @@ void designa(VoloProva& v, double avanti, double destra) {
     const double vh = std::hypot(m[0], m[1]);
     const double x = s.x + m[0] / vh * avanti + m[1] / vh * destra, y = s.y + m[1] / vh * avanti - m[0] / vh * destra;
     v.punta_torretta_su(x, y, v.terreno().quota(x, y));
+}
+
+// il bersaglio a `lungo` metri oltre l'impatto previsto, lungo la rotta, e a `destra` di lato: quello che ne dice l'HUD
+VoloProva::SituazioneAttacco punta_da_impatto(VoloProva& v, double lungo, double destra) {
+    const auto i = v.impatto_previsto();
+    REQUIRE(i.has_value());
+    const auto& s = v.aereo().stato();
+    const auto m = v.aereo().verso_mondo({s.u, s.v, s.w});
+    const double vh = std::hypot(m[0], m[1]);
+    const double ex = m[0] / vh, ey = m[1] / vh;   // lungo la rotta; a destra della rotta è (ey, −ex)
+    const double x = (*i)[0] + ex * lungo + ey * destra, y = (*i)[1] + ey * lungo - ex * destra;
+    v.punta_torretta_su(x, y, v.terreno().quota(x, y));
+    return v.situazione_attacco();
+}
+
+// il laser acceso fino a che non si spegne da solo: 40 s
+void surriscalda(VoloProva& v) {
+    ComandiBanco c;
+    c.laser = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 41 * 60 && !v.laser_in_raffreddamento(); ++i) v.passo({}, DT);
+}
+
+// Uno sgancio vero contro un punto lontano dalla difesa: si parte a `quota` metri sopra il punto, a quota impostata col SAU e con la prua a est, con la
+// torretta fuori e stabilizzata sul punto; baie 3 s prima, laser appena prima dello sgancio, baie richiuse 1 s dopo. Si sgancia quando lo scarto lungo la
+// rotta arriva a `scarto`, a `lato` metri dalla rotta (positivo, la bomba senza guida cadrebbe a destra). Col laser in raffreddamento, niente laser
+constexpr double PUNTO_X = -35000.0, PUNTO_Y = 22000.0;
+struct SganciVero {
+    VoloProva::SituazioneAttacco::Sgancio hud;   // che cosa diceva l'HUD al momento dello sgancio
+    double caduta_s, dal_punto;
+};
+// si parte `prima_m` metri a ovest del punto: torretta fuori, stabilizzata sul punto
+void parti_verso_punto(VoloProva& v, double quota, double lato, double prima_m) {
+    const Terreno& t = v.terreno();
+    double x0, y0, x1, y1;   // dal piano al geografico: la scala di Terreno::metri
+    t.metri(t.lat_c(), t.lon_c(), x0, y0);
+    t.metri(t.lat_c() + 1.0, t.lon_c() + 1.0, x1, y1);
+    const double x = PUNTO_X - prima_m, y = PUNTO_Y - lato;   // verso est la destra è a sud
+    const double zp = t.quota(PUNTO_X, PUNTO_Y), sul = zp + quota - t.quota(x, y);
+    REQUIRE(sul > 200.0);
+    v.imposta_partenza(t.lat_c() + (y - y0) / (y1 - y0), t.lon_c() + (x - x0) / (x1 - x0), sul, 90.0);
+    ComandiBanco c;
+    c.volo.quota = true;
+    c.torretta = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    REQUIRE(v.torretta_fuori());
+    v.punta_torretta_su(PUNTO_X, PUNTO_Y, zp);
+}
+
+SganciVero sgancia(double quota, double scarto, double lato, bool raffreddamento = false) {
+    VoloProva v(DATI);
+    parti_verso_punto(v, quota, lato, raffreddamento ? 22000.0 : 14000.0);
+    if (raffreddamento) surriscalda(v);
+    REQUIRE(v.laser_in_raffreddamento() == raffreddamento);
+    SganciVero e{};
+    ComandiBanco c;
+    bool baie = false;
+    for (int i = 0; i < 120 * 60 && v.kab_rimaste() == 2; ++i) {
+        c = {};
+        const auto sc = v.scarto_sgancio();
+        const double vh = std::hypot(v.aereo().stato().u, v.aereo().stato().w);
+        if (sc && !baie && *sc + BAIE_ANTICIPO_S * vh >= scarto) c.baie = baie = true;
+        if (sc && v.baie_aperte() && *sc >= scarto) {
+            e.hud = v.situazione_attacco().sgancio;
+            e.caduta_s = v.caduta_prevista();
+            c.laser = !raffreddamento;
+            c.sgancio = true;
+        }
+        v.passo(c, DT);
+    }
+    REQUIRE(v.kab_rimaste() == 1);
+    for (int i = 0; i < 90 * 60 && v.impatti().empty(); ++i) {
+        c = {};
+        c.baie = i == 60;
+        v.passo(c, DT);
+    }
+    REQUIRE(v.impatti().size() == 1);
+    e.dal_punto = std::hypot(v.impatti()[0][0] - PUNTO_X, v.impatti()[0][1] - PUNTO_Y);
+    return e;
 }
 
 int pixel_hud(const Tela& t, const Rettangolo& r) {
@@ -107,35 +188,108 @@ TEST_CASE("HUD: SGANCIO non si accende se la bomba cade di lato, anche se la dis
     using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
     Volo f;
     VoloProva& v = f.v;
-    const auto i = v.impatto_previsto();
-    REQUIRE(i.has_value());
-    const auto& s = v.aereo().stato();
-    const auto m = v.aereo().verso_mondo({s.u, s.v, s.w});
-    const double vh = std::hypot(m[0], m[1]);
-    const double ex = m[0] / vh, ey = m[1] / vh;   // lungo la rotta; a destra della rotta è (ey, −ex)
-    auto punta = [&](double lungo, double destra) {
-        const double x = (*i)[0] + ex * lungo + ey * destra, y = (*i)[1] + ey * lungo - ex * destra;
-        v.punta_torretta_su(x, y, v.terreno().quota(x, y));
-        return v.situazione_attacco();
-    };
+    REQUIRE(v.impatto_previsto().has_value());
+    // da 2000 m la caduta è di circa 20 s: −3000 e +1000 lungo la rotta, 1400 di lato, con la finestra che di lato si restringe
+    REQUIRE(v.caduta_prevista() == doctest::Approx(20.0).epsilon(0.1));
+    auto punta = [&](double lungo, double destra) { return punta_da_impatto(v, lungo, destra); };
     auto o = punta(0.0, 0.0);
     CHECK(o.sgancio == Sgancio::pronto);
     CHECK(std::abs(o.scarto_m) < 1.0);
     CHECK(std::abs(o.laterale_m) < 1.0);
+    // il bersaglio più avanti dell'impatto: l'impatto ci arriverà
+    CHECK(punta(2500.0, 0.0).sgancio == Sgancio::pronto);
+    CHECK(punta(3500.0, 0.0).sgancio == Sgancio::attendi);
+    // il bersaglio già indietro rispetto all'impatto
+    CHECK(punta(-800.0, 0.0).sgancio == Sgancio::pronto);
+    CHECK(punta(-1200.0, 0.0).sgancio == Sgancio::oltre);
+    // di lato: 1200 si può, ma con 1200 di lato anche 800 di troppo lungo la rotta sono oltre
+    CHECK(punta(0.0, 1200.0).sgancio == Sgancio::pronto);
+    CHECK(punta(-800.0, 1200.0).sgancio == Sgancio::oltre);
     // il bersaglio a destra dell'impatto: la bomba cade a sinistra, laterale negativo, si vira a destra
-    o = punta(0.0, 400.0);
-    CHECK(o.laterale_m == doctest::Approx(-400.0).epsilon(0.01));
+    o = punta(0.0, 1600.0);
+    CHECK(o.laterale_m == doctest::Approx(-1600.0).epsilon(0.01));
     CHECK(std::abs(*v.scarto_sgancio()) < 1.0);
     CHECK(o.sgancio == Sgancio::vira_destra);
-    o = punta(0.0, -400.0);
-    CHECK(o.laterale_m == doctest::Approx(400.0).epsilon(0.01));
+    o = punta(0.0, -1600.0);
+    CHECK(o.laterale_m == doctest::Approx(1600.0).epsilon(0.01));
     CHECK(o.sgancio == Sgancio::vira_sinistra);
-    // la finestra è un cerchio: 200 di lato e 200 lungo la rotta sono troppi, ognuno da solo no
-    CHECK(punta(0.0, 200.0).sgancio == Sgancio::pronto);
-    CHECK(punta(200.0, 0.0).sgancio == Sgancio::pronto);
-    CHECK(punta(200.0, 200.0).sgancio == Sgancio::attendi);    // il bersaglio più avanti: l'impatto ci arriverà
-    CHECK(punta(-200.0, 200.0).sgancio == Sgancio::oltre);     // il bersaglio già indietro rispetto all'impatto
-    CHECK(punta(-600.0, 600.0).sgancio == Sgancio::oltre);
+    // troppo di lato e già passato: non c'è da virare
+    CHECK(punta(-1200.0, 1600.0).sgancio == Sgancio::oltre);
+}
+
+TEST_CASE("HUD: dentro la finestra il consenso è vero, sganci veri che cadono entro 5 m") {
+    using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
+    struct Caso {
+        double quota, scarto, lato;
+    };
+    for (const Caso& k : {Caso{1000.0, -1500.0, 250.0}, Caso{1000.0, 0.0, 0.0}, Caso{2000.0, -2500.0, 500.0}, Caso{3000.0, 0.0, 1500.0}, Caso{4000.0, -2000.0, 1000.0}}) {
+        CAPTURE(k.quota);
+        CAPTURE(k.scarto);
+        CAPTURE(k.lato);
+        const SganciVero e = sgancia(k.quota, k.scarto, k.lato);
+        MESSAGE("da ", k.quota, " m, scarto ", k.scarto, ", lato ", k.lato, ": caduta prevista ", e.caduta_s, " s, a ", e.dal_punto, " m dal punto");
+        CHECK(e.hud == Sgancio::pronto);
+        CHECK(e.dal_punto < 5.0);
+    }
+}
+
+TEST_CASE("HUD: fuori dalla finestra non c'è consenso, e la bomba cade lontano: non plana gratis") {
+    using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
+    struct Caso {
+        double quota, scarto;
+        Sgancio hud;
+    };
+    for (const Caso& k : {Caso{2000.0, -5000.0, Sgancio::attendi}, Caso{2000.0, 1500.0, Sgancio::oltre}, Caso{1000.0, -5000.0, Sgancio::attendi}}) {
+        CAPTURE(k.quota);
+        CAPTURE(k.scarto);
+        const SganciVero e = sgancia(k.quota, k.scarto, 0.0);
+        MESSAGE("da ", k.quota, " m, scarto ", k.scarto, ": a ", e.dal_punto, " m dal punto");
+        CHECK(e.hud == k.hud);
+        CHECK(e.dal_punto > 1000.0);
+    }
+    // troppo di lato per la caduta da 1000 m
+    const SganciVero lato = sgancia(1000.0, 0.0, 1500.0);
+    MESSAGE("da 1000 m, 1500 di lato: a ", lato.dal_punto, " m dal punto");
+    CHECK(lato.hud != Sgancio::pronto);
+    CHECK(lato.dal_punto > 500.0);
+}
+
+TEST_CASE("HUD: in volo livellato a 600 m la torretta non regge il sorvolo, e la bomba manca") {
+    using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
+    const SganciVero e = sgancia(600.0, 0.0, 0.0);
+    MESSAGE("da 600 m: a ", e.dal_punto, " m dal punto");
+    CHECK(e.hud == Sgancio::torretta);
+    CHECK(e.dal_punto > 30.0);
+}
+
+TEST_CASE("HUD: col laser in raffreddamento vale solo la caduta libera, ±50 m") {
+    using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
+    VoloProva v(DATI);
+    parti_verso_punto(v, 2000.0, 0.0, 22000.0);   // lontano dalla difesa: 40 s di laser verso la batteria finiscono sotto i suoi missili
+    surriscalda(v);
+    REQUIRE(v.laser_in_raffreddamento());
+    auto punta = [&](double lungo, double destra) { return punta_da_impatto(v, lungo, destra).sgancio; };
+    CHECK(punta(0.0, 0.0) == Sgancio::pronto);
+    CHECK(punta(40.0, 0.0) == Sgancio::pronto);
+    CHECK(punta(-40.0, 0.0) == Sgancio::pronto);
+    CHECK(punta(0.0, 40.0) == Sgancio::pronto);
+    CHECK(punta(80.0, 0.0) == Sgancio::attendi);
+    CHECK(punta(-80.0, 0.0) == Sgancio::oltre);
+    CHECK(punta(0.0, 80.0) == Sgancio::vira_destra);
+    CHECK(punta(0.0, -80.0) == Sgancio::vira_sinistra);
+    // i valori che col laser andrebbero bene, senza no
+    CHECK(punta(2500.0, 0.0) == Sgancio::attendi);
+    CHECK(punta(0.0, 1200.0) == Sgancio::vira_destra);
+    // e la bomba davvero: senza macchia cade dove diceva il cerchio
+    const SganciVero e = sgancia(2000.0, 0.0, 0.0, true);
+    MESSAGE("in raffreddamento, da 2000 m: a ", e.dal_punto, " m dal punto");
+    CHECK(e.hud == Sgancio::pronto);
+    CHECK(e.dal_punto < 50.0);
+    // il consenso va via se lo sgancio è fuori dai ±50 m, anche se col laser sarebbe buono
+    const SganciVero fuori = sgancia(2000.0, -500.0, 0.0, true);
+    MESSAGE("in raffreddamento, da 2000 m, 500 corto: a ", fuori.dal_punto, " m dal punto");
+    CHECK(fuori.hud == Sgancio::attendi);
+    CHECK(fuori.dal_punto > 400.0);
 }
 
 TEST_CASE("HUD: fuori dalle quote della KAB non si dà un conto alla rovescia") {

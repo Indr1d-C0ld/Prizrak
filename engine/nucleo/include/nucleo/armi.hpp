@@ -30,7 +30,15 @@ struct DatiArma {
     std::vector<Fase> fasi;
     TipoGuida guida = TipoGuida::nessuna;
     double navigazione = 4.0, g_max = 20.0, cono = 45.0, ritardo = 0.5;
+    double finezza_max = 0.0;   // portanza su resistenza massima: la portanza costa resistenza indotta; 0: niente, come prima
     double portata_min = 0.0, portata_max = 40000.0, quota_min = 0.0, quota_max = 20000.0, tempo_max = 80.0;
+    // La finestra di sgancio (bombe guidate): per tempo di caduta senza guida, quanto si può sganciare prima del punto balistico (corto,
+    // negativo) o dopo (lungo) e di lato, in metri dell'indice di sgancio. Misurata con sganci veri; senza laser, ± balistico
+    struct Finestra {
+        Tabella1D corto, lungo, laterale;
+        double balistico = 0.0;
+    };
+    Finestra finestra;
     std::string testata = "frammentazione", spoletta = "prossimita";
     double esplosivo = 30.0, raggio_spoletta = 15.0;
 

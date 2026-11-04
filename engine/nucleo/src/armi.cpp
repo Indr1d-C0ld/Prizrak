@@ -78,6 +78,7 @@ DatiArma DatiArma::carica(const std::string& p) {
                                                                                                : TipoGuida::nessuna;
         d.navigazione = (*g)["navigazione"].value_or(d.navigazione);
         d.g_max = (*g)["g_max"].value_or(d.g_max);
+        d.finezza_max = (*g)["finezza_max"].value_or(d.finezza_max);
         d.cono = (*g)["cercatore_cono_deg"].value_or(d.cono);
         d.ritardo = (*g)["ritardo_guida_s"].value_or(d.ritardo);
         d.portata_min = (*g)["portata_min_m"].value_or(d.portata_min);
@@ -85,6 +86,12 @@ DatiArma DatiArma::carica(const std::string& p) {
         d.quota_min = (*g)["quota_min_m"].value_or(d.quota_min);
         d.quota_max = (*g)["quota_max_m"].value_or(d.quota_max);
         d.tempo_max = (*g)["tempo_volo_max_s"].value_or(d.tempo_max);
+    }
+    if (const auto* f = t["finestra"].as_table()) {
+        d.finestra.corto = tabella(f->get("caduta_s"), f->get("corto_m"), p, "finestra.corto_m");
+        d.finestra.lungo = tabella(f->get("caduta_s"), f->get("lungo_m"), p, "finestra.lungo_m");
+        d.finestra.laterale = tabella(f->get("caduta_s"), f->get("laterale_m"), p, "finestra.laterale_m");
+        d.finestra.balistico = (*f)["balistico_m"].value_or(d.finestra.balistico);
     }
     if (const auto* w = t["testata"].as_table()) {
         d.testata = (*w)["tipo"].value_or(d.testata);
@@ -168,10 +175,19 @@ void Balistica::avanza(Ordigno& o, double dt, const Riferimento& rif, const Rife
                 gy -= par * o.vy;
                 gz -= par * o.vz;
                 const double gm = std::sqrt(gx * gx + gy * gy + gz * gz), lim = d.g_max * G0;
+                const double portanza = std::min(gm, lim);
                 if (gm > lim) { gx *= lim / gm; gy *= lim / gm; gz *= lim / gm; }
                 ax += gx;
                 ay += gy;
                 az += gz;
+                // Polare parabolica Cd = Cd0 + k·Cl², con k dalla finezza massima: 1/(4·Cd0·f²). Senza, la bomba plana gratis per chilometri
+                if (d.finezza_max > 0.0) {
+                    const double cd0 = d.cd(v / aria.a), cl = portanza * o.massa / std::max(q * area, 1.0);
+                    const double indotta = cl * cl / (4.0 * cd0 * d.finezza_max * d.finezza_max) * q * area / o.massa;
+                    ax -= indotta * o.vx / v;
+                    ay -= indotta * o.vy / v;
+                    az -= indotta * o.vz / v;
+                }
             }
         }
         const double px = o.x, py = o.y, pz = o.z;

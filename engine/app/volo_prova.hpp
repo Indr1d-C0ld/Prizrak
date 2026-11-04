@@ -99,9 +99,8 @@ public:
     std::optional<double> scarto_sgancio() const;
     std::optional<double> scarto_laterale() const;   // di traverso alla rotta: positivo, la bomba cadrebbe a destra del bersaglio
     // Quello che l'HUD dice dell'attacco (nodo 12, volo_hud.cpp): si calcola al bisogno, non è stato della simulazione
-    static constexpr double SCARTO_GUIDA_M = 250.0;   // il consenso allo sgancio: regola di gioco, non il limite della bomba (manuale §9.5)
     struct SituazioneAttacco {
-        enum class Sgancio : std::uint8_t { niente, attendi, pronto, vira_sinistra, vira_destra, oltre, quota_bassa, quota_alta, disinserito };
+        enum class Sgancio : std::uint8_t { niente, attendi, pronto, vira_sinistra, vira_destra, oltre, quota_bassa, quota_alta, disinserito, torretta };
         bool attacco = false, obiettivo = false;   // il modo ATT (torretta fuori e sana); un punto designato
         double distanza_m = 0.0, rilevamento_deg = 0.0;
         double sorvolo_s = -1.0;                   // al punto, alla velocità di adesso; negativo se non ci si avvicina
@@ -110,6 +109,8 @@ public:
         Sgancio sgancio = Sgancio::niente;
     };
     SituazioneAttacco situazione_attacco() const;
+    // In volo diritto da qui: la torretta tiene il punto designato fino all'impatto? Dentro il brandeggio e sotto la sua velocità massima
+    bool torretta_regge() const;
     bool abbattuto() const { return abbattuto_; }
     int danni() const { return danni_; }
     const std::string& ekran() const { return ekran_; }

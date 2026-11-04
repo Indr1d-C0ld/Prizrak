@@ -148,9 +148,10 @@ le statistiche la segnano.
 **Che cosa c'è oggi nel gioco** (nodo 7, 3/11/2026; i tasti sono nel capitolo 2, §2.3.1):
 - **TV**: l'immagine e i suoi simboli, in più **T-n**, i secondi all'impatto della bomba più vicina a terra (una stima
   balistica, che la guida può correggere di poco). Solo il canale TV, senza inseguimento né contrasto.
-- **ARMA**: la KAB-500L e le baie che ne hanno ancora una. La **zona di lancio** è una barra con la portata balistica di
-  adesso, più o meno 250 m (quanto la guida può recuperare, come «SGANCIO» nell'HUD), e una linea alla distanza dal
-  bersaglio designato. Sotto, quota (OK dentro i limiti dell'arma), velocità, chi accende il laser, caduta o impatto.
+- **ARMA**: la KAB-500L e le baie che ne hanno ancora una. La **zona di lancio** è una barra con le distanze dal bersaglio buone per
+  sganciare adesso, sulla rotta e secondo la finestra della bomba (capitolo 9, §9.5), e una linea alla distanza dal
+  bersaglio designato: da 2000 m, circa da 3,4 a 7,2 km. Col laser in raffreddamento la barra si stringe a ±50 m attorno
+  alla portata balistica. La barra non guarda lo scarto di lato né la torretta: quelli li dice l'HUD, e quando non coincidono vale l'HUD. Sotto, quota (OK dentro i limiti dell'arma), velocità, chi accende il laser, caduta o impatto.
   **BAIA** apre e chiude le baie.
 - **LASER**: **PRONTO**, **ACCESO** o **RAFFR**; la barra del **ciclo**, piena da freddo, che si svuota designando; **SERVE
   / DISP**, cioè i secondi di designazione che servono (all'impatto, o la caduta prima dello sgancio) contro quelli che

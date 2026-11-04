@@ -2,7 +2,7 @@
 // Un pilota di prova per le istantanee e le prove della missione (nodo 6), non per il gioco: segue i punti di rotta con
 // la cloche analogica a una quota sul terreno (guardando il terreno 3 km avanti), e sul bersaglio fa la corsa del
 // concept 02 §5: a 120 m a manetta piena, torretta fuori sull'elemento scelto, baie aperte, cabrata a 4 g, sgancio
-// quando l'indice arriva sul bersaglio, baie chiuse e laser acceso. Poi non vira: sale a 45° a manetta ridotta, così
+// al consenso dell'HUD, baie chiuse e laser acceso. Poi non vira: sale a 45° a manetta ridotta, così
 // resta indietro rispetto alla bomba e la linea di mira gira più piano del servo (passando sopra il bersaglio gira a
 // V/h, oltre i 15°/s; in virata il bersaglio in coda va oltre i −160° del brandeggio). Dopo l'impatto, verso l'uscita.
 
@@ -60,7 +60,6 @@ public:
                                    0.05 * v.aereo().velocita_verticale(),
                                -1.0, 4.0);
         // l'attacco, a manetta piena
-        const auto sc = v.scarto_sgancio();
         if (in_attacco) {
             c.volo.manetta_analogica = true;
             c.volo.manetta = 1.0;
@@ -73,7 +72,7 @@ public:
             if (dist_b < 6000.0 && !v.baie_aperte() && !v.baie_in_moto()) c.baie = true;
             if (dist_b < 5400.0) cabrata_ = true;
             if (cabrata_) nz = v.aereo().beccheggio() < 20.0 ? 4.0 : std::cos(20.0 * G);
-            if (cabrata_ && sc && *sc >= 0.0 && v.baie_aperte()) {
+            if (cabrata_ && v.baie_aperte() && v.situazione_attacco().sgancio == VoloProva::SituazioneAttacco::Sgancio::pronto) {
                 c.sgancio = true;
                 dopo_ = static_cast<long long>(passi_);
             }

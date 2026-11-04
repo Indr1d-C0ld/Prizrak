@@ -544,8 +544,8 @@ void VoloProva::pagina_arma() {
     scrivi(100, 3, "B1", kab_rimaste_ >= 2 ? 7 : 2, Allinea::destra);
     scrivi(124, 3, "B2", kab_rimaste_ >= 1 ? 7 : 2, Allinea::destra);
     const auto& s = aereo_.stato();
-    // la zona di lancio: la portata balistica di adesso, con quanto la guida può recuperare (come «SGANCIO» nell'HUD), e
-    // la distanza dal bersaglio designato
+    // la zona di lancio: le distanze dal bersaglio dentro la finestra misurata sulla bomba, sulla rotta (come «SGANCIO» nell'HUD, che in più
+    // guarda lo scarto di lato e la torretta); col laser in raffreddamento, solo la caduta libera. E la distanza dal bersaglio designato
     scrivi(4, 15, "ZONA DI LANCIO", 5);
     std::optional<double> distanza;
     if (punto_ && torretta_fuori()) distanza = std::hypot((*punto_)[0] - s.x, (*punto_)[1] - s.y) / 1000.0;
@@ -553,7 +553,9 @@ void VoloProva::pagina_arma() {
     t.cornice(4, 25, 120, 10, static_cast<std::uint8_t>(C + 5));
     if (impatto_ && kab_rimaste_ > 0) {
         const double portata = std::hypot((*impatto_)[0] - s.x, (*impatto_)[1] - s.y) / 1000.0;
-        const double dmin = std::max(portata - 0.25, 0.0), dmax = portata + 0.25;
+        const DatiArma::Finestra& f = kab_->finestra;
+        const double lungo = raffredda_ ? f.balistico : f.lungo(caduta_s_), corto = raffredda_ ? -f.balistico : f.corto(caduta_s_);
+        const double dmin = std::max(portata - lungo / 1000.0, 0.0), dmax = portata - corto / 1000.0;
         const double fondo = std::max({8.0, dmax * 1.25, distanza.value_or(0.0) * 1.1});
         const double k = 120.0 / fondo;
         const int x0 = 4 + static_cast<int>(dmin * k), x1 = 4 + static_cast<int>(dmax * k);

@@ -63,6 +63,32 @@ std::optional<double> VoloProva::scarto_laterale() const {
     return ((*impatto_)[0] - (*punto_)[0]) * v[1] / vh - ((*impatto_)[1] - (*punto_)[1]) * v[0] / vh;
 }
 
+bool VoloProva::torretta_regge() const {
+    // In volo diritto e con l'assetto di adesso, dagli ultimi 12 s prima dell'impatto (o del sorvolo, se viene dopo: la guida allunga la caduta) in poi.
+    // Sorvolando il bersaglio la linea di mira gira a velocità/altezza: con 15°/s a 850 km/h, sotto i 900 m la macchia scivola via. Tirando in cabrata
+    // il sorvolo si fa molto più in alto: è il motivo della cabrata
+    if (!punto_) return false;
+    const auto& s = aereo_.stato();
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const LimitiTorretta& l = torretta_.limiti();
+    const double vh2 = v[0] * v[0] + v[1] * v[1];
+    const double sorvolo = vh2 > 1.0 ? (((*punto_)[0] - s.x) * v[0] + ((*punto_)[1] - s.y) * v[1]) / vh2 : 0.0;
+    const double fine = std::max(caduta_s_, sorvolo);
+    constexpr double PASSO = 0.25;
+    double az0 = 0.0, el0 = 0.0;
+    bool primo = true;
+    for (double t = std::max(0.0, fine - LASER_AUTO_S); t <= fine; t += PASSO) {
+        const double dx = (*punto_)[0] - (s.x + v[0] * t), dy = (*punto_)[1] - (s.y + v[1] * t), dz = (*punto_)[2] - (s.z + v[2] * t);
+        const double n = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+        const auto b = aereo_.verso_corpo({dx / n, dy / n, dz / n});
+        const double az = std::asin(std::clamp(b[1], -1.0, 1.0)) / G, el = -std::atan2(b[2], b[0]) / G;
+        if (az < l.az_min || az > l.az_max || el < l.el_min || el > l.el_max) return false;
+        if (!primo && std::max(std::abs(az - az0), std::abs(el - el0)) / PASSO > l.vel_max) return false;
+        az0 = az, el0 = el, primo = false;
+    }
+    return true;
+}
+
 VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
     using Sgancio = SituazioneAttacco::Sgancio;
     SituazioneAttacco o;
@@ -91,20 +117,27 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
         o.sgancio = Sgancio::quota_bassa;
     } else if (sul_terreno > kab_->quota_max) {
         o.sgancio = Sgancio::quota_alta;
-    } else if (std::abs(*lat) >= SCARTO_GUIDA_M) {
-        // troppo di lato: nessun punto di questa rotta è buono. Se il bersaglio è già indietro non c'è da virare, è passato
-        o.sgancio = *sc > SCARTO_GUIDA_M ? Sgancio::oltre : *lat > 0.0 ? Sgancio::vira_sinistra : Sgancio::vira_destra;
     } else {
-        // la finestra è il cerchio di raggio ±250 m attorno al bersaglio, tagliato dalla rotta; in volo diritto l'impatto previsto avanza
-        // con la velocità al suolo
-        const double mezza = std::sqrt(SCARTO_GUIDA_M * SCARTO_GUIDA_M - *lat * *lat);
-        if (*sc > mezza) {
-            o.sgancio = Sgancio::oltre;
-        } else if (*sc >= -mezza) {
-            o.sgancio = Sgancio::pronto;
+        // la finestra misurata sulla bomba (kab500l.toml): di lato si restringe, sia verso il corto sia verso il lungo. Senza laser, solo la caduta libera
+        const DatiArma::Finestra& f = kab_->finestra;
+        const bool guida = !raffredda_;
+        const double lat_max = guida ? f.laterale(caduta_s_) : f.balistico;
+        if (std::abs(*lat) >= lat_max) {
+            // troppo di lato: nessun punto di questa rotta è buono. Se il bersaglio è già indietro non c'è da virare, è passato
+            o.sgancio = *sc > (guida ? f.lungo(caduta_s_) : f.balistico) ? Sgancio::oltre : *lat > 0.0 ? Sgancio::vira_sinistra : Sgancio::vira_destra;
         } else {
-            o.sgancio = Sgancio::attendi;
-            o.tra_s = (-*sc - mezza) / std::max(std::hypot(v[0], v[1]), 1.0);
+            const double k = *lat / lat_max * (*lat / lat_max);
+            const double corto = guida ? f.corto(caduta_s_) * (1.0 - 0.2 * k) : -f.balistico * std::sqrt(1.0 - k);
+            const double lungo = guida ? f.lungo(caduta_s_) * (1.0 - k) : f.balistico * std::sqrt(1.0 - k);
+            if (*sc > lungo) {
+                o.sgancio = Sgancio::oltre;
+            } else if (*sc < corto) {
+                // in volo diritto l'impatto previsto avanza con la velocità al suolo
+                o.sgancio = Sgancio::attendi;
+                o.tra_s = (corto - *sc) / std::max(std::hypot(v[0], v[1]), 1.0);
+            } else {
+                o.sgancio = guida && !torretta_regge() ? Sgancio::torretta : Sgancio::pronto;
+            }
         }
     }
     return o;
@@ -112,9 +145,9 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
 
 void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r, const SituazioneAttacco& o) {
     // indice di sgancio della KAB-500L (concept 02 §5): il cerchio dove cadrebbe ora la bomba senza guida, la linea fino al bersaglio
-    // designato; in basso, caduta, scarti e quanto manca. «SGANCIO» lampeggia con lo scarto senza guida entro il cerchio di ±250 m, lungo e di
-    // lato insieme: regola di gioco, prudente in quota e ottimista in basso in volo livellato (manuale §9.5). Con la torretta dentro resta spento finché non si
-    // aprono le baie; con la torretta guasta resta il cerchio, per lo sgancio senza guida
+    // designato; in basso, caduta, scarti e quanto manca. «SGANCIO» lampeggia dentro la finestra misurata sulla bomba, se la torretta tiene il
+    // punto fino all'impatto (manuale §9.5). Con la torretta dentro resta spento finché non si aprono le baie; con la torretta guasta resta il
+    // cerchio, per lo sgancio senza guida
     using Sgancio = SituazioneAttacco::Sgancio;
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), ombra = static_cast<std::uint8_t>(blocco::HUD);
     // le righe in basso stanno a destra del riquadro dell'obiettivo
@@ -165,6 +198,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             case Sgancio::quota_bassa: riga = "SOTTO " + numero(kab_->quota_min, 0) + " M"; break;
             case Sgancio::quota_alta: riga = "SOPRA " + numero(kab_->quota_max, 0) + " M"; break;
             case Sgancio::disinserito: riga = "ARMAMENTO DISINSERITO"; break;
+            case Sgancio::torretta: riga = "TORRETTA NON TIENE: CABRA"; break;
             default: break;
         }
         if (!riga.empty()) b7_.disegna(t, cx, riga_fine, riga, verde, Allinea::centro, ombra);
