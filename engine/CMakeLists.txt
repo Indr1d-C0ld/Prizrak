@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(prizrak VERSION 0.12.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
+project(prizrak VERSION 0.13.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
 
 # Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
 #   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
@@ -75,7 +75,7 @@ endif()
 
 enable_testing()
 add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp test/prove_cockpit.cpp test/prove_armi.cpp
-  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp)
+  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp test/prove_pannelli.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

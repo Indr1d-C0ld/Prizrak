@@ -144,6 +144,7 @@ public:
     double resistenza_extra() const { return cd_extra_; }
     void perdi_carburante(double kg) { carburante_ = std::max(0.0, carburante_ - kg); }
     ModoSau modo_sau() const { return sau_; }
+    const LeggiVolo& leggi() const { return l_; }
     bool limite_alfa() const { return limite_alfa_; }
     bool limite_g() const { return limite_g_; }
     double equilibratore() const { return de_; }   // gradi

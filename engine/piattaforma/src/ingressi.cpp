@@ -82,6 +82,7 @@ void Ingressi::premi(Azione a, const std::string& da, EventiFotogramma& ev) {
     if (a == Azione::vista_banco) ev.scena = 1;
     if (a == Azione::vista_frontale || a == Azione::vista_alta || a == Azione::vista_carta || a == Azione::vista_sensore ||
         a == Azione::vista_pannello || a == Azione::vista_console_sinistra || a == Azione::vista_console_destra ||
+        a == Azione::vista_fianco_sinistro || a == Azione::vista_fianco_destro ||
         a == Azione::vista_esterna)
         ev.scena = 2;   // dal banco si torna al volo, nella vista scelta
 }
@@ -302,7 +303,7 @@ ComandiBanco Ingressi::comandi_passo() {
     static constexpr std::pair<Azione, const char*> VISTE[] = {
         {Azione::vista_frontale, "frontale"}, {Azione::vista_alta, "alta"}, {Azione::vista_carta, "carta"},
         {Azione::vista_sensore, "sensore"}, {Azione::vista_pannello, "basso"}, {Azione::vista_console_sinistra, "console_s"},
-        {Azione::vista_console_destra, "console_d"}, {Azione::vista_esterna, "esterna"}, {Azione::vista_divina, "divina"}};
+        {Azione::vista_console_destra, "console_d"}, {Azione::vista_fianco_sinistro, "fianco_s"}, {Azione::vista_fianco_destro, "fianco_d"}, {Azione::vista_esterna, "esterna"}, {Azione::vista_divina, "divina"}};
     for (const auto& [a, id] : VISTE)
         if (fronte(a)) c.vista = id;
     c.togli_punto = fronte(Azione::togli_punto);

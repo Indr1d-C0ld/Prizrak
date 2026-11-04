@@ -581,7 +581,14 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    o. **L'HUD** (nodo 12, versione 0.12.0, 4/11/2026):
    - Modi NAV e ATT; quadrato sull'obiettivo o freccia verso la linea di mira; riquadro con distanza, tempo al sorvolo, angoli e stato della torretta; nastri di velocità e quota come nella tavola 3; conto alla rovescia dello sgancio, con lo scarto di lato che prima non contava; ritardo sul piano; stato di SAU, baie, laser e aggancio radar.
    - 125 prove. Manuale: capitolo 3 §3.5, 7 §7.5, 9 §9.5.
-   - Prossimi nodi (proposta): 13 la calotta sagomata, le viste fisse laterali e i primi comandi del cockpit cliccabili; 14 la carta del briefing; 15 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti, il primo con strade, traffico, un paese, una colonna, schede, identificazione TV, regole d'ingaggio e danni collaterali.
+   - Prossimi nodi allora proposti: 13 la calotta sagomata, le viste fisse laterali e i primi comandi del cockpit cliccabili; 14 la carta del briefing; 15 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti, il primo con strade, traffico, un paese, una colonna, schede, identificazione TV, regole d'ingaggio e danni collaterali.
+
+   p. **Calotta, viste laterali, comandi** (nodo 13, versione 0.13.0, 4/11/2026):
+   - La calotta è il tettuccio del modello visto dall'occhio del pilota, senza montanti trasversali. Viste fisse a sinistra e a destra (`[`, `]`); niente sguardo libero, che l'utente ha scartato perché toglie sapore MS-DOS. Le viste di sola strumentazione restano.
+   - I primi comandi dei pannelli rispondono al clic, con una levetta dell'armamento vera. Il SAU raggiunge ogni punto entro il raggio della missione, invece di saltare quelli troppo stretti.
+   - 131 prove. Manuale: capitolo 2 §2.8 e §2.9, 3 §3.4.1, appendice A.
+   - Da rivedere: la finestra di SGANCIO (±250 m), troppo prudente in quota e ottimista in basso in volo livellato (capitolo 9, §9.5).
+   - Prossimi nodi (proposta): 14 la carta del briefing; 15 il centro di controllo coi suoi ritardi, che chiude la slice; poi il mondo a terra a lotti.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

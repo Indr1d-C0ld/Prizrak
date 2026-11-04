@@ -733,7 +733,7 @@ TEST_CASE("SAU: la quota si cambia a passi di 100 m, in salita morbida, e passa 
     CHECK(v.aereo().modo_sau() == ModoSau::spento);
 }
 
-TEST_CASE("SAU: un punto troppo stretto non fa girare attorno per sempre, e la rotta cambiata si segue") {
+TEST_CASE("SAU: un punto troppo stretto si sorvola lo stesso, senza girargli attorno, e la rotta cambiata si segue") {
     VoloProva v(DATI);
     v.imposta_partenza(50.53, 9.55, 2500.0, 90.0);
     const auto& s = v.aereo().stato();
@@ -744,8 +744,18 @@ TEST_CASE("SAU: un punto troppo stretto non fa girare attorno per sempre, e la r
     v.passo(m, DT);
     v.passo(tasto(4), DT);
     v.passo(tasto(5), DT);
-    for (int i = 0; i < 60 * 60 && v.prossimo_punto() == 0; ++i) v.passo({}, DT);
-    CHECK(v.prossimo_punto() == 1);
+    // non si segna passato senza esserci stati: l'aereo si allontana dritto, torna e lo sorvola
+    double piu_vicino = 1e9;
+    const double px = v.rotta()[0].x, py = v.rotta()[0].y;
+    int passi_primo = 0;
+    for (; passi_primo < 60 * 240 && v.prossimo_punto() == 0; ++passi_primo) {
+        v.passo({}, DT);
+        piu_vicino = std::min(piu_vicino, std::hypot(px - s.x, py - s.y));
+    }
+    REQUIRE(v.prossimo_punto() == 1);
+    MESSAGE("punto a 3 km di lato: passato dopo ", passi_primo / 60.0, " s");
+    CHECK(piu_vicino <= 2000.0);
+    CHECK(passi_primo > 60 * 20);
     // il punto si sposta in volo: il SAU ci va subito
     v.clic_piano(s.x + 20000.0, s.y + 20000.0, 1.0);   // nuovo punto prima del 2
     REQUIRE(v.rotta()[1].nome == "W1");

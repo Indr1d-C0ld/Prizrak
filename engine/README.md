@@ -22,7 +22,7 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 | scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `volo_hud.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (125): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (132): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -150,7 +150,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
   CART e sulla carta; orologio di bordo all'ora della missione.
 - **Vista esterna** (`F5`): il Prizrak (`data/modelli/prizrak.toml`, fatto da `tools/modelli/velivolo.py` dal modello
   delle tavole) con baie, torretta ed elevoni nella loro posizione, la KAB-500L e il MIM-23B in volo; inquadrature
-  inseguimento, di lato, dietro l'arma in volo. Le istanze dei modelli hanno ora anche beccheggio e rollio.
+  inseguimento, destra, davanti, sinistra, sopra, sotto, dietro l'arma in volo (i lati dopo il nodo 6). Le istanze dei modelli hanno ora anche beccheggio e rollio.
 - **Torretta:** la linea di mira ha l'elevazione come asse esterno (avanti, sotto, dietro) e l'azimut ±35° dentro quel
   piano (concept 02 §2): copre i lati anche sotto l'aereo, senza il salto da avanti a dietro.
 - **Pilota di prova** (`app/pilota_prova.hpp`): segue la rotta a quota sul terreno e fa la corsa d'attacco con la
@@ -177,10 +177,18 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Calotta, viste laterali, comandi cliccabili (nodo 13, 0.13.0)
+
+- **Calotta** (`Cockpit::disegna_vetro`, `[calotta]` in `data/cockpit/prizrak.toml`): i vertici del tettuccio del modello proiettati dall'occhio del pilota; una prova controlla che coincidano col modello. Si disegna sopra il mondo e prima di `disegna()`, perché nella zona dell'HUD si veda. Via l'arco e i montanti della tavola 3.
+- **Viste** `fianco_s`, `fianco_d` (`[`, `]`, lo stesso tasto torna a F1), sguardo per vista nel telaio (`Cockpit::sguardo`, `sguardo = [destra, giu]`). F8 e F9 restano le viste della strumentazione; la loro striscia guarda 2° in basso invece di 25°, così c'è l'orizzonte. Niente sguardo libero: scelta dell'utente.
+- **Comandi** (`Cockpit::comando_sotto`, `usa_comando_pannello`, `aiuto_comando`): INSER. ARM. (`armamento_`, nuovo: disinserito, sgancio negato), BAIE, FUOCO 1 e 2, MOT 1 e 2, manette, FERMO PC, LAS, AP. Il clic è già sul nastro.
+- **SAU, punti saltati** (`punto_dentro_virata`, `rotta_diritta_`): tolta la regola che segnava passato un punto mai volato (`punto_mancato_sau`, nodo 11). Un punto dentro il cerchio di virata ora si raggiunge: dritti finché ne è fuori, poi si torna. **Misurato:** un punto a 3 km di lato da 2500 m a 850 km/h si passa dopo 168 s. Passato vuol dire entro `raggio_punto_m` (2 km in missione), non sorvolato. **Limite:** il metodo si regge su quel raggio largo: con 500 m, che nel gioco non usa nessuno, in molte posizioni l'aereo può girare per sempre.
+- **Impronta** invariata. Provato con prove e istantanee, non ancora a mano.
+
 ### L'HUD (nodo 12, 0.12.0)
 
 - **`app/volo_hud.cpp`**, staccato da `volo_prova.cpp`: solo lettura, l'impronta del pilota di prova non cambia (`8C4496D0C03C20DA`). `corpo_a_mondo` e `verso_torretta` passano in `volo_prova.hpp`, `minuti_secondi` in `testo.hpp`.
-- **`situazione_attacco()`**: il modo ATT (torretta fuori e sana), distanza, rilevamento, sorvolo, scarti, tempo allo sgancio e lo stato in `Sgancio`. `scarto_laterale()` accanto a `scarto_sgancio()`, che resta com'è perché la usa il pilota di prova. «SGANCIO» si accende col cerchio di ±250 m (`SCARTO_GUIDA_M`), non più con il solo scarto lungo la rotta.
+- **`situazione_attacco()`**: il modo ATT (torretta fuori e sana), distanza, rilevamento, sorvolo, scarti, tempo allo sgancio e lo stato in `Sgancio`. `scarto_laterale()` accanto a `scarto_sgancio()`, che resta com'è perché la usa il pilota di prova. «SGANCIO» si accende col cerchio di ±250 m (`SCARTO_GUIDA_M`), non più con il solo scarto lungo la rotta. Il cerchio è una regola di gioco: misurato col laser, a 1 km di lato la bomba cade entro 1 m da 2000–4000 m, a 274 m da 1000 m, e da 700 m in giù manca di 60–450 m anche con scarto zero (manuale §9.5). Da rivedere.
 - **Disegno** (tavola 3, concept 02 §4.1): nastri di velocità e quota, marca della quota impostata, quadrato o freccia verso la linea di mira, riquadro dei dati, rombo e cappelletto sul nastro della prua, triangolo sul punto di rotta, ritardo sul piano, stato dei sistemi in alto a sinistra. Indice di sgancio spento in NAV a baie chiuse.
 - **Misurato:** In volo diritto da 2000 m sul terreno, 14 km: previsti 39,2 s allo sgancio, passati 41,6 s, perché con la manetta di partenza l'aereo rallenta da 234 a 223 m/s; cinque secondi prima, 4,98 previsti e 5,3 passati.
 - **Non applicato:** i 120 simboli dell'ILS-31 (qui circa 160 caratteri con tutto acceso, contati a mano su un'immagine); la distanza passiva senza laser. Provato con prove e istantanee, non ancora a mano.
@@ -188,7 +196,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 ### La pagina SAU (nodo 11, 0.11.0)
 
 - **`ModoSau::rotta`** (`nucleo/volo`, `Aereo::sau_rotta`): dritti al punto con inclinazione da errore di rotta, fino a `rollio_rotta`; quota impostata (`quota_impostata`), che resta passando fra rotta, cerchio e quota; salite morbide (il termine di quota limitato a ±1 g).
-- **Rotta** (`app/volo_rotta.cpp`): `aggiorna_rotta_sau` passa il prossimo punto a ogni passo; finiti i punti, quota e ali livellate. `punto_mancato_sau`: un punto dentro il cerchio di virata, sorpassato di fianco, conta come passato, altrimenti l'aereo gli girerebbe attorno.
+- **Rotta** (`app/volo_rotta.cpp`): `aggiorna_rotta_sau` passa il prossimo punto a ogni passo; finiti i punti, quota e ali livellate. Un punto dentro il cerchio di virata conta come passato solo se ci si è sopra: vedi il nodo 13.
 - **Pulsanti degli MFD:** di nuovo lisci, dopo la prova del nodo 9: la funzione sta nella legenda sullo schermo, come sui veri MFD.
 - **Pagina SAU** sull'MFD sinistro, al posto di PUL: ROT, CIR, QUO (in cerchio VER), Q+ e Q- (in cerchio R+ e R-). Tolti `O`, INS e i tasti del cerchio da NAV. `--sau` per le istantanee.
 - **Misurato:** da 2500 m su quattro punti a zig-zag: quota entro 4 m, inclinazione 40°, punti in ordine. In missione, dalla partenza: punti 1, PI e B entro 7 s dall'ora prevista; poi, a quota costante sopra la batteria, abbattuto.
@@ -344,7 +352,7 @@ engine/build/prizrak --istantanea-replay istantanee/replay.bmp istantanee/volo.p
 - Con `--da` si parte da latitudine, longitudine, metri sul terreno e prua, dritti, con la torretta sul primo oggetto
   della difesa.
 - `--vista` sceglie la vista del cockpit (frontale, alta, carta, sensore, basso, console_s, console_d) o
-  l'inquadratura esterna (esterna, esterna1, esterna2).
+  l'inquadratura esterna: esterna, poi esterna1 … esterna5 per destra, davanti, sinistra, sopra e sotto; esterna6 è l'arma in volo, e senza armi torna all'inseguimento.
 - `--pagine <s>,<d>`: le pagine degli MFD, da 0 a 3: a sinistra CART, NAV, PIAN, RCS, a destra TV, ARMA, LASER, REG.
   `--zona <id>[,livello]`: la zona ingrandita (`mfd_d`, `volo`, `motori`, …), livello 2 o 3.
 - `--istantanea-missione <file> [s]`: la missione; senza secondi il briefing, altrimenti s secondi di volo col pilota
@@ -382,7 +390,7 @@ sbagliato.
 | gamepad | levetta sinistra = cloche, destra = torretta; grilletti = pedaliera; croce su e giù = manetta, a sinistra e a destra = campo; dorsale destro = postbruciatore, sinistro = lento; Back orizzonte, Start quota; Y asservire, A aggancio, B laser, X scatto; pressione della levetta sinistra = baie, della destra = sgancio |
 | joystick | assi 0 e 1 = cloche; pedaliera, manetta e brandeggio si assegnano nel file (`asse_pedaliera`, `asse_manetta`, `asse_x`, `asse_y`) leggendo l'indice nella diagnostica del banco; cappello = come il tastierino |
 | F1, F2, F3, F6, F7, F8, F9 | viste del cockpit: frontale, alta, carta, sensore, pannello completo, console sinistra e destra |
-| F5 | vista esterna; di nuovo: di lato, dietro l'arma in volo |
+| F5 | vista esterna; di nuovo, in ciclo: destra, davanti, sinistra, sopra, sotto e, se ne vola una, dietro l'arma |
 | F4 | nel replay: la vista divina (i tasti del replay sono nel manuale, cap. 15) |
 | `Invio` / `E` | decollo dal briefing e nuova missione dal debriefing / fine della missione in volo |
 | `1`…`5`, `6`…`0`; `M` | tasti dell'MFD attivo in alto e in basso; passa all'altro MFD |

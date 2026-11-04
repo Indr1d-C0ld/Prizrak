@@ -114,7 +114,7 @@ void ScenaReplay::salta(double secondi) {
 
 void ScenaReplay::scegli_vista(const std::string& id) {
     if (id == "esterna") {
-        inquadratura_ = vista_ == "esterna" ? (inquadratura_ + 1) % 3 : 0;
+        inquadratura_ = vista_ == "esterna" ? live_->volo().inquadratura_seguente(inquadratura_) : 0;
         vista_ = id;
         return;
     }

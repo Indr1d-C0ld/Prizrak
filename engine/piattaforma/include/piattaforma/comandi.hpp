@@ -24,7 +24,7 @@ enum class Azione {
     cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro,
     manetta_piu, manetta_meno, postbruciatore, orizzonte, quota, riparti, vista_carta,
     baie, sgancio,   // armi (nodo 5); il laser è «laser»
-    vista_alta, vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra,   // viste del cockpit
+    vista_alta, vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra, vista_fianco_sinistro, vista_fianco_destro,   // viste del cockpit
     conferma, fine_missione, vista_esterna,   // missione e vista esterna (nodo 6)
     mfd_attivo, ingrandisci,                  // pagine degli MFD e ingrandimento (nodo 7)
     vista_divina,                             // replay (nodo 8)

@@ -79,7 +79,7 @@ della Kaira. La torretta arriva al limite e perde il punto: la circuitazione ser
 - **Non tocca la manetta.** In virata stretta l'aereo perde velocità: lasciata lì, il cerchio si stringe e il margine cala.
 - **Non evita niente.** La rotta dell'ordine, seguita da sola in quota costante, vi porta sopra la batteria.
 
-Un punto troppo stretto per la virata, che resterebbe di lato, conta come passato quando lo si sorpassa di fianco: altrimenti l'aereo gli girerebbe attorno per sempre.
+Un punto troppo stretto per la virata, cioè dentro il cerchio che l'aereo può descrivere, non si prende virando: il SAU prosegue dritto finché il punto non ne è uscito, poi torna indietro. Il punto conta come passato solo quando ci si arriva davvero, cioè entro il raggio della missione (2 km): non è un sorvolo esatto. Punti troppo ravvicinati costano giri larghi: a 850 km/h il raggio di virata è quasi 7 km.
 
 ## 3.5 L'HUD
 

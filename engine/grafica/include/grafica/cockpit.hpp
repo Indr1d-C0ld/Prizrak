@@ -109,6 +109,31 @@ public:
     // La zona ingrandibile sotto il punto; vuota se non ce n'è
     std::string zona_ingrandibile(std::string_view vista, int x, int y) const;
 
+    // --- dove guarda la vista e la calotta (nodo 13) ---
+    static constexpr double CAMPO_MUSO = 64.0;   // campo orizzontale della vista larga 640, in gradi
+    // Lo sguardo della vista dagli assi dell'aereo, in gradi: a destra e in basso. Con l'HUD, l'asse del collimatore resta al centro dell'HUD
+    struct Sguardo {
+        double destra = 0.0, giu = 0.0;
+    };
+    Sguardo sguardo(std::string_view vista) const;
+    // I vertici del tettuccio nel modello (metri: avanti, a destra, in alto; data/modelli/prizrak.toml) e l'occhio del pilota
+    struct Calotta {
+        std::array<double, 3> occhio{4.475, 0.0, 2.10}, avanti{6.975, 0.0, 1.64}, cima{4.975, 0.0, 2.36}, dietro{2.975, 0.0, 1.93};
+        std::array<double, 3> fianco{5.475, 0.56, 1.84}, coda{2.975, 0.25, 1.83};   // a destra; a sinistra si specchiano
+    };
+    const Calotta& calotta() const { return calotta_; }
+    // La calotta sopra il mondo, prima di disegna(): nella zona dell'HUD si vede il fuori, e disegna() la lascia alla scena
+    void disegna_vetro(Tela& t, std::string_view vista) const;
+
+    // --- comandi dei pannelli che rispondono al mouse (nodo 13) ---
+    // Il comando sotto il punto: «inserito», «baie», «mot1», «mot2», «est1», «est2», «fermo_pc», «manetta» (valore: la posizione, 0–1), «las», «ap».
+    // Id vuoto se non ce n'è
+    struct ComandoPannello {
+        std::string id;
+        double valore = 0.0;
+    };
+    ComandoPannello comando_sotto(std::string_view vista, int x, int y) const;
+
     // Il fuori di ripiego nella zona «mondo»: cielo, colline e campi della tavola 3 con prua, assetto e quota radar,
     // il fianco in virata della tavola F8/F9 nelle console; di notte terreno al livello di luce 3 e stelle. Per le
     // istantanee e per le viste che la scena non rende ancora.
@@ -123,10 +148,12 @@ private:
     struct Vista {
         std::string id, nome, tasto;
         std::vector<Zona> zone;
+        Sguardo sguardo;
     };
     const Vista* vista(std::string_view id) const;
 
     std::vector<Vista> viste_;
+    Calotta calotta_;
     std::map<std::string, int, std::less<>> ingrandimento_;   // pannello → livello massimo
     Carattere b7_, b10_, cifre5_, fosforo_;
     Colormap luce_, nebbia_giorno_, nebbia_notte_;

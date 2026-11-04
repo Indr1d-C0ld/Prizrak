@@ -249,7 +249,7 @@ TEST_CASE("replay: salti avanti e indietro, viste e disegni non cambiano il volo
     const std::uint64_t b = r.impronta();
     CHECK(a != b);
     // disegni in tutte le viste: quelle di chi guarda non toccano quella del pilota, né i clic del nastro
-    for (const char* w : {"divina", "frontale", "alta", "carta", "sensore", "basso", "console_s", "console_d", "esterna", "esterna", "esterna", "pilota"}) {
+    for (const char* w : {"divina", "frontale", "alta", "carta", "sensore", "basso", "console_s", "console_d", "esterna", "esterna", "esterna", "esterna", "esterna", "esterna", "esterna", "pilota"}) {
         CAPTURE(w);
         r.scegli_vista(w);
         r.disegna(t, 0.5, {});

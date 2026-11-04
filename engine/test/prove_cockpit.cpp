@@ -107,7 +107,7 @@ Tela disegnata(const Cockpit& c, std::string_view vista, const StrumentiVolo& s)
 TEST_CASE("cockpit: le viste e le zone coincidono col telaio") {
     const Cockpit c(DATI);
     const Telaio tel = leggi_telaio();
-    REQUIRE(tel.zone.size() == 7);
+    REQUIRE(tel.zone.size() == 9);
     CHECK(c.viste().size() == tel.zone.size());
     for (const auto& [vista, zone] : tel.zone) {
         CAPTURE(vista);
@@ -130,7 +130,7 @@ TEST_CASE("cockpit: le zone dinamiche stanno nelle zone del telaio") {
     const std::map<std::string, std::vector<std::string>> attese = {
         {"frontale", {"hud", "mfd_s", "mfd_d", "spo15", "firma"}}, {"alta", {"hud"}},
         {"sensore", {"immagine"}}, {"carta", {"carta"}}, {"basso", {"mfd_s", "mfd_d", "spo15", "firma"}},
-        {"console_s", {}}, {"console_d", {}}};
+        {"console_s", {}}, {"console_d", {}}, {"fianco_s", {}}, {"fianco_d", {}}};
     for (const auto& vista : c.viste()) {
         CAPTURE(vista);
         std::vector<std::string> ids;

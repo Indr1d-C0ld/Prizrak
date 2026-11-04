@@ -98,9 +98,9 @@ public:
     std::optional<double> scarto_sgancio() const;
     std::optional<double> scarto_laterale() const;   // di traverso alla rotta: positivo, la bomba cadrebbe a destra del bersaglio
     // Quello che l'HUD dice dell'attacco (nodo 12, volo_hud.cpp): si calcola al bisogno, non è stato della simulazione
-    static constexpr double SCARTO_GUIDA_M = 250.0;   // quanto la guida può recuperare: STIMA di gioco
+    static constexpr double SCARTO_GUIDA_M = 250.0;   // il consenso allo sgancio: regola di gioco, non il limite della bomba (manuale §9.5)
     struct SituazioneAttacco {
-        enum class Sgancio : std::uint8_t { niente, attendi, pronto, vira_sinistra, vira_destra, oltre, quota_bassa, quota_alta };
+        enum class Sgancio : std::uint8_t { niente, attendi, pronto, vira_sinistra, vira_destra, oltre, quota_bassa, quota_alta, disinserito };
         bool attacco = false, obiettivo = false;   // il modo ATT (torretta fuori e sana); un punto designato
         double distanza_m = 0.0, rilevamento_deg = 0.0;
         double sorvolo_s = -1.0;                   // al punto, alla velocità di adesso; negativo se non ci si avvicina
@@ -174,8 +174,10 @@ public:
     static constexpr double AIUTO_DOPO_S = 0.5;
     void puntatore(const Puntatore& p) override { puntatore_ = p; }
     std::string aiuto(int mfd, int tasto) const;   // vuoto se quel tasto, in questa pagina, non c'è
+    static std::string aiuto_comando(const std::string& id);   // di un comando dei pannelli (Cockpit::comando_sotto)
     std::string aiuto_al_puntatore() const;        // l'aiuto da mostrare ora, o vuoto
     double scala_carta_km() const { return carta_km_; }
+    bool armamento_inserito() const { return armamento_; }
     bool laser_auto() const { return laser_auto_; }
     const std::optional<double>& tempo_impatto() const { return t_impatto_; }   // stima, per la bomba più vicina a terra
     // il nastro del registratore: parte con la missione, 20 minuti; i segni agli eventi, automatici o a mano
@@ -197,13 +199,17 @@ public:
     int livello_ingrandimento() const { return ingr_.livello; }   // 1 normale, 2 a 2×, 3 a pieno schermo
     const std::string& zona_ingrandita() const { return ingr_.zona; }
     Rettangolo finestra_ingrandita() const { return ingr_.finestra; }
+    Rettangolo sorgente_ingrandita() const { return ingr_.sorgente; }
 
     // --- cockpit ---
     const std::string& vista() const { return vista_; }
-    // un id del telaio, o «esterna» (vista esterna: richiesta di nuovo, passa all'inquadratura successiva); gli altri si
+    // un id del telaio, o «esterna» (vista esterna: richiesta di nuovo, passa all'inquadratura seguente); gli altri si
     // ignorano
     void scegli_vista(const std::string& id);
-    int inquadratura() const { return inquadratura_; }   // vista esterna: 0 inseguimento, 1 lato, 2 sull'arma in volo
+    // vista esterna: 0 inseguimento, 1 destra, 2 davanti, 3 sinistra, 4 sopra, 5 sotto, 6 sull'arma in volo
+    int inquadratura() const { return inquadratura_; }
+    static constexpr int INQUADRATURA_ARMA = 6;
+    int inquadratura_seguente(int attuale) const;   // quella dopo nel ciclo; l'arma solo se ce n'è una in volo
     const Cockpit& cockpit() const { return cockpit_; }
     Rettangolo area_torretta() const;           // dove si trascina l'immagine della torretta (mouse a sfera)
     Rettangolo area_sfera() const override { return area_torretta(); }
@@ -242,9 +248,12 @@ private:
     void disegna_carta(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a);
     void disegna_esterna(Tela& t, const Posa& a);   // vista esterna (nodo 6), tutto lo schermo
+    const Ordigno* arma_osservata() const;          // la prima bomba, se no il primo MIM-23B; nullptr se non vola niente
     // pagine degli MFD e ingrandimento (nodo 7, volo_mfd.cpp)
     void comandi_interfaccia(ComandiBanco& c);      // clic e tasti: cambia pagina e livello, o diventa un comando
     void premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c);
+    void usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiBanco& c);   // nodo 13
+    void punto_in_sorgente(int& x, int& y) const;   // dentro la finestra a 2×: il punto che la finestra sta mostrando
     void indietro();
     // il tasto d'MFD sotto al punto (x, y) della tela, nella vista di adesso, anche dentro la finestra a 2×
     bool tasto_sotto(int x, int y, int& mfd, int& tasto) const;
@@ -252,7 +261,7 @@ private:
     void ricalcola_tempi(int da);
     int inserisci_punto(int i, double x, double y);
     void aggiorna_rotta_sau();                      // il SAU verso il prossimo punto; finiti i punti, quota e ali livellate
-    bool punto_mancato_sau() const;                 // seguendo la rotta, il punto è di lato e il cerchio non lo prende più
+    bool punto_dentro_virata(const Punto& p, double margine) const;   // il cerchio di virata non lo prende
     void zoom_carta_piano(int verso);
     void trascina_carta_piano(int dx, int dy);
     int pixel_per_griglia() const;                  // quanti pixel dello schermo vale uno della griglia: 1, 2 nella finestra, 4 a pieno schermo
@@ -321,6 +330,7 @@ private:
     // armi (nodo 5)
     std::unique_ptr<DatiArma> kab_;
     int kab_rimaste_ = 2, bombe_lanciate_ = 0;
+    bool armamento_ = true;                         // la levetta sotto il coperchio rosso: disinserita, lo sgancio è negato
     std::vector<Ordigno> bombe_;
     bool baie_aperte_ = false;           // comandate
     double baie_moto_ = 0.0;             // secondi alla fine dell'apertura o della chiusura
@@ -343,6 +353,7 @@ private:
     double t_ultimo_impatto_ = -1e9;
     std::vector<Punto> rotta_;
     int prossimo_ = 0;
+    bool rotta_diritta_ = false;                    // SAU in ROTTA: dritti per allontanarsi da un punto troppo stretto
     int selezionato_ = -1;               // il punto scelto sulla pagina PIAN o sulla carta
     bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
     int piano_zoom_ = 0;

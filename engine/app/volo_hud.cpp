@@ -85,7 +85,9 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
     o.scarto_m = *sc;
     o.laterale_m = *lat;
     const double sul_terreno = s.z - terreno_.quota(s.x, s.y);
-    if (sul_terreno < kab_->quota_min) {
+    if (!armamento_) {
+        o.sgancio = Sgancio::disinserito;
+    } else if (sul_terreno < kab_->quota_min) {
         o.sgancio = Sgancio::quota_bassa;
     } else if (sul_terreno > kab_->quota_max) {
         o.sgancio = Sgancio::quota_alta;
@@ -110,8 +112,8 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
 
 void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r, const SituazioneAttacco& o) {
     // indice di sgancio della KAB-500L (concept 02 §5): il cerchio dove cadrebbe ora la bomba senza guida, la linea fino al bersaglio
-    // designato; in basso, caduta, scarti e quanto manca. «SGANCIO» lampeggia quando la guida può recuperare lo scarto, lungo e di lato
-    // insieme (STIMA di gioco: ±250 m; la prova dello strumento corregge ±200 m). Con la torretta dentro resta spento finché non si
+    // designato; in basso, caduta, scarti e quanto manca. «SGANCIO» lampeggia con lo scarto senza guida entro il cerchio di ±250 m, lungo e di
+    // lato insieme: regola di gioco, prudente in quota e ottimista in basso in volo livellato (manuale §9.5). Con la torretta dentro resta spento finché non si
     // aprono le baie; con la torretta guasta resta il cerchio, per lo sgancio senza guida
     using Sgancio = SituazioneAttacco::Sgancio;
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), ombra = static_cast<std::uint8_t>(blocco::HUD);
@@ -162,6 +164,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             case Sgancio::oltre: riga = "OLTRE"; break;
             case Sgancio::quota_bassa: riga = "SOTTO " + numero(kab_->quota_min, 0) + " M"; break;
             case Sgancio::quota_alta: riga = "SOPRA " + numero(kab_->quota_max, 0) + " M"; break;
+            case Sgancio::disinserito: riga = "ARMAMENTO DISINSERITO"; break;
             default: break;
         }
         if (!riga.empty()) b7_.disegna(t, cx, riga_fine, riga, verde, Allinea::centro, ombra);

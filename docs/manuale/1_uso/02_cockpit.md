@@ -19,6 +19,7 @@ sulle console e si guarda quando c'è tempo.
 | F7 | **Pannello completo**: lo sguardo in basso | motori, carburante, armamento, carrello, strumenti di riserva |
 | F8 | **Console sinistra** | manette, avviamento, pompe, contromisure, luci, radio |
 | F9 | **Console destra** | navigazione, radar, guerra elettronica, IFF, sensori, elettrico, ossigeno |
+| `[`, `]` | **Viste fisse a sinistra e a destra**, sopra la strumentazione: lo stesso tasto riporta a F1 (§2.9) | guardare fuori di lato: il terreno sotto l'ala in virata, una minaccia al traverso |
 | F5 | *Vista esterna* (non è una vista del cockpit): di nuovo `F5` cambia inquadratura | guardare l'aereo, le baie, la bomba in volo |
 | F11 | *Banco di prova della torretta* (non è una vista del cockpit) | provare i comandi e leggere la diagnostica dei dispositivi |
 
@@ -159,7 +160,8 @@ che cambiano a ogni fotogramma.
 | F3 carta | — | la carta di controllo a pieno schermo (§6.7), la striscia |
 | F6 sensore | — | l'immagine della torretta a pieno schermo con il brandeggio e gli angoli; la striscia |
 | F7 pannello completo | la striscia sopra la palpebra | la fila principale come in F1, motori (giri, temperatura dei gas, idraulica), carburante, selettore delle stazioni con le KAB rimaste e quello delle baie, strumenti di riserva |
-| F8 e F9 console | fuori dal fianco, 75° di lato e 25° in basso | le console sono ancora ferme: i loro comandi arriveranno col resto dei sistemi |
+| F8 e F9 console | una striscia del fuori, 75° di lato con l'orizzonte in vista | sola strumentazione: manette, avviamento, contromisure, radio e gli altri pannelli (§2.5, §2.9) |
+| `[` e `]` viste laterali | 640 × 420, 90° di lato e 12° in basso | il fuori, con il davanzale della calotta in basso; striscia come in F2. Lo stesso tasto riporta a F1 |
 
 - **Il mouse a sfera** (tasto sinistro tenuto) afferra l'immagine della torretta dove la vista la mostra: l'MFD destro
   in F1 e F7, lo schermo intero in F6.
@@ -171,9 +173,33 @@ che cambiano a ogni fotogramma.
 - **Le spie** della palpebra: PERICOLO con l'aggancio di un illuminatore, con danni gravi o abbattuti; ATTENZIONE con
   un danno, col laser in raffreddamento, al limite di g o d'incidenza, con la torretta mascherata dalle baie.
 - **La vista esterna** (`F5`, nodo 6) mostra il Prizrak col suo modello a facce piatte, a tutto schermo, con le porte
-  delle baie, la torretta e gli elevoni nella loro posizione vera. Tre inquadrature, in ciclo con `F5`:
-  **inseguimento** (38 m dietro e 9 m sopra, l'orizzonte resta dritto), **di lato** (32 m a destra), **dietro l'arma
-  in volo** (la vostra KAB verso il bersaglio designato, o un MIM-23B verso di voi; senza armi in volo come
-  l'inseguimento). In basso velocità, quota, quota radar e prua; l'Ekran se c'è un guasto. `F1` torna al cockpit.
+  delle baie, la torretta e gli elevoni nella loro posizione vera. Le inquadrature, in ciclo con `F5`, mostrano
+  tutti i lati dell'aereo e seguono solo la prua, così l'orizzonte resta dritto: **inseguimento** (38 m dietro e 9 m
+  sopra), **destra** (32 m a lato, poco avanti), **davanti** (38 m), **sinistra**, **sopra** (45 m, col muso in alto
+  sullo schermo), **sotto** (40 m, anche qui col muso in alto: la destra dell'aereo è a sinistra sullo schermo). Se c'è
+  un'arma in volo, l'ultima è **dietro l'arma** (la vostra KAB verso il bersaglio designato, o un MIM-23B verso di voi);
+  senza armi in volo si salta. Se l'arma finisce mentre la guardate, si passa all'inseguimento. In basso velocità, quota, quota radar e prua; l'Ekran se c'è un guasto. `F1` torna al cockpit.
 - **Contromisure** (PPR 24, PPI 18) e **luci** sono disegnate ma non si usano ancora. La notte arriverà più avanti.
 
+## 2.9 La calotta e i comandi che si usano col mouse
+
+*Nodo 13 del motore, versione 0.13.0 (4/11/2026).*
+
+**La calotta** non è più un arco disegnato a mano: è il tettuccio del modello del Prizrak (`data/modelli/prizrak.toml`, dossier 01 §7.8), visto dall'occhio del pilota con la stessa camera del mondo. Senza montanti trasversali: in avanti si vedono il davanzale a V, le due giunzioni oblique che salgono verso la cima, sopra la testa, e la giunzione al centro, a puntini. La posizione dell'occhio è una stima (`data/cockpit/prizrak.toml`, sezione `calotta`).
+
+**Niente sguardo libero, per scelta.** Si guarda fuori con viste fisse, come nei simulatori dell'epoca: `[` a sinistra e `]` a destra, sopra la strumentazione. Le viste di sola strumentazione (`F7`, `F8`, `F9`) restano com'erano. Il disegno, stando alla geometria del modello, non mostra le ali: da dove siede il pilota il bordo d'attacco sta fra 140° e 150° dal muso, dietro le spalle.
+
+**I comandi che rispondono al clic**, col loro aiuto a puntatore fermo. Gli altri comandi dei pannelli sono ancora disegni.
+
+| Dove | Comando | Che cosa fa |
+|---|---|---|
+| `F7`, ARMAMENTO | **INSER. ARM.** | Inserisce e disinserisce l'armamento. Disinserito, lo sgancio è negato e l'HUD scrive ARMAMENTO DISINSERITO. La missione parte inserita |
+| `F7`, ARMAMENTO | **BAIE** | Apre o chiude le baie, come `B` |
+| `F7`, MOTORI | **FUOCO 1**, **FUOCO 2** | La spia è anche il pulsante: una scarica dell'estintore di quel motore, come EST1 ed EST2 sulla pagina STAT |
+| `F8`, AVVIAMENTO | **MOT 1**, **MOT 2** | Acceso lo spegne, spento prova a riaccenderlo, come MOT1 e MOT2 sulla pagina STAT |
+| `F8`, MANETTE | la guida delle **manette** | Porta le manette a quella posizione |
+| `F8`, MANETTE | **FERMO PC** | Accende o spegne il postbruciatore, come `Tab` |
+| `F1` e `F7`, sotto la firma | **LAS** | Accende o spegne il laser, come `L` |
+| `F1` e `F7`, sotto la firma | **AP** | Scollega il SAU, in qualunque modo sia |
+
+Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il replay li rifà uguali.

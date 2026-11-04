@@ -90,11 +90,13 @@ Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte,
 | Riga | Che cosa vuol dire |
 |---|---|
 | **SGANCIO TRA 00:37** | mancano tanti secondi, in volo diritto a questa velocità |
-| **VIRA A DESTRA**, **VIRA A SINISTRA** | la bomba cadrebbe di lato più di quanto la guida recupera: su questa rotta non c'è un punto buono |
+| **VIRA A DESTRA**, **VIRA A SINISTRA** | senza guida la bomba cadrebbe a lato oltre la finestra: su questa rotta l'HUD non dà il consenso |
 | **OLTRE** | il punto buono è passato |
 | **SOTTO 200 M**, **SOPRA 5000 M** | l'altezza sul suolo è fuori dai limiti dell'arma: lo sgancio verrebbe negato |
 
-- **«SGANCIO»** lampeggia in grande quando la guida può recuperare il resto: lungo e di lato **insieme** entro 250 m (STIMA di gioco), alla quota giusta. Prima del nodo 12 contava solo lo scarto lungo la rotta, e si accendeva anche con la bomba destinata a cadere un chilometro di lato. Tirando in cabrata il cerchio corre in avanti verso il quadrato.
+- **«SGANCIO»** lampeggia in grande quando lo scarto senza guida, lungo e di lato **insieme**, è entro 250 m, alla quota giusta. Prima del nodo 12 contava solo lo scarto lungo la rotta. Tirando in cabrata il cerchio corre in avanti verso il quadrato.
+
+**Quei 250 m sono una regola di gioco, e non descrivono bene la bomba.** Misurato in volo livellato col laser acceso: sganciata a 1 km di lato dal bersaglio, da 2000 a 4000 m sul suolo cade entro 1 m (senza laser, a 1006 m); da 1000 m cade a 274 m. Da 700 m in giù manca anche con scarto zero, di 60–450 m, perché le baie aperte coprono la linea di mira e la guida lavora solo negli ultimi secondi. In alto l'HUD è quindi molto più prudente della bomba; in basso, in volo livellato, promette troppo. La cabrata del concept 02 resta il modo giusto: il pilota di prova, da 220 m, cade a 1 m dal punto.
 
 Con una bomba in volo, l'ultima riga diventa **KAB T−18**, i secondi all'impatto della prima che cade, con una **G** quando il cercatore vede la macchia. Negli ultimi 12 secondi, se non c'è una macchia, lampeggia **KAB SENZA LASER**.
 

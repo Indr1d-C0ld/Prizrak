@@ -67,9 +67,10 @@ autopilota fuori, **ritorno all'orizzonte** (il tasto dei SAU sovietici che rime
 | F7 | Pannello completo | Una striscia di mondo, la palpebra, i due piani del pannello frontale, la cloche |
 | F8 | Console sinistra | Fianco sinistro fuori; manette e pannelli |
 | F9 | Console destra | Fianco destro fuori; pannelli |
-| F4, F5 | Sguardi laterali e indietro, viste esterne | Da definire con le viste esterne |
+| `[`, `]` | Viste fisse a sinistra e a destra | Mondo 640×420, 90° di lato; davanzale della calotta; striscia di 60 px |
+| F5 | Vista esterna | In ciclo: dietro, destra, davanti, sinistra, sopra, sotto; dietro l'arma, se ne vola una |
 
-**Scelta del 4/11/2026:** niente sguardo libero, che toglierebbe sapore MS-DOS alla simulazione. Per guardare fuori ci sono viste fisse laterali, sopra la strumentazione, come negli originali dell'epoca. La calotta si sagoma sulle forme e sulle linee del disegno del progetto (dossier 01 §7, `tavole/modelli/prizrak.png`): il tettuccio è senza montanti trasversali.
+**Scelta del 4/11/2026:** niente sguardo libero, che toglierebbe sapore MS-DOS alla simulazione. Per guardare fuori ci sono viste fisse laterali, sopra la strumentazione, come negli originali dell'epoca. Le viste di sola strumentazione F7, F8 e F9 restano. La calotta è quella del modello (`[calotta]` in `data/cockpit/prizrak.toml`, gli stessi vertici di `data/modelli/prizrak.toml`), senza montanti trasversali: nelle tavole 3 e seguenti è ancora il vecchio arco.
 
 ### 4.1 Ingrandimento delle zone (scelta del 30/10/2026)
 

@@ -122,7 +122,8 @@ public:
         double ymin = p[0].second, ymax = p[0].second;
         for (const auto& q : p) ymin = std::min(ymin, q.second), ymax = std::max(ymax, q.second);
         std::vector<double> xs;
-        for (int yy = static_cast<int>(std::floor(ymin)); yy <= static_cast<int>(std::ceil(ymax)); ++yy) {
+        // i vertici della calotta possono cadere molto fuori dallo schermo
+        for (int yy = std::max(static_cast<int>(std::floor(ymin)), 0); yy <= std::min(static_cast<int>(std::ceil(ymax)), 480); ++yy) {
             const double yc = yy + 0.5;
             xs.clear();
             for (std::size_t i = 0; i < p.size(); ++i) {
@@ -372,26 +373,86 @@ void orologio(Pennello& p, int cx, int cy, int r, double ore, double minuti) {
 
 // --- tettuccio (tavola3_cockpit.py) ---
 
-// Arco e montanti del tettuccio, unità dell'HUD. `base`: dove finisce il mondo (300 nel frontale); `dy`: spostamento
-// verticale (lo sguardo in basso di F7 mostra le righe 118–180 del frontale).
-void tettuccio(Pennello& p, int base, int dy) {
-    const int scuro = SUKHOI, medio = SUKHOI + 1;
-    const auto Y = [dy](double y) { return y + dy; };
-    Punti arco, bordo{{0, Y(0)}, {640, Y(0)}};
-    for (int x = 0; x <= 640; x += 8) {
-        const double q = (x - 320) / 320.0;
-        arco.emplace_back(x, Y(4 + static_cast<int>(q * q * 38)));
+// La calotta vista dall'occhio del pilota: i vertici del tettuccio del modello (senza montanti trasversali, dossier 01 §7.8) proiettati con
+// la camera della vista, che è fissa rispetto all'aereo, quindi un disegno fermo come nei simulatori dell'epoca. Sotto il davanzale, il
+// fianco della cabina; il davanzale ha spessore, mentre fra le facce di vetro c'è solo la giunzione.
+void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, double destra, double giu) {
+    using P3 = std::array<double, 3>;
+    const P3 &occhio = k.occhio, &avanti = k.avanti, &cima = k.cima, &dietro = k.dietro, &fianco = k.fianco, &coda = k.coda;
+    const double cd = std::cos(rad(destra)), sd = std::sin(rad(destra)), cg = std::cos(rad(giu)), sg = std::sin(rad(giu));
+    const double f = m.w / 2.0 / std::tan(rad(Cockpit::CAMPO_MUSO * m.w / 640.0 / 2.0));
+    const double cx = m.x + m.w / 2.0, cy = m.y + m.h / 2.0;
+    constexpr double VICINO = 0.08;
+    // dagli assi dell'aereo alla camera: x a destra, y in alto, z avanti
+    const auto camera = [&](const P3& q) {
+        const double a = q[0] - occhio[0], b = q[1] - occhio[1], c = q[2] - occhio[2];
+        return P3{-sd * a + cd * b, cd * sg * a + sd * sg * b + cg * c, cd * cg * a + sd * cg * b - sg * c};
+    };
+    const auto schermo = [&](const P3& q) { return std::pair<double, double>{cx + f * q[0] / q[2], cy - f * q[1] / q[2]}; };
+    const auto piega = [](P3 q, double lato) { return P3{q[0], q[1] * lato, q[2]}; };
+    // una faccia, ritagliata sul piano vicino
+    const auto faccia = [&](std::initializer_list<P3> vertici, int colore) {
+        std::vector<P3> c;
+        for (const auto& q : vertici) c.push_back(camera(q));
+        Punti poli;
+        for (std::size_t i = 0; i < c.size(); ++i) {
+            const P3& u = c[i];
+            const P3& w = c[(i + 1) % c.size()];
+            if (u[2] >= VICINO) poli.push_back(schermo(u));
+            if ((u[2] >= VICINO) != (w[2] >= VICINO)) {
+                const double t = (VICINO - u[2]) / (w[2] - u[2]);
+                poli.push_back(schermo({u[0] + (w[0] - u[0]) * t, u[1] + (w[1] - u[1]) * t, VICINO}));
+            }
+        }
+        if (poli.size() >= 3) p.poligono(poli, colore);
+    };
+    const auto basso = [](P3 q) { return P3{q[0], q[1], q[2] - 1.2}; };
+    for (const double lato : {-1.0, 1.0}) {
+        const P3 fi = piega(fianco, lato), co = piega(coda, lato);
+        // il fianco della cabina sotto il davanzale, poi il davanzale: la sua faccia alta, verso l'interno
+        faccia({avanti, fi, basso(fi), basso(avanti)}, SUKHOI);
+        faccia({fi, co, basso(co), basso(fi)}, SUKHOI);
+        const P3 dentro{fi[0] - 0.05, fi[1] * 0.86, fi[2] + 0.03}, c_dentro{co[0] + 0.05, co[1] * 0.7, co[2] + 0.03};
+        const P3 a_dentro{avanti[0] - 0.15, 0.0, avanti[2] + 0.03};
+        faccia({avanti, fi, dentro, a_dentro}, SUKHOI + 1);
+        faccia({fi, co, c_dentro, dentro}, SUKHOI + 1);
     }
-    bordo.insert(bordo.end(), arco.rbegin(), arco.rend());
-    p.poligono(bordo, scuro);
-    for (auto& q : arco) q.second += 1;
-    p.spezzata(arco, medio);
+    // una giunzione fra due facce di vetro, un filo; col passo > 1 a tratti, perché il centro del vetro resti libero
+    const auto giunzione = [&](const P3& a, const P3& b, int colore, int passo) {
+        P3 u = camera(a), w = camera(b);
+        if (u[2] < VICINO && w[2] < VICINO) return;
+        const auto taglia = [&](P3& q, const P3& o) {
+            const double t = (VICINO - q[2]) / (o[2] - q[2]);
+            q = {q[0] + (o[0] - q[0]) * t, q[1] + (o[1] - q[1]) * t, VICINO};
+        };
+        if (u[2] < VICINO) taglia(u, w);
+        else if (w[2] < VICINO) taglia(w, u);
+        const auto [xa, ya] = schermo(u);
+        const auto [xb, yb] = schermo(w);
+        if (passo <= 1) {
+            p.linea(xa, ya, xb, yb, colore);
+            return;
+        }
+        const double n = std::max(std::abs(xb - xa), std::abs(yb - ya));
+        if (n < 1.0) return;
+        for (int i = 0; i <= static_cast<int>(n); ++i)
+            if (i % passo == 0) p.punto(arr(xa + (xb - xa) * i / n), arr(ya + (yb - ya) * i / n), colore);
+    };
+    for (const double lato : {-1.0, 1.0}) {
+        const P3 fi = piega(fianco, lato), co = piega(coda, lato);
+        giunzione(fi, cima, SUKHOI + 1, 1);
+        giunzione(co, cima, SUKHOI + 1, 1);
+        giunzione(avanti, fi, SUKHOI + 3, 1);
+        giunzione(fi, co, SUKHOI + 3, 1);
+    }
+    giunzione(avanti, cima, SUKHOI + 1, 2);
+    giunzione(cima, dietro, SUKHOI + 1, 2);
+}
+
+// L'unità dell'HUD e il vetro combinatore, sul bordo basso del fuori. `dy`: spostamento verticale (lo sguardo in basso di F7)
+void unita_hud(Pennello& p, int base, int dy) {
+    const auto Y = [dy](double y) { return y + dy; };
     const double b = base;
-    p.poligono({{0, Y(34)}, {40, Y(0)}, {54, Y(0)}, {10, Y(b)}, {0, Y(b)}}, scuro);
-    p.linea(54, Y(0), 11, Y(b - 1), medio);
-    p.poligono({{640, Y(34)}, {600, Y(0)}, {586, Y(0)}, {630, Y(b)}, {640, Y(b)}}, scuro);
-    p.linea(586, Y(0), 629, Y(b - 1), medio);
-    // unità dell'HUD e vetro combinatore
     p.poligono({{244, Y(b)}, {252, Y(b - 34)}, {388, Y(b - 34)}, {396, Y(b)}}, NERI + 1);
     p.linea(252, Y(b - 34), 388, Y(b - 34), NERI + 3);
     p.linea(258, Y(b - 34), 248, Y(b - 88), NERI + 2);
@@ -939,6 +1000,18 @@ Cockpit::Cockpit(const std::string& d) {
     } catch (const toml::parse_error& e) {
         throw std::runtime_error(p + ": " + std::string(e.description()));
     }
+    if (const auto* ca = t["calotta"].as_table()) {
+        const auto leggi = [&](const char* chi, std::array<double, 3>& q) {
+            if (const auto* a = (*ca)[chi].as_array(); a && a->size() == 3)
+                for (std::size_t i = 0; i < 3; ++i) q[i] = (*a)[i].value_or(q[i]);
+        };
+        leggi("occhio", calotta_.occhio);
+        leggi("avanti", calotta_.avanti);
+        leggi("cima", calotta_.cima);
+        leggi("dietro", calotta_.dietro);
+        leggi("fianco", calotta_.fianco);
+        leggi("coda", calotta_.coda);
+    }
     if (const auto* vs = t["vista"].as_array())
         for (const auto& n : *vs) {
             const auto* v = n.as_table();
@@ -947,6 +1020,8 @@ Cockpit::Cockpit(const std::string& d) {
             vi.id = (*v)["id"].value_or(std::string{});
             vi.nome = (*v)["nome"].value_or(std::string{});
             vi.tasto = (*v)["tasto"].value_or(std::string{});
+            if (const auto* g = (*v)["sguardo"].as_array(); g && g->size() == 2)
+                vi.sguardo = {(*g)[0].value_or(0.0), (*g)[1].value_or(0.0)};
             if (const auto* zs = (*v)["zone"].as_array())
                 for (const auto& z : *zs) {
                     const auto* a = z.as_array();
@@ -1063,6 +1138,54 @@ void Cockpit::disegna_fasce(Tela& t, const Rettangolo& su, const Rettangolo& giu
     fasce_tasti(p, su, giu, tasti, colore);
 }
 
+void Cockpit::disegna_vetro(Tela& t, std::string_view vista_id) const {
+    const Rettangolo m = zona(vista_id, "mondo");
+    if (m.w <= 0 || vista_id == "console_s" || vista_id == "console_d") return;   // nelle console c'è il davanzale
+    const Fonti f{b7_, b10_, cifre5_, fosforo_};
+    Pennello p(t, f);
+    p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
+    const Sguardo g = sguardo(vista_id);
+    disegna_calotta(p, calotta_, m, g.destra, g.giu);
+    p.senza_ritaglio();
+}
+
+Cockpit::Sguardo Cockpit::sguardo(std::string_view vista_id) const {
+    const Vista* v = vista(vista_id);
+    if (!v) return {};
+    Sguardo g = v->sguardo;
+    const Rettangolo m = zona(vista_id, "mondo"), h = zona(vista_id, "hud");
+    if (h.w > 0 && m.w > 0)
+        g.giu = std::atan((m.y + m.h / 2.0 - (h.y + h.h / 2.0)) / (m.w / 2.0 / std::tan(rad(CAMPO_MUSO / 2.0)))) * 180.0 / PI;
+    return g;
+}
+
+Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x, int y) const {
+    // i rettangoli sono quelli dei comandi che pannello_armi, pannello_motori, manette e la console disegnano, relativi alla loro zona
+    struct Riga {
+        std::string_view zona, id;
+        int x, y, w, h;
+    };
+    static constexpr Riga RIGHE[] = {
+        {"armi", "inserito", 14, 22, 26, 44},   {"armi", "baie", 110, 30, 36, 36},
+        {"motori", "est1", 12, 108, 20, 22},    {"motori", "est2", 102, 108, 20, 22},
+        {"avviamento", "mot1", 18, 28, 26, 44}, {"avviamento", "mot2", 54, 28, 26, 44},
+        {"manette", "fermo_pc", 44, 58, 68, 20}, {"manette", "manetta", 40, 34, 76, 172},
+    };
+    const auto dentro = [&](const Rettangolo& r) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; };
+    for (const auto& r : RIGHE) {
+        const Rettangolo z = zona(vista_id, r.zona);
+        if (z.w <= 0 || !dentro({z.x + r.x, z.y + r.y, r.w, r.h})) continue;
+        ComandoPannello c{std::string(r.id)};
+        if (r.id == "manetta") c.valore = std::clamp((z.y + 183 - y) / 70.0, 0.0, 1.0);   // la sommità dell'impugnatura a y+160−70·m, alta 46
+        return c;
+    }
+    // le spie a pulsante sotto la firma: LAS e AP (RAD non ha ancora un radar da accendere)
+    const Rettangolo f = interno(vista_id, "firma");
+    if (f.w > 0 && dentro({f.x + 99, f.y + 52, 22, 11})) return {"las"};
+    if (f.w > 0 && dentro({f.x + 124, f.y + 52, 22, 11})) return {"ap"};
+    return {};
+}
+
 int Cockpit::livello_massimo(std::string_view vista_id, std::string_view zona_id) const {
     // i pannelli delle console hanno il livello della console intera
     const std::string_view pannello = vista_id == "console_s" || vista_id == "console_d" ? vista_id : zona_id;
@@ -1103,14 +1226,16 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
     if (vista_id == "frontale") {
         const Rettangolo m = Z("mondo");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        tettuccio(p, m.y + m.h, 0);
+        unita_hud(p, m.y + m.h, 0);
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
     } else if (vista_id == "alta") {
         const Rettangolo m = Z("mondo");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        tettuccio(p, m.y + m.h, 0);
+        unita_hud(p, m.y + m.h, 0);
         p.senza_ritaglio();
+        striscia_alta(p, Z("striscia"), s);
+    } else if (vista_id == "fianco_s" || vista_id == "fianco_d") {
         striscia_alta(p, Z("striscia"), s);
     } else if (vista_id == "sensore") {
         tasti_sensore(p, Z("tasti_su"), Z("tasti_giu"), s);
@@ -1122,7 +1247,7 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
         const Rettangolo m = Z("mondo");
         p.riempi(0, m.y + m.h, 640, 480 - m.y - m.h, NERI + 1);
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        tettuccio(p, 300, m.y - 118);
+        unita_hud(p, 300, m.y - 118);
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
         pannello_armi(p, Z("armi"), s);

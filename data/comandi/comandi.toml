@@ -8,7 +8,8 @@
 # campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, esci,
 # vista_banco (il banco di prova della torretta).
 # Viste del cockpit: vista_frontale, vista_alta, vista_carta (la carta di controllo con le bolle di scoperta),
-# vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra; vista_esterna (di nuovo: l'inquadratura
+# vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra, vista_fianco_sinistro,
+# vista_fianco_destro (viste fisse fuori, di lato; di nuovo: si torna alla frontale); vista_esterna (di nuovo: l'inquadratura
 # successiva).
 # Volo: cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro, manetta_piu,
 # manetta_meno (tenuti), postbruciatore (acceso o spento), orizzonte e quota (autopilota), riparti.
@@ -84,6 +85,8 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "F7" = "vista_pannello"
 "F8" = "vista_console_sinistra"
 "F9" = "vista_console_destra"
+"[" = "vista_fianco_sinistro"
+"]" = "vista_fianco_destro"
 "F5" = "vista_esterna"
 "F4" = "vista_divina"
 "Delete" = "togli_punto"

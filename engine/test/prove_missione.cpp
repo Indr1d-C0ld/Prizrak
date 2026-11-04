@@ -1,5 +1,7 @@
 #include <cmath>
+#include <cstdint>
 #include <string>
+#include <vector>
 
 #include "doctest.h"
 #include "grafica/tela.hpp"
@@ -109,7 +111,41 @@ TEST_CASE("missione: «Porta aperta» intera col pilota di prova, una KAB sull'H
     CHECK(mi.carburante_finale() < m.volo().aereo().carburante() + 1.0);
 }
 
-TEST_CASE("volo: la vista esterna col modello del Prizrak, tre inquadrature") {
+TEST_CASE("volo: nella vista esterna l'arma è nel ciclo solo finché vola") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.53, 9.55, 1500.0, 100.0);
+    ComandiBanco c;
+    c.baie = true;
+    v.passo(c, 1.0 / 60.0);
+    c = {};
+    for (int i = 0; i < 60 * 10 && !v.baie_aperte(); ++i) v.passo(c, 1.0 / 60.0);
+    REQUIRE(v.baie_aperte());
+    for (int i = 0; i < 60 * 10 && v.bombe().empty(); ++i) {
+        c.sgancio = true;
+        v.passo(c, 1.0 / 60.0);
+    }
+    REQUIRE_FALSE(v.bombe().empty());
+    c = {};
+    c.vista = "esterna";
+    for (int q = 0; q <= VoloProva::INQUADRATURA_ARMA; ++q) {
+        CAPTURE(q);
+        v.passo(c, 1.0 / 60.0);
+        CHECK(v.inquadratura() == q);
+    }
+    Tela t;
+    v.disegna(t, 0.5, {});
+    c = {};
+    // si guarda la bomba fino a terra: poi si vede l'inseguimento, e F5 va alla destra, non di nuovo all'inseguimento
+    for (int i = 0; i < 60 * 120 && !v.bombe().empty(); ++i) v.passo(c, 1.0 / 60.0);
+    REQUIRE(v.bombe().empty());
+    v.disegna(t, 0.5, {});
+    CHECK(v.inquadratura() == VoloProva::INQUADRATURA_ARMA);
+    c.vista = "esterna";
+    v.passo(c, 1.0 / 60.0);
+    CHECK(v.inquadratura() == 1);
+}
+
+TEST_CASE("volo: la vista esterna col modello del Prizrak, tutti i lati") {
     VoloProva v(DATI);
     v.imposta_partenza(50.53, 9.55, 600.0, 100.0);
     ComandiBanco c;
@@ -128,11 +164,31 @@ TEST_CASE("volo: la vista esterna col modello del Prizrak, tre inquadrature") {
             if (px[0] < 110 && px[1] < 110 && px[2] < 120 && std::abs(px[0] - px[1]) < 25) ++scuri;   // il grigio della vernice
         }
     CHECK(scuri > 200);
-    v.passo(c, 1.0 / 60.0);   // F5 di nuovo: di lato
-    CHECK(v.inquadratura() == 1);
-    v.passo(c, 1.0 / 60.0);
-    CHECK(v.inquadratura() == 2);   // sull'arma in volo; senza armi, come l'inseguimento
-    v.disegna(t, 0.5, {});
+    // F5 di nuovo: destra, davanti, sinistra, sopra, sotto. Ognuna mostra davvero l'aereo, e ognuna un'immagine diversa dalle altre
+    std::vector<std::vector<std::uint8_t>> immagini;
+    auto fotografa = [&] {
+        v.disegna(t, 0.5, {});
+        std::vector<std::uint8_t> im;
+        for (int y = 20; y < 460; ++y)   // senza le scritte, in alto e in basso
+            for (int x = 0; x < 640; ++x) im.push_back(t.at(x, y));
+        immagini.push_back(std::move(im));
+    };
+    fotografa();
+    for (int q = 1; q <= 5; ++q) {
+        CAPTURE(q);
+        v.passo(c, 1.0 / 60.0);
+        REQUIRE(v.inquadratura() == q);
+        fotografa();
+    }
+    for (std::size_t i = 0; i < immagini.size(); ++i)
+        for (std::size_t j = 0; j < i; ++j) {
+            CAPTURE(i);
+            CAPTURE(j);
+            std::size_t diversi = 0;
+            for (std::size_t k = 0; k < immagini[i].size(); ++k) diversi += immagini[i][k] != immagini[j][k];
+            CHECK(diversi > 2000);
+        }
+    // nessun F5 a vuoto: senza armi in volo si salta quella dell'arma e si torna all'inseguimento
     v.passo(c, 1.0 / 60.0);
     CHECK(v.inquadratura() == 0);
     c.vista = "frontale";

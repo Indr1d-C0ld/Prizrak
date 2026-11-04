@@ -15,8 +15,16 @@ namespace prizrak {
 namespace {
 
 constexpr double G = std::numbers::pi / 180.0;
-constexpr double CAMPO_MUSO = 64.0;
+constexpr double CAMPO_MUSO = Cockpit::CAMPO_MUSO;
 constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+// Le inquadrature della vista esterna: da dove si guarda l'aereo, in metri avanti, a destra e in su lungo la sua prua. Sopra e sotto
+// non sono sulla verticale esatta: la camera prenderebbe la prua dal nulla. Da sotto si sta avanti, così il muso resta in alto sullo schermo.
+struct InquadraturaEsterna {
+    const char* nome;
+    double avanti, destra, su;
+};
+constexpr InquadraturaEsterna INQUADRATURE[] = {{"INSEGUIMENTO", -38.0, 0.0, 9.0}, {"DESTRA", 10.0, 32.0, 4.0},   {"DAVANTI", 38.0, 0.0, 5.0},
+                                                {"SINISTRA", 10.0, -32.0, 4.0},    {"SOPRA", -8.0, 0.0, 45.0},    {"SOTTO", 8.0, 0.0, -40.0}};
 
 Terreno carica_terreno(const std::string& d) {
     const std::string fulda = d + "/terreno/fulda";
@@ -134,6 +142,8 @@ void VoloProva::riparti() {
     guidate_.clear();
     t_ultimo_impatto_ = -1e9;
     prossimo_ = 0;
+    rotta_diritta_ = false;
+    armamento_ = true;
     registrazione_ = {};
     laser_auto_ = laser_da_auto_ = false;
     t_impatto_.reset();
@@ -157,6 +167,8 @@ void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
         if (rotta_[i].id == 0) rotta_[i].id = static_cast<int>(i) + 1;
     raggio_punto_ = raggio_m;
     prossimo_ = 0;
+    rotta_diritta_ = false;
+    armamento_ = true;
     selezionato_ = -1;
     passati_.assign(rotta_.size(), -1.0);
 }
@@ -249,6 +261,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     // sgancio: serve un'arma, la quota minima della KAB e le baie aperte (se chiuse si aprono e lo sgancio aspetta)
     if (c.sgancio && kab_) {
         if (kab_rimaste_ <= 0) annota("NESSUNA ARMA");
+        else if (!armamento_) annota("SGANCIO NEGATO: ARMAMENTO DISINSERITO");
         else if (sul_terreno < kab_->quota_min) annota("SGANCIO NEGATO: QUOTA SOTTO " + numero(kab_->quota_min, 0) + " M");
         else if (sul_terreno > kab_->quota_max) annota("SGANCIO NEGATO: QUOTA SOPRA " + numero(kab_->quota_max, 0) + " M");
         else {
@@ -476,8 +489,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
     // il punto di rotta si passa entrando nel suo raggio
     if (prossimo_ < static_cast<int>(rotta_.size()) &&
-        (std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_ ||
-         punto_mancato_sau())) {
+        std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_) {
         passati_[static_cast<std::size_t>(prossimo_)] = tempo();
         segna("PR " + rotta_[static_cast<std::size_t>(prossimo_)].nome);
         ++prossimo_;
@@ -1062,7 +1074,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.armi_rimaste[1] = kab_rimaste_ >= 1 ? 1 : 0;
     s.arma_scelta = kab_rimaste_ >= 2 ? 0 : 1;
     s.arma_nome = kab_ ? "KAB-500L" : "";
-    s.armamento_inserito = kab_rimaste_ > 0;
+    s.armamento_inserito = armamento_;
     s.baie_modo = baie_aperte_ && chiudi_baie_tra_ < 0.0 ? 1 : 0;
     s.ekran = ekran_;
     s.ppr = 24;   // contromisure: non ancora nel gioco
@@ -1104,7 +1116,7 @@ StrumentiVolo VoloProva::strumenti() const {
 void VoloProva::scegli_vista(const std::string& id) {
     if (id == "esterna") {
         if (!mod_prizrak_) return;
-        inquadratura_ = vista_ == "esterna" ? (inquadratura_ + 1) % 3 : 0;
+        inquadratura_ = vista_ == "esterna" ? inquadratura_seguente(inquadratura_) : 0;
         vista_ = id;
         ingr_ = {};
         return;
@@ -1117,30 +1129,42 @@ void VoloProva::scegli_vista(const std::string& id) {
         }
 }
 
+const Ordigno* VoloProva::arma_osservata() const {
+    if (!bombe_.empty()) return &bombe_.front();
+    if (difesa_ && !difesa_->missili().empty()) return &difesa_->missili().front().o;
+    return nullptr;
+}
+
+int VoloProva::inquadratura_seguente(int attuale) const {
+    // Senza armi in volo l'inquadratura dell'arma si salta: mostrerebbe l'inseguimento, e il tasto sembrerebbe non fare nulla. Se l'arma è
+    // finita mentre la si guardava si sta già vedendo l'inseguimento: si passa alla destra.
+    if (attuale >= INQUADRATURA_ARMA) return arma_osservata() ? 0 : 1;
+    if (attuale + 1 == INQUADRATURA_ARMA && !arma_osservata()) return 0;
+    return attuale + 1;
+}
+
 void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     // la vista esterna: il Prizrak col suo modello (baie, torretta ed elevoni nelle loro posizioni), le armi in volo,
-    // la difesa e gli effetti, su tutto lo schermo. Inquadrature: 0 inseguimento (dietro e sopra, l'orizzonte resta
-    // dritto), 1 di lato, 2 dietro l'arma in volo (la prima bomba, se no il primo MIM-23B) verso il suo bersaglio.
+    // la difesa e gli effetti, su tutto lo schermo. Inquadrature: i sei lati dell'aereo (l'orizzonte resta dritto: seguono
+    // solo la prua) e l'ultima dietro l'arma in volo verso il suo bersaglio.
     const Rettangolo r{0, 0, LARGHEZZA_TELA, ALTEZZA_TELA};
     const double p = a.prua * G;
     const std::array<double, 3> avanti{std::sin(p), std::cos(p), 0.0}, destra{std::cos(p), -std::sin(p), 0.0};
     std::array<double, 3> da{}, verso{a.x, a.y, a.z};
-    std::string nome = "INSEGUIMENTO";
-    const Ordigno* arma = nullptr;
-    if (!bombe_.empty()) arma = &bombe_.front();
-    else if (difesa_ && !difesa_->missili().empty()) arma = &difesa_->missili().front().o;
-    if (inquadratura_ == 2 && arma) {
+    std::string nome;
+    const Ordigno* arma = arma_osservata();
+    if (inquadratura_ == INQUADRATURA_ARMA && arma) {
         const double v = std::max(std::sqrt(arma->vx * arma->vx + arma->vy * arma->vy + arma->vz * arma->vz), 1.0);
         da = {arma->x - arma->vx / v * 25.0, arma->y - arma->vy / v * 25.0, arma->z - arma->vz / v * 25.0 + 4.0};
         verso = arma->d->tipo == TipoArma::missile ? std::array<double, 3>{a.x, a.y, a.z}
                                                    : std::array<double, 3>{arma->x + arma->vx, arma->y + arma->vy, arma->z + arma->vz};
         if (arma->d->tipo != TipoArma::missile && punto_) verso = *punto_;
         nome = arma->d->tipo == TipoArma::missile ? "DIETRO IL MIM-23B" : "DIETRO LA KAB-500L";
-    } else if (inquadratura_ == 1) {
-        da = {a.x + destra[0] * 32.0 + avanti[0] * 10.0, a.y + destra[1] * 32.0 + avanti[1] * 10.0, a.z + 4.0};
-        nome = "DI LATO";
     } else {
-        da = {a.x - avanti[0] * 38.0, a.y - avanti[1] * 38.0, a.z + 9.0};
+        // finita l'arma che si guardava: l'inseguimento
+        const InquadraturaEsterna& q = INQUADRATURE[inquadratura_ < INQUADRATURA_ARMA ? inquadratura_ : 0];
+        da = {a.x + avanti[0] * q.avanti + destra[0] * q.destra, a.y + avanti[1] * q.avanti + destra[1] * q.destra, a.z + q.su};
+        nome = q.nome;
     }
     da[2] = std::max(da[2], terreno_.quota(da[0], da[1]) + 2.0);
     const double dx = verso[0] - da[0], dy = verso[1] - da[1], dz = verso[2] - da[2];
@@ -1252,13 +1276,10 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     if (mondo.w > 0) {
         // la camera sull'asse del corpo; nella vista alta lo sguardo si abbassa perché l'asse cada al centro dell'HUD,
         // nelle console guarda di lato e in basso
-        const Rettangolo hud = cockpit_.zona(vista_, "hud");
-        double destra = 0.0, giu = 0.0;
-        if (vista_ == "console_s") destra = -75.0, giu = 25.0;
-        if (vista_ == "console_d") destra = 75.0, giu = 25.0;
-        if (hud.w > 0) giu = std::atan((mondo.y + mondo.h / 2.0 - (hud.y + hud.h / 2.0)) / (mondo.w / 2.0 / std::tan(CAMPO_MUSO / 2.0 * G))) / G;
+        const auto [destra, giu] = cockpit_.sguardo(vista_);
         cam = camera_corpo(a, mondo, destra, giu);
         disegna_mondo(t, *cam);
+        cockpit_.disegna_vetro(t, vista_);
     }
     // 2. il cockpit sopra il mondo
     cockpit_.disegna(t, vista_, s);

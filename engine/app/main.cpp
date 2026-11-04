@@ -6,7 +6,7 @@
 //   prizrak --istantanea-volo <file.bmp> [s]   senza finestra: s secondi (predefiniti 20) di volo di prova
 //   prizrak --da lat,lon,m,prua ...            partenza del volo (metri sul terreno, prua in gradi)
 //   prizrak --vista <id> ...                   vista del cockpit dell'istantanea (frontale, alta, carta, sensore, basso,
-//                                              console_s, console_d) o esterna (esterna, esterna1, esterna2)
+//                                              console_s, console_d, fianco_s, fianco_d) o esterna (esterna, esterna1 … esterna6)
 //   prizrak --pagine <s>,<d> ...               pagine degli MFD nell'istantanea: 0–3 a sinistra (CART, NAV, PIAN, RCS) e a
 //                                              destra (TV, ARMA, LASER, REG)
 //   prizrak --zona <id>[,livello] ...          zona ingrandita nell'istantanea (mfd_d, volo, …; livello 2 o 3)
@@ -68,7 +68,7 @@ struct SceltaVista {
     std::string guasti;   // fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia, separati da virgole
 };
 
-// --vista: un id del telaio, oppure «esterna», «esterna1», «esterna2» per le inquadrature della vista esterna
+// --vista: un id del telaio, oppure «esterna», «esterna1» … «esterna6» per le inquadrature della vista esterna
 void scegli(VoloProva& v, const SceltaVista& s) {
     if (s.vista.rfind("esterna", 0) == 0) {
         const int n = s.vista.size() > 7 ? s.vista[7] - '0' : 0;

@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.12.0 (4/11/2026; il nodo 12 non aggiunge tasti). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.13.0 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -64,11 +64,13 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `F1` | `vista_frontale` | cockpit frontale |
 | `F2` | `vista_alta` | vista alta: il pannello si abbassa |
 | `F3` | `vista_carta` | carta a pieno schermo (carta di controllo) |
-| `F5` | `vista_esterna` | vista esterna; di nuovo: inseguimento, di lato, dietro l'arma in volo |
+| `F5` | `vista_esterna` | vista esterna; di nuovo, in ciclo: inseguimento, destra, davanti, sinistra, sopra, sotto e, solo se c'è un'arma in volo, dietro l'arma |
 | `F6` | `vista_sensore` | immagine della torretta a pieno schermo |
 | `F7` | `vista_pannello` | pannello completo |
 | `F8` | `vista_console_sinistra` | console sinistra |
 | `F9` | `vista_console_destra` | console destra |
+| `[` | `vista_fianco_sinistro` | vista fissa a sinistra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `è` |
+| `]` | `vista_fianco_destro` | vista fissa a destra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `+` |
 | `F4` | `vista_divina` | vista divina; solo nel replay |
 | `F11` | `vista_banco` | banco di prova della torretta; un tasto di vista torna alla missione |
 | `F10` | `uscita_schermo` | uscita nitida a multipli interi o sharp bilinear |
@@ -93,6 +95,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Clic sulla carta del tragitto (pagina PIAN), sulla carta `F3` o sulla carta del briefing | su un punto lo sceglie; altrove sposta il punto scelto, o senza punto scelto ne mette uno nuovo (capitolo 12) |
 | Puntatore fermo su un tasto d'MFD, mezzo secondo | l'aiuto: che cosa fa quel tasto e come si preme da tastiera |
 | Sinistro su un tasto d'MFD | preme il tasto |
+| Clic su un comando dei pannelli | INSER. ARM., BAIE, FUOCO 1 e 2 (`F7`); MOT 1 e 2, manette, FERMO PC (`F8`); LAS e AP (`F1`, `F7`): capitolo 2, §2.9 |
 | Sinistro tenuto sull'immagine della torretta | la mira va dove va il mouse (`inverti_mouse = true`: si trascina il terreno, al contrario) |
 | Destro tenuto sulla carta della pagina PIAN | la trascina, quando è ingrandita |
 | Destro tenuto, altrove | a leva: lo scarto dal punto di pressione è la deflessione di uno stick |

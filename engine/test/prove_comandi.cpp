@@ -41,6 +41,8 @@ TEST_CASE("comandi: il file distribuito coincide con i predefiniti") {
     CHECK(p.azione_tasto("", SDL_SCANCODE_F6) == Azione::vista_sensore);
     CHECK(p.azione_tasto("", SDL_SCANCODE_F7) == Azione::vista_pannello);
     CHECK(p.azione_tasto("", SDL_SCANCODE_F8) == Azione::vista_console_sinistra);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_LEFTBRACKET) == Azione::vista_fianco_sinistro);
+    CHECK(p.azione_tasto("", SDL_SCANCODE_RIGHTBRACKET) == Azione::vista_fianco_destro);
     CHECK(p.azione_tasto("", SDL_SCANCODE_F9) == Azione::vista_console_destra);
     CHECK(p.azione_tasto("", SDL_SCANCODE_F11) == Azione::vista_banco);
     CHECK(p.azione_tasto("", SDL_SCANCODE_B) == Azione::baie);

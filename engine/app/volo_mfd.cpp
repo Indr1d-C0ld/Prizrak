@@ -182,7 +182,8 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
         pagina_[1] = STAT;
         mfd_attivo_ = 1;
     }
-    if (!c.vista.empty()) scegli_vista(c.vista);
+    // lo stesso tasto riporta dalla vista laterale a quella frontale
+    if (!c.vista.empty()) scegli_vista(c.vista == vista_ && c.vista.starts_with("fianco") ? "frontale" : c.vista);
     if (vista_ == "esterna") return;
     if (c.mfd_attivo) mfd_attivo_ = 1 - mfd_attivo_;
     if (c.mfd_tasto >= 0) premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
@@ -208,20 +209,61 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
         premi_tasto_mfd(mfd, tasto, c);
         return;
     }
+    // un comando dei pannelli, anche dentro la finestra a 2×
+    int sx = x, sy = y;
+    punto_in_sorgente(sx, sy);
+    if (ingr_.livello != 3)
+        if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy); !cp.id.empty()) {
+            usa_comando_pannello(cp, c);
+            return;
+        }
     // sulla carta del tragitto, o sulla carta a pieno schermo: il gesto sul piano di volo
     double mx, my, raggio;
     if (punto_in_pagina_piano(x, y, mx, my, raggio) || punto_in_carta(x, y, mx, my, raggio)) clic_piano(mx, my, raggio);
 }
 
-bool VoloProva::tasto_sotto(int x, int y, int& mfd, int& tasto) const {
-    // dentro la finestra a 2× vale il punto che la finestra sta mostrando
-    if (ingr_.livello == 2) {
-        const Rettangolo& fi = ingr_.finestra;
-        if (x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
-            x = ingr_.sorgente.x + (x - fi.x) / 2;
-            y = ingr_.sorgente.y + (y - fi.y) / 2;
-        }
+void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiBanco& c) {
+    // quello che fanno già i tasti e le pagine, dal pannello; il clic è sul nastro, quindi nel replay si rifà uguale
+    if (p.id == "inserito") {
+        armamento_ = !armamento_;
+        annota(armamento_ ? "ARMAMENTO INSERITO" : "ARMAMENTO DISINSERITO");
     }
+    if (p.id == "baie") c.baie = true;
+    if (p.id == "mot1" || p.id == "mot2") sistemi_.interruttore_motore(p.id == "mot1" ? 0 : 1, aereo_);
+    if (p.id == "est1" || p.id == "est2") sistemi_.scarica_estintore(p.id == "est1" ? 0 : 1, aereo_);
+    if (p.id == "fermo_pc") c.volo.postbruciatore = true;
+    if (p.id == "manetta") {
+        c.volo.manetta_analogica = true;
+        c.volo.manetta = p.valore;
+    }
+    if (p.id == "las") c.laser = true;
+    if (p.id == "ap") aereo_.sau(ModoSau::spento);
+}
+
+std::string VoloProva::aiuto_comando(const std::string& id) {
+    if (id == "inserito") return "ARMAMENTO: DISINSERITO, LO SGANCIO È NEGATO. A MISSIONE IN CORSO PARTE INSERITO";
+    if (id == "baie") return "BAIE: APRE O CHIUDE, COME B. APERTE, LA FIRMA SALE";
+    if (id == "mot1" || id == "mot2") return "MOTORE " + id.substr(3) + ": ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT";
+    if (id == "est1" || id == "est2") return "FUOCO " + id.substr(3) + ": PREMUTA, SCARICA L'ESTINTORE DI QUEL MOTORE. UNA SCARICA SOLA: PRIMA SPEGNETELO";
+    if (id == "fermo_pc") return "FERMO DEL POSTBRUCIATORE: LO ACCENDE O LO SPEGNE, COME TAB";
+    if (id == "manetta") return "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE";
+    if (id == "las") return "LAS: ACCENDE O SPEGNE IL LASER, COME L";
+    if (id == "ap") return "AP: PREMUTA, SCOLLEGA IL SAU IN QUALUNQUE MODO SIA";
+    return {};
+}
+
+void VoloProva::punto_in_sorgente(int& x, int& y) const {
+    // dentro la finestra a 2× vale il punto che la finestra sta mostrando
+    if (ingr_.livello != 2) return;
+    const Rettangolo& fi = ingr_.finestra;
+    if (x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
+        x = ingr_.sorgente.x + (x - fi.x) / 2;
+        y = ingr_.sorgente.y + (y - fi.y) / 2;
+    }
+}
+
+bool VoloProva::tasto_sotto(int x, int y, int& mfd, int& tasto) const {
+    punto_in_sorgente(x, y);
     mfd = 0;
     if (ingr_.livello == 3) {
         mfd = mfd_pieno(0) ? 0 : 1;
@@ -321,8 +363,12 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
 
 std::string VoloProva::aiuto_al_puntatore() const {
     int mfd = 0, tasto = -1;
-    if (puntatore_.x < 0 || puntatore_.fermo_s < AIUTO_DOPO_S || vista_ == "esterna" || !tasto_sotto(puntatore_.x, puntatore_.y, mfd, tasto)) return "";
-    return aiuto(mfd, tasto);
+    if (puntatore_.x < 0 || puntatore_.fermo_s < AIUTO_DOPO_S || vista_ == "esterna") return "";
+    if (tasto_sotto(puntatore_.x, puntatore_.y, mfd, tasto)) return aiuto(mfd, tasto);
+    if (ingr_.livello == 3) return "";
+    int x = puntatore_.x, y = puntatore_.y;
+    punto_in_sorgente(x, y);
+    return aiuto_comando(cockpit_.comando_sotto(vista_, x, y).id);
 }
 
 void VoloProva::disegna_aiuto(Tela& t) {

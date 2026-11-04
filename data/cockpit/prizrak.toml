@@ -6,6 +6,16 @@
 
 versione = 1
 
+# I vertici del tettuccio sono quelli di data/modelli/prizrak.toml (metri: avanti, a destra, in alto); la prova controlla che coincidano.
+# L'occhio è una STIMA: sotto la cima, 15 cm sotto il vetro.
+[calotta]
+occhio = [4.475, 0.0, 2.10]
+avanti = [6.975, 0.0, 1.64]
+cima = [4.975, 0.0, 2.36]
+dietro = [2.975, 0.0, 1.93]
+fianco = [5.475, 0.56, 1.84]
+coda = [2.975, 0.25, 1.83]
+
 [abitacolo]
 larghezza_mm = 920
 lunghezza_mm = 1500
@@ -264,6 +274,26 @@ zone = [
 ]
 
 [[vista]]
+id = "fianco_s"
+nome = "Vista fissa a sinistra, sopra la strumentazione"
+tasto = "["
+sguardo = [-90.0, 12.0]
+zone = [
+  ["mondo", 0, 0, 640, 420, "fuori, a sinistra"],
+  ["striscia", 0, 420, 640, 60, "SPO-15, Ekran, V, H, carburante, arma"],
+]
+
+[[vista]]
+id = "fianco_d"
+nome = "Vista fissa a destra, sopra la strumentazione"
+tasto = "]"
+sguardo = [90.0, 12.0]
+zone = [
+  ["mondo", 0, 0, 640, 420, "fuori, a destra"],
+  ["striscia", 0, 420, 640, 60, "SPO-15, Ekran, V, H, carburante, arma"],
+]
+
+[[vista]]
 id = "sensore"
 nome = "Sensore a pieno schermo"
 tasto = "F6"
@@ -304,6 +334,7 @@ zone = [
 id = "console_s"
 nome = "Console sinistra"
 tasto = "F8"
+sguardo = [-75.0, 2.0]
 zone = [
   ["mondo", 0, 0, 640, 120, "fianco sinistro fuori"],
   ["manette", 40, 140, 150, 300, "manette e tasti"],
@@ -318,6 +349,7 @@ zone = [
 id = "console_d"
 nome = "Console destra"
 tasto = "F9"
+sguardo = [75.0, 2.0]
 zone = [
   ["mondo", 0, 0, 640, 120, "fianco destro fuori"],
   ["navigazione_pnk", 20, 140, 200, 100, "navigazione"],

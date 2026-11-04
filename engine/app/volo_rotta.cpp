@@ -298,18 +298,28 @@ void VoloProva::aggiorna_rotta_sau() {
         return;
     }
     const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    // un punto dentro il cerchio di virata non si prende virando: dritti, finché il punto non ne esce con un po' di margine, poi si torna.
+    // Così ogni punto si sorvola davvero, anche se costa un giro
+    if (rotta_diritta_) rotta_diritta_ = punto_dentro_virata(p, 1.3);
+    else rotta_diritta_ = punto_dentro_virata(p, 1.05);
+    if (rotta_diritta_) {
+        const auto& st = aereo_.stato();
+        const auto v = aereo_.verso_mondo({st.u, st.v, st.w});
+        const double vh = std::max(std::hypot(v[0], v[1]), 1.0);
+        aereo_.sau_rotta(st.x + v[0] / vh * 20000.0, st.y + v[1] / vh * 20000.0);
+        return;
+    }
     aereo_.sau_rotta(p.x, p.y);
 }
 
-bool VoloProva::punto_mancato_sau() const {
-    // un punto troppo stretto per la virata resterebbe di lato, e l'aereo gli girerebbe attorno per sempre: passato di fianco, vale come passato
-    if (aereo_.modo_sau() != ModoSau::rotta) return false;
+bool VoloProva::punto_dentro_virata(const Punto& p, double margine) const {
+    // il cerchio tangente alla rotta di adesso e passante per il punto: se è più stretto del raggio di virata, virando il punto resta dentro
     const auto& s = aereo_.stato();
-    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
     const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
-    const double dx = p.x - s.x, dy = p.y - s.y, dist = std::hypot(dx, dy), vh = std::max(std::hypot(v[0], v[1]), 50.0);
-    const double raggio_virata = vh * vh / (9.81 * std::tan(40.0 * 3.14159265358979 / 180.0));
-    return dist < 1.2 * raggio_virata && (dx * v[0] + dy * v[1]) / (dist * vh) < 0.17;   // oltre 80° dal muso
+    const double dx = p.x - s.x, dy = p.y - s.y, vh = std::max(std::hypot(v[0], v[1]), 50.0);
+    const double di_lato = std::abs(dx * v[1] - dy * v[0]) / vh;
+    const double raggio_virata = vh * vh / (9.81 * std::tan(aereo_.leggi().sau_rollio_rotta * 3.14159265358979 / 180.0));
+    return (dx * dx + dy * dy) < 2.0 * di_lato * raggio_virata * margine;
 }
 
 }  // namespace prizrak
