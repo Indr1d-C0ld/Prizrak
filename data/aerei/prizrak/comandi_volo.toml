@@ -39,3 +39,5 @@ k_gamma = 4.0               # g per radiante d'angolo di traiettoria (ritorno al
 k_quota = 0.004             # g per metro di scarto dalla quota tenuta
 k_vz = 0.06                 # g per m/s di velocità verticale
 soglia_cloche = 0.12        # oltre questa deflessione il pilota scollega il modo
+rollio_max = 55.0           # circuitazione: inclinazione massima, gradi (PROPOSTA DI GIOCO)
+k_rotta = 1.2               # circuitazione: radianti di inclinazione per radiante di errore di rotta

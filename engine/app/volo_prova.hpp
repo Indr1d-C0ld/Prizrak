@@ -44,8 +44,8 @@ public:
     bool schiantato() const { return schianto_; }
     const Torretta& torretta() const { return torretta_; }
     const std::optional<std::array<double, 3>>& punto_stabilizzato() const { return punto_; }
-    // appena uscita, o col tasto SERV (A), la torretta guarda avanti lungo la fusoliera, senza agganciare il terreno; il primo
-    // comando di brandeggio le lascia il passo, e da lì si stabilizza sul terreno come sempre
+    // appena uscita, o col tasto SERV (A), la torretta guarda avanti e in basso (el_riposo) rispetto alla fusoliera, senza agganciare
+    // il terreno; il primo comando di brandeggio le lascia il passo, e da lì si stabilizza sul terreno come sempre
     bool guarda_avanti() const { return guarda_avanti_; }
     const DifesaAerea* difesa() const { return difesa_.get(); }
     bool torretta_fuori() const { return torretta_fuori_ && torretta_moto_ <= 0.0; }
@@ -87,15 +87,28 @@ public:
     double tempo() const { return static_cast<double>(passi_) / 60.0; }   // dalla partenza (o da R)
 
     // --- navigazione (nodo 6): i punti di rotta della missione, sull'HUD, sulla pagina CART e sulla carta ---
-    struct Punto {
-        std::string nome;
-        double x = 0, y = 0;
-        double tempo_s = -1.0;   // tempo previsto dalla partenza; negativo: nessuno
-    };
+    using Punto = PuntoPiano;
     void imposta_rotta(std::vector<Punto> rotta, double raggio_m);
     void imposta_ora(double secondi_del_giorno) { ora_partenza_ = secondi_del_giorno; }   // orologio di bordo
     const std::vector<Punto>& rotta() const { return rotta_; }
     int prossimo_punto() const { return prossimo_; }   // indice in rotta(); rotta().size() a rotta finita
+
+    // --- computer di bordo (nodo 9, volo_rotta.cpp): il piano che si cambia e la circuitazione ---
+    static constexpr int PIANO_W = 128, PIANO_H = 66;   // la carta del tragitto sulla pagina PIAN
+    void imposta_velocita_piano(double v) { v_piano_ = v; }   // m/s, per i tempi dei punti nuovi
+    int punto_scelto() const { return selezionato_; }
+    bool punto_modificabile(int i) const;               // né B, né l'uscita, né già passato
+    // Il gesto sulla carta, in metri: su un punto lo sceglie; altrove sposta il punto scelto; senza punto scelto ne mette uno nuovo
+    // sul tratto più vicino. `raggio`: quanto si è larghi di manica per dire «su un punto»
+    void clic_piano(double x, double y, double raggio);
+    void togli_scelto() { togli_punto(selezionato_); }
+    void togli_punto(int i);
+    void scegli_prossimo_selezionabile();
+    void inserisci_col_tasto();
+    void diretto_al_selezionato();
+    bool piano_elenco() const { return piano_elenco_; }
+    void comando_circuito();                            // accesa o spenta
+    void cambia_raggio(int verso);
     // l'ultima immagine della torretta mentre una bomba era in volo o appena caduta (registratore, per il debriefing)
     struct Fotogramma {
         int w = 0, h = 0;
@@ -188,6 +201,12 @@ private:
     void indietro();
     // il tasto d'MFD sotto al punto (x, y) della tela, nella vista di adesso, anche dentro la finestra a 2×
     bool tasto_sotto(int x, int y, int& mfd, int& tasto) const;
+    // volo_rotta.cpp
+    void ricalcola_tempi(int da);
+    int inserisci_punto(int i, double x, double y);
+    void griglia_piano(double& cx, double& cy, double& scala) const;
+    bool punto_in_pagina_piano(int x, int y, double& mx, double& my, double& raggio) const;
+    bool punto_in_carta(int x, int y, double& mx, double& my, double& raggio) const;
     void disegna_aiuto(Tela& t);
     bool pagina_piena_sinistra() const;             // a pieno schermo l'MFD sinistro su una pagina che non è la carta
     std::array<EtichettaMfd, 10> tasti_mfd(int mfd) const;
@@ -197,6 +216,7 @@ private:
     void pagina_reg();
     void pagina_nav(const Posa& a);
     void pagina_piano();
+    void pagina_elenco();
     void pagina_rcs(const Posa& a);
     void disegna_ingrandimento(Tela& t);
     std::string orologio(double t) const;           // «11:24:07» al tempo t dalla partenza
@@ -230,7 +250,7 @@ private:
     std::optional<std::array<double, 3>> punto_;   // punto del terreno su cui la torretta è stabilizzata
     bool comandava_ = false;                        // il brandeggio era comandato al passo prima
     bool stabilizzata_ = false;                     // al passo prima era già sul punto (anticipo del servo)
-    bool guarda_avanti_ = false;                    // linea di mira sull'asse della fusoliera, in attesa di un comando
+    bool guarda_avanti_ = false;                    // linea di mira a riposo, avanti e in basso, in attesa di un comando
     std::uint64_t passi_ = 0;
     double ms_resa_ = 0.0;
     std::string dati_;
@@ -268,6 +288,10 @@ private:
     double t_ultimo_impatto_ = -1e9;
     std::vector<Punto> rotta_;
     int prossimo_ = 0;
+    int selezionato_ = -1;               // il punto scelto sulla pagina PIAN o sulla carta
+    bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
+    double v_piano_ = 0.0;
+    double partenza_xy_[2] = {0.0, 0.0};
     double raggio_punto_ = 2000.0;
     double ora_partenza_ = 14.0 * 3600.0;   // la luce della tavola 5 è delle 14
     Fotogramma registrazione_;

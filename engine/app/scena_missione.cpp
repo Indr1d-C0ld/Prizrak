@@ -153,7 +153,40 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     const double m = 0.08 * std::max(bx1_ - bx0_, by1_ - by0_);
     bx0_ -= m, bx1_ += m, by0_ -= m, by1_ += m;
     limiti_carta_ = {bx0_, by0_, bx1_, by1_};
+    piano_ = piano_originale();
+    // i tempi dei punti nuovi: la velocità media della rotta della missione
+    double lung = 0.0, xp = px, yp = py;
+    for (const auto& p : dm_.rotta) {
+        lung += std::hypot(p.x - xp, p.y - yp);
+        xp = p.x, yp = p.y;
+    }
+    if (!dm_.rotta.empty() && dm_.rotta.back().tempo_s > 0.0) volo_->imposta_velocita_piano(lung / dm_.rotta.back().tempo_s);
     nuova();
+}
+
+std::vector<VoloProva::Punto> ScenaMissione::piano_originale() const {
+    std::vector<VoloProva::Punto> r;
+    int id = 0;
+    for (const auto& p : dm_.rotta) r.push_back({p.nome, p.x, p.y, p.tempo_s, ++id});
+    return r;
+}
+
+void ScenaMissione::comandi_briefing(const ComandiBanco& c) {
+    // il piano si cambia sulla carta di lavoro, col volo ancora fermo: R torna a quello dell'ordine
+    if (c.volo.riparti) {
+        piano_ = piano_originale();
+        volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
+        return;
+    }
+    if (c.togli_punto) volo_->togli_scelto();
+    const Rettangolo& r = CARTA_BRIEFING;
+    if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= r.x && c.clic.y >= r.y && c.clic.x < r.x + r.w && c.clic.y < r.y + r.h) {
+        const double scala = std::max((bx1_ - bx0_) / r.w, (by1_ - by0_) / r.h);
+        const double x = (bx0_ + bx1_) / 2.0 + (c.clic.x + 0.5 - (r.x + r.w / 2.0)) * scala;
+        const double y = (by0_ + by1_) / 2.0 - (c.clic.y + 0.5 - (r.y + r.h / 2.0)) * scala;
+        volo_->clic_piano(x, y, 7.0 * scala);
+    }
+    piano_ = volo_->rotta();
 }
 
 void ScenaMissione::decolla() {
@@ -199,9 +232,7 @@ void ScenaMissione::fine_volo() {
 void ScenaMissione::nuova() {
     volo_->azzera_interfaccia();
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
-    std::vector<VoloProva::Punto> rotta;
-    for (const auto& p : dm_.rotta) rotta.push_back({p.nome, p.x, p.y, p.tempo_s});
-    volo_->imposta_rotta(std::move(rotta), dm_.raggio_punto_m);
+    volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     missione_ = std::make_unique<Missione>(dm_);
     fase_ = Fase::briefing;
@@ -210,6 +241,7 @@ void ScenaMissione::nuova() {
     registro_.testa.missione = nome_missione_;
     registro_.testa.dati = impronta_dati_;
     registro_.testa.seme = volo_->difesa() ? volo_->difesa()->seme() : 0;
+    registro_.testa.piano = piano_;
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
@@ -258,7 +290,12 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
     ++passi_;
     switch (fase_) {
         case Fase::briefing:
-            if (c.conferma) fase_ = Fase::volo;
+            comandi_briefing(c);
+            if (c.conferma) {
+                // si riparte pulito col piano scelto: quel che si è fatto sul tavolo non resta nel registro del volo
+                nuova();
+                fase_ = Fase::volo;
+            }
             break;
         case Fase::volo: {
             // in missione R non riparte: la missione finisce da sola 4 s dopo lo schianto o l'abbattimento
@@ -420,17 +457,18 @@ void ScenaMissione::disegna_carta(Tela& t, const Rettangolo& r, bool debriefing)
                     }
         }
     }
-    // la rotta a matita rossa, coi punti e le sigle
-    for (std::size_t i = 0; i < dm_.rotta.size(); ++i) {
+    // la rotta a matita rossa, coi punti e le sigle; quella cambiata dal pilota, nel briefing e in volo
+    const auto& rotta = volo_->rotta();
+    for (std::size_t i = 0; i < rotta.size(); ++i) {
         int px, py;
-        carta(dm_.rotta[i].x, dm_.rotta[i].y, px, py);
+        carta(rotta[i].x, rotta[i].y, px, py);
         int qx, qy;
         if (i == 0) {
             double sx, sy;
             volo_->terreno().metri(dm_.partenza[0], dm_.partenza[1], sx, sy);
             carta(sx, sy, qx, qy);
         } else {
-            carta(dm_.rotta[i - 1].x, dm_.rotta[i - 1].y, qx, qy);
+            carta(rotta[i - 1].x, rotta[i - 1].y, qx, qy);
         }
         if (debriefing) {
             const double l = std::hypot(px - qx, py - qy);
@@ -441,13 +479,14 @@ void ScenaMissione::disegna_carta(Tela& t, const Rettangolo& r, bool debriefing)
             matita(t, qx, qy, px, py, tinta::MATITA_ROSSA + 1, 1);
             matita(t, qx + 1, qy, px + 1, py, tinta::MATITA_ROSSA + 1, 2, 0.4);
         }
-        if (dm_.rotta[i].nome == "B") {
+        if (rotta[i].nome == "B") {
             t.linea(px - 4, py - 4, px + 4, py + 4, tinta::MATITA_ROSSA);
             t.linea(px - 4, py + 4, px + 4, py - 4, tinta::MATITA_ROSSA);
         } else {
             cerchio(t, px, py, 4, tinta::MATITA_ROSSA);
         }
-        b10i_.disegna(t, px + 6, py - 12, dm_.rotta[i].nome, tinta::MATITA_ROSSA);
+        if (!debriefing && static_cast<int>(i) == volo_->punto_scelto()) cerchio(t, px, py, 8, tinta::MATITA_ROSSA);
+        b10i_.disegna(t, px + 6, py - 12, rotta[i].nome, tinta::MATITA_ROSSA);
     }
     if (debriefing) {
         // il volo vero, a penna; gli impatti delle bombe
@@ -472,7 +511,7 @@ void ScenaMissione::disegna_carta(Tela& t, const Rettangolo& r, bool debriefing)
 void ScenaMissione::disegna_briefing(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
     // la carta di lavoro, piegata sul tavolo
-    const Rettangolo rc{334, 30, 296, 262};
+    const Rettangolo rc = CARTA_BRIEFING;
     ombra_e_foglio(t, rc.x - 12, 8, rc.w + 22, rc.h + 40, tinta::FOGLIO + 13);
     disegna_carta(t, rc, false);
     b10_.disegna(t, rc.x, 12, "CARTA DI LAVORO · RHÖN", tinta::S_NERO);
@@ -527,9 +566,11 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     b10i_.disegna(t, lx + 32, ly + 56, "bersaglio", tinta::MATITA_ROSSA);
     cerchio(t, lx + 16, ly + 80, 4, tinta::MATITA_ROSSA);
     b10i_.disegna(t, lx + 32, ly + 74, "punti di rotta", tinta::MATITA_ROSSA);
-    b7_.disegna(t, lx + 6, ly + 98, "NEMICO BLU · NOSTRI ROSSO", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 116, "INVIO: DECOLLO", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 128, "ESC: ESCE", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 98, "NEMICO BLU · NOI ROSSI", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 108, "CLIC: PUNTO, O SPOSTA", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 118, "CANC TOGLIE · R DA CAPO", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 128, "INVIO: DECOLLO", tinta::S_NERO);
+    b7_.disegna(t, lx + 6, ly + 138, "ESC: ESCE", tinta::S_NERO);
 }
 
 void ScenaMissione::disegna_debriefing(Tela& t) {

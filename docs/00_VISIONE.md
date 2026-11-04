@@ -559,7 +559,13 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - Versione 0.8.1: la bolla rispetta i limiti di elevazione del radar, sopra e sotto di lui.
    - Versioni 0.8.2–0.8.4, dalla prima prova a mano (4/11/2026): rotella e tocco del destro per ingrandire, mira che segue il mouse, torretta che esce guardando avanti, aiuti sui tasti degli MFD, appendice A completa.
    - Richieste dell'utente del 4/11/2026, da fare: **waypoint propri** nel briefing e in volo, da una pagina dell'MFD che mostra il tragitto previsto e lo cambia; **punto di circuitazione** come l'AC-130, girando a quota costante attorno a un punto designato; **tutti i tasti degli MFD operativi**, anche senza ingrandire; **pagina di stato del mezzo** con il rapporto danni, lo spegnimento di un motore in avaria o in fiamme e quanto la rende più profonda.
-   - Prossimi nodi (proposta): 9, il computer di bordo (waypoint e circuitazione); 10, lo stato del mezzo e i danni per sistema; poi il centro di controllo coi suoi ritardi, che chiude la slice. Resta da decidere sui limiti della torretta.
+
+   l. **Computer di bordo** (nodo 9, versione 0.9.0, 4/11/2026):
+   - Piano di volo che si cambia nel briefing, sulla carta di lavoro, e in volo, dalla pagina PIAN e dalla carta F3; sul nastro anche il piano del briefing.
+   - Circuitazione attorno a un punto, modo dell'autopilota; pagina NAV col cerchio. Sigle sui pulsanti degli MFD.
+   - 101 prove. Manuale: capitoli 3 §3.4.1, 12 §12.3.1 e §12.4, 2, appendice A.
+   - **Scelta del 4/11/2026:** i limiti della torretta restano quelli reali della Kaira (±35°, 0…−160°). In circuitazione il punto, a circa 70° di lato, resta fuori; dopo lo sgancio si sale verso il bersaglio invece di virare. A riposo la torretta guarda avanti e 20° in basso (scelta di gioco, non un dato storico).
+   - Prossimi nodi (proposta): 10, lo stato del mezzo e i danni per sistema; poi il centro di controllo coi suoi ritardi, che chiude la slice.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,

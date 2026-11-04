@@ -551,7 +551,7 @@ TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {
     CHECK(a.impronta() == b.impronta());
 }
 
-TEST_CASE("volo: appena uscita la torretta guarda avanti, finché non la si comanda") {
+TEST_CASE("volo: appena uscita la torretta guarda avanti e 20° in basso, finché non la si comanda") {
     constexpr double DT = 1.0 / 60.0;
     VoloProva v(DATI);
     v.imposta_partenza(50.53, 9.55, 300.0, 100.0);
@@ -565,14 +565,20 @@ TEST_CASE("volo: appena uscita la torretta guarda avanti, finché non la si coma
     };
     dopo(5 * 60);
     REQUIRE(v.torretta_fuori());
-    // sull'asse della fusoliera, al limite del brandeggio (0° è il massimo in alto), e non ha agganciato il terreno
+    // dritta, 20° in basso, e non ha agganciato il terreno; dentro la zona che le baie aperte coprono
+    CHECK(v.torretta().limiti().el_riposo == doctest::Approx(-20.0));
     CHECK(v.torretta().az() == doctest::Approx(0.0).epsilon(0.001));
-    CHECK(v.torretta().el() == doctest::Approx(v.torretta().limiti().el_max).epsilon(0.001));
+    CHECK(v.torretta().el() == doctest::Approx(-20.0).epsilon(0.001));
+    ComandiBanco ba;
+    ba.baie = true;
+    v.passo(ba, DT);
+    CHECK(v.mascherata());
+    v.passo(ba, DT);
     CHECK_FALSE(v.punto_stabilizzato());
-    // resta avanti: anche se davanti sale il terreno, non si appiccica lì a guardarlo passare
+    // resta lì: anche se davanti sale il terreno, non si appiccica a guardarlo passare
     dopo(10 * 60);
     CHECK(v.guarda_avanti());
-    CHECK(v.torretta().el() == doctest::Approx(0.0).epsilon(0.001));
+    CHECK(v.torretta().el() == doctest::Approx(-20.0).epsilon(0.001));
     // il primo comando le lascia il passo; lasciato il comando, si stabilizza sul terreno se lo guarda
     ComandiBanco giu;
     giu.brandeggio.dir_y = -1;
@@ -582,15 +588,15 @@ TEST_CASE("volo: appena uscita la torretta guarda avanti, finché non la si coma
     dopo(6 * 60, giu);
     dopo(2);
     REQUIRE(v.punto_stabilizzato());
-    // SERV (A) la riporta avanti, con il servo, ai suoi 15°/s
+    // SERV (A) la riporta a riposo, con il servo, ai suoi 15°/s
     ComandiBanco a;
     a.asservire = true;
     v.passo(a, DT);
     CHECK(v.guarda_avanti());
     CHECK_FALSE(v.punto_stabilizzato());
     dopo(12 * 60);
-    CHECK(v.torretta().el() == doctest::Approx(0.0).epsilon(0.001));
-    // dentro e di nuovo fuori: di nuovo avanti, anche se l'avevo puntata altrove
+    CHECK(v.torretta().el() == doctest::Approx(-20.0).epsilon(0.001));
+    // dentro e di nuovo fuori: di nuovo a riposo, anche se l'avevo puntata altrove
     dopo(1, giu);
     dopo(120, giu);
     c = {};
@@ -600,8 +606,37 @@ TEST_CASE("volo: appena uscita la torretta guarda avanti, finché non la si coma
     v.passo(c, DT);   // fuori
     CHECK(v.guarda_avanti());
     dopo(8 * 60);
-    CHECK(v.torretta().el() == doctest::Approx(0.0).epsilon(0.001));
-    // puntarla su un punto (il comando del pilota di prova) esce dalla guardia in avanti
+    CHECK(v.torretta().el() == doctest::Approx(-20.0).epsilon(0.001));
+    // puntarla su un punto (il comando del pilota di prova) la toglie dal riposo
     v.punta_torretta_su(v.aereo().stato().x + 5000.0, v.aereo().stato().y, v.terreno().quota(v.aereo().stato().x + 5000.0, v.aereo().stato().y));
     CHECK_FALSE(v.guarda_avanti());
+}
+
+TEST_CASE("cockpit: i tasti degli MFD portano la loro sigla, e cambia con la pagina") {
+    VoloProva v(DATI);
+    Tela a, b;
+    v.disegna(a, 0.5, {});
+    const Rettangolo z = v.cockpit().zona("frontale", "mfd_d");
+    // il tasto PAG resta uguale tra TV e ARMA; il primo in basso è REG sulla TV e vuoto su ARMA
+    v.scegli_pagina(1, VoloProva::ARMA);
+    v.disegna(b, 0.5, {});
+    const auto diverso = [&](int kx, int ky) {
+        int n = 0;
+        for (int y = 0; y < 12; ++y)
+            for (int x = 0; x < 22; ++x) n += a.at(kx + x, ky + y) != b.at(kx + x, ky + y);
+        return n;
+    };
+    const auto chiari = [](const Tela& t, int kx, int ky) {
+        int n = 0;
+        for (int y = 2; y < 10; ++y)
+            for (int x = 2; x < 20; ++x) n += t.at(kx + x, ky + y) != blocco::NERI + 3;   // la faccia del tasto
+        return n;
+    };
+    const int sx = z.x + 16;
+    const int primo_giu = sx + 4 - 2, y_giu = z.y + 146, y_su = z.y + 10;
+    CHECK(chiari(a, primo_giu, y_giu) > 4);       // «REG» scritto sul tasto
+    CHECK(chiari(b, primo_giu, y_giu) == 0);      // su ARMA quel tasto è liscio
+    CHECK(diverso(primo_giu, y_giu) > 4);
+    CHECK(diverso(primo_giu + 4 * 25, y_giu) == 0);   // PAG
+    CHECK(chiari(a, primo_giu, y_su) > 4);
 }

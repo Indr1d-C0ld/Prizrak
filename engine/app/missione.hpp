@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -71,7 +72,7 @@ public:
     int primari_totali() const { return primari_totali_; }
     int secondari_distrutti() const { return secondari_distrutti_; }
     double t_primari() const { return t_primari_; }   // quando sono caduti tutti i primari, −1 se no
-    const std::vector<double>& passaggi() const { return passaggi_; }   // tempo di passaggio per punto, −1 se no
+    const std::vector<double>& passaggi() const { return passaggi_; }   // per punto della rotta di adesso: tempo di passaggio, −1 se no
     const std::vector<Esposizione>& esposizione() const { return esposizione_; }
     const std::vector<Evento>& eventi() const { return eventi_; }       // della missione (punti, scoperte)
     // la cronologia per il debriefing: eventi della missione e registro della scena, in ordine di tempo
@@ -90,6 +91,8 @@ private:
     int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;
     bool b_passato_ = false;
     std::vector<double> passaggi_;
+    std::map<int, double> passati_id_;
+    bool ritardo_pi_ = false;
     std::vector<Esposizione> esposizione_;
     std::vector<char> in_traccia_, agganciato_;
     std::vector<Evento> eventi_;

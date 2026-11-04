@@ -43,8 +43,8 @@ Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° 
 Conseguenze pratiche:
 - sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto
   mentre vi allontanate col bersaglio in coda;
-- **l'uscita si fa per intero**: una virata di 135–180° tiene il bersaglio in coda, dove il prisma lo vede; una
-  virata di soli 90° lo porta di lato, oltre i 35°, e il laser si perde;
+- **dopo lo sgancio non si vira**: una virata porta il bersaglio di lato, oltre i 35°, e il laser si perde; e da bassi, con il bersaglio
+  in coda, è a −175° circa, oltre i −160°. Si sale ripidi verso il bersaglio finché la bomba cade (capitolo 9, §9.5). Da alti, in coda il prisma lo vede;
 - con le **baie aperte** la vista in avanti e in basso è coperta (zona tratteggiata sull'indicatore): agganciate il
   bersaglio prima di aprirle.
 
@@ -64,8 +64,9 @@ Conseguenze pratiche:
 | Autopilota d'attacco | `Ctrl+A` | — | tasto 2 |
 
 *Nel gioco oggi (nodo 5):* `T` torretta, tastierino e mouse per la linea di mira, `Z` e `+`/`−` del tastierino per il
-campo, `A` per riportarla a guardare avanti (appena uscita guarda già avanti, sull'asse della fusoliera, finché non la si comanda:
-al primo comando si stabilizza sul terreno come sotto); il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
+campo, `A` per riportarla a riposo (appena uscita guarda avanti e 20° in basso rispetto alla fusoliera, finché non la si comanda: al primo
+comando si stabilizza sul terreno come sotto. È una scelta di gioco, non un dato dell'apparato. Da 200 m quel punto è a 550 m, poco più di 2 s di volo: per cercare lontano va
+alzata, poco più di 1 s al massimo del servo. Con le baie aperte è coperta. In circuitazione non tiene il punto: capitolo 3 §3.4.1); il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
 tastierino (telemetro e `Maiusc+L` non ci sono ancora), col ciclo di 40 s accesi e 60 s di raffreddamento descritto al
 capitolo 9. Lasciato il comando, la torretta resta stabilizzata sul punto del terreno anche quando, sorvolato il
 bersaglio, deve guardare dietro (elevazione oltre −90°). Il prisma ruota attorno all'asse trasversale
@@ -180,7 +181,7 @@ Di notte, mezza Luna, due KAB-500L su una batteria HAWK (`tavole/concept/c3_sequ
    ha contrasto. **Autopilota d'attacco**: richiamata a 4 g fino a 20°, baie aperte due secondi e mezzo, sgancio a
    circa 4,6 km. Le bombe volano venti secondi. A 120 m in volo livellato lo sgancio è negato: la bomba cadrebbe
    sotto di voi.
-6. **Uscita**: virata di 150° e di nuovo bassi. A virata finita il bersaglio è in coda; il **laser** si accende negli
+6. **Salita**: niente virata, restate dietro la bomba salendo a 40–45° verso il bersaglio (capitolo 9, §9.5). Il **laser** si accende negli
    ultimi dodici secondi, con il codice giusto.
 7. **Impatto**, registrazione, torretta dentro, via bassi.
 

@@ -40,7 +40,7 @@ finito: è una decisione, come aprire le baie.
 **Perché dietro le baie.** È la soluzione del Su-24M: a metà fusoliera vibra meno, e il prisma vede anche
 **sotto e dietro** l'aereo. Si sgancia una KAB-L in cabrata (o in volo livellato da almeno 500 m, dossier 03 §2.8)
 e la si illumina fino all'impatto mentre l'aereo si allontana e il bersaglio resta in coda. I limiti:
-- **azimut ±35°**: l'uscita va fatta **per intero**. Una virata di 135–180° tiene il bersaglio a pochi gradi dalla
+- **azimut ±35°** (limiti confermati il 4/11/2026, sono quelli reali della Kaira; da bassi, l'uscita in virata non basta, §5): l'uscita va fatta **per intero**. Una virata di 135–180° tiene il bersaglio a pochi gradi dalla
   coda; una virata di soli 90° lo porta a 40° di lato e il laser si perde (dossier 17 §8.5, caso 7);
 - con le **baie aperte** gli angoli in avanti e in basso sono coperti: si acquisisce prima di aprire, e lo sgancio
   si fa con il bersaglio già agganciato.
@@ -238,8 +238,8 @@ risultato non dipende dalla frequenza del mouse.
 | T−40 s | ricerca | confronto con la foto: strada, radura, piazzola; campo medio; **inseguimento area** | il fumo di una prima ondata può coprire tutto |
 | T−30 s | aggancio | passa al **termico**, campo stretto: generatore e radar caldi spiccano; **inseguimento punto** sul PAR; telemetro: D 6,24 | il termico vede il caldo anche dove la BL non ha contrasto; si contano i minuti d'uso |
 | T−24 s | cabrata e sgancio | autopilota d'attacco: richiamata a 4 g fino a 20° da 120 m e 950 km/h; baie aperte 2,5 s; sgancio di 2 KAB-500L a circa 260 m di quota e 4,6 km dal bersaglio; le bombe volano 20 s | baie aperte: RCS ×30–100 nei settori bassi; in cabrata si mostra il ventre ai radar davanti |
-| T−21 s | uscita | virata di 150° a 5 g, di nuovo bassi; il prisma segue il bersaglio sotto e dietro | **azimut ±35°**: a metà virata il bersaglio passa di lato e la torretta può perderlo per pochi secondi; a virata finita torna a 1–2° dalla coda |
-| T−12 s | laser | designazione automatica, codice K2, da 5–6 km in coda | ciclo del laser: servono 12 s, ce ne sono 40 |
+| T−21 s | uscita (corretta il 4/11/2026: **niente virata**, si sale a 40–45° verso il bersaglio; la virata di 150° da bassi porta il bersaglio a −175°, oltre i −160° reali) | il prisma segue il bersaglio davanti e sotto | **azimut ±35°**: una virata porta il bersaglio di lato e la torretta può perderlo per pochi secondi; a virata finita torna a 1–2° dalla coda |
+| T−12 s | laser | designazione automatica, codice K2, in salita verso il bersaglio | ciclo del laser: servono 12 s, ce ne sono 40 |
 | T 0 | impatto | registrazione; la seconda bomba trova il fumo della prima | fumo e polvere attenuano il laser |
 | T+5 s | rientro | torretta dentro, bassa quota, rotta di rientro | ogni secondo fuori è RCS |
 

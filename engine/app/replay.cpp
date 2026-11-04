@@ -12,9 +12,10 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '1'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '2'};
 constexpr std::uint32_t PASSI_MASSIMI = 60u * 3600u * 24u;   // un giorno di volo: oltre, il file è rovinato
 constexpr std::size_t TESTO_MASSIMO = 64;
+constexpr std::uint64_t PUNTI_MASSIMI = 64;
 
 // i bit di un passo sul nastro: i tasti e quali parti seguono
 enum Bit : std::uint32_t {
@@ -24,7 +25,8 @@ enum Bit : std::uint32_t {
     B_PEDALIERA_AN = 1u << 16, B_MANETTA_AN = 1u << 17,
     B_DIREZIONI = 1u << 18, B_BRANDEGGIO = 1u << 19, B_CLOCHE_X = 1u << 20, B_CLOCHE_Y = 1u << 21, B_PEDALIERA = 1u << 22,
     B_MANETTA = 1u << 23, B_CLIC = 1u << 24, B_TASTO = 1u << 25, B_VISTA = 1u << 26, B_PUNTA = 1u << 27,
-    B_TUTTI = (1u << 28) - 1u
+    B_CIRCUITO = 1u << 28, B_TOGLI = 1u << 29,
+    B_TUTTI = (1u << 30) - 1u
 };
 
 struct Scrittura {
@@ -120,6 +122,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(v.cloche_x != 0.0, B_CLOCHE_X), se(v.cloche_y != 0.0, B_CLOCHE_Y), se(v.pedaliera != 0.0, B_PEDALIERA), se(v.manetta != 0.0, B_MANETTA);
     se(c.clic.tipo != ClicSchermo::Tipo::nessuno, B_CLIC), se(c.mfd_tasto >= 0, B_TASTO), se(!c.vista.empty(), B_VISTA);
     se(c.punta.has_value(), B_PUNTA);
+    se(c.circuito, B_CIRCUITO), se(c.togli_punto, B_TOGLI);
     w.varint(f);
     if (f & B_DIREZIONI)
         w.u8(static_cast<std::uint8_t>((v.dir_x + 1) | ((v.dir_y + 1) << 2) | ((v.pedale + 1) << 4) | ((v.manetta_dir + 1) << 6)));
@@ -154,6 +157,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.campo_stretto = f & B_STRETTO, c.campo_largo = f & B_LARGO, c.campo_ciclo = f & B_CICLO, c.asservire = f & B_ASSERVIRE;
     c.torretta = f & B_TORRETTA, c.baie = f & B_BAIE, c.laser = f & B_LASER, c.sgancio = f & B_SGANCIO, c.fine_missione = f & B_FINE;
     c.mfd_attivo = f & B_MFD_ATTIVO, c.ingrandisci = f & B_INGRANDISCI, c.indietro = f & B_INDIETRO;
+    c.circuito = f & B_CIRCUITO, c.togli_punto = f & B_TOGLI;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
     if (f & B_DIREZIONI) {
@@ -242,6 +246,14 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     w.u8(testa.esito);
     w.u8(testa.voto);
     w.fisso(passi_, 4);
+    w.varint(testa.piano.size());
+    for (const auto& p : testa.piano) {
+        w.testo(p.nome);
+        w.fisso(std::bit_cast<std::uint64_t>(p.x), 8);
+        w.fisso(std::bit_cast<std::uint64_t>(p.y), 8);
+        w.fisso(std::bit_cast<std::uint64_t>(p.tempo_s), 8);
+        w.varint(static_cast<std::uint64_t>(p.id));
+    }
     w.varint(controlli_.size());
     for (const std::uint64_t h : controlli_) w.fisso(h, 8);
     w.varint(cambi_.size());
@@ -278,6 +290,19 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
     o.testa.voto = r.u8();
     o.passi_ = static_cast<std::uint32_t>(r.fisso(4));
     if (o.passi_ == 0 || o.passi_ > PASSI_MASSIMI) throw std::runtime_error("replay: la durata non è valida");
+    const std::uint64_t np = r.varint();
+    if (np > PUNTI_MASSIMI) throw std::runtime_error("replay: troppi punti nel piano di volo");
+    for (std::uint64_t i = 0; i < np; ++i) {
+        PuntoPiano p;
+        p.nome = r.testo();
+        p.x = r.reale64();
+        p.y = r.reale64();
+        p.tempo_s = r.reale64();
+        const std::uint64_t id = r.varint();
+        if (id > 1000000u) throw std::runtime_error("replay: un punto del piano non è valido");
+        p.id = static_cast<int>(id);
+        o.testa.piano.push_back(std::move(p));
+    }
     const std::uint64_t nc = r.varint();
     if (nc != o.passi_ / PASSI_CONTROLLO || nc * 8 > r.restano()) throw std::runtime_error("replay: i punti di controllo non tornano");
     o.controlli_.reserve(nc);
@@ -330,7 +355,8 @@ std::uint64_t impronta_dati(const std::string& cartella_dati) {
 }
 
 // Il file (tutti i numeri in little endian; varint a 7 bit per byte, zigzag per quelli con segno):
-//   «PRZRPLY1» · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
+//   «PRZRPLY2» · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
+//   n punti (varint) · per ogni punto del piano al decollo: nome (varint + byte), x, y, tempo (double), id (varint)
 //   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
 //   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:
 //     direzioni (u8, 2 bit a testa: x, y, pedale, manetta + 1) · brandeggio (4 zigzag a 1/4096 e 1/65536) · assi (float)

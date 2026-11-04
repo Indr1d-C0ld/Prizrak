@@ -154,12 +154,12 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
 int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const SceltaVista& vista,
                         const std::string& salva_nastro) {
     ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
-    scegli(m.volo(), vista);
     PilotaProva pilota;
     if (secondi != 0.0) {
         ComandiBanco c;
         c.conferma = true;
         m.passo(c, 1.0 / 60.0);
+        scegli(m.volo(), vista);
         const int n = static_cast<int>((secondi > 0.0 ? secondi : 900.0) * 60.0);
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;

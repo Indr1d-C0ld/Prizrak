@@ -118,6 +118,8 @@ void VoloProva::riparti() {
         prua = partenza_[3];
     }
     aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
+    partenza_xy_[0] = x, partenza_xy_[1] = y;
+    selezionato_ = -1;
     passi_ = 0;   // il tempo del volo (registro, difesa) riparte da zero
     volo_ = {};
     volo_.manetta = aereo_.manetta_equilibrio();
@@ -171,8 +173,11 @@ void VoloProva::annota(const std::string& riga) {
 
 void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
     rotta_ = std::move(rotta);
+    for (std::size_t i = 0; i < rotta_.size(); ++i)
+        if (rotta_[i].id == 0) rotta_[i].id = static_cast<int>(i) + 1;
     raggio_punto_ = raggio_m;
     prossimo_ = 0;
+    selezionato_ = -1;
     passati_.assign(rotta_.size(), -1.0);
 }
 
@@ -452,6 +457,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.volo.manetta_analogica) volo_.manetta = std::clamp(c.volo.manetta, 0.0, 1.0);
     else volo_.manetta = std::clamp(volo_.manetta + c.volo.manetta_dir * 0.5 * dt, 0.0, 1.0);
     if (c.volo.postbruciatore) volo_.postbruciatore = !volo_.postbruciatore;
+    if (c.circuito) comando_circuito();
     if (c.volo.orizzonte) aereo_.sau(aereo_.modo_sau() == ModoSau::orizzonte ? ModoSau::spento : ModoSau::orizzonte);
     if (c.volo.quota) aereo_.sau(aereo_.modo_sau() == ModoSau::quota ? ModoSau::spento : ModoSau::quota);
     aereo_.passo(volo_, dt);
@@ -476,7 +482,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     ultimo_brandeggio_ = cb;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
     if (comando) guarda_avanti_ = false;
-    if (guarda_avanti_) torretta_.punta(0.0, torretta_.limiti().el_max);
+    if (guarda_avanti_) torretta_.punta(0.0, torretta_.limiti().el_riposo);
     else stabilizza_torretta(comando, dt);
     torretta_.aggiorna(cb, dt);
     posa_ = {s.x, s.y, s.z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
@@ -534,6 +540,8 @@ void VoloProva::azzera_interfaccia() {
     mfd_attivo_ = 1;
     carta_km_ = 40.0;
     carta_minacce_ = true;
+    piano_elenco_ = false;
+    selezionato_ = -1;
     ingr_ = {};
     avviso_s_ = 0.0;
 }
@@ -559,6 +567,8 @@ std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
 std::uint64_t VoloProva::impronta() const {
     std::uint64_t h = aereo_.impronta() ^ torretta_.impronta() ^ passi_ ^ (difesa_ ? difesa_->impronta() : 0u);
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
+    for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
+    h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
 }
 
@@ -805,6 +815,7 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     std::string avviso;
     if (aereo_.modo_sau() == ModoSau::orizzonte) avviso = "SAU ORIZZONTE";
     if (aereo_.modo_sau() == ModoSau::quota) avviso = "SAU QUOTA";
+    if (aereo_.modo_sau() == ModoSau::circuito) avviso = "SAU CIRCUITO " + numero(aereo_.circuito().raggio / 1000.0, 1) + " KM";
     if (aereo_.limite_g()) avviso = "SOVRACCARICO";
     if (aereo_.limite_alfa()) avviso = "ANGOLO CRITICO";
     if (avviso_s_ > 0.0) avviso = avviso_;

@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.8.4 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.9.0 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -25,14 +25,15 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Tab` | `postbruciatore` | postbruciatore acceso o spento |
 | `H` | `orizzonte` | autopilota: torna all'orizzonte e lo tiene |
 | `Q` | `quota` | autopilota: tiene la quota di adesso |
-| `R` | `riparti` | fuori missione: riparte dopo uno schianto. Nel debriefing: rivede il volo. Nel replay: riprende il volo da lì. In missione, in volo, non fa niente |
+| `O` | `circuito` | autopilota: circuitazione attorno a un punto, accesa o spenta (capitolo 3) |
+| `R` | `riparti` | fuori missione: riparte dopo uno schianto. Nel briefing: torna al piano dell'ordine. Nel debriefing: rivede il volo. Nel replay: riprende il volo da lì. In missione, in volo, non fa niente |
 
 ### Torretta
 
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
-| `T` | `torretta` | fuori o dentro (4 s). Appena uscita guarda avanti, finché non la si comanda |
-| `A`, tastierino `.` (`Keypad .`) | `asservire` | la riporta a guardare avanti |
+| `T` | `torretta` | fuori o dentro (4 s). Appena uscita guarda avanti e 20° in basso, finché non la si comanda |
+| `A`, tastierino `.` (`Keypad .`) | `asservire` | la riporta a riposo: avanti e 20° in basso |
 | `Z` | `campo_ciclo` | campo in ciclo: ×1, ×3,5, ×16 |
 | `Keypad +` | `campo_stretto` | campo più stretto |
 | `Keypad -` | `campo_largo` | campo più largo |
@@ -80,6 +81,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 |---|---|---|
 | `Invio` (`Return`) | `conferma` | decollo dal briefing; nuova missione dal debriefing |
 | `E` | `fine_missione` | chiude il volo e va al debriefing |
+| `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
 | `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
 
 ## Il mouse
@@ -88,6 +90,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 
 | Gesto | Che cosa fa |
 |---|---|
+| Clic sulla carta del tragitto (pagina PIAN), sulla carta `F3` o sulla carta del briefing | su un punto lo sceglie; altrove sposta il punto scelto, o senza punto scelto ne mette uno nuovo (capitolo 12) |
 | Puntatore fermo su un tasto d'MFD, mezzo secondo | l'aiuto: che cosa fa quel tasto e come si preme da tastiera |
 | Sinistro su un tasto d'MFD | preme il tasto |
 | Sinistro tenuto sull'immagine della torretta | la mira va dove va il mouse (`inverti_mouse = true`: si trascina il terreno, al contrario) |
@@ -99,7 +102,8 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 
 ## I tasti degli MFD
 
-Da tastiera valgono sull'**MFD attivo**, quello con la cornice accesa. Un'etichetta tenue è un tasto che non fa ancora niente.
+Ogni tasto porta la sua sigla, che cambia con la pagina, e la ripete sullo schermo. Da tastiera valgono sull'**MFD attivo**, quello con la
+cornice accesa. Una sigla tenue è un tasto che non fa ancora niente, o che ora non può fare niente.
 
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
@@ -120,16 +124,25 @@ Da tastiera valgono sull'**MFD attivo**, quello con la cornice accesa. Un'etiche
 
 | Pagina | `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira avanti | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | CON *(non ancora)* | INS *(non ancora)* | POS *(non ancora)* | PAG: pagina dopo |
+| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | CON *(non ancora)* | INS *(non ancora)* | POS *(non ancora)* | PAG: pagina dopo |
 | **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
 
 ### MFD sinistro
 
-| `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
-|---|---|---|---|---|---|---|---|---|---|
-| CART: carta | NAV: navigazione | PIAN: piano di volo | RCS: firma | PUL: radar *(non ancora)* | MIN: portate dei radar, sulla carta | ORA *(non ancora)* | +: avvicina la carta, fino a 10 km | −: allontana la carta, fino a 80 km | MENU: pagina dopo |
+| `1` | `2` | `3` | `4` | `5` |
+|---|---|---|---|---|
+| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma | PUL: radar *(non ancora)* |
+
+In basso, secondo la pagina; `0` è sempre MENU, la pagina dopo.
+
+| Pagina | `6` | `7` | `8` | `9` |
+|---|---|---|---|---|
+| **CART** | MIN: portate dei radar | ORA *(non ancora)* | +: avvicina, fino a 10 km | −: allontana, fino a 80 km |
+| **NAV** | CIRC: circuitazione accesa o spenta | R-: raggio 500 m in meno | R+: raggio 500 m in più | VER: gira nell'altro verso |
+| **PIAN** | SEL: sceglie il punto dopo | INS: punto nuovo dopo quello scelto | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
+| **RCS** | | | | |
 
 ## Nel replay (capitolo 15)
 
@@ -159,7 +172,7 @@ Il gamepad (anche i mini pad a una mano): levetta sinistra cloche, levetta destr
 | dorsale destro | `postbruciatore` | postbruciatore |
 | dorsale sinistro | `lento` | mira lenta |
 | Back, Start | `orizzonte`, `quota` | autopilota |
-| Y | `asservire` | mira avanti |
+| Y | `asservire` | mira a riposo |
 | B | `laser` | laser |
 | pressione della levetta sinistra | `baie` | baie |
 | pressione della levetta destra | `sgancio` | sgancio |

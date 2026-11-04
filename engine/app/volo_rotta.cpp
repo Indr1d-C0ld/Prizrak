@@ -1,0 +1,228 @@
+// Il computer di bordo (nodo 9): il piano di volo che si cambia, nel briefing e in volo, e la circuitazione attorno a un punto.
+// Il punto B (il bersaglio) e l'ultimo (l'uscita) restano dove sono, e un punto già passato non si tocca. In volo si passa solo
+// da clic e tasti, che vanno sul nastro come tutti i comandi; il piano del briefing va nell'intestazione del nastro.
+
+#include <algorithm>
+#include <cmath>
+
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+namespace {
+constexpr int MAX_PUNTI = 24;
+constexpr double R_MIN = 1000.0, R_MAX = 20000.0, PASSO_R = 500.0;
+}  // namespace
+
+bool VoloProva::punto_modificabile(int i) const {
+    const int n = static_cast<int>(rotta_.size());
+    return i >= prossimo_ && i < n - 1 && rotta_[static_cast<std::size_t>(i)].nome != "B";
+}
+
+void VoloProva::ricalcola_tempi(int da) {
+    // da quel punto in poi, a partire dall'ora del punto prima, alla velocità del piano; quelli prima non cambiano
+    if (v_piano_ <= 0.0) return;
+    double xp = partenza_xy_[0], yp = partenza_xy_[1], t = 0.0;
+    if (da > 0) {
+        const Punto& q = rotta_[static_cast<std::size_t>(da - 1)];
+        xp = q.x, yp = q.y, t = std::max(q.tempo_s, 0.0);
+    }
+    for (std::size_t i = static_cast<std::size_t>(da); i < rotta_.size(); ++i) {
+        t += std::hypot(rotta_[i].x - xp, rotta_[i].y - yp) / v_piano_;
+        rotta_[i].tempo_s = t;
+        xp = rotta_[i].x, yp = rotta_[i].y;
+    }
+}
+
+int VoloProva::inserisci_punto(int i, double x, double y) {
+    // nuovo punto all'indice i, prima di quello che c'era; col primo numero libero
+    if (static_cast<int>(rotta_.size()) >= MAX_PUNTI || rotta_.empty()) {
+        annota("ROTTA: TROPPI PUNTI");
+        return -1;
+    }
+    i = std::clamp(i, prossimo_, static_cast<int>(rotta_.size()) - 1);
+    std::string nome;
+    for (int k = 1; nome.empty(); ++k) {
+        const std::string prova = "W" + std::to_string(k);
+        if (std::none_of(rotta_.begin(), rotta_.end(), [&](const Punto& p) { return p.nome == prova; })) nome = prova;
+    }
+    int id = 0;
+    for (const auto& p : rotta_) id = std::max(id, p.id);
+    rotta_.insert(rotta_.begin() + i, Punto{nome, x, y, -1.0, id + 1});
+    passati_.insert(passati_.begin() + i, -1.0);
+    ricalcola_tempi(i);
+    annota("ROTTA: NUOVO PUNTO " + nome);
+    return i;
+}
+
+void VoloProva::togli_punto(int i) {
+    if (i < 0 || i >= static_cast<int>(rotta_.size()) || !punto_modificabile(i)) return;
+    const std::string nome = rotta_[static_cast<std::size_t>(i)].nome;
+    rotta_.erase(rotta_.begin() + i);
+    passati_.erase(passati_.begin() + i);
+    ricalcola_tempi(i);
+    annota("ROTTA: TOLTO IL PUNTO " + nome);
+    selezionato_ = -1;
+}
+
+void VoloProva::clic_piano(double x, double y, double raggio) {
+    const int n = static_cast<int>(rotta_.size());
+    if (n == 0) return;
+    // su un punto: lo sceglie, o lo lascia se era già scelto
+    int vicino = -1;
+    double d_min = raggio;
+    for (int i = 0; i < n; ++i) {
+        const double d = std::hypot(rotta_[static_cast<std::size_t>(i)].x - x, rotta_[static_cast<std::size_t>(i)].y - y);
+        if (d < d_min) d_min = d, vicino = i;
+    }
+    if (vicino >= 0) {
+        selezionato_ = selezionato_ == vicino ? -1 : vicino;
+        return;
+    }
+    // altrove, con un punto scelto: lo sposta lì
+    if (selezionato_ >= 0) {
+        if (punto_modificabile(selezionato_)) {
+            Punto& p = rotta_[static_cast<std::size_t>(selezionato_)];
+            p.x = x, p.y = y;
+            ricalcola_tempi(selezionato_);
+            annota("ROTTA: SPOSTATO IL PUNTO " + p.nome);
+        } else {
+            annota("ROTTA: QUEL PUNTO NON SI SPOSTA");
+        }
+        selezionato_ = -1;
+        return;
+    }
+    // altrove, senza punto scelto: un punto nuovo, sul tratto ancora da volare più vicino
+    const auto& s = aereo_.stato();
+    int migliore = prossimo_;
+    d_min = 1e18;
+    for (int i = prossimo_; i < n; ++i) {
+        const double ax = i > prossimo_ ? rotta_[static_cast<std::size_t>(i - 1)].x : s.x;   // il primo tratto parte dall'aereo
+        const double ay = i > prossimo_ ? rotta_[static_cast<std::size_t>(i - 1)].y : s.y;
+        const double bx = rotta_[static_cast<std::size_t>(i)].x, by = rotta_[static_cast<std::size_t>(i)].y;
+        const double l2 = (bx - ax) * (bx - ax) + (by - ay) * (by - ay);
+        const double f = l2 > 0.0 ? std::clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2, 0.0, 1.0) : 0.0;
+        const double d = std::hypot(ax + f * (bx - ax) - x, ay + f * (by - ay) - y);
+        if (d < d_min) d_min = d, migliore = i;
+    }
+    inserisci_punto(migliore, x, y);
+}
+
+void VoloProva::scegli_prossimo_selezionabile() {
+    // SEL: il prossimo punto ancora da volare, in giro; dopo l'ultimo, nessuno
+    const int n = static_cast<int>(rotta_.size());
+    if (n == 0) return;
+    if (selezionato_ < prossimo_) selezionato_ = std::min(prossimo_, n - 1);
+    else selezionato_ = selezionato_ + 1 < n ? selezionato_ + 1 : -1;
+}
+
+void VoloProva::inserisci_col_tasto() {
+    // INS: un punto a metà del tratto dopo quello scelto (o davanti, verso il prossimo); resta scelto, così il clic dopo lo mette
+    const int n = static_cast<int>(rotta_.size());
+    if (n == 0 || prossimo_ >= n) return;
+    const int i = selezionato_ >= prossimo_ ? std::min(selezionato_ + 1, n - 1) : prossimo_;
+    const auto& s = aereo_.stato();
+    const double ax = i > prossimo_ ? rotta_[static_cast<std::size_t>(i - 1)].x : s.x;
+    const double ay = i > prossimo_ ? rotta_[static_cast<std::size_t>(i - 1)].y : s.y;
+    const Punto& b = rotta_[static_cast<std::size_t>(i)];
+    selezionato_ = inserisci_punto(i, (ax + b.x) / 2.0, (ay + b.y) / 2.0);
+}
+
+void VoloProva::diretto_al_selezionato() {
+    if (selezionato_ < 0 || selezionato_ >= static_cast<int>(rotta_.size())) return;
+    prossimo_ = selezionato_;
+    annota("ROTTA: DIRETTI AL PUNTO " + rotta_[static_cast<std::size_t>(prossimo_)].nome);
+    selezionato_ = -1;
+}
+
+void VoloProva::griglia_piano(double& cx, double& cy, double& scala) const {
+    // tutta la rotta, la partenza e l'aereo, sulla parte alta della pagina
+    double x0 = partenza_xy_[0], x1 = x0, y0 = partenza_xy_[1], y1 = y0;
+    const auto dentro = [&](double x, double y) {
+        x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y);
+    };
+    for (const auto& p : rotta_) dentro(p.x, p.y);
+    dentro(aereo_.stato().x, aereo_.stato().y);
+    cx = (x0 + x1) / 2.0, cy = (y0 + y1) / 2.0;
+    scala = std::max({(x1 - x0) / (PIANO_W - 12.0), (y1 - y0) / (PIANO_H - 12.0), 50.0});
+}
+
+bool VoloProva::punto_in_pagina_piano(int x, int y, double& mx, double& my, double& raggio) const {
+    if (pagina_[0] != PIAN || piano_elenco_) return false;
+    // dentro la finestra a 2× vale il punto che la finestra sta mostrando
+    if (ingr_.livello == 2) {
+        const Rettangolo& fi = ingr_.finestra;
+        if (x >= fi.x && y >= fi.y && x < fi.x + fi.w && y < fi.y + fi.h) {
+            x = ingr_.sorgente.x + (x - fi.x) / 2;
+            y = ingr_.sorgente.y + (y - fi.y) / 2;
+        }
+    }
+    Rettangolo r;
+    if (pagina_piena_sinistra()) {
+        const Rettangolo z = cockpit_.zona("carta", "carta");
+        r = {z.x, z.y + 40, z.w, z.h - 80};
+    } else {
+        for (const auto& z : cockpit_.zone_dinamiche(vista_))
+            if (z.id == "mfd_s") r = z.r;
+    }
+    if (r.w == 0) return false;
+    const int k = std::max(std::min(r.w / 128, r.h / 90), 1);
+    const int gx = (x - (r.x + (r.w - 128 * k) / 2)) / k, gy = (y - (r.y + (r.h - 90 * k) / 2)) / k;
+    if (x < r.x || y < r.y || gx < 0 || gy < 0 || gx >= PIANO_W || gy >= PIANO_H) return false;
+    double cx, cy, scala;
+    griglia_piano(cx, cy, scala);
+    mx = cx + (gx - PIANO_W / 2.0) * scala;
+    my = cy - (gy - PIANO_H / 2.0) * scala;
+    raggio = 5.0 * scala;
+    return true;
+}
+
+bool VoloProva::punto_in_carta(int x, int y, double& mx, double& my, double& raggio) const {
+    // la carta a pieno schermo (F3): 250 m per pixel, attorno all'aereo
+    if (vista_ != "carta" || pagina_piena_sinistra()) return false;
+    const Rettangolo z = cockpit_.zona("carta", "carta");
+    if (x < z.x || y < z.y || x >= z.x + z.w || y >= z.y + z.h) return false;
+    constexpr double SCALA = 250.0;
+    mx = posa_.x + (x + 0.5 - (z.x + z.w / 2.0)) * SCALA;
+    my = posa_.y - (y + 0.5 - (z.y + z.h / 2.0)) * SCALA;
+    raggio = 6.0 * SCALA;
+    return true;
+}
+
+void VoloProva::comando_circuito() {
+    if (aereo_.modo_sau() == ModoSau::circuito) {
+        aereo_.sau(ModoSau::spento);
+        annota("CIRCUITAZIONE SPENTA");
+        return;
+    }
+    // attorno al punto che la torretta guarda; se non ne guarda uno, al punto scelto o al prossimo della rotta
+    const auto& s = aereo_.stato();
+    double x, y;
+    std::string su;
+    if (torretta_fuori() && punto_) {
+        x = (*punto_)[0], y = (*punto_)[1], su = "PUNTO GUARDATO";
+    } else if (selezionato_ >= 0 && selezionato_ < static_cast<int>(rotta_.size())) {
+        const Punto& p = rotta_[static_cast<std::size_t>(selezionato_)];
+        x = p.x, y = p.y, su = p.nome;
+    } else if (prossimo_ < static_cast<int>(rotta_.size())) {
+        const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+        x = p.x, y = p.y, su = p.nome;
+    } else {
+        annota("CIRCUITAZIONE: NESSUN PUNTO");
+        return;
+    }
+    // il raggio è la distanza di adesso, se sta nei limiti: così si comincia senza strappi. Il verso è quello in cui si sta già andando
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double dx = x - s.x, dy = y - s.y;
+    const int verso = v[0] * dy - v[1] * dx <= 0.0 ? 1 : -1;   // il centro a destra della velocità: senso orario
+    const double raggio = std::clamp(std::hypot(dx, dy), R_MIN, R_MAX);
+    aereo_.sau_circuito(x, y, raggio, verso);
+    annota("CIRCUITAZIONE SU " + su);
+}
+
+void VoloProva::cambia_raggio(int verso) {
+    if (aereo_.modo_sau() != ModoSau::circuito) return;
+    aereo_.circuito_raggio(std::clamp(aereo_.circuito().raggio + verso * PASSO_R, R_MIN, R_MAX));
+}
+
+}  // namespace prizrak

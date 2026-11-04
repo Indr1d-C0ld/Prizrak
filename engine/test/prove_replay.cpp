@@ -80,6 +80,7 @@ TEST_CASE("replay: il file conserva ogni comando, esatto") {
     r.testa.seme = 1986;
     r.testa.impronta_finale = 0xFEDCBA9876543210ull;
     r.testa.fine = 1, r.testa.esito = 2, r.testa.voto = 3;
+    r.testa.piano = {{"1", 1000.5, -2000.25, 61.0, 1}, {"W3", -7.125, 3.5, -1.0, 9}, {"B", 42.0, 43.0, 244.5, 3}};
     ComandiBanco c;
     r.aggiungi(RegistroComandi::puliti(c), {});
     r.aggiungi(RegistroComandi::puliti(c), {});   // uguale: non è un cambio
@@ -92,6 +93,7 @@ TEST_CASE("replay: il file conserva ogni comando, esatto") {
     c.mfd_tasto = 9;
     c.vista = "console_s";
     c.punta = std::array<double, 3>{1234.5678, -9876.54321, 321.0};
+    c.circuito = c.togli_punto = true;
     r.aggiungi(RegistroComandi::puliti(c), Brandeggio::quantizza({0.123, -0.456, 1.0 / 16, -1.0 / 16}));
     for (int i = 0; i < 1300; ++i) r.aggiungi(RegistroComandi::puliti({}), {});
     r.controllo(111);
@@ -108,6 +110,11 @@ TEST_CASE("replay: il file conserva ogni comando, esatto") {
     CHECK(l.testa.seme == 1986);
     CHECK(l.testa.impronta_finale == r.testa.impronta_finale);
     CHECK(l.testa.voto == 3);
+    REQUIRE(l.testa.piano.size() == 3);
+    CHECK(l.testa.piano[1].nome == "W3");
+    CHECK(l.testa.piano[1].x == -7.125);
+    CHECK(l.testa.piano[1].tempo_s == -1.0);
+    CHECK(l.testa.piano[1].id == 9);
     CHECK(l.passi() == r.passi());
     CHECK(l.controlli() == r.controlli());
     for (std::uint32_t i = 0; i < r.passi(); ++i) {

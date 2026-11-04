@@ -47,6 +47,10 @@ public:
     const RegistroComandi& registro() const { return registro_; }
     // Riparte come dopo l'Invio del briefing: stessi dati, interfaccia e difesa del primo decollo (per rigiocare il nastro)
     void decolla();
+    // Il piano di volo con cui decollare, invece di quello della missione (dal nastro)
+    void imposta_piano(std::vector<VoloProva::Punto> piano) { piano_ = std::move(piano); }
+    // sul briefing: la carta di lavoro in cui si cambia il piano
+    static constexpr Rettangolo CARTA_BRIEFING{334, 30, 296, 262};
     // A volo finito salva il nastro in questa cartella (replay/<missione>_<data>.prz); vuota: non salva
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
@@ -57,6 +61,8 @@ public:
 private:
     void nuova();   // il volo alla partenza, la rotta, una missione nuova; poi il briefing
     void fine_volo();   // chiude il nastro, lo salva, passa al debriefing
+    void comandi_briefing(const ComandiBanco& c);
+    std::vector<VoloProva::Punto> piano_originale() const;
     void disegna_briefing(Tela& t);
     void disegna_debriefing(Tela& t);
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
@@ -67,6 +73,7 @@ private:
     DatiMissione dm_;
     RegolazioniBrandeggio regolazioni_;
     RegistroComandi registro_;
+    std::vector<VoloProva::Punto> piano_;   // la rotta del prossimo decollo: quella della missione, cambiata nel briefing
     std::uint64_t impronta_dati_ = 0;
     std::string cartella_replay_, ultimo_replay_;
     std::vector<double> limiti_carta_;

@@ -215,6 +215,8 @@ LeggiVolo LeggiVolo::carica(const std::string& p) {
     v("sau", "k_quota", l.sau_k_quota);
     v("sau", "k_vz", l.sau_k_vz);
     v("sau", "soglia_cloche", l.sau_soglia);
+    v("sau", "rollio_max", l.sau_rollio_max);
+    v("sau", "k_rotta", l.sau_k_rotta);
     return l;
 }
 
@@ -362,6 +364,11 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
     calcola_uscite();
 }
 
+void Aereo::sau_circuito(double x, double y, double raggio, int verso) {
+    circuito_ = {x, y, raggio, verso};
+    sau(ModoSau::circuito);
+}
+
 void Aereo::sau(ModoSau m) {
     sau_ = m;
     sau_quota_ = s_.z;
@@ -380,8 +387,27 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
         nz_cmd = c.cloche_y >= 0 ? 1.0 + c.cloche_y * (l_.nz_max - 1.0) : 1.0 - c.cloche_y * (l_.nz_min - 1.0);
         p_cmd = c.cloche_x * pmax;
     } else {
-        // ali livellate; poi la traiettoria a zero (orizzonte) o la quota tenuta
-        p_cmd = std::clamp(-l_.sau_k_rollio * phi, -pmax * 0.5, pmax * 0.5);
+        // ali livellate, o l'inclinazione del cerchio; poi la traiettoria a zero (orizzonte) o la quota tenuta
+        double phi_cmd = 0.0;
+        if (sau_ == ModoSau::circuito) {
+            // la rotta voluta è la tangente al cerchio, piegata dentro o fuori se si è fuori raggio; l'inclinazione è quella di
+            // una virata coordinata a quel raggio, più la correzione dell'errore di rotta
+            const auto vm = verso_mondo({s_.u, s_.v, s_.w});
+            const double dx = s_.x - circuito_.x, dy = s_.y - circuito_.y;
+            const double verso = circuito_.verso >= 0 ? 1.0 : -1.0;
+            const double vh = std::max(std::hypot(vm[0], vm[1]), 50.0);
+            // un raggio più stretto di quanto si può volare a questa velocità non si raggiunge: al limite d'inclinazione verrebbe un
+            // cerchio spostato, che non converge. Si punta al più stretto volabile, con un margine per le correzioni
+            const double r_volabile = vh * vh / (G0 * std::tan(0.9 * l_.sau_rollio_max * GRADI));
+            const double dist = std::max(std::hypot(dx, dy), 1.0), r = std::max(circuito_.raggio, r_volabile);
+            const double rotta_ora = std::atan2(vm[0], vm[1]);
+            const double dentro = std::atan(1.5 * (dist - r) / r);   // saturato a 90° lontano dal cerchio: si punta il centro
+            const double voluta = std::atan2(dx, dy) + verso * (std::numbers::pi / 2.0 + dentro);
+            const double errore = std::remainder(voluta - rotta_ora, 2.0 * std::numbers::pi);
+            const double lim = l_.sau_rollio_max * GRADI;
+            phi_cmd = std::clamp(verso * std::atan(vh * vh / (G0 * r)) + l_.sau_k_rotta * errore, -lim, lim);
+        }
+        p_cmd = std::clamp(l_.sau_k_rollio * (phi_cmd - phi), -pmax * 0.5, pmax * 0.5);
         const double gamma = std::asin(std::clamp(velocita_verticale() / v, -1.0, 1.0));
         const double base = std::abs(phi) < 75.0 * GRADI ? 1.0 / std::max(std::cos(phi), 0.3) : 0.5;
         if (sau_ == ModoSau::orizzonte) nz_cmd = base - l_.sau_k_gamma * gamma;

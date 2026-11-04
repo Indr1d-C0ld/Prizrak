@@ -51,12 +51,42 @@ ore»; nel gioco, per ora, è quella vera.
   Wasserkuppe. Il nemico è blu e noi rossi, come nelle carte sovietiche.
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
+## 12.3.1 Cambiare il piano di volo
+
+*Nodo 9 del motore, versione 0.9.0 (4/11/2026).* La rotta dell'ordine è una proposta: sulla **carta di lavoro** del briefing potete cambiarla.
+
+- **Clic su un punto:** lo sceglie, cerchiato. Di nuovo: lo lascia.
+- **Clic altrove, con un punto scelto:** lo sposta lì.
+- **Clic altrove, senza punto scelto:** un punto nuovo (W1, W2…) sul tratto più vicino.
+- **`Canc`:** toglie il punto scelto. **`R`:** torna al piano dell'ordine.
+
+**B** (il bersaglio) e **U** (l'uscita) restano dove sono: sono l'ordine, non il piano. I tempi previsti dei punti dopo quello cambiato si rifanno alla
+velocità media del piano. La finestra sul bersaglio invece non cambia: un giro largo si paga. Il piano che avete scelto resta anche per
+la missione successiva, finché non premete `R`.
+
 ## 12.4 In volo
+
+La stessa cosa si fa in volo dalla **pagina PIAN** dell'MFD sinistro, che è la carta di tutto il tragitto: la rotta, i punti, il prossimo pieno, quello
+scelto cerchiato, i radar accesi, l'aereo.
+
+| Gesto | Che cosa fa |
+|---|---|
+| Clic su un punto, o SEL | lo sceglie; sotto compaiono la distanza e l'ora prevista |
+| Clic altrove | sposta il punto scelto, o senza punto scelto ne mette uno nuovo sul tratto ancora da volare più vicino |
+| INS | punto nuovo dopo quello scelto, a metà del tratto, già scelto: il clic dopo lo mette al suo posto |
+| TOG, `Canc` | toglie il punto scelto |
+| DIR | da qui diretti al punto scelto; quelli saltati restano non passati |
+| PIAN di nuovo | l'elenco degli orari previsti e veri |
+
+Un punto già passato non si tocca, B e U nemmeno. Lo stesso clic vale con la pagina a 2× e a pieno schermo, e sulla carta a pieno schermo (`F3`), a 250 m per
+pixel. La carta della pagina si riscala quando la rotta cambia: tutto il tragitto ci sta sempre. Ogni modifica finisce nel registro della missione e nel
+replay: chi rivede il volo la vede accadere.
+
 
 - **HUD:** sotto il nastro della prua un cappelletto segna la direzione del prossimo punto; a destra «PR B 12,4»: il
   punto e la distanza in km.
 - **MFD sinistro:** CART, la rotta coi punti, il prossimo pieno; NAV, il prossimo punto, l'arrivo stimato e lo scarto
-  dal previsto; PIAN, tutto il piano con le ore previste e quelle vere (capitolo 2, §2.3.1).
+  dal previsto; PIAN, la carta del tragitto o l'elenco con le ore previste e quelle vere (capitolo 2, §2.3.1).
 - **Carta (`F3`):** la rotta a inchiostro rosso coi punti, oltre a radar, cerchi di scoperta e registro.
 - **Orologio di bordo:** l'ora della missione (nel pannello completo, `F7`).
 
@@ -94,6 +124,7 @@ Sul tavolo, come la tavola 11:
 - Una sola missione; niente scelta, seme, editor, carriera.
 - La posizione della batteria non è spostata rispetto al briefing; niente fascicolo del bersaglio (capitolo 8).
 - Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
+- Il pianificatore del dossier: niente rischio di scoperta per tratto, niente quote di scia, niente quote per punto.
 - Il registratore conserva solo l'ultima immagine, e la prende solo se l'immagine della torretta è sullo schermo: nella
   vista alta o con l'MFD destro su un'altra pagina non si aggiorna. Per rivedere il volo c'è il replay: `R` dal debriefing
   (capitolo 15).

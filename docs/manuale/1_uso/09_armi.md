@@ -113,9 +113,8 @@ manetta. Restate dietro la bomba, il bersaglio resta davanti e sotto, e la linea
 l'altezza: siete visibili ai radar della batteria per quei venti secondi. Se la bomba mette fuori uso l'HPI che vi
 illumina, i suoi missili perdono la guida.
 
-*Limite noto.* La sequenza del concept (`docs/02_concept_torretta_ottica.md` §5) prevede, dopo lo sgancio, una virata
-di 150° e il laser «da 5–6 km in coda», bassi. Con i limiti attuali della torretta non funziona: in coda, a bassa quota,
-il bersaglio è a −175° circa, oltre i −160° del brandeggio. È una domanda di progetto aperta (capitolo 7).
+*Perché non si vira via.* In coda, a bassa quota, il bersaglio è a −175° circa, oltre i −160° del brandeggio, che è quello vero della Kaira. La
+scelta è presa (4/11/2026): i limiti restano realistici, e la tattica è questa.
 
 ## 9.6 Che cosa fa una KAB a una batteria HAWK
 

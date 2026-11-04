@@ -118,17 +118,22 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     carburante_ = v.aereo().carburante();
     if (passi_ % 60 == 1) traccia_.push_back({s.x, s.y});
 
-    // punti di rotta: il primo passaggio nel raggio, con lo scarto dal tempo previsto
-    passaggi_.resize(d_.rotta.size(), -1.0);
-    for (std::size_t i = 0; i < d_.rotta.size(); ++i) {
-        const auto& p = d_.rotta[i];
-        if (passaggi_[i] < 0.0 && std::hypot(p.x - s.x, p.y - s.y) < d_.raggio_punto_m) {
-            passaggi_[i] = t_;
+    // punti di rotta: il primo passaggio nel raggio, con lo scarto dal tempo previsto; la rotta è quella di adesso, che il pilota
+    // può aver cambiato: i passaggi si ricordano per id del punto
+    const auto& rotta = v.rotta();
+    passaggi_.assign(rotta.size(), -1.0);
+    for (std::size_t i = 0; i < rotta.size(); ++i) {
+        const auto& p = rotta[i];
+        auto noto = passati_id_.find(p.id);
+        if (noto == passati_id_.end() && std::hypot(p.x - s.x, p.y - s.y) < d_.raggio_punto_m) {
+            noto = passati_id_.emplace(p.id, t_).first;
             const int ritardo = static_cast<int>(std::lround(t_ - p.tempo_s));
             evento("punto " + p.nome + (ritardo == 0 ? " in orario" : ritardo > 0 ? " con " + std::to_string(ritardo) + " s di ritardo"
                                                                                  : " con " + std::to_string(-ritardo) + " s di anticipo"));
             if (p.nome == "B") b_passato_ = true;
+            if (p.nome == "PI" && std::abs(t_ - p.tempo_s) > 15.0) ritardo_pi_ = true;
         }
+        if (noto != passati_id_.end()) passaggi_[i] = noto->second;
     }
 
     // esposizione: per ogni radar i secondi in cui ha la traccia del Prizrak; gli agganci degli illuminatori
@@ -232,9 +237,7 @@ std::vector<std::string> Missione::osservazioni() const {
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)
             o.push_back("Troppo a lungo sotto l'" + e.radar + ".");
-    for (std::size_t i = 0; i < passaggi_.size() && o.size() < 2; ++i)
-        if (d_.rotta[i].nome == "PI" && passaggi_[i] >= 0.0 && std::abs(passaggi_[i] - d_.rotta[i].tempo_s) > 15.0)
-            o.push_back("Ritardo al PI.");
+    if (ritardo_pi_ && o.size() < 2) o.push_back("Ritardo al PI.");
     if (o.size() < 2 && primari_distrutti_ > 0 && primari_distrutti_ < primari_totali_)
         o.push_back("Un HPI resta: ripassare.");
     if (o.empty()) o.push_back(esito() == EsitoMissione::riuscita ? "Esecuzione pulita." : "Bersaglio non colpito.");

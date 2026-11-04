@@ -89,12 +89,23 @@ void VoloProva::ingrandisci(const std::string& zona, int x, int y) {
 void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
     if (mfd == 0) {
         // MFD sinistro: i tasti in alto scelgono la pagina; in basso la carta ha le sue regolazioni, MENU va avanti
+        if (tasto == PIAN && pagina_[0] == PIAN) piano_elenco_ = !piano_elenco_;   // di nuovo PIAN: carta o elenco
         if (tasto <= RCS) pagina_[0] = tasto;
         if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
         if (pagina_[0] == CART) {
             if (tasto == 5) carta_minacce_ = !carta_minacce_;
             if (tasto == 7) carta_km_ = std::max(carta_km_ / 2.0, 10.0);
             if (tasto == 8) carta_km_ = std::min(carta_km_ * 2.0, 80.0);
+        } else if (pagina_[0] == NAV) {
+            if (tasto == 5) c.circuito = true;
+            if (tasto == 6) cambia_raggio(-1);
+            if (tasto == 7) cambia_raggio(1);
+            if (tasto == 8 && aereo_.modo_sau() == ModoSau::circuito) aereo_.circuito_verso(-aereo_.circuito().verso);
+        } else if (pagina_[0] == PIAN) {
+            if (tasto == 5) scegli_prossimo_selezionabile();
+            if (tasto == 6) inserisci_col_tasto();
+            if (tasto == 7) togli_scelto();
+            if (tasto == 8) diretto_al_selezionato();
         }
         return;
     }
@@ -131,6 +142,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
 
 void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (c.indietro) indietro();
+    if (c.togli_punto) togli_scelto();
     if (!c.vista.empty()) scegli_vista(c.vista);
     if (vista_ == "esterna") return;
     if (c.mfd_attivo) mfd_attivo_ = 1 - mfd_attivo_;
@@ -160,7 +172,11 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (tasto_sotto(x, y, mfd, tasto)) {
         mfd_attivo_ = mfd;
         premi_tasto_mfd(mfd, tasto, c);
+        return;
     }
+    // sulla carta del tragitto, o sulla carta a pieno schermo: il gesto sul piano di volo
+    double mx, my, raggio;
+    if (punto_in_pagina_piano(x, y, mx, my, raggio) || punto_in_carta(x, y, mx, my, raggio)) clic_piano(mx, my, raggio);
 }
 
 bool VoloProva::tasto_sotto(int x, int y, int& mfd, int& tasto) const {
@@ -191,13 +207,32 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
     };
     if (mfd == 0) {
         static const char* PAGINE_S[4] = {"CARTA: ROTTA, RADAR, SCIA, MISSILI, LINEA DI MIRA", "NAVIGAZIONE: PROSSIMO PUNTO, DISTANZA, ORARI",
-                                          "PIANO DI VOLO: ORE PREVISTE E ORE VERE DEI PUNTI", "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI"};
+                                          "PIANO DI VOLO: LA CARTA DEL TRAGITTO, CHE SI CAMBIA; DI NUOVO: L'ELENCO DEGLI ORARI", "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI"};
         if (tasto >= 0 && tasto < 4) cosa = PAGINE_S[tasto];
         else if (tasto == 4) futuro("IL RADAR DI BORDO");
-        else if (tasto == 5) cosa = "SULLA CARTA: MOSTRA O NASCONDE LE PORTATE DEI RADAR";
-        else if (tasto == 6) futuro("L'ORA SULLA CARTA");
-        else if (tasto == 7) cosa = "SULLA CARTA: AVVICINA, FINO A 10 KM DI LATO";
-        else if (tasto == 8) cosa = "SULLA CARTA: ALLONTANA, FINO A 80 KM DI LATO";
+        else if (tasto >= 5 && tasto <= 8) {
+            switch (pagina_[0]) {
+                case CART:
+                    if (tasto == 5) cosa = "MOSTRA O NASCONDE LE PORTATE DEI RADAR";
+                    else if (tasto == 6) futuro("L'ORA SULLA CARTA");
+                    else if (tasto == 7) cosa = "AVVICINA LA CARTA, FINO A 10 KM DI LATO";
+                    else cosa = "ALLONTANA LA CARTA, FINO A 80 KM DI LATO";
+                    break;
+                case NAV:
+                    if (tasto == 5) cosa = "CIRCUITAZIONE: GIRA ALLA QUOTA DI ADESSO ATTORNO AL PUNTO CHE LA TORRETTA GUARDA, O AL PUNTO DI ROTTA";
+                    else if (tasto == 6) cosa = "RAGGIO DEL CERCHIO: 500 M IN MENO, FINO A 1 KM";
+                    else if (tasto == 7) cosa = "RAGGIO DEL CERCHIO: 500 M IN PIÙ, FINO A 20 KM";
+                    else cosa = "GIRA NELL'ALTRO VERSO";
+                    break;
+                case PIAN:
+                    if (tasto == 5) cosa = "SCEGLIE IL PUNTO SUCCESSIVO DELLA ROTTA";
+                    else if (tasto == 6) cosa = "NUOVO PUNTO DOPO QUELLO SCELTO; UN CLIC SULLA CARTA LO METTE AL SUO POSTO";
+                    else if (tasto == 7) cosa = "TOGLIE IL PUNTO SCELTO; B E L'USCITA RESTANO";
+                    else cosa = "VOLA DIRETTI AL PUNTO SCELTO";
+                    break;
+                default: break;
+            }
+        }
         else if (tasto == 9) cosa = "LA PAGINA SUCCESSIVA";
     } else if (tasto == 9) {
         cosa = "LA PAGINA SUCCESSIVA: TV, ARMA, LASER, REG";
@@ -224,7 +259,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
             default:   // TV
                 if (tasto == 0) cosa = "IL CANALE: PER ORA C'È SOLO LA TV";
                 else if (tasto == 1) cosa = "CAMBIA IL CAMPO: ×1, ×3,5, ×16";
-                else if (tasto == 2) cosa = "RIPORTA LA TORRETTA A GUARDARE AVANTI";
+                else if (tasto == 2) cosa = "RIPORTA LA TORRETTA A RIPOSO: AVANTI E 20° IN BASSO";
                 else if (tasto == 3) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
                 else if (tasto == 4) cosa = "VA ALLA PAGINA ARMA";
                 else if (tasto == 5) cosa = "VA ALLA PAGINA DEL REGISTRATORE";
@@ -287,11 +322,23 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
     if (mfd == 0) {
         static const char* SU[5] = {"CART", "NAV", "PIAN", "RCS", "PUL"};
         for (int i = 0; i < 5; ++i) e[static_cast<std::size_t>(i)] = {SU[i], i == pagina_[0] ? 2 : i == 4 ? 0 : 1, ""};
-        const bool carta = pagina_[0] == CART;
-        e[5] = {"MIN", carta ? (carta_minacce_ ? 2 : 1) : 0, ""};
-        e[6] = {"ORA", 0, ""};
-        e[7] = {"+", carta && carta_km_ > 10.0 ? 1 : 0, ""};
-        e[8] = {"−", carta && carta_km_ < 80.0 ? 1 : 0, ""};
+        const bool circ = aereo_.modo_sau() == ModoSau::circuito;
+        if (pagina_[0] == CART) {
+            e[5] = {"MIN", carta_minacce_ ? 2 : 1, ""};
+            e[6] = {"ORA", 0, ""};
+            e[7] = {"+", carta_km_ > 10.0 ? 1 : 0, ""};
+            e[8] = {"−", carta_km_ < 80.0 ? 1 : 0, ""};
+        } else if (pagina_[0] == NAV) {
+            e[5] = {"CIRC", circ ? 2 : 1, ""};
+            e[6] = {"R-", circ ? 1 : 0, "RAGGIO −"};
+            e[7] = {"R+", circ ? 1 : 0, "RAGGIO +"};
+            e[8] = {"VER", circ ? 1 : 0, "VERSO"};
+        } else if (pagina_[0] == PIAN) {
+            e[5] = {"SEL", selezionato_ >= 0 ? 2 : 1, "SCEGLI"};
+            e[6] = {"INS", 1, "INSERISCI"};
+            e[7] = {"TOG", selezionato_ >= 0 && punto_modificabile(selezionato_) ? 1 : 0, "TOGLI"};
+            e[8] = {"DIR", selezionato_ >= 0 ? 1 : 0, "DIRETTO"};
+        }
         e[9] = {"MENU", 1, ""};
         return e;
     }
@@ -449,6 +496,17 @@ void VoloProva::pagina_nav(const Posa& a) {
     const double v_suolo = std::hypot(v[0], v[1]);
     scrivi(4, 3, "PRUA " + numero(std::fmod(a.prua + 360.0, 360.0), 0), 6);
     scrivi(124, 3, "VS " + numero(v_suolo * 3.6, 0), 6, Allinea::destra);
+    if (aereo_.modo_sau() == ModoSau::circuito) {
+        // sul cerchio: il raggio voluto e quello vero, il verso, l'inclinazione, la quota che tiene
+        const auto& k = aereo_.circuito();
+        scrivi(4, 15, "CIRCUITAZIONE", 7);
+        scrivi(4, 27, "RAGGIO " + numero(k.raggio / 1000.0, 1) + " KM", 6);
+        scrivi(4, 39, "ORA    " + numero(std::hypot(s.x - k.x, s.y - k.y) / 1000.0, 1) + " KM", 6);
+        scrivi(4, 51, std::string("VERSO  ") + (k.verso >= 0 ? "ORARIO" : "ANTIOR"), 6);
+        scrivi(4, 63, "INCL   " + numero(std::abs(aereo_.rollio()), 0), 6);
+        scrivi(4, 75, "QUOTA  " + numero(s.z, 0) + " M", 6);
+        return;
+    }
     if (prossimo_ >= static_cast<int>(rotta_.size())) {
         scrivi(64, 40, "ROTTA FINITA", 6, Allinea::centro);
         return;
@@ -474,7 +532,7 @@ void VoloProva::pagina_nav(const Posa& a) {
     }
 }
 
-void VoloProva::pagina_piano() {
+void VoloProva::pagina_elenco() {
     Tela& t = pagina_tela_;
     const int C = blocco::HUD;
     auto scrivi = [&](int x, int y, const std::string& s, int g) { fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g)); };
@@ -496,6 +554,78 @@ void VoloProva::pagina_piano() {
         scrivi(4, y, (i == prossimo_ ? ">" : " ") + rotta_[k].nome, g);
         scrivi(28, y, rotta_[k].tempo_s >= 0.0 ? orologio(rotta_[k].tempo_s) : "--", g);
         if (k < passati_.size() && passati_[k] >= 0.0) scrivi(80, y, orologio(passati_[k]), g);
+    }
+}
+
+void VoloProva::pagina_piano() {
+    if (piano_elenco_) {
+        pagina_elenco();
+        return;
+    }
+    // la carta del tragitto: la rotta con i suoi punti, il prossimo pieno, quello scelto cerchiato, la partenza, l'aereo, i radar
+    Tela& t = pagina_tela_;
+    const int C = blocco::HUD;
+    const auto colore = [C](int g) { return static_cast<std::uint8_t>(C + g); };
+    t.riempi(colore(0));
+    if (rotta_.empty()) {
+        fosforo_.disegna(t, 64, 30, "NESSUN PIANO", colore(6), Allinea::centro);
+        return;
+    }
+    double cx, cy, scala;
+    griglia_piano(cx, cy, scala);
+    const auto griglia = [&](double x, double y, int& gx, int& gy) {
+        gx = static_cast<int>(std::lround(PIANO_W / 2.0 + (x - cx) / scala));
+        gy = static_cast<int>(std::lround(PIANO_H / 2.0 - (y - cy) / scala));
+    };
+    t.imposta_ritaglio({0, 0, PIANO_W, PIANO_H});
+    int qx, qy, px, py;
+    if (difesa_)
+        for (const auto& rd : difesa_->radar())
+            if (rd->acceso()) {
+                griglia(rd->x(), rd->y(), px, py);
+                t.pixel(px, py, colore(3));
+                t.pixel(px + 1, py, colore(3));
+                t.pixel(px, py + 1, colore(3));
+                t.pixel(px + 1, py + 1, colore(3));
+            }
+    griglia(partenza_xy_[0], partenza_xy_[1], qx, qy);
+    for (std::size_t i = 0; i < rotta_.size(); ++i) {
+        griglia(rotta_[i].x, rotta_[i].y, px, py);
+        t.linea(qx, qy, px, py, colore(static_cast<int>(i) < prossimo_ ? 3 : 5));
+        qx = px, qy = py;
+    }
+    for (std::size_t i = 0; i < rotta_.size(); ++i) {
+        griglia(rotta_[i].x, rotta_[i].y, px, py);
+        const int k = static_cast<int>(i);
+        const int g = k == selezionato_ ? 7 : k < prossimo_ ? 3 : 6;
+        if (k == prossimo_) t.rettangolo_pieno(px - 1, py - 1, 3, 3, colore(g));
+        else t.cornice(px - 1, py - 1, 3, 3, colore(g));
+        if (k == selezionato_) t.cornice(px - 3, py - 3, 7, 7, colore(7));
+        fosforo_.disegna(t, std::min(px + 4, PIANO_W - 12), py - 3, rotta_[i].nome, colore(g));
+    }
+    if (aereo_.modo_sau() == ModoSau::circuito) {
+        const auto& k = aereo_.circuito();
+        for (int a = 0; a < 60; a += 2) {
+            griglia(k.x + k.raggio * std::sin(a * 6.0 * G), k.y + k.raggio * std::cos(a * 6.0 * G), px, py);
+            griglia(k.x + k.raggio * std::sin((a + 1) * 6.0 * G), k.y + k.raggio * std::cos((a + 1) * 6.0 * G), qx, qy);
+            t.linea(px, py, qx, qy, colore(5));
+        }
+    }
+    griglia(posa_.x, posa_.y, px, py);
+    const double pr = posa_.prua * G;
+    t.linea(px, py, px + static_cast<int>(std::lround(std::sin(pr) * 5)), py - static_cast<int>(std::lround(std::cos(pr) * 5)), colore(7));
+    t.rettangolo_pieno(px - 1, py - 1, 2, 2, colore(7));
+    t.togli_ritaglio();
+    // sotto, il punto scelto, o che cosa si può fare
+    t.linea_orizzontale(0, 127, PIANO_H, colore(3));
+    if (selezionato_ >= 0 && selezionato_ < static_cast<int>(rotta_.size())) {
+        const Punto& p = rotta_[static_cast<std::size_t>(selezionato_)];
+        fosforo_.disegna(t, 3, PIANO_H + 3, p.nome + " " + numero(std::hypot(p.x - posa_.x, p.y - posa_.y) / 1000.0, 1) + " KM", colore(7));
+        fosforo_.disegna(t, 125, PIANO_H + 3, p.tempo_s >= 0.0 ? orologio(p.tempo_s) : std::string("--"), colore(6), Allinea::destra);
+        fosforo_.disegna(t, 3, PIANO_H + 13, punto_modificabile(selezionato_) ? "CLIC: LO SPOSTA" : "FISSO", colore(5));
+    } else {
+        fosforo_.disegna(t, 3, PIANO_H + 3, "CLIC SU PUNTO: SCEGLI", colore(5));
+        fosforo_.disegna(t, 3, PIANO_H + 13, "ALTROVE: PUNTO NUOVO", colore(5));
     }
 }
 

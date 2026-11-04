@@ -23,6 +23,7 @@ public:
         std::uint64_t seme = 0;              // il seme della difesa
         std::uint64_t impronta_finale = 0;   // della scena alla fine del nastro; 0 finché il volo non è finito
         std::uint8_t fine = 0, esito = 0, voto = 0;
+        std::vector<PuntoPiano> piano;       // la rotta al decollo, come l'ha lasciata il briefing
     };
     Intestazione testa;
 

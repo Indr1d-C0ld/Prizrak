@@ -61,6 +61,7 @@ struct LeggiVolo {
     double kp_rollio = 0.35;                                              // rollio
     double k_beta = 1.5, k_r = 2.0;                                       // imbardata
     double sau_k_rollio = 2.0, sau_k_gamma = 4.0, sau_k_quota = 0.004, sau_k_vz = 0.06;   // autopilota
+    double sau_rollio_max = 55.0, sau_k_rotta = 1.2;                      // circuitazione: inclinazione massima, gradi; inclinazione per errore di rotta
     double sau_soglia = 0.12;                                             // cloche oltre: scollega
 
     static LeggiVolo carica(const std::string& percorso);
@@ -74,7 +75,7 @@ struct ComandiVolo {
     bool postbruciatore = false;
 };
 
-enum class ModoSau : std::uint8_t { spento, orizzonte, quota };
+enum class ModoSau : std::uint8_t { spento, orizzonte, quota, circuito };
 
 struct StatoVolo {
     double x = 0.0, y = 0.0, z = 1000.0;               // m, piano locale (est, nord, su)
@@ -91,6 +92,17 @@ public:
     void inizia(double x, double y, double z, double prua_deg, double velocita, double carburante_kg);
     void passo(const ComandiVolo& c, double dt);   // dt = passo della simulazione; dentro, sotto-passi da 1/120 s
     void sau(ModoSau m);                           // inserisce un modo (o lo spegne)
+    // La circuitazione (modello AC-130): gira attorno al punto (x, y) a quel raggio e alla quota di adesso, verso +1 in senso
+    // orario, −1 antiorario. L'inclinazione viene dal raggio e dalla velocità, fino a sau_rollio_max: troppo stretto per la
+    // velocità, si vola il cerchio più stretto possibile. La cloche scollega, come negli altri modi
+    void sau_circuito(double x, double y, double raggio, int verso);
+    struct Circuito {
+        double x = 0.0, y = 0.0, raggio = 0.0;
+        int verso = 1;
+    };
+    const Circuito& circuito() const { return circuito_; }
+    void circuito_raggio(double r) { circuito_.raggio = r; }
+    void circuito_verso(int v) { circuito_.verso = v; }
 
     const StatoVolo& stato() const { return s_; }
     // Angoli di Eulero in gradi (prua 0–360 dal nord in senso orario, beccheggio, rollio con l'ala destra in basso)
@@ -143,6 +155,7 @@ private:
     bool limite_alfa_ = false, limite_g_ = false;
     ModoSau sau_ = ModoSau::spento;
     double sau_quota_ = 0.0;
+    Circuito circuito_;
     double manetta_equilibrio_ = 0.7;
 };
 

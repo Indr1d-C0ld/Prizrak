@@ -51,6 +51,9 @@ struct ComandiBanco {
     bool mfd_attivo = false;      // passa all'altro MFD
     bool ingrandisci = false;     // l'MFD attivo al livello d'ingrandimento successivo
     bool indietro = false;        // torna indietro di un livello d'ingrandimento
+    // computer di bordo (nodo 9)
+    bool circuito = false;        // circuitazione accesa o spenta
+    bool togli_punto = false;     // toglie il punto di rotta scelto
     // dal nastro del replay (nodo 8): il comando di brandeggio già quantizzato, che sostituisce `brandeggio`, così un
     // volo si rivede uguale con qualunque dispositivo e regolazione (concept 02 §4.5)
     std::optional<ComandoBrandeggio> brandeggio_finale;
@@ -63,6 +66,14 @@ struct ComandiBanco {
 struct Diagnostica {
     std::vector<std::string> righe;
     double fps = 0.0;
+};
+
+// Un punto del piano di volo (nodo 9): l'id resta lo stesso se il punto si sposta o se la rotta cambia attorno a lui
+struct PuntoPiano {
+    std::string nome;
+    double x = 0, y = 0;
+    double tempo_s = -1.0;   // tempo previsto dalla partenza; negativo: nessuno
+    int id = 0;
 };
 
 // Dov'è il puntatore e da quanto è fermo, per gli aiuti. Non è un comando: non passa dalla simulazione e non va sul nastro

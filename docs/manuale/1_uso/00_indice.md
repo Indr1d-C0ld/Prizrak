@@ -13,7 +13,7 @@
 | 9 | [Le armi](09_armi.md) | Baie, laser, KAB-500L, indice di sgancio, danni a una batteria, effetti; poi bombe libere, missili aria-superficie e aria-aria, cannone, contromisure, carico | dossier 03, 16, 17, concept 02 | in parte (nodo 5: KAB-500L) |
 | 10 | Il nemico | Come vede e reagisce la difesa aerea NATO, punti deboli | dossier 04, 05 | da scrivere |
 | 11 | Meteo, notte e Luna | Nubi, scie, crossover termico, luce | dossier 07 | da scrivere |
-| 12 | [Missioni](12_missioni.md) | Briefing, rotta, obiettivi, fine, debriefing, esito e voto; poi livelli di tensione, pianificatore, regole d'ingaggio | dossier 05, 08 §4.9, visione §10, tavole 7 e 11 | in parte (nodo 6: «Porta aperta») |
+| 12 | [Missioni](12_missioni.md) | Briefing, rotta che si cambia, obiettivi, fine, debriefing, esito e voto; poi livelli di tensione, pianificatore, regole d'ingaggio | dossier 05, 08 §4.9, visione §10, tavole 7 e 11 | in parte (nodi 6 e 9: «Porta aperta», piano di volo) |
 | 13 | Carriera e statistiche | Gradi, classi, decorazioni, achievement, statistiche | dossier 05 | da scrivere |
 | 14 | Editor, seme e scambio | Editor a strati, missioni rapide, codice missione e partita, pacchetti | visione §10.8 | da scrivere |
 | 15 | [Il replay](15_replay.md) | Vista divina con fasci, bolle di scoperta e lobi della firma, linea temporale, velocità e salti, cockpit nel replay, riprendere da un istante, fedeltà del nastro; poi camera libera, segnalibri, statistiche | visione §5.4 e §10.4, concept 02 §4.5 | in parte (nodo 8) |

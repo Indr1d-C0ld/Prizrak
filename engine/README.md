@@ -19,10 +19,10 @@ Stato al 3/11/2026: **nodo 7**. Ci sono:
 |---|---|---|---|
 | nucleo | `nucleo/` | orologio a passo fisso (1/60 s), generatore casuale deterministico, brandeggio della torretta da tutte le sorgenti (concept 02 §4.5), meccanica della torretta (limiti, velocità, accelerazione, campi), terreno (griglia di quote e classi del suolo, file di `tools/terreno`, o procedurale), **modello di volo** (`volo.hpp`), radar (`radar.hpp`), **armi** (`armi.hpp`) | toml++ |
 | grafica | `grafica/` | tela 640×480 a 256 colori indicizzati, palette e colormap della guida di stile, caratteri FNT2, istantanee BMP, camera prospettica, **resa del terreno**, modelli a facce piatte, **effetti** (fuoco, fumo, scie), **cockpit** | nucleo |
-| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
+| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (92): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (101): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -155,9 +155,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
   piano (concept 02 §2): copre i lati anche sotto l'aereo, senza il salto da avanti a dietro.
 - **Pilota di prova** (`app/pilota_prova.hpp`): segue la rotta a quota sul terreno e fa la corsa d'attacco con la
   cabrata; dopo lo sgancio sale a 45° per tenere la macchia. Lo usano le istantanee e le prove, non il gioco.
-- **Limite trovato:** la sequenza del concept 02 §5 (virata di 150° e laser in coda da bassi) chiede alla torretta più
-  dei −160° del brandeggio, e sorvolando il bersaglio la linea di mira gira più dei 15°/s del servo (manuale, cap. 9
-  §9.5.1).
+- **Tattica:** la sequenza del concept 02 §5 prevedeva virata di 150° e laser in coda da bassi, oltre i −160° reali del brandeggio. Scelta del 4/11/2026: i limiti restano, dopo lo sgancio si sale verso il bersaglio (manuale, cap. 9 §9.5).
 
 ### Il replay (nodo 8)
 
@@ -179,13 +177,27 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Il computer di bordo (nodo 9, 0.9.0)
+
+- **Piano di volo** (`app/volo_rotta.cpp`, `PuntoPiano` in `scena.hpp`): la rotta di `VoloProva` si cambia con `clic_piano` (su un punto lo sceglie, altrove sposta il
+  punto scelto o ne mette uno nuovo sul tratto più vicino), `inserisci_col_tasto`, `togli_punto`, `diretto_al_selezionato`. B, l'ultimo punto e i punti passati non si
+  toccano; i tempi si rifanno da lì in poi alla velocità media del piano; al massimo 24 punti. Ogni punto ha un `id` stabile, e `Missione` ricorda i passaggi per id.
+- **Sul nastro:** in volo si passa solo da clic e tasti, già sul nastro; il piano del briefing va nell'intestazione (formato `PRZRPLY2`). L'impronta conta rotta e prossimo
+  punto: un piano alterato si denuncia. Dall'Invio si riparte puliti: quel che si fa sul tavolo non resta nel registro del volo.
+- **Pagina PIAN:** la carta del tragitto (griglia `PIANO_W`×`PIANO_H`, riscalata con la rotta, `griglia_piano`), o l'elenco col secondo PIAN. Le sigle in basso dipendono dalla
+  pagina (`tasti_mfd`), e stanno anche sul pulsante.
+- **Circuitazione** (`ModoSau::circuito` in `nucleo/volo`): rotta voluta sulla tangente, piegata di `atan(1,5·(d−r)/r)` fuori raggio; inclinazione di virata coordinata più
+  `k_rotta` per l'errore di rotta, fino a `rollio_max` (`[sau]` di `comandi_volo.toml`); il raggio non scende sotto quello volabile a 0,9 del limite. Quota come `SAU QUOTA`.
+  Misurato da 2500 m sul terreno, a 6 km di raggio: 4 minuti entro ±5%, quota entro pochi metri, inclinazione 40°.
+- **Limite trovato:** in circuitazione il punto sta lungo l'ala interna, a circa 70° di lato: oltre i ±35° di azimut la torretta lo perde. I limiti restano quelli reali della Kaira (scelta del 4/11/2026); una prova lo fissa.
+
 ### Aiuti e torretta (0.8.4)
 
 - **Aiuti** (`Scena::puntatore`, `VoloProva::aiuto`): col puntatore fermo su un tasto d'MFD per mezzo secondo, un cartellino dice che cosa fa e come
   si preme. Il puntatore non è un comando: non passa dalla simulazione e non va sul nastro. `tasto_sotto` è lo stesso controllo del clic, anche nella
   finestra a 2× e a pieno schermo. `--puntatore x,y` lo mostra nelle istantanee.
-- **Torretta** (`VoloProva::guarda_avanti`): appena uscita, e con SERV o `A`, resta sull'asse della fusoliera (azimut 0, elevazione 0, il massimo in alto del
-  brandeggio) senza agganciare il terreno; il primo comando le lascia il passo. L'impronta del pilota di prova non cambia, perché punta il bersaglio subito.
+- **Torretta** (`VoloProva::guarda_avanti`): appena uscita, e con SERV o `A`, resta avanti e 20° in basso rispetto alla fusoliera (`LimitiTorretta::el_riposo`, scelta di gioco, dentro la zona coperta dalle
+  baie aperte) senza agganciare il terreno; il primo comando le lascia il passo. 
 - **Documento dei tasti:** `docs/manuale/1_uso/A_tasti.md`; una prova fallisce se un tasto del file comandi non è lì.
 
 ### Le versioni
