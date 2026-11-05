@@ -58,7 +58,7 @@ inline std::array<double, 3> verso_torretta(double az, double el) {
 }
 
 struct Annotazione {
-    enum class Genere { croce, cerchio, triangolo, tratto };
+    enum class Genere { croce, cerchio, triangolo, tratto, punto };   // punto: segnato in volo
     Genere genere = Genere::croce;
     double x = 0, y = 0, x2 = 0, y2 = 0;   // il tratto ha due capi
     int numero = 0;
@@ -95,6 +95,9 @@ public:
     // La torretta stabilizzata su un punto del mondo (asservimento a un bersaglio noto)
     void punta_torretta_su(double x, double y, double z) {
         punto_ = std::array<double, 3>{x, y, z};
+        insegue_ = Insegue::punto;
+        oggetto_.reset();
+        banco_fermo_ = true;
         comandava_ = stabilizzata_ = guarda_avanti_ = false;
         asservito_.reset();
         consenso_.valido = false;
@@ -227,12 +230,20 @@ public:
         std::string nome, uso, conf;
         Luogo::Tipo tipo = Luogo::Tipo::sam;
         double x = 0, y = 0, z = 0, err_x = 0, err_y = 0, dimensione_m = 0, raggio_m = 0;
+        bool segnato = false;   // messo dal pilota, sulla carta o in volo
     };
+    // L'inseguimento della torretta (concept 02 §3): area, che tiene il terreno; punto, che tiene un oggetto vero
+    enum class Insegue { nessuno, area, punto };
+    Insegue insegue() const { return punto_ ? insegue_ : Insegue::nessuno; }
+    bool in_memoria() const { return memoria_s_ > 0.0; }
+    bool in_deriva() const { return deriva_m_s_ > 0.0; }
+    bool oggetto_inseguito() const { return oggetto_.has_value(); }
+    void segna_punto();
     struct Identificazione {
         enum class Stato { nessuna, terreno, lontano, identificato } stato = Stato::nessuna;
         int voce = -1;
     };
-    enum FiltroLista { FILTRO_TUTTI, FILTRO_SAM, FILTRO_RADAR, FILTRO_BASI, FILTRO_AEROPORTI, FILTRO_CENTRALI, FILTRI_N };
+    enum FiltroLista { FILTRO_TUTTI, FILTRO_SAM, FILTRO_RADAR, FILTRO_BASI, FILTRO_AEROPORTI, FILTRO_CENTRALI, FILTRO_SEGNATI, FILTRI_N };
     const std::vector<VoceLista>& lista_bersagli() const;
     std::vector<int> vista_lista() const;                                    // col filtro di adesso, dal più vicino
     int bersaglio_scelto() const { return bersaglio_scelto_; }
@@ -264,7 +275,7 @@ public:
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
     enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU };
-    enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS };
+    enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO };
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
     void scegli_pagina(int mfd, int pagina) { pagina_[mfd] = pagina; }
@@ -517,6 +528,22 @@ private:
     int bersaglio_scelto_ = -1, filtro_lista_ = FILTRO_TUTTI;
     std::optional<std::array<double, 3>> asservito_;   // dove la lista dice che sta il bersaglio: la torretta ci guarda, ma non è un aggancio
     Identificazione identificazione_;
+    struct OggettoInseguito {
+        double x, y, z, dimensione_m;
+    };
+    Insegue insegue_ = Insegue::nessuno;
+    bool banco_fermo_ = false;   // puntata da fuori, dal pilota di prova o da una misura: niente memoria che scade
+    std::optional<OggettoInseguito> oggetto_;
+    double t_ultimo_agg_ = -1e9, memoria_s_ = 0.0, deriva_m_s_ = 0.0, deriva_rotta_ = 0.0;
+    void prova_punto();
+    void aggiorna_inseguimento(double dt);
+    void corregge_punto();
+    double contrasto_a(double x, double y, double dist) const;
+    double trama_a(double x, double y, double raggio) const;
+    double finestra_m(double dist) const;
+    std::vector<std::uint8_t> foto_pix_;   // la foto della voce scelta, già nella rampa ambra
+    int foto_voce_ = -2;
+    void pagina_foto();
     Tela hud_strato_;                                  // l'HUD si disegna qui, e poi sopra il mondo, con l'alone
     std::array<std::array<std::uint8_t, 256>, 2> alone_{};   // ogni colore mescolato col verde: accanto al tratto, in diagonale
     bool alone_pronto_ = false;

@@ -684,20 +684,23 @@ TEST_CASE("torretta: lasciata la mano resta ferma dove l'ho messa, volando; agga
     CHECK(v.torretta().el() < el - 0.5);
     REQUIRE(v.punto_guardato());
     CHECK(std::hypot((*v.punto_guardato())[0] - p[0], (*v.punto_guardato())[1] - p[1]) < 30.0);
-    // di nuovo INS: libera, ferma dove guarda
+    // due tocchi di INS: libera, ferma dove guarda
+    v.passo(ins, DT);
     v.passo(ins, DT);
     CHECK_FALSE(v.punto_stabilizzato());
     for (int i = 0; i < 30; ++i) v.passo({}, DT);
     const double el2 = v.torretta().el();
     for (int i = 0; i < 60 * 10; ++i) v.passo({}, DT);
     CHECK(v.torretta().el() == doctest::Approx(el2).epsilon(1e-6));
-    // col comando si sgancia anche
+    // agganciata il comando non la sgancia: corregge il punto, piano
     ComandiBanco ag;
     ag.aggancio = true;
     v.passo(ag, DT);
     REQUIRE(v.punto_stabilizzato());
-    v.passo(giu, DT);
-    CHECK_FALSE(v.punto_stabilizzato());
+    const auto prima = *v.punto_stabilizzato();
+    for (int i = 0; i < 30; ++i) v.passo(giu, DT);
+    REQUIRE(v.punto_stabilizzato());
+    CHECK(std::hypot((*v.punto_stabilizzato())[0] - prima[0], (*v.punto_stabilizzato())[1] - prima[1]) > 0.0);
 }
 
 TEST_CASE("carte: CART e PIAN si spostano coi tasti e col destro, e tornano al centro") {
@@ -833,26 +836,156 @@ TEST_CASE("targeting: la lista si filtra, VAI asserve con l'errore della lista, 
     CHECK(std::hypot((*g)[0] - (b.x + b.err_x), (*g)[1] - (b.y + b.err_y)) < 60.0);
     // asservita non c'è consenso: l'obiettivo vuole l'aggancio
     CHECK_FALSE(v.situazione_attacco().obiettivo);
-    // campo largo da 3 km: non basta per riconoscerlo
+    // l'area tiene il terreno e non dà nomi: senza correggere, niente identificazione
     ComandiBanco ag;
     ag.aggancio = true;
     v.passo(ag, DT);
     REQUIRE(v.punto_stabilizzato());
     CHECK_FALSE(v.torretta_asservita());
+    CHECK(v.insegue() == VoloProva::Insegue::area);
     for (int i = 0; i < 40; ++i) v.passo({}, DT);
-    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::lontano);
-    CHECK(v.testo_identificazione() == "NON IDENTIFICATO");
-    // al campo stretto sì, e lo dice; resta anche allargando
+    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::terreno);
+    CHECK(v.testo_identificazione() == "SOLO TERRENO");
+    v.disegna(t, 0.5, {});
+    // due tocchi: sganciata non resta niente
+    for (int i = 0; i < 40; ++i) v.passo({}, DT);
+    v.passo(ag, DT);
+    v.passo(ag, DT);
+    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::nessuna);
+    CHECK(v.testo_identificazione().empty());
+    CHECK_FALSE(v.punto_stabilizzato());
+}
+
+TEST_CASE("inseguimento: il punto vuole l'oggetto nella finestra, abbastanza grande e con contrasto; solo lui dà il nome") {
+    VoloProva v(DATI);
+    REQUIRE(v.difesa());
+    const Istanza* hpi = nullptr;
+    for (const auto& e : v.difesa()->elementi())
+        if (e.nome == "HPI della sezione A") hpi = &v.difesa()->istanze()[e.istanza];
+    REQUIRE(hpi);
+    const double x = hpi->x, y = hpi->y, z = hpi->z;
+    // verso il sito, 5 km prima, alti quanto basta
+    v.aereo_prova().inizia(x - 5000.0, y, z + 2000.0, 90.0, 200.0, 4650.0);
+    ComandiBanco fuori;
+    fuori.torretta = true;
+    v.passo(fuori, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    REQUIRE(v.torretta_fuori());
+    ComandiBanco ag;
+    ag.aggancio = true;
+    const auto tocco = [&] {
+        for (int i = 0; i < 40; ++i) v.passo({}, DT);
+        v.passo(ag, DT);
+    };
+    // lontano dall'oggetto: si resta in area, e lo dice
+    v.punta_torretta_su(x + 400.0, y + 400.0, z);
+    tocco();
+    CHECK(v.insegue() == VoloProva::Insegue::area);
+    tocco();
+    CHECK(v.insegue() == VoloProva::Insegue::area);
+    CHECK_FALSE(v.oggetto_inseguito());
+    CHECK(v.registro().back().testo.find("NIENTE") != std::string::npos);
+    // sull'oggetto ma al campo largo è troppo piccolo: da 5 km 8 m sono 3 righe su 400 a 16°
+    ComandiBanco largo;
+    largo.campo_largo = true;
+    v.passo(largo, DT);
+    v.passo(largo, DT);
+    v.punta_torretta_su(x, y, z);
+    tocco();
+    tocco();
+    CHECK(v.insegue() == VoloProva::Insegue::area);
+    CHECK(v.registro().back().testo.find("PICCOLO") != std::string::npos);
+    // al campo stretto il punto prende, sull'oggetto vero, e il nome viene
     ComandiBanco stretto;
     stretto.campo_stretto = true;
     v.passo(stretto, DT);
     v.passo(stretto, DT);
+    tocco();
+    REQUIRE(v.insegue() == VoloProva::Insegue::punto);
+    CHECK(v.oggetto_inseguito());
+    CHECK(std::hypot((*v.punto_stabilizzato())[0] - x, (*v.punto_stabilizzato())[1] - y) < 1.0);
+    CHECK(v.stato_torretta() == "PUNTO");
     for (int i = 0; i < 40; ++i) v.passo({}, DT);
-    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::identificato);
-    CHECK(v.testo_identificazione() == "Giessen Annerod");
+    CHECK(v.testo_identificazione() == "HPI della sezione A");
+    // un altro tocco torna in area e il nome se ne va
+    tocco();
+    CHECK(v.insegue() == VoloProva::Insegue::area);
+    CHECK_FALSE(v.oggetto_inseguito());
+    for (int i = 0; i < 40; ++i) v.passo({}, DT);
+    CHECK(v.testo_identificazione() == "SOLO TERRENO");
+    Tela t;
     v.disegna(t, 0.5, {});
-    // sganciata non resta niente
+}
+
+TEST_CASE("inseguimento: nascosta per più di 8 s la memoria finisce, e la torretta torna asservita") {
+    VoloProva v(DATI);
+    const auto& s = v.aereo().stato();
+    v.aereo_prova().inizia(s.x, s.y, s.z + 2000.0, 90.0, 220.0, 4650.0);
+    ComandiBanco fuori;
+    fuori.torretta = true;
+    v.passo(fuori, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    // agganciata avanti, a −20°; le baie coprono da 0 a −35°
+    for (int i = 0; i < 60; ++i) v.passo({}, DT);
+    ComandiBanco ag;
+    ag.aggancio = true;
     v.passo(ag, DT);
-    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::nessuna);
-    CHECK(v.testo_identificazione().empty());
+    REQUIRE(v.punto_stabilizzato());
+    ComandiBanco baie;
+    baie.baie = true;
+    v.passo(baie, DT);
+    for (int i = 0; i < 60 * 5 && !v.in_memoria(); ++i) v.passo({}, DT);
+    if (v.mascherata()) {
+        CHECK(v.in_memoria());
+        CHECK(v.stato_torretta() == "MASCHERATA");
+        bool finita = false;
+        for (int i = 0; i < 60 * 12 && !finita; ++i) {
+            v.passo({}, DT);
+            finita = !v.punto_stabilizzato();
+        }
+        CHECK(finita);
+        CHECK(v.torretta_asservita());
+    }
+}
+
+TEST_CASE("targeting: i punti segnati vanno nella lista e sulle carte; la foto c'è solo dei siti noti; PageDown e Insert scelgono e asservono") {
+    VoloProva v(DATI);
+    const auto& s = v.aereo().stato();
+    v.aereo_prova().inizia(s.x, s.y, s.z + 1500.0, 90.0, 220.0, 4650.0);
+    ComandiBanco fuori;
+    fuori.torretta = true;
+    v.passo(fuori, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    for (int i = 0; i < 60; ++i) v.passo({}, DT);
+    const std::size_t prima = v.lista_bersagli().size();
+    ComandiBanco segna;
+    segna.segna_punto = true;
+    v.passo(segna, DT);
+    REQUIRE(v.annotazioni().size() == 1);
+    CHECK(v.annotazioni()[0].genere == Annotazione::Genere::punto);
+    REQUIRE(v.lista_bersagli().size() == prima + 1);
+    CHECK(v.lista_bersagli().back().nome == "S1");
+    CHECK(v.lista_bersagli().back().segnato);
+    // il filtro SEGNATI ha solo lui, e gli altri filtri no
+    while (v.filtro_lista() != VoloProva::FILTRO_SEGNATI) v.cambia_filtro();
+    REQUIRE(v.vista_lista().size() == 1);
+    while (v.filtro_lista() != VoloProva::FILTRO_BASI) v.cambia_filtro();
+    for (const int i : v.vista_lista()) CHECK_FALSE(v.lista_bersagli()[static_cast<std::size_t>(i)].segnato);
+    // scegliere e asservire senza guardare giù
+    ComandiBanco dopo;
+    dopo.bersaglio = 1;
+    v.passo(dopo, DT);
+    CHECK(v.bersaglio_scelto() >= 0);
+    ComandiBanco vai;
+    vai.bersaglio_vai = true;
+    v.passo(vai, DT);
+    CHECK(v.torretta_asservita());
+    // la pagina FOTO, per una voce con sito noto e per una senza
+    Tela t;
+    v.scegli_pagina(1, VoloProva::FOTO);
+    v.disegna(t, 0.5, {});
+    while (v.filtro_lista() != VoloProva::FILTRO_SEGNATI) v.cambia_filtro();
+    v.scorri_lista(1);
+    v.disegna(t, 0.5, {});
+    CHECK(v.pagina_mfd(1) == VoloProva::FOTO);
 }

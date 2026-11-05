@@ -45,7 +45,10 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Keypad 1` | `brandeggio_giu_sinistra` | diagonale |
 | `Keypad 3` | `brandeggio_giu_destra` | diagonale |
 | `Left Shift`, `Right Shift`, `Keypad 0` | `lento` | tenuto: la mira va a un quarto della velocità |
-| `Keypad 5` | `aggancio` | aggancia la torretta al punto del terreno che guarda; di nuovo: la lascia libera, ferma dov'è |
+| `Keypad 5` | `aggancio` | inseguimento: il primo tocco area, il secondo punto, il terzo torna in area; due tocchi in fretta la lasciano libera, ferma dov'è |
+| `PageDown`, `PageUp` | `bersaglio_dopo`, `bersaglio_prima` | scorre la lista dei bersagli, senza guardare giù |
+| `Insert` | `bersaglio_vai` | asserve la torretta allo scelto |
+| `N` | `segna_punto` | segna dove guarda la torretta: sulle carte e nella lista |
 | `Keypad /` | `canale` | non fa ancora niente |
 | `Keypad *`, `K` | `scatto` | non fa ancora niente |
 
@@ -71,7 +74,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `F9` | `vista_console_destra` | console destra |
 | `[` | `vista_fianco_sinistro` | vista fissa a sinistra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `è` |
 | `]` | `vista_fianco_destro` | vista fissa a destra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `+` |
-| `F4` | `vista_divina` | in volo: aggancia e sgancia la torretta, come `Keypad 5`; nel replay: vista divina |
+| `F4` | `vista_divina` | in volo: l'inseguimento della torretta, come `Keypad 5`; nel replay: vista divina |
 | `F11` | `vista_banco` | banco di prova della torretta; un tasto di vista torna alla missione |
 | `F10` | `uscita_schermo` | uscita nitida a multipli interi o sharp bilinear |
 | `F12` | `istantanea` | salva l'immagine in `istantanee/` |
@@ -131,8 +134,9 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 
 | Pagina | `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | BER: la lista dei bersagli | INS: aggancia o sgancia | STAT: pagina STAT | PAG: pagina dopo |
-| **BERS** | FIL: il tipo | SU | GIU | VAI: asserve la torretta allo scelto | TV: pagina TV | ANN: nessuno scelto | | | | PAG: pagina TV |
+| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | BER: la lista dei bersagli | INS: area, punto; due tocchi la sganciano | STAT: pagina STAT | PAG: pagina dopo |
+| **BERS** | FIL: il tipo | SU | GIU | VAI: asserve la torretta allo scelto | TV: pagina TV | ANN: nessuno scelto | FOT: foto dello scelto | SEG: segna dove guarda | | PAG: pagina TV |
+| **FOTO** | | SU | GIU | VAI: asserve | BER: la lista | | | | | PAG: pagina TV |
 | **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |

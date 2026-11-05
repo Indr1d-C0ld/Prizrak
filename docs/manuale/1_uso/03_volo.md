@@ -161,7 +161,7 @@ Ha due modi, scritti in alto a sinistra, che decide il sistema d'arma: **NAV**, 
 | **D 4,33** | distanza dall'obiettivo in km, in linea d'aria |
 | **T 00:52** | tempo per sorvolarlo a questa velocità; **--:--** se non vi state avvicinando |
 | **A+12 E−35** | azimut ed elevazione della torretta. I limiti sono ±35° e 0…−160°: da qui si vede quanto manca a perderlo |
-| **STAB** | agganciata al punto, col quadrato e quattro tacche chiare. **ASSERV**: guarda dove dice la lista, non è un aggancio (capitolo 7, §7.3.1). **LIBERA**: ferma dove l'avete messa, senza punto. **LIMITE**: è arrivata al limite e non lo tiene più. **MASCHERATA**: le baie aperte coprono la linea di mira. Gli ultimi due spengono la macchia dove serve, e vale la pena accorgersene senza guardare giù |
+| **AREA**, **PUNTO** | inseguendo il terreno o un oggetto, col quadrato e quattro tacche chiare (capitolo 7, §7.3.2). **DERIVA**: l'area scivola su un terreno uniforme. **MEMORIA**: vista persa, tiene a memoria per 8 s. **ASSERV**: guarda dove dice la lista, non è un aggancio (capitolo 7, §7.3.1). **LIBERA**: ferma dove l'avete messa, senza punto. **LIMITE**: è arrivata al limite e non lo tiene più. **MASCHERATA**: le baie aperte coprono la linea di mira. Gli ultimi due spengono la macchia dove serve, e vale la pena accorgersene senza guardare giù |
 
 Le unità sono quelle sovietiche: km/h e metri. L'incidenza non è più sull'HUD: la mostrano i limitatori (ANGOLO
 CRITICO) e, più avanti, la pagina di volo.

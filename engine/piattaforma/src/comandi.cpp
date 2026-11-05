@@ -30,6 +30,7 @@ constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI
     "vista_divina",
     "togli_punto",
     "pagina_stato",
+    "bersaglio_dopo", "bersaglio_prima", "bersaglio_vai", "segna_punto",
     "mfd_tasto_1", "mfd_tasto_2", "mfd_tasto_3", "mfd_tasto_4", "mfd_tasto_5",
     "mfd_tasto_6", "mfd_tasto_7", "mfd_tasto_8", "mfd_tasto_9", "mfd_tasto_10"};
 
@@ -91,7 +92,8 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_KP_4, Azione::brandeggio_sinistra}, {SDL_SCANCODE_KP_6, Azione::brandeggio_destra},
         {SDL_SCANCODE_KP_7, Azione::brandeggio_su_sinistra}, {SDL_SCANCODE_KP_9, Azione::brandeggio_su_destra},
         {SDL_SCANCODE_KP_1, Azione::brandeggio_giu_sinistra}, {SDL_SCANCODE_KP_3, Azione::brandeggio_giu_destra},
-        {SDL_SCANCODE_KP_5, Azione::aggancio}, {SDL_SCANCODE_KP_0, Azione::lento},
+        {SDL_SCANCODE_KP_5, Azione::aggancio}, {SDL_SCANCODE_PAGEDOWN, Azione::bersaglio_dopo}, {SDL_SCANCODE_PAGEUP, Azione::bersaglio_prima},
+        {SDL_SCANCODE_INSERT, Azione::bersaglio_vai}, {SDL_SCANCODE_N, Azione::segna_punto}, {SDL_SCANCODE_KP_0, Azione::lento},
         {SDL_SCANCODE_KP_PERIOD, Azione::asservire}, {SDL_SCANCODE_KP_ENTER, Azione::laser},
         {SDL_SCANCODE_KP_PLUS, Azione::campo_stretto}, {SDL_SCANCODE_KP_MINUS, Azione::campo_largo},
         {SDL_SCANCODE_KP_DIVIDE, Azione::canale}, {SDL_SCANCODE_KP_MULTIPLY, Azione::scatto},

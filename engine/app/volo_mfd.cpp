@@ -168,7 +168,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         return;
     }
     if (tasto == 9) {   // PAG, in ogni pagina
-        pagina_[1] = pagina_[1] == BERS ? TV : (pagina_[1] + 1) % PAGINE_D;
+        pagina_[1] = pagina_[1] >= BERS ? TV : (pagina_[1] + 1) % PAGINE_D;
         return;
     }
     switch (pagina_[1]) {
@@ -189,6 +189,14 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 3) asservi_a_scelto();
             if (tasto == 4) pagina_[1] = TV;
             if (tasto == 5) bersaglio_scelto_ = -1;
+            if (tasto == 6) pagina_[1] = FOTO;
+            if (tasto == 7) c.segna_punto = true;
+            break;
+        case FOTO:
+            if (tasto == 1) scorri_lista(-1);
+            if (tasto == 2) scorri_lista(1);
+            if (tasto == 3) asservi_a_scelto();
+            if (tasto == 4) pagina_[1] = BERS;
             break;
         case STAT:
             if (tasto == 0 || tasto == 1) sistemi_.interruttore_motore(tasto, aereo_);
@@ -429,6 +437,13 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 3) cosa = "ASSERVE LA TORRETTA A DOVE LA LISTA DICE CHE STA: CON ERRORE, VA CORRETTA A VISTA E AGGANCIATA";
                 else if (tasto == 4) cosa = "TORNA ALLA PAGINA TV";
                 else if (tasto == 5) cosa = "NESSUN BERSAGLIO SCELTO";
+                else if (tasto == 6) cosa = "LA FOTO D'ARCHIVIO DELLO SCELTO";
+                else if (tasto == 7) cosa = "SEGNA DOVE GUARDA LA TORRETTA: VA SULLE CARTE E NELLA LISTA";
+                break;
+            case FOTO:
+                if (tasto == 1 || tasto == 2) cosa = "SCORRE LA LISTA, DAL PIÙ VICINO";
+                else if (tasto == 3) cosa = "ASSERVE LA TORRETTA A DOVE LA LISTA DICE CHE STA";
+                else if (tasto == 4) cosa = "TORNA ALLA LISTA";
                 break;
             case REG:
                 if (tasto == 0) cosa = "FA PARTIRE O FERMA IL NASTRO DA 20 MINUTI";
@@ -595,6 +610,14 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[3] = {"VAI", bersaglio_scelto_ >= 0 ? 1 : 0, "ASSERVE"};
             e[4] = {"TV", 1, ""};
             e[5] = {"ANN", bersaglio_scelto_ >= 0 ? 1 : 0, "ANNULLA"};
+            e[6] = {"FOT", bersaglio_scelto_ >= 0 ? 1 : 0, "FOTO"};
+            e[7] = {"SEG", torretta_fuori() ? 1 : 0, "SEGNA"};
+            break;
+        case FOTO:
+            e[1] = {"SU", 1, ""};
+            e[2] = {"GIU", 1, ""};
+            e[3] = {"VAI", bersaglio_scelto_ >= 0 ? 1 : 0, "ASSERVE"};
+            e[4] = {"BER", 1, ""};
             break;
         case REG:
             e[0] = {"REG", nastro_acceso_ ? 2 : 1, ""};
@@ -1217,6 +1240,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         else if (pagina_[1] == LASER) pagina_laser();
         else if (pagina_[1] == REG) pagina_reg();
         else if (pagina_[1] == BERS) pagina_bersagli();
+        else if (pagina_[1] == FOTO) pagina_foto();
         else if (stat_sagoma_) pagina_danni();
         else pagina_stato(a);
     }

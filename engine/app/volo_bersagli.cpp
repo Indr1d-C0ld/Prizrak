@@ -14,6 +14,8 @@ namespace prizrak {
 namespace {
 // l'errore della lista, per confidenza della voce: STIME
 double errore_m(const std::string& conf) { return conf == "A" ? 30.0 : conf == "M" ? 150.0 : 500.0; }
+constexpr double G = std::numbers::pi / 180.0;
+constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 constexpr double CARRO_M = 2.5, CARRO_RICONOSCIUTO_M = 6000.0, VISIBILITA_MAX_M = 45000.0;
 struct Taglia {
     double dimensione_m, raggio_m;   // che cosa vede la TV, e entro dove l'aggancio vale per quella voce: STIME
@@ -55,6 +57,14 @@ const std::vector<VoloProva::VoceLista>& VoloProva::lista_bersagli() const {
                 }
         for (const Luogo& l : luoghi_->tutti())
             if (l.tipo != Luogo::Tipo::citta) aggiungi(l.nome, l.uso.empty() ? l.combustibile : l.uso, l.tipo, l.x, l.y, terreno_.quota(l.x, l.y), l.conf, taglia(l.tipo));
+        // i punti del pilota, senza errore: li ha messi lui
+        for (const Annotazione& an : annotazioni_)
+            if (an.genere != Annotazione::Genere::tratto) {
+                VoceLista v;
+                v.nome = "S" + std::to_string(an.numero), v.uso = "segnato dal pilota", v.tipo = Luogo::Tipo::base, v.conf = "A", v.segnato = true;
+                v.x = an.x, v.y = an.y, v.z = terreno_.quota(an.x, an.y), v.dimensione_m = 4.0, v.raggio_m = 40.0;
+                lista_.push_back(std::move(v));
+            }
     }
     return lista_;
 }
@@ -65,9 +75,11 @@ std::vector<int> VoloProva::vista_lista() const {
     std::vector<int> v;
     for (int i = 0; i < static_cast<int>(lista.size()); ++i) {
         const auto t = lista[static_cast<std::size_t>(i)].tipo;
-        const bool passa = filtro_lista_ == FILTRO_TUTTI || (filtro_lista_ == FILTRO_SAM && t == Luogo::Tipo::sam) || (filtro_lista_ == FILTRO_RADAR && t == Luogo::Tipo::radar) ||
-                           (filtro_lista_ == FILTRO_BASI && t == Luogo::Tipo::base) || (filtro_lista_ == FILTRO_AEROPORTI && t == Luogo::Tipo::aeroporto) ||
-                           (filtro_lista_ == FILTRO_CENTRALI && t == Luogo::Tipo::centrale);
+        const bool segnato = lista[static_cast<std::size_t>(i)].segnato;
+        const bool passa = filtro_lista_ == FILTRO_TUTTI || (filtro_lista_ == FILTRO_SEGNATI && segnato) ||
+                           (!segnato && ((filtro_lista_ == FILTRO_SAM && t == Luogo::Tipo::sam) || (filtro_lista_ == FILTRO_RADAR && t == Luogo::Tipo::radar) ||
+                                         (filtro_lista_ == FILTRO_BASI && t == Luogo::Tipo::base) || (filtro_lista_ == FILTRO_AEROPORTI && t == Luogo::Tipo::aeroporto) ||
+                                         (filtro_lista_ == FILTRO_CENTRALI && t == Luogo::Tipo::centrale)));
         if (passa) v.push_back(i);
     }
     const auto d = [&](int i) {
@@ -109,19 +121,21 @@ void VoloProva::asservi_a_scelto() {
 }
 
 void VoloProva::aggiorna_identificazione() {
-    if (!punto_) {
+    // solo il punto dà un nome: l'area tiene il terreno e di che cosa ci sia sopra non sa niente. Così chi non ha trovato l'oggetto non ha il nome
+    if (!punto_ || insegue_ != Insegue::punto || !oggetto_) {
         identificazione_ = Identificazione{};
+        if (punto_ && insegue_ == Insegue::area) identificazione_.stato = Identificazione::Stato::terreno;
         return;
     }
     if (identificazione_.stato == Identificazione::Stato::identificato) return;   // quel che si è visto, si è visto
     const auto& s = aereo_.stato();
-    const auto& p = *punto_;
     const auto& lista = lista_bersagli();
     int chi = -1;
     double meglio = 1e18;
     for (int i = 0; i < static_cast<int>(lista.size()); ++i) {
         const auto& b = lista[static_cast<std::size_t>(i)];
-        const double d = std::hypot(b.x - p[0], b.y - p[1]);
+        if (b.segnato) continue;
+        const double d = std::hypot(b.x - oggetto_->x, b.y - oggetto_->y);
         // il più piccolo che ci sta, non il più vicino in assoluto: un HPI sta dentro un aeroporto
         if (d <= b.raggio_m && b.raggio_m < meglio) {
             meglio = b.raggio_m;
@@ -134,7 +148,7 @@ void VoloProva::aggiorna_identificazione() {
         return;
     }
     const auto& b = lista[static_cast<std::size_t>(chi)];
-    const double dist = std::sqrt((s.x - p[0]) * (s.x - p[0]) + (s.y - p[1]) * (s.y - p[1]) + (s.z - p[2]) * (s.z - p[2]));
+    const double dist = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
     const double portata = std::min(CARRO_RICONOSCIUTO_M * b.dimensione_m / CARRO_M / torretta_.campo_deg(), VISIBILITA_MAX_M);
     identificazione_.voce = chi;
     if (dist > portata || mascherata()) {
@@ -147,11 +161,169 @@ void VoloProva::aggiorna_identificazione() {
     annota(nome);
 }
 
+// STIME, da dossier 02 §1.2 per il solo contrasto minimo 0,2: la finestra è un decimo del campo, l'oggetto vuole 6 righe su 400 per essere tenuto, gli 8 s di memoria sono del concept 02 §3
+namespace {
+constexpr double CONTRASTO_MIN = 0.2, CONTRASTO_PERSO = 0.14, RIGHE_TV = 400.0, RIGHE_MIN = 6.0, MEMORIA_S = 8.0, TRAMA_MIN = 0.1, DERIVA_RAD_S = 5e-4;
+}
+
+double VoloProva::finestra_m(double dist) const { return 0.1 * dist * torretta_.campo_deg() * G; }
+
+double VoloProva::contrasto_a(double x, double y, double dist) const {
+    // il contrasto dell'oggetto sul suo sfondo (STIMA) e quel che ne lascia la foschia, secondo Koschmieder (concept 02 §6)
+    const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
+    const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
+    double c0 = 0.5;
+    switch (terreno_.suolo_cella(c, r)) {
+        case Suolo::prati: c0 = 0.6; break;
+        case Suolo::latifoglie: c0 = 0.3; break;
+        case Suolo::conifere: c0 = 0.25; break;
+        case Suolo::abitato: case Suolo::industria: c0 = 0.25; break;
+        case Suolo::acqua: c0 = 0.7; break;
+        case Suolo::roccia: c0 = 0.4; break;
+        default: break;
+    }
+    return c0 * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
+}
+
+double VoloProva::trama_a(double x, double y, double raggio) const {
+    // quanto è vario il terreno: la correlazione vuole qualcosa da tenere. 0 un prato piatto, 1 molto vario
+    const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
+    int conta[8] = {};
+    double qmin = 1e9, qmax = -1e9;
+    for (int j = -2; j <= 2; ++j)
+        for (int i = -2; i <= 2; ++i) {
+            const double px = x + i * raggio / 2.0, py = y + j * raggio / 2.0;
+            const int c = std::clamp(static_cast<int>((px - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - py) / lato), 0, terreno_.righe() - 1);
+            ++conta[std::clamp(static_cast<int>(terreno_.suolo_cella(c, r)), 0, 7)];
+            const double q = terreno_.quota(px, py);
+            qmin = std::min(qmin, q), qmax = std::max(qmax, q);
+        }
+    const int dominante = *std::max_element(conta, conta + 8);
+    return (1.0 - dominante / 25.0) + std::clamp((qmax - qmin) / std::max(raggio, 1.0), 0.0, 1.0);
+}
+
+void VoloProva::prova_punto() {
+    if (!punto_) return;
+    const auto& s = aereo_.stato();
+    const auto& p = *punto_;
+    const double dist = std::sqrt((s.x - p[0]) * (s.x - p[0]) + (s.y - p[1]) * (s.y - p[1]) + (s.z - p[2]) * (s.z - p[2]));
+    const double finestra = finestra_m(dist);
+    // l'oggetto vero più vicino, dentro la finestra: niente lista, qui si guarda l'immagine
+    double meglio = 1e18, ox = 0, oy = 0, oz = 0, dim = 0;
+    const auto guarda = [&](const std::vector<Istanza>& istanze) {
+        for (const Istanza& i : istanze) {
+            const double d = std::hypot(i.x - p[0], i.y - p[1]);
+            if (d >= finestra || d >= meglio || !i.modello || i.modello->nome.find("pista") != std::string::npos) continue;
+            float rmax = 0.0f;
+            for (std::size_t k = 0; k + 2 < i.modello->vertici.size(); k += 3) rmax = std::max(rmax, std::hypot(i.modello->vertici[k], i.modello->vertici[k + 1]));
+            meglio = d, ox = i.x, oy = i.y, oz = i.z, dim = 2.0 * rmax;
+        }
+    };
+    if (difesa_) guarda(difesa_->istanze());
+    guarda(luoghi_->istanze());
+    if (meglio >= 1e18) {
+        annota("PUNTO: NIENTE NELLA FINESTRA");
+        return;
+    }
+    if (dim / (dist * torretta_.campo_deg() * G) * RIGHE_TV < RIGHE_MIN) {
+        annota("PUNTO: TROPPO PICCOLO, STRINGI IL CAMPO");
+        return;
+    }
+    if (contrasto_a(ox, oy, dist) < CONTRASTO_MIN) {
+        annota("PUNTO: CONTRASTO BASSO");
+        return;
+    }
+    punto_ = {ox, oy, oz};
+    oggetto_ = OggettoInseguito{ox, oy, oz, dim};
+    insegue_ = Insegue::punto;
+    deriva_m_s_ = 0.0;
+    annota("INSEGUIMENTO PUNTO");
+    aggiorna_identificazione();
+}
+
+void VoloProva::corregge_punto() {
+    if (!punto_) return;
+    const auto& s = aereo_.stato();
+    const auto nuovo = punto_a_terra({s.x, s.y, s.z - 2.0}, aereo_.verso_mondo(verso_torretta(torretta_.az_obiettivo(), torretta_.el_obiettivo())));
+    if (!nuovo) return;
+    if (insegue_ == Insegue::punto && oggetto_) {
+        // nella finestra si affina; uscendone l'oggetto si lascia, e si resta sul terreno
+        const double dist = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
+        if (std::hypot((*nuovo)[0] - oggetto_->x, (*nuovo)[1] - oggetto_->y) > finestra_m(dist)) {
+            insegue_ = Insegue::area;
+            oggetto_.reset();
+            identificazione_ = Identificazione{};
+            annota("INSEGUIMENTO AREA");
+        }
+    }
+    punto_ = nuovo;
+}
+
+void VoloProva::aggiorna_inseguimento(double dt) {
+    if (!punto_) {
+        memoria_s_ = deriva_m_s_ = 0.0;
+        return;
+    }
+    // vista persa, dalle baie o al limite del brandeggio: memoria, poi si torna dove l'inerziale crede che sia, da riagganciare
+    if (mascherata() || torretta_.al_limite()) {
+        memoria_s_ += dt;
+        if (memoria_s_ > MEMORIA_S && !banco_fermo_) {
+            asservito_ = punto_;
+            punto_.reset();
+            oggetto_.reset();
+            memoria_s_ = deriva_m_s_ = 0.0;
+            identificazione_ = Identificazione{};
+            annota("MEMORIA FINITA: RIAGGANCIA");
+        }
+        return;
+    }
+    memoria_s_ = 0.0;
+    const auto& s = aereo_.stato();
+    const double dist = std::sqrt((s.x - (*punto_)[0]) * (s.x - (*punto_)[0]) + (s.y - (*punto_)[1]) * (s.y - (*punto_)[1]) + (s.z - (*punto_)[2]) * (s.z - (*punto_)[2]));
+    // i controlli una volta al secondo: costano, e il mondo non cambia così in fretta
+    if (passi_ % 60 == 0) {
+        if (insegue_ == Insegue::punto && oggetto_ && contrasto_a(oggetto_->x, oggetto_->y, dist) < CONTRASTO_PERSO) {
+            insegue_ = Insegue::area;
+            oggetto_.reset();
+            identificazione_ = Identificazione{};
+            annota("PUNTO PERSO: CONTRASTO BASSO");
+        }
+        deriva_m_s_ = 0.0;
+        if (insegue_ == Insegue::area) {
+            const double trama = trama_a((*punto_)[0], (*punto_)[1], std::max(2.5 * finestra_m(dist), 2.0 * terreno_.lato()));
+            if (trama < TRAMA_MIN) deriva_m_s_ = (1.0 - trama / TRAMA_MIN) * DERIVA_RAD_S * dist;
+            // il verso cambia col punto, non da un passo all'altro: deterministico
+            deriva_rotta_ = std::fmod(std::abs((*punto_)[0] * 0.013 + (*punto_)[1] * 0.007), 2.0 * std::numbers::pi);
+        }
+    }
+    if (deriva_m_s_ > 0.0) {
+        (*punto_)[0] += std::sin(deriva_rotta_) * deriva_m_s_ * dt;
+        (*punto_)[1] += std::cos(deriva_rotta_) * deriva_m_s_ * dt;
+        (*punto_)[2] = terreno_.quota((*punto_)[0], (*punto_)[1]);
+    }
+}
+
+void VoloProva::segna_punto() {
+    const auto& s = aereo_.stato();
+    const auto dove = punto_ ? punto_ : torretta_fuori() ? punto_a_terra({s.x, s.y, s.z - 2.0}, aereo_.verso_mondo(verso_torretta(torretta_.az(), torretta_.el()))) : std::optional<std::array<double, 3>>{};
+    if (!dove) {
+        annota("SEGNA: LA LINEA DI MIRA NON TOCCA TERRA");
+        return;
+    }
+    Annotazione a;
+    a.genere = Annotazione::Genere::punto, a.x = (*dove)[0], a.y = (*dove)[1];
+    for (a.numero = 1; std::any_of(annotazioni_.begin(), annotazioni_.end(), [&](const Annotazione& q) { return q.numero == a.numero; }); ++a.numero) {
+    }
+    annotazioni_.push_back(a);
+    lista_pronta_ = false;
+    annota("SEGNATO S" + std::to_string(a.numero));
+}
+
 std::string VoloProva::testo_identificazione() const {
     switch (identificazione_.stato) {
         case Identificazione::Stato::identificato: return lista_bersagli()[static_cast<std::size_t>(identificazione_.voce)].nome;
         case Identificazione::Stato::lontano: return "NON IDENTIFICATO";
-        case Identificazione::Stato::terreno: return "SOLO TERRENO";
+        case Identificazione::Stato::terreno: return insegue() == Insegue::punto ? "SENZA NOME" : "SOLO TERRENO";
         default: return "";
     }
 }
@@ -159,7 +331,7 @@ std::string VoloProva::testo_identificazione() const {
 std::string VoloProva::stato_torretta() const {
     if (mascherata()) return "MASCHERATA";
     if (torretta_.al_limite()) return "LIMITE";
-    if (punto_) return "STAB";
+    if (punto_) return memoria_s_ > 0.0 ? "MEMORIA" : insegue_ == Insegue::punto ? "PUNTO" : deriva_m_s_ > 0.0 ? "DERIVA" : "AREA";
     if (asservito_) return "ASSERV";
     return "LIBERA";
 }
@@ -169,7 +341,7 @@ void VoloProva::pagina_bersagli() {
     const int C = blocco::AMBRA;
     const auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) { fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al); };
     t.riempi(static_cast<std::uint8_t>(C));
-    static const char* FILTRI[FILTRI_N] = {"TUTTI", "SAM", "RADAR", "BASI", "AEROPORTI", "CENTRALI"};
+    static const char* FILTRI[FILTRI_N] = {"TUTTI", "SAM", "RADAR", "BASI", "AEROPORTI", "CENTRALI", "SEGNATI"};
     const auto v = vista_lista();
     scrivi(4, 3, std::string("LISTA ") + FILTRI[filtro_lista_], 6);
     scrivi(124, 3, std::to_string(v.size()), 5, Allinea::destra);
@@ -192,8 +364,50 @@ void VoloProva::pagina_bersagli() {
         const auto& b = lista[static_cast<std::size_t>(bersaglio_scelto_)];
         t.linea_orizzontale(4, 123, 66, static_cast<std::uint8_t>(C + 3));
         scrivi(4, 69, "CONF " + b.conf, 5);
-        scrivi(124, 69, "ERR " + numero(std::hypot(b.err_x, b.err_y) >= 0.0 ? errore_m(b.conf) : 0.0, 0) + " M", 5, Allinea::destra);
+        scrivi(124, 69, b.segnato ? "TUO" : "ERR " + numero(std::hypot(b.err_x, b.err_y) >= 0.0 ? errore_m(b.conf) : 0.0, 0) + " M", 5, Allinea::destra);
     }
+}
+
+void VoloProva::pagina_foto() {
+    // la foto d'archivio della voce scelta: dall'alto e di sbieco, come quella del briefing, sul sito vero. Si fa una volta sola per voce
+    Tela& t = pagina_tela_;
+    const int C = blocco::AMBRA;
+    const auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) { fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al); };
+    t.riempi(static_cast<std::uint8_t>(C));
+    const auto& lista = lista_bersagli();
+    constexpr int W = 128, H = 66;
+    if (bersaglio_scelto_ < 0 || bersaglio_scelto_ >= static_cast<int>(lista.size())) {
+        scrivi(64, 48, "NESSUN BERSAGLIO", 5, Allinea::centro);
+        return;
+    }
+    const auto& b = lista[static_cast<std::size_t>(bersaglio_scelto_)];
+    // una foto c'è solo di ciò che ha un sito noto: di un reparto noto per la sua città, no
+    const auto vicino = [&](const std::vector<Istanza>& v) { return std::any_of(v.begin(), v.end(), [&](const Istanza& i) { return std::hypot(i.x - b.x, i.y - b.y) <= b.raggio_m; }); };
+    const bool c_e = vicino(luoghi_->istanze()) || (difesa_ && vicino(difesa_->istanze()));
+    if (!c_e || b.segnato) {
+        scrivi(64, 24, "NESSUNA FOTO", 5, Allinea::centro);
+        scrivi(64, 36, b.segnato ? "PUNTO TUO" : "SITO NON NOTO", 4, Allinea::centro);
+    } else {
+        if (foto_voce_ != bersaglio_scelto_) {
+            foto_voce_ = bersaglio_scelto_;
+            Tela foto;
+            const double alto = std::clamp(b.raggio_m * 3.0, 300.0, 3000.0), z = terreno_.quota(b.x, b.y);
+            fotografia(foto, {0, 0, W, H}, {b.x - 0.55 * alto, b.y - 0.65 * alto, z + alto}, {b.x, b.y, z}, 28.0);
+            foto_pix_.resize(static_cast<std::size_t>(W) * H);
+            for (int y = 0; y < H; ++y)
+                for (int x = 0; x < W; ++x) {
+                    const double q = std::clamp((luminanza_[foto.at(x, y)] - 0.08) / 0.85, 0.0, 1.0) * 7.0;
+                    int g = static_cast<int>(q);
+                    if ((q - g) * 16.0 > BAYER4[y & 3][x & 3]) ++g;
+                    foto_pix_[static_cast<std::size_t>(y) * W + x] = static_cast<std::uint8_t>(C + std::min(g, 7));
+                }
+        }
+        for (int y = 0; y < H; ++y) std::copy_n(foto_pix_.begin() + static_cast<std::ptrdiff_t>(y) * W, W, t.riga(y) + 0);
+    }
+    std::string nome = b.nome.substr(0, 20);
+    for (auto& ch : nome) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+    scrivi(2, 68, nome, 7);
+    scrivi(2, 78, "ARCHIVIO, CONF " + b.conf, 5);
 }
 
 }  // namespace prizrak

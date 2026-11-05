@@ -47,9 +47,41 @@ Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° 
 1. **Scegliere.** Sulla pagina TV, **BER** apre la lista, dal più vicino. **FIL** cambia il tipo, **SU** e **GIU** scorrono. Sull'HUD il bersaglio scelto è un rombo aperto, con nome e distanza in alto a destra e una tacca sul nastro della prua.
 2. **Asservire.** **VAI** manda la torretta dove la lista dice che sta, e scrive **ASSERV**. **La lista sbaglia:** fino a 30 m per le voci a confidenza A, 150 per le M, 500 per le B, stime, e di un bersaglio mobile può darsi che non ci sia più. Il brandeggio la riprende a mano.
 3. **Guardare, correggere, agganciare.** Sull'immagine trovate il bersaglio, ci portate il reticolo e agganciate. Asservita non è agganciata: niente obiettivo e niente consenso.
-4. **Identificare.** Agganciando, se il punto sta sul bersaglio, il computer lo conferma, se la TV è in grado di vederlo: sulla pagina e sull'HUD compaiono il nome, oppure **NON IDENTIFICATO** se è troppo lontano per quel campo, o **SOLO TERRENO** se sotto non c'è niente della lista. Una volta identificato resta, finché non sganciate.
+4. **Identificare.** Solo l'inseguimento di **punto** dà un nome (§7.3.2): sulla pagina e sull'HUD compaiono il nome, oppure **NON IDENTIFICATO** se è troppo lontano per quel campo, o **SENZA NOME** se l'oggetto non è nella lista. In area la scritta è **SOLO TERRENO**. Una volta identificato resta, finché non lasciate il punto.
 
-La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è 45 km, la foschia di oggi. Il controllo è sulla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Non conta il buio: il volo notturno è da fare.
+La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è 45 km, la foschia di oggi. Il nome viene dalla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Non conta il buio: il volo notturno è da fare.
+
+**La foto.** *Nodo 23.* **FOT**, sulla lista, mostra la foto d'archivio dello scelto, dall'alto e di sbieco, sul sito vero: è ciò con cui confrontare l'immagine per trovarlo. C'è solo dei siti di cui si conosce il posto; degli altri scrive NESSUNA FOTO.
+
+**Segnare un punto.** **SEG**, sulla lista, o `N` segnano dove guarda la torretta. Il punto si chiama S1, S2 e così via, sta sulle carte (`F3`, CART, PIAN), e nella lista, senza errore, col filtro SEGNATI. Anche i segni fatti con la matita del briefing ci finiscono.
+
+**Dall'HUD.** `PageDown` e `PageUp` scorrono la lista, `Insert` asserve la torretta: si fa senza guardare giù, se la torretta è fuori. Scelto un tipo con FIL, sull'HUD compare un rombetto sui sei più vicini di quel tipo entro 40 km, dove la lista dice che stanno. Con TUTTI non ci sono: sarebbero troppi.
+
+## 7.3.2 Area e punto
+
+*Nodo 23 del motore, versione 0.23.0.* L'aggancio ha due gradini, come sulla Kaira. I tasti sono gli stessi: `F4`, `Keypad 5`, INS, A sul gamepad.
+
+| Tocco | Che cosa fa | Sulla TV |
+|---|---|---|
+| Primo | **Area**: tiene il terreno, per correlazione | quadrato, AREA |
+| Secondo | **Punto**: prova a prendere un oggetto, per contrasto | rombo, PUNTO |
+| Dal punto, un altro | si torna in area | quadrato |
+| Due in fretta (mezzo secondo) | sgancia | LIBERA |
+
+**L'area** vuole terreno vario: su un prato piatto o sull'acqua non ha che cosa tenere e **va alla deriva**, e la pagina scrive DERIVA. Non sa che cosa guarda, e non dà nomi.
+
+**Il punto** vuole tre cose, e se ne manca una resta in area e l'Ekran dice quale:
+- **un oggetto vero nella finestra**, un decimo del campo: PUNTO: NIENTE NELLA FINESTRA. Da 5 km al campo stretto sono 9 m: l'errore della lista va corretto prima;
+- **abbastanza grande:** almeno 6 righe su 400: PUNTO: TROPPO PICCOLO, STRINGI IL CAMPO;
+- **contrasto ≥ 0,2** (dossier 02), che cala con la distanza per la foschia: PUNTO: CONTRASTO BASSO. Con la foschia di 45 km di oggi arriva a 13 km su un prato, 10 km su un campo, 5 km su un bosco di latifoglie, 2,5 km su conifere o in un abitato: stime, dal suolo sotto l'oggetto.
+
+Preso il punto, la linea di mira sta sull'oggetto, non su dove l'avevate messa: è il modo per mettere la bomba sul bersaglio. Se il contrasto scende sotto 0,14 lo si perde e si torna in area.
+
+**Correggere.** Inseguendo, il brandeggio corregge il punto, a un quarto della velocità. Uscendo dalla finestra si lascia l'oggetto.
+
+**Memoria.** Se la vista si perde, per le baie aperte o al limite del brandeggio, la pagina scrive il motivo e la finestra lampeggia: per **8 s** il punto resta. Poi la torretta torna ASSERV su quel punto, e va riagganciata: in ippodromo, a ogni curva.
+
+Il contrasto minimo viene dal dossier 02; finestra, righe, contrasto per tipo di suolo e deriva sono **STIME**. Il contrasto si calcola dal suolo e dalla distanza, non dall'immagine; bersagli mobili e fumo non ci sono ancora. I mezzi arrivano col blocco del teatro che vive.
 
 Conseguenze pratiche:
 - sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto
@@ -79,8 +111,8 @@ campo, `A` per riportarla a riposo (appena uscita guarda avanti e 20° in basso 
 mettete. È una scelta di gioco, non un dato dell'apparato. Da 200 m quel punto è a 550 m, poco più di 2 s di volo: per cercare lontano va
 alzata, poco più di 1 s al massimo del servo. Con le baie aperte è coperta. In circuitazione non tiene il punto: capitolo 3 §3.4.1); il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
 tastierino (telemetro e `Maiusc+L` non ci sono ancora), col ciclo di 40 s accesi e 60 s di raffreddamento descritto al
-capitolo 9. **Libera o agganciata.** Lasciato il comando, la torretta resta **ferma dove l'avete messa**, rispetto all'aereo: la pagina TV scrive LIBERA. Con **`F4`**, il `5` del tastierino, il tasto **INS** della pagina TV o A sul gamepad si **aggancia** al punto del terreno che sta guardando, e scrive STAB: ci resta anche quando, sorvolato il
-bersaglio, deve guardare dietro (elevazione oltre −90°). Un altro tocco, o un comando di brandeggio, la sgancia, e resta ferma lì. Senza aggancio non ci sono né obiettivo sull'HUD né consenso allo sgancio, e il laser illumina dove la linea di mira cade. Il prisma ruota attorno all'asse trasversale
+capitolo 9. **Libera o agganciata.** Lasciato il comando, la torretta resta **ferma dove l'avete messa**, rispetto all'aereo: la pagina TV scrive LIBERA. Con **`F4`**, il `5` del tastierino, il tasto **INS** della pagina TV o A sul gamepad si **aggancia** al terreno che sta guardando, e scrive AREA (§7.3.2): ci resta anche quando, sorvolato il
+bersaglio, deve guardare dietro (elevazione oltre −90°). Due tocchi in fretta la sganciano, e resta ferma lì; il brandeggio, agganciata, non la sgancia più: corregge il punto, a un quarto della velocità. Senza aggancio non ci sono né obiettivo sull'HUD né consenso allo sgancio, e il laser illumina dove la linea di mira cade. Il prisma ruota attorno all'asse trasversale
 dell'aereo (l'elevazione, da avanti a sotto a dietro) e devia di lato dentro quel piano (l'azimut, ±35°): così vede
 ±35° di lato anche proprio sotto l'aereo. Se il punto scelto esce da questi limiti, la torretta si ferma dov'è e lo riprende quando rientra. In volo il brandeggio va al più a 15°/s: passando sopra il bersaglio a
 bassa quota la linea di mira gira più in fretta e la torretta resta indietro (capitolo 9 §9.5.1).

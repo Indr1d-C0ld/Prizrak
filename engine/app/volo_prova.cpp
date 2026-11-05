@@ -441,19 +441,36 @@ void VoloProva::comando_aggancio() {
     if (!torretta_fuori()) return;
     guarda_avanti_ = false;
     stabilizzata_ = false;
+    const double ora = tempo();
+    const bool doppio = ora - t_ultimo_agg_ < 0.5;
+    t_ultimo_agg_ = ora;
     if (punto_ && !asservito_) {
-        // sganciata resta dove guarda adesso
-        punto_.reset();
-        identificazione_ = Identificazione{};
-        torretta_.punta(torretta_.az(), torretta_.el());
-        annota("TORRETTA LIBERA");
+        if (doppio) {
+            // due tocchi: sganciata resta dove guarda adesso
+            punto_.reset();
+            oggetto_.reset();
+            identificazione_ = Identificazione{};
+            torretta_.punta(torretta_.az(), torretta_.el());
+            annota("TORRETTA LIBERA");
+        } else if (insegue_ == Insegue::punto) {
+            insegue_ = Insegue::area;
+            oggetto_.reset();
+            identificazione_ = Identificazione{};
+            annota("INSEGUIMENTO AREA");
+        } else {
+            prova_punto();
+        }
         return;
     }
     // asservita o libera, ci si aggancia a dove guarda davvero: l'errore della lista resta da correggere col brandeggio, prima o dopo
     asservito_.reset();
     const auto& s = aereo_.stato();
     punto_ = punto_a_terra({s.x, s.y, s.z - 2.0}, aereo_.verso_mondo(verso_torretta(torretta_.az(), torretta_.el())));
-    annota(punto_ ? "TORRETTA AGGANCIATA AL PUNTO" : "AGGANCIO: LA LINEA DI MIRA NON TOCCA TERRA");
+    insegue_ = Insegue::area;
+    oggetto_.reset();
+    memoria_s_ = 0.0;
+    banco_fermo_ = false;
+    annota(punto_ ? "INSEGUIMENTO AREA" : "AGGANCIO: LA LINEA DI MIRA NON TOCCA TERRA");
 }
 
 void VoloProva::stabilizza_torretta(bool comando, double dt) {
@@ -549,14 +566,27 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.campo_ciclo) torretta_.campo_ciclo();
     if (c.asservire) metti_avanti();
     if (c.aggancio) comando_aggancio();
+    if (c.bersaglio != 0) scorri_lista(c.bersaglio);
+    if (c.bersaglio_vai) asservi_a_scelto();
+    if (c.segna_punto) segna_punto();
     if (passi_ % 30 == 0) aggiorna_identificazione();
     const ComandoBrandeggio cb = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
     ultimo_brandeggio_ = cb;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
     if (comando) guarda_avanti_ = false;
+    // inseguendo, il comando non sposta la torretta: corregge il punto inseguito, a un quarto della velocità (concept 02 §4.5)
+    const bool correzione = comando && punto_ && !guarda_avanti_;
     if (guarda_avanti_) torretta_.punta(0.0, torretta_.limiti().el_riposo);
-    else stabilizza_torretta(comando, dt);
-    torretta_.aggiorna(cb, dt);
+    else stabilizza_torretta(comando && !correzione, dt);
+    if (correzione) {
+        ComandoBrandeggio piano = cb;
+        piano.vel_x *= 0.25, piano.vel_y *= 0.25, piano.passo_x *= 0.25, piano.passo_y *= 0.25;
+        torretta_.aggiorna(piano, dt);
+        corregge_punto();
+    } else {
+        torretta_.aggiorna(cb, dt);
+    }
+    aggiorna_inseguimento(dt);
     posa_ = {s.x, s.y, s.z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
     if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
     // il punto di rotta si passa entrando nel suo raggio
@@ -735,7 +765,18 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
         t.linea_orizzontale(cx + s * 8 * k, cx + s * 30 * k, cy, chiaro);
         t.linea_verticale(cx, cy + s * 8 * k, cy + s * 24 * k, chiaro);
     }
-    if (punto_) t.cornice(cx - 7 * k, cy - 6 * k, 14 * k + 1, 12 * k + 1, chiaro);
+    // la finestra d'inseguimento: quadrato l'area, rombo il punto; in memoria lampeggia
+    if (punto_ && !(memoria_s_ > 0.0 && (passi_ / 6) % 2 == 0)) {
+        if (insegue_ == Insegue::punto) {
+            const int q = 8 * k;
+            t.linea(cx - q, cy, cx, cy - q, chiaro);
+            t.linea(cx, cy - q, cx + q, cy, chiaro);
+            t.linea(cx + q, cy, cx, cy + q, chiaro);
+            t.linea(cx, cy + q, cx - q, cy, chiaro);
+        } else {
+            t.cornice(cx - 7 * k, cy - 6 * k, 14 * k + 1, 12 * k + 1, chiaro);
+        }
+    }
     if (laser_ && macchia_ && (passi_ / 10) % 2 == 0) t.rettangolo_pieno(cx - k, cy - k, 2 * k + 1, 2 * k + 1, chiaro);
     static const char* ZOOM[CAMPI_TV] = {"×1", "×3,5", "×16"};
     f.disegna(t, r.x + m, r.y + m, ZOOM[torretta_.campo()], chiaro, Allinea::sinistra, scuro);

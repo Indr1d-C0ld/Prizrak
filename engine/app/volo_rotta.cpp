@@ -452,6 +452,7 @@ std::vector<std::array<double, 2>> VoloProva::tracciato_sau() const {
 
 void VoloProva::annota(Annotazione::Genere g, double x, double y, double tolleranza_m) {
     // un tocco su una che c'è la toglie: non servono altri comandi
+    lista_pronta_ = false;
     const auto vicina = std::find_if(annotazioni_.begin(), annotazioni_.end(), [&](const Annotazione& a) { return std::hypot(a.x - x, a.y - y) <= tolleranza_m; });
     if (!tratto_da_ && vicina != annotazioni_.end()) {
         annotazioni_.erase(vicina);
@@ -492,6 +493,12 @@ void VoloProva::disegna_annotazioni(Tela& t, const std::function<void(double, do
                 t.linea(px - 4, py + 3, px, py - 4, colore);
                 t.linea(px, py - 4, px + 4, py + 3, colore);
                 t.linea(px - 4, py + 3, px + 4, py + 3, colore);
+                break;
+            case Annotazione::Genere::punto:
+                t.linea(px - 3, py, px, py - 3, colore);
+                t.linea(px, py - 3, px + 3, py, colore);
+                t.linea(px + 3, py, px, py + 3, colore);
+                t.linea(px, py + 3, px - 3, py, colore);
                 break;
             case Annotazione::Genere::tratto: {
                 int qx, qy;

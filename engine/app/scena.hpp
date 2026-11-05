@@ -38,7 +38,10 @@ struct ComandiBanco {
     IngressoBrandeggio brandeggio;
     IngressoVolo volo;
     bool campo_stretto = false, campo_largo = false, campo_ciclo = false, asservire = false;
-    bool aggancio = false;   // la torretta si aggancia al punto che guarda; di nuovo, si sgancia
+    bool aggancio = false;   // l'inseguimento: area, poi punto; due tocchi lo sganciano
+    int bersaglio = 0;       // scorre la lista dei bersagli: 1 dopo, −1 prima
+    bool bersaglio_vai = false;   // asserve la torretta allo scelto
+    bool segna_punto = false;     // segna dove guarda la torretta
     bool torretta = false;   // fuori o dentro
     std::string vista;       // vista del cockpit scelta in questo passo («frontale», «carta», …); vuota: invariata
     bool baie = false;       // baie aperte o chiuse

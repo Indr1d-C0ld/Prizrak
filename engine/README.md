@@ -177,6 +177,15 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Il targeting vero (nodo 23, 0.23.0)
+
+- **Inseguimento** (`Insegue`, `prova_punto`, `aggiorna_inseguimento`, `corregge_punto`, `volo_bersagli.cpp`): area poi punto, due tocchi sganciano. Il punto cerca l'istanza vera più vicina nella finestra di `0,1 × campo × distanza`, vuole 6 righe su 400 e contrasto `C0(suolo) × exp(−3,912 d / 45 km)` ≥ 0,2 (dossier 02 §1.2; il resto è STIMA). Si calcola dal suolo, non dall'immagine. L'area scivola se `trama_a` è sotto 0,1, al più 0,5 mrad/s. Memoria 8 s (concept 02 §3), poi asservita.
+- **Chiude «identificazione senza guardare»:** il nome viene solo dal punto, quindi dall'oggetto trovato, non dal raggio della voce. Le voci senza sito nel mondo non hanno oggetti, quindi nome non ne danno.
+- **`punta_torretta_su`** (pilota di prova, misure): `banco_fermo_`, nessun oggetto e memoria che non scade. Per questo l'impronta non cambia: **il pilota non usa l'inseguimento**, che è provato solo dalle prove nuove.
+- **Foto** (`pagina_foto`, FOTO): render una volta per voce, in ambra. **Punti segnati** (`segna_punto`, `Annotazione::Genere::punto`): nelle annotazioni, in lista con FILTRO_SEGNATI. **HUD:** rombi sui sei più vicini se c'è un filtro; `bersaglio_*`, `segna_punto` nel nastro, bit 33–36.
+- **Alone** (`alone_`): sul fondo chiaro (luminanza oltre 130) scurisce invece di schiarire. Non è la luce vera: è per leggere; segnalato dalla sessione dei post.
+- **Non ancora:** bersagli mobili (servono i mezzi), bersagli finti, fumo, nubi, canali BL e IR, sparizione del bersaglio distrutto dall'oggetto.
+
 ### La carta di lavoro (nodo 22, 0.22.0)
 
 - **Fondo** (`ScenaMissione::prepara_foglio`, `foglio_`): ogni pixel riassume le celle che copre, fino a 9 × 9; soglie dell'acqua e degli abitati che salgono da lontano; da ×2 in giù un filtro toglie i pixel isolati; il rilievo è lisciato due volte, perché il GLO-90 comprende le chiome; sfumo a retino da nord-ovest; curve ridotte alla quinta dove sono troppo fitte; quote delle cime. **Si rifà solo se cambiano vista o filtri del fondo:** 30–70 ms a macchina occupata, a teatro intero 47–71; dopo, tutta la schermata 1–1,5 ms. Trascinando a ×1 si sente.

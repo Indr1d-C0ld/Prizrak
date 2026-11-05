@@ -509,6 +509,24 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             fosforo_.disegna(t, r.x + r.w - 4, py + 10, riga, verde, Allinea::destra);
         }
     }
+    // con un filtro scelto, i sei più vicini di quel tipo davanti a sé: un segno piccolo, dove la lista dice che stanno. Senza filtro sarebbero troppi
+    if (filtro_lista_ != FILTRO_TUTTI) {
+        int segnati = 0;
+        for (const int i : vista_lista()) {
+            const VoceLista& b = lista_bersagli()[static_cast<std::size_t>(i)];
+            if (i == bersaglio_scelto_) continue;
+            const double bx = b.x + b.err_x, by = b.y + b.err_y;
+            if (segnati >= 6 || std::hypot(bx - a.x, by - a.y) > 40000.0) break;
+            ++segnati;
+            const V3 q = cam.in_camera({bx, by, terreno_.quota(bx, by)});
+            if (q.z <= 1.0) continue;
+            const int sx = static_cast<int>(std::lround(cam.cx() + cam.focale() * q.x / q.z)), sy = static_cast<int>(std::lround(cam.cy() - cam.focale() * q.y / q.z));
+            t.linea(sx - 2, sy, sx, sy - 2, verde);
+            t.linea(sx, sy - 2, sx + 2, sy, verde);
+            t.linea(sx + 2, sy, sx, sy + 2, verde);
+            t.linea(sx, sy + 2, sx - 2, sy, verde);
+        }
+    }
     // il bersaglio scelto dalla lista: dove la lista dice che sta, con l'errore di chi l'ha compilata. Un rombo aperto: non è una certezza
     if (bersaglio_scelto_ >= 0 && bersaglio_scelto_ < static_cast<int>(lista_bersagli().size())) {
         const VoceLista& b = lista_bersagli()[static_cast<std::size_t>(bersaglio_scelto_)];
@@ -605,14 +623,17 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         const auto v = pal_.rgb(blocco::HUD + 7);
         for (int i = 0; i < 256; ++i) {
             const auto c = pal_.rgb(i);
+            // sul fondo chiaro un alone più chiaro toglierebbe contrasto ai tratti (segnalato il 5/11/2026): lì si scurisce. Non è la luce vera, è per leggere
+            const bool chiaro_fondo = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 130.0;
+            const std::array<int, 3> verso = chiaro_fondo ? std::array<int, 3>{10, 50, 20} : std::array<int, 3>{v[0], v[1], v[2]};
             for (int livello = 0; livello < 2; ++livello) {
-                const double f = livello == 0 ? 0.30 : 0.10;
+                const double f = chiaro_fondo ? (livello == 0 ? 0.45 : 0.18) : (livello == 0 ? 0.30 : 0.10);
                 int meglio = i, minimo = 1 << 30;
                 for (int k = 0; k < 256; ++k) {
                     const auto q = pal_.rgb(k);
                     int d = 0;
                     for (int ch = 0; ch < 3; ++ch) {
-                        const int e = static_cast<int>(c[ch] + (v[ch] - c[ch]) * f) - q[ch];
+                        const int e = static_cast<int>(c[ch] + (verso[static_cast<std::size_t>(ch)] - c[ch]) * f) - q[ch];
                         d += e * e;
                     }
                     if (d < minimo) minimo = d, meglio = k;
