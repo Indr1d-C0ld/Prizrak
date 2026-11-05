@@ -175,6 +175,7 @@ FOGLIO, LEGNO, FOTO = 80, 96, 112                      # rampe da 16
 MATITA_ROSSA, MATITA_BLU, GRAFITE, PENNA = 128, 132, 136, 140   # 4 gradini ciascuno, dal più scuro
 T_BOSCO, T_BOSCO_BORDO, T_ACQUA, T_ACQUA_LINEA, T_CURVE, T_CURVE_FORTI, T_CITTA, T_STRADA = range(144, 152)
 S_NERO, S_GRIGIO, S_FINTA, S_ROSSO, S_BLU = range(152, 157)
+T_PRATO, T_PRATO_OMBRA, T_BOSCO_SCURO, T_CITTA_SCURA, T_INDUSTRIA, T_ROCCIA, T_ANNOTA = range(157, 164)
 
 
 def costruisci_carta():
@@ -186,8 +187,9 @@ def costruisci_carta():
     p[MATITA_BLU:MATITA_BLU + 4] = [(30, 50, 140), (50, 80, 190), (100, 130, 210), (160, 180, 230)]
     p[GRAFITE:GRAFITE + 4] = [(70, 70, 74), (110, 110, 112), (150, 150, 150), (190, 190, 188)]
     p[PENNA:PENNA + 4] = [(52, 36, 100), (86, 56, 140), (130, 104, 176), (176, 160, 208)]
-    p[T_BOSCO:T_BOSCO + 8] = [(190, 214, 164), (130, 168, 108), (164, 200, 222), (64, 120, 186), (184, 136, 92),
-                              (140, 88, 46), (232, 150, 80), (238, 210, 112)]
+    p[T_BOSCO:T_BOSCO + 8] = [(196, 218, 170), (130, 168, 108), (164, 206, 228), (58, 112, 180), (202, 166, 128),
+                              (146, 98, 58), (240, 200, 146), (238, 210, 112)]
+    p[T_PRATO:T_PRATO + 7] = [(230, 234, 196), (212, 218, 178), (168, 198, 144), (186, 112, 66), (198, 186, 178), (208, 198, 182), (176, 24, 136)]
     p[S_NERO:S_NERO + 5] = [(30, 30, 30), (96, 96, 96), (40, 140, 60), (200, 40, 40), (40, 80, 180)]
     return [tuple(int(v) for v in c) for c in p]
 

@@ -345,3 +345,20 @@ PIANTE.update({
     "hawk": [("an_mpq50_par", 0, 0), ("an_mpq55_cwar", 30, 20), ("an_mpq57_hpi", -60, 60), ("an_mpq57_hpi", 60, -60),
              ("m192_lanciatore", -120, 80), ("m192_lanciatore", -140, 0), ("m192_lanciatore", -120, -80), ("m192_lanciatore", 120, 80), ("m192_lanciatore", 140, 0), ("m192_lanciatore", 120, -80)],
 })
+
+# ---------------------------------------------------------------- i nomi geografici della carta (nodo 22)
+# Solo scritte: monti e fiumi, in italiano quando il nome italiano si usa. Il posto è dove sta bene il nome, non un punto misurato.
+F_GEO = "conoscenza consolidata; posizione del nome STIMA [B]"
+# nome, lat, lon, rilievo o acqua, rango
+TOPONIMI = [
+    ("RHÖN", 50.47, 9.98, "rilievo", 1), ("VOGELSBERG", 50.52, 9.20, "rilievo", 1), ("SPESSART", 50.03, 9.45, "rilievo", 2),
+    ("SELVA DI TURINGIA", 50.68, 10.75, "rilievo", 1), ("HARZ", 51.75, 10.60, "rilievo", 1), ("ODENWALD", 49.60, 9.00, "rilievo", 2),
+    ("TAUNUS", 50.25, 8.35, "rilievo", 2), ("WESTERWALD", 50.60, 7.95, "rilievo", 2), ("FICHTELGEBIRGE", 50.03, 11.85, "rilievo", 2),
+    ("FRANKENWALD", 50.35, 11.50, "rilievo", 2), ("STEIGERWALD", 49.80, 10.50, "rilievo", 2), ("KNÜLL", 50.90, 9.45, "rilievo", 3),
+    ("KELLERWALD", 51.07, 9.00, "rilievo", 3), ("SAUERLAND", 51.20, 8.20, "rilievo", 2), ("SOLLING", 51.72, 9.50, "rilievo", 3),
+    ("HAINICH", 51.07, 10.42, "rilievo", 3),
+    ("Reno", 50.05, 7.75, "acqua", 1), ("Meno", 50.02, 8.90, "acqua", 1), ("Fulda", 51.00, 9.55, "acqua", 2), ("Werra", 50.80, 10.10, "acqua", 2),
+    ("Weser", 51.60, 9.55, "acqua", 1), ("Saale", 51.20, 11.85, "acqua", 2), ("Neckar", 49.40, 9.05, "acqua", 2), ("Lahn", 50.60, 8.20, "acqua", 3),
+    ("Mosella", 50.05, 7.45, "acqua", 2), ("Elba", 52.10, 11.75, "acqua", 1), ("Sinn", 50.25, 9.72, "acqua", 3), ("Kinzig", 50.20, 9.20, "acqua", 3),
+    ("Unstrut", 51.20, 11.10, "acqua", 3), ("Regnitz", 49.75, 10.97, "acqua", 3),
+]

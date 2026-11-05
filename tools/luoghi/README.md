@@ -26,3 +26,5 @@ python3 -I tools/luoghi/costruisci.py
 ## Formato di `data/luoghi/luoghi.toml`
 
 `[[luogo]]`: `nome`, `tipo` (`citta`, `aeroporto`, `centrale`, `base`, `radar`, `sam`), `lat`, `lon`, `rango` (1 a tutto il teatro, 2 sotto i 400 m per pixel, 3 sotto i 120), `fazione` (`nato`, `patto`, `civile_rft`, `civile_rdt`), `conf`, `fonte`. Aeroporti: `uso`, e `pista_prua`, `pista_m` se c'è una pista dura da disegnare. Centrali: `combustibile`, `pianta`, e `mw`, `in_rete`, `chiusa` se noti. `[piante.<nome>]`: `elementi`, modelli con `x` e `y` in metri dal centro.
+
+`segno`, dedotto da nome e uso in `costruisci.py`: il segno sulla carta (dossier 20 §3). `[[toponimo]]`: `nome`, `lat`, `lon`, `genere` (`rilievo`, `acqua`), `rango`, `fonte`, solo scritte sulla carta.

@@ -24,6 +24,7 @@
 #include "grafica/palette.hpp"
 #include "grafica/resa_terreno.hpp"
 #include "difesa.hpp"
+#include "foglio_carta.hpp"
 #include "luoghi.hpp"
 #include "vista_carta.hpp"
 #include "nucleo/armi.hpp"
@@ -56,6 +57,13 @@ inline std::array<double, 3> verso_torretta(double az, double el) {
     return {std::cos(az * G) * std::cos(el * G), std::sin(az * G), -std::cos(az * G) * std::sin(el * G)};
 }
 
+struct Annotazione {
+    enum class Genere { croce, cerchio, triangolo, tratto };
+    Genere genere = Genere::croce;
+    double x = 0, y = 0, x2 = 0, y2 = 0;   // il tratto ha due capi
+    int numero = 0;
+};
+
 class VoloProva : public Scena {
 public:
     VoloProva(const std::string& cartella_dati, RegolazioniBrandeggio r = {});
@@ -75,6 +83,11 @@ public:
     // il terreno; il primo comando di brandeggio le lascia il passo, e da lì si stabilizza sul terreno come sempre
     bool guarda_avanti() const { return guarda_avanti_; }
     const DifesaAerea* difesa() const { return difesa_.get(); }
+    // le annotazioni del pilota sulla carta, a matita: si fanno nel briefing e restano in volo, su F3, CART e PIAN. Non contano per il volo
+    const std::vector<Annotazione>& annotazioni() const { return annotazioni_; }
+    void annota(Annotazione::Genere g, double x, double y, double tolleranza_m);   // vicino a una che c'è la toglie
+    void annulla_tratto() { tratto_da_.reset(); }
+    bool tratto_aperto() const { return tratto_da_.has_value(); }
     void imposta_altri_siti(bool si) { if (si != altri_siti_) { altri_siti_ = si; crea_difesa(); } }
     bool torretta_fuori() const { return torretta_fuori_ && torretta_moto_ <= 0.0; }
     // Punto di partenza (e di ripartenza con R): latitudine, longitudine, metri sul terreno, prua
@@ -239,6 +252,7 @@ public:
     void centra_carta();
     // il percorso che il SAU sta volando, chiuso: il giro dell'ippodromo o il cerchio; vuoto negli altri modi. Le carte lo disegnano a tratti, col punto a rombo
     std::vector<std::array<double, 2>> tracciato_sau() const;
+    void disegna_annotazioni(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const;
     void disegna_tracciato_sau(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const;
     // l'ultima immagine della torretta mentre una bomba era in volo o appena caduta (registratore, per il debriefing)
     struct Fotogramma {
@@ -477,9 +491,9 @@ private:
     bool piano_elenco_ = false;          // la pagina PIAN come elenco degli orari, invece che come carta
     VistaCarta carta_;
     bool carta_segue_ = false, limite_vicino_ = false;
-    std::vector<std::uint8_t> fondo_carta_;
-    int fondo_livello_ = -1;
-    double fondo_cx_ = 0.0, fondo_cy_ = 0.0;
+    FoglioCarta foglio_;
+    std::vector<Annotazione> annotazioni_;
+    std::optional<std::array<double, 2>> tratto_da_;
     int piano_zoom_ = 0;
     double piano_cx_ = 0.0, piano_cy_ = 0.0;   // il centro della carta, da zoom 1 in su
     double v_piano_ = 0.0;

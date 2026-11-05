@@ -58,6 +58,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Kassel"
@@ -69,6 +70,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Norimberga"
@@ -80,6 +82,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Mannheim"
@@ -91,6 +94,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Dortmund"
@@ -102,6 +106,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bielefeld"
@@ -113,6 +118,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Wiesbaden"
@@ -124,6 +130,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Magonza"
@@ -135,6 +142,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Darmstadt"
@@ -146,6 +154,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Würzburg"
@@ -157,6 +166,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Karlsruhe"
@@ -168,6 +178,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Ludwigshafen"
@@ -179,6 +190,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Heidelberg"
@@ -190,6 +202,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Heilbronn"
@@ -201,6 +214,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Münster"
@@ -212,6 +226,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Koblenza"
@@ -223,6 +238,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Kaiserslautern"
@@ -234,6 +250,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Regensburg"
@@ -245,6 +262,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Erlangen"
@@ -256,6 +274,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Fürth"
@@ -267,6 +286,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Göttingen"
@@ -278,6 +298,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hildesheim"
@@ -289,6 +310,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Salzgitter"
@@ -300,6 +322,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Siegen"
@@ -311,6 +334,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Paderborn"
@@ -322,6 +346,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hamm"
@@ -333,6 +358,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hagen"
@@ -344,6 +370,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Offenbach"
@@ -355,6 +382,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hanau"
@@ -366,6 +394,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Aschaffenburg"
@@ -377,6 +406,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Giessen"
@@ -388,6 +418,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Marburg"
@@ -399,6 +430,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Fulda"
@@ -410,6 +442,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bad Hersfeld"
@@ -421,6 +454,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Schweinfurt"
@@ -432,6 +466,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bamberg"
@@ -443,6 +478,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bayreuth"
@@ -454,6 +490,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Coburg"
@@ -465,6 +502,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hof"
@@ -476,6 +514,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Ansbach"
@@ -487,6 +526,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Weiden"
@@ -498,6 +538,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Amberg"
@@ -509,6 +550,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Worms"
@@ -520,6 +562,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bad Kreuznach"
@@ -531,6 +574,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Pirmasens"
@@ -542,6 +586,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Neustadt an der Weinstrasse"
@@ -553,6 +598,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Spira"
@@ -564,6 +610,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Wetzlar"
@@ -575,6 +622,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Lippstadt"
@@ -586,6 +634,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Gütersloh"
@@ -597,6 +646,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Detmold"
@@ -608,6 +658,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Herford"
@@ -619,6 +670,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hameln"
@@ -630,6 +682,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Goslar"
@@ -641,6 +694,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Iserlohn"
@@ -652,6 +706,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Lüdenscheid"
@@ -663,6 +718,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Schwäbisch Hall"
@@ -674,6 +730,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bad Kissingen"
@@ -685,6 +742,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hammelburg"
@@ -696,6 +754,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Hünfeld"
@@ -707,6 +766,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Alsfeld"
@@ -718,6 +778,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Schlüchtern"
@@ -729,6 +790,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Gelnhausen"
@@ -740,6 +802,7 @@ stato = "RFT"
 fazione = "civile_rft"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Lipsia"
@@ -751,6 +814,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Halle"
@@ -762,6 +826,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Erfurt"
@@ -773,6 +838,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Magdeburgo"
@@ -784,6 +850,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Dessau"
@@ -795,6 +862,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Gera"
@@ -806,6 +874,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Jena"
@@ -817,6 +886,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Weimar"
@@ -828,6 +898,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Gotha"
@@ -839,6 +910,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Eisenach"
@@ -850,6 +922,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Suhl"
@@ -861,6 +934,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Plauen"
@@ -872,6 +946,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Nordhausen"
@@ -883,6 +958,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Halberstadt"
@@ -894,6 +970,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Merseburg"
@@ -905,6 +982,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bitterfeld"
@@ -916,6 +994,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Mühlhausen"
@@ -927,6 +1006,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Quedlinburg"
@@ -938,6 +1018,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Wernigerode"
@@ -949,6 +1030,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Naumburg"
@@ -960,6 +1042,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Weissenfels"
@@ -971,6 +1054,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Zeitz"
@@ -982,6 +1066,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Sangerhausen"
@@ -993,6 +1078,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Eisleben"
@@ -1004,6 +1090,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Köthen"
@@ -1015,6 +1102,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bernburg"
@@ -1026,6 +1114,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Saalfeld"
@@ -1037,6 +1126,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Rudolstadt"
@@ -1048,6 +1138,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Sonneberg"
@@ -1059,6 +1150,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Greiz"
@@ -1070,6 +1162,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Altenburg"
@@ -1081,6 +1174,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Meiningen"
@@ -1092,6 +1186,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Arnstadt"
@@ -1103,6 +1198,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Schönebeck"
@@ -1114,6 +1210,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Stassfurt"
@@ -1125,6 +1222,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Aschersleben"
@@ -1136,6 +1234,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Bad Salzungen"
@@ -1147,6 +1246,7 @@ stato = "RDT"
 fazione = "civile_rdt"
 conf = "M"
 fonte = "centro storico da conoscenza consolidata, entro qualche centinaio di metri; dossier 08 §4.3 dove c'è; controllata con CORINE 111 e 112 [M]"
+segno = "citta"
 
 [[luogo]]
 nome = "Francoforte Rhein-Main"
@@ -1160,6 +1260,7 @@ conf = "M"
 fonte = "dossier 15 §17.10"
 pista_prua = 70.0
 pista_m = 4000.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Ramstein"
@@ -1173,6 +1274,7 @@ conf = "A"
 fonte = "dossier 04; dossier 11"
 pista_prua = 80.0
 pista_m = 3200.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Sembach"
@@ -1186,6 +1288,7 @@ conf = "M"
 fonte = "dossier 04"
 pista_prua = 70.2
 pista_m = 2500.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Zweibrücken"
@@ -1199,6 +1302,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 19.5
 pista_m = 2730.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Pferdsfeld"
@@ -1212,6 +1316,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 86.6
 pista_m = 3000.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Gütersloh"
@@ -1225,6 +1330,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 99.3
 pista_m = 2400.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Fritzlar"
@@ -1238,6 +1344,7 @@ conf = "M"
 fonte = "dossier 08 §4.5"
 pista_prua = 118.4
 pista_m = 1580.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Roth"
@@ -1251,6 +1358,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 85.8
 pista_m = 1860.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Niederstetten"
@@ -1264,6 +1372,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 95.2
 pista_m = 1220.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Wiesbaden Erbenheim"
@@ -1277,6 +1386,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 77.5
 pista_m = 2080.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Hanau"
@@ -1290,6 +1400,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 63.1
 pista_m = 1960.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Finthen"
@@ -1303,6 +1414,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 102.3
 pista_m = 1690.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Giebelstadt"
@@ -1316,6 +1428,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 59.4
 pista_m = 2360.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Kitzingen"
@@ -1329,6 +1442,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 57.6
 pista_m = 2000.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Schweinfurt Conn"
@@ -1342,6 +1456,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 77.3
 pista_m = 1900.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Mannheim Coleman"
@@ -1355,6 +1470,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 74.5
 pista_m = 1700.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Heidelberg"
@@ -1368,6 +1484,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 116.5
 pista_m = 1100.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Illesheim"
@@ -1381,6 +1498,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 54.8
 pista_m = 1450.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Ansbach Katterbach"
@@ -1394,6 +1512,7 @@ conf = "M"
 fonte = "usarmygermany.com e mil-airfields.de per l'esistenza e l'uso [M]"
 pista_prua = 79.7
 pista_m = 1310.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Feucht"
@@ -1407,6 +1526,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 82.1
 pista_m = 1260.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Grafenwöhr"
@@ -1420,6 +1540,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 111.9
 pista_m = 1530.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Vilseck"
@@ -1433,6 +1554,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 95.8
 pista_m = 1970.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Hohenfels"
@@ -1446,6 +1568,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 129.2
 pista_m = 1780.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Schwäbisch Hall Hessental"
@@ -1459,6 +1582,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 88.7
 pista_m = 1850.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Babenhausen"
@@ -1472,6 +1596,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 71.7
 pista_m = 1590.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Fulda Sickels"
@@ -1485,6 +1610,7 @@ conf = "M"
 fonte = "dossier 08 §4.5"
 pista_prua = 93.2
 pista_m = 1260.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Hildesheim"
@@ -1498,6 +1624,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 73.5
 pista_m = 980.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Lachen-Speyerdorf"
@@ -1509,6 +1636,7 @@ fazione = "civile_rft"
 uso = "aviosuperficie"
 conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Norimberga"
@@ -1522,6 +1650,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 100.0
 pista_m = 2700.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Kassel-Calden"
@@ -1535,6 +1664,7 @@ conf = "M"
 fonte = "dossier 15 §17.10"
 pista_prua = 40.0
 pista_m = 1500.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Paderborn-Lippstadt"
@@ -1548,6 +1678,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 56.4
 pista_m = 2850.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Münster-Osnabrück"
@@ -1561,6 +1692,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 81.8
 pista_m = 2240.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Siegerland"
@@ -1574,6 +1706,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 148.5
 pista_m = 1860.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Hof-Pirk"
@@ -1587,6 +1720,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 91.1
 pista_m = 2010.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Egelsbach"
@@ -1598,6 +1732,7 @@ fazione = "civile_rft"
 uso = "aviazione generale"
 conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Mannheim Neuostheim"
@@ -1609,6 +1744,7 @@ fazione = "civile_rft"
 uso = "aviazione generale"
 conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Bamberg Breitenau"
@@ -1620,6 +1756,7 @@ fazione = "civile_rft"
 uso = "aviazione generale"
 conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Bayreuth"
@@ -1631,6 +1768,7 @@ fazione = "civile_rft"
 uso = "aviazione generale"
 conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Coburg"
@@ -1642,6 +1780,7 @@ fazione = "civile_rft"
 uso = "aviazione generale"
 conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Karlsruhe Forchheim"
@@ -1653,6 +1792,7 @@ fazione = "civile_rft"
 uso = "aviazione generale"
 conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Wasserkuppe"
@@ -1664,6 +1804,7 @@ fazione = "civile_rft"
 uso = "volo a vela"
 conf = "A"
 fonte = "dossier 08"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Allstedt"
@@ -1677,6 +1818,7 @@ conf = "M"
 fonte = "16va.be, aerodromi della 16ª armata aerea: nome e uso; reggimenti non riportati perché le fonti non concordano [M]"
 pista_prua = 60.4
 pista_m = 2940.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Zerbst"
@@ -1690,6 +1832,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 66.0
 pista_m = 3070.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Merseburg"
@@ -1703,6 +1846,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 79.7
 pista_m = 2760.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Köthen"
@@ -1716,6 +1860,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 79.8
 pista_m = 2780.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Cochstedt"
@@ -1729,6 +1874,7 @@ conf = "M"
 fonte = "16va.be, aerodromi della 16ª armata aerea: nome e uso; reggimenti non riportati perché le fonti non concordano [M]"
 pista_prua = 71.9
 pista_m = 2600.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Dessau"
@@ -1742,6 +1888,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 86.1
 pista_m = 2710.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Lipsia-Schkeuditz"
@@ -1755,6 +1902,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 102.8
 pista_m = 3030.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Erfurt-Bindersleben"
@@ -1768,6 +1916,7 @@ conf = "M"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 96.3
 pista_m = 2470.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Lipsia-Mockau"
@@ -1781,6 +1930,7 @@ conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
 pista_prua = 83.7
 pista_m = 1750.0
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Eisenach-Kindel"
@@ -1792,6 +1942,7 @@ fazione = "civile_rdt"
 uso = "aviosuperficie, uso nel 1986 da verificare"
 conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Halle-Oppin"
@@ -1803,6 +1954,7 @@ fazione = "civile_rdt"
 uso = "aviosuperficie, uso nel 1986 da verificare"
 conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Magdeburgo Sud"
@@ -1814,6 +1966,7 @@ fazione = "civile_rdt"
 uso = "aviosuperficie, uso nel 1986 da verificare"
 conf = "B"
 fonte = "nome dalla conoscenza consolidata, posizione dal poligono CORINE 124 del 1990 [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Nohra"
@@ -1825,6 +1978,7 @@ fazione = "patto"
 uso = "base di elicotteri sovietica"
 conf = "B"
 fonte = "16va.be, aerodromi della 16ª armata aerea: nome e uso; reggimenti non riportati perché le fonti non concordano [M]"
+segno = "aeroporto"
 
 [[luogo]]
 nome = "Biblis A e B"
@@ -1840,6 +1994,7 @@ pianta = "biblis"
 mw = 2525
 in_rete = 1975
 chiusa = 2011
+segno = "atomica"
 
 [[luogo]]
 nome = "Grafenrheinfeld"
@@ -1855,6 +2010,7 @@ pianta = "grafenrheinfeld"
 mw = 1345
 in_rete = 1982
 chiusa = 2015
+segno = "atomica"
 
 [[luogo]]
 nome = "Würgassen"
@@ -1870,6 +2026,7 @@ pianta = "wurgassen"
 mw = 670
 in_rete = 1975
 chiusa = 1994
+segno = "atomica"
 
 [[luogo]]
 nome = "Grohnde"
@@ -1884,6 +2041,7 @@ fonte = "de.wikipedia, Liste der Kernreaktoren in Deutschland [M]"
 pianta = "grafenrheinfeld"
 in_rete = 1985
 chiusa = 2021
+segno = "atomica"
 
 [[luogo]]
 nome = "Obrigheim"
@@ -1898,6 +2056,7 @@ fonte = "de.wikipedia, Liste der Kernreaktoren in Deutschland [M]"
 pianta = "nucleare_fiume"
 in_rete = 1969
 chiusa = 2005
+segno = "atomica"
 
 [[luogo]]
 nome = "Neckarwestheim 1"
@@ -1912,6 +2071,7 @@ fonte = "de.wikipedia, Liste der Kernreaktoren in Deutschland [M]"
 pianta = "nucleare_fiume"
 in_rete = 1976
 chiusa = 2011
+segno = "atomica"
 
 [[luogo]]
 nome = "Philippsburg 1 e 2"
@@ -1926,6 +2086,7 @@ fonte = "de.wikipedia, Liste der Kernreaktoren in Deutschland [M]"
 pianta = "grafenrheinfeld"
 in_rete = 1980
 chiusa = 2019
+segno = "atomica"
 
 [[luogo]]
 nome = "THTR-300 Schmehausen"
@@ -1941,6 +2102,7 @@ pianta = "thtr"
 mw = 308
 in_rete = 1985
 chiusa = 1988
+segno = "atomica"
 
 [[luogo]]
 nome = "Staudinger"
@@ -1954,6 +2116,7 @@ conf = "M"
 fonte = "dossier 19 §3.2: ciminiera di 250 m, torre di 128 m"
 pianta = "staudinger"
 in_rete = 1965
+segno = "centrale"
 
 [[luogo]]
 nome = "Grosskraftwerk Mannheim"
@@ -1967,6 +2130,7 @@ conf = "B"
 fonte = "conoscenza consolidata; pianta STIMA"
 pianta = "carbone"
 in_rete = 1923
+segno = "centrale"
 
 [[luogo]]
 nome = "Karlsruhe Rheinhafen"
@@ -1980,6 +2144,7 @@ conf = "B"
 fonte = "conoscenza consolidata; pianta STIMA"
 pianta = "carbone"
 in_rete = 1955
+segno = "centrale"
 
 [[luogo]]
 nome = "Heilbronn"
@@ -1993,6 +2158,7 @@ conf = "B"
 fonte = "conoscenza consolidata; pianta STIMA"
 pianta = "carbone"
 in_rete = 1950
+segno = "centrale"
 
 [[luogo]]
 nome = "Aschaffenburg"
@@ -2007,6 +2173,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "carbone"
 mw = 300
 chiusa = 2000
+segno = "centrale"
 
 [[luogo]]
 nome = "Dettingen"
@@ -2021,6 +2188,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "carbone"
 mw = 100
 chiusa = 2001
+segno = "centrale"
 
 [[luogo]]
 nome = "Franken II Erlangen"
@@ -2035,6 +2203,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "carbone"
 mw = 400
 chiusa = 2001
+segno = "centrale"
 
 [[luogo]]
 nome = "Arzberg"
@@ -2049,6 +2218,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "lignite"
 mw = 193
 chiusa = 2003
+segno = "centrale"
 
 [[luogo]]
 nome = "Schwandorf"
@@ -2063,6 +2233,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "lignite"
 mw = 235
 chiusa = 2002
+segno = "centrale"
 
 [[luogo]]
 nome = "Borken"
@@ -2078,6 +2249,7 @@ pianta = "lignite"
 mw = 260
 in_rete = 1922
 chiusa = 1991
+segno = "centrale"
 
 [[luogo]]
 nome = "Wölfersheim"
@@ -2092,6 +2264,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "lignite"
 mw = 124
 chiusa = 1991
+segno = "centrale"
 
 [[luogo]]
 nome = "Buschhaus"
@@ -2107,6 +2280,7 @@ pianta = "lignite"
 mw = 392
 in_rete = 1985
 chiusa = 2020
+segno = "centrale"
 
 [[luogo]]
 nome = "Veltheim"
@@ -2120,6 +2294,7 @@ conf = "B"
 fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizione da verificare"
 pianta = "carbone"
 chiusa = 2015
+segno = "centrale"
 
 [[luogo]]
 nome = "Westfalen Schmehausen"
@@ -2134,6 +2309,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "carbone"
 mw = 764
 chiusa = 2021
+segno = "centrale"
 
 [[luogo]]
 nome = "Gersteinwerk Werne"
@@ -2146,6 +2322,7 @@ combustibile = "carbone"
 conf = "B"
 fonte = "conoscenza consolidata; pianta STIMA"
 pianta = "carbone"
+segno = "centrale"
 
 [[luogo]]
 nome = "Bergkamen"
@@ -2160,6 +2337,7 @@ fonte = "de.wikipedia, Liste fossil-thermischer Kraftwerke [M]"
 pianta = "carbone"
 mw = 780
 in_rete = 1981
+segno = "centrale"
 
 [[luogo]]
 nome = "Gneisenau Dortmund"
@@ -2174,6 +2352,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "carbone"
 mw = 150
 chiusa = 1990
+segno = "centrale"
 
 [[luogo]]
 nome = "Lünen"
@@ -2188,6 +2367,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "carbone"
 mw = 507
 chiusa = 2018
+segno = "centrale"
 
 [[luogo]]
 nome = "Vockerode"
@@ -2202,6 +2382,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "lignite"
 mw = 576
 chiusa = 1994
+segno = "centrale"
 
 [[luogo]]
 nome = "Zschornewitz"
@@ -2216,6 +2397,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "lignite"
 mw = 597
 chiusa = 1998
+segno = "centrale"
 
 [[luogo]]
 nome = "Bitterfeld Süd"
@@ -2230,6 +2412,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "lignite"
 mw = 230
 chiusa = 1990
+segno = "centrale"
 
 [[luogo]]
 nome = "Harbke"
@@ -2244,6 +2427,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "lignite"
 mw = 148
 chiusa = 1990
+segno = "centrale"
 
 [[luogo]]
 nome = "Lippendorf"
@@ -2258,6 +2442,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]"
 pianta = "lignite"
 mw = 600
 chiusa = 2000
+segno = "centrale"
 
 [[luogo]]
 nome = "Deuben"
@@ -2272,6 +2457,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "lignite"
 mw = 86
 chiusa = 2021
+segno = "centrale"
 
 [[luogo]]
 nome = "Halle-Trotha"
@@ -2286,6 +2472,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "lignite"
 mw = 40
 chiusa = 1993
+segno = "centrale"
 
 [[luogo]]
 nome = "Rothensee Magdeburgo"
@@ -2300,6 +2487,7 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "carbone"
 mw = 103
 chiusa = 1999
+segno = "centrale"
 
 [[luogo]]
 nome = "Comando del V Corpo"
@@ -2311,6 +2499,7 @@ fazione = "nato"
 uso = "Abrams Building, Francoforte; posizione esatta non trovata (dossier 08)"
 conf = "M"
 fonte = "dossier 08; en.wikipedia, V Corps (United States): reparto e città [M]"
+segno = "crp"
 
 [[luogo]]
 nome = "3ª divisione corazzata"
@@ -2323,6 +2512,7 @@ uso = "Drake Kaserne, Francoforte"
 conf = "M"
 fonte = "dossier 08 §4"
 pianta = "caserma"
+segno = "div"
 
 [[luogo]]
 nome = "8ª divisione di fanteria"
@@ -2334,6 +2524,7 @@ fazione = "nato"
 uso = "Bad Kreuznach"
 conf = "M"
 fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+segno = "div"
 
 [[luogo]]
 nome = "11° reggimento di cavalleria corazzata"
@@ -2345,6 +2536,7 @@ fazione = "nato"
 uso = "Downs Barracks, Fulda; coordinate non trovate (dossier 08 §4.5)"
 conf = "M"
 fonte = "dossier 08 §4.5"
+segno = "rgt"
 
 [[luogo]]
 nome = "3° squadrone, 11° ACR"
@@ -2356,6 +2548,7 @@ fazione = "nato"
 uso = "McPheeters Barracks, Bad Hersfeld; coordinate non trovate"
 conf = "M"
 fonte = "dossier 08 §4.5"
+segno = "btg"
 
 [[luogo]]
 nome = "2° squadrone, 11° ACR"
@@ -2367,6 +2560,7 @@ fazione = "nato"
 uso = "Daley Barracks, Bad Kissingen; coordinate non trovate"
 conf = "M"
 fonte = "dossier 08 §4.5"
+segno = "btg"
 
 [[luogo]]
 nome = "Point Alpha"
@@ -2379,6 +2573,7 @@ uso = "posto d'osservazione USA sul Rasdorfer Berg"
 conf = "A"
 fonte = "dossier 08 §4.5"
 pianta = "posto"
+segno = "posto"
 
 [[luogo]]
 nome = "Deposito di Eichhof"
@@ -2391,6 +2586,7 @@ uso = "carburante, classe III"
 conf = "M"
 fonte = "dossier 08 §4.5"
 pianta = "deposito"
+segno = "deposito"
 
 [[luogo]]
 nome = "Poligono di Wildflecken"
@@ -2403,6 +2599,7 @@ uso = "poligono e caserme"
 conf = "A"
 fonte = "dossier 08 §4.5"
 pianta = "caserma"
+segno = "poligono"
 
 [[luogo]]
 nome = "Scuola di fanteria di Hammelburg"
@@ -2414,6 +2611,7 @@ fazione = "nato"
 uso = "esercito tedesco; posizione: la città"
 conf = "M"
 fonte = "dossier 08 §4.3"
+segno = "caserma"
 
 [[luogo]]
 nome = "2° reggimento di cavalleria corazzata"
@@ -2425,6 +2623,7 @@ fazione = "nato"
 uso = "Norimberga"
 conf = "M"
 fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+segno = "rgt"
 
 [[luogo]]
 nome = "1ª divisione corazzata"
@@ -2436,6 +2635,7 @@ fazione = "nato"
 uso = "Ansbach"
 conf = "M"
 fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+segno = "div"
 
 [[luogo]]
 nome = "3ª divisione di fanteria"
@@ -2447,6 +2647,7 @@ fazione = "nato"
 uso = "Würzburg"
 conf = "M"
 fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+segno = "div"
 
 [[luogo]]
 nome = "72ª brigata d'artiglieria"
@@ -2458,6 +2659,7 @@ fazione = "nato"
 uso = "Wertheim"
 conf = "M"
 fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+segno = "brg"
 
 [[luogo]]
 nome = "210ª brigata d'artiglieria"
@@ -2469,6 +2671,7 @@ fazione = "nato"
 uso = "Herzogenaurach"
 conf = "M"
 fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+segno = "brg"
 
 [[luogo]]
 nome = "41ª brigata d'artiglieria"
@@ -2480,6 +2683,7 @@ fazione = "nato"
 uso = "Babenhausen"
 conf = "M"
 fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+segno = "brg"
 
 [[luogo]]
 nome = "42ª brigata d'artiglieria"
@@ -2491,6 +2695,7 @@ fazione = "nato"
 uso = "Giessen"
 conf = "M"
 fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+segno = "brg"
 
 [[luogo]]
 nome = "130ª brigata del genio"
@@ -2502,6 +2707,7 @@ fazione = "nato"
 uso = "Hanau"
 conf = "M"
 fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+segno = "brg"
 
 [[luogo]]
 nome = "Pershing II di Waldheide"
@@ -2514,6 +2720,7 @@ uso = "«Camp Redleg», 56ª brigata; 1983–1990"
 conf = "M"
 fonte = "dossier 08 §4; dossier 15 §4.1"
 pianta = "pershing"
+segno = "missili"
 
 [[luogo]]
 nome = "GLCM di Wüschheim"
@@ -2526,6 +2733,7 @@ uso = "38ª ala, operativa dal 1986 circa; 6 ricoveri"
 conf = "M"
 fonte = "dossier 08 §4; dossier 15 §4.2"
 pianta = "gama"
+segno = "missili"
 
 [[luogo]]
 nome = "Poligono di Grafenwöhr"
@@ -2537,6 +2745,7 @@ fazione = "nato"
 uso = "poligono USA; posizione approssimata"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "poligono"
 
 [[luogo]]
 nome = "Poligono di Hohenfels"
@@ -2548,6 +2757,7 @@ fazione = "nato"
 uso = "poligono USA; posizione approssimata"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "poligono"
 
 [[luogo]]
 nome = "III Corpo tedesco"
@@ -2559,6 +2769,7 @@ fazione = "nato"
 uso = "Coblenza"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "crp"
 
 [[luogo]]
 nome = "2ª divisione tedesca"
@@ -2570,6 +2781,7 @@ fazione = "nato"
 uso = "Kassel"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "div"
 
 [[luogo]]
 nome = "5ª divisione corazzata tedesca"
@@ -2581,6 +2793,7 @@ fazione = "nato"
 uso = "Diez"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "div"
 
 [[luogo]]
 nome = "12ª divisione corazzata tedesca"
@@ -2592,6 +2805,7 @@ fazione = "nato"
 uso = "Veitshöchheim"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "div"
 
 [[luogo]]
 nome = "4ª divisione tedesca"
@@ -2603,6 +2817,7 @@ fazione = "nato"
 uso = "Regensburg"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "div"
 
 [[luogo]]
 nome = "Comando dell'8ª armata della Guardia"
@@ -2614,6 +2829,7 @@ fazione = "patto"
 uso = "Weimar-Nohra"
 conf = "A"
 fonte = "dossier 13 §6, [WP-GSFG]"
+segno = "arm"
 
 [[luogo]]
 nome = "Comando della 3ª armata"
@@ -2625,6 +2841,7 @@ fazione = "patto"
 uso = "Magdeburgo; nel 1986 3ª d'assalto"
 conf = "A"
 fonte = "dossier 13 §6, [WP-GSFG]"
+segno = "arm"
 
 [[luogo]]
 nome = "27ª divisione motorizzata della Guardia"
@@ -2636,6 +2853,7 @@ fazione = "patto"
 uso = "Halle"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "div"
 
 [[luogo]]
 nome = "39ª divisione motorizzata della Guardia"
@@ -2647,6 +2865,7 @@ fazione = "patto"
 uso = "Ohrdruf"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "div"
 
 [[luogo]]
 nome = "57ª divisione motorizzata della Guardia"
@@ -2658,6 +2877,7 @@ fazione = "patto"
 uso = "Naumburg"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "div"
 
 [[luogo]]
 nome = "79ª divisione corazzata della Guardia"
@@ -2669,6 +2889,7 @@ fazione = "patto"
 uso = "Jena"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "div"
 
 [[luogo]]
 nome = "7ª divisione corazzata della Guardia"
@@ -2680,6 +2901,7 @@ fazione = "patto"
 uso = "Rosslau"
 conf = "B"
 fonte = "coldwardecoded.blogspot.com, ordine di battaglia del 1989, fonte debole [B]"
+segno = "div"
 
 [[luogo]]
 nome = "10ª divisione corazzata della Guardia"
@@ -2691,6 +2913,7 @@ fazione = "patto"
 uso = "Altengrabow"
 conf = "B"
 fonte = "coldwardecoded.blogspot.com, ordine di battaglia del 1989, fonte debole [B]"
+segno = "div"
 
 [[luogo]]
 nome = "11ª brigata missili"
@@ -2702,6 +2925,7 @@ fazione = "patto"
 uso = "Jena-Forst"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "missili"
 
 [[luogo]]
 nome = "449ª brigata missili"
@@ -2713,6 +2937,7 @@ fazione = "patto"
 uso = "Arnstadt"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "missili"
 
 [[luogo]]
 nome = "119° reggimento carri"
@@ -2724,6 +2949,7 @@ fazione = "patto"
 uso = "Bad Langensalza"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "rgt"
 
 [[luogo]]
 nome = "900° battaglione d'assalto aereo"
@@ -2735,6 +2961,7 @@ fazione = "patto"
 uso = "Lipsia"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "btg"
 
 [[luogo]]
 nome = "Comando del Distretto militare III"
@@ -2746,6 +2973,7 @@ fazione = "patto"
 uso = "RDT, Lipsia"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "arm"
 
 [[luogo]]
 nome = "4ª divisione motorizzata"
@@ -2757,6 +2985,7 @@ fazione = "patto"
 uso = "RDT, Erfurt"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "div"
 
 [[luogo]]
 nome = "11ª divisione motorizzata"
@@ -2768,6 +2997,7 @@ fazione = "patto"
 uso = "RDT, Halle"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "div"
 
 [[luogo]]
 nome = "3ª brigata missili"
@@ -2779,6 +3009,7 @@ fazione = "patto"
 uso = "RDT, Tautenhain; posizione del paese da verificare"
 conf = "B"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "missili"
 
 [[luogo]]
 nome = "3° reggimento genio"
@@ -2790,6 +3021,7 @@ fazione = "patto"
 uso = "RDT, Gera"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "rgt"
 
 [[luogo]]
 nome = "3° reggimento pontieri"
@@ -2801,6 +3033,7 @@ fazione = "patto"
 uso = "RDT, Dessau"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "rgt"
 
 [[luogo]]
 nome = "3° reggimento d'artiglieria"
@@ -2812,6 +3045,7 @@ fazione = "patto"
 uso = "RDT, Lipsia"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "rgt"
 
 [[luogo]]
 nome = "3° battaglione radio e radioricognizione"
@@ -2823,6 +3057,7 @@ fazione = "patto"
 uso = "RDT, Rudolstadt"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "btg"
 
 [[luogo]]
 nome = "Grenzkommando Süd"
@@ -2834,6 +3069,7 @@ fazione = "patto"
 uso = "RDT, truppe di confine; Erfurt"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+segno = "caserma"
 
 [[luogo]]
 nome = "Wasserkuppe"
@@ -2846,6 +3082,7 @@ uso = "stazione radar, fino a quattro radome; nella slice anche il TPS-43E"
 conf = "A"
 fonte = "dossier 08 §4.6, dossier 15 §5"
 pianta = "radome"
+segno = "radar"
 
 [[luogo]]
 nome = "Lauda"
@@ -2857,6 +3094,7 @@ fazione = "nato"
 uso = "CRC dal 1984–85, con HADR secondo un elenco; bunker «Gustav»"
 conf = "M"
 fonte = "dossier 04 §1.2 e §4.1; posizione: la città"
+segno = "radar"
 
 [[luogo]]
 nome = "Erndtebrück"
@@ -2868,6 +3106,7 @@ fazione = "nato"
 uso = "sito MPR probabile, dedotto"
 conf = "B"
 fonte = "dossier 04 §1.2 [B]; posizione: la città"
+segno = "radar"
 
 [[luogo]]
 nome = "Auenhausen"
@@ -2879,6 +3118,7 @@ fazione = "nato"
 uso = "sito MPR probabile, dedotto"
 conf = "B"
 fonte = "dossier 04 §1.2 [B]; posizione: la città"
+segno = "radar"
 
 [[luogo]]
 nome = "Mehlingen"
@@ -2890,6 +3130,7 @@ fazione = "nato"
 uso = "TPS-43E, 601° stormo USAF; attivo"
 conf = "M"
 fonte = "dossier 04 §1.2; posizione: il paese"
+segno = "radar"
 
 [[luogo]]
 nome = "Schneeberg"
@@ -2902,6 +3143,7 @@ uso = "posto d'ascolto e radar sul Fichtelgebirge"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
 pianta = "radome"
+segno = "radar"
 
 [[luogo]]
 nome = "Hoher Meissner"
@@ -2914,6 +3156,7 @@ uso = "posto d'ascolto"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
 pianta = "radome"
+segno = "ascolto"
 
 [[luogo]]
 nome = "Brocken"
@@ -2926,6 +3169,7 @@ uso = "posto d'ascolto sovietico, e della RDT, sulla cima"
 conf = "M"
 fonte = "conoscenza consolidata [M]"
 pianta = "radome"
+segno = "ascolto"
 
 [[luogo]]
 nome = "Grosser Inselsberg"
@@ -2938,6 +3182,7 @@ uso = "posto radar e d'ascolto"
 conf = "B"
 fonte = "conoscenza consolidata, da verificare con una fonte [B]"
 pianta = "radome"
+segno = "radar"
 
 [[luogo]]
 nome = "Reiterswiesen"
@@ -2949,6 +3194,7 @@ fazione = "nato"
 uso = "I-HAWK, A/1-1, poi A/3-52 ADA; è la batteria viva della slice"
 conf = "M"
 fonte = "dossier 08 §4.6; usarmygermany.com, 10th ADA Brigade [M]"
+segno = "sam"
 
 [[luogo]]
 nome = "Wildflecken"
@@ -2960,6 +3206,7 @@ fazione = "nato"
 uso = "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione; attiva"
 conf = "M"
 fonte = "usarmygermany.com, 10th ADA Brigade [M]; posizione nel poligono STIMA"
+segno = "sam"
 
 [[luogo]]
 nome = "Schweinfurt Conn"
@@ -2971,6 +3218,7 @@ fazione = "nato"
 uso = "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988; attiva"
 conf = "M"
 fonte = "usarmygermany.com, 69th ADA Brigade [M]"
+segno = "sam"
 
 [[luogo]]
 nome = "Dörrnwasserlos"
@@ -2983,6 +3231,7 @@ uso = "I-HAWK, C/3-7 ADA, a nord-nord-est di Bamberga; documentata fino al 1985"
 conf = "B"
 fonte = "usarmygermany.com, 69th ADA Brigade [M]; posizione: il paese"
 pianta = "hawk"
+segno = "sam"
 
 [[luogo]]
 nome = "Kitzingen"
@@ -2994,6 +3243,7 @@ fazione = "nato"
 uso = "I-HAWK, B/6-52 ADA, poi Patriot dal 1987; nel 1986 ancora HAWK, attiva"
 conf = "B"
 fonte = "usarmygermany.com, 69th ADA Brigade [M]; posizione STIMA"
+segno = "sam"
 
 [[luogo]]
 nome = "Giessen Annerod"
@@ -3005,6 +3255,7 @@ fazione = "nato"
 uso = "Patriot, A/4-43 ADA, ex sito HAWK; date in conflitto"
 conf = "M"
 fonte = "dossier 08 §4.6; usarmygermany.com, 10th ADA Brigade [M]"
+segno = "sam"
 
 [[luogo]]
 nome = "Hanau"
@@ -3016,6 +3267,7 @@ fazione = "nato"
 uso = "Patriot, 2/43 ADA; sito non trovato"
 conf = "B"
 fonte = "dossier 08 §4.6; posizione: la città"
+segno = "sam"
 
 [[luogo]]
 nome = "Flechtdorf"
@@ -3027,6 +3279,7 @@ fazione = "nato"
 uso = "HAWK belga in prima linea; attiva"
 conf = "M"
 fonte = "dossier 04 §4.2"
+segno = "sam"
 
 [[luogo]]
 nome = "18ª brigata contraerea"
@@ -3038,6 +3291,7 @@ fazione = "patto"
 uso = "Gotha; un'altra fonte dà battaglioni ad Arnstadt, Meiningen e Saalfeld"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "sam_comando"
 
 [[luogo]]
 nome = "1075° reggimento contraereo"
@@ -3049,6 +3303,7 @@ fazione = "patto"
 uso = "Weimar"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "sam_comando"
 
 [[luogo]]
 nome = "286° reggimento contraereo della Guardia"
@@ -3060,6 +3315,7 @@ fazione = "patto"
 uso = "Halle"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "sam_comando"
 
 [[luogo]]
 nome = "915° reggimento contraereo"
@@ -3071,6 +3327,7 @@ fazione = "patto"
 uso = "Ohrdruf"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "sam_comando"
 
 [[luogo]]
 nome = "901° reggimento contraereo"
@@ -3082,6 +3339,7 @@ fazione = "patto"
 uso = "Naumburg"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+segno = "sam_comando"
 
 [[luogo]]
 nome = "3° reggimento missili contraerei"
@@ -3093,6 +3351,7 @@ fazione = "patto"
 uso = "RDT, Distretto III, Hohenmölsen"
 conf = "M"
 fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+segno = "sam_comando"
 
 [[luogo]]
 nome = "51ª brigata contraerea"
@@ -3104,6 +3363,7 @@ fazione = "patto"
 uso = "RDT, comando a Sprötau"
 conf = "M"
 fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+segno = "sam_comando"
 
 [[luogo]]
 nome = "FRA 5123 Seeberg"
@@ -3116,6 +3376,7 @@ uso = "RDT, S-75 presso Gotha; FRA 193 dal 1974, FRA 513 dal 1980, numero 5123 d
 conf = "M"
 fonte = "waymarking, posizione missilistica di Seeberg [M]; pianta a sei rampe: mil-airfields, Kroppen [B]"
 pianta = "s75"
+segno = "sam"
 
 [[luogo]]
 nome = "FRA 5121 Dietersdorf"
@@ -3127,6 +3388,7 @@ fazione = "patto"
 uso = "RDT, 51ª brigata; posizione: il paese, ambigua"
 conf = "B"
 fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+segno = "sam"
 
 [[luogo]]
 nome = "FRA 5122 Blankenburg"
@@ -3138,6 +3400,7 @@ fazione = "patto"
 uso = "RDT, 51ª brigata; posizione: il paese, ambigua"
 conf = "B"
 fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+segno = "sam"
 
 [[luogo]]
 nome = "FRA 5124 Remda"
@@ -3149,6 +3412,7 @@ fazione = "patto"
 uso = "RDT, 51ª brigata; posizione: il paese"
 conf = "B"
 fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+segno = "sam"
 
 [[luogo]]
 nome = "FRA 5125 Eckolstädt"
@@ -3160,3 +3424,244 @@ fazione = "patto"
 uso = "RDT, 51ª brigata; posizione: il paese"
 conf = "B"
 fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+segno = "sam"
+
+[[toponimo]]
+nome = "RHÖN"
+lat = 50.47
+lon = 9.98
+genere = "rilievo"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "VOGELSBERG"
+lat = 50.52
+lon = 9.2
+genere = "rilievo"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "SPESSART"
+lat = 50.03
+lon = 9.45
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "SELVA DI TURINGIA"
+lat = 50.68
+lon = 10.75
+genere = "rilievo"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "HARZ"
+lat = 51.75
+lon = 10.6
+genere = "rilievo"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "ODENWALD"
+lat = 49.6
+lon = 9.0
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "TAUNUS"
+lat = 50.25
+lon = 8.35
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "WESTERWALD"
+lat = 50.6
+lon = 7.95
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "FICHTELGEBIRGE"
+lat = 50.03
+lon = 11.85
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "FRANKENWALD"
+lat = 50.35
+lon = 11.5
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "STEIGERWALD"
+lat = 49.8
+lon = 10.5
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "KNÜLL"
+lat = 50.9
+lon = 9.45
+genere = "rilievo"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "KELLERWALD"
+lat = 51.07
+lon = 9.0
+genere = "rilievo"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "SAUERLAND"
+lat = 51.2
+lon = 8.2
+genere = "rilievo"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "SOLLING"
+lat = 51.72
+lon = 9.5
+genere = "rilievo"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "HAINICH"
+lat = 51.07
+lon = 10.42
+genere = "rilievo"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Reno"
+lat = 50.05
+lon = 7.75
+genere = "acqua"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Meno"
+lat = 50.02
+lon = 8.9
+genere = "acqua"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Fulda"
+lat = 51.0
+lon = 9.55
+genere = "acqua"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Werra"
+lat = 50.8
+lon = 10.1
+genere = "acqua"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Weser"
+lat = 51.6
+lon = 9.55
+genere = "acqua"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Saale"
+lat = 51.2
+lon = 11.85
+genere = "acqua"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Neckar"
+lat = 49.4
+lon = 9.05
+genere = "acqua"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Lahn"
+lat = 50.6
+lon = 8.2
+genere = "acqua"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Mosella"
+lat = 50.05
+lon = 7.45
+genere = "acqua"
+rango = 2
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Elba"
+lat = 52.1
+lon = 11.75
+genere = "acqua"
+rango = 1
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Sinn"
+lat = 50.25
+lon = 9.72
+genere = "acqua"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Kinzig"
+lat = 50.2
+lon = 9.2
+genere = "acqua"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Unstrut"
+lat = 51.2
+lon = 11.1
+genere = "acqua"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"
+
+[[toponimo]]
+nome = "Regnitz"
+lat = 49.75
+lon = 10.97
+genere = "acqua"
+rango = 3
+fonte = "conoscenza consolidata; posizione del nome STIMA [B]"

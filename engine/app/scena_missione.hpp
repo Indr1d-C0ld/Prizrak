@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "grafica/caratteri.hpp"
+#include "foglio_carta.hpp"
 #include "grafica/palette.hpp"
 #include "missione.hpp"
 #include "replay.hpp"
@@ -52,6 +53,13 @@ public:
     void imposta_piano(std::vector<VoloProva::Punto> piano) { piano_ = std::move(piano); }
     // sul briefing: la carta di lavoro in cui si cambia il piano
     static constexpr Rettangolo CARTA_BRIEFING{334, 30, 296, 262};
+    // i filtri della carta di lavoro: si accendono e si spengono sulla legenda
+    enum Filtro { F_CITTA, F_AEROPORTI, F_CENTRALI, F_REPARTI, F_MISSILI, F_DEPOSITI, F_RADAR, F_SAM, F_PORTATE, F_NEMICO, F_NOSTRI, F_CIVILI, F_NOMI, F_RILIEVO, F_RETE, F_RETICOLO, N_FILTRI };
+    bool filtro(Filtro f) const { return filtri_[f]; }
+    bool legenda_aperta() const { return legenda_aperta_; }
+    static constexpr Rettangolo BOTTONE_LEGENDA{510, 326, 118, 11}, BOTTONE_MATITA{510, 339, 118, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
+    int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
+    static Rettangolo riga_legenda(int i) { return {FOGLIO_LEGENDA.x + 6 + (i / 8) * 146, FOGLIO_LEGENDA.y + 15 + (i % 8) * 13, 142, 12}; }
     // A volo finito salva il nastro in questa cartella (replay/<missione>_<data>.prz); vuota: non salva
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
@@ -69,6 +77,9 @@ private:
     void disegna_debriefing(Tela& t);
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
+    void disegna_legenda(Tela& t);
+    void scrivi_chiaro(Tela& t, const Carattere& f, int x, int y, const std::string& testo, std::uint8_t colore) const;   // col bordo color carta
+    bool luogo_visibile(const Luogo& l) const;
     VistaCarta vista_iniziale(const Rettangolo& r) const;
     static double curve_lavoro_m(const VistaCarta& v);
     void scrivi(Tela& t, int x, int y, const std::string& riga, std::uint64_t seme, bool penna = false) const;
@@ -87,7 +98,15 @@ private:
     std::unique_ptr<Missione> missione_;
     Fase fase_ = Fase::briefing;
     Palette carta_;
-    Carattere macchina_, stampino_, b7_, b10_, b10i_, a14_;
+    Carattere macchina_, stampino_, b7_, b10_, b10i_, a14_, cifre5_;
+    FoglioCarta foglio_;
+    std::array<bool, N_FILTRI> filtri_ = [] {
+        std::array<bool, N_FILTRI> a{};
+        a.fill(true);
+        return a;
+    }();
+    bool legenda_aperta_ = false;
+    int matita_ = 0;
     std::vector<std::uint8_t> legno_;   // il tavolo, 640 × 480
     std::vector<std::uint8_t> foto_;    // la foto di ricognizione, già nella rampa della foto
     int foto_w_ = 0, foto_h_ = 0;

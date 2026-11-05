@@ -177,6 +177,19 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### La carta di lavoro (nodo 22, 0.22.0)
+
+- **Fondo** (`ScenaMissione::prepara_foglio`, `foglio_`): ogni pixel riassume le celle che copre, fino a 9 × 9; soglie dell'acqua e degli abitati che salgono da lontano; da ×2 in giù un filtro toglie i pixel isolati; il rilievo è lisciato due volte, perché il GLO-90 comprende le chiome; sfumo a retino da nord-ovest; curve ridotte alla quinta dove sono troppo fitte; quote delle cime. **Si rifà solo se cambiano vista o filtri del fondo:** 30–70 ms a macchina occupata, a teatro intero 47–71; dopo, tutta la schermata 1–1,5 ms. Trascinando a ×1 si sente.
+- **Rete** (`tools/carta/rete.py`, `data/carta/rete.toml`, `LineaCarta`): da OpenStreetMap, ODbL. 399 linee di autostrade, 5536 di ferrovie, 332 di fiumi, 737 KB. Il filtro del 1986 è nel programma: linee veloci via, autostrade per numero **a memoria**, A66, A44, A14 tagliate. Dossier 20 §5. Si legge in `Luoghi::carica`; non entra in simulazione.
+- **Ritocchi dopo la prima prova:** ferrovie intere da ×2, con la tacca solo al massimo ingrandimento; alone delle scritte più largo.
+- **Segni** (`disegna_simbolo`, `traccia_segno`, `Luogo::segno`): dedotti da nome e uso in `tools/luoghi/costruisci.py`, con un alone. Ogni forma ha la sua confidenza nel dossier 20 §3; **molte sono STIMA**. Li usa anche la `F3`.
+- **Scritte** (`scrivi_chiaro`, `NomiSullaCarta`): bordo color carta; prima i segni e la rotta occupano il posto, poi i nomi dal più importante, su quattro lati; toponimi e quote se c'è spazio.
+- **Legenda e filtri** (`disegna_legenda`, `Filtro`, `filtri_`): 16 righe, clic. Non è salvata fra le sessioni, e non è nel nastro come stato: il clic c'è, ma non tocca il volo.
+- **Palette:** `T_PRATO` e seguenti, da 157 a 163, in `palette_carta.pal`.
+- **Lo stesso fondo sulla `F3`** (`FoglioCarta`, `foglio_carta.*`): con le tinte più vicine della palette di giorno (`tinte_da`). Foglio con 48 pixel di margine per lato, che scorre: seguendo l'aereo non si rifà a ogni passo.
+- **Annotazioni** (`Annotazione`, `VoloProva::annota`, `disegna_annotazioni`, `BOTTONE_MATITA`): croce, cerchio, triangolo, tratto, numerate, nel briefing; visibili anche su `F3`, CART e PIAN. Non entrano in simulazione, né nel nastro come stato: nel replay non ci sono.
+- **Fuori da questo nodo:** statali, testo delle annotazioni, annotare in volo (con i punti segnati del prossimo blocco), il fascicolo del bersaglio.
+
 ### I siti del teatro e la RDT (nodo 21, 0.21.0)
 
 - **Più batterie** (`DifesaAerea::Batteria`, `catena`, `ElementoSito::batteria`, `posto`): stato, tempi e HPI assegnato sono per batteria; un missile alla volta per batteria; le sezioni restano dentro la batteria. Non si passano bersagli: il centro di controllo non c'è ancora. Il punto dei due ascoltatori vale per la batteria 0.
@@ -515,6 +528,7 @@ tastierino, mostra i valori di tutti gli assi dei joystick e l'ultimo comando co
 | `data/aerei/prizrak/comandi_volo.toml` | leggi del fly-by-wire e del SAU | dossier 09 §3, tarato sulle prove del motore |
 | `data/aerei/prizrak/firma.toml`, `data/radar/*.toml`, `data/sensori/spo15.toml` | firma, radar, avvisatore (formato in `data/radar/FORMATO.md`) | `tools/radar/` (93 prove sui casi del dossier 06) |
 | `data/modelli/*.toml`, `data/siti/*.toml` | modelli a facce piatte (difesa, Prizrak, KAB-500L, MIM-23B) e piante dei siti (formato in `data/modelli/FORMATO.md`) | `tools/modelli/` |
+| `data/carta/rete.toml` | autostrade, ferrovie, grandi fiumi, da OpenStreetMap, ODbL | `tools/carta/rete.py` |
 | `data/scenari/slice_fulda.toml` | siti, altri siti del teatro, radar ai ruoli, tempi della catena, lanci | a mano, dossier 04 e 08 |
 | `data/armi/*.toml`, `data/danni/*.toml` | armi e vulnerabilità (formato in `data/armi/FORMATO.md`) | `tools/armi/` (47 prove sui casi dei dossier 04, 16 e 17) |
 | `data/missioni/*.toml` | missioni: partenza, rotta, obiettivi, ordine (commentato nel file) | a mano, dossier 08 §4.9 |

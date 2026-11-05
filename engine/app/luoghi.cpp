@@ -59,6 +59,7 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         l.uso = (*s)["uso"].value_or(std::string{});
         l.combustibile = (*s)["combustibile"].value_or(std::string{});
         l.conf = (*s)["conf"].value_or(std::string{});
+        l.segno = (*s)["segno"].value_or(std::string{});
         l.fonte = (*s)["fonte"].value_or(std::string{});
         const std::string tipo = (*s)["tipo"].value_or(std::string{});
         l.tipo = tipo == "aeroporto" ? Luogo::Tipo::aeroporto : tipo == "centrale" ? Luogo::Tipo::centrale : tipo == "base" ? Luogo::Tipo::base
@@ -107,40 +108,180 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         }
         d.luoghi_.push_back(std::move(l));
     }
+    if (const auto* top = t["toponimo"].as_array())
+        for (const auto& n : *top)
+            if (const auto* s = n.as_table()) {
+                Toponimo q;
+                q.nome = (*s)["nome"].value_or(std::string{});
+                q.acqua = (*s)["genere"].value_or(std::string{}) == "acqua";
+                q.rango = (*s)["rango"].value_or(3);
+                terreno.metri((*s)["lat"].value_or(0.0), (*s)["lon"].value_or(0.0), q.x, q.y);
+                d.toponimi_.push_back(std::move(q));
+            }
+    // la rete è solo per la carta: se manca il file, niente
+    if (const std::string pr = dati + "/carta/rete.toml"; std::filesystem::exists(pr)) {
+        toml::table tr;
+        try {
+            tr = toml::parse_file(pr);
+        } catch (const toml::parse_error& e) {
+            throw std::runtime_error(pr + ": " + std::string(e.description()));
+        }
+        if (const auto* linee = tr["linea"].as_array())
+            for (const auto& n : *linee) {
+                const auto* s = n.as_table();
+                const auto* p = s ? (*s)["punti"].as_array() : nullptr;
+                if (!p || p->size() < 4) continue;
+                LineaCarta l;
+                const std::string g = (*s)["genere"].value_or(std::string{});
+                l.genere = g == "autostrade" ? LineaCarta::Genere::autostrada : g == "fiumi" ? LineaCarta::Genere::fiume : LineaCarta::Genere::ferrovia;
+                l.punti.reserve(p->size() / 2);
+                l.x0 = l.y0 = 1e18, l.x1 = l.y1 = -1e18;
+                for (std::size_t i = 0; i + 1 < p->size(); i += 2) {
+                    double x, y;
+                    terreno.metri((*p)[i].value_or(0.0), (*p)[i + 1].value_or(0.0), x, y);
+                    l.punti.push_back({x, y});
+                    l.x0 = std::min(l.x0, x), l.x1 = std::max(l.x1, x), l.y0 = std::min(l.y0, y), l.y1 = std::max(l.y1, y);
+                }
+                d.rete_.push_back(std::move(l));
+            }
+    }
     return out;
 }
 
-void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore) {
+namespace {
+
+// Una penna che scrive il segno: prima l'alone negli otto vicini, poi il colore
+struct PennaSegno {
+    Tela& t;
+    int x, y;
+    std::uint8_t c;
+    void l(int x0, int y0, int x1, int y1) const { t.linea(x + x0, y + y0, x + x1, y + y1, c); }
+    void r(int x0, int y0, int w, int h) const { t.rettangolo_pieno(x + x0, y + y0, w, h, c); }
+    void o(int x0, int y0, int w, int h) const { t.cornice(x + x0, y + y0, w, h, c); }
+    void cerchio(int cx, int cy, int raggio) const {
+        for (int g = 0; g < 360; g += 15)
+            t.pixel(x + cx + static_cast<int>(std::lround(std::sin(g * G) * raggio)), y + cy - static_cast<int>(std::lround(std::cos(g * G) * raggio)), c);
+    }
+};
+
+// l'asta della bandierina, alla base c'è il posto vero
+void asta(const PennaSegno& p) {
+    p.l(0, -9, 0, 1);
+    p.l(-1, 1, 1, 1);
+}
+
+void traccia_segno(const PennaSegno& p, const Luogo& l) {
+    const std::string& s = l.segno;
     switch (l.tipo) {
         case Luogo::Tipo::citta:
-            t.cornice(px - 1, py - 1, 3, 3, colore);
-            break;
-        case Luogo::Tipo::aeroporto: {
-            const double pr = (l.pista_m > 0.0 ? l.pista_prua : 90.0) * G;
-            const int dx = static_cast<int>(std::lround(std::sin(pr) * 5.0)), dy = static_cast<int>(std::lround(std::cos(pr) * 5.0));
-            t.linea(px - dx, py + dy, px + dx, py - dy, colore);
-            t.linea(px - dy / 2, py - dx / 2, px + dy / 2, py + dx / 2, colore);
-            break;
-        }
+            if (l.rango <= 1) p.r(-2, -2, 5, 5);
+            else if (l.rango == 2) p.o(-2, -2, 5, 5);
+            else p.o(-1, -1, 3, 3);
+            return;
+        case Luogo::Tipo::aeroporto:
+            // l'aeroplanino pieno dei segni sovietici (TM 30-548, n. 111), ali e coda
+            p.l(0, -5, 0, 4);
+            p.l(-5, -1, 5, -1);
+            p.l(-3, -2, 3, -2);
+            p.l(-2, 4, 2, 4);
+            return;
         case Luogo::Tipo::centrale:
-            t.linea_verticale(px, py - 6, py, colore);
-            t.linea_orizzontale(px - 2, px + 2, py, colore);
-            break;
-        case Luogo::Tipo::base:
-            t.linea_verticale(px, py - 6, py, colore);
-            t.rettangolo_pieno(px, py - 6, 4, 3, colore);
-            break;
+            if (s == "atomica") {
+                p.cerchio(0, 0, 4);
+                p.r(-1, -1, 3, 3);
+            } else {
+                // fabbrica con la ciminiera (TM 30-548, n. 19) e la saetta dentro
+                p.o(-4, -2, 8, 6);
+                p.l(2, -6, 2, -2);
+                p.l(-1, -1, -2, 1);
+                p.l(-2, 1, 0, 1);
+                p.l(0, 1, -1, 3);
+            }
+            return;
         case Luogo::Tipo::radar:
-            t.linea(px - 3, py - 4, px, py - 1, colore);
-            t.linea(px + 3, py - 4, px, py - 1, colore);
-            t.linea_verticale(px, py - 1, py + 2, colore);
-            break;
+            if (s == "ascolto") {
+                // il palo radio con la saetta (TM 30-548, n. 110)
+                p.l(0, -6, 0, 2);
+                p.l(-1, 2, 1, 2);
+                p.l(-3, -6, 0, -4);
+                p.l(0, -4, -3, -2);
+                p.l(3, -6, 0, -4);
+                p.l(0, -4, 3, -2);
+            } else {
+                // il semicerchio del radar (STIMA, dalla simbologia russa di oggi) su un'asta
+                for (int g = -90; g <= 90; g += 15)
+                    p.t.pixel(p.x + static_cast<int>(std::lround(std::sin(g * G) * 5)), p.y - 1 + static_cast<int>(std::lround(std::cos(g * G) * 4)) - 4, p.c);
+                p.l(0, -1, 0, 3);
+                p.l(-2, 3, 2, 3);
+            }
+            return;
         case Luogo::Tipo::sam:
-            t.linea_verticale(px, py - 5, py + 2, colore);
-            t.linea(px - 2, py - 3, px, py - 5, colore);
-            t.linea(px + 2, py - 3, px, py - 5, colore);
+            // la freccia verso l'alto della contraerea; due barre alla base: missili, non cannoni (STIMA, dalla simbologia russa di oggi)
+            p.l(0, -8, 0, 3);
+            p.l(-3, -5, 0, -8);
+            p.l(3, -5, 0, -8);
+            p.l(-3, 1, 3, 1);
+            p.l(-3, 3, 3, 3);
+            if (s == "sam_comando") p.r(1, -3, 4, 3);
+            return;
+        case Luogo::Tipo::base:
             break;
     }
+    if (s == "missili") {
+        // il missile a terra: corpo doppio e alette
+        p.l(0, -8, 0, 3);
+        p.l(1, -7, 1, 3);
+        p.l(-2, 3, 0, 0);
+        p.l(3, 3, 1, 0);
+        p.l(-2, 5, 3, 5);
+    } else if (s == "deposito") {
+        // il serbatoio (TM 30-548, n. 30)
+        p.cerchio(0, 0, 3);
+        p.l(-3, 0, 3, 0);
+    } else if (s == "poligono") {
+        p.o(-4, -4, 9, 9);
+        p.l(-4, -4, 4, 4);
+        p.l(-4, 4, 4, -4);
+    } else if (s == "posto") {
+        p.l(-4, 3, 0, -4);
+        p.l(0, -4, 4, 3);
+        p.l(-4, 3, 4, 3);
+    } else {
+        // la bandierina del posto comando: triangolo battaglione, rettangolo reggimento, taglio obliquo brigata, coda di rondine divisione,
+        // due righe verticali corpo, due orizzontali armata (dossier 10 §3.8)
+        asta(p);
+        if (s == "btg") {
+            static constexpr int FINE[5] = {3, 5, 7, 5, 3};
+            for (int k = 0; k < 5; ++k) p.l(1, -9 + k, FINE[k], -9 + k);
+        } else if (s == "rgt") {
+            p.r(1, -9, 8, 5);
+        } else if (s == "brg") {
+            for (int k = 0; k < 5; ++k) p.l(1, -9 + k, 8 - k, -9 + k);
+        } else if (s == "div") {
+            static constexpr int FINE[5] = {8, 7, 5, 7, 8};
+            for (int k = 0; k < 5; ++k) p.l(1, -9 + k, FINE[k], -9 + k);
+        } else if (s == "crp") {
+            p.o(1, -9, 9, 6);
+            p.l(4, -9, 4, -4);
+            p.l(7, -9, 7, -4);
+        } else if (s == "arm") {
+            p.o(1, -10, 9, 7);
+            p.l(1, -8, 9, -8);
+            p.l(1, -6, 9, -6);
+        } else {
+            p.r(1, -9, 5, 3);
+        }
+    }
+}
+
+}  // namespace
+
+void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore, int alone) {
+    if (alone >= 0)
+        for (int dy = -1; dy <= 1; ++dy)
+            for (int dx = -1; dx <= 1; ++dx)
+                if (dx != 0 || dy != 0) traccia_segno({t, px + dx, py + dy, static_cast<std::uint8_t>(alone)}, l);
+    traccia_segno({t, px, py, colore}, l);
 }
 
 const Ostacolo* Luoghi::urta(double x, double y, double z) const {

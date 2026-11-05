@@ -450,6 +450,61 @@ std::vector<std::array<double, 2>> VoloProva::tracciato_sau() const {
     return p;
 }
 
+void VoloProva::annota(Annotazione::Genere g, double x, double y, double tolleranza_m) {
+    // un tocco su una che c'è la toglie: non servono altri comandi
+    const auto vicina = std::find_if(annotazioni_.begin(), annotazioni_.end(), [&](const Annotazione& a) { return std::hypot(a.x - x, a.y - y) <= tolleranza_m; });
+    if (!tratto_da_ && vicina != annotazioni_.end()) {
+        annotazioni_.erase(vicina);
+        return;
+    }
+    Annotazione a;
+    a.genere = g, a.x = x, a.y = y;
+    if (g == Annotazione::Genere::tratto) {
+        if (!tratto_da_) {
+            tratto_da_ = {x, y};
+            return;
+        }
+        a.x = (*tratto_da_)[0], a.y = (*tratto_da_)[1], a.x2 = x, a.y2 = y;
+        tratto_da_.reset();
+    }
+    // il numero più basso libero, per poterle citare
+    for (a.numero = 1; std::any_of(annotazioni_.begin(), annotazioni_.end(), [&](const Annotazione& q) { return q.numero == a.numero; }); ++a.numero) {
+    }
+    annotazioni_.push_back(a);
+}
+
+void VoloProva::disegna_annotazioni(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const {
+    for (const Annotazione& a : annotazioni_) {
+        int px, py;
+        schermo(a.x, a.y, px, py);
+        switch (a.genere) {
+            case Annotazione::Genere::croce:
+                t.linea(px - 3, py - 3, px + 3, py + 3, colore);
+                t.linea(px - 3, py + 3, px + 3, py - 3, colore);
+                break;
+            case Annotazione::Genere::cerchio:
+                for (int g = 0; g < 24; ++g) {
+                    const double a_g = g * std::numbers::pi / 12.0;
+                    t.pixel(px + static_cast<int>(std::lround(std::sin(a_g) * 5)), py - static_cast<int>(std::lround(std::cos(a_g) * 5)), colore);
+                }
+                break;
+            case Annotazione::Genere::triangolo:
+                t.linea(px - 4, py + 3, px, py - 4, colore);
+                t.linea(px, py - 4, px + 4, py + 3, colore);
+                t.linea(px - 4, py + 3, px + 4, py + 3, colore);
+                break;
+            case Annotazione::Genere::tratto: {
+                int qx, qy;
+                schermo(a.x2, a.y2, qx, qy);
+                t.linea(px, py, qx, qy, colore);
+                t.rettangolo_pieno(px - 1, py - 1, 3, 3, colore);
+                t.rettangolo_pieno(qx - 1, qy - 1, 3, 3, colore);
+                break;
+            }
+        }
+    }
+}
+
 void VoloProva::disegna_tracciato_sau(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const {
     const auto p = tracciato_sau();
     if (p.empty()) return;

@@ -926,55 +926,9 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
 }
 
 void VoloProva::disegna_fondo_carta() {
-    // Il fondo della carta di controllo: la carta d'epoca dal suolo e dalle curve di livello, più fitte man mano che si ingrandisce, e il
-    // reticolo di 10 o 50 km. Non si muove con l'aereo: si rifà solo quando la carta si sposta
-    const Rettangolo& r = carta_.area();
-    if (fondo_livello_ == carta_.livello() && fondo_cx_ == carta_.cx() && fondo_cy_ == carta_.cy()) return;
-    fondo_livello_ = carta_.livello(), fondo_cx_ = carta_.cx(), fondo_cy_ = carta_.cy();
-    fondo_carta_.resize(static_cast<std::size_t>(r.w) * r.h);
-    const double sc = carta_.scala(), passo = sc > 500.0 ? 500.0 : sc > 250.0 ? 200.0 : sc > 120.0 ? 100.0 : sc > 50.0 ? 50.0 : 20.0;
-    const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
-    // una riga di quote in più e un pixel in più a destra, per le curve
-    std::vector<int> quote(static_cast<std::size_t>(r.w + 1) * (r.h + 1));
-    for (int py = 0; py <= r.h; ++py)
-        for (int px = 0; px <= r.w; ++px) {
-            double x, y;
-            carta_.mondo(r.x + px + 0.5, r.y + py + 0.5, x, y);
-            quote[static_cast<std::size_t>(py) * (r.w + 1) + px] = static_cast<int>(terreno_.quota(x, y) / passo);
-        }
-    for (int py = 0; py < r.h; ++py)
-        for (int px = 0; px < r.w; ++px) {
-            double x, y;
-            carta_.mondo(r.x + px + 0.5, r.y + py + 0.5, x, y);
-            const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), rr = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
-            std::uint8_t col = blocco::CARTA;   // carta bianca
-            switch (terreno_.suolo_cella(c, rr)) {
-                case Suolo::latifoglie: case Suolo::conifere: col = blocco::CARTA + 1; break;
-                case Suolo::acqua: col = blocco::CARTA + 2; break;
-                case Suolo::abitato: col = blocco::CARTA + 4; break;
-                case Suolo::industria: col = blocco::CARTA + 3; break;
-                default: break;
-            }
-            const std::size_t k = static_cast<std::size_t>(py) * (r.w + 1) + px;
-            if (quote[k] != quote[k + 1] || quote[k] != quote[k + r.w + 1]) col = blocco::CARTA + 3;
-            fondo_carta_[static_cast<std::size_t>(py) * r.w + px] = col;
-        }
-    const auto reticolo = static_cast<std::uint8_t>(blocco::CARTA + 6);
-    const double m = carta_.scala() * r.w / 2.0, n = carta_.scala() * r.h / 2.0;
-    // a tutto il teatro 10 km farebbero un pixel su dodici: il reticolo si allarga
-    const double passo_ret = carta_.scala() > 400.0 ? 50000.0 : 10000.0;
-    for (double gx = std::ceil((carta_.cx() - m) / passo_ret) * passo_ret; gx < carta_.cx() + m; gx += passo_ret) {
-        int px, py;
-        carta_.schermo(gx, carta_.cy(), px, py);
-        for (int y = 0; y < r.h; y += 4)
-            if (px >= r.x && px < r.x + r.w) fondo_carta_[static_cast<std::size_t>(y) * r.w + (px - r.x)] = reticolo;
-    }
-    for (double gy = std::ceil((carta_.cy() - n) / passo_ret) * passo_ret; gy < carta_.cy() + n; gy += passo_ret) {
-        int px, py;
-        carta_.schermo(carta_.cx(), gy, px, py);
-        for (int x = 0; x < r.w; x += 4)
-            if (py >= r.y && py < r.y + r.h) fondo_carta_[static_cast<std::size_t>(py - r.y) * r.w + x] = reticolo;
-    }
+    // il fondo della carta di controllo è lo stesso foglio del briefing, con le tinte più vicine di questa palette
+    const double sc = carta_.scala(), curve = sc > 500.0 ? 500.0 : sc > 250.0 ? 200.0 : sc > 120.0 ? 100.0 : sc > 50.0 ? 50.0 : 20.0;
+    foglio_.prepara(carta_, terreno_, *luoghi_, FoglioCarta::tinte_da(pal_), true, true, curve);
 }
 
 Rettangolo VoloProva::tasto_segui() const {
@@ -1029,26 +983,20 @@ void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& 
     t.cornice(x + 2, y + 2, 3, 3, inchiostro);
     b7_.disegna(t, x + 12, y, "CITTÀ, COI NOMI SECONDO LA SCALA", inchiostro);
     y += 11;
-    t.linea(x, y + 5, x + 7, y + 1, inchiostro);
-    b7_.disegna(t, x + 12, y, "AEROPORTO, IN ROSSO SE DEL PATTO", inchiostro);
-    y += 11;
-    t.linea_verticale(x + 3, y, y + 6, inchiostro);
-    t.linea_orizzontale(x + 1, x + 5, y + 6, inchiostro);
-    b7_.disegna(t, x + 12, y, "CENTRALE, IN ROSSO SE DEL PATTO", inchiostro);
-    y += 11;
-    t.linea_verticale(x + 3, y, y + 6, inchiostro);
-    t.rettangolo_pieno(x + 3, y, 4, 3, inchiostro);
-    b7_.disegna(t, x + 12, y, "BASE O REPARTO", inchiostro);
-    y += 11;
-    t.linea(x, y + 1, x + 3, y + 4, inchiostro);
-    t.linea(x + 6, y + 1, x + 3, y + 4, inchiostro);
-    t.linea_verticale(x + 3, y + 4, y + 7, inchiostro);
-    b7_.disegna(t, x + 12, y, "RADAR O POSTO D'ASCOLTO", inchiostro);
-    y += 11;
-    t.linea_verticale(x + 3, y, y + 7, inchiostro);
-    t.linea(x + 1, y + 2, x + 3, y, inchiostro);
-    t.linea(x + 5, y + 2, x + 3, y, inchiostro);
-    b7_.disegna(t, x + 12, y, "SAM, NOTO: NON TUTTI SPARANO ANCORA", inchiostro);
+    // gli stessi segni della carta di lavoro (capitolo 12, §12.2)
+    const auto voce = [&](Luogo::Tipo tipo, const char* segno, const char* testo) {
+        y += 2;
+        Luogo l;
+        l.tipo = tipo, l.segno = segno;
+        disegna_simbolo(t, l, x + 4, y + 6, inchiostro);
+        b7_.disegna(t, x + 14, y, testo, inchiostro);
+        y += 12;
+    };
+    voce(Luogo::Tipo::aeroporto, "aeroporto", "AEROPORTO, IN ROSSO SE DEL PATTO");
+    voce(Luogo::Tipo::centrale, "centrale", "CENTRALE; IL CERCHIO: ATOMICA");
+    voce(Luogo::Tipo::base, "div", "COMANDO O REPARTO");
+    voce(Luogo::Tipo::radar, "radar", "RADAR; IL PALO: POSTO D'ASCOLTO");
+    voce(Luogo::Tipo::sam, "sam", "SAM, NOTO: NON TUTTI SPARANO");
     // il registro, dal basso: gli ultimi messaggi
     const std::size_t da = registro_.size() > 12 ? registro_.size() - 12 : 0;
     b7_.disegna(t, x, m.y + m.h - 14 - static_cast<int>(registro_.size() - da) * 11, "REGISTRO", timbro);
@@ -1061,11 +1009,26 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     // carta di controllo (F3): tutto il teatro e nient'altro, con sopra i radar con la portata a Pd 0,5 contro il Prizrak nell'aspetto di
     // questo momento (senza terreno), la scia, i punti in cui è stato scoperto, i missili in volo e gli elementi del sito fuori uso
     disegna_fondo_carta();
-    for (int py = 0; py < r.h; ++py) std::copy_n(fondo_carta_.begin() + static_cast<std::ptrdiff_t>(py) * r.w, r.w, t.riga(r.y + py) + r.x);
+    foglio_.disegna(t, carta_);
     const double SCALA = carta_.scala();
     auto schermo = [&](double x, double y, int& px, int& py) { carta_.schermo(x, y, px, py); };
     t.imposta_ritaglio(r);
     const auto inchiostro = static_cast<std::uint8_t>(blocco::CARTA + 6), timbro = static_cast<std::uint8_t>(blocco::CARTA + 7);
+    const auto alone = static_cast<std::uint8_t>(blocco::CARTA);
+    // il reticolo: 10 km farebbero un pixel su dodici a tutto il teatro
+    {
+        const double m = SCALA * r.w / 2.0, n = SCALA * r.h / 2.0, passo_ret = SCALA > 400.0 ? 50000.0 : 10000.0;
+        for (double gx = std::ceil((carta_.cx() - m) / passo_ret) * passo_ret; gx < carta_.cx() + m; gx += passo_ret) {
+            int px, py;
+            schermo(gx, carta_.cy(), px, py);
+            for (int y = r.y; y < r.y + r.h; y += 4) t.pixel(px, y, inchiostro);
+        }
+        for (double gy = std::ceil((carta_.cy() - n) / passo_ret) * passo_ret; gy < carta_.cy() + n; gy += passo_ret) {
+            int px, py;
+            schermo(carta_.cx(), gy, px, py);
+            for (int x = r.x; x < r.x + r.w; x += 4) t.pixel(x, py, inchiostro);
+        }
+    }
     for (std::size_t i = 1; i < scia_.size(); ++i) {
         int ax, ay, bx, by;
         schermo(scia_[i - 1][0], scia_[i - 1][1], ax, ay);
@@ -1082,9 +1045,10 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
             t.linea(qx, qy, px, py, timbro);
         }
         t.cornice(px - 3, py - 3, 7, 7, timbro);
-        b7_.disegna(t, px + 6, py - 3, rotta_[i].nome, timbro);
+        scrivi_con_alone(t, b7_, px + 6, py - 3, rotta_[i].nome, timbro, alone);
     }
     disegna_tracciato_sau(t, schermo, inchiostro);
+    disegna_annotazioni(t, schermo, inchiostro);
     // i luoghi del catalogo: un quadrato la città, una pista l'aeroporto, una ciminiera la centrale; i nomi secondo la scala
     NomiSullaCarta nomi;
     for (const Luogo& l : luoghi_->tutti()) {
@@ -1093,8 +1057,8 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         schermo(l.x, l.y, px, py);
         if (!carta_.contiene(px, py)) continue;
         const auto colore = l.fazione == "patto" ? timbro : inchiostro;
-        disegna_simbolo(t, l, px, py, l.tipo == Luogo::Tipo::citta ? inchiostro : colore);
-        if (nomi.libero(px + 5, py - 3, b7_.misura(l.nome), 9)) b7_.disegna(t, px + 5, py - 3, l.nome, colore);
+        disegna_simbolo(t, l, px, py, l.tipo == Luogo::Tipo::citta ? inchiostro : colore, alone);
+        if (nomi.libero(px + 8, py - 4, b7_.misura(l.nome), 9)) scrivi_con_alone(t, b7_, px + 8, py - 4, l.nome, colore, alone);
     }
     if (difesa_) {
         const auto& s = aereo_.stato();
@@ -1126,7 +1090,8 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
                     t.linea(qx - 2, qy + 2, qx + 2, qy - 2, timbro);
                 }
             t.rettangolo_pieno(px - 2, py - 2, 5, 5, rd.traccia(1) ? timbro : inchiostro);
-            b7_.disegna(t, px + 5, py - 3, rd.acceso() ? rd.dati().nome : rd.dati().nome + " (SPENTO)", inchiostro);
+            const std::string nome = rd.acceso() ? rd.dati().nome : rd.dati().nome + " (SPENTO)";
+            if (nomi.libero(px + 5, py - 3, b7_.misura(nome), 9)) scrivi_con_alone(t, b7_, px + 5, py - 3, nome, inchiostro, alone);
         }
         for (const auto& m : difesa_->missili()) {
             int px, py;
@@ -1186,6 +1151,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         fosforo_.disegna(t, px + 4, py - 3, rotta_[i].nome, verde);
     }
     disegna_tracciato_sau(t, schermo, verde);
+    disegna_annotazioni(t, schermo, verde);
     if (difesa_) {
         const auto& s = aereo_.stato();
         const auto avanti = aereo_.verso_mondo({1, 0, 0}), destra = aereo_.verso_mondo({0, 1, 0}), giu = aereo_.verso_mondo({0, 0, 1});

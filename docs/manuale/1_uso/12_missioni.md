@@ -47,12 +47,22 @@ ore»; nel gioco, per ora, è quella vera.
 
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
   lettere ispirate al cirillico) e la firma del comandante.
-- **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo
-  puntinato, acqua, abitati, curve di livello con la quinta più grossa, reticolo ogni 10 km. A matita rossa
-  la rotta, i punti e il bersaglio (la croce); a matita blu le minacce: l'anello di 20 km dell'I-HAWK, il radar della
-  Wasserkuppe. Il nemico è blu e noi rossi, come nelle carte sovietiche. Si apre sulla zona della missione; la **rotella**
-  ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta
-  trovate le curve e la scala di adesso. La carta non esce dalla zona dei dati. Sulla carta trovate anche città, aeroporti e centrali: a grafite i civili, in blu il nemico, in rosso i nostri. Annotazioni e simboli NATO e sovietici non ci sono ancora.
+- **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo puntinato, acqua, abitati, curve di livello con la quinta più grossa, uno sfumo a retino da nord-ovest, le quote delle cime, i nomi di monti e fiumi, autostrade, ferrovie, reticolo ogni 10 km e gradi sulla cornice. A matita rossa la rotta, i punti e il bersaglio (la croce); a matita blu le minacce, con l'anello di 20 km dell'I-HAWK. Si apre sulla zona della missione; la **rotella** ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta trovate le curve e la scala di adesso. Non esce dalla zona dei dati. Da lontano si semplifica, come farebbe un cartografo: restano i fiumi grandi, e le ferrovie compaiono da ×2.
+- **I segni e la legenda.** *Nodo 22 del motore, versione 0.22.0.* Il nemico è blu e i nostri rossi, come nelle carte sovietiche; la nostra contraerea e i nostri missili sono neri, i civili pure. Il tasto **LEGENDA E FILTRI** sul cartoncino apre la legenda, al posto della foto: ogni riga è un clic che accende o spegne quel genere di segni, un lato o una parte del fondo. Un clic altrove sul foglio la chiude. I filtri valgono per la carta di questa schermata e del debriefing, non per la `F3`.
+
+| Segno | È |
+|---|---|
+| Quadratino | città: pieno le maggiori, vuoto le altre, piccolo le minori |
+| Aeroplanino | aeroporto; da vicino anche la pista in scala |
+| Fabbrica con ciminiera e saetta | centrale; cerchio col centro pieno, atomica |
+| Bandierina su un'asta | comando o reparto: triangolo battaglione, rettangolo reggimento, obliquo brigata, coda di rondine divisione, due righe verticali corpo, due orizzontali armata; la più piccola, senza grado noto |
+| Missile con alette | missili a terra |
+| Cerchio con una riga, quadrato con la croce, triangolo | deposito, poligono, posto d'osservazione |
+| Semicerchio su un'asta | radar; il palo con la saetta è un posto d'ascolto |
+| Freccia in su con due barre | SAM; con una bandierina, un comando contraereo |
+
+  Non ho trovato un manuale sovietico degli anni '80 coi segni di aeroporti, SAM e radar: alcune forme vengono dalle carte topografiche sovietiche del 1958, altre dalla simbologia russa di oggi, altre sono nostre. Il dossier 20 dice quali, segno per segno. Anche la rete è ricostruita: OpenStreetMap di oggi, togliendo ciò che si sa più recente del 1986; il filtro delle autostrade è da verificare e alcune linee possono esserci a torto o mancare. 
+- **La matita.** Il tasto **MATITA** sul cartoncino gira fra spenta, croce, cerchio, triangolo e tratto. Con la matita in mano il clic sulla carta scrive un segno numerato, a matita magenta, e la rotta resta dov'è; il tratto vuole due clic; un tocco su un segno lo cancella. Restano in volo, sulla `F3` e sulle pagine CART e PIAN, e non contano per il volo. Non si può scrivere del testo, e in volo per ora si guardano soltanto. Nel replay non ci sono.
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
 ## 12.3.1 Cambiare il piano di volo

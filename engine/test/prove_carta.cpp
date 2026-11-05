@@ -594,3 +594,116 @@ TEST_CASE("luoghi: contro la ciminiera di Staudinger ci si schianta, sopra si pa
     CHECK_FALSE(schianto);
     CHECK(altezza > 250.0);
 }
+
+TEST_CASE("carta di lavoro: la legenda si apre, i filtri tolgono i segni, e il fondo si rifà solo se serve") {
+    ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
+    Tela prima, dopo;
+    m.disegna(prima, 1.0, {});
+    const auto clic = [&](int x, int y) {
+        ComandiBanco c;
+        c.clic = {ClicSchermo::Tipo::sinistro, x, y};
+        m.passo(c, 1.0 / 60.0);
+    };
+    const Rettangolo b = ScenaMissione::BOTTONE_LEGENDA;
+    CHECK_FALSE(m.legenda_aperta());
+    clic(b.x + 5, b.y + 5);
+    REQUIRE(m.legenda_aperta());
+    const auto pixel_diversi = [&](const Tela& a, const Tela& c, const Rettangolo& r) {
+        int n = 0;
+        for (int y = r.y; y < r.y + r.h; ++y)
+            for (int x = r.x; x < r.x + r.w; ++x) n += a.at(x, y) != c.at(x, y);
+        return n;
+    };
+    m.disegna(dopo, 1.0, {});
+    CHECK(pixel_diversi(prima, dopo, ScenaMissione::FOGLIO_LEGENDA) > 0);
+    CHECK(pixel_diversi(prima, dopo, ScenaMissione::CARTA_BRIEFING) == 0);
+    // ogni filtro cambia la carta, sotto c'è sempre qualcosa
+    for (const auto f : {ScenaMissione::F_NEMICO, ScenaMissione::F_NOMI, ScenaMissione::F_RILIEVO, ScenaMissione::F_RETE, ScenaMissione::F_RETICOLO}) {
+        CAPTURE(static_cast<int>(f));
+        Tela acceso, spento;
+        m.disegna(acceso, 1.0, {});
+        CHECK(m.filtro(f));
+        const Rettangolo q = ScenaMissione::riga_legenda(f);
+        clic(q.x + 3, q.y + 5);
+        CHECK_FALSE(m.filtro(f));
+        m.disegna(spento, 1.0, {});
+        CHECK(pixel_diversi(acceso, spento, ScenaMissione::CARTA_BRIEFING) > 0);
+        clic(q.x + 3, q.y + 5);
+        CHECK(m.filtro(f));
+    }
+    // un clic sul foglio fuori dalle righe chiude, e i punti di rotta non si muovono
+    const auto rotta = m.volo().rotta().size();
+    clic(ScenaMissione::FOGLIO_LEGENDA.x + 200, ScenaMissione::FOGLIO_LEGENDA.y + 3);
+    CHECK_FALSE(m.legenda_aperta());
+    CHECK(m.volo().rotta().size() == rotta);
+}
+
+TEST_CASE("carta di lavoro: ogni luogo ha il suo segno, i nomi geografici stanno nel teatro, la rete è quella del 1986") {
+    VoloProva v(DATI);
+    const Luoghi& l = v.luoghi();
+    for (const Luogo& q : l.tutti()) {
+        CAPTURE(q.nome);
+        CHECK_FALSE(q.segno.empty());
+    }
+    CHECK(l.toponimi().size() >= 20);
+    int autostrade = 0, ferrovie = 0, fiumi = 0;
+    double xa, ya, xp, yp;
+    v.terreno().metri(50.45, 9.60, xa, ya);       // la A66 fra Neuhof e Fulda: 2003–2014 (dossier 08 §4.4)
+    v.terreno().metri(50.3578, 9.6550, xp, yp);   // l'imbocco del Landrücken: nel 1986 un cantiere
+    for (const LineaCarta& q : l.rete()) {
+        autostrade += q.genere == LineaCarta::Genere::autostrada;
+        ferrovie += q.genere == LineaCarta::Genere::ferrovia;
+        fiumi += q.genere == LineaCarta::Genere::fiume;
+        for (const auto& p : q.punti) {
+            if (q.genere == LineaCarta::Genere::autostrada) CHECK(std::hypot(p[0] - xa, p[1] - ya) > 3000.0);
+            if (q.genere == LineaCarta::Genere::ferrovia) CHECK(std::hypot(p[0] - xp, p[1] - yp) > 500.0);
+        }
+    }
+    MESSAGE(autostrade, " autostrade, ", ferrovie, " ferrovie, ", fiumi, " fiumi");
+    CHECK(autostrade > 100);
+    CHECK(ferrovie > 1000);
+    CHECK(fiumi > 50);
+}
+
+TEST_CASE("carta di lavoro: la matita scrive senza toccare la rotta, un tocco cancella, e in volo le annotazioni restano") {
+    ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
+    const auto clic = [&](int x, int y) {
+        ComandiBanco c;
+        c.clic = {ClicSchermo::Tipo::sinistro, x, y};
+        m.passo(c, 1.0 / 60.0);
+    };
+    const Rettangolo b = ScenaMissione::BOTTONE_MATITA;
+    const auto rotta = m.volo().rotta();
+    clic(b.x + 5, b.y + 5);
+    REQUIRE(m.forma_matita() == 1);
+    clic(400, 100);
+    REQUIRE(m.volo().annotazioni().size() == 1);
+    CHECK(m.volo().annotazioni()[0].numero == 1);
+    CHECK(m.volo().annotazioni()[0].genere == Annotazione::Genere::croce);
+    // un tocco sulla stessa la toglie
+    clic(400, 100);
+    CHECK(m.volo().annotazioni().empty());
+    // il tratto vuole due clic
+    clic(b.x + 5, b.y + 5);
+    clic(b.x + 5, b.y + 5);
+    clic(b.x + 5, b.y + 5);
+    REQUIRE(m.forma_matita() == 4);
+    clic(400, 100);
+    CHECK(m.volo().annotazioni().empty());
+    CHECK(m.volo().tratto_aperto());
+    clic(450, 160);
+    REQUIRE(m.volo().annotazioni().size() == 1);
+    CHECK_FALSE(m.volo().tratto_aperto());
+    // la rotta non si è mossa
+    REQUIRE(m.volo().rotta().size() == rotta.size());
+    for (std::size_t i = 0; i < rotta.size(); ++i) CHECK(m.volo().rotta()[i].x == rotta[i].x);
+    // spenta la matita il clic torna al piano; decollando le annotazioni restano
+    clic(b.x + 5, b.y + 5);
+    CHECK(m.forma_matita() == 0);
+    ComandiBanco v;
+    v.conferma = true;
+    m.passo(v, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    CHECK(m.volo().annotazioni().size() == 1);
+}
+

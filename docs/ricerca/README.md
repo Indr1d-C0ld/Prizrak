@@ -27,6 +27,7 @@ Le scelte che ne derivano stanno in `docs/00_VISIONE.md`.
 | 17 | [Manovre, sgancio e animazioni](17_manovre_sgancio_e_animazioni.md) | Sgancio dalle baie, profili d'attacco sovietici e NATO, aria-aria, lancio e ricarica dei SAM, contraerea, regole d'ingaggio per livello di crisi, regole dell'IA, animazioni e loro dettaglio; casi di prova balistici | Fatto, 30/10/2026 |
 | 18 | [Ricognizione nella Guerra fredda](18_ricognizione_guerra_fredda.md) | Reparti di ricognizione sovietici per teatro, macchine fotografiche, contenitori KKR e complesso BKR-1, radar laterali, ELINT e trasmissione dati; satelliti sovietici 1983–89; ricognitori NATO, missioni di collegamento e contro-ricognizione; interpretazione (NIIRS, STANAG 3769, errori); fascicolo del bersaglio e confronto in volo; fisica delle foto con casi di prova; missioni proposte | Fatto, 3/11/2026 |
 | 19 | [Completamento del mondo](19_completamento_del_mondo.md) | Circa 90 voci: edifici alti e tralicci per teatro e anno, industria, potassa e piattaforme petrolifere, mezzi da lavoro e stagionali, elicotteri civili e di Stato, volo a vela, cargo, sottomarini in superficie, navi spia e guardie costiere, aree d'esercitazione e stazioni radio; regole di nascita e morte delle strutture | Fatto, 3/11/2026 |
+| 20 | [La carta di lavoro: segni e cartografia](20_simbologia_della_carta.md) | Segni sovietici per aeroporti, SAM, radar e reparti, con la confidenza di ciascuno; stile dei fogli; la rete del 1986 da OpenStreetMap |
 
 ## Dossier possibili in seguito
 

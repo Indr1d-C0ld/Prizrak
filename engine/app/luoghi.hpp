@@ -2,6 +2,7 @@
 // I luoghi del teatro (data/luoghi/luoghi.toml, da tools/luoghi): città, aeroporti e centrali del 1986, con fonte e confidenza. Si vedono sulle carte; le centrali e gli
 // aeroporti hanno anche i loro modelli nel mondo, e ciò che sporge dal terreno è un ostacolo vero: ci si può sbattere contro, e il Relyef lo vede.
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -17,7 +18,7 @@ class Terreno;
 
 struct Luogo {
     enum class Tipo { citta, aeroporto, centrale, base, radar, sam };
-    std::string nome, fazione, uso, combustibile, conf, fonte;
+    std::string nome, fazione, uso, combustibile, conf, fonte, segno;   // segno: docs/ricerca/20_simbologia_della_carta.md
     Tipo tipo = Tipo::citta;
     int rango = 3;                   // 1 a tutto il teatro, 2 a scala media, 3 da vicino
     double lat = 0, lon = 0, x = 0, y = 0;
@@ -25,8 +26,8 @@ struct Luogo {
     int mw = 0, in_rete = 0, chiusa = 0;
 };
 
-// Il simbolo sulla carta, in px, py: un quadratino la città, una pista l'aeroporto, una ciminiera la centrale, una bandierina la base, un'antenna il radar, una freccia il SAM
-void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore);
+// Il segno sulla carta, in px, py, secondo Luogo::segno (docs/ricerca/20_simbologia_della_carta.md). Con alone ≥ 0 il segno si stacca dal fondo con un bordo di quel colore
+void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore, int alone = -1);
 
 // I nomi su una carta: uno che finirebbe sopra un altro già scritto si salta. Chi viene prima ha la precedenza, e il catalogo ha le città prima di tutto
 class NomiSullaCarta {
@@ -42,6 +43,22 @@ private:
     std::vector<Rettangolo> presi_;
 };
 
+// Un nome geografico: solo una scritta sulla carta, monti in maiuscolo spaziato e fiumi in corsivo
+struct Toponimo {
+    std::string nome;
+    double x = 0, y = 0;
+    bool acqua = false;
+    int rango = 3;
+};
+
+// Una linea della rete sulla carta (data/carta/rete.toml, tools/carta): autostrade, ferrovie e grandi fiumi
+struct LineaCarta {
+    enum class Genere { autostrada, ferrovia, fiume };
+    Genere genere = Genere::ferrovia;
+    std::vector<std::array<double, 2>> punti;   // x, y in metri
+    double x0 = 0, y0 = 0, x1 = 0, y1 = 0;      // il riquadro, per saltarla subito
+};
+
 struct Ostacolo {
     double x = 0, y = 0, raggio = 0, cima = 0;   // la cima è una quota sul mare
 };
@@ -52,6 +69,8 @@ public:
     static std::shared_ptr<const Luoghi> carica(const std::string& dati, const Terreno& terreno);
 
     const std::vector<Luogo>& tutti() const { return luoghi_; }
+    const std::vector<Toponimo>& toponimi() const { return toponimi_; }
+    const std::vector<LineaCarta>& rete() const { return rete_; }
     const std::vector<Istanza>& istanze() const { return istanze_; }
     const std::vector<Ostacolo>& ostacoli() const { return ostacoli_; }
     const Ostacolo* urta(double x, double y, double z) const;              // l'ostacolo che contiene quel punto, o nessuno
@@ -62,6 +81,8 @@ public:
 
 private:
     std::vector<Luogo> luoghi_;
+    std::vector<Toponimo> toponimi_;
+    std::vector<LineaCarta> rete_;
     std::map<std::string, std::unique_ptr<Modello>> modelli_;
     std::vector<Istanza> istanze_;
     std::vector<Ostacolo> ostacoli_;

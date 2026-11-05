@@ -868,6 +868,7 @@ void VoloProva::pagina_piano() {
         fosforo_.disegna(t, std::min(px + 4, PIANO_W - 12), py - 3, rotta_[i].nome, colore(g));
     }
     disegna_tracciato_sau(t, griglia, colore(5));
+    disegna_annotazioni(t, griglia, colore(6));
     griglia(posa_.x, posa_.y, px, py);
     const double pr = posa_.prua * G;
     t.linea(px, py, px + static_cast<int>(std::lround(std::sin(pr) * 5)), py - static_cast<int>(std::lround(std::cos(pr) * 5)), colore(7));

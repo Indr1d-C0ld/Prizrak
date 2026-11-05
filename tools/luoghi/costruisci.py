@@ -63,6 +63,32 @@ def asse_pista(p, lat):
     return math.degrees(math.atan2(u[0], u[1])) % 180.0, float(s.max() - s.min())
 
 
+def segno(v):
+    """Il segno sulla carta (docs/ricerca/20_simbologia_della_carta.md), da tipo, nome e uso; le voci non dicono altro."""
+    n, u = v["nome"].lower(), v.get("uso", "").lower()
+    if v["tipo"] == "centrale":
+        return "atomica" if v.get("combustibile") == "nucleare" else "centrale"
+    if v["tipo"] == "radar":
+        return "ascolto" if "ascolto" in u and "radar" not in u else "radar"
+    if v["tipo"] == "sam":
+        return "sam_comando" if "reggimento" in n or "brigata" in n else "sam"
+    if v["tipo"] != "base":
+        return v["tipo"]
+    if any(k in n for k in ("pershing", "glcm", "brigata missili")):
+        return "missili"
+    if "deposito" in n:
+        return "deposito"
+    if "poligono" in n:
+        return "poligono"
+    if "point alpha" in n:
+        return "posto"
+    for chiave, s in (("armata", "arm"), ("distretto", "arm"), ("corpo", "crp"), ("divisione", "div"), ("brigata", "brg"), ("reggimento", "rgt"),
+                      ("battaglione", "btg"), ("squadrone", "btg")):
+        if chiave in n:
+            return s
+    return "caserma"
+
+
 def stringa(s):
     return '"' + s.replace('"', "'") + '"'
 
@@ -112,6 +138,8 @@ def main():
             if pianta:
                 v["pianta"] = pianta
             voci.append(v)
+    for v in voci:
+        v["segno"] = segno(v)
     nomi = {}
     errori = []
     for v in voci:
@@ -129,6 +157,10 @@ def main():
         for k, x in v.items():
             r.append(f"{k} = {stringa(x) if isinstance(x, str) else x}")
         r.append("")
+    for nome, la, lo, genere, rango in C.TOPONIMI:
+        if not dentro(la, lo):
+            errori.append(f"fuori dal teatro: {nome}")
+        r += ["[[toponimo]]", f"nome = {stringa(nome)}", f"lat = {la}", f"lon = {lo}", f'genere = "{genere}"', f"rango = {rango}", f"fonte = {stringa(C.F_GEO)}", ""]
     os.makedirs(os.path.join(RADICE, "data", "luoghi"), exist_ok=True)
     with open(os.path.join(RADICE, "data", "luoghi", "luoghi.toml"), "w", encoding="utf-8") as f:
         f.write("\n".join(r))
