@@ -177,15 +177,27 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Il teatro risponde (nodo 28, 0.28.0)
+
+- **Ora e Sole** (`sole.hpp`, `DatiMissione::quando`, `imposta_sole`, `StatoTeatro::orologio_h`): formule di Spencer; l'ordine si riscrive coi segnaposto (`righe_modello`). Senza notte si parte col Sole a 10° o più: `chiudi_sortita` fa passare il tempo. Il Sole della scena ora è vero anche per le missioni fuori guerra: prima era fisso a 205° e 30° (tavola 5).
+- **Flotta** (`StatoTeatro::Macchina`, `macchina_pronta`, `SistemiAereo::imposta_sigma_residua`): 4 macchine; persa, in officina o col rappezzo. Finite, la scheda si ferma.
+- **Rete** (`tools/carta/rete_elettrica.py`, `data/carta/rete_elettrica.toml`, `Luoghi::nodi_rete`, `aggiorna_rete`): grafo con 140 sottostazioni e 196 linee da OSM, senza legami RFT-RDT. Ogni sottostazione è una voce del catalogo con pianta. Sostituisce la regola di distanza del nodo 27.
+- **Squadre e ricambi** (`StatoTeatro::avanza`, `gruppo_ricambi`, `squadre_vive_`): lavoro a passi di 15 minuti, in ordine di urgenza. `ripara_h` ora è lavoro, non attesa. La scheda stima i tempi su una copia dello stato.
+- **Ponti** (`ponti_sulle_colonne` in `tools/luoghi/costruisci.py`, `Colonne::blocca`, `bloccata`, `ore_perse`): incrocio fra strade delle colonne e fiumi grandi, 9 voci.
+- **Batterie** (`posto_piano`, `Spostamento`, `scarto_noto`, `scarto_radar_`, `centri_catalogo`): si spostano in `chiudi_sortita`; `DifesaAerea` riceve gli spostamenti, carta, `F3` e lista sottraggono quel che l'intelligence non sa.
+- **Dati:** tutto STIMA, in `data/danni/riparazioni.toml`. Stessa versione o `teatro.txt` si ignora.
+- **Non ancora:** luci e notte; provato solo con le prove automatiche.
+
 ### Le strutture si rompono (nodo 27, 0.27.0)
 
-- **Danni** (`colpo_strutture`, `genere_struttura`, `luoghi_vivi_`, `data/danni/strutture.toml`): ogni volo ha la sua copia delle istanze del catalogo, con un relitto a testa; `Luoghi::proprieta` dice modello e voce. Generi: edificio (Jarrett, dossier 16 §2.6), leggero, serbatoio, rinforzato (dossier 15 §3.2), torre; reattori e piste non si rompono. **Tutto STIMA.** Nessuna conseguenza oltre il relitto.
+- **Danni** (`colpo_strutture`, `genere_struttura`, `luoghi_vivi_`, `data/danni/strutture.toml`): ogni volo ha la sua copia delle istanze del catalogo, con un relitto a testa; `Luoghi::proprieta` dice modello e voce. Generi: edificio (Jarrett, dossier 16 §2.6), leggero, serbatoio, rinforzato (dossier 15 §3.2), torre; reattori e piste non si rompono. **Tutto STIMA.** Le conseguenze sono nel punto «Stato del teatro» qui sotto.
 - **Lauda** (`centro_mcc`, `bunker_mcc`, `antenna_ponte`): cinque elementi nel mondo; via il bunker o tutte le antenne il centro si spegne (`centro_.attivo`). Posizione: la città, pianta STIMA.
 - **Missioni:** Lauda; Waldheide ora chiede un ricovero (`luogo`, `strutture`), col punto B sul ricovero sud.
 - **Stato del teatro** (`stato_teatro.*`, `chiudi_sortita`, `applica_stato`, `data/danni/riparazioni.toml`): solo dalla scheda degli ordini (`ordini_` non vuoto), quindi prove e pilota partono da un teatro intatto. Perdite con ora e tempo di riparazione, ritardi delle colonne, ore di guerra. Si salva in `replay/teatro.txt`, con la versione in testa: gli indici del catalogo valgono solo per quella. Sta nel nastro (`testa.stato`, magia `PRZRPLY3`): i vecchi nastri si rifiutano. `ScenaMissione::imposta_stato` lo applica; il replay non lo aggiorna perché non ha `ordini_`.
 - **Conseguenze:** `DifesaAerea::segna_distrutto` (da `metti_fuori_uso`, lo stesso del colpo), `Colonne::segna_distrutto`, `ferma`, `ritarda`, `imposta_ritardo`, `testa`. Obiettivi: `Missione` e `strutture_fuori_uso` non contano quel che era già nello stato; `aggiorna_ordini` blocca gli ordini già fatti.
 - **Rete, depositi, fumo:** `aggiorna_rete`, `citta_al_buio` (la sala macchine, raggio 40 km: gancio per la notte); `depositi_fuori_uso`, `senza_carburante`; `fuochi_` chiama `Effetti::colonna` ogni 2 s entro 40 km, solo a vista. Allarme: `colpo` su un elemento apre `in_allerta` per tutte le batterie (`allerta_ritardo_s_`, `allerta_durata_s_`); il ritardo non è solo coerenza: senza, il pilota di prova cade subito dopo la prima bomba.
 - **Impronta del pilota:** da `6629B53109D248BE` a `5ADB2C01DDD0865A`, stessi 25.479 passi ed esito: il suo calcolo passa da tutti gli elementi della difesa, e ce ne sono cinque in più. Il volo è lo stesso; i nastri vecchi non tornano.
+- **Non ancora:** non provato a mano.
 
 ### La scelta della missione (nodo 26, 0.26.0)
 

@@ -98,6 +98,29 @@ def serbatoio():
     return m
 
 
+def trasformatore():
+    m = _modello("Trasformatore", "struttura", ["dossier 15 §10: i trasformatori, il punto debole [M]", F_STIMA])
+    m.scatola(-5, 5, -3, 3, 0, 5, "calcestruzzo_scuro")
+    m.scatola(-3.5, 3.5, -1.5, 1.5, 5, 9, "acciaio")
+    return m
+
+
+def portale_at():
+    m = _modello("Portale di sbarre", "struttura", ["dossier 15 §10: sezionatori e sbarre [M]", F_STIMA])
+    m.scatola(-9, -8, -0.5, 0.5, 0, 16, "acciaio")
+    m.scatola(8, 9, -0.5, 0.5, 0, 16, "acciaio")
+    m.scatola(-9, 9, -0.5, 0.5, 15, 16, "acciaio")
+    return m
+
+
+def ponte_stradale():
+    m = _modello("Ponte stradale", "struttura", ["l'incrocio fra strada e fiume viene dal tracciato OSM; dimensioni: STIMA [B]", F_STIMA])
+    m.scatola(-45, 45, -6, 6, 3, 5, "calcestruzzo_scuro")
+    m.scatola(-18, -14, -3, 3, 0, 3, "calcestruzzo_scuro")
+    m.scatola(14, 18, -3, 3, 0, 3, "calcestruzzo_scuro")
+    return m
+
+
 def ricovero_gama():
     m = _modello("Ricovero GLCM", "struttura", ["dossier 15 §4.2: sei ricoveri rinforzati [M]", F_STIMA])
     m.scatola(-30, 30, -13, 13, 0, 8, "calcestruzzo_scuro")
@@ -164,6 +187,9 @@ MODELLI = {
     "blocco_caserma": blocco_caserma,
     "serbatoio": serbatoio,
     "ricovero_gama": ricovero_gama,
+    "trasformatore": trasformatore,
+    "portale_at": portale_at,
+    "ponte_stradale": ponte_stradale,
     "torre_guardia": torre_guardia,
     "rampa_s75": rampa_s75,
     "bunker_mcc": bunker_mcc,

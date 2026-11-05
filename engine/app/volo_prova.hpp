@@ -98,6 +98,10 @@ public:
     std::vector<std::string> dal_comando() const;   // quel che il comando dice al pilota: tre righe al massimo
     std::vector<std::array<double, 2>> punti_fuori_uso(bool anche_di_questo_volo) const;   // per la croce sulle carte
     int fuochi() const { return static_cast<int>(fuochi_.size()); }
+    // quanto una batteria sta lontana da dove la crede l'intelligence: la carta e la lista la mettono dov'era
+    std::array<double, 2> scarto_noto(const std::string& posto, int batteria) const;
+    const std::vector<Istanza>& squadre_al_lavoro() const { return squadre_vive_; }   // in volo, dove si sta riparando
+    void prova_colpo_vicino(double x, double y, double z) { colpo_strutture(x, y, z, "scoppio"); }
     void disegna_colonne(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t nemico, std::uint8_t nostri, int alone) const;
     // le annotazioni del pilota sulla carta, a matita: si fanno nel briefing e restano in volo, su F3, CART e PIAN. Non contano per il volo
     const std::vector<Annotazione>& annotazioni() const { return annotazioni_; }
@@ -169,6 +173,8 @@ public:
     using Punto = PuntoPiano;
     void imposta_rotta(std::vector<Punto> rotta, double raggio_m);
     void imposta_ora(double secondi_del_giorno) { ora_partenza_ = secondi_del_giorno; }   // orologio di bordo
+    void imposta_sole(int giorno_anno, double ore, double lat, double lon);   // il Sole di quel momento: resta dov'è per tutto il volo
+    int macchina_in_volo() const { return macchina_; }   // il numero; 0 fuori dalla guerra
     const std::vector<Punto>& rotta() const { return rotta_; }
     int prossimo_punto() const { return prossimo_; }   // indice in rotta(); rotta().size() a rotta finita
 
@@ -447,14 +453,27 @@ private:
     StatoTeatro stato_;
     struct Riparazioni {
         std::map<std::string, double> ore;
-        double fra_sortite_h = 4.0, colonna_ferma_h = 1.0, raggio_rete_m = 40000.0, raggio_deposito_m = 60000.0, relitto_s = 1200.0, serbatoio_s = 21600.0, raggio_fumo_m = 40000.0;
-        int serbatoi_persi = 2;
+        double fra_sortite_h = 4.0, colonna_ferma_h = 1.0, raggio_citta_m = 35000.0, raggio_centrale_m = 25000.0, bordo_m = 30000.0, raggio_deposito_m = 60000.0, relitto_s = 1200.0, serbatoio_s = 21600.0, raggio_fumo_m = 40000.0;
+        int serbatoi_persi = 2, trasformatori_persi = 2, squadre = 3;
+        std::map<std::string, int> ricambi;
+        double tiro_min_m = 8000.0, tiro_max_m = 20000.0, buco_m = 15000.0, raggio_buco_m = 60000.0;
+        double sole_minimo_gradi = 10.0;
+        int macchine = 4;
+        double motore_h = 24.0, motore_bruciato_h = 72.0, idraulica_h = 8.0, carburante_h = 6.0, torretta_h = 12.0, baia_h = 6.0, rivestimento_h = 24.0, officina_h = 336.0, residuo = 0.5;
         double di(const std::string& ruolo) const {
             const auto it = ore.find(ruolo);
             return it == ore.end() ? 24.0 : it->second;
         }
     } riparazioni_;
     std::vector<int> al_buio_;
+    std::vector<Istanza> squadre_vive_;
+    std::vector<std::string> squadre_chiavi_;
+    std::unique_ptr<Modello> modello_squadra_;
+    TabelleDanni danni_mezzi_;
+    std::vector<std::array<double, 2>> scarto_radar_;
+    std::vector<std::string> hanno_sparato_;
+    std::optional<std::array<double, 2>> posto_piano(double x, double y, double da_m, double a_m, double verso_gradi, double apertura_gradi, std::uint64_t seme) const;
+    int macchina_ = 0;
     std::vector<std::array<double, 2>> fuori_prima_;
     struct Fuoco {
         double x, y, z, fine_s;

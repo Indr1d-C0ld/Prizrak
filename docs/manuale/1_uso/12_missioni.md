@@ -33,9 +33,9 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
-**Le strutture si rompono.** *Nodo 27, versione 0.27.0.* Edifici, hangar, caserme, radome, torri, ciminiere, serbatoi e ricoveri del catalogo vanno fuori uso e restano relitti per quel volo. Una KAB-500L, tutto stima: un edificio al 70% a 15 m e al 30% a 25 m (dalle distanze di Jarrett, dossier 16), un radome o una torre di guardia al 50% a 30 m, un serbatoio al 35% a 30 m, una ciminiera solo quasi centrata, un ricovero rinforzato solo col colpo diretto. **Reattori e piste non si rompono.** Fuori uso non ha conseguenze: una centrale spenta non spegne ancora le luci, e nessuno ripara niente.
+**Le strutture si rompono.** *Nodo 27, versione 0.27.0.* Edifici, hangar, caserme, radome, torri, ciminiere, serbatoi e ricoveri del catalogo vanno fuori uso e restano relitti. Una KAB-500L, tutto stima: un edificio al 70% a 15 m e al 30% a 25 m (dalle distanze di Jarrett, dossier 16), un radome o una torre di guardia al 50% a 30 m, un serbatoio al 35% a 30 m, una ciminiera solo quasi centrata, un ricovero rinforzato solo col colpo diretto. **Reattori e piste non si rompono.** Che cosa succede dopo, fra riparazioni, città al buio e colonne ferme, è al §12.1.2.
 
-**Lauda.** Il sito è una stima: il bunker vero non si sa dov'è. Il bunker regge quasi tutto; le tre antenne no, e col bunker o con tutte le antenne fuori uso il centro tace: nessuno riceve più ordini, e ogni batteria fa da sé, come prima del nodo 25 (capitolo 6, §6.3). Nella stessa missione conta subito; fra una missione e l'altra non resta niente.
+**Lauda.** Il sito è una stima: il bunker vero non si sa dov'è. Il bunker regge quasi tutto; le tre antenne no, e col bunker o con tutte le antenne fuori uso il centro tace: nessuno riceve più ordini, e ogni batteria fa da sé, come prima del nodo 25 (capitolo 6, §6.3). Conta subito, e dalla scheda degli ordini resta anche alle sortite dopo: le antenne tornano in 8 ore, il bunker in due settimane (§12.1.2).
 
 **Quanto sono difficili, onestamente.** Le ho provate col pilota di prova, che vola una tattica sola, a varie quote, e non è un giudizio definitivo:
 - **Occhio spento:** riuscita, voto 5, a 300 m; ho rimisurato solo questa quota dopo aver dato al TPS-43E la sua tabella di danni, che mancava.
@@ -50,27 +50,47 @@ Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge
 
 *Nodo 27, versione 0.27.0.* Partendo dalla scheda degli ordini, le sortite si seguono: quel che rompi resta rotto. Il teatro si ricorda di tutto in `replay/teatro.txt`, anche se chiudi il gioco. La scheda mostra le ore di guerra, le sortite e i pezzi fuori uso. **`R`, due volte, sulla scheda:** guerra nuova, teatro intatto. Lo stato di un'altra versione del gioco non si carica.
 
-**Il tempo.** Fra una sortita e l'altra passano la durata del volo più 4 ore (stima). L'ora di partenza scritta nell'ordine però resta quella, per ora.
+**Il tempo.** *Nodo 28, versione 0.28.0.* Fra una sortita e l'altra passano la durata del volo più almeno 4 ore (stima). L'ordine riporta data e ora vere della guerra, a partire dal 17 ottobre 1986. Il Sole è quello di quel momento (formule di Spencer, ora MEZ) e resta fermo per tutto il volo. **La notte non c'è ancora:** si parte solo col Sole sopra i 10°, tra le 8 e le 15 circa a metà ottobre, e il resto del tempo passa senza voli. Intanto si ripara.
 
-**Le riparazioni.** Tutto stima, in `data/danni/riparazioni.toml`, nell'ordine di grandezza del dossier 16:
+**Le riparazioni.** Stime, in `data/danni/riparazioni.toml`, nell'ordine di grandezza del dossier 16. Sono ore di lavoro di una squadra:
 
 | Che cosa | Ore |
 |---|---|
 | camion, generatore | 2–3 |
 | lanciatore, antenne del centro | 8 |
 | radar, posto di comando | 12 |
+| ponte (uno di circostanza) | 36 |
 | radome, torrette, mezzi delle colonne | 48 |
-| edifici, serbatoi, ricoveri, torri, bunker | 336 (due settimane): in una guerra breve non tornano |
+| edifici, serbatoi, ricoveri, torri, bunker | 336 (due settimane) |
+| trasformatori | 720 (un mese: in una guerra breve non tornano) |
 
-Una riparazione è solo un tempo: nessuna squadra da colpire, nessun ricambio che finisce.
+**Le squadre.** Per tutto il teatro ci sono 3 squadre (stima), e ognuna lavora a una cosa alla volta. Vengono prima i radar e i posti di comando, poi il resto dei siti, poi le strutture; a parità, il lavoro più corto. I mezzi delle colonne li rimpiazza il parco, senza squadra.
+- **Sul posto:** una squadra al lavoro è un camion accanto al relitto, e si vede. Non è nella lista dei bersagli: va trovata con la torretta. Se la colpisci il lavoro si ferma finché non ne arriva un'altra, e quella squadra non torna. Senza squadre non si ripara più niente.
+- **Ricambi:** in magazzino ci sono 6 radar, 8 lanciatori, 6 antenne, 4 trasformatori e 60 mezzi (stima). Finiti quelli, il pezzo non torna.
 
-**L'ordine già fatto.** Se l'obiettivo di un ordine è già fuori uso, la scheda lo scrive in rosso con le ore che mancano, e l'ordine non parte. Se è fuori uso solo in parte, conta quel che resta: con un HPI già rotto, «Porta aperta» chiede l'altro. Quel che era rotto da prima non vale per l'esito né per il voto.
+**L'ordine già fatto.** Se l'obiettivo di un ordine è già fuori uso, la scheda lo scrive in rosso con le ore che mancano, calcolate con le squadre e i ricambi di adesso, o dice che non lo ripareranno. L'ordine non parte. Se è fuori uso solo in parte, conta quel che resta: con un HPI già rotto, «Porta aperta» chiede l'altro. Quel che era rotto da prima non vale per l'esito né per il voto.
+
+**Il Prizrak.** Ci sono 4 macchine (proposta di gioco, per un reparto sperimentale), e la scheda dice quante ne restano. A ogni sortita parte la prima pronta.
+- **Abbattuto o schiantato:** quella macchina è persa per sempre. Del pilota il gioco non dice ancora niente. Finite le macchine, finisce la guerra: la scheda non dà più ordini, e resta solo `R`.
+- **Danneggiato:** la macchina sta in officina per il tempo del guasto peggiore (stime): 6 ore baia o perdite di carburante, 8 idraulica, 12 torretta, 24 motore, 72 motore bruciato.
+- **Rivestimento:** dopo 24 ore di rappezzo si vola, ma per due settimane la firma resta peggiore (la radice del danno, stima). Il briefing lo scrive sulla striscia.
+
+Se le macchine sono tutte in officina, il tempo passa finché una non è pronta.
 
 **Le colonne vanno avanti.** Nelle ore passate marciano. In fondo alla strada si fermano. Una colonna attaccata perde un'ora (stima). Per «Colonna di Hersfeld» il punto B dell'ordine si sposta dove la colonna sarà all'orario previsto: resta da scoprire se è ancora lì, perché la lista segna dov'era al decollo.
 
+**I ponti.** Dove la strada di una colonna passa un grande fiume c'è un ponte: 9 in tutto, ricavati dall'incrocio dei tracciati OSM, non da un elenco del 1986. Sulla carta stanno coi depositi. Serve un colpo vicino: una KAB a 10 m lo interrompe al 60% (stima). Chi non l'ha ancora passato si ferma lì, anche durante il volo, finché il genio non ne getta uno di circostanza. Chi è già di là va avanti.
+
 **I depositi.** Con due serbatoi su quattro fuori uso, il deposito di Eichhof non rifornisce più: le colonne NATO partite entro 60 km (stima) restano ferme finché non lo riparano. Vale anche per quella di Hersfeld. Le nostre colonne non ne risentono.
 
-**Le centrali.** Una centrale è fuori uso quando è fuori uso una delle sue sale macchine: reattori e ciminiere da soli non contano, e i reattori non si rompono. Una città resta senza corrente se tutte le centrali entro 40 km sono fuori uso e ce n'è almeno una (stima: la rete vera, con linee e sottostazioni, non c'è, e di solito la corrente arriverebbe da altrove). **Per ora si vede solo sulla carta:** di giorno e senza luci non cambia niente in volo, e le batterie hanno i loro generatori. Le luci arriveranno col volo notturno.
+**La rete elettrica.** *Nodo 28.* Non è più una regola di distanza: è un grafo con 140 sottostazioni a 220 e 380 kV e 196 linee, da OpenStreetMap, senza collegamenti fra RFT e RDT (nel 1986 le due reti non erano unite). La mappa è di oggi: il 1986 è approssimato, e qualche linea può essere più recente. Da vicino, sulle carte, gli elettrodotti si vedono a tratti.
+- **Sottostazioni:** ognuna è un bersaglio col suo piazzale, tre trasformatori e tre portali (pianta stimata); nella lista stanno con le centrali. Con due trasformatori fuori uso non funziona più.
+- **Fonti:** una sottostazione è servita se le arriva corrente, lungo linee e sottostazioni vive, da una centrale in piedi entro 25 km o dal bordo del teatro, perché la rete continua oltre (stime).
+- **Città:** prende dalle sottostazioni entro 35 km, o dalla più vicina. È al buio se nessuna di queste è servita.
+- **Che cosa ne viene:** una centrale sola non spegne quasi mai niente, perché la corrente arriva da altrove; una sala macchine a terra toglie solo una fonte. Le città si spengono colpendo le sottostazioni giuste. Mancano la rete a 110 kV e il limite di potenza delle linee: la rete o c'è o non c'è.
+- **Per ora si vede solo sulla carta:** di giorno e senza luci in volo non cambia niente, e le batterie hanno i loro generatori. Le luci arriveranno col volo notturno.
+
+**Le batterie si spostano.** *Nodo 28.* Una batteria I-HAWK che ha sparato, senza aver perso niente, cambia posto fra una sortita e l'altra: da 8 a 20 km, su terreno piano, lontano dalle città grandi. La più vicina a una batteria che ha perso tutti gli HPI, entro 60 km, si avvicina di circa 15 km al buco (stime). L'intelligence lo sa **una sortita dopo**: carta, `F3` e lista mettono la batteria dov'era, e la striscia del comando avvisa «BATTERIE MOSSE: CARTA VECCHIA». Il primo avviso vero può essere il Relyef o un lancio. Al debriefing la carta mostra dov'era davvero. Se la batteria è il bersaglio dell'ordine, il punto B la segue: l'ordine ha la sua ricognizione.
 
 **Il fumo.** Mezzi ed edifici colpiti bruciano per 20 minuti, i serbatoi per 6 ore (dossier 16 §6.7, durate stimate): i serbatoi si vedono ancora alla sortita dopo. Il fumo è una guida da lontano, entro 40 km, ma non nasconde niente alla torretta.
 
@@ -78,15 +98,17 @@ Una riparazione è solo un tempo: nessuna squadra da colpire, nessun ricambio ch
 
 **Che cosa si vede.**
 - **Sulle carte** (briefing, debriefing, `F3`): una croce nera su ogni pezzo fuori uso; una città senza corrente è annerita, dentro un riquadro. In volo, su `F3`, vedi solo quel che era rotto al decollo. Il resto lo sai al debriefing.
-- **Nel briefing:** sotto la foto, una striscia del comando con al massimo tre notizie: centro muto, radar nemici persi, città al buio, colonne senza carburante.
+- **Nel briefing:** sotto la foto, una striscia del comando con al massimo tre notizie, in ordine: rivestimento rappezzato, centro muto, radar nemici persi, batterie in moto, ponti interrotti, città al buio, colonne senza carburante.
 - **Nella lista dei bersagli:** «fuori uso» sugli elementi, «colpito: N fuori uso» sui luoghi.
 
-**Il replay.** Il nastro porta con sé lo stato del teatro al decollo: un volo si rivede nello stesso mondo, e rivederlo non cambia la guerra. I nastri delle versioni precedenti non si leggono più.
+**Il replay.** Il nastro porta con sé lo stato del teatro al decollo: un volo si rivede nello stesso mondo, e rivederlo non cambia la guerra. I nastri precedenti alla 0.27.0 non si leggono più.
 
-**Che cosa non conta ancora.**
-- I danni al Prizrak non restano da una sortita all'altra: ogni volta l'aereo è nuovo, anche dopo un abbattimento. Andranno con avionica e danni.
-- Le strade non si interrompono. Nessuno sposta le difese per chiudere i buchi.
-- Con un sito acceso le strutture del catalogo su quel sito lasciano il posto agli elementi della difesa: un pezzo rotto vale nel modo in cui è stato rotto.
+**Che cosa manca ancora.**
+- **Notte e luci:** vanno con il prossimo blocco, insieme alle ore di buio per le sortite.
+- **Pilota e carriera:** il Prizrak perso non dice che fine ha fatto il pilota.
+- **Strade:** si interrompono solo ai ponti sulle strade delle colonne, e le colonne non cercano un'altra strada.
+- **Difese:** si spostano solo gli I-HAWK; il TPS-43E e il centro restano dove sono.
+- **Siti accesi:** con un sito acceso le strutture del catalogo su quel sito lasciano il posto agli elementi della difesa: un pezzo rotto vale nel modo in cui è stato rotto.
 
 ## 12.2 «Porta aperta»
 
@@ -133,7 +155,7 @@ ore»; nel gioco, per ora, è quella vera.
 
   Non ho trovato un manuale sovietico degli anni '80 coi segni di aeroporti, SAM e radar: alcune forme vengono dalle carte topografiche sovietiche del 1958, altre dalla simbologia russa di oggi, altre sono nostre. Il dossier 20 dice quali, segno per segno. Anche la rete è ricostruita: OpenStreetMap di oggi, togliendo ciò che si sa più recente del 1986; il filtro delle autostrade è da verificare e alcune linee possono esserci a torto o mancare. 
 - **La matita.** Il tasto **MATITA** sul cartoncino gira fra spenta, croce, cerchio, triangolo e tratto. Con la matita in mano il clic sulla carta scrive un segno numerato, a matita magenta, e la rotta resta dov'è; il tratto vuole due clic; un tocco su un segno lo cancella. Restano in volo, sulla `F3` e sulle pagine CART e PIAN, e non contano per il volo. Non si può scrivere del testo, e in volo per ora si guardano soltanto. Nel replay non ci sono.
-- **Le colonne.** *Nodo 24.* Otto colonne sono in marcia verso il confine, da una parte e dall'altra: 114 mezzi fra carri, cingolati e camion. Sulla carta c'è una bandierina dove stavano al briefing e una freccia sui primi 15 km di strada, e lì restano, perché è quel che si sapeva; nel mondo intanto vanno. Reparti e città di partenza vengono dal catalogo; destinazioni, composizione e orari sono **proposta di gioco**, e i modelli sono semplici. Colpirne una la ferma ai lati della strada; colpire la nostra è scritto come FUOCO AMICO, senza altre conseguenze per ora. Non sparano e non vedono ancora, e l'esito della missione non ne tiene conto.
+- **Le colonne.** *Nodo 24.* Otto colonne sono in marcia verso il confine, da una parte e dall'altra: 114 mezzi fra carri, cingolati e camion. Sulla carta c'è una bandierina dove stavano al briefing e una freccia sui primi 15 km di strada, e lì restano, perché è quel che si sapeva; nel mondo intanto vanno. Reparti e città di partenza vengono dal catalogo; destinazioni, composizione e orari sono **proposta di gioco**, e i modelli sono semplici. Colpirne una la ferma ai lati della strada; colpire la nostra è scritto come FUOCO AMICO, senza altre conseguenze per ora. Non sparano e non vedono ancora, e l'esito della missione ne tiene conto solo in «Colonna di Hersfeld».
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
 ## 12.3.1 Cambiare il piano di volo

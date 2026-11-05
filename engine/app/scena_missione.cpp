@@ -204,8 +204,13 @@ void ScenaMissione::apri_scelta() {
     fase_ = Fase::scelta;
 }
 
+void ScenaMissione::applica_quando() {
+    if (stato_.sortite > 0) dm_.quando(stato_.orologio_h());
+}
+
 void ScenaMissione::imposta_stato(StatoTeatro s) {
     stato_ = std::move(s);
+    applica_quando();
     volo_->imposta_stato(stato_);
     if (!ordini_.empty()) aggiorna_ordini();
 }
@@ -219,27 +224,33 @@ void ScenaMissione::aggiorna_ordini() {
     volo_->imposta_altri_siti(true);
     for (auto& o : ordini_) {
         if (o.punto) continue;   // un punto sul terreno non si rompe
-        int persi = 0, servono = 0;
-        double fra = 1e18;
-        const auto conta = [&](const StatoTeatro::Perdita& p) {
-            ++persi;
-            fra = std::min(fra, p.ora_h + p.ripara_h - stato_.ora_h);
-        };
-        if (!o.colonna.empty()) {
-            servono = o.mezzi;
-            for (const auto& p : stato_.perdite)
-                if (p.genere == G::mezzo && p.posto == o.colonna) conta(p);
-        } else if (!o.luogo.empty()) {
-            servono = o.strutture;
-            for (const auto& p : stato_.perdite)
-                if (p.genere == G::struttura && p.posto == o.luogo && p.ruolo != "leggero") conta(p);
-        } else if (volo_->difesa()) {
+        int servono = 0;
+        if (!o.colonna.empty()) servono = o.mezzi;
+        else if (!o.luogo.empty()) servono = o.strutture;
+        else if (volo_->difesa())
             for (const auto& e : volo_->difesa()->elementi())
                 if (e.posto == o.posto && std::find(o.primari.begin(), o.primari.end(), e.ruolo) != o.primari.end()) ++servono;
-            for (const auto& p : stato_.perdite)
-                if (p.genere == G::elemento && p.posto == o.posto && std::find(o.primari.begin(), o.primari.end(), p.ruolo) != o.primari.end()) conta(p);
+        const auto persi = [&](const StatoTeatro& st) {
+            int n = 0;
+            for (const auto& p : st.perdite) {
+                if (!o.colonna.empty()) n += p.genere == G::mezzo && p.posto == o.colonna;
+                else if (!o.luogo.empty()) n += p.genere == G::struttura && p.posto == o.luogo && p.ruolo != "leggero";
+                else n += p.genere == G::elemento && p.posto == o.posto && std::find(o.primari.begin(), o.primari.end(), p.ruolo) != o.primari.end();
+            }
+            return n;
+        };
+        if (servono <= 0 || persi(stato_) < servono) continue;
+        o.gia_fuori_uso = true;
+        // fra quanto: si fa passare il tempo su una copia, con le squadre che ci sono. −1: non torna, senza ricambi o senza squadre
+        o.riparato_fra_h = -1.0;
+        StatoTeatro copia = stato_;
+        for (int h = 1; h <= 1500; ++h) {
+            copia.avanza(1.0);
+            if (persi(copia) < servono) {
+                o.riparato_fra_h = h;
+                break;
+            }
         }
-        if (servono > 0 && persi >= servono) o.gia_fuori_uso = true, o.riparato_fra_h = fra;
     }
     volo_->imposta_altri_siti(dm_.altri_siti);
 }
@@ -270,6 +281,7 @@ void ScenaMissione::scegli_ordine(int i) {
     const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
     nome_missione_ = std::filesystem::path(o.file).stem().string();
     dm_ = DatiMissione::carica(o.file, volo_->terreno());
+    applica_quando();
     volo_->imposta_altri_siti(dm_.altri_siti);
     volo_->imposta_stato(stato_);
     foto_.clear();
@@ -292,12 +304,18 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b10_.disegna(t, q.x + 6, q.y + 4, std::to_string(i + 1) + ".  № " + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);
         b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
         b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
-        if (o.gia_fuori_uso) b7_.disegna(t, q.x + 6, q.y + 38, "OBIETTIVO FUORI USO: LO RIPARANO FRA " + std::to_string(static_cast<int>(std::ceil(o.riparato_fra_h))) + " ORE", tinta::MATITA_ROSSA);
+        if (o.gia_fuori_uso) b7_.disegna(t, q.x + 6, q.y + 38, o.riparato_fra_h < 0.0 ? "OBIETTIVO FUORI USO: NON LO RIPARANO, SENZA SQUADRE O RICAMBI" : "OBIETTIVO FUORI USO: LO RIPARANO FRA " + std::to_string(static_cast<int>(std::ceil(o.riparato_fra_h))) + " ORE", tinta::MATITA_ROSSA);
         else b7_.disegna(t, q.x + 6, q.y + 38, o.altri_siti ? "TUTTO IL TEATRO ACCESO: ANCHE LE BATTERIE VICINE" : "SOLO LA DIFESA DELLA MISSIONE", tinta::S_NERO);
     }
     if (!stato_.vuoto()) {
-        b7_.disegna(t, 320, 422, "ORA DI GUERRA " + std::to_string(static_cast<int>(stato_.ora_h)) + " · SORTITE " + std::to_string(stato_.sortite) + " · PEZZI FUORI USO " + std::to_string(stato_.perdite.size()), tinta::S_NERO, Allinea::centro);
-        b7_.disegna(t, 320, 432, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : "R: NUOVA GUERRA", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        DatiMissione adesso = dm_;
+        adesso.quando(stato_.orologio_h());
+        char ora[16];
+        std::snprintf(ora, sizeof ora, "%02d:%02d", adesso.ora[0], adesso.ora[1]);
+        std::string data = adesso.data.substr(0, adesso.data.rfind(' '));
+        for (auto& ch : data) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        b7_.disegna(t, 320, 422, data + ", ORE " + ora + " · SORTITE " + std::to_string(stato_.sortite) + " · PRIZRAK " + std::to_string(stato_.macchine_rimaste()) + " DI " + std::to_string(stato_.flotta.size()) + " · PEZZI FUORI USO " + std::to_string(stato_.perdite.size()), stato_.senza_macchine() ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, 320, 432, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : stato_.senza_macchine() ? "NON RESTA NESSUN PRIZRAK. R: NUOVA GUERRA" : "R: NUOVA GUERRA", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
     b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
 }
@@ -325,6 +343,11 @@ std::vector<VoloProva::Punto> ScenaMissione::piano_originale() const {
                         p.x = q[0], p.y = q[1];
                     }
     }
+    // la batteria da colpire si è spostata: l'ordine lo sa, ha la sua ricognizione
+    if (dm_.colonna.empty() && dm_.luogo.empty() && dm_.punto_raggio_m <= 0.0)
+        if (const auto* q = stato_.spostamento(dm_.posto.empty() ? std::string("missione") : dm_.posto))
+            for (auto& p : r)
+                if (p.nome == "B") p.x += q->dx, p.y += q->dy;
     return r;
 }
 
@@ -423,6 +446,7 @@ void ScenaMissione::nuova() {
     volo_->turbolenza(dm_.vento_m_s);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
+    volo_->imposta_sole(dm_.giorno_anno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
     missione_ = std::make_unique<Missione>(dm_);
     fase_ = Fase::briefing;
     registro_.svuota();
@@ -519,7 +543,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                     chiede_nuova_guerra_ = true;
                 }
             }
-            if (c.conferma && !ordini_[static_cast<std::size_t>(ordine_scelto_)].gia_fuori_uso) scegli_ordine(ordine_scelto_);
+            if (c.conferma && !ordini_[static_cast<std::size_t>(ordine_scelto_)].gia_fuori_uso && !stato_.senza_macchine()) scegli_ordine(ordine_scelto_);
             break;
         case Fase::debriefing:
             if (c.conferma) {
@@ -699,7 +723,9 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
             if (e.radar < 0 || !filtri_[F_NEMICO]) continue;
             const Radar& rd = *d->radar()[static_cast<std::size_t>(e.radar)];
             int px, py;
-            carta(rd.x(), rd.y(), px, py);
+            // al briefing la carta la mette dove la sa l'intelligence; al debriefing dov'era davvero
+            const auto sc = debriefing ? std::array<double, 2>{0.0, 0.0} : volo_->scarto_noto(e.posto, e.batteria);
+            carta(rd.x() - sc[0], rd.y() - sc[1], px, py);
             if (e.ruolo == "hpi" && e.batteria != hawk) {
                 hawk = e.batteria;
                 if (filtri_[F_PORTATE]) cerchio(t, px, py, static_cast<int>(20000.0 / scala), tinta::MATITA_BLU + 1, 3);   // 20 km: la portata contro un aereo basso
@@ -851,7 +877,7 @@ bool ScenaMissione::luogo_visibile(const Luogo& l) const {
         case Luogo::Tipo::base: break;
     }
     if (l.segno == "missili") return filtri_[F_MISSILI];
-    if (l.segno == "deposito" || l.segno == "poligono" || l.segno == "posto") return filtri_[F_DEPOSITI];
+    if (l.segno == "deposito" || l.segno == "poligono" || l.segno == "posto" || l.segno == "ponte") return filtri_[F_DEPOSITI];
     return filtri_[F_REPARTI];
 }
 
@@ -1011,7 +1037,7 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
     const double xd = std::clamp((xa + xb - ld) / 2.0, ter.ovest(), std::max(ter.ovest(), ter.est() - ld));
     const double yd = std::clamp((ya + yb - ad) / 2.0, ter.sud(), std::max(ter.sud(), ter.nord() - ad));
     disegna_carta(t, VistaCarta(xd, yd, xd + ld, yd + ad, rc), true);
-    b7_.disegna(t, 312, 10, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + ".10.86", tinta::S_NERO,
+    b7_.disegna(t, 312, 10, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + (dm_.mese == 11 ? ".11.86" : ".10.86"), tinta::S_NERO,
                 Allinea::destra);
     b10i_.disegna(t, 20, 286, "prevista", tinta::MATITA_ROSSA + 1);
     b10i_.disegna(t, 110, 286, "volata", tinta::PENNA);

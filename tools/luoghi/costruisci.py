@@ -11,6 +11,7 @@ import json
 import math
 import os
 import sys
+import tomllib
 
 import numpy as np
 
@@ -66,6 +67,8 @@ def asse_pista(p, lat):
 def segno(v):
     """Il segno sulla carta (docs/ricerca/20_simbologia_della_carta.md), da tipo, nome e uso; le voci non dicono altro."""
     n, u = v["nome"].lower(), v.get("uso", "").lower()
+    if v.get("segno"):
+        return v["segno"]
     if v["tipo"] == "centrale":
         return "atomica" if v.get("combustibile") == "nucleare" else "centrale"
     if v["tipo"] == "radar":
@@ -87,6 +90,52 @@ def segno(v):
         if chiave in n:
             return s
     return "caserma"
+
+
+def ponti_sulle_colonne():
+    """Dove la strada di una colonna passa un grande fiume c'è un ponte: lo dice il tracciato, non un elenco di ponti del 1986 [B]."""
+    pc = os.path.join(RADICE, "data", "scenari", "colonne_fulda.toml")
+    pr = os.path.join(RADICE, "data", "carta", "rete.toml")
+    if not (os.path.exists(pc) and os.path.exists(pr)):
+        return []
+    with open(pc, "rb") as f:
+        colonne = tomllib.load(f)["colonna"]
+    with open(pr, "rb") as f:
+        fiumi = [l["punti"] for l in tomllib.load(f)["linea"] if l["genere"] == "fiumi"]
+    k = math.cos(math.radians(50.6))
+    def taglia(a, b, c, d):
+        rx, ry, sx, sy = (b[1] - a[1]) * k, b[0] - a[0], (d[1] - c[1]) * k, d[0] - c[0]
+        den = rx * sy - ry * sx
+        if abs(den) < 1e-12:
+            return None
+        qx, qy = (c[1] - a[1]) * k, c[0] - a[0]
+        t, u = (qx * sy - qy * sx) / den, (qx * ry - qy * rx) / den
+        return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])) if 0 <= t <= 1 and 0 <= u <= 1 else None
+    tratti = []
+    for fi in fiumi:
+        pts = [(fi[i], fi[i + 1]) for i in range(0, len(fi) - 1, 2)]
+        tratti += list(zip(pts, pts[1:]))
+    with open(os.path.join(RADICE, "data", "luoghi", "luoghi.toml"), "rb") as f:
+        citta = [(v["nome"], v["lat"], v["lon"], v["fazione"]) for v in tomllib.load(f)["luogo"] if v["tipo"] == "citta"]
+    trovati = []
+    for c in colonne:
+        p = c["punti"]
+        pts = [(p[i], p[i + 1]) for i in range(0, len(p) - 1, 2)]
+        for a, b in zip(pts, pts[1:]):
+            for fa, fb in tratti:
+                if max(fa[0], fb[0]) < min(a[0], b[0]) or min(fa[0], fb[0]) > max(a[0], b[0]) or max(fa[1], fb[1]) < min(a[1], b[1]) or min(fa[1], fb[1]) > max(a[1], b[1]):
+                    continue
+                q = taglia(a, b, fa, fb)
+                if q and all(math.hypot((q[0] - r[0]) * 111.2, (q[1] - r[1]) * 111.2 * k) > 1.5 for r, _ in trovati):
+                    trovati.append((q, math.degrees(math.atan2((b[1] - a[1]) * k, b[0] - a[0])) % 360.0))
+    voci, usati = [], {}
+    for (la, lo), prua in trovati:
+        ci = min(citta, key=lambda v: (v[1] - la) ** 2 + ((v[2] - lo) * k) ** 2)
+        usati[ci[0]] = usati.get(ci[0], 0) + 1
+        nome = f"Ponte presso {ci[0]}" + (f" {usati[ci[0]]}" if usati[ci[0]] > 1 else "")
+        voci.append(dict(nome=nome, tipo="base", lat=round(la, 5), lon=round(lo, 5), rango=3, fazione="nato" if ci[3].endswith("rft") else "patto", uso="ponte sulla strada delle colonne",
+                         conf="B", fonte="incrocio strada-fiume, tracciato OSM", pianta="ponte", segno="ponte", prua=round(prua, 1)))
+    return voci
 
 
 def stringa(s):
@@ -132,6 +181,14 @@ def main():
         if a:
             v["chiusa"] = a
         voci.append(v)
+    # la rete a 220 e 380 kV (tools/carta/rete_elettrica.py): ogni sottostazione è un luogo, con la sua pianta
+    pr = os.path.join(RADICE, "data", "carta", "rete_elettrica.toml")
+    if os.path.exists(pr):
+        with open(pr, "rb") as f:
+            for n in tomllib.load(f).get("nodo", []):
+                voci.append(dict(nome=n["nome"], tipo="centrale", lat=n["lat"], lon=n["lon"], rango=3, fazione="nato" if n["lato"].endswith("rft") else "patto",
+                                 uso=f"sottostazione {n['kv']} kV", conf="M", fonte="OpenStreetMap, di oggi; 1986 approssimato", pianta="sottostazione", segno="sottostazione"))
+    voci.extend(ponti_sulle_colonne())
     for tipo, lista in (("base", C.BASI), ("radar", C.RADAR), ("sam", C.SAM)):
         for nome, la, lo, faz, uso, r, conf, fonte, pianta in lista:
             v = dict(nome=nome, tipo=tipo, lat=la, lon=lo, rango=r, fazione=faz, uso=uso, conf=conf, fonte=fonte)

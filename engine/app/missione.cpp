@@ -105,19 +105,41 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
         d.protocollo = (*b)["protocollo"].value_or(std::string{});
         d.foto = (*b)["foto"].value_or(std::string{});
-        d.righe = stringhe(b->get("righe"));
+        d.righe_modello = stringhe(b->get("righe"));
     }
-    char ora[16], fin[16];
-    std::snprintf(ora, sizeof ora, "%02d:%02d", d.ora[0], d.ora[1]);
-    const int f = d.ora[0] * 3600 + d.ora[1] * 60 + d.ora[2] + static_cast<int>(d.finestra_s);
+    d.scrivi_righe();
+    return d;
+}
+
+void DatiMissione::scrivi_righe() {
+    char ore[16], fin[16];
+    std::snprintf(ore, sizeof ore, "%02d:%02d", ora[0], ora[1]);
+    const int f = ora[0] * 3600 + ora[1] * 60 + ora[2] + static_cast<int>(finestra_s);
     std::snprintf(fin, sizeof fin, "%02d:%02d", f / 3600 % 24, f / 60 % 60);
-    for (auto& r : d.righe) {
-        sostituisci(r, "{ordine}", std::to_string(d.ordine));
-        sostituisci(r, "{data}", d.data);
-        sostituisci(r, "{ora}", ora);
+    righe = righe_modello;
+    for (auto& r : righe) {
+        sostituisci(r, "{ordine}", std::to_string(ordine));
+        sostituisci(r, "{data}", data);
+        sostituisci(r, "{ora}", ore);
         sostituisci(r, "{finestra}", fin);
     }
-    return d;
+}
+
+void DatiMissione::quando(double ore) {
+    const int giorni = static_cast<int>(std::floor(ore / 24.0));
+    const int s = static_cast<int>(std::lround((ore - giorni * 24.0) * 3600.0)) % 86400;
+    ora[0] = s / 3600, ora[1] = s / 60 % 60, ora[2] = s % 60;
+    giorno_anno = 290 + giorni;
+    // dal 17 ottobre: novembre comincia 15 giorni dopo. Una guerra non arriva a dicembre
+    const bool nov = giorni >= 15;
+    const int g = nov ? giorni - 14 : 17 + giorni;
+    mese = nov ? 11 : 10;
+    const std::string vecchia = protocollo.size() >= 8 ? protocollo.substr(protocollo.size() - 8) : std::string{};
+    char breve[16];
+    std::snprintf(breve, sizeof breve, "%02d.%02d.86", g, mese);
+    if (!vecchia.empty() && vecchia.ends_with(".86")) protocollo.replace(protocollo.size() - 8, 8, breve);
+    data = std::to_string(g) + (nov ? " novembre 1986" : " ottobre 1986");
+    scrivi_righe();
 }
 
 std::string DatiMissione::orologio(double t) const {

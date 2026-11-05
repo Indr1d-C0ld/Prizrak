@@ -1,6 +1,7 @@
 #include "stato_teatro.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
@@ -11,6 +12,16 @@ bool StatoTeatro::perso(Genere g, const std::string& chiave) const {
     return std::any_of(perdite.begin(), perdite.end(), [&](const Perdita& p) { return p.genere == g && p.chiave == chiave; });
 }
 
+int StatoTeatro::macchina_pronta() const {
+    for (std::size_t i = 0; i < flotta.size(); ++i)
+        if (!flotta[i].persa && flotta[i].pronta_h <= ora_h) return static_cast<int>(i);
+    return -1;
+}
+
+int StatoTeatro::macchine_rimaste() const {
+    return static_cast<int>(std::count_if(flotta.begin(), flotta.end(), [](const Macchina& m) { return !m.persa; }));
+}
+
 int StatoTeatro::strutture_perse(const std::string& luogo) const {
     return static_cast<int>(std::count_if(perdite.begin(), perdite.end(), [&](const Perdita& p) { return p.genere == Genere::struttura && p.posto == luogo && p.ruolo != "leggero"; }));
 }
@@ -19,19 +30,83 @@ void StatoTeatro::aggiungi(Perdita p) {
     if (!perso(p.genere, p.chiave)) perdite.push_back(std::move(p));
 }
 
+std::string StatoTeatro::gruppo_ricambi(const std::string& r) {
+    if (r == "par" || r == "cwar" || r == "hpi" || r == "tps43e") return "radar";
+    if (r == "lanciatore") return "lanciatore";
+    if (r == "mcc_antenne") return "antenna";
+    if (r == "trasformatore") return "trasformatore";
+    if (r == "carro" || r == "cingolato" || r == "camion_colonna") return "mezzo";
+    return {};
+}
+
+const StatoTeatro::Spostamento* StatoTeatro::spostamento(const std::string& posto) const {
+    for (const auto& q : spostati)
+        if (q.posto == posto) return &q;
+    return nullptr;
+}
+
+namespace {
+// prima chi spara e vede, poi il resto; a parità il lavoro più corto
+int urgenza(const StatoTeatro::Perdita& p) {
+    if (p.genere != StatoTeatro::Genere::elemento) return 2;
+    return StatoTeatro::gruppo_ricambi(p.ruolo) == "radar" || p.ruolo == "bcc" ? 0 : 1;
+}
+}  // namespace
+
 int StatoTeatro::avanza(double ore) {
-    ora_h += ore;
-    return static_cast<int>(std::erase_if(perdite, [&](const Perdita& p) { return ora_h >= p.ora_h + p.ripara_h; }));
+    if (ore <= 0.0) return 0;
+    int tornati = 0;
+    const int passi = std::max(static_cast<int>(std::ceil(ore / 0.25)), 1);
+    const double dt = ore / passi;
+    for (int k = 0; k < passi; ++k) {
+        ora_h += dt;
+        // i mezzi li rimpiazza il parco; il resto aspetta una squadra
+        const auto prendi = [&](Perdita& p) {
+            const std::string g = gruppo_ricambi(p.ruolo);
+            if (g.empty()) return p.in_lavoro = true;
+            const auto it = ricambi.find(g);
+            if (it == ricambi.end()) return p.in_lavoro = true;
+            if (it->second <= 0) return false;
+            --it->second;
+            return p.in_lavoro = true;
+        };
+        int libere = squadre;
+        for (const auto& p : perdite)
+            if (p.in_lavoro && p.genere != Genere::mezzo) --libere;
+        for (auto& p : perdite)
+            if (!p.in_lavoro && p.genere == Genere::mezzo) prendi(p);
+        for (int u = 0; u <= 2 && libere > 0; ++u) {
+            std::vector<Perdita*> coda;
+            for (auto& p : perdite)
+                if (!p.in_lavoro && p.genere != Genere::mezzo && urgenza(p) == u) coda.push_back(&p);
+            std::stable_sort(coda.begin(), coda.end(), [](const Perdita* a, const Perdita* b) { return a->ripara_h < b->ripara_h; });
+            for (Perdita* p : coda)
+                if (libere > 0 && prendi(*p)) --libere;
+        }
+        for (auto& p : perdite)
+            if (p.in_lavoro) p.fatto_h += dt;
+        tornati += static_cast<int>(std::erase_if(perdite, [](const Perdita& p) { return p.fatto_h >= p.ripara_h - 1e-9; }));
+    }
+    return tornati;
 }
 
 std::string StatoTeatro::in_testo() const {
     // una riga per voce, coi campi separati da «|»: nei nomi non c'è
     std::ostringstream o;
-    char b[64];
-    std::snprintf(b, sizeof b, "T|%.6f|%d\n", ora_h, sortite);
+    char b[96];
+    std::snprintf(b, sizeof b, "T|%.6f|%d|%.6f|%d\n", ora_h, sortite, inizio_h, squadre);
     o << b;
+    for (const auto& [g, n] : ricambi) o << "C|" << g << '|' << n << '\n';
+    for (const auto& q : spostati) {
+        std::snprintf(b, sizeof b, "%.3f|%.3f|%.3f|%.3f", q.dx, q.dy, q.noto_dx, q.noto_dy);
+        o << "S|" << q.posto << '|' << b << '\n';
+    }
+    for (const auto& m : flotta) {
+        std::snprintf(b, sizeof b, "A|%d|%d|%.6f|%.6f|%.6f\n", m.numero, m.persa ? 1 : 0, m.pronta_h, m.sigma, m.sigma_fino_h);
+        o << b;
+    }
     for (const auto& p : perdite) {
-        std::snprintf(b, sizeof b, "%.6f|%.6f", p.ora_h, p.ripara_h);
+        std::snprintf(b, sizeof b, "%.6f|%.6f|%.6f|%d", p.ora_h, p.ripara_h, p.fatto_h, p.in_lavoro ? 1 : 0);
         o << "P|" << static_cast<int>(p.genere) << '|' << p.chiave << '|' << p.posto << '|' << p.ruolo << '|' << b << '\n';
     }
     for (const auto& [nome, ore] : ritardi_h) {
@@ -50,13 +125,16 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
         std::istringstream r(riga);
         for (std::string f; std::getline(r, f, '|');) c.push_back(f);
         if (c.empty()) continue;
-        if (c[0] == "T" && c.size() == 3) s.ora_h = std::atof(c[1].c_str()), s.sortite = std::atoi(c[2].c_str());
+        if (c[0] == "T" && c.size() == 5) s.ora_h = std::atof(c[1].c_str()), s.sortite = std::atoi(c[2].c_str()), s.inizio_h = std::atof(c[3].c_str()), s.squadre = std::atoi(c[4].c_str());
+        if (c[0] == "C" && c.size() == 3) s.ricambi[c[1]] = std::atoi(c[2].c_str());
+        if (c[0] == "S" && c.size() == 6) s.spostati.push_back({c[1], std::atof(c[2].c_str()), std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
+        if (c[0] == "A" && c.size() == 6) s.flotta.push_back({std::atoi(c[1].c_str()), c[2] == "1", std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
         if (c[0] == "R" && c.size() == 3) s.ritardi_h[c[1]] = std::atof(c[2].c_str());
-        if (c[0] == "P" && c.size() == 7) {
+        if (c[0] == "P" && c.size() == 9) {
             Perdita p;
             p.genere = static_cast<Genere>(std::atoi(c[1].c_str()));
             p.chiave = c[2], p.posto = c[3], p.ruolo = c[4];
-            p.ora_h = std::atof(c[5].c_str()), p.ripara_h = std::atof(c[6].c_str());
+            p.ora_h = std::atof(c[5].c_str()), p.ripara_h = std::atof(c[6].c_str()), p.fatto_h = std::atof(c[7].c_str()), p.in_lavoro = c[8] == "1";
             s.perdite.push_back(std::move(p));
         }
     }

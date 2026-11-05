@@ -6,9 +6,11 @@
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <map>
 #include <numbers>
 
 #include "grafica/tela.hpp"
+#include "sole.hpp"
 #include "testo.hpp"
 #include "toml.hpp"
 
@@ -82,18 +84,41 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         firma_vera_ = true;
     }
     if (const std::string f = d + "/danni/strutture.toml"; std::filesystem::exists(f)) danni_strutture_ = TabelleDanni::carica(f);
+    if (const std::string f = d + "/danni/mezzi.toml"; std::filesystem::exists(f)) danni_mezzi_ = TabelleDanni::carica(f);
+    if (const std::string f = d + "/modelli/m35_camion.toml"; std::filesystem::exists(f)) modello_squadra_ = std::make_unique<Modello>(Modello::carica(f));
     if (const std::string f = d + "/danni/riparazioni.toml"; std::filesystem::exists(f)) {
         const toml::table r = toml::parse_file(f);
         if (const auto* o = r["ore"].as_table())
             for (const auto& [ruolo, ore] : *o) riparazioni_.ore[std::string(ruolo.str())] = ore.value_or(24.0);
         riparazioni_.fra_sortite_h = r["tempo"]["fra_le_sortite_h"].value_or(riparazioni_.fra_sortite_h);
         riparazioni_.colonna_ferma_h = r["tempo"]["colonna_ferma_h"].value_or(riparazioni_.colonna_ferma_h);
-        riparazioni_.raggio_rete_m = r["rete"]["raggio_km"].value_or(riparazioni_.raggio_rete_m / 1000.0) * 1000.0;
+        riparazioni_.raggio_citta_m = r["rete"]["raggio_citta_km"].value_or(riparazioni_.raggio_citta_m / 1000.0) * 1000.0;
+        riparazioni_.raggio_centrale_m = r["rete"]["raggio_centrale_km"].value_or(riparazioni_.raggio_centrale_m / 1000.0) * 1000.0;
+        riparazioni_.bordo_m = r["rete"]["bordo_km"].value_or(riparazioni_.bordo_m / 1000.0) * 1000.0;
+        riparazioni_.trasformatori_persi = r["rete"]["trasformatori_persi"].value_or(riparazioni_.trasformatori_persi);
+        riparazioni_.squadre = r["squadre"]["quante"].value_or(riparazioni_.squadre);
+        if (const auto* o = r["ricambi"].as_table())
+            for (const auto& [g, n] : *o) riparazioni_.ricambi[std::string(g.str())] = n.value_or(0);
+        if (const auto* a = r["spostamenti"]["dopo_il_tiro_km"].as_array(); a && a->size() == 2) riparazioni_.tiro_min_m = (*a)[0].value_or(8.0) * 1000.0, riparazioni_.tiro_max_m = (*a)[1].value_or(20.0) * 1000.0;
+        riparazioni_.buco_m = r["spostamenti"]["verso_il_buco_km"].value_or(riparazioni_.buco_m / 1000.0) * 1000.0;
+        riparazioni_.raggio_buco_m = r["spostamenti"]["raggio_buco_km"].value_or(riparazioni_.raggio_buco_m / 1000.0) * 1000.0;
         riparazioni_.raggio_deposito_m = r["depositi"]["raggio_km"].value_or(riparazioni_.raggio_deposito_m / 1000.0) * 1000.0;
         riparazioni_.serbatoi_persi = r["depositi"]["serbatoi_persi"].value_or(riparazioni_.serbatoi_persi);
         riparazioni_.relitto_s = r["incendi"]["relitto_min"].value_or(riparazioni_.relitto_s / 60.0) * 60.0;
         riparazioni_.serbatoio_s = r["incendi"]["serbatoio_h"].value_or(riparazioni_.serbatoio_s / 3600.0) * 3600.0;
         riparazioni_.raggio_fumo_m = r["incendi"]["raggio_fumo_km"].value_or(riparazioni_.raggio_fumo_m / 1000.0) * 1000.0;
+        riparazioni_.sole_minimo_gradi = r["tempo"]["sole_minimo_gradi"].value_or(riparazioni_.sole_minimo_gradi);
+        const auto fl = r["flotta"];
+        riparazioni_.macchine = fl["macchine"].value_or(riparazioni_.macchine);
+        riparazioni_.motore_h = fl["motore_h"].value_or(riparazioni_.motore_h);
+        riparazioni_.motore_bruciato_h = fl["motore_bruciato_h"].value_or(riparazioni_.motore_bruciato_h);
+        riparazioni_.idraulica_h = fl["idraulica_h"].value_or(riparazioni_.idraulica_h);
+        riparazioni_.carburante_h = fl["carburante_h"].value_or(riparazioni_.carburante_h);
+        riparazioni_.torretta_h = fl["torretta_h"].value_or(riparazioni_.torretta_h);
+        riparazioni_.baia_h = fl["baia_h"].value_or(riparazioni_.baia_h);
+        riparazioni_.rivestimento_h = fl["rivestimento_h"].value_or(riparazioni_.rivestimento_h);
+        riparazioni_.officina_h = fl["rivestimento_officina_h"].value_or(riparazioni_.officina_h);
+        riparazioni_.residuo = fl["rivestimento_residuo"].value_or(riparazioni_.residuo);
     }
     if (const std::string f = d + "/armi/kab500l.toml"; std::filesystem::exists(f)) kab_ = std::make_unique<DatiArma>(DatiArma::carica(f));
     if (kab_) {
@@ -126,6 +151,9 @@ std::string genere_struttura(const std::string& m) {
     if (m == "blocco_caserma" || m == "hangar" || m == "sala_macchine" || m == "torre_controllo") return "edificio";
     if (m == "radome" || m == "torre_guardia" || m == "rampa_s75" || m == "cabina_fan_song") return "leggero";
     if (m == "serbatoio") return "serbatoio";
+    if (m == "trasformatore") return "trasformatore";
+    if (m == "portale_at") return "leggero";
+    if (m == "ponte_stradale") return "ponte";
     if (m == "ricovero_gama") return "rinforzato";
     if (m.starts_with("ciminiera") || m.starts_with("torre_")) return "torre";
     return {};
@@ -145,7 +173,9 @@ void VoloProva::crea_difesa() {
         return;
     }
     try {
-        difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_, altri_siti_);
+        std::map<std::string, std::array<double, 2>> spostati;
+        for (const auto& q : stato_.spostati) spostati[q.posto] = {q.dx, q.dy};
+        difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_, altri_siti_, &spostati);
     } catch (const std::exception& e) {
         errore_difesa_ = e.what();
     }
@@ -154,10 +184,23 @@ void VoloProva::crea_difesa() {
     applica_stato();
 }
 
+void VoloProva::imposta_sole(int giorno_anno, double ore, double lat, double lon) {
+    const PosizioneSole p = posizione_sole(giorno_anno, ore, lat, lon);
+    const double az = p.az_gradi * G, el = p.el_gradi * G;
+    il_.sole = {std::sin(az) * std::cos(el), std::cos(az) * std::cos(el), std::sin(el)};
+}
+
 void VoloProva::applica_stato() {
     using G = StatoTeatro::Genere;
     fuochi_.clear();
     fuori_prima_.clear();
+    // la macchina di questa sortita: un rappezzo vecchio si porta dietro
+    macchina_ = 0;
+    if (const int m = stato_.macchina_pronta(); m >= 0) {
+        const auto& q = stato_.flotta[static_cast<std::size_t>(m)];
+        macchina_ = q.numero;
+        sistemi_.imposta_sigma_residua(q.sigma_fino_h > stato_.ora_h ? q.sigma : 1.0);
+    }
     if (colonne_) {
         colonne_->imposta_ritardo(stato_.ora_h * 3600.0);
         const auto& cc = colonne_->colonne();
@@ -187,6 +230,47 @@ void VoloProva::applica_stato() {
             fuori_prima_.push_back({i.x, i.y});
         }
     }
+    // dove si sta riparando c'è una squadra, col suo camion di fianco al relitto
+    squadre_vive_.clear();
+    squadre_chiavi_.clear();
+    if (modello_squadra_)
+        for (const auto& p : stato_.perdite) {
+            if (!p.in_lavoro || p.genere == G::mezzo) continue;
+            double qx = 0.0, qy = 0.0;
+            bool c_e = false;
+            if (p.genere == G::elemento && difesa_) {
+                for (const auto& e : difesa_->elementi())
+                    if (e.nome == p.chiave) qx = difesa_->istanze()[e.istanza].x, qy = difesa_->istanze()[e.istanza].y, c_e = true;
+            } else if (p.genere == G::struttura) {
+                const auto it = std::lower_bound(luoghi_origine_.begin(), luoghi_origine_.end(), std::atoi(p.chiave.c_str()));
+                if (it != luoghi_origine_.end() && *it == std::atoi(p.chiave.c_str())) {
+                    const Istanza& i = luoghi_vivi_[static_cast<std::size_t>(it - luoghi_origine_.begin())];
+                    qx = i.x, qy = i.y, c_e = true;
+                }
+            }
+            if (!c_e) continue;
+            Istanza i;
+            i.modello = modello_squadra_.get();
+            i.x = qx + 22.0, i.y = qy + 14.0, i.z = terreno_.quota(i.x, i.y);
+            i.angoli.assign(i.modello->parti.size(), 0.0);
+            squadre_vive_.push_back(std::move(i));
+            squadre_chiavi_.push_back(p.chiave);
+        }
+    // la carta e la lista sanno di una batteria quel che sapevano: per ogni radar, quanto sta lontano da lì
+    scarto_radar_.clear();
+    hanno_sparato_.clear();
+    if (difesa_) {
+        scarto_radar_.assign(difesa_->radar().size(), {0.0, 0.0});
+        for (const auto& e : difesa_->elementi())
+            if (e.radar >= 0) scarto_radar_[static_cast<std::size_t>(e.radar)] = scarto_noto(e.posto, e.batteria);
+    }
+    // un ponte interrotto ferma chi non l'ha ancora passato
+    if (colonne_)
+        for (const auto& p : stato_.perdite)
+            if (p.genere == G::struttura && p.ruolo == "ponte") {
+                const auto it = std::lower_bound(luoghi_origine_.begin(), luoghi_origine_.end(), std::atoi(p.chiave.c_str()));
+                if (it != luoghi_origine_.end() && *it == std::atoi(p.chiave.c_str())) colonne_->blocca(luoghi_vivi_[static_cast<std::size_t>(it - luoghi_origine_.begin())].x, luoghi_vivi_[static_cast<std::size_t>(it - luoghi_origine_.begin())].y);
+            }
     // un deposito fuori uso lascia ferme le colonne che ci si rifornivano
     if (colonne_) {
         const auto depositi = depositi_fuori_uso();
@@ -199,22 +283,81 @@ void VoloProva::applica_stato() {
 void VoloProva::aggiorna_rete() {
     al_buio_.clear();
     const auto& catalogo = luoghi_->tutti();
+    const auto& nodi = luoghi_->nodi_rete();
+    if (nodi.empty()) return;
     const auto& proprieta = luoghi_->proprieta();
-    std::vector<char> fuori(catalogo.size(), 0);
+    // quel che è fuori uso, per voce del catalogo: le sale macchine e i trasformatori
+    std::vector<int> sale(catalogo.size(), 0), trasformatori(catalogo.size(), 0);
     for (std::size_t k = 0; k < luoghi_vivi_.size(); ++k) {
+        if (!luoghi_vivi_[k].relitto) continue;
         const auto& p = proprieta[static_cast<std::size_t>(luoghi_origine_[k])];
-        // una centrale senza sala macchine non produce: le ciminiere e i reattori da soli non contano
-        if (luoghi_vivi_[k].relitto && p.luogo >= 0 && p.modello == "sala_macchine" && catalogo[static_cast<std::size_t>(p.luogo)].tipo == Luogo::Tipo::centrale) fuori[static_cast<std::size_t>(p.luogo)] = 1;
+        if (p.luogo < 0) continue;
+        if (p.modello == "sala_macchine") ++sale[static_cast<std::size_t>(p.luogo)];
+        if (p.modello == "trasformatore") ++trasformatori[static_cast<std::size_t>(p.luogo)];
     }
-    if (std::find(fuori.begin(), fuori.end(), 1) == fuori.end()) return;
+    if (std::all_of(sale.begin(), sale.end(), [](int n) { return n == 0; }) && std::all_of(trasformatori.begin(), trasformatori.end(), [](int n) { return n == 0; })) return;
+    const auto luogo_nodo = [&](std::size_t n) -> const Luogo& { return catalogo[static_cast<std::size_t>(nodi[n].luogo)]; };
+    std::vector<char> vivo(nodi.size(), 0), servito(nodi.size(), 0);
+    std::vector<int> pila;
+    for (std::size_t n = 0; n < nodi.size(); ++n)
+        vivo[n] = trasformatori[static_cast<std::size_t>(nodi[n].luogo)] < riparazioni_.trasformatori_persi;
+    // le fonti: una centrale in piedi lì vicino; oltre il bordo del teatro la rete continua
+    for (std::size_t n = 0; n < nodi.size(); ++n) {
+        if (!vivo[n]) continue;
+        const Luogo& q = luogo_nodo(n);
+        bool fonte = q.x < terreno_.ovest() + riparazioni_.bordo_m || q.x > terreno_.est() - riparazioni_.bordo_m || q.y < terreno_.sud() + riparazioni_.bordo_m || q.y > terreno_.nord() - riparazioni_.bordo_m;
+        for (std::size_t k = 0; k < catalogo.size() && !fonte; ++k)
+            if (catalogo[k].tipo == Luogo::Tipo::centrale && catalogo[k].segno != "sottostazione" && sale[k] == 0 && std::hypot(catalogo[k].x - q.x, catalogo[k].y - q.y) < riparazioni_.raggio_centrale_m) fonte = true;
+        if (fonte) servito[n] = 1, pila.push_back(static_cast<int>(n));
+    }
+    while (!pila.empty()) {
+        const int u = pila.back();
+        pila.pop_back();
+        for (const int v : nodi[static_cast<std::size_t>(u)].vicini)
+            if (vivo[static_cast<std::size_t>(v)] && !servito[static_cast<std::size_t>(v)]) servito[static_cast<std::size_t>(v)] = 1, pila.push_back(v);
+    }
+    // una città prende dalle sottostazioni nel raggio, o dalla più vicina: al buio se nessuna è servita
     for (int i = 0; i < static_cast<int>(catalogo.size()); ++i) {
         const Luogo& c = catalogo[static_cast<std::size_t>(i)];
         if (c.tipo != Luogo::Tipo::citta) continue;
-        int vicine = 0, spente = 0;
-        for (std::size_t k = 0; k < catalogo.size(); ++k)
-            if (catalogo[k].tipo == Luogo::Tipo::centrale && std::hypot(catalogo[k].x - c.x, catalogo[k].y - c.y) < riparazioni_.raggio_rete_m) ++vicine, spente += fuori[k];
-        if (vicine > 0 && spente == vicine) al_buio_.push_back(i);
+        bool luce = false, nel_raggio = false;
+        double meglio = 1e18;
+        std::size_t vicina = 0;
+        for (std::size_t n = 0; n < nodi.size(); ++n) {
+            const double d = std::hypot(luogo_nodo(n).x - c.x, luogo_nodo(n).y - c.y);
+            if (d < meglio) meglio = d, vicina = n;
+            if (d < riparazioni_.raggio_citta_m) nel_raggio = true, luce = luce || servito[n];
+        }
+        if (!nel_raggio) luce = servito[vicina];
+        if (!luce) al_buio_.push_back(i);
     }
+}
+
+std::array<double, 2> VoloProva::scarto_noto(const std::string& posto, int batteria) const {
+    if (batteria < 0) return {0.0, 0.0};
+    if (const auto* q = stato_.spostamento(posto.empty() ? std::string("missione") : posto)) return {q->dx - q->noto_dx, q->dy - q->noto_dy};
+    return {0.0, 0.0};
+}
+
+std::optional<std::array<double, 2>> VoloProva::posto_piano(double x, double y, double da_m, double a_m, double verso_gradi, double apertura_gradi, std::uint64_t seme) const {
+    // una batteria vuole terreno piano, lontano dalle città grandi, dentro il teatro
+    for (int k = 0; k < 40; ++k) {
+        std::uint64_t h = (seme + static_cast<std::uint64_t>(k) + 1) * 0x9E3779B97F4A7C15ull;
+        h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+        h ^= h >> 27;
+        const double u = static_cast<double>(h & 0xFFFF) / 65535.0, w = static_cast<double>((h >> 16) & 0xFFFF) / 65535.0;
+        const double ang = (verso_gradi + (u - 0.5) * apertura_gradi) * G, dist = da_m + (a_m - da_m) * w;
+        const double qx = x + std::sin(ang) * dist, qy = y + std::cos(ang) * dist;
+        if (qx < terreno_.ovest() + 5000.0 || qx > terreno_.est() - 5000.0 || qy < terreno_.sud() + 5000.0 || qy > terreno_.nord() - 5000.0) continue;
+        const double q0 = terreno_.quota(qx, qy);
+        bool piano = true;
+        for (const double a : {-200.0, 200.0})
+            for (const double b : {-200.0, 200.0}) piano = piano && std::abs(terreno_.quota(qx + a, qy + b) - q0) < 15.0;
+        if (!piano) continue;
+        const bool in_citta = std::any_of(luoghi_->tutti().begin(), luoghi_->tutti().end(), [&](const Luogo& l) { return l.tipo == Luogo::Tipo::citta && l.rango <= 2 && std::hypot(l.x - qx, l.y - qy) < 4000.0; });
+        if (!in_citta) return std::array<double, 2>{qx - x, qy - y};
+    }
+    return std::nullopt;
 }
 
 std::vector<std::array<double, 2>> VoloProva::depositi_fuori_uso() const {
@@ -251,16 +394,108 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
         const auto& mm = colonne_->mezzi();
         const auto& cc = colonne_->colonne();
         for (std::size_t k = 0; k < mm.size(); ++k)
-            if (mm[k].distrutto) metti(G::mezzo, std::to_string(k), cc[static_cast<std::size_t>(mm[k].colonna)].nome, mm[k].ruolo, "mezzo");
-        const double fra = volo_h + riparazioni_.fra_sortite_h;
+            if (mm[k].distrutto) metti(G::mezzo, std::to_string(k), cc[static_cast<std::size_t>(mm[k].colonna)].nome, mm[k].ruolo == "camion" ? "camion_colonna" : mm[k].ruolo, "mezzo");
+        const double fra = volo_h + riparazioni_.fra_sortite_h, t_volo = static_cast<double>(passi_) / 60.0;
         const auto depositi = depositi_fuori_uso();
-        for (const auto& c : cc) {
-            if (senza_carburante(c, depositi)) s.ritardi_h[c.nome] += fra;   // ferma tutto il tempo
-            else if (c.ferma_a_m >= 0.0) s.ritardi_h[c.nome] += riparazioni_.colonna_ferma_h;
+        for (int i = 0; i < static_cast<int>(cc.size()); ++i) {
+            const auto& c = cc[static_cast<std::size_t>(i)];
+            const double perse = colonne_->ore_perse(i, t_volo);
+            if (senza_carburante(c, depositi) || colonne_->bloccata(i, t_volo)) s.ritardi_h[c.nome] += perse + fra;   // ferma fino alla prossima, e quel che aveva già perso
+            else if (c.ferma_a_m >= 0.0) s.ritardi_h[c.nome] += perse + riparazioni_.colonna_ferma_h;
+        }
+    }
+    // la prima sortita: squadre e magazzino
+    if (s.sortite == 0) s.squadre = riparazioni_.squadre, s.ricambi = riparazioni_.ricambi;
+    // le squadre colpite: un camion in meno, e quel lavoro aspetta un'altra squadra
+    for (std::size_t k = 0; k < squadre_vive_.size(); ++k)
+        if (squadre_vive_[k].relitto) {
+            s.squadre = std::max(s.squadre - 1, 0);
+            for (auto& p : s.perdite)
+                if (p.chiave == squadre_chiavi_[k] && p.genere != G::mezzo) p.in_lavoro = false;
+        }
+    // le batterie: l'intelligence ora sa dov'erano; chi ha sparato cambia posto, e la più vicina a una persa si avvicina
+    for (auto& q : s.spostati) q.noto_dx = q.dx, q.noto_dy = q.dy;
+    if (difesa_) {
+        struct Batt {
+            std::string chiave;
+            double x = 0.0, y = 0.0;
+            int n = 0, hpi = 0, hpi_persi = 0, persi = 0;
+        };
+        std::map<int, Batt> batterie;
+        for (const auto& e : difesa_->elementi()) {
+            if (e.batteria < 0) continue;
+            Batt& b = batterie[e.batteria];
+            b.chiave = e.posto.empty() ? "missione" : e.posto;
+            b.x += difesa_->istanze()[e.istanza].x, b.y += difesa_->istanze()[e.istanza].y, ++b.n;
+            if (e.ruolo == "hpi") ++b.hpi, b.hpi_persi += e.distrutto;
+            b.persi += e.distrutto;
+        }
+        for (auto& [_, b] : batterie) b.x /= std::max(b.n, 1), b.y /= std::max(b.n, 1);
+        const auto seme = [&](const std::string& nome) {
+            std::uint64_t h = static_cast<std::uint64_t>(s.sortite) * 1000003u + 1986u;
+            for (const char ch : nome) h = (h ^ static_cast<unsigned char>(ch)) * 1099511628211ull;
+            return h;
+        };
+        const auto sposta = [&](const Batt& b, const std::array<double, 2>& d) {
+            for (auto& q : s.spostati)
+                if (q.posto == b.chiave) {
+                    q.dx += d[0], q.dy += d[1];
+                    return;
+                }
+            s.spostati.push_back({b.chiave, d[0], d[1], 0.0, 0.0});
+        };
+        std::vector<std::string> mosse;
+        for (const auto& [_, b] : batterie)
+            if (b.persi == 0 && std::find(hanno_sparato_.begin(), hanno_sparato_.end(), b.chiave) != hanno_sparato_.end())
+                if (const auto d = posto_piano(b.x, b.y, riparazioni_.tiro_min_m, riparazioni_.tiro_max_m, 0.0, 360.0, seme(b.chiave))) sposta(b, *d), mosse.push_back(b.chiave);
+        for (const auto& [_, buco] : batterie) {
+            if (buco.hpi == 0 || buco.hpi_persi < buco.hpi) continue;
+            const Batt* meglio = nullptr;
+            double dm = riparazioni_.raggio_buco_m;
+            for (const auto& [_2, b] : batterie) {
+                const double d = std::hypot(b.x - buco.x, b.y - buco.y);
+                if (&b != &buco && b.persi == 0 && d < dm && std::find(mosse.begin(), mosse.end(), b.chiave) == mosse.end()) dm = d, meglio = &b;
+            }
+            if (!meglio) continue;
+            const double verso = std::atan2(buco.x - meglio->x, buco.y - meglio->y) * 180.0 / std::numbers::pi;
+            if (const auto d = posto_piano(meglio->x, meglio->y, riparazioni_.buco_m * 0.7, riparazioni_.buco_m, verso, 50.0, seme(meglio->chiave))) sposta(*meglio, *d), mosse.push_back(meglio->chiave);
+        }
+    }
+    // la macchina: persa, o in officina per quanto serve al guasto peggiore. Il rivestimento rappezzato resta peggiore, anche dopo il rappezzo
+    if (s.sortite == 0) s.inizio_h = ora_partenza_ / 3600.0;
+    if (s.flotta.empty())
+        for (int i = 0; i < riparazioni_.macchine; ++i) s.flotta.push_back({i + 1, false, 0.0, 1.0, 0.0});
+    if (const int m = s.macchina_pronta(); m >= 0) {
+        auto& q = s.flotta[static_cast<std::size_t>(m)];
+        if (abbattuto_ || schianto_) {
+            q.persa = true;
+        } else {
+            double ore = 0.0;
+            for (int i = 0; i < 2; ++i) {
+                const auto& mo = sistemi_.motore(i);
+                if (mo.bruciato) ore = std::max(ore, riparazioni_.motore_bruciato_h);
+                else if (mo.danneggiato) ore = std::max(ore, riparazioni_.motore_h);
+                if (sistemi_.idraulica_toccata(i)) ore = std::max(ore, riparazioni_.idraulica_h);
+            }
+            if (sistemi_.c_e_perdita()) ore = std::max(ore, riparazioni_.carburante_h);
+            if (sistemi_.torretta_guasta()) ore = std::max(ore, riparazioni_.torretta_h);
+            if (sistemi_.baia_bloccata()) ore = std::max(ore, riparazioni_.baia_h);
+            if (sistemi_.sigma_di_questo_volo() > 1.0) {
+                ore = std::max(ore, riparazioni_.rivestimento_h);
+                q.sigma = std::max(q.sigma, std::pow(sistemi_.moltiplica_sigma(), riparazioni_.residuo));
+                q.sigma_fino_h = ora + riparazioni_.officina_h;
+            }
+            q.pronta_h = ora + ore;
         }
     }
     ++s.sortite;
     s.avanza(volo_h + riparazioni_.fra_sortite_h);
+    // si riparte col Sole alto e con una macchina pronta: intanto il tempo passa e si ripara
+    const auto di_giorno = [&] {
+        const double o = s.orologio_h();
+        return posizione_sole(290 + static_cast<int>(std::floor(o / 24.0)), std::fmod(o, 24.0), 50.5, 10.0).el_gradi >= riparazioni_.sole_minimo_gradi;
+    };
+    for (int i = 0; i < 24 * 4 * 60 && (!di_giorno() || (s.macchina_pronta() < 0 && !s.senza_macchine())); ++i) s.avanza(0.25);
     return s;
 }
 
@@ -289,8 +524,18 @@ std::vector<std::string> VoloProva::dal_comando() const {
             if (p.ruolo == "mcc_antenne") ++antenne;
             if (p.ruolo == "mcc_bunker") ++bunker;
         }
+    if (const int m = stato_.macchina_pronta(); m >= 0 && stato_.flotta[static_cast<std::size_t>(m)].sigma_fino_h > stato_.ora_h && stato_.flotta[static_cast<std::size_t>(m)].sigma > 1.0)
+        r.push_back("PRIZRAK " + std::to_string(macchina_) + ": RAM RAPPEZZATO");
     if (bunker > 0 || (difesa_ && antenne > 0 && !difesa_->ha_centro())) r.push_back("CENTRO MUTO: BATTERIE DA SOLE");
     if (radar > 0) r.push_back("RADAR NEMICI FUORI USO: " + std::to_string(radar));
+    {
+        int mosse = 0;
+        for (const auto& q : stato_.spostati) mosse += q.dx != q.noto_dx || q.dy != q.noto_dy;
+        if (mosse > 0) r.push_back("BATTERIE MOSSE: CARTA VECCHIA");
+        int ponti = 0;
+        for (const auto& p : stato_.perdite) ponti += p.genere == G::struttura && p.ruolo == "ponte";
+        if (ponti > 0) r.push_back("PONTI INTERROTTI: " + std::to_string(ponti));
+    }
     if (!al_buio_.empty()) {
         const std::string riga = "AL BUIO: " + luoghi_->tutti()[static_cast<std::size_t>(al_buio_[0])].nome + (al_buio_.size() > 1 ? " E ALTRE " + std::to_string(al_buio_.size() - 1) : "");
         r.push_back(b7_.misura(riga) <= 158 ? riga : "CENTRI AL BUIO: " + std::to_string(al_buio_.size()));
@@ -302,7 +547,7 @@ std::vector<std::string> VoloProva::dal_comando() const {
 }
 
 void VoloProva::prepara_strutture() {
-    // le strutture di questo volo: nuove a ogni partenza. Accesi gli altri siti, i modelli del catalogo su quei siti lasciano il posto a quelli della difesa
+    // le strutture di questo volo: a ogni partenza nuove, poi `applica_stato` rimette quel che è rotto da prima. Accesi gli altri siti, i modelli del catalogo su quei siti lasciano il posto a quelli della difesa
     luoghi_vivi_.clear();
     luoghi_origine_.clear();
     colpi_strutture_ = 0;
@@ -314,7 +559,7 @@ void VoloProva::prepara_strutture() {
             if (e.posto.empty()) return false;
             const Istanza& q = difesa_->istanze()[e.istanza];
             return std::hypot(q.x - i.x, q.y - i.y) < 450.0;
-        });
+        }) || std::any_of(difesa_->centri_catalogo().begin(), difesa_->centri_catalogo().end(), [&](const auto& q) { return std::hypot(q[0] - i.x, q[1] - i.y) < 450.0; });
         if (!del_sito) {
             luoghi_vivi_.push_back(i);
             luoghi_origine_.push_back(static_cast<int>(k));
@@ -345,9 +590,27 @@ void VoloProva::colpo_strutture(double x, double y, double z, const std::string&
             annota("FUORI USO: " + (i.modello ? i.modello->nome : std::string("struttura")));
             const std::string genere = genere_struttura(proprieta[static_cast<std::size_t>(luoghi_origine_[k])].modello);
             accendi_fuoco(i.x, i.y, i.z, genere == "serbatoio" ? riparazioni_.serbatoio_s : riparazioni_.relitto_s);
+            if (genere == "ponte" && colonne_) colonne_->blocca(i.x, i.y);
             cambiata = true;
         }
     }
+    // le squadre di riparazione: un camion come un altro
+    if (const Vulnerabilita* v = danni_mezzi_.contro("camion", testata))
+        for (std::size_t k = 0; k < squadre_vive_.size(); ++k) {
+            Istanza& i = squadre_vive_[k];
+            if (i.relitto) continue;
+            const double d = std::sqrt((i.x - x) * (i.x - x) + (i.y - y) * (i.y - y) + (i.z - z) * (i.z - z));
+            std::uint64_t h = (static_cast<std::uint64_t>(colpi_strutture_) * 0x9E3779B97F4A7C15ull) ^ ((k + 1000000u) * 0xC2B2AE3D27D4EB4Full);
+            h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+            h = (h ^ (h >> 27)) * 0x94D049BB133111EBull;
+            if (static_cast<double>((h ^ (h >> 31)) >> 11) * 0x1.0p-53 < v->p_distruzione(d)) {
+                i.relitto = true;
+                impronta_strutture_ = (impronta_strutture_ ^ (k + 7777u)) * 0x9E3779B97F4A7C15ull;
+                effetti_.esplosione(i.x, i.y, i.z, 6.0, false);
+                accendi_fuoco(i.x, i.y, i.z, riparazioni_.relitto_s);
+                annota("FUORI USO: SQUADRA DI RIPARAZIONE");
+            }
+        }
     if (cambiata) aggiorna_rete();
 }
 
@@ -637,6 +900,9 @@ void VoloProva::esiti_difesa() {
             case TipoEvento::lancio:
                 for (int i = 0; i < 4; ++i) effetti_.scia(e.x + i * 1.5, e.y, e.z + 1.0);
                 annota("LANCIO MIM-23B DA " + difesa_->elementi()[static_cast<std::size_t>(e.elemento)].nome);
+                if (const std::string chi = difesa_->elementi()[static_cast<std::size_t>(e.elemento)].posto.empty() ? "missione" : difesa_->elementi()[static_cast<std::size_t>(e.elemento)].posto;
+                    std::find(hanno_sparato_.begin(), hanno_sparato_.end(), chi) == hanno_sparato_.end())
+                    hanno_sparato_.push_back(chi);
                 break;
             case TipoEvento::scoppio:
                 effetti_.esplosione(e.x, e.y, e.z, 7.0, false);
@@ -991,6 +1257,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
     if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
+    if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
 }
 
@@ -1386,7 +1653,9 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         for (const auto& rp : difesa_->radar()) {
             const Radar& rd = *rp;
             int px, py;
-            schermo(rd.x(), rd.y(), px, py);
+            // dove la si crede: una batteria spostata l'intelligence la saprà alla prossima sortita
+            const auto& sc = scarto_radar_[static_cast<std::size_t>(&rp - difesa_->radar().data())];
+            schermo(rd.x() - sc[0], rd.y() - sc[1], px, py);
             if (rd.acceso()) {
                 // portata a Pd 0,5 contro la σ che il Prizrak mostra ora a quel radar
                 const double dx = s.x - rd.x(), dy = s.y - rd.y(), dz = s.z - rd.z(), dist = std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -1727,6 +1996,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
         for (const auto& mi : difesa_->missili()) arma_in_volo(mi.o, mod_mim_.get());
     resa_->disegna_istanze(t, cam, ist, static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
+    if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
     // didascalia e dati essenziali
     const auto ch = static_cast<std::uint8_t>(blocco::HUD + 6), om = static_cast<std::uint8_t>(blocco::HUD);

@@ -30,6 +30,9 @@ elementi = [{ modello = "reattore", x = 0, y = 0 }, { modello = "sala_macchine",
 [piante.pershing]
 elementi = [{ modello = "hangar", x = -80, y = 60 }, { modello = "hangar", x = 80, y = 60 }, { modello = "hangar", x = 0, y = -60 }, { modello = "torre_guardia", x = 150, y = 120 }, { modello = "torre_guardia", x = -150, y = -120 }]
 
+[piante.ponte]
+elementi = [{ modello = "ponte_stradale", x = 0, y = 0 }]
+
 [piante.posto]
 elementi = [{ modello = "torre_guardia", x = 0, y = 0 }, { modello = "hangar", x = 40, y = 30 }]
 
@@ -38,6 +41,9 @@ elementi = [{ modello = "radome", x = -25, y = 0 }, { modello = "radome", x = 25
 
 [piante.s75]
 elementi = [{ modello = "rampa_s75", x = 0, y = 120 }, { modello = "rampa_s75", x = 104, y = 60 }, { modello = "rampa_s75", x = 104, y = -60 }, { modello = "rampa_s75", x = 0, y = -120 }, { modello = "rampa_s75", x = -104, y = -60 }, { modello = "rampa_s75", x = -104, y = 60 }, { modello = "cabina_fan_song", x = 0, y = 0 }]
+
+[piante.sottostazione]
+elementi = [{ modello = "trasformatore", x = -40, y = 0 }, { modello = "trasformatore", x = 0, y = 0 }, { modello = "trasformatore", x = 40, y = 0 }, { modello = "portale_at", x = -40, y = 40 }, { modello = "portale_at", x = 0, y = 40 }, { modello = "portale_at", x = 40, y = 40 }]
 
 [piante.staudinger]
 elementi = [{ modello = "ciminiera_250", x = 0, y = 0 }, { modello = "torre_iperbolica_128", x = -250, y = 40 }, { modello = "sala_macchine", x = 110, y = 0 }, { modello = "sala_macchine", x = 110, y = 90 }]
@@ -2488,6 +2494,1952 @@ pianta = "carbone"
 mw = 103
 chiusa = 1999
 segno = "centrale"
+
+[[luogo]]
+nome = "Sottostazione di Frankfurt Nord"
+tipo = "centrale"
+lat = 50.15914
+lon = 8.73522
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Urberach"
+tipo = "centrale"
+lat = 49.97451
+lon = 8.77219
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Francoforte sul Meno"
+tipo = "centrale"
+lat = 50.0781
+lon = 8.53704
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Dörnigheim"
+tipo = "centrale"
+lat = 50.13091
+lon = 8.87309
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Karben"
+tipo = "centrale"
+lat = 50.20373
+lon = 8.81054
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Eickum"
+tipo = "centrale"
+lat = 52.10533
+lon = 8.57169
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Grohnde"
+tipo = "centrale"
+lat = 52.02666
+lon = 9.39016
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Wambel"
+tipo = "centrale"
+lat = 51.53222
+lon = 7.52225
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Elmenhorst"
+tipo = "centrale"
+lat = 51.61847
+lon = 7.44496
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Garenfeld"
+tipo = "centrale"
+lat = 51.40154
+lon = 7.5067
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Magonza"
+tipo = "centrale"
+lat = 49.98234
+lon = 8.38921
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Raitersaich"
+tipo = "centrale"
+lat = 49.37848
+lon = 10.84325
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Redwitz"
+tipo = "centrale"
+lat = 50.16208
+lon = 11.19325
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Würgau"
+tipo = "centrale"
+lat = 49.97879
+lon = 11.10678
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Oberhaid"
+tipo = "centrale"
+lat = 49.92802
+lon = 10.83623
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Ratsbusch"
+tipo = "centrale"
+lat = 51.53517
+lon = 7.50009
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Roxel"
+tipo = "centrale"
+lat = 51.97038
+lon = 7.54575
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Sonneberg"
+tipo = "centrale"
+lat = 50.50744
+lon = 11.00493
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Elsen"
+tipo = "centrale"
+lat = 51.73645
+lon = 8.70202
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Helmstedt"
+tipo = "centrale"
+lat = 52.20014
+lon = 10.99935
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Hallendorf"
+tipo = "centrale"
+lat = 52.16709
+lon = 10.36924
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Veltheim"
+tipo = "centrale"
+lat = 52.19349
+lon = 8.93292
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Kriegenbrunn"
+tipo = "centrale"
+lat = 49.55857
+lon = 10.97285
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Etzenricht"
+tipo = "centrale"
+lat = 49.63103
+lon = 12.11442
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Mecklar"
+tipo = "centrale"
+lat = 50.91756
+lon = 9.74603
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Lauchstädt"
+tipo = "centrale"
+lat = 51.40636
+lon = 11.8947
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Gleidingen"
+tipo = "centrale"
+lat = 52.23697
+lon = 10.41955
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Godenau"
+tipo = "centrale"
+lat = 52.00083
+lon = 9.79731
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Stalldorf"
+tipo = "centrale"
+lat = 49.57839
+lon = 9.94457
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Mengede"
+tipo = "centrale"
+lat = 51.5758
+lon = 7.35302
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Klostermansfeld"
+tipo = "centrale"
+lat = 51.58399
+lon = 11.51694
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Oberwald"
+tipo = "centrale"
+lat = 48.98608
+lon = 8.44545
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Karlsruhe Ost"
+tipo = "centrale"
+lat = 49.00744
+lon = 8.45162
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Karlsruhe-West"
+tipo = "centrale"
+lat = 49.01308
+lon = 8.34914
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Kriftel"
+tipo = "centrale"
+lat = 50.09734
+lon = 8.47185
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Hesseln"
+tipo = "centrale"
+lat = 52.06602
+lon = 8.31897
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Waldeck"
+tipo = "centrale"
+lat = 51.16752
+lon = 9.05066
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Heilbronn"
+tipo = "centrale"
+lat = 49.04231
+lon = 9.20505
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Dettingen"
+tipo = "centrale"
+lat = 50.06008
+lon = 8.9892
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Großkrotzenburg"
+tipo = "centrale"
+lat = 50.08257
+lon = 8.9589
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Hamm"
+tipo = "centrale"
+lat = 51.68369
+lon = 7.99288
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Gersteinwerk"
+tipo = "centrale"
+lat = 51.67637
+lon = 7.70892
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Vörden"
+tipo = "centrale"
+lat = 51.81244
+lon = 9.22795
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Nehden"
+tipo = "centrale"
+lat = 51.42772
+lon = 8.62435
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Amelsbüren"
+tipo = "centrale"
+lat = 51.89864
+lon = 7.60713
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Wiesloch"
+tipo = "centrale"
+lat = 49.2904
+lon = 8.67393
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Philippsburg"
+tipo = "centrale"
+lat = 49.25027
+lon = 8.44098
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Limburg"
+tipo = "centrale"
+lat = 50.40619
+lon = 8.0659
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Kabeleinführung"
+tipo = "centrale"
+lat = 50.04935
+lon = 8.51996
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Frankfurt Südwest"
+tipo = "centrale"
+lat = 50.09229
+lon = 8.61853
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Eiserfeld"
+tipo = "centrale"
+lat = 50.84229
+lon = 7.9858
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Setzer Wiese"
+tipo = "centrale"
+lat = 50.92373
+lon = 8.02048
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Mechlenreuth"
+tipo = "centrale"
+lat = 50.18353
+lon = 11.8108
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Walzwerk (UWWW)"
+tipo = "centrale"
+lat = 52.16522
+lon = 10.42036
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Grafenrheinfeld"
+tipo = "centrale"
+lat = 49.98117
+lon = 10.18831
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Münster"
+tipo = "centrale"
+lat = 51.92835
+lon = 7.59129
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Geithe"
+tipo = "centrale"
+lat = 51.67294
+lon = 7.93075
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Lippe"
+tipo = "centrale"
+lat = 51.64447
+lon = 7.40337
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Remptendorf"
+tipo = "centrale"
+lat = 50.53427
+lon = 11.64602
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Altenkleusheim"
+tipo = "centrale"
+lat = 51.01035
+lon = 7.93785
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Ludersheim"
+tipo = "centrale"
+lat = 49.3935
+lon = 11.32711
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Kupferzell"
+tipo = "centrale"
+lat = 49.23291
+lon = 9.69474
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Vieselbach"
+tipo = "centrale"
+lat = 50.99852
+lon = 11.12335
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Hüffenhardt"
+tipo = "centrale"
+lat = 49.29467
+lon = 9.09196
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Höpfingen"
+tipo = "centrale"
+lat = 49.59025
+lon = 9.44693
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Pfungstadt"
+tipo = "centrale"
+lat = 49.81573
+lon = 8.58842
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Heilbronn 2"
+tipo = "centrale"
+lat = 49.03782
+lon = 9.17741
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Großschwabhausen"
+tipo = "centrale"
+lat = 50.93014
+lon = 11.47067
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Dipperz"
+tipo = "centrale"
+lat = 50.52881
+lon = 9.774
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Altenfeld"
+tipo = "centrale"
+lat = 50.57342
+lon = 10.99135
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bürstadt"
+tipo = "centrale"
+lat = 49.63359
+lon = 8.41935
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Salzgitter"
+tipo = "centrale"
+lat = 52.15137
+lon = 10.38847
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Otterbach"
+tipo = "centrale"
+lat = 49.48268
+lon = 7.72903
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Stahlwerk Thüringen"
+tipo = "centrale"
+lat = 50.6528
+lon = 11.43396
+rango = 3
+fazione = "patto"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Karlsruhe-Daxlanden"
+tipo = "centrale"
+lat = 49.00918
+lon = 8.31372
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Dauersberg"
+tipo = "centrale"
+lat = 50.76838
+lon = 7.86341
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di UA Mutterstadt"
+tipo = "centrale"
+lat = 49.42123
+lon = 8.35226
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di BASF"
+tipo = "centrale"
+lat = 49.52847
+lon = 8.40828
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Amprion Rheinau"
+tipo = "centrale"
+lat = 49.44038
+lon = 8.54697
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bandstahl"
+tipo = "centrale"
+lat = 50.43654
+lon = 7.43349
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Borken"
+tipo = "centrale"
+lat = 51.06144
+lon = 9.25947
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Weida"
+tipo = "centrale"
+lat = 50.78122
+lon = 12.0469
+rango = 3
+fazione = "patto"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Heidelberg-Süd"
+tipo = "centrale"
+lat = 49.36007
+lon = 8.66376
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bergshausen"
+tipo = "centrale"
+lat = 51.25897
+lon = 9.51386
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Wolkramshausen"
+tipo = "centrale"
+lat = 51.44019
+lon = 10.73467
+rango = 3
+fazione = "patto"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bergkamen A"
+tipo = "centrale"
+lat = 51.63768
+lon = 7.61867
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Heilbronn 3"
+tipo = "centrale"
+lat = 49.36342
+lon = 9.07612
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Koblenz"
+tipo = "centrale"
+lat = 50.38604
+lon = 7.59271
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Weinheim"
+tipo = "centrale"
+lat = 49.54347
+lon = 8.627
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Herlasgrün"
+tipo = "centrale"
+lat = 50.56844
+lon = 12.24273
+rango = 3
+fazione = "patto"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Mannheim"
+tipo = "centrale"
+lat = 49.44607
+lon = 8.49318
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Waldlaubersheim"
+tipo = "centrale"
+lat = 49.92209
+lon = 7.81601
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Neurott"
+tipo = "centrale"
+lat = 49.35671
+lon = 8.62319
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bruchsal-Kändelweg"
+tipo = "centrale"
+lat = 49.13298
+lon = 8.56215
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Weingarten"
+tipo = "centrale"
+lat = 49.25707
+lon = 8.30834
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Biblis B"
+tipo = "centrale"
+lat = 49.71026
+lon = 8.41247
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Kassel"
+tipo = "centrale"
+lat = 51.64095
+lon = 9.38809
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Lage"
+tipo = "centrale"
+lat = 51.98342
+lon = 8.81327
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di KÜA Olenhusen"
+tipo = "centrale"
+lat = 51.4982
+lon = 9.85631
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bacharach"
+tipo = "centrale"
+lat = 50.02621
+lon = 7.6927
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Weißenthurm"
+tipo = "centrale"
+lat = 50.40237
+lon = 7.44956
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Altlußheim"
+tipo = "centrale"
+lat = 49.29347
+lon = 8.51161
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Pulgar"
+tipo = "centrale"
+lat = 51.19696
+lon = 12.33742
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Sandershausen/Ost"
+tipo = "centrale"
+lat = 51.33138
+lon = 9.58527
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bergrheinfeld/West"
+tipo = "centrale"
+lat = 49.98212
+lon = 10.15086
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Lambsheim"
+tipo = "centrale"
+lat = 49.52443
+lon = 8.2949
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Hagen"
+tipo = "centrale"
+lat = 51.41073
+lon = 7.45283
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Erzhausen"
+tipo = "centrale"
+lat = 51.89757
+lon = 9.92385
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Lipsia"
+tipo = "centrale"
+lat = 51.18092
+lon = 12.37273
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Hamm 2"
+tipo = "centrale"
+lat = 51.67639
+lon = 7.96812
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Lamspringe"
+tipo = "centrale"
+lat = 51.95434
+lon = 9.98888
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Marke"
+tipo = "centrale"
+lat = 51.74112
+lon = 12.26223
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Eisenach"
+tipo = "centrale"
+lat = 51.00215
+lon = 10.38635
+rango = 3
+fazione = "patto"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Hardegsen"
+tipo = "centrale"
+lat = 51.64933
+lon = 9.85284
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Kabelübergangsanlage Süd"
+tipo = "centrale"
+lat = 52.07973
+lon = 10.1951
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Salzgitter 2"
+tipo = "centrale"
+lat = 52.16939
+lon = 10.25158
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bechterdissen"
+tipo = "centrale"
+lat = 51.99911
+lon = 8.65922
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Heilbronn"
+tipo = "centrale"
+lat = 49.1777
+lon = 9.20711
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Aßlar"
+tipo = "centrale"
+lat = 50.59138
+lon = 8.48073
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Dillenburg"
+tipo = "centrale"
+lat = 50.75857
+lon = 8.28486
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di UW-Liedingen"
+tipo = "centrale"
+lat = 52.2369
+lon = 10.34487
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Großgartach TransnetBW"
+tipo = "centrale"
+lat = 49.14288
+lon = 9.14928
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Salzgitter 3"
+tipo = "centrale"
+lat = 52.16786
+lon = 10.39725
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Bixterheide"
+tipo = "centrale"
+lat = 51.40922
+lon = 7.72362
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Enniger"
+tipo = "centrale"
+lat = 51.82305
+lon = 7.99331
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Gütersloh"
+tipo = "centrale"
+lat = 51.92704
+lon = 8.3647
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Arpe"
+tipo = "centrale"
+lat = 51.17759
+lon = 8.21092
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Kruckel"
+tipo = "centrale"
+lat = 51.45754
+lon = 7.41758
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Twistetal"
+tipo = "centrale"
+lat = 51.34285
+lon = 8.99267
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Elverlingsen"
+tipo = "centrale"
+lat = 51.27891
+lon = 7.70604
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Gießen Nord"
+tipo = "centrale"
+lat = 50.60569
+lon = 8.65614
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Unna"
+tipo = "centrale"
+lat = 51.53422
+lon = 7.7197
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Maximiliansau"
+tipo = "centrale"
+lat = 49.02849
+lon = 8.2725
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di KÜA Hetjershausen"
+tipo = "centrale"
+lat = 51.5376
+lon = 9.86868
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione presso Saalfeld"
+tipo = "centrale"
+lat = 50.60398
+lon = 11.47463
+rango = 3
+fazione = "patto"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Aschaffenburg"
+tipo = "centrale"
+lat = 49.96897
+lon = 9.08926
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Eltmann"
+tipo = "centrale"
+lat = 49.98034
+lon = 10.66326
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Regensburg"
+tipo = "centrale"
+lat = 49.0122
+lon = 12.15031
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Schwandorf"
+tipo = "centrale"
+lat = 49.29732
+lon = 12.08216
+rango = 3
+fazione = "nato"
+uso = "sottostazione 380 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Sottostazione di Trennfeld"
+tipo = "centrale"
+lat = 49.79876
+lon = 9.59326
+rango = 3
+fazione = "nato"
+uso = "sottostazione 220 kV"
+conf = "M"
+fonte = "OpenStreetMap, di oggi; 1986 approssimato"
+pianta = "sottostazione"
+segno = "sottostazione"
+
+[[luogo]]
+nome = "Ponte presso Gelnhausen"
+tipo = "base"
+lat = 50.19984
+lon = 9.14166
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 102.6
+
+[[luogo]]
+nome = "Ponte presso Gelnhausen 2"
+tipo = "base"
+lat = 50.2228
+lon = 9.24748
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 58.7
+
+[[luogo]]
+nome = "Ponte presso Schlüchtern"
+tipo = "base"
+lat = 50.28465
+lon = 9.37043
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 346.7
+
+[[luogo]]
+nome = "Ponte presso Fulda"
+tipo = "base"
+lat = 50.54727
+lon = 9.66873
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 102.5
+
+[[luogo]]
+nome = "Ponte presso Bad Hersfeld"
+tipo = "base"
+lat = 50.86458
+lon = 9.72112
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 139.7
+
+[[luogo]]
+nome = "Ponte presso Hanau"
+tipo = "base"
+lat = 50.12299
+lon = 8.911
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 50.7
+
+[[luogo]]
+nome = "Ponte presso Hanau 2"
+tipo = "base"
+lat = 50.13266
+lon = 8.94204
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 8.2
+
+[[luogo]]
+nome = "Ponte presso Schlüchtern 2"
+tipo = "base"
+lat = 50.32984
+lon = 9.49862
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 52.8
+
+[[luogo]]
+nome = "Ponte presso Schlüchtern 3"
+tipo = "base"
+lat = 50.34458
+lon = 9.52658
+rango = 3
+fazione = "nato"
+uso = "ponte sulla strada delle colonne"
+conf = "B"
+fonte = "incrocio strada-fiume, tracciato OSM"
+pianta = "ponte"
+segno = "ponte"
+prua = 22.8
 
 [[luogo]]
 nome = "Comando del V Corpo"

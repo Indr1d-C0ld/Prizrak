@@ -97,7 +97,35 @@ void Colonne::ferma(int i) {
 
 double Colonne::fatta_m(int i, double t) const {
     const Colonna& c = colonne_[static_cast<std::size_t>(i)];
-    return std::min(c.ferma_a_m >= 0.0 ? c.ferma_a_m : std::max(t + ritardo_s_ - c.partenza_s, 0.0) * c.v_m_s, c.lungo.back());
+    return std::min({c.ferma_a_m >= 0.0 ? c.ferma_a_m : std::max(t + ritardo_s_ - c.partenza_s, 0.0) * c.v_m_s, c.lungo.back(), c.blocco_m});
+}
+
+bool Colonne::bloccata(int i, double t) const {
+    const Colonna& c = colonne_[static_cast<std::size_t>(i)];
+    return c.blocco_m < c.lungo.back() && fatta_m(i, t) >= c.blocco_m;
+}
+
+double Colonne::ore_perse(int i, double t) const {
+    const Colonna& c = colonne_[static_cast<std::size_t>(i)];
+    const double libera = std::min(std::max(t + ritardo_s_ - c.partenza_s, 0.0) * c.v_m_s, c.lungo.back());
+    return std::max(libera - fatta_m(i, t), 0.0) / c.v_m_s / 3600.0;
+}
+
+void Colonne::blocca(double x, double y) {
+    for (std::size_t i = 0; i < colonne_.size(); ++i) {
+        Colonna& c = colonne_[i];
+        double meglio = 400.0, dove = -1.0;   // un ponte è sulla strada, entro il disegno
+        for (std::size_t k = 1; k < c.punti.size(); ++k) {
+            const auto& a = c.punti[k - 1];
+            const auto& b = c.punti[k];
+            const double l = std::max(c.lungo[k] - c.lungo[k - 1], 0.01), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l;
+            const double u = std::clamp((x - a[0]) * ux + (y - a[1]) * uy, 0.0, l);
+            const double d = std::hypot(a[0] + ux * u - x, a[1] + uy * u - y);
+            if (d < meglio) meglio = d, dove = c.lungo[k - 1] + u;
+        }
+        // chi è già di là non se ne accorge
+        if (dove >= 0.0 && fatta_m(static_cast<int>(i), t_ - ritardo_s_) < dove) c.blocco_m = std::min(c.blocco_m, std::max(dove - 150.0, 0.0));
+    }
 }
 
 std::array<double, 2> Colonne::testa(int i, double t) const {
@@ -118,10 +146,10 @@ void Colonne::aggiorna(double t_volo) {
         const Colonna& c = colonne_[static_cast<std::size_t>(m.colonna)];
         const double lunga = c.lungo.back(), arretra = m.posto * c.intervallo_m;
         const bool ferma = c.ferma_a_m >= 0.0;
-        const double testa = ferma ? c.ferma_a_m : std::max(t - c.partenza_s, 0.0) * c.v_m_s;
+        const double testa = std::min(ferma ? c.ferma_a_m : std::max(t - c.partenza_s, 0.0) * c.v_m_s, c.blocco_m);
         // in fondo alla strada si fermano in fila; prima di partire aspettano in fila dietro al primo punto
         const double s = std::min(testa, lunga) - arretra;
-        const bool in_moto = !ferma && t > c.partenza_s && testa < lunga;
+        const bool in_moto = !ferma && t > c.partenza_s && testa < lunga && testa < c.blocco_m;
         std::size_t i = 1;
         if (s > 0.0) i = std::clamp<std::size_t>(static_cast<std::size_t>(std::upper_bound(c.lungo.begin(), c.lungo.end(), s) - c.lungo.begin()), 1, c.punti.size() - 1);
         const auto& a = c.punti[i - 1];

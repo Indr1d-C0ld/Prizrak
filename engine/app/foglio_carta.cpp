@@ -168,6 +168,8 @@ bool FoglioCarta::prepara(const VistaCarta& v, const Terreno& ter, const Luoghi&
             punto_a(px, py, ti.citta_scura);
             if (n == 1) punto_a(px + 1, py, ti.citta_scura);
         });
+        // gli elettrodotti: un filo a tratti, solo da vicino
+        if (n <= 2) per_genere(LineaCarta::Genere::elettrodotto, [&](int px, int py, int i) { if (i % 6 < 3) punto_a(px, py, ti.nero); });
         const bool larga = n <= 3;
         if (larga) per_genere(LineaCarta::Genere::autostrada, [&](int px, int py, int) {
             for (int dy = -1; dy <= 1; ++dy)

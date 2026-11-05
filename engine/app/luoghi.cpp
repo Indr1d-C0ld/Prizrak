@@ -82,7 +82,7 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
                 const auto* et = e.as_table();
                 if (!et) continue;
                 const double x = l.x + (*et)["x"].value_or(0.0), y = l.y + (*et)["y"].value_or(0.0);
-                metti((*et)["modello"].value_or(std::string{}), x, y, terreno.quota(x, y), 0.0);
+                metti((*et)["modello"].value_or(std::string{}), x, y, terreno.quota(x, y), (*s)["prua"].value_or(0.0));
             }
         }
         if (l.pista_m > 0.0) {
@@ -146,6 +146,47 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
                 d.rete_.push_back(std::move(l));
             }
     }
+    if (const std::string pr = dati + "/carta/rete_elettrica.toml"; std::filesystem::exists(pr)) {
+        toml::table tr;
+        try {
+            tr = toml::parse_file(pr);
+        } catch (const toml::parse_error& e) {
+            throw std::runtime_error(pr + ": " + std::string(e.description()));
+        }
+        std::map<std::string, int> per_nome;
+        for (int i = 0; i < static_cast<int>(d.luoghi_.size()); ++i) per_nome[d.luoghi_[static_cast<std::size_t>(i)].nome] = i;
+        if (const auto* nodi = tr["nodo"].as_array())
+            for (const auto& n : *nodi)
+                if (const auto* s = n.as_table()) {
+                    const auto it = per_nome.find((*s)["nome"].value_or(std::string{}));
+                    if (it == per_nome.end()) throw std::runtime_error(pr + ": una sottostazione non è nel catalogo: " + (*s)["nome"].value_or(std::string{}));
+                    d.nodi_rete_.push_back({it->second, {}});
+                }
+        if (const auto* linee = tr["linea"].as_array())
+            for (const auto& n : *linee)
+                if (const auto* s = n.as_table()) {
+                    const int a = (*s)["a"].value_or(-1), b = (*s)["b"].value_or(-1), q = static_cast<int>(d.nodi_rete_.size());
+                    if (a < 0 || b < 0 || a >= q || b >= q) throw std::runtime_error(pr + ": una linea non torna");
+                    d.nodi_rete_[static_cast<std::size_t>(a)].vicini.push_back(b);
+                    d.nodi_rete_[static_cast<std::size_t>(b)].vicini.push_back(a);
+                }
+        if (const auto* tratti = tr["tratto"].as_array())
+            for (const auto& n : *tratti) {
+                const auto* s = n.as_table();
+                const auto* p = s ? (*s)["punti"].as_array() : nullptr;
+                if (!p || p->size() < 4) continue;
+                LineaCarta l;
+                l.genere = LineaCarta::Genere::elettrodotto;
+                l.x0 = l.y0 = 1e18, l.x1 = l.y1 = -1e18;
+                for (std::size_t i = 0; i + 1 < p->size(); i += 2) {
+                    double x, y;
+                    terreno.metri((*p)[i].value_or(0.0), (*p)[i + 1].value_or(0.0), x, y);
+                    l.punti.push_back({x, y});
+                    l.x0 = std::min(l.x0, x), l.x1 = std::max(l.x1, x), l.y0 = std::min(l.y0, y), l.y1 = std::max(l.y1, y);
+                }
+                d.rete_.push_back(std::move(l));
+            }
+    }
     return out;
 }
 
@@ -187,7 +228,13 @@ void traccia_segno(const PennaSegno& p, const Luogo& l) {
             p.l(-2, 4, 2, 4);
             return;
         case Luogo::Tipo::centrale:
-            if (s == "atomica") {
+            if (s == "sottostazione") {
+                // un quadrato con la saetta: non è il segno di una tavola
+                p.o(-3, -3, 7, 7);
+                p.l(1, -2, -1, 0);
+                p.l(-1, 0, 1, 0);
+                p.l(1, 0, -1, 2);
+            } else if (s == "atomica") {
                 p.cerchio(0, 0, 4);
                 p.r(-1, -1, 3, 3);
             } else {
@@ -235,6 +282,14 @@ void traccia_segno(const PennaSegno& p, const Luogo& l) {
         p.l(-2, 3, 0, 0);
         p.l(3, 3, 1, 0);
         p.l(-2, 5, 3, 5);
+    } else if (s == "ponte") {
+        // due sponde con le ali, come sulle carte
+        p.l(-3, -2, 3, -2);
+        p.l(-3, 2, 3, 2);
+        p.l(-3, -2, -5, -4);
+        p.l(3, -2, 5, -4);
+        p.l(-3, 2, -5, 4);
+        p.l(3, 2, 5, 4);
     } else if (s == "deposito") {
         // il serbatoio (TM 30-548, n. 30)
         p.cerchio(0, 0, 3);

@@ -335,6 +335,9 @@ SAM = [
 PIANTE.update({
     "caserma": [("blocco_caserma", -70, 50), ("blocco_caserma", 0, 50), ("blocco_caserma", 70, 50), ("blocco_caserma", -70, -50), ("blocco_caserma", 70, -50)],
     "posto": [("torre_guardia", 0, 0), ("hangar", 40, 30)],
+    # una sottostazione: dossier 15 §10, piazzale con trasformatori e sbarre; la pianta è STIMA
+    "sottostazione": [("trasformatore", -40, 0), ("trasformatore", 0, 0), ("trasformatore", 40, 0), ("portale_at", -40, 40), ("portale_at", 0, 40), ("portale_at", 40, 40)],
+    "ponte": [("ponte_stradale", 0, 0)],
     "deposito": [("serbatoio", -40, 40), ("serbatoio", 40, 40), ("serbatoio", -40, -40), ("serbatoio", 40, -40)],
     "pershing": [("hangar", -80, 60), ("hangar", 80, 60), ("hangar", 0, -60), ("torre_guardia", 150, 120), ("torre_guardia", -150, -120)],
     "gama": [("ricovero_gama", -120, 60), ("ricovero_gama", 0, 60), ("ricovero_gama", 120, 60), ("ricovero_gama", -120, -60), ("ricovero_gama", 0, -60), ("ricovero_gama", 120, -60),

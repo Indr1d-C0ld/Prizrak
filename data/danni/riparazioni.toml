@@ -17,14 +17,52 @@ edificio = 336.0
 serbatoio = 336.0
 rinforzato = 336.0
 torre = 336.0
+trasformatore = 720.0   # mesi per sostituirlo (dossier 15 §10, STIMA [B]): in una guerra breve non torna
+ponte = 36.0            # il genio getta un ponte di circostanza
 
 [tempo]
 fra_le_sortite_h = 4.0   # fra una sortita e l'altra, oltre alla sortita stessa
 colonna_ferma_h = 1.0    # una colonna attaccata: sgombera e riparte
+# Finché non c'è la notte si parte col Sole almeno a quest'altezza (la scena non sa ancora disegnare il crepuscolo): di notte il tempo passa, e si ripara
+sole_minimo_gradi = 10.0
 
-# Una città resta senza corrente se tutte le centrali entro questo raggio sono fuori uso, e ce n'è almeno una (STIMA: la rete vera ha linee e sottostazioni, dossier 15 §28; qui non ci sono)
+# Le macchine: quante ce n'erano è una PROPOSTA DI GIOCO, un reparto sperimentale. Le ore sono STIMA [B]: per i guasti di un aereo che non esiste non ci sono dati.
+[flotta]
+macchine = 4
+motore_h = 24.0
+motore_bruciato_h = 72.0   # si cambia il motore
+idraulica_h = 8.0
+carburante_h = 6.0
+torretta_h = 12.0
+baia_h = 6.0
+rivestimento_h = 24.0              # il rappezzo sul campo: si vola, ma la firma resta peggiore
+rivestimento_officina_h = 336.0    # finché non torna buono del tutto
+rivestimento_residuo = 0.5         # la firma dopo il rappezzo: moltiplicatore elevato a questa potenza
+
+# La rete (dossier 15 §28, un grafo; data/carta/rete_elettrica.toml): una sottostazione vive se due trasformatori su tre reggono ed è collegata a una fonte. Fonti: una centrale in piedi vicina, o il bordo del teatro, oltre il quale la rete continua. Una città prende dalle sottostazioni nel raggio, o dalla più vicina. Tutto STIMA: la 110 kV non c'è, e neanche il limite di potenza delle linee.
 [rete]
-raggio_km = 40.0
+raggio_citta_km = 35.0
+raggio_centrale_km = 25.0
+bordo_km = 30.0
+trasformatori_persi = 2
+
+# Chi ripara: poche squadre per tutto il teatro, che lavorano una cosa alla volta. Prima i radar, poi il resto. Le squadre stanno sul posto e si possono colpire; una squadra persa non torna. I mezzi delle colonne li rimpiazza il parco, senza squadra. STIMA, dossier 16 §6.7.
+[squadre]
+quante = 3
+
+# Che cosa c'è in magazzino: finito questo, non torna. Quel che non è qui si rimedia sul posto. STIMA.
+[ricambi]
+radar = 6
+lanciatore = 8
+antenna = 6
+trasformatore = 4
+mezzo = 60
+
+# Le batterie si spostano (visione §4, dossier 17): chi ha sparato cambia posto, e la più vicina a una batteria persa si avvicina al buco. L'intelligence lo sa una sortita dopo. Distanze: STIMA.
+[spostamenti]
+dopo_il_tiro_km = [8.0, 20.0]
+verso_il_buco_km = 15.0
+raggio_buco_km = 60.0
 
 # Un deposito con almeno tanti serbatoi persi non rifornisce più: le colonne NATO partite entro il raggio restano ferme finché non è riparato (STIMA)
 [depositi]

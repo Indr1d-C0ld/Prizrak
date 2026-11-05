@@ -18,6 +18,21 @@ distanza_m = [0.0, 10.0, 20.0, 30.0, 45.0, 70.0, 100.0, 150.0]
 p_distruzione = [1.0, 1.0, 0.85, 0.50, 0.15, 0.03, 0.0, 0.0]
 p_danno = [1.0, 1.0, 1.0, 1.0, 0.85, 0.50, 0.20, 0.0]
 
+# I trasformatori: pesanti e pieni d'olio, ma le schegge bastano (dossier 15 §10, T14). Il ponte: va colpito vicino, e una bomba da 500 kg lo interrompe senza buttarlo giù tutto. STIMA.
+[ruoli.trasformatore]
+[[ruoli.trasformatore.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 8.0, 15.0, 25.0, 40.0, 60.0, 100.0]
+p_distruzione = [1.0, 1.0, 0.80, 0.45, 0.15, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 0.70, 0.30, 0.0]
+
+[ruoli.ponte]
+[[ruoli.ponte.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 5.0, 10.0, 15.0, 25.0, 40.0]
+p_distruzione = [1.0, 0.90, 0.60, 0.30, 0.05, 0.0]
+p_danno = [1.0, 1.0, 1.0, 0.80, 0.30, 0.0]
+
 [ruoli.serbatoio]
 [[ruoli.serbatoio.contro]]
 testata = "scoppio"

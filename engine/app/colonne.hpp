@@ -24,6 +24,7 @@ public:
         std::vector<std::array<double, 2>> punti;
         std::vector<double> lungo;       // la strada fatta a ogni punto
         double ferma_a_m = -1.0;         // la testa, se si è fermata
+        double blocco_m = 1e18;          // dove la strada è interrotta: un ponte
         int primo = 0, quanti = 0;       // i suoi mezzi in mezzi(), dalla testa
     };
     struct Mezzo {
@@ -45,6 +46,9 @@ public:
     void segna_distrutto(int mezzo);
     void ferma(int colonna);
     void imposta_ritardo(double s) { ritardo_s_ = s; aggiorna(0.0); }
+    void blocca(double x, double y);   // un ponte fuori uso lì: chi non l'ha ancora passato si ferma lì
+    bool bloccata(int colonna, double t) const;
+    double ore_perse(int colonna, double t) const;   // ferma: quanto è indietro rispetto a dove sarebbe
     void ritarda(int colonna, double s) { colonne_[static_cast<std::size_t>(colonna)].partenza_s += s; }
     double fatta_m(int colonna, double t) const;                // la strada fatta dalla testa, al tempo t del volo
     std::array<double, 2> testa(int colonna, double t) const;   // dove sta la testa

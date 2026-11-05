@@ -90,7 +90,7 @@ double DatiRelyef::guadagno(double avanti, double, double giu) const {
     return guadagno_dbi + (avanti >= 0.0 ? lobi_laterali_db : dietro_db);
 }
 
-DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno, bool altri_siti) : terreno_(terreno) {
+DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno, bool altri_siti, const std::map<std::string, std::array<double, 2>>* spostati) : terreno_(terreno) {
     const toml::table sc = leggi(scenario);
     seme_ = static_cast<std::uint64_t>(sc["seme"].value_or(1986));
     std::map<std::string, std::string> radar_per_ruolo;
@@ -154,6 +154,10 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
         int batteria = -1;
         for (const auto& e : *el)
             if (const auto* x = e.as_table(); x && (*x)["ruolo"].value_or(std::string{}) == "hpi") batteria = static_cast<int>(batterie_.size());
+        // una batteria che si è spostata: tutto il sito, col suo terreno. Solo le batterie si muovono
+        if (!posto.empty()) centri_catalogo_.push_back({cx, cy});
+        if (spostati && batteria >= 0)
+            if (const auto it = spostati->find(posto.empty() ? std::string("missione") : posto); it != spostati->end()) cx += it->second[0], cy += it->second[1];
         if (batteria >= 0) batterie_.emplace_back();
         for (const auto& e : *el) {
             const auto* x = e.as_table();

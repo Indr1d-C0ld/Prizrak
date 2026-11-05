@@ -43,6 +43,11 @@ struct DatiMissione {
     double finestra_s = 600.0, raggio_punto_m = 2000.0, raggio_uscita_m = 3000.0;
     std::string timbro, esemplare, protocollo, foto;
     std::vector<std::string> righe;   // l'ordine, con i segnaposto già sostituiti
+    std::vector<std::string> righe_modello;   // coi segnaposto
+    int giorno_anno = 290, mese = 10;         // il 17 ottobre
+    // L'ordine riscritto per quell'ora, in ore dalla mezzanotte del 17 ottobre 1986: la guerra va avanti, il foglio segue
+    void quando(double ore);
+    void scrivi_righe();
 
     // Lancia std::runtime_error; il terreno dà il piano locale dei punti
     static DatiMissione carica(const std::string& percorso, const Terreno& terreno);

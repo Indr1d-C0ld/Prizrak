@@ -54,7 +54,7 @@ struct Toponimo {
 
 // Una linea della rete sulla carta (data/carta/rete.toml, tools/carta): autostrade, ferrovie e grandi fiumi
 struct LineaCarta {
-    enum class Genere { autostrada, statale, ferrovia, fiume };
+    enum class Genere { autostrada, statale, ferrovia, fiume, elettrodotto };
     Genere genere = Genere::ferrovia;
     std::vector<std::array<double, 2>> punti;   // x, y in metri
     double x0 = 0, y0 = 0, x1 = 0, y1 = 0;      // il riquadro, per saltarla subito
@@ -78,6 +78,12 @@ public:
         int luogo = -1;        // la voce del catalogo
     };
     const std::vector<Proprieta>& proprieta() const { return proprieta_; }   // una per istanza
+    // La rete elettrica: le sottostazioni, voci del catalogo, e chi è collegato a chi (data/carta/rete_elettrica.toml)
+    struct NodoRete {
+        int luogo = -1;
+        std::vector<int> vicini;
+    };
+    const std::vector<NodoRete>& nodi_rete() const { return nodi_rete_; }
     const std::vector<Ostacolo>& ostacoli() const { return ostacoli_; }
     const Ostacolo* urta(double x, double y, double z) const;              // l'ostacolo che contiene quel punto, o nessuno
     double cima(double x, double y, double margine) const;                 // la cima più alta entro il margine da lì, −∞ se non ce n'è
@@ -92,6 +98,7 @@ private:
     std::map<std::string, std::unique_ptr<Modello>> modelli_;
     std::vector<Istanza> istanze_;
     std::vector<Proprieta> proprieta_;
+    std::vector<NodoRete> nodi_rete_;
     std::vector<Ostacolo> ostacoli_;
 };
 

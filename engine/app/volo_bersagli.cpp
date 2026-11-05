@@ -53,7 +53,8 @@ const std::vector<VoloProva::VoceLista>& VoloProva::lista_bersagli() const {
             for (const auto& e : difesa_->elementi())
                 if (e.radar >= 0 || e.ruolo == "bcc" || e.ruolo.starts_with("mcc")) {
                     const Istanza& i = difesa_->istanze()[e.istanza];
-                    aggiungi(e.nome, stato_.perso(StatoTeatro::Genere::elemento, e.nome) ? "fuori uso" : e.ruolo.starts_with("mcc") ? "centro di controllo" : e.posto.empty() ? "batteria della missione" : e.ruolo == "tps43e" ? "radar di scoperta" : "batteria I-HAWK", Luogo::Tipo::sam, i.x, i.y, i.z, "M", {4.0, 40.0});
+                    const auto sc = scarto_noto(e.posto, e.batteria);   // la lista la mette dove la sa l'intelligence
+                    aggiungi(e.nome, stato_.perso(StatoTeatro::Genere::elemento, e.nome) ? "fuori uso" : e.ruolo.starts_with("mcc") ? "centro di controllo" : e.posto.empty() ? "batteria della missione" : e.ruolo == "tps43e" ? "radar di scoperta" : "batteria I-HAWK", Luogo::Tipo::sam, i.x - sc[0], i.y - sc[1], i.z, "M", {4.0, 40.0});
                 }
         for (const Luogo& l : luoghi_->tutti())
             if (l.tipo != Luogo::Tipo::citta) aggiungi(l.nome, stato_.strutture_perse(l.nome) > 0 ? "colpito: " + std::to_string(stato_.strutture_perse(l.nome)) + " fuori uso" : l.uso.empty() ? l.combustibile : l.uso, l.tipo, l.x, l.y, terreno_.quota(l.x, l.y), l.conf, taglia(l.tipo));

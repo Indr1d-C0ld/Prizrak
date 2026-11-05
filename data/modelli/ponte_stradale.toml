@@ -1,0 +1,65 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 18 facce, 24 vertici
+nome = "Ponte stradale"
+categoria = "struttura"
+fonti = [
+    "l'incrocio fra strada e fiume viene dal tracciato OSM; dimensioni: STIMA [B]",
+    "forma e proporzioni STIMA da foto d'epoca [B]",
+]
+dimensioni_m = [90.0, 12.0, 5.0]
+
+[materiali]
+calcestruzzo_scuro = ["grigio chiaro", 7]
+
+[geometria]
+vertici = [
+    [-45.0, 6.0, 3.0],
+    [-45.0, -6.0, 3.0],
+    [-45.0, -6.0, 5.0],
+    [-45.0, 6.0, 5.0],
+    [45.0, -6.0, 3.0],
+    [45.0, -6.0, 5.0],
+    [45.0, 6.0, 3.0],
+    [45.0, 6.0, 5.0],
+    [-18.0, 3.0, 0.0],
+    [-18.0, -3.0, 0.0],
+    [-18.0, -3.0, 3.0],
+    [-18.0, 3.0, 3.0],
+    [-14.0, -3.0, 3.0],
+    [-14.0, -3.0, 0.0],
+    [-14.0, 3.0, 0.0],
+    [-14.0, 3.0, 3.0],
+    [14.0, 3.0, 0.0],
+    [14.0, -3.0, 0.0],
+    [14.0, -3.0, 3.0],
+    [14.0, 3.0, 3.0],
+    [18.0, -3.0, 3.0],
+    [18.0, -3.0, 0.0],
+    [18.0, 3.0, 0.0],
+    [18.0, 3.0, 3.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 9, 10, 11],
+    [12, 10, 9, 13],
+    [13, 9, 8, 14],
+    [11, 10, 12, 15],
+    [14, 8, 11, 15],
+    [12, 13, 14, 15],
+    [16, 17, 18, 19],
+    [20, 18, 17, 21],
+    [21, 17, 16, 22],
+    [19, 18, 20, 23],
+    [22, 16, 19, 23],
+    [20, 21, 22, 23],
+]
+materiali_facce = [
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro",
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro",
+    "calcestruzzo_scuro", "calcestruzzo_scuro",
+]

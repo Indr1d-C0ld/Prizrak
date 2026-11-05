@@ -83,7 +83,7 @@ void SistemiAereo::azzera(const Aereo& a) {
         perdita_[i] = 0.0;
         isolato_[i] = false;
     }
-    sigma_ = 1.0;
+    sigma_ = sigma_residua_ = 1.0;
     torretta_guasta_ = baia_bloccata_ = false;
     colpi_ = 0;
     contatore_ = 0;
@@ -335,7 +335,7 @@ std::uint64_t SistemiAereo::impronta() const {
     }
     for (const double v : livello_) mescola(v);
     for (const double v : serbatoi_) mescola(v);
-    mescola(sigma_);
+    mescola(sigma_ * sigma_residua_);
     mescola((torretta_guasta_ ? 1.0 : 0.0) + (baia_bloccata_ ? 2.0 : 0.0));
     return h;
 }

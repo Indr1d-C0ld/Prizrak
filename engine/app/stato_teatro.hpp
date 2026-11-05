@@ -16,17 +16,41 @@ struct StatoTeatro {
         std::string posto;    // elemento: il sito; struttura: la voce del catalogo; mezzo: la colonna
         std::string ruolo;    // il ruolo dell'elemento, il genere della struttura, il ruolo del mezzo
         double ora_h = 0.0, ripara_h = 0.0;
+        double fatto_h = 0.0;      // il lavoro già fatto
+        bool in_lavoro = false;    // c'è una squadra, o il parco lo sta rimpiazzando
     };
-    double ora_h = 0.0;   // le ore di guerra passate
+    // Le macchine: poche, sperimentali. Una perdita è per sempre; il rivestimento rappezzato sul campo non torna buono finché non va in officina
+    struct Macchina {
+        int numero = 1;
+        bool persa = false;
+        double pronta_h = 0.0, sigma = 1.0, sigma_fino_h = 0.0;
+    };
+    // Una batteria spostata: da dov'era nel catalogo, e quel che ne sa l'intelligence
+    struct Spostamento {
+        std::string posto;
+        double dx = 0.0, dy = 0.0, noto_dx = 0.0, noto_dy = 0.0;
+    };
+    double ora_h = 0.0;     // le ore di guerra passate
+    double inizio_h = 0.0;  // l'ora della prima sortita, dalla mezzanotte del 17 ottobre 1986
     int sortite = 0;
     std::vector<Perdita> perdite;
+    std::vector<Macchina> flotta;   // vuota: non è ancora partito nessuno
+    int squadre = 3;
+    std::map<std::string, int> ricambi;   // per gruppo; un gruppo che non c'è non finisce mai
+    std::vector<Spostamento> spostati;
+    static std::string gruppo_ricambi(const std::string& ruolo);   // vuoto: si rimedia sul posto
+    const Spostamento* spostamento(const std::string& posto) const;
     std::map<std::string, double> ritardi_h;   // le ore che ogni colonna ha perso: ferma per un attacco, o senza carburante
 
     bool vuoto() const { return sortite == 0 && perdite.empty(); }
     bool perso(Genere g, const std::string& chiave) const;
+    int macchina_pronta() const;   // la prima pronta, −1 se non ce n'è
+    int macchine_rimaste() const;
+    bool senza_macchine() const { return !flotta.empty() && macchine_rimaste() == 0; }
+    double orologio_h() const { return inizio_h + ora_h; }   // dalla mezzanotte del 17 ottobre
     int strutture_perse(const std::string& luogo) const;   // di quel luogo del catalogo; i pezzi leggeri non contano
     void aggiungi(Perdita p);
-    // passa il tempo, e quel che è stato riparato torna a posto. Restituisce quanti pezzi sono tornati
+    // Passa il tempo: le squadre libere prendono un lavoro, prima i radar; quel che è finito torna a posto. Restituisce quanti pezzi sono tornati
     int avanza(double ore);
     std::string in_testo() const;
     static StatoTeatro da_testo(const std::string& testo);

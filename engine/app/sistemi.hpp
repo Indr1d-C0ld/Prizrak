@@ -68,7 +68,10 @@ public:
     bool serbatoio_isolato(int i) const { return isolato_[i]; }
     double perdita_kg_s() const;                 // quanto si sta perdendo ora
     bool c_e_perdita() const { return perdita_kg_s() > 0.0; }
-    double moltiplica_sigma() const { return sigma_; }
+    double moltiplica_sigma() const { return sigma_ * sigma_residua_; }
+    void imposta_sigma_residua(double s) { sigma_residua_ = s; }   // il rappezzo di una sortita di prima: non è un danno di questo volo
+    double sigma_di_questo_volo() const { return sigma_; }
+    bool idraulica_toccata(int i) const { return livello_[i] < 1.0 || perdita_idr_[i] > 0.0; }
     bool torretta_guasta() const { return torretta_guasta_; }
     bool baia_bloccata() const { return baia_bloccata_; }
     bool fuoco() const { return motori_[0].fuoco || motori_[1].fuoco; }
@@ -91,7 +94,7 @@ private:
     double livello_[2] = {1.0, 1.0}, perdita_idr_[2] = {0.0, 0.0};   // 1 pieno; frazione al secondo
     double serbatoi_[5] = {0, 0, 0, 0, 0}, perdita_[5] = {0, 0, 0, 0, 0};
     bool isolato_[5] = {false, false, false, false, false};
-    double sigma_ = 1.0;
+    double sigma_ = 1.0, sigma_residua_ = 1.0;
     bool torretta_guasta_ = false, baia_bloccata_ = false;
     int colpi_ = 0;
     std::vector<std::string> messaggi_;

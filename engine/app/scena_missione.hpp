@@ -134,6 +134,7 @@ private:
     StatoTeatro stato_;
     bool chiede_nuova_guerra_ = false;
     void aggiorna_ordini();
+    void applica_quando();   // l'ordine e la data all'ora di guerra
     void salva_stato() const;
     void carica_stato();
     int ordine_scelto_ = 0;

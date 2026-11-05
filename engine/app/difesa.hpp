@@ -89,7 +89,7 @@ struct MissileHawk {
 class DifesaAerea {
 public:
     // cartella dati e file dello scenario; lancia std::runtime_error se mancano i file
-    DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno, bool altri_siti = false);
+    DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno, bool altri_siti = false, const std::map<std::string, std::array<double, 2>>* spostati = nullptr);
 
     void passo(double t, double dt, const BersaglioRadar& prizrak, const FirmaRadar& firma, double prua_prizrak,
                double rollio_prizrak);
@@ -112,6 +112,8 @@ public:
     // uso non lancia; senza BCC la batteria non valuta. Gli eventi si aggiungono a eventi().
     void colpo(double x, double y, double z, const std::string& testata);
     void segna_distrutto(const std::string& nome);   // fuori uso da una sortita di prima
+    // dov'erano i siti nel catalogo: una batteria che si sposta non lascia lì i suoi modelli. Il posto: la chiave degli spostamenti; quella della missione è «missione»
+    const std::vector<std::array<double, 2>>& centri_catalogo() const { return centri_catalogo_; }
     StatoBatteria stato_batteria(int b = 0) const { return batterie_[static_cast<std::size_t>(b)].stato; }
     double tempo_nello_stato(int b = 0) const { return t_ - batterie_[static_cast<std::size_t>(b)].t_stato; }
     int batterie() const { return static_cast<int>(batterie_.size()); }
@@ -135,6 +137,7 @@ private:
     void cambia(Batteria& b, StatoBatteria s);
     void catena(int indice, double t, const BersaglioRadar& p);
     void metti_fuori_uso(ElementoSito& e);
+    std::vector<std::array<double, 2>> centri_catalogo_;
     void aggiorna_centro(double t, const BersaglioRadar& p);
     double distanza_batteria(int indice, const BersaglioRadar& p) const;   // dal primo HPI vivo; −1 se non ne ha
     struct Centro {
