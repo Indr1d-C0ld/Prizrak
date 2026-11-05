@@ -81,6 +81,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     sistemi_ = SistemiAereo(SistemiAereo::Dati::carica(d + "/danni/prizrak.toml"));
     avionica_ = Avionica(DatiAvionica::carica(d + "/danni/prizrak.toml"));
     avionica_.azzera();
+    carica_fari(d);
     if (const std::string f = d + "/aerei/prizrak/firma.toml"; std::filesystem::exists(f)) {
         firma_ = FirmaRadar::carica(f);
         firma_vera_ = true;
@@ -185,6 +186,63 @@ void VoloProva::crea_difesa() {
     colonne_ = std::make_unique<Colonne>(dati_, terreno_, 1986);
     prepara_strutture();
     applica_stato();
+}
+
+void VoloProva::carica_fari(const std::string& dati) {
+    fari_.clear();
+    const std::string f = dati + "/sensori/fari.toml";
+    if (!std::filesystem::exists(f)) return;
+    const toml::table t = toml::parse_file(f);
+    ark_min_khz_ = t["ark_min_khz"].value_or(ark_min_khz_);
+    ark_max_khz_ = t["ark_max_khz"].value_or(ark_max_khz_);
+    rsbn_canali_ = t["rsbn_canali"].value_or(rsbn_canali_);
+    const double lom_p = t["lom_portata_km"].value_or(150.0) * 1000.0, lmm_p = t["lmm_portata_km"].value_or(50.0) * 1000.0;
+    const double lom_d = t["lom_distanza_m"].value_or(4000.0), lmm_d = t["lmm_distanza_m"].value_or(1000.0);
+    const auto* lista = t["faro"].as_array();
+    if (!lista) return;
+    const auto& cat = luoghi_->tutti();
+    for (const auto& n : *lista) {
+        const auto* q = n.as_table();
+        if (!q) continue;
+        Faro b;
+        b.conf = (*q)["conf"].value_or(std::string{"B"});
+        b.anno = (*q)["anno"].value_or(std::string{});
+        const std::string luogo = (*q)["luogo"].value_or(std::string{});
+        double cx = 0.0, cy = 0.0, pista = 0.0;
+        if (!luogo.empty()) {
+            const auto it = std::find_if(cat.begin(), cat.end(), [&](const Luogo& l) { return l.nome == luogo; });
+            if (it == cat.end()) throw std::runtime_error(f + ": un faro su un luogo che non c'è: " + luogo);
+            b.luogo = static_cast<int>(it - cat.begin());
+            b.nome = luogo;
+            cx = it->x, cy = it->y, pista = it->pista_m;
+        } else {
+            b.nome = (*q)["nome"].value_or(std::string{});
+            terreno_.metri((*q)["lat"].value_or(0.0), (*q)["lon"].value_or(0.0), cx, cy);
+        }
+        // sull'asse della pista, prima della soglia: da dove si arriva volando con quella prua
+        const double prua = (*q)["prua_pista"].value_or(0.0) * G;
+        const auto sull_asse = [&](Faro q2, double d) {
+            q2.x = cx - std::sin(prua) * (pista / 2.0 + d), q2.y = cy - std::cos(prua) * (pista / 2.0 + d);
+            q2.z = terreno_.quota(q2.x, q2.y) + 20.0;
+            return q2;
+        };
+        if (const int khz = (*q)["lom_khz"].value_or(0); khz > 0) {
+            Faro c = sull_asse(b, (*q)["lom_m"].value_or(lom_d));
+            c.khz = khz, c.id = (*q)["lom_id"].value_or(std::string{}), c.portata_m = lom_p, c.in_lista = true;
+            fari_.push_back(std::move(c));
+        }
+        if (const int khz = (*q)["lmm_khz"].value_or(0); khz > 0) {
+            Faro c = sull_asse(b, (*q)["lmm_m"].value_or(lmm_d));
+            c.khz = khz, c.id = (*q)["lmm_id"].value_or(std::string{}), c.portata_m = lmm_p;
+            fari_.push_back(std::move(c));
+        }
+        if (const int ch = (*q)["rsbn_canale"].value_or(0); ch > 0) {
+            Faro c = b;
+            c.x = cx, c.y = cy, c.z = terreno_.quota(cx, cy) + 20.0;
+            c.rsbn = ch, c.id = (*q)["rsbn_id"].value_or(std::string{}), c.in_lista = true;
+            fari_.push_back(std::move(c));
+        }
+    }
 }
 
 void VoloProva::effetti_avionica() {
@@ -1234,6 +1292,13 @@ BersaglioRadar VoloProva::bersaglio() const {
 }
 
 void VoloProva::azzera_interfaccia() {
+    // quel che si è toccato in un volo non resta in quello dopo: un nastro riparte sempre dallo stesso banco
+    stat_avionica_ = avi_lancette_ = nav_radio_ = false;
+    avi_scelto_ = radio_campo_ = 0;
+    fonte_fix_ = FIX_VISTA;
+    ark_khz_ = 398;
+    rsbn_canale_ = 17;
+    ark_primo_.reset();
     vista_ = "frontale";
     inquadratura_ = 0;
     pagina_[0] = CART;

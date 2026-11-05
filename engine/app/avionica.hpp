@@ -25,7 +25,7 @@ struct DatiAvionica {
     double giroscopio_deriva = 0.3;    // gradi al secondo, il KPP a tratti
     double bussola_deriva = 0.5;       // gradi al secondo, la bussola a tratti
     double deriva_doppler_m_s = 1.0, deriva_sana_m_s = 0.5, deriva_stimata_m_s = 5.0;
-    double rsbn_portata_m = 350000.0, rsbn_errore_gradi = 0.25, rsbn_errore_m = 200.0, ark_portata_m = 300000.0, ark_errore_gradi = 1.75, ark_angolo_min_gradi = 30.0;
+    double rsbn_portata_m = 350000.0, rsbn_errore_gradi = 0.2, rsbn_errore_m = 200.0, ark_errore_gradi = 1.75, ark_angolo_min_gradi = 30.0, ark_memoria_s = 300.0;
     static DatiAvionica carica(const std::string& percorso);   // la sezione [avionica]; se manca, questi valori
 };
 

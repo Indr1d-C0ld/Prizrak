@@ -222,9 +222,23 @@ La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. In cima, B
 
 Una correzione oltre i 10 km viene rifiutata (stima). FIX corregge la posizione, non guarisce la piattaforma: un inerziale che deriva riprende subito a derivare. Non funziona a navigazione persa o col calcolatore muto.
 
-**Le radio di navigazione.** *Nodo 31, versione 0.31.0.* Il tasto **RAD** sulla pagina NAV apre le radio. **FARO** passa al faro dopo, dal più vicino, e il tasto accanto sceglie la fonte del FIX: A VISTA, RSBN o ARK. I fari sono i 7 aeroporti nostri del catalogo, tutti in RDT: che abbiano tutti un RSBN e un radiofaro è una stima. Se la loro torre di controllo cade, il faro tace. Queste radio non chiedono niente all'inerziale, quindi puoi confrontarle con la carta per capire se ti sta mentendo.
-- **ARK-19:** è passivo. Sente i fari fino a 300 km anche dietro i monti, con un errore di 1,5–2° (dossier 02 §6.1). L'ago dice in che direzione sta il faro. Il FIX da ARK vuole due fari, con rilevamenti incrociati di almeno 30°: a 200 km l'errore è di parecchi chilometri.
-- **RSBN:** dà azimut e distanza, con errori piccoli (0,25° e 200 m, stime). Vuole la linea di vista fino a 350 km: da ovest, bassi, non si vede niente. E **trasmette**: finché è scelto come fonte, chi ascolta può sentirti.
+**Le radio di navigazione.** *Nodi 31 e 32, versione 0.32.0.* Il tasto **RAD** sulla pagina NAV apre le radio, che non chiedono niente all'inerziale: puoi confrontarle con la carta per capire se ti sta mentendo. **CAM** sposta il cursore fra la fonte del FIX, le tre cifre dei kHz dell'ARK e il canale dell'RSBN; **+** e **−** cambiano il campo. Sotto c'è la scheda dei fari, come quella che il pilota si porterebbe dietro: i radiofari e, col cursore sul canale, gli RSBN.
+
+**I fari** vengono dalle pagine degli aeroporti della Military Airfield Directory, e non sono del 1986: sono i dati più vicini che ho trovato.
+
+| Faro | ARK, LOM | ARK, LMM | RSBN | Anno dei dati |
+|---|---|---|---|---|
+| Merseburg | 398 kHz, DK | 810 kHz, D | | 1970? |
+| Zerbst | 708 kHz, KJ | 345 kHz, K | canale 17 | anni 1970 |
+| Allstedt | 365 kHz, LU | 740 kHz, L | | 1990 |
+| Cochstedt | 950 kHz, S | 470 kHz, SL | | anni 1970 |
+| Nohra | 860 kHz, ZQ | | | anni 1980 e primi 1990 |
+| Falkenberg | | | canale 34, BL | anni 1980? |
+
+Non ho potuto aprire il sito, ma solo leggere gli estratti della ricerca, e l'unità kHz è dedotta dai valori. Per **Köthen e Dessau** non ho trovato niente, quindi non sono fari: meglio una lista corta che frequenze inventate. Gli RSBN con la fonte sono solo due: di altre basi non so il canale. La scheda elenca i LOM e gli RSBN; i LMM si sintonizzano lo stesso. Se cade la torre di controllo di una base, il suo faro tace.
+
+- **ARK-19:** è passivo. Sente anche dietro i monti, con un errore di 1,5–2° (dossier 02 §6.1). Sintonizzato sul faro, ne mostra l'identificativo e l'ago. I LOM si sentono fino a 150 km, i LMM fino a 50: portate stimate, perché il dato vero vale per un faro da 500 W. Il FIX da ARK vuole **due pressioni**: un rilevamento, poi risintonizzi su un altro faro e premi di nuovo, entro 5 minuti. Il primo si riporta col tratto fatto intanto, e i due devono incrociarsi di almeno 30°. A 100 km l'errore è di qualche chilometro.
+- **RSBN:** dà azimut e distanza, con errori piccoli (circa 0,2° di fonte, 200 m stimati), su 40 canali. Vuole la linea di vista fino a 350 km: da ovest, bassi, non si vede niente. E **trasmette**: finché è la fonte scelta, chi ascolta può sentirti.
 
 **Il Doppler.** *Nodo 31.* Aiuta l'inerziale, e di serie è acceso. Emette, debole e verso il basso, e chi ascolta può sentirlo (dossier 02 §3.7). Spegnerlo ha un costo: un inerziale sano deriva di 30 m al minuto, uno a tratti di 180 invece di 60. Con l'inerziale fuori uso, Doppler e bussola tengono la navigazione a stima, ma l'errore cresce di 300 m al minuto. Potenze e derive sono stime.
 
@@ -248,7 +262,7 @@ Il volo non cambia: cambia solo quel che leggi. Tutti i tempi sono stime.
 
 **Dopo il volo.** Dalla scheda degli ordini, una macchina con un apparato colpito resta in officina 12 ore (§12.1.2).
 
-**Che cosa non c'è.** I fari non sono scelti da un elenco vero del 1986; le radio non hanno frequenze da impostare; nessun apparato emette di più o di meno quando è a tratti.
+**Che cosa non c'è.** Dati dei fari del 1986 proprio, e fari di Köthen e Dessau; i fari della NATO, che in guerra si possono spegnere o falsare; il Morse da ascoltare; nessun apparato emette di più o di meno quando è a tratti.
 
 | Sistema | Che cosa succede | Che cosa fate |
 |---|---|---|

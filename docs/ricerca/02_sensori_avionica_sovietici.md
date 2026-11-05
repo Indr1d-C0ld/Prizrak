@@ -553,6 +553,21 @@ Verificato su due fonti indipendenti:
 | ARK-15M / ARK-19 / ARK-22 | vari | radiogoniometro automatico | ARK-19: 200–300 km su un faro da 500 W, errore 1,5–2° | [M] `[AW-MIG29]` |
 | RV-21 «Impuls» | Su-24M, Su-27 | radioaltimetro unico (emette) | — | [M] `[AW-SU24M]` |
 
+#### 6.1.1 Fari del teatro di Fulda (aggiunto il 5/11/2026)
+
+Dalla Military Airfield Directory (mil-airfields.de), pagine degli aeroporti, lette solo dagli estratti della ricerca web: il sito non si è potuto aprire. Unità kHz dedotta **[B]**. Nessun dato è del 1986. Da riscontrare sulle pagine appena possibile.
+
+| Aeroporto | LOM | LMM | RSBN | Anno | Pagina |
+|---|---|---|---|---|---|
+| Merseburg | 398 «DK», 4200 m | 810 «D», 1030 m | n.d. | 1970? | `germany/merseburg-airfield.html` |
+| Zerbst | 708 «KJ», 3890 m (pista 25) | 345 «K», 1270 m | canale 17; PRMG 20 | anni 1970 | `germany/zerbst-air-base.html` |
+| Allstedt | 365 «LU» | 740 «L» | n.d. | 1990 | `de/allstedt.htm` |
+| Cochstedt | 950 «S» | 470 «SL» | n.d. | anni 1970 | `de/cochstedt.htm` |
+| Weimar-Nohra | 860 «ZQ» (24) | n.d. | n.d. | anni 1980–primi 1990 | `germany/nohra-weimar-airfield.html` |
+| Falkenberg | n.d. | n.d. | canale 34 «BL», N51°33′00″ E13°13′27″ | anni 1980? | `de/falkenberg-airfield.htm` |
+
+**Non trovati:** Köthen, Dessau; banda dell'ARK-19 (150–1300 kHz è un dato dell'ARK-9, da un forum **[B]**). RSBN: canale fino a 40 in alcune versioni, azimut a circa 0,2°, portata 80–400 km (dewiki.de/Lexikon/RSBN **[B]**); RSBN-2N, 40 canali, 905,1–932,4 MHz (armedconflicts.com/topic/view/81506 **[M]**).
+
 - **Navigazione del Su-24.** Rotta programmata e volo automatico a bassa quota con il SAU-6 **[A]** `[AW-SU24]`.
 - **Portata RSBN.** Linea di vista dal faro: dipende dalla quota. Valori numerici non trovati **[B]**.
 - **Precisione inerziale.** Nessun dato pubblico trovato: è una lacuna.

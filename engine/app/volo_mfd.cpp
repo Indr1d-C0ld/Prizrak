@@ -123,9 +123,15 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             case NAV:
                 if (tasto == 5) fix_navigazione();
                 if (tasto == 6) nav_radio_ = !nav_radio_;
-                if (nav_radio_ && tasto == 7) faro_scelto_ = fari_().empty() ? 0 : (faro_scelto_ + 1) % static_cast<int>(fari_().size());
-                if (nav_radio_ && tasto == 8) fonte_fix_ = (fonte_fix_ + 1) % N_FONTI;
-                if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
+                if (nav_radio_ && tasto == 7) radio_campo_ = (radio_campo_ + 1) % 5;
+                if (nav_radio_ && (tasto == 8 || tasto == 9)) {
+                    // il campo col cursore: la fonte, le tre cifre dei kHz dell'ARK, il canale dell'RSBN
+                    const int verso = tasto == 8 ? 1 : -1;
+                    if (radio_campo_ == 0) fonte_fix_ = (fonte_fix_ + N_FONTI + verso) % N_FONTI;
+                    else if (radio_campo_ == 4) rsbn_canale_ = (rsbn_canale_ - 1 + rsbn_canali_ + verso) % rsbn_canali_ + 1;
+                    else ark_khz_ = std::clamp(ark_khz_ + verso * (radio_campo_ == 1 ? 100 : radio_campo_ == 2 ? 10 : 1), ark_min_khz_, ark_max_khz_);
+                }
+                if (!nav_radio_ && tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
                 break;
             case PIAN:
                 if (tasto == 5) zoom_carta_piano(1);
@@ -398,8 +404,8 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
         if (tasto >= 0 && tasto < 5) cosa = PAGINE_S[tasto];
         else if (pagina_[0] == NAV && tasto == 5) cosa = "DICE AL CALCOLATORE DOVE SEI, DALLA FONTE SCELTA: A VISTA, RSBN O ARK";
         else if (pagina_[0] == NAV && tasto == 6) cosa = nav_radio_ ? "TORNA ALLA ROTTA" : "LE RADIO DI NAVIGAZIONE: FARI, RSBN E ARK";
-        else if (pagina_[0] == NAV && nav_radio_ && tasto == 7) cosa = "IL FARO DOPO, DAL PIÙ VICINO";
-        else if (pagina_[0] == NAV && nav_radio_ && tasto == 8) cosa = "DA DOVE VIENE IL FIX: A VISTA; RSBN, CHE TRASMETTE; ARK, SERVONO DUE FARI";
+        else if (pagina_[0] == NAV && nav_radio_ && tasto == 7) cosa = "IL CAMPO DA CAMBIARE: LA FONTE DEL FIX, LE CIFRE DEI KHZ DELL'ARK, IL CANALE DELL'RSBN";
+        else if (pagina_[0] == NAV && nav_radio_ && (tasto == 8 || tasto == 9)) cosa = tasto == 8 ? "AUMENTA IL CAMPO COL CURSORE" : "DIMINUISCE IL CAMPO COL CURSORE";
         else if (carta_sposta_) cosa = tasto == 9 ? "FINE DELLO SPOSTAMENTO: LA CARTA RESTA DOV'È" : "SPOSTA LA CARTA DI UN QUARTO";
         else if (pagina_[0] == CART) {
             if (tasto == 5) cosa = "MOSTRA O NASCONDE LE PORTATE DEI RADAR";
@@ -562,12 +568,13 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             return e;
         }
         if (pagina_[0] == NAV) {
-            static const char* FONTI[N_FONTI] = {"VISTA", "RSBN", "ARK"};
             e[5] = {"FIX", 1, "CORREGGE LA POSIZIONE"};
             e[6] = nav_radio_ ? EtichettaMfd{"NAV", 1, "NAVIGAZIONE"} : EtichettaMfd{"RAD", 1, "RADIO"};
             if (nav_radio_) {
-                e[7] = {"FARO", 1, ""};
-                e[8] = {FONTI[fonte_fix_], fonte_fix_ == FIX_RSBN ? 2 : 1, "FONTE DEL FIX"};
+                e[7] = {"CAM", 1, "CAMPO"};
+                e[8] = {"+", 1, ""};
+                e[9] = {"−", 1, ""};
+                return e;
             }
         }
         if (pagina_[0] == CART) {
@@ -790,36 +797,55 @@ void VoloProva::pagina_reg() {
 }
 
 void VoloProva::pagina_radio() {
-    // il faro scelto: l'ago dell'ARK e, se è in vista, azimut e distanza dell'RSBN. Non chiedono niente all'inerziale: si possono confrontare con la carta
+    // Le radio si sintonizzano, e sotto c'è la lista dei fari, come sulla scheda del pilota. Non chiedono niente all'inerziale: si possono confrontare con la carta
     Tela& t = pagina_tela_;
     const int C = blocco::HUD;
     auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) {
         fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al);
     };
     t.riempi(static_cast<std::uint8_t>(C));
+    constexpr int CARATTERE = 6;
+    const auto sottolinea = [&](int x, int y, int quanti) { t.linea_orizzontale(x, x + quanti * CARATTERE - 2, y + 8, static_cast<std::uint8_t>(C + 7)); };
     static const char* FONTI[N_FONTI] = {"A VISTA", "RSBN", "ARK"};
-    scrivi(4, 3, std::string("FONTE FIX ") + FONTI[fonte_fix_], 6);
-    const auto fari = fari_();
-    if (fari.empty()) {
-        scrivi(64, 40, "NESSUN FARO", 6, Allinea::centro);
-        return;
-    }
-    const int chi = fari[static_cast<std::size_t>(std::min<int>(faro_scelto_, static_cast<int>(fari.size()) - 1))];
-    const Luogo& f = luoghi_->tutti()[static_cast<std::size_t>(chi)];
-    const auto& st = aereo_.stato();
-    scrivi(4, 15, "FARO " + f.nome, 7);
-    t.linea_orizzontale(4, 123, 25, static_cast<std::uint8_t>(C + 3));
-    if (const auto r = ark_rilevamento(chi)) scrivi(4, 29, "ARK  " + numero(std::fmod(*r + 180.0, 360.0), 0), 6);
-    else scrivi(4, 29, avionica_.funziona(Avionica::ark) ? "ARK  NON SI SENTE" : "ARK  MUTO", 3);
-    if (rsbn_riceve(chi)) {
-        scrivi(4, 41, "RSBN " + numero(std::fmod(std::atan2(f.x - st.x, f.y - st.y) / G + 360.0, 360.0), 0), 6);
-        scrivi(124, 41, numero(std::hypot(f.x - st.x, f.y - st.y) / 1000.0, 0) + " KM", 6, Allinea::destra);
+    scrivi(4, 3, std::string("FIX ") + FONTI[fonte_fix_], 6);
+    if (radio_campo_ == 0) sottolinea(4 + 4 * CARATTERE, 3, static_cast<int>(std::string(FONTI[fonte_fix_]).size()));
+    if (avionica_.nav_persa()) scrivi(124, 3, "NAV PERSA", 7, Allinea::destra);
+    else if (avionica_.nav_a_stima()) scrivi(124, 3, "A STIMA", 7, Allinea::destra);
+    else if (ark_primo_) scrivi(124, 3, "1 RIL", 7, Allinea::destra);
+    // l'ARK: la frequenza, e l'ago sul faro che risponde. L'identificativo si sente in Morse: qui si legge
+    char khz[8];
+    std::snprintf(khz, sizeof khz, "%4d", ark_khz_);
+    scrivi(4, 13, std::string("ARK") + khz, avionica_.funziona(Avionica::ark) ? 6 : 3);
+    if (radio_campo_ >= 1 && radio_campo_ <= 3) sottolinea(4 + (3 + radio_campo_) * CARATTERE, 13, 1);
+    const int fa = faro_ark();
+    if (const auto r = ark_rilevamento(fa)) {
+        scrivi(58, 13, fari_[static_cast<std::size_t>(fa)].id, 7);
+        scrivi(124, 13, numero(std::fmod(*r + 180.0, 360.0), 0), 6, Allinea::destra);
     } else {
-        scrivi(4, 41, avionica_.funziona(Avionica::rsbn) ? "RSBN NON IN VISTA" : "RSBN MUTO", 3);
+        scrivi(124, 13, avionica_.funziona(Avionica::ark) ? "NIENTE" : "MUTO", 3, Allinea::destra);
     }
-    if (avionica_.nav_a_stima()) scrivi(4, 53, "NAV A STIMA", 7);
-    else if (avionica_.nav_persa()) scrivi(4, 53, "NAV PERSA", 7);
-    scrivi(4, 65, "FARI " + std::to_string(fari.size()), 4);
+    // l'RSBN: il canale, e azimut e distanza se il faro è in vista
+    const auto& st = aereo_.stato();
+    scrivi(4, 23, "RSBN " + std::to_string(rsbn_canale_), avionica_.funziona(Avionica::rsbn) ? 6 : 3);
+    if (radio_campo_ == 4) sottolinea(4 + 5 * CARATTERE, 23, rsbn_canale_ >= 10 ? 2 : 1);
+    const int fr = faro_rsbn();
+    if (rsbn_riceve(fr)) {
+        const Faro& f = fari_[static_cast<std::size_t>(fr)];
+        scrivi(124, 23, numero(std::fmod(std::atan2(f.x - st.x, f.y - st.y) / G + 360.0, 360.0), 0) + " " + numero(std::hypot(f.x - st.x, f.y - st.y) / 1000.0, 0) + "KM", 6, Allinea::destra);
+    } else {
+        scrivi(124, 23, !avionica_.funziona(Avionica::rsbn) ? "MUTO" : fr < 0 ? "NIENTE" : "NO VISTA", 3, Allinea::destra);
+    }
+    t.linea_orizzontale(4, 123, 33, static_cast<std::uint8_t>(C + 3));
+    // la scheda: i radiofari; col cursore sul canale, gli RSBN
+    int y = 36;
+    for (const Faro& f : fari_) {
+        if (!f.in_lista || y > 79 || (radio_campo_ == 4) != (f.rsbn != 0)) continue;
+        const bool scelto = (f.khz != 0 && f.khz == ark_khz_) || (f.rsbn != 0 && f.rsbn == rsbn_canale_);
+        const bool vivo = faro_vivo(f);
+        scrivi(4, y, f.nome, !vivo ? 2 : scelto ? 7 : 5);
+        scrivi(124, y, !vivo ? "TACE" : f.khz != 0 ? std::to_string(f.khz) + " " + f.id : "CH " + std::to_string(f.rsbn), !vivo ? 2 : scelto ? 7 : 5, Allinea::destra);
+        y += 8;
+    }
 }
 
 void VoloProva::pagina_nav(const Posa& a) {

@@ -158,7 +158,8 @@ In basso, secondo la pagina.
 | **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
 | **CART, PIAN, spostando** | OVE: un quarto di carta a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, la carta resta dov'è |
 | **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
-| **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio (da lì, NAV: torna alla rotta) | FARO, solo sulle radio: il faro dopo | VISTA, RSBN o ARK, solo sulle radio: la fonte del FIX | MENU |
+| **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio | | | MENU |
+| **NAV, radio** | FIX | NAV: torna alla rotta | CAM: il campo da cambiare: fonte, cifre dei kHz, canale | +: aumenta | −: diminuisce |
 | **RCS** | | | | | MENU |
 
 ## Nel replay (capitolo 15)

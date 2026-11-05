@@ -65,10 +65,10 @@ correzione_max_km = 10.0 # FIX: una correzione più grande il calcolatore la rif
 strumento_tau_s = 15.0   # pitot o presa statica mezzi ostruiti: l'ago arriva con questo ritardo
 giroscopio_deriva_gradi_s = 0.3   # il giroscopio del KPP a tratti: l'orizzonte se ne va, fino a 30°
 bussola_deriva_gradi_s = 0.5   # la bussola a tratti se ne va, fino a 30°
-# Le radio di navigazione: ARK-19, 200–300 km su un faro da 500 W, errore 1,5–2° (dossier 02 §6.1 [M]). RSBN: linea di vista, valori non trovati: STIMA
+# Le radio di navigazione: ARK-19, errore 1,5–2° (dossier 02 §6.1 [M]). RSBN: precisione pratica circa 0,2°, portata 80–400 km (dewiki.de/Lexikon/RSBN), linea di vista. I fari: data/sensori/fari.toml
 rsbn_portata_km = 350.0
-rsbn_errore_gradi = 0.25
-rsbn_errore_m = 200.0
-ark_portata_km = 300.0
+rsbn_errore_gradi = 0.2
+rsbn_errore_m = 200.0      # STIMA
 ark_errore_gradi = 1.75
 ark_angolo_min_gradi = 30.0   # due rilevamenti troppo paralleli non danno un punto
+ark_memoria_s = 300.0      # il primo rilevamento vale tanto: STIMA

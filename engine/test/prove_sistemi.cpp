@@ -782,48 +782,125 @@ TEST_CASE("lancette: il pitot fermo blocca la velocità e il SAU, la statica la 
     o.disegna(tela, 1.0, {});
 }
 
-TEST_CASE("radio: RSBN a vista dal faro, ARK sente da lontano; il FIX corregge di poco, e dove non si sente è rifiutato") {
+TEST_CASE("fari: l'elenco è quello delle fonti; RSBN a vista e sul suo canale, ARK sulla sua frequenza; due rilevamenti fanno il punto") {
     VoloProva v(DATI);
-    auto fari = v.fari();
-    REQUIRE(fari.size() >= 2);
-    const auto& cat = v.luoghi().tutti();
-    for (const int q : fari) CHECK(cat[static_cast<std::size_t>(q)].fazione == "patto");
-    // lontano e basso, dietro le colline: l'RSBN non si vede. Portato in alto sopra il faro, sì
-    const Luogo& f = cat[static_cast<std::size_t>(fari.front())];
-    v.imposta_partenza(50.9, 11.5, 8000.0, 90.0);
-    fari = v.fari();
-    const int vicino = fari.front();
-    CHECK(v.rsbn_riceve(vicino));
-    REQUIRE(v.ark_rilevamento(vicino));
-    // l'errore c'è e il FIX lo toglie quasi tutto: RSBN
+    const auto& fari = v.fari();
+    REQUIRE_FALSE(fari.empty());
+    const auto trova = [&](const std::string& nome, int khz, int canale) {
+        for (int i = 0; i < static_cast<int>(fari.size()); ++i)
+            if (fari[static_cast<std::size_t>(i)].nome == nome && fari[static_cast<std::size_t>(i)].khz == khz && fari[static_cast<std::size_t>(i)].rsbn == canale) return i;
+        return -1;
+    };
+    // i dati delle fonti, e nessun faro inventato per chi non ne ha
+    CHECK(trova("Merseburg", 398, 0) >= 0);
+    CHECK(trova("Merseburg", 810, 0) >= 0);
+    CHECK(trova("Zerbst", 708, 0) >= 0);
+    CHECK(trova("Zerbst", 0, 17) >= 0);
+    CHECK(trova("Falkenberg", 0, 34) >= 0);
+    for (const auto& f : fari) {
+        CHECK(f.nome != "Köthen");
+        CHECK(f.nome != "Dessau");
+        CHECK_FALSE(f.anno.empty());
+    }
+    // il LOM sta sull'asse, prima della soglia: a Merseburg, prua 260, verso est
+    const auto& lom = fari[static_cast<std::size_t>(trova("Merseburg", 398, 0))];
+    const auto& lmm = fari[static_cast<std::size_t>(trova("Merseburg", 810, 0))];
+    CHECK(lom.x > lmm.x);
+    CHECK(std::hypot(lom.x - lmm.x, lom.y - lmm.y) == doctest::Approx(4200.0 - 1030.0).epsilon(0.01));
+    // sulla frequenza sbagliata non risponde nessuno; sulla giusta sì, e il LOM ha più portata del LMM
+    v.imposta_partenza(51.3, 11.6, 5000.0, 90.0);
+    v.sintonizza_ark(400);
+    CHECK(v.faro_ark() < 0);
+    v.sintonizza_ark(398);
+    REQUIRE(v.faro_ark() == trova("Merseburg", 398, 0));
+    REQUIRE(v.ark_rilevamento(v.faro_ark()));
+    CHECK(lom.portata_m > lmm.portata_m);
+    // RSBN: sul canale di Zerbst e in vista; su un canale vuoto niente
+    v.imposta_partenza(51.8, 11.8, 8000.0, 90.0);
+    v.sintonizza_rsbn(5);
+    CHECK(v.faro_rsbn() < 0);
+    v.sintonizza_rsbn(17);
+    REQUIRE(v.faro_rsbn() == trova("Zerbst", 0, 17));
+    CHECK(v.rsbn_riceve(v.faro_rsbn()));
+    // l'errore c'è e il FIX lo toglie quasi tutto
     v.avionica_prova().colpisci(Avionica::inerziale);
     v.avionica_prova().interruttore(Avionica::doppler);
     passi(v, 60 * 60);
     REQUIRE(v.avionica().errore_nav_m() > 150.0);
     v.prova_fonte_fix(1);
     v.prova_fix();
-    CHECK(v.avionica().errore_nav_m() < 1500.0);
-    CHECK(v.avionica().errore_nav_m() > 0.0);
-    // ARK: due fari incrociati
-    passi(v, 60 * 60);
-    const double prima = v.avionica().errore_nav_m();
-    v.prova_fonte_fix(2);
-    v.prova_fix();
-    CHECK(v.avionica().errore_nav_m() != doctest::Approx(prima));
-    // muti
-    v.avionica_prova().colpisci(Avionica::ark);
-    v.avionica_prova().colpisci(Avionica::ark);
-    passi(v, 2);
-    const double dopo = v.avionica().errore_nav_m();
-    v.prova_fix();
-    CHECK(v.avionica().errore_nav_m() == doctest::Approx(dopo));
-    // a ovest, basso: l'RSBN non vede niente
+    CHECK(v.avionica().errore_nav_m() < 500.0);
+    // bassi a ovest l'RSBN non vede niente, e il FIX lo dice senza cambiare
     VoloProva o(DATI);
     o.imposta_partenza(50.0, 8.0, 150.0, 90.0);
-    const auto fo = o.fari();
-    REQUIRE_FALSE(fo.empty());
-    CHECK_FALSE(o.rsbn_riceve(fo.front()));
-    (void)f;
+    o.sintonizza_rsbn(17);
+    CHECK_FALSE(o.rsbn_riceve(o.faro_rsbn()));
+    // ARK: il primo rilevamento non corregge, il secondo sì; su un faro solo non fa il punto
+    VoloProva a(DATI);
+    a.imposta_partenza(51.3, 11.6, 5000.0, 90.0);
+    a.avionica_prova().colpisci(Avionica::inerziale);
+    a.avionica_prova().interruttore(Avionica::doppler);
+    passi(a, 2 * 60 * 60);
+    const double prima = a.avionica().errore_nav_m();
+    REQUIRE(prima > 200.0);
+    a.prova_fonte_fix(2);
+    a.sintonizza_ark(398);   // Merseburg, a est
+    a.prova_fix();
+    CHECK(a.avionica().errore_nav_m() == doctest::Approx(prima).epsilon(0.02));
+    a.sintonizza_ark(950);   // Cochstedt, a nord
+    REQUIRE(a.ark_rilevamento(a.faro_ark()));
+    a.prova_fix();
+    CHECK(a.avionica().errore_nav_m() != doctest::Approx(prima).epsilon(0.02));
+    CHECK(a.avionica().errore_nav_m() < 8000.0);
+    // muto: niente
+    a.avionica_prova().colpisci(Avionica::ark);
+    a.avionica_prova().colpisci(Avionica::ark);
+    passi(a, 2);
+    const double dopo = a.avionica().errore_nav_m();
+    a.prova_fix();
+    CHECK(a.avionica().errore_nav_m() == doctest::Approx(dopo));
+}
+
+TEST_CASE("radio: dalla pagina si sintonizza coi tasti, e ogni decollo riparte dallo stesso banco") {
+    VoloProva v(DATI);
+    v.scegli_pagina(0, 1);   // NAV
+    ComandiBanco primo;
+    primo.mfd_attivo = false;
+    v.passo(primo, 1.0 / 60.0);
+    const auto tasto = [&](int n) {
+        ComandiBanco t;
+        t.mfd_tasto = n;
+        v.passo(t, 1.0 / 60.0);
+    };
+    // il primo MFD attivo può essere l'altro: si porta sul sinistro
+    if (v.mfd_attivo() != 0) {
+        ComandiBanco m;
+        m.mfd_attivo = true;
+        v.passo(m, 1.0 / 60.0);
+    }
+    tasto(6);        // RAD
+    tasto(7);        // campo: centinaia di kHz
+    const int k0 = v.ark_khz();
+    tasto(8);
+    CHECK(v.ark_khz() == k0 + 100);
+    tasto(7);        // decine
+    tasto(9);
+    CHECK(v.ark_khz() == k0 + 90);
+    tasto(7);        // unità
+    tasto(8);
+    CHECK(v.ark_khz() == k0 + 91);
+    tasto(7);        // canale
+    const int c0 = v.rsbn_canale();
+    tasto(8);
+    CHECK(v.rsbn_canale() == c0 + 1);
+    v.sintonizza_rsbn(40);
+    tasto(8);
+    CHECK(v.rsbn_canale() == 1);   // gira sui 40 canali
+    Tela t;
+    v.disegna(t, 1.0, {});
+    v.azzera_interfaccia();
+    CHECK(v.ark_khz() == k0);
+    CHECK(v.rsbn_canale() == c0);
 }
 
 TEST_CASE("Doppler, bussola e Relyef: Doppler spento, un inerziale sano deriva poco; la bussola si ferma; senza radioaltimetro niente suolo") {

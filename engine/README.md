@@ -177,6 +177,13 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### I fari e le frequenze (nodo 32, 0.32.0)
+
+- **Fari** (`data/sensori/fari.toml`, `carica_fari`, `Faro`, dossier 02 §6.1.1): dalle pagine della Military Airfield Directory, lette dagli estratti di ricerca perché il sito non si è potuto aprire. Non del 1986: ogni voce ha il suo anno. Köthen e Dessau non ci sono: nessuna fonte. LOM e LMM sull'asse della pista.
+- **Sintonia** (`ark_khz_`, `rsbn_canale_`, `radio_campo_`, `faro_ark`, `faro_rsbn`): pagina NAV, RAD. Il FIX da ARK ha due tempi (`PrimoArk`).
+- **Correzione:** `azzera_interfaccia` non azzerava pagina AVI e radio dei nodi 29–31: un replay rigiocato poteva divergere.
+- **Non ancora:** fari NATO, Morse; provato solo con le prove automatiche.
+
 ### Radio, Doppler e bussola (nodo 31, 0.31.0)
 
 - **Radio** (`fari_`, `rsbn_riceve`, `ark_rilevamento`, `pagina_radio`, `fonte_fix_`): fari sugli aeroporti del Patto, che tacciono se cade la torre. ARK passivo, 300 km; RSBN a linea di vista e trasmette (`data/sensori/rsbn.toml`) solo come fonte scelta. Dati del dossier 02 §6.1, il resto STIMA.

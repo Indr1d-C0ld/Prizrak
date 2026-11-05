@@ -41,7 +41,7 @@ DatiAvionica DatiAvionica::carica(const std::string& percorso) {
     d.rsbn_portata_m = (*a)["rsbn_portata_km"].value_or(d.rsbn_portata_m / 1000.0) * 1000.0;
     d.rsbn_errore_gradi = (*a)["rsbn_errore_gradi"].value_or(d.rsbn_errore_gradi);
     d.rsbn_errore_m = (*a)["rsbn_errore_m"].value_or(d.rsbn_errore_m);
-    d.ark_portata_m = (*a)["ark_portata_km"].value_or(d.ark_portata_m / 1000.0) * 1000.0;
+    d.ark_memoria_s = (*a)["ark_memoria_s"].value_or(d.ark_memoria_s);
     d.ark_errore_gradi = (*a)["ark_errore_gradi"].value_or(d.ark_errore_gradi);
     d.ark_angolo_min_gradi = (*a)["ark_angolo_min_gradi"].value_or(d.ark_angolo_min_gradi);
     if (const auto* p = (*a)["pesi"].as_array(); p && p->size() == N)

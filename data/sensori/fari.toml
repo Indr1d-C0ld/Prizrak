@@ -1,0 +1,75 @@
+# I radiofari e gli RSBN nostri nel teatro (nodo 32). Fonte: Military Airfield Directory, www.mil-airfields.de, pagine degli aeroporti, lette dagli estratti della ricerca web: il sito non si è potuto aprire
+# direttamente, e l'unità kHz è dedotta dai valori. I dati NON sono del 1986: sono degli anni di ogni voce, e sono i più vicini trovati. Per Köthen e Dessau non si è trovato niente: non sono fari.
+# LOM e LMM stanno sull'asse della pista prima della soglia, alla distanza data; dove non è data, STIMA. Le portate sono STIMA [B]: il dossier 02 §6.1 dà 200–300 km solo per un faro da 500 W.
+# Un faro tace se cade la torre del suo aeroporto.
+
+lom_portata_km = 150.0
+lmm_portata_km = 50.0
+lom_distanza_m = 4000.0    # dove la fonte non la dà, STIMA
+lmm_distanza_m = 1000.0
+ark_min_khz = 150          # banda ARK-9, da un forum [B]; dell'ARK-19 non si è trovata
+ark_max_khz = 1300
+rsbn_canali = 40           # RSBN-2N: 40 canali [M]; dewiki.de/Lexikon/RSBN: «fino al 40 in alcune versioni»
+
+[[faro]]
+luogo = "Merseburg"
+prua_pista = 260.0
+lom_khz = 398
+lom_id = "DK"
+lom_m = 4200.0
+lmm_khz = 810
+lmm_id = "D"
+lmm_m = 1030.0
+anno = "1970?"
+conf = "M"
+
+[[faro]]
+luogo = "Zerbst"
+prua_pista = 250.0
+lom_khz = 708
+lom_id = "KJ"
+lom_m = 3890.0
+lmm_khz = 345
+lmm_id = "K"
+lmm_m = 1270.0
+rsbn_canale = 17
+anno = "anni 1970"
+conf = "M"
+
+[[faro]]
+luogo = "Allstedt"
+prua_pista = 250.0
+lom_khz = 365
+lom_id = "LU"
+lmm_khz = 740
+lmm_id = "L"
+anno = "1990"
+conf = "M"
+
+[[faro]]
+luogo = "Cochstedt"
+prua_pista = 260.0
+lom_khz = 950
+lom_id = "S"
+lmm_khz = 470
+lmm_id = "SL"
+anno = "anni 1970"
+conf = "B"
+
+[[faro]]
+luogo = "Nohra"
+prua_pista = 240.0
+lom_khz = 860
+lom_id = "ZQ"
+anno = "anni 1980 e primi 1990"
+conf = "M"
+
+# fuori dal catalogo e dal teatro: l'RSBN di Alt Lönnewitz, a sud-est
+[[faro]]
+nome = "Falkenberg"
+lat = 51.55
+lon = 13.2242
+rsbn_canale = 34
+rsbn_id = "BL"
+anno = "anni 1980?"
+conf = "B"
