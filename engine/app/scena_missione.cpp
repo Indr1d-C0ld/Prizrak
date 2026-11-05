@@ -443,10 +443,11 @@ void ScenaMissione::nuova() {
     volo_->azzera_interfaccia();
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
-    volo_->turbolenza(dm_.vento_m_s);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
+    volo_->usa_meteo(dm_.regime);
     volo_->imposta_sole(dm_.giorno_anno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
+    volo_->turbolenza(dm_.regime.empty() ? volo_->meteo().vento_m_s : dm_.vento_m_s);
     missione_ = std::make_unique<Missione>(dm_);
     fase_ = Fase::briefing;
     registro_.svuota();
@@ -952,7 +953,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     disegna_carta(t, vista_briefing_, false);
     b10_.disegna(t, rc.x, 12, dm_.carta, tinta::S_NERO);
     b7_.disegna(t, rc.x + rc.w, 13, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
-    b7_.disegna(t, rc.x + rc.w, rc.y + rc.h + 6, volo_->testo_cielo(), tinta::S_NERO, Allinea::destra);
+    b7_.disegna(t, rc.x + rc.w, rc.y + rc.h + 6, volo_->testo_cielo() + " · " + volo_->testo_meteo(), tinta::S_NERO, Allinea::destra);
     b7_.disegna(t, rc.x, rc.y + rc.h + 6, std::string("RETICOLO ") + (vista_briefing_.scala() > 400.0 ? "50" : "10") + " KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
     // l'ordine dattiloscritto col timbro

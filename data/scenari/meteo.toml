@@ -1,0 +1,95 @@
+# Il tempo del teatro (nodo 36). Regimi e strati: dossier 07 §3.3 [M], visibilità STIMA [B]. Basi e cime in metri sopra il suolo medio del teatro.
+# Le durate sono tarate perché le frequenze tornino con ERA5 a Fulda in ottobre (dossier 07 §2.2): nubi basse ≥ 5/8 il 47% delle ore, sereno il 15%, pioggia il 15%, nebbia il 7%.
+# Un ciclo di 5–6 giorni, come nel dossier. La taratura vale per ottobre: gli altri mesi non sono tarati. Ogni voce [da, a] va dall'inizio alla fine del regime.
+seme = 1986
+suolo_m = 350.0
+nebbia_m = 6000.0       # la visibilità nell'aria sopra i banchi; dentro un banco, zero
+nebbia_cima_m = 120.0   # la cima dei banchi sopra il suolo medio (STIMA)
+
+# Non generato: il cielo sereno della tavola 5, per le missioni che lo fissano
+[[regime]]
+nome = "tavola5"
+generato = false
+visibilita_km = 45.0
+vento_m_s = 4.0
+dopo = ["tavola5"]
+
+[[regime]]
+nome = "sereno"
+durata_h = 22.0
+nebbia_notte = true
+visibilita_km = [30.0, 15.0]
+vento_m_s = 1.8
+dopo = ["strato", "prefrontale"]
+pesi = [1.0, 1.0]
+
+[[regime]]
+nome = "strato"
+durata_h = 28.0
+visibilita_km = 6.0
+vento_m_s = 2.5
+dopo = ["prefrontale", "sereno"]
+pesi = [3.0, 1.0]
+  [[regime.strato]]
+  base_m = 350.0
+  cima_m = 900.0
+  ottavi = 7.0
+  scala_m = 9000.0
+
+[[regime]]
+nome = "prefrontale"
+durata_h = 20.0
+visibilita_km = [30.0, 6.0]
+pioggia_mm_h = [-1.5, 1.5]             # comincia a metà del regime
+vento_m_s = [3.5, 6.0]
+dopo = ["settore_caldo"]
+  [[regime.strato]]
+  base_m = [8000.0, 3000.0]
+  cima_m = [9500.0, 5000.0]
+  ottavi = [3.0, 8.0]
+  scala_m = 15000.0
+  [[regime.strato]]
+  base_m = [1500.0, 500.0]
+  cima_m = [3000.0, 2500.0]
+  ottavi = [0.0, 7.0]
+  scala_m = 9000.0
+
+[[regime]]
+nome = "settore_caldo"
+durata_h = 20.0
+visibilita_km = 4.0
+pioggia_mm_h = 0.3
+pioggia_ore = 0.3                      # pioviggine a tratti
+vento_m_s = 5.0
+dopo = ["fronte_freddo"]
+  [[regime.strato]]
+  base_m = 250.0
+  cima_m = 1500.0
+  ottavi = 8.0
+  scala_m = 9000.0
+
+[[regime]]
+nome = "fronte_freddo"
+durata_h = 6.0
+visibilita_km = 2.0
+pioggia_mm_h = 6.0
+vento_m_s = 8.0
+dopo = ["postfrontale"]
+  [[regime.strato]]
+  base_m = 600.0
+  cima_m = 9000.0
+  ottavi = 7.0
+  scala_m = 6000.0
+
+[[regime]]
+nome = "postfrontale"
+durata_h = 24.0
+visibilita_km = 40.0
+vento_m_s = [6.0, 3.5]
+dopo = ["sereno", "strato"]
+pesi = [1.0, 1.0]
+  [[regime.strato]]
+  base_m = 1200.0
+  cima_m = 3000.0
+  ottavi = [4.0, 2.0]
+  scala_m = 3000.0

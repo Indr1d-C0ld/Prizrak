@@ -627,7 +627,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     std::string avviso;
     if (!bombe_.empty() && t_impatto_ && *t_impatto_ <= LASER_AUTO_S && !macchia_ && (passi_ / 10) % 2 == 0) avviso = "KAB SENZA LASER";
     // vista persa: quanto manca a perdere l'aggancio. Le baie aperte da lontano la coprono tutto il tempo (manuale §7.3.2)
-    if (memoria_s_ > 0.0 && punto_) avviso = (mascherata() ? "BAIE: MEMORIA " : "LIMITE: MEMORIA ") + numero(std::max(8.0 - memoria_s_, 0.0), 0) + " S";
+    if (memoria_s_ > 0.0 && punto_) avviso = (mascherata() ? "BAIE: MEMORIA " : nube_mira_ ? "NUBE: MEMORIA " : "LIMITE: MEMORIA ") + numero(std::max(8.0 - memoria_s_, 0.0), 0) + " S";
     if (aereo_.limite_g()) avviso = "SOVRACCARICO";
     if (aereo_.limite_alfa()) avviso = "ANGOLO CRITICO";
     if (avviso_s_ > 0.0) avviso = avviso_;

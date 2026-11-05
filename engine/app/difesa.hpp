@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -108,6 +109,11 @@ public:
     void doppler(bool acceso) { doppler_acceso_ = acceso; }
     void rsbn(bool acceso) { rsbn_acceso_ = acceso; }
     const std::vector<Ascoltatore>& ascoltatori() const { return ascolto_; }
+    // La vista (dossier 07 §5.2, modello di Andrews): chi sta in una batteria guarda il cielo. Una volta al secondo, con la luce sul Prizrak, la visibilità e chi copre la linea.
+    // Chi lo vede lo dice alla batteria: allerta e punto, come i due ascoltatori. Il pilota non lo sa: lo legge nel debriefing
+    void osserva(double t, double dt, const BersaglioRadar& p, double lux, double visibilita_m, bool postbruciatore, bool notte, const std::function<bool(double, double, double, double, double, double)>& nube);
+    bool avvistato() const { return avvistato_; }
+    const std::string& chi_ha_visto() const { return chi_ha_visto_; }
     bool in_allerta() const { return t_ >= allerta_da_ && t_ < allerta_fino_; }
     bool punto_esm() const { return punto_esm_; }   // due ascoltatori lo sentono insieme: si sa dov'è
     // Un'arma esplosa sul terreno (x, y, z): danni agli elementi dei siti per ruolo e per distanza (data/danni). Un
@@ -176,6 +182,14 @@ private:
     std::vector<Ascoltatore> ascolto_;
     bool relyef_acceso_ = false, radioalt_acceso_ = false, doppler_acceso_ = false, rsbn_acceso_ = false, punto_esm_ = false;
     int ascolto_secondo_ = -1;
+    struct Occhi {
+        double accumulato = 0.0, soglia = -1.0, t_visto = -1e18;
+        std::uint64_t volte = 0;
+    };
+    std::vector<Occhi> occhi_;
+    bool avvistato_ = false;
+    std::string chi_ha_visto_;
+    double vista_beta_ = 50000.0, vista_beta_allerta_ = 140000.0, vista_frontale_m2_ = 12.0, vista_pianta_m2_ = 70.0, vista_postbruciatore_m2_ = 2000.0, vista_tiene_s_ = 30.0;
     double allerta_da_ = 1e18, allerta_fino_ = -1e18;
     double allerta_ritardo_s_ = 20.0, allerta_durata_s_ = 180.0, allerta_valutazione_s_ = 5.0, allerta_lancio_s_ = 3.0;
 };

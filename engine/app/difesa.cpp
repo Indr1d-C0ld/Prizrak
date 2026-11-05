@@ -382,13 +382,53 @@ std::string DifesaAerea::nome_batteria(int b) const {
     return {};
 }
 
+void DifesaAerea::osserva(double t, double dt, const BersaglioRadar& p, double lux, double visibilita_m, bool postbruciatore, bool notte, const std::function<bool(double, double, double, double, double, double)>& nube) {
+    // Andrews: λ = β · A / r² · exp(−2,996 r / R), e di notte β cala con la soglia di contrasto dell'occhio (dossier 07 §5.3). Si accumula, e si vede quando passa una soglia estratta
+    occhi_.resize(batterie_.size());
+    bool visto_ora = false;
+    const double soglia_c = lux >= 400.0 ? 0.02 : 0.02 * std::pow(std::max(lux, 1e-5) / 400.0, -0.215);
+    for (int b = 0; b < static_cast<int>(batterie_.size()); ++b) {
+        Occhi& o = occhi_[static_cast<std::size_t>(b)];
+        const Istanza* qui = nullptr;
+        for (const auto& e : elementi_)
+            if (e.batteria == b && !e.distrutto) {
+                qui = &istanze_[e.istanza];
+                break;
+            }
+        if (!qui) continue;
+        const double dx = p.x - qui->x, dy = p.y - qui->y, dz = p.z - qui->z - 2.0, r = std::sqrt(dx * dx + dy * dy + dz * dz);
+        const bool vista_libera = r < 60000.0 && Radar::linea_di_vista(terreno_, qui->x, qui->y, qui->z + 2.0, p.x, p.y, p.z) && !nube(qui->x, qui->y, qui->z + 2.0, p.x, p.y, p.z);
+        if (vista_libera) {
+            const double seno = std::abs(dz) / std::max(r, 1.0);
+            double area = vista_frontale_m2_ * std::sqrt(std::max(1.0 - seno * seno, 0.0)) + vista_pianta_m2_ * seno;
+            if (postbruciatore && notte) area += vista_postbruciatore_m2_;   // la fiamma non chiede contrasto: si vede a decine di km (dossier 07 §5.3)
+            const double beta = (t >= allerta_da_ && t < allerta_fino_ ? vista_beta_allerta_ : vista_beta_) * 0.02 / soglia_c;
+            o.accumulato += beta * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;
+        }
+        if (o.soglia < 0.0) o.soglia = -std::log(std::max(0.5 * (scarto(seme_, 7000 + static_cast<std::uint64_t>(b), o.volte) + 1.0), 1e-6));
+        if (vista_libera && o.accumulato > o.soglia) {
+            o.t_visto = t;
+            if (!avvistato_) {
+                chi_ha_visto_ = nome_batteria(b);
+                if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
+                allerta_fino_ = t + allerta_ritardo_s_ + allerta_durata_s_;
+            }
+            ++o.volte;
+            o.accumulato = 0.0;
+            o.soglia = -1.0;
+        }
+        if (t - o.t_visto < vista_tiene_s_) visto_ora = true;
+    }
+    avvistato_ = visto_ora;
+}
+
 void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
     // i radar di scoperta riportano al centro; con le tracce di tutti sa che c'è qualcuno dopo il ritardo, e dopo l'altro ritardo l'ordine arriva a una batteria sola: la più vicina che può
     bool vede = false;
     for (const auto& e : elementi_)
         if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e") && radar_[static_cast<std::size_t>(e.radar)]->traccia(p.id)) vede = true;
     // il punto dei due ascoltatori arriva per la sua strada, col suo ritardo (allerta_esm)
-    const bool punto = punto_esm_ && t >= allerta_da_ && t < allerta_fino_;
+    const bool punto = (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_;
     if (vede || punto) {
         centro_.t_ultima = t;
         if (centro_.t_prima < 0.0) centro_.t_prima = punto ? t - centro_.ritardo_traccia_s : t;
@@ -429,7 +469,7 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->traccia(p.id);
     // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar. Vale per la batteria della missione: non c'è ancora chi lo smisti alle altre
     // l'ordine del centro: la batteria sa dov'è senza averlo scoperto, e punta l'HPI di là. Agganciarlo resta affare del radar. Senza centro, il punto dei due ascoltatori va alla batteria della missione
-    const bool punto = centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && punto_esm_ && t >= allerta_da_ && t < allerta_fino_);
+    const bool punto = centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_);
     // l'ordine è andato a un'altra: questa non spreca missili, salvo che sia sotto attacco o abbia un missile in volo da guidare
     const bool a_un_altra = centro_.attivo && centro_.assegnata >= 0 && centro_.assegnata != indice;
     const bool autodifesa = distanza_batteria(indice, p) >= 0.0 && distanza_batteria(indice, p) < centro_.autodifesa_m;

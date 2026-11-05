@@ -1025,3 +1025,182 @@ TEST_CASE("notte, nodo 35: nel gioco la lampada arriva al volo, e il nastro non 
     CHECK(m.volo().canale_bl());
     CHECK(RegistroComandi::puliti(c).canale);
 }
+
+TEST_CASE("meteo, nodo 36: le frequenze dell'anno tornano con ERA5 a Fulda in ottobre, e lo stesso giorno è lo stesso cielo") {
+    const Meteo m = Meteo::carica(DATI + "/scenari/meteo.toml");
+    int ore = 0, basse = 0, sereno = 0, pioggia = 0, nebbia = 0;
+    for (int g = 1; g <= 360; ++g)
+        for (int h = 0; h < 24; ++h) {
+            const StatoMeteo s = m.a(g, h);
+            ++ore;
+            double bassa = 0.0;
+            for (const auto& n : s.strati)
+                if (n.base < 350.0 + 2000.0) bassa = std::max(bassa, n.copertura);
+            basse += bassa >= 5.0 / 8.0;
+            sereno += s.copertura() < 2.0 / 8.0;
+            pioggia += s.pioggia_mm_h > 0.0;
+            nebbia += s.nebbia;
+        }
+    const auto f = [&](int n) { return static_cast<double>(n) / ore; };
+    MESSAGE("basse ", f(basse), " sereno ", f(sereno), " pioggia ", f(pioggia), " nebbia ", f(nebbia));
+    CHECK(f(basse) == doctest::Approx(0.47).epsilon(0.25));
+    CHECK(f(sereno) == doctest::Approx(0.15).epsilon(0.6));
+    CHECK(f(pioggia) == doctest::Approx(0.15).epsilon(0.5));
+    CHECK(f(nebbia) == doctest::Approx(0.07).epsilon(0.6));
+    const Meteo m2 = Meteo::carica(DATI + "/scenari/meteo.toml");
+    CHECK(m.a(290, 20.3).regime == m2.a(290, 20.3).regime);
+    CHECK(m.a(290, 20.3).copertura() == m2.a(290, 20.3).copertura());
+    // il rumore delle nubi copre la frazione che dice
+    StratoNube n;
+    n.scala = 1000.0;
+    n.copertura = 0.5;
+    int dentro = 0;
+    for (int j = 0; j < 200; ++j)
+        for (int i = 0; i < 200; ++i) dentro += n.copre(i * 317.0, j * 293.0);
+    CHECK(dentro / 40000.0 == doctest::Approx(0.5).epsilon(0.15));
+}
+
+TEST_CASE("meteo, nodo 36: il coperto toglie luce e linea di vista; sopra lo strato si vede, e il bilancio termico si appiattisce") {
+    VoloProva v(DATI);
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    const double chiaro = v.lux();
+    v.usa_meteo("settore_caldo");
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    CHECK(v.lux() < chiaro * 0.4);
+    CHECK(v.visibilita_m() == doctest::Approx(4000.0));
+    REQUIRE_FALSE(v.meteo().strati.empty());
+    const StratoNube n = v.meteo().strati.front();
+    CHECK(v.nube_fra(0.0, 0.0, n.cima + 500.0, 0.0, 3000.0, n.base - 300.0));   // 8/8: non si passa
+    CHECK_FALSE(v.nube_fra(0.0, 0.0, n.base - 10.0, 0.0, 3000.0, n.base - 300.0));
+    CHECK_FALSE(v.nube_fra(0.0, 0.0, n.cima + 10.0, 0.0, 3000.0, n.cima + 300.0));
+    // l'immagine regge da sotto, da dentro e da sopra
+    Tela t;
+    for (const double z : {n.base - 150.0, 0.5 * (n.base + n.cima), n.cima + 500.0}) {
+        v.aereo_prova().inizia(0.0, 0.0, z, 90.0, 236.0, 4650.0);
+        v.disegna(t, 1.0, {});
+    }
+    // dossier 07 §6.5: coperto 8/8 l'escursione della corazza scende da 48 a 14 K, quella dell'aria da 13 a 5
+    ModelloTermico c;
+    c.calcola(196, 50.0, 15.0, ModelloTermico::Clima{12.0, 25.0, 0.70, 2.0, 1.0});
+    double a = 1e9, b = -1e9, qa = 1e9, qb = -1e9;
+    for (double h = 0.0; h < 24.0; h += 0.5) {
+        a = std::min(a, c.temperatura(ModelloTermico::corazza, h)), b = std::max(b, c.temperatura(ModelloTermico::corazza, h));
+        qa = std::min(qa, c.aria(h)), qb = std::max(qb, c.aria(h));
+    }
+    MESSAGE("escursione col coperto: corazza ", b - a, " aria ", qb - qa);
+    CHECK(b - a == doctest::Approx(14.0).epsilon(0.5));
+    CHECK(qb - qa == doctest::Approx(5.0).epsilon(0.1));
+}
+
+TEST_CASE("vista, nodo 36: di giorno da vicino si è visti, di notte senza Luna no, e un bengala cambia le cose") {
+    const auto dopo = [](double lux, double r, double h, bool pc = false) {
+        VoloProva v(DATI);
+        REQUIRE(v.difesa_presente());
+        Terreno& ter = const_cast<Terreno&>(v.terreno());
+        DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", ter);
+        const Istanza& i = d.istanze().at(0);
+        BersaglioRadar p;
+        p.x = i.x + r, p.y = i.y, p.z = i.z + h;
+        double t = 0.0;
+        for (; t < 120.0 && !d.avvistato(); t += 1.0) d.osserva(t, 1.0, p, lux, 30000.0, pc, lux < 1.0, [](double, double, double, double, double, double) { return false; });
+        return t;
+    };
+    CHECK(dopo(46000.0, 1500.0, 500.0) < 60.0);        // di giorno, a 1,5 km
+    CHECK(dopo(0.0002, 3000.0, 800.0) >= 120.0);       // al buio, a 3 km: no
+    CHECK(dopo(0.0002, 3000.0, 800.0, true) < 120.0);  // ma col postbruciatore sì
+    CHECK(dopo(3.0, 3000.0, 800.0) < dopo(0.0002, 3000.0, 800.0));   // sotto un bengala meglio che al buio
+}
+
+TEST_CASE("nodo 36: la manopola rossa dalla console, la polarità del termico e il segno sul tubo del BL") {
+    VoloProva v(DATI);
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    // la manopola: col clic, in ciclo, come J
+    Cockpit c(DATI);
+    const Rettangolo z = c.zona("console_s", "luci");
+    REQUIRE(z.w > 0);
+    const auto q = c.comando_sotto("console_s", z.x + 166, z.y + 46);
+    CHECK(q.id == "rossa");
+    for (int i = 1; i <= 4; ++i) v.cambia_luce_cabina();
+    CHECK(v.luce_rossa() == 0);
+    // polarità: tasto 2 della pagina TV col canale IR. Il campo della TV non cambia
+    v.azzera_interfaccia();
+    v.cambia_canale();
+    v.cambia_canale();
+    ComandiBanco k;
+    k.mfd_tasto = 1;
+    const int campo = v.torretta().campo();
+    v.passo(k, 1.0 / 60.0);
+    CHECK(v.ir_nero_caldo());
+    CHECK(v.torretta().campo() == campo);
+}
+
+TEST_CASE("nodo 36: un bengala nel campo del BL lascia il segno, che resta dopo e poi se ne va; la polarità inverte l'immagine; la nebbia sta nelle valli") {
+    VoloProva v(DATI);
+    v.imposta_sole(290, 20.3, 50.5, 10.0);
+    REQUIRE(v.difesa_presente());
+    const auto [qx, qy] = v.un_sito();
+    v.allarme_bengala(qx, qy);
+    ComandiBanco tor;
+    tor.torretta = true;
+    v.passo(tor, 1.0 / 60.0);
+    for (int i = 0; i < 47 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    REQUIRE_FALSE(v.bengala().empty());
+    const auto b = v.bengala()[0];
+    v.aereo_prova().inizia(b.x - 4000.0, b.y, b.z, 90.0, 236.0, 4650.0);
+    v.punta_torretta_su(b.x, b.y, b.z);
+    for (int i = 0; i < 120; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    v.cambia_canale();
+    REQUIRE(v.canale_bl());
+    ComandiBanco sens;
+    sens.vista = "sensore";
+    v.passo(sens, 1.0 / 60.0);
+    Tela t;
+    v.disegna(t, 1.0, {});
+    CHECK_FALSE(v.bruciature().empty());
+    const auto segno = v.bruciature()[0];
+    for (int i = 0; i < 20 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    v.cambia_canale();   // via dal BL: il disegno successivo col BL trova il segno scaduto
+    v.cambia_canale();
+    v.cambia_canale();
+    REQUIRE(v.canale_bl());
+    CHECK(segno.fine_s < v.tempo());
+    // la nebbia: uno strato sotto, che lascia fuori le colline
+    const Meteo m = Meteo::carica(DATI + "/scenari/meteo.toml");
+    bool trovata = false;
+    for (int g = 280; g < 340 && !trovata; ++g)
+        for (double h = 2.0; h < 9.0 && !trovata; h += 1.0) {
+            const StatoMeteo s = m.a(g, h);
+            if (!s.nebbia) continue;
+            trovata = true;
+            CHECK(s.visibilita_m > 3000.0);
+            REQUIRE_FALSE(s.strati.empty());
+            CHECK(s.strati.back().cima < 700.0);
+            CHECK(s.strati.back().copertura < 0.7);
+        }
+    CHECK(trovata);
+}
+
+TEST_CASE("nodo 36: il clic sulla manopola arriva alla lampada; col tempo del generatore due voli uguali restano uguali") {
+    VoloProva v(DATI);
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    ComandiBanco vista;
+    vista.vista = "console_s";
+    v.passo(vista, 1.0 / 60.0);
+    Cockpit c(DATI);
+    const Rettangolo z = c.zona("console_s", "luci");
+    ComandiBanco clic;
+    clic.clic.tipo = ClicSchermo::Tipo::sinistro;
+    clic.clic.x = z.x + 166, clic.clic.y = z.y + 46;
+    v.passo(clic, 1.0 / 60.0);
+    CHECK(v.luce_rossa() == 1);
+    Tela t;
+    v.disegna(t, 1.0, {});
+    const auto volo = [] {
+        VoloProva q(DATI);
+        q.usa_meteo("");
+        q.imposta_sole(292, 12.0, 50.5, 10.0);   // il settore caldo: 8/8
+        for (int i = 0; i < 60 * 60; ++i) q.passo(ComandiBanco{}, 1.0 / 60.0);
+        return q.impronta();
+    };
+    CHECK(volo() == volo());
+}

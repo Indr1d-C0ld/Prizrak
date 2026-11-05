@@ -29,6 +29,14 @@ struct ResaTermica {
     static double gradi(std::uint8_t indice) { return indice / 2.5 - 30.0; }
 };
 
+// Uno strato di nubi: un piano sotto, uno sopra, e dove c'è e dove no lo dice un rumore fisso che va col vento. Chi simula e chi disegna leggono lo stesso campo
+struct StratoNube {
+    double base = 0.0, cima = 0.0, copertura = 0.0, scala = 5000.0, scarto_x = 0.0;
+    // 0 fuori, 1 dentro, in mezzo il bordo
+    double densita(double x, double y) const;
+    bool copre(double x, double y) const { return densita(x, y) > 0.0; }
+};
+
 struct Illuminazione {
     V3 sole{0.0, -0.6, 0.8};      // verso la sorgente (Sole o Luna), unitario
     double ambiente = 9.0;        // livelli di colormap
@@ -53,6 +61,7 @@ struct Illuminazione {
     bool sole_disco = false;
     double rosso = 0.0;
     const ResaTermica* termico = nullptr;
+    std::vector<StratoNube> nubi;
 };
 
 // Una luce a terra: un punto emissivo, fuori dalla colormap della luce (dossier 14 §10.4)
@@ -102,6 +111,7 @@ private:
     void disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void disegna_astri(Tela& tela, const Camera& cam) const;
+    void disegna_nubi(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     double piu_luce(double x, double y, double z) const;
     bool in_ombra(int c, int r) const;
     void triangolo(Tela& tela, const Camera& cam, const Vertice& a, const Vertice& b, const Vertice& c, Banda& banda) const;

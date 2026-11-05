@@ -15,6 +15,7 @@ public:
     enum Materiale : int { erba, suolo_secco, asfalto, cemento, acqua, corazza, lamiera, N };
     struct Clima {
         double t_min = 6.4, t_max = 12.5, umidita = 0.86, vento = 3.4;   // °C, 0–1, m/s: Fulda in ottobre (dossier 07 §2.2)
+        double copertura = 0.0;   // 0–1: taglia il Sole di giorno e il raffreddamento di notte (§6.2), e l'aria cambia meno (§6.5: da 13 a 5 K)
     };
 
     void calcola(int giorno_anno, double lat, double lon, const Clima& c) {
@@ -34,9 +35,9 @@ public:
                 const double ora = n * DT / 3600.0;
                 const double ta = aria(ora) + K0;
                 const double ss = std::sin(posizione_sole(giorno_anno + g - GIORNI + 1, ora, lat, lon).el_gradi * std::numbers::pi / 180.0);
-                const double sole = ss > 0.01 ? 1098.0 * ss * std::exp(-0.057 / ss) : 0.0;   // Haurwitz
+                const double sole = (ss > 0.01 ? 1098.0 * ss * std::exp(-0.057 / ss) : 0.0) * (1.0 - 0.75 * std::pow(c.copertura, 3.4));   // Haurwitz, Kasten e Czeplak
                 const double e = c.umidita * saturazione(ta - K0);
-                const double cielo = 1.24 * std::pow(e / ta, 1.0 / 7.0) * SIGMA * ta * ta * ta * ta;   // Brutsaert
+                const double cielo = std::min(1.24 * std::pow(e / ta, 1.0 / 7.0) * (1.0 + 0.22 * c.copertura * c.copertura), 1.0) * SIGMA * ta * ta * ta * ta;   // Brutsaert, Bolz
                 const auto netta = [&](double t, double al, double ep) { return al * sole + ep * cielo - ep * SIGMA * t * t * t * t; };
                 // i solidi: l'equazione del calore in uno strato
                 for (int m = 0; m < 3; ++m) {
@@ -82,11 +83,11 @@ public:
     }
     // massima alle 14:30, minima alle 02:30 (STIMA)
     double aria(double ora) const {
-        return (clima_.t_min + clima_.t_max) / 2.0 + (clima_.t_max - clima_.t_min) / 2.0 * std::cos(2.0 * std::numbers::pi * (ora - 14.5) / 24.0);
+        return (clima_.t_min + clima_.t_max) / 2.0 + (clima_.t_max - clima_.t_min) / 2.0 * (1.0 - 0.62 * clima_.copertura) * std::cos(2.0 * std::numbers::pi * (ora - 14.5) / 24.0);
     }
     // quanto è freddo il cielo sereno, come temperatura efficace (dossier 07 §6.5: 20–30 K sotto l'aria)
     double cielo(double ora) const {
-        const double ta = aria(ora) + K0, ep = 1.24 * std::pow(clima_.umidita * saturazione(ta - K0) / ta, 1.0 / 7.0);
+        const double ta = aria(ora) + K0, ep = std::min(1.24 * std::pow(clima_.umidita * saturazione(ta - K0) / ta, 1.0 / 7.0) * (1.0 + 0.22 * clima_.copertura * clima_.copertura), 1.0);
         return ta * std::pow(ep, 0.25) - K0;
     }
 

@@ -50,6 +50,7 @@ struct StrumentiVolo {
     bool spia_pericolo = false, spia_attenzione = false;
     double ore = 22.0, minuti = 30.0;     // orologio di bordo
     bool notte = false;
+    int luce_rossa = 0;   // la manopola ROSSA sulla console
 
     // --- aggiunti col cockpit (nodo 5) ---
     double manetta[2] = {0.0, 0.0};       // 0 = MIN, 1 = MAX; col postbruciatore la manetta va su PC (F8)

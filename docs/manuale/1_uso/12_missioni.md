@@ -156,7 +156,42 @@ Sotto il livello 4 il terreno è nero: di notte senza Luna fuori si vedono solo 
 
 **I bengala.** Se di notte una bomba cade entro 5 km da un sito o da una colonna, dopo 45 secondi salgono i bengala: sei al massimo, uno al minuto, sparsi attorno al punto. Sono il proiettile M485 da 155 mm: 1 000 000 di candele, 120 secondi, 5 m/s di discesa, scoppio a 600 m. Sotto c'è qualche lux, e la TV torna a vedere (`POCA LUCE`), entro circa 500 m dal centro. Nel campo della bassa luminosità un bengala fa un disco bianco e toglie il contrasto. Quando e quanti ne tirano è una proposta di gioco. La difesa non vede con gli occhi, per ora: la luce serve solo a te.
 
-**Che cosa non c'è ancora:** la Luna e il tettuccio visti dagli altri; le ombre nel terreno oltre la griglia; i bengala nostri, che sono carico; le nostre cartucce; luci di città su quote e strade reali; l'illuminazione dei valichi del confine; il meteo, per cui il cielo è sempre sereno; una missione notturna volata per intero. Il traffico stradale non c'è, né di giorno né di notte.
+**Che cosa non c'è ancora:** la Luna e il tettuccio visti dagli altri; le ombre nel terreno oltre la griglia; i bengala nostri, che sono carico; le nostre cartucce; luci di città su quote e strade reali; l'illuminazione dei valichi del confine; una missione notturna volata per intero. Il traffico stradale non c'è, né di giorno né di notte.
+
+## 12.1.4 Il tempo
+
+*Nodo 36, versione 0.36.0.* Il cielo non è più sempre sereno. Sul briefing, sotto la carta, dopo il cielo leggi la **previsione**: `PREV. 7/8 BASE 350 VIS 6 VENTO 3`. È una previsione del 1986: la base sbaglia di una classe una volta su cinque, la visibilità una su quattro (dossier 07 §3.8).
+
+**Da dove viene.** Sei regimi si succedono in un ciclo di 5–6 giorni, con durate casuali: sereno, strato basso, prefrontale, settore caldo, fronte freddo, postfrontale (dossier 07 §3.3). Sono tarati sulle ore di Fulda in ottobre (ERA5, dossier 07 §2.2):
+
+| Ore con | ERA5, ottobre | Il gioco, su un anno |
+|---|---|---|
+| Nubi basse ≥ 5/8 | 47% | 50% |
+| Sereno, meno di 2/8 | 15% | 9% |
+| Pioggia | 15% | 21% |
+| Nebbia | 7% | 6% |
+
+Sereno e pioggia restano un po' fuori: il gioco ha meno cielo limpido e più pioggia del vero. Il tempo dipende solo dal giorno e dall'ora: due sortite alla stessa ora trovano lo stesso cielo, e un nastro si rivede col suo. Sul 17 ottobre il generatore dà sereno dalla mattina, con qualche cumulo la notte prima, quindi l'eclissi si vede; dal 18 il tempo peggiora. «Porta aperta» ha il cielo fisso, per scelta: è la prima missione, e il volo di prova.
+
+**Che cosa fa:**
+- **Nubi:** si vedono da sotto, da sopra e da dentro. Da sopra coprono il terreno, da sotto il cielo, e dentro non si vede niente. Di giorno fanno ombra sul terreno.
+- **Luce:** il coperto taglia Sole e Luna (a 8/8 ne resta un quarto) e dimezza la luce delle stelle. La TV e il BL ne risentono.
+- **Torretta e laser:** una nube sulla linea di mira li ferma tutti, termico compreso. Sull'immagine compare `NUBE`, il punto va in memoria per 8 secondi come dietro le baie, e il laser non arriva. Chi vola sotto lo strato vede, ma da più vicino e più in fretta.
+- **Visibilità:** la foschia del tempo entra nel contrasto e nel riconoscimento di TV e BL.
+- **Pioggia:** righe sul vetro; bagna tutto, e nel termico il contrasto quasi sparisce.
+- **Nebbia:** le notti serene senza vento, da dopo l'una fino a metà mattina, a banchi nelle valli. Dall'alto è bianca, le colline restano fuori. Quote e cime sono rispetto al suolo medio del teatro, 350 m: il Rhön buca gli strati bassi.
+- **Termico:** il bilancio delle temperature tiene conto del coperto e del vento del regime. Col coperto la corazza non si scalda più e il contrasto resta piccolo tutto il giorno (entro 1 K dai 14 K del dossier).
+- **Turbolenza:** viene dal vento del regime. A «Porta aperta» resta quella della missione.
+
+**Chi ti vede a occhio.** Ogni batteria ha chi guarda il cielo, col modello di Andrews (dossier 07 §5.2): conta quanto sembri grande, quanto sei lontano, la visibilità e la luce sul tuo aereo, secondo la soglia dell'occhio. Se ti vedono, la batteria va in allerta e il centro sa dove sei, anche senza radar. Tu non lo sai: lo leggi nel debriefing («visto a occhio»). In pratica:
+- di giorno, a 1,5 km, ti vedono in meno di un minuto; al buio, a 3 km, no;
+- di notte il **postbruciatore** si vede da lontano;
+- sotto un **bengala** sei più visibile che al buio, quindi ora i bengala lavorano anche contro di te;
+- le nubi e il rilievo coprono.
+
+Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori (50 000, 140 000 in allerta) sono stime. Le colonne ancora non guardano.
+
+**Che cosa il tempo non fa ancora:** i fronti non hanno una geografia, lo stato vale per tutto il teatro; un cambio di regime avviene di colpo; il vento non sposta l'aereo né le bombe; il ghiaccio; le scie di condensazione; la pioggia sui radar; la foschia che indebolisce il laser; i temporali come celle. Solo ottobre è tarato. Il vento sulle bombe aspetta il lavoro sul carico.
 
 ## 12.2 «Porta aperta»
 

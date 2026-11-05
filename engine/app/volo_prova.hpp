@@ -28,6 +28,7 @@
 #include "colonne.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
+#include "meteo.hpp"
 #include "termico.hpp"
 #include "luoghi.hpp"
 #include "stato_teatro.hpp"
@@ -196,6 +197,13 @@ public:
     double sole_gradi() const { return sole_el_; }
     double ora_cielo() const { return cielo_ora_; }
     const ModelloTermico& modello_termico() const { return termico_; }
+    // il meteo (nodo 36): vuoto, il generatore; un nome, quel regime fisso. Prima di imposta_sole
+    void usa_meteo(const std::string& regime) { regime_fisso_ = regime; }
+    const StatoMeteo& meteo() const { return meteo_ora_; }
+    std::string testo_meteo() const;           // per il briefing: la previsione, non il vero
+    double visibilita_m() const { return meteo_ora_.visibilita_m; }
+    bool nube_fra(double ax, double ay, double az, double bx, double by, double bz) const;
+    bool nube_sulla_mira() const { return nube_mira_; }
     // la portata a cui il canale di adesso riconosce un oggetto di questa misura (concept 02 §6)
     double portata_riconosce(double dimensione_m, double x, double y, double z) const;
     double righe_canale() const;
@@ -209,7 +217,13 @@ public:
     double ir_uso_s() const { return ir_uso_s_; }
     std::string avviso_termico() const;
     // la lampada rossa della cabina (manuale §2.7): si legge la carta, e fuori si vede meno
-    bool luce_cabina() const { return luce_cabina_; }
+    bool luce_cabina() const { return luce_rossa_ > 0; }
+    int luce_rossa() const { return luce_rossa_; }
+    bool ir_nero_caldo() const { return ir_nero_caldo_; }
+    struct Bruciatura {   // sul tubo del BL, in frazioni dell'immagine
+        double u = 0.0, v = 0.0, fine_s = 0.0;
+    };
+    const std::vector<Bruciatura>& bruciature() const { return bruciature_; }
     void cambia_luce_cabina();
     // i bengala nemici in aria, sopra chi è stato colpito di notte
     struct Bengala {
@@ -586,13 +600,21 @@ private:
     void riflessi_tettuccio(Tela& t, const Rettangolo& mondo);
     void carta_al_buio(Tela& t, const Rettangolo& r) const;
     void disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam);
+    void pioggia_sul_vetro(Tela& t, const Rettangolo& mondo) const;
+    Meteo meteo_dati_;
+    StatoMeteo meteo_ora_;
+    std::string regime_fisso_ = "tavola5", regime_termico_;
+    bool nube_mira_ = false, ir_nero_caldo_ = false;
+    int luce_rossa_ = 0;
+    mutable std::vector<Bruciatura> bruciature_;
+    mutable double abbaglio_fine_s_ = -1.0;
     std::vector<Istanza> scaldate(const std::vector<Istanza>& v, ModelloTermico::Materiale m, double caldo, double caldo_relitto) const;
     double temperatura_suolo(int classe) const;
     static double caldo_del_sito(const Istanza& i);
     std::array<double, 32> y_livello_{};
     ModelloTermico termico_;
     ResaTermica termica_ora_;
-    bool ir_acceso_ = false, ir_guasto_ = false, luce_cabina_ = false;
+    bool ir_acceso_ = false, ir_guasto_ = false;
     double ir_freddo_s_ = 0.0, ir_bombola_s_ = 1500.0, ir_uso_s_ = 0.0;
     std::int64_t lampada_spenta_passo_ = -1000000;
     std::vector<Bengala> bengala_;

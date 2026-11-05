@@ -25,6 +25,7 @@ struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
     bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
+    std::string regime;       // [meteo]: il tempo fissato dalla missione; vuoto, quello del teatro a quell'ora
     int ordine = 1;
     int ora[3] = {11, 0, 0};
     double partenza[4] = {50.5, 10.4, 300.0, 215.0};   // lat, lon, metri sul terreno, prua
@@ -114,6 +115,7 @@ private:
     std::vector<Esposizione> esposizione_;
     std::vector<char> in_traccia_, agganciato_;
     std::vector<Evento> eventi_;
+    bool avvistato_ = false;
     std::vector<std::array<double, 2>> traccia_;
 };
 

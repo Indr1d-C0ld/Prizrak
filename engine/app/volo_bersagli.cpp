@@ -312,6 +312,7 @@ double VoloProva::portata_riconosce(double dimensione_m, double x, double y, dou
     // IR: i criteri di Johnson, 4 cicli sui suoi 64 punti (concept 02 §6): un carro si scopre a 2–3 km e si riconosce sotto il chilometro
     const double lux = lux_a(x, y, z);
     double portata = 0.0;
+    const double VISTA = std::min(VISIBILITA_MAX_M, meteo_ora_.visibilita_m);
     if (canale_ == Canale::ir) {
         portata = dimensione_m * pl_.ir_righe / (2.0 * 4.0 * pl_.ir_campo_v * G) * fattore_canale_a(lux);
     } else if (canale_ == Canale::tv) {
@@ -323,7 +324,8 @@ double VoloProva::portata_riconosce(double dimensione_m, double x, double y, dou
                                      : pl_.bl_portata_buio + (pl_.bl_portata_stelle - pl_.bl_portata_buio) * std::clamp((l + 3.7) / 1.0, 0.0, 1.0);
         portata = CARRO_RICONOSCIUTO_M * dimensione_m / CARRO_M * m * pl_.bl_stretto / campo_vista();
     }
-    return std::min(portata, VISIBILITA_MAX_M);
+    // il termico vede oltre la foschia, non oltre la pioggia e le nubi
+    return std::min(portata, canale_ == Canale::ir ? VISIBILITA_MAX_M : VISTA);
 }
 
 void VoloProva::aggiorna_identificazione() {
@@ -341,7 +343,7 @@ void VoloProva::aggiorna_identificazione() {
         const double d = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
         // i criteri di Johnson del carro: 3,5 m di lato, non tutta la lunghezza
         const double portata_m = portata_riconosce(3.5, oggetto_->x, oggetto_->y, oggetto_->z);
-        if (d > portata_m || mascherata()) {
+        if (d > portata_m || mascherata() || nube_mira_) {
             identificazione_.stato = Identificazione::Stato::lontano;
             return;
         }
@@ -374,7 +376,7 @@ void VoloProva::aggiorna_identificazione() {
     const double dist = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
     const double portata = portata_riconosce(b.dimensione_m, oggetto_->x, oggetto_->y, oggetto_->z);
     identificazione_.voce = chi;
-    if (dist > portata || mascherata()) {
+    if (dist > portata || mascherata() || nube_mira_) {
         identificazione_.stato = Identificazione::Stato::lontano;
         return;
     }
@@ -407,7 +409,11 @@ double VoloProva::contrasto_termico(double x, double y, double dist, int mezzo) 
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
     const double dt = std::abs(t - temperatura_suolo(static_cast<int>(terreno_.suolo_cella(c, r))));
-    return std::min(dt / pl_.ir_pieno_k, 1.0) * fattore_canale() * std::exp(-pl_.ir_beta_km * dist / 1000.0);
+    if (!meteo_ora_.strati.empty()) {
+        const auto& q = aereo_.stato();
+        if (nube_fra(q.x, q.y, q.z - 2.0, x, y, terreno_.quota(x, y))) return 0.0;
+    }
+    return std::min(dt / pl_.ir_pieno_k, 1.0) * fattore_canale() * std::exp(-termica_ora_.beta_m * dist);
 }
 
 double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) const {
@@ -423,7 +429,12 @@ double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) c
             if (prizrak::punto(verso, mira) > std::cos(campo_vista() * 0.5 * G) * norma(verso) * norma(mira)) fc *= 0.3;
         }
     }
-    if (su_strada) return 0.5 * fc * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
+    const double vista = std::min(VISIBILITA_MAX_M, meteo_ora_.visibilita_m);
+    if (!meteo_ora_.strati.empty()) {
+        const auto& q = aereo_.stato();
+        if (nube_fra(q.x, q.y, q.z - 2.0, x, y, qz)) return 0.0;
+    }
+    if (su_strada) return 0.5 * fc * std::exp(-3.912 * dist / vista);
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
     double c0 = 0.5;
@@ -436,7 +447,7 @@ double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) c
         case Suolo::roccia: c0 = 0.4; break;
         default: break;
     }
-    return c0 * fc * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
+    return c0 * fc * std::exp(-3.912 * dist / vista);
 }
 
 double VoloProva::trama_a(double x, double y, double raggio) const {
@@ -523,7 +534,7 @@ void VoloProva::aggiorna_inseguimento(double dt) {
         return;
     }
     // vista persa, dalle baie o al limite del brandeggio: memoria, poi si torna dove l'inerziale crede che sia, da riagganciare
-    if (mascherata() || torretta_.al_limite()) {
+    if (mascherata() || torretta_.al_limite() || nube_mira_) {
         memoria_s_ += dt;
         if (memoria_s_ > MEMORIA_S && !banco_fermo_) {
             asservito_ = punto_;
@@ -596,6 +607,7 @@ std::string VoloProva::testo_identificazione() const {
 
 std::string VoloProva::stato_torretta() const {
     if (mascherata()) return "MASCHERATA";
+    if (nube_mira_) return "NUBE";
     if (torretta_.al_limite()) return "LIMITE";
     if (punto_) return memoria_s_ > 0.0 ? "MEMORIA" : insegue_ == Insegue::punto ? "PUNTO" : deriva_m_s_ > 0.0 ? "DERIVA" : "AREA";
     if (asservito_) return "ASSERV";

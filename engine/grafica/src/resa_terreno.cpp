@@ -64,6 +64,37 @@ int colore_suolo(std::uint8_t mat, double x, double y) {
 
 }  // namespace
 
+namespace {
+// Il rumore delle nubi: due ottave di rumore a valori, su una griglia. La soglia si legge da una tabella dei quantili, così la frazione coperta è proprio la copertura
+double rumore_valore(double x, double y) {
+    const double fx = std::floor(x), fy = std::floor(y);
+    const double u = x - fx, v = y - fy, su = u * u * (3.0 - 2.0 * u), sv = v * v * (3.0 - 2.0 * v);
+    const auto ix = static_cast<std::int64_t>(fx), iy = static_cast<std::int64_t>(fy);
+    const auto g = [](std::int64_t a, std::int64_t b) { return static_cast<double>(hash(a, b, 11) & 0xFFFF) / 65535.0; };
+    const double a = g(ix, iy) + (g(ix + 1, iy) - g(ix, iy)) * su, b = g(ix, iy + 1) + (g(ix + 1, iy + 1) - g(ix, iy + 1)) * su;
+    return a + (b - a) * sv;
+}
+double rumore_nube(double x, double y) { return 0.7 * rumore_valore(x, y) + 0.3 * rumore_valore(x * 2.7 + 13.0, y * 2.7 - 7.0); }
+double soglia_nube(double copertura) {
+    static const std::vector<double> quantili = [] {
+        std::vector<double> q;
+        q.reserve(10000);
+        for (int j = 0; j < 100; ++j)
+            for (int i = 0; i < 100; ++i) q.push_back(rumore_nube(i * 0.37 + 101.0, j * 0.41 - 57.0));
+        std::sort(q.begin(), q.end());
+        return q;
+    }();
+    return quantili[static_cast<std::size_t>(std::clamp(copertura, 0.0, 1.0) * 9999.0)];
+}
+}  // namespace
+
+double StratoNube::densita(double x, double y) const {
+    if (copertura <= 0.0) return 0.0;
+    if (copertura >= 0.995) return 1.0;
+    const double d = (soglia_nube(copertura) - rumore_nube((x - scarto_x) / scala, y / scala)) / 0.03;
+    return std::clamp(d, 0.0, 1.0);
+}
+
 // Vertice nello spazio della camera con gli attributi da interpolare
 struct ResaTerreno::Vertice {
     double x, y, z;            // camera: destra, su, avanti
@@ -248,6 +279,62 @@ void ResaTerreno::disegna_ombre(Tela& tela, const Camera& cam, const std::vector
                     }
                 }
             }
+    }
+}
+
+void ResaTerreno::disegna_nubi(Tela& tela, const Camera& cam, const Rettangolo& v) const {
+    // Da sotto si vede la base, da sopra la cima; dentro, nient'altro. Chi è più vicino vince nello z-buffer, così le stelle e il terreno dietro una nube non si disegnano
+    const double f = cam.focale();
+    const int W = tela.larghezza();
+    const V3 cp = cam.pos(), &av = cam.avanti(), &de = cam.destra(), &us = cam.su();
+    const auto chiaro = [&](double lv) { return std::clamp(lv, 0.0, 30.999); };
+    const double lv_sotto = chiaro(il_.ambiente * 0.8 + il_.diffusa * 0.15), lv_sopra = chiaro(il_.ambiente + il_.diffusa * std::max(il_.sole.z, 0.25));
+    // non bianco pieno: sopra le nubi l'HUD deve restare leggibile
+    const auto base_colore = static_cast<std::uint8_t>(blocco::NEVE + 6);
+    for (const StratoNube& n : il_.nubi) {
+        const bool sotto = cp.z < n.base, sopra = cp.z > n.cima, dentro = !sotto && !sopra && n.copre(cp.x, cp.y);
+        const std::uint8_t freddo = il_.termico ? ResaTermica::indice(il_.termico->aria - 6.5 * (n.base - cp.z * 0.0) / 1000.0) : std::uint8_t{0};
+        for (int py = v.y; py < v.y + v.h; ++py) {
+            std::uint8_t* riga = tela.riga(py);
+            float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+            const int* bayer = BAYER4[py & 3];
+            const double sv = (cam.cy() - (py + 0.5)) / f;
+            for (int px = v.x; px < v.x + v.w; ++px) {
+                const double su = (px + 0.5 - cam.cx()) / f;
+                const double dz = av.z + de.z * su + us.z * sv;
+                double t = 0.0, densita = 1.0, lv = lv_sotto;
+                if (dentro) {
+                    t = 150.0;   // dentro la nube si vede a poche decine di metri
+                } else {
+                    if (dz > 1e-5 && cp.z < n.base) t = (n.base - cp.z) / dz;
+                    else if (dz > 1e-5 && cp.z <= n.cima) t = (n.cima - cp.z) / dz, lv = lv_sopra;
+                    else if (dz < -1e-5 && cp.z > n.cima) t = (n.cima - cp.z) / dz, lv = lv_sopra;
+                    else if (dz < -1e-5 && cp.z >= n.base) t = (n.base - cp.z) / dz;
+                    else continue;
+                    if (t > 400000.0) continue;
+                    const float iw = static_cast<float>(1.0 / t);
+                    if (zr[px] >= iw) continue;
+                    densita = n.densita(cp.x + t * (av.x + de.x * su + us.x * sv), cp.y + t * (av.y + de.y * su + us.y * sv));
+                    if (densita <= 0.0) continue;
+                }
+                const float iw = static_cast<float>(1.0 / t);
+                if (zr[px] >= iw) continue;
+                const int soglia = bayer[px & 3];
+                if (densita * 16.0 < soglia + 0.5) continue;
+                zr[px] = iw;
+                if (il_.termico) {
+                    riga[px] = freddo;
+                    continue;
+                }
+                const double dist = t * std::sqrt(1.0 + su * su + sv * sv);
+                const double nf = std::clamp(dist / il_.visibilita * 15.0, 0.0, 14.999);
+                int kf = static_cast<int>(nf);
+                if (soglia < (nf - kf) * 16) ++kf;
+                int liv = static_cast<int>(lv);
+                if (soglia < (lv - liv) * 16) ++liv;
+                riga[px] = nebbia_(kf, luce_(liv, base_colore));
+            }
+        }
     }
 }
 
@@ -525,6 +612,10 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
         const auto& s = il_.sole;
         double diretta = il_.diffusa * std::max(0.0, pre_->nx[i] * s.x + pre_->ny[i] * s.y + pre_->nz[i] * s.z);
         if (il_.ombre_rilievo && diretta > 0.0 && in_ombra(c, r)) diretta = 0.0;
+        // l'ombra delle nubi: il Sole passa dalla nube sopra questo punto
+        if (diretta > 0.0 && s.z > 0.05)
+            for (const StratoNube& n : il_.nubi)
+                if (n.base > p.z && n.copre(p.x + s.x / s.z * (n.base - p.z), p.y + s.y / s.z * (n.base - p.z))) diretta *= 0.3;
         double luce = il_.ambiente + diretta;
         if (!il_.dinamiche.empty()) luce = std::min(luce + piu_luce(p.x, p.y, p.z), 30.9);
         return Vertice{q.x, q.y, q.z, luce, norma(p - cp), p.x, p.y};
@@ -592,6 +683,7 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
         }
     }
     disegna_oltre(tela, cam, banda.r);
+    if (!il_.nubi.empty()) disegna_nubi(tela, cam, banda.r);
 }
 
 void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo) {

@@ -187,6 +187,18 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Il tempo e gli occhi (nodo 36, 0.36.0)
+
+I limiti lasciati dal nodo 35. Provato con le prove automatiche e con immagini da banco; impronta del pilota invariata. **Nessuna missione col tempo vero è stata volata per intero.**
+
+- **Meteo** (`meteo.hpp`, `meteo.cpp`, `data/scenari/meteo.toml`): regimi a successione deterministica sull'anno, dal seme del file; stato funzione solo di giorno e ora. `usa_meteo`: vuoto il generatore, un nome il regime fisso. Senza scena il volo resta su `tavola5`, come «Porta aperta». Riscontro su un anno: basse 50% (ERA5 47%), sereno 9% (15%), pioggia 21% (15%), nebbia 6% (7%): sereno e pioggia restano fuori. Taratura solo sulle durate; i mesi diversi da ottobre non sono tarati.
+- **Nubi** (`StratoNube`, `disegna_nubi`): rumore fisso a quantili, così la frazione coperta è la copertura. Chi simula e chi disegna leggono lo stesso campo. Scrivono nello z-buffer e coprono stelle, terreno e modelli. Costo misurato: 9–14 ms a fotogramma, come col sereno.
+- **Sulla simulazione** (`nube_fra`, `nube_mira_`): nube sulla mira = memoria, nessuna macchia, niente nome. Luce, visibilità e bilancio termico (`Clima::copertura`) dallo stato. **Non toccati:** balistica e guida delle armi; il vento non entra lì.
+- **Vista** (`DifesaAerea::osserva`): Andrews con la soglia di contrasto del dossier 07 §5.3, una volta al secondo, per batteria. Dà allerta e punto come i due ascoltatori (`avvistato_`). Nel volo del pilota arriva alle 11:23:03, dopo i radar: per questo l'impronta non si muove.
+- **Tubo del BL** (`bruciature_`, `abbaglio_fine_s_`): solo immagine, calcolata nel disegno. **Polarità** (`ir_nero_caldo_`). **Manopola ROSSA** (`luce_rossa_`, `comando_sotto`): col clic è sul nastro, con `J` no.
+
+**Da sapere.** Il generatore non è stato scelto per dare un bel 17 ottobre: il seme è quello del file, e quel giorno viene sereno. Il tempo rende più difficili le altre cinque missioni in modo non provato da nessun volo.
+
 ### La notte, seconda parte (nodo 35, 0.35.0)
 
 Sei cose lasciate aperte dal nodo 34. Provato con le prove automatiche (228, tutte passate; impronta del pilota invariata) e con immagini prese da un banco. **Nessuna missione notturna volata per intero.**

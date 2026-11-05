@@ -79,6 +79,8 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     nebbia_giorno_ = nebbia_;
     nebbia_crepuscolo_ = Colormap::carica(d + "/stile/nebbia_crepuscolo.cmap", LIVELLI_NEBBIA);
     nebbia_notte_ = Colormap::carica(d + "/stile/nebbia_notte.cmap", LIVELLI_NEBBIA);
+    meteo_dati_ = Meteo::carica(d + "/scenari/meteo.toml");
+    if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
     if (const std::string f = d + "/scenari/luce.toml"; std::filesystem::exists(f)) {
         const toml::table l = toml::parse_file(f);
         pl_.log_buio = l["livelli"]["log_buio"].value_or(pl_.log_buio);
@@ -378,8 +380,7 @@ double VoloProva::livello_per_lux(double lux) const {
 void VoloProva::imposta_sole(int giorno_anno, double ore, double lat, double lon) {
     cielo_giorno_ = giorno_anno;
     cielo_ora0_ = ore, cielo_lat_ = lat, cielo_lon_ = lon;
-    const auto& cl = pl_.clima[static_cast<std::size_t>(std::clamp((giorno_anno - 1) * 12 / 365, 0, 11))];
-    termico_.calcola(giorno_anno, lat, lon, ModelloTermico::Clima{cl[0], cl[1], cl[2], cl[3]});
+    regime_termico_.clear();
     aggiorna_cielo(ore);
 }
 
@@ -398,6 +399,16 @@ void VoloProva::aggiorna_cielo(double ore) {
     const PosizioneSole p = posizione_sole(giorno_anno, ore, lat, lon);
     luna_ = posizione_luna(giorno_anno, ore, lat, lon);
     sole_el_ = p.el_gradi;
+    // il tempo: da qui vengono le nubi, la luce che passa, la visibilità e le temperature. Il bilancio termico si rifà quando cambia il regime
+    if (regime_fisso_.empty()) meteo_ora_ = meteo_dati_.a(giorno_anno, ore);
+    else if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
+    const double coperto = meteo_ora_.copertura(), passa = 1.0 - 0.75 * std::pow(coperto, 3.4);   // Kasten e Czeplak (dossier 07 §6.2)
+    if (regime_termico_ != meteo_ora_.regime || regime_termico_.empty()) {
+        regime_termico_ = meteo_ora_.regime.empty() ? "?" : meteo_ora_.regime;
+        const auto& cl = pl_.clima[static_cast<std::size_t>(std::clamp((giorno_anno - 1) * 12 / 365, 0, 11))];
+        // col meteo il vento è quello del regime; sul cielo fisso della tavola 5, quello del mese
+        termico_.calcola(giorno_anno, lat, lon, ModelloTermico::Clima{cl[0], cl[1], cl[2], regime_fisso_.empty() ? meteo_ora_.vento_m_s : cl[3], coperto});
+    }
     const auto verso = [](double az_g, double el_g) {
         const double az = az_g * G, el = el_g * G;
         return V3{std::sin(az) * std::cos(el), std::cos(az) * std::cos(el), std::sin(el)};
@@ -410,13 +421,15 @@ void VoloProva::aggiorna_cielo(double ore) {
         if (dt < pl_.ecl_totale / 2.0) ecl = pl_.ecl_resta, eclissi_ = true;
         else if (dt < pl_.ecl_parziale / 2.0) ecl = pl_.ecl_resta + (1.0 - pl_.ecl_resta) * (dt - pl_.ecl_totale / 2.0) / ((pl_.ecl_parziale - pl_.ecl_totale) / 2.0), eclissi_ = ecl < 0.5;
     }
-    const double e_luna = lux_luna(luna_.el_gradi, luna_.fase_gradi) * ecl;
+    const double e_luna = lux_luna(luna_.el_gradi, luna_.fase_gradi) * ecl * passa;
     e_luna_ = e_luna;
-    lux_ = lux_sole(sole_el_) + e_luna + 0.0002;
+    // coperto senza Luna: 0,0001 lux invece di 0,0002 (dossier 07 §1)
+    lux_ = lux_sole(sole_el_) * passa + e_luna + 0.0002 * (1.0 - 0.5 * coperto);
     il_ = il_giorno_;
     il_.sole_vero = verso(p.az_gradi, p.el_gradi);
     il_.sole_disco = sole_el_ > -0.8;
-    il_.rosso = 0.6 * std::clamp(1.0 - std::abs(sole_el_ + 0.5) / 5.5, 0.0, 1.0);
+    il_.rosso = 0.6 * std::clamp(1.0 - std::abs(sole_el_ + 0.5) / 5.5, 0.0, 1.0) * (1.0 - coperto * coperto);
+    il_.nubi = meteo_ora_.strati;
     il_.sole = verso(p.az_gradi, p.el_gradi);
     il_.stelle = sole_el_ < -6.0;
     il_.luna_su = luna_.el_gradi > 0.0 && sole_el_ < 6.0;
@@ -443,6 +456,16 @@ void VoloProva::aggiorna_cielo(double ore) {
         il_.visibilita = pl_.vis_buio + f * (pl_.vis_chiaro - pl_.vis_buio);
         il_.livello_fumo = livello_per_lux(lux_);
     }
+    // sotto il coperto la luce è diffusa: meno diretta, più di tutto il cielo. E la foschia del tempo, se è peggio di quella della luce; sopra le nubi l'aria è limpida
+    if (coperto > 0.0 && sole_el_ >= 0.0) {
+        il_.diffusa *= passa;
+        il_.ambiente = std::min(il_.ambiente + 5.0 * coperto, 15.0);
+    }
+    {
+        double cima = -1e9;
+        for (const auto& n : meteo_ora_.strati) cima = std::max(cima, n.cima);
+        if (aereo_.stato().z <= cima || meteo_ora_.strati.empty()) il_.visibilita = std::min(il_.visibilita, meteo_ora_.visibilita_m);
+    }
     // il cielo passa dal crepuscolo alla notte durante il crepuscolo nautico, e dal giorno al crepuscolo attorno ai 6°: senza scatti
     pal_ = luce_ora_ == Luce::notte ? pal_notte_ : luce_ora_ == Luce::crepuscolo ? pal_crepuscolo_ : pal_giorno_;
     if (sole_el_ > -9.0 && sole_el_ < -5.0) pal_ = Palette::mescola(pal_notte_, pal_crepuscolo_, (sole_el_ + 9.0) / 4.0);
@@ -453,7 +476,7 @@ void VoloProva::aggiorna_cielo(double ore) {
     }
     // le ombre: col Sole, o con la Luna quando la luce è la sua. Il Sole sotto l'orizzonte non ne fa
     const double el_luce = sole_el_ >= 0.0 ? sole_el_ : il_.luna_su && notte_ ? luna_.el_gradi : -1.0;
-    const double forza = sole_el_ >= 0.0 ? 0.5 : il_.luna_su && notte_ && !eclissi_ ? 0.5 * std::min(e_luna / lux_, 1.0) : 0.0;
+    const double forza = (sole_el_ >= 0.0 ? 0.5 : il_.luna_su && notte_ && !eclissi_ ? 0.5 * std::min(e_luna / lux_, 1.0) : 0.0) * (1.0 - coperto);
     il_.ombre_rilievo = el_luce > 0.0 && el_luce < 35.0 && forza > 0.1;
     il_.ombre_modelli = forza;
     // le temperature di adesso, per il canale termico
@@ -465,7 +488,30 @@ void VoloProva::aggiorna_cielo(double ore) {
         termica_ora_.cielo = termico_.cielo(ore);
         termica_ora_.beta_m = pl_.ir_beta_km / 1000.0;
         termica_ora_.suolo = {0.5 * (gr(MT::erba) + gr(MT::suolo_secco)), gr(MT::erba), 0.5 * (gr(MT::erba) + aria), 0.5 * (gr(MT::erba) + aria), gr(MT::acqua), gr(MT::cemento) + 2.0, gr(MT::asfalto), gr(MT::suolo_secco)};
+        // la pioggia bagna tutto: il contrasto quasi sparisce (dossier 07 §6.5); e assorbe, 0,3–1/km (dossier 06 §5.2)
+        const double bagnato = std::min(meteo_ora_.pioggia_mm_h / 2.0, 0.9);
+        for (double& q : termica_ora_.suolo) q += (aria - q) * bagnato;
+        if (meteo_ora_.pioggia_mm_h > 0.0) termica_ora_.beta_m += std::min(0.3 + 0.1 * meteo_ora_.pioggia_mm_h, 1.0) / 1000.0;
     }
+}
+
+std::string VoloProva::testo_meteo() const {
+    return cielo_giorno_ < 0 ? std::string{} : meteo_dati_.previsione(cielo_giorno_, cielo_ora_, meteo_ora_);
+}
+
+bool VoloProva::nube_fra(double ax, double ay, double az, double bx, double by, double bz) const {
+    // la linea attraversa i piani di ogni strato: dove li taglia c'è la nube o no. Dentro uno strato conta anche il punto di partenza
+    for (const StratoNube& n : meteo_ora_.strati) {
+        if ((az < n.base && bz < n.base) || (az > n.cima && bz > n.cima)) continue;
+        for (const double q : {n.base, n.cima}) {
+            if ((az - q) * (bz - q) >= 0.0) continue;
+            const double f = (q - az) / (bz - az);
+            if (n.copre(ax + (bx - ax) * f, ay + (by - ay) * f)) return true;
+        }
+        if (az >= n.base && az <= n.cima && n.copre(ax, ay)) return true;
+        if (bz >= n.base && bz <= n.cima && n.copre(bx, by)) return true;
+    }
+    return false;
 }
 
 std::string VoloProva::testo_cielo() const {
@@ -527,8 +573,8 @@ std::string VoloProva::avviso_termico() const {
 }
 
 void VoloProva::cambia_luce_cabina() {
-    luce_cabina_ = !luce_cabina_;
-    if (!luce_cabina_) lampada_spenta_passo_ = passi_;
+    luce_rossa_ = (luce_rossa_ + 1) % 4;
+    if (luce_rossa_ == 0) lampada_spenta_passo_ = passi_;
 }
 
 void VoloProva::allarme_bengala(double x, double y) {
@@ -551,6 +597,21 @@ void VoloProva::allarme_bengala(double x, double y) {
 void VoloProva::passo_notte(double dt) {
     // il cielo va avanti col volo; ogni dieci secondi basta: il Sole fa un quarto di grado al minuto
     if (cielo_giorno_ >= 0 && passi_ % 600 == 0) aggiorna_cielo(cielo_ora0_ + static_cast<double>(passi_) / 216000.0);
+    // la nube sulla linea di mira: la torretta perde il punto come dietro le baie, e il laser non ci arriva
+    if (passi_ % 6 == 0) {
+        const auto& q = aereo_.stato();
+        nube_mira_ = punto_ && !meteo_ora_.strati.empty() && nube_fra(q.x, q.y, q.z - 2.0, (*punto_)[0], (*punto_)[1], (*punto_)[2]);
+    }
+    // il mondo del cielo coperto si misura anche qui: chi guarda dal suolo vede il Prizrak con la luce che c'è (dossier 07 §5.2)
+    if (difesa_ && passi_ % 60 == 0) {
+        const auto& q = aereo_.stato();
+        double e = lux_;
+        for (const Bengala& b : bengala_) {
+            const double dx = q.x - b.x, dy = q.y - b.y, dz = q.z - b.z, d2 = dx * dx + dy * dy + dz * dz;
+            e += pl_.bengala_cd / std::max(d2, 1.0);
+        }
+        difesa_->osserva(static_cast<double>(passi_) / 60.0, 1.0, bersaglio(), e, meteo_ora_.visibilita_m, volo_.postbruciatore, notte_, [this](double ax, double ay, double az, double bx, double by, double bz) { return nube_fra(ax, ay, az, bx, by, bz); });
+    }
     const double ora = static_cast<double>(passi_) / 60.0;
     // i bengala: scendono col paracadute e si spengono
     std::erase_if(bengala_, [&](const Bengala& b) { return b.fine_s < ora; });
@@ -1149,10 +1210,13 @@ void VoloProva::riparti() {
     if (cielo_giorno_ >= 0) aggiorna_cielo(cielo_ora0_);
     bengala_.clear();
     allarmi_bengala_.clear();
-    ir_acceso_ = ir_guasto_ = luce_cabina_ = false;
+    ir_acceso_ = ir_guasto_ = false;
+    luce_rossa_ = 0;
     ir_freddo_s_ = ir_uso_s_ = 0.0;
     ir_bombola_s_ = pl_.ir_bombola;
     lampada_spenta_passo_ = -1000000;
+    bruciature_.clear();
+    abbaglio_fine_s_ = -1.0;
     volo_ = {};
     volo_.manetta = aereo_.manetta_equilibrio();
     cloche_kx_ = cloche_ky_ = pedale_k_ = 0.0;
@@ -1323,7 +1387,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         if (calore_s_ <= 0.0) raffredda_ = false;
     }
     macchia_.reset();
-    if (laser_ && !mascherata()) macchia_ = punto_guardato();
+    if (laser_ && !mascherata() && !nube_mira_) macchia_ = punto_guardato();
 
     // sgancio: serve un'arma, la quota minima della KAB e le baie aperte (se chiuse si aprono e lo sgancio aspetta)
     if (c.sgancio && kab_) {
@@ -1730,10 +1794,13 @@ BersaglioRadar VoloProva::bersaglio() const {
 void VoloProva::azzera_interfaccia() {
     // quel che si è toccato in un volo non resta in quello dopo: un nastro riparte sempre dallo stesso banco
     canale_ = Canale::tv;
-    ir_acceso_ = ir_guasto_ = luce_cabina_ = false;
+    ir_acceso_ = ir_guasto_ = ir_nero_caldo_ = false;
+    luce_rossa_ = 0;
     ir_freddo_s_ = ir_uso_s_ = 0.0;
     ir_bombola_s_ = pl_.ir_bombola;
     lampada_spenta_passo_ = -1000000;
+    bruciature_.clear();
+    abbaglio_fine_s_ = -1.0;
     bengala_.clear();
     allarmi_bengala_.clear();
     stat_avionica_ = avi_lancette_ = nav_radio_ = false;
@@ -1830,7 +1897,8 @@ void VoloProva::disegna_mondo_dietro_vetro(Tela& t, const Camera& cam) {
     }
     // La lampada rossa accesa, o spenta da poco, costa l'occhio: un quarto della luce, e torna in due minuti. STIMA: il dossier 07 §5.3 dice che l'adattamento pieno vuole 20–30 min, e che è la luce bianca ad azzerarlo
     const double spenta = static_cast<double>(passi_ - lampada_spenta_passo_) / 60.0;
-    const double occhio = luce_cabina_ ? 0.25 : 0.25 + 0.75 * std::clamp(spenta / 120.0, 0.0, 1.0);
+    static constexpr double COSTO[4] = {0.25, 0.6, 0.4, 0.25};   // quanto lascia ogni posizione della manopola ROSSA
+    const double occhio = luce_rossa_ > 0 ? COSTO[luce_rossa_] : 0.25 + 0.75 * std::clamp(spenta / 120.0, 0.0, 1.0);
     const Illuminazione pieno = il_;
     luce_notte(lux_ * pl_.canopy * occhio, e_luna_ * pl_.canopy * occhio, il_);
     disegna_mondo(t, cam);
@@ -1850,7 +1918,7 @@ void VoloProva::riflessi_tettuccio(Tela& t, const Rettangolo& mondo) {
     };
     if (avionica_.funziona(Avionica::mfd_sinistro)) fantasma(cockpit_.interno(vista_, "mfd_s"), static_cast<std::uint8_t>(blocco::HUD + 2), 2);
     if (avionica_.funziona(Avionica::mfd_destro)) fantasma(cockpit_.interno(vista_, "mfd_d"), static_cast<std::uint8_t>(blocco::AMBRA + 2), 2);
-    if (luce_cabina_)
+    if (luce_rossa_ > 0)
         for (int y = mondo.y; y < mondo.y + mondo.h; ++y) {
             std::uint8_t* riga = t.riga(y);
             for (int x = mondo.x; x < mondo.x + mondo.w; ++x)
@@ -1858,10 +1926,31 @@ void VoloProva::riflessi_tettuccio(Tela& t, const Rettangolo& mondo) {
         }
 }
 
+void VoloProva::pioggia_sul_vetro(Tela& t, const Rettangolo& mondo) const {
+    // Righe corte in diagonale, che cambiano a ogni passo; quante, dai mm/h. Sopra le nubi non piove
+    if (meteo_ora_.pioggia_mm_h <= 0.0 || mondo.w <= 0) return;
+    double cima = -1e9;
+    for (const auto& n : meteo_ora_.strati) cima = std::max(cima, n.base);
+    if (aereo_.stato().z > cima) return;
+    const int quante = std::min(static_cast<int>(40.0 + 40.0 * meteo_ora_.pioggia_mm_h), 400);
+    const auto colore = static_cast<std::uint8_t>(blocco::CEMENTO + (notte_ ? 2 : 6));
+    for (int i = 0; i < quante; ++i) {
+        std::uint64_t h = (static_cast<std::uint64_t>(i) * 2654435761u) ^ (static_cast<std::uint64_t>(passi_ / 2) * 83492791u);
+        h = (h ^ (h >> 13)) * 0x9E3779B97F4A7C15ull;
+        const int x = mondo.x + static_cast<int>((h >> 16) % static_cast<std::uint64_t>(mondo.w)), y = mondo.y + static_cast<int>((h >> 40) % static_cast<std::uint64_t>(mondo.h));
+        for (int k = 0; k < 5; ++k)
+            if (y + k * 2 < mondo.y + mondo.h && x - k >= mondo.x) {
+                t.riga(y + k * 2)[x - k] = colore;
+                if (y + k * 2 + 1 < mondo.y + mondo.h) t.riga(y + k * 2 + 1)[x - k] = colore;
+            }
+    }
+}
+
 void VoloProva::carta_al_buio(Tela& t, const Rettangolo& r) const {
     // La carta è di carta, e di notte è la cabina a illuminarla. L'ultravioletto fa brillare le scale, non il foglio: senza lampada si indovina appena. Con la lampada rossa si legge,
     // ma quel che è stampato in rosso sbiadisce sul foglio: i colori si leggono dal giorno, per il canale rosso quasi solo (STIMA)
-    const double forza = luce_cabina_ ? 1.0 : 0.3;
+    static constexpr double FORZA[4] = {0.3, 0.5, 0.75, 1.0};
+    const double forza = FORZA[luce_rossa_];
     std::array<double, 256> v{};
     for (int i = 0; i < 256; ++i) {
         const auto c = pal_giorno_.rgb(i);
@@ -1908,6 +1997,7 @@ void VoloProva::disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam)
     il.dinamiche.clear();
     il.stelle = il.luna_su = il.sole_disco = il.ombre_rilievo = false;
     il.ombre_modelli = il.rosso = 0.0;
+    il.nubi = meteo_ora_.strati;
     resa_->disegna(t, cam, il);
     const double tempo = static_cast<double>(passi_) / 60.0;
     using MT = ModelloTermico;
@@ -1952,7 +2042,9 @@ void VoloProva::disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam)
         std::uint8_t* riga = t.riga(y);
         const int cy = std::min((y - r.y) * NY / r.h, NY - 1);
         for (int x = r.x; x < r.x + r.w; ++x) {
-            const double q = std::clamp((cella[static_cast<std::size_t>(cy * NX + std::min((x - r.x) * NX / r.w, NX - 1))] - basso) / largo, 0.0, 1.0) * 7.0;
+            double chiaro_q = std::clamp((cella[static_cast<std::size_t>(cy * NX + std::min((x - r.x) * NX / r.w, NX - 1))] - basso) / largo, 0.0, 1.0);
+            if (ir_nero_caldo_) chiaro_q = 1.0 - chiaro_q;
+            const double q = chiaro_q * 7.0;
             int g = static_cast<int>(q);
             if ((q - g) * 16.0 > BAYER4[y & 3][x & 3]) ++g;
             riga[x] = static_cast<std::uint8_t>(blocco::AMBRA + std::min(g, 7));
@@ -2025,22 +2117,45 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
             riga[x] = static_cast<std::uint8_t>(blocco::AMBRA + std::min(g, 7));
         }
     }
-    // un bengala nel campo della bassa luminosità: un disco bianco che copre quel che ha attorno
-    if (bl)
-        for (const Bengala& b : bengala_) {
-            const V3 q = cam.in_camera({b.x, b.y, b.z});
-            if (q.z <= 0.0) continue;
-            const double sx = cam.cx() + cam.focale() * q.x / q.z, sy = cam.cy() - cam.focale() * q.y / q.z, ra = r.h * 0.12;
-            for (int y = std::max(static_cast<int>(sy - ra), r.y); y < std::min(static_cast<int>(sy + ra), r.y + r.h); ++y)
-                for (int x = std::max(static_cast<int>(sx - ra), r.x); x < std::min(static_cast<int>(sx + ra), r.x + r.w); ++x)
-                    if (std::hypot(x - sx, y - sy) <= ra) t.riga(y)[x] = chiaro;
+    // la bassa luminosità sui lampi: un bengala nel campo fa un disco bianco e lascia il segno, un lampo acceca tutto per un attimo e lascia il segno. Il segno resta dove è sullo
+    // schermo, non dove è nel mondo: è il tubo (dossier 02 §1.6, concept 02 §6; durate STIMA). Solo immagine: la simulazione non lo legge
+    if (bl) {
+        const double ora = static_cast<double>(passi_) / 60.0;
+        const auto segna_tubo = [&](double x, double y, double z, double durata_s, double ra, bool disco) {
+            const V3 q = cam.in_camera({x, y, z});
+            if (q.z <= 0.0) return false;
+            const double sx = cam.cx() + cam.focale() * q.x / q.z, sy = cam.cy() - cam.focale() * q.y / q.z;
+            if (sx < r.x || sy < r.y || sx >= r.x + r.w || sy >= r.y + r.h) return false;
+            const double u = (sx - r.x) / r.w, v = (sy - r.y) / r.h;
+            bool c_e = false;
+            for (Bruciatura& b : bruciature_)
+                if (std::hypot(b.u - u, b.v - v) < 0.03) b.fine_s = std::max(b.fine_s, ora + durata_s), c_e = true;
+            if (!c_e && bruciature_.size() < 24) bruciature_.push_back({u, v, ora + durata_s});
+            if (disco)
+                for (int y2 = std::max(static_cast<int>(sy - ra), r.y); y2 < std::min(static_cast<int>(sy + ra), r.y + r.h); ++y2)
+                    for (int x2 = std::max(static_cast<int>(sx - ra), r.x); x2 < std::min(static_cast<int>(sx + ra), r.x + r.w); ++x2)
+                        if (std::hypot(x2 - sx, y2 - sy) <= ra) t.riga(y2)[x2] = chiaro;
+            return true;
+        };
+        for (const Bengala& b : bengala_) segna_tubo(b.x, b.y, b.z, 6.0, r.h * 0.12, true);
+        for (const Lampo& q : lampi_)
+            if (q.fine_s >= ora && segna_tubo(q.x, q.y, q.z, 15.0, 0.0, false)) abbaglio_fine_s_ = std::max(abbaglio_fine_s_, ora + 0.5);
+        if (ora < abbaglio_fine_s_)
+            for (int y = r.y; y < r.y + r.h; ++y) std::fill_n(t.riga(y) + r.x, r.w, chiaro);
+        std::erase_if(bruciature_, [&](const Bruciatura& b) { return b.fine_s < ora; });
+        for (const Bruciatura& b : bruciature_) {
+            const double resta = std::clamp((b.fine_s - ora) / 15.0, 0.0, 1.0), ra = r.h * 0.05, sx = r.x + b.u * r.w, sy = r.y + b.v * r.h;
+            for (int y2 = std::max(static_cast<int>(sy - ra), r.y); y2 < std::min(static_cast<int>(sy + ra), r.y + r.h); ++y2)
+                for (int x2 = std::max(static_cast<int>(sx - ra), r.x); x2 < std::min(static_cast<int>(sx + ra), r.x + r.w); ++x2)
+                    if (std::hypot(x2 - sx, y2 - sy) <= ra && (1.0 - std::hypot(x2 - sx, y2 - sy) / ra) * resta * 32.0 > BAYER4[y2 & 3][x2 & 3] + 0.5) t.riga(y2)[x2] = chiaro;
         }
+    }
     }
     t.imposta_ritaglio(r);
     // il canale, e che cosa gli manca: LUCE, troppo poca; SOLE, troppa (concept 02 §4); per il termico il suo stato
     {
         const double fc = fattore_canale_a(lux_qui);
-        const std::string avviso = canale_ == Canale::ir ? avviso_termico() : abbagliato ? "SOLE" : fc <= 0.0 ? "LUCE" : fc < 0.5 ? "POCA LUCE" : "";
+        const std::string avviso = nube_mira_ ? std::string("NUBE") : canale_ == Canale::ir ? avviso_termico() : abbagliato ? "SOLE" : fc <= 0.0 ? "LUCE" : fc < 0.5 ? "POCA LUCE" : "";
         f.disegna(t, r.x + r.w / 2, r.y + m, std::string(canale_ == Canale::ir ? "IR" : bl ? "BL" : "TV") + (avviso.empty() ? "" : " " + avviso), chiaro, Allinea::centro, scuro);
     }
     // reticolo: quattro bracci e il riquadro dell'area agganciata
@@ -2579,6 +2694,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.bussola_deg = std::fmod(avionica_.bussola_letta(a.prua) + 360.0, 360.0);
     s.nz = avionica_.g_letti(aereo_.nz());
     s.notte = notte_;
+    s.luce_rossa = luce_rossa_;
     s.alfa_deg = aereo_.alfa();
     // i due motori hanno lo stesso comando: stessi giri; temperatura dei gas STIMA dai giri e dal postbruciatore
     for (int i = 0; i < 2; ++i) {
@@ -2850,6 +2966,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
         cam = camera_corpo(a, mondo, destra, giu);
         disegna_mondo_dietro_vetro(t, *cam);
         riflessi_tettuccio(t, mondo);
+        pioggia_sul_vetro(t, mondo);
         cockpit_.disegna_vetro(t, vista_, &luce_);
     }
     // 2. il cockpit sopra il mondo

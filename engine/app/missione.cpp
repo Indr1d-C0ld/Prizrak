@@ -56,6 +56,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.scenario = t["scenario"].value_or(d.scenario);
     d.altri_siti = t["altri_siti"].value_or(d.altri_siti);
     d.vento_m_s = t["meteo"]["vento_m_s"].value_or(d.vento_m_s);
+    d.regime = t["meteo"]["regime"].value_or(std::string{});
     if (const auto* o = t["ora_partenza"].as_array())
         for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);
     if (const auto* pa = t["partenza"].as_table()) {
@@ -185,6 +186,8 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
                 evento("Relyef identificato: " + a.nome);
             }
         }
+        if (d->avvistato() && !avvistato_) evento("visto a occhio da " + d->chi_ha_visto());
+        avvistato_ = d->avvistato();
         if (esposizione_.empty()) {
             for (std::size_t i = 0; i < radar.size(); ++i) {
                 // nomi brevi per il debriefing: «HPI A», «PAR», «TPS-43E»; davanti il posto, per i siti fuori dalla missione

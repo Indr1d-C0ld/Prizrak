@@ -261,7 +261,9 @@ Chi lo preferisce può attivare l'assistenza «immagine pulita», che resta segn
 
 Il contrasto dell'inseguimento dipende dalla luce: senza abbastanza luce la torretta non aggancia. Con le sole stelle il BL lascia un quarto del contrasto, e aggancia solo da vicino. Il laser va uguale, di giorno e di notte: la macchia non ha bisogno di luce.
 
-Soglie, guadagno e scintille sono stime, tranne i 50 lux delle armi TV (dossier 03) e i campi (concept 02). Non c'è ancora la «bruciatura» dell'intensificatore su un lampo.
+Soglie, guadagno e scintille sono stime, tranne i 50 lux delle armi TV (dossier 03) e i campi (concept 02). 
+
+**Il segno sul tubo.** Un lampo nel campo del BL acceca l'immagine per mezzo secondo e lascia un segno chiaro per 15 secondi; un bengala fa un disco bianco e lascia un segno per 6. Il segno resta fermo sullo schermo, non sul terreno: non è là fuori. È solo immagine: non cambia l'inseguimento. Durate stimate.
 
 ## Il termico, come funziona oggi
 
@@ -288,7 +290,11 @@ La pagina LASER mostra lo stato, i minuti di gas e l'uso continuo.
 
 **Aggancio.** Il contrasto è la differenza di temperatura col suolo sotto, su 5 K (stima), meno quel che assorbe l'aria: 0,2 per km (dossier 06). Ci vuole 1 K che arrivi. Al punto caldo bastano 3 righe invece di 6: un oggetto da 6 m si tiene da circa 3,7 km, uno da 10 m da circa 6 km, se è abbastanza caldo.
 
-**Non c'è ancora:** la polarità nero-caldo, i guasti parziali, la finestra incrinata, il meteo.
+**Polarità.** Col canale IR il secondo tasto della pagina TV non è il campo, che è uno solo, ma la polarità: `BC` bianco-caldo, `NC` nero-caldo. Cambia solo come lo vedi.
+
+**Il tempo:** una nube ferma anche il termico; con la pioggia il contrasto quasi sparisce (§12.1.4).
+
+**Non c'è ancora:** i guasti parziali e la finestra incrinata.
 
 ## Che cosa riconosci, secondo il canale
 

@@ -189,7 +189,11 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
     switch (pagina_[1]) {
         case TV:
             if (tasto == 0) cambia_canale();
-            if (tasto == 1) c.campo_ciclo = true;
+            // il termico ha un campo solo: lì questo tasto è la polarità
+            if (tasto == 1) {
+                if (canale_ir()) ir_nero_caldo_ = !ir_nero_caldo_;
+                else c.campo_ciclo = true;
+            }
             if (tasto == 2) c.asservire = true;
             if (tasto == 6) pagina_[1] = BERS;
             if (tasto == 7) c.aggancio = true;
@@ -357,6 +361,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     }
     if (p.id == "las") c.laser = true;
     if (p.id == "ap") aereo_.sau(ModoSau::spento);
+    if (p.id == "rossa") cambia_luce_cabina();
 }
 
 std::string VoloProva::aiuto_comando(const std::string& id) {
@@ -368,6 +373,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
     if (id == "manetta") return "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE";
     if (id == "las") return "LAS: ACCENDE O SPEGNE IL LASER, COME L";
     if (id == "ap") return "AP: PREMUTA, SCOLLEGA IL SAU IN QUALUNQUE MODO SIA";
+    if (id == "rossa") return "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J";
     return {};
 }
 
@@ -684,7 +690,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             break;
         default:   // TV
             e[0] = {canale_ == Canale::ir ? "IR" : canale_ == Canale::bl ? "BL" : "TV", 2, "CANALE"};
-            e[1] = {ZOOM[torretta_.campo()], 1, ""};
+            e[1] = canale_ir() ? EtichettaMfd{ir_nero_caldo_ ? "NC" : "BC", 1, "POLARITÀ"} : EtichettaMfd{ZOOM[torretta_.campo()], 1, ""};
             e[2] = {"SERV", 1, "ASSERV"};
             e[3] = {"LAS", laser_ ? 2 : 1, "LASER"};
             e[4] = {"ARMI", 1, ""};
