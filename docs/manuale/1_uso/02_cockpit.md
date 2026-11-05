@@ -90,7 +90,7 @@ della tastiera: laser, baie, campo, asservimento.
 | **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) | PAG |
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |
 | **BERS** | FIL (il tipo) · SU · GIU · VAI (asserve la torretta) · TV | ANN · PAG |
-| **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · PAG |
+| **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · ELE o SAG · AVI o CEL (corrente e apparati, capitolo 3) · PAG |
 
 **MFD sinistro, verde.** I tasti in alto scelgono la pagina; quelli in basso cambiano con la pagina: CART ha MIN, ORA, + e −; PIAN ha +, −, SEL, TOG e DIR; SAU ha ROT, CIR, QUO, Q+ e Q-.
 

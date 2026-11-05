@@ -24,6 +24,7 @@
 #include "grafica/effetti.hpp"
 #include "grafica/palette.hpp"
 #include "grafica/resa_terreno.hpp"
+#include "avionica.hpp"
 #include "colonne.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
@@ -180,6 +181,8 @@ public:
 
     // --- i sistemi e i danni (nodo 10, sistemi.*): pagina STAT dell'MFD destro ---
     const SistemiAereo& sistemi() const { return sistemi_; }
+    const Avionica& avionica() const { return avionica_; }
+    Avionica& avionica_prova() { return avionica_; }   // per le prove
     SistemiAereo& sistemi_prova() { return sistemi_; }      // per le prove e le istantanee
     Aereo& aereo_prova() { return aereo_; }
 
@@ -459,7 +462,7 @@ private:
         double tiro_min_m = 8000.0, tiro_max_m = 20000.0, buco_m = 15000.0, raggio_buco_m = 60000.0;
         double sole_minimo_gradi = 10.0;
         int macchine = 4;
-        double motore_h = 24.0, motore_bruciato_h = 72.0, idraulica_h = 8.0, carburante_h = 6.0, torretta_h = 12.0, baia_h = 6.0, rivestimento_h = 24.0, officina_h = 336.0, residuo = 0.5;
+        double motore_h = 24.0, motore_bruciato_h = 72.0, idraulica_h = 8.0, carburante_h = 6.0, torretta_h = 12.0, baia_h = 6.0, avionica_h = 12.0, rivestimento_h = 24.0, officina_h = 336.0, residuo = 0.5;
         double di(const std::string& ruolo) const {
             const auto it = ore.find(ruolo);
             return it == ore.end() ? 24.0 : it->second;
@@ -585,6 +588,7 @@ private:
     int mfd_attivo_ = 1;
     int cerchio_regola_ = CERCHIO_RAGGIO;
     bool stat_sagoma_ = true;                       // la pagina STAT: la sagoma, o l'elenco
+    bool stat_avionica_ = false;
     // per pixel della sagoma, la zona: 0 fuori, poi una per sistema
     static constexpr int SAGOMA_W = 56, SAGOMA_H = 84;
     std::vector<std::uint8_t> sagoma_;
@@ -635,6 +639,9 @@ private:
     Ingrandimento ingr_;
     Puntatore puntatore_;
     SistemiAereo sistemi_;
+    Avionica avionica_;
+    void effetti_avionica();
+    void pagina_avionica();
     std::vector<std::uint8_t> sfondo_piano_;   // la carta del teatro sotto la pagina PIAN, finché la scala non cambia
     double sfondo_piano_chiave_[3] = {0.0, 0.0, 0.0};
     Tela pagina_tela_{128, 90};          // le pagine si disegnano qui e si copiano nell'MFD, ×4 a pieno schermo

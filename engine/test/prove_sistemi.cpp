@@ -505,3 +505,138 @@ TEST_CASE("cockpit: la carta del teatro sotto la pagina PIAN") {
     CHECK(tenui > 300);
     CHECK(tinta0 > 300);
 }
+
+// L'avionica come sistema (nodo 29)
+namespace {
+void passi(VoloProva& v, int n) {
+    ComandiBanco c;
+    for (int i = 0; i < n; ++i) v.passo(c, 1.0 / 60.0);
+}
+}  // namespace
+
+TEST_CASE("avionica: sano, a tratti, spento; l'estrazione è sua e non cambia il resto") {
+    Avionica a;
+    a.azzera();
+    CHECK(a.integra());
+    CHECK(a.impronta() == 0);
+    a.colpisci(Avionica::hud);
+    CHECK(a.stato(Avionica::hud) == Avionica::Stato::a_tratti);
+    a.colpisci(Avionica::hud);
+    CHECK(a.stato(Avionica::hud) == Avionica::Stato::spento);
+    CHECK_FALSE(a.funziona(Avionica::hud));
+    CHECK(a.impronta() != 0);
+    a.colpisci(Avionica::gen1);
+    CHECK(a.stato(Avionica::gen1) == Avionica::Stato::spento);   // un generatore si ferma subito
+    // stessi colpi, stessi danni
+    Avionica x, y;
+    x.azzera(), y.azzera();
+    x.colpi(40), y.colpi(40);
+    CHECK(x.impronta() == y.impronta());
+    int colpiti = 0;
+    for (int i = 0; i < Avionica::N; ++i) colpiti += x.stato(static_cast<Avionica::Apparato>(i)) != Avionica::Stato::sano;
+    CHECK(colpiti > 0);
+    CHECK(colpiti < Avionica::N);   // 40 colpi al 20%: non tutto
+}
+
+TEST_CASE("avionica: un generatore basta; senza tutti e due si va a batteria, e poi le superfici stanno ferme") {
+    VoloProva v(DATI);
+    passi(v, 60);
+    CHECK(v.avionica().bus());
+    CHECK(v.avionica().funziona(Avionica::hud));
+    v.avionica_prova().colpisci(Avionica::gen1);
+    passi(v, 2);
+    CHECK(v.avionica().bus());
+    CHECK(v.avionica().funziona(Avionica::hud));
+    CHECK(v.avionica().attenzione());
+    v.avionica_prova().colpisci(Avionica::gen2);
+    passi(v, 2);
+    CHECK_FALSE(v.avionica().bus());
+    CHECK(v.avionica().su_batteria());
+    CHECK(v.avionica().grave());
+    CHECK_FALSE(v.avionica().funziona(Avionica::hud));
+    CHECK_FALSE(v.avionica().funziona(Avionica::sau));
+    CHECK(v.strumenti().spia_pericolo);
+    // senza corrente l'inerziale perde l'allineamento e comincia a sbagliare
+    passi(v, 6 * 60);
+    CHECK(v.avionica().stato(Avionica::inerziale) == Avionica::Stato::a_tratti);
+    CHECK(v.avionica().errore_nav_m() > 0.0);
+    // un motore spento non dà corrente, anche col generatore sano
+    VoloProva m(DATI);
+    passi(m, 60);
+    m.sistemi_prova().interruttore_motore(0, const_cast<Aereo&>(m.aereo()));
+    for (int i = 0; i < 40 * 60 && m.avionica().generatore(0); ++i) passi(m, 1);
+    CHECK_FALSE(m.avionica().generatore(0));
+    CHECK(m.avionica().bus());
+}
+
+TEST_CASE("avionica: il SAU muto lascia i comandi, il Relyef muto spegne il suolo, il calcolatore muto toglie l'indice") {
+    VoloProva v(DATI);
+    ComandiBanco q;
+    q.volo.quota = true;
+    v.passo(q, 1.0 / 60.0);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::quota);
+    v.avionica_prova().colpisci(Avionica::sau);
+    v.avionica_prova().colpisci(Avionica::sau);
+    passi(v, 2);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+    v.passo(q, 1.0 / 60.0);
+    passi(v, 1);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);   // non si riaccende
+    CHECK(v.ekran().find("SAU") != std::string::npos);
+    // il calcolatore: niente indice di sgancio, anche con le bombe a bordo
+    VoloProva c(DATI);
+    passi(c, 12);
+    REQUIRE(c.impatto_previsto());
+    c.avionica_prova().colpisci(Avionica::calcolatore);
+    c.avionica_prova().colpisci(Avionica::calcolatore);
+    passi(c, 12);
+    CHECK_FALSE(c.impatto_previsto());
+    // a tratti risponde e no: su un minuto, un po' e un po'
+    VoloProva t(DATI);
+    t.avionica_prova().colpisci(Avionica::hud);
+    int si = 0, no = 0;
+    for (int i = 0; i < 60; ++i) {
+        passi(t, 30);
+        (t.avionica().funziona(Avionica::hud) ? si : no)++;
+    }
+    CHECK(si > 20);
+    CHECK(no > 5);
+}
+
+TEST_CASE("avionica: l'inerziale a tratti sposta la carta e la rotta; spento toglie la rotta; le pagine e i danni restano in officina") {
+    VoloProva v(DATI);
+    v.imposta_altri_siti(false);
+    v.avionica_prova().colpisci(Avionica::inerziale);
+    passi(v, 60 * 60);
+    const double err = v.avionica().errore_nav_m();
+    CHECK(err == doctest::Approx(180.0).epsilon(0.02));   // 3 m/s per un minuto
+    CHECK_FALSE(v.avionica().nav_persa());
+    v.avionica_prova().colpisci(Avionica::inerziale);
+    passi(v, 2);
+    CHECK(v.avionica().nav_persa());
+    // i disegni reggono qualunque stato
+    Tela t;
+    for (const char* vista : {"frontale", "carta", "basso"}) {
+        ComandiBanco c;
+        c.vista = vista;
+        v.passo(c, 1.0 / 60.0);
+        v.disegna(t, 1.0, {});
+    }
+    for (int a = 0; a < Avionica::N; ++a) {
+        v.avionica_prova().colpisci(static_cast<Avionica::Apparato>(a));
+        v.avionica_prova().colpisci(static_cast<Avionica::Apparato>(a));
+    }
+    passi(v, 2);
+    v.disegna(t, 1.0, {});
+    CHECK_FALSE(v.avionica().bus());
+    // alla sortita dopo la macchina è in officina
+    VoloProva o(DATI);
+    o.avionica_prova().colpisci(Avionica::hud);
+    const StatoTeatro s = o.chiudi_sortita(600.0);
+    CHECK(s.flotta[0].pronta_h >= 0.1 + 12.0 - 1e-6);
+    // e ripartendo è di nuovo tutto a posto
+    ComandiBanco rip;
+    rip.volo.riparti = true;
+    o.passo(rip, 1.0 / 60.0);
+    CHECK(o.avionica().integra());
+}

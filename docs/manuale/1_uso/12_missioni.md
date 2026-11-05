@@ -247,8 +247,8 @@ Sul tavolo, come la tavola 11:
 
 ## 12.6 Che cosa non c'è ancora
 
-- Niente seme, editor, carriera: le sortite si seguono (§12.1.2), ma senza un inizio e una fine della guerra.
-- La posizione della batteria non è spostata rispetto al briefing; niente fascicolo del bersaglio (capitolo 8).
+- Niente seme, editor, carriera. Le sortite si seguono (§12.1.2), e la guerra finisce solo quando finiscono le macchine: non si può ancora vincerla.
+- Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
 - Il pianificatore del dossier: niente rischio di scoperta per tratto, niente quote di scia, niente quote per punto.
 - Il registratore conserva solo l'ultima immagine, e la prende solo se l'immagine della torretta è sullo schermo: nella

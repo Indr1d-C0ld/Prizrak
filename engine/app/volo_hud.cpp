@@ -396,6 +396,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.imposta_ritaglio(r);
     t.rettangolo_pieno(r.x, r.y, r.w, r.h, 0);
     t.togli_ritaglio();
+    if (!avionica_.funziona(Avionica::hud)) return;   // il vetro resta vuoto
     // i simboli proiettati, poi i nastri di velocità a sinistra e di quota a destra con i riquadri (unità sovietiche), la prua in alto con
     // il punto di rotta e l'obiettivo; in alto a sinistra il modo e lo stato dei sistemi, in alto a destra il punto di rotta, in basso i
     // valori e al centro avvisi e sgancio (tavola 3)
@@ -503,7 +504,8 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     // il prossimo punto di rotta: un cappelletto sul nastro, un triangolo sul terreno se è nel campo; in alto a destra la sigla, la distanza
     // in km, il tempo a questa velocità e il ritardo sul piano
     if (prossimo_ < static_cast<int>(rotta_.size())) {
-        const Punto& pr = rotta_[static_cast<std::size_t>(prossimo_)];
+        Punto pr = rotta_[static_cast<std::size_t>(prossimo_)];
+        pr.x -= avionica_.errore_nav_x(), pr.y -= avionica_.errore_nav_y();   // l'HUD lo mette dove lo crede l'inerziale
         const double ril = std::fmod(std::atan2(pr.x - a.x, pr.y - a.y) / G + 360.0, 360.0);
         const int x = sul_nastro(ril);
         t.linea(x - 3, py + 23, x, py + 20, verde);

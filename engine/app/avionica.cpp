@@ -1,0 +1,141 @@
+#include "avionica.hpp"
+
+#include <bit>
+#include <cmath>
+#include <filesystem>
+#include <numbers>
+
+#include "toml.hpp"
+
+namespace prizrak {
+
+namespace {
+constexpr std::array<const char*, DatiAvionica::N> NOMI{"GENERATORE 1", "GENERATORE 2", "INERZIALE", "CALCOLATORE", "RADIOALTIMETRO", "RELYEF", "SAU", "HUD", "MFD SINISTRO", "MFD DESTRO", "SPO-15"};
+
+std::uint64_t mescola(std::uint64_t h) {
+    h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+    h = (h ^ (h >> 27)) * 0x94D049BB133111EBull;
+    return h ^ (h >> 31);
+}
+}  // namespace
+
+DatiAvionica DatiAvionica::carica(const std::string& percorso) {
+    DatiAvionica d;
+    if (!std::filesystem::exists(percorso)) return d;
+    const toml::table t = toml::parse_file(percorso);
+    const auto* a = t["avionica"].as_table();
+    if (!a) return d;
+    d.p_colpo = (*a)["p_colpo"].value_or(d.p_colpo);
+    d.batteria_s = (*a)["batteria_min"].value_or(d.batteria_s / 60.0) * 60.0;
+    d.giri_generatore = (*a)["giri_generatore"].value_or(d.giri_generatore);
+    d.deriva_m_s = (*a)["deriva_m_s"].value_or(d.deriva_m_s);
+    d.spento_tratti = (*a)["spento_tratti"].value_or(d.spento_tratti);
+    d.allineamento_s = (*a)["allineamento_s"].value_or(d.allineamento_s);
+    if (const auto* p = (*a)["pesi"].as_array(); p && p->size() == N)
+        for (std::size_t i = 0; i < N; ++i) d.pesi[i] = (*p)[i].value_or(d.pesi[i]);
+    return d;
+}
+
+void Avionica::azzera() {
+    stato_.fill(Stato::sano);
+    acceso_.fill(true);
+    vivo_ = {true, true};
+    batteria_s_ = d_.batteria_s;
+    senza_s_ = ex_ = ey_ = 0.0;
+    contatore_ = passi_ = 0;
+    toccata_ = false;
+    messaggi_.clear();
+}
+
+double Avionica::estrai() {
+    return static_cast<double>(mescola((seme_ ^ 0xA510'1C5Aull) + ++contatore_ * 0x9E3779B97F4A7C15ull) >> 11) * 0x1.0p-53;
+}
+
+void Avionica::colpi(int quanti) {
+    double somma = 0.0;
+    for (const double p : d_.pesi) somma += p;
+    for (int k = 0; k < quanti; ++k) {
+        if (estrai() >= d_.p_colpo) continue;
+        double u = estrai() * somma;
+        int a = 0;
+        while (a < N - 1 && u >= d_.pesi[static_cast<std::size_t>(a)]) u -= d_.pesi[static_cast<std::size_t>(a++)];
+        colpisci(static_cast<Apparato>(a));
+    }
+}
+
+void Avionica::colpisci(Apparato a) {
+    toccata_ = true;
+    Stato& s = stato_[a];
+    if (s == Stato::spento) return;
+    s = a == gen1 || a == gen2 || s == Stato::a_tratti ? Stato::spento : Stato::a_tratti;
+    messaggi_.push_back(std::string("SCHEGGE: ") + NOMI[a] + (s == Stato::spento ? " FUORI USO" : " A TRATTI"));
+}
+
+void Avionica::passo(const Aereo& aereo, double dt) {
+    ++passi_;
+    const bool prima = bus();
+    for (int i = 0; i < 2; ++i) vivo_[static_cast<std::size_t>(i)] = stato_[static_cast<std::size_t>(i)] != Stato::spento && aereo.motore_acceso(i) && aereo.giri(i) >= d_.giri_generatore;
+    if (prima && !bus()) messaggi_.push_back("GENERATORI PERSI: A BATTERIA"), toccata_ = true;
+    if (!prima && bus()) messaggi_.push_back("GENERATORI: CORRENTE TORNATA");
+    if (!bus()) {
+        const bool cera = batteria_s_ > 0.0;
+        batteria_s_ = std::max(batteria_s_ - dt, 0.0);
+        if (cera && batteria_s_ <= 0.0) messaggi_.push_back("BATTERIA ESAURITA: COMANDI PERSI");
+        senza_s_ += dt;
+        // senza corrente la piattaforma non si tiene allineata: da lì in poi deriva
+        if (senza_s_ >= d_.allineamento_s && stato_[inerziale] == Stato::sano) stato_[inerziale] = Stato::a_tratti, messaggi_.push_back("INERZIALE: ALLINEAMENTO PERSO");
+    } else {
+        senza_s_ = 0.0;
+    }
+    // a tratti: a blocchi di mezzo secondo, deterministico, diverso per ogni apparato
+    if (passi_ % 30 == 1)
+        for (std::size_t a = 0; a < N; ++a)
+            acceso_[a] = stato_[a] != Stato::a_tratti || a == inerziale ||
+                         static_cast<double>(mescola(seme_ + (passi_ / 30) * 1000003u + a) >> 11) * 0x1.0p-53 >= d_.spento_tratti;
+    // l'inerziale a tratti non si spegne: sbaglia, sempre più, in una direzione che viene dal seme
+    if (stato_[inerziale] == Stato::a_tratti) {
+        const double ang = static_cast<double>(mescola(seme_ + 77u) % 3600u) / 3600.0 * 2.0 * std::numbers::pi;
+        ex_ += std::sin(ang) * d_.deriva_m_s * dt;
+        ey_ += std::cos(ang) * d_.deriva_m_s * dt;
+    }
+}
+
+double Avionica::errore_nav_m() const { return std::hypot(ex_, ey_); }
+
+std::string Avionica::ekran() const {
+    if (!comandi_vivi()) return "BATTERIA ESAURITA";
+    if (su_batteria()) return "GENERATORI PERSI";
+    if (stato_[inerziale] == Stato::spento) return "INERZIALE FUORI USO";
+    if (stato_[calcolatore] == Stato::spento) return "CALCOLATORE FUORI USO";
+    if (stato_[sau] == Stato::spento) return "SAU FUORI USO";
+    for (int i = 0; i < 2; ++i)
+        if (!vivo_[static_cast<std::size_t>(i)]) return "GENERATORE " + std::to_string(i + 1);
+    for (std::size_t a = 2; a < N; ++a)
+        if (stato_[a] != Stato::sano) return std::string(NOMI[a]) + (stato_[a] == Stato::spento ? " FUORI USO" : " A TRATTI");
+    return {};
+}
+
+bool Avionica::grave() const { return !bus(); }
+
+bool Avionica::attenzione() const {
+    if (!vivo_[0] || !vivo_[1]) return true;
+    for (std::size_t a = 2; a < N; ++a)
+        if (stato_[a] != Stato::sano) return true;
+    return false;
+}
+
+std::vector<std::string> Avionica::messaggi() {
+    std::vector<std::string> r;
+    r.swap(messaggi_);
+    return r;
+}
+
+std::uint64_t Avionica::impronta() const {
+    if (!toccata_) return 0;
+    std::uint64_t h = 0;
+    for (const Stato s : stato_) h = (h ^ static_cast<std::uint64_t>(s)) * 1099511628211ull;
+    h = (h ^ std::bit_cast<std::uint64_t>(batteria_s_)) * 1099511628211ull;
+    return (h ^ std::bit_cast<std::uint64_t>(ex_ + ey_)) * 1099511628211ull;
+}
+
+}  // namespace prizrak

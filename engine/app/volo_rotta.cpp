@@ -733,7 +733,7 @@ void VoloProva::comando_rotta() {
     rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
-    aereo_.sau_rotta(p.x, p.y);
+    aereo_.sau_rotta(p.x - avionica_.errore_nav_x(), p.y - avionica_.errore_nav_y());   // ci va da dove crede di essere
     annota("SAU ROTTA VERSO " + p.nome);
 }
 
@@ -793,7 +793,7 @@ void VoloProva::aggiorna_rotta_sau() {
         aereo_.sau_rotta(st.x + v[0] / vh * 20000.0, st.y + v[1] / vh * 20000.0);
         return;
     }
-    aereo_.sau_rotta(p.x, p.y);
+    aereo_.sau_rotta(p.x - avionica_.errore_nav_x(), p.y - avionica_.errore_nav_y());   // ci va da dove crede di essere
 }
 
 double VoloProva::raggio_virata_sau() const {

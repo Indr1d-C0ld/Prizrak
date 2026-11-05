@@ -188,6 +188,37 @@ qualcosa. Più vicino lo scoppio, più colpi: 4 entro 15 m, 1 oltre 50 m.
 Si guarda tutto sulla pagina **STAT** dell'MFD destro: `S`, o il tasto STAT dalla pagina TV, o PAG. A sinistra la **sagoma** dell'aereo dall'alto: tenue dov'è sano, a retino dov'è danneggiato, piena dov'è perso, e lampeggia se brucia. Il fosforo è uno solo: gli MFD sono monocromatici, come dice il dossier 02. Le zone sono i motori, l'impianto idraulico 1 sulle superfici di sinistra e il 2 su quelle di destra, i serbatoi, le baie, la torretta e il rivestimento: condotti, serbatoi e impianti sono una PROPOSTA di disegno, il modello ha solo la forma esterna. A destra una riga per sistema. Con **ELE** si passa all'elenco coi valori. L'avionica non c'è perché la simulazione non la colpisce ancora: una spia senza conseguenze non direbbe niente. L'**Ekran** dice la cosa più grave, le spie **PERICOLO** e **ATTENZIONE** si accendono, l'HUD fa lampeggiare il
 fuoco, e il tasto STAT brilla quando c'è qualcosa.
 
+### Corrente e apparati
+
+*Nodo 29, versione 0.29.0.* Anche l'avionica ora si rompe, con conseguenze vere. Tutti i valori sono stime, in `data/danni/prizrak.toml`: per un aereo che non esiste non ci sono dati.
+
+Ogni colpo di scheggia ha il 20% di probabilità di prendere anche un apparato. Il primo colpo lo lascia **a tratti**: per circa un terzo del tempo non risponde. Il secondo lo mette **fuori uso**. Un generatore si ferma al primo colpo.
+
+La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. Le sigle sono queste:
+
+| Sigla | Apparato | Che cosa si perde |
+|---|---|---|
+| GEN1, GEN2 | generatori, uno per motore | uno basta. Un motore spento non dà corrente |
+| BUS | la corrente | senza generatori si va a batteria, per 20 minuti |
+| INS | inerziale | a tratti **sbaglia** di 180 m al minuto; fuori uso, «NAV PERSA» |
+| CALC | calcolatore | indice di sgancio, consenso, SAU in rotta, asservimento alla lista. La bomba cade lo stesso, a occhio |
+| RALT | radioaltimetro | l'ago RV sta a zero |
+| RELY | Relyef | il volo sul suolo |
+| SAU | autopilota | tutti i modi: i tasti non lo riaccendono |
+| HUD | collimatore | il vetro resta vuoto |
+| MFDS, MFDD | i due MFD | schermo nero, scritte e tasti compresi |
+| SPO | SPO-15 | l'avvisatore radar: nessun avviso |
+
+**A batteria** tacciono tutti gli apparati, anche gli MFD: restano gli strumenti di riserva, l'Ekran e le spie. Il laser si spegne. Dopo 5 secondi senza corrente l'inerziale perde l'allineamento e comincia a sbagliare, e continua anche quando la corrente torna. **Finita la batteria** l'aereo, che è a comandi elettrici, non risponde più alla cloche.
+
+**L'errore dell'inerziale.** Carta CART, `F3`, punti di rotta sull'HUD e SAU in rotta usano la posizione che l'inerziale crede vera. Con 2 km di errore, il SAU ti porta 2 km a lato del punto e il computer lo dà per passato. Puoi accorgertene solo guardando fuori, o dalla cifra ERR sulla pagina AVI: nella realtà il pilota non l'avrebbe, è un aiuto del gioco. Per ora non si può correggere: il riallineamento su un punto noto non c'è.
+
+**I tasti dei motori** sulla pagina STAT sono interruttori veri: funzionano anche su un MFD nero, a patto che fosse già su quella pagina. Gli stessi comandi sono sulle console (`F7`, `F8`).
+
+**Dopo il volo.** Dalla scheda degli ordini, una macchina con un apparato colpito resta in officina 12 ore (§12.1.2).
+
+**Che cosa non c'è.** Non si può spegnere un apparato a mano; manca il Doppler come apparato a sé; il radioaltimetro muto non toglie il Relyef, e nessuno dei due emette di meno da guasto; gli strumenti a lancette non si rompono.
+
 | Sistema | Che cosa succede | Che cosa fate |
 |---|---|---|
 | **Motore colpito** | giri massimi all'80%, niente postbruciatore; il secondo colpo lo grippa, e un motore grippato non si riaccende e frena di più | meno velocità: ripensate il rientro |

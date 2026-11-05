@@ -111,6 +111,10 @@ void VoloProva::scorri_lista(int verso) {
 }
 
 void VoloProva::asservi_a_scelto() {
+    if (!avionica_.funziona(Avionica::calcolatore)) {
+        annota("ASSERVIMENTO: CALCOLATORE GUASTO");
+        return;
+    }
     const auto& lista = lista_bersagli();
     if (bersaglio_scelto_ < 0 || bersaglio_scelto_ >= static_cast<int>(lista.size())) {
         annota("ASSERVIMENTO: NESSUN BERSAGLIO SCELTO");

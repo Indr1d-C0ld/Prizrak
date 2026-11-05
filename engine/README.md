@@ -177,6 +177,14 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### L'avionica come sistema (nodo 29, 0.29.0)
+
+- **`Avionica`** (`avionica.*`, `[avionica]` in `data/danni/prizrak.toml`): generatori, bus, batteria e nove apparati, sano → a tratti → spento (dossier 16 §4.2). Estrazione propria: un colpo di scheggia non cambia i danni di `SistemiAereo`. Impronta 0 finché è integra.
+- **Effetti** (`effetti_avionica`, `funziona`): SAU e Relyef si spengono, HUD e MFD vuoti, niente indice né asservimento senza calcolatore, ago RV a zero. `errore_nav_*` entra in CART, `F3`, HUD e `sau_rotta`. Senza batteria, cloche ferma.
+- **Pagina** `pagina_avionica`, tasto 7 di STAT. **Officina:** `avionica_h` in `riparazioni.toml`.
+- **Sospeso:** carico di missione e cannone sono in uno stash git: una risposta sul codice di sgancio e guida è stata bloccata da un filtro di sicurezza. La 0.29.0 ha ancora le sole KAB-500L.
+- **Non ancora:** riallineamento dell'inerziale su un punto noto; apparati spegnibili a mano; provato solo con le prove automatiche.
+
 ### Il teatro risponde (nodo 28, 0.28.0)
 
 - **Ora e Sole** (`sole.hpp`, `DatiMissione::quando`, `imposta_sole`, `StatoTeatro::orologio_h`): formule di Spencer; l'ordine si riscrive coi segnaposto (`righe_modello`). Senza notte si parte col Sole a 10° o più: `chiudi_sortita` fa passare il tempo. Il Sole della scena ora è vero anche per le missioni fuori guerra: prima era fisso a 205° e 30° (tavola 5).

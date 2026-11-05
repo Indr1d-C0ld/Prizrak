@@ -79,6 +79,8 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     }
     dati_ = d;
     sistemi_ = SistemiAereo(SistemiAereo::Dati::carica(d + "/danni/prizrak.toml"));
+    avionica_ = Avionica(DatiAvionica::carica(d + "/danni/prizrak.toml"));
+    avionica_.azzera();
     if (const std::string f = d + "/aerei/prizrak/firma.toml"; std::filesystem::exists(f)) {
         firma_ = FirmaRadar::carica(f);
         firma_vera_ = true;
@@ -116,6 +118,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         riparazioni_.carburante_h = fl["carburante_h"].value_or(riparazioni_.carburante_h);
         riparazioni_.torretta_h = fl["torretta_h"].value_or(riparazioni_.torretta_h);
         riparazioni_.baia_h = fl["baia_h"].value_or(riparazioni_.baia_h);
+        riparazioni_.avionica_h = fl["avionica_h"].value_or(riparazioni_.avionica_h);
         riparazioni_.rivestimento_h = fl["rivestimento_h"].value_or(riparazioni_.rivestimento_h);
         riparazioni_.officina_h = fl["rivestimento_officina_h"].value_or(riparazioni_.officina_h);
         riparazioni_.residuo = fl["rivestimento_residuo"].value_or(riparazioni_.residuo);
@@ -182,6 +185,21 @@ void VoloProva::crea_difesa() {
     colonne_ = std::make_unique<Colonne>(dati_, terreno_, 1986);
     prepara_strutture();
     applica_stato();
+}
+
+void VoloProva::effetti_avionica() {
+    // quel che un apparato muto si porta via: il SAU coi suoi modi, il Relyef che lo guida, il calcolatore con la rotta, il laser senza corrente
+    const bool sau_ok = avionica_.funziona(Avionica::sau), calc_ok = avionica_.funziona(Avionica::calcolatore), inerz_ok = !avionica_.nav_persa();
+    const ModoSau m = aereo_.modo_sau();
+    if (!sau_ok && m != ModoSau::spento) aereo_.sau(ModoSau::spento);
+    if ((!calc_ok || !inerz_ok) && (m == ModoSau::rotta || m == ModoSau::circuito)) aereo_.sau(ModoSau::spento);
+    if (!sau_ok || !calc_ok) ippodromo_.attivo = false;
+    if (suolo_attivo_ && (!sau_ok || !avionica_.funziona(Avionica::relyef))) {
+        suolo_attivo_ = suolo_cabrata_ = false;
+        aereo_.sau_traiettoria_via();
+    }
+    if (!avionica_.bus()) laser_ = laser_da_auto_ = false;
+    for (const auto& q : avionica_.messaggi()) annota(q);
 }
 
 void VoloProva::imposta_sole(int giorno_anno, double ore, double lat, double lon) {
@@ -480,6 +498,8 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
             if (sistemi_.c_e_perdita()) ore = std::max(ore, riparazioni_.carburante_h);
             if (sistemi_.torretta_guasta()) ore = std::max(ore, riparazioni_.torretta_h);
             if (sistemi_.baia_bloccata()) ore = std::max(ore, riparazioni_.baia_h);
+            for (int a = 0; a < Avionica::N; ++a)
+                if (avionica_.stato(static_cast<Avionica::Apparato>(a)) != Avionica::Stato::sano) ore = std::max(ore, riparazioni_.avionica_h);
             if (sistemi_.sigma_di_questo_volo() > 1.0) {
                 ore = std::max(ore, riparazioni_.rivestimento_h);
                 q.sigma = std::max(q.sigma, std::pow(sistemi_.moltiplica_sigma(), riparazioni_.residuo));
@@ -640,6 +660,7 @@ void VoloProva::riparti() {
     partenza_xy_[0] = x, partenza_xy_[1] = y;
     selezionato_ = -1;
     sistemi_.azzera(aereo_);
+    avionica_.azzera();
     passi_ = 0;   // il tempo del volo (registro, difesa) riparte da zero
     volo_ = {};
     volo_.manetta = aereo_.manetta_equilibrio();
@@ -884,7 +905,9 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
 
     // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida, con l'eiettore: senza, il cerchio sta 100–130 m oltre la bomba vera
     // (10 volte al secondo, a ogni passo quando si sgancia: in cabrata cambia in fretta)
-    if (kab_ && kab_rimaste_ > 0 && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
+    if (!avionica_.funziona(Avionica::calcolatore)) {
+        impatto_.reset();   // senza calcolatore niente indice di sgancio: la bomba cade lo stesso
+    } else if (kab_ && kab_rimaste_ > 0 && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
         impatto_ = Balistica::impatto_balistico(*kab_, {s.x + giu[0] * BAIA_M, s.y + giu[1] * BAIA_M, s.z + giu[2] * BAIA_M},
                                                 {vel[0] + giu[0] * EIETTORE_M_S, vel[1] + giu[1] * EIETTORE_M_S, vel[2] + giu[2] * EIETTORE_M_S}, terreno_, &caduta_s_);
     } else if (kab_rimaste_ <= 0) {
@@ -916,7 +939,11 @@ void VoloProva::esiti_difesa() {
                 break;
             case TipoEvento::danneggiato:
                 ++danni_;
-                sistemi_.scoppio(e.distanza, aereo_);
+                {
+                    const int prima = sistemi_.colpi();
+                    sistemi_.scoppio(e.distanza, aereo_);
+                    avionica_.colpi(sistemi_.colpi() - prima);
+                }
                 break;
             case TipoEvento::distrutto_elemento: {
                 const auto& el = difesa_->elementi()[static_cast<std::size_t>(e.elemento)];
@@ -1072,7 +1099,16 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (aereo_.turbolenza().attiva()) aereo_.altezza_suolo(aereo_.stato().z - terreno_.quota(aereo_.stato().x, aereo_.stato().y));
     if (c.volo.orizzonte) aereo_.sau(aereo_.modo_sau() == ModoSau::orizzonte ? ModoSau::spento : ModoSau::orizzonte);
     if (c.volo.quota) aereo_.sau(aereo_.modo_sau() == ModoSau::quota ? ModoSau::spento : ModoSau::quota);
-    aereo_.passo(volo_, dt);
+    avionica_.passo(aereo_, dt);
+    effetti_avionica();
+    if (avionica_.comandi_vivi()) {
+        aereo_.passo(volo_, dt);
+    } else {
+        // finita anche la batteria le superfici stanno ferme: restano la manetta e i motori
+        ComandiVolo fermi = volo_;
+        fermi.cloche_x = fermi.cloche_y = fermi.pedaliera = 0.0;
+        aereo_.passo(fermi, dt);
+    }
     const auto& s = aereo_.stato();
     if (s.z < terreno_.quota(s.x, s.y) + 1.0 || luoghi_->urta(s.x, s.y, s.z)) {
         schianto_ = true;
@@ -1124,7 +1160,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (passi_ % 60 == 0 && scia_.size() < 7200) scia_.push_back({s.x, s.y});
     // il punto di rotta si passa entrando nel suo raggio
     if (prossimo_ < static_cast<int>(rotta_.size()) &&
-        std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x, rotta_[static_cast<std::size_t>(prossimo_)].y - s.y) < raggio_punto_) {
+        std::hypot(rotta_[static_cast<std::size_t>(prossimo_)].x - s.x - avionica_.errore_nav_x(), rotta_[static_cast<std::size_t>(prossimo_)].y - s.y - avionica_.errore_nav_y()) < raggio_punto_) {
         passati_[static_cast<std::size_t>(prossimo_)] = tempo();
         segna("PR " + rotta_[static_cast<std::size_t>(prossimo_)].nome);
         ++prossimo_;
@@ -1144,7 +1180,10 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         segna("ABBATTUTO");
     }
     for (const auto& m : sistemi_.messaggi()) annota(m);
-    if (!abbattuto_) ekran_ = sistemi_.ekran(aereo_);
+    if (!abbattuto_) {
+        ekran_ = sistemi_.ekran(aereo_);
+        if (ekran_.empty()) ekran_ = avionica_.ekran();
+    }
     avvisi_limite();
     // il motore che brucia si vede da fuori: fiamma e fumo a poppa; il carburante che esce lascia una scia
     if (sistemi_.fuoco() && passi_ % 3 == 0) {
@@ -1229,7 +1268,7 @@ std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
 }
 
 std::uint64_t VoloProva::impronta() const {
-    std::uint64_t h = aereo_.impronta() ^ torretta_.impronta() ^ passi_ ^ (difesa_ ? difesa_->impronta() : 0u) ^ (colonne_ ? colonne_->impronta() : 0u) ^ impronta_strutture_;
+    std::uint64_t h = aereo_.impronta() ^ torretta_.impronta() ^ passi_ ^ (difesa_ ? difesa_->impronta() : 0u) ^ (colonne_ ? colonne_->impronta() : 0u) ^ impronta_strutture_ ^ avionica_.impronta();
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
     h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
@@ -1262,6 +1301,10 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
 }
 
 void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, double az, double el) {
+    if (!avionica_.funziona(Avionica::mfd_destro)) {
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::NERI);
+        return;
+    }
     // l'immagine della torretta nel rettangolo r (l'interno dell'MFD destro o la vista sensore): linea di mira dagli
     // assi dell'aereo al mondo, immagine raddrizzata (niente rollio), vidicon ambra a 8 livelli col retino; simboli come
     // la tavola 3 (campo in alto a sinistra, distanza a destra, laser in basso a sinistra, stato a destra)
@@ -1367,6 +1410,10 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
 }
 
 void VoloProva::disegna_spo15(Tela& t, const Rettangolo& r) {
+    if (!avionica_.funziona(Avionica::spo15)) {
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::NERI);
+        return;
+    }
     // l'indicatore dell'SPO-15 (dossier 02 §4.1, tavola 3): sagoma con le spie di settore (10°, 30°, 50°, 90°, 150° per
     // lato), il tipo d'emettitore con le sigle nostre, la scala di potenza, l'aggancio e l'onda continua. Le spie di
     // settore sono rosse: accese a ogni rilevazione, la principale con l'alone
@@ -1695,7 +1742,7 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     }
     // il Prizrak: una freccia nella direzione della prua. Fuori dalla carta ingrandita resta sul bordo, in un quadrato, dalla sua parte
     int ax0, ay0;
-    schermo(a.x, a.y, ax0, ay0);
+    schermo(a.x + avionica_.errore_nav_x(), a.y + avionica_.errore_nav_y(), ax0, ay0);
     const bool fuori = !carta_.contiene(ax0, ay0);
     ax0 = std::clamp(ax0, r.x + 6, r.x + r.w - 7), ay0 = std::clamp(ay0, r.y + 6, r.y + r.h - 7);
     const double p = a.prua * G;
@@ -1706,7 +1753,20 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     disegna_margine_carta(t, cockpit_.zona("carta", "carta_lato"), a);
 }
 
-void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
+void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera) {
+    if (!avionica_.funziona(Avionica::mfd_sinistro)) {
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::NERI);
+        return;
+    }
+    if (avionica_.nav_persa()) {
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::HUD);
+        fosforo_.disegna(t, r.x + r.w / 2, r.y + r.h / 2, "NAV PERSA", static_cast<std::uint8_t>(blocco::HUD + 6), Allinea::centro);
+        return;
+    }
+    // la carta sta dove l'inerziale crede di essere
+    Posa a = vera;
+    a.x += avionica_.errore_nav_x();
+    a.y += avionica_.errore_nav_y();
     // la pagina CART dell'MFD sinistro, a fosforo verde col nord in alto: i radar con la portata a Pd 0,5 come
     // nella carta di controllo, la scia, i missili, la prua, il cono della linea di mira; 10–80 km di lato
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), tenue = static_cast<std::uint8_t>(blocco::HUD + 4);
@@ -1803,7 +1863,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.velocita_kmh = aereo_.velocita_indicata() * 3.6;
     s.mach = aereo_.mach();
     s.quota_m = a.z;
-    s.quota_radar_m = a.z - terreno_.quota(a.x, a.y);
+    s.quota_radar_m = avionica_.funziona(Avionica::radioaltimetro) ? a.z - terreno_.quota(a.x, a.y) : 0.0;   // muto, l'ago sta a zero
     s.variometro_ms = aereo_.velocita_verticale();
     s.prua_deg = std::fmod(a.prua + 360.0, 360.0);
     s.beccheggio_deg = a.becc;
@@ -1862,8 +1922,8 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
             s.spo_tipo = difesa_->radar()[static_cast<std::size_t>(principale->radar)]->dati().tipo == TipoRadar::inseguimento ? "MED" : "SCO";
         }
     }
-    s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || s.spo_aggancio;
-    s.spia_attenzione = sistemi_.attenzione(aereo_) || raffredda_ || aereo_.limite_g() || aereo_.limite_alfa() || mascherata() || limite_vicino_;
+    s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || avionica_.grave() || s.spo_aggancio;
+    s.spia_attenzione = sistemi_.attenzione(aereo_) || avionica_.attenzione() || raffredda_ || aereo_.limite_g() || aereo_.limite_alfa() || mascherata() || limite_vicino_;
     s.punto = indicatore_punto(s.punto_fuori_tempo);
     return s;
 }
