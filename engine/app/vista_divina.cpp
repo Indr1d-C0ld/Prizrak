@@ -365,6 +365,11 @@ void ScenaReplay::disegna_pannello(Tela& t) {
     if (!d) return;
     const BersaglioRadar b = v.bersaglio();
     int y = PANNELLO.y + 4;
+    if (d->ha_centro()) {
+        std::string riga = d->nome_centro() + ": " + (d->batteria_assegnata() >= 0 ? d->nome_batteria(d->batteria_assegnata()) : d->centro_sa() ? "NESSUNA A TIRO" : "NON SA");
+        b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(riga), GRIGIO);
+    }
+    y += 8;
     b7_.disegna(t, PANNELLO.x + 6, y, "VISTO ALMENO UNA VOLTA", GRIGIO);
     y += 12;
     for (const std::size_t i : radar_nel_pannello(*d, b)) {
@@ -502,9 +507,9 @@ void ScenaReplay::clic(const ClicSchermo& k) {
     const DifesaAerea* d = live_->volo().difesa();
     if (!d) return;
     const int n = static_cast<int>(d->radar().size());
-    if (k.x >= PANNELLO.x && k.y >= PANNELLO.y + 14) {
+    if (k.x >= PANNELLO.x && k.y >= PANNELLO.y + 22) {
         const auto nel_pannello = radar_nel_pannello(*d, live_->volo().bersaglio());
-        const auto i = static_cast<std::size_t>((k.y - (PANNELLO.y + 14)) / BLOCCO_H);
+        const auto i = static_cast<std::size_t>((k.y - (PANNELLO.y + 22)) / BLOCCO_H);
         if (i < nel_pannello.size()) scelto_ = static_cast<int>(nel_pannello[i]);
         return;
     }

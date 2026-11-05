@@ -1463,7 +1463,8 @@ TEST_CASE("Relyef: due ascoltatori fanno il punto, e la batteria si muove senza 
         for (int i = 0; i < 60 * 120 && !v.schiantato(); ++i) {
             v.passo({}, DT);
             punto = punto || v.difesa()->punto_esm();
-            mossa = mossa || v.difesa()->stato_batteria() != StatoBatteria::riposo;
+            // dal nodo 25 può muoversi senza aver visto da sé, per ordine del centro: mai però se nessuno sa niente
+            mossa = mossa || (v.difesa()->stato_batteria() != StatoBatteria::riposo && (relyef || !v.difesa()->centro_sa()));
         }
         return std::pair{punto, mossa};
     };

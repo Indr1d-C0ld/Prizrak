@@ -24,6 +24,15 @@ ingaggio_max_m = 60000.0     # oltre, niente illuminatore: il MIM-23B arriva a 4
 intervallo_lanci_s = 5.0
 missili_per_lanciatore = 3   # M192: 3 rotaie (dossier 04 §2.3)
 
+# il centro di controllo missili: a Lauda, bunker «Gustav», un MCC per l'HAWK con un allocatore dei bersagli (dossier 04 §4.1 [M]). In guerra, weapons free: chi non risponde
+# all'IFF è un bersaglio (dossier 04 §4.4, §4.5). Ritardi nei valori medi della STIMA del dossier 04 §6.4: traccia → CRC 10–30 s, CRC → batteria 15–60 s
+[centro]
+nome = "MCC Lauda"
+ritardo_traccia_s = 20.0
+ritardo_batteria_s = 30.0
+perdita_s = 30.0             # senza tracce per questo tempo dimentica il bersaglio (STIMA)
+autodifesa_m = 15000.0       # più vicino di così una batteria spara anche senza ordine (weapons hold salvo autodifesa, dossier 04 §4.4; la distanza è STIMA)
+
 # chi sente il Relyef (dossier 06 §6.1). Gli ESM terrestri NATO sono una lacuna del dossier 06 §8.1: posizioni e numeri STIMA, sensibilità e guadagno dall'esempio di §6.1
 [allerta_esm]
 ritardo_s = 20.0             # dalla stazione alla batteria (STIMA)

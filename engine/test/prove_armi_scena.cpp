@@ -101,6 +101,61 @@ TEST_CASE("difesa: gli altri siti del teatro si accendono a richiesta, ogni batt
     CHECK_FALSE(tutti.elementi()[static_cast<std::size_t>(elemento(tutti, "HPI della sezione A"))].distrutto);
 }
 
+TEST_CASE("difesa: il centro assegna il bersaglio a una batteria sola, coi suoi ritardi; le altre aspettano, salvo l'autodifesa") {
+    const Terreno t = Terreno::piatto(4001, 100.0, 300.0);
+    DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", t, true);
+    REQUIRE(d.ha_centro());
+    CHECK(d.batteria_assegnata() == -1);
+    CHECK_FALSE(d.centro_sa());
+    const int el = elemento(d, "Wildflecken: HPI della sezione A");
+    const auto& hpi = d.elementi()[static_cast<std::size_t>(el)];
+    const Istanza& h = d.istanze()[hpi.istanza];
+    const FirmaRadar firma = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    BersaglioRadar b;
+    b.id = 1;
+    b.x = h.x - 28000.0;
+    b.y = h.y;
+    b.z = 1200.0;
+    b.vx = 150.0;
+    b.avanti = {1, 0, 0};
+    b.destra = {0, -1, 0};
+    b.giu = {0, 0, -1};
+    double ts = 0.0, t_vede = -1.0, t_sa = -1.0, t_ordine = -1.0;
+    for (int i = 0; i < 60 * 150 && d.batteria_assegnata() != hpi.batteria; ++i) {
+        ts += 1.0 / 60.0;
+        b.x += b.vx / 60.0;
+        d.passo(ts, 1.0 / 60.0, b, firma, 90.0, 0.0);
+        d.consuma_eventi();
+        if (t_vede < 0.0 && d.tracciato()) t_vede = ts;
+        if (t_sa < 0.0 && d.centro_sa()) t_sa = ts;
+    }
+    REQUIRE(t_vede >= 0.0);
+    REQUIRE(t_sa >= 0.0);
+    CHECK(t_sa - t_vede >= 20.0 - 0.1);   // traccia → centro
+    CHECK(d.batteria_assegnata() == hpi.batteria);   // la più vicina
+    t_ordine = ts;
+    // l'ordine ci mette ancora il suo tempo: per un po' non cambia niente nella batteria che lo riceve, se non ha già visto da sé
+    CHECK(t_ordine >= t_sa);
+    for (int i = 0; i < 60 * 90; ++i) {
+        ts += 1.0 / 60.0;
+        b.x += b.vx / 60.0;
+        d.passo(ts, 1.0 / 60.0, b, firma, 90.0, 0.0);
+        d.consuma_eventi();
+        // quella della missione è a 26–30 km da qui, oltre l'autodifesa: aspetta
+        CHECK(d.stato_batteria(0) == StatoBatteria::riposo);
+    }
+    CHECK(d.stato_batteria(hpi.batteria) != StatoBatteria::riposo);
+    // persa l'unica traccia, il centro dimentica
+    b.x = h.x + 500000.0;
+    for (int i = 0; i < 60 * 60; ++i) {
+        ts += 1.0 / 60.0;
+        d.passo(ts, 1.0 / 60.0, b, firma, 90.0, 0.0);
+        d.consuma_eventi();
+    }
+    CHECK(d.batteria_assegnata() == -1);
+    CHECK_FALSE(d.centro_sa());
+}
+
 TEST_CASE("missione: gli altri siti non contano negli obiettivi") {
     VoloProva v(DATI);
     v.imposta_altri_siti(true);

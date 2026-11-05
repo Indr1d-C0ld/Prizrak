@@ -114,6 +114,12 @@ public:
     StatoBatteria stato_batteria(int b = 0) const { return batterie_[static_cast<std::size_t>(b)].stato; }
     double tempo_nello_stato(int b = 0) const { return t_ - batterie_[static_cast<std::size_t>(b)].t_stato; }
     int batterie() const { return static_cast<int>(batterie_.size()); }
+    // il centro di controllo: quale batteria ha l'ordine, −1 se nessuna; e da quando il centro sa che c'è qualcuno
+    bool ha_centro() const { return centro_.attivo; }
+    const std::string& nome_centro() const { return centro_.nome; }
+    int batteria_assegnata() const { return centro_.assegnata; }
+    bool centro_sa() const { return centro_.sa; }
+    std::string nome_batteria(int b) const;
     bool tracciato() const;   // almeno un radar ha la traccia del Prizrak
     std::uint64_t seme() const { return seme_; }
     std::uint64_t impronta() const;
@@ -127,6 +133,15 @@ private:
     };
     void cambia(Batteria& b, StatoBatteria s);
     void catena(int indice, double t, const BersaglioRadar& p);
+    void aggiorna_centro(double t, const BersaglioRadar& p);
+    double distanza_batteria(int indice, const BersaglioRadar& p) const;   // dal primo HPI vivo; −1 se non ne ha
+    struct Centro {
+        bool attivo = false, sa = false;
+        std::string nome;
+        double ritardo_traccia_s = 20.0, ritardo_batteria_s = 30.0, perdita_s = 30.0, autodifesa_m = 15000.0;
+        double t_prima = -1.0, t_ultima = -1e9, t_ordine = 0.0;
+        int assegnata = -1;
+    } centro_;
     void ascolta(double t, const BersaglioRadar& p);
     void lancia(int indice, double t, const BersaglioRadar& p);
     bool fuori_uso(int indice, const std::string& ruolo) const;   // c'è almeno un elemento di quel ruolo e sono tutti distrutti

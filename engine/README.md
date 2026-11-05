@@ -177,6 +177,13 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Il centro di controllo (nodo 25, 0.25.0)
+
+- **Centro** (`DifesaAerea::Centro`, `aggiorna_centro`, `[centro]` dello scenario): MCC di Lauda (dossier 04 §4.1 [M]). PAR, CWAR e TPS-43E riportano: sa dopo 20 s, ordina alla più vicina a tiro con 30 s di ritardo (valori medi della STIMA del dossier 04 §6.4), dimentica dopo 30 s senza tracce. Il punto ESM arriva a lui, senza altro ritardo. Le batterie senza ordine rinunciano, salvo autodifesa entro 15 km (STIMA) o un missile da guidare. Non è un oggetto nel mondo e non si colpisce ancora.
+- **L'impronta del pilota cambia:** da `94BFBC936D9BF817` a `6629B53109D248BE`, stessi 25.479 passi, esito parziale, voto 3: l'ordine arriva alla batteria della missione. I nastri vecchi divergono.
+- **Misurato col teatro acceso (`altri_siti`):** il pilota di prova cade a 228–230 s, a 200, 120, 80 e 60 m, con 4 missili lanciati invece di 5–7; col rientro spostato lontano da Schweinfurt a 212 s, a 200 e 100 m. Una sola tattica, quella del pilota: non dice che è impossibile. **In «Porta aperta» resta spento:** missioni apposta col prossimo nodo.
+- **Vista divina:** il pannello scrive che cosa sa il centro.
+
 ### Le colonne in marcia (nodo 24, 0.24.0)
 
 - **Colonne** (`colonne.*`, `tools/mezzi/colonne.py`, `data/scenari/colonne_fulda.toml`): otto, 114 mezzi. La posizione è una legge del tempo lungo la strada, finché una bomba entro 400 m non le ferma ai lati (12 m, STIMA). Percorsi col cammino minimo sulla rete OSM intera (autostrade, statali, secondarie), 21–78 km. **Destinazioni, composizione e orari: PROPOSTA DI GIOCO.**

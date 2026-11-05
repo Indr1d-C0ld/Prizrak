@@ -125,6 +125,14 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
             ascolto_.push_back(std::move(a));
         }
     if (const std::string f = dati + "/sensori/relyef.toml"; std::filesystem::exists(f)) relyef_ = DatiRelyef::carica(f);
+    if (const auto* c = sc["centro"].as_table()) {
+        centro_.attivo = true;
+        centro_.nome = (*c)["nome"].value_or(std::string{"centro"});
+        centro_.ritardo_traccia_s = (*c)["ritardo_traccia_s"].value_or(centro_.ritardo_traccia_s);
+        centro_.ritardo_batteria_s = (*c)["ritardo_batteria_s"].value_or(centro_.ritardo_batteria_s);
+        centro_.perdita_s = (*c)["perdita_s"].value_or(centro_.perdita_s);
+        centro_.autodifesa_m = (*c)["autodifesa_m"].value_or(centro_.autodifesa_m);
+    }
     const auto* siti = sc["siti"].as_array();
     if (!siti) errore(scenario, "manca [[siti]]");
     std::vector<const toml::node*> elenco;
@@ -328,6 +336,54 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
     punto_esm_ = sentono >= 2;
 }
 
+double DifesaAerea::distanza_batteria(int indice, const BersaglioRadar& p) const {
+    for (const auto& e : elementi_)
+        if (e.batteria == indice && e.ruolo == "hpi" && !e.distrutto && e.radar >= 0) {
+            const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
+            return std::hypot(r.x() - p.x, r.y() - p.y);
+        }
+    return -1.0;
+}
+
+std::string DifesaAerea::nome_batteria(int b) const {
+    for (const auto& e : elementi_)
+        if (e.batteria == b) return e.posto.empty() ? std::string("batteria della missione") : e.posto;
+    return {};
+}
+
+void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
+    // i radar di scoperta riportano al centro; con le tracce di tutti sa che c'è qualcuno dopo il ritardo, e dopo l'altro ritardo l'ordine arriva a una batteria sola: la più vicina che può
+    bool vede = false;
+    for (const auto& e : elementi_)
+        if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e") && radar_[static_cast<std::size_t>(e.radar)]->traccia(p.id)) vede = true;
+    // il punto dei due ascoltatori arriva per la sua strada, col suo ritardo (allerta_esm)
+    const bool punto = punto_esm_ && t >= allerta_da_ && t < allerta_fino_;
+    if (vede || punto) {
+        centro_.t_ultima = t;
+        if (centro_.t_prima < 0.0) centro_.t_prima = punto ? t - centro_.ritardo_traccia_s : t;
+    }
+    if (centro_.t_prima >= 0.0 && t - centro_.t_ultima > centro_.perdita_s) {
+        centro_.t_prima = -1.0;
+        centro_.sa = false;
+        centro_.assegnata = -1;
+    }
+    centro_.sa = centro_.t_prima >= 0.0 && t - centro_.t_prima >= centro_.ritardo_traccia_s;
+    if (!centro_.sa) return;
+    const auto a_tiro = [&](int i) {
+        const double d = distanza_batteria(i, p);
+        return d >= 0.0 && d <= ingaggio_max_m_;
+    };
+    if (centro_.assegnata >= 0 && a_tiro(centro_.assegnata)) return;
+    centro_.assegnata = -1;
+    double meglio = 1e18;
+    for (int i = 0; i < static_cast<int>(batterie_.size()); ++i)
+        if (a_tiro(i) && distanza_batteria(i, p) < meglio) {
+            meglio = distanza_batteria(i, p);
+            centro_.assegnata = i;
+        }
+    if (centro_.assegnata >= 0) centro_.t_ordine = t + (punto ? 0.0 : centro_.ritardo_batteria_s);
+}
+
 void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     Batteria& b = batterie_[static_cast<std::size_t>(indice)];
     // catena d'ingaggio dell'I-HAWK (dossier 04 §2.3): PAR e CWAR scoprono, l'ICC valuta, l'HPI acquisisce e aggancia
@@ -341,7 +397,20 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     }
     const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->traccia(p.id);
     // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar. Vale per la batteria della missione: non c'è ancora chi lo smisti alle altre
-    const bool punto = indice == 0 && punto_esm_ && t >= allerta_da_ && t < allerta_fino_;
+    // l'ordine del centro: la batteria sa dov'è senza averlo scoperto, e punta l'HPI di là. Agganciarlo resta affare del radar. Senza centro, il punto dei due ascoltatori va alla batteria della missione
+    const bool punto = centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && punto_esm_ && t >= allerta_da_ && t < allerta_fino_);
+    // l'ordine è andato a un'altra: questa non spreca missili, salvo che sia sotto attacco o abbia un missile in volo da guidare
+    const bool a_un_altra = centro_.attivo && centro_.assegnata >= 0 && centro_.assegnata != indice;
+    const bool autodifesa = distanza_batteria(indice, p) >= 0.0 && distanza_batteria(indice, p) < centro_.autodifesa_m;
+    if (a_un_altra && !autodifesa) {
+        const bool guida = std::any_of(missili_.begin(), missili_.end(), [&](const MissileHawk& m) { return m.lanciatore >= 0 && elementi_[static_cast<std::size_t>(m.lanciatore)].batteria == indice; });
+        if (!guida && b.stato != StatoBatteria::riposo) {
+            if (b.hpi >= 0) radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
+            b.hpi = -1;
+            cambia(b, StatoBatteria::riposo);
+        }
+        if (!guida) return;
+    }
     if (scoperto || hpi_traccia || punto) b.t_ultima_traccia = t;
     const double nello_stato = t - b.t_stato;
     const double valutazione_s = in_allerta() ? std::min(valutazione_s_, allerta_valutazione_s_) : valutazione_s_;
@@ -395,6 +464,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     const std::vector<BersaglioRadar> bersagli{p};
     for (auto& r : radar_) r->passo(t, dt, bersagli, firma, terreno_, seme_);
 
+    if (centro_.attivo) aggiorna_centro(t, p);
     for (int i = 0; i < static_cast<int>(batterie_.size()); ++i) catena(i, t, p);
 
     // missili in volo: guidati finché il loro HPI illumina il Prizrak; la spoletta guarda il Prizrak

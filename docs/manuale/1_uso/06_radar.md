@@ -61,7 +61,18 @@ traccia gli servono più conferme: per esempio 2 passaggi su 3.
 
 Se la batteria perde ogni traccia per 10 secondi torna a riposo.
 
-**Più batterie.** *Nodo 21 del motore, versione 0.21.0.* Una missione può accendere anche gli altri siti del teatro: le I-HAWK di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf, belga, e il TPS-43E di Mehlingen. Ognuna ha la sua catena, i suoi radar e i suoi missili, uno alla volta per batteria: tre batterie sono tre missili insieme. **Non si passano i bersagli:** il centro di controllo non c'è ancora, quindi ognuna deve scoprirvi da sé, e i punti delle stazioni d'ascolto arrivano solo a quella della missione. Oltre i 60 km (STIMA) una batteria non vi assegna un illuminatore, e quello assegnato molla. Colpire una batteria non tocca le altre. Dei loro radar sono segnati il posto e il nome, per esempio «Wildflecken: HPI della sezione A», e nel debriefing compaiono solo i cinque che vi hanno visto più a lungo. In «Porta aperta» sono spenti (capitolo 12, §12.2).
+**Più batterie.** *Nodo 21 del motore, versione 0.21.0.* Una missione può accendere anche gli altri siti del teatro: le I-HAWK di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf, belga, e il TPS-43E di Mehlingen. Ognuna ha la sua catena, i suoi radar e i suoi missili, uno alla volta per batteria: tre batterie sono tre missili insieme. Le coordina il centro di controllo, sotto. Oltre i 60 km (STIMA) una batteria non vi assegna un illuminatore, e quello assegnato molla. Colpire una batteria non tocca le altre. Dei loro radar sono segnati il posto e il nome, per esempio «Wildflecken: HPI della sezione A», e nel debriefing compaiono solo i cinque che vi hanno visto più a lungo. In «Porta aperta» sono spenti (capitolo 12, §12.2).
+
+**Il centro di controllo.** *Nodo 25 del motore, versione 0.25.0.* Sopra le batterie c'è il centro di controllo missili di Lauda, con l'allocatore dei bersagli, bunker «Gustav» (dossier 04). Non è nel mondo e per ora non si può colpire.
+- I radar di scoperta gli riportano le tracce: **20 s dopo** sa che ci siete (stima, fra i 10 e i 30 del dossier).
+- Dà l'ordine alla batteria più vicina che può tirarvi: gli arriva **30 s dopo** (stima, fra 15 e 60), e lei punta l'HPI su di voi **anche se non vi ha scoperto da sola**. Agganciare resta affare del radar.
+- **Una batteria sola:** le altre, una volta dato l'ordine, aspettano e non sprecano missili, salvo quelle a meno di **15 km**, che si difendono da sé, e chi ha un missile in volo da guidare. Se la batteria assegnata perde gli illuminatori o vi perde oltre i 60 km, l'ordine passa alla prossima.
+- Perse tutte le tracce per **30 s**, il centro si dimentica di voi.
+- Il punto delle stazioni d'ascolto arriva al centro, che lo gira alla batteria giusta.
+
+In guerra vale *weapons free*: chi non risponde all'IFF è un bersaglio. Ritardi e autodifesa sono stime; la vista divina del replay scrive che cosa sa il centro. **Prima di lui, ciascuna batteria che vi scopre fa da sé:** nei primi 50 s possono muoversi in più di una.
+
+**Le batterie vicine restano spente in «Porta aperta».** Anche col centro, che toglie le salve inutili, il pilota di prova cade poco dopo lo sgancio, a tutte le quote provate, anche con un rientro lontano da Schweinfurt: Reiterswiesen sta a 15 km da Schweinfurt, che ha diritto all'autodifesa. Le accenderemo con missioni pensate per quello.
 
 ### 6.3.1 I missili MIM-23B
 
