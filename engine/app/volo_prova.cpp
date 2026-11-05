@@ -196,7 +196,8 @@ void VoloProva::effetti_avionica() {
     // senza dati d'aria non tiene né quota né rotta: li prende dalle stesse prese delle lancette
     if (avionica_.dati_aria_persi() && aereo_.modo_sau() != ModoSau::spento) aereo_.sau(ModoSau::spento);
     if (!sau_ok || !calc_ok) ippodromo_.attivo = false;
-    if (suolo_attivo_ && (!sau_ok || !avionica_.funziona(Avionica::relyef))) {
+    // il Relyef vuole il radioaltimetro: senza, non sa quanto è alto sul terreno
+    if (suolo_attivo_ && (!sau_ok || !avionica_.funziona(Avionica::relyef) || !avionica_.funziona(Avionica::radioaltimetro))) {
         suolo_attivo_ = suolo_cabrata_ = false;
         aereo_.sau_traiettoria_via();
     }
@@ -1171,6 +1172,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     // la difesa aerea guarda il Prizrak: posizione, velocità, assi del corpo e configurazione (torretta fuori)
     if (difesa_) difesa_->relyef(suolo_attivo_);
     if (difesa_) difesa_->radioaltimetro(avionica_.funziona(Avionica::radioaltimetro));
+    if (difesa_) difesa_->doppler(avionica_.funziona(Avionica::doppler));
+    if (difesa_) difesa_->rsbn(avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN);
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio());
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
@@ -1873,6 +1876,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.rollio_deg = a.rollio;
     s.kpp_becc_deg = avionica_.kpp_beccheggio(a.becc);
     s.kpp_rollio_deg = avionica_.kpp_rollio(a.rollio);
+    s.bussola_deg = std::fmod(avionica_.bussola_letta(a.prua) + 360.0, 360.0);
     s.nz = avionica_.g_letti(aereo_.nz());
     s.alfa_deg = aereo_.alfa();
     // i due motori hanno lo stesso comando: stessi giri; temperatura dei gas STIMA dai giri e dal postbruciatore

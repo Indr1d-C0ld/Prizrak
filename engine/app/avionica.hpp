@@ -12,9 +12,9 @@
 namespace prizrak {
 
 struct DatiAvionica {
-    enum { N = 15 };
+    enum { N = 19 };
     double p_colpo = 0.2;              // ogni colpo di scheggia ha questa probabilità di prendere anche un apparato
-    std::array<double, N> pesi{0.08, 0.08, 0.10, 0.10, 0.05, 0.07, 0.08, 0.07, 0.07, 0.07, 0.07, 0.05, 0.05, 0.04, 0.02};
+    std::array<double, N> pesi{0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.04, 0.04, 0.03, 0.02, 0.01};
     double batteria_s = 1200.0;
     double giri_generatore = 0.10;     // sotto, il generatore non regge
     double deriva_m_s = 3.0;           // l'inerziale a tratti: quanto si allontana da dove crede di essere
@@ -23,14 +23,17 @@ struct DatiAvionica {
     double correzione_max_m = 10000.0; // FIX: più di tanto, il calcolatore la rifiuta
     double strumento_tau_s = 15.0;     // pitot o statica mezzi ostruiti
     double giroscopio_deriva = 0.3;    // gradi al secondo, il KPP a tratti
+    double bussola_deriva = 0.5;       // gradi al secondo, la bussola a tratti
+    double deriva_doppler_m_s = 1.0, deriva_sana_m_s = 0.5, deriva_stimata_m_s = 5.0;
+    double rsbn_portata_m = 350000.0, rsbn_errore_gradi = 0.25, rsbn_errore_m = 200.0, ark_portata_m = 300000.0, ark_errore_gradi = 1.75, ark_angolo_min_gradi = 30.0;
     static DatiAvionica carica(const std::string& percorso);   // la sezione [avionica]; se manca, questi valori
 };
 
 class Avionica {
 public:
-    // Dopo lo SPO-15 quelli che non hanno bisogno dei bus e non hanno interruttore: gli strumenti a lancette e chi li alimenta
-    enum Apparato : std::uint8_t { gen1, gen2, inerziale, calcolatore, radioaltimetro, relyef, sau, hud, mfd_sinistro, mfd_destro, spo15, pitot, statica, giroscopio, accelerometro };
-    static constexpr int N_INTERRUTTORI = spo15 + 1;
+    // Dopo il Doppler quelli che non hanno bisogno dei bus e non hanno interruttore: gli strumenti a lancette e chi li alimenta
+    enum Apparato : std::uint8_t { gen1, gen2, inerziale, calcolatore, radioaltimetro, relyef, sau, hud, mfd_sinistro, mfd_destro, spo15, rsbn, ark, doppler, pitot, statica, giroscopio, accelerometro, bussola };
+    static constexpr int N_INTERRUTTORI = doppler + 1;
     static constexpr int N = DatiAvionica::N;
     enum class Stato : std::uint8_t { sano, a_tratti, spento };
 
@@ -57,7 +60,10 @@ public:
     double errore_nav_x() const { return ex_; }
     double errore_nav_y() const { return ey_; }
     double errore_nav_m() const;
-    bool nav_persa() const { return !funziona(inerziale); }
+    // a stima: senza inerziale si va avanti con Doppler e bussola, e si sbaglia di più. Senza neanche quelli, non si sa dove si è
+    bool nav_a_stima() const { return !funziona(inerziale) && funziona(doppler) && stato_[bussola] != Stato::spento; }
+    bool nav_persa() const { return !funziona(inerziale) && !nav_a_stima(); }
+    const DatiAvionica& dati() const { return d_; }
     void correggi(double ex, double ey) { ex_ = ex, ey_ = ey; }   // un punto noto: la deriva riparte da qui
     double correzione_max_m() const { return d_.correzione_max_m; }
     // Quel che leggono gli strumenti: da sani il vero, esatto. Pitot e presa statica ostruiti ritardano o si bloccano, e così l'HUD, che ha le stesse prese
@@ -68,6 +74,7 @@ public:
     double kpp_beccheggio(double vero) const { return stato_[giroscopio] == Stato::sano ? vero : becc_; }
     double kpp_rollio(double vero) const { return stato_[giroscopio] == Stato::sano ? vero : roll_; }
     double g_letti(double veri) const { return stato_[accelerometro] == Stato::sano ? veri : g_; }
+    double bussola_letta(double vera) const { return stato_[bussola] == Stato::sano ? vera : prua_; }
     bool dati_aria_persi() const { return stato_[pitot] == Stato::spento || stato_[statica] == Stato::spento; }
 
     std::string ekran() const;         // la riga più grave; vuota se è tutto a posto
@@ -93,7 +100,7 @@ private:
     }();
     std::array<bool, 2> vivo_{true, true};
     double batteria_s_ = 1200.0, senza_s_ = 0.0, ex_ = 0.0, ey_ = 0.0;
-    double v_ = 0.0, h_ = 0.0, vz_ = 0.0, becc_ = 0.0, roll_ = 0.0, g_ = 1.0, gira_ = 0.0;
+    double v_ = 0.0, h_ = 0.0, vz_ = 0.0, becc_ = 0.0, roll_ = 0.0, g_ = 1.0, gira_ = 0.0, prua_ = 0.0, gira_bussola_ = 0.0;
     bool allineamento_perso_ = false;
     bool toccata_ = false;
     std::vector<std::string> messaggi_;

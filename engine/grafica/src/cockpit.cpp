@@ -741,7 +741,7 @@ void pannello_riserva(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     scritta(p, x + 84, y + 64, "V");
     scritta(p, x + 126, y + 64, "H");
     orologio(p, x + 40, y + 110, 20, s.ore, s.minuti);
-    bussola(p, x + 82, y + 98, s.prua_deg);
+    bussola(p, x + 82, y + 98, s.bussola_deg);
     scritta(p, x + 112, y + 126, "BUSSOLA");
 }
 

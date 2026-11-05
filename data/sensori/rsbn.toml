@@ -1,0 +1,11 @@
+# L'interrogatore RSBN: per avere la distanza dal faro l'aereo trasmette (dossier 02 §6.1). Stesso formato del Relyef. Banda, potenza e antenna: STIMA. Trasmette solo se il pilota sceglie la fonte RSBN.
+
+nome = "RSBN"
+f_ghz = 0.8                 # STIMA
+potenza_w = 300.0           # STIMA
+guadagno_dbi = 3.0          # STIMA: quasi omnidirezionale
+lobo_mezzo_deg = 90.0       # STIMA
+asse_giu_deg = 0.0
+lobi_laterali_db = -5.0     # STIMA
+dietro_db = -5.0            # STIMA
+perdite_db = 3.0

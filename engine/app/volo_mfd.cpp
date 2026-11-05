@@ -122,6 +122,9 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                 break;
             case NAV:
                 if (tasto == 5) fix_navigazione();
+                if (tasto == 6) nav_radio_ = !nav_radio_;
+                if (nav_radio_ && tasto == 7) faro_scelto_ = fari_().empty() ? 0 : (faro_scelto_ + 1) % static_cast<int>(fari_().size());
+                if (nav_radio_ && tasto == 8) fonte_fix_ = (fonte_fix_ + 1) % N_FONTI;
                 if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
                 break;
             case PIAN:
@@ -208,6 +211,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                 if (tasto == 0) avi_scelto_ = (avi_scelto_ + Avionica::N_INTERRUTTORI - 1) % Avionica::N_INTERRUTTORI;
                 if (tasto == 1) avi_scelto_ = (avi_scelto_ + 1) % Avionica::N_INTERRUTTORI;
                 if (tasto == 2) avionica_.interruttore(static_cast<Avionica::Apparato>(avi_scelto_));
+                if (tasto == 3) avi_lancette_ = !avi_lancette_;
                 break;
             }
             if (tasto == 0 || tasto == 1) sistemi_.interruttore_motore(tasto, aereo_);
@@ -392,7 +396,10 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                                           "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI", pagina_[0] == SAU ? "RELYEF, CHE EMETTE: SEGUE IL SUOLO, O IL DIRETTORE A SAU SPENTO; GIRA FRA MORBIDA, DURA, SPENTO" : "AUTOPILOTA SAU: ROTTA, CERCHIO, QUOTA"};
         const bool circ = cerchio_o_ippodromo();
         if (tasto >= 0 && tasto < 5) cosa = PAGINE_S[tasto];
-        else if (pagina_[0] == NAV && tasto == 5) cosa = "DICE AL CALCOLATORE DOVE SEI: TORRETTA SU UNA VOCE DELLA LISTA, O SOPRA IL PROSSIMO PUNTO";
+        else if (pagina_[0] == NAV && tasto == 5) cosa = "DICE AL CALCOLATORE DOVE SEI, DALLA FONTE SCELTA: A VISTA, RSBN O ARK";
+        else if (pagina_[0] == NAV && tasto == 6) cosa = nav_radio_ ? "TORNA ALLA ROTTA" : "LE RADIO DI NAVIGAZIONE: FARI, RSBN E ARK";
+        else if (pagina_[0] == NAV && nav_radio_ && tasto == 7) cosa = "IL FARO DOPO, DAL PIÙ VICINO";
+        else if (pagina_[0] == NAV && nav_radio_ && tasto == 8) cosa = "DA DOVE VIENE IL FIX: A VISTA; RSBN, CHE TRASMETTE; ARK, SERVONO DUE FARI";
         else if (carta_sposta_) cosa = tasto == 9 ? "FINE DELLO SPOSTAMENTO: LA CARTA RESTA DOV'È" : "SPOSTA LA CARTA DI UN QUARTO";
         else if (pagina_[0] == CART) {
             if (tasto == 5) cosa = "MOSTRA O NASCONDE LE PORTATE DEI RADAR";
@@ -446,6 +453,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 7) cosa = stat_avionica_ ? "TORNA ALLA CELLULA E AI MOTORI" : "PASSA A CORRENTE E APPARATI";
                 else if (stat_avionica_ && tasto <= 1) cosa = "SPOSTA IL CURSORE FRA GLI APPARATI";
                 else if (stat_avionica_ && tasto == 2) cosa = "SPEGNE O RIACCENDE L'APPARATO COL CURSORE";
+                else if (stat_avionica_ && tasto == 3) cosa = avi_lancette_ ? "TORNA AGLI APPARATI" : "PITOT, PRESA STATICA, GIROSCOPIO, ACCELEROMETRO, BUSSOLA";
                 else if (tasto == 4) cosa = "CHIUDE I SERBATOI CHE PERDONO: SMETTONO, E QUEL CHE RESTA DENTRO NON SI USA PIÙ";
                 else if (tasto == 5) cosa = "TORNA ALLA PAGINA TV";
                 break;
@@ -553,7 +561,15 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[9] = {"FIN", 2, "FINE"};
             return e;
         }
-        if (pagina_[0] == NAV) e[5] = {"FIX", 1, "CORREGGE LA POSIZIONE"};
+        if (pagina_[0] == NAV) {
+            static const char* FONTI[N_FONTI] = {"VISTA", "RSBN", "ARK"};
+            e[5] = {"FIX", 1, "CORREGGE LA POSIZIONE"};
+            e[6] = nav_radio_ ? EtichettaMfd{"NAV", 1, "NAVIGAZIONE"} : EtichettaMfd{"RAD", 1, "RADIO"};
+            if (nav_radio_) {
+                e[7] = {"FARO", 1, ""};
+                e[8] = {FONTI[fonte_fix_], fonte_fix_ == FIX_RSBN ? 2 : 1, "FONTE DEL FIX"};
+            }
+        }
         if (pagina_[0] == CART) {
             e[5] = {"MIN", carta_minacce_ ? 2 : 1, ""};
             e[6] = carta_off_[0] != 0.0 || carta_off_[1] != 0.0 ? EtichettaMfd{"CEN", 2, "CENTRA"} : EtichettaMfd{"SPO", 1, "SPOSTA"};
@@ -627,7 +643,8 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
                 e[0] = {"PREC", 1, ""};
                 e[1] = {"SUCC", 1, ""};
                 e[2] = {"INT", avionica_.inserito(static_cast<Avionica::Apparato>(avi_scelto_)) ? 1 : 2, "INTERRUTTORE"};
-                e[3] = e[4] = {};
+                e[3] = avi_lancette_ ? EtichettaMfd{"APP", 1, "APPARATI"} : EtichettaMfd{"LAN", 1, "LANCETTE"};
+                e[4] = {};
             }
             e[7] = stat_avionica_ ? EtichettaMfd{"CEL", 1, "CELLULA"} : EtichettaMfd{"AVI", avionica_.attenzione() || avionica_.grave() ? 2 : 1, "AVIONICA"};
             break;
@@ -772,7 +789,44 @@ void VoloProva::pagina_reg() {
     if (segni_.empty()) scrivi(4, 31, nastro_acceso_ ? "NESSUN SEGNO" : "FERMO", 4);
 }
 
+void VoloProva::pagina_radio() {
+    // il faro scelto: l'ago dell'ARK e, se è in vista, azimut e distanza dell'RSBN. Non chiedono niente all'inerziale: si possono confrontare con la carta
+    Tela& t = pagina_tela_;
+    const int C = blocco::HUD;
+    auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) {
+        fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al);
+    };
+    t.riempi(static_cast<std::uint8_t>(C));
+    static const char* FONTI[N_FONTI] = {"A VISTA", "RSBN", "ARK"};
+    scrivi(4, 3, std::string("FONTE FIX ") + FONTI[fonte_fix_], 6);
+    const auto fari = fari_();
+    if (fari.empty()) {
+        scrivi(64, 40, "NESSUN FARO", 6, Allinea::centro);
+        return;
+    }
+    const int chi = fari[static_cast<std::size_t>(std::min<int>(faro_scelto_, static_cast<int>(fari.size()) - 1))];
+    const Luogo& f = luoghi_->tutti()[static_cast<std::size_t>(chi)];
+    const auto& st = aereo_.stato();
+    scrivi(4, 15, "FARO " + f.nome, 7);
+    t.linea_orizzontale(4, 123, 25, static_cast<std::uint8_t>(C + 3));
+    if (const auto r = ark_rilevamento(chi)) scrivi(4, 29, "ARK  " + numero(std::fmod(*r + 180.0, 360.0), 0), 6);
+    else scrivi(4, 29, avionica_.funziona(Avionica::ark) ? "ARK  NON SI SENTE" : "ARK  MUTO", 3);
+    if (rsbn_riceve(chi)) {
+        scrivi(4, 41, "RSBN " + numero(std::fmod(std::atan2(f.x - st.x, f.y - st.y) / G + 360.0, 360.0), 0), 6);
+        scrivi(124, 41, numero(std::hypot(f.x - st.x, f.y - st.y) / 1000.0, 0) + " KM", 6, Allinea::destra);
+    } else {
+        scrivi(4, 41, avionica_.funziona(Avionica::rsbn) ? "RSBN NON IN VISTA" : "RSBN MUTO", 3);
+    }
+    if (avionica_.nav_a_stima()) scrivi(4, 53, "NAV A STIMA", 7);
+    else if (avionica_.nav_persa()) scrivi(4, 53, "NAV PERSA", 7);
+    scrivi(4, 65, "FARI " + std::to_string(fari.size()), 4);
+}
+
 void VoloProva::pagina_nav(const Posa& a) {
+    if (nav_radio_) {
+        pagina_radio();
+        return;
+    }
     Tela& t = pagina_tela_;
     const int C = blocco::HUD;
     auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) {
@@ -1278,14 +1332,25 @@ void VoloProva::pagina_avionica() {
         const char* nome;
         Avionica::Apparato a;
     };
-    // gli interruttori, poi le lancette, che non ne hanno
-    static constexpr Voce VOCI[] = {{"GEN1", Avionica::gen1}, {"GEN2", Avionica::gen2}, {"INS", Avionica::inerziale}, {"CALC", Avionica::calcolatore}, {"RALT", Avionica::radioaltimetro}, {"RELY", Avionica::relyef}, {"SAU", Avionica::sau}, {"HUD", Avionica::hud}, {"MFDS", Avionica::mfd_sinistro}, {"MFDD", Avionica::mfd_destro}, {"SPO", Avionica::spo15}, {"PIT", Avionica::pitot}, {"STAT", Avionica::statica}, {"GIR", Avionica::giroscopio}, {"ACC", Avionica::accelerometro}};
+    // gli interruttori; le lancette, che non ne hanno, stanno sulla loro pagina
+    static constexpr Voce APPARATI[] = {{"GEN1", Avionica::gen1}, {"GEN2", Avionica::gen2}, {"INS", Avionica::inerziale}, {"CALC", Avionica::calcolatore}, {"RALT", Avionica::radioaltimetro}, {"RELY", Avionica::relyef}, {"SAU", Avionica::sau}, {"HUD", Avionica::hud}, {"MFDS", Avionica::mfd_sinistro}, {"MFDD", Avionica::mfd_destro}, {"SPO", Avionica::spo15}, {"RSBN", Avionica::rsbn}, {"ARK", Avionica::ark}, {"DOPP", Avionica::doppler}};
+    static constexpr Voce LANCETTE[] = {{"PITOT", Avionica::pitot}, {"STATICA", Avionica::statica}, {"GIROSCOPIO", Avionica::giroscopio}, {"ACCELEROM", Avionica::accelerometro}, {"BUSSOLA", Avionica::bussola}};
     scrivi(3, 3, "BUS", 6);
     scrivi(61, 3, avionica_.bus() ? "OK" : avionica_.su_batteria() ? numero(avionica_.batteria_s() / 60.0, 0) + " MIN" : "OFF", avionica_.bus() ? 5 : 7, Allinea::destra);
     if (avionica_.errore_nav_m() > 0.0) scrivi(125, 3, "ERR " + numero(avionica_.errore_nav_m() / 1000.0, 1), 7, Allinea::destra);
     t.linea_orizzontale(3, 125, 12, static_cast<std::uint8_t>(C + 3));
+    if (avi_lancette_) {
+        int y = 15;
+        for (const Voce& v : LANCETTE) {
+            const bool male = parola(v.a) != "OK";
+            scrivi(3, y, v.nome, male ? 6 : 4);
+            scrivi(125, y, parola(v.a), male ? 7 : 3, Allinea::destra);
+            y += 10;
+        }
+        return;
+    }
     int k = 0;
-    for (const Voce& v : VOCI) {
+    for (const Voce& v : APPARATI) {
         const int xs = k % 2 == 0 ? 3 : 66, yv = 14 + (k / 2) * 9;
         const bool male = parola(v.a) != "OK";
         if (k == avi_scelto_) t.rettangolo_pieno(xs - 1, yv - 1, 61, 9, static_cast<std::uint8_t>(C + 2));

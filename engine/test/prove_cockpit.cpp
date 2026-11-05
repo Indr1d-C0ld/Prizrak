@@ -28,6 +28,7 @@ StrumentiVolo strumenti_tavole(bool notte = false) {
     s.rollio_deg = 10;
     s.kpp_becc_deg = -2;
     s.kpp_rollio_deg = 10;
+    s.bussola_deg = 247;
     s.nz = 1.0;
     s.giri[0] = 86;
     s.giri[1] = 87;
@@ -202,7 +203,7 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
         {"temperatura", "basso", [](StrumentiVolo& s) { s.temperatura_gas[0] = 450; }, {228, 270, 62, 62}},
         {"carrello", "basso", [](StrumentiVolo& s) { s.carrello_giu = true; }, {6, 338, 148, 48}},
         {"orologio", "basso", [](StrumentiVolo& s) { s.ore = 9; s.minuti = 5; }, {497, 329, 47, 47}},
-        {"bussola", "basso", [](StrumentiVolo& s) { s.prua_deg = 92; }, {561, 339, 62, 24}},
+        {"bussola", "basso", [](StrumentiVolo& s) { s.bussola_deg = 92; }, {561, 339, 62, 24}},
         {"baie", "basso", [](StrumentiVolo& s) { s.baie_modo = 1; }, {110, 272, 44, 46}},
         {"manette", "console_s", [](StrumentiVolo& s) { s.manetta[0] = 0.2; }, {40, 140, 150, 300}},
         {"postbruciatore", "console_s", [](StrumentiVolo& s) { s.postbruciatore[1] = true; }, {40, 140, 150, 300}},

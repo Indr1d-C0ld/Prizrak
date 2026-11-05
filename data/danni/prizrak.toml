@@ -50,13 +50,25 @@ riaccensione_quota_max = 10000.0
 # L'avionica come sistema (nodo 29): dossier 16 §4.2, sani → a tratti → spenti. Tutto STIMA [B]: non ci sono dati aperti. app/avionica.cpp.
 [avionica]
 p_colpo = 0.2            # ogni colpo di scheggia può prendere anche un apparato
-# pesi: generatore 1, generatore 2, inerziale, calcolatore, radioaltimetro, Relyef, SAU, HUD, MFD sinistro, MFD destro, SPO-15, pitot, presa statica, giroscopio del KPP, accelerometro
-pesi = [0.08, 0.08, 0.10, 0.10, 0.05, 0.07, 0.08, 0.07, 0.07, 0.07, 0.07, 0.05, 0.05, 0.04, 0.02]
+# pesi: generatore 1, generatore 2, inerziale, calcolatore, radioaltimetro, Relyef, SAU, HUD, MFD sinistro, MFD destro, SPO-15, RSBN, ARK, Doppler, pitot, presa statica, giroscopio del KPP, accelerometro, bussola
+pesi = [0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.04, 0.04, 0.03, 0.02, 0.01]
 batteria_min = 20.0      # senza generatori: strumenti di riserva e comandi. Poi le superfici stanno ferme
 giri_generatore = 0.10   # n2 è la frazione del massimale: in crociera a 850 km/h sta a 0,25. Sotto, il generatore non regge; un motore spento non dà corrente
-deriva_m_s = 3.0         # l'inerziale a tratti sbaglia di 180 m al minuto. La deriva vera non si trova (dossier 02 §6.1, lacuna)
+# Di quanto sbaglia la posizione, in m/s. La deriva vera non si trova (dossier 02 §6.1, lacuna): tutto STIMA
+deriva_m_s = 3.0         # inerziale a tratti, o senza allineamento, senza Doppler: 180 m al minuto
+deriva_doppler_m_s = 1.0 # lo stesso, col Doppler che lo aiuta
+deriva_sana_m_s = 0.5    # inerziale sano senza Doppler: circa 1 miglio all'ora. Col Doppler, zero: il gioco non conta quel poco
+deriva_stimata_m_s = 5.0 # inerziale fuori uso, a stima con Doppler e bussola
 spento_tratti = 0.3      # a tratti: la frazione di tempo in cui l'apparato non risponde
 allineamento_s = 5.0     # tanto senza corrente, e l'inerziale perde l'allineamento
 correzione_max_km = 10.0 # FIX: una correzione più grande il calcolatore la rifiuta
 strumento_tau_s = 15.0   # pitot o presa statica mezzi ostruiti: l'ago arriva con questo ritardo
 giroscopio_deriva_gradi_s = 0.3   # il giroscopio del KPP a tratti: l'orizzonte se ne va, fino a 30°
+bussola_deriva_gradi_s = 0.5   # la bussola a tratti se ne va, fino a 30°
+# Le radio di navigazione: ARK-19, 200–300 km su un faro da 500 W, errore 1,5–2° (dossier 02 §6.1 [M]). RSBN: linea di vista, valori non trovati: STIMA
+rsbn_portata_km = 350.0
+rsbn_errore_gradi = 0.25
+rsbn_errore_m = 200.0
+ark_portata_km = 300.0
+ark_errore_gradi = 1.75
+ark_angolo_min_gradi = 30.0   # due rilevamenti troppo paralleli non danno un punto

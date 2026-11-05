@@ -177,6 +177,13 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Radio, Doppler e bussola (nodo 31, 0.31.0)
+
+- **Radio** (`fari_`, `rsbn_riceve`, `ark_rilevamento`, `pagina_radio`, `fonte_fix_`): fari sugli aeroporti del Patto, che tacciono se cade la torre. ARK passivo, 300 km; RSBN a linea di vista e trasmette (`data/sensori/rsbn.toml`) solo come fonte scelta. Dati del dossier 02 §6.1, il resto STIMA.
+- **Doppler** (`doppler`, `data/sensori/doppler.toml`): acceso e sentibile; `nav_a_stima` quando l'inerziale è fuori. Il volo del pilota non cambia.
+- **Bussola** e **Relyef**: `bussola_letta`, `bussola_deg`; senza radioaltimetro il Relyef non si accende e si spegne.
+- **Non ancora:** elenco vero dei fari del 1986, frequenze; provato solo con le prove automatiche.
+
 ### FIX, interruttori e lancette (nodo 30, 0.30.0)
 
 - **FIX** (`fix_navigazione`, tasto 5 di NAV): torretta su una voce della lista, o sorvolo del prossimo punto. `Avionica::correggi`; oltre `correzione_max_km` si rifiuta. La deriva riparte da lì.

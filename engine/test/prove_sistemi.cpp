@@ -610,9 +610,13 @@ TEST_CASE("avionica: l'inerziale a tratti sposta la carta e la rotta; spento tog
     v.avionica_prova().colpisci(Avionica::inerziale);
     passi(v, 60 * 60);
     const double err = v.avionica().errore_nav_m();
-    CHECK(err == doctest::Approx(180.0).epsilon(0.02));   // 3 m/s per un minuto
+    CHECK(err == doctest::Approx(60.0).epsilon(0.02));   // col Doppler, 1 m/s per un minuto
     CHECK_FALSE(v.avionica().nav_persa());
     v.avionica_prova().colpisci(Avionica::inerziale);
+    passi(v, 2);
+    CHECK_FALSE(v.avionica().nav_persa());   // a stima, con Doppler e bussola
+    CHECK(v.avionica().nav_a_stima());
+    v.avionica_prova().interruttore(Avionica::doppler);
     passi(v, 2);
     CHECK(v.avionica().nav_persa());
     // i disegni reggono qualunque stato
@@ -646,7 +650,7 @@ TEST_CASE("FIX: il sorvolo corregge quanto dice il punto, con la torretta sulla 
     VoloProva v(DATI);
     v.imposta_rotta({{"1", 0.0, 0.0, 100.0, 1}}, 500.0);
     v.avionica_prova().colpisci(Avionica::inerziale);
-    passi(v, 60 * 60);
+    passi(v, 3 * 60 * 60);
     REQUIRE(v.avionica().errore_nav_m() > 100.0);
     // il prossimo punto è lontano: troppi chilometri, e la posizione non cambia
     const double prima = v.avionica().errore_nav_m();
@@ -659,8 +663,10 @@ TEST_CASE("FIX: il sorvolo corregge quanto dice il punto, con la torretta sulla 
     CHECK(v.avionica().errore_nav_m() == doctest::Approx(40.0).epsilon(0.05));
     passi(v, 60);
     CHECK(v.avionica().errore_nav_m() != doctest::Approx(40.0).epsilon(0.001));
-    // inerziale muto: niente
+    // inerziale muto e niente stima: niente
     v.avionica_prova().colpisci(Avionica::inerziale);
+    v.avionica_prova().interruttore(Avionica::doppler);
+    passi(v, 2);
     const double fermo = v.avionica().errore_nav_m();
     v.prova_fix();
     CHECK(v.avionica().errore_nav_m() == doctest::Approx(fermo));
@@ -677,7 +683,10 @@ TEST_CASE("interruttori: dalla pagina AVI si spegne e si riaccende; l'inerziale 
     a.interruttore(Avionica::pitot);   // le lancette non hanno interruttore
     CHECK(a.inserito(Avionica::pitot));
     a.interruttore(Avionica::inerziale);
+    CHECK(a.nav_a_stima());
+    a.interruttore(Avionica::doppler);
     CHECK(a.nav_persa());
+    a.interruttore(Avionica::doppler);
     a.interruttore(Avionica::inerziale);
     CHECK_FALSE(a.nav_persa());
     CHECK(a.allineamento_perso());
@@ -771,4 +780,92 @@ TEST_CASE("lancette: il pitot fermo blocca la velocità e il SAU, la statica la 
     }
     passi(o, 2);
     o.disegna(tela, 1.0, {});
+}
+
+TEST_CASE("radio: RSBN a vista dal faro, ARK sente da lontano; il FIX corregge di poco, e dove non si sente è rifiutato") {
+    VoloProva v(DATI);
+    auto fari = v.fari();
+    REQUIRE(fari.size() >= 2);
+    const auto& cat = v.luoghi().tutti();
+    for (const int q : fari) CHECK(cat[static_cast<std::size_t>(q)].fazione == "patto");
+    // lontano e basso, dietro le colline: l'RSBN non si vede. Portato in alto sopra il faro, sì
+    const Luogo& f = cat[static_cast<std::size_t>(fari.front())];
+    v.imposta_partenza(50.9, 11.5, 8000.0, 90.0);
+    fari = v.fari();
+    const int vicino = fari.front();
+    CHECK(v.rsbn_riceve(vicino));
+    REQUIRE(v.ark_rilevamento(vicino));
+    // l'errore c'è e il FIX lo toglie quasi tutto: RSBN
+    v.avionica_prova().colpisci(Avionica::inerziale);
+    v.avionica_prova().interruttore(Avionica::doppler);
+    passi(v, 60 * 60);
+    REQUIRE(v.avionica().errore_nav_m() > 150.0);
+    v.prova_fonte_fix(1);
+    v.prova_fix();
+    CHECK(v.avionica().errore_nav_m() < 1500.0);
+    CHECK(v.avionica().errore_nav_m() > 0.0);
+    // ARK: due fari incrociati
+    passi(v, 60 * 60);
+    const double prima = v.avionica().errore_nav_m();
+    v.prova_fonte_fix(2);
+    v.prova_fix();
+    CHECK(v.avionica().errore_nav_m() != doctest::Approx(prima));
+    // muti
+    v.avionica_prova().colpisci(Avionica::ark);
+    v.avionica_prova().colpisci(Avionica::ark);
+    passi(v, 2);
+    const double dopo = v.avionica().errore_nav_m();
+    v.prova_fix();
+    CHECK(v.avionica().errore_nav_m() == doctest::Approx(dopo));
+    // a ovest, basso: l'RSBN non vede niente
+    VoloProva o(DATI);
+    o.imposta_partenza(50.0, 8.0, 150.0, 90.0);
+    const auto fo = o.fari();
+    REQUIRE_FALSE(fo.empty());
+    CHECK_FALSE(o.rsbn_riceve(fo.front()));
+    (void)f;
+}
+
+TEST_CASE("Doppler, bussola e Relyef: Doppler spento, un inerziale sano deriva poco; la bussola si ferma; senza radioaltimetro niente suolo") {
+    VoloProva v(DATI);
+    passi(v, 60);
+    CHECK(v.avionica().errore_nav_m() == doctest::Approx(0.0));   // sano col Doppler
+    v.avionica_prova().interruttore(Avionica::doppler);
+    passi(v, 60 * 60);
+    CHECK(v.avionica().errore_nav_m() == doctest::Approx(30.0).epsilon(0.03));
+    // la bussola: sana il vero; fuori uso resta ferma, e l'aereo vira lo stesso
+    VoloProva b(DATI);
+    passi(b, 2);
+    CHECK(b.strumenti().bussola_deg == doctest::Approx(std::fmod(b.strumenti().prua_deg + 360.0, 360.0)).epsilon(0.02));
+    b.avionica_prova().colpisci(Avionica::bussola);
+    b.avionica_prova().colpisci(Avionica::bussola);
+    passi(b, 2);
+    const double ferma = b.strumenti().bussola_deg;
+    ComandiBanco virata;
+    virata.volo.cloche_analogica = true;
+    virata.volo.cloche_x = 0.5;
+    for (int i = 0; i < 15 * 60; ++i) b.passo(virata, 1.0 / 60.0);
+    CHECK(b.strumenti().bussola_deg == doctest::Approx(ferma));
+    CHECK(std::abs(std::remainder(b.strumenti().prua_deg - ferma, 360.0)) > 2.0);
+    // Inerziale fuori e bussola fuori, senza stima
+    b.avionica_prova().colpisci(Avionica::inerziale);
+    b.avionica_prova().colpisci(Avionica::inerziale);
+    passi(b, 2);
+    CHECK(b.avionica().nav_persa());
+    // il radioaltimetro muto toglie il Relyef e non lo lascia riaccendere
+    VoloProva r(DATI);
+    r.comando_suolo();
+    passi(r, 2);
+    REQUIRE(r.segue_suolo());
+    r.avionica_prova().interruttore(Avionica::radioaltimetro);
+    passi(r, 2);
+    CHECK_FALSE(r.segue_suolo());
+    r.comando_suolo();
+    passi(r, 2);
+    CHECK_FALSE(r.segue_suolo());
+    r.avionica_prova().interruttore(Avionica::radioaltimetro);
+    passi(r, 2);
+    r.comando_suolo();
+    passi(r, 2);
+    CHECK(r.segue_suolo());
 }

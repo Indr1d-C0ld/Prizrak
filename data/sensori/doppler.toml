@@ -1,0 +1,11 @@
+# Il Doppler di navigazione del Prizrak, sul modello del DISS-7 (dossier 02 §6.1): velocità al suolo e deriva, e anche lui emette (§3.7). Stesso formato del Relyef. Banda, potenza e antenna: STIMA.
+
+nome = "Doppler"
+f_ghz = 13.3                # STIMA
+potenza_w = 2.0             # STIMA
+guadagno_dbi = 25.0         # STIMA: quattro fasci stretti verso il basso
+lobo_mezzo_deg = 30.0       # STIMA
+asse_giu_deg = 70.0         # STIMA: in avanti e in giù
+lobi_laterali_db = -25.0    # STIMA
+dietro_db = -40.0           # STIMA
+perdite_db = 3.0

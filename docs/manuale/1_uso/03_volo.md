@@ -200,7 +200,7 @@ La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. In cima, B
 |---|---|---|
 | GEN1, GEN2 | generatori, uno per motore | uno basta. Un motore spento non dà corrente |
 | BUS | la corrente | senza generatori si va a batteria, per 20 minuti |
-| INS | inerziale | a tratti **sbaglia** di 180 m al minuto; fuori uso, «NAV PERSA» |
+| INS | inerziale | a tratti **sbaglia** di 60 m al minuto col Doppler, 180 senza; fuori uso si va a stima, con 300 m al minuto; senza Doppler o bussola, «NAV PERSA» |
 | CALC | calcolatore | indice di sgancio, consenso, SAU in rotta, asservimento alla lista. La bomba cade lo stesso, a occhio |
 | RALT | radioaltimetro | l'ago RV sta a zero |
 | RELY | Relyef | il volo sul suolo |
@@ -208,32 +208,38 @@ La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. In cima, B
 | HUD | collimatore | il vetro resta vuoto |
 | MFDS, MFDD | i due MFD | schermo nero, scritte e tasti compresi |
 | SPO | SPO-15 | l'avvisatore radar: nessun avviso |
-| PIT | pitot | velocità e Mach, sulle lancette e sull'HUD |
-| STAT | presa statica | quota e variometro, sulle lancette e sull'HUD |
-| GIR | giroscopio del KPP | l'orizzonte a lancette. Quello dell'HUD viene dall'inerziale |
-| ACC | accelerometro | i G letti |
+| RSBN | radio, azimut e distanza | il FIX da RSBN |
+| ARK | radiogoniometro | l'ago sul faro e il FIX da ARK |
+| DOPP | Doppler | aiuta l'inerziale, ed emette |
 
 **A batteria** tacciono tutti gli apparati, anche gli MFD: restano gli strumenti di riserva, l'Ekran e le spie. Il laser si spegne. Dopo 5 secondi senza corrente l'inerziale perde l'allineamento e comincia a sbagliare, e continua anche quando la corrente torna. **Finita la batteria** l'aereo, che è a comandi elettrici, non risponde più alla cloche.
 
 **L'errore dell'inerziale.** Carta CART, pagina NAV, `F3`, punti di rotta sull'HUD e SAU in rotta usano la posizione che l'inerziale crede vera. Con 2 km di errore, il SAU ti porta 2 km a lato del punto e il computer lo dà per passato. Puoi accorgertene guardando fuori, o dalla cifra ERR sulla pagina AVI: nella realtà il pilota non l'avrebbe, è un aiuto del gioco.
 
-**FIX: riallineare su un punto noto.** *Nodo 30, versione 0.30.0.* Il tasto **FIX** sulla pagina NAV dice al calcolatore dove sei (dossier 02 §6.6). Vale in due modi:
+**FIX: riallineare su un punto noto.** *Nodo 30, versione 0.30.0.* Il tasto **FIX** sulla pagina NAV dice al calcolatore dove sei (dossier 02 §6.6). Con la fonte **A VISTA**, quella di partenza, vale in due modi:
 - **Con la torretta:** torretta su un punto, e una voce scelta nella lista BERS. Il calcolatore conosce la geometria, quindi l'errore che resta è quello della lista, secondo la sua confidenza. Se inquadri la cosa sbagliata, sbaglia anche la posizione.
 - **Col sorvolo:** senza voce scelta, FIX prende il prossimo punto della rotta. Premilo quando gli sei sopra: vale quanto il tuo occhio, e se premi 3 km prima la posizione è sbagliata di 3 km.
 
-Una correzione oltre i 10 km viene rifiutata (stima). FIX corregge la posizione, non guarisce la piattaforma: un inerziale che deriva riprende subito a derivare. Non funziona con inerziale o calcolatore muti. Mancano le radio di navigazione a terra, RSBN e ARK.
+Una correzione oltre i 10 km viene rifiutata (stima). FIX corregge la posizione, non guarisce la piattaforma: un inerziale che deriva riprende subito a derivare. Non funziona a navigazione persa o col calcolatore muto.
+
+**Le radio di navigazione.** *Nodo 31, versione 0.31.0.* Il tasto **RAD** sulla pagina NAV apre le radio. **FARO** passa al faro dopo, dal più vicino, e il tasto accanto sceglie la fonte del FIX: A VISTA, RSBN o ARK. I fari sono i 7 aeroporti nostri del catalogo, tutti in RDT: che abbiano tutti un RSBN e un radiofaro è una stima. Se la loro torre di controllo cade, il faro tace. Queste radio non chiedono niente all'inerziale, quindi puoi confrontarle con la carta per capire se ti sta mentendo.
+- **ARK-19:** è passivo. Sente i fari fino a 300 km anche dietro i monti, con un errore di 1,5–2° (dossier 02 §6.1). L'ago dice in che direzione sta il faro. Il FIX da ARK vuole due fari, con rilevamenti incrociati di almeno 30°: a 200 km l'errore è di parecchi chilometri.
+- **RSBN:** dà azimut e distanza, con errori piccoli (0,25° e 200 m, stime). Vuole la linea di vista fino a 350 km: da ovest, bassi, non si vede niente. E **trasmette**: finché è scelto come fonte, chi ascolta può sentirti.
+
+**Il Doppler.** *Nodo 31.* Aiuta l'inerziale, e di serie è acceso. Emette, debole e verso il basso, e chi ascolta può sentirlo (dossier 02 §3.7). Spegnerlo ha un costo: un inerziale sano deriva di 30 m al minuto, uno a tratti di 180 invece di 60. Con l'inerziale fuori uso, Doppler e bussola tengono la navigazione a stima, ma l'errore cresce di 300 m al minuto. Potenze e derive sono stime.
 
 **Gli interruttori.** *Nodo 30.* Sulla pagina AVI, **PREC** e **SUCC** muovono il cursore e **INT** spegne o riaccende l'apparato col cursore, che si legge OFF. Gli strumenti a lancette non hanno interruttore. Questi casi contano:
-- **Il radioaltimetro emette** (dossier 02 §3.7): chi ascolta può sentirlo come il Relyef, ma è molto più debole, e guarda in giù. Passando sopra un posto d'ascolto è meglio spegnerlo: perdi l'ago RV, la cifra R dell'HUD diventa «R --», e il volo sul suolo resta del Relyef. Potenza e antenna sono stime.
+- **Il radioaltimetro emette** (dossier 02 §3.7): chi ascolta può sentirlo come il Relyef, ma è molto più debole, e guarda in giù. Spegnendolo perdi l'ago RV, la cifra R dell'HUD diventa «R --», e **perdi anche il volo sul suolo**: il Relyef senza radioaltimetro non si accende. Potenza e antenna sono stime.
 - **Inerziale:** spento e riacceso ha perso l'allineamento e si legge DERIVA. Non è un guasto: in officina non ci va, ma per quel volo resta così.
 - **Generatori:** disinseriti tutti e due, si va a batteria.
 - **MFD destro:** spento a mano resta nero, ma INT lo riaccende anche al buio.
 
-**Le lancette.** *Nodo 30.* Non hanno bisogno dei bus, ma si rompono. Il primo colpo le lascia a tratti, il secondo fuori uso:
+**Le lancette.** *Nodo 30.* Non hanno bisogno dei bus, ma si rompono. Stanno sotto il tasto **LAN** della pagina AVI, e **APP** torna agli apparati. Il primo colpo le lascia a tratti, il secondo fuori uso:
 - **Pitot:** a tratti velocità e Mach arrivano con 15 s di ritardo; fuori uso restano ferme. L'HUD ha le stesse prese e sbaglia con loro.
 - **Presa statica:** a tratti la quota ritarda, fuori uso si ferma e il variometro va a zero. Attenzione: l'altimetro fermo può dirti che sei alto mentre scendi. Se è sano, RV e la cifra R restano la verità.
 - **Giroscopio:** a tratti l'orizzonte del KPP si inclina di 0,3° al secondo, fino a 30°; fuori uso resta fermo. Confrontalo con l'HUD.
 - **Accelerometro:** a tratti i G si aggiornano solo a sprazzi, fuori uso restano fermi.
+- **Bussola** *(nodo 31)*: a tratti se ne va di 0,5° al secondo, fino a 30°; fuori uso resta ferma, e senza bussola non c'è neanche la navigazione a stima.
 - **SAU:** pitot o presa statica fuori uso lo spengono, e non si riaccende: prende i dati dalle stesse prese.
 
 Il volo non cambia: cambia solo quel che leggi. Tutti i tempi sono stime.
@@ -242,7 +248,7 @@ Il volo non cambia: cambia solo quel che leggi. Tutti i tempi sono stime.
 
 **Dopo il volo.** Dalla scheda degli ordini, una macchina con un apparato colpito resta in officina 12 ore (§12.1.2).
 
-**Che cosa non c'è.** Il Doppler non è un apparato a sé; la bussola non si rompe; il radioaltimetro muto non toglie il Relyef; nessun apparato emette di più o di meno quando è a tratti.
+**Che cosa non c'è.** I fari non sono scelti da un elenco vero del 1986; le radio non hanno frequenze da impostare; nessun apparato emette di più o di meno quando è a tratti.
 
 | Sistema | Che cosa succede | Che cosa fate |
 |---|---|---|

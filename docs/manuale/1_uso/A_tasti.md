@@ -142,7 +142,7 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
 | **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | ELE: passa all'elenco coi valori (dall'elenco, SAG: torna alla sagoma) | AVI: corrente e apparati (da lì, CEL: torna alla cellula) | | PAG |
-| **STAT, pagina AVI** | PREC: cursore indietro | SUCC: cursore avanti | INT: spegne o riaccende | | | TV: pagina TV | ELE o SAG | CEL: torna alla cellula | | PAG |
+| **STAT, pagina AVI** | PREC: cursore indietro | SUCC: cursore avanti | INT: spegne o riaccende | LAN: le lancette (da lì, APP: gli apparati) | | TV: pagina TV | ELE o SAG | CEL: torna alla cellula | | PAG |
 
 ### MFD sinistro
 
@@ -158,7 +158,7 @@ In basso, secondo la pagina.
 | **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
 | **CART, PIAN, spostando** | OVE: un quarto di carta a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, la carta resta dov'è |
 | **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
-| **NAV** | FIX: dice al calcolatore dove sei | | | | MENU |
+| **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio (da lì, NAV: torna alla rotta) | FARO, solo sulle radio: il faro dopo | VISTA, RSBN o ARK, solo sulle radio: la fonte del FIX | MENU |
 | **RCS** | | | | | MENU |
 
 ## Nel replay (capitolo 15)

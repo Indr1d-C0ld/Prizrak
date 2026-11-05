@@ -127,6 +127,10 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
     if (const std::string f = dati + "/sensori/relyef.toml"; std::filesystem::exists(f)) relyef_ = DatiRelyef::carica(f);
     if (const std::string f = dati + "/sensori/radioaltimetro.toml"; std::filesystem::exists(f)) radioalt_ = DatiRelyef::carica(f);
     else radioalt_.f_ghz = 0.0;
+    if (const std::string f = dati + "/sensori/doppler.toml"; std::filesystem::exists(f)) doppler_ = DatiRelyef::carica(f);
+    else doppler_.f_ghz = 0.0;
+    if (const std::string f = dati + "/sensori/rsbn.toml"; std::filesystem::exists(f)) rsbn_ = DatiRelyef::carica(f);
+    else rsbn_.f_ghz = 0.0;
     if (const auto* c = sc["centro"].as_table()) {
         centro_.attivo = true;
         centro_.nome = (*c)["nome"].value_or(std::string{"centro"});
@@ -347,7 +351,8 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
                               20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
             return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
         };
-        a.sente = (relyef_acceso_ && sente(relyef_)) || (radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_));
+        a.sente = (relyef_acceso_ && sente(relyef_)) || (radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)) || (doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)) ||
+                  (rsbn_acceso_ && rsbn_.f_ghz > 0.0 && sente(rsbn_));
         if (a.sente) {
             ++sentono;
             a.sentito_s += 1.0;

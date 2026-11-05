@@ -36,6 +36,7 @@ struct StrumentiVolo {
     double velocita_kmh = 0.0, mach = 0.0, quota_m = 0.0, quota_radar_m = 0.0, variometro_ms = 0.0;
     double prua_deg = 0.0, beccheggio_deg = 0.0, rollio_deg = 0.0, nz = 1.0, alfa_deg = 0.0;
     double kpp_becc_deg = 0.0, kpp_rollio_deg = 0.0;   // quel che dice il giroscopio del KPP
+    double bussola_deg = 0.0;                          // quel che dice la bussola
     double giri[2] = {0.0, 0.0};          // % per motore
     double temperatura_gas[2] = {0.0, 0.0};
     bool postbruciatore[2] = {false, false};

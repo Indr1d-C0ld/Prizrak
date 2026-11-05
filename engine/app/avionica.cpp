@@ -10,7 +10,7 @@
 namespace prizrak {
 
 namespace {
-constexpr std::array<const char*, DatiAvionica::N> NOMI{"GENERATORE 1", "GENERATORE 2", "INERZIALE", "CALCOLATORE", "RADIOALTIMETRO", "RELYEF", "SAU", "HUD", "MFD SINISTRO", "MFD DESTRO", "SPO-15", "PITOT", "PRESA STATICA", "GIROSCOPIO", "ACCELEROMETRO"};
+constexpr std::array<const char*, DatiAvionica::N> NOMI{"GENERATORE 1", "GENERATORE 2", "INERZIALE", "CALCOLATORE", "RADIOALTIMETRO", "RELYEF", "SAU", "HUD", "MFD SINISTRO", "MFD DESTRO", "SPO-15", "RSBN", "ARK", "DOPPLER", "PITOT", "PRESA STATICA", "GIROSCOPIO", "ACCELEROMETRO", "BUSSOLA"};
 
 std::uint64_t mescola(std::uint64_t h) {
     h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
@@ -34,6 +34,16 @@ DatiAvionica DatiAvionica::carica(const std::string& percorso) {
     d.correzione_max_m = (*a)["correzione_max_km"].value_or(d.correzione_max_m / 1000.0) * 1000.0;
     d.strumento_tau_s = (*a)["strumento_tau_s"].value_or(d.strumento_tau_s);
     d.giroscopio_deriva = (*a)["giroscopio_deriva_gradi_s"].value_or(d.giroscopio_deriva);
+    d.bussola_deriva = (*a)["bussola_deriva_gradi_s"].value_or(d.bussola_deriva);
+    d.deriva_doppler_m_s = (*a)["deriva_doppler_m_s"].value_or(d.deriva_doppler_m_s);
+    d.deriva_sana_m_s = (*a)["deriva_sana_m_s"].value_or(d.deriva_sana_m_s);
+    d.deriva_stimata_m_s = (*a)["deriva_stimata_m_s"].value_or(d.deriva_stimata_m_s);
+    d.rsbn_portata_m = (*a)["rsbn_portata_km"].value_or(d.rsbn_portata_m / 1000.0) * 1000.0;
+    d.rsbn_errore_gradi = (*a)["rsbn_errore_gradi"].value_or(d.rsbn_errore_gradi);
+    d.rsbn_errore_m = (*a)["rsbn_errore_m"].value_or(d.rsbn_errore_m);
+    d.ark_portata_m = (*a)["ark_portata_km"].value_or(d.ark_portata_m / 1000.0) * 1000.0;
+    d.ark_errore_gradi = (*a)["ark_errore_gradi"].value_or(d.ark_errore_gradi);
+    d.ark_angolo_min_gradi = (*a)["ark_angolo_min_gradi"].value_or(d.ark_angolo_min_gradi);
     if (const auto* p = (*a)["pesi"].as_array(); p && p->size() == N)
         for (std::size_t i = 0; i < N; ++i) d.pesi[i] = (*p)[i].value_or(d.pesi[i]);
     return d;
@@ -46,7 +56,7 @@ void Avionica::azzera() {
     allineamento_perso_ = false;
     vivo_ = {true, true};
     batteria_s_ = d_.batteria_s;
-    senza_s_ = ex_ = ey_ = gira_ = 0.0;
+    senza_s_ = ex_ = ey_ = gira_ = gira_bussola_ = 0.0;
     contatore_ = passi_ = 0;
     toccata_ = false;
     messaggi_.clear();
@@ -108,6 +118,14 @@ void Avionica::passo(const Aereo& aereo, double dt) {
         gira_ = std::min(gira_ + d_.giroscopio_deriva * dt, 30.0);
         becc_ = aereo.beccheggio() + 0.3 * verso * gira_, roll_ = aereo.rollio() + verso * gira_;
     }
+    const double prua_vera = aereo.prua();
+    if (stato_[bussola] == Stato::sano) {
+        prua_ = prua_vera;
+    } else if (stato_[bussola] == Stato::a_tratti) {
+        const double verso = (mescola(seme_ + 173u) & 1u) ? 1.0 : -1.0;
+        gira_bussola_ = std::min(gira_bussola_ + d_.bussola_deriva * dt, 30.0);
+        prua_ = prua_vera + verso * gira_bussola_;
+    }
     if (stato_[accelerometro] == Stato::sano) g_ = aereo.nz();
     else if (stato_[accelerometro] == Stato::a_tratti && acceso_[accelerometro]) g_ = aereo.nz();
     if (prima && !bus()) messaggi_.push_back("GENERATORI PERSI: A BATTERIA"), toccata_ = true;
@@ -127,11 +145,22 @@ void Avionica::passo(const Aereo& aereo, double dt) {
         for (std::size_t a = 0; a < N; ++a)
             acceso_[a] = stato_[a] != Stato::a_tratti || a == inerziale ||
                          static_cast<double>(mescola(seme_ + (passi_ / 30) * 1000003u + a) >> 11) * 0x1.0p-53 >= d_.spento_tratti;
-    // l'inerziale a tratti non si spegne: sbaglia, sempre più, in una direzione che viene dal seme
-    if (stato_[inerziale] == Stato::a_tratti || allineamento_perso_) {
+    // Di quanto sbaglia: l'inerziale a tratti o senza allineamento, sano senza Doppler, o niente inerziale e a stima. La direzione viene dal seme
+    double deriva = 0.0;
+    const bool dop = funziona(doppler);
+    if (funziona(inerziale)) {
+        if (stato_[inerziale] == Stato::a_tratti || allineamento_perso_) deriva = dop ? d_.deriva_doppler_m_s : d_.deriva_m_s;
+        else if (!dop && inserito_[doppler] == false) deriva = d_.deriva_sana_m_s;
+        else if (!dop && stato_[doppler] != Stato::sano) deriva = d_.deriva_sana_m_s;
+    } else if (nav_a_stima()) {
+        deriva = d_.deriva_stimata_m_s;
+    } else if (stato_[inerziale] == Stato::a_tratti || allineamento_perso_) {
+        deriva = d_.deriva_m_s;   // senza corrente continua a sbagliare, anche se non lo si legge
+    }
+    if (deriva > 0.0) {
         const double ang = static_cast<double>(mescola(seme_ + 77u) % 3600u) / 3600.0 * 2.0 * std::numbers::pi;
-        ex_ += std::sin(ang) * d_.deriva_m_s * dt;
-        ey_ += std::cos(ang) * d_.deriva_m_s * dt;
+        ex_ += std::sin(ang) * deriva * dt;
+        ey_ += std::cos(ang) * deriva * dt;
     }
 }
 

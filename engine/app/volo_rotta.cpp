@@ -610,6 +610,10 @@ void VoloProva::turbolenza(double w20) {
 
 void VoloProva::comando_suolo() {
     const auto& s = aereo_.stato();
+    if (!suolo_attivo_ && !avionica_.funziona(Avionica::radioaltimetro)) {
+        annota("RELYEF: RADIOALTIMETRO MUTO");
+        return;
+    }
     // il tasto gira: morbida, dura, spento
     if (suolo_attivo_ && !suolo_dura_) {
         suolo_dura_ = true;

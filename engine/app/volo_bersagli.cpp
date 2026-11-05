@@ -110,6 +110,46 @@ void VoloProva::scorri_lista(int verso) {
     bersaglio_scelto_ = v[static_cast<std::size_t>(k)];
 }
 
+std::vector<int> VoloProva::fari_() const {
+    const auto& cat = luoghi_->tutti();
+    const auto& st = aereo_.stato();
+    std::vector<int> r;
+    for (int i = 0; i < static_cast<int>(cat.size()); ++i)
+        if (cat[static_cast<std::size_t>(i)].tipo == Luogo::Tipo::aeroporto && cat[static_cast<std::size_t>(i)].fazione == "patto" && faro_vivo(i)) r.push_back(i);
+    std::sort(r.begin(), r.end(), [&](int a, int b) {
+        const auto& x = cat[static_cast<std::size_t>(a)];
+        const auto& y = cat[static_cast<std::size_t>(b)];
+        return std::hypot(x.x - st.x, x.y - st.y) < std::hypot(y.x - st.x, y.y - st.y);
+    });
+    return r;
+}
+
+bool VoloProva::faro_vivo(int luogo) const {
+    const auto& pr = luoghi_->proprieta();
+    for (std::size_t k = 0; k < luoghi_vivi_.size(); ++k)
+        if (luoghi_vivi_[k].relitto && pr[static_cast<std::size_t>(luoghi_origine_[k])].luogo == luogo && pr[static_cast<std::size_t>(luoghi_origine_[k])].modello == "torre_controllo") return false;
+    return true;
+}
+
+bool VoloProva::rsbn_riceve(int luogo) const {
+    if (!avionica_.funziona(Avionica::rsbn)) return false;
+    const Luogo& f = luoghi_->tutti()[static_cast<std::size_t>(luogo)];
+    const auto& s = aereo_.stato();
+    return std::hypot(f.x - s.x, f.y - s.y) <= avionica_.dati().rsbn_portata_m && Radar::linea_di_vista(terreno_, f.x, f.y, terreno_.quota(f.x, f.y) + 20.0, s.x, s.y, s.z);
+}
+
+std::optional<double> VoloProva::ark_rilevamento(int luogo, bool con_errore) const {
+    // l'onda media gira attorno ai monti: conta solo la portata. L'ago sbaglia di poco, e lentamente, col tempo e col faro
+    if (!avionica_.funziona(Avionica::ark)) return std::nullopt;
+    const Luogo& f = luoghi_->tutti()[static_cast<std::size_t>(luogo)];
+    const auto& s = aereo_.stato();
+    if (std::hypot(f.x - s.x, f.y - s.y) > avionica_.dati().ark_portata_m) return std::nullopt;
+    // dal faro verso l'aereo: così il FIX taglia due rette con la stessa formula. Sull'ago si legge il contrario
+    double r = std::atan2(s.x - f.x, s.y - f.y) / G;
+    if (con_errore) r += avionica_.dati().ark_errore_gradi * std::sin(static_cast<double>(passi_) / 600.0 + luogo);
+    return std::fmod(r + 360.0, 360.0);
+}
+
 void VoloProva::fix_navigazione() {
     // Un punto noto (dossier 02 §6.6): il pilota dice «sono qui». Con la torretta su una voce della lista, la geometria è quella vera e l'errore è quello della lista;
     // altrimenti è il sorvolo del prossimo punto, e vale quanto l'occhio di chi preme. Corregge la posizione: la piattaforma, se deriva, continua a derivare
@@ -125,6 +165,64 @@ void VoloProva::fix_navigazione() {
     double ex = 0.0, ey = 0.0;
     std::string con;
     const auto& lista = lista_bersagli();
+    // l'errore delle radio: deterministico, dal passo in cui si preme
+    const auto scarto = [&](std::uint64_t quale) {
+        std::uint64_t h = (static_cast<std::uint64_t>(passi_) * 0x9E3779B97F4A7C15ull) ^ (quale * 0xC2B2AE3D27D4EB4Full);
+        h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+        h ^= h >> 27;
+        return static_cast<double>(h & 0xFFFF) / 65535.0 * 2.0 - 1.0;
+    };
+    const DatiAvionica& rad = avionica_.dati();
+    const auto& cat = luoghi_->tutti();
+    if (fonte_fix_ == FIX_RSBN) {
+        // azimut e distanza dal faro: basta un faro in vista, e gli errori sono piccoli. L'aereo trasmette
+        if (!avionica_.funziona(Avionica::rsbn)) {
+            annota("FIX: RSBN MUTO");
+            return;
+        }
+        const auto fari = fari_();
+        const int chi = fari.empty() ? -1 : fari[static_cast<std::size_t>(std::min<int>(faro_scelto_, static_cast<int>(fari.size()) - 1))];
+        if (chi < 0 || !rsbn_riceve(chi)) {
+            annota("FIX: FARO RSBN NON IN VISTA");
+            return;
+        }
+        const Luogo& f = cat[static_cast<std::size_t>(chi)];
+        const double az = std::atan2(s.x - f.x, s.y - f.y) + scarto(1) * rad.rsbn_errore_gradi * G, d = std::hypot(s.x - f.x, s.y - f.y) + scarto(2) * rad.rsbn_errore_m;
+        ex = f.x + std::sin(az) * d - s.x, ey = f.y + std::cos(az) * d - s.y;
+        con = "RSBN SU " + f.nome;
+    } else if (fonte_fix_ == FIX_ARK) {
+        // due rilevamenti, abbastanza incrociati: il punto è dove si tagliano. Passivo, e l'errore cresce con la distanza
+        if (!avionica_.funziona(Avionica::ark)) {
+            annota("FIX: ARK MUTO");
+            return;
+        }
+        const auto fari = fari_();
+        int a = -1, b = -1;
+        for (const int q : fari) {
+            if (!ark_rilevamento(q)) continue;
+            if (a < 0) {
+                a = q;
+            } else {
+                const double r1 = *ark_rilevamento(a, false), r2 = *ark_rilevamento(q, false);
+                if (std::abs(std::sin((r1 - r2) * G)) >= std::sin(rad.ark_angolo_min_gradi * G)) {
+                    b = q;
+                    break;
+                }
+            }
+        }
+        if (a < 0 || b < 0) {
+            annota("FIX: SERVONO DUE FARI ARK INCROCIATI");
+            return;
+        }
+        const Luogo& fa = cat[static_cast<std::size_t>(a)];
+        const Luogo& fb = cat[static_cast<std::size_t>(b)];
+        const double r1 = (*ark_rilevamento(a, false) + scarto(3) * rad.ark_errore_gradi) * G, r2 = (*ark_rilevamento(b, false) + scarto(4) * rad.ark_errore_gradi) * G;
+        // l'aereo sta sulla retta da ogni faro, all'indietro del rilevamento
+        const double ux = std::sin(r1), uy = std::cos(r1), vx = std::sin(r2), vy = std::cos(r2);
+        const double den = ux * vy - uy * vx, t = ((fb.x - fa.x) * vy - (fb.y - fa.y) * vx) / den;
+        ex = fa.x + ux * t - s.x, ey = fa.y + uy * t - s.y;
+        con = "ARK SU " + fa.nome + " E " + fb.nome;
+    } else
     if (punto_ && torretta_fuori() && bersaglio_scelto_ >= 0 && bersaglio_scelto_ < static_cast<int>(lista.size()) && !lista[static_cast<std::size_t>(bersaglio_scelto_)].segnato &&
         !lista[static_cast<std::size_t>(bersaglio_scelto_)].colonna) {
         const auto& b = lista[static_cast<std::size_t>(bersaglio_scelto_)];

@@ -183,6 +183,10 @@ public:
     const SistemiAereo& sistemi() const { return sistemi_; }
     const Avionica& avionica() const { return avionica_; }
     void prova_fix() { fix_navigazione(); }   // per le prove
+    void prova_fonte_fix(int f) { fonte_fix_ = f; }
+    std::vector<int> fari() const { return fari_(); }
+    bool rsbn_riceve(int luogo) const;      // in vista del faro, e nella portata
+    std::optional<double> ark_rilevamento(int luogo, bool con_errore = true) const;   // dove punta l'ago, in gradi veri; niente se non si sente
     Avionica& avionica_prova() { return avionica_; }   // per le prove
     SistemiAereo& sistemi_prova() { return sistemi_; }      // per le prove e le istantanee
     Aereo& aereo_prova() { return aereo_; }
@@ -592,6 +596,13 @@ private:
     bool stat_avionica_ = false;
     int avi_scelto_ = 0;   // l'apparato col cursore, sulla pagina AVI
     void fix_navigazione();
+    // Le radio di navigazione: da dove viene il FIX, e il faro scelto. Fari: gli aeroporti nostri, finché la torre è in piedi
+    enum FonteFix { FIX_VISTA, FIX_RSBN, FIX_ARK, N_FONTI };
+    int fonte_fix_ = FIX_VISTA, faro_scelto_ = 0;
+    bool nav_radio_ = false, avi_lancette_ = false;
+    std::vector<int> fari_() const;   // indici nel catalogo, dal più vicino
+    bool faro_vivo(int luogo) const;
+    void pagina_radio();
     // per pixel della sagoma, la zona: 0 fuori, poi una per sistema
     static constexpr int SAGOMA_W = 56, SAGOMA_H = 84;
     std::vector<std::uint8_t> sagoma_;
