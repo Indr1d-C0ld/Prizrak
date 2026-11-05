@@ -71,7 +71,8 @@ double VoloProva::attesa_baie() const {
 double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
     // Lo sgancio di adesso, con lo stesso modello che fa volare la bomba e con un sottopasso più largo. Dopo: la cloche lasciata, cioè 1 g senza virare, quindi la
     // salita si incurva e la velocità cala; baie richiuse un secondo dopo lo sgancio; laser dallo sgancio, oppure a T−12. Dentro il brandeggio e sotto la sua velocità
-    // massima la macchia sta sul punto, o sul primo rilievo se la linea di mira è radente. Chi dopo lo sgancio scende o vira fa un'altra cosa, e qui non si può sapere
+    // massima la macchia sta sul punto, o sul primo rilievo se la linea di mira è radente. Chi dopo lo sgancio scende o vira fa un'altra cosa, e qui non si può sapere.
+    // Col SAU che segue il suolo invece si sa: il profilo del Relyef ogni mezzo secondo, con la sua salita, i suoi carichi e la velocità tenuta
     constexpr double DT = 0.05, SOTTOPASSO_PREVISIONE = 1.0 / 60.0, RADENTE = 0.25, COPERTA_FINO_S = 1.0 + BAIE_S;
     const auto& s = aereo_.stato();
     const auto vel = aereo_.verso_mondo({s.u, s.v, s.w}), giu = aereo_.verso_mondo({0, 0, 1});
@@ -79,9 +80,21 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
     const LimitiTorretta& l = torretta_.limiti();
     const double vh = std::max(std::hypot(vel[0], vel[1]), 1.0), ex = vel[0] / vh, ey = vel[1] / vh, salita0 = std::atan2(vel[2], vh);
     double x = s.x, y = s.y, z = s.z, velocita = std::max(std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]), 30.0), salita = salita0;
+    const bool su_suolo = suolo_automatico() && !suolo_cabrata_;
+    SuoloPrevisto suolo{};
+    double tra_suolo = 0.0;
     const auto vola = [&](double dt) {
         const double o = velocita * std::cos(salita);
         x += ex * o * dt, y += ey * o * dt, z += velocita * std::sin(salita) * dt;
+        if (su_suolo) {
+            if ((tra_suolo -= dt) <= 0.0) {
+                tra_suolo = 0.5;
+                suolo = suolo_previsto(x, y, z, ex, ey, o);
+            }
+            const double nz = std::clamp(1.0 + aereo_.sau_k_suolo() * (suolo.gamma - salita) * velocita / 9.81, suolo.nz_min, suolo.nz_max);
+            salita += 9.81 * (nz - std::cos(salita)) / velocita * dt;
+            return;
+        }
         salita += 9.81 * (1.0 - std::cos(salita)) / velocita * dt;
         velocita = std::max(velocita - 9.81 * std::sin(salita) * dt, 30.0);
     };
@@ -97,6 +110,8 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
     constexpr double T12_PRUDENTE_S = 0.25;
     const double laser_da = a_t12 ? std::max(caduta_s_ - LASER_AUTO_S + T12_PRUDENTE_S, 1.0) : 0.0;   // subito è il caso peggiore per il calore: si spegne prima
     const double laser_fino = laser_da + LASER_MAX_S - calore_s_;
+    // seguendo il suolo il profilo previsto non è quello volato: un margine sulla velocità della torretta (misurato a 800 e 1000 m)
+    const double vel_max = l.vel_max * (su_suolo ? 0.95 : 1.0);
     const Riferimento nessuno;
     Riferimento macchia;
     double az0 = 0.0, el0 = 0.0, tra_terreno = 0.0;
@@ -110,7 +125,7 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
             const auto c = aereo_.verso_corpo({dx / n, dy / n, dz / n});
             const double az = std::asin(std::clamp(c[1], -1.0, 1.0)) / G, el = -std::atan2(c[2], c[0]) / G - (salita - salita0) / G;
             perso = az < l.az_min || az > l.az_max || el < l.el_min || el > l.el_max ||
-                    (!primo && std::max(std::abs(az - az0), std::abs(el - el0)) / DT > l.vel_max);
+                    (!primo && std::max(std::abs(az - az0), std::abs(el - el0)) / DT > vel_max);
             az0 = az, el0 = el, primo = false;
             const bool coperta = t < COPERTA_FINO_S && std::abs(az) <= 20.0 && el >= -35.0 && el <= 0.0;
             if ((tra_terreno -= DT) <= 0.0) {
@@ -141,7 +156,8 @@ void VoloProva::calcola_consenso() const {
     bool perso_subito = false, perso_t12 = false;
     bool buono = simula_sgancio(false, perso_subito) < CONSENSO_M;
     buono = simula_sgancio(true, perso_t12) < CONSENSO_M && buono;
-    consenso_.pronto = buono;
+    // persa la linea di mira la previsione smette di guidare, ma il laser vero resta acceso e la macchia cammina: la bomba le va dietro
+    consenso_.pronto = buono && !perso_subito && !perso_t12;
     consenso_.torretta = perso_subito || perso_t12;
 }
 
@@ -226,7 +242,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
     // (manuale §9.5). Con la torretta dentro resta spento finché non si aprono le baie; con la torretta guasta resta il
     // cerchio, per lo sgancio senza guida
     using Sgancio = SituazioneAttacco::Sgancio;
-    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6);
     // le righe in basso stanno a destra del riquadro dell'obiettivo
     const int cx = r.x + r.w / 2 + 6, riga_fine = r.y + r.h - 14;
     t.imposta_ritaglio(r);
@@ -366,7 +382,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     // i simboli proiettati, poi i nastri di velocità a sinistra e di quota a destra con i riquadri (unità sovietiche), la prua in alto con
     // il punto di rotta e l'obiettivo; in alto a sinistra il modo e lo stato dei sistemi, in alto a destra il punto di rotta, in basso i
     // valori e al centro avvisi e sgancio (tavola 3)
-    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6);
     const SituazioneAttacco o = situazione_attacco();
     t.imposta_ritaglio(r);
     auto proietta_dir = [&](const std::array<double, 3>& d, int& sx, int& sy) {

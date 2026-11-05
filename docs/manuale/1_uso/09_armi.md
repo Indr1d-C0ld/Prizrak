@@ -99,9 +99,11 @@ Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte,
 
 **Che cosa suppone.** Che premiate adesso, che le baie si richiudano un secondo dopo lo sgancio e che dopo **lasciate la cloche**: 1 g, senza virare, con la salita che si incurva e la velocità che cala. La torretta deve tenere il punto dentro il brandeggio e sotto i suoi 15°/s, e il laser non deve superare i 40 s di calore. A baie chiuse conta i 2,5 s in cui si aprono: il cerchio sarà più avanti. Sotto i 430 km/h al suolo non dà il consenso, perché lì l'aereo cade e il volo previsto non vale. Se la torretta non ce la fa, l'HUD scrive TORRETTA NON TIENE: CABRA, per esempio in volo livellato sotto i 900 m a 850 km/h, dove sorvolando il bersaglio la linea di mira gira troppo in fretta.
 
-**Che cosa non può sapere.** La manovra che farete. Salire a 45° come fa il pilota di prova va bene: nessun falso. Se **dopo lo sgancio tornate livellati o scendete**, il consenso non vale: bassi, la torretta non regge il sorvolo. Lo stesso vale per le baie aperte a mano che dimenticate di chiudere, che coprono la linea di mira (§9.2).
+**Che cosa non può sapere.** La manovra che farete. Salire a 45° come fa il pilota di prova va bene: nessun falso. Se **dopo lo sgancio tornate livellati o scendete**, il consenso non vale: bassi, la torretta non regge il sorvolo. Lo stesso vale per le baie aperte a mano che dimenticate di chiudere, che coprono la linea di mira (§9.2). In volo livellato sotto i 900 m la torretta non regge il sorvolo: se la previsione la perde prima dell'impatto il consenso non c'è, per la stessa ragione che trovate qui sotto per il suolo. Misurati, da 600 a 1200 m, 687 sganci caduti con 0 falsi, salvo 14 con le schegge di un Hawk che bloccano la baia aperta.
 
-**In cabrata.** Il consenso non dipende più dalla sola distanza: con 19° di salita e 1130 km/h al suolo copre il cerchio da 3100 m prima a 1460 m oltre il bersaglio. Durante una tirata continua il cerchio corre di più di un chilometro al secondo, e il consenso dura meno di un secondo (0,9 s al pilota di prova, a manetta piena). **Smettete di tirare a 15–20° e avete molti secondi**: a 1130 km/h circa 14. Sopra i 30° di salita il consenso si fa stretto e a 45° non c'è più: lasciata la cloche, la salita continua a incurvarsi e la torretta perde il punto.
+**Col SAU che segue il suolo.** Se è il SAU a seguire il suolo, la simulazione vola il profilo del Relyef, con le sue salite, i suoi carichi e la velocità tenuta, per il solo terreno: torri e ciminiere non le guarda. Il rischio è la linea di mira: passando sul punto bassi, la torretta non regge, il laser resta acceso e la macchia cammina, con la bomba dietro. Quindi **non c'è consenso sotto gli 800 m** seguendo il suolo. Scollegato il SAU con la cloche, si torna alla supposizione di 1 g. Misurati, sganci veri su punti e regolazioni diverse: a 800 m 38 consensi, a 1000 m 364, a 1500 m 348, a 2000 m 348, a 3000 m 353, tutti entro 0,9 m. Prima, a 600 m, 68 consensi su 70 erano falsi, fino a 412 m.
+
+**In cabrata.** Il consenso non dipende più dalla sola distanza: con 19° di salita e 1130 km/h al suolo copre il cerchio da 3100 m prima a 1460 m oltre il bersaglio. Durante una tirata continua il cerchio corre di più di un chilometro al secondo, e il consenso dura meno di un secondo (circa 1 s al pilota di prova, a manetta piena). **Smettete di tirare e avete molti secondi**: a 1130 km/h 11–12 s tenendo 15°, 8–11 s a 19°, quasi 8 s a 25°. Sopra i 30° di salita il consenso si fa stretto e a 45° non c'è più: lasciata la cloche, la salita continua a incurvarsi e la torretta perde il punto. A 34° non fidatevi troppo: lasciando la cloche, in una griglia più fitta, 18 consensi su 352 sono falsi, fino a 190 m.
 
 **Senza laser** (in raffreddamento, RAFFR sull'MFD) non si guida niente. La finestra è di **±50 m** attorno al cerchio, e la riga LUN dice dove cadrà davvero la bomba.
 
@@ -122,16 +124,16 @@ Più piano si stringe: con k = velocità/800 km/h, il primo limite si moltiplica
 
 | Griglia | Sganci | Consensi | Falsi | Peggiore |
 |---|---|---|---|---|
-| Volo diritto, circa 800 km/h, da 1000 a 4800 m | 5940 | 2630 | 6 | 6,6 m |
+| Volo diritto, circa 800 km/h, da 1000 a 4800 m | 5940 | 2304 | 5 | 6,6 m |
 | Dodici punti del teatro, laser a T−12 | | 1700 | 0 | 0,9 m |
 | Dodici punti del teatro, laser subito | | 1700 | 2 | 6,2 m |
-| Da 430 a 1030 km/h, altre quote, altri punti | 9120 | 4182 | 12 | 67 m |
-| Cabrata, 5 salite e 3 velocità, poi lasciando la cloche | 1620 | 304 | 5 | 80 m |
-| Stessa griglia, poi salendo a 45° | 1620 | 304 | 0 | sotto i 5 m |
-| Stessa griglia, poi tornando livellati | 1620 | 304 | 45 | 181 m |
-| Cabrata con altri valori, lasciando la cloche | 216 | 124 | 0 | sotto i 5 m |
+| Da 430 a 1030 km/h, altre quote, altri punti | 9120 | 3854 | 12 | 67 m |
+| Cabrata, 5 salite e 3 velocità, poi lasciando la cloche | 1620 | 288 | 5 | 80 m |
+| Stessa griglia, poi salendo a 45° | 1620 | 288 | 0 | sotto i 5 m |
+| Stessa griglia, poi tornando livellati | 1620 | 288 | 72 | 1229 m |
+| Cabrata con altri valori, lasciando la cloche | 216 | 120 | 0 | sotto i 5 m |
 
-Sono **misure del motore, non dati storici**, e dipendono da una **STIMA**: la finezza massima 2 della bomba, per cui non ci sono dati pubblici. Non vanno prese per le prestazioni della KAB-500L vera. Il consenso è prudente: nella griglia in volo diritto, su 3302 sganci caduti bene l'HUD ne aveva approvati 2624. Anche **OLTRE** può essere prudente: in cabrata 34 su 492 cadono comunque bene, lasciando la cloche.
+Sono **misure del motore, non dati storici**, e dipendono da una **STIMA**: la finezza massima 2 della bomba, per cui non ci sono dati pubblici. Non vanno prese per le prestazioni della KAB-500L vera. Il consenso è prudente: nella griglia in volo diritto, su 2830 sganci caduti bene l'HUD ne aveva approvati 2299. Anche **OLTRE** può essere prudente: in cabrata 34 su 492 cadono comunque bene, lasciando la cloche.
 
 Fuori finestra la bomba manca davvero: da 2000 m e 5000 m prima cade a 3,4 km dal bersaglio, da 1000 m e 5000 m prima a 3,5 km, da 2000 m e 1500 m oltre a 1,5 km; a 600 m in volo livellato, con la torretta che non regge, a 128 m. Prima di questa versione il consenso era un cerchio di ±250 m, una regola di gioco, e la guida era gratis: da 1000 m la bomba planava per 8 km.
 

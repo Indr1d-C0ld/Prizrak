@@ -525,6 +525,16 @@ void VoloProva::comando_suolo() {
     annota(suolo_automatico() ? "SAU: SEGUE IL SUOLO, RELYEF EMETTE" : "RELYEF: DIRETTORE SULL'HUD, EMETTE");
 }
 
+VoloProva::SuoloPrevisto VoloProva::suolo_previsto(double x, double y, double z, double ex, double ey, double vh) const {
+    // la stessa regola di aggiorna_suolo, volando diritti e per il solo terreno: torri e ciminiere contano poco qui, e cercarle costa a ogni passo della previsione
+    const RegimeSuolo& k = suolo_dura_ ? SUOLO_DURA : SUOLO_MORBIDA;
+    const double avanti = std::clamp(std::max(vh, 50.0) * k.avanti_s, SUOLO_AVANTI_MIN_M, SUOLO_AVANTI_MAX_M);
+    double gamma = -k.discesa_deg * std::numbers::pi / 180.0;
+    for (double d = SUOLO_PASSO_M; d <= avanti; d += SUOLO_PASSO_M)
+        gamma = std::max(gamma, std::atan2(terreno_.quota(x + ex * d, y + ey * d) + suolo_h_ - z, d));
+    return {std::min(gamma, SUOLO_SALITA_MAX), k.nz_min, k.nz_max};
+}
+
 void VoloProva::aggiorna_suolo(const ComandiBanco& c, double dt) {
     if (!suolo_attivo_) return;
     const auto& s = aereo_.stato();

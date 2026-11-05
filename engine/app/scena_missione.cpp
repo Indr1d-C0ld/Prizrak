@@ -130,6 +130,7 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
       b10i_(Carattere::carica(d + "/stile/caratteri/gost_b10i.fnt")),
       a14_(Carattere::carica(d + "/stile/caratteri/gost_a14.fnt")) {
     dm_ = DatiMissione::carica(missione, volo_->terreno());
+    volo_->imposta_altri_siti(dm_.altri_siti);
     // il tavolo: venature del legno a retino (tavola 7)
     legno_.resize(640 * 480);
     for (int y = 0; y < 480; ++y)
@@ -149,7 +150,11 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     };
     for (const auto& p : dm_.rotta) allarga(p.x, p.y);
     if (volo_->difesa())
-        for (const auto& rd : volo_->difesa()->radar()) allarga(rd->x(), rd->y());
+        for (const auto& e : volo_->difesa()->elementi())
+            if (e.radar >= 0 && e.posto.empty()) {
+                const Radar& rd = *volo_->difesa()->radar()[static_cast<std::size_t>(e.radar)];
+                allarga(rd.x(), rd.y());
+            }
     const double m = 0.08 * std::max(bx1_ - bx0_, by1_ - by0_);
     bx0_ -= m, bx1_ += m, by0_ -= m, by1_ += m;
     limiti_carta_ = {bx0_, by0_, bx1_, by1_};
@@ -272,7 +277,7 @@ void ScenaMissione::nuova() {
     double cx = 0, cy = 0, cz = 0;
     int n = 0;
     for (const auto& e : d->elementi())
-        if (e.ruolo == "hpi" || e.ruolo == "par") {
+        if (e.posto.empty() && (e.ruolo == "hpi" || e.ruolo == "par")) {
             const Istanza& ist = d->istanze()[e.istanza];
             cx += ist.x, cy += ist.y, cz += ist.z, ++n;
         }
@@ -456,14 +461,14 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
     }
     // minacce a matita blu (convenzione sovietica: il nemico in blu): anelli della portata dei radar di tiro e simboli
     if (const DifesaAerea* d = volo_->difesa()) {
-        bool hawk = false;
+        int hawk = -1;   // l'ultima batteria segnata: un anello per ciascuna
         for (const auto& e : d->elementi()) {
             if (e.radar < 0) continue;
             const Radar& rd = *d->radar()[static_cast<std::size_t>(e.radar)];
             int px, py;
             carta(rd.x(), rd.y(), px, py);
-            if (e.ruolo == "hpi" && !hawk) {
-                hawk = true;
+            if (e.ruolo == "hpi" && e.batteria != hawk) {
+                hawk = e.batteria;
                 const int rp = static_cast<int>(20000.0 / scala);   // 20 km: la portata contro un aereo basso
                 cerchio(t, px, py, rp, tinta::MATITA_BLU + 1, 3);
                 b10i_.disegna(t, px + 6, py + 4, "I-HAWK", tinta::MATITA_BLU);
@@ -691,8 +696,12 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
     // esposizione: barre a matita per radar, in secondi con la traccia
     scrivi(t, ax + 6, y, "Esposizione (s):", 200);
     y += 15;
-    for (std::size_t i = 0; i < m.esposizione().size() && i < 5; ++i, y += 12) {
-        const auto& e = m.esposizione()[i];
+    // i radar del teatro sono tanti: solo chi l'ha visto, i cinque più a lungo
+    auto esposti = m.esposizione();
+    std::erase_if(esposti, [](const auto& e) { return e.secondi <= 0.0; });
+    std::stable_sort(esposti.begin(), esposti.end(), [](const auto& a, const auto& b) { return a.secondi > b.secondi; });
+    for (std::size_t i = 0; i < esposti.size() && i < 5; ++i, y += 12) {
+        const auto& e = esposti[i];
         std::string nome = e.radar;
         if (nome.size() > 18) nome = nome.substr(0, 18);
         b10i_.disegna(t, ax + 8, y - 2, nome, blocco::NERI + 1);

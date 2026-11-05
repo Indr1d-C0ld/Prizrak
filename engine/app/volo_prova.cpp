@@ -113,7 +113,7 @@ void VoloProva::crea_difesa() {
     const std::string sc = dati_ + "/scenari/slice_fulda.toml";
     if (terreno_.origine() == "procedurale" || !std::filesystem::exists(sc)) return;
     try {
-        difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_);
+        difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_, altri_siti_);
     } catch (const std::exception& e) {
         errore_difesa_ = e.what();
     }

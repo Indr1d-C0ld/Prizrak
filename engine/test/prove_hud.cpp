@@ -348,6 +348,56 @@ TEST_CASE("HUD: col laser in raffreddamento vale solo la caduta libera, ±50 m")
     CHECK(fuori.dal_punto > 400.0);
 }
 
+TEST_CASE("HUD: col SAU sul suolo il consenso prevede il profilo del Relyef: a 600 m niente, a 1000 m è vero") {
+    using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
+    constexpr double DT = 1.0 / 60.0;
+    const double px = 35000.0, py = 25000.0;   // lontano dalla batteria
+    for (const double h : {600.0, 1000.0}) {
+        VoloProva v(DATI);
+        const double zp = v.terreno().quota(px, py), x0 = px - 20000.0;
+        double zm = 0.0;
+        for (double f = 0.0; f <= 1.0; f += 0.02) zm = std::max(zm, v.terreno().quota(x0 + (px - x0) * f, py));
+        v.aereo_prova().inizia(x0, py, zm + h, 90.0, 236.0, 4650.0);
+        ComandiBanco m;
+        m.mfd_attivo = true;
+        v.passo(m, DT);
+        const auto premi = [&](int k) {
+            ComandiBanco c;
+            c.mfd_tasto = k;
+            v.passo(c, DT);
+        };
+        premi(4);
+        ComandiBanco q;
+        q.volo.quota = true;
+        q.torretta = true;
+        v.passo(q, DT);
+        premi(4);
+        premi(4);   // dura
+        while (v.altezza_suolo() < h && v.altezza_suolo() < 1500.0) premi(8);
+        while (v.altezza_suolo() > h) premi(9);
+        for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+        v.punta_torretta_su(px, py, zp);
+        REQUIRE(v.segue_suolo());
+        bool consenso = false;
+        for (int i = 0; i < 150 * 60 && v.kab_rimaste() == 2 && !v.schiantato(); ++i) {
+            ComandiBanco c;
+            const auto sc = v.scarto_sgancio();
+            if (sc && *sc > 1000.0) break;
+            if (!consenso && v.situazione_attacco().sgancio == Sgancio::pronto) {
+                consenso = true;
+                if (h > 800.0) c.laser = c.sgancio = true;   // un tocco solo: il laser è un interruttore
+            }
+            v.passo(c, DT);
+        }
+        CHECK(consenso == (h > 800.0));
+        if (h > 800.0) {
+            for (int i = 0; i < 90 * 60 && v.impatti().empty() && !v.schiantato(); ++i) v.passo({}, DT);
+            REQUIRE(!v.impatti().empty());
+            CHECK(std::hypot(v.impatti()[0][0] - px, v.impatti()[0][1] - py) < 5.0);
+        }
+    }
+}
+
 TEST_CASE("HUD: più piano la finestra si stringe, e il consenso resta vero") {
     using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
     const DatiArma kab = DatiArma::carica(DATI + "/armi/kab500l.toml");

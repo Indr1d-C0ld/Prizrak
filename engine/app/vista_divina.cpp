@@ -7,6 +7,7 @@
 #include <cctype>
 #include <cmath>
 #include <numbers>
+#include <numeric>
 #include <vector>
 
 #include "grafica/tela.hpp"
@@ -110,6 +111,17 @@ void ScenaReplay::disegna_sfondo(Tela& t, double scala, double cx, double cy) {
     }
     for (int py = 0; py < CARTA.h; ++py)
         std::copy_n(sfondo_.begin() + static_cast<std::ptrdiff_t>(py) * CARTA.w, CARTA.w, t.riga(CARTA.y + py) + CARTA.x);
+}
+
+std::vector<std::size_t> ScenaReplay::radar_nel_pannello(const DifesaAerea& d, const BersaglioRadar& b) const {
+    // il pannello ne tiene cinque: i più vicini al Prizrak, nell'ordine dello scenario così non saltano a ogni fotogramma
+    std::vector<std::size_t> v(d.radar().size());
+    std::iota(v.begin(), v.end(), std::size_t{0});
+    const auto distanza = [&](std::size_t i) { return std::hypot(d.radar()[i]->x() - b.x, d.radar()[i]->y() - b.y); };
+    std::stable_sort(v.begin(), v.end(), [&](std::size_t p, std::size_t q) { return distanza(p) < distanza(q); });
+    v.resize(std::min<std::size_t>(v.size(), 5));
+    std::sort(v.begin(), v.end());
+    return v;
 }
 
 void ScenaReplay::aggiorna_bolle() {
@@ -355,7 +367,7 @@ void ScenaReplay::disegna_pannello(Tela& t) {
     int y = PANNELLO.y + 4;
     b7_.disegna(t, PANNELLO.x + 6, y, "VISTO ALMENO UNA VOLTA", GRIGIO);
     y += 12;
-    for (std::size_t i = 0; i < d->radar().size(); ++i, y += BLOCCO_H) {
+    for (const std::size_t i : radar_nel_pannello(*d, b)) {
         const Radar& rd = *d->radar()[i];
         const bool scelto = static_cast<int>(i) == scelto_;
         if (scelto) t.cornice(PANNELLO.x + 3, y - 2, PANNELLO.w - 6, BLOCCO_H - 2, BOLLA);
@@ -385,6 +397,7 @@ void ScenaReplay::disegna_pannello(Tela& t) {
         // i passaggi, le scoperte, la distanza, la σ verso quel radar
         b7_.disegna(t, x, y + 24, std::to_string(storia.size()) + " PASS · " + std::to_string(scoperte) + " SCOP · " + numero(ora.distanza / 1000.0, 0) + " KM · " +
                                       numero(ora.sigma, ora.sigma < 1.0 ? 3 : 1) + " M²", GRIGIO);
+        y += BLOCCO_H;
     }
     y += 2;
     t.linea_orizzontale(PANNELLO.x + 6, PANNELLO.x + PANNELLO.w - 7, y, SCURO);
@@ -424,11 +437,18 @@ void ScenaReplay::disegna_tempo(Tela& t) {
         }
         t.linea_verticale(x, STRISCE_Y - 3, STRISCE_Y - 1, c);
     }
-    // le strisce dei radar: la Pd per colonna; rosso dove l'hanno scoperto
-    const int alto = corsie_.empty() ? 0 : std::min(STRISCE_H / static_cast<int>(corsie_.size()), 9);
-    for (std::size_t i = 0; i < corsie_.size(); ++i) {
-        const int y = STRISCE_Y + static_cast<int>(i) * alto;
-        b7_.disegna(t, 8, y + std::max(0, alto - 9) / 2, maiuscolo(corsie_[i].nome).substr(0, 7), static_cast<int>(i) == scelto_ ? BOLLA : GRIGIO);
+    // le strisce dei radar: la Pd per colonna; rosso dove l'hanno scoperto. Solo quelli che in questo volo hanno avuto una possibilità
+    std::vector<std::size_t> strisce;
+    for (std::size_t i = 0; i < corsie_.size(); ++i)
+        if (std::any_of(corsie_[i].pd.begin(), corsie_[i].pd.end(), [](std::uint8_t k) { return k > 0; })) strisce.push_back(i);
+    const int alto = strisce.empty() ? 0 : std::min(STRISCE_H / static_cast<int>(strisce.size()), 9);
+    for (std::size_t riga = 0; riga < strisce.size(); ++riga) {
+        const std::size_t i = strisce[riga];
+        const int y = STRISCE_Y + static_cast<int>(riga) * alto;
+        // sette lettere: per i siti del teatro le prime tre del posto e le ultime tre del radar
+        std::string sigla = maiuscolo(corsie_[i].nome);
+        if (sigla.size() > 7) sigla = sigla.substr(0, 3) + " " + sigla.substr(sigla.size() - 3);
+        b7_.disegna(t, 8, y + std::max(0, alto - 9) / 2, sigla, static_cast<int>(i) == scelto_ ? BOLLA : GRIGIO);
         t.rettangolo_pieno(STRISCE_X, y + 1, STRISCE_W, alto - 2, blocco::NERI);
         for (std::size_t x = 0; x < corsie_[i].pd.size(); ++x) {
             const int k = corsie_[i].pd[x];
@@ -483,8 +503,9 @@ void ScenaReplay::clic(const ClicSchermo& k) {
     if (!d) return;
     const int n = static_cast<int>(d->radar().size());
     if (k.x >= PANNELLO.x && k.y >= PANNELLO.y + 14) {
-        const int i = (k.y - (PANNELLO.y + 14)) / BLOCCO_H;
-        if (i < n) scelto_ = i;
+        const auto nel_pannello = radar_nel_pannello(*d, live_->volo().bersaglio());
+        const auto i = static_cast<std::size_t>((k.y - (PANNELLO.y + 14)) / BLOCCO_H);
+        if (i < nel_pannello.size()) scelto_ = static_cast<int>(nel_pannello[i]);
         return;
     }
     if (k.x < CARTA.x + CARTA.w && k.y >= CARTA.y && k.y < CARTA.y + CARTA.h)

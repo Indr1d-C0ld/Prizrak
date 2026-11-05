@@ -1,9 +1,11 @@
 #include <cmath>
 #include <numbers>
+#include <set>
 #include <string>
 
 #include "difesa.hpp"
 #include "doctest.h"
+#include "missione.hpp"
 #include "nucleo/terreno.hpp"
 #include "volo_prova.hpp"
 
@@ -44,6 +46,71 @@ struct Avvicinamento {
     }
 };
 }  // namespace
+
+TEST_CASE("difesa: gli altri siti del teatro si accendono a richiesta, ogni batteria per sé") {
+    const Terreno t = Terreno::piatto(4001, 100.0, 300.0);
+    const std::string sc = DATI + "/scenari/slice_fulda.toml";
+    const DifesaAerea sola(DATI, sc, t);
+    CHECK(sola.batterie() == 1);
+    CHECK(sola.radar().size() == 5);
+    DifesaAerea tutti(DATI, sc, t, true);
+    CHECK(tutti.batterie() == 5);
+    CHECK(tutti.radar().size() == 22);   // cinque batterie da quattro radar, due TPS-43E
+    // i nomi restano unici, e i lanciatori nella sezione della propria batteria
+    std::set<std::string> nomi;
+    for (const auto& e : tutti.elementi()) {
+        CHECK(nomi.insert(e.nome).second);
+        CHECK(e.posto.empty() == (e.batteria <= 0 && e.nome.find(':') == std::string::npos));
+        if (e.ruolo == "lanciatore") CHECK(tutti.elementi()[static_cast<std::size_t>(e.sezione)].batteria == e.batteria);
+    }
+    CHECK(nomi.contains("HPI della sezione A"));
+    CHECK(nomi.contains("Wildflecken: HPI della sezione A"));
+    // accanto a Wildflecken, quota da vedersi: reagisce quella, Flechtdorf a 120 km no
+    const int el = elemento(tutti, "Wildflecken: HPI della sezione A");
+    const Istanza& h = tutti.istanze()[tutti.elementi()[static_cast<std::size_t>(el)].istanza];
+    const FirmaRadar firma = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    BersaglioRadar b;
+    b.id = 1;
+    b.x = h.x - 25000.0;
+    b.y = h.y;
+    b.z = 1200.0;
+    b.vx = 250.0;
+    b.avanti = {1, 0, 0};
+    b.destra = {0, -1, 0};
+    b.giu = {0, 0, -1};
+    bool lanciata = false;
+    double ts = 0.0;
+    for (int i = 0; i < 60 * 80 && !lanciata; ++i) {
+        ts += 1.0 / 60.0;
+        b.x += b.vx / 60.0;
+        tutti.passo(ts, 1.0 / 60.0, b, firma, 90.0, 0.0);
+        for (const auto& e : tutti.eventi())
+            if (e.tipo == TipoEvento::lancio) {
+                lanciata = true;
+                CHECK(tutti.elementi()[static_cast<std::size_t>(e.elemento)].batteria == tutti.elementi()[static_cast<std::size_t>(el)].batteria);
+            }
+        tutti.consuma_eventi();
+    }
+    CHECK(lanciata);
+    CHECK(tutti.stato_batteria(tutti.elementi()[static_cast<std::size_t>(el)].batteria) != StatoBatteria::riposo);
+    // Flechtdorf è oltre l'ingaggio: nessun illuminatore suo acceso sul Prizrak
+    CHECK_FALSE(tutti.radar()[static_cast<std::size_t>(tutti.elementi()[static_cast<std::size_t>(elemento(tutti, "Flechtdorf: HPI della sezione A"))].radar)]->emette_su(1));
+    // una bomba su Wildflecken non tocca la batteria della missione
+    tutti.colpo(h.x + 3.0, h.y, h.z, "scoppio");
+    CHECK(tutti.elementi()[static_cast<std::size_t>(el)].distrutto);
+    CHECK_FALSE(tutti.elementi()[static_cast<std::size_t>(elemento(tutti, "HPI della sezione A"))].distrutto);
+}
+
+TEST_CASE("missione: gli altri siti non contano negli obiettivi") {
+    VoloProva v(DATI);
+    v.imposta_altri_siti(true);
+    REQUIRE(v.difesa());
+    CHECK(v.difesa()->radar().size() == 22);
+    const DatiMissione dm = DatiMissione::carica(DATI + "/missioni/porta_aperta.toml", v.terreno());
+    Missione mi(dm);
+    mi.passo(v, 1.0 / 60.0);
+    CHECK(mi.primari_totali() == 2);
+}
 
 TEST_CASE("difesa: pronta al lancio parte un MIM-23B dalla sezione dell'HPI, guidato finché illumina") {
     Avvicinamento a;

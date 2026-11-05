@@ -111,6 +111,24 @@ def torre_guardia():
     return m
 
 
+def rampa_s75():
+    # missile V-750: circa 10,6 m, puntato a 30° (conoscenza consolidata [B]); la rampa è STIMA
+    m = _modello("Rampa S-75", "struttura", ["conoscenza consolidata: missile di circa 10,6 m [B]", F_STIMA])
+    m.scatola(-2, 2, -2, 2, 0, 1.2, "acciaio")
+    m.asta((0, 0, 1.2), (-2.5, 0, 3.5), 0.5, "acciaio")
+    m.cilindro((-4.5, 0, 2.4), (4.5, 0, 7.6), 0.35, 0.3, "acciaio", n=6)
+    return m
+
+
+def cabina_fan_song():
+    # il radar di tiro SNR-75: cabina su rimorchio e due antenne a fetta; dimensioni STIMA
+    m = _modello("Radar di tiro SNR-75", "struttura", ["conoscenza consolidata: SNR-75 «Fan Song» [B]", F_STIMA])
+    m.scatola(-4, 4, -1.3, 1.3, 0, 3.2, "calcestruzzo_scuro")
+    m.scatola(-0.4, 0.4, -3.5, 3.5, 3.2, 4.4, "acciaio")
+    m.scatola(-0.4, 0.4, -0.6, 0.6, 3.2, 7.5, "acciaio")
+    return m
+
+
 F_19 = "dossier 19 §3.4 [M]"
 MODELLI = {
     "torre_iperbolica_143": torre_iperbolica(143, F_19),
@@ -131,4 +149,6 @@ MODELLI = {
     "serbatoio": serbatoio,
     "ricovero_gama": ricovero_gama,
     "torre_guardia": torre_guardia,
+    "rampa_s75": rampa_s75,
+    "cabina_fan_song": cabina_fan_song,
 }

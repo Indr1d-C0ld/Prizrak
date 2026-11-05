@@ -72,6 +72,8 @@ struct ElementoSito {
     std::size_t istanza = 0;
     int radar = -1;            // indice in radar(), o −1
     std::string ruolo, nome;
+    int batteria = -1;         // la batteria I-HAWK di cui fa parte, o −1 (i TPS-43E); la 0 è quella della missione
+    std::string posto;         // il sito, se è un altro del teatro; vuoto per quelli della missione
     int sezione = -1;          // lanciatori: l'elemento HPI della loro sezione (il più vicino)
     int missili = 0;           // lanciatori: missili sulle rotaie
     bool distrutto = false, danneggiato = false;
@@ -87,7 +89,7 @@ struct MissileHawk {
 class DifesaAerea {
 public:
     // cartella dati e file dello scenario; lancia std::runtime_error se mancano i file
-    DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno);
+    DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno, bool altri_siti = false);
 
     void passo(double t, double dt, const BersaglioRadar& prizrak, const FirmaRadar& firma, double prua_prizrak,
                double rollio_prizrak);
@@ -109,17 +111,25 @@ public:
     // radar fuori uso si spegne; l'HPI fuori uso non illumina più e la sua sezione non ingaggia; un lanciatore fuori
     // uso non lancia; senza BCC la batteria non valuta. Gli eventi si aggiungono a eventi().
     void colpo(double x, double y, double z, const std::string& testata);
-    StatoBatteria stato_batteria() const { return stato_; }
-    double tempo_nello_stato() const { return t_ - t_stato_; }
+    StatoBatteria stato_batteria(int b = 0) const { return batterie_[static_cast<std::size_t>(b)].stato; }
+    double tempo_nello_stato(int b = 0) const { return t_ - batterie_[static_cast<std::size_t>(b)].t_stato; }
+    int batterie() const { return static_cast<int>(batterie_.size()); }
     bool tracciato() const;   // almeno un radar ha la traccia del Prizrak
     std::uint64_t seme() const { return seme_; }
     std::uint64_t impronta() const;
 
 private:
-    void cambia(StatoBatteria s);
+    // Ogni batteria ha la sua catena d'ingaggio, i suoi radar, i suoi missili. Non si passano bersagli fra loro: il centro di controllo non è ancora nel motore
+    struct Batteria {
+        StatoBatteria stato = StatoBatteria::riposo;
+        double t_stato = 0.0, t_ultima_traccia = -1e9, t_ultimo_lancio = -1e9;
+        int hpi = -1;   // l'HPI assegnato (indice in radar_)
+    };
+    void cambia(Batteria& b, StatoBatteria s);
+    void catena(int indice, double t, const BersaglioRadar& p);
     void ascolta(double t, const BersaglioRadar& p);
-    void lancia(double t, const BersaglioRadar& p);
-    bool fuori_uso(const std::string& ruolo) const;   // c'è almeno un elemento di quel ruolo e sono tutti distrutti
+    void lancia(int indice, double t, const BersaglioRadar& p);
+    bool fuori_uso(int indice, const std::string& ruolo) const;   // c'è almeno un elemento di quel ruolo e sono tutti distrutti
 
     const Terreno& terreno_;
     std::map<std::string, std::unique_ptr<Modello>> modelli_;
@@ -131,14 +141,14 @@ private:
     std::vector<MissileHawk> missili_;
     std::vector<EventoDifesa> eventi_;
     int lanciati_ = 0, colpi_ = 0;
-    double t_ultimo_lancio_ = -1e9, intervallo_lanci_s_ = 5.0;
+    double intervallo_lanci_s_ = 5.0;
+    double ingaggio_max_m_ = 1e12;
+    std::vector<Batteria> batterie_;
     DatiBeryoza beryoza_;
     std::vector<Contatto> contatti_;
     std::uint64_t seme_ = 1986;
-    double t_ = 0.0, t_stato_ = 0.0, t_ultima_traccia_ = -1e9;
-    StatoBatteria stato_ = StatoBatteria::riposo;
+    double t_ = 0.0;
     double valutazione_s_ = 15.0, acquisizione_max_s_ = 15.0, lancio_dopo_s_ = 6.0, perdita_s_ = 10.0;
-    int hpi_ = -1;               // l'HPI assegnato (indice in radar_)
     DatiRelyef relyef_;
     std::vector<Ascoltatore> ascolto_;
     bool relyef_acceso_ = false, punto_esm_ = false;

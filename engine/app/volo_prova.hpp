@@ -49,7 +49,7 @@ inline std::array<double, 3> corpo_a_mondo(double prua, double becc, double roll
 }
 
 // la linea di mira negli assi del corpo: il prisma ruota attorno all'asse trasversale (elevazione: 0 avanti, −90 sotto,
-// −160 indietro) e devia di lato (azimut ±90°, scelta di gioco; la Kaira vera ±35°) dentro quel piano (concept 02 §2), quindi copre ±35° di lato anche
+// −160 indietro) e devia di lato (azimut ±35°, i limiti della Kaira) dentro quel piano (concept 02 §2), quindi copre ±35° di lato anche
 // sotto l'aereo
 inline std::array<double, 3> verso_torretta(double az, double el) {
     constexpr double G = std::numbers::pi / 180.0;
@@ -75,6 +75,7 @@ public:
     // il terreno; il primo comando di brandeggio le lascia il passo, e da lì si stabilizza sul terreno come sempre
     bool guarda_avanti() const { return guarda_avanti_; }
     const DifesaAerea* difesa() const { return difesa_.get(); }
+    void imposta_altri_siti(bool si) { if (si != altri_siti_) { altri_siti_ = si; crea_difesa(); } }
     bool torretta_fuori() const { return torretta_fuori_ && torretta_moto_ <= 0.0; }
     // Punto di partenza (e di ripartenza con R): latitudine, longitudine, metri sul terreno, prua
     void imposta_partenza(double lat, double lon, double sul_terreno, double prua);
@@ -386,11 +387,16 @@ private:
     void segna(const std::string& testo);           // un segno sul nastro, se gira
     StrumentiVolo strumenti(const Posa& a) const;
     void crea_difesa();
+    bool altri_siti_ = false;   // gli altri siti del teatro, oltre al set della missione
     void passo_armi(const ComandiBanco& c, double dt);
     void esiti_difesa();
     void annota(const std::string& riga);
     void disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r, const SituazioneAttacco& o);
     double attesa_baie() const;                     // quanto passa, premendo adesso, prima che la bomba parta
+    struct SuoloPrevisto {
+        double gamma, nz_min, nz_max;
+    };
+    SuoloPrevisto suolo_previsto(double x, double y, double z, double ex, double ey, double vh) const;   // quel che il SAU chiederebbe da lì, seguendo il suolo
     double simula_sgancio(bool a_t12, bool& perso) const;   // a quanti metri dal punto cadrebbe; perso: la torretta non lo tiene
     void calcola_consenso() const;
     void disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a, const SituazioneAttacco& o);

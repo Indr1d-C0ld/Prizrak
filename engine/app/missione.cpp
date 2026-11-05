@@ -54,6 +54,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.ordine = t["ordine"].value_or(1);
     d.data = t["data"].value_or(std::string{});
     d.scenario = t["scenario"].value_or(d.scenario);
+    d.altri_siti = t["altri_siti"].value_or(d.altri_siti);
     d.vento_m_s = t["meteo"]["vento_m_s"].value_or(d.vento_m_s);
     if (const auto* o = t["ora_partenza"].as_array())
         for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);
@@ -149,11 +150,13 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
         if (esposizione_.empty()) {
             for (std::size_t i = 0; i < radar.size(); ++i) {
-                // nomi brevi per il debriefing: «HPI A», «PAR», «TPS-43E»
+                // nomi brevi per il debriefing: «HPI A», «PAR», «TPS-43E»; davanti il posto, per i siti fuori dalla missione
                 std::string nome = radar[i]->dati().nome;
                 for (const auto& e : d->elementi())
-                    if (e.radar == static_cast<int>(i)) nome = e.ruolo == "hpi" ? "HPI " + e.nome.substr(e.nome.size() - 1) : e.nome;
-                if (const auto p = nome.find("TPS-43E"); p != std::string::npos) nome = "TPS-43E";
+                    if (e.radar == static_cast<int>(i)) {
+                        nome = e.ruolo == "hpi" ? "HPI " + e.nome.substr(e.nome.size() - 1) : e.ruolo == "tps43e" ? "TPS-43E" : e.nome.substr(e.posto.empty() ? 0 : e.posto.size() + 2);
+                        if (!e.posto.empty()) nome = e.posto + " " + nome;
+                    }
                 esposizione_.push_back({nome, 0.0, -1.0});
             }
             in_traccia_.assign(radar.size(), 0);
@@ -178,6 +181,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         // obiettivi: elementi dei ruoli primari e secondari fuori uso
         int pt = 0, pd = 0, sd = 0;
         for (const auto& e : d->elementi()) {
+            if (!e.posto.empty()) continue;   // gli altri siti del teatro non sono obiettivi di questa missione
             if (contiene(d_.primari, e.ruolo)) {
                 ++pt;
                 if (e.distrutto) ++pd;
@@ -277,7 +281,7 @@ std::vector<double> Missione::scarti_impatti(const VoloProva& v) const {
     for (const auto& p : v.impatti()) {
         double m = 1e18;
         for (const auto& e : d->elementi())
-            if (contiene(d_.primari, e.ruolo)) {
+            if (e.posto.empty() && contiene(d_.primari, e.ruolo)) {
                 const Istanza& ist = d->istanze()[e.istanza];
                 m = std::min(m, std::hypot(ist.x - p[0], ist.y - p[1]));
             }

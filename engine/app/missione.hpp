@@ -23,6 +23,7 @@ struct PuntoRotta {
 
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
+    bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
     int ordine = 1;
     int ora[3] = {11, 0, 0};

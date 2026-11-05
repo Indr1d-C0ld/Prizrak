@@ -25,6 +25,8 @@ varco della prima ondata del reggimento. Dovete distruggerne i due **HPI**, gli 
 missili non si guidano. Avete **due KAB-500L** e il laser della torretta. La posizione della batteria è «vecchia di 6
 ore»; nel gioco, per ora, è quella vera.
 
+**Le batterie vicine.** Nel 1986 Reiterswiesen non era sola: Schweinfurt è a 15 km, Wildflecken a 30, Kitzingen a 48. Il motore le sa far combattere, ognuna per sé, ma in questa missione **sono spente**, come il TPS-43E di Mehlingen e la batteria belga di Flechtdorf: accese, abbattono il pilota di prova poco dopo il primo sgancio, a qualunque quota provata. Si accendono nel file della missione con `altri_siti = true`, per chi vuole provarci (capitolo 6, §6.3).
+
 | Punto | Che cosa | Previsto |
 |---|---|---|
 | partenza | sopra la Turingia, 300 m sul terreno, prua 215° | 11:20:00 |

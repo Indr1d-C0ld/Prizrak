@@ -51,7 +51,7 @@ const std::vector<VoloProva::VoceLista>& VoloProva::lista_bersagli() const {
             for (const auto& e : difesa_->elementi())
                 if (e.radar >= 0 || e.ruolo == "bcc") {
                     const Istanza& i = difesa_->istanze()[e.istanza];
-                    aggiungi(e.nome, "batteria della missione", Luogo::Tipo::sam, i.x, i.y, i.z, "M", {4.0, 40.0});
+                    aggiungi(e.nome, e.posto.empty() ? "batteria della missione" : e.ruolo == "tps43e" ? "radar di scoperta" : "batteria I-HAWK", Luogo::Tipo::sam, i.x, i.y, i.z, "M", {4.0, 40.0});
                 }
         for (const Luogo& l : luoghi_->tutti())
             if (l.tipo != Luogo::Tipo::citta) aggiungi(l.nome, l.uso.empty() ? l.combustibile : l.uso, l.tipo, l.x, l.y, terreno_.quota(l.x, l.y), l.conf, taglia(l.tipo));

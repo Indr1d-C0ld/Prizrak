@@ -90,7 +90,7 @@ double DatiRelyef::guadagno(double avanti, double, double giu) const {
     return guadagno_dbi + (avanti >= 0.0 ? lobi_laterali_db : dietro_db);
 }
 
-DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno) : terreno_(terreno) {
+DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno, bool altri_siti) : terreno_(terreno) {
     const toml::table sc = leggi(scenario);
     seme_ = static_cast<std::uint64_t>(sc["seme"].value_or(1986));
     std::map<std::string, std::string> radar_per_ruolo;
@@ -101,6 +101,7 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
         acquisizione_max_s_ = (*c)["acquisizione_max_s"].value_or(acquisizione_max_s_);
         lancio_dopo_s_ = (*c)["lancio_dopo_aggancio_s"].value_or(lancio_dopo_s_);
         perdita_s_ = (*c)["perdita_s"].value_or(perdita_s_);
+        ingaggio_max_m_ = (*c)["ingaggio_max_m"].value_or(ingaggio_max_m_);
         intervallo_lanci_s_ = (*c)["intervallo_lanci_s"].value_or(intervallo_lanci_s_);
     }
     const int missili_per_lanciatore = sc["catena_ihawk"]["missili_per_lanciatore"].value_or(3);
@@ -126,8 +127,12 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
     if (const std::string f = dati + "/sensori/relyef.toml"; std::filesystem::exists(f)) relyef_ = DatiRelyef::carica(f);
     const auto* siti = sc["siti"].as_array();
     if (!siti) errore(scenario, "manca [[siti]]");
-    for (const auto& n : *siti) {
-        const auto* s = n.as_table();
+    std::vector<const toml::node*> elenco;
+    for (const auto& n : *siti) elenco.push_back(&n);
+    if (const auto* altri = sc["siti_teatro"].as_array(); altri && altri_siti)
+        for (const auto& n : *altri) elenco.push_back(&n);
+    for (const toml::node* n : elenco) {
+        const auto* s = n->as_table();
         if (!s) continue;
         const std::string nome_sito = (*s)["sito"].value_or(std::string{});
         double cx = 0, cy = 0;
@@ -136,6 +141,12 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
         const toml::table st = leggi(ps);
         const auto* el = st["elementi"].as_array();
         if (!el) errore(ps, "manca [[elementi]]");
+        // un sito con gli illuminatori è una batteria. I siti col nome sono gli altri del teatro, e i loro elementi lo portano davanti: la missione riguarda gli altri
+        const std::string posto = (*s)["nome"].value_or(std::string{});
+        int batteria = -1;
+        for (const auto& e : *el)
+            if (const auto* x = e.as_table(); x && (*x)["ruolo"].value_or(std::string{}) == "hpi") batteria = static_cast<int>(batterie_.size());
+        if (batteria >= 0) batterie_.emplace_back();
         for (const auto& e : *el) {
             const auto* x = e.as_table();
             if (!x) continue;
@@ -153,6 +164,9 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
             el_.istanza = istanze_.size();
             el_.ruolo = (*x)["ruolo"].value_or(std::string{});
             el_.nome = (*x)["nome"].value_or(el_.ruolo);
+            el_.batteria = batteria;
+            el_.posto = posto;
+            if (!posto.empty()) el_.nome = posto + ": " + el_.nome;
             if (el_.ruolo == "lanciatore") el_.missili = missili_per_lanciatore;
             if (const auto it = radar_per_ruolo.find(el_.ruolo); it != radar_per_ruolo.end()) {
                 const int id = static_cast<int>(radar_.size()) + 1;
@@ -169,7 +183,7 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
         if (e.ruolo != "lanciatore") continue;
         double migliore = 1e18;
         for (std::size_t k = 0; k < elementi_.size(); ++k) {
-            if (elementi_[k].ruolo != "hpi") continue;
+            if (elementi_[k].ruolo != "hpi" || elementi_[k].batteria != e.batteria) continue;
             const Istanza& a = istanze_[e.istanza];
             const Istanza& b = istanze_[elementi_[k].istanza];
             const double d = std::hypot(a.x - b.x, a.y - b.y);
@@ -187,22 +201,23 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
     if (const std::string f = dati + "/danni/sito_ihawk.toml"; std::filesystem::exists(f)) danni_sito_ = TabelleDanni::carica(f);
 }
 
-bool DifesaAerea::fuori_uso(const std::string& ruolo) const {
+bool DifesaAerea::fuori_uso(int indice, const std::string& ruolo) const {
     bool c_e = false;
     for (const auto& e : elementi_)
-        if (e.ruolo == ruolo) {
+        if (e.batteria == indice && e.ruolo == ruolo) {
             if (!e.distrutto) return false;
             c_e = true;
         }
     return c_e;
 }
 
-void DifesaAerea::lancia(double t, const BersaglioRadar& p) {
+void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p) {
+    const int hpi = batterie_[static_cast<std::size_t>(indice)].hpi;
     // il primo lanciatore della sezione dell'HPI assegnato con missili e in condizione di tirare
     int scelto = -1;
     for (std::size_t k = 0; k < elementi_.size() && scelto < 0; ++k) {
         const auto& e = elementi_[k];
-        if (e.ruolo == "lanciatore" && !e.distrutto && e.missili > 0 && e.sezione >= 0 && elementi_[static_cast<std::size_t>(e.sezione)].radar == hpi_)
+        if (e.ruolo == "lanciatore" && !e.distrutto && e.missili > 0 && e.sezione >= 0 && elementi_[static_cast<std::size_t>(e.sezione)].radar == hpi)
             scelto = static_cast<int>(k);
     }
     if (scelto < 0) return;
@@ -235,11 +250,11 @@ void DifesaAerea::lancia(double t, const BersaglioRadar& p) {
     m.o.vx = 30.0 * std::cos(el) * std::sin(az);
     m.o.vy = 30.0 * std::cos(el) * std::cos(az);
     m.o.vz = 30.0 * std::sin(el);
-    m.hpi = hpi_;
+    m.hpi = hpi;
     m.lanciatore = scelto;
     missili_.push_back(m);
     --e.missili;
-    t_ultimo_lancio_ = t;
+    batterie_[static_cast<std::size_t>(indice)].t_ultimo_lancio = t;
     eventi_.push_back({TipoEvento::lancio, m.o.x, m.o.y, m.o.z, 0.0, scelto});
 }
 
@@ -258,11 +273,12 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
             istanze_[e.istanza].relitto = true;
             if (e.radar >= 0) {
                 radar_[static_cast<std::size_t>(e.radar)]->accendi(false);
-                if (e.radar == hpi_) {
-                    radar_[static_cast<std::size_t>(hpi_)]->insegui(-1);
-                    hpi_ = -1;
-                    cambia(StatoBatteria::valutazione);   // l'ICC riassegna a un'altra sezione, se c'è
-                }
+                if (e.batteria >= 0)
+                    if (Batteria& b = batterie_[static_cast<std::size_t>(e.batteria)]; e.radar == b.hpi) {
+                        radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
+                        b.hpi = -1;
+                        cambia(b, StatoBatteria::valutazione);   // l'ICC riassegna a un'altra sezione, se c'è
+                    }
             }
             if (e.ruolo == "lanciatore") e.missili = 0;
             eventi_.push_back({TipoEvento::distrutto_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
@@ -273,9 +289,9 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
     }
 }
 
-void DifesaAerea::cambia(StatoBatteria s) {
-    stato_ = s;
-    t_stato_ = t_;
+void DifesaAerea::cambia(Batteria& b, StatoBatteria s) {
+    b.stato = s;
+    b.t_stato = t_;
 }
 
 bool DifesaAerea::tracciato() const {
@@ -312,6 +328,66 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
     punto_esm_ = sentono >= 2;
 }
 
+void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
+    Batteria& b = batterie_[static_cast<std::size_t>(indice)];
+    // catena d'ingaggio dell'I-HAWK (dossier 04 §2.3): PAR e CWAR scoprono, l'ICC valuta, l'HPI acquisisce e aggancia
+    bool scoperto = false;
+    int hpi_libero = -1;
+    for (const auto& e : elementi_) {
+        if (e.radar < 0 || e.batteria != indice) continue;
+        const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
+        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia(p.id)) scoperto = true;
+        if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
+    }
+    const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->traccia(p.id);
+    // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar. Vale per la batteria della missione: non c'è ancora chi lo smisti alle altre
+    const bool punto = indice == 0 && punto_esm_ && t >= allerta_da_ && t < allerta_fino_;
+    if (scoperto || hpi_traccia || punto) b.t_ultima_traccia = t;
+    const double nello_stato = t - b.t_stato;
+    const double valutazione_s = in_allerta() ? std::min(valutazione_s_, allerta_valutazione_s_) : valutazione_s_;
+    const double lancio_dopo_s = in_allerta() ? std::min(lancio_dopo_s_, allerta_lancio_s_) : lancio_dopo_s_;
+    auto rinuncia = [&] {
+        if (b.hpi >= 0) radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
+        b.hpi = -1;
+        cambia(b, StatoBatteria::riposo);
+    };
+    // oltre questa distanza non si assegna un illuminatore, e quello assegnato molla: il missile non ci arriverebbe
+    const auto a_tiro = [&](int r) { return std::hypot(radar_[static_cast<std::size_t>(r)]->x() - p.x, radar_[static_cast<std::size_t>(r)]->y() - p.y) <= ingaggio_max_m_; };
+    if (b.hpi >= 0 && !a_tiro(b.hpi)) {
+        rinuncia();
+        return;
+    }
+    switch (b.stato) {
+        case StatoBatteria::riposo:
+        case StatoBatteria::scoperta:
+            if ((scoperto || punto) && !fuori_uso(indice, "bcc")) cambia(b, StatoBatteria::valutazione);   // senza BCC non c'è chi valuta
+            break;
+        case StatoBatteria::valutazione:
+            if (t - b.t_ultima_traccia > perdita_s_ || fuori_uso(indice, "bcc")) rinuncia();
+            else if (nello_stato >= valutazione_s && hpi_libero >= 0 && a_tiro(hpi_libero)) {
+                b.hpi = hpi_libero;
+                radar_[static_cast<std::size_t>(b.hpi)]->insegui(p.id);
+                cambia(b, StatoBatteria::acquisizione);
+            }
+            break;
+        case StatoBatteria::acquisizione:
+            if (hpi_traccia) cambia(b, StatoBatteria::aggancio);
+            else if (nello_stato > acquisizione_max_s_) {
+                if (t - b.t_ultima_traccia > perdita_s_) rinuncia();
+                else cambia(b, StatoBatteria::acquisizione);   // ritenta
+            }
+            break;
+        case StatoBatteria::aggancio:
+        case StatoBatteria::lancio:
+            if (!hpi_traccia) cambia(b, StatoBatteria::acquisizione);
+            else if (b.stato == StatoBatteria::aggancio && nello_stato >= lancio_dopo_s) cambia(b, StatoBatteria::lancio);
+            break;
+    }
+    // pronta al lancio: un MIM-23B alla volta per batteria, dai lanciatori della sezione, il successivo quando il precedente è finito e passato l'intervallo dello scenario
+    const bool in_volo = std::any_of(missili_.begin(), missili_.end(), [&](const MissileHawk& m) { return m.lanciatore >= 0 && elementi_[static_cast<std::size_t>(m.lanciatore)].batteria == indice; });
+    if (hawk_ && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) lancia(indice, t, p);
+}
+
 void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const FirmaRadar& firma, double prua_prizrak,
                         double rollio_prizrak) {
     t_ = t;
@@ -319,58 +395,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     const std::vector<BersaglioRadar> bersagli{p};
     for (auto& r : radar_) r->passo(t, dt, bersagli, firma, terreno_, seme_);
 
-    // catena d'ingaggio dell'I-HAWK (dossier 04 §2.3): PAR e CWAR scoprono, l'ICC valuta, l'HPI acquisisce e aggancia
-    bool scoperto = false;
-    int hpi_libero = -1;
-    for (const auto& e : elementi_) {
-        if (e.radar < 0) continue;
-        const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
-        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia(p.id)) scoperto = true;
-        if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
-    }
-    const bool hpi_traccia = hpi_ >= 0 && radar_[static_cast<std::size_t>(hpi_)]->traccia(p.id);
-    // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar
-    const bool punto = punto_esm_ && t >= allerta_da_ && t < allerta_fino_;
-    if (scoperto || hpi_traccia || punto) t_ultima_traccia_ = t;
-    const double nello_stato = t - t_stato_;
-    const double valutazione_s = in_allerta() ? std::min(valutazione_s_, allerta_valutazione_s_) : valutazione_s_;
-    const double lancio_dopo_s = in_allerta() ? std::min(lancio_dopo_s_, allerta_lancio_s_) : lancio_dopo_s_;
-    auto rinuncia = [&] {
-        if (hpi_ >= 0) radar_[static_cast<std::size_t>(hpi_)]->insegui(-1);
-        hpi_ = -1;
-        cambia(StatoBatteria::riposo);
-    };
-    switch (stato_) {
-        case StatoBatteria::riposo:
-        case StatoBatteria::scoperta:
-            if ((scoperto || punto) && !fuori_uso("bcc")) cambia(StatoBatteria::valutazione);   // senza BCC non c'è chi valuta
-            break;
-        case StatoBatteria::valutazione:
-            if (t - t_ultima_traccia_ > perdita_s_ || fuori_uso("bcc")) rinuncia();
-            else if (nello_stato >= valutazione_s && hpi_libero >= 0) {
-                hpi_ = hpi_libero;
-                radar_[static_cast<std::size_t>(hpi_)]->insegui(p.id);
-                cambia(StatoBatteria::acquisizione);
-            }
-            break;
-        case StatoBatteria::acquisizione:
-            if (hpi_traccia) cambia(StatoBatteria::aggancio);
-            else if (nello_stato > acquisizione_max_s_) {
-                if (t - t_ultima_traccia_ > perdita_s_) rinuncia();
-                else cambia(StatoBatteria::acquisizione);   // ritenta
-            }
-            break;
-        case StatoBatteria::aggancio:
-        case StatoBatteria::lancio:
-            if (!hpi_traccia) cambia(StatoBatteria::acquisizione);
-            else if (stato_ == StatoBatteria::aggancio && nello_stato >= lancio_dopo_s) cambia(StatoBatteria::lancio);
-            break;
-    }
-
-    // pronta al lancio: un MIM-23B alla volta dai lanciatori della sezione, il successivo quando il precedente è
-    // finito e passato l'intervallo dello scenario
-    if (hawk_ && stato_ == StatoBatteria::lancio && hpi_ >= 0 && missili_.empty() && t - t_ultimo_lancio_ >= intervallo_lanci_s_)
-        lancia(t, p);
+    for (int i = 0; i < static_cast<int>(batterie_.size()); ++i) catena(i, t, p);
 
     // missili in volo: guidati finché il loro HPI illumina il Prizrak; la spoletta guarda il Prizrak
     Riferimento bersaglio{true, p.x, p.y, p.z, p.vx, p.vy, p.vz};
@@ -392,7 +417,10 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         }
     }
     // l'intervallo per il prossimo lancio conta dalla fine del missile (valutazione del colpo)
-    if (std::erase_if(missili_, [](const MissileHawk& m) { return m.o.esito != EsitoOrdigno::in_volo; }) > 0) t_ultimo_lancio_ = t;
+    for (const auto& m : missili_)
+        if (m.o.esito != EsitoOrdigno::in_volo && m.lanciatore >= 0)
+            if (const int k = elementi_[static_cast<std::size_t>(m.lanciatore)].batteria; k >= 0) batterie_[static_cast<std::size_t>(k)].t_ultimo_lancio = t;
+    std::erase_if(missili_, [](const MissileHawk& m) { return m.o.esito != EsitoOrdigno::in_volo; });
 
     // l'HPI si brandeggia verso il bersaglio che illumina, i lanciatori della sua sezione lo seguono (parti mobili)
     for (const auto& e : elementi_) {
@@ -455,7 +483,8 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
 }
 
 std::uint64_t DifesaAerea::impronta() const {
-    std::uint64_t h = static_cast<std::uint64_t>(stato_) * 0x9E3779B97F4A7C15ull;
+    std::uint64_t h = 0;
+    for (const auto& b : batterie_) h = (h ^ static_cast<std::uint64_t>(b.stato)) * 0x9E3779B97F4A7C15ull;
     for (const auto& r : radar_) h = (h ^ r->impronta()) * 1099511628211ull;
     for (const auto& m : missili_) h = (h ^ std::bit_cast<std::uint64_t>(m.o.x + m.o.y + m.o.z)) * 1099511628211ull;
     for (const auto& e : elementi_) h = (h ^ (e.distrutto ? 2u : 0u) ^ (e.danneggiato ? 1u : 0u)) * 1099511628211ull;

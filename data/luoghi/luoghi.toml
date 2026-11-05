@@ -36,6 +36,9 @@ elementi = [{ modello = "torre_guardia", x = 0, y = 0 }, { modello = "hangar", x
 [piante.radome]
 elementi = [{ modello = "radome", x = -25, y = 0 }, { modello = "radome", x = 25, y = 0 }, { modello = "blocco_caserma", x = 0, y = -40 }]
 
+[piante.s75]
+elementi = [{ modello = "rampa_s75", x = 0, y = 120 }, { modello = "rampa_s75", x = 104, y = 60 }, { modello = "rampa_s75", x = 104, y = -60 }, { modello = "rampa_s75", x = 0, y = -120 }, { modello = "rampa_s75", x = -104, y = -60 }, { modello = "rampa_s75", x = -104, y = 60 }, { modello = "cabina_fan_song", x = 0, y = 0 }]
+
 [piante.staudinger]
 elementi = [{ modello = "ciminiera_250", x = 0, y = 0 }, { modello = "torre_iperbolica_128", x = -250, y = 40 }, { modello = "sala_macchine", x = 110, y = 0 }, { modello = "sala_macchine", x = 110, y = 90 }]
 
@@ -2734,6 +2737,105 @@ conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
 
 [[luogo]]
+nome = "Comando del Distretto militare III"
+tipo = "base"
+lat = 51.34
+lon = 12.375
+rango = 1
+fazione = "patto"
+uso = "RDT, Lipsia"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "4ª divisione motorizzata"
+tipo = "base"
+lat = 50.978
+lon = 11.029
+rango = 2
+fazione = "patto"
+uso = "RDT, Erfurt"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "11ª divisione motorizzata"
+tipo = "base"
+lat = 51.483
+lon = 11.97
+rango = 2
+fazione = "patto"
+uso = "RDT, Halle"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "3ª brigata missili"
+tipo = "base"
+lat = 51.09
+lon = 12.45
+rango = 3
+fazione = "patto"
+uso = "RDT, Tautenhain; posizione del paese da verificare"
+conf = "B"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "3° reggimento genio"
+tipo = "base"
+lat = 50.88
+lon = 12.083
+rango = 3
+fazione = "patto"
+uso = "RDT, Gera"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "3° reggimento pontieri"
+tipo = "base"
+lat = 51.835
+lon = 12.243
+rango = 3
+fazione = "patto"
+uso = "RDT, Dessau"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "3° reggimento d'artiglieria"
+tipo = "base"
+lat = 51.34
+lon = 12.375
+rango = 3
+fazione = "patto"
+uso = "RDT, Lipsia"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "3° battaglione radio e radioricognizione"
+tipo = "base"
+lat = 50.72
+lon = 11.34
+rango = 3
+fazione = "patto"
+uso = "RDT, Rudolstadt"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "Grenzkommando Süd"
+tipo = "base"
+lat = 50.978
+lon = 11.029
+rango = 2
+fazione = "patto"
+uso = "RDT, truppe di confine; Erfurt"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
 nome = "Wasserkuppe"
 tipo = "radar"
 lat = 50.4976
@@ -2785,7 +2887,7 @@ lat = 49.49
 lon = 7.84
 rango = 2
 fazione = "nato"
-uso = "TPS-43E, 601° stormo USAF"
+uso = "TPS-43E, 601° stormo USAF; attivo"
 conf = "M"
 fonte = "dossier 04 §1.2; posizione: il paese"
 
@@ -2855,10 +2957,9 @@ lat = 50.39
 lon = 9.845
 rango = 2
 fazione = "nato"
-uso = "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione"
+uso = "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione; attiva"
 conf = "M"
 fonte = "usarmygermany.com, 10th ADA Brigade [M]; posizione nel poligono STIMA"
-pianta = "hawk"
 
 [[luogo]]
 nome = "Schweinfurt Conn"
@@ -2867,10 +2968,9 @@ lat = 50.056
 lon = 10.16
 rango = 3
 fazione = "nato"
-uso = "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988"
+uso = "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988; attiva"
 conf = "M"
 fonte = "usarmygermany.com, 69th ADA Brigade [M]"
-pianta = "hawk"
 
 [[luogo]]
 nome = "Dörrnwasserlos"
@@ -2891,10 +2991,9 @@ lat = 49.752
 lon = 10.19
 rango = 3
 fazione = "nato"
-uso = "I-HAWK, B/6-52 ADA, poi Patriot dal 1987"
+uso = "I-HAWK, B/6-52 ADA, poi Patriot dal 1987; nel 1986 ancora HAWK, attiva"
 conf = "B"
 fonte = "usarmygermany.com, 69th ADA Brigade [M]; posizione STIMA"
-pianta = "hawk"
 
 [[luogo]]
 nome = "Giessen Annerod"
@@ -2925,10 +3024,9 @@ lat = 51.3
 lon = 8.85
 rango = 3
 fazione = "nato"
-uso = "HAWK belga in prima linea"
+uso = "HAWK belga in prima linea; attiva"
 conf = "M"
 fonte = "dossier 04 §4.2"
-pianta = "hawk"
 
 [[luogo]]
 nome = "18ª brigata contraerea"
@@ -2984,3 +3082,81 @@ fazione = "patto"
 uso = "Naumburg"
 conf = "M"
 fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "3° reggimento missili contraerei"
+tipo = "sam"
+lat = 51.16
+lon = 12.1
+rango = 3
+fazione = "patto"
+uso = "RDT, Distretto III, Hohenmölsen"
+conf = "M"
+fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+
+[[luogo]]
+nome = "51ª brigata contraerea"
+tipo = "sam"
+lat = 51.12
+lon = 11.18
+rango = 2
+fazione = "patto"
+uso = "RDT, comando a Sprötau"
+conf = "M"
+fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+
+[[luogo]]
+nome = "FRA 5123 Seeberg"
+tipo = "sam"
+lat = 50.9223
+lon = 10.7885
+rango = 2
+fazione = "patto"
+uso = "RDT, S-75 presso Gotha; FRA 193 dal 1974, FRA 513 dal 1980, numero 5123 dal 1988"
+conf = "M"
+fonte = "waymarking, posizione missilistica di Seeberg [M]; pianta a sei rampe: mil-airfields, Kroppen [B]"
+pianta = "s75"
+
+[[luogo]]
+nome = "FRA 5121 Dietersdorf"
+tipo = "sam"
+lat = 51.48
+lon = 10.87
+rango = 3
+fazione = "patto"
+uso = "RDT, 51ª brigata; posizione: il paese, ambigua"
+conf = "B"
+fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+
+[[luogo]]
+nome = "FRA 5122 Blankenburg"
+tipo = "sam"
+lat = 50.68
+lon = 11.27
+rango = 3
+fazione = "patto"
+uso = "RDT, 51ª brigata; posizione: il paese, ambigua"
+conf = "B"
+fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+
+[[luogo]]
+nome = "FRA 5124 Remda"
+tipo = "sam"
+lat = 50.76
+lon = 11.22
+rango = 3
+fazione = "patto"
+uso = "RDT, 51ª brigata; posizione: il paese"
+conf = "B"
+fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+
+[[luogo]]
+nome = "FRA 5125 Eckolstädt"
+tipo = "sam"
+lat = 51.03
+lon = 11.57
+rango = 3
+fazione = "patto"
+uso = "RDT, 51ª brigata; posizione: il paese"
+conf = "B"
+fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"

@@ -6,6 +6,8 @@ baricentro del poligono CORINE 124 del 1990, che è una misura. fazione: nato, p
 scala media, 3 solo da vicino.
 """
 
+import math
+
 # (nome, lat, lon, rango, stato)
 CITTA_RFT = """
 Francoforte sul Meno 50.110 8.682 1
@@ -235,7 +237,7 @@ PIANTE = {
 
 
 # ---------------------------------------------------------------- secondo lotto: basi, radar, SAM
-# A est, in questo lotto, solo forze sovietiche; dal 5/11/2026 il nostro lato comprende anche la RDT (dossier 13 §3.4), che arriva col prossimo lotto.
+# A est le forze sovietiche e, dal nodo 21, quelle della RDT: dal 5/11/2026 il nostro lato comprende anche loro (dossier 13 §3.4). Fazione «patto», con «RDT» nell'uso.
 # pianta None: la posizione è solo la città del reparto, quindi la voce sta sulla carta e nel mondo non si mette niente: la caserma vera non si sa dov'è.
 F_V = "en.wikipedia, V Corps (United States): reparto e città [M]"
 F_VII = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
@@ -244,6 +246,8 @@ F_CW = "coldwardecoded.blogspot.com, ordine di battaglia del 1989, fonte debole 
 F_BW = "conoscenza consolidata, da verificare con una fonte [B]"
 F_10 = "usarmygermany.com, 10th ADA Brigade [M]"
 F_69 = "usarmygermany.com, 69th ADA Brigade [M]"
+F_NVA = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: reparto e città [M]"
+F_LSK = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
 # nome, lat, lon, fazione, uso, rango, conf, fonte, pianta
 BASI = [
     ("Comando del V Corpo", 50.123, 8.668, "nato", "Abrams Building, Francoforte; posizione esatta non trovata (dossier 08)", 2, "M", "dossier 08; " + F_V, None),
@@ -285,13 +289,22 @@ BASI = [
     ("449ª brigata missili", 50.835, 10.947, "patto", "Arnstadt", 3, "M", F_8G, None),
     ("119° reggimento carri", 51.100, 10.650, "patto", "Bad Langensalza", 3, "M", F_8G, None),
     ("900° battaglione d'assalto aereo", 51.340, 12.375, "patto", "Lipsia", 3, "M", F_8G, None),
+    ("Comando del Distretto militare III", 51.340, 12.375, "patto", "RDT, Lipsia", 1, "M", F_NVA, None),
+    ("4ª divisione motorizzata", 50.978, 11.029, "patto", "RDT, Erfurt", 2, "M", F_NVA, None),
+    ("11ª divisione motorizzata", 51.483, 11.970, "patto", "RDT, Halle", 2, "M", F_NVA, None),
+    ("3ª brigata missili", 51.09, 12.45, "patto", "RDT, Tautenhain; posizione del paese da verificare", 3, "B", F_NVA, None),
+    ("3° reggimento genio", 50.880, 12.083, "patto", "RDT, Gera", 3, "M", F_NVA, None),
+    ("3° reggimento pontieri", 51.835, 12.243, "patto", "RDT, Dessau", 3, "M", F_NVA, None),
+    ("3° reggimento d'artiglieria", 51.340, 12.375, "patto", "RDT, Lipsia", 3, "M", F_NVA, None),
+    ("3° battaglione radio e radioricognizione", 50.720, 11.340, "patto", "RDT, Rudolstadt", 3, "M", F_NVA, None),
+    ("Grenzkommando Süd", 50.978, 11.029, "patto", "RDT, truppe di confine; Erfurt", 2, "B", F_BW, None),
 ]
 RADAR = [
     ("Wasserkuppe", 50.4976, 9.9363, "nato", "stazione radar, fino a quattro radome; nella slice anche il TPS-43E", 1, "A", "dossier 08 §4.6, dossier 15 §5", "radome"),
     ("Lauda", 49.560, 9.710, "nato", "CRC dal 1984–85, con HADR secondo un elenco; bunker «Gustav»", 2, "M", "dossier 04 §1.2 e §4.1; posizione: la città", None),
     ("Erndtebrück", 50.990, 8.250, "nato", "sito MPR probabile, dedotto", 2, "B", "dossier 04 §1.2 [B]; posizione: la città", None),
     ("Auenhausen", 51.750, 9.200, "nato", "sito MPR probabile, dedotto", 3, "B", "dossier 04 §1.2 [B]; posizione: la città", None),
-    ("Mehlingen", 49.490, 7.840, "nato", "TPS-43E, 601° stormo USAF", 2, "M", "dossier 04 §1.2; posizione: il paese", None),
+    ("Mehlingen", 49.490, 7.840, "nato", "TPS-43E, 601° stormo USAF; attivo", 2, "M", "dossier 04 §1.2; posizione: il paese", None),
     ("Schneeberg", 50.050, 11.850, "nato", "posto d'ascolto e radar sul Fichtelgebirge", 3, "B", F_BW, "radome"),
     ("Hoher Meissner", 51.210, 9.860, "nato", "posto d'ascolto", 3, "B", F_BW, "radome"),
     ("Brocken", 51.7991, 10.6156, "patto", "posto d'ascolto sovietico, e della RDT, sulla cima", 2, "M", "conoscenza consolidata [M]", "radome"),
@@ -299,18 +312,25 @@ RADAR = [
 ]
 SAM = [
     ("Reiterswiesen", 50.1842, 10.0985, "nato", "I-HAWK, A/1-1, poi A/3-52 ADA; è la batteria viva della slice", 2, "M", "dossier 08 §4.6; " + F_10, None),
-    ("Wildflecken", 50.390, 9.845, "nato", "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione", 2, "M", F_10 + "; posizione nel poligono STIMA", "hawk"),
-    ("Schweinfurt Conn", 50.056, 10.160, "nato", "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988", 3, "M", F_69, "hawk"),
+    ("Wildflecken", 50.390, 9.845, "nato", "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione; attiva", 2, "M", F_10 + "; posizione nel poligono STIMA", None),
+    ("Schweinfurt Conn", 50.056, 10.160, "nato", "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988; attiva", 3, "M", F_69, None),
     ("Dörrnwasserlos", 49.995, 11.055, "nato", "I-HAWK, C/3-7 ADA, a nord-nord-est di Bamberga; documentata fino al 1985", 3, "B", F_69 + "; posizione: il paese", "hawk"),
-    ("Kitzingen", 49.752, 10.190, "nato", "I-HAWK, B/6-52 ADA, poi Patriot dal 1987", 3, "B", F_69 + "; posizione STIMA", "hawk"),
+    ("Kitzingen", 49.752, 10.190, "nato", "I-HAWK, B/6-52 ADA, poi Patriot dal 1987; nel 1986 ancora HAWK, attiva", 3, "B", F_69 + "; posizione STIMA", None),
     ("Giessen Annerod", 50.5756, 8.7380, "nato", "Patriot, A/4-43 ADA, ex sito HAWK; date in conflitto", 2, "M", "dossier 08 §4.6; " + F_10, None),
     ("Hanau", 50.150, 8.960, "nato", "Patriot, 2/43 ADA; sito non trovato", 3, "B", "dossier 08 §4.6; posizione: la città", None),
-    ("Flechtdorf", 51.300, 8.850, "nato", "HAWK belga in prima linea", 3, "M", "dossier 04 §4.2", "hawk"),
+    ("Flechtdorf", 51.300, 8.850, "nato", "HAWK belga in prima linea; attiva", 3, "M", "dossier 04 §4.2", None),
     ("18ª brigata contraerea", 50.949, 10.701, "patto", "Gotha; un'altra fonte dà battaglioni ad Arnstadt, Meiningen e Saalfeld", 2, "M", F_8G, None),
     ("1075° reggimento contraereo", 50.980, 11.329, "patto", "Weimar", 3, "M", F_8G, None),
     ("286° reggimento contraereo della Guardia", 51.483, 11.970, "patto", "Halle", 3, "M", F_8G, None),
     ("915° reggimento contraereo", 50.827, 10.733, "patto", "Ohrdruf", 3, "M", F_8G, None),
     ("901° reggimento contraereo", 51.151, 11.810, "patto", "Naumburg", 3, "M", F_8G, None),
+    ("3° reggimento missili contraerei", 51.16, 12.10, "patto", "RDT, Distretto III, Hohenmölsen", 3, "M", F_NVA, None),
+    ("51ª brigata contraerea", 51.12, 11.18, "patto", "RDT, comando a Sprötau", 2, "M", F_LSK, None),
+    ("FRA 5123 Seeberg", 50.9223, 10.7885, "patto", "RDT, S-75 presso Gotha; FRA 193 dal 1974, FRA 513 dal 1980, numero 5123 dal 1988", 2, "M", "waymarking, posizione missilistica di Seeberg [M]; pianta a sei rampe: mil-airfields, Kroppen [B]", "s75"),
+    ("FRA 5121 Dietersdorf", 51.48, 10.87, "patto", "RDT, 51ª brigata; posizione: il paese, ambigua", 3, "B", F_LSK, None),
+    ("FRA 5122 Blankenburg", 50.68, 11.27, "patto", "RDT, 51ª brigata; posizione: il paese, ambigua", 3, "B", F_LSK, None),
+    ("FRA 5124 Remda", 50.76, 11.22, "patto", "RDT, 51ª brigata; posizione: il paese", 3, "B", F_LSK, None),
+    ("FRA 5125 Eckolstädt", 51.03, 11.57, "patto", "RDT, 51ª brigata; posizione: il paese", 3, "B", F_LSK, None),
 ]
 PIANTE.update({
     "caserma": [("blocco_caserma", -70, 50), ("blocco_caserma", 0, 50), ("blocco_caserma", 70, 50), ("blocco_caserma", -70, -50), ("blocco_caserma", 70, -50)],
@@ -320,6 +340,8 @@ PIANTE.update({
     "gama": [("ricovero_gama", -120, 60), ("ricovero_gama", 0, 60), ("ricovero_gama", 120, 60), ("ricovero_gama", -120, -60), ("ricovero_gama", 0, -60), ("ricovero_gama", 120, -60),
              ("torre_guardia", 220, 150), ("torre_guardia", -220, -150)],
     "radome": [("radome", -25, 0), ("radome", 25, 0), ("blocco_caserma", 0, -40)],
+    # S-75: sei rampe in cerchio attorno al radar di tiro (mil-airfields, Kroppen, [B]); il raggio è STIMA
+    "s75": [("rampa_s75", round(120 * math.sin(math.radians(a))), round(120 * math.cos(math.radians(a)))) for a in range(0, 360, 60)] + [("cabina_fan_song", 0, 0)],
     "hawk": [("an_mpq50_par", 0, 0), ("an_mpq55_cwar", 30, 20), ("an_mpq57_hpi", -60, 60), ("an_mpq57_hpi", 60, -60),
              ("m192_lanciatore", -120, 80), ("m192_lanciatore", -140, 0), ("m192_lanciatore", -120, -80), ("m192_lanciatore", 120, 80), ("m192_lanciatore", 140, 0), ("m192_lanciatore", 120, -80)],
 })

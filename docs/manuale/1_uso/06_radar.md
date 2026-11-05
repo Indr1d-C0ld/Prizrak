@@ -61,6 +61,8 @@ traccia gli servono più conferme: per esempio 2 passaggi su 3.
 
 Se la batteria perde ogni traccia per 10 secondi torna a riposo.
 
+**Più batterie.** *Nodo 21 del motore, versione 0.21.0.* Una missione può accendere anche gli altri siti del teatro: le I-HAWK di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf, belga, e il TPS-43E di Mehlingen. Ognuna ha la sua catena, i suoi radar e i suoi missili, uno alla volta per batteria: tre batterie sono tre missili insieme. **Non si passano i bersagli:** il centro di controllo non c'è ancora, quindi ognuna deve scoprirvi da sé, e i punti delle stazioni d'ascolto arrivano solo a quella della missione. Oltre i 60 km (STIMA) una batteria non vi assegna un illuminatore, e quello assegnato molla. Colpire una batteria non tocca le altre. Dei loro radar sono segnati il posto e il nome, per esempio «Wildflecken: HPI della sezione A», e nel debriefing compaiono solo i cinque che vi hanno visto più a lungo. In «Porta aperta» sono spenti (capitolo 12, §12.2).
+
 ### 6.3.1 I missili MIM-23B
 
 *Nel gioco dal nodo 5.*
@@ -142,7 +144,7 @@ clic mette o sposta un punto di rotta (capitolo 12, §12.3.1), alla scala e nel 
 
 Sulla carta trovate:
 - i boschi, l'acqua, i paesi e le curve di livello;
-- le **città** (un quadratino), gli **aeroporti** (una pista nella sua direzione), le **centrali** (una ciminiera), le **basi e i reparti** (una bandierina), i **radar e i posti d'ascolto** (un'antenna) e i **SAM** (una freccia), in rosso se del Patto, col nome secondo la scala. Sono ciò che l'intelligence sa: di molti reparti si conosce solo la città. I radar e i SAM segnati **non vedono e non sparano ancora**, salvo la batteria di Reiterswiesen e il radar della Wasserkuppe della slice. I nomi: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni, soprattutto a est, sono da verificare, e il catalogo lo dice voce per voce;
+- le **città** (un quadratino), gli **aeroporti** (una pista nella sua direzione), le **centrali** (una ciminiera), le **basi e i reparti** (una bandierina), i **radar e i posti d'ascolto** (un'antenna) e i **SAM** (una freccia), in rosso se del Patto, col nome secondo la scala. Sono ciò che l'intelligence sa: di molti reparti si conosce solo la città. Dal nodo 21 ci sono anche le forze della RDT. I radar e i SAM segnati **in gran parte non vedono e non sparano ancora**: vive sono la batteria di Reiterswiesen e il radar della Wasserkuppe, e, se la missione li accende (§6.3), le batterie di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf e il radar di Mehlingen. I nomi: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni sono da verificare, da una parte e dall'altra, e il catalogo lo dice voce per voce;
 - i radar, col nome; il quadratino diventa rosso quando quel radar ha la vostra traccia;
 - per ogni radar, un cerchio tratteggiato con la distanza a cui vi scoprirebbe con probabilità 0,5 nell'aspetto che
   gli mostrate **adesso**, senza contare il terreno. Virate e lo vedete cambiare;

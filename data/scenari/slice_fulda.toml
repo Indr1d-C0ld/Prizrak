@@ -18,6 +18,7 @@ valutazione_s = 15.0         # ICC e ufficiale di batteria: assegnazione a una s
 acquisizione_max_s = 15.0    # l'HPI cerca e aggancia; oltre, rinuncia (STIMA)
 lancio_dopo_aggancio_s = 6.0 # ordine di fuoco dopo l'aggancio (STIMA)
 perdita_s = 10.0             # senza tracce per questo tempo, la batteria torna a riposo (STIMA)
+ingaggio_max_m = 60000.0     # oltre, niente illuminatore: il MIM-23B arriva a 40 km, il margine è per chi si avvicina (STIMA)
 # nodo 5: i MIM-23B (data/armi/mim23b.toml). Un missile alla volta dalla sezione dell'HPI che illumina; il successivo
 # quando il precedente è esploso o perso, dopo l'intervallo (STIMA [B]: il «Ripple Two» del dossier 06 §7.5 è per dopo)
 intervallo_lanci_s = 5.0
@@ -66,3 +67,35 @@ lon = 10.10
 sito = "radar_tps43e"
 lat = 50.4976
 lon = 9.9363
+
+# gli altri siti del teatro, nodo 21 (tools/luoghi/catalogo.py dice le fonti). Col nome davanti agli elementi; non sono obiettivi. Si accendono se la missione lo dice (altri_siti).
+# Dörrnwasserlos no (documentata fino al 1985); i Patriot no: mancano dati del radar, del missile e modelli
+[[siti_teatro]]
+sito = "batteria_ihawk"
+nome = "Wildflecken"
+lat = 50.390
+lon = 9.845
+
+[[siti_teatro]]
+sito = "batteria_ihawk"
+nome = "Schweinfurt"
+lat = 50.056
+lon = 10.160
+
+[[siti_teatro]]
+sito = "batteria_ihawk"
+nome = "Kitzingen"
+lat = 49.752
+lon = 10.190
+
+[[siti_teatro]]
+sito = "batteria_ihawk"
+nome = "Flechtdorf"
+lat = 51.300
+lon = 8.850
+
+[[siti_teatro]]
+sito = "radar_tps43e"
+nome = "Mehlingen"
+lat = 49.490
+lon = 7.840

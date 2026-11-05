@@ -110,6 +110,7 @@ private:
     int scelto_ = 0;
     std::vector<EventoNastro> eventi_;
     std::vector<Corsia> corsie_;
+    std::vector<std::size_t> radar_nel_pannello(const DifesaAerea& d, const BersaglioRadar& b) const;
     std::optional<double> divergenza_;
     bool dati_diversi_ = false, versione_diversa_ = false;
     // la carta: la scala e il centro di questo fotogramma, lo sfondo già disegnato

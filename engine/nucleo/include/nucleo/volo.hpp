@@ -141,6 +141,7 @@ public:
     // Seguendo il suolo la traiettoria viene da fuori, dal calcolo sul profilo davanti (volo_rotta.cpp): prende il posto della quota nei modi che la tengono
     void sau_traiettoria(double gamma, double nz_min, double nz_max) { sau_gamma_ = gamma, sau_nz_min_ = nz_min, sau_nz_max_ = nz_max, sau_gamma_attivo_ = true; }
     void sau_traiettoria_via() { sau_gamma_attivo_ = false; }
+    double sau_k_suolo() const { return l_.sau_k_suolo; }
 
     const StatoVolo& stato() const { return s_; }
     // Angoli di Eulero in gradi (prua 0–360 dal nord in senso orario, beccheggio, rollio con l'ala destra in basso)
