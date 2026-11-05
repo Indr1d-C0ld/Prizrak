@@ -31,6 +31,13 @@ struct DatiMissione {
     std::vector<PuntoRotta> rotta;
     std::string sito;
     std::vector<std::string> primari, secondari;
+    // Di che cosa è fatto l'obiettivo. Di norma gli elementi dei ruoli primari del sito della missione; oppure di un altro sito del teatro, di una colonna, di un punto da colpire
+    std::string posto;                 // il nome del sito fra i [[siti_teatro]]; vuoto: quelli della missione
+    std::string colonna;               // una colonna: `mezzi` fuori uso
+    int mezzi = 0;
+    double punto_x = 0, punto_y = 0, punto_raggio_m = 0;   // un punto: una bomba entro il raggio
+    std::string nome_primari = "HPI";  // come si chiamano nel debriefing
+    std::string sommario, carta = "CARTA DI LAVORO · RHÖN", difficolta;   // la scheda fra gli ordini
     double finestra_s = 600.0, raggio_punto_m = 2000.0, raggio_uscita_m = 3000.0;
     std::string timbro, esemplare, protocollo, foto;
     std::vector<std::string> righe;   // l'ordine, con i segnaposto già sostituiti

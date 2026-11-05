@@ -315,6 +315,7 @@ int main(int argc, char** argv) {
             if (std::filesystem::exists(file_missione)) {
                 auto m = std::make_unique<ScenaMissione>(dati, file_missione, regolazioni);
                 m->salva_replay_in("replay");
+                m->apri_scelta();
                 return m;
             }
             return std::make_unique<VoloProva>(dati, regolazioni);

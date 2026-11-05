@@ -177,6 +177,15 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### La scelta della missione (nodo 26, 0.26.0)
+
+- **Scheda degli ordini** (`Fase::scelta`, `apri_scelta`, `scegli_ordine`, `prepara_missione`): legge `data/missioni/*.toml`, in ordine di numero; solo l'avvio interattivo la apre: le prove e `--istantanea-debriefing` restano su Porta aperta, impronta invariata.
+- **Obiettivi** (`DatiMissione`): `posto` (un altro sito), `colonna` con `mezzi`, `[obiettivi.punto]` con raggio. `nome_primari` per il debriefing, `carta` per il titolo, `sommario`, `difficolta`.
+- **Quattro missioni:** Cintura nord, Occhio spento, Colonna di Hersfeld, Waldheide, tutte con `altri_siti`. **Proposta di gioco.**
+- **`PilotaProva`:** bersaglio anche una colonna (la tiene a vista) o il punto B. **Misurato**, sulle quote 60–800 m, una sola tattica: vedi manuale §12.1.1. Voto pieno solo Occhio spento, a 300 m.
+- **Difetti trovati:** la tabella del camion restava al 10% a qualunque distanza (`mezzi.toml`); il TPS-43E non aveva danni (`sito_ihawk.toml`).
+- **Non ancora:** SAM sovietici e RDT vivi, danni alle strutture del catalogo, il `CRC` bersaglio. Non provato a mano.
+
 ### Il centro di controllo (nodo 25, 0.25.0)
 
 - **Centro** (`DifesaAerea::Centro`, `aggiorna_centro`, `[centro]` dello scenario): MCC di Lauda (dossier 04 §4.1 [M]). PAR, CWAR e TPS-43E riportano: sa dopo 20 s, ordina alla più vicina a tiro con 30 s di ritardo (valori medi della STIMA del dossier 04 §6.4), dimentica dopo 30 s senza tracce. Il punto ESM arriva a lui, senza altro ritardo. Le batterie senza ordine rinunciano, salvo autodifesa entro 15 km (STIMA) o un missile da guidare. Non è un oggetto nel mondo e non si colpisce ancora.

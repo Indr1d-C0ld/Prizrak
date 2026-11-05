@@ -1,0 +1,97 @@
+# Missione «Waldheide»: PROPOSTA DI GIOCO, come «Porta aperta» (data/missioni/porta_aperta.toml, che spiega il formato). Rotta, tempi e soglie sono scelti per il gioco.
+
+nome = "Waldheide"
+ordine = 13
+data = "17 ottobre 1986"
+ora_partenza = [14, 0, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Il sito dei Pershing II a Heilbronn: lontano, in fondo al teatro."
+difficolta = "DIFFICILE"
+carta = "CARTA DI LAVORO · NECKAR"
+
+[meteo]
+vento_m_s = 4.0
+
+[partenza]
+lat = 50.2
+lon = 11.45
+sul_terreno_m = 300.0
+prua = 230.0
+
+[[rotta]]
+nome = "1"
+lat = 49.7
+lon = 10.75
+tempo_s = 315
+
+[[rotta]]
+nome = "2"
+lat = 49.3
+lon = 9.85
+tempo_s = 644
+
+[[rotta]]
+nome = "PI"
+lat = 49.2
+lon = 9.5
+tempo_s = 759
+
+[[rotta]]
+nome = "B"
+lat = 49.1289
+lon = 9.275
+tempo_s = 834
+
+[[rotta]]
+nome = "3"
+lat = 49.4
+lon = 9.6
+tempo_s = 994
+
+[[rotta]]
+nome = "U"
+lat = 50.15
+lon = 11.2
+tempo_s = 1589
+
+[obiettivi]
+primari = []
+secondari = []
+nome_primari = "Sito"
+finestra_s = 1500
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[obiettivi.punto]
+lat = 49.1289
+lon = 9.2750
+raggio_m = 60.0
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 163/S   17.10.86"
+foto = "Foto 5  12.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Situazione: a Waldheide i",
+  "   Pershing II. Sito recintato,",
+  "   posizione nota.",
+  "2. Compito: una bomba sui",
+  "   ricoveri, entro 60 m, entro le",
+  "   {finestra}.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "4. Lontano: guarda il carburante.",
+  "   Passare a ovest di Kitzingen,",
+  "   oltre i suoi 15 km.",
+  "5. Emissioni radar vietate.",
+  "6. Meteo: sereno, foschia a",
+  "   45 km, vento 250° 4.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

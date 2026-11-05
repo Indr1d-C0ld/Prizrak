@@ -212,3 +212,64 @@ TEST_CASE("volo: la vista esterna col modello del Prizrak, tutti i lati") {
     v.passo(c, 1.0 / 60.0);
     CHECK(v.vista() == "frontale");
 }
+
+TEST_CASE("missioni: la scheda degli ordini le elenca e ne carica una, con i suoi obiettivi") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    CHECK(m.fase() == ScenaMissione::Fase::briefing);
+    m.apri_scelta();
+    REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
+    REQUIRE(m.ordini().size() >= 5);
+    Tela t;
+    m.disegna(t, 1.0, {});
+    CHECK(m.ordini().front().nome == "Porta aperta");
+    // col tasto si sceglie, con Invio si va al briefing; la scelta si vede nei dati
+    const auto trova = [&](const std::string& nome) {
+        for (int i = 0; i < static_cast<int>(m.ordini().size()); ++i)
+            if (m.ordini()[static_cast<std::size_t>(i)].nome == nome) return i;
+        return -1;
+    };
+    const int cn = trova("Cintura nord");
+    REQUIRE(cn >= 0);
+    ComandiBanco tasto;
+    tasto.mfd_tasto = cn;
+    m.passo(tasto, 1.0 / 60.0);
+    CHECK(m.ordine_scelto() == cn);
+    ComandiBanco invio;
+    invio.conferma = true;
+    m.passo(invio, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::briefing);
+    CHECK(m.dati_missione().nome == "Cintura nord");
+    CHECK(m.volo().difesa()->batterie() == 5);
+    m.disegna(t, 1.0, {});
+    // gli obiettivi: i due HPI di Flechtdorf, non quelli della missione di prima
+    m.passo(invio, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    m.passo({}, 1.0 / 60.0);
+    CHECK(m.missione().primari_totali() == 2);
+}
+
+TEST_CASE("missioni: colonna e punto contano come obiettivi; il TPS-43E si rompe") {
+    for (const char* nome : {"colonna_hersfeld", "waldheide", "occhio_spento"}) {
+        CAPTURE(nome);
+        ScenaMissione m(DATI, DATI + "/missioni/" + nome + ".toml");
+        ComandiBanco invio;
+        invio.conferma = true;
+        m.passo(invio, 1.0 / 60.0);
+        REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+        m.passo({}, 1.0 / 60.0);
+        CHECK(m.missione().primari_totali() == (std::string(nome) == "colonna_hersfeld" ? 2 : 1));
+        CHECK(m.missione().primari_distrutti() == 0);
+    }
+    const Terreno ter = Terreno::piatto(4001, 100.0, 300.0);
+    DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", ter);
+    for (const auto& e : d.elementi())
+        if (e.ruolo == "tps43e") {
+            const Istanza& i = d.istanze()[e.istanza];
+            d.colpo(i.x + 2.0, i.y, i.z, "scoppio");
+            break;
+        }
+    bool rotto = false;
+    for (const auto& e : d.elementi()) rotto = rotto || (e.ruolo == "tps43e" && e.distrutto);
+    CHECK(rotto);
+}
+

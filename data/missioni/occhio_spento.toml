@@ -1,0 +1,85 @@
+# Missione «Occhio spento»: PROPOSTA DI GIOCO, come «Porta aperta» (data/missioni/porta_aperta.toml, che spiega il formato). Rotta, tempi e soglie sono scelti per il gioco.
+
+nome = "Occhio spento"
+ordine = 11
+data = "17 ottobre 1986"
+ora_partenza = [12, 40, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Il TPS-43E della Wasserkuppe, sotto l'ombrello di Wildflecken."
+difficolta = "MEDIA"
+carta = "CARTA DI LAVORO · RHÖN"
+
+[meteo]
+vento_m_s = 4.0
+
+[partenza]
+lat = 50.68
+lon = 10.3
+sul_terreno_m = 300.0
+prua = 250.0
+
+[[rotta]]
+nome = "1"
+lat = 50.62
+lon = 10.08
+tempo_s = 72
+
+[[rotta]]
+nome = "PI"
+lat = 50.54
+lon = 10.02
+tempo_s = 113
+
+[[rotta]]
+nome = "B"
+lat = 50.4976
+lon = 9.9363
+tempo_s = 145
+
+[[rotta]]
+nome = "3"
+lat = 50.6
+lon = 9.98
+tempo_s = 195
+
+[[rotta]]
+nome = "U"
+lat = 50.72
+lon = 10.3
+tempo_s = 307
+
+[obiettivi]
+primari = ["tps43e"]
+secondari = []
+nome_primari = "TPS-43E"
+finestra_s = 600
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 161/S   17.10.86"
+foto = "Foto 3  15.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Situazione: il radar di scoperta",
+  "   sulla Wasserkuppe vede tutto il",
+  "   varco e riporta a Lauda.",
+  "2. Compito: distruggerlo entro le",
+  "   {finestra}.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "4. Attenzione: Wildflecken è a",
+  "   13 km e tira da sola. Passare",
+  "   basso, dietro la cresta.",
+  "5. Emissioni radar vietate.",
+  "6. Meteo: sereno, foschia a",
+  "   45 km, vento 250° 4.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

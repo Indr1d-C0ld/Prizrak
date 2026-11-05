@@ -9,6 +9,8 @@ ordine = 9                          # numero dell'ordine di combattimento
 data = "17 ottobre 1986"
 ora_partenza = [11, 20, 0]          # ore, minuti, secondi all'inizio del volo (luce del giorno della tavola 5)
 scenario = "slice_fulda"            # data/scenari/<scenario>.toml
+sommario = "La batteria di Reiterswiesen copre il varco della prima ondata."
+difficolta = "PRIMA MISSIONE"
 
 [meteo]
 vento_m_s = 4.0                     # il vento a 6 m del punto 6 del briefing: da qui la turbolenza

@@ -1,0 +1,76 @@
+# Missione «Colonna di Hersfeld»: PROPOSTA DI GIOCO, come «Porta aperta» (data/missioni/porta_aperta.toml, che spiega il formato). Rotta, tempi e soglie sono scelti per il gioco.
+
+nome = "Colonna di Hersfeld"
+ordine = 12
+data = "17 ottobre 1986"
+ora_partenza = [13, 5, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Il 3° squadrone dell'11° ACR, in marcia verso il confine."
+difficolta = "MEDIA"
+carta = "CARTA DI LAVORO · ASSIA"
+
+[meteo]
+vento_m_s = 4.0
+
+[partenza]
+lat = 50.95
+lon = 10.35
+sul_terreno_m = 300.0
+prua = 265.0
+
+[[rotta]]
+nome = "PI"
+lat = 50.9
+lon = 10.05
+tempo_s = 93
+
+[[rotta]]
+nome = "B"
+lat = 50.87
+lon = 9.74
+tempo_s = 187
+
+[[rotta]]
+nome = "U"
+lat = 50.98
+lon = 10.3
+tempo_s = 362
+
+[obiettivi]
+colonna = "3° squadrone, 11° ACR"
+mezzi = 2
+primari = []
+secondari = []
+nome_primari = "Mezzi"
+finestra_s = 600
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 162/S   17.10.86"
+foto = "Foto 1  17.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Situazione: il 3° squadrone",
+  "   dell'11° ACR esce da Bad",
+  "   Hersfeld verso il confine. La",
+  "   posizione ha 10 minuti: si muove.",
+  "2. Compito: fermare la colonna,",
+  "   almeno 2 mezzi fuori uso,",
+  "   entro le {finestra}.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "   Sui mezzi: lista, poi PUNTO.",
+  "4. Non restare: rientro subito.",
+  "5. Emissioni radar vietate.",
+  "6. Meteo: sereno, foschia a",
+  "   45 km, vento 250° 4.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

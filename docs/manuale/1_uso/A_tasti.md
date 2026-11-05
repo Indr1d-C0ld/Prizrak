@@ -104,6 +104,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Rotella sulla carta `F3` o sulla carta del briefing | la ingrandisce, da ×1 a ×32, a passi doppi, sul punto sotto il puntatore; indietro la riduce |
 | Destro tenuto sulla carta `F3` o sulla carta del briefing | la sposta; non esce dalla zona dei dati. Sulla `F3` lascia SEGUI |
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
+| Clic o tasti `1`…`5`, sulla scheda degli ordini | sceglie la missione; `Invio` va al briefing |
 | Clic su MATITA, nel briefing | gira fra spenta, croce, cerchio, triangolo e tratto; col clic sulla carta scrive un segno, un tocco lo cancella |
 | Clic su LEGENDA E FILTRI, nel briefing | apre la legenda; ogni riga accende o spegne quel genere di segni; un clic altrove sul foglio la chiude |
 | Destro tenuto, altrove | a leva: lo scarto dal punto di pressione è la deflessione di uno stick |

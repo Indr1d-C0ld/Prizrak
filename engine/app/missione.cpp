@@ -84,7 +84,20 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.raggio_punto_m = (*o)["raggio_punto_m"].value_or(d.raggio_punto_m);
         d.raggio_uscita_m = (*o)["raggio_uscita_m"].value_or(d.raggio_uscita_m);
     }
-    if (d.primari.empty()) errore(p, "[obiettivi] senza «primari»");
+    if (const auto* o = t["obiettivi"].as_table()) {
+        d.posto = (*o)["posto"].value_or(std::string{});
+        d.colonna = (*o)["colonna"].value_or(std::string{});
+        d.mezzi = (*o)["mezzi"].value_or(0);
+        d.nome_primari = (*o)["nome_primari"].value_or(d.nome_primari);
+        if (const auto* q = (*o)["punto"].as_table()) {
+            terreno.metri((*q)["lat"].value_or(0.0), (*q)["lon"].value_or(0.0), d.punto_x, d.punto_y);
+            d.punto_raggio_m = (*q)["raggio_m"].value_or(30.0);
+        }
+    }
+    d.sommario = t["sommario"].value_or(std::string{});
+    d.carta = t["carta"].value_or(d.carta);
+    d.difficolta = t["difficolta"].value_or(std::string{});
+    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0) errore(p, "[obiettivi] senza «primari», «colonna» o «punto»");
     if (const auto* b = t["briefing"].as_table()) {
         d.timbro = (*b)["timbro"].value_or(std::string{});
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
@@ -181,13 +194,23 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         // obiettivi: elementi dei ruoli primari e secondari fuori uso
         int pt = 0, pd = 0, sd = 0;
         for (const auto& e : d->elementi()) {
-            if (!e.posto.empty()) continue;   // gli altri siti del teatro non sono obiettivi di questa missione
+            if (e.posto != d_.posto) continue;   // gli altri siti del teatro non sono obiettivi di questa missione
             if (contiene(d_.primari, e.ruolo)) {
                 ++pt;
                 if (e.distrutto) ++pd;
             } else if (contiene(d_.secondari, e.ruolo) && e.distrutto) {
                 ++sd;
             }
+        }
+        if (!d_.colonna.empty() && v.colonne()) {
+            pt = d_.mezzi, pd = 0;
+            for (const auto& m : v.colonne()->mezzi())
+                if (m.distrutto && v.colonne()->colonne()[static_cast<std::size_t>(m.colonna)].nome == d_.colonna) ++pd;
+            pd = std::min(pd, pt);
+        } else if (d_.punto_raggio_m > 0.0) {
+            pt = 1, pd = 0;
+            for (const auto& q : v.impatti())
+                if (std::hypot(q[0] - d_.punto_x, q[1] - d_.punto_y) <= d_.punto_raggio_m) pd = 1;
         }
         primari_totali_ = pt;
         primari_distrutti_ = pd;
@@ -262,7 +285,7 @@ std::vector<std::string> Missione::osservazioni() const {
             o.push_back("Troppo a lungo sotto l'" + e.radar + ".");
     if (ritardo_pi_ && o.size() < 2) o.push_back("Ritardo al PI.");
     if (o.size() < 2 && primari_distrutti_ > 0 && primari_distrutti_ < primari_totali_)
-        o.push_back("Un HPI resta: ripassare.");
+        o.push_back(d_.nome_primari == "HPI" ? "Un HPI resta: ripassare." : "L'obiettivo resta a metà: ripassare.");
     if (o.empty()) o.push_back(esito() == EsitoMissione::riuscita ? "Esecuzione pulita." : "Bersaglio non colpito.");
     return o;
 }
@@ -280,8 +303,15 @@ std::vector<double> Missione::scarti_impatti(const VoloProva& v) const {
     if (!d) return out;
     for (const auto& p : v.impatti()) {
         double m = 1e18;
+        if (d_.punto_raggio_m > 0.0) m = std::hypot(d_.punto_x - p[0], d_.punto_y - p[1]);
+        if (!d_.colonna.empty() && v.colonne())
+            for (std::size_t k = 0; k < v.colonne()->mezzi().size(); ++k)
+                if (v.colonne()->colonne()[static_cast<std::size_t>(v.colonne()->mezzi()[k].colonna)].nome == d_.colonna) {
+                    const Istanza& ist = v.colonne()->istanze()[k];
+                    m = std::min(m, std::hypot(ist.x - p[0], ist.y - p[1]));
+                }
         for (const auto& e : d->elementi())
-            if (e.posto.empty() && contiene(d_.primari, e.ruolo)) {
+            if (e.posto == d_.posto && contiene(d_.primari, e.ruolo)) {
                 const Istanza& ist = d->istanze()[e.istanza];
                 m = std::min(m, std::hypot(ist.x - p[0], ist.y - p[1]));
             }

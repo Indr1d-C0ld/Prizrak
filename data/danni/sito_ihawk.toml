@@ -79,3 +79,11 @@ testata = "scoppio"
 distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
 p_distruzione = [1.0, 0.95, 0.65, 0.40, 0.28, 0.20, 0.12, 0.08, 0.03, 0.0, 0.0, 0.0, 0.0]
 p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 0.95, 0.80, 0.64, 0.40, 0.23, 0.11, 0.05, 0.0]
+
+# TPS-43E: antenna a piatto di circa 4 × 6 m e shelter dell'operatore. Mancava: una bomba non lo rompeva. Come il PAR, che è il più simile (STIMA)
+[ruoli.tps43e]
+[[ruoli.tps43e.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0, 150.0, 200.0, 300.0]
+p_distruzione = [1.0, 1.0, 0.95, 0.85, 0.60, 0.40, 0.15, 0.05, 0.02, 0.0, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.92, 0.64, 0.44, 0.23, 0.12, 0.0]

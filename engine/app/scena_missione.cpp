@@ -42,6 +42,8 @@ double rumore(std::uint64_t a, std::uint64_t b, std::uint64_t seme) {
     return static_cast<double>(z >> 11) * 0x1.0p-53;
 }
 
+bool contiene_hpi(const std::vector<std::string>& v) { return std::find(v.begin(), v.end(), "hpi") != v.end(); }
+
 void ombra_e_foglio(Tela& t, int x, int y, int w, int h, std::uint8_t carta) {
     t.rettangolo_pieno(x + 4, y + 4, w, h, tinta::LEGNO + 2);
     t.rettangolo_pieno(x, y, w, h, carta);
@@ -144,6 +146,10 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
             legno_[static_cast<std::size_t>(y) * 640 + x] =
                 static_cast<std::uint8_t>(tinta::LEGNO + k + ((v - k) * 16.0 > BAYER4[y & 3][x & 3] ? 1 : 0));
         }
+    prepara_missione();
+}
+
+void ScenaMissione::prepara_missione() {
     // la zona della carta: la rotta, la partenza e i radar della difesa, con un margine
     double px, py;
     volo_->terreno().metri(dm_.partenza[0], dm_.partenza[1], px, py);
@@ -155,7 +161,7 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     for (const auto& p : dm_.rotta) allarga(p.x, p.y);
     if (volo_->difesa())
         for (const auto& e : volo_->difesa()->elementi())
-            if (e.radar >= 0 && e.posto.empty()) {
+            if (e.radar >= 0 && e.posto.empty() && !dm_.altri_siti) {
                 const Radar& rd = *volo_->difesa()->radar()[static_cast<std::size_t>(e.radar)];
                 allarga(rd.x(), rd.y());
             }
@@ -172,6 +178,53 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     }
     if (!dm_.rotta.empty() && dm_.rotta.back().tempo_s > 0.0) volo_->imposta_velocita_piano(lung / dm_.rotta.back().tempo_s);
     nuova();
+}
+
+void ScenaMissione::apri_scelta() {
+    ordini_.clear();
+    std::vector<std::filesystem::path> file;
+    for (const auto& e : std::filesystem::directory_iterator(dati_ + "/missioni"))
+        if (e.path().extension() == ".toml") file.push_back(e.path());
+    for (const auto& f : file) {
+        const DatiMissione q = DatiMissione::carica(f.string(), volo_->terreno());
+        ordini_.push_back({f.string(), q.nome, q.sommario, q.difficolta, q.ordine, q.altri_siti});
+    }
+    std::sort(ordini_.begin(), ordini_.end(), [](const VoceOrdine& a, const VoceOrdine& b) { return a.ordine < b.ordine; });
+    if (ordini_.size() < 2) {
+        ordini_.clear();
+        return;
+    }
+    fase_ = Fase::scelta;
+}
+
+void ScenaMissione::scegli_ordine(int i) {
+    const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
+    nome_missione_ = std::filesystem::path(o.file).stem().string();
+    dm_ = DatiMissione::carica(o.file, volo_->terreno());
+    volo_->imposta_altri_siti(dm_.altri_siti);
+    foto_.clear();
+    prepara_missione();
+    fase_ = Fase::briefing;
+}
+
+void ScenaMissione::disegna_scelta(Tela& t) {
+    std::copy(legno_.begin(), legno_.end(), t.riga(0));
+    ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
+    stampino_.disegna(t, 320, 34, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro, tinta::PENNA + 1, Allinea::centro);
+    a14_.disegna(t, 320, 60, "ORDINI DI COMBATTIMENTO", tinta::S_NERO, Allinea::centro);
+    for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
+        const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
+        const Rettangolo q = riga_ordine(i);
+        if (i == ordine_scelto_) {
+            t.rettangolo_pieno(q.x, q.y, q.w, q.h - 2, tinta::FOGLIO + 15);
+            t.cornice(q.x, q.y, q.w, q.h - 2, tinta::MATITA_ROSSA);
+        }
+        b10_.disegna(t, q.x + 6, q.y + 4, std::to_string(i + 1) + ".  № " + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);
+        b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
+        b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
+        b7_.disegna(t, q.x + 6, q.y + 40, o.altri_siti ? "TUTTO IL TEATRO ACCESO: ANCHE LE BATTERIE VICINE" : "SOLO LA DIFESA DELLA MISSIONE", tinta::S_NERO);
+    }
+    b7_.disegna(t, 320, 442, "CLIC O TASTI DA 1 A 5: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
 }
 
 VistaCarta ScenaMissione::vista_iniziale(const Rettangolo& r) const {
@@ -303,6 +356,10 @@ void ScenaMissione::nuova() {
         }
     if (n == 0) return;
     cx /= n, cy /= n, cz /= n;
+    // di una missione su un altro bersaglio la foto è sul suo punto B
+    if (!dm_.posto.empty() || !dm_.colonna.empty() || dm_.punto_raggio_m > 0.0 || !contiene_hpi(dm_.primari))
+        for (const auto& q : dm_.rotta)
+            if (q.nome == "B") cx = q.x, cy = q.y, cz = volo_->terreno().quota(q.x, q.y);
     Tela t;
     const Rettangolo r{0, 0, foto_w_, foto_h_};
     volo_->fotografia(t, r, {cx - 260.0, cy - 320.0, cz + 480.0}, {cx, cy, cz}, 28.0);
@@ -352,8 +409,20 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             if (registro_.passi() % RegistroComandi::PASSI_CONTROLLO == 0) registro_.controllo(impronta());
             break;
         }
+        case Fase::scelta:
+            if (c.mfd_tasto >= 0 && c.mfd_tasto < static_cast<int>(ordini_.size())) ordine_scelto_ = c.mfd_tasto;
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro)
+                for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
+                    const Rettangolo q = riga_ordine(i);
+                    if (c.clic.x >= q.x && c.clic.x < q.x + q.w && c.clic.y >= q.y && c.clic.y < q.y + q.h) ordine_scelto_ = i;
+                }
+            if (c.conferma) scegli_ordine(ordine_scelto_);
+            break;
         case Fase::debriefing:
-            if (c.conferma) nuova();
+            if (c.conferma) {
+                if (ordini_.empty()) nuova();
+                else fase_ = Fase::scelta;
+            }
             else if (c.volo.riparti && registro_.passi() > 0) {
                 // R: si rivede il volo appena finito
                 replay_ = std::make_unique<ScenaReplay>(dati_, registro_, regolazioni_);
@@ -375,6 +444,7 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     if (fase_ == Fase::replay) replay_->disegna(t, alfa, d);
     else if (fase_ == Fase::volo) volo_->disegna(t, alfa, d);
     else if (fase_ == Fase::briefing) disegna_briefing(t);
+    else if (fase_ == Fase::scelta) disegna_scelta(t);
     else disegna_debriefing(t);
 }
 
@@ -733,7 +803,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     const Rettangolo rc = CARTA_BRIEFING;
     ombra_e_foglio(t, rc.x - 12, 8, rc.w + 22, rc.h + 40, tinta::FOGLIO + 13);
     disegna_carta(t, vista_briefing_, false);
-    b10_.disegna(t, rc.x, 12, "CARTA DI LAVORO · RHÖN", tinta::S_NERO);
+    b10_.disegna(t, rc.x, 12, dm_.carta, tinta::S_NERO);
     b7_.disegna(t, rc.x + rc.w, 13, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
     b7_.disegna(t, rc.x, rc.y + rc.h + 6, std::string("RETICOLO ") + (vista_briefing_.scala() > 400.0 ? "50" : "10") + " KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
@@ -905,7 +975,7 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
     std::string prec = "Bombe: " + std::to_string(volo_->impatti().size());
     for (std::size_t i = 0; i < sc.size(); ++i) prec += (i ? ", " : " a ") + numero(sc[i], 0) + (i + 1 == sc.size() ? " m" : "");
     scrivi(t, ax + 6, y, prec + ".", 300);
-    scrivi(t, ax + 6, y + 14, "HPI fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) +
+    scrivi(t, ax + 6, y + 14, dm_.nome_primari + " fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) +
                                   "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
     scrivi(t, ax + 6, y + 28, "Carb. al rientro " + numero(m.carburante_finale(), 0) + " kg.", 302);
     scrivi(t, ax + 6, y + 42, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);

@@ -1,0 +1,86 @@
+# Missione «Cintura nord»: PROPOSTA DI GIOCO, come «Porta aperta» (data/missioni/porta_aperta.toml, che spiega il formato). Rotta, tempi e soglie sono scelti per il gioco.
+
+nome = "Cintura nord"
+ordine = 10
+data = "17 ottobre 1986"
+ora_partenza = [12, 10, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Una batteria HAWK belga, isolata, a nord-ovest del varco."
+difficolta = "MEDIA"
+carta = "CARTA DI LAVORO · SAUERLAND"
+
+[meteo]
+vento_m_s = 4.0
+
+[partenza]
+lat = 51.36
+lon = 10.3
+sul_terreno_m = 300.0
+prua = 265.0
+
+[[rotta]]
+nome = "1"
+lat = 51.72
+lon = 9.6
+tempo_s = 254
+
+[[rotta]]
+nome = "PI"
+lat = 51.5
+lon = 8.95
+tempo_s = 475
+
+[[rotta]]
+nome = "B"
+lat = 51.3
+lon = 8.85
+tempo_s = 574
+
+[[rotta]]
+nome = "3"
+lat = 51.52
+lon = 9.1
+tempo_s = 701
+
+[[rotta]]
+nome = "U"
+lat = 51.72
+lon = 10.4
+tempo_s = 1101
+
+[obiettivi]
+posto = "Flechtdorf"
+primari = ["hpi"]
+secondari = ["par", "cwar"]
+finestra_s = 1200
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 160/S   17.10.86"
+foto = "Foto 7  16.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Situazione: la batteria HAWK",
+  "   belga di Flechtdorf chiude il",
+  "   nord del settore. Lontana dalle",
+  "   altre: nessuno la copre.",
+  "2. Compito: distruggere i due",
+  "   HPI entro le {finestra}.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "4. Largo a nord, oltre il radar",
+  "   della Wasserkuppe: bassi per 1",
+  "   e PI, rientro per 3 e U.",
+  "5. Emissioni radar vietate.",
+  "6. Meteo: sereno, foschia a",
+  "   45 km, vento 250° 4.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

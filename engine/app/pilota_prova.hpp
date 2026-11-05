@@ -34,6 +34,20 @@ public:
         if (const DifesaAerea* d = v.difesa())
             for (const auto& e : d->elementi())
                 if (e.nome == bersaglio_) el = &d->istanze()[e.istanza];
+        // una colonna: il suo primo mezzo ancora intero. Un bersaglio senza nome nella difesa: il punto B della rotta
+        bool mobile = false;
+        if (!el && v.colonne())
+            for (std::size_t q = 0; q < v.colonne()->mezzi().size() && !el; ++q) {
+                const auto& mz = v.colonne()->mezzi()[q];
+                if (!mz.distrutto && v.colonne()->colonne()[static_cast<std::size_t>(mz.colonna)].nome == bersaglio_) el = &v.colonne()->istanze()[q], mobile = true;
+            }
+        Istanza punto_b;
+        if (!el)
+            for (const auto& q : rotta)
+                if (q.nome == "B") {
+                    punto_b.x = q.x, punto_b.y = q.y, punto_b.z = v.terreno().quota(q.x, q.y);
+                    el = &punto_b;
+                }
         if (el) {
             bx = el->x, by = el->y, bz = el->z;
             dist_b = std::hypot(bx - s.x, by - s.y);
@@ -68,6 +82,7 @@ public:
                 c.punta = std::array<double, 3>{bx, by, bz};
                 c.campo_stretto = puntata_ = true;   // campo medio, ×3,5
             }
+            if (mobile && puntata_) c.punta = std::array<double, 3>{bx, by, bz};   // un mezzo va tenuto: il pilota di prova ha gli occhi buoni
             // baie 2,5 s prima della cabrata, cabrata a 5,4 km: 4 g fino a 20°, poi dritti fino allo sgancio
             if (dist_b < 6000.0 && !v.baie_aperte() && !v.baie_in_moto()) c.baie = true;
             if (dist_b < 5400.0) cabrata_ = true;

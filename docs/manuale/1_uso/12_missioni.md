@@ -18,6 +18,28 @@ Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tav
 
 In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice il debriefing.
 
+## 12.1.1 Gli ordini
+
+*Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Finita una missione, si torna qui. Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
+
+| № | Missione | Obiettivo | Teatro |
+|---|---|---|---|
+| 9 | Porta aperta | i due HPI di Reiterswiesen | solo la difesa della missione |
+| 10 | Cintura nord | i due HPI della batteria belga di Flechtdorf; largo a nord, oltre il radar della Wasserkuppe | tutto acceso |
+| 11 | Occhio spento | il TPS-43E della Wasserkuppe, con Wildflecken a 13 km | tutto acceso |
+| 12 | Colonna di Hersfeld | 2 mezzi del 3° squadrone dell'11° ACR, che intanto si muove | tutto acceso |
+| 13 | Waldheide | una bomba entro 60 m dal sito dei Pershing II, in fondo al teatro | tutto acceso |
+
+Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3). Sulla Waldheide il sito non si rompe, perché strutture e ricoveri non hanno ancora danni: conta dove cade la bomba.
+
+**Quanto sono difficili, onestamente.** Le ho provate col pilota di prova, che vola una tattica sola, a varie quote, e non è un giudizio definitivo:
+- **Occhio spento:** riuscita, voto 5, a 300 m; ho rimisurato solo questa quota dopo aver dato al TPS-43E la sua tabella di danni, che mancava.
+- **Cintura nord:** primo HPI colpito; poi il pilota si schianta tornando basso. Con la rotta diritta invece veniva abbattuto prima: il TPS-43E lo vedeva e il centro mandava Flechtdorf. Di qui la rotta larga.
+- **Colonna di Hersfeld:** a 500 e 800 m rientra con un mezzo su due, voto 3. Il pilota sgancia una bomba sola.
+- **Waldheide:** a 60 m la bomba arriva sul sito, poi il pilota si schianta al rientro. Più in alto viene abbattuto a metà strada.
+
+Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge, non cambia rotta e non si difende: un voto basso suo non dice che la missione è impossibile, e uno alto non dice che è facile a mano.
+
 ## 12.2 «Porta aperta»
 
 *Prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
