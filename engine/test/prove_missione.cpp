@@ -773,7 +773,7 @@ TEST_CASE("notte: la TV è cieca, il canale BL vede ma non di giorno; il campo c
     v.imposta_sole(290, 23.5, 50.5, 10.0);
     CHECK(v.fattore_canale() > 0.8);                      // Luna piena
     CHECK(v.campo_vista() <= 7.3);
-    v.cambia_canale();
+    v.azzera_interfaccia();
     CHECK(v.fattore_canale() == doctest::Approx(0.0));
     // nell'eclissi il BL c'è, ma con poco
     v.cambia_canale();
@@ -850,4 +850,178 @@ TEST_CASE("notte: la scheda dà ordini di notte e l'ora è sul foglio; il nastro
     r.salta(r.durata());
     r.completa();
     CHECK(r.impronta() == m.registro().testa.impronta_finale);
+}
+
+TEST_CASE("notte, nodo 35: il cielo va avanti in volo, anche sul nastro") {
+    VoloProva v(DATI);
+    // al tramonto del 17 ottobre: dieci minuti di volo si vedono
+    v.imposta_sole(290, 17.5, 50.5, 10.0);
+    const double prima = v.sole_gradi();
+    for (int i = 0; i < 36000; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    CHECK(v.sole_gradi() < prima - 1.0);
+    CHECK(v.ora_cielo() == doctest::Approx(17.5 + 1.0 / 6.0).epsilon(0.001));
+    // ripartire riporta l'ora della missione
+    ComandiBanco r;
+    r.volo.riparti = true;
+    v.passo(r, 1.0 / 60.0);
+    CHECK(v.ora_cielo() == doctest::Approx(17.5));
+}
+
+TEST_CASE("notte, nodo 35: la taratura viene dalla legge di Ward, sale con la luce e non ha salti") {
+    VoloProva v(DATI);
+    double prima = -1.0;
+    for (const double lux : {0.0002, 0.002, 0.02, 0.25, 1.0, 3.4, 79.0, 759.0}) {
+        const double l = v.livello_per_lux(lux);
+        CHECK(l >= prima);
+        prima = l;
+    }
+    // Luna piena: il terreno appena sopra il nero. Le stelle: il nero dello schermo
+    CHECK(v.livello_per_lux(0.25) > v.livello_per_lux(0.002) + 0.3);
+    CHECK(v.livello_per_lux(0.25) < 5.0);
+    // dal crepuscolo alla notte, ogni mezzo grado: niente salti di luce
+    double l0 = -1.0;
+    for (double ora = 17.0; ora < 20.0; ora += 1.0 / 60.0) {
+        v.imposta_sole(290, ora, 50.5, 10.0);
+        const double l = v.livello_terreno();
+        if (l0 >= 0.0) CHECK(std::abs(l - l0) < 3.0);
+        l0 = l;
+    }
+}
+
+TEST_CASE("notte, nodo 35: il bilancio termico torna coi conti del dossier 07, e il crossover viene da sé") {
+    ModelloTermico m;
+    m.calcola(196, 50.0, 15.0, ModelloTermico::Clima{12.0, 25.0, 0.70, 2.0});
+    // §6.6, luglio, 50°N, sereno, vento 2: alle 12 e alle 4, entro 3 K
+    CHECK(m.temperatura(ModelloTermico::corazza, 12.0) == doctest::Approx(52.9).epsilon(0.06));
+    CHECK(m.temperatura(ModelloTermico::erba, 12.0) == doctest::Approx(30.1).epsilon(0.1));
+    CHECK(m.temperatura(ModelloTermico::asfalto, 12.0) == doctest::Approx(47.9).epsilon(0.06));
+    CHECK(m.temperatura(ModelloTermico::corazza, 4.0) == doctest::Approx(8.7).epsilon(0.2));
+    // corazza contro erba: il crossover del mattino è dopo l'alba: 06:20 nel dossier
+    double h = 4.0;
+    while (h < 12.0 && m.temperatura(ModelloTermico::corazza, h) < m.temperatura(ModelloTermico::erba, h)) h += 1.0 / 6.0;
+    CHECK(h > 5.8);
+    CHECK(h < 7.2);
+}
+
+TEST_CASE("notte, nodo 35: il termico va raffreddato, ha la sua bombola e non guarda la luce") {
+    VoloProva v(DATI);
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    v.cambia_canale();
+    v.cambia_canale();
+    CHECK(v.canale_ir());
+    CHECK(v.campo_vista() == doctest::Approx(3.0));
+    CHECK(v.fattore_canale() == doctest::Approx(0.0));
+    CHECK(v.avviso_termico() == "SPENTO");
+    const double bombola = v.ir_bombola_s();
+    v.cambia_termico();
+    for (int i = 0; i < 60 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    CHECK(v.avviso_termico().rfind("RAFFR", 0) == 0);
+    CHECK_FALSE(v.ir_pronto());
+    CHECK(v.ir_bombola_s() == doctest::Approx(bombola - 60.0).epsilon(0.01));
+    for (int i = 0; i < 241 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    if (!v.ir_guasto()) {
+        CHECK(v.ir_pronto());
+        CHECK(v.fattore_canale() == doctest::Approx(1.0));
+        // spento, si riscalda: va raffreddato di nuovo, e il gas non torna
+        v.cambia_termico();
+        const double resta = v.ir_bombola_s();
+        for (int i = 0; i < 60 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+        CHECK_FALSE(v.ir_pronto());
+        CHECK(v.ir_bombola_s() == doctest::Approx(resta));
+    }
+    // i disegni reggono su tutte le viste del canale
+    Tela t;
+    ComandiBanco tor;
+    tor.torretta = true;
+    v.passo(tor, 1.0 / 60.0);
+    for (int i = 0; i < 5 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    ComandiBanco sens;
+    sens.vista = "sensore";
+    v.passo(sens, 1.0 / 60.0);
+    v.disegna(t, 1.0, {});
+}
+
+TEST_CASE("notte, nodo 35: il riconoscimento dipende dal canale e dalla luce") {
+    VoloProva v(DATI);
+    v.imposta_sole(290, 12.0, 50.5, 10.0);
+    const double tv = v.portata_riconosce(3.5, 0.0, 0.0, 300.0);
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    // la TV di notte non riconosce niente
+    CHECK(v.portata_riconosce(3.5, 0.0, 0.0, 300.0) == doctest::Approx(0.0));
+    // il BL: col suo campo largo la metà del campo stretto, e meno della TV di giorno
+    v.cambia_canale();
+    const double bl = v.portata_riconosce(3.5, 0.0, 0.0, 300.0);
+    CHECK(bl > 0.0);
+    CHECK(bl < 8400.0);   // la TV di giorno, al suo campo stretto
+    CHECK(tv > 0.0);
+    // eclissi: meno che con la Luna
+    v.imposta_sole(290, 20.3, 50.5, 10.0);
+    CHECK(v.portata_riconosce(3.5, 0.0, 0.0, 300.0) < bl);
+}
+
+TEST_CASE("notte, nodo 35: i bengala fanno luce dove sono, si spengono, e di giorno non salgono") {
+    VoloProva v(DATI);
+    REQUIRE(v.difesa_presente());
+    const auto [qx, qy] = v.un_sito();
+    v.imposta_sole(290, 12.0, 50.5, 10.0);
+    v.allarme_bengala(qx, qy);
+    for (int i = 0; i < 60 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    CHECK(v.bengala().empty());
+    v.imposta_sole(290, 20.3, 50.5, 10.0);
+    v.allarme_bengala(qx, qy);
+    CHECK(v.bengala().empty());
+    for (int i = 0; i < 50 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    REQUIRE(v.bengala().size() == 1);
+    const auto b = v.bengala()[0];
+    // sotto, con 1 000 000 cd a meno di 600 m: qualche lux, la TV ci vede; lontano, niente
+    CHECK(v.lux_a(b.x, b.y, b.z - 500.0) > 2.0);
+    CHECK(v.fattore_canale_a(v.lux_a(b.x, b.y, b.z - 500.0)) > 0.0);
+    CHECK(v.lux_a(b.x + 30000.0, b.y, b.z - 500.0) < 0.01);
+}
+
+TEST_CASE("notte, nodo 35: nel termico spicca quel che gira, e il mezzo fermo no; il volo col termico è ripetibile") {
+    const auto volo = [](std::vector<double>& contrasti) {
+        VoloProva v(DATI);
+        v.imposta_sole(290, 23.5, 50.5, 10.0);
+        v.cambia_termico();
+        v.cambia_canale();
+        v.cambia_canale();
+        for (int i = 0; i < 301 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+        REQUIRE(v.canale_ir());
+        if (v.ir_pronto())
+            for (const Istanza& i : v.difesa_istanze()) {
+                if (!i.modello) continue;
+                if (i.modello->nome.find("elettrogeno") != std::string::npos) contrasti.push_back(v.contrasto_termico(i.x, i.y, 2000.0, -1));
+                if (i.modello->nome.find("M35A2") != std::string::npos) contrasti.push_back(-v.contrasto_termico(i.x, i.y, 2000.0, -1));
+            }
+        return v.impronta();
+    };
+    std::vector<double> a, b;
+    const auto ia = volo(a), ib = volo(b);
+    CHECK(ia == ib);
+    CHECK(a == b);
+    REQUIRE_FALSE(a.empty());
+    for (const double q : a) {
+        if (q > 0.0) CHECK(q > 0.2);    // il generatore: agganciabile
+        else CHECK(-q < 0.2);           // l'autocarro fermo di notte: entro 1–2 K dall'erba, non tiene (dossier 07 §6.6)
+    }
+}
+
+TEST_CASE("notte, nodo 35: nel gioco la lampada arriva al volo, e il nastro non la tiene; il canale sì") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    ComandiBanco c;
+    c.conferma = true;
+    m.passo(c, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    CHECK_FALSE(m.volo().luce_cabina());
+    c = {};
+    c.luce_cabina = true;
+    m.passo(c, 1.0 / 60.0);
+    CHECK(m.volo().luce_cabina());
+    CHECK_FALSE(RegistroComandi::puliti(c).luce_cabina);
+    c = {};
+    c.canale = true;
+    m.passo(c, 1.0 / 60.0);
+    CHECK(m.volo().canale_bl());
+    CHECK(RegistroComandi::puliti(c).canale);
 }

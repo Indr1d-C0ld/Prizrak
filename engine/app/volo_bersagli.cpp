@@ -307,6 +307,25 @@ void VoloProva::asservi_a_scelto() {
     annota("TORRETTA ASSERVITA: " + b.nome);
 }
 
+double VoloProva::portata_riconosce(double dimensione_m, double x, double y, double z) const {
+    // TV: 6 km per il carro al campo stretto, e meno con poca luce. BL: i moltiplicatori del dossier 07 §5.4 sul suo campo stretto, così con mezza Luna un carro a 3–4 km (§7.2).
+    // IR: i criteri di Johnson, 4 cicli sui suoi 64 punti (concept 02 §6): un carro si scopre a 2–3 km e si riconosce sotto il chilometro
+    const double lux = lux_a(x, y, z);
+    double portata = 0.0;
+    if (canale_ == Canale::ir) {
+        portata = dimensione_m * pl_.ir_righe / (2.0 * 4.0 * pl_.ir_campo_v * G) * fattore_canale_a(lux);
+    } else if (canale_ == Canale::tv) {
+        portata = CARRO_RICONOSCIUTO_M * dimensione_m / CARRO_M / campo_vista() * fattore_canale_a(lux);
+    } else if (fattore_canale_a(lux) > 0.0) {
+        const double l = std::log10(std::max(lux, 1e-6));
+        const double m = l >= std::log10(pl_.bl_pieno) ? pl_.bl_portata_chiaro
+                         : l >= -2.7 ? pl_.bl_portata_stelle + (pl_.bl_portata_chiaro - pl_.bl_portata_stelle) * (l + 2.7) / (std::log10(pl_.bl_pieno) + 2.7)
+                                     : pl_.bl_portata_buio + (pl_.bl_portata_stelle - pl_.bl_portata_buio) * std::clamp((l + 3.7) / 1.0, 0.0, 1.0);
+        portata = CARRO_RICONOSCIUTO_M * dimensione_m / CARRO_M * m * pl_.bl_stretto / campo_vista();
+    }
+    return std::min(portata, VISIBILITA_MAX_M);
+}
+
 void VoloProva::aggiorna_identificazione() {
     // solo il punto dà un nome: l'area tiene il terreno e di che cosa ci sia sopra non sa niente. Così chi non ha trovato l'oggetto non ha il nome
     if (!punto_ || insegue_ != Insegue::punto || !oggetto_) {
@@ -321,7 +340,7 @@ void VoloProva::aggiorna_identificazione() {
         const auto& m = colonne_->mezzi()[static_cast<std::size_t>(oggetto_->mezzo)];
         const double d = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
         // i criteri di Johnson del carro: 3,5 m di lato, non tutta la lunghezza
-        const double portata_m = std::min(CARRO_RICONOSCIUTO_M * 3.5 / CARRO_M / campo_vista(), VISIBILITA_MAX_M);
+        const double portata_m = portata_riconosce(3.5, oggetto_->x, oggetto_->y, oggetto_->z);
         if (d > portata_m || mascherata()) {
             identificazione_.stato = Identificazione::Stato::lontano;
             return;
@@ -353,7 +372,7 @@ void VoloProva::aggiorna_identificazione() {
     }
     const auto& b = lista[static_cast<std::size_t>(chi)];
     const double dist = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
-    const double portata = std::min(CARRO_RICONOSCIUTO_M * b.dimensione_m / CARRO_M / campo_vista(), VISIBILITA_MAX_M);
+    const double portata = portata_riconosce(b.dimensione_m, oggetto_->x, oggetto_->y, oggetto_->z);
     identificazione_.voce = chi;
     if (dist > portata || mascherata()) {
         identificazione_.stato = Identificazione::Stato::lontano;
@@ -372,9 +391,39 @@ constexpr double CONTRASTO_MIN = 0.2, CONTRASTO_PERSO = 0.14, RIGHE_TV = 400.0, 
 
 double VoloProva::finestra_m(double dist) const { return 0.1 * dist * campo_vista() * G; }
 
+double VoloProva::temperatura_suolo(int classe) const { return termica_ora_.suolo[static_cast<std::size_t>(std::clamp(classe, 0, 7))]; }
+
+double VoloProva::contrasto_termico(double x, double y, double dist, int mezzo) const {
+    // Il termico: la differenza fra l'oggetto e il suolo sotto, quanta ne passa per l'aria. Un kelvin è il minimo che tiene, 5 K il contrasto pieno. Il crossover viene da qui: due curve che si incrociano
+    using MT = ModelloTermico;
+    double t = termico_.temperatura(MT::cemento, cielo_ora_) + 3.0;
+    if (mezzo >= 0 && colonne_) {
+        const auto& m = colonne_->mezzi()[static_cast<std::size_t>(mezzo)];
+        t = termico_.temperatura(MT::corazza, cielo_ora_) + (m.distrutto ? 10.0 : 40.0);
+    } else if (difesa_) {
+        for (const Istanza& i : difesa_->istanze())
+            if (std::hypot(i.x - x, i.y - y) < 3.0) t = termico_.temperatura(MT::lamiera, cielo_ora_) + caldo_del_sito(i);
+    }
+    const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
+    const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
+    const double dt = std::abs(t - temperatura_suolo(static_cast<int>(terreno_.suolo_cella(c, r))));
+    return std::min(dt / pl_.ir_pieno_k, 1.0) * fattore_canale() * std::exp(-pl_.ir_beta_km * dist / 1000.0);
+}
+
 double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) const {
     // il contrasto dell'oggetto sul suo sfondo (STIMA) e quel che ne lascia la foschia, secondo Koschmieder (concept 02 §6). Su una strada lo sfondo è la strada, non il suolo attorno
-    if (su_strada) return 0.5 * fattore_canale() * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
+    const double qx = x, qy = y, qz = terreno_.quota(x, y);
+    double fc = fattore_canale_a(lux_a(qx, qy, qz));
+    // un bengala nel campo della bassa luminosità satura: attorno a lui non si tiene niente
+    if (canale_ == Canale::bl && !bengala_.empty()) {
+        const auto& s = aereo_.stato();
+        const V3 mira{x - s.x, y - s.y, qz - s.z};
+        for (const Bengala& b : bengala_) {
+            const V3 verso{b.x - s.x, b.y - s.y, b.z - s.z};
+            if (prizrak::punto(verso, mira) > std::cos(campo_vista() * 0.5 * G) * norma(verso) * norma(mira)) fc *= 0.3;
+        }
+    }
+    if (su_strada) return 0.5 * fc * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
     double c0 = 0.5;
@@ -387,7 +436,7 @@ double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) c
         case Suolo::roccia: c0 = 0.4; break;
         default: break;
     }
-    return c0 * fattore_canale() * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
+    return c0 * fc * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
 }
 
 double VoloProva::trama_a(double x, double y, double raggio) const {
@@ -433,11 +482,12 @@ void VoloProva::prova_punto() {
         annota("PUNTO: NIENTE NELLA FINESTRA");
         return;
     }
-    if (dim / (dist * campo_vista() * G) * RIGHE_TV < RIGHE_MIN) {
+    // nel termico un punto caldo si tiene con meno righe: non serve la forma (STIMA)
+    if (canale_ir() ? dim / (dist * pl_.ir_campo_v * G) * pl_.ir_righe < pl_.ir_righe_min : dim / (dist * campo_vista() * G) * RIGHE_TV < RIGHE_MIN) {
         annota("PUNTO: TROPPO PICCOLO, STRINGI IL CAMPO");
         return;
     }
-    if (contrasto_a(ox, oy, dist, mezzo >= 0) < CONTRASTO_MIN) {
+    if ((canale_ir() ? contrasto_termico(ox, oy, dist, mezzo) : contrasto_a(ox, oy, dist, mezzo >= 0)) < CONTRASTO_MIN) {
         annota("PUNTO: CONTRASTO BASSO");
         return;
     }
@@ -496,7 +546,7 @@ void VoloProva::aggiorna_inseguimento(double dt) {
     const double dist = std::sqrt((s.x - (*punto_)[0]) * (s.x - (*punto_)[0]) + (s.y - (*punto_)[1]) * (s.y - (*punto_)[1]) + (s.z - (*punto_)[2]) * (s.z - (*punto_)[2]));
     // i controlli una volta al secondo: costano, e il mondo non cambia così in fretta
     if (passi_ % 60 == 0) {
-        if (insegue_ == Insegue::punto && oggetto_ && contrasto_a(oggetto_->x, oggetto_->y, dist, oggetto_->mezzo >= 0) < CONTRASTO_PERSO) {
+        if (insegue_ == Insegue::punto && oggetto_ && (canale_ir() ? contrasto_termico(oggetto_->x, oggetto_->y, dist, oggetto_->mezzo) : contrasto_a(oggetto_->x, oggetto_->y, dist, oggetto_->mezzo >= 0)) < CONTRASTO_PERSO) {
             insegue_ = Insegue::area;
             oggetto_.reset();
             identificazione_ = Identificazione{};

@@ -130,7 +130,33 @@ Se le macchine sono tutte in officina, il tempo passa finché una non è pronta.
 
 **Il tettuccio.** Gli stealth veri (F-117, F-22) hanno un film metallico sottile sul tettuccio, oro o ossido di indio e stagno, che riflette il radar ed è trasparente (dossier 01): quindi il Prizrak **non è oscurato**. Quanta luce passi non l'ho trovato: stimo il 75%. Di notte la vista dalla cabina è un po' più scura della vista esterna; di giorno non si nota, perché l'occhio si adatta.
 
-**Che cosa non c'è ancora:** la Luna e il Sole non si muovono durante il volo; le ombre lunghe della Luna sul terreno; i riflessi degli strumenti sul tettuccio; la carta `F3`, che resta chiara come un foglio sotto la lampada; i bengala; il crepuscolo col rosso dell'orizzonte; luci di città su quote e strade reali; l'illuminazione dei valichi del confine. Il traffico stradale non c'è, né di giorno né di notte.
+*Nodo 35, versione 0.35.0.*
+
+**Il cielo va avanti.** Sole, Luna, fase ed eclissi si ricalcolano ogni dieci secondi di volo. Una sortita lunga al tramonto comincia col Sole e finisce con le stelle, e chi entra nell'eclissi la vede arrivare.
+
+**Quanto è buio.** Il livello di luce non è più scelto a occhio: viene dalla legge di Ward (1994), che tiene sullo schermo le soglie di contrasto dell'occhio, e dalla luminanza del terreno misurata sulla palette. Le ipotesi sono uno schermo da 100 cd/m² e la riflettanza dell'erba. La notte è molto più scura di prima:
+
+| Luce | Lux | Livello |
+|---|---|---|
+| Crepuscolo civile, fino al Sole a −6° | da 3,4 in su | come il giorno senza Sole: 9 |
+| Sole a −8° | 0,35 | 4,4 |
+| Luna piena alta | 0,18–0,25 | 3,7–3,9 |
+| Quarto di Luna | 0,02 | appena sopra 3 |
+| Stelle, eclissi totale | 0,002 e meno | 3, il nero dello schermo |
+
+Sotto il livello 4 il terreno è nero: di notte senza Luna fuori si vedono solo le luci, le stelle e la foschia sull'orizzonte. Per il resto ci sono la torretta e il Relyef. La taratura dipende dallo schermo e dalla stanza: se la tua notte è troppo nera o troppo chiara, in `data/scenari/luce.toml` c'è `ld_max`, ma cambia l'impronta dei dati.
+
+**Le ombre.** Col Sole o la Luna sotto i 35° il rilievo fa ombra sul rilievo, e tutti i modelli a terra hanno la loro ombra a retino, entro 8 km. Sotto i 2° e mezzo le ombre dei modelli non si disegnano più. Una Luna in eclissi non fa ombre.
+
+**Il tramonto.** Il disco del Sole si vede, rosso quando è basso, e l'orizzonte si arrossa dalla sua parte, da 5° sopra a 6° sotto. Il cielo passa dai colori del crepuscolo a quelli della notte durante il crepuscolo nautico, senza scatti.
+
+**I riflessi.** Di notte i due MFD accesi si riflettono fiochi sul vetro davanti, e si vedono solo sul buio. Un MFD spento non si riflette.
+
+**La carta di notte.** `F3` è carta vera, non uno schermo, quindi di notte non brilla: senza luce si indovina appena. Con `J` accendi la lampada rossa della cabina. Il foglio si legge, ma quel che è stampato in rosso sbiadisce. La lampada costa la vista: fuori resta un quarto della luce, e torna in due minuti dopo averla spenta (stima).
+
+**I bengala.** Se di notte una bomba cade entro 5 km da un sito o da una colonna, dopo 45 secondi salgono i bengala: sei al massimo, uno al minuto, sparsi attorno al punto. Sono il proiettile M485 da 155 mm: 1 000 000 di candele, 120 secondi, 5 m/s di discesa, scoppio a 600 m. Sotto c'è qualche lux, e la TV torna a vedere (`POCA LUCE`), entro circa 500 m dal centro. Nel campo della bassa luminosità un bengala fa un disco bianco e toglie il contrasto. Quando e quanti ne tirano è una proposta di gioco. La difesa non vede con gli occhi, per ora: la luce serve solo a te.
+
+**Che cosa non c'è ancora:** la Luna e il tettuccio visti dagli altri; le ombre nel terreno oltre la griglia; i bengala nostri, che sono carico; le nostre cartucce; luci di città su quote e strade reali; l'illuminazione dei valichi del confine; il meteo, per cui il cielo è sempre sereno; una missione notturna volata per intero. Il traffico stradale non c'è, né di giorno né di notte.
 
 ## 12.2 «Porta aperta»
 

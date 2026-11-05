@@ -1,6 +1,7 @@
 #include "grafica/resa_terreno.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <numbers>
 #include <thread>
@@ -116,11 +117,20 @@ std::shared_ptr<const ResaTerreno::Precalcolo> ResaTerreno::precalcola(const Ter
     for (int c = 0; c < nc; ++c) somma += t.quota_cella(c, 0) + t.quota_cella(c, nr - 1);
     for (int r = 0; r < nr; ++r) somma += t.quota_cella(0, r) + t.quota_cella(nc - 1, r);
     quota_bordo_ = somma / (2.0 * (nc + nr));
+    pre->quota_massima = -1e9;
+    for (const auto& [zmin, zmax] : scatole_) pre->quota_massima = std::max(pre->quota_massima, zmax);
     return pre;
 }
 
 void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& v) const {
+    if (il_.termico) {
+        for (int py = v.y; py < v.y + v.h; ++py) std::fill_n(tela.riga(py) + v.x, v.w, ResaTermica::indice(il_.termico->cielo));
+        return;
+    }
     const double f = cam.focale();
+    // il rosso dell'orizzonte: dalla parte del Sole, in una fascia bassa
+    const V3 vs = il_.sole_vero;
+    const double vh = std::max(std::hypot(vs.x, vs.y), 1e-6);
     for (int py = v.y; py < v.y + v.h; ++py) {
         std::uint8_t* riga = tela.riga(py);
         const double sv = (cam.cy() - (py + 0.5)) / f;
@@ -131,6 +141,14 @@ void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo&
             const double fascia = std::clamp(15.0 - elev / 30.0 * 15.0, 0.0, 15.0);
             const int k = std::min(static_cast<int>(fascia), 14);
             riga[px] = static_cast<std::uint8_t>(blocco::CIELO + k + (BAYER4[py & 3][px & 3] < (fascia - k) * 16 ? 1 : 0));
+            if (il_.rosso > 0.0 && elev > -2.0 && elev < 9.0) {
+                const V3 d = cam.avanti() + cam.destra() * su + cam.su() * sv;
+                const double a = 0.5 + 0.5 * (d.x * vs.x + d.y * vs.y) / (std::max(std::hypot(d.x, d.y), 1e-6) * vh);
+                const double alto = 1.0 - std::max(elev, 0.0) / 9.0;
+                const double c = il_.rosso * a * a * alto * alto;
+                if (c * 16.0 > BAYER4[py & 3][px & 3] + 0.5)
+                    riga[px] = static_cast<std::uint8_t>(blocco::FUOCO + (elev < 1.5 ? 9 : elev < 4.0 ? 8 : 7));
+            }
         }
     }
 }
@@ -142,6 +160,95 @@ double ResaTerreno::piu_luce(double x, double y, double z) const {
         if (d2 < r2) piu += q.livello * (1.0 - d2 / r2);
     }
     return piu;
+}
+
+bool ResaTerreno::in_ombra(int c, int r) const {
+    // Il raggio verso la sorgente, cella per cella, finché non esce sopra la quota più alta del teatro. Il risultato resta finché la sorgente non si sposta
+    const int nc = t_.colonne(), nr = t_.righe();
+    const std::size_t i = static_cast<std::size_t>(r) * nc + c;
+    std::atomic_ref<std::uint8_t> casella(ombra_[i]);
+    const std::uint8_t v = casella.load(std::memory_order_relaxed);
+    if (v >> 1 == ombra_giro_) return v & 1;
+    const V3& s = il_.sole;
+    const double so = std::max(std::hypot(s.x, s.y), 1e-6), lato = t_.lato(), pendenza = s.z / so;
+    const double dc = s.x / so, dr = -s.y / so;   // le righe vanno verso sud
+    const double z0 = t_.quota_cella(c, r) + 2.0;
+    const int massimo = static_cast<int>(std::min((pre_->quota_massima - z0) / std::max(pendenza * lato, 1e-6), 600.0));
+    bool scuro = false;
+    for (int k = 1, passo = 1; k <= massimo && !scuro; k += passo) {
+        if (k > 64) passo = 2;
+        const int qc = c + static_cast<int>(std::lround(dc * k)), qr = r + static_cast<int>(std::lround(dr * k));
+        if (qc < 0 || qr < 0 || qc >= nc || qr >= nr) break;
+        scuro = t_.quota_cella(qc, qr) > z0 + pendenza * lato * k;
+    }
+    casella.store(static_cast<std::uint8_t>(ombra_giro_ << 1 | (scuro ? 1 : 0)), std::memory_order_relaxed);
+    return scuro;
+}
+
+void ResaTerreno::disegna_ombre(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze) const {
+    // Facce proiettate lungo la luce sul suolo sotto il modello: un retino, non una luce. Una sorgente quasi all'orizzonte stende ombre lunghissime, e lì non si disegnano
+    if (il_.termico || il_.ombre_modelli <= 0.0 || il_.sole.z < 0.04) return;
+    constexpr double G = std::numbers::pi / 180.0, LONTANO_M = 8000.0;
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale();
+    const V3 cp = cam.pos(), s = il_.sole;
+    std::vector<V3> mondo;
+    for (const auto& ist : istanze) {
+        if (!ist.modello) continue;
+        const Modello& m = *ist.modello;
+        const V3 centro{ist.x, ist.y, ist.z};
+        const double dist_c = norma(centro - cp);
+        if (dist_c - m.raggio > std::min(LONTANO_M, il_.visibilita)) continue;
+        const double suolo = t_.quota(ist.x, ist.y);
+        if (ist.z - suolo > 300.0) continue;
+        const double p = ist.prua * G, bc = ist.beccheggio * G, rl = ist.rollio * G;
+        const V3 avanti{std::sin(p) * std::cos(bc), std::cos(p) * std::cos(bc), std::sin(bc)};
+        const V3 destra0{std::cos(p), -std::sin(p), 0.0};
+        const V3 su0 = vettoriale(destra0, avanti);
+        const V3 destra = destra0 * std::cos(rl) - su0 * std::sin(rl), su = su0 * std::cos(rl) + destra0 * std::sin(rl);
+        const std::size_t nv = m.vertici.size() / 3;
+        mondo.resize(nv);
+        for (std::size_t i = 0; i < nv; ++i) {
+            V3 q = centro + avanti * m.vertici[3 * i] + destra * m.vertici[3 * i + 1] + su * m.vertici[3 * i + 2];
+            q = q - s * (std::max(q.z - suolo, 0.0) / s.z);
+            q.z = suolo + 0.3;
+            mondo[i] = cam.in_camera(q);
+        }
+        const double copre = il_.ombre_modelli * std::clamp(1.2 - dist_c / std::min(LONTANO_M, il_.visibilita), 0.0, 1.0);
+        for (const auto& fc : m.facce)
+            for (std::size_t k = 1; k + 1 < fc.size(); ++k) {
+                const V3* q[3] = {&mondo[static_cast<std::size_t>(fc[0])], &mondo[static_cast<std::size_t>(fc[k])], &mondo[static_cast<std::size_t>(fc[k + 1])]};
+                if (q[0]->z < VICINO || q[1]->z < VICINO || q[2]->z < VICINO) continue;
+                double sx[3], sy[3], iw[3];
+                for (int j = 0; j < 3; ++j) {
+                    iw[j] = 1.0 / q[j]->z;
+                    sx[j] = cam.cx() + f * q[j]->x * iw[j];
+                    sy[j] = cam.cy() - f * q[j]->y * iw[j];
+                }
+                const double area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0]);
+                if (std::abs(area) < 1e-9) continue;
+                const int x0 = std::max(static_cast<int>(std::floor(std::min({sx[0], sx[1], sx[2]}))), vv.x), x1 = std::min(static_cast<int>(std::ceil(std::max({sx[0], sx[1], sx[2]}))), vv.x + vv.w);
+                const int y0 = std::max(static_cast<int>(std::floor(std::min({sy[0], sy[1], sy[2]}))), vv.y), y1 = std::min(static_cast<int>(std::ceil(std::max({sy[0], sy[1], sy[2]}))), vv.y + vv.h);
+                const double kk = 1.0 / area;
+                for (int py = y0; py < y1; ++py) {
+                    std::uint8_t* riga = tela.riga(py);
+                    const float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+                    for (int px = x0; px < x1; ++px) {
+                        if (copre * 16.0 <= BAYER4[py & 3][px & 3] + 0.5) continue;
+                        const double cx = px + 0.5, cy = py + 0.5;
+                        const double l0 = ((sx[1] - cx) * (sy[2] - cy) - (sx[2] - cx) * (sy[1] - cy)) * kk;
+                        const double l1 = ((sx[2] - cx) * (sy[0] - cy) - (sx[0] - cx) * (sy[2] - cy)) * kk;
+                        const double l2 = 1.0 - l0 - l1;
+                        if (l0 < -1e-9 || l1 < -1e-9 || l2 < -1e-9) continue;
+                        // dietro un rilievo non si vede; il suolo vero può stare poco sopra o sotto il piano dell'ombra
+                        if (zr[px] > (l0 * iw[0] + l1 * iw[1] + l2 * iw[2]) * 1.02f) continue;
+                        if (zr[px] == 0.0f) continue;
+                        riga[px] = static_cast<std::uint8_t>(blocco::NERI + 1);
+                    }
+                }
+            }
+    }
 }
 
 void ResaTerreno::disegna_astri(Tela& tela, const Camera& cam) const {
@@ -169,6 +276,18 @@ void ResaTerreno::disegna_astri(Tela& tela, const Camera& cam) const {
             punto(static_cast<int>(cam.cx() + f * q.x / q.z), static_cast<int>(cam.cy() - f * q.y / q.z), static_cast<std::uint8_t>(k == 0 ? blocco::SISTEMA + 15 : k < 3 ? blocco::SISTEMA + 7 : blocco::SISTEMA + 8));
         }
     }
+    if (il_.sole_disco) {
+        const V3& so = il_.sole_vero;
+        const V3 q = cam.in_camera({cam.pos().x + so.x * 1e6, cam.pos().y + so.y * 1e6, cam.pos().z + so.z * 1e6});
+        if (q.z > 0.0) {
+            const double r = std::max(f * std::tan(0.27 * std::numbers::pi / 180.0), 3.0), sx = cam.cx() + f * q.x / q.z, sy = cam.cy() - f * q.y / q.z;
+            // basso è rosso, alto è bianco
+            const auto c = static_cast<std::uint8_t>(so.z < 0.05 ? blocco::FUOCO + 7 : so.z < 0.17 ? blocco::FUOCO + 3 : blocco::SISTEMA + 15);
+            for (int py = static_cast<int>(sy - r); py <= static_cast<int>(sy + r); ++py)
+                for (int px = static_cast<int>(sx - r); px <= static_cast<int>(sx + r); ++px)
+                    if (std::hypot(px + 0.5 - sx, py + 0.5 - sy) <= r) punto(px, py, c);
+        }
+    }
     if (il_.luna_su) {
         const V3 q = cam.in_camera({cam.pos().x + il_.luna.x * 1e6, cam.pos().y + il_.luna.y * 1e6, cam.pos().z + il_.luna.z * 1e6});
         if (q.z > 0.0) {
@@ -194,7 +313,7 @@ void ResaTerreno::disegna_luci(Tela& tela, const Camera& cam, const std::vector<
     for (const auto& l : luci) {
         const V3 q = cam.in_camera({l.x, l.y, l.z});
         if (q.z <= VICINO || q.z > il_.visibilita * 2.0) continue;   // una luce si vede ben oltre la foschia che copre il terreno
-        const int px = static_cast<int>(cam.cx() + f * q.x / q.z), py = static_cast<int>(cam.cy() - f * q.y / q.z), lato = q.z < 1500.0 ? 2 : 1;
+        const int px = static_cast<int>(cam.cx() + f * q.x / q.z), py = static_cast<int>(cam.cy() - f * q.y / q.z), lato = l.lato > 0 ? l.lato : q.z < 1500.0 ? 2 : 1;
         const float iw = static_cast<float>(1.0 / q.z);
         for (int y = py; y < py + lato; ++y)
             for (int x = px; x < px + lato; ++x) {
@@ -210,6 +329,7 @@ void ResaTerreno::disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo&
     // vuoto. È lo stesso suolo di Terreno::quota. Solo dove il terreno non ha scritto niente e la foschia non ha già coperto tutto: altrove l'immagine non cambia.
     const double h = cam.pos().z - pre_->quota_bordo;
     if (h <= 1.0) return;
+    const std::uint8_t caldo = il_.termico ? ResaTermica::indice(il_.termico->suolo[0]) : 0;
     const double f = cam.focale();
     const int W = tela.larghezza();
     const double lv = std::clamp(il_.ambiente + il_.diffusa * std::max(0.0, il_.sole.z), 0.0, 30.999);
@@ -226,6 +346,10 @@ void ResaTerreno::disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo&
             const double dz = av.z + de.z * su + us.z * sv;
             if (dz >= 0.0) continue;
             const double t = h / -dz, dist = t * std::sqrt(1.0 + su * su + sv * sv);
+            if (il_.termico) {
+                riga[px] = caldo;
+                continue;
+            }
             const double nf = dist / il_.visibilita * 15.0;
             if (nf >= 15.0) continue;
             const int soglia = bayer[px & 3];
@@ -289,6 +413,13 @@ void ResaTerreno::rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Ba
             const double jy = (static_cast<double>((h >> 8) & 255) / 255.0 - 0.5) * 0.9;
             const int cc = std::clamp(static_cast<int>(std::lround((wx - gx0) / lato + jx)), 0, nc - 1);
             const int cr = std::clamp(static_cast<int>(std::lround((gy0 - wy) / lato + jy)), 0, nr - 1);
+            if (il_.termico) {
+                // la temperatura al posto del colore: un po' di grana dei campi, e l'aria in mezzo
+                const double tau = std::exp(-il_.termico->beta_m * dist);
+                const double gradi = il_.termico->suolo[static_cast<std::size_t>(t_.suolo_cella(cc, cr))] + (static_cast<double>((h >> 16) & 255) / 255.0 - 0.5) * 1.5;
+                riga[px] = ResaTermica::indice(tau * gradi + (1.0 - tau) * il_.termico->aria);
+                continue;
+            }
             const auto base = static_cast<std::uint8_t>(colore_suolo(static_cast<std::uint8_t>(t_.suolo_cella(cc, cr)), wx, wy));
             const double lv = std::clamp(luce, 0.0, 30.999);
             int liv = static_cast<int>(lv);
@@ -333,6 +464,15 @@ void ResaTerreno::triangolo(Tela& tela, const Camera& cam, const Vertice& a, con
 
 void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il) {
     il_ = il;
+    // la sorgente si è spostata di più di un quarto di grado: le ombre del rilievo si ricalcolano quando servono
+    if (il_.ombre_rilievo && (ombra_.empty() || norma(il_.sole - ombra_luce_) > 0.0045)) {
+        ombra_luce_ = il_.sole;
+        if (ombra_.empty()) ombra_.assign(static_cast<std::size_t>(t_.colonne()) * t_.righe(), 0);
+        if (++ombra_giro_ > 127) {
+            std::fill(ombra_.begin(), ombra_.end(), std::uint8_t{0});
+            ombra_giro_ = 1;
+        }
+    }
     const Rettangolo& vv = cam.vista();
     zbuf_.resize(static_cast<std::size_t>(tela.larghezza()) * tela.altezza());
     for (int y = vv.y; y < vv.y + vv.h; ++y)
@@ -357,7 +497,7 @@ void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il
         for (int i = 1; i < n; ++i) lavori.emplace_back([&, i] { disegna_banda(tela, cam, fasce[static_cast<std::size_t>(i)]); });
         disegna_banda(tela, cam, fasce[0]);
     }
-    if (il_.stelle || il_.luna_su) disegna_astri(tela, cam);
+    if (!il_.termico && (il_.stelle || il_.luna_su || il_.sole_disco)) disegna_astri(tela, cam);
     stat_ = {};
     for (const auto& b : fasce) {
         stat_.blocchi = std::max(stat_.blocchi, b.blocchi);
@@ -383,7 +523,9 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
         const V3 p{t_.x(c), t_.y(r), t_.quota_cella(c, r) - abbassa};
         const V3 q = cam.in_camera(p);
         const auto& s = il_.sole;
-        double luce = il_.ambiente + il_.diffusa * std::max(0.0, pre_->nx[i] * s.x + pre_->ny[i] * s.y + pre_->nz[i] * s.z);
+        double diretta = il_.diffusa * std::max(0.0, pre_->nx[i] * s.x + pre_->ny[i] * s.y + pre_->nz[i] * s.z);
+        if (il_.ombre_rilievo && diretta > 0.0 && in_ombra(c, r)) diretta = 0.0;
+        double luce = il_.ambiente + diretta;
         if (!il_.dinamiche.empty()) luce = std::min(luce + piu_luce(p.x, p.y, p.z), 30.9);
         return Vertice{q.x, q.y, q.z, luce, norma(p - cp), p.x, p.y};
     };
@@ -524,7 +666,11 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
             verso = verso * (1.0 / std::max(dist, 1e-9));
             if (punto(n, verso) < 0) n = n * -1.0;
             std::uint8_t colore = mat.indice;
-            if (!mat.fisso) {
+            if (il_.termico) {
+                const double dietro = std::clamp(0.5 - punto(bar - centro, avanti) / std::max<double>(m.raggio, 1.0), 0.0, 1.0);
+                const double tau = std::exp(-il_.termico->beta_m * dist);
+                colore = ResaTermica::indice(tau * (ist.temperatura + ist.caldo * (0.3 + 0.7 * dietro)) + (1.0 - tau) * il_.termico->aria);
+            } else if (!mat.fisso) {
                 double lv = il_.ambiente + il_.diffusa * std::max(0.0, punto(n, il_.sole));
                 V3 h = il_.sole + verso;
                 h = h * (1.0 / std::max(norma(h), 1e-9));
@@ -533,7 +679,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                 if (ist.relitto) lv *= 0.35;   // bruciato
                 colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), colore);
             }
-            colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
+            if (!il_.termico) colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
             // ventaglio di triangoli, ritagliati sul piano vicino, nello z-buffer
             for (std::size_t k = 1; k + 1 < fc.size(); ++k) {
                 V3 tri[3] = {cam.in_camera(a), cam.in_camera(mondo[static_cast<std::size_t>(fc[k])]),
@@ -621,10 +767,12 @@ void ResaTerreno::disegna_particelle(Tela& tela, const Camera& cam, const std::v
                 copertura = 1.0;
                 break;
         }
+        // nel termico il fumo non c'è e il fuoco è il punto più caldo della scena
+        if (il_.termico && (p->tipo == TipoParticella::fumo || p->tipo == TipoParticella::scia)) continue;
         // il fuoco è luce; il fumo e le scie di notte si vedono quanto il terreno
         std::uint8_t base = static_cast<std::uint8_t>(blocco::FUOCO + gradino);
         if (il_.livello_fumo >= 0.0 && (p->tipo == TipoParticella::fumo || p->tipo == TipoParticella::scia)) base = luce_(std::clamp(static_cast<int>(il_.livello_fumo), 0, 31), base);
-        const std::uint8_t colore = nebbia_(std::clamp(static_cast<int>(q.z / il_.visibilita * 15.0), 0, 15), base);
+        const std::uint8_t colore = il_.termico ? std::uint8_t{255} : nebbia_(std::clamp(static_cast<int>(q.z / il_.visibilita * 15.0), 0, 15), base);
         const double sx = cam.cx() + f * q.x / q.z, sy = cam.cy() - f * q.y / q.z;
         // un raggio minimo: da lontano fiamma e scia restano un punto, come a occhio
         const double rp = std::max(raggio * f / q.z, p->tipo == TipoParticella::fiamma ? 1.5 : p->tipo == TipoParticella::scia ? 0.9 : 0.6);

@@ -27,8 +27,8 @@ enum Bit : std::uint64_t {
     B_DIREZIONI = 1u << 18, B_BRANDEGGIO = 1u << 19, B_CLOCHE_X = 1u << 20, B_CLOCHE_Y = 1u << 21, B_PEDALIERA = 1u << 22,
     B_MANETTA = 1u << 23, B_CLIC = 1u << 24, B_TASTO = 1u << 25, B_VISTA = 1u << 26, B_PUNTA = 1u << 27,
     B_CIRCUITO = 1u << 28, B_TOGLI = 1u << 29, B_STATO = 1u << 30, B_CARTA = 1u << 31,
-    B_AGGANCIO = 1ull << 32, B_BERS_DOPO = 1ull << 33, B_BERS_PRIMA = 1ull << 34, B_BERS_VAI = 1ull << 35, B_SEGNA = 1ull << 36,
-    B_TUTTI = 0x1FFFFFFFFFull
+    B_AGGANCIO = 1ull << 32, B_BERS_DOPO = 1ull << 33, B_BERS_PRIMA = 1ull << 34, B_BERS_VAI = 1ull << 35, B_SEGNA = 1ull << 36, B_CANALE = 1ull << 37,
+    B_TUTTI = 0x3FFFFFFFFFull
 };
 
 struct Scrittura {
@@ -130,6 +130,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(c.bersaglio < 0, B_BERS_PRIMA);
     se(c.bersaglio_vai, B_BERS_VAI);
     se(c.segna_punto, B_SEGNA);
+    se(c.canale, B_CANALE);
     w.varint(f);
     if (f & B_DIREZIONI)
         w.u8(static_cast<std::uint8_t>((v.dir_x + 1) | ((v.dir_y + 1) << 2) | ((v.pedale + 1) << 4) | ((v.manetta_dir + 1) << 6)));
@@ -173,6 +174,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.bersaglio = f & B_BERS_DOPO ? 1 : f & B_BERS_PRIMA ? -1 : 0;
     c.bersaglio_vai = f & B_BERS_VAI;
     c.segna_punto = f & B_SEGNA;
+    c.canale = f & B_CANALE;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
     if (f & B_DIREZIONI) {
@@ -225,6 +227,7 @@ ComandiBanco leggi_passo(Lettura& r) {
 ComandiBanco RegistroComandi::puliti(const ComandiBanco& c) {
     ComandiBanco o = c;
     o.conferma = false;
+    o.luce_cabina = false;
     o.volo.riparti = false;
     o.volo.cloche_x = static_cast<float>(c.volo.cloche_x);
     o.volo.cloche_y = static_cast<float>(c.volo.cloche_y);

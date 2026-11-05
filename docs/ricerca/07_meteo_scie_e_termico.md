@@ -729,6 +729,9 @@ CALCOLO, caccia visto di fronte (A = 10 m²), avvicinamento a 300 m/s da 40 km (
 - **Sorgenti che tradiscono di notte** **[M]**: postbruciatore (visibile a decine di km), bengala (§6.7 di `[D06]`),
   luci di navigazione (spente in guerra), riflessi della Luna sul tettuccio, lampi dei cannoni.
 
+- **Bengala illuminanti** **[M]** (aggiunta del 5/11/2026): proiettile M485 da 155 mm, 1 000 000 cd, circa 120 s, circa 5 m/s di discesa, scoppio a 600 m, cerchio di 1000 m di diametro ([GlobalSecurity](https://www.globalsecurity.org/military/systems/munitions/m485.htm), [FAS](https://man.fas.org/dod-101/sys/land/m485.htm)). CALCOLO: 2,8 lux sotto, 1,3 lux a 500 m dal centro; il diametro della fonte torna con la soglia di 1 lux della TV. Il mortaio da 81 mm M301A3: dati non trovati.
+- **Dal lux allo schermo** (aggiunta del 5/11/2026): Ward, *A Contrast-Based Scalefactor for Luminance Display*, Graphics Gems IV (1994), pp. 415–421. Fattore `m = [(1,219 + (Ld_max/2)^0,4) / (1,219 + Lw^0,4)]^2,5 / Ld_max`, con Ld_max = 100 cd/m². **[B]**: la formula viene da [un'implementazione](https://resources.mpi-inf.mpg.de/departments/d4/teaching/ws200708/cg/rc/marold/src/ToneMapping.html) che la cita; il capitolo non l'ho letto.
+
 ### 5.4 Visori notturni dell'epoca
 
 | Sistema | Lato | Anni | Caratteristiche | Conf. |

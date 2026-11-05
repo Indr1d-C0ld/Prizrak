@@ -49,7 +49,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `PageDown`, `PageUp` | `bersaglio_dopo`, `bersaglio_prima` | scorre la lista dei bersagli, senza guardare giù |
 | `Insert` | `bersaglio_vai` | asserve la torretta allo scelto |
 | `N` | `segna_punto` | segna dove guarda la torretta: sulle carte e nella lista |
-| `Keypad /` | `canale` | non fa ancora niente |
+| `Keypad /` | `canale` | il canale in ciclo: TV, BL, IR. Il termico va acceso prima, dalla pagina LASER |
 | `Keypad *`, `K` | `scatto` | non fa ancora niente |
 
 ### Armi
@@ -86,6 +86,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Invio` (`Return`) | `conferma` | decollo dal briefing; nuova missione dal debriefing |
 | `E` | `fine_missione` | chiude il volo e va al debriefing |
 | `S` | `pagina_stato` | l'MFD destro sullo stato del mezzo: danni, motori, estintori (capitolo 3) |
+| `J` | `luce_cabina` | la lampada rossa della cabina: di notte si legge la carta `F3`, e fuori si vede meno, anche per due minuti dopo averla spenta |
 | `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
 | `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
 
@@ -135,11 +136,11 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 
 | Pagina | `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **TV** | TV o BL: il canale, TV o bassa luminosità | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | BER: la lista dei bersagli | INS: area, punto; due tocchi la sganciano | STAT: pagina STAT | PAG: pagina dopo |
+| **TV** | TV, BL o IR: il canale in ciclo | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | BER: la lista dei bersagli | INS: area, punto; due tocchi la sganciano | STAT: pagina STAT | PAG: pagina dopo |
 | **BERS** | FIL: il tipo | SU | GIU | VAI: asserve la torretta allo scelto | TV: pagina TV | ANN: nessuno scelto | FOT: foto dello scelto | SEG: segna dove guarda | | PAG: pagina TV |
 | **FOTO** | | SU | GIU | VAI: asserve | BER: la lista | | | | | PAG: pagina TV |
 | **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
-| **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
+| **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | IR: raffreddamento del termico acceso o spento | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
 | **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | ELE: passa all'elenco coi valori (dall'elenco, SAG: torna alla sagoma) | AVI: corrente e apparati (da lì, CEL: torna alla cellula) | | PAG |
 | **STAT, pagina AVI** | PREC: cursore indietro | SUCC: cursore avanti | INT: spegne o riaccende | LAN: le lancette (da lì, APP: gli apparati) | | TV: pagina TV | ELE o SAG | CEL: torna alla cellula | | PAG |

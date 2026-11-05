@@ -187,6 +187,22 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### La notte, seconda parte (nodo 35, 0.35.0)
+
+Sei cose lasciate aperte dal nodo 34. Provato con le prove automatiche (228, tutte passate; impronta del pilota invariata) e con immagini prese da un banco. **Nessuna missione notturna volata per intero.**
+
+- **Il cielo in volo** (`aggiorna_cielo`, `passo_notte`): si ricalcola ogni 10 s di simulazione, nel passo e non nel disegno, perché la luce decide il contrasto della torretta: il nastro lo rifà uguale. Di giorno, sopra i 50 lux, il fattore del canale resta 1 e l'impronta non si muove.
+- **La taratura** (`livello_per_lux`, `[taratura]` in `luce.toml`): la legge di Ward, *A Contrast-Based Scalefactor for Luminance Display*, Graphics Gems IV (1994). Il motore misura la luminanza del terreno per ogni livello dalla palette (`y_livello_`) e inverte: niente più livelli scelti a occhio. Luna piena da 7 a circa 4. Il crepuscolo è limitato dal livello del giorno senza Sole. Il testo del capitolo di Ward non l'ho letto: la formula viene da una sua implementazione citata, e le costanti non sono riscontrate sull'originale.
+- **Le ombre** (`ResaTerreno::in_ombra`, `disegna_ombre`): del rilievo per vertice, col raggio verso la sorgente, calcolate quando servono e ricalcolate quando la sorgente si sposta di un quarto di grado; dei modelli a retino, senza scrivere nello z-buffer.
+- **Tramonto** (`Illuminazione::rosso`, `sole_disco`, `Palette::mescola`). **Riflessi** (`riflessi_tettuccio`). **Carta di notte e lampada** (`carta_al_buio`, azione `luce_cabina`, gli otto colori `RISERVATI` diventano la rampa rossa; non tocca la simulazione e il nastro non la tiene).
+- **Il termico** (`termico.hpp`, `disegna_termico`, `contrasto_termico`, `[termico]`): il bilancio del dossier 07 §6.2, quattro giorni a passi di un minuto per sette materiali. Contro la tavola §6.6 sta entro 1–3 K, col crossover corazza/erba alle 06:40 invece delle 06:20. La scena si ridisegna con la temperatura al posto dell'indice (`ResaTermica`), poi 96 × 64. Il canale ha il suo bit nel nastro (`B_CANALE`): i nastri vecchi si leggono ancora.
+- **Il riconoscimento** (`portata_riconosce`): TV come prima di giorno, BL coi moltiplicatori del dossier 07 §5.4, IR coi criteri di Johnson.
+- **I bengala** (`allarme_bengala`, `lux_a`): il proiettile M485. La luce è fisica nel punto guardato: candele sul quadrato della distanza per il coseno. Estrazione dal numero del passo, solo di notte. Le immagini usano `LuceDinamica`, col livello dato dalla stessa legge.
+
+Trovato con le immagini e corretto: il rosso copriva l'HUD, la legenda della carta restava accesa, il rumore del termico copriva la scena, e bunker e terrapieni risultavano caldi come i generatori. Trovato rileggendo: la scena passa al volo i comandi ripuliti per il nastro, e il tasto della lampada non sarebbe arrivato; ora lo tratta la scena, con una prova.
+
+**Da sapere.** Le temperature valgono a cielo sereno, finché il meteo non c'è. Il pilota di prova non sceglie i canali: l'uso vero di BL e IR in una missione non è provato. La difesa non usa la vista, quindi i bengala aiutano solo noi. La notte più scura rende il volo fuori dalla torretta difficile: va giudicata su uno schermo vero.
+
 ### I fari degli altri e il Morse (nodo 33, 0.33.0)
 
 - **Fari loro** (`nemico`, `faro_in_guerra`, `scarto_falso`, `[guerra]` in `fari.toml`): tre radio e il radiofaro di Francoforte, quest'ultimo del 1958/59. Dalla seconda sortita tacciono o mentono, deterministico. STIMA.

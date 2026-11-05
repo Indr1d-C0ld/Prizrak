@@ -5,6 +5,8 @@
 // fasce secondo l'elevazione. Blocchi di 32 celle con il passo che cresce con la distanza e «gonne» verticali contro
 // le crepe tra blocchi di dettaglio diverso; ritaglio sul piano vicino per volare bassi.
 
+#include <algorithm>
+#include <array>
 #include <memory>
 #include <cstdint>
 #include <utility>
@@ -17,6 +19,15 @@
 #include "nucleo/terreno.hpp"
 
 namespace prizrak {
+
+// Il canale termico (concept 02 §2.1, dossier 10 §2.9): non si filtra il colore, si ridisegna la scena con la temperatura al posto dell'indice. Chi legge la tela ne fa l'immagine
+struct ResaTermica {
+    std::array<double, 8> suolo{};   // °C, per classe del suolo
+    double cielo = -20.0, aria = 10.0;
+    double beta_m = 2e-4;            // l'attenuazione del percorso, per metro
+    static std::uint8_t indice(double gradi) { return static_cast<std::uint8_t>(std::clamp((gradi + 30.0) * 2.5, 0.0, 255.0)); }
+    static double gradi(std::uint8_t indice) { return indice / 2.5 - 30.0; }
+};
 
 struct Illuminazione {
     V3 sole{0.0, -0.6, 0.8};      // verso la sorgente (Sole o Luna), unitario
@@ -34,12 +45,21 @@ struct Illuminazione {
     V3 luna{0, 0, 1};
     double luna_fase = 0.0;       // 0 piena, 180 nuova
     double livello_fumo = -1.0;   // il fumo non è una luce: di notte si vede quanto il terreno. Negativo: non si tocca
+    // le ombre lunghe: del rilievo quando la sorgente è bassa, e dei modelli (quanto del retino scuriscono, 0: niente)
+    bool ombre_rilievo = false;
+    double ombre_modelli = 0.0;
+    // il Sole vero, anche quando la luce è la Luna: il suo disco e il rosso dell'orizzonte attorno a lui
+    V3 sole_vero{0, 0, 1};
+    bool sole_disco = false;
+    double rosso = 0.0;
+    const ResaTermica* termico = nullptr;
 };
 
 // Una luce a terra: un punto emissivo, fuori dalla colormap della luce (dossier 14 §10.4)
 struct LucePunto {
     float x = 0, y = 0, z = 0;
     std::uint8_t colore = 0;
+    std::uint8_t lato = 0;   // in pixel; 0: secondo la distanza
 };
 
 class ResaTerreno {
@@ -49,12 +69,14 @@ public:
         std::vector<float> nx, ny, nz;   // normali dei vertici della griglia
         std::vector<std::pair<double, double>> scatole;   // quota minima e massima di ogni blocco
         int blocchi_c = 0;
-        double quota_bordo = 0.0;
+        double quota_bordo = 0.0, quota_massima = 0.0;
     };
     static std::shared_ptr<const Precalcolo> precalcola(const Terreno& t);
     ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia, std::shared_ptr<const Precalcolo> precalcolo = nullptr);
 
     void disegna(Tela& tela, const Camera& cam, const Illuminazione& il);
+    // Dopo disegna() e prima di disegna_istanze(): le ombre dei modelli sul suolo, a retino, senza scrivere nello z-buffer
+    void disegna_ombre(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze) const;
     // Dopo disegna(), con la stessa camera: i modelli a facce piatte nello stesso z-buffer (tempo in s per le antenne)
     void disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo);
     // Dopo disegna_istanze(), con la stessa camera: fuoco e fumo come dischi a retino, dietro il terreno e i modelli
@@ -81,6 +103,7 @@ private:
     void disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void disegna_astri(Tela& tela, const Camera& cam) const;
     double piu_luce(double x, double y, double z) const;
+    bool in_ombra(int c, int r) const;
     void triangolo(Tela& tela, const Camera& cam, const Vertice& a, const Vertice& b, const Vertice& c, Banda& banda) const;
     void rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Banda& banda) const;
 
@@ -91,6 +114,10 @@ private:
     mutable std::vector<float> zbuf_;   // 1/w della tela intera (righe disgiunte per fascia)
     Illuminazione il_;
     Statistiche stat_;
+    // quali vertici sono all'ombra del rilievo, calcolati quando servono: finché la sorgente non si sposta valgono
+    mutable std::vector<std::uint8_t> ombra_;
+    std::uint8_t ombra_giro_ = 0;
+    V3 ombra_luce_{0, 0, 0};
 };
 
 }  // namespace prizrak

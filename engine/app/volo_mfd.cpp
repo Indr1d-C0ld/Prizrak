@@ -240,6 +240,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                 if (!laser_auto_ && laser_da_auto_) c.laser = true;   // disinserito mentre l'aveva acceso lui: si spegne
             }
             if (tasto == 4) c.laser = true;
+            if (tasto == 5) cambia_termico();
             break;
         case REG:
             if (tasto == 0 && nastro_s_ < NASTRO_MAX_S) nastro_acceso_ = !nastro_acceso_;
@@ -453,6 +454,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 if (tasto == 0 || tasto == 1) futuro("IL CAMBIO DI CODICE DEL LASER");
                 else if (tasto == 2) cosa = "LASER DA SOLO: ACCESO A T−12 S, SPENTO QUANDO LE BOMBE SONO CADUTE";
                 else if (tasto == 3) futuro("IL TELEMETRO");
+                else if (tasto == 5) cosa = "ACCENDE O SPEGNE IL RAFFREDDAMENTO DEL TERMICO: 5 MIN PER L'IMMAGINE, 25 MIN DI GAS PER TUTTA LA SORTITA";
                 else if (tasto == 4) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
                 break;
             case STAT:
@@ -486,7 +488,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 2) futuro("IL RIAVVOLGIMENTO");
                 break;
             default:   // TV
-                if (tasto == 0) cosa = canale_bl_ ? "PASSA ALLA TV, CHE DI NOTTE È CIECA" : "PASSA ALLA BASSA LUMINOSITÀ, PER LA NOTTE: DI GIORNO SI ACCECA";
+                if (tasto == 0) cosa = canale_ == Canale::bl ? "PASSA AL TERMICO, CHE VA ACCESO PRIMA DALLA PAGINA LASER" : canale_ == Canale::ir ? "TORNA ALLA TV, CHE DI NOTTE È CIECA" : "PASSA ALLA BASSA LUMINOSITÀ, PER LA NOTTE: DI GIORNO SI ACCECA";
                 else if (tasto == 1) cosa = "CAMBIA IL CAMPO: ×1, ×3,5, ×16";
                 else if (tasto == 2) cosa = "RIPORTA LA TORRETTA A RIPOSO: AVANTI E 20° IN BASSO";
                 else if (tasto == 3) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
@@ -638,6 +640,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[2] = {"AUTO", laser_auto_ ? 2 : 1, ""};
             e[3] = {"TEL", 0, "TELEMETRO"};
             e[4] = {"DES", laser_ ? 2 : 1, "DESIGNA"};
+            e[5] = {"IR", ir_acceso_ ? 2 : 1, "TERMICO"};
             break;
         case STAT:
             for (int i = 0; i < 2; ++i) {
@@ -680,7 +683,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[2] = {"RIAV", 0, "RIAVVOLGI"};
             break;
         default:   // TV
-            e[0] = {canale_bl_ ? "BL" : "TV", 2, "CANALE"};
+            e[0] = {canale_ == Canale::ir ? "IR" : canale_ == Canale::bl ? "BL" : "TV", 2, "CANALE"};
             e[1] = {ZOOM[torretta_.campo()], 1, ""};
             e[2] = {"SERV", 1, "ASSERV"};
             e[3] = {"LAS", laser_ ? 2 : 1, "LASER"};
@@ -776,7 +779,11 @@ void VoloProva::pagina_laser() {
     scrivi(4, 54, "SERVE " + (soluzione ? numero(serve, 0) : std::string("--")) + " S  DISP " + numero(disp, 0) + " S",
            soluzione && serve > disp ? 7 : 6);
     scrivi(4, 66, std::string("AUTO ") + (laser_auto_ ? "T-12 INSERITO" : "DISINSERITO"), laser_auto_ ? 7 : 5);
-    scrivi(4, 78, "IR NON IN USO", 3);
+    {
+        const int b = static_cast<int>(ir_bombola_s_), u = static_cast<int>(ir_uso_s_);
+        const std::string av = avviso_termico();
+        scrivi(4, 78, "IR " + (av.empty() ? std::string("PRONTO") : av) + "  GAS " + std::to_string(b / 60) + "  USO " + std::to_string(u / 60) + ":" + (u % 60 < 10 ? "0" : "") + std::to_string(u % 60), av == "GUASTO" || av == "CALDO" || av == "RISERVA" ? 7 : ir_acceso_ ? 6 : 4);
+    }
 }
 
 void VoloProva::pagina_reg() {

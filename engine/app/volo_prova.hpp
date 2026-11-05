@@ -28,6 +28,7 @@
 #include "colonne.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
+#include "termico.hpp"
 #include "luoghi.hpp"
 #include "stato_teatro.hpp"
 #include "vista_carta.hpp"
@@ -181,9 +182,44 @@ public:
     int luci_a_terra() const { return static_cast<int>(luci_ora_.size()); }   // quelle dell'ultimo disegno
     bool di_notte() const { return notte_; }
     std::string testo_cielo() const;           // per il briefing: «LUNA PIENA 40», «LUNA IN ECLISSE», «SENZA LUNA», «SOLE 30»
-    bool canale_bl() const { return canale_bl_; }
-    void cambia_canale() { canale_bl_ = !canale_bl_; }
-    double fattore_canale() const;             // quanto del contrasto lascia la luce di adesso al canale scelto: 0 cieco, 1 pieno
+    enum class Canale : std::uint8_t { tv, bl, ir };
+    Canale canale() const { return canale_; }
+    bool canale_bl() const { return canale_ == Canale::bl; }
+    bool canale_ir() const { return canale_ == Canale::ir; }
+    void cambia_canale() { canale_ = canale_ == Canale::tv ? Canale::bl : canale_ == Canale::bl ? Canale::ir : Canale::tv; }
+    double fattore_canale() const { return fattore_canale_a(lux_); }   // quanto del contrasto lascia la luce di adesso al canale scelto
+    double fattore_canale_a(double lux) const;
+    double lux_a(double x, double y, double z) const;   // la luce in un punto: il cielo più i bengala
+    double livello_per_lux(double lux) const;   // la taratura: di che livello di colormap è questa luce sullo schermo (Ward 1994)
+    double livello_terreno() const { return il_.ambiente + il_.diffusa * std::max(il_.sole.z, 0.0); }
+    const Illuminazione& illuminazione() const { return il_; }
+    double sole_gradi() const { return sole_el_; }
+    double ora_cielo() const { return cielo_ora_; }
+    const ModelloTermico& modello_termico() const { return termico_; }
+    // la portata a cui il canale di adesso riconosce un oggetto di questa misura (concept 02 §6)
+    double portata_riconosce(double dimensione_m, double x, double y, double z) const;
+    double righe_canale() const;
+    double contrasto_termico(double x, double y, double dist, int mezzo) const;
+    // il termico (concept 02 §2.1): si accende e si aspetta; la bombola non torna
+    void cambia_termico() { ir_acceso_ = !ir_acceso_; }
+    bool ir_acceso() const { return ir_acceso_; }
+    bool ir_pronto() const { return ir_freddo_s_ >= pl_.ir_raffreddamento && !ir_guasto_; }
+    bool ir_guasto() const { return ir_guasto_; }
+    double ir_bombola_s() const { return ir_bombola_s_; }
+    double ir_uso_s() const { return ir_uso_s_; }
+    std::string avviso_termico() const;
+    // la lampada rossa della cabina (manuale §2.7): si legge la carta, e fuori si vede meno
+    bool luce_cabina() const { return luce_cabina_; }
+    void cambia_luce_cabina();
+    // i bengala nemici in aria, sopra chi è stato colpito di notte
+    struct Bengala {
+        double x = 0.0, y = 0.0, z = 0.0, fine_s = 0.0;
+    };
+    const std::vector<Bengala>& bengala() const { return bengala_; }
+    void allarme_bengala(double x, double y);
+    bool difesa_presente() const { return static_cast<bool>(difesa_) && !difesa_->istanze().empty(); }
+    std::pair<double, double> un_sito() const { return {difesa_->istanze()[0].x, difesa_->istanze()[0].y}; }   // per le prove
+    const std::vector<Istanza>& difesa_istanze() const { return difesa_->istanze(); }
     double campo_vista() const;                // il campo del canale scelto
     const Palette& palette_giorno() const { return pal_giorno_; }
     int macchina_in_volo() const { return macchina_; }   // il numero; 0 fuori dalla guerra
@@ -540,10 +576,41 @@ private:
     void cambia_luce(Luce l);
     void luce_diurna();
     double lux_ = 46300.0, sole_el_ = 30.0;
-    bool notte_ = false, canale_bl_ = false;
+    bool notte_ = false;
+    Canale canale_ = Canale::tv;
+    int cielo_giorno_ = -1;
+    double cielo_ora_ = 0.0, cielo_ora0_ = 0.0, cielo_lat_ = 0.0, cielo_lon_ = 0.0, e_luna_ = 0.0;
+    void aggiorna_cielo(double ore);
+    void luce_notte(double lux, double e_luna, Illuminazione& il) const;
+    void passo_notte(double dt);
+    void riflessi_tettuccio(Tela& t, const Rettangolo& mondo);
+    void carta_al_buio(Tela& t, const Rettangolo& r) const;
+    void disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam);
+    std::vector<Istanza> scaldate(const std::vector<Istanza>& v, ModelloTermico::Materiale m, double caldo, double caldo_relitto) const;
+    double temperatura_suolo(int classe) const;
+    static double caldo_del_sito(const Istanza& i);
+    std::array<double, 32> y_livello_{};
+    ModelloTermico termico_;
+    ResaTermica termica_ora_;
+    bool ir_acceso_ = false, ir_guasto_ = false, luce_cabina_ = false;
+    double ir_freddo_s_ = 0.0, ir_bombola_s_ = 1500.0, ir_uso_s_ = 0.0;
+    std::int64_t lampada_spenta_passo_ = -1000000;
+    std::vector<Bengala> bengala_;
+    struct AllarmeBengala {
+        double x = 0.0, y = 0.0, prossimo_s = 0.0;
+        int rimasti = 0;
+    };
+    std::vector<AllarmeBengala> allarmi_bengala_;
     Illuminazione il_giorno_;
     struct ParametriLuce {
-        double log_buio = -3.7, log_chiaro = -0.6, livello_buio = 1.6, livello_chiaro = 7.0, vis_buio = 6000.0, vis_chiaro = 16000.0;
+        double log_buio = -3.7, log_chiaro = -0.6, vis_buio = 6000.0, vis_chiaro = 16000.0;
+        double ld_max = 100.0, albedo = 0.2;
+        double bl_portata_chiaro = 0.7, bl_portata_stelle = 0.3, bl_portata_buio = 0.1;
+        double ir_campo = 3.0, ir_campo_v = 2.0, ir_righe = 64.0, ir_righe_min = 3.0, ir_raffreddamento = 300.0, ir_bombola = 1500.0, ir_uso_max = 240.0, ir_pausa = 120.0, ir_guasto_sortita = 0.10;
+        double ir_beta_km = 0.2, ir_pieno_k = 5.0, ir_netd_k = 0.4;
+        double bengala_cd = 1.0e6, bengala_s = 120.0, bengala_discesa = 5.0, bengala_quota = 600.0, bengala_ritardo = 45.0, bengala_ritmo = 60.0, bengala_raggio = 5000.0;
+        int bengala_quanti = 6;
+        std::array<std::array<double, 4>, 12> clima{};
         double ecl_massimo = 19.3, ecl_totale = 1.23, ecl_parziale = 3.6, ecl_resta = 0.002;
         double tv_pieno = 50.0, tv_cieco = 1.0, bl_troppa = 100.0, bl_pieno = 0.25, bl_minimo = 0.25, bl_largo = 7.3, bl_stretto = 3.65, canopy = 0.75;
         int citta_resta = 3;

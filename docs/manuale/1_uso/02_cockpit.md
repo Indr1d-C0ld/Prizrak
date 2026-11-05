@@ -149,8 +149,9 @@ L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, b
 ## 2.7 Di notte
 
 Il cockpit è illuminato a luce ultravioletta: pannelli quasi neri, scritte e scale fluorescenti verde-giallo. Display
-e spie si attenuano; l'HUD si regola. La luce rossa diffusa (console sinistra, LUCI) aiuta a leggere ma rovina la
-visione notturna: usatela poco.
+e spie si attenuano; l'HUD si regola. La lampada rossa (`J`) fa leggere la carta `F3` ma costa la vista fuori, anche per
+due minuti dopo averla spenta: usatela poco (capitolo 12, §12.1.3). Sul vetro davanti si riflettono gli MFD accesi.
+Il comando sulla console sinistra non c'è ancora, solo il tasto.
 
 ## 2.8 Che cosa funziona oggi
 

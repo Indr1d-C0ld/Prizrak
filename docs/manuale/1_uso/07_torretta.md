@@ -261,4 +261,47 @@ Chi lo preferisce può attivare l'assistenza «immagine pulita», che resta segn
 
 Il contrasto dell'inseguimento dipende dalla luce: senza abbastanza luce la torretta non aggancia. Con le sole stelle il BL lascia un quarto del contrasto, e aggancia solo da vicino. Il laser va uguale, di giorno e di notte: la macchia non ha bisogno di luce.
 
-Soglie, guadagno e scintille sono stime, tranne i 50 lux delle armi TV (dossier 03) e i campi (concept 02). Non c'è ancora il **canale termico**, né la «bruciatura» dell'intensificatore su un lampo. Il riconoscimento non cambia col canale: anche questo è da fare.
+Soglie, guadagno e scintille sono stime, tranne i 50 lux delle armi TV (dossier 03) e i campi (concept 02). Non c'è ancora la «bruciatura» dell'intensificatore su un lampo.
+
+## Il termico, come funziona oggi
+
+*Nodo 35, versione 0.35.0.* Il canale `IR` si sceglie col primo tasto della pagina TV o con `Keypad /`, in ciclo: TV, BL, IR. Va acceso prima dalla pagina **LASER**, tasto `IR` (`6`).
+
+| Stato sopra l'immagine | Che cosa vuol dire |
+|---|---|
+| `IR SPENTO` | il raffreddamento è spento |
+| `IR RAFFR 4:12` | si raffredda: quanto manca ai 5 minuti |
+| `IR SI SCALDA` | hai spento il gas: il freddo si perde, e poi si ricomincia |
+| `IR` da solo | pronto |
+| `IR CALDO` | oltre i 4 minuti di fila: il rumore cresce e in un minuto copre tutto. Lasciando il canale si raffredda, e bastano 2 minuti |
+| `IR RISERVA` | meno di 2 minuti di bombola |
+| `IR BOMBOLA VUOTA` | 25 minuti in tutta la sortita, raffreddamento compreso |
+| `IR GUASTO` | il 10% se lo tieni acceso per tutta la bombola, di più sotto carico. Non si ripara in volo |
+
+La pagina LASER mostra lo stato, i minuti di gas e l'uso continuo.
+
+**L'immagine** è 96 × 64 punti su 3° × 2°, con le strisce del rivelatore, rumore e guadagno automatico. Non guarda la luce, quindi va uguale di giorno e di notte, e il fumo non la ferma. Vede la temperatura: ogni materiale ha la sua curva del giorno, calcolata col bilancio termico del dossier 07 per il mese e il luogo, a cielo sereno.
+
+**Che cosa spicca:** generatori (30 K sopra) e radar accesi (15 K), i mezzi in marcia (40 K, stima), quel che brucia, le strade e le città sui campi. **Che cosa no:** terrapieni, bunker, lanciatori e autocarri fermi.
+
+**Il crossover non è scritto da nessuna parte:** viene dalle curve. Il 17 ottobre a Fulda corazza ed erba si incrociano verso l'una di notte e alle 08:40, e per quasi tutta la notte restano a meno di 1 K. Un autocarro fermo, di notte, non si aggancia.
+
+**Aggancio.** Il contrasto è la differenza di temperatura col suolo sotto, su 5 K (stima), meno quel che assorbe l'aria: 0,2 per km (dossier 06). Ci vuole 1 K che arrivi. Al punto caldo bastano 3 righe invece di 6: un oggetto da 6 m si tiene da circa 3,7 km, uno da 10 m da circa 6 km, se è abbastanza caldo.
+
+**Non c'è ancora:** la polarità nero-caldo, i guasti parziali, la finestra incrinata, il meteo.
+
+## Che cosa riconosci, secondo il canale
+
+*Nodo 35.* Il nome compare solo sotto una certa distanza, e la distanza dipende dal canale. Per un carro, preso con 3,5 m di lato:
+
+| Canale | Portata | Da dove viene |
+|---|---|---|
+| **TV**, ×16, di giorno | 8,4 km | come prima |
+| **TV** con poca luce | meno, in proporzione | a 1 lux, zero: non riconosce niente |
+| **BL**, campo stretto, Luna piena | 5,9 km | moltiplicatore 0,7 (dossier 07 §5.4) |
+| **BL**, campo stretto, stelle | 2,5 km | moltiplicatore 0,3 |
+| **BL**, campo stretto, coperto o eclissi | 0,8 km | moltiplicatore 0,1 |
+| **BL**, campo largo | la metà | |
+| **IR** | 0,8 km | criteri di Johnson: 4 cicli sui suoi 64 punti |
+
+Quindi il termico **trova**, e non dà il nome da lontano: un generatore si aggancia a chilometri, ma per sapere che cos'è bisogna arrivare sotto il chilometro, o passare alla bassa luminosità se c'è luce. La misura che conta è quella dell'oggetto nella lista: un radar grande si riconosce prima di un autocarro.

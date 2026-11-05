@@ -59,6 +59,8 @@ struct ComandiBanco {
     bool circuito = false;        // circuitazione accesa o spenta
     bool togli_punto = false;     // toglie il punto di rotta scelto
     bool pagina_stato = false;    // l'MFD destro sulla pagina dello stato del mezzo
+    bool canale = false;          // il canale della torretta in ciclo: TV, BL, IR
+    bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
     int carta_dx = 0, carta_dy = 0;   // la carta della pagina PIAN trascinata, in pixel dello schermo
     // dal nastro del replay (nodo 8): il comando di brandeggio già quantizzato, che sostituisce `brandeggio`, così un
     // volo si rivede uguale con qualunque dispositivo e regolazione (concept 02 §4.5)

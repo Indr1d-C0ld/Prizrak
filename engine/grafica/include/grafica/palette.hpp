@@ -28,6 +28,13 @@ inline constexpr int BOSCO = 80, PRATO = 92, ROCCIA = 104, SABBIA = 116, NEVE = 
 class Palette {
 public:
     static Palette carica(const std::string& percorso);   // lancia std::runtime_error se il file non va bene
+    // fra due palette: 0 è a, 1 è b. Il DAC d'epoca: il cielo passa dal crepuscolo alla notte senza scatti
+    static Palette mescola(const Palette& a, const Palette& b, double f) {
+        Palette p;
+        for (std::size_t i = 0; i < p.dati_.size(); ++i) p.dati_[i] = static_cast<std::uint8_t>(a.dati_[i] + (b.dati_[i] - a.dati_[i]) * f + 0.5);
+        return p;
+    }
+    void imposta(int i, std::uint8_t r, std::uint8_t g, std::uint8_t b) { dati_[3 * i] = r, dati_[3 * i + 1] = g, dati_[3 * i + 2] = b; }
 
     std::array<std::uint8_t, 3> rgb(int i) const { return {dati_[3 * i], dati_[3 * i + 1], dati_[3 * i + 2]}; }
     std::uint32_t argb(int i) const {

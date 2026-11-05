@@ -519,6 +519,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
         case Fase::volo: {
             // in missione R non riparte: la missione finisce da sola 4 s dopo lo schianto o l'abbattimento
             const ComandiBanco cv = RegistroComandi::puliti(c);
+            if (c.luce_cabina) volo_->cambia_luce_cabina();   // non è sul nastro: non tocca la simulazione
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, c.fine_missione);
             registro_.aggiungi(cv, volo_->ultimo_brandeggio());
