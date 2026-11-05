@@ -163,6 +163,11 @@ bool FoglioCarta::prepara(const VistaCarta& v, const Terreno& ter, const Luoghi&
         if (n >= 3) per_genere(LineaCarta::Genere::fiume, [&](int px, int py, int) { punto_a(px, py, ti.acqua_linea); });
         // a tutto il teatro le ferrovie sono troppe e sporcano: si vedono da ×2 in su, intere. Solo da molto vicino, dove c'è posto, con la tacca chiara dei fogli veri
         if (n < 5) per_genere(LineaCarta::Genere::ferrovia, [&](int px, int py, int i) { punto_a(px, py, n == 1 && i % 8 >= 6 ? ti.carta : ti.nero); });
+        // le statali: una riga arancio scuro, da ×2 in su; da vicino un filo più grosso
+        if (n < 5) per_genere(LineaCarta::Genere::statale, [&](int px, int py, int) {
+            punto_a(px, py, ti.citta_scura);
+            if (n == 1) punto_a(px + 1, py, ti.citta_scura);
+        });
         const bool larga = n <= 3;
         if (larga) per_genere(LineaCarta::Genere::autostrada, [&](int px, int py, int) {
             for (int dy = -1; dy <= 1; ++dy)

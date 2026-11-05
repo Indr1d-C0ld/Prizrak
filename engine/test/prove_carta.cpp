@@ -707,3 +707,19 @@ TEST_CASE("carta di lavoro: la matita scrive senza toccare la rotta, un tocco ca
     CHECK(m.volo().annotazioni().size() == 1);
 }
 
+TEST_CASE("carta: i siti del catalogo stanno nel mondo da spenti e non doppi da accesi; la «ª» si scrive in tutti i caratteri") {
+    VoloProva v(DATI);
+    double wx, wy;
+    v.terreno().metri(50.390, 9.845, wx, wy);   // Wildflecken
+    const auto modelli_vicini = [&](const std::vector<Istanza>& l) { return std::count_if(l.begin(), l.end(), [&](const Istanza& i) { return std::hypot(i.x - wx, i.y - wy) < 300.0; }); };
+    CHECK(modelli_vicini(v.istanze_luoghi()) >= 8);
+    v.imposta_altri_siti(true);
+    REQUIRE(v.difesa());
+    CHECK(modelli_vicini(v.istanze_luoghi()) == 0);
+    CHECK(modelli_vicini(v.difesa()->istanze()) >= 8);
+    for (const char* f : {"gost_b7", "gost_b10", "gost_b10i", "fosforo_5x7"}) {
+        CAPTURE(f);
+        CHECK(Carattere::carica(DATI + "/stile/caratteri/" + f + ".fnt").ha(U'ª'));
+    }
+}
+

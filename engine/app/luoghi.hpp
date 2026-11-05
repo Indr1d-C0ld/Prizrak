@@ -53,7 +53,7 @@ struct Toponimo {
 
 // Una linea della rete sulla carta (data/carta/rete.toml, tools/carta): autostrade, ferrovie e grandi fiumi
 struct LineaCarta {
-    enum class Genere { autostrada, ferrovia, fiume };
+    enum class Genere { autostrada, statale, ferrovia, fiume };
     Genere genere = Genere::ferrovia;
     std::vector<std::array<double, 2>> punti;   // x, y in metri
     double x0 = 0, y0 = 0, x1 = 0, y1 = 0;      // il riquadro, per saltarla subito

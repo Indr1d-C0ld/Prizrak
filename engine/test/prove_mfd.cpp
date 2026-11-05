@@ -989,3 +989,94 @@ TEST_CASE("targeting: i punti segnati vanno nella lista e sulle carte; la foto c
     v.disegna(t, 0.5, {});
     CHECK(v.pagina_mfd(1) == VoloProva::FOTO);
 }
+
+TEST_CASE("colonne: marciano lungo la strada in fila, una bomba le ferma e rompe chi è vicino, e da sole non cambiano l'impronta") {
+    const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
+    Colonne c(DATI, t, 1986);
+    REQUIRE(c.colonne().size() == 8);
+    REQUIRE(c.mezzi().size() == c.istanze().size());
+    CHECK(c.impronta() == 0);
+    const auto& col = c.colonne()[0];
+    const auto testa = [&] { return c.istanze()[static_cast<std::size_t>(col.primo)]; };
+    // a t = 0 la testa è al primo punto; poi va alla sua velocità, e i mezzi restano in fila
+    CHECK(std::hypot(testa().x - col.punti[0][0], testa().y - col.punti[0][1]) < 1.0);
+    c.aggiorna(600.0);
+    double fatta = std::hypot(testa().x - col.punti[0][0], testa().y - col.punti[0][1]);
+    CHECK(fatta > 500.0);
+    CHECK(std::hypot(c.mezzi()[static_cast<std::size_t>(col.primo)].vx, c.mezzi()[static_cast<std::size_t>(col.primo)].vy) == doctest::Approx(col.v_m_s).epsilon(0.01));
+    const auto& a = c.istanze()[static_cast<std::size_t>(col.primo + 1)];
+    CHECK(std::hypot(testa().x - a.x, testa().y - a.y) < col.intervallo_m * 1.05);
+    // in fondo alla strada si fermano
+    c.aggiorna(1e6);
+    CHECK(c.mezzi()[static_cast<std::size_t>(col.primo)].vx == 0.0);
+    CHECK(std::hypot(testa().x - col.punti.back()[0], testa().y - col.punti.back()[1]) < 1.0);
+    // una bomba a 3 m dal terzo mezzo: lui fuori uso, la colonna ferma
+    c.aggiorna(600.0);
+    const std::size_t k = static_cast<std::size_t>(col.primo + 2);
+    const Istanza dov = c.istanze()[k];
+    const auto esiti = c.colpo(dov.x + 3.0, dov.y, dov.z, "scoppio");
+    CHECK_FALSE(esiti.empty());
+    CHECK(c.mezzi()[k].distrutto);
+    CHECK(c.istanze()[k].relitto);
+    CHECK(c.impronta() != 0);
+    const auto fermo = testa();
+    c.aggiorna(700.0);
+    CHECK(testa().x == doctest::Approx(fermo.x));
+    CHECK(c.colonne()[0].ferma_a_m >= 0.0);
+    // le altre colonne, lontane, vanno avanti
+    CHECK(c.colonne()[5].ferma_a_m < 0.0);
+}
+
+TEST_CASE("inseguimento: il punto segue un mezzo in marcia, e una KAB sganciata sul consenso lo prende") {
+    VoloProva v(DATI);
+    REQUIRE(v.colonne());
+    // uno dei casi della griglia del README: la seconda colonna, il sesto mezzo, 2500 m, da 9 km
+    const auto& col = v.colonne()->colonne()[1];
+    const int m = col.primo + 5;
+    for (int i = 0; i < 200 * 60; ++i) {
+        v.passo({}, DT);
+        const Istanza& q = v.colonne()->istanze()[static_cast<std::size_t>(m)];
+        v.aereo_prova().inizia(q.x - 30000.0, q.y, q.z + 6000.0, 90.0, 200.0, 4650.0);
+    }
+    const Istanza& i0 = v.colonne()->istanze()[static_cast<std::size_t>(m)];
+    v.aereo_prova().inizia(i0.x - 9000.0, i0.y, i0.z + 2500.0, 90.0, 230.0, 4650.0);
+    ComandiBanco fuori;
+    fuori.torretta = true;
+    v.passo(fuori, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    ComandiBanco stretto;
+    stretto.campo_stretto = true;
+    v.passo(stretto, DT);
+    v.passo(stretto, DT);
+    ComandiBanco ag;
+    ag.aggancio = true;
+    const Istanza& i1 = v.colonne()->istanze()[static_cast<std::size_t>(m)];
+    v.punta_torretta_su(i1.x, i1.y, i1.z);
+    v.passo(ag, DT);
+    for (int i = 0; i < 32; ++i) v.passo({}, DT);
+    v.passo(ag, DT);
+    REQUIRE(v.insegue() == VoloProva::Insegue::punto);
+    REQUIRE(v.oggetto_inseguito());
+    for (int i = 0; i < 40; ++i) v.passo({}, DT);
+    CHECK(v.testo_identificazione() == v.colonne()->mezzi()[static_cast<std::size_t>(m)].nome);
+    const Istanza& i2 = v.colonne()->istanze()[static_cast<std::size_t>(m)];
+    CHECK(std::hypot((*v.punto_stabilizzato())[0] - i2.x, (*v.punto_stabilizzato())[1] - i2.y) < 5.0);
+    bool premuto = false;
+    for (int i = 0; i < 60 * 90 && v.kab_rimaste() == 2 && !v.schiantato(); ++i) {
+        ComandiBanco c;
+        if (!premuto && v.situazione_attacco().sgancio == VoloProva::SituazioneAttacco::Sgancio::pronto) {
+            premuto = true;
+            c.laser = c.sgancio = true;
+        }
+        v.passo(c, DT);
+    }
+    REQUIRE(premuto);
+    for (int i = 0; i < 60 * 60 && v.impatti().empty() && !v.schiantato(); ++i) v.passo({}, DT);
+    REQUIRE_FALSE(v.impatti().empty());
+    const Istanza& i3 = v.colonne()->istanze()[static_cast<std::size_t>(m)];
+    CHECK(std::hypot(v.impatti()[0][0] - i3.x, v.impatti()[0][1] - i3.y) < 20.0);
+    // la lista dice dov'era al briefing: la colonna ha il suo filtro
+    while (v.filtro_lista() != VoloProva::FILTRO_COLONNE) v.cambia_filtro();
+    CHECK(v.vista_lista().size() == 8);
+}
+

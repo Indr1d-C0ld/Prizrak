@@ -108,6 +108,7 @@ void VoloProva::imposta_partenza(double lat, double lon, double sul_terreno, dou
 void VoloProva::crea_difesa() {
     // la difesa della slice, se ci sono i dati (scenario, siti, modelli, radar); altrimenti si vola senza
     difesa_.reset();
+    colonne_.reset();
     lista_pronta_ = false;
     errore_difesa_.clear();
     const std::string sc = dati_ + "/scenari/slice_fulda.toml";
@@ -117,6 +118,17 @@ void VoloProva::crea_difesa() {
     } catch (const std::exception& e) {
         errore_difesa_ = e.what();
     }
+    colonne_ = std::make_unique<Colonne>(dati_, terreno_, 1986);
+    luoghi_senza_siti_.clear();
+    if (altri_siti_ && difesa_)
+        for (const Istanza& i : luoghi_->istanze()) {
+            const bool del_sito = std::any_of(difesa_->elementi().begin(), difesa_->elementi().end(), [&](const auto& e) {
+                if (e.posto.empty()) return false;
+                const Istanza& q = difesa_->istanze()[e.istanza];
+                return std::hypot(q.x - i.x, q.y - i.y) < 450.0;
+            });
+            if (!del_sito) luoghi_senza_siti_.push_back(i);
+        }
 }
 
 void VoloProva::riparti() {
@@ -357,6 +369,16 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             annota("IMPATTO KAB N. " + std::to_string(b.id) + (guidata ? " GUIDATA" : " BALISTICA") + dove);
             segna("IMPATTO");
             if (difesa_) difesa_->colpo(b.ex, b.ey, b.ez, b.d->testata);
+            if (colonne_)
+                for (const auto& e : colonne_->colpo(b.ex, b.ey, b.ez, b.d->testata)) {
+                    const auto& m = colonne_->mezzi()[static_cast<std::size_t>(e.mezzo)];
+                    const auto& col = colonne_->colonne()[static_cast<std::size_t>(m.colonna)];
+                    annota(std::string(e.distrutto ? "FUORI USO: " : "DANNEGGIATO: ") + m.nome + (col.fazione == "patto" ? " · FUOCO AMICO" : ""));
+                    if (e.distrutto) {
+                        const Istanza& i = colonne_->istanze()[static_cast<std::size_t>(e.mezzo)];
+                        effetti_.esplosione(i.x, i.y, i.z, 6.0, false);
+                    }
+                }
         }
     }
     std::erase_if(bombe_, [](const Ordigno& b) { return b.esito != EsitoOrdigno::in_volo; });
@@ -554,6 +576,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         effetti_.esplosione(s.x, s.y, terreno_.quota(s.x, s.y), 20.0, true);
     }
 
+    if (colonne_) colonne_->aggiorna(static_cast<double>(passi_) / 60.0);
     // torretta: fuori o dentro (4 s, concept 02 §2), campo, asservimento, brandeggio e stabilizzazione sul terreno
     if (c.torretta && torretta_moto_ <= 0.0) {
         torretta_fuori_ = !torretta_fuori_;
@@ -722,7 +745,8 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
 void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     resa_->disegna(t, cam, il_);
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
-    resa_->disegna_istanze(t, cam, luoghi_->istanze(), static_cast<double>(passi_) / 60.0);
+    if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
+    resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
 }
 
@@ -1089,7 +1113,8 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         scrivi_con_alone(t, b7_, px + 6, py - 3, rotta_[i].nome, timbro, alone);
     }
     disegna_tracciato_sau(t, schermo, inchiostro);
-    disegna_annotazioni(t, schermo, inchiostro);
+    disegna_annotazioni_carta(t, schermo, timbro, alone);
+    disegna_colonne(t, schermo, inchiostro, timbro, alone);
     // i luoghi del catalogo: un quadrato la città, una pista l'aeroporto, una ciminiera la centrale; i nomi secondo la scala
     NomiSullaCarta nomi;
     for (const Luogo& l : luoghi_->tutti()) {
@@ -1447,7 +1472,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     if (difesa_)
         for (const auto& mi : difesa_->missili()) arma_in_volo(mi.o, mod_mim_.get());
     resa_->disegna_istanze(t, cam, ist, static_cast<double>(passi_) / 60.0);
-    resa_->disegna_istanze(t, cam, luoghi_->istanze(), static_cast<double>(passi_) / 60.0);
+    resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
     // didascalia e dati essenziali
     const auto ch = static_cast<std::uint8_t>(blocco::HUD + 6), om = static_cast<std::uint8_t>(blocco::HUD);

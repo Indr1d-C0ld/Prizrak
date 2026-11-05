@@ -312,13 +312,13 @@ RADAR = [
 ]
 SAM = [
     ("Reiterswiesen", 50.1842, 10.0985, "nato", "I-HAWK, A/1-1, poi A/3-52 ADA; è la batteria viva della slice", 2, "M", "dossier 08 §4.6; " + F_10, None),
-    ("Wildflecken", 50.390, 9.845, "nato", "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione; attiva", 2, "M", F_10 + "; posizione nel poligono STIMA", None),
-    ("Schweinfurt Conn", 50.056, 10.160, "nato", "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988; attiva", 3, "M", F_69, None),
+    ("Wildflecken", 50.390, 9.845, "nato", "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione; spara se la missione accende gli altri siti", 2, "M", F_10 + "; posizione nel poligono STIMA", "hawk"),
+    ("Schweinfurt Conn", 50.056, 10.160, "nato", "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988; spara se la missione accende gli altri siti", 3, "M", F_69, "hawk"),
     ("Dörrnwasserlos", 49.995, 11.055, "nato", "I-HAWK, C/3-7 ADA, a nord-nord-est di Bamberga; documentata fino al 1985", 3, "B", F_69 + "; posizione: il paese", "hawk"),
-    ("Kitzingen", 49.752, 10.190, "nato", "I-HAWK, B/6-52 ADA, poi Patriot dal 1987; nel 1986 ancora HAWK, attiva", 3, "B", F_69 + "; posizione STIMA", None),
+    ("Kitzingen", 49.752, 10.190, "nato", "I-HAWK, B/6-52 ADA, poi Patriot dal 1987; nel 1986 ancora HAWK; spara se la missione accende gli altri siti", 3, "B", F_69 + "; posizione STIMA", "hawk"),
     ("Giessen Annerod", 50.5756, 8.7380, "nato", "Patriot, A/4-43 ADA, ex sito HAWK; date in conflitto", 2, "M", "dossier 08 §4.6; " + F_10, None),
     ("Hanau", 50.150, 8.960, "nato", "Patriot, 2/43 ADA; sito non trovato", 3, "B", "dossier 08 §4.6; posizione: la città", None),
-    ("Flechtdorf", 51.300, 8.850, "nato", "HAWK belga in prima linea; attiva", 3, "M", "dossier 04 §4.2", None),
+    ("Flechtdorf", 51.300, 8.850, "nato", "HAWK belga in prima linea; spara se la missione accende gli altri siti", 3, "M", "dossier 04 §4.2", "hawk"),
     ("18ª brigata contraerea", 50.949, 10.701, "patto", "Gotha; un'altra fonte dà battaglioni ad Arnstadt, Meiningen e Saalfeld", 2, "M", F_8G, None),
     ("1075° reggimento contraereo", 50.980, 11.329, "patto", "Weimar", 3, "M", F_8G, None),
     ("286° reggimento contraereo della Guardia", 51.483, 11.970, "patto", "Halle", 3, "M", F_8G, None),

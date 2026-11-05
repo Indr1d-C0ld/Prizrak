@@ -512,6 +512,42 @@ void VoloProva::disegna_annotazioni(Tela& t, const std::function<void(double, do
     }
 }
 
+void VoloProva::disegna_annotazioni_carta(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore, std::uint8_t alone) const {
+    for (int dy = -1; dy <= 1; ++dy)
+        for (int dx = -1; dx <= 1; ++dx)
+            if (dx != 0 || dy != 0)
+                disegna_annotazioni(t, [&](double x, double y, int& px, int& py) { schermo(x, y, px, py); px += dx, py += dy; }, alone);
+    disegna_annotazioni(t, schermo, colore);
+    for (const Annotazione& a : annotazioni_) {
+        int px, py;
+        schermo(a.x, a.y, px, py);
+        scrivi_con_alone(t, b7_, px + 7, py + 2, std::to_string(a.numero), colore, alone);
+    }
+}
+
+void VoloProva::disegna_colonne(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t nemico, std::uint8_t nostri, int alone) const {
+    // dov'erano al briefing e dove andavano: un segno e i primi 15 km di strada con la freccia. Sulla carta non si muovono: è quel che si sapeva
+    if (!colonne_) return;
+    Luogo segno;
+    segno.tipo = Luogo::Tipo::base, segno.segno = "div";
+    for (const auto& c : colonne_->colonne()) {
+        const auto colore = c.fazione == "patto" ? nostri : nemico;
+        int ax, ay, bx = 0, by = 0, ox = 0, oy = 0;
+        schermo(c.punti[0][0], c.punti[0][1], ax, ay);
+        const int sx = ax, sy = ay;
+        for (std::size_t i = 1; i < c.punti.size() && c.lungo[i - 1] < 15000.0; ++i) {
+            schermo(c.punti[i][0], c.punti[i][1], bx, by);
+            t.linea(ax, ay, bx, by, colore);
+            ox = ax, oy = ay;
+            ax = bx, ay = by;
+        }
+        const double l = std::max(std::hypot(bx - ox, by - oy), 1.0), ux = (bx - ox) / l, uy = (by - oy) / l;
+        t.linea(bx, by, bx - static_cast<int>(std::lround(ux * 5.0 - uy * 3.0)), by - static_cast<int>(std::lround(uy * 5.0 + ux * 3.0)), colore);
+        t.linea(bx, by, bx - static_cast<int>(std::lround(ux * 5.0 + uy * 3.0)), by - static_cast<int>(std::lround(uy * 5.0 - ux * 3.0)), colore);
+        disegna_simbolo(t, segno, sx, sy, colore, alone);
+    }
+}
+
 void VoloProva::disegna_tracciato_sau(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const {
     const auto p = tracciato_sau();
     if (p.empty()) return;

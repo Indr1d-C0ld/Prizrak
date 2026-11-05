@@ -1,0 +1,26 @@
+# Vulnerabilità dei mezzi delle colonne (data/scenari/colonne_fulda.toml), per ruolo, in distanza dal punto d'impatto. Formato: data/armi/FORMATO.md.
+# Tutto STIMA [B]: scalato dal sito I-HAWK (data/danni/sito_ihawk.toml) e da dossier 16 §2.6 (mezzi 100–200 kPa → 13–17 m), più stretto per i carri, che reggono molto più
+# soffio di un camion. p_distruzione: fuori uso. p_danno: almeno un danno, distruzione compresa.
+
+nome = "Mezzi in colonna"
+
+[ruoli.carro]
+[[ruoli.carro.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 3.0, 6.0, 10.0, 15.0, 20.0, 30.0, 50.0]
+p_distruzione = [1.0, 0.95, 0.60, 0.20, 0.05, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 0.80, 0.50, 0.25, 0.10, 0.0]
+
+[ruoli.cingolato]
+[[ruoli.cingolato.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 5.0, 10.0, 15.0, 20.0, 30.0, 50.0, 75.0]
+p_distruzione = [1.0, 1.0, 0.70, 0.40, 0.15, 0.03, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 0.90, 0.70, 0.40, 0.15, 0.0]
+
+[ruoli.camion]
+[[ruoli.camion.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 15.0, 20.0, 30.0, 40.0, 50.0, 75.0, 100.0]
+p_distruzione = [1.0, 1.0, 0.90, 0.70, 0.35, 0.15, 0.05, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 0.90, 0.70, 0.50, 0.25, 0.10]

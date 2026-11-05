@@ -49,7 +49,7 @@ Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° 
 3. **Guardare, correggere, agganciare.** Sull'immagine trovate il bersaglio, ci portate il reticolo e agganciate. Asservita non è agganciata: niente obiettivo e niente consenso.
 4. **Identificare.** Solo l'inseguimento di **punto** dà un nome (§7.3.2): sulla pagina e sull'HUD compaiono il nome, oppure **NON IDENTIFICATO** se è troppo lontano per quel campo, o **SENZA NOME** se l'oggetto non è nella lista. In area la scritta è **SOLO TERRENO**. Una volta identificato resta, finché non lasciate il punto.
 
-La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è 45 km, la foschia di oggi. Il nome viene dalla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Non conta il buio: il volo notturno è da fare.
+La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è 45 km, la foschia di oggi. Il nome però viene dal punto, che il contrasto ferma prima: 13 km al massimo, oggi. Il nome viene dalla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Non conta il buio: il volo notturno è da fare.
 
 **La foto.** *Nodo 23.* **FOT**, sulla lista, mostra la foto d'archivio dello scelto, dall'alto e di sbieco, sul sito vero: è ciò con cui confrontare l'immagine per trovarlo. C'è solo dei siti di cui si conosce il posto; degli altri scrive NESSUNA FOTO.
 
@@ -70,7 +70,7 @@ La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro 
 
 **L'area** vuole terreno vario: su un prato piatto o sull'acqua non ha che cosa tenere e **va alla deriva**, e la pagina scrive DERIVA. Non sa che cosa guarda, e non dà nomi.
 
-**Il punto** vuole tre cose, e se ne manca una resta in area e l'Ekran dice quale:
+**Il punto** vuole tre cose, e se ne manca una resta in area e la riga d'avviso sull'HUD, e il registro, dicono quale:
 - **un oggetto vero nella finestra**, un decimo del campo: PUNTO: NIENTE NELLA FINESTRA. Da 5 km al campo stretto sono 9 m: l'errore della lista va corretto prima;
 - **abbastanza grande:** almeno 6 righe su 400: PUNTO: TROPPO PICCOLO, STRINGI IL CAMPO;
 - **contrasto ≥ 0,2** (dossier 02), che cala con la distanza per la foschia: PUNTO: CONTRASTO BASSO. Con la foschia di 45 km di oggi arriva a 13 km su un prato, 10 km su un campo, 5 km su un bosco di latifoglie, 2,5 km su conifere o in un abitato: stime, dal suolo sotto l'oggetto.
@@ -79,9 +79,11 @@ Preso il punto, la linea di mira sta sull'oggetto, non su dove l'avevate messa: 
 
 **Correggere.** Inseguendo, il brandeggio corregge il punto, a un quarto della velocità. Uscendo dalla finestra si lascia l'oggetto.
 
-**Memoria.** Se la vista si perde, per le baie aperte o al limite del brandeggio, la pagina scrive il motivo e la finestra lampeggia: per **8 s** il punto resta. Poi la torretta torna ASSERV su quel punto, e va riagganciata: in ippodromo, a ogni curva.
+**Memoria.** Se la vista si perde, per le baie aperte o al limite del brandeggio, la pagina scrive il motivo, la finestra lampeggia e l'HUD conta i secondi (BAIE: MEMORIA 6 S): per **8 s** il punto resta. Poi la torretta torna ASSERV su quel punto, e va riagganciata: in ippodromo, a ogni curva. **Attenti alle baie:** aperte da lontano, in volo livellato, coprono la linea di mira finché il bersaglio non scende oltre 35° sotto il muso, e in 8 s non ci si arriva. Si sgancia premendo a baie chiuse: si aprono da sole all'ultimo.
 
-Il contrasto minimo viene dal dossier 02; finestra, righe, contrasto per tipo di suolo e deriva sono **STIME**. Il contrasto si calcola dal suolo e dalla distanza, non dall'immagine; bersagli mobili e fumo non ci sono ancora. I mezzi arrivano col blocco del teatro che vive.
+**I mezzi in marcia.** *Nodo 24.* Il punto insegue anche un mezzo che si muove: il rombo gli resta addosso, e l'area no, perché tiene il terreno mentre lui se ne va. Bisogna quindi passare in fretta dall'area al punto, o il mezzo esce dalla finestra. Il contrasto di un mezzo su strada vale 10 km circa, stima. Il nome è quello del mezzo. Il consenso allo sgancio ne prevede il cammino, come se tirasse dritto, e qui si accontenta di 15 m invece di 5. Misurati, 60 sganci veri su mezzi di sei colonne, da 1500 a 3500 m e da 7 a 12 km: 58 fuori uso, entro 5 m; 2 più lontani, fino a 47 m. Una svolta dopo lo sgancio può far mancare il mezzo.
+
+Il contrasto minimo viene dal dossier 02; finestra, righe, contrasto per tipo di suolo e deriva sono **STIME**. Il contrasto si calcola dal suolo e dalla distanza, non dall'immagine; fumo e nubi non ci sono ancora.
 
 Conseguenze pratiche:
 - sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto

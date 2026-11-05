@@ -547,17 +547,20 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
                     }
         }
     }
-    // le annotazioni del pilota, a matita magenta perché non si confondano coi lati, col bordo color carta e col numero
-    for (int dy = -1; dy <= 1; ++dy)
-        for (int dx = -1; dx <= 1; ++dx)
-            if (dx != 0 || dy != 0)
-                volo_->disegna_annotazioni(t, [&](double x, double y, int& px, int& py) { carta(x, y, px, py); px += dx, py += dy; }, tinta::FOGLIO + 14);
-    volo_->disegna_annotazioni(t, [&](double x, double y, int& px, int& py) { carta(x, y, px, py); }, tinta::T_ANNOTA);
-    for (const Annotazione& a : volo_->annotazioni()) {
-        int px, py;
-        carta(a.x, a.y, px, py);
-        scrivi_chiaro(t, b7_, px + 7, py + 2, std::to_string(a.numero), tinta::T_ANNOTA);
+    // le colonne, dov'erano al briefing, coi filtri dei reparti e dei lati
+    if (filtri_[F_REPARTI] && (filtri_[F_NEMICO] || filtri_[F_NOSTRI]) && volo_->colonne()) {
+        volo_->disegna_colonne(t, [&](double x, double y, int& px, int& py) { carta(x, y, px, py); }, filtri_[F_NEMICO] ? tinta::MATITA_BLU : tinta::FOGLIO + 14, filtri_[F_NOSTRI] ? tinta::MATITA_ROSSA : tinta::FOGLIO + 14, tinta::FOGLIO + 14);
+        if (filtri_[F_NOMI])
+            for (const auto& c : volo_->colonne()->colonne()) {
+                int px, py;
+                carta(c.punti[0][0], c.punti[0][1], px, py);
+                const bool lato = c.fazione == "patto" ? filtri_[F_NOSTRI] : filtri_[F_NEMICO];
+                const int w = b7_.misura(c.nome);
+                if (lato && v.contiene(px, py) && nomi.libero(px + 10, py - 7, w, 9)) scrivi_chiaro(t, b7_, px + 10, py - 7, c.nome, c.fazione == "patto" ? tinta::MATITA_ROSSA : tinta::MATITA_BLU);
+            }
     }
+    // le annotazioni del pilota, a matita magenta perché non si confondano coi lati
+    volo_->disegna_annotazioni_carta(t, [&](double x, double y, int& px, int& py) { carta(x, y, px, py); }, tinta::T_ANNOTA, tinta::FOGLIO + 14);
     // la rotta a matita rossa, coi punti e le sigle; quella cambiata dal pilota, nel briefing e in volo
     const auto& rotta = volo_->rotta();
     for (std::size_t i = 0; i < rotta.size(); ++i) {

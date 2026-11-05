@@ -20,6 +20,7 @@ MATERIALI = {
     "metallo": ("grigio scuro", 9), "gomma": ("grigio scuro", 2), "apertura": ("fisso", 32),
     "vetro": ("grigio-blu", 4), "missile": ("crema", 13), "telone": ("verde", 6),
     "erba": ("prato", 7), "terra": ("roccia", 6),
+    "oliva": ("verde", 7),
 }
 
 F_MIMETICA = "dossier 12 §2.8: verde NATO a tre colori CARC (FS 34094, 30051, 37030) dal 1984 circa [M]; schema " \
@@ -378,8 +379,71 @@ def terrapieno_lanciatore():
     return m
 
 
+def _cingolato(m, lung, largh, alto, verde, cingolo=0.55):
+    """Scafo e cingoli di un mezzo cingolato, con l'asse x verso la prua: le misure sono le massime, le forme STIMA."""
+    w = largh / 2.0
+    for s in (1, -1):
+        y0, y1 = sorted((s * (w - cingolo), s * w))
+        m.scatola(-lung / 2.0, lung / 2.0, y0, y1, 0.1, 1.0, "gomma")
+    m.scatola(-lung / 2.0, lung / 2.0 - 0.3, -(w - cingolo), w - cingolo, 0.4, alto, verde, div=(2, 1, 1))
+    m.solido([(lung / 2.0 - 0.3, s * (w - cingolo), z) for s in (1, -1) for z in (0.4, alto)] + [(lung / 2.0, s * (w - cingolo), 0.6) for s in (1, -1)], verde)
+
+
+def _carro(nome, seme, fonti, lung, largh, h_scafo, alto, l_torre, largh_torre, l_cannone, verde):
+    m = Modello(nome, "veicolo", fonti, MATERIALI, seme=seme)
+    _cingolato(m, lung, largh, h_scafo, verde)
+    m.scatola(-l_torre / 2.0 - 0.3, l_torre / 2.0 - 0.3, -largh_torre / 2.0, largh_torre / 2.0, h_scafo, alto, verde)
+    m.cilindro((l_torre / 2.0 - 0.3, 0, (h_scafo + alto) / 2.0), (l_torre / 2.0 - 0.3 + l_cannone, 0, (h_scafo + alto) / 2.0), 0.13, 0.11, "metallo", n=6)
+    return m
+
+
+def carro_m1():
+    return _carro("carro M1 Abrams", 1, ["dossier 12 §2.2: 7,92 m lo scafo, 9,77 col cannone, 3,66 × 2,44 m [M]", "forme STIMA [B]", F_MIMETICA], 7.92, 3.66, 1.5, 2.44, 3.9, 3.0, 2.2, MIMETICA)
+
+
+def carro_t72():
+    return _carro("carro T-72", 72, ["dossier 13 §6.1: 6,95 m lo scafo, 9,53 col cannone, 3,59 × 2,23 m [M]", "vale anche per T-64 e T-80 finché non hanno il loro; forme STIMA [B]"], 6.95, 3.59, 1.4, 2.23, 3.0, 2.8, 3.0, "oliva")
+
+
+def cingolato_m2():
+    m = Modello("cingolato M2 Bradley", "veicolo", ["dossier 12 §2.3: 6,55 × 3,28 × 2,98 m [M]", "forme STIMA [B]", F_MIMETICA], MATERIALI, seme=2)
+    _cingolato(m, 6.55, 3.28, 2.3, MIMETICA, 0.5)
+    m.scatola(-0.8, 0.8, -0.9, 0.9, 2.3, 2.98, MIMETICA)
+    m.cilindro((0.8, 0, 2.65), (2.6, 0, 2.65), 0.06, 0.05, "metallo", n=5)
+    return m
+
+
+def cingolato_m113():
+    m = Modello("cingolato M113A2", "veicolo", ["dossier 12 §2.3: 4,86 × 2,69 × 2,50 m [M]", "forme STIMA [B]", F_MIMETICA], MATERIALI, seme=113)
+    _cingolato(m, 4.86, 2.69, 2.1, MIMETICA, 0.42)
+    m.scatola(-0.2, 0.3, -0.3, 0.3, 2.1, 2.5, "metallo")
+    return m
+
+
+def cingolato_bmp():
+    m = Modello("cingolato BMP", "veicolo", ["dossier 13 §6.2: BMP-2 6,72 × 3,15 × 2,45 m, BMP-1 6,74 × 2,94 × 2,15 [M]", "forme STIMA [B]"], MATERIALI, seme=82)
+    _cingolato(m, 6.72, 3.15, 1.75, "oliva", 0.45)
+    m.scatola(-0.4, 0.9, -0.85, 0.85, 1.75, 2.45, "oliva")
+    m.cilindro((0.9, 0, 2.15), (3.0, 0, 2.2), 0.05, 0.04, "metallo", n=5)
+    return m
+
+
+def camion_ural():
+    m = Modello("autocarro Ural-4320", "veicolo", ["dossier 13 §6: 7,37 × 2,50 × 2,87 m [M]", "forme STIMA [B]"], MATERIALI, seme=43)
+    for x in (-2.8, -1.6, 2.6):
+        for s in (1, -1):
+            y0, y1 = sorted((s * 0.75, s * 1.2))
+            m.scatola(x - 0.55, x + 0.55, y0, y1, 0.0, 1.1, "gomma")
+    m.scatola(-3.6, 3.6, -0.5, 0.5, 0.8, 1.1, "metallo")
+    m.scatola(1.4, 3.65, -1.2, 1.2, 1.0, 2.2, "oliva")
+    m.scatola(-3.68, 1.2, -1.25, 1.25, 1.1, 1.75, "oliva")
+    m.scatola(-3.68, 1.2, -1.25, 1.25, 1.75, 2.87, "telone")
+    return m
+
+
 MODELLI = {
     "an_mpq50_par": an_mpq50_par, "an_mpq55_cwar": an_mpq55_cwar, "an_mpq57_hpi": an_mpq57_hpi,
     "m192_lanciatore": m192_lanciatore, "an_tsw8_bcc": an_tsw8_bcc, "generatore": generatore,
+    "carro_m1": carro_m1, "carro_t72": carro_t72, "cingolato_m2": cingolato_m2, "cingolato_m113": cingolato_m113, "cingolato_bmp": cingolato_bmp, "camion_ural": camion_ural,
     "m35_camion": m35_camion, "an_tps43e": an_tps43e, "terrapieno_lanciatore": terrapieno_lanciatore,
 }

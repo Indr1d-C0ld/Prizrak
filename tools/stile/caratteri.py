@@ -265,9 +265,22 @@ def cifre5():
     return car
 
 
+def _con_ordinale(car):
+    """«ª», alta e piccola, ridotta dalla «a»: i nomi dei reparti la usano («39ª divisione») e nessun carattere ce l'aveva."""
+    g = car.glifi.get("a") or car.glifi.get("A")
+    if "ª" in car.glifi or g is None:
+        return car
+    bmp = g[0]
+    h, w = max(3, int(round(car.altezza * 0.6))), max(3, int(round(bmp.shape[1] * 0.7)))
+    righe = (np.arange(h) * bmp.shape[0] / h).astype(int)
+    colonne = (np.arange(w) * bmp.shape[1] / w).astype(int)
+    car.glifi["ª"] = (bmp[righe][:, colonne], 0, None)
+    return car
+
+
 def tutti():
-    return {f().nome: f() for f in (gost_b10, gost_b10i, gost_a14, gost_b7, cifre5, fosforo, macchina,
-                                    stampino16, stampino24)}
+    return {c.nome: _con_ordinale(c) for c in (f() for f in (gost_b10, gost_b10i, gost_a14, gost_b7, cifre5, fosforo, macchina,
+                                                             stampino16, stampino24))}
 
 
 # --- falso cirillico (dossier 10 §3.9) ---

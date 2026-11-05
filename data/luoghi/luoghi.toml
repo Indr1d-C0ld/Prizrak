@@ -3203,9 +3203,10 @@ lat = 50.39
 lon = 9.845
 rango = 2
 fazione = "nato"
-uso = "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione; attiva"
+uso = "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione; spara se la missione accende gli altri siti"
 conf = "M"
 fonte = "usarmygermany.com, 10th ADA Brigade [M]; posizione nel poligono STIMA"
+pianta = "hawk"
 segno = "sam"
 
 [[luogo]]
@@ -3215,9 +3216,10 @@ lat = 50.056
 lon = 10.16
 rango = 3
 fazione = "nato"
-uso = "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988; attiva"
+uso = "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988; spara se la missione accende gli altri siti"
 conf = "M"
 fonte = "usarmygermany.com, 69th ADA Brigade [M]"
+pianta = "hawk"
 segno = "sam"
 
 [[luogo]]
@@ -3240,9 +3242,10 @@ lat = 49.752
 lon = 10.19
 rango = 3
 fazione = "nato"
-uso = "I-HAWK, B/6-52 ADA, poi Patriot dal 1987; nel 1986 ancora HAWK, attiva"
+uso = "I-HAWK, B/6-52 ADA, poi Patriot dal 1987; nel 1986 ancora HAWK; spara se la missione accende gli altri siti"
 conf = "B"
 fonte = "usarmygermany.com, 69th ADA Brigade [M]; posizione STIMA"
+pianta = "hawk"
 segno = "sam"
 
 [[luogo]]
@@ -3276,9 +3279,10 @@ lat = 51.3
 lon = 8.85
 rango = 3
 fazione = "nato"
-uso = "HAWK belga in prima linea; attiva"
+uso = "HAWK belga in prima linea; spara se la missione accende gli altri siti"
 conf = "M"
 fonte = "dossier 04 §4.2"
+pianta = "hawk"
 segno = "sam"
 
 [[luogo]]

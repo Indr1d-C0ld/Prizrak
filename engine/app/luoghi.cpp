@@ -133,7 +133,7 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
                 if (!p || p->size() < 4) continue;
                 LineaCarta l;
                 const std::string g = (*s)["genere"].value_or(std::string{});
-                l.genere = g == "autostrade" ? LineaCarta::Genere::autostrada : g == "fiumi" ? LineaCarta::Genere::fiume : LineaCarta::Genere::ferrovia;
+                l.genere = g == "autostrade" ? LineaCarta::Genere::autostrada : g == "statali" ? LineaCarta::Genere::statale : g == "fiumi" ? LineaCarta::Genere::fiume : LineaCarta::Genere::ferrovia;
                 l.punti.reserve(p->size() / 2);
                 l.x0 = l.y0 = 1e18, l.x1 = l.y1 = -1e18;
                 for (std::size_t i = 0; i + 1 < p->size(); i += 2) {

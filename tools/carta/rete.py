@@ -3,8 +3,9 @@
 
 OSM è di oggi, e la sua cronologia parte dal 2007 (dossier 08 §1.5): il 1986 si ottiene togliendo ciò che si sa più recente.
 - Ferrovie: `usage=main`, senza `highspeed=yes`: le nuove linee veloci aprono dal 1988 in poi (dossier 19 §3).
-- Autostrade: solo i numeri in AUTOSTRADE_1986, a memoria e da verificare; dei tratti aperti dopo il 1986 di un numero che c'era già non si sa togliere tutto.
+- Autostrade: solo i numeri in AUTOSTRADE_1986, con i tratti recenti tagliati in ANCORA_NO: controllati A4, A6, A14, A44, A60, A63, A66, A70, A93; gli altri no.
 - Fiumi: non si spostano; solo quelli grandi, perché da lontano la griglia del suolo li spezza.
+- Statali: `trunk` e `primary`, com'è oggi: tracciati vecchi per lo più, ma circonvallazioni e varianti recenti non si sanno togliere [B].
 
 Dati © OpenStreetMap contributors, licenza ODbL: data/carta/rete.toml è un database derivato, sotto la stessa licenza.
 Scarica una volta in data/grezzi/osm/ e riusa. Uso: python3 -I tools/carta/rete.py
@@ -23,20 +24,29 @@ USCITA = os.path.join(RADICE, "data", "carta", "rete.toml")
 RIQUADRO = "48.95,7.35,52.25,12.45"
 URL = "https://overpass-api.de/api/interpreter"
 
-# RFT e RDT, 1986. Via A44 a est di Kassel, A71, A73 a nord di Erlangen, A38, A143 e A14 a nord di Halle: dopo il 1990 (conoscenza consolidata [B])
+# RFT e RDT, 1986. A71, A73, A38, A143: dopo il 1990 (conoscenza consolidata [B]). I numeri con tratti recenti sono sotto, dalle pagine di de.wikipedia dove le ho lette; A1, A2, A3, A5, A7, A8, A9, A45, A48, A61, A65, A67, A81 non controllati tratto per tratto [B]
 AUTOSTRADE_1986 = {"A 1", "A 2", "A 3", "A 4", "A 5", "A 6", "A 7", "A 8", "A 9", "A 14", "A 44", "A 45", "A 48", "A 60", "A 61", "A 63", "A 65", "A 66", "A 67", "A 70",
                    "A 81", "A 93", "A 40", "A 46", "A 661", "A 3;A 5", "A 5;A 3"}
 # i tratti più recenti di un numero che c'era già: oltre questa longitudine o latitudine, via
-ANCORA_NO = {"A 44": lambda la, lo: lo > 9.62, "A 14": lambda la, lo: la > 51.55,
-             "A 66": lambda la, lo: lo > 9.37}   # nel 1986 da Hanau a Bad Soden-Salmünster (dossier 08 §4.4 [A])
+ANCORA_NO = {
+    "A 44": lambda la, lo: lo > 9.62,                # nel 1986 finiva a Kassel-Sud
+    "A 14": lambda la, lo: la > 51.55,               # Halle-Magdeburg: 1996-2000 (de.wikipedia)
+    "A 66": lambda la, lo: lo > 9.37,                # da Hanau a Bad Soden-Salmünster (dossier 08 §4.4 [A])
+    "A 6": lambda la, lo: lo > 11.93,                # oltre Amberg-Ost: 2008 (de.wikipedia)
+    "A 63": lambda la, lo: la < 49.72,               # Freimersheim-Kaiserslautern: 1989-2004 (de.wikipedia)
+    "A 70": lambda la, lo: 10.55 < lo < 10.92,       # Knetzgau-Bamberg-Hafen: 1987 e 1991 (de.wikipedia)
+    "A 93": lambda la, lo: la > 49.87,               # a nord di Falkenberg, salvo le varianti di Selb e Rehau, che si perdono (de.wikipedia)
+    "A 4": lambda la, lo: 7.87 < lo < 8.05 and la > 50.9,   # Wenden-Krombach: dopo il 1990 (de.wikipedia)
+}
 FIUMI = "Rhein|Main|Mosel|Neckar|Weser|Werra|Fulda|Saale|Elbe|Lahn|Unstrut|Regnitz|Eder|Kinzig|Leine|Mulde|Weiße Elster|Altmühl|Nahe|Sieg|Ruhr"
 RICHIESTE = {
     "autostrade": f'way["highway"="motorway"]({RIQUADRO});',
     "ferrovie": f'way["railway"="rail"]["usage"="main"]({RIQUADRO});',
+    "statali": f'way["highway"~"^(trunk|primary)$"]({RIQUADRO});',
     "fiumi": f'way["waterway"="river"]["name"~"^({FIUMI})$"]({RIQUADRO});',
 }
 LAT_C, R = 50.6, 6371000.0
-SEMPLIFICA_M = {"autostrade": 150.0, "ferrovie": 150.0, "fiumi": 200.0}
+SEMPLIFICA_M = {"autostrade": 150.0, "ferrovie": 150.0, "fiumi": 200.0, "statali": 200.0}
 
 
 def scarica(nome):

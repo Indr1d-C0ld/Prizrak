@@ -57,6 +57,12 @@ const std::vector<VoloProva::VoceLista>& VoloProva::lista_bersagli() const {
                 }
         for (const Luogo& l : luoghi_->tutti())
             if (l.tipo != Luogo::Tipo::citta) aggiungi(l.nome, l.uso.empty() ? l.combustibile : l.uso, l.tipo, l.x, l.y, terreno_.quota(l.x, l.y), l.conf, taglia(l.tipo));
+        // le colonne: la testa, dov'era al briefing. Di lì in poi si è mossa, e la lista non lo sa
+        if (colonne_)
+            for (const auto& c : colonne_->colonne()) {
+                aggiungi(c.nome, "in marcia: dov'era al briefing", Luogo::Tipo::base, c.punti[0][0], c.punti[0][1], terreno_.quota(c.punti[0][0], c.punti[0][1]), "M", {3.5, 300.0});
+                lista_.back().colonna = true;
+            }
         // i punti del pilota, senza errore: li ha messi lui
         for (const Annotazione& an : annotazioni_)
             if (an.genere != Annotazione::Genere::tratto) {
@@ -75,9 +81,9 @@ std::vector<int> VoloProva::vista_lista() const {
     std::vector<int> v;
     for (int i = 0; i < static_cast<int>(lista.size()); ++i) {
         const auto t = lista[static_cast<std::size_t>(i)].tipo;
-        const bool segnato = lista[static_cast<std::size_t>(i)].segnato;
-        const bool passa = filtro_lista_ == FILTRO_TUTTI || (filtro_lista_ == FILTRO_SEGNATI && segnato) ||
-                           (!segnato && ((filtro_lista_ == FILTRO_SAM && t == Luogo::Tipo::sam) || (filtro_lista_ == FILTRO_RADAR && t == Luogo::Tipo::radar) ||
+        const bool segnato = lista[static_cast<std::size_t>(i)].segnato, colonna = lista[static_cast<std::size_t>(i)].colonna;
+        const bool passa = filtro_lista_ == FILTRO_TUTTI || (filtro_lista_ == FILTRO_SEGNATI && segnato) || (filtro_lista_ == FILTRO_COLONNE && colonna) ||
+                           (!segnato && !colonna && ((filtro_lista_ == FILTRO_SAM && t == Luogo::Tipo::sam) || (filtro_lista_ == FILTRO_RADAR && t == Luogo::Tipo::radar) ||
                                          (filtro_lista_ == FILTRO_BASI && t == Luogo::Tipo::base) || (filtro_lista_ == FILTRO_AEROPORTI && t == Luogo::Tipo::aeroporto) ||
                                          (filtro_lista_ == FILTRO_CENTRALI && t == Luogo::Tipo::centrale)));
         if (passa) v.push_back(i);
@@ -129,12 +135,29 @@ void VoloProva::aggiorna_identificazione() {
     }
     if (identificazione_.stato == Identificazione::Stato::identificato) return;   // quel che si è visto, si è visto
     const auto& s = aereo_.stato();
+    // un mezzo si riconosce per quello che è, non per dove dice la lista
+    if (oggetto_->mezzo >= 0 && colonne_) {
+        const auto& m = colonne_->mezzi()[static_cast<std::size_t>(oggetto_->mezzo)];
+        const double d = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
+        // i criteri di Johnson del carro: 3,5 m di lato, non tutta la lunghezza
+        const double portata_m = std::min(CARRO_RICONOSCIUTO_M * 3.5 / CARRO_M / torretta_.campo_deg(), VISIBILITA_MAX_M);
+        if (d > portata_m || mascherata()) {
+            identificazione_.stato = Identificazione::Stato::lontano;
+            return;
+        }
+        identificazione_.stato = Identificazione::Stato::identificato;
+        identificazione_.nome = m.nome;
+        std::string scritta = "ID " + m.nome;
+        for (auto& ch : scritta) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+        annota(scritta);
+        return;
+    }
     const auto& lista = lista_bersagli();
     int chi = -1;
     double meglio = 1e18;
     for (int i = 0; i < static_cast<int>(lista.size()); ++i) {
         const auto& b = lista[static_cast<std::size_t>(i)];
-        if (b.segnato) continue;
+        if (b.segnato || b.colonna) continue;
         const double d = std::hypot(b.x - oggetto_->x, b.y - oggetto_->y);
         // il più piccolo che ci sta, non il più vicino in assoluto: un HPI sta dentro un aeroporto
         if (d <= b.raggio_m && b.raggio_m < meglio) {
@@ -168,8 +191,9 @@ constexpr double CONTRASTO_MIN = 0.2, CONTRASTO_PERSO = 0.14, RIGHE_TV = 400.0, 
 
 double VoloProva::finestra_m(double dist) const { return 0.1 * dist * torretta_.campo_deg() * G; }
 
-double VoloProva::contrasto_a(double x, double y, double dist) const {
-    // il contrasto dell'oggetto sul suo sfondo (STIMA) e quel che ne lascia la foschia, secondo Koschmieder (concept 02 §6)
+double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) const {
+    // il contrasto dell'oggetto sul suo sfondo (STIMA) e quel che ne lascia la foschia, secondo Koschmieder (concept 02 §6). Su una strada lo sfondo è la strada, non il suolo attorno
+    if (su_strada) return 0.5 * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
     double c0 = 0.5;
@@ -210,17 +234,20 @@ void VoloProva::prova_punto() {
     const double finestra = finestra_m(dist);
     // l'oggetto vero più vicino, dentro la finestra: niente lista, qui si guarda l'immagine
     double meglio = 1e18, ox = 0, oy = 0, oz = 0, dim = 0;
-    const auto guarda = [&](const std::vector<Istanza>& istanze) {
-        for (const Istanza& i : istanze) {
+    int mezzo = -1;
+    const auto guarda = [&](const std::vector<Istanza>& istanze, bool sono_mezzi) {
+        for (std::size_t k = 0; k < istanze.size(); ++k) {
+            const Istanza& i = istanze[k];
             const double d = std::hypot(i.x - p[0], i.y - p[1]);
             if (d >= finestra || d >= meglio || !i.modello || i.modello->nome.find("pista") != std::string::npos) continue;
             float rmax = 0.0f;
-            for (std::size_t k = 0; k + 2 < i.modello->vertici.size(); k += 3) rmax = std::max(rmax, std::hypot(i.modello->vertici[k], i.modello->vertici[k + 1]));
-            meglio = d, ox = i.x, oy = i.y, oz = i.z, dim = 2.0 * rmax;
+            for (std::size_t q = 0; q + 2 < i.modello->vertici.size(); q += 3) rmax = std::max(rmax, std::hypot(i.modello->vertici[q], i.modello->vertici[q + 1]));
+            meglio = d, ox = i.x, oy = i.y, oz = i.z, dim = 2.0 * rmax, mezzo = sono_mezzi ? static_cast<int>(k) : -1;
         }
     };
-    if (difesa_) guarda(difesa_->istanze());
-    guarda(luoghi_->istanze());
+    if (difesa_) guarda(difesa_->istanze(), false);
+    guarda(istanze_luoghi(), false);
+    if (colonne_) guarda(colonne_->istanze(), true);
     if (meglio >= 1e18) {
         annota("PUNTO: NIENTE NELLA FINESTRA");
         return;
@@ -229,12 +256,12 @@ void VoloProva::prova_punto() {
         annota("PUNTO: TROPPO PICCOLO, STRINGI IL CAMPO");
         return;
     }
-    if (contrasto_a(ox, oy, dist) < CONTRASTO_MIN) {
+    if (contrasto_a(ox, oy, dist, mezzo >= 0) < CONTRASTO_MIN) {
         annota("PUNTO: CONTRASTO BASSO");
         return;
     }
     punto_ = {ox, oy, oz};
-    oggetto_ = OggettoInseguito{ox, oy, oz, dim};
+    oggetto_ = OggettoInseguito{ox, oy, oz, dim, mezzo};
     insegue_ = Insegue::punto;
     deriva_m_s_ = 0.0;
     annota("INSEGUIMENTO PUNTO");
@@ -278,11 +305,17 @@ void VoloProva::aggiorna_inseguimento(double dt) {
         return;
     }
     memoria_s_ = 0.0;
+    // il punto segue il mezzo: è questo che l'area non sa fare
+    if (insegue_ == Insegue::punto && oggetto_ && oggetto_->mezzo >= 0 && colonne_) {
+        const Istanza& i = colonne_->istanze()[static_cast<std::size_t>(oggetto_->mezzo)];
+        oggetto_->x = i.x, oggetto_->y = i.y, oggetto_->z = i.z;
+        punto_ = {i.x, i.y, i.z};
+    }
     const auto& s = aereo_.stato();
     const double dist = std::sqrt((s.x - (*punto_)[0]) * (s.x - (*punto_)[0]) + (s.y - (*punto_)[1]) * (s.y - (*punto_)[1]) + (s.z - (*punto_)[2]) * (s.z - (*punto_)[2]));
     // i controlli una volta al secondo: costano, e il mondo non cambia così in fretta
     if (passi_ % 60 == 0) {
-        if (insegue_ == Insegue::punto && oggetto_ && contrasto_a(oggetto_->x, oggetto_->y, dist) < CONTRASTO_PERSO) {
+        if (insegue_ == Insegue::punto && oggetto_ && contrasto_a(oggetto_->x, oggetto_->y, dist, oggetto_->mezzo >= 0) < CONTRASTO_PERSO) {
             insegue_ = Insegue::area;
             oggetto_.reset();
             identificazione_ = Identificazione{};
@@ -321,7 +354,9 @@ void VoloProva::segna_punto() {
 
 std::string VoloProva::testo_identificazione() const {
     switch (identificazione_.stato) {
-        case Identificazione::Stato::identificato: return lista_bersagli()[static_cast<std::size_t>(identificazione_.voce)].nome;
+        case Identificazione::Stato::identificato:
+            if (!identificazione_.nome.empty()) return identificazione_.nome;
+            return lista_bersagli()[static_cast<std::size_t>(identificazione_.voce)].nome;
         case Identificazione::Stato::lontano: return "NON IDENTIFICATO";
         case Identificazione::Stato::terreno: return insegue() == Insegue::punto ? "SENZA NOME" : "SOLO TERRENO";
         default: return "";
@@ -341,7 +376,7 @@ void VoloProva::pagina_bersagli() {
     const int C = blocco::AMBRA;
     const auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) { fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al); };
     t.riempi(static_cast<std::uint8_t>(C));
-    static const char* FILTRI[FILTRI_N] = {"TUTTI", "SAM", "RADAR", "BASI", "AEROPORTI", "CENTRALI", "SEGNATI"};
+    static const char* FILTRI[FILTRI_N] = {"TUTTI", "SAM", "RADAR", "BASI", "AEROPORTI", "CENTRALI", "COLONNE", "SEGNATI"};
     const auto v = vista_lista();
     scrivi(4, 3, std::string("LISTA ") + FILTRI[filtro_lista_], 6);
     scrivi(124, 3, std::to_string(v.size()), 5, Allinea::destra);
@@ -383,10 +418,10 @@ void VoloProva::pagina_foto() {
     const auto& b = lista[static_cast<std::size_t>(bersaglio_scelto_)];
     // una foto c'è solo di ciò che ha un sito noto: di un reparto noto per la sua città, no
     const auto vicino = [&](const std::vector<Istanza>& v) { return std::any_of(v.begin(), v.end(), [&](const Istanza& i) { return std::hypot(i.x - b.x, i.y - b.y) <= b.raggio_m; }); };
-    const bool c_e = vicino(luoghi_->istanze()) || (difesa_ && vicino(difesa_->istanze()));
-    if (!c_e || b.segnato) {
+    const bool c_e = vicino(istanze_luoghi()) || (difesa_ && vicino(difesa_->istanze()));
+    if (!c_e || b.segnato || b.colonna) {
         scrivi(64, 24, "NESSUNA FOTO", 5, Allinea::centro);
-        scrivi(64, 36, b.segnato ? "PUNTO TUO" : "SITO NON NOTO", 4, Allinea::centro);
+        scrivi(64, 36, b.segnato ? "PUNTO TUO" : b.colonna ? "IN MARCIA" : "SITO NON NOTO", 4, Allinea::centro);
     } else {
         if (foto_voce_ != bersaglio_scelto_) {
             foto_voce_ = bersaglio_scelto_;

@@ -23,6 +23,7 @@
 #include "grafica/effetti.hpp"
 #include "grafica/palette.hpp"
 #include "grafica/resa_terreno.hpp"
+#include "colonne.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
 #include "luoghi.hpp"
@@ -83,6 +84,9 @@ public:
     // il terreno; il primo comando di brandeggio le lascia il passo, e da lì si stabilizza sul terreno come sempre
     bool guarda_avanti() const { return guarda_avanti_; }
     const DifesaAerea* difesa() const { return difesa_.get(); }
+    const std::vector<Istanza>& istanze_luoghi() const { return altri_siti_ ? luoghi_senza_siti_ : luoghi_->istanze(); }   // accesi i siti, i loro modelli sono quelli della difesa
+    const Colonne* colonne() const { return colonne_.get(); }
+    void disegna_colonne(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t nemico, std::uint8_t nostri, int alone) const;
     // le annotazioni del pilota sulla carta, a matita: si fanno nel briefing e restano in volo, su F3, CART e PIAN. Non contano per il volo
     const std::vector<Annotazione>& annotazioni() const { return annotazioni_; }
     void annota(Annotazione::Genere g, double x, double y, double tolleranza_m);   // vicino a una che c'è la toglie
@@ -135,6 +139,7 @@ public:
     SituazioneAttacco situazione_attacco() const;
     // Il consenso allo sgancio è una simulazione dello sgancio di adesso, col modello della bomba (volo_hud.cpp): entro CONSENSO_M dal punto, col laser
     // acceso subito e a T−12, lasciata la cloche. Margine sul cono del cercatore: una macchia al limite del cono non si promette
+    static constexpr double CONSENSO_MARGINE_M = 200.0;
     static constexpr double CONSENSO_M = 5.0, CONSENSO_CONO_DEG = 2.0, CONSENSO_V_MIN_M_S = 120.0;   // più piano l'aereo cade, e il volo previsto non vale
     bool abbattuto() const { return abbattuto_; }
     int danni() const { return danni_; }
@@ -231,6 +236,7 @@ public:
         Luogo::Tipo tipo = Luogo::Tipo::sam;
         double x = 0, y = 0, z = 0, err_x = 0, err_y = 0, dimensione_m = 0, raggio_m = 0;
         bool segnato = false;   // messo dal pilota, sulla carta o in volo
+        bool colonna = false;   // in marcia: la lista dice dov'era al briefing
     };
     // L'inseguimento della torretta (concept 02 §3): area, che tiene il terreno; punto, che tiene un oggetto vero
     enum class Insegue { nessuno, area, punto };
@@ -242,8 +248,9 @@ public:
     struct Identificazione {
         enum class Stato { nessuna, terreno, lontano, identificato } stato = Stato::nessuna;
         int voce = -1;
+        std::string nome;   // di un mezzo: non è nella lista dov'è adesso
     };
-    enum FiltroLista { FILTRO_TUTTI, FILTRO_SAM, FILTRO_RADAR, FILTRO_BASI, FILTRO_AEROPORTI, FILTRO_CENTRALI, FILTRO_SEGNATI, FILTRI_N };
+    enum FiltroLista { FILTRO_TUTTI, FILTRO_SAM, FILTRO_RADAR, FILTRO_BASI, FILTRO_AEROPORTI, FILTRO_CENTRALI, FILTRO_COLONNE, FILTRO_SEGNATI, FILTRI_N };
     const std::vector<VoceLista>& lista_bersagli() const;
     std::vector<int> vista_lista() const;                                    // col filtro di adesso, dal più vicino
     int bersaglio_scelto() const { return bersaglio_scelto_; }
@@ -264,6 +271,7 @@ public:
     // il percorso che il SAU sta volando, chiuso: il giro dell'ippodromo o il cerchio; vuoto negli altri modi. Le carte lo disegnano a tratti, col punto a rombo
     std::vector<std::array<double, 2>> tracciato_sau() const;
     void disegna_annotazioni(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const;
+    void disegna_annotazioni_carta(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore, std::uint8_t alone) const;   // col bordo e col numero
     void disegna_tracciato_sau(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const;
     // l'ultima immagine della torretta mentre una bomba era in volo o appena caduta (registratore, per il debriefing)
     struct Fotogramma {
@@ -413,6 +421,7 @@ private:
     StrumentiVolo strumenti(const Posa& a) const;
     void crea_difesa();
     bool altri_siti_ = false;   // gli altri siti del teatro, oltre al set della missione
+    std::vector<Istanza> luoghi_senza_siti_;
     void passo_armi(const ComandiBanco& c, double dt);
     void esiti_difesa();
     void annota(const std::string& riga);
@@ -422,7 +431,7 @@ private:
         double gamma, nz_min, nz_max;
     };
     SuoloPrevisto suolo_previsto(double x, double y, double z, double ex, double ey, double vh) const;   // quel che il SAU chiederebbe da lì, seguendo il suolo
-    double simula_sgancio(bool a_t12, bool& perso) const;   // a quanti metri dal punto cadrebbe; perso: la torretta non lo tiene
+    double simula_sgancio(bool a_t12, bool& perso, double arretra_m = 0.0) const;   // a quanti metri dal punto cadrebbe; perso: la torretta non lo tiene
     void calcola_consenso() const;
     void disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a, const SituazioneAttacco& o);
 
@@ -527,9 +536,11 @@ private:
     mutable bool lista_pronta_ = false;
     int bersaglio_scelto_ = -1, filtro_lista_ = FILTRO_TUTTI;
     std::optional<std::array<double, 3>> asservito_;   // dove la lista dice che sta il bersaglio: la torretta ci guarda, ma non è un aggancio
+    std::unique_ptr<Colonne> colonne_;
     Identificazione identificazione_;
     struct OggettoInseguito {
         double x, y, z, dimensione_m;
+        int mezzo = -1;   // un mezzo delle colonne: si muove
     };
     Insegue insegue_ = Insegue::nessuno;
     bool banco_fermo_ = false;   // puntata da fuori, dal pilota di prova o da una misura: niente memoria che scade
@@ -538,7 +549,7 @@ private:
     void prova_punto();
     void aggiorna_inseguimento(double dt);
     void corregge_punto();
-    double contrasto_a(double x, double y, double dist) const;
+    double contrasto_a(double x, double y, double dist, bool su_strada) const;
     double trama_a(double x, double y, double raggio) const;
     double finestra_m(double dist) const;
     std::vector<std::uint8_t> foto_pix_;   // la foto della voce scelta, già nella rampa ambra

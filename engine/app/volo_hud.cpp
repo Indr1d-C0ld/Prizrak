@@ -68,7 +68,7 @@ double VoloProva::attesa_baie() const {
     return baie_aperte_ ? baie_moto_ : BAIE_S;   // si stanno aprendo, o si aprono adesso
 }
 
-double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
+double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) const {
     // Lo sgancio di adesso, con lo stesso modello che fa volare la bomba e con un sottopasso più largo. Dopo: la cloche lasciata, cioè 1 g senza virare, quindi la
     // salita si incurva e la velocità cala; baie richiuse un secondo dopo lo sgancio; laser dallo sgancio, oppure a T−12. Dentro il brandeggio e sotto la sua velocità
     // massima la macchia sta sul punto, o sul primo rilievo se la linea di mira è radente. Chi dopo lo sgancio scende o vira fa un'altra cosa, e qui non si può sapere.
@@ -76,10 +76,16 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
     constexpr double DT = 0.05, SOTTOPASSO_PREVISIONE = 1.0 / 60.0, RADENTE = 0.25, COPERTA_FINO_S = 1.0 + BAIE_S;
     const auto& s = aereo_.stato();
     const auto vel = aereo_.verso_mondo({s.u, s.v, s.w}), giu = aereo_.verso_mondo({0, 0, 1});
-    const auto& p = *punto_;
+    // un mezzo in marcia: il punto va avanti con lui per tutto il volo della bomba
+    double p_vx = 0.0, p_vy = 0.0;
+    if (insegue_ == Insegue::punto && oggetto_ && oggetto_->mezzo >= 0 && colonne_) {
+        const auto& mz = colonne_->mezzi()[static_cast<std::size_t>(oggetto_->mezzo)];
+        p_vx = mz.vx, p_vy = mz.vy;
+    }
+    std::array<double, 3> p = *punto_;
     const LimitiTorretta& l = torretta_.limiti();
     const double vh = std::max(std::hypot(vel[0], vel[1]), 1.0), ex = vel[0] / vh, ey = vel[1] / vh, salita0 = std::atan2(vel[2], vh);
-    double x = s.x, y = s.y, z = s.z, velocita = std::max(std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]), 30.0), salita = salita0;
+    double x = s.x - ex * arretra_m, y = s.y - ey * arretra_m, z = s.z, velocita = std::max(std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]), 30.0), salita = salita0;
     const bool su_suolo = suolo_automatico() && !suolo_cabrata_;
     SuoloPrevisto suolo{};
     double tra_suolo = 0.0;
@@ -109,7 +115,8 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
     // a T−12 un po' più tardi del vero: una macchia che il cercatore vede appena non si promette. Il calore: il laser si spegne da solo dopo 40 s in tutto
     constexpr double T12_PRUDENTE_S = 0.25;
     const double laser_da = a_t12 ? std::max(caduta_s_ - LASER_AUTO_S + T12_PRUDENTE_S, 1.0) : 0.0;   // subito è il caso peggiore per il calore: si spegne prima
-    const double laser_fino = laser_da + LASER_MAX_S - calore_s_;
+    // premuto insieme al tasto a baie chiuse il laser scalda già mentre si aprono: conta anche quello (il caso di Lauda)
+    const double laser_fino = laser_da + LASER_MAX_S - calore_s_ - (a_t12 ? 0.0 : attesa_baie());
     // seguendo il suolo il profilo previsto non è quello volato: un margine sulla velocità della torretta (misurato a 800 e 1000 m)
     const double vel_max = l.vel_max * (su_suolo ? 0.95 : 1.0);
     const Riferimento nessuno;
@@ -119,6 +126,7 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
     perso = false;
     for (double t = 0.0; t < kab_prudente_->tempo_max; t += DT) {
         Riferimento rif;
+        p[0] += p_vx * DT, p[1] += p_vy * DT;
         if (t >= laser_da && t < laser_fino && !perso) {
             const double dx = p[0] - x, dy = p[1] - y, dz = p[2] - z;
             const double n = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
@@ -154,8 +162,17 @@ void VoloProva::calcola_consenso() const {
     const auto vel = aereo_.verso_mondo({aereo_.stato().u, aereo_.stato().v, aereo_.stato().w});
     if (std::hypot(vel[0], vel[1]) < CONSENSO_V_MIN_M_S) return;
     bool perso_subito = false, perso_t12 = false;
-    bool buono = simula_sgancio(false, perso_subito) < CONSENSO_M;
-    buono = simula_sgancio(true, perso_t12) < CONSENSO_M && buono;
+    // su un mezzo in marcia la macchia si muove e la bomba le sta dietro di qualche metro: 5 m non si raggiungono quasi mai, e 15 bastano (data/danni/mezzi.toml; misurato, README)
+    const bool in_marcia = insegue_ == Insegue::punto && oggetto_ && oggetto_->mezzo >= 0;
+    const double soglia = in_marcia ? 15.0 : CONSENSO_M;
+    bool buono = simula_sgancio(false, perso_subito) < soglia;
+    buono = simula_sgancio(true, perso_t12) < soglia && buono;
+    // al bordo corto la previsione è troppo sensibile: la prima luce cadeva a decine di metri (fino a 308, misurato dalla sessione dei post). Vale solo se sarebbe andata
+    // bene anche premendo 200 m prima: così la luce si accende dentro la finestra
+    if (buono && !perso_subito && !perso_t12) {
+        bool p1 = false, p2 = false;
+        buono = simula_sgancio(false, p1, CONSENSO_MARGINE_M) < soglia && simula_sgancio(true, p2, CONSENSO_MARGINE_M) < soglia && !p1 && !p2;
+    }
     // persa la linea di mira la previsione smette di guidare, ma il laser vero resta acceso e la macchia cammina: la bomba le va dietro
     consenso_.pronto = buono && !perso_subito && !perso_t12;
     consenso_.torretta = perso_subito || perso_t12;
@@ -296,7 +313,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
         }
         if (!riga.empty()) fosforo_.disegna(t, cx, riga_fine, riga, verde, Allinea::centro);
     }
-    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) a14_.disegna(t, r.x + r.w / 2, r.y + 36, "SGANCIO", verde, Allinea::centro);
+    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) a14_.disegna(t, r.x + r.w / 2, r.y + 56, "SGANCIO", verde, Allinea::centro);
     t.togli_ritaglio();
 }
 
@@ -606,6 +623,8 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     // avvisi; «TERRA» lampeggia, e così la bomba che cade negli ultimi secondi senza una macchia da seguire
     std::string avviso;
     if (!bombe_.empty() && t_impatto_ && *t_impatto_ <= LASER_AUTO_S && !macchia_ && (passi_ / 10) % 2 == 0) avviso = "KAB SENZA LASER";
+    // vista persa: quanto manca a perdere l'aggancio. Le baie aperte da lontano la coprono tutto il tempo (manuale §7.3.2)
+    if (memoria_s_ > 0.0 && punto_) avviso = (mascherata() ? "BAIE: MEMORIA " : "LIMITE: MEMORIA ") + numero(std::max(8.0 - memoria_s_, 0.0), 0) + " S";
     if (aereo_.limite_g()) avviso = "SOVRACCARICO";
     if (aereo_.limite_alfa()) avviso = "ANGOLO CRITICO";
     if (avviso_s_ > 0.0) avviso = avviso_;
@@ -616,18 +635,16 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
     disegna_indice_sgancio(t, cam, r, o);
-    // l'alone: attorno a ogni tratto il mondo si schiarisce verso il verde, di più accanto, di meno in diagonale. Il fosforo è una luce, e sopra un cielo chiaro regge senza contorni
+    // il bordo: attorno a ogni tratto il mondo si scurisce verso un verde cupo, di più accanto, di meno in diagonale, uguale su tutto l'HUD
     if (!alone_pronto_) {
         // una volta sola: per ogni colore, il più vicino della palette alla sua mescolanza col verde
         alone_pronto_ = true;
-        const auto v = pal_.rgb(blocco::HUD + 7);
         for (int i = 0; i < 256; ++i) {
             const auto c = pal_.rgb(i);
-            // sul fondo chiaro un alone più chiaro toglierebbe contrasto ai tratti (segnalato il 5/11/2026): lì si scurisce. Non è la luce vera, è per leggere
-            const bool chiaro_fondo = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 130.0;
-            const std::array<int, 3> verso = chiaro_fondo ? std::array<int, 3>{10, 50, 20} : std::array<int, 3>{v[0], v[1], v[2]};
+            // lo stesso bordo scuro dappertutto, sul cielo e sul terreno: l'HUD ha un solo stile (richiesta dell'utente). Non è la luce vera, è per leggere
+            const std::array<int, 3> verso{10, 50, 20};
             for (int livello = 0; livello < 2; ++livello) {
-                const double f = chiaro_fondo ? (livello == 0 ? 0.45 : 0.18) : (livello == 0 ? 0.30 : 0.10);
+                const double f = livello == 0 ? 0.45 : 0.18;
                 int meglio = i, minimo = 1 << 30;
                 for (int k = 0; k < 256; ++k) {
                     const auto q = pal_.rgb(k);

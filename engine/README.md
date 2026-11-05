@@ -177,13 +177,29 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Le colonne in marcia (nodo 24, 0.24.0)
+
+- **Colonne** (`colonne.*`, `tools/mezzi/colonne.py`, `data/scenari/colonne_fulda.toml`): otto, 114 mezzi. La posizione è una legge del tempo lungo la strada, finché una bomba entro 400 m non le ferma ai lati (12 m, STIMA). Percorsi col cammino minimo sulla rete OSM intera (autostrade, statali, secondarie), 21–78 km. **Destinazioni, composizione e orari: PROPOSTA DI GIOCO.**
+- **`impronta()` vale 0 finché nessuna è colpita:** non entrano nella simulazione del volo, quindi l'impronta del pilota resta `94BFBC936D9BF817`.
+- **Modelli:** `carro_m1`, `carro_t72`, `cingolato_m2`, `cingolato_m113`, `cingolato_bmp`, `camion_ural`, misure dei dossier 12 e 13, forme STIMA. **Danni** (`data/danni/mezzi.toml`): tutto STIMA.
+- **Inseguimento:** `prova_punto` guarda anche i mezzi; `aggiorna_inseguimento` porta il punto col mezzo; `simula_sgancio` lo fa avanzare alla sua velocità; contrasto 0,5 su strada; soglia del consenso 15 m invece di 5, perché la previsione stima la bomba indietro di 10–15 m sulla macchia in moto. **Misurato:** 108 prove da 1500 a 3500 m e da 7 a 12 km, punto preso 60 volte (oltre i 10 km il contrasto non basta), 60 sganci sul primo consenso: 58 mezzi fuori uso, entro 5 m, mediana 2,4 m; 2 oltre 20 m, peggiore 47 m. Quei 2 non li ho indagati: forse una svolta della strada. La previsione sbaglia per eccesso, quindi con cautela.
+- **Lista e carte:** una voce per colonna, FILTRO_COLONNE, dov'era al briefing: la lista non si aggiorna. Bandierina e freccia (`disegna_colonne`) su briefing e `F3`. Statali su `FoglioCarta`, in `data/carta/rete.toml`.
+- **HUD** (`alone_`): bordo uguale ovunque, richiesta dell'utente.
+- **Correzioni dai controlli della sessione dei post:**
+  - **Prima luce di SGANCIO** (`CONSENSO_MARGINE_M`, `arretra_m`): vale se va bene anche premendo 200 m prima. Sonda `primo.cpp`, 144 sganci per modo alla prima luce, area, 12 punti: laser col tasto, laser dopo, T−12: da 55, 45, 18 falsi (fino a 308 m) a 12, 12, 12 (fino a 17 m), tutti sul punto (−35000, 22000), terreno uniforme, deriva dell'area. Impronta invariata.
+  - **Lauda:** `laser_fino` conta il calore mentre le baie si aprono.
+  - **Modelli dei siti** (regressione del nodo 21): `pianta` di nuovo nel catalogo, e `istanze_luoghi` la toglie da accesi.
+  - **Autostrade:** filtro del 1986 rifatto, dossier 20 §5. **Font:** `ª` in tutti. **Matita sulla `F3`:** bordo e numero. **HUD:** memoria che si conta; `SGANCIO` più in basso. **Manuale:** §7.3.1, §7.3.2.
+  - Griglie del manuale rimisurate dalla sessione dei post su v0.21.0: identiche. Dopo il margine ho rifatto solo la griglia col SUO: da 800 a 3000 m 38, 358, 344, 344, 351 consensi caduti, peggiore 0,9 m. Le altre no: il margine può solo togliere consensi al bordo corto, quindi i loro conteggi possono essere un po' più alti del vero.
+- **Non ancora:** chi spara dalle colonne (Stinger, Gepard, 12,7 mm), reazioni oltre il fermarsi, il traffico civile, esito della missione.
+
 ### Il targeting vero (nodo 23, 0.23.0)
 
 - **Inseguimento** (`Insegue`, `prova_punto`, `aggiorna_inseguimento`, `corregge_punto`, `volo_bersagli.cpp`): area poi punto, due tocchi sganciano. Il punto cerca l'istanza vera più vicina nella finestra di `0,1 × campo × distanza`, vuole 6 righe su 400 e contrasto `C0(suolo) × exp(−3,912 d / 45 km)` ≥ 0,2 (dossier 02 §1.2; il resto è STIMA). Si calcola dal suolo, non dall'immagine. L'area scivola se `trama_a` è sotto 0,1, al più 0,5 mrad/s. Memoria 8 s (concept 02 §3), poi asservita.
 - **Chiude «identificazione senza guardare»:** il nome viene solo dal punto, quindi dall'oggetto trovato, non dal raggio della voce. Le voci senza sito nel mondo non hanno oggetti, quindi nome non ne danno.
 - **`punta_torretta_su`** (pilota di prova, misure): `banco_fermo_`, nessun oggetto e memoria che non scade. Per questo l'impronta non cambia: **il pilota non usa l'inseguimento**, che è provato solo dalle prove nuove.
 - **Foto** (`pagina_foto`, FOTO): render una volta per voce, in ambra. **Punti segnati** (`segna_punto`, `Annotazione::Genere::punto`): nelle annotazioni, in lista con FILTRO_SEGNATI. **HUD:** rombi sui sei più vicini se c'è un filtro; `bersaglio_*`, `segna_punto` nel nastro, bit 33–36.
-- **Alone** (`alone_`): sul fondo chiaro (luminanza oltre 130) scurisce invece di schiarire. Non è la luce vera: è per leggere; segnalato dalla sessione dei post.
+- **Bordo dei tratti** (`alone_`): scurisce verso un verde cupo, 45% accanto e 18% in diagonale, uguale dappertutto, per un solo stile (richiesta dell'utente dopo la 0.23.0, dove scuriva solo sul chiaro). Non è la luce vera: è per leggere.
 - **Non ancora:** bersagli mobili (servono i mezzi), bersagli finti, fumo, nubi, canali BL e IR, sparizione del bersaglio distrutto dall'oggetto.
 
 ### La carta di lavoro (nodo 22, 0.22.0)
@@ -208,7 +224,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Catalogo:** 48 basi, 20 SAM, con la RDT: Distretto militare III e reparti (`F_NVA`), 51ª brigata contraerea e i suoi FRA (`F_LSK`), Seeberg con pianta `s75` e i modelli `rampa_s75`, `cabina_fan_song`. Fazione `patto`, con «RDT» nell'uso. Il lato amico è inerte.
 - **Segno meno a fosforo** (`tools/stile/glifi_fosforo.py`; difetto di 0.20.0 segnalato dalla sessione dei post): il font non aveva U+2212, e l'HUD scriveva LUN ?779, E?20.
 - **Consenso col SUO** (`simula_sgancio`, `suolo_previsto`; richiesta dell'utente): col SAU sul suolo la previsione vola il profilo del Relyef ogni mezzo secondo, solo terreno, con `sau_k_suolo`, i carichi del regime e la velocità tenuta, e tiene un margine del 5% sulla velocità della torretta. Inoltre `calcola_consenso` nega se la previsione perde la linea di mira: lì smetteva di guidare, mentre la macchia vera cammina con la bomba dietro. **Misurato, consensi, tutti entro 0,9 m:** 800 m 38, 1000 m 364, 1500 m 348, 2000 m 348, 3000 m 353; 300 e 600 m nessuno (prima, a 600 m, 68 falsi su 70, fino a 412 m). Senza il margine, a 800 m, 14 su 66 fino a 26 m; con 0,8 a 1000 m si perdeva il 90% dei consensi. **Livellato senza SUO**, da 600 a 1200 m: 732 consensi, 687 con impatto, 14 oltre 5 m e sono tutti le schegge di un Hawk che bloccano la baia aperta, peggiore 2151 m; gli altri entro 0,84 m. Griglia in cabrata invariata: 288, 0; 288, 5, 80 m; 288, 72, 1229 m. L'impronta del pilota non cambia.
-- **Misurato:** con `altri_siti` il pilota di prova è abbattuto dopo il primo sgancio, a qualunque quota provata (60, 80, 120, 200 m): esito FALLITA, voto 1, da 228 a 296 s. Senza, il volo è identico al nodo 20: impronta `94BFBC936D9BF817`. **Per questo in «Porta aperta» è spento:** la scelta è dell'utente. Costo del passo col pilota: da 0,049 a 0,059 ms, disegno invariato.
+- **Misurato:** con `altri_siti` il pilota di prova è abbattuto dopo il primo sgancio, a qualunque quota provata (60, 80, 120, 200 m): esito FALLITA, voto 1, entro 5 minuti. Senza, il volo è identico al nodo 20: impronta `94BFBC936D9BF817`. **Per questo in «Porta aperta» è spento:** la scelta è dell'utente. Costo del passo col pilota: da 0,049 a 0,059 ms, disegno invariato.
 
 ### Targeting e HUD (nodo 20, 0.20.0)
 
