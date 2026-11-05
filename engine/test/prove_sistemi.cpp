@@ -5,6 +5,7 @@
 #include "grafica/tela.hpp"
 #include "nucleo/terreno.hpp"
 #include "scena_missione.hpp"
+#include "morse.hpp"
 #include "scena_replay.hpp"
 
 using namespace prizrak;
@@ -791,28 +792,30 @@ TEST_CASE("fari: l'elenco è quello delle fonti; RSBN a vista e sul suo canale, 
             if (fari[static_cast<std::size_t>(i)].nome == nome && fari[static_cast<std::size_t>(i)].khz == khz && fari[static_cast<std::size_t>(i)].rsbn == canale) return i;
         return -1;
     };
-    // i dati delle fonti, e nessun faro inventato per chi non ne ha
-    CHECK(trova("Merseburg", 398, 0) >= 0);
-    CHECK(trova("Merseburg", 810, 0) >= 0);
+    // i dati delle fonti, degli anni 1980 e del 1958/59, e nessun faro per chi non è nell'elenco
+    CHECK(trova("Merseburg", 614, 0) >= 0);
+    CHECK(trova("Merseburg", 297, 0) >= 0);
+    CHECK(trova("Merseburg", 0, 23) >= 0);
+    CHECK(trova("Köthen", 350, 0) >= 0);
     CHECK(trova("Zerbst", 708, 0) >= 0);
     CHECK(trova("Zerbst", 0, 17) >= 0);
     CHECK(trova("Falkenberg", 0, 34) >= 0);
+    CHECK(trova("Francoforte", 297, 0) >= 0);
     for (const auto& f : fari) {
-        CHECK(f.nome != "Köthen");
         CHECK(f.nome != "Dessau");
         CHECK_FALSE(f.anno.empty());
     }
     // il LOM sta sull'asse, prima della soglia: a Merseburg, prua 260, verso est
-    const auto& lom = fari[static_cast<std::size_t>(trova("Merseburg", 398, 0))];
-    const auto& lmm = fari[static_cast<std::size_t>(trova("Merseburg", 810, 0))];
+    const auto& lom = fari[static_cast<std::size_t>(trova("Merseburg", 614, 0))];
+    const auto& lmm = fari[static_cast<std::size_t>(trova("Merseburg", 297, 0))];
     CHECK(lom.x > lmm.x);
     CHECK(std::hypot(lom.x - lmm.x, lom.y - lmm.y) == doctest::Approx(4200.0 - 1030.0).epsilon(0.01));
     // sulla frequenza sbagliata non risponde nessuno; sulla giusta sì, e il LOM ha più portata del LMM
     v.imposta_partenza(51.3, 11.6, 5000.0, 90.0);
-    v.sintonizza_ark(400);
+    v.sintonizza_ark(600);
     CHECK(v.faro_ark() < 0);
-    v.sintonizza_ark(398);
-    REQUIRE(v.faro_ark() == trova("Merseburg", 398, 0));
+    v.sintonizza_ark(614);
+    REQUIRE(v.faro_ark() == trova("Merseburg", 614, 0));
     REQUIRE(v.ark_rilevamento(v.faro_ark()));
     CHECK(lom.portata_m > lmm.portata_m);
     // RSBN: sul canale di Zerbst e in vista; su un canale vuoto niente
@@ -844,7 +847,7 @@ TEST_CASE("fari: l'elenco è quello delle fonti; RSBN a vista e sul suo canale, 
     const double prima = a.avionica().errore_nav_m();
     REQUIRE(prima > 200.0);
     a.prova_fonte_fix(2);
-    a.sintonizza_ark(398);   // Merseburg, a est
+    a.sintonizza_ark(614);   // Merseburg, a est
     a.prova_fix();
     CHECK(a.avionica().errore_nav_m() == doctest::Approx(prima).epsilon(0.02));
     a.sintonizza_ark(950);   // Cochstedt, a nord
@@ -945,4 +948,105 @@ TEST_CASE("Doppler, bussola e Relyef: Doppler spento, un inerziale sano deriva p
     r.comando_suolo();
     passi(r, 2);
     CHECK(r.segue_suolo());
+}
+
+TEST_CASE("fari loro: una radio si punta come un faro; sulla stessa frequenza il più vicino; in guerra tacciono o mentono, e la prima sortita no") {
+    VoloProva v(DATI);
+    // 594 kHz: due trasmettitori, risponde il più vicino
+    v.imposta_partenza(50.2, 9.0, 3000.0, 90.0);
+    v.sintonizza_ark(594);
+    REQUIRE(v.faro_ark() >= 0);
+    CHECK(v.fari()[static_cast<std::size_t>(v.faro_ark())].nome == "Weiskirchen");
+    CHECK(v.fari()[static_cast<std::size_t>(v.faro_ark())].nemico);
+    v.imposta_partenza(51.0, 9.8, 3000.0, 90.0);
+    CHECK(v.fari()[static_cast<std::size_t>(v.faro_ark())].nome == "Hoher Meissner");
+    // i nostri non cambiano mai; i loro alla prima sortita sono accesi e sinceri
+    const int n = static_cast<int>(v.fari().size());
+    for (int i = 0; i < n; ++i) CHECK(v.faro_in_guerra(i) == VoloProva::FaroInGuerra::acceso);
+    int spenti = 0, falsi = 0, nostri_cambiati = 0;
+    for (int sortita = 1; sortita <= 60; ++sortita) {
+        StatoTeatro s;
+        s.sortite = sortita;
+        v.imposta_stato(s);
+        for (int i = 0; i < n; ++i) {
+            const auto g = v.faro_in_guerra(i);
+            if (!v.fari()[static_cast<std::size_t>(i)].nemico) nostri_cambiati += g != VoloProva::FaroInGuerra::acceso;
+            spenti += g == VoloProva::FaroInGuerra::spento;
+            falsi += g == VoloProva::FaroInGuerra::falso;
+        }
+    }
+    CHECK(nostri_cambiati == 0);
+    CHECK(spenti > 0);
+    CHECK(falsi > 0);
+    CHECK(spenti > falsi);   // 40% e 20%
+    // un faro falso sposta l'ago di almeno 20°
+    for (int sortita = 1; sortita <= 60; ++sortita) {
+        StatoTeatro s;
+        s.sortite = sortita;
+        v.imposta_stato(s);
+        for (int i = 0; i < n; ++i)
+            if (v.faro_in_guerra(i) == VoloProva::FaroInGuerra::falso) {
+                const auto& f = v.fari()[static_cast<std::size_t>(i)];
+                v.imposta_partenza(50.5, 9.9, 3000.0, 90.0);
+                const auto r = v.ark_rilevamento(i, false);
+                if (!r) continue;
+                const auto& a = v.aereo().stato();
+                const double vero = std::atan2(a.x - f.x, a.y - f.y) * 180.0 / 3.14159265358979;
+                const double d = std::abs(std::remainder(*r - vero, 360.0));
+                CHECK(d >= 19.9);
+                CHECK(d <= 40.1);
+            }
+    }
+}
+
+TEST_CASE("Morse: i tratti, la pausa, e il tono solo sulla pagina radio col faro che si sente") {
+    CHECK(morse::tratti("S") == std::vector<int>{1, 1, 1, 1, 1, 3});
+    CHECK(morse::tratti("K") == std::vector<int>{3, 1, 1, 1, 3, 3});
+    CHECK(morse::tratti("DK").size() == 12);
+    CHECK(morse::tratti("").empty());
+    CHECK_FALSE(morse::suona("", 1.0));
+    const double p = morse::PUNTO_S;
+    CHECK(morse::suona("S", p * 0.5));
+    CHECK_FALSE(morse::suona("S", p * 1.5));
+    CHECK(morse::suona("S", p * 2.5));
+    CHECK_FALSE(morse::suona("S", p * 3.5));
+    CHECK(morse::suona("S", p * 4.5));
+    CHECK_FALSE(morse::suona("S", p * 5.5));
+    CHECK_FALSE(morse::suona("S", p * 6.0 + 1.0));   // nella pausa
+    double giro = morse::PAUSA_S;
+    for (const int q : morse::tratti("S")) giro += q * p;
+    CHECK(morse::suona("S", giro + p * 0.5));         // ricomincia
+    // in volo: spento senza pagina radio; acceso, a tratti, col faro in portata
+    VoloProva v(DATI);
+    v.imposta_partenza(51.3, 11.6, 5000.0, 90.0);
+    v.sintonizza_ark(614);
+    passi(v, 60);
+    CHECK_FALSE(v.tono_morse());
+    v.scegli_pagina(0, 1);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, 1.0 / 60.0);
+    ComandiBanco t;
+    t.mfd_tasto = 6;
+    v.passo(t, 1.0 / 60.0);
+    v.sintonizza_ark(614);
+    int acceso = 0, spento = 0;
+    for (int i = 0; i < 10 * 60; ++i) {
+        passi(v, 1);
+        (v.tono_morse() ? acceso : spento)++;
+    }
+    CHECK(acceso > 0);
+    CHECK(spento > acceso);
+    // una radio non ha Morse; un'altra frequenza neanche
+    v.sintonizza_ark(594);
+    for (int i = 0; i < 300; ++i) {
+        passi(v, 1);
+        CHECK_FALSE(v.tono_morse());
+    }
+    // l'ARK muto tace, e il tono non entra nell'impronta
+    v.sintonizza_ark(614);
+    v.avionica_prova().colpisci(Avionica::ark);
+    v.avionica_prova().colpisci(Avionica::ark);
+    passi(v, 2);
+    CHECK_FALSE(v.tono_morse());
 }

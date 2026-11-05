@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(prizrak VERSION 0.32.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
+project(prizrak VERSION 0.33.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
 
 # Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
 #   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
@@ -62,7 +62,7 @@ target_compile_definitions(scene PUBLIC PRIZRAK_VERSIONE="${PROJECT_VERSION}")
 
 if(PRIZRAK_FINESTRA)
   find_package(SDL3 3.2 REQUIRED CONFIG COMPONENTS SDL3-shared)
-  add_library(piattaforma STATIC piattaforma/src/finestra.cpp piattaforma/src/ingressi.cpp piattaforma/src/comandi.cpp)
+  add_library(piattaforma STATIC piattaforma/src/finestra.cpp piattaforma/src/audio.cpp piattaforma/src/ingressi.cpp piattaforma/src/comandi.cpp)
   target_include_directories(piattaforma PUBLIC piattaforma/include)
   target_include_directories(piattaforma SYSTEM PRIVATE terzi/tomlplusplus)   # data/comandi/comandi.toml
   target_compile_definitions(piattaforma PRIVATE "TOML_ASSERT=(void)sizeof")   # un file rovinato: errore, non assert

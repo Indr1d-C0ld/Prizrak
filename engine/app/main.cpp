@@ -37,6 +37,7 @@
 #include "banco_prova.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/orologio.hpp"
+#include "piattaforma/audio.hpp"
 #include "piattaforma/comandi.hpp"
 #include "piattaforma/finestra.hpp"
 #include "piattaforma/ingressi.hpp"
@@ -329,6 +330,7 @@ int main(int argc, char** argv) {
             scena = volo();
         }
         Orologio orologio(1.0 / 60.0);
+        Audio audio;   // il Morse dell'ARK: senza audio tace, e il resto va uguale
         Tela tela;
         double prima = Finestra::secondi(), fps = 0.0;
         int n_istantanea = 0;
@@ -349,6 +351,7 @@ int main(int argc, char** argv) {
             const int passi = orologio.avanza(dt);
             for (int i = 0; i < passi; ++i) scena->passo(ingressi.comandi_passo(), orologio.passo());
             scena->disegna(tela, orologio.alfa(), {ingressi.diagnostica(), fps});
+            audio.tono(scena->tono_morse(), 1020.0);
             if (ev.istantanea) {
                 std::filesystem::create_directories("istantanee");
                 const std::string f = "istantanee/scena_" + std::to_string(++n_istantanea) + ".bmp";

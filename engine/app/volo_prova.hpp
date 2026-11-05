@@ -191,7 +191,11 @@ public:
         double x = 0.0, y = 0.0, z = 0.0, portata_m = 0.0;
         int khz = 0, rsbn = 0;    // zero: non è quel genere di faro
         bool in_lista = false;
+        bool nemico = false;      // dall'altra parte: in guerra può tacere o mentire
     };
+    enum class FaroInGuerra { acceso, spento, falso };
+    FaroInGuerra faro_in_guerra(int faro) const;   // dalla seconda sortita in poi, deterministico
+    bool tono_morse() const override;              // sulla pagina radio, col faro sintonizzato che si sente
     const std::vector<Faro>& fari() const { return fari_; }
     void sintonizza_ark(int khz) { ark_khz_ = khz; }
     void sintonizza_rsbn(int canale) { rsbn_canale_ = canale; }
@@ -613,15 +617,17 @@ private:
     void fix_navigazione();
     // Le radio di navigazione (data/sensori/fari.toml): da dove viene il FIX, che cosa è sintonizzato, e il campo col cursore sulla pagina
     enum FonteFix { FIX_VISTA, FIX_RSBN, FIX_ARK, N_FONTI };
-    int fonte_fix_ = FIX_VISTA, ark_khz_ = 398, rsbn_canale_ = 17, radio_campo_ = 0;
+    int fonte_fix_ = FIX_VISTA, ark_khz_ = 614, rsbn_canale_ = 17, radio_campo_ = 0;
     int ark_min_khz_ = 150, ark_max_khz_ = 1300, rsbn_canali_ = 40;
+    double guerra_p_spento_ = 0.4, guerra_p_falso_ = 0.2, guerra_falso_min_ = 20.0, guerra_falso_max_ = 40.0;
+    double scarto_falso(int faro) const;
     bool nav_radio_ = false, avi_lancette_ = false;
     struct PrimoArk {
         int faro = -1;
         double ril = 0.0, x = 0.0, y = 0.0, t = 0.0;
     };
     std::optional<PrimoArk> ark_primo_;
-    bool faro_vivo(const Faro& f) const;
+    bool faro_vivo(int faro) const;
     void carica_fari(const std::string& dati);
     void pagina_radio();
     // per pixel della sagoma, la zona: 0 fuori, poi una per sistema

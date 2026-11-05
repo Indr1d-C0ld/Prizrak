@@ -198,6 +198,10 @@ void VoloProva::carica_fari(const std::string& dati) {
     rsbn_canali_ = t["rsbn_canali"].value_or(rsbn_canali_);
     const double lom_p = t["lom_portata_km"].value_or(150.0) * 1000.0, lmm_p = t["lmm_portata_km"].value_or(50.0) * 1000.0;
     const double lom_d = t["lom_distanza_m"].value_or(4000.0), lmm_d = t["lmm_distanza_m"].value_or(1000.0);
+    guerra_p_spento_ = t["guerra"]["p_spento"].value_or(guerra_p_spento_);
+    guerra_p_falso_ = t["guerra"]["p_falso"].value_or(guerra_p_falso_);
+    guerra_falso_min_ = t["guerra"]["falso_min_gradi"].value_or(guerra_falso_min_);
+    guerra_falso_max_ = t["guerra"]["falso_max_gradi"].value_or(guerra_falso_max_);
     const auto* lista = t["faro"].as_array();
     if (!lista) return;
     const auto& cat = luoghi_->tutti();
@@ -219,6 +223,14 @@ void VoloProva::carica_fari(const std::string& dati) {
             b.nome = (*q)["nome"].value_or(std::string{});
             terreno_.metri((*q)["lat"].value_or(0.0), (*q)["lon"].value_or(0.0), cx, cy);
         }
+        b.nemico = (*q)["fazione"].value_or(std::string{}) == "nato";
+        // un trasmettitore dove sta: una radio, o il faro di un aeroporto loro
+        if (const int khz = (*q)["khz"].value_or(0); khz > 0) {
+            Faro c = b;
+            c.x = cx, c.y = cy, c.z = terreno_.quota(cx, cy) + 20.0;
+            c.khz = khz, c.id = (*q)["id"].value_or(std::string{}), c.portata_m = (*q)["portata_km"].value_or(100.0) * 1000.0, c.in_lista = true;
+            fari_.push_back(std::move(c));
+        }
         // sull'asse della pista, prima della soglia: da dove si arriva volando con quella prua
         const double prua = (*q)["prua_pista"].value_or(0.0) * G;
         const auto sull_asse = [&](Faro q2, double d) {
@@ -238,7 +250,10 @@ void VoloProva::carica_fari(const std::string& dati) {
         }
         if (const int ch = (*q)["rsbn_canale"].value_or(0); ch > 0) {
             Faro c = b;
-            c.x = cx, c.y = cy, c.z = terreno_.quota(cx, cy) + 20.0;
+            // l'RSBN ha la sua posizione, se la fonte la dà
+            double rx = cx, ry = cy;
+            if ((*q)["rsbn_lat"].value_or(0.0) != 0.0) terreno_.metri((*q)["rsbn_lat"].value_or(0.0), (*q)["rsbn_lon"].value_or(0.0), rx, ry);
+            c.x = rx, c.y = ry, c.z = terreno_.quota(rx, ry) + 20.0;
             c.rsbn = ch, c.id = (*q)["rsbn_id"].value_or(std::string{}), c.in_lista = true;
             fari_.push_back(std::move(c));
         }
@@ -1296,7 +1311,7 @@ void VoloProva::azzera_interfaccia() {
     stat_avionica_ = avi_lancette_ = nav_radio_ = false;
     avi_scelto_ = radio_campo_ = 0;
     fonte_fix_ = FIX_VISTA;
-    ark_khz_ = 398;
+    ark_khz_ = 614;
     rsbn_canale_ = 17;
     ark_primo_.reset();
     vista_ = "frontale";

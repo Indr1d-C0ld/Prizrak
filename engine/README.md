@@ -177,9 +177,15 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### I fari degli altri e il Morse (nodo 33, 0.33.0)
+
+- **Fari loro** (`nemico`, `faro_in_guerra`, `scarto_falso`, `[guerra]` in `fari.toml`): tre radio e il radiofaro di Francoforte, quest'ultimo del 1958/59. Dalla seconda sortita tacciono o mentono, deterministico. STIMA.
+- **Morse** (`morse.hpp`, `tono_morse`): fuori dalla simulazione e dall'impronta. **`Audio`** (`piattaforma/audio.*`): il primo suono del gioco, un tono; senza dispositivo tace. Ascoltato dall'utente alla prova: le prove automatiche controllano solo i tempi.
+- **Fari riscontrati:** `mil-airfields.de` è parcheggiato (404 e pagina di Sedo): i dati si leggono dall'Internet Archive. Merseburg era sbagliato (398 e 810, un dato del «1970?»: ora 614 e 297), Köthen torna, gli RSBN sono sei. La scheda mostra i sei più vicini.
+
 ### I fari e le frequenze (nodo 32, 0.32.0)
 
-- **Fari** (`data/sensori/fari.toml`, `carica_fari`, `Faro`, dossier 02 §6.1.1): dalle pagine della Military Airfield Directory, lette dagli estratti di ricerca perché il sito non si è potuto aprire. Non del 1986: ogni voce ha il suo anno. Köthen e Dessau non ci sono: nessuna fonte. LOM e LMM sull'asse della pista.
+- **Fari** (`data/sensori/fari.toml`, `carica_fari`, `Faro`, dossier 02 §6.1.1): dalle pagine della Military Airfield Directory. Non del 1986: ogni voce ha il suo anno. Rivisti col nodo 33 sulle pagine vere. LOM e LMM sull'asse della pista.
 - **Sintonia** (`ark_khz_`, `rsbn_canale_`, `radio_campo_`, `faro_ark`, `faro_rsbn`): pagina NAV, RAD. Il FIX da ARK ha due tempi (`PrimoArk`).
 - **Correzione:** `azzera_interfaccia` non azzerava pagina AVI e radio dei nodi 29–31: un replay rigiocato poteva divergere.
 - **Non ancora:** fari NATO, Morse; provato solo con le prove automatiche.

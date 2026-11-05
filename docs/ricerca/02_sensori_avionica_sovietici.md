@@ -555,18 +555,16 @@ Verificato su due fonti indipendenti:
 
 #### 6.1.1 Fari del teatro di Fulda (aggiunto il 5/11/2026)
 
-Dalla Military Airfield Directory (mil-airfields.de), pagine degli aeroporti, lette solo dagli estratti della ricerca web: il sito non si è potuto aprire. Unità kHz dedotta **[B]**. Nessun dato è del 1986. Da riscontrare sulle pagine appena possibile.
+Military Airfield Directory, copie dell'Internet Archive (web.archive.org): il dominio mil-airfields.de è parcheggiato. Tabelle complete in `data/sensori/fari.toml`.
 
-| Aeroporto | LOM | LMM | RSBN | Anno | Pagina |
-|---|---|---|---|---|---|
-| Merseburg | 398 «DK», 4200 m | 810 «D», 1030 m | n.d. | 1970? | `germany/merseburg-airfield.html` |
-| Zerbst | 708 «KJ», 3890 m (pista 25) | 345 «K», 1270 m | canale 17; PRMG 20 | anni 1970 | `germany/zerbst-air-base.html` |
-| Allstedt | 365 «LU» | 740 «L» | n.d. | 1990 | `de/allstedt.htm` |
-| Cochstedt | 950 «S» | 470 «SL» | n.d. | anni 1970 | `de/cochstedt.htm` |
-| Weimar-Nohra | 860 «ZQ» (24) | n.d. | n.d. | anni 1980–primi 1990 | `germany/nohra-weimar-airfield.html` |
-| Falkenberg | n.d. | n.d. | canale 34 «BL», N51°33′00″ E13°13′27″ | anni 1980? | `de/falkenberg-airfield.htm` |
+- **NDB della RDT, anni 1980** `[MAD-NDB80]`, `de-rpt/ddr-funkfeuer-ndb-nva-interflug.htm`, «Frequenz: Sendefrequenz in kHz» **[M]**: Merseburg 614 DK/LE, 297 D/L; Köthen 350 RZ, 718 R; Zerbst 708 KJ/ZB, 345 K; Altenburg 215 PN, 441 P; Falkenberg 462 BL/SE, 938 B/S; Erfurt 410 RF, 330 R/F; Lipsia 357 MA, 425 M/S; radiofari di rotta Machern 335, Reinsdorf 436, Karl-Marx-Stadt 380. E tutto il resto della RDT.
+- **RSBN della RDT, anni 1980** `[MAD-RSBN]`, `de-rpt/ddr-funkfeuer-rsbn-de.htm` **[M]**: Altenburg 7, Briest 36 (anche 9), Damgarten 32 (33), Dresda 39, Drewitz 13, Falkenberg 34, Holzdorf 9 (33), Laage 40 (1), Marxwalde 31, Merseburg 23, Peenemünde 16, Preschen 33, Wittstock 22, Zerbst 17, con coordinate.
+- **Pagine delle basi:** Allstedt 365 LU/BZ, 740 L/B (1990); Cochstedt 950 S, 470 SL e Nohra 860 ZQ (senza anno); Köthen 350 «RC», 718 R: la sigla non coincide con l'elenco **[B]**. Merseburg ha anche un dato vecchio, «1970?»: 398 DK, 810 D.
 
-**Non trovati:** Köthen, Dessau; banda dell'ARK-19 (150–1300 kHz è un dato dell'ARK-9, da un forum **[B]**). RSBN: canale fino a 40 in alcune versioni, azimut a circa 0,2°, portata 80–400 km (dewiki.de/Lexikon/RSBN **[B]**); RSBN-2N, 40 canali, 905,1–932,4 MHz (armedconflicts.com/topic/view/81506 **[M]**).
+**Non trovati:** Dessau; banda dell'ARK-19 (150–1300 kHz è un dato dell'ARK-9, da un forum **[B]**). RSBN: canale fino a 40 in alcune versioni, azimut a circa 0,2°, portata 80–400 km (dewiki.de/Lexikon/RSBN **[B]**); RSBN-2N, 40 canali, 905,1–932,4 MHz (armedconflicts.com/topic/view/81506 **[M]**).
+
+**Dalla parte della RFT.** Radiodiffusione, da Wikipedia: Weiskirchen 594 kHz, 400 kW fino al 1994, N50°3′19.7″ E8°51′44.9″ (voce con fonti insufficienti) `[en.wikipedia.org/wiki/Weiskirchen_transmitter]`; Hoher Meißner 594 kHz, rete a frequenza unica, palo principale N51°12′34″ E9°50′45″ `[en.wikipedia.org/wiki/Hoher_Meissner_transmitter]`; Dillberg 801 kHz dal 1978, N49°19′27″ E11°22′56″ `[en.wikipedia.org/wiki/Dillberg_transmitter]`. Radiofari del 1958/59 `[MAD-RFT58]`, `radio-beacons/de-germany/radio-beacons-west-germany-1958.html` **[M]**: Francoforte 297 DLF, Metro 289 DHN, Modau 310 DLP, Norimberga 415 DIL, Würzburg 377 DIK, Giebelstadt 325 GB, Ramstein 362 RL. Niente di trovato sui fari RFT del 1986, né su chi li avrebbe spenti in guerra.
+
 
 - **Navigazione del Su-24.** Rotta programmata e volo automatico a bassa quota con il SAU-6 **[A]** `[AW-SU24]`.
 - **Portata RSBN.** Linea di vista dal faro: dipende dalla quota. Valori numerici non trovati **[B]**.

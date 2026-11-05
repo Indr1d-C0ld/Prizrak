@@ -104,6 +104,7 @@ public:
     virtual void puntatore(const Puntatore&) {}
     // dove il destro tenuto trascina una carta invece di muovere la torretta, {0,0,0,0} se da nessuna parte
     virtual Rettangolo area_carta() const { return {}; }
+    virtual bool tono_morse() const { return false; }   // il Morse in cuffia: solo per l'audio, fuori dalla simulazione
 };
 
 }  // namespace prizrak

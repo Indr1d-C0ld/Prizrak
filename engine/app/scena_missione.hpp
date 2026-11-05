@@ -38,6 +38,7 @@ public:
     bool ingrandita() const override;   // nel replay Esc torna al debriefing; riprendendo il volo, come in volo
     void puntatore(const Puntatore& p) override;
     Rettangolo area_carta() const override;
+    bool tono_morse() const override { return fase_ == Fase::volo && volo_->tono_morse(); }
 
     Fase fase() const { return fase_; }
     VoloProva& volo() { return *volo_; }

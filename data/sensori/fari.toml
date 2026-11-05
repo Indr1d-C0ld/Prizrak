@@ -1,26 +1,43 @@
-# I radiofari e gli RSBN nostri nel teatro (nodo 32). Fonte: Military Airfield Directory, www.mil-airfields.de, pagine degli aeroporti, lette dagli estratti della ricerca web: il sito non si è potuto aprire
-# direttamente, e l'unità kHz è dedotta dai valori. I dati NON sono del 1986: sono degli anni di ogni voce, e sono i più vicini trovati. Per Köthen e Dessau non si è trovato niente: non sono fari.
+# I radiofari e gli RSBN del teatro (nodi 32 e 33). Fonte: Military Airfield Directory, letta dall'Internet Archive (web.archive.org): il dominio mil-airfields.de oggi è parcheggiato.
+# - RDT, anni 1980: «Ungerichtete Funkfeuer (NDB) in der DDR in den 1980er Jahren» e «RSBN-Funkfeuer in der DDR», de-rpt/ddr-funkfeuer-ndb-nva-interflug.htm e ddr-funkfeuer-rsbn-de.htm. Frequenze in kHz, come dice la pagina.
+# - RFT: «Aeronautical radio beacons West Germany 1958/59», radio-beacons/de-germany/radio-beacons-west-germany-1958.html: 28 anni prima. Del 1986 non si è trovato niente.
 # LOM e LMM stanno sull'asse della pista prima della soglia, alla distanza data; dove non è data, STIMA. Le portate sono STIMA [B]: il dossier 02 §6.1 dà 200–300 km solo per un faro da 500 W.
-# Un faro tace se cade la torre del suo aeroporto.
+# Un faro con «luogo» tace se cade la torre del suo aeroporto. Dessau non è nell'elenco degli anni 1980: niente faro.
 
 lom_portata_km = 150.0
 lmm_portata_km = 50.0
 lom_distanza_m = 4000.0    # dove la fonte non la dà, STIMA
 lmm_distanza_m = 1000.0
-ark_min_khz = 150          # banda ARK-9, da un forum [B]; dell'ARK-19 non si è trovata
+ark_min_khz = 150          # banda ARK-9, da un forum [B]; dell'ARK-19 non si è trovata. L'elenco va da 168 a 1247 kHz
 ark_max_khz = 1300
-rsbn_canali = 40           # RSBN-2N: 40 canali [M]; dewiki.de/Lexikon/RSBN: «fino al 40 in alcune versioni»
+rsbn_canali = 40           # RSBN-2N: 40 canali [M]; l'elenco degli anni 1980 arriva a 40
 
 [[faro]]
 luogo = "Merseburg"
 prua_pista = 260.0
-lom_khz = 398
+lom_khz = 614
 lom_id = "DK"
 lom_m = 4200.0
-lmm_khz = 810
+lmm_khz = 297
 lmm_id = "D"
 lmm_m = 1030.0
-anno = "1970?"
+rsbn_canale = 23
+rsbn_id = "DK"
+rsbn_lat = 51.3631
+rsbn_lon = 11.9617
+anno = "anni 1980"
+conf = "M"
+
+[[faro]]
+luogo = "Köthen"
+prua_pista = 270.0
+lom_khz = 350
+lom_id = "RZ"
+lom_m = 4080.0
+lmm_khz = 718
+lmm_id = "R"
+lmm_m = 1150.0
+anno = "anni 1980"
 conf = "M"
 
 [[faro]]
@@ -33,7 +50,10 @@ lmm_khz = 345
 lmm_id = "K"
 lmm_m = 1270.0
 rsbn_canale = 17
-anno = "anni 1970"
+rsbn_id = "KJ"
+rsbn_lat = 52.0019
+rsbn_lon = 12.1467
+anno = "anni 1980"
 conf = "M"
 
 [[faro]]
@@ -53,7 +73,7 @@ lom_khz = 950
 lom_id = "S"
 lmm_khz = 470
 lmm_id = "SL"
-anno = "anni 1970"
+anno = "senza anno"
 conf = "B"
 
 [[faro]]
@@ -61,15 +81,224 @@ luogo = "Nohra"
 prua_pista = 240.0
 lom_khz = 860
 lom_id = "ZQ"
-anno = "anni 1980 e primi 1990"
+anno = "senza anno"
+conf = "B"
+
+[[faro]]
+luogo = "Erfurt-Bindersleben"
+prua_pista = 280.0
+lom_khz = 410
+lom_id = "RF"
+lom_m = 7388.0
+lmm_khz = 330
+lmm_id = "R"
+lmm_m = 1017.0
+anno = "anni 1980"
 conf = "M"
 
-# fuori dal catalogo e dal teatro: l'RSBN di Alt Lönnewitz, a sud-est
+[[faro]]
+luogo = "Lipsia-Schkeuditz"
+prua_pista = 280.0
+lom_khz = 357
+lom_id = "MA"
+lom_m = 7140.0
+lmm_khz = 425
+lmm_id = "M"
+lmm_m = 1125.0
+anno = "anni 1980"
+conf = "M"
+
+# fuori dal catalogo: stanno dove dice la fonte
+
+[[faro]]
+nome = "Altenburg"
+lat = 50.9831
+lon = 12.5064
+khz = 215
+id = "PN"
+portata_km = 150.0
+rsbn_canale = 7
+rsbn_id = "PN"
+anno = "anni 1980"
+conf = "M"
+
 [[faro]]
 nome = "Falkenberg"
 lat = 51.55
 lon = 13.2242
+khz = 462
+id = "BL"
+portata_km = 150.0
 rsbn_canale = 34
 rsbn_id = "BL"
-anno = "anni 1980?"
+anno = "anni 1980"
+conf = "M"
+
+[[faro]]
+nome = "Holzdorf"
+lat = 51.7653
+lon = 13.1675
+rsbn_canale = 9
+rsbn_id = "HX"
+anno = "anni 1980"
+conf = "M"
+
+[[faro]]
+nome = "Briest"
+lat = 52.4364
+lon = 12.4603
+rsbn_canale = 36
+rsbn_id = "UT"
+anno = "anni 1980"
+conf = "M"
+
+# i radiofari di rotta: la portata è STIMA
+
+[[faro]]
+nome = "Machern"
+lat = 51.3625
+lon = 12.6522
+khz = 335
+id = "MRN"
+portata_km = 200.0
+anno = "anni 1980"
+conf = "M"
+
+[[faro]]
+nome = "Reinsdorf"
+lat = 51.9108
+lon = 12.5942
+khz = 436
+id = "RSF"
+portata_km = 200.0
+anno = "anni 1980"
+conf = "M"
+
+[[faro]]
+nome = "Karl-Marx-Stadt"
+lat = 50.8144
+lon = 12.8906
+khz = 380
+id = "KMS"
+portata_km = 200.0
+anno = "anni 1980"
+conf = "M"
+
+# I fari degli altri (nodo 33). Un ARK punta qualunque trasmettitore a onde lunghe e medie, anche una radio. Sono loro, e in guerra possono spegnerli o falsarli: stime in fondo.
+# Radiodiffusione: Wikipedia, voci sui trasmettitori. Weiskirchen e Hoher Meißner stanno in rete a frequenza unica: sullo stesso 594 kHz l'ago va al più vicino, una semplificazione. Portata STIMA.
+
+[[faro]]
+nome = "Weiskirchen"
+lat = 50.0555
+lon = 8.8625
+khz = 594
+portata_km = 400.0
+fazione = "nato"
+anno = "1967-1994, 400 kW"
+conf = "A"
+
+[[faro]]
+nome = "Hoher Meissner"
+lat = 51.2094
+lon = 9.845
+khz = 594
+portata_km = 300.0
+fazione = "nato"
+anno = "dal 1952"
+conf = "M"
+
+[[faro]]
+nome = "Dillberg"
+lat = 49.3242
+lon = 11.3822
+khz = 801
+portata_km = 300.0
+fazione = "nato"
+anno = "801 kHz dal 1978"
+conf = "M"
+
+# i radiofari della RFT e degli americani, del 1958/59: frequenza e sigla vere, ma di 28 anni prima
+
+[[faro]]
+nome = "Francoforte"
+lat = 50.0692
+lon = 8.6906
+khz = 297
+id = "DLF"
+portata_km = 100.0
+fazione = "nato"
+anno = "1958/59"
 conf = "B"
+
+[[faro]]
+nome = "Metro"
+lat = 50.28
+lon = 8.8531
+khz = 289
+id = "DHN"
+portata_km = 100.0
+fazione = "nato"
+anno = "1958/59"
+conf = "B"
+
+[[faro]]
+nome = "Modau"
+lat = 49.7906
+lon = 8.7408
+khz = 310
+id = "DLP"
+portata_km = 100.0
+fazione = "nato"
+anno = "1958/59"
+conf = "B"
+
+[[faro]]
+nome = "Norimberga"
+lat = 49.4814
+lon = 11.2533
+khz = 415
+id = "DIL"
+portata_km = 100.0
+fazione = "nato"
+anno = "1958/59"
+conf = "B"
+
+[[faro]]
+nome = "Wuerzburg"
+lat = 49.7331
+lon = 9.9547
+khz = 377
+id = "DIK"
+portata_km = 100.0
+fazione = "nato"
+anno = "1958/59"
+conf = "B"
+
+[[faro]]
+nome = "Giebelstadt"
+lat = 49.65
+lon = 9.9667
+khz = 325
+id = "GB"
+portata_km = 60.0
+fazione = "nato"
+anno = "1958/59, 50 W, posizione approssimata"
+conf = "B"
+
+[[faro]]
+nome = "Ramstein"
+lat = 49.4431
+lon = 7.7317
+khz = 362
+id = "RL"
+portata_km = 100.0
+fazione = "nato"
+anno = "1958/59"
+conf = "B"
+
+# Che fine fanno in guerra, sortita per sortita dalla seconda in poi. Nessuna fonte su quel che avrebbe fatto la RFT nel 1986: STIMA [B]. Il falso è un ripetitore che sposta l'ago (meaconing, tecnica nota dalla II guerra mondiale)
+[guerra]
+p_spento = 0.4
+p_falso = 0.2
+falso_min_gradi = 20.0
+falso_max_gradi = 40.0

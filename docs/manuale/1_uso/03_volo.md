@@ -224,21 +224,45 @@ Una correzione oltre i 10 km viene rifiutata (stima). FIX corregge la posizione,
 
 **Le radio di navigazione.** *Nodi 31 e 32, versione 0.32.0.* Il tasto **RAD** sulla pagina NAV apre le radio, che non chiedono niente all'inerziale: puoi confrontarle con la carta per capire se ti sta mentendo. **CAM** sposta il cursore fra la fonte del FIX, le tre cifre dei kHz dell'ARK e il canale dell'RSBN; **+** e **−** cambiano il campo. Sotto c'è la scheda dei fari, come quella che il pilota si porterebbe dietro: i radiofari e, col cursore sul canale, gli RSBN.
 
-**I fari** vengono dalle pagine degli aeroporti della Military Airfield Directory, e non sono del 1986: sono i dati più vicini che ho trovato.
+**I fari** vengono dalla Military Airfield Directory, letta dall'Internet Archive, perché il sito originale oggi non c'è più. Sul nostro lato i dati sono **degli anni 1980**, con le frequenze in kHz come dice la fonte. Le basi sovietiche non pubblicavano niente: è quel che ne è rimasto, e non sappiamo di quale anno preciso.
 
-| Faro | ARK, LOM | ARK, LMM | RSBN | Anno dei dati |
-|---|---|---|---|---|
-| Merseburg | 398 kHz, DK | 810 kHz, D | | 1970? |
-| Zerbst | 708 kHz, KJ | 345 kHz, K | canale 17 | anni 1970 |
-| Allstedt | 365 kHz, LU | 740 kHz, L | | 1990 |
-| Cochstedt | 950 kHz, S | 470 kHz, SL | | anni 1970 |
-| Nohra | 860 kHz, ZQ | | | anni 1980 e primi 1990 |
-| Falkenberg | | | canale 34, BL | anni 1980? |
+| Faro | ARK, LOM | ARK, LMM | RSBN |
+|---|---|---|---|
+| Merseburg | 614 kHz, DK | 297 kHz, D | canale 23 |
+| Köthen | 350 kHz, RZ | 718 kHz, R | |
+| Zerbst | 708 kHz, KJ | 345 kHz, K | canale 17 |
+| Altenburg | 215 kHz, PN | | canale 7 |
+| Falkenberg | 462 kHz, BL | | canale 34 |
+| Erfurt | 410 kHz, RF | 330 kHz, R | |
+| Lipsia-Schkeuditz | 357 kHz, MA | 425 kHz, M | |
+| Allstedt *(1990)* | 365 kHz, LU | 740 kHz, L | |
+| Cochstedt *(senza anno)* | 950 kHz, S | 470 kHz, SL | |
+| Nohra *(senza anno)* | 860 kHz, ZQ | | |
+| Holzdorf, Briest | | | canali 9 e 36 |
+| Radiofari di rotta | Machern 335 MRN, Reinsdorf 436 RSF, Karl-Marx-Stadt 380 KMS | | |
 
-Non ho potuto aprire il sito, ma solo leggere gli estratti della ricerca, e l'unità kHz è dedotta dai valori. Per **Köthen e Dessau** non ho trovato niente, quindi non sono fari: meglio una lista corta che frequenze inventate. Gli RSBN con la fonte sono solo due: di altre basi non so il canale. La scheda elenca i LOM e gli RSBN; i LMM si sintonizzano lo stesso. Se cade la torre di controllo di una base, il suo faro tace.
+Dessau non è nell'elenco: niente faro. Una sigla è incerta: di Köthen la pagina della base dice RC, l'elenco degli anni 1980 RZ, e ho tenuto l'elenco. La scheda mostra i **sei più vicini**; i LMM non ci sono, ma si sintonizzano lo stesso. Se cade la torre di controllo di una base, il suo faro tace.
 
 - **ARK-19:** è passivo. Sente anche dietro i monti, con un errore di 1,5–2° (dossier 02 §6.1). Sintonizzato sul faro, ne mostra l'identificativo e l'ago. I LOM si sentono fino a 150 km, i LMM fino a 50: portate stimate, perché il dato vero vale per un faro da 500 W. Il FIX da ARK vuole **due pressioni**: un rilevamento, poi risintonizzi su un altro faro e premi di nuovo, entro 5 minuti. Il primo si riporta col tratto fatto intanto, e i due devono incrociarsi di almeno 30°. A 100 km l'errore è di qualche chilometro.
 - **RSBN:** dà azimut e distanza, con errori piccoli (circa 0,2° di fonte, 200 m stimati), su 40 canali. Vuole la linea di vista fino a 350 km: da ovest, bassi, non si vede niente. E **trasmette**: finché è la fonte scelta, chi ascolta può sentirti.
+
+**I fari degli altri.** *Nodo 33, versione 0.33.0.* Un ARK punta qualunque trasmettitore a onde lunghe e medie, anche una radio. L'ultimo campo di **CAM** mostra la loro scheda:
+
+| Faro | Frequenza | Dato |
+|---|---|---|
+| Weiskirchen, radio | 594 kHz | 400 kW fino al 1994 (Wikipedia, voce con fonti insufficienti) |
+| Hoher Meißner, radio | 594 kHz | dal 1952, in rete a frequenza unica con Weiskirchen |
+| Dillberg, radio | 801 kHz | da questa frequenza dal 1978 |
+| Francoforte | 297 kHz, DLF | radiofaro, **1958/59** |
+| Metro, Modau | 289 kHz DHN, 310 kHz DLP | radiofari di Francoforte, **1958/59** |
+| Norimberga, Würzburg | 415 kHz DIL, 377 kHz DIK | radiofari, **1958/59** |
+| Giebelstadt, Ramstein | 325 kHz GB, 362 kHz RL | radiofari americani, **1958/59** |
+
+Per la RFT del 1986 non ho trovato elenchi: i radiofari sono di 28 anni prima, quindi le sigle sono vere ma potrebbero non essere più quelle. Sullo stesso 594 kHz l'ago va al trasmettitore più vicino: è una semplificazione, perché nella realtà due trasmettitori sulla stessa frequenza confonderebbero l'ago. Le portate sono stime. Una radio non ha Morse: la scheda la segna RAD.
+
+**In guerra tacciono o mentono.** Alla prima sortita sono tutti accesi e sinceri. Dalla seconda, sortita per sortita, ognuno ha il 40% di probabilità di tacere e il 20% di **mentire**: un ripetitore sposta l'ago di 20–40°, e dalla cabina non lo si vede. Un FIX da ARK su un faro falso sbaglia di molto: se vuoi fidarti, confronta due fari. Le probabilità sono stime: non ho trovato che cosa avrebbe fatto la RFT nel 1986.
+
+**Il Morse.** *Nodo 33.* Con la pagina radio aperta, il faro sintonizzato si sente in cuffia: il suo identificativo in Morse, a circa 7 parole al minuto, su un tono di 1020 Hz, con 3 secondi di pausa (stime: la norma ICAO non l'ho potuta riscontrare). Una spia sulla riga dell'ARK lo segue, per chi gioca senza audio. Lo confronti con la scheda: sai se hai il faro giusto, ma un faro falso ripete lo stesso identificativo. Gli identificativi sovietici sarebbero in Morse cirillico: qui sono le lettere latine della fonte.
 
 **Il Doppler.** *Nodo 31.* Aiuta l'inerziale, e di serie è acceso. Emette, debole e verso il basso, e chi ascolta può sentirlo (dossier 02 §3.7). Spegnerlo ha un costo: un inerziale sano deriva di 30 m al minuto, uno a tratti di 180 invece di 60. Con l'inerziale fuori uso, Doppler e bussola tengono la navigazione a stima, ma l'errore cresce di 300 m al minuto. Potenze e derive sono stime.
 
@@ -262,7 +286,7 @@ Il volo non cambia: cambia solo quel che leggi. Tutti i tempi sono stime.
 
 **Dopo il volo.** Dalla scheda degli ordini, una macchina con un apparato colpito resta in officina 12 ore (§12.1.2).
 
-**Che cosa non c'è.** Dati dei fari del 1986 proprio, e fari di Köthen e Dessau; i fari della NATO, che in guerra si possono spegnere o falsare; il Morse da ascoltare; nessun apparato emette di più o di meno quando è a tratti.
+**Che cosa non c'è.** Fari della RFT del 1986 proprio; l'anno preciso di quelli della RDT; il suono delle radio, che qui tacciono; nessun apparato emette di più o di meno quando è a tratti.
 
 | Sistema | Che cosa succede | Che cosa fate |
 |---|---|---|

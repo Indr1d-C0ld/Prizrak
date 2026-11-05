@@ -9,6 +9,8 @@
 #include "testo.hpp"
 #include "volo_prova.hpp"
 
+#include "morse.hpp"
+
 namespace prizrak {
 
 namespace {
@@ -110,7 +112,28 @@ void VoloProva::scorri_lista(int verso) {
     bersaglio_scelto_ = v[static_cast<std::size_t>(k)];
 }
 
-bool VoloProva::faro_vivo(const Faro& f) const {
+VoloProva::FaroInGuerra VoloProva::faro_in_guerra(int faro) const {
+    // la prima sortita li trova accesi. Poi, a ogni sortita, ognuno a modo suo
+    const Faro& f = fari_[static_cast<std::size_t>(faro)];
+    if (!f.nemico || stato_.sortite == 0) return FaroInGuerra::acceso;
+    std::uint64_t h = (static_cast<std::uint64_t>(stato_.sortite) * 0x9E3779B97F4A7C15ull) ^ ((static_cast<std::uint64_t>(faro) + 1) * 0xC2B2AE3D27D4EB4Full);
+    h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+    h ^= h >> 27;
+    const double u = static_cast<double>(h & 0xFFFFFF) / 16777215.0;
+    return u < guerra_p_spento_ ? FaroInGuerra::spento : u < guerra_p_spento_ + guerra_p_falso_ ? FaroInGuerra::falso : FaroInGuerra::acceso;
+}
+
+double VoloProva::scarto_falso(int faro) const {
+    if (faro_in_guerra(faro) != FaroInGuerra::falso) return 0.0;
+    std::uint64_t h = (static_cast<std::uint64_t>(stato_.sortite) * 0xC2B2AE3D27D4EB4Full) ^ ((static_cast<std::uint64_t>(faro) + 7) * 0x9E3779B97F4A7C15ull);
+    h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+    const double u = static_cast<double>((h >> 8) & 0xFFFF) / 65535.0;
+    return ((h & 1u) ? 1.0 : -1.0) * (guerra_falso_min_ + (guerra_falso_max_ - guerra_falso_min_) * u);
+}
+
+bool VoloProva::faro_vivo(int faro) const {
+    if (faro_in_guerra(faro) == FaroInGuerra::spento) return false;
+    const Faro& f = fari_[static_cast<std::size_t>(faro)];
     if (f.luogo < 0) return true;
     const auto& pr = luoghi_->proprieta();
     for (std::size_t k = 0; k < luoghi_vivi_.size(); ++k)
@@ -119,15 +142,29 @@ bool VoloProva::faro_vivo(const Faro& f) const {
 }
 
 int VoloProva::faro_ark() const {
-    for (int i = 0; i < static_cast<int>(fari_.size()); ++i)
-        if (fari_[static_cast<std::size_t>(i)].khz == ark_khz_ && faro_vivo(fari_[static_cast<std::size_t>(i)])) return i;
-    return -1;
+    // su una frequenza sola possono stare più trasmettitori: risponde il più vicino
+    const auto& s = aereo_.stato();
+    int chi = -1;
+    double meglio = 1e18;
+    for (int i = 0; i < static_cast<int>(fari_.size()); ++i) {
+        const Faro& f = fari_[static_cast<std::size_t>(i)];
+        if (f.khz != ark_khz_ || !faro_vivo(i)) continue;
+        const double d = std::hypot(f.x - s.x, f.y - s.y);
+        if (d < meglio) meglio = d, chi = i;
+    }
+    return chi;
 }
 
 int VoloProva::faro_rsbn() const {
     for (int i = 0; i < static_cast<int>(fari_.size()); ++i)
-        if (fari_[static_cast<std::size_t>(i)].rsbn == rsbn_canale_ && faro_vivo(fari_[static_cast<std::size_t>(i)])) return i;
+        if (fari_[static_cast<std::size_t>(i)].rsbn == rsbn_canale_ && faro_vivo(i)) return i;
     return -1;
+}
+
+bool VoloProva::tono_morse() const {
+    if (!nav_radio_ || pagina_[0] != NAV || !avionica_.funziona(Avionica::mfd_sinistro)) return false;
+    const int f = faro_ark();
+    return ark_rilevamento(f, false) && morse::suona(fari_[static_cast<std::size_t>(f)].id, static_cast<double>(passi_) / 60.0);
 }
 
 bool VoloProva::rsbn_riceve(int faro) const {
@@ -145,6 +182,7 @@ std::optional<double> VoloProva::ark_rilevamento(int faro, bool con_errore) cons
     if (std::hypot(f.x - s.x, f.y - s.y) > f.portata_m) return std::nullopt;
     // dal faro verso l'aereo: così il FIX taglia due rette con la stessa formula. Sull'ago si legge il contrario
     double r = std::atan2(s.x - f.x, s.y - f.y) / G;
+    r += scarto_falso(faro);   // il ripetitore sposta l'ago, e dal pilota non si vede
     if (con_errore) r += avionica_.dati().ark_errore_gradi * std::sin(static_cast<double>(passi_) / 600.0 + faro);
     return std::fmod(r + 360.0, 360.0);
 }
