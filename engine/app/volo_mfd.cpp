@@ -20,7 +20,7 @@ namespace {
 
 constexpr double G = std::numbers::pi / 180.0;
 constexpr int PAGINE = 5;   // quelle dell'MFD sinistro
-constexpr int PAGINE_D = 5;  // dell'MFD destro
+constexpr int PAGINE_D = 5;  // dell'MFD destro che PAG fa girare; alla lista dei bersagli si arriva dal tasto BER
 
 // il nome corto d'un radar per le righe della pagina RCS: «AN/MPQ-57 HPI» → «HPI», «AN/TPS-43E» → «TPS-43E»
 std::string sigla_radar(const std::string& nome) {
@@ -168,18 +168,27 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         return;
     }
     if (tasto == 9) {   // PAG, in ogni pagina
-        pagina_[1] = (pagina_[1] + 1) % PAGINE_D;
+        pagina_[1] = pagina_[1] == BERS ? TV : (pagina_[1] + 1) % PAGINE_D;
         return;
     }
     switch (pagina_[1]) {
         case TV:
             if (tasto == 1) c.campo_ciclo = true;
             if (tasto == 2) c.asservire = true;
+            if (tasto == 6) pagina_[1] = BERS;
             if (tasto == 7) c.aggancio = true;
             if (tasto == 3) c.laser = true;
             if (tasto == 4) pagina_[1] = ARMA;
             if (tasto == 5) pagina_[1] = REG;
             if (tasto == 8) pagina_[1] = STAT;
+            break;
+        case BERS:
+            if (tasto == 0) cambia_filtro();
+            if (tasto == 1) scorri_lista(-1);
+            if (tasto == 2) scorri_lista(1);
+            if (tasto == 3) asservi_a_scelto();
+            if (tasto == 4) pagina_[1] = TV;
+            if (tasto == 5) bersaglio_scelto_ = -1;
             break;
         case STAT:
             if (tasto == 0 || tasto == 1) sistemi_.interruttore_motore(tasto, aereo_);
@@ -414,6 +423,13 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 4) cosa = "CHIUDE I SERBATOI CHE PERDONO: SMETTONO, E QUEL CHE RESTA DENTRO NON SI USA PIÙ";
                 else if (tasto == 5) cosa = "TORNA ALLA PAGINA TV";
                 break;
+            case BERS:
+                if (tasto == 0) cosa = "IL TIPO: TUTTI, SAM, RADAR, BASI, AEROPORTI, CENTRALI";
+                else if (tasto == 1 || tasto == 2) cosa = "SCORRE LA LISTA, DAL PIÙ VICINO";
+                else if (tasto == 3) cosa = "ASSERVE LA TORRETTA A DOVE LA LISTA DICE CHE STA: CON ERRORE, VA CORRETTA A VISTA E AGGANCIATA";
+                else if (tasto == 4) cosa = "TORNA ALLA PAGINA TV";
+                else if (tasto == 5) cosa = "NESSUN BERSAGLIO SCELTO";
+                break;
             case REG:
                 if (tasto == 0) cosa = "FA PARTIRE O FERMA IL NASTRO DA 20 MINUTI";
                 else if (tasto == 1) cosa = "METTE UN SEGNO SUL NASTRO";
@@ -426,8 +442,8 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 3) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
                 else if (tasto == 4) cosa = "VA ALLA PAGINA ARMA";
                 else if (tasto == 5) cosa = "VA ALLA PAGINA DEL REGISTRATORE";
-                else if (tasto == 6) futuro("IL CONTRASTO");
-                else if (tasto == 7) futuro("L'INSEGUIMENTO DEL BERSAGLIO");
+                else if (tasto == 6) cosa = "LA LISTA DEI BERSAGLI CARICATA PRIMA DEL VOLO";
+                else if (tasto == 7) cosa = punto_ ? "SGANCIA: LA TORRETTA RESTA FERMA DOV'È" : "AGGANCIA IL PUNTO DEL TERRENO CHE GUARDA; ANCHE F4 O IL 5 DEL TASTIERINO";
                 else if (tasto == 8) cosa = "VA ALLA PAGINA DELLO STATO DEL MEZZO: DANNI, MOTORI, IDRAULICA, CARBURANTE";
                 break;
         }
@@ -572,6 +588,14 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[5] = {"TV", 1, ""};
             e[6] = stat_sagoma_ ? EtichettaMfd{"ELE", 1, "ELENCO"} : EtichettaMfd{"SAG", 1, "SAGOMA"};
             break;
+        case BERS:
+            e[0] = {"FIL", 1, "FILTRO"};
+            e[1] = {"SU", 1, ""};
+            e[2] = {"GIU", 1, ""};
+            e[3] = {"VAI", bersaglio_scelto_ >= 0 ? 1 : 0, "ASSERVE"};
+            e[4] = {"TV", 1, ""};
+            e[5] = {"ANN", bersaglio_scelto_ >= 0 ? 1 : 0, "ANNULLA"};
+            break;
         case REG:
             e[0] = {"REG", nastro_acceso_ ? 2 : 1, ""};
             e[1] = {"SEGN", nastro_acceso_ ? 1 : 0, "SEGNA"};
@@ -584,7 +608,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[3] = {"LAS", laser_ ? 2 : 1, "LASER"};
             e[4] = {"ARMI", 1, ""};
             e[5] = {"REG", 1, ""};
-            e[6] = {"CON", 0, "CONTR"};
+            e[6] = {"BER", bersaglio_scelto_ >= 0 ? 2 : 1, "BERSAGLI"};
             e[7] = {"INS", punto_ ? 2 : 1, "INSEGUIMENTO"};
             e[8] = {"STAT", sistemi_.attenzione(aereo_) ? 2 : 1, "STATO"};
             break;
@@ -1191,6 +1215,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         if (pagina_[1] == ARMA) pagina_arma();
         else if (pagina_[1] == LASER) pagina_laser();
         else if (pagina_[1] == REG) pagina_reg();
+        else if (pagina_[1] == BERS) pagina_bersagli();
         else if (stat_sagoma_) pagina_danni();
         else pagina_stato(a);
     }

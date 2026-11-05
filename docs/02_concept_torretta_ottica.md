@@ -63,6 +63,7 @@ apparato delicato. L'Ekran li annuncia; il debriefing li registra.
 
 ```
 SPENTA → RISCALDAMENTO (TV 20 s, BL 30 s, IR 5 min di raffreddamento) → PRONTA RIENTRATA ⇄ FUORI
+(Nel motore, dal nodo 20: LIBERA, ASSERV dalla lista dei bersagli, STAB agganciata al terreno; area e punto come fasi distinte non ci sono ancora.)
 FUORI:  ASSERVITA (al punto di rotta o al bersaglio, dall'inerziale)
         ↓ cursore
         RICERCA (comando manuale della linea di mira)

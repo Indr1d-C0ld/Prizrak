@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(prizrak VERSION 0.19.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
+project(prizrak VERSION 0.20.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
 
 # Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
 #   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
@@ -52,7 +52,7 @@ target_compile_definitions(grafica PRIVATE "TOML_ASSERT=(void)sizeof")
 target_link_libraries(grafica PUBLIC nucleo)
 
 # la scena di prova si disegna anche senza finestra (istantanee per le verifiche)
-add_library(scene STATIC app/banco_prova.cpp app/luoghi.cpp app/volo_prova.cpp app/volo_mfd.cpp app/volo_rotta.cpp app/volo_hud.cpp app/sistemi.cpp app/difesa.cpp app/missione.cpp app/scena_missione.cpp app/replay.cpp
+add_library(scene STATIC app/banco_prova.cpp app/luoghi.cpp app/volo_bersagli.cpp app/volo_prova.cpp app/volo_mfd.cpp app/volo_rotta.cpp app/volo_hud.cpp app/sistemi.cpp app/difesa.cpp app/missione.cpp app/scena_missione.cpp app/replay.cpp
   app/scena_replay.cpp app/vista_divina.cpp)
 target_include_directories(scene PUBLIC app)
 target_include_directories(scene SYSTEM PRIVATE terzi/tomlplusplus)   # data/scenari, data/siti

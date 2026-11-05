@@ -108,6 +108,7 @@ void VoloProva::imposta_partenza(double lat, double lon, double sul_terreno, dou
 void VoloProva::crea_difesa() {
     // la difesa della slice, se ci sono i dati (scenario, siti, modelli, radar); altrimenti si vola senza
     difesa_.reset();
+    lista_pronta_ = false;
     errore_difesa_.clear();
     const std::string sc = dati_ + "/scenari/slice_fulda.toml";
     if (terreno_.origine() == "procedurale" || !std::filesystem::exists(sc)) return;
@@ -170,6 +171,9 @@ void VoloProva::riparti() {
     aereo_.sau_traiettoria_via();
     carta_sposta_ = piano_mosso_ = false;
     carta_off_ = {0.0, 0.0};
+    asservito_.reset();
+    identificazione_ = Identificazione{};
+    bersaglio_scelto_ = -1;
     rotta_diritta_ = rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
@@ -202,6 +206,9 @@ void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
     aereo_.sau_traiettoria_via();
     carta_sposta_ = piano_mosso_ = false;
     carta_off_ = {0.0, 0.0};
+    asservito_.reset();
+    identificazione_ = Identificazione{};
+    bersaglio_scelto_ = -1;
     rotta_diritta_ = rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
@@ -434,13 +441,16 @@ void VoloProva::comando_aggancio() {
     if (!torretta_fuori()) return;
     guarda_avanti_ = false;
     stabilizzata_ = false;
-    if (punto_) {
+    if (punto_ && !asservito_) {
         // sganciata resta dove guarda adesso
         punto_.reset();
+        identificazione_ = Identificazione{};
         torretta_.punta(torretta_.az(), torretta_.el());
         annota("TORRETTA LIBERA");
         return;
     }
+    // asservita o libera, ci si aggancia a dove guarda davvero: l'errore della lista resta da correggere col brandeggio, prima o dopo
+    asservito_.reset();
     const auto& s = aereo_.stato();
     punto_ = punto_a_terra({s.x, s.y, s.z - 2.0}, aereo_.verso_mondo(verso_torretta(torretta_.az(), torretta_.el())));
     annota(punto_ ? "TORRETTA AGGANCIATA AL PUNTO" : "AGGANCIO: LA LINEA DI MIRA NON TOCCA TERRA");
@@ -449,10 +459,14 @@ void VoloProva::comando_aggancio() {
 void VoloProva::stabilizza_torretta(bool comando, double dt) {
     const auto& s = aereo_.stato();
     // Comandata, si sgancia e va dove la si manda. Lasciato il comando resta ferma lì rispetto all'aereo: sul terreno si stabilizza solo se la si aggancia (comando_aggancio)
-    if (comando) punto_.reset();
-    if (!comando && punto_) {
+    if (comando) {
+        punto_.reset();
+        asservito_.reset();
+        identificazione_ = Identificazione{};
+    }
+    if (!comando && (punto_ || asservito_)) {
         // la linea di mira resta sul punto: angoli negli assi dell'aereo verso il punto
-        const auto& p = *punto_;
+        const auto& p = punto_ ? *punto_ : *asservito_;
         const double dx = p[0] - s.x, dy = p[1] - s.y, dz = p[2] - (s.z - 2.0);
         const double n = std::sqrt(dx * dx + dy * dy + dz * dz);
         const auto b = aereo_.verso_corpo({dx / n, dy / n, dz / n});
@@ -466,7 +480,7 @@ void VoloProva::stabilizza_torretta(bool comando, double dt) {
         if (comandava_ || !stabilizzata_) torretta_.punta(az, el);   // appena agganciato: senza anticipo
         else torretta_.stabilizza(az, el, dt);
     }
-    stabilizzata_ = !comando && punto_;
+    stabilizzata_ = !comando && (punto_ || asservito_);
     comandava_ = comando;
 }
 
@@ -535,6 +549,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.campo_ciclo) torretta_.campo_ciclo();
     if (c.asservire) metti_avanti();
     if (c.aggancio) comando_aggancio();
+    if (passi_ % 30 == 0) aggiorna_identificazione();
     const ComandoBrandeggio cb = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
     ultimo_brandeggio_ = cb;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
@@ -584,6 +599,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
 void VoloProva::metti_avanti() {
     guarda_avanti_ = true;
     punto_.reset();
+    asservito_.reset();
     comandava_ = stabilizzata_ = false;
 }
 
@@ -745,11 +761,13 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
     if (h > 0) t.rettangolo_pieno(r.x + m + 1, by + bh - 1 - h, 2, h, chiaro);
     // stato in basso a destra: avvisi in negativo (MASCHERATA, LIMITE), poi STAB o AREA
     const char* negativo = mascherata() ? "MASCHERATA" : torretta_.al_limite() ? "LIMITE" : nullptr;
-    const std::string stato = negativo ? negativo : punto_ ? "STAB" : "LIBERA";
+    const std::string stato = negativo ? negativo : stato_torretta();
     const int w = f.misura(stato) + 4;
     if (negativo) t.rettangolo_pieno(r.x + r.w - m - w, r.y + r.h - m - riga_h, w, riga_h, chiaro);
     f.disegna(t, r.x + r.w - m - 2, r.y + r.h - m - riga_h + 2, stato, negativo ? scuro : chiaro, Allinea::destra,
               negativo ? blocco::AMBRA + 7 : scuro);
+    // l'identificazione, sopra lo stato
+    if (const std::string id = testo_identificazione(); !id.empty()) f.disegna(t, r.x + r.w - m - 2, r.y + r.h - m - 2 * riga_h + 2, id, chiaro, Allinea::destra, scuro);
     if (grande) {
         // brandeggio: 0…−160° × ±35° a un quarto di pixel per grado, e gli angoli
         const LimitiTorretta& lim = torretta_.limiti();

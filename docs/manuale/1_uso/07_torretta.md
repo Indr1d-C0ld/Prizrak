@@ -40,6 +40,17 @@ finito. Il pannello minacce lo ricorda con l'avviso RCS.
 Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° (indietro) in elevazione, ma solo
 **±35° di lato** (i limiti reali della Kaira, dossier 02). L'indicatore del brandeggio, in basso a sinistra sulla pagina TV, mostra dove sta guardando.
 
+## 7.3.1 La lista dei bersagli e l'identificazione
+
+*Nodo 20 del motore, versione 0.20.0.* **Il computer di bordo non riconosce niente da solo:** nel 1986 nessun apparato lo faceva. Ha la **lista** che l'intelligence ha caricato prima del volo: gli elementi noti della difesa della missione e, dal catalogo dei luoghi, basi, radar, SAM, aeroporti e centrali.
+
+1. **Scegliere.** Sulla pagina TV, **BER** apre la lista, dal più vicino. **FIL** cambia il tipo, **SU** e **GIU** scorrono. Sull'HUD il bersaglio scelto è un rombo aperto, con nome e distanza in alto a destra e una tacca sul nastro della prua.
+2. **Asservire.** **VAI** manda la torretta dove la lista dice che sta, e scrive **ASSERV**. **La lista sbaglia:** fino a 30 m per le voci a confidenza A, 150 per le M, 500 per le B, stime, e di un bersaglio mobile può darsi che non ci sia più. Il brandeggio la riprende a mano.
+3. **Guardare, correggere, agganciare.** Sull'immagine trovate il bersaglio, ci portate il reticolo e agganciate. Asservita non è agganciata: niente obiettivo e niente consenso.
+4. **Identificare.** Agganciando, se il punto sta sul bersaglio, il computer lo conferma, se la TV è in grado di vederlo: sulla pagina e sull'HUD compaiono il nome, oppure **NON IDENTIFICATO** se è troppo lontano per quel campo, o **SOLO TERRENO** se sotto non c'è niente della lista. Una volta identificato resta, finché non sganciate.
+
+La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è 45 km, la foschia di oggi. Il controllo è sulla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Non conta il buio: il volo notturno è da fare.
+
 Conseguenze pratiche:
 - sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto
   mentre vi allontanate col bersaglio in coda;
@@ -69,7 +80,7 @@ mettete. È una scelta di gioco, non un dato dell'apparato. Da 200 m quel punto 
 alzata, poco più di 1 s al massimo del servo. Con le baie aperte è coperta. In circuitazione non tiene il punto: capitolo 3 §3.4.1); il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
 tastierino (telemetro e `Maiusc+L` non ci sono ancora), col ciclo di 40 s accesi e 60 s di raffreddamento descritto al
 capitolo 9. **Libera o agganciata.** Lasciato il comando, la torretta resta **ferma dove l'avete messa**, rispetto all'aereo: la pagina TV scrive LIBERA. Con **`F4`**, il `5` del tastierino, il tasto **INS** della pagina TV o A sul gamepad si **aggancia** al punto del terreno che sta guardando, e scrive STAB: ci resta anche quando, sorvolato il
-bersaglio, deve guardare dietro (elevazione oltre −90°). Un altro tocco, o un comando di brandeggio, la sgancia, e resta ferma lì. Senza aggancio non ci sono né obiettivo sull'HUD né consenso allo sgancio, e il laser illumina dove la linea di mira cade. È un aggancio al terreno: i bersagli non si riconoscono ancora. Il prisma ruota attorno all'asse trasversale
+bersaglio, deve guardare dietro (elevazione oltre −90°). Un altro tocco, o un comando di brandeggio, la sgancia, e resta ferma lì. Senza aggancio non ci sono né obiettivo sull'HUD né consenso allo sgancio, e il laser illumina dove la linea di mira cade. Il prisma ruota attorno all'asse trasversale
 dell'aereo (l'elevazione, da avanti a sotto a dietro) e devia di lato dentro quel piano (l'azimut, ±35°): così vede
 ±35° di lato anche proprio sotto l'aereo. Se il punto scelto esce da questi limiti, la torretta si ferma dov'è e lo riprende quando rientra. In volo il brandeggio va al più a 15°/s: passando sopra il bersaglio a
 bassa quota la linea di mira gira più in fretta e la torretta resta indietro (capitolo 9 §9.5.1).

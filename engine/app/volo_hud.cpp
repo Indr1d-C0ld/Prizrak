@@ -37,7 +37,7 @@ std::string scarto_testo(double m) {
 
 // un nastro verticale centrato sul valore: una tacca ogni 50 unità, il numero ogni 100, dalla parte `fuori` (−1 a sinistra, +1 a destra); i
 // numeri si fermano prima del riquadro, che copre il valore di adesso
-void scala_nastro(Tela& t, const Carattere& f, int x, int yc, double v, int fuori, std::uint8_t verde, std::uint8_t ombra) {
+void scala_nastro(Tela& t, const Carattere& f, int x, int yc, double v, int fuori, std::uint8_t verde) {
     t.linea_verticale(x, yc - NASTRO_PX, yc + NASTRO_PX, verde);
     const double campo = NASTRO_PX / NASTRO_SCALA;
     for (int u = static_cast<int>(std::floor((v - campo) / 50.0)) * 50; u <= v + campo; u += 50) {
@@ -47,7 +47,7 @@ void scala_nastro(Tela& t, const Carattere& f, int x, int yc, double v, int fuor
         const int fine = x + fuori * (u % 100 == 0 ? 5 : 3);
         t.linea_orizzontale(std::min(x, fine), std::max(x, fine), y, verde);
         if (u % 100 == 0 && std::abs(y - yc) > 12)
-            f.disegna(t, x + fuori * 7, y - 3, std::to_string(u), verde, fuori < 0 ? Allinea::destra : Allinea::sinistra, ombra);
+            f.disegna(t, x + fuori * 7, y - 3, std::to_string(u), verde, fuori < 0 ? Allinea::destra : Allinea::sinistra);
     }
 }
 
@@ -226,7 +226,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
     // (manuale §9.5). Con la torretta dentro resta spento finché non si aprono le baie; con la torretta guasta resta il
     // cerchio, per lo sgancio senza guida
     using Sgancio = SituazioneAttacco::Sgancio;
-    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), ombra = static_cast<std::uint8_t>(blocco::HUD);
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
     // le righe in basso stanno a destra del riquadro dell'obiettivo
     const int cx = r.x + r.w / 2 + 6, riga_fine = r.y + r.h - 14;
     t.imposta_ritaglio(r);
@@ -234,7 +234,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
     const bool in_volo = !bombe_.empty() && t_impatto_;
     if (in_volo) {
         const bool guidata = std::any_of(bombe_.begin(), bombe_.end(), [](const Ordigno& b) { return b.guidato; });
-        b7_.disegna(t, cx, riga_fine, "KAB T−" + numero(*t_impatto_, 0) + (guidata ? " G" : ""), verde, Allinea::centro, ombra);
+        fosforo_.disegna(t, cx, riga_fine, "KAB T−" + numero(*t_impatto_, 0) + (guidata ? " G" : ""), verde, Allinea::centro);
     }
     const bool acceso = o.attacco || baie_aperte_ || baie_moto_ > 0.0 || sistemi_.torretta_guasta();
     if (!acceso || !kab_ || kab_rimaste_ <= 0 || !impatto_) {
@@ -262,9 +262,9 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             const int qx = ix + (bx - ix) * (k + 1) / 12, qy = iy + (by - iy) * (k + 1) / 12;
             t.linea(ax, ay, qx, qy, verde);
         }
-    b7_.disegna(t, cx, r.y + r.h - 34, "CADUTA " + numero(caduta_s_, 1) + " S", verde, Allinea::centro, ombra);
+    fosforo_.disegna(t, cx, r.y + r.h - 34, "CADUTA " + numero(caduta_s_, 1) + " S", verde, Allinea::centro);
     if (o.sgancio != Sgancio::niente)
-        b7_.disegna(t, cx, r.y + r.h - 24, "LUN " + scarto_testo(o.scarto_m) + " LAT " + scarto_testo(o.laterale_m), verde, Allinea::centro, ombra);
+        fosforo_.disegna(t, cx, r.y + r.h - 24, "LUN " + scarto_testo(o.scarto_m) + " LAT " + scarto_testo(o.laterale_m), verde, Allinea::centro);
     if (!in_volo) {
         std::string riga;
         switch (o.sgancio) {
@@ -278,9 +278,9 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             case Sgancio::torretta: riga = "TORRETTA NON TIENE: CABRA"; break;
             default: break;
         }
-        if (!riga.empty()) b7_.disegna(t, cx, riga_fine, riga, verde, Allinea::centro, ombra);
+        if (!riga.empty()) fosforo_.disegna(t, cx, riga_fine, riga, verde, Allinea::centro);
     }
-    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) a14_.disegna(t, r.x + r.w / 2, r.y + 36, "SGANCIO", verde, Allinea::centro, ombra);
+    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) a14_.disegna(t, r.x + r.w / 2, r.y + 36, "SGANCIO", verde, Allinea::centro);
     t.togli_ritaglio();
 }
 
@@ -289,7 +289,7 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
     // angoli se non è stabilizzata su niente. Fuori dal campo, una freccia verso la linea di mira con gli angoli dall'asse dell'aereo.
     // Poi il riquadro coi dati, in basso a sinistra
     if (!o.attacco) return;
-    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), ombra = static_cast<std::uint8_t>(blocco::HUD);
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
     std::array<double, 3> d = corpo_a_mondo(a.prua, a.becc, a.rollio, verso_torretta(torretta_.az(), torretta_.el()));
     if (punto_) {
         const double dx = (*punto_)[0] - a.x, dy = (*punto_)[1] - a.y, dz = (*punto_)[2] - a.z;
@@ -308,7 +308,12 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
     t.imposta_ritaglio(r);
     if (in_campo) {
         if (punto_) {
+            // agganciato: il quadrato pieno e quattro tacche fuori, in chiaro
             t.cornice(sx - 5, sy - 5, 11, 11, verde);
+            t.linea_orizzontale(sx - 10, sx - 7, sy, chiaro);
+            t.linea_orizzontale(sx + 7, sx + 10, sy, chiaro);
+            t.linea_verticale(sx, sy - 10, sy - 7, chiaro);
+            t.linea_verticale(sx, sy + 7, sy + 10, chiaro);
         } else {
             for (const int ox : {-1, 1})
                 for (const int oy : {-1, 1}) {
@@ -329,25 +334,39 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
         t.linea(bx, by, bx - static_cast<int>(std::lround(fx * 5.0 + fy * 4.0)), by - static_cast<int>(std::lround(fy * 5.0 - fx * 4.0)), verde);
         const auto asse = corpo_a_mondo(a.prua, a.becc, a.rollio, {1.0, 0.0, 0.0});
         const double fuori = std::acos(std::clamp(asse[0] * d[0] + asse[1] * d[1] + asse[2] * d[2], -1.0, 1.0)) / G;
-        b7_.disegna(t, cx + static_cast<int>(std::lround(fx * 58.0)), cy + static_cast<int>(std::lround(fy * 58.0)) - 3, numero(fuori, 0) + "°", verde,
-                    Allinea::centro, ombra);
+        fosforo_.disegna(t, cx + static_cast<int>(std::lround(fx * 58.0)), cy + static_cast<int>(std::lround(fy * 58.0)) - 3, numero(fuori, 0) + "°", verde,
+                    Allinea::centro);
     }
     // il riquadro: distanza inclinata in km, tempo al sorvolo alla velocità di adesso, gli angoli della torretta (limiti ±35°, 0…−160°),
     // lo stato della linea di mira. Le stesse sigle della pagina TV, dove si ragiona col dettaglio
-    const int rx = r.x + 2, ry = r.y + r.h - 12 - 51, rw = 66;
-    t.cornice(rx, ry, rw, 39, verde);
-    b7_.disegna(t, rx + 3, ry + 2, o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : "D --", verde, Allinea::sinistra, ombra);
-    b7_.disegna(t, rx + 3, ry + 11, o.sorvolo_s >= 0.0 ? "T " + minuti_secondi(o.sorvolo_s) : "T --:--", verde, Allinea::sinistra, ombra);
-    b7_.disegna(t, rx + 3, ry + 20, "A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true), verde, Allinea::sinistra, ombra);
-    b7_.disegna(t, rx + 3, ry + 29, mascherata() ? "MASCHERATA" : torretta_.al_limite() ? "LIMITE" : punto_ ? "STAB" : "LIBERA", verde, Allinea::sinistra, ombra);
+    const int rx = r.x + 2, ry = r.y + r.h - 12 - 62, rw = 78, rh = 50;
+    // agli angoli, non un riquadro chiuso: pesa meno sul mondo
+    for (const int ox : {0, 1})
+        for (const int oy : {0, 1}) {
+            const int x = rx + ox * (rw - 1), y = ry + oy * (rh - 1), sx2 = ox ? -1 : 1, sy2 = oy ? -1 : 1;
+            t.linea_orizzontale(std::min(x, x + sx2 * 6), std::max(x, x + sx2 * 6), y, verde);
+            t.linea_verticale(x, std::min(y, y + sy2 * 6), std::max(y, y + sy2 * 6), verde);
+        }
+    std::string id = testo_identificazione().substr(0, 12);
+    for (auto& ch : id) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+    if (!id.empty()) fosforo_.disegna(t, rx + 3, ry + 2, id, identificazione_.stato == Identificazione::Stato::identificato ? chiaro : verde, Allinea::sinistra);
+    fosforo_.disegna(t, rx + 3, ry + 11, o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : "D --", verde, Allinea::sinistra);
+    fosforo_.disegna(t, rx + 3, ry + 20, o.sorvolo_s >= 0.0 ? "T " + minuti_secondi(o.sorvolo_s) : "T --:--", verde, Allinea::sinistra);
+    fosforo_.disegna(t, rx + 3, ry + 29, "A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true), verde, Allinea::sinistra);
+    fosforo_.disegna(t, rx + 3, ry + 39, stato_torretta(), punto_ ? chiaro : verde, Allinea::sinistra);
     t.togli_ritaglio();
 }
 
-void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a) {
+void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& r, const Posa& a) {
+    // Su uno strato a parte, poi sopra il mondo con l'alone: il fosforo del collimatore è una luce, non un inchiostro
+    Tela& t = hud_strato_;
+    t.imposta_ritaglio(r);
+    t.rettangolo_pieno(r.x, r.y, r.w, r.h, 0);
+    t.togli_ritaglio();
     // i simboli proiettati, poi i nastri di velocità a sinistra e di quota a destra con i riquadri (unità sovietiche), la prua in alto con
     // il punto di rotta e l'obiettivo; in alto a sinistra il modo e lo stato dei sistemi, in alto a destra il punto di rotta, in basso i
     // valori e al centro avvisi e sgancio (tavola 3)
-    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), ombra = static_cast<std::uint8_t>(blocco::HUD);
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
     const SituazioneAttacco o = situazione_attacco();
     t.imposta_ritaglio(r);
     auto proietta_dir = [&](const std::array<double, 3>& d, int& sx, int& sy) {
@@ -365,7 +384,7 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     const int base = static_cast<int>(std::floor(a.becc / 5.0)) * 5;
     for (int pe = base - 15; pe <= base + 20; pe += 5) {
         if (pe < -85 || pe > 85) continue;
-        const double largo = pe == 0 ? 14.0 : 5.0, buco = pe == 0 ? 0.0 : 1.5;
+        const double largo = pe == 0 ? 14.0 : 5.0, buco = 1.5;
         for (const int lato : {-1, 1}) {
             int x0, y0, x1, y1;
             if (!proietta(a.prua + lato * buco, pe, x0, y0) || !proietta(a.prua + lato * largo, pe, x1, y1)) continue;
@@ -378,25 +397,32 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
             } else {
                 t.linea(x0, y0, x1, y1, verde);
             }
-            if (pe != 0 && pe % 10 == 0) b7_.disegna(t, x1 + (lato > 0 ? 4 : -4), y1 - 3, std::to_string(pe), verde,
+            if (pe != 0) t.linea_verticale(x1, std::min(y1, y1 + (pe > 0 ? 3 : -3)), std::max(y1, y1 + (pe > 0 ? 3 : -3)), verde);
+            if (pe != 0 && pe % 10 == 0) fosforo_.disegna(t, x1 + (lato > 0 ? 4 : -4), y1 - 3, std::to_string(pe), verde,
                                                      lato > 0 ? Allinea::sinistra : Allinea::destra);
         }
     }
     // asse dell'aereo e vettore velocità
     int cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     proietta_dir(corpo_a_mondo(a.prua, a.becc, a.rollio, {1.0, 0.0, 0.0}), cx, cy);
-    t.linea_orizzontale(cx - 12, cx - 4, cy, verde);
-    t.linea_orizzontale(cx + 4, cx + 12, cy, verde);
-    t.linea_verticale(cx, cy - 3, cy - 1, verde);
+    t.linea(cx - 12, cy, cx - 6, cy, verde);
+    t.linea(cx - 6, cy, cx - 3, cy + 4, verde);
+    t.linea(cx - 3, cy + 4, cx, cy, verde);
+    t.linea(cx, cy, cx + 3, cy + 4, verde);
+    t.linea(cx + 3, cy + 4, cx + 6, cy, verde);
+    t.linea(cx + 6, cy, cx + 12, cy, verde);
     const auto& s = aereo_.stato();
     const auto vel = aereo_.verso_mondo({s.u, s.v, s.w});
     const double vn = std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
     int vx, vy;
     if (vn > 1.0 && proietta_dir({vel[0] / vn, vel[1] / vn, vel[2] / vn}, vx, vy)) {
-        t.cornice(vx - 3, vy - 3, 7, 7, verde);
-        t.linea_orizzontale(vx - 9, vx - 4, vy, verde);
-        t.linea_orizzontale(vx + 4, vx + 9, vy, verde);
-        t.linea_verticale(vx, vy - 8, vy - 4, verde);
+        for (int k = 0; k < 16; ++k) {
+            const double an = k * std::numbers::pi / 8.0;
+            t.pixel(vx + static_cast<int>(std::lround(4.0 * std::cos(an))), vy + static_cast<int>(std::lround(4.0 * std::sin(an))), verde);
+        }
+        t.linea_orizzontale(vx - 11, vx - 5, vy, verde);
+        t.linea_orizzontale(vx + 5, vx + 11, vy, verde);
+        t.linea_verticale(vx, vy - 9, vy - 5, verde);
         // il direttore del Relyef, a SAU spento: una barra a V dove il vettore velocità deve stare
         if (suolo_attivo_ && !suolo_automatico()) {
             const double vhor = std::max(std::hypot(vel[0], vel[1]), 1.0), cg = std::cos(suolo_gamma_), sg = std::sin(suolo_gamma_);
@@ -413,12 +439,26 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     for (int g = static_cast<int>(std::floor(prua / 5.0)) * 5 - 15; g <= prua + 15; g += 5) {
         const int x = centro + static_cast<int>(std::lround((g - prua) * 3.0));
         t.linea_verticale(x, py + 10, py + (g % 10 == 0 ? 14 : 12), verde);
-        if (g % 10 == 0) b7_.disegna(t, x, py, numero(std::fmod(g / 10.0 + 36.0, 36.0), 0), verde, Allinea::centro);
+        if (g % 10 == 0) fosforo_.disegna(t, x, py, numero(std::fmod(g / 10.0 + 36.0, 36.0), 0), verde, Allinea::centro);
     }
     t.linea_verticale(centro, py + 16, py + 19, verde);
     auto sul_nastro = [&](double ril) {
         return centro + static_cast<int>(std::lround(std::clamp(std::remainder(ril - prua, 360.0), -17.0, 17.0) * 3.0));
     };
+    // l'inclinazione: le tacche su un arco, col cappelletto che dice da che parte si è inclinati
+    {
+        const double raggio = r.h / 2.0 - 38.0;
+        const int ax = centro, ay = r.y + r.h / 2;
+        for (const int g : {-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60}) {
+            const double an = g * G, lung = g % 30 == 0 ? 6.0 : 3.0;
+            t.linea(ax + static_cast<int>(std::lround(std::sin(an) * raggio)), ay - static_cast<int>(std::lround(std::cos(an) * raggio)),
+                    ax + static_cast<int>(std::lround(std::sin(an) * (raggio + lung))), ay - static_cast<int>(std::lround(std::cos(an) * (raggio + lung))), verde);
+        }
+        const double an = std::clamp(-a.rollio, -70.0, 70.0) * G;
+        const int kx = ax + static_cast<int>(std::lround(std::sin(an) * (raggio - 2.0))), ky = ay - static_cast<int>(std::lround(std::cos(an) * (raggio - 2.0)));
+        t.linea(kx - 3, ky + 4, kx, ky, verde);
+        t.linea(kx + 3, ky + 4, kx, ky, verde);
+    }
     // il rilevamento dell'obiettivo: un rombo sul nastro della prua
     if (o.obiettivo) {
         const int x = sul_nastro(o.rilevamento_deg), y = py + 24;
@@ -444,26 +484,47 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
             t.linea(sx + 4, sy - 6, sx, sy, verde);
         }
         const double dist = std::hypot(pr.x - a.x, pr.y - a.y);
-        b7_.disegna(t, r.x + r.w - 4, py, "PR " + pr.nome + " " + numero(dist / 1000.0, 1), verde, Allinea::destra, ombra);
+        fosforo_.disegna(t, r.x + r.w - 4, py, "PR " + pr.nome + " " + numero(dist / 1000.0, 1), verde, Allinea::destra);
         const double chiude = dist > 1.0 ? (vel[0] * (pr.x - a.x) + vel[1] * (pr.y - a.y)) / dist : 0.0;
         if (chiude > 5.0) {
             const double arrivo = dist / chiude;
             std::string riga = minuti_secondi(arrivo);
             if (pr.tempo_s >= 0.0) riga += " " + ritardo_testo(tempo() + arrivo - pr.tempo_s);
-            b7_.disegna(t, r.x + r.w - 4, py + 10, riga, verde, Allinea::destra, ombra);
+            fosforo_.disegna(t, r.x + r.w - 4, py + 10, riga, verde, Allinea::destra);
         }
+    }
+    // il bersaglio scelto dalla lista: dove la lista dice che sta, con l'errore di chi l'ha compilata. Un rombo aperto: non è una certezza
+    if (bersaglio_scelto_ >= 0 && bersaglio_scelto_ < static_cast<int>(lista_bersagli().size())) {
+        const VoceLista& b = lista_bersagli()[static_cast<std::size_t>(bersaglio_scelto_)];
+        const double bx = b.x + b.err_x, by = b.y + b.err_y, dist = std::hypot(bx - a.x, by - a.y);
+        const int x = sul_nastro(std::fmod(std::atan2(bx - a.x, by - a.y) / G + 360.0, 360.0));
+        t.linea_verticale(x, py + 26, py + 29, verde);
+        const V3 q = cam.in_camera({bx, by, terreno_.quota(bx, by)});
+        if (q.z > 1.0) {
+            const int sx = static_cast<int>(std::lround(cam.cx() + cam.focale() * q.x / q.z));
+            const int sy = static_cast<int>(std::lround(cam.cy() - cam.focale() * q.y / q.z));
+            for (const int ox : {-1, 1})
+                for (const int oy : {-1, 1}) {
+                    t.linea(sx + ox * 8, sy, sx + ox * 5, sy + oy * 3, verde);
+                    t.linea(sx, sy + oy * 8, sx + ox * 3, sy + oy * 5, verde);
+                }
+        }
+        fosforo_.disegna(t, r.x + r.w - 4, py + 20, "BER " + numero(dist / 1000.0, 1), verde, Allinea::destra);
+        std::string nome = b.nome.substr(0, 16);
+        for (auto& ch : nome) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+        fosforo_.disegna(t, r.x + r.w - 4, py + 30, nome, verde, Allinea::destra);
     }
     // velocità indicata (km/h) e quota (m), nastri e riquadri
     const int ym = r.y + r.h / 2 - 6, yc = ym + 5;
     const double kmh = aereo_.velocita_indicata() * 3.6;
     const std::string v = numero(kmh, 0), h = numero(a.z, 0);
     const int nv = r.x + 40, nh = r.x + r.w - 45;
-    scala_nastro(t, b7_, nv, yc, kmh, -1, verde, ombra);
-    scala_nastro(t, b7_, nh, yc, a.z, 1, verde, ombra);
+    scala_nastro(t, fosforo_, nv, yc, kmh, -1, verde);
+    scala_nastro(t, fosforo_, nh, yc, a.z, 1, verde);
     t.cornice(r.x + 2, ym - 3, b10_.misura(v) + 8, 16, verde);
-    b10_.disegna(t, r.x + 6, ym, v, verde, Allinea::sinistra, ombra);
+    b10_.disegna(t, r.x + 6, ym, v, verde, Allinea::sinistra);
     t.cornice(r.x + r.w - 10 - b10_.misura(h), ym - 3, b10_.misura(h) + 8, 16, verde);
-    b10_.disegna(t, r.x + r.w - 6, ym, h, verde, Allinea::destra, ombra);
+    b10_.disegna(t, r.x + r.w - 6, ym, h, verde, Allinea::destra);
     // la quota impostata del SAU: la marca sul nastro e il numero in cima
     const ModoSau sau = aereo_.modo_sau();
     if (sau == ModoSau::quota || sau == ModoSau::circuito || sau == ModoSau::rotta) {
@@ -472,12 +533,12 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
         t.linea(nh - 5, y - 3, nh - 1, y, verde);
         t.linea(nh - 5, y + 3, nh - 1, y, verde);
         t.linea_verticale(nh - 5, y - 3, y + 3, verde);
-        b7_.disegna(t, nh, yc - NASTRO_PX - 10, numero(q, 0), verde, Allinea::centro, ombra);
+        fosforo_.disegna(t, nh, yc - NASTRO_PX - 10, numero(q, 0), verde, Allinea::centro);
     }
     // in alto a sinistra: il modo e le armi, l'autopilota, le baie aperte (la firma sale), la torretta guasta, il laser, il radar che ci insegue
     int ys = py;
     auto riga_stato = [&](const std::string& testo) {
-        b7_.disegna(t, r.x + 4, ys, testo, verde, Allinea::sinistra, ombra);
+        fosforo_.disegna(t, r.x + 4, ys, testo, verde, Allinea::sinistra);
         ys += 10;
     };
     riga_stato(std::string(o.attacco ? "ATT" : "NAV") + (kab_ && kab_rimaste_ > 0 ? " KAB ×" + std::to_string(kab_rimaste_) : ""));
@@ -501,13 +562,13 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     }
     // in basso: a sinistra Mach e fattore di carico, a destra la velocità verticale, il carburante, l'altezza sul suolo e la manetta
     const int yb = r.y + r.h - 12;
-    b7_.disegna(t, r.x + 4, yb - 10, "M " + numero(aereo_.mach(), 2), verde, Allinea::sinistra, ombra);
-    b7_.disegna(t, r.x + 4, yb, "G " + numero(aereo_.nz(), 1), verde, Allinea::sinistra, ombra);
+    fosforo_.disegna(t, r.x + 4, yb - 10, "M " + numero(aereo_.mach(), 2), verde, Allinea::sinistra);
+    fosforo_.disegna(t, r.x + 4, yb, "G " + numero(aereo_.nz(), 1), verde, Allinea::sinistra);
     const double suolo = a.z - terreno_.quota(a.x, a.y);
-    b7_.disegna(t, r.x + r.w - 4, yb - 30, "VY " + numero(aereo_.velocita_verticale(), 0, true), verde, Allinea::destra, ombra);
-    b7_.disegna(t, r.x + r.w - 4, yb - 20, "C " + numero(aereo_.carburante(), 0), verde, Allinea::destra, ombra);
-    b7_.disegna(t, r.x + r.w - 4, yb - 10, "R " + numero(suolo, 0), verde, Allinea::destra, ombra);
-    b7_.disegna(t, r.x + r.w - 4, yb, manetta_testo(aereo_), verde, Allinea::destra, ombra);
+    fosforo_.disegna(t, r.x + r.w - 4, yb - 30, "VY " + numero(aereo_.velocita_verticale(), 0, true), verde, Allinea::destra);
+    fosforo_.disegna(t, r.x + r.w - 4, yb - 20, "C " + numero(aereo_.carburante(), 0), verde, Allinea::destra);
+    fosforo_.disegna(t, r.x + r.w - 4, yb - 10, "R " + numero(suolo, 0), verde, Allinea::destra);
+    fosforo_.disegna(t, r.x + r.w - 4, yb, manetta_testo(aereo_), verde, Allinea::destra);
     // avvisi; «TERRA» lampeggia, e così la bomba che cade negli ultimi secondi senza una macchia da seguire
     std::string avviso;
     if (!bombe_.empty() && t_impatto_ && *t_impatto_ <= LASER_AUTO_S && !macchia_ && (passi_ / 10) % 2 == 0) avviso = "KAB SENZA LASER";
@@ -517,10 +578,49 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     if (avviso.empty() && limite_vicino_ && (passi_ / 30) % 2 == 0) avviso = "LIMITE ZONA";
     if (sistemi_.fuoco() && (passi_ / 20) % 2 == 0) avviso = ekran_;   // il fuoco lampeggia sopra tutto
     if (suolo < 150.0 && aereo_.velocita_verticale() < -5.0 && (passi_ / 15) % 2 == 0) avviso = "TERRA";
-    if (!avviso.empty()) b7_.disegna(t, centro, r.y + r.h - 66, avviso, verde, Allinea::centro, ombra);
+    if (!avviso.empty()) fosforo_.disegna(t, centro, r.y + r.h - 86, avviso, verde, Allinea::centro);
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
     disegna_indice_sgancio(t, cam, r, o);
+    // l'alone: attorno a ogni tratto il mondo si schiarisce verso il verde, di più accanto, di meno in diagonale. Il fosforo è una luce, e sopra un cielo chiaro regge senza contorni
+    if (!alone_pronto_) {
+        // una volta sola: per ogni colore, il più vicino della palette alla sua mescolanza col verde
+        alone_pronto_ = true;
+        const auto v = pal_.rgb(blocco::HUD + 7);
+        for (int i = 0; i < 256; ++i) {
+            const auto c = pal_.rgb(i);
+            for (int livello = 0; livello < 2; ++livello) {
+                const double f = livello == 0 ? 0.30 : 0.10;
+                int meglio = i, minimo = 1 << 30;
+                for (int k = 0; k < 256; ++k) {
+                    const auto q = pal_.rgb(k);
+                    int d = 0;
+                    for (int ch = 0; ch < 3; ++ch) {
+                        const int e = static_cast<int>(c[ch] + (v[ch] - c[ch]) * f) - q[ch];
+                        d += e * e;
+                    }
+                    if (d < minimo) minimo = d, meglio = k;
+                }
+                alone_[livello][static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(meglio);
+            }
+        }
+    }
+    const int x1 = r.x + r.w, y1 = r.y + r.h;
+    for (int y = r.y; y < y1; ++y) {
+        const std::uint8_t* da = t.riga(y);
+        const std::uint8_t* su = y > r.y ? t.riga(y - 1) : nullptr;
+        const std::uint8_t* giu = y + 1 < y1 ? t.riga(y + 1) : nullptr;
+        std::uint8_t* a_schermo = schermo.riga(y);
+        for (int x = r.x; x < x1; ++x) {
+            if (da[x]) {
+                a_schermo[x] = da[x];
+                continue;
+            }
+            const bool sx = x > r.x, dx = x + 1 < x1;
+            if ((sx && da[x - 1]) || (dx && da[x + 1]) || (su && su[x]) || (giu && giu[x])) a_schermo[x] = alone_[0][a_schermo[x]];
+            else if ((su && ((sx && su[x - 1]) || (dx && su[x + 1]))) || (giu && ((sx && giu[x - 1]) || (dx && giu[x + 1])))) a_schermo[x] = alone_[1][a_schermo[x]];
+        }
+    }
 }
 
 }  // namespace prizrak

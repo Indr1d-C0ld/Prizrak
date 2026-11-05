@@ -522,7 +522,7 @@ TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {
             }
         }
     CHECK(nel_gioco > 20);
-    CHECK(non_ancora > 6);
+    CHECK(non_ancora > 4);
     v.scegli_pagina(0, VoloProva::CART);
     v.scegli_pagina(1, VoloProva::TV);
     // l'MFD attivo è il destro: il tasto dell'altro va preso dopo M
@@ -767,4 +767,92 @@ TEST_CASE("carte: CART e PIAN si spostano coi tasti e col destro, e tornano al c
     tp.carta_dx = 15;
     v.passo(tp, DT);
     CHECK(v.piano_spostato());
+}
+
+TEST_CASE("targeting: la lista si filtra, VAI asserve con l'errore della lista, INS aggancia, e si identifica solo se la TV ce la fa") {
+    VoloProva v(DATI);
+    const auto indice = [&](const std::string& nome) {
+        const auto& l = v.lista_bersagli();
+        for (int i = 0; i < static_cast<int>(l.size()); ++i)
+            if (l[static_cast<std::size_t>(i)].nome == nome) return i;
+        return -1;
+    };
+    const int ann = indice("Giessen Annerod");
+    REQUIRE(ann >= 0);
+    const auto b = v.lista_bersagli()[static_cast<std::size_t>(ann)];
+    CHECK(b.conf == "M");
+    const double errore = std::hypot(b.err_x, b.err_y);
+    CHECK(errore > 0.0);
+    CHECK(errore <= 150.0);
+    // da 4 km, da 2500 m di quota sul punto
+    const double sx = b.x - 4000.0, sy = b.y;
+    v.aereo_prova().inizia(sx, sy, v.terreno().quota(b.x, b.y) + 2500.0, 90.0, 236.0, 4650.0);
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    REQUIRE(v.torretta_fuori());
+    REQUIRE(v.mfd_attivo() == 1);
+    const auto premi = [&](int n) {
+        ComandiBanco k;
+        k.mfd_tasto = n;
+        v.passo(k, DT);
+    };
+    // dalla pagina TV alla lista; il filtro SAM lascia solo SAM, e l'ordine è per distanza
+    v.scegli_pagina(1, VoloProva::TV);
+    premi(6);
+    REQUIRE(v.pagina_mfd(1) == VoloProva::BERS);
+    premi(0);
+    REQUIRE(v.filtro_lista() == VoloProva::FILTRO_SAM);
+    const auto vista = v.vista_lista();
+    REQUIRE_FALSE(vista.empty());
+    double prima = -1.0;
+    for (const int i : vista) {
+        const auto& x = v.lista_bersagli()[static_cast<std::size_t>(i)];
+        CHECK(x.tipo == Luogo::Tipo::sam);
+        const double d = std::hypot(x.x - v.aereo().stato().x, x.y - v.aereo().stato().y);
+        CHECK(d >= prima);
+        prima = d;
+    }
+    // il più vicino è lui: SU e GIU girano, VAI asserve
+    premi(2);
+    CHECK(v.bersaglio_scelto() == vista[0]);
+    CHECK(vista[0] == ann);
+    Tela t;
+    v.disegna(t, 0.5, {});
+    premi(3);
+    CHECK(v.torretta_asservita());
+    CHECK_FALSE(v.punto_stabilizzato());
+    CHECK(v.stato_torretta() == "ASSERV");
+    CHECK(v.pagina_mfd(1) == VoloProva::TV);
+    for (int i = 0; i < 60 * 3; ++i) v.passo({}, DT);
+    // guarda dove dice la lista, non dove sta davvero: l'errore resta
+    const auto g = v.punto_guardato();
+    REQUIRE(g);
+    MESSAGE("errore della lista ", errore, " m; la linea di mira cade a ", std::hypot((*g)[0] - b.x, (*g)[1] - b.y), " m dal bersaglio");
+    CHECK(std::hypot((*g)[0] - (b.x + b.err_x), (*g)[1] - (b.y + b.err_y)) < 60.0);
+    // asservita non c'è consenso: l'obiettivo vuole l'aggancio
+    CHECK_FALSE(v.situazione_attacco().obiettivo);
+    // campo largo da 3 km: non basta per riconoscerlo
+    ComandiBanco ag;
+    ag.aggancio = true;
+    v.passo(ag, DT);
+    REQUIRE(v.punto_stabilizzato());
+    CHECK_FALSE(v.torretta_asservita());
+    for (int i = 0; i < 40; ++i) v.passo({}, DT);
+    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::lontano);
+    CHECK(v.testo_identificazione() == "NON IDENTIFICATO");
+    // al campo stretto sì, e lo dice; resta anche allargando
+    ComandiBanco stretto;
+    stretto.campo_stretto = true;
+    v.passo(stretto, DT);
+    v.passo(stretto, DT);
+    for (int i = 0; i < 40; ++i) v.passo({}, DT);
+    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::identificato);
+    CHECK(v.testo_identificazione() == "Giessen Annerod");
+    v.disegna(t, 0.5, {});
+    // sganciata non resta niente
+    v.passo(ag, DT);
+    CHECK(v.identificazione().stato == VoloProva::Identificazione::Stato::nessuna);
+    CHECK(v.testo_identificazione().empty());
 }

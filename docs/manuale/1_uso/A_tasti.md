@@ -129,7 +129,8 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 
 | Pagina | `1` | `2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `0` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | CON *(non ancora)* | INS *(non ancora)* | STAT: pagina STAT | PAG: pagina dopo |
+| **TV** | TV: canale (c'è solo la TV) | campo | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | BER: la lista dei bersagli | INS: aggancia o sgancia | STAT: pagina STAT | PAG: pagina dopo |
+| **BERS** | FIL: il tipo | SU | GIU | VAI: asserve la torretta allo scelto | TV: pagina TV | ANN: nessuno scelto | | | | PAG: pagina TV |
 | **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |

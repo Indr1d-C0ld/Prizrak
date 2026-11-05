@@ -85,10 +85,11 @@ della tastiera: laser, baie, campo, asservimento.
 
 | Pagina | In alto | In basso |
 |---|---|---|
-| **TV** | TV (canale) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · CON · INS · STAT (va alla pagina dello stato, anche con `S`: capitolo 3, §3.6.1) · PAG |
+| **TV** | TV (canale) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · BER (la lista dei bersagli) · INS (aggancia o sgancia la torretta) · STAT (va alla pagina dello stato, anche con `S`: capitolo 3, §3.6.1) · PAG |
 | **ARMA** | ARMA · BAIA (baie aperte o chiuse) · SAL · AGG · TV (torna alla pagina TV) | PAG |
 | **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) | PAG |
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |
+| **BERS** | FIL (il tipo) · SU · GIU · VAI (asserve la torretta) · TV | ANN · PAG |
 | **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · PAG |
 
 **MFD sinistro, verde.** I tasti in alto scelgono la pagina; quelli in basso cambiano con la pagina: CART ha MIN, ORA, + e −; PIAN ha +, −, SEL, TOG e DIR; SAU ha ROT, CIR, QUO, Q+ e Q-.

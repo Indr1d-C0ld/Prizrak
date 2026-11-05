@@ -177,6 +177,14 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Targeting e HUD (nodo 20, 0.20.0)
+
+- **Lista** (`volo_bersagli.cpp`, `lista_bersagli`, `pagina_bersagli`, pagina BERS): elementi della difesa e catalogo, senza le città. Errore per confidenza, deterministico per nome, 30, 150 e 500 m al massimo, STIMA.
+- **Asservimento** (`asservi_a_scelto`, `asservito_`): la torretta segue il punto della lista, ma `punto_` resta vuoto, quindi niente obiettivo e niente consenso. Il brandeggio lo interrompe.
+- **Identificazione** (`aggiorna_identificazione`, due volte al secondo): la voce più piccola il cui raggio contiene il punto agganciato, se la distanza è sotto `6 km × dimensione / 2,5 m / campo in gradi`, massimo 45 km. Grandezze e raggi sono STIME. Controlla la lista, non l'immagine: non c'è un modello di contrasto, né la scoperta in più stadi del concept. Di notte vale come di giorno, finché non c'è il volo notturno.
+- **Tempi:** disegno medio 12,1 ms contro 12,0 della 0.19.0, a macchina scarica: l'alone non costa in modo misurabile.
+- **HUD** (`disegna_hud`): strato a parte, poi sopra il mondo con l'alone: per ogni colore della palette il più vicino alla sua mescolanza col verde, 30% accanto al tratto, 10% in diagonale, tabella calcolata una volta. Font a fosforo; cerchio per il vettore velocità, W per l'asse, denti sulla scala di beccheggio, arco di inclinazione, riquadro agli angoli col nome, tacche per l'aggancio. **Non controllato:** a schermo su un monitor vero e di notte.
+
 ### Il catalogo dei luoghi, secondo lotto: basi, radar, SAM (nodo 19, 0.19.0)
 
 - **Torretta libera** (`comando_aggancio`, `stabilizza_torretta`; segnalato provando a mano): lasciato il comando non si aggancia più da sola al terreno, cosa che la faceva girare fino al limite mentre l'aereo avanzava. Resta ferma rispetto all'aereo. Aggancio esplicito: `F4`, `Keypad 5`, INS sulla pagina TV, A sul gamepad; nastro col bit `B_AGGANCIO`, a 64 bit. I nastri vecchi non si rifanno uguali: lì la torretta si agganciava da sola.

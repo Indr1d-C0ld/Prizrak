@@ -82,6 +82,7 @@ public:
     void punta_torretta_su(double x, double y, double z) {
         punto_ = std::array<double, 3>{x, y, z};
         comandava_ = stabilizzata_ = guarda_avanti_ = false;
+        asservito_.reset();
         consenso_.valido = false;
     }
     // Dove la linea di mira vera della torretta incontra il terreno (per le prove)
@@ -207,6 +208,28 @@ public:
     void turbolenza(double w20);                                // il vento a 6 m della missione, m/s
     void comando_suolo();
     void comando_aggancio();
+    // Il targeting (volo_bersagli.cpp): la lista caricata prima del volo, con l'errore di chi l'ha compilata; niente riconoscimento automatico
+    struct VoceLista {
+        std::string nome, uso, conf;
+        Luogo::Tipo tipo = Luogo::Tipo::sam;
+        double x = 0, y = 0, z = 0, err_x = 0, err_y = 0, dimensione_m = 0, raggio_m = 0;
+    };
+    struct Identificazione {
+        enum class Stato { nessuna, terreno, lontano, identificato } stato = Stato::nessuna;
+        int voce = -1;
+    };
+    enum FiltroLista { FILTRO_TUTTI, FILTRO_SAM, FILTRO_RADAR, FILTRO_BASI, FILTRO_AEROPORTI, FILTRO_CENTRALI, FILTRI_N };
+    const std::vector<VoceLista>& lista_bersagli() const;
+    std::vector<int> vista_lista() const;                                    // col filtro di adesso, dal più vicino
+    int bersaglio_scelto() const { return bersaglio_scelto_; }
+    int filtro_lista() const { return filtro_lista_; }
+    void scorri_lista(int verso);
+    void cambia_filtro() { filtro_lista_ = (filtro_lista_ + 1) % FILTRI_N; }
+    void asservi_a_scelto();
+    bool torretta_asservita() const { return asservito_.has_value(); }
+    const Identificazione& identificazione() const { return identificazione_; }
+    std::string testo_identificazione() const;
+    std::string stato_torretta() const;
     // lo spostamento delle carte CART e PIAN: col destro tenuto, o coi tasti dell'MFD
     bool carta_in_spostamento() const { return carta_sposta_; }
     const std::array<double, 2>& carta_spostata() const { return carta_off_; }
@@ -226,7 +249,7 @@ public:
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
     enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU };
-    enum PaginaDestra { TV, ARMA, LASER, REG, STAT };
+    enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS };
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
     void scegli_pagina(int mfd, int pagina) { pagina_[mfd] = pagina; }
@@ -348,6 +371,8 @@ private:
     void pagina_arma();
     void pagina_laser();
     void pagina_reg();
+    void pagina_bersagli();
+    void aggiorna_identificazione();
     void pagina_nav(const Posa& a);
     void pagina_piano();
     void pagina_elenco();
@@ -467,6 +492,14 @@ private:
     std::vector<std::uint8_t> sagoma_;
     Ippodromo ippodromo_;
     bool carta_sposta_ = false, piano_mosso_ = false;
+    mutable std::vector<VoceLista> lista_;
+    mutable bool lista_pronta_ = false;
+    int bersaglio_scelto_ = -1, filtro_lista_ = FILTRO_TUTTI;
+    std::optional<std::array<double, 3>> asservito_;   // dove la lista dice che sta il bersaglio: la torretta ci guarda, ma non è un aggancio
+    Identificazione identificazione_;
+    Tela hud_strato_;                                  // l'HUD si disegna qui, e poi sopra il mondo, con l'alone
+    std::array<std::array<std::uint8_t, 256>, 2> alone_{};   // ogni colore mescolato col verde: accanto al tratto, in diagonale
+    bool alone_pronto_ = false;
     std::array<double, 2> carta_off_{0.0, 0.0};
     bool suolo_attivo_ = false, suolo_dura_ = false, suolo_cabrata_ = false, suolo_automatico_prima_ = false;
     double suolo_h_ = SUOLO_AUTO_MIN_M, suolo_gamma_ = 0.0, suolo_v_ = 0.0, suolo_manetta_ = 0.0, suolo_analogica_ = -1.0;
