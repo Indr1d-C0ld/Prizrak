@@ -3,7 +3,7 @@
 nome = "Colonna di Hersfeld"
 ordine = 12
 data = "17 ottobre 1986"
-ora_partenza = [13, 5, 0]
+ora_partenza = [20, 20, 0]
 scenario = "slice_fulda"
 altri_siti = true
 sommario = "Il 3° squadrone dell'11° ACR, in marcia verso il confine."

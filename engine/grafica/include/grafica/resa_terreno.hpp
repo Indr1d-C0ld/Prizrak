@@ -23,6 +23,23 @@ struct Illuminazione {
     double ambiente = 9.0;        // livelli di colormap
     double diffusa = 19.0;
     double visibilita = 45000.0;  // m: a questa distanza la foschia è piena
+    // la notte: stelle, Luna, e quel che illumina attorno a sé. Di giorno tutto vuoto, e la resa è quella di sempre
+    struct LuceDinamica {
+        V3 p{0, 0, 0};
+        double raggio = 0.0, livello = 0.0;
+    };
+    std::vector<LuceDinamica> dinamiche;
+    bool stelle = false;
+    bool luna_su = false, luna_eclissi = false;
+    V3 luna{0, 0, 1};
+    double luna_fase = 0.0;       // 0 piena, 180 nuova
+    double livello_fumo = -1.0;   // il fumo non è una luce: di notte si vede quanto il terreno. Negativo: non si tocca
+};
+
+// Una luce a terra: un punto emissivo, fuori dalla colormap della luce (dossier 14 §10.4)
+struct LucePunto {
+    float x = 0, y = 0, z = 0;
+    std::uint8_t colore = 0;
 };
 
 class ResaTerreno {
@@ -43,6 +60,8 @@ public:
     // Dopo disegna_istanze(), con la stessa camera: fuoco e fumo come dischi a retino, dietro il terreno e i modelli
     // che li coprono (lo z-buffer si legge, non si scrive), dal più lontano al più vicino, con la foschia
     void disegna_particelle(Tela& tela, const Camera& cam, const std::vector<Particella>& particelle) const;
+    // Dopo disegna(), con la stessa camera: le luci a terra, dietro quel che le copre
+    void disegna_luci(Tela& tela, const Camera& cam, const std::vector<LucePunto>& luci) const;
 
     struct Statistiche {
         int blocchi = 0, triangoli = 0;
@@ -60,6 +79,8 @@ private:
     void disegna_banda(Tela& tela, const Camera& cam, Banda& banda) const;
     void disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& r) const;
+    void disegna_astri(Tela& tela, const Camera& cam) const;
+    double piu_luce(double x, double y, double z) const;
     void triangolo(Tela& tela, const Camera& cam, const Vertice& a, const Vertice& b, const Vertice& c, Banda& banda) const;
     void rasterizza(Tela& tela, const Camera& cam, const Vertice* v, Banda& banda) const;
 

@@ -22,6 +22,7 @@ struct Luogo {
     Tipo tipo = Tipo::citta;
     int rango = 3;                   // 1 a tutto il teatro, 2 a scala media, 3 da vicino
     double lat = 0, lon = 0, x = 0, y = 0;
+    bool pianta_presente = false;   // ha qualcosa nel mondo
     double pista_prua = 0, pista_m = 0;
     int mw = 0, in_rete = 0, chiusa = 0;
 };

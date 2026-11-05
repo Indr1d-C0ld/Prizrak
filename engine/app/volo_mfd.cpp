@@ -188,6 +188,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
     }
     switch (pagina_[1]) {
         case TV:
+            if (tasto == 0) cambia_canale();
             if (tasto == 1) c.campo_ciclo = true;
             if (tasto == 2) c.asservire = true;
             if (tasto == 6) pagina_[1] = BERS;
@@ -485,7 +486,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 2) futuro("IL RIAVVOLGIMENTO");
                 break;
             default:   // TV
-                if (tasto == 0) cosa = "IL CANALE: PER ORA C'È SOLO LA TV";
+                if (tasto == 0) cosa = canale_bl_ ? "PASSA ALLA TV, CHE DI NOTTE È CIECA" : "PASSA ALLA BASSA LUMINOSITÀ, PER LA NOTTE: DI GIORNO SI ACCECA";
                 else if (tasto == 1) cosa = "CAMBIA IL CAMPO: ×1, ×3,5, ×16";
                 else if (tasto == 2) cosa = "RIPORTA LA TORRETTA A RIPOSO: AVANTI E 20° IN BASSO";
                 else if (tasto == 3) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
@@ -679,7 +680,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[2] = {"RIAV", 0, "RIAVVOLGI"};
             break;
         default:   // TV
-            e[0] = {"TV", 2, ""};
+            e[0] = {canale_bl_ ? "BL" : "TV", 2, "CANALE"};
             e[1] = {ZOOM[torretta_.campo()], 1, ""};
             e[2] = {"SERV", 1, "ASSERV"};
             e[3] = {"LAS", laser_ ? 2 : 1, "LASER"};

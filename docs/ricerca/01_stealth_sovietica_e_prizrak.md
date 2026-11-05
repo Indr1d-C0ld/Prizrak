@@ -659,3 +659,9 @@ baie per R-73, cannone da 30 mm, 2 posti in tandem, RCS frontale in banda X 0,02
 - *Moskovskij Komsomolec*, 3 feb 2000 (Ka-58): https://www.mk.ru/editions/daily/article/2000/02/03/128387-kogda-shpionyi-otdyihayut.html
 - Focus.ua, «Sekira-Prizrak»: https://focus.ua/voennye-novosti/729315-drony-rf-dron-matka-sekira-prizrak-letit-na-120-km
 - Fantastic Plastic, Testors MiG-37B «Ferret-E»: https://fantastic-plastic.com/mig-37b-ferret-stealth-fighter-concept-by-testors.html
+
+---
+
+## Aggiunta del 5/11/2026: il tettuccio
+
+Un film conduttore sottile, oro od ossido di indio e stagno (ITO), riflette il radar e resta trasparente: è documentato per F-16 («Have Glass», RCS −15% circa), F-22 e, solo da forum, F-117 **[B]**. I brevetti confermano la pila metallo-ossidi e che lo spessore limita la luce che passa **[M]** (US 8,257,830; US 9,309,589). **Non trovati:** valori di trasmissione. Nel gioco 75%, STIMA.

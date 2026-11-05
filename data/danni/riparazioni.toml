@@ -23,8 +23,8 @@ ponte = 36.0            # il genio getta un ponte di circostanza
 [tempo]
 fra_le_sortite_h = 4.0   # fra una sortita e l'altra, oltre alla sortita stessa
 colonna_ferma_h = 1.0    # una colonna attaccata: sgombera e riparte
-# Finché non c'è la notte si parte col Sole almeno a quest'altezza (la scena non sa ancora disegnare il crepuscolo): di notte il tempo passa, e si ripara
-sole_minimo_gradi = 10.0
+# Si parte a qualunque ora: la notte c'è (nodo 34)
+sole_minimo_gradi = -91.0
 
 # Le macchine: quante ce n'erano è una PROPOSTA DI GIOCO, un reparto sperimentale. Le ore sono STIMA [B]: per i guasti di un aereo che non esiste non ci sono dati.
 [flotta]

@@ -135,6 +135,76 @@ void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo&
     }
 }
 
+double ResaTerreno::piu_luce(double x, double y, double z) const {
+    double piu = 0.0;
+    for (const auto& q : il_.dinamiche) {
+        const double dx = x - q.p.x, dy = y - q.p.y, dz = z - q.p.z, d2 = dx * dx + dy * dy + dz * dz, r2 = q.raggio * q.raggio;
+        if (d2 < r2) piu += q.livello * (1.0 - d2 / r2);
+    }
+    return piu;
+}
+
+void ResaTerreno::disegna_astri(Tela& tela, const Camera& cam) const {
+    // Stelle a punti fissi, le stesse ogni notte, più fitte senza Luna; la Luna col suo disco e la sua fase. Solo dove il terreno non ha scritto
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale();
+    const auto punto = [&](int px, int py, std::uint8_t c) {
+        if (px < vv.x || py < vv.y || px >= vv.x + vv.w || py >= vv.y + vv.h) return;
+        if (zbuf_[static_cast<std::size_t>(py) * W + px] != 0.0f) return;
+        tela.riga(py)[px] = c;
+    };
+    if (il_.stelle) {
+        const int quante = il_.luna_su && !il_.luna_eclissi ? 500 : 1400;
+        for (int i = 0; i < quante; ++i) {
+            std::uint64_t h = (static_cast<std::uint64_t>(i) + 1) * 0x9E3779B97F4A7C15ull;
+            h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+            h ^= h >> 27;
+            const double u = static_cast<double>(h & 0xFFFFF) / 1048575.0, a = static_cast<double>((h >> 20) & 0xFFFFF) / 1048575.0 * 2.0 * std::numbers::pi;
+            const double el = std::asin(u), ce = std::cos(el);   // sull'emisfero: uniforme in sin el
+            if (u < 0.03) continue;
+            const V3 q = cam.in_camera({cam.pos().x + std::sin(a) * ce * 1e6, cam.pos().y + std::cos(a) * ce * 1e6, cam.pos().z + u * 1e6});
+            if (q.z <= 0.0) continue;
+            const int k = static_cast<int>((h >> 40) & 7);
+            punto(static_cast<int>(cam.cx() + f * q.x / q.z), static_cast<int>(cam.cy() - f * q.y / q.z), static_cast<std::uint8_t>(k == 0 ? blocco::SISTEMA + 15 : k < 3 ? blocco::SISTEMA + 7 : blocco::SISTEMA + 8));
+        }
+    }
+    if (il_.luna_su) {
+        const V3 q = cam.in_camera({cam.pos().x + il_.luna.x * 1e6, cam.pos().y + il_.luna.y * 1e6, cam.pos().z + il_.luna.z * 1e6});
+        if (q.z > 0.0) {
+            // mezzo grado di diametro, ma non meno di un disco che si riconosca
+            const double r = std::max(f * std::tan(0.26 * std::numbers::pi / 180.0), 3.0), sx = cam.cx() + f * q.x / q.z, sy = cam.cy() - f * q.y / q.z;
+            const double t = std::cos(il_.luna_fase * std::numbers::pi / 180.0);   // 1 piena, −1 nuova: dove passa il terminatore
+            const std::uint8_t c = il_.luna_eclissi ? static_cast<std::uint8_t>(blocco::ROSSI + 1) : static_cast<std::uint8_t>(blocco::SISTEMA + 15);
+            for (int py = static_cast<int>(sy - r); py <= static_cast<int>(sy + r); ++py)
+                for (int px = static_cast<int>(sx - r); px <= static_cast<int>(sx + r); ++px) {
+                    const double dx = (px + 0.5 - sx) / r, dy = (py + 0.5 - sy) / r;
+                    if (dx * dx + dy * dy > 1.0) continue;
+                    if (dx > t * std::sqrt(std::max(1.0 - dy * dy, 0.0)) && t < 0.97) continue;
+                    punto(px, py, c);
+                }
+        }
+    }
+}
+
+void ResaTerreno::disegna_luci(Tela& tela, const Camera& cam, const std::vector<LucePunto>& luci) const {
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale();
+    for (const auto& l : luci) {
+        const V3 q = cam.in_camera({l.x, l.y, l.z});
+        if (q.z <= VICINO || q.z > il_.visibilita * 2.0) continue;   // una luce si vede ben oltre la foschia che copre il terreno
+        const int px = static_cast<int>(cam.cx() + f * q.x / q.z), py = static_cast<int>(cam.cy() - f * q.y / q.z), lato = q.z < 1500.0 ? 2 : 1;
+        const float iw = static_cast<float>(1.0 / q.z);
+        for (int y = py; y < py + lato; ++y)
+            for (int x = px; x < px + lato; ++x) {
+                if (x < vv.x || y < vv.y || x >= vv.x + vv.w || y >= vv.y + vv.h) continue;
+                if (zbuf_[static_cast<std::size_t>(y) * W + x] > iw * 1.002f) continue;   // lo copre un rilievo davanti
+                tela.riga(y)[x] = l.colore;
+            }
+    }
+}
+
 void ResaTerreno::disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& v) const {
     // Oltre la griglia: un piano di campi alla quota dell'ultimo giro di celle, con la stessa luce e la stessa foschia, così l'orizzonte non finisce nel
     // vuoto. È lo stesso suolo di Terreno::quota. Solo dove il terreno non ha scritto niente e la foschia non ha già coperto tutto: altrove l'immagine non cambia.
@@ -287,6 +357,7 @@ void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il
         for (int i = 1; i < n; ++i) lavori.emplace_back([&, i] { disegna_banda(tela, cam, fasce[static_cast<std::size_t>(i)]); });
         disegna_banda(tela, cam, fasce[0]);
     }
+    if (il_.stelle || il_.luna_su) disegna_astri(tela, cam);
     stat_ = {};
     for (const auto& b : fasce) {
         stat_.blocchi = std::max(stat_.blocchi, b.blocchi);
@@ -312,7 +383,8 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
         const V3 p{t_.x(c), t_.y(r), t_.quota_cella(c, r) - abbassa};
         const V3 q = cam.in_camera(p);
         const auto& s = il_.sole;
-        const double luce = il_.ambiente + il_.diffusa * std::max(0.0, pre_->nx[i] * s.x + pre_->ny[i] * s.y + pre_->nz[i] * s.z);
+        double luce = il_.ambiente + il_.diffusa * std::max(0.0, pre_->nx[i] * s.x + pre_->ny[i] * s.y + pre_->nz[i] * s.z);
+        if (!il_.dinamiche.empty()) luce = std::min(luce + piu_luce(p.x, p.y, p.z), 30.9);
         return Vertice{q.x, q.y, q.z, luce, norma(p - cp), p.x, p.y};
     };
 
@@ -456,7 +528,8 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                 double lv = il_.ambiente + il_.diffusa * std::max(0.0, punto(n, il_.sole));
                 V3 h = il_.sole + verso;
                 h = h * (1.0 / std::max(norma(h), 1e-9));
-                if (punto(n, h) > 0.985) lv += 5.0;
+                if (punto(n, h) > 0.985) lv += il_.stelle ? 1.0 : 5.0;   // il riflesso della Luna è poca cosa
+                if (!il_.dinamiche.empty()) lv += piu_luce(bar.x, bar.y, bar.z);
                 if (ist.relitto) lv *= 0.35;   // bruciato
                 colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), colore);
             }
@@ -548,8 +621,10 @@ void ResaTerreno::disegna_particelle(Tela& tela, const Camera& cam, const std::v
                 copertura = 1.0;
                 break;
         }
-        const std::uint8_t colore =
-            nebbia_(std::clamp(static_cast<int>(q.z / il_.visibilita * 15.0), 0, 15), static_cast<std::uint8_t>(blocco::FUOCO + gradino));
+        // il fuoco è luce; il fumo e le scie di notte si vedono quanto il terreno
+        std::uint8_t base = static_cast<std::uint8_t>(blocco::FUOCO + gradino);
+        if (il_.livello_fumo >= 0.0 && (p->tipo == TipoParticella::fumo || p->tipo == TipoParticella::scia)) base = luce_(std::clamp(static_cast<int>(il_.livello_fumo), 0, 31), base);
+        const std::uint8_t colore = nebbia_(std::clamp(static_cast<int>(q.z / il_.visibilita * 15.0), 0, 15), base);
         const double sx = cam.cx() + f * q.x / q.z, sy = cam.cy() - f * q.y / q.z;
         // un raggio minimo: da lontano fiamma e scia restano un punto, come a occhio
         const double rp = std::max(raggio * f / q.z, p->tipo == TipoParticella::fiamma ? 1.5 : p->tipo == TipoParticella::scia ? 0.9 : 0.6);

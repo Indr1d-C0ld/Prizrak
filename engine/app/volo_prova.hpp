@@ -38,6 +38,7 @@
 #include "nucleo/torretta.hpp"
 #include "nucleo/volo.hpp"
 #include "scena.hpp"
+#include "sole.hpp"
 #include "sistemi.hpp"
 
 namespace prizrak {
@@ -174,7 +175,17 @@ public:
     using Punto = PuntoPiano;
     void imposta_rotta(std::vector<Punto> rotta, double raggio_m);
     void imposta_ora(double secondi_del_giorno) { ora_partenza_ = secondi_del_giorno; }   // orologio di bordo
-    void imposta_sole(int giorno_anno, double ore, double lat, double lon);   // il Sole di quel momento: resta dov'è per tutto il volo
+    // Il Sole e la Luna di quel momento, e con loro la luce: restano così per tutto il volo. Giorno, crepuscolo o notte decidono palette e foschia
+    void imposta_sole(int giorno_anno, double ore, double lat, double lon);
+    double lux() const { return lux_; }
+    int luci_a_terra() const { return static_cast<int>(luci_ora_.size()); }   // quelle dell'ultimo disegno
+    bool di_notte() const { return notte_; }
+    std::string testo_cielo() const;           // per il briefing: «LUNA PIENA 40», «LUNA IN ECLISSE», «SENZA LUNA», «SOLE 30»
+    bool canale_bl() const { return canale_bl_; }
+    void cambia_canale() { canale_bl_ = !canale_bl_; }
+    double fattore_canale() const;             // quanto del contrasto lascia la luce di adesso al canale scelto: 0 cieco, 1 pieno
+    double campo_vista() const;                // il campo del canale scelto
+    const Palette& palette_giorno() const { return pal_giorno_; }
     int macchina_in_volo() const { return macchina_; }   // il numero; 0 fuori dalla guerra
     const std::vector<Punto>& rotta() const { return rotta_; }
     int prossimo_punto() const { return prossimo_; }   // indice in rotta(); rotta().size() a rotta finita
@@ -522,6 +533,40 @@ private:
 
     Palette pal_;
     Colormap luce_, nebbia_;
+    Palette pal_giorno_, pal_crepuscolo_, pal_notte_;
+    Colormap nebbia_giorno_, nebbia_crepuscolo_, nebbia_notte_;
+    enum class Luce { giorno, crepuscolo, notte };
+    Luce luce_ora_ = Luce::giorno;
+    void cambia_luce(Luce l);
+    void luce_diurna();
+    double lux_ = 46300.0, sole_el_ = 30.0;
+    bool notte_ = false, canale_bl_ = false;
+    Illuminazione il_giorno_;
+    struct ParametriLuce {
+        double log_buio = -3.7, log_chiaro = -0.6, livello_buio = 1.6, livello_chiaro = 7.0, vis_buio = 6000.0, vis_chiaro = 16000.0;
+        double ecl_massimo = 19.3, ecl_totale = 1.23, ecl_parziale = 3.6, ecl_resta = 0.002;
+        double tv_pieno = 50.0, tv_cieco = 1.0, bl_troppa = 100.0, bl_pieno = 0.25, bl_minimo = 0.25, bl_largo = 7.3, bl_stretto = 3.65, canopy = 0.75;
+        int citta_resta = 3;
+    } pl_;
+    PosizioneLuna luna_{};
+    bool eclissi_ = false;
+    // le luci a terra: per voce del catalogo, una volta sola
+    struct GruppoLuci {
+        int luogo = -1;
+        double x = 0.0, y = 0.0, raggio = 0.0;
+        bool militare = false;
+        std::vector<LucePunto> punti;
+    };
+    std::vector<GruppoLuci> luci_gruppi_;
+    void prepara_luci();
+    std::vector<LucePunto> luci_ora_;
+    struct Lampo {
+        double x, y, z, fine_s, raggio, livello;
+    };
+    mutable std::vector<Lampo> lampi_;
+    void lampo(double x, double y, double z, double raggio, double livello, double durata);
+    void luci_della_scena();
+    void disegna_mondo_dietro_vetro(Tela& t, const Camera& cam);
     Carattere a14_, b10_, b7_, fosforo_;
     Cockpit cockpit_;
     std::string vista_ = "frontale";

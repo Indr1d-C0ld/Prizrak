@@ -112,7 +112,8 @@ gli usi noti sono successivi (dossier 01 §6.3).
   completa per settore e banda, dal VHF alla Ku, con i moltiplicatori per baie aperte e carrello.
 - **Baie**: 2 principali da 5,0 × 1,6 × 0,95 m (fino a 1600 kg ciascuna), 2 laterali da 3,1 × 0,6 × 0,6 m per R-73 o
   R-60M; cannone GSh-301 dietro uno sportello. Si adottano le misure del dossier 03 §8.2, più larghe di quelle del
-  dossier 01 §7.6, perché lasciano margine agli eiettori e alle alette fisse della Kh-58 (1,17 m).
+  dossier 01 §7.6, perché lasciano margine agli eiettori e alle alette fisse della Kh-58 (1,17 m). **Solo baie interne**
+  (scelta del 5/11/2026): niente piloni esterni, nemmeno gli amovibili proposti dal dossier 01 §7.
 - **Carrello** robusto per piste semipreparate: parafango sul ruotino, pneumatici a bassa pressione, paracadute freno.
 - **Monoposto**, come l'F-19: il giocatore fa tutto da solo, pilotaggio, sensori, armi e guerra elettronica. È una
   scelta di gioco consapevole: il dossier 01 §7.11 proponeva due posti in tandem per il carico di lavoro. Le masse
@@ -265,6 +266,9 @@ danni al debriefing.
 - **Accoppiamento arma–bersaglio**: hangar rinforzati che chiedono il penetratore, ponti colpiti sulla campata giusta,
   depositi con esplosioni secondarie e incendi.
 - **Armamento a terra** con scelta ampia: peso, resistenza, baricentro, carburante, RCS, con conseguenze in volo.
+- **Catalogo** (scelte del 5/11/2026): il lotto largo del dossier 21 §10.1, solo in baia. Ogni arma è disponibile solo dalla sua
+  data di servizio, anche per il prototipo: fino ad aprile 1984 il Prizrak non ha il cannone, e R-73, R-27 e KAB-500Kr arrivano
+  anch'essi nel 1984.
 
 ### 8.1 Capacità da caccia
 Il Prizrak è anche un caccia, non solo un attaccante con missili di autodifesa:
@@ -628,6 +632,7 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    ah. **Radio, Doppler e bussola** (nodo 31, versione 0.31.0): RSBN e ARK sui fari nostri, il Doppler che aiuta ed emette, la bussola che si rompe, il Relyef che vuole il radioaltimetro.
    ai. **I fari e le frequenze** (nodo 32, versione 0.32.0): l'elenco dei fari dalle fonti, con le lacune dichiarate, e le radio da sintonizzare.
    aj. **I fari degli altri e il Morse** (nodo 33, versione 0.33.0): radio e radiofari della RFT che in guerra tacciono o mentono; il primo suono del gioco, il Morse in cuffia.
+   ak. **La notte** (nodo 34, versione 0.34.0): Sole e Luna veri con l'eclissi del 17 ottobre 1986, cielo, cabina e terreno di notte, luci a terra, luce di scoppi e motori, canale a bassa luminosità, cinque missioni al buio.
    - Richiesta dell'utente del 5/11/2026: **gran parte delle sortite in piena notte**. Modalità notturna di HUD e cockpit coerente con l'epoca, luci urbane e artificiali, effetti di esplosioni e luci di mezzi e sorveglianza, ciclo lunare dinamico; con lo studio dei danni, incendi dinamici.
    - Ordine dei prossimi blocchi, confermato il 5/11/2026: carta e simbologia (nodo 22), targeting vero (contrasto, foto sull'MFD, punti segnati, via HUD), il teatro che vive (mezzi, centro di controllo, batterie vicine, missioni), carico e cannone, avionica e danni, la notte (con la luce dinamica e il canopy), rifinitura; da collocare: il fascicolo del bersaglio sfogliabile nel briefing; alla fine, volo libero e addestramento guidato a fasi con voto e scheda. Altre idee, non ordinate: il volo notturno; mezzi e missioni distribuite sull'area; annotazioni e simboli della carta del briefing, centro di controllo che chiude la slice, schede dei mezzi con le armi, strade e traffico a lotti, schermata del carico, cannone e missioni di azione.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un

@@ -473,22 +473,21 @@ TEST_CASE("teatro: le squadre sono poche: prima i radar, una squadra colpita non
     CHECK(dopo.perdite.size() == 1);
 }
 
-TEST_CASE("teatro: l'ora va avanti col Sole: di notte non si parte, e la data sull'ordine cambia") {
+TEST_CASE("teatro: l'ora va avanti col Sole, si parte anche di notte, e la data sull'ordine cambia") {
     CHECK(posizione_sole(290, 12.0, 50.5, 10.0).el_gradi == doctest::Approx(30.0).epsilon(0.03));
     CHECK(posizione_sole(290, 7.0, 50.5, 10.0).el_gradi < 5.0);
     CHECK(posizione_sole(290, 9.0, 50.5, 10.0).az_gradi < 150.0);    // al mattino a sud-est
     CHECK(posizione_sole(290, 15.0, 50.5, 10.0).az_gradi > 210.0);   // il pomeriggio a sud-ovest
     CHECK(posizione_sole(290, 22.0, 50.5, 10.0).el_gradi < 0.0);
-    // una sortita alle 14:45, più 4 ore e mezza: le 19:15, e si aspetta il mattino dopo
+    // una sortita alle 14:45, più 4 ore e mezza: le 19:15. Di notte si parte: nessuna attesa
     VoloProva v(DATI);
     v.imposta_ora(14.75 * 3600.0);
     const StatoTeatro s = v.chiudi_sortita(1800.0);
     CHECK(s.inizio_h == doctest::Approx(14.75));
-    CHECK(s.orologio_h() > 24.0 + 7.5);
-    CHECK(s.orologio_h() < 24.0 + 10.0);
+    CHECK(s.orologio_h() == doctest::Approx(19.25).epsilon(0.01));
     Terreno t = Terreno::piatto(101, 1000.0, 300.0);
     DatiMissione d = DatiMissione::carica(FILE_MISSIONE, t);
-    d.quando(s.orologio_h());
+    d.quando(24.0 + 8.5);
     CHECK(d.data == "18 ottobre 1986");
     CHECK(d.giorno_anno == 291);
     CHECK(std::any_of(d.righe.begin(), d.righe.end(), [](const std::string& r) { return r.find("18 ottobre") != std::string::npos; }));
@@ -725,4 +724,130 @@ TEST_CASE("teatro: dalla scheda le sortite si seguono, e il nastro porta con sé
     r.completa();
     CHECK(r.impronta() == m.registro().testa.impronta_finale);
     CHECK(r.dal_vivo().stato_teatro().in_testo() == s.in_testo());   // il replay non cambia la guerra
+}
+
+TEST_CASE("notte: Sole e Luna veri; il 17 ottobre 1986 c'è l'eclissi; di giorno la scena è quella di sempre") {
+    // la Luna è piena proprio all'ora dell'eclissi vera, 19:18 UT, e alta sull'orizzonte
+    const auto piena = posizione_luna(290, 20.3, 50.5, 10.0);
+    CHECK(piena.fase_gradi < 3.0);
+    CHECK(piena.el_gradi > 15.0);
+    CHECK(posizione_luna(297, 20.3, 50.5, 10.0).fase_gradi > 60.0);   // una settimana dopo, verso il quarto
+    // i lux del dossier 07 §8.2 e §8.3
+    CHECK(lux_sole(-6.0) == doctest::Approx(3.41));
+    CHECK(lux_sole(-12.0) == doctest::Approx(0.00806));
+    CHECK(lux_luna(60.0, 0.0) == doctest::Approx(0.22).epsilon(0.05));
+    CHECK(lux_luna(30.0, 90.0) == doctest::Approx(0.0097).epsilon(0.1));
+    CHECK(lux_luna(-5.0, 0.0) == doctest::Approx(0.0));
+    VoloProva v(DATI);
+    const std::uint8_t cielo_giorno = static_cast<std::uint8_t>(v.palette().rgb(blocco::CIELO)[2]);
+    v.imposta_sole(290, 12.0, 50.5, 10.0);
+    CHECK_FALSE(v.di_notte());
+    CHECK(v.lux() > 10000.0);
+    CHECK(v.testo_cielo().starts_with("SOLE"));
+    CHECK(v.palette().rgb(blocco::CIELO)[2] == cielo_giorno);
+    // di notte la palette cambia, e l'eclissi toglie quasi tutta la luna
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    CHECK(v.di_notte());
+    const double con_luna = v.lux();
+    CHECK(con_luna == doctest::Approx(0.18).epsilon(0.3));
+    CHECK(v.testo_cielo().starts_with("LUNA PIENA"));
+    CHECK(v.palette().rgb(blocco::CIELO)[2] != cielo_giorno);
+    v.imposta_sole(290, 20.3, 50.5, 10.0);
+    CHECK(v.lux() < con_luna / 100.0);
+    CHECK(v.testo_cielo() == "LUNA IN ECLISSE");
+    // il giorno dopo, stessa ora, eclissi finita
+    v.imposta_sole(291, 21.0, 50.5, 10.0);
+    CHECK(v.testo_cielo() != "LUNA IN ECLISSE");
+    // di nuovo il giorno: tutto come prima
+    v.imposta_sole(290, 12.0, 50.5, 10.0);
+    CHECK(v.palette().rgb(blocco::CIELO)[2] == cielo_giorno);
+}
+
+TEST_CASE("notte: la TV è cieca, il canale BL vede ma non di giorno; il campo cambia col canale") {
+    VoloProva v(DATI);
+    v.imposta_sole(290, 12.0, 50.5, 10.0);
+    CHECK(v.fattore_canale() == doctest::Approx(1.0));
+    v.cambia_canale();
+    CHECK(v.canale_bl());
+    CHECK(v.fattore_canale() == doctest::Approx(0.0));   // di giorno l'intensificatore si acceca
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    CHECK(v.fattore_canale() > 0.8);                      // Luna piena
+    CHECK(v.campo_vista() <= 7.3);
+    v.cambia_canale();
+    CHECK(v.fattore_canale() == doctest::Approx(0.0));
+    // nell'eclissi il BL c'è, ma con poco
+    v.cambia_canale();
+    v.imposta_sole(290, 20.3, 50.5, 10.0);
+    CHECK(v.fattore_canale() < 0.5);
+    CHECK(v.fattore_canale() >= 0.25);
+    // i disegni reggono, e il decollo riparte da TV
+    Tela t;
+    ComandiBanco tor;
+    tor.torretta = true;
+    v.passo(tor, 1.0 / 60.0);
+    for (int i = 0; i < 5 * 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    ComandiBanco sens;
+    sens.vista = "sensore";
+    v.passo(sens, 1.0 / 60.0);
+    v.disegna(t, 1.0, {});
+    v.azzera_interfaccia();
+    CHECK_FALSE(v.canale_bl());
+}
+
+TEST_CASE("notte: le luci a terra: le città di notte sì e di giorno no, oscurate in guerra, spente senza corrente") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.56, 9.68, 800.0, 90.0);   // sopra Fulda
+    Tela t;
+    v.imposta_sole(290, 12.0, 50.5, 10.0);
+    v.disegna(t, 1.0, {});
+    CHECK(v.luci_a_terra() == 0);
+    v.imposta_sole(290, 23.5, 50.5, 10.0);
+    v.disegna(t, 1.0, {});
+    const int pace = v.luci_a_terra();
+    CHECK(pace > 100);
+    StatoTeatro s;
+    s.sortite = 1;
+    v.imposta_stato(s);
+    v.disegna(t, 1.0, {});
+    const int guerra = v.luci_a_terra();
+    CHECK(guerra < pace);
+    CHECK(guerra > 0);
+    // i trasformatori attorno a Fulda: quella città si spegne
+    const auto& cat = v.luoghi().tutti();
+    const auto& pr = v.luoghi().proprieta();
+    const Luogo* f = nullptr;
+    for (const auto& l : cat)
+        if (l.nome == "Fulda") f = &l;
+    REQUIRE(f);
+    StatoTeatro b;
+    b.sortite = 1;
+    for (const auto& n : v.luoghi().nodi_rete()) {
+        const Luogo& q = cat[static_cast<std::size_t>(n.luogo)];
+        if (std::hypot(q.x - f->x, q.y - f->y) >= 35000.0) continue;
+        for (std::size_t k = 0; k < pr.size(); ++k)
+            if (pr[k].luogo == n.luogo && pr[k].modello == "trasformatore") b.aggiungi({StatoTeatro::Genere::struttura, std::to_string(k), q.nome, "trasformatore", 0.0, 720.0});
+    }
+    v.imposta_stato(b);
+    v.disegna(t, 1.0, {});
+    if (!v.citta_al_buio().empty()) CHECK(v.luci_a_terra() < guerra);
+}
+
+TEST_CASE("notte: la scheda dà ordini di notte e l'ora è sul foglio; il nastro di notte si rifà uguale") {
+    ScenaMissione m(DATI, DATI + "/missioni/cintura_nord.toml");
+    CHECK(m.dati_missione().ora[0] == 21);
+    CHECK(m.volo().di_notte());
+    m.passo(invio(), 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    CHECK(m.volo().di_notte());
+    for (int i = 0; i < 600; ++i) m.passo(ComandiBanco{}, 1.0 / 60.0);
+    ComandiBanco fine;
+    fine.fine_missione = true;
+    m.passo(fine, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    ScenaReplay r(DATI, RegistroComandi::da_byte(m.registro().in_byte()));
+    r.completa();
+    CHECK_FALSE(r.divergenza());
+    r.salta(r.durata());
+    r.completa();
+    CHECK(r.impronta() == m.registro().testa.impronta_finale);
 }

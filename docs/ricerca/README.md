@@ -28,6 +28,7 @@ Le scelte che ne derivano stanno in `docs/00_VISIONE.md`.
 | 18 | [Ricognizione nella Guerra fredda](18_ricognizione_guerra_fredda.md) | Reparti di ricognizione sovietici per teatro, macchine fotografiche, contenitori KKR e complesso BKR-1, radar laterali, ELINT e trasmissione dati; satelliti sovietici 1983–89; ricognitori NATO, missioni di collegamento e contro-ricognizione; interpretazione (NIIRS, STANAG 3769, errori); fascicolo del bersaglio e confronto in volo; fisica delle foto con casi di prova; missioni proposte | Fatto, 3/11/2026 |
 | 19 | [Completamento del mondo](19_completamento_del_mondo.md) | Circa 90 voci: edifici alti e tralicci per teatro e anno, industria, potassa e piattaforme petrolifere, mezzi da lavoro e stagionali, elicotteri civili e di Stato, volo a vela, cargo, sottomarini in superficie, navi spia e guardie costiere, aree d'esercitazione e stazioni radio; regole di nascita e morte delle strutture | Fatto, 3/11/2026 |
 | 20 | [La carta di lavoro: segni e cartografia](20_simbologia_della_carta.md) | Segni sovietici per aeroporti, SAM, radar e reparti, con la confidenza di ciascuno; stile dei fogli; la rete del 1986 da OpenStreetMap |
+| 21 | [Catalogo dell'armamento intorno al 1986](21_catalogo_armamento_1986.md) | Lista unica da cui attingere: cannoni, proietti e contenitori; aria-aria; aria-terra guidate; razzi e lanciatori; bombe, incendiarie, cassette e bombe speciali; attacchi; dotazioni degli aerei veri; esclusi per data; spunti per missione. Completa il dossier 03 | Fatto, 5/11/2026 |
 
 ## Dossier possibili in seguito
 
@@ -82,3 +83,5 @@ Le scelte che ne derivano stanno in `docs/00_VISIONE.md`.
 - **19**: altezze del 1986 dei cumuli di potassa e dei tralicci di Kreuzberg e Hummelskopf; regole di segnalazione
   degli ostacoli dell'epoca; larghezza e regole dell'ADIZ; piattaforme di Rostam, Sassan e Sirri; tipo del Christoph
   28 nel 1984; transiti sovietici negli Stretti; posizioni delle navi spia; campi d'aviazione civili della slice.
+- **21**: carica dei proietti da 30 mm; limite di raffica del GSh-30-1; dati fisici di SAB-100, FOTAB, OMAB, DAB e AGITAB;
+  date delle varianti di razzi; quali ZAB e ZB erano in linea nel 1986; armamento per reparto.

@@ -76,6 +76,7 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         l.chiusa = (*s)["chiusa"].value_or(0);
         // la pianta c'è solo se si sa dove sta il sito; di un reparto noto solo per la sua città non si mette niente nel mondo
         if (const std::string pianta = (*s)["pianta"].value_or(std::string{}); !pianta.empty()) {
+            l.pianta_presente = true;
             const auto* el = t["piante"][pianta]["elementi"].as_array();
             if (!el) throw std::runtime_error(percorso + ": pianta sconosciuta per " + l.nome + ": " + pianta);
             for (const auto& e : *el) {

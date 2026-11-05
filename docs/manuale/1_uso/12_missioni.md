@@ -22,14 +22,14 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 *Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Finita una missione, si torna qui. Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
 
-| № | Missione | Obiettivo | Teatro |
-|---|---|---|---|
-| 9 | Porta aperta | i due HPI di Reiterswiesen | solo la difesa della missione |
-| 10 | Cintura nord | i due HPI della batteria belga di Flechtdorf; largo a nord, oltre il radar della Wasserkuppe | tutto acceso |
-| 11 | Occhio spento | il TPS-43E della Wasserkuppe, con Wildflecken a 13 km | tutto acceso |
-| 12 | Colonna di Hersfeld | 2 mezzi del 3° squadrone dell'11° ACR, che intanto si muove | tutto acceso |
-| 13 | Waldheide | un ricovero del sito dei Pershing II, in fondo al teatro | tutto acceso |
-| 14 | Lauda | le tre antenne del centro di controllo | tutto acceso |
+| № | Missione | Ora del 17 ottobre | Obiettivo | Teatro |
+|---|---|---|---|---|
+| 9 | Porta aperta | 11:20, di giorno | i due HPI di Reiterswiesen | solo la difesa della missione |
+| 10 | Cintura nord | 21:30, Luna piena | i due HPI della batteria belga di Flechtdorf; largo a nord, oltre il radar della Wasserkuppe | tutto acceso |
+| 11 | Occhio spento | 23:10, Luna piena | il TPS-43E della Wasserkuppe, con Wildflecken a 13 km | tutto acceso |
+| 12 | Colonna di Hersfeld | 20:20, **in piena eclissi** | 2 mezzi del 3° squadrone dell'11° ACR, che intanto si muove | tutto acceso |
+| 13 | Waldheide | 03:40, Luna piena | un ricovero del sito dei Pershing II, in fondo al teatro | tutto acceso |
+| 14 | Lauda | 02:15, Luna piena | le tre antenne del centro di controllo | tutto acceso |
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
@@ -50,7 +50,7 @@ Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge
 
 *Nodo 27, versione 0.27.0.* Partendo dalla scheda degli ordini, le sortite si seguono: quel che rompi resta rotto. Il teatro si ricorda di tutto in `replay/teatro.txt`, anche se chiudi il gioco. La scheda mostra le ore di guerra, le sortite e i pezzi fuori uso. **`R`, due volte, sulla scheda:** guerra nuova, teatro intatto. Lo stato di un'altra versione del gioco non si carica.
 
-**Il tempo.** *Nodo 28, versione 0.28.0.* Fra una sortita e l'altra passano la durata del volo più almeno 4 ore (stima). L'ordine riporta data e ora vere della guerra, a partire dal 17 ottobre 1986. Il Sole è quello di quel momento (formule di Spencer, ora MEZ) e resta fermo per tutto il volo. **La notte non c'è ancora:** si parte solo col Sole sopra i 10°, tra le 8 e le 15 circa a metà ottobre, e il resto del tempo passa senza voli. Intanto si ripara.
+**Il tempo.** *Nodo 28, versione 0.28.0; dal nodo 34 anche di notte.* Fra una sortita e l'altra passano la durata del volo più almeno 4 ore (stima). L'ordine riporta data e ora vere della guerra, a partire dal 17 ottobre 1986, e si parte a qualunque ora. La luce di quel momento resta ferma per tutto il volo.
 
 **Le riparazioni.** Stime, in `data/danni/riparazioni.toml`, nell'ordine di grandezza del dossier 16. Sono ore di lavoro di una squadra:
 
@@ -109,6 +109,28 @@ Se le macchine sono tutte in officina, il tempo passa finché una non è pronta.
 - **Strade:** si interrompono solo ai ponti sulle strade delle colonne, e le colonne non cercano un'altra strada.
 - **Difese:** si spostano solo gli I-HAWK; il TPS-43E e il centro restano dove sono.
 - **Siti accesi:** con un sito acceso le strutture del catalogo su quel sito lasciano il posto agli elementi della difesa: un pezzo rotto vale nel modo in cui è stato rotto.
+
+## 12.1.3 La notte
+
+*Nodo 34, versione 0.34.0.* Quasi tutte le missioni partono di notte. Sul briefing, sotto la carta, leggi che cielo trovi: `LUNA PIENA 40` (fase e altezza), `LUNA IN ECLISSE`, `SENZA LUNA` o `SOLE 30`.
+
+**Il cielo è quello vero.** Sole e Luna hanno posizione e fase calcolate per data, ora e luogo, e l'illuminamento viene dal dossier 07. La Luna piena alta dà circa 0,2 lux, le sole stelle 0,0002: mille volte meno.
+
+**L'eclissi è storica.** Il 17 ottobre 1986 c'è stata davvero un'eclissi totale di Luna, con massimo alle 20:18 ora dell'Europa centrale, totalità di 1 ora e 14 e fase parziale di 3 ore e 36. Fra le 19:41 e le 20:55 circa, quindi, la notte è buia nonostante la Luna piena: la «Colonna di Hersfeld» ci vola dentro. Quanta luce resta in totalità è una stima.
+
+**La torretta di notte.** La TV è cieca, e il canale va cambiato a mano (capitolo 7).
+
+**Le luci a terra** (proposta di resa, non un censimento):
+- **Città:** punti gialli e bianchi, più fitti nelle grandi. Si vedono anche oltre la foschia che copre il terreno.
+- **Aeroporti e basi:** file bianche sulle piste, lampioni attorno ai siti.
+- **Colonne:** un punto rosso fioco per mezzo, le luci da colonna.
+- **In guerra:** dalla seconda sortita le città sono oscurate, ne resta acceso un punto su tre, e piste e siti si spengono. Una città **senza corrente** (§12.1.2) si spegne del tutto, anche in volo, nell'istante in cui cade la rete.
+
+**La luce che si muove.** Scoppi, incendi, motori dei missili e il nostro postbruciatore illuminano terreno e modelli attorno a loro. Di notte un postbruciatore si nota, e un serbatoio in fiamme rischiara la campagna per più di un chilometro (dossier 16 §7.13). Il fumo di notte si vede quanto il terreno, non è più chiaro.
+
+**Il tettuccio.** Gli stealth veri (F-117, F-22) hanno un film metallico sottile sul tettuccio, oro o ossido di indio e stagno, che riflette il radar ed è trasparente (dossier 01): quindi il Prizrak **non è oscurato**. Quanta luce passi non l'ho trovato: stimo il 75%. Di notte la vista dalla cabina è un po' più scura della vista esterna; di giorno non si nota, perché l'occhio si adatta.
+
+**Che cosa non c'è ancora:** la Luna e il Sole non si muovono durante il volo; le ombre lunghe della Luna sul terreno; i riflessi degli strumenti sul tettuccio; la carta `F3`, che resta chiara come un foglio sotto la lampada; i bengala; il crepuscolo col rosso dell'orizzonte; luci di città su quote e strade reali; l'illuminazione dei valichi del confine. Il traffico stradale non c'è, né di giorno né di notte.
 
 ## 12.2 «Porta aperta»
 

@@ -249,3 +249,16 @@ Chi lo preferisce può attivare l'assistenza «immagine pulita», che resta segn
   accesi.
 - **Vibrazioni**: oltre i 4 g e in turbolenza l'immagine trema.
 - **Termico esaurito o guasto**: si torna alla bassa luminosità e alla Luna.
+
+## Il canale: TV o bassa luminosità
+
+*Nodo 34, versione 0.34.0.* Il primo tasto della pagina TV passa dalla **TV** al canale **BL**, un intensificatore d'immagine sul modello del Merkuriy (concept 02). Il nome del canale è in alto sull'immagine, con quel che gli manca.
+
+| Canale | Giorno | Notte | Campo |
+|---|---|---|---|
+| **TV** | piena sopra i 50 lux | **cieca** sotto 1 lux: `LUCE` | i tre campi |
+| **BL** | **abbagliato** sopra i 100 lux: `SOLE` | piena con la Luna; `POCA LUCE` e scintille al buio | 7,3° e, stretto, 3,65° |
+
+Il contrasto dell'inseguimento dipende dalla luce: senza abbastanza luce la torretta non aggancia. Con le sole stelle il BL lascia un quarto del contrasto, e aggancia solo da vicino. Il laser va uguale, di giorno e di notte: la macchia non ha bisogno di luce.
+
+Soglie, guadagno e scintille sono stime, tranne i 50 lux delle armi TV (dossier 03) e i campi (concept 02). Non c'è ancora il **canale termico**, né la «bruciatura» dell'intensificatore su un lampo. Il riconoscimento non cambia col canale: anche questo è da fare.

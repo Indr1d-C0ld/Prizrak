@@ -321,7 +321,7 @@ void VoloProva::aggiorna_identificazione() {
         const auto& m = colonne_->mezzi()[static_cast<std::size_t>(oggetto_->mezzo)];
         const double d = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
         // i criteri di Johnson del carro: 3,5 m di lato, non tutta la lunghezza
-        const double portata_m = std::min(CARRO_RICONOSCIUTO_M * 3.5 / CARRO_M / torretta_.campo_deg(), VISIBILITA_MAX_M);
+        const double portata_m = std::min(CARRO_RICONOSCIUTO_M * 3.5 / CARRO_M / campo_vista(), VISIBILITA_MAX_M);
         if (d > portata_m || mascherata()) {
             identificazione_.stato = Identificazione::Stato::lontano;
             return;
@@ -353,7 +353,7 @@ void VoloProva::aggiorna_identificazione() {
     }
     const auto& b = lista[static_cast<std::size_t>(chi)];
     const double dist = std::sqrt((s.x - oggetto_->x) * (s.x - oggetto_->x) + (s.y - oggetto_->y) * (s.y - oggetto_->y) + (s.z - oggetto_->z) * (s.z - oggetto_->z));
-    const double portata = std::min(CARRO_RICONOSCIUTO_M * b.dimensione_m / CARRO_M / torretta_.campo_deg(), VISIBILITA_MAX_M);
+    const double portata = std::min(CARRO_RICONOSCIUTO_M * b.dimensione_m / CARRO_M / campo_vista(), VISIBILITA_MAX_M);
     identificazione_.voce = chi;
     if (dist > portata || mascherata()) {
         identificazione_.stato = Identificazione::Stato::lontano;
@@ -370,11 +370,11 @@ namespace {
 constexpr double CONTRASTO_MIN = 0.2, CONTRASTO_PERSO = 0.14, RIGHE_TV = 400.0, RIGHE_MIN = 6.0, MEMORIA_S = 8.0, TRAMA_MIN = 0.1, DERIVA_RAD_S = 5e-4;
 }
 
-double VoloProva::finestra_m(double dist) const { return 0.1 * dist * torretta_.campo_deg() * G; }
+double VoloProva::finestra_m(double dist) const { return 0.1 * dist * campo_vista() * G; }
 
 double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) const {
     // il contrasto dell'oggetto sul suo sfondo (STIMA) e quel che ne lascia la foschia, secondo Koschmieder (concept 02 §6). Su una strada lo sfondo è la strada, non il suolo attorno
-    if (su_strada) return 0.5 * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
+    if (su_strada) return 0.5 * fattore_canale() * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
     double c0 = 0.5;
@@ -387,7 +387,7 @@ double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) c
         case Suolo::roccia: c0 = 0.4; break;
         default: break;
     }
-    return c0 * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
+    return c0 * fattore_canale() * std::exp(-3.912 * dist / VISIBILITA_MAX_M);
 }
 
 double VoloProva::trama_a(double x, double y, double raggio) const {
@@ -433,7 +433,7 @@ void VoloProva::prova_punto() {
         annota("PUNTO: NIENTE NELLA FINESTRA");
         return;
     }
-    if (dim / (dist * torretta_.campo_deg() * G) * RIGHE_TV < RIGHE_MIN) {
+    if (dim / (dist * campo_vista() * G) * RIGHE_TV < RIGHE_MIN) {
         annota("PUNTO: TROPPO PICCOLO, STRINGI IL CAMPO");
         return;
     }

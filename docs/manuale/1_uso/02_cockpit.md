@@ -85,7 +85,7 @@ della tastiera: laser, baie, campo, asservimento.
 
 | Pagina | In alto | In basso |
 |---|---|---|
-| **TV** | TV (canale) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · BER (la lista dei bersagli) · INS (aggancia o sgancia la torretta) · STAT (va alla pagina dello stato, anche con `S`: capitolo 3, §3.6.1) · PAG |
+| **TV** | TV o BL (canale, capitolo 7) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · BER (la lista dei bersagli) · INS (aggancia o sgancia la torretta) · STAT (va alla pagina dello stato, anche con `S`: capitolo 3, §3.6.1) · PAG |
 | **ARMA** | ARMA · BAIA (baie aperte o chiuse) · SAL · AGG · TV (torna alla pagina TV) | PAG |
 | **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) | PAG |
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |

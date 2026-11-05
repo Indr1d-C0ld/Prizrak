@@ -3,7 +3,7 @@
 nome = "Waldheide"
 ordine = 13
 data = "17 ottobre 1986"
-ora_partenza = [14, 0, 0]
+ora_partenza = [3, 40, 0]
 scenario = "slice_fulda"
 altri_siti = true
 sommario = "Il sito dei Pershing II a Heilbronn: lontano, in fondo al teatro."

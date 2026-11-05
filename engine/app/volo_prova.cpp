@@ -10,7 +10,6 @@
 #include <numbers>
 
 #include "grafica/tela.hpp"
-#include "sole.hpp"
 #include "testo.hpp"
 #include "toml.hpp"
 
@@ -73,6 +72,35 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     il_.ambiente = 9.0;
     il_.diffusa = 19.0;
     il_.visibilita = 45000.0;
+    il_giorno_ = il_;
+    pal_giorno_ = pal_;
+    pal_crepuscolo_ = Palette::carica(d + "/stile/palette_crepuscolo.pal");
+    pal_notte_ = Palette::carica(d + "/stile/palette_notte_cockpit.pal");
+    nebbia_giorno_ = nebbia_;
+    nebbia_crepuscolo_ = Colormap::carica(d + "/stile/nebbia_crepuscolo.cmap", LIVELLI_NEBBIA);
+    nebbia_notte_ = Colormap::carica(d + "/stile/nebbia_notte.cmap", LIVELLI_NEBBIA);
+    if (const std::string f = d + "/scenari/luce.toml"; std::filesystem::exists(f)) {
+        const toml::table l = toml::parse_file(f);
+        pl_.log_buio = l["livelli"]["log_buio"].value_or(pl_.log_buio);
+        pl_.log_chiaro = l["livelli"]["log_chiaro"].value_or(pl_.log_chiaro);
+        pl_.livello_buio = l["livelli"]["livello_buio"].value_or(pl_.livello_buio);
+        pl_.livello_chiaro = l["livelli"]["livello_chiaro"].value_or(pl_.livello_chiaro);
+        pl_.vis_buio = l["livelli"]["visibilita_buio_m"].value_or(pl_.vis_buio);
+        pl_.vis_chiaro = l["livelli"]["visibilita_chiaro_m"].value_or(pl_.vis_chiaro);
+        pl_.ecl_massimo = l["eclissi"]["massimo_ut"].value_or(pl_.ecl_massimo);
+        pl_.ecl_totale = l["eclissi"]["totale_h"].value_or(pl_.ecl_totale);
+        pl_.ecl_parziale = l["eclissi"]["parziale_h"].value_or(pl_.ecl_parziale);
+        pl_.ecl_resta = l["eclissi"]["resta"].value_or(pl_.ecl_resta);
+        pl_.tv_pieno = l["canali"]["tv_pieno_lux"].value_or(pl_.tv_pieno);
+        pl_.tv_cieco = l["canali"]["tv_cieco_lux"].value_or(pl_.tv_cieco);
+        pl_.bl_troppa = l["canali"]["bl_troppa_lux"].value_or(pl_.bl_troppa);
+        pl_.bl_pieno = l["canali"]["bl_pieno_lux"].value_or(pl_.bl_pieno);
+        pl_.bl_minimo = l["canali"]["bl_minimo"].value_or(pl_.bl_minimo);
+        pl_.bl_largo = l["canali"]["bl_campo_largo"].value_or(pl_.bl_largo);
+        pl_.bl_stretto = l["canali"]["bl_campo_stretto"].value_or(pl_.bl_stretto);
+        pl_.canopy = l["canopy"]["trasmissione"].value_or(pl_.canopy);
+        pl_.citta_resta = l["oscuramento"]["citta_resta"].value_or(pl_.citta_resta);
+    }
     for (int i = 0; i < 256; ++i) {
         const auto c = pal_.rgb(i);
         luminanza_[static_cast<std::size_t>(i)] = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0;
@@ -278,10 +306,186 @@ void VoloProva::effetti_avionica() {
     for (const auto& q : avionica_.messaggi()) annota(q);
 }
 
+void VoloProva::cambia_luce(Luce l) {
+    if (l == luce_ora_) return;
+    luce_ora_ = l;
+    pal_ = l == Luce::notte ? pal_notte_ : l == Luce::crepuscolo ? pal_crepuscolo_ : pal_giorno_;
+    nebbia_ = l == Luce::notte ? nebbia_notte_ : l == Luce::crepuscolo ? nebbia_crepuscolo_ : nebbia_giorno_;
+    for (int i = 0; i < 256; ++i) {
+        const auto c = pal_.rgb(i);
+        luminanza_[static_cast<std::size_t>(i)] = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0;
+    }
+}
+
 void VoloProva::imposta_sole(int giorno_anno, double ore, double lat, double lon) {
     const PosizioneSole p = posizione_sole(giorno_anno, ore, lat, lon);
-    const double az = p.az_gradi * G, el = p.el_gradi * G;
-    il_.sole = {std::sin(az) * std::cos(el), std::cos(az) * std::cos(el), std::sin(el)};
+    luna_ = posizione_luna(giorno_anno, ore, lat, lon);
+    sole_el_ = p.el_gradi;
+    const auto verso = [](double az_g, double el_g) {
+        const double az = az_g * G, el = el_g * G;
+        return V3{std::sin(az) * std::cos(el), std::cos(az) * std::cos(el), std::sin(el)};
+    };
+    // l'eclissi del 17 ottobre 1986: solo quella sera, e il resto dei conti come sempre
+    double ecl = 1.0;
+    eclissi_ = false;
+    if (giorno_anno == 290) {
+        const double dt = std::abs(ore - 1.0 - pl_.ecl_massimo);
+        if (dt < pl_.ecl_totale / 2.0) ecl = pl_.ecl_resta, eclissi_ = true;
+        else if (dt < pl_.ecl_parziale / 2.0) ecl = pl_.ecl_resta + (1.0 - pl_.ecl_resta) * (dt - pl_.ecl_totale / 2.0) / ((pl_.ecl_parziale - pl_.ecl_totale) / 2.0), eclissi_ = ecl < 0.5;
+    }
+    const double e_luna = lux_luna(luna_.el_gradi, luna_.fase_gradi) * ecl;
+    lux_ = lux_sole(sole_el_) + e_luna + 0.0002;
+    il_ = il_giorno_;
+    il_.sole = verso(p.az_gradi, p.el_gradi);
+    il_.stelle = sole_el_ < -6.0;
+    il_.luna_su = luna_.el_gradi > 0.0 && sole_el_ < 6.0;
+    il_.luna = verso(luna_.az_gradi, luna_.el_gradi);
+    il_.luna_fase = luna_.fase_gradi;
+    il_.luna_eclissi = eclissi_;
+    notte_ = sole_el_ < -6.0;
+    if (sole_el_ >= 6.0) {
+        cambia_luce(Luce::giorno);
+    } else if (!notte_) {
+        // il crepuscolo: dal giorno alla notte. Sotto l'orizzonte il Sole non fa ombre
+        cambia_luce(Luce::crepuscolo);
+        const double f = std::clamp((sole_el_ + 6.0) / 12.0, 0.0, 1.0);
+        il_.ambiente = 3.0 + 6.0 * f;
+        il_.diffusa = std::max(0.0, sole_el_) / 6.0 * 19.0;
+        il_.visibilita = 16000.0 + f * 29000.0;
+        il_.livello_fumo = il_.ambiente + 2.0;
+    } else {
+        cambia_luce(Luce::notte);
+        const double f = std::clamp((std::log10(lux_) - pl_.log_buio) / (pl_.log_chiaro - pl_.log_buio), 0.0, 1.0);
+        const double livello = pl_.livello_buio + f * (pl_.livello_chiaro - pl_.livello_buio);
+        // la Luna fa ombre, le stelle no. Sul piano orizzontale la somma dà il livello
+        const double sl = il_.luna_su ? std::max(std::sin(luna_.el_gradi * G), 0.2) : 0.0, parte_luna = e_luna > 0.0 ? std::min(e_luna / lux_, 0.8) : 0.0;
+        if (il_.luna_su) il_.sole = il_.luna;
+        il_.ambiente = livello * (1.0 - parte_luna);
+        il_.diffusa = sl > 0.0 ? livello * parte_luna / sl : 0.0;
+        il_.visibilita = pl_.vis_buio + f * (pl_.vis_chiaro - pl_.vis_buio);
+        il_.livello_fumo = livello;
+    }
+}
+
+std::string VoloProva::testo_cielo() const {
+    if (!notte_ && sole_el_ >= 0.0) return "SOLE " + numero(sole_el_, 0);
+    if (eclissi_) return "LUNA IN ECLISSE";
+    if (luna_.el_gradi <= 0.0) return "SENZA LUNA";
+    const double i = luna_.fase_gradi;
+    return std::string(i < 30.0 ? "LUNA PIENA " : i < 75.0 ? "GIBBOSA " : i < 105.0 ? "QUARTO " : "FALCE ") + numero(luna_.el_gradi, 0);
+}
+
+double VoloProva::fattore_canale() const {
+    if (!canale_bl_) {
+        if (lux_ >= pl_.tv_pieno) return 1.0;
+        if (lux_ <= pl_.tv_cieco) return 0.0;
+        return std::log(lux_ / pl_.tv_cieco) / std::log(pl_.tv_pieno / pl_.tv_cieco);
+    }
+    if (lux_ >= pl_.bl_troppa) return 0.0;   // di giorno l'intensificatore si acceca
+    if (lux_ >= pl_.bl_pieno) return 1.0;
+    const double f = std::clamp((std::log10(lux_) - pl_.log_buio) / (std::log10(pl_.bl_pieno) - pl_.log_buio), 0.0, 1.0);
+    return pl_.bl_minimo + (1.0 - pl_.bl_minimo) * f;
+}
+
+double VoloProva::campo_vista() const {
+    const double c = torretta_.campo_deg();
+    return !canale_bl_ ? c : c >= pl_.bl_largo ? pl_.bl_largo : pl_.bl_stretto;
+}
+
+void VoloProva::prepara_luci() {
+    // Le luci di una città: gialle e bianche, fitte al centro. Punti fissi, dal nome. Campo aperto niente: è una resa, non un censimento
+    if (!luci_gruppi_.empty()) return;
+    const auto& cat = luoghi_->tutti();
+    const auto casuale = [](std::uint64_t h) {
+        h = (h * 0x9E3779B97F4A7C15ull);
+        h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+        return h ^ (h >> 27);
+    };
+    for (int k = 0; k < static_cast<int>(cat.size()); ++k) {
+        const Luogo& l = cat[static_cast<std::size_t>(k)];
+        GruppoLuci g;
+        g.luogo = k, g.x = l.x, g.y = l.y;
+        if (l.tipo == Luogo::Tipo::citta) {
+            const int n = l.rango <= 1 ? 500 : l.rango == 2 ? 160 : 40;
+            g.raggio = l.rango <= 1 ? 6000.0 : l.rango == 2 ? 2500.0 : 900.0;
+            for (int i = 0; i < n; ++i) {
+                const std::uint64_t h = casuale(static_cast<std::uint64_t>(k) * 7919u + static_cast<std::uint64_t>(i));
+                const double a = static_cast<double>(h & 0xFFFF) / 65535.0 * 2.0 * std::numbers::pi, r = g.raggio * std::pow(static_cast<double>((h >> 16) & 0xFFFF) / 65535.0, 0.8);
+                const double x = l.x + std::sin(a) * r, y = l.y + std::cos(a) * r;
+                g.punti.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(terreno_.quota(x, y) + 12.0), static_cast<std::uint8_t>((h >> 32) % 5 == 0 ? blocco::SISTEMA + 15 : blocco::SPIE + 6)});
+            }
+        } else if (l.tipo == Luogo::Tipo::aeroporto && l.pista_m > 0.0) {
+            // la pista: due file bianche ai bordi. In guerra si spengono all'allarme
+            g.militare = true;
+            g.raggio = l.pista_m;
+            const double ux = std::sin(l.pista_prua * G), uy = std::cos(l.pista_prua * G);
+            for (double u = -l.pista_m / 2.0; u <= l.pista_m / 2.0; u += 120.0)
+                for (const double lato : {-25.0, 25.0}) {
+                    const double x = l.x + ux * u + uy * lato, y = l.y + uy * u - ux * lato;
+                    g.punti.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(terreno_.quota(x, y) + 3.0), static_cast<std::uint8_t>(blocco::SISTEMA + 15)});
+                }
+        } else if (l.tipo == Luogo::Tipo::base || l.tipo == Luogo::Tipo::sam || l.tipo == Luogo::Tipo::radar) {
+            // il perimetro di un sito: otto lampioni gialli, STIMA
+            if (l.pianta_presente) {
+                g.militare = true;
+                g.raggio = 300.0;
+                for (int i = 0; i < 8; ++i) {
+                    const double a = i * std::numbers::pi / 4.0, x = l.x + std::sin(a) * 280.0, y = l.y + std::cos(a) * 280.0;
+                    g.punti.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(terreno_.quota(x, y) + 6.0), static_cast<std::uint8_t>(blocco::SPIE + 6)});
+                }
+            }
+        }
+        if (!g.punti.empty()) luci_gruppi_.push_back(std::move(g));
+    }
+}
+
+void VoloProva::lampo(double x, double y, double z, double raggio, double livello, double durata) {
+    if (notte_ || sole_el_ < 6.0) lampi_.push_back({x, y, z, static_cast<double>(passi_) / 60.0 + durata, raggio, livello});
+}
+
+void VoloProva::luci_della_scena() {
+    // Di giorno niente: la resa resta quella di sempre
+    il_.dinamiche.clear();
+    luci_ora_.clear();
+    if (sole_el_ >= 0.0) return;
+    const double ora = static_cast<double>(passi_) / 60.0;
+    const auto& s = aereo_.stato();
+    constexpr double LONTANO_M = 40000.0;
+    const auto vicino = [&](double x, double y) { return std::hypot(x - s.x, y - s.y) < LONTANO_M; };
+    const auto aggiungi = [&](double x, double y, double z, double r, double l) { il_.dinamiche.push_back({{x, y, z}, r, l}); };
+    // gli scoppi: un lampo, che si spegne
+    std::erase_if(lampi_, [&](const Lampo& q) { return q.fine_s < ora; });
+    for (const Lampo& q : lampi_)
+        if (vicino(q.x, q.y)) aggiungi(q.x, q.y, q.z, q.raggio, q.livello);
+    // quel che brucia, tremando; i serbatoi più di un mezzo (dossier 16 §7.13)
+    for (const Fuoco& f : fuochi_)
+        if (vicino(f.x, f.y)) {
+            const double trema = 0.85 + 0.15 * std::sin(ora * 9.0 + f.x);
+            aggiungi(f.x, f.y, f.z + 5.0, f.fine_s - ora > riparazioni_.relitto_s ? 1200.0 : 350.0, (f.fine_s - ora > riparazioni_.relitto_s ? 12.0 : 7.0) * trema);
+        }
+    // i motori dei missili finché bruciano, e il nostro postbruciatore a bassa quota
+    if (difesa_)
+        for (const auto& m : difesa_->missili())
+            if (m.o.t < 25.0) aggiungi(m.o.x, m.o.y, m.o.z, 900.0, 10.0);
+    if (volo_.postbruciatore) aggiungi(s.x, s.y, s.z, 500.0, 9.0);
+    // le luci a terra: dalla seconda sortita oscurate, e quelle senza corrente spente
+    prepara_luci();
+    const bool in_guerra = stato_.sortite > 0;
+    for (const auto& g : luci_gruppi_) {
+        if (std::hypot(g.x - s.x, g.y - s.y) > LONTANO_M + g.raggio) continue;
+        if (g.militare && in_guerra) continue;
+        if (!g.militare && std::binary_search(al_buio_.begin(), al_buio_.end(), g.luogo)) continue;
+        for (std::size_t i = 0; i < g.punti.size(); ++i) {
+            if (in_guerra && !g.militare && static_cast<int>(i) % pl_.citta_resta != 0) continue;
+            luci_ora_.push_back(g.punti[i]);
+        }
+    }
+    // i mezzi in marcia: le luci da colonna, due punti rossi fiochi a ogni mezzo
+    if (colonne_)
+        for (std::size_t k = 0; k < colonne_->mezzi().size(); ++k) {
+            const Istanza& i = colonne_->istanze()[k];
+            if (!colonne_->mezzi()[k].distrutto && vicino(i.x, i.y)) luci_ora_.push_back({static_cast<float>(i.x), static_cast<float>(i.y), static_cast<float>(i.z + 2.0), static_cast<std::uint8_t>(blocco::SPIE + 1)});
+        }
 }
 
 void VoloProva::applica_stato() {
@@ -955,6 +1159,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         if (b.guidato && std::find(guidate_.begin(), guidate_.end(), b.id) == guidate_.end()) guidate_.push_back(b.id);
         if (b.esito == EsitoOrdigno::esploso_impatto) {
             effetti_.esplosione(b.ex, b.ey, b.ez, 18.0, true);
+            lampo(b.ex, b.ey, b.ez, 2500.0, 20.0, 0.4);
             impatti_.push_back({b.ex, b.ey, b.ez});
             t_ultimo_impatto_ = static_cast<double>(passi_) / 60.0;
             std::string dove;
@@ -998,6 +1203,7 @@ void VoloProva::esiti_difesa() {
         switch (e.tipo) {
             case TipoEvento::lancio:
                 for (int i = 0; i < 4; ++i) effetti_.scia(e.x + i * 1.5, e.y, e.z + 1.0);
+                lampo(e.x, e.y, e.z, 1500.0, 14.0, 1.0);
                 annota("LANCIO MIM-23B DA " + difesa_->elementi()[static_cast<std::size_t>(e.elemento)].nome);
                 if (const std::string chi = difesa_->elementi()[static_cast<std::size_t>(e.elemento)].posto.empty() ? "missione" : difesa_->elementi()[static_cast<std::size_t>(e.elemento)].posto;
                     std::find(hanno_sparato_.begin(), hanno_sparato_.end(), chi) == hanno_sparato_.end())
@@ -1005,6 +1211,7 @@ void VoloProva::esiti_difesa() {
                 break;
             case TipoEvento::scoppio:
                 effetti_.esplosione(e.x, e.y, e.z, 7.0, false);
+                lampo(e.x, e.y, e.z, 1500.0, 12.0, 0.25);
                 if (e.distanza < 1000.0) annota("SCOPPIO MIM-23B A " + numero(e.distanza, 0) + " M");
                 break;
             case TipoEvento::abbattuto:
@@ -1308,6 +1515,7 @@ BersaglioRadar VoloProva::bersaglio() const {
 
 void VoloProva::azzera_interfaccia() {
     // quel che si è toccato in un volo non resta in quello dopo: un nastro riparte sempre dallo stesso banco
+    canale_bl_ = false;
     stat_avionica_ = avi_lancette_ = nav_radio_ = false;
     avi_scelto_ = radio_campo_ = 0;
     fonte_fix_ = FIX_VISTA;
@@ -1378,12 +1586,26 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
 }
 
 void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
+    luci_della_scena();
     resa_->disegna(t, cam, il_);
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
     if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
+    if (!luci_ora_.empty()) resa_->disegna_luci(t, cam, luci_ora_);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
+}
+
+void VoloProva::disegna_mondo_dietro_vetro(Tela& t, const Camera& cam) {
+    // il film del tettuccio: di notte l'occhio non ha luce da perdere. Di giorno si adatta, e non si tocca
+    if (!notte_) {
+        disegna_mondo(t, cam);
+        return;
+    }
+    const Illuminazione pieno = il_;
+    il_.ambiente *= pl_.canopy, il_.diffusa *= pl_.canopy;
+    disegna_mondo(t, cam);
+    il_ = pieno;
 }
 
 void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, double az, double el) {
@@ -1411,18 +1633,44 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
         return;
     }
     const Camera cam({a.x, a.y, a.z - 2.0}, std::atan2(d[0], d[1]) / G, std::asin(std::clamp(d[2], -1.0, 1.0)) / G, 0.0, r,
-                     torretta_.campo_deg());
+                     campo_vista());
+    // la TV vede quel che c'è; il canale BL guadagna: più buio, più scintille (dossier 10 §2.9)
+    const Illuminazione pieno = il_;
+    double guadagno = 1.0, soglia = 0.08, scintille = 0.0;
+    const bool abbagliato = canale_bl_ && lux_ >= pl_.bl_troppa;
+    if (canale_bl_ && !abbagliato) {
+        il_.ambiente = 6.0 + std::min(4.0, il_.ambiente), il_.diffusa = 10.0;
+        if (!il_.luna_su) il_.sole = {0.0, 0.0, 1.0};
+        double massima = 0.0;
+        for (const double q : luminanza_) massima = std::max(massima, q);
+        guadagno = 0.85 / std::max(massima, 0.05), soglia = 0.0;
+        scintille = 0.06 + 0.25 * (1.0 - fattore_canale());
+    }
     disegna_mondo(t, cam);
+    il_ = pieno;
     for (int y = r.y; y < r.y + r.h; ++y) {
         std::uint8_t* riga = t.riga(y);
         for (int x = r.x; x < r.x + r.w; ++x) {
-            const double q = std::clamp((luminanza_[riga[x]] - 0.08) / 0.85, 0.0, 1.0) * 7.0;
+            double v = (luminanza_[riga[x]] - soglia) * guadagno;
+            if (scintille > 0.0) {
+                std::uint64_t h = (static_cast<std::uint64_t>(x) * 73856093u) ^ (static_cast<std::uint64_t>(y) * 19349663u) ^ (static_cast<std::uint64_t>(passi_) * 83492791u);
+                h = (h ^ (h >> 13)) * 0x9E3779B97F4A7C15ull;
+                v += (static_cast<double>((h >> 40) & 0xFF) / 255.0 - 0.5) * scintille * 2.0;
+            }
+            if (abbagliato) v = 1.0;
+            const double q = std::clamp(v / 0.85, 0.0, 1.0) * 7.0;
             int g = static_cast<int>(q);
             if ((q - g) * 16.0 > BAYER4[y & 3][x & 3]) ++g;
             riga[x] = static_cast<std::uint8_t>(blocco::AMBRA + std::min(g, 7));
         }
     }
     t.imposta_ritaglio(r);
+    // il canale, e che cosa gli manca: LUCE, troppo poca; SOLE, troppa (concept 02 §4)
+    {
+        const double fc = fattore_canale();
+        const std::string avviso = abbagliato ? "SOLE" : fc <= 0.0 ? "LUCE" : fc < 0.5 ? "POCA LUCE" : "";
+        f.disegna(t, r.x + r.w / 2, r.y + m, std::string(canale_bl_ ? "BL" : "TV") + (avviso.empty() ? "" : " " + avviso), chiaro, Allinea::centro, scuro);
+    }
     // reticolo: quattro bracci e il riquadro dell'area agganciata
     const int cx = r.x + r.w / 2, cy = r.y + r.h / 2, k = grande ? 2 : 1;
     for (const int s : {-1, 1}) {
@@ -1637,7 +1885,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
 void VoloProva::disegna_fondo_carta() {
     // il fondo della carta di controllo è lo stesso foglio del briefing, con le tinte più vicine di questa palette
     const double sc = carta_.scala(), curve = sc > 500.0 ? 500.0 : sc > 250.0 ? 200.0 : sc > 120.0 ? 100.0 : sc > 50.0 ? 50.0 : 20.0;
-    foglio_.prepara(carta_, terreno_, *luoghi_, FoglioCarta::tinte_da(pal_), true, true, curve);
+    foglio_.prepara(carta_, terreno_, *luoghi_, FoglioCarta::tinte_da(pal_giorno_), true, true, curve);
 }
 
 Rettangolo VoloProva::tasto_segui() const {
@@ -1921,7 +2169,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera
     if (torretta_fuori()) {
         if (const auto g = punto_guardato()) {
             const double ril = std::atan2((*g)[0] - a.x, (*g)[1] - a.y), dist = std::hypot((*g)[0] - a.x, (*g)[1] - a.y) / scala;
-            const double mezzo = torretta_.campo_deg() / 2.0 * G;
+            const double mezzo = campo_vista() / 2.0 * G;
             for (const double d : {ril - mezzo, ril + mezzo})
                 t.linea(static_cast<int>(cx), static_cast<int>(cy), static_cast<int>(cx + dist * std::sin(d)), static_cast<int>(cy - dist * std::cos(d)), tenue);
             int gx, gy;
@@ -1958,6 +2206,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.kpp_rollio_deg = avionica_.kpp_rollio(a.rollio);
     s.bussola_deg = std::fmod(avionica_.bussola_letta(a.prua) + 360.0, 360.0);
     s.nz = avionica_.g_letti(aereo_.nz());
+    s.notte = notte_;
     s.alfa_deg = aereo_.alfa();
     // i due motori hanno lo stesso comando: stessi giri; temperatura dei gas STIMA dai giri e dal postbruciatore
     for (int i = 0; i < 2; ++i) {
@@ -2100,6 +2349,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     da[2] = std::max(da[2], terreno_.quota(da[0], da[1]) + 2.0);
     const double dx = verso[0] - da[0], dy = verso[1] - da[1], dz = verso[2] - da[2];
     const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, 60.0);
+    luci_della_scena();
     resa_->disegna(t, cam, il_);
     // il Prizrak e le armi come istanze: l'origine del modello è al suolo al centro dell'ingombro, il baricentro
     // 1,4 m dietro e 1,5 m sopra (STIMA dal modello e dal dossier 09 §5.3)
@@ -2146,6 +2396,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     resa_->disegna_istanze(t, cam, ist, static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
+    if (!luci_ora_.empty()) resa_->disegna_luci(t, cam, luci_ora_);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
     // didascalia e dati essenziali
     const auto ch = static_cast<std::uint8_t>(blocco::HUD + 6), om = static_cast<std::uint8_t>(blocco::HUD);
@@ -2161,7 +2412,17 @@ void VoloProva::fotografia(Tela& t, const Rettangolo& r, const std::array<double
                            double campo) {
     const double dx = verso[0] - da[0], dy = verso[1] - da[1], dz = verso[2] - da[2];
     const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, campo);
+    // di giorno: palette e foschia del giorno, qualunque sia l'ora del volo
+    const Illuminazione salvata = il_;
+    const Luce prima = luce_ora_;
+    il_ = il_giorno_;
+    cambia_luce(Luce::giorno);
+    const double el = sole_el_;
+    sole_el_ = 30.0;
     disegna_mondo(t, cam);
+    sole_el_ = el;
+    il_ = salvata;
+    cambia_luce(prima);
 }
 
 Rettangolo VoloProva::area_torretta() const {
@@ -2211,7 +2472,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
         // nelle console guarda di lato e in basso
         const auto [destra, giu] = cockpit_.sguardo(vista_);
         cam = camera_corpo(a, mondo, destra, giu);
-        disegna_mondo(t, *cam);
+        disegna_mondo_dietro_vetro(t, *cam);
         cockpit_.disegna_vetro(t, vista_, &luce_);
     }
     // 2. il cockpit sopra il mondo

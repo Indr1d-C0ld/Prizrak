@@ -478,8 +478,9 @@ void ScenaMissione::nuova() {
             if (q.nome == "B") cx = q.x, cy = q.y, cz = volo_->terreno().quota(q.x, q.y);
     Tela t;
     const Rettangolo r{0, 0, foto_w_, foto_h_};
+    // la foto è di giorno, anche se si parte di notte: l'ha scattata la ricognizione
     volo_->fotografia(t, r, {cx - 260.0, cy - 320.0, cz + 480.0}, {cx, cy, cz}, 28.0);
-    const Palette& pal = volo_->palette();
+    const Palette& pal = volo_->palette_giorno();
     for (int y = 0; y < foto_h_; ++y)
         for (int x = 0; x < foto_w_; ++x) {
             const auto c = pal.rgb(t.at(x, y));
@@ -950,6 +951,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     disegna_carta(t, vista_briefing_, false);
     b10_.disegna(t, rc.x, 12, dm_.carta, tinta::S_NERO);
     b7_.disegna(t, rc.x + rc.w, 13, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
+    b7_.disegna(t, rc.x + rc.w, rc.y + rc.h + 6, volo_->testo_cielo(), tinta::S_NERO, Allinea::destra);
     b7_.disegna(t, rc.x, rc.y + rc.h + 6, std::string("RETICOLO ") + (vista_briefing_.scala() > 400.0 ? "50" : "10") + " KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
     // l'ordine dattiloscritto col timbro

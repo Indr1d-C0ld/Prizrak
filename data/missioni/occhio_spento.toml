@@ -3,7 +3,7 @@
 nome = "Occhio spento"
 ordine = 11
 data = "17 ottobre 1986"
-ora_partenza = [12, 40, 0]
+ora_partenza = [23, 10, 0]
 scenario = "slice_fulda"
 altri_siti = true
 sommario = "Il TPS-43E della Wasserkuppe, sotto l'ombrello di Wildflecken."

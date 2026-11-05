@@ -177,6 +177,16 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### La notte (nodo 34, 0.34.0)
+
+- **Cielo** (`sole.hpp`: `posizione_luna`, `lux_sole`, `lux_luna`; `imposta_sole`, `cambia_luce`, `data/scenari/luce.toml`): palette e foschia di giorno, crepuscolo e notte, già nella tavola 5. L'eclissi del 17/10/1986 è un dato. Sopra i 6° di Sole `il_` è quello di sempre: il pilota vola uguale.
+- **Resa** (`Illuminazione`: `dinamiche`, `stelle`, `luna`, `livello_fumo`; `disegna_astri`, `disegna_luci`, `piu_luce`): astri dove il terreno non ha scritto; luci emissive fuori dalla colormap; luci dinamiche per vertice e per faccia, vuote di giorno.
+- **Luci** (`prepara_luci`, `luci_della_scena`, `lampo`): città, piste, siti, colonne; `luci_a_terra` per le prove. In guerra oscurate, spente con `al_buio_`.
+- **Torretta** (`canale_bl_`, `fattore_canale`, `campo_vista`): entra in `contrasto_a`. Solo a resa, BL con `il_` più forte e scintille; TV dal contrasto vero.
+- **Canopy:** `disegna_mondo_dietro_vetro`, 75%, solo di notte. **Foto:** sempre di giorno (`fotografia`, `palette_giorno`).
+- **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
+- **Non ancora:** vedi il manuale, §12.1.3.
+
 ### I fari degli altri e il Morse (nodo 33, 0.33.0)
 
 - **Fari loro** (`nemico`, `faro_in_guerra`, `scarto_falso`, `[guerra]` in `fari.toml`): tre radio e il radiofaro di Francoforte, quest'ultimo del 1958/59. Dalla seconda sortita tacciono o mentono, deterministico. STIMA.

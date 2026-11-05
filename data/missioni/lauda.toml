@@ -3,7 +3,7 @@
 nome = "Lauda"
 ordine = 14
 data = "17 ottobre 1986"
-ora_partenza = [14, 45, 0]
+ora_partenza = [2, 15, 0]
 scenario = "slice_fulda"
 altri_siti = true
 sommario = "Le antenne del centro di controllo: senza, ogni batteria fa da sé."

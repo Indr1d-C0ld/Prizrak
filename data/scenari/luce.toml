@@ -1,0 +1,35 @@
+# La luce della notte (nodo 34). Illuminamento e fase: dossier 07 §8.2 e §8.3 [A]. Come diventa livelli di colormap è una scelta di resa, tarata a occhio.
+
+[livelli]
+# di notte, col logaritmo degli illuminamento in lux: da stelle a Luna piena alta
+log_buio = -3.7            # 0,0002 lux
+log_chiaro = -0.6          # 0,25 lux
+livello_buio = 1.6
+livello_chiaro = 7.0
+visibilita_buio_m = 6000.0     # tavola 5, notte
+visibilita_chiaro_m = 16000.0  # STIMA
+
+# L'eclissi totale del 17 ottobre 1986 (eclipsewise.com, Espenak [A]): massimo alle 19:18 UT, totalità 1 h 14 min, parziale 3 h 36 min. La luce che resta in totalità è una STIMA [B]
+[eclissi]
+massimo_ut = 19.3
+totale_h = 1.23
+parziale_h = 3.6
+resta = 0.002
+
+# Il canale della torretta. TV: dossier 03 §8.1, bombe TV sopra 50 lux [M]; sotto è una STIMA. BL: intensificatore tipo Merkuriy, funziona col chiaro di Luna (dossier 02 §1.6), non di giorno [B]
+[canali]
+tv_pieno_lux = 50.0
+tv_cieco_lux = 1.0
+bl_troppa_lux = 100.0
+bl_pieno_lux = 0.25
+bl_minimo = 0.25           # sotto le stelle resta questo del contrasto
+bl_campo_largo = 7.3       # concept 02: 7,3° × 5,5°
+bl_campo_stretto = 3.65    # lo zoom elettronico ×2
+
+# Il tettuccio: un film metallico (oro o ossido di indio e stagno, come F-117 e F-22 [M]). Quanta luce passa non si trova: STIMA [B]. Conta di notte: di giorno l'occhio si adatta
+[canopy]
+trasmissione = 0.75
+
+# Le luci a terra. Dalla seconda sortita le città sono oscurate, non spente: ne resta una su tre (dossier 14 §7.2 e §10.4, proposta), e quelle militari si spengono
+[oscuramento]
+citta_resta = 3

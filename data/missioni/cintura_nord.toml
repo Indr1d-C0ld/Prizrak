@@ -3,7 +3,7 @@
 nome = "Cintura nord"
 ordine = 10
 data = "17 ottobre 1986"
-ora_partenza = [12, 10, 0]
+ora_partenza = [21, 30, 0]
 scenario = "slice_fulda"
 altri_siti = true
 sommario = "Una batteria HAWK belga, isolata, a nord-ovest del varco."
