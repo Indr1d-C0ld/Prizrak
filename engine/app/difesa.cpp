@@ -125,6 +125,8 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
             ascolto_.push_back(std::move(a));
         }
     if (const std::string f = dati + "/sensori/relyef.toml"; std::filesystem::exists(f)) relyef_ = DatiRelyef::carica(f);
+    if (const std::string f = dati + "/sensori/radioaltimetro.toml"; std::filesystem::exists(f)) radioalt_ = DatiRelyef::carica(f);
+    else radioalt_.f_ghz = 0.0;
     if (const auto* c = sc["centro"].as_table()) {
         centro_.attivo = true;
         centro_.nome = (*c)["nome"].value_or(std::string{"centro"});
@@ -336,14 +338,16 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
     int sentono = 0;
     for (auto& a : ascolto_) {
         a.sente = false;
-        if (relyef_acceso_) {
+        // chi ascolta sente il Relyef, se è acceso, e il radioaltimetro, che emette poco e in giù
+        const auto sente = [&](const DatiRelyef& q) {
             const double dx = a.x - p.x, dy = a.y - p.y, dz = a.z - p.z, r = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
             const auto asse = [&](const std::array<double, 3>& e) { return (dx * e[0] + dy * e[1] + dz * e[2]) / r; };
-            const double lambda = 0.299792458 / relyef_.f_ghz;
-            const double pr = 10.0 * std::log10(relyef_.potenza_w * 1000.0) + relyef_.guadagno(asse(p.avanti), asse(p.destra), asse(p.giu)) + a.guadagno_dbi - relyef_.perdite_db -
+            const double lambda = 0.299792458 / q.f_ghz;
+            const double pr = 10.0 * std::log10(q.potenza_w * 1000.0) + q.guadagno(asse(p.avanti), asse(p.destra), asse(p.giu)) + a.guadagno_dbi - q.perdite_db -
                               20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
-            a.sente = pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
-        }
+            return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
+        };
+        a.sente = (relyef_acceso_ && sente(relyef_)) || (radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_));
         if (a.sente) {
             ++sentono;
             a.sentito_s += 1.0;

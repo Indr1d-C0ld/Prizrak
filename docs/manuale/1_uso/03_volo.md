@@ -194,7 +194,7 @@ fuoco, e il tasto STAT brilla quando c'è qualcosa.
 
 Ogni colpo di scheggia ha il 20% di probabilità di prendere anche un apparato. Il primo colpo lo lascia **a tratti**: per circa un terzo del tempo non risponde. Il secondo lo mette **fuori uso**. Un generatore si ferma al primo colpo.
 
-La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. Le sigle sono queste:
+La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. In cima, BUS e l'errore di posizione. Le sigle sono queste:
 
 | Sigla | Apparato | Che cosa si perde |
 |---|---|---|
@@ -208,16 +208,41 @@ La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. Le sigle s
 | HUD | collimatore | il vetro resta vuoto |
 | MFDS, MFDD | i due MFD | schermo nero, scritte e tasti compresi |
 | SPO | SPO-15 | l'avvisatore radar: nessun avviso |
+| PIT | pitot | velocità e Mach, sulle lancette e sull'HUD |
+| STAT | presa statica | quota e variometro, sulle lancette e sull'HUD |
+| GIR | giroscopio del KPP | l'orizzonte a lancette. Quello dell'HUD viene dall'inerziale |
+| ACC | accelerometro | i G letti |
 
 **A batteria** tacciono tutti gli apparati, anche gli MFD: restano gli strumenti di riserva, l'Ekran e le spie. Il laser si spegne. Dopo 5 secondi senza corrente l'inerziale perde l'allineamento e comincia a sbagliare, e continua anche quando la corrente torna. **Finita la batteria** l'aereo, che è a comandi elettrici, non risponde più alla cloche.
 
-**L'errore dell'inerziale.** Carta CART, `F3`, punti di rotta sull'HUD e SAU in rotta usano la posizione che l'inerziale crede vera. Con 2 km di errore, il SAU ti porta 2 km a lato del punto e il computer lo dà per passato. Puoi accorgertene solo guardando fuori, o dalla cifra ERR sulla pagina AVI: nella realtà il pilota non l'avrebbe, è un aiuto del gioco. Per ora non si può correggere: il riallineamento su un punto noto non c'è.
+**L'errore dell'inerziale.** Carta CART, pagina NAV, `F3`, punti di rotta sull'HUD e SAU in rotta usano la posizione che l'inerziale crede vera. Con 2 km di errore, il SAU ti porta 2 km a lato del punto e il computer lo dà per passato. Puoi accorgertene guardando fuori, o dalla cifra ERR sulla pagina AVI: nella realtà il pilota non l'avrebbe, è un aiuto del gioco.
 
-**I tasti dei motori** sulla pagina STAT sono interruttori veri: funzionano anche su un MFD nero, a patto che fosse già su quella pagina. Gli stessi comandi sono sulle console (`F7`, `F8`).
+**FIX: riallineare su un punto noto.** *Nodo 30, versione 0.30.0.* Il tasto **FIX** sulla pagina NAV dice al calcolatore dove sei (dossier 02 §6.6). Vale in due modi:
+- **Con la torretta:** torretta su un punto, e una voce scelta nella lista BERS. Il calcolatore conosce la geometria, quindi l'errore che resta è quello della lista, secondo la sua confidenza. Se inquadri la cosa sbagliata, sbaglia anche la posizione.
+- **Col sorvolo:** senza voce scelta, FIX prende il prossimo punto della rotta. Premilo quando gli sei sopra: vale quanto il tuo occhio, e se premi 3 km prima la posizione è sbagliata di 3 km.
+
+Una correzione oltre i 10 km viene rifiutata (stima). FIX corregge la posizione, non guarisce la piattaforma: un inerziale che deriva riprende subito a derivare. Non funziona con inerziale o calcolatore muti. Mancano le radio di navigazione a terra, RSBN e ARK.
+
+**Gli interruttori.** *Nodo 30.* Sulla pagina AVI, **PREC** e **SUCC** muovono il cursore e **INT** spegne o riaccende l'apparato col cursore, che si legge OFF. Gli strumenti a lancette non hanno interruttore. Questi casi contano:
+- **Il radioaltimetro emette** (dossier 02 §3.7): chi ascolta può sentirlo come il Relyef, ma è molto più debole, e guarda in giù. Passando sopra un posto d'ascolto è meglio spegnerlo: perdi l'ago RV, la cifra R dell'HUD diventa «R --», e il volo sul suolo resta del Relyef. Potenza e antenna sono stime.
+- **Inerziale:** spento e riacceso ha perso l'allineamento e si legge DERIVA. Non è un guasto: in officina non ci va, ma per quel volo resta così.
+- **Generatori:** disinseriti tutti e due, si va a batteria.
+- **MFD destro:** spento a mano resta nero, ma INT lo riaccende anche al buio.
+
+**Le lancette.** *Nodo 30.* Non hanno bisogno dei bus, ma si rompono. Il primo colpo le lascia a tratti, il secondo fuori uso:
+- **Pitot:** a tratti velocità e Mach arrivano con 15 s di ritardo; fuori uso restano ferme. L'HUD ha le stesse prese e sbaglia con loro.
+- **Presa statica:** a tratti la quota ritarda, fuori uso si ferma e il variometro va a zero. Attenzione: l'altimetro fermo può dirti che sei alto mentre scendi. Se è sano, RV e la cifra R restano la verità.
+- **Giroscopio:** a tratti l'orizzonte del KPP si inclina di 0,3° al secondo, fino a 30°; fuori uso resta fermo. Confrontalo con l'HUD.
+- **Accelerometro:** a tratti i G si aggiornano solo a sprazzi, fuori uso restano fermi.
+- **SAU:** pitot o presa statica fuori uso lo spengono, e non si riaccende: prende i dati dalle stesse prese.
+
+Il volo non cambia: cambia solo quel che leggi. Tutti i tempi sono stime.
+
+**I tasti in alto** sulla pagina STAT sono interruttori veri: funzionano anche su un MFD nero, a patto che fosse già su quella pagina. I motori hanno gli stessi comandi sulle console (`F7`, `F8`).
 
 **Dopo il volo.** Dalla scheda degli ordini, una macchina con un apparato colpito resta in officina 12 ore (§12.1.2).
 
-**Che cosa non c'è.** Non si può spegnere un apparato a mano; manca il Doppler come apparato a sé; il radioaltimetro muto non toglie il Relyef, e nessuno dei due emette di meno da guasto; gli strumenti a lancette non si rompono.
+**Che cosa non c'è.** Il Doppler non è un apparato a sé; la bussola non si rompe; il radioaltimetro muto non toglie il Relyef; nessun apparato emette di più o di meno quando è a tratti.
 
 | Sistema | Che cosa succede | Che cosa fate |
 |---|---|---|

@@ -193,6 +193,8 @@ void VoloProva::effetti_avionica() {
     const ModoSau m = aereo_.modo_sau();
     if (!sau_ok && m != ModoSau::spento) aereo_.sau(ModoSau::spento);
     if ((!calc_ok || !inerz_ok) && (m == ModoSau::rotta || m == ModoSau::circuito)) aereo_.sau(ModoSau::spento);
+    // senza dati d'aria non tiene né quota né rotta: li prende dalle stesse prese delle lancette
+    if (avionica_.dati_aria_persi() && aereo_.modo_sau() != ModoSau::spento) aereo_.sau(ModoSau::spento);
     if (!sau_ok || !calc_ok) ippodromo_.attivo = false;
     if (suolo_attivo_ && (!sau_ok || !avionica_.funziona(Avionica::relyef))) {
         suolo_attivo_ = suolo_cabrata_ = false;
@@ -1168,6 +1170,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
 
     // la difesa aerea guarda il Prizrak: posizione, velocità, assi del corpo e configurazione (torretta fuori)
     if (difesa_) difesa_->relyef(suolo_attivo_);
+    if (difesa_) difesa_->radioaltimetro(avionica_.funziona(Avionica::radioaltimetro));
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio());
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
@@ -1860,15 +1863,17 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera
 
 StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     StrumentiVolo s;
-    s.velocita_kmh = aereo_.velocita_indicata() * 3.6;
-    s.mach = aereo_.mach();
-    s.quota_m = a.z;
+    s.velocita_kmh = avionica_.velocita_letta(aereo_.velocita_indicata()) * 3.6;
+    s.mach = avionica_.mach_letto(aereo_.mach(), aereo_.velocita_indicata());
+    s.quota_m = avionica_.quota_letta(a.z);
     s.quota_radar_m = avionica_.funziona(Avionica::radioaltimetro) ? a.z - terreno_.quota(a.x, a.y) : 0.0;   // muto, l'ago sta a zero
-    s.variometro_ms = aereo_.velocita_verticale();
+    s.variometro_ms = avionica_.variometro_letto(aereo_.velocita_verticale());
     s.prua_deg = std::fmod(a.prua + 360.0, 360.0);
     s.beccheggio_deg = a.becc;
     s.rollio_deg = a.rollio;
-    s.nz = aereo_.nz();
+    s.kpp_becc_deg = avionica_.kpp_beccheggio(a.becc);
+    s.kpp_rollio_deg = avionica_.kpp_rollio(a.rollio);
+    s.nz = avionica_.g_letti(aereo_.nz());
     s.alfa_deg = aereo_.alfa();
     // i due motori hanno lo stesso comando: stessi giri; temperatura dei gas STIMA dai giri e dal postbruciatore
     for (int i = 0; i < 2; ++i) {

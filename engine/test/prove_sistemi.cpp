@@ -558,7 +558,8 @@ TEST_CASE("avionica: un generatore basta; senza tutti e due si va a batteria, e 
     CHECK(v.strumenti().spia_pericolo);
     // senza corrente l'inerziale perde l'allineamento e comincia a sbagliare
     passi(v, 6 * 60);
-    CHECK(v.avionica().stato(Avionica::inerziale) == Avionica::Stato::a_tratti);
+    CHECK(v.avionica().allineamento_perso());
+    CHECK(v.avionica().stato(Avionica::inerziale) == Avionica::Stato::sano);   // non è rotto: in officina non ci va per questo
     CHECK(v.avionica().errore_nav_m() > 0.0);
     // un motore spento non dà corrente, anche col generatore sano
     VoloProva m(DATI);
@@ -639,4 +640,135 @@ TEST_CASE("avionica: l'inerziale a tratti sposta la carta e la rotta; spento tog
     rip.volo.riparti = true;
     o.passo(rip, 1.0 / 60.0);
     CHECK(o.avionica().integra());
+}
+
+TEST_CASE("FIX: il sorvolo corregge quanto dice il punto, con la torretta sulla lista resta l'errore della lista; troppo è rifiutato") {
+    VoloProva v(DATI);
+    v.imposta_rotta({{"1", 0.0, 0.0, 100.0, 1}}, 500.0);
+    v.avionica_prova().colpisci(Avionica::inerziale);
+    passi(v, 60 * 60);
+    REQUIRE(v.avionica().errore_nav_m() > 100.0);
+    // il prossimo punto è lontano: troppi chilometri, e la posizione non cambia
+    const double prima = v.avionica().errore_nav_m();
+    v.prova_fix();
+    CHECK(v.avionica().errore_nav_m() == doctest::Approx(prima));
+    // un punto proprio qui sotto: l'errore sparisce, e la deriva ricomincia da lì
+    const auto& s = v.aereo().stato();
+    v.imposta_rotta({{"1", s.x + 40.0, s.y, 100.0, 1}}, 500.0);
+    v.prova_fix();
+    CHECK(v.avionica().errore_nav_m() == doctest::Approx(40.0).epsilon(0.05));
+    passi(v, 60);
+    CHECK(v.avionica().errore_nav_m() != doctest::Approx(40.0).epsilon(0.001));
+    // inerziale muto: niente
+    v.avionica_prova().colpisci(Avionica::inerziale);
+    const double fermo = v.avionica().errore_nav_m();
+    v.prova_fix();
+    CHECK(v.avionica().errore_nav_m() == doctest::Approx(fermo));
+}
+
+TEST_CASE("interruttori: dalla pagina AVI si spegne e si riaccende; l'inerziale riacceso deriva; il radioaltimetro spento non si sente") {
+    Avionica a;
+    a.azzera();
+    a.interruttore(Avionica::hud);
+    CHECK_FALSE(a.funziona(Avionica::hud));
+    CHECK_FALSE(a.inserito(Avionica::hud));
+    a.interruttore(Avionica::hud);
+    CHECK(a.funziona(Avionica::hud));
+    a.interruttore(Avionica::pitot);   // le lancette non hanno interruttore
+    CHECK(a.inserito(Avionica::pitot));
+    a.interruttore(Avionica::inerziale);
+    CHECK(a.nav_persa());
+    a.interruttore(Avionica::inerziale);
+    CHECK_FALSE(a.nav_persa());
+    CHECK(a.allineamento_perso());
+    // dalle MFD: STAT, AVI, il cursore sul calcolatore, INT
+    VoloProva v(DATI);
+    ComandiBanco c;
+    c.pagina_stato = true;
+    v.passo(c, 1.0 / 60.0);
+    const auto tasto = [&](int n) {
+        ComandiBanco t;
+        t.mfd_tasto = n;
+        v.passo(t, 1.0 / 60.0);
+    };
+    tasto(7);
+    tasto(1);
+    tasto(1);
+    tasto(1);
+    tasto(2);
+    CHECK_FALSE(v.avionica().inserito(Avionica::calcolatore));
+    CHECK_FALSE(v.avionica().funziona(Avionica::calcolatore));
+    passi(v, 12);
+    CHECK_FALSE(v.impatto_previsto());
+    tasto(2);
+    CHECK(v.avionica().funziona(Avionica::calcolatore));
+    // l'MFD destro spento a mano: i tasti in alto reggono, e lo si riaccende
+    tasto(1), tasto(1), tasto(1), tasto(1), tasto(1), tasto(1);
+    tasto(2);
+    CHECK_FALSE(v.avionica().funziona(Avionica::mfd_destro));
+    tasto(2);
+    CHECK(v.avionica().funziona(Avionica::mfd_destro));
+    // i generatori disinseriti: si va a batteria
+    VoloProva g(DATI);
+    g.avionica_prova().interruttore(Avionica::gen1);
+    g.avionica_prova().interruttore(Avionica::gen2);
+    passi(g, 2);
+    CHECK(g.avionica().su_batteria());
+}
+
+TEST_CASE("lancette: il pitot fermo blocca la velocità e il SAU, la statica la quota, il giroscopio se ne va; da sane sono il vero") {
+    VoloProva v(DATI);
+    passi(v, 60);
+    auto s = v.strumenti();
+    CHECK(s.velocita_kmh == doctest::Approx(v.aereo().velocita_indicata() * 3.6));
+    CHECK(s.kpp_rollio_deg == doctest::Approx(s.rollio_deg));
+    // a tratti arriva in ritardo; fuori uso resta lì
+    v.avionica_prova().colpisci(Avionica::pitot);
+    v.avionica_prova().colpisci(Avionica::pitot);
+    const double ferma = v.strumenti().velocita_kmh;
+    ComandiBanco giu;
+    giu.volo.manetta_dir = -1;
+    for (int i = 0; i < 20 * 60; ++i) v.passo(giu, 1.0 / 60.0);
+    CHECK(v.strumenti().velocita_kmh == doctest::Approx(ferma));
+    CHECK(std::abs(v.aereo().velocita_indicata() * 3.6 - ferma) > 5.0);
+    // senza dati d'aria il SAU molla
+    ComandiBanco q;
+    q.volo.quota = true;
+    v.passo(q, 1.0 / 60.0);
+    passi(v, 2);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+    // la presa statica: quota ferma e variometro a zero
+    VoloProva h(DATI);
+    passi(h, 2);
+    h.avionica_prova().colpisci(Avionica::statica);
+    h.avionica_prova().colpisci(Avionica::statica);
+    passi(h, 2);
+    const double quota = h.strumenti().quota_m;
+    ComandiBanco su;
+    su.volo.cloche_y = 0.3;
+    for (int i = 0; i < 10 * 60; ++i) h.passo(su, 1.0 / 60.0);
+    CHECK(h.strumenti().quota_m == doctest::Approx(quota));
+    CHECK(h.strumenti().variometro_ms == doctest::Approx(0.0));
+    CHECK(std::abs(h.aereo().stato().z - quota) > 20.0);
+    // il giroscopio a tratti: il KPP sbaglia sempre di più, l'HUD no
+    VoloProva o(DATI);
+    passi(o, 2);
+    o.avionica_prova().colpisci(Avionica::giroscopio);
+    passi(o, 30 * 60);
+    const auto t = o.strumenti();
+    CHECK(std::abs(t.kpp_rollio_deg - t.rollio_deg) > 5.0);
+    // l'aereo vola uguale
+    VoloProva a(DATI), b(DATI);
+    a.avionica_prova().colpisci(Avionica::pitot);
+    passi(a, 120);
+    passi(b, 120);
+    CHECK(a.aereo().stato().z == doctest::Approx(b.aereo().stato().z));
+    // tutto fuori uso, i disegni reggono
+    Tela tela;
+    for (int k = 0; k < Avionica::N; ++k) {
+        o.avionica_prova().colpisci(static_cast<Avionica::Apparato>(k));
+        o.avionica_prova().colpisci(static_cast<Avionica::Apparato>(k));
+    }
+    passi(o, 2);
+    o.disegna(tela, 1.0, {});
 }

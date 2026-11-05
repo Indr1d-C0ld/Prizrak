@@ -110,6 +110,43 @@ void VoloProva::scorri_lista(int verso) {
     bersaglio_scelto_ = v[static_cast<std::size_t>(k)];
 }
 
+void VoloProva::fix_navigazione() {
+    // Un punto noto (dossier 02 §6.6): il pilota dice «sono qui». Con la torretta su una voce della lista, la geometria è quella vera e l'errore è quello della lista;
+    // altrimenti è il sorvolo del prossimo punto, e vale quanto l'occhio di chi preme. Corregge la posizione: la piattaforma, se deriva, continua a derivare
+    if (avionica_.nav_persa()) {
+        annota("FIX: INERZIALE MUTO");
+        return;
+    }
+    if (!avionica_.funziona(Avionica::calcolatore)) {
+        annota("FIX: CALCOLATORE GUASTO");
+        return;
+    }
+    const auto& s = aereo_.stato();
+    double ex = 0.0, ey = 0.0;
+    std::string con;
+    const auto& lista = lista_bersagli();
+    if (punto_ && torretta_fuori() && bersaglio_scelto_ >= 0 && bersaglio_scelto_ < static_cast<int>(lista.size()) && !lista[static_cast<std::size_t>(bersaglio_scelto_)].segnato &&
+        !lista[static_cast<std::size_t>(bersaglio_scelto_)].colonna) {
+        const auto& b = lista[static_cast<std::size_t>(bersaglio_scelto_)];
+        ex = b.x + b.err_x - (*punto_)[0], ey = b.y + b.err_y - (*punto_)[1];
+        con = "SU " + b.nome;
+    } else if (prossimo_ < static_cast<int>(rotta_.size())) {
+        const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+        ex = p.x - s.x, ey = p.y - s.y;
+        con = "SORVOLO DI " + p.nome;
+    } else {
+        annota("FIX: NESSUN PUNTO");
+        return;
+    }
+    const double cambia = std::hypot(ex - avionica_.errore_nav_x(), ey - avionica_.errore_nav_y());
+    if (cambia > avionica_.correzione_max_m()) {
+        annota("FIX RIFIUTATO: " + numero(cambia / 1000.0, 1) + " KM SONO TROPPI");
+        return;
+    }
+    avionica_.correggi(ex, ey);
+    annota("FIX " + con + ": CORRETTA DI " + numero(cambia, 0) + " M");
+}
+
 void VoloProva::asservi_a_scelto() {
     if (!avionica_.funziona(Avionica::calcolatore)) {
         annota("ASSERVIMENTO: CALCOLATORE GUASTO");

@@ -120,6 +120,10 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                 if (tasto == 8) carta_km_ = std::min(carta_km_ * 2.0, 80.0);
                 if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
                 break;
+            case NAV:
+                if (tasto == 5) fix_navigazione();
+                if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
+                break;
             case PIAN:
                 if (tasto == 5) zoom_carta_piano(1);
                 if (tasto == 6) zoom_carta_piano(-1);
@@ -199,6 +203,13 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 4) pagina_[1] = BERS;
             break;
         case STAT:
+            if (stat_avionica_ && tasto <= 4) {
+                // sulla pagina AVI i tasti in alto sono gli interruttori: quale, e dentro o fuori
+                if (tasto == 0) avi_scelto_ = (avi_scelto_ + Avionica::N_INTERRUTTORI - 1) % Avionica::N_INTERRUTTORI;
+                if (tasto == 1) avi_scelto_ = (avi_scelto_ + 1) % Avionica::N_INTERRUTTORI;
+                if (tasto == 2) avionica_.interruttore(static_cast<Avionica::Apparato>(avi_scelto_));
+                break;
+            }
             if (tasto == 0 || tasto == 1) sistemi_.interruttore_motore(tasto, aereo_);
             if (tasto == 2 || tasto == 3) sistemi_.scarica_estintore(tasto - 2, aereo_);
             if (tasto == 4) sistemi_.isola_serbatoi(aereo_);
@@ -264,7 +275,7 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (!c.vista.empty()) scegli_vista(c.vista == vista_ && c.vista.starts_with("fianco") ? "frontale" : c.vista);
     if (vista_ == "esterna") return;
     if (c.mfd_attivo) mfd_attivo_ = 1 - mfd_attivo_;
-    // su un MFD muto i tasti non fanno niente; quelli dei motori sulla pagina STAT sono interruttori veri, e reggono
+    // su un MFD muto i tasti non fanno niente; quelli in alto sulla pagina STAT sono interruttori veri, e reggono
     if (c.mfd_tasto >= 0 && (avionica_.funziona(mfd_attivo_ == 0 ? Avionica::mfd_sinistro : Avionica::mfd_destro) || (mfd_attivo_ == 1 && pagina_[1] == STAT && c.mfd_tasto <= 4)))
         premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
     if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
@@ -381,6 +392,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                                           "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI", pagina_[0] == SAU ? "RELYEF, CHE EMETTE: SEGUE IL SUOLO, O IL DIRETTORE A SAU SPENTO; GIRA FRA MORBIDA, DURA, SPENTO" : "AUTOPILOTA SAU: ROTTA, CERCHIO, QUOTA"};
         const bool circ = cerchio_o_ippodromo();
         if (tasto >= 0 && tasto < 5) cosa = PAGINE_S[tasto];
+        else if (pagina_[0] == NAV && tasto == 5) cosa = "DICE AL CALCOLATORE DOVE SEI: TORRETTA SU UNA VOCE DELLA LISTA, O SOPRA IL PROSSIMO PUNTO";
         else if (carta_sposta_) cosa = tasto == 9 ? "FINE DELLO SPOSTAMENTO: LA CARTA RESTA DOV'È" : "SPOSTA LA CARTA DI UN QUARTO";
         else if (pagina_[0] == CART) {
             if (tasto == 5) cosa = "MOSTRA O NASCONDE LE PORTATE DEI RADAR";
@@ -432,6 +444,8 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 2 || tasto == 3) cosa = "UNA SCARICA SOLA SUL SUO MOTORE: PRIMA SPEGNETELO, O DI RADO BASTA";
                 else if (tasto == 6) cosa = stat_sagoma_ ? "PASSA ALL'ELENCO COI VALORI" : "PASSA ALLA SAGOMA DELL'AEREO";
                 else if (tasto == 7) cosa = stat_avionica_ ? "TORNA ALLA CELLULA E AI MOTORI" : "PASSA A CORRENTE E APPARATI";
+                else if (stat_avionica_ && tasto <= 1) cosa = "SPOSTA IL CURSORE FRA GLI APPARATI";
+                else if (stat_avionica_ && tasto == 2) cosa = "SPEGNE O RIACCENDE L'APPARATO COL CURSORE";
                 else if (tasto == 4) cosa = "CHIUDE I SERBATOI CHE PERDONO: SMETTONO, E QUEL CHE RESTA DENTRO NON SI USA PIÙ";
                 else if (tasto == 5) cosa = "TORNA ALLA PAGINA TV";
                 break;
@@ -539,6 +553,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[9] = {"FIN", 2, "FINE"};
             return e;
         }
+        if (pagina_[0] == NAV) e[5] = {"FIX", 1, "CORREGGE LA POSIZIONE"};
         if (pagina_[0] == CART) {
             e[5] = {"MIN", carta_minacce_ ? 2 : 1, ""};
             e[6] = carta_off_[0] != 0.0 || carta_off_[1] != 0.0 ? EtichettaMfd{"CEN", 2, "CENTRA"} : EtichettaMfd{"SPO", 1, "SPOSTA"};
@@ -608,6 +623,12 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[4] = {"ISOL", sistemi_.c_e_perdita() ? 2 : 0, "ISOLA"};
             e[5] = {"TV", 1, ""};
             e[6] = stat_sagoma_ ? EtichettaMfd{"ELE", 1, "ELENCO"} : EtichettaMfd{"SAG", 1, "SAGOMA"};
+            if (stat_avionica_) {
+                e[0] = {"PREC", 1, ""};
+                e[1] = {"SUCC", 1, ""};
+                e[2] = {"INT", avionica_.inserito(static_cast<Avionica::Apparato>(avi_scelto_)) ? 1 : 2, "INTERRUTTORE"};
+                e[3] = e[4] = {};
+            }
             e[7] = stat_avionica_ ? EtichettaMfd{"CEL", 1, "CELLULA"} : EtichettaMfd{"AVI", avionica_.attenzione() || avionica_.grave() ? 2 : 1, "AVIONICA"};
             break;
         case BERS:
@@ -772,8 +793,10 @@ void VoloProva::pagina_nav(const Posa& a) {
         return;
     }
     const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
-    const double dist = std::hypot(p.x - a.x, p.y - a.y);
-    const double ril = std::fmod(std::atan2(p.x - a.x, p.y - a.y) / G + 360.0, 360.0);
+    // dove l'inerziale crede di essere
+    const double ax = a.x + avionica_.errore_nav_x(), ay = a.y + avionica_.errore_nav_y();
+    const double dist = std::hypot(p.x - ax, p.y - ay);
+    const double ril = std::fmod(std::atan2(p.x - ax, p.y - ay) / G + 360.0, 360.0);
     scrivi(4, 15, "PUNTO " + p.nome, 7);
     scrivi(124, 15, std::to_string(prossimo_ + 1) + "/" + std::to_string(rotta_.size()), 5, Allinea::destra);
     scrivi(4, 27, "RIL  " + numero(ril, 0), 6);
@@ -1237,39 +1260,39 @@ void VoloProva::pagina_rcs(const Posa& a) {
 }
 
 void VoloProva::pagina_avionica() {
-    // corrente e apparati: i bus e chi ne vive. A batteria l'MFD è nero come il resto: restano l'Ekran e le spie
+    // corrente, apparati e lancette. A batteria l'MFD è nero come il resto: restano l'Ekran e le spie
     Tela& t = pagina_tela_;
     const int C = blocco::AMBRA;
     auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) {
         fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al);
     };
     t.riempi(static_cast<std::uint8_t>(C));
-    const auto parola = [&](Avionica::Apparato a) { return avionica_.stato(a) == Avionica::Stato::spento ? std::string("FUORI") : avionica_.stato(a) == Avionica::Stato::a_tratti ? std::string("TRATTI") : std::string("OK"); };
-    int y = 3;
-    for (int i = 0; i < 2; ++i, y += 10) {
-        const auto ap = i == 0 ? Avionica::gen1 : Avionica::gen2;
-        const bool colpito = avionica_.stato(ap) != Avionica::Stato::sano;
-        scrivi(3, y, "GEN" + std::to_string(i + 1), 6);
-        scrivi(125, y, colpito ? "FUORI USO" : avionica_.generatore(i) ? "OK" : "FERMO", avionica_.generatore(i) ? 5 : 7, Allinea::destra);
-    }
-    scrivi(3, y, "BUS", 6);
-    scrivi(125, y, avionica_.bus() ? "OK" : avionica_.su_batteria() ? "BATT " + numero(avionica_.batteria_s() / 60.0, 0) + " MIN" : "SPENTO", avionica_.bus() ? 5 : 7, Allinea::destra);
-    y += 12;
-    t.linea_orizzontale(3, 125, y - 3, static_cast<std::uint8_t>(C + 3));
+    const auto parola = [&](Avionica::Apparato a) {
+        if (a < Avionica::N_INTERRUTTORI && !avionica_.inserito(a)) return std::string("OFF");
+        if (avionica_.stato(a) == Avionica::Stato::spento) return std::string("FUORI");
+        if (avionica_.stato(a) == Avionica::Stato::a_tratti) return std::string("TRATTI");
+        if (a == Avionica::inerziale && avionica_.allineamento_perso()) return std::string("DERIVA");
+        return std::string("OK");
+    };
     struct Voce {
         const char* nome;
         Avionica::Apparato a;
     };
-    static constexpr Voce VOCI[] = {{"INS", Avionica::inerziale}, {"CALC", Avionica::calcolatore}, {"RALT", Avionica::radioaltimetro}, {"RELY", Avionica::relyef}, {"SAU", Avionica::sau}, {"HUD", Avionica::hud}, {"MFDS", Avionica::mfd_sinistro}, {"MFDD", Avionica::mfd_destro}, {"SPO", Avionica::spo15}};
+    // gli interruttori, poi le lancette, che non ne hanno
+    static constexpr Voce VOCI[] = {{"GEN1", Avionica::gen1}, {"GEN2", Avionica::gen2}, {"INS", Avionica::inerziale}, {"CALC", Avionica::calcolatore}, {"RALT", Avionica::radioaltimetro}, {"RELY", Avionica::relyef}, {"SAU", Avionica::sau}, {"HUD", Avionica::hud}, {"MFDS", Avionica::mfd_sinistro}, {"MFDD", Avionica::mfd_destro}, {"SPO", Avionica::spo15}, {"PIT", Avionica::pitot}, {"STAT", Avionica::statica}, {"GIR", Avionica::giroscopio}, {"ACC", Avionica::accelerometro}};
+    scrivi(3, 3, "BUS", 6);
+    scrivi(61, 3, avionica_.bus() ? "OK" : avionica_.su_batteria() ? numero(avionica_.batteria_s() / 60.0, 0) + " MIN" : "OFF", avionica_.bus() ? 5 : 7, Allinea::destra);
+    if (avionica_.errore_nav_m() > 0.0) scrivi(125, 3, "ERR " + numero(avionica_.errore_nav_m() / 1000.0, 1), 7, Allinea::destra);
+    t.linea_orizzontale(3, 125, 12, static_cast<std::uint8_t>(C + 3));
     int k = 0;
     for (const Voce& v : VOCI) {
-        const int xs = k % 2 == 0 ? 3 : 66, yv = y + (k / 2) * 10;
-        const bool male = avionica_.stato(v.a) != Avionica::Stato::sano;
+        const int xs = k % 2 == 0 ? 3 : 66, yv = 14 + (k / 2) * 9;
+        const bool male = parola(v.a) != "OK";
+        if (k == avi_scelto_) t.rettangolo_pieno(xs - 1, yv - 1, 61, 9, static_cast<std::uint8_t>(C + 2));
         scrivi(xs, yv, v.nome, male ? 6 : 4);
         scrivi(xs + 59, yv, parola(v.a), male ? 7 : 3, Allinea::destra);
         ++k;
     }
-    if (avionica_.errore_nav_m() > 0.0) scrivi(66, y + 40, "ERR " + numero(avionica_.errore_nav_m() / 1000.0, 1) + " KM", 7);
 }
 
 void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa& a) {

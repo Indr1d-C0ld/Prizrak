@@ -569,11 +569,12 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     }
     // velocità indicata (km/h) e quota (m), nastri e riquadri
     const int ym = r.y + r.h / 2 - 6, yc = ym + 5;
-    const double kmh = aereo_.velocita_indicata() * 3.6;
-    const std::string v = numero(kmh, 0), h = numero(a.z, 0);
+    // le stesse prese delle lancette
+    const double kmh = avionica_.velocita_letta(aereo_.velocita_indicata()) * 3.6, h_letta = avionica_.quota_letta(a.z);
+    const std::string v = numero(kmh, 0), h = numero(h_letta, 0);
     const int nv = r.x + 40, nh = r.x + r.w - 45;
     scala_nastro(t, fosforo_, nv, yc, kmh, -1, verde);
-    scala_nastro(t, fosforo_, nh, yc, a.z, 1, verde);
+    scala_nastro(t, fosforo_, nh, yc, h_letta, 1, verde);
     t.cornice(r.x + 2, ym - 3, b10_.misura(v) + 8, 16, verde);
     b10_.disegna(t, r.x + 6, ym, v, verde, Allinea::sinistra);
     t.cornice(r.x + r.w - 10 - b10_.misura(h), ym - 3, b10_.misura(h) + 8, 16, verde);
@@ -582,7 +583,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     const ModoSau sau = aereo_.modo_sau();
     if (sau == ModoSau::quota || sau == ModoSau::circuito || sau == ModoSau::rotta) {
         const double q = aereo_.quota_impostata();
-        const int y = yc - static_cast<int>(std::lround(std::clamp((q - a.z) * NASTRO_SCALA, -static_cast<double>(NASTRO_PX), static_cast<double>(NASTRO_PX))));
+        const int y = yc - static_cast<int>(std::lround(std::clamp((q - h_letta) * NASTRO_SCALA, -static_cast<double>(NASTRO_PX), static_cast<double>(NASTRO_PX))));
         t.linea(nh - 5, y - 3, nh - 1, y, verde);
         t.linea(nh - 5, y + 3, nh - 1, y, verde);
         t.linea_verticale(nh - 5, y - 3, y + 3, verde);
@@ -615,12 +616,12 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     }
     // in basso: a sinistra Mach e fattore di carico, a destra la velocità verticale, il carburante, l'altezza sul suolo e la manetta
     const int yb = r.y + r.h - 12;
-    fosforo_.disegna(t, r.x + 4, yb - 10, "M " + numero(aereo_.mach(), 2), verde, Allinea::sinistra);
-    fosforo_.disegna(t, r.x + 4, yb, "G " + numero(aereo_.nz(), 1), verde, Allinea::sinistra);
+    fosforo_.disegna(t, r.x + 4, yb - 10, "M " + numero(avionica_.mach_letto(aereo_.mach(), aereo_.velocita_indicata()), 2), verde, Allinea::sinistra);
+    fosforo_.disegna(t, r.x + 4, yb, "G " + numero(avionica_.g_letti(aereo_.nz()), 1), verde, Allinea::sinistra);
     const double suolo = a.z - terreno_.quota(a.x, a.y);
-    fosforo_.disegna(t, r.x + r.w - 4, yb - 30, "VY " + numero(aereo_.velocita_verticale(), 0, true), verde, Allinea::destra);
+    fosforo_.disegna(t, r.x + r.w - 4, yb - 30, "VY " + numero(avionica_.variometro_letto(aereo_.velocita_verticale()), 0, true), verde, Allinea::destra);
     fosforo_.disegna(t, r.x + r.w - 4, yb - 20, "C " + numero(aereo_.carburante(), 0), verde, Allinea::destra);
-    fosforo_.disegna(t, r.x + r.w - 4, yb - 10, "R " + numero(suolo, 0), verde, Allinea::destra);
+    fosforo_.disegna(t, r.x + r.w - 4, yb - 10, avionica_.funziona(Avionica::radioaltimetro) ? "R " + numero(suolo, 0) : std::string("R --"), verde, Allinea::destra);
     fosforo_.disegna(t, r.x + r.w - 4, yb, manetta_testo(aereo_), verde, Allinea::destra);
     // avvisi; «TERRA» lampeggia, e così la bomba che cade negli ultimi secondi senza una macchia da seguire
     std::string avviso;

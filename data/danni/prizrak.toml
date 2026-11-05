@@ -50,10 +50,13 @@ riaccensione_quota_max = 10000.0
 # L'avionica come sistema (nodo 29): dossier 16 §4.2, sani → a tratti → spenti. Tutto STIMA [B]: non ci sono dati aperti. app/avionica.cpp.
 [avionica]
 p_colpo = 0.2            # ogni colpo di scheggia può prendere anche un apparato
-# pesi: generatore 1, generatore 2, inerziale, calcolatore, radioaltimetro, Relyef, SAU, HUD, MFD sinistro, MFD destro, SPO-15
-pesi = [0.10, 0.10, 0.12, 0.12, 0.06, 0.08, 0.10, 0.08, 0.08, 0.08, 0.08]
+# pesi: generatore 1, generatore 2, inerziale, calcolatore, radioaltimetro, Relyef, SAU, HUD, MFD sinistro, MFD destro, SPO-15, pitot, presa statica, giroscopio del KPP, accelerometro
+pesi = [0.08, 0.08, 0.10, 0.10, 0.05, 0.07, 0.08, 0.07, 0.07, 0.07, 0.07, 0.05, 0.05, 0.04, 0.02]
 batteria_min = 20.0      # senza generatori: strumenti di riserva e comandi. Poi le superfici stanno ferme
 giri_generatore = 0.10   # n2 è la frazione del massimale: in crociera a 850 km/h sta a 0,25. Sotto, il generatore non regge; un motore spento non dà corrente
 deriva_m_s = 3.0         # l'inerziale a tratti sbaglia di 180 m al minuto. La deriva vera non si trova (dossier 02 §6.1, lacuna)
 spento_tratti = 0.3      # a tratti: la frazione di tempo in cui l'apparato non risponde
 allineamento_s = 5.0     # tanto senza corrente, e l'inerziale perde l'allineamento
+correzione_max_km = 10.0 # FIX: una correzione più grande il calcolatore la rifiuta
+strumento_tau_s = 15.0   # pitot o presa statica mezzi ostruiti: l'ago arriva con questo ritardo
+giroscopio_deriva_gradi_s = 0.3   # il giroscopio del KPP a tratti: l'orizzonte se ne va, fino a 30°

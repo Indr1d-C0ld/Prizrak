@@ -182,6 +182,7 @@ public:
     // --- i sistemi e i danni (nodo 10, sistemi.*): pagina STAT dell'MFD destro ---
     const SistemiAereo& sistemi() const { return sistemi_; }
     const Avionica& avionica() const { return avionica_; }
+    void prova_fix() { fix_navigazione(); }   // per le prove
     Avionica& avionica_prova() { return avionica_; }   // per le prove
     SistemiAereo& sistemi_prova() { return sistemi_; }      // per le prove e le istantanee
     Aereo& aereo_prova() { return aereo_; }
@@ -589,6 +590,8 @@ private:
     int cerchio_regola_ = CERCHIO_RAGGIO;
     bool stat_sagoma_ = true;                       // la pagina STAT: la sagoma, o l'elenco
     bool stat_avionica_ = false;
+    int avi_scelto_ = 0;   // l'apparato col cursore, sulla pagina AVI
+    void fix_navigazione();
     // per pixel della sagoma, la zona: 0 fuori, poi una per sistema
     static constexpr int SAGOMA_W = 56, SAGOMA_H = 84;
     std::vector<std::uint8_t> sagoma_;

@@ -104,6 +104,7 @@ public:
     int missili_lanciati() const { return lanciati_; }
     // Il Relyef acceso, deciso dal Prizrak prima del passo. Chi lo sente non lo dice al Prizrak: lo si legge solo nel debriefing
     void relyef(bool acceso) { relyef_acceso_ = acceso; }
+    void radioaltimetro(bool acceso) { radioalt_acceso_ = acceso; }
     const std::vector<Ascoltatore>& ascoltatori() const { return ascolto_; }
     bool in_allerta() const { return t_ >= allerta_da_ && t_ < allerta_fino_; }
     bool punto_esm() const { return punto_esm_; }   // due ascoltatori lo sentono insieme: si sa dov'è
@@ -169,9 +170,9 @@ private:
     std::uint64_t seme_ = 1986;
     double t_ = 0.0;
     double valutazione_s_ = 15.0, acquisizione_max_s_ = 15.0, lancio_dopo_s_ = 6.0, perdita_s_ = 10.0;
-    DatiRelyef relyef_;
+    DatiRelyef relyef_, radioalt_;
     std::vector<Ascoltatore> ascolto_;
-    bool relyef_acceso_ = false, punto_esm_ = false;
+    bool relyef_acceso_ = false, radioalt_acceso_ = false, punto_esm_ = false;
     int ascolto_secondo_ = -1;
     double allerta_da_ = 1e18, allerta_fino_ = -1e18;
     double allerta_ritardo_s_ = 20.0, allerta_durata_s_ = 180.0, allerta_valutazione_s_ = 5.0, allerta_lancio_s_ = 3.0;

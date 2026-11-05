@@ -1,0 +1,12 @@
+# Il radioaltimetro del Prizrak, sul modello dell'RV-21 «Impuls» (dossier 02 §6.1): anche lui emette, e un ascoltatore lo può sentire (dossier 02 §3.7, §6.6). Stesso formato del Relyef.
+# Il dossier ha solo il fatto. Banda, potenza e antenna: STIMA.
+
+nome = "Radioaltimetro"
+f_ghz = 4.3                 # STIMA: la banda dei radioaltimetri
+potenza_w = 2.0             # STIMA: poca
+guadagno_dbi = 8.0          # STIMA: guarda in giù, largo
+lobo_mezzo_deg = 60.0       # STIMA
+asse_giu_deg = 90.0         # dritto sotto l'aereo
+lobi_laterali_db = -15.0    # STIMA
+dietro_db = -30.0           # STIMA
+perdite_db = 3.0

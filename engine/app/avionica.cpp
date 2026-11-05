@@ -10,7 +10,7 @@
 namespace prizrak {
 
 namespace {
-constexpr std::array<const char*, DatiAvionica::N> NOMI{"GENERATORE 1", "GENERATORE 2", "INERZIALE", "CALCOLATORE", "RADIOALTIMETRO", "RELYEF", "SAU", "HUD", "MFD SINISTRO", "MFD DESTRO", "SPO-15"};
+constexpr std::array<const char*, DatiAvionica::N> NOMI{"GENERATORE 1", "GENERATORE 2", "INERZIALE", "CALCOLATORE", "RADIOALTIMETRO", "RELYEF", "SAU", "HUD", "MFD SINISTRO", "MFD DESTRO", "SPO-15", "PITOT", "PRESA STATICA", "GIROSCOPIO", "ACCELEROMETRO"};
 
 std::uint64_t mescola(std::uint64_t h) {
     h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
@@ -31,6 +31,9 @@ DatiAvionica DatiAvionica::carica(const std::string& percorso) {
     d.deriva_m_s = (*a)["deriva_m_s"].value_or(d.deriva_m_s);
     d.spento_tratti = (*a)["spento_tratti"].value_or(d.spento_tratti);
     d.allineamento_s = (*a)["allineamento_s"].value_or(d.allineamento_s);
+    d.correzione_max_m = (*a)["correzione_max_km"].value_or(d.correzione_max_m / 1000.0) * 1000.0;
+    d.strumento_tau_s = (*a)["strumento_tau_s"].value_or(d.strumento_tau_s);
+    d.giroscopio_deriva = (*a)["giroscopio_deriva_gradi_s"].value_or(d.giroscopio_deriva);
     if (const auto* p = (*a)["pesi"].as_array(); p && p->size() == N)
         for (std::size_t i = 0; i < N; ++i) d.pesi[i] = (*p)[i].value_or(d.pesi[i]);
     return d;
@@ -39,9 +42,11 @@ DatiAvionica DatiAvionica::carica(const std::string& percorso) {
 void Avionica::azzera() {
     stato_.fill(Stato::sano);
     acceso_.fill(true);
+    inserito_.fill(true);
+    allineamento_perso_ = false;
     vivo_ = {true, true};
     batteria_s_ = d_.batteria_s;
-    senza_s_ = ex_ = ey_ = 0.0;
+    senza_s_ = ex_ = ey_ = gira_ = 0.0;
     contatore_ = passi_ = 0;
     toccata_ = false;
     messaggi_.clear();
@@ -71,10 +76,40 @@ void Avionica::colpisci(Apparato a) {
     messaggi_.push_back(std::string("SCHEGGE: ") + NOMI[a] + (s == Stato::spento ? " FUORI USO" : " A TRATTI"));
 }
 
+void Avionica::interruttore(Apparato a) {
+    if (a >= N_INTERRUTTORI) return;
+    toccata_ = true;
+    inserito_[a] = !inserito_[a];
+    if (a == inerziale && !inserito_[a]) allineamento_perso_ = true;   // riacceso, non sa più dov'è di preciso
+    messaggi_.push_back(std::string(NOMI[a]) + (inserito_[a] ? " INSERITO" : " DISINSERITO"));
+}
+
 void Avionica::passo(const Aereo& aereo, double dt) {
     ++passi_;
     const bool prima = bus();
-    for (int i = 0; i < 2; ++i) vivo_[static_cast<std::size_t>(i)] = stato_[static_cast<std::size_t>(i)] != Stato::spento && aereo.motore_acceso(i) && aereo.giri(i) >= d_.giri_generatore;
+    for (int i = 0; i < 2; ++i) vivo_[static_cast<std::size_t>(i)] = inserito_[static_cast<std::size_t>(i)] && stato_[static_cast<std::size_t>(i)] != Stato::spento && aereo.motore_acceso(i) && aereo.giri(i) >= d_.giri_generatore;
+    // gli strumenti: da sani seguono il vero, così al primo guasto partono da lì. A tratti ritardano o sbagliano, fuori uso l'ago resta dov'è
+    const double k = 1.0 - std::exp(-dt / d_.strumento_tau_s), h_vera = aereo.stato().z;
+    if (stato_[pitot] == Stato::sano) v_ = aereo.velocita_indicata();
+    else if (stato_[pitot] == Stato::a_tratti) v_ += (aereo.velocita_indicata() - v_) * k;
+    if (stato_[statica] == Stato::sano) {
+        h_ = h_vera, vz_ = aereo.velocita_verticale();
+    } else if (stato_[statica] == Stato::a_tratti) {
+        const double dh = (h_vera - h_) * k;
+        h_ += dh, vz_ = dt > 0.0 ? dh / dt : 0.0;
+    } else {
+        vz_ = 0.0;
+    }
+    if (stato_[giroscopio] == Stato::sano) {
+        becc_ = aereo.beccheggio(), roll_ = aereo.rollio();
+    } else if (stato_[giroscopio] == Stato::a_tratti) {
+        // segue l'aereo, ma con un errore che cresce in una direzione che viene dal seme
+        const double verso = (mescola(seme_ + 131u) & 1u) ? 1.0 : -1.0;
+        gira_ = std::min(gira_ + d_.giroscopio_deriva * dt, 30.0);
+        becc_ = aereo.beccheggio() + 0.3 * verso * gira_, roll_ = aereo.rollio() + verso * gira_;
+    }
+    if (stato_[accelerometro] == Stato::sano) g_ = aereo.nz();
+    else if (stato_[accelerometro] == Stato::a_tratti && acceso_[accelerometro]) g_ = aereo.nz();
     if (prima && !bus()) messaggi_.push_back("GENERATORI PERSI: A BATTERIA"), toccata_ = true;
     if (!prima && bus()) messaggi_.push_back("GENERATORI: CORRENTE TORNATA");
     if (!bus()) {
@@ -83,7 +118,7 @@ void Avionica::passo(const Aereo& aereo, double dt) {
         if (cera && batteria_s_ <= 0.0) messaggi_.push_back("BATTERIA ESAURITA: COMANDI PERSI");
         senza_s_ += dt;
         // senza corrente la piattaforma non si tiene allineata: da lì in poi deriva
-        if (senza_s_ >= d_.allineamento_s && stato_[inerziale] == Stato::sano) stato_[inerziale] = Stato::a_tratti, messaggi_.push_back("INERZIALE: ALLINEAMENTO PERSO");
+        if (senza_s_ >= d_.allineamento_s && !allineamento_perso_) allineamento_perso_ = true, messaggi_.push_back("INERZIALE: ALLINEAMENTO PERSO");
     } else {
         senza_s_ = 0.0;
     }
@@ -93,7 +128,7 @@ void Avionica::passo(const Aereo& aereo, double dt) {
             acceso_[a] = stato_[a] != Stato::a_tratti || a == inerziale ||
                          static_cast<double>(mescola(seme_ + (passi_ / 30) * 1000003u + a) >> 11) * 0x1.0p-53 >= d_.spento_tratti;
     // l'inerziale a tratti non si spegne: sbaglia, sempre più, in una direzione che viene dal seme
-    if (stato_[inerziale] == Stato::a_tratti) {
+    if (stato_[inerziale] == Stato::a_tratti || allineamento_perso_) {
         const double ang = static_cast<double>(mescola(seme_ + 77u) % 3600u) / 3600.0 * 2.0 * std::numbers::pi;
         ex_ += std::sin(ang) * d_.deriva_m_s * dt;
         ey_ += std::cos(ang) * d_.deriva_m_s * dt;
@@ -112,6 +147,7 @@ std::string Avionica::ekran() const {
         if (!vivo_[static_cast<std::size_t>(i)]) return "GENERATORE " + std::to_string(i + 1);
     for (std::size_t a = 2; a < N; ++a)
         if (stato_[a] != Stato::sano) return std::string(NOMI[a]) + (stato_[a] == Stato::spento ? " FUORI USO" : " A TRATTI");
+    if (allineamento_perso_) return "INERZIALE IN DERIVA";
     return {};
 }
 
@@ -134,6 +170,7 @@ std::uint64_t Avionica::impronta() const {
     if (!toccata_) return 0;
     std::uint64_t h = 0;
     for (const Stato s : stato_) h = (h ^ static_cast<std::uint64_t>(s)) * 1099511628211ull;
+    for (const bool q : inserito_) h = (h ^ static_cast<std::uint64_t>(q)) * 1099511628211ull;
     h = (h ^ std::bit_cast<std::uint64_t>(batteria_s_)) * 1099511628211ull;
     return (h ^ std::bit_cast<std::uint64_t>(ex_ + ey_)) * 1099511628211ull;
 }

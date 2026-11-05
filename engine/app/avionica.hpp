@@ -12,20 +12,25 @@
 namespace prizrak {
 
 struct DatiAvionica {
-    enum { N = 11 };
+    enum { N = 15 };
     double p_colpo = 0.2;              // ogni colpo di scheggia ha questa probabilità di prendere anche un apparato
-    std::array<double, N> pesi{0.10, 0.10, 0.12, 0.12, 0.06, 0.08, 0.10, 0.08, 0.08, 0.08, 0.08};
+    std::array<double, N> pesi{0.08, 0.08, 0.10, 0.10, 0.05, 0.07, 0.08, 0.07, 0.07, 0.07, 0.07, 0.05, 0.05, 0.04, 0.02};
     double batteria_s = 1200.0;
     double giri_generatore = 0.10;     // sotto, il generatore non regge
     double deriva_m_s = 3.0;           // l'inerziale a tratti: quanto si allontana da dove crede di essere
     double spento_tratti = 0.3;        // a tratti: la frazione di tempo in cui non risponde
     double allineamento_s = 5.0;       // senza corrente per tanto, l'inerziale perde l'allineamento
+    double correzione_max_m = 10000.0; // FIX: più di tanto, il calcolatore la rifiuta
+    double strumento_tau_s = 15.0;     // pitot o statica mezzi ostruiti
+    double giroscopio_deriva = 0.3;    // gradi al secondo, il KPP a tratti
     static DatiAvionica carica(const std::string& percorso);   // la sezione [avionica]; se manca, questi valori
 };
 
 class Avionica {
 public:
-    enum Apparato : std::uint8_t { gen1, gen2, inerziale, calcolatore, radioaltimetro, relyef, sau, hud, mfd_sinistro, mfd_destro, spo15 };
+    // Dopo lo SPO-15 quelli che non hanno bisogno dei bus e non hanno interruttore: gli strumenti a lancette e chi li alimenta
+    enum Apparato : std::uint8_t { gen1, gen2, inerziale, calcolatore, radioaltimetro, relyef, sau, hud, mfd_sinistro, mfd_destro, spo15, pitot, statica, giroscopio, accelerometro };
+    static constexpr int N_INTERRUTTORI = spo15 + 1;
     static constexpr int N = DatiAvionica::N;
     enum class Stato : std::uint8_t { sano, a_tratti, spento };
 
@@ -42,13 +47,28 @@ public:
     bool su_batteria() const { return !bus() && batteria_s_ > 0.0; }
     bool comandi_vivi() const { return bus() || batteria_s_ > 0.0; }   // l'aereo è a comandi elettrici: senza niente, le superfici stanno ferme
     double batteria_s() const { return batteria_s_; }
-    bool funziona(Apparato a) const { return bus() && stato_[a] != Stato::spento && acceso_[a]; }
+    bool funziona(Apparato a) const { return bus() && inserito_[a] && stato_[a] != Stato::spento && acceso_[a]; }
+    // gli interruttori (dossier 02 §6.6): ogni apparato si spegne a mano. L'inerziale riacceso ha perso l'allineamento
+    void interruttore(Apparato a);
+    bool inserito(Apparato a) const { return inserito_[a]; }
+    bool allineamento_perso() const { return allineamento_perso_; }
     bool integra() const { return !toccata_; }
 
     double errore_nav_x() const { return ex_; }
     double errore_nav_y() const { return ey_; }
     double errore_nav_m() const;
     bool nav_persa() const { return !funziona(inerziale); }
+    void correggi(double ex, double ey) { ex_ = ex, ey_ = ey; }   // un punto noto: la deriva riparte da qui
+    double correzione_max_m() const { return d_.correzione_max_m; }
+    // Quel che leggono gli strumenti: da sani il vero, esatto. Pitot e presa statica ostruiti ritardano o si bloccano, e così l'HUD, che ha le stesse prese
+    double velocita_letta(double vera) const { return stato_[pitot] == Stato::sano ? vera : v_; }
+    double mach_letto(double vero, double v_vera) const { return stato_[pitot] == Stato::sano || v_vera <= 1.0 ? vero : vero * v_ / v_vera; }
+    double quota_letta(double vera) const { return stato_[statica] == Stato::sano ? vera : h_; }
+    double variometro_letto(double vero) const { return stato_[statica] == Stato::sano ? vero : vz_; }
+    double kpp_beccheggio(double vero) const { return stato_[giroscopio] == Stato::sano ? vero : becc_; }
+    double kpp_rollio(double vero) const { return stato_[giroscopio] == Stato::sano ? vero : roll_; }
+    double g_letti(double veri) const { return stato_[accelerometro] == Stato::sano ? veri : g_; }
+    bool dati_aria_persi() const { return stato_[pitot] == Stato::spento || stato_[statica] == Stato::spento; }
 
     std::string ekran() const;         // la riga più grave; vuota se è tutto a posto
     bool grave() const;                // spia PERICOLO
@@ -66,8 +86,15 @@ private:
         a.fill(true);
         return a;
     }();
+    std::array<bool, N> inserito_ = [] {
+        std::array<bool, N> a{};
+        a.fill(true);
+        return a;
+    }();
     std::array<bool, 2> vivo_{true, true};
     double batteria_s_ = 1200.0, senza_s_ = 0.0, ex_ = 0.0, ey_ = 0.0;
+    double v_ = 0.0, h_ = 0.0, vz_ = 0.0, becc_ = 0.0, roll_ = 0.0, g_ = 1.0, gira_ = 0.0;
+    bool allineamento_perso_ = false;
     bool toccata_ = false;
     std::vector<std::string> messaggi_;
 };

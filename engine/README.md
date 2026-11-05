@@ -177,6 +177,14 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### FIX, interruttori e lancette (nodo 30, 0.30.0)
+
+- **FIX** (`fix_navigazione`, tasto 5 di NAV): torretta su una voce della lista, o sorvolo del prossimo punto. `Avionica::correggi`; oltre `correzione_max_km` si rifiuta. La deriva riparte da lì.
+- **Interruttori** (`Avionica::interruttore`, `inserito`, pagina AVI, `avi_scelto_`): dallo SPO-15 in giù. `allineamento_perso` è distinto dal guasto: l'inerziale spento o senza corrente deriva, ma in officina non ci va.
+- **Radioaltimetro che emette** (`data/sensori/radioaltimetro.toml`, formato del Relyef, `DifesaAerea::radioaltimetro`): potenza e antenna STIMA. Il volo del pilota non cambia.
+- **Lancette** (`pitot`, `statica`, `giroscopio`, `accelerometro`; `velocita_letta` e simili; `kpp_becc_deg`): da sane restituiscono il vero, esatto. Le stesse prese per HUD e SAU.
+- **Non ancora:** RSBN e ARK; provato solo con le prove automatiche.
+
 ### L'avionica come sistema (nodo 29, 0.29.0)
 
 - **`Avionica`** (`avionica.*`, `[avionica]` in `data/danni/prizrak.toml`): generatori, bus, batteria e nove apparati, sano → a tratti → spento (dossier 16 §4.2). Estrazione propria: un colpo di scheggia non cambia i danni di `SistemiAereo`. Impronta 0 finché è integra.

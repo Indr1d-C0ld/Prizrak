@@ -569,7 +569,7 @@ void colonna_volo(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     p.smusso(x0, y, 160, 168, SUKHOI + 4, SUKHOI, SUKHOI + 2);
     for (const auto& [vx, vy] : std::initializer_list<std::pair<int, int>>{{3, 3}, {154, 3}, {3, 162}, {154, 162}})
         p.vite(x0 + vx, y + vy, SUKHOI + 5, SUKHOI, SUKHOI + 1);
-    kpp(p, x0 + 80, y + 44, 34, s.beccheggio_deg, s.rollio_deg);
+    kpp(p, x0 + 80, y + 44, 34, s.kpp_becc_deg, s.kpp_rollio_deg);
     scritta(p, x0 + 130, y + 6, "KPP", Allinea::sinistra);
     // Mach e accelerometro a sinistra, variometro a destra
     scritta(p, x0 + 20, y + 6, "M");
@@ -734,7 +734,7 @@ void pannello_riserva(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     const int x = z.x, y = z.y, w = z.w, h = z.h;
     pannello(p, x, y, w, h, true);
     gruppo(p, x + 6, y + 10, w - 12, 134, "RISERVA", TURCHESE + 2);
-    kpp(p, x + 34, y + 46, 18, s.beccheggio_deg, s.rollio_deg);
+    kpp(p, x + 34, y + 46, 18, s.kpp_becc_deg, s.kpp_rollio_deg);
     quadrante(p, x + 84, y + 44, 15, s.velocita_kmh, 0, 1600, -135, 135, 400, 200, {{0, "0"}, {800, "8"}});
     quadrante(p, x + 126, y + 44, 15, std::fmod(std::max(0.0, s.quota_m), 1000.0), 0, 1000, 0, 360, 200, 100,
               {{0, "0"}, {500, "5"}});
