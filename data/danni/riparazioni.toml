@@ -1,0 +1,38 @@
+# In quante ore si rimette a posto quel che è fuori uso, per ruolo o genere. Tutto STIMA [B], nell'ordine di grandezza del dossier 16 §6.7: «ore» le antenne mobili, «giorni» quelle fisse e
+# le torri, «settimane» muratura e serbatoi. Una batteria sostituisce un radar dal parco: mezza giornata. Una guerra di poche sortite non ne vede la fine, se non per i pezzi mobili.
+[ore]
+par = 12.0
+cwar = 12.0
+hpi = 12.0
+bcc = 12.0
+tps43e = 12.0
+lanciatore = 8.0
+generatore = 3.0
+camion = 2.0
+mcc_antenne = 8.0
+mcc_bunker = 336.0
+mezzo = 48.0   # un mezzo di una colonna: lo rimpiazzano
+leggero = 48.0
+edificio = 336.0
+serbatoio = 336.0
+rinforzato = 336.0
+torre = 336.0
+
+[tempo]
+fra_le_sortite_h = 4.0   # fra una sortita e l'altra, oltre alla sortita stessa
+colonna_ferma_h = 1.0    # una colonna attaccata: sgombera e riparte
+
+# Una città resta senza corrente se tutte le centrali entro questo raggio sono fuori uso, e ce n'è almeno una (STIMA: la rete vera ha linee e sottostazioni, dossier 15 §28; qui non ci sono)
+[rete]
+raggio_km = 40.0
+
+# Un deposito con almeno tanti serbatoi persi non rifornisce più: le colonne NATO partite entro il raggio restano ferme finché non è riparato (STIMA)
+[depositi]
+raggio_km = 60.0
+serbatoi_persi = 2
+
+# Quanto brucia quel che è stato colpito (dossier 16 §6.7): il fumo si vede, ma non nasconde niente alla torretta
+[incendi]
+relitto_min = 20.0
+serbatoio_h = 6.0
+raggio_fumo_km = 40.0

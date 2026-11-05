@@ -532,14 +532,24 @@ void VoloProva::disegna_colonne(Tela& t, const std::function<void(double, double
     segno.tipo = Luogo::Tipo::base, segno.segno = "div";
     for (const auto& c : colonne_->colonne()) {
         const auto colore = c.fazione == "patto" ? nostri : nemico;
+        const int ic = static_cast<int>(&c - colonne_->colonne().data());
+        const auto q = colonne_->testa(ic, 0.0);
+        const double s0 = colonne_->fatta_m(ic, 0.0);
         int ax, ay, bx = 0, by = 0, ox = 0, oy = 0;
-        schermo(c.punti[0][0], c.punti[0][1], ax, ay);
+        schermo(q[0], q[1], ax, ay);
         const int sx = ax, sy = ay;
-        for (std::size_t i = 1; i < c.punti.size() && c.lungo[i - 1] < 15000.0; ++i) {
+        bool strada = false;
+        for (std::size_t i = 1; i < c.punti.size() && c.lungo[i - 1] < s0 + 15000.0; ++i) {
+            if (c.lungo[i] <= s0) continue;
             schermo(c.punti[i][0], c.punti[i][1], bx, by);
             t.linea(ax, ay, bx, by, colore);
             ox = ax, oy = ay;
             ax = bx, ay = by;
+            strada = true;
+        }
+        if (!strada) {   // in fondo alla strada: arrivata
+            disegna_simbolo(t, segno, sx, sy, colore, alone);
+            continue;
         }
         const double l = std::max(std::hypot(bx - ox, by - oy), 1.0), ux = (bx - ox) / l, uy = (by - oy) / l;
         t.linea(bx, by, bx - static_cast<int>(std::lround(ux * 5.0 - uy * 3.0)), by - static_cast<int>(std::lround(uy * 5.0 + ux * 3.0)), colore);

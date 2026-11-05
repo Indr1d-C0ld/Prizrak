@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <numbers>
 #include <optional>
@@ -27,6 +28,7 @@
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
 #include "luoghi.hpp"
+#include "stato_teatro.hpp"
 #include "vista_carta.hpp"
 #include "nucleo/armi.hpp"
 #include "nucleo/brandeggio.hpp"
@@ -84,8 +86,18 @@ public:
     // il terreno; il primo comando di brandeggio le lascia il passo, e da lì si stabilizza sul terreno come sempre
     bool guarda_avanti() const { return guarda_avanti_; }
     const DifesaAerea* difesa() const { return difesa_.get(); }
-    const std::vector<Istanza>& istanze_luoghi() const { return altri_siti_ ? luoghi_senza_siti_ : luoghi_->istanze(); }   // accesi i siti, i loro modelli sono quelli della difesa
+    const std::vector<Istanza>& istanze_luoghi() const { return luoghi_vivi_; }   // le strutture di questo volo: si rompono, e accesi i siti i loro modelli sono quelli della difesa
+    void prova_colpo_strutture(double x, double y, double z) { colpo_strutture(x, y, z, "scoppio"); }   // per le prove
+    int strutture_fuori_uso(const std::string& luogo) const;   // di quel luogo del catalogo; i pezzi leggeri non contano
     const Colonne* colonne() const { return colonne_.get(); }
+    // Lo stato del teatro (nodo 27): quel che le sortite di prima hanno lasciato fuori uso e le ore passate. Vale subito e a ogni ripartenza
+    void imposta_stato(StatoTeatro s) { stato_ = std::move(s); crea_difesa(); }
+    const StatoTeatro& stato() const { return stato_; }
+    StatoTeatro chiudi_sortita(double durata_s) const;   // lo stato di prima, con le perdite di questo volo e il tempo passato
+    const std::vector<int>& citta_al_buio() const { return al_buio_; }   // gli indici nel catalogo, crescenti. Serviranno al volo notturno; per ora si vedono sulle carte
+    std::vector<std::string> dal_comando() const;   // quel che il comando dice al pilota: tre righe al massimo
+    std::vector<std::array<double, 2>> punti_fuori_uso(bool anche_di_questo_volo) const;   // per la croce sulle carte
+    int fuochi() const { return static_cast<int>(fuochi_.size()); }
     void disegna_colonne(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t nemico, std::uint8_t nostri, int alone) const;
     // le annotazioni del pilota sulla carta, a matita: si fanno nel briefing e restano in volo, su F3, CART e PIAN. Non contano per il volo
     const std::vector<Annotazione>& annotazioni() const { return annotazioni_; }
@@ -421,7 +433,34 @@ private:
     StrumentiVolo strumenti(const Posa& a) const;
     void crea_difesa();
     bool altri_siti_ = false;   // gli altri siti del teatro, oltre al set della missione
-    std::vector<Istanza> luoghi_senza_siti_;
+    std::vector<Istanza> luoghi_vivi_;
+    std::vector<int> luoghi_origine_;   // l'indice di ognuna in luoghi_->istanze()
+    TabelleDanni danni_strutture_;
+    int colpi_strutture_ = 0;
+    std::uint64_t impronta_strutture_ = 0;
+    void colpo_strutture(double x, double y, double z, const std::string& testata);
+    void applica_stato();
+    void aggiorna_rete();
+    std::vector<std::array<double, 2>> depositi_fuori_uso() const;
+    bool senza_carburante(const Colonne::Colonna& c, const std::vector<std::array<double, 2>>& depositi) const;
+    void accendi_fuoco(double x, double y, double z, double secondi) { fuochi_.push_back({x, y, z, static_cast<double>(passi_) / 60.0 + secondi}); }
+    StatoTeatro stato_;
+    struct Riparazioni {
+        std::map<std::string, double> ore;
+        double fra_sortite_h = 4.0, colonna_ferma_h = 1.0, raggio_rete_m = 40000.0, raggio_deposito_m = 60000.0, relitto_s = 1200.0, serbatoio_s = 21600.0, raggio_fumo_m = 40000.0;
+        int serbatoi_persi = 2;
+        double di(const std::string& ruolo) const {
+            const auto it = ore.find(ruolo);
+            return it == ore.end() ? 24.0 : it->second;
+        }
+    } riparazioni_;
+    std::vector<int> al_buio_;
+    std::vector<std::array<double, 2>> fuori_prima_;
+    struct Fuoco {
+        double x, y, z, fine_s;
+    };
+    std::vector<Fuoco> fuochi_;
+    void prepara_strutture();
     void passo_armi(const ComandiBanco& c, double dt);
     void esiti_difesa();
     void annota(const std::string& riga);

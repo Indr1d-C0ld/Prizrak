@@ -40,6 +40,7 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         i.modello = m;
         i.x = x, i.y = y, i.z = z, i.prua = prua;
         d.istanze_.push_back(std::move(i));
+        d.proprieta_.push_back({nome, static_cast<int>(d.luoghi_.size())});
         // l'altezza e la larghezza vere dal modello, per l'urto
         float zmax = 0.0f, rmax = 0.0f;
         for (std::size_t k = 0; k + 2 < m->vertici.size(); k += 3) {
@@ -275,6 +276,16 @@ void traccia_segno(const PennaSegno& p, const Luogo& l) {
 }
 
 }  // namespace
+
+void disegna_fuori_uso(Tela& t, int px, int py, std::uint8_t colore, int alone) {
+    if (alone >= 0)
+        for (int d = -1; d <= 1; d += 2) {
+            t.linea(px - 3 + d, py - 3, px + 3 + d, py + 3, static_cast<std::uint8_t>(alone));
+            t.linea(px - 3 + d, py + 3, px + 3 + d, py - 3, static_cast<std::uint8_t>(alone));
+        }
+    t.linea(px - 3, py - 3, px + 3, py + 3, colore);
+    t.linea(px - 3, py + 3, px + 3, py - 3, colore);
+}
 
 void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore, int alone) {
     if (alone >= 0)

@@ -28,6 +28,7 @@ struct Luogo {
 
 // Il segno sulla carta, in px, py, secondo Luogo::segno (docs/ricerca/20_simbologia_della_carta.md). Con alone ≥ 0 il segno si stacca dal fondo con un bordo di quel colore
 void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore, int alone = -1);
+void disegna_fuori_uso(Tela& t, int px, int py, std::uint8_t colore, int alone = -1);   // la croce di quel che è fuori uso
 
 // I nomi su una carta: uno che finirebbe sopra un altro già scritto si salta. Chi viene prima ha la precedenza, e il catalogo ha le città prima di tutto
 class NomiSullaCarta {
@@ -72,6 +73,11 @@ public:
     const std::vector<Toponimo>& toponimi() const { return toponimi_; }
     const std::vector<LineaCarta>& rete() const { return rete_; }
     const std::vector<Istanza>& istanze() const { return istanze_; }
+    struct Proprieta {
+        std::string modello;   // il file del modello: dice di che genere è, per i danni
+        int luogo = -1;        // la voce del catalogo
+    };
+    const std::vector<Proprieta>& proprieta() const { return proprieta_; }   // una per istanza
     const std::vector<Ostacolo>& ostacoli() const { return ostacoli_; }
     const Ostacolo* urta(double x, double y, double z) const;              // l'ostacolo che contiene quel punto, o nessuno
     double cima(double x, double y, double margine) const;                 // la cima più alta entro il margine da lì, −∞ se non ce n'è
@@ -85,6 +91,7 @@ private:
     std::vector<LineaCarta> rete_;
     std::map<std::string, std::unique_ptr<Modello>> modelli_;
     std::vector<Istanza> istanze_;
+    std::vector<Proprieta> proprieta_;
     std::vector<Ostacolo> ostacoli_;
 };
 

@@ -39,7 +39,7 @@ tempo_s = 759
 
 [[rotta]]
 nome = "B"
-lat = 49.1289
+lat = 49.1284
 lon = 9.275
 tempo_s = 834
 
@@ -56,15 +56,17 @@ lon = 11.2
 tempo_s = 1589
 
 [obiettivi]
+luogo = "Pershing II di Waldheide"
+strutture = 1
 primari = []
 secondari = []
-nome_primari = "Sito"
+nome_primari = "Ricoveri"
 finestra_s = 1500
 raggio_punto_m = 2000.0
 raggio_uscita_m = 3000.0
 
 [obiettivi.punto]
-lat = 49.1289
+lat = 49.1284
 lon = 9.2750
 raggio_m = 60.0
 
@@ -81,9 +83,8 @@ righe = [
   "1. Situazione: a Waldheide i",
   "   Pershing II. Sito recintato,",
   "   posizione nota.",
-  "2. Compito: una bomba sui",
-  "   ricoveri, entro 60 m, entro le",
-  "   {finestra}.",
+  "2. Compito: distruggere almeno un",
+  "   ricovero entro le {finestra}.",
   "3. Armi: 2 KAB-500L, laser.",
   "4. Lontano: guarda il carburante.",
   "   Passare a ovest di Kitzingen,",

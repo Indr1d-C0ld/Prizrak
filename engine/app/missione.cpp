@@ -89,6 +89,8 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.colonna = (*o)["colonna"].value_or(std::string{});
         d.mezzi = (*o)["mezzi"].value_or(0);
         d.nome_primari = (*o)["nome_primari"].value_or(d.nome_primari);
+        d.luogo = (*o)["luogo"].value_or(std::string{});
+        d.strutture = (*o)["strutture"].value_or(0);
         if (const auto* q = (*o)["punto"].as_table()) {
             terreno.metri((*q)["lat"].value_or(0.0), (*q)["lon"].value_or(0.0), d.punto_x, d.punto_y);
             d.punto_raggio_m = (*q)["raggio_m"].value_or(30.0);
@@ -97,7 +99,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.sommario = t["sommario"].value_or(std::string{});
     d.carta = t["carta"].value_or(d.carta);
     d.difficolta = t["difficolta"].value_or(std::string{});
-    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0) errore(p, "[obiettivi] senza «primari», «colonna» o «punto»");
+    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo» o «punto»");
     if (const auto* b = t["briefing"].as_table()) {
         d.timbro = (*b)["timbro"].value_or(std::string{});
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
@@ -195,6 +197,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         int pt = 0, pd = 0, sd = 0;
         for (const auto& e : d->elementi()) {
             if (e.posto != d_.posto) continue;   // gli altri siti del teatro non sono obiettivi di questa missione
+            if (v.stato().perso(StatoTeatro::Genere::elemento, e.nome)) continue;   // fuori uso da una sortita di prima: non è più da fare
             if (contiene(d_.primari, e.ruolo)) {
                 ++pt;
                 if (e.distrutto) ++pd;
@@ -204,9 +207,14 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
         if (!d_.colonna.empty() && v.colonne()) {
             pt = d_.mezzi, pd = 0;
-            for (const auto& m : v.colonne()->mezzi())
-                if (m.distrutto && v.colonne()->colonne()[static_cast<std::size_t>(m.colonna)].nome == d_.colonna) ++pd;
+            for (std::size_t k = 0; k < v.colonne()->mezzi().size(); ++k) {
+                const auto& m = v.colonne()->mezzi()[k];
+                if (m.distrutto && v.colonne()->colonne()[static_cast<std::size_t>(m.colonna)].nome == d_.colonna && !v.stato().perso(StatoTeatro::Genere::mezzo, std::to_string(k))) ++pd;
+            }
             pd = std::min(pd, pt);
+        } else if (!d_.luogo.empty()) {
+            pt = d_.strutture;
+            pd = std::min(v.strutture_fuori_uso(d_.luogo), pt);
         } else if (d_.punto_raggio_m > 0.0) {
             pt = 1, pd = 0;
             for (const auto& q : v.impatti())

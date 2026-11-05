@@ -266,6 +266,32 @@ void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p) {
     eventi_.push_back({TipoEvento::lancio, m.o.x, m.o.y, m.o.z, 0.0, scelto});
 }
 
+void DifesaAerea::metti_fuori_uso(ElementoSito& e) {
+    e.distrutto = e.danneggiato = true;
+    istanze_[e.istanza].relitto = true;
+    if (e.radar >= 0) {
+        radar_[static_cast<std::size_t>(e.radar)]->accendi(false);
+        if (e.batteria >= 0)
+            if (Batteria& b = batterie_[static_cast<std::size_t>(e.batteria)]; e.radar == b.hpi) {
+                radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
+                b.hpi = -1;
+                cambia(b, StatoBatteria::valutazione);   // l'ICC riassegna a un'altra sezione, se c'è
+            }
+    }
+    if (e.ruolo == "lanciatore") e.missili = 0;
+    // via le antenne o il bunker, il centro non parla più con nessuno: ogni batteria fa da sé
+    if (centro_.attivo && (e.ruolo == "mcc_bunker" || (e.ruolo == "mcc_antenne" && fuori_uso(-1, "mcc_antenne")))) {
+        centro_.attivo = false;
+        centro_.sa = false;
+        centro_.assegnata = -1;
+    }
+}
+
+void DifesaAerea::segna_distrutto(const std::string& nome) {
+    for (auto& e : elementi_)
+        if (e.nome == nome && !e.distrutto) metti_fuori_uso(e);
+}
+
 void DifesaAerea::colpo(double x, double y, double z, const std::string& testata) {
     ++colpi_;
     for (std::size_t k = 0; k < elementi_.size(); ++k) {
@@ -277,19 +303,11 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
         const double d = std::sqrt((ist.x - x) * (ist.x - x) + (ist.y - y) * (ist.y - y) + (ist.z - z) * (ist.z - z));
         const double u = 0.5 * (scarto(seme_, 5000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
         if (u < v->p_distruzione(d)) {
-            e.distrutto = e.danneggiato = true;
-            istanze_[e.istanza].relitto = true;
-            if (e.radar >= 0) {
-                radar_[static_cast<std::size_t>(e.radar)]->accendi(false);
-                if (e.batteria >= 0)
-                    if (Batteria& b = batterie_[static_cast<std::size_t>(e.batteria)]; e.radar == b.hpi) {
-                        radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
-                        b.hpi = -1;
-                        cambia(b, StatoBatteria::valutazione);   // l'ICC riassegna a un'altra sezione, se c'è
-                    }
-            }
-            if (e.ruolo == "lanciatore") e.missili = 0;
+            metti_fuori_uso(e);
             eventi_.push_back({TipoEvento::distrutto_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+            // l'allarme: una batteria colpita lo dice a tutte, e per un po' non si perde tempo (dossier 04 §4.4, ADW rosso; le durate sono quelle dell'allerta ESM)
+            if (allerta_fino_ < t_) allerta_da_ = t_ + allerta_ritardo_s_;
+            allerta_fino_ = t_ + allerta_ritardo_s_ + allerta_durata_s_;
         } else if (u < v->p_danno(d) && !e.danneggiato) {
             e.danneggiato = true;
             eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});

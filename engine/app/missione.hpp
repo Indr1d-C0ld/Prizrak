@@ -36,6 +36,8 @@ struct DatiMissione {
     std::string colonna;               // una colonna: `mezzi` fuori uso
     int mezzi = 0;
     double punto_x = 0, punto_y = 0, punto_raggio_m = 0;   // un punto: una bomba entro il raggio
+    std::string luogo;                 // una voce del catalogo: `strutture` fuori uso. Il punto resta per misurare lo scarto
+    int strutture = 0;
     std::string nome_primari = "HPI";  // come si chiamano nel debriefing
     std::string sommario, carta = "CARTA DI LAVORO · RHÖN", difficolta;   // la scheda fra gli ordini
     double finestra_s = 600.0, raggio_punto_m = 2000.0, raggio_uscita_m = 3000.0;

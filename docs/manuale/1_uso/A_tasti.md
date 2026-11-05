@@ -25,7 +25,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Tab` | `postbruciatore` | postbruciatore acceso o spento |
 | `H` | `orizzonte` | autopilota: torna all'orizzonte e lo tiene |
 | `Q` | `quota` | autopilota: tiene la quota di adesso. Rotta e cerchio si comandano dalla pagina SAU (capitolo 3, §3.4) |
-| `R` | `riparti` | fuori missione: riparte dopo uno schianto. Nel briefing: torna al piano dell'ordine. Nel debriefing: rivede il volo. Nel replay: riprende il volo da lì. In missione, in volo, non fa niente |
+| `R` | `riparti` | fuori missione: riparte dopo uno schianto. Sulla scheda degli ordini, due volte: guerra nuova, teatro intatto. Nel briefing: torna al piano dell'ordine. Nel debriefing: rivede il volo. Nel replay: riprende il volo da lì. In missione, in volo, non fa niente |
 
 ### Torretta
 

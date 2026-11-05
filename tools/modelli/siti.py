@@ -82,7 +82,25 @@ def radar_tps43e():
              "sono STIMA.")
 
 
-SITI = {"batteria_ihawk": batteria_ihawk, "radar_tps43e": radar_tps43e}
+def centro_mcc():
+    asse = 90.0
+    el = [
+        _el("mcc_bunker", "bunker_mcc", "bunker del centro", 0, 0, 0, asse),
+        _el("mcc_antenne", "antenna_ponte", "antenna ponte 1", -30, 35, 90, asse),
+        _el("mcc_antenne", "antenna_ponte", "antenna ponte 2", -5, 50, 90, asse),
+        _el("mcc_antenne", "antenna_ponte", "antenna ponte 3", 20, 35, 90, asse),
+        _el("generatore", "generatore", "generatore del centro", -35, -25, 90, asse),
+    ]
+    return dict(
+        nome="Centro di controllo missili di Lauda, bunker «Gustav» (1986)",
+        fonti=["dossier 04 §4.1: a Lauda un MCC per l'HAWK con l'allocatore dei bersagli, bunker «Gustav» [M]",
+               "dossier 15 §7: il campo d'antenne e i ponti radio sono la parte tenera: tolgono il collegamento senza toccare il bunker, PROPOSTA",
+               "posizione: la città (dossier 04 §1.2); la pianta è STIMA [B]"],
+        dimensioni_m=[100.0, 100.0], prua_minaccia=asse, elementi=el,
+        note="Il centro lo dà lo scenario. Tutte le posizioni sono STIMA, compresa quella del sito: il bunker vero non si sa dov'è.")
+
+
+SITI = {"batteria_ihawk": batteria_ihawk, "radar_tps43e": radar_tps43e, "centro_mcc": centro_mcc}
 
 
 def toml(s):

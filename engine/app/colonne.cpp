@@ -83,7 +83,33 @@ Colonne::Colonne(const std::string& dati, const Terreno& terreno, std::uint64_t 
     aggiorna(0.0);
 }
 
-void Colonne::aggiorna(double t) {
+void Colonne::segna_distrutto(int k) {
+    mezzi_[static_cast<std::size_t>(k)].distrutto = mezzi_[static_cast<std::size_t>(k)].danneggiato = true;
+    mezzi_[static_cast<std::size_t>(k)].vx = mezzi_[static_cast<std::size_t>(k)].vy = 0.0;
+    istanze_[static_cast<std::size_t>(k)].relitto = true;
+}
+
+void Colonne::ferma(int i) {
+    Colonna& c = colonne_[static_cast<std::size_t>(i)];
+    if (c.ferma_a_m < 0.0) c.ferma_a_m = std::min(std::max(t_ - c.partenza_s, 0.0) * c.v_m_s, c.lungo.back());
+    aggiorna(t_ - ritardo_s_);
+}
+
+double Colonne::fatta_m(int i, double t) const {
+    const Colonna& c = colonne_[static_cast<std::size_t>(i)];
+    return std::min(c.ferma_a_m >= 0.0 ? c.ferma_a_m : std::max(t + ritardo_s_ - c.partenza_s, 0.0) * c.v_m_s, c.lungo.back());
+}
+
+std::array<double, 2> Colonne::testa(int i, double t) const {
+    const Colonna& c = colonne_[static_cast<std::size_t>(i)];
+    const double s = fatta_m(i, t);
+    const std::size_t k = std::clamp<std::size_t>(static_cast<std::size_t>(std::upper_bound(c.lungo.begin(), c.lungo.end(), s) - c.lungo.begin()), 1, c.punti.size() - 1);
+    const double f = (s - c.lungo[k - 1]) / std::max(c.lungo[k] - c.lungo[k - 1], 0.01);
+    return {c.punti[k - 1][0] + (c.punti[k][0] - c.punti[k - 1][0]) * f, c.punti[k - 1][1] + (c.punti[k][1] - c.punti[k - 1][1]) * f};
+}
+
+void Colonne::aggiorna(double t_volo) {
+    const double t = t_volo + ritardo_s_;
     t_ = t;
     for (std::size_t k = 0; k < mezzi_.size(); ++k) {
         Mezzo& m = mezzi_[k];
@@ -135,11 +161,7 @@ std::vector<Colonne::Esito> Colonne::colpo(double x, double y, double z, const s
             esiti.push_back({static_cast<int>(k), false});
         }
     }
-    for (const int i : da_fermare) {
-        Colonna& c = colonne_[static_cast<std::size_t>(i)];
-        if (c.ferma_a_m < 0.0) c.ferma_a_m = std::min(std::max(t_ - c.partenza_s, 0.0) * c.v_m_s, c.lungo.back());
-    }
-    aggiorna(t_);
+    for (const int i : da_fermare) ferma(i);
     return esiti;
 }
 

@@ -156,6 +156,53 @@ TEST_CASE("difesa: il centro assegna il bersaglio a una batteria sola, coi suoi 
     CHECK_FALSE(d.centro_sa());
 }
 
+TEST_CASE("difesa: via le antenne di Lauda il centro tace, e ogni batteria fa da sé") {
+    const Terreno t = Terreno::piatto(4001, 100.0, 300.0);
+    DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", t, true);
+    REQUIRE(d.ha_centro());
+    double x = 0, y = 0;
+    int antenne = 0;
+    for (const auto& e : d.elementi())
+        if (e.ruolo == "mcc_antenne") {
+            const Istanza& i = d.istanze()[e.istanza];
+            x += i.x, y += i.y, ++antenne;
+        }
+    REQUIRE(antenne == 3);
+    // un colpo lontano non basta
+    d.colpo(x / antenne + 500.0, y / antenne, 300.0, "scoppio");
+    CHECK(d.ha_centro());
+    // due al centro delle antenne: ci stanno tutte entro una ventina di metri, ma il caso conta
+    for (int k = 0; k < 6 && d.ha_centro(); ++k) d.colpo(x / antenne, y / antenne, 300.0, "scoppio");
+    CHECK_FALSE(d.ha_centro());
+    CHECK(d.batteria_assegnata() == -1);
+}
+
+TEST_CASE("strutture: una bomba le rompe, solo vicino; ogni partenza riparte da capo; i reattori e le piste reggono") {
+    VoloProva v(DATI);
+    REQUIRE_FALSE(v.istanze_luoghi().empty());
+    const auto trova = [&](const std::string& modello) {
+        for (std::size_t k = 0; k < v.istanze_luoghi().size(); ++k)
+            if (v.luoghi().proprieta()[k].modello == modello) return k;
+        return std::size_t(-1);
+    };
+    const std::size_t h = trova("hangar");
+    REQUIRE(h != std::size_t(-1));
+    CHECK_FALSE(v.istanze_luoghi()[h].relitto);
+    v.prova_colpo_strutture(v.istanze_luoghi()[h].x + 2000.0, v.istanze_luoghi()[h].y, v.istanze_luoghi()[h].z);
+    CHECK_FALSE(v.istanze_luoghi()[h].relitto);
+    v.prova_colpo_strutture(v.istanze_luoghi()[h].x + 1.0, v.istanze_luoghi()[h].y, v.istanze_luoghi()[h].z);
+    CHECK(v.istanze_luoghi()[h].relitto);
+    const std::size_t r = trova("reattore");
+    if (r != std::size_t(-1)) {
+        v.prova_colpo_strutture(v.istanze_luoghi()[r].x, v.istanze_luoghi()[r].y, v.istanze_luoghi()[r].z);
+        CHECK_FALSE(v.istanze_luoghi()[r].relitto);
+    }
+    ComandiBanco rip;
+    rip.volo.riparti = true;
+    v.passo(rip, 1.0 / 60.0);
+    CHECK_FALSE(v.istanze_luoghi()[h].relitto);
+}
+
 TEST_CASE("missione: gli altri siti non contano negli obiettivi") {
     VoloProva v(DATI);
     v.imposta_altri_siti(true);

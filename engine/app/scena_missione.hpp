@@ -63,12 +63,22 @@ public:
         std::string file, nome, sommario, difficolta;
         int ordine = 0;
         bool altri_siti = false;
+        // l'obiettivo: se è già fuori uso non è un ordine da dare, finché non lo riparano
+        std::string posto, colonna, luogo;
+        std::vector<std::string> primari;
+        int mezzi = 0, strutture = 0;
+        bool punto = false;
+        bool gia_fuori_uso = false;
+        double riparato_fra_h = 0.0;
     };
     const std::vector<VoceOrdine>& ordini() const { return ordini_; }
+    // Lo stato del teatro (nodo 27): con la scheda degli ordini le sortite si seguono, e quel che si rompe resta rotto. Si salva in teatro.txt, accanto ai nastri
+    const StatoTeatro& stato_teatro() const { return stato_; }
+    void imposta_stato(StatoTeatro s);
     int ordine_scelto() const { return ordine_scelto_; }
     void scegli_ordine(int i);   // carica quella missione e va al briefing
     const DatiMissione& dati_missione() const { return dm_; }
-    static Rettangolo riga_ordine(int i) { return {64, 92 + i * 62, 512, 58}; }
+    static Rettangolo riga_ordine(int i) { return {64, 84 + i * 56, 512, 53}; }
     static constexpr Rettangolo BOTTONE_LEGENDA{510, 326, 118, 11}, BOTTONE_MATITA{510, 339, 118, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
     static Rettangolo riga_legenda(int i) { return {FOGLIO_LEGENDA.x + 6 + (i / 8) * 146, FOGLIO_LEGENDA.y + 15 + (i % 8) * 13, 142, 12}; }
@@ -121,6 +131,11 @@ private:
     }();
     bool legenda_aperta_ = false;
     std::vector<VoceOrdine> ordini_;
+    StatoTeatro stato_;
+    bool chiede_nuova_guerra_ = false;
+    void aggiorna_ordini();
+    void salva_stato() const;
+    void carica_stato();
     int ordine_scelto_ = 0;
     int matita_ = 0;
     std::vector<std::uint8_t> legno_;   // il tavolo, 640 × 480

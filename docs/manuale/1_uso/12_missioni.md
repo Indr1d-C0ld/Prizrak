@@ -28,17 +28,65 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 | 10 | Cintura nord | i due HPI della batteria belga di Flechtdorf; largo a nord, oltre il radar della Wasserkuppe | tutto acceso |
 | 11 | Occhio spento | il TPS-43E della Wasserkuppe, con Wildflecken a 13 km | tutto acceso |
 | 12 | Colonna di Hersfeld | 2 mezzi del 3° squadrone dell'11° ACR, che intanto si muove | tutto acceso |
-| 13 | Waldheide | una bomba entro 60 m dal sito dei Pershing II, in fondo al teatro | tutto acceso |
+| 13 | Waldheide | un ricovero del sito dei Pershing II, in fondo al teatro | tutto acceso |
+| 14 | Lauda | le tre antenne del centro di controllo | tutto acceso |
 
-Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3). Sulla Waldheide il sito non si rompe, perché strutture e ricoveri non hanno ancora danni: conta dove cade la bomba.
+Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
+
+**Le strutture si rompono.** *Nodo 27, versione 0.27.0.* Edifici, hangar, caserme, radome, torri, ciminiere, serbatoi e ricoveri del catalogo vanno fuori uso e restano relitti per quel volo. Una KAB-500L, tutto stima: un edificio al 70% a 15 m e al 30% a 25 m (dalle distanze di Jarrett, dossier 16), un radome o una torre di guardia al 50% a 30 m, un serbatoio al 35% a 30 m, una ciminiera solo quasi centrata, un ricovero rinforzato solo col colpo diretto. **Reattori e piste non si rompono.** Fuori uso non ha conseguenze: una centrale spenta non spegne ancora le luci, e nessuno ripara niente.
+
+**Lauda.** Il sito è una stima: il bunker vero non si sa dov'è. Il bunker regge quasi tutto; le tre antenne no, e col bunker o con tutte le antenne fuori uso il centro tace: nessuno riceve più ordini, e ogni batteria fa da sé, come prima del nodo 25 (capitolo 6, §6.3). Nella stessa missione conta subito; fra una missione e l'altra non resta niente.
 
 **Quanto sono difficili, onestamente.** Le ho provate col pilota di prova, che vola una tattica sola, a varie quote, e non è un giudizio definitivo:
 - **Occhio spento:** riuscita, voto 5, a 300 m; ho rimisurato solo questa quota dopo aver dato al TPS-43E la sua tabella di danni, che mancava.
 - **Cintura nord:** primo HPI colpito; poi il pilota si schianta tornando basso. Con la rotta diritta invece veniva abbattuto prima: il TPS-43E lo vedeva e il centro mandava Flechtdorf. Di qui la rotta larga.
 - **Colonna di Hersfeld:** a 500 e 800 m rientra con un mezzo su due, voto 3. Il pilota sgancia una bomba sola.
-- **Waldheide:** a 60 m la bomba arriva sul sito, poi il pilota si schianta al rientro. Più in alto viene abbattuto a metà strada.
+- **Waldheide:** a 60 e 100 m il ricovero cade, poi il pilota si schianta al rientro. Più in alto viene abbattuto a metà strada.
+- **Lauda:** il pilota non ci arriva: Schweinfurt lo abbatte a metà strada, da 60 a 200 m. Il danno alle antenne è provato solo dalle prove automatiche.
 
 Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge, non cambia rotta e non si difende: un voto basso suo non dice che la missione è impossibile, e uno alto non dice che è facile a mano.
+
+## 12.1.2 La guerra continua
+
+*Nodo 27, versione 0.27.0.* Partendo dalla scheda degli ordini, le sortite si seguono: quel che rompi resta rotto. Il teatro si ricorda di tutto in `replay/teatro.txt`, anche se chiudi il gioco. La scheda mostra le ore di guerra, le sortite e i pezzi fuori uso. **`R`, due volte, sulla scheda:** guerra nuova, teatro intatto. Lo stato di un'altra versione del gioco non si carica.
+
+**Il tempo.** Fra una sortita e l'altra passano la durata del volo più 4 ore (stima). L'ora di partenza scritta nell'ordine però resta quella, per ora.
+
+**Le riparazioni.** Tutto stima, in `data/danni/riparazioni.toml`, nell'ordine di grandezza del dossier 16:
+
+| Che cosa | Ore |
+|---|---|
+| camion, generatore | 2–3 |
+| lanciatore, antenne del centro | 8 |
+| radar, posto di comando | 12 |
+| radome, torrette, mezzi delle colonne | 48 |
+| edifici, serbatoi, ricoveri, torri, bunker | 336 (due settimane): in una guerra breve non tornano |
+
+Una riparazione è solo un tempo: nessuna squadra da colpire, nessun ricambio che finisce.
+
+**L'ordine già fatto.** Se l'obiettivo di un ordine è già fuori uso, la scheda lo scrive in rosso con le ore che mancano, e l'ordine non parte. Se è fuori uso solo in parte, conta quel che resta: con un HPI già rotto, «Porta aperta» chiede l'altro. Quel che era rotto da prima non vale per l'esito né per il voto.
+
+**Le colonne vanno avanti.** Nelle ore passate marciano. In fondo alla strada si fermano. Una colonna attaccata perde un'ora (stima). Per «Colonna di Hersfeld» il punto B dell'ordine si sposta dove la colonna sarà all'orario previsto: resta da scoprire se è ancora lì, perché la lista segna dov'era al decollo.
+
+**I depositi.** Con due serbatoi su quattro fuori uso, il deposito di Eichhof non rifornisce più: le colonne NATO partite entro 60 km (stima) restano ferme finché non lo riparano. Vale anche per quella di Hersfeld. Le nostre colonne non ne risentono.
+
+**Le centrali.** Una centrale è fuori uso quando è fuori uso una delle sue sale macchine: reattori e ciminiere da soli non contano, e i reattori non si rompono. Una città resta senza corrente se tutte le centrali entro 40 km sono fuori uso e ce n'è almeno una (stima: la rete vera, con linee e sottostazioni, non c'è, e di solito la corrente arriverebbe da altrove). **Per ora si vede solo sulla carta:** di giorno e senza luci non cambia niente in volo, e le batterie hanno i loro generatori. Le luci arriveranno col volo notturno.
+
+**Il fumo.** Mezzi ed edifici colpiti bruciano per 20 minuti, i serbatoi per 6 ore (dossier 16 §6.7, durate stimate): i serbatoi si vedono ancora alla sortita dopo. Il fumo è una guida da lontano, entro 40 km, ma non nasconde niente alla torretta.
+
+**L'allarme.** Una bomba che rompe un pezzo di un sito mette in allerta tutte le batterie: dopo 20 secondi e per 3 minuti valutano e lanciano più in fretta, con i tempi dell'allerta ESM (stima). Il secondo passaggio sullo stesso sito costa di più. Senza quei 20 secondi il pilota di prova veniva abbattuto subito dopo la prima bomba; col ritardo il suo volo finisce come prima.
+
+**Che cosa si vede.**
+- **Sulle carte** (briefing, debriefing, `F3`): una croce nera su ogni pezzo fuori uso; una città senza corrente è annerita, dentro un riquadro. In volo, su `F3`, vedi solo quel che era rotto al decollo. Il resto lo sai al debriefing.
+- **Nel briefing:** sotto la foto, una striscia del comando con al massimo tre notizie: centro muto, radar nemici persi, città al buio, colonne senza carburante.
+- **Nella lista dei bersagli:** «fuori uso» sugli elementi, «colpito: N fuori uso» sui luoghi.
+
+**Il replay.** Il nastro porta con sé lo stato del teatro al decollo: un volo si rivede nello stesso mondo, e rivederlo non cambia la guerra. I nastri delle versioni precedenti non si leggono più.
+
+**Che cosa non conta ancora.**
+- I danni al Prizrak non restano da una sortita all'altra: ogni volta l'aereo è nuovo, anche dopo un abbattimento. Andranno con avionica e danni.
+- Le strade non si interrompono. Nessuno sposta le difese per chiudere i buchi.
+- Con un sito acceso le strutture del catalogo su quel sito lasciano il posto agli elementi della difesa: un pezzo rotto vale nel modo in cui è stato rotto.
 
 ## 12.2 «Porta aperta»
 
@@ -177,7 +225,7 @@ Sul tavolo, come la tavola 11:
 
 ## 12.6 Che cosa non c'è ancora
 
-- Una sola missione; niente scelta, seme, editor, carriera.
+- Niente seme, editor, carriera: le sortite si seguono (§12.1.2), ma senza un inizio e una fine della guerra.
 - La posizione della batteria non è spostata rispetto al briefing; niente fascicolo del bersaglio (capitolo 8).
 - Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
 - Il pianificatore del dossier: niente rischio di scoperta per tratto, niente quote di scia, niente quote per punto.

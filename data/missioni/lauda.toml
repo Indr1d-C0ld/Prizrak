@@ -1,0 +1,86 @@
+# Missione «Lauda»: PROPOSTA DI GIOCO, come «Porta aperta» (data/missioni/porta_aperta.toml, che spiega il formato). Il sito è una STIMA: il bunker vero non si sa dov'è.
+
+nome = "Lauda"
+ordine = 14
+data = "17 ottobre 1986"
+ora_partenza = [14, 45, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Le antenne del centro di controllo: senza, ogni batteria fa da sé."
+difficolta = "DIFFICILE"
+carta = "CARTA DI LAVORO · FRANCONIA"
+
+[meteo]
+vento_m_s = 4.0
+
+[partenza]
+lat = 50.30
+lon = 11.20
+sul_terreno_m = 300.0
+prua = 225.0
+
+[[rotta]]
+nome = "1"
+lat = 49.9
+lon = 10.17
+tempo_s = 361
+
+[[rotta]]
+nome = "PI"
+lat = 49.62
+lon = 9.9
+tempo_s = 516
+
+[[rotta]]
+nome = "B"
+lat = 49.5605
+lon = 9.7095
+tempo_s = 579
+
+[[rotta]]
+nome = "3"
+lat = 49.9
+lon = 10.17
+tempo_s = 790
+
+[[rotta]]
+nome = "U"
+lat = 50.28
+lon = 11.15
+tempo_s = 1134
+
+[obiettivi]
+primari = ["mcc_antenne"]
+secondari = ["mcc_bunker"]
+nome_primari = "Antenne"
+finestra_s = 1200
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 164/S   17.10.86"
+foto = "Foto 4  14.10.86"
+righe = [
+  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Situazione: a Lauda il centro",
+  "   che assegna i bersagli alle",
+  "   batterie HAWK. Il bunker regge,",
+  "   le antenne no.",
+  "2. Compito: abbattere le tre",
+  "   antenne entro le {finestra}.",
+  "   Sito da una stima: controllare.",
+  "3. Armi: 2 KAB-500L, laser.",
+  "4. Passare fra Schweinfurt e",
+  "   Kitzingen, oltre i 15 km.",
+  "5. Emissioni radar vietate.",
+  "6. Meteo: sereno, foschia a",
+  "   45 km, vento 250° 4.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

@@ -41,6 +41,13 @@ public:
     Colonne(const std::string& dati, const Terreno& terreno, std::uint64_t seme);
 
     void aggiorna(double t);                 // mette ogni mezzo dove sta a quell'ora
+    // lo stato del teatro: un mezzo perso prima di questo volo, una colonna ferma, le ore già passate dall'inizio
+    void segna_distrutto(int mezzo);
+    void ferma(int colonna);
+    void imposta_ritardo(double s) { ritardo_s_ = s; aggiorna(0.0); }
+    void ritarda(int colonna, double s) { colonne_[static_cast<std::size_t>(colonna)].partenza_s += s; }
+    double fatta_m(int colonna, double t) const;                // la strada fatta dalla testa, al tempo t del volo
+    std::array<double, 2> testa(int colonna, double t) const;   // dove sta la testa
     std::vector<Esito> colpo(double x, double y, double z, const std::string& testata);
     const std::vector<Colonna>& colonne() const { return colonne_; }
     const std::vector<Mezzo>& mezzi() const { return mezzi_; }
@@ -56,7 +63,7 @@ private:
     TabelleDanni danni_;
     std::uint64_t seme_ = 0;
     int colpi_ = 0;
-    double t_ = 0;
+    double t_ = 0, ritardo_s_ = 0;
 };
 
 }  // namespace prizrak

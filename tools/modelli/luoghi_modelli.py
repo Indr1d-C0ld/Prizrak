@@ -129,6 +129,22 @@ def cabina_fan_song():
     return m
 
 
+def bunker_mcc():
+    # il bunker «Gustav»: dossier 04 §4.1 [M]; dentro non si sa, fuori un tumulo con l'ingresso. Forma e misure STIMA
+    m = _modello("Bunker del centro di controllo", "struttura", ["dossier 04 §4.1, dossier 15 §7: CRC in bunker, antenne esposte [M]", F_STIMA])
+    m.scatola(-25, 25, -15, 15, 0, 5, "calcestruzzo_scuro")
+    m.scatola(25, 30, -3, 3, 0, 3, "edificio")
+    return m
+
+
+def antenna_ponte():
+    # ponte radio: traliccio e parabola. Dossier 15 §7: le antenne sono la parte tenera. Misure STIMA
+    m = _modello("Antenna del ponte radio", "struttura", ["dossier 15 §7: campo d'antenne e ponti radio esposti [M]", F_STIMA])
+    m.scatola(-0.6, 0.6, -0.6, 0.6, 0, 18, "acciaio")
+    m.cilindro((0.6, 0, 16), (1.6, 0, 16), 1.8, 1.2, "acciaio", n=8)
+    return m
+
+
 F_19 = "dossier 19 §3.4 [M]"
 MODELLI = {
     "torre_iperbolica_143": torre_iperbolica(143, F_19),
@@ -150,5 +166,7 @@ MODELLI = {
     "ricovero_gama": ricovero_gama,
     "torre_guardia": torre_guardia,
     "rampa_s75": rampa_s75,
+    "bunker_mcc": bunker_mcc,
+    "antenna_ponte": antenna_ponte,
     "cabina_fan_song": cabina_fan_song,
 }

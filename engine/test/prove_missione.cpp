@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -8,6 +9,8 @@
 #include "missione.hpp"
 #include "pilota_prova.hpp"
 #include "scena_missione.hpp"
+#include "scena_replay.hpp"
+#include "stato_teatro.hpp"
 
 using namespace prizrak;
 
@@ -273,3 +276,252 @@ TEST_CASE("missioni: colonna e punto contano come obiettivi; il TPS-43E si rompe
     CHECK(rotto);
 }
 
+
+// Lo stato del teatro (nodo 27): quel che si rompe resta rotto da una sortita all'altra, finché non lo riparano
+namespace {
+using GT = StatoTeatro::Genere;
+ComandiBanco invio() {
+    ComandiBanco c;
+    c.conferma = true;
+    return c;
+}
+}  // namespace
+
+TEST_CASE("teatro: lo stato va e viene in testo; col tempo si ripara") {
+    StatoTeatro s;
+    CHECK(s.vuoto());
+    s.aggiungi({GT::elemento, "PAR", "", "par", 0.5, 12.0});
+    s.aggiungi({GT::elemento, "PAR", "", "par", 0.9, 12.0});   // lo stesso pezzo non si perde due volte
+    s.aggiungi({GT::struttura, "17", "Deposito di Eichhof", "serbatoio", 0.5, 336.0});
+    s.ritardi_h["Colonna"] = 1.5;
+    s.ora_h = 5.25, s.sortite = 1;
+    CHECK(s.perdite.size() == 2);
+    const StatoTeatro r = StatoTeatro::da_testo(s.in_testo());
+    CHECK(r.in_testo() == s.in_testo());
+    CHECK(r.perso(GT::struttura, "17"));
+    CHECK(r.strutture_perse("Deposito di Eichhof") == 1);
+    CHECK(r.ritardi_h.at("Colonna") == doctest::Approx(1.5));
+    StatoTeatro a = r;
+    CHECK(a.avanza(1.0) == 0);
+    CHECK(a.avanza(10.0) == 1);   // il radar è tornato, il serbatoio no
+    CHECK_FALSE(a.perso(GT::elemento, "PAR"));
+    CHECK(a.perso(GT::struttura, "17"));
+}
+
+TEST_CASE("teatro: al volo dopo quel che è rotto è ancora rotto, e l'avversario ha un radar di meno") {
+    VoloProva v(DATI);
+    v.imposta_altri_siti(true);
+    REQUIRE(v.difesa());
+    REQUIRE(v.colonne());
+    // tutte le chiavi sono uniche: un pezzo perso è quel pezzo
+    std::vector<std::string> nomi;
+    for (const auto& e : v.difesa()->elementi()) nomi.push_back(e.nome);
+    std::sort(nomi.begin(), nomi.end());
+    CHECK(std::adjacent_find(nomi.begin(), nomi.end()) == nomi.end());
+    const ElementoSito* par = nullptr;
+    for (const auto& e : v.difesa()->elementi())
+        if (e.ruolo == "par" && e.posto.empty()) par = &e;
+    REQUIRE(par);
+    const std::string nome = par->nome;
+    const auto strada = v.colonne()->fatta_m(0, 0.0);
+    StatoTeatro s;
+    s.ora_h = 3.0, s.sortite = 1;
+    s.aggiungi({GT::elemento, nome, "", "par", 1.0, 12.0});
+    s.aggiungi({GT::mezzo, "0", v.colonne()->colonne()[0].nome, "camion", 1.0, 48.0});
+    v.imposta_stato(s);
+    REQUIRE(v.difesa());
+    bool trovato = false;
+    for (const auto& e : v.difesa()->elementi())
+        if (e.nome == nome) {
+            trovato = true;
+            CHECK(e.distrutto);
+            CHECK_FALSE(v.difesa()->radar()[static_cast<std::size_t>(e.radar)]->acceso());
+            CHECK(v.difesa()->istanze()[e.istanza].relitto);
+        }
+    CHECK(trovato);
+    CHECK(v.colonne()->mezzi()[0].distrutto);
+    CHECK(v.colonne()->istanze()[0].relitto);
+    CHECK(v.colonne()->fatta_m(0, 0.0) > strada);   // nelle ore passate è andata avanti
+    CHECK(v.punti_fuori_uso(false).size() == 2);
+    CHECK_FALSE(v.dal_comando().empty());
+    // resta tale a ogni partenza
+    ComandiBanco rip;
+    rip.volo.riparti = true;
+    v.passo(rip, 1.0 / 60.0);
+    CHECK(v.colonne()->mezzi()[0].distrutto);
+    // a guerra nuova torna tutto
+    v.imposta_stato({});
+    CHECK_FALSE(v.colonne()->mezzi()[0].distrutto);
+    CHECK(v.punti_fuori_uso(false).empty());
+}
+
+TEST_CASE("teatro: una sortita lascia le perdite e fa passare il tempo; il bersaglio riparato torna buono") {
+    VoloProva v(DATI);
+    REQUIRE_FALSE(v.istanze_luoghi().empty());
+    std::size_t h = 0;
+    while (h < v.istanze_luoghi().size() && v.luoghi().proprieta()[h].modello != "hangar") ++h;
+    REQUIRE(h < v.istanze_luoghi().size());
+    const Istanza i = v.istanze_luoghi()[h];
+    v.prova_colpo_strutture(i.x + 1.0, i.y, i.z);
+    REQUIRE(v.istanze_luoghi()[h].relitto);
+    CHECK(v.fuochi() > 0);   // brucia
+    const StatoTeatro s = v.chiudi_sortita(1800.0);
+    CHECK(s.sortite == 1);
+    CHECK(s.ora_h == doctest::Approx(4.5));
+    CHECK(s.perso(GT::struttura, std::to_string(h)));
+    CHECK(s.perdite.front().ora_h == doctest::Approx(0.5));
+    CHECK(s.perdite.front().ripara_h == doctest::Approx(336.0));
+    StatoTeatro dopo = s;
+    dopo.avanza(400.0);
+    v.imposta_stato(dopo);
+    CHECK_FALSE(v.istanze_luoghi()[h].relitto);
+}
+
+TEST_CASE("teatro: senza sala macchine le città vicine restano senza corrente; la centrale lontana non c'entra") {
+    VoloProva v(DATI);
+    CHECK(v.citta_al_buio().empty());
+    const auto& cat = v.luoghi().tutti();
+    // una centrale che sia l'unica attorno a una città
+    int centrale = -1, citta = -1;
+    for (int c = 0; c < static_cast<int>(cat.size()) && centrale < 0; ++c) {
+        if (cat[static_cast<std::size_t>(c)].tipo != Luogo::Tipo::citta) continue;
+        int vicine = 0, quale = -1;
+        for (int k = 0; k < static_cast<int>(cat.size()); ++k)
+            if (cat[static_cast<std::size_t>(k)].tipo == Luogo::Tipo::centrale && std::hypot(cat[static_cast<std::size_t>(k)].x - cat[static_cast<std::size_t>(c)].x, cat[static_cast<std::size_t>(k)].y - cat[static_cast<std::size_t>(c)].y) < 40000.0) ++vicine, quale = k;
+        if (vicine == 1) centrale = quale, citta = c;
+    }
+    REQUIRE(centrale >= 0);
+    StatoTeatro s;
+    s.sortite = 1;
+    int sale = 0;
+    const auto& pr = v.luoghi().proprieta();
+    for (std::size_t k = 0; k < pr.size(); ++k)
+        if (pr[k].luogo == centrale && pr[k].modello == "sala_macchine") s.aggiungi({GT::struttura, std::to_string(k), cat[static_cast<std::size_t>(centrale)].nome, "edificio", 0.0, 336.0}), ++sale;
+    REQUIRE(sale > 0);
+    v.imposta_stato(s);
+    CHECK(std::binary_search(v.citta_al_buio().begin(), v.citta_al_buio().end(), citta));
+    const auto righe = v.dal_comando();
+    CHECK(std::any_of(righe.begin(), righe.end(), [](const std::string& r) { return r.find("AL BUIO") != std::string::npos; }));
+}
+
+TEST_CASE("teatro: un deposito fuori uso ferma le colonne NATO vicine; quelle nostre vanno avanti") {
+    VoloProva v(DATI);
+    REQUIRE(v.colonne());
+    std::vector<double> prima;
+    StatoTeatro s;
+    s.sortite = 1;
+    const auto& cat = v.luoghi().tutti();
+    int dep = -1;
+    for (int k = 0; k < static_cast<int>(cat.size()); ++k)
+        if (cat[static_cast<std::size_t>(k)].segno == "deposito") dep = k;
+    REQUIRE(dep >= 0);
+    const auto& pr = v.luoghi().proprieta();
+    for (std::size_t k = 0; k < pr.size(); ++k)
+        if (pr[k].luogo == dep && pr[k].modello == "serbatoio") s.aggiungi({GT::struttura, std::to_string(k), cat[static_cast<std::size_t>(dep)].nome, "serbatoio", 0.0, 336.0});
+    REQUIRE(s.strutture_perse(cat[static_cast<std::size_t>(dep)].nome) >= 2);
+    v.imposta_stato(s);
+    int ferme = 0, vanno = 0;
+    const Luogo& d = cat[static_cast<std::size_t>(dep)];
+    for (const auto& c : v.colonne()->colonne()) {
+        const bool vicina = std::hypot(c.punti[0][0] - d.x, c.punti[0][1] - d.y) < 60000.0;
+        if (c.fazione == "nato" && vicina) {
+            CHECK(c.ferma_a_m >= 0.0);
+            ++ferme;
+        } else {
+            CHECK(c.ferma_a_m < 0.0);
+            ++vanno;
+        }
+    }
+    CHECK(ferme > 0);
+    CHECK(vanno > 0);
+    CHECK(v.fuochi() > 0);   // i serbatoi bruciano ancora
+}
+
+TEST_CASE("teatro: quel che era già rotto non vale per l'obiettivo, e la scheda non dà l'ordine") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.apri_scelta();
+    REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
+    int porta = -1;
+    for (int i = 0; i < static_cast<int>(m.ordini().size()); ++i)
+        if (m.ordini()[static_cast<std::size_t>(i)].nome == "Porta aperta") porta = i;
+    REQUIRE(porta >= 0);
+    CHECK_FALSE(m.ordini()[static_cast<std::size_t>(porta)].gia_fuori_uso);
+    // un HPI già fuori uso: di HPI ne resta da fare uno
+    VoloProva v(DATI);
+    StatoTeatro s;
+    s.sortite = 1, s.ora_h = 5.0;
+    std::vector<std::string> hpi;
+    for (const auto& e : v.difesa()->elementi())
+        if (e.ruolo == "hpi" && e.posto.empty()) hpi.push_back(e.nome);
+    REQUIRE(hpi.size() == 2);
+    s.aggiungi({GT::elemento, hpi[0], "", "hpi", 1.0, 12.0});
+    v.imposta_stato(s);
+    const DatiMissione dm = DatiMissione::carica(FILE_MISSIONE, v.terreno());
+    Missione mi(dm);
+    mi.passo(v, 1.0 / 60.0);
+    CHECK(mi.primari_totali() == 1);
+    CHECK(mi.primari_distrutti() == 0);
+    // fuori uso tutt'e due: l'ordine non si dà più, e la scheda dice fra quanto
+    s.aggiungi({GT::elemento, hpi[1], "", "hpi", 1.0, 12.0});
+    m.imposta_stato(s);
+    const auto& voce = m.ordini()[static_cast<std::size_t>(porta)];
+    CHECK(voce.gia_fuori_uso);
+    CHECK(voce.riparato_fra_h == doctest::Approx(8.0));
+    ComandiBanco tasto;
+    tasto.mfd_tasto = porta;
+    m.passo(tasto, 1.0 / 60.0);
+    m.passo(invio(), 1.0 / 60.0);
+    CHECK(m.fase() == ScenaMissione::Fase::scelta);   // l'ordine non parte
+    // R due volte: una guerra nuova, e l'ordine torna buono
+    ComandiBanco rip;
+    rip.volo.riparti = true;
+    m.passo(rip, 1.0 / 60.0);
+    CHECK_FALSE(m.stato_teatro().vuoto());
+    m.passo(rip, 1.0 / 60.0);
+    CHECK(m.stato_teatro().vuoto());
+    CHECK_FALSE(m.ordini()[static_cast<std::size_t>(porta)].gia_fuori_uso);
+    m.passo(invio(), 1.0 / 60.0);
+    CHECK(m.fase() == ScenaMissione::Fase::briefing);
+}
+
+TEST_CASE("teatro: dalla scheda le sortite si seguono, e il nastro porta con sé il mondo in cui è partito") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.apri_scelta();
+    REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
+    m.passo(invio(), 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::briefing);
+    CHECK(m.stato_teatro().vuoto());
+    m.passo(invio(), 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    // si chiude la sortita: passa il tempo
+    ComandiBanco fine;
+    fine.fine_missione = true;
+    for (int i = 0; i < 60; ++i) m.passo(i < 59 ? ComandiBanco{} : fine, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    CHECK(m.stato_teatro().sortite == 1);
+    CHECK(m.stato_teatro().ora_h > 4.0);
+    m.passo(invio(), 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
+    // la seconda, con un radar in meno: il nastro la rifà uguale
+    StatoTeatro s = m.stato_teatro();
+    VoloProva guida(DATI);
+    for (const auto& e : guida.difesa()->elementi())
+        if (e.ruolo == "cwar" && e.posto.empty()) s.aggiungi({GT::elemento, e.nome, "", "cwar", 1.0, 12.0});
+    m.imposta_stato(s);
+    m.passo(invio(), 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::briefing);
+    m.passo(invio(), 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    CHECK(m.registro().testa.stato == s.in_testo());
+    for (int i = 0; i < 1300; ++i) m.passo(i < 1299 ? ComandiBanco{} : fine, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    const RegistroComandi l = RegistroComandi::da_byte(m.registro().in_byte());
+    CHECK(l.testa.stato == s.in_testo());
+    ScenaReplay r(DATI, l);
+    r.completa();
+    CHECK_FALSE(r.divergenza());
+    r.salta(r.durata());
+    r.completa();
+    CHECK(r.impronta() == m.registro().testa.impronta_finale);
+    CHECK(r.dal_vivo().stato_teatro().in_testo() == s.in_testo());   // il replay non cambia la guerra
+}

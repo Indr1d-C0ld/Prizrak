@@ -1,0 +1,51 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 12 facce, 16 vertici
+nome = "Bunker del centro di controllo"
+categoria = "struttura"
+fonti = [
+    "dossier 04 §4.1, dossier 15 §7: CRC in bunker, antenne esposte [M]",
+    "forma e proporzioni STIMA da foto d'epoca [B]",
+]
+dimensioni_m = [55.0, 30.0, 5.0]
+
+[materiali]
+calcestruzzo_scuro = ["grigio chiaro", 7]
+edificio = ["grigio chiaro", 8]
+
+[geometria]
+vertici = [
+    [-27.5, 15.0, 0.0],
+    [-27.5, -15.0, 0.0],
+    [-27.5, -15.0, 5.0],
+    [-27.5, 15.0, 5.0],
+    [22.5, -15.0, 0.0],
+    [22.5, -15.0, 5.0],
+    [22.5, 15.0, 0.0],
+    [22.5, 15.0, 5.0],
+    [22.5, 3.0, 0.0],
+    [22.5, -3.0, 0.0],
+    [22.5, -3.0, 3.0],
+    [22.5, 3.0, 3.0],
+    [27.5, -3.0, 0.0],
+    [27.5, -3.0, 3.0],
+    [27.5, 3.0, 0.0],
+    [27.5, 3.0, 3.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 9, 10, 11],
+    [10, 9, 12, 13],
+    [12, 9, 8, 14],
+    [15, 11, 10, 13],
+    [14, 8, 11, 15],
+    [13, 12, 14, 15],
+]
+materiali_facce = [
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "edificio", "edificio",
+    "edificio", "edificio", "edificio", "edificio",
+]

@@ -8,7 +8,9 @@
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
+#include <fstream>
 #include <numbers>
+#include <sstream>
 
 #include "grafica/tela.hpp"
 #include "nucleo/terreno.hpp"
@@ -158,7 +160,7 @@ void ScenaMissione::prepara_missione() {
     auto allarga = [&](double x, double y) {
         bx0_ = std::min(bx0_, x), bx1_ = std::max(bx1_, x), by0_ = std::min(by0_, y), by1_ = std::max(by1_, y);
     };
-    for (const auto& p : dm_.rotta) allarga(p.x, p.y);
+    for (const auto& p : piano_originale()) allarga(p.x, p.y);
     if (volo_->difesa())
         for (const auto& e : volo_->difesa()->elementi())
             if (e.radar >= 0 && e.posto.empty() && !dm_.altri_siti) {
@@ -187,14 +189,81 @@ void ScenaMissione::apri_scelta() {
         if (e.path().extension() == ".toml") file.push_back(e.path());
     for (const auto& f : file) {
         const DatiMissione q = DatiMissione::carica(f.string(), volo_->terreno());
-        ordini_.push_back({f.string(), q.nome, q.sommario, q.difficolta, q.ordine, q.altri_siti});
+        VoceOrdine o;
+        o.file = f.string(), o.nome = q.nome, o.sommario = q.sommario, o.difficolta = q.difficolta, o.ordine = q.ordine, o.altri_siti = q.altri_siti;
+        o.posto = q.posto, o.colonna = q.colonna, o.luogo = q.luogo, o.primari = q.primari, o.mezzi = q.mezzi, o.strutture = q.strutture, o.punto = q.punto_raggio_m > 0.0;
+        ordini_.push_back(std::move(o));
     }
     std::sort(ordini_.begin(), ordini_.end(), [](const VoceOrdine& a, const VoceOrdine& b) { return a.ordine < b.ordine; });
     if (ordini_.size() < 2) {
         ordini_.clear();
         return;
     }
+    carica_stato();
+    aggiorna_ordini();
     fase_ = Fase::scelta;
+}
+
+void ScenaMissione::imposta_stato(StatoTeatro s) {
+    stato_ = std::move(s);
+    volo_->imposta_stato(stato_);
+    if (!ordini_.empty()) aggiorna_ordini();
+}
+
+void ScenaMissione::aggiorna_ordini() {
+    using G = StatoTeatro::Genere;
+    for (auto& o : ordini_) o.gia_fuori_uso = false, o.riparato_fra_h = 0.0;
+    chiede_nuova_guerra_ = false;
+    if (stato_.vuoto()) return;
+    // per contare gli elementi di ogni obiettivo serve tutto il teatro acceso
+    volo_->imposta_altri_siti(true);
+    for (auto& o : ordini_) {
+        if (o.punto) continue;   // un punto sul terreno non si rompe
+        int persi = 0, servono = 0;
+        double fra = 1e18;
+        const auto conta = [&](const StatoTeatro::Perdita& p) {
+            ++persi;
+            fra = std::min(fra, p.ora_h + p.ripara_h - stato_.ora_h);
+        };
+        if (!o.colonna.empty()) {
+            servono = o.mezzi;
+            for (const auto& p : stato_.perdite)
+                if (p.genere == G::mezzo && p.posto == o.colonna) conta(p);
+        } else if (!o.luogo.empty()) {
+            servono = o.strutture;
+            for (const auto& p : stato_.perdite)
+                if (p.genere == G::struttura && p.posto == o.luogo && p.ruolo != "leggero") conta(p);
+        } else if (volo_->difesa()) {
+            for (const auto& e : volo_->difesa()->elementi())
+                if (e.posto == o.posto && std::find(o.primari.begin(), o.primari.end(), e.ruolo) != o.primari.end()) ++servono;
+            for (const auto& p : stato_.perdite)
+                if (p.genere == G::elemento && p.posto == o.posto && std::find(o.primari.begin(), o.primari.end(), p.ruolo) != o.primari.end()) conta(p);
+        }
+        if (servono > 0 && persi >= servono) o.gia_fuori_uso = true, o.riparato_fra_h = fra;
+    }
+    volo_->imposta_altri_siti(dm_.altri_siti);
+}
+
+void ScenaMissione::salva_stato() const {
+    if (cartella_replay_.empty()) return;
+    try {
+        std::filesystem::create_directories(cartella_replay_);
+        std::ofstream f(cartella_replay_ + "/teatro.txt");
+        f << PRIZRAK_VERSIONE << '\n' << stato_.in_testo();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "prizrak: %s\n", e.what());
+    }
+}
+
+void ScenaMissione::carica_stato() {
+    // le voci del catalogo sono per indice: lo stato di un'altra versione non vale
+    if (cartella_replay_.empty()) return;
+    std::ifstream f(cartella_replay_ + "/teatro.txt");
+    std::string versione;
+    if (!f || !std::getline(f, versione) || versione != PRIZRAK_VERSIONE) return;
+    std::ostringstream o;
+    o << f.rdbuf();
+    stato_ = StatoTeatro::da_testo(o.str());
 }
 
 void ScenaMissione::scegli_ordine(int i) {
@@ -202,6 +271,7 @@ void ScenaMissione::scegli_ordine(int i) {
     nome_missione_ = std::filesystem::path(o.file).stem().string();
     dm_ = DatiMissione::carica(o.file, volo_->terreno());
     volo_->imposta_altri_siti(dm_.altri_siti);
+    volo_->imposta_stato(stato_);
     foto_.clear();
     prepara_missione();
     fase_ = Fase::briefing;
@@ -222,9 +292,14 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b10_.disegna(t, q.x + 6, q.y + 4, std::to_string(i + 1) + ".  № " + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);
         b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
         b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
-        b7_.disegna(t, q.x + 6, q.y + 40, o.altri_siti ? "TUTTO IL TEATRO ACCESO: ANCHE LE BATTERIE VICINE" : "SOLO LA DIFESA DELLA MISSIONE", tinta::S_NERO);
+        if (o.gia_fuori_uso) b7_.disegna(t, q.x + 6, q.y + 38, "OBIETTIVO FUORI USO: LO RIPARANO FRA " + std::to_string(static_cast<int>(std::ceil(o.riparato_fra_h))) + " ORE", tinta::MATITA_ROSSA);
+        else b7_.disegna(t, q.x + 6, q.y + 38, o.altri_siti ? "TUTTO IL TEATRO ACCESO: ANCHE LE BATTERIE VICINE" : "SOLO LA DIFESA DELLA MISSIONE", tinta::S_NERO);
     }
-    b7_.disegna(t, 320, 442, "CLIC O TASTI DA 1 A 5: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
+    if (!stato_.vuoto()) {
+        b7_.disegna(t, 320, 422, "ORA DI GUERRA " + std::to_string(static_cast<int>(stato_.ora_h)) + " · SORTITE " + std::to_string(stato_.sortite) + " · PEZZI FUORI USO " + std::to_string(stato_.perdite.size()), tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, 320, 432, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : "R: NUOVA GUERRA", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+    }
+    b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
 }
 
 VistaCarta ScenaMissione::vista_iniziale(const Rettangolo& r) const {
@@ -239,6 +314,17 @@ std::vector<VoloProva::Punto> ScenaMissione::piano_originale() const {
     std::vector<VoloProva::Punto> r;
     int id = 0;
     for (const auto& p : dm_.rotta) r.push_back({p.nome, p.x, p.y, p.tempo_s, ++id});
+    // il bersaglio in marcia: nelle ore passate è andata avanti, e il comando manda dove sarà quando si arriva
+    if (!dm_.colonna.empty() && !stato_.vuoto() && volo_->colonne()) {
+        const auto& cc = volo_->colonne()->colonne();
+        for (int i = 0; i < static_cast<int>(cc.size()); ++i)
+            if (cc[static_cast<std::size_t>(i)].nome == dm_.colonna)
+                for (auto& p : r)
+                    if (p.nome == "B") {
+                        const auto q = volo_->colonne()->testa(i, p.tempo_s);
+                        p.x = q[0], p.y = q[1];
+                    }
+    }
     return r;
 }
 
@@ -308,6 +394,11 @@ void ScenaMissione::fine_volo() {
     registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());
     registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
     ultimo_replay_.clear();
+    // fra le sortite passa il tempo: quel che si è rotto resta, le colonne vanno avanti, qualcosa viene riparato
+    if (!ordini_.empty()) {
+        stato_ = volo_->chiudi_sortita(registro_.secondi());
+        salva_stato();
+    }
     if (cartella_replay_.empty()) return;
     // il nome viene dall'orologio del calcolatore; la simulazione non lo vede
     const std::time_t ora = std::time(nullptr);
@@ -340,6 +431,7 @@ void ScenaMissione::nuova() {
     registro_.testa.dati = impronta_dati_;
     registro_.testa.seme = volo_->difesa() ? volo_->difesa()->seme() : 0;
     registro_.testa.piano = piano_;
+    registro_.testa.stato = stato_.vuoto() ? std::string{} : stato_.in_testo();
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
@@ -358,7 +450,7 @@ void ScenaMissione::nuova() {
     cx /= n, cy /= n, cz /= n;
     // di una missione su un altro bersaglio la foto è sul suo punto B
     if (!dm_.posto.empty() || !dm_.colonna.empty() || dm_.punto_raggio_m > 0.0 || !contiene_hpi(dm_.primari))
-        for (const auto& q : dm_.rotta)
+        for (const auto& q : piano_)
             if (q.nome == "B") cx = q.x, cy = q.y, cz = volo_->terreno().quota(q.x, q.y);
     Tela t;
     const Rettangolo r{0, 0, foto_w_, foto_h_};
@@ -416,12 +508,26 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                     const Rettangolo q = riga_ordine(i);
                     if (c.clic.x >= q.x && c.clic.x < q.x + q.w && c.clic.y >= q.y && c.clic.y < q.y + q.h) ordine_scelto_ = i;
                 }
-            if (c.conferma) scegli_ordine(ordine_scelto_);
+            if (c.volo.riparti && !stato_.vuoto()) {
+                // due volte, perché butta via la guerra
+                if (chiede_nuova_guerra_) {
+                    stato_ = {};
+                    volo_->imposta_stato(stato_);
+                    salva_stato();
+                    aggiorna_ordini();
+                } else {
+                    chiede_nuova_guerra_ = true;
+                }
+            }
+            if (c.conferma && !ordini_[static_cast<std::size_t>(ordine_scelto_)].gia_fuori_uso) scegli_ordine(ordine_scelto_);
             break;
         case Fase::debriefing:
             if (c.conferma) {
                 if (ordini_.empty()) nuova();
-                else fase_ = Fase::scelta;
+                else {
+                    aggiorna_ordini();
+                    fase_ = Fase::scelta;
+                }
             }
             else if (c.volo.riparti && registro_.passi() > 0) {
                 // R: si rivede il volo appena finito
@@ -536,6 +642,11 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
             const int dx = static_cast<int>(std::lround(std::sin(l->pista_prua * G) * u)), dy = static_cast<int>(std::lround(std::cos(l->pista_prua * G) * u));
             t.linea(px - dx, py + dy, px + dx, py - dy, tinta::S_NERO);
         }
+        // una città senza corrente: annerita e riquadrata a matita
+        if (std::binary_search(volo_->citta_al_buio().begin(), volo_->citta_al_buio().end(), static_cast<int>(l - volo_->luoghi().tutti().data()))) {
+            t.rettangolo_pieno(px - 3, py - 3, 7, 7, tinta::S_NERO);
+            t.cornice(px - 5, py - 5, 11, 11, tinta::S_NERO);
+        }
         disegna_simbolo(t, *l, px, py, colore_luogo(*l), alone_carta);
         nomi.libero(px - 6, py - 10, 13, 15);
     }
@@ -616,6 +727,12 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
                         cerchio(t, px, py, 3, tinta::MATITA_BLU + 1);
                     }
         }
+    }
+    // la croce di quel che è fuori uso
+    for (const auto& q : volo_->punti_fuori_uso(debriefing)) {
+        int px, py;
+        carta(q[0], q[1], px, py);
+        if (v.contiene(px, py)) disegna_fuori_uso(t, px, py, tinta::S_NERO, alone_carta);
     }
     // le colonne, dov'erano al briefing, coi filtri dei reparti e dei lati
     if (filtri_[F_REPARTI] && (filtri_[F_NEMICO] || filtri_[F_NOSTRI]) && volo_->colonne()) {
@@ -795,6 +912,8 @@ void ScenaMissione::disegna_legenda(Tela& t) {
         x += 37;
     }
     b7_.disegna(t, f.x + 8, f.y + 143, "NOSTRI MISSILI E CONTRAEREA: NERO", tinta::S_NERO);
+    disegna_fuori_uso(t, f.x + 204, f.y + 147, tinta::S_NERO);
+    b7_.disegna(t, f.x + 212, f.y + 143, "FUORI USO", tinta::S_NERO);
 }
 
 void ScenaMissione::disegna_briefing(Tela& t) {
@@ -841,6 +960,12 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     scrivi(t, fx + 6, fy + foto_h_ + 8, dm_.foto, 950);
     t.rettangolo_pieno(fx + 20, fy - 4, 4, 22, tinta::GRAFITE + 2);
     t.cornice(fx + 18, fy - 6, 8, 26, tinta::GRAFITE);
+    // le novità dal comando: una striscia di telescrivente incollata sotto la foto
+    if (const auto righe = volo_->dal_comando(); !righe.empty()) {
+        const int sh = 3 + 9 * static_cast<int>(righe.size()), sy = 478 - sh;
+        ombra_e_foglio(t, fx, sy, 164, sh, tinta::FOGLIO + 15);
+        for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, fx + 3, sy + 2 + 9 * static_cast<int>(i), righe[i], tinta::S_NERO);
+    }
 
     // la legenda su un cartoncino e il comando
     const int lx = 504, ly = 322;

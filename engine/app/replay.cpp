@@ -12,7 +12,8 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '2'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '3'};
+constexpr std::size_t STATO_MASSIMO = 1u << 20;
 constexpr std::uint32_t PASSI_MASSIMI = 60u * 3600u * 24u;   // un giorno di volo: oltre, il file è rovinato
 constexpr std::size_t TESTO_MASSIMO = 64;
 constexpr std::uint64_t PUNTI_MASSIMI = 64;
@@ -272,6 +273,8 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
         w.fisso(std::bit_cast<std::uint64_t>(p.tempo_s), 8);
         w.varint(static_cast<std::uint64_t>(p.id));
     }
+    w.varint(testa.stato.size());
+    w.b.insert(w.b.end(), testa.stato.begin(), testa.stato.end());
     w.varint(controlli_.size());
     for (const std::uint64_t h : controlli_) w.fisso(h, 8);
     w.varint(cambi_.size());
@@ -321,6 +324,11 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
         p.id = static_cast<int>(id);
         o.testa.piano.push_back(std::move(p));
     }
+    const std::uint64_t ns = r.varint();
+    if (ns > STATO_MASSIMO) throw std::runtime_error("replay: lo stato del teatro è troppo lungo, il file è rovinato");
+    r.serve(ns);
+    o.testa.stato.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + ns));
+    r.p += ns;
     const std::uint64_t nc = r.varint();
     if (nc != o.passi_ / PASSI_CONTROLLO || nc * 8 > r.restano()) throw std::runtime_error("replay: i punti di controllo non tornano");
     o.controlli_.reserve(nc);

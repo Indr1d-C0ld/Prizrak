@@ -111,6 +111,7 @@ public:
     // radar fuori uso si spegne; l'HPI fuori uso non illumina più e la sua sezione non ingaggia; un lanciatore fuori
     // uso non lancia; senza BCC la batteria non valuta. Gli eventi si aggiungono a eventi().
     void colpo(double x, double y, double z, const std::string& testata);
+    void segna_distrutto(const std::string& nome);   // fuori uso da una sortita di prima
     StatoBatteria stato_batteria(int b = 0) const { return batterie_[static_cast<std::size_t>(b)].stato; }
     double tempo_nello_stato(int b = 0) const { return t_ - batterie_[static_cast<std::size_t>(b)].t_stato; }
     int batterie() const { return static_cast<int>(batterie_.size()); }
@@ -133,6 +134,7 @@ private:
     };
     void cambia(Batteria& b, StatoBatteria s);
     void catena(int indice, double t, const BersaglioRadar& p);
+    void metti_fuori_uso(ElementoSito& e);
     void aggiorna_centro(double t, const BersaglioRadar& p);
     double distanza_batteria(int indice, const BersaglioRadar& p) const;   // dal primo HPI vivo; −1 se non ne ha
     struct Centro {

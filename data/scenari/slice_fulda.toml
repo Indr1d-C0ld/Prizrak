@@ -77,6 +77,11 @@ sito = "radar_tps43e"
 lat = 50.4976
 lon = 9.9363
 
+[[siti]]
+sito = "centro_mcc"             # Lauda; posizione: la città (dossier 04 §1.2), il bunker vero non si sa dov'è
+lat = 49.560
+lon = 9.710
+
 # gli altri siti del teatro, nodo 21 (tools/luoghi/catalogo.py dice le fonti). Col nome davanti agli elementi; non sono obiettivi. Si accendono se la missione lo dice (altri_siti).
 # Dörrnwasserlos no (documentata fino al 1985); i Patriot no: mancano dati del radar, del missile e modelli
 [[siti_teatro]]

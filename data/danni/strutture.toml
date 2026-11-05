@@ -1,0 +1,40 @@
+# Vulnerabilità delle strutture del catalogo dei luoghi, per genere, in distanza dal punto d'impatto. Formato: data/armi/FORMATO.md. Tutto STIMA [B], per la KAB-500L da 159 kg
+# di TNT equivalente: edifici dalle distanze di Jarrett (dossier 16 §2.6, case in muratura), ricoveri rinforzati dal dossier 15 §3.2 (arco con circa 460 mm di calcestruzzo: serve
+# quasi il colpo diretto), il resto a giudizio. Reattori e piste non hanno tabella: non si rompono.
+
+nome = "Strutture del catalogo"
+
+[ruoli.edificio]
+[[ruoli.edificio.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 8.0, 15.0, 25.0, 40.0, 60.0, 100.0, 150.0]
+p_distruzione = [1.0, 0.95, 0.70, 0.30, 0.08, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 0.95, 0.70, 0.40, 0.10, 0.0]
+
+[ruoli.leggero]
+[[ruoli.leggero.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 20.0, 30.0, 45.0, 70.0, 100.0, 150.0]
+p_distruzione = [1.0, 1.0, 0.85, 0.50, 0.15, 0.03, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 1.0, 0.85, 0.50, 0.20, 0.0]
+
+[ruoli.serbatoio]
+[[ruoli.serbatoio.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 10.0, 20.0, 30.0, 45.0, 70.0, 100.0]
+p_distruzione = [1.0, 0.95, 0.70, 0.35, 0.10, 0.0, 0.0]
+p_danno = [1.0, 1.0, 1.0, 0.90, 0.60, 0.20, 0.0]
+
+[ruoli.rinforzato]
+[[ruoli.rinforzato.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 3.0, 6.0, 10.0, 20.0, 30.0]
+p_distruzione = [0.70, 0.35, 0.05, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 0.70, 0.30, 0.05, 0.0]
+
+[ruoli.torre]
+[[ruoli.torre.contro]]
+testata = "scoppio"
+distanza_m = [0.0, 5.0, 10.0, 20.0, 30.0, 50.0]
+p_distruzione = [0.9, 0.5, 0.15, 0.0, 0.0, 0.0]
+p_danno = [1.0, 1.0, 0.8, 0.4, 0.1, 0.0]

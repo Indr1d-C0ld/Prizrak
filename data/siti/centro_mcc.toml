@@ -1,0 +1,58 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# pianta del sito, letta da engine/app/difesa.cpp: x e y in metri dal centro (x est, y nord), prua in gradi
+# dal nord in senso orario (l'asse x del modello punta lì); la quota la dà il terreno; il centro lo dà lo scenario
+nome = "Centro di controllo missili di Lauda, bunker «Gustav» (1986)"
+fonti = [
+    "dossier 04 §4.1: a Lauda un MCC per l'HAWK con l'allocatore dei bersagli, bunker «Gustav» [M]",
+    "dossier 15 §7: il campo d'antenne e i ponti radio sono la parte tenera: tolgono il collegamento senza toccare il bunker, PROPOSTA",
+    "posizione: la città (dossier 04 §1.2); la pianta è STIMA [B]",
+]
+dimensioni_m = [100.0, 100.0]
+prua_minaccia = 90.0   # verso il confine, gradi dal nord in senso orario (STIMA)
+stima = true
+note = "Il centro lo dà lo scenario. Tutte le posizioni sono STIMA, compresa quella del sito: il bunker vero non si sa dov'è."
+
+[[elementi]]
+ruolo = "mcc_bunker"
+modello = "bunker_mcc"
+nome = "bunker del centro"
+x = 0.0
+y = 0.0
+prua = 90.0
+stima = true
+
+[[elementi]]
+ruolo = "mcc_antenne"
+modello = "antenna_ponte"
+nome = "antenna ponte 1"
+x = -30.0
+y = -35.0
+prua = 180.0
+stima = true
+
+[[elementi]]
+ruolo = "mcc_antenne"
+modello = "antenna_ponte"
+nome = "antenna ponte 2"
+x = -5.0
+y = -50.0
+prua = 180.0
+stima = true
+
+[[elementi]]
+ruolo = "mcc_antenne"
+modello = "antenna_ponte"
+nome = "antenna ponte 3"
+x = 20.0
+y = -35.0
+prua = 180.0
+stima = true
+
+[[elementi]]
+ruolo = "generatore"
+modello = "generatore"
+nome = "generatore del centro"
+x = -35.0
+y = 25.0
+prua = 180.0
+stima = true

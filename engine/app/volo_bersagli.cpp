@@ -51,16 +51,17 @@ const std::vector<VoloProva::VoceLista>& VoloProva::lista_bersagli() const {
         };
         if (difesa_)
             for (const auto& e : difesa_->elementi())
-                if (e.radar >= 0 || e.ruolo == "bcc") {
+                if (e.radar >= 0 || e.ruolo == "bcc" || e.ruolo.starts_with("mcc")) {
                     const Istanza& i = difesa_->istanze()[e.istanza];
-                    aggiungi(e.nome, e.posto.empty() ? "batteria della missione" : e.ruolo == "tps43e" ? "radar di scoperta" : "batteria I-HAWK", Luogo::Tipo::sam, i.x, i.y, i.z, "M", {4.0, 40.0});
+                    aggiungi(e.nome, stato_.perso(StatoTeatro::Genere::elemento, e.nome) ? "fuori uso" : e.ruolo.starts_with("mcc") ? "centro di controllo" : e.posto.empty() ? "batteria della missione" : e.ruolo == "tps43e" ? "radar di scoperta" : "batteria I-HAWK", Luogo::Tipo::sam, i.x, i.y, i.z, "M", {4.0, 40.0});
                 }
         for (const Luogo& l : luoghi_->tutti())
-            if (l.tipo != Luogo::Tipo::citta) aggiungi(l.nome, l.uso.empty() ? l.combustibile : l.uso, l.tipo, l.x, l.y, terreno_.quota(l.x, l.y), l.conf, taglia(l.tipo));
+            if (l.tipo != Luogo::Tipo::citta) aggiungi(l.nome, stato_.strutture_perse(l.nome) > 0 ? "colpito: " + std::to_string(stato_.strutture_perse(l.nome)) + " fuori uso" : l.uso.empty() ? l.combustibile : l.uso, l.tipo, l.x, l.y, terreno_.quota(l.x, l.y), l.conf, taglia(l.tipo));
         // le colonne: la testa, dov'era al briefing. Di lì in poi si è mossa, e la lista non lo sa
         if (colonne_)
             for (const auto& c : colonne_->colonne()) {
-                aggiungi(c.nome, "in marcia: dov'era al briefing", Luogo::Tipo::base, c.punti[0][0], c.punti[0][1], terreno_.quota(c.punti[0][0], c.punti[0][1]), "M", {3.5, 300.0});
+                const auto q = colonne_->testa(static_cast<int>(&c - colonne_->colonne().data()), 0.0);
+                aggiungi(c.nome, "in marcia: dov'era al briefing", Luogo::Tipo::base, q[0], q[1], terreno_.quota(q[0], q[1]), "M", {3.5, 300.0});
                 lista_.back().colonna = true;
             }
         // i punti del pilota, senza errore: li ha messi lui

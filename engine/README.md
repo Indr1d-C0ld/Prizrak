@@ -177,6 +177,16 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Le strutture si rompono (nodo 27, 0.27.0)
+
+- **Danni** (`colpo_strutture`, `genere_struttura`, `luoghi_vivi_`, `data/danni/strutture.toml`): ogni volo ha la sua copia delle istanze del catalogo, con un relitto a testa; `Luoghi::proprieta` dice modello e voce. Generi: edificio (Jarrett, dossier 16 §2.6), leggero, serbatoio, rinforzato (dossier 15 §3.2), torre; reattori e piste non si rompono. **Tutto STIMA.** Nessuna conseguenza oltre il relitto.
+- **Lauda** (`centro_mcc`, `bunker_mcc`, `antenna_ponte`): cinque elementi nel mondo; via il bunker o tutte le antenne il centro si spegne (`centro_.attivo`). Posizione: la città, pianta STIMA.
+- **Missioni:** Lauda; Waldheide ora chiede un ricovero (`luogo`, `strutture`), col punto B sul ricovero sud.
+- **Stato del teatro** (`stato_teatro.*`, `chiudi_sortita`, `applica_stato`, `data/danni/riparazioni.toml`): solo dalla scheda degli ordini (`ordini_` non vuoto), quindi prove e pilota partono da un teatro intatto. Perdite con ora e tempo di riparazione, ritardi delle colonne, ore di guerra. Si salva in `replay/teatro.txt`, con la versione in testa: gli indici del catalogo valgono solo per quella. Sta nel nastro (`testa.stato`, magia `PRZRPLY3`): i vecchi nastri si rifiutano. `ScenaMissione::imposta_stato` lo applica; il replay non lo aggiorna perché non ha `ordini_`.
+- **Conseguenze:** `DifesaAerea::segna_distrutto` (da `metti_fuori_uso`, lo stesso del colpo), `Colonne::segna_distrutto`, `ferma`, `ritarda`, `imposta_ritardo`, `testa`. Obiettivi: `Missione` e `strutture_fuori_uso` non contano quel che era già nello stato; `aggiorna_ordini` blocca gli ordini già fatti.
+- **Rete, depositi, fumo:** `aggiorna_rete`, `citta_al_buio` (la sala macchine, raggio 40 km: gancio per la notte); `depositi_fuori_uso`, `senza_carburante`; `fuochi_` chiama `Effetti::colonna` ogni 2 s entro 40 km, solo a vista. Allarme: `colpo` su un elemento apre `in_allerta` per tutte le batterie (`allerta_ritardo_s_`, `allerta_durata_s_`); il ritardo non è solo coerenza: senza, il pilota di prova cade subito dopo la prima bomba.
+- **Impronta del pilota:** da `6629B53109D248BE` a `5ADB2C01DDD0865A`, stessi 25.479 passi ed esito: il suo calcolo passa da tutti gli elementi della difesa, e ce ne sono cinque in più. Il volo è lo stesso; i nastri vecchi non tornano.
+
 ### La scelta della missione (nodo 26, 0.26.0)
 
 - **Scheda degli ordini** (`Fase::scelta`, `apri_scelta`, `scegli_ordine`, `prepara_missione`): legge `data/missioni/*.toml`, in ordine di numero; solo l'avvio interattivo la apre: le prove e `--istantanea-debriefing` restano su Porta aperta, impronta invariata.
@@ -184,7 +194,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Quattro missioni:** Cintura nord, Occhio spento, Colonna di Hersfeld, Waldheide, tutte con `altri_siti`. **Proposta di gioco.**
 - **`PilotaProva`:** bersaglio anche una colonna (la tiene a vista) o il punto B. **Misurato**, sulle quote 60–800 m, una sola tattica: vedi manuale §12.1.1. Voto pieno solo Occhio spento, a 300 m.
 - **Difetti trovati:** la tabella del camion restava al 10% a qualunque distanza (`mezzi.toml`); il TPS-43E non aveva danni (`sito_ihawk.toml`).
-- **Non ancora:** SAM sovietici e RDT vivi, danni alle strutture del catalogo, il `CRC` bersaglio. Non provato a mano.
+- **Non ancora:** SAM sovietici e RDT vivi: aspettano gli aerei NATO. Non provato a mano.
 
 ### Il centro di controllo (nodo 25, 0.25.0)
 
