@@ -177,6 +177,18 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Il catalogo dei luoghi, secondo lotto: basi, radar, SAM (nodo 19, 0.19.0)
+
+- **Torretta libera** (`comando_aggancio`, `stabilizza_torretta`; segnalato provando a mano): lasciato il comando non si aggancia più da sola al terreno, cosa che la faceva girare fino al limite mentre l'aereo avanzava. Resta ferma rispetto all'aereo. Aggancio esplicito: `F4`, `Keypad 5`, INS sulla pagina TV, A sul gamepad; nastro col bit `B_AGGANCIO`, a 64 bit. I nastri vecchi non si rifanno uguali: lì la torretta si agganciava da sola.
+- **Carte CART e PIAN spostabili** (`sposta_carta`, `centra_carta`, `carta_off_`, `piano_mosso_`; segnalato provando a mano): SPO, le quattro direzioni, FIN, CEN; destro tenuto su entrambe, a ogni scala, dentro il teatro per PIAN.
+- **La RDT** (decisione dell'utente del 5/11/2026): il nostro lato comprende sovietici e RDT; non ha ancora voci, le aggiunge il prossimo lotto.
+
+- **Catalogo:** 39 basi e reparti, 9 radar e posti d'ascolto, 13 SAM, con fazione, confidenza e fonte. In tutto 249 voci: 8 a confidenza A, 193 M, 48 B. Fonti nuove: `usarmygermany.com` per le batterie HAWK e Patriot USA, `en.wikipedia` per V Corpo, VII Corpo e 8ª armata della Guardia (ordine di battaglia del 1988, che la pagina stessa avverte essere discusso), `coldwardecoded` come fonte debole.
+- **Regola della posizione:** di un reparto noto solo per la sua città non si mette niente nel mondo, solo il simbolo sulla carta. Hanno modelli i siti di cui si conosce il posto, o per cui la STIMA è dichiarata: Point Alpha, Wüschheim, Waldheide, Eichhof, Wildflecken, Wasserkuppe, Brocken, cinque batterie HAWK.
+- **Solo forze sovietiche a est, per ora:** in questo lotto la RDT non ha voci. L'esclusione del 30/10/2026 (dossier 13 §3.4) è superata dalla decisione del 5/11/2026 per la RDT; per gli altri alleati resta.
+- **Sono inerti:** i radar e i SAM del catalogo non vedono e non sparano. Vivi restano solo la batteria di Reiterswiesen e il TPS-43E della slice.
+- **Lacune dichiarate:** coordinate dei Nike tedeschi, dei radar sovietici e delle batterie contraeree sovietiche (i reggimenti stanno nelle loro città); il 1986 preciso di alcune batterie, documentate fino al 1985 o dal 1987.
+
 ### Il catalogo dei luoghi, primo lotto (nodo 18, 0.18.0)
 
 - **Catalogo** (`tools/luoghi/`, `data/luoghi/luoghi.toml`; `Luoghi`, `app/luoghi.*`): 100 città, 54 aeroporti, 34 centrali, con fazione, confidenza e fonte. 3 voci a confidenza A, 154 M, 31 B. Ogni aeroporto sta su un poligono CORINE 124 del 1990, salvo Nohra, che è B; le città stanno a meno di 2 km da un abitato CORINE; 5 centrali restano oltre 2,5 km da un'area industriale e sono da rivedere. Tutti e nove i riquadri hanno luoghi.

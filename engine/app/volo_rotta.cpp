@@ -14,6 +14,7 @@ namespace {
 constexpr int MAX_PUNTI = 24;
 constexpr double R_MIN = 1000.0, R_MAX = 20000.0, PASSO_R = 500.0, PASSO_Q = 100.0;
 constexpr double R_IPPODROMO_MIN = 2000.0, L_MIN = 4000.0, L_MAX = 40000.0, PASSO_L = 1000.0;
+constexpr Rettangolo PIENO_CARTA{0, 40, 640, 400};   // la pagina CART a pieno schermo
 constexpr double IPPODROMO_AVANTI_M = 4000.0, IPPODROMO_MARGINE_M = 1500.0;
 // il profilo davanti, come lo darebbe il Relyef: portata, angoli e carichi sono STIME, il dossier 02 non li ha. Morbida più lontano e più dolce, dura più vicino e più bassa
 struct RegimeSuolo {
@@ -149,12 +150,11 @@ void VoloProva::griglia_piano(double& cx, double& cy, double& scala) const {
     for (const auto& p : tracciato_sau()) dentro(p[0], p[1]);
     cx = (x0 + x1) / 2.0, cy = (y0 + y1) / 2.0;
     scala = std::max({(x1 - x0) / (PIANO_W - 12.0), (y1 - y0) / (PIANO_H - 12.0), 50.0});
-    if (piano_zoom_ > 0) {
-        scala = std::max(scala / static_cast<double>(1 << piano_zoom_), 12.5);
-        // il centro resta dentro la zona del tragitto, con un margine: non ci si perde fuori carta
-        const double mx = (x1 - x0) * 0.25 + 5000.0, my = (y1 - y0) * 0.25 + 5000.0;
-        cx = std::clamp(piano_cx_, x0 - mx, x1 + mx);
-        cy = std::clamp(piano_cy_, y0 - my, y1 + my);
+    if (piano_zoom_ > 0) scala = std::max(scala / static_cast<double>(1 << piano_zoom_), 12.5);
+    // ingrandita o spostata, il centro è quello scelto, dentro il teatro
+    if (piano_zoom_ > 0 || piano_mosso_) {
+        cx = std::clamp(piano_cx_, terreno_.ovest(), terreno_.est());
+        cy = std::clamp(piano_cy_, terreno_.sud(), terreno_.nord());
     }
 }
 
@@ -180,25 +180,64 @@ int VoloProva::pixel_per_griglia() const {
 }
 
 void VoloProva::trascina_carta_piano(int dx, int dy) {
-    if (pagina_[0] != PIAN || piano_elenco_ || piano_zoom_ == 0) return;
-    // la carta segue il mouse: il centro va al contrario. Prima si riporta il centro dentro i limiti di griglia_piano
+    // la carta segue il mouse: il centro va al contrario
+    if (pagina_[0] == CART) {
+        const double m = mfd_pieno(0) ? carta_km_ * 1000.0 / 640.0 : carta_km_ * 1000.0 / 128.0 / pixel_per_griglia();
+        carta_off_[0] -= dx * m;
+        carta_off_[1] += dy * m;
+        return;
+    }
+    if (pagina_[0] != PIAN || piano_elenco_) return;
+    // prima si riporta il centro dentro i limiti di griglia_piano
     double cx, cy, scala;
     griglia_piano(cx, cy, scala);
     const double m = scala / pixel_per_griglia();
     piano_cx_ = cx - dx * m;
     piano_cy_ = cy + dy * m;
+    piano_mosso_ = true;
+}
+
+void VoloProva::sposta_carta(int verso_x, int verso_y) {
+    // coi tasti, un quarto di carta per tocco
+    if (pagina_[0] == CART) {
+        const double passo = carta_km_ * 250.0;
+        carta_off_[0] += verso_x * passo;
+        carta_off_[1] += verso_y * passo;
+        return;
+    }
+    double cx, cy, scala;
+    griglia_piano(cx, cy, scala);
+    piano_cx_ = cx + verso_x * scala * PIANO_W / 4.0;
+    piano_cy_ = cy + verso_y * scala * PIANO_W / 4.0;
+    piano_mosso_ = true;
+}
+
+void VoloProva::centra_carta() {
+    carta_sposta_ = false;
+    if (pagina_[0] == CART) {
+        carta_off_ = {0.0, 0.0};
+        return;
+    }
+    // di nuovo il centro del tragitto, allo zoom di adesso
+    piano_mosso_ = false;
+    const int z = piano_zoom_;
+    piano_zoom_ = 0;
+    double scala;
+    griglia_piano(piano_cx_, piano_cy_, scala);
+    piano_zoom_ = z;
 }
 
 Rettangolo VoloProva::area_carta() const {
     if (vista_ == "carta" && ingr_.livello != 3) return carta_.area();
-    if (pagina_[0] != PIAN || piano_elenco_) return {};
-    if (mfd_pieno(0)) return {(640 - 128 * 4) / 2, 40 + (400 - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4};
+    const bool cart = pagina_[0] == CART;
+    if (!cart && (pagina_[0] != PIAN || piano_elenco_)) return {};
+    if (mfd_pieno(0)) return cart ? PIENO_CARTA : Rettangolo{(640 - 128 * 4) / 2, 40 + (400 - 90 * 4) / 2, PIANO_W * 4, PIANO_H * 4};
     if (ingr_.livello == 3) return {};
     Rettangolo r;
     for (const auto& z : cockpit_.zone_dinamiche(vista_))
         if (z.id == "mfd_s") r = z.r;
     if (r.w == 0) return {};
-    const Rettangolo a{r.x + (r.w - 128) / 2, r.y + (r.h - 90) / 2, PIANO_W, PIANO_H};
+    const Rettangolo a{r.x + (r.w - 128) / 2, r.y + (r.h - 90) / 2, cart ? 128 : PIANO_W, cart ? 90 : PIANO_H};
     if (ingr_.livello == 2 && ingr_.zona == "mfd_s") {
         const Rettangolo& so = ingr_.sorgente;
         const Rettangolo& fi = ingr_.finestra;

@@ -71,11 +71,10 @@ TEST_CASE("computer di bordo: la rotta si cambia dalla pagina PIAN, coi tasti e 
     CHECK(etichette[5].testo == "+");
     CHECK(etichette[6].testo == "−");
     CHECK(etichette[7].testo == "SEL");
-    CHECK(etichette[8].testo == "TOG");
+    CHECK(etichette[8].testo == "SPO");   // niente scelto: non c'è da togliere, si sposta la carta
     CHECK(etichette[9].testo == "DIR");
-    CHECK(etichette[8].stato == 0);   // niente scelto: TOG e DIR tenui
-    CHECK(etichette[9].stato == 0);
-    CHECK(v.aiuto(0, 8).find("TOGLIE") != std::string::npos);
+    CHECK(etichette[9].stato == 0);       // e DIR è tenue
+    CHECK(v.aiuto(0, 8).find("SPOSTANO") != std::string::npos);
 
     // SEL sceglie i punti in giro; TOG su B e sull'uscita non fa niente
     v.passo(tasto(7), DT);
@@ -540,7 +539,7 @@ TEST_CASE("computer di bordo: la carta della pagina PIAN ha zoom e pan, e i clic
     for (const auto& p : v.rotta())
         if (p.nome == "W1") trovato = std::hypot(p.x - mx, p.y - my) < 2.0 * gs;
     CHECK(trovato);
-    // a zoom 0 il pan non fa niente; − torna a tutto il tragitto, che contiene anche il punto nuovo
+    // anche a zoom 0 la carta si sposta: − torna alla scala di tutto il tragitto
     v.passo(tasto(6), DT);
     CHECK(v.zoom_piano() == 0);
     double fx, fy, fs;
@@ -548,15 +547,16 @@ TEST_CASE("computer di bordo: la carta della pagina PIAN ha zoom e pan, e i clic
     v.passo(t, DT);
     double ex, ey, es;
     v.griglia_piano(ex, ey, es);
-    CHECK(ex == doctest::Approx(fx).epsilon(0.001));
-    // non si esce dalla zona del tragitto, per quanto si trascini
+    CHECK(ex < fx);
+    // non si esce dal teatro, per quanto si trascini
     v.passo(tasto(5), DT);
     t.carta_dx = 100000;
     t.carta_dy = 0;
     for (int i = 0; i < 20; ++i) v.passo(t, DT);
     double lx, ly, ls;
     v.griglia_piano(lx, ly, ls);
-    CHECK(std::abs(lx - fx) < 100000.0);
+    CHECK(lx >= v.terreno().ovest());
+    CHECK(lx <= v.terreno().est());
     // sulle altre pagine, o sull'elenco, l'area non c'è: il destro resta la leva
     v.passo(tasto(2), DT);
     CHECK(v.piano_elenco());

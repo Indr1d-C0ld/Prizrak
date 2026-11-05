@@ -169,7 +169,10 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
     v.passo(rotella(500, 200, true), DT);
     CHECK(v.carta_controllo().livello() == livello);
     v.passo(vista("frontale"), DT);
+    v.scegli_pagina(0, VoloProva::NAV);
     CHECK(v.area_carta().w == 0);
+    v.scegli_pagina(0, VoloProva::CART);   // la carta dell'MFD invece si trascina
+    CHECK(v.area_carta().w > 0);
 }
 
 TEST_CASE("carta F3: zoom, spostamento e clic stanno sul nastro: il volo si rifà uguale") {
@@ -500,7 +503,7 @@ TEST_CASE("luoghi: il catalogo sta nel teatro, ogni voce dice la fonte, e nel 19
     VoloProva v(DATI);
     const Luoghi& lg = v.luoghi();
     const Terreno& ter = v.terreno();
-    int citta = 0, aeroporti = 0, centrali = 0;
+    int citta = 0, aeroporti = 0, centrali = 0, basi = 0, radar = 0, sam = 0, senza_alleati = 0;
     std::map<std::string, int> nomi;
     for (const Luogo& l : lg.tutti()) {
         CAPTURE(l.nome);
@@ -515,6 +518,10 @@ TEST_CASE("luoghi: il catalogo sta nel teatro, ogni voce dice la fonte, e nel 19
         citta += l.tipo == Luogo::Tipo::citta;
         aeroporti += l.tipo == Luogo::Tipo::aeroporto;
         centrali += l.tipo == Luogo::Tipo::centrale;
+        basi += l.tipo == Luogo::Tipo::base;
+        radar += l.tipo == Luogo::Tipo::radar;
+        sam += l.tipo == Luogo::Tipo::sam;
+        senza_alleati += l.nome.find("NVA") != std::string::npos;
         if (l.tipo == Luogo::Tipo::centrale) {
             if (l.in_rete) CHECK(l.in_rete <= 1986);
             if (l.chiusa) CHECK(l.chiusa >= 1986);
@@ -525,6 +532,11 @@ TEST_CASE("luoghi: il catalogo sta nel teatro, ogni voce dice la fonte, e nel 19
     CHECK(citta >= 90);
     CHECK(aeroporti >= 50);
     CHECK(centrali >= 30);
+    MESSAGE(basi, " basi, ", radar, " radar, ", sam, " SAM");
+    CHECK(basi >= 35);
+    CHECK(radar >= 8);
+    CHECK(sam >= 12);
+    (void)senza_alleati;
     // gli otto riquadri nuovi non sono vuoti: in ciascuno c'è almeno un luogo
     int riquadri = 0;
     for (int i = 0; i < 3; ++i)

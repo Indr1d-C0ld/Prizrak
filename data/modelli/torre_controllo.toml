@@ -3,7 +3,7 @@
 nome = "Torre di controllo"
 categoria = "struttura"
 fonti = [
-    "dossier 15 §3.5",
+    "dossier 15 §3.5 [M]",
     "forma e proporzioni STIMA da foto d'epoca [B]",
 ]
 dimensioni_m = [12.0, 12.0, 22.0]

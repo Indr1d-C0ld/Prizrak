@@ -84,7 +84,7 @@ TEST_CASE("replay: il file conserva ogni comando, esatto") {
     ComandiBanco c;
     r.aggiungi(RegistroComandi::puliti(c), {});
     r.aggiungi(RegistroComandi::puliti(c), {});   // uguale: non è un cambio
-    c.campo_stretto = c.campo_largo = c.campo_ciclo = c.asservire = c.torretta = c.baie = c.laser = c.sgancio = true;
+    c.campo_stretto = c.campo_largo = c.campo_ciclo = c.asservire = c.torretta = c.baie = c.laser = c.sgancio = c.aggancio = true;
     c.fine_missione = c.mfd_attivo = c.ingrandisci = c.indietro = true;
     c.volo.postbruciatore = c.volo.orizzonte = c.volo.quota = c.volo.cloche_analogica = c.volo.pedaliera_analogica = c.volo.manetta_analogica = true;
     c.volo.dir_x = -1, c.volo.dir_y = 1, c.volo.pedale = -1, c.volo.manetta_dir = 1;

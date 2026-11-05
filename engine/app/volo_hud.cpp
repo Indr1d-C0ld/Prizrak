@@ -339,7 +339,7 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
     b7_.disegna(t, rx + 3, ry + 2, o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : "D --", verde, Allinea::sinistra, ombra);
     b7_.disegna(t, rx + 3, ry + 11, o.sorvolo_s >= 0.0 ? "T " + minuti_secondi(o.sorvolo_s) : "T --:--", verde, Allinea::sinistra, ombra);
     b7_.disegna(t, rx + 3, ry + 20, "A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true), verde, Allinea::sinistra, ombra);
-    b7_.disegna(t, rx + 3, ry + 29, mascherata() ? "MASCHERATA" : torretta_.al_limite() ? "LIMITE" : punto_ ? "STAB" : "AREA", verde, Allinea::sinistra, ombra);
+    b7_.disegna(t, rx + 3, ry + 29, mascherata() ? "MASCHERATA" : torretta_.al_limite() ? "LIMITE" : punto_ ? "STAB" : "LIBERA", verde, Allinea::sinistra, ombra);
     t.togli_ritaglio();
 }
 

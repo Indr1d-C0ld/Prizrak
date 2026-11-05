@@ -298,6 +298,8 @@ ComandiBanco Ingressi::comandi_passo() {
     c.campo_largo = fronte(Azione::campo_largo);
     c.campo_ciclo = fronte(Azione::campo_ciclo);
     c.asservire = fronte(Azione::asservire);
+    // F4 in volo aggancia; nel replay, dove i comandi vengono dal nastro, è la vista divina
+    c.aggancio = fronte(Azione::aggancio) || fronte(Azione::vista_divina);
     c.torretta = fronte(Azione::torretta);
     // viste del cockpit (gli id del telaio, data/cockpit/prizrak.toml)
     static constexpr std::pair<Azione, const char*> VISTE[] = {

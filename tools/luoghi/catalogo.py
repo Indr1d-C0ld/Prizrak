@@ -232,3 +232,94 @@ PIANTE = {
     "carbone": [("ciminiera_200", 0, 0), ("sala_macchine", 100, 0)],
     "lignite": [("ciminiera_200", 0, 0), ("ciminiera_100", 40, 60), ("sala_macchine", 100, 0), ("sala_macchine", 100, 70)],
 }
+
+
+# ---------------------------------------------------------------- secondo lotto: basi, radar, SAM
+# A est, in questo lotto, solo forze sovietiche; dal 5/11/2026 il nostro lato comprende anche la RDT (dossier 13 §3.4), che arriva col prossimo lotto.
+# pianta None: la posizione è solo la città del reparto, quindi la voce sta sulla carta e nel mondo non si mette niente: la caserma vera non si sa dov'è.
+F_V = "en.wikipedia, V Corps (United States): reparto e città [M]"
+F_VII = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+F_8G = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+F_CW = "coldwardecoded.blogspot.com, ordine di battaglia del 1989, fonte debole [B]"
+F_BW = "conoscenza consolidata, da verificare con una fonte [B]"
+F_10 = "usarmygermany.com, 10th ADA Brigade [M]"
+F_69 = "usarmygermany.com, 69th ADA Brigade [M]"
+# nome, lat, lon, fazione, uso, rango, conf, fonte, pianta
+BASI = [
+    ("Comando del V Corpo", 50.123, 8.668, "nato", "Abrams Building, Francoforte; posizione esatta non trovata (dossier 08)", 2, "M", "dossier 08; " + F_V, None),
+    ("3ª divisione corazzata", 50.1659, 8.6839, "nato", "Drake Kaserne, Francoforte", 2, "M", "dossier 08 §4", "caserma"),
+    ("8ª divisione di fanteria", 49.845, 7.867, "nato", "Bad Kreuznach", 3, "M", F_V, None),
+    ("11° reggimento di cavalleria corazzata", 50.558, 9.676, "nato", "Downs Barracks, Fulda; coordinate non trovate (dossier 08 §4.5)", 2, "M", "dossier 08 §4.5", None),
+    ("3° squadrone, 11° ACR", 50.8681, 9.7068, "nato", "McPheeters Barracks, Bad Hersfeld; coordinate non trovate", 3, "M", "dossier 08 §4.5", None),
+    ("2° squadrone, 11° ACR", 50.1999, 10.0767, "nato", "Daley Barracks, Bad Kissingen; coordinate non trovate", 3, "M", "dossier 08 §4.5", None),
+    ("Point Alpha", 50.7237, 9.9323, "nato", "posto d'osservazione USA sul Rasdorfer Berg", 2, "A", "dossier 08 §4.5", "posto"),
+    ("Deposito di Eichhof", 50.8556, 9.7233, "nato", "carburante, classe III", 3, "M", "dossier 08 §4.5", "deposito"),
+    ("Poligono di Wildflecken", 50.383, 9.835, "nato", "poligono e caserme", 2, "A", "dossier 08 §4.5", "caserma"),
+    ("Scuola di fanteria di Hammelburg", 50.1152, 9.8904, "nato", "esercito tedesco; posizione: la città", 3, "M", "dossier 08 §4.3", None),
+    ("2° reggimento di cavalleria corazzata", 49.452, 11.077, "nato", "Norimberga", 3, "M", F_VII, None),
+    ("1ª divisione corazzata", 49.300, 10.572, "nato", "Ansbach", 2, "M", F_VII, None),
+    ("3ª divisione di fanteria", 49.794, 9.929, "nato", "Würzburg", 2, "M", F_VII, None),
+    ("72ª brigata d'artiglieria", 49.760, 9.517, "nato", "Wertheim", 3, "M", F_VII, None),
+    ("210ª brigata d'artiglieria", 49.570, 10.885, "nato", "Herzogenaurach", 3, "M", F_VII, None),
+    ("41ª brigata d'artiglieria", 49.950, 8.960, "nato", "Babenhausen", 3, "M", F_V, None),
+    ("42ª brigata d'artiglieria", 50.584, 8.678, "nato", "Giessen", 3, "M", F_V, None),
+    ("130ª brigata del genio", 50.133, 8.917, "nato", "Hanau", 3, "M", F_V, None),
+    ("Pershing II di Waldheide", 49.1289, 9.2750, "nato", "«Camp Redleg», 56ª brigata; 1983–1990", 1, "M", "dossier 08 §4; dossier 15 §4.1", "pershing"),
+    ("GLCM di Wüschheim", 50.0437, 7.4257, "nato", "38ª ala, operativa dal 1986 circa; 6 ricoveri", 1, "M", "dossier 08 §4; dossier 15 §4.2", "gama"),
+    ("Poligono di Grafenwöhr", 49.700, 11.900, "nato", "poligono USA; posizione approssimata", 2, "B", F_BW, None),
+    ("Poligono di Hohenfels", 49.220, 11.850, "nato", "poligono USA; posizione approssimata", 3, "B", F_BW, None),
+    ("III Corpo tedesco", 50.356, 7.598, "nato", "Coblenza", 2, "B", F_BW, None),
+    ("2ª divisione tedesca", 51.317, 9.497, "nato", "Kassel", 3, "B", F_BW, None),
+    ("5ª divisione corazzata tedesca", 50.370, 8.010, "nato", "Diez", 3, "B", F_BW, None),
+    ("12ª divisione corazzata tedesca", 49.830, 9.880, "nato", "Veitshöchheim", 3, "B", F_BW, None),
+    ("4ª divisione tedesca", 49.013, 12.101, "nato", "Regensburg", 3, "B", F_BW, None),
+    ("Comando dell'8ª armata della Guardia", 50.982, 11.256, "patto", "Weimar-Nohra", 1, "A", "dossier 13 §6, [WP-GSFG]", None),
+    ("Comando della 3ª armata", 52.130, 11.629, "patto", "Magdeburgo; nel 1986 3ª d'assalto", 1, "A", "dossier 13 §6, [WP-GSFG]", None),
+    ("27ª divisione motorizzata della Guardia", 51.483, 11.970, "patto", "Halle", 2, "M", F_8G, None),
+    ("39ª divisione motorizzata della Guardia", 50.827, 10.733, "patto", "Ohrdruf", 2, "M", F_8G, None),
+    ("57ª divisione motorizzata della Guardia", 51.151, 11.810, "patto", "Naumburg", 2, "M", F_8G, None),
+    ("79ª divisione corazzata della Guardia", 50.927, 11.586, "patto", "Jena", 2, "M", F_8G, None),
+    ("7ª divisione corazzata della Guardia", 51.888, 12.241, "patto", "Rosslau", 2, "B", F_CW, None),
+    ("10ª divisione corazzata della Guardia", 52.190, 12.210, "patto", "Altengrabow", 2, "B", F_CW, None),
+    ("11ª brigata missili", 50.935, 11.605, "patto", "Jena-Forst", 3, "M", F_8G, None),
+    ("449ª brigata missili", 50.835, 10.947, "patto", "Arnstadt", 3, "M", F_8G, None),
+    ("119° reggimento carri", 51.100, 10.650, "patto", "Bad Langensalza", 3, "M", F_8G, None),
+    ("900° battaglione d'assalto aereo", 51.340, 12.375, "patto", "Lipsia", 3, "M", F_8G, None),
+]
+RADAR = [
+    ("Wasserkuppe", 50.4976, 9.9363, "nato", "stazione radar, fino a quattro radome; nella slice anche il TPS-43E", 1, "A", "dossier 08 §4.6, dossier 15 §5", "radome"),
+    ("Lauda", 49.560, 9.710, "nato", "CRC dal 1984–85, con HADR secondo un elenco; bunker «Gustav»", 2, "M", "dossier 04 §1.2 e §4.1; posizione: la città", None),
+    ("Erndtebrück", 50.990, 8.250, "nato", "sito MPR probabile, dedotto", 2, "B", "dossier 04 §1.2 [B]; posizione: la città", None),
+    ("Auenhausen", 51.750, 9.200, "nato", "sito MPR probabile, dedotto", 3, "B", "dossier 04 §1.2 [B]; posizione: la città", None),
+    ("Mehlingen", 49.490, 7.840, "nato", "TPS-43E, 601° stormo USAF", 2, "M", "dossier 04 §1.2; posizione: il paese", None),
+    ("Schneeberg", 50.050, 11.850, "nato", "posto d'ascolto e radar sul Fichtelgebirge", 3, "B", F_BW, "radome"),
+    ("Hoher Meissner", 51.210, 9.860, "nato", "posto d'ascolto", 3, "B", F_BW, "radome"),
+    ("Brocken", 51.7991, 10.6156, "patto", "posto d'ascolto sovietico, e della RDT, sulla cima", 2, "M", "conoscenza consolidata [M]", "radome"),
+    ("Grosser Inselsberg", 50.852, 10.467, "patto", "posto radar e d'ascolto", 3, "B", F_BW, "radome"),
+]
+SAM = [
+    ("Reiterswiesen", 50.1842, 10.0985, "nato", "I-HAWK, A/1-1, poi A/3-52 ADA; è la batteria viva della slice", 2, "M", "dossier 08 §4.6; " + F_10, None),
+    ("Wildflecken", 50.390, 9.845, "nato", "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione", 2, "M", F_10 + "; posizione nel poligono STIMA", "hawk"),
+    ("Schweinfurt Conn", 50.056, 10.160, "nato", "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988", 3, "M", F_69, "hawk"),
+    ("Dörrnwasserlos", 49.995, 11.055, "nato", "I-HAWK, C/3-7 ADA, a nord-nord-est di Bamberga; documentata fino al 1985", 3, "B", F_69 + "; posizione: il paese", "hawk"),
+    ("Kitzingen", 49.752, 10.190, "nato", "I-HAWK, B/6-52 ADA, poi Patriot dal 1987", 3, "B", F_69 + "; posizione STIMA", "hawk"),
+    ("Giessen Annerod", 50.5756, 8.7380, "nato", "Patriot, A/4-43 ADA, ex sito HAWK; date in conflitto", 2, "M", "dossier 08 §4.6; " + F_10, None),
+    ("Hanau", 50.150, 8.960, "nato", "Patriot, 2/43 ADA; sito non trovato", 3, "B", "dossier 08 §4.6; posizione: la città", None),
+    ("Flechtdorf", 51.300, 8.850, "nato", "HAWK belga in prima linea", 3, "M", "dossier 04 §4.2", "hawk"),
+    ("18ª brigata contraerea", 50.949, 10.701, "patto", "Gotha; un'altra fonte dà battaglioni ad Arnstadt, Meiningen e Saalfeld", 2, "M", F_8G, None),
+    ("1075° reggimento contraereo", 50.980, 11.329, "patto", "Weimar", 3, "M", F_8G, None),
+    ("286° reggimento contraereo della Guardia", 51.483, 11.970, "patto", "Halle", 3, "M", F_8G, None),
+    ("915° reggimento contraereo", 50.827, 10.733, "patto", "Ohrdruf", 3, "M", F_8G, None),
+    ("901° reggimento contraereo", 51.151, 11.810, "patto", "Naumburg", 3, "M", F_8G, None),
+]
+PIANTE.update({
+    "caserma": [("blocco_caserma", -70, 50), ("blocco_caserma", 0, 50), ("blocco_caserma", 70, 50), ("blocco_caserma", -70, -50), ("blocco_caserma", 70, -50)],
+    "posto": [("torre_guardia", 0, 0), ("hangar", 40, 30)],
+    "deposito": [("serbatoio", -40, 40), ("serbatoio", 40, 40), ("serbatoio", -40, -40), ("serbatoio", 40, -40)],
+    "pershing": [("hangar", -80, 60), ("hangar", 80, 60), ("hangar", 0, -60), ("torre_guardia", 150, 120), ("torre_guardia", -150, -120)],
+    "gama": [("ricovero_gama", -120, 60), ("ricovero_gama", 0, 60), ("ricovero_gama", 120, 60), ("ricovero_gama", -120, -60), ("ricovero_gama", 0, -60), ("ricovero_gama", 120, -60),
+             ("torre_guardia", 220, 150), ("torre_guardia", -220, -150)],
+    "radome": [("radome", -25, 0), ("radome", 25, 0), ("blocco_caserma", 0, -40)],
+    "hawk": [("an_mpq50_par", 0, 0), ("an_mpq55_cwar", 30, 20), ("an_mpq57_hpi", -60, 60), ("an_mpq57_hpi", 60, -60),
+             ("m192_lanciatore", -120, 80), ("m192_lanciatore", -140, 0), ("m192_lanciatore", -120, -80), ("m192_lanciatore", 120, 80), ("m192_lanciatore", 140, 0), ("m192_lanciatore", 120, -80)],
+})

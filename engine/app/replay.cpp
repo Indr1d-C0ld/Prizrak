@@ -18,7 +18,7 @@ constexpr std::size_t TESTO_MASSIMO = 64;
 constexpr std::uint64_t PUNTI_MASSIMI = 64;
 
 // i bit di un passo sul nastro: i tasti e quali parti seguono
-enum Bit : std::uint32_t {
+enum Bit : std::uint64_t {
     B_STRETTO = 1u << 0, B_LARGO = 1u << 1, B_CICLO = 1u << 2, B_ASSERVIRE = 1u << 3, B_TORRETTA = 1u << 4, B_BAIE = 1u << 5,
     B_LASER = 1u << 6, B_SGANCIO = 1u << 7, B_FINE = 1u << 8, B_MFD_ATTIVO = 1u << 9, B_INGRANDISCI = 1u << 10,
     B_INDIETRO = 1u << 11, B_POST = 1u << 12, B_ORIZZONTE = 1u << 13, B_QUOTA = 1u << 14, B_CLOCHE_AN = 1u << 15,
@@ -26,7 +26,8 @@ enum Bit : std::uint32_t {
     B_DIREZIONI = 1u << 18, B_BRANDEGGIO = 1u << 19, B_CLOCHE_X = 1u << 20, B_CLOCHE_Y = 1u << 21, B_PEDALIERA = 1u << 22,
     B_MANETTA = 1u << 23, B_CLIC = 1u << 24, B_TASTO = 1u << 25, B_VISTA = 1u << 26, B_PUNTA = 1u << 27,
     B_CIRCUITO = 1u << 28, B_TOGLI = 1u << 29, B_STATO = 1u << 30, B_CARTA = 1u << 31,
-    B_TUTTI = 0xFFFFFFFFu
+    B_AGGANCIO = 1ull << 32,
+    B_TUTTI = 0x1FFFFFFFFull
 };
 
 struct Scrittura {
@@ -110,8 +111,8 @@ bool nome_valido(const std::string& s) {
 void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     const auto& v = c.volo;
     const ComandoBrandeggio fin = c.brandeggio_finale.value_or(ComandoBrandeggio{});
-    std::uint32_t f = 0;
-    const auto se = [&f](bool cond, std::uint32_t bit) { if (cond) f |= bit; };
+    std::uint64_t f = 0;
+    const auto se = [&f](bool cond, std::uint64_t bit) { if (cond) f |= bit; };
     se(c.campo_stretto, B_STRETTO), se(c.campo_largo, B_LARGO), se(c.campo_ciclo, B_CICLO), se(c.asservire, B_ASSERVIRE);
     se(c.torretta, B_TORRETTA), se(c.baie, B_BAIE), se(c.laser, B_LASER), se(c.sgancio, B_SGANCIO), se(c.fine_missione, B_FINE);
     se(c.mfd_attivo, B_MFD_ATTIVO), se(c.ingrandisci, B_INGRANDISCI), se(c.indietro, B_INDIETRO);
@@ -123,6 +124,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(c.clic.tipo != ClicSchermo::Tipo::nessuno, B_CLIC), se(c.mfd_tasto >= 0, B_TASTO), se(!c.vista.empty(), B_VISTA);
     se(c.punta.has_value(), B_PUNTA);
     se(c.circuito, B_CIRCUITO), se(c.togli_punto, B_TOGLI), se(c.pagina_stato, B_STATO), se(c.carta_dx != 0 || c.carta_dy != 0, B_CARTA);
+    se(c.aggancio, B_AGGANCIO);
     w.varint(f);
     if (f & B_DIREZIONI)
         w.u8(static_cast<std::uint8_t>((v.dir_x + 1) | ((v.dir_y + 1) << 2) | ((v.pedale + 1) << 4) | ((v.manetta_dir + 1) << 6)));
@@ -162,6 +164,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.torretta = f & B_TORRETTA, c.baie = f & B_BAIE, c.laser = f & B_LASER, c.sgancio = f & B_SGANCIO, c.fine_missione = f & B_FINE;
     c.mfd_attivo = f & B_MFD_ATTIVO, c.ingrandisci = f & B_INGRANDISCI, c.indietro = f & B_INDIETRO;
     c.circuito = f & B_CIRCUITO, c.togli_punto = f & B_TOGLI, c.pagina_stato = f & B_STATO;
+    c.aggancio = f & B_AGGANCIO;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
     if (f & B_DIREZIONI) {

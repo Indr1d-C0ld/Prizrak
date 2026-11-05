@@ -478,6 +478,7 @@ dal 1981, con i MiG-25BM antiradar dal 1989 **[M]**. Le date dei caccia prima de
 
 ### 3.4 Nota: gli alleati esclusi
 
+- **Aggiornamento del committente** (5/11/2026): il lato amico nel teatro centrale comprende anche le forze della RDT. Per gli altri alleati vale quanto segue.
 - **Decisione del committente** (30/10/2026): in gioco ci sono **solo forze sovietiche**. Niente schede per le forze
   armate di RDT, Polonia, Cecoslovacchia, Bulgaria, Ungheria e Romania.
 - **Perché pesa** (fatto storico, da tenere a mente): in Europa centrale gran parte della **difesa aerea fissa** era

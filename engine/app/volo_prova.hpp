@@ -206,6 +206,13 @@ public:
     double velocita_suolo() const { return suolo_v_; }
     void turbolenza(double w20);                                // il vento a 6 m della missione, m/s
     void comando_suolo();
+    void comando_aggancio();
+    // lo spostamento delle carte CART e PIAN: col destro tenuto, o coi tasti dell'MFD
+    bool carta_in_spostamento() const { return carta_sposta_; }
+    const std::array<double, 2>& carta_spostata() const { return carta_off_; }
+    bool piano_spostato() const { return piano_mosso_; }
+    void sposta_carta(int verso_x, int verso_y);
+    void centra_carta();
     // il percorso che il SAU sta volando, chiuso: il giro dell'ippodromo o il cerchio; vuoto negli altri modi. Le carte lo disegnano a tratti, col punto a rombo
     std::vector<std::array<double, 2>> tracciato_sau() const;
     void disegna_tracciato_sau(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const;
@@ -459,6 +466,8 @@ private:
     static constexpr int SAGOMA_W = 56, SAGOMA_H = 84;
     std::vector<std::uint8_t> sagoma_;
     Ippodromo ippodromo_;
+    bool carta_sposta_ = false, piano_mosso_ = false;
+    std::array<double, 2> carta_off_{0.0, 0.0};
     bool suolo_attivo_ = false, suolo_dura_ = false, suolo_cabrata_ = false, suolo_automatico_prima_ = false;
     double suolo_h_ = SUOLO_AUTO_MIN_M, suolo_gamma_ = 0.0, suolo_v_ = 0.0, suolo_manetta_ = 0.0, suolo_analogica_ = -1.0;
     double carta_km_ = 40.0;             // scala della pagina CART, lato in km

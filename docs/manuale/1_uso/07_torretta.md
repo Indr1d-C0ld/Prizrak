@@ -64,12 +64,12 @@ Conseguenze pratiche:
 | Autopilota d'attacco | `Ctrl+A` | — | tasto 2 |
 
 *Nel gioco oggi (nodo 5):* `T` torretta, tastierino e mouse per la linea di mira, `Z` e `+`/`−` del tastierino per il
-campo, `A` per riportarla a riposo (appena uscita guarda avanti e 20° in basso rispetto alla fusoliera, finché non la si comanda: al primo
-comando si stabilizza sul terreno come sotto. È una scelta di gioco, non un dato dell'apparato. Da 200 m quel punto è a 550 m, poco più di 2 s di volo: per cercare lontano va
+campo, `A` per riportarla a riposo (appena uscita guarda avanti e 20° in basso rispetto alla fusoliera, finché non la si comanda: poi resta dove la
+mettete. È una scelta di gioco, non un dato dell'apparato. Da 200 m quel punto è a 550 m, poco più di 2 s di volo: per cercare lontano va
 alzata, poco più di 1 s al massimo del servo. Con le baie aperte è coperta. In circuitazione non tiene il punto: capitolo 3 §3.4.1); il **laser** è un designatore che si accende e si spegne con `L` o con l'`Invio` del
 tastierino (telemetro e `Maiusc+L` non ci sono ancora), col ciclo di 40 s accesi e 60 s di raffreddamento descritto al
-capitolo 9. Lasciato il comando, la torretta resta stabilizzata sul punto del terreno anche quando, sorvolato il
-bersaglio, deve guardare dietro (elevazione oltre −90°). Il prisma ruota attorno all'asse trasversale
+capitolo 9. **Libera o agganciata.** Lasciato il comando, la torretta resta **ferma dove l'avete messa**, rispetto all'aereo: la pagina TV scrive LIBERA. Con **`F4`**, il `5` del tastierino, il tasto **INS** della pagina TV o A sul gamepad si **aggancia** al punto del terreno che sta guardando, e scrive STAB: ci resta anche quando, sorvolato il
+bersaglio, deve guardare dietro (elevazione oltre −90°). Un altro tocco, o un comando di brandeggio, la sgancia, e resta ferma lì. Senza aggancio non ci sono né obiettivo sull'HUD né consenso allo sgancio, e il laser illumina dove la linea di mira cade. È un aggancio al terreno: i bersagli non si riconoscono ancora. Il prisma ruota attorno all'asse trasversale
 dell'aereo (l'elevazione, da avanti a sotto a dietro) e devia di lato dentro quel piano (l'azimut, ±35°): così vede
 ±35° di lato anche proprio sotto l'aereo. Se il punto scelto esce da questi limiti, la torretta si ferma dov'è e lo riprende quando rientra. In volo il brandeggio va al più a 15°/s: passando sopra il bersaglio a
 bassa quota la linea di mira gira più in fretta e la torretta resta indietro (capitolo 9 §9.5.1).
@@ -113,7 +113,7 @@ Un tastierino USB a sinistra della tastiera vi dà tutta la torretta con una man
 | Tasto | Funzione |
 |---|---|
 | `8` `2` `4` `6` e diagonali `7` `9` `1` `3` | muovere la linea di mira |
-| `5` | aggancio: area, poi punto; due tocchi: sgancia |
+| `5` | aggancio al punto; un altro tocco: sgancia (area e punto come fasi distinte non ci sono ancora) |
 | `+` / `−` | campo più stretto / più largo |
 | `Invio` del tastierino | laser: tocco telemetro, tenuto designa (l'`Invio` della tastiera resta l'aggancio) |
 | `0` tenuto | lento |

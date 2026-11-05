@@ -1,0 +1,35 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 6 facce, 8 vertici
+nome = "Ricovero GLCM"
+categoria = "struttura"
+fonti = [
+    "dossier 15 §4.2: sei ricoveri rinforzati [M]",
+    "forma e proporzioni STIMA da foto d'epoca [B]",
+]
+dimensioni_m = [60.0, 26.0, 8.0]
+
+[materiali]
+calcestruzzo_scuro = ["grigio chiaro", 7]
+
+[geometria]
+vertici = [
+    [-30.0, 13.0, 0.0],
+    [-30.0, -13.0, 0.0],
+    [-30.0, -13.0, 8.0],
+    [-30.0, 13.0, 8.0],
+    [30.0, -13.0, 0.0],
+    [30.0, -13.0, 8.0],
+    [30.0, 13.0, 0.0],
+    [30.0, 13.0, 8.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+]
+materiali_facce = [
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro",
+]

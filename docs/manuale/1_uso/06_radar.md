@@ -142,7 +142,7 @@ clic mette o sposta un punto di rotta (capitolo 12, §12.3.1), alla scala e nel 
 
 Sulla carta trovate:
 - i boschi, l'acqua, i paesi e le curve di livello;
-- le **città** (un quadratino), gli **aeroporti** (una pista nella sua direzione, in rosso se del Patto) e le **centrali** (una ciminiera, in rosso se del Patto), col nome secondo la scala: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni, soprattutto a est, sono da verificare, e il catalogo lo dice voce per voce;
+- le **città** (un quadratino), gli **aeroporti** (una pista nella sua direzione), le **centrali** (una ciminiera), le **basi e i reparti** (una bandierina), i **radar e i posti d'ascolto** (un'antenna) e i **SAM** (una freccia), in rosso se del Patto, col nome secondo la scala. Sono ciò che l'intelligence sa: di molti reparti si conosce solo la città. I radar e i SAM segnati **non vedono e non sparano ancora**, salvo la batteria di Reiterswiesen e il radar della Wasserkuppe della slice. I nomi: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni, soprattutto a est, sono da verificare, e il catalogo lo dice voce per voce;
 - i radar, col nome; il quadratino diventa rosso quando quel radar ha la vostra traccia;
 - per ogni radar, un cerchio tratteggiato con la distanza a cui vi scoprirebbe con probabilità 0,5 nell'aspetto che
   gli mostrate **adesso**, senza contare il terreno. Virate e lo vedete cambiare;

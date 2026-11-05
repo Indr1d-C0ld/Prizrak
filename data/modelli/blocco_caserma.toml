@@ -1,0 +1,47 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 12 facce, 12 vertici
+nome = "Blocco di caserma"
+categoria = "struttura"
+fonti = [
+    "dossier 15 §14: 3–4 piani [M]",
+    "forma e proporzioni STIMA da foto d'epoca [B]",
+]
+dimensioni_m = [60.0, 14.0, 15.0]
+
+[materiali]
+edificio = ["grigio chiaro", 8]
+tetto = ["grigio scuro", 6]
+
+[geometria]
+vertici = [
+    [-30.0, 7.0, 0.0],
+    [-30.0, -7.0, 0.0],
+    [-30.0, -7.0, 13.0],
+    [-30.0, 7.0, 13.0],
+    [30.0, -7.0, 0.0],
+    [30.0, -7.0, 13.0],
+    [30.0, 7.0, 0.0],
+    [30.0, 7.0, 13.0],
+    [-30.0, 7.0, 15.0],
+    [-30.0, -7.0, 15.0],
+    [30.0, -7.0, 15.0],
+    [30.0, 7.0, 15.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [7, 3, 2, 5],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 3, 2, 9],
+    [9, 2, 5, 10],
+    [5, 2, 3, 7],
+    [11, 8, 9, 10],
+    [11, 7, 3, 8],
+    [10, 5, 7, 11],
+]
+materiali_facce = [
+    "edificio", "edificio", "edificio", "edificio", "edificio", "edificio", "tetto", "tetto",
+    "tetto", "tetto", "tetto", "tetto",
+]

@@ -4,7 +4,7 @@ nome = "Tratto di pista, 300 × 45 m"
 categoria = "struttura"
 fonti = [
     "larghezza 45 m: dossier 15 §3.1 [M]",
-    "a tratti per seguire il terreno",
+    "lunghezza del tratto: STIMA, per seguire il terreno",
 ]
 dimensioni_m = [300.0, 45.0, 1.0]
 

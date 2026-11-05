@@ -96,12 +96,26 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         if (tasto == SAU && pagina_[0] == SAU) comando_suolo();                    // di nuovo SAU, che qui si chiama SUO: l'inseguimento del terreno
         if (tasto <= SAU) {
             pagina_[0] = tasto;
+            carta_sposta_ = false;
+            return;
+        }
+        // spostando la carta i tasti in basso sono le quattro direzioni
+        if (carta_sposta_) {
+            if (tasto == 5) sposta_carta(-1, 0);
+            if (tasto == 6) sposta_carta(1, 0);
+            if (tasto == 7) sposta_carta(0, 1);
+            if (tasto == 8) sposta_carta(0, -1);
+            if (tasto == 9) carta_sposta_ = false;
             return;
         }
         const bool circ = cerchio_o_ippodromo();
         switch (pagina_[0]) {
             case CART:
                 if (tasto == 5) carta_minacce_ = !carta_minacce_;
+                if (tasto == 6) {
+                    if (carta_off_[0] != 0.0 || carta_off_[1] != 0.0) centra_carta();
+                    else carta_sposta_ = true;
+                }
                 if (tasto == 7) carta_km_ = std::max(carta_km_ / 2.0, 10.0);
                 if (tasto == 8) carta_km_ = std::min(carta_km_ * 2.0, 80.0);
                 if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
@@ -110,7 +124,12 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                 if (tasto == 5) zoom_carta_piano(1);
                 if (tasto == 6) zoom_carta_piano(-1);
                 if (tasto == 7) scegli_prossimo_selezionabile();
-                if (tasto == 8) togli_scelto();
+                if (tasto == 8) {
+                    // TOG se c'è un punto scelto; altrimenti sposta la carta, o la riporta al centro
+                    if (selezionato_ >= 0) togli_scelto();
+                    else if (piano_mosso_) centra_carta();
+                    else carta_sposta_ = true;
+                }
                 if (tasto == 9) diretto_al_selezionato();
                 break;
             case SAU:
@@ -156,6 +175,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         case TV:
             if (tasto == 1) c.campo_ciclo = true;
             if (tasto == 2) c.asservire = true;
+            if (tasto == 7) c.aggancio = true;
             if (tasto == 3) c.laser = true;
             if (tasto == 4) pagina_[1] = ARMA;
             if (tasto == 5) pagina_[1] = REG;
@@ -341,9 +361,10 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                                           "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI", pagina_[0] == SAU ? "RELYEF, CHE EMETTE: SEGUE IL SUOLO, O IL DIRETTORE A SAU SPENTO; GIRA FRA MORBIDA, DURA, SPENTO" : "AUTOPILOTA SAU: ROTTA, CERCHIO, QUOTA"};
         const bool circ = cerchio_o_ippodromo();
         if (tasto >= 0 && tasto < 5) cosa = PAGINE_S[tasto];
+        else if (carta_sposta_) cosa = tasto == 9 ? "FINE DELLO SPOSTAMENTO: LA CARTA RESTA DOV'È" : "SPOSTA LA CARTA DI UN QUARTO";
         else if (pagina_[0] == CART) {
             if (tasto == 5) cosa = "MOSTRA O NASCONDE LE PORTATE DEI RADAR";
-            else if (tasto == 6) futuro("L'ORA SULLA CARTA");
+            else if (tasto == 6) cosa = carta_off_[0] != 0.0 || carta_off_[1] != 0.0 ? "RIPORTA LA CARTA SULL'AEREO" : "I TASTI SPOSTANO LA CARTA; COL DESTRO TENUTO SI TRASCINA";
             else if (tasto == 7) cosa = "AVVICINA LA CARTA, FINO A 10 KM DI LATO";
             else if (tasto == 8) cosa = "ALLONTANA LA CARTA, FINO A 80 KM DI LATO";
             else if (tasto == 9) cosa = "LA PAGINA SUCCESSIVA";
@@ -351,11 +372,11 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
             if (tasto == 5) cosa = "AVVICINA LA CARTA; COL DESTRO TENUTO SI TRASCINA";
             else if (tasto == 6) cosa = "ALLONTANA LA CARTA, FINO A TUTTO IL TRAGITTO";
             else if (tasto == 7) cosa = "SCEGLIE IL PUNTO SUCCESSIVO DELLA ROTTA";
-            else if (tasto == 8) cosa = "TOGLIE IL PUNTO SCELTO; B E L'USCITA RESTANO";
+            else if (tasto == 8) cosa = selezionato_ >= 0 ? "TOGLIE IL PUNTO SCELTO; B E L'USCITA RESTANO" : piano_mosso_ ? "RIPORTA LA CARTA SUL TRAGITTO" : "I TASTI SPOSTANO LA CARTA; COL DESTRO TENUTO SI TRASCINA";
             else if (tasto == 9) cosa = "VOLA DIRETTI AL PUNTO SCELTO";
         } else if (pagina_[0] == SAU) {
             if (tasto == 5) cosa = "SEGUE I PUNTI DEL PIANO ALLA QUOTA IMPOSTATA; IL TERRENO LO GUARDA SOLO COL RELYEF";
-            else if (tasto == 6) cosa = "CERCHIO ATTORNO AL PUNTO CHE LA TORRETTA GUARDA, O AL PUNTO DI ROTTA; POI IPPODROMO; POI SPENTO";
+            else if (tasto == 6) cosa = "CERCHIO ATTORNO AL PUNTO DOVE LA TORRETTA È AGGANCIATA, O AL PUNTO DI ROTTA; POI IPPODROMO; POI SPENTO";
             else if (tasto == 7 && circ) cosa = ippodromo_.attivo ? "SCEGLIE CHE COSA REGOLANO + E −: RAGGIO, QUOTA, VERSO O LUNGHEZZA" : "SCEGLIE CHE COSA REGOLANO + E −: RAGGIO, QUOTA O VERSO";
             else if (tasto == 7) cosa = "TIENE LA QUOTA DI ADESSO, ALI LIVELLATE";
             else if (tasto == 8 && circ && cerchio_regola_ == CERCHIO_RAGGIO) cosa = "RAGGIO: 500 M IN PIÙ, FINO A 20 KM";
@@ -473,9 +494,17 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
         for (int i = 0; i < 5; ++i) e[static_cast<std::size_t>(i)] = {SU[i], i == pagina_[0] ? 2 : 1, ""};
         const ModoSau modo = aereo_.modo_sau();
         const bool circ = cerchio_o_ippodromo();
+        if (carta_sposta_ && (pagina_[0] == CART || pagina_[0] == PIAN)) {
+            e[5] = {"OVE", 1, "OVEST"};
+            e[6] = {"EST", 1, ""};
+            e[7] = {"NOR", 1, "NORD"};
+            e[8] = {"SUD", 1, ""};
+            e[9] = {"FIN", 2, "FINE"};
+            return e;
+        }
         if (pagina_[0] == CART) {
             e[5] = {"MIN", carta_minacce_ ? 2 : 1, ""};
-            e[6] = {"ORA", 0, ""};
+            e[6] = carta_off_[0] != 0.0 || carta_off_[1] != 0.0 ? EtichettaMfd{"CEN", 2, "CENTRA"} : EtichettaMfd{"SPO", 1, "SPOSTA"};
             e[7] = {"+", carta_km_ > 10.0 ? 1 : 0, ""};
             e[8] = {"−", carta_km_ < 80.0 ? 1 : 0, ""};
         } else if (pagina_[0] == PIAN) {
@@ -483,7 +512,8 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[5] = {"+", piano_zoom_ < PIANO_ZOOM_MAX ? 1 : 0, ""};
             e[6] = {"−", piano_zoom_ > 0 ? 1 : 0, ""};
             e[7] = {"SEL", selezionato_ >= 0 ? 2 : 1, "SCEGLI"};
-            e[8] = {"TOG", selezionato_ >= 0 && punto_modificabile(selezionato_) ? 1 : 0, "TOGLI"};
+            if (selezionato_ >= 0) e[8] = {"TOG", punto_modificabile(selezionato_) ? 1 : 0, "TOGLI"};
+            else e[8] = piano_mosso_ ? EtichettaMfd{"CEN", 2, "CENTRA"} : EtichettaMfd{"SPO", 1, "SPOSTA"};
             e[9] = {"DIR", selezionato_ >= 0 ? 1 : 0, "DIRETTO"};
             return e;
         } else if (pagina_[0] == SAU) {
@@ -555,7 +585,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[4] = {"ARMI", 1, ""};
             e[5] = {"REG", 1, ""};
             e[6] = {"CON", 0, "CONTR"};
-            e[7] = {"INS", 0, ""};
+            e[7] = {"INS", punto_ ? 2 : 1, "INSEGUIMENTO"};
             e[8] = {"STAT", sistemi_.attenzione(aereo_) ? 2 : 1, "STATO"};
             break;
     }

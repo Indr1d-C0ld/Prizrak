@@ -68,7 +68,7 @@ l'altezza sul suolo, l'inclinazione, e dove state andando. Premere il modo acces
 | **Q+**, **Q-** | La quota impostata, a multipli di 100 m; ci va in salita o in discesa morbida. Passando fra rotta, cerchio e quota, la quota impostata resta |
 | **RAG**, **QUO**, **VER**, **LUN** | In cerchio e in ippodromo, al posto di QUO: sceglie che cosa regolano i due tasti accanto. **RAG**, il raggio (**R+**, **R-**, 500 m per volta), è quello di partenza. **QUO**, la quota di stazionamento (**Q+**, **Q-**, 100 m per volta): l'aereo ci va continuando a girare. **VER**, il verso (**ORA** orario, **ANT** antiorario). **LUN**, solo in ippodromo, la lunghezza delle gambe (**L+**, **L-**, 1 km per volta) |
 
-**La circuitazione.** Il punto è quello che la torretta sta guardando, se è fuori e stabilizzata sul terreno; altrimenti il punto di rotta scelto sulla pagina PIAN, altrimenti il prossimo. Il raggio è la
+**La circuitazione.** Il punto è quello a cui la torretta è agganciata, se è fuori (capitolo 7, §7.3); altrimenti il punto di rotta scelto sulla pagina PIAN, altrimenti il prossimo. Il raggio è la
 distanza di adesso, fra 1 e 20 km, e cambia di 500 m. Il verso è quello in cui state già andando. L'inclinazione viene dal raggio e dalla velocità, al massimo 55°: un raggio più stretto di quanto si può volare a quella velocità non si
 raggiunge, e l'autopilota vola il cerchio più stretto possibile. A 850 km/h sono poco meno di 5 km.
 
@@ -158,7 +158,7 @@ Ha due modi, scritti in alto a sinistra, che decide il sistema d'arma: **NAV**, 
 | **D 4,33** | distanza dall'obiettivo in km, in linea d'aria |
 | **T 00:52** | tempo per sorvolarlo a questa velocità; **--:--** se non vi state avvicinando |
 | **A+12 E−35** | azimut ed elevazione della torretta. I limiti sono ±35° e 0…−160°: da qui si vede quanto manca a perderlo |
-| **STAB** | stabilizzata sul punto. **AREA**: non è su nessun punto. **LIMITE**: è arrivata al limite e non lo tiene più. **MASCHERATA**: le baie aperte coprono la linea di mira. Gli ultimi due spengono la macchia dove serve, e vale la pena accorgersene senza guardare giù |
+| **STAB** | agganciata al punto. **LIBERA**: ferma dove l'avete messa, senza punto. **LIMITE**: è arrivata al limite e non lo tiene più. **MASCHERATA**: le baie aperte coprono la linea di mira. Gli ultimi due spengono la macchia dove serve, e vale la pena accorgersene senza guardare giù |
 
 Le unità sono quelle sovietiche: km/h e metri. L'incidenza non è più sull'HUD: la mostrano i limitatori (ANGOLO
 CRITICO) e, più avanti, la pagina di volo.

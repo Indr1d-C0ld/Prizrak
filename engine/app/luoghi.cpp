@@ -61,7 +61,8 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         l.conf = (*s)["conf"].value_or(std::string{});
         l.fonte = (*s)["fonte"].value_or(std::string{});
         const std::string tipo = (*s)["tipo"].value_or(std::string{});
-        l.tipo = tipo == "aeroporto" ? Luogo::Tipo::aeroporto : tipo == "centrale" ? Luogo::Tipo::centrale : Luogo::Tipo::citta;
+        l.tipo = tipo == "aeroporto" ? Luogo::Tipo::aeroporto : tipo == "centrale" ? Luogo::Tipo::centrale : tipo == "base" ? Luogo::Tipo::base
+                 : tipo == "radar" ? Luogo::Tipo::radar : tipo == "sam" ? Luogo::Tipo::sam : Luogo::Tipo::citta;
         l.rango = (*s)["rango"].value_or(3);
         l.lat = (*s)["lat"].value_or(0.0);
         l.lon = (*s)["lon"].value_or(0.0);
@@ -71,8 +72,8 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         l.mw = (*s)["mw"].value_or(0);
         l.in_rete = (*s)["in_rete"].value_or(0);
         l.chiusa = (*s)["chiusa"].value_or(0);
-        if (l.tipo == Luogo::Tipo::centrale) {
-            const std::string pianta = (*s)["pianta"].value_or(std::string{});
+        // la pianta c'è solo se si sa dove sta il sito; di un reparto noto solo per la sua città non si mette niente nel mondo
+        if (const std::string pianta = (*s)["pianta"].value_or(std::string{}); !pianta.empty()) {
             const auto* el = t["piante"][pianta]["elementi"].as_array();
             if (!el) throw std::runtime_error(percorso + ": pianta sconosciuta per " + l.nome + ": " + pianta);
             for (const auto& e : *el) {
@@ -107,6 +108,39 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         d.luoghi_.push_back(std::move(l));
     }
     return out;
+}
+
+void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore) {
+    switch (l.tipo) {
+        case Luogo::Tipo::citta:
+            t.cornice(px - 1, py - 1, 3, 3, colore);
+            break;
+        case Luogo::Tipo::aeroporto: {
+            const double pr = (l.pista_m > 0.0 ? l.pista_prua : 90.0) * G;
+            const int dx = static_cast<int>(std::lround(std::sin(pr) * 5.0)), dy = static_cast<int>(std::lround(std::cos(pr) * 5.0));
+            t.linea(px - dx, py + dy, px + dx, py - dy, colore);
+            t.linea(px - dy / 2, py - dx / 2, px + dy / 2, py + dx / 2, colore);
+            break;
+        }
+        case Luogo::Tipo::centrale:
+            t.linea_verticale(px, py - 6, py, colore);
+            t.linea_orizzontale(px - 2, px + 2, py, colore);
+            break;
+        case Luogo::Tipo::base:
+            t.linea_verticale(px, py - 6, py, colore);
+            t.rettangolo_pieno(px, py - 6, 4, 3, colore);
+            break;
+        case Luogo::Tipo::radar:
+            t.linea(px - 3, py - 4, px, py - 1, colore);
+            t.linea(px + 3, py - 4, px, py - 1, colore);
+            t.linea_verticale(px, py - 1, py + 2, colore);
+            break;
+        case Luogo::Tipo::sam:
+            t.linea_verticale(px, py - 5, py + 2, colore);
+            t.linea(px - 2, py - 3, px, py - 5, colore);
+            t.linea(px + 2, py - 3, px, py - 5, colore);
+            break;
+    }
 }
 
 const Ostacolo* Luoghi::urta(double x, double y, double z) const {

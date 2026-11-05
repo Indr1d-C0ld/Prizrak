@@ -6,14 +6,35 @@ elementi = [{ modello = "torre_ventilata_80", x = -280, y = 230 }, { modello = "
 [piante.carbone]
 elementi = [{ modello = "ciminiera_200", x = 0, y = 0 }, { modello = "sala_macchine", x = 100, y = 0 }]
 
+[piante.caserma]
+elementi = [{ modello = "blocco_caserma", x = -70, y = 50 }, { modello = "blocco_caserma", x = 0, y = 50 }, { modello = "blocco_caserma", x = 70, y = 50 }, { modello = "blocco_caserma", x = -70, y = -50 }, { modello = "blocco_caserma", x = 70, y = -50 }]
+
+[piante.deposito]
+elementi = [{ modello = "serbatoio", x = -40, y = 40 }, { modello = "serbatoio", x = 40, y = 40 }, { modello = "serbatoio", x = -40, y = -40 }, { modello = "serbatoio", x = 40, y = -40 }]
+
+[piante.gama]
+elementi = [{ modello = "ricovero_gama", x = -120, y = 60 }, { modello = "ricovero_gama", x = 0, y = 60 }, { modello = "ricovero_gama", x = 120, y = 60 }, { modello = "ricovero_gama", x = -120, y = -60 }, { modello = "ricovero_gama", x = 0, y = -60 }, { modello = "ricovero_gama", x = 120, y = -60 }, { modello = "torre_guardia", x = 220, y = 150 }, { modello = "torre_guardia", x = -220, y = -150 }]
+
 [piante.grafenrheinfeld]
 elementi = [{ modello = "torre_iperbolica_143", x = -280, y = 120 }, { modello = "torre_iperbolica_143", x = -280, y = -120 }, { modello = "reattore", x = 60, y = 0 }, { modello = "sala_macchine", x = 180, y = 0 }]
+
+[piante.hawk]
+elementi = [{ modello = "an_mpq50_par", x = 0, y = 0 }, { modello = "an_mpq55_cwar", x = 30, y = 20 }, { modello = "an_mpq57_hpi", x = -60, y = 60 }, { modello = "an_mpq57_hpi", x = 60, y = -60 }, { modello = "m192_lanciatore", x = -120, y = 80 }, { modello = "m192_lanciatore", x = -140, y = 0 }, { modello = "m192_lanciatore", x = -120, y = -80 }, { modello = "m192_lanciatore", x = 120, y = 80 }, { modello = "m192_lanciatore", x = 140, y = 0 }, { modello = "m192_lanciatore", x = 120, y = -80 }]
 
 [piante.lignite]
 elementi = [{ modello = "ciminiera_200", x = 0, y = 0 }, { modello = "ciminiera_100", x = 40, y = 60 }, { modello = "sala_macchine", x = 100, y = 0 }, { modello = "sala_macchine", x = 100, y = 70 }]
 
 [piante.nucleare_fiume]
 elementi = [{ modello = "reattore", x = 0, y = 0 }, { modello = "sala_macchine", x = 120, y = 0 }]
+
+[piante.pershing]
+elementi = [{ modello = "hangar", x = -80, y = 60 }, { modello = "hangar", x = 80, y = 60 }, { modello = "hangar", x = 0, y = -60 }, { modello = "torre_guardia", x = 150, y = 120 }, { modello = "torre_guardia", x = -150, y = -120 }]
+
+[piante.posto]
+elementi = [{ modello = "torre_guardia", x = 0, y = 0 }, { modello = "hangar", x = 40, y = 30 }]
+
+[piante.radome]
+elementi = [{ modello = "radome", x = -25, y = 0 }, { modello = "radome", x = 25, y = 0 }, { modello = "blocco_caserma", x = 0, y = -40 }]
 
 [piante.staudinger]
 elementi = [{ modello = "ciminiera_250", x = 0, y = 0 }, { modello = "torre_iperbolica_128", x = -250, y = 40 }, { modello = "sala_macchine", x = 110, y = 0 }, { modello = "sala_macchine", x = 110, y = 90 }]
@@ -2276,3 +2297,690 @@ fonte = "de.wikipedia, Liste stillgelegter Kraftwerke in Deutschland [M]; posizi
 pianta = "carbone"
 mw = 103
 chiusa = 1999
+
+[[luogo]]
+nome = "Comando del V Corpo"
+tipo = "base"
+lat = 50.123
+lon = 8.668
+rango = 2
+fazione = "nato"
+uso = "Abrams Building, Francoforte; posizione esatta non trovata (dossier 08)"
+conf = "M"
+fonte = "dossier 08; en.wikipedia, V Corps (United States): reparto e città [M]"
+
+[[luogo]]
+nome = "3ª divisione corazzata"
+tipo = "base"
+lat = 50.1659
+lon = 8.6839
+rango = 2
+fazione = "nato"
+uso = "Drake Kaserne, Francoforte"
+conf = "M"
+fonte = "dossier 08 §4"
+pianta = "caserma"
+
+[[luogo]]
+nome = "8ª divisione di fanteria"
+tipo = "base"
+lat = 49.845
+lon = 7.867
+rango = 3
+fazione = "nato"
+uso = "Bad Kreuznach"
+conf = "M"
+fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+
+[[luogo]]
+nome = "11° reggimento di cavalleria corazzata"
+tipo = "base"
+lat = 50.558
+lon = 9.676
+rango = 2
+fazione = "nato"
+uso = "Downs Barracks, Fulda; coordinate non trovate (dossier 08 §4.5)"
+conf = "M"
+fonte = "dossier 08 §4.5"
+
+[[luogo]]
+nome = "3° squadrone, 11° ACR"
+tipo = "base"
+lat = 50.8681
+lon = 9.7068
+rango = 3
+fazione = "nato"
+uso = "McPheeters Barracks, Bad Hersfeld; coordinate non trovate"
+conf = "M"
+fonte = "dossier 08 §4.5"
+
+[[luogo]]
+nome = "2° squadrone, 11° ACR"
+tipo = "base"
+lat = 50.1999
+lon = 10.0767
+rango = 3
+fazione = "nato"
+uso = "Daley Barracks, Bad Kissingen; coordinate non trovate"
+conf = "M"
+fonte = "dossier 08 §4.5"
+
+[[luogo]]
+nome = "Point Alpha"
+tipo = "base"
+lat = 50.7237
+lon = 9.9323
+rango = 2
+fazione = "nato"
+uso = "posto d'osservazione USA sul Rasdorfer Berg"
+conf = "A"
+fonte = "dossier 08 §4.5"
+pianta = "posto"
+
+[[luogo]]
+nome = "Deposito di Eichhof"
+tipo = "base"
+lat = 50.8556
+lon = 9.7233
+rango = 3
+fazione = "nato"
+uso = "carburante, classe III"
+conf = "M"
+fonte = "dossier 08 §4.5"
+pianta = "deposito"
+
+[[luogo]]
+nome = "Poligono di Wildflecken"
+tipo = "base"
+lat = 50.383
+lon = 9.835
+rango = 2
+fazione = "nato"
+uso = "poligono e caserme"
+conf = "A"
+fonte = "dossier 08 §4.5"
+pianta = "caserma"
+
+[[luogo]]
+nome = "Scuola di fanteria di Hammelburg"
+tipo = "base"
+lat = 50.1152
+lon = 9.8904
+rango = 3
+fazione = "nato"
+uso = "esercito tedesco; posizione: la città"
+conf = "M"
+fonte = "dossier 08 §4.3"
+
+[[luogo]]
+nome = "2° reggimento di cavalleria corazzata"
+tipo = "base"
+lat = 49.452
+lon = 11.077
+rango = 3
+fazione = "nato"
+uso = "Norimberga"
+conf = "M"
+fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+
+[[luogo]]
+nome = "1ª divisione corazzata"
+tipo = "base"
+lat = 49.3
+lon = 10.572
+rango = 2
+fazione = "nato"
+uso = "Ansbach"
+conf = "M"
+fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+
+[[luogo]]
+nome = "3ª divisione di fanteria"
+tipo = "base"
+lat = 49.794
+lon = 9.929
+rango = 2
+fazione = "nato"
+uso = "Würzburg"
+conf = "M"
+fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+
+[[luogo]]
+nome = "72ª brigata d'artiglieria"
+tipo = "base"
+lat = 49.76
+lon = 9.517
+rango = 3
+fazione = "nato"
+uso = "Wertheim"
+conf = "M"
+fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+
+[[luogo]]
+nome = "210ª brigata d'artiglieria"
+tipo = "base"
+lat = 49.57
+lon = 10.885
+rango = 3
+fazione = "nato"
+uso = "Herzogenaurach"
+conf = "M"
+fonte = "en.wikipedia, VII Corps (United States), struttura del 1989: reparto e città [M]"
+
+[[luogo]]
+nome = "41ª brigata d'artiglieria"
+tipo = "base"
+lat = 49.95
+lon = 8.96
+rango = 3
+fazione = "nato"
+uso = "Babenhausen"
+conf = "M"
+fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+
+[[luogo]]
+nome = "42ª brigata d'artiglieria"
+tipo = "base"
+lat = 50.584
+lon = 8.678
+rango = 3
+fazione = "nato"
+uso = "Giessen"
+conf = "M"
+fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+
+[[luogo]]
+nome = "130ª brigata del genio"
+tipo = "base"
+lat = 50.133
+lon = 8.917
+rango = 3
+fazione = "nato"
+uso = "Hanau"
+conf = "M"
+fonte = "en.wikipedia, V Corps (United States): reparto e città [M]"
+
+[[luogo]]
+nome = "Pershing II di Waldheide"
+tipo = "base"
+lat = 49.1289
+lon = 9.275
+rango = 1
+fazione = "nato"
+uso = "«Camp Redleg», 56ª brigata; 1983–1990"
+conf = "M"
+fonte = "dossier 08 §4; dossier 15 §4.1"
+pianta = "pershing"
+
+[[luogo]]
+nome = "GLCM di Wüschheim"
+tipo = "base"
+lat = 50.0437
+lon = 7.4257
+rango = 1
+fazione = "nato"
+uso = "38ª ala, operativa dal 1986 circa; 6 ricoveri"
+conf = "M"
+fonte = "dossier 08 §4; dossier 15 §4.2"
+pianta = "gama"
+
+[[luogo]]
+nome = "Poligono di Grafenwöhr"
+tipo = "base"
+lat = 49.7
+lon = 11.9
+rango = 2
+fazione = "nato"
+uso = "poligono USA; posizione approssimata"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
+nome = "Poligono di Hohenfels"
+tipo = "base"
+lat = 49.22
+lon = 11.85
+rango = 3
+fazione = "nato"
+uso = "poligono USA; posizione approssimata"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
+nome = "III Corpo tedesco"
+tipo = "base"
+lat = 50.356
+lon = 7.598
+rango = 2
+fazione = "nato"
+uso = "Coblenza"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
+nome = "2ª divisione tedesca"
+tipo = "base"
+lat = 51.317
+lon = 9.497
+rango = 3
+fazione = "nato"
+uso = "Kassel"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
+nome = "5ª divisione corazzata tedesca"
+tipo = "base"
+lat = 50.37
+lon = 8.01
+rango = 3
+fazione = "nato"
+uso = "Diez"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
+nome = "12ª divisione corazzata tedesca"
+tipo = "base"
+lat = 49.83
+lon = 9.88
+rango = 3
+fazione = "nato"
+uso = "Veitshöchheim"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
+nome = "4ª divisione tedesca"
+tipo = "base"
+lat = 49.013
+lon = 12.101
+rango = 3
+fazione = "nato"
+uso = "Regensburg"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+
+[[luogo]]
+nome = "Comando dell'8ª armata della Guardia"
+tipo = "base"
+lat = 50.982
+lon = 11.256
+rango = 1
+fazione = "patto"
+uso = "Weimar-Nohra"
+conf = "A"
+fonte = "dossier 13 §6, [WP-GSFG]"
+
+[[luogo]]
+nome = "Comando della 3ª armata"
+tipo = "base"
+lat = 52.13
+lon = 11.629
+rango = 1
+fazione = "patto"
+uso = "Magdeburgo; nel 1986 3ª d'assalto"
+conf = "A"
+fonte = "dossier 13 §6, [WP-GSFG]"
+
+[[luogo]]
+nome = "27ª divisione motorizzata della Guardia"
+tipo = "base"
+lat = 51.483
+lon = 11.97
+rango = 2
+fazione = "patto"
+uso = "Halle"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "39ª divisione motorizzata della Guardia"
+tipo = "base"
+lat = 50.827
+lon = 10.733
+rango = 2
+fazione = "patto"
+uso = "Ohrdruf"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "57ª divisione motorizzata della Guardia"
+tipo = "base"
+lat = 51.151
+lon = 11.81
+rango = 2
+fazione = "patto"
+uso = "Naumburg"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "79ª divisione corazzata della Guardia"
+tipo = "base"
+lat = 50.927
+lon = 11.586
+rango = 2
+fazione = "patto"
+uso = "Jena"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "7ª divisione corazzata della Guardia"
+tipo = "base"
+lat = 51.888
+lon = 12.241
+rango = 2
+fazione = "patto"
+uso = "Rosslau"
+conf = "B"
+fonte = "coldwardecoded.blogspot.com, ordine di battaglia del 1989, fonte debole [B]"
+
+[[luogo]]
+nome = "10ª divisione corazzata della Guardia"
+tipo = "base"
+lat = 52.19
+lon = 12.21
+rango = 2
+fazione = "patto"
+uso = "Altengrabow"
+conf = "B"
+fonte = "coldwardecoded.blogspot.com, ordine di battaglia del 1989, fonte debole [B]"
+
+[[luogo]]
+nome = "11ª brigata missili"
+tipo = "base"
+lat = 50.935
+lon = 11.605
+rango = 3
+fazione = "patto"
+uso = "Jena-Forst"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "449ª brigata missili"
+tipo = "base"
+lat = 50.835
+lon = 10.947
+rango = 3
+fazione = "patto"
+uso = "Arnstadt"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "119° reggimento carri"
+tipo = "base"
+lat = 51.1
+lon = 10.65
+rango = 3
+fazione = "patto"
+uso = "Bad Langensalza"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "900° battaglione d'assalto aereo"
+tipo = "base"
+lat = 51.34
+lon = 12.375
+rango = 3
+fazione = "patto"
+uso = "Lipsia"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "Wasserkuppe"
+tipo = "radar"
+lat = 50.4976
+lon = 9.9363
+rango = 1
+fazione = "nato"
+uso = "stazione radar, fino a quattro radome; nella slice anche il TPS-43E"
+conf = "A"
+fonte = "dossier 08 §4.6, dossier 15 §5"
+pianta = "radome"
+
+[[luogo]]
+nome = "Lauda"
+tipo = "radar"
+lat = 49.56
+lon = 9.71
+rango = 2
+fazione = "nato"
+uso = "CRC dal 1984–85, con HADR secondo un elenco; bunker «Gustav»"
+conf = "M"
+fonte = "dossier 04 §1.2 e §4.1; posizione: la città"
+
+[[luogo]]
+nome = "Erndtebrück"
+tipo = "radar"
+lat = 50.99
+lon = 8.25
+rango = 2
+fazione = "nato"
+uso = "sito MPR probabile, dedotto"
+conf = "B"
+fonte = "dossier 04 §1.2 [B]; posizione: la città"
+
+[[luogo]]
+nome = "Auenhausen"
+tipo = "radar"
+lat = 51.75
+lon = 9.2
+rango = 3
+fazione = "nato"
+uso = "sito MPR probabile, dedotto"
+conf = "B"
+fonte = "dossier 04 §1.2 [B]; posizione: la città"
+
+[[luogo]]
+nome = "Mehlingen"
+tipo = "radar"
+lat = 49.49
+lon = 7.84
+rango = 2
+fazione = "nato"
+uso = "TPS-43E, 601° stormo USAF"
+conf = "M"
+fonte = "dossier 04 §1.2; posizione: il paese"
+
+[[luogo]]
+nome = "Schneeberg"
+tipo = "radar"
+lat = 50.05
+lon = 11.85
+rango = 3
+fazione = "nato"
+uso = "posto d'ascolto e radar sul Fichtelgebirge"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+pianta = "radome"
+
+[[luogo]]
+nome = "Hoher Meissner"
+tipo = "radar"
+lat = 51.21
+lon = 9.86
+rango = 3
+fazione = "nato"
+uso = "posto d'ascolto"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+pianta = "radome"
+
+[[luogo]]
+nome = "Brocken"
+tipo = "radar"
+lat = 51.7991
+lon = 10.6156
+rango = 2
+fazione = "patto"
+uso = "posto d'ascolto sovietico, e della RDT, sulla cima"
+conf = "M"
+fonte = "conoscenza consolidata [M]"
+pianta = "radome"
+
+[[luogo]]
+nome = "Grosser Inselsberg"
+tipo = "radar"
+lat = 50.852
+lon = 10.467
+rango = 3
+fazione = "patto"
+uso = "posto radar e d'ascolto"
+conf = "B"
+fonte = "conoscenza consolidata, da verificare con una fonte [B]"
+pianta = "radome"
+
+[[luogo]]
+nome = "Reiterswiesen"
+tipo = "sam"
+lat = 50.1842
+lon = 10.0985
+rango = 2
+fazione = "nato"
+uso = "I-HAWK, A/1-1, poi A/3-52 ADA; è la batteria viva della slice"
+conf = "M"
+fonte = "dossier 08 §4.6; usarmygermany.com, 10th ADA Brigade [M]"
+
+[[luogo]]
+nome = "Wildflecken"
+tipo = "sam"
+lat = 50.39
+lon = 9.845
+rango = 2
+fazione = "nato"
+uso = "I-HAWK, B/1-1 ADA, sul poligono col comando di battaglione"
+conf = "M"
+fonte = "usarmygermany.com, 10th ADA Brigade [M]; posizione nel poligono STIMA"
+pianta = "hawk"
+
+[[luogo]]
+nome = "Schweinfurt Conn"
+tipo = "sam"
+lat = 50.056
+lon = 10.16
+rango = 3
+fazione = "nato"
+uso = "I-HAWK, A/3-7, poi B/6-52 ADA, dietro l'aeroporto, fino al 1988"
+conf = "M"
+fonte = "usarmygermany.com, 69th ADA Brigade [M]"
+pianta = "hawk"
+
+[[luogo]]
+nome = "Dörrnwasserlos"
+tipo = "sam"
+lat = 49.995
+lon = 11.055
+rango = 3
+fazione = "nato"
+uso = "I-HAWK, C/3-7 ADA, a nord-nord-est di Bamberga; documentata fino al 1985"
+conf = "B"
+fonte = "usarmygermany.com, 69th ADA Brigade [M]; posizione: il paese"
+pianta = "hawk"
+
+[[luogo]]
+nome = "Kitzingen"
+tipo = "sam"
+lat = 49.752
+lon = 10.19
+rango = 3
+fazione = "nato"
+uso = "I-HAWK, B/6-52 ADA, poi Patriot dal 1987"
+conf = "B"
+fonte = "usarmygermany.com, 69th ADA Brigade [M]; posizione STIMA"
+pianta = "hawk"
+
+[[luogo]]
+nome = "Giessen Annerod"
+tipo = "sam"
+lat = 50.5756
+lon = 8.738
+rango = 2
+fazione = "nato"
+uso = "Patriot, A/4-43 ADA, ex sito HAWK; date in conflitto"
+conf = "M"
+fonte = "dossier 08 §4.6; usarmygermany.com, 10th ADA Brigade [M]"
+
+[[luogo]]
+nome = "Hanau"
+tipo = "sam"
+lat = 50.15
+lon = 8.96
+rango = 3
+fazione = "nato"
+uso = "Patriot, 2/43 ADA; sito non trovato"
+conf = "B"
+fonte = "dossier 08 §4.6; posizione: la città"
+
+[[luogo]]
+nome = "Flechtdorf"
+tipo = "sam"
+lat = 51.3
+lon = 8.85
+rango = 3
+fazione = "nato"
+uso = "HAWK belga in prima linea"
+conf = "M"
+fonte = "dossier 04 §4.2"
+pianta = "hawk"
+
+[[luogo]]
+nome = "18ª brigata contraerea"
+tipo = "sam"
+lat = 50.949
+lon = 10.701
+rango = 2
+fazione = "patto"
+uso = "Gotha; un'altra fonte dà battaglioni ad Arnstadt, Meiningen e Saalfeld"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "1075° reggimento contraereo"
+tipo = "sam"
+lat = 50.98
+lon = 11.329
+rango = 3
+fazione = "patto"
+uso = "Weimar"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "286° reggimento contraereo della Guardia"
+tipo = "sam"
+lat = 51.483
+lon = 11.97
+rango = 3
+fazione = "patto"
+uso = "Halle"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "915° reggimento contraereo"
+tipo = "sam"
+lat = 50.827
+lon = 10.733
+rango = 3
+fazione = "patto"
+uso = "Ohrdruf"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+
+[[luogo]]
+nome = "901° reggimento contraereo"
+tipo = "sam"
+lat = 51.151
+lon = 11.81
+rango = 3
+fazione = "patto"
+uso = "Naumburg"
+conf = "M"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"

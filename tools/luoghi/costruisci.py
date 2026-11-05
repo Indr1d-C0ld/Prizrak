@@ -106,6 +106,12 @@ def main():
         if a:
             v["chiusa"] = a
         voci.append(v)
+    for tipo, lista in (("base", C.BASI), ("radar", C.RADAR), ("sam", C.SAM)):
+        for nome, la, lo, faz, uso, r, conf, fonte, pianta in lista:
+            v = dict(nome=nome, tipo=tipo, lat=la, lon=lo, rango=r, fazione=faz, uso=uso, conf=conf, fonte=fonte)
+            if pianta:
+                v["pianta"] = pianta
+            voci.append(v)
     nomi = {}
     errori = []
     for v in voci:
@@ -126,7 +132,7 @@ def main():
     os.makedirs(os.path.join(RADICE, "data", "luoghi"), exist_ok=True)
     with open(os.path.join(RADICE, "data", "luoghi", "luoghi.toml"), "w", encoding="utf-8") as f:
         f.write("\n".join(r))
-    conti = {t: sum(v["tipo"] == t for v in voci) for t in ("citta", "aeroporto", "centrale")}
+    conti = {t: sum(v["tipo"] == t for v in voci) for t in ("citta", "aeroporto", "centrale", "base", "radar", "sam")}
     print(f"scritte {len(voci)} voci: {conti}; piste: {sum('pista_m' in v for v in voci)}")
     print("confidenza:", {c: sum(v['conf'] == c for v in voci) for c in "AMB"})
     for a in avvisi:

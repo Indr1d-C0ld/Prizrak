@@ -168,6 +168,8 @@ void VoloProva::riparti() {
     ippodromo_.attivo = false;
     suolo_attivo_ = suolo_cabrata_ = false;
     aereo_.sau_traiettoria_via();
+    carta_sposta_ = piano_mosso_ = false;
+    carta_off_ = {0.0, 0.0};
     rotta_diritta_ = rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
@@ -198,6 +200,8 @@ void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
     ippodromo_.attivo = false;
     suolo_attivo_ = suolo_cabrata_ = false;
     aereo_.sau_traiettoria_via();
+    carta_sposta_ = piano_mosso_ = false;
+    carta_off_ = {0.0, 0.0};
     rotta_diritta_ = rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
@@ -426,15 +430,26 @@ std::optional<std::array<double, 3>> VoloProva::punto_a_terra(const std::array<d
     return std::nullopt;
 }
 
+void VoloProva::comando_aggancio() {
+    if (!torretta_fuori()) return;
+    guarda_avanti_ = false;
+    stabilizzata_ = false;
+    if (punto_) {
+        // sganciata resta dove guarda adesso
+        punto_.reset();
+        torretta_.punta(torretta_.az(), torretta_.el());
+        annota("TORRETTA LIBERA");
+        return;
+    }
+    const auto& s = aereo_.stato();
+    punto_ = punto_a_terra({s.x, s.y, s.z - 2.0}, aereo_.verso_mondo(verso_torretta(torretta_.az(), torretta_.el())));
+    annota(punto_ ? "TORRETTA AGGANCIATA AL PUNTO" : "AGGANCIO: LA LINEA DI MIRA NON TOCCA TERRA");
+}
+
 void VoloProva::stabilizza_torretta(bool comando, double dt) {
     const auto& s = aereo_.stato();
-    if (comando) {
-        punto_.reset();
-    } else if (comandava_ || !punto_) {
-        // lasciato il comando (o all'inizio): si aggancia il punto del terreno sulla linea di mira comandata
-        const auto dir = aereo_.verso_mondo(verso_torretta(torretta_.az_obiettivo(), torretta_.el_obiettivo()));
-        punto_ = punto_a_terra({s.x, s.y, s.z - 2.0}, dir);
-    }
+    // Comandata, si sgancia e va dove la si manda. Lasciato il comando resta ferma lì rispetto all'aereo: sul terreno si stabilizza solo se la si aggancia (comando_aggancio)
+    if (comando) punto_.reset();
     if (!comando && punto_) {
         // la linea di mira resta sul punto: angoli negli assi dell'aereo verso il punto
         const auto& p = *punto_;
@@ -519,6 +534,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.campo_largo) torretta_.campo_largo();
     if (c.campo_ciclo) torretta_.campo_ciclo();
     if (c.asservire) metti_avanti();
+    if (c.aggancio) comando_aggancio();
     const ComandoBrandeggio cb = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
     ultimo_brandeggio_ = cb;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
@@ -729,7 +745,7 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
     if (h > 0) t.rettangolo_pieno(r.x + m + 1, by + bh - 1 - h, 2, h, chiaro);
     // stato in basso a destra: avvisi in negativo (MASCHERATA, LIMITE), poi STAB o AREA
     const char* negativo = mascherata() ? "MASCHERATA" : torretta_.al_limite() ? "LIMITE" : nullptr;
-    const std::string stato = negativo ? negativo : punto_ ? "STAB" : "AREA";
+    const std::string stato = negativo ? negativo : punto_ ? "STAB" : "LIBERA";
     const int w = f.misura(stato) + 4;
     if (negativo) t.rettangolo_pieno(r.x + r.w - m - w, r.y + r.h - m - riga_h, w, riga_h, chiaro);
     f.disegna(t, r.x + r.w - m - 2, r.y + r.h - m - riga_h + 2, stato, negativo ? scuro : chiaro, Allinea::destra,
@@ -1001,6 +1017,20 @@ void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& 
     t.linea_verticale(x + 3, y, y + 6, inchiostro);
     t.linea_orizzontale(x + 1, x + 5, y + 6, inchiostro);
     b7_.disegna(t, x + 12, y, "CENTRALE, IN ROSSO SE DEL PATTO", inchiostro);
+    y += 11;
+    t.linea_verticale(x + 3, y, y + 6, inchiostro);
+    t.rettangolo_pieno(x + 3, y, 4, 3, inchiostro);
+    b7_.disegna(t, x + 12, y, "BASE O REPARTO", inchiostro);
+    y += 11;
+    t.linea(x, y + 1, x + 3, y + 4, inchiostro);
+    t.linea(x + 6, y + 1, x + 3, y + 4, inchiostro);
+    t.linea_verticale(x + 3, y + 4, y + 7, inchiostro);
+    b7_.disegna(t, x + 12, y, "RADAR O POSTO D'ASCOLTO", inchiostro);
+    y += 11;
+    t.linea_verticale(x + 3, y, y + 7, inchiostro);
+    t.linea(x + 1, y + 2, x + 3, y, inchiostro);
+    t.linea(x + 5, y + 2, x + 3, y, inchiostro);
+    b7_.disegna(t, x + 12, y, "SAM, NOTO: NON TUTTI SPARANO ANCORA", inchiostro);
     // il registro, dal basso: gli ultimi messaggi
     const std::size_t da = registro_.size() > 12 ? registro_.size() - 12 : 0;
     b7_.disegna(t, x, m.y + m.h - 14 - static_cast<int>(registro_.size() - da) * 11, "REGISTRO", timbro);
@@ -1045,16 +1075,7 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         schermo(l.x, l.y, px, py);
         if (!carta_.contiene(px, py)) continue;
         const auto colore = l.fazione == "patto" ? timbro : inchiostro;
-        if (l.tipo == Luogo::Tipo::citta) t.cornice(px - 1, py - 1, 3, 3, inchiostro);
-        else if (l.tipo == Luogo::Tipo::aeroporto) {
-            const double pr = (l.pista_m > 0.0 ? l.pista_prua : 90.0) * G;
-            const int dx = static_cast<int>(std::lround(std::sin(pr) * 5.0)), dy = static_cast<int>(std::lround(std::cos(pr) * 5.0));
-            t.linea(px - dx, py + dy, px + dx, py - dy, colore);
-            t.linea(px - dy / 2, py - dx / 2, px + dy / 2, py + dx / 2, colore);
-        } else {
-            t.linea_verticale(px, py - 6, py, colore);
-            t.linea_orizzontale(px - 2, px + 2, py, colore);
-        }
+        disegna_simbolo(t, l, px, py, l.tipo == Luogo::Tipo::citta ? inchiostro : colore);
         if (nomi.libero(px + 5, py - 3, b7_.misura(l.nome), 9)) b7_.disegna(t, px + 5, py - 3, l.nome, colore);
     }
     if (difesa_) {
@@ -1118,7 +1139,9 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     // nella carta di controllo, la scia, i missili, la prua, il cono della linea di mira; 10–80 km di lato
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), tenue = static_cast<std::uint8_t>(blocco::HUD + 4);
     const double scala = carta_km_ * 1000.0 / r.w;
-    const double cx = r.x + r.w / 2.0, cy = r.y + r.h / 2.0 + 10.0;
+    // l'aereo sta poco sotto il centro, finché non si sposta la carta
+    const double cx0 = r.x + r.w / 2.0, cy0 = r.y + r.h / 2.0 + 10.0;
+    const double cx = cx0 - carta_off_[0] / scala, cy = cy0 + carta_off_[1] / scala;
     auto schermo = [&](double x, double y, int& px, int& py) {
         px = static_cast<int>(std::lround(cx + (x - a.x) / scala));
         py = static_cast<int>(std::lround(cy - (y - a.y) / scala));
@@ -1192,6 +1215,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     t.linea(static_cast<int>(cx), static_cast<int>(cy), static_cast<int>(cx + 7 * std::sin(p)), static_cast<int>(cy - 7 * std::cos(p)), verde);
     t.linea(static_cast<int>(cx) - 3, static_cast<int>(cy), static_cast<int>(cx) + 3, static_cast<int>(cy), verde);
     fosforo_.disegna(t, r.x + 2, r.y + 2, "N", verde);
+    if (carta_off_[0] != 0.0 || carta_off_[1] != 0.0) fosforo_.disegna(t, r.x + r.w - 2, r.y + 2, "SPOSTATA", verde, Allinea::destra);
     fosforo_.disegna(t, r.x + r.w - 2, r.y + r.h - 9, numero(carta_km_, 0) + " KM", verde, Allinea::destra);
     if (difesa_) {
         // lo stato della batteria in breve, che non tocchi la scala

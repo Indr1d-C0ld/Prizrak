@@ -58,13 +58,13 @@ def sala_macchine():
 
 
 def pista_tratto():
-    m = _modello("Tratto di pista, 300 × 45 m", "struttura", ["larghezza 45 m: dossier 15 §3.1 [M]", "a tratti per seguire il terreno"])
+    m = _modello("Tratto di pista, 300 × 45 m", "struttura", ["larghezza 45 m: dossier 15 §3.1 [M]", "lunghezza del tratto: STIMA, per seguire il terreno"])
     m.scatola(-150, 150, -22.5, 22.5, 0, 1, "pista")
     return m
 
 
 def torre_controllo():
-    m = _modello("Torre di controllo", "struttura", ["dossier 15 §3.5", F_STIMA])
+    m = _modello("Torre di controllo", "struttura", ["dossier 15 §3.5 [M]", F_STIMA])
     m.scatola(-5, 5, -5, 5, 0, 18, "edificio")
     m.scatola(-6, 6, -6, 6, 18, 22, "vetro")
     return m
@@ -74,6 +74,40 @@ def hangar():
     m = _modello("Hangar", "struttura", [F_STIMA])
     m.scatola(-30, 30, -20, 20, 0, 10, "edificio")
     m.scatola(-30, 30, -20, 20, 10, 12, "tetto")
+    return m
+
+
+def radome():
+    m = _modello("Radome", "struttura", ["dossier 15 §5: 15–20 m, STIMA [B]", F_STIMA])
+    m.cilindro((0, 0, 0), (0, 0, 8), 8.5, 8.5, "bianco", n=14)
+    m.cilindro((0, 0, 8), (0, 0, 13), 8.5, 6.5, "bianco", n=14)
+    m.cilindro((0, 0, 13), (0, 0, 16), 6.5, 2.5, "bianco", n=14)
+    return m
+
+
+def blocco_caserma():
+    m = _modello("Blocco di caserma", "struttura", ["dossier 15 §14: 3–4 piani [M]", F_STIMA])
+    m.scatola(-30, 30, -7, 7, 0, 13, "edificio")
+    m.scatola(-30, 30, -7, 7, 13, 15, "tetto")
+    return m
+
+
+def serbatoio():
+    m = _modello("Serbatoio", "struttura", [F_STIMA])
+    m.cilindro((0, 0, 0), (0, 0, 14), 15, 15, "edificio", n=12)
+    return m
+
+
+def ricovero_gama():
+    m = _modello("Ricovero GLCM", "struttura", ["dossier 15 §4.2: sei ricoveri rinforzati [M]", F_STIMA])
+    m.scatola(-30, 30, -13, 13, 0, 8, "calcestruzzo_scuro")
+    return m
+
+
+def torre_guardia():
+    m = _modello("Torre di guardia", "struttura", ["dossier 15 §4.3 [M]", F_STIMA])
+    m.scatola(-1.5, 1.5, -1.5, 1.5, 0, 10, "acciaio")
+    m.scatola(-2.5, 2.5, -2.5, 2.5, 10, 13, "edificio")
     return m
 
 
@@ -92,4 +126,9 @@ MODELLI = {
     "pista_tratto": pista_tratto,
     "torre_controllo": torre_controllo,
     "hangar": hangar,
+    "radome": radome,
+    "blocco_caserma": blocco_caserma,
+    "serbatoio": serbatoio,
+    "ricovero_gama": ricovero_gama,
+    "torre_guardia": torre_guardia,
 }

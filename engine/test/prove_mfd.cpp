@@ -522,7 +522,7 @@ TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {
             }
         }
     CHECK(nel_gioco > 20);
-    CHECK(non_ancora > 8);
+    CHECK(non_ancora > 6);
     v.scegli_pagina(0, VoloProva::CART);
     v.scegli_pagina(1, VoloProva::TV);
     // l'MFD attivo è il destro: il tasto dell'altro va preso dopo M
@@ -595,7 +595,7 @@ TEST_CASE("volo: appena uscita la torretta guarda avanti e 20° in basso, finch�
     dopo(10 * 60);
     CHECK(v.guarda_avanti());
     CHECK(v.torretta().el() == doctest::Approx(-20.0).epsilon(0.001));
-    // il primo comando le lascia il passo; lasciato il comando, si stabilizza sul terreno se lo guarda
+    // il primo comando le lascia il passo; lasciato il comando resta ferma lì; si stabilizza sul terreno solo agganciandola
     ComandiBanco giu;
     giu.brandeggio.dir_y = -1;
     dopo(4 * 60, giu);
@@ -603,6 +603,10 @@ TEST_CASE("volo: appena uscita la torretta guarda avanti e 20° in basso, finch�
     CHECK(v.torretta().el() < -3.0);
     dopo(6 * 60, giu);
     dopo(2);
+    CHECK_FALSE(v.punto_stabilizzato());
+    ComandiBanco agg;
+    agg.aggancio = true;
+    v.passo(agg, DT);
     REQUIRE(v.punto_stabilizzato());
     // SERV (A) la riporta a riposo, con il servo, ai suoi 15°/s
     ComandiBanco a;
@@ -644,4 +648,123 @@ TEST_CASE("cockpit: i pulsanti degli MFD sono lisci, la funzione la dice la lege
         for (int x = 0; x < 18; ++x) legenda += a.at(primo_giu + x, sy + y) != b.at(primo_giu + x, sy + y);
     CHECK(pulsante == 0);
     CHECK(legenda > 4);
+}
+
+TEST_CASE("torretta: lasciata la mano resta ferma dove l'ho messa, volando; agganciata segue il punto; INS e il comando la sganciano") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.6, 9.9, 2500.0, 90.0);
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    REQUIRE(v.torretta_fuori());
+    ComandiBanco giu;
+    giu.brandeggio.dir_y = -1;
+    for (int i = 0; i < 90; ++i) v.passo(giu, DT);
+    for (int i = 0; i < 60; ++i) v.passo({}, DT);
+    const double az = v.torretta().az(), el = v.torretta().el();
+    CHECK(el < -20.0);
+    // un minuto di volo, 14 km: non si muove di un capello, e non arriva al limite
+    for (int i = 0; i < 60 * 60; ++i) v.passo({}, DT);
+    CHECK(v.torretta().az() == doctest::Approx(az).epsilon(1e-6));
+    CHECK(v.torretta().el() == doctest::Approx(el).epsilon(1e-6));
+    CHECK_FALSE(v.torretta().al_limite());
+    CHECK_FALSE(v.punto_stabilizzato());
+    // aggancio dal tasto INS della pagina TV: ora segue il punto, volando
+    REQUIRE(v.mfd_attivo() == 1);
+    ComandiBanco ins;
+    ins.mfd_tasto = 7;
+    v.passo(ins, DT);
+    REQUIRE(v.punto_stabilizzato());
+    Tela t;
+    v.disegna(t, 0.5, {});
+    CHECK(v.strumenti().tasti_mfd[1][7].testo == "INS");
+    const auto p = *v.punto_stabilizzato();
+    for (int i = 0; i < 60 * 3; ++i) v.passo({}, DT);
+    CHECK(v.torretta().el() < el - 0.5);
+    REQUIRE(v.punto_guardato());
+    CHECK(std::hypot((*v.punto_guardato())[0] - p[0], (*v.punto_guardato())[1] - p[1]) < 30.0);
+    // di nuovo INS: libera, ferma dove guarda
+    v.passo(ins, DT);
+    CHECK_FALSE(v.punto_stabilizzato());
+    for (int i = 0; i < 30; ++i) v.passo({}, DT);
+    const double el2 = v.torretta().el();
+    for (int i = 0; i < 60 * 10; ++i) v.passo({}, DT);
+    CHECK(v.torretta().el() == doctest::Approx(el2).epsilon(1e-6));
+    // col comando si sgancia anche
+    ComandiBanco ag;
+    ag.aggancio = true;
+    v.passo(ag, DT);
+    REQUIRE(v.punto_stabilizzato());
+    v.passo(giu, DT);
+    CHECK_FALSE(v.punto_stabilizzato());
+}
+
+TEST_CASE("carte: CART e PIAN si spostano coi tasti e col destro, e tornano al centro") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.6, 9.9, 2500.0, 90.0);
+    const auto& s = v.aereo().stato();
+    v.imposta_rotta({{"A", s.x + 20000.0, s.y, -1.0, 1}, {"B", s.x + 40000.0, s.y + 10000.0, -1.0, 1}}, 2000.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    if (v.mfd_attivo() != 0) v.passo(m, DT);
+    REQUIRE(v.mfd_attivo() == 0);
+    const auto premi = [&](int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    };
+    Tela t;
+    const auto etichetta = [&](int k) {
+        v.disegna(t, 0.5, {});
+        return v.strumenti().tasti_mfd[0][static_cast<std::size_t>(k)].testo;
+    };
+    // CART: SPO, le quattro direzioni, FIN; la carta resta; CEN la riporta
+    premi(VoloProva::CART);
+    CHECK(etichetta(6) == "SPO");
+    premi(6);
+    REQUIRE(v.carta_in_spostamento());
+    CHECK(etichetta(5) == "OVE");
+    CHECK(etichetta(9) == "FIN");
+    premi(6);   // est
+    premi(7);   // nord
+    CHECK(v.carta_spostata()[0] > 0.0);
+    CHECK(v.carta_spostata()[1] > 0.0);
+    premi(9);
+    CHECK_FALSE(v.carta_in_spostamento());
+    CHECK(etichetta(6) == "CEN");
+    v.disegna(t, 0.5, {});
+    premi(6);
+    CHECK(v.carta_spostata()[0] == 0.0);
+    CHECK(etichetta(6) == "SPO");
+    // il destro tenuto sopra la pagina: area_carta la comprende, e la carta segue il mouse
+    CHECK(v.area_carta().w > 0);
+    ComandiBanco tr;
+    tr.carta_dx = 10;
+    v.passo(tr, DT);
+    CHECK(v.carta_spostata()[0] < 0.0);
+    premi(6);
+    // PIAN: anche a tutto il tragitto, senza ingrandire
+    premi(VoloProva::PIAN);
+    double cx0, cy0, sc0, cx1, cy1, sc1;
+    v.griglia_piano(cx0, cy0, sc0);
+    CHECK(etichetta(8) == "SPO");
+    premi(8);
+    REQUIRE(v.carta_in_spostamento());
+    premi(6);
+    premi(7);
+    premi(9);
+    v.griglia_piano(cx1, cy1, sc1);
+    CHECK(cx1 > cx0 + 1000.0);
+    CHECK(cy1 > cy0 + 1000.0);
+    CHECK(etichetta(8) == "CEN");
+    premi(8);
+    CHECK_FALSE(v.piano_spostato());
+    v.griglia_piano(cx1, cy1, sc1);
+    CHECK(cx1 == doctest::Approx(cx0).epsilon(0.05));
+    ComandiBanco tp;
+    tp.carta_dx = 15;
+    v.passo(tp, DT);
+    CHECK(v.piano_spostato());
 }

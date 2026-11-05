@@ -45,7 +45,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Keypad 1` | `brandeggio_giu_sinistra` | diagonale |
 | `Keypad 3` | `brandeggio_giu_destra` | diagonale |
 | `Left Shift`, `Right Shift`, `Keypad 0` | `lento` | tenuto: la mira va a un quarto della velocità |
-| `Keypad 5` | `aggancio` | non fa ancora niente (si vede solo nella diagnostica del banco) |
+| `Keypad 5` | `aggancio` | aggancia la torretta al punto del terreno che guarda; di nuovo: la lascia libera, ferma dov'è |
 | `Keypad /` | `canale` | non fa ancora niente |
 | `Keypad *`, `K` | `scatto` | non fa ancora niente |
 
@@ -71,7 +71,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `F9` | `vista_console_destra` | console destra |
 | `[` | `vista_fianco_sinistro` | vista fissa a sinistra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `è` |
 | `]` | `vista_fianco_destro` | vista fissa a destra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `+` |
-| `F4` | `vista_divina` | vista divina; solo nel replay |
+| `F4` | `vista_divina` | in volo: aggancia e sgancia la torretta, come `Keypad 5`; nel replay: vista divina |
 | `F11` | `vista_banco` | banco di prova della torretta; un tasto di vista torna alla missione |
 | `F10` | `uscita_schermo` | uscita nitida a multipli interi o sharp bilinear |
 | `F12` | `istantanea` | salva l'immagine in `istantanee/` |
@@ -147,6 +147,7 @@ In basso, secondo la pagina.
 |---|---|---|---|---|---|
 | **CART** | MIN: portate dei radar | ORA *(non ancora)* | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
 | **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
+| **CART, PIAN, spostando** | OVE: un quarto di carta a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, la carta resta dov'è |
 | **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
 | **NAV**, **RCS** | | | | | MENU |
 
@@ -182,7 +183,7 @@ Il gamepad (anche i mini pad a una mano): levetta sinistra cloche, levetta destr
 | B | `laser` | laser |
 | pressione della levetta sinistra | `baie` | baie |
 | pressione della levetta destra | `sgancio` | sgancio |
-| A, X | `aggancio`, `scatto` | non fanno ancora niente |
+| A, X | `aggancio`, `scatto` | A: aggancia e sgancia la torretta; X non fa ancora niente |
 
 Il joystick ha cloche sugli assi 0 e 1 e mira sul cappello; manetta, pedaliera e mini-stick si assegnano nel file, leggendo gli indici
 nella diagnostica del banco (`F11`).

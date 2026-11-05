@@ -2,6 +2,7 @@
 // I luoghi del teatro (data/luoghi/luoghi.toml, da tools/luoghi): città, aeroporti e centrali del 1986, con fonte e confidenza. Si vedono sulle carte; le centrali e gli
 // aeroporti hanno anche i loro modelli nel mondo, e ciò che sporge dal terreno è un ostacolo vero: ci si può sbattere contro, e il Relyef lo vede.
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -15,7 +16,7 @@ namespace prizrak {
 class Terreno;
 
 struct Luogo {
-    enum class Tipo { citta, aeroporto, centrale };
+    enum class Tipo { citta, aeroporto, centrale, base, radar, sam };
     std::string nome, fazione, uso, combustibile, conf, fonte;
     Tipo tipo = Tipo::citta;
     int rango = 3;                   // 1 a tutto il teatro, 2 a scala media, 3 da vicino
@@ -23,6 +24,9 @@ struct Luogo {
     double pista_prua = 0, pista_m = 0;
     int mw = 0, in_rete = 0, chiusa = 0;
 };
+
+// Il simbolo sulla carta, in px, py: un quadratino la città, una pista l'aeroporto, una ciminiera la centrale, una bandierina la base, un'antenna il radar, una freccia il SAM
+void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore);
 
 // I nomi su una carta: uno che finirebbe sopra un altro già scritto si salta. Chi viene prima ha la precedenza, e il catalogo ha le città prima di tutto
 class NomiSullaCarta {

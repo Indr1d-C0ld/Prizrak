@@ -79,13 +79,23 @@ TEST_CASE("banco di prova: si disegna senza finestra e resta deterministico") {
     CHECK(corsa() == corsa());
 }
 
-TEST_CASE("volo: la torretta lasciata resta sul punto del terreno mentre l'aereo vola") {
+TEST_CASE("volo: la torretta agganciata resta sul punto del terreno mentre l'aereo vola") {
     VoloProva v(DATI);
     ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, 1.0 / 60.0);
+    c = {};
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo(c, 1.0 / 60.0);
+    REQUIRE(v.torretta_fuori());
     c.brandeggio.asse_y = -0.6;   // in basso per un secondo
     for (int i = 0; i < 60; ++i) v.passo(c, 1.0 / 60.0);
     c = {};
-    for (int i = 0; i < 30; ++i) v.passo(c, 1.0 / 60.0);   // il servo raggiunge il punto agganciato
+    for (int i = 0; i < 30; ++i) v.passo(c, 1.0 / 60.0);   // il servo raggiunge dove l'ho mandata
+    CHECK_FALSE(v.punto_stabilizzato().has_value());
+    c.aggancio = true;
+    v.passo(c, 1.0 / 60.0);
+    c = {};
+    for (int i = 0; i < 30; ++i) v.passo(c, 1.0 / 60.0);
     REQUIRE(v.punto_stabilizzato().has_value());
     const auto p = *v.punto_stabilizzato();
     for (int i = 0; i < 180; ++i) v.passo(c, 1.0 / 60.0);   // tre secondi di volo, 700 m più avanti
