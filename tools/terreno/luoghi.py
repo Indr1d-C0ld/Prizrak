@@ -5,9 +5,11 @@ Fulda è il centro storico sul fiume: il punto del dossier (51,0181; 9,7488) cad
 dossier 08 §4.2, misurate sullo stesso Copernicus GLO-90 (cella da 90 m, quote con le chiome).
 """
 
-# riquadro (docs/00_VISIONE.md §16, dossier 08 §4.1)
-LAT_S, LAT_N = 50.05, 51.15
-LON_O, LON_E = 9.05, 10.75
+# il riquadro di partenza (docs/00_VISIONE.md §16, dossier 08 §4.1), che resta identico al centro, e il teatro: otto riquadri uguali attorno a lui
+CENTRO_LAT_S, CENTRO_LAT_N = 50.05, 51.15
+CENTRO_LON_O, CENTRO_LON_E = 9.05, 10.75
+LAT_S, LAT_N = 48.95, 52.25
+LON_O, LON_E = 7.35, 12.45
 
 # (nome, lat, lon, quota attesa in m)
 QUOTE_NOTE = [

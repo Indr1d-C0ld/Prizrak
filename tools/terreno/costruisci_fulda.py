@@ -1,4 +1,4 @@
-"""Terreno della vertical slice di Fulda (1986) per il motore: quote.ter, suolo.ter e terreno.toml.
+"""Terreno del teatro di Fulda (1986) per il motore: quote.ter, suolo.ter e terreno.toml. Il riquadro di partenza resta al centro, identico, con otto uguali attorno.
 
 Uso: python3 -I tools/terreno/costruisci_fulda.py [radice del progetto]
 
@@ -6,14 +6,16 @@ Passi (formato e scelte in tools/terreno/README.md):
 1. scarica in data/grezzi/ i tasselli Copernicus GLO-90 e i poligoni CORINE Land Cover 1990 che mancano;
 2. ricampiona il DEM sulla griglia locale da 90 m (bilineare) e scrive quote.ter;
 3. rasterizza CLC1990 a 30 m, prende la classe più frequente in ogni cella da 90 m e la riporta alle 8 classi del gioco;
-4. traccia i fiumi con priority-flood e D8 (come tools/stile/carta.py) su una griglia allargata a est, perché la Werra
-   nasce fuori dal riquadro; li rende 4-connessi e li scrive come acqua; scrive suolo.ter e terreno.toml.
+4. traccia i fiumi con priority-flood e D8 (come tools/stile/carta.py) su una griglia allargata; li rende 4-connessi e li
+   scrive come acqua;
+5. rimette al centro, identiche, le celle del riquadro di partenza (dal tag v0.16.0) e scrive suolo.ter e terreno.toml.
 """
 import datetime
 import json
 import math
 import os
 import struct
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -44,12 +46,13 @@ SOTTO = 3                               # la copertura del suolo si rasterizza a
 SOGLIA_FIUME_KM2 = 50.0                 # bacino minimo perché un corso d'acqua compaia come acqua
 AGGANCIO_M = 1000.0                     # il primo punto di un fiume principale si aggancia alla cella col bacino
                                         # più grande entro questa distanza
-# margini della griglia idrografica, in metri: 60 km a est per l'alta Werra; a ovest il tassello E009 finisce a 9°
-MARGINI = dict(ovest=3_000, est=60_000, nord=5_000, sud=5_000)
+# margini della griglia idrografica, in metri. La Werra nasce ormai dentro; il Reno e il Meno entrano dai bordi, e ai bordi il bacino è sottostimato: lì contano i poligoni CORINE
+MARGINI = dict(ovest=3_000, est=5_000, nord=5_000, sud=5_000)
 
 DEM_URL = "https://copernicus-dem-90m.s3.amazonaws.com/{n}/{n}.tif"
-DEM_TASSELLI = [(50, 9), (50, 10), (51, 9), (51, 10)]
-DEM_IDRO = DEM_TASSELLI + [(50, 11), (51, 11)]
+DEM_TASSELLI = [(la, lo) for la in range(48, 53) for lo in range(7, 13)]
+DEM_IDRO = DEM_TASSELLI
+CENTRO_TAG = "v0.16.0"                  # dove sta il riquadro di partenza, da rimettere al centro
 CLC_URL = "https://image.discomap.eea.europa.eu/arcgis/rest/services/Corine/CLC1990/MapServer/0/query"
 
 CLASSI = ["campi", "prati e pascoli", "bosco di latifoglie", "bosco di conifere", "acqua (fiumi, laghi)", "abitato",
@@ -76,6 +79,24 @@ def griglia():
     colonne = math.ceil((xe - xo) / CELLA - 1e-9)
     righe = math.ceil((yn - ys) / CELLA - 1e-9)
     return colonne, righe, -(colonne - 1) / 2 * CELLA, (righe - 1) / 2 * CELLA
+
+
+def centro_v0(percorso):
+    """Il file del riquadro di partenza com'è nel tag."""
+    return subprocess.run(["git", "-C", RADICE, "show", f"{CENTRO_TAG}:data/terreno/fulda/{percorso}"], check=True, capture_output=True).stdout
+
+
+def rimetti_centro(griglia_nuova, x0, y0, nome, testa, tipo, c0_colonne, c0_righe, cx0, cy0):
+    """Copia le celle del centro dal tag, e dice quante differivano. Il passo e l'origine devono cadere su celle intere."""
+    dc, dr = (cx0 - x0) / CELLA, (y0 - cy0) / CELLA
+    assert dc == int(dc) and dr == int(dr), (dc, dr)
+    dc, dr = int(dc), int(dr)
+    vecchio = np.frombuffer(centro_v0(nome), dtype=tipo, offset=testa).reshape(c0_righe, c0_colonne)
+    vista = griglia_nuova[dr:dr + c0_righe, dc:dc + c0_colonne]
+    assert vista.shape == vecchio.shape
+    diverse = int((vista != vecchio).sum())
+    vista[:] = vecchio
+    return diverse, dc, dr
 
 
 def latlon(x, y):
@@ -121,29 +142,42 @@ def scarica_dem(tasselli):
 
 
 def scarica_clc():
-    """Poligoni CLC1990 che toccano il riquadro (più 2 km), a pagine da 1000, in coordinate WGS84."""
-    cartella = os.path.join(GREZZI, "clc1990")
+    """Poligoni CLC1990 che toccano il riquadro (più 2 km), a pagine da 1000, in coordinate WGS84. Il servizio non regge le pagine con
+    poligoni enormi (errore 500): quelle si chiedono a metà, poi a metà ancora."""
+    cartella = os.path.join(GREZZI, "clc1990_teatro")
     os.makedirs(cartella, exist_ok=True)
     m = 0.03
-    pagine, k = [], 0
-    while True:
-        p = os.path.join(cartella, f"clc1990_pagina{k:03d}.json")
+    base = dict(where="1=1", geometry=f"{L.LON_O - m},{L.LAT_S - m},{L.LON_E + m},{L.LAT_N + m}",
+                geometryType="esriGeometryEnvelope", inSR=4326, spatialRel="esriSpatialRelIntersects", f="json")
+    with urllib.request.urlopen(CLC_URL + "?" + urllib.parse.urlencode(dict(base, returnCountOnly="true")), timeout=120) as r:
+        totale = json.load(r)["count"]
+
+    def pagina(offset, quanti):
+        nome = f"clc1990_pagina{offset // 1000:03d}.json" if quanti == 1000 else f"clc1990_da{offset:06d}_{quanti:04d}.json"
+        p = os.path.join(cartella, nome)
         if not os.path.exists(p):
-            q = dict(where="1=1", geometry=f"{L.LON_O - m},{L.LAT_S - m},{L.LON_E + m},{L.LAT_N + m}",
-                     geometryType="esriGeometryEnvelope", inSR=4326, spatialRel="esriSpatialRelIntersects",
-                     outFields="OBJECTID,code_90", outSR=4326, returnGeometry="true", orderByFields="OBJECTID",
-                     resultOffset=k * 1000, resultRecordCount=1000, f="json")
-            print(f"scarico CLC1990, pagina {k}")
+            q = dict(base, outFields="OBJECTID,code_90", outSR=4326, returnGeometry="true", orderByFields="OBJECTID",
+                     resultOffset=offset, resultRecordCount=quanti)
+            print(f"scarico CLC1990, da {offset}, {quanti}", flush=True)
             _scarica(CLC_URL + "?" + urllib.parse.urlencode(q), p)
         with open(p, encoding="utf-8") as f:
             d = json.load(f)
-        if "features" not in d:
-            os.remove(p)
+        if "features" in d:
+            return d["features"]
+        os.remove(p)
+        if quanti <= 10:
             raise RuntimeError(f"risposta CLC inattesa: {str(d)[:300]}")
-        pagine.append(d["features"])
-        if not d.get("exceededTransferLimit") or not d["features"]:
-            return cartella, [f for pg in pagine for f in pg]
-        k += 1
+        print(f"  da {offset}, {quanti}: {str(d)[:80]}; chiedo a metà", flush=True)
+        return pagina(offset, quanti // 2) + pagina(offset + quanti // 2, quanti - quanti // 2)
+
+    elementi = []
+    for offset in range(0, totale, 1000):
+        elementi += pagina(offset, 1000)
+    # le pagine sono ordinate per OBJECTID, ma il conto del servizio e le pagine possono differire di poco: un poligono ripetuto si tiene una volta sola
+    unici = {f["attributes"]["OBJECTID"]: f for f in elementi}
+    print(f"CLC1990: {len(elementi)} poligoni nelle pagine, {len(unici)} diversi, {totale} secondo il servizio", flush=True)
+    assert abs(len(unici) - totale) <= 5, (len(unici), totale)
+    return cartella, list(unici.values())
 
 
 # ---------------------------------------------------------------- rilievo
@@ -163,8 +197,15 @@ def carica_dem(cartella, tasselli):
         lat0, lon0 = tie[4] - mezzo * sy, tie[3] + mezzo * sx
         assert abs(lat0 - (lat + 1)) < 1e-6 and abs(lon0 - lon) < 1e-6, (lat, lon, lat0, lon0)
         assert a.shape == (round(1 / sy), round(1 / sx)) and a.min() > -1000, (lat, lon, a.shape, a.min())
+        # sotto i 50° N il passo in longitudine è 3″ invece di 4,5″: si riporta a 4,5″ per fare un mosaico solo. Il riquadro di partenza sta tutto sopra i 50°
+        if a.shape[1] == 1200:
+            i = np.arange(800) * 1.5
+            i0 = np.minimum(i.astype(int), 1198)
+            t = (i - i0).astype(np.float32)
+            a = a[:, i0] * (1 - t) + a[:, i0 + 1] * t
+            sx = 1.0 / 800
         blocchi[(lat, lon)] = a
-        passi.add((sy, sx, a.shape))
+        passi.add((sy, round(sx, 12), a.shape))
     assert len(passi) == 1, "tasselli con passi diversi"
     sy, sx, _ = passi.pop()
     lats = sorted({t[0] for t in tasselli}, reverse=True)
@@ -362,7 +403,7 @@ def scrivi_toml(percorso, colonne, righe, x0, y0, zq, classe, controlli, n_polig
     clc_date = sorted({_data_file(os.path.join(clc_dir, f)) for f in os.listdir(clc_dir) if f.endswith(".json")})
     s = []
     w = s.append
-    w("# Terreno della vertical slice di Fulda (1986). Generato da tools/terreno/costruisci_fulda.py:")
+    w("# Terreno del teatro di Fulda (1986). Generato da tools/terreno/costruisci_fulda.py:")
     w("# non modificare a mano. Formato dei file binari in tools/terreno/README.md.")
     w("")
     w('nome = "Fulda 1986"')
@@ -370,6 +411,10 @@ def scrivi_toml(percorso, colonne, righe, x0, y0, zq, classe, controlli, n_polig
     w("")
     w("[riquadro]")
     w(f"lat_sud = {L.LAT_S}\nlat_nord = {L.LAT_N}\nlon_ovest = {L.LON_O}\nlon_est = {L.LON_E}")
+    w("")
+    w("[riquadro_di_partenza]")
+    w(f'lat_sud = {L.CENTRO_LAT_S}\nlat_nord = {L.CENTRO_LAT_N}\nlon_ovest = {L.CENTRO_LON_O}\nlon_est = {L.CENTRO_LON_E}')
+    w(f'nota = "le sue celle sono quelle del tag {CENTRO_TAG}, identiche"')
     w("")
     w("[proiezione]")
     w('tipo = "equirettangolare locale attorno al centro del riquadro"')
@@ -395,7 +440,7 @@ def scrivi_toml(percorso, colonne, righe, x0, y0, zq, classe, controlli, n_polig
     w(f"minima_m = {zq.min():.1f}\nmassima_m = {zq.max():.1f}")
     w(f"mediana_m = {np.median(zq):.1f}\nmedia_m = {zq.mean():.1f}")
     w(f"percentile_5_m = {np.percentile(zq, 5):.1f}\npercentile_95_m = {np.percentile(zq, 95):.1f}")
-    w('attese_m = "circa 105–986 (dossier 08 §4.2, stessa fonte)"')
+    w('attese_m = "nel riquadro di partenza circa 105–986 (dossier 08 §4.2, stessa fonte)"')
     w("")
     w("[suolo]")
     w('file = "suolo.ter"')
@@ -469,17 +514,27 @@ def main():
 
     lat, _ = latlon(0, y0 - np.arange(righe) * CELLA)
     _, lon = latlon(x0 + np.arange(colonne) * CELLA, 0)
-    z = campiona(carica_dem(dem_dir, DEM_TASSELLI), lat, lon)
-    zq = scrivi_quote(os.path.join(USCITA, "quote.ter"), z, colonne, righe, x0, y0)
+    dem = carica_dem(dem_dir, DEM_TASSELLI)
+    z = campiona(dem, lat, lon)
+    # il riquadro di partenza, com'era: la testa dei vecchi file dà griglia e origine
+    testa = struct.unpack("<4sHHfddffff", centro_v0("quote.ter")[:44])
+    c0_colonne, c0_righe, cx0, cy0 = testa[1], testa[2], testa[6], testa[7]
+    zu = np.clip(np.round((z - OFFSET) / SCALA), 0, 65535).astype("<u2")
+    diverse, dc, dr = rimetti_centro(zu, x0, y0, "quote.ter", 44, "<u2", c0_colonne, c0_righe, cx0, cy0)
+    print(f"centro a colonna {dc}, riga {dr}: {diverse} quote su {c0_colonne * c0_righe} differivano prima di rimetterle")
+    zq = scrivi_quote(os.path.join(USCITA, "quote.ter"), (zu.astype(np.float64) * SCALA + OFFSET), colonne, righe, x0, y0)
     print(f"quote: {zq.min():.1f}–{zq.max():.1f} m")
 
     fine, codici = rasterizza_clc(elementi, colonne, righe, x0, y0)
     classe, vuote = classi_da_clc(fine, codici, colonne, righe)
+    del fine
     print(f"copertura: {vuote} celle senza poligono, riempite dalle vicine")
 
     print("idrografia")
-    fiume, controlli = idrografia(carica_dem(dem_dir, DEM_IDRO), colonne, righe, x0, y0)
+    fiume, controlli = idrografia(dem, colonne, righe, x0, y0)
     classe[fiume] = 4
+    diverse, _, _ = rimetti_centro(classe, x0, y0, "suolo.ter", 8, "u1", c0_colonne, c0_righe, cx0, cy0)
+    print(f"suolo: {diverse} celle su {c0_colonne * c0_righe} differivano prima di rimetterle")
     scrivi_suolo(os.path.join(USCITA, "suolo.ter"), classe, colonne, righe)
     for k, nome in enumerate(CLASSI):
         print(f"  {k} {nome:22s} {100.0 * (classe == k).mean():5.1f} %")

@@ -124,9 +124,7 @@ TEST_CASE("carta F3: tutto il teatro senza vuoti, zoom e spostamento col mouse, 
     v.passo(rotella(100, 100, true), DT);
     CHECK(v.carta_controllo().livello() == 1);
     CHECK(v.livello_ingrandimento() == 1);
-    v.passo(rotella(100, 100, true), DT);
-    v.passo(rotella(100, 100, true), DT);
-    v.passo(rotella(100, 100, true), DT);
+    for (int i = 1; i < VistaCarta::LIVELLO_MAX; ++i) v.passo(rotella(100, 100, true), DT);
     CHECK(v.carta_controllo().livello() == VistaCarta::LIVELLO_MAX);
     v.disegna(t, 1.0, {});
     CHECK(pixel_vuoti(t, r, vuoto) == 0);
@@ -337,7 +335,7 @@ TEST_CASE("limite della zona: a 10 km lo dicono registro, Ekran e spia; un guast
     CHECK(v.strumenti().ekran.empty());
 
     // 3 km dentro il bordo ovest dei dati, 8 km dal limite: la prua verso il centro è circa est
-    const double lon = 9.05 + 3000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
+    const double lon = 7.35 + 3000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
     v.imposta_partenza(50.6, lon, 1500.0, 270.0);
     v.passo(ComandiBanco{}, DT);
     CHECK(v.distanza_limite() == doctest::Approx(8000.0).epsilon(0.1));
@@ -373,7 +371,7 @@ TEST_CASE("limite della zona: oltre, la missione finisce; a est dopo il bersagli
     m.passo(go, DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
     // 1 km dentro il bordo ovest, verso ovest
-    const double lon = 9.05 + 1000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
+    const double lon = 7.35 + 1000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
     m.volo().imposta_partenza(50.6, lon, 1500.0, 270.0);
     // il bordo dei dati non basta: la missione continua fino al limite, 5 km oltre
     bool oltre_i_dati = false;
@@ -395,7 +393,7 @@ TEST_CASE("limite della zona: oltre, la missione finisce; a est dopo il bersagli
     // verso est senza aver passato il bersaglio: fuori zona anche lì
     ScenaMissione e(DATI, FILE_MISSIONE);
     e.passo(go, DT);
-    const double lon_e = 10.75 - 1000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
+    const double lon_e = 12.45 - 1000.0 / (111194.9 * std::cos(50.6 * std::numbers::pi / 180.0));
     e.volo().imposta_partenza(50.6, lon_e, 1500.0, 90.0);
     for (int i = 0; i < 60 * 90 && e.fase() == ScenaMissione::Fase::volo; ++i) e.passo(ComandiBanco{}, DT);
     REQUIRE(e.fase() == ScenaMissione::Fase::debriefing);

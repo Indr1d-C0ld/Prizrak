@@ -98,7 +98,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Clic su un comando dei pannelli | INSER. ARM., BAIE, FUOCO 1 e 2 (`F7`); MOT 1 e 2, manette, FERMO PC (`F8`); LAS e AP (`F1`, `F7`): capitolo 2, §2.9 |
 | Sinistro tenuto sull'immagine della torretta | la mira va dove va il mouse (`inverti_mouse = true`: si trascina il terreno, al contrario) |
 | Destro tenuto sulla carta della pagina PIAN | la trascina, quando è ingrandita |
-| Rotella sulla carta `F3` o sulla carta del briefing | la ingrandisce, ×1, ×2, ×4, ×8, sul punto sotto il puntatore; indietro la riduce |
+| Rotella sulla carta `F3` o sulla carta del briefing | la ingrandisce, da ×1 a ×32, a passi doppi, sul punto sotto il puntatore; indietro la riduce |
 | Destro tenuto sulla carta `F3` o sulla carta del briefing | la sposta; non esce dalla zona dei dati. Sulla `F3` lascia SEGUI |
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
 | Destro tenuto, altrove | a leva: lo scarto dal punto di pressione è la deflessione di uno stick |

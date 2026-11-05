@@ -177,6 +177,16 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Il teatro 3×3 (nodo 17, 0.17.0)
+
+- **Terreno** (`tools/terreno/`, `data/terreno/fulda/`): 4000 × 4078 celle, 360 × 367 km, stessi centro e cella. Il riquadro di partenza è identico al tag v0.16.0 (la verifica lo confronta cella per cella). `quote.ter` 33 MB e `suolo.ter` 16 MB, in git. Quote da −29 m (miniere a cielo aperto, che nel GLO-90 sono quelle del 2011–2015) a 1138 m (Brocken).
+- **Riquadri nuovi vuoti:** niente basi, radar né bersagli; si popolano a lotti.
+- **Scene condivise** (`teatro`, `volo_prova.cpp`; `ResaTerreno::Precalcolo`): il terreno e le normali si caricano una volta per cartella di dati. Una scena: 1,4 s la prima, 40 ms le altre. Tutte le prove: 3,6 minuti su una macchina carica.
+- **Resa:** i blocchi si scorrono solo entro la portata della foschia, con la stessa immagine. Misurato con la macchina carica (carico 40): 37 ms contro 34 a fotogramma, passo compreso. Memoria 303 MB contro 51.
+- **Carta:** sei livelli, da 833 a 26 m per pixel; curve e reticolo vanno con la scala.
+- **Impronta** del pilota di prova: `94BFBC936D9BF817`, 25.479 passi, esito parziale, voto 3. Cambia anche se le celle sono identiche, perché l'origine della griglia entra nei calcoli di `quota` con arrotondamenti diversi: una differenza di un passo. **Nastri:** quelli vecchi non si rifanno uguali, e il replay dice che i dati sono diversi.
+- **Non c'è ancora:** l'errore della proiezione ai bordi nord e sud, circa 3,5% in est-ovest, resta com'è. I fiumi che entrano da fuori sono sottostimati ai bordi.
+
 ### Consenso per simulazione, ippodromo, tenuta sul suolo, pagina danni (nodo 16, 0.16.0)
 
 - **Consenso** (`simula_sgancio`, `calcola_consenso`, `app/volo_hud.cpp`): lo sgancio di adesso simulato con `Balistica::avanza`, sottopasso 1/60 s invece di 1/240, due volte: laser dallo sgancio e a T−12. Cloche lasciata: 1 g, salita che si incurva, velocità che cala. Margini: 2° sul cono del cercatore, T−12 più tardi di 0,25 s, 5 m dal punto, niente sotto 120 m/s. Tiene conto dei 40 s di laser, della torretta, delle baie e della linea di mira radente. In `passo_armi` dieci volte al secondo, e subito se cambia il punto; non è nell'impronta, ma è deterministico perché il pilota legge lo stesso valore allo stesso passo. Sostituisce `torretta_regge()`. La tabella `[finestra]` resta per la barra di ARMA e per i consigli dell'HUD.

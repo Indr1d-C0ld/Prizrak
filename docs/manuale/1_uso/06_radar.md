@@ -131,11 +131,11 @@ uscire tardi e rientrare appena finito.
 
 ## 6.7 La carta di controllo (F3)
 
-`F3` è la carta di tutto il teatro: una carta d'epoca vista dall'alto, 120 × 122 km, con a destra il margine del foglio
+`F3` è la carta di tutto il teatro: una carta d'epoca vista dall'alto, 360 × 367 km, con a destra il margine del foglio
 e in basso la striscia degli strumenti. `F1` torna al cockpit.
 
-**Si muove col mouse.** La **rotella** ingrandisce sul punto che ha sotto: ×1 (278 m per pixel), ×2, ×4, ×8 (35 m per pixel); le curve di
-livello passano da 200 a 100, 50 e 20 m. Oltre ×8 una cella dei dati, da 90 m, sarebbe più di tre pixel: più grande, non più dettagliata. Il
+**Si muove col mouse.** La **rotella** ingrandisce sul punto che ha sotto: ×1 (833 m per pixel), ×2, ×4, ×8, ×16, ×32 (26 m per pixel); le curve di
+livello passano da 500 a 200, 100, 50 e 20 m, e il reticolo da 50 a 10 km. Oltre ×32 una cella dei dati, da 90 m, sarebbe ancora più grande, non più dettagliata. Il
 **destro tenuto** sposta la carta. Il tasto **SEGUI L'AEREO** sul margine la tiene su di voi, finché non la spostate. La carta non esce mai dalla
 zona dei dati, quindi niente grigio; se ingrandita non vi comprende più, la vostra freccia resta sul bordo, in un quadrato, dalla vostra parte. Il
 clic mette o sposta un punto di rotta (capitolo 12, §12.3.1), alla scala e nel posto che state guardando.
@@ -148,7 +148,7 @@ Sulla carta trovate:
 - la vostra scia e una **X** in ogni punto in cui un radar vi ha scoperti;
 - in cerchio e in ippodromo, il percorso del SAU a tratti, con un rombo sul punto scelto (capitolo 3);
 - i missili in volo (quadratini rossi) e le vostre bombe (quadratini vuoti); un radar distrutto è «SPENTO»;
-- il reticolo ogni 10 km.
+- il reticolo ogni 10 km, ogni 50 a tutto il teatro.
 
 Sul margine: la scala, le curve, la distanza dal limite della zona (capitolo 12, §12.4.1), la legenda e le ultime righe del registro della
 missione (sganci, impatti, lanci, danni).

@@ -37,11 +37,25 @@ TEST_CASE("terreno di Fulda: quote e georeferenziazione") {
     const std::string cartella = DATI + "/terreno/fulda";
     if (!std::filesystem::exists(cartella + "/quote.ter")) return;   // dati non ancora generati
     const auto t = Terreno::carica(cartella);
-    CHECK(t.quota_minima() > 50.0);
-    CHECK(t.quota_massima() < 1100.0);
+    // le miniere a cielo aperto del 2011–2015 scendono sotto il livello del mare; il Brocken è il punto più alto
+    CHECK(t.quota_minima() > -50.0);
+    CHECK(t.quota_massima() < 1200.0);
     double x = 0, y = 0;
     t.metri(50.4977, 9.9376, x, y);   // Wasserkuppe, circa 950 m
     CHECK(t.quota(x, y) == doctest::Approx(940.0).epsilon(0.06));
+    // nei riquadri nuovi, cime note
+    t.metri(51.7991, 10.6156, x, y);   // Brocken, 1141 m
+    CHECK(t.quota(x, y) == doctest::Approx(1141.0).epsilon(0.03));
+    t.metri(50.2319, 8.4575, x, y);    // Großer Feldberg nel Taunus, 880 m
+    CHECK(t.quota(x, y) == doctest::Approx(880.0).epsilon(0.03));
+    // il teatro: stessi centro e cella, tre volte per lato, e i bordi dove li dice la carta
+    CHECK(t.colonne() >= 4000);
+    CHECK(t.lato() == doctest::Approx(90.0));
+    t.metri(50.6, 9.9, x, y);
+    CHECK(x == doctest::Approx(0.0).epsilon(1e-6));
+    CHECK(y == doctest::Approx(0.0).epsilon(1e-6));
+    CHECK(t.ovest() < -179000.0);
+    CHECK(t.est() > 179000.0);
 }
 
 TEST_CASE("resa del terreno: guardando in basso non resta cielo, ed è deterministica") {

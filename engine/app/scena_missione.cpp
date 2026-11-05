@@ -380,8 +380,8 @@ void ScenaMissione::scrivi(Tela& t, int x, int y, const std::string& riga, std::
 
 // le curve della carta di lavoro: la quinta è sempre più grossa, e a piena carta non diventano un groviglio
 double ScenaMissione::curve_lavoro_m(const VistaCarta& v) {
-    static constexpr double CURVE_M[VistaCarta::LIVELLO_MAX + 1] = {200.0, 100.0, 40.0, 20.0};
-    return CURVE_M[v.livello()];
+    const double s = v.scala();
+    return s > 500.0 ? 500.0 : s > 250.0 ? 200.0 : s > 120.0 ? 100.0 : s > 50.0 ? 40.0 : 20.0;
 }
 
 void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing) {
@@ -430,14 +430,15 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
         }
     }
     t.imposta_ritaglio(r);
-    // reticolo chilometrico ogni 10 km
+    // reticolo chilometrico ogni 10 km, 50 a tutto il teatro
     const double vx0 = v.cx() - r.w * scala / 2.0, vx1 = v.cx() + r.w * scala / 2.0, vy0 = v.cy() - r.h * scala / 2.0, vy1 = v.cy() + r.h * scala / 2.0;
-    for (double gx = std::ceil(vx0 / 10000.0) * 10000.0; gx < vx1; gx += 10000.0) {
+    const double passo_ret = scala > 400.0 ? 50000.0 : 10000.0;
+    for (double gx = std::ceil(vx0 / passo_ret) * passo_ret; gx < vx1; gx += passo_ret) {
         int px, py;
         carta(gx, 0, px, py);
         for (int y = r.y; y < r.y + r.h; y += 2) t.pixel(px, y, tinta::S_GRIGIO);
     }
-    for (double gy = std::ceil(vy0 / 10000.0) * 10000.0; gy < vy1; gy += 10000.0) {
+    for (double gy = std::ceil(vy0 / passo_ret) * passo_ret; gy < vy1; gy += passo_ret) {
         int px, py;
         carta(0, gy, px, py);
         for (int x = r.x; x < r.x + r.w; x += 2) t.pixel(x, py, tinta::S_GRIGIO);
@@ -536,7 +537,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     disegna_carta(t, vista_briefing_, false);
     b10_.disegna(t, rc.x, 12, "CARTA DI LAVORO · RHÖN", tinta::S_NERO);
     b7_.disegna(t, rc.x + rc.w, 13, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
-    b7_.disegna(t, rc.x, rc.y + rc.h + 6, "RETICOLO 10 KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
+    b7_.disegna(t, rc.x, rc.y + rc.h + 6, std::string("RETICOLO ") + (vista_briefing_.scala() > 400.0 ? "50" : "10") + " KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
     // l'ordine dattiloscritto col timbro
     const int ox = 6, oy = 18, ol = 312, oa = 456;

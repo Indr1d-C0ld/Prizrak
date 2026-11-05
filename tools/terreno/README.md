@@ -1,7 +1,7 @@
 # Terreno: dati per il motore
 
 Strumenti che preparano rilievo, copertura del suolo e acque delle zone giocabili nel formato che il motore
-(`engine/`) legge. Per ora c'è la vertical slice di Fulda nel 1986 (dossier 08 §4).
+(`engine/`) legge. Per ora c'è il teatro di Fulda nel 1986: il riquadro della vertical slice (dossier 08 §4) al centro e otto uguali attorno.
 
 | File | Che cosa fa |
 |---|---|
@@ -26,20 +26,25 @@ python3 -I tools/terreno/verifica_fulda.py
   i file ci sono già, lo script non li riscarica. I file scaricati si leggono soltanto: TIFF con Pillow e JSON con
   `json`.
 - Lo script importa in sola lettura il priority-flood di `tools/stile/carta.py` (`_riempi_conche`).
-- Tempo: circa 35 s con le fonti già scaricate (la parte lenta è il priority-flood in Python puro sulla griglia
-  idrografica di 2034 × 1472 celle); la prima volta si aggiunge il download, circa 73 MB.
+- Tempo: circa 6 minuti con le fonti già scaricate (la parte lenta è il priority-flood in Python puro sulla griglia
+  idrografica di 4089 × 4190 celle); la prima volta si aggiunge il download, circa 90 MB di tasselli e 230 MB di poligoni.
+- CORINE: il servizio dà errore 500 sulla pagina con i poligoni più grandi, e lo script la chiede a metà. Le pagine e il conteggio differiscono di un poligono.
+- Sotto i 50° N i tasselli hanno 3″ in longitudine invece di 4,5″: lo script li riporta a 4,5″ per fare un mosaico solo. Il riquadro di partenza non ne risente.
 - I prodotti stanno in `data/terreno/fulda/`. La verifica esce con codice 1 se un controllo fallisce.
 
 ## Riquadro, proiezione e griglia
 
-- Riquadro: da 50,05° a 51,15° N e da 9,05° a 10,75° E (`docs/00_VISIONE.md` §16, dossier 08 §4.1).
+- Teatro: da 48,95° a 52,25° N e da 7,35° a 12,45° E. Il riquadro di partenza (da 50,05° a 51,15° N, da 9,05° a 10,75° E; `docs/00_VISIONE.md` §16, dossier 08 §4.1) è al centro, e le sue celle si ricopiano dal tag `v0.16.0`: la verifica lo controlla. Prima di ricopiarle differivano 0 quote e 115 468 celle di suolo su 1 814 240, cioè la maglia del bosco misto, ancorata alla griglia, e i fiumi ricalcolati.
+- Al confine del centro i fiumi combaciano entro pochi passi, ma qualche ruscello nasce esattamente sul confine: sono i tratti che nel vecchio calcolo stavano sotto la soglia del bacino.
+- Ai bordi del teatro il bacino è sottostimato: il Reno, il Meno e il Neckar entrano da fuori e all'inizio contano solo i poligoni CORINE, con le linee larghe almeno 100 m.
+- L'errore della proiezione: il coseno è quello di 50,6°, quindi le distanze est-ovest sono esatte al centro e sbagliate del 3,5% circa ai bordi nord e sud.
 - Piano locale equirettangolare attorno al centro del riquadro (lat_c = 50,6°, lon_c = 9,9°), con gli angoli in
   radianti e R = 6 371 000 m:
   - x = (lon − lon_c) · cos(lat_c) · R, verso est;
   - y = (lat − lat_c) · R, verso nord.
 - Celle quadrate da 90 m allineate agli assi, centrate sul centro del riquadro e in numero sufficiente a coprirlo
-  tutto: **1334 colonne × 1360 righe** (120,06 × 122,4 km). Il centro della cella nord-ovest è a
-  x = −59 985 m, y = 61 155 m. La cella (r, c) ha centro x = x₀ + 90·c, y = y₀ − 90·r.
+  tutto: **4000 colonne × 4078 righe** (360 × 367 km). Il centro della cella nord-ovest è a
+  x = −179 955 m, y = 183 465 m. Il riquadro di partenza comincia a colonna 1333, riga 1359. La cella (r, c) ha centro x = x₀ + 90·c, y = y₀ − 90·r.
 - Le quote si ricampionano in modo bilineare sui centri dei pixel del GLO-90. I tasselli Copernicus sono
   *PixelIsPoint*: il pixel nord-ovest cade esattamente sul grado intero (per esempio 52° N, 9° E per `N51_00_E009`).
   A queste latitudini il passo è 3″ in latitudine e 4,5″ in longitudine (1200 × 800 pixel per tassello).
@@ -54,8 +59,8 @@ a sud e ognuna va da ovest a est (indice = riga · colonne + colonna).
 | Byte | Tipo | Campo | Valore a Fulda |
 |---|---|---|---|
 | 0 | char[4] | firma | `TER1` |
-| 4 | u16 | colonne | 1334 |
-| 6 | u16 | righe | 1360 |
+| 4 | u16 | colonne | 4000 |
+| 6 | u16 | righe | 4078 |
 | 8 | f32 | lato della cella (m) | 90 |
 | 12 | f64 | lat_c (gradi) | 50,6 |
 | 20 | f64 | lon_c (gradi) | 9,9 |

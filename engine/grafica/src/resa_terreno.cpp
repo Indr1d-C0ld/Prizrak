@@ -69,8 +69,17 @@ struct ResaTerreno::Vertice {
     double luce, dist, wx, wy; // livello di luce, distanza, coordinate del mondo
 };
 
-ResaTerreno::ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia)
-    : t_(t), luce_(luce), nebbia_(nebbia) {
+ResaTerreno::ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia, std::shared_ptr<const Precalcolo> precalcolo)
+    : t_(t), luce_(luce), nebbia_(nebbia), pre_(precalcolo ? std::move(precalcolo) : precalcola(t)) {}
+
+std::shared_ptr<const ResaTerreno::Precalcolo> ResaTerreno::precalcola(const Terreno& t) {
+    auto pre = std::make_shared<Precalcolo>();
+    auto& nx_ = pre->nx;
+    auto& ny_ = pre->ny;
+    auto& nz_ = pre->nz;
+    auto& scatole_ = pre->scatole;
+    auto& blocchi_c_ = pre->blocchi_c;
+    auto& quota_bordo_ = pre->quota_bordo;
     const int nc = t.colonne(), nr = t.righe();
     const std::size_t n = static_cast<std::size_t>(nc) * nr;
     nx_.resize(n);
@@ -107,6 +116,7 @@ ResaTerreno::ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap&
     for (int c = 0; c < nc; ++c) somma += t.quota_cella(c, 0) + t.quota_cella(c, nr - 1);
     for (int r = 0; r < nr; ++r) somma += t.quota_cella(0, r) + t.quota_cella(nc - 1, r);
     quota_bordo_ = somma / (2.0 * (nc + nr));
+    return pre;
 }
 
 void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo& v) const {
@@ -128,7 +138,7 @@ void ResaTerreno::disegna_cielo(Tela& tela, const Camera& cam, const Rettangolo&
 void ResaTerreno::disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& v) const {
     // Oltre la griglia: un piano di campi alla quota dell'ultimo giro di celle, con la stessa luce e la stessa foschia, così l'orizzonte non finisce nel
     // vuoto. È lo stesso suolo di Terreno::quota. Solo dove il terreno non ha scritto niente e la foschia non ha già coperto tutto: altrove l'immagine non cambia.
-    const double h = cam.pos().z - quota_bordo_;
+    const double h = cam.pos().z - pre_->quota_bordo;
     if (h <= 1.0) return;
     const double f = cam.focale();
     const int W = tela.larghezza();
@@ -302,16 +312,20 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
         const V3 p{t_.x(c), t_.y(r), t_.quota_cella(c, r) - abbassa};
         const V3 q = cam.in_camera(p);
         const auto& s = il_.sole;
-        const double luce = il_.ambiente + il_.diffusa * std::max(0.0, nx_[i] * s.x + ny_[i] * s.y + nz_[i] * s.z);
+        const double luce = il_.ambiente + il_.diffusa * std::max(0.0, pre_->nx[i] * s.x + pre_->ny[i] * s.y + pre_->nz[i] * s.z);
         return Vertice{q.x, q.y, q.z, luce, norma(p - cp), p.x, p.y};
     };
 
-    for (int r0 = 0; r0 < nr - 1; r0 += BLOCCO) {
+    // solo i blocchi che la foschia lascia vedere: su tutto il teatro passarli uno per uno costa più del disegno. Sono gli stessi che lo scarto qui sotto farebbe passare
+    const auto blocco_di = [&](double celle, int n) { return std::clamp(static_cast<int>(std::floor(celle)) / BLOCCO * BLOCCO, 0, std::max(n - 2, 0) / BLOCCO * BLOCCO); };
+    const int r_da = blocco_di((t_.y(0) - (cp.y + lontano)) / lato - 1.0, nr), r_a = blocco_di((t_.y(0) - (cp.y - lontano)) / lato + 1.0, nr);
+    const int c_da = blocco_di((cp.x - lontano - t_.x(0)) / lato - 1.0, nc), c_a = blocco_di((cp.x + lontano - t_.x(0)) / lato + 1.0, nc);
+    for (int r0 = r_da; r0 <= r_a && r0 < nr - 1; r0 += BLOCCO) {
         const int r1 = std::min(r0 + BLOCCO, nr - 1);
-        for (int c0 = 0; c0 < nc - 1; c0 += BLOCCO) {
+        for (int c0 = c_da; c0 <= c_a && c0 < nc - 1; c0 += BLOCCO) {
             const int c1 = std::min(c0 + BLOCCO, nc - 1);
             // scatola del blocco e scarto fuori dalla fascia (un blocco tutto oltre un piano è fuori)
-            const auto& [zmin, zmax] = scatole_[static_cast<std::size_t>(r0 / BLOCCO) * blocchi_c_ + c0 / BLOCCO];
+            const auto& [zmin, zmax] = pre_->scatole[static_cast<std::size_t>(r0 / BLOCCO) * pre_->blocchi_c + c0 / BLOCCO];
             const double xa = t_.x(c0), xb = t_.x(c1), y_a = t_.y(r1), y_b = t_.y(r0);
             int dentro_vicino = 0, fuori[4] = {0, 0, 0, 0};
             for (int k = 0; k < 8; ++k) {

@@ -8,6 +8,7 @@ Esce con codice 1 se un controllo fallisce.
 import math
 import os
 import struct
+import subprocess
 import sys
 import tomllib
 
@@ -90,6 +91,8 @@ def anteprima(t, percorso):
         d.line([(c - 4, r), (c + 4, r)], fill=(255, 255, 255))
         d.line([(c, r - 4), (c, r + 4)], fill=(255, 255, 255))
         d.text((c + 6, r - 6), nome, fill=(255, 255, 255))
+    # a un terzo: tutto il teatro a 270 m per pixel, perché il file resti leggero
+    img = img.resize((img.width // 3, img.height // 3), Image.LANCZOS)
     img.save(percorso, optimize=True)
 
 
@@ -118,7 +121,22 @@ def main():
     zmin, zmax = t.z.min(), t.z.max()
     controlla(abs(zmin - meta["quote"]["minima_m"]) < 0.05 and abs(zmax - meta["quote"]["massima_m"]) < 0.05,
               f"quota minima e massima {zmin:.1f} e {zmax:.1f} m uguali al toml")
-    controlla(95 <= zmin <= 115 and 975 <= zmax <= 995, "quote nell'intervallo atteso, circa 105–986 m")
+    # il riquadro di partenza: le sue celle sono identiche a quelle del tag, e dentro ci sono le quote attese
+    def dal_tag(nome):
+        return subprocess.run(["git", "-C", RADICE, "show", f"v0.16.0:data/terreno/fulda/{nome}"], check=True, capture_output=True).stdout
+    vq, vs = dal_tag("quote.ter"), dal_tag("suolo.ter")
+    _, c0, r0, _, _, _, x00, y00, _, _ = struct.unpack("<4sHHfddffff", vq[:44])
+    dc, dr = round((x00 - t.x0) / t.cella), round((t.y0 - y00) / t.cella)
+    with open(os.path.join(CARTELLA, "quote.ter"), "rb") as f:
+        nq = np.frombuffer(f.read(), dtype="<u2", offset=44).reshape(t.righe, t.colonne)
+    with open(os.path.join(CARTELLA, "suolo.ter"), "rb") as f:
+        ns = np.frombuffer(f.read(), dtype="u1", offset=8).reshape(t.righe, t.colonne)
+    cq = np.frombuffer(vq, dtype="<u2", offset=44).reshape(r0, c0)
+    cs = np.frombuffer(vs, dtype="u1", offset=8).reshape(r0, c0)
+    controlla(np.array_equal(nq[dr:dr + r0, dc:dc + c0], cq), f"quote del riquadro di partenza identiche al tag v0.16.0 ({c0} × {r0}, da colonna {dc}, riga {dr})")
+    controlla(np.array_equal(ns[dr:dr + r0, dc:dc + c0], cs), "suolo del riquadro di partenza identico al tag v0.16.0")
+    centro = t.z[dr:dr + r0, dc:dc + c0]
+    controlla(95 <= centro.min() <= 115 and 975 <= centro.max() <= 995, "quote del riquadro di partenza nell'intervallo atteso, circa 105–986 m")
 
     print("quote note (bilineare sul file, attese dal dossier 08 §4.2)")
     for nome, lat, lon, attesa in L.QUOTE_NOTE:

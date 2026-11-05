@@ -611,12 +611,13 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - L'emissione del Relyef si sente: stazioni e RC-135 lo identificano, la batteria va in allerta e due di loro danno il punto. Turbolenza di Dryden dal vento della missione.
    - La pagina STAT mostra la sagoma dell'aereo con i danni per zona.
    - Manuale: capitolo 3 §3.4.1 e §3.6.1, capitolo 7, capitolo 9 §9.5, appendice A.
-   - Prossimi nodi (proposta, non confermata): annotazioni e simboli della carta del briefing, centro di controllo che chiude la slice, schede dei mezzi con le armi, strade e traffico a lotti, schermata del carico, cannone e missioni di azione.
+   t. **Il teatro 3×3** (nodo 17, versione 0.17.0): il riquadro di partenza resta al centro, identico, con otto uguali attorno. 360 × 367 km, da 48,95 a 52,25° N e da 7,35 a 12,45° E, quote da Copernicus GLO-90 del 2011–2015 e suolo CORINE 1990. Gli otto riquadri nuovi sono ancora vuoti di basi, radar e bersagli: si popolano a lotti, con posizioni storiche o dichiarate stima (richiesta dell'utente del 5/11/2026).
+   - Prossimi nodi (proposta, non confermata): popolare il teatro a lotti con città, aeroporti, centrali, basi, radar, SAM e mezzi di tutte le fazioni, e missioni distribuite sull'area; annotazioni e simboli della carta del briefing, centro di controllo che chiude la slice, schede dei mezzi con le armi, strade e traffico a lotti, schermata del carico, cannone e missioni di azione.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori
    mappa): il Prizrak, una rete di difesa con HAWK e un radar di scoperta,
    Beryoza, TV e laser con una KAB-500L, briefing e debriefing minimi, replay con le bolle di scoperta. Se questo
-   diverte, il resto si costruisce sopra. Riquadro 50,05–51,15°N, 9,05–10,75°E (circa 122 × 120 km, quote 105–986 m).
+   diverte, il resto si costruisce sopra. Riquadro di partenza 50,05–51,15°N, 9,05–10,75°E (circa 122 × 120 km, quote 105–986 m); dal nodo 17 è il centro di un teatro di 360 × 367 km.
    Missioni di prova proposte nel dossier 08: «Occhio della Rhön» (ricognizione negabile in pace), «Porta aperta»
    (batteria I-HAWK con KAB-500L), «Nodo di Kirchheim» (viadotti degli svincoli autostradali), «Cavalleria a terra»
    (elicotteri all'alba), facoltativa «Fumo su Eichhof» (deposito di carburante).

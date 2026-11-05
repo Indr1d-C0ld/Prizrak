@@ -368,7 +368,8 @@ private:
     std::string vista_ = "frontale";
     int inquadratura_ = 0;
     std::unique_ptr<Modello> mod_prizrak_, mod_kab_, mod_mim_;   // data/modelli/, se ci sono
-    Terreno terreno_;
+    std::shared_ptr<const Terreno> terreno_possesso_;
+    const Terreno& terreno_;
     std::unique_ptr<ResaTerreno> resa_;
     Illuminazione il_;
     std::array<double, 256> luminanza_{};

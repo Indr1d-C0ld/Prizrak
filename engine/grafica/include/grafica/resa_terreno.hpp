@@ -5,6 +5,7 @@
 // fasce secondo l'elevazione. Blocchi di 32 celle con il passo che cresce con la distanza e «gonne» verticali contro
 // le crepe tra blocchi di dettaglio diverso; ritaglio sul piano vicino per volare bassi.
 
+#include <memory>
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -26,7 +27,15 @@ struct Illuminazione {
 
 class ResaTerreno {
 public:
-    ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia);
+    // Normali e scatole dei blocchi: non cambiano col terreno, e sul teatro intero costano quasi un secondo. Chi crea più scene sullo stesso terreno le condivide
+    struct Precalcolo {
+        std::vector<float> nx, ny, nz;   // normali dei vertici della griglia
+        std::vector<std::pair<double, double>> scatole;   // quota minima e massima di ogni blocco
+        int blocchi_c = 0;
+        double quota_bordo = 0.0;
+    };
+    static std::shared_ptr<const Precalcolo> precalcola(const Terreno& t);
+    ResaTerreno(const Terreno& t, const Colormap& luce, const Colormap& nebbia, std::shared_ptr<const Precalcolo> precalcolo = nullptr);
 
     void disegna(Tela& tela, const Camera& cam, const Illuminazione& il);
     // Dopo disegna(), con la stessa camera: i modelli a facce piatte nello stesso z-buffer (tempo in s per le antenne)
@@ -57,10 +66,7 @@ private:
     const Terreno& t_;
     const Colormap& luce_;
     const Colormap& nebbia_;
-    std::vector<float> nx_, ny_, nz_;   // normali dei vertici della griglia
-    std::vector<std::pair<double, double>> scatole_;   // quota minima e massima di ogni blocco
-    int blocchi_c_ = 0;
-    double quota_bordo_ = 0.0;
+    std::shared_ptr<const Precalcolo> pre_;
     mutable std::vector<float> zbuf_;   // 1/w della tela intera (righe disgiunte per fascia)
     Illuminazione il_;
     Statistiche stat_;

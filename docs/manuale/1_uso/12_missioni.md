@@ -49,7 +49,7 @@ ore»; nel gioco, per ora, è quella vera.
   puntinato, acqua, abitati, curve di livello con la quinta più grossa, reticolo ogni 10 km. A matita rossa
   la rotta, i punti e il bersaglio (la croce); a matita blu le minacce: l'anello di 20 km dell'I-HAWK, il radar della
   Wasserkuppe. Il nemico è blu e noi rossi, come nelle carte sovietiche. Si apre sulla zona della missione; la **rotella**
-  ingrandisce fino a ×8 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 200 m a 100, 40 e 20. Sotto la carta
+  ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta
   trovate le curve e la scala di adesso. La carta non esce dalla zona dei dati. Annotazioni e simboli NATO e sovietici non ci sono ancora.
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
@@ -100,8 +100,7 @@ replay: chi rivede il volo la vede accadere.
 
 ## 12.4.1 Il limite della zona
 
-Il terreno del teatro è un riquadro di dati veri di 120 × 122 km. La zona delle operazioni finisce **5 km oltre quel bordo**: il margine c'è perché
-una virata larga non chiuda la missione. Il punto 3 dell'ordine è a 9 km dal bordo sud, e il pilota di prova, virando dopo l'attacco, ne esce di 1 km.
+Il terreno del teatro è un riquadro di dati veri di 360 × 367 km, da 48,95 a 52,25° N e da 7,35 a 12,45° E: quello di partenza al centro, identico, e otto uguali attorno. La zona delle operazioni finisce **5 km oltre quel bordo**: il margine c'è perché una virata larga non chiuda la missione.
 
 - **A 10 km dal limite**, cioè 5 km dentro i dati: «VICINI AL LIMITE DELLA ZONA» nel registro, «LIMITE ZONA: PRUA 090» sull'Ekran, con la prua
   verso il centro del teatro, «LIMITE ZONA» a intermittenza sull'HUD e la spia ATTENZIONE. Un guasto ha la precedenza sull'Ekran.

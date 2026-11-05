@@ -12,7 +12,7 @@ namespace prizrak {
 
 class VistaCarta {
 public:
-    static constexpr int LIVELLO_MAX = 3;   // oltre, una cella da 90 m sarebbe più di tre pixel: più grande, non più dettagliata
+    static constexpr int LIVELLO_MAX = 5;   // su tutto il teatro: oltre, una cella da 90 m sarebbe più di tre pixel, più grande e non più dettagliata
 
     VistaCarta() = default;
     VistaCarta(double x0, double y0, double x1, double y1, Rettangolo r)

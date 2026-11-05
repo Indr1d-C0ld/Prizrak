@@ -1,5 +1,6 @@
 #include "volo_prova.hpp"
 
+#include <map>
 #include <algorithm>
 #include <bit>
 #include <chrono>
@@ -26,11 +27,23 @@ struct InquadraturaEsterna {
 constexpr InquadraturaEsterna INQUADRATURE[] = {{"INSEGUIMENTO", -38.0, 0.0, 9.0}, {"DESTRA", 10.0, 32.0, 4.0},   {"DAVANTI", 38.0, 0.0, 5.0},
                                                 {"SINISTRA", 10.0, -32.0, 4.0},    {"SOPRA", -8.0, 0.0, 45.0},    {"SOTTO", 8.0, 0.0, -40.0}};
 
-Terreno carica_terreno(const std::string& d) {
-    const std::string fulda = d + "/terreno/fulda";
-    if (std::filesystem::exists(fulda + "/quote.ter") && std::filesystem::exists(fulda + "/suolo.ter"))
-        return Terreno::carica(fulda);
-    return Terreno::procedurale();
+// Il terreno è grande e non cambia: per ogni cartella di dati si carica una volta, e ogni scena nuova, una missione dopo l'altra, lo condivide
+struct TeatroCaricato {
+    std::shared_ptr<const Terreno> terreno;
+    std::shared_ptr<const ResaTerreno::Precalcolo> resa;
+};
+TeatroCaricato& teatro(const std::string& d) {
+    static std::map<std::string, TeatroCaricato> caricati;
+    TeatroCaricato& c = caricati[d];
+    if (!c.terreno) {
+        const std::string fulda = d + "/terreno/fulda";
+        if (std::filesystem::exists(fulda + "/quote.ter") && std::filesystem::exists(fulda + "/suolo.ter"))
+            c.terreno = std::make_shared<const Terreno>(Terreno::carica(fulda));
+        else
+            c.terreno = std::make_shared<const Terreno>(Terreno::procedurale());
+        c.resa = ResaTerreno::precalcola(*c.terreno);
+    }
+    return c;
 }
 
 }  // namespace
@@ -44,10 +57,11 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
       b7_(Carattere::carica(d + "/stile/caratteri/gost_b7.fnt")),
       fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")),
       cockpit_(d),
-      terreno_(carica_terreno(d)),
+      terreno_possesso_(teatro(d).terreno),
+      terreno_(*terreno_possesso_),
       aereo_(DatiAereo::carica(d + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(d + "/aerei/prizrak/comandi_volo.toml")),
       brandeggio_(r) {
-    resa_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_);
+    resa_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_, teatro(d).resa);
     // il giorno della tavola 5: Sole a 205° e 30°, foschia a 45 km
     const double az = 205.0 * G, el = 30.0 * G;
     il_.sole = {std::sin(az) * std::cos(el), std::cos(az) * std::cos(el), std::sin(el)};
@@ -876,13 +890,12 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
 
 void VoloProva::disegna_fondo_carta() {
     // Il fondo della carta di controllo: la carta d'epoca dal suolo e dalle curve di livello, più fitte man mano che si ingrandisce, e il
-    // reticolo di 10 km. Non si muove con l'aereo: si rifà solo quando la carta si sposta
+    // reticolo di 10 o 50 km. Non si muove con l'aereo: si rifà solo quando la carta si sposta
     const Rettangolo& r = carta_.area();
     if (fondo_livello_ == carta_.livello() && fondo_cx_ == carta_.cx() && fondo_cy_ == carta_.cy()) return;
     fondo_livello_ = carta_.livello(), fondo_cx_ = carta_.cx(), fondo_cy_ = carta_.cy();
     fondo_carta_.resize(static_cast<std::size_t>(r.w) * r.h);
-    static constexpr double CURVE_M[VistaCarta::LIVELLO_MAX + 1] = {200.0, 100.0, 50.0, 20.0};
-    const double passo = CURVE_M[carta_.livello()];
+    const double sc = carta_.scala(), passo = sc > 500.0 ? 500.0 : sc > 250.0 ? 200.0 : sc > 120.0 ? 100.0 : sc > 50.0 ? 50.0 : 20.0;
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     // una riga di quote in più e un pixel in più a destra, per le curve
     std::vector<int> quote(static_cast<std::size_t>(r.w + 1) * (r.h + 1));
@@ -911,13 +924,15 @@ void VoloProva::disegna_fondo_carta() {
         }
     const auto reticolo = static_cast<std::uint8_t>(blocco::CARTA + 6);
     const double m = carta_.scala() * r.w / 2.0, n = carta_.scala() * r.h / 2.0;
-    for (double gx = std::ceil((carta_.cx() - m) / 10000.0) * 10000.0; gx < carta_.cx() + m; gx += 10000.0) {
+    // a tutto il teatro 10 km farebbero un pixel su dodici: il reticolo si allarga
+    const double passo_ret = carta_.scala() > 400.0 ? 50000.0 : 10000.0;
+    for (double gx = std::ceil((carta_.cx() - m) / passo_ret) * passo_ret; gx < carta_.cx() + m; gx += passo_ret) {
         int px, py;
         carta_.schermo(gx, carta_.cy(), px, py);
         for (int y = 0; y < r.h; y += 4)
             if (px >= r.x && px < r.x + r.w) fondo_carta_[static_cast<std::size_t>(y) * r.w + (px - r.x)] = reticolo;
     }
-    for (double gy = std::ceil((carta_.cy() - n) / 10000.0) * 10000.0; gy < carta_.cy() + n; gy += 10000.0) {
+    for (double gy = std::ceil((carta_.cy() - n) / passo_ret) * passo_ret; gy < carta_.cy() + n; gy += passo_ret) {
         int px, py;
         carta_.schermo(carta_.cx(), gy, px, py);
         for (int x = 0; x < r.w; x += 4)
@@ -937,11 +952,12 @@ void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& 
     t.linea(m.x, m.y, m.x, m.y + m.h - 1, inchiostro);
     t.imposta_ritaglio(m);
     const int x = m.x + 8;
-    static constexpr int CURVE_M[VistaCarta::LIVELLO_MAX + 1] = {200, 100, 50, 20};
     b7_.disegna(t, x, m.y + 6, "CARTA DI CONTROLLO", timbro);
     b7_.disegna(t, x, m.y + 17, "F1 TORNA AL COCKPIT", inchiostro);
     b7_.disegna(t, x, m.y + 32, "×" + std::to_string(1 << carta_.livello()) + " · 1 PX = " + numero(carta_.scala(), 0) + " M", inchiostro);
-    b7_.disegna(t, x, m.y + 43, "CURVE " + std::to_string(CURVE_M[carta_.livello()]) + " M · RETICOLO 10 KM", inchiostro);
+    const double sc_m = carta_.scala();
+    const int curve_m = sc_m > 500.0 ? 500 : sc_m > 250.0 ? 200 : sc_m > 120.0 ? 100 : sc_m > 50.0 ? 50 : 20;
+    b7_.disegna(t, x, m.y + 43, "CURVE " + std::to_string(curve_m) + " M · RETICOLO " + (sc_m > 400.0 ? "50" : "10") + " KM", inchiostro);
     b7_.disegna(t, x, m.y + 54, "ROTELLA: ZOOM · DESTRO: SPOSTA", inchiostro);
     const Rettangolo tasto = tasto_segui();
     t.cornice(tasto.x, tasto.y, tasto.w, tasto.h, inchiostro);
