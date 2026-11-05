@@ -251,6 +251,7 @@ void ScenaMissione::nuova() {
     volo_->azzera_interfaccia();
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
+    volo_->turbolenza(dm_.vento_m_s);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     missione_ = std::make_unique<Missione>(dm_);

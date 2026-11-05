@@ -57,3 +57,7 @@ db = [..]                        # uno per banda
 ## Avvisatore radar (`data/sensori/spo15.toml`), dossier 02 §4.1
 
 Bande coperte (GHz), sensibilità (dBm), settori e precisione, tempi; quali radar della slice vede.
+
+## Il Relyef e chi lo ascolta (`data/sensori/relyef.toml`, `[[ascolto]]` e `[allerta_esm]` dello scenario), dossier 06 §6.1
+
+Il Relyef emette finché il Prizrak segue il suolo. Ogni ascoltatore lo riceve con la formula a una via, con la sua sensibilità, il suo guadagno e la linea di vista sul terreno, una volta al secondo. Dopo `identifica_s` secondi sentiti l'ha identificato. Un'identificazione mette la batteria in allerta, dopo `ritardo_s`, con `valutazione_s` e `lancio_dopo_aggancio_s` ridotti per `durata_s`. Due ascoltatori che sentono insieme danno un punto: la batteria punta l'HPI da lì anche senza scoperta di PAR e CWAR.

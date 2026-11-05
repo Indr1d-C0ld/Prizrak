@@ -93,11 +93,12 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
     if (mfd == 0) {
         // MFD sinistro: i tasti in alto scelgono la pagina; in basso la carta ha le sue regolazioni, MENU va avanti
         if (tasto == PIAN && pagina_[0] == PIAN) piano_elenco_ = !piano_elenco_;   // di nuovo PIAN: carta o elenco
+        if (tasto == SAU && pagina_[0] == SAU) comando_suolo();                    // di nuovo SAU, che qui si chiama SUO: l'inseguimento del terreno
         if (tasto <= SAU) {
             pagina_[0] = tasto;
             return;
         }
-        const bool circ = aereo_.modo_sau() == ModoSau::circuito;
+        const bool circ = cerchio_o_ippodromo();
         switch (pagina_[0]) {
             case CART:
                 if (tasto == 5) carta_minacce_ = !carta_minacce_;
@@ -116,8 +117,8 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                 if (tasto == 5) comando_rotta();
                 if (tasto == 6) c.circuito = true;
                 if (tasto == 7) {
-                    // in cerchio il tasto gira il verso; altrimenti la quota: inserita, o via
-                    if (circ) aereo_.circuito_verso(-aereo_.circuito().verso);
+                    // in cerchio il tasto sceglie che cosa regolano + e −; altrimenti la quota: inserita, o via
+                    if (circ) cerchio_regola_ = (cerchio_regola_ + 1) % (ippodromo_.attivo ? 4 : 3);
                     else if (aereo_.modo_sau() == ModoSau::quota) aereo_.sau(ModoSau::spento);
                     else if (aereo_.modo_sau() == ModoSau::rotta) {
                         const double q = aereo_.quota_impostata();
@@ -127,8 +128,19 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                         aereo_.sau(ModoSau::quota);
                     }
                 }
-                if (tasto == 8) circ ? cambia_raggio(1) : cambia_quota(1);
-                if (tasto == 9) circ ? cambia_raggio(-1) : cambia_quota(-1);
+                if (tasto == 8 || tasto == 9) {
+                    const int verso = tasto == 8 ? 1 : -1;
+                    if (!circ || cerchio_regola_ == CERCHIO_QUOTA) cambia_quota(verso);
+                    else if (cerchio_regola_ == CERCHIO_RAGGIO) cambia_raggio(verso);
+                    else if (ippodromo_.attivo) {
+                        Ippodromo k = ippodromo_;
+                        if (cerchio_regola_ == CERCHIO_VERSO) k.verso = verso;
+                        else k.lunghezza = std::clamp(k.lunghezza + verso * 1000.0, 4000.0, 40000.0);
+                        cambia_ippodromo(k);
+                    } else {
+                        aereo_.circuito_verso(verso);
+                    }
+                }
                 break;
             default:
                 if (tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
@@ -154,6 +166,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 2 || tasto == 3) sistemi_.scarica_estintore(tasto - 2, aereo_);
             if (tasto == 4) sistemi_.isola_serbatoi(aereo_);
             if (tasto == 5) pagina_[1] = TV;
+            if (tasto == 6) stat_sagoma_ = !stat_sagoma_;
             break;
         case ARMA:
             if (tasto == 1) c.baie = true;
@@ -325,8 +338,8 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
     if (mfd == 0) {
         static const char* PAGINE_S[5] = {"CARTA: ROTTA, RADAR, SCIA, MISSILI, LINEA DI MIRA", "NAVIGAZIONE: PROSSIMO PUNTO, DISTANZA, ORARI",
                                           "PIANO DI VOLO: LA CARTA DEL TRAGITTO, CHE SI CAMBIA; DI NUOVO: L'ELENCO DEGLI ORARI",
-                                          "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI", "AUTOPILOTA SAU: ROTTA, CERCHIO, QUOTA"};
-        const bool circ = aereo_.modo_sau() == ModoSau::circuito;
+                                          "FIRMA RADAR: PER SETTORE E VERSO I RADAR VICINI", pagina_[0] == SAU ? "RELYEF, CHE EMETTE: SEGUE IL SUOLO, O IL DIRETTORE A SAU SPENTO; GIRA FRA MORBIDA, DURA, SPENTO" : "AUTOPILOTA SAU: ROTTA, CERCHIO, QUOTA"};
+        const bool circ = cerchio_o_ippodromo();
         if (tasto >= 0 && tasto < 5) cosa = PAGINE_S[tasto];
         else if (pagina_[0] == CART) {
             if (tasto == 5) cosa = "MOSTRA O NASCONDE LE PORTATE DEI RADAR";
@@ -341,12 +354,18 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
             else if (tasto == 8) cosa = "TOGLIE IL PUNTO SCELTO; B E L'USCITA RESTANO";
             else if (tasto == 9) cosa = "VOLA DIRETTI AL PUNTO SCELTO";
         } else if (pagina_[0] == SAU) {
-            if (tasto == 5) cosa = "SEGUE I PUNTI DEL PIANO ALLA QUOTA IMPOSTATA; IL TERRENO NON LO GUARDA";
-            else if (tasto == 6) cosa = "GIRA ATTORNO AL PUNTO CHE LA TORRETTA GUARDA, O AL PUNTO DI ROTTA";
-            else if (tasto == 7 && circ) cosa = "GIRA NELL'ALTRO VERSO";
+            if (tasto == 5) cosa = "SEGUE I PUNTI DEL PIANO ALLA QUOTA IMPOSTATA; IL TERRENO LO GUARDA SOLO COL RELYEF";
+            else if (tasto == 6) cosa = "CERCHIO ATTORNO AL PUNTO CHE LA TORRETTA GUARDA, O AL PUNTO DI ROTTA; POI IPPODROMO; POI SPENTO";
+            else if (tasto == 7 && circ) cosa = ippodromo_.attivo ? "SCEGLIE CHE COSA REGOLANO + E −: RAGGIO, QUOTA, VERSO O LUNGHEZZA" : "SCEGLIE CHE COSA REGOLANO + E −: RAGGIO, QUOTA O VERSO";
             else if (tasto == 7) cosa = "TIENE LA QUOTA DI ADESSO, ALI LIVELLATE";
-            else if (tasto == 8) cosa = circ ? "RAGGIO: 500 M IN PIÙ, FINO A 20 KM" : "QUOTA IMPOSTATA: 100 M IN PIÙ";
-            else if (tasto == 9) cosa = circ ? "RAGGIO: 500 M IN MENO, FINO A 1 KM" : "QUOTA IMPOSTATA: 100 M IN MENO";
+            else if (tasto == 8 && circ && cerchio_regola_ == CERCHIO_RAGGIO) cosa = "RAGGIO: 500 M IN PIÙ, FINO A 20 KM";
+            else if (tasto == 9 && circ && cerchio_regola_ == CERCHIO_RAGGIO) cosa = "RAGGIO: 500 M IN MENO, FINO A 1 KM";
+            else if (tasto == 8 && circ && cerchio_regola_ == CERCHIO_LUNGHEZZA) cosa = "GAMBE: 1 KM IN PIÙ, FINO A 40 KM";
+            else if (tasto == 9 && circ && cerchio_regola_ == CERCHIO_LUNGHEZZA) cosa = "GAMBE: 1 KM IN MENO, FINO A 4 KM";
+            else if (tasto == 8 && circ && cerchio_regola_ == CERCHIO_VERSO) cosa = "GIRA IN SENSO ORARIO";
+            else if (tasto == 9 && circ && cerchio_regola_ == CERCHIO_VERSO) cosa = "GIRA IN SENSO ANTIORARIO";
+            else if (tasto == 8) cosa = "QUOTA IMPOSTATA: 100 M IN PIÙ";
+            else if (tasto == 9) cosa = "QUOTA IMPOSTATA: 100 M IN MENO";
         } else if (tasto == 9) {
             cosa = "LA PAGINA SUCCESSIVA";
         }
@@ -370,6 +389,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
             case STAT:
                 if (tasto == 0 || tasto == 1) cosa = "ACCESO: LO SPEGNE. SPENTO: PROVA A RIACCENDERLO, 15 S, SOPRA 350 KM/H E SOTTO 10 KM";
                 else if (tasto == 2 || tasto == 3) cosa = "UNA SCARICA SOLA SUL SUO MOTORE: PRIMA SPEGNETELO, O DI RADO BASTA";
+                else if (tasto == 6) cosa = stat_sagoma_ ? "PASSA ALL'ELENCO COI VALORI" : "PASSA ALLA SAGOMA DELL'AEREO";
                 else if (tasto == 4) cosa = "CHIUDE I SERBATOI CHE PERDONO: SMETTONO, E QUEL CHE RESTA DENTRO NON SI USA PIÙ";
                 else if (tasto == 5) cosa = "TORNA ALLA PAGINA TV";
                 break;
@@ -452,7 +472,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
         static const char* SU[5] = {"CART", "NAV", "PIAN", "RCS", "SAU"};
         for (int i = 0; i < 5; ++i) e[static_cast<std::size_t>(i)] = {SU[i], i == pagina_[0] ? 2 : 1, ""};
         const ModoSau modo = aereo_.modo_sau();
-        const bool circ = modo == ModoSau::circuito;
+        const bool circ = cerchio_o_ippodromo();
         if (pagina_[0] == CART) {
             e[5] = {"MIN", carta_minacce_ ? 2 : 1, ""};
             e[6] = {"ORA", 0, ""};
@@ -468,11 +488,27 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             return e;
         } else if (pagina_[0] == SAU) {
             const bool regola = circ || modo == ModoSau::quota || modo == ModoSau::rotta;
-            e[5] = {"ROT", modo == ModoSau::rotta ? 2 : 1, "ROTTA"};
-            e[6] = {"CIR", circ ? 2 : 1, "CERCHIO"};
-            e[7] = circ ? EtichettaMfd{"VER", 1, "VERSO"} : EtichettaMfd{"QUO", modo == ModoSau::quota ? 2 : 1, "QUOTA"};
-            e[8] = {circ ? "R+" : "Q+", regola ? 1 : 0, circ ? "RAGGIO +" : "QUOTA +"};
-            e[9] = {circ ? "R-" : "Q-", regola ? 1 : 0, circ ? "RAGGIO −" : "QUOTA −"};
+            e[SAU] = suolo_attivo_ ? EtichettaMfd{suolo_dura_ ? "DUR" : "MOR", 2, suolo_dura_ ? "SUOLO, DURA" : "SUOLO, MORBIDA"} : EtichettaMfd{"SUO", 1, "SUOLO"};
+            e[5] = {"ROT", modo == ModoSau::rotta && !ippodromo_.attivo ? 2 : 1, "ROTTA"};
+            e[6] = ippodromo_.attivo ? EtichettaMfd{"IPP", 2, "IPPODROMO"} : EtichettaMfd{"CIR", circ ? 2 : 1, "CERCHIO"};
+            if (circ && cerchio_regola_ == CERCHIO_RAGGIO) {
+                e[7] = {"RAG", 2, "REGOLA: RAGGIO"};
+                e[8] = {"R+", 1, "RAGGIO +"};
+                e[9] = {"R-", 1, "RAGGIO −"};
+            } else if (circ && cerchio_regola_ == CERCHIO_VERSO) {
+                e[7] = {"VER", 2, "REGOLA: VERSO"};
+                const int gira = ippodromo_.attivo ? ippodromo_.verso : aereo_.circuito().verso;
+                e[8] = {"ORA", gira >= 0 ? 2 : 1, "ORARIO"};
+                e[9] = {"ANT", gira < 0 ? 2 : 1, "ANTIORARIO"};
+            } else if (ippodromo_.attivo && cerchio_regola_ == CERCHIO_LUNGHEZZA) {
+                e[7] = {"LUN", 2, "REGOLA: LUNGHEZZA"};
+                e[8] = {"L+", 1, "LUNGHEZZA +"};
+                e[9] = {"L-", 1, "LUNGHEZZA −"};
+            } else {
+                e[7] = circ ? EtichettaMfd{"QUO", 2, "REGOLA: QUOTA"} : EtichettaMfd{"QUO", modo == ModoSau::quota ? 2 : 1, "QUOTA"};
+                e[8] = {"Q+", regola || suolo_attivo_ ? 1 : 0, "QUOTA +"};
+                e[9] = {"Q-", regola || suolo_attivo_ ? 1 : 0, "QUOTA −"};
+            }
             return e;
         }
         e[9] = {"MENU", 1, ""};
@@ -504,6 +540,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             }
             e[4] = {"ISOL", sistemi_.c_e_perdita() ? 2 : 0, "ISOLA"};
             e[5] = {"TV", 1, ""};
+            e[6] = stat_sagoma_ ? EtichettaMfd{"ELE", 1, "ELENCO"} : EtichettaMfd{"SAG", 1, "SAGOMA"};
             break;
         case REG:
             e[0] = {"REG", nastro_acceso_ ? 2 : 1, ""};
@@ -544,8 +581,8 @@ void VoloProva::pagina_arma() {
     scrivi(100, 3, "B1", kab_rimaste_ >= 2 ? 7 : 2, Allinea::destra);
     scrivi(124, 3, "B2", kab_rimaste_ >= 1 ? 7 : 2, Allinea::destra);
     const auto& s = aereo_.stato();
-    // la zona di lancio: le distanze dal bersaglio dentro la finestra misurata sulla bomba, sulla rotta (come «SGANCIO» nell'HUD, che in più
-    // guarda lo scarto di lato e la torretta); col laser in raffreddamento, solo la caduta libera. E la distanza dal bersaglio designato
+    // la zona di lancio: la tabella della finestra, una stima in volo diritto e livellato, sulla rotta; decide «SGANCIO» nell'HUD, che simula lo sgancio di adesso.
+    // Col laser in raffreddamento, solo la caduta libera. E la distanza dal bersaglio designato
     scrivi(4, 15, "ZONA DI LANCIO", 5);
     std::optional<double> distanza;
     if (punto_ && torretta_fuori()) distanza = std::hypot((*punto_)[0] - s.x, (*punto_)[1] - s.y) / 1000.0;
@@ -776,14 +813,7 @@ void VoloProva::pagina_piano() {
         if (k == selezionato_) t.cornice(px - 3, py - 3, 7, 7, colore(7));
         fosforo_.disegna(t, std::min(px + 4, PIANO_W - 12), py - 3, rotta_[i].nome, colore(g));
     }
-    if (aereo_.modo_sau() == ModoSau::circuito) {
-        const auto& k = aereo_.circuito();
-        for (int a = 0; a < 60; a += 2) {
-            griglia(k.x + k.raggio * std::sin(a * 6.0 * G), k.y + k.raggio * std::cos(a * 6.0 * G), px, py);
-            griglia(k.x + k.raggio * std::sin((a + 1) * 6.0 * G), k.y + k.raggio * std::cos((a + 1) * 6.0 * G), qx, qy);
-            t.linea(px, py, qx, qy, colore(5));
-        }
-    }
+    disegna_tracciato_sau(t, griglia, colore(5));
     griglia(posa_.x, posa_.y, px, py);
     const double pr = posa_.prua * G;
     t.linea(px, py, px + static_cast<int>(std::lround(std::sin(pr) * 5)), py - static_cast<int>(std::lround(std::cos(pr) * 5)), colore(7));
@@ -853,6 +883,164 @@ void VoloProva::pagina_stato(const Posa&) {
     scrivi(125, y, std::string("EST ") + (mo0.estintore ? "1" : "-") + (mo1.estintore ? "2" : "-"), 5, Allinea::destra);
 }
 
+namespace {
+enum ZonaSagoma : std::uint8_t { FUORI, PELLE, SERBATOI, MOTORE1, MOTORE2, IDRAULICA1, IDRAULICA2, BAIE, TORRETTA, N_ZONE };
+}
+
+void VoloProva::prepara_sagoma() {
+    // La sagoma dal modello, vista dall'alto col muso in su: ogni faccia riempie la sua zona. Motori, baie, torretta e superfici vengono dalle parti e dai materiali del
+    // modello; i serbatoi non ci sono, quindi sono una PROPOSTA di disegno: la parte interna delle ali attorno alle baie, come dossier 09 §5 li mette (ali e fusoliera).
+    // Le superfici di comando sinistre sono dell'impianto idraulico 1, le destre del 2: PROPOSTA anche questa
+    sagoma_.assign(static_cast<std::size_t>(SAGOMA_W) * SAGOMA_H, FUORI);
+    if (!mod_prizrak_) return;
+    const Modello& m = *mod_prizrak_;
+    double xmin = 1e9, xmax = -1e9, ymax = 0.0;
+    for (std::size_t i = 0; i + 2 < m.vertici.size(); i += 3) {
+        xmin = std::min<double>(xmin, m.vertici[i]), xmax = std::max<double>(xmax, m.vertici[i]);
+        ymax = std::max<double>(ymax, std::abs(m.vertici[i + 1]));
+    }
+    const double scala = std::min((SAGOMA_W - 2) / (2.0 * ymax), (SAGOMA_H - 2) / (xmax - xmin));
+    const auto cx = SAGOMA_W / 2.0;
+    const auto riempi = [&](const std::vector<int>& f, std::uint8_t zona) {
+        std::vector<std::pair<double, double>> p;
+        for (const int i : f) {
+            const auto k = static_cast<std::size_t>(i) * 3;
+            p.emplace_back(cx + m.vertici[k + 1] * scala, 1.0 + (xmax - m.vertici[k]) * scala);
+        }
+        std::vector<double> xs;
+        for (int y = 0; y < SAGOMA_H; ++y) {
+            const double yc = y + 0.5;
+            xs.clear();
+            for (std::size_t i = 0; i < p.size(); ++i) {
+                const auto& [xa, ya] = p[i];
+                const auto& [xb, yb] = p[(i + 1) % p.size()];
+                if ((ya <= yc && yc < yb) || (yb <= yc && yc < ya)) xs.push_back(xa + (yc - ya) * (xb - xa) / (yb - ya));
+            }
+            std::sort(xs.begin(), xs.end());
+            for (std::size_t i = 0; i + 1 < xs.size(); i += 2)
+                for (int x = std::max(static_cast<int>(std::ceil(xs[i] - 0.5)), 0); x <= std::min(static_cast<int>(std::floor(xs[i + 1] - 0.5)), SAGOMA_W - 1); ++x)
+                    sagoma_[static_cast<std::size_t>(y) * SAGOMA_W + x] = zona;
+        }
+    };
+    const auto parte_di = [&](int f) -> const Modello::Parte* {
+        for (const auto& pt : m.parti)
+            if (f >= pt.prima && f <= pt.ultima) return &pt;
+        return nullptr;
+    };
+    // prima tutta la pelle, poi le zone sopra
+    for (std::size_t f = 0; f < m.facce.size(); ++f) riempi(m.facce[f], PELLE);
+    // i serbatoi: dentro la sagoma, fra le baie e metà ala. I condotti dei motori, dall'ugello in avanti: PROPOSTA anche questi, il modello ha solo gli ugelli
+    const double sx0 = -6.0, sx1 = 3.0, sy0 = 1.4, sy1 = 3.6, mx0 = -10.9, mx1 = -4.8, my0 = 0.1, my1 = 1.3;
+    for (int y = 0; y < SAGOMA_H; ++y)
+        for (int x = 0; x < SAGOMA_W; ++x) {
+            const double mx = xmax - (y + 0.5 - 1.0) / scala, ml = (x + 0.5 - cx) / scala, my = std::abs(ml);
+            auto& z = sagoma_[static_cast<std::size_t>(y) * SAGOMA_W + x];
+            if (z != PELLE) continue;
+            if (mx >= sx0 && mx <= sx1 && my >= sy0 && my <= sy1) z = SERBATOI;
+            else if (mx >= mx0 && mx <= mx1 && my >= my0 && my <= my1) z = ml < 0.0 ? MOTORE1 : MOTORE2;
+        }
+    for (std::size_t f = 0; f < m.facce.size(); ++f) {
+        const Modello::Parte* pt = parte_di(static_cast<int>(f));
+        const std::string& mat = m.materiali[static_cast<std::size_t>(m.materiale_faccia[f])].nome;
+        double ym = 0.0;
+        for (const int i : m.facce[f]) ym += m.vertici[static_cast<std::size_t>(i) * 3 + 1];
+        const bool sinistra = ym < 0.0;
+        if (pt && pt->nome.rfind("porta_baia", 0) == 0) riempi(m.facce[f], BAIE);
+        else if (pt && (pt->nome.rfind("elevone", 0) == 0 || pt->nome.rfind("timone", 0) == 0)) riempi(m.facce[f], sinistra ? IDRAULICA1 : IDRAULICA2);
+        else if (mat == "ugello") riempi(m.facce[f], sinistra ? MOTORE1 : MOTORE2);
+    }
+    // la torretta è piccola: un quadrato attorno a lei, se no non si vedrebbe
+    for (const auto& pt : m.parti)
+        if (pt.nome == "torretta") {
+            double sx = 0.0;
+            int n = 0;
+            for (int f = pt.prima; f <= pt.ultima; ++f)
+                for (const int i : m.facce[static_cast<std::size_t>(f)]) sx += m.vertici[static_cast<std::size_t>(i) * 3], ++n;
+            const int py = static_cast<int>(1.0 + (xmax - sx / std::max(n, 1)) * scala);
+            for (int y = py - 2; y <= py + 2; ++y)
+                for (int x = static_cast<int>(cx) - 3; x < static_cast<int>(cx) + 3; ++x)
+                    if (y >= 0 && y < SAGOMA_H) sagoma_[static_cast<std::size_t>(y) * SAGOMA_W + x] = TORRETTA;
+        }
+}
+
+void VoloProva::pagina_danni() {
+    // La sagoma: tenue dov'è sano, a retino dov'è danneggiato, piena dov'è perso, e lampeggia se brucia. Fosforo e basta: gli MFD sono monocromatici (dossier 02). Accanto,
+    // i sistemi. Ci sono quelli che la simulazione ha davvero: l'avionica no, e una spia senza conseguenze non direbbe niente
+    if (sagoma_.empty()) prepara_sagoma();
+    Tela& t = pagina_tela_;
+    const int C = blocco::AMBRA;
+    auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) {
+        fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al);
+    };
+    t.riempi(static_cast<std::uint8_t>(C));
+    enum Stato { SANO, DANNO, PERSO };
+    int stato[N_ZONE] = {};
+    bool brucia[N_ZONE] = {};
+    const auto motore = [&](int i, std::string& testo) {
+        const auto& mo = sistemi_.motore(i);
+        // a sei caratteri, ché stanno accanto alla sagoma: i valori sono nell'elenco
+        if (mo.fuoco) testo = "FUOCO";
+        else if (aereo_.motore_grippato(i)) testo = "GRIPP.";
+        else if (mo.bruciato) testo = "BRUC.";
+        else if (mo.riaccensione_s >= 0.0) testo = "ACC.";
+        else if (!aereo_.motore_acceso(i)) testo = "SPENTO";
+        else if (mo.danneggiato) testo = "DANNO";
+        else testo = "OK";
+        return mo.fuoco || aereo_.motore_grippato(i) || mo.bruciato ? PERSO : testo == "OK" ? SANO : DANNO;
+    };
+    const auto idraulica = [&](int i, std::string& testo) {
+        const double bar = sistemi_.idraulica_bar(i, aereo_), liv = sistemi_.livello_idraulica(i);
+        testo = bar <= 0.0 ? "SECCO" : liv < 1.0 ? "PERDE" : "OK";
+        return bar <= 0.0 ? PERSO : liv < 1.0 ? DANNO : SANO;
+    };
+    std::string testi[N_ZONE];
+    stato[MOTORE1] = motore(0, testi[MOTORE1]);
+    stato[MOTORE2] = motore(1, testi[MOTORE2]);
+    brucia[MOTORE1] = sistemi_.motore(0).fuoco;
+    brucia[MOTORE2] = sistemi_.motore(1).fuoco;
+    stato[IDRAULICA1] = idraulica(0, testi[IDRAULICA1]);
+    stato[IDRAULICA2] = idraulica(1, testi[IDRAULICA2]);
+    const double perdita = sistemi_.perdita_kg_s();
+    stato[SERBATOI] = perdita > 0.0 ? DANNO : SANO;
+    testi[SERBATOI] = perdita > 0.0 ? "PERDE" : "OK";
+    stato[PELLE] = sistemi_.moltiplica_sigma() > 1.0 ? DANNO : SANO;
+    testi[PELLE] = sistemi_.moltiplica_sigma() > 1.0 ? "×" + numero(sistemi_.moltiplica_sigma(), 0) : "OK";
+    stato[TORRETTA] = sistemi_.torretta_guasta() ? PERSO : SANO;
+    testi[TORRETTA] = sistemi_.torretta_guasta() ? "GUASTA" : "OK";
+    stato[BAIE] = sistemi_.baia_bloccata() ? DANNO : SANO;
+    testi[BAIE] = sistemi_.baia_bloccata() ? "APERTA" : "OK";
+
+    const bool spento = passi_ / 20 % 2 != 0;   // il lampeggio di chi brucia
+    for (int y = 0; y < SAGOMA_H; ++y)
+        for (int x = 0; x < SAGOMA_W; ++x) {
+            const std::uint8_t z = sagoma_[static_cast<std::size_t>(y) * SAGOMA_W + x];
+            if (z == FUORI) continue;
+            // il bordo della zona, un gradino più chiaro: la forma si legge anche da sana
+            const auto vicino = [&](int dx, int dy) {
+                const int a = x + dx, b = y + dy;
+                return a < 0 || b < 0 || a >= SAGOMA_W || b >= SAGOMA_H ? std::uint8_t{FUORI} : sagoma_[static_cast<std::size_t>(b) * SAGOMA_W + a];
+            };
+            const bool bordo = vicino(1, 0) != z || vicino(-1, 0) != z || vicino(0, 1) != z || vicino(0, -1) != z;
+            int g = bordo ? 3 : 1;
+            if (stato[z] == DANNO) g = bordo ? 6 : ((x + y) % 2 == 0 ? 5 : 2);
+            if (stato[z] == PERSO) g = brucia[z] && spento ? 3 : 7;
+            t.pixel(2 + x, 3 + y, static_cast<std::uint8_t>(C + g));
+        }
+    // le righe, in ordine di sagoma, brillanti se c'è qualcosa
+    struct Riga {
+        const char* nome;
+        ZonaSagoma z;
+    };
+    static constexpr Riga RIGHE[] = {{"MOT1", MOTORE1}, {"MOT2", MOTORE2}, {"IDR1", IDRAULICA1}, {"IDR2", IDRAULICA2}, {"CARB", SERBATOI}, {"RIVE", PELLE}, {"TORR", TORRETTA}, {"BAIE", BAIE}};
+    int y = 3;
+    for (const Riga& r : RIGHE) {
+        scrivi(60, y, r.nome, stato[r.z] == SANO ? 4 : 6);
+        y += 9;
+        scrivi(125, y - 9, testi[r.z], stato[r.z] == SANO ? 3 : 7, Allinea::destra);
+    }
+    scrivi(60, y + 2, "COLPI " + std::to_string(sistemi_.colpi()), 4);
+}
+
 void VoloProva::pagina_sau(const Posa&) {
     // l'autopilota: il modo, la quota che tiene e quella vera; poi dove sta andando: il punto della rotta, o il cerchio
     Tela& t = pagina_tela_;
@@ -864,20 +1052,29 @@ void VoloProva::pagina_sau(const Posa&) {
     const ModoSau m = aereo_.modo_sau();
     const auto& s = aereo_.stato();
     static const char* NOMI[5] = {"SPENTO", "ORIZZONTE", "QUOTA", "CIRCUITAZIONE", "ROTTA"};
-    scrivi(4, 3, "SAU", 5);
-    scrivi(124, 3, NOMI[static_cast<int>(m)], m == ModoSau::spento ? 4 : 7, Allinea::destra);
+    scrivi(4, 3, suolo_attivo_ ? (suolo_dura_ ? "RELYEF DUR" : "RELYEF MOR") : "SAU", suolo_attivo_ ? 7 : 5);
+    scrivi(124, 3, ippodromo_.attivo ? "IPPODROMO" : suolo_attivo_ && !suolo_automatico() ? "DIRETTORE" : NOMI[static_cast<int>(m)], m == ModoSau::spento && !suolo_attivo_ ? 4 : 7, Allinea::destra);
     t.linea_orizzontale(4, 123, 12, static_cast<std::uint8_t>(C + 3));
     const bool tiene = m == ModoSau::quota || m == ModoSau::rotta || m == ModoSau::circuito;
-    scrivi(4, 16, "QUOTA IMP", 5);
-    scrivi(124, 16, tiene ? numero(aereo_.quota_impostata(), 0) + " M" : std::string("--"), tiene ? 7 : 4, Allinea::destra);
+    const bool sceglie_quota = cerchio_o_ippodromo() && cerchio_regola_ == CERCHIO_QUOTA;
+    scrivi(4, 16, suolo_attivo_ ? "SUOLO IMP" : "QUOTA IMP", sceglie_quota ? 7 : 5);
+    scrivi(124, 16, suolo_attivo_ ? numero(suolo_h_, 0) + " M" : tiene ? numero(aereo_.quota_impostata(), 0) + " M" : std::string("--"), suolo_attivo_ || tiene ? 7 : 4, Allinea::destra);
     scrivi(4, 26, "QUOTA", 5);
     scrivi(124, 26, numero(s.z, 0) + " M", 6, Allinea::destra);
     scrivi(4, 36, "SUOLO", 5);
     const double suolo = s.z - terreno_.quota(s.x, s.y);
     scrivi(124, 36, numero(suolo, 0) + " M", suolo < 150.0 ? 7 : 6, Allinea::destra);
-    scrivi(4, 46, "INCL", 5);
-    scrivi(124, 46, numero(std::abs(aereo_.rollio()), 0), 6, Allinea::destra);
-    if (m == ModoSau::rotta && prossimo_ < static_cast<int>(rotta_.size())) {
+    scrivi(4, 46, suolo_automatico() ? "VEL IMP" : "INCL", 5);
+    scrivi(124, 46, suolo_automatico() ? numero(suolo_v_ * 3.6, 0) : numero(std::abs(aereo_.rollio()), 0), 6, Allinea::destra);
+    if (ippodromo_.attivo) {
+        const auto& k = ippodromo_;
+        static const char* FASI[4] = {"ANDATA", "CURVA", "RITORNO", "CURVA"};
+        scrivi(4, 58, FASI[k.fase], 7);
+        scrivi(124, 58, numero(std::hypot(s.x - k.x, s.y - k.y) / 1000.0, 1) + " KM", 6, Allinea::destra);
+        scrivi(4, 68, "RAGGIO " + numero(k.raggio / 1000.0, 1), cerchio_regola_ == CERCHIO_RAGGIO ? 7 : 5);
+        scrivi(124, 68, "LUN " + numero(k.lunghezza / 1000.0, 0), cerchio_regola_ == CERCHIO_LUNGHEZZA ? 7 : 5, Allinea::destra);
+        scrivi(4, 78, std::string("VERSO ") + (k.verso >= 0 ? "ORARIO" : "ANTIORARIO"), cerchio_regola_ == CERCHIO_VERSO ? 7 : 5);
+    } else if (m == ModoSau::rotta && prossimo_ < static_cast<int>(rotta_.size())) {
         const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
         scrivi(4, 60, "VERSO " + p.nome, 7);
         scrivi(124, 60, numero(std::hypot(p.x - s.x, p.y - s.y) / 1000.0, 1) + " KM", 6, Allinea::destra);
@@ -885,12 +1082,12 @@ void VoloProva::pagina_sau(const Posa&) {
         scrivi(4, 72, "POI " + std::to_string(restano) + " PUNTI", 5);
     } else if (m == ModoSau::circuito) {
         const auto& k = aereo_.circuito();
-        scrivi(4, 60, "RAGGIO " + numero(k.raggio / 1000.0, 1), 7);
+        scrivi(4, 60, "RAGGIO " + numero(k.raggio / 1000.0, 1), cerchio_regola_ == CERCHIO_RAGGIO ? 7 : 5);
         scrivi(124, 60, numero(std::hypot(s.x - k.x, s.y - k.y) / 1000.0, 1) + " KM", 6, Allinea::destra);
-        scrivi(4, 72, std::string("VERSO ") + (k.verso >= 0 ? "ORARIO" : "ANTIORARIO"), 6);
+        scrivi(4, 72, std::string("VERSO ") + (k.verso >= 0 ? "ORARIO" : "ANTIORARIO"), cerchio_regola_ == CERCHIO_VERSO ? 7 : 5);
     } else if (m == ModoSau::spento) {
-        scrivi(4, 60, "ROTTA: SEGUE IL PIANO", 5);
-        scrivi(4, 72, "QUOTA: TIENE LA QUOTA", 5);
+        scrivi(4, 60, "ROT: SEGUE IL PIANO", 5);
+        scrivi(4, 72, "QUO: TIENE LA QUOTA", 5);
     } else if (m == ModoSau::quota) {
         scrivi(4, 60, "ALI LIVELLATE", 6);
     }
@@ -964,6 +1161,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         if (pagina_[1] == ARMA) pagina_arma();
         else if (pagina_[1] == LASER) pagina_laser();
         else if (pagina_[1] == REG) pagina_reg();
+        else if (stat_sagoma_) pagina_danni();
         else pagina_stato(a);
     }
     // nell'MFD pixel per pixel; a pieno schermo al multiplo intero più grande che entra, centrata

@@ -146,6 +146,7 @@ Sulla carta trovate:
 - per ogni radar, un cerchio tratteggiato con la distanza a cui vi scoprirebbe con probabilità 0,5 nell'aspetto che
   gli mostrate **adesso**, senza contare il terreno. Virate e lo vedete cambiare;
 - la vostra scia e una **X** in ogni punto in cui un radar vi ha scoperti;
+- in cerchio e in ippodromo, il percorso del SAU a tratti, con un rombo sul punto scelto (capitolo 3);
 - i missili in volo (quadratini rossi) e le vostre bombe (quadratini vuoti); un radar distrutto è «SPENTO»;
 - il reticolo ogni 10 km.
 

@@ -54,6 +54,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.ordine = t["ordine"].value_or(1);
     d.data = t["data"].value_or(std::string{});
     d.scenario = t["scenario"].value_or(d.scenario);
+    d.vento_m_s = t["meteo"]["vento_m_s"].value_or(d.vento_m_s);
     if (const auto* o = t["ora_partenza"].as_array())
         for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);
     if (const auto* pa = t["partenza"].as_table()) {
@@ -139,6 +140,13 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     // esposizione: per ogni radar i secondi in cui ha la traccia del Prizrak; gli agganci degli illuminatori
     if (const DifesaAerea* d = v.difesa()) {
         const auto& radar = d->radar();
+        for (const auto& a : d->ascoltatori()) {
+            relyef_sentito_s_ = std::max(relyef_sentito_s_, a.sentito_s);
+            if (a.identificato && !relyef_identificato_) {
+                relyef_identificato_ = true;
+                evento("Relyef identificato: " + a.nome);
+            }
+        }
         if (esposizione_.empty()) {
             for (std::size_t i = 0; i < radar.size(); ++i) {
                 // nomi brevi per il debriefing: «HPI A», «PAR», «TPS-43E»
@@ -244,6 +252,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
     if (fine_ == FineMissione::schianto) o.push_back("Aereo perso contro il terreno.");
     if (fine_ == FineMissione::fuori_zona) o.push_back("Uscito dalla zona delle operazioni.");
+    if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)
             o.push_back("Troppo a lungo sotto l'" + e.radar + ".");

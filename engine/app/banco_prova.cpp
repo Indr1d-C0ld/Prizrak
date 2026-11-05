@@ -165,8 +165,8 @@ void BancoProva::disegna_sensore(Tela& t, double az, double el) const {
 }
 
 void BancoProva::disegna_brandeggio(Tela& t, double az, double el) const {
-    // lo spazio 0…−160° × ±35° a un pixel per grado; il punto pieno è la linea di mira, la croce l'obiettivo
-    const int bx = 472, by = 58;
+    // lo spazio 0…−160° × ±90° a un pixel per grado; il punto pieno è la linea di mira, la croce l'obiettivo
+    const int bx = 416, by = 58;
     const auto& l = torretta_.limiti();
     const int w = static_cast<int>(l.az_max - l.az_min) + 1, h = static_cast<int>(l.el_max - l.el_min) + 1;
     t.rettangolo_pieno(bx, by, w, h, blocco::NERI + 1);

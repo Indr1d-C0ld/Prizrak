@@ -36,6 +36,19 @@ struct DatiBeryoza {
     static DatiBeryoza carica(const std::string& percorso);
 };
 
+// Il Relyef del Prizrak (data/sensori/relyef.toml) e chi lo ascolta (scenario, [[ascolto]]): dossier 06 §6.1, tutto STIMA
+struct DatiRelyef {
+    double f_ghz = 13.3, potenza_w = 100.0, guadagno_dbi = 30.0, lobo_mezzo_deg = 15.0, asse_giu_deg = 5.0, lobi_laterali_db = -25.0, dietro_db = -40.0, perdite_db = 3.0;
+    static DatiRelyef carica(const std::string& percorso);
+    double guadagno(double avanti, double destra, double giu) const;   // verso quella direzione, negli assi dell'aereo, versore
+};
+struct Ascoltatore {
+    std::string nome;
+    double x = 0, y = 0, z = 0, s_min_dbm = -60.0, guadagno_dbi = 10.0, identifica_s = 5.0;
+    double sentito_s = 0.0, ultimo_t = -1e9;
+    bool sente = false, identificato = false;
+};
+
 // Una minaccia come la mostra la Beryoza in questo passo
 struct Contatto {
     int radar = 0;
@@ -87,6 +100,11 @@ public:
     const std::vector<EventoDifesa>& eventi() const { return eventi_; }    // dall'ultima volta che si sono consumati
     void consuma_eventi() { eventi_.clear(); }
     int missili_lanciati() const { return lanciati_; }
+    // Il Relyef acceso, deciso dal Prizrak prima del passo. Chi lo sente non lo dice al Prizrak: lo si legge solo nel debriefing
+    void relyef(bool acceso) { relyef_acceso_ = acceso; }
+    const std::vector<Ascoltatore>& ascoltatori() const { return ascolto_; }
+    bool in_allerta() const { return t_ >= allerta_da_ && t_ < allerta_fino_; }
+    bool punto_esm() const { return punto_esm_; }   // due ascoltatori lo sentono insieme: si sa dov'è
     // Un'arma esplosa sul terreno (x, y, z): danni agli elementi dei siti per ruolo e per distanza (data/danni). Un
     // radar fuori uso si spegne; l'HPI fuori uso non illumina più e la sua sezione non ingaggia; un lanciatore fuori
     // uso non lancia; senza BCC la batteria non valuta. Gli eventi si aggiungono a eventi().
@@ -99,6 +117,7 @@ public:
 
 private:
     void cambia(StatoBatteria s);
+    void ascolta(double t, const BersaglioRadar& p);
     void lancia(double t, const BersaglioRadar& p);
     bool fuori_uso(const std::string& ruolo) const;   // c'è almeno un elemento di quel ruolo e sono tutti distrutti
 
@@ -120,6 +139,12 @@ private:
     StatoBatteria stato_ = StatoBatteria::riposo;
     double valutazione_s_ = 15.0, acquisizione_max_s_ = 15.0, lancio_dopo_s_ = 6.0, perdita_s_ = 10.0;
     int hpi_ = -1;               // l'HPI assegnato (indice in radar_)
+    DatiRelyef relyef_;
+    std::vector<Ascoltatore> ascolto_;
+    bool relyef_acceso_ = false, punto_esm_ = false;
+    int ascolto_secondo_ = -1;
+    double allerta_da_ = 1e18, allerta_fino_ = -1e18;
+    double allerta_ritardo_s_ = 20.0, allerta_durata_s_ = 180.0, allerta_valutazione_s_ = 5.0, allerta_lancio_s_ = 3.0;
 };
 
 }  // namespace prizrak

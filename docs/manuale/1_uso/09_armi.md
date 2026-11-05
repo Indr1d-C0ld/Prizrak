@@ -91,13 +91,21 @@ Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte,
 |---|---|
 | **SGANCIO TRA 00:37** | mancano tanti secondi, in volo diritto a questa velocità |
 | **VIRA A DESTRA**, **VIRA A SINISTRA** | senza guida la bomba cadrebbe a lato oltre la finestra: su questa rotta l'HUD non dà il consenso |
-| **TORRETTA NON TIENE: CABRA** | la bomba ci arriverebbe, ma continuando diritti da qui la torretta perderebbe la macchia negli ultimi 12 s: fuori dal brandeggio, o più veloce dei suoi 15°/s |
+| **TORRETTA NON TIENE: CABRA** | la bomba ci arriverebbe, ma lasciando la cloche da qui la torretta perderebbe la macchia: fuori dal brandeggio, o più veloce dei suoi 15°/s |
 | **OLTRE** | il punto buono è passato |
 | **SOTTO 200 M**, **SOPRA 5000 M** | l'altezza sul suolo è fuori dai limiti dell'arma: lo sgancio verrebbe negato |
 
-- **«SGANCIO»** lampeggia in grande quando il cerchio è dentro la **finestra** della bomba, alla quota giusta, e la torretta regge. Tirando in cabrata il cerchio corre in avanti verso il quadrato.
+- **«SGANCIO»** lampeggia in grande quando il computer ha **simulato lo sgancio di adesso**, con lo stesso modello che fa volare la bomba, e la bomba cade sul punto. Lo fa dieci volte al secondo, in due casi: col laser acceso subito e col laser a T−12 s, e li vuole buoni entrambi. Tirando in cabrata il cerchio corre in avanti verso il quadrato.
 
-**La finestra.** Una bomba guidata non deve cadere sul cerchio: basta che dal cerchio riesca ad arrivare al bersaglio. Quanto può arrivare dipende dal tempo di caduta, e la barra della pagina ARMA (capitolo 7, §7.5) mostra lo stesso dato in chilometri. A 800 km/h al suolo o più:
+**Che cosa suppone.** Che premiate adesso, che le baie si richiudano un secondo dopo lo sgancio e che dopo **lasciate la cloche**: 1 g, senza virare, con la salita che si incurva e la velocità che cala. La torretta deve tenere il punto dentro il brandeggio e sotto i suoi 15°/s, e il laser non deve superare i 40 s di calore. A baie chiuse conta i 2,5 s in cui si aprono: il cerchio sarà più avanti. Sotto i 430 km/h al suolo non dà il consenso, perché lì l'aereo cade e il volo previsto non vale. Se la torretta non ce la fa, l'HUD scrive TORRETTA NON TIENE: CABRA, per esempio in volo livellato sotto i 900 m a 850 km/h, dove sorvolando il bersaglio la linea di mira gira troppo in fretta.
+
+**Che cosa non può sapere.** La manovra che farete. Salire a 45° come fa il pilota di prova va bene: nessun falso. Se **dopo lo sgancio tornate livellati o scendete**, il consenso non vale: bassi, la torretta non regge il sorvolo. Lo stesso vale per le baie aperte a mano che dimenticate di chiudere, che coprono la linea di mira (§9.2).
+
+**In cabrata.** Il consenso non dipende più dalla sola distanza: con 19° di salita e 1130 km/h al suolo copre il cerchio da 3100 m prima a 1460 m oltre il bersaglio. Durante una tirata continua il cerchio corre di più di un chilometro al secondo, e il consenso dura meno di un secondo (0,9 s al pilota di prova, a manetta piena). **Smettete di tirare a 15–20° e avete molti secondi**: a 1130 km/h circa 14. Sopra i 30° di salita il consenso si fa stretto e a 45° non c'è più: lasciata la cloche, la salita continua a incurvarsi e la torretta perde il punto.
+
+**Senza laser** (in raffreddamento, RAFFR sull'MFD) non si guida niente. La finestra è di **±50 m** attorno al cerchio, e la riga LUN dice dove cadrà davvero la bomba.
+
+**La finestra, come stima.** Sulla pagina ARMA (capitolo 7, §7.5) e per le righe SGANCIO TRA e OLTRE resta una tabella, per il volo diritto e livellato. Decide sempre la simulazione, quindi il conto alla rovescia può sbagliare di un secondo e la tabella può non coincidere con «SGANCIO». A 800 km/h al suolo o più:
 
 | Caduta senza guida | Circa da | Il bersaglio oltre il cerchio | Il bersaglio prima del cerchio | Di lato |
 |---|---|---|---|---|
@@ -108,19 +116,22 @@ Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte,
 | 30 s | 4000 m | 2500 m | 1000 m | 1800 m |
 | 34 s | 5000 m | 2000 m | 1000 m | 1800 m |
 
-In **LUN** si legge così: da 2000 m è buono tutto fra −2750 e +1000. Oltre i 25 s il primo limite cala perché il laser dura 40 s. La finestra è per scarti presi uno alla volta: più siete di lato, più si restringe. Al bordo laterale il limite sul corto perde il 20%, quello sul lungo arriva a zero: da 3000 m e 1500 di lato il cerchio può superare il bersaglio solo di 120 m. Il motivo è il cercatore: con il laser acceso a T−12 s, un bersaglio troppo di lato sta fuori dai suoi 30° e la bomba non lo vede mai.
+Più piano si stringe: con k = velocità/800 km/h, il primo limite si moltiplica per k³, il secondo per k², il lato per k. Più si è di lato, più si stringe anche lungo la rotta.
 
-**Senza laser** (in raffreddamento, RAFFR sull'MFD) non si guida niente. La finestra è di **±50 m** attorno al cerchio, e la riga LUN dice dove cadrà davvero la bomba.
+**Che cosa è misurato.** Sganci veri col motore, contati come falsi se il consenso c'era e la bomba cade oltre 5 m:
 
-**La torretta.** Da circa 900 m in giù, in volo diritto, sorvolando il bersaglio la linea di mira gira più in fretta dei 15°/s del brandeggio (§9.5.1): l'HUD non dà il consenso e dice di cabrare. Il calcolo vale per il volo diritto da qui, alla velocità e con l'assetto di adesso. Quindi durante una tirata è prudente, e a manetta piena il consenso può durare pochissimo. Il pilota di prova, a 5,4 km dal bersaglio e a 1190 km/h, tira 4 g e ha il consenso solo da 265 a 300 m, per **0,35 s**; lo coglie perché guarda a ogni passo, e la bomba cade a meno di 1 m dal punto. Chi vola a mano può non vederlo: la riga è un avviso e non nega lo sgancio. Sganciando poco prima, ancora su «TORRETTA NON TIENE», e continuando a salire a 45°, la bomba cade lo stesso sul punto (misurato: da 229 m, a 1 m). Anche **OLTRE** in cabrata può essere falso: lo stesso pilota, sganciando da 500 m con la riga su OLTRE e il cerchio 2,7 km oltre il bersaglio, cade a 0,2 m, perché dopo sale a 45°. La finestra è misurata in volo diritto. È un limite noto di questa versione, da correggere con misure in cabrata.
+| Griglia | Sganci | Consensi | Falsi | Peggiore |
+|---|---|---|---|---|
+| Volo diritto, circa 800 km/h, da 1000 a 4800 m | 5940 | 2630 | 6 | 6,6 m |
+| Dodici punti del teatro, laser a T−12 | | 1700 | 0 | 0,9 m |
+| Dodici punti del teatro, laser subito | | 1700 | 2 | 6,2 m |
+| Da 430 a 1030 km/h, altre quote, altri punti | 9120 | 4182 | 12 | 67 m |
+| Cabrata, 5 salite e 3 velocità, poi lasciando la cloche | 1620 | 304 | 5 | 80 m |
+| Stessa griglia, poi salendo a 45° | 1620 | 304 | 0 | sotto i 5 m |
+| Stessa griglia, poi tornando livellati | 1620 | 304 | 45 | 181 m |
+| Cabrata con altri valori, lasciando la cloche | 216 | 124 | 0 | sotto i 5 m |
 
-**Che cosa è misurato e che cosa no.** La tabella viene da 5940 sganci veri col motore (da 1000 a 4800 m, in volo diritto a circa 800 km/h, 11 scarti di lato e 45 lungo la rotta, laser dallo sgancio o solo a T−12) tenendo quello che cade entro 5 m in tutti i casi. In quella griglia, con questa logica, i consensi sono 1992 e il peggiore cade a 2,8 m. Sono **misure del motore, non dati storici**, e dipendono da una **STIMA**: la finezza massima 2 della bomba, per cui non ci sono dati pubblici. Non vanno prese per le prestazioni della KAB-500L vera. Sono provati col volo diritto, non tutti i casi di cabrata.
-
-**La velocità conta.** La tabella vale da 800 km/h al suolo in su. Più piano la bomba arriva meno lontano, e l'HUD e la pagina ARMA stringono la finestra: con k = velocità/800 km/h, il corto si moltiplica per k³, il lungo per k², il lato per k. A 650 km/h da 2000 m si può sganciare fra circa 1450 m prima del cerchio e 660 m dopo; a 400 km/h fra circa 340 m prima e 250 m dopo. Con la manetta di partenza l'aereo perde velocità da solo, e la finestra si stringe con lui. Più veloci di 800 km/h non si allarga, anche se la bomba arriverebbe più lontano: l'HUD resta prudente.
-
-Anche questa regola è una misura del motore. L'ho verificata su 9120 sganci veri con valori non usati per ricavarla: da 240 a 1030 km/h, 5 quote, 4 scarti di lato, due altri punti del teatro. Su 2760 consensi il peggiore cade a 1 m. Prima della regola, su una griglia analoga, 449 consensi su 2776 cadevano oltre 5 m, fino a 6 km.
-
-**Le baie aperte a mano** che dimenticate restano un rischio che «SGANCIO» non guarda: coprono la linea di mira, e la bomba non vede la macchia (§9.2).
+Sono **misure del motore, non dati storici**, e dipendono da una **STIMA**: la finezza massima 2 della bomba, per cui non ci sono dati pubblici. Non vanno prese per le prestazioni della KAB-500L vera. Il consenso è prudente: nella griglia in volo diritto, su 3302 sganci caduti bene l'HUD ne aveva approvati 2624. Anche **OLTRE** può essere prudente: in cabrata 34 su 492 cadono comunque bene, lasciando la cloche.
 
 Fuori finestra la bomba manca davvero: da 2000 m e 5000 m prima cade a 3,4 km dal bersaglio, da 1000 m e 5000 m prima a 3,5 km, da 2000 m e 1500 m oltre a 1,5 km; a 600 m in volo livellato, con la torretta che non regge, a 128 m. Prima di questa versione il consenso era un cerchio di ±250 m, una regola di gioco, e la guida era gratis: da 1000 m la bomba planava per 8 km.
 

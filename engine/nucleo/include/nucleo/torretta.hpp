@@ -13,7 +13,7 @@ namespace prizrak {
 struct LimitiTorretta {
     double el_min = -160.0, el_max = 0.0;   // gradi: 0 avanti, -90 sotto, -160 indietro
     double el_riposo = -20.0;               // appena uscita, e con SERV: avanti e in basso (scelta di gioco); le baie aperte la coprono
-    double az_min = -35.0, az_max = 35.0;
+    double az_min = -35.0, az_max = 35.0;   // i limiti reali della Kaira (dossier 02)
     double vel_max = 15.0;                  // gradi/s
     double acc_max = 60.0;                  // gradi/s² (STIMA)
     double tau = 0.08;                      // s, prontezza dell'inseguimento

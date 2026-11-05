@@ -141,10 +141,10 @@ const Vulnerabilita* TabelleDanni::contro(const std::string& ruolo, const std::s
     return nullptr;
 }
 
-void Balistica::avanza(Ordigno& o, double dt, const Riferimento& rif, const Riferimento& bersaglio, const Terreno& terreno) {
+void Balistica::avanza(Ordigno& o, double dt, const Riferimento& rif, const Riferimento& bersaglio, const Terreno& terreno, double sottopasso) {
     if (o.esito != EsitoOrdigno::in_volo) return;
     const DatiArma& d = *o.d;
-    const int n = std::max(1, static_cast<int>(std::lround(dt / SOTTOPASSO)));
+    const int n = std::max(1, static_cast<int>(std::lround(dt / (sottopasso > 0.0 ? sottopasso : SOTTOPASSO))));
     const double h = dt / n;
     const double area = std::numbers::pi * d.diametro * d.diametro / 4.0;
     const double t_motore = tempo_motore(d);

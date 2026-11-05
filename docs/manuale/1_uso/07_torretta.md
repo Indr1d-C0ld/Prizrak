@@ -38,12 +38,12 @@ finito. Il pannello minacce lo ricorda con l'avviso RCS.
 ## 7.3 Dove guarda
 
 Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° (indietro) in elevazione, ma solo
-**±35° di lato**. L'indicatore del brandeggio, in basso a sinistra sulla pagina TV, mostra dove sta guardando.
+**±35° di lato** (i limiti reali della Kaira, dossier 02). L'indicatore del brandeggio, in basso a sinistra sulla pagina TV, mostra dove sta guardando.
 
 Conseguenze pratiche:
 - sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto
   mentre vi allontanate col bersaglio in coda;
-- **dopo lo sgancio non si vira**: una virata porta il bersaglio di lato, oltre i 35°, e il laser si perde; e da bassi, con il bersaglio
+- **dopo lo sgancio non si vira**: una virata inclina l'aereo, e il bersaglio può finire sopra il piano della pancia, dove la torretta non arriva: il laser si perde; e da bassi, con il bersaglio
   in coda, è a −175° circa, oltre i −160°. Si sale ripidi verso il bersaglio finché la bomba cade (capitolo 9, §9.5). Da alti, in coda il prisma lo vede;
 - con le **baie aperte** la vista in avanti e in basso è coperta (zona tratteggiata sull'indicatore): agganciate il
   bersaglio prima di aprirle.
@@ -71,7 +71,7 @@ tastierino (telemetro e `Maiusc+L` non ci sono ancora), col ciclo di 40 s accesi
 capitolo 9. Lasciato il comando, la torretta resta stabilizzata sul punto del terreno anche quando, sorvolato il
 bersaglio, deve guardare dietro (elevazione oltre −90°). Il prisma ruota attorno all'asse trasversale
 dell'aereo (l'elevazione, da avanti a sotto a dietro) e devia di lato dentro quel piano (l'azimut, ±35°): così vede
-±35° di lato anche proprio sotto l'aereo. In volo il brandeggio va al più a 15°/s: passando sopra il bersaglio a
+±35° di lato anche proprio sotto l'aereo. Se il punto scelto esce da questi limiti, la torretta si ferma dov'è e lo riprende quando rientra. In volo il brandeggio va al più a 15°/s: passando sopra il bersaglio a
 bassa quota la linea di mira gira più in fretta e la torretta resta indietro (capitolo 9 §9.5.1).
 
 L'**autopilota d'attacco** tiene l'aereo sulla soluzione di sgancio mentre lavorate sulla torretta. Non schiva le
@@ -149,7 +149,7 @@ le statistiche la segnano.
 - **TV**: l'immagine e i suoi simboli, in più **T-n**, i secondi all'impatto della bomba più vicina a terra (una stima
   balistica, che la guida può correggere di poco). Solo il canale TV, senza inseguimento né contrasto.
 - **ARMA**: la KAB-500L e le baie che ne hanno ancora una. La **zona di lancio** è una barra con le distanze dal bersaglio buone per
-  sganciare adesso, sulla rotta e secondo la finestra della bomba (capitolo 9, §9.5), e una linea alla distanza dal
+  sganciare adesso, sulla rotta: una stima in volo diritto e livellato (capitolo 9, §9.5), e una linea alla distanza dal
   bersaglio designato: da 2000 m, circa da 3,4 a 7,2 km. Più piano di 800 km/h al suolo la barra si stringe con la finestra. Col laser in raffreddamento si stringe a ±50 m attorno
   alla portata balistica. La barra non guarda lo scarto di lato né la torretta: quelli li dice l'HUD, e quando non coincidono vale l'HUD. Sotto, quota (OK dentro i limiti dell'arma), velocità, chi accende il laser, caduta o impatto.
   **BAIA** apre e chiude le baie.
@@ -157,7 +157,7 @@ le statistiche la segnano.
   / DISP**, cioè i secondi di designazione che servono (all'impatto, o la caduta prima dello sgancio) contro quelli che
   restano, brillante se non bastano. **AUTO** accende il laser da solo a T−12 s e lo spegne quando le bombe sono cadute;
   spegnere il laser a mano disinserisce AUTO. Il codice è K2 per tutti e non si cambia ancora; il termico è spento.
-- **STAT**: lo stato del mezzo (capitolo 3, §3.6.1). Se è guasta, la torretta qui lo dice, e l'immagine sparisce.
+- **STAT**: lo stato del mezzo (capitolo 3, §3.6.1): la sagoma e i sistemi, o con **ELE** l'elenco coi valori. Se è guasta, la torretta qui lo dice, e l'immagine sparisce.
 - **REG**: il nastro da 20 minuti, che parte con la missione, con la barra e le tacche dei segni, più gli ultimi sei
   segni con l'ora. Sono automatici al passaggio dei punti di rotta, allo sgancio, all'impatto e all'abbattimento; SEGN
   ne aggiunge uno a mano. Questo nastro registra solo i segni; per rivedere il volo c'è il replay (capitolo 15).

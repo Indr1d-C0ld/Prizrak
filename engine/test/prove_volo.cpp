@@ -134,3 +134,33 @@ TEST_CASE("volo: determinismo bit per bit") {
     };
     CHECK(corsa() == corsa());
 }
+
+TEST_CASE("turbolenza: le scale della MIL-F-8785C, la varianza dei filtri e la sequenza che si ripete") {
+    Turbolenza t;
+    t.imposta(15.0, 42);
+    // a 100 m con 15 m/s di vento: σw 1,5 m/s, Lw 100 m (dossier 07 §3.5)
+    const auto k = t.scale(100.0);
+    CHECK(k.sigma_w == doctest::Approx(1.5));
+    CHECK(k.l_w == doctest::Approx(100.0));
+    CHECK(k.sigma_u == doctest::Approx(1.5 / std::pow(0.177 + 0.000823 * 100.0 / 0.3048, 0.4)));
+    const auto alto = t.scale(1500.0);
+    CHECK(alto.l_w == doctest::Approx(533.4));
+    double su = 0.0, sv = 0.0, sw = 0.0;
+    constexpr int N = 400000;
+    for (int i = 0; i < N; ++i) {
+        t.avanza(100.0, 250.0, 1.0 / 120.0);
+        su += t.u * t.u, sv += t.v * t.v, sw += t.w * t.w;
+    }
+    MESSAGE("σ misurate: u ", std::sqrt(su / N), " su ", k.sigma_u, ", v ", std::sqrt(sv / N), ", w ", std::sqrt(sw / N), " su ", k.sigma_w);
+    CHECK(std::sqrt(su / N) == doctest::Approx(k.sigma_u).epsilon(0.05));
+    CHECK(std::sqrt(sv / N) == doctest::Approx(k.sigma_u).epsilon(0.08));
+    CHECK(std::sqrt(sw / N) == doctest::Approx(k.sigma_w).epsilon(0.08));
+    // stesso seme, stessa sequenza
+    Turbolenza a, b;
+    a.imposta(7.7, 9), b.imposta(7.7, 9);
+    for (int i = 0; i < 1000; ++i) a.avanza(200.0, 200.0, 1.0 / 120.0), b.avanza(200.0, 200.0, 1.0 / 120.0);
+    CHECK(a.w == b.w);
+    // senza vento non c'è e non costa niente
+    Turbolenza c;
+    CHECK_FALSE(c.attiva());
+}

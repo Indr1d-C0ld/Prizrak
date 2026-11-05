@@ -52,7 +52,7 @@ lo stick o la manetta del vostro joystick, guardate la diagnostica del banco di 
   orizzontale. È il pulsante da premere quando non sapete più dov'è il cielo.
 - **Quota barometrica** (`Q`): livella le ali e tiene la quota del momento in cui lo inserite.
 - Se muovete la cloche oltre una piccola soglia, l'autopilota si scollega: comandate voi.
-- L'HUD mostra il modo inserito in alto a sinistra (**SAU ORIZZ**, **SAU QUOTA**, **SAU CERCHIO** col raggio, **SAU ROTTA**) e la quota impostata sul nastro della quota.
+- L'HUD mostra il modo inserito in alto a sinistra (**SAU ORIZZ**, **SAU QUOTA**, **SAU CERCHIO** col raggio, **SAU IPPODROMO**, **SAU ROTTA**, e sotto **SUOLO** con l'altezza e la regolazione se segue il terreno, o **CABRATA AUTOMATICA**) e la quota impostata sul nastro della quota.
 
 ### 3.4.1 La pagina SAU
 
@@ -62,20 +62,61 @@ l'altezza sul suolo, l'inclinazione, e dove state andando. Premere il modo acces
 | Tasto | Che cosa fa |
 |---|---|
 | **ROT** | Segue i punti del piano in ordine, cambiandoli man mano, alla quota impostata; inclinazione al massimo 40°. Finiti i punti resta in quota con le ali livellate. Cambiate il piano (capitolo 12) e va subito dove dite |
-| **CIR** | Gira attorno a un punto, come un AC-130 |
+| **CIR** | Gira attorno a un punto, come un AC-130. Un altro tocco: **IPP**, l'ippodromo sullo stesso punto. Un altro: spento |
 | **QUO** | Ali livellate e la quota di adesso. Durante la rotta: smette di seguire i punti e tiene la quota impostata |
+| **SUO** | Il tasto della pagina SAU, premuto di nuovo, sulla pagina si chiama così: l'**inseguimento del terreno**. Con ROT, CIR, IPP o QUO tiene l'altezza sul suolo invece della quota; a SAU spento è il direttore sull'HUD. Gira fra **MOR**, **DUR** e spento |
 | **Q+**, **Q-** | La quota impostata, a multipli di 100 m; ci va in salita o in discesa morbida. Passando fra rotta, cerchio e quota, la quota impostata resta |
-| **VER**, **R+**, **R-** | In cerchio, al posto di QUOTA, Q+ e Q-: il verso e il raggio |
+| **RAG**, **QUO**, **VER**, **LUN** | In cerchio e in ippodromo, al posto di QUO: sceglie che cosa regolano i due tasti accanto. **RAG**, il raggio (**R+**, **R-**, 500 m per volta), è quello di partenza. **QUO**, la quota di stazionamento (**Q+**, **Q-**, 100 m per volta): l'aereo ci va continuando a girare. **VER**, il verso (**ORA** orario, **ANT** antiorario). **LUN**, solo in ippodromo, la lunghezza delle gambe (**L+**, **L-**, 1 km per volta) |
 
 **La circuitazione.** Il punto è quello che la torretta sta guardando, se è fuori e stabilizzata sul terreno; altrimenti il punto di rotta scelto sulla pagina PIAN, altrimenti il prossimo. Il raggio è la
 distanza di adesso, fra 1 e 20 km, e cambia di 500 m. Il verso è quello in cui state già andando. L'inclinazione viene dal raggio e dalla velocità, al massimo 55°: un raggio più stretto di quanto si può volare a quella velocità non si
 raggiunge, e l'autopilota vola il cerchio più stretto possibile. A 850 km/h sono poco meno di 5 km.
 
-**La torretta non tiene il punto per tutto il giro.** In una virata coordinata attorno a un punto, quel punto sta lungo l'ala interna, non sotto la pancia: è il motivo per cui l'AC-130 spara dal fianco. Si è oltre i ±35° del brandeggio, che è quello vero
-della Kaira. La torretta arriva al limite e perde il punto: la circuitazione serve ad aspettare, non a tenere il bersaglio inquadrato.
+**La torretta in circuitazione.** Il cerchio serve per aspettare e per navigare: la torretta il punto non lo tiene. Il brandeggio è quello reale della Kaira, ±35° di lato, e il ventre, in virata, guarda fuori dal cerchio mentre il punto sta dentro. Per vederlo servirebbero almeno cot²(A/2)·v²/g di quota, dove A è il limite: a ±35° più di 30 km a 630 km/h. Non dipende dal raggio, e nessun valore lo risolverebbe a bassa quota: anche a ±90° sarebbero 3 km. Il punto esce dal brandeggio: la torretta si ferma dov'è, scrive LIMITE e lo riprende quando rientra. Il SAU non regola la manetta: in virata l'aereo rallenta, e se troppo lento cade.
+
+**L'ippodromo.** Premendo di nuovo **CIR** il cerchio diventa un ippodromo sullo stesso punto, e il tasto si chiama **IPP**. Un altro tocco lo spegne. Sono due gambe dritte e due semicerchi. Il punto sta a metà della gamba d'andata, sulla rotta che portava a lui quando l'avete inserito: lo si sorvola a ogni giro, e con le ali livellate la torretta lo tiene da lontano fino a dopo il sorvolo, senza limiti di quota. In curva si perde. Misurati, sul punto entro 8 km, per giro a 890 km/h: 37 s da 300 m, 38 s da 600 m, 51 s da 1000 m, 70 s da 3000 m; a 705 km/h 52, 58, 70 e 98 s. Sotto i 900 m circa, a 850 km/h, la torretta non regge il sorvolo e riprende il punto subito dopo. Volate la gamba sul punto: con ±35° di lato, a 600 m e 890 km/h, un punto a 1,5 km dalla gamba costa un terzo del tempo, a 3 km più di metà. Si regolano col selettore: **RAG** il raggio (6 km all'inizio, almeno 2), **QUO** la quota di stazionamento, **VER** il lato delle curve, **LUN** la lunghezza delle gambe (20 km all'inizio, da 4 a 40). **FUORI DALLA ZONA**: un ippodromo o una misura che uscirebbe dal limite della zona non si accetta, e resta quello di prima. Misurato: 600 s da 3300 m, sorvolo a 1 m dal punto, quota entro 6 m, linea di mira sul punto per il 93% del tempo sulla gamba d'andata entro 9 km, dove i primi secondi dopo la curva sono la torretta che lo riprende a 15°/s. **Sulle carte** (CART, PIAN e `F3`) l'ippodromo è il giro intero a tratti, con un rombo sul punto scelto; il cerchio è disegnato allo stesso modo. Sulla carta PIAN, a tutto il tragitto, il percorso entra sempre nella scala. Il giro disegnato è quello che avete impostato: col raggio di partenza di 6 km l'aereo gli resta entro 240 m. Con un raggio più stretto di quanto l'aereo può virare, in curva esce e rientra sulla gamba: misurati 2,8 km col raggio di 2 km a 690 km/h.
+
+**Seguire il suolo (SUO).** Il radar Relyef guarda avanti e in basso, e dà al SAU il profilo davanti: il SAU sale quanto basta per passare ogni rilievo, anche lungo la virata. Il tasto gira: **MOR** regolazione morbida, **DUR** dura, poi spento e si torna alla quota di adesso. L'altezza parte da quella di adesso, ai 100 m, e si regola con **Q+** e **Q-** fino a 1500 m. In cerchio e in ippodromo serve il selettore su **QUO**. Sull'HUD si legge **SUOLO 300 MOR**, sulla pagina **RELYEF MOR** e **SUOLO IMP**, e la marca sul nastro segue il terreno.
+
+| | Morbida | Dura |
+|---|---|---|
+| Profilo davanti | 18 s di volo | 12 s di volo |
+| Discesa massima | 5° | 10° |
+| Carico | da 0,5 a 2 g | da 0,2 a 3,5 g |
+
+Il minimo in automatico è **200 m**, a direttore **100 m** (dossier 09 §3.3, con confidenza bassa). Col vento forte salgono: +100 m da 15 m/s, +200 m da 23 m/s. Tutti i valori della tabella e gli aumenti sono **stime** di gioco, come la portata del radar: il dossier non ha i dati del Relyef.
+
+- **La cloche lo scollega**, cabrata compresa: l'aereo torna vostro e resta il direttore, col Relyef acceso finché non lo spegnete col suo tasto. Fanno lo stesso `H`, `Q` spento e CIR spento. Il dossier 09 §3.3 vuole il contrario, con confidenza bassa: è una scelta di sicurezza.
+- **Cabrata automatica.** Sotto metà del minimo il SAU livella le ali, cabra a 3,5 g e toglie il cerchio o la rotta. Passata di 100 m l'altezza impostata, resta in quota col Relyef spento. Provata da 90 m: 5 s, 3,7 g, a 300 m.
+- **Direttore.** A SAU spento il tasto SUO accende solo il radar. Sull'HUD compare una **V** dove deve stare il vettore velocità, e **SUOLO 150 DIRETTORE MOR**: la cloche è vostra. Inserendo un modo del SAU diventa automatico, e l'altezza torna ad almeno 200 m.
+- **La manetta.** In automatico SUO tiene la velocità di quando l'avete inserito, e la pagina la mostra in **VEL IMP**. Toccando la manetta si sceglie la nuova. È una **proposta di gioco**: il dossier non elenca una manetta automatica nel SAU-6. Fuori da SUO il SAU non tocca la manetta.
+
+Misurati: 972 voli di 1000 s (100 s in rotta), sui tre punti più ripidi provati, in rotta, cerchio e ippodromo, da 200, 300 e 600 m, a 650 e 850 km/h, morbida con vento 0, 7,7, 15 e 23 m/s, dura con 0 e 15. Mai a terra da sé: tutti gli schianti vengono dalle schegge di un Hawk che toglie l'idraulica. Velocità entro il 2,5% in calma, fino al 7% col vento a 23 m/s.
+
+| | Morbida, calma | Dura, calma | Morbida, vento 15 | Morbida, vento 23 |
+|---|---|---|---|---|
+| Minimo impostabile | 200 m | 200 m | 300 m | 400 m |
+| Altezza minima | 197 m | 195 m | 293 m | 376 m |
+| Media, da 200 m (o dal minimo) | 254 m | 240 m | 357 m | 478 m |
+| Punta sopra le creste | 526 m | 474 m | 747 m | 1038 m |
+| Carico fra | 0,35 e 2,2 g | 0 e 2,75 g | −0,05 e 2,45 g | −0,23 e 2,77 g |
+
+**Gli alberi ci sono già.** Le quote del terreno vengono dal Copernicus GLO-90, che è un modello di **superficie**: comprende le chiome e gli edifici (dossier 08 §1.1). Il SAU, il radioaltimetro e lo schianto vedono tutti la cima del bosco, mediata su celle da 90 m. Un albero o un traliccio singolo non c'è.
+
+**La turbolenza.** Viene dal vento a 6 m della missione (`[meteo] vento_m_s`, 4 m/s in «Porta aperta», cioè appena percettibile; provate a cambiarlo nel file: 7,7 leggera, 15 moderata, 23 forte). Il modello è quello di Dryden della MIL-F-8785C (dossier 09 §1.6), con raffiche lineari e deterministiche. Sopra i 600 m la tabella della norma non è nel dossier: l'intensità resta quella dei 300 m, stima. Il vento medio non sposta ancora l'aereo, e la bomba non sente la raffica.
+
+**Il Relyef emette, e lo sentono.** Davanti a voi, sempre (dossier 02 §3.2): bassi e rumorosi, o più alti e passivi. Il lobo stretto è di 15° attorno all'asse; ai lati si sente solo da vicino. Nella slice ascoltano la **Wasserkuppe**, **Hammelburg** e un **RC-135** fisso a ovest del teatro: la NATO aveva stazioni simili, ma il dossier 06 non ne ha i dati, quindi posizioni e numeri sono **stime**. Voi non lo saprete: lo scopre solo il debriefing.
+
+- Sentito per 5–8 s, il radar è **identificato**. Dopo 20 s la batteria è **in allerta** per 3 minuti: valuta in 5 s invece di 15 e lancia 3 s dopo l'aggancio invece di 6.
+- Due ascoltatori insieme danno **il punto**: la batteria punta l'HPI anche senza che PAR e CWAR vi abbiano scoperti. Agganciarvi resta affare del radar, col terreno e la firma di sempre.
+- Misurati andando a ovest verso entrambi, per 336 s: da 1000 m, 3 missili dal secondo 153, contro nessuno senza chi ascolta; da 300 e 600 m la batteria cerca coll'HPI ma non aggancia. Sulla rotta di «Porta aperta» il lobo non punta nessuno che abbia la linea di vista, e il Relyef non si sente: conta da dove arrivate.
+
+Il Relyef ascoltato non toglie punti al voto: per ora resta solo nel debriefing.
+
+**La gamba bassa dell'ippodromo.** Da bassi il rilievo copre il punto: quanto lo tiene la torretta dipende da dove arrivate. Sul punto, per giro, a 890 km/h: da 200 m 21 s di mediana, fra 7 e 42; da 300 m 30 s, fra 10 e 42; da 600 m 44 s, fra 23 e 47. A 705 km/h 22, 37 e 63 s. Se da una direzione si vede poco, rifate l'ippodromo arrivando da un'altra.
 
 **Che cosa non fa, in nessun modo:**
-- **Non guarda il terreno.** Tiene la quota, non l'altezza. Se davanti c'è una montagna più alta, ci finite dentro: la pagina dice quanto suolo avete sotto, e l'HUD fa lampeggiare TERRA sotto i 150 m in discesa. L'inseguimento del terreno verrà col radar che serve, e che si fa sentire.
+- **Non guarda il terreno, senza SUO.** Tiene la quota, non l'altezza. Se davanti c'è una montagna più alta, ci finite dentro: la pagina dice quanto suolo avete sotto, e l'HUD fa lampeggiare TERRA sotto i 150 m in discesa.
 - **Non tocca la manetta.** In virata stretta l'aereo perde velocità: lasciata lì, il cerchio si stringe e il margine cala.
 - **Non evita niente.** La rotta dell'ordine, seguita da sola in quota costante, vi porta sopra la batteria.
 
@@ -137,7 +178,7 @@ dati aperti.*
 I due motori sono due: ognuno ha i suoi giri, la sua spinta, il suo stato. Una scheggia che non vi abbatte colpisce un sistema preciso, e da lì il danno va avanti nel tempo finché non fate
 qualcosa. Più vicino lo scoppio, più colpi: 4 entro 15 m, 1 oltre 50 m.
 
-Si guarda tutto sulla pagina **STAT** dell'MFD destro: `S`, o il tasto STAT dalla pagina TV, o PAG. L'**Ekran** dice la cosa più grave, le spie **PERICOLO** e **ATTENZIONE** si accendono, l'HUD fa lampeggiare il
+Si guarda tutto sulla pagina **STAT** dell'MFD destro: `S`, o il tasto STAT dalla pagina TV, o PAG. A sinistra la **sagoma** dell'aereo dall'alto: tenue dov'è sano, a retino dov'è danneggiato, piena dov'è perso, e lampeggia se brucia. Il fosforo è uno solo: gli MFD sono monocromatici, come dice il dossier 02. Le zone sono i motori, l'impianto idraulico 1 sulle superfici di sinistra e il 2 su quelle di destra, i serbatoi, le baie, la torretta e il rivestimento: condotti, serbatoi e impianti sono una PROPOSTA di disegno, il modello ha solo la forma esterna. A destra una riga per sistema. Con **ELE** si passa all'elenco coi valori. L'avionica non c'è perché la simulazione non la colpisce ancora: una spia senza conseguenze non direbbe niente. L'**Ekran** dice la cosa più grave, le spie **PERICOLO** e **ATTENZIONE** si accendono, l'HUD fa lampeggiare il
 fuoco, e il tasto STAT brilla quando c'è qualcosa.
 
 | Sistema | Che cosa succede | Che cosa fate |

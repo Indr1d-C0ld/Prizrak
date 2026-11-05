@@ -1,0 +1,13 @@
+# Il radar d'inseguimento del terreno del Prizrak, sul modello del Relyef del Su-24 (dossier 02 §3.2 e §3.3, dossier 09 §3.3).
+# Dei fatti il dossier ha solo questi: guarda avanti e in basso, lobo stretto, potenza bassa, sempre acceso, sempre rilevabile in avanti.
+# Banda, potenza e settori: NON TROVATI (dossier 02, lacuna 1). Tutti i numeri qui sotto sono STIMA, scelti con l'esempio del dossier 06 §6.1.
+
+nome = "Relyef"
+f_ghz = 13.3                # STIMA: banda dei radar d'inseguimento del terreno dell'epoca
+potenza_w = 100.0           # STIMA: «potenza bassa»
+guadagno_dbi = 30.0         # STIMA
+lobo_mezzo_deg = 15.0       # STIMA: mezzo angolo del settore spazzato attorno all'asse
+asse_giu_deg = 5.0          # STIMA: l'asse, sotto l'avanti dell'aereo
+lobi_laterali_db = -25.0    # sotto il lobo principale, nel semispazio davanti (dossier 06 §6.1)
+dietro_db = -40.0           # STIMA
+perdite_db = 3.0

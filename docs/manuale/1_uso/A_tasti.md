@@ -133,13 +133,13 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 | **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
-| **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | | | | PAG |
+| **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | ELE: passa all'elenco coi valori (dall'elenco, SAG: torna alla sagoma) | | | PAG |
 
 ### MFD sinistro
 
 | `1` | `2` | `3` | `4` | `5` |
 |---|---|---|---|---|
-| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma | SAU: autopilota |
+| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma | SAU: autopilota; di nuovo, SUO: segue il suolo o direttore, gira fra MOR, DUR e spento (capitolo 3, §3.4.1) |
 
 In basso, secondo la pagina.
 
@@ -147,7 +147,7 @@ In basso, secondo la pagina.
 |---|---|---|---|---|---|
 | **CART** | MIN: portate dei radar | ORA *(non ancora)* | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
 | **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
-| **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto | QUO: tiene la quota (in cerchio, VER: gira nell'altro verso) | Q+: quota +100 m (in cerchio, R+: raggio +500 m) | Q-: quota −100 m (in cerchio, R-: raggio −500 m) |
+| **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
 | **NAV**, **RCS** | | | | | MENU |
 
 ## Nel replay (capitolo 15)

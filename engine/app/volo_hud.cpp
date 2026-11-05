@@ -1,7 +1,7 @@
 // L'HUD (nodo 12; tavola 3, concept 02 §4.1, dossier 10 §4.3). A fosforo verde nella sua zona, collimato: scala di beccheggio, asse,
 // vettore velocità, punto di rotta e obiettivo sono proiettati col mondo. Due modi, che decide il sistema d'arma: NAV, e ATT con la
 // torretta fuori, che aggiunge il quadrato sulla linea di mira (o la freccia, se è fuori dal campo), il riquadro coi dati dell'obiettivo e
-// l'indice di sgancio. Qui si legge soltanto: niente di questo file tocca la simulazione. La forma dei simboli dell'ILS-31 non è stata
+// l'indice di sgancio. Qui si legge soltanto: niente di questo file tocca la simulazione, neppure il consenso, che è una previsione. La forma dei simboli dell'ILS-31 non è stata
 // trovata (dossier 10 §4.3): è una PROPOSTA, con le sigle italiane e le unità sovietiche.
 
 #include <algorithm>
@@ -63,30 +63,86 @@ std::optional<double> VoloProva::scarto_laterale() const {
     return ((*impatto_)[0] - (*punto_)[0]) * v[1] / vh - ((*impatto_)[1] - (*punto_)[1]) * v[0] / vh;
 }
 
-bool VoloProva::torretta_regge() const {
-    // In volo diritto e con l'assetto di adesso, dagli ultimi 12 s prima dell'impatto (o del sorvolo, se viene dopo: la guida allunga la caduta) in poi.
-    // Sorvolando il bersaglio la linea di mira gira a velocità/altezza: con 15°/s a 850 km/h, sotto i 900 m la macchia scivola via. Tirando in cabrata
-    // il sorvolo si fa molto più in alto: è il motivo della cabrata
-    if (!punto_) return false;
+double VoloProva::attesa_baie() const {
+    if (baie_aperte()) return 0.0;
+    return baie_aperte_ ? baie_moto_ : BAIE_S;   // si stanno aprendo, o si aprono adesso
+}
+
+double VoloProva::simula_sgancio(bool a_t12, bool& perso) const {
+    // Lo sgancio di adesso, con lo stesso modello che fa volare la bomba e con un sottopasso più largo. Dopo: la cloche lasciata, cioè 1 g senza virare, quindi la
+    // salita si incurva e la velocità cala; baie richiuse un secondo dopo lo sgancio; laser dallo sgancio, oppure a T−12. Dentro il brandeggio e sotto la sua velocità
+    // massima la macchia sta sul punto, o sul primo rilievo se la linea di mira è radente. Chi dopo lo sgancio scende o vira fa un'altra cosa, e qui non si può sapere
+    constexpr double DT = 0.05, SOTTOPASSO_PREVISIONE = 1.0 / 60.0, RADENTE = 0.25, COPERTA_FINO_S = 1.0 + BAIE_S;
     const auto& s = aereo_.stato();
-    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const auto vel = aereo_.verso_mondo({s.u, s.v, s.w}), giu = aereo_.verso_mondo({0, 0, 1});
+    const auto& p = *punto_;
     const LimitiTorretta& l = torretta_.limiti();
-    const double vh2 = v[0] * v[0] + v[1] * v[1];
-    const double sorvolo = vh2 > 1.0 ? (((*punto_)[0] - s.x) * v[0] + ((*punto_)[1] - s.y) * v[1]) / vh2 : 0.0;
-    const double fine = std::max(caduta_s_, sorvolo);
-    constexpr double PASSO = 0.25;
-    double az0 = 0.0, el0 = 0.0;
+    const double vh = std::max(std::hypot(vel[0], vel[1]), 1.0), ex = vel[0] / vh, ey = vel[1] / vh, salita0 = std::atan2(vel[2], vh);
+    double x = s.x, y = s.y, z = s.z, velocita = std::max(std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]), 30.0), salita = salita0;
+    const auto vola = [&](double dt) {
+        const double o = velocita * std::cos(salita);
+        x += ex * o * dt, y += ey * o * dt, z += velocita * std::sin(salita) * dt;
+        salita += 9.81 * (1.0 - std::cos(salita)) / velocita * dt;
+        velocita = std::max(velocita - 9.81 * std::sin(salita) * dt, 30.0);
+    };
+    // premendo adesso a baie chiuse si parte quando sono aperte
+    for (double t = attesa_baie(); t > 0.0; t -= DT) vola(std::min(t, DT));
+    const double vs = velocita * std::cos(salita), vz = velocita * std::sin(salita);
+    Ordigno b;
+    b.d = kab_prudente_.get();
+    b.massa = kab_prudente_->massa;
+    b.x = x + giu[0] * BAIA_M, b.y = y + giu[1] * BAIA_M, b.z = z + giu[2] * BAIA_M;
+    b.vx = ex * vs + giu[0] * EIETTORE_M_S, b.vy = ey * vs + giu[1] * EIETTORE_M_S, b.vz = vz + giu[2] * EIETTORE_M_S;
+    // a T−12 un po' più tardi del vero: una macchia che il cercatore vede appena non si promette. Il calore: il laser si spegne da solo dopo 40 s in tutto
+    constexpr double T12_PRUDENTE_S = 0.25;
+    const double laser_da = a_t12 ? std::max(caduta_s_ - LASER_AUTO_S + T12_PRUDENTE_S, 1.0) : 0.0;   // subito è il caso peggiore per il calore: si spegne prima
+    const double laser_fino = laser_da + LASER_MAX_S - calore_s_;
+    const Riferimento nessuno;
+    Riferimento macchia;
+    double az0 = 0.0, el0 = 0.0, tra_terreno = 0.0;
     bool primo = true;
-    for (double t = std::max(0.0, fine - LASER_AUTO_S); t <= fine; t += PASSO) {
-        const double dx = (*punto_)[0] - (s.x + v[0] * t), dy = (*punto_)[1] - (s.y + v[1] * t), dz = (*punto_)[2] - (s.z + v[2] * t);
-        const double n = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
-        const auto b = aereo_.verso_corpo({dx / n, dy / n, dz / n});
-        const double az = std::asin(std::clamp(b[1], -1.0, 1.0)) / G, el = -std::atan2(b[2], b[0]) / G;
-        if (az < l.az_min || az > l.az_max || el < l.el_min || el > l.el_max) return false;
-        if (!primo && std::max(std::abs(az - az0), std::abs(el - el0)) / PASSO > l.vel_max) return false;
-        az0 = az, el0 = el, primo = false;
+    perso = false;
+    for (double t = 0.0; t < kab_prudente_->tempo_max; t += DT) {
+        Riferimento rif;
+        if (t >= laser_da && t < laser_fino && !perso) {
+            const double dx = p[0] - x, dy = p[1] - y, dz = p[2] - z;
+            const double n = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+            const auto c = aereo_.verso_corpo({dx / n, dy / n, dz / n});
+            const double az = std::asin(std::clamp(c[1], -1.0, 1.0)) / G, el = -std::atan2(c[2], c[0]) / G - (salita - salita0) / G;
+            perso = az < l.az_min || az > l.az_max || el < l.el_min || el > l.el_max ||
+                    (!primo && std::max(std::abs(az - az0), std::abs(el - el0)) / DT > l.vel_max);
+            az0 = az, el0 = el, primo = false;
+            const bool coperta = t < COPERTA_FINO_S && std::abs(az) <= 20.0 && el >= -35.0 && el <= 0.0;
+            if ((tra_terreno -= DT) <= 0.0) {
+                tra_terreno = 1.0;
+                macchia = {true, p[0], p[1], p[2], 0.0, 0.0, 0.0};
+                if (-dz / n < RADENTE)
+                    if (const auto a = punto_a_terra({x, y, z - 2.0}, {dx / n, dy / n, dz / n})) macchia.x = (*a)[0], macchia.y = (*a)[1], macchia.z = (*a)[2];
+            }
+            if (!perso && !coperta) rif = macchia;
+        }
+        Balistica::avanza(b, DT, rif, nessuno, terreno_, SOTTOPASSO_PREVISIONE);
+        if (b.esito != EsitoOrdigno::in_volo) break;
+        vola(DT);
     }
-    return true;
+    return b.esito == EsitoOrdigno::in_volo ? 1e9 : std::hypot(b.ex - p[0], b.ey - p[1]);
+}
+
+void VoloProva::calcola_consenso() const {
+    consenso_ = {true, false, false};
+    if (!kab_ || kab_rimaste_ <= 0 || !punto_ || !impatto_ || raffredda_ || !torretta_fuori() || sistemi_.torretta_guasta()) return;
+    const auto sc = scarto_sgancio();
+    const auto lat = scarto_laterale();
+    // lontano dalla finestra non vale la pena di contare
+    constexpr double FUORI_CORTO_M = 9000.0, FUORI_LUNGO_M = 6000.0, FUORI_LATO_M = 4000.0;
+    if (!sc || !lat || *sc < -FUORI_CORTO_M || *sc > FUORI_LUNGO_M || std::abs(*lat) > FUORI_LATO_M) return;
+    const auto vel = aereo_.verso_mondo({aereo_.stato().u, aereo_.stato().v, aereo_.stato().w});
+    if (std::hypot(vel[0], vel[1]) < CONSENSO_V_MIN_M_S) return;
+    bool perso_subito = false, perso_t12 = false;
+    bool buono = simula_sgancio(false, perso_subito) < CONSENSO_M;
+    buono = simula_sgancio(true, perso_t12) < CONSENSO_M && buono;
+    consenso_.pronto = buono;
+    consenso_.torretta = perso_subito || perso_t12;
 }
 
 VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
@@ -118,26 +174,46 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
     } else if (sul_terreno > kab_->quota_max) {
         o.sgancio = Sgancio::quota_alta;
     } else {
-        // la finestra misurata sulla bomba (kab500l.toml): di lato si restringe, sia verso il corto sia verso il lungo. Senza laser, solo la caduta libera
         const DatiArma::Finestra& f = kab_->finestra;
-        const DatiArma::Finestra::Limiti l = f.limiti(caduta_s_, std::hypot(v[0], v[1]));
-        const bool guida = !raffredda_;
-        const double lat_max = guida ? l.laterale : f.balistico;
-        if (std::abs(*lat) >= lat_max) {
-            // troppo di lato: nessun punto di questa rotta è buono. Se il bersaglio è già indietro non c'è da virare, è passato
-            o.sgancio = *sc > (guida ? l.lungo : f.balistico) ? Sgancio::oltre : *lat > 0.0 ? Sgancio::vira_sinistra : Sgancio::vira_destra;
+        const double vh = std::hypot(v[0], v[1]);
+        if (raffredda_) {
+            // senza laser non si corregge niente: solo la caduta libera, attorno al cerchio
+            if (std::abs(*lat) >= f.balistico) {
+                o.sgancio = *sc > f.balistico ? Sgancio::oltre : *lat > 0.0 ? Sgancio::vira_sinistra : Sgancio::vira_destra;
+            } else {
+                const double k = std::sqrt(1.0 - *lat / f.balistico * (*lat / f.balistico)), mezza = f.balistico * k;
+                if (*sc > mezza) {
+                    o.sgancio = Sgancio::oltre;
+                } else if (*sc < -mezza) {
+                    o.sgancio = Sgancio::attendi;
+                    o.tra_s = (-mezza - *sc) / std::max(vh, 1.0);
+                } else {
+                    o.sgancio = Sgancio::pronto;
+                }
+            }
         } else {
-            const double k = *lat / lat_max * (*lat / lat_max);
-            const double corto = guida ? l.corto * (1.0 - 0.2 * k) : -f.balistico * std::sqrt(1.0 - k);
-            const double lungo = guida ? l.lungo * (1.0 - k) : f.balistico * std::sqrt(1.0 - k);
-            if (*sc > lungo) {
+            // Il consenso è la simulazione. Senza, la tabella della finestra (kab500l.toml) serve solo a dire che cosa fare: premendo adesso a baie chiuse il cerchio sarà più avanti
+            if (!consenso_.valido) calcola_consenso();
+            const DatiArma::Finestra::Limiti l = f.limiti(caduta_s_, vh);
+            const double avanti = *sc + vh * attesa_baie();
+            if (consenso_.pronto) {
+                o.sgancio = Sgancio::pronto;
+            } else if (std::abs(*lat) >= l.laterale) {
+                // troppo di lato: nessun punto di questa rotta è buono. Se il bersaglio è già indietro non c'è da virare, è passato
+                o.sgancio = avanti > l.lungo ? Sgancio::oltre : *lat > 0.0 ? Sgancio::vira_sinistra : Sgancio::vira_destra;
+            } else if (avanti > l.lungo) {
                 o.sgancio = Sgancio::oltre;
-            } else if (*sc < corto) {
+            } else if (avanti < l.corto) {
                 // in volo diritto l'impatto previsto avanza con la velocità al suolo
                 o.sgancio = Sgancio::attendi;
-                o.tra_s = (corto - *sc) / std::max(std::hypot(v[0], v[1]), 1.0);
+                o.tra_s = (l.corto - avanti) / std::max(vh, 1.0);
+            } else if (consenso_.torretta) {
+                o.sgancio = Sgancio::torretta;
+            } else if (avanti < 0.0) {
+                o.sgancio = Sgancio::attendi;
+                o.tra_s = 0.0;
             } else {
-                o.sgancio = guida && !torretta_regge() ? Sgancio::torretta : Sgancio::pronto;
+                o.sgancio = Sgancio::oltre;
             }
         }
     }
@@ -146,8 +222,8 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
 
 void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r, const SituazioneAttacco& o) {
     // indice di sgancio della KAB-500L (concept 02 §5): il cerchio dove cadrebbe ora la bomba senza guida, la linea fino al bersaglio
-    // designato; in basso, caduta, scarti e quanto manca. «SGANCIO» lampeggia dentro la finestra misurata sulla bomba, se la torretta tiene il
-    // punto fino all'impatto (manuale §9.5). Con la torretta dentro resta spento finché non si aprono le baie; con la torretta guasta resta il
+    // designato; in basso, caduta, scarti e quanto manca. «SGANCIO» lampeggia quando la simulazione dello sgancio di adesso cade sul punto
+    // (manuale §9.5). Con la torretta dentro resta spento finché non si aprono le baie; con la torretta guasta resta il
     // cerchio, per lo sgancio senza guida
     using Sgancio = SituazioneAttacco::Sgancio;
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), ombra = static_cast<std::uint8_t>(blocco::HUD);
@@ -321,6 +397,15 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
         t.linea_orizzontale(vx - 9, vx - 4, vy, verde);
         t.linea_orizzontale(vx + 4, vx + 9, vy, verde);
         t.linea_verticale(vx, vy - 8, vy - 4, verde);
+        // il direttore del Relyef, a SAU spento: una barra a V dove il vettore velocità deve stare
+        if (suolo_attivo_ && !suolo_automatico()) {
+            const double vhor = std::max(std::hypot(vel[0], vel[1]), 1.0), cg = std::cos(suolo_gamma_), sg = std::sin(suolo_gamma_);
+            int dx, dy;
+            if (proietta_dir({vel[0] / vhor * cg, vel[1] / vhor * cg, sg}, dx, dy)) {
+                t.linea(dx - 14, dy + 5, dx, dy, verde);
+                t.linea(dx + 14, dy + 5, dx, dy, verde);
+            }
+        }
     }
     // prua in alto, con le tacche ogni 5°
     const int py = r.y + 4, centro = r.x + r.w / 2;
@@ -398,8 +483,11 @@ void VoloProva::disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, con
     riga_stato(std::string(o.attacco ? "ATT" : "NAV") + (kab_ && kab_rimaste_ > 0 ? " KAB ×" + std::to_string(kab_rimaste_) : ""));
     if (sau == ModoSau::orizzonte) riga_stato("SAU ORIZZ");
     if (sau == ModoSau::quota) riga_stato("SAU QUOTA");
-    if (sau == ModoSau::circuito) riga_stato("SAU CERCHIO " + numero(aereo_.circuito().raggio / 1000.0, 1));
-    if (sau == ModoSau::rotta) riga_stato("SAU ROTTA");
+    if (ippodromo_.attivo) riga_stato("SAU IPPODROMO");
+    else if (sau == ModoSau::circuito) riga_stato("SAU CERCHIO " + numero(aereo_.circuito().raggio / 1000.0, 1));
+    else if (sau == ModoSau::rotta) riga_stato("SAU ROTTA");
+    if (suolo_cabrata_) riga_stato("CABRATA AUTOMATICA");
+    else if (suolo_attivo_) riga_stato("SUOLO " + numero(suolo_h_, 0) + (suolo_automatico() ? " " : " DIRETTORE ") + (suolo_dura_ ? "DUR" : "MOR"));
     if (baie_moto_ > 0.0) riga_stato("BAIE IN MOTO");
     else if (baie_aperte_) riga_stato("BAIE APERTE");
     if (sistemi_.torretta_guasta()) riga_stato("TV GUASTA");

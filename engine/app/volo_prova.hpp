@@ -11,10 +11,12 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <numbers>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "grafica/caratteri.hpp"
 #include "grafica/cockpit.hpp"
@@ -46,7 +48,7 @@ inline std::array<double, 3> corpo_a_mondo(double prua, double becc, double roll
 }
 
 // la linea di mira negli assi del corpo: il prisma ruota attorno all'asse trasversale (elevazione: 0 avanti, −90 sotto,
-// −160 indietro) e devia di lato (azimut ±35°) dentro quel piano (concept 02 §2), quindi copre ±35° di lato anche
+// −160 indietro) e devia di lato (azimut ±90°, scelta di gioco; la Kaira vera ±35°) dentro quel piano (concept 02 §2), quindi copre ±35° di lato anche
 // sotto l'aereo
 inline std::array<double, 3> verso_torretta(double az, double el) {
     constexpr double G = std::numbers::pi / 180.0;
@@ -78,12 +80,14 @@ public:
     void punta_torretta_su(double x, double y, double z) {
         punto_ = std::array<double, 3>{x, y, z};
         comandava_ = stabilizzata_ = guarda_avanti_ = false;
+        consenso_.valido = false;
     }
     // Dove la linea di mira vera della torretta incontra il terreno (per le prove)
     std::optional<std::array<double, 3>> punto_guardato() const;
 
     // --- armi (nodo 5) ---
     static constexpr double BAIE_S = 2.5, LASER_MAX_S = 40.0, LASER_RAFFREDDA_S = 60.0;
+    static constexpr double BAIA_M = 1.5, EIETTORE_M_S = 6.0;   // la bomba lascia la baia così, verso il ventre, più la velocità dell'aereo
     bool baie_aperte() const { return baie_aperte_ && baie_moto_ <= 0.0; }   // del tutto
     bool baie_in_moto() const { return baie_moto_ > 0.0; }
     bool laser_acceso() const { return laser_; }
@@ -109,8 +113,9 @@ public:
         Sgancio sgancio = Sgancio::niente;
     };
     SituazioneAttacco situazione_attacco() const;
-    // In volo diritto da qui: la torretta tiene il punto designato fino all'impatto? Dentro il brandeggio e sotto la sua velocità massima
-    bool torretta_regge() const;
+    // Il consenso allo sgancio è una simulazione dello sgancio di adesso, col modello della bomba (volo_hud.cpp): entro CONSENSO_M dal punto, col laser
+    // acceso subito e a T−12, lasciata la cloche. Margine sul cono del cercatore: una macchia al limite del cono non si promette
+    static constexpr double CONSENSO_M = 5.0, CONSENSO_CONO_DEG = 2.0, CONSENSO_V_MIN_M_S = 120.0;   // più piano l'aereo cade, e il volo previsto non vale
     bool abbattuto() const { return abbattuto_; }
     int danni() const { return danni_; }
     const std::string& ekran() const { return ekran_; }
@@ -172,6 +177,36 @@ public:
     void cambia_raggio(int verso);
     void comando_rotta();                               // il SAU segue i punti del piano, acceso o spento
     void cambia_quota(int verso);                       // la quota impostata, 100 m per volta
+    // in cerchio, che cosa regolano + e − sulla pagina SAU: si comincia dal raggio
+    enum RegolaCerchio { CERCHIO_RAGGIO, CERCHIO_QUOTA, CERCHIO_VERSO, CERCHIO_LUNGHEZZA };
+    int regola_cerchio() const { return cerchio_regola_; }
+    // L'ippodromo, col SAU (volo_rotta.cpp): due gambe dritte e due semicerchi, a quota impostata. Il punto scelto sta a metà della gamba d'andata, sulla rotta che portava
+    // a lui quando è stato inserito. Sulle gambe dritte l'aereo è livellato e la torretta tiene il punto da lontano
+    struct Ippodromo {
+        bool attivo = false;
+        double x = 0.0, y = 0.0, ux = 0.0, uy = 1.0;   // il punto e la direzione dell'andata
+        double lunghezza = 20000.0, raggio = 6000.0;
+        int verso = 1;                                  // +1 le curve a destra
+        int fase = 0;                                   // 0 andata, 1 curva, 2 ritorno, 3 curva
+    };
+    const Ippodromo& ippodromo() const { return ippodromo_; }
+    bool cerchio_o_ippodromo() const { return ippodromo_.attivo || aereo_.modo_sau() == ModoSau::circuito; }
+    // L'inseguimento del terreno (Relyef, dossier 02 §3.2, dossier 09 §3.3): con ROTTA, CERCHIO, IPPODROMO o QUOTA è automatico, non sotto i 200 m; a SAU spento è il direttore
+    // sull'HUD, non sotto i 100 m. Regolazione morbida o dura; col vento a 15 e 23 m/s i minimi salgono di 100 e 200 m (STIMA). Tiene anche la velocità (PROPOSTA DI GIOCO)
+    static constexpr double SUOLO_AUTO_MIN_M = 200.0, SUOLO_DIRETTORE_MIN_M = 100.0, SUOLO_MAX_M = 1500.0;
+    bool segue_suolo() const { return suolo_attivo_; }
+    bool suolo_dura() const { return suolo_dura_; }
+    bool suolo_automatico() const;
+    bool cabrata_automatica() const { return suolo_cabrata_; }
+    double altezza_suolo() const { return suolo_h_; }
+    double suolo_minima() const;
+    double traiettoria_suolo() const { return suolo_gamma_; }   // radianti: dove il direttore porta il vettore velocità
+    double velocita_suolo() const { return suolo_v_; }
+    void turbolenza(double w20);                                // il vento a 6 m della missione, m/s
+    void comando_suolo();
+    // il percorso che il SAU sta volando, chiuso: il giro dell'ippodromo o il cerchio; vuoto negli altri modi. Le carte lo disegnano a tratti, col punto a rombo
+    std::vector<std::array<double, 2>> tracciato_sau() const;
+    void disegna_tracciato_sau(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const;
     // l'ultima immagine della torretta mentre una bomba era in volo o appena caduta (registratore, per il debriefing)
     struct Fotogramma {
         int w = 0, h = 0;
@@ -283,6 +318,11 @@ private:
     void ricalcola_tempi(int da);
     int inserisci_punto(int i, double x, double y);
     void aggiorna_rotta_sau();                      // il SAU verso il prossimo punto; finiti i punti, quota e ali livellate
+    bool ippodromo_nella_zona(const Ippodromo& k) const;
+    bool attiva_ippodromo(double x, double y);
+    void cambia_ippodromo(const Ippodromo& k);      // con le regolazioni: non se esce dalla zona
+    void aggiorna_ippodromo();
+    void aggiorna_suolo(const ComandiBanco& c, double dt);
     double raggio_virata_sau() const;               // alla velocità di adesso, con l'inclinazione del modo ROTTA
     bool punto_dentro_virata(const Punto& p, double margine) const;   // il cerchio di virata non lo prende
     int verso_rientro() const;                      // 0: c'è spazio; altrimenti da che parte virare ora per restare dentro il limite: +1 a destra, −1 a sinistra
@@ -303,6 +343,8 @@ private:
     void pagina_piano();
     void pagina_elenco();
     void pagina_stato(const Posa& a);
+    void prepara_sagoma();
+    void pagina_danni();                            // la sagoma dall'alto e i sistemi; pagina_stato è l'elenco coi valori
     void pagina_sau(const Posa& a);
     void pagina_rcs(const Posa& a);
     void disegna_ingrandimento(Tela& t);
@@ -314,6 +356,9 @@ private:
     void esiti_difesa();
     void annota(const std::string& riga);
     void disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r, const SituazioneAttacco& o);
+    double attesa_baie() const;                     // quanto passa, premendo adesso, prima che la bomba parta
+    double simula_sgancio(bool a_t12, bool& perso) const;   // a quanti metri dal punto cadrebbe; perso: la torretta non lo tiene
+    void calcola_consenso() const;
     void disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a, const SituazioneAttacco& o);
 
     Palette pal_;
@@ -352,7 +397,12 @@ private:
     std::vector<std::array<double, 2>> scia_;   // posizioni ogni secondo, per la carta
 
     // armi (nodo 5)
-    std::unique_ptr<DatiArma> kab_;
+    std::unique_ptr<DatiArma> kab_, kab_prudente_;   // la seconda per il consenso, col cono più stretto
+    // Dieci volte al secondo in passo_armi, e subito se cambia il bersaglio: non è stato della simulazione, ma chi legge vede sempre lo stesso valore allo stesso passo
+    struct Consenso {
+        bool valido = false, pronto = false, torretta = false;
+    };
+    mutable Consenso consenso_;
     int kab_rimaste_ = 2, bombe_lanciate_ = 0;
     bool armamento_ = true;                         // la levetta sotto il coperchio rosso: disinserita, lo sgancio è negato
     std::vector<Ordigno> bombe_;
@@ -399,6 +449,14 @@ private:
     // pagine degli MFD e ingrandimento (nodo 7)
     int pagina_[2] = {CART, TV};
     int mfd_attivo_ = 1;
+    int cerchio_regola_ = CERCHIO_RAGGIO;
+    bool stat_sagoma_ = true;                       // la pagina STAT: la sagoma, o l'elenco
+    // per pixel della sagoma, la zona: 0 fuori, poi una per sistema
+    static constexpr int SAGOMA_W = 56, SAGOMA_H = 84;
+    std::vector<std::uint8_t> sagoma_;
+    Ippodromo ippodromo_;
+    bool suolo_attivo_ = false, suolo_dura_ = false, suolo_cabrata_ = false, suolo_automatico_prima_ = false;
+    double suolo_h_ = SUOLO_AUTO_MIN_M, suolo_gamma_ = 0.0, suolo_v_ = 0.0, suolo_manetta_ = 0.0, suolo_analogica_ = -1.0;
     double carta_km_ = 40.0;             // scala della pagina CART, lato in km
     bool carta_minacce_ = true;          // portate dei radar sulla pagina CART
     bool laser_auto_ = false, laser_da_auto_ = false;   // AUTO: acceso a T−12 s, spento quando le bombe sono cadute

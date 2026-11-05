@@ -42,3 +42,4 @@ soglia_cloche = 0.12        # oltre questa deflessione il pilota scollega il mod
 rollio_max = 55.0           # circuitazione: inclinazione massima, gradi (PROPOSTA DI GIOCO)
 rollio_rotta = 40.0         # seguendo la rotta, inclinazione massima, gradi (PROPOSTA DI GIOCO)
 k_rotta = 1.2               # circuitazione: radianti di inclinazione per radiante di errore di rotta
+k_suolo = 1.0               # seguendo il suolo: 1/s sull'errore di traiettoria (STIMA)

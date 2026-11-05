@@ -69,6 +69,27 @@ DatiBeryoza DatiBeryoza::carica(const std::string& p) {
     return d;
 }
 
+DatiRelyef DatiRelyef::carica(const std::string& p) {
+    const toml::table t = leggi(p);
+    DatiRelyef d;
+    d.f_ghz = t["f_ghz"].value_or(d.f_ghz);
+    d.potenza_w = t["potenza_w"].value_or(d.potenza_w);
+    d.guadagno_dbi = t["guadagno_dbi"].value_or(d.guadagno_dbi);
+    d.lobo_mezzo_deg = t["lobo_mezzo_deg"].value_or(d.lobo_mezzo_deg);
+    d.asse_giu_deg = t["asse_giu_deg"].value_or(d.asse_giu_deg);
+    d.lobi_laterali_db = t["lobi_laterali_db"].value_or(d.lobi_laterali_db);
+    d.dietro_db = t["dietro_db"].value_or(d.dietro_db);
+    d.perdite_db = t["perdite_db"].value_or(d.perdite_db);
+    return d;
+}
+
+double DatiRelyef::guadagno(double avanti, double, double giu) const {
+    const double a = asse_giu_deg * GRADI;
+    const double c = std::clamp(avanti * std::cos(a) + giu * std::sin(a), -1.0, 1.0);
+    if (std::acos(c) <= lobo_mezzo_deg * GRADI) return guadagno_dbi;
+    return guadagno_dbi + (avanti >= 0.0 ? lobi_laterali_db : dietro_db);
+}
+
 DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno) : terreno_(terreno) {
     const toml::table sc = leggi(scenario);
     seme_ = static_cast<std::uint64_t>(sc["seme"].value_or(1986));
@@ -83,6 +104,26 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
         intervallo_lanci_s_ = (*c)["intervallo_lanci_s"].value_or(intervallo_lanci_s_);
     }
     const int missili_per_lanciatore = sc["catena_ihawk"]["missili_per_lanciatore"].value_or(3);
+    if (const auto* c = sc["allerta_esm"].as_table()) {
+        allerta_ritardo_s_ = (*c)["ritardo_s"].value_or(allerta_ritardo_s_);
+        allerta_durata_s_ = (*c)["durata_s"].value_or(allerta_durata_s_);
+        allerta_valutazione_s_ = (*c)["valutazione_s"].value_or(allerta_valutazione_s_);
+        allerta_lancio_s_ = (*c)["lancio_dopo_aggancio_s"].value_or(allerta_lancio_s_);
+    }
+    if (const auto* lista = sc["ascolto"].as_array())
+        for (const auto& n : *lista) {
+            const auto* s = n.as_table();
+            if (!s) continue;
+            Ascoltatore a;
+            a.nome = (*s)["nome"].value_or(std::string{});
+            terreno_.metri((*s)["lat"].value_or(0.0), (*s)["lon"].value_or(0.0), a.x, a.y);
+            a.z = (*s)["quota_m"].value_or(terreno_.quota(a.x, a.y) + (*s)["sul_terreno_m"].value_or(0.0));
+            a.s_min_dbm = (*s)["s_min_dbm"].value_or(a.s_min_dbm);
+            a.guadagno_dbi = (*s)["guadagno_dbi"].value_or(a.guadagno_dbi);
+            a.identifica_s = (*s)["identifica_s"].value_or(a.identifica_s);
+            ascolto_.push_back(std::move(a));
+        }
+    if (const std::string f = dati + "/sensori/relyef.toml"; std::filesystem::exists(f)) relyef_ = DatiRelyef::carica(f);
     const auto* siti = sc["siti"].as_array();
     if (!siti) errore(scenario, "manca [[siti]]");
     for (const auto& n : *siti) {
@@ -241,9 +282,40 @@ bool DifesaAerea::tracciato() const {
     return std::any_of(radar_.begin(), radar_.end(), [](const auto& r) { return r->traccia(1); });
 }
 
+void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
+    // una volta al secondo: la formula a una via del dossier 06 §6.1, con la linea di vista sul terreno
+    const int secondo = static_cast<int>(t);
+    if (secondo == ascolto_secondo_) return;
+    ascolto_secondo_ = secondo;
+    int sentono = 0;
+    for (auto& a : ascolto_) {
+        a.sente = false;
+        if (relyef_acceso_) {
+            const double dx = a.x - p.x, dy = a.y - p.y, dz = a.z - p.z, r = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+            const auto asse = [&](const std::array<double, 3>& e) { return (dx * e[0] + dy * e[1] + dz * e[2]) / r; };
+            const double lambda = 0.299792458 / relyef_.f_ghz;
+            const double pr = 10.0 * std::log10(relyef_.potenza_w * 1000.0) + relyef_.guadagno(asse(p.avanti), asse(p.destra), asse(p.giu)) + a.guadagno_dbi - relyef_.perdite_db -
+                              20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
+            a.sente = pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
+        }
+        if (a.sente) {
+            ++sentono;
+            a.sentito_s += 1.0;
+            a.ultimo_t = t;
+            if (a.sentito_s >= a.identifica_s && !a.identificato) a.identificato = true;
+            if (a.identificato) {
+                if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
+                allerta_fino_ = t + allerta_ritardo_s_ + allerta_durata_s_;
+            }
+        }
+    }
+    punto_esm_ = sentono >= 2;
+}
+
 void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const FirmaRadar& firma, double prua_prizrak,
                         double rollio_prizrak) {
     t_ = t;
+    if (!ascolto_.empty()) ascolta(t, p);
     const std::vector<BersaglioRadar> bersagli{p};
     for (auto& r : radar_) r->passo(t, dt, bersagli, firma, terreno_, seme_);
 
@@ -257,8 +329,12 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
     }
     const bool hpi_traccia = hpi_ >= 0 && radar_[static_cast<std::size_t>(hpi_)]->traccia(p.id);
-    if (scoperto || hpi_traccia) t_ultima_traccia_ = t;
+    // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar
+    const bool punto = punto_esm_ && t >= allerta_da_ && t < allerta_fino_;
+    if (scoperto || hpi_traccia || punto) t_ultima_traccia_ = t;
     const double nello_stato = t - t_stato_;
+    const double valutazione_s = in_allerta() ? std::min(valutazione_s_, allerta_valutazione_s_) : valutazione_s_;
+    const double lancio_dopo_s = in_allerta() ? std::min(lancio_dopo_s_, allerta_lancio_s_) : lancio_dopo_s_;
     auto rinuncia = [&] {
         if (hpi_ >= 0) radar_[static_cast<std::size_t>(hpi_)]->insegui(-1);
         hpi_ = -1;
@@ -267,11 +343,11 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     switch (stato_) {
         case StatoBatteria::riposo:
         case StatoBatteria::scoperta:
-            if (scoperto && !fuori_uso("bcc")) cambia(StatoBatteria::valutazione);   // senza BCC non c'è chi valuta
+            if ((scoperto || punto) && !fuori_uso("bcc")) cambia(StatoBatteria::valutazione);   // senza BCC non c'è chi valuta
             break;
         case StatoBatteria::valutazione:
             if (t - t_ultima_traccia_ > perdita_s_ || fuori_uso("bcc")) rinuncia();
-            else if (nello_stato >= valutazione_s_ && hpi_libero >= 0) {
+            else if (nello_stato >= valutazione_s && hpi_libero >= 0) {
                 hpi_ = hpi_libero;
                 radar_[static_cast<std::size_t>(hpi_)]->insegui(p.id);
                 cambia(StatoBatteria::acquisizione);
@@ -287,7 +363,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         case StatoBatteria::aggancio:
         case StatoBatteria::lancio:
             if (!hpi_traccia) cambia(StatoBatteria::acquisizione);
-            else if (stato_ == StatoBatteria::aggancio && nello_stato >= lancio_dopo_s_) cambia(StatoBatteria::lancio);
+            else if (stato_ == StatoBatteria::aggancio && nello_stato >= lancio_dopo_s) cambia(StatoBatteria::lancio);
             break;
     }
 
@@ -384,6 +460,7 @@ std::uint64_t DifesaAerea::impronta() const {
     for (const auto& m : missili_) h = (h ^ std::bit_cast<std::uint64_t>(m.o.x + m.o.y + m.o.z)) * 1099511628211ull;
     for (const auto& e : elementi_) h = (h ^ (e.distrutto ? 2u : 0u) ^ (e.danneggiato ? 1u : 0u)) * 1099511628211ull;
     h ^= static_cast<std::uint64_t>(lanciati_) << 40;
+    for (const auto& a : ascolto_) h = (h ^ static_cast<std::uint64_t>(a.sentito_s)) * (a.sentito_s > 0.0 ? 1099511628211ull : 1ull);
     return h;
 }
 

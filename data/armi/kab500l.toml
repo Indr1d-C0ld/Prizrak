@@ -50,7 +50,7 @@ tempo_volo_max_s = 60.0          # STIMA [B]: la caduta più lunga in campo è ~
 # dell'indice di sgancio, che tiene conto dell'eiettore: prima del punto balistico (corto), dopo (lungo), di lato. Vale la STIMA della finezza qui sopra.
 # Oltre 25 s il corto cala: il laser dura 40 s. Sotto i 14 s i valori sono prudenti: lì in volo livellato decide la torretta, e la misura non separa i due limiti.
 # Di lato la finestra si restringe (situazione_attacco, volo_hud.cpp): il corto del 20% al bordo, il lungo con 1 − (lato/laterale)²: oltre, il cercatore non vede la macchia a T-12.
-# La velocità (velocita_m_s): verificata su 9120 sganci con altri valori, da 240 a 1030 km/h: 2760 consensi, il peggiore a 1 m. Stessa STIMA, stesso volo diritto.
+# Dal nodo 16 il consenso dell'HUD è una simulazione dello sgancio (volo_hud.cpp): questa tabella resta come stima in volo diritto e livellato, per la barra della pagina ARMA e per dire che cosa fare.
 [finestra]
 caduta_s =   [8.0, 11.0, 14.0, 17.0, 20.0, 25.0, 30.0, 34.0]
 corto_m =    [-500.0, -1000.0, -2000.0, -2500.0, -2750.0, -3000.0, -2500.0, -2000.0]

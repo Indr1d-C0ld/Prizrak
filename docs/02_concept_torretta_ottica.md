@@ -40,7 +40,7 @@ finito: è una decisione, come aprire le baie.
 **Perché dietro le baie.** È la soluzione del Su-24M: a metà fusoliera vibra meno, e il prisma vede anche
 **sotto e dietro** l'aereo. Si sgancia una KAB-L in cabrata (o in volo livellato da almeno 500 m, dossier 03 §2.8)
 e la si illumina fino all'impatto mentre l'aereo si allontana e il bersaglio resta in coda. I limiti:
-- **azimut ±35°** (limiti confermati il 4/11/2026, sono quelli reali della Kaira; da bassi, l'uscita in virata non basta, §5): l'uscita va fatta **per intero**. Una virata di 135–180° tiene il bersaglio a pochi gradi dalla
+- **azimut ±35°**, i limiti reali della Kaira (confermati il 4/11/2026; provati ±90° per la ricognizione in circuitazione, riportati a ±35° dall'utente il 5/11/2026: a bassa quota non aiutavano, misure al capitolo 3 §3.4.1 del manuale; da bassi, l'uscita in virata non basta, §5): l'uscita va fatta **per intero**. Una virata di 135–180° tiene il bersaglio a pochi gradi dalla
   coda; una virata di soli 90° lo porta a 40° di lato e il laser si perde (dossier 17 §8.5, caso 7);
 - con le **baie aperte** gli angoli in avanti e in basso sono coperti: si acquisisce prima di aprire, e lo sgancio
   si fa con il bersaglio già agganciato.

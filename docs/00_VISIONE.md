@@ -601,7 +601,16 @@ passa sopra Finlandia e Svezia neutrali: è una questione di regole d'ingaggio, 
    - La guida della KAB ora costa resistenza, e il cerchio tiene conto dell'eiettore. La finezza 2 è una STIMA e la tabella è una misura del motore, 5940 sganci veri: non sono dati storici. I nastri vecchi non sono più fedeli, perché sono cambiati i dati dell'arma.
    - Manuale: capitolo 7 §7.5, capitolo 9 §9.4 e §9.5.
    - Il pilota di prova sgancia al consenso dell'HUD. Da correggere: a manetta piena, in cabrata, il consenso dura 0,35 s, troppo poco per chi vola a mano, perché il calcolo della torretta suppone il volo diritto.
-   - Correzione 0.15.1: il suolo oltre il bordo è lo stesso per chi guarda e per chi si schianta; il SAU non porta oltre il limite della zona, e se un punto non si prende lo dice; lo sgancio automatico richiude le baie; sotto gli 800 km/h al suolo la finestra si stringe con la velocità. Da fare: la finestra in cabrata, che non è misurata.
+   - Correzione 0.15.1: il suolo oltre il bordo è lo stesso per chi guarda e per chi si schianta; il SAU non porta oltre il limite della zona, e se un punto non si prende lo dice; lo sgancio automatico richiude le baie; sotto gli 800 km/h al suolo la finestra si stringe con la velocità. 
+   - Correzione 0.15.2: montanti della calotta e vetro tinto.
+   s. **Consenso per simulazione, ippodromo, tenuta sul suolo, pagina danni** (nodo 16, versione 0.16.0):
+   - «SGANCIO» viene da una simulazione dello sgancio di adesso, col modello della bomba, invece che da una tabella. Vale lasciando la cloche o salendo; non se dopo lo sgancio si torna livellati.
+   - La torretta resta ai ±35° reali. Se il punto esce, si ferma invece di percorrere tutta la corsa. A bassa quota la ricognizione si fa sulla gamba dell'ippodromo: in cerchio il ventre guarda fuori dalla virata.
+   - L'autopilota fa anche l'ippodromo su un punto scelto, disegnato sulle carte, e in cerchio e in ippodromo si sceglie la quota di stazionamento.
+   - Il SAU segue il suolo col Relyef, regolazione morbida o dura, in rotta, cerchio, ippodromo e quota, con la cabrata automatica; a SAU spento è il direttore sull'HUD (`SUO`). Tiene anche la velocità.
+   - L'emissione del Relyef si sente: stazioni e RC-135 lo identificano, la batteria va in allerta e due di loro danno il punto. Turbolenza di Dryden dal vento della missione.
+   - La pagina STAT mostra la sagoma dell'aereo con i danni per zona.
+   - Manuale: capitolo 3 §3.4.1 e §3.6.1, capitolo 7, capitolo 9 §9.5, appendice A.
    - Prossimi nodi (proposta, non confermata): annotazioni e simboli della carta del briefing, centro di controllo che chiude la slice, schede dei mezzi con le armi, strade e traffico a lotti, schermata del carico, cannone e missioni di azione.
 3. **Vertical slice** (set proposto nel dossier 04 §6.4: varco di Fulda, 1986, un TPS-43E con i parametri reali, un
    centro di controllo con i suoi ritardi, una batteria I-HAWK PIP II completa; facoltativi un Gepard e un E-3 fuori

@@ -95,9 +95,9 @@ della tastiera: laser, baie, campo, asservimento.
 
 | Pagina | Che cosa mostra |
 |---|---|
-| **CART** | La carta col nord in alto: rotta, scia, radar con la portata a Pd 0,5, missili e, a torretta fuori, il **cono della linea di mira** con una croce sul punto guardato: dove state guardando davvero. In basso `+` e `−` cambiano il lato della carta (10, 20, 40, 80 km), MIN toglie e rimette i cerchi dei radar |
+| **CART** | La carta col nord in alto: rotta, scia, percorso del SAU a tratti in cerchio e in ippodromo, radar con la portata a Pd 0,5, missili e, a torretta fuori, il **cono della linea di mira** con una croce sul punto guardato: dove state guardando davvero. In basso `+` e `−` cambiano il lato della carta (10, 20, 40, 80 km), MIN toglie e rimette i cerchi dei radar |
 | **NAV** | Prua e velocità al suolo; il prossimo punto col suo rilevamento e la distanza; quanto manca, l'arrivo stimato alla velocità di adesso, l'ora prevista e lo scarto (brillante oltre i 30 s) |
-| **PIAN** | La carta di tutto il tragitto, che si cambia (capitolo 12, §12.4). Di nuovo PIAN: l'elenco, per ogni punto l'ora prevista e quella in cui l'avete passato; `>` segna il prossimo |
+| **PIAN** | La carta di tutto il tragitto, che si cambia (capitolo 12, §12.4), col percorso del SAU a tratti in cerchio e in ippodromo. Di nuovo PIAN: l'elenco, per ogni punto l'ora prevista e quella in cui l'avete passato; `>` segna il prossimo |
 | **SAU** | L'autopilota: il modo, la quota, la rotta o il cerchio (capitolo 3, §3.4.1) |
 | **RCS** | La firma per settore in banda X con le configurazioni di adesso (baie, torretta), e per i quattro radar accesi più vicini la distanza e la σ che gli mostrate adesso |
 

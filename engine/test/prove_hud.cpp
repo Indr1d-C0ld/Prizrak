@@ -231,15 +231,21 @@ TEST_CASE("HUD: il conto alla rovescia dello sgancio arriva davvero alla finestr
     // il conto vale «a questa velocità»: con la manetta di partenza l'aereo rallenta e la stima è un po' ottimista, poi si corregge
     CHECK(passati == doctest::Approx(previsto).epsilon(0.10));
     REQUIRE(a_cinque > 0.0);
-    CHECK(std::abs(v.tempo() - t_cinque - a_cinque) < 0.5);
+    CHECK(std::abs(v.tempo() - t_cinque - a_cinque) < 1.0);   // il conto viene dalla tabella, il consenso dalla simulazione: possono differire di un secondo
 }
 
 TEST_CASE("HUD: SGANCIO non si accende se la bomba cade di lato, anche se la distanza lungo la rotta è giusta") {
     using Sgancio = VoloProva::SituazioneAttacco::Sgancio;
     Volo f;
     VoloProva& v = f.v;
+    // a baie aperte, così lo sgancio parte adesso: a baie chiuse il cerchio sarebbe 2,5 s più avanti
+    ComandiBanco baie;
+    baie.baie = true;
+    v.passo(baie, DT);
+    for (int i = 0; i < 160 && !v.baie_aperte(); ++i) v.passo({}, DT);
+    REQUIRE(v.baie_aperte());
     REQUIRE(v.impatto_previsto().has_value());
-    // da 2000 m la caduta è di circa 20 s: −3000 e +1000 lungo la rotta, 1400 di lato, con la finestra che di lato si restringe
+    // da 2000 m la caduta è di circa 20 s: circa −2900 e +1000 lungo la rotta, 1400 di lato, con la finestra che di lato si restringe
     REQUIRE(v.caduta_prevista() == doctest::Approx(20.0).epsilon(0.1));
     auto punta = [&](double lungo, double destra) { return punta_da_impatto(v, lungo, destra); };
     auto o = punta(0.0, 0.0);
@@ -432,4 +438,152 @@ TEST_CASE("HUD: disegnarlo non cambia il volo") {
         return v.impronta();
     };
     CHECK(corri(true) == corri(false));
+}
+
+TEST_CASE("torretta: col punto fuori dal brandeggio si ferma al limite, non percorre tutta la corsa, e lo riprende quando rientra") {
+    VoloProva v(DATI);
+    const double zp = v.terreno().quota(PUNTO_X, PUNTO_Y);
+    v.aereo_prova().inizia(PUNTO_X - 6000.0, PUNTO_Y, zp + 2000.0, 90.0, 236.0, 4650.0);
+    ComandiBanco c;
+    c.volo.quota = true;
+    c.torretta = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    REQUIRE(v.torretta_fuori());
+    v.punta_torretta_su(PUNTO_X, PUNTO_Y, zp);
+    for (int i = 0; i < 60; ++i) v.passo({}, DT);
+    v.comando_circuito();
+    // bassi in circuitazione il punto finisce sopra il piano della pancia, dove la torretta ventrale non arriva: finché è fuori, l'elevazione non si muove.
+    // Prima andava da −160° a 0° a 15°/s
+    double mosso_fuori = 0.0, el_prima = v.torretta().el_obiettivo();
+    int fuori = 0;
+    for (int i = 0; i < 120 * 60; ++i) {
+        v.passo({}, DT);
+        const auto& s = v.aereo().stato();
+        const auto& p = *v.punto_stabilizzato();
+        const double dx = p[0] - s.x, dy = p[1] - s.y, dz = p[2] - (s.z - 2.0), n = std::sqrt(dx * dx + dy * dy + dz * dz);
+        const auto b = v.aereo().verso_corpo({dx / n, dy / n, dz / n});
+        const double voluta = -std::atan2(b[2], b[0]) / G;
+        const double el = v.torretta().el_obiettivo();
+        const LimitiTorretta& l = v.torretta().limiti();
+        if (voluta < l.el_min || voluta > l.el_max) {
+            ++fuori;
+            mosso_fuori = std::max(mosso_fuori, std::abs(el - el_prima));
+        }
+        el_prima = el;
+    }
+    CHECK(fuori > 30 * 60);
+    CHECK(mosso_fuori < 1e-9);
+    // tornati dritti verso il punto, la torretta lo riprende: la linea di mira cade sul punto
+    v.comando_circuito();
+    VoloProva w(DATI);
+    w.aereo_prova().inizia(PUNTO_X - 12000.0, PUNTO_Y + 1000.0, zp + 2000.0, 90.0, 236.0, 4650.0);
+    ComandiBanco q;
+    q.volo.quota = true;
+    q.torretta = true;
+    w.passo(q, DT);
+    for (int i = 0; i < 300 && !w.torretta_fuori(); ++i) w.passo({}, DT);
+    w.punta_torretta_su(PUNTO_X, PUNTO_Y, zp);
+    for (int i = 0; i < 5 * 60; ++i) w.passo({}, DT);
+    const auto g = w.punto_guardato();
+    REQUIRE(g.has_value());
+    CHECK(std::hypot((*g)[0] - PUNTO_X, (*g)[1] - PUNTO_Y) < 30.0);
+}
+
+TEST_CASE("torretta: i limiti sono quelli reali, ±35°, e in circuitazione il punto non si tiene né alto né basso") {
+    CHECK(LimitiTorretta{}.az_max == 35.0);
+    CHECK(LimitiTorretta{}.az_min == -35.0);
+    // sul cerchio, col punto a destra: quanta parte del tempo la linea di mira cade sul punto. Il ventre guarda fuori dalla virata e il punto sta dentro: serve
+    // 90° − depressione + inclinazione ≤ A, cioè almeno cot²(A/2)·v²/g di quota, con A = 35° più di 10 volte v²/g
+    auto sul_punto = [](double h, double velocita, double raggio, double& limite) {
+        VoloProva v(DATI);
+        const double zp = v.terreno().quota(PUNTO_X, PUNTO_Y);
+        v.aereo_prova().inizia(PUNTO_X, PUNTO_Y + raggio, zp + h, 90.0, velocita, 4650.0);
+        const double manetta = v.aereo().manetta_equilibrio();
+        auto base = [&] {
+            ComandiBanco b;
+            b.volo.manetta_analogica = true;
+            b.volo.manetta = manetta;
+            return b;
+        };
+        ComandiBanco c = base();
+        c.volo.quota = true;
+        c.torretta = true;
+        v.passo(c, DT);
+        for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo(base(), DT);
+        REQUIRE(v.torretta_fuori());
+        v.punta_torretta_su(PUNTO_X, PUNTO_Y, zp);
+        v.comando_circuito();
+        REQUIRE(v.aereo().modo_sau() == ModoSau::circuito);
+        int tutti = 0, sopra = 0;
+        double somma_v = 0.0;
+        // dopo che l'aereo si è assestato: con la manetta di partenza in virata rallenta
+        for (int i = 0; i < 180 * 60; ++i) {
+            v.passo(base(), DT);
+            if (i < 60 * 60) continue;
+            const auto g = v.punto_guardato();
+            ++tutti;
+            sopra += g && std::hypot((*g)[0] - PUNTO_X, (*g)[1] - PUNTO_Y) < 100.0;
+            somma_v += std::hypot(v.aereo().stato().u, v.aereo().stato().w);
+        }
+        const double vm = somma_v / tutti;
+        limite = vm * vm / 9.81;
+        return static_cast<double>(sopra) / tutti;
+    };
+    double limite = 0.0;
+    const double alto = sul_punto(5000.0, 236.0, 10000.0, limite);
+    MESSAGE("da 5000 m: ", alto * 100.0, "% sul punto, v²/g = ", limite, " m");
+    CHECK(alto < 0.05);
+    const double basso = sul_punto(1500.0, 236.0, 10000.0, limite);
+    MESSAGE("da 1500 m: ", basso * 100.0, "% sul punto, v²/g = ", limite, " m");
+    CHECK(basso < 0.05);
+}
+
+TEST_CASE("pagina danni: la sagoma cambia dov'è il danno, e dalla parte giusta; ELE passa all'elenco; disegnarla non tocca il volo") {
+    using K = SistemiAereo::Sistema;
+    Volo f(2000.0, false);
+    VoloProva& v = f.v;
+    v.scegli_pagina(1, VoloProva::STAT);
+    const Rettangolo z = v.cockpit().zona("frontale", "mfd_d");
+    auto fotografa = [&](VoloProva& w) {
+        Tela t;
+        w.disegna(t, 0.0, {});
+        return t;
+    };
+    const auto impronta = v.impronta();
+    const Tela sano = fotografa(v);
+    CHECK(impronta == v.impronta());
+    // la sagoma è simmetrica: il centro lo si trova dai pixel accesi fra le prime colonne della pagina
+    int sx = 640, dx = -1;
+    for (int y = z.y; y < z.y + z.h; ++y)
+        for (int x = z.x; x < z.x + z.w / 2 - 8; ++x)
+            if (sano.at(x, y) >= blocco::AMBRA + 1 && sano.at(x, y) <= blocco::AMBRA + 7) sx = std::min(sx, x), dx = std::max(dx, x);
+    REQUIRE(dx > sx);
+    const int centro = (sx + dx + 1) / 2;
+    auto diversi = [&](const Tela& a, const Tela& b, int x0, int x1) {
+        int n = 0;
+        for (int y = z.y; y < z.y + z.h; ++y)
+            for (int x = x0; x < x1; ++x) n += a.at(x, y) != b.at(x, y);
+        return n;
+    };
+    // il motore 2 è a destra: cambia la metà destra della sagoma, non la sinistra. Più colpi per grippare o bruciare: basta che uno lasci il segno
+    v.sistemi_prova().colpisci(K::motore2, v.aereo_prova());
+    const Tela colpito = fotografa(v);
+    CHECK(diversi(sano, colpito, centro, dx + 1) > 0);
+    CHECK(diversi(sano, colpito, sx, centro) == 0);
+    // la torretta è sull'asse: cambia, e non è la stessa zona del motore
+    v.sistemi_prova().colpisci(K::torretta, v.aereo_prova());
+    const Tela torretta = fotografa(v);
+    CHECK(diversi(colpito, torretta, sx, dx + 1) > 0);
+    // ELE: l'elenco non ha la sagoma
+    ComandiBanco c;
+    if (v.mfd_attivo() != 1) c.mfd_attivo = true;
+    v.passo(c, DT);
+    ComandiBanco ele;
+    ele.mfd_tasto = 6;
+    v.passo(ele, DT);
+    Tela lista;
+    v.disegna(lista, 0.0, {});
+    CHECK(diversi(torretta, lista, z.x, z.x + z.w) > 50);
+    CHECK(v.strumenti().tasti_mfd[1][6].testo == "SAG");
 }

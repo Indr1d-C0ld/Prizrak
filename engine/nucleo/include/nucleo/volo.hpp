@@ -12,6 +12,8 @@
 #include <string>
 #include <vector>
 
+#include "nucleo/casuale.hpp"
+
 namespace prizrak {
 
 // --- atmosfera ISA fino a 20 km (dossier 09 §1.5) ---
@@ -64,6 +66,7 @@ struct LeggiVolo {
     double sau_k_rollio = 2.0, sau_k_gamma = 4.0, sau_k_quota = 0.004, sau_k_vz = 0.06;   // autopilota
     double sau_rollio_rotta = 40.0;                                       // seguendo la rotta, inclinazione massima, gradi
     double sau_rollio_max = 55.0, sau_k_rotta = 1.2;                      // circuitazione: inclinazione massima, gradi; inclinazione per errore di rotta
+    double sau_k_suolo = 1.0;                                             // seguendo il suolo: 1/s sulla traiettoria (STIMA)
     double sau_soglia = 0.12;                                             // cloche oltre: scollega
 
     static LeggiVolo carica(const std::string& percorso);
@@ -75,6 +78,28 @@ struct ComandiVolo {
     double pedaliera = 0.0;                  // -1..1; positivo = muso a destra
     double manetta = 0.7;                    // 0 minimo … 1 massimale
     bool postbruciatore = false;
+};
+
+// La turbolenza di Dryden (dossier 09 §1.6, dossier 07 §3.5, MIL-F-8785C), dal vento a 6 m: raffiche lineari negli assi corpo, una volta per sotto-passo, col generatore
+// deterministico. Sotto i 300 m le formule della norma; sopra i 600 m la scala di 533 m e, al posto della tabella che il dossier non ha riletto, la σ dei 300 m (STIMA).
+// Niente raffiche di rotazione: p, q e r vengono solo dalla risposta dell'aereo
+class Turbolenza {
+public:
+    void imposta(double w20, std::uint64_t seme) { w20_ = w20, seme_ = seme, azzera(); }
+    void azzera();
+    bool attiva() const { return w20_ > 0.0; }
+    double w20() const { return w20_; }
+    void avanza(double h_suolo, double velocita, double dt);
+    double u = 0.0, v = 0.0, w = 0.0;   // m/s, assi corpo
+    struct Scale { double sigma_u, sigma_w, l_u, l_w; };
+    Scale scale(double h_suolo) const;
+
+private:
+    double gauss();
+    double w20_ = 0.0;
+    std::uint64_t seme_ = 0;
+    Casuale g_{0};
+    double xv_[2]{}, xw_[2]{};
 };
 
 enum class ModoSau : std::uint8_t { spento, orizzonte, quota, circuito, rotta };
@@ -110,6 +135,12 @@ public:
     void sau_rotta(double x, double y);
     double quota_impostata() const { return sau_quota_; }
     void quota_impostata(double z) { sau_quota_ = z; }
+    void turbolenza(double w20, std::uint64_t seme) { turb_.imposta(w20, seme); }
+    const Turbolenza& turbolenza() const { return turb_; }
+    void altezza_suolo(double h) { h_suolo_ = h; }   // per le scale della turbolenza
+    // Seguendo il suolo la traiettoria viene da fuori, dal calcolo sul profilo davanti (volo_rotta.cpp): prende il posto della quota nei modi che la tengono
+    void sau_traiettoria(double gamma, double nz_min, double nz_max) { sau_gamma_ = gamma, sau_nz_min_ = nz_min, sau_nz_max_ = nz_max, sau_gamma_attivo_ = true; }
+    void sau_traiettoria_via() { sau_gamma_attivo_ = false; }
 
     const StatoVolo& stato() const { return s_; }
     // Angoli di Eulero in gradi (prua 0–360 dal nord in senso orario, beccheggio, rollio con l'ala destra in basso)
@@ -160,6 +191,11 @@ private:
     };
     Derivate derivate(const StatoVolo& s) const;
     void leggi_di_controllo(const ComandiVolo& c, double dt);
+    StatoVolo in_aria(const StatoVolo& s) const {   // la velocità rispetto all'aria, con la raffica
+        StatoVolo o = s;
+        o.u -= turb_.u, o.v -= turb_.v, o.w -= turb_.w;
+        return o;
+    }
     void aggiorna_motore(const ComandiVolo& c, double dt);
     void calcola_uscite();
 
@@ -185,6 +221,11 @@ private:
     bool limite_alfa_ = false, limite_g_ = false;
     ModoSau sau_ = ModoSau::spento;
     double sau_quota_ = 0.0;
+    double sau_gamma_ = 0.0;
+    double sau_nz_min_ = 0.0, sau_nz_max_ = 4.0;
+    bool sau_gamma_attivo_ = false;
+    Turbolenza turb_;
+    double h_suolo_ = 1000.0;
     Circuito circuito_;
     double rotta_x_ = 0.0, rotta_y_ = 0.0;
     double manetta_equilibrio_ = 0.7;

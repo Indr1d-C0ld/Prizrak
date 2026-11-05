@@ -377,13 +377,19 @@ TEST_CASE("circuitazione: gira attorno al punto, alla quota e al raggio voluti")
     Tela t;
     v.disegna(t, 0.5, {});
     CHECK(v.strumenti().tasti_mfd[0][6].stato == 2);
-    CHECK(v.strumenti().tasti_mfd[0][7].testo == "VER");
+    CHECK(v.strumenti().tasti_mfd[0][7].testo == "RAG");
     CHECK(v.strumenti().tasti_mfd[0][8].testo == "R+");
     for (int i = 0; i < 4; ++i) v.passo(tasto(8), DT);
     CHECK(v.aereo().circuito().raggio == doctest::Approx(k.raggio + 2000.0));
     for (int i = 0; i < 60 * 90; ++i) v.passo({}, DT);
     CHECK(std::hypot(s.x - k.x, s.y - k.y) == doctest::Approx(k.raggio + 2000.0).epsilon(0.05));
+    // il selettore: raggio, quota, verso. Sul verso, + è orario e − antiorario
     v.passo(tasto(7), DT);
+    v.passo(tasto(7), DT);
+    REQUIRE(v.regola_cerchio() == VoloProva::CERCHIO_VERSO);
+    v.disegna(t, 0.5, {});
+    CHECK(v.strumenti().tasti_mfd[0][7].testo == "VER");
+    v.passo(tasto(9), DT);
     CHECK(v.aereo().circuito().verso == -1);
     // prima deve voltarsi: si esce dal cerchio e ci si rientra nel verso nuovo
     for (int i = 0; i < 60 * 120; ++i) v.passo({}, DT);
@@ -404,7 +410,10 @@ TEST_CASE("circuitazione: gira attorno al punto, alla quota e al raggio voluti")
     CHECK(v.aereo().modo_sau() == ModoSau::spento);
     v.passo(c, DT);
     CHECK(v.aereo().modo_sau() == ModoSau::circuito);
+    v.passo(c, DT);   // il tasto gira: cerchio, ippodromo, spento
+    REQUIRE(v.ippodromo().attivo);
     v.passo(c, DT);
+    CHECK_FALSE(v.ippodromo().attivo);
     CHECK(v.aereo().modo_sau() == ModoSau::spento);
 }
 
@@ -443,9 +452,9 @@ TEST_CASE("circuitazione: col raggio troppo stretto l'inclinazione resta al limi
     CHECK(v.aereo().stato().u > 120.0);
 }
 
-TEST_CASE("circuitazione: attorno al punto che la torretta guarda, che però resta oltre il suo brandeggio") {
+TEST_CASE("circuitazione: attorno al punto che la torretta guarda, che però da bassi resta fuori dal brandeggio") {
     // inclinati attorno a un punto, il punto cade lungo l'ala interna, non sotto la pancia: è per questo che l'AC-130 spara dal fianco.
-    // Con i ±35° di azimut, quelli reali della Kaira, la torretta arriva al limite e lo perde
+    // La torretta è ventrale: sotto v²/g sul punto, qualunque sia il raggio, il punto sta sopra il piano della pancia e lei lo perde (prove_hud.cpp)
     VoloProva v(DATI);
     v.imposta_partenza(50.53, 9.55, 2500.0, 90.0);
     ComandiBanco c;
@@ -464,13 +473,10 @@ TEST_CASE("circuitazione: attorno al punto che la torretta guarda, che però res
     CHECK(v.aereo().circuito().x == doctest::Approx(tx));
     CHECK(v.aereo().circuito().y == doctest::Approx(ty));
     CHECK(v.aereo().circuito().verso == 1);   // a destra
-    double az_max = 0.0;
-    for (int i = 0; i < 60 * 120; ++i) {
-        v.passo({}, DT);
-        if (i > 60 * 40) az_max = std::max(az_max, std::abs(v.torretta().az()));
-    }
+    for (int i = 0; i < 60 * 120; ++i) v.passo({}, DT);
     CHECK(v.aereo().modo_sau() == ModoSau::circuito);
-    CHECK(az_max == doctest::Approx(v.torretta().limiti().az_max));
+    const auto guardato = v.punto_guardato();
+    CHECK((!guardato || std::hypot((*guardato)[0] - tx, (*guardato)[1] - ty) > 500.0));
     // il cerchio regge comunque
     CHECK(std::hypot(s.x - tx, s.y - ty) == doctest::Approx(v.aereo().circuito().raggio).epsilon(0.1));
 }
@@ -716,7 +722,7 @@ TEST_CASE("SAU: la quota si cambia a passi di 100 m, in salita morbida, e passa 
     v.passo(tasto(6), DT);
     CHECK(v.aereo().modo_sau() == ModoSau::circuito);
     CHECK(v.aereo().quota_impostata() == doctest::Approx(q));
-    CHECK(v.strumenti().tasti_mfd[0][7].testo == "VER");
+    CHECK(v.strumenti().tasti_mfd[0][7].testo == "RAG");
     CHECK(v.strumenti().tasti_mfd[0][8].testo == "R+");
     v.passo(tasto(5), DT);
     CHECK(v.aereo().modo_sau() == ModoSau::rotta);
@@ -796,4 +802,676 @@ TEST_CASE("SAU: la missione intera in ROTTA arriva all'uscita, e il nastro la ri
     ScenaReplay r(DATI, RegistroComandi::da_byte(m.registro().in_byte()));
     r.completa();
     CHECK_FALSE(r.divergenza());
+}
+
+TEST_CASE("SAU: in cerchio si sceglie la quota di stazionamento, e l'aereo ci va continuando a girare") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.75, 9.3, 1500.0, 100.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    auto premi = [&](int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    };
+    premi(4);
+    REQUIRE(v.pagina_mfd(0) == VoloProva::SAU);
+    // il punto del cerchio: dove guarda la torretta, 6 km davanti
+    constexpr double DAVANTI_S = 25.0;
+    ComandiBanco fuori;
+    fuori.torretta = true;
+    v.passo(fuori, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    REQUIRE(v.torretta_fuori());
+    const auto& a = v.aereo().stato();
+    const auto dir = v.aereo().verso_mondo({a.u, a.v, a.w});
+    const double px = a.x + dir[0] * DAVANTI_S, py = a.y + dir[1] * DAVANTI_S;
+    v.punta_torretta_su(px, py, v.terreno().quota(px, py));
+    premi(6);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::circuito);
+    for (int i = 0; i < 60 * 30; ++i) v.passo({}, DT);
+    const auto k = v.aereo().circuito();
+    CHECK(v.regola_cerchio() == VoloProva::CERCHIO_RAGGIO);   // si comincia dal raggio: chi non tocca il selettore non vede differenze
+    const double q0 = v.aereo().quota_impostata();
+    premi(8);
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(q0));
+    CHECK(v.aereo().circuito().raggio == doctest::Approx(k.raggio + 500.0));
+    premi(9);
+    premi(7);
+    REQUIRE(v.regola_cerchio() == VoloProva::CERCHIO_QUOTA);
+    Tela t;
+    v.disegna(t, 0.5, {});
+    CHECK(v.strumenti().tasti_mfd[0][7].testo == "QUO");
+    CHECK(v.strumenti().tasti_mfd[0][8].testo == "Q+");
+    // più 500 m: a multipli tondi; il raggio non si muove
+    for (int i = 0; i < 5; ++i) premi(8);
+    const double q1 = v.aereo().quota_impostata();
+    CHECK(q1 > q0 + 400.0);
+    CHECK(q1 <= q0 + 500.0);
+    CHECK(std::fmod(q1, 100.0) == doctest::Approx(0.0));
+    CHECK(v.aereo().circuito().raggio == doctest::Approx(k.raggio));
+    double giri = 0.0, prua = v.aereo().prua();
+    for (int i = 0; i < 60 * 120; ++i) {
+        v.passo({}, DT);
+        giri += std::remainder(v.aereo().prua() - prua, 360.0) / 360.0;
+        prua = v.aereo().prua();
+    }
+    const auto& s = v.aereo().stato();
+    CHECK(v.aereo().modo_sau() == ModoSau::circuito);
+    CHECK(std::abs(s.z - q1) < 25.0);
+    CHECK(std::abs(giri) > 0.5);
+    // e si scende
+    for (int i = 0; i < 3; ++i) premi(9);
+    for (int i = 0; i < 60 * 60; ++i) v.passo({}, DT);
+    CHECK(std::abs(s.z - (q1 - 300.0)) < 25.0);
+    // un terzo tocco torna al raggio passando per il verso
+    premi(7);
+    CHECK(v.regola_cerchio() == VoloProva::CERCHIO_VERSO);
+    premi(7);
+    CHECK(v.regola_cerchio() == VoloProva::CERCHIO_RAGGIO);
+}
+
+TEST_CASE("SAU: l'ippodromo sul punto scelto, con le gambe e le curve che dice, la quota impostata e la torretta che tiene il punto sulla gamba") {
+    VoloProva v(DATI);
+    // lontano dalla difesa
+    const double px = -35000.0, py = 22000.0, zp = v.terreno().quota(px, py);
+    v.aereo_prova().inizia(px - 15000.0, py, zp + 3000.0, 90.0, 236.0, 4650.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    auto premi = [&](int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    };
+    premi(4);
+    REQUIRE(v.pagina_mfd(0) == VoloProva::SAU);
+    ComandiBanco q;
+    q.volo.quota = true;
+    q.torretta = true;
+    v.passo(q, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    REQUIRE(v.torretta_fuori());
+    v.punta_torretta_su(px, py, zp);
+    // CIR gira: cerchio, ippodromo sullo stesso punto, spento
+    premi(6);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::circuito);
+    CHECK_FALSE(v.ippodromo().attivo);
+    premi(6);
+    REQUIRE(v.ippodromo().attivo);
+    CHECK(v.ippodromo().x == doctest::Approx(px));
+    Tela t;
+    v.disegna(t, 0.5, {});
+    CHECK(v.strumenti().tasti_mfd[0][6].testo == "IPP");
+    // quota impostata e misure
+    premi(7);
+    REQUIRE(v.regola_cerchio() == VoloProva::CERCHIO_QUOTA);
+    for (int i = 0; i < 3; ++i) premi(8);
+    const double quota = v.aereo().quota_impostata();
+    CHECK(quota > zp + 3000.0);
+    premi(7);
+    premi(7);
+    REQUIRE(v.regola_cerchio() == VoloProva::CERCHIO_LUNGHEZZA);
+    for (int i = 0; i < 4; ++i) premi(8);
+    CHECK(v.ippodromo().lunghezza == doctest::Approx(24000.0));
+    premi(7);
+    REQUIRE(v.regola_cerchio() == VoloProva::CERCHIO_RAGGIO);
+    const auto& k = v.ippodromo();
+    const auto& s = v.aereo().stato();
+    const double nx = k.uy * k.verso, ny = -k.ux * k.verso;
+    int sorvoli = 0;
+    double piu_vicino = 1e9, lungo_max = 0.0, lato_max = 0.0, dz_max = 0.0;
+    int sulla_gamba = 0, sul_punto = 0;
+    bool vicino = false;
+    for (int i = 0; i < 60 * 600; ++i) {
+        v.passo({}, DT);
+        const double dx = s.x - px, dy = s.y - py;
+        const double d = std::hypot(dx, dy);
+        piu_vicino = std::min(piu_vicino, d);
+        if (d < 2000.0 && !vicino) ++sorvoli;
+        vicino = d < 2000.0;
+        if (i > 60 * 90) {
+            lungo_max = std::max(lungo_max, std::abs(dx * k.ux + dy * k.uy));
+            lato_max = std::max(lato_max, dx * nx + dy * ny);
+            dz_max = std::max(dz_max, std::abs(s.z - quota));
+        }
+        // sull'andata, l'aereo livellato: la linea di mira cade sul punto
+        if (k.fase == 0 && std::abs(v.aereo().rollio()) < 3.0 && d < 9000.0) {
+            ++sulla_gamba;
+            const auto g = v.punto_guardato();
+            sul_punto += g && std::hypot((*g)[0] - px, (*g)[1] - py) < 100.0;
+        }
+    }
+    MESSAGE("sorvoli ", sorvoli, ", più vicino ", piu_vicino, " m, lungo ", lungo_max, " m, di lato ", lato_max, " m, quota entro ", dz_max, " m; sulla gamba ", sul_punto, " su ", sulla_gamba);
+    CHECK(v.ippodromo().attivo);
+    CHECK(sorvoli >= 2);
+    CHECK(piu_vicino < 300.0);
+    const double r = std::max(k.raggio, 236.0 * 236.0 / (9.81 * std::tan(49.5 * std::numbers::pi / 180.0)));
+    CHECK(lungo_max < k.lunghezza / 2.0 + r + 3000.0);
+    CHECK(lato_max < 2.0 * r + 3000.0);
+    CHECK(dz_max < 60.0);
+    REQUIRE(sulla_gamba > 60 * 30);
+    CHECK(static_cast<double>(sul_punto) / sulla_gamba > 0.9);   // i primi secondi dopo la curva la torretta sta ancora riprendendo il punto, a 15°/s
+    // il quarto tocco di CIR spegne, e ROT da lì passa alla rotta
+    premi(6);
+    CHECK_FALSE(v.ippodromo().attivo);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+}
+
+TEST_CASE("SAU: un ippodromo che uscirebbe dalla zona non parte, e resta il cerchio") {
+    VoloProva v(DATI);
+    const double o = v.terreno().ovest(), px = o + 3000.0, py = 0.0, zp = v.terreno().quota(px, py);
+    v.aereo_prova().inizia(px + 15000.0, py, zp + 3000.0, 270.0, 236.0, 4650.0);
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+    v.punta_torretta_su(px, py, zp);
+    v.comando_circuito();
+    REQUIRE(v.aereo().modo_sau() == ModoSau::circuito);
+    v.comando_circuito();
+    CHECK_FALSE(v.ippodromo().attivo);
+    bool detto = false;
+    for (const auto& n : v.registro()) detto = detto || n.testo.find("IPPODROMO: FUORI") != std::string::npos;
+    CHECK(detto);
+}
+
+namespace {
+// la distanza da un percorso chiuso, sui suoi segmenti
+double dal_tracciato(const std::vector<std::array<double, 2>>& p, double x, double y) {
+    double d = 1e12;
+    for (std::size_t i = 1; i < p.size(); ++i) {
+        const double ax = p[i][0] - p[i - 1][0], ay = p[i][1] - p[i - 1][1], n = ax * ax + ay * ay;
+        const double t = n > 0.0 ? std::clamp(((x - p[i - 1][0]) * ax + (y - p[i - 1][1]) * ay) / n, 0.0, 1.0) : 0.0;
+        d = std::min(d, std::hypot(x - p[i - 1][0] - t * ax, y - p[i - 1][1] - t * ay));
+    }
+    return d;
+}
+
+struct IppodromoProva {
+    VoloProva v{DATI};
+    double px = -35000.0, py = 22000.0;
+    void premi(int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    }
+    IppodromoProva() {
+        const double zp = v.terreno().quota(px, py);
+        v.aereo_prova().inizia(px - 15000.0, py, zp + 3000.0, 90.0, 236.0, 4650.0);
+        ComandiBanco m;
+        m.mfd_attivo = true;
+        v.passo(m, DT);
+        premi(4);
+        ComandiBanco q;
+        q.volo.quota = true;
+        q.torretta = true;
+        v.passo(q, DT);
+        for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+        v.punta_torretta_su(px, py, zp);
+    }
+};
+}  // namespace
+
+TEST_CASE("carte: il tracciato dell'ippodromo è il giro chiuso, passa sul punto, e l'aereo ci vola sopra") {
+    IppodromoProva f;
+    VoloProva& v = f.v;
+    CHECK(v.tracciato_sau().empty());
+    f.premi(6);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::circuito);
+    {
+        // il cerchio: chiuso, tutto al suo raggio dal punto
+        const auto p = v.tracciato_sau();
+        const auto& k = v.aereo().circuito();
+        REQUIRE(p.size() > 10);
+        CHECK(p.front() == p.back());
+        for (const auto& q : p) CHECK(std::hypot(q[0] - k.x, q[1] - k.y) == doctest::Approx(k.raggio));
+    }
+    f.premi(6);
+    REQUIRE(v.ippodromo().attivo);
+    const auto& k = v.ippodromo();
+    const auto p = v.tracciato_sau();
+    REQUIRE(p.size() > 10);
+    CHECK(p.front() == p.back());
+    double giro = 0.0;
+    for (std::size_t i = 1; i < p.size(); ++i) giro += std::hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    CHECK(giro == doctest::Approx(2.0 * k.lunghezza + 2.0 * std::numbers::pi * k.raggio).epsilon(0.002));
+    CHECK(dal_tracciato(p, f.px, f.py) < 1.0);
+    // le curve stanno dalla parte del verso, e il ritorno a due raggi dall'andata
+    const double nx = k.uy * k.verso, ny = -k.ux * k.verso;
+    CHECK(dal_tracciato(p, f.px + nx * 2.0 * k.raggio, f.py + ny * 2.0 * k.raggio) < 1.0);
+    CHECK(dal_tracciato(p, f.px + k.ux * (k.lunghezza / 2.0 + k.raggio) + nx * k.raggio, f.py + k.uy * (k.lunghezza / 2.0 + k.raggio) + ny * k.raggio) < 1.0);
+    CHECK(dal_tracciato(p, f.px - nx * k.raggio, f.py - ny * k.raggio) > 0.9 * k.raggio);
+    // in curva il modo è il cerchio, ma sulla carta resta il giro intero
+    bool in_curva = false;
+    double scarto = 0.0, scarto_gambe = 0.0;
+    const auto& s = v.aereo().stato();
+    for (int i = 0; i < 60 * 400; ++i) {
+        v.passo({}, DT);
+        if (v.aereo().modo_sau() == ModoSau::circuito && !in_curva) {
+            in_curva = true;
+            CHECK(v.tracciato_sau().size() == p.size());
+        }
+        if (i > 60 * 20) {
+            const double d = dal_tracciato(p, s.x, s.y);
+            scarto = std::max(scarto, d);
+            if (v.aereo().modo_sau() == ModoSau::rotta && std::abs(v.aereo().rollio()) < 3.0) scarto_gambe = std::max(scarto_gambe, d);
+        }
+    }
+    MESSAGE("raggio ", k.raggio, " m: al massimo a ", scarto, " m dal tracciato, ", scarto_gambe, " m sulle gambe a ali livellate");
+    CHECK(in_curva);
+    CHECK(v.ippodromo().attivo);
+    CHECK(scarto < 1500.0);
+    // spento, non resta niente
+    f.premi(6);
+    CHECK(v.tracciato_sau().empty());
+}
+
+TEST_CASE("carte: col raggio più stretto della virata possibile l'aereo esce dal tracciato in curva, di quanto si misura") {
+    IppodromoProva f;
+    VoloProva& v = f.v;
+    f.premi(6);
+    f.premi(6);
+    REQUIRE(v.ippodromo().attivo);
+    for (int i = 0; i < 8; ++i) f.premi(9);
+    const auto& k = v.ippodromo();
+    REQUIRE(k.raggio == doctest::Approx(2000.0));
+    const auto p = v.tracciato_sau();
+    double scarto = 0.0;
+    const auto& s = v.aereo().stato();
+    for (int i = 0; i < 60 * 400; ++i) {
+        v.passo({}, DT);
+        if (i > 60 * 20) scarto = std::max(scarto, dal_tracciato(p, s.x, s.y));
+    }
+    MESSAGE("raggio ", k.raggio, " m a ", std::hypot(s.u, s.w) * 3.6, " km/h: al massimo a ", scarto, " m dal tracciato");
+    CHECK(v.ippodromo().attivo);
+}
+
+TEST_CASE("carte: l'ippodromo si vede su CART, su PIAN e sulla carta F3") {
+    IppodromoProva f;
+    VoloProva& v = f.v;
+    v.imposta_rotta({{"A", f.px - 20000.0, f.py - 20000.0, -1.0, 1}, {"B", f.px + 20000.0, f.py - 20000.0, -1.0, 1}}, 2000.0);
+    f.premi(6);
+    f.premi(6);
+    REQUIRE(v.ippodromo().attivo);
+    v.passo({}, DT);
+    const auto p = v.tracciato_sau();
+
+    // PIAN: il giro intero dentro la carta, anche a zoom 0, e i pixel al loro posto
+    Tela t;
+    const Rettangolo mfd = v.cockpit().interno("frontale", "mfd_s");
+    v.scegli_pagina(0, VoloProva::PIAN);
+    v.disegna(t, 0.0, {});
+    double cx, cy, scala;
+    v.griglia_piano(cx, cy, scala);
+    int tinti = 0;
+    for (const auto& q : p) {
+        const int gx = static_cast<int>(std::lround(VoloProva::PIANO_W / 2.0 + (q[0] - cx) / scala));
+        const int gy = static_cast<int>(std::lround(VoloProva::PIANO_H / 2.0 - (q[1] - cy) / scala));
+        CHECK(gx >= 0);
+        CHECK(gx < VoloProva::PIANO_W);
+        CHECK(gy >= 0);
+        CHECK(gy < VoloProva::PIANO_H);
+        tinti += t.at(mfd.x + gx, mfd.y + gy) == blocco::HUD + 5;
+    }
+    MESSAGE("PIAN: ", tinti, " punti su ", p.size());
+    CHECK(tinti > static_cast<int>(p.size()) / 3);
+
+    // CART: la carta è centrata sull'aereo, quindi la scala non cambia spegnendo: cambiano solo i pixel del giro. I bordi hanno le etichette dei tasti
+    v.scegli_pagina(0, VoloProva::CART);
+    v.disegna(t, 0.0, {});
+    Tela acceso = t;
+    v.comando_circuito();
+    REQUIRE_FALSE(v.ippodromo().attivo);
+    v.disegna(t, 0.0, {});
+    int diversi = 0;
+    for (int y = mfd.y + 12; y < mfd.y + mfd.h - 12; ++y)
+        for (int x = mfd.x + 12; x < mfd.x + mfd.w - 12; ++x) diversi += acceso.at(x, y) != t.at(x, y);
+    MESSAGE("CART: ", diversi, " pixel in più");
+    CHECK(diversi > 40);
+
+    // F3: l'inchiostro lungo il giro; spento, non c'è
+    ComandiBanco c;
+    c.vista = "carta";
+    IppodromoProva g;
+    g.premi(6);
+    g.premi(6);
+    REQUIRE(g.v.ippodromo().attivo);
+    g.v.passo(c, DT);
+    REQUIRE(g.v.vista() == "carta");
+    const auto contati = [&](const std::vector<std::array<double, 2>>& giro) {
+        int n = 0;
+        g.v.disegna(t, 0.0, {});
+        for (const auto& q : giro) {
+            int px, py;
+            g.v.carta_controllo().schermo(q[0], q[1], px, py);
+            n += t.at(px, py) == blocco::CARTA + 6;
+        }
+        return n;
+    };
+    const auto giro = g.v.tracciato_sau();
+    const int con = contati(giro);
+    g.v.comando_circuito();
+    REQUIRE_FALSE(g.v.ippodromo().attivo);
+    const int senza = contati(giro);
+    MESSAGE("F3: ", con, " punti su ", giro.size(), ", spento ", senza);
+    CHECK(con > static_cast<int>(giro.size()) / 3);
+    CHECK(senza < con / 4);
+}
+
+TEST_CASE("suolo: il tasto gira fra morbida, dura e spento, l'altezza va da 200 a 1500 m, e la cloche scollega l'automatico lasciando il direttore") {
+    IppodromoProva f;
+    VoloProva& v = f.v;
+    Tela t;
+    const auto tasto = [&] {
+        v.disegna(t, 0.5, {});
+        return v.strumenti().tasti_mfd[0][VoloProva::SAU].testo;
+    };
+    CHECK(tasto() == "SUO");
+    REQUIRE(v.aereo().modo_sau() == ModoSau::quota);
+    f.premi(VoloProva::SAU);
+    REQUIRE(v.segue_suolo());
+    CHECK(v.suolo_automatico());
+    CHECK_FALSE(v.suolo_dura());
+    CHECK(tasto() == "MOR");
+    // l'altezza è quella di adesso, ai 100 m, entro i limiti: qui si è sopra i 1500 m
+    const auto& s = v.aereo().stato();
+    CHECK(s.z - v.terreno().quota(s.x, s.y) > VoloProva::SUOLO_MAX_M);
+    CHECK(v.altezza_suolo() == VoloProva::SUOLO_MAX_M);
+    for (int i = 0; i < 40; ++i) f.premi(9);
+    CHECK(v.altezza_suolo() == VoloProva::SUOLO_AUTO_MIN_M);
+    for (int i = 0; i < 40; ++i) f.premi(8);
+    CHECK(v.altezza_suolo() == VoloProva::SUOLO_MAX_M);
+    f.premi(VoloProva::SAU);
+    CHECK(v.suolo_dura());
+    CHECK(tasto() == "DUR");
+    // il terzo tocco spegne, e si tiene la quota di adesso
+    f.premi(VoloProva::SAU);
+    CHECK_FALSE(v.segue_suolo());
+    CHECK(tasto() == "SUO");
+    CHECK(v.aereo().quota_impostata() == doctest::Approx(s.z).epsilon(0.001));
+    // la cloche scollega il SAU e l'automatico: resta il direttore, e l'aereo è del pilota
+    f.premi(VoloProva::SAU);
+    REQUIRE(v.suolo_automatico());
+    ComandiBanco c;
+    c.volo.cloche_y = 0.5;
+    v.passo(c, DT);
+    v.passo({}, DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::spento);
+    CHECK(v.segue_suolo());
+    CHECK_FALSE(v.suolo_automatico());
+}
+
+TEST_CASE("suolo: a SAU spento è il direttore, fino a 100 m, e inserendo il SAU l'altezza torna ad almeno 200 m") {
+    VoloProva v(DATI);
+    const double x = 10000.0, y = -30000.0;
+    v.aereo_prova().inizia(x, y, v.terreno().quota(x, y) + 300.0, 90.0, 236.0, 4650.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    const auto premi = [&](int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    };
+    premi(4);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::spento);
+    premi(VoloProva::SAU);
+    REQUIRE(v.segue_suolo());
+    CHECK_FALSE(v.suolo_automatico());
+    for (int i = 0; i < 10; ++i) premi(9);
+    CHECK(v.altezza_suolo() == VoloProva::SUOLO_DIRETTORE_MIN_M);
+    // il direttore non comanda l'aereo: dà solo dove andare, e l'HUD lo dice
+    const auto& s = v.aereo().stato();
+    const double z = s.z;
+    v.passo({}, DT);
+    CHECK(std::abs(s.z - z) < 5.0);
+    CHECK(std::abs(v.traiettoria_suolo()) < 0.4);
+    Tela t;
+    v.disegna(t, 0.5, {});
+    // a Q il SAU c'è: da lì in automatico, non sotto i 200 m
+    ComandiBanco q;
+    q.volo.quota = true;
+    v.passo(q, DT);
+    v.passo({}, DT);
+    CHECK(v.suolo_automatico());
+    CHECK(v.altezza_suolo() == VoloProva::SUOLO_AUTO_MIN_M);
+}
+
+TEST_CASE("suolo: sotto metà del minimo la cabrata automatica livella le ali, sale e lascia il SAU in quota") {
+    VoloProva v(DATI);
+    const double x = -35000.0, y = 22000.0;
+    v.aereo_prova().inizia(x, y, v.terreno().quota(x, y) + 90.0, 90.0, 236.0, 4650.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    const auto premi = [&](int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    };
+    premi(4);
+    ComandiBanco q;
+    q.volo.quota = true;
+    v.passo(q, DT);
+    premi(VoloProva::SAU);
+    REQUIRE(v.segue_suolo());
+    v.passo({}, DT);
+    REQUIRE(v.cabrata_automatica());
+    const auto& s = v.aereo().stato();
+    double massimo = 0.0;
+    int i = 0;
+    for (; i < 60 * 40 && v.segue_suolo() && !v.schiantato(); ++i) {
+        v.passo({}, DT);
+        massimo = std::max(massimo, v.aereo().nz());
+    }
+    MESSAGE("cabrata: ", i / 60.0, " s, fino a ", massimo, " g, ", s.z - v.terreno().quota(s.x, s.y), " m sul suolo");
+    CHECK_FALSE(v.schiantato());
+    CHECK_FALSE(v.segue_suolo());
+    CHECK(v.aereo().modo_sau() == ModoSau::quota);
+    CHECK(s.z - v.terreno().quota(s.x, s.y) > 250.0);
+    // anche la cabrata si interrompe con la cloche
+    VoloProva w(DATI);
+    w.aereo_prova().inizia(x, y, w.terreno().quota(x, y) + 90.0, 90.0, 236.0, 4650.0);
+    w.passo(m, DT);
+    ComandiBanco pag;
+    pag.mfd_tasto = 4;
+    w.passo(pag, DT);
+    w.passo(q, DT);
+    w.passo(pag, DT);
+    w.passo({}, DT);
+    REQUIRE(w.cabrata_automatica());
+    ComandiBanco tira;
+    tira.volo.cloche_y = 0.5;
+    w.passo(tira, DT);
+    w.passo(tira, DT);
+    CHECK_FALSE(w.cabrata_automatica());
+    CHECK(w.aereo().modo_sau() == ModoSau::spento);
+    bool detto = false;
+    for (const auto& n : v.registro()) detto = detto || n.testo.find("CABRATA AUTOMATICA") != std::string::npos;
+    CHECK(detto);
+}
+
+TEST_CASE("suolo: tiene la velocità di quando si è inserito, e toccando la manetta si sceglie la nuova") {
+    VoloProva v(DATI);
+    const double x = 10000.0, y = -30000.0;
+    v.aereo_prova().inizia(x, y, v.terreno().quota(x, y) + 400.0, 90.0, 220.0, 4650.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    const auto premi = [&](int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    };
+    premi(4);
+    ComandiBanco q;
+    q.volo.quota = true;
+    v.passo(q, DT);
+    premi(VoloProva::SAU);
+    premi(VoloProva::SAU);
+    REQUIRE(v.suolo_dura());
+    const double voluta = v.velocita_suolo();
+    const auto& s = v.aereo().stato();
+    const auto suolo = [&] {
+        const auto w = v.aereo().verso_mondo({s.u, s.v, s.w});
+        return std::hypot(w[0], w[1]);
+    };
+    double scarto = 0.0;
+    for (int i = 0; i < 60 * 200 && !v.schiantato(); ++i) {
+        v.passo({}, DT);
+        if (i > 60 * 5) scarto = std::max(scarto, std::abs(suolo() - voluta));
+    }
+    MESSAGE("velocità voluta ", voluta * 3.6, " km/h, al massimo ", scarto * 3.6, " km/h di scarto");
+    REQUIRE_FALSE(v.schiantato());
+    CHECK(scarto < 0.08 * voluta);
+    ComandiBanco giu;
+    giu.volo.manetta_dir = -1;
+    for (int i = 0; i < 60; ++i) v.passo(giu, DT);
+    CHECK(v.velocita_suolo() <= voluta);
+}
+
+TEST_CASE("suolo: fra le colline, a 200 m, in regolazione dura l'ippodromo non tocca; a quota fissa lo stesso volo finisce a terra") {
+    struct Volato {
+        bool schianto;
+        double minima, media;
+    };
+    // il punto più ripido del teatro: 694 m di dislivello in 10 km
+    const double px = 10000.0, py = -30000.0;
+    const auto vola = [&](bool ippodromo, bool suolo) {
+        VoloProva v(DATI);
+        const double sx = px - 15000.0, sy = py;
+        v.aereo_prova().inizia(sx, sy, v.terreno().quota(sx, sy) + 200.0, 90.0, 236.0, 4650.0);
+        const auto premi = [&](int n) {
+            ComandiBanco c;
+            c.mfd_tasto = n;
+            v.passo(c, DT);
+        };
+        ComandiBanco m;
+        m.mfd_attivo = true;
+        v.passo(m, DT);
+        premi(4);
+        ComandiBanco q;
+        q.volo.quota = true;
+        q.torretta = true;
+        v.passo(q, DT);
+        if (suolo) {
+            premi(VoloProva::SAU);
+            premi(VoloProva::SAU);   // dura, la più bassa
+            while (v.altezza_suolo() > 200.0) premi(9);
+        }
+        for (int i = 0; i < 300 && !v.torretta_fuori(); ++i) v.passo({}, DT);
+        v.punta_torretta_su(px, py, v.terreno().quota(px, py));
+        if (ippodromo) {
+            premi(6);
+            premi(6);
+            REQUIRE(v.ippodromo().attivo);
+        }
+        const auto& s = v.aereo().stato();
+        double minima = 1e9, somma = 0.0;
+        int n = 0;
+        for (int i = 0; i < 60 * 400 && !v.schiantato(); ++i) {
+            v.passo({}, DT);
+            if (i < 60 * 5) continue;
+            const double a = s.z - v.terreno().quota(s.x, s.y);
+            minima = std::min(minima, a), somma += a, ++n;
+        }
+        return Volato{v.schiantato(), minima, somma / std::max(n, 1)};
+    };
+    const Volato ip = vola(true, true);
+    MESSAGE("ippodromo col suolo: minima ", ip.minima, " m, media ", ip.media, " m");
+    CHECK_FALSE(ip.schianto);
+    CHECK(ip.minima > 120.0);
+    const Volato basso = vola(true, false);
+    MESSAGE("ippodromo a quota fissa: schianto ", basso.schianto);
+    CHECK(basso.schianto);
+}
+
+TEST_CASE("Relyef: il lobo davanti si sente, spento o di coda no, e l'identificazione mette la batteria in allerta col suo ritardo") {
+    // verso la Wasserkuppe da ovest del confine, a 20 km, a vista: 1500 m sul suolo, davanti a lei
+    VoloProva v(DATI);
+    const Terreno& ter = v.terreno();
+    REQUIRE(v.difesa());
+    double wx = 0.0, wy = 0.0;
+    ter.metri(50.4976, 9.9363, wx, wy);
+    const auto& a0 = v.difesa()->ascoltatori();
+    REQUIRE(a0.size() == 3);
+    const double x = wx - 20000.0, y = wy;
+    v.aereo_prova().inizia(x, y, ter.quota(x, y) + 2000.0, 90.0, 236.0, 4650.0);
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    const auto premi = [&](int n) {
+        ComandiBanco c;
+        c.mfd_tasto = n;
+        v.passo(c, DT);
+    };
+    premi(4);
+    ComandiBanco q;
+    q.volo.quota = true;
+    v.passo(q, DT);
+    // spento: nessuno sente
+    for (int i = 0; i < 60 * 5; ++i) v.passo({}, DT);
+    CHECK(v.difesa()->ascoltatori()[0].sentito_s == 0.0);
+    CHECK_FALSE(v.difesa()->in_allerta());
+    premi(VoloProva::SAU);
+    for (int i = 0; i < 60 * 8; ++i) v.passo({}, DT);
+    const Ascoltatore& w = v.difesa()->ascoltatori()[0];
+    MESSAGE("Wasserkuppe ", w.sentito_s, " s; RC-135 ", v.difesa()->ascoltatori()[1].sentito_s, " s");
+    CHECK(w.sentito_s > 5.0);
+    CHECK(w.identificato);
+    // l'allerta arriva col ritardo
+    CHECK_FALSE(v.difesa()->in_allerta());
+    for (int i = 0; i < 60 * 25; ++i) v.passo({}, DT);
+    CHECK(v.difesa()->in_allerta());
+    // di coda il lobo non punta la stazione: non si sente, a parità del resto
+    VoloProva c(DATI);
+    REQUIRE(c.difesa());
+    c.aereo_prova().inizia(wx + 20000.0, wy, ter.quota(wx + 20000.0, wy) + 2000.0, 90.0, 236.0, 4650.0);
+    c.passo(m, DT);
+    {
+        ComandiBanco t;
+        t.mfd_tasto = 4;
+        c.passo(t, DT);
+        c.passo(q, DT);
+        c.passo(t, DT);
+    }
+    REQUIRE(c.segue_suolo());
+    for (int i = 0; i < 60 * 10; ++i) c.passo({}, DT);
+    CHECK(c.difesa()->ascoltatori()[0].sentito_s == 0.0);
+}
+
+TEST_CASE("Relyef: due ascoltatori fanno il punto, e la batteria si muove senza scoperta di PAR e CWAR; spento resta a riposo") {
+    const auto vola = [&](bool relyef) {
+        VoloProva v(DATI);
+        v.imposta_partenza(50.52, 10.55, 600.0, 268.0);
+        ComandiBanco m;
+        m.mfd_attivo = true;
+        v.passo(m, DT);
+        const auto premi = [&](int n) {
+            ComandiBanco c;
+            c.mfd_tasto = n;
+            v.passo(c, DT);
+        };
+        premi(4);
+        ComandiBanco q;
+        q.volo.quota = true;
+        v.passo(q, DT);
+        if (relyef) premi(VoloProva::SAU);
+        bool punto = false, mossa = false;
+        for (int i = 0; i < 60 * 120 && !v.schiantato(); ++i) {
+            v.passo({}, DT);
+            punto = punto || v.difesa()->punto_esm();
+            mossa = mossa || v.difesa()->stato_batteria() != StatoBatteria::riposo;
+        }
+        return std::pair{punto, mossa};
+    };
+    const auto [punto, mossa] = vola(true);
+    CHECK(punto);
+    CHECK(mossa);
+    const auto [punto0, mossa0] = vola(false);
+    CHECK_FALSE(punto0);
+    CHECK_FALSE(mossa0);
+    MESSAGE("col Relyef: punto ", punto, ", batteria mossa senza traccia ", mossa);
 }

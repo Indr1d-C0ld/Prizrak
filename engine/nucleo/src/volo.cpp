@@ -215,6 +215,7 @@ LeggiVolo LeggiVolo::carica(const std::string& p) {
     v("sau", "k_quota", l.sau_k_quota);
     v("sau", "k_vz", l.sau_k_vz);
     v("sau", "soglia_cloche", l.sau_soglia);
+    v("sau", "k_suolo", l.sau_k_suolo);
     v("sau", "rollio_max", l.sau_rollio_max);
     v("sau", "rollio_rotta", l.sau_rollio_rotta);
     v("sau", "k_rotta", l.sau_k_rotta);
@@ -302,7 +303,7 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
 }  // namespace
 
 Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
-    const Forze f = forze_aereo(d_, s, de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
+    const Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
     const Dcm c(s.q);
     const double m = massa_;
     const double gx = G0 * c.m[0][2], gy = G0 * c.m[1][2], gz = G0 * c.m[2][2];
@@ -354,6 +355,8 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
     da_ = dr_ = 0.0;
     int_nz_ = 0.0;
     sau_ = ModoSau::spento;
+    sau_gamma_attivo_ = false;
+    turb_.azzera();
     // manetta d'equilibrio: spinta = resistenza
     for (Motore& mo : motori_) mo = {};
     impianti_ = 2;
@@ -394,9 +397,10 @@ void Aereo::sau(ModoSau m) {
 }
 
 void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
+    // lo sforzo del pilota scollega i modi d'assetto (dossier 09 §3.3), anche l'inseguimento del terreno: scelta dell'utente, per poter sempre riprendere l'aereo
     if (sau_ != ModoSau::spento && (std::abs(c.cloche_x) > l_.sau_soglia || std::abs(c.cloche_y) > l_.sau_soglia))
-        sau_ = ModoSau::spento;   // lo sforzo del pilota scollega i modi d'assetto (dossier 09 §3.3)
-    const Forze f = forze_aereo(d_, s_, de_, da_, dr_, spinta_);
+        sau_ = ModoSau::spento;
+    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_);
     const double v = std::max(f.v, 50.0);
     const double theta = beccheggio() * GRADI, phi = rollio() * GRADI;
     const double pmax = l_.p_max * GRADI;
@@ -436,6 +440,7 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
         const double gamma = std::asin(std::clamp(velocita_verticale() / v, -1.0, 1.0));
         const double base = std::abs(phi) < 75.0 * GRADI ? 1.0 / std::max(std::cos(phi), 0.3) : 0.5;
         if (sau_ == ModoSau::orizzonte) nz_cmd = base - l_.sau_k_gamma * gamma;
+        else if (sau_gamma_attivo_) nz_cmd = std::clamp(base + l_.sau_k_suolo * (sau_gamma_ - gamma) * v / G0 / std::max(std::cos(phi), 0.3), sau_nz_min_, sau_nz_max_);
         else nz_cmd = base + std::clamp(l_.sau_k_quota * (sau_quota_ - s_.z), -1.0, 1.0) - l_.sau_k_vz * velocita_verticale();   // limitato: i cambi di quota sono salite morbide
         nz_cmd = std::clamp(nz_cmd, 0.0, 4.0);
     }
@@ -528,7 +533,7 @@ void Aereo::aggiorna_motore(const ComandiVolo& c, double h) {
 }
 
 void Aereo::calcola_uscite() {
-    const Forze f = forze_aereo(d_, s_, de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
+    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
     alfa_ = f.alfa / GRADI;
     beta_ = f.beta / GRADI;
     mach_ = f.mach;
@@ -539,6 +544,7 @@ void Aereo::passo(const ComandiVolo& c, double dt) {
     const int n = std::max(1, static_cast<int>(std::lround(dt / SOTTOPASSO)));
     const double h = dt / n;
     for (int k = 0; k < n; ++k) {
+        if (turb_.attiva()) turb_.avanza(h_suolo_, std::sqrt(s_.u * s_.u + s_.v * s_.v + s_.w * s_.w), h);
         leggi_di_controllo(c, h);
         aggiorna_motore(c, h);
         // RK4 sul corpo rigido, superfici e spinta costanti nel sotto-passo
@@ -615,7 +621,53 @@ std::uint64_t Aereo::impronta() const {
         h ^= std::bit_cast<std::uint64_t>(v);
         h *= 1099511628211ull;
     }
+    if (turb_.attiva()) h ^= std::bit_cast<std::uint64_t>(turb_.w);
     return h;
+}
+
+void Turbolenza::azzera() {
+    g_ = Casuale(seme_);
+    u = v = w = 0.0;
+    xv_[0] = xv_[1] = xw_[0] = xw_[1] = 0.0;
+}
+
+double Turbolenza::gauss() {
+    const double a = std::max(g_.uniforme(), 1e-300), b = g_.uniforme();
+    return std::sqrt(-2.0 * std::log(a)) * std::cos(2.0 * std::numbers::pi * b);
+}
+
+Turbolenza::Scale Turbolenza::scale(double h_suolo) const {
+    constexpr double PIEDE = 0.3048, BASSO = 1000.0, ALTO = 2000.0, L_ALTO = 1750.0;
+    const double hf = std::max(h_suolo / PIEDE, 30.0), sw = 0.1 * w20_;
+    const auto basso = [&](double x) {
+        const double f = 0.177 + 0.000823 * x;
+        return Scale{sw / std::pow(f, 0.4), sw, x / std::pow(f, 1.2), x};
+    };
+    Scale k{};
+    if (hf <= BASSO) k = basso(hf);
+    else {
+        const double m = std::min((hf - BASSO) / (ALTO - BASSO), 1.0);
+        const Scale b = basso(BASSO);
+        k = {b.sigma_u, b.sigma_w, b.l_u + (L_ALTO - b.l_u) * m, b.l_w + (L_ALTO - b.l_w) * m};
+    }
+    k.l_u *= PIEDE, k.l_w *= PIEDE;
+    return k;
+}
+
+void Turbolenza::avanza(double h_suolo, double velocita, double dt) {
+    const Scale k = scale(h_suolo);
+    const double vv = std::max(velocita, 50.0);
+    // u, primo ordine: varianza esatta. v e w, la forma del dossier 07 §3.5, con guadagno σ·√τ: dà σ² di varianza con rumore di varianza 1/dt
+    const double a = std::exp(-dt * vv / k.l_u);
+    u = a * u + k.sigma_u * std::sqrt(1.0 - a * a) * gauss();
+    const auto secondo = [&](double* x, double sigma, double l) {
+        const double tau = std::max(l / vv, 8.0 * dt), e = gauss() / std::sqrt(dt);
+        x[1] += dt * (e - 2.0 * tau * x[1] - x[0]) / (tau * tau);
+        x[0] += dt * x[1];
+        return sigma * std::sqrt(tau) * (x[0] + std::sqrt(3.0) * tau * x[1]);
+    };
+    v = secondo(xv_, k.sigma_u, k.l_u);
+    w = secondo(xw_, k.sigma_w, k.l_w);
 }
 
 }  // namespace prizrak

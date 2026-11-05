@@ -41,6 +41,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Rakurs** | Contenitore da ricognizione nella baia (nome fittizio): panoramica, obliqua da 1000 mm, IR a righe, ELINT |
 | **RCS** | Superficie equivalente radar: quanto un oggetto riflette verso un radar, in m² |
 | **RSBN** | Radionavigazione sovietica a corto raggio (azimut e distanza da un faro) |
+| **Relyef** | Radar sovietico d'inseguimento del terreno del Su-24; nel Prizrak dà al SAU il profilo davanti. Emette sempre |
 | **SAM** | Missile superficie-aria |
 | **SOXMIS** | Missione militare sovietica di collegamento in RFT: fotografava da terra, fonte del materiale di riferimento |
 | **SPO-15** | Avvisatore radar sovietico «Beryoza»: settori, tipo, potenza, aggancio |

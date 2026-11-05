@@ -452,3 +452,47 @@ TEST_CASE("quadrante del punto: il prossimo punto e lo scarto sul piano, sulla p
     v.puntatore({Cockpit::QUADRANTE_PUNTO.x + 5, pa.y + 4, 10.0});
     CHECK(v.aiuto_al_puntatore().find("SCARTO SUL PIANO") != std::string::npos);
 }
+
+TEST_CASE("debriefing: il Relyef ascoltato si legge nella cronologia e nelle osservazioni; senza Relyef no") {
+    const auto vola = [&](bool relyef, std::vector<std::string>& osservazioni, bool& evento) {
+        ScenaMissione m(DATI, FILE_MISSIONE);
+        ComandiBanco go;
+        go.conferma = true;
+        m.passo(go, DT);
+        REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+        VoloProva& v = m.volo();
+        // a ovest, con la Wasserkuppe davanti
+        double wx = 0.0, wy = 0.0;
+        v.terreno().metri(50.4976, 9.9363, wx, wy);
+        v.aereo_prova().inizia(wx - 20000.0 + 40000.0, wy, v.terreno().quota(wx + 20000.0, wy) + 1500.0, 270.0, 236.0, 4650.0);
+        ComandiBanco a;
+        a.mfd_attivo = true;
+        m.passo(a, DT);
+        ComandiBanco t;
+        t.mfd_tasto = VoloProva::SAU;
+        m.passo(t, DT);
+        ComandiBanco q;
+        q.volo.quota = true;
+        m.passo(q, DT);
+        if (relyef) m.passo(t, DT);
+        for (int i = 0; i < 60 * 15; ++i) m.passo(ComandiBanco{}, DT);
+        REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+        REQUIRE(v.segue_suolo() == relyef);
+        osservazioni = m.missione().osservazioni();
+        evento = false;
+        for (const auto& e : m.missione().eventi()) evento = evento || e.testo.find("Relyef identificato") != std::string::npos;
+    };
+    const auto ha_relyef = [](const std::vector<std::string>& o) {
+        for (const auto& s : o)
+            if (s.find("Relyef") != std::string::npos) return true;
+        return false;
+    };
+    std::vector<std::string> o;
+    bool e = false;
+    vola(true, o, e);
+    CHECK(e);
+    CHECK(ha_relyef(o));
+    vola(false, o, e);
+    CHECK_FALSE(e);
+    CHECK_FALSE(ha_relyef(o));
+}

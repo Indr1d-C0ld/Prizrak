@@ -13,6 +13,15 @@ namespace prizrak {
 namespace {
 constexpr int MAX_PUNTI = 24;
 constexpr double R_MIN = 1000.0, R_MAX = 20000.0, PASSO_R = 500.0, PASSO_Q = 100.0;
+constexpr double R_IPPODROMO_MIN = 2000.0, L_MIN = 4000.0, L_MAX = 40000.0, PASSO_L = 1000.0;
+constexpr double IPPODROMO_AVANTI_M = 4000.0, IPPODROMO_MARGINE_M = 1500.0;
+// il profilo davanti, come lo darebbe il Relyef: portata, angoli e carichi sono STIME, il dossier 02 non li ha. Morbida più lontano e più dolce, dura più vicino e più bassa
+struct RegimeSuolo {
+    double avanti_s, discesa_deg, nz_min, nz_max;
+};
+constexpr RegimeSuolo SUOLO_MORBIDA{18.0, 5.0, 0.5, 2.0}, SUOLO_DURA{12.0, 10.0, 0.2, 3.5};
+constexpr double SUOLO_AVANTI_MIN_M = 2000.0, SUOLO_AVANTI_MAX_M = 6000.0, SUOLO_PASSO_M = 100.0;
+constexpr double SUOLO_SALITA_MAX = 20.0 * std::numbers::pi / 180.0, SUOLO_CABRATA_NZ = 3.5;
 }  // namespace
 
 bool VoloProva::punto_modificabile(int i) const {
@@ -130,13 +139,14 @@ void VoloProva::diretto_al_selezionato() {
 }
 
 void VoloProva::griglia_piano(double& cx, double& cy, double& scala) const {
-    // tutta la rotta, la partenza e l'aereo, sulla parte alta della pagina; con lo zoom, un pezzo di quella zona
+    // tutta la rotta, la partenza, l'aereo e il percorso del SAU, sulla parte alta della pagina; con lo zoom, un pezzo di quella zona
     double x0 = partenza_xy_[0], x1 = x0, y0 = partenza_xy_[1], y1 = y0;
     const auto dentro = [&](double x, double y) {
         x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y);
     };
     for (const auto& p : rotta_) dentro(p.x, p.y);
     dentro(aereo_.stato().x, aereo_.stato().y);
+    for (const auto& p : tracciato_sau()) dentro(p[0], p[1]);
     cx = (x0 + x1) / 2.0, cy = (y0 + y1) / 2.0;
     scala = std::max({(x1 - x0) / (PIANO_W - 12.0), (y1 - y0) / (PIANO_H - 12.0), 50.0});
     if (piano_zoom_ > 0) {
@@ -233,9 +243,18 @@ bool VoloProva::punto_in_carta(int x, int y, double& mx, double& my, double& rag
 }
 
 void VoloProva::comando_circuito() {
-    if (aereo_.modo_sau() == ModoSau::circuito) {
+    // il tasto gira: cerchio, ippodromo sullo stesso punto, spento
+    if (ippodromo_.attivo) {
+        ippodromo_.attivo = false;
         aereo_.sau(ModoSau::spento);
-        annota("CIRCUITAZIONE SPENTA");
+        annota("IPPODROMO SPENTO");
+        return;
+    }
+    if (aereo_.modo_sau() == ModoSau::circuito) {
+        if (!attiva_ippodromo(aereo_.circuito().x, aereo_.circuito().y)) {
+            aereo_.sau(ModoSau::spento);
+            annota("CIRCUITAZIONE SPENTA");
+        }
         return;
     }
     // attorno al punto che la torretta guarda; se non ne guarda uno, al punto scelto o al prossimo della rotta
@@ -260,24 +279,290 @@ void VoloProva::comando_circuito() {
     const int verso = v[0] * dy - v[1] * dx <= 0.0 ? 1 : -1;   // il centro a destra della velocità: senso orario
     const double raggio = std::clamp(std::hypot(dx, dy), R_MIN, R_MAX);
     aereo_.sau_circuito(x, y, raggio, verso);
+    if (cerchio_regola_ == CERCHIO_LUNGHEZZA) cerchio_regola_ = CERCHIO_RAGGIO;   // è solo dell'ippodromo
     annota("CIRCUITAZIONE SU " + su);
 }
 
 void VoloProva::cambia_raggio(int verso) {
+    if (ippodromo_.attivo) {
+        Ippodromo k = ippodromo_;
+        k.raggio = std::clamp(k.raggio + verso * PASSO_R, R_IPPODROMO_MIN, R_MAX);
+        cambia_ippodromo(k);
+        return;
+    }
     if (aereo_.modo_sau() != ModoSau::circuito) return;
     aereo_.circuito_raggio(std::clamp(aereo_.circuito().raggio + verso * PASSO_R, R_MIN, R_MAX));
 }
 
-void VoloProva::cambia_quota(int verso) {
+bool VoloProva::ippodromo_nella_zona(const Ippodromo& k) const {
+    // gli estremi delle due gambe e il fondo delle due curve, col raggio che l'aereo riesce davvero a volare; lasciando un margine dal limite
+    const auto& s = aereo_.stato();
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double vh = std::hypot(v[0], v[1]), r = std::max(k.raggio, vh * vh / (9.81 * std::tan(0.9 * aereo_.leggi().sau_rollio_max * std::numbers::pi / 180.0)));
+    const double nx = k.uy * k.verso, ny = -k.ux * k.verso;
+    for (const double lungo : {-k.lunghezza / 2.0 - r, -k.lunghezza / 2.0, k.lunghezza / 2.0, k.lunghezza / 2.0 + r})
+        for (const double lato : {0.0, r, 2.0 * r}) {
+            if (std::abs(lungo) > k.lunghezza / 2.0 && lato != r) continue;
+            if (distanza_limite(k.x + k.ux * lungo + nx * lato, k.y + k.uy * lungo + ny * lato) < IPPODROMO_MARGINE_M) return false;
+        }
+    return true;
+}
+
+bool VoloProva::attiva_ippodromo(double x, double y) {
+    const auto& s = aereo_.stato();
+    Ippodromo k = ippodromo_;
+    k.x = x, k.y = y;
+    const double d = std::hypot(x - s.x, y - s.y);
+    if (d > 1000.0) {
+        k.ux = (x - s.x) / d, k.uy = (y - s.y) / d;
+    } else {
+        // già sopra il punto: la rotta di adesso
+        const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+        const double vh = std::max(std::hypot(v[0], v[1]), 1.0);
+        k.ux = v[0] / vh, k.uy = v[1] / vh;
+    }
+    k.verso = aereo_.circuito().verso >= 0 ? 1 : -1;
+    k.raggio = std::clamp(k.raggio, R_IPPODROMO_MIN, R_MAX);
+    k.fase = 0;
+    if (!ippodromo_nella_zona(k)) {
+        annota("IPPODROMO: FUORI DALLA ZONA");
+        return false;
+    }
+    k.attivo = true;
+    ippodromo_ = k;
+    aereo_.sau_rotta(x, y);
+    annota("IPPODROMO");
+    return true;
+}
+
+void VoloProva::cambia_ippodromo(const Ippodromo& k) {
+    if (!ippodromo_nella_zona(k)) {
+        annota("IPPODROMO: FUORI DALLA ZONA");
+        return;
+    }
+    ippodromo_ = k;
+    if (aereo_.modo_sau() == ModoSau::circuito) {
+        // in curva: il centro dipende dalle misure
+        const double nx = k.uy * k.verso, ny = -k.ux * k.verso, fondo = k.fase == 1 ? k.lunghezza / 2.0 : -k.lunghezza / 2.0;
+        aereo_.sau_circuito(k.x + k.ux * fondo + nx * k.raggio, k.y + k.uy * fondo + ny * k.raggio, k.raggio, k.verso);
+    }
+}
+
+void VoloProva::aggiorna_ippodromo() {
+    Ippodromo& k = ippodromo_;
+    const ModoSau modo = aereo_.modo_sau();
+    if (modo != ModoSau::rotta && modo != ModoSau::circuito) {   // la cloche o QUO l'hanno scollegato
+        k.attivo = false;
+        return;
+    }
+    const auto& s = aereo_.stato();
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double nx = k.uy * k.verso, ny = -k.ux * k.verso;
+    const double prua = std::atan2(v[0], v[1]);
+    const auto entra_in_curva = [&](double fondo) {
+        aereo_.sau_circuito(k.x + k.ux * fondo + nx * k.raggio, k.y + k.uy * fondo + ny * k.raggio, k.raggio, k.verso);
+    };
+    if (k.fase == 0 || k.fase == 2) {
+        // sulla gamba: un punto davanti sulla sua linea, così si rientra dolcemente se si è di lato
+        const double segno = k.fase == 0 ? 1.0 : -1.0, ox = k.fase == 0 ? k.x : k.x + nx * 2.0 * k.raggio, oy = k.fase == 0 ? k.y : k.y + ny * 2.0 * k.raggio;
+        const double lungo = ((s.x - ox) * k.ux + (s.y - oy) * k.uy) * segno;
+        if (lungo >= k.lunghezza / 2.0) {
+            ++k.fase;
+            entra_in_curva(segno * k.lunghezza / 2.0);
+            return;
+        }
+        const double avanti = lungo + IPPODROMO_AVANTI_M;
+        aereo_.sau_rotta(ox + k.ux * segno * avanti, oy + k.uy * segno * avanti);
+    } else {
+        // in curva fino a puntare la gamba dopo
+        const double segno = k.fase == 1 ? -1.0 : 1.0;
+        const double errore = std::remainder(std::atan2(k.ux * segno, k.uy * segno) - prua, 2.0 * std::numbers::pi);
+        if (std::abs(errore) < 10.0 * std::numbers::pi / 180.0) k.fase = (k.fase + 1) % 4;
+    }
+}
+
+std::vector<std::array<double, 2>> VoloProva::tracciato_sau() const {
+    std::vector<std::array<double, 2>> p;
+    constexpr int ARCO = 30;   // i pezzi di un semicerchio
+    if (ippodromo_.attivo) {
+        // in curva il modo è il cerchio, ma il percorso resta il giro intero. Dal centro del giro: la gamba, poi la curva in fondo; e di nuovo dall'altra parte
+        const auto& k = ippodromo_;
+        const double nx = k.uy * k.verso, ny = -k.ux * k.verso, mx = k.x + nx * k.raggio, my = k.y + ny * k.raggio;
+        const int gamba = std::max(static_cast<int>(std::ceil(k.lunghezza * ARCO / (std::numbers::pi * k.raggio))), 1);
+        for (const double segno : {1.0, -1.0}) {
+            for (int i = 0; i < gamba; ++i) {
+                const double lungo = segno * (-k.lunghezza / 2.0 + k.lunghezza * i / gamba);
+                p.push_back({mx - nx * segno * k.raggio + k.ux * lungo, my - ny * segno * k.raggio + k.uy * lungo});
+            }
+            const double fx = mx + k.ux * segno * k.lunghezza / 2.0, fy = my + k.uy * segno * k.lunghezza / 2.0;
+            for (int i = 0; i < ARCO; ++i) {
+                const double a = std::numbers::pi * i / ARCO, lato = -segno * k.raggio * std::cos(a), lungo = segno * k.raggio * std::sin(a);
+                p.push_back({fx + nx * lato + k.ux * lungo, fy + ny * lato + k.uy * lungo});
+            }
+        }
+    } else if (aereo_.modo_sau() == ModoSau::circuito) {
+        const auto& k = aereo_.circuito();
+        for (int i = 0; i < 2 * ARCO; ++i) {
+            const double a = std::numbers::pi * i / ARCO;
+            p.push_back({k.x + k.raggio * std::sin(a), k.y + k.raggio * std::cos(a)});
+        }
+    }
+    if (!p.empty()) p.push_back(p.front());
+    return p;
+}
+
+void VoloProva::disegna_tracciato_sau(Tela& t, const std::function<void(double, double, int&, int&)>& schermo, std::uint8_t colore) const {
+    const auto p = tracciato_sau();
+    if (p.empty()) return;
+    // i tratti si contano in pixel, così restano uguali a ogni scala
+    constexpr double PIENO = 4.0, VUOTO = 3.0;
+    bool acceso = true;
+    double resto = PIENO;
+    int ax, ay, bx, by;
+    schermo(p[0][0], p[0][1], ax, ay);
+    for (std::size_t i = 1; i < p.size(); ++i, ax = bx, ay = by) {
+        schermo(p[i][0], p[i][1], bx, by);
+        const double lungo = std::hypot(bx - ax, by - ay);
+        for (double da = 0.0; da < lungo;) {
+            const double fino = std::min(da + resto, lungo);
+            if (acceso) {
+                t.linea(ax + static_cast<int>(std::lround((bx - ax) * da / lungo)), ay + static_cast<int>(std::lround((by - ay) * da / lungo)),
+                        ax + static_cast<int>(std::lround((bx - ax) * fino / lungo)), ay + static_cast<int>(std::lround((by - ay) * fino / lungo)), colore);
+            }
+            resto -= fino - da;
+            da = fino;
+            if (resto <= 0.0) {
+                acceso = !acceso;
+                resto = acceso ? PIENO : VUOTO;
+            }
+        }
+    }
+    // il punto scelto: un rombo, che non si confonde coi punti di rotta, coi radar, coi missili e con la croce del punto guardato
+    int px, py;
+    if (ippodromo_.attivo) schermo(ippodromo_.x, ippodromo_.y, px, py);
+    else schermo(aereo_.circuito().x, aereo_.circuito().y, px, py);
+    t.linea(px - 3, py, px, py - 3, colore);
+    t.linea(px, py - 3, px + 3, py, colore);
+    t.linea(px + 3, py, px, py + 3, colore);
+    t.linea(px, py + 3, px - 3, py, colore);
+}
+
+bool VoloProva::suolo_automatico() const {
     const ModoSau m = aereo_.modo_sau();
-    if (m != ModoSau::quota && m != ModoSau::rotta) return;
+    return suolo_attivo_ && (m == ModoSau::quota || m == ModoSau::rotta || m == ModoSau::circuito);
+}
+
+double VoloProva::suolo_minima() const {
+    const double w20 = aereo_.turbolenza().w20();
+    return (suolo_automatico() ? SUOLO_AUTO_MIN_M : SUOLO_DIRETTORE_MIN_M) + (w20 >= 23.0 ? 200.0 : w20 >= 15.0 ? 100.0 : 0.0);
+}
+
+void VoloProva::turbolenza(double w20) {
+    aereo_.turbolenza(w20, (difesa_ ? difesa_->seme() : 1986u) ^ 0x7E4B01E7ull);
+}
+
+void VoloProva::comando_suolo() {
+    const auto& s = aereo_.stato();
+    // il tasto gira: morbida, dura, spento
+    if (suolo_attivo_ && !suolo_dura_) {
+        suolo_dura_ = true;
+        annota("RELYEF: REGOLAZIONE DURA");
+        return;
+    }
+    if (suolo_attivo_) {
+        const bool teneva = suolo_automatico();
+        suolo_attivo_ = suolo_cabrata_ = false;
+        aereo_.sau_traiettoria_via();
+        if (teneva) aereo_.quota_impostata(s.z);
+        annota("RELYEF SPENTO");
+        return;
+    }
+    suolo_attivo_ = true;
+    suolo_dura_ = false;
+    suolo_h_ = std::clamp(std::round((s.z - terreno_.quota(s.x, s.y)) / PASSO_Q) * PASSO_Q, suolo_minima(), SUOLO_MAX_M);
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    suolo_v_ = std::hypot(v[0], v[1]);
+    suolo_manetta_ = volo_.manetta;
+    annota(suolo_automatico() ? "SAU: SEGUE IL SUOLO, RELYEF EMETTE" : "RELYEF: DIRETTORE SULL'HUD, EMETTE");
+}
+
+void VoloProva::aggiorna_suolo(const ComandiBanco& c, double dt) {
+    if (!suolo_attivo_) return;
+    const auto& s = aereo_.stato();
+    const bool automatico = suolo_automatico();
+    suolo_h_ = std::clamp(suolo_h_, suolo_minima(), SUOLO_MAX_M);
+    // la salita che serve per passare a suolo_h_ da ogni punto del profilo davanti, lungo la traiettoria di adesso, anche in virata; vale la più ripida. Da lì l'aereo
+    // non scende finché non ha passato il rilievo, come un pattino sul terreno
+    const RegimeSuolo& k = suolo_dura_ ? SUOLO_DURA : SUOLO_MORBIDA;
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double vh = std::max(std::hypot(v[0], v[1]), 50.0);
+    const double curva = 9.81 * std::tan(std::clamp(aereo_.rollio() * std::numbers::pi / 180.0, -1.2, 1.2)) / (vh * vh);
+    const double avanti = std::clamp(vh * k.avanti_s, SUOLO_AVANTI_MIN_M, SUOLO_AVANTI_MAX_M);
+    double rotta = std::atan2(v[0], v[1]), x = s.x, y = s.y, gamma = -k.discesa_deg * std::numbers::pi / 180.0;
+    for (double d = SUOLO_PASSO_M; d <= avanti; d += SUOLO_PASSO_M) {
+        x += std::sin(rotta) * SUOLO_PASSO_M, y += std::cos(rotta) * SUOLO_PASSO_M;
+        rotta += curva * SUOLO_PASSO_M;
+        gamma = std::max(gamma, std::atan2(terreno_.quota(x, y) + suolo_h_ - s.z, d));
+    }
+    suolo_gamma_ = std::min(gamma, SUOLO_SALITA_MAX);
+    const double suolo = s.z - terreno_.quota(s.x, s.y);
+    if (!automatico) {
+        // la cloche, H, Q o CIR hanno scollegato il SAU: anche la cabrata finisce, e resta il direttore
+        if (suolo_automatico_prima_) annota("SAU SCOLLEGATO: RESTA IL DIRETTORE");
+        suolo_automatico_prima_ = suolo_cabrata_ = false;
+        aereo_.sau_traiettoria_via();
+        return;
+    }
+    suolo_automatico_prima_ = true;
+    // la cabrata automatica (dossier 09 §3.3): sotto metà del minimo, ali livellate e via dal suolo; passata l'altezza impostata lascia il SAU in quota, col Relyef spento.
+    // Non dipende dall'altezza impostata: alzandola da bassi si sale, senza cabrare
+    if (!suolo_cabrata_ && suolo < 0.5 * suolo_minima()) {
+        suolo_cabrata_ = true;
+        aereo_.sau(ModoSau::quota);
+        annota("CABRATA AUTOMATICA");
+    }
+    if (suolo_cabrata_) {
+        if (suolo >= suolo_h_ + PASSO_Q) {
+            suolo_attivo_ = suolo_cabrata_ = false;
+            aereo_.sau_traiettoria_via();
+            aereo_.quota_impostata(s.z);
+            annota("CABRATA FINITA: SAU IN QUOTA, RELYEF SPENTO");
+            return;
+        }
+        aereo_.sau_traiettoria(SUOLO_SALITA_MAX, k.nz_min, SUOLO_CABRATA_NZ);
+    } else {
+        aereo_.sau_traiettoria(suolo_gamma_, k.nz_min, k.nz_max);
+    }
+    aereo_.quota_impostata(terreno_.quota(s.x, s.y) + suolo_h_);   // la marca sul nastro
+    // la velocità di quando si è inserito: toccando la manetta si sceglie la nuova. Un analogico fermo non conta
+    const bool analogica_mossa = c.volo.manetta_analogica && std::abs(c.volo.manetta - suolo_analogica_) > 0.02;
+    if (c.volo.manetta_analogica) suolo_analogica_ = c.volo.manetta;
+    if (c.volo.manetta_dir != 0 || analogica_mossa) {
+        suolo_v_ = vh;
+        suolo_manetta_ = volo_.manetta;
+    } else {
+        const double scarto = suolo_v_ - vh;
+        suolo_manetta_ = std::clamp(suolo_manetta_ + 0.002 * scarto * dt, 0.0, 1.0);
+        volo_.manetta = std::clamp(suolo_manetta_ + 0.03 * scarto, 0.0, 1.0);
+    }
+}
+
+void VoloProva::cambia_quota(int verso) {
+    if (suolo_attivo_) {
+        suolo_h_ = std::clamp(suolo_h_ + verso * PASSO_Q, suolo_minima(), SUOLO_MAX_M);
+        return;
+    }
+    const ModoSau m = aereo_.modo_sau();
+    if (m != ModoSau::quota && m != ModoSau::rotta && m != ModoSau::circuito) return;
     // a multipli tondi: da 1234 m, un tocco in su va a 1300
     const double q = aereo_.quota_impostata();
     aereo_.quota_impostata(verso > 0 ? (std::floor(q / PASSO_Q) + 1.0) * PASSO_Q : (std::ceil(q / PASSO_Q) - 1.0) * PASSO_Q);
 }
 
 void VoloProva::comando_rotta() {
-    if (aereo_.modo_sau() == ModoSau::rotta) {
+    const bool da_ippodromo = ippodromo_.attivo;   // da lì si passa alla rotta, come dal cerchio
+    ippodromo_.attivo = false;
+    if (aereo_.modo_sau() == ModoSau::rotta && !da_ippodromo) {
         aereo_.sau(ModoSau::spento);
         annota("SAU SPENTO");
         return;
@@ -295,6 +580,10 @@ void VoloProva::comando_rotta() {
 }
 
 void VoloProva::aggiorna_rotta_sau() {
+    if (ippodromo_.attivo) {
+        aggiorna_ippodromo();
+        return;
+    }
     if (aereo_.modo_sau() != ModoSau::rotta) return;
     if (prossimo_ >= static_cast<int>(rotta_.size())) {
         const double q = aereo_.quota_impostata();

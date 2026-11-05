@@ -65,6 +65,10 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         firma_vera_ = true;
     }
     if (const std::string f = d + "/armi/kab500l.toml"; std::filesystem::exists(f)) kab_ = std::make_unique<DatiArma>(DatiArma::carica(f));
+    if (kab_) {
+        kab_prudente_ = std::make_unique<DatiArma>(*kab_);
+        kab_prudente_->cono -= CONSENSO_CONO_DEG;
+    }
     // i modelli per la vista esterna (nodo 6)
     auto modello = [&](const char* nome) -> std::unique_ptr<Modello> {
         const std::string f = d + "/modelli/" + nome + ".toml";
@@ -133,6 +137,7 @@ void VoloProva::riparti() {
     chiudi_baie_tra_ = -1.0;
     macchia_.reset();
     impatto_.reset();
+    consenso_ = {};
     effetti_.svuota();
     relitti_.clear();
     abbattuto_ = false;
@@ -144,6 +149,9 @@ void VoloProva::riparti() {
     guidate_.clear();
     t_ultimo_impatto_ = -1e9;
     prossimo_ = 0;
+    ippodromo_.attivo = false;
+    suolo_attivo_ = suolo_cabrata_ = false;
+    aereo_.sau_traiettoria_via();
     rotta_diritta_ = rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
@@ -171,6 +179,9 @@ void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
         if (rotta_[i].id == 0) rotta_[i].id = static_cast<int>(i) + 1;
     raggio_punto_ = raggio_m;
     prossimo_ = 0;
+    ippodromo_.attivo = false;
+    suolo_attivo_ = suolo_cabrata_ = false;
+    aereo_.sau_traiettoria_via();
     rotta_diritta_ = rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
@@ -198,8 +209,6 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     const auto& s = aereo_.stato();
     const auto vel = aereo_.verso_mondo({s.u, s.v, s.w});
     const auto giu = aereo_.verso_mondo({0, 0, 1});
-    // la bomba lascia la baia con la velocità dell'aereo più 6 m/s dall'eiettore, verso il ventre
-    constexpr double BAIA_M = 1.5, EIETTORE_M_S = 6.0;
     const double sul_terreno = s.z - terreno_.quota(s.x, s.y);
     avviso_s_ = std::max(0.0, avviso_s_ - dt);
 
@@ -333,6 +342,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     } else if (kab_rimaste_ <= 0) {
         impatto_.reset();
     }
+    if (passi_ % 6 == 0 || !consenso_.valido) calcola_consenso();
 }
 
 void VoloProva::esiti_difesa() {
@@ -417,7 +427,11 @@ void VoloProva::stabilizza_torretta(bool comando, double dt) {
         const auto b = aereo_.verso_corpo({dx / n, dy / n, dz / n});
         // l'inversa di verso_torretta: azimut di lato, elevazione nel piano di simmetria (continua da avanti a dietro)
         const double az = std::asin(std::clamp(b[1], -1.0, 1.0)) / G;
-        const double el = -std::atan2(b[2], b[0]) / G;
+        double el = -std::atan2(b[2], b[0]) / G;
+        // Il punto fuori dal brandeggio: la torretta si ferma al limite e aspetta che rientri. L'elevazione resta dov'è, perché con il punto di lato è il rapporto fra due
+        // componenti quasi nulle: seguirla farebbe percorrere alla linea di mira tutta la sua corsa, senza inquadrare niente
+        const LimitiTorretta& l = torretta_.limiti();
+        if (az < l.az_min || az > l.az_max || el < l.el_min || el > l.el_max) el = torretta_.el_obiettivo();
         if (comandava_ || !stabilizzata_) torretta_.punta(az, el);   // appena agganciato: senza anticipo
         else torretta_.stabilizza(az, el, dt);
     }
@@ -467,6 +481,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.volo.postbruciatore) volo_.postbruciatore = !volo_.postbruciatore;
     if (c.circuito) comando_circuito();
     aggiorna_rotta_sau();
+    aggiorna_suolo(c, dt);
+    if (aereo_.turbolenza().attiva()) aereo_.altezza_suolo(aereo_.stato().z - terreno_.quota(aereo_.stato().x, aereo_.stato().y));
     if (c.volo.orizzonte) aereo_.sau(aereo_.modo_sau() == ModoSau::orizzonte ? ModoSau::spento : ModoSau::orizzonte);
     if (c.volo.quota) aereo_.sau(aereo_.modo_sau() == ModoSau::quota ? ModoSau::spento : ModoSau::quota);
     aereo_.passo(volo_, dt);
@@ -505,6 +521,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     }
 
     // la difesa aerea guarda il Prizrak: posizione, velocità, assi del corpo e configurazione (torretta fuori)
+    if (difesa_) difesa_->relyef(suolo_attivo_);
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio());
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
@@ -566,6 +583,8 @@ void VoloProva::azzera_interfaccia() {
     pagina_[0] = CART;
     pagina_[1] = TV;
     mfd_attivo_ = 1;
+    cerchio_regola_ = CERCHIO_RAGGIO;
+    stat_sagoma_ = true;
     carta_km_ = 40.0;
     carta_minacce_ = true;
     piano_elenco_ = false;
@@ -700,9 +719,10 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
               negativo ? blocco::AMBRA + 7 : scuro);
     if (grande) {
         // brandeggio: 0…−160° × ±35° a un quarto di pixel per grado, e gli angoli
-        const int bx = r.x + r.w - 30, byy = r.y + r.h / 2 - 21;
-        t.cornice(bx - 1, byy - 1, 20, 42, chiaro);
-        t.rettangolo_pieno(bx + static_cast<int>(std::lround((az + 35.0) / 4.0)) - 1, byy + static_cast<int>(std::lround(-el / 4.0)) - 1,
+        const LimitiTorretta& lim = torretta_.limiti();
+        const int bx = r.x + r.w - 56, byy = r.y + r.h / 2 - 21;
+        t.cornice(bx - 1, byy - 1, static_cast<int>(std::lround((lim.az_max - lim.az_min) / 4.0)) + 2, 42, chiaro);
+        t.rettangolo_pieno(bx + static_cast<int>(std::lround((az - lim.az_min) / 4.0)) - 1, byy + static_cast<int>(std::lround(-el / 4.0)) - 1,
                            3, 3, chiaro);
         b7_.disegna(t, cx, r.y + r.h - m - 12, "AZ " + numero(az, 1, true) + "°  EL " + numero(el, 1, true) + "°", chiaro,
                     Allinea::centro, scuro);
@@ -949,6 +969,9 @@ void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& 
     t.linea(x + 1, y + 1, x + 5, y + 5, timbro);
     t.linea(x + 1, y + 5, x + 5, y + 1, timbro);
     b7_.disegna(t, x + 12, y, "DOVE TI HA SCOPERTO", inchiostro);
+    y += 11;
+    for (int k = 0; k < 8; k += 3) t.linea(x + k, y + 3, x + k + 1, y + 3, inchiostro);
+    b7_.disegna(t, x + 12, y, "PERCORSO DEL SAU, ROMBO SUL PUNTO", inchiostro);
     // il registro, dal basso: gli ultimi messaggi
     const std::size_t da = registro_.size() > 12 ? registro_.size() - 12 : 0;
     b7_.disegna(t, x, m.y + m.h - 14 - static_cast<int>(registro_.size() - da) * 11, "REGISTRO", timbro);
@@ -984,6 +1007,7 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         t.cornice(px - 3, py - 3, 7, 7, timbro);
         b7_.disegna(t, px + 6, py - 3, rotta_[i].nome, timbro);
     }
+    disegna_tracciato_sau(t, schermo, inchiostro);
     if (difesa_) {
         const auto& s = aereo_.stato();
         const auto avanti = aereo_.verso_mondo({1, 0, 0}), destra = aereo_.verso_mondo({0, 1, 0}), giu = aereo_.verso_mondo({0, 0, 1});
@@ -1071,6 +1095,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         else t.cornice(px - 2, py - 2, 5, 5, verde);
         fosforo_.disegna(t, px + 4, py - 3, rotta_[i].nome, verde);
     }
+    disegna_tracciato_sau(t, schermo, verde);
     if (difesa_) {
         const auto& s = aereo_.stato();
         const auto avanti = aereo_.verso_mondo({1, 0, 0}), destra = aereo_.verso_mondo({0, 1, 0}), giu = aereo_.verso_mondo({0, 0, 1});

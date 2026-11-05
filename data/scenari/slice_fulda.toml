@@ -23,6 +23,40 @@ perdita_s = 10.0             # senza tracce per questo tempo, la batteria torna 
 intervallo_lanci_s = 5.0
 missili_per_lanciatore = 3   # M192: 3 rotaie (dossier 04 §2.3)
 
+# chi sente il Relyef (dossier 06 §6.1). Gli ESM terrestri NATO sono una lacuna del dossier 06 §8.1: posizioni e numeri STIMA, sensibilità e guadagno dall'esempio di §6.1
+[allerta_esm]
+ritardo_s = 20.0             # dalla stazione alla batteria (STIMA)
+durata_s = 180.0             # quanto resta in allerta dopo l'ultima identificazione (STIMA)
+valutazione_s = 5.0          # al posto di catena_ihawk.valutazione_s (STIMA)
+lancio_dopo_aggancio_s = 3.0 # al posto di catena_ihawk.lancio_dopo_aggancio_s (STIMA)
+
+[[ascolto]]
+nome = "stazione della Wasserkuppe"
+lat = 50.4976
+lon = 9.9363
+sul_terreno_m = 30.0
+s_min_dbm = -60.0
+guadagno_dbi = 10.0
+identifica_s = 5.0
+
+[[ascolto]]
+nome = "stazione mobile di Hammelburg"
+lat = 50.12
+lon = 9.89
+sul_terreno_m = 30.0
+s_min_dbm = -60.0
+guadagno_dbi = 10.0
+identifica_s = 5.0
+
+[[ascolto]]
+nome = "RC-135 in orbita"       # dossier 06 §8.1 [B]: fisso a 10 km, a ovest del teatro
+lat = 50.4
+lon = 8.6
+quota_m = 10000.0
+s_min_dbm = -70.0
+guadagno_dbi = 15.0
+identifica_s = 8.0
+
 [[siti]]
 sito = "batteria_ihawk"
 lat = 50.18

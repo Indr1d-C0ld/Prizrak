@@ -23,6 +23,7 @@ struct PuntoRotta {
 
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
+    double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
     int ordine = 1;
     int ora[3] = {11, 0, 0};
     double partenza[4] = {50.5, 10.4, 300.0, 215.0};   // lat, lon, metri sul terreno, prua
@@ -90,6 +91,8 @@ private:
     FineMissione fine_ = FineMissione::in_corso, fine_pendente_ = FineMissione::in_corso;
     int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;
     bool b_passato_ = false;
+    bool relyef_identificato_ = false;
+    double relyef_sentito_s_ = 0.0;
     std::vector<double> passaggi_;
     std::map<int, double> passati_id_;
     bool ritardo_pi_ = false;

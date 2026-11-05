@@ -86,7 +86,8 @@ class Balistica {
 public:
     // Avanza di dt in sotto-passi da 1/240 s. `bersaglio` serve per la spoletta di prossimità (missili); `rif` per la
     // guida (il bersaglio stesso per la semiattiva, la macchia laser per la KAB).
-    static void avanza(Ordigno& o, double dt, const Riferimento& rif, const Riferimento& bersaglio, const Terreno& terreno);
+    // `sottopasso`: 0 quello del volo vero; più largo, per le previsioni
+    static void avanza(Ordigno& o, double dt, const Riferimento& rif, const Riferimento& bersaglio, const Terreno& terreno, double sottopasso = 0.0);
     // Punto d'impatto di una bomba lasciata cadere senza guida da questo stato (per l'indice di sgancio)
     static std::array<double, 3> impatto_balistico(const DatiArma& d, std::array<double, 3> pos, std::array<double, 3> vel,
                                                    const Terreno& terreno, double* tempo = nullptr);
