@@ -1,0 +1,66 @@
+#pragma once
+// I luoghi del teatro (data/luoghi/luoghi.toml, da tools/luoghi): città, aeroporti e centrali del 1986, con fonte e confidenza. Si vedono sulle carte; le centrali e gli
+// aeroporti hanno anche i loro modelli nel mondo, e ciò che sporge dal terreno è un ostacolo vero: ci si può sbattere contro, e il Relyef lo vede.
+
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "grafica/modello.hpp"
+#include "grafica/tela.hpp"
+
+namespace prizrak {
+
+class Terreno;
+
+struct Luogo {
+    enum class Tipo { citta, aeroporto, centrale };
+    std::string nome, fazione, uso, combustibile, conf, fonte;
+    Tipo tipo = Tipo::citta;
+    int rango = 3;                   // 1 a tutto il teatro, 2 a scala media, 3 da vicino
+    double lat = 0, lon = 0, x = 0, y = 0;
+    double pista_prua = 0, pista_m = 0;
+    int mw = 0, in_rete = 0, chiusa = 0;
+};
+
+// I nomi su una carta: uno che finirebbe sopra un altro già scritto si salta. Chi viene prima ha la precedenza, e il catalogo ha le città prima di tutto
+class NomiSullaCarta {
+public:
+    bool libero(int x, int y, int w, int h) {
+        for (const auto& r : presi_)
+            if (x < r.x + r.w && r.x < x + w && y < r.y + r.h && r.y < y + h) return false;
+        presi_.push_back({x, y, w, h});
+        return true;
+    }
+
+private:
+    std::vector<Rettangolo> presi_;
+};
+
+struct Ostacolo {
+    double x = 0, y = 0, raggio = 0, cima = 0;   // la cima è una quota sul mare
+};
+
+class Luoghi {
+public:
+    // Lancia std::runtime_error se il file c'è ed è sbagliato; senza file il teatro è vuoto
+    static std::shared_ptr<const Luoghi> carica(const std::string& dati, const Terreno& terreno);
+
+    const std::vector<Luogo>& tutti() const { return luoghi_; }
+    const std::vector<Istanza>& istanze() const { return istanze_; }
+    const std::vector<Ostacolo>& ostacoli() const { return ostacoli_; }
+    const Ostacolo* urta(double x, double y, double z) const;              // l'ostacolo che contiene quel punto, o nessuno
+    double cima(double x, double y, double margine) const;                 // la cima più alta entro il margine da lì, −∞ se non ce n'è
+    static bool si_vede(const Luogo& l, double metri_per_pixel) {
+        return metri_per_pixel > 400.0 ? l.rango <= 1 : metri_per_pixel > 120.0 ? l.rango <= 2 : true;
+    }
+
+private:
+    std::vector<Luogo> luoghi_;
+    std::map<std::string, std::unique_ptr<Modello>> modelli_;
+    std::vector<Istanza> istanze_;
+    std::vector<Ostacolo> ostacoli_;
+};
+
+}  // namespace prizrak

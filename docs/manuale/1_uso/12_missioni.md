@@ -50,7 +50,7 @@ ore»; nel gioco, per ora, è quella vera.
   la rotta, i punti e il bersaglio (la croce); a matita blu le minacce: l'anello di 20 km dell'I-HAWK, il radar della
   Wasserkuppe. Il nemico è blu e noi rossi, come nelle carte sovietiche. Si apre sulla zona della missione; la **rotella**
   ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta
-  trovate le curve e la scala di adesso. La carta non esce dalla zona dei dati. Annotazioni e simboli NATO e sovietici non ci sono ancora.
+  trovate le curve e la scala di adesso. La carta non esce dalla zona dei dati. Sulla carta trovate anche città, aeroporti e centrali: a grafite i civili, in blu il nemico, in rosso i nostri. Annotazioni e simboli NATO e sovietici non ci sono ancora.
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
 ## 12.3.1 Cambiare il piano di volo

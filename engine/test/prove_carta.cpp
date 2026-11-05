@@ -1,5 +1,6 @@
 // La carta del teatro, il limite della zona e il quadrante del punto di rotta (nodo 14)
 
+#include <map>
 #include <cmath>
 #include <numbers>
 #include <string>
@@ -493,4 +494,91 @@ TEST_CASE("debriefing: il Relyef ascoltato si legge nella cronologia e nelle oss
     vola(false, o, e);
     CHECK_FALSE(e);
     CHECK_FALSE(ha_relyef(o));
+}
+
+TEST_CASE("luoghi: il catalogo sta nel teatro, ogni voce dice la fonte, e nel 1986 quelle centrali c'erano") {
+    VoloProva v(DATI);
+    const Luoghi& lg = v.luoghi();
+    const Terreno& ter = v.terreno();
+    int citta = 0, aeroporti = 0, centrali = 0;
+    std::map<std::string, int> nomi;
+    for (const Luogo& l : lg.tutti()) {
+        CAPTURE(l.nome);
+        CHECK(l.x > ter.ovest());
+        CHECK(l.x < ter.est());
+        CHECK(l.y > ter.sud());
+        CHECK(l.y < ter.nord());
+        CHECK_FALSE(l.fonte.empty());
+        CHECK((l.conf == "A" || l.conf == "M" || l.conf == "B"));
+        CHECK((l.fazione == "nato" || l.fazione == "patto" || l.fazione == "civile_rft" || l.fazione == "civile_rdt"));
+        CHECK(++nomi[std::to_string(static_cast<int>(l.tipo)) + l.nome] == 1);
+        citta += l.tipo == Luogo::Tipo::citta;
+        aeroporti += l.tipo == Luogo::Tipo::aeroporto;
+        centrali += l.tipo == Luogo::Tipo::centrale;
+        if (l.tipo == Luogo::Tipo::centrale) {
+            if (l.in_rete) CHECK(l.in_rete <= 1986);
+            if (l.chiusa) CHECK(l.chiusa >= 1986);
+        }
+        if (l.pista_m > 0.0) CHECK(l.pista_m <= 4000.0);
+    }
+    MESSAGE(citta, " città, ", aeroporti, " aeroporti, ", centrali, " centrali, ", lg.istanze().size(), " modelli, ", lg.ostacoli().size(), " ostacoli");
+    CHECK(citta >= 90);
+    CHECK(aeroporti >= 50);
+    CHECK(centrali >= 30);
+    // gli otto riquadri nuovi non sono vuoti: in ciascuno c'è almeno un luogo
+    int riquadri = 0;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j) {
+            const double x0 = ter.ovest() + i * (ter.est() - ter.ovest()) / 3.0, y0 = ter.sud() + j * (ter.nord() - ter.sud()) / 3.0;
+            bool c = false;
+            for (const Luogo& l : lg.tutti()) c = c || (l.x >= x0 && l.x < x0 + (ter.est() - ter.ovest()) / 3.0 && l.y >= y0 && l.y < y0 + (ter.nord() - ter.sud()) / 3.0);
+            riquadri += c;
+        }
+    CHECK(riquadri == 9);
+    // la scala decide che cosa si vede: a tutto il teatro solo il rango 1
+    Luogo l;
+    l.rango = 2;
+    CHECK_FALSE(Luoghi::si_vede(l, 833.0));
+    CHECK(Luoghi::si_vede(l, 200.0));
+}
+
+TEST_CASE("luoghi: contro la ciminiera di Staudinger ci si schianta, sopra si passa, e il Relyef la vede") {
+    const auto vola = [&](double sul_suolo, bool suolo) {
+        VoloProva v(DATI);
+        const Luogo* st = nullptr;
+        for (const Luogo& l : v.luoghi().tutti())
+            if (l.nome == "Staudinger") st = &l;
+        REQUIRE(st);
+        const double sx = st->x - 8000.0, sy = st->y;
+        v.aereo_prova().inizia(sx, sy, v.terreno().quota(sx, sy) + sul_suolo, 90.0, 236.0, 4650.0);
+        const auto premi = [&](int n) {
+            ComandiBanco c;
+            c.mfd_tasto = n;
+            v.passo(c, DT);
+        };
+        ComandiBanco m;
+        m.mfd_attivo = true;
+        v.passo(m, DT);
+        premi(4);
+        ComandiBanco q;
+        q.volo.quota = true;
+        v.passo(q, DT);
+        if (suolo) {
+            premi(VoloProva::SAU);
+            premi(VoloProva::SAU);
+        }
+        const auto& s = v.aereo().stato();
+        double su_punto = 0.0;
+        for (int i = 0; i < 60 * 50 && !v.schiantato() && s.x < st->x + 3000.0; ++i) {
+            v.passo({}, DT);
+            if (std::abs(s.x - st->x) < 100.0) su_punto = s.z - v.terreno().quota(s.x, s.y);
+        }
+        return std::pair{v.schiantato(), su_punto};
+    };
+    CHECK(vola(120.0, false).first);
+    CHECK_FALSE(vola(600.0, false).first);
+    const auto [schianto, altezza] = vola(200.0, true);
+    MESSAGE("col Relyef da 200 m sopra la ciminiera di 250 m: a ", altezza, " m sul suolo");
+    CHECK_FALSE(schianto);
+    CHECK(altezza > 250.0);
 }

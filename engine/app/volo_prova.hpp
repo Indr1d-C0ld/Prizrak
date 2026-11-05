@@ -24,6 +24,7 @@
 #include "grafica/palette.hpp"
 #include "grafica/resa_terreno.hpp"
 #include "difesa.hpp"
+#include "luoghi.hpp"
 #include "vista_carta.hpp"
 #include "nucleo/armi.hpp"
 #include "nucleo/brandeggio.hpp"
@@ -65,6 +66,7 @@ public:
     std::uint64_t passi() const override { return passi_; }
     std::uint64_t impronta() const override;
     const Terreno& terreno() const { return terreno_; }
+    const Luoghi& luoghi() const { return *luoghi_; }
     const Aereo& aereo() const { return aereo_; }
     bool schiantato() const { return schianto_; }
     const Torretta& torretta() const { return torretta_; }
@@ -370,6 +372,7 @@ private:
     std::unique_ptr<Modello> mod_prizrak_, mod_kab_, mod_mim_;   // data/modelli/, se ci sono
     std::shared_ptr<const Terreno> terreno_possesso_;
     const Terreno& terreno_;
+    std::shared_ptr<const Luoghi> luoghi_;
     std::unique_ptr<ResaTerreno> resa_;
     Illuminazione il_;
     std::array<double, 256> luminanza_{};

@@ -1,0 +1,95 @@
+"""I punti di riferimento del catalogo dei luoghi (tools/luoghi): torri, ciminiere, reattori, piste. Altezze dai dossier 19 §3.2 e §3.4 dove ci sono [M]; le forme e
+il resto delle misure sono STIMA da foto d'epoca, proporzioni a occhio."""
+from forme import Modello
+
+MATERIALI = {
+    "calcestruzzo": ("grigio chiaro", 10), "calcestruzzo_scuro": ("grigio chiaro", 7), "edificio": ("grigio chiaro", 8), "tetto": ("grigio scuro", 6),
+    "acciaio": ("grigio scuro", 9), "pista": ("grigio scuro", 9), "vetro": ("grigio-blu", 4), "bianco": ("crema", 13), "fascia": ("grigio scuro", 3),
+}
+F_STIMA = "forma e proporzioni STIMA da foto d'epoca [B]"
+
+
+def _modello(nome, categoria, fonti):
+    return Modello(nome, categoria, list(fonti), MATERIALI)
+
+
+def torre_iperbolica(altezza, fonte):
+    def f():
+        m = _modello(f"Torre iperbolica di {altezza} m", "struttura", [fonte, F_STIMA])
+        r_base, r_gola, r_cima = altezza * 0.40, altezza * 0.24, altezza * 0.27
+        quote = [(0.0, r_base), (0.25, r_base * 0.78), (0.55, r_gola * 1.08), (0.8, r_gola), (1.0, r_cima)]
+        for (z0, r0), (z1, r1) in zip(quote, quote[1:]):
+            m.cilindro((0, 0, z0 * altezza), (0, 0, z1 * altezza), r0, r1, "calcestruzzo", n=16)
+        return m
+    return f
+
+
+def torre_ventilata(altezza, fonte):
+    def f():
+        m = _modello(f"Torre a ventilazione forzata di {altezza} m", "struttura", [fonte, F_STIMA])
+        r = altezza * 0.42 if altezza > 60 else altezza * 0.6
+        m.cilindro((0, 0, 0), (0, 0, altezza), r, r * 0.92, "calcestruzzo_scuro", n=14)
+        return m
+    return f
+
+
+def ciminiera(altezza, fonte):
+    def f():
+        m = _modello(f"Ciminiera di {altezza} m", "struttura", [fonte, F_STIMA])
+        m.cilindro((0, 0, 0), (0, 0, altezza * 0.9), altezza * 0.045, altezza * 0.025, "calcestruzzo", n=10)
+        m.cilindro((0, 0, altezza * 0.9), (0, 0, altezza), altezza * 0.025, altezza * 0.025, "fascia", n=10)
+        return m
+    return f
+
+
+def reattore():
+    m = _modello("Edificio del reattore", "struttura", ["dossier 15 §10: cupola o sfera [M]", F_STIMA])
+    m.cilindro((0, 0, 0), (0, 0, 35), 30, 30, "edificio", n=16)
+    m.cilindro((0, 0, 35), (0, 0, 48), 30, 22, "bianco", n=16)
+    m.cilindro((0, 0, 48), (0, 0, 56), 22, 10, "bianco", n=16)
+    return m
+
+
+def sala_macchine():
+    m = _modello("Sala macchine", "struttura", [F_STIMA])
+    m.scatola(-60, 60, -20, 20, 0, 30, "edificio")
+    m.scatola(-60, 60, -20, 20, 30, 32, "tetto")
+    return m
+
+
+def pista_tratto():
+    m = _modello("Tratto di pista, 300 × 45 m", "struttura", ["larghezza 45 m: dossier 15 §3.1 [M]", "a tratti per seguire il terreno"])
+    m.scatola(-150, 150, -22.5, 22.5, 0, 1, "pista")
+    return m
+
+
+def torre_controllo():
+    m = _modello("Torre di controllo", "struttura", ["dossier 15 §3.5", F_STIMA])
+    m.scatola(-5, 5, -5, 5, 0, 18, "edificio")
+    m.scatola(-6, 6, -6, 6, 18, 22, "vetro")
+    return m
+
+
+def hangar():
+    m = _modello("Hangar", "struttura", [F_STIMA])
+    m.scatola(-30, 30, -20, 20, 0, 10, "edificio")
+    m.scatola(-30, 30, -20, 20, 10, 12, "tetto")
+    return m
+
+
+F_19 = "dossier 19 §3.4 [M]"
+MODELLI = {
+    "torre_iperbolica_143": torre_iperbolica(143, F_19),
+    "torre_iperbolica_128": torre_iperbolica(128, "dossier 19 §3.2 [M]"),
+    "torre_ventilata_80": torre_ventilata(80, F_19),
+    "torre_ventilata_49": torre_ventilata(49, F_19),
+    "torre_secca_180": torre_iperbolica(180, "THTR-300: altezza STIMA [B]"),
+    "ciminiera_250": ciminiera(250, "dossier 19 §3.2 [M]"),
+    "ciminiera_200": ciminiera(200, "dossier 15 §10: 150–300 m [M]; 200 m è una STIMA [B]"),
+    "ciminiera_100": ciminiera(100, "dossier 19 §3.4: 100–101 m a Biblis [M]"),
+    "reattore": reattore,
+    "sala_macchine": sala_macchine,
+    "pista_tratto": pista_tratto,
+    "torre_controllo": torre_controllo,
+    "hangar": hangar,
+}

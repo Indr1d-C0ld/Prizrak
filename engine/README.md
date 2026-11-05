@@ -177,6 +177,16 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Non c'è ancora:** camera libera, camere sui mezzi, segnalibri, statistiche, codice partita. Il volo interrotto chiudendo il programma non
   si salva. Le prove passano senza schermo: `--replay` col driver `dummy` gira e i tasti arrivano dagli eventi di SDL; la prima prova a mano è del 4/11/2026.
 
+### Il catalogo dei luoghi, primo lotto (nodo 18, 0.18.0)
+
+- **Catalogo** (`tools/luoghi/`, `data/luoghi/luoghi.toml`; `Luoghi`, `app/luoghi.*`): 100 città, 54 aeroporti, 34 centrali, con fazione, confidenza e fonte. 3 voci a confidenza A, 154 M, 31 B. Ogni aeroporto sta su un poligono CORINE 124 del 1990, salvo Nohra, che è B; le città stanno a meno di 2 km da un abitato CORINE; 5 centrali restano oltre 2,5 km da un'area industriale e sono da rivedere. Tutti e nove i riquadri hanno luoghi.
+- **Carte:** F3 e briefing, con nomi secondo la scala e senza sovrapposizioni (`NomiSullaCarta`). Su PIAN e CART non ancora.
+- **Nel mondo:** 505 modelli, fra torri, ciminiere, reattori, sale macchine, tratti di pista, torri di controllo e hangar (`tools/modelli/luoghi_modelli.py`). Altezze di Grafenrheinfeld, Biblis, Würgassen e Staudinger dal dossier 19; il resto delle piante è STIMA.
+- **Ostacoli:** 111, ciò che supera i 25 m. L'urto è uno schianto (`Luoghi::urta`), e il Relyef li vede (`Luoghi::cima`). **Misurato:** contro Staudinger a 120 m ci si schianta; col Relyef a 200 m si passa a 474 m sul suolo.
+- **Nelle impronte:** `impronta_dati` comprende `data/luoghi`, perché gli ostacoli decidono il volo.
+- **Pilota di prova:** impronta invariata, `94BFBC936D9BF817`, 25.479 passi: sulla sua rotta non c'è nulla da urtare. 172 prove. Disegno senza differenze misurabili, circa 43 ms a fotogramma contro 43, con la macchina carica.
+- **Non c'è ancora:** le popolazioni, le luci di notte, i pennacchi di vapore, il danno alle centrali e il loro ruolo di bersaglio, e le basi come bersagli con i loro elementi: sono i lotti dopo.
+
 ### Il teatro 3×3 (nodo 17, 0.17.0)
 
 - **Terreno** (`tools/terreno/`, `data/terreno/fulda/`): 4000 × 4078 celle, 360 × 367 km, stessi centro e cella. Il riquadro di partenza è identico al tag v0.16.0 (la verifica lo confronta cella per cella). `quote.ter` 33 MB e `suolo.ter` 16 MB, in git. Quote da −29 m (miniere a cielo aperto, che nel GLO-90 sono quelle del 2011–2015) a 1138 m (Brocken).

@@ -101,6 +101,8 @@ Misurati: 972 voli di 1000 s (100 s in rotta), sui tre punti più ripidi provati
 | Punta sopra le creste | 526 m | 474 m | 747 m | 1038 m |
 | Carico fra | 0,35 e 2,2 g | 0 e 2,75 g | −0,05 e 2,45 g | −0,23 e 2,77 g |
 
+**Torri e ciminiere.** Le centrali hanno le loro torri nel mondo, e ci si sbatte contro: la ciminiera di Staudinger è alta 250 m, e a 120 m sul suolo la si prende. Il Relyef le vede: seguendo il suolo ci passa sopra, misurato a 474 m sul suolo con 200 impostati. Senza SUO il SAU non le guarda. Le piste degli aeroporti maggiori sono disegnate a tratti che seguono il terreno.
+
 **Gli alberi ci sono già.** Le quote del terreno vengono dal Copernicus GLO-90, che è un modello di **superficie**: comprende le chiome e gli edifici (dossier 08 §1.1). Il SAU, il radioaltimetro e lo schianto vedono tutti la cima del bosco, mediata su celle da 90 m. Un albero o un traliccio singolo non c'è.
 
 **La turbolenza.** Viene dal vento a 6 m della missione (`[meteo] vento_m_s`, 4 m/s in «Porta aperta», cioè appena percettibile; provate a cambiarlo nel file: 7,7 leggera, 15 moderata, 23 forte). Il modello è quello di Dryden della MIL-F-8785C (dossier 09 §1.6), con raffiche lineari e deterministiche. Sopra i 600 m la tabella della norma non è nel dossier: l'intensità resta quella dei 300 m, stima. Il vento medio non sposta ancora l'aereo, e la bomba non sente la raffica.

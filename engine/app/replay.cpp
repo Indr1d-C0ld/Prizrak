@@ -338,7 +338,7 @@ RegistroComandi RegistroComandi::carica(const std::string& percorso) {
 
 std::uint64_t impronta_dati(const std::string& cartella_dati) {
     namespace fs = std::filesystem;
-    static const char* CARTELLE[] = {"aerei", "armi", "danni", "missioni", "modelli", "radar", "scenari", "sensori", "siti", "terreno"};
+    static const char* CARTELLE[] = {"aerei", "armi", "danni", "missioni", "modelli", "radar", "scenari", "sensori", "siti", "terreno", "luoghi"};
     std::uint64_t h = 14695981039346656037ull;
     const auto mescola = [&h](const char* p, std::size_t n) {
         for (std::size_t i = 0; i < n; ++i) h = (h ^ static_cast<unsigned char>(p[i])) * 1099511628211ull;

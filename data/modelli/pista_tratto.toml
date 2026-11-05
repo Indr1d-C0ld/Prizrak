@@ -1,0 +1,35 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 6 facce, 8 vertici
+nome = "Tratto di pista, 300 × 45 m"
+categoria = "struttura"
+fonti = [
+    "larghezza 45 m: dossier 15 §3.1 [M]",
+    "a tratti per seguire il terreno",
+]
+dimensioni_m = [300.0, 45.0, 1.0]
+
+[materiali]
+pista = ["grigio scuro", 9]
+
+[geometria]
+vertici = [
+    [-150.0, 22.5, 0.0],
+    [-150.0, -22.5, 0.0],
+    [-150.0, -22.5, 1.0],
+    [-150.0, 22.5, 1.0],
+    [150.0, -22.5, 0.0],
+    [150.0, -22.5, 1.0],
+    [150.0, 22.5, 0.0],
+    [150.0, 22.5, 1.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [6, 4, 1, 0],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+]
+materiali_facce = [
+    "pista", "pista", "pista", "pista", "pista", "pista",
+]

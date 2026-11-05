@@ -1,0 +1,46 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 12 facce, 12 vertici
+nome = "Sala macchine"
+categoria = "struttura"
+fonti = [
+    "forma e proporzioni STIMA da foto d'epoca [B]",
+]
+dimensioni_m = [120.0, 40.0, 32.0]
+
+[materiali]
+edificio = ["grigio chiaro", 8]
+tetto = ["grigio scuro", 6]
+
+[geometria]
+vertici = [
+    [-60.0, 20.0, 0.0],
+    [-60.0, -20.0, 0.0],
+    [-60.0, -20.0, 30.0],
+    [-60.0, 20.0, 30.0],
+    [60.0, -20.0, 0.0],
+    [60.0, -20.0, 30.0],
+    [60.0, 20.0, 0.0],
+    [60.0, 20.0, 30.0],
+    [-60.0, 20.0, 32.0],
+    [-60.0, -20.0, 32.0],
+    [60.0, -20.0, 32.0],
+    [60.0, 20.0, 32.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 3, 2, 9],
+    [9, 2, 5, 10],
+    [5, 2, 3, 7],
+    [8, 9, 10, 11],
+    [7, 3, 8, 11],
+    [10, 5, 7, 11],
+]
+materiali_facce = [
+    "edificio", "edificio", "edificio", "edificio", "edificio", "edificio", "tetto", "tetto",
+    "tetto", "tetto", "tetto", "tetto",
+]

@@ -31,17 +31,18 @@ constexpr InquadraturaEsterna INQUADRATURE[] = {{"INSEGUIMENTO", -38.0, 0.0, 9.0
 struct TeatroCaricato {
     std::shared_ptr<const Terreno> terreno;
     std::shared_ptr<const ResaTerreno::Precalcolo> resa;
+    std::shared_ptr<const Luoghi> luoghi;
 };
 TeatroCaricato& teatro(const std::string& d) {
     static std::map<std::string, TeatroCaricato> caricati;
     TeatroCaricato& c = caricati[d];
     if (!c.terreno) {
         const std::string fulda = d + "/terreno/fulda";
-        if (std::filesystem::exists(fulda + "/quote.ter") && std::filesystem::exists(fulda + "/suolo.ter"))
-            c.terreno = std::make_shared<const Terreno>(Terreno::carica(fulda));
-        else
-            c.terreno = std::make_shared<const Terreno>(Terreno::procedurale());
-        c.resa = ResaTerreno::precalcola(*c.terreno);
+        const bool veri = std::filesystem::exists(fulda + "/quote.ter") && std::filesystem::exists(fulda + "/suolo.ter");
+        auto terreno = std::make_shared<const Terreno>(veri ? Terreno::carica(fulda) : Terreno::procedurale());
+        c.luoghi = Luoghi::carica(d, *terreno);   // se lancia, non resta un teatro a metà
+        c.resa = ResaTerreno::precalcola(*terreno);
+        c.terreno = std::move(terreno);
     }
     return c;
 }
@@ -59,6 +60,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
       cockpit_(d),
       terreno_possesso_(teatro(d).terreno),
       terreno_(*terreno_possesso_),
+      luoghi_(teatro(d).luoghi),
       aereo_(DatiAereo::carica(d + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(d + "/aerei/prizrak/comandi_volo.toml")),
       brandeggio_(r) {
     resa_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_, teatro(d).resa);
@@ -501,7 +503,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.volo.quota) aereo_.sau(aereo_.modo_sau() == ModoSau::quota ? ModoSau::spento : ModoSau::quota);
     aereo_.passo(volo_, dt);
     const auto& s = aereo_.stato();
-    if (s.z < terreno_.quota(s.x, s.y) + 1.0) {
+    if (s.z < terreno_.quota(s.x, s.y) + 1.0 || luoghi_->urta(s.x, s.y, s.z)) {
         schianto_ = true;
         effetti_.esplosione(s.x, s.y, terreno_.quota(s.x, s.y), 20.0, true);
     }
@@ -658,6 +660,7 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
 void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     resa_->disegna(t, cam, il_);
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
+    resa_->disegna_istanze(t, cam, luoghi_->istanze(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
 }
 
@@ -988,6 +991,16 @@ void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& 
     y += 11;
     for (int k = 0; k < 8; k += 3) t.linea(x + k, y + 3, x + k + 1, y + 3, inchiostro);
     b7_.disegna(t, x + 12, y, "PERCORSO DEL SAU, ROMBO SUL PUNTO", inchiostro);
+    y += 11;
+    t.cornice(x + 2, y + 2, 3, 3, inchiostro);
+    b7_.disegna(t, x + 12, y, "CITTÀ, COI NOMI SECONDO LA SCALA", inchiostro);
+    y += 11;
+    t.linea(x, y + 5, x + 7, y + 1, inchiostro);
+    b7_.disegna(t, x + 12, y, "AEROPORTO, IN ROSSO SE DEL PATTO", inchiostro);
+    y += 11;
+    t.linea_verticale(x + 3, y, y + 6, inchiostro);
+    t.linea_orizzontale(x + 1, x + 5, y + 6, inchiostro);
+    b7_.disegna(t, x + 12, y, "CENTRALE, IN ROSSO SE DEL PATTO", inchiostro);
     // il registro, dal basso: gli ultimi messaggi
     const std::size_t da = registro_.size() > 12 ? registro_.size() - 12 : 0;
     b7_.disegna(t, x, m.y + m.h - 14 - static_cast<int>(registro_.size() - da) * 11, "REGISTRO", timbro);
@@ -1024,6 +1037,26 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         b7_.disegna(t, px + 6, py - 3, rotta_[i].nome, timbro);
     }
     disegna_tracciato_sau(t, schermo, inchiostro);
+    // i luoghi del catalogo: un quadrato la città, una pista l'aeroporto, una ciminiera la centrale; i nomi secondo la scala
+    NomiSullaCarta nomi;
+    for (const Luogo& l : luoghi_->tutti()) {
+        if (!Luoghi::si_vede(l, SCALA)) continue;
+        int px, py;
+        schermo(l.x, l.y, px, py);
+        if (!carta_.contiene(px, py)) continue;
+        const auto colore = l.fazione == "patto" ? timbro : inchiostro;
+        if (l.tipo == Luogo::Tipo::citta) t.cornice(px - 1, py - 1, 3, 3, inchiostro);
+        else if (l.tipo == Luogo::Tipo::aeroporto) {
+            const double pr = (l.pista_m > 0.0 ? l.pista_prua : 90.0) * G;
+            const int dx = static_cast<int>(std::lround(std::sin(pr) * 5.0)), dy = static_cast<int>(std::lround(std::cos(pr) * 5.0));
+            t.linea(px - dx, py + dy, px + dx, py - dy, colore);
+            t.linea(px - dy / 2, py - dx / 2, px + dy / 2, py + dx / 2, colore);
+        } else {
+            t.linea_verticale(px, py - 6, py, colore);
+            t.linea_orizzontale(px - 2, px + 2, py, colore);
+        }
+        if (nomi.libero(px + 5, py - 3, b7_.misura(l.nome), 9)) b7_.disegna(t, px + 5, py - 3, l.nome, colore);
+    }
     if (difesa_) {
         const auto& s = aereo_.stato();
         const auto avanti = aereo_.verso_mondo({1, 0, 0}), destra = aereo_.verso_mondo({0, 1, 0}), giu = aereo_.verso_mondo({0, 0, 1});
@@ -1365,6 +1398,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     if (difesa_)
         for (const auto& mi : difesa_->missili()) arma_in_volo(mi.o, mod_mim_.get());
     resa_->disegna_istanze(t, cam, ist, static_cast<double>(passi_) / 60.0);
+    resa_->disegna_istanze(t, cam, luoghi_->istanze(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_particelle(t, cam, effetti_.particelle());
     // didascalia e dati essenziali
     const auto ch = static_cast<std::uint8_t>(blocco::HUD + 6), om = static_cast<std::uint8_t>(blocco::HUD);

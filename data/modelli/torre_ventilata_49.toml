@@ -1,0 +1,66 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 16 facce, 28 vertici
+nome = "Torre a ventilazione forzata di 49 m"
+categoria = "struttura"
+fonti = [
+    "dossier 19 §3.4 [M]",
+    "forma e proporzioni STIMA da foto d'epoca [B]",
+]
+dimensioni_m = [57.326, 58.8, 49.0]
+
+[materiali]
+calcestruzzo_scuro = ["grigio chiaro", 7]
+
+[geometria]
+vertici = [
+    [-28.663, 6.542, 0.0],
+    [-28.663, -6.542, 0.0],
+    [-26.37, -6.019, 49.0],
+    [-26.37, 6.019, 49.0],
+    [28.663, 6.542, 0.0],
+    [28.663, -6.542, 0.0],
+    [22.986, -18.331, 0.0],
+    [12.756, -26.488, 0.0],
+    [0.0, -29.4, 0.0],
+    [-12.756, -26.488, 0.0],
+    [-22.986, -18.331, 0.0],
+    [-22.986, 18.331, 0.0],
+    [-12.756, 26.488, 0.0],
+    [0.0, 29.4, 0.0],
+    [12.756, 26.488, 0.0],
+    [22.986, 18.331, 0.0],
+    [-21.147, -16.864, 49.0],
+    [-21.147, 16.864, 49.0],
+    [21.147, 16.864, 49.0],
+    [11.736, 24.369, 49.0],
+    [0.0, 27.048, 49.0],
+    [-11.736, 24.369, 49.0],
+    [-11.736, -24.369, 49.0],
+    [0.0, -27.048, 49.0],
+    [11.736, -24.369, 49.0],
+    [21.147, -16.864, 49.0],
+    [26.37, -6.019, 49.0],
+    [26.37, 6.019, 49.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [4, 5, 6, 7, 8, 9, 10, 1, 0, 11, 12, 13, 14, 15],
+    [16, 2, 1, 10],
+    [11, 0, 3, 17],
+    [18, 19, 20, 21, 17, 3, 2, 16, 22, 23, 24, 25, 26, 27],
+    [22, 16, 10, 9],
+    [12, 11, 17, 21],
+    [9, 8, 23, 22],
+    [21, 20, 13, 12],
+    [24, 23, 8, 7],
+    [14, 13, 20, 19],
+    [7, 6, 25, 24],
+    [19, 18, 15, 14],
+    [6, 5, 26, 25],
+    [18, 27, 4, 15],
+    [27, 26, 5, 4],
+]
+materiali_facce = [
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro",
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro",
+]

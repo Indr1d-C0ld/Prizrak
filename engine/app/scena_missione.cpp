@@ -443,6 +443,26 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
         carta(0, gy, px, py);
         for (int x = r.x; x < r.x + r.w; x += 2) t.pixel(x, py, tinta::S_GRIGIO);
     }
+    // i luoghi del catalogo, a grafite; gli aeroporti e le centrali del nemico in blu, i nostri in rosso (convenzione sovietica)
+    NomiSullaCarta nomi;
+    for (const Luogo& l : volo_->luoghi().tutti()) {
+        if (!Luoghi::si_vede(l, scala)) continue;
+        int px, py;
+        carta(l.x, l.y, px, py);
+        if (!v.contiene(px, py)) continue;
+        const auto colore = static_cast<std::uint8_t>(l.tipo == Luogo::Tipo::citta ? tinta::GRAFITE : l.fazione == "nato" ? tinta::MATITA_BLU : l.fazione == "patto" ? tinta::MATITA_ROSSA : tinta::GRAFITE);
+        if (l.tipo == Luogo::Tipo::citta) t.cornice(px - 1, py - 1, 3, 3, colore);
+        else if (l.tipo == Luogo::Tipo::aeroporto) {
+            const double pr = (l.pista_m > 0.0 ? l.pista_prua : 90.0) * G;
+            const int dx = static_cast<int>(std::lround(std::sin(pr) * 5.0)), dy = static_cast<int>(std::lround(std::cos(pr) * 5.0));
+            t.linea(px - dx, py + dy, px + dx, py - dy, colore);
+            t.linea(px - dy / 2, py - dx / 2, px + dy / 2, py + dx / 2, colore);
+        } else {
+            t.linea_verticale(px, py - 6, py, colore);
+            t.linea_orizzontale(px - 2, px + 2, py, colore);
+        }
+        if (nomi.libero(px + 5, py - 3, b7_.misura(l.nome), 9)) b7_.disegna(t, px + 5, py - 3, l.nome, colore);
+    }
     // minacce a matita blu (convenzione sovietica: il nemico in blu): anelli della portata dei radar di tiro e simboli
     if (const DifesaAerea* d = volo_->difesa()) {
         bool hawk = false;

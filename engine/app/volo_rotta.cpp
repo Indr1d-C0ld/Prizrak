@@ -502,7 +502,8 @@ void VoloProva::aggiorna_suolo(const ComandiBanco& c, double dt) {
     for (double d = SUOLO_PASSO_M; d <= avanti; d += SUOLO_PASSO_M) {
         x += std::sin(rotta) * SUOLO_PASSO_M, y += std::cos(rotta) * SUOLO_PASSO_M;
         rotta += curva * SUOLO_PASSO_M;
-        gamma = std::max(gamma, std::atan2(terreno_.quota(x, y) + suolo_h_ - s.z, d));
+        // il Relyef vede anche ciò che sporge: torri e ciminiere
+        gamma = std::max(gamma, std::atan2(std::max(terreno_.quota(x, y), luoghi_->cima(x, y, 200.0)) + suolo_h_ - s.z, d));
     }
     suolo_gamma_ = std::min(gamma, SUOLO_SALITA_MAX);
     const double suolo = s.z - terreno_.quota(s.x, s.y);
