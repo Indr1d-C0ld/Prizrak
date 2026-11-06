@@ -1253,3 +1253,30 @@ TEST_CASE("sportello del cannone: si apre solo su APERTO, in poco tempo, e di fr
     Tela t;
     v.disegna(t, 1.0, {});
 }
+
+TEST_CASE("modelli delle armi: tutto il lotto si carica, ed entra nelle baie") {
+    struct Voce {
+        const char* nome;
+        bool laterale;
+    };
+    static constexpr Voce VOCI[] = {
+        {"ofab100_120", false}, {"fab250_m54", false}, {"fab250_m62", false}, {"ofab250_270", false}, {"fab250ts", false}, {"fab500_m54", false}, {"fab500_m62", false}, {"fab500ts", false},
+        {"rbk250", false}, {"rbk500", false}, {"rbk500_corta", false}, {"serbatoio_baia", false}, {"fab100", false}, {"fab1500_m54", false}, {"fab500sh", false}, {"ofab250sh", false},
+        {"betab500", false}, {"betab500shp", false}, {"zab500sh", false}, {"zab500v", false}, {"fzab500", false}, {"zb500", false}, {"odab500p", false}, {"kab500kr", false},
+        {"kab1500l", false}, {"kab1500tk", false}, {"kh25ml", false}, {"kh25mr", false}, {"kh25mp", false}, {"kh27ps", false}, {"kh23m", false}, {"kh29l", false},
+        {"kh29t", false}, {"kh58", false}, {"r27r", false}, {"r27t", false}, {"r24r", false}, {"r24t", false}, {"r60m", true}, {"r73", true}, {"r13m", true},
+    };
+    for (const Voce& v : VOCI) {
+        CAPTURE(v.nome);
+        const Modello m = Modello::carica(DATI + "/modelli/" + v.nome + ".toml");
+        CHECK(m.categoria == "arma");
+        float lim[3][2] = {{1e9f, -1e9f}, {1e9f, -1e9f}, {1e9f, -1e9f}};
+        for (std::size_t i = 0; i < m.vertici.size(); ++i) {
+            lim[i % 3][0] = std::min(lim[i % 3][0], m.vertici[i]);
+            lim[i % 3][1] = std::max(lim[i % 3][1], m.vertici[i]);
+        }
+        CHECK(lim[0][1] - lim[0][0] <= (v.laterale ? 3.1f : 5.0f));
+        CHECK(lim[1][1] - lim[1][0] <= (v.laterale ? 0.6f : 1.6f));
+        CHECK(lim[2][1] - lim[2][0] <= (v.laterale ? 0.6f : 0.95f));
+    }
+}

@@ -1,16 +1,19 @@
-"""Il primo lotto delle armi del catalogo (dossier 21 §5): bombe a caduta libera e cassette, più il serbatoio di baia.
+"""Le armi del lotto del catalogo (dossier 21 §10.1), più il serbatoio di baia: bombe, cassette, bombe guidate e missili.
 
 Lunghezza e diametro vengono dal dossier 21. Le forme sono proporzioni STIMA [B]: non ho disegni quotati, e la famiglia M-54 e
 M-62 si riconosce dal profilo, non da misure di ogni parte. Sono raffigurazioni: nessuna di queste armi diventa usabile perché
-ha un modello. FAB-100 e FAB-1500 M-54 aspettano le misure. L'asse è a z = 0, come la KAB-500L.
+ha un modello. Mancano ZAB-250-200, SAB-250-200, FOTAB e AGITAB, di cui non ho le misure, e i blocchi BKF. L'asse è a z = 0, come la KAB-500L.
 """
 import math
 
 from forme import Modello
 
 MATERIALI = {"bomba": ["verde", 10], "cassetta": ["grigio chiaro", 7], "ogiva": ["grigio scuro", 3], "serbatoio": ["grigio chiaro", 9],
-             "attacco": ["grigio scuro", 2]}
+             "attacco": ["grigio scuro", 2],
+             "finestra": ["grigio-blu", 1], "missile": ["grigio chiaro", 11]}
 F_MISURE = "dossier 21 §5.1 e §5.6: lunghezza e diametro [M]"
+F_MISURE_ARMI = "dossier 03 §2 e §4, dossier 21 §2 e §3: lunghezza, diametro e apertura [M]"
+F_RAFFRONTO = "misure: dossier 21 §5.1 e §5.2. FAB-100 da due fonti [M]; FAB-1500 in conflitto [B]; le frenate da una tabella di Wikipedia che ha colonne sfalsate altrove [B]"
 F_FORMA = "forma: profilo della famiglia, impennaggi e attacchi in proporzione: STIMA [B]; vernice STIMA [B]"
 
 # Le baie principali: un modello che non ci sta non si costruisce (dossier 03 §8.2)
@@ -109,6 +112,66 @@ def serbatoio_baia():
     return m
 
 
+def frenata(nome, L, d, altre=(), passo=0.25, mat="bomba"):
+    """Le bombe frenate per bassa quota: corpo tondo, e dietro il contenitore del paracadute, con alette corte. Il paracadute aperto non c'è."""
+    m = _crea(nome, altre, L, d, [(0.0, 0.0), (0.02, 0.42), (0.08, 0.84), (0.16, 1.0), (0.66, 1.0), (0.74, 0.74), (1.0, 0.70)], mat, passo=passo)
+    r = d / 2
+    _alette(m, -L / 2 + 0.22 * L, -L / 2 + 0.01, 0.1 * d, r * 0.6, r * 1.08, 0.012, mat)
+    return m
+
+
+def betab(nome, L, d, razzo=False, altre=()):
+    """Le antipista: lunghe e strette, muso massiccio a punta. Con razzo: coda cilindrica con motore e paracadute."""
+    prof = [(0.0, 0.0), (0.05, 0.42), (0.14, 0.82), (0.24, 1.0), (0.8, 1.0), (1.0, 0.74)] if not razzo else [(0.0, 0.0), (0.04, 0.42), (0.12, 0.84), (0.2, 1.0), (0.95, 1.0), (1.0, 0.82)]
+    m = _crea(nome, altre, L, d, prof, "bomba", muso="ogiva", passo=0.5)
+    r = d / 2
+    _alette(m, -L / 2 + 0.14 * L, -L / 2 + 0.01, 0.08 * d, r * 0.7, r * 1.3, 0.012, "bomba")
+    return m
+
+
+def serbatoio_fuoco(nome, L, d, altre=()):
+    """I serbatoi incendiari ZB-500: un fuso a lamiera sottile, senza impennaggi e senza carica (dossier 21 §5.4)."""
+    return _crea(nome, altre, L, d, [(0.0, 0.0), (0.03, 0.42), (0.12, 0.82), (0.28, 1.0), (0.66, 1.0), (0.86, 0.72), (1.0, 0.2)], "cassetta", passo=0.5)
+
+
+def odab(nome, L, d, altre=()):
+    """La combustibile-aria: un cilindro corto e largo per il suo diametro, muso piatto con la sonda, stabilizzatore corto."""
+    m = _crea(nome, altre, L, d, [(0.0, 0.08), (0.03, 0.08), (0.04, 0.72), (0.09, 1.0), (0.78, 1.0), (1.0, 0.7)], "bomba", passo=0.5)
+    r = d / 2
+    _alette(m, -L / 2 + 0.18 * L, -L / 2 + 0.01, 0.06 * d, r * 0.68, r * 1.02, 0.012, "bomba")
+    return m
+
+
+def guidata(nome, L, d, apertura, testa, altre=(), altezza=None):
+    """Le bombe guidate: testa col cercatore, corpo, quattro alette dietro la testa e quattro impennaggi. Testa «laser» a collare, «tv» a cupola larga."""
+    r = d / 2
+    m = Modello(nome, "arma", [F_MISURE_ARMI, *altre, F_FORMA], MATERIALI)
+    rt = r * (0.62 if testa == "laser" else 0.82)
+    m.cilindro((L / 2, 0, 0), (L / 2 - 0.12 * L, 0, 0), rt * 0.85, rt, lambda n, c: "finestra" if n[0] > 0.9 else "bomba", n=8)
+    m.fuso(_profilo(L, r, [(0.1, 0.72), (0.2, 1.0), (0.82, 1.0), (1.0, 0.66)]), ((0, 0, 0), (1, 0, 0)), "bomba", n=10)
+    _alette(m, L / 2 - 0.14 * L, L / 2 - 0.22 * L, 0.03 * L, r * 0.5, r * 1.35, 0.016, "bomba")
+    _alette(m, -L / 2 + 0.2 * L, -L / 2 + 0.01, 0.09 * L, r * 0.6, apertura / 2, 0.016, "bomba")
+    _attacchi(m, 0.5, r)
+    return m
+
+
+def missile(nome, L, d, ala, timone=None, testa="ogiva", altre=(), fase=45.0):
+    """I missili: corpo cilindrico, ali e timoni a X. ala e timone: (apertura, inizio e fine dalla punta in frazioni di L, corda alla punta). Testa «ogiva», «vetro» o «radome»."""
+    r = d / 2
+    m = Modello(nome, "arma", [F_MISURE_ARMI, *altre, F_FORMA], MATERIALI)
+    prof = {"ogiva": [(0.0, 0.0), (0.03, 0.42), (0.08, 0.82), (0.14, 1.0)],
+            "vetro": [(0.0, 0.42), (0.008, 0.72), (0.03, 0.96), (0.05, 1.0)],
+            "radome": [(0.0, 0.0), (0.05, 0.5), (0.11, 0.86), (0.17, 1.0)]}[testa] + [(0.97, 1.0), (1.0, 0.82)]
+    lim = L / 2 - L * (0.04 if testa == "vetro" else 0.1)
+    m.fuso(_profilo(L, r, prof), ((0, 0, 0), (1, 0, 0)), lambda nn, c: ("finestra" if testa == "vetro" and c[0] > lim else "ogiva" if testa == "radome" and c[0] > lim else "missile"), n=8)
+    for sup in (ala, timone):
+        if sup:
+            ap, f0, f1, cp = sup
+            _alette(m, L / 2 - f0 * L, L / 2 - f1 * L, cp * L, r * 0.72, ap / 2, 0.012, "missile", fase)
+    _attacchi(m, 0.25, r)
+    return m
+
+
 MODELLI = {
     "ofab100_120": lambda: m54("OFAB-100-120", 1.30, 0.273, ["dossier 21 §5.1: 133 kg, 42 kg di esplosivo [M]"]),
     "fab250_m54": lambda: m54("FAB-250 M-54", 1.795, 0.325, ["dossier 21 §5.1: 268 kg, 97 kg di esplosivo [M]"]),
@@ -122,7 +185,38 @@ MODELLI = {
     "rbk500": lambda: rbk("RBK-500", 2.50, 0.45, ["dossier 21 §5.6: misure della RBK-500 AO-2,5RT(M) [M]; per ShOAB-0,5 e ZAB-2,5SM mancano e il guscio è una STIMA"], passo=0.5),
     "rbk500_corta": lambda: rbk("RBK-500 PTAB-1M", 1.954, 0.45, ["dossier 21 §5.6: 427 kg, 268 PTAB-1M [M]"], passo=0.5),
     "serbatoio_baia": serbatoio_baia,
+    "fab100": lambda: m54("FAB-100", 0.964, 0.267, [F_RAFFRONTO, "dossier 21 §5.1: circa 100 kg [M]"]),
+    "fab1500_m54": lambda: m54("FAB-1500 M-54", 2.765, 0.63, [F_RAFFRONTO, "dossier 21 §5.1: 1550 kg, 675,6 kg di esplosivo [M]"], passo=0.5),
+    "fab500sh": lambda: frenata("FAB-500ShN", 2.19, 0.45, [F_RAFFRONTO, "dossier 21 §5.2: 513 kg [M]; FAB-500Sh e ShL senza misure proprie usano questo guscio: STIMA"], passo=0.5),
+    "ofab250sh": lambda: frenata("OFAB-250ShN", 1.966, 0.325, [F_RAFFRONTO, "dossier 21 §5.2: 275 kg [M]; la ShL senza misure proprie usa questo guscio: STIMA"]),
+    "betab500": lambda: betab("BetAB-500", 2.20, 0.35, altre=["dossier 03 §3.4: 350 × 2200 mm [A]"]),
+    "betab500shp": lambda: betab("BetAB-500ShP", 2.509, 0.325, razzo=True, altre=["dossier 03 §3.4: 325 × 2500–2509 mm [A]; coda con paracadute e razzo"]),
+    "zab500sh": lambda: frenata("ZAB-500Sh", 1.954, 0.45, ["dossier 21 §5.4: 1500 o 1954 × 450 mm [M]: si usa la più lunga"], passo=0.5, mat="cassetta"),
+    "zab500v": lambda: m62("ZAB-500V", 2.49, 0.40, ["dossier 21 §5.4: 378 kg [M]"], passo=0.5),
+    "fzab500": lambda: m54("FZAB-500", 1.54, 0.45, ["dossier 21 §5.4: 478 kg [M]"], passo=0.5),
+    "zb500": lambda: serbatoio_fuoco("ZB-500", 2.503, 0.50, ["dossier 21 §5.4: lungo 2503 mm per Sh e ShM, 2500 per GD [M]; il diametro manca: 0,5 m è una STIMA [B]"]),
+    "odab500p": lambda: odab("ODAB-500P", 2.28, 0.50, ["dossier 03 §3.6: 2,28 m × 500 mm [M]"]),
+    "kab500kr": lambda: guidata("KAB-500Kr", 3.05, 0.40, 0.75, "tv", ["dossier 03 §2.8: apertura non trovata, si usa quella della KAB-500L: STIMA"]),
+    "kab1500l": lambda: guidata("KAB-1500L", 4.60, 0.58, 1.30, "laser", ["dossier 03 §2.9: 4600 × 580 × 1300 mm [M]"]),
+    "kab1500tk": lambda: guidata("KAB-1500TK", 4.50, 0.58, 1.30, "tv", ["dossier 03 §2.9: 4500 × 580 × 1300 mm [M]"]),
+    "kh25ml": lambda: missile("Kh-25ML", 3.75, 0.275, (0.82, 0.62, 0.86, 0.1), (0.5, 0.06, 0.14, 0.03), "vetro", ["dossier 03 §2.1 [A]"]),
+    "kh25mr": lambda: missile("Kh-25MR", 3.83, 0.275, (0.82, 0.62, 0.86, 0.1), (0.5, 0.06, 0.14, 0.03), "ogiva", ["dossier 21 §3 [M]; radiocomando: apertura come la ML, STIMA"]),
+    "kh25mp": lambda: missile("Kh-25MP", 4.29, 0.276, (0.82, 0.64, 0.87, 0.09), (0.5, 0.08, 0.15, 0.03), "radome", ["dossier 03 §2.2: 4294 mm con PRGS-2VP [A]"]),
+    "kh27ps": lambda: missile("Kh-27PS", 4.36, 0.28, (0.82, 0.64, 0.87, 0.09), (0.5, 0.08, 0.15, 0.03), "radome", ["dossier 21 §3 [M]; diametro e apertura come la Kh-25MP: STIMA"]),
+    "kh23m": lambda: missile("Kh-23M", 3.59, 0.275, (0.785, 0.64, 0.92, 0.1), (0.5, 0.05, 0.15, 0.03), "ogiva", ["dossier 21 §3 [M]; diametro e apertura: STIMA [B]"]),
+    "kh29l": lambda: missile("Kh-29L", 3.90, 0.38, (1.10, 0.68, 0.92, 0.09), (0.75, 0.08, 0.2, 0.04), "vetro", ["dossier 03 §2.4: 3875–3900 / 380 / 1100 mm, timoni 750 [A]"]),
+    "kh29t": lambda: missile("Kh-29T", 3.875, 0.38, (1.10, 0.68, 0.92, 0.09), (0.75, 0.1, 0.22, 0.04), "vetro", ["dossier 03 §2.4: 3875 / 380 / 1100 mm [A]; testa TV"]),
+    "kh58": lambda: missile("Kh-58", 4.80, 0.38, (1.17, 0.5, 0.82, 0.1), (0.9, 0.86, 0.99, 0.04), "radome", ["dossier 03 §2.5: 4,8 m / 380 mm / 1,17 m [A]; timoni: STIMA"]),
+    "r60m": lambda: missile("R-60M", 2.138, 0.12, (0.39, 0.8, 0.99, 0.06), (0.2, 0.09, 0.13, 0.02), "vetro", ["dossier 03 §4.1: 2138 / 120 / 390 mm [A]"]),
+    "r73": lambda: missile("R-73", 2.90, 0.17, (0.51, 0.82, 0.99, 0.06), (0.38, 0.1, 0.17, 0.03), "vetro", ["dossier 03 §4.2: 2,9 m / 165–170 mm / 510 mm, timoni 380 [A]"]),
+    "r13m": lambda: missile("R-13M", 2.84, 0.127, (0.53, 0.82, 0.99, 0.06), (0.3, 0.1, 0.16, 0.03), "vetro", ["dossier 21 §2 [M]; diametro: STIMA [B]"]),
+    "r27r": lambda: missile("R-27R", 4.08, 0.23, (0.77, 0.26, 0.42, 0.06), (0.972, 0.86, 0.99, 0.05), "radome", ["dossier 03 §4.3: 4,08 m, 230 mm, ali 770, timoni 972 [M]"]),
+    "r27t": lambda: missile("R-27T", 3.80, 0.23, (0.77, 0.26, 0.42, 0.06), (0.972, 0.86, 0.99, 0.05), "vetro", ["dossier 03 §4.3: 3,80 m, 230 mm, ali 770, timoni 972 [M]"]),
+    "r24r": lambda: missile("R-24R", 4.49, 0.223, (1.0, 0.55, 0.8, 0.07), (0.65, 0.88, 0.99, 0.04), "radome", ["dossier 21 §2: 4,49 × 1,0 m [M]; diametro e timoni: STIMA"]),
+    "r24t": lambda: missile("R-24T", 4.19, 0.223, (1.0, 0.55, 0.8, 0.07), (0.65, 0.88, 0.99, 0.04), "vetro", ["dossier 21 §2: 4,19 × 1,0 m [M]; diametro e timoni: STIMA"]),
 }
+LATERALI = {"r60m", "r73", "r13m"}   # stanno anche in una baia laterale
+LATERALE = (3.1, 0.6, 0.6)
 
 
 def ingombro(m):
@@ -135,3 +229,5 @@ for _nome, _f in MODELLI.items():
     _d = ingombro(_f())
     if any(_d[k] > BAIA[k] for k in range(3)):
         raise ValueError(f"{_nome} non sta in una baia: {_d}")
+    if _nome in LATERALI and any(_d[k] > LATERALE[k] for k in range(3)):
+        raise ValueError(f"{_nome} non sta in una baia laterale: {_d}")

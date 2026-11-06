@@ -187,6 +187,10 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### I modelli di tutto il lotto (correzione 0.36.2)
+
+`tools/modelli/armi_modelli.py` copre ora il lotto del dossier 21 §10.1 dove ci sono le misure: FAB-100 e FAB-1500, frenate, antipista, incendiarie, ODAB-500P, bombe guidate, missili aria-terra e aria-aria. Una prova carica tutti i modelli e controlla che stiano nella loro baia. Più armi condividono un guscio: FAB-500T con la M-62, FAB-500Sh e ShL con la ShN, OFAB-250ShL con la ShN, le ZB-500 fra loro, Kh-23 con la Kh-23M, KAB-1500L-F e -Pr con la KAB-1500L. Fuori per mancanza di misure: ZAB-250-200, SAB-250-200, FOTAB, AGITAB; fuori per ora: blocchi BKF e GSh-301. Sono raffigurazioni: forme stimate, nessuna arma nuova usabile.
+
 ### Serbatoio, modelli delle armi e sportello (correzione 0.36.1)
 
 - **Sportello del cannone** (`sportello_modo_`, `sportello_`, configurazione `sportello_cannone`, bit `B_SPORTELLO`): selettore CHIUSO, AUTO, APERTO sul pannello ARMAMENTO e col tasto `U`; è sul nastro perché la firma decide la scoperta. Sulla spalla sinistra, volata a 7,5 m dal muso, sopra e dietro il bordo della presa: firma ×4 di fronte e da sopra. Modello con la sua parte mobile e il foro. **Il tiro non c'è:** AUTO per ora resta chiuso.

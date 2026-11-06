@@ -217,7 +217,7 @@ Tabelle e note di sgancio complete in dossier 03 §3.
 
 | Bomba | Ø × L (mm) | Massa | Esplosivo | Note | 1986 | Prizrak |
 |---|---|---|---|---|---|---|
-| FAB-100 | n.d. | circa 100 kg | n.d. | Su-25; 4 su trave multipla | sì | B |
+| FAB-100 | 267 × 964 | circa 100 kg | n.d. | Su-25; 4 su trave multipla. Misure: `[VM-FAB100]` `[ENW-BOMBS]` [M] | sì | B |
 | OFAB-100-120 | 273 × 1300 | 133 kg | 42 kg | Su-24: 36 | sì | B: 12 |
 | FAB-250 M-54 | 325 × 1795 | 268 kg | 97 kg | Su-24: 28 | sì | B: 5 |
 | **FAB-250 M-62** | 300 × 1924 | 227 kg | 100 kg | Su-24: 14 | sì | B: 6 |
@@ -227,16 +227,16 @@ Tabelle e note di sgancio complete in dossier 03 §3.
 | **FAB-500 M-62** | 400 × 2425 | 500 kg | 200–300 kg, conflitto | 570–12 000 m, 500–1180 km/h; Su-24: 10; MiG-27K: 8 | sì | B: 3 |
 | FAB-500T | 400 × 2425 | 477 kg | 191 kg | Resiste al calore | sì | B: 3 |
 | FAB-500TS | 400 × 1500 | 509 kg | 102,1 kg | Solaio fino a 1,25 m | sì | B: 3 |
-| FAB-1500 M-54 | n.d. | 1550 kg | 675,6 kg | Su-24: 3 | sì | B: 1, misure da trovare |
+| FAB-1500 M-54 | 630 × 2765 | 1550 kg | 675,6 kg | Su-24: 3. Misure in conflitto: 630 × 2765 per la M-54 `[AC-FAB1500]` `[KOM-FAB1500]`, 580 × 3000 per la FAB-1500 in altre tabelle `[ENW-BOMBS]` [B]. Entra in baia in entrambi i casi | sì | B: 1 |
 
 ### 5.2 Frenate per bassa quota
 
 | Bomba | Massa | Esplosivo | Sgancio | 1986 | Prizrak |
 |---|---|---|---|---|---|
-| FAB-500Sh | n.d. | n.d. | 85–500 m, 770–1500 km/h; dal 1969 | sì | B: 3 |
-| **FAB-500ShN** | 513 kg | 221 kg | 30–1200 m, 770–1500 km/h; dal 1976 | sì | B: 3 |
+| FAB-500Sh | n.d. | n.d. | 85–500 m, 770–1500 km/h; dal 1969. Misure non trovate: il modello usa quelle della ShN (STIMA) | sì | B: 3 |
+| **FAB-500ShN** | 513 kg | 221 kg | 30–1200 m, 770–1500 km/h; dal 1976. 450 × 2190 mm da una tabella di Wikipedia con colonne sfalsate altrove `[ENW-BOMBS]` [B] | sì | B: 3 |
 | FAB-500ShL | n.d. | n.d. | 30–1000 m, 550–1100 km/h; **dal 1986** | sì, nuova | B: 3 |
-| **OFAB-250ShN / ShL** | 275 / 266 kg | 93 kg | 25–500 m, 530–1200 km/h; ShL scoppia a 3–5 m | sì | B: 5 |
+| **OFAB-250ShN / ShL** | 275 / 266 kg | 93 kg | 25–500 m, 530–1200 km/h; ShL scoppia a 3–5 m. La ShN 325 × 1966 mm `[RUW-BOMBS]` [B] | sì | B: 5 |
 
 ### 5.3 Antipista e bunker
 
@@ -486,8 +486,8 @@ essere nel motore: il blocco del carico e del cannone resta sospeso, e `data/arm
 Le altre armi del lotto sono già in servizio nel 1983, o probabilmente tali: per KAB-1500, BetAB, RBK, ZB-500, ZAB-500 e
 ODAB-500P la data esatta non è stata trovata.
 
-**Dati da completare prima di usarle:** FAB-100, FAB-500Sh e FAB-500ShL (massa); FAB-1500 M-54 (misure); ZAB-250-200, ODAB-500P
-(date); FOTAB e AGITAB (dati fisici, oggi [B]). Il lotto conta una sessantina di armi: conviene modellarle per famiglia, con
+**Dati da completare prima di usarle:** FAB-100, FAB-500Sh e FAB-500ShL (massa); FAB-1500 M-54 (misure da scegliere); ZAB-250-200, ODAB-500P
+(date); ZAB-250-200, SAB-250-200, FOTAB e AGITAB (misure esterne: senza, niente modello). Il lotto conta una sessantina di armi: conviene modellarle per famiglia, con
 parametri comuni, più che una alla volta [B].
 
 **Scelta del 5/11/2026: valgono le date vere.** Ogni arma è disponibile solo dalla sua data di servizio, anche per il Prizrak:
@@ -549,6 +549,12 @@ Sigle già definite nel dossier 03 §10, tra cui `[AW-GSH301]`, `[AW-GSH302]`, `
 - `[ENW-S25]` https://en.wikipedia.org/wiki/S-25_(rocket)
 - `[ENW-K13]` https://en.wikipedia.org/wiki/K-13_(missile) (letto tramite estratto di ricerca)
 - `[ENW-KH28]` https://en.wikipedia.org/wiki/Kh-28
+
+**Misure delle bombe, consultate il 6/11/2026:**
+- `[VM-FAB100]` Museo della Vittoria, FAB-100 M-54: https://victorymuseum.ru/encyclopedia/technic/voenno-vozdushnye-sily/fugasnaya-aviatsionnaya-bomba-fab-100-m-54-sssr-/
+- `[AC-FAB1500]` https://origin.armedconflicts.com/topic/view/186080
+- `[KOM-FAB1500]` Kommersant: https://www.kommersant.ru/doc/6688040
+- `[RUW-BOMBS]` https://ru.wikipedia.org/wiki/Авиационные_бомбы_(Россия)
 
 **Schede di produttori, moderne:**
 - `[YU-30HE]` Yugoimport, 30 mm × 165 HE/HEI per GSh-30, 301, 30K: https://www.yugoimport.com/sites/default/files/documents/2023-12/30%20mm%20x%20165%20HE_HEI%20for%20GSh-30%2C%20301%2C%2030K%20eng..pdf

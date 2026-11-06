@@ -24,7 +24,7 @@ python3 -I tools/modelli/verifica.py .
 | `forme.py` | Classe `Modello` (punti, facce, materiali, parti mobili), primitive chiuse (scatola a pannelli, inviluppo convesso, tronco di cono, fuso, asta, ruota, lastra curva, piatto) ed esportazione in TOML |
 | `catalogo.py` | Gli otto modelli e il terrapieno, con misure e fonti |
 | `velivolo.py` | Il Prizrak dalle tavole (`tools/stile/prizrak_modello.py`), la KAB-500L e il MIM-23B |
-| `armi_modelli.py` | Il primo lotto del catalogo: bombe, cassette e serbatoio di baia. Rifiuta ciò che non sta in una baia |
+| `armi_modelli.py` | Il lotto del catalogo: bombe, cassette, bombe guidate, missili e serbatoio di baia. Rifiuta ciò che non sta in una baia |
 | `siti.py` | Piante della batteria e del sito del TPS-43E |
 | `verifica.py` | Controllo di modelli e siti, indipendente dalla libreria: legge solo i TOML |
 | `anteprime.py` | Tavole 640 × 480 con la palette «12» e la luce delle tavole del Prizrak |
@@ -46,7 +46,7 @@ python3 -I tools/modelli/verifica.py .
 | `prizrak` | 362 | 21,65 × 14,00 × 3,95 | 4 porte delle baie, `torretta`, 2 elevoni, 2 timoni; comandate |
 | `kab500l` | 84 | 3,05 × 0,54 × 0,54 | — |
 | `mim23b` | 51 | 5,04 × 0,88 × 0,88 | — |
-| 8 bombe e 3 cassette di `armi_modelli.py`, `serbatoio_baia` | 38–131 | da 1,30 × 0,27 a 3,60 × 1,00 | — |
+| 41 modelli di `armi_modelli.py`, compreso `serbatoio_baia` | 38–131 | da 0,96 × 0,27 a 4,80 × 0,84 | — |
 
 Ogni file ha nel campo `fonti` la provenienza delle misure con la confidenza [A]/[M]/[B]; le STIME sono marcate.
 Il metodo è quello del Prizrak: poligoni larghi con le linee vere. Le mimetiche sono poligoni di colore, come chiede
