@@ -1264,7 +1264,7 @@ TEST_CASE("modelli delle armi: tutto il lotto si carica, ed entra nelle baie") {
         {"rbk250", false}, {"rbk500", false}, {"rbk500_corta", false}, {"serbatoio_baia", false}, {"fab100", false}, {"fab1500_m54", false}, {"fab500sh", false}, {"ofab250sh", false},
         {"betab500", false}, {"betab500shp", false}, {"zab500sh", false}, {"zab500v", false}, {"fzab500", false}, {"zb500", false}, {"odab500p", false}, {"kab500kr", false},
         {"kab1500l", false}, {"kab1500tk", false}, {"kh25ml", false}, {"kh25mr", false}, {"kh25mp", false}, {"kh27ps", false}, {"kh23m", false}, {"kh29l", false},
-        {"kh29t", false}, {"kh58", false}, {"r27r", false}, {"r27t", false}, {"r24r", false}, {"r24t", false}, {"r60m", true}, {"r73", true}, {"r13m", true},
+        {"gsh301", false}, {"bkf", false}, {"zab250_200", false}, {"sab250_200", false}, {"fotab100_80", false}, {"kh29t", false}, {"kh58", false}, {"r27r", false}, {"r27t", false}, {"r24r", false}, {"r24t", false}, {"r60m", true}, {"r73", true}, {"r13m", true},
     };
     for (const Voce& v : VOCI) {
         CAPTURE(v.nome);

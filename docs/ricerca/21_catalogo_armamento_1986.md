@@ -98,6 +98,8 @@ Sono schede moderne dello stesso calibro: buone per ordini di grandezza [M], non
 **Nastro tipico.** Sul GSh-6-30A di solito due OFZ e un BR; il tracciante ogni 4–5 colpi solo nei tiri dimostrativi
 `[AW-GSH630]` [M]. Per il Prizrak si può adottare lo stesso schema, che **non traccia**: coerente con la furtività [B].
 
+**Dimensioni e marcatura.** GSh-301: 1978 × 156 × 185 mm, canna 1500 mm `[ENW-GSH301]` [M]; un'altra fonte dà 1973 mm. La OFZ ha il corpo brunito, una fascia rossa davanti alla corona posteriore e la punta della spoletta in lacca rosso-viola `[BP-OFZ]` [M]; la OFZT differisce per il tracciante e 43,3 g di carica `[TG-30]` [M]. Per le altre le marcature non si trovano. Tavola: `tavole/modelli/munizioni_30x165.png`.
+
 **Massa della carica del 30 mm.** Non trovata. A memoria circa 50 g di A-IX-2 per l'OFZ [B] *n.v.*: da trattare come STIMA.
 
 **Massa per il bilancio del Prizrak.** Cannone 46 kg + 150 cartucce × 0,832 kg = circa **171 kg**, nastro e acqua esclusi
@@ -255,7 +257,7 @@ Righe nuove rispetto al dossier 03. Dati `[AW-ZAB500]` `[AW-ZB500]` `[AW-FZAB500
 | ZAB-500-350 / 350R | 1500 × 450 | 350 / 353 kg | 93 kg | | Vecchia | B: 4 |
 | **ZAB-500Sh** | 1500 o 1954 × 450 | 418,5 / 428 kg | 195 kg | Frenata per bassa quota; contiene 9,1 kg di fosforo bianco | Probabile | B: 3 |
 | ZAB-500V | 2490 × 400 | 378 kg | 116 kg (SPFM) | | Probabile | B: 4 |
-| ZAB-250-200 | n.d. | circa 200 kg | n.d. | Esiste nella guida d'identificazione `[JMU-BOMB]` | Probabile | B: 6 |
+| ZAB-250-200 | 1500 × 325 | 202 kg | 60 kg | Wikipedia in russo e in tedesco concordano `[RUW-BOMBS]` `[DEW-BOMBS]` [M]; prima già nella guida `[JMU-BOMB]` | Probabile | B: 6 |
 | **FZAB-500** | 1540 × 450 | 478 kg | 238 kg | Esplosiva e incendiaria: 12 kg di esplosivo, 164 kg pirotecnici | Probabile | B: 3 |
 | FZAB-500M | 2500 × 450 | 500 kg | 135 kg | 86 kg di esplosivo, 49 kg pirotecnici; perfora 200 mm di cemento armato; fino a 100 focolai entro 70–80 m; 200–22 000 m. La fonte la lega al modulo MPK | Forse tarda: non usarla senza data | B: 3 |
 | **ZB-500Sh** | 2503 | 275 kg | 220 kg (SPFM) | Serbatoio incendiario senza impennaggi e senza carica: solo da bassa quota | sì | B: 5 per massa |
@@ -297,9 +299,9 @@ Righe nuove rispetto al dossier 03. Interessano in particolare ricognizione e no
 
 | Arma | Scopo | Dati | Uso possibile | Conf. |
 |---|---|---|---|---|
-| **SAB-250-200** | Illuminante | 200 kg; 7 fiaccole con paracadute; almeno 8,19 milioni di cd in tutto (1,17 per fiaccola), almeno 6 min; tempo caratteristico 21,9 s. In regolamento cecoslovacco del 1968 | Illuminare per bombardare o vedere di notte; **svela l'attacco** | [M] `[AC-SAB]` `[FX-SAB]` `[GS-BOMBS]` |
+| **SAB-250-200** | Illuminante | 201 kg; 325 × 1492–1500 mm, alette 406–410 mm `[AC-SAB]`; 7 fiaccole con paracadute; almeno 8,19 milioni di cd in tutto (1,17 per fiaccola), almeno 6 min; tempo caratteristico 21,9 s. In regolamento cecoslovacco del 1968 | Illuminare per bombardare o vedere di notte; **svela l'attacco** | [M] `[AC-SAB]` `[FX-SAB]` `[GS-BOMBS]` |
 | SAB-100 | Illuminante | n.d. | Come sopra, più piccola | [B] esistenza nota, dati assenti |
-| **FOTAB-100-80** | Lampo per foto notturne | 100 kg di calibro | Foto notturna con il fotoregistratore; **svela** | [M] `[GS-BOMBS]` `[JMU-BOMB]` |
+| **FOTAB-100-80** | Lampo per foto notturne | 100 kg di calibro; 80 kg, 1052 × 280 mm, alette 310 mm `[AC-FOTAB]` `[PLW-FOTAB]` | Foto notturna con il fotoregistratore; **svela** | [M] `[GS-BOMBS]` `[JMU-BOMB]` |
 | **FOTAB-250T / 250-215** | Lampo per foto notturne | 250 di calibro; circa 216 kg `[CA-BOMBS]` [B] | Come sopra | [M] `[GS-BOMBS]` |
 | **AGITAB-500-300** | Volantini | 500 di calibro; involucro sottile con espulsione di coda `[CA-BOMBS]` [B] | Missione di propaganda, senza vittime | [M] `[GS-BOMBS]` |
 | OMAB-D / OMAB-N | Orientamento sul mare, giorno e notte | n.d. | Navigazione sul Baltico | [M] `[ENW-BOMBS]` |
@@ -487,7 +489,7 @@ Le altre armi del lotto sono già in servizio nel 1983, o probabilmente tali: pe
 ODAB-500P la data esatta non è stata trovata.
 
 **Dati da completare prima di usarle:** FAB-100, FAB-500Sh e FAB-500ShL (massa); FAB-1500 M-54 (misure da scegliere); ZAB-250-200, ODAB-500P
-(date); ZAB-250-200, SAB-250-200, FOTAB e AGITAB (misure esterne: senza, niente modello). Il lotto conta una sessantina di armi: conviene modellarle per famiglia, con
+(date); FOTAB-250 e AGITAB-500-300 (misure esterne: senza, niente modello; note solo le masse, circa 216 e 312 kg `[CA-BOMBS]` [B]). Il lotto conta una sessantina di armi: conviene modellarle per famiglia, con
 parametri comuni, più che una alla volta [B].
 
 **Scelta del 5/11/2026: valgono le date vere.** Ogni arma è disponibile solo dalla sua data di servizio, anche per il Prizrak:
@@ -555,6 +557,13 @@ Sigle già definite nel dossier 03 §10, tra cui `[AW-GSH301]`, `[AW-GSH302]`, `
 - `[AC-FAB1500]` https://origin.armedconflicts.com/topic/view/186080
 - `[KOM-FAB1500]` Kommersant: https://www.kommersant.ru/doc/6688040
 - `[RUW-BOMBS]` https://ru.wikipedia.org/wiki/Авиационные_бомбы_(Россия)
+
+- `[DEW-BOMBS]` https://de.wikipedia.org/wiki/Liste_von_sowjetischen_und_russischen_Fliegerbomben
+- `[AC-FOTAB]` https://www.armedconflicts.com/FOTAB-100-80-t102837
+- `[PLW-FOTAB]` https://www.wikiwand.com/pl/FOTAB-100-80
+- `[BP-OFZ]` https://www.bulletpicker.com/cartridge_-30mm-hei_-ofz.html
+- `[TG-30]` https://thesovietarmourblog.blogspot.com/p/30x165mm-cartridges.html
+- `[KMGU-AV]` https://aviationz.narod.ru/vo/7/kmgu.html (KMGU-2: 3700 × 460 × 545 mm; il blocco BKF non ha misure proprie, e le sue sono una STIMA)
 
 **Schede di produttori, moderne:**
 - `[YU-30HE]` Yugoimport, 30 mm × 165 HE/HEI per GSh-30, 301, 30K: https://www.yugoimport.com/sites/default/files/documents/2023-12/30%20mm%20x%20165%20HE_HEI%20for%20GSh-30%2C%20301%2C%2030K%20eng..pdf

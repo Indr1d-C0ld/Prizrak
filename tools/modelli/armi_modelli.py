@@ -2,7 +2,7 @@
 
 Lunghezza e diametro vengono dal dossier 21. Le forme sono proporzioni STIMA [B]: non ho disegni quotati, e la famiglia M-54 e
 M-62 si riconosce dal profilo, non da misure di ogni parte. Sono raffigurazioni: nessuna di queste armi diventa usabile perché
-ha un modello. Mancano ZAB-250-200, SAB-250-200, FOTAB e AGITAB, di cui non ho le misure, e i blocchi BKF. L'asse è a z = 0, come la KAB-500L.
+ha un modello. Mancano FOTAB-250 e AGITAB-500-300, di cui non ho le misure. L'asse è a z = 0, come la KAB-500L.
 """
 import math
 
@@ -10,7 +10,7 @@ from forme import Modello
 
 MATERIALI = {"bomba": ["verde", 10], "cassetta": ["grigio chiaro", 7], "ogiva": ["grigio scuro", 3], "serbatoio": ["grigio chiaro", 9],
              "attacco": ["grigio scuro", 2],
-             "finestra": ["grigio-blu", 1], "missile": ["grigio chiaro", 11]}
+             "finestra": ["grigio-blu", 1], "missile": ["grigio chiaro", 11], "cannone": ["grigio scuro", 4]}
 F_MISURE = "dossier 21 §5.1 e §5.6: lunghezza e diametro [M]"
 F_MISURE_ARMI = "dossier 03 §2 e §4, dossier 21 §2 e §3: lunghezza, diametro e apertura [M]"
 F_RAFFRONTO = "misure: dossier 21 §5.1 e §5.2. FAB-100 da due fonti [M]; FAB-1500 in conflitto [B]; le frenate da una tabella di Wikipedia che ha colonne sfalsate altrove [B]"
@@ -87,11 +87,11 @@ def ts(nome, L, d, altre=(), passo=0.25):
     return m
 
 
-def rbk(nome, L, d, altre=(), passo=0.25):
+def rbk(nome, L, d, altre=(), passo=0.25, punta_aletta=1.22):
     """Le cassette: un cilindro lungo a muso tondo, coda rastremata, e alette corte."""
     m = _crea(nome, altre, L, d, [(0.0, 0.0), (0.02, 0.45), (0.07, 0.82), (0.14, 1.0), (0.8, 1.0), (1.0, 0.66)], "cassetta", passo=passo)
     r = d / 2
-    _alette(m, -L / 2 + 0.2 * L, -L / 2 + 0.01, 0.1 * d, r * 0.62, r * 1.22, 0.012, "cassetta")
+    _alette(m, -L / 2 + 0.2 * L, -L / 2 + 0.01, 0.1 * d, r * 0.62, r * punta_aletta, 0.012, "cassetta")
     return m
 
 
@@ -172,6 +172,37 @@ def missile(nome, L, d, ala, timone=None, testa="ogiva", altre=(), fase=45.0):
     return m
 
 
+def gsh301():
+    """Il cannone: la culatta, la canna da 1,5 m col manicotto dell'acqua per il raffreddamento, e l'attacco del nastro. Dettagli: STIMA."""
+    m = Modello("GSh-301", "arma", [
+        "dimensioni: 1978 × 156 × 185 mm, canna 1500 mm, 46 kg: Wikipedia, GSh-30-1 [M]; un'altra fonte dà 1973 mm",
+        "raffreddamento a evaporazione, col serbatoio d'acqua attorno alla canna: dossier 21 §1.1 [M]",
+        "forma: culatta squadrata, manicotto e attacco del nastro in proporzione: STIMA [B]",
+    ], MATERIALI)
+    L, canna = 1.978, 1.50
+    xc = L / 2 - canna          # dove la canna esce dalla culatta
+    m.scatola(-L / 2, xc, -0.078, 0.078, -0.0925, 0.0925, "cannone", div=(2, 1, 1))
+    m.cilindro((xc, 0, 0), (xc + 0.62, 0, 0), 0.05, 0.05, "attacco", n=8)
+    m.cilindro((xc + 0.62, 0, 0), (L / 2 - 0.02, 0, 0), 0.026, 0.024, "cannone", n=8)
+    m.cilindro((L / 2 - 0.02, 0, 0), (L / 2, 0, 0), 0.028, 0.02, "attacco", n=8)
+    m.scatola(-0.72, -0.56, -0.078 - 0.04, -0.078, -0.05, 0.05, "attacco")   # l'attacco del nastro, a sinistra
+    return m
+
+
+def bkf():
+    """Un blocco BKF: nel KMGU-2 stanno in 8, due file da 4; qui la cassetta chiusa, con gli attacchi sopra. Finzione di progetto: dispensatore in baia."""
+    m = Modello("Blocco BKF", "arma", [
+        "KMGU-2: 3700 × 460 × 545 mm, 8 blocchi, 525 kg carico, 170 kg vuoto (Aviaportal 2004) [M]; un'altra fonte dà 3700 × 480 × 485 mm",
+        "misure del blocco non trovate: 0,70 × 0,21 × 0,24 m ricavate dal contenitore, circa 44 kg: STIMA [B]",
+        "contiene 12 AO-2,5RT o 12 PTM-1: dossier 21 §5.6 [M]",
+    ], MATERIALI)
+    a, b, c, s = 0.35, 0.105, 0.12, 0.02
+    punti = [(x, y * q, z * q) for x, q in ((a, 0.9), (a - s, 1.0), (-a + s, 1.0), (-a, 0.9)) for y in (-b, b) for z in (-c, c)]
+    m.solido(punti, "cassetta")
+    _attacchi(m, 0.25, c)
+    return m
+
+
 MODELLI = {
     "ofab100_120": lambda: m54("OFAB-100-120", 1.30, 0.273, ["dossier 21 §5.1: 133 kg, 42 kg di esplosivo [M]"]),
     "fab250_m54": lambda: m54("FAB-250 M-54", 1.795, 0.325, ["dossier 21 §5.1: 268 kg, 97 kg di esplosivo [M]"]),
@@ -213,6 +244,11 @@ MODELLI = {
     "r27r": lambda: missile("R-27R", 4.08, 0.23, (0.77, 0.26, 0.42, 0.06), (0.972, 0.86, 0.99, 0.05), "radome", ["dossier 03 §4.3: 4,08 m, 230 mm, ali 770, timoni 972 [M]"]),
     "r27t": lambda: missile("R-27T", 3.80, 0.23, (0.77, 0.26, 0.42, 0.06), (0.972, 0.86, 0.99, 0.05), "vetro", ["dossier 03 §4.3: 3,80 m, 230 mm, ali 770, timoni 972 [M]"]),
     "r24r": lambda: missile("R-24R", 4.49, 0.223, (1.0, 0.55, 0.8, 0.07), (0.65, 0.88, 0.99, 0.04), "radome", ["dossier 21 §2: 4,49 × 1,0 m [M]; diametro e timoni: STIMA"]),
+    "gsh301": gsh301,
+    "bkf": bkf,
+    "zab250_200": lambda: m54("ZAB-250-200", 1.50, 0.325, ["325 × 1500 mm, 202 kg, 60 kg di miscela: Wikipedia in russo e in tedesco, che concordano [M]"]),
+    "sab250_200": lambda: rbk("SAB-250-200", 1.50, 0.325, ["325 × 1492–1500 mm, alette 406–410 mm, 201 kg: armedconflicts.com, che cita Let-24-5 del 1968 [M]"], punta_aletta=1.26),
+    "fotab100_80": lambda: rbk("FOTAB-100-80", 1.052, 0.28, ["1052 × 280 mm, alette 310 mm, 80 kg: armedconflicts.com e Wikipedia in polacco [M]"], punta_aletta=1.107),
     "r24t": lambda: missile("R-24T", 4.19, 0.223, (1.0, 0.55, 0.8, 0.07), (0.65, 0.88, 0.99, 0.04), "vetro", ["dossier 21 §2: 4,19 × 1,0 m [M]; diametro e timoni: STIMA"]),
 }
 LATERALI = {"r60m", "r73", "r13m"}   # stanno anche in una baia laterale
