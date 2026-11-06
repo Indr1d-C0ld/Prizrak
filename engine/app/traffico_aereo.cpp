@@ -54,6 +54,7 @@ PosaVolo VoloCalendario::posa(double t) const {
     const double dx = b.x - a.x, dy = b.y - a.y, ds = std::hypot(dx, dy), dz = b.z - a.z;
     p.prua = std::fmod(std::atan2(dx, dy) / G_RAD + 360.0, 360.0);
     p.velocita = std::hypot(ds, dz) / dt;
+    p.vz = dz / dt;
     p.a_terra = (decolla && i == 0) || (atterra && i + 2 == punti.size());
     // l'assetto: la traiettoria e un po' di incidenza
     p.beccheggio = p.a_terra ? 0.0 : std::atan2(dz, std::max(ds, 1.0)) / G_RAD + 2.0;
@@ -120,6 +121,8 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             k.discesa_ms = t["discesa_ft_min"].value_or(1500.0) * FTMIN;
             k.vat_ms = t["vat_kt"].value_or(130.0) * KT;
             k.scalo_s = t["scalo_min"].value_or(40.0) * 60.0;
+            k.sigma_m2 = t["sigma_m2"].value_or(k.sigma_m2);
+            k.modo_c = t["modo_c"].value_or(k.modo_c);
             tipo_di[k.id] = static_cast<int>(c.tipi_.size());
             c.tipi_.push_back(std::move(k));
         }
@@ -136,6 +139,17 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             k.fissato = t["fissato"].value_or(false);
             if (k.lontano) k.z = 100.0;   // oltre il bordo non c'è terreno: non conta, là sopra si è in quota
             c.aeroporti_.push_back(std::move(k));
+        }
+    c.nome_quadro_civile_ = radice["quadro_civile"]["nome"].value_or(c.nome_quadro_civile_);
+    if (const auto* a = radice["radar"].as_array())
+        for (const auto& n : *a) {
+            const auto& t = *n.as_table();
+            RadarCivile k;
+            k.nome = t["nome"].value_or(std::string{});
+            k.file = t["file"].value_or(std::string{});
+            terreno.metri(t["lat"].value_or(0.0), t["lon"].value_or(0.0), k.x, k.y);
+            k.z = t["quota_m"].value_or(terreno.quota(k.x, k.y));
+            c.radar_civili_.push_back(std::move(k));
         }
     std::map<std::string, std::array<double, 2>> punti;
     if (const auto* p = radice["punti"].as_table())
@@ -280,11 +294,15 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala) 
     voli_.clear();
     code_ = 0;
     // Il giorno e i suoi vicini: chi è partito ieri sera vola ancora, e una missione può passare la mezzanotte
-    for (const int quale : {-1, 0, 1}) genera_giorno(giorno_anno + quale, quale);
+    std::vector<Coda> flotta;
+    for (const int quale : {-1, 0, 1}) {
+        genera_giorno(giorno_anno + quale, quale, flotta);
+        for (Coda& c : flotta) c.pronto -= 86400.0;
+    }
     std::sort(voli_.begin(), voli_.end(), [](const VoloCalendario& a, const VoloCalendario& b) { return a.t_partenza != b.t_partenza ? a.t_partenza < b.t_partenza : a.nominativo < b.nominativo; });
 }
 
-void CalendarioAereo::genera_giorno(int giorno_anno, int quale) {
+void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta) {
     const std::uint64_t seme = seme_;
     const double scala = scala_;
     const double scarto = quale * 86400.0;
@@ -348,14 +366,7 @@ void CalendarioAereo::genera_giorno(int giorno_anno, int quale) {
     std::sort(righe.begin(), righe.end(), [](const Riga& a, const Riga& b) { return a.t != b.t ? a.t < b.t : a.numero < b.numero; });
 
     // Poi chi li vola: un aereo della compagnia e del tipo che stia già lì ed è pronto, o uno nuovo. Così l'arrivo di un volo è la partenza del seguente
-    struct Coda {
-        int id, tipo;
-        std::string compagnia;
-        int dove;
-        double pronto;   // da quando può ripartire: lo scalo accorciato al massimo
-    };
-    std::vector<Coda> flotta;
-    voli_.reserve(righe.size());
+    voli_.reserve(voli_.size() + righe.size());
     for (const Riga& r : righe) {
         VoloCalendario v;
         const Servizio& s = *r.s;
@@ -381,6 +392,8 @@ void CalendarioAereo::genera_giorno(int giorno_anno, int quale) {
         v.tipo = scelta->tipo;
         v.coda = scelta->id;
         v.ritardo_s = ritardo;
+        // STIMA: un blocco per compagnia e rotta, in ottale. Chi vola a vista dice 7000
+        v.codice_ssr = s.genere == GenereVolo::generale ? 7000 : 2000 + 100 * static_cast<int>(uniforme(s.numero, v.da) * 5.0) * 2 + 10 * static_cast<int>(uniforme(r.h, 6) * 8.0) + static_cast<int>(uniforme(r.h, 7) * 8.0);
         v.t_partenza = partenza + ritardo;
         prepara_volo(v, s, r.contrario, r.h);
         scelta->dove = v.a;
@@ -403,6 +416,7 @@ std::uint64_t CalendarioAereo::impronta() const {
     for (const VoloCalendario& v : voli_) {
         m(static_cast<std::uint64_t>(v.coda));
         m(static_cast<std::uint64_t>(v.tipo));
+        m(static_cast<std::uint64_t>(v.codice_ssr));
         m(static_cast<std::uint64_t>(std::llround(v.t_partenza)));
         m(static_cast<std::uint64_t>(std::llround(v.t_arrivo)));
         for (const char c : v.nominativo) m(static_cast<unsigned char>(c));

@@ -191,13 +191,26 @@ TEST_CASE("traffico aereo: la posa da disegno vira agli angoli e non sposta chi 
 }
 
 TEST_CASE("traffico aereo: il volo li disegna, di giorno i modelli e di notte le luci, e la regola li toglie") {
-    // CLIPPER 636 passa a Mansbach alle 11 del 17 ottobre: stanno tutti nel calendario del seme della missione
+    // ci si mette a 600 m da chi vola in quel momento: stesso seme della missione, stesso calendario
     const auto guarda = [](double ora, RegoleVolo r = {}) {
+        const auto c = calendario(290);
+        const VoloCalendario* scelto = nullptr;
+        for (const auto& v : c.voli()) {
+            const PosaVolo q = v.attivo(ora * 3600.0) ? v.posa(ora * 3600.0) : PosaVolo{};
+            if (q.z > 1000.0 && std::abs(q.x) < 100000.0 && std::abs(q.y) < 100000.0) {
+                scelto = &v;
+                break;
+            }
+        }
+        REQUIRE(scelto != nullptr);
+        const PosaVolo q = scelto->posa(ora * 3600.0);
+        double lat = 0, lon = 0;
+        terreno().gradi(q.x + 600.0, q.y, lat, lon);
         auto v = std::make_unique<VoloProva>(DATI);
         v->imposta_regole(r);
         v->imposta_ora(ora * 3600.0);
-        v->imposta_partenza(50.776, 9.9176, 1740.0, 319.0);
-        v->imposta_sole(290, ora, 50.776, 9.9176);
+        v->imposta_partenza(lat, lon, q.z - terreno().quota(q.x + 600.0, q.y), 270.0);
+        v->imposta_sole(290, ora, lat, lon);
         Tela t;
         v->disegna(t, 0.5, {});
         return v;

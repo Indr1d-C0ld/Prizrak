@@ -238,7 +238,16 @@ Di notte li riconosci dalle luci: rossa a sinistra, verde a destra, bianca in co
 
 **Quanto è vero.** I numeri di volo e gli orari del corridoio e di Francoforte vengono da orari del 1983: nel 1986 possono essere cambiati. Le aerovie sono del 1968–78. I flussi che non hanno orario sono una stima tarata sui totali, con un margine del ±50%.
 
-**Che cosa non fanno ancora.** Per ora volano e basta. Non ti vedono, non ti sentono e non parlano; non li vede il radar di nessuno e non ci si può sbattere contro, né colpirli. Non rullano: compaiono in testa alla pista e spariscono a fine corsa. Non hanno imprevisti. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
+**I radar li vedono** (*nodo 49, versione 0.49.0*). Ogni radar della difesa NATO ha ora il cielo intero davanti, e due radar civili (Neunkirchen e Deister) guardano per Francoforte.
+
+- **Chi ha il transponder risponde.** Tutti i civili rispondono: col codice e la quota, si vedono anche oltre la portata del primario e anche di traverso. Tu non hai transponder: di te esce solo l'eco, se esce.
+- **Il quadro di un centro.** I radar danno le tracce, il centro le fonde e le confronta coi piani di volo. Francoforte mette il nome appena il transponder risponde; il centro militare, MCC Lauda, ci mette da 1 a 3 minuti. Chi non risponde resta **ignoto**. Sono stime del dossier 23.
+- **Nasconderti fra gli altri.** Dentro la cella di un radar, fascio e distanza, due aerei fanno un'eco sola, quella del più forte. Se stai entro poche centinaia di metri da un aereo di linea, la tua eco non esce, tranne circa una battuta su tredici. Lontano, a 100 km, la cella è larga quasi 2 km. Col radar a onda continua della batteria (CWAR) serve anche la stessa velocità verso il radar, e un 3D come il TPS-43E separa in quota. Nessuno l'ha mai fatto davvero in guerra fredda: sei tu a volerlo, e tenere la posizione è difficile.
+- **Quando esci di lì, compare un'eco nuova.**
+
+Le batterie reagiscono solo a chi non risponde all'IFF: quindi, fra chi vola oggi, a te. Non sparano agli aerei di linea. Nel debriefing vedi per quanto sei stato una traccia ignota per il centro, e quante battute ti ha coperto il traffico; nel replay, i voli e il quadro del centro (§15).
+
+**Che cosa non fanno ancora.** Non ti vedono, non ti sentono e non parlano; nessun controllore guarda davvero lo schermo, e nessuno si muove per una traccia ignota. Non ci si può sbattere contro, né colpirli. Non rullano: compaiono in testa alla pista e spariscono a fine corsa. Non hanno imprevisti. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 

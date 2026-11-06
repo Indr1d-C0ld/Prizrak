@@ -143,6 +143,9 @@ DatiRadar DatiRadar::carica(const std::string& p) {
                                                                                                          : Elaborazione::mti;
     d.v_min = t["v_min_ms"].value_or(d.v_min);
     d.h_antenna = t["h_antenna_m"].value_or(d.h_antenna);
+    d.risoluzione_m = t["risoluzione_m"].value_or(d.risoluzione_m);
+    d.fascio_el = t["fascio_el_deg"].value_or(d.fascio_el);
+    d.ssr_km = t["ssr_km"].value_or(d.ssr_km);
     if (const auto* mn = t["m_di_n"].as_array(); mn && mn->size() == 2) {
         d.m = static_cast<int>((*mn)[0].value<double>().value_or(2.0));
         d.n = static_cast<int>((*mn)[1].value<double>().value_or(3.0));
@@ -276,6 +279,21 @@ Radar::Stato& Radar::stato(int id) {
     return stati_.back();
 }
 
+bool Radar::traccia_senza_risposta() const {
+    return std::any_of(stati_.begin(), stati_.end(), [](const Stato& s) { return s.traccia && s.codice < 0; });
+}
+
+void Radar::tracce(std::vector<TracciaRadar>& fuori) const {
+    for (const Stato& s : stati_)
+        if (s.traccia && s.ultima.t >= 0.0) fuori.push_back(s.ultima);
+}
+
+int Radar::nascoste(int id) const {
+    for (const Stato& s : stati_)
+        if (s.id == id) return s.nascoste;
+    return 0;
+}
+
 bool Radar::traccia(int id) const {
     for (const auto& s : stati_)
         if (s.id == id) return acceso_ && s.traccia;   // spento (o distrutto) non traccia
@@ -333,7 +351,7 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
     const double by = ux * b.destra[0] + uy * b.destra[1] + uz * b.destra[2];
     const double bz = ux * b.giu[0] + uy * b.giu[1] + uz * b.giu[2];
     const double az = std::atan2(by, bx) / GRADI, el = std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI;
-    p.sigma = firma.sigma(d_.f_ghz, az, el, b.configurazioni) * b.moltiplica_sigma;
+    p.sigma = (b.firma ? *b.firma : firma).sigma(d_.f_ghz, az, el, b.configurazioni) * b.moltiplica_sigma;
     // notch Doppler o velocità cieca: la velocità radiale sotto la soglia non passa il filtro
     const double vr = (b.vx * dx + b.vy * dy + b.vz * dz) / r;
     p.nel_notch = d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min;
@@ -342,6 +360,9 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
         if (b.pioggia) p.snr = snr_nella_pioggia(p.snr, p.sigma, r, d_, *b.pioggia, x_, y_, b.x, b.y);
         p.pd = pd_sw1(p.snr, d_.pfa);
     }
+    // chi risponde al secondario si vede anche senza eco, e anche di traverso: dossier 23 §6.7
+    constexpr double PD_SSR = 0.98;   // STIMA
+    if (p.visibile && b.codice >= 0 && r <= d_.ssr_km * 1000.0) p.pd = std::max(p.pd, PD_SSR);
     return p;
 }
 
@@ -450,18 +471,62 @@ Radar::RaggioBolla Radar::raggio_bolla(const BersaglioRadar& b, const FirmaRadar
     return q;
 }
 
-void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme) {
+int Radar::chi_copre(const BersaglioRadar& b, const Passaggio& p, const FirmaRadar& firma, const Terreno& terreno, const std::vector<BersaglioRadar>& tutti) const {
+    // La cella: fascio e distanza, per i 3D anche l'elevazione. Chi separa col Doppler vuole anche la stessa velocità radiale: dossier 23 §6.14
+    constexpr double CELLA_DOPPLER_MS = 10.0;   // STIMA
+    const auto radiale = [&](const BersaglioRadar& q, double r) { return (q.vx * (q.x - x_) + q.vy * (q.y - y_) + q.vz * (q.z - z_)) / std::max(r, 1.0); };
+    const bool col_doppler = d_.elaborazione == Elaborazione::pd || d_.elaborazione == Elaborazione::cw;
+    const double az_b = std::atan2(b.x - x_, b.y - y_) / GRADI, el_b = std::asin(std::clamp((b.z - z_) / p.distanza, -1.0, 1.0)) / GRADI, vr_b = radiale(b, p.distanza);
+    for (const BersaglioRadar& c : tutti) {
+        if (c.id == b.id) continue;
+        const double r = std::sqrt((c.x - x_) * (c.x - x_) + (c.y - y_) * (c.y - y_) + (c.z - z_) * (c.z - z_));
+        if (d_.elaborazione != Elaborazione::cw && std::abs(r - p.distanza) > d_.risoluzione_m) continue;
+        if (std::abs(std::remainder(std::atan2(c.x - x_, c.y - y_) / GRADI - az_b, 360.0)) > d_.fascio_az) continue;
+        if (d_.fascio_el > 0.0 && std::abs(std::asin(std::clamp((c.z - z_) / std::max(r, 1.0), -1.0, 1.0)) / GRADI - el_b) > d_.fascio_el) continue;
+        if (col_doppler && std::abs(radiale(c, r) - vr_b) > CELLA_DOPPLER_MS) continue;
+        const Passaggio q = stima(c, firma, terreno);
+        if (q.visibile && !q.nel_notch && q.snr > p.snr) return c.id;
+    }
+    return 0;
+}
+
+void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme, const std::vector<BersaglioRadar>* tutti) {
     Stato& s = stato(b.id);
     ++s.scansioni;
+    s.codice = b.codice;
     Passaggio p = stima(b, firma, terreno);
     p.t = t;
     p.scoperto = uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni) < p.pd;
+    // Vicino a uno più grosso, un'eco sola: a volte ne escono due, il «ghost»: STIMA 5–10% per giro, dossier 23 §6.14. Chi risponde al secondario non si perde
+    constexpr double PD_DUE_ECHI = 0.075;
+    constexpr std::uint64_t ALTRA_ESTRAZIONE = 1ull << 40;
+    if (p.scoperto && tutti && tutti->size() > 1 && b.codice < 0)
+        if (const int chi = chi_copre(b, p, firma, terreno, *tutti); chi != 0 && uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni + ALTRA_ESTRAZIONE) >= PD_DUE_ECHI) {
+            p.scoperto = false;
+            p.nascosto_da = chi;
+            ++s.nascoste;
+        }
     s.esiti.push_back(p.scoperto);
     while (static_cast<int>(s.esiti.size()) > d_.n) s.esiti.pop_front();
     const int presi = static_cast<int>(std::count(s.esiti.begin(), s.esiti.end(), true));
     if (!s.traccia && presi >= d_.m) s.traccia = true;
     if (s.traccia && presi == 0) s.traccia = false;
-    if (s.storia.size() < 20000) s.storia.push_back(p);
+    if (b.con_storia && s.storia.size() < 20000) s.storia.push_back(p);
+    if (p.scoperto) {
+        // la battuta, con l'errore dell'apparato: un quarto di cella. La velocità viene dalle battute, come per chi guarda lo schermo
+        const auto errore = [&](std::uint64_t quale) { return 2.0 * uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni + (quale << 41)) - 1.0; };
+        const double az = std::atan2(b.x - x_, b.y - y_) + errore(1) * 0.25 * d_.fascio_az * GRADI, dist = std::hypot(b.x - x_, b.y - y_) + errore(2) * 0.25 * d_.risoluzione_m;
+        const double xe = x_ + dist * std::sin(az), ye = y_ + dist * std::cos(az);
+        TracciaRadar& u = s.ultima;
+        if (u.t >= 0.0 && t > u.t) {
+            const double a = u.vx == 0.0 && u.vy == 0.0 ? 1.0 : 0.5;
+            u.vx += a * ((xe - u.x) / (t - u.t) - u.vx), u.vy += a * ((ye - u.y) / (t - u.t) - u.vy);
+        }
+        u.id = b.id, u.x = xe, u.y = ye, u.t = t, u.codice = b.codice;
+        // la quota la dice il modo C, o un 3D con il suo errore (mezzo fascio a quella distanza)
+        u.ha_quota = b.modo_c || d_.fascio_el > 0.0;
+        u.z = b.modo_c ? b.z : b.z + errore(3) * 0.25 * d_.fascio_el * GRADI * p.distanza;
+    }
 }
 
 void Radar::passo(double t, double dt, const std::vector<BersaglioRadar>& bersagli, const FirmaRadar& firma,
@@ -487,7 +552,7 @@ void Radar::passo(double t, double dt, const std::vector<BersaglioRadar>& bersag
             if (fuori > d_.settore_deg / 2) continue;
         }
         const double avanzato = std::fmod(rilevamento - prima + 360.0, 360.0);
-        if (avanzato < giro) valuta(t, b, firma, terreno, seme);   // il fascio è passato sul bersaglio
+        if (avanzato < giro) valuta(t, b, firma, terreno, seme, &bersagli);   // il fascio è passato sul bersaglio
     }
 }
 

@@ -187,6 +187,23 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Tracce e quadro radar (nodo 49, 0.49.0)
+
+Il cielo entra nella simulazione: ogni radar ha davanti tutti i voli, e nasce un quadro per centro (`docs/06_progetto_mondo_vivo.md` §3.3, dossier 23 §6.5–6.7, §6.14).
+
+- **`Radar`** (`nucleo/radar.*`): più bersagli con la loro firma (`BersaglioRadar::firma`, costante per tipo, §6.6). `codice` e `modo_c`: chi ha il transponder risponde entro `ssr_km`, con Pd 0,98 (STIMA), senza notch. `con_storia = false` per il traffico, per non tenere 20 000 passaggi a testa.
+- **La cella** (`Radar::chi_copre`): solo per chi non risponde. Dentro fascio e `risoluzione_m` (e `fascio_el` per i 3D, e 10 m/s di Doppler per i `pd` e `cw`, che non guardano la distanza), se l'altro è più forte l'eco non esce, salvo il 7,5% di «ghost» (§6.14). `Passaggio::nascosto_da`, `Radar::nascoste`.
+- **Tracce:** `Radar::tracce` dà di ogni traccia aperta l'ultima battuta con un quarto di cella d'errore e la velocità dalle battute. L'id c'è solo per debriefing, replay e prove.
+- **`QuadroRadar`** (`app/quadro_radar.*`), una volta al secondo: fonde per vicinanza, 6 km e stesso codice; il militare decide in 60–180 s, il civile subito; con codice e piano entro 60 km ha il nome, 7000 è VFR, il resto è ignoto. Due: il centro della difesa (i radar `par`, `cwar`, `tps43e`) e Francoforte (radar civili di `rete.toml`, `data/radar/grs_3100.toml`, STIMA C1: primario sullo schermo).
+- **La catena d'ingaggio** legge `traccia_senza_risposta`, non più l'id: oggi fra chi non risponde c'è solo il Prizrak. Con i militari (nodo 52) dovrà scegliere. Illuminatore e missili restano sull'id: sono cambiati solo i dati di ingresso, non guida e balistica.
+- **Calendario:** `codice_ssr`, `sigma_m2`, `modo_c`. La coda ora continua oltre la mezzanotte (`flotta` passa da un giorno all'altro).
+- **Nastro:** `PRZRPLY5`. I `3` e i `4` si rivedono senza traffico, com'erano stati volati: il lettore aggiunge `r_traffico_aereo=0`.
+- **Costo misurato:** 200 aerei e 10 radar sul terreno vero, 309 µs per passo, l'1,9% dei 16,7 ms. In volo vero al momento sono 20–30 aerei.
+- **Impronta del pilota:** da `21310ECDE2A25405` a `254FA3ED5B1DB2E4`, stessi 25.479 passi. È dichiarato: la difesa ora ha nel suo stato anche le tracce dei voli, e ci sono i due quadri. Lo stesso pilota senza i dati del traffico torna `21310ECDE2A25405`.
+- **Corretto sul nodo 48:** il disegno e la simulazione usano lo stesso calendario, caricato al primo passo.
+- **Non ancora:** nessuno guarda il quadro: il controllore e l'attenzione del §6.7 vengono col nodo 50; collisioni e scia pure. Falsi allarmi e scambi di traccia nell'estrattore no. Niente radar della RDT e sovietici. Tutti i transponder funzionano. Illuminatori non confusi dall'eco vicina: un Hawk che si aggancia all'aereo sbagliato è la richiesta dell'utente sugli errori (progetto §3.3), dopo il nodo 52.
+- **Prove:** `test/prove_quadro_radar.cpp`.
+
 ### Il calendario e i voli sul piano (nodo 48, 0.48.0)
 
 Il primo dei nodi del mondo vivo (`docs/06_progetto_mondo_vivo.md` §7, dossier 23). Lo strato più basso: nel cielo c'è il traffico civile del 1986, secondo un orario.
@@ -195,10 +212,10 @@ Il primo dei nodi del mondo vivo (`docs/06_progetto_mondo_vivo.md` §7, dossier 
 - **Calendario** (`app/traffico_aereo.*`): `CalendarioAereo::genera(giorno, seme, scala)` costruisce il giorno da seme, con la coda di ieri e l'inizio di domani. Non è sul nastro: si rifà uguale. Assegna le code per compagnia e tipo: l'arrivo di una tratta è la partenza della seguente, il ritardo si propaga e lo scalo ne assorbe una parte.
 - **Voli sul piano:** nessuno stato, dove sta un volo è una funzione dell'ora (`VoloCalendario::posa`), su pochi segmenti: corsa, salita, crociera, discesa, finale a 3°, corsa. `posa_liscia` trasforma gli angoli delle aerovie in virate, solo per il disegno.
 - **Disegno** (`VoloProva::voli_nel_cielo`, da `mondo_modelli`): modello del tipo se misura almeno 3 punti sullo schermo, puntino se no, luci di notte. Il calendario e i modelli si caricano al primo disegno che li vuole.
-- **Non tocca la simulazione:** l'impronta resta `21310ECDE2A25405`. La regola `traffico_aereo` è sul nastro come le altre, ma per ora cambia solo quel che si vede.
+- **Non tocca la simulazione:** l'impronta resta `21310ECDE2A25405`. La regola `traffico_aereo` è sul nastro come le altre, ma per ora cambia solo quel che si vede. Dal nodo 49 non è più così.
 - **Corretto:** in `VoloProva::traffico_ora` il giorno della settimana era indietro di uno (sabato e domenica sbagliati per le strade). Il 17 ottobre è venerdì, quindi la missione non cambia.
 - **Riga di comando:** `prizrak --calendario-aereo <giorno> [ora]` stampa il giorno, o chi è in volo a quell'ora e dove.
-- **Limiti:** le flotte ripartono ogni giorno, la coda non continua a cavallo della mezzanotte. Non rullano, non hanno sinistri. Niente radar, niente collisioni, niente radio, niente militari: nodi 49–52. Se chi è fuori teatro arriva da «X_NORD» e simili, è un ingresso già in quota e non un aeroporto.
+- **Limiti:** non rullano, non hanno sinistri. Niente radar, niente collisioni, niente radio, niente militari: nodi 49–52. Se chi è fuori teatro arriva da «X_NORD» e simili, è un ingresso già in quota e non un aeroporto.
 - **Prove:** `test/prove_traffico_aereo.cpp`.
 
 ### Le opzioni estese (nodo 47, 0.47.0)

@@ -11,7 +11,7 @@ fine_settimana = [0.8, 0.7]    # sabato, domenica: STIMA dal dossier 23 §2.6
 # Quanti decollano per ora, dal campione del dossier 23 §2.3 (Francoforte, aprile 1983): i flussi senza orario
 profilo = [0.1, 0.1, 0.05, 0.05, 0.1, 0.4, 1.3, 1.5, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.6, 0.3, 0.2]
 
-# --- i tipi: dossier 23 §2.8, Eurocontrol APM. In kt, ft/min e FL: si converte leggendo ---
+# --- i tipi: dossier 23 §2.8, Eurocontrol APM. In kt, ft/min e FL: si converte leggendo. La sezione radar: il punto medio del §6.6, STIMA [B] ---
 [[tipo]]
 id = "A300"
 modello = "unita/u446_airbus_a300b2_b4"
@@ -21,6 +21,7 @@ salita_ft_min = 2800
 discesa_ft_min = 2000
 vat_kt = 141
 scalo_min = 50.0
+sigma_m2 = 75
 [[tipo]]
 id = "A310"
 modello = "unita/u447_airbus_a310"
@@ -30,6 +31,7 @@ salita_ft_min = 2800
 discesa_ft_min = 2000
 vat_kt = 139
 scalo_min = 50.0
+sigma_m2 = 60
 [[tipo]]
 id = "B727"
 modello = "unita/u439_boeing_727_200"
@@ -39,6 +41,7 @@ salita_ft_min = 2000
 discesa_ft_min = 3000
 vat_kt = 133
 scalo_min = 35.0
+sigma_m2 = 30
 [[tipo]]
 id = "B732"
 modello = "unita/u440_boeing_737_200"
@@ -48,6 +51,7 @@ salita_ft_min = 1200
 discesa_ft_min = 3000
 vat_kt = 131
 scalo_min = 30.0
+sigma_m2 = 15
 [[tipo]]
 id = "B733"
 modello = "unita/u441_boeing_737_300"
@@ -57,6 +61,7 @@ salita_ft_min = 2000
 discesa_ft_min = 3000
 vat_kt = 132
 scalo_min = 30.0
+sigma_m2 = 15
 [[tipo]]
 id = "B742"
 modello = "unita/u442_boeing_747_200_sp_747_200f"
@@ -66,6 +71,7 @@ salita_ft_min = 1400
 discesa_ft_min = 2500
 vat_kt = 150
 scalo_min = 120.0
+sigma_m2 = 90
 [[tipo]]
 id = "DC93"
 modello = "unita/u443_dc_9_30_41"
@@ -75,6 +81,7 @@ salita_ft_min = 1500
 discesa_ft_min = 3000
 vat_kt = 127
 scalo_min = 30.0
+sigma_m2 = 15
 [[tipo]]
 id = "MD82"
 modello = "unita/u444_md_81_82"
@@ -84,6 +91,7 @@ salita_ft_min = 2500
 discesa_ft_min = 2000
 vat_kt = 136
 scalo_min = 35.0
+sigma_m2 = 15
 [[tipo]]
 id = "DC10"
 modello = "unita/u445_dc_10_30"
@@ -93,6 +101,7 @@ salita_ft_min = 1500
 discesa_ft_min = 2000
 vat_kt = 149
 scalo_min = 90.0
+sigma_m2 = 75
 [[tipo]]
 id = "L101"
 modello = "unita/u448_l_1011_tristar"
@@ -102,6 +111,7 @@ salita_ft_min = 1500
 discesa_ft_min = 2500
 vat_kt = 140
 scalo_min = 90.0
+sigma_m2 = 75
 [[tipo]]
 id = "F27"
 modello = "unita/u454_fokker_f27"
@@ -111,6 +121,7 @@ salita_ft_min = 1000
 discesa_ft_min = 1500
 vat_kt = 120
 scalo_min = 30.0
+sigma_m2 = 10
 [[tipo]]
 id = "F28"
 modello = "unita/u455_fokker_f28"
@@ -120,6 +131,7 @@ salita_ft_min = 1500
 discesa_ft_min = 3000
 vat_kt = 125
 scalo_min = 30.0
+sigma_m2 = 12
 [[tipo]]
 id = "BA11"
 modello = "unita/u449_bac_one_eleven_500"
@@ -129,6 +141,7 @@ salita_ft_min = 1500
 discesa_ft_min = 2000
 vat_kt = 137
 scalo_min = 30.0
+sigma_m2 = 15
 [[tipo]]
 id = "T134"
 modello = "unita/u450_tu_134a"
@@ -138,6 +151,7 @@ salita_ft_min = 1500
 discesa_ft_min = 3000
 vat_kt = 150
 scalo_min = 60.0
+sigma_m2 = 15
 [[tipo]]
 id = "T154"
 modello = "unita/u451_tu_154b_m"
@@ -147,6 +161,7 @@ salita_ft_min = 2000
 discesa_ft_min = 3000
 vat_kt = 130
 scalo_min = 60.0
+sigma_m2 = 30
 [[tipo]]
 id = "IL18"
 modello = "unita/u453_il_18"
@@ -156,6 +171,7 @@ salita_ft_min = 800
 discesa_ft_min = 1000
 vat_kt = 130
 scalo_min = 60.0
+sigma_m2 = 22
 [[tipo]]
 id = "IL62"
 modello = "unita/u452_il_62m"
@@ -165,6 +181,7 @@ salita_ft_min = 1000
 discesa_ft_min = 1500
 vat_kt = 145
 scalo_min = 90.0
+sigma_m2 = 55
 [[tipo]]
 id = "DC8F"
 modello = "unita/u459_boeing_707f_dc_8_german_cargo"
@@ -174,6 +191,7 @@ salita_ft_min = 1500
 discesa_ft_min = 2500
 vat_kt = 145
 scalo_min = 90.0
+sigma_m2 = 55
 [[tipo]]
 id = "C172"
 modello = "unita/u460_cessna_150_152_172_182_pa_28"
@@ -183,6 +201,8 @@ salita_ft_min = 500
 discesa_ft_min = 500
 vat_kt = 65
 scalo_min = 25.0
+sigma_m2 = 2
+modo_c = false
 
 # --- gli aeroporti; pista: la prua d'atterraggio coi venti da ovest. «lontano»: fuori teatro, chi ci va sparisce oltre il bordo ---
 [[aeroporto]]
@@ -329,6 +349,21 @@ lon = 12.90
 pista = 270
 lontano = true
 fissato = true
+
+# --- i radar civili e il quadro di Francoforte: dossier 23 §6.5. Quale impianto servisse Frankfurt ACC nel 1986 non si è trovato: STIMA ---
+[quadro_civile]
+nome = "FRANCOFORTE"
+[[radar]]
+nome = "NEUNKIRCHEN"
+file = "grs_3100"
+lat = 49.7267
+lon = 8.775
+[[radar]]
+nome = "DEISTER"
+file = "grs_3100"
+lat = 52.26
+lon = 9.50
+quota_m = 400.0                # è oltre il bordo del terreno
 
 # --- i punti delle aerovie ---
 [punti]

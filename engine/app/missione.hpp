@@ -121,6 +121,10 @@ private:
     std::vector<char> in_traccia_, agganciato_;
     std::vector<Evento> eventi_;
     bool avvistato_ = false;
+    bool su_quadro_civile_ = false, su_quadro_militare_ = false;
+    double quadro_sconosciuto_s_ = 0.0;
+    std::string nome_quadro_;
+    int battute_nascoste_ = 0;
     std::vector<std::array<double, 2>> traccia_;
 };
 

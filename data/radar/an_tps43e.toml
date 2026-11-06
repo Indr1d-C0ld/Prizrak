@@ -27,6 +27,9 @@ fascio_az_deg = 1.1              # [A]
 elaborazione = "mti"
 v_min_ms = 20.0
 h_antenna_m = 8.0                # STIMA del dossier 04 §6.4 (5–15 m in §6.1)
+risoluzione_m = 1000.0           # 6,5 µs: dossier 23 §6.14
+fascio_el_deg = 3.0              # è un 3D: separa in quota. Fasci di 1,5–8,1° [A], STIMA il valore unico
+ssr_km = 400.0                   # l'interrogatore IFF: STIMA, la portata del radar
 m_di_n = [2, 3]                  # STIMA del dossier 04 §6.1: 2 su 3 giri, da 20 a 30 s
 
 potenza_picco_kw = 2800.0        # 2,8 MW di picco, 6,7 kW media; 6,5 µs [A]

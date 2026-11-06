@@ -47,6 +47,7 @@
 #include "scena.hpp"
 #include "sole.hpp"
 #include "sistemi.hpp"
+#include "quadro_radar.hpp"
 #include "traffico_aereo.hpp"
 
 namespace prizrak {
@@ -800,6 +801,16 @@ private:
     std::vector<PuntinoMondo> voli_puntini_;
     std::vector<LucePunto> voli_luci_;
     void voli_nel_cielo(const Camera& cam, double temperatura);
+    // I voli nei radar (nodo 49): da qui il cielo entra nella simulazione. Dipende solo da seme, giorno, ora e regole, come il calendario
+    std::vector<FirmaRadar> firme_voli_;
+    std::vector<BersaglioRadar> bersagli_cielo_;   // il Prizrak, poi i voli
+    std::vector<PianoDepositato> piani_cielo_;
+    std::vector<std::unique_ptr<Radar>> radar_civili_;
+    std::vector<const Radar*> radar_del_civile_, radar_del_militare_;
+    std::unique_ptr<QuadroRadar> quadro_civile_, quadro_militare_;
+    bool prepara_calendario();
+    bool cielo_passo();          // prepara chi c'è nel cielo; falso se non c'è traffico
+    void quadri_passo(double t, double dt);
     Popolamento::Danni danni_mondo_;           // in questo volo; le parti investite si sommano colpo dopo colpo
     std::map<std::uint64_t, double> parti_mondo_;
     std::vector<const Ostacolo*> abbattuti_;   // quel che non si urta più
@@ -870,6 +881,10 @@ private:
     void mondo_modelli(Tela& t, const Camera& cam, double temperatura);
 public:
     const CalendarioAereo* calendario_aereo() const { return calendario_.get(); }
+    const QuadroRadar* quadro_civile() const { return quadro_civile_.get(); }
+    const QuadroRadar* quadro_militare() const { return quadro_militare_.get(); }
+    const std::vector<std::unique_ptr<Radar>>& radar_civili() const { return radar_civili_; }
+    const std::vector<BersaglioRadar>& bersagli_cielo() const { return bersagli_cielo_; }
     const std::vector<Istanza>& voli_visti() const { return voli_istanze_; }
     const std::vector<PuntinoMondo>& voli_lontani() const { return voli_puntini_; }
     const std::vector<LucePunto>& voli_luci() const { return voli_luci_; }

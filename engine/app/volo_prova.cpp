@@ -247,6 +247,9 @@ std::string genere_struttura(const std::string& m) {
 void VoloProva::crea_difesa() {
     // la difesa della slice, se ci sono i dati (scenario, siti, modelli, radar); altrimenti si vola senza
     difesa_.reset();
+    quadro_civile_.reset();
+    quadro_militare_.reset();
+    radar_civili_.clear();
     colonne_.reset();
     lista_pronta_ = false;
     errore_difesa_.clear();
@@ -2034,7 +2037,9 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->radioaltimetro(avionica_.funziona(Avionica::radioaltimetro));
     if (difesa_) difesa_->doppler(avionica_.funziona(Avionica::doppler));
     if (difesa_) difesa_->rsbn(avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN);
-    if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio());
+    const bool nel_cielo = cielo_passo();
+    if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
+    if (nel_cielo) quadri_passo(static_cast<double>(passi_) / 60.0, dt);
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
@@ -2160,6 +2165,8 @@ std::uint64_t VoloProva::impronta() const {
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
     h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
+    for (const auto& r : radar_civili_) h = (h ^ r->impronta()) * 1099511628211ull;
+    if (quadro_civile_) h = (h ^ quadro_civile_->impronta() ^ (quadro_militare_->impronta() << 1)) * 1099511628211ull;
     h ^= sistemi_.impronta();
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
 }
@@ -2209,18 +2216,77 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     if (!voli_luci_.empty()) resa_->disegna_luci(t, cam, voli_luci_);
 }
 
-void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
-    voli_istanze_.clear();
-    voli_puntini_.clear();
-    voli_luci_.clear();
-    if (cielo_giorno_ < 0 || stato_.sortite > 0 || regole_.traffico_aereo <= 0.0) return;   // dopo la prima sortita è guerra, e il cielo è chiuso
+bool VoloProva::prepara_calendario() {
+    if (cielo_giorno_ < 0 || stato_.sortite > 0 || regole_.traffico_aereo <= 0.0) return false;   // dopo la prima sortita è guerra, e il cielo è chiuso
     if (!calendario_provato_) {
         calendario_provato_ = true;
         if (const std::string f = dati_ + "/traffico_aereo/rete.toml"; std::filesystem::exists(f)) calendario_ = std::make_unique<CalendarioAereo>(CalendarioAereo::carica(f, terreno_));
     }
-    if (!calendario_) return;
+    if (!calendario_) return false;
     const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986;
     if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo) calendario_->genera(cielo_giorno_, seme, regole_.traffico_aereo);
+    return true;
+}
+
+bool VoloProva::cielo_passo() {
+    if (!difesa_ || !prepara_calendario()) return false;
+    if (firme_voli_.empty())
+        for (const TipoAereo& k : calendario_->tipi()) firme_voli_.push_back(FirmaRadar::costante(k.sigma_m2));
+    bersagli_cielo_.clear();
+    piani_cielo_.clear();
+    bersagli_cielo_.push_back(bersaglio());
+    const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+    constexpr int ID_VOLI = 1000;   // sotto ci sono il Prizrak e chi verrà
+    for (const VoloCalendario& v : calendario_->voli()) {
+        if (!v.attivo(t_s)) continue;
+        const PosaVolo p = v.posa_liscia(t_s);
+        piani_cielo_.push_back({v.codice_ssr, &v.nominativo, p.x, p.y});
+        if (p.a_terra) continue;   // sulla pista non lo vede nessuno che conti
+        BersaglioRadar b;
+        b.id = ID_VOLI + v.coda;
+        b.x = p.x, b.y = p.y, b.z = p.z;
+        const double pr = p.prua * G, vo = std::sqrt(std::max(p.velocita * p.velocita - p.vz * p.vz, 0.0));
+        b.vx = std::sin(pr) * vo, b.vy = std::cos(pr) * vo, b.vz = p.vz;
+        b.avanti = {std::sin(pr), std::cos(pr), 0.0};
+        b.destra = {std::cos(pr), -std::sin(pr), 0.0};
+        b.pioggia = &campo_pioggia_;
+        b.firma = &firme_voli_[static_cast<std::size_t>(v.tipo)];
+        b.codice = v.codice_ssr;
+        b.modo_c = calendario_->tipi()[static_cast<std::size_t>(v.tipo)].modo_c;
+        b.con_storia = false;
+        bersagli_cielo_.push_back(b);
+    }
+    return true;
+}
+
+void VoloProva::quadri_passo(double t, double dt) {
+    if (!quadro_civile_) {
+        // i radar civili e i due quadri nascono col volo: stessi numeri a ogni ripartenza
+        constexpr int ID_RADAR_CIVILI = 9000;
+        radar_civili_.clear();
+        radar_del_civile_.clear();
+        for (const RadarCivile& r : calendario_->radar_civili()) {
+            radar_civili_.push_back(std::make_unique<Radar>(DatiRadar::carica(dati_ + "/radar/" + r.file + ".toml"), ID_RADAR_CIVILI + static_cast<int>(radar_civili_.size()), r.x, r.y, r.z));
+            radar_del_civile_.push_back(radar_civili_.back().get());
+        }
+        radar_del_militare_.clear();
+        for (const auto& e : difesa_->elementi())
+            if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e")) radar_del_militare_.push_back(difesa_->radar()[static_cast<std::size_t>(e.radar)].get());
+        quadro_civile_ = std::make_unique<QuadroRadar>(calendario_->nome_quadro_civile(), false, difesa_->seme());
+        quadro_militare_ = std::make_unique<QuadroRadar>(difesa_->ha_centro() ? difesa_->nome_centro() : std::string("CRC"), true, difesa_->seme() + 1);
+    }
+    for (auto& r : radar_civili_) r->passo(t, dt, bersagli_cielo_, firma_, terreno_, difesa_->seme());
+    if (passi_ % 60 == 0) {
+        quadro_civile_->aggiorna(t, radar_del_civile_, piani_cielo_);
+        quadro_militare_->aggiorna(t, radar_del_militare_, piani_cielo_);
+    }
+}
+
+void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
+    voli_istanze_.clear();
+    voli_puntini_.clear();
+    voli_luci_.clear();
+    if (!prepara_calendario()) return;
     if (modelli_voli_.empty()) modelli_voli_.resize(calendario_->tipi().size());
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     const bool termica = temperatura != 0.0, notte = sole_el_ < 3.0;   // col buio e col crepuscolo le luci si vedono

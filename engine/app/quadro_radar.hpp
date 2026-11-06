@@ -1,0 +1,58 @@
+#pragma once
+// Il quadro radar di un centro (nodo 49; progetto docs/06_progetto_mondo_vivo.md §3.3, dossier 23 §3.10 e §6.5–6.7): i radar danno le tracce, il centro le fonde per vicinanza
+// e le confronta coi piani di volo. Chi risponde e ha un piano ha un nome; chi non risponde resta senza. Nessuno ha un cursore su qualcuno: quel che non esce da un radar
+// qui non c'è, e un'eco nascosta sotto quella di un aereo di linea non è un problema di nessuno. Chi deve farci qualcosa arriva coi nodi 50 e 52.
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "nucleo/radar.hpp"
+
+namespace prizrak {
+
+enum class Correlazione : std::uint8_t { in_corso, correlata, vfr, sconosciuta };
+
+struct PianoDepositato {
+    int codice = -1;
+    const std::string* nominativo = nullptr;
+    double x = 0, y = 0;   // dove dovrebbe essere adesso
+};
+
+struct TracciaQuadro {
+    int numero = 0;
+    double x = 0, y = 0, z = 0, vx = 0, vy = 0, t_prima = 0, t_ultima = 0, t_decide = 0;
+    bool ha_quota = false;
+    int codice = -1;
+    Correlazione stato = Correlazione::in_corso;
+    std::string nominativo;
+    int id_vero = 0;   // solo per il debriefing, il replay e le prove: il centro non lo sa
+};
+
+class QuadroRadar {
+public:
+    // militare: il confronto col piano e l'IFF richiede 1–3 minuti; civile: l'etichetta c'è appena il transponder risponde
+    QuadroRadar(std::string nome, bool militare, std::uint64_t seme);
+    void aggiorna(double t, const std::vector<const Radar*>& radar, const std::vector<PianoDepositato>& piani);
+
+    const std::string& nome() const { return nome_; }
+    const std::vector<TracciaQuadro>& tracce() const { return tracce_; }
+    int quante(Correlazione c) const;
+    // per il debriefing: se il Prizrak è mai stato sul quadro, e per quanto come traccia che nessuno sa dire chi sia
+    bool prizrak_visto() const { return prizrak_visto_; }
+    double prizrak_sconosciuto_s() const { return prizrak_sconosciuto_s_; }
+    std::uint64_t impronta() const;
+
+private:
+    std::string nome_;
+    bool militare_;
+    std::uint64_t seme_;
+    int ultimo_ = 0;
+    double t_ = -1.0;
+    std::vector<TracciaQuadro> tracce_;
+    std::vector<TracciaRadar> arrivate_;
+    bool prizrak_visto_ = false;
+    double prizrak_sconosciuto_s_ = 0.0;
+};
+
+}  // namespace prizrak

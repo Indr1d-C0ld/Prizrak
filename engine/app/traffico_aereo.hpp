@@ -17,7 +17,8 @@ enum class GenereVolo : std::uint8_t { linea, charter, cargo, posta, trasferimen
 
 struct TipoAereo {
     std::string id, modello;
-    double tas_ms = 0, livello_min_m = 0, livello_max_m = 0, salita_ms = 0, discesa_ms = 0, vat_ms = 0, scalo_s = 0;
+    double tas_ms = 0, livello_min_m = 0, livello_max_m = 0, salita_ms = 0, discesa_ms = 0, vat_ms = 0, scalo_s = 0, sigma_m2 = 10.0;
+    bool modo_c = true;   // il transponder dà la quota; i piccoli spesso no
 };
 
 struct AeroportoRete {
@@ -27,14 +28,20 @@ struct AeroportoRete {
     bool fissato = false;   // non un aeroporto: l'ingresso di chi viene da lontano, già in quota
 };
 
+struct RadarCivile {
+    std::string nome, file;
+    double x = 0, y = 0, z = 0;   // z: il suolo
+};
+
 struct PosaVolo {
-    double x = 0, y = 0, z = 0, prua = 0, beccheggio = 0, rollio = 0, velocita = 0;
+    double x = 0, y = 0, z = 0, prua = 0, beccheggio = 0, rollio = 0, velocita = 0, vz = 0;
     bool a_terra = false, faro = false;   // il faro d'atterraggio: sotto i 10 000 piedi
 };
 
 struct VoloCalendario {
     std::string nominativo;     // «CLIPPER 630»
     int coda = 0, tipo = 0, da = 0, a = 0;
+    int codice_ssr = -1;        // quello che risponde al radar secondario, il numero in ottale come si legge
     GenereVolo genere = GenereVolo::linea;
     double t_partenza = 0, t_arrivo = 0;   // secondi dall'inizio del giorno chiesto: negativi ieri, oltre 86400 domani
     double ritardo_s = 0;
@@ -54,7 +61,7 @@ class CalendarioAereo {
 public:
     static CalendarioAereo carica(const std::string& file, const Terreno& terreno);   // lancia std::runtime_error
     // Il giorno: dell'anno, come per il Sole: 1 è il 1° gennaio 1986, un mercoledì. Scala: la regola del traffico.
-    // Ci sono anche la coda di ieri e l'inizio di domani. Ogni giorno le flotte ripartono: la coda non è la stessa a cavallo della mezzanotte
+    // Ci sono anche la coda di ieri e l'inizio di domani: gli aerei restano gli stessi a cavallo della mezzanotte
     void genera(int giorno_anno, std::uint64_t seme, double scala = 1.0);
 
     const std::vector<VoloCalendario>& voli() const { return voli_; }
@@ -64,6 +71,8 @@ public:
     std::uint64_t seme() const { return seme_; }
     double scala() const { return scala_; }
     int code() const { return code_; }
+    const std::vector<RadarCivile>& radar_civili() const { return radar_civili_; }
+    const std::string& nome_quadro_civile() const { return nome_quadro_civile_; }
     std::uint64_t impronta() const;   // del calendario: per le prove
     int indice_aeroporto(const std::string& id) const;
 
@@ -79,8 +88,16 @@ private:
         double quota_max_m = 1e9;
         bool ritorno = false;
     };
-    void genera_giorno(int giorno_anno, int quale);
+    struct Coda {
+        int id, tipo;
+        std::string compagnia;
+        int dove;
+        double pronto;   // da quando può ripartire, in secondi dall'inizio del suo giorno: lo scalo accorciato al massimo
+    };
+    void genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta);
     void prepara_volo(VoloCalendario& v, const Servizio& s, bool al_contrario, std::uint64_t h) const;
+    std::vector<RadarCivile> radar_civili_;
+    std::string nome_quadro_civile_ = "ATC";
     std::vector<TipoAereo> tipi_;
     std::vector<AeroportoRete> aeroporti_;
     std::vector<Servizio> servizi_;

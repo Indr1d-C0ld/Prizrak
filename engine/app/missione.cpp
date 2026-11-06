@@ -188,6 +188,21 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
         if (d->avvistato() && !avvistato_) evento("visto a occhio da " + d->chi_ha_visto());
         avvistato_ = d->avvistato();
+        // i quadri radar: una riga la prima volta, e quanto l'ha coperto il traffico
+        if (const QuadroRadar* q = v.quadro_civile(); q && q->prizrak_visto() && !su_quadro_civile_) {
+            su_quadro_civile_ = true;
+            evento("eco senza risposta sul quadro di " + q->nome());
+        }
+        if (const QuadroRadar* q = v.quadro_militare()) {
+            if (q->prizrak_sconosciuto_s() > 0.0 && !su_quadro_militare_) {
+                su_quadro_militare_ = true;
+                evento("traccia sconosciuta sul quadro di " + q->nome());
+            }
+            quadro_sconosciuto_s_ = q->prizrak_sconosciuto_s();
+            nome_quadro_ = q->nome();
+            battute_nascoste_ = 0;
+            for (const auto& r : d->radar()) battute_nascoste_ += r->nascoste(1);
+        }
         if (esposizione_.empty()) {
             for (std::size_t i = 0; i < radar.size(); ++i) {
                 // nomi brevi per il debriefing: «HPI A», «PAR», «TPS-43E»; davanti il posto, per i siti fuori dalla missione
@@ -330,6 +345,8 @@ std::vector<std::string> Missione::osservazioni() const {
         o.push_back(riga + ". Voto -" + std::to_string(p) + ".");
     }
     if (scia_s_ > 60.0) o.push_back("Scia per " + std::to_string(static_cast<int>(scia_s_)) + " s: ti hanno visto da lontano.");
+    if (quadro_sconosciuto_s_ > 0.0) o.push_back("Traccia ignota per " + nome_quadro_ + ": " + std::to_string(static_cast<int>(quadro_sconosciuto_s_)) + " s.");
+    if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)

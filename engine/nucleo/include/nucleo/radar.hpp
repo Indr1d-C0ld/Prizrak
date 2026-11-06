@@ -29,6 +29,8 @@ struct DatiRadar {
     double v_min = 15.0, h_antenna = 5.0;
     int m = 2, n = 3;
     double potenza_picco_kw = 100.0, lobi_laterali_db = -30.0, guadagno_dbi = 33.0;
+    double risoluzione_m = 1000.0, fascio_el = 0.0;   // la cella: dentro, più aerei fanno un'eco sola. fascio_el 0: un 2D, non separa in quota
+    double ssr_km = 0.0;                              // l'interrogatore: chi ha il transponder risponde, senza contare l'eco
 
     double k_r() const;   // costante calibrata (m⁴/m²)
     static DatiRadar carica(const std::string& percorso);   // lancia std::runtime_error
@@ -90,6 +92,18 @@ struct BersaglioRadar {
     unsigned configurazioni = 0;
     double moltiplica_sigma = 1.0;          // il rivestimento danneggiato (nodo 10)
     const CampoPioggia* pioggia = nullptr;  // la pioggia sul percorso; nullptr: asciutto
+    const FirmaRadar* firma = nullptr;      // la sua; nullptr: quella che si passa al radar
+    int codice = -1;                        // il transponder (nodo 49): −1 non risponde
+    bool modo_c = false;                    // e dà la quota
+    bool con_storia = true;                 // tiene i passaggi per il replay: non per il traffico
+};
+
+// Quel che un radar sa di una sua traccia aperta (nodo 49): dov'era all'ultima battuta, con l'errore dell'apparato. Chi la legge non sa chi è, salvo che si identifichi
+struct TracciaRadar {
+    int id = 0;                             // solo per il debriefing e le prove: nessuna mente lo usa
+    double x = 0, y = 0, z = 0, vx = 0, vy = 0, t = -1.0;
+    bool ha_quota = false;
+    int codice = -1;
 };
 
 // Esito di un passaggio del fascio, per le bolle di scoperta e il debriefing
@@ -97,6 +111,7 @@ struct Passaggio {
     double t = 0, distanza = 0, sigma = 0, snr = 0, pd = 0;
     double x = 0, y = 0;   // dove era il bersaglio
     bool visibile = false, nel_notch = false, scoperto = false;
+    int nascosto_da = 0;   // un'eco sola con quel bersaglio, più forte: questa non è uscita
 };
 
 class Radar {
@@ -119,6 +134,9 @@ public:
     void accendi(bool si) { acceso_ = si; }
     bool traccia(int id_bersaglio) const;            // traccia aperta (M su N)
     bool emette_su(int id_bersaglio) const;          // illuminatore puntato su quel bersaglio
+    bool traccia_senza_risposta() const;             // una traccia aperta che all'IFF non risponde
+    void tracce(std::vector<TracciaRadar>& fuori) const;   // le aperte, in fondo a quelle che ci sono già
+    int nascoste(int id_bersaglio) const;            // i passaggi in cui l'eco era sotto quella di un altro
     const std::vector<Passaggio>& storia(int id_bersaglio) const;
     std::uint64_t impronta() const;
 
@@ -150,9 +168,12 @@ private:
         bool traccia = false;
         std::vector<Passaggio> storia;
         std::uint64_t scansioni = 0;
+        int codice = -1, nascoste = 0;
+        TracciaRadar ultima;
     };
     Stato& stato(int id);
-    void valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme);
+    void valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme, const std::vector<BersaglioRadar>* tutti = nullptr);
+    int chi_copre(const BersaglioRadar& b, const Passaggio& p, const FirmaRadar& firma, const Terreno& terreno, const std::vector<BersaglioRadar>& tutti) const;
 
     DatiRadar d_;
     int id_;

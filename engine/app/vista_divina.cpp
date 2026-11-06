@@ -271,6 +271,18 @@ void ScenaReplay::disegna_divina(Tela& t) {
         a_schermo(scia[i][0], scia[i][1], px, py);
         t.linea(qx, qy, px, py, blocco::AMBRA + 7);
     }
+    // il cielo: i voli dove sono, e quel che ne sa il centro. Un quadrato per traccia: verde col nome, giallo se si sta guardando, rosso se non si sa chi è
+    for (std::size_t i = 1; i < v.bersagli_cielo().size(); ++i) {
+        a_schermo(v.bersagli_cielo()[i].x, v.bersagli_cielo()[i].y, px, py);
+        t.pixel(px, py, GRIGIO);
+    }
+    if (const QuadroRadar* q = v.quadro_militare())
+        for (const TracciaQuadro& k : q->tracce()) {
+            a_schermo(k.x, k.y, px, py);
+            const std::uint8_t c = k.stato == Correlazione::sconosciuta ? ROSSO : k.stato == Correlazione::in_corso ? GIALLO : VERDE;
+            t.cornice(px - 2, py - 2, 5, 5, c);
+            if (segui_ && !k.nominativo.empty()) b7_.disegna(t, px + 5, py - 3, k.nominativo, c);
+        }
     if (const DifesaAerea* d = v.difesa()) {
         const double ora = tempo();
         std::vector<std::array<int, 2>> sigle;   // i radar di un sito stanno a pochi pixel: le sigle si mettono in colonna
@@ -370,6 +382,11 @@ void ScenaReplay::disegna_pannello(Tela& t) {
         b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(riga), GRIGIO);
     }
     y += 8;
+    for (const QuadroRadar* q : {v.quadro_militare(), v.quadro_civile()})
+        if (q) {
+            b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(q->nome()) + ": " + std::to_string(q->tracce().size()) + " TRACCE, " + std::to_string(q->quante(Correlazione::sconosciuta)) + " IGNOTE", q->quante(Correlazione::sconosciuta) > 0 ? ROSSO : GRIGIO);
+            y += 8;
+        }
     b7_.disegna(t, PANNELLO.x + 6, y, "VISTO ALMENO UNA VOLTA", GRIGIO);
     y += 12;
     for (const std::size_t i : radar_nel_pannello(*d, b)) {
@@ -407,7 +424,7 @@ void ScenaReplay::disegna_pannello(Tela& t) {
     y += 2;
     t.linea_orizzontale(PANNELLO.x + 6, PANNELLO.x + PANNELLO.w - 7, y, SCURO);
     y += 5;
-    static constexpr const char* LEGENDA[] = {"AMBRA  BOLLA DI SCOPERTA", "ROSSO  TRACCIA, SCOPERTA", "VERDE  FASCIO", "TURCHESE  LOBI DELLA FIRMA"};
+    static constexpr const char* LEGENDA[] = {"AMBRA  BOLLA DI SCOPERTA", "ROSSO  TRACCIA, SCOPERTA", "VERDE  FASCIO, TRACCIA CON NOME", "TURCHESE  LOBI DELLA FIRMA"};
     static constexpr std::uint8_t COLORI[] = {BOLLA, ROSSO, FASCIO, LOBI};
     for (std::size_t i = 0; i < std::size(LEGENDA) && y + 9 < PANNELLO.y + PANNELLO.h; ++i, y += 10) b7_.disegna(t, PANNELLO.x + 8, y, LEGENDA[i], COLORI[i]);
 }

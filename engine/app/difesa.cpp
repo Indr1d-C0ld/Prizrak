@@ -498,7 +498,7 @@ void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
     // i radar di scoperta riportano al centro; con le tracce di tutti sa che c'è qualcuno dopo il ritardo, e dopo l'altro ritardo l'ordine arriva a una batteria sola: la più vicina che può
     bool vede = false;
     for (const auto& e : elementi_)
-        if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e") && radar_[static_cast<std::size_t>(e.radar)]->traccia(p.id)) vede = true;
+        if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e") && radar_[static_cast<std::size_t>(e.radar)]->traccia_senza_risposta()) vede = true;
     // il punto dei due ascoltatori arriva per la sua strada, col suo ritardo (allerta_esm)
     const bool punto = (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_;
     if (vede || punto) {
@@ -535,7 +535,7 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     for (const auto& e : elementi_) {
         if (e.radar < 0 || e.batteria != indice) continue;
         const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
-        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia(p.id)) scoperto = true;
+        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia_senza_risposta()) scoperto = true;   // chi risponde all'IFF non è un problema: fra quelli che non rispondono, per ora c'è solo il Prizrak
         if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
     }
     const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->traccia(p.id);
@@ -601,11 +601,15 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
 }
 
 void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const FirmaRadar& firma, double prua_prizrak,
-                        double rollio_prizrak) {
+                        double rollio_prizrak, const std::vector<BersaglioRadar>* tutti) {
     t_ = t;
     if (!ascolto_.empty()) ascolta(t, p);
-    const std::vector<BersaglioRadar> bersagli{p};
-    for (auto& r : radar_) r->passo(t, dt, bersagli, firma, terreno_, seme_);
+    if (tutti) {
+        for (auto& r : radar_) r->passo(t, dt, *tutti, firma, terreno_, seme_);
+    } else {
+        const std::vector<BersaglioRadar> bersagli{p};
+        for (auto& r : radar_) r->passo(t, dt, bersagli, firma, terreno_, seme_);
+    }
 
     if (centro_.attivo) aggiorna_centro(t, p);
     for (int i = 0; i < static_cast<int>(batterie_.size()); ++i) catena(i, t, p);

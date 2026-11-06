@@ -93,8 +93,9 @@ public:
     // cartella dati e file dello scenario; lancia std::runtime_error se mancano i file
     DifesaAerea(const std::string& dati, const std::string& scenario, const Terreno& terreno, bool altri_siti = false, const std::map<std::string, std::array<double, 2>>* spostati = nullptr);
 
+    // tutti: quel che c'è nel cielo, il Prizrak compreso (nodo 49); nullptr: lui solo
     void passo(double t, double dt, const BersaglioRadar& prizrak, const FirmaRadar& firma, double prua_prizrak,
-               double rollio_prizrak);
+               double rollio_prizrak, const std::vector<BersaglioRadar>* tutti = nullptr);
 
     const std::vector<Istanza>& istanze() const { return istanze_; }
     const std::vector<std::unique_ptr<Radar>>& radar() const { return radar_; }

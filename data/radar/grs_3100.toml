@@ -1,0 +1,27 @@
+# GRS/N 3100, il radar civile di rotta: Neunkirchner Höhe, Deister. Formato: data/radar/FORMATO.md.
+# Dossier 23 §6.5: banda L, 120 NM, fascio 1,5°, SSR 200 NM [A], anni '70. Quale impianto servisse Frankfurt nel 1986 non si è trovato: STIMA.
+
+nome = "GRS 3100"
+banda = "L"
+f_ghz = 1.3
+
+# 120 NM su 8 m², il riferimento civile tedesco del SRE-M [M]: l'accoppiata è STIMA. Contro il Prizrak di fronte (0,1–0,3 m²): circa 85 km
+r_rif_km = 222.0
+sigma_rif_m2 = 8.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+
+tipo = "rotante"
+giri_min = 5.1                   # 11,7 s, come il SRE-M [M]; STIMA per il GRS
+settore_deg = 360.0
+el_min_deg = -1.0                # STIMA: da un'altura guarda un po' in giù
+el_max_deg = 40.0                # 40 000 ft a 120 NM stanno sotto i 6°: STIMA largo
+fascio_az_deg = 1.5              # [A]
+
+elaborazione = "mti"
+v_min_ms = 15.0                  # STIMA
+h_antenna_m = 30.0               # STIMA: una torre sull'altura
+risoluzione_m = 1000.0           # dal SRE-M [M]
+ssr_km = 370.0                   # 200 NM [A]
+m_di_n = [2, 3]                  # STIMA, come i militari

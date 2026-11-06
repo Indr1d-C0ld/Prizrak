@@ -54,6 +54,8 @@ Il `DifesaAerea` di oggi si scompone: ogni radar produce **tracce**; un centro l
 
 Si riempie per famiglie: traffico civile e controllori; NATO; Patto di Varsavia, che **non sa nemmeno che il Prizrak esiste**; mezzi a terra e persone.
 
+**Un aereo civile può finire in mezzo a un attacco** (scelta dell'utente del 6/11/2026): quando la sorveglianza a terra e i suoi missili saranno completi, un missile o un razzo a ricerca può colpirne uno per errore, se la traccia è sbagliata o il cercatore prende il bersaglio più grosso. Non è uno scenario scritto: è un esito possibile del sistema, e va pesato nelle prove e nell'escalation (§3.4). Da fare dopo il nodo 52, quando ci sono le catene di tutte e due le parti.
+
 ### 3.4 Le prove e l'escalation
 
 Ogni fatto del mondo ha quattro valori separati (dossier 23 §8.1): **rilevato, correlato, attribuito, intenzione**. L'escalation la decide chi ha le prove, in giorni, non il simulatore in tempo reale. Ognuno può tacere se rivelare i suoi sensori costa di più. Il caso peggiore non è l'abbattimento ma **lasciare un pezzo o qualcuno** (dossier 24 §C). Il caso più bello: nessuno ti accusa, ma un caccia decollato per colpa tua ha un incidente.
@@ -86,6 +88,7 @@ Dal dossier 24, Parte P. Prima il carrello e l'atterraggio, poi: finestra di con
 
 - **Aerofreno:** un pannello a comando idraulico sul dorso, dietro la cabina e verso la coda. Da progettare in modo fisicamente coerente: resistenza aggiunta, momento di beccheggio, limite di velocità e forza dell'attuatore, tempo di apertura, dipendenza dall'idraulica, guasti, **firma radar che sale a pannello aperto**, modello e vista esterna. Il tasto 2 sulla manetta e la voce FRENO AER. di oggi, non collegati, diventano veri.
 - **Carrello e freni:** comandi per estrarlo e metterlo in sede, con la leva sul pannello già presente e un tasto; tempi, spie, limite di velocità, resistenza che il volo sente, guasti. **Un carrello guasto mentre è estratto cambia l'aerodinamica:** una gamba fuori sola dà resistenza asimmetrica, imbardata e problemi di stabilità. **Freni alle ruote**, da assegnare a tasto e pulsante: nei dati della pista, con surriscaldamento, attrito secondo il fondo, e frenata differenziale se la ricerca la conferma.
+- **Flap:** veri, gestiti dal pilota, con le loro velocità limite e i loro tempi, e danneggiabili con le loro conseguenze (scelta dell'utente del 6/11/2026). Scioglie il punto aperto del dossier 25 §P9: il modello di oggi non ha flap, e senza non regge i numeri di decollo del dossier 09. I valori si rifanno con i flap in configurazione.
 - **Decollo:** dalla sua base, con la torre: chiamata, rullaggio, autorizzazione, decollo, in italiano e dagli stessi agenti del §3.3. Rullaggio, corsa, rotazione, carrello.
 - **Lista di controllo:** un blocco appunti da spuntare in cabina prima del rullaggio e del decollo, nello stile grafico del gioco; dopo, altre liste per atterraggio ed emergenze. Saltare una voce ha le sue conseguenze.
 - **Atterraggio:** finestre di rientro, guida su HUD di tipo pseudo-ILS con deviazioni verticale e laterale, sistema sovietico vero (RSBN/PRMG) da verificare nel dossier; pista, flare, frenata, paracadute freno, carrello coi suoi limiti.
@@ -98,12 +101,12 @@ Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi
 |---|---|---|
 | 48 | **Calendario e voli sul piano:** aerei veri nel cielo, con luci e modelli; aeroporti con movimenti | Un giorno intero generato: orari coerenti, scali, stesso seme stesso giorno, conteggi sopra Fulda dal §2.6 |
 | 49 | **Tracce e quadro radar:** più bersagli, correlazione, il Prizrak fra gli altri | L'impronta cambia: dichiarato. Costo misurato con 200 aerei |
-| 50 | **Fasi attive e controllori:** decollo, attesa, ILS, imprevisti, separazioni | Catene: un guasto cambia il piano e le rotazioni dopo |
+| 50 | **Fasi attive e controllori:** rullaggio, decollo, attesa, ILS, imprevisti, guasti e sinistri, separazioni; collisione e scia con il Prizrak | Catene: un guasto cambia il piano e le rotazioni dopo |
 | 51 | **Radio** | Ogni frase viene da un evento vero; ascolto per linea di vista |
 | 52 | **Militari in pace:** bassa quota, QRA, scramble, scorte, il turno sovietico | I casi storici del §4 rifatti come prova: stessa sequenza, stessi tempi |
 | 53 | **Prove ed escalation:** quattro valori, dopo-missione | Sequenza di eventi attesa per ogni livello |
-| 54 | **Riallineamento del gioco:** scheda, missioni, campagna | Le missioni di pace, da decidere al §8 |
-| 55 | **Aerofreno, carrello, decollo con la torre e lista di controllo, atterraggio con guida su HUD, poi pancia ed eiezione** (probabilmente più di un nodo) | Prestazioni, limiti e finestre dei dossier 24 e 25 |
+| 54 | **Riallineamento del gioco:** scheda, missioni, campagna; il cielo non si chiude più alla prima sortita, ma secondo lo stato del mondo | Le missioni di pace, da decidere al §8 |
+| 55 | **Flap, aerofreno, carrello, decollo con la torre e lista di controllo, atterraggio con guida su HUD, poi pancia ed eiezione** (probabilmente più di un nodo) | Prestazioni, limiti e finestre dei dossier 24 e 25 |
 | 56 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
 
 Ogni nodo: prove, manuale, commit a richiesta dell'utente.
