@@ -244,4 +244,10 @@ void Terreno::metri(double lat, double lon, double& x, double& y) const {
     y = (lat - lat_c_) * G * R_TERRA;
 }
 
+void Terreno::gradi(double x, double y, double& lat, double& lon) const {
+    constexpr double G = std::numbers::pi / 180.0;
+    lat = lat_c_ + y / R_TERRA / G;
+    lon = lon_c_ + x / (std::cos(lat_c_ * G) * R_TERRA) / G;
+}
+
 }  // namespace prizrak

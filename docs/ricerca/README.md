@@ -32,6 +32,7 @@ Le scelte che ne derivano stanno in `docs/00_VISIONE.md`.
 | 22 | [Radar meteo di bordo](22_radar_meteo_di_bordo.md) | Il radar meteo del Prizrak e la sua pagina |
 | 23 | [Traffico aereo, radio e sensori](23_traffico_aereo_radio_e_sensori.md) | Spazio aereo e corridoi, traffico civile e militare in pace, orari e imprevisti, scramble e scorte, scala delle prove, radio procedurali, chi vede cosa, disturbo. Quasi nessun dato è davvero del 1986: l'anno è sempre detto; §9.4 elenca le correzioni agli altri dossier | 6/11/2026 |
 | 24 | [Pancia, eiezione e aereo segreto](24_pancia_eiezione_e_aereo_segreto.md) | Atterraggio sulla pancia e forzato per suolo, scarico del carburante, carrello, sedile K-36 ed eiezione, conseguenze di un aereo segreto caduto, proposte per il motore | 6/11/2026 |
+| 25 | [Aerofreno, carrello, decollo e atterraggio](25_aerofreno_carrello_decollo_atterraggio.md) | Aerofreno sul dorso, carrello e suoi limiti, gamba bloccata, freni, decollo con la torre, lista di controllo, finestre di rientro e guida pseudo-ILS su HUD. Corregge il dossier 09 su corsa e distacco e il 24 §P5 |
 
 ## Dossier possibili in seguito
 

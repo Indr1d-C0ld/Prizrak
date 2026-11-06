@@ -22,6 +22,7 @@ struct RegoleVolo {
     bool altri_siti = false;       // accese anche le altre batterie del teatro
     // il mondo
     double traffico = 1.0;
+    double traffico_aereo = 1.0;
     bool fuoco_fronte = true, strade_interrotte = true;
 
     bool operator==(const RegoleVolo&) const = default;

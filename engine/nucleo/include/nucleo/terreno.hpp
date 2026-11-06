@@ -61,6 +61,7 @@ public:
     double quota_oltre() const { return quota_oltre_; }   // quella del piano
     // Dal geografico al piano locale (equirettangolare attorno al centro)
     void metri(double lat, double lon, double& x, double& y) const;
+    void gradi(double x, double y, double& lat, double& lon) const;
     const std::string& origine() const { return origine_; }
 
 private:

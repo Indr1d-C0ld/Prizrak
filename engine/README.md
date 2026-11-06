@@ -187,6 +187,20 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Il calendario e i voli sul piano (nodo 48, 0.48.0)
+
+Il primo dei nodi del mondo vivo (`docs/06_progetto_mondo_vivo.md` §7, dossier 23). Lo strato più basso: nel cielo c'è il traffico civile del 1986, secondo un orario.
+
+- **Dati** (`data/traffico_aereo/rete.toml`): 19 tipi con le prestazioni del dossier 23 §2.8, aeroporti, punti delle aerovie, servizi. Orari veri del 1983 dove ci sono; altrove `quanti` e il profilo orario, STIMA tarata sul §2.6.
+- **Calendario** (`app/traffico_aereo.*`): `CalendarioAereo::genera(giorno, seme, scala)` costruisce il giorno da seme, con la coda di ieri e l'inizio di domani. Non è sul nastro: si rifà uguale. Assegna le code per compagnia e tipo: l'arrivo di una tratta è la partenza della seguente, il ritardo si propaga e lo scalo ne assorbe una parte.
+- **Voli sul piano:** nessuno stato, dove sta un volo è una funzione dell'ora (`VoloCalendario::posa`), su pochi segmenti: corsa, salita, crociera, discesa, finale a 3°, corsa. `posa_liscia` trasforma gli angoli delle aerovie in virate, solo per il disegno.
+- **Disegno** (`VoloProva::voli_nel_cielo`, da `mondo_modelli`): modello del tipo se misura almeno 3 punti sullo schermo, puntino se no, luci di notte. Il calendario e i modelli si caricano al primo disegno che li vuole.
+- **Non tocca la simulazione:** l'impronta resta `21310ECDE2A25405`. La regola `traffico_aereo` è sul nastro come le altre, ma per ora cambia solo quel che si vede.
+- **Corretto:** in `VoloProva::traffico_ora` il giorno della settimana era indietro di uno (sabato e domenica sbagliati per le strade). Il 17 ottobre è venerdì, quindi la missione non cambia.
+- **Riga di comando:** `prizrak --calendario-aereo <giorno> [ora]` stampa il giorno, o chi è in volo a quell'ora e dove.
+- **Limiti:** le flotte ripartono ogni giorno, la coda non continua a cavallo della mezzanotte. Non rullano, non hanno sinistri. Niente radar, niente collisioni, niente radio, niente militari: nodi 49–52. Se chi è fuori teatro arriva da «X_NORD» e simili, è un ingresso già in quota e non un aeroporto.
+- **Prove:** `test/prove_traffico_aereo.cpp`.
+
 ### Le opzioni estese (nodo 47, 0.47.0)
 
 - **`app/regole.*`:** `RegoleVolo` (cambia la simulazione: di serie quella vera, `standard()`, `differenze()`) e `OpzioniGrafica` (solo il disegno). Sette schede: generale, grafica, volo, mondo, torretta, tasti, joystick.
@@ -194,7 +208,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Nastro:** `PRZRPLY4`, con le regole in testa dopo lo stato; i `3` si leggono ancora, come regole vere. `ScenaReplay` le impone al suo volo. Vuote: vere.
 - **Grafica:** `ResaTerreno::pixel_per_cella`, `Popolamento::dettaglio` (soglie e tetti del livello di dettaglio; è di tutti i voli, come il mondo), ombre, riflessi, pioggia, riga degli F/S. `Finestra::imposta`: scala, schermo intero, vsync, gamma sulla tavolozza. `Audio::livello`, altezza del Morse.
 - **Con «non ti abbattono»** la scena ignora l'evento `abbattuto`: la difesa non ne tiene conto e continua a sparare.
-- **Non ancora:** bombe, guida e sgancio (blocco); limiti della torretta; radar; difficoltà e regole di partita (nodo 48).
+- **Non ancora:** bombe, guida e sgancio (blocco); limiti della torretta; radar; difficoltà e regole di partita (nodo 56).
 - **Impronta del pilota:** invariata, `21310ECDE2A25405`. **Le regole sono provate da prove automatiche; finestra, schermo intero, vsync, gamma e audio solo compilati: da vedere a mano.**
 
 ### Pausa, tasti, TCA e mascherina (nodo 46, 0.46.0)
@@ -277,7 +291,7 @@ I limiti lasciati dal nodo 42. Dossier 16 §2.5, §2.7, §5.1, §5.2, §5.5, §5
 - **Mezzi fermi** (`mezzi_fermi` in `tools/mondo/genera.py`): trattori, aerei sui piazzali secondo l'uso del catalogo, mezzi nelle basi. STIMA di tipo.
 - **Danni:** `colpo_mondo` colpisce anche chi passa; relitti che restano, conteggio dei civili. Non passano alla sortita dopo.
 - **Rigenerare `mondo.bin` sposta i numeri dei corpi:** i danni di una partita salvata con la 0.38–0.40 finiscono su corpi diversi.
-- **Non ancora:** mezzi di soccorso, code, deviazioni per un ponte rotto, voli civili (in guerra il cielo è chiuso), traffico militare fuori dalle colonne.
+- **Non ancora:** mezzi di soccorso, code, deviazioni per un ponte rotto, traffico militare fuori dalle colonne. I voli civili vengono col nodo 48.
 
 ### Colonne che guardano, manopole e il resto del tempo (nodo 40, 0.40.0)
 
@@ -753,6 +767,12 @@ engine/build/prizrak --istantanea istantanee/banco.bmp
 
 ```bash
 engine/build/prizrak --istantanea-volo istantanee/volo.bmp 20
+```
+
+Il calendario dei voli del 17 ottobre 1986, e chi è in volo alle 11 e dove (nodo 48):
+
+```bash
+engine/build/prizrak --calendario-aereo 290 11
 ```
 
 ```bash

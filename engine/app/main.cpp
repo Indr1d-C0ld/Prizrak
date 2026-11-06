@@ -14,6 +14,7 @@
 //   prizrak --sau ...                          con la missione: niente pilota di prova, il SAU in ROTTA dal decollo
 //   prizrak --istantanea-opzioni <file.bmp> <scheda>   senza finestra: la pagina delle opzioni, scheda 0–3
 //   prizrak --mascherina <cartella>            la mascherina da stampare, dai comandi di adesso
+//   prizrak --calendario-aereo <giorno> [ora]  il calendario dei voli di un giorno; con l'ora, chi è in volo e dove
 //   prizrak --diagnostica-ingressi             i joystick che vede SDL e il profilo di ciascuno
 //   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
 //   prizrak --carta <tacche>,<x>,<y> ...       la carta F3 ingrandita di tante tacche sul punto (x, y) dello schermo
@@ -54,6 +55,7 @@
 #include "mascherina.hpp"
 #include "opzioni.hpp"
 #include "scena_missione.hpp"
+#include "traffico_aereo.hpp"
 #include "scena_replay.hpp"
 #include "volo_prova.hpp"
 
@@ -279,6 +281,8 @@ int main(int argc, char** argv) {
         int scheda_o = 0;
         bool diagnostica_i = false;
         std::string cartella_m;
+        int giorno_c = 0;
+        double ora_c = -1.0;
         std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, nastro, salva_nastro, replay;
         double secondi_r = 0.0;
         bool segui = false;
@@ -312,6 +316,9 @@ int main(int argc, char** argv) {
             else if (a == "--istantanea-opzioni" && i + 2 < argc) {
                 istantanea_o = argv[++i];
                 scheda_o = std::atoi(argv[++i]);
+            } else if (a == "--calendario-aereo" && i + 1 < argc) {
+                giorno_c = std::atoi(argv[++i]);
+                if (i + 1 < argc && argv[i + 1][0] != '-') ora_c = std::stod(argv[++i]);
             } else if (a == "--diagnostica-ingressi") {
                 diagnostica_i = true;
             } else if (a == "--mascherina" && i + 1 < argc) {
@@ -388,6 +395,31 @@ int main(int argc, char** argv) {
             Tela t;
             m.disegna(t, 0.0, {});
             t.salva_bmp(istantanea_o, m.palette());
+            return 0;
+        }
+        if (giorno_c > 0) {
+            const Terreno terreno = Terreno::carica(dati + "/terreno/fulda");
+            CalendarioAereo c = CalendarioAereo::carica(dati + "/traffico_aereo/rete.toml", terreno);
+            c.genera(giorno_c, 1986);
+            const auto hhmm = [](double s) {
+                const int m = static_cast<int>(std::lround((s + 86400.0) / 60.0)) % 1440;
+                char b[8];
+                std::snprintf(b, sizeof b, "%02d:%02d", m / 60, m % 60);
+                return std::string(b);
+            };
+            for (const VoloCalendario& v : c.voli()) {
+                if (ora_c < 0.0 ? !v.oggi : !v.attivo(ora_c * 3600.0)) continue;
+                const auto& da = c.aeroporti()[static_cast<std::size_t>(v.da)];
+                const auto& al = c.aeroporti()[static_cast<std::size_t>(v.a)];
+                std::printf("%s-%s %-20s %-5s %-7s %-7s coda %d", hhmm(v.t_partenza).c_str(), hhmm(v.t_arrivo).c_str(), v.nominativo.c_str(), c.tipi()[static_cast<std::size_t>(v.tipo)].id.c_str(), da.id.c_str(), al.id.c_str(), v.coda);
+                if (ora_c >= 0.0) {
+                    const PosaVolo p = v.posa(ora_c * 3600.0);
+                    double lat = 0, lon = 0;
+                    terreno.gradi(p.x, p.y, lat, lon);
+                    std::printf("  %.3f,%.3f %5.0f m prua %3.0f %3.0f m/s", lat, lon, p.z, p.prua, p.velocita);
+                }
+                std::printf("\n");
+            }
             return 0;
         }
         if (!cartella_m.empty()) {

@@ -47,6 +47,7 @@
 #include "scena.hpp"
 #include "sole.hpp"
 #include "sistemi.hpp"
+#include "traffico_aereo.hpp"
 
 namespace prizrak {
 
@@ -791,6 +792,14 @@ private:
     std::shared_ptr<const Luoghi> luoghi_;
     std::shared_ptr<Popolamento> mondo_;       // abitati, oggetti e strade: solo da vedere
     Popolamento::Scena scena_mondo_;
+    // Il traffico aereo (nodo 48): solo da vedere, come le strade. Si carica al primo disegno
+    std::unique_ptr<CalendarioAereo> calendario_;
+    bool calendario_provato_ = false;
+    std::vector<std::unique_ptr<Modello>> modelli_voli_;   // uno per tipo, al primo che si vede
+    std::vector<Istanza> voli_istanze_;
+    std::vector<PuntinoMondo> voli_puntini_;
+    std::vector<LucePunto> voli_luci_;
+    void voli_nel_cielo(const Camera& cam, double temperatura);
     Popolamento::Danni danni_mondo_;           // in questo volo; le parti investite si sommano colpo dopo colpo
     std::map<std::uint64_t, double> parti_mondo_;
     std::vector<const Ostacolo*> abbattuti_;   // quel che non si urta più
@@ -859,6 +868,12 @@ private:
     void segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stato);
     void mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, double temperatura);
     void mondo_modelli(Tela& t, const Camera& cam, double temperatura);
+public:
+    const CalendarioAereo* calendario_aereo() const { return calendario_.get(); }
+    const std::vector<Istanza>& voli_visti() const { return voli_istanze_; }
+    const std::vector<PuntinoMondo>& voli_lontani() const { return voli_puntini_; }
+    const std::vector<LucePunto>& voli_luci() const { return voli_luci_; }
+private:
     std::unique_ptr<ResaTerreno> resa_;
     Illuminazione il_;
     std::array<double, 256> luminanza_{};

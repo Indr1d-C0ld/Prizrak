@@ -221,7 +221,24 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Che cosa non fa.** Questi oggetti non fermano il laser. La bomba invece sì: scoppia sul primo tetto che incontra, e lì non fa cratere (§12.1.5, nodo 43).
 
-**Il traffico** (*nodo 41, versione 0.41.0*). Sulle strade girano auto, camion, furgoni e autobus; sulle ferrovie i treni; sui fiumi grandi i rimorchiatori. Oltre il confine ci sono Trabant, Wartburg e IFA. Di quanti sono deciso io (densità: stima; il dossier non ha trovato i conteggi del 1985), ma seguono l'ora: punte al mattino e alla sera, poca gente di notte, meno nel fine settimana. E seguono la guerra: alla prima sortita c'è ancora gente per strada, dopo le strade si svuotano e i treni si fermano quasi tutti. Il cielo è chiuso ai civili, quindi non ci sono voli di linea. Di notte vale l'oscuramento: fanali fiochi.
+**Il traffico** (*nodo 41, versione 0.41.0*). Sulle strade girano auto, camion, furgoni e autobus; sulle ferrovie i treni; sui fiumi grandi i rimorchiatori. Oltre il confine ci sono Trabant, Wartburg e IFA. Di quanti sono deciso io (densità: stima; il dossier non ha trovato i conteggi del 1985), ma seguono l'ora: punte al mattino e alla sera, poca gente di notte, meno nel fine settimana. E seguono la guerra: alla prima sortita c'è ancora gente per strada, dopo le strade si svuotano e i treni si fermano quasi tutti. Di notte vale l'oscuramento: fanali fiochi.
+
+**Il cielo** (*nodo 48, versione 0.48.0*). Sopra di te c'è il traffico civile di un giorno vero del 1986, e ogni aereo vola perché ha un orario:
+
+- **Il corridoio per Berlino.** Pan Am, British Airways e Air France, solo loro, passano proprio da Fulda ed entrano nella RDT a Mansbach. Stanno sotto i 10 000 piedi, larghi 32 km: migliaia dispari verso Berlino, pari verso Francoforte. Lufthansa non può entrarci.
+- **Francoforte verso nord.** Hannover, Amburgo e Brema passano da Fulda in salita o in discesa.
+- **I sorvoli nord-sud,** molto più in alto, fra 7500 e 11 000 m.
+- **La posta di notte.** Nelle notti feriali gli aerei arrivano a Francoforte verso mezzanotte e ripartono dopo le 00:30. Fra le 2 e le 5 il cielo è quasi vuoto.
+- **La RDT ha i suoi voli,** Interflug e Aeroflot sulle sue aerovie. Nessuna aerovia civile attraversa il confine interno, tranne il corridoio.
+- **L'aviazione generale,** qualche Cessna di giorno fra Fulda-Jossa e Kassel.
+
+Sopra Fulda passano circa 160 aerei in un giorno feriale, con un picco di una dozzina l'ora al mattino. Il sabato e la domenica ce ne sono meno, e la posta non vola. D'estate crescono i charter. Un aereo fa più tratte al giorno: arriva, resta allo scalo e riparte, e un ritardo si trascina sul volo dopo. Sono gli stessi aerei e gli stessi orari ogni volta che rifai la stessa missione, e cambiano con il seme e con il giorno.
+
+Di notte li riconosci dalle luci: rossa a sinistra, verde a destra, bianca in coda, il lampeggiante rosso e gli strobo. Sotto i 10 000 piedi hanno anche il faro. Di giorno, da lontano, sono un puntino. Li regola **VOLI CIVILI** nelle opzioni, scheda MONDO.
+
+**Quanto è vero.** I numeri di volo e gli orari del corridoio e di Francoforte vengono da orari del 1983: nel 1986 possono essere cambiati. Le aerovie sono del 1968–78. I flussi che non hanno orario sono una stima tarata sui totali, con un margine del ±50%.
+
+**Che cosa non fanno ancora.** Per ora volano e basta. Non ti vedono, non ti sentono e non parlano; non li vede il radar di nessuno e non ci si può sbattere contro, né colpirli. Non rullano: compaiono in testa alla pista e spariscono a fine corsa. Non hanno imprevisti. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 

@@ -1270,7 +1270,7 @@ Popolamento::Traffico VoloProva::traffico_ora() const {
     // L'andamento feriale del dossier 14 §2.4, in frazione della punta: STIMA [B]. La domenica la metà, e senza camion: qui non si distinguono
     const double ora = std::fmod(cielo_ora_ + 24.0, 24.0);
     const double giorno = ora < 5.0 ? 0.1 : ora < 6.0 ? 0.3 : ora < 10.0 ? 1.0 : ora < 16.0 ? 0.65 : ora < 20.0 ? 1.0 : 0.3;
-    const int settimana = (cielo_giorno_ + 1) % 7;   // il 1° gennaio 1986 è mercoledì; 0 è domenica
+    const int settimana = (cielo_giorno_ + 2) % 7;   // il 1° gennaio 1986, giorno 1, è mercoledì; 0 è domenica
     const double festa = settimana == 0 ? 0.55 : settimana == 6 ? 0.7 : 1.0;
     // La situazione (§2.7). Alla prima sortita la guerra è appena cominciata e la gente è ancora per strada; dopo, le strade si svuotano e i treni si fermano
     const bool guerra = stato_.sortite > 0;
@@ -2203,6 +2203,74 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     if (!labbri_visti_.empty()) resa_->disegna_istanze(t, cam, labbri_visti_, 0.0);
     if (!soccorsi_vivi_.empty()) resa_->disegna_istanze(t, cam, soccorsi_vivi_, 0.0);
     if (!scena_mondo_.luci.empty()) resa_->disegna_luci(t, cam, scena_mondo_.luci);
+    voli_nel_cielo(cam, temperatura);
+    if (!voli_puntini_.empty()) resa_->disegna_puntini(t, cam, voli_puntini_, temperatura);
+    if (!voli_istanze_.empty()) resa_->disegna_istanze(t, cam, voli_istanze_, 0.0);
+    if (!voli_luci_.empty()) resa_->disegna_luci(t, cam, voli_luci_);
+}
+
+void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
+    voli_istanze_.clear();
+    voli_puntini_.clear();
+    voli_luci_.clear();
+    if (cielo_giorno_ < 0 || stato_.sortite > 0 || regole_.traffico_aereo <= 0.0) return;   // dopo la prima sortita è guerra, e il cielo è chiuso
+    if (!calendario_provato_) {
+        calendario_provato_ = true;
+        if (const std::string f = dati_ + "/traffico_aereo/rete.toml"; std::filesystem::exists(f)) calendario_ = std::make_unique<CalendarioAereo>(CalendarioAereo::carica(f, terreno_));
+    }
+    if (!calendario_) return;
+    const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986;
+    if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo) calendario_->genera(cielo_giorno_, seme, regole_.traffico_aereo);
+    if (modelli_voli_.empty()) modelli_voli_.resize(calendario_->tipi().size());
+    const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+    const bool termica = temperatura != 0.0, notte = sole_el_ < 3.0;   // col buio e col crepuscolo le luci si vedono
+    const V3 occhio = cam.pos();
+    constexpr double PX_MODELLO = 3.0;
+    constexpr auto ROSSO = static_cast<std::uint8_t>(blocco::SPIE + 2), VERDE = static_cast<std::uint8_t>(blocco::SPIE + 10), BIANCO = static_cast<std::uint8_t>(blocco::SPIE + 14);
+    const auto colore_lontano = static_cast<std::uint8_t>(blocco::NERI + 5);
+    for (const VoloCalendario& v : calendario_->voli()) {
+        if (!v.attivo(t_s)) continue;
+        const PosaVolo p = v.posa_liscia(t_s);
+        const double d = norma(V3{p.x, p.y, p.z} - occhio);
+        if (d > il_.visibilita * 2.0) continue;
+        auto& m = modelli_voli_[static_cast<std::size_t>(v.tipo)];
+        if (!m) m = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/" + calendario_->tipi()[static_cast<std::size_t>(v.tipo)].modello + ".toml"));
+        const double raggio = m->raggio;
+        if (d < il_.visibilita || termica) {
+            if (cam.focale() * raggio * 2.0 / std::max(d, 1.0) >= PX_MODELLO) {
+                Istanza i;
+                i.modello = m.get();
+                i.x = p.x, i.y = p.y, i.z = p.z;
+                i.prua = p.prua, i.beccheggio = p.beccheggio, i.rollio = p.rollio;
+                // STIME: l'aria fredda in quota, e i motori (dossier 07 §6.4)
+                if (termica) i.temperatura = temperatura - 0.0065 * p.z, i.caldo = 40.0;
+                voli_istanze_.push_back(std::move(i));
+            } else if (!notte || termica) {
+                PuntinoMondo q;
+                q.x = p.x, q.y = p.y, q.z = p.z;
+                q.alto = static_cast<float>(raggio * 0.25), q.largo = static_cast<float>(raggio * 1.2);
+                q.colore = colore_lontano;
+                voli_puntini_.push_back(q);
+            }
+        }
+        if (!notte || termica) continue;
+        // Le luci: rossa a sinistra, verde a destra, bianca in coda, il lampeggiante rosso e gli strobo, e il faro sotto i 10 000 piedi. Ciascun aereo col suo ritmo
+        const double pr = p.prua * G, ax = std::sin(pr), ay = std::cos(pr), dx = std::cos(pr), dy = -std::sin(pr);
+        const auto luce = [&](double av, double de, double su, std::uint8_t colore, int lato) {
+            voli_luci_.push_back({static_cast<float>(p.x + ax * av + dx * de), static_cast<float>(p.y + ay * av + dy * de), static_cast<float>(p.z + su), colore, static_cast<std::uint8_t>(lato)});
+        };
+        const double apertura = raggio * 0.85, fase = static_cast<double>(v.coda) * 0.37;
+        luce(0.0, -apertura, 0.0, ROSSO, 1);
+        luce(0.0, apertura, 0.0, VERDE, 1);
+        luce(-raggio, 0.0, 2.0, BIANCO, 1);
+        const int vicino = d < 8000.0 ? 2 : 1;
+        if (std::fmod(t_s + fase, 1.1) < 0.18) luce(0.0, 0.0, raggio * 0.2, ROSSO, vicino);
+        if (!p.a_terra && std::fmod(t_s + fase * 1.7, 1.4) < 0.08) {
+            luce(0.0, -apertura, 0.0, BIANCO, vicino);
+            luce(0.0, apertura, 0.0, BIANCO, vicino);
+        }
+        if (p.faro) luce(raggio, 0.0, -1.0, BIANCO, d < 15000.0 ? 2 : 1);
+    }
 }
 
 void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {

@@ -250,6 +250,7 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     lista(mondo, "", "TEMPO DI ALLERTA", "MOLTIPLICA QUANTO CI METTE UNA BATTERIA A METTERSI IN ALLERTA. VALE DAL PROSSIMO DECOLLO.", g.allerta, {0.5, 1.0, 2.0, 4.0}, 1);
     interr(mondo, "", "TUTTE LE BATTERIE", "ACCESE ANCHE LE BATTERIE VICINE, CHE LA MISSIONE TIENE SPENTE. MOLTO PIÙ DURO. VALE DAL PROSSIMO DECOLLO.", g.altri_siti, "ACCESE", "DELLA MISSIONE");
     lista(mondo, "MONDO", "TRAFFICO", "QUANTI MEZZI SULLE STRADE. VALE DAL PROSSIMO DECOLLO.", g.traffico, {0.0, 0.5, 1.0, 1.5, 2.0}, 1);
+    lista(mondo, "", "VOLI CIVILI", "QUANTI AEREI DI LINEA, CARGO E DA TURISMO NEL CIELO, SECONDO L'ORARIO DEL GIORNO. VALE DAL PROSSIMO DECOLLO.", g.traffico_aereo, {0.0, 0.5, 1.0, 1.5, 2.0}, 1);
     interr(mondo, "", "IL FUOCO SI ALLARGA", "IL FRONTE NEI BOSCHI E NEI CAMPI. VALE DAL PROSSIMO DECOLLO.", g.fuoco_fronte);
     interr(mondo, "", "STRADE INTERROTTE", "BUCHE E MACERIE CHIUDONO LE STRADE. VALE DAL PROSSIMO DECOLLO.", g.strade_interrotte);
     // la posizione sul foglio, scheda per scheda

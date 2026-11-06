@@ -1,0 +1,773 @@
+# Il traffico aereo civile del teatro, 1986 (nodo 48; dossier 23 §1, §2). Tutto è un calendario: ogni aereo vola perché ha un orario.
+# Orari veri dove ci sono, ma del 1983 (dossier 23 §2.4, §2.7): nel 1986 possono essere cambiati. Aerovie del 1968–78, che il dossier 23 §1.4 ritiene ancora valide (STIMA).
+# Coordinate dei radiofari e degli aeroporti lontani: ricostruite, a meno di qualche km. Chi vuole di più legge il dossier.
+# I flussi con «quanti» sono STIME tarate sui totali del dossier 23 §2.6 (sopra Fulda, ±50%) e §2.1 (Francoforte 684 movimenti al giorno).
+
+[regole]
+ritardo_probabilita = 0.08     # Pan Am 1984: 91,8% in orario, dossier 23 §2.4
+ritardo_max_min = 45.0         # STIMA
+assorbe = 0.4                  # il ritardo si assorbe del 30–50% a scalo: STIMA [B], dossier 23 §8.4
+fine_settimana = [0.8, 0.7]    # sabato, domenica: STIMA dal dossier 23 §2.6
+# Quanti decollano per ora, dal campione del dossier 23 §2.3 (Francoforte, aprile 1983): i flussi senza orario
+profilo = [0.1, 0.1, 0.05, 0.05, 0.1, 0.4, 1.3, 1.5, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.6, 0.3, 0.2]
+
+# --- i tipi: dossier 23 §2.8, Eurocontrol APM. In kt, ft/min e FL: si converte leggendo ---
+[[tipo]]
+id = "A300"
+modello = "unita/u446_airbus_a300b2_b4"
+tas_kt = 470
+fl = [330, 370]
+salita_ft_min = 2800
+discesa_ft_min = 2000
+vat_kt = 141
+scalo_min = 50.0
+[[tipo]]
+id = "A310"
+modello = "unita/u447_airbus_a310"
+tas_kt = 480
+fl = [330, 390]
+salita_ft_min = 2800
+discesa_ft_min = 2000
+vat_kt = 139
+scalo_min = 50.0
+[[tipo]]
+id = "B727"
+modello = "unita/u439_boeing_727_200"
+tas_kt = 450
+fl = [280, 350]
+salita_ft_min = 2000
+discesa_ft_min = 3000
+vat_kt = 133
+scalo_min = 35.0
+[[tipo]]
+id = "B732"
+modello = "unita/u440_boeing_737_200"
+tas_kt = 400
+fl = [250, 350]
+salita_ft_min = 1200
+discesa_ft_min = 3000
+vat_kt = 131
+scalo_min = 30.0
+[[tipo]]
+id = "B733"
+modello = "unita/u441_boeing_737_300"
+tas_kt = 429
+fl = [290, 370]
+salita_ft_min = 2000
+discesa_ft_min = 3000
+vat_kt = 132
+scalo_min = 30.0
+[[tipo]]
+id = "B742"
+modello = "unita/u442_boeing_747_200_sp_747_200f"
+tas_kt = 495
+fl = [330, 390]
+salita_ft_min = 1400
+discesa_ft_min = 2500
+vat_kt = 150
+scalo_min = 120.0
+[[tipo]]
+id = "DC93"
+modello = "unita/u443_dc_9_30_41"
+tas_kt = 440
+fl = [280, 350]
+salita_ft_min = 1500
+discesa_ft_min = 3000
+vat_kt = 127
+scalo_min = 30.0
+[[tipo]]
+id = "MD82"
+modello = "unita/u444_md_81_82"
+tas_kt = 440
+fl = [310, 370]
+salita_ft_min = 2500
+discesa_ft_min = 2000
+vat_kt = 136
+scalo_min = 35.0
+[[tipo]]
+id = "DC10"
+modello = "unita/u445_dc_10_30"
+tas_kt = 510
+fl = [330, 390]
+salita_ft_min = 1500
+discesa_ft_min = 2000
+vat_kt = 149
+scalo_min = 90.0
+[[tipo]]
+id = "L101"
+modello = "unita/u448_l_1011_tristar"
+tas_kt = 485
+fl = [330, 390]
+salita_ft_min = 1500
+discesa_ft_min = 2500
+vat_kt = 140
+scalo_min = 90.0
+[[tipo]]
+id = "F27"
+modello = "unita/u454_fokker_f27"
+tas_kt = 240
+fl = [150, 210]
+salita_ft_min = 1000
+discesa_ft_min = 1500
+vat_kt = 120
+scalo_min = 30.0
+[[tipo]]
+id = "F28"
+modello = "unita/u455_fokker_f28"
+tas_kt = 390
+fl = [250, 330]
+salita_ft_min = 1500
+discesa_ft_min = 3000
+vat_kt = 125
+scalo_min = 30.0
+[[tipo]]
+id = "BA11"
+modello = "unita/u449_bac_one_eleven_500"
+tas_kt = 425
+fl = [250, 330]
+salita_ft_min = 1500
+discesa_ft_min = 2000
+vat_kt = 137
+scalo_min = 30.0
+[[tipo]]
+id = "T134"
+modello = "unita/u450_tu_134a"
+tas_kt = 400
+fl = [330, 360]
+salita_ft_min = 1500
+discesa_ft_min = 3000
+vat_kt = 150
+scalo_min = 60.0
+[[tipo]]
+id = "T154"
+modello = "unita/u451_tu_154b_m"
+tas_kt = 475
+fl = [330, 380]
+salita_ft_min = 2000
+discesa_ft_min = 3000
+vat_kt = 130
+scalo_min = 60.0
+[[tipo]]
+id = "IL18"
+modello = "unita/u453_il_18"
+tas_kt = 350
+fl = [230, 260]
+salita_ft_min = 800
+discesa_ft_min = 1000
+vat_kt = 130
+scalo_min = 60.0
+[[tipo]]
+id = "IL62"
+modello = "unita/u452_il_62m"
+tas_kt = 460
+fl = [330, 390]
+salita_ft_min = 1000
+discesa_ft_min = 1500
+vat_kt = 145
+scalo_min = 90.0
+[[tipo]]
+id = "DC8F"
+modello = "unita/u459_boeing_707f_dc_8_german_cargo"
+tas_kt = 460
+fl = [310, 370]
+salita_ft_min = 1500
+discesa_ft_min = 2500
+vat_kt = 145
+scalo_min = 90.0
+[[tipo]]
+id = "C172"
+modello = "unita/u460_cessna_150_152_172_182_pa_28"
+tas_kt = 115
+fl = [30, 60]
+salita_ft_min = 500
+discesa_ft_min = 500
+vat_kt = 65
+scalo_min = 25.0
+
+# --- gli aeroporti; pista: la prua d'atterraggio coi venti da ovest. «lontano»: fuori teatro, chi ci va sparisce oltre il bordo ---
+[[aeroporto]]
+id = "FRA"
+nome = "Francoforte"
+lat = 50.033
+lon = 8.570
+pista = 250
+[[aeroporto]]
+id = "HAJ"
+nome = "Hannover"
+lat = 52.461
+lon = 9.685
+pista = 270
+[[aeroporto]]
+id = "NUE"
+nome = "Norimberga"
+lat = 49.499
+lon = 11.078
+pista = 280
+[[aeroporto]]
+id = "TXL"
+nome = "Berlino Tegel"
+lat = 52.560
+lon = 13.288
+pista = 260
+[[aeroporto]]
+id = "SXF"
+nome = "Berlino Schönefeld"
+lat = 52.380
+lon = 13.523
+pista = 250
+[[aeroporto]]
+id = "LEJ"
+nome = "Lipsia"
+lat = 51.424
+lon = 12.236
+pista = 260
+[[aeroporto]]
+id = "ERF"
+nome = "Erfurt"
+lat = 50.980
+lon = 10.958
+pista = 280
+[[aeroporto]]
+id = "KSF"
+nome = "Kassel-Calden"
+lat = 51.408
+lon = 9.378
+pista = 90
+[[aeroporto]]
+id = "FUJ"
+nome = "Fulda-Jossa"
+lat = 50.474
+lon = 9.442
+pista = 280
+[[aeroporto]]
+id = "HAM"
+nome = "Amburgo"
+lat = 53.630
+lon = 9.988
+pista = 230
+lontano = true
+[[aeroporto]]
+id = "BRE"
+nome = "Brema"
+lat = 53.047
+lon = 8.787
+pista = 270
+lontano = true
+[[aeroporto]]
+id = "MUC"
+nome = "Monaco Riem"
+lat = 48.138
+lon = 11.690
+pista = 260
+lontano = true
+[[aeroporto]]
+id = "STR"
+nome = "Stoccarda"
+lat = 48.690
+lon = 9.222
+pista = 250
+lontano = true
+[[aeroporto]]
+id = "ZRH"
+nome = "Zurigo"
+lat = 47.458
+lon = 8.548
+pista = 280
+lontano = true
+[[aeroporto]]
+id = "CGN"
+nome = "Colonia"
+lat = 50.866
+lon = 7.143
+pista = 250
+lontano = true
+[[aeroporto]]
+id = "PRG"
+nome = "Praga"
+lat = 50.101
+lon = 14.260
+pista = 250
+lontano = true
+# ingressi di chi viene da lontano: oltre il bordo del teatro, con la direzione giusta
+[[aeroporto]]
+id = "X_NORD"
+nome = "dalla Scandinavia"
+lat = 55.60
+lon = 10.40
+pista = 180
+lontano = true
+fissato = true
+[[aeroporto]]
+id = "X_SUD"
+nome = "dalle Alpi"
+lat = 47.20
+lon = 10.60
+pista = 0
+lontano = true
+fissato = true
+[[aeroporto]]
+id = "X_OVEST"
+nome = "da ovest"
+lat = 50.30
+lon = 5.00
+pista = 90
+lontano = true
+fissato = true
+[[aeroporto]]
+id = "X_SO"
+nome = "da sud-ovest"
+lat = 47.90
+lon = 6.20
+pista = 60
+lontano = true
+fissato = true
+[[aeroporto]]
+id = "X_EST"
+nome = "verso Cheb"
+lat = 50.10
+lon = 12.90
+pista = 270
+lontano = true
+fissato = true
+
+# --- i punti delle aerovie ---
+[punti]
+FUL = [50.5925, 9.5722]   # VOR di Fulda, dossier 23 §1.4
+MAS = [50.79, 9.93]       # Mansbach, ingresso del corridoio sud
+CHA = [50.05, 9.15]       # Charlie, Spessart
+FFM = [50.03, 8.57]
+DLE = [52.18, 9.73]       # Leine
+SOG = [51.75, 9.60]       # Solling
+WRB = [51.50, 9.10]       # Warburg
+NUB = [49.50, 11.05]      # Norimberga
+SCF = [50.03, 10.22]      # Schweinfurt
+EDE = [51.10, 8.75]       # Eder
+BGE = [51.30, 8.60]       # Bigge
+TRT = [54.50, 13.25]      # AWY 1, Trent
+FLD = [53.60, 13.30]      # Friedland
+SBK = [53.00, 13.40]      # Steinbeck
+FWE = [52.40, 14.05]      # Fürstenwalde
+BOX = [51.40, 14.60]      # Boxberg
+ZIT = [50.90, 14.80]      # Zittau
+LEJV = [51.40, 12.20]     # Lipsia
+RDG = [49.20, 12.50]      # Roding
+
+# --- i servizi. Ogni voce è una direzione; con «ritorno», anche l'altra: alle ore date, o da sola dopo blocco e scalo ---
+# Il corridoio sud: Pan Am, dossier 23 §2.4. Solo quote sotto i 10 000 ft
+[[servizio]]
+da = "FRA"
+a = "TXL"
+via = ["FUL", "MAS"]
+genere = "linea"
+compagnia = "CLIPPER"
+sigla = "PA"
+numero = 630
+tipi = ["B727", "A310"]
+partenze = ["08:00", "08:50", "10:00", "10:40", "11:30", "12:00", "13:50", "15:10", "16:40", "18:10", "20:40"]
+giorni = "tutti"
+quota_max_ft = 9500
+ritorno = true
+[[servizio]]
+da = "MUC"
+a = "TXL"
+via = ["NUB", "FUL", "MAS"]
+genere = "linea"
+compagnia = "CLIPPER"
+sigla = "PA"
+numero = 680
+tipi = ["B727"]
+partenze = ["08:10", "09:50", "11:40", "13:30", "15:40", "17:40"]
+giorni = "tutti"
+quota_max_ft = 9500
+ritorno = true
+[[servizio]]
+da = "STR"
+a = "TXL"
+via = ["CHA", "FUL", "MAS"]
+genere = "linea"
+compagnia = "SPEEDBIRD"
+sigla = "BA"
+numero = 3500
+tipi = ["B732", "BA11"]
+partenze = ["08:40", "11:10", "14:30", "17:30", "19:40"]
+giorni = "tutti"
+quota_max_ft = 9500
+ritorno = true
+[[servizio]]
+da = "NUE"
+a = "TXL"
+via = ["FUL", "MAS"]
+genere = "linea"
+compagnia = "CLIPPER"
+sigla = "PA"
+numero = 700
+tipi = ["B727"]
+partenze = ["10:50", "20:50"]
+giorni = "tutti"
+quota_max_ft = 9500
+ritorno = true
+[[servizio]]
+da = "ZRH"
+a = "TXL"
+via = ["CHA", "FUL", "MAS"]
+genere = "linea"
+compagnia = "CLIPPER"
+sigla = "PA"
+numero = 710
+tipi = ["B727"]
+partenze = ["17:00"]
+giorni = "tutti"
+quota_max_ft = 9500
+ritorno = true
+# Francoforte verso nord: orari veri 1983, dossier 23 §2.7; passano da Fulda per UG5
+[[servizio]]
+da = "FRA"
+a = "HAJ"
+via = ["CHA", "FUL", "SOG", "DLE"]
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 820
+tipi = ["B727", "B732", "A310"]
+partenze = ["07:55", "09:25", "13:00", "16:30", "17:15", "21:20"]
+giorni = "exsab"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "HAM"
+via = ["CHA", "FUL", "SOG", "DLE"]
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 760
+tipi = ["B727", "A300", "A310", "B733"]
+partenze = ["07:10", "08:30", "11:10", "13:10", "15:40", "17:20", "20:50"]
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "BRE"
+via = ["FUL", "WRB"]
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 790
+tipi = ["B727", "A310"]
+partenze = ["07:20", "10:50", "14:25", "18:25"]
+giorni = "exsab"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "X_NORD"
+via = ["CHA", "FUL", "SOG", "DLE"]
+genere = "linea"
+compagnia = "SCANDINAVIAN"
+sigla = "SK"
+numero = 600
+tipi = ["DC93", "MD82", "B727"]
+quanti = 6
+giorni = "tutti"
+ritorno = true
+# Sorvoli nord-sud: dossier 23 §2.6, strato C. Orari Hannover e Norimberga veri come numero, non come minuti
+[[servizio]]
+da = "HAM"
+a = "MUC"
+via = ["DLE", "SOG", "FUL", "NUB"]
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 960
+tipi = ["B727", "A300"]
+quanti = 4
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "HAM"
+a = "STR"
+via = ["DLE", "SOG", "FUL", "CHA"]
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 980
+tipi = ["B732"]
+quanti = 2
+giorni = "exsab"
+ritorno = true
+[[servizio]]
+da = "HAJ"
+a = "MUC"
+via = ["SOG", "FUL", "NUB"]
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 930
+tipi = ["B732", "B727"]
+quanti = 3
+giorni = "exsab"
+ritorno = true
+[[servizio]]
+da = "HAJ"
+a = "NUE"
+via = ["SOG", "FUL"]
+genere = "linea"
+compagnia = "NUERNBERGER"
+sigla = "NF"
+numero = 200
+tipi = ["F27"]
+quanti = 3
+giorni = "exsab"
+ritorno = true
+[[servizio]]
+da = "X_NORD"
+a = "X_SUD"
+via = ["DLE", "FUL", "NUB"]
+genere = "linea"
+compagnia = "SCANDINAVIAN"
+sigla = "SK"
+numero = 400
+tipi = ["DC93", "MD82", "DC10", "A300"]
+quanti = 6
+giorni = "tutti"
+ritorno = true
+# Charter: Condor, LTU, Hapag-Lloyd. Quanti d'estate: li raddoppia il calendario
+[[servizio]]
+da = "HAJ"
+a = "X_SUD"
+via = ["SOG", "FUL", "NUB"]
+genere = "charter"
+compagnia = "HAPAG LLOYD"
+sigla = "HF"
+numero = 300
+tipi = ["B727", "A310"]
+quanti = 5
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "X_SUD"
+via = ["NUB"]
+genere = "charter"
+compagnia = "CONDOR"
+sigla = "DE"
+numero = 400
+tipi = ["B727", "DC10", "B732"]
+quanti = 12
+giorni = "tutti"
+ritorno = true
+# Il resto di Francoforte, 684 movimenti al giorno: non passa da Fulda
+[[servizio]]
+da = "FRA"
+a = "X_OVEST"
+via = []
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 100
+tipi = ["A300", "B727", "B742", "DC10", "B732", "L101"]
+quanti = 80
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "X_SO"
+via = []
+genere = "linea"
+compagnia = "AIR FRANCE"
+sigla = "AF"
+numero = 700
+tipi = ["B727", "A300", "A310", "F28", "DC93"]
+quanti = 70
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "X_EST"
+via = ["SCF"]
+genere = "linea"
+compagnia = "AEROFLOT"
+sigla = "SU"
+numero = 250
+tipi = ["T154", "T134", "IL62"]
+quanti = 18
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "NUE"
+via = ["SCF"]
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 880
+tipi = ["B727", "B732"]
+partenze = ["09:35", "13:25", "16:45", "20:50", "21:25"]
+giorni = "exsab"
+ritorno = true
+[[servizio]]
+da = "FRA"
+a = "CGN"
+via = []
+genere = "linea"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 40
+tipi = ["B732", "B727"]
+quanti = 12
+giorni = "tutti"
+ritorno = true
+# Cargo di notte da Francoforte: German Cargo dal 1984, dossier 23 §2.7
+[[servizio]]
+da = "FRA"
+a = "X_SO"
+via = []
+genere = "cargo"
+compagnia = "GERMAN CARGO"
+sigla = "GC"
+numero = 500
+tipi = ["DC8F", "B742"]
+partenze = ["00:10", "02:30", "03:40", "05:10", "22:50"]
+giorni = "feriali"
+ritorno = false
+# La RDT: dossier 23 §2.5. Nessuna aerovia attraversa il confine
+[[servizio]]
+da = "SXF"
+a = "PRG"
+via = ["FWE", "BOX", "ZIT"]
+genere = "linea"
+compagnia = "INTERFLUG"
+sigla = "IF"
+numero = 800
+tipi = ["T134", "IL18"]
+quanti = 8
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "X_NORD"
+a = "PRG"
+via = ["TRT", "FLD", "SBK", "FWE", "BOX", "ZIT"]
+genere = "linea"
+compagnia = "AEROFLOT"
+sigla = "SU"
+numero = 300
+tipi = ["T154", "IL62", "T134"]
+quanti = 12
+giorni = "tutti"
+ritorno = true
+[[servizio]]
+da = "SXF"
+a = "LEJ"
+via = ["LEJV"]
+genere = "trasferimento"
+compagnia = "INTERFLUG"
+sigla = "IF"
+numero = 100
+tipi = ["IL18"]
+quanti = 2
+giorni = "feriali"
+ritorno = true
+[[servizio]]
+da = "SXF"
+a = "ERF"
+via = ["LEJV"]
+genere = "charter"
+compagnia = "INTERFLUG"
+sigla = "IF"
+numero = 120
+tipi = ["T134"]
+quanti = 2
+giorni = "tutti"
+ritorno = true
+# La posta di notte: stella su Francoforte, solo feriali, dossier 23 §2.11. Dopo le 23 agli scali; dalle 00:30 da Francoforte
+[[servizio]]
+da = "HAJ"
+a = "FRA"
+via = ["SOG", "FUL", "CHA"]
+genere = "posta"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 9000
+tipi = ["B727", "B732"]
+partenze = ["23:00", "23:05"]
+giorni = "feriali"
+[[servizio]]
+da = "HAM"
+a = "FRA"
+via = ["DLE", "SOG", "FUL", "CHA"]
+genere = "posta"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 9010
+tipi = ["B727", "B732"]
+partenze = ["22:50", "22:55"]
+giorni = "feriali"
+[[servizio]]
+da = "BRE"
+a = "FRA"
+via = ["WRB", "FUL"]
+genere = "posta"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 9020
+tipi = ["B732"]
+partenze = ["22:55"]
+giorni = "feriali"
+[[servizio]]
+da = "FRA"
+a = "HAJ"
+via = ["CHA", "FUL", "SOG", "DLE"]
+genere = "posta"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 9030
+tipi = ["B727", "B732"]
+partenze = ["00:35", "00:50"]
+giorni = "feriali"
+[[servizio]]
+da = "FRA"
+a = "HAM"
+via = ["CHA", "FUL", "SOG", "DLE"]
+genere = "posta"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 9040
+tipi = ["B727", "B732"]
+partenze = ["00:40", "01:00"]
+giorni = "feriali"
+[[servizio]]
+da = "FRA"
+a = "BRE"
+via = ["FUL", "WRB"]
+genere = "posta"
+compagnia = "LUFTHANSA"
+sigla = "LH"
+numero = 9050
+tipi = ["B732"]
+partenze = ["01:10"]
+giorni = "feriali"
+[[servizio]]
+da = "TXL"
+a = "FRA"
+via = ["MAS", "FUL"]
+genere = "posta"
+compagnia = "CLIPPER"
+sigla = "PA"
+numero = 9060
+tipi = ["B727"]
+partenze = ["23:10"]
+giorni = "feriali"
+quota_max_ft = 9500
+ritorno = true
+# Aviazione generale: il giorno, col bel tempo, dossier 23 §2.1
+[[servizio]]
+da = "FUJ"
+a = "KSF"
+via = []
+genere = "generale"
+compagnia = "AEROCLUB"
+sigla = "D-E"
+numero = 100
+tipi = ["C172"]
+partenze = ["09:20", "11:10", "14:30", "16:10"]
+giorni = "tutti"
+quota_max_ft = 3000
+ritorno = true
