@@ -378,6 +378,9 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (p.id == "las") c.laser = true;
     if (p.id == "ap") aereo_.sau(ModoSau::spento);
     if (p.id == "rossa") cambia_luce_cabina();
+    if (p.id == "navig") luci_nav_ = (luci_nav_ + 1) % 3;
+    if (p.id == "formaz") luci_formazione_ = !luci_formazione_;
+    if (p.id == "uv") uv_ = (uv_ + 1) % 4;
     if (p.id == "sportello") c.sportello = true;
 }
 
@@ -391,6 +394,9 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
     if (id == "las") return "LAS: ACCENDE O SPEGNE IL LASER, COME L";
     if (id == "ap") return "AP: PREMUTA, SCOLLEGA IL SAU IN QUALUNQUE MODO SIA";
     if (id == "sportello") return "SPORTELLO DEL CANNONE: CHIUSO, AUTO, APERTO, COME U. APERTO LA FIRMA SALE DI FRONTE E DA SOPRA. IN AUTO SI APRIRÀ AL TIRO, CHE ANCORA NON C'È";
+    if (id == "navig") return "LUCI DI NAVIGAZIONE: SPENTE, DEBOLI, FORTI. DI NOTTE TI VEDONO DA DECINE DI KM";
+    if (id == "formaz") return "LUCI DI FORMAZIONE: PER CHI VOLA CON TE. DA TERRA SI VEDONO POCO, MA SI VEDONO";
+    if (id == "uv") return "ULTRAVIOLETTO: FA BRILLARE LE SCALE DEGLI STRUMENTI. SPENTO, DI NOTTE NON LI LEGGI; ALTO, FUORI VEDI UN PO' MENO";
     if (id == "rossa") return "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J";
     return {};
 }
@@ -1414,6 +1420,7 @@ void VoloProva::pagina_avionica() {
         if (avionica_.stato(a) == Avionica::Stato::spento) return std::string("FUORI");
         if (avionica_.stato(a) == Avionica::Stato::a_tratti) return std::string("TRATTI");
         if (a == Avionica::inerziale && avionica_.allineamento_perso()) return std::string("DERIVA");
+        if (a == Avionica::pitot && avionica_.pitot_ghiacciato()) return std::string("GHIACCIO");
         return std::string("OK");
     };
     struct Voce {

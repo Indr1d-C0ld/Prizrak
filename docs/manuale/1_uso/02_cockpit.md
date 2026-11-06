@@ -172,7 +172,10 @@ La regola: 15 km dal bordo di una cella, e un varco di almeno 50 km per passarci
 
 
 legge la carta `F3`, e meno si vede fuori: resta il 60%, il 40% e il 25% della luce, e dopo averla spenta l'occhio torna
-in due minuti (stime; capitolo 12, §12.1.3). Sul vetro davanti si riflettono gli MFD accesi. Le altre manopole del pannello (UV, luci di navigazione e di formazione) ancora non fanno niente.
+in due minuti (stime; capitolo 12, §12.1.3). Sul vetro davanti si riflettono gli MFD accesi. Le altre manopole del pannello, col clic (nodo 40, valori STIMA):
+- **NAVIG.**: luci di posizione spente, deboli, forti. Rosso a sinistra, verde a destra, bianco in coda. Di notte chi guarda da terra le vede da lontano, e dal tuo posto non te ne accorgi: fai attenzione.
+- **FORMAZ.**: luci fioche di formazione; da terra si vedono poco, ma si vedono.
+- **UV**: l'ultravioletto che fa brillare le scale degli strumenti. A 0, di notte, non leggi gli strumenti. A 3 fuori vedi un po' meno. Parte da 2.
 
 ## 2.8 Che cosa funziona oggi
 

@@ -1528,6 +1528,57 @@ TEST_CASE("radar meteo: non emette finché non lo si accende, vede la cella, e d
     CHECK_FALSE(v.radar_meteo_emette());
 }
 
+TEST_CASE("meteo: la pioggia bagna il radar nel punto e l'eco nasconde chi è piccolo") {
+    CampoPioggia c;
+    c.mm_h = 1.0;
+    c.nuclei.push_back({0.0, 0.0, 5000.0, 40.0});
+    CHECK(c.mm_h_a(0.0, 0.0) == doctest::Approx(40.0));
+    CHECK(c.mm_h_a(9000.0, 0.0) == doctest::Approx(1.0));
+}
+
+TEST_CASE("meteo: scendendo freddo in aria umida il vetro si appanna, e poi si scalda") {
+    VoloProva v(DATI);
+    StatoMeteo m;
+    m.vento_medio = false, m.pioggia_mm_h = 1.0;
+    v.imposta_meteo(m);
+    ComandiBanco c;
+    v.passo(c, 1.0 / 60.0);
+    v.imposta_pelle(-40.0);
+    for (int i = 0; i < 1200; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.appannato() > 0.5);
+    for (int i = 0; i < 40000 && v.appannato() > 0.0; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.appannato() == 0.0);
+}
+
+TEST_CASE("manopole: UV, navigazione e formazione girano, e le luci di notte si vedono") {
+    VoloProva v(DATI);
+    CHECK(v.luci_nav() == 0);
+    CHECK(v.uv() == 2);
+    v.comando_manopola("navig");
+    v.comando_manopola("navig");
+    CHECK(v.luci_nav() == 2);
+    v.comando_manopola("navig");
+    CHECK(v.luci_nav() == 0);
+    v.comando_manopola("formaz");
+    CHECK(v.luci_formazione());
+    v.comando_manopola("uv");
+    v.comando_manopola("uv");
+    CHECK(v.uv() == 0);
+    REQUIRE(v.difesa());
+    // chi guarda da 8 km, di notte: al buio non vede niente; con le luci forti, in poco
+    const auto vede = [&](double luci) {
+        VoloProva w(DATI);
+        const BersaglioRadar b = w.bersaglio();
+        DifesaAerea::OcchiColonna o{"COLONNA PROVA", b.x, b.y + 8000.0, w.terreno().quota(b.x, b.y + 8000.0)};
+        const auto senza_nubi = [](double, double, double, double, double, double) { return false; };
+        const_cast<DifesaAerea*>(w.difesa())->luci_bordo(luci);
+        for (int i = 0; i < 300; ++i) const_cast<DifesaAerea*>(w.difesa())->osserva_colonne(i * 1.0, 1.0, {o}, b, 0.001, 45000.0, false, true, senza_nubi);
+        return w.difesa()->colonna_ha_visto();
+    };
+    CHECK_FALSE(vede(0.0));
+    CHECK(vede(2000.0));
+}
+
 TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {
     const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
     const auto a = Popolamento::carica(DATI, t), b = Popolamento::carica(DATI, t);

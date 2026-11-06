@@ -123,8 +123,31 @@ void VoloProva::passo_tempo(double dt) {
         else if (superficie > 0.0) ghiaccio_mm_ = std::max(ghiaccio_mm_ - SCIOGLIE_MM_S * passo, 0.0);
         ghiaccio_mm_ = std::min(ghiaccio_mm_, CD_GHIACCIO_MAX / CD_PER_MM);
         if (ghiaccio_mm_ != prima) aereo_.aggiungi_resistenza((ghiaccio_mm_ - prima) * CD_PER_MM);
+        // nelle prese il ghiaccio toglie spinta, sul tubo di Pitot l'anemometro ritarda (dossier 07 §7.5). Numeri: STIMA [B]
+        aereo_.fattore_spinta(std::max(1.0 - 0.012 * ghiaccio_mm_, 0.85));
+        avionica_.pitot_ghiacciato(ghiaccio_mm_ >= 1.5);
+        // L'appannamento: la pelle resta fredda, scendendo in aria umida il vetro si bagna finché non si scalda. Costante di 90 s, dalla temperatura di recupero: STIMA [B]
+        const double recupero = superficie;
+        if (pelle_c_ > 1e8) pelle_c_ = recupero;
+        pelle_c_ += (recupero - pelle_c_) * (1.0 - std::exp(-passo / 90.0));
+        const double umida = meteo_ora_.pioggia_mm_h > 0.0 || !meteo_ora_.strati.empty() ? 0.95 : 0.6;
+        const double rugiada = t - 15.0 * (1.0 - umida);
+        appannato_ = std::clamp(appannato_ + (pelle_c_ < rugiada ? passo / 20.0 : -passo / 15.0), 0.0, 1.0);
     }
     if (in_scia_ && passi_ % 15 == 0) effetti_.scia(s.x, s.y, s.z);
+    // La grandine: nei nuclei più forti, sotto il livello dei due terzi. Rovina il rivestimento. Ritmo: STIMA [B], una botta ogni mezzo minuto
+    if (dentro_cella_ && passi_ % 60 == 0) {
+        if (const CellaMeteo* c = meteo_ora_.cella_a(s.x, s.y, s.z); c && c->dbz >= 53.0 && s.z < c->cima_m * 0.66) {
+            std::uint64_t h = (static_cast<std::uint64_t>(passi_) + 11u) * 0x9E3779B97F4A7C15ull;
+            h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+            if (static_cast<double>((h ^ (h >> 27)) >> 11) * 0x1.0p-53 < 1.0 / 30.0) {
+                sistemi_.colpisci(SistemiAereo::Sistema::rivestimento, aereo_);
+                annota("GRANDINE: RIVESTIMENTO DANNEGGIATO");
+            }
+        }
+    }
+    // Le luci di bordo si vedono di notte: forti come la fiamma, deboli un quarto, quelle di formazione un decimo. STIMA [B]
+    if (difesa_ && passi_ % 60 == 0) difesa_->luci_bordo((luci_nav_ == 2 ? 1.0 : luci_nav_ == 1 ? 0.25 : 0.0) * 2000.0 + (luci_formazione_ ? 200.0 : 0.0));
 }
 
 }  // namespace prizrak

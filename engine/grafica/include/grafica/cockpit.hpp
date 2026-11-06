@@ -51,6 +51,8 @@ struct StrumentiVolo {
     double ore = 22.0, minuti = 30.0;     // orologio di bordo
     bool notte = false;
     int luce_rossa = 0;   // la manopola ROSSA sulla console
+    int luci_nav = 0, uv = 2;   // le altre manopole del pannello LUCI
+    bool luci_formazione = false;
     int sportello_modo = 0;   // lo sportello del cannone: 0 chiuso, 1 auto, 2 aperto
 
     // --- aggiunti col cockpit (nodo 5) ---

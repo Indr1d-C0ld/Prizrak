@@ -43,6 +43,9 @@ public:
     void colpi(int quanti);            // quanti colpi di scheggia sono arrivati: alcuni prendono un apparato
     void colpisci(Apparato a);         // un colpo a quell'apparato: sano → a tratti → spento; un generatore si ferma subito
     void passo(const Aereo& aereo, double dt);
+    // Il ghiaccio sul tubo di Pitot: finché c'è, l'anemometro ritarda come a tratti; sciolto torna giusto (dossier 07 §7.5)
+    void pitot_ghiacciato(bool si) { pitot_ghiaccio_ = si; }
+    bool pitot_ghiacciato() const { return pitot_ghiaccio_; }
 
     Stato stato(Apparato a) const { return stato_[a]; }
     bool generatore(int i) const { return vivo_[static_cast<std::size_t>(i)]; }
@@ -84,6 +87,7 @@ public:
     std::uint64_t impronta() const;    // 0 se non è mai successo niente
 
 private:
+    bool pitot_ghiaccio_ = false;
     double estrai();
     DatiAvionica d_;
     std::uint64_t seme_, contatore_ = 0, passi_ = 0;

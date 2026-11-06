@@ -871,9 +871,9 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
         } else if (id == "luci") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "LUCI");
-            selettore(p, x + 30, y + 46, 9, {"SPE", "DEB", "FOR"}, 0, "NAVIG.", -90, 90);
-            selettore(p, x + 76, y + 46, 9, {"SPE", "ACC"}, 0, "FORMAZ.", -45, 45);
-            selettore(p, x + 122, y + 46, 9, {"0", "1", "2", "3"}, 2, "UV");
+            selettore(p, x + 30, y + 46, 9, {"SPE", "DEB", "FOR"}, s.luci_nav, "NAVIG.", -90, 90);
+            selettore(p, x + 76, y + 46, 9, {"SPE", "ACC"}, s.luci_formazione ? 1 : 0, "FORMAZ.", -45, 45);
+            selettore(p, x + 122, y + 46, 9, {"0", "1", "2", "3"}, s.uv, "UV");
             selettore(p, x + 166, y + 46, 9, {"0", "1", "2", "3"}, s.luce_rossa, "ROSSA");
         } else if (id == "radio") {
             pannello(p, x, y, w, h);
@@ -1257,6 +1257,7 @@ Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x
         {"motori", "est1", 12, 108, 20, 22},    {"motori", "est2", 102, 108, 20, 22},
         {"avviamento", "mot1", 18, 28, 26, 44}, {"avviamento", "mot2", 54, 28, 26, 44},
         {"manette", "fermo_pc", 44, 58, 68, 20}, {"manette", "manetta", 40, 34, 76, 172},
+        {"luci", "navig", 14, 30, 32, 32},      {"luci", "formaz", 60, 30, 32, 32}, {"luci", "uv", 106, 30, 32, 32},
         {"luci", "rossa", 150, 30, 32, 32},
     };
     const auto dentro = [&](const Rettangolo& r) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; };

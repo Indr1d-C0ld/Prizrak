@@ -416,6 +416,7 @@ void DifesaAerea::osserva(double t, double dt, const BersaglioRadar& p, double l
             const double seno = std::abs(dz) / std::max(r, 1.0);
             double area = vista_frontale_m2_ * std::sqrt(std::max(1.0 - seno * seno, 0.0)) + vista_pianta_m2_ * seno;
             area += vista_scia_m2_;
+            if (notte) area += vista_luci_m2_;
             if (postbruciatore && notte) area += vista_postbruciatore_m2_;   // la fiamma non chiede contrasto: si vede a decine di km (dossier 07 §5.3)
             const double beta = (t >= allerta_da_ && t < allerta_fino_ ? vista_beta_allerta_ : vista_beta_) * 0.02 / soglia_c;
             o.accumulato += beta * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;
@@ -435,6 +436,34 @@ void DifesaAerea::osserva(double t, double dt, const BersaglioRadar& p, double l
         if (t - o.t_visto < vista_tiene_s_) visto_ora = true;
     }
     avvistato_ = visto_ora;
+}
+
+void DifesaAerea::osserva_colonne(double t, double dt, const std::vector<OcchiColonna>& chi, const BersaglioRadar& p, double lux, double visibilita_m, bool postbruciatore, bool notte,
+                                  const std::function<bool(double, double, double, double, double, double)>& nube) {
+    // Andrews come per le batterie. Una colonna guarda la strada e ha meno occhi al cielo: un terzo del β (STIMA [B]); e il messaggio passa dal comando: 60 s in più
+    accumulo_colonne_.resize(chi.size(), 0.0);
+    soglia_colonne_.resize(chi.size(), -1.0);
+    const double soglia_c = lux >= 400.0 ? 0.02 : 0.02 * std::pow(std::max(lux, 1e-5) / 400.0, -0.215);
+    for (std::size_t k = 0; k < chi.size(); ++k) {
+        const auto& c = chi[k];
+        const double dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z - 2.0, r = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (r > 30000.0 || !Radar::linea_di_vista(terreno_, c.x, c.y, c.z + 2.0, p.x, p.y, p.z) || nube(c.x, c.y, c.z + 2.0, p.x, p.y, p.z)) continue;
+        const double seno = std::abs(dz) / std::max(r, 1.0);
+        double area = vista_frontale_m2_ * std::sqrt(std::max(1.0 - seno * seno, 0.0)) + vista_pianta_m2_ * seno + vista_scia_m2_;
+        if (notte) area += vista_luci_m2_;
+        if (postbruciatore && notte) area += vista_postbruciatore_m2_;
+        accumulo_colonne_[k] += vista_beta_ / 3.0 * 0.02 / soglia_c * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;
+        if (soglia_colonne_[k] < 0.0) soglia_colonne_[k] = -std::log(std::max(0.5 * (scarto(seme_, 9000 + k, static_cast<std::uint64_t>(visti_colonne_)) + 1.0), 1e-6));
+        if (accumulo_colonne_[k] > soglia_colonne_[k]) {
+            ++visti_colonne_;
+            accumulo_colonne_[k] = 0.0;
+            soglia_colonne_[k] = -1.0;
+            colonna_ha_visto_ = true;
+            if (!avvistato_) chi_ha_visto_ = c.nome;
+            if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_ + 60.0;
+            allerta_fino_ = t + allerta_ritardo_s_ + 60.0 + allerta_durata_s_;
+        }
+    }
 }
 
 void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {

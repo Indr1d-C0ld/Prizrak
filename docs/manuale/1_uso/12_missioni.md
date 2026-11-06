@@ -191,7 +191,7 @@ Sereno e pioggia restano un po' fuori: il gioco ha meno cielo limpido e più pio
 
 Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori (50 000, 140 000 in allerta) sono stime.
 
-Le colonne ancora non guardano.
+**Le colonne guardano** (*nodo 40, versione 0.40.0*). Le colonne NATO in marcia hanno chi guarda il cielo, con meno occhi di una batteria (un terzo: stima). Se ti vedono lo dicono al comando, e l'allerta arriva con un minuto in più. Non sparano ancora.
 
 **Il vento** (*nodo 39, versione 0.39.0*). Ora sposta l'aereo: conta il vento della tua quota, che cresce salendo fino al getto a 10,5 km (25 m/s, mediana di ottobre a Meiningen) e gira di 30°. Da dove viene dipende dal regime. Il SAU corregge la deriva da solo, volando di traverso; il vettore velocità dell'HUD è quello sul terreno, e sta da una parte; sulla pagina NAV leggi `VENTO 240/12`, finché il Doppler funziona. A **«Porta aperta»** l'aria resta ferma: è il cielo di riferimento.
 
@@ -207,7 +207,9 @@ Le colonne ancora non guardano.
 
 **La foschia sul laser.** Il raggio va e torna: con 3 km di visibilità arriva a poche migliaia di metri, con 10 km a una dozzina. Oltre, sull'immagine compare `FOSCHIA` e il laser non serve. La soglia del cercatore non si conosce: è una stima.
 
-**Che cosa il tempo non fa ancora:** i fronti non hanno una geografia; un cambio di regime avviene di colpo; le bombe non sentono il vento; la pioggia non fa eco nei radar nemici; appannamento, grandine e neve non ci sono; il ghiaccio non tocca motori e sonde.
+**Pioggia, grandine, appannamento** (*nodo 40*). La pioggia fa anche eco nei radar nemici: attorno a un aereo piccolo come il tuo può coprirlo, soprattutto in banda X. Nei nuclei più forti la **grandine** rovina il rivestimento, e ti vedono di più. Scendendo da quote fredde in aria umida il **vetro si appanna**, come la finestra della torretta, finché la pelle non si scalda: in volo veloce è questione di poco. Il ghiaccio, oltre alla resistenza, toglie spinta e fa ritardare l'anemometro (`PITOT GHIACCIO` sulla pagina AVI, `GHIACCIO` sull'Ekran).
+
+**Che cosa il tempo non fa ancora:** i fronti non hanno una geografia; un cambio di regime avviene di colpo; le bombe non sentono il vento; niente neve.
 
 ## 12.1.5 Il mondo là fuori
 

@@ -616,8 +616,9 @@ Potenza ricevuta da un ricevitore passivo (una sola via) **[A]** `[ADAMY]` `[SCH
   −40 dB: 2–6 km. Lo stesso Patriot vede il Prizrak di fronte a ~70–130 km (§9.4). Il Prizrak sente il fascio principale
   ben prima, ma i lobi laterali solo da vicino: **un radar che non lo sta guardando è quasi muto**.
 - Viceversa (visione §5.3): un radar d'attacco sovietico di 20 kW di picco e 33 dB di guadagno (STIMA) è intercettato
-  sul lobo principale da un ESM NATO (−60 dBm, 10 dBi) a ~700 km (cioè all'orizzonte) e sui lobi laterali a −25 dB a
-  ~40 km CALCOLO [B].
+  sul lobo principale da un ESM NATO (−60 dBm, 10 dBi) a ~1070 km (molto oltre l'orizzonte: conta l'orizzonte) e sui lobi
+  laterali a −25 dB a ~60 km, a 10 GHz con 3 dB di perdite CALCOLO [B]. Corretto il 6/11/2026: qui c'era scritto ~700 e ~40 km,
+  che la formula sopra non dà.
 
 **Per il gioco**: il RWR/ESM riceve ogni emettitore a ogni tick in cui il fascio lo illumina (o in cui il lobo laterale
 supera la soglia). Il calcolo è lo stesso del radar, una via sola; orizzonte e maschera del terreno si riusano.

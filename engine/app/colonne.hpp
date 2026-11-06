@@ -1,6 +1,6 @@
 #pragma once
 // Le colonne di mezzi in marcia (data/scenari/colonne_fulda.toml, tools/mezzi/colonne.py): una legge del tempo lungo la strada, finché qualcosa non le ferma.
-// I reparti vengono dal catalogo; destinazioni, composizione e orari sono PROPOSTA DI GIOCO. Non sparano e non vedono: ancora bersagli e basta.
+// I reparti vengono dal catalogo; destinazioni, composizione e orari sono PROPOSTA DI GIOCO. Non sparano; guardano il cielo con DifesaAerea::osserva_colonne.
 
 #include <array>
 #include <cstdint>

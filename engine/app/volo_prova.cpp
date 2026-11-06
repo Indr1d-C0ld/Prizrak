@@ -534,6 +534,7 @@ std::string VoloProva::testo_cielo() const {
 }
 
 double VoloProva::fattore_canale_a(double lux) const {
+    if (appannato_ > 0.0 && canale_ != Canale::ir) lux *= std::max(1.0 - 0.8 * appannato_, 0.05);   // la finestra della torretta appannata toglie luce (dossier 07 §7.5). STIMA
     if (canale_ == Canale::ir) {
         // il termico non guarda la luce: conta se è freddo. Oltre l'uso continuo il rumore cresce fino a coprire tutto
         if (!ir_pronto()) return 0.0;
@@ -624,6 +625,19 @@ void VoloProva::passo_notte(double dt) {
             e += pl_.bengala_cd / std::max(d2, 1.0);
         }
         difesa_->osserva(static_cast<double>(passi_) / 60.0, 1.0, bersaglio(), e, meteo_ora_.visibilita_m, volo_.postbruciatore, notte_, [this](double ax, double ay, double az, double bx, double by, double bz) { return nube_fra(ax, ay, az, bx, by, bz); });
+    }
+    if (difesa_ && colonne_ && passi_ % 60 == 30) {
+        // le colonne NATO, una volta al secondo: la testa di chi marcia e non è distrutta
+        const double t_ora = static_cast<double>(passi_) / 60.0;
+        std::vector<DifesaAerea::OcchiColonna> chi;
+        const auto& cc = colonne_->colonne();
+        for (int i = 0; i < static_cast<int>(cc.size()); ++i) {
+            const auto& c = cc[static_cast<std::size_t>(i)];
+            if (c.fazione != "nato" || c.quanti <= 0 || colonne_->mezzi()[static_cast<std::size_t>(c.primo)].distrutto) continue;
+            const auto q = colonne_->testa(i, t_ora);
+            chi.push_back({"COLONNA " + c.nome, q[0], q[1], terreno_.quota(q[0], q[1])});
+        }
+        difesa_->osserva_colonne(t_ora, 1.0, chi, bersaglio(), lux_, meteo_ora_.visibilita_m, volo_.postbruciatore, notte_, [this](double ax, double ay, double az, double bx, double by, double bz) { return nube_fra(ax, ay, az, bx, by, bz); });
     }
     const double ora = static_cast<double>(passi_) / 60.0;
     // i bengala: scendono col paracadute e si spengono
@@ -757,6 +771,21 @@ void VoloProva::luci_della_scena() {
             if (in_guerra && !g.militare && static_cast<int>(i) % pl_.citta_resta != 0) continue;
             luci_ora_.push_back(g.punti[i]);
         }
+    }
+    // le luci del Prizrak: rosso a sinistra, verde a destra, bianco in coda; quelle di formazione, fioche, sul dorso
+    if (luci_nav_ > 0 || luci_formazione_) {
+        const auto& q = aereo_.stato();
+        const auto punto = [&](double avanti, double destra, double su, std::uint8_t colore, std::uint8_t lato) {
+            const auto v = aereo_.verso_mondo({avanti, destra, -su});
+            luci_ora_.push_back({static_cast<float>(q.x + v[0]), static_cast<float>(q.y + v[1]), static_cast<float>(q.z + v[2]), colore, lato});
+        };
+        const auto lato = static_cast<std::uint8_t>(luci_nav_ > 1 ? 2 : 1);
+        if (luci_nav_ > 0) {
+            punto(-3.0, -6.5, 0.0, static_cast<std::uint8_t>(blocco::SPIE + 2), lato);
+            punto(-3.0, 6.5, 0.0, static_cast<std::uint8_t>(blocco::SPIE + 10), lato);
+            punto(-9.0, 0.0, 1.0, static_cast<std::uint8_t>(blocco::SPIE + 14), lato);
+        }
+        if (luci_formazione_) punto(-2.0, 0.0, 1.0, static_cast<std::uint8_t>(blocco::SPIE + 9), 1);
     }
     // i mezzi in marcia: le luci da colonna, due punti rossi fiochi a ogni mezzo
     if (colonne_)
@@ -1317,6 +1346,8 @@ void VoloProva::riparti() {
     limite_vicino_ = false;
     ghiaccio_mm_ = scia_s_ = 0.0;
     in_scia_ = foschia_laser_ = dentro_cella_ = tempo_pronto_ = false;
+    appannato_ = 0.0, pelle_c_ = 1e9;
+    luci_nav_ = 0, luci_formazione_ = false, uv_ = 2;
     prossimo_lampo_s_ = 0.0;
     rm_modo_ = RmModo::gotov, rm_scala_ = 1, rm_verso_ = 1, rm_tilt_ = 2.0, rm_az_ = 0.0, rm_stretto_ = false;
     for (auto& r : rm_eco_) r.fill(0);
@@ -2055,7 +2086,8 @@ void VoloProva::disegna_mondo_dietro_vetro(Tela& t, const Camera& cam) {
     // La lampada rossa accesa, o spenta da poco, costa l'occhio: un quarto della luce, e torna in due minuti. STIMA: il dossier 07 §5.3 dice che l'adattamento pieno vuole 20–30 min, e che è la luce bianca ad azzerarlo
     const double spenta = static_cast<double>(passi_ - lampada_spenta_passo_) / 60.0;
     static constexpr double COSTO[4] = {0.25, 0.6, 0.4, 0.25};   // quanto lascia ogni posizione della manopola ROSSA
-    const double occhio = luce_rossa_ > 0 ? COSTO[luce_rossa_] : 0.25 + 0.75 * std::clamp(spenta / 120.0, 0.0, 1.0);
+    static constexpr double COSTO_UV[4] = {1.0, 1.0, 0.9, 0.75};   // l'ultravioletto al massimo: un po' di bagliore dalle scale. STIMA [B]
+    const double occhio = (luce_rossa_ > 0 ? COSTO[luce_rossa_] : 0.25 + 0.75 * std::clamp(spenta / 120.0, 0.0, 1.0)) * COSTO_UV[uv_];
     const Illuminazione pieno = il_;
     luce_notte(lux_ * pl_.canopy * occhio, e_luna_ * pl_.canopy * occhio, il_);
     disegna_mondo(t, cam);
@@ -2100,6 +2132,17 @@ void VoloProva::pioggia_sul_vetro(Tela& t, const Rettangolo& mondo) const {
                 t.riga(y + k * 2)[x - k] = colore;
                 if (y + k * 2 + 1 < mondo.y + mondo.h) t.riga(y + k * 2 + 1)[x - k] = colore;
             }
+    }
+}
+
+void VoloProva::vetro_appannato(Tela& t, const Rettangolo& mondo) const {
+    if (appannato_ <= 0.02 || mondo.w <= 0) return;
+    const auto colore = static_cast<std::uint8_t>(blocco::CEMENTO + (notte_ ? 1 : 7));
+    const int soglia = static_cast<int>(appannato_ * 12.0);   // di bayer: anche del tutto appannato, qualcosa filtra
+    for (int y = mondo.y; y < mondo.y + mondo.h; ++y) {
+        std::uint8_t* riga = t.riga(y);
+        for (int x = mondo.x; x < mondo.x + mondo.w; ++x)
+            if (BAYER4[y & 3][x & 3] < soglia) riga[x] = colore;
     }
 }
 
@@ -2821,6 +2864,9 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.nz = avionica_.g_letti(aereo_.nz());
     s.notte = notte_;
     s.luce_rossa = luce_rossa_;
+    s.luci_nav = luci_nav_;
+    s.luci_formazione = luci_formazione_;
+    s.uv = uv_;
     s.sportello_modo = sportello_modo_;
     s.alfa_deg = aereo_.alfa();
     // i due motori hanno lo stesso comando: stessi giri; temperatura dei gas STIMA dai giri e dal postbruciatore
@@ -2915,6 +2961,7 @@ void VoloProva::avvisi_limite() {
     } else if (limite_vicino_ && d > LIMITE_AVVISO_M + 1000.0) {
         limite_vicino_ = false;
     }
+    if (ekran_.empty() && !abbattuto_ && ghiaccio_mm_ >= 1.0) ekran_ = "GHIACCIO";
     if (!limite_vicino_ || abbattuto_ || !ekran_.empty()) return;   // un guasto vale di più
     const auto& s = aereo_.stato();
     const double xc = (terreno_.ovest() + terreno_.est()) / 2.0, yc = (terreno_.sud() + terreno_.nord()) / 2.0;
@@ -3099,10 +3146,20 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
         disegna_mondo_dietro_vetro(t, *cam);
         riflessi_tettuccio(t, mondo);
         pioggia_sul_vetro(t, mondo);
+        vetro_appannato(t, mondo);
         cockpit_.disegna_vetro(t, vista_, &luce_);
     }
     // 2. il cockpit sopra il mondo
     cockpit_.disegna(t, vista_, s);
+    // di notte le scale le fa brillare l'ultravioletto: spento, gli strumenti non si leggono. Gli schermi hanno la luce loro, e si disegnano dopo
+    if (notte_ && uv_ == 0) {
+        const int da = mondo.w > 0 ? mondo.y + mondo.h : 0;
+        for (int y = da; y < t.altezza(); ++y) {
+            std::uint8_t* riga = t.riga(y);
+            for (int x = 0; x < t.larghezza(); ++x)
+                if (BAYER4[y & 3][x & 3] < 14) riga[x] = static_cast<std::uint8_t>(blocco::NERI);
+        }
+    }
     // 3. le zone dinamiche
     for (const auto& z : cockpit_.zone_dinamiche(vista_)) {
         if (z.id == "hud" && cam) disegna_hud(t, *cam, z.r, a);

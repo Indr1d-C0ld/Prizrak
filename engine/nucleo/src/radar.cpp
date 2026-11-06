@@ -87,6 +87,29 @@ double CampoPioggia::attenuazione_db(double ax, double ay, double bx, double by,
     return db;
 }
 
+double CampoPioggia::mm_h_a(double x, double y) const {
+    double r = mm_h;
+    for (const Nucleo& n : nuclei)
+        if (std::hypot(x - n.x, y - n.y) < n.raggio) r = std::max(r, n.mm_h);
+    return r;
+}
+
+namespace {
+// La SNR col percorso nella pioggia: attenuazione a due vie, e l'eco della pioggia attorno al bersaglio, che la lavorazione Doppler toglie solo in parte perché la pioggia si muove.
+// η = 7·10⁻¹² f⁴ R^1,6 (dossier 06 §3.1 [M]); il volume è quello della cella di risoluzione: fascio circolare e 150 m in distanza, un impulso di 1 µs: STIMA [B]
+double snr_nella_pioggia(double snr, double sigma, double r, const DatiRadar& d, const CampoPioggia& q, double ax, double ay, double bx, double by) {
+    double s = snr * std::pow(10.0, -q.attenuazione_db(ax, ay, bx, by, d.f_ghz) / 10.0);
+    const double mm = q.mm_h_a(bx, by);
+    if (mm <= 0.0 || s <= 0.0) return s;
+    const double f2 = d.f_ghz * d.f_ghz, eta = 7e-12 * f2 * f2 * std::pow(mm, 1.6);
+    const double lato = r * std::max(d.fascio_az, 0.3) * 0.0174533;
+    const double eco = eta * 0.785 * lato * lato * 150.0;
+    const double toglie = d.elaborazione == Elaborazione::nessuna ? 1.0 : d.elaborazione == Elaborazione::mti ? 100.0 : 1000.0;   // STIMA [B]: 20 dB l'MTI, 30 il Doppler e l'onda continua
+    const double sc = sigma * toglie / std::max(eco, 1e-12);
+    return 1.0 / (1.0 / s + 1.0 / std::max(sc, 1e-12));
+}
+}  // namespace
+
 double pd_sw1(double snr, double pfa) { return snr <= 0.0 ? 0.0 : std::pow(pfa, 1.0 / (1.0 + snr)); }
 
 double DatiRadar::k_r() const {
@@ -302,7 +325,7 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
     p.nel_notch = d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min;
     if (p.visibile && !p.nel_notch) {
         p.snr = k_r_ * p.sigma / (r * r * r * r);
-        if (b.pioggia) p.snr *= std::pow(10.0, -b.pioggia->attenuazione_db(x_, y_, b.x, b.y, d_.f_ghz) / 10.0);
+        if (b.pioggia) p.snr = snr_nella_pioggia(p.snr, p.sigma, r, d_, *b.pioggia, x_, y_, b.x, b.y);
         p.pd = pd_sw1(p.snr, d_.pfa);
     }
     return p;
@@ -347,8 +370,8 @@ Radar::RaggioBolla Radar::raggio_bolla(const BersaglioRadar& b, const FirmaRadar
         const double by = ux * c.destra[0] + uy * c.destra[1] + uz * c.destra[2];
         const double bz = ux * c.giu[0] + uy * c.giu[1] + uz * c.giu[2];
         const double sigma = firma.sigma(d_.f_ghz, std::atan2(by, bx) / GRADI, std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI, c.configurazioni) * c.moltiplica_sigma;
-        const double pioggia = c.pioggia ? std::pow(10.0, -c.pioggia->attenuazione_db(x_, y_, c.x, c.y, d_.f_ghz) / 10.0) : 1.0;
-        return k_r_ * sigma / (r * r * r * r) * pioggia;
+        const double secco = k_r_ * sigma / (r * r * r * r);
+        return c.pioggia ? snr_nella_pioggia(secco, sigma, r, d_, *c.pioggia, x_, y_, c.x, c.y) : secco;
     };
     if (d_.tipo == TipoRadar::settore && std::abs(std::remainder(q.az - prua_settore_, 360.0)) > d_.settore_deg / 2) return q;
     // il notch dipende dalla direzione, quasi non dalla distanza: si guarda a 20 km

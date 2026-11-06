@@ -100,8 +100,8 @@ void Avionica::passo(const Aereo& aereo, double dt) {
     for (int i = 0; i < 2; ++i) vivo_[static_cast<std::size_t>(i)] = inserito_[static_cast<std::size_t>(i)] && stato_[static_cast<std::size_t>(i)] != Stato::spento && aereo.motore_acceso(i) && aereo.giri(i) >= d_.giri_generatore;
     // gli strumenti: da sani seguono il vero, così al primo guasto partono da lì. A tratti ritardano o sbagliano, fuori uso l'ago resta dov'è
     const double k = 1.0 - std::exp(-dt / d_.strumento_tau_s), h_vera = aereo.stato().z;
-    if (stato_[pitot] == Stato::sano) v_ = aereo.velocita_indicata();
-    else if (stato_[pitot] == Stato::a_tratti) v_ += (aereo.velocita_indicata() - v_) * k;
+    if (stato_[pitot] == Stato::sano && !pitot_ghiaccio_) v_ = aereo.velocita_indicata();
+    else if (stato_[pitot] != Stato::spento) v_ += (aereo.velocita_indicata() - v_) * k;
     if (stato_[statica] == Stato::sano) {
         h_ = h_vera, vz_ = aereo.velocita_verticale();
     } else if (stato_[statica] == Stato::a_tratti) {

@@ -187,16 +187,27 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Colonne che guardano, manopole e il resto del tempo (nodo 40, 0.40.0)
+
+- **Colonne** (`DifesaAerea::osserva_colonne`): Andrews dalla testa di ogni colonna NATO, un terzo del β e 60 s in più sull'allerta. STIMA.
+- **Manopole** (`luci_nav_`, `luci_formazione_`, `uv_`): col clic sul pannello LUCI. Le luci di bordo si vedono da terra di notte; l'ultravioletto spento nasconde gli strumenti, alto costa all'occhio.
+- **Pioggia** (`snr_nella_pioggia`): l'eco di volume del dossier 06 §3.1, oltre all'attenuazione; lavorazione Doppler da 20 a 30 dB e cella di risoluzione: STIMA.
+- **Grandine**: nei nuclei da 53 dBZ, sotto i due terzi della cima, un colpo al rivestimento ogni mezzo minuto. STIMA.
+- **Appannamento** (`vetro_appannato`, dossier 07 §7.5): la pelle insegue l'aria con 90 s, e se è sotto la rugiada il vetro si bagna. Toglie luce anche alla torretta. STIMA.
+- **Ghiaccio:** toglie spinta (`Aereo::fattore_spinta`) e ritarda l'anemometro (`pitot_ghiacciato`). STIMA.
+- **Avionica:** controllata. La pagina STAT, poi AVI, mostra già tutti gli apparati con stato e interruttore, e le schegge li colpiscono: aggiunto il radar meteo col nodo 39. Niente da rifare.
+- **Dossier 06 §6.1:** corretto il calcolo del caso da 20 kW: ~1070 e ~60 km invece di ~700 e ~40.
+
 ### Vento, celle, ghiaccio, scie e radar meteo (nodo 39, 0.39.0)
 
 - **Vento** (`StatoMeteo::vento_a`, `Aereo::vento`): lo stato dell'aereo resta rispetto all'aria e la posizione ci aggiunge il vento, che cresce con la quota. Il SAU guarda la rotta sul terreno. Il cielo `tavola5` di «Porta aperta» ha `vento_medio = false`: su quell'aria è tarato il consenso allo sgancio, che il vento non lo sa, e l'impronta del pilota resta `5ADB2C01DDD0865A`. Nelle altre missioni il vento c'è.
 - **Celle** (`CellaMeteo`, `Meteo::aggiungi_celle`): dalla fine del regime e dalla stagione, col seme dell'ora. Turbolenza, pioggia, ostacolo per la vista, cumulonembo disegnato, lampi. Riflettività con Marshall-Palmer.
 - **Ghiaccio** (`volo_tempo.cpp`): dossier 07 §3.6, col riscaldamento cinetico; solo resistenza.
 - **Scie** (`scia_si_forma`): Schmidt-Appleman con le formule del dossier 07 §4.1, provate sulla sua tabella. Da terra si vedono col modello di Andrews (`DifesaAerea::scia`).
-- **Pioggia sui radar** (`CampoPioggia`): ITU-R P.838 nel bilancio dei radar nemici. Niente eco di volume.
+- **Pioggia sui radar** (`CampoPioggia`): ITU-R P.838 nel bilancio dei radar nemici.
 - **Foschia sul laser** (`estinzione_laser_km`): legge di Kim, soglia del 2% STIMA.
 - **Radar meteo** (`volo_radar_meteo.cpp`, `data/sensori/radar_meteo.toml`, dossier 22): apparato nuovo dell'avionica, che si rompe e ha l'interruttore; pagina MET; emette verso gli ascoltatori con il fascio che spazza. Prove: vede la cella, e la cella dietro resta nell'ombra.
-- **Limiti:** le bombe non sentono il vento e il consenso non lo conosce: si sistema col lavoro su carico e sgancio, per il blocco che resta. Niente grandine, appannamento, eco di pioggia nei radar; il ghiaccio non tocca motori e sonde. I valori in dBZ sono stime.
+- **Limiti:** le bombe non sentono il vento e il consenso non lo conosce: si sistema col lavoro su carico e sgancio, per il blocco che resta. I valori in dBZ sono stime.
 
 ### Il mondo si rompe (nodo 38, 0.38.0)
 

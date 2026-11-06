@@ -361,6 +361,7 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
     for (Motore& mo : motori_) mo = {};
     impianti_ = 2;
     cd_extra_ = imbardata_motori_ = 0.0;
+    fattore_spinta_ = 1.0;
     spinta_ = 0.0;
     const Forze f = forze_aereo(d_, s_, de_, 0.0, 0.0, 0.0);
     const double resistenza = -f.fx;
@@ -521,7 +522,7 @@ void Aereo::aggiorna_motore(const ComandiVolo& c, double h) {
         } else {
             const double rel = d_.minimo + (1.0 - d_.minimo) * mo.n2;   // spinta relativa a secco
             const double kgf = carburante_ > 0.0 ? secco * rel + (pieno - secco * rel) * mo.pb : 0.0;
-            mo.spinta = kgf * G0;
+            mo.spinta = kgf * G0 * fattore_spinta_;
             // consumo (forma di Mattingly, dossier 09 §4.2)
             const double fx = rel > 0.7 ? 0.893 + 1.19 * (rel - 0.7) * (rel - 0.7) : 0.893 + 0.8 * (0.7 - rel) * (0.7 - rel);
             const double tsfc_s = d_.consumo_secco * (0.9 + 0.3 * mach_) / 0.9 * std::sqrt(theta) * fx;

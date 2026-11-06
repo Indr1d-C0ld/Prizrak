@@ -76,6 +76,7 @@ struct CampoPioggia {
     double mm_h = 0.0;
     std::vector<Nucleo> nuclei;
     double attenuazione_db(double ax, double ay, double bx, double by, double f_ghz) const;   // a due vie
+    double mm_h_a(double x, double y) const;                                                 // nel punto
 };
 double gamma_pioggia_db_km(double f_ghz, double mm_h);   // a una via, dB/km
 

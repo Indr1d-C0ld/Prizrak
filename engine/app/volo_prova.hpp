@@ -218,6 +218,16 @@ public:
     int rm_tacche() const { return RM_TACCHE; }
     void rm_comando(int tasto) { tasto_radar_meteo(tasto); }   // per le prove
     double ghiaccio_mm() const { return ghiaccio_mm_; }
+    double appannato() const { return appannato_; }
+    void imposta_pelle(double gradi) { pelle_c_ = gradi; }   // per le prove: la pelle fredda, come scendendo da quote alte
+    int luci_nav() const { return luci_nav_; }
+    int uv() const { return uv_; }
+    bool luci_formazione() const { return luci_formazione_; }
+    void comando_manopola(const std::string& id) {   // come il clic: per le prove
+        if (id == "navig") luci_nav_ = (luci_nav_ + 1) % 3;
+        if (id == "formaz") luci_formazione_ = !luci_formazione_;
+        if (id == "uv") uv_ = (uv_ + 1) % 4;
+    }
     bool lascia_scia() const { return in_scia_; }
     double scia_s() const { return scia_s_; }
     bool foschia_laser() const { return foschia_laser_; }
@@ -661,6 +671,10 @@ private:
     double sportello_ = 0.0;
     static constexpr double SPORTELLO_S = 0.4;   // STIMA: nessun dato
     int luce_rossa_ = 0;
+    int luci_nav_ = 0, uv_ = 2;    // le manopole del pannello LUCI: spente, deboli, forti; ultravioletto da 0 a 3
+    bool luci_formazione_ = false;
+    double appannato_ = 0.0, pelle_c_ = 1e9;   // il vetro e la temperatura della pelle, che insegue l'aria (dossier 07 §7.5)
+    void vetro_appannato(Tela& t, const Rettangolo& mondo) const;
     mutable std::vector<Bruciatura> bruciature_;
     mutable double abbaglio_fine_s_ = -1.0;
     std::vector<Istanza> scaldate(const std::vector<Istanza>& v, ModelloTermico::Materiale m, double caldo, double caldo_relitto) const;
