@@ -25,6 +25,8 @@ public:
     void presenta(const Tela& t, const Palette& p);
     void cambia_uscita();   // F10: nitida ⇄ sharp bilinear
     bool nitida() const { return nitida_; }
+    // Dalle opzioni: la scala della finestra, lo schermo intero, l'attesa del monitor, la luminosità (gamma 1: quella del gioco). Fa qualcosa solo se cambia
+    void imposta(int scala, bool schermo_intero, bool vsync, double gamma);
     // Coordinate della finestra in pixel della tela (-1 se fuori)
     void in_tela(float wx, float wy, int& x, int& y) const;
     void mouse_relativo(bool si);
@@ -38,6 +40,9 @@ private:
     SDL_Texture* intermedia_ = nullptr;   // sharp bilinear: la tela al multiplo intero
     int scala_intermedia_ = 0;
     bool nitida_ = true;
+    int scala_ = 0, intero_ = -1, vsync_ = -1;
+    double gamma_ = 1.0;
+    std::uint8_t lut_gamma_[256]{};
     std::vector<std::uint32_t> argb_;
 };
 

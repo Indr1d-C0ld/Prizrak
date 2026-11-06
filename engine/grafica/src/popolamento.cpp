@@ -683,9 +683,9 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
         const Modello* scelto = nullptr;
         // chi è alto serve a navigare: ha la precedenza anche quando le case hanno riempito il tetto (dossier 15 §16.1)
         const std::size_t riserva = m.altezza >= 40.0f ? MAX_RISERVA : 0;
-        if (px >= PX_PIENO && s.modelli.size() < MAX_PIENI + riserva) scelto = m.pieno.get();
-        else if (px >= PX_MEDIO && s.modelli.size() < MAX_MEDI + riserva) scelto = m.medio.get();
-        else if (px >= PX_BASSO && s.modelli.size() < MAX_BASSI + riserva) scelto = m.basso.get();
+        if (px * dettaglio_ >= PX_PIENO && s.modelli.size() < static_cast<std::size_t>(static_cast<double>(MAX_PIENI) * dettaglio_) + riserva) scelto = m.pieno.get();
+        else if (px * dettaglio_ >= PX_MEDIO && s.modelli.size() < static_cast<std::size_t>(static_cast<double>(MAX_MEDI) * dettaglio_) + riserva) scelto = m.medio.get();
+        else if (px * dettaglio_ >= PX_BASSO && s.modelli.size() < static_cast<std::size_t>(static_cast<double>(MAX_BASSI) * dettaglio_) + riserva) scelto = m.basso.get();
         if (!scelto) {
             if (s.puntini.size() >= MAX_PUNTI || q.z < 1.0) return;
             PuntinoMondo p;

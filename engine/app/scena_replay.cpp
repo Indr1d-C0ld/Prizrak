@@ -37,6 +37,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
     live_ = std::make_unique<ScenaMissione>(d, f, r);
     dati_diversi_ = live_->registro().testa.dati != nastro_.testa.dati;
     versione_diversa_ = nastro_.testa.versione != PRIZRAK_VERSIONE;
+    live_->opzioni_gioco().regole = RegoleVolo::da_testo(nastro_.testa.regole);   // le regole del nastro, non quelle di adesso
     if (!nastro_.testa.stato.empty()) live_->imposta_stato(StatoTeatro::da_testo(nastro_.testa.stato));
     if (!nastro_.testa.piano.empty()) live_->imposta_piano(nastro_.testa.piano);
     live_->decolla();

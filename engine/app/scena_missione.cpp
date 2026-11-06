@@ -274,11 +274,13 @@ void ScenaMissione::carica_opzioni() {
     if (!cartella_replay_.empty()) opzioni_ = Opzioni::leggi(cartella_replay_ + "/opzioni.txt", opzioni_serie_);
     regolazioni_ = opzioni_.brandeggio;
     volo_->regolazioni_brandeggio(regolazioni_);
+    volo_->grafica(opzioni_.grafica);
 }
 
 void ScenaMissione::applica_opzioni() {
     regolazioni_ = opzioni_.brandeggio;
     volo_->regolazioni_brandeggio(regolazioni_);
+    volo_->grafica(opzioni_.grafica);
     if (cartella_replay_.empty()) return;
     try {
         opzioni_.scrivi(cartella_replay_ + "/opzioni.txt");
@@ -380,7 +382,7 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
     ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
     a14_.disegna(t, 320, 32, "OPZIONI", tinta::S_NERO, Allinea::centro);
     const PaginaOpzioni& g = *pagina_opzioni_;
-    static constexpr const char* LINGUETTE[PaginaOpzioni::N_SCHEDE] = {"GENERALE", "TORRETTA", "TASTI E PULSANTI", "JOYSTICK"};
+    static constexpr const char* LINGUETTE[PaginaOpzioni::N_SCHEDE] = {"GENERALE", "GRAFICA", "VOLO", "MONDO", "TORRETTA", "TASTI", "JOYSTICK"};
     for (int k = 0; k < PaginaOpzioni::N_SCHEDE; ++k) {
         const Rettangolo r = PaginaOpzioni::linguetta(k);
         const bool qui = g.scheda() == k;
@@ -470,6 +472,28 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
         b7_.disegna(t, PaginaOpzioni::X_FINE - 10, v.r.y + 4, ">", tinta::GRAFITE);
     }
     const Rettangolo pr = PaginaOpzioni::PROVA, cu = PaginaOpzioni::CURVA;
+    if (g.scheda() == PaginaOpzioni::volo || g.scheda() == PaginaOpzioni::mondo) {
+        // che cosa vola adesso, e che cosa volerà: si vede a colpo d'occhio se il volo è standard
+        b7_.disegna(t, pr.x, pr.y - 12, "IL PROSSIMO DECOLLO", tinta::MATITA_ROSSA);
+        const std::string dif = g.opzioni().regole.standard() ? "REGOLE VERE." : "NON STANDARD: " + g.opzioni().regole.differenze() + ".";
+        std::string riga;
+        int yr = pr.y;
+        for (std::size_t p = 0; p <= dif.size();) {
+            const std::size_t q = std::min(dif.find(' ', p), dif.size());
+            const std::string parola = dif.substr(p, q - p), prova = riga.empty() ? parola : riga + " " + parola;
+            if (!riga.empty() && b7_.misura(prova) > pr.w) {
+                b7_.disegna(t, pr.x, yr, riga, tinta::S_NERO);
+                yr += 11;
+                riga = parola;
+            } else {
+                riga = prova;
+            }
+            p = q + 1;
+        }
+        if (!riga.empty()) b7_.disegna(t, pr.x, yr, riga, tinta::S_NERO);
+        b7_.disegna(t, pr.x, 360, "UN VOLO NON STANDARD LO DICE", tinta::GRAFITE);
+        b7_.disegna(t, pr.x, 371, "IL DEBRIEFING, E IL NASTRO LO RIFÀ", tinta::GRAFITE);
+    }
     if (g.scheda() == PaginaOpzioni::torretta) {
         // la prova del comando, con la legge vera: la mira si muove come in volo
         b7_.disegna(t, pr.x, pr.y - 12, "PROVA DEL COMANDO", tinta::MATITA_ROSSA);
@@ -702,6 +726,9 @@ void ScenaMissione::fine_volo() {
 }
 
 void ScenaMissione::nuova() {
+    // le regole del volo valgono da qui: cambiate in pausa, aspettano il decollo dopo
+    volo_->imposta_regole(opzioni_.regole);
+    volo_->imposta_altri_siti(dm_.altri_siti || opzioni_.regole.altri_siti);
     volo_->azzera_interfaccia();
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
@@ -719,6 +746,7 @@ void ScenaMissione::nuova() {
     registro_.testa.seme = volo_->difesa() ? volo_->difesa()->seme() : 0;
     registro_.testa.piano = piano_;
     registro_.testa.stato = stato_.vuoto() ? std::string{} : stato_.in_testo();
+    registro_.testa.regole = opzioni_.regole.standard() ? std::string{} : opzioni_.regole.in_testo();
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
@@ -1462,6 +1490,11 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
                                   "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
     scrivi(t, ax + 6, y + 28, "Carb. al rientro " + numero(m.carburante_finale(), 0) + " kg.", 302);
     scrivi(t, ax + 6, y + 42, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
+    // chi ha cambiato le regole lo vede scritto: il voto non vale come gli altri
+    if (!volo_->regole().standard()) {
+        const std::string q = "REGOLE NON STANDARD: " + volo_->regole().differenze();
+        b7_.disegna(t, 6, 4, q.size() > 100 ? q.substr(0, 99) + "." : q, tinta::MATITA_ROSSA);
+    }
     // il giudizio a penna e il voto cerchiato
     int py = y + 60;
     scrivi(t, ax + 6, py, std::string("Voto: ") + m.giudizio() + ".", 0, true);

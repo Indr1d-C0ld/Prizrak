@@ -206,6 +206,7 @@ void VoloProva::raccogli_schermi(double x, double y, double raggio) {
 }
 
 void VoloProva::interrompi_strada(double x, double y, double ora_h) {
+    if (!regole_.strade_interrotte) return;
     for (const auto& q : interruzioni_)
         if (std::hypot(static_cast<double>(q[0]) - x, static_cast<double>(q[1]) - y) < 60.0) return;
     interruzioni_.push_back({static_cast<float>(x), static_cast<float>(y)});
@@ -230,7 +231,7 @@ void VoloProva::accendi_cella_prova(double x, double y) { accendi_cella(static_c
 void VoloProva::passo_fuoco_campi() {
     // Il fronte, ogni trenta secondi, verso le quattro celle attorno. Velocità dal dossier 16 §5.9, in m/min: stoppie ed erba 6, conifere 5, latifoglie 2. Più veloce sottovento.
     // A ottobre il bosco è umido, d'estate no: quanto è secco è STIMA [B]; con la pioggia niente
-    if (celle_fuoco_.empty() || meteo_ora_.pioggia_mm_h > 0.0) return;
+    if (celle_fuoco_.empty() || meteo_ora_.pioggia_mm_h > 0.0 || !regole_.fuoco_fronte) return;
     const int giorno = cielo_giorno_ >= 0 ? cielo_giorno_ : 196;
     const double c = std::cos(2.0 * std::numbers::pi * (giorno - 196) / 365.0), secco = 0.2 + 0.8 * std::max(c, 0.0);
     const double v = std::hypot(effetti_.vento_x, effetti_.vento_y);

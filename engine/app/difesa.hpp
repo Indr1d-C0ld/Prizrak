@@ -148,6 +148,7 @@ public:
     bool tracciato() const;   // almeno un radar ha la traccia del Prizrak
     std::uint64_t seme() const { return seme_; }
     std::uint64_t impronta() const;
+    void fattore_allerta(double f) { allerta_ritardo_s_ *= f; }   // dalle regole del volo
 
 private:
     // Ogni batteria ha la sua catena d'ingaggio, i suoi radar, i suoi missili. Non si passano bersagli fra loro: il centro di controllo non è ancora nel motore

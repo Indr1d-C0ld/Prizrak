@@ -303,7 +303,7 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
 }  // namespace
 
 Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
-    const Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
+    const Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_ + cd_regola_);
     const Dcm c(s.q);
     const double m = massa_;
     const double gx = G0 * c.m[0][2], gy = G0 * c.m[1][2], gz = G0 * c.m[2][2];
@@ -522,7 +522,7 @@ void Aereo::aggiorna_motore(const ComandiVolo& c, double h) {
         } else {
             const double rel = d_.minimo + (1.0 - d_.minimo) * mo.n2;   // spinta relativa a secco
             const double kgf = carburante_ > 0.0 ? secco * rel + (pieno - secco * rel) * mo.pb : 0.0;
-            mo.spinta = kgf * G0 * fattore_spinta_;
+            mo.spinta = kgf * G0 * fattore_spinta_ * regola_spinta_;
             // consumo (forma di Mattingly, dossier 09 §4.2)
             const double fx = rel > 0.7 ? 0.893 + 1.19 * (rel - 0.7) * (rel - 0.7) : 0.893 + 0.8 * (0.7 - rel) * (0.7 - rel);
             const double tsfc_s = d_.consumo_secco * (0.9 + 0.3 * mach_) / 0.9 * std::sqrt(theta) * fx;
@@ -532,11 +532,11 @@ void Aereo::aggiorna_motore(const ComandiVolo& c, double h) {
         spinta_ += mo.spinta;
         imbardata_motori_ += (i == 0 ? Y_MOTORE : -Y_MOTORE) * mo.spinta;   // il sinistro spinge il muso a destra
     }
-    carburante_ = std::max(0.0, carburante_ - kg_h / 3600.0 * h);
+    carburante_ = std::max(0.0, carburante_ - kg_h * regola_consumo_ / 3600.0 * h);
 }
 
 void Aereo::calcola_uscite() {
-    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_);
+    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_ + cd_regola_);
     alfa_ = f.alfa / GRADI;
     beta_ = f.beta / GRADI;
     mach_ = f.mach;

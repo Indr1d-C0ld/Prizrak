@@ -138,6 +138,12 @@ public:
     // Il vento sposta la massa d'aria: lo stato resta rispetto all'aria, come i conti aerodinamici, e la posizione ci aggiunge il vento. Le variazioni di vento non fanno forza (dossier 09 §1.6)
     void vento(double est, double nord) { vento_e_ = est, vento_n_ = nord; }
     void fattore_spinta(double f) { fattore_spinta_ = f; }   // il ghiaccio nelle prese d'aria
+    // Le regole del volo, dalle opzioni (nodo 47): di serie non cambiano niente
+    void regole_fisica(double spinta, double resistenza, double consumo, double nz_max, double alfa_max) {
+        regola_spinta_ = spinta, regola_consumo_ = consumo, cd_regola_ = d_.cd0 * (resistenza - 1.0);
+        l_.nz_max = nz_max, l_.alfa_max = alfa_max;
+    }
+    void appoggia(double z) { s_.z = z; }   // senza schianti: resta sopra il suolo
     std::array<double, 2> vento() const { return {vento_e_, vento_n_}; }
     void turbolenza(double w20, std::uint64_t seme) { turb_.imposta(w20, seme); }
     const Turbolenza& turbolenza() const { return turb_; }
@@ -230,6 +236,7 @@ private:
     double sau_quota_ = 0.0;
     double sau_gamma_ = 0.0;
     double sau_nz_min_ = 0.0, sau_nz_max_ = 4.0;
+    double regola_spinta_ = 1.0, regola_consumo_ = 1.0, cd_regola_ = 0.0;
     bool sau_gamma_attivo_ = false;
     Turbolenza turb_;
     double h_suolo_ = 1000.0;

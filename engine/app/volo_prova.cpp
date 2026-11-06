@@ -260,6 +260,7 @@ void VoloProva::crea_difesa() {
         std::map<std::string, std::array<double, 2>> spostati;
         for (const auto& q : stato_.spostati) spostati[q.posto] = {q.dx, q.dy};
         difesa_ = std::make_unique<DifesaAerea>(dati_, sc, terreno_, altri_siti_, &spostati);
+        if (regole_.allerta != 1.0) difesa_->fattore_allerta(regole_.allerta);
     } catch (const std::exception& e) {
         errore_difesa_ = e.what();
     }
@@ -483,8 +484,8 @@ void VoloProva::aggiorna_cielo(double ore) {
     // le ombre: col Sole, o con la Luna quando la luce è la sua. Il Sole sotto l'orizzonte non ne fa
     const double el_luce = sole_el_ >= 0.0 ? sole_el_ : il_.luna_su && notte_ ? luna_.el_gradi : -1.0;
     const double forza = (sole_el_ >= 0.0 ? 0.5 : il_.luna_su && notte_ && !eclissi_ ? 0.5 * std::min(e_luna / lux_, 1.0) : 0.0) * (1.0 - coperto);
-    il_.ombre_rilievo = el_luce > 0.0 && el_luce < 35.0 && forza > 0.1;
-    il_.ombre_modelli = forza;
+    il_.ombre_rilievo = grafica_.ombre_rilievo && el_luce > 0.0 && el_luce < 35.0 && forza > 0.1;
+    il_.ombre_modelli = grafica_.ombre_modelli ? forza : 0.0;
     // le temperature di adesso, per il canale termico
     {
         using MT = ModelloTermico;
@@ -1264,6 +1265,7 @@ Popolamento::Traffico VoloProva::traffico_ora() const {
     tr.t_s = static_cast<double>(passi_) / 60.0;
     tr.morti = &morti_traffico_;
     tr.interruzioni = &interruzioni_;
+    tr.fattore *= regole_.traffico, tr.fattore_treni *= regole_.traffico;
     if (cielo_giorno_ < 0) return tr;
     // L'andamento feriale del dossier 14 §2.4, in frazione della punta: STIMA [B]. La domenica la metà, e senza camion: qui non si distinguono
     const double ora = std::fmod(cielo_ora_ + 24.0, 24.0);
@@ -1272,8 +1274,8 @@ Popolamento::Traffico VoloProva::traffico_ora() const {
     const double festa = settimana == 0 ? 0.55 : settimana == 6 ? 0.7 : 1.0;
     // La situazione (§2.7). Alla prima sortita la guerra è appena cominciata e la gente è ancora per strada; dopo, le strade si svuotano e i treni si fermano
     const bool guerra = stato_.sortite > 0;
-    tr.fattore = giorno * festa * (guerra ? 0.25 : 0.7);
-    tr.fattore_treni = guerra ? 0.15 : 0.7;
+    tr.fattore = giorno * festa * (guerra ? 0.25 : 0.7) * regole_.traffico;
+    tr.fattore_treni = (guerra ? 0.15 : 0.7) * regole_.traffico;
     tr.luci = notte_;   // l'oscuramento: fanali schermati, visibili solo da vicino
     return tr;
 }
@@ -1775,17 +1777,22 @@ void VoloProva::esiti_difesa() {
                 if (e.distanza < 1000.0) annota("SCOPPIO MIM-23B A " + numero(e.distanza, 0) + " M");
                 break;
             case TipoEvento::abbattuto:
+                if (regole_.danni >= 1) {
+                    annota("TI AVREBBERO ABBATTUTO");
+                    break;
+                }
                 abbattuto_ = schianto_ = true;   // lo scoppio c'è già; l'aereo che cade si vedrà dalla vista esterna
                 ekran_ = "ABBATTUTO";
                 annota("ABBATTUTO DA UN MIM-23B");
                 segna("ABBATTUTO");
                 break;
             case TipoEvento::danneggiato:
+                if (regole_.danni >= 2) break;
                 ++danni_;
                 {
                     const int prima = sistemi_.colpi();
                     sistemi_.scoppio(e.distanza, aereo_);
-                    avionica_.colpi(sistemi_.colpi() - prima);
+                    if (regole_.guasti_avionica) avionica_.colpi(sistemi_.colpi() - prima);
                 }
                 break;
             case TipoEvento::distrutto_elemento: {
@@ -1959,7 +1966,9 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     const auto& s = aereo_.stato();
     const Ostacolo* contro = luoghi_->urta(s.x, s.y, s.z);
     if (contro && std::find(abbattuti_.begin(), abbattuti_.end(), contro) != abbattuti_.end()) contro = nullptr;
-    if (s.z < terreno_.quota(s.x, s.y) + 1.0 || contro) {
+    if (!regole_.schianto) {
+        if (s.z < terreno_.quota(s.x, s.y) + 1.0) aereo_.appoggia(terreno_.quota(s.x, s.y) + 1.0);
+    } else if (s.z < terreno_.quota(s.x, s.y) + 1.0 || contro) {
         schianto_ = true;
         effetti_.esplosione(s.x, s.y, terreno_.quota(s.x, s.y), 20.0, true);
     }
@@ -2030,7 +2039,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     passo_armi(c, dt);
     esiti_difesa();
     // i sistemi: fuoco, perdite, riaccensioni; quel che succede va nel registro e sull'Ekran
-    if (sistemi_.passo(aereo_, dt)) {
+    if (sistemi_.passo(aereo_, dt) && regole_.danni == 0) {
         abbattuto_ = schianto_ = true;
         ekran_ = "ABBATTUTO";
         effetti_.esplosione(s.x, s.y, s.z, 12.0, false);
@@ -2083,7 +2092,7 @@ BersaglioRadar VoloProva::bersaglio() const {
     if (const int ks = firma_.indice_configurazione("sportello_cannone"); ks >= 0 && sportello_ > 0.0) b.configurazioni |= 1u << ks;
     const int kb = firma_.indice_configurazione("baie_aperte");
     if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
-    b.moltiplica_sigma = sistemi_.moltiplica_sigma();
+    b.moltiplica_sigma = sistemi_.moltiplica_sigma() * regole_.firma;
     return b;
 }
 
@@ -2664,7 +2673,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
     if (const int k = firma_.indice_configurazione("torretta_fuori"); k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("baie_aperte"); k >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) conf |= 1u << k;
     for (int i = 0; i < 12; ++i) {
-        const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma();
+        const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma() * regole_.firma;
         const double lung = std::clamp((std::log10(std::max(val, 1e-3)) + 2.0) / 3.6, 0.05, 1.0) * (raggio - 3);
         const std::uint8_t c = spia(val < 0.1 ? VERDE : val < 2.0 ? GIALLO : ROSSO, 2);
         for (int k = -12; k <= 12; k += 3) {
@@ -2691,7 +2700,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
             if (dist < piu_vicino) {
                 piu_vicino = dist;
                 const double el = std::atan2(rd.z() - a.z, dist) / G;
-                sigma = firma_.sigma(rd.dati().f_ghz, std::remainder(ril, 360.0), el - a.becc, conf) * sistemi_.moltiplica_sigma();
+                sigma = firma_.sigma(rd.dati().f_ghz, std::remainder(ril, 360.0), el - a.becc, conf) * sistemi_.moltiplica_sigma() * regole_.firma;
             }
         }
     t.linea(cx, cy - 4, cx, cy + 4, blocco::NERI + 7);
@@ -2839,7 +2848,7 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
                 const double ux = -dx / dist, uy = -dy / dist, uz = -dz / dist;
                 const double bxv = ux * avanti[0] + uy * avanti[1] + uz * avanti[2], byv = ux * destra[0] + uy * destra[1] + uz * destra[2];
                 const double bzv = ux * giu[0] + uy * giu[1] + uz * giu[2];
-                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G) * sistemi_.moltiplica_sigma();
+                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G) * sistemi_.moltiplica_sigma() * regole_.firma;
                 const double r50 = std::pow(rd.dati().k_r() * sigma / snr_richiesto_sw1(0.5, rd.dati().pfa), 0.25) / SCALA;
                 const int n = 72;
                 for (int k = 0; k < n; k += 2) {
@@ -2943,7 +2952,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera
                 const double ux = -dx / dist, uy = -dy / dist, uz = -dz / dist;
                 const double bxv = ux * avanti[0] + uy * avanti[1] + uz * avanti[2], byv = ux * destra[0] + uy * destra[1] + uz * destra[2];
                 const double bzv = ux * giu[0] + uy * giu[1] + uz * giu[2];
-                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G) * sistemi_.moltiplica_sigma();
+                const double sigma = firma_.sigma(rd.dati().f_ghz, std::atan2(byv, bxv) / G, std::asin(std::clamp(-bzv, -1.0, 1.0)) / G) * sistemi_.moltiplica_sigma() * regole_.firma;
                 const double r50 = std::pow(rd.dati().k_r() * sigma / snr_richiesto_sw1(0.5, rd.dati().pfa), 0.25) / scala;
                 for (int k = 0; k < 48; k += 2) {
                     const double a0 = 2 * std::numbers::pi * k / 48, a1 = 2 * std::numbers::pi * (k + 1) / 48;
@@ -3283,8 +3292,8 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
         const auto [destra, giu] = cockpit_.sguardo(vista_);
         cam = camera_corpo(a, mondo, destra, giu);
         disegna_mondo_dietro_vetro(t, *cam);
-        riflessi_tettuccio(t, mondo);
-        pioggia_sul_vetro(t, mondo);
+        if (grafica_.riflessi) riflessi_tettuccio(t, mondo);
+        if (grafica_.pioggia_vetro) pioggia_sul_vetro(t, mondo);
         vetro_appannato(t, mondo);
         cockpit_.disegna_vetro(t, vista_, &luce_);
     }
@@ -3328,7 +3337,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
                      Allinea::centro);
     }
     // diagnostica del motore in un angolo del mondo (F11 è il banco con quella completa)
-    if (mondo.w > 0 && mondo.h >= 100) {
+    if (mondo.w > 0 && mondo.h >= 100 && (grafica_.fps || !errore_difesa_.empty())) {
         const auto& st = resa_->statistiche();
         std::string diag = numero(d.fps, 0) + " F/S · " + numero(ms_resa_, 1) + " MS · " + std::to_string(st.triangoli) + " TR";
         if (!errore_difesa_.empty()) diag += " · ERRORE NEI DATI DELLA DIFESA";

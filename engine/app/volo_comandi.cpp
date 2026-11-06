@@ -77,6 +77,17 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     s.nav_riga[1] = avionica_.nav_persa() ? "NAV PERSA" : avionica_.nav_a_stima() ? "NAV A STIMA" : avionica_.allineamento_perso() ? "NAV NON ALLINEATA" : "NAV INERZIALE";
 }
 
+void VoloProva::imposta_regole(const RegoleVolo& r) {
+    regole_ = r;
+    aereo_.regole_fisica(r.spinta, r.resistenza, r.consumo, r.nz_max, r.alfa_max);
+}
+
+void VoloProva::grafica(const OpzioniGrafica& g) {
+    grafica_ = g;
+    if (resa_) resa_->pixel_per_cella = g.pixel_per_cella;
+    if (mondo_) mondo_->dettaglio(g.dettaglio_mondo);
+}
+
 void VoloProva::non_collegato(const std::string& cosa) { annota(cosa + ": NON COLLEGATO"); }
 
 void VoloProva::lancio_contromisure(bool chaff, bool bengala) {

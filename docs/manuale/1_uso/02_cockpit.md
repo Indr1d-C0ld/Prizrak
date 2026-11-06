@@ -267,11 +267,22 @@ Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il repl
 
 ## 2.10 Le opzioni
 
-*Nodi 45 e 46, versioni 0.45.0 e 0.46.0.* La pagina si apre dalla scheda degli ordini (la riga OPZIONI in fondo, o il tasto `O`) e **in volo dalla pausa**. Si torna con `Esc` o con TORNA. Le scelte restano per la prossima volta in `replay/`. Non passano dal nastro: un volo si rivede uguale con qualunque opzione.
+*Nodi 45, 46 e 47, versioni 0.45.0, 0.46.0 e 0.47.0.* La pagina si apre dalla scheda degli ordini (la riga OPZIONI in fondo, o il tasto `O`) e **in volo dalla pausa**. Si torna con `Esc` o con TORNA. Le scelte restano per la prossima volta in `replay/`. Non passano dal nastro: un volo si rivede uguale con qualunque opzione.
 
-Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Da tastiera, le frecce. **VALORI DI SERIE** riporta tutto com'era, nella scheda in cui sei.
+Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Da tastiera, le frecce. **VALORI DI SERIE** riporta tutte le opzioni com'erano; nelle schede TASTI e JOYSTICK, i comandi.
 
-**Generale.** Cartellini di aiuto e la loro attesa, da 0,25 a 2 s (anche `I`, sempre). Uscita dello schermo, nitida o sfumata (anche `F10`). Volume del Morse dell'ARK, per ora l'unico suono. Le scritte della mascherina, tastiera italiana o americana.
+**Generale.** Cartellini di aiuto e la loro attesa, da 0,25 a 2 s (anche `I`, sempre). Volume generale, volume e altezza del Morse dell'ARK, per ora l'unico suono. Le scritte della mascherina, tastiera italiana o americana.
+
+**Grafica** (*nodo 47, versione 0.47.0*). Uscita nitida o sfumata (anche `F10`), scala della finestra, schermo intero, attesa del monitor, luminosità. Dettaglio del terreno e del mondo: sopra le città il mondo è quel che pesa di più. Ombre dei modelli e del rilievo, riflessi e pioggia sul vetro, la riga delle immagini al secondo. Valgono subito e non cambiano il volo.
+
+**Volo e Mondo: le regole** (*nodo 47, versione 0.47.0*). Di serie sono quelle vere, e la pagina lo dice a destra. Cambiandole, si vola un'altra cosa:
+
+- **Volo:** spinta, resistenza, consumo; il limite dei G e dell'incidenza del fly-by-wire; danni al Prizrak (veri, non ti abbattono, nessuno); schianti; guasti all'avionica.
+- **Mondo:** vento, turbolenza, temporali, ghiaccio, appannamento, scie. Firma radar, tempo di allerta delle batterie, tutte le batterie accese. Traffico, fuoco che si allarga, strade interrotte.
+
+Valgono **dal decollo dopo**: cambiate in pausa, il volo in corso resta com'è. Stanno sul nastro, quindi il replay rifà il volo con le sue regole, non con quelle di adesso. Il debriefing scrive in rosso REGOLE NON STANDARD, e che cosa è cambiato; il voto si calcola uguale. Con «non ti abbattono» i colpi continuano a rompere, e la batteria continua a spararti.
+
+Non si regolano bombe, guida e sgancio, che aspettano il carico (capitolo 9), né i limiti della torretta e le prestazioni dei radar. I tasti del gioco valgono per tutti i voli. Difficoltà e regole della partita verranno con la partita veloce.
 
 **Torretta.** Verso e sensibilità del mouse a sfera, mouse a leva, velocità massima, tasto lento, zona morta, curva, tocco e rampa del tasto. A destra la **prova del comando**: una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro, e sotto c'è la curva dell'asse. I limiti della torretta restano quelli veri.
 
@@ -281,7 +292,7 @@ Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. 
 
 **Le copie.** Quel che cambi è subito in `replay/comandi.toml`, la tua copia personale, ed è quella che il gioco usa. **SALVA COPIA** ne fa un'altra in `replay/profili/profilo_N.toml`; il pulsante col nome del profilo gira fra le copie e carica quella. I file si possono rinominare: il nome è quello che compare. VALORI DI SERIE torna ai comandi distribuiti e toglie la copia personale, non le altre.
 
-Il gamepad e le tastiere dedicate si cambiano ancora solo nel file. Difficoltà e regole verranno con la partita veloce.
+Il gamepad e le tastiere dedicate si cambiano ancora solo nel file.
 
 ## 2.11 La pausa
 

@@ -78,14 +78,16 @@ void VoloProva::passo_tempo(double dt) {
         tempo_pronto_ = true;
         const double suolo = s.z - terreno_.quota(s.x, s.y);
         const auto v = meteo_ora_.vento_a(suolo);
-        aereo_.vento(v[0], v[1]);
+        if (regole_.vento) aereo_.vento(v[0], v[1]);
+        else aereo_.vento(0.0, 0.0);
+        if (!regole_.temporali) meteo_ora_.celle.clear();
         // il fumo va col vento del posto, non con quello dell'aereo: il vento a una cinquantina di metri
         const auto basso = meteo_ora_.vento_a(50.0);
         effetti_.vento_x = basso[0], effetti_.vento_y = basso[1];
 
         // La scia: il criterio di Schmidt-Appleman, una volta al secondo. Il rendimento è quello del dossier 07 §4.2. L'umidità in quota è del regime
         const int giorno = cielo_giorno_ >= 0 ? cielo_giorno_ : 196;
-        in_scia_ = scia_si_forma(temperatura_aria(giorno, s.z), s.z, meteo_ora_.umidita_quota, volo_.postbruciatore ? 0.10 : 0.25);
+        in_scia_ = regole_.scie && scia_si_forma(temperatura_aria(giorno, s.z), s.z, meteo_ora_.umidita_quota, volo_.postbruciatore ? 0.10 : 0.25);
         if (difesa_) difesa_->scia(in_scia_ && lux_ >= LUX_SCIA ? SCIA_M2 : 0.0);
         if (in_scia_) scia_s_ += 1.0;
 
@@ -93,7 +95,7 @@ void VoloProva::passo_tempo(double dt) {
         const bool dentro = meteo_ora_.cella_a(s.x, s.y, s.z) != nullptr;
         if (dentro != dentro_cella_) {
             dentro_cella_ = dentro;
-            const double w20 = dentro ? std::max(turbolenza_base_, W20_CELLA) : turbolenza_base_;
+            const double w20 = (dentro ? std::max(turbolenza_base_, W20_CELLA) : turbolenza_base_) * regole_.turbolenza;
             aereo_.turbolenza(w20, (difesa_ ? difesa_->seme() : 1986u) ^ 0x7E4B01E7ull);
             if (dentro) annota("DENTRO LA CELLA");
         }
@@ -122,7 +124,7 @@ void VoloProva::passo_tempo(double dt) {
             if (s.z >= n.base && s.z <= n.cima && n.copre(s.x, s.y)) nube = true;
         if (dentro_cella_) nube = true, acqua = 1.0;
         const double prima = ghiaccio_mm_;
-        if (nube && superficie < 0.0 && t > -20.0) ghiaccio_mm_ += CATTURA * acqua * v / DENSITA_GHIACCIO * passo;
+        if (regole_.ghiaccio && nube && superficie < 0.0 && t > -20.0) ghiaccio_mm_ += CATTURA * acqua * v / DENSITA_GHIACCIO * passo;
         else if (superficie > 0.0) ghiaccio_mm_ = std::max(ghiaccio_mm_ - SCIOGLIE_MM_S * passo, 0.0);
         ghiaccio_mm_ = std::min(ghiaccio_mm_, CD_GHIACCIO_MAX / CD_PER_MM);
         if (ghiaccio_mm_ != prima) aereo_.aggiungi_resistenza((ghiaccio_mm_ - prima) * CD_PER_MM);
@@ -139,7 +141,7 @@ void VoloProva::passo_tempo(double dt) {
         static constexpr double SI_BAGNA[4] = {1.3, 1.0, 0.6, 0.2}, SI_ASCIUGA[4] = {0.7, 1.0, 1.5, 2.5};
         const auto manopola = posizioni_.find("temp");
         const int aria = manopola == posizioni_.end() ? 1 : std::clamp(manopola->second, 0, 3);
-        appannato_ = std::clamp(appannato_ + (pelle_c_ < rugiada ? passo / 20.0 * SI_BAGNA[aria] : -passo / 15.0 * SI_ASCIUGA[aria]), 0.0, 1.0);
+        appannato_ = !regole_.appannamento ? 0.0 : std::clamp(appannato_ + (pelle_c_ < rugiada ? passo / 20.0 * SI_BAGNA[aria] : -passo / 15.0 * SI_ASCIUGA[aria]), 0.0, 1.0);
     }
     if (in_scia_ && passi_ % 15 == 0) effetti_.scia(s.x, s.y, s.z);
     // La grandine: nei nuclei più forti, sotto il livello dei due terzi. Rovina il rivestimento. Ritmo: STIMA [B], una botta ogni mezzo minuto

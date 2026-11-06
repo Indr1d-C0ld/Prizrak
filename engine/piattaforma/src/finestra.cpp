@@ -1,5 +1,6 @@
 #include "piattaforma/finestra.hpp"
 
+#include <cmath>
 #include <SDL3/SDL.h>
 
 #include <algorithm>
@@ -59,7 +60,13 @@ void Finestra::mouse_relativo(bool si) { SDL_SetWindowRelativeMouseMode(finestra
 
 void Finestra::presenta(const Tela& t, const Palette& p) {
     std::uint32_t lut[256];
-    for (int i = 0; i < 256; ++i) lut[i] = p.argb(i);
+    for (int i = 0; i < 256; ++i) {
+        lut[i] = p.argb(i);
+        if (gamma_ != 1.0) {
+            const std::uint32_t c = lut[i];
+            lut[i] = (c & 0xFF000000u) | (static_cast<std::uint32_t>(lut_gamma_[(c >> 16) & 255u]) << 16) | (static_cast<std::uint32_t>(lut_gamma_[(c >> 8) & 255u]) << 8) | lut_gamma_[c & 255u];
+        }
+    }
     const std::uint8_t* src = t.dati();
     for (std::size_t i = 0; i < argb_.size(); ++i) argb_[i] = lut[src[i]];
     SDL_UpdateTexture(trama_, nullptr, argb_.data(), LARGHEZZA_TELA * 4);
@@ -88,6 +95,25 @@ void Finestra::presenta(const Tela& t, const Palette& p) {
         }
     }
     SDL_RenderPresent(renderer_);
+}
+
+void Finestra::imposta(int scala, bool schermo_intero, bool vsync, double gamma) {
+    if (schermo_intero != (intero_ == 1)) {
+        SDL_SetWindowFullscreen(finestra_, schermo_intero);
+        intero_ = schermo_intero ? 1 : 0;
+    }
+    if (scala != scala_ && !schermo_intero) {
+        SDL_SetWindowSize(finestra_, LARGHEZZA_TELA * scala, ALTEZZA_TELA * scala);
+        scala_ = scala;
+    }
+    if (vsync != (vsync_ == 1)) {
+        SDL_SetRenderVSync(renderer_, vsync ? 1 : SDL_RENDERER_VSYNC_DISABLED);
+        vsync_ = vsync ? 1 : 0;
+    }
+    if (gamma != gamma_) {
+        gamma_ = gamma;
+        for (int i = 0; i < 256; ++i) lut_gamma_[i] = static_cast<std::uint8_t>(std::clamp(std::lround(255.0 * std::pow(i / 255.0, 1.0 / gamma)), 0L, 255L));
+    }
 }
 
 double Finestra::secondi() { return static_cast<double>(SDL_GetTicksNS()) * 1e-9; }

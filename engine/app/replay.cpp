@@ -12,7 +12,8 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '3'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '4'};
+constexpr char MAGIA_3[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '3'};   // i nastri di prima: uguali, senza le regole
 constexpr std::size_t STATO_MASSIMO = 1u << 20;
 constexpr std::uint32_t PASSI_MASSIMI = 60u * 3600u * 24u;   // un giorno di volo: oltre, il file è rovinato
 constexpr std::size_t TESTO_MASSIMO = 64;
@@ -286,6 +287,8 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     }
     w.varint(testa.stato.size());
     w.b.insert(w.b.end(), testa.stato.begin(), testa.stato.end());
+    w.varint(testa.regole.size());
+    w.b.insert(w.b.end(), testa.regole.begin(), testa.regole.end());
     w.varint(controlli_.size());
     for (const std::uint64_t h : controlli_) w.fisso(h, 8);
     w.varint(cambi_.size());
@@ -308,7 +311,8 @@ void RegistroComandi::salva(const std::string& percorso) const {
 RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) {
     Lettura r{byte};
     r.serve(sizeof MAGIA);
-    if (!std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin())) throw std::runtime_error("replay: non è un file di replay di questa versione");
+    const bool con_regole = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    if (!con_regole && !std::equal(std::begin(MAGIA_3), std::end(MAGIA_3), byte.begin())) throw std::runtime_error("replay: non è un file di replay di questa versione");
     r.p = sizeof MAGIA;
     RegistroComandi o;
     o.testa.versione = r.testo();
@@ -340,6 +344,13 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
     r.serve(ns);
     o.testa.stato.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + ns));
     r.p += ns;
+    if (con_regole) {
+        const std::uint64_t nr = r.varint();
+        if (nr > 4096) throw std::runtime_error("replay: le regole sono troppo lunghe, il file è rovinato");
+        r.serve(nr);
+        o.testa.regole.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + nr));
+        r.p += nr;
+    }
     const std::uint64_t nc = r.varint();
     if (nc != o.passi_ / PASSI_CONTROLLO || nc * 8 > r.restano()) throw std::runtime_error("replay: i punti di controllo non tornano");
     o.controlli_.reserve(nc);
@@ -392,7 +403,7 @@ std::uint64_t impronta_dati(const std::string& cartella_dati) {
 }
 
 // Il file (tutti i numeri in little endian; varint a 7 bit per byte, zigzag per quelli con segno):
-//   «PRZRPLY2» · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
+//   «PRZRPLY4» (dopo lo stato le regole, varint + byte; i «3» non le hanno) · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
 //   n punti (varint) · per ogni punto del piano al decollo: nome (varint + byte), x, y, tempo (double), id (varint)
 //   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
 //   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:

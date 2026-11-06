@@ -734,3 +734,125 @@ TEST_CASE("replay: la vista divina disegna fasci, bolle, lobi e linea temporale"
     r.disegna(t, 1.0, {});
     CHECK(r.impronta() == h);
 }
+
+TEST_CASE("regole del volo: di serie quelle vere; cambiano la fisica, vanno sul nastro e il replay le rifà") {
+    RegoleVolo r;
+    CHECK(r.standard());
+    CHECK(r.differenze().empty());
+    r.consumo = 0.0;
+    r.spinta = 1.5;
+    r.schianto = false;
+    r.danni = 2;
+    CHECK_FALSE(r.standard());
+    CHECK(r.differenze().find("SPINTA X1.5") != std::string::npos);
+    CHECK(r.differenze().find("NESSUN DANNO") != std::string::npos);
+    CHECK(RegoleVolo::da_testo(r.in_testo()) == r);
+    CHECK(RegoleVolo::da_testo("r_spinta=99\nr_danni=abc\nstrano\n").standard());   // quel che non va resta di serie
+    // il consumo a zero non consuma; la spinta in più accelera di più
+    const auto vola = [](const RegoleVolo& q) {
+        VoloProva v(DATI);
+        v.imposta_regole(q);
+        v.imposta_partenza(50.53, 9.55, 3000.0, 90.0);
+        ComandiBanco c;
+        c.volo.quota = true;
+        c.volo.manetta_analogica = true;
+        c.volo.manetta = 1.0;
+        for (int i = 0; i < 600; ++i) {
+            v.passo(c, DT);
+            c.volo.quota = false;
+        }
+        return std::pair{v.aereo().carburante(), v.aereo().velocita()};
+    };
+    const auto base = vola({});
+    RegoleVolo secco;
+    secco.consumo = 0.0;
+    RegoleVolo forte;
+    forte.spinta = 1.5;
+    RegoleVolo frenato;
+    frenato.resistenza = 1.5;
+    const auto a = vola(secco), b = vola(forte), d = vola(frenato);
+    VoloProva pieno(DATI);
+    pieno.imposta_partenza(50.53, 9.55, 3000.0, 90.0);
+    CHECK(a.first == doctest::Approx(pieno.aereo().carburante()));
+    CHECK(base.first < a.first);
+    CHECK(b.second > base.second);
+    CHECK(d.second < base.second);
+    // senza schianti il suolo regge
+    RegoleVolo morbido;
+    morbido.schianto = false;
+    VoloProva giu(DATI);
+    giu.imposta_regole(morbido);
+    giu.imposta_partenza(50.53, 9.55, 30.0, 90.0);
+    ComandiBanco picchia;
+    picchia.volo.dir_y = -1;
+    for (int i = 0; i < 600; ++i) giu.passo(picchia, DT);
+    CHECK_FALSE(giu.schiantato());
+    CHECK(giu.aereo().stato().z >= giu.terreno().quota(giu.aereo().stato().x, giu.aereo().stato().y));
+    // sul nastro: la scena le prende al decollo, il replay le rifà senza divergere
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.opzioni_gioco().regole = secco;
+    m.passo(invio(), DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    CHECK_FALSE(m.volo().regole().standard());
+    for (int i = 0; i < 400; ++i) m.passo(comandi_breve(i), DT);
+    ComandiBanco fine;
+    fine.fine_missione = true;
+    m.passo(fine, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    CHECK(m.registro().testa.regole == secco.in_testo());
+    const auto riletto = RegistroComandi::da_byte(m.registro().in_byte());
+    CHECK(riletto.testa.regole == secco.in_testo());
+    ScenaReplay rp(DATI, riletto);
+    rp.completa();
+    CHECK_FALSE(rp.divergenza());
+    // cambiate in pausa valgono dal decollo dopo
+    ScenaMissione p(DATI, FILE_MISSIONE);
+    p.passo(invio(), DT);
+    p.opzioni_gioco().regole = forte;
+    CHECK(p.volo().regole().standard());
+}
+
+TEST_CASE("opzioni estese: ogni voce di ogni scheda si cambia e torna, sta sul foglio e dice che cosa fa") {
+    Opzioni o;
+    PaginaOpzioni g(o, o);
+    int quante = 0;
+    for (const auto& v : g.voci()) {
+        CAPTURE(v.nome);
+        CHECK_FALSE(v.descrizione.empty());
+        CHECK(v.r.y + v.r.h <= 396);
+        CHECK(v.r.y >= 72);
+        ++quante;
+        if (v.scheda == PaginaOpzioni::joystick) continue;   // vogliono un dispositivo: hanno la loro prova
+        const Opzioni prima = o;
+        const std::string valore = v.valore();
+        v.cambia(1);
+        if (o == prima) v.cambia(-1);   // era in fondo alla scala
+        CHECK_FALSE(o == prima);
+        CHECK(v.valore() != valore);
+        o = prima;
+    }
+    CHECK(quante >= 50);
+    // si salvano e si rileggono tutte
+    const std::string f = (std::filesystem::temp_directory_path() / "prizrak_prova_opzioni_estese.txt").string();
+    o.gamma = 1.3, o.scala_finestra = 3, o.schermo_intero = true, o.vsync = false, o.volume_generale = 4, o.tono_hz = 800.0;
+    o.grafica.pixel_per_cella = 7.0, o.grafica.dettaglio_mondo = 1.5, o.grafica.ombre_modelli = false, o.grafica.riflessi = false, o.grafica.fps = false;
+    o.regole.firma = 2.0, o.regole.altri_siti = true, o.regole.ghiaccio = false, o.regole.danni = 1;
+    o.scrivi(f);
+    CHECK(Opzioni::leggi(f, Opzioni{}) == o);
+    std::filesystem::remove(f);
+    // la grafica arriva al volo subito, e il volo non cambia
+    const auto vola = [](const OpzioniGrafica& q) {
+        VoloProva v(DATI);
+        v.grafica(q);
+        for (int i = 0; i < 120; ++i) v.passo({}, DT);
+        Tela t;
+        v.disegna(t, 0.0, {});
+        return v.impronta();
+    };
+    OpzioniGrafica poca;
+    poca.dettaglio_mondo = 0.5, poca.pixel_per_cella = 20.0, poca.riflessi = false, poca.ombre_modelli = false, poca.fps = false;
+    const auto i1 = vola({}), i2 = vola(poca);
+    vola({});   // il mondo è di tutti: si rimette il dettaglio di serie
+    CHECK(i1 == i2);
+}
+

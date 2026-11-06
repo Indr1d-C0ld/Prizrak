@@ -187,6 +187,16 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Le opzioni estese (nodo 47, 0.47.0)
+
+- **`app/regole.*`:** `RegoleVolo` (cambia la simulazione: di serie quella vera, `standard()`, `differenze()`) e `OpzioniGrafica` (solo il disegno). Sette schede: generale, grafica, volo, mondo, torretta, tasti, joystick.
+- **Regole:** `VoloProva::imposta_regole` da `ScenaMissione::nuova`, cioè al decollo. Hook: `Aereo::regole_fisica` (spinta, resistenza come Δ di CD0, consumo, `nz_max`, `alfa_max`), danni e schianti nel ciclo eventi, `regole_.firma` su `moltiplica_sigma`, vento, celle, ghiaccio, appannamento e scie in `passo_tempo`, `DifesaAerea::fattore_allerta`, traffico in `traffico_ora`, fuoco e strade in `volo_danni`.
+- **Nastro:** `PRZRPLY4`, con le regole in testa dopo lo stato; i `3` si leggono ancora, come regole vere. `ScenaReplay` le impone al suo volo. Vuote: vere.
+- **Grafica:** `ResaTerreno::pixel_per_cella`, `Popolamento::dettaglio` (soglie e tetti del livello di dettaglio; è di tutti i voli, come il mondo), ombre, riflessi, pioggia, riga degli F/S. `Finestra::imposta`: scala, schermo intero, vsync, gamma sulla tavolozza. `Audio::livello`, altezza del Morse.
+- **Con «non ti abbattono»** la scena ignora l'evento `abbattuto`: la difesa non ne tiene conto e continua a sparare.
+- **Non ancora:** bombe, guida e sgancio (blocco); limiti della torretta; radar; difficoltà e regole di partita (nodo 48).
+- **Impronta del pilota:** invariata, `21310ECDE2A25405`. **Le regole sono provate da prove automatiche; finestra, schermo intero, vsync, gamma e audio solo compilati: da vedere a mano.**
+
 ### Pausa, tasti, TCA e mascherina (nodo 46, 0.46.0)
 
 - **Pausa** (`ScenaMissione::in_pausa_`, `comandi_pausa`, `disegna_pausa`): niente passi, niente nastro. In volo `ingrandita()` è sempre vero, così Esc non chiude più il programma; si esce con `chiede_uscita()`. Le opzioni tornano da dove sono state aperte (`torna_da_opzioni_`).

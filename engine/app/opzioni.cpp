@@ -52,6 +52,20 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "aiuti" && leggi_numero(t, 0, 1, v)) o.aiuti = v != 0.0;
         if (k == "uscita_nitida" && leggi_numero(t, 0, 1, v)) o.uscita_nitida = v != 0.0;
         if (k == "tastiera_italiana" && leggi_numero(t, 0, 1, v)) o.tastiera_italiana = v != 0.0;
+        if (k == "volume_generale" && leggi_numero(t, 0, 10, v)) o.volume_generale = static_cast<int>(v);
+        if (k == "tono_hz") leggi_numero(t, 300.0, 3000.0, o.tono_hz);
+        if (k == "scala_finestra" && leggi_numero(t, 1, 6, v)) o.scala_finestra = static_cast<int>(v);
+        if (k == "schermo_intero" && leggi_numero(t, 0, 1, v)) o.schermo_intero = v != 0.0;
+        if (k == "vsync" && leggi_numero(t, 0, 1, v)) o.vsync = v != 0.0;
+        if (k == "gamma") leggi_numero(t, 0.4, 2.5, o.gamma);
+        if (k == "g_pixel_per_cella") leggi_numero(t, 2.0, 40.0, o.grafica.pixel_per_cella);
+        if (k == "g_dettaglio_mondo") leggi_numero(t, 0.1, 4.0, o.grafica.dettaglio_mondo);
+        if (k == "g_ombre_modelli" && leggi_numero(t, 0, 1, v)) o.grafica.ombre_modelli = v != 0.0;
+        if (k == "g_ombre_rilievo" && leggi_numero(t, 0, 1, v)) o.grafica.ombre_rilievo = v != 0.0;
+        if (k == "g_riflessi" && leggi_numero(t, 0, 1, v)) o.grafica.riflessi = v != 0.0;
+        if (k == "g_pioggia_vetro" && leggi_numero(t, 0, 1, v)) o.grafica.pioggia_vetro = v != 0.0;
+        if (k == "g_fps" && leggi_numero(t, 0, 1, v)) o.grafica.fps = v != 0.0;
+        o.regole.leggi_riga(k, t);
         if (k == "attesa_aiuto_s" && leggi_numero(t, 0.1, 5.0, v)) o.attesa_aiuto_s = v;
         if (k == "volume" && leggi_numero(t, 0, 10, v)) o.volume = static_cast<int>(v);
         if (k == "inverti_mouse" && leggi_numero(t, 0, 1, v)) o.brandeggio.inverti_mouse = v != 0.0;
@@ -74,7 +88,10 @@ void Opzioni::scrivi(const std::string& percorso) const {
     f << "aiuti=" << (aiuti ? 1 : 0) << "\nuscita_nitida=" << (uscita_nitida ? 1 : 0) << "\ntastiera_italiana=" << (tastiera_italiana ? 1 : 0) << "\nattesa_aiuto_s=" << attesa_aiuto_s << "\nvolume=" << volume
       << "\ninverti_mouse=" << (brandeggio.inverti_mouse ? 1 : 0) << "\nconteggi_per_campo=" << brandeggio.conteggi_per_campo << "\npixel_fondo_scala=" << brandeggio.pixel_fondo_scala
       << "\nfondo_scala=" << brandeggio.fondo_scala << "\nlento=" << brandeggio.lento << "\nzona_morta=" << brandeggio.zona_morta << "\nesponente=" << brandeggio.esponente
-      << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << '\n';
+      << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
+      << "\nschermo_intero=" << schermo_intero << "\nvsync=" << vsync << "\ngamma=" << gamma << "\ng_pixel_per_cella=" << grafica.pixel_per_cella << "\ng_dettaglio_mondo=" << grafica.dettaglio_mondo
+      << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << '\n'
+      << regole.in_testo();
 }
 
 PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::move(serie)), b_(o.brandeggio) {
@@ -101,7 +118,8 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
         if (v.nome == "MOUSE A SFERA" || v.nome == "SENSIBILITÀ DELLA SFERA" || v.nome == "MOUSE A LEVA" || v.nome == "VELOCITÀ MASSIMA" || v.nome == "TASTO LENTO" || v.nome == "ZONA MORTA" || v.nome == "CURVA" ||
             v.nome == "TOCCO DEL TASTO" || v.nome == "RAMPA DEL TASTO")
             v.scheda = torretta;
-    voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
+    for (Voce& v : voci_)
+        if (v.nome == "USCITA") v.sezione = "FINESTRA", v.scheda = grafica;
     // la scheda del joystick: a destra si assegna muovendo l'asse, a sinistra si inverte
     struct Slot {
         SlotAsse s;
@@ -181,6 +199,59 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
                          }
                      },
                      joystick});
+    // Grafica, sonoro, e le regole del volo: un aiuto per scrivere meno
+    const auto interr = [this, si_no](Scheda sc, const char* sez, const char* nome, const char* desc, bool& campo, const char* si = "SÌ", const char* no = "NO") {
+        Voce v{sez, nome, desc, [&campo, si, no, si_no] { return si_no(campo, si, no); }, [&campo](int) { campo = !campo; }, sc};
+        voci_.push_back(std::move(v));
+    };
+    const auto lista = [this](Scheda sc, const char* sez, const char* nome, const char* desc, double& campo, std::vector<double> valori, int cifre, const char* unita = "") {
+        Voce v{sez, nome, desc, [&campo, cifre, unita] { return numero(campo, cifre) + unita; }, [&campo, valori = std::move(valori)](int verso) { passo_lista(campo, valori, verso); }, sc};
+        voci_.push_back(std::move(v));
+    };
+    const auto intero = [this](Scheda sc, const char* sez, const char* nome, const char* desc, int& campo, int min, int max) {
+        Voce v{sez, nome, desc, [&campo] { return std::to_string(campo); }, [&campo, min, max](int verso) { campo = std::clamp(campo + verso, min, max); }, sc};
+        voci_.push_back(std::move(v));
+    };
+    // generale: il sonoro
+    intero(generale, "", "VOLUME GENERALE", "TUTTI I SUONI. PER ORA C'È SOLO IL MORSE.", o_.volume_generale, 0, 10);
+    lista(generale, "", "ALTEZZA DEL MORSE", "IL TONO DEL RADIOFARO, IN HERTZ. QUELLO VERO DELL'ARK È 1020.", o_.tono_hz, {600.0, 800.0, 1020.0, 1200.0, 1500.0}, 0, " HZ");
+    voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
+    // grafica
+    intero(grafica, "", "SCALA DELLA FINESTRA", "QUANTE VOLTE 640 PER 480. A SCHERMO INTERO NON CONTA.", o_.scala_finestra, 1, 6);
+    interr(grafica, "", "SCHERMO INTERO", "TUTTO LO SCHERMO, CON LE BANDE SE NON È UN MULTIPLO.", o_.schermo_intero);
+    interr(grafica, "", "ATTESA DEL MONITOR", "IL DISEGNO ASPETTA IL MONITOR: NIENTE STRAPPI. SPENTA, PIÙ IMMAGINI AL SECONDO.", o_.vsync, "ACCESA", "SPENTA");
+    lista(grafica, "", "LUMINOSITÀ", "SOPRA 1 PIÙ CHIARO, UTILE DI NOTTE CON UN MONITOR SCURO. A 1 I COLORI DEL GIOCO.", o_.gamma, {0.7, 0.85, 1.0, 1.15, 1.3, 1.5, 1.8}, 2);
+    lista(grafica, "DETTAGLIO", "TERRENO", "PIXEL PER CELLA PRIMA DI PASSARE A UNA MAGLIA PIÙ LARGA: MENO È, PIÙ TRIANGOLI DA LONTANO E PIÙ LAVORO.", o_.grafica.pixel_per_cella, {5.0, 7.0, 10.0, 14.0, 20.0}, 0, " PX");
+    lista(grafica, "", "MONDO", "QUANTI MODELLI E FIN DOVE: CASE, MEZZI, TRALICCI. 1 È IL DI SERIE. CONTA PIÙ DI TUTTO SOPRA LE CITTÀ.", o_.grafica.dettaglio_mondo, {0.5, 0.75, 1.0, 1.5, 2.0}, 2);
+    interr(grafica, "", "OMBRE DEI MODELLI", "LE OMBRE SUL SUOLO DI CASE E MEZZI.", o_.grafica.ombre_modelli);
+    interr(grafica, "", "OMBRE DEL RILIEVO", "LE OMBRE LUNGHE DI VALLI E COLLINE COL SOLE BASSO.", o_.grafica.ombre_rilievo);
+    interr(grafica, "", "RIFLESSI SUL VETRO", "GLI MFD ACCESI CHE SI RIFLETTONO SUL TETTUCCIO.", o_.grafica.riflessi);
+    interr(grafica, "", "PIOGGIA SUL VETRO", "LE RIGHE D'ACQUA SUL TETTUCCIO.", o_.grafica.pioggia_vetro);
+    interr(grafica, "", "IMMAGINI AL SECONDO", "LA RIGA IN ALTO COI F/S E I TEMPI DEL DISEGNO.", o_.grafica.fps);
+    // il volo
+    RegoleVolo& g = o_.regole;
+    lista(volo, "MOTORI E AERODINAMICA", "SPINTA", "MOLTIPLICA LA SPINTA VERA DEI MOTORI. VALE DAL PROSSIMO DECOLLO.", g.spinta, {0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0}, 2);
+    lista(volo, "", "RESISTENZA", "MOLTIPLICA LA RESISTENZA DI BASE. VALE DAL PROSSIMO DECOLLO.", g.resistenza, {0.5, 0.75, 1.0, 1.25, 1.5}, 2);
+    lista(volo, "", "CONSUMO", "MOLTIPLICA IL CONSUMO DI CARBURANTE. A ZERO NON FINISCE MAI. VALE DAL PROSSIMO DECOLLO.", g.consumo, {0.0, 0.25, 0.5, 1.0, 1.5, 2.0}, 2);
+    lista(volo, "LIMITI DEL FLY-BY-WIRE", "FATTORE DI CARICO", "QUANTI G CONCEDE IL FLY-BY-WIRE. QUELLI VERI SONO 7. VALE DAL PROSSIMO DECOLLO.", g.nz_max, {5.0, 6.0, 7.0, 8.0, 9.0, 12.0}, 0, " G");
+    lista(volo, "", "INCIDENZA", "L'INCIDENZA MASSIMA. QUELLA VERA È 24 GRADI. VALE DAL PROSSIMO DECOLLO.", g.alfa_max, {15.0, 20.0, 24.0, 30.0, 40.0}, 0, " GR");
+    voci_.push_back({"DANNI", "DANNI AL PRIZRAK", "VERI; OPPURE I COLPI ROMPONO MA NON TI ABBATTONO; OPPURE NIENTE. VALE DAL PROSSIMO DECOLLO.",
+                     [&g] { return std::string(g.danni == 0 ? "VERI" : g.danni == 1 ? "NON ABBATTONO" : "NESSUNO"); }, [&g](int verso) { g.danni = std::clamp(g.danni + verso, 0, 2); }, volo});
+    interr(volo, "", "SCHIANTI", "SPENTI, IL SUOLO TI REGGE E GLI OSTACOLI NON CI SONO. VALE DAL PROSSIMO DECOLLO.", g.schianto, "ACCESI", "SPENTI");
+    interr(volo, "", "GUASTI ALL'AVIONICA", "LE SCHEGGE PRENDONO ANCHE GLI APPARATI. VALE DAL PROSSIMO DECOLLO.", g.guasti_avionica, "ACCESI", "SPENTI");
+    // il tempo, la difesa, il mondo
+    interr(mondo, "TEMPO", "VENTO", "IL VENTO SPOSTA L'AEREO E PIEGA IL FUMO. VALE DAL PROSSIMO DECOLLO.", g.vento);
+    lista(mondo, "", "TURBOLENZA", "MOLTIPLICA GLI SCOSSONI. VALE DAL PROSSIMO DECOLLO.", g.turbolenza, {0.0, 0.5, 1.0, 1.5, 2.0}, 1);
+    interr(mondo, "", "TEMPORALI", "LE CELLE, COI LORO SCOSSONI E LA GRANDINE. VALE DAL PROSSIMO DECOLLO.", g.temporali);
+    interr(mondo, "", "GHIACCIO", "NELLE NUBI FREDDE: RESISTENZA, MENO SPINTA, ANEMOMETRO CHE RITARDA. VALE DAL PROSSIMO DECOLLO.", g.ghiaccio);
+    interr(mondo, "", "APPANNAMENTO", "IL VETRO CHE SI BAGNA SCENDENDO IN ARIA UMIDA. VALE DAL PROSSIMO DECOLLO.", g.appannamento);
+    interr(mondo, "", "SCIE DI CONDENSAZIONE", "IN QUOTA TI FANNO VEDERE DA LONTANO. VALE DAL PROSSIMO DECOLLO.", g.scie);
+    lista(mondo, "DIFESA", "FIRMA RADAR", "MOLTIPLICA QUANTO SEI GRANDE PER I RADAR. VALE DAL PROSSIMO DECOLLO.", g.firma, {0.25, 0.5, 1.0, 2.0, 4.0, 10.0}, 2);
+    lista(mondo, "", "TEMPO DI ALLERTA", "MOLTIPLICA QUANTO CI METTE UNA BATTERIA A METTERSI IN ALLERTA. VALE DAL PROSSIMO DECOLLO.", g.allerta, {0.5, 1.0, 2.0, 4.0}, 1);
+    interr(mondo, "", "TUTTE LE BATTERIE", "ACCESE ANCHE LE BATTERIE VICINE, CHE LA MISSIONE TIENE SPENTE. MOLTO PIÙ DURO. VALE DAL PROSSIMO DECOLLO.", g.altri_siti, "ACCESE", "DELLA MISSIONE");
+    lista(mondo, "MONDO", "TRAFFICO", "QUANTI MEZZI SULLE STRADE. VALE DAL PROSSIMO DECOLLO.", g.traffico, {0.0, 0.5, 1.0, 1.5, 2.0}, 1);
+    interr(mondo, "", "IL FUOCO SI ALLARGA", "IL FRONTE NEI BOSCHI E NEI CAMPI. VALE DAL PROSSIMO DECOLLO.", g.fuoco_fronte);
+    interr(mondo, "", "STRADE INTERROTTE", "BUCHE E MACERIE CHIUDONO LE STRADE. VALE DAL PROSSIMO DECOLLO.", g.strade_interrotte);
     // la posizione sul foglio, scheda per scheda
     for (int k = 0; k < N_SCHEDE; ++k) {
         int y = k == joystick ? 84 : 72;
@@ -522,11 +593,7 @@ bool PaginaOpzioni::passo(const ComandiBanco& c, double dt) {
     }
     dir_x_ = c.volo.dir_x, dir_y_ = c.volo.dir_y;
     if (o_.tastiera_italiana != prima.tastiera_italiana) rifai_mascherina();
-    const bool cambiate = o_.tastiera_italiana != prima.tastiera_italiana || o_.aiuti != prima.aiuti || o_.attesa_aiuto_s != prima.attesa_aiuto_s || o_.uscita_nitida != prima.uscita_nitida || o_.volume != prima.volume ||
-                          o_.brandeggio.inverti_mouse != prima.brandeggio.inverti_mouse || o_.brandeggio.conteggi_per_campo != prima.brandeggio.conteggi_per_campo ||
-                          o_.brandeggio.pixel_fondo_scala != prima.brandeggio.pixel_fondo_scala || o_.brandeggio.fondo_scala != prima.brandeggio.fondo_scala || o_.brandeggio.lento != prima.brandeggio.lento ||
-                          o_.brandeggio.zona_morta != prima.brandeggio.zona_morta || o_.brandeggio.esponente != prima.brandeggio.esponente || o_.brandeggio.passo_campi != prima.brandeggio.passo_campi ||
-                          o_.brandeggio.rampa_s != prima.brandeggio.rampa_s;
+    const bool cambiate = !(o_ == prima);
     if (cambiate) b_ = Brandeggio(o_.brandeggio);
     // la prova: la stessa legge che muove la torretta. Un campo è tutta la larghezza del riquadro, e chi esce rientra dall'altra parte
     const ComandoBrandeggio q = b_.aggiorna(c.brandeggio, dt);

@@ -1,0 +1,42 @@
+#pragma once
+// Le regole del volo e il dettaglio della grafica (nodo 47). Le regole cambiano la simulazione: di serie sono quelle vere, si cambiano dalle opzioni, valgono dal decollo dopo,
+// vanno sul nastro e il debriefing dice che il volo non è standard. La grafica no: si vede subito, e il volo resta uguale.
+
+#include <string>
+
+namespace prizrak {
+
+struct RegoleVolo {
+    // l'aereo
+    double spinta = 1.0, resistenza = 1.0, consumo = 1.0;   // moltiplicano i valori veri
+    double nz_max = 7.0, alfa_max = 24.0;                   // i limiti del fly-by-wire (data/aerei/prizrak/comandi_volo.toml)
+    int danni = 0;                 // 0 veri, 1 non ti abbattono, 2 nessuno
+    bool schianto = true;          // col suolo e gli ostacoli
+    bool guasti_avionica = true;
+    // il tempo
+    bool vento = true, ghiaccio = true, appannamento = true, scie = true, temporali = true;
+    double turbolenza = 1.0;
+    // la difesa
+    double firma = 1.0;            // moltiplica la firma radar
+    double allerta = 1.0;          // moltiplica il tempo con cui la batteria si mette in allerta
+    bool altri_siti = false;       // accese anche le altre batterie del teatro
+    // il mondo
+    double traffico = 1.0;
+    bool fuoco_fronte = true, strade_interrotte = true;
+
+    bool operator==(const RegoleVolo&) const = default;
+    bool standard() const { return *this == RegoleVolo{}; }
+    std::string in_testo() const;                          // righe chiave=valore: va sul nastro e in opzioni.txt
+    static RegoleVolo da_testo(const std::string& testo);  // quel che non capisce o è fuori campo resta di serie
+    bool leggi_riga(const std::string& chiave, const std::string& valore);
+    std::string differenze() const;                        // per il debriefing: che cosa non è quello vero
+};
+
+struct OpzioniGrafica {
+    double pixel_per_cella = 10.0;   // il terreno: meno pixel, più triangoli da lontano
+    double dettaglio_mondo = 1.0;    // case, mezzi e il resto: quanti e fin dove
+    bool ombre_modelli = true, ombre_rilievo = true, riflessi = true, pioggia_vetro = true, fps = true;
+    bool operator==(const OpzioniGrafica&) const = default;
+};
+
+}  // namespace prizrak

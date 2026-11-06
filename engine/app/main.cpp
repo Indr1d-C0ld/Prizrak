@@ -486,6 +486,7 @@ int main(int argc, char** argv) {
             scena = volo();
         }
         Orologio orologio(1.0 / 60.0);
+        double tono_hz = 1020.0;
         Audio audio;   // il Morse dell'ARK: senza audio tace, e il resto va uguale
         Tela tela;
         double prima = Finestra::secondi(), fps = 0.0;
@@ -500,7 +501,9 @@ int main(int argc, char** argv) {
             // quel che delle opzioni tocca la piattaforma
             if (const Opzioni* o = scena->opzioni()) {
                 if (finestra.nitida() != o->uscita_nitida) finestra.cambia_uscita();
-                audio.livello(o->volume / 10.0);
+                finestra.imposta(o->scala_finestra, o->schermo_intero, o->vsync, o->gamma);
+                audio.livello(o->volume_generale / 10.0 * o->volume / 10.0);
+                tono_hz = o->tono_hz;
                 if (!scena->in_cattura()) ingressi.regolazioni(o->brandeggio);
                 regolazioni = o->brandeggio;
             }
@@ -517,7 +520,7 @@ int main(int argc, char** argv) {
             const int passi = orologio.avanza(dt);
             for (int i = 0; i < passi; ++i) scena->passo(ingressi.comandi_passo(), orologio.passo());
             scena->disegna(tela, orologio.alfa(), {ingressi.diagnostica(), fps});
-            audio.tono(scena->tono_morse(), 1020.0);
+            audio.tono(scena->tono_morse(), tono_hz);
             if (ev.istantanea) {
                 std::filesystem::create_directories("istantanee");
                 const std::string f = "istantanee/scena_" + std::to_string(++n_istantanea) + ".bmp";

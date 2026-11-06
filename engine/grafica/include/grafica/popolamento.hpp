@@ -66,6 +66,8 @@ public:
     bool corpo(std::uint32_t blocco, std::uint32_t indice, CorpoVicino& c);   // falso se non c'è
     // Il primo corpo con dei muri che contiene quel punto: per la bomba che ci entra. Falso se è aria
     bool dentro_un_corpo(double x, double y, double z, const Danni* danni);
+    // Quanti modelli e fin dove, dalle opzioni: 1 è il di serie. Solo il disegno
+    void dettaglio(double f) { dettaglio_ = f; }
     // Una strada entro quei metri: la sua larghezza, 0 se non ce n'è
     float strada_vicina(double x, double y, double metri);
 
@@ -135,6 +137,7 @@ private:
     const Terreno* t_ = nullptr;
     std::vector<ModelloMondo> modelli_;
     std::vector<Blocco> blocchi_;
+    double dettaglio_ = 1.0;
     std::vector<Ricetta> ricette_;
     std::vector<Flusso> flussi_;
     std::vector<int> ordine_;

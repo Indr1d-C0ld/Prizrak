@@ -21,6 +21,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "regole.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/cockpit.hpp"
 #include "grafica/effetti.hpp"
@@ -470,6 +471,11 @@ public:
     bool carrello_in_moto() const { return passi_ < carrello_fine_; }
     bool lettura_fissa() const { return !lettura_id_.empty() && passi_ < lettura_fino_; }
     void mostra_comandi(bool si) { mostra_comandi_ = si; }   // per le istantanee: la cornice di ogni comando
+    // Le regole del volo valgono dal decollo; la grafica subito, e non tocca la simulazione
+    void imposta_regole(const RegoleVolo& r);
+    const RegoleVolo& regole() const { return regole_; }
+    void grafica(const OpzioniGrafica& g);
+    const OpzioniGrafica& grafica() const { return grafica_; }
     void regolazioni_brandeggio(const RegolazioniBrandeggio& r) { brandeggio_ = Brandeggio(r); }   // dalle opzioni
     const RegolazioniBrandeggio& regolazioni_brandeggio() const { return brandeggio_.regolazioni(); }
     std::string aiuto_al_puntatore() const;        // l'aiuto da mostrare ora, o vuoto
@@ -585,6 +591,8 @@ private:
     void non_collegato(const std::string& cosa);
     int rm_posizione() const;
     void rm_imposta(int posizione);
+    RegoleVolo regole_;
+    OpzioniGrafica grafica_;
     std::map<std::string, int, std::less<>> posizioni_;
     int ppr_ = 24, ppi_ = 18, iff_codice_ = 017, crono_modo_ = 0;
     bool carrello_giu_ = false, manetta_presa_ = false, baie_chi_ = false, mostra_comandi_ = false;

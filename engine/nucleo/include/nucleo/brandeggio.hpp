@@ -19,6 +19,7 @@ struct RegolazioniBrandeggio {
     double conteggi_per_campo = 400.0;   // mouse a sfera
     bool inverti_mouse = false;
     double pixel_fondo_scala = 80.0;     // mouse a leva
+    bool operator==(const RegolazioniBrandeggio&) const = default;
 };
 
 // Ingressi di un passo di simulazione: x verso destra, y verso l'alto (la piattaforma converte i segni).

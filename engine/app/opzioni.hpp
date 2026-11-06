@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "comandi_dati.hpp"
+#include "regole.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/brandeggio.hpp"
 #include "scena.hpp"
@@ -19,9 +20,17 @@ struct Opzioni {
     double attesa_aiuto_s = 0.5;     // quanto fermo prima del cartellino
     bool uscita_nitida = true;       // multipli interi, o sharp bilinear (F10)
     int volume = 8;                  // 0–10: il Morse dell'ARK, l'unico suono per ora
+    int volume_generale = 10;        // 0–10
+    double tono_hz = 1020.0;         // l'altezza del Morse
+    int scala_finestra = 2;
+    bool schermo_intero = false, vsync = true;
+    double gamma = 1.0;
+    OpzioniGrafica grafica;
+    RegoleVolo regole;
     bool tastiera_italiana = true;   // le scritte della mascherina
     RegolazioniBrandeggio brandeggio;
 
+    bool operator==(const Opzioni&) const = default;
     // Un file sbagliato non ferma niente: le righe che non capisce o fuori campo restano al valore di base
     static Opzioni leggi(const std::string& percorso, const Opzioni& base);
     void scrivi(const std::string& percorso) const;
@@ -29,7 +38,7 @@ struct Opzioni {
 
 class PaginaOpzioni {
 public:
-    enum Scheda { generale, torretta, comandi, joystick, N_SCHEDE };
+    enum Scheda { generale, grafica, volo, mondo, torretta, comandi, joystick, N_SCHEDE };
     enum class Cattura { niente, tasto, pulsante, asse };
     enum SlotAsse { rollio, beccheggio, pedaliera, manetta, mira_x, mira_y, N_SLOT };
     struct Voce {
@@ -50,7 +59,7 @@ public:
     static constexpr Rettangolo PROVA{396, 92, 176, 132}, CURVA{396, 262, 176, 90};
     static constexpr Rettangolo SERIE{66, 430, 100, 16}, PROFILO{170, 430, 130, 16}, COPIA{304, 430, 80, 16}, MASCHERINA{388, 430, 82, 16}, TORNA{474, 430, 100, 16};
     static constexpr int X_VALORE = 268, X_FINE = 380, X_TASTO = 318, X_PULSANTE = 452, Y_LISTA = 86, ALTEZZA_RIGA = 15, RIGHE_VISTE = 20;
-    static constexpr Rettangolo linguetta(int i) { return {66 + i * 127, 52, 125, 15}; }
+    static constexpr Rettangolo linguetta(int i) { return {66 + i * 73, 52, 71, 15}; }
 
     PaginaOpzioni(Opzioni& o, Opzioni serie);
     // I comandi veri: senza, le schede dei tasti e del joystick lo dicono. La cartella è quella delle copie: comandi.toml, profili/, mascherine/
