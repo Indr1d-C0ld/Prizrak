@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "danni_mondo.hpp"
 #include "grafica/modello.hpp"
 #include "nucleo/armi.hpp"
 #include "nucleo/radar.hpp"
@@ -130,6 +131,8 @@ public:
     // radar fuori uso si spegne; l'HPI fuori uso non illumina più e la sua sezione non ingaggia; un lanciatore fuori
     // uso non lancia; senza BCC la batteria non valuta. Gli eventi si aggiungono a eventi().
     void colpo(double x, double y, double z, const std::string& testata);
+    // Con la carica e le classi: pressione, schegge, schermi, massa e volume, come tutto il mondo. Chi non ha una tabella (i terrapieni) non si rompe
+    void colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi);
     void segna_distrutto(const std::string& nome);   // fuori uso da una sortita di prima
     // dov'erano i siti nel catalogo: una batteria che si sposta non lascia lì i suoi modelli. Il posto: la chiave degli spostamenti; quella della missione è «missione»
     const std::vector<std::array<double, 2>>& centri_catalogo() const { return centri_catalogo_; }

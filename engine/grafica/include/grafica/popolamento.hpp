@@ -3,6 +3,7 @@
 // simulazione, che resta deterministica senza. Ciò che è alto 25 m o più sta anche in data/mondo/ostacoli.bin, e quello lo legge Luoghi.
 // Le case si generano quando servono, un blocco alla volta, con un seme per cella: il mondo è uguale a ogni partita (dossier 15 §16.1).
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -37,8 +38,11 @@ public:
         double t_s = 0.0, fattore = 0.0, fattore_treni = 0.0;
         const std::unordered_set<std::uint64_t>* morti = nullptr;
         bool luci = false;
+        const std::vector<std::array<float, 2>>* interruzioni = nullptr;   // strade interrotte: il traffico lì non passa, e devia
     };
-    void raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, Scena& s);
+    // cadute: chi sta venendo giù in questo momento, da 0 a 1; la chiave è blocco << 32 | indice
+    using Cadute = std::unordered_map<std::uint64_t, float>;
+    void raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, const Cadute* cadute, Scena& s);
     struct Veicolo {
         std::uint64_t id = 0;
         float x = 0, y = 0, z = 0, prua = 0;
@@ -56,9 +60,14 @@ public:
         const Modello* modello = nullptr;
         const std::string* file = nullptr;   // il modello sotto data/modelli, senza .toml
         float alto = 0, largo = 0;
+        float prua = 0;
     };
     void corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori);
     bool corpo(std::uint32_t blocco, std::uint32_t indice, CorpoVicino& c);   // falso se non c'è
+    // Il primo corpo con dei muri che contiene quel punto: per la bomba che ci entra. Falso se è aria
+    bool dentro_un_corpo(double x, double y, double z, const Danni* danni);
+    // Una strada entro quei metri: la sua larghezza, 0 se non ce n'è
+    float strada_vicina(double x, double y, double metri);
 
     // Per le prove e per chi disegna carte: quanto c'è
     std::size_t quanti_punti() const { return n_punti_; }

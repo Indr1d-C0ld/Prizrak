@@ -170,23 +170,20 @@ scelta è presa (4/11/2026): i limiti restano realistici, e la tattica è questa
 
 ## 9.6 Che cosa fa una KAB a una batteria HAWK
 
-La bomba scoppia al suolo. Ogni elemento della batteria ha la sua tabella di vulnerabilità (dossier 16): il soffio
-rompe le antenne e gli shelter vicini, le schegge (circa 6500 oltre i 10 g) danneggiano fino a 150–300 m. L'esito di
-ogni elemento si estrae una volta per colpo.
+La bomba scoppia sul primo oggetto che incontra o al suolo. *Dal nodo 43* ogni elemento della batteria è un corpo con la sua massa e il suo volume, come il resto del mondo (dossier 16): il soffio rompe ciò che è molto vicino, le schegge (circa 6500 oltre i 10 g) arrivano fino a 200 m e, poche, a 400. Dietro un terrapieno o un altro corpo più alto della linea di tiro la pressione è la metà e le schegge un decimo. L'esito di ogni elemento si estrae una volta per colpo.
 
-| Elemento | Metà probabilità di fuori uso a | Che cosa succede se è fuori uso |
+| Elemento | Metà probabilità di fuori uso, allo scoperto, con una KAB-500L, a | Che cosa succede se è fuori uso |
 |---|---|---|
-| PAR, CWAR | 28 m | il radar si spegne: niente più scoperta da lui |
-| HPI | 28 m | **non illumina più**: i missili della sua sezione perdono la guida, la sezione non ingaggia |
-| BCC con l'ICC | 20 m | se è l'unico, la batteria non valuta più bersagli nuovi |
-| lanciatore M192 | 23 m | i suoi missili sono persi; spesso prende fuoco |
-| generatore | 27 m | prende fuoco (per ora senza altre conseguenze) |
-| camion M35 | 18 m | prende fuoco |
+| PAR | 50 m | il radar si spegne: niente più scoperta da lui |
+| CWAR | 42 m | il radar si spegne: niente più scoperta da lui |
+| HPI | 46 m | **non illumina più**: i missili della sua sezione perdono la guida, la sezione non ingaggia |
+| BCC con l'ICC | 61 m | se è l'unico, la batteria non valuta più bersagli nuovi |
+| lanciatore M192 | 37 m | i suoi missili sono persi; spesso prende fuoco |
+| generatore | 39 m | prende fuoco (per ora senza altre conseguenze) |
+| camion M35 | 62 m | prende fuoco |
 | terrapieni | — | non si rompono |
 
-Un **danno** che non mette fuori uso per ora è solo annotato. Una KAB a 7 m dall'HPI della sezione A lo distrugge
-quasi sempre, danneggia il PAR a 53 m con buona probabilità e lascia intatto l'HPI della sezione B, a 120 m: la batteria
-resta con una sezione. Per chiuderla serve la seconda bomba.
+Le distanze vengono dal volume di ciascuno e dalla densità di schegge; che una su quattro basti è una stima. Fino a circa il doppio di quella probabilità l'elemento può restare solo **danneggiato**, e per ora è solo annotato. Una KAB sull'HPI della sezione A lo distrugge sempre, e quasi sempre il generatore a 23 m. Il PAR a 53 m cade poco meno di una volta su due, il CWAR a 87 m una su sette, l'HPI della sezione B a 120 m una su dieci: di solito la batteria resta con una sezione, e per chiuderla serve la seconda bomba, ma la fortuna esiste.
 
 Gli elementi fuori uso diventano **relitti** anneriti e piegati, e ogni relitto fa una colonna di fumo nero che il
 vento piega; generatori, lanciatori e camion esplodono anche in una palla di fuoco. L'esito di ogni colpo compare per qualche secondo nell'HUD e resta nel registro della missione.

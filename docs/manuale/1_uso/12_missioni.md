@@ -219,7 +219,7 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Che cosa ti può far male.** Ciò che è alto 25 m o più è un ostacolo: tralicci, antenne, campanili, ciminiere. Ci si sbatte contro, e il Relyef li vede. Le linee elettriche si possono seguire con gli occhi: i tralicci stanno sul tracciato, circa ogni 380 m.
 
-**Che cosa non fa.** Questi oggetti non fermano il laser né la bomba: la bomba scoppia al suolo, anche se è passata da un tetto.
+**Che cosa non fa.** Questi oggetti non fermano il laser. La bomba invece sì: scoppia sul primo tetto che incontra, e lì non fa cratere (§12.1.5, nodo 43).
 
 **Il traffico** (*nodo 41, versione 0.41.0*). Sulle strade girano auto, camion, furgoni e autobus; sulle ferrovie i treni; sui fiumi grandi i rimorchiatori. Oltre il confine ci sono Trabant, Wartburg e IFA. Di quanti sono deciso io (densità: stima; il dossier non ha trovato i conteggi del 1985), ma seguono l'ora: punte al mattino e alla sera, poca gente di notte, meno nel fine settimana. E seguono la guerra: alla prima sortita c'è ancora gente per strada, dopo le strade si svuotano e i treni si fermano quasi tutti. Il cielo è chiuso ai civili, quindi non ci sono voli di linea. Di notte vale l'oscuramento: fanali fiochi.
 
@@ -239,16 +239,26 @@ Una bomba colpisce anche chi passa di lì: resta il relitto, e conta fra i civil
 | Diga, cumulo di potassa, pista | non cambia niente |
 
 **Che cosa resta di uno scoppio** (*nodo 42, versione 0.42.0*):
-- **Cratere:** 4–5 m per una KAB-500L, secondo il terreno, con la terra smossa e la bruciatura attorno. Resta per tutta la guerra. È disegnato: il rilievo non si deforma.
+- **Cratere:** 4–5 m per una KAB-500L, secondo il terreno, con la terra smossa e la bruciatura attorno. Resta per tutta la guerra.
 - **Edifici:** quattro aspetti. Vetri e tegole: più scuro. Grave: un guscio annerito. Crollato: un cumulo di macerie.
-- **Schegge:** arrivano più lontano del soffio. Camion, aerei fermi, cabine e tralicci possono andare fuori uso a un centinaio di metri e oltre. Un muro non le ferma ancora.
-- **Fuoco:** ciò che è di legno o in muratura può prendere fuoco, e il fuoco passa ai vicini, più facilmente sottovento; con la pioggia meno. Legno e lamiera, finito di bruciare, vengono giù. Nel bosco, se non piove, restano chiazze che bruciano. Il fumo va col vento.
+- **Schegge:** arrivano più lontano del soffio. Camion, aerei fermi, cabine e tralicci possono andare fuori uso a un centinaio di metri e oltre.
+- **Fuoco:** ciò che è di legno o in muratura può prendere fuoco, e il fuoco passa ai vicini, più facilmente sottovento; con la pioggia meno. Legno e lamiera, finito di bruciare, vengono giù. Il fumo va col vento.
 - **Scoppi secondari:** depositi di munizioni e di carburante continuano a scoppiare, a intervalli irregolari, e colpiscono i vicini. Un corazzato cuoce le sue munizioni per un po': lampi nel fumo.
 - **Soccorsi:** dopo qualche minuto, dove sono stati colpiti civili, arrivano autopompa e ambulanza. Colpirli conta come colpire un sito protetto.
 
 Una bomba vicina a un paese può fare più danno di quanto volevi. Il registro dice quanti corpi sono crollati, quanti sono civili e quanti sono siti protetti come chiese, ospedali, scuole, castelli e monumenti. Il voto ne tiene conto (§12.5). Quel che è rotto resta rotto per tutta la guerra.
 
-Le strutture del catalogo sulla carta, i siti della difesa e le colonne seguono ancora le regole di §12.1.2. Il Relyef vede ancora un traliccio caduto: la prudenza non costa niente.
+Le strutture del catalogo sulla carta seguono ancora le regole di §12.1.2. Il Relyef vede ancora un traliccio caduto: la prudenza non costa niente.
+
+**I limiti tolti** (*nodo 43, versione 0.43.0*):
+- **La bomba scoppia su ciò che incontra.** Sul tetto di una casa o contro il muro di un capannone: lì, non al suolo sotto. Non fa cratere, e il soffio arriva da più in alto. Ciò che è già crollato non la ferma più. La traiettoria e lo sgancio non cambiano. *Questo non è stato provato con una bomba vera in volo, ma solo nei suoi pezzi.*
+- **Il muro ripara.** Chi sta dietro un edificio o un terrapieno, rispetto allo scoppio, sente metà della pressione e prende un decimo delle schegge. Basta che il muro sia più alto della linea fra lo scoppio e lui. Lo scoppio di un tetto scavalca i muri più bassi.
+- **I siti e le colonne sono corpi come gli altri.** Pressione e schegge dipendono dalla carica, dalla distanza, dalla loro massa e dal loro volume. Una KAB-500L sull'HPI: l'HPI è perso, il generatore a 23 m quasi sempre, un radar a 50–90 m è questione di fortuna (una su due a 50 m, una su sette a 90). Un'antenna a rete presenta alle schegge quello che pesa, non l'ingombro. Le tabelle di §12.1.2 dicono ancora cosa si rompe e con quale arma; i terrapieni non si rompono.
+- **Il crollo si vede.** L'edificio scende in 1–5 secondi secondo l'altezza, sempre più in fretta; quando tocca terra alza la polvere e resta il cumulo.
+- **Le macerie chiudono le strade.** Una buca sulla strada o un grande edificio (da 50 t) crollato sul bordo la interrompono: la colonna che deve passare di lì si ferma, il traffico sparisce da quel tratto. Il genio la libera in 8 ore di guerra (stima). Non ci sono deviazioni: si aspetta.
+- **I crateri hanno il loro rilievo.** Il fondo è buio, la parete dalla parte opposta al Sole è più chiara, attorno c'è un vero labbro di terra alto un decimo del diametro. *Resta un limite:* il suolo della simulazione è una griglia da 90 m, e una buca di 5 m non ci entra. Volando a bassissima quota non si finisce nel cratere, e la linea di vista non cambia.
+- **Il bosco brucia come un fronte.** Una bomba nel bosco o nei campi asciutti può accendere il terreno. Il fuoco passa alle celle vicine, da 90 m l'una, più in fretta sottovento e nelle conifere (5 m/min) che nelle latifoglie (2 m/min) o nell'erba e nelle stoppie (6 m/min). D'estate fa un fronte; a metà ottobre, col bosco umido, brucia a chiazze e si spegne da sé; con la pioggia non si allarga. Resta una macchia bruciata per tutta la guerra. Non più di 150 celle in fiamme alla volta.
+- **Dentro l'hangar.** Una bomba sull'arco di un ricovero rinforzato (HAS): fino a circa 90 kg di esplosivo, cioè la bomba da 226 kg del requisito NATO, buca il tetto e basta. Con più di tanto, o col secondo colpo, lo scoppio è dentro: il contenuto è perso, e fuoco e fumo escono dalle porte, non dal tetto. Il registro lo dice. *Limite:* conta solo quanto è grossa e dove cade. Perforazione e spolette ritardate vengono col carico, e dentro non c'è ancora un aereo vero: non si conta come bersaglio.
 
 ## 12.2 «Porta aperta»
 

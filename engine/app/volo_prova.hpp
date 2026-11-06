@@ -104,6 +104,14 @@ public:
     int macerie_mondo() const { return static_cast<int>(macerie_.size()); }
     int soccorsi_arrivati() const { return static_cast<int>(soccorsi_vivi_.size()); }
     int soccorsi_chiamati() const { return static_cast<int>(soccorsi_chiamati_.size()); }
+    int strade_interrotte() const { return static_cast<int>(interruzioni_.size()); }
+    int celle_in_fiamme() const { return static_cast<int>(celle_fuoco_.size()); }
+    int corpi_in_caduta() const { return static_cast<int>(in_caduta_.size()); }
+    int hangar_scoppiati() const { return hangar_scoppiati_; }
+    int celle_arse() const { return static_cast<int>(celle_arse_.size()); }
+    void accendi_cella_prova(double x, double y);   // per le prove
+    void fuoco_prova(int giri) { for (int i = 0; i < giri; ++i) passo_fuoco_campi(); }
+    const std::vector<Schermo>& schermi_ora() const { return schermi_; }
     const Popolamento::Danni& danni_mondo() const { return danni_mondo_; }
     bool ostacolo_abbattuto(const Ostacolo* o) const { return std::find(abbattuti_.begin(), abbattuti_.end(), o) != abbattuti_.end(); }
     const Aereo& aereo() const { return aereo_; }
@@ -778,6 +786,30 @@ private:
     std::vector<SegnoSuolo> segni_suolo_;
     std::vector<std::unique_ptr<Modello>> modelli_macerie_;
     std::vector<Popolamento::CorpoVicino> vicini_fuoco_;
+    Popolamento::Cadute cadute_;
+    struct Caduta {
+        std::uint64_t id = 0;
+        double t0 = 0, durata = 1;
+    };
+    std::vector<Caduta> in_caduta_;
+    std::vector<std::array<float, 2>> interruzioni_;
+    std::vector<Istanza> labbri_;
+    std::vector<std::unique_ptr<Modello>> modelli_labbri_;
+    struct CellaFuoco {
+        int c = 0, r = 0;
+        double fine_s = 0;
+    };
+    std::vector<CellaFuoco> celle_fuoco_;
+    std::map<std::uint64_t, char> celle_arse_;
+    std::vector<Schermo> schermi_;
+    int hangar_scoppiati_ = 0;
+    std::uint64_t giri_fuoco_ = 0;
+    bool carica_danni_ = false;
+    void raccogli_schermi(double x, double y, double raggio);
+    void interrompi_strada(double x, double y, double ora_h);
+    void accendi_cella(int c, int r);
+    void passo_fuoco_campi();
+    void danno_hangar(const Popolamento::CorpoVicino& c, double W_kg, double dist);
     void passo_danni(double dt);
     void aggiungi_cratere(double x, double y, double z, double diametro);
     void aggiungi_macerie(const Popolamento::CorpoVicino& c);

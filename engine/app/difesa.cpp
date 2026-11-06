@@ -326,6 +326,34 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
     }
 }
 
+void DifesaAerea::colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi) {
+    ++colpi_;
+    for (std::size_t k = 0; k < elementi_.size(); ++k) {
+        ElementoSito& e = elementi_[k];
+        if (e.distrutto || !danni_sito_.contro(e.ruolo, testata)) continue;
+        const Istanza& ist = istanze_[e.istanza];
+        if (!ist.modello) continue;
+        const CorpoFisico f = corpo_del_modello(*ist.modello);
+        const ClasseCorpo* cl = classi.classe(f);
+        if (!cl) continue;
+        const double d = std::sqrt((ist.x - x) * (ist.x - x) + (ist.y - y) * (ist.y - y) + (ist.z - z) * (ist.z - z));
+        const double u = 0.5 * (scarto(seme_, 5000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
+        const bool riparo = schermato(schermi, x, y, z, ist.x, ist.y, ist.z + 1.5);
+        const EsitoCorpo es = DanniCorpi::esito(*cl, f, W_kg, d, (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0));
+        const double sch = cl->schegge ? DanniCorpi::p_schegge(W_kg, d, sagoma_di(f)) * (riparo ? 0.1 : 1.0) : 0.0;
+        const double us = 0.5 * (scarto(seme_, 15000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
+        if (es.stato == StatoCorpo::grave || es.stato == StatoCorpo::crollato || us < sch) {
+            metti_fuori_uso(e);
+            eventi_.push_back({TipoEvento::distrutto_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+            if (allerta_fino_ < t_) allerta_da_ = t_ + allerta_ritardo_s_;
+            allerta_fino_ = t_ + allerta_ritardo_s_ + allerta_durata_s_;
+        } else if ((es.stato == StatoCorpo::lieve || us < 2.0 * sch) && !e.danneggiato) {
+            e.danneggiato = true;
+            eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+        }
+    }
+}
+
 void DifesaAerea::cambia(Batteria& b, StatoBatteria s) {
     b.stato = s;
     b.t_stato = t_;

@@ -5,10 +5,38 @@
 #include <filesystem>
 #include <stdexcept>
 
+#include "grafica/modello.hpp"
 #include "nucleo/armi.hpp"
 #include "toml.hpp"
 
 namespace prizrak {
+
+CorpoFisico corpo_del_modello(const Modello& m) {
+    float largo = 0.0f, alto = 0.0f;
+    for (std::size_t i = 0; i + 2 < m.vertici.size(); i += 3) {
+        largo = std::max({largo, std::abs(m.vertici[i]), std::abs(m.vertici[i + 1])});
+        alto = std::max(alto, m.vertici[i + 2]);
+    }
+    return {m.nome, m.categoria, m.massa_kg, m.volume_m3, alto, largo};
+}
+
+double sagoma_di(const CorpoFisico& c) { return std::cbrt(std::max(c.volume_m3, 0.01) * std::max(c.volume_m3, 0.01)); }
+
+bool schermato(const std::vector<Schermo>& schermi, double ax, double ay, double az, double bx, double by, double bz) {
+    const double ux = bx - ax, uy = by - ay, n2 = ux * ux + uy * uy;
+    if (n2 < 1.0) return false;
+    for (const Schermo& s : schermi) {
+        const double t = ((s.x - ax) * ux + (s.y - ay) * uy) / n2;
+        if (t <= 0.02 || t >= 0.98) continue;   // chi sta ai capi è lo scoppio stesso, o il bersaglio
+        const double dx = ax + ux * t - s.x, dy = ay + uy * t - s.y;
+        if (dx * dx + dy * dy > static_cast<double>(s.raggio) * s.raggio) continue;
+        // lontano dai capi quanto il suo ingombro: un edificio non scherma sé stesso
+        const double dal_bersaglio = std::hypot(bx - s.x, by - s.y), dallo_scoppio = std::hypot(ax - s.x, ay - s.y);
+        if (dal_bersaglio <= s.raggio + 0.5 || dallo_scoppio <= s.raggio + 0.5) continue;
+        if (az + (bz - az) * t < s.cima) return true;
+    }
+    return false;
+}
 
 DanniCorpi DanniCorpi::carica(const std::string& percorso) {
     DanniCorpi d;

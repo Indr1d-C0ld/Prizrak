@@ -5,6 +5,7 @@
 # Muratura: dalle distanze di Jarrett (dossier 16 §2.6) con la carica da 159 kg e Kingery-Bulmash: Ca 56 m → 13 kPa, Cb 19 m → 80 kPa, B 11 m → 280 kPa. Capannoni, cemento armato,
 # antenne, mezzi: dossier 16 §2.6 e §5.1. Il resto è STIMA [B]. Si scarta il colpo diretto con ritardo.
 # schegge = true: le schegge bastano a metterlo fuori uso (dossier 16 §2.7). brucia = true: prende fuoco e passa il fuoco ai vicini (§5.9).
+# Valgono anche per i siti della difesa e i mezzi delle colonne (nodo 43).
 # In fondo, [[cottura]]: chi ha munizioni o carburante dentro continua a scoppiare, per parole nel nome (§5.9). kg di TNT per scoppio e quanti scoppi: STIMA [B].
 
 [[classe]]
@@ -23,6 +24,7 @@ crollo = 100000.0
 
 [[classe]]
 nome = "rinforzato"      # HAS e bunker: dossier 16 §5.2 e §5.3; l'arco regge il colpo vicino, il resto vuole perforazione, che qui non c'è
+categoria = "struttura"
 nomi = ["HAS", "Bunker", "bunker", "Hochbunker", "Igloo", "AU-1", "Casamatta", "casamatta", "Ricovero", "rinforzat", "Sonderwaffen", "Erdbunker"]
 lieve = 200.0
 grave = 1500.0
@@ -72,6 +74,7 @@ crollo = 200.0
 
 [[classe]]
 nome = "cabina"
+schegge = true
 categoria = "lanciatore"
 lieve = 25.0
 grave = 100.0
@@ -79,7 +82,16 @@ crollo = 200.0
 
 [[classe]]
 nome = "cabina"
+schegge = true
 categoria = "generatore"
+lieve = 25.0
+grave = 100.0
+crollo = 200.0
+
+[[classe]]
+nome = "cabina"
+schegge = true
+categoria = "posto_comando"
 lieve = 25.0
 grave = 100.0
 crollo = 200.0

@@ -43,10 +43,11 @@ struct StatoTeatro {
     static std::string gruppo_ricambi(const std::string& ruolo);   // vuoto: si rimedia sul posto
     const Spostamento* spostamento(const std::string& posto) const;
     std::map<std::uint64_t, int> corpi;   // i corpi del mondo danneggiati: blocco << 32 | indice → 2 grave, 3 crollato. In guerra nessuno li ricostruisce (dossier 16 §5.1)
-    std::vector<std::array<float, 3>> crateri;   // x, y, diametro: restano
+    std::vector<std::array<float, 3>> crateri;   // x, y, diametro: restano. Col diametro negativo è una bruciatura di bosco o di campo, di quel raggio
+    std::vector<std::array<float, 3>> strade_interrotte;   // x, y, l'ora della guerra in cui è successo: il genio le libera in qualche ora (dossier 16 §5.5)
     std::map<std::string, double> ritardi_h;   // le ore che ogni colonna ha perso: ferma per un attacco, o senza carburante
 
-    bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty() && crateri.empty(); }
+    bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty() && crateri.empty() && strade_interrotte.empty(); }
     bool perso(Genere g, const std::string& chiave) const;
     int macchina_pronta() const;   // la prima pronta, −1 se non ce n'è
     int macchine_rimaste() const;

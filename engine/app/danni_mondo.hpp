@@ -7,6 +7,8 @@
 
 namespace prizrak {
 
+struct Modello;
+
 struct ClasseCorpo {
     std::string nome;
     std::vector<std::string> nomi;
@@ -28,6 +30,17 @@ struct CorpoFisico {
     std::string nome, categoria;
     double massa_kg = 0.0, volume_m3 = 0.0, alto_m = 0.0, largo_m = 0.0;   // largo: l'ingombro in pianta dal centro
 };
+
+// Il corpo fisico di un modello: nome, categoria, massa, volume, ingombro
+CorpoFisico corpo_del_modello(const Modello& m);
+// Quanta materia presenta alle schegge, in m²: dal volume, non dall'ingombro. Un'antenna a rete occupa molto e non ha quasi niente da rompere; un camion da 35 m³ fa i 10 m² del dossier 16 §2.7
+double sagoma_di(const CorpoFisico& c);
+
+// Ciò che può stare in mezzo fra uno scoppio e un bersaglio: un muro, un terrapieno. Lo scoppio gira attorno agli spigoli, le schegge no (dossier 16 §2.5)
+struct Schermo {
+    float x = 0, y = 0, raggio = 0, cima = 0;   // la cima è una quota sul mare
+};
+bool schermato(const std::vector<Schermo>& schermi, double ax, double ay, double az, double bx, double by, double bz);
 
 enum class StatoCorpo : unsigned char { integro, lieve, grave, crollato };
 

@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "danni_mondo.hpp"
 #include "grafica/modello.hpp"
 #include "nucleo/armi.hpp"
 
@@ -53,6 +54,10 @@ public:
     double fatta_m(int colonna, double t) const;                // la strada fatta dalla testa, al tempo t del volo
     std::array<double, 2> testa(int colonna, double t) const;   // dove sta la testa
     std::vector<Esito> colpo(double x, double y, double z, const std::string& testata);
+    // Con la carica e le classi, come tutto il mondo
+    std::vector<Esito> colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi);
+    // Macerie o un cratere su una strada: chi non è ancora passato si ferma lì, se la strada è la sua, entro quei metri
+    void interrompi(double x, double y, double metri);
     const std::vector<Colonna>& colonne() const { return colonne_; }
     const std::vector<Mezzo>& mezzi() const { return mezzi_; }
     const std::vector<Istanza>& istanze() const { return istanze_; }

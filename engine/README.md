@@ -187,17 +187,32 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### I limiti del danno (nodo 43, 0.43.0)
+
+I limiti lasciati dal nodo 42. Dossier 16 §2.5, §2.7, §5.1, §5.2, §5.5, §5.9, §6.1.
+
+- **La bomba sui tetti** (`Popolamento::dentro_un_corpo`, ciclo delle bombe in `VoloProva`): sotto i 250 m sul suolo, se è dentro un corpo con dei muri, scoppia lì. `Balistica`, sgancio e guida non sono toccati: è il mondo che si accorge. Oltre 3 m dal suolo niente cratere. **Non provato con una bomba in volo:** solo la domanda e `colpo_mondo` (il blocco su carico e sgancio resta).
+- **Schermo** (`Schermo`, `schermato`, `VoloProva::raccogli_schermi`): corpi con muri alti almeno 2 m e terrapieni dei siti, sul segmento scoppio–bersaglio: soglie ×2 (pressione ÷2), schegge ×0,1. Segmento contro un cilindro: niente diffrazione.
+- **Sagoma** (`sagoma_di`): `V^(2/3)` invece di `2·largo·alto`, per tutti: un camion da 35 m³ fa i 10 m² del §2.7, e l'ingombro di un'antenna non conta. Con l'ingombro una bomba spegneva la batteria.
+- **Siti e colonne** (`DifesaAerea::colpo` e `Colonne::colpo` con `W_kg`, `DanniCorpi`, schermi): come il mondo. La tabella `data/danni` dice solo se quell'arma li tocca; il vecchio `colpo` resta per le prove. In `corpi.toml`: `schegge` su lanciatori e generatori, classe per i posti comando, e `categoria = "struttura"` per i rinforzati (il Lynx HAS.2 era un hangar).
+- **Crollo in sequenza** (`in_caduta_`, `Popolamento::Cadute`): `1,5·sqrt(2H/g)`, da 0,8 a 10 s; `resta` da 1 a 0,12 col quadrato del tempo; polvere e cumulo alla fine. STIMA sul §5.1. Chi viene da una sortita prima è già giù.
+- **Strade** (`interrompi_strada`, `Colonne::interrompi`, `StatoTeatro::strade_interrotte`, righe `I|`): buca entro 5 m, o crollato da 50 t col bordo sulla strada. Ferma la colonna entro 40 m, toglie il traffico entro 90 m. Otto ore di genio: STIMA sul §5.5. Niente deviazioni.
+- **Rilievo** (`aggiungi_cratere`, `labbro`, `labbri_`): conca con parete illuminata secondo il Sole e labbro a 10 facce vero, alto 0,1·D. La simulazione resta sulla griglia da 90 m: nessuna collisione né linea di vista, nessun timbro del §6.6.
+- **Fronte di fuoco** (`celle_fuoco_`, `celle_arse_`, `passo_fuoco_campi`): ogni 30 s, verso le 4 celle, con la velocità del §5.9 e il vento; quanto è secco dipende dal giorno. STIMA. Le celle arse restano in `StatoTeatro::crateri` col diametro negativo. In 15 minuti di conifere (prova, senza spegnimento): 9 celle a luglio, 5 a ottobre, 1 con la pioggia.
+- **HAS** (`danno_hangar`): colpi sull'arco sommati in unità da 90 kg, cioè la bomba da 226 kg del requisito. Oltre: scoppio interno, getto dalle porte. STIMA: niente Young né spolette. Bunker, igloo e casematte seguono le soglie della classe. Il contenuto non è tracciato.
+- **Impronta del pilota:** da `5ADB2C01DDD0865A` a `21310ECDE2A25405`, stessi 25.479 passi, stesso esito e voto; ora la bomba toglie anche altri pezzi della batteria secondo schegge e pressione.
+
 ### Il danno avanzato (nodo 42, 0.42.0)
 
 `app/volo_danni.cpp` e `colpo_mondo`, dati in `data/danni/corpi.toml`; dossier 16.
 
-- **Crateri** (`diametro_cratere`, §6.1): dal terreno; segni sul suolo a retino (`ResaTerreno::disegna_segni`, §8.5), che restano (`StatoTeatro::crateri`). Fino a 400. La forma è tutta disegnata: il rilievo non cambia.
+- **Crateri** (`diametro_cratere`, §6.1): dal terreno; segni sul suolo a retino (`ResaTerreno::disegna_segni`, §8.5), che restano (`StatoTeatro::crateri`). Fino a 400.
 - **Aspetti:** lieve, grave, crollato (`Istanza::luce`, `resta`); cumuli generati per grandezza dal volume del corpo.
-- **Schegge** (`p_schegge`, §2.7): densità per la distanza, sulla sagoma esposta. Una su quattro ferma: STIMA. Niente schermo degli altri corpi.
+- **Schegge** (`p_schegge`, §2.7): densità per la distanza, sulla sagoma esposta. Una su quattro ferma: STIMA.
 - **Fuoco** (§5.9): ogni dieci secondi passa ai vicini entro 30 m, secondo vento e pioggia, fino a 64 fuochi. Chi ha densità bassa alla fine crolla. STIMA.
 - **Scoppi secondari** (`[[cottura]]`, §5.9): per parole nel nome; i grossi rifanno `colpo_mondo`, quindi a catena. I corazzati delle colonne cuociono. STIMA.
 - **Soccorsi** (dossier 14 §2.6): autopompa e ambulanza dopo 3–5 minuti; sono siti protetti.
-- **Non ancora:** rilievo deformato, crolli progressivi con la loro sequenza, macerie che bloccano le strade, boschi che bruciano come fronte, l'interno degli HAS. Siti della difesa e mezzi delle colonne seguono ancora le tabelle `data/danni`: qui hanno solo gli effetti. La bomba passa ancora dai tetti: dipende dal blocco su carico e sgancio.
+- **Limiti:** tolti dal nodo 43.
 
 ### Traffico e mezzi (nodo 41, 0.41.0)
 
@@ -240,7 +255,7 @@ Lo scoppio di una bomba ora agisce anche su abitati, oggetti e basi (`VoloProva:
 - **Massa:** dice quanto viene giù, e quanto a lungo brucia ciò che crolla.
 - **Conseguenze:** stati lieve, grave, crollato; polvere e fuochi per i dodici più pesanti di ogni colpo; quel che è crollato non si urta più, ma il Relyef lo vede ancora; il conto di civili e siti protetti nel registro; gli edifici restano rotti fra le sortite (`StatoTeatro::corpi`, sul nastro), perché in guerra non li ricostruisce nessuno.
 - **Voto** (`Missione::penalita_civili`, correzione 0.38.1, scelta dell'utente): i danni civili e ai siti protetti di questo volo tolgono da 1 a 3 punti, senza scendere sotto 1, e il comandante lo scrive nel debriefing. Soglie: PROPOSTA DI GIOCO, manuale §12.5.
-- **Non ancora:** la bomba attraversa i tetti e scoppia al suolo, e laser e torretta attraversano gli edifici: sono della guida, e il blocco sul carico resta. Niente schegge, incendi che si propagano, crolli progressivi, macerie che bloccano le strade, crateri. Le colonne e i siti della difesa hanno ancora le loro tabelle di prima.
+- **Non ancora:** laser e torretta attraversano gli edifici: sono della guida, e il blocco sul carico resta. Il resto dei limiti di allora è stato tolto dai nodi 42 e 43.
 
 ### Il mondo di tutto il teatro (nodo 37, 0.37.0)
 

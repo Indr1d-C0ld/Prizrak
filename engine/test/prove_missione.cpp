@@ -1648,10 +1648,10 @@ TEST_CASE("danno avanzato: il cratere resta, le macerie si vedono, il fuoco pass
             }
         CHECK(colpite == 12);
         CHECK(v.crateri_mondo() == 12);
-        CHECK(v.macerie_mondo() >= 12);
         CHECK(v.incendi_vivi() >= 12);
         ComandiBanco cb;
         for (int i = 0; i < 900; ++i) v.passo(cb, 1.0 / 60.0);
+        CHECK(v.macerie_mondo() >= 12);   // il cumulo viene quando il crollo è finito
         (void)seconda;
         return std::pair{v.danni_mondo(), v.incendi_vivi()};
     };
@@ -1692,6 +1692,119 @@ TEST_CASE("danno avanzato: un deposito di munizioni continua a scoppiare, e arri
     c = {};
     for (int i = 0; i < 60 * 310 && v.soccorsi_arrivati() == 0; ++i) v.passo(c, 1.0 / 60.0);
     CHECK(v.soccorsi_arrivati() >= 1);
+}
+
+TEST_CASE("limiti del danno: il muro ripara, la bomba si ferma sul tetto, il crollo ha la sua sequenza") {
+    // uno scoppio, un muro alto 10 m a metà strada, un bersaglio dietro; basso, il muro non serve
+    std::vector<Schermo> sc{{50.0f, 0.0f, 10.0f, 10.0f}};
+    CHECK(schermato(sc, 0.0, 0.0, 1.0, 100.0, 0.0, 1.0));
+    CHECK_FALSE(schermato(sc, 0.0, 30.0, 1.0, 100.0, 30.0, 1.0));   // di lato
+    CHECK_FALSE(schermato(sc, 0.0, 0.0, 100.0, 100.0, 0.0, 100.0));   // sopra
+    CHECK_FALSE(schermato(sc, 0.0, 0.0, 1.0, 45.0, 0.0, 1.0));       // il bersaglio è dentro il muro
+    VoloProva v(DATI);
+    const auto mondo = Popolamento::carica(DATI, v.terreno());
+    double x = 0.0, y = 0.0;
+    v.terreno().metri(50.555, 9.68, x, y);
+    std::vector<Popolamento::CorpoVicino> vicini;
+    mondo->corpi_vicini(x, y, 8000.0, vicini);
+    const auto casa = std::find_if(vicini.begin(), vicini.end(), [](const auto& q) { return q.modello->nome.find("Casa unifamiliare") != std::string::npos; });
+    REQUIRE(casa != vicini.end());
+    CHECK(mondo->dentro_un_corpo(casa->x, casa->y, casa->z + 3.0, nullptr));
+    CHECK_FALSE(mondo->dentro_un_corpo(casa->x, casa->y, casa->z + 500.0, nullptr));
+    v.colpo_mondo(casa->x, casa->y, casa->z, 159.0);
+    CHECK(v.corpi_in_caduta() >= 1);          // non è ancora giù: il cumulo viene dopo
+    const int subito = v.macerie_mondo();
+    ComandiBanco cb;
+    for (int i = 0; i < 600 && v.corpi_in_caduta() > 0; ++i) v.passo(cb, 1.0 / 60.0);
+    CHECK(v.corpi_in_caduta() == 0);
+    CHECK(v.macerie_mondo() > subito);
+}
+
+TEST_CASE("limiti del danno: una bomba sulla strada la interrompe, e il genio la libera") {
+    StatoTeatro s;
+    s.sortite = 1, s.ora_h = 10.0;
+    s.strade_interrotte.push_back({1000.0f, 2000.0f, 9.0f});    // un'ora fa: chiusa
+    s.strade_interrotte.push_back({3000.0f, 4000.0f, 0.5f});    // quasi dieci ore fa: già libera
+    const StatoTeatro t = StatoTeatro::da_testo(s.in_testo());
+    REQUIRE(t.strade_interrotte.size() == 2);
+    VoloProva v(DATI);
+    v.imposta_stato(t);
+    CHECK(v.strade_interrotte() == 1);
+}
+
+TEST_CASE("limiti del danno: il fuoco si allarga nei campi asciutti, non con la pioggia; l'hangar regge il primo colpo") {
+    VoloProva v(DATI);
+    StatoMeteo m;
+    m.vento_medio = false;
+    v.imposta_meteo(m);
+    const auto& st = v.aereo().stato();
+    v.accendi_cella_prova(st.x, st.y);
+    CHECK(v.celle_in_fiamme() == 1);
+    ComandiBanco cb;
+    for (int i = 0; i < 3600 * 4; ++i) v.passo(cb, 1.0 / 60.0);
+    CHECK(v.celle_in_fiamme() >= 1);
+    const DanniCorpi d = DanniCorpi::carica(DATI + "/danni/corpi.toml");
+    const CorpoFisico f = corpo_del_modello(Modello::carica(DATI + "/modelli/unita/u2015_has_di_1a_generazione_a_conchiglia.toml"));
+    REQUIRE(d.classe(f) != nullptr);
+    CHECK(d.classe(f)->nome == "rinforzato");
+    CHECK(DanniCorpi::esito(*d.classe(f), f, 159.0, 0.0, 1.0).stato != StatoCorpo::crollato);
+    // un elicottero che si chiama HAS.2 non è un hangar
+    const CorpoFisico lynx = corpo_del_modello(Modello::carica(DATI + "/modelli/unita/u103_lynx_has_2_3_mk_80_86_88_sh_14.toml"));
+    REQUIRE(d.classe(lynx) != nullptr);
+    CHECK(d.classe(lynx)->nome == "aereo");
+    // la sagoma viene dal volume: un camion da 35 m³ ne presenta una decina
+    CHECK(sagoma_di(CorpoFisico{"", "veicolo", 8000.0, 35.0, 3.0, 4.0}) == doctest::Approx(10.7).epsilon(0.02));
+}
+
+TEST_CASE("limiti del danno: d'estate il bosco fa un fronte, in autunno brucia a chiazze, con la pioggia non si allarga") {
+    const auto brucia = [](int giorno, double pioggia) {
+        VoloProva v(DATI);
+        v.imposta_sole(giorno, 12.0, 50.5, 9.7);
+        StatoMeteo m;
+        m.vento_medio = false;
+        m.pioggia_mm_h = pioggia;
+        v.imposta_meteo(m);
+        // il mezzo della macchia di conifere più vicina al centro: quattro passi di conifere attorno
+        for (int r = v.terreno().righe() / 2; r < v.terreno().righe() - 5; ++r)
+            for (int c = v.terreno().colonne() / 2; c < v.terreno().colonne() - 5; ++c) {
+                bool tutte = true;
+                for (int a = -3; a <= 3 && tutte; ++a)
+                    for (int b = -3; b <= 3 && tutte; ++b) tutte = v.terreno().suolo_cella(c + a, r + b) == Suolo::conifere;
+                if (tutte) {
+                    v.accendi_cella_prova(v.terreno().x(c), v.terreno().y(r));
+                    v.fuoco_prova(30);   // un quarto d'ora
+                    return v.celle_arse();
+                }
+            }
+        return -1;
+    };
+    const int luglio = brucia(196, 0.0), ottobre = brucia(290, 0.0), pioggia = brucia(196, 4.0);
+    MESSAGE("celle arse: luglio ", luglio, ", ottobre ", ottobre, ", con la pioggia ", pioggia);
+    REQUIRE(luglio > 0);
+    CHECK(luglio > ottobre);
+    CHECK(ottobre >= 1);
+    CHECK(pioggia == 1);
+}
+
+TEST_CASE("limiti del danno: l'hangar regge una bomba piccola, e scoppia dentro con una grande o col secondo colpo") {
+    VoloProva v(DATI);
+    double x = 0.0, y = 0.0;
+    v.terreno().metri(49.44, 7.60, x, y);
+    const auto mondo = Popolamento::carica(DATI, v.terreno());
+    std::vector<Popolamento::CorpoVicino> vicini;
+    mondo->corpi_vicini(x, y, 6000.0, vicini);
+    std::vector<Popolamento::CorpoVicino> hangar;
+    for (const auto& q : vicini)
+        if (q.modello->nome.find("HAS di") != std::string::npos) hangar.push_back(q);
+    REQUIRE(hangar.size() >= 2);
+    const auto& a = hangar[0];
+    v.colpo_mondo(a.x, a.y, a.z + a.alto, 60.0);
+    CHECK(v.hangar_scoppiati() == 0);
+    v.colpo_mondo(a.x, a.y, a.z + a.alto, 60.0);
+    CHECK(v.hangar_scoppiati() == 1);       // sullo stesso buco
+    const auto& b = hangar[1];
+    v.colpo_mondo(b.x, b.y, b.z + b.alto, 159.0);
+    CHECK(v.hangar_scoppiati() == 2);       // più del requisito: subito
 }
 
 TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {

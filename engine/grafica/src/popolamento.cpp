@@ -561,7 +561,7 @@ void Popolamento::corpi_vicini(double x, double y, double raggio, std::vector<Co
                     const Cosa& o = lista[i];
                     const ModelloMondo& m = modelli_[o.modello];
                     if (std::hypot(o.x - x, o.y - y) > raggio + m.largo) continue;
-                    fuori.push_back({n_blocco, static_cast<std::uint32_t>(i) * 2u + pari, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo});
+                    fuori.push_back({n_blocco, static_cast<std::uint32_t>(i) * 2u + pari, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo, o.prua * 360.0f / 256.0f});
                 }
             };
             guarda(b->punti, 0u);
@@ -578,11 +578,59 @@ bool Popolamento::corpo(std::uint32_t n_blocco, std::uint32_t indice, CorpoVicin
     if (indice / 2u >= lista.size()) return false;
     const Cosa& o = lista[indice / 2u];
     const ModelloMondo& m = modelli_[o.modello];
-    c = {n_blocco, indice, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo};
+    c = {n_blocco, indice, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo, o.prua * 360.0f / 256.0f};
     return true;
 }
 
-void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, Scena& s) {
+bool Popolamento::dentro_un_corpo(double x, double y, double z, const Danni* danni) {
+    const int c = static_cast<int>(std::floor((x - x0_) / lato_ / LATO_BLOCCO)), r = static_cast<int>(std::floor((y0_ - y) / lato_ / LATO_BLOCCO));
+    for (int a = -1; a <= 1; ++a)
+        for (int b = -1; b <= 1; ++b) {
+            Blocco* bl = blocco(c + a, r + b);
+            if (!bl) continue;
+            prepara_punti(*bl);
+            genera_celle(*bl);
+            const std::unordered_map<std::uint32_t, std::uint8_t>* rotti = nullptr;
+            if (danni)
+                if (const auto it = danni->find(static_cast<std::uint32_t>(bl - blocchi_.data())); it != danni->end()) rotti = &it->second;
+            const auto guarda = [&](const std::vector<Cosa>& lista, std::uint32_t pari) {
+                for (std::size_t k = 0; k < lista.size(); ++k) {
+                    const Cosa& o = lista[k];
+                    const ModelloMondo& m = modelli_[o.modello];
+                    if (m.altezza < 2.5f || m.altezza >= 4.0f * 2.0f * m.largo) continue;   // piazzali e tralicci: la bomba non li prende così
+                    const float dx = o.x - static_cast<float>(x), dy = o.y - static_cast<float>(y), lim = m.largo * 0.75f;
+                    if (std::abs(dx) > lim || std::abs(dy) > lim) continue;
+                    if (z >= o.z + m.altezza * 0.85f || z <= o.z) continue;
+                    if (rotti)
+                        if (const auto it = rotti->find(static_cast<std::uint32_t>(k) * 2u + pari); it != rotti->end() && it->second >= 3) continue;   // è già giù
+                    return true;
+                }
+                return false;
+            };
+            if (guarda(bl->punti, 0u) || guarda(bl->generate, 1u)) return true;
+        }
+    return false;
+}
+
+float Popolamento::strada_vicina(double x, double y, double metri) {
+    const int c = static_cast<int>(std::floor((x - x0_) / lato_ / LATO_BLOCCO)), r = static_cast<int>(std::floor((y0_ - y) / lato_ / LATO_BLOCCO));
+    float largo = 0.0f;
+    for (int a = -1; a <= 1; ++a)
+        for (int b = -1; b <= 1; ++b) {
+            Blocco* bl = blocco(c + a, r + b);
+            if (!bl) continue;
+            for (const Pezzo& z : bl->strade) {
+                const int g = z.genere & 15;
+                if (g > 2) continue;
+                const float ux = z.bx - z.ax, uy = z.by - z.ay, n2 = std::max(ux * ux + uy * uy, 1.0f);
+                const float t = std::clamp((static_cast<float>(x) - z.ax) * ux / n2 + (static_cast<float>(y) - z.ay) * uy / n2, 0.0f, 1.0f);
+                if (std::hypot(z.ax + t * ux - static_cast<float>(x), z.ay + t * uy - static_cast<float>(y)) <= metri) largo = std::max(largo, static_cast<float>(LARGHEZZA[g]));
+            }
+        }
+    return largo;
+}
+
+void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, const Cadute* cadute, Scena& s) {
     s.modelli.clear();
     s.luci.clear();
     s.vicini.clear();
@@ -618,6 +666,7 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
     std::sort(vicini_.begin(), vicini_.end());
 
     const std::unordered_map<std::uint32_t, std::uint8_t>* rotti = nullptr;
+    std::uint32_t blocco_ora = 0;
     const auto metti = [&](const Cosa& o, std::uint32_t quale, double px_min_ombra) {
         const ModelloMondo& m = modelli_[o.modello];
         std::uint8_t stato = 0;
@@ -657,6 +706,10 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
             i.relitto = true;
             i.resta = stato >= 3 ? 0.12f : 0.6f;
         }
+        // chi sta venendo giù: dall'altezza piena al cumulo, sempre più in fretta
+        if (stato >= 3 && cadute && !cadute->empty()) {
+            if (const auto it = cadute->find(static_cast<std::uint64_t>(blocco_ora) << 32 | quale); it != cadute->end()) i.resta = std::max(1.0f - 0.88f * it->second * it->second, 0.12f);
+        }
         if (stato == 1) i.luce = 0.8f;   // vetri e tegole: più scuro, e nient'altro
         if (scelto == m.pieno.get() && !m.pieno->parti.empty()) i.angoli.assign(m.pieno->parti.size(), 0.0);
         s.modelli.push_back(i);
@@ -671,6 +724,7 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
         Blocco& b = blocchi_[static_cast<std::size_t>(indice)];
         prepara_punti(b);
         rotti = nullptr;
+        blocco_ora = static_cast<std::uint32_t>(indice);
         if (danni)
             if (const auto it = danni->find(static_cast<std::uint32_t>(indice)); it != danni->end()) rotti = &it->second;
         for (std::size_t k = 0; k < b.punti.size(); ++k) metti(b.punti[k], static_cast<std::uint32_t>(k) * 2u, PX_BASSO);
@@ -687,6 +741,9 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
             if (traffico && dist < f * 2.5 / PX_PUNTO && dist < visibilita)
                 veicoli_del_pezzo(z, traffico->t_s, traffico->fattore, traffico->fattore_treni, [&](std::uint64_t id, std::uint16_t mod, float x, float y, float zq, float prua) {
                     if (traffico->morti && traffico->morti->count(id)) return;
+                    if (traffico->interruzioni)
+                        for (const auto& q : *traffico->interruzioni)
+                            if (std::hypot(q[0] - x, q[1] - y) < 90.0f) return;
                     Cosa o;
                     o.modello = mod, o.x = x, o.y = y, o.z = zq;
                     o.prua = static_cast<std::uint8_t>(static_cast<int>(prua / 360.0f * 256.0f) & 0xFF);

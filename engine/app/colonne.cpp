@@ -111,10 +111,12 @@ double Colonne::ore_perse(int i, double t) const {
     return std::max(libera - fatta_m(i, t), 0.0) / c.v_m_s / 3600.0;
 }
 
-void Colonne::blocca(double x, double y) {
+void Colonne::blocca(double x, double y) { interrompi(x, y, 400.0); }   // un ponte è sulla strada, entro il disegno
+
+void Colonne::interrompi(double x, double y, double metri) {
     for (std::size_t i = 0; i < colonne_.size(); ++i) {
         Colonna& c = colonne_[i];
-        double meglio = 400.0, dove = -1.0;   // un ponte è sulla strada, entro il disegno
+        double meglio = metri, dove = -1.0;
         for (std::size_t k = 1; k < c.punti.size(); ++k) {
             const auto& a = c.punti[k - 1];
             const auto& b = c.punti[k];
@@ -164,6 +166,37 @@ void Colonne::aggiorna(double t_volo) {
         ist.prua = std::atan2(ux, uy) / G;
         m.vx = in_moto ? ux * c.v_m_s : 0.0, m.vy = in_moto ? uy * c.v_m_s : 0.0;
     }
+}
+
+std::vector<Colonne::Esito> Colonne::colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi) {
+    std::vector<Esito> esiti;
+    ++colpi_;
+    std::vector<int> da_fermare;
+    for (std::size_t k = 0; k < mezzi_.size(); ++k) {
+        Mezzo& m = mezzi_[k];
+        Istanza& ist = istanze_[k];
+        const double d = std::sqrt((ist.x - x) * (ist.x - x) + (ist.y - y) * (ist.y - y) + (ist.z - z) * (ist.z - z));
+        if (d < RAGGIO_ALLARME_M) da_fermare.push_back(m.colonna);
+        if (m.distrutto || !ist.modello || !danni_.contro(m.ruolo, testata)) continue;
+        const CorpoFisico f = corpo_del_modello(*ist.modello);
+        const ClasseCorpo* cl = classi.classe(f);
+        if (!cl) continue;
+        const double u = 0.5 * (scarto(seme_, 7000 + static_cast<std::uint64_t>(colpi_), k) + 1.0), us = 0.5 * (scarto(seme_, 17000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
+        const bool riparo = schermato(schermi, x, y, z, ist.x, ist.y, ist.z + 1.0);
+        const EsitoCorpo es = DanniCorpi::esito(*cl, f, W_kg, d, (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0));
+        const double sch = cl->schegge ? DanniCorpi::p_schegge(W_kg, d, sagoma_di(f)) * (riparo ? 0.1 : 1.0) : 0.0;
+        if (es.stato == StatoCorpo::grave || es.stato == StatoCorpo::crollato || us < sch) {
+            m.distrutto = m.danneggiato = true;
+            m.vx = m.vy = 0.0;
+            ist.relitto = true;
+            esiti.push_back({static_cast<int>(k), true});
+        } else if ((es.stato == StatoCorpo::lieve || us < 2.0 * sch) && !m.danneggiato) {
+            m.danneggiato = true;
+            esiti.push_back({static_cast<int>(k), false});
+        }
+    }
+    for (const int i : da_fermare) ferma(i);
+    return esiti;
 }
 
 std::vector<Colonne::Esito> Colonne::colpo(double x, double y, double z, const std::string& testata) {
