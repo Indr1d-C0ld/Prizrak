@@ -166,6 +166,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         firma_vera_ = true;
     }
     if (const std::string f = d + "/danni/strutture.toml"; std::filesystem::exists(f)) danni_strutture_ = TabelleDanni::carica(f);
+    danni_corpi_ = DanniCorpi::carica(d + "/danni/corpi.toml");
     if (const std::string f = d + "/danni/mezzi.toml"; std::filesystem::exists(f)) danni_mezzi_ = TabelleDanni::carica(f);
     if (const std::string f = d + "/modelli/m35_camion.toml"; std::filesystem::exists(f)) modello_squadra_ = std::make_unique<Modello>(Modello::carica(f));
     if (const std::string f = d + "/danni/riparazioni.toml"; std::filesystem::exists(f)) {
@@ -956,6 +957,9 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
             const std::string genere = genere_struttura(p.modello);
             metti(G::struttura, std::to_string(luoghi_origine_[k]), p.luogo >= 0 ? catalogo[static_cast<std::size_t>(p.luogo)].nome : std::string{}, genere, genere);
         }
+    for (const auto& [blocco, corpi] : danni_mondo_)
+        for (const auto& [indice, stato] : corpi)
+            if (stato >= 2) s.corpi[static_cast<std::uint64_t>(blocco) << 32 | indice] = stato;
     if (colonne_) {
         const auto& mm = colonne_->mezzi();
         const auto& cc = colonne_->colonne();
@@ -1103,6 +1107,7 @@ std::vector<std::string> VoloProva::dal_comando() const {
         int ponti = 0;
         for (const auto& p : stato_.perdite) ponti += p.genere == G::struttura && p.ruolo == "ponte";
         if (ponti > 0) r.push_back("PONTI INTERROTTI: " + std::to_string(ponti));
+        if (!stato_.corpi.empty()) r.push_back("EDIFICI COLPITI DA INIZIO GUERRA: " + std::to_string(stato_.corpi.size()));
     }
     if (!al_buio_.empty()) {
         const std::string riga = "AL BUIO: " + luoghi_->tutti()[static_cast<std::size_t>(al_buio_[0])].nome + (al_buio_.size() > 1 ? " E ALTRE " + std::to_string(al_buio_.size() - 1) : "");
@@ -1115,6 +1120,13 @@ std::vector<std::string> VoloProva::dal_comando() const {
 }
 
 void VoloProva::prepara_strutture() {
+    // il mondo: nuovo a ogni partenza, salvo quel che è rotto da prima
+    danni_mondo_.clear();
+    parti_mondo_.clear();
+    abbattuti_.clear();
+    colpi_mondo_ = 0;
+    conteggio_mondo_ = {};
+    for (const auto& [id, stato] : stato_.corpi) segna_corpo(static_cast<std::uint32_t>(id >> 32), static_cast<std::uint32_t>(id), stato);
     // le strutture di questo volo: a ogni partenza nuove, poi `applica_stato` rimette quel che è rotto da prima. Accesi gli altri siti, i modelli del catalogo su quei siti lasciano il posto a quelli della difesa
     luoghi_vivi_.clear();
     luoghi_origine_.clear();
@@ -1180,6 +1192,102 @@ void VoloProva::colpo_strutture(double x, double y, double z, const std::string&
             }
         }
     if (cambiata) aggiorna_rete();
+}
+
+namespace {
+// Di chi è un corpo del mondo, dal file del modello: le voci militari del censimento hanno i loro numeri; i modelli generali sono quelli dei siti
+bool corpo_militare(const std::string& file) {
+    if (file.rfind("unita/u", 0) != 0) return true;
+    const int id = std::atoi(file.c_str() + 7);
+    return (id >= 276 && id <= 310) || (id >= 432 && id <= 438) || (id >= 2000 && id < 3000);
+}
+// I siti protetti (dossier 15 §17.12): colpirli pesa più di ogni altra cosa
+bool corpo_protetto(const std::string& nome) {
+    for (const char* n : {"Chiesa", "Duomo", "Ospedale", "Scuola", "Asilo", "Convento", "San "})
+        if (nome.find(n) != std::string::npos) return true;
+    return false;
+}
+}  // namespace
+
+void VoloProva::segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stato) {
+    auto& v = danni_mondo_[blocco][indice];
+    v = static_cast<std::uint8_t>(std::max<int>(v, stato));
+    if (stato < 3 || !mondo_) return;
+    // Quel che è crollato non si urta più. Il Relyef lo vede ancora: il radar non sa che è caduto finché non lo sorvola, ed è il lato prudente
+    Popolamento::CorpoVicino c;
+    if (mondo_->corpo(blocco, indice, c) && c.alto >= 25.0f)
+        if (const Ostacolo* o = luoghi_->urta(c.x, c.y, static_cast<double>(terreno_.quota(c.x, c.y)) + c.alto * 0.5); o && std::find(abbattuti_.begin(), abbattuti_.end(), o) == abbattuti_.end()) abbattuti_.push_back(o);
+}
+
+void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
+    if (!mondo_ || danni_corpi_.vuoto() || W_kg <= 0.0) return;
+    ++colpi_mondo_;
+    // A 40 m per ogni radice cubica di kg di TNT si è sotto i 3 kPa, e nessuna classe si muove (dossier 16 §2.4)
+    const double raggio = std::min(40.0 * std::cbrt(W_kg), 1500.0);
+    mondo_->corpi_vicini(x, y, raggio, vicini_mondo_);
+    struct Caduto {
+        double massa = 0.0;
+        const Popolamento::CorpoVicino* c = nullptr;
+    };
+    std::vector<Caduto> caduti;
+    int crollati = 0, gravi = 0, civili = 0, protetti = 0;
+    for (const auto& c : vicini_mondo_) {
+        const CorpoFisico f{c.modello->nome, c.modello->categoria, c.modello->massa_kg, c.modello->volume_m3, c.alto, c.largo};
+        const ClasseCorpo* k = danni_corpi_.classe(f);
+        if (!k) continue;
+        const std::uint64_t id = static_cast<std::uint64_t>(c.blocco) << 32 | c.indice;
+        // deterministico: dal colpo e dal corpo
+        std::uint64_t h = (static_cast<std::uint64_t>(colpi_mondo_) * 0x9E3779B97F4A7C15ull) ^ (id * 0xC2B2AE3D27D4EB4Full);
+        h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+        h = (h ^ (h >> 27)) * 0x94D049BB133111EBull;
+        const double u = static_cast<double>((h ^ (h >> 31)) >> 11) * 0x1.0p-53;
+        const EsitoCorpo e = DanniCorpi::esito(*k, f, W_kg, std::sqrt((c.x - x) * (c.x - x) + (c.y - y) * (c.y - y) + (c.z - z) * (c.z - z)), 0.8 + 0.4 * u);
+        if (e.stato == StatoCorpo::integro) continue;
+        const int prima = [&] {
+            const auto ib = danni_mondo_.find(c.blocco);
+            if (ib == danni_mondo_.end()) return 0;
+            const auto ic = ib->second.find(c.indice);
+            return ic == ib->second.end() ? 0 : static_cast<int>(ic->second);
+        }();
+        // i colpi si sommano: un corpo grande viene giù a pezzi
+        double& parte = parti_mondo_[id];
+        parte = std::min(parte + e.parte, 1.0);
+        int stato = std::max(static_cast<int>(e.stato), prima);
+        if (parte >= 0.5) stato = 3;
+        if (stato == prima) continue;
+        segna_corpo(c.blocco, c.indice, stato);
+        impronta_strutture_ = (impronta_strutture_ ^ id ^ static_cast<std::uint64_t>(stato)) * 0x9E3779B97F4A7C15ull;
+        if (stato == 1) {
+            ++conteggio_mondo_.lievi;
+            continue;
+        }
+        if (stato == 3) {
+            ++crollati;
+            conteggio_mondo_.massa_kg += c.modello->massa_kg;
+            caduti.push_back({c.modello->massa_kg, &c});
+        } else {
+            ++gravi;
+        }
+        if (prima < 2) {
+            const bool civile = !corpo_militare(*c.file), protetto = corpo_protetto(c.modello->nome);
+            civili += civile;
+            protetti += protetto;
+        }
+    }
+    conteggio_mondo_.crollati += crollati, conteggio_mondo_.gravi += gravi, conteggio_mondo_.civili += civili, conteggio_mondo_.protetti += protetti;
+    // Polvere e fuochi: i più pesanti, che bruciano più a lungo, e non più di una dozzina per colpo
+    std::sort(caduti.begin(), caduti.end(), [](const Caduto& a, const Caduto& b) { return a.massa != b.massa ? a.massa > b.massa : a.c->indice < b.c->indice; });
+    for (std::size_t i = 0; i < caduti.size() && i < 12; ++i) {
+        const auto& c = *caduti[i].c;
+        effetti_.esplosione(c.x, c.y, c.z, std::clamp(std::cbrt(caduti[i].massa / 1000.0) * 1.2, 3.0, 14.0), false);
+        accendi_fuoco(c.x, c.y, c.z, riparazioni_.relitto_s * std::clamp(std::cbrt(caduti[i].massa / 100000.0), 0.3, 3.0));
+    }
+    if (crollati + gravi > 0) {
+        std::string riga = "NEL MONDO: " + std::to_string(crollati) + " CROLLATI, " + std::to_string(gravi) + " GRAVI";
+        if (civili > 0) riga += " · " + std::to_string(civili) + " CIVILI";
+        if (protetti > 0) riga += " · " + std::to_string(protetti) + " SITI PROTETTI";
+        annota(riga);
+    }
 }
 
 int VoloProva::strutture_fuori_uso(const std::string& luogo) const {
@@ -1450,6 +1558,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             if (difesa_) difesa_->colpo(b.ex, b.ey, b.ez, b.d->testata);
             allarme_bengala(b.ex, b.ey);
             colpo_strutture(b.ex, b.ey, b.ez, b.d->testata);
+            colpo_mondo(b.ex, b.ey, b.ez, b.d->esplosivo);
             if (colonne_)
                 for (const auto& e : colonne_->colpo(b.ex, b.ey, b.ez, b.d->testata)) {
                     const auto& m = colonne_->mezzi()[static_cast<std::size_t>(e.mezzo)];
@@ -1674,7 +1783,9 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         aereo_.passo(fermi, dt);
     }
     const auto& s = aereo_.stato();
-    if (s.z < terreno_.quota(s.x, s.y) + 1.0 || luoghi_->urta(s.x, s.y, s.z)) {
+    const Ostacolo* contro = luoghi_->urta(s.x, s.y, s.z);
+    if (contro && std::find(abbattuti_.begin(), abbattuti_.end(), contro) != abbattuti_.end()) contro = nullptr;
+    if (s.z < terreno_.quota(s.x, s.y) + 1.0 || contro) {
         schianto_ = true;
         effetti_.esplosione(s.x, s.y, terreno_.quota(s.x, s.y), 20.0, true);
     }
@@ -1885,7 +1996,7 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
 
 void VoloProva::mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, double temperatura) {
     if (!mondo_) return;
-    mondo_->raccogli(cam, visibilita, temperatura, scena_mondo_);
+    mondo_->raccogli(cam, visibilita, temperatura, &danni_mondo_, scena_mondo_);
     resa_->disegna_strade(t, cam, scena_mondo_.strade, temperatura);
 }
 

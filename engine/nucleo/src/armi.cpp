@@ -251,4 +251,14 @@ std::array<double, 3> Balistica::impatto_balistico(const DatiArma& d, std::array
     return {o.ex, o.ey, o.ez};
 }
 
+double sovrappressione_kpa(double W_kg, double R_m) {
+    if (W_kg <= 0.0) return 0.0;
+    const double Z = std::max(R_m / std::cbrt(W_kg), 0.2);
+    if (Z > 198.5) return 0.0;
+    const double L = std::log(Z);
+    if (Z <= 2.9) return std::exp(7.2106 + L * (-2.1069 + L * (-0.3229 + L * (0.1117 + L * 0.0685))));
+    if (Z <= 23.8) return std::exp(7.5938 + L * (-3.0523 + L * (0.40977 + L * (0.0261 + L * -0.01267))));
+    return std::exp(6.0536 + L * -1.4066);
+}
+
 }  // namespace prizrak

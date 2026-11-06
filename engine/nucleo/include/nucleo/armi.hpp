@@ -50,6 +50,9 @@ struct DatiArma {
     static DatiArma carica(const std::string& percorso);   // lancia std::runtime_error
 };
 
+// La sovrappressione incidente di uno scoppio emisferico al suolo, in kPa, a R metri da W kg di TNT: Kingery-Bulmash nella forma di Swisdak (dossier 16 §2.4). Vicino resta al valore di Z = 0,2
+double sovrappressione_kpa(double W_kg, double R_m);
+
 // Probabilità di distruzione e di danno contro una testata, per distanza (data/danni)
 struct Vulnerabilita {
     std::string testata;

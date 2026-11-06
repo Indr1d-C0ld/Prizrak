@@ -2,6 +2,7 @@
 // Lo stato del teatro fra una missione e l'altra: che cosa è fuori uso, da quando, e quanto ci vuole a rimetterlo a posto (dossier 16 §6.7). Quel che si rompe resta rotto: non
 // è più una partita a sé. Tempi di riparazione: data/danni/riparazioni.toml, STIMA. Sta nel nastro, così un replay riparte dallo stesso mondo.
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
@@ -40,9 +41,10 @@ struct StatoTeatro {
     std::vector<Spostamento> spostati;
     static std::string gruppo_ricambi(const std::string& ruolo);   // vuoto: si rimedia sul posto
     const Spostamento* spostamento(const std::string& posto) const;
+    std::map<std::uint64_t, int> corpi;   // i corpi del mondo danneggiati: blocco << 32 | indice → 2 grave, 3 crollato. In guerra nessuno li ricostruisce (dossier 16 §5.1)
     std::map<std::string, double> ritardi_h;   // le ore che ogni colonna ha perso: ferma per un attacco, o senza carburante
 
-    bool vuoto() const { return sortite == 0 && perdite.empty(); }
+    bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty(); }
     bool perso(Genere g, const std::string& chiave) const;
     int macchina_pronta() const;   // la prima pronta, −1 se non ce n'è
     int macchine_rimaste() const;

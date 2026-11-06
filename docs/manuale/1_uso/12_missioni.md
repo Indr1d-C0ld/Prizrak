@@ -201,9 +201,22 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Che cosa ti può far male.** Ciò che è alto 25 m o più è un ostacolo: tralicci, antenne, campanili, ciminiere. Ci si sbatte contro, e il Relyef li vede. Le linee elettriche si possono seguire con gli occhi: i tralicci stanno sul tracciato, circa ogni 380 m.
 
-**Che cosa non fa.** Questi oggetti non si rompono e non fermano il laser né la bomba. Si rompono soltanto le strutture che compaiono nel catalogo della carta. Non ci sono ancora traffico né mezzi in giro fuori dalle colonne.
+**Che cosa non fa.** Questi oggetti non fermano il laser né la bomba: la bomba scoppia al suolo, anche se è passata da un tetto. Non ci sono ancora traffico né mezzi in giro fuori dalle colonne.
 
-**Massa e volume.** Ogni corpo del mondo, dai missili alle dighe, ha ormai massa e volume propri. Serviranno al modello di danno: per ora non cambiano niente in volo.
+**Il mondo si rompe** (*nodo 38, versione 0.38.0*). Ogni corpo ha massa e volume propri, e ogni bomba agisce su tutto ciò che ha attorno:
+
+| Corpo | Con una KAB-500L |
+|---|---|
+| Casa, chiesa | giù entro una decina di metri dal muro; inabitabile a una ventina; vetri e tegole fino a una cinquantina |
+| Capannone | la lamiera se ne va prima di tutto; viene giù entro una quindicina di metri |
+| Traliccio, antenna, ciminiera | cade intero, se lo scoppio è abbastanza vicino, e allora non ci sbatti più |
+| Grattacielo | perde un angolo: per buttarlo giù servono molte bombe |
+| Bunker, hangar rinforzato | il colpo vicino non basta |
+| Diga, cumulo di potassa, pista | non cambia niente |
+
+Una bomba vicina a un paese può fare più danno di quanto volevi. Il registro dice quanti corpi sono crollati, quanti sono civili e quanti sono siti protetti come chiese, ospedali e scuole; il voto per ora non ne tiene conto. Quel che è rotto resta rotto per tutta la guerra.
+
+Le strutture del catalogo sulla carta, i siti della difesa e le colonne seguono ancora le regole di §12.1.2. Il Relyef vede ancora un traliccio caduto: la prudenza non costa niente.
 
 ## 12.2 «Porta aperta»
 

@@ -736,8 +736,8 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
         const V3 destra = destra0 * std::cos(rl) - su0 * std::sin(rl), su = su0 * std::cos(rl) + destra0 * std::sin(rl);
         if (ist.relitto)   // il relitto: alto la metà e piegato su un fianco
             for (auto& v : loc) {
-                v.z *= 0.45;
-                v.z += 0.12 * v.y;
+                v.z *= ist.resta;
+                v.z += 0.12 * ist.resta / 0.45 * v.y;
             }
         for (std::size_t i = 0; i < nv; ++i) mondo[i] = centro + avanti * loc[i].x + destra * loc[i].y + su * loc[i].z;
 

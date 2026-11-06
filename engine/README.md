@@ -187,6 +187,17 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Il mondo si rompe (nodo 38, 0.38.0)
+
+Lo scoppio di una bomba ora agisce anche su abitati, oggetti e basi (`VoloProva::colpo_mondo`, `app/danni_mondo.*`, `data/danni/corpi.toml`, manuale §12.1.5). La bomba resta quella di prima: traiettoria, guida e punto d'impatto non sono stati toccati.
+
+- **Pressione:** Kingery-Bulmash nella forma di Swisdak (`sovrappressione_kpa`, dossier 16 §2.4), provata sulla tabella del dossier. Conta la carica della testata, 159 kg di TNT per la KAB-500L.
+- **Classe:** dal nome, dalla categoria, dalla densità (massa su volume), dalla massa e dalla forma del corpo: muratura, cemento armato, leggero, snello, rinforzato, massiccio, piatto, mezzi, aerei. Le soglie della muratura vengono dalle distanze di Jarrett (dossier 16 §2.6); le altre dal dossier 16 §2.6 e §5.1 o da stima.
+- **Volume:** il raggio della sfera con lo stesso volume dice quanta parte del corpo la bomba raggiunge. Una casa viene giù tutta, un grattacielo perde un angolo, una diga o un cumulo non si muovono. I colpi si sommano. Tralicci e antenne cadono interi.
+- **Massa:** dice quanto viene giù, e quanto a lungo brucia ciò che crolla.
+- **Conseguenze:** stati lieve, grave, crollato; polvere e fuochi per i dodici più pesanti di ogni colpo; quel che è crollato non si urta più, ma il Relyef lo vede ancora; il conto di civili e siti protetti nel registro; gli edifici restano rotti fra le sortite (`StatoTeatro::corpi`, sul nastro), perché in guerra non li ricostruisce nessuno.
+- **Non ancora:** la bomba attraversa i tetti e scoppia al suolo, e laser e torretta attraversano gli edifici: sono della guida, e il blocco sul carico resta. Niente schegge, incendi che si propagano, crolli progressivi, macerie che bloccano le strade, crateri. Danni civili e siti protetti non cambiano il voto: aspettano una scelta sulle regole d'ingaggio. Le colonne e i siti della difesa hanno ancora le loro tabelle di prima.
+
 ### Il mondo di tutto il teatro (nodo 37, 0.37.0)
 
 Tutti i 360 × 367 km sono popolati (`tools/mondo/genera.py`, `data/mondo/`, `grafica/popolamento.*`, manuale §12.1.5). Il motore disegna a blocchi, e le case delle città le genera quando servono con un seme per cella.
@@ -196,7 +207,7 @@ Tutti i 360 × 367 km sono popolati (`tools/mondo/genera.py`, `data/mondo/`, `gr
 - **Strade:** autostrade, statali e ferrovie filtrate al 1986 e secondarie di OSM come sono oggi, sul terreno.
 - **Ostacoli:** 46.000 circa, tutto ciò che è alto 25 m o più (`data/mondo/ostacoli.bin`), con una griglia in `Luoghi`. Ci si sbatte contro, e il Relyef li vede. L'impronta del pilota è rimasta `5ADB2C01DDD0865A`.
 - **Dettaglio:** quattro livelli scelti dai pixel che l'oggetto copre, con un tetto per fotogramma: modello pieno, le 36 facce più grandi, una scatola col tetto (o le 12 più grandi, se il modello non riempie il suo ingombro), macchiolina. Sopra una città costa 12–17 ms in più a fotogramma: a Fulda da circa 28 a 40 ms, a Francoforte da circa 23 a 40 ms, cockpit compreso, su 60 fotogrammi di un solo volo e con la macchina carica. Le facce di spalle dei modelli chiusi non si disegnano più (`Modello::chiuso`).
-- **Non ancora:** queste cose non si rompono e non bloccano il laser né le bombe; solo le strutture del catalogo si rompono. Niente traffico, niente mezzi in giro. Le case hanno 4–5 edifici per ettaro contro gli 8–20 veri, per il costo di disegno. Lato RDT stessi modelli di case: i dossier non hanno i tipi edilizi della RDT. I modelli dei ponti e dei viadotti hanno lunghezza fissa.
+- **Non ancora:** niente traffico, niente mezzi in giro; i danni sono arrivati col nodo 38. Le case hanno 4–5 edifici per ettaro contro gli 8–20 veri, per il costo di disegno. Lato RDT stessi modelli di case: i dossier non hanno i tipi edilizi della RDT. I modelli dei ponti e dei viadotti hanno lunghezza fissa.
 
 ### Ogni corpo ha massa e volume (nodo 37, 0.37.0)
 

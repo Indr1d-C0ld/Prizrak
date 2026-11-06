@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "grafica/modello.hpp"
@@ -27,7 +28,20 @@ public:
         std::vector<PuntinoMondo> puntini;
         std::vector<PezzoStrada> strade;
     };
-    void raccogli(const Camera& cam, double visibilita, double temperatura, Scena& s);
+    // Quel che è danneggiato in questo volo: per blocco e per corpo. 1 lieve, 2 grave, 3 crollato. Sta nel volo, non qui: il mondo è di tutti i voli
+    using Danni = std::unordered_map<std::uint32_t, std::unordered_map<std::uint32_t, std::uint8_t>>;
+    void raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, Scena& s);
+
+    // I corpi attorno a un punto, con un numero che li distingue e resta uguale da un volo all'altro
+    struct CorpoVicino {
+        std::uint32_t blocco = 0, indice = 0;
+        float x = 0, y = 0, z = 0;
+        const Modello* modello = nullptr;
+        const std::string* file = nullptr;   // il modello sotto data/modelli, senza .toml
+        float alto = 0, largo = 0;
+    };
+    void corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori);
+    bool corpo(std::uint32_t blocco, std::uint32_t indice, CorpoVicino& c);   // falso se non c'è
 
     // Per le prove e per chi disegna carte: quanto c'è
     std::size_t quanti_punti() const { return n_punti_; }

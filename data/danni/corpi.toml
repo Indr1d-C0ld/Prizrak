@@ -1,0 +1,105 @@
+# Come cede un corpo del mondo allo scoppio: la classe e le soglie di sovrappressione in kPa (tools/modelli/corpi.py dà massa e volume di ogni modello).
+# Le regole si leggono dall'alto: vale la prima che combacia. Campi facoltativi: nomi (parole nel nome del modello), categoria, densita_min e densita_max (kg/m³),
+# massa_min (kg), alto_max (m), snello (altezza / larghezza in pianta almeno 4).
+# Soglie: lieve = vetri e tegole in su; grave = inabitabile o fuori uso; crollo = la parte investita viene giù. Quanta parte: dal volume, in app/danni_mondo.cpp.
+# Muratura: dalle distanze di Jarrett (dossier 16 §2.6) con la carica da 159 kg e Kingery-Bulmash: Ca 56 m → 13 kPa, Cb 19 m → 80 kPa, B 11 m → 280 kPa. Capannoni, cemento armato,
+# antenne, mezzi: dossier 16 §2.6 e §5.1. Il resto è STIMA [B]. Si scarta il danno da schegge, incendio e colpo diretto con ritardo.
+
+[[classe]]
+nome = "piatto"          # piste, piazzali, strade: la bomba li buca, ma non crollano
+alto_max = 1.5
+lieve = 100000.0
+grave = 100000.0
+crollo = 100000.0
+
+[[classe]]
+nome = "massiccio"       # dighe, cumuli, cave, terrapieni: non si abbattono con una bomba
+nomi = ["Diga", "diga", "Cumulo", "cumulo", "Monte Kali", "Hattorf", "Cava", "Terrapieno", "terrapieno", "Discarica", "galleria", "Galleria", "Tumulo"]
+lieve = 100000.0
+grave = 100000.0
+crollo = 100000.0
+
+[[classe]]
+nome = "rinforzato"      # HAS e bunker: dossier 16 §5.2 e §5.3; l'arco regge il colpo vicino, il resto vuole perforazione, che qui non c'è
+nomi = ["HAS", "Bunker", "bunker", "Hochbunker", "Igloo", "AU-1", "Casamatta", "casamatta", "Ricovero", "rinforzat", "Sonderwaffen", "Erdbunker"]
+lieve = 200.0
+grave = 1500.0
+crollo = 4000.0
+
+[[classe]]
+nome = "aereo"           # dossier 16 §2.6
+categoria = "velivolo"
+lieve = 12.0
+grave = 40.0
+crollo = 80.0
+
+[[classe]]
+nome = "nave"
+categoria = "nave"
+lieve = 100.0
+grave = 400.0
+crollo = 1500.0
+
+[[classe]]
+nome = "corazzato"       # dossier 16 §2.6
+categoria = "veicolo"
+massa_min = 12000.0
+densita_min = 500.0
+lieve = 300.0
+grave = 700.0
+crollo = 1500.0
+
+[[classe]]
+nome = "mezzo"           # camion e auto: dossier 16 §2.6
+categoria = "veicolo"
+lieve = 50.0
+grave = 150.0
+crollo = 300.0
+
+[[classe]]
+nome = "cabina"          # shelter, radar, lanciatori: dossier 16 §2.6
+categoria = "radar"
+lieve = 25.0
+grave = 100.0
+crollo = 200.0
+
+[[classe]]
+nome = "cabina"
+categoria = "lanciatore"
+lieve = 25.0
+grave = 100.0
+crollo = 200.0
+
+[[classe]]
+nome = "cabina"
+categoria = "generatore"
+lieve = 25.0
+grave = 100.0
+crollo = 200.0
+
+[[classe]]
+nome = "snello"          # tralicci, antenne, torri e ciminiere: dossier 16 §5.1 e §5.4; cadono tutti interi
+snello = true
+lieve = 20.0
+grave = 50.0
+crollo = 90.0
+
+[[classe]]
+nome = "leggero"         # capannoni in lamiera, tettoie, tende, reti: dossier 16 §5.1
+densita_max = 140.0
+lieve = 15.0
+grave = 50.0
+crollo = 120.0
+
+[[classe]]
+nome = "cemento armato"  # torri d'uffici, grattacieli, condomini grandi: dossier 16 §5.1
+nomi = ["Silberturm", "Westend", "Deutsche Bank", "Eurotower", "Büro", "City-Haus", "Torre residenziale", "lastra", "Condominio", "Ospedale", "Terminal", "Stabilimento"]
+lieve = 30.0
+grave = 200.0
+crollo = 600.0
+
+[[classe]]
+nome = "muratura"        # case, paesi, chiese, scuole: Jarrett, dossier 16 §2.6
+lieve = 13.0
+grave = 80.0
+crollo = 280.0

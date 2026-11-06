@@ -28,3 +28,4 @@ Little endian: `MON1`; `u32` modelli, ognuno `u16` lunghezza e nome; `u32` celle
 - **Reparti noti solo per la città:** 40 voci di `militare.json`, non posate: la base finirebbe nell'abitato.
 - **Dove il catalogo ha già una pianta** resta quella, perché si rompe: 11 oggetti di `singoli.json` non sono posati (Point Alpha, Wasserkuppe, Brocken, Inselsberg, Borken).
 - **Philippsthal–Vacha** non era un valico nel 1986, secondo de.wikipedia e altre fonti: il dossier 08 §4.7 e la voce 434 vanno corretti. Qui sta come tratto di confine.
+- **I numeri dei corpi stanno nel gioco salvato:** blocco e posizione nell'elenco identificano un corpo fra una sortita e l'altra e sui nastri. Se si rigenera `mondo.bin`, o cambiano le ricette, quei numeri cambiano: i danni delle partite vecchie finirebbero su corpi diversi.

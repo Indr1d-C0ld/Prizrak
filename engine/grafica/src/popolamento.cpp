@@ -432,7 +432,46 @@ const std::vector<Popolamento::Cosa>& Popolamento::cose_del_blocco(int bc, int b
     return b->generate;
 }
 
-void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, Scena& s) {
+void Popolamento::corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori) {
+    fuori.clear();
+    if (blocchi_.empty()) return;
+    const double passo = LATO_BLOCCO * lato_;
+    const int c0 = static_cast<int>(std::floor((x - raggio - x0_) / passo)) - 1, c1 = static_cast<int>(std::floor((x + raggio - x0_) / passo)) + 1;
+    const int r0 = static_cast<int>(std::floor((y0_ - y - raggio) / passo)) - 1, r1 = static_cast<int>(std::floor((y0_ - y + raggio) / passo)) + 1;
+    for (int r = r0; r <= r1; ++r)
+        for (int c = c0; c <= c1; ++c) {
+            Blocco* b = blocco(c, r);
+            if (!b) continue;
+            prepara_punti(*b);
+            genera_celle(*b);
+            const auto n_blocco = static_cast<std::uint32_t>(r) * static_cast<std::uint32_t>(bc_) + static_cast<std::uint32_t>(c);
+            const auto guarda = [&](const std::vector<Cosa>& lista, std::uint32_t pari) {
+                for (std::size_t i = 0; i < lista.size(); ++i) {
+                    const Cosa& o = lista[i];
+                    const ModelloMondo& m = modelli_[o.modello];
+                    if (std::hypot(o.x - x, o.y - y) > raggio + m.largo) continue;
+                    fuori.push_back({n_blocco, static_cast<std::uint32_t>(i) * 2u + pari, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo});
+                }
+            };
+            guarda(b->punti, 0u);
+            guarda(b->generate, 1u);
+        }
+}
+
+bool Popolamento::corpo(std::uint32_t n_blocco, std::uint32_t indice, CorpoVicino& c) {
+    if (n_blocco >= blocchi_.size()) return false;
+    Blocco& b = blocchi_[n_blocco];
+    prepara_punti(b);
+    genera_celle(b);
+    const std::vector<Cosa>& lista = indice % 2u == 0u ? b.punti : b.generate;
+    if (indice / 2u >= lista.size()) return false;
+    const Cosa& o = lista[indice / 2u];
+    const ModelloMondo& m = modelli_[o.modello];
+    c = {n_blocco, indice, o.x, o.y, o.z, m.pieno.get(), &m.nome, m.altezza, m.largo};
+    return true;
+}
+
+void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, Scena& s) {
     s.modelli.clear();
     s.vicini.clear();
     s.puntini.clear();
@@ -466,8 +505,12 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
         }
     std::sort(vicini_.begin(), vicini_.end());
 
-    const auto metti = [&](const Cosa& o, double px_min_ombra) {
+    const std::unordered_map<std::uint32_t, std::uint8_t>* rotti = nullptr;
+    const auto metti = [&](const Cosa& o, std::uint32_t quale, double px_min_ombra) {
         const ModelloMondo& m = modelli_[o.modello];
+        std::uint8_t stato = 0;
+        if (rotti)
+            if (const auto it = rotti->find(quale); it != rotti->end()) stato = it->second;
         const V3 pos{o.x, o.y, o.z};
         const V3 q = cam.in_camera(pos);
         if (q.z < -m.raggio) return;
@@ -486,7 +529,7 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
             if (s.puntini.size() >= MAX_PUNTI || q.z < 1.0) return;
             PuntinoMondo p;
             p.x = pos.x, p.y = pos.y, p.z = pos.z;
-            p.alto = m.altezza;
+            p.alto = stato >= 3 ? m.altezza * 0.15f : stato == 2 ? m.altezza * 0.6f : m.altezza;
             p.largo = std::max(m.largo, 1.0f);
             p.colore = m.colore;
             p.fisso = m.fisso;
@@ -498,6 +541,10 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
         i.x = pos.x, i.y = pos.y, i.z = pos.z;
         i.prua = o.prua * 360.0 / 256.0;
         i.temperatura = temperatura;
+        if (stato >= 2) {
+            i.relitto = true;
+            i.resta = stato >= 3 ? 0.12f : 0.6f;
+        }
         if (scelto == m.pieno.get() && !m.pieno->parti.empty()) i.angoli.assign(m.pieno->parti.size(), 0.0);
         s.modelli.push_back(i);
         if (dist < OMBRA_M && s.vicini.size() < MAX_OMBRE && px >= px_min_ombra) {
@@ -510,11 +557,14 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
     for (const auto& [dd, indice] : vicini_) {
         Blocco& b = blocchi_[static_cast<std::size_t>(indice)];
         prepara_punti(b);
-        for (const Cosa& o : b.punti) metti(o, PX_BASSO);
+        rotti = nullptr;
+        if (danni)
+            if (const auto it = danni->find(static_cast<std::uint32_t>(indice)); it != danni->end()) rotti = &it->second;
+        for (std::size_t k = 0; k < b.punti.size(); ++k) metti(b.punti[k], static_cast<std::uint32_t>(k) * 2u, PX_BASSO);
         // la generazione si paga solo se la casa si vede
         if (!b.celle.empty() && dd < f * RAGGIO_CASA / PX_PUNTO) {
             genera_celle(b);
-            for (const Cosa& o : b.generate) metti(o, PX_BASSO);
+            for (std::size_t k = 0; k < b.generate.size(); ++k) metti(b.generate[k], static_cast<std::uint32_t>(k) * 2u + 1u, PX_BASSO);
         }
         for (const Pezzo& z : b.strade) {
             const double dist = std::hypot(0.5 * (z.ax + z.bx) - cp.x, 0.5 * (z.ay + z.by) - cp.y);

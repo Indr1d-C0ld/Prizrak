@@ -8,6 +8,7 @@
 // batteria con l'esito sul Prizrak, esplosioni, fumo e scie. Schianto col terreno; R per ripartire. Pagine degli MFD coi
 // tasti e ingrandimento delle zone (nodo 7, volo_mfd.cpp).
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -26,6 +27,7 @@
 #include "grafica/resa_terreno.hpp"
 #include "avionica.hpp"
 #include "colonne.hpp"
+#include "danni_mondo.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
 #include "meteo.hpp"
@@ -83,6 +85,15 @@ public:
     std::uint64_t impronta() const override;
     const Terreno& terreno() const { return terreno_; }
     const Luoghi& luoghi() const { return *luoghi_; }
+    // Lo scoppio sul mondo: abitati, oggetti, basi. W in kg di TNT. Quel che crolla si vede, non si urta più e resta fino alla fine della guerra
+    void colpo_mondo(double x, double y, double z, double W_kg);
+    struct ConteggioMondo {
+        int crollati = 0, gravi = 0, lievi = 0, civili = 0, protetti = 0;   // civili e protetti: crollati o gravi
+        double massa_kg = 0.0;   // quella venuta giù
+    };
+    const ConteggioMondo& conteggio_mondo() const { return conteggio_mondo_; }
+    const Popolamento::Danni& danni_mondo() const { return danni_mondo_; }
+    bool ostacolo_abbattuto(const Ostacolo* o) const { return std::find(abbattuti_.begin(), abbattuti_.end(), o) != abbattuti_.end(); }
     const Aereo& aereo() const { return aereo_; }
     bool schiantato() const { return schianto_; }
     const Torretta& torretta() const { return torretta_; }
@@ -680,6 +691,14 @@ private:
     std::shared_ptr<const Luoghi> luoghi_;
     std::shared_ptr<Popolamento> mondo_;       // abitati, oggetti e strade: solo da vedere
     Popolamento::Scena scena_mondo_;
+    Popolamento::Danni danni_mondo_;           // in questo volo; le parti investite si sommano colpo dopo colpo
+    std::map<std::uint64_t, double> parti_mondo_;
+    std::vector<const Ostacolo*> abbattuti_;   // quel che non si urta più
+    DanniCorpi danni_corpi_;
+    std::vector<Popolamento::CorpoVicino> vicini_mondo_;
+    int colpi_mondo_ = 0;
+    ConteggioMondo conteggio_mondo_;
+    void segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stato);
     void mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, double temperatura);
     void mondo_modelli(Tela& t, const Camera& cam, double temperatura);
     std::unique_ptr<ResaTerreno> resa_;

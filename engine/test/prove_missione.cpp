@@ -7,10 +7,13 @@
 #include <string>
 #include <vector>
 
+#include "danni_mondo.hpp"
 #include "doctest.h"
 #include "grafica/popolamento.hpp"
 #include "grafica/tela.hpp"
 #include "missione.hpp"
+#include "nucleo/armi.hpp"
+#include "volo_prova.hpp"
 #include "pilota_prova.hpp"
 #include "scena_missione.hpp"
 #include "scena_replay.hpp"
@@ -1311,6 +1314,89 @@ TEST_CASE("corpi: ogni modello ha massa e volume, per il modello di danno") {
             ++quanti;
         }
     CHECK(quanti == 1200);
+}
+
+TEST_CASE("scoppio: Kingery-Bulmash dà la tabella del dossier 16 §2.4") {
+    CHECK(sovrappressione_kpa(159.0, 10.0) == doctest::Approx(341.0).epsilon(0.03));
+    CHECK(sovrappressione_kpa(159.0, 30.0) == doctest::Approx(36.0).epsilon(0.03));
+    CHECK(sovrappressione_kpa(159.0, 50.0) == doctest::Approx(17.0).epsilon(0.03));
+    CHECK(sovrappressione_kpa(159.0, 100.0) == doctest::Approx(6.9).epsilon(0.03));
+    CHECK(sovrappressione_kpa(324.0, 20.0) == doctest::Approx(123.0).epsilon(0.03));
+    CHECK(sovrappressione_kpa(159.0, 1e6) == 0.0);
+}
+
+TEST_CASE("danni al mondo: massa, volume e classe decidono chi cede") {
+    const DanniCorpi d = DanniCorpi::carica(DATI + "/danni/corpi.toml");
+    const auto corpo = [&](const std::string& file) {
+        const Modello m = Modello::carica(DATI + "/modelli/" + file + ".toml");
+        float largo = 0.0f, alto = 0.0f;
+        for (std::size_t i = 0; i + 2 < m.vertici.size(); i += 3) largo = std::max({largo, std::abs(m.vertici[i]), std::abs(m.vertici[i + 1])}), alto = std::max(alto, m.vertici[i + 2]);
+        return CorpoFisico{m.nome, m.categoria, m.massa_kg, m.volume_m3, alto, largo};
+    };
+    const auto esito = [&](const CorpoFisico& c, double dist) {
+        const ClasseCorpo* k = d.classe(c);
+        REQUIRE(k != nullptr);
+        return DanniCorpi::esito(*k, c, 159.0, dist, 1.0).stato;
+    };
+    const CorpoFisico casa = corpo("unita/u544_casa_unifamiliare_195080");
+    CHECK(d.classe(casa)->nome == "muratura");
+    CHECK(esito(casa, 5.0) == StatoCorpo::crollato);   // le distanze di Jarrett: A e B entro 11 m, Cb a 19, Ca a 56 dal muro
+    CHECK(esito(casa, 22.0) == StatoCorpo::grave);
+    CHECK(esito(casa, 50.0) == StatoCorpo::lieve);
+    CHECK(esito(casa, 200.0) == StatoCorpo::integro);
+    const CorpoFisico torre = corpo("unita/u1030_eurotower");
+    CHECK(d.classe(torre)->nome == "cemento armato");
+    CHECK(esito(torre, 60.0) != StatoCorpo::crollato);   // una bomba non abbatte un grattacielo
+    const CorpoFisico potassa = corpo("unita/u569_monte_kali_heringen");
+    CHECK(esito(potassa, 0.0) == StatoCorpo::integro);
+    const CorpoFisico has = corpo("unita/u2015_has_di_1a_generazione_a_conchiglia");
+    CHECK(d.classe(has)->nome == "rinforzato");
+    CHECK(esito(has, 12.0) != StatoCorpo::crollato);   // il requisito NATO, un colpo vicino: dossier 16 §5.2
+    const CorpoFisico traliccio = corpo("unita/u552_traliccio_a_380_kv_con_conduttori");
+    CHECK(esito(traliccio, 300.0) == StatoCorpo::integro);
+}
+
+TEST_CASE("danni al mondo: lo scoppio resta nel volo, passa alla sortita dopo, e quel che cade non si urta") {
+    VoloProva v(DATI);
+    // una casa e un traliccio veri del teatro, attorno a Fulda
+    const auto mondo = Popolamento::carica(DATI, v.terreno());
+    double x = 0.0, y = 0.0;
+    v.terreno().metri(50.555, 9.68, x, y);
+    std::vector<Popolamento::CorpoVicino> vicini;
+    mondo->corpi_vicini(x, y, 8000.0, vicini);
+    const auto casa = std::find_if(vicini.begin(), vicini.end(), [](const auto& c) { return c.modello->nome.find("Casa unifamiliare") != std::string::npos; });
+    REQUIRE(casa != vicini.end());
+    v.colpo_mondo(casa->x, casa->y, casa->z, 159.0);
+    const auto q = v.conteggio_mondo();
+    CHECK(q.crollati >= 1);
+    CHECK(q.civili >= 1);
+    CHECK(q.massa_kg >= casa->modello->massa_kg);
+    CHECK(v.danni_mondo().at(casa->blocco).at(casa->indice) == 3);
+    // uguale a ogni volta
+    VoloProva w(DATI);
+    w.colpo_mondo(casa->x, casa->y, casa->z, 159.0);
+    CHECK(w.conteggio_mondo().crollati == q.crollati);
+    CHECK(w.conteggio_mondo().gravi == q.gravi);
+    CHECK(w.danni_mondo() == v.danni_mondo());
+    // resta alla sortita dopo, anche passando dal testo
+    StatoTeatro s;
+    s.corpi[static_cast<std::uint64_t>(casa->blocco) << 32 | casa->indice] = 3;
+    const StatoTeatro t = StatoTeatro::da_testo(s.in_testo());
+    CHECK(t.corpi == s.corpi);
+    CHECK_FALSE(t.vuoto());
+    VoloProva z(DATI);
+    z.imposta_stato(t);
+    CHECK(z.danni_mondo().at(casa->blocco).at(casa->indice) == 3);
+    // un ostacolo abbattuto non si urta più; quelli in piedi sì
+    const auto traliccio = std::find_if(vicini.begin(), vicini.end(), [](const auto& c) { return c.modello->nome.find("Traliccio a 380") != std::string::npos; });
+    if (traliccio != vicini.end()) {
+        const double cima = v.terreno().quota(traliccio->x, traliccio->y) + traliccio->alto * 0.5;
+        const Ostacolo* o = v.luoghi().urta(traliccio->x, traliccio->y, cima);
+        REQUIRE(o != nullptr);
+        CHECK_FALSE(v.ostacolo_abbattuto(o));
+        v.colpo_mondo(traliccio->x, traliccio->y, traliccio->z, 159.0);
+        CHECK(v.ostacolo_abbattuto(o));
+    }
 }
 
 TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {
