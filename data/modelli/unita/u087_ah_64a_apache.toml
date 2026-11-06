@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [18.5, 14.63, 4.681]
 
+[corpo]
+volume_m3 = 34.867
+massa_kg = 5165.0
+solidi = 21
+massa_max_kg = 10433.0
+nota = "a vuoto; massima al decollo; la pagina unisce A e D"
+fonte_massa = "Wikipedia en, «Boeing AH-64 Apache», Specifications (AH-64A/D): 11 387 lb, 23 000 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.576
+metallo = 1.101
+oliva = 32.776
+vetro = 0.414
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

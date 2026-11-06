@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [26.784, 21.29, 5.231]
 
+[corpo]
+volume_m3 = 67.061
+massa_kg = 7400.0
+solidi = 17
+massa_max_kg = 13000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dal Mi-8MT (7100 e 13 000 kg, Wikipedia en) con gli apparati di disturbo, circa 300 kg a giudizio"
+
+[corpo.volumi_m3]
+gomma = 0.806
+metallo = 1.428
+oliva = 64.143
+vetro = 0.684
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

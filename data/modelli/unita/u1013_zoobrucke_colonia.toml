@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [605.0, 33.0, 18.0]
 
+[corpo]
+volume_m3 = 115141.920
+massa_kg = 28785480.0
+solidi = 6
+densita_kg_m3 = 250.0
+nota = "travata d'acciaio, 0,6–1 t per m² di impalcato, con le pile"
+fonte_massa = "STIMA [B]: classe travacc: ponte a travata d'acciaio: il modello fa l'impalcato alto e pieno"
+
+[corpo.volumi_m3]
+calcestruzzo = 6676.560
+oliva_chiaro = 105581.850
+pista = 2883.510
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 oliva_chiaro = ["verde", 10]

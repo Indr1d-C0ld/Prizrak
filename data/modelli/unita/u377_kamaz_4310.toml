@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.66, 2.58, 2.9]
 
+[corpo]
+volume_m3 = 42.123
+massa_kg = 8700.0
+solidi = 16
+nota = "KamAZ-4310 a vuoto"
+fonte_massa = "STIMA [B]: classe dei 6×6 da 6 t, fra lo ZIL-131 (6700 kg) e l'Ural-375 (8400 kg), entrambi letti; la pagina en.wikipedia del KamAZ-4310 non dà la massa"
+
+[corpo.volumi_m3]
+gomma = 1.154
+metallo = 3.011
+oliva = 37.860
+vetro = 0.098
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

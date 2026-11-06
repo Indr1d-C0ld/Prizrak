@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.7, 2.25, 2.6]
 
+[corpo]
+volume_m3 = 9.586
+massa_kg = 4820.0
+solidi = 16
+nota = "Fortschritt ZT 300, tipo principale; la pagina non dice quale versione"
+fonte_massa = "https://en.wikipedia.org/wiki/Fortschritt_ZT_300 (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 2.387
+metallo = 1.666
+rosso = 4.474
+vetro = 1.059
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

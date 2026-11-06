@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.0, 1.74, 1.39]
 
+[corpo]
+volume_m3 = 5.831
+massa_kg = 930.0
+solidi = 10
+nota = "Opel Kadett E, centro dell'intervallo 850–1010 kg"
+fonte_massa = "https://en.wikipedia.org/wiki/Opel_Kadett_E (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 0.248
+metallo = 0.006
+rosso = 3.790
+vetro = 1.787
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

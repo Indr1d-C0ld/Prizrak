@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [5.038, 2.85, 2.88]
 
+[corpo]
+volume_m3 = 22.810
+massa_kg = 12493.0
+solidi = 10
+nota = "M163A1, peso di combattimento (la riga del M163 sulla stessa pagina è incoerente, 24 700 lb e 12 400 kg)"
+fonte_massa = "https://afvdatabase.com/usa/m163.html (letta) [A]"
+
+[corpo.volumi_m3]
+antenna = 0.024
+gomma = 5.579
+marrone = 4.700
+metallo = 0.104
+verde = 12.402
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [163.0, 19.3, 30.62]
 
+[corpo]
+volume_m3 = 37263.050
+massa_kg = 7570000.0
+solidi = 20
+nota = "tipo principale Udaloy, a pieno carico; 6930 standard; le altre cinque classi più leggere o non lette"
+fonte_massa = "https://en.wikipedia.org/wiki/Udaloy-class_destroyer [M]"
+
+[corpo.volumi_m3]
+antenna = 3.675
+metallo = 1.252
+scafo_grigio = 37258.123
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

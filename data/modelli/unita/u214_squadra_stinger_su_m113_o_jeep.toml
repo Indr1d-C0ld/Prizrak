@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.864, 2.686, 2.52]
 
+[corpo]
+volume_m3 = 19.915
+massa_kg = 11343.0
+solidi = 9
+nota = "M113A2, peso di combattimento; il tipo principale è la squadra su M113"
+fonte_massa = "https://afvdatabase.com/usa/m113.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 5.261
+marrone = 12.209
+metallo = 0.007
+nero = 2.438
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

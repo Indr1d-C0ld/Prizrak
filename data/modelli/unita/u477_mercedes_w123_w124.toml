@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.73, 1.87, 1.435]
 
+[corpo]
+volume_m3 = 7.635
+massa_kg = 1395.0
+solidi = 10
+nota = "Mercedes W123 240 D, a vuoto; la W124 è di poco più pesante, non letta"
+fonte_massa = "https://en.wikipedia.org/wiki/Mercedes-Benz_W123 (letta) [A]"
+
+[corpo.volumi_m3]
+crema = 5.015
+gomma = 0.261
+metallo = 0.006
+vetro = 2.352
+
 [materiali]
 crema = ["crema", 12]
 gomma = ["grigio scuro", 2]

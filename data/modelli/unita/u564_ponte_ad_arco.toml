@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [60.0, 9.0, 13.8]
 
+[corpo]
+volume_m3 = 3021.076
+massa_kg = 6042152.1
+solidi = 2
+densita_kg_m3 = 2000.0
+nota = "muratura e riempimento, pieno"
+fonte_massa = "STIMA [B]: classe pontearco: ponte ad arco di muratura"
+
+[corpo.volumi_m3]
+mattone = 2901.076
+pista = 120.000
+
 [materiali]
 mattone = ["sabbia", 6]
 pista = ["grigio scuro", 9]

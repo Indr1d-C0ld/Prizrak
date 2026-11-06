@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [9.48, 3.1, 2.26]
 
+[corpo]
+volume_m3 = 26.969
+massa_kg = 36000.0
+solidi = 6
+nota = "AMX-30B2 in ordine di combattimento"
+fonte_massa = "dossier 12 §2.3 [A]"
+
+[corpo.volumi_m3]
+gomma = 6.946
+metallo = 0.049
+oliva = 19.975
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

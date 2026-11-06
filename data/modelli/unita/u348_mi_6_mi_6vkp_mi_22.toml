@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [44.208, 35.0, 9.881]
 
+[corpo]
+volume_m3 = 264.312
+massa_kg = 27240.0
+solidi = 19
+massa_max_kg = 44000.0
+nota = "a vuoto; massima al decollo; massima letta su Wikipedia en e ru"
+fonte_massa = "STIMA [B]: massima 44 000 kg letta; nessuna delle pagine lette dà il vuoto: 27 240 kg a memoria, non riverificati"
+
+[corpo.volumi_m3]
+gomma = 1.279
+metallo = 6.211
+oliva = 253.825
+vetro = 2.998
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

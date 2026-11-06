@@ -193,6 +193,18 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Che cosa il tempo non fa ancora:** i fronti non hanno una geografia, lo stato vale per tutto il teatro; un cambio di regime avviene di colpo; il vento non sposta l'aereo né le bombe; il ghiaccio; le scie di condensazione; la pioggia sui radar; la foschia che indebolisce il laser; i temporali come celle. Solo ottobre è tarato. Il vento sulle bombe aspetta il lavoro sul carico.
 
+## 12.1.5 Il mondo là fuori
+
+*Nodo 37, versione 0.37.0.* Tutto il teatro ha città, paesi, fattorie, strade, ferrovie, elettrodotti, fabbriche, basi e il confine interno. Serve a orientarsi: un paese, una chiesa o una linea di tralicci si riconoscono dall'alto e sulla torretta.
+
+**Quanto è vero.** Le posizioni di strade, chiese, castelli, stazioni e di molti oggetti con nome sono reali, ma vengono da carte di oggi, ripulite del più recente dove si sa. Gli abitati seguono la copertura del suolo del 1990 e la direzione delle strade, ma le singole case sono generate: la tua casa non è lì. Le basi hanno una disposizione tipica, non la pianta vera.
+
+**Che cosa ti può far male.** Ciò che è alto 25 m o più è un ostacolo: tralicci, antenne, campanili, ciminiere. Ci si sbatte contro, e il Relyef li vede. Le linee elettriche si possono seguire con gli occhi: i tralicci stanno sul tracciato, circa ogni 380 m.
+
+**Che cosa non fa.** Questi oggetti non si rompono e non fermano il laser né la bomba. Si rompono soltanto le strutture che compaiono nel catalogo della carta. Non ci sono ancora traffico né mezzi in giro fuori dalle colonne.
+
+**Massa e volume.** Ogni corpo del mondo, dai missili alle dighe, ha ormai massa e volume propri. Serviranno al modello di danno: per ora non cambiano niente in volo.
+
 ## 12.2 «Porta aperta»
 
 *Prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il

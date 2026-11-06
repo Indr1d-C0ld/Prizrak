@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [120.0, 112.2, 21.0]
 
+[corpo]
+volume_m3 = 15037.056
+massa_kg = 2706670.0
+solidi = 6
+densita_kg_m3 = 180.0
+nota = "c.a. e grandi sale vuote"
+fonte_massa = "STIMA [B]: classe terminal: aerostazione: solai pesanti ma sale alte"
+
+[corpo.volumi_m3]
+calcestruzzo = 1179.008
+crema = 10759.048
+pista = 2952.000
+vetro = 147.000
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 crema = ["crema", 12]

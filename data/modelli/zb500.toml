@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [2.504, 0.5, 0.523]
 
+[corpo]
+volume_m3 = 0.337
+massa_kg = 275.0
+solidi = 3
+nota = "piena"
+fonte_massa = "dossier 21 §5.4: ZB-500Sh 275 kg, 220 di miscela [M]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+cassetta = 0.337
+
 [materiali]
 attacco = ["grigio scuro", 2]
 cassetta = ["grigio chiaro", 7]

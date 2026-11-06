@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [100.0, 2.6, 1.293]
 
+[corpo]
+volume_m3 = 180.560
+massa_kg = 90000.0
+solidi = 10
+nota = "tratto da 100 m pieno di miscela; vuoto circa 33 t"
+fonte_massa = "STIMA [B]: nessuna fonte. Calcolo per metro, tubo da 0,8 m con parete da 10 mm: acciaio 197 kg + miscela a 1,2 t/m³ 573 kg + galleggianti 135 kg = 905 kg/m; parete, densità e galleggianti ipotizzati"
+
+[corpo.volumi_m3]
+giallo = 32.438
+scafo_nero = 148.122
+
 [materiali]
 giallo = ["fisso", 209]
 scafo_nero = ["grigio scuro", 3]

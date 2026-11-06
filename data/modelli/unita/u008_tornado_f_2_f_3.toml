@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [18.68, 11.26, 5.079]
 
+[corpo]
+volume_m3 = 44.241
+massa_kg = 14500.0
+solidi = 11
+massa_max_kg = 27986.0
+nota = "a vuoto; massima al decollo; F.3"
+fonte_massa = "Wikipedia en, «Panavia Tornado ADV», Specifications (Tornado F3) [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 43.445
+metallo = 0.088
+vetro = 0.708
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

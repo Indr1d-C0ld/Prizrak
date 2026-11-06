@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [84.0, 10.1, 21.02]
 
+[corpo]
+volume_m3 = 5604.159
+massa_kg = 1135000.0
+solidi = 14
+nota = "dislocamento a pieno carico; 900 tons l'altra cifra"
+fonte_massa = "https://en.wikipedia.org/wiki/Bayandor-class_corvette [M]"
+
+[corpo.volumi_m3]
+antenna = 2.028
+metallo = 0.845
+scafo_grigio = 5601.286
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

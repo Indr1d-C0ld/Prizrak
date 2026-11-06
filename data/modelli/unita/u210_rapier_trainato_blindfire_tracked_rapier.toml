@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [4.042, 1.76, 2.142]
 
+[corpo]
+volume_m3 = 2.496
+massa_kg = 1227.0
+solidi = 16
+nota = "tipo principale: il lanciatore trainato"
+fonte_massa = "https://www.armyrecognition.com/military-products/army/air-defense-systems/air-defense-vehicles/rapier-missile-united-kngdom-uk (letta) [A]"
+
+[corpo.volumi_m3]
+antenna = 0.038
+gomma = 0.204
+metallo = 0.153
+missile = 0.094
+verde = 2.006
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

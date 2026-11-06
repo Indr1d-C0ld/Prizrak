@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [19.5, 3.09, 4.29]
 
+[corpo]
+volume_m3 = 212.086
+massa_kg = 114000.0
+solidi = 9
+nota = "E 103 di serie"
+fonte_massa = "https://en.wikipedia.org/wiki/DB_Class_103 (letta) [A]"
+
+[corpo.volumi_m3]
+blu = 203.843
+gomma = 8.095
+metallo = 0.148
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

@@ -10,6 +10,16 @@ fonti = [
 ]
 dimensioni_m = [55.9, 5.82, 8.563]
 
+[corpo]
+volume_m3 = 1292.238
+massa_kg = 1180000.0
+solidi = 2
+nota = "tipo principale Atılay (Type 209/1200); 1180/1285 t, la pagina non etichetta le cifre: la prima presa come superficie; le fonti sulla superficie discordano (estratti: 990 e 1100 t); Guppy e Tang non letti"
+fonte_massa = "https://navypedia.org/ships/turkey/tu_ss_atilay.htm [B]"
+
+[corpo.volumi_m3]
+scafo_nero = 1292.238
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

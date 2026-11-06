@@ -8,6 +8,17 @@ fonti = [
 ]
 dimensioni_m = [6.72, 3.15, 2.35]
 
+[corpo]
+volume_m3 = 26.957
+massa_kg = 14300.0
+solidi = 5
+fonte_massa = "https://en.wikipedia.org/wiki/BMP-2 (letta): 14,3 t [M]"
+
+[corpo.volumi_m3]
+gomma = 5.443
+metallo = 0.010
+oliva = 21.503
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

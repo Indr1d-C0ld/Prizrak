@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.72, 3.2, 3.06]
 
+[corpo]
+volume_m3 = 14.948
+massa_kg = 14288.0
+solidi = 15
+nota = "D6D con lama 6S e ROPS, peso operativo"
+fonte_massa = "https://tractordata.com/industrial-tractors/000/5/6/563-caterpillar-d6d-dimensions.html (letta) [A]"
+
+[corpo.volumi_m3]
+giallo = 5.136
+gomma = 2.986
+metallo = 3.227
+vetro = 3.599
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

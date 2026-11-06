@@ -33,6 +33,8 @@ struct Modello {
     std::vector<Materiale> materiali;
     std::vector<Parte> parti;
     float raggio = 0.0f;                    // raggio della sfera che lo contiene (per lo scarto)
+    double massa_kg = 0.0, volume_m3 = 0.0; // il corpo: dal blocco [corpo] del file, per il modello di danno (tools/modelli/corpi.py)
+    bool chiuso = false;                    // superficie chiusa e orientata (tools/modelli/verifica.py): le facce di spalle non si disegnano
 
     static Modello carica(const std::string& percorso);   // lancia std::runtime_error
     int parte(std::string_view chi) const;                // −1 se manca

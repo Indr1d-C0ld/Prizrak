@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [22.4, 14.47, 4.135]
 
+[corpo]
+volume_m3 = 78.281
+massa_kg = 21410.0
+solidi = 11
+massa_max_kg = 45359.0
+nota = "a vuoto; massima al decollo; F-111F, rappresentato dal modello; l'E è simile"
+fonte_massa = "Wikipedia en, «General Dynamics F-111 Aardvark», Specifications (F-111F): 47 200 lb, 100 000 lb [M]"
+
+[corpo.volumi_m3]
+marrone = 10.818
+metallo = 0.157
+verde = 66.004
+vetro = 1.302
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

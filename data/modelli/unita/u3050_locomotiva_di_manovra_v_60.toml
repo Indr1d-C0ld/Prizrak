@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [10.45, 3.16, 4.492]
 
+[corpo]
+volume_m3 = 64.514
+massa_kg = 48300.0
+solidi = 24
+nota = "V 60: 48,3–49,5 t di servizio, la versione pesante 53 t"
+fonte_massa = "https://en.wikipedia.org/wiki/DB_Class_V_60 (letta) [A]"
+
+[corpo.volumi_m3]
+metallo = 1.143
+rosso = 39.908
+scafo_nero = 8.700
+vetro = 14.763
+
 [materiali]
 metallo = ["grigio scuro", 9]
 rosso = ["fisso", 46]

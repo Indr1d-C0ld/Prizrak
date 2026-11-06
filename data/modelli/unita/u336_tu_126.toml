@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [55.2, 51.2, 16.3]
 
+[corpo]
+volume_m3 = 608.824
+massa_kg = 103000.0
+solidi = 24
+massa_max_kg = 171000.0
+nota = "a vuoto; massima: 171 000 kg, che le due pagine danno come peso lordo e di decollo"
+fonte_massa = "Wikipedia en, «Tupolev Tu-126», Specifications (Tu-126); Wikipedia ru, «Ту-126», caratteristiche [M]"
+
+[corpo.volumi_m3]
+bianco = 116.233
+gomma = 0.358
+grigio_chiaro = 444.608
+metallo = 47.626
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

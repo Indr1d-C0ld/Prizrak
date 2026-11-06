@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [54.0, 28.0, 32.5]
 
+[corpo]
+volume_m3 = 3901.163
+massa_kg = 10338081.0
+solidi = 11
+densita_kg_m3 = 2650.0
+nota = "massiccio pieno: l'opera scavata è dentro, il modello non è cavo"
+fonte_massa = "STIMA [B]: classe roccia: massiccio di roccia: granito o calcare"
+
+[corpo.volumi_m3]
+acciaio = 229.500
+antenna = 8.100
+calcestruzzo = 198.400
+grigio_chiaro = 27.040
+metallo = 30.123
+roccia = 3408.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

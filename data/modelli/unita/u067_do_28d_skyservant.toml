@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [11.41, 15.55, 3.339]
 
+[corpo]
+volume_m3 = 18.495
+massa_kg = 2304.0
+solidi = 14
+massa_max_kg = 4015.0
+nota = "a vuoto; massima al decollo; Do 28D-2"
+fonte_massa = "Wikipedia en, «Dornier Do 28», Specifications (Do 28D-2 Skyservant) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.023
+metallo = 0.728
+oliva = 17.744
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

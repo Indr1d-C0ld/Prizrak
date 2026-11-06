@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [11.82, 4.0, 3.53]
 
+[corpo]
+volume_m3 = 99.319
+massa_kg = 45000.0
+solidi = 6
+nota = "col ponte, circa"
+fonte_massa = "dossier 12 §4.4 [A]"
+
+[corpo.volumi_m3]
+gomma = 9.469
+verde = 89.849
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

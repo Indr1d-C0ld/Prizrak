@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [169.9, 21.8, 38.63]
 
+[corpo]
+volume_m3 = 55283.947
+massa_kg = 22200000.0
+solidi = 9
+nota = "tipo principale Leninsky Komsomol (capoclasse), dalla tabella delle caratteristiche; 16 185 DWT; l'infobox scrive 2225, evidente refuso"
+fonte_massa = "https://en.wikipedia.org/wiki/Leninsky_Komsomol-class_cargo_ship [M]"
+
+[corpo.volumi_m3]
+bianco = 9445.630
+metallo = 2836.213
+nero = 23.144
+scafo_nero = 42978.959
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

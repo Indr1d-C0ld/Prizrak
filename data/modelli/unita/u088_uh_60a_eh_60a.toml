@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [20.842, 16.36, 5.151]
 
+[corpo]
+volume_m3 = 46.042
+massa_kg = 4820.0
+solidi = 15
+massa_max_kg = 9185.0
+nota = "a vuoto; massima al decollo; UH-60A"
+fonte_massa = "STIMA [B]: dall'UH-60L (5224 e 9980 kg, Wikipedia de, Sikorsky UH-60); l'A ha motori meno potenti e massima minore; valori a memoria, non riverificati"
+
+[corpo.volumi_m3]
+gomma = 0.637
+metallo = 1.186
+oliva = 43.656
+vetro = 0.563
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

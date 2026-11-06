@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [18.03, 2.52, 3.772]
 
+[corpo]
+volume_m3 = 43.692
+massa_kg = 38000.0
+solidi = 58
+nota = "col carico di tronchi che il modello disegna"
+fonte_massa = "STIMA [B]: massa totale di legge degli autotreni tedeschi dell'epoca, 38 t (dato ricordato, non letto); a vuoto circa 16 t"
+
+[corpo.volumi_m3]
+bianco = 7.206
+giallo = 0.109
+gomma = 2.545
+legno = 19.121
+metallo = 9.539
+vetro = 5.171
+
 [materiali]
 bianco = ["crema", 15]
 giallo = ["fisso", 209]

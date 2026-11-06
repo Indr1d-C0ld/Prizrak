@@ -12,6 +12,24 @@ fonti = [
 ]
 dimensioni_m = [21.65, 14.0, 3.953]
 
+[corpo]
+volume_m3 = 105.071
+massa_kg = 15300.0
+solidi = 25
+massa_max_kg = 32000.0
+nota = "a vuoto; massimo al decollo con piloni esterni in massa_max_kg"
+fonte_massa = "data/aerei/prizrak/aereo.toml [masse] vuoto_kg; dossier 09 §5.1 (massimo: §5.2) [B]"
+
+[corpo.volumi_m3]
+pelle = 81.071
+porta = 0.640
+stella = 0.034
+torretta = 0.078
+ugello = 2.074
+vano = 0.004
+ventre = 20.480
+vetro = 0.691
+
 [materiali]
 finestra = ["grigio-blu", 1]
 pelle = ["grigio scuro", 14]

@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [201.6, 88.4, 154.132]
 
+[corpo]
+volume_m3 = 414290.412
+massa_kg = 198750000.0
+solidi = 16
+nota = "tipo principale Thialf (DB-102), dislocamento massimo a 31,6 m di pescaggio; in trasferimento, a circa 12 m, molto meno; gru minori molto più leggere"
+fonte_massa = "https://en.wikipedia.org/wiki/SSCV_Thialf [M]"
+
+[corpo.volumi_m3]
+bianco = 13685.734
+blu = 330269.682
+metallo = 4070.400
+scafo_rosso = 1667.520
+scafo_scuro = 64597.075
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

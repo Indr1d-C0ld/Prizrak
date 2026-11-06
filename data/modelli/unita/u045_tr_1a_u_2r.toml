@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [19.2, 31.39, 4.214]
 
+[corpo]
+volume_m3 = 45.400
+massa_kg = 7257.0
+solidi = 8
+massa_max_kg = 18144.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse dell'U-2S (Wikipedia en, Lockheed U-2): stessa cellula del TR-1A e dell'U-2R, motore diverso"
+
+[corpo.volumi_m3]
+metallo = 0.042
+scafo_nero = 44.685
+vetro = 0.674
+
 [materiali]
 metallo = ["grigio scuro", 9]
 scafo_nero = ["grigio scuro", 3]

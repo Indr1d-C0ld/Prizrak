@@ -10,6 +10,16 @@ fonti = [
 ]
 dimensioni_m = [44.3, 4.24, 6.917]
 
+[corpo]
+volume_m3 = 547.983
+massa_kg = 430000.0
+solidi = 2
+nota = "tipo principale Narhvalen; 430/480 t, la pagina non etichetta le due cifre: presa la prima come superficie; Delfinen non letta"
+fonte_massa = "https://navypedia.org/ships/denmark/dk_ss_narhvalen.htm [M]"
+
+[corpo.volumi_m3]
+scafo_nero = 547.983
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [57.5, 9.9, 20.02]
 
+[corpo]
+volume_m3 = 4342.473
+massa_kg = 1000000.0
+solidi = 12
+nota = "peschereccio-spia generico da 57,5 m, come il modello; la Moma vera, 73 m, è più pesante (estratti di ricerca: circa 1540 t a pieno carico)"
+fonte_massa = "STIMA [B]: il dossier 19 §17.1 dà solo 40-75 m e il modello è al centro dell'intervallo, non è una Moma. Calcolo: 57,5 x 9,9 x 3,5 m x Cb 0,50 x 1,025 = 1021 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 11.835
+metallo = 0.588
+scafo_grigio = 1306.087
+scafo_scuro = 3023.963
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

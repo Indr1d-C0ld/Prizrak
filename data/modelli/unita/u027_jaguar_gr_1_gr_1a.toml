@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [16.83, 8.69, 3.926]
 
+[corpo]
+volume_m3 = 32.553
+massa_kg = 7000.0
+solidi = 11
+massa_max_kg = 15700.0
+nota = "a vuoto; massima al decollo; a vuoto tipico, secondo la pagina; Jaguar S (GR.1)"
+fonte_massa = "Wikipedia en, «SEPECAT Jaguar», Specifications (Jaguar A / S) [M]"
+
+[corpo.volumi_m3]
+marrone = 0.412
+metallo = 0.070
+nero = 2.973
+verde = 28.544
+vetro = 0.554
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

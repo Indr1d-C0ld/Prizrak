@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [95.0, 11.6, 27.02]
 
+[corpo]
+volume_m3 = 9598.217
+massa_kg = 1950000.0
+solidi = 13
+nota = "dislocamento circa, condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 12 §6.5 [B]"
+
+[corpo.volumi_m3]
+antenna = 2.700
+metallo = 0.241
+scafo_grigio = 9595.276
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

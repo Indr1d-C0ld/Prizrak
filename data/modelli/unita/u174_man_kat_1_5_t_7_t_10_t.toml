@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [9.01, 2.58, 2.9]
 
+[corpo]
+volume_m3 = 49.594
+massa_kg = 11300.0
+solidi = 16
+nota = "LKW 7 t mil gl 6×6 a vuoto, senza argano (con argano 11 700 kg); il modello vale anche per le versioni da 5 t e 10 t"
+fonte_massa = "https://www.armedconflicts.com/topic/view/38650 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 1.154
+marrone = 10.471
+metallo = 3.541
+telone = 34.330
+vetro = 0.098
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

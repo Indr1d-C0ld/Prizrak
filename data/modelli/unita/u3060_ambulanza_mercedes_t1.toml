@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [5.41, 2.02, 2.833]
 
+[corpo]
+volume_m3 = 29.428
+massa_kg = 3000.0
+solidi = 17
+nota = "furgone Mercedes T1 a tetto alto attrezzato da ambulanza"
+fonte_massa = "STIMA [B]: serie con massa totale da 2,55 a 4,6 t secondo la versione (https://en.wikipedia.org/wiki/Mercedes-Benz_T1, letta): 3 t per l'ambulanza"
+
+[corpo.volumi_m3]
+bianco = 21.014
+blu = 0.008
+gomma = 0.323
+metallo = 0.009
+rosso = 2.697
+vetro = 5.377
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

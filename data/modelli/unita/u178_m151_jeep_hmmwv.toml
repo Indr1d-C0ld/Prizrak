@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [3.37, 1.71, 1.8]
 
+[corpo]
+volume_m3 = 6.721
+massa_kg = 1089.0
+solidi = 10
+nota = "M151: 2400 lb; il HMMWV è 2359–2676 kg a vuoto su https://en.wikipedia.org/wiki/Humvee (letta)"
+fonte_massa = "https://en.wikipedia.org/wiki/M151_¼-ton_4×4_utility_truck (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.410
+metallo = 0.009
+nero = 4.649
+oliva = 1.652
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

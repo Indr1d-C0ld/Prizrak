@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [261.154, 226.568, 218.6]
 
+[corpo]
+volume_m3 = 900.678
+massa_kg = 245000.0
+solidi = 21
+nota = "fusto e stralli, senza fondazioni"
+fonte_massa = "dossier 19 §3.1: traliccio strallato in tubo d'acciaio, 245 t [A]"
+
+[corpo.volumi_m3]
+acciaio = 567.923
+calcestruzzo = 124.200
+metallo = 208.555
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 bianco = ["crema", 15]

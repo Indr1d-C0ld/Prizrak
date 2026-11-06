@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [22.03, 9.43, 3.764]
 
+[corpo]
+volume_m3 = 64.739
+massa_kg = 10760.0
+solidi = 11
+massa_max_kg = 17900.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Sukhoi Su-15», Specifications (Su-15TM) [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 63.483
+metallo = 0.244
+vetro = 1.012
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

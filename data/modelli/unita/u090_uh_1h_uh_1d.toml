@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [18.316, 14.63, 4.51]
 
+[corpo]
+volume_m3 = 26.032
+massa_kg = 2363.0
+solidi = 17
+massa_max_kg = 4309.0
+nota = "a vuoto; massima al decollo; UH-1H"
+fonte_massa = "Wikipedia en, «Bell UH-1 Iroquois», Specifications (UH-1H): 5210 lb, 9500 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.505
+metallo = 0.785
+oliva = 24.393
+vetro = 0.348
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [1.08, 1.118, 1.795]
 
+[corpo]
+volume_m3 = 0.103
+massa_kg = 57.0
+solidi = 5
+nota = "versione a treppiede: 125 lb; l'aggiornamento ne pesa 70"
+fonte_massa = "https://man.fas.org/dod-101/sys/land/an-pps-5.htm (letta) [B]"
+
+[corpo.volumi_m3]
+antenna = 0.051
+metallo = 0.016
+oliva = 0.036
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

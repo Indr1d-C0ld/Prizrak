@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [18.2, 14.69, 4.63]
 
+[corpo]
+volume_m3 = 30.051
+massa_kg = 2962.0
+solidi = 19
+massa_max_kg = 5080.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Bell 212», Specifications (Bell 212): 6529 lb, 11 200 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 28.244
+gomma = 0.507
+metallo = 0.898
+vetro = 0.402
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

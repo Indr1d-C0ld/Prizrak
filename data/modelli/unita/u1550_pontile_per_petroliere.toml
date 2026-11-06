@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [600.7, 87.392, 25.137]
 
+[corpo]
+volume_m3 = 56006.398
+massa_kg = 39204478.5
+solidi = 38
+densita_kg_m3 = 700.0
+nota = "impalcato su pali, modellato pieno"
+fonte_massa = "STIMA [B]: classe pontile: pontile su pali o isola di carico"
+
+[corpo.volumi_m3]
+acciaio = 480.630
+bianco = 1152.000
+calcestruzzo = 54338.842
+giallo = 34.926
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 bianco = ["crema", 15]

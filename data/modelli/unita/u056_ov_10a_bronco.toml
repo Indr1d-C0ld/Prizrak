@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.67, 12.19, 3.962]
 
+[corpo]
+volume_m3 = 16.523
+massa_kg = 3130.0
+solidi = 18
+massa_max_kg = 6552.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse dell'OV-10D (Wikipedia en: 6893 e 14 444 lb) per la cellula dell'OV-10A, con cui ha in comune l'impianto generale"
+
+[corpo.volumi_m3]
+gomma = 0.020
+metallo = 2.340
+oliva = 13.817
+vetro = 0.346
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

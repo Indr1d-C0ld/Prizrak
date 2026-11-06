@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [8.8, 3.2, 4.331]
 
+[corpo]
+volume_m3 = 52.267
+massa_kg = 28200.0
+solidi = 10
+nota = "2P24 con i missili: la pagina dà una sola massa, «del sistema», nella scheda tecnica"
+fonte_massa = "https://en.wikipedia.org/wiki/2K11_Krug (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 10.692
+missile = 7.669
+oliva = 33.906
+
 [materiali]
 gomma = ["grigio scuro", 2]
 missile = ["crema", 13]

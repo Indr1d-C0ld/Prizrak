@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [5.318, 1.85, 1.436]
 
+[corpo]
+volume_m3 = 1.244
+massa_kg = 3210.0
+solidi = 8
+nota = "D-30 in batteria; il 2A65 è 6800 kg su https://en.wikipedia.org/wiki/152_mm_howitzer_2A65_Msta-B (letta)"
+fonte_massa = "https://en.wikipedia.org/wiki/122_mm_howitzer_2A18_(D-30) (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.353
+metallo = 0.792
+nero = 0.099
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

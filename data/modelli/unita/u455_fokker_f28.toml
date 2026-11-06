@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [29.6, 25.07, 7.444]
 
+[corpo]
+volume_m3 = 199.060
+massa_kg = 17611.0
+solidi = 8
+massa_max_kg = 33110.0
+nota = "a vuoto; massima al decollo; F28-4000, per le misure"
+fonte_massa = "Wikipedia en, «Fokker F28 Fellowship», tabella, -4000 [M]"
+
+[corpo.volumi_m3]
+bianco = 189.840
+metallo = 9.220
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [6.9, 5.8, 8.08]
 
+[corpo]
+volume_m3 = 48.922
+massa_kg = 15000.0
+solidi = 16
+nota = "PRV-16 su camion con riflettore a lastra"
+fonte_massa = "STIMA [B]: KrAZ-255 11 950 kg (https://en.wikipedia.org/wiki/KrAZ-255, letta) più riflettore; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 13.386
+gomma = 1.949
+metallo = 5.194
+oliva = 28.353
+vetro = 0.040
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

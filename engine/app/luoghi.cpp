@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <limits>
 #include <numbers>
 #include <stdexcept>
@@ -16,6 +18,7 @@ namespace {
 constexpr double OSTACOLO_MIN_M = 25.0;   // ciò che è più basso sta sotto ogni quota di volo sensata, e l'urto non si calcola
 constexpr double TRATTO_M = 300.0;        // la lunghezza del modello della pista
 constexpr double G = std::numbers::pi / 180.0;
+constexpr double RIQUADRO_OSTACOLI_M = 1000.0;
 }  // namespace
 
 std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terreno& terreno) {
@@ -188,6 +191,27 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
                 d.rete_.push_back(std::move(l));
             }
     }
+    // Il resto del mondo (tools/mondo/genera.py): di quello si vede tutto, ma si urta solo ciò che è alto. Sta qui perché è simulazione, e deve valere anche senza disegnare
+    if (const std::string po = dati + "/mondo/ostacoli.bin"; std::filesystem::exists(po)) {
+        std::ifstream f(po, std::ios::binary);
+        char testa[4];
+        std::uint32_t n = 0;
+        f.read(testa, 4);
+        f.read(reinterpret_cast<char*>(&n), 4);
+        if (!f || std::memcmp(testa, "OST1", 4) != 0) throw std::runtime_error(po + ": formato sconosciuto");
+        std::vector<float> v(static_cast<std::size_t>(n) * 4);
+        f.read(reinterpret_cast<char*>(v.data()), static_cast<std::streamsize>(v.size() * sizeof(float)));
+        if (!f) throw std::runtime_error(po + ": file corto");
+        for (std::size_t i = 0; i < n; ++i) {
+            const double x = v[i * 4], y = v[i * 4 + 1];
+            d.ostacoli_.push_back({x, y, v[i * 4 + 2], terreno.quota(x, y) + v[i * 4 + 3]});
+        }
+    }
+    for (int i = 0; i < static_cast<int>(d.ostacoli_.size()); ++i) {
+        const Ostacolo& o = d.ostacoli_[static_cast<std::size_t>(i)];
+        for (int a = static_cast<int>(std::floor((o.x - o.raggio) / RIQUADRO_OSTACOLI_M)); a <= static_cast<int>(std::floor((o.x + o.raggio) / RIQUADRO_OSTACOLI_M)); ++a)
+            for (int b = static_cast<int>(std::floor((o.y - o.raggio) / RIQUADRO_OSTACOLI_M)); b <= static_cast<int>(std::floor((o.y + o.raggio) / RIQUADRO_OSTACOLI_M)); ++b) d.griglia_ostacoli_[{a, b}].push_back(i);
+    }
     return out;
 }
 
@@ -352,17 +376,29 @@ void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t color
 }
 
 const Ostacolo* Luoghi::urta(double x, double y, double z) const {
-    for (const auto& o : ostacoli_)
+    const auto it = griglia_ostacoli_.find({static_cast<int>(std::floor(x / RIQUADRO_OSTACOLI_M)), static_cast<int>(std::floor(y / RIQUADRO_OSTACOLI_M))});
+    if (it == griglia_ostacoli_.end()) return nullptr;
+    for (const int i : it->second) {
+        const Ostacolo& o = ostacoli_[static_cast<std::size_t>(i)];
         if (z < o.cima && std::abs(x - o.x) < o.raggio && std::abs(y - o.y) < o.raggio && std::hypot(x - o.x, y - o.y) < o.raggio) return &o;
+    }
     return nullptr;
 }
 
 double Luoghi::cima(double x, double y, double margine) const {
     double c = -std::numeric_limits<double>::infinity();
-    for (const auto& o : ostacoli_) {
-        const double m = o.raggio + margine;
-        if (std::abs(x - o.x) < m && std::abs(y - o.y) < m) c = std::max(c, o.cima);
-    }
+    const int x0 = static_cast<int>(std::floor((x - margine) / RIQUADRO_OSTACOLI_M)), x1 = static_cast<int>(std::floor((x + margine) / RIQUADRO_OSTACOLI_M));
+    const int y0 = static_cast<int>(std::floor((y - margine) / RIQUADRO_OSTACOLI_M)), y1 = static_cast<int>(std::floor((y + margine) / RIQUADRO_OSTACOLI_M));
+    for (int a = x0; a <= x1; ++a)
+        for (int b = y0; b <= y1; ++b) {
+            const auto it = griglia_ostacoli_.find({a, b});
+            if (it == griglia_ostacoli_.end()) continue;
+            for (const int i : it->second) {
+                const Ostacolo& o = ostacoli_[static_cast<std::size_t>(i)];
+                const double m = o.raggio + margine;
+                if (std::abs(x - o.x) < m && std::abs(y - o.y) < m) c = std::max(c, o.cima);
+            }
+        }
     return c;
 }
 

@@ -187,6 +187,25 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Il mondo di tutto il teatro (nodo 37, 0.37.0)
+
+Tutti i 360 × 367 km sono popolati (`tools/mondo/genera.py`, `data/mondo/`, `grafica/popolamento.*`, manuale §12.1.5). Il motore disegna a blocchi, e le case delle città le genera quando servono con un seme per cella.
+
+- **Celle abitate:** 1.179.100, dal suolo del terreno e dalle classi CORINE 1990, con la direzione della strada vicina. Le ricette per classe sono in `data/mondo/ricette.toml`.
+- **Oggetti:** circa 340.000 punti: case dei paesi fuori da CORINE, fattorie, chiese, castelli, ciminiere, stazioni e altro da OSM; 20.291 tralicci lungo le linee a 220 e 380 kV; 59.193 elementi del confine interno; le basi (`tools/mondo/militare.json`); 126 oggetti con nome e posizione (`tools/mondo/singoli.json`).
+- **Strade:** autostrade, statali e ferrovie filtrate al 1986 e secondarie di OSM come sono oggi, sul terreno.
+- **Ostacoli:** 46.000 circa, tutto ciò che è alto 25 m o più (`data/mondo/ostacoli.bin`), con una griglia in `Luoghi`. Ci si sbatte contro, e il Relyef li vede. L'impronta del pilota è rimasta `5ADB2C01DDD0865A`.
+- **Dettaglio:** quattro livelli scelti dai pixel che l'oggetto copre, con un tetto per fotogramma: modello pieno, le 36 facce più grandi, una scatola col tetto (o le 12 più grandi, se il modello non riempie il suo ingombro), macchiolina. Sopra una città costa 12–17 ms in più a fotogramma: a Fulda da circa 28 a 40 ms, a Francoforte da circa 23 a 40 ms, cockpit compreso, su 60 fotogrammi di un solo volo e con la macchina carica. Le facce di spalle dei modelli chiusi non si disegnano più (`Modello::chiuso`).
+- **Non ancora:** queste cose non si rompono e non bloccano il laser né le bombe; solo le strutture del catalogo si rompono. Niente traffico, niente mezzi in giro. Le case hanno 4–5 edifici per ettaro contro gli 8–20 veri, per il costo di disegno. Lato RDT stessi modelli di case: i dossier non hanno i tipi edilizi della RDT. I modelli dei ponti e dei viadotti hanno lunghezza fissa.
+
+### Ogni corpo ha massa e volume (nodo 37, 0.37.0)
+
+I 1200 modelli di `data/modelli` hanno il blocco `[corpo]` (`tools/modelli/corpi.py`, `tools/modelli/masse/`, `Modello::massa_kg` e `volume_m3`), per il modello di danno che verrà: per ora nessuna scena li usa, e la simulazione non cambia.
+
+- **Volume:** dalla geometria, somma dei solidi e divisione per materiale. Dove i solidi si compenetrano conta due volte; dove un pezzo è disegnato ad aste il volume è solo quello delle aste. Il materiale è quello del disegno, non sempre la sostanza: `crema` può essere un muro o un serbatoio.
+- **Massa:** 399 da una fonte, 801 stimate, e il blocco dice quale. Velivoli a vuoto con la massima al decollo a parte; navi al dislocamento, sottomarini in superficie; mezzi in ordine di marcia; edifici dalla densità apparente per classe costruttiva, tarata dove si poteva (Eurotower, Rheinturm, Heidelstein). Una prova controlla che nessun modello ne sia privo.
+- **Limiti:** un modello che rappresenta più tipi ha la massa del tipo principale. Serbatoi e silos sono a vuoto. Piattaforme, dighe e gallerie comprendono parti che il modello non mostra o il massiccio attorno. I 164 complessi sommano per materiale: valgono come ordine di grandezza.
+
 ### Strutture, edifici e mezzi da lavoro uno per uno (correzione 0.36.5)
 
 Il censimento riuniva più cose in una riga. Ora ci sono 496 voci in più, con un modello proprio: 240 strutture civili (139 in Europa centrale, 101 negli altri teatri), 114 militari NATO e Iran, 63 di URSS, RDT e Patto, 24 neutrali, 55 mezzi da lavoro civili e militari. In tutto 1151 voci, 1111 file in `data/modelli/unita`, 142.503 facce. Le voci composte restano e raffigurano il sito intero.

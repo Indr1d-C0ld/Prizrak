@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [19.0, 18.0, 1.8]
 
+[corpo]
+volume_m3 = 400.572
+massa_kg = 640915.2
+solidi = 2
+densita_kg_m3 = 1600.0
+nota = "terra piena"
+fonte_massa = "STIMA [B]: classe terra: terrapieno o fosso, terra compattata"
+
+[corpo.volumi_m3]
+calcestruzzo = 5.760
+terra = 394.812
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 terra = ["roccia", 6]

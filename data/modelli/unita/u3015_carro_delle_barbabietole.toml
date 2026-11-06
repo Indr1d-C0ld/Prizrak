@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [10.57, 2.44, 2.763]
 
+[corpo]
+volume_m3 = 29.280
+massa_kg = 17500.0
+solidi = 33
+nota = "somma col carico disegnato: trattore e rimorchio colmo di barbabietole"
+fonte_massa = "STIMA [B]: John Deere 3040, 4161 kg di spedizione (https://www.tractordata.com/farm-tractors/001/8/0/1806-john-deere-3040-dimensions.html, letta), rimorchio a due assi circa 3,5 t, barbabietole circa 10 t"
+
+[corpo.volumi_m3]
+gomma = 3.041
+legno = 0.672
+metallo = 3.313
+oliva_chiaro = 3.178
+terra = 17.139
+vetro = 1.937
+
 [materiali]
 gomma = ["grigio scuro", 2]
 legno = ["sabbia", 4]

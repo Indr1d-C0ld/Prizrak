@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [273.0, 52.7, 56.02]
 
+[corpo]
+volume_m3 = 103741.855
+massa_kg = 43500000.0
+solidi = 12
+nota = "tipo principale Kiev; centro dell'intervallo 42 000-45 000 t a pieno carico (il testo: 43 000-45 500); Moskva e Leningrad molto più leggere"
+fonte_massa = "https://en.wikipedia.org/wiki/Kiev-class_aircraft_carrier [M]"
+
+[corpo.volumi_m3]
+antenna = 44.640
+metallo = 5.105
+pista = 4119.559
+scafo_grigio = 99572.552
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

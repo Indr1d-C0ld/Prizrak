@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [1.978, 0.196, 0.185]
 
+[corpo]
+volume_m3 = 0.020
+massa_kg = 46.0
+solidi = 5
+nota = "senza munizioni né nastro"
+fonte_massa = "dossier 21 §1.1: 43,5–46 kg; preso il valore alto [M]"
+
+[corpo.volumi_m3]
+attacco = 0.005
+cannone = 0.015
+
 [materiali]
 attacco = ["grigio scuro", 2]
 cannone = ["grigio scuro", 4]

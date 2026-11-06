@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [22.67, 3.0, 4.0]
 
+[corpo]
+volume_m3 = 218.897
+massa_kg = 113000.0
+solidi = 3
+nota = "TCDD DE24000, tipo principale"
+fonte_massa = "https://en.wikipedia.org/wiki/TCDD_DE24000 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.862
+rosso = 211.035
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_scuro_aereo = ["grigio-blu", 6]

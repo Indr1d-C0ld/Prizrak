@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [7.51, 2.58, 3.2]
 
+[corpo]
+volume_m3 = 45.234
+massa_kg = 7000.0
+solidi = 12
+nota = "autocarro medio a due assi, a vuoto"
+fonte_massa = "STIMA [B]: ordine di grandezza di classe; nessuna scheda letta"
+
+[corpo.volumi_m3]
+gomma = 0.938
+metallo = 3.244
+rosso = 40.944
+vetro = 0.108
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [48.36, 44.55, 9.893]
 
+[corpo]
+volume_m3 = 533.128
+massa_kg = 65000.0
+solidi = 10
+massa_max_kg = 141500.0
+nota = "a vuoto; massima al decollo; K.2"
+fonte_massa = "STIMA [B]: dal VC10 Type 1101 (63 278 e 141 521 kg, Wikipedia en), da cui viene il K.2; circa 1700 kg in più per i serbatoi e l'impianto di rifornimento, a giudizio"
+
+[corpo.volumi_m3]
+grigio_chiaro = 497.836
+metallo = 35.292
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

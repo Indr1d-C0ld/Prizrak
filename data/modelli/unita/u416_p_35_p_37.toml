@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [7.998, 8.0, 10.504]
 
+[corpo]
+volume_m3 = 71.558
+massa_kg = 22000.0
+solidi = 17
+nota = "due riflettori su cabina a rimorchio"
+fonte_massa = "STIMA [B]: rimorchio pesante con due grandi antenne, ordine di grandezza; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 26.882
+gomma = 1.019
+metallo = 0.393
+oliva = 43.264
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

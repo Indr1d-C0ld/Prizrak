@@ -10,6 +10,23 @@ fonti = [
 ]
 dimensioni_m = [158.864, 84.38, 95.0]
 
+[corpo]
+volume_m3 = 126079.751
+massa_kg = 290000000.0
+solidi = 27
+nota = "a secco, anche la parte sommersa"
+fonte_massa = "STIMA [B]: Condeep come Statfjord"
+
+[corpo.volumi_m3]
+acciaio = 48340.875
+bianco = 18648.000
+blu = 9450.000
+calcestruzzo = 29014.907
+giallo = 9489.523
+metallo = 768.000
+oliva_chiaro = 513.365
+rosso = 9855.080
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 bianco = ["crema", 15]

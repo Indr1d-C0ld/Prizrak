@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [2.98, 1.568, 1.303]
 
+[corpo]
+volume_m3 = 2.628
+massa_kg = 1419.0
+solidi = 19
+nota = "MF 135 diesel, peso operativo"
+fonte_massa = "https://www.tractordata.com/farm-tractors/000/7/4/743-massey-ferguson-135-dimensions.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.926
+metallo = 0.698
+rosso = 1.004
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

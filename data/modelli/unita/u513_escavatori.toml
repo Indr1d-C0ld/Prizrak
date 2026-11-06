@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [10.2, 3.0, 3.171]
 
+[corpo]
+volume_m3 = 22.046
+massa_kg = 25000.0
+solidi = 9
+nota = "escavatore cingolato"
+fonte_massa = "STIMA [B]: dossier 19 §9.1 dà 15–40 t; il modello è stimato su un 25 t"
+
+[corpo.volumi_m3]
+giallo = 17.276
+gomma = 3.372
+metallo = 0.210
+vetro = 1.188
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

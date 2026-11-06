@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.15, 6.28, 2.767]
 
+[corpo]
+volume_m3 = 8.384
+massa_kg = 5100.0
+solidi = 37
+nota = "somma: trattore con voltafieno"
+fonte_massa = "STIMA [B]: John Deere 3040, 4161 kg di spedizione (https://www.tractordata.com/farm-tractors/001/8/0/1806-john-deere-3040-dimensions.html, letta) più voltafieno da circa 900 kg, ordine di grandezza"
+
+[corpo.volumi_m3]
+gomma = 2.217
+metallo = 1.052
+rosso = 3.178
+vetro = 1.937
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

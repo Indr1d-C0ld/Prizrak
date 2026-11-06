@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [7.54, 2.94, 2.65]
 
+[corpo]
+volume_m3 = 35.625
+massa_kg = 17500.0
+solidi = 11
+nota = "FV180 CET"
+fonte_massa = "https://en.wikipedia.org/wiki/FV180_Combat_Engineer_Tractor (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.604
+marrone = 18.173
+metallo = 6.271
+verde = 2.893
+vetro = 0.684
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

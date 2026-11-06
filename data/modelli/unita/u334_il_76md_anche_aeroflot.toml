@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [46.59, 50.5, 13.177]
 
+[corpo]
+volume_m3 = 747.406
+massa_kg = 89000.0
+solidi = 14
+massa_max_kg = 190000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dall'Il-76MD-90AE (92 500 e 210 000 kg, Wikipedia en), più recente; massima 190 t come l'Il-78 (Wikipedia ru); a vuoto ridotto a giudizio"
+
+[corpo.volumi_m3]
+grigio_chiaro = 704.619
+metallo = 42.788
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

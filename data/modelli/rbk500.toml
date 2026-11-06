@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [2.5, 0.45, 0.474]
 
+[corpo]
+volume_m3 = 0.329
+massa_kg = 504.0
+solidi = 7
+fonte_massa = "dossier 21 §5.6: AO-2,5RT(M) [M]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+cassetta = 0.329
+
 [materiali]
 attacco = ["grigio scuro", 2]
 cassetta = ["grigio chiaro", 7]

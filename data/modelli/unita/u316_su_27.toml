@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [21.94, 14.7, 4.939]
 
+[corpo]
+volume_m3 = 100.254
+massa_kg = 16300.0
+solidi = 13
+massa_max_kg = 30000.0
+nota = "a vuoto; massima al decollo; Su-27P; Wikipedia en dà per l'SK 16 380 e 33 000 kg"
+fonte_massa = "dossier 09 §7.4 [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 97.662
+metallo = 1.130
+vetro = 1.462
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [15.566, 12.8, 3.69]
 
+[corpo]
+volume_m3 = 27.781
+massa_kg = 3030.0
+solidi = 18
+massa_max_kg = 4763.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dal Super Lynx 100 (3277 e 5330 kg, Wikipedia en, Westland Lynx) verso i navali degli anni '80; riduzione a memoria, non riverificata"
+
+[corpo.volumi_m3]
+gomma = 0.442
+grigio_scuro_aereo = 24.977
+metallo = 1.972
+vetro = 0.390
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_scuro_aereo = ["grigio-blu", 6]

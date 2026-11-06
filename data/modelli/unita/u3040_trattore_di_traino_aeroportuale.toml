@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.37, 2.836, 2.263]
 
+[corpo]
+volume_m3 = 20.727
+massa_kg = 28000.0
+solidi = 16
+nota = "trattore di traino per aerei di linea, zavorrato"
+fonte_massa = "STIMA [B]: ordine di grandezza dei trattori con zavorra per aerei medi e grandi, che tirano per aderenza; nessuna scheda letta"
+
+[corpo.volumi_m3]
+giallo = 17.141
+gomma = 2.395
+metallo = 0.138
+vetro = 1.053
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

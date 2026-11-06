@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [11.13, 3.03, 3.743]
 
+[corpo]
+volume_m3 = 58.405
+massa_kg = 42000.0
+solidi = 14
+nota = "5P85 su MAZ-543 con quattro contenitori: il modello non disegna il radar 5N63"
+fonte_massa = "STIMA [B]: MAZ-543 con la rampa e quattro missili 5V55 da circa 1,5 t nei contenitori; nessuna massa letta"
+
+[corpo.volumi_m3]
+gomma = 4.838
+metallo = 12.492
+oliva = 41.002
+vetro = 0.073
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

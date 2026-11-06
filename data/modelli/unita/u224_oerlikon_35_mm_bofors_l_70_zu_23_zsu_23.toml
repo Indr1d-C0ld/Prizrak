@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [7.962, 2.3, 2.522]
 
+[corpo]
+volume_m3 = 5.231
+massa_kg = 6700.0
+solidi = 11
+nota = "Oerlikon GDF con le munizioni, tipo principale"
+fonte_massa = "https://en.wikipedia.org/wiki/Oerlikon_GDF (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.544
+metallo = 0.104
+oliva = 4.584
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

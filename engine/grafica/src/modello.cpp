@@ -62,6 +62,8 @@ Modello Modello::carica(const std::string& p) {
             }
             m.materiali.push_back(std::move(mat));
         }
+    m.massa_kg = t["corpo"]["massa_kg"].value_or(0.0);
+    m.volume_m3 = t["corpo"]["volume_m3"].value_or(0.0);
     const auto* g = t["geometria"].as_table();
     if (!g) errore(p, "manca [geometria]");
     const auto* vs = (*g)["vertici"].as_array();

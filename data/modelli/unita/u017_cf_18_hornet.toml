@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [17.07, 12.31, 3.682]
 
+[corpo]
+volume_m3 = 54.914
+massa_kg = 10455.0
+solidi = 12
+massa_max_kg = 23383.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «McDonnell Douglas CF-18 Hornet», Specifications (CF-18): 23 049 lb, 51 550 lb [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 53.964
+metallo = 0.107
+vetro = 0.843
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [7.06, 2.74, 3.433]
 
+[corpo]
+volume_m3 = 19.095
+massa_kg = 16000.0
+solidi = 19
+nota = "pala gommata tipo Caterpillar 950B"
+fonte_massa = "STIMA [B]: ordine di grandezza di una pala con quelle misure; nessuna scheda letta"
+
+[corpo.volumi_m3]
+argento = 0.022
+giallo = 10.891
+gomma = 3.805
+metallo = 2.218
+vetro = 2.159
+
 [materiali]
 argento = ["grigio chiaro", 14]
 giallo = ["fisso", 209]

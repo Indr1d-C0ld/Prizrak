@@ -12,6 +12,19 @@ fonti = [
 ]
 dimensioni_m = [5.25, 2.54, 3.45]
 
+[corpo]
+volume_m3 = 7.279
+massa_kg = 1500.0
+solidi = 31
+fonte_massa = "STIMA [B]: radar su rimorchio più piccolo del PAR; nessuna fonte trovata"
+
+[corpo.volumi_m3]
+antenna_retro = 0.776
+apertura = 0.014
+gomma = 0.299
+marrone = 5.837
+metallo = 0.353
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 antenna_retro = ["grigio chiaro", 5]

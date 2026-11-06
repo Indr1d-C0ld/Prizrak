@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [60.3, 14.0, 9.2]
 
+[corpo]
+volume_m3 = 827.994
+massa_kg = 400000.0
+solidi = 47
+nota = "trave di varo d'acciaio e cassero, lunga 60 m"
+fonte_massa = "STIMA [B]: trave reticolare lunga due campate da 30 m, ordine di grandezza; dossier 19 §9.1 senza masse"
+
+[corpo.volumi_m3]
+acciaio = 329.594
+calcestruzzo = 230.400
+giallo = 8.800
+legno = 259.200
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

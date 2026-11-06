@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.082, 2.2, 2.528]
 
+[corpo]
+volume_m3 = 3.330
+massa_kg = 1500.0
+solidi = 13
+nota = "lanciatore Tigercat trainato con tre missili"
+fonte_massa = "STIMA [B]: trainato da una tonnellata e tre missili leggeri (classe Seacat), ordine di grandezza; nessuna massa trovata"
+
+[corpo.volumi_m3]
+gomma = 0.344
+metallo = 0.060
+missile = 0.089
+oliva = 2.837
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

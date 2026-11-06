@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [150.0, 19.6, 30.02]
 
+[corpo]
+volume_m3 = 51783.525
+massa_kg = 11000000.0
+solidi = 10
+nota = "dislocamento, condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 19 §17.3 [M]"
+
+[corpo.volumi_m3]
+bianco = 51782.155
+metallo = 0.218
+rosso = 1.152
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

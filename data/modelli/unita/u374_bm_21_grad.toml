@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.36, 2.48, 3.0]
 
+[corpo]
+volume_m3 = 27.376
+massa_kg = 13710.0
+solidi = 19
+nota = "BM-21 Grad su Ural-375D"
+fonte_massa = "https://en.wikipedia.org/wiki/BM-21_Grad (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 1.311
+metallo = 12.381
+oliva = 13.584
+vetro = 0.100
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

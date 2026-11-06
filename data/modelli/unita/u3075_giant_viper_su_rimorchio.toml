@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [5.306, 2.36, 2.048]
 
+[corpo]
+volume_m3 = 7.550
+massa_kg = 3000.0
+solidi = 11
+nota = "rimorchio con razzi e tubo"
+fonte_massa = "STIMA [B]: ordine di grandezza; https://en.wikipedia.org/wiki/Giant_Viper senza masse del rimorchio"
+
+[corpo.volumi_m3]
+gomma = 0.391
+metallo = 0.621
+missile = 0.175
+oliva = 3.200
+telone = 3.164
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

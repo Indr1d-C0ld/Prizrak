@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [32.74, 16.94, 4.771]
 
+[corpo]
+volume_m3 = 216.952
+massa_kg = 30617.0
+solidi = 8
+massa_max_kg = 78018.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Lockheed SR-71 Blackbird», Specifications (SR-71A): 67 500 lb, 172 000 lb [M]"
+
+[corpo.volumi_m3]
+metallo = 44.002
+scafo_nero = 171.704
+vetro = 1.246
+
 [materiali]
 metallo = ["grigio scuro", 9]
 scafo_nero = ["grigio scuro", 3]

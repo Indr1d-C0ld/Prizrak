@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [13.1, 3.38, 2.98]
 
+[corpo]
+volume_m3 = 71.259
+massa_kg = 46500.0
+solidi = 8
+nota = "2S7, veicolo intero"
+fonte_massa = "https://en.wikipedia.org/wiki/2S7_Pion (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 15.611
+metallo = 1.605
+oliva = 54.043
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

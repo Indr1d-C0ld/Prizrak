@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [25000.0, 600.0, 65.0]
 
+[corpo]
+volume_m3 = 4640153.487
+massa_kg = 952000000.0
+solidi = 29
+nota = "solo calcestruzzo e acciaio; i rilevati di sabbia e roccia non hanno un volume trovato, e sono di più"
+fonte_massa = "https://en.wikipedia.org/wiki/King_Fahd_Causeway (letta): 350 000 m³ di calcestruzzo, 147 000 t d'acciaio; CALCOLO a 2300 kg/m³ [M]"
+
+[corpo.volumi_m3]
+bianco = 12061.487
+calcestruzzo = 4087580.000
+edificio = 540000.000
+vetro = 512.000
+
 [materiali]
 bianco = ["crema", 15]
 calcestruzzo = ["grigio chiaro", 10]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [7.3, 14.0, 10.304]
 
+[corpo]
+volume_m3 = 36.269
+massa_kg = 12000.0
+solidi = 48
+nota = "un camion con l'antenna, come disegna il modello; la seconda cabina del radar vero non è nel modello"
+fonte_massa = "STIMA [B]: Ural a vuoto circa 8,5 t più 16 Yagi e il palo; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 0.537
+gomma = 2.321
+metallo = 5.915
+oliva = 27.456
+vetro = 0.040
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

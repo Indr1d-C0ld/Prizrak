@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [300.0, 135.526, 24.12]
 
+[corpo]
+volume_m3 = 253892.591
+massa_kg = 203114073.0
+solidi = 8
+densita_kg_m3 = 800.0
+nota = "cumuli di carbone pieni, con i nastri"
+fonte_massa = "STIMA [B]: classe carbone: parco carbone: carbone sfuso a 800–850 kg/m³"
+
+[corpo.volumi_m3]
+acciaio = 75.000
+gomma = 245700.000
+metallo = 7617.591
+roccia = 500.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 gomma = ["grigio scuro", 2]

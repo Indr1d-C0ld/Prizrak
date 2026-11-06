@@ -158,12 +158,13 @@ differenza non conta.
 
 ## Le unità del censimento
 
-`unita/` raffigura 1151 voci: le 655 del censimento e 496 aggiunte, con le strutture e i mezzi da lavoro che nel censimento stavano riuniti in una riga o non c'erano. Sono 1111 file in `data/modelli/unita` e 40 voci che usano un modello già fatto. Dalla radice del progetto:
+Con un generatore cambiato si rilancia anche `corpi.py`. `unita/` raffigura 1151 voci: le 655 del censimento e 496 aggiunte, con le strutture e i mezzi da lavoro che nel censimento stavano riuniti in una riga o non c'erano. Sono 1111 file in `data/modelli/unita` e 40 voci che usano un modello già fatto. Dalla radice del progetto:
 
 ```
 python3 -I tools/modelli/unita/costruisci_unita.py          # tutti; --solo forme_navi.json per un gruppo, --conta per contare
 python3 -I tools/modelli/verifica.py data/modelli/unita/*.toml
 python3 -I tools/modelli/unita/fogli.py                     # i fogli in tavole/unita; --solo forme_x.json --uscita cartella per un gruppo
+python3 -I tools/modelli/corpi.py                           # massa e volume di ogni modello: dopo ogni ricostruzione, perché i generatori cancellano il blocco
 ```
 
 | File | Cosa contiene |
@@ -173,6 +174,7 @@ python3 -I tools/modelli/unita/fogli.py                     # i fogli in tavole/
 | `unita/forme_agg_*.json` | Le voci aggiunte, con la voce dentro il record: id da 1000 in su |
 | `unita/generatori.py` | Le famiglie: `aereo`, `elicottero`, `corazzato`, `veicolo`, `difesa`, `nave`, `struttura`, e le primitive libere |
 | `unita/SCHEMA.md` | Il formato dei record |
+| `corpi.py`, `masse/*.json` | Massa di ogni modello con la fonte o la stima; il volume viene dalla geometria |
 
 Sono raffigurazioni parametriche: 124 voci del censimento e 338 aggiunte hanno misure stimate, e il record lo dichiara. Limiti noti:
 

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.0, 7.5, 7.604]
 
+[corpo]
+volume_m3 = 70.082
+massa_kg = 28000.0
+solidi = 10
+nota = "P-40 su scafo cingolato con cabina e antenna a lastra"
+fonte_massa = "STIMA [B]: scafo di trattore AT-T circa 20 t (mezzo dato in https://en.wikipedia.org/wiki/2K11_Krug, letta) più cabina e antenna; il mezzo stesso è incerto"
+
+[corpo.volumi_m3]
+antenna = 15.274
+gomma = 9.881
+metallo = 0.180
+oliva = 44.748
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

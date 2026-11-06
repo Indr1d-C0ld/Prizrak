@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.26, 2.85, 2.63]
 
+[corpo]
+volume_m3 = 33.807
+massa_kg = 15500.0
+solidi = 9
+nota = "UR-77"
+fonte_massa = "https://en.wikipedia.org/wiki/UR-77_Meteorit (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.764
+metallo = 0.016
+oliva = 26.021
+vetro = 0.006
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

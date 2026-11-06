@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [16.61, 14.49, 4.177]
 
+[corpo]
+volume_m3 = 31.855
+massa_kg = 5425.0
+solidi = 8
+massa_max_kg = 9218.0
+nota = "a vuoto; massima al decollo; versione civile, i disturbatori non sono contati"
+fonte_massa = "Wikipedia en, «HFB 320 Hansa Jet», Specifications (HFB 320) [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 30.359
+metallo = 1.497
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

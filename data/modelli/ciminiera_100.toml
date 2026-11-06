@@ -8,6 +8,17 @@ fonti = [
 ]
 dimensioni_m = [8.56, 9.0, 100.0]
 
+[corpo]
+volume_m3 = 3512.524
+massa_kg = 1229383.5
+solidi = 1
+densita_kg_m3 = 350.0
+nota = "canna in c.a. cava con rivestimento"
+fonte_massa = "STIMA [B]: classe ciminiera: ciminiera in c.a.: il modello è pieno, la canna è cava; 100 m ≈ 1200 t, 200 m ≈ 10 000 t"
+
+[corpo.volumi_m3]
+calcestruzzo = 3512.524
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 fascia = ["grigio scuro", 3]

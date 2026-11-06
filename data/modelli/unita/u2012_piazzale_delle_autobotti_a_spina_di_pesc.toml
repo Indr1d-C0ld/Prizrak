@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [100.0, 44.0, 0.15]
 
+[corpo]
+volume_m3 = 459.920
+massa_kg = 1057816.0
+solidi = 24
+densita_kg_m3 = 2300.0
+nota = "calcestruzzo o asfalto pieno"
+fonte_massa = "STIMA [B]: classe piazzale: pista o piazzale"
+
+[corpo.volumi_m3]
+bianco = 7.920
+calcestruzzo = 12.000
+pista = 440.000
+
 [materiali]
 bianco = ["crema", 15]
 calcestruzzo = ["grigio chiaro", 10]

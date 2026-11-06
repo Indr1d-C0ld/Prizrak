@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [105.294, 62.3, 26.0]
 
+[corpo]
+volume_m3 = 25998.118
+massa_kg = 7799435.4
+solidi = 11
+densita_kg_m3 = 300.0
+nota = "scheletro in c.a. con piani alti"
+fonte_massa = "STIMA [B]: classe pubblico: ospedale, scuola, mensa: come il condominio con interpiani maggiori"
+
+[corpo.volumi_m3]
+bianco = 20.800
+intonaco = 19374.000
+mattone = 98.651
+tetto = 5289.200
+tetto_scuro = 1215.467
+
 [materiali]
 bianco = ["crema", 15]
 intonaco = ["crema", 11]

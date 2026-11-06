@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [46.61, 44.42, 11.39]
 
+[corpo]
+volume_m3 = 537.668
+massa_kg = 83915.0
+solidi = 12
+massa_max_kg = 157397.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Boeing E-3 Sentry», Specifications (USAF/NATO): 185 000 lb, 347 000 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 67.164
+grigio_chiaro = 456.553
+metallo = 13.950
+
 [materiali]
 bianco = ["crema", 15]
 grigio_chiaro = ["grigio chiaro", 11]

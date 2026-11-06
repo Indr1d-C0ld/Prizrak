@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [80.042, 34.35, 50.18]
 
+[corpo]
+volume_m3 = 129.550
+massa_kg = 51819.9
+solidi = 51
+densita_kg_m3 = 400.0
+nota = "acciaio di aste e conduttori: il modello ingrossa le aste"
+fonte_massa = "STIMA [B]: classe traliccio: traliccio d'elettrodotto: 380 kV ≈ 35 t più 15 t di conduttori su 130 m³"
+
+[corpo.volumi_m3]
+acciaio = 80.498
+grigio_chiaro = 2.940
+metallo = 46.112
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 grigio_chiaro = ["grigio chiaro", 11]

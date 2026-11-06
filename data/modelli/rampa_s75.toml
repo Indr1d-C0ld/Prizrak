@@ -8,6 +8,16 @@ fonti = [
 ]
 dimensioni_m = [9.282, 4.0, 7.825]
 
+[corpo]
+volume_m3 = 22.905
+massa_kg = 11500.0
+solidi = 3
+nota = "rampa col missile"
+fonte_massa = "STIMA [B]: rampa SM-63 circa 9 t più missile V-750 circa 2,3 t: ordine di grandezza da memoria, dossier 13 §4.1 non la dà"
+
+[corpo.volumi_m3]
+acciaio = 22.905
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 

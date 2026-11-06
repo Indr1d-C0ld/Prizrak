@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [20.0, 5.5, 8.02]
 
+[corpo]
+volume_m3 = 334.965
+massa_kg = 70000.0
+solidi = 9
+nota = "peschereccio costiero generico da 20 m"
+fonte_massa = "STIMA [B]: il dossier 14 §3.2 dà solo 10-30 m. Calcolo: 20 x 5,5 x 2,5 m x Cb 0,50 x 1,025 = 70 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 92.206
+blu = 241.907
+metallo = 0.263
+nero = 0.589
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

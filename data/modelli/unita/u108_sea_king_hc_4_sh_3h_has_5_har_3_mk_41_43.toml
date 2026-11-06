@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [23.166, 18.9, 5.151]
 
+[corpo]
+volume_m3 = 77.409
+massa_kg = 6373.0
+solidi = 20
+massa_max_kg = 9707.0
+nota = "a vuoto; massima al decollo; dati del Sea King HAS.5, rappresentato dal modello"
+fonte_massa = "Wikipedia en, «Westland Sea King», Specifications (Sea King HAS.5): 14 051 lb, 21 400 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.994
+grigio_scuro_aereo = 71.842
+metallo = 3.722
+vetro = 0.851
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_scuro_aereo = ["grigio-blu", 6]

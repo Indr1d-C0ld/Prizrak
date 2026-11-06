@@ -10,6 +10,22 @@ fonti = [
 ]
 dimensioni_m = [35.2, 14.8, 45.0]
 
+[corpo]
+volume_m3 = 6636.817
+massa_kg = 3982090.4
+solidi = 17
+densita_kg_m3 = 600.0
+nota = "muri di pietra spessi, volte, grande vuoto"
+fonte_massa = "STIMA [B]: classe chiesa: chiesa o duomo in muratura"
+
+[corpo.volumi_m3]
+apertura = 158.400
+calcestruzzo = 32.856
+intonaco = 5019.000
+tetto = 1256.233
+tetto_scuro = 165.528
+vetro = 4.800
+
 [materiali]
 apertura = ["fisso", 32]
 calcestruzzo = ["grigio chiaro", 10]

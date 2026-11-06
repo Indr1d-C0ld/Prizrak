@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [9.312, 3.632, 3.041]
 
+[corpo]
+volume_m3 = 44.075
+massa_kg = 47600.0
+solidi = 6
+nota = "tipo principale M48A2 (M48A3 48 500 kg, M48A5 49 000 kg sulla stessa pagina)"
+fonte_massa = "https://afvdatabase.com/usa/m48patton.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 10.663
+metallo = 0.049
+oliva = 33.362
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

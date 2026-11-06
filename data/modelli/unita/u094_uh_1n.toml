@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [18.2, 14.69, 4.49]
 
+[corpo]
+volume_m3 = 30.049
+massa_kg = 2962.0
+solidi = 19
+massa_max_kg = 4763.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: a vuoto del Bell 212 (Wikipedia en), versione civile dell'UH-1N; massima 10 500 lb dalla pagina Bell UH-1N Twin Huey, che non dà il vuoto"
+
+[corpo.volumi_m3]
+gomma = 0.507
+metallo = 0.896
+oliva = 28.244
+vetro = 0.402
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

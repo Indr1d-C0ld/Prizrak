@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [70.0, 62.0, 24.5]
 
+[corpo]
+volume_m3 = 55094.000
+massa_kg = 24792300.0
+solidi = 7
+densita_kg_m3 = 450.0
+nota = "muri spessi in mattoni o pietra"
+fonte_massa = "STIMA [B]: classe storico: edificio storico o isolato di centro: muri portanti spessi"
+
+[corpo.volumi_m3]
+crema = 4620.000
+edificio = 5900.000
+intonaco = 44574.000
+
 [materiali]
 crema = ["crema", 12]
 edificio = ["grigio chiaro", 8]

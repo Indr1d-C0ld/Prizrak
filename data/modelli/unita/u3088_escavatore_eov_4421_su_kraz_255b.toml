@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [8.684, 2.83, 3.638]
 
+[corpo]
+volume_m3 = 40.085
+massa_kg = 19000.0
+solidi = 28
+nota = "EOV-4421 su KrAZ-255B"
+fonte_massa = "STIMA [B]: KrAZ-255 11 950 kg (https://en.wikipedia.org/wiki/KrAZ-255, letta) più escavatore idraulico circa 7 t"
+
+[corpo.volumi_m3]
+gomma = 2.070
+metallo = 11.526
+oliva = 25.716
+vetro = 0.773
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

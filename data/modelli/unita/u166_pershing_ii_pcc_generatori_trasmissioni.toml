@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [9.01, 2.58, 3.8]
 
+[corpo]
+volume_m3 = 53.073
+massa_kg = 14800.0
+solidi = 19
+nota = "un camion: il modello disegna un solo MAN con shelter"
+fonte_massa = "STIMA [B]: LKW 7 t mil gl a vuoto 11 300 kg (https://www.armedconflicts.com/topic/view/38650, letta) più shelter attrezzato circa 3,5 t; nessuna massa propria trovata"
+
+[corpo.volumi_m3]
+antenna = 0.005
+gomma = 1.154
+marrone = 37.444
+metallo = 3.901
+verde = 10.471
+vetro = 0.098
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

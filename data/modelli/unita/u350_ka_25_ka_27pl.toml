@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [15.9, 15.9, 5.421]
 
+[corpo]
+volume_m3 = 30.391
+massa_kg = 6500.0
+solidi = 17
+massa_max_kg = 12000.0
+nota = "a vuoto; massima al decollo; tipo principale Ka-27, per le misure; il Ka-25 è 4765 e 7500 kg"
+fonte_massa = "Wikipedia en, «Kamov Ka-27», Specifications (Ka-27) [M]"
+
+[corpo.volumi_m3]
+gomma = 1.141
+grigio_aereo = 27.924
+metallo = 0.905
+vetro = 0.422
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_aereo = ["grigio-blu", 10]

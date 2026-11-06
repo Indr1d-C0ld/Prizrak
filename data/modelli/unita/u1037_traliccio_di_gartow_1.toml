@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [317.77, 295.0, 327.0]
 
+[corpo]
+volume_m3 = 4374.052
+massa_kg = 1189742.2
+solidi = 23
+densita_kg_m3 = 272.0
+nota = "acciaio di fusto e stralli: il modello ingrossa le aste"
+fonte_massa = "STIMA [B]: classe strallato: traliccio strallato: tarata su Heidelstein, 245 t (dossier 19 §3.1) su 900,7 m³"
+
+[corpo.volumi_m3]
+acciaio = 1223.111
+calcestruzzo = 187.200
+edificio = 2688.000
+metallo = 275.741
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 bianco = ["crema", 15]

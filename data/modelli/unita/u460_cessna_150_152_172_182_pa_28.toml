@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [8.28, 11.0, 2.67]
 
+[corpo]
+volume_m3 = 5.680
+massa_kg = 767.0
+solidi = 12
+massa_max_kg = 1111.0
+nota = "a vuoto; massima: la pagina dà 2450 lb come peso lordo; tipo principale Cessna 172R, serie più recente del 1986"
+fonte_massa = "Wikipedia en, «Cessna 172», Specifications (172R): 1691 lb, 2450 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 5.509
+gomma = 0.011
+metallo = 0.020
+vetro = 0.140
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

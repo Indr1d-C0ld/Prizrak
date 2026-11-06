@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [8.15, 2.38, 4.98]
 
+[corpo]
+volume_m3 = 17.082
+massa_kg = 6000.0
+solidi = 35
+nota = "scala su telaio di autocarro"
+fonte_massa = "STIMA [B]: autocarro leggero più scala, ordine di grandezza"
+
+[corpo.volumi_m3]
+argento = 4.008
+bianco = 9.364
+gomma = 0.559
+metallo = 3.056
+vetro = 0.095
+
 [materiali]
 argento = ["grigio chiaro", 14]
 bianco = ["crema", 15]

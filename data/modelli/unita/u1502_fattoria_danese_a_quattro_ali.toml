@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [43.2, 39.2, 9.2]
 
+[corpo]
+volume_m3 = 6364.200
+massa_kg = 1909260.0
+solidi = 7
+densita_kg_m3 = 300.0
+nota = "muratura, solai e tetto sul volume esterno"
+fonte_massa = "STIMA [B]: classe casa: casa in muratura: circa 1 t per m² di piano ogni 3 m di altezza, col sottotetto vuoto"
+
+[corpo.volumi_m3]
+bianco = 3481.600
+khaki = 2285.280
+mattone = 2.200
+terra = 129.600
+tetto = 465.520
+
 [materiali]
 bianco = ["crema", 15]
 khaki = ["sabbia", 9]

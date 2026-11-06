@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [4.86, 2.69, 2.4]
 
+[corpo]
+volume_m3 = 18.607
+massa_kg = 12300.0
+solidi = 4
+fonte_massa = "dossier 12 §2.1: 12,3 t [M]"
+
+[corpo.volumi_m3]
+gomma = 3.674
+metallo = 0.120
+verde = 14.813
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

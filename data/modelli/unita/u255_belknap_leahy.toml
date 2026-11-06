@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [167.0, 16.7, 42.02]
 
+[corpo]
+volume_m3 = 40941.563
+massa_kg = 7900000.0
+solidi = 17
+nota = "tipo principale Belknap; il dossier dà la cifra per Belknap e Leahy; dislocamento circa, condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 12 §7.2 [M]"
+
+[corpo.volumi_m3]
+antenna = 4.332
+metallo = 1.162
+scafo_grigio = 40936.069
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

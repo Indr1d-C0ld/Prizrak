@@ -10,6 +10,16 @@ fonti = [
 ]
 dimensioni_m = [74.0, 8.1, 0.85]
 
+[corpo]
+volume_m3 = 422.578
+massa_kg = 76000.0
+solidi = 10
+fonte_massa = "STIMA [B]: 11 pontoni da 6,75 m (dossier 13 §6.7) da circa 7 t l'uno: peso da memoria"
+
+[corpo.volumi_m3]
+oliva = 346.488
+oliva_chiaro = 76.091
+
 [materiali]
 oliva = ["verde", 7]
 oliva_chiaro = ["verde", 10]

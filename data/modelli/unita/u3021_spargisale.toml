@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.01, 2.58, 2.95]
 
+[corpo]
+volume_m3 = 24.968
+massa_kg = 12000.0
+solidi = 21
+nota = "camion con tramoggia carica di sale"
+fonte_massa = "STIMA [B]: autocarro medio a vuoto circa 8 t, spargitore e sale circa 4 t"
+
+[corpo.volumi_m3]
+arancio = 20.742
+gomma = 0.729
+metallo = 3.374
+vetro = 0.123
+
 [materiali]
 arancio = ["fisso", 213]
 gomma = ["grigio scuro", 2]

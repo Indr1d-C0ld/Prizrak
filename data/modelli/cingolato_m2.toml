@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [6.55, 3.28, 2.88]
 
+[corpo]
+volume_m3 = 35.591
+massa_kg = 22600.0
+solidi = 5
+nota = "versione del 1986, senza la corazza dell'A2"
+fonte_massa = "dossier 12 §2.1: M2 A0 22,6 t; A2 circa 30 t dal 1988 [M]"
+
+[corpo.volumi_m3]
+gomma = 5.895
+marrone = 29.683
+metallo = 0.013
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

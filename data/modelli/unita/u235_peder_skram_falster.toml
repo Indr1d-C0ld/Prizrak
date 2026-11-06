@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [112.6, 12.0, 28.02]
 
+[corpo]
+volume_m3 = 12198.146
+massa_kg = 2760000.0
+solidi = 16
+nota = "tipo principale Peder Skram, dislocamento a pieno carico (2720 long ton); il posamine Falster è più piccolo"
+fonte_massa = "https://en.wikipedia.org/wiki/Peder_Skram-class_frigate [M]"
+
+[corpo.volumi_m3]
+antenna = 2.352
+metallo = 0.974
+scafo_grigio = 12194.820
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

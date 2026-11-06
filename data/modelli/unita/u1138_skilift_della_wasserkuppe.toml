@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [333.2, 6.0, 148.175]
 
+[corpo]
+volume_m3 = 250.639
+massa_kg = 50127.8
+solidi = 13
+densita_kg_m3 = 200.0
+nota = "sostegni di legno e fune"
+fonte_massa = "STIMA [B]: classe aste: traliccio leggero, portale o torre da campo"
+
+[corpo.volumi_m3]
+acciaio = 8.850
+legno = 240.000
+metallo = 1.789
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 legno = ["sabbia", 4]

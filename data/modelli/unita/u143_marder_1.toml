@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [6.79, 3.24, 2.96]
 
+[corpo]
+volume_m3 = 36.445
+massa_kg = 28500.0
+solidi = 6
+nota = "Marder 1A1/A2; il dossier 12 §2.2 dà 28–35 t secondo la versione"
+fonte_massa = "https://en.wikipedia.org/wiki/Marder_(infantry_fighting_vehicle) (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 9.629
+metallo = 0.002
+verde = 26.814
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

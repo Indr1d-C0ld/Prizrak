@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [1800.0, 940.0, 120.0]
 
+[corpo]
+volume_m3 = 96431849.456
+massa_kg = 192863698912.0
+solidi = 2
+densita_kg_m3 = 2000.0
+nota = "sale di scarto compattato, pieno"
+fonte_massa = "STIMA [B]: classe potassa: cumulo di potassa: salgemma a 2160 kg/m³ meno i vuoti; riscontro col dossier 19 §6.1, 256 Mt oggi, circa il 75% nel 1986"
+
+[corpo.volumi_m3]
+bianco = 60912389.856
+crema = 35519459.600
+
 [materiali]
 bianco = ["crema", 15]
 crema = ["crema", 12]

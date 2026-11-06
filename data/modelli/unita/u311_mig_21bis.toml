@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [14.5, 7.15, 3.281]
 
+[corpo]
+volume_m3 = 19.500
+massa_kg = 5460.0
+solidi = 8
+massa_max_kg = 10100.0
+nota = "a vuoto; massima al decollo; Wikipedia en dà 8800 kg di massima, su pista non preparata"
+fonte_massa = "Wikipedia ru, «МиГ-21», Характеристики, МиГ-21бис [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 19.183
+metallo = 0.049
+vetro = 0.268
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

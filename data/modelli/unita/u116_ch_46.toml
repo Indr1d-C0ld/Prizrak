@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [25.86, 15.54, 5.521]
 
+[corpo]
+volume_m3 = 118.645
+massa_kg = 7047.0
+solidi = 23
+massa_max_kg = 11022.0
+nota = "a vuoto; massima al decollo; CH-46E"
+fonte_massa = "Wikipedia en, «Boeing Vertol CH-46 Sea Knight», Specifications (CH-46E): 15 537 lb, 24 300 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 1.579
+metallo = 0.990
+oliva = 115.646
+vetro = 0.431
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

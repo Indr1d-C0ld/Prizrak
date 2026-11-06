@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [16.69, 16.15, 3.641]
 
+[corpo]
+volume_m3 = 62.188
+massa_kg = 12093.0
+solidi = 11
+massa_max_kg = 27397.0
+nota = "a vuoto; massima al decollo; A-6E"
+fonte_massa = "Wikipedia en, «Grumman A-6 Intruder», Specifications (A-6E): 26 660 lb, 60 400 lb [M]"
+
+[corpo.volumi_m3]
+grigio_scuro_aereo = 60.979
+metallo = 0.136
+vetro = 1.073
+
 [materiali]
 grigio_scuro_aereo = ["grigio-blu", 6]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [19.17, 11.7, 3.95]
 
+[corpo]
+volume_m3 = 64.058
+massa_kg = 12900.0
+solidi = 11
+massa_max_kg = 26800.0
+nota = "a vuoto; massima al decollo; RF-4C"
+fonte_massa = "STIMA [B]: dall'F-4E (13 757 e 28 030 kg, Wikipedia en), meno cannone e radar da caccia, circa 850 kg e 1200 kg in meno; riduzione a giudizio"
+
+[corpo.volumi_m3]
+marrone = 2.274
+metallo = 0.124
+nero = 50.006
+verde = 10.659
+vetro = 0.996
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [17.08, 10.876, 3.939]
 
+[corpo]
+volume_m3 = 35.711
+massa_kg = 11908.0
+solidi = 10
+massa_max_kg = 20670.0
+nota = "a vuoto; massima al decollo; MiG-27K"
+fonte_massa = "Wikipedia en, «Mikoyan MiG-27», Specifications (MiG-27K) [M]"
+
+[corpo.volumi_m3]
+metallo = 0.071
+oliva = 35.141
+vetro = 0.499
+
 [materiali]
 metallo = ["grigio scuro", 9]
 oliva = ["verde", 7]

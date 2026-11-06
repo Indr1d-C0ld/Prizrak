@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [18.52, 2.48, 3.258]
 
+[corpo]
+volume_m3 = 78.752
+massa_kg = 34700.0
+solidi = 22
+nota = "somma dei pezzi disegnati: trattore MAN M1014, semirimorchio TEL, 4 missili nei contenitori"
+fonte_massa = "STIMA [B]: trattore come il M1001 (16 694 kg, https://www.armedconflicts.com/topic/view/38837, letta), 4 missili da 1200 kg (dossier 12 §3.4) più contenitori, semirimorchio circa 12 t; né il TEL né il trattore M1014 hanno una massa nelle pagine lette (https://en.wikipedia.org/wiki/BGM-109G_Ground_Launched_Cruise_Missile)"
+
+[corpo.volumi_m3]
+gomma = 3.899
+metallo = 15.694
+verde = 59.088
+vetro = 0.072
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

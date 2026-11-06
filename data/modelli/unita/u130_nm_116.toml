@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [6.23, 3.0, 2.75]
 
+[corpo]
+volume_m3 = 23.597
+massa_kg = 18000.0
+solidi = 6
+nota = "NM-116, M24 ricostruito con diesel e cannone da 90 mm"
+fonte_massa = "STIMA [B]: dal M24 Chaffee, 18 400 kg di combattimento (https://afvdatabase.com/usa/m24chaffee.html, letta): stessa taglia, nessuna massa propria dell'NM-116 letta"
+
+[corpo.volumi_m3]
+gomma = 5.797
+metallo = 0.016
+verde = 17.784
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

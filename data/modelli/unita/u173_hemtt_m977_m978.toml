@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [10.21, 2.48, 2.744]
 
+[corpo]
+volume_m3 = 21.393
+massa_kg = 19278.0
+solidi = 22
+nota = "HEMTT a vuoto: 42 500 lb; la scheda è dell'M977A4, più tardo del 1986"
+fonte_massa = "https://en.wikipedia.org/wiki/Heavy_Expanded_Mobility_Tactical_Truck (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 1.436
+metallo = 3.832
+nero = 1.634
+verde = 14.370
+vetro = 0.120
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

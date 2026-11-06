@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [17.78, 7.97, 6.34]
 
+[corpo]
+volume_m3 = 254.262
+massa_kg = 10900.0
+solidi = 6
+nota = "tipo principale SR.N6 (Mk 1S), a pieno carico; BH.7 molto più pesante, non letto"
+fonte_massa = "https://en.wikipedia.org/wiki/SR.N6 [M]"
+
+[corpo.volumi_m3]
+bianco = 35.280
+metallo = 2.209
+scafo_grigio = 195.058
+scafo_scuro = 21.714
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.742, 10.2, 2.85]
 
+[corpo]
+volume_m3 = 12.193
+massa_kg = 895.0
+solidi = 16
+massa_max_kg = 1600.0
+nota = "a vuoto; massima al decollo; SE 313B"
+fonte_massa = "Wikipedia en, «Aérospatiale Alouette II», Specifications (SE 313B) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.352
+metallo = 0.429
+oliva = 11.228
+vetro = 0.183
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

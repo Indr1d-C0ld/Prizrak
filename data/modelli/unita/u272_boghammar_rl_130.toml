@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [13.0, 2.7, 3.52]
 
+[corpo]
+volume_m3 = 29.809
+massa_kg = 7000.0
+solidi = 6
+nota = "tipo principale RL-130; condizione di carico non precisata dalla fonte; RL-118 e Boston Whaler più leggeri"
+fonte_massa = "dossier 12 §7.5 [M]"
+
+[corpo.volumi_m3]
+metallo = 0.119
+scafo_grigio = 29.690
+
 [materiali]
 metallo = ["grigio scuro", 9]
 scafo_grigio = ["grigio-blu", 9]

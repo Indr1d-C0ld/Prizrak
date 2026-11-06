@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [12.53, 10.16, 3.01]
 
+[corpo]
+volume_m3 = 9.102
+massa_kg = 660.0
+solidi = 16
+massa_max_kg = 1451.0
+nota = "a vuoto; massima al decollo; tipo principale 206B"
+fonte_massa = "Wikipedia en, «Bell 206», Specifications (206B JetRanger II): 1455 lb, 3200 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 8.287
+gomma = 0.350
+metallo = 0.332
+vetro = 0.134
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

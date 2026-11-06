@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [17.15, 16.3, 4.448]
 
+[corpo]
+volume_m3 = 41.048
+massa_kg = 7530.0
+solidi = 8
+massa_max_kg = 13000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse del Falcon 20F (Wikipedia en, Dassault Falcon 20): serie più recente della stessa cellula"
+
+[corpo.volumi_m3]
+grigio_chiaro = 38.855
+metallo = 2.192
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [5.036, 0.876, 0.877]
 
+[corpo]
+volume_m3 = 0.470
+massa_kg = 635.0
+solidi = 6
+fonte_massa = "dossier 04 §2.3 e data/armi/mim23b.toml: 635 kg, 363 kg a motore spento [M]"
+
+[corpo.volumi_m3]
+apertura = 0.001
+missile = 0.469
+
 [materiali]
 apertura = ["fisso", 32]
 missile = ["crema", 13]

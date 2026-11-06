@@ -8,6 +8,17 @@ fonti = [
 ]
 dimensioni_m = [65.516, 67.2, 80.0]
 
+[corpo]
+volume_m3 = 252951.554
+massa_kg = 15177093.3
+solidi = 1
+densita_kg_m3 = 60.0
+nota = "guscio, ventilatori e vasca, senza acqua"
+fonte_massa = "STIMA [B]: classe ventilata: torre a ventilazione forzata: guscio basso e grande vuoto"
+
+[corpo.volumi_m3]
+calcestruzzo_scuro = 252951.554
+
 [materiali]
 calcestruzzo_scuro = ["grigio chiaro", 7]
 

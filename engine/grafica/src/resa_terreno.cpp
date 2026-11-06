@@ -694,7 +694,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
     const int W = tela.larghezza();
     const double f = cam.focale();
     const V3 cp = cam.pos();
-    std::vector<V3> mondo;
+    std::vector<V3> mondo, loc;
     std::vector<char> ruotato;
     for (const auto& ist : istanze) {
         const Modello& m = *ist.modello;
@@ -707,7 +707,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
         // vertici: prima le parti mobili attorno ai loro perni, poi la prua, poi la posizione
         const std::size_t nv = m.vertici.size() / 3;
         mondo.resize(nv);
-        std::vector<V3> loc(nv);
+        loc.resize(nv);
         for (std::size_t i = 0; i < nv; ++i) loc[i] = {m.vertici[3 * i], m.vertici[3 * i + 1], m.vertici[3 * i + 2]};
         ruotato.assign(nv, 0);
         for (std::size_t k = 0; k < m.parti.size(); ++k) {
@@ -756,6 +756,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
             V3 verso = cp - bar;
             const double dist = norma(verso);
             verso = verso * (1.0 / std::max(dist, 1e-9));
+            if (m.chiuso && punto(n, verso) > 0) continue;   // le coordinate del modello sono speculari a quelle del mondo: chi è di spalle ha la normale verso la camera
             if (punto(n, verso) < 0) n = n * -1.0;
             std::uint8_t colore = mat.indice;
             if (il_.termico) {
@@ -816,6 +817,119 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                     }
                 }
             }
+        }
+    }
+}
+
+void ResaTerreno::disegna_strade(Tela& tela, const Camera& cam, const std::vector<PezzoStrada>& pezzi, double temperatura) const {
+    // A scansione, senza scrivere nello z-buffer: il suolo può stare poco sopra o sotto il nastro, come per le ombre
+    static const std::uint8_t BASE[4] = {static_cast<std::uint8_t>(indice_rampa("grigio scuro", 11)), static_cast<std::uint8_t>(indice_rampa("grigio scuro", 12)),
+                                         static_cast<std::uint8_t>(indice_rampa("grigio scuro", 13)), static_cast<std::uint8_t>(indice_rampa("sabbia", 4))};
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale(), cxs = cam.cx(), cys = cam.cy();
+    const double lv = il_.ambiente + il_.diffusa * std::max(0.0, il_.sole.z);
+    const V3 cp = cam.pos();
+    for (const PezzoStrada& z : pezzi) {
+        V3 a{z.ax, z.ay, z.az}, b{z.bx, z.by, z.bz};
+        const V3 qa = cam.in_camera(a), qb = cam.in_camera(b);
+        constexpr double VICINO_S = 1.0;
+        if (qa.z < VICINO_S && qb.z < VICINO_S) continue;
+        if (qa.z < VICINO_S) a = a + (b - a) * ((VICINO_S - qa.z) / (qb.z - qa.z));
+        else if (qb.z < VICINO_S) b = b + (a - b) * ((VICINO_S - qb.z) / (qa.z - qb.z));
+        const double ux = b.x - a.x, uy = b.y - a.y, n = std::hypot(ux, uy);
+        if (n < 0.5) continue;
+        const double px = -uy / n * z.largo * 0.5, py = ux / n * z.largo * 0.5;
+        const V3 ang[4] = {cam.in_camera({a.x + px, a.y + py, a.z}), cam.in_camera({b.x + px, b.y + py, b.z}), cam.in_camera({b.x - px, b.y - py, b.z}), cam.in_camera({a.x - px, a.y - py, a.z})};
+        if (ang[0].z < 0.5 || ang[1].z < 0.5 || ang[2].z < 0.5 || ang[3].z < 0.5) continue;
+        double sx[4], sy[4], iw[4];
+        for (int i = 0; i < 4; ++i) {
+            iw[i] = 1.0 / ang[i].z;
+            sx[i] = cxs + f * ang[i].x * iw[i];
+            sy[i] = cys - f * ang[i].y * iw[i];
+        }
+        const double xmin = std::min({sx[0], sx[1], sx[2], sx[3]}), xmax = std::max({sx[0], sx[1], sx[2], sx[3]});
+        const double ymin = std::min({sy[0], sy[1], sy[2], sy[3]}), ymax = std::max({sy[0], sy[1], sy[2], sy[3]});
+        if (xmax < vv.x || xmin > vv.x + vv.w || ymax < vv.y || ymin > vv.y + vv.h) continue;
+        const V3 medio = (a + b) * 0.5;
+        const double dist = norma(medio - cp);
+        std::uint8_t colore;
+        if (il_.termico) {
+            const double tau = std::exp(-il_.termico->beta_m * dist);
+            colore = ResaTermica::indice(tau * temperatura + (1.0 - tau) * il_.termico->aria);
+        } else {
+            colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), BASE[z.genere & 3]);
+            colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
+        }
+        const auto metti = [&](int x, int y, double invz) {
+            if (x < vv.x || x >= vv.x + vv.w || y < vv.y || y >= vv.y + vv.h) return;
+            const float zr = zbuf_[static_cast<std::size_t>(y) * W + x];
+            if (zr == 0.0f || zr > invz * 1.02) return;
+            tela.riga(y)[x] = colore;
+        };
+        // Sottile: una linea di un pixel, a tratteggio se è meno di mezzo pixel, per non pesare più di quanto copre
+        const double larg_px = f * z.largo * 0.5 * (iw[0] + iw[1]) * 0.5;
+        const double diag = std::max(xmax - xmin, ymax - ymin);
+        if (larg_px < 1.2 || diag < 1.0) {
+            const double x0 = 0.5 * (sx[0] + sx[3]), y0 = 0.5 * (sy[0] + sy[3]), x1 = 0.5 * (sx[1] + sx[2]), y1 = 0.5 * (sy[1] + sy[2]);
+            const int passi = std::max(static_cast<int>(std::ceil(std::max(std::abs(x1 - x0), std::abs(y1 - y0)))), 1);
+            const int salta = larg_px < 0.5 ? 2 : 1;
+            for (int k = 0; k <= passi; k += salta) {
+                const double t = static_cast<double>(k) / passi;
+                metti(static_cast<int>(std::floor(x0 + (x1 - x0) * t)), static_cast<int>(std::floor(y0 + (y1 - y0) * t)), 0.5 * (iw[0] + iw[3]) * (1.0 - t) + 0.5 * (iw[1] + iw[2]) * t);
+            }
+            continue;
+        }
+        const int y0 = std::max(static_cast<int>(std::ceil(ymin - 0.5)), vv.y), y1 = std::min(static_cast<int>(std::ceil(ymax - 0.5)), vv.y + vv.h);
+        for (int y = y0; y < y1; ++y) {
+            const double cy = y + 0.5;
+            double xa = 1e18, xb = -1e18, za = 0, zb = 0;
+            for (int i = 0; i < 4; ++i) {
+                const int j = (i + 1) & 3;
+                if ((sy[i] <= cy) == (sy[j] <= cy)) continue;
+                const double t = (cy - sy[i]) / (sy[j] - sy[i]);
+                const double x = sx[i] + (sx[j] - sx[i]) * t, w = iw[i] + (iw[j] - iw[i]) * t;
+                if (x < xa) xa = x, za = w;
+                if (x > xb) xb = x, zb = w;
+            }
+            if (xb < xa) continue;
+            const int xi0 = std::max(static_cast<int>(std::ceil(xa - 0.5)), vv.x), xi1 = std::min(static_cast<int>(std::ceil(xb - 0.5)), vv.x + vv.w);
+            for (int x = xi0; x < xi1; ++x) metti(x, y, za + (zb - za) * ((x + 0.5 - xa) / std::max(xb - xa, 1e-6)));
+        }
+    }
+}
+
+void ResaTerreno::disegna_puntini(Tela& tela, const Camera& cam, const std::vector<PuntinoMondo>& puntini, double temperatura) {
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale(), cxs = cam.cx(), cys = cam.cy();
+    const double lv = il_.ambiente + il_.diffusa * std::max(0.0, il_.sole.z) * 0.8;
+    const V3 cp = cam.pos();
+    for (const PuntinoMondo& p : puntini) {
+        const V3 c{p.x, p.y, p.z};
+        const V3 q = cam.in_camera(c);
+        if (q.z < 1.0) continue;
+        const double iw = 1.0 / q.z;
+        const double sx = cxs + f * q.x * iw, sy = cys - f * q.y * iw;
+        const int largo = std::max(static_cast<int>(std::lround(f * p.largo * iw)), 1), alto = std::max(static_cast<int>(std::lround(f * p.alto * iw)), 1);
+        const int x0 = std::max(static_cast<int>(sx) - largo / 2, vv.x), x1 = std::min(static_cast<int>(sx) - largo / 2 + largo, vv.x + vv.w);
+        const int y1 = std::min(static_cast<int>(sy) + 1, vv.y + vv.h), y0 = std::max(y1 - alto, vv.y);
+        if (x0 >= x1 || y0 >= y1) continue;
+        const double dist = norma(c - cp);
+        std::uint8_t colore = p.colore;
+        if (il_.termico) {
+            const double tau = std::exp(-il_.termico->beta_m * dist);
+            colore = ResaTermica::indice(tau * temperatura + (1.0 - tau) * il_.termico->aria);
+        } else {
+            if (!p.fisso) colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), colore);
+            colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
+        }
+        const float z = static_cast<float>(iw);
+        for (int y = y0; y < y1; ++y) {
+            std::uint8_t* riga = tela.riga(y);
+            float* zr = zbuf_.data() + static_cast<std::size_t>(y) * W;
+            for (int x = x0; x < x1; ++x)
+                if (z > zr[x]) zr[x] = z, riga[x] = colore;
         }
     }
 }

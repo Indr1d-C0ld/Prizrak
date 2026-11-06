@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [9.3, 3.25, 3.76]
 
+[corpo]
+volume_m3 = 56.990
+massa_kg = 32400.0
+solidi = 11
+nota = "9A310"
+fonte_massa = "STIMA [B]: 32,4 t da un estratto di ricerca di una scheda russa, pagina non aperta; en.wikipedia non dà masse dei veicoli (https://en.wikipedia.org/wiki/Buk_missile_system, letta)"
+
+[corpo.volumi_m3]
+antenna = 0.034
+gomma = 13.873
+metallo = 0.031
+missile = 2.165
+oliva = 40.887
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

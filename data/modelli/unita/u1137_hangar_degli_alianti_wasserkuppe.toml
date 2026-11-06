@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [45.104, 39.0, 8.0]
 
+[corpo]
+volume_m3 = 5320.460
+massa_kg = 372432.2
+solidi = 3
+densita_kg_m3 = 70.0
+nota = "legno e tetto, vuoto dentro"
+fonte_massa = "STIMA [B]: classe fienile: fienile, baracca o capannone di legno: guscio leggero con grande vuoto"
+
+[corpo.volumi_m3]
+legno = 5314.000
+metallo = 6.460
+
 [materiali]
 erba = ["prato", 7]
 legno = ["sabbia", 4]

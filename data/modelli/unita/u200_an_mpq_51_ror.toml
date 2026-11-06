@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [4.082, 2.3, 3.549]
 
+[corpo]
+volume_m3 = 6.224
+massa_kg = 2500.0
+solidi = 10
+nota = "rimorchio con piatto da 1,22 m"
+fonte_massa = "STIMA [B]: piccolo rimorchio radar a due ruote, ordine di grandezza; solo il piatto è noto (forma del modello)"
+
+[corpo.volumi_m3]
+antenna = 0.111
+gomma = 0.299
+metallo = 0.068
+verde = 5.746
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [79.944, 82.0, 62.0]
 
+[corpo]
+volume_m3 = 118774.031
+massa_kg = 14252883.7
+solidi = 3
+massa_max_kg = 101908000.0
+densita_kg_m3 = 120.0
+nota = "guscio d'acciaio su fondo: A VUOTO"
+fonte_massa = "STIMA [B]: classe grande: grande serbatoio del Golfo: 15 000 t di lamiera su 124 000 m³"
+
+[corpo.volumi_m3]
+acciaio = 118774.031
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 

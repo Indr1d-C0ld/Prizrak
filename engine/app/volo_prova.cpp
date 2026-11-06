@@ -34,6 +34,7 @@ struct TeatroCaricato {
     std::shared_ptr<const Terreno> terreno;
     std::shared_ptr<const ResaTerreno::Precalcolo> resa;
     std::shared_ptr<const Luoghi> luoghi;
+    std::shared_ptr<Popolamento> mondo;
 };
 TeatroCaricato& teatro(const std::string& d) {
     static std::map<std::string, TeatroCaricato> caricati;
@@ -43,6 +44,7 @@ TeatroCaricato& teatro(const std::string& d) {
         const bool veri = std::filesystem::exists(fulda + "/quote.ter") && std::filesystem::exists(fulda + "/suolo.ter");
         auto terreno = std::make_shared<const Terreno>(veri ? Terreno::carica(fulda) : Terreno::procedurale());
         c.luoghi = Luoghi::carica(d, *terreno);   // se lancia, non resta un teatro a metà
+        c.mondo = Popolamento::carica(d, *terreno);
         c.resa = ResaTerreno::precalcola(*terreno);
         c.terreno = std::move(terreno);
     }
@@ -63,6 +65,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
       terreno_possesso_(teatro(d).terreno),
       terreno_(*terreno_possesso_),
       luoghi_(teatro(d).luoghi),
+      mondo_(teatro(d).mondo),
       aereo_(DatiAereo::carica(d + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(d + "/aerei/prizrak/comandi_volo.toml")),
       brandeggio_(r) {
     resa_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_, teatro(d).resa);
@@ -1880,15 +1883,30 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
     return Camera({a.x, a.y, a.z}, prua, becc, rollio, r, CAMPO_MUSO * r.w / 640.0);
 }
 
+void VoloProva::mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, double temperatura) {
+    if (!mondo_) return;
+    mondo_->raccogli(cam, visibilita, temperatura, scena_mondo_);
+    resa_->disegna_strade(t, cam, scena_mondo_.strade, temperatura);
+}
+
+void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
+    if (!mondo_) return;
+    resa_->disegna_istanze(t, cam, scena_mondo_.modelli, static_cast<double>(passi_) / 60.0);
+    resa_->disegna_puntini(t, cam, scena_mondo_.puntini, temperatura);
+}
+
 void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     luci_della_scena();
     resa_->disegna(t, cam, il_);
+    mondo_sul_suolo(t, cam, il_.visibilita, 0.0);
     if (il_.ombre_modelli > 0.0) {
         if (difesa_) resa_->disegna_ombre(t, cam, difesa_->istanze());
         if (colonne_) resa_->disegna_ombre(t, cam, colonne_->istanze());
         resa_->disegna_ombre(t, cam, istanze_luoghi());
         if (!squadre_vive_.empty()) resa_->disegna_ombre(t, cam, squadre_vive_);
+        resa_->disegna_ombre(t, cam, scena_mondo_.vicini);
     }
+    mondo_modelli(t, cam, 0.0);
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
     if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
@@ -2009,6 +2027,9 @@ void VoloProva::disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam)
     resa_->disegna(t, cam, il);
     const double tempo = static_cast<double>(passi_) / 60.0;
     using MT = ModelloTermico;
+    const double t_mondo = termico_.temperatura(MT::cemento, cielo_ora_);
+    mondo_sul_suolo(t, cam, il.visibilita, t_mondo);
+    mondo_modelli(t, cam, t_mondo);
     // STIME: un mezzo in marcia 40 K dietro (dossier 07 §6.4), un relitto che ha bruciato 10 K
     if (difesa_) resa_->disegna_istanze(t, cam, scaldate(difesa_->istanze(), MT::lamiera, -1.0, 10.0), tempo);
     if (colonne_) {
@@ -2813,10 +2834,13 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, 60.0);
     luci_della_scena();
     resa_->disegna(t, cam, il_);
+    mondo_sul_suolo(t, cam, il_.visibilita, 0.0);
     if (il_.ombre_modelli > 0.0) {
         if (difesa_) resa_->disegna_ombre(t, cam, difesa_->istanze());
         resa_->disegna_ombre(t, cam, istanze_luoghi());
+        resa_->disegna_ombre(t, cam, scena_mondo_.vicini);
     }
+    mondo_modelli(t, cam, 0.0);
     // il Prizrak e le armi come istanze: l'origine del modello è al suolo al centro dell'ingombro, il baricentro
     // 1,4 m dietro e 1,5 m sopra (STIMA dal modello e dal dossier 09 §5.3)
     std::vector<Istanza> ist = difesa_ ? difesa_->istanze() : std::vector<Istanza>{};

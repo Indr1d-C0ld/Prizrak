@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [11.01, 2.58, 3.0]
 
+[corpo]
+volume_m3 = 92.300
+massa_kg = 11000.0
+solidi = 11
+nota = "Mercedes O 305 a vuoto"
+fonte_massa = "STIMA [B]: autobus urbano da 11 m; https://en.wikipedia.org/wiki/Mercedes-Benz_O305 (letta) non dà la massa; poco meno dell'Ikarus 280 per metro, 12 580 kg su 16,5 m (https://en.wikipedia.org/wiki/Ikarus_280, letta), con la parte motrice"
+
+[corpo.volumi_m3]
+crema = 72.682
+gomma = 0.823
+metallo = 0.019
+vetro = 18.775
+
 [materiali]
 crema = ["crema", 12]
 gomma = ["grigio scuro", 2]

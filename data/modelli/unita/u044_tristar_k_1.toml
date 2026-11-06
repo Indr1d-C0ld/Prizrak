@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [50.05, 50.09, 15.645]
 
+[corpo]
+volume_m3 = 1012.211
+massa_kg = 110080.0
+solidi = 9
+massa_max_kg = 244940.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Lockheed TriStar (RAF)», Specifications (Tristar K1): 242 684 lb, 540 000 lb [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 944.080
+metallo = 68.132
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

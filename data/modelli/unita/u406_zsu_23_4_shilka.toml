@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.54, 3.13, 2.62]
 
+[corpo]
+volume_m3 = 36.021
+massa_kg = 19000.0
+solidi = 12
+nota = "ZSU-23-4; le versioni tarde arrivano a 21 t"
+fonte_massa = "https://en.wikipedia.org/wiki/ZSU-23-4_Shilka (letta) [A]"
+
+[corpo.volumi_m3]
+antenna = 0.388
+gomma = 7.401
+metallo = 0.024
+oliva = 28.209
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

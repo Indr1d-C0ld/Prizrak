@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [4.45, 4.626, 2.76]
 
+[corpo]
+volume_m3 = 8.827
+massa_kg = 5000.0
+solidi = 28
+nota = "somma: trattore con falciatrice"
+fonte_massa = "STIMA [B]: John Deere 3040, 4161 kg di spedizione (https://www.tractordata.com/farm-tractors/001/8/0/1806-john-deere-3040-dimensions.html, letta) più falciatrice da circa 800 kg, ordine di grandezza"
+
+[corpo.volumi_m3]
+giallo = 0.505
+gomma = 2.156
+metallo = 1.052
+oliva_chiaro = 3.178
+vetro = 1.937
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

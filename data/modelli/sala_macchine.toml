@@ -7,6 +7,17 @@ fonti = [
 ]
 dimensioni_m = [120.0, 40.0, 32.0]
 
+[corpo]
+volume_m3 = 153600.000
+massa_kg = 38400000.0
+solidi = 1
+densita_kg_m3 = 250.0
+nota = "telaio, tavola delle turbine e macchine"
+fonte_massa = "STIMA [B]: classe salamacc: sala macchine: tavola in c.a. e turbine da migliaia di t"
+
+[corpo.volumi_m3]
+edificio = 153600.000
+
 [materiali]
 edificio = ["grigio chiaro", 8]
 tetto = ["grigio scuro", 6]

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.79, 1.79, 1.45]
 
+[corpo]
+volume_m3 = 7.472
+massa_kg = 1288.0
+solidi = 10
+nota = "Volvo 240: dato del 1989, versione USA, col pieno e senza conducente"
+fonte_massa = "https://en.wikipedia.org/wiki/Volvo_200_Series (letta) [B]"
+
+[corpo.volumi_m3]
+bianco = 4.901
+gomma = 0.267
+metallo = 0.006
+vetro = 2.298
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [9.288, 2.458, 2.818]
 
+[corpo]
+volume_m3 = 10.853
+massa_kg = 7000.0
+solidi = 25
+nota = "somma col carico disegnato: trattore, scudo e tronchi"
+fonte_massa = "STIMA [B]: John Deere 3040, 4161 kg di spedizione (https://www.tractordata.com/farm-tractors/001/8/0/1806-john-deere-3040-dimensions.html, letta), scudo circa 500 kg, tronchi trascinati circa 2 t"
+
+[corpo.volumi_m3]
+gomma = 2.156
+legno = 1.842
+metallo = 1.739
+rosso = 3.178
+vetro = 1.937
+
 [materiali]
 gomma = ["grigio scuro", 2]
 legno = ["sabbia", 4]

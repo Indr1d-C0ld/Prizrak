@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(prizrak VERSION 0.36.5 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
+project(prizrak VERSION 0.37.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
 
 # Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
 #   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
@@ -44,6 +44,7 @@ add_library(grafica STATIC
   grafica/src/caratteri.cpp
   grafica/src/resa_terreno.cpp
   grafica/src/modello.cpp
+  grafica/src/popolamento.cpp
   grafica/src/cockpit.cpp
   grafica/src/effetti.cpp)
 target_include_directories(grafica PUBLIC grafica/include)

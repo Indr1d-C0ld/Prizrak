@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [70.6, 68.3, 18.5]
 
+[corpo]
+volume_m3 = 26476.298
+massa_kg = 11914334.1
+solidi = 11
+densita_kg_m3 = 450.0
+nota = "muri spessi in mattoni o pietra"
+fonte_massa = "STIMA [B]: classe storico: edificio storico o isolato di centro: muri portanti spessi"
+
+[corpo.volumi_m3]
+bianco = 820.800
+intonaco = 21976.320
+metallo = 9.068
+roccia = 41.600
+tetto = 3588.910
+vetro = 39.600
+
 [materiali]
 bianco = ["crema", 15]
 intonaco = ["crema", 11]

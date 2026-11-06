@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [30.0, 22.0, 4.4]
 
+[corpo]
+volume_m3 = 165.275
+massa_kg = 38000.0
+solidi = 18
+nota = "somma dei pezzi disegnati, senza la piazzola di cemento da 30 × 22 m (da sola circa 300 t, non è un bersaglio che si muove): 2 rampe con missile, camion, radar"
+fonte_massa = "STIMA [B]: missile HY-2 circa 3 t, rampa circa 8 t, camion e radar circa 8 t ciascuno; dossier 12 §7.5 senza masse"
+
+[corpo.volumi_m3]
+antenna = 0.195
+calcestruzzo = 132.000
+gomma = 1.697
+metallo = 2.472
+missile = 5.007
+oliva = 23.904
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 calcestruzzo = ["grigio chiaro", 10]

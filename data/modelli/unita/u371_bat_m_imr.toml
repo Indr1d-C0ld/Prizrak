@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [6.5, 4.5, 2.68]
 
+[corpo]
+volume_m3 = 34.997
+massa_kg = 27500.0
+solidi = 6
+nota = "BAT-M, tipo principale; l'IMR ha il suo modello 3082"
+fonte_massa = "https://www.armedconflicts.com/-t19944 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.734
+metallo = 1.485
+oliva = 25.779
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

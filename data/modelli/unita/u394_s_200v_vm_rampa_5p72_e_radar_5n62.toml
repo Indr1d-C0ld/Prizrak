@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [13.0, 8.0, 6.295]
 
+[corpo]
+volume_m3 = 60.721
+massa_kg = 30000.0
+solidi = 8
+nota = "rampa 5P72 col missile: il modello non disegna il radar 5N62"
+fonte_massa = "STIMA [B]: missile con booster 7018 kg (https://en.wikipedia.org/wiki/S-200_missile_system, letta) più rampa su rotaia con la base circa 23 t per confronto; nessuna massa della rampa trovata"
+
+[corpo.volumi_m3]
+calcestruzzo = 41.600
+missile = 7.603
+oliva = 11.518
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 missile = ["crema", 13]

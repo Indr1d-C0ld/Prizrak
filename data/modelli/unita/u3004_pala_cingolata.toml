@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [6.02, 2.3, 3.2]
 
+[corpo]
+volume_m3 = 15.884
+massa_kg = 16000.0
+solidi = 12
+nota = "pala cingolata tipo Caterpillar 955"
+fonte_massa = "STIMA [B]: le misure del modello sono stimate su una pala da 15–18 t"
+
+[corpo.volumi_m3]
+giallo = 5.855
+gomma = 2.882
+metallo = 5.144
+vetro = 2.002
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

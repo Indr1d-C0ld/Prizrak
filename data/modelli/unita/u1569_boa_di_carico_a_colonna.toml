@@ -9,6 +9,23 @@ fonti = [
 ]
 dimensioni_m = [62.258, 16.0, 40.0]
 
+[corpo]
+volume_m3 = 2270.273
+massa_kg = 908109.0
+solidi = 8
+densita_kg_m3 = 400.0
+nota = "scafo cavo in acciaio"
+fonte_massa = "STIMA [B]: classe boa: boa di carico o colonna"
+
+[corpo.volumi_m3]
+acciaio = 15.399
+antenna = 0.729
+bianco = 688.014
+giallo = 385.453
+gomma = 9.705
+oliva_chiaro = 42.423
+scafo_rosso = 1128.550
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

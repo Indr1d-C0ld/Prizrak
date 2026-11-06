@@ -8,6 +8,17 @@ fonti = [
 ]
 dimensioni_m = [18.0, 1.0, 16.0]
 
+[corpo]
+volume_m3 = 50.000
+massa_kg = 10000.0
+solidi = 1
+densita_kg_m3 = 200.0
+nota = "aste d'acciaio ingrossate dal modello"
+fonte_massa = "STIMA [B]: classe aste: traliccio leggero, portale o torre da campo"
+
+[corpo.volumi_m3]
+acciaio = 50.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 

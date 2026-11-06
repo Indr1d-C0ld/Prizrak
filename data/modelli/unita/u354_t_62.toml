@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [9.34, 3.3, 2.38]
 
+[corpo]
+volume_m3 = 30.703
+massa_kg = 37000.0
+solidi = 6
+nota = "T-62"
+fonte_massa = "https://en.wikipedia.org/wiki/T-62 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.442
+metallo = 0.042
+oliva = 23.219
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

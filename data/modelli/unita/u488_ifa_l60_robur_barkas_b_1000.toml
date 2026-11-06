@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.53, 1.94, 1.85]
 
+[corpo]
+volume_m3 = 17.973
+massa_kg = 1240.0
+solidi = 11
+nota = "Barkas B 1000, tipo principale: 2,24 t di massa totale meno 1,0 t di carico utile, conto mio"
+fonte_massa = "https://de.wikipedia.org/wiki/Barkas_B_1000 (letta) [B]"
+
+[corpo.volumi_m3]
+bianco = 13.704
+gomma = 0.313
+metallo = 0.007
+vetro = 3.948
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

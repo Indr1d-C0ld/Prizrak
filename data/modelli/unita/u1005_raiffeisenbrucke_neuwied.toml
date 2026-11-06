@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [485.0, 39.0, 91.77]
 
+[corpo]
+volume_m3 = 68006.742
+massa_kg = 23802359.6
+solidi = 22
+densita_kg_m3 = 350.0
+nota = "impalcato d'acciaio, stralli, piloni e pile"
+fonte_massa = "STIMA [B]: classe pontestrall: ponte d'acciaio strallato o ad arco: tarata su Severinsbrücke e Rendsburg, 340–510 kg/m³"
+
+[corpo.volumi_m3]
+acciaio = 58628.234
+calcestruzzo = 6657.600
+metallo = 232.858
+pista = 2488.050
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [16.26, 17.53, 3.808]
 
+[corpo]
+volume_m3 = 39.335
+massa_kg = 11321.0
+solidi = 10
+massa_max_kg = 20865.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse dell'A-10C (Wikipedia en, Fairchild Republic A-10): stessa cellula dell'A-10A, avionica diversa; la pagina non dà l'A"
+
+[corpo.volumi_m3]
+marrone = 24.588
+metallo = 5.807
+nero = 0.735
+verde = 7.696
+vetro = 0.508
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

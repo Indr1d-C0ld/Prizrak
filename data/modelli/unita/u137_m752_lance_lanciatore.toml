@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [6.4, 2.69, 2.989]
 
+[corpo]
+volume_m3 = 45.281
+massa_kg = 10300.0
+solidi = 8
+nota = "M752: 22 700 lb di combattimento del lanciatore semovente; la pagina non dice se col missile"
+fonte_massa = "https://mail.vought.org/products/html/lancespec.html (letta; la pagina dice «self-propelled launcher» senza sigla, il dossier 12 §3.2 dà il M752) [B]"
+
+[corpo.volumi_m3]
+gomma = 6.370
+metallo = 1.395
+missile = 1.055
+nero = 33.161
+verde = 3.300
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

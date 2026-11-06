@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [157.0, 27.0, 50.22]
 
+[corpo]
+volume_m3 = 144550.729
+massa_kg = 15600000.0
+solidi = 6
+nota = "tipo principale TT-Line (Peter Pan del 1986, 31 360 GT, 4110 DWT), scalato sul modello"
+fonte_massa = "STIMA [B]: la pagina dà GT e DWT, non il dislocamento. Calcolo: 157 x 27 x 6,2 m x Cb 0,58 x 1,025 = 15 620 t; pescaggio dalla pagina, Cb ipotizzato"
+
+[corpo.volumi_m3]
+bianco = 144401.163
+metallo = 0.257
+rosso = 149.308
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

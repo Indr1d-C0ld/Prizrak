@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.01, 2.58, 3.2]
 
+[corpo]
+volume_m3 = 52.436
+massa_kg = 16000.0
+solidi = 18
+nota = "M812 più una campata di ponte a nastro"
+fonte_massa = "STIMA [B]: camion da 5 t a passo lungo, circa 9,7 t; campata 6350 kg è quella dell'Improved Ribbon Bridge, successore, da un estratto di ricerca (pagina non aperta)"
+
+[corpo.volumi_m3]
+gomma = 1.495
+marrone = 46.592
+metallo = 4.237
+vetro = 0.111
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

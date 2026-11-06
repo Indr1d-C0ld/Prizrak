@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [16.232, 13.41, 4.741]
 
+[corpo]
+volume_m3 = 29.160
+massa_kg = 3193.0
+solidi = 15
+massa_max_kg = 5670.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Kaman SH-2 Seasprite», Specifications (SH-2F): 7040 lb, 12 500 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.534
+grigio_aereo = 27.349
+metallo = 0.867
+vetro = 0.408
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_aereo = ["grigio-blu", 10]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [19.03, 11.856, 4.155]
 
+[corpo]
+volume_m3 = 38.965
+massa_kg = 12160.0
+solidi = 8
+massa_max_kg = 19430.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse del Su-17M4 (Wikipedia en): stessa cellula, con i contenitori da ricognizione"
+
+[corpo.volumi_m3]
+metallo = 0.094
+oliva = 38.228
+vetro = 0.643
+
 [materiali]
 metallo = ["grigio scuro", 9]
 oliva = ["verde", 7]

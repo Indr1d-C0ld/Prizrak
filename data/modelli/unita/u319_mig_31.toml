@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [22.69, 13.46, 4.974]
 
+[corpo]
+volume_m3 = 80.901
+massa_kg = 21820.0
+solidi = 12
+massa_max_kg = 46200.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Mikoyan MiG-31», Specifications (MiG-31) [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 79.453
+metallo = 0.388
+vetro = 1.060
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [180.0, 26.0, 36.02]
 
+[corpo]
+volume_m3 = 49673.086
+massa_kg = 18474000.0
+solidi = 9
+nota = "tipo principale LPH Iwo Jima (Guadalcanal, Okinawa), dislocamento a pieno carico; 11 000 a vuoto; tons della pagina; LPD Trenton e La Salle non letti"
+fonte_massa = "https://en.wikipedia.org/wiki/Iwo_Jima-class_amphibious_assault_ship [M]"
+
+[corpo.volumi_m3]
+metallo = 0.643
+pista = 2210.000
+scafo_grigio = 47462.443
+
 [materiali]
 metallo = ["grigio scuro", 9]
 pista = ["grigio scuro", 9]

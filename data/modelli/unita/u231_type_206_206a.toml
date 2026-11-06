@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [48.5, 4.25, 6.93]
 
+[corpo]
+volume_m3 = 602.552
+massa_kg = 456000.0
+solidi = 2
+nota = "dislocamento in superficie (senza acqua nelle casse di zavorra); 500 t in immersione"
+fonte_massa = "dossier 19 §16.1 [A]"
+
+[corpo.volumi_m3]
+scafo_nero = 602.552
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

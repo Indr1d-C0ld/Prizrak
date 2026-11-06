@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [11.01, 3.08, 3.0]
 
+[corpo]
+volume_m3 = 81.439
+massa_kg = 25000.0
+solidi = 20
+nota = "9P71 con missile"
+fonte_massa = "STIMA [B]: BAZ-6944 8×8 anfibio più missile da 4630 kg (https://en.wikipedia.org/wiki/OTR-23_Oka, letta); nessuna massa del lanciatore letta"
+
+[corpo.volumi_m3]
+gomma = 1.647
+metallo = 5.391
+oliva = 74.279
+vetro = 0.122
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

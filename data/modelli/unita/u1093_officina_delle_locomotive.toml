@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [140.2, 26.4, 21.0]
 
+[corpo]
+volume_m3 = 57901.480
+massa_kg = 7527192.4
+solidi = 16
+densita_kg_m3 = 130.0
+nota = "muri in mattoni, capriate e macchine leggere"
+fonte_massa = "STIMA [B]: classe opificio: fabbrica, rimessa od officina in muratura: guscio pesante con grande vuoto"
+
+[corpo.volumi_m3]
+acciaio = 4.320
+legno = 15.600
+mattone = 34060.000
+metallo = 17.160
+tetto_scuro = 6626.400
+vetro = 17178.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 legno = ["sabbia", 4]

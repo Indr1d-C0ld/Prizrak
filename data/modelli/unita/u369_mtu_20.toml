@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [11.6, 3.4, 2.98]
 
+[corpo]
+volume_m3 = 66.746
+massa_kg = 37000.0
+solidi = 6
+nota = "MTU-20 col ponte"
+fonte_massa = "STIMA [B]: scafo T-55 senza torretta, circa 27 t, più ponte da 20 m a sbalzo; da T-54/T-55 (36 t, https://en.wikipedia.org/wiki/T-54/T-55, letta), nessuna massa propria letta"
+
+[corpo.volumi_m3]
+gomma = 6.862
+oliva = 59.883
+
 [materiali]
 gomma = ["grigio scuro", 2]
 oliva = ["verde", 7]

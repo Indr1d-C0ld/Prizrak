@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [8.97, 2.964, 2.88]
 
+[corpo]
+volume_m3 = 25.599
+massa_kg = 21600.0
+solidi = 21
+nota = "MAZ-537, solo il trattore: il semirimorchio non è modellato"
+fonte_massa = "https://en.wikipedia.org/wiki/MAZ-537 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 1.520
+metallo = 4.862
+oliva = 19.066
+vetro = 0.151
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

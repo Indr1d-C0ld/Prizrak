@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [300.0, 30.0, 44.0]
 
+[corpo]
+volume_m3 = 48400.000
+massa_kg = 29040000.0
+solidi = 8
+densita_kg_m3 = 600.0
+nota = "cassone in c.a. e pile"
+fonte_massa = "STIMA [B]: classe viadotto: viadotto o cavalcavia in c.a.: 300 m per 30 m ≈ 27 000 t su 48 000 m³"
+
+[corpo.volumi_m3]
+calcestruzzo = 48400.000
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [14.4, 2.88, 4.791]
 
+[corpo]
+volume_m3 = 104.648
+massa_kg = 30000.0
+solidi = 20
+nota = "carro torre su base VT 98"
+fonte_massa = "STIMA [B]: automotrice a due assi leggera con torre, ordine di grandezza"
+
+[corpo.volumi_m3]
+giallo = 2.430
+metallo = 0.363
+rosso = 69.717
+vetro = 32.137
+
 [materiali]
 giallo = ["fisso", 209]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [53.1, 43.2, 10.744]
 
+[corpo]
+volume_m3 = 611.575
+massa_kg = 71600.0
+solidi = 10
+massa_max_kg = 165000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Ilyushin Il-62», Specifications (Il-62M) [M]"
+
+[corpo.volumi_m3]
+bianco = 587.622
+metallo = 23.954
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

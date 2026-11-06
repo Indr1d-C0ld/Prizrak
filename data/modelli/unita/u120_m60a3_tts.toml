@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.44, 3.63, 3.25]
 
+[corpo]
+volume_m3 = 47.216
+massa_kg = 52600.0
+solidi = 6
+nota = "M60A3 in ordine di combattimento; afvdatabase dà 51 350 kg"
+fonte_massa = "dossier 12 §2.1 [A]"
+
+[corpo.volumi_m3]
+gomma = 11.598
+metallo = 0.050
+nero = 5.892
+verde = 29.676
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

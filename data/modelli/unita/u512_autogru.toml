@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [12.01, 2.63, 3.8]
 
+[corpo]
+volume_m3 = 42.207
+massa_kg = 48000.0
+solidi = 23
+nota = "autogru a quattro assi da 50–60 t"
+fonte_massa = "STIMA [B]: ordine di grandezza delle autogru a quattro assi con 12 t per asse; dossier 19 §9.1 dà solo il numero di assi"
+
+[corpo.volumi_m3]
+giallo = 29.651
+gomma = 2.645
+metallo = 9.781
+vetro = 0.131
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

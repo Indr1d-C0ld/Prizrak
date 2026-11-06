@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [24.2, 6.5, 14.02]
 
+[corpo]
+volume_m3 = 215.177
+massa_kg = 200000.0
+solidi = 5
+nota = "dhow da trasporto generico, carico"
+fonte_massa = "STIMA [B]: nessuna misura letta. Calcolo: 24 x 6,5 x 2,5 m x Cb 0,50 x 1,025 = 200 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 5.844
+legno = 34.692
+scafo_nero = 174.642
+
 [materiali]
 bianco = ["crema", 15]
 legno = ["sabbia", 4]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [7.5, 16.5, 1.383]
 
+[corpo]
+volume_m3 = 2.041
+massa_kg = 295.0
+solidi = 7
+massa_max_kg = 480.0
+nota = "a vuoto; massima al decollo; ASK 13, a metà fra il Ka 8 (191 e 310 kg) e l'ASK 21 (360 e 600 kg); il modello ha misure medie"
+fonte_massa = "Wikipedia en, «Schleicher ASK 13», Specifications [M]"
+
+[corpo.volumi_m3]
+bianco = 1.997
+vetro = 0.043
+
 [materiali]
 bianco = ["crema", 15]
 vetro = ["grigio-blu", 4]

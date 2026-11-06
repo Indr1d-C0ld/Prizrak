@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [7.898, 33.0, 17.0]
 
+[corpo]
+volume_m3 = 494.321
+massa_kg = 45000.0
+solidi = 15
+nota = "antenna da 33 m su traliccio con cabine"
+fonte_massa = "STIMA [B]: grande radar semifisso, ordine di grandezza dal volume del traliccio; nessuna massa trovata"
+
+[corpo.volumi_m3]
+acciaio = 5.550
+antenna = 403.223
+calcestruzzo = 8.100
+metallo = 0.648
+oliva = 76.800
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

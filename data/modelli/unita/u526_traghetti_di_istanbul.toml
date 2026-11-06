@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [60.0, 11.5, 17.02]
 
+[corpo]
+volume_m3 = 5680.762
+massa_kg = 990000.0
+solidi = 6
+nota = "vapur urbano generico da 60 m, come il modello"
+fonte_massa = "STIMA [B]: il dossier 14 §3.3 non dà misure e nessun dislocamento trovato. Calcolo: 60 x 11,5 x 2,8 m x Cb 0,50 x 1,025 = 990 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 5639.538
+giallo = 41.129
+metallo = 0.094
+
 [materiali]
 bianco = ["crema", 15]
 giallo = ["fisso", 209]

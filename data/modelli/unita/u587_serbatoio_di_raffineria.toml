@@ -10,6 +10,22 @@ fonti = [
 ]
 dimensioni_m = [67.306, 62.568, 18.864]
 
+[corpo]
+volume_m3 = 54788.983
+massa_kg = 1643669.5
+solidi = 13
+massa_max_kg = 42078000.0
+densita_kg_m3 = 30.0
+nota = "A VUOTO: lamiera e fondazione. massa_max_kg = pieno al 90% di carburante o greggio"
+fonte_massa = "STIMA [B]: classe serbatoio: serbatoio d'acciaio: un 30 m di diametro ≈ 250 t a vuoto su 9500 m³"
+
+[corpo.volumi_m3]
+acciaio = 52.276
+argento = 51531.992
+bianco = 826.593
+edificio = 36.000
+metallo = 2342.122
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 argento = ["grigio chiaro", 14]

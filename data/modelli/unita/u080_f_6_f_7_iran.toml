@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [12.54, 9.0, 3.242]
 
+[corpo]
+volume_m3 = 12.096
+massa_kg = 5172.0
+solidi = 9
+massa_max_kg = 7560.0
+nota = "a vuoto; massima al decollo; tipo principale F-6 (J-6); l'F-7 è diverso, J-7MG 5292 e 9100 kg"
+fonte_massa = "Wikipedia en, «Shenyang J-6», Specifications (J-6) [M]"
+
+[corpo.volumi_m3]
+argento = 11.858
+metallo = 0.028
+vetro = 0.209
+
 [materiali]
 argento = ["grigio chiaro", 14]
 metallo = ["grigio scuro", 9]

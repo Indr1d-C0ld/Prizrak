@@ -10,6 +10,16 @@ fonti = [
 ]
 dimensioni_m = [156.0, 10.902, 15.476]
 
+[corpo]
+volume_m3 = 12925.159
+massa_kg = 10600000.0
+solidi = 3
+nota = "tipo principale Delta III; dislocamento in superficie (senza acqua nelle casse di zavorra); 13 700 t in immersione; en.wikipedia dà 13 500/18 200 su uno scafo da 166 m, diverso dal modello; Typhoon, Victor, Alfa e Oscar diversi"
+fonte_massa = "https://de.wikipedia.org/wiki/Projekt_667BDR [M]"
+
+[corpo.volumi_m3]
+scafo_nero = 12925.159
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

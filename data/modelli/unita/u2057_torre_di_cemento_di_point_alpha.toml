@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [10.0, 10.0, 21.0]
 
+[corpo]
+volume_m3 = 314.861
+massa_kg = 251888.4
+solidi = 7
+densita_kg_m3 = 800.0
+nota = "c.a. prefabbricato sottile"
+fonte_massa = "STIMA [B]: classe torrecem: torre di guardia in calcestruzzo: anelli sottili, pieni in basso"
+
+[corpo.volumi_m3]
+antenna = 0.022
+calcestruzzo = 241.664
+pista = 12.000
+tetto_scuro = 14.700
+vetro = 46.475
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 calcestruzzo = ["grigio chiaro", 10]

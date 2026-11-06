@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [7.988, 3.24, 3.09]
 
+[corpo]
+volume_m3 = 44.986
+massa_kg = 29030.0
+solidi = 6
+nota = "M44T: 32 tonnellate corte della scheda"
+fonte_massa = "https://en.wikipedia.org/wiki/M44_self-propelled_howitzer (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 9.684
+marrone = 13.852
+metallo = 0.163
+verde = 21.287
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

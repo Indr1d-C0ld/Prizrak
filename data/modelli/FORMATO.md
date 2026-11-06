@@ -9,6 +9,20 @@ categoria = "radar"                     # radar, lanciatore, veicolo, generatore
 fonti = ["dossier 12 §…", "…"]          # da dove vengono misure e forme, con la confidenza
 dimensioni_m = [6.1, 2.4, 3.5]          # lunghezza (x), larghezza (y), altezza (z) d'ingombro
 
+# il corpo, per il modello di danno: lo scrive tools/modelli/corpi.py, non i generatori. Una prova controlla che ci sia sempre
+[corpo]
+volume_m3 = 18.4                        # dalla geometria: la somma dei solidi; dove si compenetrano conta due volte
+massa_kg = 9000.0                       # dalla fonte, o volume × densità apparente per gli edifici
+solidi = 7
+massa_max_kg = 30845.0                  # facoltativa: i velivoli, massima al decollo; massa_kg è a vuoto
+densita_kg_m3 = 300.0                   # facoltativa: se la massa viene dalla densità
+nota = "..."
+fonte_massa = "..."                     # la fonte con la confidenza, o «STIMA [B]: perché»
+
+[corpo.volumi_m3]                       # per materiale, come nomi di [materiali]
+pelle = 12.1
+antenna = 6.3
+
 # materiali: vernice e gradino da 0 a 15 come nelle tavole (tools/stile/palette.py: indice(nome, gradino)),
 # oppure un indice fisso della palette senza luce
 [materiali]

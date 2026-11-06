@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [160.16, 100.16, 6.5]
 
+[corpo]
+volume_m3 = 13244.018
+massa_kg = 17217223.4
+solidi = 24
+densita_kg_m3 = 1300.0
+nota = "terra e calcestruzzo, col vuoto interno"
+fonte_massa = "STIMA [B]: classe tumulo: tumulo coperto di terra: terra a 1600 kg/m³ su un nucleo in c.a. cavo"
+
+[corpo.volumi_m3]
+acciaio = 72.800
+calcestruzzo = 480.768
+erba = 12636.000
+metallo = 8.000
+terra = 46.450
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

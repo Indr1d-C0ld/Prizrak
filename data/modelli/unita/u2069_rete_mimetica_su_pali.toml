@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [22.0, 16.0, 4.5]
 
+[corpo]
+volume_m3 = 21.225
+massa_kg = 127.3
+solidi = 6
+densita_kg_m3 = 6.0
+nota = "rete e pali"
+fonte_massa = "STIMA [B]: classe rete: rete mimetica: il modello chiude un volume che è aria"
+
+[corpo.volumi_m3]
+marrone = 21.120
+metallo = 0.105
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

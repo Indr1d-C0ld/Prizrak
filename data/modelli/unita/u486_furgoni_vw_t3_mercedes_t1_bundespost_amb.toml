@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.58, 1.94, 1.93]
 
+[corpo]
+volume_m3 = 18.958
+massa_kg = 1395.0
+solidi = 11
+nota = "VW T3, tipo principale"
+fonte_massa = "https://en.wikipedia.org/wiki/Volkswagen_Type_2_(T3) (letta) [A]"
+
+[corpo.volumi_m3]
+bianco = 14.450
+gomma = 0.341
+metallo = 0.008
+vetro = 4.158
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

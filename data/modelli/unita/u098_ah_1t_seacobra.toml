@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [18.58, 14.63, 4.41]
 
+[corpo]
+volume_m3 = 14.152
+massa_kg = 3640.0
+solidi = 21
+massa_max_kg = 6350.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: fra AH-1J (2998 e 4536 kg) e AH-1W (4627 e 6690 kg), entrambi Wikipedia en, Bell AH-1 SuperCobra; l'AH-1T ne è il passaggio"
+
+[corpo.volumi_m3]
+gomma = 0.507
+metallo = 1.273
+oliva = 12.180
+vetro = 0.192
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

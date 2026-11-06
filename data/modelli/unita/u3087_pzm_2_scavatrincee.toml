@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [7.138, 2.56, 3.863]
 
+[corpo]
+volume_m3 = 22.125
+massa_kg = 12800.0
+solidi = 24
+nota = "PZM-2"
+fonte_massa = "https://en.wikipedia.org/wiki/PZM-2 (letta) [A]"
+
+[corpo.volumi_m3]
+acciaio = 0.884
+gomma = 3.953
+metallo = 5.824
+oliva = 8.451
+vetro = 3.012
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 gomma = ["grigio scuro", 2]

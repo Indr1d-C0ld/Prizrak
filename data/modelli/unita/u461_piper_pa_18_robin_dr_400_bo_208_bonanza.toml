@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [6.96, 8.72, 2.155]
 
+[corpo]
+volume_m3 = 4.391
+massa_kg = 598.0
+solidi = 10
+massa_max_kg = 1050.0
+nota = "a vuoto; massima al decollo; tipo principale Robin DR400, per le misure, versione mediana della tabella"
+fonte_massa = "Wikipedia en, «Robin DR400», tabella delle versioni [M]"
+
+[corpo.volumi_m3]
+bianco = 4.272
+gomma = 0.010
+metallo = 0.001
+vetro = 0.107
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

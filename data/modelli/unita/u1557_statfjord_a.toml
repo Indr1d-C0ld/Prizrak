@@ -9,6 +9,23 @@ fonti = [
 ]
 dimensioni_m = [168.88, 103.56, 119.0]
 
+[corpo]
+volume_m3 = 123161.423
+massa_kg = 290000000.0
+solidi = 38
+nota = "a secco, anche la parte sommersa; a galla con la zavorra molto di più"
+fonte_massa = "https://en.wikipedia.org/wiki/Statfjord_oil_field (letta): circa 250 000 t di calcestruzzo e 40 000 t di ponti; CALCOLO [M]"
+
+[corpo.volumi_m3]
+acciaio = 78318.906
+bianco = 116.790
+calcestruzzo = 16837.332
+giallo = 10538.289
+metallo = 5.231
+oliva_chiaro = 407.291
+scafo_rosso = 9216.000
+vetro = 7721.584
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 bianco = ["crema", 15]

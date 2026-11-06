@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [17.69, 22.76, 3.949]
 
+[corpo]
+volume_m3 = 74.788
+massa_kg = 6680.0
+solidi = 15
+massa_max_kg = 10387.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Short C-23 Sherpa», Specifications (C-23A): 14 727 lb, 22 900 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.049
+marrone = 4.628
+metallo = 2.472
+nero = 64.597
+verde = 3.042
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

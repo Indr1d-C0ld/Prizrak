@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.5, 1.88, 3.576]
 
+[corpo]
+volume_m3 = 7.037
+massa_kg = 3000.0
+solidi = 16
+nota = "nastro semovente"
+fonte_massa = "STIMA [B]: ordine di grandezza; nessuna scheda letta"
+
+[corpo.volumi_m3]
+giallo = 4.170
+gomma = 1.986
+metallo = 0.139
+vetro = 0.743
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

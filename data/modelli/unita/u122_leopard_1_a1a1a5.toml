@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [9.54, 3.37, 2.59]
 
+[corpo]
+volume_m3 = 36.377
+massa_kg = 42400.0
+solidi = 6
+nota = "Leopard 1A1A1–A5: il valore alto dell'intervallo 40–42,4 t, quello delle versioni con corazza aggiuntiva che il modello rappresenta"
+fonte_massa = "dossier 12 §2.2 [A]"
+
+[corpo.volumi_m3]
+gomma = 9.469
+metallo = 0.056
+verde = 26.851
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

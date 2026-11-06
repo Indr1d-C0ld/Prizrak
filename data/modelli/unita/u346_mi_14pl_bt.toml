@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [26.752, 21.29, 6.951]
 
+[corpo]
+volume_m3 = 66.947
+massa_kg = 11750.0
+solidi = 17
+massa_max_kg = 14000.0
+nota = "a vuoto; massima al decollo; Mi-14PL"
+fonte_massa = "Wikipedia en, «Mil Mi-14», Specifications (Mi-14PL) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.806
+grigio_chiaro = 64.004
+metallo = 1.454
+vetro = 0.683
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

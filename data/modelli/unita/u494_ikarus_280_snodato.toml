@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [16.51, 2.58, 3.165]
 
+[corpo]
+volume_m3 = 147.415
+massa_kg = 12580.0
+solidi = 14
+nota = "Ikarus 280 a vuoto"
+fonte_massa = "https://en.wikipedia.org/wiki/Ikarus_280 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 3.453
+metallo = 0.021
+rosso = 115.005
+vetro = 28.936
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

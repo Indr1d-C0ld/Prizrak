@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [46.7, 43.9, 15.663]
 
+[corpo]
+volume_m3 = 953.301
+massa_kg = 79166.0
+solidi = 8
+massa_max_kg = 164000.0
+nota = "a vuoto; massima al decollo; A310-325; il -200 ha 144 000 kg di massima"
+fonte_massa = "Wikipedia en, «Airbus A310», Specifications (A310-325) [M]"
+
+[corpo.volumi_m3]
+bianco = 906.848
+metallo = 46.452
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

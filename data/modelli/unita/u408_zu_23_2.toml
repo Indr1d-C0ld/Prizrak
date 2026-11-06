@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [4.628, 1.906, 1.818]
 
+[corpo]
+volume_m3 = 1.038
+massa_kg = 950.0
+solidi = 10
+nota = "ZU-23-2"
+fonte_massa = "https://en.wikipedia.org/wiki/ZU-23-2 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.343
+metallo = 0.103
+oliva = 0.591
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

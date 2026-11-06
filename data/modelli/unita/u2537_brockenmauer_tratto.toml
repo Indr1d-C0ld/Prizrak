@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [30.1, 1.6, 3.6]
 
+[corpo]
+volume_m3 = 39.187
+massa_kg = 94049.3
+solidi = 13
+densita_kg_m3 = 2400.0
+nota = "calcestruzzo pieno"
+fonte_massa = "STIMA [B]: classe muro: muro di calcestruzzo"
+
+[corpo.volumi_m3]
+calcestruzzo = 37.920
+calcestruzzo_scuro = 1.267
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [95.0, 13.5, 24.02]
 
+[corpo]
+volume_m3 = 15627.447
+massa_kg = 3500000.0
+solidi = 6
+nota = "postale costiero generico da 95 m, come il modello; 2191 GT la Nordstjernen di riferimento"
+fonte_massa = "STIMA [B]: la pagina non dà il dislocamento. Calcolo: 95 x 13,5 x 4,6 m x Cb 0,58 x 1,025 = 3505 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 7670.376
+metallo = 0.083
+rosso = 37.533
+scafo_nero = 7919.455
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

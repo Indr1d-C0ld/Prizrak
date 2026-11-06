@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [67.374, 100.04, 109.124]
 
+[corpo]
+volume_m3 = 89250.537
+massa_kg = 21600000.0
+solidi = 11
+nota = "3200 t di parte mobile più la fondazione"
+fonte_massa = "https://en.wikipedia.org/wiki/Effelsberg_100-m_Radio_Telescope (letta): 3200 t; CALCOLO più 8000 m³ di fondazione del modello a 2300 kg/m³ [M]"
+
+[corpo.volumi_m3]
+acciaio = 17465.010
+antenna = 63825.364
+calcestruzzo = 7837.326
+metallo = 122.837
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

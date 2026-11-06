@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [8.95, 3.25, 2.74]
 
+[corpo]
+volume_m3 = 43.936
+massa_kg = 28200.0
+solidi = 6
+nota = "2S5"
+fonte_massa = "https://en.wikipedia.org/wiki/2S5_Giatsint-S (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 10.550
+metallo = 0.089
+oliva = 33.298
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

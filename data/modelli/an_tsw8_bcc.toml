@@ -11,6 +11,18 @@ fonti = [
 ]
 dimensioni_m = [6.65, 2.84, 6.0]
 
+[corpo]
+volume_m3 = 22.178
+massa_kg = 3000.0
+solidi = 36
+fonte_massa = "STIMA [B]: shelter di 4,3 × 2,1 × 2,0 m su rimorchio a due assi: 2–4 t; nessuna fonte trovata"
+
+[corpo.volumi_m3]
+apertura = 0.021
+gomma = 0.687
+metallo = 0.260
+verde = 21.210
+
 [materiali]
 apertura = ["fisso", 32]
 gomma = ["grigio scuro", 2]

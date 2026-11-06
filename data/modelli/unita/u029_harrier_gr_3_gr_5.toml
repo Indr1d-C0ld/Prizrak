@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [14.27, 7.7, 2.776]
 
+[corpo]
+volume_m3 = 21.192
+massa_kg = 6139.0
+solidi = 14
+massa_max_kg = 11431.0
+nota = "a vuoto; massima al decollo; GR.3; il GR.5 ha ala più grande e massima maggiore"
+fonte_massa = "Wikipedia en, «Hawker Siddeley Harrier», Specifications (Harrier GR.3): 13 535 lb, 25 200 lb [M]"
+
+[corpo.volumi_m3]
+marrone = 18.874
+metallo = 0.316
+nero = 0.238
+verde = 1.421
+vetro = 0.342
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

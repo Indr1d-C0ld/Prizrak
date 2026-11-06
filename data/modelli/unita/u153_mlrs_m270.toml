@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.85, 2.97, 2.6]
 
+[corpo]
+volume_m3 = 42.977
+massa_kg = 25000.0
+solidi = 7
+nota = "MLRS M270 carico"
+fonte_massa = "dossier 12 §3.1 [A]"
+
+[corpo.volumi_m3]
+gomma = 7.158
+marrone = 5.551
+nero = 5.551
+verde = 24.718
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

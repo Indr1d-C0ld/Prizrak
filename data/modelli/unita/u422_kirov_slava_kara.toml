@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [250.1, 28.5, 50.72]
 
+[corpo]
+volume_m3 = 103303.810
+massa_kg = 25860000.0
+solidi = 14
+nota = "tipo principale Kirov (progetto 1144), dislocamento pieno; 23 750 standard; Slava e Kara molto più leggere"
+fonte_massa = "https://navypedia.org/ships/russia/ru_cr_kirov80.htm [M]"
+
+[corpo.volumi_m3]
+bianco = 78.944
+metallo = 20.997
+scafo_grigio = 103203.870
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

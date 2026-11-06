@@ -10,6 +10,26 @@ fonti = [
 ]
 dimensioni_m = [119.62, 102.566, 27.0]
 
+[corpo]
+volume_m3 = 21185.684
+massa_kg = 7203132.7
+solidi = 21
+densita_kg_m3 = 340.0
+nota = "tutto ciò che il modello chiude, roccia e terra comprese; acqua esclusa, serbatoi vuoti"
+fonte_massa = "STIMA [B]: classe complesso: complesso di oggetti diversi: somma per materiale dei solidi del modello (terra 1600, erba 1400, roccia 2500, calcestruzzo 900, edifici 300, acciaio 300, argento 60, acqua 0)"
+
+[corpo.volumi_m3]
+calcestruzzo = 1368.720
+edificio = 16294.333
+legno = 9.000
+mattone = 466.184
+metallo = 1.127
+pista = 178.500
+roccia = 5.173
+rosso = 57.600
+tetto_scuro = 510.047
+vetro = 2295.000
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

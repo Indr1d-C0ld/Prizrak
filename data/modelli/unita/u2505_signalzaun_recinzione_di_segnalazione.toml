@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [40.1, 3.25, 2.05]
 
+[corpo]
+volume_m3 = 2.770
+massa_kg = 553.9
+solidi = 18
+densita_kg_m3 = 200.0
+nota = "rete e paletti: la lastra del modello è quasi aria"
+fonte_massa = "STIMA [B]: classe recinto: recinzione"
+
+[corpo.volumi_m3]
+calcestruzzo = 0.226
+metallo = 0.144
+terra = 2.400
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 metallo = ["grigio scuro", 9]

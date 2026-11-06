@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [32.076, 24.08, 8.991]
 
+[corpo]
+volume_m3 = 143.017
+massa_kg = 15071.0
+solidi = 20
+massa_max_kg = 33339.0
+nota = "a vuoto; massima al decollo; CH-53E"
+fonte_massa = "Wikipedia en, «Sikorsky CH-53E Super Stallion», Specifications (CH-53E): 33 226 lb, 73 500 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 1.368
+metallo = 7.147
+oliva = 133.206
+vetro = 1.295
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

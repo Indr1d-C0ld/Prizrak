@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [41.0, 39.9, 11.281]
 
+[corpo]
+volume_m3 = 317.217
+massa_kg = 56245.0
+solidi = 10
+massa_max_kg = 146284.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Boeing RC-135», Specifications (RC-135): 124 000 lb, 322 500 lb [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 308.158
+metallo = 9.058
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

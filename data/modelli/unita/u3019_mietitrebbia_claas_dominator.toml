@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [8.51, 6.0, 3.86]
 
+[corpo]
+volume_m3 = 48.955
+massa_kg = 9500.0
+solidi = 24
+nota = "Dominator 106 con cabina; la pagina non dice se con la barra"
+fonte_massa = "https://www.koneviesti.fi/en/konedata/puimurit/claas/claas-dominator-56-106 (letta) [B]"
+
+[corpo.volumi_m3]
+giallo = 2.387
+gomma = 3.038
+metallo = 0.845
+oliva_chiaro = 40.310
+vetro = 2.374
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

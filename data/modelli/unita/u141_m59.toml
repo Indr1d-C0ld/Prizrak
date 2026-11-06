@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [5.614, 3.264, 2.749]
 
+[corpo]
+volume_m3 = 59.976
+massa_kg = 19300.0
+solidi = 6
+nota = "M59, peso di combattimento"
+fonte_massa = "https://afvdatabase.com/usa/apcm59.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 9.161
+oliva = 50.815
+
 [materiali]
 gomma = ["grigio scuro", 2]
 oliva = ["verde", 7]

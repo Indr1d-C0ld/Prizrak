@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [30.0, 5.2, 9.02]
 
+[corpo]
+volume_m3 = 397.552
+massa_kg = 100000.0
+solidi = 10
+nota = "motovedetta generica da 30 m, come il modello"
+fonte_massa = "STIMA [B]: il dossier 19 §17.4 dà solo 20-40 m e la classe non è scelta. Calcolo: 30 x 5,2 x 1,5 m x Cb 0,42 x 1,025 = 101 t; pescaggio e Cb ipotizzati per una motovedetta veloce"
+
+[corpo.volumi_m3]
+antenna = 0.588
+metallo = 0.087
+scafo_grigio = 396.877
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

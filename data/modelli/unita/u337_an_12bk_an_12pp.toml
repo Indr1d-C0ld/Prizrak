@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [33.1, 38.0, 9.197]
 
+[corpo]
+volume_m3 = 269.053
+massa_kg = 28000.0
+solidi = 22
+massa_max_kg = 61000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Antonov An-12», Specifications (An-12) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.239
+grigio_chiaro = 255.725
+metallo = 13.089
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

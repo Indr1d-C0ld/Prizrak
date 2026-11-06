@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [13.01, 3.43, 3.9]
 
+[corpo]
+volume_m3 = 118.281
+massa_kg = 21500.0
+solidi = 14
+nota = "tipo principale M2 Alligator: «gross vehicle weight»; la Faltschwimmbrücke ha il suo modello 3071"
+fonte_massa = "https://www.armedconflicts.com/-t63993 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 3.169
+metallo = 17.999
+nero = 87.455
+verde = 9.525
+vetro = 0.133
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

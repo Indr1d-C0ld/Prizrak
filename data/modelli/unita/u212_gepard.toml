@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [8.69, 3.7, 4.52]
 
+[corpo]
+volume_m3 = 51.003
+massa_kg = 47500.0
+solidi = 12
+nota = "Gepard"
+fonte_massa = "https://en.wikipedia.org/wiki/Flakpanzer_Gepard (letta) [A]"
+
+[corpo.volumi_m3]
+antenna = 0.130
+gomma = 10.408
+marrone = 35.551
+metallo = 0.061
+nero = 4.083
+verde = 0.770
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

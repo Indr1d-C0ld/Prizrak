@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [9.43, 9.0, 11.764]
 
+[corpo]
+volume_m3 = 106.445
+massa_kg = 28000.0
+solidi = 17
+nota = "5N87 su camion a quattro assi con grande antenna"
+fonte_massa = "STIMA [B]: ordine di grandezza dei radar 3D su telaio pesante; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 45.821
+gomma = 4.214
+metallo = 8.240
+oliva = 48.106
+vetro = 0.065
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

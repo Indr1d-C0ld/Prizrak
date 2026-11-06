@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [22.686, 17.3, 6.521]
 
+[corpo]
+volume_m3 = 58.711
+massa_kg = 8680.0
+solidi = 23
+massa_max_kg = 11500.0
+nota = "a vuoto; massima al decollo; la sezione dice Mi-24 senza variante; Wikipedia en dà 8500 e 12 000 kg"
+fonte_massa = "Wikipedia ru, «Ми-24», Основные характеристики вертолёта [M]"
+
+[corpo.volumi_m3]
+gomma = 0.671
+metallo = 2.692
+oliva = 54.633
+vetro = 0.714
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

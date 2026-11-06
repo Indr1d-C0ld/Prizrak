@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [36.5, 6.2, 12.42]
 
+[corpo]
+volume_m3 = 793.195
+massa_kg = 125000.0
+solidi = 10
+nota = "tipo principale Storm; il dossier dà 125 t alla voce Storm e Snøgg; condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 12 §6.4 [B]"
+
+[corpo.volumi_m3]
+antenna = 0.588
+metallo = 0.102
+scafo_grigio = 792.506
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

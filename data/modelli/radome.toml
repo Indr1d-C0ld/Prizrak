@@ -8,6 +8,17 @@ fonti = [
 ]
 dimensioni_m = [16.574, 17.0, 16.0]
 
+[corpo]
+volume_m3 = 2811.463
+massa_kg = 112458.5
+solidi = 1
+densita_kg_m3 = 40.0
+nota = "guscio e antenna dentro: quasi tutto aria"
+fonte_massa = "STIMA [B]: classe radome: radome: 20–50 t di guscio più l'antenna"
+
+[corpo.volumi_m3]
+bianco = 2811.463
+
 [materiali]
 bianco = ["crema", 13]
 

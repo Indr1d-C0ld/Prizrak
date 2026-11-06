@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [45.0, 11.5, 22.02]
 
+[corpo]
+volume_m3 = 3689.166
+massa_kg = 1700000.0
+solidi = 14
+nota = "rimorchiatore d'alto mare da 45 m, generico come il modello"
+fonte_massa = "STIMA [B]: il dossier 19 §9.4 dà solo la lunghezza. Calcolo: 45 x 11,5 x 5,5 m x Cb 0,58 x 1,025 = 1692 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 1532.464
+metallo = 11.332
+nero = 23.491
+rosso = 1.335
+scafo_nero = 2120.544
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

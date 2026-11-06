@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.806, 9.83, 2.82]
 
+[corpo]
+volume_m3 = 10.790
+massa_kg = 1466.0
+solidi = 16
+massa_max_kg = 2404.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Westland Scout», Specifications (Scout): 3232 lb, 5300 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.342
+metallo = 0.371
+oliva = 9.921
+vetro = 0.157
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

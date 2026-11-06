@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [13.41, 3.08, 3.407]
 
+[corpo]
+volume_m3 = 40.659
+massa_kg = 37000.0
+solidi = 23
+nota = "Scud-B su MAZ-543, come il modello 386"
+fonte_massa = "STIMA [B]: MAZ-543 da circa 20 t di carico (https://en.wikipedia.org/wiki/MAZ-543, letta, senza massa a vuoto), lanciatore e missile da 5900 kg (https://en.wikipedia.org/wiki/Scud, letta); nessuna massa del 9P117 letta"
+
+[corpo.volumi_m3]
+gomma = 2.054
+metallo = 8.129
+missile = 5.709
+oliva = 24.632
+vetro = 0.135
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

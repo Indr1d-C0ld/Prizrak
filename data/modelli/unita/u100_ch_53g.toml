@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [29.618, 22.02, 7.621]
 
+[corpo]
+volume_m3 = 131.066
+massa_kg = 10717.0
+solidi = 20
+massa_max_kg = 19051.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse del CH-53D (Wikipedia en, Sikorsky CH-53 Sea Stallion: 23 628 e 42 000 lb); il CH-53G tedesco ne deriva"
+
+[corpo.volumi_m3]
+gomma = 1.299
+metallo = 6.531
+oliva = 122.050
+vetro = 1.187
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

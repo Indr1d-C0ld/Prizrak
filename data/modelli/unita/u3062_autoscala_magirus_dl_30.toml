@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [9.81, 2.58, 3.08]
 
+[corpo]
+volume_m3 = 25.332
+massa_kg = 13000.0
+solidi = 29
+nota = "autoscala su telaio Magirus"
+fonte_massa = "STIMA [B]: autocarro a due assi con scala da 30 m, ordine di grandezza"
+
+[corpo.volumi_m3]
+argento = 1.503
+blu = 0.008
+gomma = 0.792
+metallo = 4.003
+rosso = 18.917
+vetro = 0.109
+
 [materiali]
 argento = ["grigio chiaro", 14]
 blu = ["grigio-blu", 3]

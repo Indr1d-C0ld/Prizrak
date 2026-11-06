@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [21.0, 3.15, 4.15]
 
+[corpo]
+volume_m3 = 223.078
+massa_kg = 115000.0
+solidi = 3
+nota = "DSB ME, tipo principale"
+fonte_massa = "https://en.wikipedia.org/wiki/DSB_Class_ME (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 8.256
+rosso = 214.822
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_scuro_aereo = ["grigio-blu", 6]

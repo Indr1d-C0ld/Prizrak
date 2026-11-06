@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [14.45, 8.13, 3.225]
 
+[corpo]
+volume_m3 = 22.129
+massa_kg = 4347.0
+solidi = 11
+massa_max_kg = 11192.0
+nota = "a vuoto; massima al decollo; tipo principale F-5E"
+fonte_massa = "Wikipedia en, «Northrop F-5», Specifications (F-5E): 9583 lb, 24 675 lb [M]"
+
+[corpo.volumi_m3]
+marrone = 4.505
+metallo = 0.047
+verde = 17.223
+vetro = 0.355
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

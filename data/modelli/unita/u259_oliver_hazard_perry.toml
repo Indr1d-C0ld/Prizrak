@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [135.6, 13.7, 35.82]
 
+[corpo]
+volume_m3 = 25225.051
+massa_kg = 4100000.0
+solidi = 14
+nota = "dislocamento circa (il dossier scrive «stazza»), condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 12 §7.2 [M]"
+
+[corpo.volumi_m3]
+antenna = 3.468
+metallo = 1.464
+scafo_grigio = 25220.119
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

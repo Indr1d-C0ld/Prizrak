@@ -10,6 +10,22 @@ fonti = [
 ]
 dimensioni_m = [11.01, 2.58, 3.014]
 
+[corpo]
+volume_m3 = 60.916
+massa_kg = 30000.0
+solidi = 17
+nota = "R-9 piena; a vuoto circa 13 t"
+fonte_massa = "STIMA [B]: cisterna da 5000 galloni (forma del modello), circa 15 t di JP-4, più autocisterna a due assi circa 15 t"
+
+[corpo.volumi_m3]
+antenna = 0.038
+giallo = 0.003
+gomma = 0.958
+metallo = 8.788
+oliva = 11.157
+oliva_chiaro = 39.852
+vetro = 0.120
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 giallo = ["fisso", 209]

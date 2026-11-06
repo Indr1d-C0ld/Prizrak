@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [15.03, 9.45, 4.926]
 
+[corpo]
+volume_m3 = 24.956
+massa_kg = 8273.0
+solidi = 9
+massa_max_kg = 19187.0
+nota = "a vuoto; massima al decollo; tipo principale F-16C Block 30; l'F-16A è più leggero"
+fonte_massa = "Wikipedia de, «General Dynamics F-16», Technische Daten, F-16C Block 30 [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 22.343
+metallo = 2.278
+vetro = 0.334
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

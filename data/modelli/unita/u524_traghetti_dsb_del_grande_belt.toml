@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [150.0, 23.4, 48.02]
 
+[corpo]
+volume_m3 = 114432.078
+massa_kg = 10800000.0
+solidi = 6
+nota = "traghetto DSB generico da 150 m, sulla serie della Kronprins Frederik"
+fonte_massa = "STIMA [B]: la pagina non dà il dislocamento. Calcolo: 150 x 23,4 x 5 m x Cb 0,60 x 1,025 = 10 790 t; pescaggio 5,1 m della pagina scalato, Cb ipotizzato"
+
+[corpo.volumi_m3]
+bianco = 64226.261
+metallo = 0.247
+rosso = 107.114
+scafo_nero = 50098.457
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

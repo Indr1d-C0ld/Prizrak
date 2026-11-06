@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [29.89, 18.29, 6.151]
 
+[corpo]
+volume_m3 = 220.220
+massa_kg = 11750.0
+solidi = 23
+massa_max_kg = 22000.0
+nota = "a vuoto; massima al decollo; tipo principale Chinook civile (Model 234)"
+fonte_massa = "STIMA [B]: dal CH-47F (11 148 kg, Wikipedia en) con le dotazioni civili; valori del Model 234 a memoria, non riverificati; lo S-76 è molto più piccolo"
+
+[corpo.volumi_m3]
+bianco = 215.286
+gomma = 1.764
+metallo = 2.166
+vetro = 1.004
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [19.02, 2.48, 2.858]
 
+[corpo]
+volume_m3 = 52.126
+massa_kg = 34700.0
+solidi = 21
+nota = "somma dei pezzi disegnati: trattore MAN M1001, semirimorchio M1003, missile"
+fonte_massa = "STIMA [B]: M1001 16 694 kg a vuoto (https://www.armedconflicts.com/topic/view/38837, letta) + missile 7462 kg (dossier 12 §3.3) + M1003 senza missile circa 10 500 kg, da un estratto di ricerca del «Pershing II Weapon System Hardware Summary» (Martin Marietta 1982, scribd: pagina aperta ma testo non visibile, numero non letto)"
+
+[corpo.volumi_m3]
+gomma = 3.899
+metallo = 15.209
+missile = 6.934
+oliva = 16.125
+verde = 9.888
+vetro = 0.072
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

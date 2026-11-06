@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.83, 10.67, 4.03]
 
+[corpo]
+volume_m3 = 10.631
+massa_kg = 1737.0
+solidi = 16
+massa_max_kg = 2495.0
+nota = "a vuoto; massima: la pagina dà 2495 kg come peso lordo"
+fonte_massa = "Wikipedia en, «Bell OH-58 Kiowa», Specifications (OH-58D) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.367
+metallo = 0.403
+oliva = 9.702
+vetro = 0.159
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

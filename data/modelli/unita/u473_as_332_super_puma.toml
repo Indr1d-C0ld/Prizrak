@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [21.63, 16.2, 4.991]
 
+[corpo]
+volume_m3 = 54.791
+massa_kg = 4660.0
+solidi = 17
+massa_max_kg = 9150.0
+nota = "a vuoto; massima al decollo; AS332 L1"
+fonte_massa = "Wikipedia en, «Eurocopter AS332 Super Puma», Specifications (AS332 L1) [M]"
+
+[corpo.volumi_m3]
+bianco = 52.132
+gomma = 0.630
+metallo = 1.371
+vetro = 0.657
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

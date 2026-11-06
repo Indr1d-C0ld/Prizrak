@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [36.7, 27.6, 9.2]
 
+[corpo]
+volume_m3 = 7054.144
+massa_kg = 7054144.2
+solidi = 3
+densita_kg_m3 = 1000.0
+nota = "arco in c.a. sotto la terra, dentro è vuoto"
+fonte_massa = "STIMA [B]: classe hascoperto: HAS o ricovero coperto di terra: come lo scoperto più 1–2 m di terra"
+
+[corpo.volumi_m3]
+apertura = 6.960
+calcestruzzo_scuro = 89.600
+erba = 6957.584
+
 [materiali]
 apertura = ["fisso", 32]
 calcestruzzo_scuro = ["grigio chiaro", 7]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [8.064, 8.0, 3.015]
 
+[corpo]
+volume_m3 = 86.525
+massa_kg = 259.6
+solidi = 6
+densita_kg_m3 = 3.0
+nota = "telo e pali, vuota"
+fonte_massa = "STIMA [B]: classe tenda: tenda: tela e pali su un volume chiuso"
+
+[corpo.volumi_m3]
+apertura = 0.119
+metallo = 0.006
+telone = 86.400
+
 [materiali]
 apertura = ["fisso", 32]
 metallo = ["grigio scuro", 9]

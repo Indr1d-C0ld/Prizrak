@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [4.86, 2.69, 2.58]
 
+[corpo]
+volume_m3 = 33.666
+massa_kg = 12000.0
+solidi = 7
+nota = "NM-135, M113 con torretta da 20 mm"
+fonte_massa = "STIMA [B]: dal M113A2, 11 343 kg (https://afvdatabase.com/usa/m113.html, letta), più circa 700 kg di torretta e cannone da 20 mm; nessuna massa propria letta"
+
+[corpo.volumi_m3]
+gomma = 5.266
+marrone = 0.825
+metallo = 0.002
+verde = 27.573
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

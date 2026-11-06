@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [13.878, 14.2, 1.4]
 
+[corpo]
+volume_m3 = 78.945
+massa_kg = 126312.0
+solidi = 10
+densita_kg_m3 = 1600.0
+nota = "terra piena"
+fonte_massa = "STIMA [B]: classe terra: terrapieno o fosso, terra compattata"
+
+[corpo.volumi_m3]
+khaki = 3.000
+terra = 75.945
+
 [materiali]
 khaki = ["sabbia", 9]
 terra = ["roccia", 6]

@@ -12,6 +12,20 @@ fonti = [
 ]
 dimensioni_m = [6.11, 6.83, 4.019]
 
+[corpo]
+volume_m3 = 12.307
+massa_kg = 2000.0
+solidi = 34
+fonte_massa = "STIMA [B]: radar su rimorchio a un asse di quella taglia: 1,5–2,5 t; nessuna fonte trovata (radartutorial non la dà)"
+
+[corpo.volumi_m3]
+antenna_retro = 1.415
+apertura = 0.029
+gomma = 0.417
+marrone = 2.300
+metallo = 0.440
+verde = 7.706
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 antenna_retro = ["grigio chiaro", 5]

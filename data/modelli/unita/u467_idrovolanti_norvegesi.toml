@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [9.22, 14.63, 3.591]
 
+[corpo]
+volume_m3 = 13.944
+massa_kg = 1500.0
+solidi = 18
+massa_max_kg = 2313.0
+nota = "a vuoto; massima al decollo; tipo principale DHC-2 Beaver, per le misure"
+fonte_massa = "STIMA [B]: dal DHC-2 terrestre (3000 e 5100 lb, Wikipedia en) con circa 140 kg di galleggianti a giudizio"
+
+[corpo.volumi_m3]
+bianco = 13.692
+gomma = 0.020
+metallo = 0.049
+vetro = 0.183
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [342.0, 76.0, 63.02]
 
+[corpo]
+volume_m3 = 241146.277
+massa_kg = 90000000.0
+solidi = 9
+nota = "tipo principale Enterprise; dislocamento circa; Nimitz, Constellation e Ranger hanno masse diverse; condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 12 §7.2 [M]"
+
+[corpo.volumi_m3]
+antenna = 84.000
+metallo = 7.013
+pista = 14850.000
+scafo_grigio = 226205.265
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

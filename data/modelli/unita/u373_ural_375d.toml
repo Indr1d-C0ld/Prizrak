@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.36, 2.77, 2.98]
 
+[corpo]
+volume_m3 = 44.716
+massa_kg = 8400.0
+solidi = 16
+nota = "Ural-375D a vuoto"
+fonte_massa = "https://en.wikipedia.org/wiki/Ural-375 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 1.220
+metallo = 3.195
+oliva = 40.193
+vetro = 0.108
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

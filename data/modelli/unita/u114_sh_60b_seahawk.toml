@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [20.842, 16.36, 5.251]
 
+[corpo]
+volume_m3 = 46.044
+massa_kg = 6895.0
+solidi = 15
+massa_max_kg = 9926.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Sikorsky SH-60 Seahawk», Specifications (SH-60B): 15 200 lb, 21 884 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.637
+grigio_aereo = 43.656
+metallo = 1.188
+vetro = 0.563
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_aereo = ["grigio-blu", 10]

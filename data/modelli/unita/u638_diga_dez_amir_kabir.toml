@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [465.0, 130.0, 201.08]
 
+[corpo]
+volume_m3 = 3334919.542
+massa_kg = 2100000000.0
+solidi = 3
+nota = "solo i due muri"
+fonte_massa = "STIMA [B]: due archi da circa 1 Mt: Dez 203 m su 380 m, Amir Kabir come sopra; le gole del modello non contano"
+
+[corpo.volumi_m3]
+calcestruzzo = 1345526.875
+roccia = 1989392.667
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 roccia = ["roccia", 9]

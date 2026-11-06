@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [12.4, 18.2, 4.35]
 
+[corpo]
+volume_m3 = 25.901
+massa_kg = 3300.0
+solidi = 17
+massa_max_kg = 5440.0
+nota = "a vuoto; massima: la pagina dà 5440 kg come peso lordo; An-2, il Z-37 è 1043 e 1850 kg"
+fonte_massa = "Wikipedia en, «Antonov An-2», Specifications (An-2) [M]"
+
+[corpo.volumi_m3]
+argento = 25.285
+gomma = 0.038
+metallo = 0.053
+vetro = 0.526
+
 [materiali]
 argento = ["grigio chiaro", 14]
 gomma = ["grigio scuro", 2]

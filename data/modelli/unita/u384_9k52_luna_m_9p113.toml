@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [10.71, 2.88, 3.23]
 
+[corpo]
+volume_m3 = 29.793
+massa_kg = 17000.0
+solidi = 24
+nota = "9P113 con razzo"
+fonte_massa = "STIMA [B]: ZIL-135LM circa 10,5 t più gru e rampa, e razzo da 2500 kg (https://en.wikipedia.org/wiki/9K52_Luna-M, letta); nessuna massa del lanciatore letta"
+
+[corpo.volumi_m3]
+gomma = 2.054
+metallo = 5.615
+missile = 1.688
+oliva = 20.309
+vetro = 0.126
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

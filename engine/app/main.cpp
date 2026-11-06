@@ -14,6 +14,7 @@
 //   prizrak --sau ...                          con la missione: niente pilota di prova, il SAU in ROTTA dal decollo
 //   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
 //   prizrak --carta <tacche>,<x>,<y> ...       la carta F3 ingrandita di tante tacche sul punto (x, y) dello schermo
+//   prizrak --ora <h> ...                      con --istantanea-volo e --da: ora e luce di partenza, in ore del giorno
 //   prizrak --attacco ...                      con --da: attacco con la KAB-500L sull'HPI della sezione A
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
 //                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
@@ -123,9 +124,11 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
-                    const SceltaVista& vista, bool attacco) {
+                    const SceltaVista& vista, bool attacco, double ora_h) {
     VoloProva volo(dati);
+    if (ora_h >= 0.0) volo.imposta_ora(ora_h * 3600.0);
     if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
+    if (ora_h >= 0.0 && da.size() == 4) volo.imposta_sole(290, ora_h, da[0], da[1]);   // il 17 ottobre, il giorno dell'eclissi
     scegli(volo, vista);
     const int n = static_cast<int>(secondi * 60.0);
     int sganciata = -1;
@@ -249,6 +252,7 @@ int main(int argc, char** argv) {
         SceltaVista vista;
         double secondi_m = 0.0;
         bool attacco = false;
+        double ora_h = -1.0;
         double secondi = 20.0;
         std::vector<double> da;   // --da lat,lon,metri_sul_terreno,prua
         for (int i = 1; i < argc; ++i) {
@@ -280,6 +284,7 @@ int main(int argc, char** argv) {
                     vista.zona.resize(k);
                 }
             } else if (a == "--attacco") attacco = true;
+            else if (a == "--ora" && i + 1 < argc) ora_h = std::stod(argv[++i]);
             else if (a == "--da" && i + 1 < argc) {
                 std::string v = argv[++i];
                 for (std::size_t p = 0; p <= v.size();) {
@@ -302,7 +307,7 @@ int main(int argc, char** argv) {
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
         if (!istantanea_r.empty()) return istantanea_replay(dati, istantanea_r, nastro, secondi_r, vista, segui);
         if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista, salva_nastro);
-        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco);
+        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h);
 
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
         const std::string file_comandi = dati + "/comandi/comandi.toml";

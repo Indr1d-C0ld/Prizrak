@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [8.8, 3.428, 3.1]
 
+[corpo]
+volume_m3 = 63.620
+massa_kg = 50800.0
+solidi = 7
+nota = "tipo principale M88A1, peso di combattimento; il Bergepanzer 2 ha il suo modello 3070"
+fonte_massa = "https://afvdatabase.com/usa/m88.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 12.895
+marrone = 48.311
+metallo = 2.414
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

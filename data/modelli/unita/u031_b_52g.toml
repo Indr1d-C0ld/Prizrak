@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [49.0, 56.4, 9.269]
 
+[corpo]
+volume_m3 = 458.753
+massa_kg = 77000.0
+solidi = 10
+massa_max_kg = 221323.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dal B-52H (83 250 e 221 323 kg, Wikipedia en): stessa massima; il G ha i J57 invece dei TF33, a vuoto ridotto a memoria, non riverificato"
+
+[corpo.volumi_m3]
+marrone = 61.247
+metallo = 37.985
+nero = 8.363
+verde = 351.158
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

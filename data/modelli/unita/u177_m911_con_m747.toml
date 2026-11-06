@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [19.51, 3.08, 3.2]
 
+[corpo]
+volume_m3 = 48.045
+massa_kg = 33600.0
+solidi = 28
+nota = "trattore M911 più semirimorchio M747 a vuoto, senza il carro: il modello non lo porta"
+fonte_massa = "STIMA [B]: M911 18 122 kg a vuoto (https://www.armedconflicts.com/topic/view/33474, letta) più M747 circa 15,5 t, da un estratto di ricerca (17,1 short ton in una tabella dubbia, pagina non aperta)"
+
+[corpo.volumi_m3]
+gomma = 2.345
+marrone = 20.090
+metallo = 14.399
+verde = 11.035
+vetro = 0.175
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

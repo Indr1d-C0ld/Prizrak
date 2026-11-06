@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [35.9, 37.4, 11.225]
 
+[corpo]
+volume_m3 = 308.193
+massa_kg = 35000.0
+solidi = 22
+massa_max_kg = 64000.0
+nota = "a vuoto; massima al decollo; Il-18D"
+fonte_massa = "Wikipedia en, «Ilyushin Il-18», Specifications (Il-18D) [M]"
+
+[corpo.volumi_m3]
+bianco = 296.894
+gomma = 0.239
+metallo = 11.060
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

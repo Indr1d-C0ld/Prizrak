@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [8.84, 3.27, 2.57]
 
+[corpo]
+volume_m3 = 28.524
+massa_kg = 36000.0
+solidi = 6
+nota = "Type 59"
+fonte_massa = "https://en.wikipedia.org/wiki/Type_59_tank (letta) [A]"
+
+[corpo.volumi_m3]
+deserto = 21.817
+gomma = 6.672
+metallo = 0.035
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

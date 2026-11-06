@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [75.31, 67.88, 16.053]
 
+[corpo]
+volume_m3 = 2806.975
+massa_kg = 170000.0
+solidi = 10
+massa_max_kg = 348800.0
+nota = "a vuoto; massima al decollo; C-5B"
+fonte_massa = "STIMA [B]: dal C-5M (172 365 e 381 018 kg, Wikipedia en, Lockheed C-5 Galaxy), più recente; massima del B a memoria, non riverificata"
+
+[corpo.volumi_m3]
+marrone = 2472.942
+metallo = 112.829
+verde = 221.204
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

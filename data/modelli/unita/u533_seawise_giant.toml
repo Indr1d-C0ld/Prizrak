@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [458.45, 68.6, 59.42]
 
+[corpo]
+volume_m3 = 434047.553
+massa_kg = 657019000.0
+solidi = 5
+nota = "dislocamento a pieno carico (646 642 long ton); 564 763 DWT"
+fonte_massa = "https://en.wikipedia.org/wiki/Seawise_Giant [M]"
+
+[corpo.volumi_m3]
+bianco = 99605.457
+metallo = 57.306
+nero = 381.348
+scafo_grigio = 617.400
+scafo_nero = 333386.043
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

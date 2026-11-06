@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [10.036, 8.03, 2.58]
 
+[corpo]
+volume_m3 = 7.844
+massa_kg = 557.0
+solidi = 16
+massa_max_kg = 1225.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse dell'MD 500C (Wikipedia en, MD Helicopters MD 500): il 500M è la versione militare da esportazione di quella serie"
+
+[corpo.volumi_m3]
+gomma = 0.277
+metallo = 0.282
+oliva = 7.169
+vetro = 0.116
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

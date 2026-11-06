@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [19.078, 15.0, 5.161]
 
+[corpo]
+volume_m3 = 46.011
+massa_kg = 3536.0
+solidi = 17
+massa_max_kg = 7000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse dell'SA 330H (Wikipedia en, Aérospatiale SA 330 Puma): stessa famiglia dei Puma del BGS"
+
+[corpo.volumi_m3]
+bianco = 43.713
+gomma = 0.590
+metallo = 1.158
+vetro = 0.551
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

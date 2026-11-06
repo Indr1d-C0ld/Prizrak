@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [7.22, 2.388, 1.681]
 
+[corpo]
+volume_m3 = 1.668
+massa_kg = 5800.0
+solidi = 8
+nota = "M114 in marcia; il M115 è 14 515 kg (en.wikipedia M115_howitzer, letta), il M101 2260 kg (en.wikipedia M101_howitzer, letta). Fuori soglia (circa 3400 kg/m³): il pezzo trainato è disegnato con aste e piastre sottili, il volume del modello è 1,7 m³"
+fonte_massa = "https://en.wikipedia.org/wiki/M114_155_mm_howitzer (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.444
+metallo = 0.888
+verde = 0.336
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,15 @@ fonti = [
 ]
 dimensioni_m = [3.05, 0.544, 0.544]
 
+[corpo]
+volume_m3 = 0.314
+massa_kg = 525.0
+solidi = 10
+fonte_massa = "dossier 21 §3 e data/armi/kab500l.toml: 525–534 kg [M]"
+
+[corpo.volumi_m3]
+bomba = 0.314
+
 [materiali]
 bomba = ["verde", 10]
 finestra = ["grigio-blu", 1]

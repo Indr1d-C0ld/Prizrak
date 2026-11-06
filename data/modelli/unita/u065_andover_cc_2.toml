@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [23.77, 29.95, 9.098]
 
+[corpo]
+volume_m3 = 108.364
+massa_kg = 13301.0
+solidi = 14
+massa_max_kg = 23133.0
+nota = "a vuoto; massima al decollo; misure del modello del C.1"
+fonte_massa = "STIMA [B]: masse dell'Andover C.1 (Wikipedia en, Hawker Siddeley Andover: 29 324 e 51 000 lb), lungo come il modello; a memoria il CC.2 vero è un 748 più corto e leggero (Super 748, Wikipedia en: 27 126 e 46 500 lb)"
+
+[corpo.volumi_m3]
+gomma = 0.051
+grigio_chiaro = 105.691
+metallo = 2.622
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

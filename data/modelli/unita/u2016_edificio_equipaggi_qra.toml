@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [33.35, 23.5, 6.2]
 
+[corpo]
+volume_m3 = 2452.082
+massa_kg = 1471249.1
+solidi = 10
+densita_kg_m3 = 600.0
+nota = "c.a. di 0,5–1 m, con vuoti"
+fonte_massa = "STIMA [B]: classe rinforzato: edificio rinforzato: pareti e solaio di 0,5–1 m, ma ambienti interni"
+
+[corpo.volumi_m3]
+calcestruzzo = 265.024
+calcestruzzo_scuro = 1411.200
+erba = 774.435
+metallo = 1.423
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [53.234, 38.234, 28.0]
 
+[corpo]
+volume_m3 = 5261.562
+massa_kg = 10523123.0
+solidi = 12
+densita_kg_m3 = 2000.0
+nota = "muratura piena senza tetti"
+fonte_massa = "STIMA [B]: classe rovina: rovina: restano i muri, che il modello fa pieni"
+
+[corpo.volumi_m3]
+roccia = 5261.562
+
 [materiali]
 roccia = ["roccia", 9]
 

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [4.4, 1.78, 2.01]
 
+[corpo]
+volume_m3 = 6.667
+massa_kg = 1200.0
+solidi = 16
+nota = "berlina media con la scritta sul tetto"
+fonte_massa = "STIMA [B]: come il modello 506"
+
+[corpo.volumi_m3]
+bianco = 0.049
+giallo = 4.297
+gomma = 0.285
+metallo = 0.009
+vetro = 2.027
+
 [materiali]
 bianco = ["crema", 15]
 giallo = ["fisso", 209]

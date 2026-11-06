@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [43.078, 32.0, 8.171]
 
+[corpo]
+volume_m3 = 310.306
+massa_kg = 28200.0
+solidi = 19
+massa_max_kg = 56000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Mil Mi-26», Specifications (Mi-26) [M]"
+
+[corpo.volumi_m3]
+gomma = 1.184
+metallo = 14.922
+oliva = 290.528
+vetro = 3.673
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

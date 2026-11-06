@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [55.35, 50.41, 16.578]
 
+[corpo]
+volume_m3 = 1339.493
+massa_kg = 109328.0
+solidi = 9
+massa_max_kg = 267619.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «McDonnell Douglas KC-10 Extender», Specifications (KC-10A): 241 027 lb, 590 000 lb [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 1267.280
+metallo = 72.214
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [250.0, 90.0, 38.0]
 
+[corpo]
+volume_m3 = 483148.432
+massa_kg = 869667177.0
+solidi = 10
+densita_kg_m3 = 1800.0
+nota = "muri e colle: il modello chiude anche la rocca su cui sta"
+fonte_massa = "STIMA [B]: classe fortezza: castello o forte: bastioni quasi pieni"
+
+[corpo.volumi_m3]
+edificio = 1344.000
+roccia = 463233.333
+scafo_scuro = 18571.098
+
 [materiali]
 edificio = ["grigio chiaro", 8]
 roccia = ["roccia", 9]

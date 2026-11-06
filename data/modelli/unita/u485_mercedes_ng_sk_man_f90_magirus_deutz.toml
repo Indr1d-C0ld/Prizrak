@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [15.51, 2.58, 3.9]
 
+[corpo]
+volume_m3 = 114.757
+massa_kg = 15000.0
+solidi = 19
+nota = "autoarticolato vuoto; a pieno carico 38 t"
+fonte_massa = "STIMA [B]: trattore circa 7,5 t e semirimorchio circa 7,5 t, ordine di grandezza di classe; nessuna scheda letta"
+
+[corpo.volumi_m3]
+bianco = 91.350
+blu = 14.652
+gomma = 2.231
+metallo = 6.411
+vetro = 0.113
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

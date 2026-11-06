@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [4.8, 0.836, 0.836]
 
+[corpo]
+volume_m3 = 0.476
+massa_kg = 650.0
+solidi = 11
+fonte_massa = "dossier 21 §3: 640–650 kg [M]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+missile = 0.476
+
 [materiali]
 attacco = ["grigio scuro", 2]
 missile = ["grigio chiaro", 11]

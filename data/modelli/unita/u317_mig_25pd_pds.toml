@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [19.75, 14.01, 5.031]
 
+[corpo]
+volume_m3 = 61.591
+massa_kg = 20000.0
+solidi = 12
+massa_max_kg = 36720.0
+nota = "a vuoto da Wikipedia en (MiG-25P/PD); la pagina en dà 36 720 kg come lordo, la ru come massima con 4 R-40"
+fonte_massa = "Wikipedia en, «Mikoyan-Gurevich MiG-25», Specifications (MiG-25P / MiG-25PD); Wikipedia ru, «МиГ-25», ТТХ, МиГ-25П [M]"
+
+[corpo.volumi_m3]
+argento = 60.557
+metallo = 0.300
+vetro = 0.734
+
 [materiali]
 argento = ["grigio chiaro", 14]
 metallo = ["grigio scuro", 9]

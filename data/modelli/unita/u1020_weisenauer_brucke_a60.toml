@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [900.0, 24.5, 18.0]
 
+[corpo]
+volume_m3 = 93898.549
+massa_kg = 42254347.0
+solidi = 14
+densita_kg_m3 = 450.0
+nota = "cassone in c.a. da 1,5–2,5 t per m² di impalcato, con le pile"
+fonte_massa = "STIMA [B]: classe travaca: ponte a travata in c.a. precompresso: cassone vuoto modellato pieno"
+
+[corpo.volumi_m3]
+calcestruzzo = 90699.049
+pista = 3199.500
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [7.0, 6.0, 5.185]
 
+[corpo]
+volume_m3 = 24.442
+massa_kg = 12800.0
+solidi = 16
+nota = "rampa 5P73 con quattro missili: il modello non disegna il radar SNR-125"
+fonte_massa = "STIMA [B]: quattro missili 5V27 da 953 kg (https://en.wikipedia.org/wiki/S-125_Neva/Pechora, letta) più rampa fissa quadrupla circa 9 t per confronto; nessuna massa della rampa trovata"
+
+[corpo.volumi_m3]
+calcestruzzo = 14.700
+metallo = 1.166
+missile = 4.924
+oliva = 3.652
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 metallo = ["grigio scuro", 9]

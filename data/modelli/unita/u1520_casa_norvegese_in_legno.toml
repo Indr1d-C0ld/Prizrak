@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.4, 10.3, 9.2]
 
+[corpo]
+volume_m3 = 723.658
+massa_kg = 94075.5
+solidi = 6
+densita_kg_m3 = 130.0
+nota = "struttura di legno sul volume esterno"
+fonte_massa = "STIMA [B]: classe legno: edificio di legno: 0,3–0,4 t per m² di piano"
+
+[corpo.volumi_m3]
+bianco = 492.928
+mattone = 1.782
+roccia = 100.800
+tetto_scuro = 128.148
+
 [materiali]
 bianco = ["crema", 15]
 mattone = ["sabbia", 6]

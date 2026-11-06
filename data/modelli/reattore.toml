@@ -8,6 +8,17 @@ fonti = [
 ]
 dimensioni_m = [58.848, 58.848, 56.0]
 
+[corpo]
+volume_m3 = 130117.683
+massa_kg = 130117682.6
+solidi = 1
+densita_kg_m3 = 1000.0
+nota = "contenimento di c.a. da 1–1,5 m e interni, senza combustibile"
+fonte_massa = "STIMA [B]: classe reattore: edificio del reattore: il più pesante degli edifici civili"
+
+[corpo.volumi_m3]
+edificio = 130117.683
+
 [materiali]
 bianco = ["crema", 13]
 edificio = ["grigio chiaro", 8]

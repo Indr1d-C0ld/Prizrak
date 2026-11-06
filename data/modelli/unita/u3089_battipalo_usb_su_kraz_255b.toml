@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [8.684, 2.83, 2.94]
 
+[corpo]
+volume_m3 = 33.795
+massa_kg = 17000.0
+solidi = 23
+nota = "USB su KrAZ-255B"
+fonte_massa = "STIMA [B]: KrAZ-255 11 950 kg (https://en.wikipedia.org/wiki/KrAZ-255, letta) più antenne e maglio circa 5 t"
+
+[corpo.volumi_m3]
+acciaio = 0.958
+gomma = 2.070
+metallo = 10.465
+oliva = 20.155
+vetro = 0.147
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 gomma = ["grigio scuro", 2]

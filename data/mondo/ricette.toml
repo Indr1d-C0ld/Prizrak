@@ -1,0 +1,114 @@
+# Che cosa genera il motore in una cella abitata, per codice (tools/mondo/genera.py). Ogni cella da 90 m si divide in `posti`; ogni posto si riempie con probabilità `pieno`, con una voce a caso secondo i pesi e un seme per cella.
+# Pesi e numero di posti sono STIMA [B]: la densità vera del dossier 15 §16.4 è 8–20 edifici per ettaro nei paesi; qui 4–5, per il costo di disegno.
+
+[[codice]]
+id = 1
+nota = "CORINE 111, tessuto urbano continuo: centri, dossier 15 §16.4"
+posti = 4
+pieno = 0.95
+voci = [
+    ["unita/u1049_isolato_del_centro_storico", 70],
+    ["unita/u546_condominio_e_torre", 12],
+    ["unita/u1046_condominio_a_lastra", 10],
+    ["unita/u1047_torre_residenziale", 3],
+    ["unita/u1043_centrale_telefonica_urbana", 1],
+    ["unita/u1111_fabbrica_con_tetto_a_shed", 4],
+]
+
+[[codice]]
+id = 2
+nota = "CORINE 112, tessuto urbano discontinuo: paesi e periferie, dossier 15 §16.4 e §17.1"
+posti = 4
+pieno = 0.9
+voci = [
+    ["unita/u544_casa_unifamiliare_195080", 56],
+    ["unita/u543_casa_a_graticcio", 14],
+    ["unita/u1048_case_a_schiera", 9],
+    ["unita/u1051_fienile_in_legno", 5],
+    ["unita/u1052_stalla_con_silo_da_foraggio", 5],
+    ["unita/u1046_condominio_a_lastra", 4],
+    ["unita/u545_fattoria_hof", 4],
+    ["unita/u547_capannone_industriale", 2],
+    ["unita/u1047_torre_residenziale", 1],
+]
+
+[[codice]]
+id = 3
+nota = "CORINE 121, industria e commercio"
+posti = 2
+pieno = 0.8
+voci = [
+    ["unita/u547_capannone_industriale", 48],
+    ["unita/u1111_fabbrica_con_tetto_a_shed", 30],
+    ["unita/u1113_batteria_di_silos_industriali", 8],
+    ["unita/u1112_ciminiera_in_mattoni", 4],
+    ["unita/u1060_parcheggio", 10],
+]
+
+[[codice]]
+id = 4
+nota = "CORINE 122, reti stradali e ferroviarie"
+posti = 1
+pieno = 0.1
+voci = [
+    ["unita/u1091_posto_di_manovra_stellwerk", 50],
+    ["unita/u1093_officina_delle_locomotive", 30],
+    ["unita/u1094_torre_di_fari_dello_scalo", 20],
+]
+
+[[codice]]
+id = 5
+nota = "CORINE 123, porti: sui fiumi navigabili"
+posti = 1
+pieno = 0.5
+voci = [
+    ["unita/u1124_capannone_di_banchina", 70],
+    ["unita/u1122_gru_a_portale_di_banchina", 30],
+]
+
+[[codice]]
+id = 6
+nota = "CORINE 131, cave e miniere"
+posti = 1
+pieno = 0.08
+voci = [
+    ["unita/u1069_cava_di_basalto_a_gradoni", 50],
+    ["unita/u1070_frantoio_di_cava", 50],
+]
+
+[[codice]]
+id = 7
+nota = "CORINE 132, discariche"
+posti = 1
+pieno = 0.05
+voci = [
+    ["unita/u1071_discarica", 100],
+]
+
+[[codice]]
+id = 8
+nota = "CORINE 133, cantieri"
+posti = 1
+pieno = 0.25
+voci = [
+    ["unita/u574_gru_a_torre", 50],
+    ["unita/u547_capannone_industriale", 50],
+]
+
+[[codice]]
+id = 9
+nota = "CORINE 141, verde urbano"
+posti = 1
+pieno = 0.03
+voci = [
+    ["unita/u1045_monumento_ai_caduti", 100],
+]
+
+[[codice]]
+id = 10
+nota = "CORINE 142, sport e tempo libero"
+posti = 1
+pieno = 0.2
+voci = [
+    ["unita/u1068_campo_sportivo_con_fari", 100],
+]

@@ -10,6 +10,22 @@ fonti = [
 ]
 dimensioni_m = [6.79, 3.24, 4.005]
 
+[corpo]
+volume_m3 = 37.526
+massa_kg = 32500.0
+solidi = 15
+nota = "Roland 2 su Marder, tipo principale; il Roland su MAN è 15 t secondo https://en.wikipedia.org/wiki/Roland_(missile) (letta)"
+fonte_massa = "STIMA [B]: Marder 1A1/A2 28 500 kg (https://en.wikipedia.org/wiki/Marder_(infantry_fighting_vehicle), letta) più torretta con radar e dieci missili da 67 kg"
+
+[corpo.volumi_m3]
+antenna = 0.138
+gomma = 8.690
+marrone = 4.087
+metallo = 0.020
+missile = 0.030
+nero = 5.244
+verde = 19.317
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

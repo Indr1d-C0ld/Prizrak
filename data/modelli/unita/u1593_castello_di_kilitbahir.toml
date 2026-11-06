@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [73.572, 69.0, 29.0]
 
+[corpo]
+volume_m3 = 57335.832
+massa_kg = 103204498.1
+solidi = 10
+densita_kg_m3 = 1800.0
+nota = "muri pieni di pietra e terra"
+fonte_massa = "STIMA [B]: classe fortezza: castello o forte: bastioni quasi pieni"
+
+[corpo.volumi_m3]
+calcestruzzo_scuro = 6872.040
+roccia = 50156.864
+terra = 300.000
+tetto_scuro = 6.928
+
 [materiali]
 calcestruzzo_scuro = ["grigio chiaro", 7]
 roccia = ["roccia", 9]

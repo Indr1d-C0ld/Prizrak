@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [9.8, 3.3, 5.08]
 
+[corpo]
+volume_m3 = 92.898
+massa_kg = 47000.0
+solidi = 9
+nota = "9A83"
+fonte_massa = "STIMA [B]: 47 t è la 9A85 caricatrice sullo stesso scafo GM-830, da un estratto di ricerca, pagina non aperta; il 9A83 è di quella classe"
+
+[corpo.volumi_m3]
+gomma = 17.030
+oliva = 75.867
+
 [materiali]
 gomma = ["grigio scuro", 2]
 oliva = ["verde", 7]

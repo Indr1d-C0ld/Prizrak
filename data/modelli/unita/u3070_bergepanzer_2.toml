@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [7.736, 3.25, 2.67]
 
+[corpo]
+volume_m3 = 42.836
+massa_kg = 39800.0
+solidi = 12
+nota = "Bergepanzer 2 Standard; la 2A2 è 40 600 kg"
+fonte_massa = "https://en.wikipedia.org/wiki/Bergepanzer_2 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 9.797
+metallo = 0.765
+verde = 32.274
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [14.06, 11.8, 3.836]
 
+[corpo]
+volume_m3 = 25.870
+massa_kg = 8676.0
+solidi = 8
+massa_max_kg = 19050.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «LTV A-7 Corsair II», Specifications (A-7E) [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 25.371
+metallo = 0.031
+vetro = 0.468
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

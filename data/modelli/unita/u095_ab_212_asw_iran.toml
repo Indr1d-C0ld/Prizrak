@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [18.2, 14.69, 4.63]
 
+[corpo]
+volume_m3 = 30.051
+massa_kg = 3420.0
+solidi = 19
+massa_max_kg = 5070.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dal Bell 212 (2962 e 5080 kg, Wikipedia en); a vuoto aumentato di circa 450 kg per sonar, radar e rinforzi, a giudizio"
+
+[corpo.volumi_m3]
+gomma = 0.507
+metallo = 0.898
+oliva = 28.244
+vetro = 0.402
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

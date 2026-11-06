@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [70.6, 59.6, 17.45]
 
+[corpo]
+volume_m3 = 2057.753
+massa_kg = 170142.0
+solidi = 11
+massa_max_kg = 377842.0
+nota = "a vuoto; massima al decollo; 747-200B, i cisterna e cargo iraniani variano"
+fonte_massa = "Wikipedia en, «Boeing 747», Specifications (747-200B): 375 100 lb, 833 000 lb [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 1985.861
+metallo = 71.892
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [29.79, 40.41, 9.635]
 
+[corpo]
+volume_m3 = 227.620
+massa_kg = 34382.0
+solidi = 22
+massa_max_kg = 70307.0
+nota = "a vuoto; massima al decollo; C-130H"
+fonte_massa = "Wikipedia en, «Lockheed C-130 Hercules», Specifications (C-130H): 75 800 lb, 155 000 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.150
+marrone = 193.978
+metallo = 9.311
+nero = 3.739
+verde = 20.441
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

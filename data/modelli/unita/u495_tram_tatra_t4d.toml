@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [14.0, 2.2, 2.863]
 
+[corpo]
+volume_m3 = 67.601
+massa_kg = 20000.0
+solidi = 6
+nota = "Tatra T4D a vuoto"
+fonte_massa = "STIMA [B]: tram a quattro assi di 14 m; https://en.wikipedia.org/wiki/Tatra_T4 (letta) non dà la massa"
+
+[corpo.volumi_m3]
+gomma = 5.766
+metallo = 0.051
+rosso = 61.785
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

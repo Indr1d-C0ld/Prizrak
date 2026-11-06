@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [17.07, 12.31, 3.682]
 
+[corpo]
+volume_m3 = 54.914
+massa_kg = 10455.0
+solidi = 12
+massa_max_kg = 23383.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse del CF-18 (Wikipedia en), derivato diretto dell'F/A-18A; la pagina dell'F/A-18 dà il C/D (23 000 e 51 900 lb)"
+
+[corpo.volumi_m3]
+grigio_chiaro = 53.964
+metallo = 0.107
+vetro = 0.843
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

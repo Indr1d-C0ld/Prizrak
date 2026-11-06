@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [115.0, 12.5, 30.02]
 
+[corpo]
+volume_m3 = 11837.849
+massa_kg = 3300000.0
+solidi = 20
+nota = "tipo principale Babr; il dossier dà la cifra per Babr e Palang; dislocamento circa, condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 12 §7.5 [B]"
+
+[corpo.volumi_m3]
+antenna = 2.352
+metallo = 1.748
+scafo_grigio = 11833.750
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

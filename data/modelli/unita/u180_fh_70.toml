@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.602, 2.15, 2.512]
 
+[corpo]
+volume_m3 = 2.907
+massa_kg = 9300.0
+solidi = 9
+nota = "FH-70 in marcia. Fuori soglia (circa 3200 kg/m³): il pezzo trainato è disegnato con aste e piastre sottili, il volume del modello è 2,9 m³"
+fonte_massa = "dossier 12 §3.1 [A]"
+
+[corpo.volumi_m3]
+gomma = 0.428
+marrone = 0.686
+metallo = 1.073
+verde = 0.720
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

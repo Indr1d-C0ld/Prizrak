@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [42.46, 28.79, 8.921]
 
+[corpo]
+volume_m3 = 410.174
+massa_kg = 58000.0
+solidi = 11
+massa_max_kg = 126000.0
+nota = "a vuoto; massima al decollo; Tu-22M3"
+fonte_massa = "Wikipedia en, «Tupolev Tu-22M», Specifications (Tu-22M3) [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 403.391
+metallo = 1.233
+vetro = 5.549
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

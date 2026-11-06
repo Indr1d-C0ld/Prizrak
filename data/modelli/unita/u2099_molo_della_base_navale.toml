@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [180.0, 22.0, 13.3]
 
+[corpo]
+volume_m3 = 12629.825
+massa_kg = 18944737.5
+solidi = 23
+densita_kg_m3 = 1500.0
+nota = "cassoni in c.a. riempiti"
+fonte_massa = "STIMA [B]: classe molo: molo di banchina: cassoni pieni di sabbia"
+
+[corpo.volumi_m3]
+acciaio = 10.080
+calcestruzzo = 11907.000
+edificio = 710.000
+giallo = 0.432
+metallo = 2.313
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

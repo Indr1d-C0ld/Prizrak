@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [32.4, 14.0, 30.335]
 
+[corpo]
+volume_m3 = 211.067
+massa_kg = 84426.7
+solidi = 18
+densita_kg_m3 = 400.0
+nota = "carpenteria d'acciaio ingrossata dal modello"
+fonte_massa = "STIMA [B]: classe gru: gru: portainer di 70 m ≈ 900 t su 2270 m³"
+
+[corpo.volumi_m3]
+acciaio = 15.394
+calcestruzzo_scuro = 13.440
+giallo = 0.384
+grigio_chiaro = 166.439
+metallo = 15.410
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo_scuro = ["grigio chiaro", 7]

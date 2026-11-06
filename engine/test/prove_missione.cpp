@@ -2,10 +2,13 @@
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
+#include <limits>
+#include <utility>
 #include <string>
 #include <vector>
 
 #include "doctest.h"
+#include "grafica/popolamento.hpp"
 #include "grafica/tela.hpp"
 #include "missione.hpp"
 #include "pilota_prova.hpp"
@@ -1294,6 +1297,70 @@ TEST_CASE("unità del censimento: il motore carica tutti i modelli") {
     }
     // le altre 40 voci delle 1151 (655 del censimento, 496 aggiunte) usano un modello che c'era già
     CHECK(quanti == 1111);
+}
+
+TEST_CASE("corpi: ogni modello ha massa e volume, per il modello di danno") {
+    int quanti = 0;
+    for (const auto& cartella : {DATI + "/modelli", DATI + "/modelli/unita"})
+        for (const auto& e : std::filesystem::directory_iterator(cartella)) {
+            if (e.path().extension() != ".toml") continue;
+            CAPTURE(e.path().filename().string());
+            const Modello m = Modello::carica(e.path().string());
+            CHECK(m.massa_kg > 0.0);
+            CHECK(m.volume_m3 > 0.0);
+            ++quanti;
+        }
+    CHECK(quanti == 1200);
+}
+
+TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {
+    const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
+    const auto a = Popolamento::carica(DATI, t), b = Popolamento::carica(DATI, t);
+    CHECK(a->quante_celle() > 500000);
+    CHECK(a->quanti_punti() > 100000);
+    CHECK(a->quanti_pezzi_di_strada() > 100000);
+    // un blocco del centro di Francoforte e uno di Fulda: le cose vengono dal seme della cella, non da chi le chiede prima
+    double x, y;
+    int provati = 0, sul_mare = 0;
+    std::size_t tot = 0;
+    for (const auto& [la, lo] : {std::pair{50.11, 8.68}, std::pair{50.555, 9.68}, std::pair{51.34, 12.37}}) {
+        t.metri(la, lo, x, y);
+        const int bc = static_cast<int>((x - t.ovest()) / t.lato() / 32), br = static_cast<int>((t.nord() - y) / t.lato() / 32);
+        a->cose_del_blocco(bc + 1, br);   // l'ordine delle richieste non conta
+        const auto& ca = a->cose_del_blocco(bc, br);
+        const auto& cb = b->cose_del_blocco(bc, br);
+        REQUIRE(ca.size() == cb.size());
+        CHECK(ca.size() > 100);
+        tot += ca.size();
+        for (std::size_t i = 0; i < ca.size(); ++i) {
+            CHECK(ca[i].modello == cb[i].modello);
+            CHECK(ca[i].x == cb[i].x);
+            CHECK(ca[i].y == cb[i].y);
+            const double zt = t.quota(ca[i].x, ca[i].y);
+            if (std::abs(zt - ca[i].z) > 15.0) ++sul_mare;
+        }
+        ++provati;
+    }
+    CHECK(provati == 3);
+    CHECK(tot > 300);
+    CHECK(sul_mare == 0);
+}
+
+TEST_CASE("mondo: gli ostacoli sono cercati a riquadri e il risultato è quello di tutti") {
+    const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
+    const auto l = Luoghi::carica(DATI, t);
+    REQUIRE(l->ostacoli().size() > 1000);
+    std::size_t visti = 0;
+    for (std::size_t i = 0; i < l->ostacoli().size(); i += 97) {
+        const Ostacolo& o = l->ostacoli()[i];
+        CHECK(l->urta(o.x, o.y, o.cima - 1.0) != nullptr);
+        CHECK(l->cima(o.x, o.y, 200.0) >= o.cima);
+        CHECK(l->urta(o.x, o.y, 1e5) == nullptr);
+        ++visti;
+    }
+    CHECK(visti > 10);
+    double fuori = -std::numeric_limits<double>::infinity();
+    CHECK(l->cima(1e7, 1e7, 200.0) == fuori);
 }
 
 TEST_CASE("sportello del cannone: chiuso sta sulla pelle dell'aereo, non sospeso") {

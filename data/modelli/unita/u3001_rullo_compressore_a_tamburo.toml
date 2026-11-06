@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [5.87, 2.4, 2.963]
 
+[corpo]
+volume_m3 = 12.444
+massa_kg = 12000.0
+solidi = 15
+nota = "rullo a tamburo da 2,1 m"
+fonte_massa = "STIMA [B]: ordine di grandezza di un Bomag BW 213 D, nome da un estratto di ricerca, pagina non aperta; nessuna massa letta"
+
+[corpo.volumi_m3]
+giallo = 5.773
+gomma = 1.654
+metallo = 3.784
+vetro = 1.233
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

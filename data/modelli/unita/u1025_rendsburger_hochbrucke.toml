@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [2487.2, 25.392, 68.522]
 
+[corpo]
+volume_m3 = 47492.953
+massa_kg = 24200000.0
+solidi = 97
+fonte_massa = "https://de.wikipedia.org/wiki/Rendsburger_Hochbrücke (letta): 17 740 t d'acciaio; CALCOLO più 2850 m³ di pile del modello a 2300 kg/m³ [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 480.000
+metallo = 43955.173
+roccia = 3057.780
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

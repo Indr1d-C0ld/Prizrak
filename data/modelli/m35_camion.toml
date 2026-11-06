@@ -11,6 +11,22 @@ fonti = [
 ]
 dimensioni_m = [6.7, 2.4, 2.85]
 
+[corpo]
+volume_m3 = 23.856
+massa_kg = 5910.0
+solidi = 17
+massa_max_kg = 10410.0
+nota = "a vuoto; col carico su strada in massa_max_kg"
+fonte_massa = "https://en.wikipedia.org/wiki/M35_2%C2%BD-ton_cargo_truck (letta): M35A2 a vuoto 5910 kg, 4500 kg di carico su strada [M]"
+
+[corpo.volumi_m3]
+apertura = 0.032
+gomma = 2.140
+metallo = 1.463
+telone = 19.081
+verde = 1.083
+vetro = 0.056
+
 [materiali]
 apertura = ["fisso", 32]
 gomma = ["grigio scuro", 2]

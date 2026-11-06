@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [19.0, 10.7, 12.221]
 
+[corpo]
+volume_m3 = 466.323
+massa_kg = 200000.0
+solidi = 12
+nota = "tutto il modello: edificio, riflettore e altimetro"
+fonte_massa = "STIMA [B]: edificio tecnico più due antenne; ordine di grandezza, dossier 04 senza masse"
+
+[corpo.volumi_m3]
+antenna = 48.909
+calcestruzzo = 405.000
+metallo = 12.414
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 calcestruzzo = ["grigio chiaro", 10]

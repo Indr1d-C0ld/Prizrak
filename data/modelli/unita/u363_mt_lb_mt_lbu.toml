@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [6.45, 2.86, 1.85]
 
+[corpo]
+volume_m3 = 39.051
+massa_kg = 11900.0
+solidi = 7
+nota = "MT-LB"
+fonte_massa = "https://en.wikipedia.org/wiki/MT-LB (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 6.463
+metallo = 0.000
+oliva = 32.588
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

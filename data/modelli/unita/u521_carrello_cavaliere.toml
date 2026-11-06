@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [7.99, 5.0, 10.939]
 
+[corpo]
+volume_m3 = 61.996
+massa_kg = 50000.0
+solidi = 11
+nota = "carrello cavaliere vuoto"
+fonte_massa = "STIMA [B]: ordine di grandezza di un carrello da container alto 11 m"
+
+[corpo.volumi_m3]
+blu = 56.848
+gomma = 5.071
+vetro = 0.077
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

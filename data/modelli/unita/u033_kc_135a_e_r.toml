@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [41.53, 39.88, 11.288]
 
+[corpo]
+volume_m3 = 329.112
+massa_kg = 56245.0
+solidi = 10
+massa_max_kg = 146284.0
+nota = "a vuoto operativa, la pagina dà anche 44 630 kg a secco; massima al decollo; dati del KC-135R; l'A ha massima minore"
+fonte_massa = "Wikipedia en, «Boeing KC-135 Stratotanker», Specifications (KC-135R): OEW 124 000 lb, 322 500 lb [M]"
+
+[corpo.volumi_m3]
+marrone = 15.320
+metallo = 9.442
+nero = 31.815
+verde = 272.535
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

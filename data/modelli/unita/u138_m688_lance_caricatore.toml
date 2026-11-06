@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.4, 2.69, 2.58]
 
+[corpo]
+volume_m3 = 44.941
+massa_kg = 11500.0
+solidi = 8
+nota = "M688 caricatore con due missili"
+fonte_massa = "STIMA [B]: scafo M548, 12 329 kg di combattimento col suo carico da 5 t (https://afvdatabase.com/usa/m548.html, letta); qui il carico sono due missili Lance da circa 1500 kg (dossier 12 §3.2) e il paranco, quindi poco meno; nessuna massa propria trovata"
+
+[corpo.volumi_m3]
+gomma = 6.370
+marrone = 3.300
+missile = 2.110
+verde = 33.161
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

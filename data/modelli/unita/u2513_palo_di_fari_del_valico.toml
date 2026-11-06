@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [3.6, 1.8, 25.0]
 
+[corpo]
+volume_m3 = 7.149
+massa_kg = 14297.8
+solidi = 7
+densita_kg_m3 = 2000.0
+nota = "calcestruzzo centrifugato quasi pieno"
+fonte_massa = "STIMA [B]: classe palocem: palo di calcestruzzo"
+
+[corpo.volumi_m3]
+bianco = 0.672
+calcestruzzo = 6.045
+metallo = 0.432
+
 [materiali]
 bianco = ["crema", 15]
 calcestruzzo = ["grigio chiaro", 10]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [48.4, 30.2, 5.0]
 
+[corpo]
+volume_m3 = 2755.344
+massa_kg = 1102137.6
+solidi = 10
+densita_kg_m3 = 400.0
+nota = "c.a. e soletta da mezzi pesanti, senza i mezzi"
+fonte_massa = "STIMA [B]: classe garage: box chiusi per mezzi corazzati"
+
+[corpo.volumi_m3]
+oliva = 6.336
+pista = 2568.960
+tetto_scuro = 180.048
+
 [materiali]
 mattone = ["sabbia", 6]
 oliva = ["verde", 7]

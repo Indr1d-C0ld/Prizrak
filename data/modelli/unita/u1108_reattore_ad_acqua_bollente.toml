@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [74.2, 52.4, 90.0]
 
+[corpo]
+volume_m3 = 186353.463
+massa_kg = 149082770.7
+solidi = 6
+densita_kg_m3 = 800.0
+nota = "edificio con contenimento e piscine vuote"
+fonte_massa = "STIMA [B]: classe bwr: reattore ad acqua bollente: come il reattore, meno compatto"
+
+[corpo.volumi_m3]
+bianco = 16474.560
+calcestruzzo = 153158.903
+edificio = 15696.000
+metallo = 1024.000
+
 [materiali]
 bianco = ["crema", 15]
 calcestruzzo = ["grigio chiaro", 10]

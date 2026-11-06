@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [7.71, 2.8, 3.2]
 
+[corpo]
+volume_m3 = 48.512
+massa_kg = 16500.0
+solidi = 18
+nota = "un camion: M923 con shelter e il gruppo d'antenna steso sul tetto, come disegna il modello"
+fonte_massa = "STIMA [B]: M923 a vuoto circa 9,8 t, shelter circa 1,1 t e gruppo antenna 5742 kg da un estratto di ricerca (scheda ARMSNET, pagina non aperta)"
+
+[corpo.volumi_m3]
+antenna = 1.792
+gomma = 1.235
+marrone = 32.503
+metallo = 3.257
+verde = 9.624
+vetro = 0.101
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

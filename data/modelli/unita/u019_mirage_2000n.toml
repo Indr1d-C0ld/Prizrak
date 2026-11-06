@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [14.55, 9.13, 4.389]
 
+[corpo]
+volume_m3 = 33.194
+massa_kg = 7600.0
+solidi = 8
+massa_max_kg = 17000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Dassault Mirage 2000N/2000D», Specifications (Mirage 2000D/N) [M]"
+
+[corpo.volumi_m3]
+marrone = 17.903
+metallo = 0.025
+nero = 7.438
+verde = 7.438
+vetro = 0.390
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

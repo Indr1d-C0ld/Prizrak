@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [152.0, 23.7, 48.62]
 
+[corpo]
+volume_m3 = 118906.653
+massa_kg = 11300000.0
+solidi = 6
+nota = "tipo principale Puttgarden-Rødby (Kronprins Frederik); i traghetti di Helsingør-Helsingborg sono più corti"
+fonte_massa = "STIMA [B]: la pagina non dà il dislocamento. Calcolo: 152 x 23,7 x 5,1 m x Cb 0,60 x 1,025 = 11 300 t; misure dalla pagina, Cb ipotizzato"
+
+[corpo.volumi_m3]
+bianco = 66748.293
+metallo = 0.250
+rosso = 110.960
+scafo_nero = 52047.151
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

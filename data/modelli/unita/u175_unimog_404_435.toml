@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [5.51, 2.38, 2.8]
 
+[corpo]
+volume_m3 = 26.733
+massa_kg = 5000.0
+solidi = 12
+nota = "Unimog 435: centro dell'intervallo 4,5–5,5 t"
+fonte_massa = "https://en.wikipedia.org/wiki/Unimog_435 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.718
+marrone = 5.902
+metallo = 1.912
+telone = 18.114
+vetro = 0.087
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

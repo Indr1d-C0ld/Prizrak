@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [240.0, 56.0, 28.248]
 
+[corpo]
+volume_m3 = 36426.772
+massa_kg = 72853544.0
+solidi = 7
+densita_kg_m3 = 2000.0
+nota = "pareti e platea in c.a., senz'acqua"
+fonte_massa = "STIMA [B]: classe bacino: bacino di carenaggio: pareti massicce"
+
+[corpo.volumi_m3]
+acciaio = 19.200
+calcestruzzo = 36374.400
+giallo = 33.172
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

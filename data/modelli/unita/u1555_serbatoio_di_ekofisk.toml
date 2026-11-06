@@ -9,6 +9,23 @@ fonti = [
 ]
 dimensioni_m = [90.9, 90.9, 58.0]
 
+[corpo]
+volume_m3 = 160055.294
+massa_kg = 290000000.0
+solidi = 42
+nota = "tutta l'opera con la zavorra, senza il greggio; senza la barriera del 1989, posteriore al gioco"
+fonte_massa = "https://www.offshore-mag.com/field-development/article/16756971/conocophillips-paves-the-way-for-removal-of-giant-ekofisk-tank (letta): 290 000 t; https://trid.trb.org/View/19711 (letta, 1973): 215 000 t senza zavorra, 300 000 con [M]"
+
+[corpo.volumi_m3]
+acciaio = 21568.000
+apertura = 186.609
+bianco = 9792.000
+calcestruzzo = 109508.218
+calcestruzzo_scuro = 12360.717
+giallo = 6192.229
+metallo = 410.862
+rosso = 36.660
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 apertura = ["fisso", 32]

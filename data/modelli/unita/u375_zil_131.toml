@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.05, 2.58, 2.48]
 
+[corpo]
+volume_m3 = 33.050
+massa_kg = 6700.0
+solidi = 16
+nota = "ZIL-131 a vuoto"
+fonte_massa = "https://en.wikipedia.org/wiki/ZIL-131 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.845
+metallo = 2.382
+oliva = 29.739
+vetro = 0.084
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

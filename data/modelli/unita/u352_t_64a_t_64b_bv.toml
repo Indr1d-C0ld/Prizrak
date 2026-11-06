@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [9.23, 3.42, 2.15]
 
+[corpo]
+volume_m3 = 28.748
+massa_kg = 38000.0
+solidi = 8
+nota = "scheda generale del T-64; il T-64B e il BV pesano di più, non letto"
+fonte_massa = "https://en.wikipedia.org/wiki/T-64 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.205
+metallo = 0.057
+oliva = 21.486
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

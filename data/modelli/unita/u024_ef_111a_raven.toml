@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [23.16, 14.47, 5.012]
 
+[corpo]
+volume_m3 = 82.726
+massa_kg = 25072.0
+solidi = 11
+massa_max_kg = 40370.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «General Dynamics–Grumman EF-111A Raven», Specifications (EF-111A) [M]"
+
+[corpo.volumi_m3]
+marrone = 71.853
+metallo = 0.165
+verde = 9.330
+vetro = 1.378
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

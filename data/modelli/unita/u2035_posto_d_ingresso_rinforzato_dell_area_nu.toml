@@ -9,6 +9,23 @@ fonti = [
 ]
 dimensioni_m = [60.0, 19.26, 4.8]
 
+[corpo]
+volume_m3 = 772.580
+massa_kg = 1158870.0
+solidi = 16
+densita_kg_m3 = 1500.0
+nota = "c.a. spesso, piccolo vuoto"
+fonte_massa = "STIMA [B]: classe casamatta: casamatta o posto corazzato"
+
+[corpo.volumi_m3]
+acciaio = 0.472
+calcestruzzo = 104.928
+calcestruzzo_scuro = 604.800
+giallo = 4.840
+pista = 54.000
+rosso = 2.420
+vetro = 1.120
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

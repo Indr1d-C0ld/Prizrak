@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [6.61, 2.58, 3.4]
 
+[corpo]
+volume_m3 = 42.409
+massa_kg = 5100.0
+solidi = 12
+nota = "Bedford della serie TK/MK: 5,1 t di scheda"
+fonte_massa = "https://en.wikipedia.org/wiki/Bedford_TK (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 1.058
+metallo = 3.050
+oliva = 38.186
+vetro = 0.115
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

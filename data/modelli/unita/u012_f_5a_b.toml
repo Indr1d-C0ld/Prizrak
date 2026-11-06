@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [14.38, 7.7, 3.155]
 
+[corpo]
+volume_m3 = 21.592
+massa_kg = 3700.0
+solidi = 11
+massa_max_kg = 9300.0
+nota = "a vuoto; massima al decollo; F-5A"
+fonte_massa = "STIMA [B]: dal CF-116 (3938 e 9249 kg, Wikipedia en, Canadair CF-5), derivato rinforzato dell'F-5A; a vuoto ridotto di circa 240 kg a giudizio"
+
+[corpo.volumi_m3]
+marrone = 19.610
+metallo = 0.046
+nero = 0.297
+verde = 1.289
+vetro = 0.350
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

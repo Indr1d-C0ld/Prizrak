@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [8.674, 6.5, 27.045]
 
+[corpo]
+volume_m3 = 51.724
+massa_kg = 40000.0
+solidi = 23
+nota = "traliccio d'acciaio da 27 m con antenna, senza la platea di cemento"
+fonte_massa = "STIMA [B]: torre a quattro montanti, circa 30 t, antenna e cabina circa 10 t; nessuna massa trovata"
+
+[corpo.volumi_m3]
+acciaio = 19.501
+antenna = 13.237
+calcestruzzo = 18.480
+metallo = 0.506
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

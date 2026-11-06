@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.4, 3.4, 5.33]
 
+[corpo]
+volume_m3 = 54.990
+massa_kg = 28000.0
+solidi = 9
+nota = "1S32"
+fonte_massa = "STIMA [B]: stesso scafo GM-123 del 2P24 (dossier 13 §4.2), 28 200 kg su https://en.wikipedia.org/wiki/2K11_Krug (letta), con le antenne al posto dei missili"
+
+[corpo.volumi_m3]
+antenna = 2.175
+gomma = 10.692
+metallo = 0.152
+oliva = 41.970
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

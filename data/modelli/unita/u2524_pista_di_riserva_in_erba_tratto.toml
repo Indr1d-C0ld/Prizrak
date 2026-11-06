@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [303.0, 61.0, 0.3]
 
+[corpo]
+volume_m3 = 734.160
+massa_kg = 1101240.0
+solidi = 15
+densita_kg_m3 = 1500.0
+nota = "terreno compattato"
+fonte_massa = "STIMA [B]: classe erboso: pista d'erba: strato di terreno"
+
+[corpo.volumi_m3]
+bianco = 14.160
+erba = 720.000
+
 [materiali]
 bianco = ["crema", 15]
 erba = ["prato", 7]

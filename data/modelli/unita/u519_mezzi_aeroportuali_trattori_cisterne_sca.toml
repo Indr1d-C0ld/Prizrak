@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [9.01, 2.58, 3.007]
 
+[corpo]
+volume_m3 = 46.093
+massa_kg = 28000.0
+solidi = 17
+nota = "autocisterna aeroportuale piena; a vuoto circa 12 t"
+fonte_massa = "STIMA [B]: tre assi, circa 20 000 l di cherosene"
+
+[corpo.volumi_m3]
+bianco = 40.375
+gomma = 1.407
+metallo = 4.204
+vetro = 0.108
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

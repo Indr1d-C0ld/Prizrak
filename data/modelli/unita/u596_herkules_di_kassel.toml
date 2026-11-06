@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [249.43, 33.26, 70.5]
 
+[corpo]
+volume_m3 = 34963.328
+massa_kg = 38459660.8
+solidi = 34
+densita_kg_m3 = 1100.0
+nota = "pietra su vani interni"
+fonte_massa = "STIMA [B]: classe monvuoto: monumento grande con vani o volte interne"
+
+[corpo.volumi_m3]
+calcestruzzo = 1669.920
+calcestruzzo_scuro = 200.200
+oliva_chiaro = 11.120
+roccia = 33082.088
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

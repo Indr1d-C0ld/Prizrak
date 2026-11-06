@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [16.75, 3.13, 4.29]
 
+[corpo]
+volume_m3 = 185.641
+massa_kg = 83000.0
+solidi = 6
+nota = "E 111, tipo principale"
+fonte_massa = "https://en.wikipedia.org/wiki/DB_Class_111 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 8.205
+metallo = 0.074
+rosso = 177.362
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [46.992, 70.206, 227.176]
 
+[corpo]
+volume_m3 = 5516.529
+massa_kg = 980000.0
+solidi = 31
+nota = "un pilone da 227 m, preso 980 t ciascuno; senza fondazioni"
+fonte_massa = "https://de.wikipedia.org/wiki/Elbekreuzung_2 (letta): «Tragmasten, die 980 Tonnen wiegen»; ambiguo se ciascuno o in due [B]"
+
+[corpo.volumi_m3]
+acciaio = 5044.529
+bianco = 80.000
+rosso = 392.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 bianco = ["crema", 15]

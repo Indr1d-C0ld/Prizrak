@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [7.6, 15.3, 1.653]
 
+[corpo]
+volume_m3 = 2.035
+massa_kg = 435.0
+solidi = 7
+massa_max_kg = 650.0
+nota = "a vuoto; massima al decollo; Rotax Falke, versione recente"
+fonte_massa = "Wikipedia en, «Scheibe Falke», Specifications (Rotax Falke) [M]"
+
+[corpo.volumi_m3]
+bianco = 1.991
+vetro = 0.044
+
 [materiali]
 bianco = ["crema", 15]
 vetro = ["grigio-blu", 4]

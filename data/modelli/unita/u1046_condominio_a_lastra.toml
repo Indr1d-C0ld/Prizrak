@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [55.0, 14.0, 27.0]
 
+[corpo]
+volume_m3 = 25573.000
+massa_kg = 8950550.0
+solidi = 17
+densita_kg_m3 = 350.0
+nota = "calcestruzzo armato o muratura, solai e tramezzi"
+fonte_massa = "STIMA [B]: classe condominio: condominio e caserma: circa 1,1 t per m² di piano ogni 3 m"
+
+[corpo.volumi_m3]
+calcestruzzo = 9009.000
+calcestruzzo_scuro = 64.000
+intonaco = 16500.000
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [46.7, 32.9, 8.458]
 
+[corpo]
+volume_m3 = 482.093
+massa_kg = 45677.0
+solidi = 9
+massa_max_kg = 95028.0
+nota = "a vuoto; massima al decollo; tipo principale 727-200 Advanced; per il 747 vale la voce u081"
+fonte_massa = "Wikipedia en, «Boeing 727», tabella delle varianti, 727-200 Advanced: OEW 100 700 lb, MTOW 209 500 lb [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 431.811
+metallo = 50.282
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

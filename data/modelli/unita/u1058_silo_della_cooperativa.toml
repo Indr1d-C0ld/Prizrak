@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [38.386, 20.8, 35.096]
 
+[corpo]
+volume_m3 = 12518.221
+massa_kg = 3755466.4
+solidi = 8
+densita_kg_m3 = 300.0
+nota = "A VUOTO: c.a. senza il grano"
+fonte_massa = "STIMA [B]: classe silo: silo in calcestruzzo, a vuoto"
+
+[corpo.volumi_m3]
+calcestruzzo = 8520.536
+calcestruzzo_scuro = 1200.000
+edificio = 2217.600
+metallo = 580.086
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

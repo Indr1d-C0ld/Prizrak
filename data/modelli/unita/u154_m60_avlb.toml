@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [11.3, 4.0, 3.881]
 
+[corpo]
+volume_m3 = 108.156
+massa_kg = 56000.0
+solidi = 6
+nota = "col ponte, circa; afvdatabase dà 55 200 kg per il M60A1 AVLB"
+fonte_massa = "dossier 12 §4.4 [A]"
+
+[corpo.volumi_m3]
+gomma = 11.859
+nero = 30.412
+verde = 65.885
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

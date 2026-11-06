@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [16.0, 18.3, 20.72]
 
+[corpo]
+volume_m3 = 1515.688
+massa_kg = 450000.0
+solidi = 7
+nota = "tutto il modello: edificio, torre e riflettore da 18,3 × 6,6 m del Type 84"
+fonte_massa = "STIMA [B]: calcestruzzo e acciaio di un radar fisso alto 21 m, ordine di grandezza; dossier 04 §1.1 dà solo il riflettore"
+
+[corpo.volumi_m3]
+antenna = 143.480
+calcestruzzo = 1368.000
+metallo = 4.208
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 calcestruzzo = ["grigio chiaro", 10]

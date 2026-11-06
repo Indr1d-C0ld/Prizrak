@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [94.5, 15.1, 29.02]
 
+[corpo]
+volume_m3 = 15707.810
+massa_kg = 4240000.0
+solidi = 9
+nota = "BMRT da 94,5 m; 5,5 m d'immersione; condizione di carico e origine della cifra non precisate"
+fonte_massa = "melchior-688 tools/navi/classi/bmrt.yaml [B]"
+
+[corpo.volumi_m3]
+bianco = 4336.066
+metallo = 0.829
+nero = 16.251
+scafo_nero = 11354.664
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

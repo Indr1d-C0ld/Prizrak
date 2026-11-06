@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [7.51, 2.58, 3.45]
 
+[corpo]
+volume_m3 = 48.207
+massa_kg = 11000.0
+solidi = 15
+nota = "autopompa a due assi con acqua"
+fonte_massa = "STIMA [B]: tipo LF 16, ordine di grandezza"
+
+[corpo.volumi_m3]
+blu = 0.036
+gomma = 0.938
+metallo = 3.374
+rosso = 43.751
+vetro = 0.108
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

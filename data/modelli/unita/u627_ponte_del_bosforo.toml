@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [1572.0, 41.4, 165.478]
 
+[corpo]
+volume_m3 = 205679.212
+massa_kg = 102839606.2
+solidi = 47
+densita_kg_m3 = 500.0
+nota = "impalcato, cavi, torri e blocchi d'ancoraggio"
+fonte_massa = "STIMA [B]: classe pontesosp: ponte sospeso: i blocchi d'ancoraggio pesano quanto tutto il resto"
+
+[corpo.volumi_m3]
+acciaio = 12133.440
+calcestruzzo = 34279.200
+calcestruzzo_scuro = 156312.000
+metallo = 2954.572
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [7.71, 2.58, 3.0]
 
+[corpo]
+volume_m3 = 43.904
+massa_kg = 9993.0
+solidi = 16
+nota = "M923 a vuoto: 22 030 lb"
+fonte_massa = "https://en.wikipedia.org/wiki/M939_series_5-ton_6×6_truck (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 1.235
+metallo = 3.145
+telone = 29.799
+verde = 9.624
+vetro = 0.101
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

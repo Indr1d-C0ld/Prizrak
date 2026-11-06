@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [21.6, 12.5, 3.854]
 
+[corpo]
+volume_m3 = 47.691
+massa_kg = 10500.0
+solidi = 9
+massa_max_kg = 20000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dallo Yak-28P (9970 e 20 000 kg, Wikipedia en) con i disturbatori, circa 500 kg a giudizio"
+
+[corpo.volumi_m3]
+argento = 35.017
+metallo = 12.099
+vetro = 0.575
+
 [materiali]
 argento = ["grigio chiaro", 14]
 metallo = ["grigio scuro", 9]

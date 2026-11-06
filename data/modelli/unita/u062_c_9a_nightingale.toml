@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [36.37, 28.47, 6.755]
 
+[corpo]
+volume_m3 = 267.087
+massa_kg = 27079.0
+solidi = 8
+massa_max_kg = 49895.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse del C-9B (Wikipedia en, McDonnell Douglas C-9: 59 700 e 110 000 lb); il C-9A deriva dalla stessa serie DC-9-30"
+
+[corpo.volumi_m3]
+bianco = 255.611
+metallo = 11.475
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

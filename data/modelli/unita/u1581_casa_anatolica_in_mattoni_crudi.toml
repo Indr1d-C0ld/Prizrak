@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [17.8, 9.6, 4.3]
 
+[corpo]
+volume_m3 = 382.306
+massa_kg = 210268.4
+solidi = 5
+densita_kg_m3 = 550.0
+nota = "muri spessi e tetto di terra sul volume esterno"
+fonte_massa = "STIMA [B]: classe crudo: mattoni crudi: muri di 40–60 cm, tetto di terra o cupole, pochi vuoti"
+
+[corpo.volumi_m3]
+khaki = 4.934
+legno = 0.420
+mattone = 321.272
+terra = 55.680
+
 [materiali]
 khaki = ["sabbia", 9]
 legno = ["sabbia", 4]

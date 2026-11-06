@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [10.184, 8.33, 2.6]
 
+[corpo]
+volume_m3 = 7.854
+massa_kg = 557.0
+solidi = 16
+massa_max_kg = 1225.0
+nota = "a vuoto; massima al decollo; OH-6A"
+fonte_massa = "Wikipedia en, «Hughes OH-6 Cayuse», Specifications (OH-6A): 1229 lb, 2700 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.287
+metallo = 0.282
+oliva = 7.169
+vetro = 0.116
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

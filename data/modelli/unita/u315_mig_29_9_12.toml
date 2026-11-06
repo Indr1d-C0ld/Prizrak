@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [17.32, 11.36, 3.954]
 
+[corpo]
+volume_m3 = 54.111
+massa_kg = 10900.0
+solidi = 12
+massa_max_kg = 18480.0
+nota = "a vuoto; massima al decollo; Wikipedia en dà 11 000 e 18 000 kg"
+fonte_massa = "dossier 09 §7.3 [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 53.127
+metallo = 0.198
+vetro = 0.787
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

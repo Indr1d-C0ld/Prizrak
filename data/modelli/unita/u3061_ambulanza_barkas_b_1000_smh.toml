@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [4.61, 1.86, 2.057]
 
+[corpo]
+volume_m3 = 17.632
+massa_kg = 1600.0
+solidi = 13
+nota = "furgone Barkas attrezzato"
+fonte_massa = "STIMA [B]: Barkas B 1000 a vuoto circa 1240 kg (modello 488) più barelle e impianti"
+
+[corpo.volumi_m3]
+bianco = 12.514
+blu = 0.003
+gomma = 0.183
+metallo = 0.006
+rosso = 1.637
+vetro = 3.289
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

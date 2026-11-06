@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [15.55, 8.22, 3.847]
 
+[corpo]
+volume_m3 = 34.087
+massa_kg = 7150.0
+solidi = 8
+massa_max_kg = 13700.0
+nota = "a vuoto; massima al decollo; 5BA"
+fonte_massa = "STIMA [B]: masse del Mirage 5F (Wikipedia en, Dassault Mirage 5): il 5BA belga è la stessa cellula, con avionica diversa"
+
+[corpo.volumi_m3]
+marrone = 1.571
+metallo = 0.021
+verde = 32.164
+vetro = 0.332
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

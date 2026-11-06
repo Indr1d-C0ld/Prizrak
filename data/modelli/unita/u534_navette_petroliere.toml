@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [260.0, 44.5, 39.62]
 
+[corpo]
+volume_m3 = 106756.358
+massa_kg = 145000000.0
+solidi = 5
+nota = "navetta carica, portata centrale del dossier"
+fonte_massa = "STIMA [B]: dalla stazza del dossier 19 §9.4, 100 000-150 000 t di portata. Calcolo: 125 000 t di portata + 20 000 t di nave vuota ipotizzate = 145 000 t. Controllo: 260 x 44,5 x 15,5 m x Cb 0,82 x 1,025 = 150 700 t"
+
+[corpo.volumi_m3]
+bianco = 24428.252
+metallo = 32.501
+nero = 107.017
+scafo_grigio = 400.320
+scafo_rosso = 81788.268
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

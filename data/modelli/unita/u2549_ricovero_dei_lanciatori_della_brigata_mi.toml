@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [67.0, 36.0, 7.0]
 
+[corpo]
+volume_m3 = 6989.115
+massa_kg = 3145101.6
+solidi = 7
+densita_kg_m3 = 450.0
+nota = "c.a. d'arco e pareti, porte, soletta; dentro è vuoto"
+fonte_massa = "STIMA [B]: classe has: HAS scoperto: arco di 0,46 m (dossier 15 §3.2 e 16) più porte e soletta, circa 2200 t su 5100 m³: CALCOLO"
+
+[corpo.volumi_m3]
+calcestruzzo = 5720.000
+metallo = 6.864
+pista = 19.120
+terra = 1243.131
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

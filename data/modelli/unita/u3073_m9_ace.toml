@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [6.156, 2.79, 2.68]
 
+[corpo]
+volume_m3 = 29.696
+massa_kg = 15785.0
+solidi = 10
+nota = "M9 ACE: 34 800 lb di combattimento, senza la zavorra di terra nella tazza"
+fonte_massa = "https://en.wikipedia.org/wiki/M9_Armored_Combat_Earthmover (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.085
+marrone = 2.482
+metallo = 1.220
+nero = 0.495
+verde = 18.410
+vetro = 0.004
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

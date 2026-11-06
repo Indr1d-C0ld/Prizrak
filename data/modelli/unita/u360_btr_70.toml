@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [7.54, 2.88, 2.32]
 
+[corpo]
+volume_m3 = 45.798
+massa_kg = 11500.0
+solidi = 21
+nota = "BTR-70"
+fonte_massa = "https://en.wikipedia.org/wiki/BTR-70 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 2.191
+metallo = 0.046
+oliva = 43.562
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

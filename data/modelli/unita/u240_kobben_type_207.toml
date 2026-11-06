@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [47.2, 4.342, 7.024]
 
+[corpo]
+volume_m3 = 611.653
+massa_kg = 435000.0
+solidi = 2
+nota = "dislocamento in superficie (senza acqua nelle casse di zavorra); 485 t in immersione"
+fonte_massa = "https://en.wikipedia.org/wiki/Kobben-class_submarine [M]"
+
+[corpo.volumi_m3]
+scafo_nero = 611.653
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

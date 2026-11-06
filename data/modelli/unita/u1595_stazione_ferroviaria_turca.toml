@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [57.326, 22.326, 12.4]
 
+[corpo]
+volume_m3 = 5138.248
+massa_kg = 1541474.3
+solidi = 9
+densita_kg_m3 = 300.0
+nota = "muratura, solai e tetto sul volume esterno"
+fonte_massa = "STIMA [B]: classe casa: casa in muratura: circa 1 t per m² di piano ogni 3 m di altezza, col sottotetto vuoto"
+
+[corpo.volumi_m3]
+acciaio = 147.093
+calcestruzzo = 144.000
+roccia = 3921.331
+terra = 50.400
+tetto = 875.424
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

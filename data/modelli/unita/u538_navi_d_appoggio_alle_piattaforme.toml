@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [70.0, 16.0, 20.02]
 
+[corpo]
+volume_m3 = 7983.825
+massa_kg = 4300000.0
+solidi = 5
+nota = "nave d'appoggio generica da 70 m, carica"
+fonte_massa = "STIMA [B]: il dossier 19 §9.4 dà solo 60-80 m. Calcolo: 70 x 16 x 5,5 m x Cb 0,68 x 1,025 = 4293 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 2722.720
+metallo = 2.461
+nero = 21.181
+scafo_grigio = 432.768
+scafo_rosso = 4804.695
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

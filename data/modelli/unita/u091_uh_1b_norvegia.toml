@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [17.174, 13.41, 3.87]
 
+[corpo]
+volume_m3 = 24.597
+massa_kg = 2087.0
+solidi = 17
+massa_max_kg = 3856.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dal Bell 204B (4600 e 9500 lb, Wikipedia en, Bell 204/205), civile dell'UH-1B; massima militare minore, a memoria, non riverificata"
+
+[corpo.volumi_m3]
+gomma = 0.464
+metallo = 0.734
+oliva = 23.070
+vetro = 0.329
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

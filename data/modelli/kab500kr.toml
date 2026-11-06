@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [3.05, 0.542, 0.542]
 
+[corpo]
+volume_m3 = 0.327
+massa_kg = 520.0
+solidi = 12
+fonte_massa = "dossier 21 §3 [M]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+bomba = 0.327
+
 [materiali]
 attacco = ["grigio scuro", 2]
 bomba = ["verde", 10]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [16.7, 10.876, 3.759]
 
+[corpo]
+volume_m3 = 34.491
+massa_kg = 10550.0
+solidi = 10
+massa_max_kg = 17800.0
+nota = "a vuoto del MiG-23ML, stessa cellula (Wikipedia ru dà 20 100 kg di massima per l'ML); massima del MLD da Wikipedia en"
+fonte_massa = "Wikipedia ru, «МиГ-23», ТТХ, МиГ-23МЛ; Wikipedia en, «Mikoyan-Gurevich MiG-23», Specifications (MiG-23MLD) [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 33.935
+metallo = 0.069
+vetro = 0.487
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

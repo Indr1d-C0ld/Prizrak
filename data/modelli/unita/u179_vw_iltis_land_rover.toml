@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [3.88, 1.6, 1.8]
 
+[corpo]
+volume_m3 = 7.196
+massa_kg = 1300.0
+solidi = 10
+nota = "VW Iltis, tipo principale"
+fonte_massa = "https://en.wikipedia.org/wiki/Volkswagen_Iltis (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.410
+marrone = 5.000
+metallo = 0.009
+oliva = 1.776
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

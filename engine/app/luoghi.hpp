@@ -5,6 +5,7 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <utility>
 #include <memory>
 #include <string>
 #include <vector>
@@ -104,6 +105,7 @@ private:
     std::vector<Proprieta> proprieta_;
     std::vector<NodoRete> nodi_rete_;
     std::vector<Ostacolo> ostacoli_;
+    std::map<std::pair<int, int>, std::vector<int>> griglia_ostacoli_;   // gli ostacoli per riquadro da 1 km: sono decine di migliaia
 };
 
 }  // namespace prizrak

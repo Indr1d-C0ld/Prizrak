@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [5.3, 2.24, 2.08]
 
+[corpo]
+volume_m3 = 12.802
+massa_kg = 7800.0
+solidi = 6
+nota = "Scorpion; lo Scimitar è poco diverso"
+fonte_massa = "dossier 12 §2.3 [A]"
+
+[corpo.volumi_m3]
+gomma = 3.222
+marrone = 8.118
+metallo = 0.008
+verde = 1.454
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

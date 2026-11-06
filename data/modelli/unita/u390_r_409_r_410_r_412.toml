@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [7.36, 2.77, 4.656]
 
+[corpo]
+volume_m3 = 47.724
+massa_kg = 11000.0
+solidi = 19
+nota = "R-409 su Ural, tipo principale"
+fonte_massa = "STIMA [B]: Ural-375 8400 kg (https://en.wikipedia.org/wiki/Ural-375, letta) più shelter e antenne"
+
+[corpo.volumi_m3]
+antenna = 0.255
+gomma = 1.220
+metallo = 3.195
+oliva = 42.946
+vetro = 0.108
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

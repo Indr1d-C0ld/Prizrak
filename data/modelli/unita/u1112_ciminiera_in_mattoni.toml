@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [6.4, 6.4, 62.0]
 
+[corpo]
+volume_m3 = 989.257
+massa_kg = 890330.9
+solidi = 4
+densita_kg_m3 = 900.0
+nota = "mattoni pieni alla base, cavi dentro"
+fonte_massa = "STIMA [B]: classe cimmattoni: ciminiera in mattoni: muro di 1 m alla base"
+
+[corpo.volumi_m3]
+calcestruzzo_scuro = 13.233
+mattone = 976.024
+
 [materiali]
 calcestruzzo_scuro = ["grigio chiaro", 7]
 mattone = ["sabbia", 6]

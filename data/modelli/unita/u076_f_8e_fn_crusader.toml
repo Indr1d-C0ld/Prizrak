@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [16.61, 10.87, 3.837]
 
+[corpo]
+volume_m3 = 31.830
+massa_kg = 8528.0
+solidi = 8
+massa_max_kg = 15422.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse dell'F-8E (Wikipedia en, Vought F-8 Crusader: 18 800 e 34 000 lb); la versione francese ha ala con più portanza ma stessa taglia"
+
+[corpo.volumi_m3]
+grigio_aereo = 31.263
+metallo = 0.034
+vetro = 0.534
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

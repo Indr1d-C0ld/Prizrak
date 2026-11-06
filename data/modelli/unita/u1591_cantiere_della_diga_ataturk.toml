@@ -9,6 +9,23 @@ fonti = [
 ]
 dimensioni_m = [1818.0, 470.0, 70.77]
 
+[corpo]
+volume_m3 = 7819075.003
+massa_kg = 15638150005.2
+solidi = 26
+densita_kg_m3 = 2000.0
+nota = "pietrame sciolto compattato"
+fonte_massa = "STIMA [B]: classe scogliera: diga a scogliera: pietrame a 2000 kg/m³"
+
+[corpo.volumi_m3]
+acciaio = 115200.000
+apertura = 27381.112
+argento = 2545.048
+calcestruzzo = 44800.000
+giallo = 313.127
+roccia = 7616013.333
+terra = 12822.382
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 apertura = ["fisso", 32]

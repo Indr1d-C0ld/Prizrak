@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [37.1, 29.0, 7.89]
 
+[corpo]
+volume_m3 = 216.650
+massa_kg = 27960.0
+solidi = 8
+massa_max_kg = 47600.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Tupolev Tu-134», Specifications (Tu-134A) [M]"
+
+[corpo.volumi_m3]
+bianco = 207.429
+metallo = 9.221
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

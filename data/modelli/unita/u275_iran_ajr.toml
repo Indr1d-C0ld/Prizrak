@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [53.85, 10.81, 14.02]
 
+[corpo]
+volume_m3 = 2907.923
+massa_kg = 2274000.0
+solidi = 6
+nota = "dislocamento a pieno carico; 614 t a vuoto"
+fonte_massa = "https://en.wikipedia.org/wiki/Iran_Ajr [M]"
+
+[corpo.volumi_m3]
+metallo = 0.057
+nero = 5.018
+scafo_grigio = 2902.848
+
 [materiali]
 metallo = ["grigio scuro", 9]
 nero = ["grigio scuro", 3]

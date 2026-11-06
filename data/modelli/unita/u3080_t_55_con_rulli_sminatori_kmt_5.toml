@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [9.038, 3.27, 2.33]
 
+[corpo]
+volume_m3 = 30.895
+massa_kg = 43500.0
+solidi = 19
+nota = "T-55 più rulli KMT-5"
+fonte_massa = "STIMA [B]: T-55 36 000 kg (https://en.wikipedia.org/wiki/T-54/T-55, letta) più i rulli, circa 7,5 t (dato ricordato, non letto)"
+
+[corpo.volumi_m3]
+gomma = 6.863
+metallo = 2.897
+oliva = 21.136
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [8.01, 2.58, 3.3]
 
+[corpo]
+volume_m3 = 37.795
+massa_kg = 11000.0
+solidi = 18
+nota = "ribaltabile a tre assi, a vuoto"
+fonte_massa = "STIMA [B]: ordine di grandezza di classe"
+
+[corpo.volumi_m3]
+giallo = 32.598
+gomma = 1.495
+metallo = 3.590
+vetro = 0.111
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [1.55, 0.114, 0.27]
 
+[corpo]
+volume_m3 = 0.008
+massa_kg = 15.0
+solidi = 4
+nota = "un tubo con missile, sistema pronto al lancio; missile Strela-2M 9,8 kg. Fuori controllo: l'elenco arrotonda il volume a 0,0 m³; un tubo da 1,55 m × 72 mm sono circa 6 litri, cioè circa 2400 kg/m³"
+fonte_massa = "https://en.wikipedia.org/wiki/9K32_Strela-2 (letta) [A]"
+
+[corpo.volumi_m3]
+metallo = 0.002
+oliva = 0.006
+
 [materiali]
 metallo = ["grigio scuro", 9]
 oliva = ["verde", 7]

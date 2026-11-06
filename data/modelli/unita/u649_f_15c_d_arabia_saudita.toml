@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [19.43, 13.05, 4.946]
 
+[corpo]
+volume_m3 = 72.190
+massa_kg = 13154.0
+solidi = 12
+massa_max_kg = 30844.0
+nota = "a vuoto; massima al decollo; F-15C"
+fonte_massa = "Wikipedia en, «McDonnell Douglas F-15 Eagle», Specifications (F-15C): 29 000 lb, 68 000 lb [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 70.851
+metallo = 0.286
+vetro = 1.053
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

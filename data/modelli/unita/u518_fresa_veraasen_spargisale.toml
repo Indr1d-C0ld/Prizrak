@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [10.5, 2.98, 3.4]
 
+[corpo]
+volume_m3 = 30.413
+massa_kg = 22000.0
+solidi = 18
+nota = "fresa a turbina su portante a tre assi"
+fonte_massa = "STIMA [B]: portante pesante più turbina, ordine di grandezza"
+
+[corpo.volumi_m3]
+giallo = 23.861
+gomma = 1.587
+metallo = 4.832
+vetro = 0.133
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

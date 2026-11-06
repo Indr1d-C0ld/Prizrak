@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [10.73, 3.15, 3.105]
 
+[corpo]
+volume_m3 = 37.406
+massa_kg = 28000.0
+solidi = 7
+nota = "M110A2; afvdatabase dà 28 400 kg; l'M107 iraniano 28 300 kg (https://en.wikipedia.org/wiki/M107_self-propelled_gun, letta)"
+fonte_massa = "dossier 12 §3.1 [A]"
+
+[corpo.volumi_m3]
+gomma = 8.651
+marrone = 3.546
+metallo = 1.356
+verde = 23.853
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

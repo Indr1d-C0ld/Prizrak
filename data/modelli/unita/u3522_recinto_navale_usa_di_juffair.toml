@@ -9,6 +9,23 @@ fonti = [
 ]
 dimensioni_m = [200.0, 200.0, 42.034]
 
+[corpo]
+volume_m3 = 33638.205
+massa_kg = 12446135.7
+solidi = 39
+densita_kg_m3 = 370.0
+nota = "tutto ciò che il modello chiude, roccia e terra comprese; acqua esclusa, serbatoi vuoti"
+fonte_massa = "STIMA [B]: classe complesso: complesso di oggetti diversi: somma per materiale dei solidi del modello (terra 1600, erba 1400, roccia 2500, calcestruzzo 900, edifici 300, acciaio 300, argento 60, acqua 0)"
+
+[corpo.volumi_m3]
+antenna = 1.844
+bianco = 6674.315
+crema = 12720.000
+deserto = 2224.000
+edificio = 12000.000
+metallo = 1.246
+vetro = 16.800
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 bianco = ["crema", 15]

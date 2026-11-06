@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [17.8, 11.8, 20.0]
 
+[corpo]
+volume_m3 = 1169.088
+massa_kg = 140290.6
+solidi = 14
+densita_kg_m3 = 120.0
+nota = "legno"
+fonte_massa = "STIMA [B]: classe chiesalegno: chiesa di legno"
+
+[corpo.volumi_m3]
+legno = 855.360
+tetto_scuro = 313.728
+
 [materiali]
 legno = ["sabbia", 4]
 tetto_scuro = ["grigio scuro", 6]

@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [37.35, 28.5, 7.278]
 
+[corpo]
+volume_m3 = 250.306
+massa_kg = 25789.0
+solidi = 8
+massa_max_kg = 48988.0
+nota = "a vuoto; massima al decollo; DC-9-30; il -40 è 61 335 e 114 000 lb"
+fonte_massa = "Wikipedia en, «McDonnell Douglas DC-9», tabella, DC-9-30: 56 855 lb, 108 000 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 241.085
+metallo = 9.221
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

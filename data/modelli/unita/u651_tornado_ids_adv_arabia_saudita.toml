@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [16.72, 11.256, 4.978]
 
+[corpo]
+volume_m3 = 40.475
+massa_kg = 14092.0
+solidi = 11
+massa_max_kg = 28500.0
+nota = "a vuoto; massima al decollo; tipo principale IDS"
+fonte_massa = "Wikipedia de, «Panavia Tornado», Technische Daten, Tornado IDS [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 39.675
+metallo = 0.155
+vetro = 0.645
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

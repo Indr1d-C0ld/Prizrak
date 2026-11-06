@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [17.63, 13.39, 4.19]
 
+[corpo]
+volume_m3 = 13.679
+massa_kg = 2998.0
+solidi = 21
+massa_max_kg = 4536.0
+nota = "a vuoto; massima al decollo; AH-1J"
+fonte_massa = "Wikipedia en, «Bell AH-1 SuperCobra», Specifications, AH-1J SeaCobra: 6610 lb, 10 000 lb [M]"
+
+[corpo.volumi_m3]
+deserto = 11.773
+gomma = 0.465
+metallo = 1.255
+vetro = 0.186
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

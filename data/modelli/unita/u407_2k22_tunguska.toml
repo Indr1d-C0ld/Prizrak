@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [7.4, 3.22, 3.956]
 
+[corpo]
+volume_m3 = 45.438
+massa_kg = 35000.0
+solidi = 16
+nota = "dato della variante Tunguska-M1, più tarda del 1986"
+fonte_massa = "https://en.wikipedia.org/wiki/2K22_Tunguska (letta) [B]"
+
+[corpo.volumi_m3]
+antenna = 0.074
+gomma = 10.692
+metallo = 0.053
+missile = 0.952
+oliva = 33.666
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

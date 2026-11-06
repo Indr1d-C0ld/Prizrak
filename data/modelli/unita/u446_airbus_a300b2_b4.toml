@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [53.6, 44.8, 16.363]
 
+[corpo]
+volume_m3 = 1114.126
+massa_kg = 88505.0
+solidi = 8
+massa_max_kg = 165000.0
+nota = "a vuoto; massima al decollo; A300B4-200; il B2 ha massima minore"
+fonte_massa = "Wikipedia en, «Airbus A300», tabella, A300B4-200 [M]"
+
+[corpo.volumi_m3]
+bianco = 1067.674
+metallo = 46.452
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

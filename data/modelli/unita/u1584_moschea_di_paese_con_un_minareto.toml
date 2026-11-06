@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [24.076, 14.89, 22.0]
 
+[corpo]
+volume_m3 = 2166.218
+massa_kg = 1516352.6
+solidi = 6
+densita_kg_m3 = 700.0
+nota = "muri e cupole in muratura"
+fonte_massa = "STIMA [B]: classe moschea: moschea: cupole massicce, muri spessi"
+
+[corpo.volumi_m3]
+bianco = 46.690
+crema = 1813.000
+grigio_chiaro = 1.972
+tetto = 304.556
+
 [materiali]
 bianco = ["crema", 15]
 crema = ["crema", 12]

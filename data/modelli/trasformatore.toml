@@ -8,6 +8,18 @@ fonti = [
 ]
 dimensioni_m = [10.0, 6.0, 9.0]
 
+[corpo]
+volume_m3 = 384.000
+massa_kg = 384000.0
+solidi = 2
+densita_kg_m3 = 1000.0
+nota = "nucleo, rame e olio, con la vasca"
+fonte_massa = "STIMA [B]: classe trasform: trasformatore: 300 MVA ≈ 300 t; massa con l'olio"
+
+[corpo.volumi_m3]
+acciaio = 84.000
+calcestruzzo_scuro = 300.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo_scuro = ["grigio chiaro", 7]

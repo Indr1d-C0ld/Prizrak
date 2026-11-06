@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [46.59, 50.5, 13.177]
 
+[corpo]
+volume_m3 = 837.866
+massa_kg = 75000.0
+solidi = 16
+massa_max_kg = 190000.0
+nota = "a vuoto; massima al decollo; massima da Wikipedia ru e en"
+fonte_massa = "STIMA [B]: massima 190 000 kg letta (Wikipedia ru, А-50); la pagina en dà 61 000 kg a vuoto, sotto i 72 000 dell'Il-78 pur portando il radar, quindi non creduta: 75 000 kg a memoria, non riverificati"
+
+[corpo.volumi_m3]
+bianco = 90.016
+grigio_chiaro = 704.619
+metallo = 43.231
+
 [materiali]
 bianco = ["crema", 15]
 grigio_chiaro = ["grigio chiaro", 11]

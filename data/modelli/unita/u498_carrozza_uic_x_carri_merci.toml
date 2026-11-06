@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [26.4, 2.82, 3.85]
 
+[corpo]
+volume_m3 = 227.606
+massa_kg = 42000.0
+solidi = 3
+nota = "carrozza UIC-X, tipo principale; il modello rappresenta anche i carri merci, più leggeri a vuoto"
+fonte_massa = "STIMA [B]: carrozza a quattro assi da 26,4 m (dossier 14 §2.3), ordine di grandezza; nessuna massa letta"
+
+[corpo.volumi_m3]
+blu = 220.217
+gomma = 7.389
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

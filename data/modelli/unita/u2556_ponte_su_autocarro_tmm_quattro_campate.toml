@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [42.0, 5.36, 3.041]
 
+[corpo]
+volume_m3 = 34.012
+massa_kg = 28000.0
+solidi = 11
+fonte_massa = "STIMA [B]: 4 campate TMM (dossier 13 §6.7) da circa 7 t l'una; senza gli autocarri"
+
+[corpo.volumi_m3]
+metallo = 1.672
+oliva = 32.340
+
 [materiali]
 metallo = ["grigio scuro", 9]
 oliva = ["verde", 7]

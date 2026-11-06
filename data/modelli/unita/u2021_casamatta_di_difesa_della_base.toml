@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [5.174, 8.086, 2.5]
 
+[corpo]
+volume_m3 = 53.184
+massa_kg = 79776.6
+solidi = 6
+densita_kg_m3 = 1500.0
+nota = "c.a. spesso, piccolo vuoto"
+fonte_massa = "STIMA [B]: classe casamatta: casamatta o posto corazzato"
+
+[corpo.volumi_m3]
+apertura = 0.612
+calcestruzzo = 17.198
+calcestruzzo_scuro = 35.375
+
 [materiali]
 apertura = ["fisso", 32]
 calcestruzzo = ["grigio chiaro", 10]

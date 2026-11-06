@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [29.89, 18.29, 6.151]
 
+[corpo]
+volume_m3 = 220.220
+massa_kg = 10150.0
+solidi = 23
+massa_max_kg = 22680.0
+nota = "a vuoto; massima al decollo; CH-47D"
+fonte_massa = "STIMA [B]: dal CH-47F (11 148 e 24 494 kg, Wikipedia en, Boeing CH-47 Chinook), più recente; a vuoto ridotto a memoria, non riverificato; massima la 50 000 lb del D, a memoria"
+
+[corpo.volumi_m3]
+gomma = 1.764
+metallo = 2.166
+oliva = 215.286
+vetro = 1.004
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

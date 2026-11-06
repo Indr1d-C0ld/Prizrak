@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [17.0, 3.0, 4.0]
 
+[corpo]
+volume_m3 = 166.115
+massa_kg = 120000.0
+solidi = 3
+nota = "EMD GT26CW"
+fonte_massa = "STIMA [B]: diesel-elettrica a sei assi, ordine di grandezza"
+
+[corpo.volumi_m3]
+blu = 158.253
+gomma = 7.862
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

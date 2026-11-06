@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [12.214, 9.84, 3.1]
 
+[corpo]
+volume_m3 = 13.062
+massa_kg = 1275.0
+solidi = 19
+massa_max_kg = 2500.0
+nota = "a vuoto; massima al decollo; Bo 105 CB e M"
+fonte_massa = "Wikipedia de, «Bölkow Bo 105», Technische Daten, Bo 105 CB,M [M]"
+
+[corpo.volumi_m3]
+gomma = 0.340
+marrone = 10.105
+metallo = 1.002
+nero = 1.379
+verde = 0.054
+vetro = 0.182
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

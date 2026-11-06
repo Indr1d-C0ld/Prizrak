@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [691.0, 34.538, 78.528]
 
+[corpo]
+volume_m3 = 74672.154
+massa_kg = 25500000.0
+solidi = 21
+fonte_massa = "https://de.wikipedia.org/wiki/Severinsbrücke (letta): 8300 t d'acciaio; CALCOLO più 7500 m³ di pile del modello a 2300 kg/m³ [M]"
+
+[corpo.volumi_m3]
+calcestruzzo = 7262.260
+metallo = 187.292
+oliva_chiaro = 64247.847
+pista = 2974.755
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 metallo = ["grigio scuro", 9]

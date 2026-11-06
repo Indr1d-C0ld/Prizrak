@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [99.3, 50.8, 65.0]
 
+[corpo]
+volume_m3 = 75812.238
+massa_kg = 45487342.9
+solidi = 16
+densita_kg_m3 = 600.0
+nota = "muri di pietra spessi, volte, grande vuoto"
+fonte_massa = "STIMA [B]: classe chiesa: chiesa o duomo in muratura"
+
+[corpo.volumi_m3]
+calcestruzzo = 337.080
+crema = 67891.367
+tetto_scuro = 7583.792
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 crema = ["crema", 12]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [15.77, 19.81, 5.071]
 
+[corpo]
+volume_m3 = 32.808
+massa_kg = 3363.0
+solidi = 14
+massa_max_kg = 5670.0
+nota = "a vuoto; massima al decollo; serie 300"
+fonte_massa = "Wikipedia en, «De Havilland Canada DHC-6 Twin Otter», tabella, serie 300: 7415 lb, 12 500 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.023
+grigio_chiaro = 32.001
+metallo = 0.784
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

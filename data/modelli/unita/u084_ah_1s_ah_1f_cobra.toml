@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [17.64, 13.41, 4.19]
 
+[corpo]
+volume_m3 = 13.679
+massa_kg = 3000.0
+solidi = 21
+massa_max_kg = 4536.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dall'AH-1G (2635 e 4309 kg, Wikipedia en, Bell AH-1 Cobra), con motore più forte e avionica; aumenti a memoria, non riverificati"
+
+[corpo.volumi_m3]
+gomma = 0.466
+metallo = 1.255
+oliva = 11.773
+vetro = 0.186
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

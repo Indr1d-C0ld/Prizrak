@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [114.326, 78.326, 21.0]
 
+[corpo]
+volume_m3 = 7851.688
+massa_kg = 1020719.5
+solidi = 13
+densita_kg_m3 = 130.0
+nota = "acciaio, muri e impianti, a vuoto"
+fonte_massa = "STIMA [B]: classe industria: stabilimento: telaio d'acciaio con macchine"
+
+[corpo.volumi_m3]
+calcestruzzo = 81.920
+calcestruzzo_scuro = 2800.000
+metallo = 1742.985
+roccia = 2151.189
+terra = 1075.594
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

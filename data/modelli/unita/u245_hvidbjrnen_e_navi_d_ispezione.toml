@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [72.0, 11.5, 22.02]
 
+[corpo]
+volume_m3 = 6370.491
+massa_kg = 1650000.0
+solidi = 11
+nota = "tipo principale Hvidbjørnen, dislocamento a pieno carico; 1345 t standard"
+fonte_massa = "https://navypedia.org/ships/denmark/dk_es_hvidbjornen.htm [M]"
+
+[corpo.volumi_m3]
+antenna = 2.352
+metallo = 0.645
+scafo_grigio = 6367.494
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

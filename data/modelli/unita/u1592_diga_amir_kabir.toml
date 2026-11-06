@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [390.0, 153.5, 186.0]
 
+[corpo]
+volume_m3 = 1051182.750
+massa_kg = 1000000000.0
+solidi = 4
+nota = "solo il muro"
+fonte_massa = "STIMA [B]: arco di 390 × 180 m con spessore medio di circa 10 m, 420 000 m³ a 2400 kg/m³; il «205 MCM» di Wikipedia è sbagliato o è un'altra cosa"
+
+[corpo.volumi_m3]
+calcestruzzo = 1045182.750
+calcestruzzo_scuro = 6000.000
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

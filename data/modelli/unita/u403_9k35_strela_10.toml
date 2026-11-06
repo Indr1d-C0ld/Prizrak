@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.6, 2.85, 2.33]
 
+[corpo]
+volume_m3 = 24.702
+massa_kg = 12300.0
+solidi = 10
+nota = "dato della variante 9K35 Strela-10M3, su MT-LB"
+fonte_massa = "https://en.wikipedia.org/wiki/9K35_Strela-10 (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 6.601
+missile = 0.487
+oliva = 17.583
+vetro = 0.032
+
 [materiali]
 gomma = ["grigio scuro", 2]
 missile = ["crema", 13]

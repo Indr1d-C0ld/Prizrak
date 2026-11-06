@@ -1,0 +1,94 @@
+#pragma once
+// Il mondo fuori dai bersagli: abitati, oggetti singoli e strade di tutto il teatro (data/mondo, da tools/mondo/genera.py). Sono solo da vedere: niente qui entra nella
+// simulazione, che resta deterministica senza. Ciò che è alto 25 m o più sta anche in data/mondo/ostacoli.bin, e quello lo legge Luoghi.
+// Le case si generano quando servono, un blocco alla volta, con un seme per cella: il mondo è uguale a ogni partita (dossier 15 §16.1).
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "grafica/modello.hpp"
+#include "grafica/resa_terreno.hpp"
+
+namespace prizrak {
+
+class Terreno;
+class Camera;
+
+class Popolamento {
+public:
+    // Senza data/mondo/mondo.bin il mondo è vuoto; lancia std::runtime_error se il file è sbagliato
+    static std::shared_ptr<Popolamento> carica(const std::string& dati, const Terreno& terreno);
+
+    // Quel che si vede da questa camera in questa foschia: tre liste, che si riusano da un fotogramma all'altro
+    struct Scena {
+        std::vector<Istanza> modelli, vicini;   // vicini: i pochi con l'ombra
+        std::vector<PuntinoMondo> puntini;
+        std::vector<PezzoStrada> strade;
+    };
+    void raccogli(const Camera& cam, double visibilita, double temperatura, Scena& s);
+
+    // Per le prove e per chi disegna carte: quanto c'è
+    std::size_t quanti_punti() const { return n_punti_; }
+    std::size_t quante_celle() const { return n_celle_; }
+    std::size_t quanti_pezzi_di_strada() const { return n_pezzi_; }
+    std::size_t quanti_modelli() const { return modelli_.size(); }
+    // Le cose di un blocco, generate dal suo seme: la prova del determinismo le confronta
+    struct Cosa {
+        std::uint16_t modello = 0;
+        std::uint8_t prua = 0;
+        float x = 0, y = 0, z = 0;
+    };
+    const std::vector<Cosa>& cose_del_blocco(int bc, int br);
+    int blocchi_c() const { return bc_; }
+    int blocchi_r() const { return br_; }
+    const std::string& nome_modello(std::uint16_t i) const { return modelli_[i].nome; }
+
+private:
+    struct Pezzo {
+        float ax, ay, bx, by;
+        float az, bz;
+        std::uint8_t genere;
+    };
+    struct Blocco {
+        std::vector<std::uint32_t> celle;
+        std::vector<Cosa> punti;      // fissi, dal file; la quota al primo uso
+        std::vector<Cosa> generate;   // dalle celle, al primo uso
+        std::vector<Pezzo> strade;
+        float altezza = 0.0f;         // la più alta dei punti fissi
+        bool quote = false, fatte = false;
+        std::uint32_t usato = 0;
+    };
+    struct ModelloMondo {
+        std::string nome;
+        std::unique_ptr<Modello> pieno, medio, basso;
+        float raggio = 0.0f, altezza = 0.0f, largo = 0.0f;   // largo: l'ingombro in pianta dal centro, per la macchiolina
+        std::uint8_t colore = 0;
+        bool fisso = false;
+    };
+    struct Ricetta {
+        int posti = 0;
+        double pieno = 0.0;
+        std::vector<std::pair<std::uint16_t, double>> voci;
+        double totale = 0.0;
+    };
+    Blocco* blocco(int bc, int br) { return bc < 0 || br < 0 || bc >= bc_ || br >= br_ ? nullptr : &blocchi_[static_cast<std::size_t>(br) * bc_ + bc]; }
+    void prepara_punti(Blocco& b);
+    void genera_celle(Blocco& b);
+    float quota_sotto(double x, double y, double raggio) const;
+
+    const Terreno* t_ = nullptr;
+    std::vector<ModelloMondo> modelli_;
+    std::vector<Blocco> blocchi_;
+    std::vector<Ricetta> ricette_;
+    std::vector<int> ordine_;
+    std::vector<std::pair<double, int>> vicini_;
+    int bc_ = 0, br_ = 0;
+    double x0_ = 0, y0_ = 0, lato_ = 90.0;
+    std::size_t n_punti_ = 0, n_celle_ = 0, n_pezzi_ = 0;
+    std::uint32_t giro_ = 0;
+    int generati_ = 0;
+};
+
+}  // namespace prizrak

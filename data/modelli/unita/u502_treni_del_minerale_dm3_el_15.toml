@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [35.25, 3.1, 4.3]
 
+[corpo]
+volume_m3 = 390.852
+massa_kg = 273200.0
+solidi = 6
+nota = "Dm3 a tre sezioni, 35,25 m come il modello; la Dm a due sezioni è 190 t"
+fonte_massa = "https://en.wikipedia.org/wiki/SJ_Dm3 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 20.136
+rosso = 370.715
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_scuro_aereo = ["grigio-blu", 6]

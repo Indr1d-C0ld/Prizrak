@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [265.0, 51.2, 42.02]
 
+[corpo]
+volume_m3 = 108965.866
+massa_kg = 32780000.0
+solidi = 9
+nota = "dislocamento massimo; 22 000 standard"
+fonte_massa = "https://en.wikipedia.org/wiki/Clemenceau-class_aircraft_carrier [M]"
+
+[corpo.volumi_m3]
+antenna = 60.000
+metallo = 3.673
+pista = 7667.760
+scafo_grigio = 101234.433
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

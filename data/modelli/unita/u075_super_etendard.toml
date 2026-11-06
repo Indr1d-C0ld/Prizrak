@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [14.31, 9.6, 3.106]
 
+[corpo]
+volume_m3 = 22.097
+massa_kg = 6500.0
+solidi = 10
+massa_max_kg = 12000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Dassault-Breguet Super Étendard», Specifications [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 21.741
+metallo = 0.022
+vetro = 0.334
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [13.34, 16.61, 4.728]
 
+[corpo]
+volume_m3 = 17.682
+massa_kg = 5216.0
+solidi = 14
+massa_max_kg = 6804.0
+nota = "a vuoto; massima al decollo; tipo principale RC-12D, per le misure"
+fonte_massa = "STIMA [B]: masse dell'RC-12H (Wikipedia en, Beechcraft RC-12 Guardrail: 11 500 e 15 000 lb), stessa famiglia del D; l'RU-21H è più leggero (U-21A: 2464 e 4377 kg)"
+
+[corpo.volumi_m3]
+gomma = 0.019
+metallo = 0.419
+oliva = 17.244
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

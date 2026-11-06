@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [30.06, 17.53, 5.851]
 
+[corpo]
+volume_m3 = 147.180
+massa_kg = 24500.0
+solidi = 11
+massa_max_kg = 43700.0
+nota = "a vuoto; massima al decollo; la pagina dà 43 000-43 700 kg"
+fonte_massa = "Wikipedia en, «Tupolev Tu-28», Specifications (Tu-128) [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 144.159
+metallo = 0.628
+vetro = 2.393
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

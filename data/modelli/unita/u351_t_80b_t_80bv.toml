@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [9.65, 3.58, 2.18]
 
+[corpo]
+volume_m3 = 32.011
+massa_kg = 42500.0
+solidi = 8
+nota = "T-80B; il T-80BV con la corazza reattiva pesa di più, non letto"
+fonte_massa = "https://en.wikipedia.org/wiki/T-80 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 8.121
+metallo = 0.059
+oliva = 23.831
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

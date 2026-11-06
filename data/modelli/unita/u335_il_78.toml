@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [46.59, 50.5, 13.177]
 
+[corpo]
+volume_m3 = 747.406
+massa_kg = 72000.0
+solidi = 14
+massa_max_kg = 190000.0
+nota = "a vuoto dell'Il-78M (Wikipedia en), basso rispetto agli 89 000 stimati per l'Il-76MD, da verificare; massima dell'Il-78 (Wikipedia ru; 210 t l'Il-78M)"
+fonte_massa = "Wikipedia en, «Ilyushin Il-78», Specifications (Il-78M); Wikipedia ru, «Ил-78», scheda del velivolo [M]"
+
+[corpo.volumi_m3]
+grigio_chiaro = 704.619
+metallo = 42.788
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

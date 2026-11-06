@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [6.9, 11.0, 8.78]
 
+[corpo]
+volume_m3 = 75.589
+massa_kg = 9500.0
+solidi = 16
+nota = "un camion con l'antenna"
+fonte_massa = "STIMA [B]: ZIL-131 6700 kg più riflettore da 11 m e cabina; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 41.069
+gomma = 1.949
+metallo = 5.202
+oliva = 27.329
+vetro = 0.040
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [14.83, 12.04, 3.069]
 
+[corpo]
+volume_m3 = 23.199
+massa_kg = 4152.0
+solidi = 8
+massa_max_kg = 8165.0
+nota = "a vuoto; massima al decollo; tipo principale C-21A (Learjet 35A)"
+fonte_massa = "STIMA [B]: masse del Learjet 36A (Wikipedia en, Learjet 35: 9154 e 18 000 lb), stessa famiglia"
+
+[corpo.volumi_m3]
+grigio_chiaro = 21.854
+metallo = 1.345
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 metallo = ["grigio scuro", 9]

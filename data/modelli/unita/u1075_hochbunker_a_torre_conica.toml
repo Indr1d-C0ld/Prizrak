@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [20.478, 20.478, 36.0]
 
+[corpo]
+volume_m3 = 9148.975
+massa_kg = 11893668.0
+solidi = 5
+densita_kg_m3 = 1300.0
+nota = "pareti e solai di 2–3 m, poco vuoto"
+fonte_massa = "STIMA [B]: classe bunkerca: bunker fuori terra in c.a.: Hochbunker, pareti e solai di 2–3 m"
+
+[corpo.volumi_m3]
+calcestruzzo_scuro = 8587.215
+scafo_scuro = 561.760
+
 [materiali]
 calcestruzzo_scuro = ["grigio chiaro", 7]
 scafo_scuro = ["grigio scuro", 5]

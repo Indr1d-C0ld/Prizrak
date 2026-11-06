@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [46.1, 30.2, 11.0]
 
+[corpo]
+volume_m3 = 4770.032
+massa_kg = 71550.5
+solidi = 6
+densita_kg_m3 = 15.0
+nota = "vetro e telaio"
+fonte_massa = "STIMA [B]: classe serra: serra: lastre e telaio leggero, vuoto dentro"
+
+[corpo.volumi_m3]
+mattone = 1.601
+metallo = 140.430
+vetro = 4628.000
+
 [materiali]
 mattone = ["sabbia", 6]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [32.6, 28.5, 6.578]
 
+[corpo]
+volume_m3 = 217.653
+massa_kg = 24758.0
+solidi = 8
+massa_max_kg = 47400.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «BAC One-Eleven», tabella, serie 500: 54 582 lb, 104 500 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 210.269
+metallo = 7.384
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

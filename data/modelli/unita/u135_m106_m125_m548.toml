@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.93, 2.686, 2.476]
 
+[corpo]
+volume_m3 = 33.782
+massa_kg = 11700.0
+solidi = 7
+nota = "tipo principale M106, peso di combattimento (M106A1 11 860, M106A2 12 210 kg); il modello vale anche per M125 e M548"
+fonte_massa = "https://afvdatabase.com/usa/107mmspmm106.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 5.341
+marrone = 27.947
+metallo = 0.009
+verde = 0.486
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

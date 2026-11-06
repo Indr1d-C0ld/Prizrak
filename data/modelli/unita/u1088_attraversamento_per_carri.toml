@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [120.0, 120.0, 2.95]
 
+[corpo]
+volume_m3 = 469.059
+massa_kg = 938118.1
+solidi = 7
+densita_kg_m3 = 2000.0
+nota = "solo lo strato del modello, non il sottofondo"
+fonte_massa = "STIMA [B]: classe strada: strada: asfalto a 2300 e banchine in terra a 1800"
+
+[corpo.volumi_m3]
+calcestruzzo_scuro = 25.000
+metallo = 0.034
+pista = 300.000
+rosso = 0.026
+terra = 144.000
+
 [materiali]
 calcestruzzo_scuro = ["grigio chiaro", 7]
 metallo = ["grigio scuro", 9]

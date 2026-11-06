@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [7.01, 2.58, 3.3]
 
+[corpo]
+volume_m3 = 28.362
+massa_kg = 9000.0
+solidi = 14
+nota = "camion comunale a due assi"
+fonte_massa = "STIMA [B]: ordine di grandezza di classe"
+
+[corpo.volumi_m3]
+arancio = 24.288
+gomma = 0.938
+metallo = 3.028
+vetro = 0.108
+
 [materiali]
 arancio = ["fisso", 213]
 gomma = ["grigio scuro", 2]

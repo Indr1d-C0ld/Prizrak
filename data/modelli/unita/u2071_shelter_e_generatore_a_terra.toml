@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [3.85, 5.92, 7.0]
 
+[corpo]
+volume_m3 = 20.805
+massa_kg = 4160.9
+solidi = 10
+densita_kg_m3 = 200.0
+nota = "cabine e antenna su carrello"
+fonte_massa = "STIMA [B]: classe radcarrello: radar su rimorchio o shelter a terra"
+
+[corpo.volumi_m3]
+acciaio = 0.108
+antenna = 0.008
+gomma = 0.004
+metallo = 0.230
+oliva = 20.456
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

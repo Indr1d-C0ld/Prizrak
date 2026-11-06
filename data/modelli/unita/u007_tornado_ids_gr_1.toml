@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [16.72, 11.26, 5.086]
 
+[corpo]
+volume_m3 = 31.468
+massa_kg = 14092.0
+solidi = 11
+massa_max_kg = 28500.0
+nota = "a vuoto; massima al decollo; IDS; Wikipedia en dà per il GR4 13 890 e 27 215 kg"
+fonte_massa = "Wikipedia de, «Panavia Tornado», Technische Daten, Tornado IDS [M]"
+
+[corpo.volumi_m3]
+marrone = 6.888
+metallo = 0.062
+nero = 1.163
+verde = 22.865
+vetro = 0.490
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

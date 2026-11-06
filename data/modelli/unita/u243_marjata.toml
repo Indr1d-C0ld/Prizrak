@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [46.0, 11.0, 17.02]
 
+[corpo]
+volume_m3 = 3288.901
+massa_kg = 940000.0
+solidi = 12
+nota = "Marjata del 1976 nelle misure originali da 46 m; allungata in seguito (estratto: circa 14 m e 1430 t; snl.no, letta: 59 m e 1385 bruttotonn)"
+fonte_massa = "STIMA [B]: pagina con il dislocamento non leggibile (globalsecurity.org, errore 403): 940 t viene solo da un estratto di ricerca. Controllo: 46 x 11 x 3,6 m x Cb 0,52 x 1,025 = 970 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 16.271
+metallo = 0.497
+scafo_grigio = 986.821
+scafo_scuro = 2285.311
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

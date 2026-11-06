@@ -7,6 +7,17 @@ fonti = [
 ]
 dimensioni_m = [60.0, 40.0, 12.0]
 
+[corpo]
+volume_m3 = 28800.000
+massa_kg = 1728000.0
+solidi = 1
+densita_kg_m3 = 60.0
+nota = "acciaio, lamiera e soletta a terra"
+fonte_massa = "STIMA [B]: classe capannone: capannone o hangar in acciaio: 30–50 kg/m² d'acciaio più soletta di 20 cm su 10–12 m di altezza"
+
+[corpo.volumi_m3]
+edificio = 28800.000
+
 [materiali]
 edificio = ["grigio chiaro", 8]
 tetto = ["grigio scuro", 6]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [29.79, 40.41, 9.635]
 
+[corpo]
+volume_m3 = 227.620
+massa_kg = 45813.0
+solidi = 22
+massa_max_kg = 70307.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Lockheed EC-130H Compass Call», Specifications (EC-130H): 101 000 lb, 155 000 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.150
+marrone = 12.838
+metallo = 9.311
+verde = 205.320
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [9.55, 3.176, 2.79]
 
+[corpo]
+volume_m3 = 12.061
+massa_kg = 5900.0
+solidi = 28
+nota = "somma: trattore con pressa"
+fonte_massa = "STIMA [B]: John Deere 3040, 4161 kg di spedizione (https://www.tractordata.com/farm-tractors/001/8/0/1806-john-deere-3040-dimensions.html, letta) più pressa da circa 1700 kg, ordine di grandezza"
+
+[corpo.volumi_m3]
+crema = 0.180
+giallo = 2.760
+gomma = 2.355
+metallo = 1.651
+rosso = 3.178
+vetro = 1.937
+
 [materiali]
 crema = ["crema", 12]
 giallo = ["fisso", 209]

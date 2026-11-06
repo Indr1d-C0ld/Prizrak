@@ -9,6 +9,23 @@ fonti = [
 ]
 dimensioni_m = [105.04, 103.09, 56.214]
 
+[corpo]
+volume_m3 = 188611.053
+massa_kg = 188611052.8
+solidi = 22
+densita_kg_m3 = 1000.0
+nota = "tutta l'opera, anche la parte sommersa, a secco"
+fonte_massa = "STIMA [B]: classe mare_ca: piattaforma in c.a.: tarata su Statfjord e sul serbatoio di Ekofisk (1800–2350 kg/m³ sulla parte visibile), con più aria nel modello"
+
+[corpo.volumi_m3]
+acciaio = 22880.000
+apertura = 140.849
+bianco = 13104.000
+calcestruzzo = 116982.384
+calcestruzzo_scuro = 31349.167
+giallo = 3871.796
+oliva_chiaro = 282.857
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 apertura = ["fisso", 32]

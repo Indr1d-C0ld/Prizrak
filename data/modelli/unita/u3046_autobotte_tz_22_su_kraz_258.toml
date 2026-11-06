@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [14.48, 2.78, 3.169]
 
+[corpo]
+volume_m3 = 59.954
+massa_kg = 33000.0
+solidi = 32
+nota = "somma dei pezzi disegnati, cisterna piena: KrAZ-258 più semirimorchio con 22 000 l"
+fonte_massa = "STIMA [B]: trattore circa 9 t, semirimorchio circa 6,5 t, 22 000 l di cherosene circa 17,5 t (capacità dalla forma del modello); a vuoto circa 15,5 t"
+
+[corpo.volumi_m3]
+gomma = 5.058
+metallo = 7.526
+oliva = 8.316
+oliva_chiaro = 33.995
+vetro = 5.060
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.5, 14.63, 3.203]
 
+[corpo]
+volume_m3 = 18.868
+massa_kg = 5468.0
+solidi = 16
+massa_max_kg = 8214.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Grumman OV-1 Mohawk», Specifications (OV-1D): 12 054 lb, 18 109 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.019
+metallo = 0.448
+oliva = 18.069
+vetro = 0.332
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

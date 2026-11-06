@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [8.4, 2.5, 3.201]
 
+[corpo]
+volume_m3 = 15.104
+massa_kg = 16000.0
+solidi = 28
+nota = "escavatore gommato"
+fonte_massa = "STIMA [B]: dossier 19 §9.1 dà 15–40 t per gli escavatori; il modello è dell'ordine dei 15–18 t (stima delle sue misure)"
+
+[corpo.volumi_m3]
+argento = 0.019
+gomma = 1.896
+metallo = 5.552
+rosso = 6.761
+vetro = 0.876
+
 [materiali]
 argento = ["grigio chiaro", 14]
 gomma = ["grigio scuro", 2]

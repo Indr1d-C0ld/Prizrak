@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.364, 2.77, 2.98]
 
+[corpo]
+volume_m3 = 50.836
+massa_kg = 11000.0
+solidi = 20
+nota = "APA-5 su Ural-375"
+fonte_massa = "STIMA [B]: Ural-375 8400 kg (https://en.wikipedia.org/wiki/Ural-375, letta) più gruppo elettrogeno e vano"
+
+[corpo.volumi_m3]
+gomma = 1.608
+metallo = 3.592
+oliva = 45.499
+vetro = 0.137
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

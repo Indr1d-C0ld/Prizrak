@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [60.22, 48.06, 15.77]
 
+[corpo]
+volume_m3 = 1476.838
+massa_kg = 116000.0
+solidi = 10
+massa_max_kg = 215000.0
+nota = "a vuoto; massima al decollo; tipo principale Il-86, per le misure; a vuoto a metà dell'intervallo 115-117,5 t"
+fonte_massa = "Wikipedia en, «Ilyushin Il-86», Specifications [M]"
+
+[corpo.volumi_m3]
+bianco = 1395.070
+metallo = 81.768
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

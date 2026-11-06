@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [25.0, 63.0, 45.0]
 
+[corpo]
+volume_m3 = 18446.267
+massa_kg = 20290893.3
+solidi = 5
+densita_kg_m3 = 1100.0
+nota = "pietra su vani interni"
+fonte_massa = "STIMA [B]: classe monvuoto: monumento grande con vani o volte interne"
+
+[corpo.volumi_m3]
+apertura = 201.600
+bianco = 18244.667
+
 [materiali]
 apertura = ["fisso", 32]
 bianco = ["crema", 15]

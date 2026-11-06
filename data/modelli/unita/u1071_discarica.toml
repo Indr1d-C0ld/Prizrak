@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [190.1, 120.08, 15.34]
 
+[corpo]
+volume_m3 = 173669.524
+massa_kg = 191036476.4
+solidi = 7
+densita_kg_m3 = 1100.0
+nota = "rifiuti compattati"
+fonte_massa = "STIMA [B]: classe discarica: discarica: 0,8–1,3 t/m³"
+
+[corpo.volumi_m3]
+metallo = 790.324
+terra = 172879.200
+
 [materiali]
 metallo = ["grigio scuro", 9]
 terra = ["roccia", 6]

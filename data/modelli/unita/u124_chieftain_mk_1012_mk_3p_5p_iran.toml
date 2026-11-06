@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [10.8, 3.5, 2.88]
 
+[corpo]
+volume_m3 = 43.525
+massa_kg = 55000.0
+solidi = 6
+nota = "Chieftain Mk 10–12; lo stesso valore per i Mk 3P/5P iraniani, di cui non ho una massa propria (la scheda generale di https://en.wikipedia.org/wiki/Chieftain_(tank), letta, dà 55 tonnellate lunghe, cioè 55,9 t)"
+fonte_massa = "dossier 12 §2.3 [A]"
+
+[corpo.volumi_m3]
+gomma = 11.049
+metallo = 0.086
+verde = 32.391
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

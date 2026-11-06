@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [9.01, 2.58, 3.773]
 
+[corpo]
+volume_m3 = 41.412
+massa_kg = 25000.0
+solidi = 18
+nota = "autobetoniera piena; a vuoto circa 11 t"
+fonte_massa = "STIMA [B]: tre assi, 6 m³ di calcestruzzo circa 14 t"
+
+[corpo.volumi_m3]
+bianco = 16.056
+giallo = 13.731
+gomma = 2.090
+metallo = 9.404
+vetro = 0.132
+
 [materiali]
 bianco = ["crema", 15]
 giallo = ["fisso", 209]

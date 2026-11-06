@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [7.26, 2.85, 2.71]
 
+[corpo]
+volume_m3 = 33.404
+massa_kg = 16000.0
+solidi = 6
+nota = "2S1"
+fonte_massa = "https://en.wikipedia.org/wiki/2S1_Gvozdika (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.764
+metallo = 0.039
+oliva = 25.601
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

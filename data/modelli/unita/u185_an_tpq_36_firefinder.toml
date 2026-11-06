@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [4.58, 2.24, 2.75]
 
+[corpo]
+volume_m3 = 21.014
+massa_kg = 4500.0
+solidi = 13
+nota = "un veicolo leggero con shelter e l'antenna stesa sul tetto, come disegna il modello"
+fonte_massa = "STIMA [B]: HMMWV circa 2,5 t, antenna 1452 kg da un estratto della scheda Army Recognition (pagina non aperta), shelter circa 0,5 t"
+
+[corpo.volumi_m3]
+antenna = 0.432
+gomma = 0.619
+marrone = 14.219
+metallo = 1.392
+nero = 4.277
+vetro = 0.076
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

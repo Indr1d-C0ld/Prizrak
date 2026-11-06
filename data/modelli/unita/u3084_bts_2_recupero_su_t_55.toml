@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [6.85, 3.27, 2.58]
 
+[corpo]
+volume_m3 = 33.949
+massa_kg = 32000.0
+solidi = 10
+nota = "BTS-2, massa di combattimento"
+fonte_massa = "https://dic.academic.ru/dic.nsf/ruwiki/1714776 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 6.863
+metallo = 1.371
+oliva = 25.715
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

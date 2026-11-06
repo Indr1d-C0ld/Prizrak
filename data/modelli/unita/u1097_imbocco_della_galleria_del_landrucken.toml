@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [190.0, 110.0, 24.0]
 
+[corpo]
+volume_m3 = 127536.832
+massa_kg = 229566297.6
+solidi = 6
+densita_kg_m3 = 1800.0
+nota = "terra piena, la galleria vi passa dentro"
+fonte_massa = "STIMA [B]: classe collina: collina di terra attorno a un imbocco"
+
+[corpo.volumi_m3]
+acciaio = 0.400
+calcestruzzo = 1606.000
+giallo = 0.720
+scafo_nero = 5.712
+terra = 125924.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

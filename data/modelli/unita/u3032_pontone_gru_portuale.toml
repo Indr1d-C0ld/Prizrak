@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [42.3, 22.0, 62.37]
 
+[corpo]
+volume_m3 = 6460.941
+massa_kg = 2700000.0
+solidi = 13
+nota = "pontone gru generico, come il modello"
+fonte_massa = "STIMA [B]: nessuna misura di un tipo preciso letta. Calcolo: 42 x 22 x 3 m x Cb 0,95 x 1,025 = 2699 t; pescaggio e Cb ipotizzati, gru compresa"
+
+[corpo.volumi_m3]
+bianco = 1386.000
+giallo = 4871.834
+metallo = 203.107
+
 [materiali]
 bianco = ["crema", 15]
 giallo = ["fisso", 209]

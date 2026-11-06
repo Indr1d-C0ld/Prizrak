@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [15.53, 14.36, 4.143]
 
+[corpo]
+volume_m3 = 32.894
+massa_kg = 9315.0
+solidi = 9
+massa_max_kg = 17600.0
+nota = "a vuoto; massima al decollo; Wikipedia en dà per gli ultimi 9800 e 19 300 kg"
+fonte_massa = "Wikipedia ru, «Су-25», scheda del velivolo [M]"
+
+[corpo.volumi_m3]
+metallo = 6.030
+oliva = 26.451
+vetro = 0.413
+
 [materiali]
 metallo = ["grigio scuro", 9]
 oliva = ["verde", 7]

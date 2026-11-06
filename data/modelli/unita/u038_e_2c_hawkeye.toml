@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [17.6, 24.56, 4.636]
 
+[corpo]
+volume_m3 = 77.695
+massa_kg = 18234.0
+solidi = 17
+massa_max_kg = 26082.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Grumman E-2 Hawkeye», Specifications (E-2C): 40 200 lb, 57 500 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 35.018
+gomma = 0.026
+grigio_chiaro = 41.389
+metallo = 1.262
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

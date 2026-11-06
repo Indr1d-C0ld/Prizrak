@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [7.56, 2.91, 2.31]
 
+[corpo]
+volume_m3 = 46.426
+massa_kg = 10300.0
+solidi = 21
+nota = "BTR-60"
+fonte_massa = "https://en.wikipedia.org/wiki/BTR-60 (letta) [A]"
+
+[corpo.volumi_m3]
+deserto = 44.190
+gomma = 2.190
+metallo = 0.046
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [9.01, 2.58, 4.65]
 
+[corpo]
+volume_m3 = 32.876
+massa_kg = 16000.0
+solidi = 20
+nota = "camion con cisterna piena e braccio"
+fonte_massa = "STIMA [B]: autocarro medio più liquido e braccio, ordine di grandezza"
+
+[corpo.volumi_m3]
+arancio = 26.259
+bianco = 0.880
+gomma = 0.856
+metallo = 4.408
+vetro = 0.473
+
 [materiali]
 arancio = ["fisso", 213]
 bianco = ["crema", 15]

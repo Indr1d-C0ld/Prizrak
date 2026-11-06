@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [20.8, 3.0, 4.15]
 
+[corpo]
+volume_m3 = 210.506
+massa_kg = 120000.0
+solidi = 3
+nota = "NSB Di 4; il modello rappresenta anche El 14, El 16, El 17 e Di 3"
+fonte_massa = "https://en.wikipedia.org/wiki/NSB_Di_4 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 7.862
+rosso = 202.644
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_scuro_aereo = ["grigio-blu", 6]

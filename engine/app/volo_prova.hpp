@@ -30,6 +30,7 @@
 #include "foglio_carta.hpp"
 #include "meteo.hpp"
 #include "termico.hpp"
+#include "grafica/popolamento.hpp"
 #include "luoghi.hpp"
 #include "stato_teatro.hpp"
 #include "vista_carta.hpp"
@@ -677,6 +678,10 @@ private:
     std::shared_ptr<const Terreno> terreno_possesso_;
     const Terreno& terreno_;
     std::shared_ptr<const Luoghi> luoghi_;
+    std::shared_ptr<Popolamento> mondo_;       // abitati, oggetti e strade: solo da vedere
+    Popolamento::Scena scena_mondo_;
+    void mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, double temperatura);
+    void mondo_modelli(Tela& t, const Camera& cam, double temperatura);
     std::unique_ptr<ResaTerreno> resa_;
     Illuminazione il_;
     std::array<double, 256> luminanza_{};

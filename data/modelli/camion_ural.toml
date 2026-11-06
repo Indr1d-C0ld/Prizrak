@@ -8,6 +8,20 @@ fonti = [
 ]
 dimensioni_m = [7.33, 2.5, 2.87]
 
+[corpo]
+volume_m3 = 33.501
+massa_kg = 9300.0
+solidi = 9
+massa_max_kg = 15300.0
+nota = "a vuoto; con 6 t di carico in massa_max_kg"
+fonte_massa = "https://en.wikipedia.org/wiki/Ural-4320 (letta): 15 300 kg a pieno carico, 6000 kg di carico; CALCOLO a vuoto [M]"
+
+[corpo.volumi_m3]
+gomma = 3.267
+metallo = 2.160
+oliva = 6.480
+telone = 21.594
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [6.83, 3.06, 2.3]
 
+[corpo]
+volume_m3 = 47.852
+massa_kg = 17000.0
+solidi = 16
+nota = "Fuchs"
+fonte_massa = "dossier 12 §2.2 [A]"
+
+[corpo.volumi_m3]
+gomma = 1.642
+metallo = 0.033
+verde = 46.177
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

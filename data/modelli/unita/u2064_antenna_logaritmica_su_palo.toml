@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [12.038, 12.038, 15.048]
 
+[corpo]
+volume_m3 = 0.508
+massa_kg = 406.7
+solidi = 13
+densita_kg_m3 = 800.0
+nota = "palo e antenna, aste assottigliate"
+fonte_massa = "STIMA [B]: classe antenna: antenna su palo: modello già esile"
+
+[corpo.volumi_m3]
+acciaio = 0.366
+antenna = 0.107
+metallo = 0.035
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

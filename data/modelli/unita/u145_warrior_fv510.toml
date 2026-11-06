@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.34, 3.03, 2.77]
 
+[corpo]
+volume_m3 = 32.923
+massa_kg = 24500.0
+solidi = 6
+nota = "Warrior FV510 in ordine di combattimento"
+fonte_massa = "dossier 12 §2.3 [A]"
+
+[corpo.volumi_m3]
+gomma = 8.557
+marrone = 6.184
+metallo = 0.007
+verde = 18.175
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

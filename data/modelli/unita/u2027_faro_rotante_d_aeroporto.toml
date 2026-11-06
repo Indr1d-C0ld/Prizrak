@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [4.0, 4.0, 19.33]
 
+[corpo]
+volume_m3 = 41.638
+massa_kg = 12491.3
+solidi = 26
+densita_kg_m3 = 300.0
+nota = "tubo d'acciaio"
+fonte_massa = "STIMA [B]: classe palo: palo o tubo d'acciaio con testa, cavo dentro"
+
+[corpo.volumi_m3]
+acciaio = 1.729
+edificio = 38.400
+metallo = 1.024
+vetro = 0.485
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 edificio = ["grigio chiaro", 8]

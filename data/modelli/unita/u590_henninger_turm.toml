@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [20.78, 20.78, 119.5]
 
+[corpo]
+volume_m3 = 39912.836
+massa_kg = 11973850.8
+solidi = 7
+densita_kg_m3 = 300.0
+nota = "A VUOTO: c.a. senza il grano"
+fonte_massa = "STIMA [B]: classe silo: silo in calcestruzzo, a vuoto"
+
+[corpo.volumi_m3]
+acciaio = 27.755
+antenna = 0.496
+calcestruzzo = 35717.419
+metallo = 2569.475
+vetro = 1597.691
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

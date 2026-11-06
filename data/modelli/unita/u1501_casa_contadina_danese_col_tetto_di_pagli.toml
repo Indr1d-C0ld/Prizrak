@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [25.6, 10.4, 7.8]
 
+[corpo]
+volume_m3 = 1160.414
+massa_kg = 290103.5
+solidi = 6
+densita_kg_m3 = 250.0
+nota = "legno, tamponamenti e tetto sul volume esterno"
+fonte_massa = "STIMA [B]: classe graticcio: casa a graticcio o col tetto di paglia: più leggera della muratura piena"
+
+[corpo.volumi_m3]
+bianco = 510.720
+khaki = 576.784
+legno = 71.610
+mattone = 1.300
+
 [materiali]
 bianco = ["crema", 15]
 khaki = ["sabbia", 9]

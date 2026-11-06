@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [15.03, 8.22, 3.849]
 
+[corpo]
+volume_m3 = 31.082
+massa_kg = 7050.0
+solidi = 8
+massa_max_kg = 13700.0
+nota = "a vuoto; massima al decollo; Mirage IIIE"
+fonte_massa = "Wikipedia en, «Dassault Mirage III», Specifications (Mirage IIIE) [M]"
+
+[corpo.volumi_m3]
+marrone = 0.630
+metallo = 0.019
+nero = 8.502
+verde = 21.634
+vetro = 0.297
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

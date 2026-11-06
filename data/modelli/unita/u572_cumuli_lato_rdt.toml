@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [984.32, 600.0, 70.057]
 
+[corpo]
+volume_m3 = 17953528.449
+massa_kg = 35907056898.5
+solidi = 25
+densita_kg_m3 = 2000.0
+nota = "sale di scarto compattato, pieno"
+fonte_massa = "STIMA [B]: classe potassa: cumulo di potassa: salgemma a 2160 kg/m³ meno i vuoti; riscontro col dossier 19 §6.1, 256 Mt oggi, circa il 75% nel 1986"
+
+[corpo.volumi_m3]
+acciaio = 81.826
+bianco = 11340067.015
+crema = 6612667.460
+edificio = 491.520
+metallo = 220.629
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 bianco = ["crema", 15]

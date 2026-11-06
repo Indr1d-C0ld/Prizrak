@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [6.7, 6.0, 9.008]
 
+[corpo]
+volume_m3 = 30.829
+massa_kg = 10000.0
+solidi = 40
+nota = "un camion con l'antenna, come disegna il modello"
+fonte_massa = "STIMA [B]: ZIL a vuoto circa 6,7 t più 12 Yagi e il palo; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 0.297
+gomma = 1.949
+metallo = 5.061
+oliva = 23.487
+vetro = 0.034
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

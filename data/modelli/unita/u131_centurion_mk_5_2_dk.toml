@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.83, 3.378, 2.92]
 
+[corpo]
+volume_m3 = 42.995
+massa_kg = 50800.0
+solidi = 8
+nota = "Centurion: 50 tonnellate lunghe della scheda generale, il Mk 5/2 danese è di quella famiglia"
+fonte_massa = "https://en.wikipedia.org/wiki/Centurion_(tank) (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 10.726
+marrone = 26.132
+metallo = 0.055
+verde = 6.082
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

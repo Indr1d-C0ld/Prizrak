@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [17.52, 2.48, 4.158]
 
+[corpo]
+volume_m3 = 75.752
+massa_kg = 35000.0
+solidi = 22
+nota = "somma dei pezzi disegnati: trattore MAN e semirimorchio con lo shelter corazzato dell'LCC"
+fonte_massa = "STIMA [B]: trattore come il M1001 (16 694 kg, https://www.armedconflicts.com/topic/view/38837, letta) più semirimorchio con shelter corazzato e NBC, circa 18 t; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 0.004
+gomma = 3.899
+marrone = 0.768
+metallo = 13.829
+nero = 48.060
+verde = 9.120
+vetro = 0.072
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

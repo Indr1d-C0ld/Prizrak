@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [500.0, 190.0, 62.0]
 
+[corpo]
+volume_m3 = 3017480.000
+massa_kg = 690000000.0
+solidi = 6
+nota = "solo il muro; il modello chiude anche acqua e sponde, che non contano"
+fonte_massa = "https://de.wikipedia.org/wiki/Edertalsperre (letta): 300 000 m³ di muratura di grovacca; CALCOLO a 2300 kg/m³ [M]"
+
+[corpo.volumi_m3]
+acqua = 2023120.000
+calcestruzzo = 403200.000
+calcestruzzo_scuro = 2160.000
+roccia = 589000.000
+
 [materiali]
 acqua = ["acqua", 8]
 calcestruzzo = ["grigio chiaro", 10]

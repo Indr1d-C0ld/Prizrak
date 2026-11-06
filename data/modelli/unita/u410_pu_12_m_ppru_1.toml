@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [6.9, 2.48, 7.458]
 
+[corpo]
+volume_m3 = 36.332
+massa_kg = 9500.0
+solidi = 14
+nota = "PU-12 come disegnato: furgone su ZIL con palo d'antenna (il mezzo vero è su BTR-60, 10 300 kg)"
+fonte_massa = "STIMA [B]: ZIL-131 6700 kg (https://en.wikipedia.org/wiki/ZIL-131, letta) più furgone e palo"
+
+[corpo.volumi_m3]
+gomma = 1.949
+metallo = 5.078
+oliva = 29.265
+vetro = 0.040
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

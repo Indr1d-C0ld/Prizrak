@@ -13,6 +13,20 @@ fonti = [
 ]
 dimensioni_m = [5.85, 3.346, 3.64]
 
+[corpo]
+volume_m3 = 9.480
+massa_kg = 2500.0
+solidi = 35
+fonte_massa = "STIMA [B]: illuminatore su rimorchio, con la cabina del trasmettitore; nessuna fonte trovata"
+
+[corpo.volumi_m3]
+antenna_retro = 0.148
+apertura = 0.027
+gomma = 0.417
+marrone = 0.832
+metallo = 0.422
+verde = 7.634
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 antenna_retro = ["grigio chiaro", 5]

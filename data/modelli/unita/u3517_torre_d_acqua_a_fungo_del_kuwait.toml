@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [39.232, 39.232, 37.5]
 
+[corpo]
+volume_m3 = 10122.307
+massa_kg = 3036692.1
+solidi = 2
+densita_kg_m3 = 300.0
+nota = "A VUOTO: torre e vasca senz'acqua"
+fonte_massa = "STIMA [B]: classe cisterna: torre dell'acqua"
+
+[corpo.volumi_m3]
+bianco = 10122.307
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

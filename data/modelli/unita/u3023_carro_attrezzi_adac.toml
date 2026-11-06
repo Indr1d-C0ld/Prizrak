@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.21, 2.28, 2.84]
 
+[corpo]
+volume_m3 = 15.259
+massa_kg = 5500.0
+solidi = 21
+nota = "carro attrezzi leggero"
+fonte_massa = "STIMA [B]: autocarro leggero di 6,5 m col braccio, ordine di grandezza"
+
+[corpo.volumi_m3]
+giallo = 12.326
+gomma = 0.559
+metallo = 2.272
+vetro = 0.101
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

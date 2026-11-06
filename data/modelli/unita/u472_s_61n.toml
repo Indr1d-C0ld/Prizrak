@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [23.506, 18.9, 5.341]
 
+[corpo]
+volume_m3 = 79.560
+massa_kg = 5596.0
+solidi = 20
+massa_max_kg = 8618.0
+nota = "a vuoto; massima al decollo; S-61N Mk II"
+fonte_massa = "Wikipedia en, «Sikorsky S-61», Specifications (S-61N Mk II): 12 336 lb, 19 000 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 73.862
+gomma = 0.994
+metallo = 3.829
+vetro = 0.874
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [0.7, 0.21, 0.275]
 
+[corpo]
+volume_m3 = 0.035
+massa_kg = 44.0
+solidi = 3
+nota = "blocco carico"
+fonte_massa = "dossier 03 §3.5: KMGU-2 carico 525 kg, vuoto 170 kg, 8 blocchi; CALCOLO [B]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+cassetta = 0.035
+
 [materiali]
 attacco = ["grigio scuro", 2]
 cassetta = ["grigio chiaro", 7]

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.2, 1.72, 1.49]
 
+[corpo]
+volume_m3 = 6.501
+massa_kg = 920.0
+solidi = 10
+nota = "Wartburg 353 berlina, tipo principale; la Lada e la Škoda sono della stessa classe"
+fonte_massa = "https://en.wikipedia.org/wiki/Wartburg_353 (letta) [A]"
+
+[corpo.volumi_m3]
+blu = 4.224
+gomma = 0.281
+metallo = 0.006
+vetro = 1.989
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

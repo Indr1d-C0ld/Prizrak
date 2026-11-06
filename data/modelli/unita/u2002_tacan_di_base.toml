@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [7.4, 5.4, 9.4]
 
+[corpo]
+volume_m3 = 105.180
+massa_kg = 31554.1
+solidi = 6
+densita_kg_m3 = 300.0
+nota = "edificio-torre con antenna in cima"
+fonte_massa = "STIMA [B]: classe radarfisso: radar fisso su edificio"
+
+[corpo.volumi_m3]
+antenna = 0.002
+bianco = 1.987
+edificio = 90.000
+metallo = 1.960
+oliva = 4.320
+tetto_scuro = 6.912
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 bianco = ["crema", 15]

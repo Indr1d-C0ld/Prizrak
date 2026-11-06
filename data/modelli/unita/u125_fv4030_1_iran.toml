@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [10.8, 3.5, 2.88]
 
+[corpo]
+volume_m3 = 43.525
+massa_kg = 56000.0
+solidi = 6
+nota = "FV4030/1, Chieftain Mk 5 migliorato"
+fonte_massa = "STIMA [B]: dal Chieftain di dossier 12 §2.3 (55 t) più il carburante e la protezione dalle mine che aggiunge (dossier 12 §5 e forme del modello); nessuna massa propria letta"
+
+[corpo.volumi_m3]
+deserto = 32.391
+gomma = 11.049
+metallo = 0.086
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

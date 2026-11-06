@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.2, 3.0, 3.0]
 
+[corpo]
+volume_m3 = 10.026
+massa_kg = 6500.0
+solidi = 16
+nota = "Unimog con lama"
+fonte_massa = "STIMA [B]: Unimog 435, 4,5–5,5 t (https://en.wikipedia.org/wiki/Unimog_435, letta), più lama e zavorra"
+
+[corpo.volumi_m3]
+arancio = 7.288
+gomma = 0.718
+metallo = 1.933
+vetro = 0.087
+
 [materiali]
 arancio = ["fisso", 213]
 gomma = ["grigio scuro", 2]

@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [12.2, 2.58, 3.838]
 
+[corpo]
+volume_m3 = 56.865
+massa_kg = 36000.0
+solidi = 20
+nota = "M901 carico di missili, circa; la pagina non dice se conta il semirimorchio e il trattore: il modello li disegna, e 36 t tornano solo con entrambi"
+fonte_massa = "https://armyrecognition.com/military-products/army/air-defense-systems/air-defense-vehicles/m901-launcher-unit-patriot (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 3.551
+marrone = 17.325
+metallo = 9.756
+nero = 13.165
+verde = 12.994
+vetro = 0.075
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

@@ -13,6 +13,20 @@ fonti = [
 ]
 dimensioni_m = [14.57, 6.31, 7.655]
 
+[corpo]
+volume_m3 = 41.616
+massa_kg = 6800.0
+solidi = 29
+nota = "limite superiore: shelter più antenna, senza il camion"
+fonte_massa = "https://www.radartutorial.eu/19.kartei/11.ancient/en/karte020.en.html (letta): due carichi sotto i 3400 kg ciascuno [M]"
+
+[corpo.volumi_m3]
+antenna_retro = 3.794
+apertura = 0.048
+marrone = 0.540
+metallo = 2.126
+verde = 35.107
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 antenna_retro = ["grigio chiaro", 5]

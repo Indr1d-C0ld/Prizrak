@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [3.6, 1.0, 0.695]
 
+[corpo]
+volume_m3 = 2.031
+massa_kg = 150.0
+solidi = 3
+massa_max_kg = 1600.0
+nota = "a vuoto; pieno in massa_max_kg"
+fonte_massa = "dossier 21 §10.2: guscio circa 150 kg, 1600 kg pieno; finzione di progetto, STIMA [B]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+serbatoio = 2.031
+
 [materiali]
 attacco = ["grigio scuro", 2]
 serbatoio = ["grigio chiaro", 9]

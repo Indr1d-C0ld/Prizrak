@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [54.2, 47.3, 16.506]
 
+[corpo]
+volume_m3 = 1361.835
+massa_kg = 109633.0
+solidi = 10
+massa_max_kg = 195045.0
+nota = "a vuoto; massima al decollo; L-1011-1"
+fonte_massa = "Wikipedia en, «Lockheed L-1011 TriStar», tabella, L-1011-1: OEW 241 700 lb, MTOW 430 000 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 1254.954
+metallo = 106.880
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

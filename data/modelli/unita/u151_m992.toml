@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [6.668, 3.15, 3.219]
 
+[corpo]
+volume_m3 = 48.870
+massa_kg = 26100.0
+solidi = 5
+nota = "M992, peso di combattimento"
+fonte_massa = "https://afvdatabase.com/usa/m992faasv.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 8.957
+nero = 39.913
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

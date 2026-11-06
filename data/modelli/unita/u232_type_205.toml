@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [44.3, 4.24, 6.917]
 
+[corpo]
+volume_m3 = 547.983
+massa_kg = 419000.0
+solidi = 2
+nota = "dislocamento in superficie (senza acqua nelle casse di zavorra); 455 t in immersione"
+fonte_massa = "https://en.wikipedia.org/wiki/Type_205_submarine [M]"
+
+[corpo.volumi_m3]
+scafo_nero = 547.983
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [31.18, 5.4, 3.6]
 
+[corpo]
+volume_m3 = 121.419
+massa_kg = 14000.0
+solidi = 57
+fonte_massa = "STIMA [B]: Medium Girder di 31 m in lega leggera: ordine di grandezza da memoria"
+
+[corpo.volumi_m3]
+acciaio = 112.212
+calcestruzzo = 9.207
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

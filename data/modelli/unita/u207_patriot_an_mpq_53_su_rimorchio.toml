@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [17.1, 2.9, 6.131]
 
+[corpo]
+volume_m3 = 65.784
+massa_kg = 30000.0
+solidi = 20
+nota = "somma dei pezzi disegnati: trattore e semirimorchio M860 col radar"
+fonte_massa = "STIMA [B]: trattore pesante circa 14 t (classe M983) più semirimorchio col radar circa 16 t, ricavato dalla scheda del lanciatore M901; nessuna massa dell'AN/MPQ-53 trovata"
+
+[corpo.volumi_m3]
+antenna = 1.434
+gomma = 3.958
+metallo = 12.651
+verde = 47.671
+vetro = 0.071
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [11.0, 3.8, 3.38]
 
+[corpo]
+volume_m3 = 86.519
+massa_kg = 53300.0
+solidi = 6
+nota = "Chieftain AVLB col ponte n. 8"
+fonte_massa = "STIMA [B]: estratto di ricerca da army-guide.com e dalla wiki ARRSE (53 t; ARRSE ha rifiutato la lettura, quindi non è una fonte letta); coerente con lo scafo del Chieftain da 55 t di dossier 12 §2.3 senza torre, più il ponte"
+
+[corpo.volumi_m3]
+gomma = 11.049
+marrone = 22.504
+nero = 6.986
+verde = 45.980
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

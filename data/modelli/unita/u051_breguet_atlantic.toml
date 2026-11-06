@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [31.75, 36.3, 9.709]
 
+[corpo]
+volume_m3 = 201.670
+massa_kg = 24000.0
+solidi = 14
+massa_max_kg = 44000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dall'Atlantique 2 (25 700 e 46 200 kg, Wikipedia en, Bréguet 1150 Atlantic), più recente e più pesante; riduzione a giudizio"
+
+[corpo.volumi_m3]
+gomma = 0.071
+grigio_chiaro = 197.395
+metallo = 4.205
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.306, 2.83, 2.771]
 
+[corpo]
+volume_m3 = 29.287
+massa_kg = 20400.0
+solidi = 20
+nota = "TMM: la pagina è sul TMM-3 e dà il «bridge block», che è il camion con la sua campata"
+fonte_massa = "https://www.armedconflicts.com/-t63639 (letta) [B]"
+
+[corpo.volumi_m3]
+gomma = 1.188
+metallo = 10.386
+oliva = 17.604
+vetro = 0.109
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

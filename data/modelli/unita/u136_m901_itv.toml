@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [4.83, 2.69, 3.33]
 
+[corpo]
+volume_m3 = 34.647
+massa_kg = 11800.0
+solidi = 7
+nota = "M901 ITV; afvdatabase dà circa 12 000 kg per il M901A1"
+fonte_massa = "dossier 12 §2.1 [A]"
+
+[corpo.volumi_m3]
+gomma = 5.230
+marrone = 12.948
+verde = 16.469
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

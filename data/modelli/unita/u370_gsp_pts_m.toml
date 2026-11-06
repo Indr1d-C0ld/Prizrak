@@ -10,6 +10,17 @@ fonti = [
 ]
 dimensioni_m = [12.0, 3.24, 3.18]
 
+[corpo]
+volume_m3 = 146.378
+massa_kg = 17000.0
+solidi = 6
+nota = "un semi-scafo del GSP, il pezzo che il modello disegna (12 × 3,24 m); il traghetto intero sono due, 34 000 kg; il PTS-M ha il suo modello 3083"
+fonte_massa = "https://www.armedconflicts.com/-t13544 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 18.099
+oliva = 128.279
+
 [materiali]
 gomma = ["grigio scuro", 2]
 oliva = ["verde", 7]

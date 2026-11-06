@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [19.1, 15.6, 3.793]
 
+[corpo]
+volume_m3 = 71.302
+massa_kg = 18191.0
+solidi = 12
+massa_max_kg = 32805.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia de, «Grumman F-14», Technische Daten, F-14A [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 70.083
+metallo = 0.134
+vetro = 1.085
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

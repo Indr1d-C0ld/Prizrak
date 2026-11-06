@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.41, 1.66, 1.492]
 
+[corpo]
+volume_m3 = 5.019
+massa_kg = 1400.0
+solidi = 13
+nota = "pick-up Toyota; i camion civili dell'IRGC hanno i loro modelli"
+fonte_massa = "STIMA [B]: pick-up leggero a due assi degli anni '80, ordine di grandezza; nessuna massa letta"
+
+[corpo.volumi_m3]
+bianco = 3.896
+gomma = 0.345
+metallo = 0.736
+vetro = 0.043
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

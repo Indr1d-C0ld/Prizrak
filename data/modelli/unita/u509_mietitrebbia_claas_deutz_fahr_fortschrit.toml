@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [8.344, 3.9, 3.9]
 
+[corpo]
+volume_m3 = 50.925
+massa_kg = 5900.0
+solidi = 14
+nota = "Fortschritt E 512, tipo principale; valore basso per una mietitrebbia di quella taglia, dato della scheda"
+fonte_massa = "https://en.wikipedia.org/wiki/Fortschritt_E_512 (letta) [B]"
+
+[corpo.volumi_m3]
+giallo = 3.312
+gomma = 2.566
+metallo = 6.075
+rosso = 38.846
+vetro = 0.127
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

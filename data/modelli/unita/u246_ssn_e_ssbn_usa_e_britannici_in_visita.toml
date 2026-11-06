@@ -10,6 +10,16 @@ fonti = [
 ]
 dimensioni_m = [110.0, 9.238, 12.619]
 
+[corpo]
+volume_m3 = 6373.944
+massa_kg = 6082000.0
+solidi = 2
+nota = "tipo principale SSN Los Angeles; dislocamento in superficie (senza acqua nelle casse di zavorra); 6927 t in immersione; Ohio e SSN britannici non modellati"
+fonte_massa = "https://en.wikipedia.org/wiki/Los_Angeles-class_submarine [M]"
+
+[corpo.volumi_m3]
+scafo_nero = 6373.944
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

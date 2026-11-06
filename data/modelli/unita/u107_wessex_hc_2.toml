@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [20.9, 17.07, 4.951]
 
+[corpo]
+volume_m3 = 43.267
+massa_kg = 3783.0
+solidi = 16
+massa_max_kg = 6123.0
+nota = "a vuoto; massima: la pagina dà 13 500 lb come peso lordo, nessuna massima distinta"
+fonte_massa = "Wikipedia en, «Westland Wessex», Specifications (Wessex HC.2) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.659
+metallo = 1.039
+oliva = 41.075
+vetro = 0.494
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

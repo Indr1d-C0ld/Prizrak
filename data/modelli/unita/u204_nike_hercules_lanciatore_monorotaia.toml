@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [12.7, 3.52, 3.955]
 
+[corpo]
+volume_m3 = 25.657
+massa_kg = 10000.0
+solidi = 11
+nota = "lanciatore con missile e booster, senza il plinto di cemento del modello"
+fonte_massa = "STIMA [B]: missile con booster 10 710 lb, 4858 kg (https://en.wikipedia.org/wiki/MIM-14_Nike_Hercules, letta), più rampa monorotaia circa 5 t per confronto; nessuna massa della rampa trovata"
+
+[corpo.volumi_m3]
+acciaio = 6.624
+calcestruzzo = 13.411
+metallo = 0.694
+missile = 4.927
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

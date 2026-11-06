@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [20.034, 15.24, 4.01]
 
+[corpo]
+volume_m3 = 29.723
+massa_kg = 3442.0
+solidi = 17
+massa_max_kg = 6804.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Bell 214», Specifications (214A): 7588 lb, 15 000 lb [M]"
+
+[corpo.volumi_m3]
+deserto = 27.914
+gomma = 0.526
+metallo = 0.885
+vetro = 0.398
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

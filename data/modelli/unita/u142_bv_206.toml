@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [6.9, 1.87, 2.38]
 
+[corpo]
+volume_m3 = 36.522
+massa_kg = 6800.0
+solidi = 7
+nota = "Bv 206: 4500 kg a vuoto più 2250 kg di carico utile"
+fonte_massa = "https://en.wikipedia.org/wiki/Bandvagn_206 (letta; la somma è mia) [B]"
+
+[corpo.volumi_m3]
+gomma = 5.828
+verde = 30.694
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

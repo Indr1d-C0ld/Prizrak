@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [133.7, 13.4, 36.02]
 
+[corpo]
+volume_m3 = 20008.173
+massa_kg = 4050000.0
+solidi = 18
+nota = "tipo principale Hamburg (Type 101), l'unico modellato; Köln e Lindau più leggere; condizione di carico non precisata dalla fonte, potrebbe essere inferiore al pieno carico"
+fonte_massa = "https://en.wikipedia.org/wiki/Hamburg-class_destroyer (anche de.wikipedia Hamburg-Klasse (1964): 4050 t) [M]"
+
+[corpo.volumi_m3]
+antenna = 2.700
+metallo = 2.315
+scafo_grigio = 20003.158
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

@@ -8,6 +8,17 @@ fonti = [
 ]
 dimensioni_m = [100.432, 100.432, 128.0]
 
+[corpo]
+volume_m3 = 545655.116
+massa_kg = 24554480.2
+solidi = 1
+densita_kg_m3 = 45.0
+nota = "guscio in c.a. di 20–80 cm, colonne e vasca, senza acqua"
+fonte_massa = "STIMA [B]: classe iperbolica: torre di raffreddamento iperbolica: quasi tutto aria; 128 m ≈ 25 000 t"
+
+[corpo.volumi_m3]
+calcestruzzo = 545655.116
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 

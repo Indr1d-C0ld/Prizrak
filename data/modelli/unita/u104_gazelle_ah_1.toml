@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.006, 10.5, 3.28]
 
+[corpo]
+volume_m3 = 11.286
+massa_kg = 917.0
+solidi = 16
+massa_max_kg = 1800.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: masse dell'SA 341G (Wikipedia en, Aérospatiale Gazelle): stessa famiglia dell'AH.1 (SA 341B)"
+
+[corpo.volumi_m3]
+gomma = 0.438
+metallo = 0.403
+oliva = 10.277
+vetro = 0.167
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

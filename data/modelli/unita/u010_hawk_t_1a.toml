@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [11.85, 9.39, 3.336]
 
+[corpo]
+volume_m3 = 17.251
+massa_kg = 3800.0
+solidi = 10
+massa_max_kg = 7750.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dall'Hawk 128 (4480 e 9100 kg, Wikipedia en), tipo più recente e più pesante; il T.1A ridotto a memoria, non riverificato"
+
+[corpo.volumi_m3]
+grigio_scuro_aereo = 16.949
+metallo = 0.019
+vetro = 0.283
+
 [materiali]
 grigio_scuro_aereo = ["grigio-blu", 6]
 metallo = ["grigio scuro", 9]

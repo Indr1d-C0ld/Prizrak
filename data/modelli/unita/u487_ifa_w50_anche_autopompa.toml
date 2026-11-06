@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [6.54, 2.58, 2.6]
 
+[corpo]
+volume_m3 = 31.890
+massa_kg = 4900.0
+solidi = 12
+nota = "IFA W50: 10,2 t di massa totale meno 5,3 t di carico utile, conto mio"
+fonte_massa = "https://de.wikipedia.org/wiki/IFA_W50 (letta) [B]"
+
+[corpo.volumi_m3]
+blu = 28.883
+gomma = 0.619
+metallo = 2.300
+vetro = 0.088
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

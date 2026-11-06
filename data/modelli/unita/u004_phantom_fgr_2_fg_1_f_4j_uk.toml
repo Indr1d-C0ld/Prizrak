@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [17.55, 11.68, 3.887]
 
+[corpo]
+volume_m3 = 49.616
+massa_kg = 14061.0
+solidi = 11
+massa_max_kg = 25402.0
+nota = "a vuoto; massima al decollo; dati dell'F-4K (FG.1), rappresentato dal modello; le misure sono del FGR.2"
+fonte_massa = "Wikipedia en, «McDonnell Douglas Phantom in UK service», Specifications (F-4K) [M]"
+
+[corpo.volumi_m3]
+grigio_scuro_aereo = 48.767
+metallo = 0.095
+vetro = 0.754
+
 [materiali]
 grigio_scuro_aereo = ["grigio-blu", 6]
 metallo = ["grigio scuro", 9]

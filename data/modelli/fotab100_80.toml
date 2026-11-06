@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [1.052, 0.28, 0.308]
 
+[corpo]
+volume_m3 = 0.054
+massa_kg = 80.0
+solidi = 7
+fonte_massa = "dossier 21 §5.7: 80 kg, calibro 100 [M]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+cassetta = 0.054
+
 [materiali]
 attacco = ["grigio scuro", 2]
 cassetta = ["grigio chiaro", 7]

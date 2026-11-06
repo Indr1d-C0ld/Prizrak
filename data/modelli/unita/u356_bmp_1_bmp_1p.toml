@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [6.74, 2.94, 2.13]
 
+[corpo]
+volume_m3 = 37.774
+massa_kg = 13200.0
+solidi = 7
+nota = "BMP-1"
+fonte_massa = "https://en.wikipedia.org/wiki/BMP-1 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 6.312
+metallo = 0.003
+oliva = 31.459
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

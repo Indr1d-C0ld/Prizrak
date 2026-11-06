@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [4.4, 2.108, 2.211]
 
+[corpo]
+volume_m3 = 1.481
+massa_kg = 4800.0
+solidi = 11
+nota = "L/70 con l'affusto, tipo principale. Fuori soglia (circa 3200 kg/m³): il cannone è disegnato con aste e piastre sottili, il volume del modello è 1,5 m³"
+fonte_massa = "https://en.wikipedia.org/wiki/Bofors_40_mm_Automatic_Gun_L/70 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.254
+metallo = 0.183
+oliva = 1.044
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

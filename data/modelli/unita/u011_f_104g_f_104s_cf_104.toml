@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [16.66, 6.68, 3.353]
 
+[corpo]
+volume_m3 = 22.740
+massa_kg = 6350.0
+solidi = 8
+massa_max_kg = 13166.0
+nota = "a vuoto; massima al decollo; F-104G"
+fonte_massa = "Wikipedia en, «Lockheed F-104 Starfighter», Specifications (F-104G): 14 000 lb, 29 027 lb [M]"
+
+[corpo.volumi_m3]
+marrone = 1.387
+metallo = 0.028
+nero = 19.176
+verde = 1.707
+vetro = 0.441
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

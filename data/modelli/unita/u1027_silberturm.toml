@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [54.25, 52.25, 168.0]
 
+[corpo]
+volume_m3 = 575573.037
+massa_kg = 126000000.0
+solidi = 33
+nota = "con la platea di fondazione"
+fonte_massa = "STIMA [B]: 77 900 m² (de.wikipedia, Silberturm, letta) × 1,2 t/m², più la platea di 4 × 3400 m² in c.a. (stessa pagina) a 2400 kg/m³"
+
+[corpo.volumi_m3]
+argento = 407102.400
+metallo = 792.200
+vetro = 167678.438
+
 [materiali]
 argento = ["grigio chiaro", 14]
 metallo = ["grigio scuro", 9]

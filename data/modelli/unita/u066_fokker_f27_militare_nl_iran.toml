@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [23.56, 29.0, 6.597]
 
+[corpo]
+volume_m3 = 104.948
+massa_kg = 11204.0
+solidi = 14
+massa_max_kg = 19773.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Fokker F27 Friendship», Specifications (F.27) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.051
+grigio_chiaro = 102.265
+metallo = 2.632
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [12.0, 10.0, 19.27]
 
+[corpo]
+volume_m3 = 776.223
+massa_kg = 250000.0
+solidi = 7
+nota = "tutto il modello: torre e antenna"
+fonte_massa = "STIMA [B]: torre e antenna da radar fisso, ordine di grandezza di un edificio di quella taglia; dossier 04 senza masse"
+
+[corpo.volumi_m3]
+antenna = 30.929
+calcestruzzo = 744.000
+metallo = 1.294
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 calcestruzzo = ["grigio chiaro", 10]

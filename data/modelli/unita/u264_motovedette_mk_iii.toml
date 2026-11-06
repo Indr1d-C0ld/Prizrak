@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [19.8, 5.5, 7.02]
 
+[corpo]
+volume_m3 = 216.254
+massa_kg = 37000.0
+solidi = 10
+nota = "dislocamento a pieno carico; 28 t standard"
+fonte_massa = "https://navypedia.org/ships/usa/us_cf_pbiii.htm [M]"
+
+[corpo.volumi_m3]
+antenna = 0.588
+metallo = 0.071
+scafo_grigio = 215.595
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

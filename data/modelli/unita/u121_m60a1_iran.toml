@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [9.448, 3.632, 3.236]
 
+[corpo]
+volume_m3 = 47.148
+massa_kg = 47600.0
+solidi = 6
+nota = "M60A1, peso di combattimento"
+fonte_massa = "https://afvdatabase.com/usa/m60.html (letta) [A]"
+
+[corpo.volumi_m3]
+deserto = 35.505
+gomma = 11.593
+metallo = 0.050
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

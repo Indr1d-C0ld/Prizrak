@@ -13,6 +13,20 @@ fonti = [
 ]
 dimensioni_m = [5.67, 4.24, 3.123]
 
+[corpo]
+volume_m3 = 5.023
+massa_kg = 3265.0
+solidi = 40
+nota = "con i 3 missili che il modello porta"
+fonte_massa = "STIMA [B]: lanciatore trainato circa 1360 kg, nessuna fonte, più 3 MIM-23B da 635 kg (dossier 04 §2.3)"
+
+[corpo.volumi_m3]
+gomma = 0.344
+marrone = 2.118
+metallo = 0.602
+missile = 1.407
+nero = 0.551
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

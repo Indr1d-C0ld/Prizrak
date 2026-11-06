@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [20.3, 20.67, 3.908]
 
+[corpo]
+volume_m3 = 46.848
+massa_kg = 10400.0
+solidi = 9
+massa_max_kg = 24950.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dal Canberra B(I).6 (9820 e 24 948 kg, Wikipedia en); il PR.9 è più lungo e ha ala maggiore, a vuoto aumentato di circa 600 kg a giudizio"
+
+[corpo.volumi_m3]
+grigio_aereo = 45.648
+metallo = 0.565
+vetro = 0.634
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

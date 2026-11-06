@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [82.42, 30.0, 42.243]
 
+[corpo]
+volume_m3 = 5181.426
+massa_kg = 5181425.7
+solidi = 31
+densita_kg_m3 = 1000.0
+nota = "tutta la piattaforma, anche il jacket sommerso che il modello non ha"
+fonte_massa = "STIMA [B]: classe mare_acc: piattaforma d'acciaio: jacket e ponti 10 000–40 000 t"
+
+[corpo.volumi_m3]
+acciaio = 3247.986
+antenna = 5.440
+edificio = 1736.000
+rosso = 192.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

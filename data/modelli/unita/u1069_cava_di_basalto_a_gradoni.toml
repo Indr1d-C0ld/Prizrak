@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [180.0, 140.0, 44.0]
 
+[corpo]
+volume_m3 = 1451165.000
+massa_kg = 4063262000.0
+solidi = 6
+densita_kg_m3 = 2800.0
+nota = "basalto"
+fonte_massa = "STIMA [B]: classe cava: cava di basalto: 2800–3000 kg/m³"
+
+[corpo.volumi_m3]
+roccia = 1405844.000
+terra = 45321.000
+
 [materiali]
 roccia = ["roccia", 9]
 terra = ["roccia", 6]

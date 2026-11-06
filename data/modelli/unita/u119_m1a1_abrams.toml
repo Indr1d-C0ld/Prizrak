@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [9.83, 3.66, 2.42]
 
+[corpo]
+volume_m3 = 45.174
+massa_kg = 57200.0
+solidi = 8
+nota = "M1A1 in ordine di combattimento"
+fonte_massa = "dossier 12 §2.1 [A]"
+
+[corpo.volumi_m3]
+gomma = 11.383
+marrone = 0.578
+metallo = 0.065
+nero = 5.901
+verde = 27.248
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

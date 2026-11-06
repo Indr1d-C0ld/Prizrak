@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [0.924, 0.924, 13.7]
 
+[corpo]
+volume_m3 = 2.152
+massa_kg = 1076.2
+solidi = 3
+densita_kg_m3 = 500.0
+nota = "palo di legno con apparecchi"
+fonte_massa = "STIMA [B]: classe palolegno: palo di legno"
+
+[corpo.volumi_m3]
+grigio_chiaro = 1.014
+legno = 1.138
+
 [materiali]
 grigio_chiaro = ["grigio chiaro", 11]
 legno = ["sabbia", 4]

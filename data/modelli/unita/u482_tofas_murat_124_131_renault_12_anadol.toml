@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [4.316, 1.722, 1.437]
 
+[corpo]
+volume_m3 = 6.438
+massa_kg = 950.0
+solidi = 10
+nota = "Tofaş Murat 131, tipo principale"
+fonte_massa = "STIMA [B]: berlina Fiat 131 di quella taglia"
+
+[corpo.volumi_m3]
+giallo = 4.201
+gomma = 0.262
+metallo = 0.006
+vetro = 1.969
+
 [materiali]
 giallo = ["fisso", 209]
 gomma = ["grigio scuro", 2]

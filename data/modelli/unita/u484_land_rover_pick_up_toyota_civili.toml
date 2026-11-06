@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [4.6, 1.87, 2.13]
 
+[corpo]
+volume_m3 = 11.801
+massa_kg = 1800.0
+solidi = 10
+nota = "Land Rover 110, tipo principale"
+fonte_massa = "STIMA [B]: fuoristrada a passo lungo; nessuna massa letta"
+
+[corpo.volumi_m3]
+bianco = 11.213
+gomma = 0.575
+metallo = 0.013
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

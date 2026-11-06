@@ -10,6 +10,16 @@ fonti = [
 ]
 dimensioni_m = [89.9, 6.836, 10.613]
 
+[corpo]
+volume_m3 = 2879.178
+massa_kg = 1983000.0
+solidi = 2
+nota = "tipo principale Foxtrot; dislocamento in superficie (senza acqua nelle casse di zavorra) (1952 long ton); 2515 t in immersione; Whiskey, Kilo, Juliett e Tango diversi"
+fonte_massa = "https://en.wikipedia.org/wiki/Foxtrot-class_submarine [M]"
+
+[corpo.volumi_m3]
+scafo_nero = 2879.178
+
 [materiali]
 scafo_nero = ["grigio scuro", 3]
 

@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [5.28, 3.66, 3.25]
 
+[corpo]
+volume_m3 = 19.724
+massa_kg = 20457.0
+solidi = 15
+nota = "D7G con lama 7U, peso operativo; il modello ha la lama 7S"
+fonte_massa = "https://www.tractordata.com/industrial-tractors/000/5/4/541-caterpillar-d7g-dimensions.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 3.863
+metallo = 4.143
+oliva = 6.424
+vetro = 5.294
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

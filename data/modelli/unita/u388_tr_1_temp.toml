@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [13.41, 3.08, 3.512]
 
+[corpo]
+volume_m3 = 43.149
+massa_kg = 38000.0
+solidi = 23
+nota = "9P120 con missile"
+fonte_massa = "STIMA [B]: MAZ-543 come il 9P117 (modello 386) con missile da 9700 kg (https://en.wikipedia.org/wiki/TR-1_Temp, letta)"
+
+[corpo.volumi_m3]
+gomma = 2.054
+metallo = 8.216
+missile = 8.111
+oliva = 24.632
+vetro = 0.135
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [8.452, 2.1, 2.314]
 
+[corpo]
+volume_m3 = 3.613
+massa_kg = 4660.0
+solidi = 10
+nota = "S-60, tipo principale; il radar SON-9 non è nel modello"
+fonte_massa = "https://en.wikipedia.org/wiki/AZP_S-60 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.687
+metallo = 0.286
+oliva = 2.640
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

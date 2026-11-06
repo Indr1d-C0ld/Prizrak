@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [113.2, 11.3, 28.02]
 
+[corpo]
+volume_m3 = 11605.141
+massa_kg = 2506000.0
+solidi = 12
+nota = "tipo principale fregata Lupo, a pieno carico; cacciamine e fregate olandesi non letti"
+fonte_massa = "https://en.wikipedia.org/wiki/Lupo-class_frigate [M]"
+
+[corpo.volumi_m3]
+antenna = 2.700
+metallo = 1.051
+scafo_grigio = 11601.390
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

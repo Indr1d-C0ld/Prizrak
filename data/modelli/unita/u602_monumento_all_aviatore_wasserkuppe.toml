@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [5.1, 4.8, 8.9]
 
+[corpo]
+volume_m3 = 83.176
+massa_kg = 199622.8
+solidi = 7
+densita_kg_m3 = 2400.0
+nota = "pietra piena"
+fonte_massa = "STIMA [B]: classe monumento: monumento di pietra, pieno"
+
+[corpo.volumi_m3]
+metallo = 1.561
+roccia = 81.615
+
 [materiali]
 metallo = ["grigio scuro", 9]
 roccia = ["roccia", 9]

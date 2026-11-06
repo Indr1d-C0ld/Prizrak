@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [28.0, 32.0, 65.0]
 
+[corpo]
+volume_m3 = 10164.966
+massa_kg = 5895680.3
+solidi = 5
+densita_kg_m3 = 580.0
+nota = "canna in c.a., canestro e fondazione"
+fonte_massa = "STIMA [B]: classe torreca: torre in c.a.: tarata sul Rheinturm, 22 500 t su 39 000 m³ di volume esterno (de.wikipedia, letta)"
+
+[corpo.volumi_m3]
+bianco = 5575.211
+crema = 3136.000
+edificio = 160.000
+vetro = 1293.755
+
 [materiali]
 bianco = ["crema", 15]
 crema = ["crema", 12]

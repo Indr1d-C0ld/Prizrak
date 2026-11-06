@@ -9,6 +9,16 @@ fonti = [
 ]
 dimensioni_m = [1.954, 0.45, 0.474]
 
+[corpo]
+volume_m3 = 0.246
+massa_kg = 428.0
+solidi = 7
+fonte_massa = "dossier 21 §5.4: 418,5 o 428 kg; 428 per il corpo lungo del modello [M]"
+
+[corpo.volumi_m3]
+attacco = 0.000
+cassetta = 0.246
+
 [materiali]
 attacco = ["grigio scuro", 2]
 cassetta = ["grigio chiaro", 7]

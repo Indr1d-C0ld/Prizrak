@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.64, 2.88, 3.1]
 
+[corpo]
+volume_m3 = 54.271
+massa_kg = 20000.0
+solidi = 23
+nota = "BM-27 Uragan"
+fonte_massa = "https://en.wikipedia.org/wiki/BM-27_Uragan (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 1.911
+metallo = 28.008
+oliva = 24.229
+vetro = 0.122
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

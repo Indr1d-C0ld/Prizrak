@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [97.5, 16.5, 30.02]
 
+[corpo]
+volume_m3 = 20209.164
+massa_kg = 4780000.0
+solidi = 8
+nota = "tipo principale Meteor (1986); 4280 BRZ, 1013 tdw; altre navi di ricerca diverse"
+fonte_massa = "https://de.wikipedia.org/wiki/Meteor_(Schiff,_1986) [M]"
+
+[corpo.volumi_m3]
+bianco = 20185.587
+metallo = 1.462
+scafo_grigio = 22.114
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

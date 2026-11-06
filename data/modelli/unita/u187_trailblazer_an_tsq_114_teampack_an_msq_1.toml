@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [7.71, 2.58, 4.5]
 
+[corpo]
+volume_m3 = 47.569
+massa_kg = 12000.0
+solidi = 19
+nota = "Trailblazer: un camion con shelter e antenne"
+fonte_massa = "STIMA [B]: camion M939 da 5 t a vuoto circa 9,8 t (classe di dossier 12 §4.3) più shelter e antenne, circa 2 t; nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 0.961
+gomma = 1.235
+marrone = 32.503
+metallo = 3.145
+verde = 9.624
+vetro = 0.101
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

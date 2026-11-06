@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [83.5, 14.6, 27.02]
 
+[corpo]
+volume_m3 = 12557.960
+massa_kg = 3200000.0
+solidi = 12
+nota = "tipo principale Type 423 (Oste); Flottendienstboote Type 422 e BGS-See più piccoli; condizione di carico non precisata dalla fonte"
+fonte_massa = "https://en.wikipedia.org/wiki/Oste-class_fleet_service_ship [M]"
+
+[corpo.volumi_m3]
+bianco = 37.954
+metallo = 2.975
+scafo_grigio = 12244.193
+scafo_scuro = 272.837
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

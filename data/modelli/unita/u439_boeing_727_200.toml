@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [46.7, 32.9, 8.857]
 
+[corpo]
+volume_m3 = 452.098
+massa_kg = 45677.0
+solidi = 9
+massa_max_kg = 95028.0
+nota = "a vuoto; massima al decollo; Advanced; il 727-200 base è 97 650 e 172 000 lb"
+fonte_massa = "Wikipedia en, «Boeing 727», tabella delle varianti, 727-200 Advanced: OEW 100 700 lb, MTOW 209 500 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 436.156
+metallo = 15.942
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

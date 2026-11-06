@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [311.746, 32.3, 49.02]
 
+[corpo]
+volume_m3 = 184480.681
+massa_kg = 73900000.0
+solidi = 11
+nota = "tipo principale portacontainer Panamax carica; i ro-ro sono più corti e leggeri"
+fonte_massa = "STIMA [B]: la pagina dà i limiti del tipo, non il dislocamento. Calcolo: 294,1 x 32,3 x 12,04 m x Cb 0,63 x 1,025 = 73 860 t; misure da https://en.wikipedia.org/wiki/Container_ship, Cb ipotizzato"
+
+[corpo.volumi_m3]
+bianco = 30747.755
+metallo = 13837.770
+nero = 64.281
+scafo_nero = 139830.875
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

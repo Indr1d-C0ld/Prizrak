@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [5.75, 2.37, 2.242]
 
+[corpo]
+volume_m3 = 11.122
+massa_kg = 7000.0
+solidi = 11
+nota = "9K31 su BRDM-2"
+fonte_massa = "https://en.wikipedia.org/wiki/9K31_Strela-1 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.749
+missile = 0.131
+oliva = 10.241
+
 [materiali]
 gomma = ["grigio scuro", 2]
 missile = ["crema", 13]

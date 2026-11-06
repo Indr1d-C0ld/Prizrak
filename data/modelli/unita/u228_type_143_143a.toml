@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [57.7, 7.8, 16.02]
 
+[corpo]
+volume_m3 = 2033.644
+massa_kg = 398000.0
+solidi = 10
+nota = "Type 143, tipo principale; il dossier dà 390-398 t per 143 e 143A: preso il massimo; condizione di carico non precisata dalla fonte"
+fonte_massa = "dossier 12 §6.2 [M]"
+
+[corpo.volumi_m3]
+antenna = 0.588
+metallo = 0.142
+scafo_grigio = 2032.914
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

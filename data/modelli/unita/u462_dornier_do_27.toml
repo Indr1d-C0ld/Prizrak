@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [10.08, 12.0, 3.83]
 
+[corpo]
+volume_m3 = 12.000
+massa_kg = 985.0
+solidi = 12
+massa_max_kg = 1570.0
+nota = "a vuoto; massima: la pagina dà 1570 kg come peso lordo; Do 27A"
+fonte_massa = "Wikipedia en, «Dornier Do 27», Specifications (Do 27A) [M]"
+
+[corpo.volumi_m3]
+bianco = 11.690
+gomma = 0.020
+metallo = 0.025
+vetro = 0.266
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

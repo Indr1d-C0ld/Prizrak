@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [17.858, 14.02, 4.67]
 
+[corpo]
+volume_m3 = 30.003
+massa_kg = 3079.0
+solidi = 19
+massa_max_kg = 5398.0
+nota = "a vuoto; massima al decollo; 412EP, serie più recente"
+fonte_massa = "Wikipedia en, «Bell 412», Specifications (Bell 412EP): 6789 lb, 11 900 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.484
+metallo = 0.898
+oliva = 28.220
+vetro = 0.401
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

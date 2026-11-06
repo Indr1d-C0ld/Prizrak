@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [11.01, 2.58, 3.8]
 
+[corpo]
+volume_m3 = 57.525
+massa_kg = 10000.0
+solidi = 18
+nota = "somma col carico: trattore, rimorchio, balle"
+fonte_massa = "STIMA [B]: trattore circa 4,4 t, rimorchio circa 2,5 t, balle circa 3 t"
+
+[corpo.volumi_m3]
+gomma = 1.436
+khaki = 42.240
+metallo = 4.838
+rosso = 8.923
+vetro = 0.087
+
 [materiali]
 gomma = ["grigio scuro", 2]
 khaki = ["sabbia", 9]

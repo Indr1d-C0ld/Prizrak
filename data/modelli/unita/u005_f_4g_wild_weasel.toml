@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [19.2, 11.7, 3.94]
 
+[corpo]
+volume_m3 = 64.358
+massa_kg = 13800.0
+solidi = 11
+massa_max_kg = 28030.0
+nota = "a vuoto; massima al decollo; come F-4E"
+fonte_massa = "STIMA [B]: F-4G è un F-4E convertito: senza cannone, con APR-38 al suo posto; masse dell'F-4E (Wikipedia en) arrotondate, nessuna scheda propria letta"
+
+[corpo.volumi_m3]
+marrone = 47.359
+metallo = 0.125
+nero = 5.949
+verde = 9.926
+vetro = 0.999
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

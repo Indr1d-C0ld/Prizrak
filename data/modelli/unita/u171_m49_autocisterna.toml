@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.69, 2.52, 2.528]
 
+[corpo]
+volume_m3 = 25.627
+massa_kg = 10110.0
+solidi = 17
+nota = "M49A2C piena: 6510 kg a vuoto più 4540 l di carburante (circa 3600 kg, conto mio)"
+fonte_massa = "https://en.wikipedia.org/wiki/M35_series_2½-ton_6×6_cargo_truck (letta) e dossier 12 §4.3 [B]"
+
+[corpo.volumi_m3]
+gomma = 0.914
+metallo = 2.557
+verde = 22.071
+vetro = 0.085
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

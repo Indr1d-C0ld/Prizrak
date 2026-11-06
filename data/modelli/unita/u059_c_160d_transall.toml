@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [32.4, 40.0, 9.702]
 
+[corpo]
+volume_m3 = 298.573
+massa_kg = 27782.0
+solidi = 14
+massa_max_kg = 51000.0
+nota = "a vuoto; massima al decollo; C-160"
+fonte_massa = "Wikipedia en, «Transall C-160», Specifications (C-160) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.106
+marrone = 249.093
+metallo = 7.771
+verde = 41.603
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

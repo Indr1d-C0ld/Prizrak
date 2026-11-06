@@ -10,6 +10,21 @@ fonti = [
 ]
 dimensioni_m = [6.06, 2.686, 2.756]
 
+[corpo]
+volume_m3 = 24.253
+massa_kg = 12800.0
+solidi = 12
+nota = "M730, peso di combattimento; il FAAR non è nel modello"
+fonte_massa = "https://afvdatabase.com/usa/m730.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 5.848
+marrone = 0.716
+missile = 0.106
+nero = 1.248
+verde = 16.317
+vetro = 0.018
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

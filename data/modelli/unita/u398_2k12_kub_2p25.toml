@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [6.5, 3.15, 4.271]
 
+[corpo]
+volume_m3 = 35.869
+massa_kg = 19500.0
+solidi = 12
+nota = "2P25 con tre missili"
+fonte_massa = "dossier 13 §4.2 [A]"
+
+[corpo.volumi_m3]
+gomma = 8.712
+missile = 1.272
+oliva = 25.885
+
 [materiali]
 gomma = ["grigio scuro", 2]
 missile = ["crema", 13]

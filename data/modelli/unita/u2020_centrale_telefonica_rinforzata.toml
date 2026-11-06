@@ -9,6 +9,21 @@ fonti = [
 ]
 dimensioni_m = [25.5, 17.4, 18.028]
 
+[corpo]
+volume_m3 = 1996.787
+massa_kg = 1198072.4
+solidi = 25
+densita_kg_m3 = 600.0
+nota = "c.a. di 0,5–1 m, con vuoti"
+fonte_massa = "STIMA [B]: classe rinforzato: edificio rinforzato: pareti e solaio di 0,5–1 m, ma ambienti interni"
+
+[corpo.volumi_m3]
+acciaio = 0.808
+antenna = 0.450
+calcestruzzo = 295.128
+calcestruzzo_scuro = 1700.400
+metallo = 0.001
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

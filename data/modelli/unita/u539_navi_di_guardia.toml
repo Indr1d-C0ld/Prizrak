@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [45.0, 9.0, 14.02]
 
+[corpo]
+volume_m3 = 2154.290
+massa_kg = 900000.0
+solidi = 9
+nota = "ex peschereccio generico da 45 m"
+fonte_massa = "STIMA [B]: il dossier 19 §9.4 non dà misure. Calcolo: 45 x 9 x 4 m x Cb 0,55 x 1,025 = 913 t; pescaggio e Cb ipotizzati"
+
+[corpo.volumi_m3]
+bianco = 594.125
+blu = 1556.956
+metallo = 0.435
+nero = 2.774
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

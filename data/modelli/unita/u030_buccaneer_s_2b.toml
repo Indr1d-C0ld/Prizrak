@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [19.33, 13.41, 3.989]
 
+[corpo]
+volume_m3 = 57.817
+massa_kg = 13608.0
+solidi = 9
+massa_max_kg = 28123.0
+nota = "a vuoto; massima: la pagina dà 62 000 lb come peso lordo, nessuna massima distinta; dati dell'S.2"
+fonte_massa = "Wikipedia en, «Blackburn Buccaneer», Specifications (Buccaneer S.2) [M]"
+
+[corpo.volumi_m3]
+metallo = 0.127
+nero = 50.005
+verde = 6.657
+vetro = 1.028
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

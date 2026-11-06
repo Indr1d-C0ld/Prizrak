@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [315.0, 57.5, 46.55]
 
+[corpo]
+volume_m3 = 196128.931
+massa_kg = 308000000.0
+solidi = 5
+nota = "VLCC generico carico, dimensioni centrali del dossier"
+fonte_massa = "STIMA [B]: il dossier 14 §3.4 dà misure e pescaggio, non il dislocamento. Calcolo: 315 x 57,5 x 20 m x Cb 0,83 x 1,025 = 308 100 t; Cb ipotizzato"
+
+[corpo.volumi_m3]
+bianco = 44936.130
+metallo = 39.376
+nero = 210.273
+scafo_grigio = 517.680
+scafo_nero = 150425.472
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

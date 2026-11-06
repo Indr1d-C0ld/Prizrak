@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [9.81, 3.15, 4.39]
 
+[corpo]
+volume_m3 = 58.141
+massa_kg = 26500.0
+solidi = 13
+nota = "BTM-3"
+fonte_massa = "https://www.armedconflicts.com/-t23407 (letta) [A]"
+
+[corpo.volumi_m3]
+acciaio = 0.651
+gomma = 9.013
+metallo = 12.436
+oliva = 35.997
+vetro = 0.045
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 gomma = ["grigio scuro", 2]

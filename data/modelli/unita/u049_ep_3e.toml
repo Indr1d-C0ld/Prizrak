@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [35.57, 30.37, 10.376]
 
+[corpo]
+volume_m3 = 266.994
+massa_kg = 27892.0
+solidi = 22
+massa_max_kg = 64410.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Lockheed EP-3», Specifications (EP-3E-II): 61 491 lb, 142 000 lb [M]"
+
+[corpo.volumi_m3]
+gomma = 0.159
+grigio_chiaro = 256.637
+metallo = 10.198
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

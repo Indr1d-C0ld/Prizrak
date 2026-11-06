@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [123.5, 14.1, 28.72]
 
+[corpo]
+volume_m3 = 15926.001
+massa_kg = 3575000.0
+solidi = 17
+nota = "tipo principale Krivak, a pieno carico; 3300 standard; Grisha, Nanuchka e Tarantul molto più leggere"
+fonte_massa = "https://en.wikipedia.org/wiki/Krivak-class_frigate [M]"
+
+[corpo.volumi_m3]
+antenna = 2.700
+metallo = 1.446
+scafo_grigio = 15921.855
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

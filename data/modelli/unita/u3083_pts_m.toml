@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [11.426, 3.3, 2.63]
 
+[corpo]
+volume_m3 = 72.056
+massa_kg = 17700.0
+solidi = 11
+nota = "PTS-M a vuoto"
+fonte_massa = "https://en.wikipedia.org/wiki/PTS_(vehicle) (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 15.368
+metallo = 0.022
+oliva = 55.185
+scafo_scuro = 1.453
+vetro = 0.027
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [13.38, 11.02, 3.1]
 
+[corpo]
+volume_m3 = 12.624
+massa_kg = 1143.0
+solidi = 16
+massa_max_kg = 2200.0
+nota = "a vuoto; massima: la pagina dà 2200 kg come peso lordo; SA 316B"
+fonte_massa = "Wikipedia en, «Aérospatiale Alouette III», Specifications (SA 316B) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.380
+metallo = 0.447
+oliva = 11.607
+vetro = 0.190
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

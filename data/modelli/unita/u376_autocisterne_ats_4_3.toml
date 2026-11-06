@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [7.05, 2.58, 2.43]
 
+[corpo]
+volume_m3 = 25.477
+massa_kg = 11000.0
+solidi = 17
+nota = "ATs-4.3 piena, su ZIL-131 come il modello"
+fonte_massa = "STIMA [B]: ZIL-131 6700 kg (https://en.wikipedia.org/wiki/ZIL-131, letta) più cisterna e 4300 l di carburante"
+
+[corpo.volumi_m3]
+gomma = 0.845
+metallo = 2.582
+oliva = 21.966
+vetro = 0.084
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [3618.0, 22.4, 135.0]
 
+[corpo]
+volume_m3 = 204552.486
+massa_kg = 199000000.0
+solidi = 53
+nota = "tutta l'opera con le rampe"
+fonte_massa = "https://de.wikipedia.org/wiki/Köhlbrandbrücke (letta): 81 000 m³ di calcestruzzo e 12 700 t d'acciaio; CALCOLO a 2300 kg/m³ [M]"
+
+[corpo.volumi_m3]
+blu = 5226.240
+calcestruzzo = 8529.120
+calcestruzzo_scuro = 189945.000
+metallo = 852.126
+
 [materiali]
 blu = ["grigio-blu", 3]
 calcestruzzo = ["grigio chiaro", 10]

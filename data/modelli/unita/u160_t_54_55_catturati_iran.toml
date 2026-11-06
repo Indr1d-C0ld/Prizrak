@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [9.0, 3.27, 2.33]
 
+[corpo]
+volume_m3 = 28.034
+massa_kg = 36000.0
+solidi = 6
+nota = "T-54/T-55"
+fonte_massa = "https://en.wikipedia.org/wiki/T-54/T-55 (letta) [A]"
+
+[corpo.volumi_m3]
+deserto = 21.136
+gomma = 6.863
+metallo = 0.036
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

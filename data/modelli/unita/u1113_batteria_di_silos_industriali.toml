@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [35.0, 8.0, 36.0]
 
+[corpo]
+volume_m3 = 4601.042
+massa_kg = 368083.4
+solidi = 15
+densita_kg_m3 = 80.0
+nota = "A VUOTO: lamiera senza il contenuto"
+fonte_massa = "STIMA [B]: classe siloacc: silos d'acciaio, a vuoto"
+
+[corpo.volumi_m3]
+acciaio = 32.960
+calcestruzzo_scuro = 816.000
+metallo = 3752.082
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo_scuro = ["grigio chiaro", 7]

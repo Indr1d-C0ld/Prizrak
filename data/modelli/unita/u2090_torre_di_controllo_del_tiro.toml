@@ -10,6 +10,23 @@ fonti = [
 ]
 dimensioni_m = [13.2, 10.0, 18.0]
 
+[corpo]
+volume_m3 = 820.266
+massa_kg = 328106.4
+solidi = 7
+densita_kg_m3 = 400.0
+nota = "c.a. e vetro"
+fonte_massa = "STIMA [B]: classe torrebassa: torre di controllo o torretta bassa in c.a."
+
+[corpo.volumi_m3]
+calcestruzzo = 324.000
+edificio = 204.800
+legno = 150.000
+metallo = 0.035
+rosso = 0.101
+tetto_scuro = 23.232
+vetro = 118.098
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 edificio = ["grigio chiaro", 8]

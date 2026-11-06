@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [10.09, 11.0, 18.6]
 
+[corpo]
+volume_m3 = 153.376
+massa_kg = 45000.0
+solidi = 14
+nota = "55Zh6 con la schiera VHF su traliccio e due cabine"
+fonte_massa = "STIMA [B]: grande radar trasportabile, ordine di grandezza; nessuna massa trovata"
+
+[corpo.volumi_m3]
+acciaio = 5.489
+antenna = 33.600
+calcestruzzo = 12.287
+oliva = 102.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]

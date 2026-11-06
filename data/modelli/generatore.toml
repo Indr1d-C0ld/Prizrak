@@ -11,6 +11,19 @@ fonti = [
 ]
 dimensioni_m = [4.05, 2.16, 2.45]
 
+[corpo]
+volume_m3 = 5.600
+massa_kg = 2900.0
+solidi = 26
+fonte_massa = "STIMA [B]: gruppo da 60 kW su rimorchio: 2–3 t; tipo simile, nessuna fonte per questo"
+
+[corpo.volumi_m3]
+apertura = 0.037
+gomma = 0.236
+marrone = 1.050
+metallo = 0.130
+verde = 4.147
+
 [materiali]
 apertura = ["fisso", 32]
 gomma = ["grigio scuro", 2]

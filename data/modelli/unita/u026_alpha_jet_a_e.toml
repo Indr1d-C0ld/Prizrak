@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [13.23, 9.11, 3.53]
 
+[corpo]
+volume_m3 = 20.743
+massa_kg = 3515.0
+solidi = 9
+massa_max_kg = 7500.0
+nota = "a vuoto; massima al decollo; versione d'appoggio (Alpha Jet A)"
+fonte_massa = "Wikipedia en, «Dassault/Dornier Alpha Jet», Specifications (Close-support version) [M]"
+
+[corpo.volumi_m3]
+marrone = 17.208
+metallo = 0.053
+verde = 3.091
+vetro = 0.391
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

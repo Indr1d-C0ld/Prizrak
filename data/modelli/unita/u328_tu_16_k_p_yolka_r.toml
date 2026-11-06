@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [34.8, 33.0, 8.461]
 
+[corpo]
+volume_m3 = 235.447
+massa_kg = 37200.0
+solidi = 11
+massa_max_kg = 79000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «Tupolev Tu-16», Specifications (Tu-16) [M]"
+
+[corpo.volumi_m3]
+argento = 202.138
+metallo = 30.547
+vetro = 2.762
+
 [materiali]
 argento = ["grigio chiaro", 14]
 metallo = ["grigio scuro", 9]

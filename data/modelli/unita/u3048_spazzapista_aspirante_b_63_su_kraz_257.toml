@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [9.01, 2.83, 3.5]
 
+[corpo]
+volume_m3 = 45.775
+massa_kg = 15000.0
+solidi = 27
+nota = "B-63 su KrAZ-257"
+fonte_massa = "STIMA [B]: KrAZ 6×4 a vuoto circa 11 t più gruppo, soffianti e filtri"
+
+[corpo.volumi_m3]
+gomma = 1.711
+metallo = 6.975
+oliva = 34.368
+oliva_chiaro = 2.571
+vetro = 0.149
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

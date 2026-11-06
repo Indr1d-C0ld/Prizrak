@@ -71,6 +71,18 @@ struct LucePunto {
     std::uint8_t lato = 0;   // in pixel; 0: secondo la distanza
 };
 
+// Un pezzo di strada da disegnare sul suolo, e un edificio da lontano (grafica/popolamento.hpp)
+struct PezzoStrada {
+    float ax, ay, az, bx, by, bz, largo;
+    std::uint8_t genere;   // 0 autostrada, 1 statale, 2 secondaria, 3 ferrovia
+};
+struct PuntinoMondo {
+    double x = 0, y = 0, z = 0;
+    float alto = 0, largo = 0;
+    std::uint8_t colore = 0;
+    bool fisso = false;
+};
+
 class ResaTerreno {
 public:
     // Normali e scatole dei blocchi: non cambiano col terreno, e sul teatro intero costano quasi un secondo. Chi crea più scene sullo stesso terreno le condivide
@@ -86,6 +98,10 @@ public:
     void disegna(Tela& tela, const Camera& cam, const Illuminazione& il);
     // Dopo disegna() e prima di disegna_istanze(): le ombre dei modelli sul suolo, a retino, senza scrivere nello z-buffer
     void disegna_ombre(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze) const;
+    // Dopo disegna() e prima dei modelli: le strade sul suolo, senza scrivere nello z-buffer. temperatura: per il canale termico
+    void disegna_strade(Tela& tela, const Camera& cam, const std::vector<PezzoStrada>& pezzi, double temperatura) const;
+    // Dopo disegna(): gli edifici troppo lontani per avere una forma, una macchiolina alta come loro, nello z-buffer
+    void disegna_puntini(Tela& tela, const Camera& cam, const std::vector<PuntinoMondo>& puntini, double temperatura);
     // Dopo disegna(), con la stessa camera: i modelli a facce piatte nello stesso z-buffer (tempo in s per le antenne)
     void disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo);
     // Dopo disegna_istanze(), con la stessa camera: fuoco e fumo come dischi a retino, dietro il terreno e i modelli

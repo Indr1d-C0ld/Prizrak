@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [14.38, 7.7, 3.155]
 
+[corpo]
+volume_m3 = 21.592
+massa_kg = 3800.0
+solidi = 11
+massa_max_kg = 9300.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dall'F-5A stimato qui, con 100 kg di fotocamere nel muso a giudizio"
+
+[corpo.volumi_m3]
+marrone = 3.813
+metallo = 0.046
+verde = 17.384
+vetro = 0.350
+
 [materiali]
 marrone = ["sabbia", 4]
 metallo = ["grigio scuro", 9]

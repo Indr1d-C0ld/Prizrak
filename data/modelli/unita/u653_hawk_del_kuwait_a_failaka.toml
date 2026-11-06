@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [5.29, 4.274, 3.128]
 
+[corpo]
+volume_m3 = 5.302
+massa_kg = 3500.0
+solidi = 16
+nota = "M192 con tre missili"
+fonte_massa = "STIMA [B]: come il modello 652"
+
+[corpo.volumi_m3]
+deserto = 3.480
+gomma = 0.367
+metallo = 0.094
+missile = 1.361
+
 [materiali]
 deserto = ["sabbia", 12]
 gomma = ["grigio scuro", 2]

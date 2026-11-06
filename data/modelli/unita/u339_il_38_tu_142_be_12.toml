@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [40.184, 37.4, 11.195]
 
+[corpo]
+volume_m3 = 324.496
+massa_kg = 35500.0
+solidi = 23
+massa_max_kg = 66000.0
+nota = "a vuoto; massima al decollo; tipo principale Il-38, per le misure; il Tu-142M3 è 90 000 e 185 000 kg, il Be-12 24 000 e 36 000"
+fonte_massa = "Wikipedia en, «Ilyushin Il-38», Specifications (Il-38) [M]"
+
+[corpo.volumi_m3]
+gomma = 0.233
+grigio_chiaro = 313.412
+metallo = 10.851
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

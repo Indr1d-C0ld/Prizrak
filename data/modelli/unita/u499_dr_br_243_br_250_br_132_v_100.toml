@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [16.64, 3.12, 4.3]
 
+[corpo]
+volume_m3 = 184.377
+massa_kg = 82500.0
+solidi = 6
+nota = "BR 243, tipo principale"
+fonte_massa = "https://en.wikipedia.org/wiki/DR_Class_243 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 8.175
+metallo = 0.074
+rosso = 176.128
+
 [materiali]
 gomma = ["grigio scuro", 2]
 grigio_chiaro = ["grigio chiaro", 11]

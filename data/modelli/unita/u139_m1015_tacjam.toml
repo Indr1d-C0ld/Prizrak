@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [5.77, 2.69, 2.98]
 
+[corpo]
+volume_m3 = 53.182
+massa_kg = 12800.0
+solidi = 8
+nota = "M1015 derivato dell'M548: massa della scheda M548 da 5 t di carico; lo shelter TACJAM è il carico"
+fonte_massa = "https://en.wikipedia.org/wiki/M548 (letta) [B]"
+
+[corpo.volumi_m3]
+antenna = 0.001
+gomma = 6.370
+marrone = 46.811
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

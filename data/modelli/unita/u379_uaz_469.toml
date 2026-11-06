@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [4.03, 1.87, 2.02]
 
+[corpo]
+volume_m3 = 9.830
+massa_kg = 1700.0
+solidi = 10
+nota = "UAZ-469"
+fonte_massa = "https://en.wikipedia.org/wiki/UAZ-469 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.517
+metallo = 0.012
+oliva = 9.301
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

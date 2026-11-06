@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [47.9, 37.6, 9.755]
 
+[corpo]
+volume_m3 = 485.182
+massa_kg = 50700.0
+solidi = 9
+massa_max_kg = 100000.0
+nota = "a vuoto; massima al decollo; Tu-154B-2; l'M è 55 300 e fino a 104 000 kg"
+fonte_massa = "Wikipedia en, «Tupolev Tu-154», tabella, Tu-154B-2 [M]"
+
+[corpo.volumi_m3]
+bianco = 463.229
+metallo = 21.953
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

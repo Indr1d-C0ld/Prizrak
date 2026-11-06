@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [12.88, 10.77, 3.01]
 
+[corpo]
+volume_m3 = 10.617
+massa_kg = 720.0
+solidi = 16
+massa_max_kg = 1451.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: dal Bell 206B (660 e 1451 kg, Wikipedia en, Bell 206), civile quasi uguale; a vuoto aumentato di 60 kg per gli apparati, a giudizio"
+
+[corpo.volumi_m3]
+gomma = 0.370
+metallo = 0.386
+oliva = 9.702
+vetro = 0.159
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

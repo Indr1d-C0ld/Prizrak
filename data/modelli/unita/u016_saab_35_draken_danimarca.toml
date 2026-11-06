@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [15.35, 9.4, 3.132]
 
+[corpo]
+volume_m3 = 44.058
+massa_kg = 7865.0
+solidi = 8
+massa_max_kg = 16000.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "STIMA [B]: a vuoto del J 35F (Wikipedia en, Saab 35 Draken); la pagina dà 11 914 kg di massima per il J 35F, ma i 35X danesi portano molto più carico esterno: 16 000 kg a memoria, non riverificati"
+
+[corpo.volumi_m3]
+grigio_aereo = 43.607
+metallo = 0.027
+vetro = 0.424
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

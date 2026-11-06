@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [45.0, 32.9, 7.878]
 
+[corpo]
+volume_m3 = 318.476
+massa_kg = 35335.0
+solidi = 8
+massa_max_kg = 63503.0
+nota = "a vuoto; massima al decollo; MD-81; l'MD-82 arriva a 79 700 e 149 500 lb"
+fonte_massa = "Wikipedia en, «McDonnell Douglas MD-80», tabella: 77 900-79 700 lb, -81 140 000 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 309.255
+metallo = 9.221
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

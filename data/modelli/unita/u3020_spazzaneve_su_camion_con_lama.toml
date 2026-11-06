@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [9.188, 3.5, 3.08]
 
+[corpo]
+volume_m3 = 29.371
+massa_kg = 10000.0
+solidi = 22
+nota = "camion con lama"
+fonte_massa = "STIMA [B]: autocarro medio a due assi a vuoto circa 8,5 t (classe del modello 490 con più motore) più lama da 3,5 m, circa 1,5 t"
+
+[corpo.volumi_m3]
+arancio = 15.405
+gomma = 0.856
+metallo = 12.986
+vetro = 0.124
+
 [materiali]
 arancio = ["fisso", 213]
 gomma = ["grigio scuro", 2]

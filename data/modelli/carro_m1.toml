@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [7.92, 3.66, 2.34]
 
+[corpo]
+volume_m3 = 40.802
+massa_kg = 54500.0
+solidi = 5
+nota = "in ordine di combattimento"
+fonte_massa = "dossier 12 §2.1: M1 54,5 t [M]"
+
+[corpo.volumi_m3]
+gomma = 7.841
+marrone = 10.998
+metallo = 0.083
+verde = 21.880
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

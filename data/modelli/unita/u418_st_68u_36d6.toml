@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [7.3, 8.0, 10.024]
 
+[corpo]
+volume_m3 = 63.969
+massa_kg = 20000.0
+solidi = 16
+nota = "ST-68U su camion con antenna a lastra"
+fonte_massa = "STIMA [B]: camion a tre assi più antenna 3D; ordine di grandezza, nessuna massa trovata"
+
+[corpo.volumi_m3]
+antenna = 27.492
+gomma = 2.321
+metallo = 5.590
+oliva = 28.525
+vetro = 0.040
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

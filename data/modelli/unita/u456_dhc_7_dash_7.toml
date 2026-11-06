@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [24.6, 28.4, 7.101]
 
+[corpo]
+volume_m3 = 107.819
+massa_kg = 12560.0
+solidi = 22
+massa_max_kg = 19958.0
+nota = "a vuoto; massima al decollo"
+fonte_massa = "Wikipedia en, «De Havilland Canada Dash 7», Specifications: 27 690 lb, 44 000 lb [M]"
+
+[corpo.volumi_m3]
+bianco = 100.282
+gomma = 0.136
+metallo = 7.400
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

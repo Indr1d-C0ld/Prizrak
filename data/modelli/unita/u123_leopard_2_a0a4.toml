@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.67, 3.7, 2.77]
 
+[corpo]
+volume_m3 = 49.497
+massa_kg = 55000.0
+solidi = 6
+nota = "Leopard 2 A0–A4 in ordine di combattimento"
+fonte_massa = "dossier 12 §2.2 [A]"
+
+[corpo.volumi_m3]
+gomma = 12.632
+marrone = 5.593
+metallo = 0.062
+verde = 31.210
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

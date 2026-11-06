@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [13.36, 16.61, 5.395]
 
+[corpo]
+volume_m3 = 21.199
+massa_kg = 4005.0
+solidi = 14
+massa_max_kg = 5670.0
+nota = "a vuoto; massima al decollo; tipo principale King Air 200, per le misure"
+fonte_massa = "Wikipedia en, «Beechcraft Super King Air», tabella, prima colonna: OEW 4005 kg, MTOW 5670 kg [M]"
+
+[corpo.volumi_m3]
+bianco = 19.395
+gomma = 0.037
+metallo = 1.768
+
 [materiali]
 bianco = ["crema", 15]
 gomma = ["grigio scuro", 2]

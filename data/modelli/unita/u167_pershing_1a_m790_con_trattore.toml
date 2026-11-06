@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [17.52, 2.48, 2.858]
 
+[corpo]
+volume_m3 = 43.045
+massa_kg = 19000.0
+solidi = 23
+nota = "somma dei pezzi disegnati: trattore, semirimorchio M790, missile"
+fonte_massa = "STIMA [B]: trattore M656/M757 circa 8 t, M790 circa 6,5 t per confronto col M1003, missile Pershing 1a circa 4,6 t; nessuna massa del complesso trovata"
+
+[corpo.volumi_m3]
+gomma = 3.899
+marrone = 9.120
+metallo = 13.479
+missile = 6.901
+oliva = 8.806
+verde = 0.768
+vetro = 0.072
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

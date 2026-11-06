@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [80.0, 30.0, 23.127]
 
+[corpo]
+volume_m3 = 10633.959
+massa_kg = 2126791.9
+solidi = 6
+densita_kg_m3 = 200.0
+nota = "scafo d'acciaio cavo, in zavorra leggera"
+fonte_massa = "STIMA [B]: classe galleggiante: bacino galleggiante o pontile: il modello chiude casse vuote"
+
+[corpo.volumi_m3]
+edificio = 156.000
+giallo = 35.919
+scafo_rosso = 170.040
+scafo_scuro = 10272.000
+
 [materiali]
 edificio = ["grigio chiaro", 8]
 giallo = ["fisso", 209]

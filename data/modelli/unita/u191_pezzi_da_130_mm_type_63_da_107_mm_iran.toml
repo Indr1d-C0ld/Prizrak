@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [11.626, 2.4, 2.104]
 
+[corpo]
+volume_m3 = 1.777
+massa_kg = 7700.0
+solidi = 8
+nota = "M-46 / Type 59-1, tipo principale; il Type 63 da 107 mm è molto più leggero. Fuori soglia (circa 4300 kg/m³): il pezzo trainato è disegnato con aste e piastre sottili, il volume del modello è 1,8 m³"
+fonte_massa = "https://en.wikipedia.org/wiki/M-46_field_gun (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.428
+marrone = 0.247
+metallo = 1.102
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

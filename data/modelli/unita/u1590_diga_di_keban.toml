@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [1098.0, 650.0, 207.0]
 
+[corpo]
+volume_m3 = 60818126.633
+massa_kg = 35000000000.0
+solidi = 10
+nota = "corpo diga; il modello chiude anche le sponde, 60,8 milioni di m³"
+fonte_massa = "https://structurae.net/en/structures/keban-dam (letta): 16 679 000 m³; CALCOLO a 2100 kg/m³. Altra fonte: 15,6 milioni di m³ [M]"
+
+[corpo.volumi_m3]
+acciaio = 9471.300
+calcestruzzo = 225400.000
+calcestruzzo_scuro = 92473.333
+roccia = 60490782.000
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo = ["grigio chiaro", 10]

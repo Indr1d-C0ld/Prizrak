@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.41, 2.88, 2.108]
 
+[corpo]
+volume_m3 = 21.854
+massa_kg = 18000.0
+solidi = 18
+nota = "9P129 con missile"
+fonte_massa = "STIMA [B]: BAZ-5921 anfibio 6×6 più missile da 2010 kg (https://en.wikipedia.org/wiki/OTR-21_Tochka, letta); nessuna massa del lanciatore letta"
+
+[corpo.volumi_m3]
+gomma = 0.758
+metallo = 4.618
+oliva = 16.389
+vetro = 0.089
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

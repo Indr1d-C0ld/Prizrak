@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [5.67, 2.42, 2.44]
 
+[corpo]
+volume_m3 = 24.295
+massa_kg = 3440.0
+solidi = 12
+nota = "GAZ-66 a vuoto"
+fonte_massa = "https://en.wikipedia.org/wiki/GAZ-66 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.545
+metallo = 1.744
+oliva = 21.929
+vetro = 0.077
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

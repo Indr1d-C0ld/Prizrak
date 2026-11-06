@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [6.61, 3.12, 2.53]
 
+[corpo]
+volume_m3 = 32.306
+massa_kg = 25500.0
+solidi = 6
+nota = "Jaguar 1; dato [B] nel dossier"
+fonte_massa = "dossier 12 §2.2 [B]"
+
+[corpo.volumi_m3]
+gomma = 9.005
+marrone = 23.171
+metallo = 0.130
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

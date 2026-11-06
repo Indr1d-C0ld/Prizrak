@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [789.624, 11.04, 24.85]
 
+[corpo]
+volume_m3 = 17116.591
+massa_kg = 11981613.7
+solidi = 74
+densita_kg_m3 = 700.0
+nota = "travate d'acciaio su pile piene di muratura"
+fonte_massa = "STIMA [B]: classe pontemur: ponte ad arco d'acciaio su pile di muratura"
+
+[corpo.volumi_m3]
+mattone = 5520.000
+metallo = 10601.821
+roccia = 994.770
+
 [materiali]
 mattone = ["sabbia", 6]
 metallo = ["grigio scuro", 9]

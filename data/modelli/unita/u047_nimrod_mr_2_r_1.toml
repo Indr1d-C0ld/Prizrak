@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [38.63, 35.0, 7.193]
 
+[corpo]
+volume_m3 = 283.197
+massa_kg = 39009.0
+solidi = 11
+massa_max_kg = 87090.0
+nota = "a vuoto; massima al decollo; MR.2"
+fonte_massa = "Wikipedia en, «Hawker Siddeley Nimrod», Specifications (MR.2): 86 000 lb, 192 000 lb [M]"
+
+[corpo.volumi_m3]
+grigio_aereo = 264.668
+metallo = 18.529
+
 [materiali]
 grigio_aereo = ["grigio-blu", 10]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [5.75, 2.45, 2.31]
 
+[corpo]
+volume_m3 = 27.621
+massa_kg = 7000.0
+solidi = 13
+nota = "BRDM-2"
+fonte_massa = "https://en.wikipedia.org/wiki/BRDM-2 (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 0.639
+metallo = 0.015
+oliva = 26.968
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [8.55, 3.4, 3.124]
 
+[corpo]
+volume_m3 = 28.882
+massa_kg = 34000.0
+solidi = 13
+nota = "IMR su scafo T-55"
+fonte_massa = "STIMA [B]: T-54/T-55 36 000 kg (https://en.wikipedia.org/wiki/T-54/T-55, letta) senza torretta, con gru e lama"
+
+[corpo.volumi_m3]
+gomma = 6.862
+metallo = 0.831
+oliva = 20.923
+vetro = 0.265
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

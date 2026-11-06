@@ -9,6 +9,17 @@ fonti = [
 ]
 dimensioni_m = [4.86, 2.69, 2.66]
 
+[corpo]
+volume_m3 = 39.970
+massa_kg = 11230.0
+solidi = 6
+nota = "M577A1, la versione dell'M113A1; il M577A2 è 11 709 kg sulla stessa pagina"
+fonte_massa = "https://afvdatabase.com/usa/m577.html (letta) [A]"
+
+[corpo.volumi_m3]
+gomma = 5.266
+nero = 34.704
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

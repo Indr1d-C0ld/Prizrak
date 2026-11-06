@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [7.3, 2.186, 2.753]
 
+[corpo]
+volume_m3 = 8.226
+massa_kg = 5400.0
+solidi = 26
+nota = "somma: trattore da 100 cv con aratro trivomere"
+fonte_massa = "STIMA [B]: John Deere 3040, 4161 kg di spedizione (https://www.tractordata.com/farm-tractors/001/8/0/1806-john-deere-3040-dimensions.html, letta) più circa 1200 kg di zavorra e aratro, ordine di grandezza"
+
+[corpo.volumi_m3]
+argento = 0.088
+gomma = 2.155
+metallo = 0.867
+oliva_chiaro = 3.178
+vetro = 1.937
+
 [materiali]
 argento = ["grigio chiaro", 14]
 gomma = ["grigio scuro", 2]

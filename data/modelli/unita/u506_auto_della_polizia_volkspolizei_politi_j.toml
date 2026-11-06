@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [4.436, 1.764, 1.46]
 
+[corpo]
+volume_m3 = 6.531
+massa_kg = 1000.0
+solidi = 11
+nota = "Passat B2, tipo principale"
+fonte_massa = "STIMA [B]: berlina di classe media; https://en.wikipedia.org/wiki/Volkswagen_Passat_(B2) (letta) non dà la massa; poco sopra la Kadett E (modello 478)"
+
+[corpo.volumi_m3]
+bianco = 4.253
+blu = 0.023
+gomma = 0.248
+metallo = 0.006
+vetro = 2.001
+
 [materiali]
 bianco = ["crema", 15]
 blu = ["grigio-blu", 3]

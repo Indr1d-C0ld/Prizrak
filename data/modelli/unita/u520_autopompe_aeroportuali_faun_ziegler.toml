@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [10.1, 2.63, 3.525]
 
+[corpo]
+volume_m3 = 68.904
+massa_kg = 28000.0
+solidi = 19
+nota = "autopompa aeroportuale 6×6 piena"
+fonte_massa = "STIMA [B]: classe delle autopompe da aeroporto a tre assi, ordine di grandezza"
+
+[corpo.volumi_m3]
+gomma = 1.495
+metallo = 4.762
+rosso = 62.533
+vetro = 0.114
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

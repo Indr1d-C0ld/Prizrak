@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [191.252, 130.598, 62.878]
 
+[corpo]
+volume_m3 = 276828.179
+massa_kg = 41524226.9
+solidi = 8
+densita_kg_m3 = 150.0
+nota = "telaio d'acciaio con caldaia"
+fonte_massa = "STIMA [B]: classe caldaie: edificio delle caldaie: 40 000 t su 280 000 m³"
+
+[corpo.volumi_m3]
+acciaio = 899.448
+calcestruzzo_scuro = 18224.640
+edificio = 206520.000
+metallo = 51184.091
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 calcestruzzo_scuro = ["grigio chiaro", 7]

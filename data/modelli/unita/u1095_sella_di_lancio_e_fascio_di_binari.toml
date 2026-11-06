@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [360.0, 100.0, 9.0]
 
+[corpo]
+volume_m3 = 11821.202
+massa_kg = 20096044.1
+solidi = 42
+densita_kg_m3 = 1700.0
+nota = "massicciata, traverse e rotaie"
+fonte_massa = "STIMA [B]: classe ferro: ferrovia: pietrisco sfuso a 1700 kg/m³"
+
+[corpo.volumi_m3]
+acciaio = 134.342
+legno = 331.500
+mattone = 672.000
+roccia = 9000.000
+terra = 1575.000
+tetto_scuro = 108.360
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 legno = ["sabbia", 4]

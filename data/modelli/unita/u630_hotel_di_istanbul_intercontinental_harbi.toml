@@ -10,6 +10,20 @@ fonti = [
 ]
 dimensioni_m = [70.0, 40.0, 88.5]
 
+[corpo]
+volume_m3 = 116645.856
+massa_kg = 23329171.2
+solidi = 5
+densita_kg_m3 = 200.0
+nota = "scheletro in c.a. e facciata leggera, senza arredi"
+fonte_massa = "STIMA [B]: classe grattacielo: grattacielo: tarata sull'Eurotower, 78 000 m² di piano (de.wikipedia, letta) × 1,2 t/m² su 486 000 m³"
+
+[corpo.volumi_m3]
+calcestruzzo = 3600.000
+calcestruzzo_scuro = 1045.856
+edificio = 28000.000
+vetro = 84000.000
+
 [materiali]
 calcestruzzo = ["grigio chiaro", 10]
 calcestruzzo_scuro = ["grigio chiaro", 7]

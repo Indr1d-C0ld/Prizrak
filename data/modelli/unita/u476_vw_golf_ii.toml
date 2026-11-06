@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [4.0, 1.75, 1.42]
 
+[corpo]
+volume_m3 = 6.003
+massa_kg = 900.0
+solidi = 10
+nota = "VW Golf II a benzina, una via di mezzo"
+fonte_massa = "STIMA [B]: intervallo 725–1245 kg a seconda della versione su https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk2 (letta): 900 per la versione media del parco del 1986"
+
+[corpo.volumi_m3]
+blu = 3.905
+gomma = 0.255
+metallo = 0.006
+vetro = 1.837
+
 [materiali]
 blu = ["grigio-blu", 3]
 gomma = ["grigio scuro", 2]

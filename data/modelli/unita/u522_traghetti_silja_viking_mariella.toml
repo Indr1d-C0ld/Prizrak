@@ -10,6 +10,19 @@ fonti = [
 ]
 dimensioni_m = [165.0, 26.7, 52.82]
 
+[corpo]
+volume_m3 = 157991.515
+massa_kg = 16000000.0
+solidi = 6
+nota = "traghetto generico da 165 m, come il modello; la Mariella vera (175,7 m, 37 799 GT, 3000 DWT) verrebbe circa 19 000 t"
+fonte_massa = "STIMA [B]: le pagine danno GT e DWT, non il dislocamento. Calcolo: 165 x 26,7 x 6,1 m x Cb 0,58 x 1,025 = 16 000 t; pescaggio 6,52 m della Mariella scalato sulla lunghezza, Cb ipotizzato"
+
+[corpo.volumi_m3]
+bianco = 88681.446
+metallo = 0.269
+rosso = 153.583
+scafo_rosso = 69156.216
+
 [materiali]
 bianco = ["crema", 15]
 metallo = ["grigio scuro", 9]

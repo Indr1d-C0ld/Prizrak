@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [43.154, 43.154, 40.2]
 
+[corpo]
+volume_m3 = 47786.081
+massa_kg = 1911443.2
+solidi = 19
+densita_kg_m3 = 40.0
+nota = "A VUOTO: lamiera senz'acqua di tenuta né gas"
+fonte_massa = "STIMA [B]: classe gasometro: gasometro telescopico"
+
+[corpo.volumi_m3]
+acciaio = 137.699
+grigio_scuro_aereo = 47648.382
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 grigio_scuro_aereo = ["grigio-blu", 6]

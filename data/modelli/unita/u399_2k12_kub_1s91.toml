@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [6.5, 3.15, 4.53]
 
+[corpo]
+volume_m3 = 44.909
+massa_kg = 20300.0
+solidi = 9
+nota = "1S91"
+fonte_massa = "dossier 13 §4.2 [A]"
+
+[corpo.volumi_m3]
+antenna = 1.042
+gomma = 8.712
+metallo = 0.074
+oliva = 35.081
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 gomma = ["grigio scuro", 2]

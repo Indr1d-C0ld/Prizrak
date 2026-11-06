@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [9.01, 3.2, 3.6]
 
+[corpo]
+volume_m3 = 58.978
+massa_kg = 17800.0
+solidi = 18
+nota = "MAN 7 t più elemento di ponte ripiegato"
+fonte_massa = "STIMA [B]: LKW 7 t mil gl a vuoto 11 300 kg (https://www.armedconflicts.com/topic/view/38650, letta) più elemento circa 6,5 t, senza scheda"
+
+[corpo.volumi_m3]
+gomma = 1.436
+metallo = 4.041
+verde = 53.366
+vetro = 0.135
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

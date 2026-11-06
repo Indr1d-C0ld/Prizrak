@@ -9,6 +9,19 @@ fonti = [
 ]
 dimensioni_m = [11.56, 3.52, 2.48]
 
+[corpo]
+volume_m3 = 44.287
+massa_kg = 62000.0
+solidi = 6
+nota = "Challenger 1 in ordine di combattimento"
+fonte_massa = "dossier 12 §2.3 [A]"
+
+[corpo.volumi_m3]
+gomma = 11.426
+marrone = 27.535
+metallo = 0.090
+verde = 5.236
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

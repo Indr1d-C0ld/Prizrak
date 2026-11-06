@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [8.01, 2.58, 2.9]
 
+[corpo]
+volume_m3 = 34.271
+massa_kg = 17000.0
+solidi = 19
+nota = "LARS 2 su MAN 7 t; dato [B] nel dossier"
+fonte_massa = "dossier 12 §3.1 [B]"
+
+[corpo.volumi_m3]
+gomma = 1.154
+marrone = 20.206
+metallo = 3.148
+verde = 9.665
+vetro = 0.098
+
 [materiali]
 gomma = ["grigio scuro", 2]
 marrone = ["sabbia", 4]

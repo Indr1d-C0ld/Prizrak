@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [18.0, 13.0, 12.522]
 
+[corpo]
+volume_m3 = 200.821
+massa_kg = 30000.0
+solidi = 19
+nota = "somma dei pezzi disegnati (LOPAR, TTR, MTR, TRR), senza i cinque plinti di cemento"
+fonte_massa = "STIMA [B]: quattro antenne su piedistallo, ognuna 5–10 t, ordine di grandezza; dossier 04 §2.2 senza masse"
+
+[corpo.volumi_m3]
+antenna = 13.417
+calcestruzzo = 185.975
+metallo = 1.429
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 calcestruzzo = ["grigio chiaro", 10]

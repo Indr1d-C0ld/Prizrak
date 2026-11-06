@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [11.0, 3.27, 3.28]
 
+[corpo]
+volume_m3 = 85.782
+massa_kg = 37000.0
+solidi = 8
+nota = "BLG-60 col ponte"
+fonte_massa = "STIMA [B]: scafo T-55 senza torretta circa 27 t più ponte a forbice da circa 6–10 t"
+
+[corpo.volumi_m3]
+gomma = 6.862
+metallo = 14.187
+oliva = 64.732
+
 [materiali]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]

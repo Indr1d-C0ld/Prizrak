@@ -9,6 +9,18 @@ fonti = [
 ]
 dimensioni_m = [4.304, 2.02, 1.689]
 
+[corpo]
+volume_m3 = 2.002
+massa_kg = 400.0
+solidi = 6
+nota = "carro agricolo a due ruote"
+fonte_massa = "STIMA [B]: ordine di grandezza"
+
+[corpo.volumi_m3]
+gomma = 0.434
+legno = 1.460
+metallo = 0.108
+
 [materiali]
 gomma = ["grigio scuro", 2]
 legno = ["sabbia", 4]

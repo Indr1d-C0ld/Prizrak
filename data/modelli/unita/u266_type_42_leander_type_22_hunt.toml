@@ -10,6 +10,18 @@ fonti = [
 ]
 dimensioni_m = [125.0, 14.3, 28.02]
 
+[corpo]
+volume_m3 = 17949.262
+massa_kg = 4350000.0
+solidi = 15
+nota = "tipo principale Type 42 Batch 1-2, a pieno carico; la pagina discorda (infobox 4200 t o 4350; testo 4820); Leander, Type 22 e Hunt non letti"
+fonte_massa = "https://en.wikipedia.org/wiki/Type_42_destroyer [B]"
+
+[corpo.volumi_m3]
+antenna = 4.332
+metallo = 1.557
+scafo_grigio = 17943.373
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 metallo = ["grigio scuro", 9]

@@ -9,6 +9,20 @@ fonti = [
 ]
 dimensioni_m = [6.6, 3.11, 4.103]
 
+[corpo]
+volume_m3 = 36.122
+massa_kg = 37000.0
+solidi = 14
+nota = "Shahine su scafo AMX-30"
+fonte_massa = "STIMA [B]: AMX-30 36 t (dossier 12 §2.3) senza torretta, con torretta Crotale e sei missili: stessa classe; nessuna massa propria letta"
+
+[corpo.volumi_m3]
+antenna = 0.100
+deserto = 27.942
+gomma = 7.845
+metallo = 0.013
+missile = 0.222
+
 [materiali]
 antenna = ["grigio chiaro", 8]
 deserto = ["sabbia", 12]

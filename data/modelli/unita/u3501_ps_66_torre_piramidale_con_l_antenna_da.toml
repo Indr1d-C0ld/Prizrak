@@ -9,6 +9,22 @@ fonti = [
 ]
 dimensioni_m = [18.152, 22.05, 20.0]
 
+[corpo]
+volume_m3 = 337.121
+massa_kg = 67424.2
+solidi = 30
+densita_kg_m3 = 200.0
+nota = "aste d'acciaio ingrossate dal modello"
+fonte_massa = "STIMA [B]: classe aste: traliccio leggero, portale o torre da campo"
+
+[corpo.volumi_m3]
+acciaio = 3.950
+antenna = 28.014
+calcestruzzo = 19.200
+grigio_chiaro = 6.400
+metallo = 10.757
+oliva = 268.800
+
 [materiali]
 acciaio = ["grigio scuro", 9]
 antenna = ["grigio chiaro", 8]
