@@ -196,7 +196,8 @@ Lo scoppio di una bomba ora agisce anche su abitati, oggetti e basi (`VoloProva:
 - **Volume:** il raggio della sfera con lo stesso volume dice quanta parte del corpo la bomba raggiunge. Una casa viene giù tutta, un grattacielo perde un angolo, una diga o un cumulo non si muovono. I colpi si sommano. Tralicci e antenne cadono interi.
 - **Massa:** dice quanto viene giù, e quanto a lungo brucia ciò che crolla.
 - **Conseguenze:** stati lieve, grave, crollato; polvere e fuochi per i dodici più pesanti di ogni colpo; quel che è crollato non si urta più, ma il Relyef lo vede ancora; il conto di civili e siti protetti nel registro; gli edifici restano rotti fra le sortite (`StatoTeatro::corpi`, sul nastro), perché in guerra non li ricostruisce nessuno.
-- **Non ancora:** la bomba attraversa i tetti e scoppia al suolo, e laser e torretta attraversano gli edifici: sono della guida, e il blocco sul carico resta. Niente schegge, incendi che si propagano, crolli progressivi, macerie che bloccano le strade, crateri. Danni civili e siti protetti non cambiano il voto: aspettano una scelta sulle regole d'ingaggio. Le colonne e i siti della difesa hanno ancora le loro tabelle di prima.
+- **Voto** (`Missione::penalita_civili`, correzione 0.38.1, scelta dell'utente): i danni civili e ai siti protetti di questo volo tolgono da 1 a 3 punti, senza scendere sotto 1, e il comandante lo scrive nel debriefing. Soglie: PROPOSTA DI GIOCO, manuale §12.5.
+- **Non ancora:** la bomba attraversa i tetti e scoppia al suolo, e laser e torretta attraversano gli edifici: sono della guida, e il blocco sul carico resta. Niente schegge, incendi che si propagano, crolli progressivi, macerie che bloccano le strade, crateri. Le colonne e i siti della difesa hanno ancora le loro tabelle di prima.
 
 ### Il mondo di tutto il teatro (nodo 37, 0.37.0)
 

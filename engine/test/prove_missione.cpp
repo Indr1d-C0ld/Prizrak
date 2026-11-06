@@ -1399,6 +1399,45 @@ TEST_CASE("danni al mondo: lo scoppio resta nel volo, passa alla sortita dopo, e
     }
 }
 
+TEST_CASE("voto: i danni civili e ai siti protetti lo abbassano, senza scendere sotto 1") {
+    CHECK(Missione::penalita_civili(0, 0) == 0);
+    CHECK(Missione::penalita_civili(4, 0) == 0);
+    CHECK(Missione::penalita_civili(5, 0) == 1);
+    CHECK(Missione::penalita_civili(25, 0) == 2);
+    CHECK(Missione::penalita_civili(0, 1) == 1);
+    CHECK(Missione::penalita_civili(0, 3) == 2);
+    CHECK(Missione::penalita_civili(25, 3) == 3);
+
+    // in una missione vera: sei case colpite mentre si interrompe. Il voto dell'interruzione è 2
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    ComandiBanco c;
+    c.conferma = true;
+    m.passo(c, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    const auto mondo = Popolamento::carica(DATI, m.volo().terreno());
+    double x = 0.0, y = 0.0;
+    m.volo().terreno().metri(50.555, 9.68, x, y);
+    std::vector<Popolamento::CorpoVicino> vicini;
+    mondo->corpi_vicini(x, y, 8000.0, vicini);
+    int case_colpite = 0;
+    for (const auto& q : vicini)
+        if (case_colpite < 6 && q.modello->nome.find("Casa unifamiliare") != std::string::npos) {
+            m.volo().colpo_mondo(q.x, q.y, q.z, 159.0);
+            ++case_colpite;
+        }
+    REQUIRE(case_colpite == 6);
+    c = {};
+    m.passo(c, 1.0 / 60.0);
+    CHECK(m.missione().civili_colpiti() >= 5);
+    c.fine_missione = true;
+    m.passo(c, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    CHECK(m.missione().voto() == 1);
+    bool scritto = false;
+    for (const auto& o : m.missione().osservazioni()) scritto = scritto || o.find("Danni civili") != std::string::npos;
+    CHECK(scritto);
+}
+
 TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {
     const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
     const auto a = Popolamento::carica(DATI, t), b = Popolamento::carica(DATI, t);

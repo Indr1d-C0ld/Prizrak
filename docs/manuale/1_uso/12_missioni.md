@@ -214,7 +214,7 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 | Bunker, hangar rinforzato | il colpo vicino non basta |
 | Diga, cumulo di potassa, pista | non cambia niente |
 
-Una bomba vicina a un paese può fare più danno di quanto volevi. Il registro dice quanti corpi sono crollati, quanti sono civili e quanti sono siti protetti come chiese, ospedali e scuole; il voto per ora non ne tiene conto. Quel che è rotto resta rotto per tutta la guerra.
+Una bomba vicina a un paese può fare più danno di quanto volevi. Il registro dice quanti corpi sono crollati, quanti sono civili e quanti sono siti protetti come chiese, ospedali, scuole, castelli e monumenti. Il voto ne tiene conto (§12.5). Quel che è rotto resta rotto per tutta la guerra.
 
 Le strutture del catalogo sulla carta, i siti della difesa e le colonne seguono ancora le regole di §12.1.2. Il Relyef vede ancora un traliccio caduto: la prudenza non costa niente.
 
@@ -352,6 +352,18 @@ Sul tavolo, come la tavola 11:
 | 3 sufficiente | parziale, rientrati |
 | 2 insufficiente | parziale senza rientro, o rientrati senza colpire, o interrotta |
 | 1 pessimo | aereo perso |
+
+**I danni civili abbassano il voto** (*nodo 38, PROPOSTA DI GIOCO*). Contano gli edifici civili gravi o crollati in questo volo. Il voto non scende sotto 1, e il comandante lo scrive sul foglio.
+
+| Danno | Punti tolti |
+|---|---|
+| da 5 a 24 edifici civili | 1 |
+| 25 o più edifici civili | 2 |
+| da 1 a 2 siti protetti | 1 in più |
+| 3 o più siti protetti | 2 in più |
+| al massimo, in tutto | 3 |
+
+Un sito protetto danneggiato conta anche se non lo hai visto: i contrassegni sui tetti non si leggono da lontano. Una bomba caduta vicino a un sito, senza danni, non costa niente.
 
 ## 12.6 Che cosa non c'è ancora
 

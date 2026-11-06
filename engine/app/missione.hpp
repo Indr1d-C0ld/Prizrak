@@ -83,6 +83,9 @@ public:
     bool finita() const { return fine_ != FineMissione::in_corso; }
     EsitoMissione esito() const;
     int voto() const;                        // 5 ottimo … 1 pessimo
+    static int penalita_civili(int civili, int protetti);   // i punti tolti al voto per i danni al mondo, in questo volo
+    int civili_colpiti() const { return civili_colpiti_; }
+    int siti_protetti_colpiti() const { return siti_protetti_colpiti_; }
     const char* giudizio() const;            // la parola del voto
     std::vector<std::string> osservazioni() const;   // le note del comandante, al più due
     int primari_distrutti() const { return primari_distrutti_; }
@@ -106,6 +109,7 @@ private:
     std::uint64_t passi_ = 0;
     FineMissione fine_ = FineMissione::in_corso, fine_pendente_ = FineMissione::in_corso;
     int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;
+    int civili_colpiti_ = 0, siti_protetti_colpiti_ = 0;
     bool b_passato_ = false;
     bool relyef_identificato_ = false;
     double relyef_sentito_s_ = 0.0;

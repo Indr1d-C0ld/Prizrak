@@ -254,6 +254,8 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
     }
     danni_ = v.danni();
+    civili_colpiti_ = v.conteggio_mondo().civili;
+    siti_protetti_colpiti_ = v.conteggio_mondo().protetti;
 
     // fine: abbattuto o a terra (dopo 4 s, per vedere), rientro all'ultimo punto, interruzione a comando
     if (fine_pendente_ == FineMissione::in_corso) {
@@ -291,15 +293,24 @@ EsitoMissione Missione::esito() const {
     return primari_distrutti_ > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
 }
 
+int Missione::penalita_civili(int civili, int protetti) {
+    // Le regole d'ingaggio del comando (visione §10.5, dossier 15 §17.12): PROPOSTA DI GIOCO. Un corpo colpito è grave o crollato. Le soglie tengono conto che una bomba
+    // vicino a un paese ne prende da una a cinque: l'errore si paga, l'errore ripetuto di più, e un sito protetto a parte. Al più tre punti
+    int p = civili >= 25 ? 2 : civili >= 5 ? 1 : 0;
+    p += protetti >= 3 ? 2 : protetti >= 1 ? 1 : 0;
+    return std::min(p, 3);
+}
+
 int Missione::voto() const {
     // la scala sovietica dei voti: 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO)
+    int v = 0;
     switch (esito()) {
-        case EsitoMissione::riuscita: return danni_ == 0 ? 5 : 4;
-        case EsitoMissione::parziale: return fine_ == FineMissione::rientro ? 3 : 2;
-        case EsitoMissione::fallita: return fine_ == FineMissione::rientro || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1;
-        case EsitoMissione::in_corso: break;
+        case EsitoMissione::riuscita: v = danni_ == 0 ? 5 : 4; break;
+        case EsitoMissione::parziale: v = fine_ == FineMissione::rientro ? 3 : 2; break;
+        case EsitoMissione::fallita: v = fine_ == FineMissione::rientro || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1; break;
+        case EsitoMissione::in_corso: return 0;
     }
-    return 0;
+    return std::max(v - penalita_civili(civili_colpiti_, siti_protetti_colpiti_), 1);
 }
 
 const char* Missione::giudizio() const {
@@ -312,6 +323,11 @@ std::vector<std::string> Missione::osservazioni() const {
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
     if (fine_ == FineMissione::schianto) o.push_back("Aereo perso contro il terreno.");
     if (fine_ == FineMissione::fuori_zona) o.push_back("Uscito dalla zona delle operazioni.");
+    if (const int p = penalita_civili(civili_colpiti_, siti_protetti_colpiti_); p > 0) {
+        std::string riga = "Danni civili: " + std::to_string(civili_colpiti_) + (civili_colpiti_ == 1 ? " edificio" : " edifici");
+        if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");
+        o.push_back(riga + ". Voto -" + std::to_string(p) + ".");
+    }
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)

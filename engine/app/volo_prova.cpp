@@ -1201,9 +1201,9 @@ bool corpo_militare(const std::string& file) {
     const int id = std::atoi(file.c_str() + 7);
     return (id >= 276 && id <= 310) || (id >= 432 && id <= 438) || (id >= 2000 && id < 3000);
 }
-// I siti protetti (dossier 15 §17.12): colpirli pesa più di ogni altra cosa
+// I siti protetti (dossier 15 §17.12): sanità, culto, scuole, beni culturali. Dighe e centrali nucleari non si rompono con una bomba, o hanno le loro regole
 bool corpo_protetto(const std::string& nome) {
-    for (const char* n : {"Chiesa", "Duomo", "Ospedale", "Scuola", "Asilo", "Convento", "San "})
+    for (const char* n : {"Chiesa", "Duomo", "Ospedale", "Scuola", "Asilo", "Convento", "San ", "Moschea", "Castello", "Rovina di castello", "Monumento"})
         if (nome.find(n) != std::string::npos) return true;
     return false;
 }
