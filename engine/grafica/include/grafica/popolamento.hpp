@@ -47,7 +47,7 @@ public:
         float alto = 0, largo = 0;
     };
     void veicoli_vicini(double x, double y, double raggio, const Traffico& tr, std::vector<Veicolo>& fuori);
-    const Modello* modello_di(const std::string& file) const;
+    const Modello* modello_di(const std::string& parte) const;   // il primo che ha quelle parole nel nome del file
 
     // I corpi attorno a un punto, con un numero che li distingue e resta uguale da un volo all'altro
     struct CorpoVicino {

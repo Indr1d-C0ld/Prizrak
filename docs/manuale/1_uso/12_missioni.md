@@ -225,7 +225,7 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 
-Una bomba colpisce anche chi passa di lì: resta il relitto, e conta fra i civili se è civile. I soccorsi non arrivano ancora.
+Una bomba colpisce anche chi passa di lì: resta il relitto, e conta fra i civili se è civile.
 
 **Il mondo si rompe** (*nodo 38, versione 0.38.0*). Ogni corpo ha massa e volume propri, e ogni bomba agisce su tutto ciò che ha attorno:
 
@@ -237,6 +237,14 @@ Una bomba colpisce anche chi passa di lì: resta il relitto, e conta fra i civil
 | Grattacielo | perde un angolo: per buttarlo giù servono molte bombe |
 | Bunker, hangar rinforzato | il colpo vicino non basta |
 | Diga, cumulo di potassa, pista | non cambia niente |
+
+**Che cosa resta di uno scoppio** (*nodo 42, versione 0.42.0*):
+- **Cratere:** 4–5 m per una KAB-500L, secondo il terreno, con la terra smossa e la bruciatura attorno. Resta per tutta la guerra. È disegnato: il rilievo non si deforma.
+- **Edifici:** quattro aspetti. Vetri e tegole: più scuro. Grave: un guscio annerito. Crollato: un cumulo di macerie.
+- **Schegge:** arrivano più lontano del soffio. Camion, aerei fermi, cabine e tralicci possono andare fuori uso a un centinaio di metri e oltre. Un muro non le ferma ancora.
+- **Fuoco:** ciò che è di legno o in muratura può prendere fuoco, e il fuoco passa ai vicini, più facilmente sottovento; con la pioggia meno. Legno e lamiera, finito di bruciare, vengono giù. Nel bosco, se non piove, restano chiazze che bruciano. Il fumo va col vento.
+- **Scoppi secondari:** depositi di munizioni e di carburante continuano a scoppiare, a intervalli irregolari, e colpiscono i vicini. Un corazzato cuoce le sue munizioni per un po': lampi nel fumo.
+- **Soccorsi:** dopo qualche minuto, dove sono stati colpiti civili, arrivano autopompa e ambulanza. Colpirli conta come colpire un sito protetto.
 
 Una bomba vicina a un paese può fare più danno di quanto volevi. Il registro dice quanti corpi sono crollati, quanti sono civili e quanti sono siti protetti come chiese, ospedali, scuole, castelli e monumenti. Il voto ne tiene conto (§12.5). Quel che è rotto resta rotto per tutta la guerra.
 

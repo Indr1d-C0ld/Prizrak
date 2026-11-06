@@ -1620,6 +1620,80 @@ TEST_CASE("traffico: una legge del tempo, sempre uguale, che segue l'ora e la gu
     CHECK(c.empty());
 }
 
+TEST_CASE("danno avanzato: cratere e schegge secondo il dossier 16") {
+    // §6.1: la KAB-500L al contatto, 4,7 m; la FAB-1500, 7 m
+    CHECK(DanniCorpi::diametro_cratere(160.0, 1.0) == doctest::Approx(4.7).epsilon(0.03));
+    CHECK(DanniCorpi::diametro_cratere(541.0, 1.0) == doctest::Approx(7.0).epsilon(0.03));
+    // §2.7: a 100 m un camion di 10 m² prende in media 1–2 schegge; una su quattro lo ferma
+    const double p = DanniCorpi::p_schegge(159.0, 100.0, 10.0);
+    CHECK(p > 0.1);
+    CHECK(p < 0.5);
+    CHECK(DanniCorpi::p_schegge(159.0, 20.0, 10.0) > 0.9);
+    CHECK(DanniCorpi::p_schegge(159.0, 500.0, 10.0) == 0.0);
+}
+
+TEST_CASE("danno avanzato: il cratere resta, le macerie si vedono, il fuoco passa, e tutto si rivede uguale") {
+    const auto prova = [&](bool seconda) {
+        VoloProva v(DATI);
+        const auto mondo = Popolamento::carica(DATI, v.terreno());
+        double x = 0.0, y = 0.0;
+        v.terreno().metri(50.555, 9.68, x, y);
+        std::vector<Popolamento::CorpoVicino> vicini;
+        mondo->corpi_vicini(x, y, 8000.0, vicini);
+        int colpite = 0;
+        for (const auto& c : vicini)
+            if (colpite < 12 && c.modello->nome.find("Casa unifamiliare") != std::string::npos) {
+                v.colpo_mondo(c.x, c.y, c.z, 159.0);
+                ++colpite;
+            }
+        CHECK(colpite == 12);
+        CHECK(v.crateri_mondo() == 12);
+        CHECK(v.macerie_mondo() >= 12);
+        CHECK(v.incendi_vivi() >= 12);
+        ComandiBanco cb;
+        for (int i = 0; i < 900; ++i) v.passo(cb, 1.0 / 60.0);
+        (void)seconda;
+        return std::pair{v.danni_mondo(), v.incendi_vivi()};
+    };
+    const auto a = prova(false), b = prova(true);
+    CHECK(a.first == b.first);
+    CHECK(a.second == b.second);
+    // i crateri passano alla sortita dopo
+    StatoTeatro s;
+    s.crateri.push_back({1000.0f, 2000.0f, 4.7f});
+    const StatoTeatro t = StatoTeatro::da_testo(s.in_testo());
+    REQUIRE(t.crateri.size() == 1);
+    CHECK(t.crateri[0][2] == doctest::Approx(4.7f));
+    VoloProva z(DATI);
+    z.imposta_stato(t);
+    CHECK(z.crateri_mondo() == 1);
+}
+
+TEST_CASE("danno avanzato: un deposito di munizioni continua a scoppiare, e arrivano i soccorsi per i civili") {
+    const DanniCorpi d = DanniCorpi::carica(DATI + "/danni/corpi.toml");
+    REQUIRE(d.cottura("Igloo munizioni") != nullptr);
+    CHECK(d.cottura("Igloo munizioni")->scoppi >= 4);
+    CHECK(d.cottura("Casa unifamiliare") == nullptr);
+    ScenaMissione m(DATI, DATI + "/missioni/cintura_nord.toml");
+    ComandiBanco c;
+    c.conferma = true;
+    m.passo(c, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    VoloProva& v = m.volo();
+    const auto mondo = Popolamento::carica(DATI, v.terreno());
+    double x = 0.0, y = 0.0;
+    v.terreno().metri(50.555, 9.68, x, y);
+    std::vector<Popolamento::CorpoVicino> vicini;
+    mondo->corpi_vicini(x, y, 8000.0, vicini);
+    const auto casa = std::find_if(vicini.begin(), vicini.end(), [](const auto& q) { return q.modello->nome.find("Casa unifamiliare") != std::string::npos; });
+    REQUIRE(casa != vicini.end());
+    v.colpo_mondo(casa->x, casa->y, casa->z, 159.0);
+    CHECK(v.soccorsi_chiamati() == 1);
+    c = {};
+    for (int i = 0; i < 60 * 310 && v.soccorsi_arrivati() == 0; ++i) v.passo(c, 1.0 / 60.0);
+    CHECK(v.soccorsi_arrivati() >= 1);
+}
+
 TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {
     const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
     const auto a = Popolamento::carica(DATI, t), b = Popolamento::carica(DATI, t);

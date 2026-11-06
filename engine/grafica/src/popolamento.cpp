@@ -537,9 +537,9 @@ void Popolamento::veicoli_vicini(double x, double y, double raggio, const Traffi
         }
 }
 
-const Modello* Popolamento::modello_di(const std::string& file) const {
+const Modello* Popolamento::modello_di(const std::string& parte) const {
     for (const ModelloMondo& m : modelli_)
-        if (m.nome == file) return m.pieno.get();
+        if (m.nome.find(parte) != std::string::npos) return m.pieno.get();
     return nullptr;
 }
 
@@ -657,6 +657,7 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
             i.relitto = true;
             i.resta = stato >= 3 ? 0.12f : 0.6f;
         }
+        if (stato == 1) i.luce = 0.8f;   // vetri e tegole: più scuro, e nient'altro
         if (scelto == m.pieno.get() && !m.pieno->parti.empty()) i.angoli.assign(m.pieno->parti.size(), 0.0);
         s.modelli.push_back(i);
         if (dist < OMBRA_M && s.vicini.size() < MAX_OMBRE && px >= px_min_ombra) {

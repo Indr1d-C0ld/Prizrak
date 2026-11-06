@@ -187,6 +187,18 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Il danno avanzato (nodo 42, 0.42.0)
+
+`app/volo_danni.cpp` e `colpo_mondo`, dati in `data/danni/corpi.toml`; dossier 16.
+
+- **Crateri** (`diametro_cratere`, §6.1): dal terreno; segni sul suolo a retino (`ResaTerreno::disegna_segni`, §8.5), che restano (`StatoTeatro::crateri`). Fino a 400. La forma è tutta disegnata: il rilievo non cambia.
+- **Aspetti:** lieve, grave, crollato (`Istanza::luce`, `resta`); cumuli generati per grandezza dal volume del corpo.
+- **Schegge** (`p_schegge`, §2.7): densità per la distanza, sulla sagoma esposta. Una su quattro ferma: STIMA. Niente schermo degli altri corpi.
+- **Fuoco** (§5.9): ogni dieci secondi passa ai vicini entro 30 m, secondo vento e pioggia, fino a 64 fuochi. Chi ha densità bassa alla fine crolla. STIMA.
+- **Scoppi secondari** (`[[cottura]]`, §5.9): per parole nel nome; i grossi rifanno `colpo_mondo`, quindi a catena. I corazzati delle colonne cuociono. STIMA.
+- **Soccorsi** (dossier 14 §2.6): autopompa e ambulanza dopo 3–5 minuti; sono siti protetti.
+- **Non ancora:** rilievo deformato, crolli progressivi con la loro sequenza, macerie che bloccano le strade, boschi che bruciano come fronte, l'interno degli HAS. Siti della difesa e mezzi delle colonne seguono ancora le tabelle `data/danni`: qui hanno solo gli effetti. La bomba passa ancora dai tetti: dipende dal blocco su carico e sgancio.
+
 ### Traffico e mezzi (nodo 41, 0.41.0)
 
 - **Traffico** (`Popolamento::veicoli_del_pezzo`, `data/mondo/traffico.toml`): una legge del tempo lungo ogni linea, senza stato: ogni mezzo è una posizione `k · passo ± v · t` sul suo verso. Si calcola solo per i pezzi vicini; sempre uguale, e non entra nell'impronta finché non viene colpito.

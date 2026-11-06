@@ -34,11 +34,40 @@ DanniCorpi DanniCorpi::carica(const std::string& percorso) {
             k.lieve = (*s)["lieve"].value_or(1e5);
             k.grave = (*s)["grave"].value_or(1e5);
             k.crollo = (*s)["crollo"].value_or(1e5);
+            k.schegge = (*s)["schegge"].value_or(false);
+            k.brucia = (*s)["brucia"].value_or(false);
             if (const auto* a = (*s)["nomi"].as_array())
                 for (const auto& v : *a) k.nomi.push_back(v.value_or(std::string{}));
             d.classi_.push_back(std::move(k));
         }
+    if (const auto* lista = t["cottura"].as_array())
+        for (const auto& n : *lista) {
+            const auto* s = n.as_table();
+            if (!s) continue;
+            CotturaCorpo c;
+            c.kg = (*s)["kg"].value_or(0.0);
+            c.scoppi = (*s)["scoppi"].value_or(0);
+            c.ritmo_s = (*s)["ritmo_s"].value_or(10.0);
+            if (const auto* a = (*s)["nomi"].as_array())
+                for (const auto& v : *a) c.nomi.push_back(v.value_or(std::string{}));
+            d.cotture_.push_back(std::move(c));
+        }
     return d;
+}
+
+const CotturaCorpo* DanniCorpi::cottura(const std::string& nome) const {
+    for (const CotturaCorpo& c : cotture_)
+        if (std::any_of(c.nomi.begin(), c.nomi.end(), [&](const std::string& n) { return nome.find(n) != std::string::npos; })) return &c;
+    return nullptr;
+}
+
+double DanniCorpi::p_schegge(double W, double d, double sagoma) {
+    // Le schegge da almeno 10 g: 6500 per la KAB-500L, in proporzione alla carica (dossier 16 §2.7), il 65% nella fascia laterale di ±15°. Densità n(R) = N / (4π R² f), f = 0,26.
+    // Oltre 200 m una da 10 g non basta più. Una su quattro di quelle che arrivano mette fuori uso: STIMA [B]
+    if (d > 400.0) return 0.0;
+    const double n = 6500.0 * W / 159.0 * 0.65, r = std::max(d, 3.0);
+    const double densita = n / (4.0 * 3.141592653589793 * r * r * 0.26) * (d > 200.0 ? 0.1 : 1.0);
+    return 1.0 - std::exp(-densita * sagoma * 0.25);
 }
 
 const ClasseCorpo* DanniCorpi::classe(const CorpoFisico& c) const {

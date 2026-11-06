@@ -110,6 +110,10 @@ std::string StatoTeatro::in_testo() const {
         o << "P|" << static_cast<int>(p.genere) << '|' << p.chiave << '|' << p.posto << '|' << p.ruolo << '|' << b << '\n';
     }
     for (const auto& [id, stato] : corpi) o << "M|" << id << '|' << stato << '\n';
+    for (const auto& q : crateri) {
+        std::snprintf(b, sizeof b, "K|%.1f|%.1f|%.2f\n", static_cast<double>(q[0]), static_cast<double>(q[1]), static_cast<double>(q[2]));
+        o << b;
+    }
     for (const auto& [nome, ore] : ritardi_h) {
         std::snprintf(b, sizeof b, "%.6f", ore);
         o << "R|" << nome << '|' << b << '\n';
@@ -131,6 +135,7 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
         if (c[0] == "S" && c.size() == 6) s.spostati.push_back({c[1], std::atof(c[2].c_str()), std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
         if (c[0] == "A" && c.size() == 6) s.flotta.push_back({std::atoi(c[1].c_str()), c[2] == "1", std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
         if (c[0] == "R" && c.size() == 3) s.ritardi_h[c[1]] = std::atof(c[2].c_str());
+        if (c[0] == "K" && c.size() == 4) s.crateri.push_back({static_cast<float>(std::atof(c[1].c_str())), static_cast<float>(std::atof(c[2].c_str())), static_cast<float>(std::atof(c[3].c_str()))});
         if (c[0] == "M" && c.size() == 3) s.corpi[std::strtoull(c[1].c_str(), nullptr, 10)] = std::atoi(c[2].c_str());
         if (c[0] == "P" && c.size() == 9) {
             Perdita p;

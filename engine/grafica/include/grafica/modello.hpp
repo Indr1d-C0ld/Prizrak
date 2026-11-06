@@ -49,6 +49,7 @@ struct Istanza {
     std::vector<double> angoli;   // gradi, uno per parte (le parti a giri continui li calcolano dal tempo)
     bool relitto = false;         // distrutto: schiacciato, inclinato, annerito, antenne ferme
     float resta = 0.45f;          // del relitto: quanto ne resta in altezza
+    float luce = 1.0f;            // meno di 1: annerito dal fumo, senza essere un relitto
     double temperatura = 10.0, caldo = 0.0;   // per il canale termico: °C della scocca e kelvin in più del motore, dietro
 };
 

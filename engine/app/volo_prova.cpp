@@ -987,6 +987,7 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
     if (difesa_)
         for (const auto& e : difesa_->elementi())
             if (e.distrutto) metti(G::elemento, e.nome, e.posto, e.ruolo, e.ruolo);
+    s.crateri = crateri_;
     const auto& proprieta = luoghi_->proprieta();
     const auto& catalogo = luoghi_->tutti();
     for (std::size_t k = 0; k < luoghi_vivi_.size(); ++k)
@@ -1159,6 +1160,7 @@ std::vector<std::string> VoloProva::dal_comando() const {
 
 void VoloProva::prepara_strutture() {
     // il mondo: nuovo a ogni partenza, salvo quel che è rotto da prima
+    azzera_danni();
     danni_mondo_.clear();
     morti_traffico_.clear();
     relitti_traffico_.clear();
@@ -1269,8 +1271,13 @@ Popolamento::Traffico VoloProva::traffico_ora() const {
 
 void VoloProva::segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stato) {
     auto& v = danni_mondo_[blocco][indice];
+    const bool nuovo_crollo = stato >= 3 && v < 3;
     v = static_cast<std::uint8_t>(std::max<int>(v, stato));
     if (stato < 3 || !mondo_) return;
+    if (nuovo_crollo) {
+        Popolamento::CorpoVicino c;
+        if (mondo_->corpo(blocco, indice, c)) aggiungi_macerie(c);
+    }
     // Quel che è crollato non si urta più. Il Relyef lo vede ancora: il radar non sa che è caduto finché non lo sorvola, ed è il lato prudente
     Popolamento::CorpoVicino c;
     if (mondo_->corpo(blocco, indice, c) && c.alto >= 25.0f)
@@ -1280,6 +1287,20 @@ void VoloProva::segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stat
 void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
     if (!mondo_ || danni_corpi_.vuoto() || W_kg <= 0.0) return;
     ++colpi_mondo_;
+    {
+        // Il cratere, dal terreno sotto (dossier 16 §6.1). In acqua niente: una colonna d'acqua
+        const int co = static_cast<int>((x - terreno_.x(0)) / terreno_.lato() + 0.5), ro = static_cast<int>((terreno_.y(0) - y) / terreno_.lato() + 0.5);
+        const Suolo su = co >= 0 && ro >= 0 && co < terreno_.colonne() && ro < terreno_.righe() ? terreno_.suolo_cella(co, ro) : Suolo::campi;
+        if (su != Suolo::acqua) {
+            const double fterr = su == Suolo::roccia ? 0.5 : meteo_ora_.pioggia_mm_h > 0.0 ? 1.2 : 1.0;
+            aggiungi_cratere(x, y, terreno_.quota(x, y), DanniCorpi::diametro_cratere(W_kg, fterr));
+            // nel bosco, se non piove, restano chiazze che bruciano (dossier 16 §5.9)
+            if ((su == Suolo::latifoglie || su == Suolo::conifere) && meteo_ora_.pioggia_mm_h <= 0.0 && uniforme_danni(static_cast<std::uint64_t>(colpi_mondo_), 91u) < (su == Suolo::conifere ? 0.5 : 0.25))
+                accendi_fuoco(x, y, terreno_.quota(x, y), 120.0 + 300.0 * uniforme_danni(static_cast<std::uint64_t>(colpi_mondo_), 92u));
+        } else {
+            effetti_.esplosione(x, y, z, 10.0, false);
+        }
+    }
     // A 40 m per ogni radice cubica di kg di TNT si è sotto i 3 kPa, e nessuna classe si muove (dossier 16 §2.4)
     const double raggio = std::min(40.0 * std::cbrt(W_kg), 1500.0);
     mondo_->corpi_vicini(x, y, raggio, vicini_mondo_);
@@ -1299,7 +1320,10 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
         h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
         h = (h ^ (h >> 27)) * 0x94D049BB133111EBull;
         const double u = static_cast<double>((h ^ (h >> 31)) >> 11) * 0x1.0p-53;
-        const EsitoCorpo e = DanniCorpi::esito(*k, f, W_kg, std::sqrt((c.x - x) * (c.x - x) + (c.y - y) * (c.y - y) + (c.z - z) * (c.z - z)), 0.8 + 0.4 * u);
+        const double dist_c = std::sqrt((c.x - x) * (c.x - x) + (c.y - y) * (c.y - y) + (c.z - z) * (c.z - z));
+        EsitoCorpo e = DanniCorpi::esito(*k, f, W_kg, dist_c, 0.8 + 0.4 * u);
+        // le schegge arrivano più lontano del soffio, e bastano a chi è leggero
+        if (k->schegge && e.stato != StatoCorpo::crollato && e.stato != StatoCorpo::grave && uniforme_danni(id, static_cast<std::uint64_t>(colpi_mondo_) + 7u) < DanniCorpi::p_schegge(W_kg, dist_c, 2.0 * c.largo * c.alto)) e.stato = StatoCorpo::grave;
         if (e.stato == StatoCorpo::integro) continue;
         const int prima = [&] {
             const auto ib = danni_mondo_.find(c.blocco);
@@ -1326,6 +1350,10 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
         } else {
             ++gravi;
         }
+        // chi prende fuoco, e chi ha dentro qualcosa che scoppia
+        if (k->brucia && (stato == 3 || uniforme_danni(id, 31u) < 0.3)) accendi_corpo(c, 180.0 + 240.0 * uniforme_danni(id, 32u));
+        if (const CotturaCorpo* cott = danni_corpi_.cottura(c.modello->nome); cott && cott->scoppi > 0 && secondari_.size() < 40)
+            secondari_.push_back({static_cast<double>(passi_) / 60.0 + 2.0 + 8.0 * uniforme_danni(id, 33u), c.x, c.y, c.z, cott->kg, cott->ritmo_s, cott->scoppi});
         if (prima < 2) {
             const bool civile = !corpo_militare(*c.file), protetto = corpo_protetto(c.modello->nome);
             civili += civile;
@@ -1359,6 +1387,21 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
         const auto& c = *caduti[i].c;
         effetti_.esplosione(c.x, c.y, c.z, std::clamp(std::cbrt(caduti[i].massa / 1000.0) * 1.2, 3.0, 14.0), false);
         accendi_fuoco(c.x, c.y, c.z, riparazioni_.relitto_s * std::clamp(std::cbrt(caduti[i].massa / 100000.0), 0.3, 3.0));
+    }
+    // I soccorsi: dopo qualche minuto arrivano ambulanza e pompieri, dal dossier 14 §2.6. Sono protetti anche loro
+    if (civili > 0 && soccorsi_chiamati_.size() < 8) {
+        bool gia = false;
+        for (const Soccorso& q : soccorsi_chiamati_) gia = gia || std::hypot(q.x - x, q.y - y) < 800.0;
+        if (!gia) soccorsi_chiamati_.push_back({x + 25.0, y + 15.0, z, static_cast<double>(passi_) / 60.0 + 180.0 + 120.0 * uniforme_danni(static_cast<std::uint64_t>(colpi_mondo_), 41u), false});
+    }
+    // e se sono già lì, li prende anche loro
+    for (std::size_t q = soccorsi_vivi_.size(); q-- > 0;) {
+        const Istanza& so = soccorsi_vivi_[q];
+        const double d = std::hypot(so.x - x, so.y - y);
+        if (d < 40.0 && !so.relitto) {
+            soccorsi_vivi_[q].relitto = true;
+            ++protetti;
+        }
     }
     if (crollati + gravi > 0) {
         std::string riga = "NEL MONDO: " + std::to_string(crollati) + " CROLLATI, " + std::to_string(gravi) + " GRAVI";
@@ -1650,10 +1693,15 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
                     const auto& m = colonne_->mezzi()[static_cast<std::size_t>(e.mezzo)];
                     const auto& col = colonne_->colonne()[static_cast<std::size_t>(m.colonna)];
                     annota(std::string(e.distrutto ? "FUORI USO: " : "DANNEGGIATO: ") + m.nome + (col.fazione == "patto" ? " · FUOCO AMICO" : ""));
+                    const Istanza& i = colonne_->istanze()[static_cast<std::size_t>(e.mezzo)];
                     if (e.distrutto) {
-                        const Istanza& i = colonne_->istanze()[static_cast<std::size_t>(e.mezzo)];
                         effetti_.esplosione(i.x, i.y, i.z, 6.0, false);
                         accendi_fuoco(i.x, i.y, i.z, riparazioni_.relitto_s);
+                        // Un corazzato che brucia cuoce le sue munizioni: lampi isolati nel fumo (dossier 16 §3.2 e §5.9). Un camion no
+                        if (m.dimensione_m >= 6.0 && m.ruolo != "camion" && secondari_.size() < 40)
+                            secondari_.push_back({static_cast<double>(passi_) / 60.0 + 4.0 + 20.0 * uniforme_danni(static_cast<std::uint64_t>(e.mezzo), 51u), i.x, i.y, i.z, 3.0, 12.0, 3});
+                    } else {
+                        accendi_fuoco(i.x, i.y, i.z, 45.0);   // danneggiato: fuma per un po'
                     }
                 }
         }
@@ -1855,6 +1903,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.circuito) comando_circuito();
     passo_tempo(dt);
     passo_radar_meteo(dt);
+    passo_danni(dt);
     aggiorna_rotta_sau();
     aggiorna_suolo(c, dt);
     if (aereo_.turbolenza().attiva()) aereo_.altezza_suolo(aereo_.stato().z - terreno_.quota(aereo_.stato().x, aereo_.stato().y));
@@ -2089,6 +2138,7 @@ void VoloProva::mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, d
     const Popolamento::Traffico tr = traffico_ora();
     mondo_->raccogli(cam, visibilita, temperatura, &danni_mondo_, &tr, scena_mondo_);
     resa_->disegna_strade(t, cam, scena_mondo_.strade, temperatura);
+    if (!segni_suolo_.empty()) resa_->disegna_segni(t, cam, segni_suolo_, temperatura + 8.0);
 }
 
 void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
@@ -2096,6 +2146,8 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     resa_->disegna_istanze(t, cam, scena_mondo_.modelli, static_cast<double>(passi_) / 60.0);
     resa_->disegna_puntini(t, cam, scena_mondo_.puntini, temperatura);
     if (!relitti_traffico_.empty()) resa_->disegna_istanze(t, cam, relitti_traffico_, 0.0);
+    if (!macerie_.empty()) resa_->disegna_istanze(t, cam, macerie_, 0.0);
+    if (!soccorsi_vivi_.empty()) resa_->disegna_istanze(t, cam, soccorsi_vivi_, 0.0);
     if (!scena_mondo_.luci.empty()) resa_->disegna_luci(t, cam, scena_mondo_.luci);
 }
 

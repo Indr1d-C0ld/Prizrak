@@ -79,6 +79,9 @@ void VoloProva::passo_tempo(double dt) {
         const double suolo = s.z - terreno_.quota(s.x, s.y);
         const auto v = meteo_ora_.vento_a(suolo);
         aereo_.vento(v[0], v[1]);
+        // il fumo va col vento del posto, non con quello dell'aereo: il vento a una cinquantina di metri
+        const auto basso = meteo_ora_.vento_a(50.0);
+        effetti_.vento_x = basso[0], effetti_.vento_y = basso[1];
 
         // La scia: il criterio di Schmidt-Appleman, una volta al secondo. Il rendimento è quello del dossier 07 §4.2. L'umidità in quota è del regime
         const int giorno = cielo_giorno_ >= 0 ? cielo_giorno_ : 196;

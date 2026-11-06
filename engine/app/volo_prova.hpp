@@ -97,6 +97,13 @@ public:
     double fattore_traffico() const { return traffico_ora().fattore; }
     double fattore_treni() const { return traffico_ora().fattore_treni; }
     const std::vector<Istanza>& relitti_traffico() const { return relitti_traffico_; }
+    int crateri_mondo() const { return static_cast<int>(crateri_.size()); }
+    const std::vector<std::array<float, 3>>& crateri() const { return crateri_; }
+    int incendi_vivi() const { return static_cast<int>(incendi_mondo_.size()); }
+    int secondari_attesi() const { return static_cast<int>(secondari_.size()); }
+    int macerie_mondo() const { return static_cast<int>(macerie_.size()); }
+    int soccorsi_arrivati() const { return static_cast<int>(soccorsi_vivi_.size()); }
+    int soccorsi_chiamati() const { return static_cast<int>(soccorsi_chiamati_.size()); }
     const Popolamento::Danni& danni_mondo() const { return danni_mondo_; }
     bool ostacolo_abbattuto(const Ostacolo* o) const { return std::find(abbattuti_.begin(), abbattuti_.end(), o) != abbattuti_.end(); }
     const Aereo& aereo() const { return aereo_; }
@@ -749,6 +756,35 @@ private:
     std::unordered_set<std::uint64_t> morti_traffico_;
     std::vector<Istanza> relitti_traffico_;
     Popolamento::Traffico traffico_ora() const;
+    // Il danno avanzato (volo_danni.cpp; dossier 16 §2.7, §5.9, §6.1)
+    struct IncendioMondo {
+        std::uint32_t blocco = 0, indice = 0;
+        double x = 0, y = 0, z = 0, fine_s = 0;
+        double massa_kg = 0.0;
+    };
+    struct Secondario {
+        double t = 0, x = 0, y = 0, z = 0, kg = 0, ritmo = 10;
+        int rimasti = 0;
+    };
+    struct Soccorso {
+        double x = 0, y = 0, z = 0, arrivo_s = 0;
+        bool arrivato = false;
+    };
+    std::vector<IncendioMondo> incendi_mondo_;
+    std::vector<Secondario> secondari_;
+    std::vector<Soccorso> soccorsi_chiamati_;
+    std::vector<Istanza> soccorsi_vivi_, macerie_;
+    std::vector<std::array<float, 3>> crateri_;
+    std::vector<SegnoSuolo> segni_suolo_;
+    std::vector<std::unique_ptr<Modello>> modelli_macerie_;
+    std::vector<Popolamento::CorpoVicino> vicini_fuoco_;
+    void passo_danni(double dt);
+    void aggiungi_cratere(double x, double y, double z, double diametro);
+    void aggiungi_macerie(const Popolamento::CorpoVicino& c);
+    void azzera_danni();
+    bool brucia_gia(std::uint32_t blocco, std::uint32_t indice) const;
+    void accendi_corpo(const Popolamento::CorpoVicino& c, double secondi);
+    double uniforme_danni(std::uint64_t a, std::uint64_t b) const;
     int colpi_mondo_ = 0;
     ConteggioMondo conteggio_mondo_;
     void segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stato);

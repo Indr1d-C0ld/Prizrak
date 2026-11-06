@@ -76,6 +76,13 @@ struct PezzoStrada {
     float ax, ay, az, bx, by, bz, largo;
     std::uint8_t genere;   // 0 autostrada, 1 statale, 2 secondaria, 3 ferrovia
 };
+// Un segno sul suolo, visto da sopra: un cerchio pieno, che copre del tutto o a retino. Crateri e bruciature (dossier 16 §8.5)
+struct SegnoSuolo {
+    float x = 0, y = 0, z = 0, raggio = 0;
+    std::uint8_t colore = 0;
+    std::uint8_t copre = 16;   // di 16
+    bool luce = true;          // false: colore fisso, come il nero del fondo
+};
 struct PuntinoMondo {
     double x = 0, y = 0, z = 0;
     float alto = 0, largo = 0;
@@ -100,6 +107,8 @@ public:
     void disegna_ombre(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze) const;
     // Dopo disegna() e prima dei modelli: le strade sul suolo, senza scrivere nello z-buffer. temperatura: per il canale termico
     void disegna_strade(Tela& tela, const Camera& cam, const std::vector<PezzoStrada>& pezzi, double temperatura) const;
+    // Dopo disegna() e prima dei modelli: crateri e bruciature, dal più largo al più stretto
+    void disegna_segni(Tela& tela, const Camera& cam, const std::vector<SegnoSuolo>& segni, double temperatura) const;
     // Dopo disegna(): gli edifici troppo lontani per avere una forma, una macchiolina alta come loro, nello z-buffer
     void disegna_puntini(Tela& tela, const Camera& cam, const std::vector<PuntinoMondo>& puntini, double temperatura);
     // Dopo disegna(), con la stessa camera: i modelli a facce piatte nello stesso z-buffer (tempo in s per le antenne)

@@ -3,7 +3,9 @@
 # massa_min (kg), alto_max (m), snello (altezza / larghezza in pianta almeno 4).
 # Soglie: lieve = vetri e tegole in su; grave = inabitabile o fuori uso; crollo = la parte investita viene giù. Quanta parte: dal volume, in app/danni_mondo.cpp.
 # Muratura: dalle distanze di Jarrett (dossier 16 §2.6) con la carica da 159 kg e Kingery-Bulmash: Ca 56 m → 13 kPa, Cb 19 m → 80 kPa, B 11 m → 280 kPa. Capannoni, cemento armato,
-# antenne, mezzi: dossier 16 §2.6 e §5.1. Il resto è STIMA [B]. Si scarta il danno da schegge, incendio e colpo diretto con ritardo.
+# antenne, mezzi: dossier 16 §2.6 e §5.1. Il resto è STIMA [B]. Si scarta il colpo diretto con ritardo.
+# schegge = true: le schegge bastano a metterlo fuori uso (dossier 16 §2.7). brucia = true: prende fuoco e passa il fuoco ai vicini (§5.9).
+# In fondo, [[cottura]]: chi ha munizioni o carburante dentro continua a scoppiare, per parole nel nome (§5.9). kg di TNT per scoppio e quanti scoppi: STIMA [B].
 
 [[classe]]
 nome = "piatto"          # piste, piazzali, strade: la bomba li buca, ma non crollano
@@ -28,6 +30,8 @@ crollo = 4000.0
 
 [[classe]]
 nome = "aereo"           # dossier 16 §2.6
+schegge = true
+brucia = true
 categoria = "velivolo"
 lieve = 12.0
 grave = 40.0
@@ -51,6 +55,8 @@ crollo = 1500.0
 
 [[classe]]
 nome = "mezzo"           # camion e auto: dossier 16 §2.6
+schegge = true
+brucia = true
 categoria = "veicolo"
 lieve = 50.0
 grave = 150.0
@@ -58,6 +64,7 @@ crollo = 300.0
 
 [[classe]]
 nome = "cabina"          # shelter, radar, lanciatori: dossier 16 §2.6
+schegge = true
 categoria = "radar"
 lieve = 25.0
 grave = 100.0
@@ -79,6 +86,7 @@ crollo = 200.0
 
 [[classe]]
 nome = "snello"          # tralicci, antenne, torri e ciminiere: dossier 16 §5.1 e §5.4; cadono tutti interi
+schegge = true
 snello = true
 lieve = 20.0
 grave = 50.0
@@ -86,6 +94,7 @@ crollo = 90.0
 
 [[classe]]
 nome = "leggero"         # capannoni in lamiera, tettoie, tende, reti: dossier 16 §5.1
+brucia = true
 densita_max = 140.0
 lieve = 15.0
 grave = 50.0
@@ -100,6 +109,19 @@ crollo = 600.0
 
 [[classe]]
 nome = "muratura"        # case, paesi, chiese, scuole: Jarrett, dossier 16 §2.6
+brucia = true
 lieve = 13.0
 grave = 80.0
 crollo = 280.0
+
+[[cottura]]
+nomi = ["Igloo", "munizioni", "Munizioni", "Tumulo", "Magazzino"]
+kg = 150.0
+scoppi = 8
+ritmo_s = 12.0
+
+[[cottura]]
+nomi = ["Serbatoio", "serbatoio", "POL", "carburante", "Distributore", "Gasometro", "cisterna", "Raffineria", "raffineria"]
+kg = 25.0
+scoppi = 2
+ritmo_s = 25.0

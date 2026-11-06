@@ -770,6 +770,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                 if (punto(n, h) > 0.985) lv += il_.stelle ? 1.0 : 5.0;   // il riflesso della Luna è poca cosa
                 if (!il_.dinamiche.empty()) lv += piu_luce(bar.x, bar.y, bar.z);
                 if (ist.relitto) lv *= 0.35;   // bruciato
+                lv *= ist.luce;
                 colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), colore);
             }
             if (!il_.termico) colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
@@ -895,6 +896,69 @@ void ResaTerreno::disegna_strade(Tela& tela, const Camera& cam, const std::vecto
             if (xb < xa) continue;
             const int xi0 = std::max(static_cast<int>(std::ceil(xa - 0.5)), vv.x), xi1 = std::min(static_cast<int>(std::ceil(xb - 0.5)), vv.x + vv.w);
             for (int x = xi0; x < xi1; ++x) metti(x, y, za + (zb - za) * ((x + 0.5 - xa) / std::max(xb - xa, 1e-6)));
+        }
+    }
+}
+
+void ResaTerreno::disegna_segni(Tela& tela, const Camera& cam, const std::vector<SegnoSuolo>& segni, double temperatura) const {
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale(), cxs = cam.cx(), cys = cam.cy();
+    const double lv = il_.ambiente + il_.diffusa * std::max(0.0, il_.sole.z);
+    const V3 cp = cam.pos();
+    constexpr int N = 12;
+    for (const SegnoSuolo& g : segni) {
+        const V3 c{g.x, g.y, g.z};
+        const double dist = norma(c - cp);
+        if (dist > il_.visibilita || f * g.raggio / std::max(dist, 1.0) < 0.5) continue;
+        const V3 qc = cam.in_camera(c);
+        if (qc.z < -g.raggio) continue;
+        double sx[N], sy[N], iw[N];
+        bool buono = true;
+        double ymin = 1e18, ymax = -1e18, xmin = 1e18, xmax = -1e18;
+        for (int i = 0; i < N; ++i) {
+            const double a = i * 6.283185307179586 / N;
+            const V3 q = cam.in_camera({c.x + g.raggio * std::sin(a), c.y + g.raggio * std::cos(a), c.z});
+            if (q.z < 0.5) {
+                buono = false;
+                break;
+            }
+            iw[i] = 1.0 / q.z;
+            sx[i] = cxs + f * q.x * iw[i];
+            sy[i] = cys - f * q.y * iw[i];
+            ymin = std::min(ymin, sy[i]), ymax = std::max(ymax, sy[i]), xmin = std::min(xmin, sx[i]), xmax = std::max(xmax, sx[i]);
+        }
+        if (!buono || xmax < vv.x || xmin > vv.x + vv.w || ymax < vv.y || ymin > vv.y + vv.h) continue;
+        std::uint8_t colore = g.colore;
+        if (il_.termico) {
+            const double tau = std::exp(-il_.termico->beta_m * dist);
+            colore = ResaTermica::indice(tau * temperatura + (1.0 - tau) * il_.termico->aria);
+        } else {
+            if (g.luce) colore = luce_(std::clamp(static_cast<int>(std::lround(lv)), 0, 31), colore);
+            colore = nebbia_(std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15), colore);
+        }
+        const int y0 = std::max(static_cast<int>(std::ceil(ymin - 0.5)), vv.y), y1 = std::min(static_cast<int>(std::ceil(ymax - 0.5)), vv.y + vv.h);
+        for (int y = y0; y < y1; ++y) {
+            const double cy = y + 0.5;
+            double xa = 1e18, xb = -1e18, za = 0, zb = 0;
+            for (int i = 0; i < N; ++i) {
+                const int j = (i + 1) % N;
+                if ((sy[i] <= cy) == (sy[j] <= cy)) continue;
+                const double t = (cy - sy[i]) / (sy[j] - sy[i]);
+                const double x = sx[i] + (sx[j] - sx[i]) * t, w = iw[i] + (iw[j] - iw[i]) * t;
+                if (x < xa) xa = x, za = w;
+                if (x > xb) xb = x, zb = w;
+            }
+            if (xb < xa) continue;
+            const int xi0 = std::max(static_cast<int>(std::ceil(xa - 0.5)), vv.x), xi1 = std::min(static_cast<int>(std::ceil(xb - 0.5)), vv.x + vv.w);
+            std::uint8_t* riga = tela.riga(y);
+            const float* zr = zbuf_.data() + static_cast<std::size_t>(y) * W;
+            for (int x = xi0; x < xi1; ++x) {
+                if (g.copre < 16 && BAYER4[y & 3][x & 3] >= g.copre) continue;
+                const double invz = za + (zb - za) * ((x + 0.5 - xa) / std::max(xb - xa, 1e-6));
+                if (zr[x] == 0.0f || zr[x] > invz * 1.02) continue;
+                riga[x] = colore;
+            }
         }
     }
 }
