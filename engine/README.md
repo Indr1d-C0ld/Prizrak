@@ -187,6 +187,16 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### La pagina delle opzioni (nodo 45, 0.45.0)
+
+- **`app/opzioni.*`:** `Opzioni` (`leggi`, `scrivi` su `replay/opzioni.txt`: un file sbagliato non ferma niente) e `PaginaOpzioni` (le voci, i clic, la prova del comando). Il disegno è `ScenaMissione::disegna_opzioni`, `Fase::opzioni`. Di serie: i predefiniti e `data/comandi/comandi.toml`.
+- **Solo quel che ha già un effetto:** cartellini e loro attesa, uscita (`Finestra`, anche `F10`), volume del Morse (`Audio::livello`), le regolazioni del brandeggio. Le prende `main` da `Scena::opzioni()` a ogni fotogramma; `VoloProva::regolazioni_brandeggio` e `Ingressi::regolazioni`.
+- **Prova del comando:** un `Brandeggio` con le regolazioni di adesso; la curva viene dalla stessa legge. `area_sfera` è il riquadro.
+- **Niente sul nastro:** `aiuti` e `opzioni` escono da `RegistroComandi::puliti`, e il nastro tiene il comando di brandeggio già fatto.
+- **Tolta la cornice al passaggio** della 0.44.0, per scelta dell'utente: troppo invasiva. Restano i cartellini e il lampo del clic. `--comandi` la disegna ancora, per le istantanee. `--istantanea-opzioni` fotografa la pagina.
+- **Non ancora:** i tasti si cambiano solo nel file; la pagina non si apre in volo (non c'è la pausa); difficoltà e regole verranno con la partita veloce. Con `--replay` non si leggono le opzioni.
+- **Impronta del pilota:** invariata, `21310ECDE2A25405`. **Provato con prove automatiche e un'immagine da banco, non a mano.**
+
 ### Tutto il cockpit col mouse (nodo 44, 0.44.0)
 
 - **Tabella unica** (`Cockpit::elementi`, `comando_sotto`): ogni strumento e comando di ogni vista, coi rettangoli relativi alla zona. Tipo: strumento, pulsante, leva, rotante. `prizrak --istantanea-volo … --comandi` ne disegna le cornici. I tasti sulle impugnature si muovono con le manette: vogliono gli `StrumentiVolo`.
@@ -195,7 +205,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Sistemi nuovi, piccoli:** `Avionica::interruttore_batteria` (staccata, niente comandi se mancano i generatori); `SistemiAereo::pompa` (il serbatoio T0–T3 non arriva ai motori, poi torna; chi perde resta chiuso); `rm_imposta`, il selettore del radar meteo; la manopola della temperatura sull'appannamento (STIMA); il cronometro; carrello a 8 s con le spie, senza effetto sul volo (STIMA); contatori di chaff e bengala senza effetto sui missili. Il pannello radar ora ha i modi veri del radar meteo, non più ARIA, TER, MAP.
 - **Display veri:** navigazione (punto, distanza, tempo, con che cosa si naviga: la deriva vera non si mostra), radio, IFF, tensione, nastro, laser.
 - **Non collegati, e lo dicono:** STAZ., GETTO, PARAC., FRENO AER., SEQ., PROGR., DISTURBO, LOCALIZZ., volume SPO-15, radio, IFF, POT.RID, NAV/ATT/RIT, IRST, MISTO, PRESSUR., REG., compensatore. STAZ. e GETTO aspettano il blocco su carico e sgancio. Il grilletto è solo un altro modo di dare il comando `sgancio`: il codice dello sgancio non è toccato.
-- **Cartellini** (`aiuto_comando`, `funzione_strumento` con `lettura`, `aiuto_pannello` su `Cockpit::pannello_sotto`): funzione, valore e capitolo del manuale su comandi, quadranti e pannelli. Non sul mondo, sull'HUD, sulla carta e dentro gli schermi. **Opzione** (`ScenaMissione::aiuti_`, tasto `I`, riga della scheda degli ordini, `opzioni.txt`): spenti, il puntatore passato alla scena non è mai fermo. Non è sul nastro. Una pagina delle opzioni vera non c'è ancora.
+- **Cartellini** (`aiuto_comando`, `funzione_strumento` con `lettura`, `aiuto_pannello` su `Cockpit::pannello_sotto`): funzione, valore e capitolo del manuale su comandi, quadranti e pannelli. Non sul mondo, sull'HUD, sulla carta e dentro gli schermi. Spenti (tasto `I`, opzioni), il puntatore passato alla scena non è mai fermo. Non è sul nastro.
 - **Non sono comandi:** l'HUD e il mondo.
 - **Impronta del pilota:** invariata, `21310ECDE2A25405`. **Provato con prove automatiche e immagini da banco, non a mano.**
 

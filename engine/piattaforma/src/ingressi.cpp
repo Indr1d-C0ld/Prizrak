@@ -331,6 +331,7 @@ ComandiBanco Ingressi::comandi_passo() {
     c.sportello = fronte(Azione::sportello);
     c.luce_cabina = fronte(Azione::luce_cabina);
     c.aiuti = fronte(Azione::aiuti);
+    c.opzioni = fronte(Azione::opzioni);
     c.baie = fronte(Azione::baie);
     c.laser = fronte(Azione::laser);
     c.sgancio = fronte(Azione::sgancio);

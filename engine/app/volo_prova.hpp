@@ -470,6 +470,8 @@ public:
     bool carrello_in_moto() const { return passi_ < carrello_fine_; }
     bool lettura_fissa() const { return !lettura_id_.empty() && passi_ < lettura_fino_; }
     void mostra_comandi(bool si) { mostra_comandi_ = si; }   // per le istantanee: la cornice di ogni comando
+    void regolazioni_brandeggio(const RegolazioniBrandeggio& r) { brandeggio_ = Brandeggio(r); }   // dalle opzioni
+    const RegolazioniBrandeggio& regolazioni_brandeggio() const { return brandeggio_.regolazioni(); }
     std::string aiuto_al_puntatore() const;        // l'aiuto da mostrare ora, o vuoto
     double scala_carta_km() const { return carta_km_; }
     bool armamento_inserito() const { return armamento_; }
@@ -578,7 +580,7 @@ private:
     // tutto il cockpit col mouse (nodo 44, volo_comandi.cpp)
     void azzera_comandi();
     void riempi_comandi(StrumentiVolo& s) const;
-    void disegna_evidenza(Tela& t, const StrumentiVolo& s) const;
+    void disegna_evidenza(Tela& t) const;
     void lancio_contromisure(bool chaff, bool bengala);
     void non_collegato(const std::string& cosa);
     int rm_posizione() const;

@@ -3315,7 +3315,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
             if (notte_) carta_al_buio(t, {z.r.x, z.r.y, LARGHEZZA_TELA - z.r.x, z.r.h});
         }
     }
-    disegna_evidenza(t, s);
+    disegna_evidenza(t);
     if (ingr_.livello == 2) disegna_ingrandimento(t);
     disegna_aiuto(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;

@@ -172,8 +172,8 @@ assegnano anche:
 - una mappa propria al tastierino USB, se il sistema lo distingue da quello della tastiera.
 
 Per scoprire l'indice di un asse e se il tastierino viene distinto, aprite il banco di prova (F11): la diagnostica lo
-mostra. Nella pagina delle opzioni ci sarà anche una prova del comando, per regolare zona morta, curva e velocità
-guardando l'immagine.
+mostra. Nella pagina delle opzioni (capitolo 2, §2.10) c'è anche una prova del comando, per regolare zona morta, curva e velocità
+guardando la mira che si muove.
 
 **Assistenza «punta qui»**: un clic sull'immagine e la torretta ci va da sola. È comoda, ma non è come si lavorava, e
 le statistiche la segnano.

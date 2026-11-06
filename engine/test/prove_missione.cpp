@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <limits>
 #include <utility>
 #include <string>
@@ -692,49 +693,123 @@ TEST_CASE("teatro: quel che era già rotto non vale per l'obiettivo, e la scheda
     CHECK(m.fase() == ScenaMissione::Fase::briefing);
 }
 
-TEST_CASE("opzioni: i cartellini si spengono dalla scheda e col tasto, la scelta resta, e il nastro non ne sa niente") {
+TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Esc, e la scelta resta") {
     const std::string cartella = (std::filesystem::temp_directory_path() / "prizrak_prova_opzioni").string();
     std::filesystem::remove_all(cartella);
+    const auto clic = [](int x, int y) {
+        ComandiBanco c;
+        c.clic = {ClicSchermo::Tipo::sinistro, x, y};
+        return c;
+    };
     {
         ScenaMissione m(DATI, FILE_MISSIONE);
         m.salva_replay_in(cartella);
         m.apri_scelta();
         REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
         CHECK(m.aiuti());
-        // la riga in fondo alla scheda
-        ComandiBanco clic;
-        clic.clic = {ClicSchermo::Tipo::sinistro, 320, 456};
-        m.passo(clic, 1.0 / 60.0);
+        // dalla riga in fondo alla scheda; Esc qui non esce dal gioco
+        m.passo(clic(320, 456), 1.0 / 60.0);
+        REQUIRE(m.fase() == ScenaMissione::Fase::opzioni);
+        CHECK(m.ingrandita());
+        PaginaOpzioni& g = *m.pagina_opzioni();
+        const auto riga = [&](const char* nome) -> const PaginaOpzioni::Voce& {
+            for (const auto& v : g.voci())
+                if (v.nome == nome) return v;
+            FAIL("manca la voce");
+            return g.voci().front();
+        };
+        // ogni voce sta sul foglio, a sinistra della prova, e nessuna sopra l'altra
+        for (std::size_t i = 0; i < g.voci().size(); ++i) {
+            CHECK_FALSE(g.voci()[i].descrizione.empty());
+            CHECK(g.voci()[i].r.x + g.voci()[i].r.w <= PaginaOpzioni::PROVA.x);
+            CHECK(g.voci()[i].r.y + g.voci()[i].r.h <= 396);
+            if (i > 0) CHECK(g.voci()[i].r.y >= g.voci()[i - 1].r.y + g.voci()[i - 1].r.h);
+        }
+        // i cartellini
+        const auto& ca = riga("CARTELLINI DI AIUTO");
+        m.passo(clic(ca.r.x + 300, ca.r.y + 4), 1.0 / 60.0);
         CHECK_FALSE(m.aiuti());
+        CHECK(ca.valore() == "SPENTI");
+        // a sinistra del valore indietro, a destra avanti: arriva fino alla torretta in volo
+        const auto& vm = riga("VELOCITÀ MASSIMA");
+        m.passo(clic(PaginaOpzioni::X_FINE - 4, vm.r.y + 4), 1.0 / 60.0);
+        CHECK(m.volo().regolazioni_brandeggio().fondo_scala == doctest::Approx(1.5));
+        m.passo(clic(PaginaOpzioni::X_VALORE + 4, vm.r.y + 4), 1.0 / 60.0);
+        m.passo(clic(PaginaOpzioni::X_VALORE + 4, vm.r.y + 4), 1.0 / 60.0);
+        CHECK(m.volo().regolazioni_brandeggio().fondo_scala == doctest::Approx(0.75));
+        // la zona morta è vera: la prova si muove col comando, e sotto la zona no
+        ComandiBanco asse;
+        asse.brandeggio.asse_x = 0.03;
+        const double x0 = g.prova_x();
+        m.passo(asse, 1.0);
+        CHECK(g.prova_x() == doctest::Approx(x0));
+        asse.brandeggio.asse_x = 1.0;
+        m.passo(asse, 0.2);
+        CHECK(g.prova_x() == doctest::Approx(x0 + 0.15));
+        CHECK(g.velocita_asse(1.0) == doctest::Approx(0.75));
+        CHECK(g.velocita_asse(0.03) == 0.0);
+        CHECK(g.velocita_asse(0.5) < 0.5 * 0.75);   // la curva: a metà corsa meno di metà
+        // F10 passa dalle opzioni, e resta
+        m.cambia_uscita();
+        CHECK_FALSE(m.opzioni()->uscita_nitida);
+        // Esc torna alla scheda, e di lì in volo: spenti, niente cartellino
+        ComandiBanco esc;
+        esc.indietro = true;
+        m.passo(esc, 1.0 / 60.0);
+        REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
         m.passo(invio(), 1.0 / 60.0);
         m.passo(invio(), 1.0 / 60.0);
         REQUIRE(m.fase() == ScenaMissione::Fase::volo);
-        // spenti: col puntatore fermo su un quadrante niente cartellino, e il clic dà sempre il valore
         ComandiBanco vista;
         vista.vista = "basso";
         m.passo(vista, 1.0 / 60.0);
         const Rettangolo vz = m.volo().cockpit().zona("basso", "volo");
         m.puntatore({vz.x + 80, vz.y + 44, 5.0});
         CHECK(m.volo().aiuto_al_puntatore().empty());
-        // il tasto li riaccende, in volo
+        // il tasto li riaccende, in volo; l'attesa scelta vale
         ComandiBanco tasto;
         tasto.aiuti = true;
         m.passo(tasto, 1.0 / 60.0);
         CHECK(m.aiuti());
-        m.puntatore({vz.x + 80, vz.y + 44, 5.0});
+        m.puntatore({vz.x + 80, vz.y + 44, 0.6});
         CHECK_FALSE(m.volo().aiuto_al_puntatore().empty());
+        m.opzioni_gioco().attesa_aiuto_s = 2.0;
+        m.puntatore({vz.x + 80, vz.y + 44, 0.6});
+        CHECK(m.volo().aiuto_al_puntatore().empty());
+        m.opzioni_gioco().attesa_aiuto_s = 0.5;
         m.passo(tasto, 1.0 / 60.0);
         CHECK_FALSE(m.aiuti());
     }
     // la partita dopo si ricorda
-    ScenaMissione dopo(DATI, FILE_MISSIONE);
-    dopo.salva_replay_in(cartella);
-    dopo.apri_scelta();
-    CHECK_FALSE(dopo.aiuti());
+    {
+        ScenaMissione dopo(DATI, FILE_MISSIONE);
+        dopo.salva_replay_in(cartella);
+        dopo.apri_scelta();
+        CHECK_FALSE(dopo.aiuti());
+        CHECK_FALSE(dopo.opzioni()->uscita_nitida);
+        CHECK(dopo.volo().regolazioni_brandeggio().fondo_scala == doctest::Approx(0.75));
+        // VALORI DI SERIE riporta tutto com'era
+        dopo.passo(clic(320, 456), 1.0 / 60.0);
+        dopo.passo(clic(PaginaOpzioni::SERIE.x + 5, PaginaOpzioni::SERIE.y + 5), 1.0 / 60.0);
+        CHECK(dopo.aiuti());
+        CHECK(dopo.opzioni()->uscita_nitida);
+        CHECK(dopo.volo().regolazioni_brandeggio().fondo_scala == doctest::Approx(1.0));
+    }
+    // un file sbagliato non ferma niente: si tiene quel che capisce
+    {
+        std::ofstream f(cartella + "/opzioni.txt");
+        f << "volume=3\nzona_morta=9\nesponente=abc\nriga strana\n";
+    }
+    const Opzioni q = Opzioni::leggi(cartella + "/opzioni.txt", Opzioni{});
+    CHECK(q.volume == 3);
+    CHECK(q.brandeggio.zona_morta == doctest::Approx(0.06));
+    CHECK(q.brandeggio.esponente == doctest::Approx(2.0));
     std::filesystem::remove_all(cartella);
+    // niente passa dal nastro
     ComandiBanco c;
-    c.aiuti = true;
+    c.aiuti = c.opzioni = true;
     CHECK_FALSE(RegistroComandi::puliti(c).aiuti);
+    CHECK_FALSE(RegistroComandi::puliti(c).opzioni);
 }
 
 TEST_CASE("teatro: dalla scheda le sortite si seguono, e il nastro porta con sé il mondo in cui è partito") {

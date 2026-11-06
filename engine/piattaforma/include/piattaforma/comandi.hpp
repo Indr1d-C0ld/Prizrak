@@ -33,6 +33,7 @@ enum class Azione {
     luce_cabina,                              // la lampada rossa della cabina (nodo 35)
     sportello,                                // lo sportello del cannone (0.36.1)
     aiuti,                                    // i cartellini di aiuto, accesi o spenti (nodo 44)
+    opzioni,                                  // la pagina delle opzioni (nodo 45)
     bersaglio_dopo, bersaglio_prima, bersaglio_vai, segna_punto,   // targeting senza guardare giù (nodo 23)
     mfd_tasto_1, mfd_tasto_2, mfd_tasto_3, mfd_tasto_4, mfd_tasto_5,
     mfd_tasto_6, mfd_tasto_7, mfd_tasto_8, mfd_tasto_9, mfd_tasto_10,

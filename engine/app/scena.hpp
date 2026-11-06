@@ -63,6 +63,7 @@ struct ComandiBanco {
     bool sportello = false;       // lo sportello del cannone in ciclo: chiuso, auto, aperto
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
     bool aiuti = false;           // l'opzione dei cartellini di aiuto, accesi o spenti. Neanche lei va sul nastro
+    bool opzioni = false;         // apre la pagina delle opzioni, dalla scheda degli ordini
     int carta_dx = 0, carta_dy = 0;   // la carta della pagina PIAN trascinata, in pixel dello schermo
     // dal nastro del replay (nodo 8): il comando di brandeggio già quantizzato, che sostituisce `brandeggio`, così un
     // volo si rivede uguale con qualunque dispositivo e regolazione (concept 02 §4.5)
@@ -92,6 +93,8 @@ struct Puntatore {
     double fermo_s = 0.0;
 };
 
+struct Opzioni;
+
 class Scena {
 public:
     virtual ~Scena() = default;
@@ -108,6 +111,9 @@ public:
     virtual void puntatore(const Puntatore&) {}
     // dove il destro tenuto trascina una carta invece di muovere la torretta, {0,0,0,0} se da nessuna parte
     virtual Rettangolo area_carta() const { return {}; }
+    // Le opzioni, se la scena le tiene: la piattaforma ne applica la parte sua (uscita, sonoro, comando)
+    virtual const Opzioni* opzioni() const { return nullptr; }
+    virtual void cambia_uscita() {}   // F10 con le opzioni: così resta anche per la prossima volta
     virtual bool tono_morse() const { return false; }   // il Morse in cuffia: solo per l'audio, fuori dalla simulazione
 };
 

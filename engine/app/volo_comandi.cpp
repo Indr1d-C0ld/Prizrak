@@ -458,19 +458,14 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
     return it == AIUTI.end() ? std::string{} : it->second + ". MANUALE 2.9";
 }
 
-void VoloProva::disegna_evidenza(Tela& t, const StrumentiVolo& s) const {
-    // quel che ha sotto il puntatore si può toccare, e si vede; quel che si è appena toccato si accende
+void VoloProva::disegna_evidenza(Tela& t) const {
+    // quel che si è appena toccato si accende un attimo: il clic è arrivato. Al passaggio niente: bastano i cartellini
     if (mostra_comandi_)
         for (const auto& e : Cockpit::elementi()) {
             const Rettangolo z = cockpit_.zona(vista_, e.zona);
             if (z.w > 0) t.cornice(z.x + e.x, z.y + e.y, e.w > 0 ? e.w : z.w, e.w > 0 ? e.h : z.h, blocco::HUD + 7);
         }
     if (passi_ < premuto_fino_) t.cornice(premuto_r_.x - 1, premuto_r_.y - 1, premuto_r_.w + 2, premuto_r_.h + 2, blocco::HUD + 7);
-    if (puntatore_.x < 0 || ingr_.livello == 3) return;
-    int x = puntatore_.x, y = puntatore_.y;
-    punto_in_sorgente(x, y);
-    const auto cp = cockpit_.comando_sotto(vista_, x, y, &s);
-    if (!cp.id.empty()) t.cornice(cp.r.x - 1, cp.r.y - 1, cp.r.w + 2, cp.r.h + 2, blocco::AMBRA + 5);
 }
 
 }  // namespace prizrak

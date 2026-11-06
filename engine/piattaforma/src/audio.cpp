@@ -35,7 +35,7 @@ void Audio::tono(bool acceso, double hz) {
     const double passo = 2.0 * std::numbers::pi * hz / FREQUENZA, verso = acceso ? VOLUME : 0.0;
     for (float& q : c) {
         volume_ += (verso - volume_) * 0.01;   // senza scatti: niente clic
-        q = static_cast<float>(std::sin(fase_) * volume_);
+        q = static_cast<float>(std::sin(fase_) * volume_ * livello_);
         fase_ = std::fmod(fase_ + passo, 2.0 * std::numbers::pi);
     }
     SDL_PutAudioStreamData(flusso_, c.data(), static_cast<int>(c.size() * sizeof(float)));

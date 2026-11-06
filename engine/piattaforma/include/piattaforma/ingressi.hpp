@@ -52,6 +52,7 @@ public:
     Puntatore puntatore() const;
     // Dove il destro tenuto trascina una carta invece di muovere la torretta
     void area_carta(Rettangolo r) { area_carta_ = r; }
+    void regolazioni(const RegolazioniBrandeggio& r) { comandi_.brandeggio = r; }   // dalla pagina delle opzioni
 
 private:
     static constexpr std::size_t N_AZIONI = static_cast<std::size_t>(Azione::quante);

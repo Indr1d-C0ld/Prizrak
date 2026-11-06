@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "opzioni.hpp"
 #include "grafica/caratteri.hpp"
 #include "foglio_carta.hpp"
 #include "grafica/palette.hpp"
@@ -23,7 +24,7 @@ class ScenaReplay;
 
 class ScenaMissione : public Scena {
 public:
-    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta };
+    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni };
 
     // cartella dei dati e file della missione; lancia std::runtime_error se mancano
     ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {});
@@ -85,7 +86,11 @@ public:
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
     static Rettangolo riga_legenda(int i) { return {FOGLIO_LEGENDA.x + 6 + (i / 8) * 146, FOGLIO_LEGENDA.y + 15 + (i % 8) * 13, 142, 12}; }
     // A volo finito salva il nastro in questa cartella (replay/<missione>_<data>.prz); vuota: non salva
-    bool aiuti() const { return aiuti_; }
+    bool aiuti() const { return opzioni_.aiuti; }
+    const Opzioni* opzioni() const override { return &opzioni_; }
+    Opzioni& opzioni_gioco() { return opzioni_; }
+    PaginaOpzioni* pagina_opzioni() { return pagina_opzioni_.get(); }
+    void cambia_uscita() override;
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
     const std::string& cartella_dati() const { return dati_; }
@@ -118,12 +123,16 @@ private:
     std::vector<VoloProva::Punto> piano_;   // la rotta del prossimo decollo: quella della missione, cambiata nel briefing
     std::uint64_t impronta_dati_ = 0;
     std::string cartella_replay_, ultimo_replay_;
-    // Le opzioni: per ora i cartellini di aiuto. Stanno nella scheda degli ordini, e fra una partita e l'altra in opzioni.txt accanto al teatro
-    bool aiuti_ = true;
+    // Le opzioni e la loro pagina, che si apre dalla scheda degli ordini
+    Opzioni opzioni_, opzioni_serie_;
+    std::unique_ptr<PaginaOpzioni> pagina_opzioni_;
+    Puntatore puntatore_opzioni_;
     int avviso_aiuti_ = 0;   // quanti fotogrammi resta scritto
     void cambia_aiuti();
     void carica_opzioni();
-    static constexpr Rettangolo RIGA_AIUTI{170, 452, 300, 12};
+    void applica_opzioni();   // a chi le usa, e sul file
+    void disegna_opzioni(Tela& t);
+    static constexpr Rettangolo RIGA_OPZIONI{240, 452, 160, 12};
     std::vector<double> limiti_carta_;
     VistaCarta vista_briefing_;
     std::unique_ptr<ScenaReplay> replay_;

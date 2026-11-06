@@ -218,9 +218,9 @@ che cambiano a ogni fotogramma.
 
 **Niente sguardo libero, per scelta.** Si guarda fuori con viste fisse, come nei simulatori dell'epoca: `[` a sinistra e `]` a destra, sopra la strumentazione. Le viste di sola strumentazione (`F7`, `F8`, `F9`) restano com'erano. Il disegno, stando alla geometria del modello, non mostra le ali: da dove siede il pilota il bordo d'attacco sta fra 140° e 150° dal muso, dietro le spalle.
 
-**Ogni parte del cockpit risponde al mouse** (*nodo 44, versione 0.44.0*). Passando col puntatore, una cornice dice che cosa si può toccare. Le leve si invertono col clic. Un selettore gira dalla parte del clic: a destra del centro avanti, a sinistra indietro. Uno strumento col clic dice per qualche secondo il valore esatto, così come lo segna lui: se è guasto, il valore è sbagliato. Le manette si trascinano. Dalle spie PERICOLO e ATTENZIONE, dalla striscia EKRAN e da quella del carburante si va alla pagina STAT; dal quadrante del punto alla pagina PIAN.
+**Ogni parte del cockpit risponde al mouse** (*nodo 44, versione 0.44.0*). Le leve si invertono col clic. Un selettore gira dalla parte del clic: a destra del centro avanti, a sinistra indietro. Uno strumento col clic dice per qualche secondo il valore esatto, così come lo segna lui: se è guasto, il valore è sbagliato. Le manette si trascinano. Dalle spie PERICOLO e ATTENZIONE, dalla striscia EKRAN e da quella del carburante si va alla pagina STAT; dal quadrante del punto alla pagina PIAN.
 
-**I cartellini di aiuto.** Col puntatore fermo mezzo secondo compare un cartellino, su tutto: un comando dice a che cosa serve e, se non è ancora collegato, perché; un quadrante dice che cos'è, come si legge e che cosa segna adesso; lo sfondo di un pannello dice che pannello è. Ognuno riporta il capitolo del manuale. Non compaiono sul mondo, sull'HUD, sulla carta e dentro gli schermi degli MFD, dove starebbero davanti a quel che guardi. **Si spengono dalle opzioni**: per ora sono una riga in fondo alla scheda degli ordini, o il tasto `I` in qualunque momento. La scelta resta per la partita dopo, in `replay/opzioni.txt`. Coi cartellini spenti restano la cornice e il valore col clic. Una pagina delle opzioni vera non c'è ancora.
+**I cartellini di aiuto.** Col puntatore fermo mezzo secondo compare un cartellino, su tutto: un comando dice a che cosa serve e, se non è ancora collegato, perché; un quadrante dice che cos'è, come si legge e che cosa segna adesso; lo sfondo di un pannello dice che pannello è. Ognuno riporta il capitolo del manuale. Non compaiono sul mondo, sull'HUD, sulla carta e dentro gli schermi degli MFD, dove starebbero davanti a quel che guardi. **Si spengono dalle opzioni** (§2.10), o col tasto `I` in qualunque momento. Coi cartellini spenti resta il valore col clic. Quel che si clicca si accende un attimo, per dire che il clic è arrivato.
 
 **I comandi che fanno davvero qualcosa.**
 
@@ -264,3 +264,30 @@ che cambiano a ogni fotogramma.
 Fuori da tutto questo restano l'HUD e il mondo, che sono viste e non comandi: l'HUD si spegne dalla pagina AVI.
 
 Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il replay li rifà uguali.
+
+## 2.10 Le opzioni
+
+*Nodo 45, versione 0.45.0.* La pagina si apre dalla scheda degli ordini: un clic sulla riga OPZIONI in fondo, o il tasto `O`. Si torna con `Esc`, con `Invio` o con TORNA. In volo non si apre, ma `I` e `F10` funzionano sempre.
+
+Un clic sul valore: a sinistra indietro, a destra avanti. Sul nome: avanti. Da tastiera, le frecce: su e giù per scegliere, sinistra e destra per cambiare. In fondo, cosa fa la voce scelta. **VALORI DI SERIE** riporta tutto com'era. Le scelte restano per la prossima volta, in `replay/opzioni.txt`.
+
+| Voce | Che cosa cambia |
+|---|---|
+| Cartellini di aiuto | Accesi o spenti. Anche col tasto `I` |
+| Attesa del cartellino | Quanto resta fermo il puntatore prima che compaia: da 0,25 a 2 s |
+| Uscita | Nitida, a multipli interi con le bande attorno, o sfumata su tutta la finestra. Anche con `F10` |
+| Morse dell'ARK | Il volume, da 0 a 10: per ora è l'unico suono |
+| Mouse a sfera | Normale, o invertito: si afferra il terreno e lo si trascina |
+| Sensibilità della sfera | Quanti conteggi per un campo dell'immagine: meno conteggi, più veloce |
+| Mouse a leva | Quanti pixel dal punto di pressione fanno il pieno comando |
+| Velocità massima | Campi al secondo a pieno comando |
+| Tasto lento | La velocità col tasto lento tenuto |
+| Zona morta | Assi analogici: quanta deflessione non conta |
+| Curva | Assi analogici: più alta, più fine al centro e più brusca in fondo |
+| Tocco del tasto | Quanti campi per un tocco breve del tastierino |
+| Rampa del tasto | In quanti secondi il tasto tenuto arriva alla velocità piena |
+
+**La prova del comando.** A destra una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro: un campo è tutta la larghezza. Sotto, la curva dell'asse con le regolazioni di adesso. Sono regolazioni dei comandi: i limiti della torretta restano quelli veri, e un volo si rivede uguale con qualunque regolazione, perché il nastro tiene il comando già fatto.
+
+I valori di serie del comando stanno in `data/comandi/comandi.toml`, insieme ai tasti, che per ora si cambiano solo lì. Difficoltà e regole della partita verranno con la partita veloce.
+
