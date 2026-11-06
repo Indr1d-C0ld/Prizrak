@@ -963,6 +963,92 @@ void ResaTerreno::disegna_segni(Tela& tela, const Camera& cam, const std::vector
     }
 }
 
+void ResaTerreno::disegna_conche(Tela& tela, const Camera& cam, const std::vector<ConcaSuolo>& conche, std::uint8_t terra, double temperatura) const {
+    // Il suolo disegnato è una maglia da 90 m: una buca non ci sta. Dove la maglia è quella (nello z-buffer, entro la solita tolleranza) ogni pixel segue il suo raggio fin dentro la conca,
+    // la stessa parabola di Terreno::profilo, e prende luce e ombra da lì. Davanti al labbro, che è un modello vero, e a chi sta sopra, non si tocca niente
+    const Rettangolo& vv = cam.vista();
+    const int W = tela.larghezza();
+    const double f = cam.focale();
+    const V3 cp = cam.pos(), &av = cam.avanti(), &de = cam.destra(), &us = cam.su(), &so = il_.sole;
+    for (const ConcaSuolo& q : conche) {
+        const double R = q.diametro / 2.0, H = q.diametro / 4.0, L = q.diametro * 0.08, k = (H + L) / (R * R), r0 = R * std::sqrt(H / (H + L));
+        const V3 c{q.x, q.y, q.z};
+        const double dist = norma(c - cp);
+        if (dist > il_.visibilita || f * r0 / std::max(dist, 1.0) < 0.4) continue;
+        const double ox = cp.x - q.x, oy = cp.y - q.y, oz = cp.z - q.z - q.gx * ox - q.gy * oy;
+        if (oz <= 0.05) continue;   // da sotto il piano la buca non si vede
+        // la scatola sullo schermo
+        double xmin = 1e18, xmax = -1e18, ymin = 1e18, ymax = -1e18;
+        bool davanti = true;
+        for (int i = 0; i < 12 && davanti; ++i) {
+            const double a = i * 6.283185307179586 / 12.0, dx = 1.1 * r0 * std::sin(a), dy = 1.1 * r0 * std::cos(a);
+            const V3 p = cam.in_camera({q.x + dx, q.y + dy, q.z + q.gx * dx + q.gy * dy});
+            if (p.z < 0.5) {
+                davanti = false;
+                break;
+            }
+            const double sx = cam.cx() + f * p.x / p.z, sy = cam.cy() - f * p.y / p.z;
+            xmin = std::min(xmin, sx), xmax = std::max(xmax, sx), ymin = std::min(ymin, sy), ymax = std::max(ymax, sy);
+        }
+        if (!davanti) {
+            if (cam.in_camera(c).z < -2.0 * r0) continue;
+            xmin = vv.x, xmax = vv.x + vv.w, ymin = vv.y, ymax = vv.y + vv.h;
+        }
+        const int x0 = std::max(static_cast<int>(std::floor(xmin)), vv.x), x1 = std::min(static_cast<int>(std::ceil(xmax)) + 1, vv.x + vv.w);
+        const int y0 = std::max(static_cast<int>(std::floor(ymin)), vv.y), y1 = std::min(static_cast<int>(std::ceil(ymax)) + 1, vv.y + vv.h);
+        if (x0 >= x1 || y0 >= y1) continue;
+        // il Sole sul piano; l'ombra delle nubi e del rilievo vale per tutta la conca, come per la maglia attorno
+        const double sz = so.z - q.gx * so.x - q.gy * so.y;
+        double forza = il_.diffusa;
+        if (il_.ombre_rilievo && in_ombra(q.c, q.r)) forza = 0.0;
+        if (forza > 0.0 && so.z > 0.05)
+            for (const StratoNube& n : il_.nubi)
+                if (n.base > q.z && n.copre(q.x + so.x / so.z * (n.base - q.z), q.y + so.y / so.z * (n.base - q.z))) forza *= 0.3;
+        const double tau = il_.termico ? std::exp(-il_.termico->beta_m * dist) : 0.0;
+        const auto caldo = il_.termico ? ResaTermica::indice(tau * temperatura + (1.0 - tau) * il_.termico->aria) : std::uint8_t{0};
+        const int kf0 = std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15);
+        for (int py = y0; py < y1; ++py) {
+            std::uint8_t* riga = tela.riga(py);
+            float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+            const double sv = (cam.cy() - (py + 0.5)) / f;
+            for (int px = x0; px < x1; ++px) {
+                const double su = (px + 0.5 - cam.cx()) / f;
+                const double dx = av.x + de.x * su + us.x * sv, dy = av.y + de.y * su + us.y * sv, dz = av.z + de.z * su + us.z * sv;
+                const double dp = dz - q.gx * dx - q.gy * dy;
+                if (dp >= -1e-6) continue;
+                const double tp = -oz / dp, xp = ox + tp * dx, yp = oy + tp * dy;
+                if (tp < 0.3 || xp * xp + yp * yp >= r0 * r0) continue;
+                if (zr[px] == 0.0f || zr[px] > 1.02 / tp) continue;
+                // dentro: dal piano in giù fino alla parabola. La radice più lontana è quella che la parete ferma
+                const double a2 = k * (dx * dx + dy * dy), b2 = 2.0 * k * (ox * dx + oy * dy) - dp, c2 = k * (ox * ox + oy * oy) - H - oz;
+                const double disc = std::max(b2 * b2 - 4.0 * a2 * c2, 0.0);
+                const double t = a2 > 1e-12 ? (-b2 + std::sqrt(disc)) / (2.0 * a2) : -c2 / b2;
+                const double X = ox + t * dx, Y = oy + t * dy;
+                zr[px] = static_cast<float>(1.0 / std::max(t, 0.3));
+                if (il_.termico) {
+                    riga[px] = caldo;
+                    continue;
+                }
+                const double nx = -(q.gx + 2.0 * k * X), ny = -(q.gy + 2.0 * k * Y), nn = 1.0 / std::sqrt(nx * nx + ny * ny + 1.0);
+                double diretta = forza * std::max(0.0, (nx * so.x + ny * so.y + so.z) * nn);
+                // la parete dalla parte del Sole fa ombra: il raggio verso il Sole riprende la parabola sotto il labbro
+                if (diretta > 0.0) {
+                    const double as = k * (so.x * so.x + so.y * so.y), bs = 2.0 * k * (X * so.x + Y * so.y) - sz;
+                    if (as > 1e-12 && bs < 0.0) {
+                        const double ts = -bs / as, Xs = X + ts * so.x, Ys = Y + ts * so.y;
+                        if (Xs * Xs + Ys * Ys <= R * R) diretta = 0.0;
+                    }
+                }
+                // il fondo è bruciato
+                const double fondo = 1.0 - (X * X + Y * Y) / (r0 * r0);
+                const double lv = std::clamp((il_.ambiente + diretta) * (1.0 - 0.45 * fondo), 0.0, 30.999);
+                const int livello = static_cast<int>(lv), soglia = BAYER4[py & 3][px & 3];
+                riga[px] = nebbia_(kf0, luce_(livello + (soglia < (lv - livello) * 16 ? 1 : 0), terra));
+            }
+        }
+    }
+}
+
 void ResaTerreno::disegna_puntini(Tela& tela, const Camera& cam, const std::vector<PuntinoMondo>& puntini, double temperatura) {
     const Rettangolo& vv = cam.vista();
     const int W = tela.larghezza();

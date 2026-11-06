@@ -299,7 +299,21 @@ bool Radar::linea_di_vista(const Terreno& t, double xa, double ya, double za, do
         const double d1 = s * d, d2 = d - d1;
         const double linea = za + (zb - za) * s;
         const double rigonfio = d1 * d2 / (2.0 * RAGGIO_EFFICACE);   // la Terra curva si alza in mezzo
-        if (t.quota(xa + (xb - xa) * s, ya + (yb - ya) * s) + rigonfio > linea) return false;
+        if (t.quota_griglia(xa + (xb - xa) * s, ya + (yb - ya) * s) + rigonfio > linea) return false;
+    }
+    // I crateri sono più piccoli del passo: si guardano a parte, solo quelli che la linea attraversa
+    const double dx = xb - xa, dy = yb - ya, n2 = std::max(dx * dx + dy * dy, 1.0);
+    for (const Terreno::Timbro& k : t.timbri()) {
+        const double giro = 1.5 * k.diametro;
+        const double s0 = ((k.x - xa) * dx + (k.y - ya) * dy) / n2, mezzo = std::sqrt(n2);
+        if (std::hypot(xa + dx * s0 - k.x, ya + dy * s0 - k.y) > giro) continue;
+        const double da = std::max(s0 - giro / mezzo, 0.0), a = std::min(s0 + giro / mezzo, 1.0);
+        const int passi = std::max(static_cast<int>((a - da) * mezzo / (k.diametro / 16.0)), 1);
+        for (int i = 0; i <= passi; ++i) {
+            const double s = da + (a - da) * i / passi;
+            const double d1 = s * d, rigonfio = d1 * (d - d1) / (2.0 * RAGGIO_EFFICACE);
+            if (t.quota(xa + dx * s, ya + dy * s) + rigonfio > za + (zb - za) * s) return false;
+        }
     }
     return true;
 }

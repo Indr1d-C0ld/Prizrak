@@ -14,34 +14,36 @@ namespace {
 constexpr std::size_t MAX_CRATERI = 400, MAX_MACERIE = 500, MAX_INCENDI = 64;
 constexpr double FUOCO_M = 30.0;   // fin dove il fuoco salta: STIMA [B], dossier 16 §5.9, «da casa a casa per vicinanza e vento»
 constexpr double RAGGI_MACERIE[] = {4.0, 8.0, 16.0, 32.0, 64.0};
-constexpr double RAGGI_LABBRI[] = {1.5, 2.5, 3.5, 5.0};
 constexpr double ORE_GENIO = 8.0;
 constexpr std::size_t MAX_CELLE_FUOCO = 150;
 
-// Il labbro del cratere: un anello di terra alto un decimo del diametro, che sale da fuori e ridiscende dentro (dossier 16 §6.1)
-std::unique_ptr<Modello> labbro(double r) {
+// Il labbro e la coltre vicina: dall'orlo della conca fino a due raggi, fatti di quote vere del suolo, sulla maglia che si vede (dossier 16 §6.1)
+std::unique_ptr<Modello> labbro(const Terreno& t, double x, double y, double z, double d, std::uint8_t colore) {
     auto m = std::make_unique<Modello>();
     m->nome = "Labbro";
     m->categoria = "struttura";
-    m->materiali.push_back({"terra", static_cast<std::uint8_t>(indice_rampa("sabbia", 5)), false});
-    m->chiuso = true;
-    constexpr int N = 10;
-    const double piani[][2] = {{r * 1.45, 0.0}, {r * 1.1, r * 0.2}, {r * 0.9, 0.0}};
-    for (const auto& p : piani)
+    m->materiali.push_back({"terra", colore, false});
+    constexpr int N = 16;
+    const double R = d / 2.0, r0 = R * std::sqrt(0.25 / 0.33);
+    const double giri[] = {2.0 * R, 1.55 * R, 1.25 * R, R, 0.5 * (R + r0), r0};
+    int g = 0;
+    for (const double r : giri) {
+        const double alza = g == 0 ? -0.03 : 0.04;
+        ++g;
         for (int k = 0; k < N; ++k) {
-            const double a = 2.0 * std::numbers::pi * k / N;
-            m->vertici.push_back(static_cast<float>(p[0] * std::cos(a)));
-            m->vertici.push_back(static_cast<float>(p[0] * std::sin(a)));
-            m->vertici.push_back(static_cast<float>(p[1]));
+            const double a = 2.0 * std::numbers::pi * k / N, px = x + r * std::sin(a), py = y + r * std::cos(a);
+            m->vertici.push_back(static_cast<float>(r * std::cos(a)));   // la x del modello è la prua, a prua zero è il nord
+            m->vertici.push_back(static_cast<float>(r * std::sin(a)));
+            m->vertici.push_back(static_cast<float>(t.quota_maglia(px, py) + t.rilievo(px, py) + alza - z));
         }
-    for (int k = 0; k < N; ++k) {
-        const int j = (k + 1) % N;
-        m->facce.push_back({k, j, N + j, N + k});
-        m->materiale_faccia.push_back(0);
-        m->facce.push_back({N + k, N + j, 2 * N + j, 2 * N + k});
-        m->materiale_faccia.push_back(0);
     }
-    m->raggio = static_cast<float>(r * 1.5);
+    for (int q = 0; q + 1 < g; ++q)
+        for (int k = 0; k < N; ++k) {
+            const int j = (k + 1) % N;
+            m->facce.push_back({q * N + k, q * N + j, (q + 1) * N + j, (q + 1) * N + k});
+            m->materiale_faccia.push_back(0);
+        }
+    m->raggio = static_cast<float>(2.1 * R + 1.0);
     return m;
 }
 
@@ -107,8 +109,9 @@ void VoloProva::azzera_danni() {
             interruzioni_.push_back({q[0], q[1]});
             if (colonne_) colonne_->interrompi(q[0], q[1], 40.0);
         }
-    if (modelli_labbri_.empty())
-        for (const double r : RAGGI_LABBRI) modelli_labbri_.push_back(labbro(r));
+    modelli_labbri_.clear();
+    conche_.clear();
+    terreno_possesso_->togli_timbri();
     if (modelli_macerie_.empty())
         for (const double r : RAGGI_MACERIE)
             for (int v = 0; v < 2; ++v) modelli_macerie_.push_back(cumulo(r, v));
@@ -119,33 +122,42 @@ void VoloProva::azzera_danni() {
             celle_arse_[static_cast<std::uint64_t>((q[0] - terreno_.x(0)) / terreno_.lato() + 0.5) << 16 | static_cast<std::uint64_t>((terreno_.y(0) - q[1]) / terreno_.lato() + 0.5)] = 1;   // il bosco già bruciato non brucia due volte
         }
         else {
-            aggiungi_cratere(q[0], q[1], terreno_.quota(q[0], q[1]), q[2]);
+            aggiungi_cratere(q[0], q[1], q[2]);
         }
     }
 }
 
-void VoloProva::aggiungi_cratere(double x, double y, double z, double d) {
+void VoloProva::aggiungi_cratere(double x, double y, double d) {
     if (crateri_.size() >= MAX_CRATERI) return;
     crateri_.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(d)});
-    // Dal più largo al più stretto: la bruciatura a retino, la coltre di terra, poi la conca: il fondo buio e la parete che guarda il Sole più chiara (dossier 16 §6.1 e §8.5).
-    // Il labbro attorno è un rilievo vero, un anello nello z-buffer. Il suolo della simulazione non cambia: una buca di cinque metri non esiste su una griglia di 90
-    const float fx = static_cast<float>(x), fy = static_cast<float>(y), fz = static_cast<float>(z) + 0.3f, r = static_cast<float>(d / 2.0);
+    // Prima di tutto nel suolo della simulazione: ci si sbatte, ci finisce la bomba dopo, ferma la linea di vista (dossier 16 §6.6)
+    terreno_possesso_->timbra(crateri_.back()[0], crateri_.back()[1], d);
+    const Terreno::Timbro& timbro = terreno_.timbri().back();
+    // Poi da vedere. Da lontano la bruciatura a retino e la coltre di terra; da vicino la conca, pixel per pixel, e il labbro, un modello fatto di quelle stesse quote
+    const double z = terreno_.quota_maglia(timbro.x, timbro.y);
+    const float fx = static_cast<float>(timbro.x), fy = static_cast<float>(timbro.y), fz = static_cast<float>(z) + 0.3f, r = static_cast<float>(d / 2.0);
     const auto terra = static_cast<std::uint8_t>(indice_rampa("sabbia", 5)), scuro = static_cast<std::uint8_t>(indice_rampa("grigio scuro", 3));
     segni_suolo_.push_back({fx, fy, fz, r * 6.0f, scuro, 3, true});
     segni_suolo_.push_back({fx, fy, fz, r * 3.0f, terra, 8, true});
-    segni_suolo_.push_back({fx, fy, fz, r * 1.05f, static_cast<std::uint8_t>(indice_rampa("sabbia", 3)), 16, true});
-    const double sn = std::hypot(il_.sole.x, il_.sole.y), sx = sn > 0.01 ? il_.sole.x / sn : 0.0, sy = sn > 0.01 ? il_.sole.y / sn : 1.0;
-    // la parete al di là del fondo, rispetto al Sole, prende luce
-    segni_suolo_.push_back({fx - static_cast<float>(sx) * r * 0.22f, fy - static_cast<float>(sy) * r * 0.22f, fz, r * 0.8f, static_cast<std::uint8_t>(indice_rampa("sabbia", 7)), 16, true});
-    segni_suolo_.push_back({fx + static_cast<float>(sx) * r * 0.1f, fy + static_cast<float>(sy) * r * 0.1f, fz, r * 0.62f, static_cast<std::uint8_t>(blocco::NERI + 1), 16, false});
-    if (!modelli_labbri_.empty()) {
-        std::size_t scelta = 0;
-        while (scelta + 1 < std::size(RAGGI_LABBRI) && RAGGI_LABBRI[scelta] < d / 2.0) ++scelta;
-        Istanza i;
-        i.modello = modelli_labbri_[scelta].get();
-        i.x = x, i.y = y, i.z = z;
-        i.prua = 360.0 * uniforme_danni(crateri_.size(), 62u);
-        labbri_.push_back(i);
+    segni_suolo_.push_back({fx, fy, fz, r * 1.2f, terra, 16, true});
+    const double p = static_cast<double>(r);
+    ConcaSuolo c;
+    c.x = timbro.x, c.y = timbro.y, c.z = z, c.diametro = timbro.diametro;
+    c.gx = (terreno_.quota_maglia(timbro.x + p, timbro.y) - terreno_.quota_maglia(timbro.x - p, timbro.y)) / (2.0 * p);
+    c.gy = (terreno_.quota_maglia(timbro.x, timbro.y + p) - terreno_.quota_maglia(timbro.x, timbro.y - p)) / (2.0 * p);
+    c.c = std::clamp(static_cast<int>((timbro.x - terreno_.x(0)) / terreno_.lato() + 0.5), 0, terreno_.colonne() - 1);
+    c.r = std::clamp(static_cast<int>((terreno_.y(0) - timbro.y) / terreno_.lato() + 0.5), 0, terreno_.righe() - 1);
+    conche_.push_back(c);
+    Istanza i;
+    i.x = timbro.x, i.y = timbro.y, i.z = z;
+    labbri_.push_back(i);
+    modelli_labbri_.emplace_back();
+    // chi gli sta accanto si è mosso con lui: quote nuove anche per i labbri vicini
+    for (std::size_t k = 0; k < labbri_.size(); ++k) {
+        const Terreno::Timbro& v = terreno_.timbri()[k];
+        if (std::hypot(v.x - timbro.x, v.y - timbro.y) > 2.0 * (v.diametro + timbro.diametro)) continue;
+        modelli_labbri_[k] = labbro(terreno_, v.x, v.y, labbri_[k].z, v.diametro, terra);
+        labbri_[k].modello = modelli_labbri_[k].get();
     }
 }
 

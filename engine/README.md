@@ -187,6 +187,17 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### I crateri nel suolo (correzione 0.43.1)
+
+Dossier 16 §6.1 e §6.6: il suolo della simulazione è griglia più timbri.
+
+- **Timbri** (`Terreno::timbra`, `rilievo`, `profilo`): `quota()` è ora griglia più crateri, per tutti i suoi lettori: collisioni, bombe, Relyef, mezzi. `Balistica` non è stata cambiata: legge il suolo che c'è. Griglia spaziale da 64 m, somma in ordine di creazione, limite a 1,2 volte il cratere più fondo. Forma: parabola fino a R, profonda D/4; labbro 0,08·D; coltre `(R/r)³` fino a 3R. PROPOSTA del dossier. Centro a 10 cm e diametro al cm, come il teatro li salva: il suolo è lo stesso dopo una sortita.
+- **Copie:** la griglia è in una parte condivisa (`Griglia`); ogni `VoloProva` ha la sua copia di `Terreno` coi suoi timbri. `Luoghi` e `Popolamento` restano sul terreno del teatro: gli oggetti non sprofondano.
+- **Linea di vista** (`Radar::linea_di_vista`): la griglia col solo passo da 67 m (`quota_griglia`), poi ogni timbro attraversato con un passo di D/16. I crateri costano solo quando sono sulla linea.
+- **Disegno:** `ResaTerreno::disegna_conche` segue il raggio di ogni pixel fin dentro la parabola, dove nello z-buffer c'è la maglia: luce per normale, ombra della parete, fondo annerito, z scritta. Il labbro è un modello per cratere con le quote vere (`labbro`), sulla maglia come è disegnata (`quota_maglia`); si disegna da 4 pixel di diametro. I labbri vicini si rifanno quando una buca nuova li tocca.
+- **Non ancora:** case, strade, siti e relitti non seguono la buca. Il tipo di superficie di piste e strade non cambia (§6.6, punto 7): per le strade ci sono le interruzioni, per le piste serve l'atterraggio. Conche sovrapposte si disegnano una per una, non come la somma che usa la simulazione. Niente ombra del labbro all'esterno. **Mai guardato in una missione volata**; provato con le prove e con immagini da banco.
+- **Impronta del pilota:** invariata, `21310ECDE2A25405`.
+
 ### I limiti del danno (nodo 43, 0.43.0)
 
 I limiti lasciati dal nodo 42. Dossier 16 §2.5, §2.7, §5.1, §5.2, §5.5, §5.9, §6.1.
@@ -197,7 +208,7 @@ I limiti lasciati dal nodo 42. Dossier 16 §2.5, §2.7, §5.1, §5.2, §5.5, §5
 - **Siti e colonne** (`DifesaAerea::colpo` e `Colonne::colpo` con `W_kg`, `DanniCorpi`, schermi): come il mondo. La tabella `data/danni` dice solo se quell'arma li tocca; il vecchio `colpo` resta per le prove. In `corpi.toml`: `schegge` su lanciatori e generatori, classe per i posti comando, e `categoria = "struttura"` per i rinforzati (il Lynx HAS.2 era un hangar).
 - **Crollo in sequenza** (`in_caduta_`, `Popolamento::Cadute`): `1,5·sqrt(2H/g)`, da 0,8 a 10 s; `resta` da 1 a 0,12 col quadrato del tempo; polvere e cumulo alla fine. STIMA sul §5.1. Chi viene da una sortita prima è già giù.
 - **Strade** (`interrompi_strada`, `Colonne::interrompi`, `StatoTeatro::strade_interrotte`, righe `I|`): buca entro 5 m, o crollato da 50 t col bordo sulla strada. Ferma la colonna entro 40 m, toglie il traffico entro 90 m. Otto ore di genio: STIMA sul §5.5. Niente deviazioni.
-- **Rilievo** (`aggiungi_cratere`, `labbro`, `labbri_`): conca con parete illuminata secondo il Sole e labbro a 10 facce vero, alto 0,1·D. La simulazione resta sulla griglia da 90 m: nessuna collisione né linea di vista, nessun timbro del §6.6.
+- **Rilievo** (`aggiungi_cratere`, `labbro`, `labbri_`): conca e labbro solo disegnati. Dalla 0.43.1 sono nel suolo.
 - **Fronte di fuoco** (`celle_fuoco_`, `celle_arse_`, `passo_fuoco_campi`): ogni 30 s, verso le 4 celle, con la velocità del §5.9 e il vento; quanto è secco dipende dal giorno. STIMA. Le celle arse restano in `StatoTeatro::crateri` col diametro negativo. In 15 minuti di conifere (prova, senza spegnimento): 9 celle a luglio, 5 a ottobre, 1 con la pioggia.
 - **HAS** (`danno_hangar`): colpi sull'arco sommati in unità da 90 kg, cioè la bomba da 226 kg del requisito. Oltre: scoppio interno, getto dalle porte. STIMA: niente Young né spolette. Bunker, igloo e casematte seguono le soglie della classe. Il contenuto non è tracciato.
 - **Impronta del pilota:** da `5ADB2C01DDD0865A` a `21310ECDE2A25405`, stessi 25.479 passi, stesso esito e voto; ora la bomba toglie anche altri pezzi della batteria secondo schegge e pressione.

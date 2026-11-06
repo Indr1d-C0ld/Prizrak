@@ -750,7 +750,7 @@ private:
     std::string vista_ = "frontale";
     int inquadratura_ = 0;
     std::unique_ptr<Modello> mod_prizrak_, mod_kab_, mod_mim_;   // data/modelli/, se ci sono
-    std::shared_ptr<const Terreno> terreno_possesso_;
+    std::shared_ptr<Terreno> terreno_possesso_;   // la griglia è di tutti, i crateri di questo volo
     const Terreno& terreno_;
     std::shared_ptr<const Luoghi> luoghi_;
     std::shared_ptr<Popolamento> mondo_;       // abitati, oggetti e strade: solo da vedere
@@ -793,7 +793,8 @@ private:
     };
     std::vector<Caduta> in_caduta_;
     std::vector<std::array<float, 2>> interruzioni_;
-    std::vector<Istanza> labbri_;
+    std::vector<Istanza> labbri_, labbri_visti_;
+    std::vector<ConcaSuolo> conche_;
     std::vector<std::unique_ptr<Modello>> modelli_labbri_;
     struct CellaFuoco {
         int c = 0, r = 0;
@@ -811,7 +812,7 @@ private:
     void passo_fuoco_campi();
     void danno_hangar(const Popolamento::CorpoVicino& c, double W_kg, double dist);
     void passo_danni(double dt);
-    void aggiungi_cratere(double x, double y, double z, double diametro);
+    void aggiungi_cratere(double x, double y, double diametro);
     void aggiungi_macerie(const Popolamento::CorpoVicino& c);
     void azzera_danni();
     bool brucia_gia(std::uint32_t blocco, std::uint32_t indice) const;

@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "danni_mondo.hpp"
+#include "nucleo/radar.hpp"
 #include "doctest.h"
 #include "grafica/popolamento.hpp"
 #include "grafica/tela.hpp"
@@ -1784,6 +1785,67 @@ TEST_CASE("limiti del danno: d'estate il bosco fa un fronte, in autunno brucia a
     CHECK(luglio > ottobre);
     CHECK(ottobre >= 1);
     CHECK(pioggia == 1);
+}
+
+TEST_CASE("rilievo: il cratere sta nel suolo, con conca e labbro, e ogni copia del terreno ha i suoi") {
+    Terreno t = Terreno::piatto(100, 90.0, 300.0);
+    const Terreno intatta = t;
+    t.timbra(10.0, 20.0, 4.8);
+    const double H = 4.8 / 4.0, L = 4.8 * 0.08;
+    CHECK(t.quota(10.0, 20.0) == doctest::Approx(300.0 - H));              // il fondo
+    CHECK(t.quota(12.4, 20.0) == doctest::Approx(300.0 + L));              // il labbro
+    CHECK(t.quota(10.0, 24.0) > 300.0);                                    // la coltre
+    CHECK(t.quota(10.0, 24.0) < 300.0 + L);
+    CHECK(t.quota(17.3, 20.0) == doctest::Approx(300.0));                  // oltre tre raggi niente
+    CHECK(t.quota_griglia(10.0, 20.0) == doctest::Approx(300.0));
+    CHECK(intatta.quota(10.0, 20.0) == doctest::Approx(300.0));
+    CHECK(intatta.timbri().empty());
+    // un tappeto di bombe non scava pozzi
+    for (int i = 0; i < 5; ++i) t.timbra(10.0, 20.0, 4.8);
+    CHECK(t.quota(10.0, 20.0) == doctest::Approx(300.0 - 1.2 * H));
+    t.togli_timbri();
+    CHECK(t.quota(10.0, 20.0) == doctest::Approx(300.0));
+    // la maglia passa dai vertici come la griglia, e sulla diagonale fa la media dei due capi
+    const Terreno v = Terreno::carica(DATI + "/terreno/fulda");
+    const double x0 = v.x(500), y0 = v.y(500);
+    CHECK(v.quota_maglia(x0 + 1e-6, y0 - 1e-6) == doctest::Approx(v.quota_cella(500, 500)).epsilon(1e-5));
+    CHECK(v.quota_maglia(x0 + 45.0, y0 - 45.0) == doctest::Approx(0.5 * (v.quota_cella(500, 500) + v.quota_cella(501, 501))).epsilon(1e-6));
+}
+
+TEST_CASE("rilievo: la linea di vista radente si ferma sul labbro, quella alta no") {
+    Terreno t = Terreno::piatto(100, 90.0, 300.0);
+    CHECK(Radar::linea_di_vista(t, -33.0, 10.0, 300.2, 33.0, 10.0, 300.2));
+    t.timbra(0.0, 10.0, 4.8);   // molto meno del passo della griglia: col solo campionamento non si vedrebbe
+    CHECK_FALSE(Radar::linea_di_vista(t, -33.0, 10.0, 300.2, 33.0, 10.0, 300.2));
+    CHECK(Radar::linea_di_vista(t, -33.0, 10.0, 301.0, 33.0, 10.0, 301.0));
+    CHECK(Radar::linea_di_vista(t, -33.0, 30.0, 300.2, 33.0, 30.0, 300.2));   // accanto
+}
+
+TEST_CASE("rilievo: una bomba scava il suolo di quel volo, non degli altri, e nella sortita dopo la buca c'è ancora") {
+    VoloProva a(DATI), b(DATI);
+    double x = 0.0, y = 0.0;
+    a.terreno().metri(50.4505, 9.7905, x, y);
+    const double prima = a.terreno().quota(x, y);
+    a.colpo_mondo(x, y, prima, 159.0);
+    REQUIRE(a.crateri_mondo() == 1);
+    const Terreno::Timbro k = a.terreno().timbri().front();
+    const double fondo = a.terreno().quota(k.x, k.y);
+    CHECK(fondo < a.terreno().quota_griglia(k.x, k.y) - 0.5);
+    CHECK(a.terreno().quota(k.x + k.diametro / 2.0, k.y) > a.terreno().quota_griglia(k.x + k.diametro / 2.0, k.y));
+    CHECK(b.terreno().quota(k.x, k.y) == doctest::Approx(a.terreno().quota_griglia(k.x, k.y)));
+    // la seconda bomba sulla stessa buca parte da lì, e il suolo è lo stesso dopo il salvataggio
+    a.colpo_mondo(k.x, k.y, fondo, 159.0);
+    REQUIRE(a.crateri_mondo() == 2);
+    const double dopo = a.terreno().quota(k.x, k.y);
+    CHECK(dopo <= fondo);
+    const StatoTeatro s = StatoTeatro::da_testo(a.chiudi_sortita(600.0).in_testo());
+    b.imposta_stato(s);
+    CHECK(b.terreno().timbri().size() == 2);
+    CHECK(b.terreno().quota(k.x, k.y) == doctest::Approx(dopo));
+    CHECK(b.terreno().quota(k.x + 2.0, k.y + 1.0) == doctest::Approx(a.terreno().quota(k.x + 2.0, k.y + 1.0)));
+    // ricominciando la guerra il suolo torna intero
+    b.imposta_stato(StatoTeatro{});
+    CHECK(b.terreno().timbri().empty());
 }
 
 TEST_CASE("limiti del danno: l'hangar regge una bomba piccola, e scoppia dentro con una grande o col secondo colpo") {

@@ -63,14 +63,15 @@ Terreno Terreno::carica(const std::string& cartella, int margine) {
     t.origine_ = cartella;
     t.allarga(margine);
     t.calcola_estremi();
+    t.sigilla();
     return t;
 }
 
 void Terreno::allarga(int margine) {
     if (margine <= 0) return;
     double somma = 0.0;
-    for (int c = 0; c < colonne_; ++c) somma += quota_cella(c, 0) + quota_cella(c, righe_ - 1);
-    for (int r = 0; r < righe_; ++r) somma += quota_cella(0, r) + quota_cella(colonne_ - 1, r);
+    for (int c = 0; c < colonne_; ++c) somma += quote_[indice(c, 0)] + quote_[indice(c, righe_ - 1)];
+    for (int r = 0; r < righe_; ++r) somma += quote_[indice(0, r)] + quote_[indice(colonne_ - 1, r)];
     quota_oltre_ = somma / (2.0 * (colonne_ + righe_));
     const int nc = colonne_ + 2 * margine, nr = righe_ + 2 * margine;
     std::vector<float> quote(static_cast<std::size_t>(nc) * nr);
@@ -81,7 +82,7 @@ void Terreno::allarga(int margine) {
             const int cd = std::clamp(c - margine, 0, colonne_ - 1), rd = std::clamp(r - margine, 0, righe_ - 1);
             const int d = std::max(std::abs(c - margine - cd), std::abs(r - margine - rd));
             const std::size_t i = static_cast<std::size_t>(r) * nc + c;
-            const double z = quota_cella(cd, rd);
+            const double z = quote_[indice(cd, rd)];
             const double s = static_cast<double>(d) / margine;
             quote[i] = static_cast<float>(d == margine ? quota_oltre_ : z + (quota_oltre_ - z) * s * s * (3.0 - 2.0 * s));
             if (d == 0) suolo[i] = suolo_[indice(cd, rd)];
@@ -134,6 +135,7 @@ Terreno Terreno::procedurale(int lato_celle, double lato_m, std::uint64_t seme) 
         }
     t.origine_ = "procedurale";
     t.calcola_estremi();
+    t.sigilla();
     return t;
 }
 
@@ -148,6 +150,7 @@ Terreno Terreno::piatto(int lato_celle, double lato_m, double quota) {
     t.suolo_.assign(n, static_cast<std::uint8_t>(Suolo::prati));
     t.origine_ = "piatto";
     t.calcola_estremi();
+    t.sigilla();
     return t;
 }
 
@@ -157,13 +160,82 @@ void Terreno::calcola_estremi() {
     zmax_ = b == quote_.end() ? 0.0 : *b;
 }
 
-double Terreno::quota(double x, double y) const {
+void Terreno::sigilla() {
+    auto g = std::make_shared<Griglia>();
+    g->quote = std::move(quote_);
+    g->suolo = std::move(suolo_);
+    q_ = g->quote.data();
+    s_ = g->suolo.data();
+    griglia_ = std::move(g);
+}
+
+double Terreno::quota_griglia(double x, double y) const {
     const double fc = std::clamp((x - x0_) / lato_, 0.0, colonne_ - 1.0001);
     const double fr = std::clamp((y0_ - y) / lato_, 0.0, righe_ - 1.0001);
     const int c = static_cast<int>(fc), r = static_cast<int>(fr);
     const double tc = fc - c, tr = fr - r;
     return (quota_cella(c, r) * (1 - tc) + quota_cella(c + 1, r) * tc) * (1 - tr) +
            (quota_cella(c, r + 1) * (1 - tc) + quota_cella(c + 1, r + 1) * tc) * tr;
+}
+
+double Terreno::quota_maglia(double x, double y) const {
+    const double fc = std::clamp((x - x0_) / lato_, 0.0, colonne_ - 1.0001);
+    const double fr = std::clamp((y0_ - y) / lato_, 0.0, righe_ - 1.0001);
+    const int c = static_cast<int>(fc), r = static_cast<int>(fr);
+    const double tc = fc - c, tr = fr - r;
+    const double a = quota_cella(c, r), d = quota_cella(c + 1, r + 1);
+    // la diagonale va da (c, r) a (c + 1, r + 1), come i due triangoli di ResaTerreno::disegna_banda
+    return tc >= tr ? a + (quota_cella(c + 1, r) - a) * tc + (d - quota_cella(c + 1, r)) * tr : a + (quota_cella(c, r + 1) - a) * tr + (d - quota_cella(c, r + 1)) * tc;
+}
+
+double Terreno::profilo(double r, double diametro) {
+    const double R = diametro / 2.0, H = diametro / 4.0, L = diametro * 0.08;
+    if (r >= 3.0 * R) return 0.0;
+    if (r <= R) return -H + (H + L) * (r / R) * (r / R);
+    const double u = R / r;
+    return L * (u * u * u - 1.0 / 27.0) * 27.0 / 26.0;
+}
+
+namespace {
+constexpr double CELLA_TIMBRI_M = 64.0;
+std::int64_t chiave_timbri(double x, double y) {
+    return static_cast<std::int64_t>(std::floor(x / CELLA_TIMBRI_M)) * 4294967296LL + static_cast<std::int64_t>(std::floor(y / CELLA_TIMBRI_M));
+}
+}  // namespace
+
+void Terreno::timbra(double x, double y, double diametro) {
+    if (diametro <= 0.0) return;
+    x = std::round(x * 10.0) / 10.0;
+    y = std::round(y * 10.0) / 10.0;
+    diametro = std::round(diametro * 100.0) / 100.0;
+    const double raggio = 1.5 * diametro;
+    const int indice_timbro = static_cast<int>(timbri_.size());
+    if (timbri_.empty()) tx0_ = x - raggio, tx1_ = x + raggio, ty0_ = y - raggio, ty1_ = y + raggio;
+    timbri_.push_back({x, y, diametro});
+    tx0_ = std::min(tx0_, x - raggio), tx1_ = std::max(tx1_, x + raggio), ty0_ = std::min(ty0_, y - raggio), ty1_ = std::max(ty1_, y + raggio);
+    for (double a = std::floor((x - raggio) / CELLA_TIMBRI_M); a <= std::floor((x + raggio) / CELLA_TIMBRI_M); a += 1.0)
+        for (double b = std::floor((y - raggio) / CELLA_TIMBRI_M); b <= std::floor((y + raggio) / CELLA_TIMBRI_M); b += 1.0)
+            celle_timbri_[chiave_timbri(a * CELLA_TIMBRI_M, b * CELLA_TIMBRI_M)].push_back(indice_timbro);
+}
+
+void Terreno::togli_timbri() {
+    timbri_.clear();
+    celle_timbri_.clear();
+}
+
+double Terreno::somma_timbri(double x, double y) const {
+    const auto it = celle_timbri_.find(chiave_timbri(x, y));
+    if (it == celle_timbri_.end()) return 0.0;
+    double somma = 0.0, piu_fondo = 0.0;
+    for (const int i : it->second) {
+        const Timbro& t = timbri_[static_cast<std::size_t>(i)];
+        const double r = std::hypot(x - t.x, y - t.y);
+        if (r >= 1.5 * t.diametro) continue;
+        somma += profilo(r, t.diametro);
+        piu_fondo = std::max(piu_fondo, t.diametro / 4.0);
+    }
+    // un tappeto di bombe non scava pozzi: non oltre il cratere più fondo, più un quinto (§6.6, STIMA)
+    return std::max(somma, -1.2 * piu_fondo);
 }
 
 void Terreno::metri(double lat, double lon, double& x, double& y) const {

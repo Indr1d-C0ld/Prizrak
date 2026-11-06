@@ -2,9 +2,13 @@
 // Terreno di un teatro: griglia regolare di quote e classi del suolo nel piano locale (x verso est, y verso nord,
 // metri). File di tools/terreno (formato in tools/terreno/README.md): quote.ter «TER1», suolo.ter «SUO1»; riga 0 =
 // nord, colonna 0 = ovest; (x0, y0) è il centro della cella nord-ovest. Senza file, un terreno procedurale di prova.
+// Una griglia da 90 m non contiene una buca da 5: sopra ci sono i timbri dei crateri (dossier 16 §6.6). La griglia è una sola e si condivide; copiare un
+// Terreno non la duplica, e ogni copia ha i suoi timbri: ogni volo ha il suo suolo rotto.
 
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace prizrak {
@@ -30,9 +34,23 @@ public:
     // Coordinate del centro della cella (colonna, riga)
     double x(int c) const { return x0_ + c * lato_; }
     double y(int r) const { return y0_ - r * lato_; }
-    float quota_cella(int c, int r) const { return quote_[indice(c, r)]; }
-    Suolo suolo_cella(int c, int r) const { return static_cast<Suolo>(suolo_[indice(c, r)]); }
-    double quota(double x, double y) const;   // bilineare, bloccata ai bordi
+    float quota_cella(int c, int r) const { return q_[indice(c, r)]; }
+    Suolo suolo_cella(int c, int r) const { return static_cast<Suolo>(s_[indice(c, r)]); }
+    double quota(double x, double y) const { return quota_griglia(x, y) + rilievo(x, y); }   // il suolo vero: la griglia e i crateri
+    double quota_griglia(double x, double y) const;   // bilineare, bloccata ai bordi, senza crateri
+    double quota_maglia(double x, double y) const;    // senza crateri, sui due triangoli della cella come li disegna ResaTerreno
+    // I crateri (dossier 16 §6.1 e §6.6). Il centro si arrotonda a 10 cm e il diametro al cm, come il teatro li salva: dopo una sortita il suolo è lo stesso
+    struct Timbro {
+        double x = 0, y = 0, diametro = 0;
+    };
+    void timbra(double x, double y, double diametro);
+    void togli_timbri();
+    const std::vector<Timbro>& timbri() const { return timbri_; }
+    double rilievo(double x, double y) const {
+        return timbri_.empty() || x < tx0_ || x > tx1_ || y < ty0_ || y > ty1_ ? 0.0 : somma_timbri(x, y);
+    }
+    // La forma: conca parabolica fino al raggio, profonda D/4, labbro alto 0,08·D sull'orlo, coltre che cala fino a 3 raggi
+    static double profilo(double r, double diametro);
     double quota_minima() const { return zmin_; }
     double quota_massima() const { return zmax_; }
     // I bordi della zona in cui ci sono i dati, in metri: la griglia va oltre, del margine
@@ -49,13 +67,25 @@ private:
     std::size_t indice(int c, int r) const { return static_cast<std::size_t>(r) * colonne_ + c; }
     void calcola_estremi();
     void allarga(int margine);
+    void sigilla();   // fatto il terreno: la griglia passa alla parte condivisa
+    double somma_timbri(double x, double y) const;
 
     int colonne_ = 0, righe_ = 0, margine_ = 0;
     double quota_oltre_ = 0.0;
     double lato_ = 90.0, lat_c_ = 50.6, lon_c_ = 9.9, x0_ = 0.0, y0_ = 0.0;
     double zmin_ = 0.0, zmax_ = 0.0;
-    std::vector<float> quote_;
+    std::vector<float> quote_;            // solo mentre si costruisce
     std::vector<std::uint8_t> suolo_;
+    struct Griglia {
+        std::vector<float> quote;
+        std::vector<std::uint8_t> suolo;
+    };
+    std::shared_ptr<const Griglia> griglia_;
+    const float* q_ = nullptr;
+    const std::uint8_t* s_ = nullptr;
+    std::vector<Timbro> timbri_;          // in ordine di creazione: la somma è sempre nello stesso ordine
+    std::unordered_map<std::int64_t, std::vector<int>> celle_timbri_;
+    double tx0_ = 0, tx1_ = 0, ty0_ = 0, ty1_ = 0;
     std::string origine_;
 };
 

@@ -62,7 +62,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
       b7_(Carattere::carica(d + "/stile/caratteri/gost_b7.fnt")),
       fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")),
       cockpit_(d),
-      terreno_possesso_(teatro(d).terreno),
+      terreno_possesso_(std::make_shared<Terreno>(*teatro(d).terreno)),
       terreno_(*terreno_possesso_),
       luoghi_(teatro(d).luoghi),
       mondo_(teatro(d).mondo),
@@ -1317,7 +1317,7 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
             effetti_.esplosione(x, y, z, 10.0, false);
         } else if (a_terra) {
             const double fterr = su == Suolo::roccia ? 0.5 : meteo_ora_.pioggia_mm_h > 0.0 ? 1.2 : 1.0;
-            aggiungi_cratere(x, y, terreno_.quota(x, y), DanniCorpi::diametro_cratere(W_kg, fterr));
+            aggiungi_cratere(x, y, DanniCorpi::diametro_cratere(W_kg, fterr));
             // nel bosco e nei campi secchi può partire un fronte di fuoco (dossier 16 §5.9)
             if ((su == Suolo::latifoglie || su == Suolo::conifere || su == Suolo::prati || su == Suolo::campi) && meteo_ora_.pioggia_mm_h <= 0.0 &&
                 uniforme_danni(static_cast<std::uint64_t>(colpi_mondo_), 91u) < (su == Suolo::conifere ? 0.5 : 0.25))
@@ -2174,6 +2174,7 @@ void VoloProva::mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, d
     mondo_->raccogli(cam, visibilita, temperatura, &danni_mondo_, &tr, &cadute_, scena_mondo_);
     resa_->disegna_strade(t, cam, scena_mondo_.strade, temperatura);
     if (!segni_suolo_.empty()) resa_->disegna_segni(t, cam, segni_suolo_, temperatura + 8.0);
+    if (!conche_.empty()) resa_->disegna_conche(t, cam, conche_, static_cast<std::uint8_t>(indice_rampa("sabbia", 5)), temperatura + 8.0);
 }
 
 void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
@@ -2182,7 +2183,13 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     resa_->disegna_puntini(t, cam, scena_mondo_.puntini, temperatura);
     if (!relitti_traffico_.empty()) resa_->disegna_istanze(t, cam, relitti_traffico_, 0.0);
     if (!macerie_.empty()) resa_->disegna_istanze(t, cam, macerie_, 0.0);
-    if (!labbri_.empty()) resa_->disegna_istanze(t, cam, labbri_, 0.0);
+    // il labbro solo quando si vede: da lontano la maglia è più grossa, e lì bastano i segni
+    labbri_visti_.clear();
+    for (std::size_t k = 0; k < labbri_.size(); ++k) {
+        const double d = norma(V3{labbri_[k].x, labbri_[k].y, labbri_[k].z} - cam.pos());
+        if (cam.focale() * terreno_.timbri()[k].diametro / std::max(d, 1.0) >= 4.0) labbri_visti_.push_back(labbri_[k]);
+    }
+    if (!labbri_visti_.empty()) resa_->disegna_istanze(t, cam, labbri_visti_, 0.0);
     if (!soccorsi_vivi_.empty()) resa_->disegna_istanze(t, cam, soccorsi_vivi_, 0.0);
     if (!scena_mondo_.luci.empty()) resa_->disegna_luci(t, cam, scena_mondo_.luci);
 }

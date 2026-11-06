@@ -83,6 +83,11 @@ struct SegnoSuolo {
     std::uint8_t copre = 16;   // di 16
     bool luce = true;          // false: colore fisso, come il nero del fondo
 };
+// La conca di un cratere: quanto sta sotto il piano del suolo disegnato. Il piano è (x, y, z) con la pendenza (gx, gy)
+struct ConcaSuolo {
+    double x = 0, y = 0, z = 0, gx = 0, gy = 0, diametro = 0;
+    int c = 0, r = 0;   // la cella, per l'ombra del rilievo
+};
 struct PuntinoMondo {
     double x = 0, y = 0, z = 0;
     float alto = 0, largo = 0;
@@ -109,6 +114,7 @@ public:
     void disegna_strade(Tela& tela, const Camera& cam, const std::vector<PezzoStrada>& pezzi, double temperatura) const;
     // Dopo disegna() e prima dei modelli: crateri e bruciature, dal più largo al più stretto
     void disegna_segni(Tela& tela, const Camera& cam, const std::vector<SegnoSuolo>& segni, double temperatura) const;
+    void disegna_conche(Tela& tela, const Camera& cam, const std::vector<ConcaSuolo>& conche, std::uint8_t terra, double temperatura) const;
     // Dopo disegna(): gli edifici troppo lontani per avere una forma, una macchiolina alta come loro, nello z-buffer
     void disegna_puntini(Tela& tela, const Camera& cam, const std::vector<PuntinoMondo>& puntini, double temperatura);
     // Dopo disegna(), con la stessa camera: i modelli a facce piatte nello stesso z-buffer (tempo in s per le antenne)
