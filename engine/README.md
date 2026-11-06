@@ -187,6 +187,15 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Traffico e mezzi (nodo 41, 0.41.0)
+
+- **Traffico** (`Popolamento::veicoli_del_pezzo`, `data/mondo/traffico.toml`): una legge del tempo lungo ogni linea, senza stato: ogni mezzo è una posizione `k · passo ± v · t` sul suo verso. Si calcola solo per i pezzi vicini; sempre uguale, e non entra nell'impronta finché non viene colpito.
+- **Quanti** (`VoloProva::traffico_ora`): l'andamento orario del dossier 14 §2.4, il giorno della settimana e la situazione del §2.7, tutti STIMA. Tipi diversi nella RDT (`mondo.bin`, genere col 16, dal poligono del confine).
+- **Mezzi fermi** (`mezzi_fermi` in `tools/mondo/genera.py`): trattori, aerei sui piazzali secondo l'uso del catalogo, mezzi nelle basi. STIMA di tipo.
+- **Danni:** `colpo_mondo` colpisce anche chi passa; relitti che restano, conteggio dei civili. Non passano alla sortita dopo.
+- **Rigenerare `mondo.bin` sposta i numeri dei corpi:** i danni di una partita salvata con la 0.38–0.40 finiscono su corpi diversi.
+- **Non ancora:** mezzi di soccorso, code, deviazioni per un ponte rotto, voli civili (in guerra il cielo è chiuso), traffico militare fuori dalle colonne.
+
 ### Colonne che guardano, manopole e il resto del tempo (nodo 40, 0.40.0)
 
 - **Colonne** (`DifesaAerea::osserva_colonne`): Andrews dalla testa di ogni colonna NATO, un terzo del β e 60 s in più sull'allerta. STIMA.

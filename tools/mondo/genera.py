@@ -34,7 +34,7 @@ OSTACOLO_MIN_M = 25.0   # come in engine/app/luoghi.cpp
 PASSO_TRALICCI_M = 380.0   # STIMA [B]: campata tipica delle linee a 220 e 380 kV
 # Codici delle celle (data/mondo/ricette.toml). Le classi CORINE: dossier 15 §16.2
 CODICI = {"111": 1, "112": 2, "121": 3, "122": 4, "123": 5, "131": 6, "132": 7, "133": 8, "141": 9, "142": 10}
-GENERE = {"autostrade": 0, "statali": 1, "secondarie": 2, "ferrovie": 3}
+GENERE = {"autostrade": 0, "statali": 1, "secondarie": 2, "ferrovie": 3, "fiumi": 4}   # + 16 se sta nella RDT
 
 
 def metri(lat, lon):
@@ -45,8 +45,18 @@ def cella(x, y):
     return int(round((x - X0) / CELLA)), int(round((Y0 - y) / CELLA))
 
 
+_esistenti = {}
+for _f in glob.glob(os.path.join(QUI, "..", "modelli", "unita", "forme_*.json")):
+    with open(_f, encoding="utf-8") as _h:
+        for _r in json.load(_h):
+            if _r.get("esistente"):
+                _esistenti[_r["id"]] = _r["esistente"]
+
+
 def uni(i):
-    p = glob.glob(os.path.join(DATI, "modelli", "unita", f"u{i}_*.toml"))
+    if i in _esistenti:
+        return _esistenti[i]
+    p = glob.glob(os.path.join(DATI, "modelli", "unita", f"u{i:03d}_*.toml"))
     if len(p) != 1:
         raise SystemExit(f"voce {i}: {len(p)} modelli")
     return "unita/" + os.path.basename(p[0])[:-5]
@@ -105,6 +115,34 @@ def semplifica(punti, tol):
     return [p for p, k in zip(punti, tieni) if k]
 
 
+def maschera_rdt():
+    """Il territorio della RDT e di quel che le sta a est, sulla griglia: il poligono chiuso dalla linea del confine verso est. None se il confine non c'è."""
+    p = os.path.join(QUI, "militare.json")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as f:
+        linea = json.load(f).get("confine", {}).get("linea")
+    if not linea:
+        return None
+    q = [metri(la, lo) for la, lo in linea]
+    q += [(X0 + COLONNE * CELLA * 2, q[-1][1]), (X0 + COLONNE * CELLA * 2, Y0 + 100000.0), (q[0][0], Y0 + 100000.0)]
+    im = Image.new("1", (COLONNE, RIGHE), 0)
+    ImageDraw.Draw(im).polygon([((x - X0) / CELLA, (Y0 - y) / CELLA) for x, y in q], fill=1)
+    return np.asarray(im, dtype=bool)
+
+
+def segna_lato(linee, rdt):
+    """Il genere col 16 se la linea sta nella RDT, a giudicare dal suo punto di mezzo: il traffico è diverso."""
+    if rdt is None:
+        return linee
+    fuori = []
+    for g, p in linee:
+        x, y = p[len(p) // 2]
+        c, r = cella(x, y)
+        fuori.append((g | 16 if 0 <= r < RIGHE and 0 <= c < COLONNE and rdt[r, c] else g, p))
+    return fuori
+
+
 def strade():
     """Le linee in metri, per genere: (genere, [(x, y), ...])."""
     fuori = []
@@ -152,7 +190,7 @@ def direzioni(linee):
     d = ImageDraw.Draw(im)
     for g in (GENERE["secondarie"], GENERE["statali"]):   # le statali sopra
         for gen, p in linee:
-            if gen != g:
+            if gen & 15 != g:
                 continue
             for (ax, ay), (bx, by) in zip(p, p[1:]):
                 s = int(((math.degrees(math.atan2(bx - ax, by - ay)) % 180.0) / 11.25)) % 16
@@ -230,7 +268,7 @@ def main():
     with open(os.path.join(DATI, "terreno", "fulda", "suolo.ter"), "rb") as f:
         f.read(8)
         suolo = np.frombuffer(f.read(), dtype=np.uint8).reshape(RIGHE, COLONNE)
-    linee = strade()
+    linee = segna_lato(strade(), maschera_rdt())
     print("linee", len(linee), "punti", sum(len(p) for _, p in linee), flush=True)
     corine = classi_corine()
     verso = direzioni(linee)
@@ -350,6 +388,7 @@ def main():
     # Oggetti con nome. Dove il catalogo ha già una pianta (Point Alpha, Wasserkuppe, Brocken, Inselsberg, Borken) resta quella, perché è un bersaglio e si rompe
     with open(os.path.join(DATI, "luoghi", "luoghi.toml"), "rb") as f:
         piante = [metri(l["lat"], l["lon"]) for l in tomllib.load(f)["luogo"] if l.get("pianta")]
+    mezzi_fermi(mondo, casuale, suolo, verso, fuori)
     singoli = os.path.join(QUI, "singoli.json")
     if os.path.exists(singoli):
         with open(singoli, encoding="utf-8") as f:
@@ -361,10 +400,62 @@ def main():
                 mondo.metti(o["modello"], x, y, float(o.get("prua", 0.0)), "oggetti con nome")
     militare(mondo)
 
+    scrivi_traffico()
     scrivi(mondo, celle, linee)
     print("modelli", len(mondo.modelli), "punti", len(mondo.punti), "ostacoli", len(mondo.ostacoli))
     for k, v in sorted(mondo.contati.items()):
         print(f"  {k}: {v}")
+
+
+def mezzi_fermi(mondo, casuale, suolo, verso, fuori):
+    """Trattori nei campi, e quel che sta fermo sugli aeroporti e nelle basi. Chi c'è, per fazione e uso, è STIMA [B]: i tipi sono quelli dei dossier 11, 12, 13 e 14."""
+    # il lavoro nei campi: una ogni 1500 celle (STIMA [B]); a ottobre si ara e si raccolgono le barbabietole (dossier 19 §9.2)
+    rr, cc = np.nonzero(suolo == 0)
+    for i in range(len(rr)):
+        if casuale.random() < 1 / 1500:
+            x, y = X0 + int(cc[i]) * CELLA, Y0 - int(rr[i]) * CELLA
+            if not fuori(x, y):
+                mondo.metti(uni(casuale.choice((3010, 3010, 3011, 3015, 3014))), x, y, float(verso[rr[i], cc[i]]) * 11.25, "trattori")
+    with open(os.path.join(DATI, "luoghi", "luoghi.toml"), "rb") as f:
+        lg = tomllib.load(f)["luogo"]
+    for l in lg:
+        cx, cy = metri(l["lat"], l["lon"])
+        uso, faz = l.get("uso", ""), l.get("fazione", "")
+        pr = float(l.get("pista_prua", 0.0))
+        if l["tipo"] == "aeroporto" and l.get("pista_m"):
+            if "elicotteri" in uso or "eliporto" in uso or "esercito USA" in uso:
+                voci = [88, 90, 84, 99]
+            elif "sovietic" in uso and "elicotteri" not in uso:
+                voci = [313, 314, 325]
+            elif "elicotteri sovietica" in uso:
+                voci = [341, 342]
+            elif "esercito tedesc" in uso:
+                voci = [100, 90, 85]
+            elif "USAF" in uso:
+                voci = [3, 2, 1]
+            elif "Luftwaffe" in uso:
+                voci = [7, 3]
+            elif "RAF" in uso:
+                voci = [29, 7]
+            elif "volo a vela" in uso or "aviazione generale" in uso or "aviosuperficie" in uso:
+                voci = [460]
+            elif "Interflug" in uso:
+                voci = [450, 453]
+            elif "civile" in uso:
+                voci = [439, 440, 446]
+            else:
+                continue
+            ux, uy = math.sin(math.radians(pr)), math.cos(math.radians(pr))
+            quanti = min(int(l["pista_m"] / 180) + 2, 14)
+            for k in range(quanti):
+                a, b = (k - quanti / 2) * 85.0, 230.0 + 55.0 * (k % 2)   # sul piazzale di fianco alla pista, dal lato degli hangar
+                mondo.metti(uni(casuale.choice(voci)), cx + ux * a + uy * b, cy + uy * a - ux * b, pr + 90.0, "aerei fermi")
+        elif l["tipo"] == "base":
+            voci = {"nato": [170, 174, 178, 133], "patto": [372, 379, 356]}.get(faz)
+            if not voci:
+                continue
+            for k in range(12):
+                mondo.metti(uni(casuale.choice(voci)), cx + 120.0 + (k % 4) * 14.0, cy - 140.0 - (k // 4) * 22.0, 90.0, "mezzi nelle basi")
 
 
 def _altezza(t):
@@ -438,6 +529,34 @@ def militare(mondo):
         cx, cy = metri(v["lat"], v["lon"])
         for el in v.get("elementi", []):
             mondo.metti(el["modello"], cx + el["x"], cy + el["y"], float(el.get("prua", 0.0)), "confine")
+
+
+def scrivi_traffico():
+    """Chi gira sulle strade. Densità: traffico medio giornaliero STIMA [B] per classe di strada, col massimo orario del dossier 14 §2.4, per corsia. Il traffico vero del 1985 non si è trovato (lacuna del dossier)."""
+    # genere, RDT, km/h, mezzi per km al massimo per verso, vagoni, voci con peso
+    F = [
+        (0, False, 125, 13.0, 0, [(476, 30), (477, 25), (478, 25), (486, 5), (492, 2)]),
+        (0, False, 85, 3.0, 0, [(485, 90), (486, 10)]),
+        (0, True, 90, 3.0, 0, [(479, 55), (480, 35), (487, 8), (488, 2)]),
+        (1, False, 85, 4.0, 0, [(476, 30), (477, 20), (478, 25), (486, 8), (485, 12), (492, 3), (506, 2)]),
+        (1, True, 70, 1.2, 0, [(479, 50), (480, 30), (487, 15), (488, 5)]),
+        (2, False, 65, 1.0, 0, [(476, 30), (477, 15), (478, 25), (486, 8), (485, 8), (508, 8), (507, 3), (505, 1), (506, 2)]),
+        (2, True, 55, 0.4, 0, [(479, 55), (480, 20), (487, 15), (488, 5), (508, 5)]),
+        (3, False, 110, 0.08, 7, [(496, 40), (497, 60)]),
+        (3, True, 80, 0.06, 7, [(499, 100)]),
+        (4, False, 12, 0.3, 0, [(536, 100)]),
+        (4, True, 12, 0.1, 0, [(536, 100)]),
+    ]
+    with open(os.path.join(USCITA, "traffico.toml"), "w", encoding="utf-8") as f:
+        f.write("# Chi gira sulle strade (tools/mondo/genera.py). genere: 0 autostrada, 1 statale, 2 secondaria, 3 ferrovia, 4 fiume. per_km: mezzi per km e per verso nell'ora di punta: STIMA [B]. Andamento orario e guerra: app/volo_tempo, dossier 14 §2.4 e §2.7.\n")
+        for g, rdt, kmh, km, vag, voci in F:
+            f.write(f"\n[[flusso]]\ngenere = {g}\nrdt = {'true' if rdt else 'false'}\nkm_h = {kmh}\nper_km = {km}\n")
+            if vag:
+                f.write(f'vagoni = {vag}\nvagone = "{uni(498)}"\n')
+            f.write("voci = [\n")
+            for i, w in voci:
+                f.write(f'    ["{uni(i)}", {w}],\n')
+            f.write("]\n")
 
 
 def scrivi(mondo, celle, linee):

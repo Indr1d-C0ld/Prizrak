@@ -219,7 +219,13 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Che cosa ti può far male.** Ciò che è alto 25 m o più è un ostacolo: tralicci, antenne, campanili, ciminiere. Ci si sbatte contro, e il Relyef li vede. Le linee elettriche si possono seguire con gli occhi: i tralicci stanno sul tracciato, circa ogni 380 m.
 
-**Che cosa non fa.** Questi oggetti non fermano il laser né la bomba: la bomba scoppia al suolo, anche se è passata da un tetto. Non ci sono ancora traffico né mezzi in giro fuori dalle colonne.
+**Che cosa non fa.** Questi oggetti non fermano il laser né la bomba: la bomba scoppia al suolo, anche se è passata da un tetto.
+
+**Il traffico** (*nodo 41, versione 0.41.0*). Sulle strade girano auto, camion, furgoni e autobus; sulle ferrovie i treni; sui fiumi grandi i rimorchiatori. Oltre il confine ci sono Trabant, Wartburg e IFA. Di quanti sono deciso io (densità: stima; il dossier non ha trovato i conteggi del 1985), ma seguono l'ora: punte al mattino e alla sera, poca gente di notte, meno nel fine settimana. E seguono la guerra: alla prima sortita c'è ancora gente per strada, dopo le strade si svuotano e i treni si fermano quasi tutti. Il cielo è chiuso ai civili, quindi non ci sono voli di linea. Di notte vale l'oscuramento: fanali fiochi.
+
+**Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
+
+Una bomba colpisce anche chi passa di lì: resta il relitto, e conta fra i civili se è civile. I soccorsi non arrivano ancora.
 
 **Il mondo si rompe** (*nodo 38, versione 0.38.0*). Ogni corpo ha massa e volume propri, e ogni bomba agisce su tutto ciò che ha attorno:
 

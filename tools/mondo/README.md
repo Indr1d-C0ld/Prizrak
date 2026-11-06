@@ -13,10 +13,11 @@ python3 -I tools/mondo/genera.py        # circa 6 minuti: data/mondo/mondo.bin e
 | `singoli.json` | Oggetti con nome, posizione e fonte (o stima) |
 | `militare.json` | Famiglie di disposizione delle basi, a chi vanno, linea e dispositivo del confine |
 | `data/mondo/ricette.toml` | Che cosa genera il motore in una cella abitata, per classe CORINE |
+| `data/mondo/traffico.toml` | Chi gira su strade, ferrovie e fiumi: scritto da `genera.py` |
 
 ## Formato di `mondo.bin`
 
-Little endian: `MON1`; `u32` modelli, ognuno `u16` lunghezza e nome; `u32` celle, ognuna `u32` con colonna (12 bit), riga (12), codice (4), direzione della strada (4); `u32` punti, ognuno `u16` modello, `u8` prua, un byte libero, `f32` x e y in metri; `u32` linee, ognuna `u8` genere, tre liberi, `u32` punti, `f32` x e y.
+Little endian: `MON1`; `u32` modelli, ognuno `u16` lunghezza e nome; `u32` celle, ognuna `u32` con colonna (12 bit), riga (12), codice (4), direzione della strada (4); `u32` punti, ognuno `u16` modello, `u8` prua, un byte libero, `f32` x e y in metri; `u32` linee, ognuna `u8` genere (più 16 nella RDT), tre liberi, `u32` punti, `f32` x e y.
 
 `ostacoli.bin`: `OST1`, `u32` quanti, poi `f32` x, y, raggio, altezza. Solo ciò che è alto 25 m o più. È simulazione: se cambia, può cambiare l'impronta del pilota.
 

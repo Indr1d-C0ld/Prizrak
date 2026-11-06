@@ -11,6 +11,7 @@
 #include <stdexcept>
 
 #include "grafica/camera.hpp"
+#include "grafica/palette.hpp"
 #include "nucleo/terreno.hpp"
 #include "toml.hpp"
 
@@ -254,6 +255,36 @@ std::shared_ptr<Popolamento> Popolamento::carica(const std::string& dati, const 
             }
     }
 
+    if (const std::string pr = dati + "/mondo/traffico.toml"; std::filesystem::exists(pr)) {
+        toml::table t;
+        try {
+            t = toml::parse_file(pr);
+        } catch (const toml::parse_error& e) {
+            throw std::runtime_error(pr + ": " + std::string(e.description()));
+        }
+        if (const auto* lista = t["flusso"].as_array())
+            for (const auto& n : *lista) {
+                const auto* s = n.as_table();
+                if (!s) continue;
+                Flusso f;
+                f.genere = (*s)["genere"].value_or(0);
+                f.rdt = (*s)["rdt"].value_or(false);
+                f.v = (*s)["km_h"].value_or(60.0) / 3.6;
+                f.passo_m = 1000.0 / std::max((*s)["per_km"].value_or(1.0), 1e-3);
+                f.vagoni = (*s)["vagoni"].value_or(0);
+                if (f.vagoni > 0) f.vagone = indice_modello((*s)["vagone"].value_or(std::string{}));
+                if (const auto* v = (*s)["voci"].as_array())
+                    for (const auto& e : *v) {
+                        const auto* a = e.as_array();
+                        if (!a || a->size() != 2) continue;
+                        const double peso = (*a)[1].value_or(0.0);
+                        f.voci.push_back({indice_modello((*a)[0].value_or(std::string{})), peso});
+                        f.totale += peso;
+                    }
+                d.flussi_.push_back(std::move(f));
+            }
+    }
+
     const auto n_celle = leggi<std::uint32_t>(p, fine);
     d.n_celle_ = n_celle;
     for (std::uint32_t i = 0; i < n_celle; ++i) {
@@ -276,7 +307,7 @@ std::shared_ptr<Popolamento> Popolamento::carica(const std::string& dati, const 
         p += 3;
         const auto n = leggi<std::uint32_t>(p, fine);
         if (static_cast<std::size_t>(fine - p) < static_cast<std::size_t>(n) * 8) throw std::runtime_error(percorso + ": file corto");
-        float ax = 0, ay = 0;
+        float ax = 0, ay = 0, fatta = 0.0f;
         for (std::uint32_t k = 0; k < n; ++k) {
             const float bx = leggi<float>(p, fine), by = leggi<float>(p, fine);
             if (k > 0) {
@@ -284,7 +315,8 @@ std::shared_ptr<Popolamento> Popolamento::carica(const std::string& dati, const 
                 const int passi = std::max(static_cast<int>(std::ceil(std::hypot(bx - ax, by - ay) / d.lato_)), 1);
                 for (int s = 0; s < passi; ++s) {
                     const float u0 = static_cast<float>(s) / static_cast<float>(passi), u1 = static_cast<float>(s + 1) / static_cast<float>(passi);
-                    Pezzo z{ax + (bx - ax) * u0, ay + (by - ay) * u0, ax + (bx - ax) * u1, ay + (by - ay) * u1, 0.0f, 0.0f, g};
+                    const float tratto = std::hypot(bx - ax, by - ay);
+                    Pezzo z{ax + (bx - ax) * u0, ay + (by - ay) * u0, ax + (bx - ax) * u1, ay + (by - ay) * u1, 0.0f, 0.0f, g, i, fatta + tratto * u0};
                     const int bc = static_cast<int>(std::floor((0.5 * (z.ax + z.bx) - d.x0_) / d.lato_ / LATO_BLOCCO));
                     const int br = static_cast<int>(std::floor((d.y0_ - 0.5 * (z.ay + z.by)) / d.lato_ / LATO_BLOCCO));
                     if (Blocco* b = d.blocco(bc, br)) {
@@ -293,6 +325,7 @@ std::shared_ptr<Popolamento> Popolamento::carica(const std::string& dati, const 
                     }
                 }
             }
+            if (k > 0) fatta += std::hypot(bx - ax, by - ay);
             ax = bx, ay = by;
         }
     }
@@ -400,7 +433,7 @@ void Popolamento::genera_celle(Blocco& b) {
                 const float ux = z.bx - z.ax, uy = z.by - z.ay, n2 = std::max(ux * ux + uy * uy, 1.0f);
                 const float t = std::clamp(((o.x - z.ax) * ux + (o.y - z.ay) * uy) / n2, 0.0f, 1.0f);
                 const float qx = o.x - (z.ax + t * ux), qy = o.y - (z.ay + t * uy);
-                const float lim = static_cast<float>(LARGHEZZA[z.genere & 3] / 2.0 + std::min<double>(mm.raggio, 14.0));
+                const float lim = static_cast<float>(LARGHEZZA[std::min(z.genere & 15, 3)] / 2.0 + std::min<double>(mm.raggio, 14.0));
                 if (qx * qx + qy * qy < lim * lim) {
                     sulla = true;
                     break;
@@ -430,6 +463,84 @@ const std::vector<Popolamento::Cosa>& Popolamento::cose_del_blocco(int bc, int b
     prepara_punti(*b);
     genera_celle(*b);
     return b->generate;
+}
+
+template <typename F>
+void Popolamento::veicoli_del_pezzo(const Pezzo& z, double t, double fattore, double fattore_treni, F&& fn) const {
+    if (fattore <= 0.0 && fattore_treni <= 0.0) return;
+    const int genere = z.genere & 15;
+    const bool rdt = (z.genere & 16) != 0;
+    const float lung = std::hypot(z.bx - z.ax, z.by - z.ay);
+    if (lung < 1.0f) return;
+    const float ux = (z.bx - z.ax) / lung, uy = (z.by - z.ay) / lung;
+    const float largo = static_cast<float>(genere <= 3 ? LARGHEZZA[genere] : 60.0);
+    const double prua = std::atan2(ux, uy) * 180.0 / 3.14159265358979;
+    for (std::size_t fi = 0; fi < flussi_.size(); ++fi) {
+        const Flusso& fl = flussi_[fi];
+        if (fl.genere != genere || fl.rdt != rdt) continue;
+        const double quanti = genere == 3 ? fattore_treni : fattore;
+        if (quanti <= 0.0 || fl.voci.empty()) continue;
+        for (int verso = 0; verso < 2; ++verso) {
+            const double spostato = verso == 0 ? fl.v * t : -fl.v * t;
+            const double s0 = z.s0, s1 = z.s0 + lung;
+            // i convogli sono lunghi: si cerca anche un po' più avanti
+            const int code = fl.vagoni;
+            const double oltre = code * 22.0;
+            const auto k0 = static_cast<std::int64_t>(std::ceil((s0 - spostato - (verso == 0 ? 0.0 : oltre)) / fl.passo_m));
+            const auto k1 = static_cast<std::int64_t>(std::floor((s1 - spostato + (verso == 0 ? oltre : 0.0)) / fl.passo_m));
+            for (std::int64_t k = k0; k <= k1; ++k) {
+                const std::uint64_t id = (static_cast<std::uint64_t>(z.linea) << 36) ^ (static_cast<std::uint64_t>(fi) << 28) ^ (static_cast<std::uint64_t>(verso) << 27) ^ (static_cast<std::uint64_t>(k) & 0x7FFFFFFu);
+                std::uint32_t h = rimescola(static_cast<std::uint32_t>(id ^ (id >> 32)) + 0x51ED27u);
+                if ((h & 0xFFFFFFu) / 16777216.0 >= quanti) continue;
+                h = rimescola(h + 0x9E3779B9u);
+                double scelta = (h & 0xFFFFFFu) / 16777216.0 * fl.totale;
+                std::uint16_t mod = fl.voci.back().first;
+                for (const auto& [m, peso] : fl.voci) {
+                    if (scelta < peso) {
+                        mod = m;
+                        break;
+                    }
+                    scelta -= peso;
+                }
+                for (int j = 0; j <= code; ++j) {
+                    const double s = k * fl.passo_m + spostato + (verso == 0 ? -j * 22.0 : j * 22.0);
+                    if (s < s0 || s >= s1) continue;
+                    const auto f = static_cast<float>((s - s0) / lung);
+                    // si guida a destra: chi va nel verso della linea sta a destra del suo verso
+                    const float lato = (verso == 0 ? 1.0f : -1.0f) * largo * 0.25f;
+                    fn(id + static_cast<std::uint64_t>(j) * 0x100000000ull, j == 0 ? mod : fl.vagone, z.ax + (z.bx - z.ax) * f + uy * lato, z.ay + (z.by - z.ay) * f - ux * lato, z.az + (z.bz - z.az) * f - 0.4f, static_cast<float>(std::fmod(prua + (verso == 0 ? 360.0 : 180.0), 360.0)));
+                }
+            }
+        }
+    }
+}
+
+void Popolamento::veicoli_vicini(double x, double y, double raggio, const Traffico& tr, std::vector<Veicolo>& fuori) {
+    fuori.clear();
+    if (blocchi_.empty()) return;
+    const double passo = LATO_BLOCCO * lato_;
+    const int c0 = static_cast<int>(std::floor((x - raggio - x0_) / passo)) - 1, c1 = static_cast<int>(std::floor((x + raggio - x0_) / passo)) + 1;
+    const int r0 = static_cast<int>(std::floor((y0_ - y - raggio) / passo)) - 1, r1 = static_cast<int>(std::floor((y0_ - y + raggio) / passo)) + 1;
+    for (int r = r0; r <= r1; ++r)
+        for (int c = c0; c <= c1; ++c) {
+            Blocco* b = blocco(c, r);
+            if (!b) continue;
+            prepara_punti(*b);
+            for (const Pezzo& z : b->strade)
+                if (std::hypot(0.5 * (z.ax + z.bx) - x, 0.5 * (z.ay + z.by) - y) <= raggio + 100.0)
+                    veicoli_del_pezzo(z, tr.t_s, tr.fattore, tr.fattore_treni, [&](std::uint64_t id, std::uint16_t mod, float vx, float vy, float vz, float prua) {
+                        if (tr.morti && tr.morti->count(id)) return;
+                        if (std::hypot(vx - x, vy - y) > raggio) return;
+                        const ModelloMondo& m = modelli_[mod];
+                        fuori.push_back({id, vx, vy, vz, prua, m.pieno.get(), &m.nome, m.altezza, m.largo});
+                    });
+        }
+}
+
+const Modello* Popolamento::modello_di(const std::string& file) const {
+    for (const ModelloMondo& m : modelli_)
+        if (m.nome == file) return m.pieno.get();
+    return nullptr;
 }
 
 void Popolamento::corpi_vicini(double x, double y, double raggio, std::vector<CorpoVicino>& fuori) {
@@ -471,8 +582,9 @@ bool Popolamento::corpo(std::uint32_t n_blocco, std::uint32_t indice, CorpoVicin
     return true;
 }
 
-void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, Scena& s) {
+void Popolamento::raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, Scena& s) {
     s.modelli.clear();
+    s.luci.clear();
     s.vicini.clear();
     s.puntini.clear();
     s.strade.clear();
@@ -568,8 +680,23 @@ void Popolamento::raccogli(const Camera& cam, double visibilita, double temperat
         }
         for (const Pezzo& z : b.strade) {
             const double dist = std::hypot(0.5 * (z.ax + z.bx) - cp.x, 0.5 * (z.ay + z.by) - cp.y);
-            if (dist > PORTATA_STRADA[z.genere & 3] || dist > visibilita) continue;
-            s.strade.push_back({z.ax, z.ay, z.az, z.bx, z.by, z.bz, static_cast<float>(LARGHEZZA[z.genere & 3]), z.genere});
+            const int g = z.genere & 15;
+            if (g <= 3 && dist <= PORTATA_STRADA[g] && dist <= visibilita) s.strade.push_back({z.ax, z.ay, z.az, z.bx, z.by, z.bz, static_cast<float>(LARGHEZZA[g]), static_cast<std::uint8_t>(g)});
+            // chi ci viaggia: finché si vede almeno come un punto (una decina di km col campo stretto)
+            if (traffico && dist < f * 2.5 / PX_PUNTO && dist < visibilita)
+                veicoli_del_pezzo(z, traffico->t_s, traffico->fattore, traffico->fattore_treni, [&](std::uint64_t id, std::uint16_t mod, float x, float y, float zq, float prua) {
+                    if (traffico->morti && traffico->morti->count(id)) return;
+                    Cosa o;
+                    o.modello = mod, o.x = x, o.y = y, o.z = zq;
+                    o.prua = static_cast<std::uint8_t>(static_cast<int>(prua / 360.0f * 256.0f) & 0xFF);
+                    rotti = nullptr;
+                    metti(o, 0u, PX_BASSO);
+                    if (traffico->luci && g <= 2 && dist < 6000.0) {
+                        const float pr = prua * static_cast<float>(3.14159265 / 180.0), dx = std::sin(pr), dy = std::cos(pr);
+                        s.luci.push_back({x + dx * 2.0f, y + dy * 2.0f, zq + 1.0f, static_cast<std::uint8_t>(blocco::SPIE + 13), 1});
+                        s.luci.push_back({x - dx * 2.0f, y - dy * 2.0f, zq + 1.0f, static_cast<std::uint8_t>(blocco::SPIE + 1), 1});
+                    }
+                });
         }
     }
 }

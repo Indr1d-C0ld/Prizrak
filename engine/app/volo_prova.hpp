@@ -18,6 +18,7 @@
 #include <numbers>
 #include <optional>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "grafica/caratteri.hpp"
@@ -92,6 +93,10 @@ public:
         double massa_kg = 0.0;   // quella venuta giù
     };
     const ConteggioMondo& conteggio_mondo() const { return conteggio_mondo_; }
+    // Quanti girano rispetto all'ora di punta: l'ora, il giorno e la guerra (dossier 14 §2.4 e §2.7)
+    double fattore_traffico() const { return traffico_ora().fattore; }
+    double fattore_treni() const { return traffico_ora().fattore_treni; }
+    const std::vector<Istanza>& relitti_traffico() const { return relitti_traffico_; }
     const Popolamento::Danni& danni_mondo() const { return danni_mondo_; }
     bool ostacolo_abbattuto(const Ostacolo* o) const { return std::find(abbattuti_.begin(), abbattuti_.end(), o) != abbattuti_.end(); }
     const Aereo& aereo() const { return aereo_; }
@@ -740,6 +745,10 @@ private:
     std::vector<const Ostacolo*> abbattuti_;   // quel che non si urta più
     DanniCorpi danni_corpi_;
     std::vector<Popolamento::CorpoVicino> vicini_mondo_;
+    std::vector<Popolamento::Veicolo> veicoli_mondo_;
+    std::unordered_set<std::uint64_t> morti_traffico_;
+    std::vector<Istanza> relitti_traffico_;
+    Popolamento::Traffico traffico_ora() const;
     int colpi_mondo_ = 0;
     ConteggioMondo conteggio_mondo_;
     void segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stato);

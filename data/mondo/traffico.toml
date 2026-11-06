@@ -1,0 +1,134 @@
+# Chi gira sulle strade (tools/mondo/genera.py). genere: 0 autostrada, 1 statale, 2 secondaria, 3 ferrovia, 4 fiume. per_km: mezzi per km e per verso nell'ora di punta: STIMA [B]. Andamento orario e guerra: app/volo_tempo, dossier 14 §2.4 e §2.7.
+
+[[flusso]]
+genere = 0
+rdt = false
+km_h = 125
+per_km = 13.0
+voci = [
+    ["unita/u476_vw_golf_ii", 30],
+    ["unita/u477_mercedes_w123_w124", 25],
+    ["unita/u478_opel_kadett_ascona_bmw_e30_ford_escort_s", 25],
+    ["unita/u486_furgoni_vw_t3_mercedes_t1_bundespost_amb", 5],
+    ["unita/u492_autobus_mercedes_o_305_ikarus_260_leylan", 2],
+]
+
+[[flusso]]
+genere = 0
+rdt = false
+km_h = 85
+per_km = 3.0
+voci = [
+    ["unita/u485_mercedes_ng_sk_man_f90_magirus_deutz", 90],
+    ["unita/u486_furgoni_vw_t3_mercedes_t1_bundespost_amb", 10],
+]
+
+[[flusso]]
+genere = 0
+rdt = true
+km_h = 90
+per_km = 3.0
+voci = [
+    ["unita/u479_trabant_601", 55],
+    ["unita/u480_wartburg_353_lada_skoda_dacia", 35],
+    ["unita/u487_ifa_w50_anche_autopompa", 8],
+    ["unita/u488_ifa_l60_robur_barkas_b_1000", 2],
+]
+
+[[flusso]]
+genere = 1
+rdt = false
+km_h = 85
+per_km = 4.0
+voci = [
+    ["unita/u476_vw_golf_ii", 30],
+    ["unita/u477_mercedes_w123_w124", 20],
+    ["unita/u478_opel_kadett_ascona_bmw_e30_ford_escort_s", 25],
+    ["unita/u486_furgoni_vw_t3_mercedes_t1_bundespost_amb", 8],
+    ["unita/u485_mercedes_ng_sk_man_f90_magirus_deutz", 12],
+    ["unita/u492_autobus_mercedes_o_305_ikarus_260_leylan", 3],
+    ["unita/u506_auto_della_polizia_volkspolizei_politi_j", 2],
+]
+
+[[flusso]]
+genere = 1
+rdt = true
+km_h = 70
+per_km = 1.2
+voci = [
+    ["unita/u479_trabant_601", 50],
+    ["unita/u480_wartburg_353_lada_skoda_dacia", 30],
+    ["unita/u487_ifa_w50_anche_autopompa", 15],
+    ["unita/u488_ifa_l60_robur_barkas_b_1000", 5],
+]
+
+[[flusso]]
+genere = 2
+rdt = false
+km_h = 65
+per_km = 1.0
+voci = [
+    ["unita/u476_vw_golf_ii", 30],
+    ["unita/u477_mercedes_w123_w124", 15],
+    ["unita/u478_opel_kadett_ascona_bmw_e30_ford_escort_s", 25],
+    ["unita/u486_furgoni_vw_t3_mercedes_t1_bundespost_amb", 8],
+    ["unita/u485_mercedes_ng_sk_man_f90_magirus_deutz", 8],
+    ["unita/u508_trattori_deutz_fendt_john_deere_zt_300_t", 8],
+    ["unita/u507_manutenzione_stradale_nettezza_urbana_ca", 3],
+    ["unita/u505_autopompe_mercedes_magirus", 1],
+    ["unita/u506_auto_della_polizia_volkspolizei_politi_j", 2],
+]
+
+[[flusso]]
+genere = 2
+rdt = true
+km_h = 55
+per_km = 0.4
+voci = [
+    ["unita/u479_trabant_601", 55],
+    ["unita/u480_wartburg_353_lada_skoda_dacia", 20],
+    ["unita/u487_ifa_w50_anche_autopompa", 15],
+    ["unita/u488_ifa_l60_robur_barkas_b_1000", 5],
+    ["unita/u508_trattori_deutz_fendt_john_deere_zt_300_t", 5],
+]
+
+[[flusso]]
+genere = 3
+rdt = false
+km_h = 110
+per_km = 0.08
+vagoni = 7
+vagone = "unita/u498_carrozza_uic_x_carri_merci"
+voci = [
+    ["unita/u496_locomotiva_e_103", 40],
+    ["unita/u497_e_111_e_110_e_140_e_151_v_218", 60],
+]
+
+[[flusso]]
+genere = 3
+rdt = true
+km_h = 80
+per_km = 0.06
+vagoni = 7
+vagone = "unita/u498_carrozza_uic_x_carri_merci"
+voci = [
+    ["unita/u499_dr_br_243_br_250_br_132_v_100", 100],
+]
+
+[[flusso]]
+genere = 4
+rdt = false
+km_h = 12
+per_km = 0.3
+voci = [
+    ["unita/u536_rimorchiatori", 100],
+]
+
+[[flusso]]
+genere = 4
+rdt = true
+km_h = 12
+per_km = 0.1
+voci = [
+    ["unita/u536_rimorchiatori", 100],
+]

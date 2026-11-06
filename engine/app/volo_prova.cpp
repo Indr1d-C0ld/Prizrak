@@ -1160,6 +1160,8 @@ std::vector<std::string> VoloProva::dal_comando() const {
 void VoloProva::prepara_strutture() {
     // il mondo: nuovo a ogni partenza, salvo quel che è rotto da prima
     danni_mondo_.clear();
+    morti_traffico_.clear();
+    relitti_traffico_.clear();
     parti_mondo_.clear();
     abbattuti_.clear();
     colpi_mondo_ = 0;
@@ -1247,6 +1249,24 @@ bool corpo_protetto(const std::string& nome) {
 }
 }  // namespace
 
+Popolamento::Traffico VoloProva::traffico_ora() const {
+    Popolamento::Traffico tr;
+    tr.t_s = static_cast<double>(passi_) / 60.0;
+    tr.morti = &morti_traffico_;
+    if (cielo_giorno_ < 0) return tr;
+    // L'andamento feriale del dossier 14 §2.4, in frazione della punta: STIMA [B]. La domenica la metà, e senza camion: qui non si distinguono
+    const double ora = std::fmod(cielo_ora_ + 24.0, 24.0);
+    const double giorno = ora < 5.0 ? 0.1 : ora < 6.0 ? 0.3 : ora < 10.0 ? 1.0 : ora < 16.0 ? 0.65 : ora < 20.0 ? 1.0 : 0.3;
+    const int settimana = (cielo_giorno_ + 1) % 7;   // il 1° gennaio 1986 è mercoledì; 0 è domenica
+    const double festa = settimana == 0 ? 0.55 : settimana == 6 ? 0.7 : 1.0;
+    // La situazione (§2.7). Alla prima sortita la guerra è appena cominciata e la gente è ancora per strada; dopo, le strade si svuotano e i treni si fermano
+    const bool guerra = stato_.sortite > 0;
+    tr.fattore = giorno * festa * (guerra ? 0.25 : 0.7);
+    tr.fattore_treni = guerra ? 0.15 : 0.7;
+    tr.luci = notte_;   // l'oscuramento: fanali schermati, visibili solo da vicino
+    return tr;
+}
+
 void VoloProva::segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stato) {
     auto& v = danni_mondo_[blocco][indice];
     v = static_cast<std::uint8_t>(std::max<int>(v, stato));
@@ -1311,6 +1331,26 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
             civili += civile;
             protetti += protetto;
         }
+    }
+    // chi passava di lì: un corpo che si muove, e che resta dov'è
+    const Popolamento::Traffico tr = traffico_ora();
+    mondo_->veicoli_vicini(x, y, raggio, tr, veicoli_mondo_);
+    for (const auto& q : veicoli_mondo_) {
+        const CorpoFisico f{q.modello->nome, q.modello->categoria, q.modello->massa_kg, q.modello->volume_m3, q.alto, q.largo};
+        const ClasseCorpo* k = danni_corpi_.classe(f);
+        if (!k) continue;
+        const EsitoCorpo e = DanniCorpi::esito(*k, f, W_kg, std::sqrt((q.x - x) * (q.x - x) + (q.y - y) * (q.y - y) + (q.z - z) * (q.z - z)), 1.0);
+        if (e.stato != StatoCorpo::grave && e.stato != StatoCorpo::crollato) continue;
+        morti_traffico_.insert(q.id);
+        impronta_strutture_ = (impronta_strutture_ ^ q.id) * 0x9E3779B97F4A7C15ull;
+        Istanza i;
+        i.modello = q.modello;
+        i.x = q.x, i.y = q.y, i.z = q.z, i.prua = q.prua;
+        i.relitto = true;
+        relitti_traffico_.push_back(i);
+        ++gravi;
+        if (!corpo_militare(*q.file)) ++civili;
+        if (relitti_traffico_.size() % 3 == 1) accendi_fuoco(q.x, q.y, q.z, riparazioni_.relitto_s);
     }
     conteggio_mondo_.crollati += crollati, conteggio_mondo_.gravi += gravi, conteggio_mondo_.civili += civili, conteggio_mondo_.protetti += protetti;
     // Polvere e fuochi: i più pesanti, che bruciano più a lungo, e non più di una dozzina per colpo
@@ -2046,7 +2086,8 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
 
 void VoloProva::mondo_sul_suolo(Tela& t, const Camera& cam, double visibilita, double temperatura) {
     if (!mondo_) return;
-    mondo_->raccogli(cam, visibilita, temperatura, &danni_mondo_, scena_mondo_);
+    const Popolamento::Traffico tr = traffico_ora();
+    mondo_->raccogli(cam, visibilita, temperatura, &danni_mondo_, &tr, scena_mondo_);
     resa_->disegna_strade(t, cam, scena_mondo_.strade, temperatura);
 }
 
@@ -2054,6 +2095,8 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     if (!mondo_) return;
     resa_->disegna_istanze(t, cam, scena_mondo_.modelli, static_cast<double>(passi_) / 60.0);
     resa_->disegna_puntini(t, cam, scena_mondo_.puntini, temperatura);
+    if (!relitti_traffico_.empty()) resa_->disegna_istanze(t, cam, relitti_traffico_, 0.0);
+    if (!scena_mondo_.luci.empty()) resa_->disegna_luci(t, cam, scena_mondo_.luci);
 }
 
 void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {

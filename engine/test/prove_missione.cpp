@@ -1579,6 +1579,47 @@ TEST_CASE("manopole: UV, navigazione e formazione girano, e le luci di notte si 
     CHECK(vede(2000.0));
 }
 
+TEST_CASE("traffico: una legge del tempo, sempre uguale, che segue l'ora e la guerra") {
+    ScenaMissione m(DATI, DATI + "/missioni/cintura_nord.toml");
+    VoloProva& v = m.volo();
+    const double sera = v.fattore_traffico();
+    CHECK(sera > 0.0);
+    StatoTeatro s;
+    s.sortite = 3;
+    v.imposta_stato(s);
+    CHECK(v.fattore_traffico() < sera);   // in guerra le strade si svuotano
+    CHECK(v.fattore_treni() <= 0.2);
+    const auto mondo = Popolamento::carica(DATI, v.terreno());
+    double x = 0.0, y = 0.0;
+    v.terreno().metri(50.11, 8.68, x, y);   // Francoforte
+    Popolamento::Traffico tr;
+    tr.t_s = 100.0, tr.fattore = 1.0, tr.fattore_treni = 1.0;
+    std::vector<Popolamento::Veicolo> a, b;
+    mondo->veicoli_vicini(x, y, 8000.0, tr, a);
+    mondo->veicoli_vicini(x, y, 8000.0, tr, b);
+    REQUIRE(a.size() > 50);
+    REQUIRE(a.size() == b.size());
+    CHECK(a[0].id == b[0].id);
+    // un secondo dopo lo stesso mezzo sta più avanti, alla sua velocità
+    tr.t_s = 101.0;
+    std::vector<Popolamento::Veicolo> c;
+    mondo->veicoli_vicini(x, y, 8000.0, tr, c);
+    int trovati = 0;
+    for (const auto& p : a)
+        for (const auto& q : c)
+            if (p.id == q.id) {
+                const double d = std::hypot(q.x - p.x, q.y - p.y);
+                CHECK(d < 60.0);
+                ++trovati;
+                break;
+            }
+    CHECK(trovati > 10);
+    // senza traffico, nessuno
+    tr.fattore = tr.fattore_treni = 0.0;
+    mondo->veicoli_vicini(x, y, 8000.0, tr, c);
+    CHECK(c.empty());
+}
+
 TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {
     const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
     const auto a = Popolamento::carica(DATI, t), b = Popolamento::carica(DATI, t);

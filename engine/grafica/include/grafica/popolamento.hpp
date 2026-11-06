@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "grafica/modello.hpp"
@@ -27,10 +28,26 @@ public:
         std::vector<Istanza> modelli, vicini;   // vicini: i pochi con l'ombra
         std::vector<PuntinoMondo> puntini;
         std::vector<PezzoStrada> strade;
+        std::vector<LucePunto> luci;   // fari e fanali di chi è vicino
     };
     // Quel che è danneggiato in questo volo: per blocco e per corpo. 1 lieve, 2 grave, 3 crollato. Sta nel volo, non qui: il mondo è di tutti i voli
     using Danni = std::unordered_map<std::uint32_t, std::unordered_map<std::uint32_t, std::uint8_t>>;
-    void raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, Scena& s);
+    // Il traffico (data/mondo/traffico.toml): una legge del tempo lungo ogni strada, senza stato. fattore: quanti ce ne sono ora rispetto all'ora di punta. morti: chi è stato colpito
+    struct Traffico {
+        double t_s = 0.0, fattore = 0.0, fattore_treni = 0.0;
+        const std::unordered_set<std::uint64_t>* morti = nullptr;
+        bool luci = false;
+    };
+    void raccogli(const Camera& cam, double visibilita, double temperatura, const Danni* danni, const Traffico* traffico, Scena& s);
+    struct Veicolo {
+        std::uint64_t id = 0;
+        float x = 0, y = 0, z = 0, prua = 0;
+        const Modello* modello = nullptr;
+        const std::string* file = nullptr;
+        float alto = 0, largo = 0;
+    };
+    void veicoli_vicini(double x, double y, double raggio, const Traffico& tr, std::vector<Veicolo>& fuori);
+    const Modello* modello_di(const std::string& file) const;
 
     // I corpi attorno a un punto, con un numero che li distingue e resta uguale da un volo all'altro
     struct CorpoVicino {
@@ -63,7 +80,9 @@ private:
     struct Pezzo {
         float ax, ay, bx, by;
         float az, bz;
-        std::uint8_t genere;
+        std::uint8_t genere;   // col 16 se sta nella RDT
+        std::uint32_t linea;
+        float s0;              // i metri fatti dall'inizio della linea
     };
     struct Blocco {
         std::vector<std::uint32_t> celle;
@@ -81,6 +100,18 @@ private:
         std::uint8_t colore = 0;
         bool fisso = false;
     };
+    struct Flusso {
+        int genere = 0;
+        bool rdt = false;
+        double v = 20.0, passo_m = 1000.0;
+        int vagoni = 0;
+        std::uint16_t vagone = 0;
+        std::vector<std::pair<std::uint16_t, double>> voci;
+        double totale = 0.0;
+    };
+    // chi sta su quel pezzo di strada, in quell'istante; fn(id, modello, x, y, z, prua in gradi)
+    template <typename F>
+    void veicoli_del_pezzo(const Pezzo& z, double t_s, double fattore, double fattore_treni, F&& fn) const;
     struct Ricetta {
         int posti = 0;
         double pieno = 0.0;
@@ -96,6 +127,7 @@ private:
     std::vector<ModelloMondo> modelli_;
     std::vector<Blocco> blocchi_;
     std::vector<Ricetta> ricette_;
+    std::vector<Flusso> flussi_;
     std::vector<int> ordine_;
     std::vector<std::pair<double, int>> vicini_;
     int bc_ = 0, br_ = 0;
