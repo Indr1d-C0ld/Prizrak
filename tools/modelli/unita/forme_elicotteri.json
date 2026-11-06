@@ -1,0 +1,5564 @@
+[
+ {
+  "id": 84,
+  "famiglia": "elicottero",
+  "L": 13.5,
+  "La": 13.41,
+  "H": 4.09,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.1 (rotore, altezza); fusoliera di 13,5 m dell'AH-1G, stessa cellula dell'AH-1S: https://en.wikipedia.org/wiki/Bell_AH-1_Cobra",
+  "conf": "M",
+  "forma": {
+   "tipo": "attacco",
+   "fus_l": 13.5,
+   "rotore_d": 13.41,
+   "fus_a": 1.55,
+   "fus_la": 0.99,
+   "corpo_f": 0.6,
+   "carrello": "pattini",
+   "stub": 3.2,
+   "rotore_coda_d": 2.97,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      5.05,
+      -0.22,
+      0.12
+     ],
+     "a": [
+      6.4,
+      0.22,
+      0.62
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.55,
+      0,
+      0.38
+     ],
+     "a": [
+      7.2,
+      0,
+      0.36
+     ],
+     "r0": 0.05,
+     "r1": 0.04,
+     "n": 5,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.16,
+      0.97,
+      0.5
+     ],
+     "a": [
+      3.66,
+      1.33,
+      0.95
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.16,
+      -1.33,
+      0.5
+     ],
+     "a": [
+      3.66,
+      -0.97,
+      0.95
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 85,
+  "famiglia": "elicottero",
+  "L": 8.81,
+  "La": 9.84,
+  "H": 3.0,
+  "vernice": "mimetica",
+  "fonte": "dossier 11 §6.2 (rotore, altezza); fusoliera (Rumpflänge) 8,81 m: https://de.wikipedia.org/wiki/Bölkow_Bo_105",
+  "conf": "A",
+  "forma": {
+   "fus_l": 8.81,
+   "rotore_d": 9.84,
+   "fus_a": 1.55,
+   "fus_la": 1.58,
+   "corpo_f": 0.56,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.9,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.05,
+      1.25
+     ],
+     "a": [
+      -3.505,
+      1.05,
+      1.35
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      1.01,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      1.09,
+      1.88
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.09,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      -1.01,
+      1.88
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.5,
+      1.55
+     ],
+     "a": [
+      1.938,
+      0.5,
+      1.85
+     ],
+     "m": "metallo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 86,
+  "famiglia": "elicottero",
+  "L": 8.81,
+  "La": 9.84,
+  "H": 3.0,
+  "vernice": "mimetica",
+  "fonte": "dossier 11 §6.9 (come PAH-1); fusoliera 8,81 m: https://de.wikipedia.org/wiki/Bölkow_Bo_105",
+  "conf": "M",
+  "forma": {
+   "fus_l": 8.81,
+   "rotore_d": 9.84,
+   "fus_a": 1.55,
+   "fus_la": 1.58,
+   "corpo_f": 0.56,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.9,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.05,
+      1.25
+     ],
+     "a": [
+      -3.505,
+      1.05,
+      1.35
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      1.01,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      1.09,
+      1.88
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.09,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      -1.01,
+      1.88
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.5,
+      1.55
+     ],
+     "a": [
+      1.938,
+      0.5,
+      1.85
+     ],
+     "m": "metallo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 87,
+  "famiglia": "elicottero",
+  "L": 15.06,
+  "La": 14.63,
+  "H": 4.66,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.3 (rotore, altezza); fusoliera 49 ft 5 in = 15,06 m: https://en.wikipedia.org/wiki/Boeing_AH-64_Apache",
+  "conf": "M",
+  "forma": {
+   "tipo": "attacco",
+   "fus_l": 15.06,
+   "rotore_d": 14.63,
+   "fus_a": 1.95,
+   "fus_la": 1.35,
+   "corpo_f": 0.7,
+   "carrello": "ruote",
+   "stub": 5.23,
+   "rotore_coda_d": 2.79,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      2.41,
+      0.78,
+      1.95
+     ],
+     "a": [
+      -3.313,
+      0.78,
+      1.95
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.41,
+      -0.78,
+      1.95
+     ],
+     "a": [
+      -3.313,
+      -0.78,
+      1.95
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      6.63,
+      -0.3,
+      1.45
+     ],
+     "a": [
+      7.63,
+      0.3,
+      1.8
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.73,
+      0,
+      0.55
+     ],
+     "a": [
+      6.83,
+      0,
+      0.5
+     ],
+     "r0": 0.07,
+     "r1": 0.06,
+     "n": 5,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -7.73,
+      -1.7,
+      1.0
+     ],
+     "a": [
+      -6.43,
+      1.7,
+      1.1
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -2.801,
+       0.661,
+       0.234
+      ],
+      [
+       -2.801,
+       0.661,
+       1.911
+      ],
+      [
+       -2.801,
+       -0.661,
+       0.234
+      ],
+      [
+       -2.801,
+       -0.661,
+       1.911
+      ],
+      [
+       -5.271,
+       0.135,
+       0.78
+      ],
+      [
+       -5.271,
+       0.135,
+       1.852
+      ],
+      [
+       -5.271,
+       -0.135,
+       0.78
+      ],
+      [
+       -5.271,
+       -0.135,
+       1.852
+      ]
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 88,
+  "famiglia": "elicottero",
+  "L": 15.26,
+  "La": 16.36,
+  "H": 5.13,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.4 (rotore, altezza); fusoliera 15,26 m: https://de.wikipedia.org/wiki/Sikorsky_UH-60 e https://www.flugzeuginfo.net/acdata_php/acdata_s70_en.php",
+  "conf": "A",
+  "forma": {
+   "fus_l": 15.26,
+   "rotore_d": 16.36,
+   "fus_a": 2.05,
+   "fus_la": 2.15,
+   "corpo_f": 0.56,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.35,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -7.83,
+      -2.2,
+      1.05
+     ],
+     "a": [
+      -6.73,
+      2.2,
+      1.15
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.745,
+       1.053,
+       0.246
+      ],
+      [
+       -0.745,
+       1.053,
+       2.009
+      ],
+      [
+       -0.745,
+       -1.053,
+       0.246
+      ],
+      [
+       -0.745,
+       -1.053,
+       2.009
+      ],
+      [
+       -4.578,
+       0.376,
+       0.82
+      ],
+      [
+       -4.578,
+       0.376,
+       1.947
+      ],
+      [
+       -4.578,
+       -0.376,
+       0.82
+      ],
+      [
+       -4.578,
+       -0.376,
+       1.947
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 89,
+  "famiglia": "elicottero",
+  "L": 9.81,
+  "La": 10.77,
+  "H": 2.91,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.5 (rotore, altezza); fusoliera 9,81 m (Length (Fuselage), OH-58B): https://www.flugzeuginfo.net/acdata_php/acdata_oh58_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 9.81,
+   "rotore_d": 10.77,
+   "fus_a": 1.35,
+   "fus_la": 1.25,
+   "corpo_f": 0.64,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.65,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.405,
+      -0.8,
+      1.05
+     ],
+     "a": [
+      -3.905,
+      0.8,
+      1.15
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 90,
+  "famiglia": "elicottero",
+  "L": 12.77,
+  "La": 14.63,
+  "H": 4.41,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.6 (rotore, altezza); fusoliera (Rumpflänge) 12,77 m dell'UH-1H: https://de.wikipedia.org/wiki/Bell_UH-1",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.77,
+   "rotore_d": 14.63,
+   "fus_a": 1.85,
+   "fus_la": 2.05,
+   "corpo_f": 0.48,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.885,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -5.185,
+      1.2,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.378,
+       1.004,
+       0.222
+      ],
+      [
+       0.378,
+       1.004,
+       1.813
+      ],
+      [
+       0.378,
+       -1.004,
+       0.222
+      ],
+      [
+       0.378,
+       -1.004,
+       1.813
+      ],
+      [
+       -0.639,
+       0.307,
+       0.74
+      ],
+      [
+       -0.639,
+       0.307,
+       1.758
+      ],
+      [
+       -0.639,
+       -0.307,
+       0.74
+      ],
+      [
+       -0.639,
+       -0.307,
+       1.758
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 91,
+  "famiglia": "elicottero",
+  "L": 12.07,
+  "La": 13.41,
+  "H": 3.77,
+  "vernice": "oliva",
+  "fonte": "fusoliera 12,07 m e rotore 13,41 m della cellula corta HU-1A/UH-1B: https://de.wikipedia.org/wiki/Bell_UH-1 ; altezza 3,77 m del Bell 204B-2: https://www.flugzeuginfo.net/acdata_php/acdata_204_en.php",
+  "conf": "B",
+  "forma": {
+   "fus_l": 12.07,
+   "rotore_d": 13.41,
+   "fus_a": 1.85,
+   "fus_la": 2.05,
+   "corpo_f": 0.48,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.535,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -4.835,
+      1.2,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.357,
+       1.004,
+       0.222
+      ],
+      [
+       0.357,
+       1.004,
+       1.813
+      ],
+      [
+       0.357,
+       -1.004,
+       0.222
+      ],
+      [
+       0.357,
+       -1.004,
+       1.813
+      ],
+      [
+       -0.604,
+       0.307,
+       0.74
+      ],
+      [
+       -0.604,
+       0.307,
+       1.758
+      ],
+      [
+       -0.604,
+       -0.307,
+       0.74
+      ],
+      [
+       -0.604,
+       -0.307,
+       1.758
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 92,
+  "famiglia": "elicottero",
+  "L": 12.77,
+  "La": 14.63,
+  "H": 4.41,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.6 (come UH-1); fusoliera 12,77 m: https://de.wikipedia.org/wiki/Bell_UH-1",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.77,
+   "rotore_d": 14.63,
+   "fus_a": 1.85,
+   "fus_la": 2.05,
+   "corpo_f": 0.48,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.885,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -5.185,
+      1.2,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.378,
+       1.004,
+       0.222
+      ],
+      [
+       0.378,
+       1.004,
+       1.813
+      ],
+      [
+       0.378,
+       -1.004,
+       0.222
+      ],
+      [
+       0.378,
+       -1.004,
+       1.813
+      ],
+      [
+       -0.639,
+       0.307,
+       0.74
+      ],
+      [
+       -0.639,
+       0.307,
+       1.758
+      ],
+      [
+       -0.639,
+       -0.307,
+       0.74
+      ],
+      [
+       -0.639,
+       -0.307,
+       1.758
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 93,
+  "famiglia": "elicottero",
+  "L": 12.91,
+  "La": 14.02,
+  "H": 4.57,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.6 (rotore, altezza); fusoliera 12,91 m (Length (Fuselage), Bell 412EP): https://www.flugzeuginfo.net/acdata_php/acdata_412_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.91,
+   "rotore_d": 14.02,
+   "fus_a": 1.9,
+   "fus_la": 2.1,
+   "corpo_f": 0.52,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.955,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -5.255,
+      1.2,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.066,
+      0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.066,
+      -0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      -0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.124,
+       1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       1.029,
+       1.862
+      ],
+      [
+       -0.124,
+       -1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       -1.029,
+       1.862
+      ],
+      [
+       -1.033,
+       0.315,
+       0.76
+      ],
+      [
+       -1.033,
+       0.315,
+       1.805
+      ],
+      [
+       -1.033,
+       -0.315,
+       0.76
+      ],
+      [
+       -1.033,
+       -0.315,
+       1.805
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 94,
+  "famiglia": "elicottero",
+  "L": 12.92,
+  "La": 14.69,
+  "H": 4.39,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.6 (rotore, altezza); fusoliera 12,92 m (Bell 212, come l'UH-1N): https://www.flugzeuginfo.net/acdata_php/acdata_212_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.92,
+   "rotore_d": 14.69,
+   "fus_a": 1.9,
+   "fus_la": 2.1,
+   "corpo_f": 0.52,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.96,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -5.26,
+      1.2,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.067,
+      0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.067,
+      -0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      -0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.124,
+       1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       1.029,
+       1.862
+      ],
+      [
+       -0.124,
+       -1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       -1.029,
+       1.862
+      ],
+      [
+       -1.034,
+       0.315,
+       0.76
+      ],
+      [
+       -1.034,
+       0.315,
+       1.805
+      ],
+      [
+       -1.034,
+       -0.315,
+       0.76
+      ],
+      [
+       -1.034,
+       -0.315,
+       1.805
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 95,
+  "famiglia": "elicottero",
+  "L": 12.92,
+  "La": 14.69,
+  "H": 4.53,
+  "vernice": "oliva",
+  "fonte": "Bell 212, base dell'AB-212 (Length (Fuselage), rotore, altezza): https://www.flugzeuginfo.net/acdata_php/acdata_212_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.92,
+   "rotore_d": 14.69,
+   "fus_a": 1.9,
+   "fus_la": 2.1,
+   "corpo_f": 0.52,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.96,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -5.26,
+      1.2,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.067,
+      0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.067,
+      -0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      -0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.124,
+       1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       1.029,
+       1.862
+      ],
+      [
+       -0.124,
+       -1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       -1.029,
+       1.862
+      ],
+      [
+       -1.034,
+       0.315,
+       0.76
+      ],
+      [
+       -1.034,
+       0.315,
+       1.805
+      ],
+      [
+       -1.034,
+       -0.315,
+       0.76
+      ],
+      [
+       -1.034,
+       -0.315,
+       1.805
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 96,
+  "famiglia": "elicottero",
+  "L": 14.63,
+  "La": 15.24,
+  "H": 3.91,
+  "vernice": "deserto",
+  "fonte": "Bell 214A, fusoliera 48 ft = 14,63 m, rotore 50 ft = 15,24 m, altezza 12 ft 10 in: https://en.wikipedia.org/wiki/Bell_214",
+  "conf": "M",
+  "forma": {
+   "fus_l": 14.63,
+   "rotore_d": 15.24,
+   "fus_a": 1.85,
+   "fus_la": 2.05,
+   "corpo_f": 0.48,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.815,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -6.115,
+      1.2,
+      1.4
+     ],
+     "m": "deserto"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.433,
+       1.004,
+       0.222
+      ],
+      [
+       0.433,
+       1.004,
+       1.813
+      ],
+      [
+       0.433,
+       -1.004,
+       0.222
+      ],
+      [
+       0.433,
+       -1.004,
+       1.813
+      ],
+      [
+       -0.732,
+       0.307,
+       0.74
+      ],
+      [
+       -0.732,
+       0.307,
+       1.758
+      ],
+      [
+       -0.732,
+       -0.307,
+       0.74
+      ],
+      [
+       -0.732,
+       -0.307,
+       1.758
+      ]
+     ],
+     "m": "deserto"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 97,
+  "famiglia": "elicottero",
+  "L": 13.5,
+  "La": 13.39,
+  "H": 4.09,
+  "vernice": "deserto",
+  "fonte": "rotore 43 ft 11 in e altezza 13 ft 5 in dell'AH-1J: https://en.wikipedia.org/wiki/Bell_AH-1_SuperCobra ; fusoliera di 13,5 m dell'AH-1G, stessa cellula: https://en.wikipedia.org/wiki/Bell_AH-1_Cobra",
+  "conf": "B",
+  "forma": {
+   "tipo": "attacco",
+   "fus_l": 13.5,
+   "rotore_d": 13.39,
+   "fus_a": 1.55,
+   "fus_la": 0.99,
+   "corpo_f": 0.6,
+   "carrello": "pattini",
+   "stub": 3.2,
+   "rotore_coda_d": 2.97,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      5.05,
+      -0.22,
+      0.12
+     ],
+     "a": [
+      6.4,
+      0.22,
+      0.62
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.55,
+      0,
+      0.38
+     ],
+     "a": [
+      7.2,
+      0,
+      0.36
+     ],
+     "r0": 0.05,
+     "r1": 0.04,
+     "n": 5,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.16,
+      0.97,
+      0.5
+     ],
+     "a": [
+      3.66,
+      1.33,
+      0.95
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.16,
+      -1.33,
+      0.5
+     ],
+     "a": [
+      3.66,
+      -0.97,
+      0.95
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 98,
+  "famiglia": "elicottero",
+  "L": 13.97,
+  "La": 14.63,
+  "H": 4.31,
+  "vernice": "oliva",
+  "fonte": "AH-1W, cellula allungata come l'AH-1T: https://de.wikipedia.org/wiki/Bell_AH-1 (Technische Daten des Modells AH-1W: Rumpflänge, rotore, altezza)",
+  "conf": "B",
+  "forma": {
+   "tipo": "attacco",
+   "fus_l": 13.97,
+   "rotore_d": 14.63,
+   "fus_a": 1.55,
+   "fus_la": 0.99,
+   "corpo_f": 0.6,
+   "carrello": "pattini",
+   "stub": 3.2,
+   "rotore_coda_d": 2.97,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      5.285,
+      -0.22,
+      0.12
+     ],
+     "a": [
+      6.635,
+      0.22,
+      0.62
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.785,
+      0,
+      0.38
+     ],
+     "a": [
+      7.435,
+      0,
+      0.36
+     ],
+     "r0": 0.05,
+     "r1": 0.04,
+     "n": 5,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.235,
+      0.97,
+      0.5
+     ],
+     "a": [
+      3.735,
+      1.33,
+      0.95
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.235,
+      -1.33,
+      0.5
+     ],
+     "a": [
+      3.735,
+      -0.97,
+      0.95
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 99,
+  "famiglia": "elicottero",
+  "L": 15.6,
+  "La": 18.29,
+  "H": 5.68,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.7 (rotore, altezza); fusoliera 51 ft 2 in = 15,60 m: https://en.wikipedia.org/wiki/Boeing_CH-47_Chinook",
+  "conf": "M",
+  "forma": {
+   "fus_l": 15.6,
+   "rotore_d": 18.29,
+   "fus_a": 3.0,
+   "fus_la": 3.6,
+   "corpo_f": 0.3974,
+   "carrello": "ruote",
+   "rotore_coda": false,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -7.6,
+      -1.656,
+      0.42
+     ],
+     "a": [
+      1.91,
+      1.656,
+      2.94
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       1.91,
+       -1.8,
+       0.36
+      ],
+      [
+       1.91,
+       1.8,
+       0.36
+      ],
+      [
+       1.91,
+       -1.8,
+       3.0
+      ],
+      [
+       1.91,
+       1.8,
+       3.0
+      ],
+      [
+       -7.8,
+       -1.08,
+       1.65
+      ],
+      [
+       -7.8,
+       1.08,
+       1.65
+      ],
+      [
+       -7.8,
+       -1.08,
+       3.0
+      ],
+      [
+       -7.8,
+       1.08,
+       3.0
+      ]
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -6.0,
+       -1.008,
+       2.7
+      ],
+      [
+       -6.0,
+       1.008,
+       2.7
+      ],
+      [
+       -7.98,
+       -1.008,
+       2.7
+      ],
+      [
+       -7.98,
+       1.008,
+       2.7
+      ],
+      [
+       -6.81,
+       -0.35,
+       5.43
+      ],
+      [
+       -6.81,
+       0.35,
+       5.43
+      ],
+      [
+       -7.35,
+       -0.35,
+       5.43
+      ],
+      [
+       -7.35,
+       0.35,
+       5.43
+      ]
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.9,
+      0,
+      2.85
+     ],
+     "a": [
+      -6.9,
+      0,
+      6.08
+     ],
+     "r0": 0.12,
+     "r1": 0.1,
+     "n": 6,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.7,
+      1.8,
+      0.36
+     ],
+     "a": [
+      -0.604,
+      2.25,
+      1.65
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.3,
+      1.9,
+      0.5
+     ],
+     "a": [
+      -7.3,
+      2.1,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.01,
+      1.9,
+      0.45
+     ],
+     "a": [
+      5.01,
+      2.08,
+      0.45
+     ],
+     "r0": 0.42,
+     "r1": 0.42,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.7,
+      -1.8,
+      0.36
+     ],
+     "a": [
+      -0.604,
+      -2.25,
+      1.65
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.3,
+      -1.9,
+      0.5
+     ],
+     "a": [
+      -7.3,
+      -2.1,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.01,
+      -1.9,
+      0.45
+     ],
+     "a": [
+      5.01,
+      -2.08,
+      0.45
+     ],
+     "r0": 0.42,
+     "r1": 0.42,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "parte",
+     "nome": "rotore_post",
+     "perno": [
+      -6.9,
+      0,
+      6.08
+     ],
+     "asse": [
+      0,
+      0,
+      1
+     ],
+     "giri_min": 225.0,
+     "pezzi": [
+      {
+       "p": "scatola",
+       "da": [
+        -16.045,
+        -0.17,
+        6.08
+       ],
+       "a": [
+        2.245,
+        0.17,
+        6.13
+       ],
+       "m": "gomma"
+      },
+      {
+       "p": "scatola",
+       "da": [
+        -7.07,
+        -9.145,
+        6.131
+       ],
+       "a": [
+        -6.73,
+        9.145,
+        6.18
+       ],
+       "m": "gomma"
+      }
+     ]
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 100,
+  "famiglia": "elicottero",
+  "L": 20.47,
+  "La": 22.02,
+  "H": 7.6,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.7 (rotore, altezza); fusoliera 20,47 m del CH-53G: https://www.flugzeuginfo.net/acdata_php/acdata_s65_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 20.47,
+   "rotore_d": 22.02,
+   "fus_a": 3.0,
+   "fus_la": 2.7,
+   "corpo_f": 0.48,
+   "carrello": "ruote",
+   "rotore_coda_d": 6.1,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      3.685,
+      1.35,
+      0.35
+     ],
+     "a": [
+      -2.047,
+      2.15,
+      1.5
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.819,
+      1.5,
+      0.45
+     ],
+     "a": [
+      0.819,
+      1.9,
+      0.45
+     ],
+     "r0": 0.45,
+     "r1": 0.45,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.685,
+      -1.35,
+      0.35
+     ],
+     "a": [
+      -2.047,
+      -2.15,
+      1.5
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.819,
+      -1.5,
+      0.45
+     ],
+     "a": [
+      0.819,
+      -1.9,
+      0.45
+     ],
+     "r0": 0.45,
+     "r1": 0.45,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.638,
+      -0.9,
+      3.0
+     ],
+     "a": [
+      6.141,
+      0.9,
+      3.5
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -10.435,
+      -2.0,
+      3.0
+     ],
+     "a": [
+      -9.235,
+      2.0,
+      3.1
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.606,
+       1.323,
+       0.36
+      ],
+      [
+       0.606,
+       1.323,
+       2.94
+      ],
+      [
+       0.606,
+       -1.323,
+       0.36
+      ],
+      [
+       0.606,
+       -1.323,
+       2.94
+      ],
+      [
+       -8.188,
+       0.472,
+       1.2
+      ],
+      [
+       -8.188,
+       0.472,
+       2.85
+      ],
+      [
+       -8.188,
+       -0.472,
+       1.2
+      ],
+      [
+       -8.188,
+       -0.472,
+       2.85
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 101,
+  "famiglia": "elicottero",
+  "L": 22.35,
+  "La": 24.08,
+  "H": 8.97,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.7 (rotore, altezza); fusoliera 73 ft 4 in = 22,35 m del CH-53E: https://www.flugzeuginfo.net/acdata_php/acdata_s65_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 22.35,
+   "rotore_d": 24.08,
+   "fus_a": 3.0,
+   "fus_la": 2.7,
+   "corpo_f": 0.48,
+   "carrello": "ruote",
+   "rotore_coda_d": 6.1,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      4.023,
+      1.35,
+      0.35
+     ],
+     "a": [
+      -2.235,
+      2.15,
+      1.5
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.894,
+      1.5,
+      0.45
+     ],
+     "a": [
+      0.894,
+      1.9,
+      0.45
+     ],
+     "r0": 0.45,
+     "r1": 0.45,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.023,
+      -1.35,
+      0.35
+     ],
+     "a": [
+      -2.235,
+      -2.15,
+      1.5
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.894,
+      -1.5,
+      0.45
+     ],
+     "a": [
+      0.894,
+      -1.9,
+      0.45
+     ],
+     "r0": 0.45,
+     "r1": 0.45,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.788,
+      -0.9,
+      3.0
+     ],
+     "a": [
+      6.705,
+      0.9,
+      3.5
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -11.375,
+      -2.0,
+      3.0
+     ],
+     "a": [
+      -10.175,
+      2.0,
+      3.1
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.662,
+       1.323,
+       0.36
+      ],
+      [
+       0.662,
+       1.323,
+       2.94
+      ],
+      [
+       0.662,
+       -1.323,
+       0.36
+      ],
+      [
+       0.662,
+       -1.323,
+       2.94
+      ],
+      [
+       -8.94,
+       0.472,
+       1.2
+      ],
+      [
+       -8.94,
+       0.472,
+       2.85
+      ],
+      [
+       -8.94,
+       -0.472,
+       1.2
+      ],
+      [
+       -8.94,
+       -0.472,
+       2.85
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 102,
+  "famiglia": "elicottero",
+  "L": 12.24,
+  "La": 12.8,
+  "H": 3.73,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.8 (rotore, altezza); fusoliera 12,24 m del Lynx AH.7, stessa cellula dell'AH.1: https://de.wikipedia.org/wiki/Westland_Lynx",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.24,
+   "rotore_d": 12.8,
+   "fus_a": 1.7,
+   "fus_la": 1.95,
+   "corpo_f": 0.66,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.36,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.92,
+      -1.35,
+      1.4
+     ],
+     "a": [
+      -5.12,
+      1.35,
+      1.5
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.55,
+      1.75
+     ],
+     "a": [
+      2.938,
+      0.55,
+      2.1
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -1.797,
+       0.956,
+       0.204
+      ],
+      [
+       -1.797,
+       0.956,
+       1.666
+      ],
+      [
+       -1.797,
+       -0.956,
+       0.204
+      ],
+      [
+       -1.797,
+       -0.956,
+       1.666
+      ],
+      [
+       -2.693,
+       0.292,
+       0.68
+      ],
+      [
+       -2.693,
+       0.292,
+       1.615
+      ],
+      [
+       -2.693,
+       -0.292,
+       0.68
+      ],
+      [
+       -2.693,
+       -0.292,
+       1.615
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 103,
+  "famiglia": "elicottero",
+  "L": 11.92,
+  "La": 12.8,
+  "H": 3.59,
+  "vernice": "grigio_scuro_aereo",
+  "fonte": "Lynx HAS.2 (Length (Fuselage), rotore, altezza): https://www.flugzeuginfo.net/acdata_php/acdata_lynx_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 11.92,
+   "rotore_d": 12.8,
+   "fus_a": 1.7,
+   "fus_la": 1.95,
+   "corpo_f": 0.66,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.36,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.76,
+      -1.35,
+      1.4
+     ],
+     "a": [
+      -4.96,
+      1.35,
+      1.5
+     ],
+     "m": "grigio_scuro_aereo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.55,
+      1.75
+     ],
+     "a": [
+      2.861,
+      0.55,
+      2.1
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -1.75,
+       0.956,
+       0.204
+      ],
+      [
+       -1.75,
+       0.956,
+       1.666
+      ],
+      [
+       -1.75,
+       -0.956,
+       0.204
+      ],
+      [
+       -1.75,
+       -0.956,
+       1.666
+      ],
+      [
+       -2.622,
+       0.292,
+       0.68
+      ],
+      [
+       -2.622,
+       0.292,
+       1.615
+      ],
+      [
+       -2.622,
+       -0.292,
+       0.68
+      ],
+      [
+       -2.622,
+       -0.292,
+       1.615
+      ]
+     ],
+     "m": "grigio_scuro_aereo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 104,
+  "famiglia": "elicottero",
+  "L": 9.53,
+  "La": 10.5,
+  "H": 3.18,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.8 (rotore, altezza); fusoliera 9,53 m (Length (Fuselage)): https://www.flugzeuginfo.net/acdata_php/acdata_gazelle_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 9.53,
+   "rotore_d": 10.5,
+   "fus_a": 1.45,
+   "fus_la": 1.3,
+   "corpo_f": 0.62,
+   "carrello": "pattini",
+   "rotore_coda": false,
+   "extra": [
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -3.765,
+       -0.05,
+       1.15
+      ],
+      [
+       -3.765,
+       0.05,
+       1.15
+      ],
+      [
+       -4.815,
+       -0.05,
+       1.25
+      ],
+      [
+       -4.815,
+       0.05,
+       1.25
+      ],
+      [
+       -4.265,
+       -0.05,
+       2.05
+      ],
+      [
+       -4.265,
+       0.05,
+       2.05
+      ],
+      [
+       -4.815,
+       -0.05,
+       2.05
+      ],
+      [
+       -4.815,
+       0.05,
+       2.05
+      ]
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "parte",
+     "nome": "rotore_coda",
+     "perno": [
+      -4.565,
+      0.06,
+      1.75
+     ],
+     "asse": [
+      0,
+      1,
+      0
+     ],
+     "giri_min": 3000.0,
+     "pezzi": [
+      {
+       "p": "cilindro",
+       "da": [
+        -4.565,
+        0.0,
+        1.75
+       ],
+       "a": [
+        -4.565,
+        0.2,
+        1.75
+       ],
+       "r0": 0.38,
+       "r1": 0.38,
+       "n": 10,
+       "m": "gomma"
+      }
+     ]
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.365,
+      -0.7,
+      1.05
+     ],
+     "a": [
+      -3.865,
+      0.7,
+      1.15
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 105,
+  "famiglia": "elicottero",
+  "L": 9.24,
+  "La": 9.83,
+  "H": 2.72,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.8 (rotore, altezza); fusoliera 9,24 m (Length (Fuselage)): https://www.flugzeuginfo.net/acdata_php/acdata_scout_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 9.24,
+   "rotore_d": 9.83,
+   "fus_a": 1.35,
+   "fus_la": 1.55,
+   "corpo_f": 0.54,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.29,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.12,
+      -0.8,
+      1.15
+     ],
+     "a": [
+      -3.62,
+      0.8,
+      1.25
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 106,
+  "famiglia": "elicottero",
+  "L": 14.06,
+  "La": 15.0,
+  "H": 5.14,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.8 (rotore, altezza); fusoliera 14,06 m (Length (Fuselage)): https://www.flugzeuginfo.net/acdata_php/acdata_puma_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 14.06,
+   "rotore_d": 15.0,
+   "fus_a": 2.3,
+   "fus_la": 2.0,
+   "corpo_f": 0.57,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.05,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.73,
+      -1.5,
+      1.4
+     ],
+     "a": [
+      -5.83,
+      1.5,
+      1.5
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.687,
+      0.62,
+      2.45
+     ],
+     "a": [
+      -2.25,
+      0.62,
+      2.45
+     ],
+     "r0": 0.38,
+     "r1": 0.304,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.687,
+      -0.62,
+      2.45
+     ],
+     "a": [
+      -2.25,
+      -0.62,
+      2.45
+     ],
+     "r0": 0.38,
+     "r1": 0.304,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.824,
+       0.98,
+       0.276
+      ],
+      [
+       -0.824,
+       0.98,
+       2.254
+      ],
+      [
+       -0.824,
+       -0.98,
+       0.276
+      ],
+      [
+       -0.824,
+       -0.98,
+       2.254
+      ],
+      [
+       -3.937,
+       0.3,
+       0.92
+      ],
+      [
+       -3.937,
+       0.3,
+       2.185
+      ],
+      [
+       -3.937,
+       -0.3,
+       0.92
+      ],
+      [
+       -3.937,
+       -0.3,
+       2.185
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 107,
+  "famiglia": "elicottero",
+  "L": 14.75,
+  "La": 17.07,
+  "H": 4.93,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.8 (rotore, altezza); fusoliera 14,75 m (Length (Fuselage), Wessex HC.2): https://www.flugzeuginfo.net/acdata_php/acdata_wessex_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 14.75,
+   "rotore_d": 17.07,
+   "fus_a": 2.15,
+   "fus_la": 2.0,
+   "corpo_f": 0.52,
+   "carrello": "ruote",
+   "rotore_coda_d": 2.9,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      5.175,
+      -0.75,
+      1.4
+     ],
+     "a": [
+      7.175,
+      0.75,
+      2.35
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -7.075,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -6.275,
+      1.2,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.142,
+       0.98,
+       0.258
+      ],
+      [
+       -0.142,
+       0.98,
+       2.107
+      ],
+      [
+       -0.142,
+       -0.98,
+       0.258
+      ],
+      [
+       -0.142,
+       -0.98,
+       2.107
+      ],
+      [
+       -3.54,
+       0.3,
+       0.86
+      ],
+      [
+       -3.54,
+       0.3,
+       2.042
+      ],
+      [
+       -3.54,
+       -0.3,
+       0.86
+      ],
+      [
+       -3.54,
+       -0.3,
+       2.042
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 108,
+  "famiglia": "elicottero",
+  "L": 16.69,
+  "La": 18.9,
+  "H": 5.13,
+  "vernice": "grigio_scuro_aereo",
+  "fonte": "dossier 11 §6.8 (rotore, altezza); fusoliera 16,69 m (Length (Fuselage)): https://www.flugzeuginfo.net/acdata_php/acdata_seaking_en.php",
+  "conf": "M",
+  "rappresenta": "Sea King HAS.5, HAR.3, SH-3H, Mk 41/43/48, S-61A, SH-3D: stessa cellula; il HAR.3 e il Mk 43 sono gialli",
+  "forma": {
+   "fus_l": 16.69,
+   "rotore_d": 18.9,
+   "fus_a": 2.7,
+   "fus_la": 2.3,
+   "corpo_f": 0.55,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.23,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      2.337,
+      1.0,
+      0.55
+     ],
+     "a": [
+      -1.001,
+      1.55,
+      1.35
+     ],
+     "m": "grigio_scuro_aereo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.668,
+      1.3,
+      0.4
+     ],
+     "a": [
+      0.668,
+      1.6,
+      0.4
+     ],
+     "r0": 0.4,
+     "r1": 0.4,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.337,
+      -1.0,
+      0.55
+     ],
+     "a": [
+      -1.001,
+      -1.55,
+      1.35
+     ],
+     "m": "grigio_scuro_aereo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.668,
+      -1.3,
+      0.4
+     ],
+     "a": [
+      0.668,
+      -1.6,
+      0.4
+     ],
+     "r0": 0.4,
+     "r1": 0.4,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.7,
+      2.7
+     ],
+     "a": [
+      4.006,
+      0.7,
+      3.05
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -8.345,
+      -1.3,
+      2.6
+     ],
+     "a": [
+      -7.445,
+      1.3,
+      2.7
+     ],
+     "m": "grigio_scuro_aereo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.651,
+       1.127,
+       0.324
+      ],
+      [
+       -0.651,
+       1.127,
+       2.646
+      ],
+      [
+       -0.651,
+       -1.127,
+       0.324
+      ],
+      [
+       -0.651,
+       -1.127,
+       2.646
+      ],
+      [
+       -6.008,
+       0.345,
+       1.08
+      ],
+      [
+       -6.008,
+       0.345,
+       2.565
+      ],
+      [
+       -6.008,
+       -0.345,
+       1.08
+      ],
+      [
+       -6.008,
+       -0.345,
+       2.565
+      ]
+     ],
+     "m": "grigio_scuro_aereo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 109,
+  "famiglia": "elicottero",
+  "L": 10.03,
+  "La": 11.02,
+  "H": 3.0,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.9 (rotore, altezza); fusoliera 10,03 m (Length (Fuselage)): https://www.flugzeuginfo.net/acdata_php/acdata_alouette_3_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 10.03,
+   "rotore_d": 11.02,
+   "fus_a": 1.45,
+   "fus_la": 1.4,
+   "corpo_f": 0.62,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.9,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.515,
+      -0.75,
+      1.1
+     ],
+     "a": [
+      -4.015,
+      0.75,
+      1.2
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 110,
+  "famiglia": "elicottero",
+  "L": 9.7,
+  "La": 10.2,
+  "H": 2.75,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.9 (rotore, altezza); fusoliera 9,70 m (Length (Fuselage)): https://www.flugzeuginfo.net/acdata_php/acdata_alouette_2_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 9.7,
+   "rotore_d": 10.2,
+   "fus_a": 1.45,
+   "fus_la": 1.4,
+   "corpo_f": 0.62,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.9,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.35,
+      -0.75,
+      1.1
+     ],
+     "a": [
+      -3.85,
+      0.75,
+      1.2
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 111,
+  "famiglia": "elicottero",
+  "L": 7.6,
+  "La": 8.03,
+  "H": 2.48,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.9 (rotore, altezza); fusoliera 7,60 m dell'OH-6A, stessa cellula: https://www.flugzeuginfo.net/acdata_php/acdata_oh6_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 7.6,
+   "rotore_d": 8.03,
+   "fus_a": 1.3,
+   "fus_la": 1.3,
+   "corpo_f": 0.6,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.4,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.7,
+      -0.75,
+      1.75
+     ],
+     "a": [
+      -3.25,
+      0.75,
+      1.85
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 112,
+  "famiglia": "elicottero",
+  "L": 7.6,
+  "La": 8.33,
+  "H": 2.5,
+  "vernice": "oliva",
+  "fonte": "dossier 11 §6.9 (rotore e altezza approssimati); fusoliera 7,60 m (Length (Fuselage), OH-6A): https://www.flugzeuginfo.net/acdata_php/acdata_oh6_en.php",
+  "conf": "B",
+  "forma": {
+   "fus_l": 7.6,
+   "rotore_d": 8.33,
+   "fus_a": 1.3,
+   "fus_la": 1.3,
+   "corpo_f": 0.6,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.4,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.7,
+      -0.75,
+      1.75
+     ],
+     "a": [
+      -3.25,
+      0.75,
+      1.85
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 113,
+  "famiglia": "elicottero",
+  "L": 9.81,
+  "La": 10.67,
+  "H": 3.93,
+  "vernice": "oliva",
+  "fonte": "rotore e altezza dell'OH-58D (con il sensore sul rotore): https://en.wikipedia.org/wiki/Bell_OH-58_Kiowa ; fusoliera 9,81 m, cellula dell'OH-58B: https://www.flugzeuginfo.net/acdata_php/acdata_oh58_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 9.81,
+   "rotore_d": 10.67,
+   "fus_a": 1.35,
+   "fus_la": 1.25,
+   "corpo_f": 0.64,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.65,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.405,
+      -0.8,
+      1.05
+     ],
+     "a": [
+      -3.905,
+      0.8,
+      1.15
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 114,
+  "famiglia": "elicottero",
+  "L": 15.26,
+  "La": 16.36,
+  "H": 5.23,
+  "vernice": "grigio_aereo",
+  "fonte": "SH-60B, rotore 53 ft 8 in e altezza 17 ft 2 in: https://en.wikipedia.org/wiki/Sikorsky_SH-60_Seahawk ; fusoliera 15,26 m, cellula dell'UH-60: https://de.wikipedia.org/wiki/Sikorsky_UH-60",
+  "conf": "M",
+  "forma": {
+   "fus_l": 15.26,
+   "rotore_d": 16.36,
+   "fus_a": 2.05,
+   "fus_la": 2.15,
+   "corpo_f": 0.56,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.35,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -7.83,
+      -2.2,
+      1.05
+     ],
+     "a": [
+      -6.73,
+      2.2,
+      1.15
+     ],
+     "m": "grigio_aereo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.745,
+       1.053,
+       0.246
+      ],
+      [
+       -0.745,
+       1.053,
+       2.009
+      ],
+      [
+       -0.745,
+       -1.053,
+       0.246
+      ],
+      [
+       -0.745,
+       -1.053,
+       2.009
+      ],
+      [
+       -4.578,
+       0.376,
+       0.82
+      ],
+      [
+       -4.578,
+       0.376,
+       1.947
+      ],
+      [
+       -4.578,
+       -0.376,
+       0.82
+      ],
+      [
+       -4.578,
+       -0.376,
+       1.947
+      ]
+     ],
+     "m": "grigio_aereo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 115,
+  "famiglia": "elicottero",
+  "L": 12.2,
+  "La": 13.41,
+  "H": 4.72,
+  "vernice": "grigio_aereo",
+  "fonte": "SH-2F, Length (Fuselage), rotore, altezza: https://www.flugzeuginfo.net/acdata_php/acdata_sh2_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.2,
+   "rotore_d": 13.41,
+   "fus_a": 2.0,
+   "fus_la": 1.75,
+   "corpo_f": 0.64,
+   "carrello": "ruote",
+   "rotore_coda_d": 2.46,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.9,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -5.1,
+      1.2,
+      1.4
+     ],
+     "m": "grigio_aereo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -1.552,
+       0.857,
+       0.24
+      ],
+      [
+       -1.552,
+       0.857,
+       1.96
+      ],
+      [
+       -1.552,
+       -0.857,
+       0.24
+      ],
+      [
+       -1.552,
+       -0.857,
+       1.96
+      ],
+      [
+       -3.05,
+       0.263,
+       0.8
+      ],
+      [
+       -3.05,
+       0.263,
+       1.9
+      ],
+      [
+       -3.05,
+       -0.263,
+       0.8
+      ],
+      [
+       -3.05,
+       -0.263,
+       1.9
+      ]
+     ],
+     "m": "grigio_aereo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 116,
+  "famiglia": "elicottero",
+  "L": 13.92,
+  "La": 15.54,
+  "H": 5.1,
+  "vernice": "oliva",
+  "fonte": "CH-46, Length (Fuselage), rotore, altezza: https://www.flugzeuginfo.net/acdata_php/acdata_ch46_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 13.92,
+   "rotore_d": 15.54,
+   "fus_a": 2.7,
+   "fus_la": 2.3,
+   "corpo_f": 0.3305,
+   "carrello": "ruote",
+   "rotore_coda": false,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.76,
+      -1.058,
+      0.378
+     ],
+     "a": [
+      2.59,
+      1.058,
+      2.646
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       2.59,
+       -1.15,
+       0.324
+      ],
+      [
+       2.59,
+       1.15,
+       0.324
+      ],
+      [
+       2.59,
+       -1.15,
+       2.7
+      ],
+      [
+       2.59,
+       1.15,
+       2.7
+      ],
+      [
+       -6.96,
+       -0.69,
+       1.485
+      ],
+      [
+       -6.96,
+       0.69,
+       1.485
+      ],
+      [
+       -6.96,
+       -0.69,
+       2.7
+      ],
+      [
+       -6.96,
+       0.69,
+       2.7
+      ]
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -4.86,
+       -0.644,
+       2.43
+      ],
+      [
+       -4.86,
+       0.644,
+       2.43
+      ],
+      [
+       -6.62,
+       -0.644,
+       2.43
+      ],
+      [
+       -6.62,
+       0.644,
+       2.43
+      ],
+      [
+       -5.58,
+       -0.35,
+       4.85
+      ],
+      [
+       -5.58,
+       0.35,
+       4.85
+      ],
+      [
+       -6.06,
+       -0.35,
+       4.85
+      ],
+      [
+       -6.06,
+       0.35,
+       4.85
+      ]
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -5.66,
+      0,
+      2.565
+     ],
+     "a": [
+      -5.66,
+      0,
+      5.45
+     ],
+     "r0": 0.12,
+     "r1": 0.1,
+     "n": 6,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.66,
+      1.15,
+      0.324
+     ],
+     "a": [
+      -0.073,
+      1.6,
+      1.485
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.06,
+      1.25,
+      0.5
+     ],
+     "a": [
+      -6.06,
+      1.45,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.89,
+      1.25,
+      0.45
+     ],
+     "a": [
+      4.89,
+      1.43,
+      0.45
+     ],
+     "r0": 0.42,
+     "r1": 0.42,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.66,
+      -1.15,
+      0.324
+     ],
+     "a": [
+      -0.073,
+      -1.6,
+      1.485
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.06,
+      -1.25,
+      0.5
+     ],
+     "a": [
+      -6.06,
+      -1.45,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.89,
+      -1.25,
+      0.45
+     ],
+     "a": [
+      4.89,
+      -1.43,
+      0.45
+     ],
+     "r0": 0.42,
+     "r1": 0.42,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "parte",
+     "nome": "rotore_post",
+     "perno": [
+      -5.66,
+      0,
+      5.45
+     ],
+     "asse": [
+      0,
+      0,
+      1
+     ],
+     "giri_min": 225.0,
+     "pezzi": [
+      {
+       "p": "scatola",
+       "da": [
+        -13.43,
+        -0.17,
+        5.45
+       ],
+       "a": [
+        2.11,
+        0.17,
+        5.5
+       ],
+       "m": "gomma"
+      },
+      {
+       "p": "scatola",
+       "da": [
+        -5.83,
+        -7.77,
+        5.501
+       ],
+       "a": [
+        -5.49,
+        7.77,
+        5.55
+       ],
+       "m": "gomma"
+      }
+     ]
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 117,
+  "famiglia": "elicottero",
+  "L": 9.5,
+  "La": 10.16,
+  "H": 2.91,
+  "vernice": "oliva",
+  "fonte": "Bell 206B, fusoliera 31 ft 2 in, rotore 33 ft 4 in, altezza 9 ft 6,5 in: https://en.wikipedia.org/wiki/Bell_206",
+  "conf": "M",
+  "forma": {
+   "fus_l": 9.5,
+   "rotore_d": 10.16,
+   "fus_a": 1.3,
+   "fus_la": 1.2,
+   "corpo_f": 0.6,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.6,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.35,
+      -0.85,
+      1.15
+     ],
+     "a": [
+      -3.85,
+      0.85,
+      1.25
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 341,
+  "famiglia": "elicottero",
+  "L": 17.51,
+  "La": 17.3,
+  "H": 6.5,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.7 (fusoliera, rotore, altezza)",
+  "conf": "M",
+  "rappresenta": "Mi-24D, Mi-24RKhR",
+  "forma": {
+   "tipo": "attacco",
+   "fus_l": 17.51,
+   "rotore_d": 17.3,
+   "fus_a": 2.45,
+   "fus_la": 1.8,
+   "corpo_f": 0.62,
+   "carrello": "ruote",
+   "stub": 6.5,
+   "rotore_coda_d": 3.91,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      3.502,
+      0.62,
+      2.3
+     ],
+     "a": [
+      -0.876,
+      0.62,
+      2.3
+     ],
+     "r0": 0.42,
+     "r1": 0.336,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.401,
+      2.7,
+      0.6
+     ],
+     "a": [
+      2.801,
+      3.1,
+      1.0
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.502,
+      -0.62,
+      2.3
+     ],
+     "a": [
+      -0.876,
+      -0.62,
+      2.3
+     ],
+     "r0": 0.42,
+     "r1": 0.336,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.401,
+      -3.1,
+      0.6
+     ],
+     "a": [
+      2.801,
+      -2.7,
+      1.0
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -8.355,
+      -1.2,
+      1.7
+     ],
+     "a": [
+      -7.455,
+      1.2,
+      1.8
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      8.455,
+      0,
+      0.55
+     ],
+     "a": [
+      9.005,
+      0,
+      0.5
+     ],
+     "r0": 0.07,
+     "r1": 0.07,
+     "n": 5,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0,
+      0,
+      2.55
+     ],
+     "a": [
+      0,
+      0,
+      3.45
+     ],
+     "r0": 0.7,
+     "r1": 0.35,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -1.884,
+       0.882,
+       0.294
+      ],
+      [
+       -1.884,
+       0.882,
+       2.401
+      ],
+      [
+       -1.884,
+       -0.882,
+       0.294
+      ],
+      [
+       -1.884,
+       -0.882,
+       2.401
+      ],
+      [
+       -5.253,
+       0.198,
+       0.98
+      ],
+      [
+       -5.253,
+       0.198,
+       2.328
+      ],
+      [
+       -5.253,
+       -0.198,
+       0.98
+      ],
+      [
+       -5.253,
+       -0.198,
+       2.328
+      ]
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 342,
+  "famiglia": "elicottero",
+  "L": 18.3,
+  "La": 21.29,
+  "H": 5.21,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.7 (fusoliera 18,17–18,42 e altezza 4,76–5,65: valori centrali; rotore 21,29)",
+  "conf": "M",
+  "forma": {
+   "fus_l": 18.3,
+   "rotore_d": 21.29,
+   "fus_a": 2.35,
+   "fus_la": 2.3,
+   "corpo_f": 0.46,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.91,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -8.55,
+      -1.5,
+      1.9
+     ],
+     "a": [
+      -7.75,
+      1.5,
+      2.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.49,
+      0.55,
+      2.55
+     ],
+     "a": [
+      1.098,
+      0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.49,
+      -0.55,
+      2.55
+     ],
+     "a": [
+      1.098,
+      -0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.9,
+       1.127,
+       0.282
+      ],
+      [
+       0.9,
+       1.127,
+       2.303
+      ],
+      [
+       0.9,
+       -1.127,
+       0.282
+      ],
+      [
+       0.9,
+       -1.127,
+       2.303
+      ],
+      [
+       -5.49,
+       0.322,
+       0.94
+      ],
+      [
+       -5.49,
+       0.322,
+       2.232
+      ],
+      [
+       -5.49,
+       -0.322,
+       0.94
+      ],
+      [
+       -5.49,
+       -0.322,
+       2.232
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 343,
+  "famiglia": "elicottero",
+  "L": 18.17,
+  "La": 21.29,
+  "H": 5.21,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.6, §2.7 (come Mi-8T; altezza 4,76–5,65: valore centrale)",
+  "conf": "M",
+  "forma": {
+   "fus_l": 18.17,
+   "rotore_d": 21.29,
+   "fus_a": 2.35,
+   "fus_la": 2.3,
+   "corpo_f": 0.46,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.91,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -8.485,
+      -1.5,
+      1.9
+     ],
+     "a": [
+      -7.685,
+      1.5,
+      2.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.451,
+      0.55,
+      2.55
+     ],
+     "a": [
+      1.09,
+      0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.451,
+      -0.55,
+      2.55
+     ],
+     "a": [
+      1.09,
+      -0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.894,
+       1.127,
+       0.282
+      ],
+      [
+       0.894,
+       1.127,
+       2.303
+      ],
+      [
+       0.894,
+       -1.127,
+       0.282
+      ],
+      [
+       0.894,
+       -1.127,
+       2.303
+      ],
+      [
+       -5.451,
+       0.322,
+       0.94
+      ],
+      [
+       -5.451,
+       0.322,
+       2.232
+      ],
+      [
+       -5.451,
+       -0.322,
+       0.94
+      ],
+      [
+       -5.451,
+       -0.322,
+       2.232
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 344,
+  "famiglia": "elicottero",
+  "L": 18.17,
+  "La": 21.29,
+  "H": 5.21,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.6, §2.7 (come Mi-8T; altezza 4,76–5,65: valore centrale)",
+  "conf": "M",
+  "forma": {
+   "fus_l": 18.17,
+   "rotore_d": 21.29,
+   "fus_a": 2.35,
+   "fus_la": 2.3,
+   "corpo_f": 0.46,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.91,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -8.485,
+      -1.5,
+      1.9
+     ],
+     "a": [
+      -7.685,
+      1.5,
+      2.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.451,
+      0.55,
+      2.55
+     ],
+     "a": [
+      1.09,
+      0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.451,
+      -0.55,
+      2.55
+     ],
+     "a": [
+      1.09,
+      -0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.894,
+       1.127,
+       0.282
+      ],
+      [
+       0.894,
+       1.127,
+       2.303
+      ],
+      [
+       0.894,
+       -1.127,
+       0.282
+      ],
+      [
+       0.894,
+       -1.127,
+       2.303
+      ],
+      [
+       -5.451,
+       0.322,
+       0.94
+      ],
+      [
+       -5.451,
+       0.322,
+       2.232
+      ],
+      [
+       -5.451,
+       -0.322,
+       0.94
+      ],
+      [
+       -5.451,
+       -0.322,
+       2.232
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 345,
+  "famiglia": "elicottero",
+  "L": 18.42,
+  "La": 21.29,
+  "H": 5.21,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.6, §2.7 (come Mi-8MT; altezza 4,76–5,65: valore centrale)",
+  "conf": "M",
+  "forma": {
+   "fus_l": 18.42,
+   "rotore_d": 21.29,
+   "fus_a": 2.35,
+   "fus_la": 2.3,
+   "corpo_f": 0.46,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.91,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -8.61,
+      -1.5,
+      1.9
+     ],
+     "a": [
+      -7.81,
+      1.5,
+      2.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.526,
+      0.55,
+      2.55
+     ],
+     "a": [
+      1.105,
+      0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.526,
+      -0.55,
+      2.55
+     ],
+     "a": [
+      1.105,
+      -0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.906,
+       1.127,
+       0.282
+      ],
+      [
+       0.906,
+       1.127,
+       2.303
+      ],
+      [
+       0.906,
+       -1.127,
+       0.282
+      ],
+      [
+       0.906,
+       -1.127,
+       2.303
+      ],
+      [
+       -5.526,
+       0.322,
+       0.94
+      ],
+      [
+       -5.526,
+       0.322,
+       2.232
+      ],
+      [
+       -5.526,
+       -0.322,
+       0.94
+      ],
+      [
+       -5.526,
+       -0.322,
+       2.232
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 346,
+  "famiglia": "elicottero",
+  "L": 18.38,
+  "La": 21.29,
+  "H": 6.93,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.7 (fusoliera 18,38, rotore 21,29); altezza 6,93 m: https://www.flugzeuginfo.net/acdata_php/acdata_mi14_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 18.38,
+   "rotore_d": 21.29,
+   "fus_a": 2.35,
+   "fus_la": 2.3,
+   "corpo_f": 0.46,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.91,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -8.59,
+      -1.5,
+      1.9
+     ],
+     "a": [
+      -7.79,
+      1.5,
+      2.0
+     ],
+     "m": "grigio_chiaro"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.514,
+      0.55,
+      2.55
+     ],
+     "a": [
+      1.103,
+      0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "grigio_chiaro"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.514,
+      -0.55,
+      2.55
+     ],
+     "a": [
+      1.103,
+      -0.55,
+      2.55
+     ],
+     "r0": 0.4,
+     "r1": 0.32,
+     "n": 8,
+     "m": "grigio_chiaro"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       0.904,
+       1.127,
+       0.282
+      ],
+      [
+       0.904,
+       1.127,
+       2.303
+      ],
+      [
+       0.904,
+       -1.127,
+       0.282
+      ],
+      [
+       0.904,
+       -1.127,
+       2.303
+      ],
+      [
+       -5.514,
+       0.322,
+       0.94
+      ],
+      [
+       -5.514,
+       0.322,
+       2.232
+      ],
+      [
+       -5.514,
+       -0.322,
+       0.94
+      ],
+      [
+       -5.514,
+       -0.322,
+       2.232
+      ]
+     ],
+     "m": "grigio_chiaro"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 347,
+  "famiglia": "elicottero",
+  "L": 33.73,
+  "La": 32.0,
+  "H": 8.15,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.7 (fusoliera, rotore, altezza)",
+  "conf": "M",
+  "forma": {
+   "fus_l": 33.73,
+   "rotore_d": 32.0,
+   "fus_a": 3.7,
+   "fus_la": 3.2,
+   "corpo_f": 0.62,
+   "carrello": "ruote",
+   "rotore_coda_d": 7.61,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -17.165,
+      -2.5,
+      3.2
+     ],
+     "a": [
+      -15.365,
+      2.5,
+      3.3
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.722,
+      0.9,
+      3.9
+     ],
+     "a": [
+      -1.687,
+      0.9,
+      3.9
+     ],
+     "r0": 0.55,
+     "r1": 0.44,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      5.397,
+      1.65,
+      0.55
+     ],
+     "a": [
+      0.0,
+      2.3,
+      1.6
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.722,
+      -0.9,
+      3.9
+     ],
+     "a": [
+      -1.687,
+      -0.9,
+      3.9
+     ],
+     "r0": 0.55,
+     "r1": 0.44,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      5.397,
+      -1.65,
+      0.55
+     ],
+     "a": [
+      0.0,
+      -2.3,
+      1.6
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -3.629,
+       1.568,
+       0.444
+      ],
+      [
+       -3.629,
+       1.568,
+       3.626
+      ],
+      [
+       -3.629,
+       -1.568,
+       0.444
+      ],
+      [
+       -3.629,
+       -1.568,
+       3.626
+      ],
+      [
+       -13.492,
+       0.56,
+       1.48
+      ],
+      [
+       -13.492,
+       0.56,
+       3.515
+      ],
+      [
+       -13.492,
+       -0.56,
+       1.48
+      ],
+      [
+       -13.492,
+       -0.56,
+       3.515
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 348,
+  "famiglia": "elicottero",
+  "L": 33.18,
+  "La": 35.0,
+  "H": 9.86,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.7 (fusoliera, rotore, altezza)",
+  "conf": "M",
+  "rappresenta": "Mi-6VKP e Mi-22 (posti comando, con antenne in più)",
+  "forma": {
+   "fus_l": 33.18,
+   "rotore_d": 35.0,
+   "fus_a": 3.5,
+   "fus_la": 3.0,
+   "corpo_f": 0.58,
+   "carrello": "ruote",
+   "stub": 15.0,
+   "rotore_coda_d": 6.3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -16.69,
+      -2.25,
+      3.0
+     ],
+     "a": [
+      -15.09,
+      2.25,
+      3.1
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.309,
+      0.9,
+      3.7
+     ],
+     "a": [
+      -0.664,
+      0.9,
+      3.7
+     ],
+     "r0": 0.55,
+     "r1": 0.44,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.309,
+      -0.9,
+      3.7
+     ],
+     "a": [
+      -0.664,
+      -0.9,
+      3.7
+     ],
+     "r0": 0.55,
+     "r1": 0.44,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -2.27,
+       1.47,
+       0.42
+      ],
+      [
+       -2.27,
+       1.47,
+       3.43
+      ],
+      [
+       -2.27,
+       -1.47,
+       0.42
+      ],
+      [
+       -2.27,
+       -1.47,
+       3.43
+      ],
+      [
+       -13.272,
+       0.525,
+       1.4
+      ],
+      [
+       -13.272,
+       0.525,
+       3.325
+      ],
+      [
+       -13.272,
+       -0.525,
+       1.4
+      ],
+      [
+       -13.272,
+       -0.525,
+       3.325
+      ]
+     ],
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 349,
+  "famiglia": "elicottero",
+  "L": 11.4,
+  "La": 14.5,
+  "H": 3.75,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.7 (fusoliera, rotore); altezza 3,75 m: https://www.flugzeuginfo.net/acdata_php/acdata_mi2_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 11.4,
+   "rotore_d": 14.5,
+   "fus_a": 1.75,
+   "fus_la": 1.6,
+   "corpo_f": 0.6,
+   "carrello": "ruote",
+   "rotore_coda_d": 2.7,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.3,
+      -0.95,
+      1.5
+     ],
+     "a": [
+      -4.7,
+      0.95,
+      1.6
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.192,
+      0.4,
+      1.95
+     ],
+     "a": [
+      1.14,
+      0.4,
+      1.95
+     ],
+     "r0": 0.28,
+     "r1": 0.224,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.192,
+      -0.4,
+      1.95
+     ],
+     "a": [
+      1.14,
+      -0.4,
+      1.95
+     ],
+     "r0": 0.28,
+     "r1": 0.224,
+     "n": 8,
+     "m": "oliva"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 350,
+  "famiglia": "elicottero",
+  "L": 11.3,
+  "La": 15.9,
+  "H": 5.4,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §2.7 (Ka-27: fusoliera, rotori coassiali, altezza)",
+  "conf": "M",
+  "rappresenta": "Ka-25 (stessa famiglia coassiale, un poco più piccolo)",
+  "forma": {
+   "fus_l": 11.3,
+   "rotore_d": 15.9,
+   "fus_a": 2.1,
+   "fus_la": 1.7,
+   "corpo_f": 0.7,
+   "carrello": "ruote",
+   "rotore_coda": false,
+   "extra": [
+    {
+     "p": "parte",
+     "nome": "rotore_inf",
+     "perno": [
+      1.695,
+      0,
+      4.25
+     ],
+     "asse": [
+      0,
+      0,
+      -1
+     ],
+     "giri_min": 250.0,
+     "pezzi": [
+      {
+       "p": "scatola",
+       "da": [
+        -6.255,
+        -0.17,
+        4.25
+       ],
+       "a": [
+        9.645,
+        0.17,
+        4.3
+       ],
+       "m": "gomma"
+      },
+      {
+       "p": "scatola",
+       "da": [
+        1.525,
+        -7.95,
+        4.301
+       ],
+       "a": [
+        1.865,
+        7.95,
+        4.35
+       ],
+       "m": "gomma"
+      }
+     ]
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.25,
+      -2.0,
+      1.9
+     ],
+     "a": [
+      -4.35,
+      2.0,
+      2.0
+     ],
+     "m": "grigio_aereo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.25,
+      1.96,
+      1.2
+     ],
+     "a": [
+      -4.35,
+      2.04,
+      2.9
+     ],
+     "m": "grigio_aereo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.25,
+      -2.04,
+      1.2
+     ],
+     "a": [
+      -4.35,
+      -1.96,
+      2.9
+     ],
+     "m": "grigio_aereo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -2.102,
+       0.833,
+       0.252
+      ],
+      [
+       -2.102,
+       0.833,
+       2.058
+      ],
+      [
+       -2.102,
+       -0.833,
+       0.252
+      ],
+      [
+       -2.102,
+       -0.833,
+       2.058
+      ],
+      [
+       -3.39,
+       0.34,
+       0.84
+      ],
+      [
+       -3.39,
+       0.34,
+       1.995
+      ],
+      [
+       -3.39,
+       -0.34,
+       0.84
+      ],
+      [
+       -3.39,
+       -0.34,
+       1.995
+      ]
+     ],
+     "m": "grigio_aereo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 468,
+  "famiglia": "elicottero",
+  "L": 8.81,
+  "La": 9.84,
+  "H": 3.0,
+  "vernice": "rosso",
+  "fonte": "dossier 19 §11.1, 11 §6.2 (misure del PAH-1); fusoliera 8,81 m: https://de.wikipedia.org/wiki/Bölkow_Bo_105",
+  "conf": "M",
+  "forma": {
+   "fus_l": 8.81,
+   "rotore_d": 9.84,
+   "fus_a": 1.55,
+   "fus_la": 1.58,
+   "corpo_f": 0.56,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.9,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.05,
+      1.25
+     ],
+     "a": [
+      -3.505,
+      1.05,
+      1.35
+     ],
+     "m": "rosso"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      1.01,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      1.09,
+      1.88
+     ],
+     "m": "rosso"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.09,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      -1.01,
+      1.88
+     ],
+     "m": "rosso"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.5,
+      1.55
+     ],
+     "a": [
+      1.938,
+      0.5,
+      1.85
+     ],
+     "m": "metallo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 469,
+  "famiglia": "elicottero",
+  "L": 14.06,
+  "La": 15.0,
+  "H": 5.14,
+  "vernice": "bianco",
+  "fonte": "dossier 11 §6.8 (misure del Puma HC.1); fusoliera 14,06 m (Length (Fuselage)): https://www.flugzeuginfo.net/acdata_php/acdata_puma_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 14.06,
+   "rotore_d": 15.0,
+   "fus_a": 2.3,
+   "fus_la": 2.0,
+   "corpo_f": 0.57,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.05,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.73,
+      -1.5,
+      1.4
+     ],
+     "a": [
+      -5.83,
+      1.5,
+      1.5
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.687,
+      0.62,
+      2.45
+     ],
+     "a": [
+      -2.25,
+      0.62,
+      2.45
+     ],
+     "r0": 0.38,
+     "r1": 0.304,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.687,
+      -0.62,
+      2.45
+     ],
+     "a": [
+      -2.25,
+      -0.62,
+      2.45
+     ],
+     "r0": 0.38,
+     "r1": 0.304,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.824,
+       0.98,
+       0.276
+      ],
+      [
+       -0.824,
+       0.98,
+       2.254
+      ],
+      [
+       -0.824,
+       -0.98,
+       0.276
+      ],
+      [
+       -0.824,
+       -0.98,
+       2.254
+      ],
+      [
+       -3.937,
+       0.3,
+       0.92
+      ],
+      [
+       -3.937,
+       0.3,
+       2.185
+      ],
+      [
+       -3.937,
+       -0.3,
+       0.92
+      ],
+      [
+       -3.937,
+       -0.3,
+       2.185
+      ]
+     ],
+     "m": "bianco"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 470,
+  "famiglia": "elicottero",
+  "L": 8.81,
+  "La": 9.84,
+  "H": 3.0,
+  "vernice": "bianco",
+  "fonte": "dossier 19 §11.1 (misure del Bo 105); fusoliera 8,81 m: https://de.wikipedia.org/wiki/Bölkow_Bo_105",
+  "conf": "M",
+  "rappresenta": "Alouette del BGS e della polizia (qui la forma è quella del Bo 105)",
+  "forma": {
+   "fus_l": 8.81,
+   "rotore_d": 9.84,
+   "fus_a": 1.55,
+   "fus_la": 1.58,
+   "corpo_f": 0.56,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.9,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.05,
+      1.25
+     ],
+     "a": [
+      -3.505,
+      1.05,
+      1.35
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      1.01,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      1.09,
+      1.88
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.255,
+      -1.09,
+      0.98
+     ],
+     "a": [
+      -3.505,
+      -1.01,
+      1.88
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.5,
+      1.55
+     ],
+     "a": [
+      1.938,
+      0.5,
+      1.85
+     ],
+     "m": "metallo"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 471,
+  "famiglia": "elicottero",
+  "L": 9.5,
+  "La": 10.16,
+  "H": 2.91,
+  "vernice": "bianco",
+  "fonte": "Bell 206B, fusoliera 31 ft 2 in, rotore 33 ft 4 in, altezza 9 ft 6,5 in: https://en.wikipedia.org/wiki/Bell_206",
+  "conf": "M",
+  "rappresenta": "Bell 47 e Lama (non hanno forma propria: qui la forma è quella del Bell 206)",
+  "forma": {
+   "fus_l": 9.5,
+   "rotore_d": 10.16,
+   "fus_a": 1.3,
+   "fus_la": 1.2,
+   "corpo_f": 0.6,
+   "carrello": "pattini",
+   "rotore_coda_d": 1.6,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.35,
+      -0.85,
+      1.15
+     ],
+     "a": [
+      -3.85,
+      0.85,
+      1.25
+     ],
+     "m": "bianco"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 472,
+  "famiglia": "elicottero",
+  "L": 17.16,
+  "La": 18.9,
+  "H": 5.32,
+  "vernice": "bianco",
+  "fonte": "S-61N Mk II, Length (Fuselage), rotore, altezza: https://www.flugzeuginfo.net/acdata_php/acdata_s61n_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 17.16,
+   "rotore_d": 18.9,
+   "fus_a": 2.7,
+   "fus_la": 2.3,
+   "corpo_f": 0.55,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.23,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      2.402,
+      1.0,
+      0.55
+     ],
+     "a": [
+      -1.03,
+      1.55,
+      1.35
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.686,
+      1.3,
+      0.4
+     ],
+     "a": [
+      0.686,
+      1.6,
+      0.4
+     ],
+     "r0": 0.4,
+     "r1": 0.4,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.402,
+      -1.0,
+      0.55
+     ],
+     "a": [
+      -1.03,
+      -1.55,
+      1.35
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.686,
+      -1.3,
+      0.4
+     ],
+     "a": [
+      0.686,
+      -1.6,
+      0.4
+     ],
+     "r0": 0.4,
+     "r1": 0.4,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.0,
+      -0.7,
+      2.7
+     ],
+     "a": [
+      4.118,
+      0.7,
+      3.05
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -8.58,
+      -1.3,
+      2.6
+     ],
+     "a": [
+      -7.68,
+      1.3,
+      2.7
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.669,
+       1.127,
+       0.324
+      ],
+      [
+       -0.669,
+       1.127,
+       2.646
+      ],
+      [
+       -0.669,
+       -1.127,
+       0.324
+      ],
+      [
+       -0.669,
+       -1.127,
+       2.646
+      ],
+      [
+       -6.178,
+       0.345,
+       1.08
+      ],
+      [
+       -6.178,
+       0.345,
+       2.565
+      ],
+      [
+       -6.178,
+       -0.345,
+       1.08
+      ],
+      [
+       -6.178,
+       -0.345,
+       2.565
+      ]
+     ],
+     "m": "bianco"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 473,
+  "famiglia": "elicottero",
+  "L": 16.79,
+  "La": 16.2,
+  "H": 4.97,
+  "vernice": "bianco",
+  "fonte": "AS 332 L1, fusoliera, rotore, altezza: https://en.wikipedia.org/wiki/Eurocopter_AS332_Super_Puma",
+  "conf": "M",
+  "forma": {
+   "fus_l": 16.79,
+   "rotore_d": 16.2,
+   "fus_a": 2.3,
+   "fus_la": 2.0,
+   "corpo_f": 0.57,
+   "carrello": "ruote",
+   "rotore_coda_d": 3.05,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -8.095,
+      -1.5,
+      1.4
+     ],
+     "a": [
+      -7.195,
+      1.5,
+      1.5
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.015,
+      0.62,
+      2.45
+     ],
+     "a": [
+      -2.686,
+      0.62,
+      2.45
+     ],
+     "r0": 0.38,
+     "r1": 0.304,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.015,
+      -0.62,
+      2.45
+     ],
+     "a": [
+      -2.686,
+      -0.62,
+      2.45
+     ],
+     "r0": 0.38,
+     "r1": 0.304,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.984,
+       0.98,
+       0.276
+      ],
+      [
+       -0.984,
+       0.98,
+       2.254
+      ],
+      [
+       -0.984,
+       -0.98,
+       0.276
+      ],
+      [
+       -0.984,
+       -0.98,
+       2.254
+      ],
+      [
+       -4.701,
+       0.3,
+       0.92
+      ],
+      [
+       -4.701,
+       0.3,
+       2.185
+      ],
+      [
+       -4.701,
+       -0.3,
+       0.92
+      ],
+      [
+       -4.701,
+       -0.3,
+       2.185
+      ]
+     ],
+     "m": "bianco"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 474,
+  "famiglia": "elicottero",
+  "L": 12.92,
+  "La": 14.69,
+  "H": 4.53,
+  "vernice": "bianco",
+  "fonte": "Bell 212, Length (Fuselage), rotore, altezza: https://www.flugzeuginfo.net/acdata_php/acdata_212_en.php",
+  "conf": "M",
+  "forma": {
+   "fus_l": 12.92,
+   "rotore_d": 14.69,
+   "fus_a": 1.9,
+   "fus_la": 2.1,
+   "corpo_f": 0.52,
+   "carrello": "pattini",
+   "rotore_coda_d": 2.59,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.96,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      -5.26,
+      1.2,
+      1.4
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.067,
+      0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.067,
+      -0.5,
+      2.0
+     ],
+     "a": [
+      0.0,
+      -0.5,
+      2.0
+     ],
+     "r0": 0.33,
+     "r1": 0.264,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -0.124,
+       1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       1.029,
+       1.862
+      ],
+      [
+       -0.124,
+       -1.029,
+       0.228
+      ],
+      [
+       -0.124,
+       -1.029,
+       1.862
+      ],
+      [
+       -1.034,
+       0.315,
+       0.76
+      ],
+      [
+       -1.034,
+       0.315,
+       1.805
+      ],
+      [
+       -1.034,
+       -0.315,
+       0.76
+      ],
+      [
+       -1.034,
+       -0.315,
+       1.805
+      ]
+     ],
+     "m": "bianco"
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ },
+ {
+  "id": 475,
+  "famiglia": "elicottero",
+  "L": 15.6,
+  "La": 18.29,
+  "H": 5.68,
+  "vernice": "bianco",
+  "fonte": "Boeing Vertol Model 234, stessa cellula e stessi rotori del CH-47: https://en.wikipedia.org/wiki/Boeing_CH-47_Chinook",
+  "conf": "B",
+  "rappresenta": "Sikorsky S-76 (non ha forma propria: fusoliera 13,22 m, rotore 13,41 m, altezza 4,42 m; https://www.flugzeuginfo.net/acdata_php/acdata_s76a_en.php)",
+  "forma": {
+   "fus_l": 15.6,
+   "rotore_d": 18.29,
+   "fus_a": 3.0,
+   "fus_la": 3.6,
+   "corpo_f": 0.3974,
+   "carrello": "ruote",
+   "rotore_coda": false,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -7.6,
+      -1.656,
+      0.42
+     ],
+     "a": [
+      1.91,
+      1.656,
+      2.94
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       1.91,
+       -1.8,
+       0.36
+      ],
+      [
+       1.91,
+       1.8,
+       0.36
+      ],
+      [
+       1.91,
+       -1.8,
+       3.0
+      ],
+      [
+       1.91,
+       1.8,
+       3.0
+      ],
+      [
+       -7.8,
+       -1.08,
+       1.65
+      ],
+      [
+       -7.8,
+       1.08,
+       1.65
+      ],
+      [
+       -7.8,
+       -1.08,
+       3.0
+      ],
+      [
+       -7.8,
+       1.08,
+       3.0
+      ]
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       -6.0,
+       -1.008,
+       2.7
+      ],
+      [
+       -6.0,
+       1.008,
+       2.7
+      ],
+      [
+       -7.98,
+       -1.008,
+       2.7
+      ],
+      [
+       -7.98,
+       1.008,
+       2.7
+      ],
+      [
+       -6.81,
+       -0.35,
+       5.43
+      ],
+      [
+       -6.81,
+       0.35,
+       5.43
+      ],
+      [
+       -7.35,
+       -0.35,
+       5.43
+      ],
+      [
+       -7.35,
+       0.35,
+       5.43
+      ]
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.9,
+      0,
+      2.85
+     ],
+     "a": [
+      -6.9,
+      0,
+      6.08
+     ],
+     "r0": 0.12,
+     "r1": 0.1,
+     "n": 6,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.7,
+      1.8,
+      0.36
+     ],
+     "a": [
+      -0.604,
+      2.25,
+      1.65
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.3,
+      1.9,
+      0.5
+     ],
+     "a": [
+      -7.3,
+      2.1,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.01,
+      1.9,
+      0.45
+     ],
+     "a": [
+      5.01,
+      2.08,
+      0.45
+     ],
+     "r0": 0.42,
+     "r1": 0.42,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.7,
+      -1.8,
+      0.36
+     ],
+     "a": [
+      -0.604,
+      -2.25,
+      1.65
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.3,
+      -1.9,
+      0.5
+     ],
+     "a": [
+      -7.3,
+      -2.1,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.01,
+      -1.9,
+      0.45
+     ],
+     "a": [
+      5.01,
+      -2.08,
+      0.45
+     ],
+     "r0": 0.42,
+     "r1": 0.42,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "parte",
+     "nome": "rotore_post",
+     "perno": [
+      -6.9,
+      0,
+      6.08
+     ],
+     "asse": [
+      0,
+      0,
+      1
+     ],
+     "giri_min": 225.0,
+     "pezzi": [
+      {
+       "p": "scatola",
+       "da": [
+        -16.045,
+        -0.17,
+        6.08
+       ],
+       "a": [
+        2.245,
+        0.17,
+        6.13
+       ],
+       "m": "gomma"
+      },
+      {
+       "p": "scatola",
+       "da": [
+        -7.07,
+        -9.145,
+        6.131
+       ],
+       "a": [
+        -6.73,
+        9.145,
+        6.18
+       ],
+       "m": "gomma"
+      }
+     ]
+    }
+   ],
+   "tipo": "trasporto"
+  }
+ }
+]

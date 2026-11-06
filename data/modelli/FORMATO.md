@@ -5,7 +5,7 @@ Letto dal motore (`engine/grafica`, resa a facce piatte come la tavola del Prizr
 ```toml
 nome = "AN/MPQ-57 HPI"                 # nome leggibile
 categoria = "radar"                     # radar, lanciatore, veicolo, generatore, posto_comando, struttura,
-                                        # velivolo, arma
+                                        # velivolo, arma, nave
 fonti = ["dossier 12 §…", "…"]          # da dove vengono misure e forme, con la confidenza
 dimensioni_m = [6.1, 2.4, 3.5]          # lunghezza (x), larghezza (y), altezza (z) d'ingombro
 

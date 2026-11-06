@@ -143,21 +143,21 @@ std::string Meteo::previsione(int giorno_anno, double ora, const StatoMeteo& ver
     // base delle nubi sbagliata di una classe nel 20% dei casi, visibilità nel 25% (dossier 07 §3.8, a 6 ore)
     const std::uint64_t k = static_cast<std::uint64_t>(giorno_anno) * 100 + static_cast<std::uint64_t>(ora);
     const auto intero = [](double v) { return std::to_string(static_cast<int>(std::lround(v))); };
-    std::string testo = "PREV.";
+    std::string testo;
     if (vero.strati.empty()) {
-        testo += " SERENO";
+        testo = "sereno,";
     } else {
         const StratoNube& n = vero.strati.front();
         double base = n.base - suolo_m_;
         if (estrai(seme_, k, 3) < 0.2) base *= estrai(seme_, k, 4) < 0.5 ? 0.6 : 1.5;
-        testo += " " + intero(vero.copertura() * 8.0) + "/8 BASE " + intero(std::round(base / 50.0) * 50.0);
+        testo = intero(vero.copertura() * 8.0) + "/8 di nubi, base " + intero(std::max(std::round(base / 50.0) * 50.0, 0.0)) + " m,";
     }
     double vis = vero.visibilita_m / 1000.0;
     if (estrai(seme_, k, 5) < 0.25) vis *= estrai(seme_, k, 6) < 0.5 ? 0.6 : 1.6;
-    testo += " VIS " + intero(std::max(vis, 1.0));
-    if (vero.pioggia_mm_h > 0.0) testo += " PIOGGIA";
-    if (vero.nebbia) testo += " NEBBIA";
-    return testo + " VENTO " + intero(vero.vento_m_s);
+    testo += " visibilità " + intero(std::max(vis, 1.0)) + " km,";
+    if (vero.pioggia_mm_h > 0.0) testo += " pioggia,";
+    if (vero.nebbia) testo += " nebbia nelle valli,";
+    return testo + " vento " + intero(vero.vento_m_s) + " m/s.";
 }
 
 }  // namespace prizrak

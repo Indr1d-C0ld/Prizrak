@@ -187,6 +187,20 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Sportello sulla pelle, punti da trascinare e legenda (correzione 0.36.4)
+
+- **Sportello del cannone:** era sospeso a 1,01 m dalla pelle, perché la superficie era misurata sul file centrato e il pezzo scritto nelle coordinate del generatore: ora è a 1,8 cm. Aperto girava verso l'interno e spariva nella fusoliera: ora l'asse è invertito e si apre verso fuori. La prova misura la distanza dalla pelle senza contare il foro, che si muove con lo sportello, e controlla il verso.
+- **Punti di rotta trascinabili** (`ClicSchermo::Tipo::trascina` e `rilascia`, `trascina_piano`, `rilascia_piano`): col sinistro tenuto, sulla carta del briefing, su `F3` e sulla pagina PIAN. Sono sul nastro. Il clic da solo fa quello di prima.
+- **Briefing:** la legenda di `F3` è sempre sul cartoncino, con lo stesso codice (`disegna_legenda_carta`). Il tasto ora si chiama FILTRI. La foto è più piccola, e un clic la ingrandisce. Corretta la scritta del meteo che si sovrapponeva a quella del reticolo: col tempo del teatro la previsione sta ora nel punto Meteo dell'ordine. Nel cartoncino i simboli hanno un passo di 13 pixel e non si toccano più con le scritte; «PERCORSO SAU» è più corta perché usciva dal bordo.
+
+### Le 655 unità del censimento (correzione 0.36.4)
+
+Tutte le voci del censimento (nemiche, alleate, civili, neutrali) hanno un modello: 615 file nuovi in `data/modelli/unita` e 40 voci che usano un modello che c'era già; 71.910 facce in tutto. I fogli sono in `tavole/unita`, uno per categoria e genere (22). Generatori, forme e misure: `tools/modelli/unita/`.
+
+- **Misure:** 263 voci dai dossier, 228 da pagine lette in rete, 124 stimate (i record lo dichiarano in `stima`). Confidenza: A 22, M 365, B 228; le altre 40 sono i modelli esistenti.
+- **Sono raffigurazioni parametriche per famiglia,** non modelli da disegni: misure d'ingombro giuste per quanto documentate, dettagli solo dove la voce li chiede. Più voci possono coprire altri tipi (`rappresenta`).
+- **Il motore non li mette ancora nel teatro:** una prova li carica tutti, ma nessuna scena li usa. Popolare il teatro è un lavoro a parte.
+
 ### Cannone, blocchi BKF e munizioni (correzione 0.36.3)
 
 Modelli di GSh-301, blocco BKF (misure stimate dal KMGU-2), ZAB-250-200, SAB-250-200 e FOTAB-100-80; tavola delle cartucce in `tavole/modelli/munizioni_30x165.png`. FOTAB-250 e AGITAB-500-300 restano fuori: si trovano solo le masse. Raffigurazioni: il cannone non spara.

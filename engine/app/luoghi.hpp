@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "grafica/caratteri.hpp"
 #include "grafica/modello.hpp"
 #include "grafica/tela.hpp"
 
@@ -28,6 +29,8 @@ struct Luogo {
 };
 
 // Il segno sulla carta, in px, py, secondo Luogo::segno (docs/ricerca/20_simbologia_della_carta.md). Con alone ≥ 0 il segno si stacca dal fondo con un bordo di quel colore
+// La legenda delle carte, una sola: sul margine di F3 e sul tavolo del briefing. passo e passo_simboli: l'altezza delle righe, secondo il posto che c'è
+void disegna_legenda_carta(Tela& t, const Carattere& f, int x, int y, std::uint8_t inchiostro, std::uint8_t timbro, int passo, int passo_simboli);
 void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t colore, int alone = -1);
 void disegna_fuori_uso(Tela& t, int px, int py, std::uint8_t colore, int alone = -1);   // la croce di quel che è fuori uso
 

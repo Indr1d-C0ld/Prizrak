@@ -97,6 +97,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 
 | Gesto | Che cosa fa |
 |---|---|
+| Sinistro tenuto su un punto di rotta, sulla carta del tragitto (pagina PIAN), sulla carta `F3` o sulla carta del briefing | trascina il punto; si ferma prima del limite della zona. I punti già passati, l'ultimo e il bersaglio non si spostano |
 | Clic sulla carta del tragitto (pagina PIAN), sulla carta `F3` o sulla carta del briefing | su un punto lo sceglie; altrove sposta il punto scelto, o senza punto scelto ne mette uno nuovo (capitolo 12) |
 | Puntatore fermo su un tasto d'MFD, mezzo secondo | l'aiuto: che cosa fa quel tasto e come si preme da tastiera |
 | Sinistro su un tasto d'MFD | preme il tasto |
@@ -108,7 +109,8 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
 | Clic o tasti `1`…`5`, sulla scheda degli ordini | sceglie la missione; `Invio` va al briefing |
 | Clic su MATITA, nel briefing | gira fra spenta, croce, cerchio, triangolo e tratto; col clic sulla carta scrive un segno, un tocco lo cancella |
-| Clic su LEGENDA E FILTRI, nel briefing | apre la legenda; ogni riga accende o spegne quel genere di segni; un clic altrove sul foglio la chiude |
+| Clic su FILTRI, nel briefing | apre i filtri; ogni riga accende o spegne quel genere di segni; un clic altrove sul foglio li chiude. La legenda, uguale a quella di `F3`, è sempre sul cartoncino |
+| Clic sulla foto, nel briefing | la ingrandisce; un altro clic la rimpicciolisce |
 | Destro tenuto, altrove | a leva: lo scarto dal punto di pressione è la deflessione di uno stick |
 | Rotella avanti su una zona | la ingrandisce: 2×, poi pieno schermo dove è previsto. È l'unico modo |
 | Rotella indietro | indietro di un livello; non esce mai dal programma |

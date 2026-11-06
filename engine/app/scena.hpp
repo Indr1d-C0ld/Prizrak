@@ -28,7 +28,7 @@ struct IngressoVolo {
 // Un clic sullo schermo, in coordinate della tela (nodo 7): passa come comando di un passo, come tutti gli ingressi
 struct ClicSchermo {
     // ingrandisci: rotella avanti, l'unico gesto per farlo; riduci: rotella indietro
-    enum class Tipo : std::uint8_t { nessuno, sinistro, ingrandisci, riduci };
+    enum class Tipo : std::uint8_t { nessuno, sinistro, ingrandisci, riduci, trascina, rilascia };
     Tipo tipo = Tipo::nessuno;
     int x = 0, y = 0;
     bool operator==(const ClicSchermo&) const = default;

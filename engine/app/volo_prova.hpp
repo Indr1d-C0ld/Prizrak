@@ -282,6 +282,10 @@ public:
     // Il gesto sulla carta, in metri: su un punto lo sceglie; altrove sposta il punto scelto; senza punto scelto ne mette uno nuovo
     // sul tratto più vicino. `raggio`: quanto si è larghi di manica per dire «su un punto»
     void clic_piano(double x, double y, double raggio);
+    // il punto preso col clic segue il puntatore finché il tasto è giù
+    void trascina_piano(double x, double y);
+    int selezionato() const { return selezionato_; }
+    void rilascia_piano();
     void togli_scelto() { togli_punto(selezionato_); }
     void togli_punto(int i);
     void scegli_prossimo_selezionabile();
@@ -609,6 +613,8 @@ private:
     StatoMeteo meteo_ora_;
     std::string regime_fisso_ = "tavola5", regime_termico_;
     bool nube_mira_ = false, ir_nero_caldo_ = false;
+    int punto_preso_ = -1;
+    bool punto_mosso_ = false;
     int sportello_modo_ = 0;
     double sportello_ = 0.0;
     static constexpr double SPORTELLO_S = 0.4;   // STIMA: nessun dato

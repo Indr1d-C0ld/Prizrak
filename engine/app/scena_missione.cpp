@@ -362,6 +362,14 @@ void ScenaMissione::comandi_briefing(const ComandiBanco& c) {
     if (c.carta_dx != 0 || c.carta_dy != 0) vista_briefing_.trascina(c.carta_dx, c.carta_dy);
     if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
         const auto dentro = [&](const Rettangolo& q) { return c.clic.x >= q.x && c.clic.x < q.x + q.w && c.clic.y >= q.y && c.clic.y < q.y + q.h; };
+        if (foto_grande_) {
+            foto_grande_ = false;
+            return;
+        }
+        if (!legenda_aperta_ && dentro(FOTO_PICCOLA)) {
+            foto_grande_ = true;
+            return;
+        }
         if (legenda_aperta_ && dentro(FOGLIO_LEGENDA)) {
             bool preso = false;
             for (int i = 0; i < N_FILTRI && !preso; ++i)
@@ -374,7 +382,14 @@ void ScenaMissione::comandi_briefing(const ComandiBanco& c) {
             volo_->annulla_tratto();
         }
     }
-    if (c.clic.tipo != ClicSchermo::Tipo::nessuno && vista_briefing_.contiene(c.clic.x, c.clic.y)) {
+    if (c.clic.tipo == ClicSchermo::Tipo::rilascia) volo_->rilascia_piano();
+    else if (c.clic.tipo == ClicSchermo::Tipo::trascina) {
+        if (matita_ == 0 && vista_briefing_.contiene(c.clic.x, c.clic.y)) {
+            double x, y;
+            vista_briefing_.mondo(c.clic.x + 0.5, c.clic.y + 0.5, x, y);
+            volo_->trascina_piano(x, y);
+        }
+    } else if (c.clic.tipo != ClicSchermo::Tipo::nessuno && vista_briefing_.contiene(c.clic.x, c.clic.y)) {
         if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
             double x, y;
             vista_briefing_.mondo(c.clic.x + 0.5, c.clic.y + 0.5, x, y);
@@ -953,7 +968,7 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     disegna_carta(t, vista_briefing_, false);
     b10_.disegna(t, rc.x, 12, dm_.carta, tinta::S_NERO);
     b7_.disegna(t, rc.x + rc.w, 13, "PER USO D'UFFICIO", tinta::S_NERO, Allinea::destra);
-    b7_.disegna(t, rc.x + rc.w, rc.y + rc.h + 6, volo_->testo_cielo() + " · " + volo_->testo_meteo(), tinta::S_NERO, Allinea::destra);
+    b7_.disegna(t, rc.x + rc.w, rc.y + rc.h + 6, volo_->testo_cielo(), tinta::S_NERO, Allinea::destra);
     b7_.disegna(t, rc.x, rc.y + rc.h + 6, std::string("RETICOLO ") + (vista_briefing_.scala() > 400.0 ? "50" : "10") + " KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
     // l'ordine dattiloscritto col timbro
@@ -973,7 +988,33 @@ void ScenaMissione::disegna_briefing(Tela& t) {
                 t.pixel(x, y, tinta::FOGLIO + 12);
     b10_.disegna(t, ox + ol - 14, oy + 52, dm_.esemplare, tinta::PENNA + 1, Allinea::destra);
     int y = oy + 76;
-    for (std::size_t i = 0; i < dm_.righe.size(); ++i, y += 16) scrivi(t, ox + 12, y, dm_.righe[i], 100 + i);
+    {
+        // Col tempo del teatro la riga del meteo la scrive la previsione; con quello fissato dall'ordine resta com'è
+        std::vector<std::string> righe = dm_.righe;
+        if (dm_.regime.empty())
+            for (std::size_t i = 0; i < righe.size(); ++i)
+                if (righe[i].find(". Meteo") != std::string::npos) {
+                    const std::string testa = righe[i].substr(0, righe[i].find(". Meteo") + 2);
+                    std::size_t fine = i + 1;
+                    while (fine < righe.size() && righe[fine].rfind("   ", 0) == 0) ++fine;
+                    righe.erase(righe.begin() + static_cast<std::ptrdiff_t>(i), righe.begin() + static_cast<std::ptrdiff_t>(fine));
+                    // a capo come il resto dell'ordine, entro 33 caratteri
+                    std::vector<std::string> nuove;
+                    std::string riga = testa + "Meteo previsto:";
+                    std::istringstream parole(volo_->testo_meteo());
+                    for (std::string p; parole >> p;) {
+                        if (riga.size() + 1 + p.size() > 33) {
+                            nuove.push_back(riga);
+                            riga = "  ";
+                        }
+                        riga += " " + p;
+                    }
+                    nuove.push_back(riga);
+                    righe.insert(righe.begin() + static_cast<std::ptrdiff_t>(i), nuove.begin(), nuove.end());
+                    break;
+                }
+        for (std::size_t i = 0; i < righe.size(); ++i, y += 16) scrivi(t, ox + 12, y, righe[i], 100 + i);
+    }
     // firma a penna e protocollo
     for (int i = 0; i < 30; ++i) {
         const int fx = ox + 104 + i * 3;
@@ -982,14 +1023,36 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     }
     scrivi(t, ox + 12, oy + oa - 22, dm_.protocollo, 900);
 
-    // la foto di ricognizione con la graffetta
-    const int fx = 336, fy = 322;
-    ombra_e_foglio(t, fx, fy, foto_w_ + 8, foto_h_ + 26, tinta::FOGLIO + 15);
-    for (int yy = 0; yy < foto_h_; ++yy)
-        std::copy_n(foto_.begin() + static_cast<std::ptrdiff_t>(yy) * foto_w_, foto_w_, t.riga(fy + 4 + yy) + fx + 4);
-    scrivi(t, fx + 6, fy + foto_h_ + 8, dm_.foto, 950);
+    // la foto di ricognizione con la graffetta: piccola accanto alla legenda; un clic la ingrandisce
+    const int fx = FOTO_PICCOLA.x, fy = FOTO_PICCOLA.y, pw = FOTO_PICCOLA.w - 8, ph = foto_w_ > 0 ? foto_h_ * pw / foto_w_ : 0;
+    ombra_e_foglio(t, fx, fy, FOTO_PICCOLA.w, FOTO_PICCOLA.h, tinta::FOGLIO + 15);
+    for (int yy = 0; yy < ph; ++yy)
+        for (int xx = 0; xx < pw; ++xx) t.riga(fy + 4 + yy)[fx + 4 + xx] = foto_[static_cast<std::size_t>(yy * foto_h_ / ph) * foto_w_ + static_cast<std::size_t>(xx * foto_w_ / pw)];
+    b7_.disegna(t, fx + 5, fy + ph + 6, dm_.foto, tinta::S_NERO);
     t.rettangolo_pieno(fx + 20, fy - 4, 4, 22, tinta::GRAFITE + 2);
     t.cornice(fx + 18, fy - 6, 8, 26, tinta::GRAFITE);
+    {
+        int yh = fy + ph + 16;
+        for (const char* r : {"TIRA UN PUNTO: SPOSTA", "CANC TOGLIE, R DA CAPO", "ROTELLA: ZOOM", "DESTRO: SPOSTA CARTA", "INVIO: DECOLLO", "ESC: ESCE"}) {
+            if (yh + 8 > fy + FOTO_PICCOLA.h) break;
+            b7_.disegna(t, fx + 5, yh, r, tinta::S_NERO);
+            yh += 9;
+        }
+    }
+
+    // la legenda su un cartoncino e il comando
+    const int lx = 440, ly = 322;
+    ombra_e_foglio(t, lx, ly, 194, 154, tinta::FOGLIO + 14);
+    t.cornice(BOTTONE_LEGENDA.x, BOTTONE_LEGENDA.y, BOTTONE_LEGENDA.w, BOTTONE_LEGENDA.h, tinta::S_NERO);
+    b7_.disegna(t, BOTTONE_LEGENDA.x + BOTTONE_LEGENDA.w / 2, BOTTONE_LEGENDA.y + 1, "FILTRI", tinta::S_NERO, Allinea::centro);
+    {
+        static constexpr std::array<const char*, 5> FORME{"MATITA: SPENTA", "MATITA: CROCE", "MATITA: CERCHIO", "MATITA: TRIANGOLO", "MATITA: TRATTO"};
+        t.cornice(BOTTONE_MATITA.x, BOTTONE_MATITA.y, BOTTONE_MATITA.w, BOTTONE_MATITA.h, tinta::S_NERO);
+        if (matita_ > 0) t.rettangolo_pieno(BOTTONE_MATITA.x + 1, BOTTONE_MATITA.y + 1, BOTTONE_MATITA.w - 2, BOTTONE_MATITA.h - 2, tinta::PENNA + 3);
+        b7_.disegna(t, BOTTONE_MATITA.x + BOTTONE_MATITA.w / 2, BOTTONE_MATITA.y + 1, FORME[static_cast<std::size_t>(matita_)], tinta::S_NERO, Allinea::centro);
+    }
+    // la legenda è la stessa della carta F3
+    disegna_legenda_carta(t, b7_, lx + 6, ly + 17, tinta::S_NERO, tinta::MATITA_ROSSA, 10, 13);
     // le novità dal comando: una striscia di telescrivente incollata sotto la foto
     if (const auto righe = volo_->dal_comando(); !righe.empty()) {
         const int sh = 3 + 9 * static_cast<int>(righe.size()), sy = 478 - sh;
@@ -997,33 +1060,12 @@ void ScenaMissione::disegna_briefing(Tela& t) {
         for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, fx + 3, sy + 2 + 9 * static_cast<int>(i), righe[i], tinta::S_NERO);
     }
 
-    // la legenda su un cartoncino e il comando
-    const int lx = 504, ly = 322;
-    ombra_e_foglio(t, lx, ly, 130, 154, tinta::FOGLIO + 14);
-    t.cornice(BOTTONE_LEGENDA.x, BOTTONE_LEGENDA.y, BOTTONE_LEGENDA.w, BOTTONE_LEGENDA.h, tinta::S_NERO);
-    b7_.disegna(t, BOTTONE_LEGENDA.x + BOTTONE_LEGENDA.w / 2, BOTTONE_LEGENDA.y + 1, "LEGENDA E FILTRI", tinta::S_NERO, Allinea::centro);
-    {
-        static constexpr std::array<const char*, 5> FORME{"MATITA: SPENTA", "MATITA: CROCE", "MATITA: CERCHIO", "MATITA: TRIANGOLO", "MATITA: TRATTO"};
-        t.cornice(BOTTONE_MATITA.x, BOTTONE_MATITA.y, BOTTONE_MATITA.w, BOTTONE_MATITA.h, tinta::S_NERO);
-        if (matita_ > 0) t.rettangolo_pieno(BOTTONE_MATITA.x + 1, BOTTONE_MATITA.y + 1, BOTTONE_MATITA.w - 2, BOTTONE_MATITA.h - 2, tinta::PENNA + 3);
-        b7_.disegna(t, BOTTONE_MATITA.x + BOTTONE_MATITA.w / 2, BOTTONE_MATITA.y + 1, FORME[static_cast<std::size_t>(matita_)], tinta::S_NERO, Allinea::centro);
+    if (foto_grande_) {
+        ombra_e_foglio(t, fx, fy - 4, foto_w_ + 8, foto_h_ + 26, tinta::FOGLIO + 15);
+        for (int yy = 0; yy < foto_h_; ++yy)
+            std::copy_n(foto_.begin() + static_cast<std::ptrdiff_t>(yy) * foto_w_, foto_w_, t.riga(fy + yy) + fx + 4);
+        scrivi(t, fx + 6, fy + foto_h_ + 4, dm_.foto, 950);
     }
-    matita(t, lx + 6, ly + 37, lx + 26, ly + 37, tinta::MATITA_ROSSA + 1, 9);
-    b10i_.disegna(t, lx + 32, ly + 30, "rotta", tinta::MATITA_ROSSA + 1);
-    for (int k = 0; k < 20; k += 4) t.linea(lx + 6 + k, ly + 51, lx + 8 + k, ly + 51, tinta::MATITA_BLU + 1);
-    b10i_.disegna(t, lx + 32, ly + 44, "portata", tinta::MATITA_BLU + 1);
-    t.linea(lx + 12, ly + 61, lx + 20, ly + 69, tinta::MATITA_ROSSA);
-    t.linea(lx + 12, ly + 69, lx + 20, ly + 61, tinta::MATITA_ROSSA);
-    b10i_.disegna(t, lx + 32, ly + 58, "bersaglio", tinta::MATITA_ROSSA);
-    cerchio(t, lx + 16, ly + 79, 4, tinta::MATITA_ROSSA);
-    b10i_.disegna(t, lx + 32, ly + 72, "punti di rotta", tinta::MATITA_ROSSA);
-    b7_.disegna(t, lx + 6, ly + 90, "NEMICO BLU · NOI ROSSI", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 99, "CLIC: PUNTO, O SPOSTA", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 108, "CANC TOGLIE · R DA CAPO", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 117, "ROTELLA: ZOOM", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 126, "DESTRO TENUTO: SPOSTA", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 135, "INVIO: DECOLLO", tinta::S_NERO);
-    b7_.disegna(t, lx + 6, ly + 144, "ESC: ESCE", tinta::S_NERO);
     if (legenda_aperta_) disegna_legenda(t);
 }
 

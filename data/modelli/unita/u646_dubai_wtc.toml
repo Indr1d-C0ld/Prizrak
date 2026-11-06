@@ -1,0 +1,98 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 30 facce, 40 vertici
+nome = "Dubai WTC"
+categoria = "struttura"
+fonti = [
+    "misure: dossier 19 §5.3 (149 m o 184 m: CONFLITTO interno, entrambe [B]); scelto 149 m perché è l'altezza dell'edificio senza l'antenna: una ricerca web (CTBUH e sito del centro) dà 149 m e 39 piani, mentre i 184 m sono la cifra con la torre radio, e i risultati non sono stati letti per esteso; piante e basamento delle sale per fiere STIMA [B]",
+    "censimento del 6/11/2026: 19 §5.3 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+]
+dimensioni_m = [100.0, 60.0, 149.0]
+
+[materiali]
+calcestruzzo = ["grigio chiaro", 10]
+calcestruzzo_scuro = ["grigio chiaro", 7]
+edificio = ["grigio chiaro", 8]
+vetro = ["grigio-blu", 4]
+
+[geometria]
+vertici = [
+    [-50.0, 30.0, 0.0],
+    [-50.0, -30.0, 0.0],
+    [-50.0, -30.0, 10.0],
+    [-50.0, 30.0, 10.0],
+    [50.0, -30.0, 0.0],
+    [50.0, -30.0, 10.0],
+    [50.0, 30.0, 0.0],
+    [50.0, 30.0, 10.0],
+    [-28.0, 11.0, 10.0],
+    [-28.0, -11.0, 10.0],
+    [-28.0, -11.0, 145.0],
+    [-28.0, 11.0, 145.0],
+    [28.0, -11.0, 10.0],
+    [28.0, -11.0, 145.0],
+    [28.0, 11.0, 10.0],
+    [28.0, 11.0, 145.0],
+    [-28.6, 11.0, 10.0],
+    [-28.6, -11.0, 10.0],
+    [-28.6, -11.0, 145.0],
+    [-28.6, 11.0, 145.0],
+    [-27.4, -11.0, 10.0],
+    [-27.4, -11.0, 145.0],
+    [-27.4, 11.0, 10.0],
+    [-27.4, 11.0, 145.0],
+    [27.4, 11.0, 10.0],
+    [27.4, -11.0, 10.0],
+    [27.4, -11.0, 145.0],
+    [27.4, 11.0, 145.0],
+    [28.6, -11.0, 10.0],
+    [28.6, -11.0, 145.0],
+    [28.6, 11.0, 10.0],
+    [28.6, 11.0, 145.0],
+    [-11.2, 7.33, 145.0],
+    [-11.2, -7.33, 145.0],
+    [-11.2, -7.33, 149.0],
+    [-11.2, 7.33, 149.0],
+    [11.2, -7.33, 145.0],
+    [11.2, -7.33, 149.0],
+    [11.2, 7.33, 145.0],
+    [11.2, 7.33, 149.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 9, 10, 11],
+    [10, 9, 12, 13],
+    [12, 9, 8, 14],
+    [15, 11, 10, 13],
+    [14, 8, 11, 15],
+    [15, 13, 12, 14],
+    [16, 17, 18, 19],
+    [18, 17, 20, 21],
+    [20, 17, 16, 22],
+    [19, 18, 21, 23],
+    [22, 16, 19, 23],
+    [23, 21, 20, 22],
+    [24, 25, 26, 27],
+    [26, 25, 28, 29],
+    [28, 25, 24, 30],
+    [27, 26, 29, 31],
+    [30, 24, 27, 31],
+    [31, 29, 28, 30],
+    [32, 33, 34, 35],
+    [34, 33, 36, 37],
+    [36, 33, 32, 38],
+    [39, 35, 34, 37],
+    [38, 32, 35, 39],
+    [37, 36, 38, 39],
+]
+materiali_facce = [
+    "edificio", "edificio", "edificio", "edificio", "edificio", "edificio", "vetro", "vetro",
+    "vetro", "vetro", "vetro", "vetro", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo",
+    "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo",
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro",
+]

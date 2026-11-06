@@ -1,0 +1,6168 @@
+[
+ {
+  "id": 165,
+  "famiglia": "difesa",
+  "L": 19.0,
+  "La": 2.5,
+  "H": 3.0,
+  "vernice": "mimetica",
+  "stima": "L ~19 m è la stima del dossier 12 §3.3 (trattore MAN M1001 con semirimorchio M1003 e missile da 10,6 m); La 2,5 m è quella dei MAN KAT 1 del dossier 12 §4.3; H dalla cabina e dal telo sul missile. Nessuna misura trovata del complesso",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      7.6,
+      -1.2,
+      0.9
+     ],
+     "a": [
+      9.5,
+      1.2,
+      2.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      9.48,
+      -1.0,
+      1.8
+     ],
+     "a": [
+      9.52,
+      1.0,
+      2.7
+     ],
+     "m": "vetro"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.7,
+      -0.95,
+      0.75
+     ],
+     "a": [
+      7.6,
+      0.95,
+      1.1
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.9000000000000004,
+      -0.7,
+      1.1
+     ],
+     "a": [
+      3.9000000000000004,
+      0.7,
+      1.3
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.9,
+      -0.9,
+      1.1
+     ],
+     "a": [
+      6.1,
+      -0.1,
+      1.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "asta",
+     "da": [
+      5.9,
+      -0.5,
+      1.9
+     ],
+     "a": [
+      3.5,
+      -0.5,
+      1.7
+     ],
+     "s": 0.18,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      8.3,
+      0.81,
+      0.55
+     ],
+     "a": [
+      8.3,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      8.3,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      8.3,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.8,
+      0.81,
+      0.55
+     ],
+     "a": [
+      6.8,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.8,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      6.8,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.7,
+      0.81,
+      0.55
+     ],
+     "a": [
+      4.7,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.7,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      4.7,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.3,
+      0.81,
+      0.55
+     ],
+     "a": [
+      3.3,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.3,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      3.3,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -9.5,
+      -1.15,
+      0.85
+     ],
+     "a": [
+      3.0999999999999996,
+      1.15,
+      1.25
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -9.3,
+      0,
+      2.15
+     ],
+     "a": [
+      1.7,
+      0,
+      2.15
+     ],
+     "r0": 0.72,
+     "r1": 0.72,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -9.2,
+      0.0,
+      2.15
+     ],
+     "a": [
+      0.1279999999999999,
+      0.0,
+      2.15
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.1279999999999999,
+      0.0,
+      2.15
+     ],
+     "a": [
+      1.4,
+      0.0,
+      2.15
+     ],
+     "r0": 0.5,
+     "r1": 0.06,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.0,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -7.0,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.0,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -7.0,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -8.4,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -8.4,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -8.4,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -8.4,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    }
+   ]
+  }
+ },
+ {
+  "id": 166,
+  "famiglia": "veicolo",
+  "L": 9.0,
+  "La": 2.5,
+  "H": 2.9,
+  "vernice": "mimetica",
+  "rappresenta": "generatori e trasmissioni su camion con shelter",
+  "fonte": "dossier 12 §4.3 (MAN KAT 1 da 7 t 6×6, circa 9 × 2,5 × 2,9 m [B]); lo shelter del PCC sta su un camion di questa classe (dossier 12 §3.3)",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 3,
+   "cassone": "mimetica",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      -3.0,
+      0.9,
+      2.9
+     ],
+     "a": [
+      -3.0,
+      0.9,
+      3.8
+     ],
+     "s": 0.06,
+     "m": "antenna"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -4.2,
+      -0.9,
+      2.9
+     ],
+     "a": [
+      -4.2,
+      -0.9,
+      3.5
+     ],
+     "s": 0.06,
+     "m": "antenna"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.4,
+      -0.5,
+      2.9
+     ],
+     "a": [
+      -2.2,
+      0.5,
+      3.2
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 167,
+  "famiglia": "difesa",
+  "L": 17.5,
+  "La": 2.5,
+  "H": 3.1,
+  "vernice": "mimetica",
+  "stima": "trattore M656/M757 lungo 7,06 m (278 in, https://en.wikipedia.org/wiki/M656) più semirimorchio M790 stimato 10,5 m, quanto il missile da 10,55 m (https://en.wikipedia.org/wiki/MGM-31_Pershing); La e H stimate come i mezzi da 5 t. Nessuna misura del complesso trovata",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      6.85,
+      -1.2,
+      0.9
+     ],
+     "a": [
+      8.75,
+      1.2,
+      2.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      8.73,
+      -1.0,
+      1.8
+     ],
+     "a": [
+      8.77,
+      1.0,
+      2.7
+     ],
+     "m": "vetro"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.9500000000000002,
+      -0.95,
+      0.75
+     ],
+     "a": [
+      6.85,
+      0.95,
+      1.1
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.1500000000000004,
+      -0.7,
+      1.1
+     ],
+     "a": [
+      3.1500000000000004,
+      0.7,
+      1.3
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.15,
+      -0.9,
+      1.1
+     ],
+     "a": [
+      5.35,
+      -0.1,
+      1.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "asta",
+     "da": [
+      5.15,
+      -0.5,
+      1.9
+     ],
+     "a": [
+      2.75,
+      -0.5,
+      1.7
+     ],
+     "s": 0.18,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      7.55,
+      0.81,
+      0.55
+     ],
+     "a": [
+      7.55,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      7.55,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      7.55,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.05,
+      0.81,
+      0.55
+     ],
+     "a": [
+      6.05,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.05,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      6.05,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.95,
+      0.81,
+      0.55
+     ],
+     "a": [
+      3.95,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.95,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      3.95,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.55,
+      0.81,
+      0.55
+     ],
+     "a": [
+      2.55,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.55,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      2.55,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -8.75,
+      -1.1,
+      0.85
+     ],
+     "a": [
+      2.3499999999999996,
+      1.1,
+      1.25
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -8.6,
+      0,
+      1.95
+     ],
+     "a": [
+      1.7,
+      0,
+      1.95
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -8.5,
+      0.0,
+      1.95
+     ],
+     "a": [
+      0.7839999999999998,
+      0.0,
+      1.95
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.7839999999999998,
+      0.0,
+      1.95
+     ],
+     "a": [
+      2.05,
+      0.0,
+      1.95
+     ],
+     "r0": 0.5,
+     "r1": 0.06,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -2.0,
+      0.6,
+      1.3
+     ],
+     "a": [
+      -5.0,
+      0.6,
+      2.6
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -2.0,
+      -0.6,
+      1.3
+     ],
+     "a": [
+      -5.0,
+      -0.6,
+      2.6
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.3,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -6.3,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.3,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -6.3,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.7,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -7.7,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.7,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -7.7,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    }
+   ]
+  }
+ },
+ {
+  "id": 168,
+  "famiglia": "difesa",
+  "L": 18.5,
+  "La": 2.5,
+  "H": 3.3,
+  "vernice": "mimetica",
+  "stima": "L 18,5 m è il centro dell'intervallo 17–20 m del dossier 12 §3.4 (trattore MAN 8×8 più semirimorchio col cassone corazzato dei 4 missili); La 2,5 m dei MAN del dossier 12 §4.3; H stimata. Nessuna misura trovata del complesso",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      7.35,
+      -1.2,
+      0.9
+     ],
+     "a": [
+      9.25,
+      1.2,
+      2.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      9.23,
+      -1.0,
+      1.8
+     ],
+     "a": [
+      9.27,
+      1.0,
+      2.7
+     ],
+     "m": "vetro"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.45,
+      -0.95,
+      0.75
+     ],
+     "a": [
+      7.35,
+      0.95,
+      1.1
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.6500000000000004,
+      -0.7,
+      1.1
+     ],
+     "a": [
+      3.6500000000000004,
+      0.7,
+      1.3
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.65,
+      -0.9,
+      1.1
+     ],
+     "a": [
+      5.85,
+      -0.1,
+      1.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "asta",
+     "da": [
+      5.65,
+      -0.5,
+      1.9
+     ],
+     "a": [
+      3.25,
+      -0.5,
+      1.7
+     ],
+     "s": 0.18,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      8.05,
+      0.81,
+      0.55
+     ],
+     "a": [
+      8.05,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      8.05,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      8.05,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.55,
+      0.81,
+      0.55
+     ],
+     "a": [
+      6.55,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.55,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      6.55,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.45,
+      0.81,
+      0.55
+     ],
+     "a": [
+      4.45,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.45,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      4.45,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.05,
+      0.81,
+      0.55
+     ],
+     "a": [
+      3.05,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.05,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      3.05,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -9.25,
+      -1.15,
+      0.85
+     ],
+     "a": [
+      2.8499999999999996,
+      1.15,
+      1.25
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -8.4,
+      -1.2,
+      1.25
+     ],
+     "a": [
+      1.6,
+      1.2,
+      3.3
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.95,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -6.95,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.95,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -6.95,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -8.35,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -8.35,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -8.35,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -8.35,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -8.4,
+      -0.9,
+      1.5
+     ],
+     "a": [
+      -8.3,
+      0.9,
+      3.0
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.4,
+      -0.9,
+      1.5
+     ],
+     "a": [
+      1.65,
+      0.9,
+      3.0
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 169,
+  "famiglia": "difesa",
+  "L": 17.5,
+  "La": 2.5,
+  "H": 3.5,
+  "vernice": "mimetica",
+  "stima": "stesso trattore MAN 8×8 del TEL (dossier 12 §3.4: «stesso trattore»), con lo shelter corazzato dell'LCC su un semirimorchio un po' più corto: L 17,5 m, entro 17–20 m del dossier; La e H stimate. Nessuna misura trovata",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      6.85,
+      -1.2,
+      0.9
+     ],
+     "a": [
+      8.75,
+      1.2,
+      2.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      8.73,
+      -1.0,
+      1.8
+     ],
+     "a": [
+      8.77,
+      1.0,
+      2.7
+     ],
+     "m": "vetro"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.9500000000000002,
+      -0.95,
+      0.75
+     ],
+     "a": [
+      6.85,
+      0.95,
+      1.1
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.1500000000000004,
+      -0.7,
+      1.1
+     ],
+     "a": [
+      3.1500000000000004,
+      0.7,
+      1.3
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.15,
+      -0.9,
+      1.1
+     ],
+     "a": [
+      5.35,
+      -0.1,
+      1.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "asta",
+     "da": [
+      5.15,
+      -0.5,
+      1.9
+     ],
+     "a": [
+      2.75,
+      -0.5,
+      1.7
+     ],
+     "s": 0.18,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      7.55,
+      0.81,
+      0.55
+     ],
+     "a": [
+      7.55,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      7.55,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      7.55,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.05,
+      0.81,
+      0.55
+     ],
+     "a": [
+      6.05,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.05,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      6.05,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.95,
+      0.81,
+      0.55
+     ],
+     "a": [
+      3.95,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.95,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      3.95,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.55,
+      0.81,
+      0.55
+     ],
+     "a": [
+      2.55,
+      1.19,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.55,
+      -1.19,
+      0.55
+     ],
+     "a": [
+      2.55,
+      -0.81,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -8.75,
+      -1.15,
+      0.85
+     ],
+     "a": [
+      2.3499999999999996,
+      1.15,
+      1.25
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -7.7,
+      -1.2,
+      1.25
+     ],
+     "a": [
+      1.2,
+      1.2,
+      3.5
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.45,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -6.45,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.45,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -6.45,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.85,
+      0.8600000000000001,
+      0.55
+     ],
+     "a": [
+      -7.85,
+      1.24,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.85,
+      -1.24,
+      0.55
+     ],
+     "a": [
+      -7.85,
+      -0.8600000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -3.0,
+      0.9,
+      3.5
+     ],
+     "a": [
+      -3.0,
+      0.9,
+      4.2
+     ],
+     "s": 0.06,
+     "m": "antenna"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -5.0,
+      -0.9,
+      3.5
+     ],
+     "a": [
+      -5.0,
+      -0.9,
+      4.0
+     ],
+     "s": 0.06,
+     "m": "antenna"
+    }
+   ]
+  }
+ },
+ {
+  "id": 170,
+  "esistente": "m35_camion"
+ },
+ {
+  "id": 171,
+  "famiglia": "veicolo",
+  "L": 6.68,
+  "La": 2.44,
+  "H": 2.58,
+  "vernice": "mimetica",
+  "fonte": "https://en.wikipedia.org/wiki/M35_series_2%C2%BD-ton_6%C3%976_cargo_truck (tabella: M49A2C, autocisterna, 21 ft 11 in × 8 ft × 8 ft 6 in)",
+  "conf": "M",
+  "forma": {
+   "tipo": "cisterna",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.9,
+      -0.7,
+      1.3
+     ],
+     "a": [
+      -2.4,
+      0.7,
+      1.7
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 172,
+  "famiglia": "veicolo",
+  "L": 7.7,
+  "La": 2.5,
+  "H": 3.0,
+  "vernice": "mimetica",
+  "rappresenta": "M923",
+  "fonte": "dossier 12 §4.3 (7,7 × 2,5 × 3,0 m [M]); https://en.wikipedia.org/wiki/M939_series_5-ton_6%C3%976_truck dà 8,43 × 2,46 × 3,07 m con la gru dell'M923A2 e i ganci",
+  "conf": "M",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 3
+  }
+ },
+ {
+  "id": 173,
+  "famiglia": "veicolo",
+  "L": 10.2,
+  "La": 2.4,
+  "H": 2.8,
+  "vernice": "mimetica",
+  "rappresenta": "M978 (cisterna da 9460 l)",
+  "fonte": "dossier 12 §4.3 (10,2 × 2,4 × 2,8 m [M])",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "cabina_f": 0.98,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      1.3,
+      -0.9,
+      0.9
+     ],
+     "a": [
+      2.3,
+      -0.1,
+      1.7
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.6,
+      -0.5,
+      1.7
+     ],
+     "a": [
+      -2.0,
+      -0.5,
+      1.8
+     ],
+     "s": 0.18,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 174,
+  "famiglia": "veicolo",
+  "L": 9.0,
+  "La": 2.5,
+  "H": 2.9,
+  "vernice": "mimetica",
+  "rappresenta": "le versioni da 5 t 4×4 e da 10 t 8×8",
+  "fonte": "dossier 12 §4.3 (MAN KAT 1 da 7 t 6×6, circa 9 × 2,5 × 2,9 m [B])",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 3
+  }
+ },
+ {
+  "id": 175,
+  "famiglia": "veicolo",
+  "L": 5.5,
+  "La": 2.3,
+  "H": 2.8,
+  "vernice": "mimetica",
+  "rappresenta": "Unimog 404",
+  "fonte": "dossier 12 §4.3 (435 circa 5,5 × 2,3 × 2,8 m [B]); https://en.wikipedia.org/wiki/Unimog_435 (5,5–6,1 × 2,3 × 2,875 m)",
+  "conf": "M",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 2
+  }
+ },
+ {
+  "id": 176,
+  "famiglia": "veicolo",
+  "L": 6.6,
+  "La": 2.5,
+  "H": 3.4,
+  "vernice": "oliva",
+  "rappresenta": "Bedford TM da 8 t (più lungo)",
+  "fonte": "dossier 12 §4.3 (MK circa 6,6 × 2,5 × 3,4 m [B]); https://en.wikipedia.org/wiki/Bedford_TK (6,58 × 2,49 × 3,40 m col telone)",
+  "conf": "M",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 2
+  }
+ },
+ {
+  "id": 177,
+  "famiglia": "veicolo",
+  "L": 19.5,
+  "La": 3.0,
+  "H": 3.2,
+  "vernice": "mimetica",
+  "stima": "trattore pesante 8×6 con semirimorchio ribassato per carri (M911 con M747): ordine di grandezza di un trasportacarri, circa 19–20 m × 3 m; nessuna misura trovata nelle fonti consultate",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 5,
+   "cabina_l": 2.6,
+   "cabina_f": 1.0,
+   "cassone": "mimetica",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -9.0,
+      -1.45,
+      0.6
+     ],
+     "a": [
+      -1.0,
+      1.45,
+      0.85
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.0,
+      -1.0,
+      0.85
+     ],
+     "a": [
+      2.2,
+      1.0,
+      1.5
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -9.5,
+      0.9,
+      0.7
+     ],
+     "a": [
+      -8.4,
+      0.9,
+      0.55
+     ],
+     "s": 0.2,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -9.5,
+      -0.9,
+      0.7
+     ],
+     "a": [
+      -8.4,
+      -0.9,
+      0.55
+     ],
+     "s": 0.2,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 178,
+  "famiglia": "veicolo",
+  "L": 3.37,
+  "La": 1.63,
+  "H": 1.8,
+  "vernice": "mimetica",
+  "rappresenta": "HMMWV (4,57 × 2,16 × 1,83 m, https://en.wikipedia.org/wiki/Humvee)",
+  "fonte": "https://en.wikipedia.org/wiki/M151_%C2%BC-ton_4%C3%974_utility_truck (132,7 × 64,3 × 71 in con la capote alzata)",
+  "conf": "M",
+  "forma": {
+   "tipo": "jeep",
+   "capote": "oliva"
+  }
+ },
+ {
+  "id": 179,
+  "famiglia": "veicolo",
+  "L": 3.88,
+  "La": 1.52,
+  "H": 1.8,
+  "vernice": "mimetica",
+  "rappresenta": "Land Rover 90/110 del BAOR (4,60 × 1,79 × 2,13 m per il 110)",
+  "fonte": "https://en.wikipedia.org/wiki/Volkswagen_Iltis (L 3880 mm); La e H stimate come un fuoristrada leggero, perché la pagina non le dà",
+  "conf": "B",
+  "forma": {
+   "tipo": "jeep",
+   "capote": "oliva"
+  }
+ },
+ {
+  "id": 180,
+  "famiglia": "difesa",
+  "L": 9.8,
+  "La": 2.2,
+  "H": 2.56,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §3.1 (9,8 in marcia × 2,2 × 2,56 m [B]); https://en.wikipedia.org/wiki/FH70 dà 9,8 × 2,58 × 2,45 m",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      0.9999999999999997,
+      0.8250000000000001,
+      0.55
+     ],
+     "a": [
+      0.9999999999999997,
+      1.0750000000000002,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.9999999999999997,
+      -1.0750000000000002,
+      0.55
+     ],
+     "a": [
+      0.9999999999999997,
+      -0.8250000000000001,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.19999999999999962,
+      -0.45,
+      0.385
+     ],
+     "a": [
+      1.7999999999999998,
+      0.45,
+      0.8800000000000001
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.2999999999999996,
+      0,
+      2.4
+     ],
+     "a": [
+      -4.7,
+      0,
+      2.4499999999999997
+     ],
+     "r0": 0.14,
+     "r1": 0.11200000000000002,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0.6999999999999997,
+      0.25,
+      0.55
+     ],
+     "a": [
+      -2.2000000000000006,
+      0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0.6999999999999997,
+      -0.25,
+      0.55
+     ],
+     "a": [
+      -2.2000000000000006,
+      -0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.7999999999999998,
+      0,
+      0.55
+     ],
+     "a": [
+      4.9,
+      0,
+      0.45
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.2,
+      0.3,
+      0.6
+     ],
+     "a": [
+      0.2,
+      1.0,
+      1.3
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.6,
+      -0.3,
+      0.9
+     ],
+     "a": [
+      1.4,
+      0.3,
+      2.4
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 181,
+  "famiglia": "veicolo",
+  "L": 8.0,
+  "La": 2.5,
+  "H": 2.9,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §3.1 (L circa 8 m [B]); La e H del MAN 7 t del dossier 12 §4.3 (2,5 × 2,9 m)",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.6,
+      -0.9,
+      0.6
+     ],
+     "a": [
+      -0.6,
+      0.9,
+      1.0
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.3,
+      -1.1,
+      1.0
+     ],
+     "a": [
+      0.9,
+      -0.05,
+      2.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.3,
+      0.05,
+      1.0
+     ],
+     "a": [
+      0.9,
+      1.1,
+      2.9
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 182,
+  "famiglia": "difesa",
+  "L": 7.315,
+  "La": 2.438,
+  "H": 1.8,
+  "vernice": "mimetica",
+  "rappresenta": "M115 da 203 mm (10,97 × 2,5 × 2,7 m) e M101 da 105 mm (5,94 × 2,21 × 1,73 m)",
+  "fonte": "https://en.wikipedia.org/wiki/M114_155_mm_howitzer (in marcia 7,315 × 2,438 × 1,8 m)",
+  "conf": "M",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -0.07000000000000009,
+      0.9440000000000002,
+      0.56
+     ],
+     "a": [
+      -0.07000000000000009,
+      1.1940000000000002,
+      0.56
+     ],
+     "r0": 0.56,
+     "r1": 0.56,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -0.07000000000000009,
+      -1.1940000000000002,
+      0.56
+     ],
+     "a": [
+      -0.07000000000000009,
+      -0.9440000000000002,
+      0.56
+     ],
+     "r0": 0.56,
+     "r1": 0.56,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.8700000000000001,
+      -0.45,
+      0.392
+     ],
+     "a": [
+      0.73,
+      0.45,
+      0.8960000000000001
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.2299999999999999,
+      0,
+      1.6
+     ],
+     "a": [
+      -3.56,
+      0,
+      1.6500000000000001
+     ],
+     "r0": 0.1,
+     "r1": 0.08000000000000002,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -0.3700000000000001,
+      0.25,
+      0.56
+     ],
+     "a": [
+      -2.5700000000000003,
+      0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -0.3700000000000001,
+      -0.25,
+      0.56
+     ],
+     "a": [
+      -2.5700000000000003,
+      -0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0.73,
+      0,
+      0.56
+     ],
+     "a": [
+      3.6575,
+      0,
+      0.45
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.3,
+      -0.4,
+      0.9
+     ],
+     "a": [
+      0.4,
+      0.4,
+      1.5
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 183,
+  "famiglia": "corazzato",
+  "L": 6.16,
+  "La": 3.24,
+  "H": 3.11,
+  "vernice": "mimetica",
+  "rappresenta": "M52T da 105 mm sullo stesso tipo di scafo",
+  "fonte": "https://en.wikipedia.org/wiki/M44_self-propelled_howitzer (6,16 × 3,24 × 3,11 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.2,
+   "torretta": "casamatta",
+   "casamatta_da": 0.2,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      1.5,
+      0,
+      2.45
+     ],
+     "a": [
+      4.9,
+      0,
+      2.7
+     ],
+     "r0": 0.14,
+     "r1": 0.12,
+     "n": 8,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 184,
+  "famiglia": "veicolo",
+  "L": 7.7,
+  "La": 2.5,
+  "H": 3.0,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §4.3 (camion M939 da 5 t, 7,7 × 2,5 × 3,0 m) su cui sta lo shelter (dossier 12 §4.2); l'antenna su rimorchio è stesa sul tetto",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 3,
+   "cassone": "mimetica",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.6,
+      -1.4,
+      3.0
+     ],
+     "a": [
+      -0.4,
+      1.4,
+      3.2
+     ],
+     "m": "antenna"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.6,
+      1.1,
+      1.3
+     ],
+     "a": [
+      -2.8,
+      1.3,
+      2.0
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 185,
+  "famiglia": "veicolo",
+  "L": 4.57,
+  "La": 2.16,
+  "H": 2.6,
+  "vernice": "mimetica",
+  "stima": "shelter su veicolo leggero (dossier 12 §4.2): L e La del HMMWV (4,57 × 2,16 m, https://en.wikipedia.org/wiki/Humvee), H stimata con lo shelter; l'antenna su rimorchio è stesa sul tetto. Nessuna misura del radar trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 2,
+   "cassone": "mimetica",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.2,
+      -0.9,
+      2.6
+     ],
+     "a": [
+      -0.6,
+      0.9,
+      2.75
+     ],
+     "m": "antenna"
+    }
+   ]
+  }
+ },
+ {
+  "id": 186,
+  "famiglia": "difesa",
+  "L": 1.2,
+  "La": 1.2,
+  "H": 1.7,
+  "vernice": "oliva",
+  "rappresenta": "la versione montata su M113",
+  "stima": "radar a treppiede dell'AN/PPS-5: un'antenna a piatto di circa 0,8 m su treppiede, ordine di grandezza di un radar portatile; nessuna misura trovata",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      0,
+      0,
+      1.3
+     ],
+     "a": [
+      0.5,
+      0.5,
+      0
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0,
+      0,
+      1.3
+     ],
+     "a": [
+      -0.5,
+      0.5,
+      0
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0,
+      0,
+      1.3
+     ],
+     "a": [
+      0,
+      -0.55,
+      0
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.2,
+      -0.15,
+      1.25
+     ],
+     "a": [
+      0.2,
+      0.15,
+      1.55
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.1,
+      0,
+      1.4
+     ],
+     "a": [
+      0.35,
+      0,
+      1.4
+     ],
+     "r0": 0.4,
+     "r1": 0.1,
+     "n": 10,
+     "m": "antenna"
+    }
+   ]
+  }
+ },
+ {
+  "id": 187,
+  "famiglia": "veicolo",
+  "L": 7.7,
+  "La": 2.5,
+  "H": 3.0,
+  "vernice": "mimetica",
+  "rappresenta": "Teampack AN/MSQ-103 (camion e shelter con antenne)",
+  "fonte": "dossier 12 §4.3 (camion M939 da 5 t, 7,7 × 2,5 × 3,0 m) per i camion con shelter di dossier 12 §4.2",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 3,
+   "cassone": "mimetica",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      -3.5,
+      0.9,
+      3.0
+     ],
+     "a": [
+      -3.5,
+      0.9,
+      4.5
+     ],
+     "s": 0.06,
+     "m": "antenna"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.5,
+      -0.9,
+      3.0
+     ],
+     "a": [
+      -1.5,
+      -0.9,
+      4.0
+     ],
+     "s": 0.06,
+     "m": "antenna"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -2.5,
+      0,
+      3.0
+     ],
+     "a": [
+      -2.5,
+      0,
+      3.4
+     ],
+     "r0": 0.9,
+     "r1": 0.9,
+     "n": 10,
+     "m": "antenna"
+    }
+   ]
+  }
+ },
+ {
+  "id": 188,
+  "famiglia": "veicolo",
+  "L": 9.0,
+  "La": 2.5,
+  "H": 3.3,
+  "vernice": "mimetica",
+  "stima": "camion da 5 t 6×6 a passo lungo che porta una campata ripiegata del ponte a nastro; ordine di grandezza di un trasportacampate, più lungo dell'M939 (7,7 m); nessuna misura trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -1.2,
+      0.7
+     ],
+     "a": [
+      1.3,
+      1.2,
+      3.2
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.4,
+      -1.0,
+      0.7
+     ],
+     "a": [
+      -4.2,
+      1.0,
+      1.2
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 189,
+  "famiglia": "veicolo",
+  "L": 13.0,
+  "La": 3.35,
+  "H": 3.97,
+  "vernice": "mimetica",
+  "rappresenta": "Faltschwimmbrücke tedesca su MAN",
+  "stima": "anfibio-ponte M2 Alligator con i due pontoni ripiegati: stesse misure dell'M3, suo successore (13,03 × 3,35 × 3,97 m con i pontoni ripiegati, https://en.wikipedia.org/wiki/M3_Amphibious_Rig); la pagina dell'M2 non le dà",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 2,
+   "ruota_r": 1.0,
+   "cabina_l": 2.4,
+   "cabina_f": 0.55,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.3,
+      -1.65,
+      1.5
+     ],
+     "a": [
+      3.9,
+      1.65,
+      3.9
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -6.3,
+      -1.0,
+      1.3
+     ],
+     "a": [
+      3.9,
+      1.0,
+      1.5
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 190,
+  "esistente": "generatore"
+ },
+ {
+  "id": 191,
+  "famiglia": "difesa",
+  "L": 11.73,
+  "La": 2.45,
+  "H": 2.55,
+  "vernice": "oliva",
+  "rappresenta": "lanciarazzi Type 63 da 107 mm (2,90 × 1,65 × 0,91 m, https://en.wikipedia.org/wiki/Type_63_multiple_rocket_launcher)",
+  "fonte": "https://en.wikipedia.org/wiki/M-46_field_gun (11,73 × 2,45 × 2,55 m)",
+  "conf": "M",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      1.09,
+      0.9500000000000002,
+      0.55
+     ],
+     "a": [
+      1.09,
+      1.2000000000000002,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.09,
+      -1.2000000000000002,
+      0.55
+     ],
+     "a": [
+      1.09,
+      -0.9500000000000002,
+      0.55
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.29000000000000004,
+      -0.45,
+      0.385
+     ],
+     "a": [
+      1.8900000000000001,
+      0.45,
+      0.8800000000000001
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.3900000000000001,
+      0,
+      2.0
+     ],
+     "a": [
+      -5.76,
+      0,
+      2.05
+     ],
+     "r0": 0.13,
+     "r1": 0.10400000000000001,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0.79,
+      0.25,
+      0.55
+     ],
+     "a": [
+      -2.71,
+      0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0.79,
+      -0.25,
+      0.55
+     ],
+     "a": [
+      -2.71,
+      -0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.8900000000000001,
+      0,
+      0.55
+     ],
+     "a": [
+      5.865,
+      0,
+      0.45
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.54,
+      -0.8250000000000001,
+      0.6050000000000001
+     ],
+     "a": [
+      1.6400000000000001,
+      0.8250000000000001,
+      2.105
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 192,
+  "famiglia": "veicolo",
+  "L": 7.0,
+  "La": 2.4,
+  "H": 2.9,
+  "vernice": "oliva",
+  "stima": "il razzo Oghab è lungo 4,82 m (https://en.wikipedia.org/wiki/Oghab); la rampa su camion medio a 6×6 è una stima: 7 m × 2,4 m × 2,9 m, senza una misura trovata del lanciatore",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "cabina_f": 1.0,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.2,
+      -0.5,
+      0.7
+     ],
+     "a": [
+      -2.2,
+      0.5,
+      1.3
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.0,
+      0,
+      1.6
+     ],
+     "a": [
+      1.8,
+      0,
+      1.6
+     ],
+     "r0": 0.18,
+     "r1": 0.18,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -3.0,
+      0,
+      1.3
+     ],
+     "a": [
+      2.0,
+      0,
+      1.3
+     ],
+     "s": 0.15,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 193,
+  "famiglia": "veicolo",
+  "L": 13.4,
+  "La": 3.0,
+  "H": 3.35,
+  "vernice": "oliva",
+  "fonte": "dossier 12 §5 e 13 §6.4 (9P117 su MAZ-543, circa 13,4 × 3,0 × 3,35 m); le misure sono del 9P117 sovietico",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "cabina_l": 2.6,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.4,
+      -0.9,
+      0.9
+     ],
+     "a": [
+      1.0,
+      0.9,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -6.2,
+      0,
+      1.4
+     ],
+     "a": [
+      2.8,
+      0,
+      2.7
+     ],
+     "s": 0.3,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.4,
+      0.0,
+      3.0
+     ],
+     "a": [
+      3.5,
+      0.0,
+      3.0
+     ],
+     "r0": 0.44,
+     "r1": 0.44,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.5,
+      0.0,
+      3.0
+     ],
+     "a": [
+      4.85,
+      0.0,
+      3.0
+     ],
+     "r0": 0.44,
+     "r1": 0.0528,
+     "n": 8,
+     "m": "missile"
+    }
+   ]
+  }
+ },
+ {
+  "id": 194,
+  "famiglia": "veicolo",
+  "L": 4.4,
+  "La": 1.58,
+  "H": 1.57,
+  "vernice": "bianco",
+  "rappresenta": "camion civili dell'IRGC",
+  "fonte": "https://en.wikipedia.org/wiki/Toyota_Hilux (larghezza 1580 mm, altezza 1570 mm); L 4,4 m stimata, perché la pagina non la dà",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 2,
+   "ruota_r": 0.33,
+   "cabina_l": 1.9,
+   "cabina_f": 0.95,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.2,
+      0.7,
+      0.65
+     ],
+     "a": [
+      0.2,
+      0.79,
+      1.1
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.2,
+      -0.79,
+      0.65
+     ],
+     "a": [
+      0.2,
+      -0.7,
+      1.1
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.2,
+      -0.79,
+      0.65
+     ],
+     "a": [
+      -2.1,
+      0.79,
+      1.1
+     ],
+     "m": "bianco"
+    }
+   ]
+  }
+ },
+ {
+  "id": 195,
+  "famiglia": "difesa",
+  "L": 30.0,
+  "La": 22.0,
+  "H": 4.5,
+  "vernice": "oliva",
+  "stima": "batteria costiera Silkworm (HY-2): due rampe con missile (circa 7,5 m, ordine di grandezza di un missile antinave cinese di questa classe) su una piazzola da 30 × 22 m con un camion di supporto e un radar; nessuna misura trovata né del missile né del sito (dossier 12 §7.5 non le dà)",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -15.0,
+      -11.0,
+      0.0
+     ],
+     "a": [
+      15.0,
+      11.0,
+      0.2
+     ],
+     "m": "calcestruzzo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -4.0,
+      -3.0,
+      1.3
+     ],
+     "a": [
+      3.5,
+      -3.0,
+      2.7
+     ],
+     "r0": 0.38,
+     "r1": 0.3,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -4.0,
+      -3.0,
+      0.6
+     ],
+     "a": [
+      3.8,
+      -3.0,
+      2.5
+     ],
+     "s": 0.2,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.0,
+      -3.6,
+      0.2
+     ],
+     "a": [
+      -2.5,
+      -2.4,
+      0.9
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -4.0,
+      3.0,
+      1.3
+     ],
+     "a": [
+      3.5,
+      3.0,
+      2.7
+     ],
+     "r0": 0.38,
+     "r1": 0.3,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -4.0,
+      3.0,
+      0.6
+     ],
+     "a": [
+      3.8,
+      3.0,
+      2.5
+     ],
+     "s": 0.2,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.0,
+      2.4,
+      0.2
+     ],
+     "a": [
+      -2.5,
+      3.6,
+      0.9
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      5.0,
+      4.6,
+      0.9
+     ],
+     "a": [
+      7.2,
+      6.2,
+      2.6
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      7.2,
+      4.6,
+      0.9
+     ],
+     "a": [
+      8.2,
+      6.2,
+      1.9
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.0,
+      4.7,
+      0.65
+     ],
+     "a": [
+      8.2,
+      6.1,
+      0.9
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.0,
+      4.5,
+      0.5
+     ],
+     "a": [
+      4.0,
+      4.9,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.2,
+      4.5,
+      0.5
+     ],
+     "a": [
+      5.2,
+      4.9,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      7.5,
+      4.5,
+      0.5
+     ],
+     "a": [
+      7.5,
+      4.9,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.0,
+      6.0,
+      0.5
+     ],
+     "a": [
+      4.0,
+      6.4,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.2,
+      6.0,
+      0.5
+     ],
+     "a": [
+      5.2,
+      6.4,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      7.5,
+      6.0,
+      0.5
+     ],
+     "a": [
+      7.5,
+      6.4,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -12.5,
+      -9.0,
+      0.5
+     ],
+     "a": [
+      -9.5,
+      -7.0,
+      2.8
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -11.0,
+      -8.0,
+      2.8
+     ],
+     "a": [
+      -11.0,
+      -8.0,
+      3.2
+     ],
+     "r0": 0.1,
+     "r1": 0.1,
+     "n": 6,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -11.0,
+      -8.0,
+      3.2
+     ],
+     "a": [
+      -11.0,
+      -8.0,
+      4.4
+     ],
+     "r0": 0.25,
+     "r1": 0.25,
+     "n": 6,
+     "m": "antenna"
+    }
+   ]
+  }
+ },
+ {
+  "id": 372,
+  "esistente": "camion_ural"
+ },
+ {
+  "id": 373,
+  "famiglia": "veicolo",
+  "L": 7.35,
+  "La": 2.69,
+  "H": 2.98,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.6 (7,35 × 2,69 × 2,98 m); https://en.wikipedia.org/wiki/Ural-375 (7350 × 2690 × 2980 mm col telone)",
+  "conf": "A",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 3
+  }
+ },
+ {
+  "id": 374,
+  "famiglia": "veicolo",
+  "L": 7.35,
+  "La": 2.4,
+  "H": 3.09,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.3 (su Ural-375D: 7,35 × 2,40 × 3,09 m [M])",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.4,
+      -0.9,
+      0.65
+     ],
+     "a": [
+      -2.4,
+      0.9,
+      1.2
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.0,
+      -1.05,
+      1.2
+     ],
+     "a": [
+      0.2,
+      1.05,
+      2.6
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.0,
+      -0.9,
+      2.6
+     ],
+     "a": [
+      0.2,
+      0.9,
+      3.0
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 375,
+  "famiglia": "veicolo",
+  "L": 7.04,
+  "La": 2.5,
+  "H": 2.48,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.6 (7,04 × 2,50 × 2,48 m); https://en.wikipedia.org/wiki/ZIL-131 (7040 × 2500 × 2480 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 3
+  }
+ },
+ {
+  "id": 376,
+  "famiglia": "veicolo",
+  "L": 7.04,
+  "La": 2.5,
+  "H": 2.48,
+  "vernice": "oliva",
+  "rappresenta": "le autocisterne su Ural",
+  "fonte": "dossier 13 §6.6 (cisterne su ZIL-131 e Ural; misure del ZIL-131, 7,04 × 2,50 × 2,48 m)",
+  "conf": "B",
+  "forma": {
+   "tipo": "cisterna",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.2,
+      -0.5,
+      1.5
+     ],
+     "a": [
+      -2.7,
+      0.5,
+      1.9
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 377,
+  "famiglia": "veicolo",
+  "L": 7.65,
+  "La": 2.5,
+  "H": 2.9,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.6 (circa 7,65 × 2,50 × 2,90 m [B])",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 3
+  }
+ },
+ {
+  "id": 378,
+  "famiglia": "veicolo",
+  "L": 5.66,
+  "La": 2.34,
+  "H": 2.44,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.6 (5,66 × 2,34 × 2,44 m [M])",
+  "conf": "M",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 2
+  }
+ },
+ {
+  "id": 379,
+  "famiglia": "veicolo",
+  "L": 4.03,
+  "La": 1.79,
+  "H": 2.02,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.6 (4,03 × 1,79 × 2,02 m [M])",
+  "conf": "M",
+  "forma": {
+   "tipo": "jeep",
+   "capote": "oliva"
+  }
+ },
+ {
+  "id": 380,
+  "famiglia": "veicolo",
+  "L": 8.96,
+  "La": 2.885,
+  "H": 2.88,
+  "vernice": "oliva",
+  "rappresenta": "solo il trattore; il semirimorchio per carri non è modellato",
+  "fonte": "dossier 13 §6.6 (circa 9 × 2,9 × 2,9 m, trattore [B]); https://en.wikipedia.org/wiki/MAZ-537 (8960 × 2885 × 2880 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "cabina_f": 1.0,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.2,
+      -0.9,
+      1.0
+     ],
+     "a": [
+      -0.7,
+      0.9,
+      1.3
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 381,
+  "famiglia": "veicolo",
+  "L": 8.65,
+  "La": 2.75,
+  "H": 2.94,
+  "vernice": "oliva",
+  "rappresenta": "il pontone PMP aperto (circa 6,75 × 8,1 m) è sul camion ripiegato",
+  "fonte": "dossier 13 §6.7 (KrAZ-255B 8,65 × 2,75 × 2,94 m [B]); https://en.wikipedia.org/wiki/KrAZ-255 (8645 × 2750 × 2940 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "cabina_f": 1.0,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -1.25,
+      0.9
+     ],
+     "a": [
+      1.2,
+      1.25,
+      2.3
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -0.9,
+      2.3
+     ],
+     "a": [
+      1.2,
+      0.9,
+      2.45
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 382,
+  "famiglia": "veicolo",
+  "L": 8.65,
+  "La": 2.75,
+  "H": 2.94,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.7 (ponte su KrAZ-255B, 8,65 × 2,75 × 2,94 m); https://en.wikipedia.org/wiki/KrAZ-255 (8645 × 2750 × 2940 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -1.25,
+      0.9
+     ],
+     "a": [
+      1.3,
+      -0.4,
+      1.6
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      0.4,
+      0.9
+     ],
+     "a": [
+      1.3,
+      1.25,
+      1.6
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -1.0,
+      1.6
+     ],
+     "a": [
+      1.3,
+      1.0,
+      2.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -4.2,
+      0,
+      2.0
+     ],
+     "a": [
+      -4.9,
+      0,
+      2.7
+     ],
+     "s": 0.2,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 383,
+  "famiglia": "veicolo",
+  "L": 9.63,
+  "La": 2.8,
+  "H": 3.23,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.3 (su ZIL-135LM: 9,63 × 2,80 × 3,23 m [M])",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.4,
+      -1.25,
+      0.75
+     ],
+     "a": [
+      1.6,
+      1.25,
+      1.3
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -1.2,
+      1.3
+     ],
+     "a": [
+      1.5,
+      1.2,
+      3.0
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -0.8,
+      3.0
+     ],
+     "a": [
+      1.5,
+      0.8,
+      3.1
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 384,
+  "famiglia": "veicolo",
+  "L": 10.7,
+  "La": 2.8,
+  "H": 3.35,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.4 (9P113 su ZIL-135LM, circa 10,7 × 2,8 × 3,35 m [B])",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "cabina_l": 2.6,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.0,
+      -0.8,
+      0.9
+     ],
+     "a": [
+      1.8,
+      0.8,
+      1.3
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -4.9,
+      0,
+      1.3
+     ],
+     "a": [
+      -3.5,
+      0,
+      2.3
+     ],
+     "s": 0.2,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -4.8,
+      0,
+      2.2
+     ],
+     "a": [
+      4.0,
+      0,
+      3.0
+     ],
+     "r0": 0.27,
+     "r1": 0.25,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -4.9,
+      0.3,
+      1.3
+     ],
+     "a": [
+      4.0,
+      0.3,
+      2.7
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 385,
+  "famiglia": "veicolo",
+  "L": 9.4,
+  "La": 2.8,
+  "H": 2.35,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.4 (9P129 su BAZ-5921, circa 9,4 × 2,8 × 2,35 m [M])",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -4.5,
+      0,
+      1.6
+     ],
+     "a": [
+      1.9,
+      0,
+      1.6
+     ],
+     "r0": 0.55,
+     "r1": 0.55,
+     "n": 8,
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.5,
+      -0.5,
+      0.8
+     ],
+     "a": [
+      1.9,
+      0.5,
+      1.0
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 386,
+  "famiglia": "veicolo",
+  "L": 13.4,
+  "La": 3.0,
+  "H": 3.35,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.4 (9P117 su MAZ-543, circa 13,4 × 3,0 × 3,35 m [M])",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "cabina_l": 2.6,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.4,
+      -0.9,
+      0.9
+     ],
+     "a": [
+      1.0,
+      0.9,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -6.2,
+      0,
+      1.4
+     ],
+     "a": [
+      2.8,
+      0,
+      2.7
+     ],
+     "s": 0.3,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.4,
+      0.0,
+      3.0
+     ],
+     "a": [
+      3.5,
+      0.0,
+      3.0
+     ],
+     "r0": 0.44,
+     "r1": 0.44,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.5,
+      0.0,
+      3.0
+     ],
+     "a": [
+      4.85,
+      0.0,
+      3.0
+     ],
+     "r0": 0.44,
+     "r1": 0.0528,
+     "n": 8,
+     "m": "missile"
+    }
+   ]
+  }
+ },
+ {
+  "id": 387,
+  "famiglia": "veicolo",
+  "L": 11.0,
+  "La": 3.0,
+  "H": 3.0,
+  "vernice": "oliva",
+  "stima": "9P71 su BAZ-6944 8×8 anfibio, con il missile da 7,32 m (https://en.wikipedia.org/wiki/OTR-23_Oka) chiuso in un vano: cabina, motore e vano insieme circa 11 m; La e H come i lanciatori della stessa classe. Nessuna misura del veicolo trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 4,
+   "cabina_l": 2.6,
+   "cassone": "oliva"
+  }
+ },
+ {
+  "id": 388,
+  "famiglia": "veicolo",
+  "L": 13.4,
+  "La": 3.0,
+  "H": 3.35,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.4 (TR-1 su MAZ-543: misure del 9P117 sullo stesso telaio, 13,4 × 3,0 × 3,35 m); il missile è lungo 12,4 m (https://en.wikipedia.org/wiki/TR-1_Temp)",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "cabina_l": 2.6,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.4,
+      -0.9,
+      0.9
+     ],
+     "a": [
+      1.0,
+      0.9,
+      1.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -6.2,
+      0,
+      1.4
+     ],
+     "a": [
+      3.7200000000000015,
+      0,
+      2.75
+     ],
+     "s": 0.3,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -6.4,
+      0.0,
+      3.05
+     ],
+     "a": [
+      4.5120000000000005,
+      0.0,
+      3.05
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.5120000000000005,
+      0.0,
+      3.05
+     ],
+     "a": [
+      6.0,
+      0.0,
+      3.05
+     ],
+     "r0": 0.5,
+     "r1": 0.06,
+     "n": 8,
+     "m": "missile"
+    }
+   ]
+  }
+ },
+ {
+  "id": 389,
+  "famiglia": "difesa",
+  "L": 5.4,
+  "La": 1.9,
+  "H": 1.6,
+  "vernice": "oliva",
+  "rappresenta": "2A65 da 152 mm (in trasporto circa 12,7 m, https://en.wikipedia.org/wiki/152_mm_howitzer_2A65_Msta-B)",
+  "fonte": "https://en.wikipedia.org/wiki/122_mm_howitzer_2A18_%28D-30%29 (in trasporto 5,4 × 1,9 × 1,6 m)",
+  "conf": "M",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      1.76,
+      0.6749999999999999,
+      0.5
+     ],
+     "a": [
+      1.76,
+      0.9249999999999999,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.76,
+      -0.9249999999999999,
+      0.5
+     ],
+     "a": [
+      1.76,
+      -0.6749999999999999,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.96,
+      -0.45,
+      0.35
+     ],
+     "a": [
+      2.56,
+      0.45,
+      0.8
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.06,
+      0,
+      1.35
+     ],
+     "a": [
+      -2.6,
+      0,
+      1.4000000000000001
+     ],
+     "r0": 0.1,
+     "r1": 0.08000000000000002,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.46,
+      0.25,
+      0.5
+     ],
+     "a": [
+      -0.24,
+      0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.46,
+      -0.25,
+      0.5
+     ],
+     "a": [
+      -0.24,
+      -0.7,
+      0.2
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.56,
+      0,
+      0.5
+     ],
+     "a": [
+      2.7,
+      0,
+      0.45
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.21,
+      -0.5499999999999999,
+      0.55
+     ],
+     "a": [
+      2.31,
+      0.5499999999999999,
+      1.4500000000000002
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 390,
+  "famiglia": "veicolo",
+  "L": 7.35,
+  "La": 2.69,
+  "H": 2.98,
+  "vernice": "oliva",
+  "rappresenta": "R-410 e R-412 (stazioni troposferiche, antenne più grandi)",
+  "fonte": "dossier 13 §6.5 (antenne su camion) e §6.6 (Ural-375D, 7,35 × 2,69 × 2,98 m): shelter con antenne su un camion di questa classe",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 3,
+   "cassone": "oliva",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      -3.3,
+      0,
+      2.98
+     ],
+     "a": [
+      -3.3,
+      0,
+      4.0
+     ],
+     "s": 0.12,
+     "m": "antenna"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.3,
+      0,
+      3.8
+     ],
+     "a": [
+      -3.2,
+      0,
+      3.8
+     ],
+     "r0": 0.9,
+     "r1": 0.9,
+     "n": 10,
+     "m": "antenna"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.0,
+      1.0,
+      2.98
+     ],
+     "a": [
+      -1.0,
+      1.0,
+      4.0
+     ],
+     "s": 0.05,
+     "m": "antenna"
+    }
+   ]
+  }
+ },
+ {
+  "id": 476,
+  "famiglia": "veicolo",
+  "L": 4.0,
+  "La": 1.67,
+  "H": 1.42,
+  "vernice": "blu",
+  "fonte": "dossier 14 §2.1 (4,0 × 1,67 × 1,42 m); https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk2 (3985 × 1665–1700 × 1415 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 477,
+  "famiglia": "veicolo",
+  "L": 4.73,
+  "La": 1.79,
+  "H": 1.435,
+  "vernice": "crema",
+  "rappresenta": "Mercedes W124",
+  "fonte": "dossier 14 §2.1 (L 4,73, La 1,79 m); https://en.wikipedia.org/wiki/Mercedes-Benz_W123 (4725 × 1784 × 1435 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 478,
+  "famiglia": "veicolo",
+  "L": 4.0,
+  "La": 1.66,
+  "H": 1.39,
+  "vernice": "rosso",
+  "rappresenta": "Opel Ascona, BMW E30, Ford Escort e Sierra, VW Passat",
+  "fonte": "https://en.wikipedia.org/wiki/Opel_Kadett_E (berlina a due volumi 3998 × 1662 × 1393 mm)",
+  "conf": "M",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 479,
+  "famiglia": "veicolo",
+  "L": 3.555,
+  "La": 1.505,
+  "H": 1.44,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §2.1 (3,555 × 1,505 × 1,44 m); https://en.wikipedia.org/wiki/Trabant_601 (3555 × 1505 × 1440 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 480,
+  "famiglia": "veicolo",
+  "L": 4.2,
+  "La": 1.64,
+  "H": 1.49,
+  "vernice": "blu",
+  "rappresenta": "Lada, Škoda, Dacia",
+  "fonte": "dossier 14 §2.1 (L 4,2 m); https://en.wikipedia.org/wiki/Wartburg_353 (4220 × 1640 × 1490 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 481,
+  "famiglia": "veicolo",
+  "L": 4.79,
+  "La": 1.71,
+  "H": 1.45,
+  "vernice": "bianco",
+  "rappresenta": "Saab 900, Toyota, Mazda",
+  "fonte": "dossier 14 §2.1 (L 4,79 m); https://en.wikipedia.org/wiki/Volvo_200_Series (larghezza 67,3–67,7 in e altezza 56,3–57,5 in)",
+  "conf": "M",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 482,
+  "famiglia": "veicolo",
+  "L": 4.316,
+  "La": 1.642,
+  "H": 1.437,
+  "vernice": "giallo",
+  "rappresenta": "Tofaş Murat 124, Renault 12, Anadol",
+  "fonte": "https://en.wikipedia.org/wiki/Tofa%C5%9F_%C5%9Eahin (Tofaş Şahin, derivata dalla Murat 131: 4316 × 1642 × 1437 mm); dossier 14 §2.1: 4,0–4,3 m",
+  "conf": "M",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 483,
+  "famiglia": "veicolo",
+  "L": 4.34,
+  "La": 1.6,
+  "H": 1.42,
+  "vernice": "bianco",
+  "rappresenta": "Renault 5 (più corta, 3,52 m)",
+  "fonte": "dossier 14 §2.1 (Paykan 4,34 × 1,60 × 1,42 m); https://en.wikipedia.org/wiki/Paykan (4322 × 1620 × 1422 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 484,
+  "famiglia": "veicolo",
+  "L": 4.6,
+  "La": 1.79,
+  "H": 2.13,
+  "vernice": "bianco",
+  "rappresenta": "pick-up Toyota civili",
+  "fonte": "https://en.wikipedia.org/wiki/Land_Rover_Defender (110: 181,1 × 70,5 × 84 in)",
+  "conf": "M",
+  "forma": {
+   "tipo": "jeep",
+   "capote": "bianco"
+  }
+ },
+ {
+  "id": 485,
+  "famiglia": "veicolo",
+  "L": 15.5,
+  "La": 2.5,
+  "H": 4.0,
+  "vernice": "blu",
+  "rappresenta": "Mercedes SK, MAN F90, Magirus-Deutz",
+  "stima": "autoarticolato di legge: 2,5 m di larghezza, 4,0 m di altezza e circa 15,5 m di lunghezza, i limiti per un autoarticolato in Europa negli anni '80 (dato ricordato, non letto in questa sessione); nessuna scheda tecnica di NG, SK, F90 o Magirus trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 2,
+   "ruota_r": 0.52,
+   "cabina_l": 2.4,
+   "cabina_f": 0.62,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -7.7,
+      -1.25,
+      1.0
+     ],
+     "a": [
+      4.9,
+      1.25,
+      3.9
+     ],
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.6,
+      0.9,
+      0.52
+     ],
+     "a": [
+      6.6,
+      1.2,
+      0.52
+     ],
+     "r0": 0.52,
+     "r1": 0.52,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      6.6,
+      -1.2,
+      0.52
+     ],
+     "a": [
+      6.6,
+      -0.9,
+      0.52
+     ],
+     "r0": 0.52,
+     "r1": 0.52,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -5.7,
+      0.9,
+      0.52
+     ],
+     "a": [
+      -5.7,
+      1.2,
+      0.52
+     ],
+     "r0": 0.52,
+     "r1": 0.52,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -5.7,
+      -1.2,
+      0.52
+     ],
+     "a": [
+      -5.7,
+      -0.9,
+      0.52
+     ],
+     "r0": 0.52,
+     "r1": 0.52,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.0,
+      0.9,
+      0.52
+     ],
+     "a": [
+      -7.0,
+      1.2,
+      0.52
+     ],
+     "r0": 0.52,
+     "r1": 0.52,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -7.0,
+      -1.2,
+      0.52
+     ],
+     "a": [
+      -7.0,
+      -0.9,
+      0.52
+     ],
+     "r0": 0.52,
+     "r1": 0.52,
+     "n": 8,
+     "m": "gomma"
+    }
+   ]
+  }
+ },
+ {
+  "id": 486,
+  "famiglia": "veicolo",
+  "L": 4.57,
+  "La": 1.86,
+  "H": 1.93,
+  "vernice": "bianco",
+  "rappresenta": "Mercedes T1, furgoni Bundespost e ambulanze: stessa forma, altro colore",
+  "fonte": "https://en.wikipedia.org/wiki/Volkswagen_Type_2_(T3) (4569 × 1844–1870 × 1928 mm)",
+  "conf": "M",
+  "forma": {
+   "tipo": "autobus"
+  }
+ },
+ {
+  "id": 487,
+  "famiglia": "veicolo",
+  "L": 6.53,
+  "La": 2.5,
+  "H": 2.6,
+  "vernice": "blu",
+  "rappresenta": "autopompa rossa su telaio W50 e versione militare",
+  "fonte": "dossier 14 §2.1 (6,53 × 2,50 × 2,60 m [M]); https://de.wikipedia.org/wiki/IFA_W50 dà 5,3 × 2,5 × 2,63 m del telaio",
+  "conf": "M",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 2
+  }
+ },
+ {
+  "id": 488,
+  "famiglia": "veicolo",
+  "L": 4.52,
+  "La": 1.86,
+  "H": 1.85,
+  "vernice": "bianco",
+  "rappresenta": "IFA L60 (6,64 × 2,5 × 2,83 m, https://de.wikipedia.org/wiki/IFA_L60) e Robur",
+  "fonte": "https://de.wikipedia.org/wiki/Barkas_B_1000 (4520 × 1860 × 1850 mm)",
+  "conf": "M",
+  "forma": {
+   "tipo": "autobus"
+  }
+ },
+ {
+  "id": 489,
+  "famiglia": "veicolo",
+  "L": 9.5,
+  "La": 2.5,
+  "H": 3.7,
+  "vernice": "bianco",
+  "rappresenta": "Scania serie 2, Volvo F12",
+  "stima": "autocarro rigido a tre assi con cassone chiuso, forma tipica del traffico scandinavo; L e H di classe (9,5 × 3,7 m) e La 2,5 m legale; nessuna scheda tecnica di Volvo F10/F12 o Scania serie 2 trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 3,
+   "cassone": "bianco"
+  }
+ },
+ {
+  "id": 490,
+  "famiglia": "veicolo",
+  "L": 7.5,
+  "La": 2.5,
+  "H": 3.2,
+  "vernice": "rosso",
+  "rappresenta": "Ford Cargo, Mercedes Türk LP 911 e 1924, Mack",
+  "stima": "autocarro medio a due assi con cassone centinato, 7,5 × 2,5 × 3,2 m, ordine di grandezza di classe; nessuna scheda tecnica di BMC, Ford Cargo, Mercedes LP o Mack trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_telone",
+   "assi": 2
+  }
+ },
+ {
+  "id": 491,
+  "famiglia": "veicolo",
+  "L": 5.0,
+  "La": 1.9,
+  "H": 1.55,
+  "vernice": "giallo",
+  "rappresenta": "minibus dolmuş e altre vecchie auto americane",
+  "stima": "berlina americana degli anni '50 usata come dolmuş (dossier 14 §2.1): circa 5,0 × 1,9 × 1,55 m, ordine di grandezza di classe; nessuna scheda tecnica trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "auto"
+  }
+ },
+ {
+  "id": 492,
+  "famiglia": "veicolo",
+  "L": 11.0,
+  "La": 2.5,
+  "H": 3.0,
+  "vernice": "crema",
+  "rappresenta": "Ikarus 260 e Leyland-DAB",
+  "fonte": "dossier 14 §2.2 (circa 11 m); https://en.wikipedia.org/wiki/Mercedes-Benz_O305 (11,0–11,1 × 2,5 × 3,0 m); https://en.wikipedia.org/wiki/Ikarus_260 (11,0 × 2,5 × 3,1 m)",
+  "conf": "A",
+  "forma": {
+   "tipo": "autobus"
+  }
+ },
+ {
+  "id": 493,
+  "famiglia": "veicolo",
+  "L": 12.0,
+  "La": 2.5,
+  "H": 3.5,
+  "vernice": "bianco",
+  "rappresenta": "Mercedes O 302, Volvo B10M, Magirus",
+  "fonte": "dossier 14 §2.2 (L circa 12 m); https://en.wikipedia.org/wiki/Mercedes-Benz_O303 (larghezza 2500 mm); H 3,5 m stimata per un autobus da turismo, non letta",
+  "conf": "M",
+  "forma": {
+   "tipo": "autobus"
+  }
+ },
+ {
+  "id": 494,
+  "famiglia": "veicolo",
+  "L": 16.5,
+  "La": 2.5,
+  "H": 3.165,
+  "vernice": "rosso",
+  "fonte": "dossier 14 §2.2 (circa 16,5 m); https://en.wikipedia.org/wiki/Ikarus_280 (16500 × 2500 × 3165 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "autobus",
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -1.4,
+      0.9500000000000001,
+      0.5
+     ],
+     "a": [
+      -1.4,
+      1.25,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -1.4,
+      -1.25,
+      0.5
+     ],
+     "a": [
+      -1.4,
+      -0.9500000000000001,
+      0.5
+     ],
+     "r0": 0.5,
+     "r1": 0.5,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.2,
+      -1.1,
+      0.5
+     ],
+     "a": [
+      0.2,
+      1.1,
+      2.9
+     ],
+     "m": "gomma"
+    }
+   ]
+  }
+ },
+ {
+  "id": 495,
+  "famiglia": "veicolo",
+  "L": 14.0,
+  "La": 2.2,
+  "H": 3.063,
+  "vernice": "rosso",
+  "fonte": "https://en.wikipedia.org/wiki/Tatra_T4 (14000 × 2200 × 3063 mm)",
+  "conf": "M",
+  "forma": {
+   "tipo": "vagone",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      -1.0,
+      0,
+      2.85
+     ],
+     "a": [
+      0.4,
+      0,
+      3.0
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.0,
+      0,
+      2.85
+     ],
+     "a": [
+      0.4,
+      0,
+      3.0
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.1,
+      -0.6,
+      3.0
+     ],
+     "a": [
+      0.7,
+      0.6,
+      3.06
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 496,
+  "famiglia": "veicolo",
+  "L": 19.5,
+  "La": 3.09,
+  "H": 4.49,
+  "vernice": "blu",
+  "fonte": "dossier 14 §2.3 (circa 19,5 m); https://de.wikipedia.org/wiki/DB-Baureihe_103 (19 500 mm, larghezza 3090 mm, altezza 4492 mm)",
+  "conf": "A",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_chiaro",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      3.2,
+      0,
+      3.9
+     ],
+     "a": [
+      4.0,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      4.8,
+      0,
+      3.9
+     ],
+     "a": [
+      4.0,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.6,
+      -0.7,
+      4.4
+     ],
+     "a": [
+      4.4,
+      0.7,
+      4.46
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -4.8,
+      0,
+      3.9
+     ],
+     "a": [
+      -4.0,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -3.2,
+      0,
+      3.9
+     ],
+     "a": [
+      -4.0,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.4,
+      -0.7,
+      4.4
+     ],
+     "a": [
+      -3.6,
+      0.7,
+      4.46
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 497,
+  "famiglia": "veicolo",
+  "L": 16.75,
+  "La": 3.13,
+  "H": 4.49,
+  "vernice": "rosso",
+  "rappresenta": "E 110 (16,49 m), E 140, E 151 (19,49 m) e la diesel V 218",
+  "fonte": "https://de.wikipedia.org/wiki/DB-Baureihe_111 (16 750 mm × 3130 mm × 4489 mm)",
+  "conf": "M",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_chiaro",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      2.8,
+      0,
+      3.9
+     ],
+     "a": [
+      3.6,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      4.4,
+      0,
+      3.9
+     ],
+     "a": [
+      3.6,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.2,
+      -0.7,
+      4.4
+     ],
+     "a": [
+      4.0,
+      0.7,
+      4.46
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 498,
+  "famiglia": "veicolo",
+  "L": 26.4,
+  "La": 2.82,
+  "H": 4.05,
+  "vernice": "blu",
+  "rappresenta": "i carri merci (più corti e più bassi)",
+  "fonte": "dossier 14 §2.3 e 15 §11 (L 26,4 m); La 2,82 e H 4,05 m stimate per una carrozza di gabarito normale, non lette",
+  "conf": "B",
+  "forma": {
+   "tipo": "vagone",
+   "tetto": "grigio_chiaro"
+  }
+ },
+ {
+  "id": 499,
+  "famiglia": "veicolo",
+  "L": 16.64,
+  "La": 3.12,
+  "H": 4.5,
+  "vernice": "rosso",
+  "rappresenta": "BR 250, BR 132 e V 100",
+  "fonte": "https://en.wikipedia.org/wiki/DR_Class_243 (16,64 m sui respingenti, larghezza 3,12 m); H 4,5 m stimata",
+  "conf": "M",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_chiaro",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      2.5999999999999996,
+      0,
+      3.9
+     ],
+     "a": [
+      3.4,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      4.2,
+      0,
+      3.9
+     ],
+     "a": [
+      3.4,
+      0,
+      4.4
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.0,
+      -0.7,
+      4.4
+     ],
+     "a": [
+      3.8,
+      0.7,
+      4.46
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 500,
+  "famiglia": "veicolo",
+  "L": 21.0,
+  "La": 3.15,
+  "H": 4.35,
+  "vernice": "rosso",
+  "rappresenta": "DSB MZ e automotrici MR",
+  "fonte": "https://en.wikipedia.org/wiki/DSB_Class_ME (21,00 × 3,15 × 4,35 m)",
+  "conf": "M",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_scuro_aereo"
+  }
+ },
+ {
+  "id": 501,
+  "famiglia": "veicolo",
+  "L": 20.8,
+  "La": 3.0,
+  "H": 4.35,
+  "vernice": "rosso",
+  "rappresenta": "NSB El 14, El 16 (15,52 m), El 17 e Di 3",
+  "fonte": "https://en.wikipedia.org/wiki/NSB_Di_4 (L 20,8 m, H 4,35 m); La 3,0 m stimata",
+  "conf": "M",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_scuro_aereo"
+  }
+ },
+ {
+  "id": 502,
+  "famiglia": "veicolo",
+  "L": 35.25,
+  "La": 3.1,
+  "H": 4.5,
+  "vernice": "rosso",
+  "rappresenta": "NSB El 15",
+  "fonte": "https://en.wikipedia.org/wiki/SJ_Dm3 (Dm3 lunga 35,25 m); La 3,1 e H 4,5 m stimate",
+  "conf": "B",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_scuro_aereo",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.8,
+      -1.1,
+      0.2
+     ],
+     "a": [
+      -4.2,
+      1.1,
+      0.9
+     ],
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.3,
+      -1.1,
+      0.2
+     ],
+     "a": [
+      1.3,
+      1.1,
+      0.9
+     ],
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.2,
+      -1.1,
+      0.2
+     ],
+     "a": [
+      6.8,
+      1.1,
+      0.9
+     ],
+     "m": "gomma"
+    }
+   ]
+  }
+ },
+ {
+  "id": 503,
+  "famiglia": "veicolo",
+  "L": 22.67,
+  "La": 3.0,
+  "H": 4.2,
+  "vernice": "rosso",
+  "rappresenta": "DE22000 (18,94 m, https://en.wikipedia.org/wiki/TCDD_DE22000) ed E43000",
+  "fonte": "https://en.wikipedia.org/wiki/TCDD_DE24000 (L 22,67 m); La 3,0 e H 4,2 m stimate",
+  "conf": "B",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_scuro_aereo"
+  }
+ },
+ {
+  "id": 504,
+  "famiglia": "veicolo",
+  "L": 17.0,
+  "La": 3.0,
+  "H": 4.2,
+  "vernice": "blu",
+  "rappresenta": "EMD G12 e G16",
+  "stima": "diesel-elettrica EMD di linea secondaria, circa 17 m × 3,0 m × 4,2 m: ordine di grandezza di un locomotore a carrelli da 1500–2400 kW; nessuna scheda delle GT26CW, G12 e G16 trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "locomotiva",
+   "tetto": "grigio_scuro_aereo"
+  }
+ },
+ {
+  "id": 505,
+  "famiglia": "veicolo",
+  "L": 7.5,
+  "La": 2.5,
+  "H": 3.2,
+  "vernice": "rosso",
+  "rappresenta": "autopompe Magirus",
+  "stima": "autopompa a due assi (tipo LF 16): circa 7,5 × 2,5 × 3,2 m, ordine di grandezza di classe; nessuna scheda di Mercedes o Magirus trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 2,
+   "cassone": "rosso",
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      -3.5,
+      0.5,
+      3.2
+     ],
+     "a": [
+      3.0,
+      0.5,
+      3.4
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -3.5,
+      -0.5,
+      3.2
+     ],
+     "a": [
+      3.0,
+      -0.5,
+      3.4
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.0,
+      -0.4,
+      3.3
+     ],
+     "a": [
+      1.3,
+      0.4,
+      3.45
+     ],
+     "m": "blu"
+    }
+   ]
+  }
+ },
+ {
+  "id": 506,
+  "famiglia": "veicolo",
+  "L": 4.435,
+  "La": 1.685,
+  "H": 1.385,
+  "vernice": "bianco",
+  "rappresenta": "auto di Volkspolizei, POLITI e Jandarma: stessa forma, altro colore",
+  "fonte": "https://en.wikipedia.org/wiki/Volkswagen_Passat_(B2) (3 e 5 porte 4435 × 1685 × 1385 mm)",
+  "conf": "M",
+  "forma": {
+   "tipo": "auto",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -0.1,
+      -0.35,
+      1.35
+     ],
+     "a": [
+      0.2,
+      0.35,
+      1.46
+     ],
+     "m": "blu"
+    }
+   ]
+  }
+ },
+ {
+  "id": 507,
+  "famiglia": "veicolo",
+  "L": 7.0,
+  "La": 2.5,
+  "H": 3.2,
+  "vernice": "giallo",
+  "rappresenta": "nettezza urbana e carro attrezzi ADAC",
+  "stima": "camion comunale a due assi con cassone: circa 7 × 2,5 × 3,2 m, ordine di grandezza di classe; nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 2,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.4,
+      -1.2,
+      0.7
+     ],
+     "a": [
+      0.4,
+      1.2,
+      2.2
+     ],
+     "m": "giallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.2,
+      -0.2,
+      3.0
+     ],
+     "a": [
+      1.5,
+      0.2,
+      3.3
+     ],
+     "m": "giallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 508,
+  "famiglia": "veicolo",
+  "L": 4.69,
+  "La": 2.02,
+  "H": 2.7,
+  "vernice": "rosso",
+  "rappresenta": "Deutz, Fendt, John Deere, ZT 303, Türk Fiat e Massey Ferguson",
+  "fonte": "https://en.wikipedia.org/wiki/Fortschritt_ZT_300 (4690 × 2020 mm); H 2,7 m stimata con la cabina, perché la pagina dà solo 1800 mm",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 2,
+   "ruota_r": 0.55,
+   "cabina_l": 1.3,
+   "cabina_f": 0.4,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -1.5,
+      -0.5,
+      0.9
+     ],
+     "a": [
+      -0.1,
+      0.5,
+      2.6
+     ],
+     "m": "rosso"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.5,
+      -0.52,
+      1.7
+     ],
+     "a": [
+      -0.1,
+      0.52,
+      2.4
+     ],
+     "m": "vetro"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -1.3,
+      0.85,
+      0.85
+     ],
+     "a": [
+      -1.3,
+      1.2,
+      0.85
+     ],
+     "r0": 0.85,
+     "r1": 0.85,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -1.3,
+      -0.85,
+      0.85
+     ],
+     "a": [
+      -1.3,
+      -0.5,
+      0.85
+     ],
+     "r0": 0.85,
+     "r1": 0.85,
+     "n": 8,
+     "m": "gomma"
+    }
+   ]
+  }
+ },
+ {
+  "id": 509,
+  "famiglia": "veicolo",
+  "L": 7.29,
+  "La": 2.893,
+  "H": 3.94,
+  "vernice": "rosso",
+  "rappresenta": "Claas Dominator, Deutz-Fahr",
+  "fonte": "https://en.wikipedia.org/wiki/Fortschritt_E_512 (7290 × 2893 × 3940 mm); la barra di taglio larga 4 m davanti non è nell'ingombro",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 2,
+   "ruota_r": 0.9,
+   "cabina_l": 2.0,
+   "cabina_f": 0.62,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.4,
+      -1.3,
+      1.5
+     ],
+     "a": [
+      1.0,
+      1.3,
+      3.9
+     ],
+     "m": "rosso"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.7,
+      -1.95,
+      0.35
+     ],
+     "a": [
+      4.7,
+      1.95,
+      1.2
+     ],
+     "m": "giallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 510,
+  "famiglia": "veicolo",
+  "L": 11.0,
+  "La": 2.5,
+  "H": 3.8,
+  "vernice": "rosso",
+  "rappresenta": "autotreno del legname e carro delle barbabietole",
+  "stima": "trattore con rimorchio carico di balle: circa 11 × 2,5 × 3,8 m, ordine di grandezza di classe (La e H legali); nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "ruota_r": 0.55,
+   "cabina_l": 2.0,
+   "cabina_f": 0.5,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.4,
+      -1.15,
+      0.8
+     ],
+     "a": [
+      1.0,
+      -0.05,
+      3.8
+     ],
+     "m": "khaki"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.4,
+      0.05,
+      0.8
+     ],
+     "a": [
+      1.0,
+      1.15,
+      3.8
+     ],
+     "m": "khaki"
+    }
+   ]
+  }
+ },
+ {
+  "id": 511,
+  "famiglia": "difesa",
+  "L": 4.5,
+  "La": 1.8,
+  "H": 1.8,
+  "vernice": "blu",
+  "stima": "carro agricolo a due ruote con timoni per l'animale, circa 4,5 × 1,8 × 1,8 m con i timoni: ordine di grandezza, senza una scheda; nessuna fonte trovata",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -0.2,
+      0.8899999999999999,
+      0.8
+     ],
+     "a": [
+      -0.2,
+      1.01,
+      0.8
+     ],
+     "r0": 0.8,
+     "r1": 0.8,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -0.2,
+      -1.01,
+      0.8
+     ],
+     "a": [
+      -0.2,
+      -0.8899999999999999,
+      0.8
+     ],
+     "r0": 0.8,
+     "r1": 0.8,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.9,
+      -0.8,
+      0.85
+     ],
+     "a": [
+      1.0,
+      0.8,
+      1.05
+     ],
+     "m": "legno"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.9,
+      0.7,
+      1.05
+     ],
+     "a": [
+      1.0,
+      0.8,
+      1.75
+     ],
+     "m": "legno"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.9,
+      -0.8,
+      1.05
+     ],
+     "a": [
+      1.0,
+      -0.7,
+      1.75
+     ],
+     "m": "legno"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.9,
+      -0.8,
+      1.05
+     ],
+     "a": [
+      -1.8,
+      0.8,
+      1.75
+     ],
+     "m": "legno"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.0,
+      0.5,
+      0.95
+     ],
+     "a": [
+      2.4,
+      0.5,
+      1.1
+     ],
+     "s": 0.07,
+     "m": "legno"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.0,
+      -0.5,
+      0.95
+     ],
+     "a": [
+      2.4,
+      -0.5,
+      1.1
+     ],
+     "s": 0.07,
+     "m": "legno"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.3,
+      -0.9,
+      0.75
+     ],
+     "a": [
+      0.3,
+      0.9,
+      0.85
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 512,
+  "famiglia": "veicolo",
+  "L": 12.0,
+  "La": 2.55,
+  "H": 3.8,
+  "vernice": "giallo",
+  "stima": "autogru a quattro assi con il braccio telescopico a riposo: circa 12 × 2,55 × 3,8 m, ordine di grandezza per una gru da 50–60 t (dossier 19 §9.1: camion a 3–5 assi); nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 4,
+   "cabina_l": 2.6,
+   "cabina_f": 0.74,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -5.6,
+      -0.5,
+      2.3
+     ],
+     "a": [
+      2.9,
+      0.5,
+      3.8
+     ],
+     "m": "giallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.6,
+      -1.25,
+      0.7
+     ],
+     "a": [
+      -3.0,
+      1.25,
+      1.0
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.0,
+      -1.25,
+      0.7
+     ],
+     "a": [
+      3.0,
+      1.25,
+      1.0
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 513,
+  "famiglia": "corazzato",
+  "L": 5.0,
+  "La": 3.0,
+  "H": 3.1,
+  "vernice": "giallo",
+  "rappresenta": "altri escavatori e pale cingolate",
+  "stima": "escavatore cingolato da 25 t circa (dossier 19 §9.1: 15–40 t): carro lungo 5 m e largo 3 m, braccio e benna che sporgono oltre; nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.0,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.0,
+      -1.2,
+      1.0
+     ],
+     "a": [
+      1.2,
+      1.2,
+      2.0
+     ],
+     "m": "giallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.4,
+      -1.2,
+      2.0
+     ],
+     "a": [
+      1.6,
+      -0.3,
+      3.1
+     ],
+     "m": "vetro"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.2,
+      0.4,
+      1.6
+     ],
+     "a": [
+      5.6,
+      0,
+      3.0
+     ],
+     "s": 0.4,
+     "m": "giallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      5.6,
+      0,
+      3.0
+     ],
+     "a": [
+      7.2,
+      0,
+      0.7
+     ],
+     "s": 0.3,
+     "m": "giallo"
+    },
+    {
+     "p": "solido",
+     "punti": [
+      [
+       7.0,
+       -0.6,
+       0.4
+      ],
+      [
+       7.0,
+       0.6,
+       0.4
+      ],
+      [
+       7.7,
+       -0.6,
+       1.0
+      ],
+      [
+       7.7,
+       0.6,
+       1.0
+      ],
+      [
+       7.0,
+       -0.6,
+       0.9
+      ],
+      [
+       7.0,
+       0.6,
+       0.9
+      ]
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 514,
+  "famiglia": "veicolo",
+  "L": 9.0,
+  "La": 2.5,
+  "H": 3.9,
+  "vernice": "bianco",
+  "stima": "autobetoniera a tre assi: dossier 19 §9.1 dà solo 8–10 m (centro 9 m, [B]); La 2,5 m e H 3,9 m legali per un autocarro con tamburo; nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "parte",
+     "nome": "tamburo",
+     "perno": [
+      -1.3,
+      0,
+      2.5
+     ],
+     "asse": [
+      1,
+      0,
+      0.25
+     ],
+     "giri_min": 3.0,
+     "pezzi": [
+      {
+       "p": "cilindro",
+       "da": [
+        -4.1,
+        0,
+        1.7
+       ],
+       "a": [
+        -1.0,
+        0,
+        2.6
+       ],
+       "r0": 0.45,
+       "r1": 1.25,
+       "n": 10,
+       "m": "giallo"
+      },
+      {
+       "p": "cilindro",
+       "da": [
+        -1.0,
+        0,
+        2.6
+       ],
+       "a": [
+        1.4,
+        0,
+        3.0
+       ],
+       "r0": 1.25,
+       "r1": 0.6,
+       "n": 10,
+       "m": "giallo"
+      }
+     ]
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.2,
+      -0.6,
+      0.7
+     ],
+     "a": [
+      1.3,
+      0.6,
+      1.4
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 515,
+  "famiglia": "veicolo",
+  "L": 8.0,
+  "La": 2.5,
+  "H": 3.3,
+  "vernice": "giallo",
+  "rappresenta": "ruspe e rulli (macchine da cantiere gialle)",
+  "stima": "ribaltabile a tre assi con cassone: circa 8 × 2,5 × 3,3 m, ordine di grandezza di classe; nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.0,
+      -1.25,
+      0.75
+     ],
+     "a": [
+      1.3,
+      1.25,
+      2.2
+     ],
+     "m": "giallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.0,
+      -1.2,
+      2.2
+     ],
+     "a": [
+      1.35,
+      1.2,
+      3.3
+     ],
+     "m": "giallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 516,
+  "famiglia": "veicolo",
+  "L": 5.5,
+  "La": 2.3,
+  "H": 2.8,
+  "vernice": "giallo",
+  "fonte": "dossier 19 §9.3 e 12 §4.3 (Unimog 435: 5,5 × 2,3 × 2,8 m [B]); https://en.wikipedia.org/wiki/Unimog_435 (5,5–6,1 × 2,3 × 2,875 m); la lama larga 3 m sporge davanti",
+  "conf": "M",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 2,
+   "extra": [
+    {
+     "p": "solido",
+     "punti": [
+      [
+       2.95,
+       -1.4,
+       0.2
+      ],
+      [
+       2.95,
+       1.4,
+       0.2
+      ],
+      [
+       3.45,
+       -1.5,
+       1.1
+      ],
+      [
+       3.45,
+       1.5,
+       1.1
+      ],
+      [
+       2.95,
+       -1.4,
+       1.0
+      ],
+      [
+       2.95,
+       1.4,
+       1.0
+      ]
+     ],
+     "m": "giallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.0,
+      0.6,
+      0.6
+     ],
+     "a": [
+      3.0,
+      1.0,
+      0.6
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.0,
+      -0.6,
+      0.6
+     ],
+     "a": [
+      3.0,
+      -1.0,
+      0.6
+     ],
+     "s": 0.1,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.4,
+      -0.2,
+      2.8
+     ],
+     "a": [
+      0.8,
+      0.2,
+      3.0
+     ],
+     "m": "giallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 517,
+  "famiglia": "corazzato",
+  "L": 5.5,
+  "La": 3.2,
+  "H": 2.7,
+  "vernice": "rosso",
+  "stima": "gatto delle nevi Kässbohrer PistenBully (dossier 19 §9.3): circa 5,5 × 3,2 × 2,7 m con lama e fresa; misure di classe, nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.4,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -0.5,
+      -1.0,
+      1.4
+     ],
+     "a": [
+      1.6,
+      1.0,
+      2.7
+     ],
+     "m": "rosso"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.48,
+      -1.02,
+      1.8
+     ],
+     "a": [
+      1.58,
+      1.02,
+      2.5
+     ],
+     "m": "vetro"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.0,
+      -1.8,
+      0.2
+     ],
+     "a": [
+      3.3,
+      1.8,
+      1.1
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.0,
+      -1.7,
+      0.2
+     ],
+     "a": [
+      -2.8,
+      1.7,
+      0.7
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 518,
+  "famiglia": "veicolo",
+  "L": 9.0,
+  "La": 2.9,
+  "H": 3.4,
+  "vernice": "giallo",
+  "rappresenta": "spargisale",
+  "stima": "fresa a turbina Øveraasen su portante a tre assi: circa 9 × 2,9 × 3,4 m con il corpo della turbina che sporge davanti; misure di classe, nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "pianale",
+   "assi": 3,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      4.6,
+      -1.4,
+      0.5
+     ],
+     "a": [
+      6.0,
+      1.4,
+      2.3
+     ],
+     "m": "giallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      5.0,
+      0,
+      2.3
+     ],
+     "a": [
+      5.0,
+      0,
+      3.4
+     ],
+     "r0": 0.45,
+     "r1": 0.4,
+     "n": 8,
+     "m": "giallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 519,
+  "famiglia": "veicolo",
+  "L": 9.0,
+  "La": 2.5,
+  "H": 3.2,
+  "vernice": "bianco",
+  "rappresenta": "trattori di traino, scale, nastri, auto Follow me, sghiacciatori",
+  "stima": "autocisterna del carburante aeroportuale a tre assi: circa 9 × 2,5 × 3,2 m, ordine di grandezza di classe (dossier 19 §9.4: molte forme); nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "cisterna",
+   "assi": 3,
+   "cassone": "bianco",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -4.4,
+      -0.5,
+      1.4
+     ],
+     "a": [
+      -3.9,
+      0.5,
+      2.0
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 520,
+  "famiglia": "veicolo",
+  "L": 10.0,
+  "La": 2.55,
+  "H": 3.3,
+  "vernice": "rosso",
+  "stima": "autopompa aeroportuale a tre assi 6×6: circa 10 × 2,55 × 3,3 m con la torretta sul tetto, ordine di grandezza di classe; nessuna scheda di Faun o Ziegler trovata",
+  "conf": "B",
+  "forma": {
+   "tipo": "camion_furgone",
+   "assi": 3,
+   "cassone": "rosso",
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      0.5,
+      0,
+      3.3
+     ],
+     "a": [
+      0.5,
+      0,
+      3.4
+     ],
+     "r0": 0.3,
+     "r1": 0.3,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      0.5,
+      0,
+      3.35
+     ],
+     "a": [
+      2.4,
+      0,
+      3.45
+     ],
+     "s": 0.15,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.8,
+      -0.5,
+      0.5
+     ],
+     "a": [
+      5.1,
+      0.5,
+      0.9
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 521,
+  "famiglia": "difesa",
+  "L": 7.5,
+  "La": 4.6,
+  "H": 11.0,
+  "vernice": "blu",
+  "stima": "carrello cavaliere (straddle carrier): H 10–12 m (centro 11 m) dal dossier 19 §9.4; L 7,5 e La 4,6 m stimate per un carrello a quattro ruote che scavalca un container; nessuna scheda trovata",
+  "conf": "B",
+  "forma": {
+   "base": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.45,
+      -2.35,
+      0.8
+     ],
+     "a": [
+      -2.95,
+      -1.85,
+      10.0
+     ],
+     "m": "blu"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.45,
+      1.85,
+      0.8
+     ],
+     "a": [
+      -2.95,
+      2.35,
+      10.0
+     ],
+     "m": "blu"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.95,
+      -2.35,
+      0.8
+     ],
+     "a": [
+      3.45,
+      -1.85,
+      10.0
+     ],
+     "m": "blu"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      2.95,
+      1.85,
+      0.8
+     ],
+     "a": [
+      3.45,
+      2.35,
+      10.0
+     ],
+     "m": "blu"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.2,
+      -2.45,
+      0.8
+     ],
+     "a": [
+      -3.2,
+      -1.75,
+      0.8
+     ],
+     "r0": 0.8,
+     "r1": 0.8,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.2,
+      1.75,
+      0.8
+     ],
+     "a": [
+      -3.2,
+      2.45,
+      0.8
+     ],
+     "r0": 0.8,
+     "r1": 0.8,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.2,
+      -2.45,
+      0.8
+     ],
+     "a": [
+      3.2,
+      -1.75,
+      0.8
+     ],
+     "r0": 0.8,
+     "r1": 0.8,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.2,
+      1.75,
+      0.8
+     ],
+     "a": [
+      3.2,
+      2.45,
+      0.8
+     ],
+     "r0": 0.8,
+     "r1": 0.8,
+     "n": 8,
+     "m": "gomma"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.8,
+      -2.5,
+      9.8
+     ],
+     "a": [
+      3.8,
+      2.5,
+      11.0
+     ],
+     "m": "blu"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.2,
+      -0.8,
+      6.0
+     ],
+     "a": [
+      4.0,
+      0.8,
+      7.6
+     ],
+     "m": "blu"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      4.0,
+      -0.7,
+      6.3
+     ],
+     "a": [
+      4.05,
+      0.7,
+      7.4
+     ],
+     "m": "vetro"
+    }
+   ]
+  }
+ }
+]

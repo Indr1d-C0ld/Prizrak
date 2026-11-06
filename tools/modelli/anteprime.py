@@ -214,7 +214,12 @@ def tavola_modello(nome, t, f):
     pts = scena["tri"].reshape(-1, 3)
     centro = (pts.min(0) + pts.max(0)) / 2
     raggio = np.linalg.norm(pts.max(0) - pts.min(0)) / 2
-    cam = camera_verso(centro, *CAMERE.get(nome, (160.0, 12.0)), raggio * 3.0, W, H, 540.0)
+    az_el = CAMERE.get(nome, (160.0, 12.0))
+    cam = camera_verso(centro, *az_el, raggio * 3.0, W, H, 540.0)
+    # torri e camini: più alti del quadro alla distanza solita, allora si arretra finché ci stanno
+    meta_quadro = np.abs((pts - centro) @ cam.su).max()
+    if meta_quadro * 540.0 / (raggio * 3.0) > H / 2 - 14:
+        cam = camera_verso(centro, *az_el, meta_quadro * 540.0 / (H / 2 - 14), W, H, 540.0)
     img, _ = rendi(cam, scena, luce, prato=prato)
     tela.pix[0:H, :] = img
     scrivi(fos, tela, 8, 8, t["nome"].upper(), P.HUD + 6)

@@ -160,7 +160,7 @@ Sotto il livello 4 il terreno è nero: di notte senza Luna fuori si vedono solo 
 
 ## 12.1.4 Il tempo
 
-*Nodo 36, versione 0.36.0.* Il cielo non è più sempre sereno. Sul briefing, sotto la carta, dopo il cielo leggi la **previsione**: `PREV. 7/8 BASE 350 VIS 6 VENTO 3`. È una previsione del 1986: la base sbaglia di una classe una volta su cinque, la visibilità una su quattro (dossier 07 §3.8).
+*Nodo 36, versione 0.36.0.* Il cielo non è più sempre sereno. Sul briefing, nel punto Meteo dell'ordine, leggi la **previsione**: «7/8 di nubi, base 350 m, visibilità 6 km, vento 3 m/s». È una previsione del 1986: la base sbaglia di una classe una volta su cinque, la visibilità una su quattro (dossier 07 §3.8).
 
 **Da dove viene.** Sei regimi si succedono in un ciclo di 5–6 giorni, con durate casuali: sereno, strato basso, prefrontale, settore caldo, fronte freddo, postfrontale (dossier 07 §3.3). Sono tarati sulle ore di Fulda in ottobre (ERA5, dossier 07 §2.2):
 

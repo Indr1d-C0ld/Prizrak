@@ -80,7 +80,8 @@ public:
     void scegli_ordine(int i);   // carica quella missione e va al briefing
     const DatiMissione& dati_missione() const { return dm_; }
     static Rettangolo riga_ordine(int i) { return {64, 84 + i * 56, 512, 53}; }
-    static constexpr Rettangolo BOTTONE_LEGENDA{510, 326, 118, 11}, BOTTONE_MATITA{510, 339, 118, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
+    static constexpr Rettangolo FOTO_PICCOLA{322, 322, 116, 154};
+    static constexpr Rettangolo BOTTONE_LEGENDA{446, 325, 58, 11}, BOTTONE_MATITA{506, 325, 124, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
     static Rettangolo riga_legenda(int i) { return {FOGLIO_LEGENDA.x + 6 + (i / 8) * 146, FOGLIO_LEGENDA.y + 15 + (i % 8) * 13, 142, 12}; }
     // A volo finito salva il nastro in questa cartella (replay/<missione>_<data>.prz); vuota: non salva
@@ -141,6 +142,7 @@ private:
     int ordine_scelto_ = 0;
     int matita_ = 0;
     std::vector<std::uint8_t> legno_;   // il tavolo, 640 × 480
+    bool foto_grande_ = false;
     std::vector<std::uint8_t> foto_;    // la foto di ricognizione, già nella rampa della foto
     int foto_w_ = 0, foto_h_ = 0;
     double bx0_ = 0, by0_ = 0, bx1_ = 0, by1_ = 0;   // la zona della carta nel piano locale, m

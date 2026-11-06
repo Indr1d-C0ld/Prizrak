@@ -1,5 +1,6 @@
 #include "piattaforma/ingressi.hpp"
 
+#include <cstdlib>
 #include <SDL3/SDL.h>
 
 #include <algorithm>
@@ -132,7 +133,10 @@ EventiFotogramma Ingressi::raccogli() {
                 int x = 0, y = 0;
                 f_.in_tela(e.button.x, e.button.y, x, y);
                 const Rettangolo& a = area_sfera_;
-                if (x >= 0 && e.button.button == SDL_BUTTON_LEFT) clic_.push_back({ClicSchermo::Tipo::sinistro, x, y});
+                if (x >= 0 && e.button.button == SDL_BUTTON_LEFT) {
+                    clic_.push_back({ClicSchermo::Tipo::sinistro, x, y});
+                    premuto_ = true, premuto_x_ = x, premuto_y_ = y, tirato_ = false;
+                }
                 if (e.button.button == SDL_BUTTON_LEFT && x >= a.x && y >= a.y && x < a.x + a.w && y < a.y + a.h) sfera_ = true;
                 if (e.button.button == SDL_BUTTON_RIGHT) {
                     // sopra una carta il destro la trascina; altrove è la leva della torretta
@@ -145,7 +149,11 @@ EventiFotogramma Ingressi::raccogli() {
                 break;
             }
             case SDL_EVENT_MOUSE_BUTTON_UP:
-                if (e.button.button == SDL_BUTTON_LEFT) sfera_ = false;
+                if (e.button.button == SDL_BUTTON_LEFT) {
+                    sfera_ = false;
+                    if (premuto_ && tirato_) clic_.push_back({ClicSchermo::Tipo::rilascia, punt_x_, punt_y_});
+                    premuto_ = false;
+                }
                 if (e.button.button == SDL_BUTTON_RIGHT) leva_ = trascina_ = false;
                 if (!sfera_ && !leva_ && !trascina_) f_.mouse_relativo(false);
                 break;
@@ -166,6 +174,12 @@ EventiFotogramma Ingressi::raccogli() {
                 punt_t_ = e.motion.timestamp;
                 // a sfera: la linea di mira va dove va il mouse (inverti_mouse: si trascina il terreno, al contrario)
                 if (sfera_) { mouse_x_ += e.motion.xrel; mouse_y_ -= e.motion.yrel; }
+                // col sinistro tenuto, oltre un paio di pixel, è un trascinamento: la scena dice se sotto c'era qualcosa da trascinare. Una sola voce per passo, l'ultima
+                else if (premuto_ && punt_x_ >= 0 && (tirato_ || std::abs(punt_x_ - premuto_x_) + std::abs(punt_y_ - premuto_y_) > 2)) {
+                    tirato_ = true;
+                    if (!clic_.empty() && clic_.back().tipo == ClicSchermo::Tipo::trascina) clic_.back() = {ClicSchermo::Tipo::trascina, punt_x_, punt_y_};
+                    else clic_.push_back({ClicSchermo::Tipo::trascina, punt_x_, punt_y_});
+                }
                 // a leva: lo scarto dal punto di pressione è la deflessione di uno stick
                 if (leva_ || trascina_) { leva_x_ += e.motion.xrel; leva_y_ -= e.motion.yrel; }
                 if (trascina_) { carta_x_ += e.motion.xrel; carta_y_ += e.motion.yrel; }

@@ -1,0 +1,99 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 30 facce, 40 vertici
+nome = "Hotel di Istanbul (InterContinental, Harbiye, Marmara)"
+categoria = "struttura"
+fonti = [
+    "misure: dossier 19 §5.1 (InterContinental 93 m, Harbiye e Marmara 84–85 m: intervallo 84–93, centro 88,5 m, [M]); piante STIMA [B]",
+    "censimento del 6/11/2026: 19 §5.1 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+    "rappresenta anche: InterContinental, Harbiye Orduevi e The Marmara [B]",
+]
+dimensioni_m = [70.0, 40.0, 88.5]
+
+[materiali]
+calcestruzzo = ["grigio chiaro", 10]
+calcestruzzo_scuro = ["grigio chiaro", 7]
+edificio = ["grigio chiaro", 8]
+vetro = ["grigio-blu", 4]
+
+[geometria]
+vertici = [
+    [-35.0, 20.0, 0.0],
+    [-35.0, -20.0, 0.0],
+    [-35.0, -20.0, 10.0],
+    [-35.0, 20.0, 10.0],
+    [35.0, -20.0, 0.0],
+    [35.0, -20.0, 10.0],
+    [35.0, 20.0, 0.0],
+    [35.0, 20.0, 10.0],
+    [-28.0, 10.0, 10.0],
+    [-28.0, -10.0, 10.0],
+    [-28.0, -10.0, 85.0],
+    [-28.0, 10.0, 85.0],
+    [28.0, -10.0, 10.0],
+    [28.0, -10.0, 85.0],
+    [28.0, 10.0, 10.0],
+    [28.0, 10.0, 85.0],
+    [-28.6, 10.0, 10.0],
+    [-28.6, -10.0, 10.0],
+    [-28.6, -10.0, 85.0],
+    [-28.6, 10.0, 85.0],
+    [-27.4, -10.0, 85.0],
+    [-27.4, -10.0, 10.0],
+    [-27.4, 10.0, 10.0],
+    [-27.4, 10.0, 85.0],
+    [27.4, 10.0, 10.0],
+    [27.4, -10.0, 10.0],
+    [27.4, -10.0, 85.0],
+    [27.4, 10.0, 85.0],
+    [28.6, -10.0, 85.0],
+    [28.6, -10.0, 10.0],
+    [28.6, 10.0, 10.0],
+    [28.6, 10.0, 85.0],
+    [-11.2, 6.67, 88.5],
+    [-11.2, 6.67, 85.0],
+    [-11.2, -6.67, 85.0],
+    [-11.2, -6.67, 88.5],
+    [11.2, -6.67, 85.0],
+    [11.2, -6.67, 88.5],
+    [11.2, 6.67, 85.0],
+    [11.2, 6.67, 88.5],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 9, 10, 11],
+    [10, 9, 12, 13],
+    [12, 9, 8, 14],
+    [15, 11, 10, 13],
+    [14, 8, 11, 15],
+    [13, 12, 14, 15],
+    [16, 17, 18, 19],
+    [20, 18, 17, 21],
+    [21, 17, 16, 22],
+    [19, 18, 20, 23],
+    [22, 16, 19, 23],
+    [20, 21, 22, 23],
+    [24, 25, 26, 27],
+    [28, 26, 25, 29],
+    [29, 25, 24, 30],
+    [27, 26, 28, 31],
+    [30, 24, 27, 31],
+    [28, 29, 30, 31],
+    [32, 33, 34, 35],
+    [35, 34, 36, 37],
+    [36, 34, 33, 38],
+    [32, 35, 37, 39],
+    [38, 33, 32, 39],
+    [37, 36, 38, 39],
+]
+materiali_facce = [
+    "edificio", "edificio", "edificio", "edificio", "edificio", "edificio", "vetro", "vetro",
+    "vetro", "vetro", "vetro", "vetro", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo",
+    "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo",
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro",
+]

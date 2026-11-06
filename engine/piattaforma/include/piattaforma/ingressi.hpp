@@ -75,6 +75,8 @@ private:
     double mouse_x_ = 0.0, mouse_y_ = 0.0;    // conteggi del mouse a sfera
     Rettangolo area_sfera_{16, 36, 416, 312};
     bool sfera_ = false, leva_ = false;
+    bool premuto_ = false, tirato_ = false;   // il sinistro è giù, e si è mosso: è un trascinamento
+    int premuto_x_ = 0, premuto_y_ = 0;
     double leva_x_ = 0.0, leva_y_ = 0.0;
     // la rotella ingrandisce, una tacca per gesto; gli istanti sono quelli degli eventi di SDL, in nanosecondi
     static constexpr std::uint64_t ROTELLA_NS = 150000000;

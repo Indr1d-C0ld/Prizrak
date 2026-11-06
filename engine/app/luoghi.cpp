@@ -366,4 +366,42 @@ double Luoghi::cima(double x, double y, double margine) const {
     return c;
 }
 
+void disegna_legenda_carta(Tela& t, const Carattere& f, int x, int y, std::uint8_t inchiostro, std::uint8_t timbro, int passo, int passo_simboli) {
+    t.cornice(x, y, 7, 7, timbro);
+    f.disegna(t, x + 12, y, "PUNTO DI ROTTA, IN ROSSO", inchiostro);
+    y += passo;
+    t.rettangolo_pieno(x + 1, y + 1, 5, 5, inchiostro);
+    f.disegna(t, x + 12, y, "RADAR; ROSSO SE TI TRACCIA", inchiostro);
+    y += passo;
+    for (int k = 0; k < 8; k += 3) t.linea(x + k, y + 3, x + k + 1, y + 3, timbro);
+    f.disegna(t, x + 12, y, "PORTATA A PD 0,5, ORA,", inchiostro);
+    f.disegna(t, x + 12, y + 9, "SENZA IL TERRENO", inchiostro);
+    y += passo + 9;
+    t.linea(x + 1, y + 1, x + 5, y + 5, timbro);
+    t.linea(x + 1, y + 5, x + 5, y + 1, timbro);
+    f.disegna(t, x + 12, y, "DOVE TI HA SCOPERTO", inchiostro);
+    y += passo;
+    for (int k = 0; k < 8; k += 3) t.linea(x + k, y + 3, x + k + 1, y + 3, inchiostro);
+    f.disegna(t, x + 12, y, "PERCORSO SAU, ROMBO SUL PUNTO", inchiostro);
+    y += passo;
+    t.cornice(x + 2, y + 2, 3, 3, inchiostro);
+    f.disegna(t, x + 12, y, "CITTÀ, COI NOMI SECONDO LA SCALA", inchiostro);
+    y += passo;
+    // gli stessi segni della carta di lavoro (capitolo 12, §12.2)
+    const auto voce = [&](Luogo::Tipo tipo, const char* segno, const char* testo) {
+        const int sopra = passo_simboli >= 14 ? 2 : 0;
+        y += sopra;
+        Luogo l;
+        l.tipo = tipo, l.segno = segno;
+        disegna_simbolo(t, l, x + 4, y + 6, inchiostro);
+        f.disegna(t, x + 14, y, testo, inchiostro);
+        y += passo_simboli - sopra;
+    };
+    voce(Luogo::Tipo::aeroporto, "aeroporto", "AEROPORTO, IN ROSSO SE DEL PATTO");
+    voce(Luogo::Tipo::centrale, "centrale", "CENTRALE; IL CERCHIO: ATOMICA");
+    voce(Luogo::Tipo::base, "div", "COMANDO O REPARTO");
+    voce(Luogo::Tipo::radar, "radar", "RADAR; IL PALO: POSTO D'ASCOLTO");
+    voce(Luogo::Tipo::sam, "sam", "SAM, NOTO: NON TUTTI SPARANO");
+}
+
 }  // namespace prizrak

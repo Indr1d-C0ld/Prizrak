@@ -1,0 +1,2435 @@
+[
+ {
+  "id": 118,
+  "esistente": "carro_m1"
+ },
+ {
+  "id": 119,
+  "famiglia": "corazzato",
+  "L": 7.92,
+  "La": 3.66,
+  "H": 2.44,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.1 (7,92 m lo scafo, 9,83 col cannone, 3,66 × 2,44 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.72,
+   "pendenza": 0.3,
+   "torretta": "carro",
+   "torre_x": -0.02,
+   "torre_l": 3.9,
+   "torre_la": 2.9,
+   "cannone_l": 4.468,
+   "cannone_r": 0.085,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.9,
+      1.69,
+      0.4
+     ],
+     "a": [
+      2.6,
+      1.83,
+      1.15
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.9,
+      -1.83,
+      0.4
+     ],
+     "a": [
+      2.6,
+      -1.69,
+      1.15
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 120,
+  "famiglia": "corazzato",
+  "L": 6.95,
+  "La": 3.63,
+  "H": 3.27,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.1 (6,95 m lo scafo, 9,44 col cannone, 3,63 × 3,27 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.05,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.04,
+   "torre_l": 3.1,
+   "torre_la": 2.3,
+   "cannone_l": 4.447,
+   "cannone_r": 0.075
+  }
+ },
+ {
+  "id": 121,
+  "famiglia": "corazzato",
+  "L": 6.947,
+  "La": 3.632,
+  "H": 3.256,
+  "vernice": "deserto",
+  "fonte": "https://afvdatabase.com/usa/m60.html (M60A1: lunghezza senza cannone 694,7 cm, larghezza sui cingoli 363,2 cm, altezza sul periscopio della cupola 325,6 cm, cannone avanti 250 cm; letto)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.05,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.04,
+   "torre_l": 3.1,
+   "torre_la": 2.3,
+   "cannone_l": 4.456,
+   "cannone_r": 0.075
+  }
+ },
+ {
+  "id": 122,
+  "famiglia": "corazzato",
+  "L": 7.09,
+  "La": 3.37,
+  "H": 2.61,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.2 (7,09 m lo scafo, 9,54 col cannone, 3,37 × 2,61 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.75,
+   "pendenza": 0.25,
+   "torretta": "carro",
+   "torre_x": 0.0,
+   "torre_l": 2.6,
+   "torre_la": 2.3,
+   "cannone_l": 4.955,
+   "cannone_r": 0.075
+  }
+ },
+ {
+  "id": 123,
+  "famiglia": "corazzato",
+  "L": 7.72,
+  "La": 3.7,
+  "H": 2.79,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.2 (7,72 m lo scafo, 9,67 col cannone, 3,70 × 2,79 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.95,
+   "pendenza": 0.25,
+   "torretta": "carro",
+   "torre_x": 0.02,
+   "torre_l": 3.5,
+   "torre_la": 2.9,
+   "cannone_l": 4.256,
+   "cannone_r": 0.085
+  }
+ },
+ {
+  "id": 124,
+  "famiglia": "corazzato",
+  "L": 7.52,
+  "La": 3.5,
+  "H": 2.9,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.3 (7,52 m lo scafo, 10,8 col cannone, 3,50 × 2,90 m)",
+  "conf": "M",
+  "rappresenta": "Mk 3P e Mk 5P iraniani",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.3,
+   "torretta": "carro",
+   "torre_x": 0.05,
+   "torre_l": 3.4,
+   "torre_la": 2.4,
+   "cannone_l": 5.304,
+   "cannone_r": 0.09
+  }
+ },
+ {
+  "id": 125,
+  "famiglia": "corazzato",
+  "L": 7.52,
+  "La": 3.5,
+  "H": 2.9,
+  "vernice": "deserto",
+  "stima": "FV4030/1 è un Chieftain Mk 5 migliorato (più carburante, protezione dalle mine): misure del Chieftain di dossier 12 §2.3; il dossier 12 §5 non dà quelle del FV4030/1 e non ho letto una fonte con numeri propri",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.3,
+   "torretta": "carro",
+   "torre_x": 0.05,
+   "torre_l": 3.4,
+   "torre_la": 2.4,
+   "cannone_l": 5.304,
+   "cannone_r": 0.09
+  }
+ },
+ {
+  "id": 126,
+  "famiglia": "corazzato",
+  "L": 8.33,
+  "La": 3.52,
+  "H": 2.5,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.3 (8,33 m lo scafo, 11,56 col cannone, 3,52 × 2,50 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.7,
+   "pendenza": 0.28,
+   "torretta": "carro",
+   "torre_x": 0.04,
+   "torre_l": 3.8,
+   "torre_la": 2.6,
+   "cannone_l": 5.542,
+   "cannone_r": 0.09
+  }
+ },
+ {
+  "id": 127,
+  "famiglia": "corazzato",
+  "L": 6.59,
+  "La": 3.1,
+  "H": 2.28,
+  "vernice": "oliva",
+  "fonte": "dossier 12 §2.3 (6,59 m lo scafo, 9,48 col cannone, 3,10 × 2,28 m); verde unico «vert armée»",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.5,
+   "pendenza": 0.25,
+   "torretta": "carro",
+   "torre_x": 0.02,
+   "torre_l": 2.7,
+   "torre_la": 2.0,
+   "cannone_l": 4.973,
+   "cannone_r": 0.07
+  }
+ },
+ {
+  "id": 128,
+  "famiglia": "corazzato",
+  "L": 6.871,
+  "La": 3.632,
+  "H": 3.061,
+  "vernice": "oliva",
+  "fonte": "https://afvdatabase.com/usa/m48patton.html (M48A5: lunghezza senza cannone 687,1 cm, larghezza sui cingoli 363,2 cm, altezza sul periscopio della cupola 306,1 cm, cannone avanti 244 cm; letto)",
+  "conf": "M",
+  "rappresenta": "M48A2, M48A3 e le versioni T turche",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.9,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.04,
+   "torre_l": 3.0,
+   "torre_la": 2.6,
+   "cannone_l": 4.401,
+   "cannone_r": 0.075
+  }
+ },
+ {
+  "id": 129,
+  "famiglia": "corazzato",
+  "L": 6.358,
+  "La": 3.513,
+  "H": 3.33,
+  "vernice": "oliva",
+  "fonte": "https://afvdatabase.com/usa/m47patton.html (M47: lunghezza senza cannone 635,8 cm, larghezza sui parafanghi 351,3 cm, altezza sulla mitragliatrice contraerea 333 cm, cannone avanti 215 cm; letto)",
+  "conf": "M",
+  "rappresenta": "M47M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.0,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.04,
+   "torre_l": 2.9,
+   "torre_la": 2.5,
+   "cannone_l": 3.915,
+   "cannone_r": 0.075
+  }
+ },
+ {
+  "id": 130,
+  "famiglia": "corazzato",
+  "L": 5.03,
+  "La": 3.0,
+  "H": 2.77,
+  "vernice": "mimetica",
+  "fonte": "https://afvdatabase.com/usa/m24chaffee.html (M24: lunghezza senza cannone 503 cm con le protezioni, larghezza 300 cm, altezza 277 cm; letto). L'NM-116 è un M24 ricostruito con torretta nuova e cannone da 90 mm: misure dello scafo M24; la lunghezza del cannone è una stima",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.75,
+   "pendenza": 0.25,
+   "torretta": "carro",
+   "torre_x": 0.04,
+   "torre_l": 2.3,
+   "torre_la": 1.9,
+   "cannone_l": 2.594,
+   "cannone_r": 0.055
+  }
+ },
+ {
+  "id": 131,
+  "famiglia": "corazzato",
+  "L": 7.557,
+  "La": 3.378,
+  "H": 2.94,
+  "vernice": "mimetica",
+  "fonte": "https://en.wikipedia.org/wiki/Centurion_(tank) (scafo 24 ft 9,5 in = 7,557 m; col cannone 32 ft 3 in = 9,83 m; larghezza 11 ft 1 in con le piastre laterali; altezza 9 ft 7,75 in; letto). Il Mk 5/2 danese ha lo stesso scafo del Mk 5",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.3,
+   "torretta": "carro",
+   "torre_x": 0.05,
+   "torre_l": 3.4,
+   "torre_la": 2.3,
+   "cannone_l": 4.314,
+   "cannone_r": 0.08,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.8,
+      1.609,
+      0.4
+     ],
+     "a": [
+      2.8,
+      1.689,
+      1.1
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.8,
+      -1.689,
+      0.4
+     ],
+     "a": [
+      2.8,
+      -1.609,
+      1.1
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 132,
+  "esistente": "cingolato_m2"
+ },
+ {
+  "id": 133,
+  "esistente": "cingolato_m113"
+ },
+ {
+  "id": 134,
+  "famiglia": "corazzato",
+  "L": 4.86,
+  "La": 2.69,
+  "H": 2.68,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.1 (M577: 4,86 × 2,69 m; alto 2,68 m senza tenda)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.43,
+      -1.045,
+      0.35
+     ],
+     "a": [
+      1.73,
+      1.045,
+      1.85
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.38,
+      -1.2,
+      1.85
+     ],
+     "a": [
+      1.2,
+      1.2,
+      2.68
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 135,
+  "famiglia": "corazzato",
+  "L": 4.93,
+  "La": 2.686,
+  "H": 2.496,
+  "vernice": "mimetica",
+  "fonte": "https://afvdatabase.com/usa/107mmspmm106.html (M106: lunghezza massima 493 cm, altezza sulla mitragliatrice 249,6 cm; letto) e https://afvdatabase.com/usa/m113.html (larghezza sui carenaggi dei cingoli 268,6 cm; letto)",
+  "conf": "M",
+  "rappresenta": "M125 (mortaio da 81 mm) e M548 (trasporto cargo, 5,77 m): stesso scafo M113 con altro allestimento",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.465,
+      -1.043,
+      0.35
+     ],
+     "a": [
+      1.765,
+      1.043,
+      1.85
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -0.7,
+      0,
+      1.85
+     ],
+     "a": [
+      -0.7,
+      0,
+      2.2
+     ],
+     "r0": 0.7,
+     "r1": 0.7,
+     "n": 8,
+     "m": "mimetica"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.8,
+      0.5,
+      2.2
+     ],
+     "a": [
+      0.8,
+      0.5,
+      2.496
+     ],
+     "r0": 0.12,
+     "r1": 0.1,
+     "n": 6,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 136,
+  "famiglia": "corazzato",
+  "L": 4.83,
+  "La": 2.69,
+  "H": 3.35,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.1 (M901: 4,83 × 2,69 × 3,35 m con il lanciatore alzato [B]); controllo: https://afvdatabase.com/usa/itvm901.html dà 4,86 × 2,69 × 3,41 m a testa alzata (letto)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.415,
+      -1.045,
+      0.35
+     ],
+     "a": [
+      1.715,
+      1.045,
+      1.85
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.3,
+      -0.5,
+      1.85
+     ],
+     "a": [
+      0.9,
+      0.5,
+      2.4
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.1,
+      -0.9,
+      2.4
+     ],
+     "a": [
+      0.7,
+      0.9,
+      3.35
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 137,
+  "famiglia": "corazzato",
+  "L": 5.77,
+  "La": 2.69,
+  "H": 3.05,
+  "vernice": "mimetica",
+  "stima": "lanciatore M752 sul telaio M548: L 5,77 e La 2,69 dalla pagina https://afvdatabase.com/usa/m548.html (letta); l'altezza col missile in marcia è una stima: il dossier 12 §3.2 e §9 dicono «non trovate» e non ho letto una fonte con le misure del M752",
+  "conf": "B",
+  "rappresenta": "M752 Lance (lanciatore); il missile è lungo 6,4 m (dossier 12 §3.2)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.885,
+      -1.045,
+      0.35
+     ],
+     "a": [
+      2.185,
+      1.045,
+      1.85
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.3,
+      -1.1,
+      1.6
+     ],
+     "a": [
+      2.8,
+      1.1,
+      2.6
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.2,
+      -0.5,
+      1.85
+     ],
+     "a": [
+      0.9,
+      0.5,
+      2.3
+     ],
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.0,
+      0,
+      2.75
+     ],
+     "a": [
+      3.4,
+      0,
+      2.75
+     ],
+     "r0": 0.28,
+     "r1": 0.2,
+     "n": 8,
+     "m": "missile"
+    }
+   ]
+  }
+ },
+ {
+  "id": 138,
+  "famiglia": "corazzato",
+  "L": 5.77,
+  "La": 2.69,
+  "H": 2.6,
+  "vernice": "mimetica",
+  "stima": "caricatore M688 sul telaio M548 (L 5,77 e La 2,69 da https://afvdatabase.com/usa/m548.html, letta); altezza con i due missili stimata: il dossier 12 §3.2 non dà misure",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.885,
+      -1.045,
+      0.35
+     ],
+     "a": [
+      2.185,
+      1.045,
+      1.85
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.3,
+      -1.1,
+      1.6
+     ],
+     "a": [
+      2.8,
+      1.1,
+      2.6
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.0,
+      0.5,
+      2.3
+     ],
+     "a": [
+      3.4,
+      0.5,
+      2.3
+     ],
+     "r0": 0.28,
+     "r1": 0.2,
+     "n": 8,
+     "m": "missile"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.0,
+      -0.5,
+      2.3
+     ],
+     "a": [
+      3.4,
+      -0.5,
+      2.3
+     ],
+     "r0": 0.28,
+     "r1": 0.2,
+     "n": 8,
+     "m": "missile"
+    }
+   ]
+  }
+ },
+ {
+  "id": 139,
+  "famiglia": "corazzato",
+  "L": 5.77,
+  "La": 2.69,
+  "H": 3.0,
+  "vernice": "mimetica",
+  "stima": "TACJAM su M1015, derivato dell'M548 (dossier 12 §4.2): L 5,77 e La 2,69 da https://afvdatabase.com/usa/m548.html (letta); altezza col cassone dell'apparato stimata, nessuna misura trovata",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.885,
+      -1.045,
+      0.35
+     ],
+     "a": [
+      2.185,
+      1.045,
+      1.85
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      1.3,
+      -1.1,
+      1.6
+     ],
+     "a": [
+      2.8,
+      1.1,
+      2.6
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.85,
+      -1.2,
+      1.85
+     ],
+     "a": [
+      0.9,
+      1.2,
+      3.0
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -2.0,
+      1.0,
+      2.8
+     ],
+     "a": [
+      -2.0,
+      1.0,
+      3.0
+     ],
+     "r0": 0.05,
+     "r1": 0.05,
+     "n": 5,
+     "m": "antenna"
+    }
+   ]
+  }
+ },
+ {
+  "id": 140,
+  "famiglia": "corazzato",
+  "L": 4.86,
+  "La": 2.69,
+  "H": 2.6,
+  "vernice": "mimetica",
+  "stima": "M113 con cannone da 20 mm (dossier 12 §2.4): scafo come l'M113A2 di dossier 12 §2.1 (4,86 × 2,69 m); altezza con la torretta stimata, nessuna misura trovata",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.1,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.1,
+   "torre_la": 1.0,
+   "cannone_l": 0.9,
+   "cannone_r": 0.03,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.43,
+      -1.045,
+      0.35
+     ],
+     "a": [
+      1.73,
+      1.045,
+      1.85
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 141,
+  "famiglia": "corazzato",
+  "L": 5.613,
+  "La": 3.264,
+  "H": 2.769,
+  "vernice": "oliva",
+  "fonte": "https://afvdatabase.com/usa/apcm59.html (M59: lunghezza 561,3 cm, larghezza sui carenaggi 326,4 cm, altezza sulla cupola 276,9 cm; letto)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.3,
+   "pendenza": 0.12,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.807,
+      -1.332,
+      0.35
+     ],
+     "a": [
+      2.107,
+      1.332,
+      2.3
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      0.3,
+      0.8,
+      2.3
+     ],
+     "a": [
+      0.3,
+      0.8,
+      2.769
+     ],
+     "r0": 0.4,
+     "r1": 0.35,
+     "n": 8,
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 142,
+  "famiglia": "corazzato",
+  "L": 6.9,
+  "La": 1.87,
+  "H": 2.4,
+  "vernice": "mimetica",
+  "fonte": "https://en.wikipedia.org/wiki/Bandvagn_206 (6,9 × 1,87 × 2,4 m, due unità articolate; letto)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.7,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      0.7,
+      -0.85,
+      0.45
+     ],
+     "a": [
+      3.45,
+      0.85,
+      2.1
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.45,
+      -0.85,
+      0.45
+     ],
+     "a": [
+      -0.5,
+      0.85,
+      2.4
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.5,
+      -0.4,
+      0.6
+     ],
+     "a": [
+      0.7,
+      0.4,
+      1.5
+     ],
+     "m": "gomma"
+    }
+   ]
+  }
+ },
+ {
+  "id": 143,
+  "famiglia": "corazzato",
+  "L": 6.79,
+  "La": 3.24,
+  "H": 2.98,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.2 (Marder 1: 6,79 × 3,24 × 2,98 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.95,
+   "pendenza": 0.25,
+   "torretta": "piccola",
+   "torre_x": 0.05,
+   "torre_l": 1.8,
+   "torre_la": 1.5,
+   "cannone_l": 1.3,
+   "cannone_r": 0.025
+  }
+ },
+ {
+  "id": 144,
+  "famiglia": "corazzato",
+  "L": 6.61,
+  "La": 3.12,
+  "H": 2.55,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.2 (Jaguar 1: 6,61 × 3,12 × 2,55 m [B], scafo del Marder, senza torre)",
+  "conf": "B",
+  "rappresenta": "Jaguar 2 (TOW)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.95,
+   "pendenza": 0.25,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -0.6,
+      -0.45,
+      1.95
+     ],
+     "a": [
+      0.6,
+      0.45,
+      2.55
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      0.6,
+      -0.25,
+      2.1
+     ],
+     "a": [
+      1.9,
+      0.25,
+      2.3
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 145,
+  "famiglia": "corazzato",
+  "L": 6.34,
+  "La": 3.03,
+  "H": 2.79,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.3 (Warrior FV510: 6,34 × 3,03 × 2,79 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.0,
+   "pendenza": 0.25,
+   "torretta": "piccola",
+   "torre_x": 0.02,
+   "torre_l": 1.9,
+   "torre_la": 1.9,
+   "cannone_l": 1.8,
+   "cannone_r": 0.04
+  }
+ },
+ {
+  "id": 146,
+  "famiglia": "corazzato",
+  "L": 5.25,
+  "La": 2.8,
+  "H": 2.29,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.3 (FV432: 5,25 × 2,80 × 2,29 m)",
+  "conf": "M",
+  "rappresenta": "FV436 (posto comando)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.0,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.625,
+      -1.1,
+      0.35
+     ],
+     "a": [
+      1.925,
+      1.1,
+      2.0
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -0.6,
+      -0.7,
+      2.0
+     ],
+     "a": [
+      0.2,
+      0.7,
+      2.29
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 147,
+  "famiglia": "corazzato",
+  "L": 4.8,
+  "La": 2.24,
+  "H": 2.1,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.3 (Scorpion: 4,8 × 2,24 × 2,1 m)",
+  "conf": "M",
+  "rappresenta": "Scimitar (cannone da 30 mm)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.35,
+   "pendenza": 0.25,
+   "torretta": "carro",
+   "torre_x": 0.05,
+   "torre_l": 1.8,
+   "torre_la": 1.6,
+   "cannone_l": 1.94,
+   "cannone_r": 0.045
+  }
+ },
+ {
+  "id": 148,
+  "famiglia": "corazzato",
+  "L": 7.74,
+  "La": 2.98,
+  "H": 2.84,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.2 (Luchs: 7,74 × 2,98 × 2,84 m, 8×8)",
+  "conf": "M",
+  "forma": {
+   "treno": "ruote",
+   "scafo_h": 2.0,
+   "pendenza": 0.2,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.4,
+   "torre_la": 1.2,
+   "cannone_l": 0.9,
+   "cannone_r": 0.025,
+   "assi": 4,
+   "ruota_r": 0.55
+  }
+ },
+ {
+  "id": 149,
+  "famiglia": "corazzato",
+  "L": 6.83,
+  "La": 2.98,
+  "H": 2.3,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §2.2 (Fuchs: 6,83 × 2,98 × 2,30 m, 6×6)",
+  "conf": "M",
+  "forma": {
+   "treno": "ruote",
+   "scafo_h": 2.0,
+   "pendenza": 0.3,
+   "torretta": "nessuna",
+   "assi": 3,
+   "ruota_r": 0.55,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.415,
+      -1.19,
+      0.385
+     ],
+     "a": [
+      2.715,
+      1.19,
+      2.0
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -1.0,
+      -0.5,
+      2.0
+     ],
+     "a": [
+      -0.2,
+      0.5,
+      2.3
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 150,
+  "famiglia": "corazzato",
+  "L": 6.11,
+  "La": 3.15,
+  "H": 3.28,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §3.1 (M109: 6,11 m lo scafo, 9,1 col cannone, 3,15 × 3,28 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.9,
+   "pendenza": 0.15,
+   "torretta": "carro",
+   "torre_x": -0.08,
+   "torre_l": 3.4,
+   "torre_la": 2.8,
+   "cannone_l": 5.174,
+   "cannone_r": 0.12
+  }
+ },
+ {
+  "id": 151,
+  "famiglia": "corazzato",
+  "L": 6.668,
+  "La": 3.15,
+  "H": 3.239,
+  "vernice": "mimetica",
+  "fonte": "https://afvdatabase.com/usa/m992faasv.html (M992: lunghezza 666,8 cm, larghezza 315 cm, altezza sul supporto della mitragliatrice 323,9 cm; letto)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.9,
+   "pendenza": 0.15,
+   "torretta": "casamatta",
+   "casamatta_da": 0.15
+  }
+ },
+ {
+  "id": 152,
+  "famiglia": "corazzato",
+  "L": 6.459,
+  "La": 3.15,
+  "H": 3.14,
+  "vernice": "mimetica",
+  "fonte": "https://afvdatabase.com/usa/8insphm110.html (M110A2: lunghezza senza obice 645,9 cm, sbalzo dell'obice 427,2 cm, larghezza 315 cm; letto); altezza 3,14 m da dossier 12 §3.1",
+  "conf": "M",
+  "rappresenta": "M107 (iraniano, 175 mm)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.9,
+   "pendenza": 0.15,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -0.9,
+      -0.9,
+      1.9
+     ],
+     "a": [
+      2.2,
+      0.9,
+      2.74
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -0.9,
+      0,
+      2.94
+     ],
+     "a": [
+      7.5,
+      0,
+      2.94
+     ],
+     "r0": 0.2,
+     "r1": 0.17,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.23,
+      -1.0,
+      0.1
+     ],
+     "a": [
+      -2.93,
+      1.0,
+      1.0
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 153,
+  "famiglia": "corazzato",
+  "L": 6.85,
+  "La": 2.97,
+  "H": 2.62,
+  "vernice": "mimetica",
+  "fonte": "dossier 12 §3.1 (MLRS M270: 6,85 × 2,97 × 2,62 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.55,
+   "pendenza": 0.15,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      1.1,
+      -1.25,
+      1.4
+     ],
+     "a": [
+      3.35,
+      1.25,
+      2.5
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.35,
+      -1.3,
+      1.55
+     ],
+     "a": [
+      0.8,
+      -0.05,
+      2.62
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -3.35,
+      0.05,
+      1.55
+     ],
+     "a": [
+      0.8,
+      1.3,
+      2.62
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 154,
+  "famiglia": "corazzato",
+  "L": 6.947,
+  "La": 3.632,
+  "H": 3.901,
+  "vernice": "mimetica",
+  "fonte": "https://afvdatabase.com/usa/m60avlb.html (M60A1 AVLB: con il ponte 11,30 m × 4,02 m × 3,90 m; letto) e https://afvdatabase.com/usa/m60.html (scafo M60A1: 694,7 × 363,2 cm; letto); L e La sono dello scafo, il ponte in marcia sporge",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.1,
+   "pendenza": 0.2,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -1.6,
+      -1.0,
+      2.1
+     ],
+     "a": [
+      1.6,
+      1.0,
+      2.5
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.0,
+      -2.0,
+      2.5
+     ],
+     "a": [
+      6.3,
+      2.0,
+      3.901
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 155,
+  "famiglia": "corazzato",
+  "L": 7.09,
+  "La": 3.37,
+  "H": 3.55,
+  "vernice": "mimetica",
+  "fonte": "https://de.wikipedia.org/wiki/Biber_(Br%C3%BCckenlegepanzer) (con il ponte 11,82 m × 4 m × 3,55 m; letto) e dossier 12 §2.2 (scafo del Leopard 1, 7,09 × 3,37 m); L e La sono dello scafo, il ponte in marcia sporge",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.75,
+   "pendenza": 0.25,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -1.6,
+      -0.9,
+      1.75
+     ],
+     "a": [
+      1.6,
+      0.9,
+      2.2
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.91,
+      -2.0,
+      2.2
+     ],
+     "a": [
+      5.91,
+      2.0,
+      3.55
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 156,
+  "famiglia": "corazzato",
+  "L": 6.947,
+  "La": 3.632,
+  "H": 3.257,
+  "vernice": "mimetica",
+  "fonte": "https://afvdatabase.com/usa/cevm728.html (M728: altezza 325,7 cm, larghezza sulla lama 370,8 cm, lunghezza con braccio e lama 891 cm; letto) e https://afvdatabase.com/usa/m60.html (scafo M60A1: 694,7 × 363,2 cm; letto)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.0,
+   "pendenza": 0.2,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 2.6,
+   "torre_la": 2.9,
+   "cannone_l": 1.9,
+   "cannone_r": 0.12,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      3.47,
+      -1.85,
+      0.4
+     ],
+     "a": [
+      3.82,
+      1.85,
+      1.3
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 157,
+  "famiglia": "corazzato",
+  "L": 7.52,
+  "La": 3.5,
+  "H": 3.4,
+  "vernice": "mimetica",
+  "stima": "scafo del Chieftain (7,52 × 3,50 m, dossier 12 §2.3) con il gettaponte e il ponte da 24 m ripiegato (dossier 12 §4.4); altezza col ponte e lunghezza del ponte stimate: non ho letto una fonte con le misure del Chieftain AVLB",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.85,
+   "pendenza": 0.3,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -1.6,
+      -1.0,
+      1.85
+     ],
+     "a": [
+      1.6,
+      1.0,
+      2.3
+     ],
+     "m": "mimetica"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.5,
+      -1.9,
+      2.3
+     ],
+     "a": [
+      6.5,
+      1.9,
+      3.4
+     ],
+     "m": "mimetica"
+    }
+   ]
+  }
+ },
+ {
+  "id": 158,
+  "famiglia": "corazzato",
+  "L": 8.268,
+  "La": 3.429,
+  "H": 3.12,
+  "vernice": "mimetica",
+  "fonte": "https://afvdatabase.com/usa/m88.html (M88A1: lunghezza 826,8 cm con braccio e vanga in marcia, larghezza sui cingoli 342,9 cm, altezza 312 cm; letto)",
+  "conf": "M",
+  "rappresenta": "Bergepanzer 2 (7,68 × 3,25 × 2,69 m, https://en.wikipedia.org/wiki/Bergepanzer_2, letto)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.0,
+   "pendenza": 0.15,
+   "torretta": "casamatta",
+   "casamatta_da": 0.3,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -1.0,
+      0,
+      2.9
+     ],
+     "a": [
+      4.4,
+      0,
+      2.9
+     ],
+     "r0": 0.25,
+     "r1": 0.2,
+     "n": 6,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -4.4,
+      -1.7,
+      0.2
+     ],
+     "a": [
+      -3.9,
+      1.7,
+      1.2
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 159,
+  "famiglia": "corazzato",
+  "L": 6.04,
+  "La": 3.27,
+  "H": 2.59,
+  "vernice": "deserto",
+  "fonte": "https://en.wikipedia.org/wiki/Type_59_tank (scafo 6,04 m, larghezza 3,27 m, altezza 2,59 m; letta); lunghezza col cannone presa dal T-55 (dossier 13 §6.1), di cui il Type 59 è la copia cinese",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.5,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.08,
+   "torre_l": 2.8,
+   "torre_la": 2.3,
+   "cannone_l": 4.217,
+   "cannone_r": 0.065
+  }
+ },
+ {
+  "id": 160,
+  "famiglia": "corazzato",
+  "L": 6.2,
+  "La": 3.27,
+  "H": 2.35,
+  "vernice": "deserto",
+  "fonte": "dossier 12 §5; dossier 13 §6.1 (T-55A: 6,20 m lo scafo, 9,00 col cannone, 3,27 × 2,35 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.5,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.08,
+   "torre_l": 2.8,
+   "torre_la": 2.3,
+   "cannone_l": 4.284,
+   "cannone_r": 0.065
+  }
+ },
+ {
+  "id": 161,
+  "famiglia": "corazzato",
+  "L": 6.63,
+  "La": 3.3,
+  "H": 2.4,
+  "vernice": "deserto",
+  "fonte": "dossier 12 §5; dossier 13 §6.1 (T-62: 6,63 m lo scafo, 9,34 col cannone, 3,30 × 2,40 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.5,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.08,
+   "torre_l": 3.0,
+   "torre_la": 2.4,
+   "cannone_l": 4.295,
+   "cannone_r": 0.07
+  }
+ },
+ {
+  "id": 162,
+  "famiglia": "corazzato",
+  "L": 7.08,
+  "La": 3.14,
+  "H": 2.03,
+  "vernice": "deserto",
+  "fonte": "https://en.wikipedia.org/wiki/BTR-50 (7,08 × 3,14 × 2,03 m; letta)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.05,
+   "pendenza": 0.25,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.54,
+      -1.27,
+      0.35
+     ],
+     "a": [
+      2.84,
+      1.27,
+      2.05
+     ],
+     "m": "deserto"
+    }
+   ]
+  }
+ },
+ {
+  "id": 163,
+  "famiglia": "corazzato",
+  "L": 7.56,
+  "La": 2.83,
+  "H": 2.31,
+  "vernice": "deserto",
+  "fonte": "dossier 12 §5; dossier 13 §6.2 (BTR-60: 7,56 × 2,83 × 2,31 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "ruote",
+   "scafo_h": 1.85,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.2,
+   "torre_la": 1.1,
+   "cannone_l": 1.0,
+   "cannone_r": 0.03,
+   "assi": 4,
+   "ruota_r": 0.55,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.78,
+      -1.115,
+      0.4
+     ],
+     "a": [
+      3.08,
+      1.115,
+      1.85
+     ],
+     "m": "deserto"
+    }
+   ]
+  }
+ },
+ {
+  "id": 164,
+  "famiglia": "corazzato",
+  "L": 6.74,
+  "La": 2.94,
+  "H": 2.15,
+  "vernice": "deserto",
+  "fonte": "dossier 12 §5; dossier 13 §6.2 (BMP-1: 6,74 × 2,94 × 2,15 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.4,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.5,
+   "torre_la": 1.3,
+   "cannone_l": 1.4,
+   "cannone_r": 0.03,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.37,
+      -1.17,
+      0.35
+     ],
+     "a": [
+      2.67,
+      1.17,
+      1.4
+     ],
+     "m": "deserto"
+    }
+   ]
+  }
+ },
+ {
+  "id": 351,
+  "famiglia": "corazzato",
+  "L": 7.01,
+  "La": 3.58,
+  "H": 2.2,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.1 (T-80B: 7,01 m lo scafo, 9,65 col cannone, 3,58 × 2,20 m)",
+  "conf": "M",
+  "rappresenta": "T-80BV (corazza reattiva Kontakt)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.42,
+   "pendenza": 0.25,
+   "torretta": "carro",
+   "torre_x": 0.05,
+   "torre_l": 3.0,
+   "torre_la": 2.2,
+   "cannone_l": 4.595,
+   "cannone_r": 0.08,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.8,
+      1.72,
+      0.45
+     ],
+     "a": [
+      2.6,
+      1.79,
+      1.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.8,
+      -1.79,
+      0.45
+     ],
+     "a": [
+      2.6,
+      -1.72,
+      1.0
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 352,
+  "famiglia": "corazzato",
+  "L": 6.54,
+  "La": 3.42,
+  "H": 2.17,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.1 (T-64A: 6,54 m lo scafo, 9,23 col cannone, 3,42 × 2,17 m)",
+  "conf": "M",
+  "rappresenta": "T-64B e T-64BV",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.42,
+   "pendenza": 0.25,
+   "torretta": "carro",
+   "torre_x": 0.05,
+   "torre_l": 3.0,
+   "torre_la": 2.2,
+   "cannone_l": 4.433,
+   "cannone_r": 0.08,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.6,
+      1.64,
+      0.45
+     ],
+     "a": [
+      2.4,
+      1.71,
+      1.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.6,
+      -1.71,
+      0.45
+     ],
+     "a": [
+      2.4,
+      -1.64,
+      1.0
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 353,
+  "esistente": "carro_t72"
+ },
+ {
+  "id": 354,
+  "famiglia": "corazzato",
+  "L": 6.63,
+  "La": 3.3,
+  "H": 2.4,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.1 (T-62: 6,63 m lo scafo, 9,34 col cannone, 3,30 × 2,40 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.5,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.08,
+   "torre_l": 3.0,
+   "torre_la": 2.4,
+   "cannone_l": 4.295,
+   "cannone_r": 0.07
+  }
+ },
+ {
+  "id": 355,
+  "famiglia": "corazzato",
+  "L": 6.2,
+  "La": 3.27,
+  "H": 2.35,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.1 (T-55A: 6,20 m lo scafo, 9,00 col cannone, 3,27 × 2,35 m)",
+  "conf": "M",
+  "rappresenta": "T-55AM",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.5,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": 0.08,
+   "torre_l": 2.8,
+   "torre_la": 2.3,
+   "cannone_l": 4.284,
+   "cannone_r": 0.065
+  }
+ },
+ {
+  "id": 356,
+  "famiglia": "corazzato",
+  "L": 6.74,
+  "La": 2.94,
+  "H": 2.15,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.2 (BMP-1: 6,74 × 2,94 × 2,15 m)",
+  "conf": "M",
+  "rappresenta": "BMP-1P",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.4,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.5,
+   "torre_la": 1.3,
+   "cannone_l": 1.4,
+   "cannone_r": 0.03,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.37,
+      -1.17,
+      0.35
+     ],
+     "a": [
+      2.67,
+      1.17,
+      1.4
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 357,
+  "esistente": "cingolato_bmp"
+ },
+ {
+  "id": 358,
+  "famiglia": "corazzato",
+  "L": 6.74,
+  "La": 2.94,
+  "H": 2.15,
+  "vernice": "oliva",
+  "stima": "posto comando su scafo BMP-1 (dossier 13 §6.5): misure del BMP-1 di dossier 13 §6.2 (6,74 × 2,94 × 2,15 m); non ho letto una fonte con le misure proprie del BMP-1KSh",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.4,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.5,
+   "torre_la": 1.3,
+   "cannone_l": 1.4,
+   "cannone_r": 0.03,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.37,
+      -1.17,
+      0.35
+     ],
+     "a": [
+      2.67,
+      1.17,
+      1.4
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 359,
+  "famiglia": "corazzato",
+  "L": 7.56,
+  "La": 2.83,
+  "H": 2.31,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.2, §6.5 (BTR-60PB: 7,56 × 2,83 × 2,31 m)",
+  "conf": "M",
+  "rappresenta": "R-145BM (BTR-60PU), posto comando",
+  "forma": {
+   "treno": "ruote",
+   "scafo_h": 1.85,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.2,
+   "torre_la": 1.1,
+   "cannone_l": 1.0,
+   "cannone_r": 0.03,
+   "assi": 4,
+   "ruota_r": 0.55,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.78,
+      -1.115,
+      0.4
+     ],
+     "a": [
+      3.08,
+      1.115,
+      1.85
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 360,
+  "famiglia": "corazzato",
+  "L": 7.54,
+  "La": 2.8,
+  "H": 2.32,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.2 (BTR-70: 7,54 × 2,80 × 2,32 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "ruote",
+   "scafo_h": 1.85,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.2,
+   "torre_la": 1.1,
+   "cannone_l": 1.0,
+   "cannone_r": 0.03,
+   "assi": 4,
+   "ruota_r": 0.55,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.77,
+      -1.1,
+      0.4
+     ],
+     "a": [
+      3.07,
+      1.1,
+      1.85
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 361,
+  "famiglia": "corazzato",
+  "L": 7.65,
+  "La": 2.9,
+  "H": 2.41,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.2 (BTR-80: 7,65 × 2,90 × 2,41 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "ruote",
+   "scafo_h": 1.9,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.2,
+   "torre_la": 1.1,
+   "cannone_l": 1.0,
+   "cannone_r": 0.03,
+   "assi": 4,
+   "ruota_r": 0.55,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.825,
+      -1.15,
+      0.4
+     ],
+     "a": [
+      3.125,
+      1.15,
+      1.9
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 362,
+  "famiglia": "corazzato",
+  "L": 5.75,
+  "La": 2.37,
+  "H": 2.31,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.2 (BRDM-2: 5,75 × 2,37 × 2,31 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "ruote",
+   "scafo_h": 1.75,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.0,
+   "torre_la": 1.0,
+   "cannone_l": 0.9,
+   "cannone_r": 0.03,
+   "assi": 2,
+   "ruota_r": 0.42,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.875,
+      -0.885,
+      0.3
+     ],
+     "a": [
+      2.175,
+      0.885,
+      1.75
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 363,
+  "famiglia": "corazzato",
+  "L": 6.45,
+  "La": 2.86,
+  "H": 1.87,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.2, §6.5 (MT-LB: 6,45 × 2,86 × 1,87 m)",
+  "conf": "M",
+  "rappresenta": "MT-LBu (posto comando)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.55,
+   "pendenza": 0.15,
+   "torretta": "piccola",
+   "torre_x": 0.1,
+   "torre_l": 0.8,
+   "torre_la": 0.8,
+   "cannone_l": 0.5,
+   "cannone_r": 0.02,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -3.225,
+      -1.13,
+      0.35
+     ],
+     "a": [
+      2.525,
+      1.13,
+      1.55
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 364,
+  "famiglia": "corazzato",
+  "L": 5.4,
+  "La": 2.63,
+  "H": 1.97,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.2 (BMD-1: 5,40 × 2,63 × 1,97 m)",
+  "conf": "M",
+  "rappresenta": "BMD-2 (cannone da 30 mm)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.3,
+   "pendenza": 0.3,
+   "torretta": "piccola",
+   "torre_x": 0.0,
+   "torre_l": 1.4,
+   "torre_la": 1.2,
+   "cannone_l": 1.1,
+   "cannone_r": 0.03,
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -2.7,
+      -1.015,
+      0.3
+     ],
+     "a": [
+      2.0,
+      1.015,
+      1.3
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 365,
+  "famiglia": "corazzato",
+  "L": 7.26,
+  "La": 2.85,
+  "H": 2.73,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.3 (2S1: 7,26 × 2,85 × 2,73 m); lunghezza dello scafo confermata da https://ru.wikipedia.org/wiki/2С1_«Гвоздика» (corpo 7260 mm, con la bocca da fuoco avanti 7260 mm; letta)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.65,
+   "pendenza": 0.15,
+   "torretta": "carro",
+   "torre_x": -0.08,
+   "torre_l": 3.0,
+   "torre_la": 2.5,
+   "cannone_l": 3.011,
+   "cannone_r": 0.08
+  }
+ },
+ {
+  "id": 366,
+  "famiglia": "corazzato",
+  "L": 7.765,
+  "La": 3.25,
+  "H": 3.05,
+  "vernice": "oliva",
+  "fonte": "https://en.wikipedia.org/wiki/2S3_Akatsiya (scafo 7,765 m, totale 8,4 m, larghezza 3,25 m, altezza 3,05 m con la mitragliatrice; letta); il dossier 13 §6.3 dà 8,40 m, che è la lunghezza col cannone",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.9,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": -0.12,
+   "torre_l": 3.4,
+   "torre_la": 2.8,
+   "cannone_l": 4.089,
+   "cannone_r": 0.1
+  }
+ },
+ {
+  "id": 367,
+  "famiglia": "corazzato",
+  "L": 8.33,
+  "La": 3.25,
+  "H": 2.76,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.3 (2S5: 8,33 × 3,25 × 2,76 m); lunghezza dello scafo e 8,95 m col cannone da https://ru.wikipedia.org/wiki/2С5_«Гиацинт-С» (letta)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.7,
+   "pendenza": 0.2,
+   "torretta": "carro",
+   "torre_x": -0.12,
+   "torre_l": 3.4,
+   "torre_la": 2.8,
+   "cannone_l": 4.425,
+   "cannone_r": 0.1
+  }
+ },
+ {
+  "id": 368,
+  "famiglia": "corazzato",
+  "L": 10.5,
+  "La": 3.38,
+  "H": 3.0,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §6.3 (2S7: 10,50 m lo scafo, 13,1 col cannone, 3,38 × 3,00 m)",
+  "conf": "M",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.9,
+   "pendenza": 0.15,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      2.4,
+      -1.4,
+      1.9
+     ],
+     "a": [
+      5.1,
+      1.4,
+      3.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -2.6,
+      -1.2,
+      1.9
+     ],
+     "a": [
+      1.6,
+      1.2,
+      2.5
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -2.0,
+      0,
+      2.7
+     ],
+     "a": [
+      7.85,
+      0,
+      2.7
+     ],
+     "r0": 0.2,
+     "r1": 0.17,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -5.25,
+      -1.2,
+      0.1
+     ],
+     "a": [
+      -4.95,
+      1.2,
+      1.0
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 369,
+  "famiglia": "corazzato",
+  "L": 6.2,
+  "La": 3.27,
+  "H": 3.0,
+  "vernice": "oliva",
+  "stima": "gettaponte su scafo T-55: scafo 6,20 × 3,27 m da dossier 13 §6.1; ponte lungo 11,6 m in marcia secondo https://en.wikipedia.org/wiki/T-54/T-55_operators_and_variants (letta); altezza col ponte stimata, nessuna misura trovata",
+  "conf": "B",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.5,
+   "pendenza": 0.2,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -1.5,
+      -1.0,
+      1.5
+     ],
+     "a": [
+      1.5,
+      1.0,
+      2.0
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      -6.0,
+      -1.7,
+      2.0
+     ],
+     "a": [
+      5.6,
+      1.7,
+      3.0
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 370,
+  "famiglia": "corazzato",
+  "L": 12.0,
+  "La": 3.24,
+  "H": 3.2,
+  "vernice": "oliva",
+  "fonte": "https://www.armedconflicts.com/-t13544 (GSP, mezzo-traghetto in marcia: lunghezza 12 000 mm, larghezza 3240 mm, altezza 3200 mm; letta)",
+  "conf": "M",
+  "rappresenta": "PTS-M (11,5 × 3,3 × 2,65 m, https://en.wikipedia.org/wiki/PTS_(vehicle), letta)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 2.0,
+   "pendenza": 0.1,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -6.0,
+      -1.62,
+      0.45
+     ],
+     "a": [
+      6.0,
+      1.62,
+      2.4
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.4,
+      -1.4,
+      2.4
+     ],
+     "a": [
+      5.9,
+      1.4,
+      3.2
+     ],
+     "m": "oliva"
+    }
+   ]
+  }
+ },
+ {
+  "id": 371,
+  "famiglia": "corazzato",
+  "L": 6.2,
+  "La": 3.27,
+  "H": 2.7,
+  "vernice": "oliva",
+  "stima": "apripista BAT-M: stessa classe di massa del T-55, quindi scafo 6,20 × 3,27 m da dossier 13 §6.1; lama larga 4,5 m secondo https://www.armedconflicts.com/-t19944 (letta); altezza stimata, la pagina non dà lunghezza né altezza",
+  "conf": "B",
+  "rappresenta": "IMR (genio, su scafo T-55, gru al posto della torretta)",
+  "forma": {
+   "treno": "cingoli",
+   "scafo_h": 1.7,
+   "pendenza": 0.2,
+   "torretta": "nessuna",
+   "extra": [
+    {
+     "p": "scatola",
+     "da": [
+      -0.6,
+      -1.0,
+      1.7
+     ],
+     "a": [
+      2.4,
+      1.0,
+      2.7
+     ],
+     "m": "oliva"
+    },
+    {
+     "p": "scatola",
+     "da": [
+      3.1,
+      -2.25,
+      0.1
+     ],
+     "a": [
+      3.4,
+      2.25,
+      1.2
+     ],
+     "m": "metallo"
+    }
+   ]
+  }
+ }
+]

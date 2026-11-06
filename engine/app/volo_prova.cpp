@@ -2413,42 +2413,7 @@ void VoloProva::disegna_margine_carta(Tela& t, const Rettangolo& m, const Posa& 
     b7_.disegna(t, x, m.y + 98, "ZONA " + numero((terreno_.est() - terreno_.ovest()) / 1000.0, 0) + " × " + numero((terreno_.nord() - terreno_.sud()) / 1000.0, 0) + " KM", inchiostro);
     b7_.disegna(t, x, m.y + 109, "AL LIMITE " + numero(std::max(d, 0.0) / 1000.0, 1) + " KM", limite_vicino_ ? timbro : inchiostro);
     if (limite_vicino_) b7_.disegna(t, x, m.y + 120, "PER RIENTRARE, PRUA " + numero(prua_c, 0), timbro);
-    // la legenda
-    int y = m.y + 138;
-    t.cornice(x, y, 7, 7, timbro);
-    b7_.disegna(t, x + 12, y, "PUNTO DI ROTTA, IN ROSSO", inchiostro);
-    y += 11;
-    t.rettangolo_pieno(x + 1, y + 1, 5, 5, inchiostro);
-    b7_.disegna(t, x + 12, y, "RADAR; ROSSO SE TI TRACCIA", inchiostro);
-    y += 11;
-    for (int k = 0; k < 8; k += 3) t.linea(x + k, y + 3, x + k + 1, y + 3, timbro);
-    b7_.disegna(t, x + 12, y, "PORTATA A PD 0,5, ORA,", inchiostro);
-    b7_.disegna(t, x + 12, y + 9, "SENZA IL TERRENO", inchiostro);
-    y += 20;
-    t.linea(x + 1, y + 1, x + 5, y + 5, timbro);
-    t.linea(x + 1, y + 5, x + 5, y + 1, timbro);
-    b7_.disegna(t, x + 12, y, "DOVE TI HA SCOPERTO", inchiostro);
-    y += 11;
-    for (int k = 0; k < 8; k += 3) t.linea(x + k, y + 3, x + k + 1, y + 3, inchiostro);
-    b7_.disegna(t, x + 12, y, "PERCORSO DEL SAU, ROMBO SUL PUNTO", inchiostro);
-    y += 11;
-    t.cornice(x + 2, y + 2, 3, 3, inchiostro);
-    b7_.disegna(t, x + 12, y, "CITTÀ, COI NOMI SECONDO LA SCALA", inchiostro);
-    y += 11;
-    // gli stessi segni della carta di lavoro (capitolo 12, §12.2)
-    const auto voce = [&](Luogo::Tipo tipo, const char* segno, const char* testo) {
-        y += 2;
-        Luogo l;
-        l.tipo = tipo, l.segno = segno;
-        disegna_simbolo(t, l, x + 4, y + 6, inchiostro);
-        b7_.disegna(t, x + 14, y, testo, inchiostro);
-        y += 12;
-    };
-    voce(Luogo::Tipo::aeroporto, "aeroporto", "AEROPORTO, IN ROSSO SE DEL PATTO");
-    voce(Luogo::Tipo::centrale, "centrale", "CENTRALE; IL CERCHIO: ATOMICA");
-    voce(Luogo::Tipo::base, "div", "COMANDO O REPARTO");
-    voce(Luogo::Tipo::radar, "radar", "RADAR; IL PALO: POSTO D'ASCOLTO");
-    voce(Luogo::Tipo::sam, "sam", "SAM, NOTO: NON TUTTI SPARANO");
+    disegna_legenda_carta(t, b7_, x, m.y + 138, inchiostro, timbro, 11, 14);
     // il registro, dal basso: gli ultimi messaggi
     const std::size_t da = registro_.size() > 12 ? registro_.size() - 12 : 0;
     b7_.disegna(t, x, m.y + m.h - 14 - static_cast<int>(registro_.size() - da) * 11, "REGISTRO", timbro);

@@ -202,7 +202,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     if (f & B_MANETTA) v.manetta = r.reale32();
     if (f & B_CLIC) {
         const int t = r.u8();
-        if (t < 1 || t > 3) throw std::runtime_error("replay: un clic sconosciuto, il file è rovinato");
+        if (t < 1 || t > 5) throw std::runtime_error("replay: un clic sconosciuto, il file è rovinato");
         c.clic.tipo = static_cast<ClicSchermo::Tipo>(t);
         c.clic.x = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, LARGHEZZA_TELA));
         c.clic.y = static_cast<int>(std::clamp<std::int64_t>(r.zigzag(), -1, ALTEZZA_TELA));

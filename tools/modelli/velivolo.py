@@ -270,13 +270,14 @@ def prizrak():
         m.solido(dentro, torretta_mat)
 
     # il cannone sulla spalla sinistra, dietro l'abitacolo e sopra la presa: la volata a x 3,3 (7,5 m dal muso), dietro il bordo della presa, così i gas passano sopra.
-    # Il foro e lo sportello stanno sulla superficie inclinata della spalla; 0,6 × 0,2 m, incernierato in alto, 90° aperto. Posizione e misure: STIMA [B]
+    # Il foro e lo sportello stanno sulla superficie inclinata della spalla; 0,6 × 0,2 m, incernierato in alto, 90° aperto. Posizione e misure: STIMA [B].
+    # La superficie è misurata sul file finale, centrato e con lo zero al suolo: qui si torna alle coordinate del generatore, 0,075 m e 0,98 m più in là
     def spalla(x, y, sopra=0.0):
-        return (x, y, 1.275 + 1.075 * (y + 1.2) - 0.15 * (x - 3.3) + sopra)
+        return (x - 0.075, y, 1.275 + 1.075 * (y + 1.2) - 0.15 * (x - 3.3) + sopra - 0.98)
 
     foro = [spalla(x, y, s) for x in (3.05, 3.55) for y in (-1.17, -1.03) for s in (-0.05, 0.004)]
     m.solido(foro, "vano")
-    with m.parte("sportello_cannone", perno=spalla(3.3, -1.0, 0.016), asse=(1, 0, 0)):
+    with m.parte("sportello_cannone", perno=spalla(3.3, -1.0, 0.016), asse=(-1, 0, 0)):  # si apre verso fuori
         m.solido([spalla(x, y, s) for x in (3.0, 3.6) for y in (-1.2, -1.0) for s in (0.008, 0.024)], "pelle")
 
     # elevoni: il 20% posteriore della corda tra le stazioni 2,6 e 6,2; asse verso −y, + = bordo d'uscita in basso

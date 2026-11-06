@@ -79,7 +79,7 @@ def frammenti(cam, sx, sy, fw, tri, attributi, vicino=20.0):
     # il più vicino per pixel: ordina per pixel e per 1/w crescente, tieni l'ultimo
     ordine = np.lexsort((iz, pix))
     pix, trs, iz, bary = pix[ordine], trs[ordine], iz[ordine], bary[ordine]
-    ultimo = np.r_[pix[1:] != pix[:-1], True]
+    ultimo = np.r_[pix[1:] != pix[:-1], True][:len(pix)]  # un modello piatto visto di taglio non dà frammenti
     pix, trs, iz, bary = pix[ultimo], trs[ultimo], iz[ultimo], bary[ultimo]
     # attributi corretti in prospettiva: si interpola a/w e si divide per 1/w
     va, vb, vc = a[trs], b[trs], c[trs]

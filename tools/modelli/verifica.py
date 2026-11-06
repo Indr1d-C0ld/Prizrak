@@ -28,7 +28,7 @@ import numpy as np
 # rampe e vernici della disposizione «12» note al motore (engine/grafica/src/modello.cpp)
 RAMPE = {"bosco", "prato", "roccia", "neve", "acqua", "cemento", "grigio chiaro", "grigio-blu", "grigio scuro",
          "verde", "sabbia", "crema", "sabbia terreno"}
-CATEGORIE = {"radar", "lanciatore", "veicolo", "generatore", "posto_comando", "struttura", "velivolo", "arma"}
+CATEGORIE = {"radar", "lanciatore", "veicolo", "generatore", "posto_comando", "struttura", "velivolo", "nave", "arma"}
 MAX_FACCE = 600
 
 

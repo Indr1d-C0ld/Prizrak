@@ -76,6 +76,31 @@ void VoloProva::togli_punto(int i) {
     selezionato_ = -1;
 }
 
+void VoloProva::trascina_piano(double x, double y) {
+    if (punto_preso_ < 0 || punto_preso_ >= static_cast<int>(rotta_.size())) return;
+    if (!punto_modificabile(punto_preso_)) {
+        annota("ROTTA: QUEL PUNTO NON SI SPOSTA");
+        punto_preso_ = -1;
+        return;
+    }
+    // fuori dalla zona buona il punto si ferma all'ultimo posto buono
+    if (distanza_limite(x, y) < LIMITE_PUNTO_M) return;
+    Punto& p = rotta_[static_cast<std::size_t>(punto_preso_)];
+    p.x = x, p.y = y;
+    selezionato_ = punto_preso_;
+    punto_mosso_ = true;
+    ricalcola_tempi(punto_preso_);
+}
+
+void VoloProva::rilascia_piano() {
+    if (punto_mosso_ && punto_preso_ >= 0 && punto_preso_ < static_cast<int>(rotta_.size())) {
+        annota("ROTTA: SPOSTATO IL PUNTO " + rotta_[static_cast<std::size_t>(punto_preso_)].nome);
+        selezionato_ = -1;
+    }
+    punto_preso_ = -1;
+    punto_mosso_ = false;
+}
+
 void VoloProva::clic_piano(double x, double y, double raggio) {
     const int n = static_cast<int>(rotta_.size());
     if (n == 0) return;
@@ -86,6 +111,8 @@ void VoloProva::clic_piano(double x, double y, double raggio) {
         const double d = std::hypot(rotta_[static_cast<std::size_t>(i)].x - x, rotta_[static_cast<std::size_t>(i)].y - y);
         if (d < d_min) d_min = d, vicino = i;
     }
+    punto_preso_ = vicino;
+    punto_mosso_ = false;
     if (vicino >= 0) {
         selezionato_ = selezionato_ == vicino ? -1 : vicino;
         return;

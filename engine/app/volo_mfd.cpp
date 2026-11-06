@@ -297,6 +297,15 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (c.mfd_tasto >= 0 && (avionica_.funziona(mfd_attivo_ == 0 ? Avionica::mfd_sinistro : Avionica::mfd_destro) || (mfd_attivo_ == 1 && pagina_[1] == STAT && c.mfd_tasto <= 4)))
         premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
     if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
+    if (c.clic.tipo == ClicSchermo::Tipo::rilascia) {
+        rilascia_piano();
+        return;
+    }
+    if (c.clic.tipo == ClicSchermo::Tipo::trascina) {
+        double px, py, rq;
+        if (punto_in_pagina_piano(c.clic.x, c.clic.y, px, py, rq) || punto_in_carta(c.clic.x, c.clic.y, px, py, rq)) trascina_piano(px, py);
+        return;
+    }
     // la rotella sulla carta F3: la carta, non le zone del cockpit
     if (vista_ == "carta" && c.clic.tipo != ClicSchermo::Tipo::sinistro && carta_.contiene(c.clic.x, c.clic.y)) {
         carta_.zoom(c.clic.tipo == ClicSchermo::Tipo::ingrandisci ? 1 : -1, c.clic.x, c.clic.y);

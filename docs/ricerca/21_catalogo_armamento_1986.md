@@ -395,13 +395,13 @@ comando.
 | Missione | Armi coerenti | Perché |
 |---|---|---|
 | **Ricognizione a basso profilo** | Niente, o 2 R-60M nelle laterali; Rakurs in baia | Tiene le baie chiuse; il GSh-301 resta come ultima risorsa |
-| **Ricognizione notturna con lampo** | FOTAB-100-80 o FOTAB-250, oppure SAB-250-200 | Scelta interessante: si ottiene l'immagine ma si viene visti |
+| **Ricognizione notturna con lampo** | FOTAB-100-80, oppure SAB-250-200 | Scelta interessante: si ottiene l'immagine ma si viene visti |
 | **Sabotaggio di infrastrutture** | KAB-500L, Kh-25ML su trasformatori e ponti; ZAB-500Sh, FZAB-500 su depositi; BetAB-500ShP su piste | Si collega a reti e ponti già nel teatro (nodo 28) |
 | **Interdizione di strade** | Blocchi BKF con PTM-1, RBK-500 AO-2,5RT | Le colonne hanno già un comportamento (nodo 24) |
 | **Antiradar** | Kh-58, Kh-25MP; Kh-27PS come alternativa | Kh-31P solo 1988–89 |
 | **Bersagli di comando** (posto comando, convoglio, elicottero) | KAB-500Kr di giorno, KAB-500L di notte; RBK-500 ShOAB-0,5 sui mezzi leggeri; GSh-301 con nastro OFZ/BR; R-60M o ME-30 sugli elicotteri | Il GSh-301 dietro lo sportello è già nella visione |
 | **Bunker e rifugi** | KAB-1500L-Pr, KAB-500Kr, Kh-29L/T, FAB-500TS | Dossier 03 §7 |
-| **Volantini** | AGITAB-500-300 | Missione insolita, tutta di navigazione e firma, senza vittime: originale per il genere |
+| **Volantini** | Nessuna: l'AGITAB-500-300 è fuori dal lotto (6/11/2026) | Idea accantonata |
 | **Aria-aria** | R-73, R-27T silenzioso, R-27R con emissione; GSh-301 | Dossier 03 §8.3 |
 
 **Scelta fatta il 5/11/2026: solo baie interne.** Niente piloni esterni: il catalogo giocabile si limita alle colonne `B`,
@@ -465,7 +465,7 @@ essere nel motore: il blocco del carico e del cannone resta sospeso, e `data/arm
 | **Combustibile-aria** | ODAB-500P |
 | **Cassette** | RBK-250 PTAB-2,5M, AO-1SCh e ZAB-2,5M; RBK-500 AO-2,5RT(M), PTAB-1M, ShOAB-0,5 e ZAB-2,5SM |
 | **Dispensatore in baia** (FINZIONE) | Blocchi BKF con AO-2,5RT o PTM-1 |
-| **Speciali** | SAB-250-200, FOTAB-100-80, FOTAB-250T, AGITAB-500-300 |
+| **Speciali** | SAB-250-200, FOTAB-100-80 |
 
 **Fuori, e perché.**
 - **Data o servizio incerti:** ME-30, Kh-25 prima serie, KAB-500-OD, FZAB-500M, OFZAB-500, ZB-500AS, ZB-500RT.
@@ -474,6 +474,7 @@ essere nel motore: il blocco del carico e del cannone resta sospeso, e `data/arm
 - **Lasciate all'IA:** R-23R, R-23T, R-3S.
 - **Mine antiuomo PFM-1S:** il mondo non ha bersagli per cui simularle.
 - **Senza dati fisici:** SAB-100, OMAB, DOSAB, NOSAB, DAB, IAB, P, PLAB, ASK.
+- **Lasciate perdere (scelta del 6/11/2026):** FOTAB-250T e AGITAB-500-300: non se ne trovano le misure.
 - **Armi alternative al GSh-301:** GSh-6-23 e GSh-23L, perché la visione ha già scelto il cannone.
 
 **Disponibilità per anno.** Tutto il lotto è in servizio nel 1986, ma le missioni vanno dal 1983 al 1989:
@@ -489,7 +490,7 @@ Le altre armi del lotto sono già in servizio nel 1983, o probabilmente tali: pe
 ODAB-500P la data esatta non è stata trovata.
 
 **Dati da completare prima di usarle:** FAB-100, FAB-500Sh e FAB-500ShL (massa); FAB-1500 M-54 (misure da scegliere); ZAB-250-200, ODAB-500P
-(date); FOTAB-250 e AGITAB-500-300 (misure esterne: senza, niente modello; note solo le masse, circa 216 e 312 kg `[CA-BOMBS]` [B]). Il lotto conta una sessantina di armi: conviene modellarle per famiglia, con
+(date). Il lotto conta una sessantina di armi: conviene modellarle per famiglia, con
 parametri comuni, più che una alla volta [B].
 
 **Scelta del 5/11/2026: valgono le date vere.** Ogni arma è disponibile solo dalla sua data di servizio, anche per il Prizrak:

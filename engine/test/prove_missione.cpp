@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -1279,4 +1280,118 @@ TEST_CASE("modelli delle armi: tutto il lotto si carica, ed entra nelle baie") {
         CHECK(lim[1][1] - lim[1][0] <= (v.laterale ? 0.6f : 1.6f));
         CHECK(lim[2][1] - lim[2][0] <= (v.laterale ? 0.6f : 0.95f));
     }
+}
+
+TEST_CASE("unità del censimento: il motore carica tutti i modelli") {
+    int quanti = 0;
+    for (const auto& e : std::filesystem::directory_iterator(DATI + "/modelli/unita")) {
+        CAPTURE(e.path().filename().string());
+        const Modello m = Modello::carica(e.path().string());
+        CHECK(m.nome != "?");
+        CHECK_FALSE(m.facce.empty());
+        CHECK(m.facce.size() <= 600);
+        ++quanti;
+    }
+    // le altre 40 voci delle 655 usano un modello che c'era già
+    CHECK(quanti == 615);
+}
+
+TEST_CASE("sportello del cannone: chiuso sta sulla pelle dell'aereo, non sospeso") {
+    const Modello m = Modello::carica(DATI + "/modelli/prizrak.toml");
+    int prima = -1, ultima = -1;
+    for (const auto& p : m.parti)
+        if (p.nome == "sportello_cannone") prima = p.prima, ultima = p.ultima;
+    REQUIRE(prima >= 0);
+    const auto vert = [&](int i) { return V3{m.vertici[3 * static_cast<std::size_t>(i)], m.vertici[3 * static_cast<std::size_t>(i) + 1], m.vertici[3 * static_cast<std::size_t>(i) + 2]}; };
+    V3 centro{0, 0, 0};
+    int n = 0;
+    for (int f = prima; f <= ultima; ++f)
+        for (const int v : m.facce[static_cast<std::size_t>(f)]) centro = centro + vert(v), ++n;
+    centro = centro * (1.0 / n);
+    // lungo la verticale, la pelle più vicina fra le facce che non sono lo sportello né il foro
+    double meglio = 1e9;
+    for (std::size_t f = 0; f < m.facce.size(); ++f) {
+        if (static_cast<int>(f) >= prima && static_cast<int>(f) <= ultima) continue;
+        // il foro si sposta con lo sportello: se contasse, un pezzo sospeso passerebbe la prova
+        if (m.materiali[static_cast<std::size_t>(m.materiale_faccia[f])].nome == "vano") continue;
+        const auto& q = m.facce[f];
+        for (std::size_t k = 1; k + 1 < q.size(); ++k) {
+            const V3 a = vert(q[0]), b = vert(q[k]), c = vert(q[k + 1]);
+            const double de = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+            if (std::abs(de) < 1e-9) continue;
+            const double u = ((centro.x - a.x) * (c.y - a.y) - (c.x - a.x) * (centro.y - a.y)) / de, w = ((b.x - a.x) * (centro.y - a.y) - (centro.x - a.x) * (b.y - a.y)) / de;
+            if (u < 0.0 || w < 0.0 || u + w > 1.0) continue;
+            meglio = std::min(meglio, std::abs(a.z + u * (b.z - a.z) + w * (c.z - a.z) - centro.z));
+        }
+    }
+    MESSAGE("dal centro dello sportello alla pelle: ", meglio, " m");
+    CHECK(meglio < 0.1);
+    // aperto di 90° gira verso fuori: col verso opposto finisce dentro la fusoliera, e non si vede
+    double aperto_z = centro.z;
+    for (const auto& p : m.parti)
+        if (p.nome == "sportello_cannone") {
+            REQUIRE(std::abs(p.asse[0]) == doctest::Approx(1.0));
+            const double dy = centro.y - p.perno[1];
+            aperto_z = p.perno[2] + p.asse[0] * dy;
+        }
+    CHECK(aperto_z > centro.z + 0.1);
+}
+
+TEST_CASE("carta: un punto di rotta si trascina; un clic da solo fa quello di prima; i punti fermi restano fermi") {
+    ScenaMissione scena(DATI, FILE_MISSIONE);
+    VoloProva& v = scena.volo();
+    const auto r = v.rotta();
+    REQUIRE(r.size() >= 3);
+    const double x0 = r[1].x, y0 = r[1].y;
+    v.clic_piano(x0, y0, 300.0);
+    v.trascina_piano(x0 + 1000.0, y0 + 500.0);
+    v.trascina_piano(x0 + 2000.0, y0 + 1000.0);
+    v.rilascia_piano();
+    CHECK(v.rotta()[1].x == doctest::Approx(x0 + 2000.0));
+    CHECK(v.rotta()[1].y == doctest::Approx(y0 + 1000.0));
+    CHECK(v.selezionato() == -1);
+    // dopo il rilascio il mouse che si muove non porta via niente
+    v.trascina_piano(x0, y0);
+    CHECK(v.rotta()[1].x == doctest::Approx(x0 + 2000.0));
+    // un clic senza tirare sceglie e basta
+    v.clic_piano(v.rotta()[1].x, v.rotta()[1].y, 300.0);
+    v.rilascia_piano();
+    CHECK(v.selezionato() == 1);
+    v.clic_piano(v.rotta()[1].x, v.rotta()[1].y, 300.0);
+    // l'ultimo punto non si sposta
+    const std::size_t u = v.rotta().size() - 1;
+    const double xu = v.rotta()[u].x;
+    v.clic_piano(xu, v.rotta()[u].y, 300.0);
+    v.trascina_piano(xu + 3000.0, v.rotta()[u].y);
+    v.rilascia_piano();
+    CHECK(v.rotta()[u].x == doctest::Approx(xu));
+    // fuori dalla zona si ferma all'ultimo posto buono
+    const double xb = v.rotta()[1].x, yb = v.rotta()[1].y;
+    v.clic_piano(xb, yb, 300.0);
+    v.trascina_piano(1e8, 1e8);
+    v.rilascia_piano();
+    CHECK(v.rotta()[1].x == doctest::Approx(xb));
+}
+
+TEST_CASE("briefing: la legenda è quella di F3, e un clic sulla foto la ingrandisce senza toccare il piano") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    Tela prima, dopo;
+    m.disegna(prima, 0.0, {});
+    ComandiBanco c;
+    c.clic.tipo = ClicSchermo::Tipo::sinistro;
+    c.clic.x = ScenaMissione::FOTO_PICCOLA.x + 20, c.clic.y = ScenaMissione::FOTO_PICCOLA.y + 30;
+    const auto piano = m.volo().rotta().size();
+    m.passo(c, 1.0 / 60.0);
+    m.disegna(dopo, 0.0, {});
+    int diversi = 0;
+    for (int y = 322; y < 480; ++y)
+        for (int x = 450; x < 500; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
+    CHECK(diversi > 100);
+    CHECK(m.volo().rotta().size() == piano);
+    m.passo(c, 1.0 / 60.0);
+    m.disegna(dopo, 0.0, {});
+    diversi = 0;
+    for (int y = 0; y < 480; ++y)
+        for (int x = 0; x < 640; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
+    CHECK(diversi == 0);
 }

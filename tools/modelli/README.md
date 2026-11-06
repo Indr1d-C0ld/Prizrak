@@ -156,9 +156,33 @@ d'impiego dell'Improved HAWK (HathiTrust 009781354).
 radar è legato all'origine dell'istanza, mentre l'antenna sta 5 m più avanti lungo la prua: per l'orizzonte radar la
 differenza non conta.
 
+## Le unità del censimento
+
+`unita/` raffigura tutte le 655 voci del censimento: 615 file in `data/modelli/unita` e 40 voci che usano un modello già fatto. Dalla radice del progetto:
+
+```
+python3 -I tools/modelli/unita/costruisci_unita.py          # tutti; --solo forme_navi.json per un gruppo, --conta per contare
+python3 -I tools/modelli/verifica.py data/modelli/unita/*.toml
+python3 -I tools/modelli/unita/fogli.py                     # i 22 fogli in tavole/unita
+```
+
+| File | Cosa contiene |
+|---|---|
+| `unita/voci.json` | Il censimento |
+| `unita/forme_*.json` | Per ogni voce misure, fonte o stima, vernice e parametri della forma |
+| `unita/generatori.py` | Le famiglie: `aereo`, `elicottero`, `corazzato`, `veicolo`, `difesa`, `nave`, `struttura`, e le primitive libere |
+| `unita/SCHEMA.md` | Il formato dei record |
+
+Sono raffigurazioni parametriche: 124 voci hanno misure stimate, e il record lo dichiara. Limiti noti:
+
+- Forme stimate per famiglia, più voci coprono altri tipi (`rappresenta`). EF-111A ed EC-130H non hanno antenne proprie.
+- 225 HQ-2 usa la rampa dell'S-75. 207 e 212 sono più alti del dato. I tandem sono circa 0,5 m oltre l'altezza, i sottomarini oltre l'altezza; l'altezza delle navi è sempre stimata.
+- Le voci 649 e 651 non sono allineate ai modelli NATO omologhi. M1, M2, M113, T-72 e BMP già fatti sono 10 cm più bassi del dossier, e non sono stati toccati.
+- `inviluppo` dà una faccia non convessa se un punto sta dentro una faccia piana: nei record vanno dati solo i vertici.
+
 ## Lacune e stime principali
 
-- **Prizrak.** Mancano il carrello, le baie laterali per gli R-73, il portello del cannone, la sonda e i bordi
+- **Prizrak.** Mancano il carrello, le baie laterali per gli R-73, la sonda e i bordi
   dentellati delle porte. Le baie stanno nella carenatura invece che nel ventre e non hanno profondità.
   - Le tavole mettono le baie a x da −2,4 a 2,6, cioè 10,65 m dal muso, e la torretta dietro le baie. Il dossier 09
     §5.3 le mette a 12,6 m e la torretta a 3,0 m dal muso, cioè sotto il muso come nel dossier 01 §7.8. Qui

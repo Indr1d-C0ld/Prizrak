@@ -1,0 +1,2909 @@
+[
+ {
+  "id": 311,
+  "famiglia": "aereo",
+  "L": 14.5,
+  "La": 7.15,
+  "H": 4.13,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §2.1, §3.4",
+  "conf": "M",
+  "rappresenta": "MiG-21 LSK della RDT",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 55,
+   "punta": 0.13,
+   "ala_x": 0.31,
+   "corda": 0.37,
+   "fus_d": 1.3,
+   "naso": 0.55,
+   "muso": 0.3,
+   "n": 1,
+   "mot": "fus_coda",
+   "mot_d": 1.0,
+   "coda_tipo": "normale",
+   "derive": 1,
+   "stab_ap": 2.6,
+   "gambe": 0.8,
+   "prese": false
+  }
+ },
+ {
+  "id": 312,
+  "famiglia": "aereo",
+  "L": 14.5,
+  "La": 7.15,
+  "H": 4.13,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §2.4",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 55,
+   "punta": 0.13,
+   "ala_x": 0.31,
+   "corda": 0.37,
+   "fus_d": 1.3,
+   "naso": 0.55,
+   "muso": 0.3,
+   "n": 1,
+   "mot": "fus_coda",
+   "mot_d": 1.0,
+   "coda_tipo": "normale",
+   "derive": 1,
+   "stab_ap": 2.6,
+   "gambe": 0.8,
+   "prese": false
+  }
+ },
+ {
+  "id": 313,
+  "famiglia": "aereo",
+  "L": 16.7,
+  "La": 10.875,
+  "H": 4.82,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §2.1, §9.1; La: valore centrale tra 7,78 e 13,97",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.38,
+   "ala_x": 0.36,
+   "corda": 0.27,
+   "fus_d": 1.6,
+   "muso": 0.28,
+   "n": 1,
+   "mot": "fus_coda",
+   "mot_d": 1.1,
+   "stab_ap": 5.6,
+   "derive": 1,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 314,
+  "famiglia": "aereo",
+  "L": 17.08,
+  "La": 10.875,
+  "H": 5.0,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.2, §9.1; La: valore centrale tra 7,78 e 13,97",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.38,
+   "ala_x": 0.36,
+   "corda": 0.27,
+   "fus_d": 1.6,
+   "muso": 0.28,
+   "n": 1,
+   "mot": "fus_coda",
+   "mot_d": 1.1,
+   "stab_ap": 5.6,
+   "derive": 1,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 315,
+  "famiglia": "aereo",
+  "L": 17.32,
+  "La": 11.36,
+  "H": 4.73,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §2.1, §9.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 40,
+   "punta": 0.2,
+   "ala_x": 0.34,
+   "corda": 0.32,
+   "fus_d": 2.0,
+   "muso": 0.28,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.3,
+   "stab_ap": 7.0,
+   "derive": 2,
+   "der_inclina": 0.7,
+   "prese": true,
+   "gambe": 0.7
+  }
+ },
+ {
+  "id": 316,
+  "famiglia": "aereo",
+  "L": 21.94,
+  "La": 14.7,
+  "H": 5.93,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §2.1, §9.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 42,
+   "punta": 0.12,
+   "ala_x": 0.3,
+   "corda": 0.3,
+   "fus_d": 2.4,
+   "muso": 0.28,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.5,
+   "stab_ap": 7.0,
+   "derive": 2,
+   "der_inclina": 0.5,
+   "prese": true,
+   "gambe": 0.9,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -6.470000000000001,
+      0,
+      0.3
+     ],
+     "a": [
+      -11.47,
+      0,
+      0.3
+     ],
+     "r0": 0.3,
+     "r1": 0.2,
+     "n": 6,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 317,
+  "famiglia": "aereo",
+  "L": 19.75,
+  "La": 14.01,
+  "H": 6.1,
+  "vernice": "argento",
+  "fonte": "dossier 13 §2.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 42,
+   "punta": 0.2,
+   "ala_x": 0.35,
+   "corda": 0.33,
+   "fus_d": 1.8,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.5,
+   "stab_ap": 6.5,
+   "derive": 2,
+   "der_inclina": 0.3,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 318,
+  "famiglia": "aereo",
+  "L": 21.55,
+  "La": 13.42,
+  "H": 6.5,
+  "vernice": "argento",
+  "fonte": "dossier 13 §2.4, misure date [B] nel dossier: parziali, non verificate sul web",
+  "conf": "B",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 42,
+   "punta": 0.2,
+   "ala_x": 0.35,
+   "corda": 0.33,
+   "fus_d": 1.8,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.5,
+   "stab_ap": 6.5,
+   "derive": 2,
+   "der_inclina": 0.3,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 319,
+  "famiglia": "aereo",
+  "L": 22.69,
+  "La": 13.46,
+  "H": 6.15,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 40,
+   "punta": 0.2,
+   "ala_x": 0.36,
+   "corda": 0.3,
+   "fus_d": 2.0,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.6,
+   "stab_ap": 7.5,
+   "derive": 2,
+   "der_inclina": 0.2,
+   "prese": true,
+   "gambe": 1.1
+  }
+ },
+ {
+  "id": 320,
+  "famiglia": "aereo",
+  "L": 22.03,
+  "La": 9.43,
+  "H": 4.84,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 55,
+   "punta": 0.15,
+   "ala_x": 0.4,
+   "corda": 0.28,
+   "fus_d": 2.0,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.3,
+   "stab_ap": 5.0,
+   "derive": 1,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 321,
+  "famiglia": "aereo",
+  "L": 30.06,
+  "La": 17.53,
+  "H": 7.15,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 37,
+   "punta": 0.3,
+   "ala_x": 0.45,
+   "corda": 0.18,
+   "fus_d": 2.6,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.8,
+   "stab_ap": 7.4,
+   "derive": 1,
+   "prese": true,
+   "gambe": 1.2
+  }
+ },
+ {
+  "id": 322,
+  "famiglia": "aereo",
+  "L": 22.67,
+  "La": 14.005,
+  "H": 6.19,
+  "vernice": "oliva_chiaro",
+  "fonte": "dossier 13 §2.2, §9.1; La: valore centrale tra 10,37 e 17,64",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.35,
+   "ala_x": 0.42,
+   "corda": 0.18,
+   "fus_d": 2.4,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.3,
+   "stab_ap": 8.0,
+   "derive": 1,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 323,
+  "famiglia": "aereo",
+  "L": 22.67,
+  "La": 14.005,
+  "H": 6.19,
+  "vernice": "oliva_chiaro",
+  "fonte": "dossier 13 §2.4; La: valore centrale tra 10,37 e 17,64",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.35,
+   "ala_x": 0.42,
+   "corda": 0.18,
+   "fus_d": 2.4,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.3,
+   "stab_ap": 8.0,
+   "derive": 1,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 324,
+  "famiglia": "aereo",
+  "L": 22.67,
+  "La": 14.005,
+  "H": 6.19,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §2.6; La: valore centrale tra 10,37 e 17,64",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.35,
+   "ala_x": 0.42,
+   "corda": 0.18,
+   "fus_d": 2.4,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.3,
+   "stab_ap": 8.0,
+   "derive": 1,
+   "prese": true,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 325,
+  "famiglia": "aereo",
+  "L": 19.03,
+  "La": 11.855,
+  "H": 5.12,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.2, §9.1; La: valore centrale tra 10,03 e 13,68",
+  "conf": "M",
+  "rappresenta": "Su-17M3 (stessa cellula)",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.4,
+   "ala_x": 0.4,
+   "corda": 0.2,
+   "fus_d": 1.7,
+   "naso": 0.5,
+   "muso": 0.28,
+   "n": 1,
+   "mot": "fus_coda",
+   "mot_d": 1.2,
+   "stab_ap": 4.5,
+   "derive": 1,
+   "prese": false,
+   "gambe": 0.9
+  }
+ },
+ {
+  "id": 326,
+  "famiglia": "aereo",
+  "L": 19.03,
+  "La": 11.855,
+  "H": 5.12,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.4; La: valore centrale tra 10,03 e 13,68",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.4,
+   "ala_x": 0.4,
+   "corda": 0.2,
+   "fus_d": 1.7,
+   "naso": 0.5,
+   "muso": 0.28,
+   "n": 1,
+   "mot": "fus_coda",
+   "mot_d": 1.2,
+   "stab_ap": 4.5,
+   "derive": 1,
+   "prese": false,
+   "gambe": 0.9
+  }
+ },
+ {
+  "id": 327,
+  "famiglia": "aereo",
+  "L": 15.53,
+  "La": 14.36,
+  "H": 4.8,
+  "vernice": "oliva",
+  "fonte": "dossier 13 §2.2, §9.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "attacco",
+   "pos": "alta",
+   "freccia": 18,
+   "punta": 0.4,
+   "ala_x": 0.38,
+   "corda": 0.22,
+   "fus_d": 1.5,
+   "muso": 0.28,
+   "n": 1,
+   "mot": "nessuno",
+   "stab_ap": 4.2,
+   "derive": 1,
+   "gambe": 0.6,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      2.3295,
+      0.85,
+      0.2
+     ],
+     "a": [
+      -3.106,
+      0.85,
+      0.2
+     ],
+     "r0": 0.45,
+     "r1": 0.4,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.3295,
+      -0.85,
+      0.2
+     ],
+     "a": [
+      -3.106,
+      -0.85,
+      0.2
+     ],
+     "r0": 0.45,
+     "r1": 0.4,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.106,
+      0.85,
+      0.2
+     ],
+     "a": [
+      -3.706,
+      0.85,
+      0.2
+     ],
+     "r0": 0.4,
+     "r1": 0.34,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -3.106,
+      -0.85,
+      0.2
+     ],
+     "a": [
+      -3.706,
+      -0.85,
+      0.2
+     ],
+     "r0": 0.4,
+     "r1": 0.34,
+     "n": 8,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 328,
+  "famiglia": "aereo",
+  "L": 34.8,
+  "La": 33.0,
+  "H": 10.36,
+  "vernice": "argento",
+  "fonte": "dossier 13 §2.3, §2.6",
+  "conf": "A",
+  "rappresenta": "Tu-16K, P, Yolka e R: stessa cellula",
+  "forma": {
+   "tipo": "bombardiere",
+   "pos": "media",
+   "freccia": 35,
+   "punta": 0.28,
+   "ala_x": 0.42,
+   "corda": 0.2,
+   "fus_d": 2.6,
+   "muso": 0.2,
+   "n": 2,
+   "mot": "nessuno",
+   "stab_ap": 11.8,
+   "derive": 1,
+   "gambe": 1.8,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      3.984,
+      2.3,
+      0.0
+     ],
+     "a": [
+      -4.716,
+      2.3,
+      0.0
+     ],
+     "r0": 0.8,
+     "r1": 0.62,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      3.984,
+      -2.3,
+      0.0
+     ],
+     "a": [
+      -4.716,
+      -2.3,
+      0.0
+     ],
+     "r0": 0.8,
+     "r1": 0.62,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -1.0,
+      5.0,
+      -0.3
+     ],
+     "a": [
+      -8.0,
+      5.0,
+      -0.3
+     ],
+     "r0": 0.45,
+     "r1": 0.35,
+     "n": 6,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -1.0,
+      -5.0,
+      -0.3
+     ],
+     "a": [
+      -8.0,
+      -5.0,
+      -0.3
+     ],
+     "r0": 0.45,
+     "r1": 0.35,
+     "n": 6,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 329,
+  "famiglia": "aereo",
+  "L": 41.6,
+  "La": 23.17,
+  "H": 10.13,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.3, §2.6",
+  "conf": "M",
+  "rappresenta": "Tu-22K, P, PD, R, RD: stessa cellula",
+  "forma": {
+   "tipo": "bombardiere",
+   "pos": "media",
+   "freccia": 52,
+   "punta": 0.2,
+   "ala_x": 0.38,
+   "corda": 0.25,
+   "fus_d": 3.0,
+   "muso": 0.22,
+   "n": 2,
+   "mot": "nessuno",
+   "stab_ap": 9.5,
+   "derive": 1,
+   "der_c": 0.13,
+   "gambe": 1.7,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -11.3,
+      1.7,
+      2.1
+     ],
+     "a": [
+      -21.6,
+      1.7,
+      2.1
+     ],
+     "r0": 0.95,
+     "r1": 0.8,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -11.3,
+      -1.7,
+      2.1
+     ],
+     "a": [
+      -21.6,
+      -1.7,
+      2.1
+     ],
+     "r0": 0.95,
+     "r1": 0.8,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -14.8,
+      1.7,
+      2.1
+     ],
+     "a": [
+      -14.8,
+      0.5,
+      1.2
+     ],
+     "s": 0.3,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -14.8,
+      -1.7,
+      2.1
+     ],
+     "a": [
+      -14.8,
+      -0.5,
+      1.2
+     ],
+     "s": 0.3,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 330,
+  "famiglia": "aereo",
+  "L": 42.46,
+  "La": 28.79,
+  "H": 11.05,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.3; La: valore centrale tra 23,30 e 34,28",
+  "conf": "A",
+  "forma": {
+   "tipo": "bombardiere",
+   "pos": "alta",
+   "freccia": 50,
+   "punta": 0.25,
+   "ala_x": 0.34,
+   "corda": 0.24,
+   "fus_d": 3.4,
+   "muso": 0.22,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 2.2,
+   "stab_ap": 11.0,
+   "derive": 1,
+   "prese": true,
+   "gambe": 2.0
+  }
+ },
+ {
+  "id": 331,
+  "famiglia": "aereo",
+  "L": 21.6,
+  "La": 12.5,
+  "H": 3.95,
+  "vernice": "argento",
+  "fonte": "dossier 13 §2.4",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 50,
+   "punta": 0.3,
+   "ala_x": 0.4,
+   "corda": 0.18,
+   "fus_d": 1.5,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 1.2,
+   "mot_l": 7.0,
+   "stab_ap": 4.5,
+   "derive": 1,
+   "gambe": 0.5
+  }
+ },
+ {
+  "id": 332,
+  "famiglia": "aereo",
+  "L": 21.6,
+  "La": 12.5,
+  "H": 3.95,
+  "vernice": "argento",
+  "fonte": "dossier 13 §2.6, §9.1",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "media",
+   "freccia": 50,
+   "punta": 0.3,
+   "ala_x": 0.4,
+   "corda": 0.18,
+   "fus_d": 1.5,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 1.2,
+   "mot_l": 7.0,
+   "stab_ap": 4.5,
+   "derive": 1,
+   "gambe": 0.5
+  }
+ },
+ {
+  "id": 333,
+  "famiglia": "aereo",
+  "L": 46.59,
+  "La": 50.5,
+  "H": 14.76,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.5, §9.1; disco radar ~10 m",
+  "conf": "M",
+  "forma": {
+   "tipo": "trasporto",
+   "pos": "alta",
+   "freccia": 25,
+   "punta": 0.3,
+   "ala_x": 0.38,
+   "corda": 0.17,
+   "fus_d": 4.8,
+   "muso": 0.13,
+   "n": 4,
+   "mot": "nessuno",
+   "coda_tipo": "T",
+   "stab_ap": 13.4,
+   "derive": 1,
+   "gambe": 1.4,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      4.81121558270101,
+      7.0,
+      0.41999999999999993
+     ],
+     "a": [
+      -0.6887844172989905,
+      7.0,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.3362155827010094,
+      7.0,
+      1.1400000000000001
+     ],
+     "a": [
+      2.3362155827010094,
+      7.0,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.81121558270101,
+      -7.0,
+      0.41999999999999993
+     ],
+     "a": [
+      -0.6887844172989905,
+      -7.0,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.3362155827010094,
+      -7.0,
+      1.1400000000000001
+     ],
+     "a": [
+      2.3362155827010094,
+      -7.0,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.3139081465385196,
+      14.5,
+      0.41999999999999993
+     ],
+     "a": [
+      -4.18609185346148,
+      14.5,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.1610918534614802,
+      14.5,
+      1.1400000000000001
+     ],
+     "a": [
+      -1.1610918534614802,
+      14.5,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.3139081465385196,
+      -14.5,
+      0.41999999999999993
+     ],
+     "a": [
+      -4.18609185346148,
+      -14.5,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.1610918534614802,
+      -14.5,
+      1.1400000000000001
+     ],
+     "a": [
+      -1.1610918534614802,
+      -14.5,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    }
+   ],
+   "rotodome": 10.0
+  }
+ },
+ {
+  "id": 334,
+  "famiglia": "aereo",
+  "L": 46.59,
+  "La": 50.5,
+  "H": 14.76,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.5; 19 §13",
+  "conf": "M",
+  "rappresenta": "Il-76 Aeroflot (stessa cellula)",
+  "forma": {
+   "tipo": "trasporto",
+   "pos": "alta",
+   "freccia": 25,
+   "punta": 0.3,
+   "ala_x": 0.38,
+   "corda": 0.17,
+   "fus_d": 4.8,
+   "muso": 0.13,
+   "n": 4,
+   "mot": "nessuno",
+   "coda_tipo": "T",
+   "stab_ap": 13.4,
+   "derive": 1,
+   "gambe": 1.4,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      4.81121558270101,
+      7.0,
+      0.41999999999999993
+     ],
+     "a": [
+      -0.6887844172989905,
+      7.0,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.3362155827010094,
+      7.0,
+      1.1400000000000001
+     ],
+     "a": [
+      2.3362155827010094,
+      7.0,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.81121558270101,
+      -7.0,
+      0.41999999999999993
+     ],
+     "a": [
+      -0.6887844172989905,
+      -7.0,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.3362155827010094,
+      -7.0,
+      1.1400000000000001
+     ],
+     "a": [
+      2.3362155827010094,
+      -7.0,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.3139081465385196,
+      14.5,
+      0.41999999999999993
+     ],
+     "a": [
+      -4.18609185346148,
+      14.5,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.1610918534614802,
+      14.5,
+      1.1400000000000001
+     ],
+     "a": [
+      -1.1610918534614802,
+      14.5,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.3139081465385196,
+      -14.5,
+      0.41999999999999993
+     ],
+     "a": [
+      -4.18609185346148,
+      -14.5,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.1610918534614802,
+      -14.5,
+      1.1400000000000001
+     ],
+     "a": [
+      -1.1610918534614802,
+      -14.5,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 335,
+  "famiglia": "aereo",
+  "L": 46.59,
+  "La": 50.5,
+  "H": 14.76,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "trasporto",
+   "pos": "alta",
+   "freccia": 25,
+   "punta": 0.3,
+   "ala_x": 0.38,
+   "corda": 0.17,
+   "fus_d": 4.8,
+   "muso": 0.13,
+   "n": 4,
+   "mot": "nessuno",
+   "coda_tipo": "T",
+   "stab_ap": 13.4,
+   "derive": 1,
+   "gambe": 1.4,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      4.81121558270101,
+      7.0,
+      0.41999999999999993
+     ],
+     "a": [
+      -0.6887844172989905,
+      7.0,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.3362155827010094,
+      7.0,
+      1.1400000000000001
+     ],
+     "a": [
+      2.3362155827010094,
+      7.0,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      4.81121558270101,
+      -7.0,
+      0.41999999999999993
+     ],
+     "a": [
+      -0.6887844172989905,
+      -7.0,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.3362155827010094,
+      -7.0,
+      1.1400000000000001
+     ],
+     "a": [
+      2.3362155827010094,
+      -7.0,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.3139081465385196,
+      14.5,
+      0.41999999999999993
+     ],
+     "a": [
+      -4.18609185346148,
+      14.5,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.1610918534614802,
+      14.5,
+      1.1400000000000001
+     ],
+     "a": [
+      -1.1610918534614802,
+      14.5,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      1.3139081465385196,
+      -14.5,
+      0.41999999999999993
+     ],
+     "a": [
+      -4.18609185346148,
+      -14.5,
+      0.41999999999999993
+     ],
+     "r0": 0.9,
+     "r1": 0.756,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.1610918534614802,
+      -14.5,
+      1.1400000000000001
+     ],
+     "a": [
+      -1.1610918534614802,
+      -14.5,
+      1.92
+     ],
+     "s": 0.12,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 336,
+  "famiglia": "aereo",
+  "L": 55.2,
+  "La": 51.2,
+  "H": 16.05,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "bombardiere",
+   "pos": "media",
+   "freccia": 35,
+   "punta": 0.3,
+   "ala_x": 0.4,
+   "corda": 0.14,
+   "fus_d": 3.0,
+   "muso": 0.18,
+   "n": 4,
+   "mot": "elica_ala",
+   "mot_d": 1.5,
+   "mot_l": 9.0,
+   "elica_d": 5.6,
+   "stab_ap": 18.0,
+   "derive": 1,
+   "gambe": 1.8,
+   "tettuccio": false,
+   "rotodome": 11.0
+  }
+ },
+ {
+  "id": 337,
+  "famiglia": "aereo",
+  "L": 33.1,
+  "La": 38.0,
+  "H": 10.53,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.5, §2.6; 19 §13",
+  "conf": "M",
+  "rappresenta": "An-12PP (stessa cellula)",
+  "forma": {
+   "tipo": "trasporto",
+   "pos": "alta",
+   "freccia": 3,
+   "punta": 0.45,
+   "ala_x": 0.4,
+   "corda": 0.14,
+   "fus_d": 3.5,
+   "muso": 0.13,
+   "n": 4,
+   "mot": "elica_ala",
+   "mot_d": 1.1,
+   "mot_l": 4.5,
+   "elica_d": 4.5,
+   "stab_ap": 12.2,
+   "derive": 1,
+   "gambe": 1.2,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 338,
+  "famiglia": "aereo",
+  "L": 23.8,
+  "La": 29.2,
+  "H": 8.58,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §2.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "turboelica",
+   "pos": "alta",
+   "freccia": 3,
+   "punta": 0.5,
+   "ala_x": 0.36,
+   "corda": 0.12,
+   "fus_d": 2.7,
+   "n": 2,
+   "mot": "elica_ala",
+   "mot_d": 1.0,
+   "mot_l": 4.0,
+   "elica_d": 3.9,
+   "stab_ap": 10.0,
+   "derive": 1,
+   "gambe": 1.2
+  }
+ },
+ {
+  "id": 339,
+  "famiglia": "aereo",
+  "L": 40.185,
+  "La": 37.4,
+  "H": 10.17,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 13 §7.3 (tipi, senza misure); misure dell'Il-38 da https://en.wikipedia.org/wiki/Ilyushin_Il-38 (L 40,185, La 37,4, H 10,17)",
+  "conf": "M",
+  "rappresenta": "Tu-142 (Tu-142M3: 53,08 x 50,00 x 12,12 m, da https://en.wikipedia.org/wiki/Tupolev_Tu-142) e Be-12 (30,11 x 29,84 x 7,94 m, da https://en.wikipedia.org/wiki/Beriev_Be-12); qui è raffigurato solo l'Il-38, la forma del Tu-142 e del Be-12 è più grande o di idrovolante e non è resa",
+  "nome": "Il-38, Tu-142, Be-12",
+  "forma": {
+   "tipo": "turboelica",
+   "pos": "bassa",
+   "freccia": 4,
+   "punta": 0.4,
+   "ala_x": 0.4,
+   "corda": 0.15,
+   "fus_d": 3.5,
+   "muso": 0.15,
+   "n": 4,
+   "mot": "elica_ala",
+   "mot_d": 1.0,
+   "mot_l": 4.6,
+   "elica_d": 4.5,
+   "stab_ap": 13.0,
+   "derive": 1,
+   "gambe": 1.2,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -18.0925,
+      0,
+      0.4
+     ],
+     "a": [
+      -21.2925,
+      0,
+      0.4
+     ],
+     "r0": 0.15,
+     "r1": 0.08,
+     "n": 6,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 340,
+  "famiglia": "aereo",
+  "L": 16.37,
+  "La": 7.32,
+  "H": 4.25,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 13 §7.3 (tipo, senza misure); misure dello Yak-38M da https://en.wikipedia.org/wiki/Yakovlev_Yak-38",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 45,
+   "punta": 0.25,
+   "ala_x": 0.38,
+   "corda": 0.22,
+   "fus_d": 1.5,
+   "muso": 0.3,
+   "n": 1,
+   "mot": "fus_coda",
+   "mot_d": 1.0,
+   "stab_ap": 3.8,
+   "derive": 1,
+   "prese": true,
+   "gambe": 0.5
+  }
+ },
+ {
+  "id": 439,
+  "famiglia": "aereo",
+  "L": 46.7,
+  "La": 32.9,
+  "H": 10.4,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.2, §1.5, §11",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 32,
+   "punta": 0.3,
+   "ala_x": 0.36,
+   "corda": 0.17,
+   "fus_d": 3.76,
+   "n": 2,
+   "mot": "coda_lato",
+   "mot_d": 1.3,
+   "coda_tipo": "T",
+   "stab_ap": 11.0,
+   "derive": 1,
+   "gambe": 1.4,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -15.350000000000001,
+      0,
+      2.23
+     ],
+     "a": [
+      -23.650000000000002,
+      0,
+      0.3
+     ],
+     "r0": 0.65,
+     "r1": 0.55,
+     "n": 8,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 440,
+  "famiglia": "aereo",
+  "L": 30.5,
+  "La": 28.4,
+  "H": 11.3,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.2, §1.5, §11",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 25,
+   "punta": 0.27,
+   "ala_x": 0.38,
+   "corda": 0.19,
+   "fus_d": 3.76,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 1.3,
+   "stab_ap": 12.7,
+   "derive": 1,
+   "gambe": 0.8,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 441,
+  "famiglia": "aereo",
+  "L": 33.4,
+  "La": 28.9,
+  "H": 11.1,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 25,
+   "punta": 0.27,
+   "ala_x": 0.38,
+   "corda": 0.19,
+   "fus_d": 3.76,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 1.3,
+   "stab_ap": 12.7,
+   "derive": 1,
+   "gambe": 0.8,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 442,
+  "famiglia": "aereo",
+  "L": 70.6,
+  "La": 59.6,
+  "H": 19.3,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5, §11; 19 §13",
+  "conf": "M",
+  "rappresenta": "747-SP e 747-200F (stessa cellula; l'SP è lungo 56,3 m)",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 37,
+   "punta": 0.2,
+   "ala_x": 0.4,
+   "corda": 0.22,
+   "fus_d": 6.5,
+   "muso": 0.12,
+   "n": 4,
+   "mot": "ala",
+   "mot_d": 2.4,
+   "stab_ap": 22.2,
+   "derive": 1,
+   "gambe": 2.0,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "solido",
+     "punti": [
+      [
+       27.299999999999997,
+       -1.5,
+       3.4
+      ],
+      [
+       27.299999999999997,
+       1.5,
+       3.4
+      ],
+      [
+       24.299999999999997,
+       -1.8,
+       4.85
+      ],
+      [
+       24.299999999999997,
+       1.8,
+       4.85
+      ],
+      [
+       9.299999999999997,
+       -1.5,
+       4.0
+      ],
+      [
+       9.299999999999997,
+       1.5,
+       4.0
+      ],
+      [
+       7.299999999999997,
+       -1.5,
+       3.3
+      ],
+      [
+       7.299999999999997,
+       1.5,
+       3.3
+      ]
+     ],
+     "m": "bianco"
+    }
+   ]
+  }
+ },
+ {
+  "id": 443,
+  "famiglia": "aereo",
+  "L": 37.35,
+  "La": 28.5,
+  "H": 8.4,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5, §11; L: valore centrale tra 36,4 e 38,3",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 24,
+   "punta": 0.3,
+   "ala_x": 0.4,
+   "corda": 0.145,
+   "fus_d": 3.2,
+   "n": 2,
+   "mot": "coda_lato",
+   "mot_d": 1.4,
+   "coda_tipo": "T",
+   "stab_ap": 10.3,
+   "derive": 1,
+   "gambe": 1.0,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 444,
+  "famiglia": "aereo",
+  "L": 45.0,
+  "La": 32.9,
+  "H": 9.0,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 24,
+   "punta": 0.3,
+   "ala_x": 0.4,
+   "corda": 0.145,
+   "fus_d": 3.2,
+   "n": 2,
+   "mot": "coda_lato",
+   "mot_d": 1.4,
+   "coda_tipo": "T",
+   "stab_ap": 10.3,
+   "derive": 1,
+   "gambe": 1.0,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 445,
+  "famiglia": "aereo",
+  "L": 55.5,
+  "La": 50.4,
+  "H": 17.7,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5, §11",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.25,
+   "ala_x": 0.38,
+   "corda": 0.2,
+   "fus_d": 6.0,
+   "muso": 0.12,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 2.7,
+   "stab_ap": 18.1,
+   "derive": 1,
+   "gambe": 2.0,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -13.75,
+      0,
+      4.4
+     ],
+     "a": [
+      -26.95,
+      0,
+      4.0
+     ],
+     "r0": 1.45,
+     "r1": 1.1,
+     "n": 8,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 446,
+  "famiglia": "aereo",
+  "L": 53.6,
+  "La": 44.8,
+  "H": 16.5,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5, §11",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 28,
+   "punta": 0.28,
+   "ala_x": 0.38,
+   "corda": 0.17,
+   "fus_d": 5.64,
+   "muso": 0.12,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 2.4,
+   "stab_ap": 16.1,
+   "derive": 1,
+   "gambe": 1.6,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 447,
+  "famiglia": "aereo",
+  "L": 46.7,
+  "La": 43.9,
+  "H": 15.8,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5, §11",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 28,
+   "punta": 0.28,
+   "ala_x": 0.38,
+   "corda": 0.17,
+   "fus_d": 5.64,
+   "muso": 0.12,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 2.4,
+   "stab_ap": 16.1,
+   "derive": 1,
+   "gambe": 1.6,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 448,
+  "famiglia": "aereo",
+  "L": 54.2,
+  "La": 47.3,
+  "H": 16.9,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.25,
+   "ala_x": 0.4,
+   "corda": 0.2,
+   "fus_d": 5.97,
+   "muso": 0.12,
+   "n": 2,
+   "mot": "ala",
+   "mot_d": 2.6,
+   "stab_ap": 17.0,
+   "derive": 1,
+   "gambe": 2.0,
+   "tettuccio": false,
+   "coda_r": 0.4,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -12.100000000000001,
+      0,
+      3.7
+     ],
+     "a": [
+      -18.1,
+      0,
+      3.9
+     ],
+     "r0": 1.3,
+     "r1": 1.25,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -22.1,
+      0,
+      0.0
+     ],
+     "a": [
+      -27.5,
+      0,
+      0.3
+     ],
+     "r0": 1.3,
+     "r1": 1.1,
+     "n": 8,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 449,
+  "famiglia": "aereo",
+  "L": 32.6,
+  "La": 28.5,
+  "H": 7.5,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 20,
+   "punta": 0.3,
+   "ala_x": 0.4,
+   "corda": 0.16,
+   "fus_d": 3.2,
+   "n": 2,
+   "mot": "coda_lato",
+   "mot_d": 1.3,
+   "coda_tipo": "T",
+   "stab_ap": 10.3,
+   "derive": 1,
+   "gambe": 0.8,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 450,
+  "famiglia": "aereo",
+  "L": 37.1,
+  "La": 29.0,
+  "H": 9.0,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5, §11",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.28,
+   "ala_x": 0.42,
+   "corda": 0.15,
+   "fus_d": 2.9,
+   "muso": 0.13,
+   "n": 2,
+   "mot": "coda_lato",
+   "mot_d": 1.4,
+   "coda_tipo": "T",
+   "stab_ap": 10.4,
+   "derive": 1,
+   "gambe": 1.0,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 451,
+  "famiglia": "aereo",
+  "L": 47.9,
+  "La": 37.6,
+  "H": 11.4,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5, §11",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.3,
+   "ala_x": 0.42,
+   "corda": 0.16,
+   "fus_d": 3.8,
+   "muso": 0.13,
+   "n": 2,
+   "mot": "coda_lato",
+   "mot_d": 1.5,
+   "coda_tipo": "T",
+   "stab_ap": 13.5,
+   "derive": 1,
+   "gambe": 1.5,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -15.45,
+      0,
+      2.3
+     ],
+     "a": [
+      -24.25,
+      0,
+      0.3
+     ],
+     "r0": 0.7,
+     "r1": 0.6,
+     "n": 8,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 452,
+  "famiglia": "aereo",
+  "L": 53.1,
+  "La": 43.2,
+  "H": 12.4,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.28,
+   "ala_x": 0.38,
+   "corda": 0.14,
+   "fus_d": 4.1,
+   "muso": 0.13,
+   "n": 4,
+   "mot": "nessuno",
+   "coda_tipo": "T",
+   "stab_ap": 15.5,
+   "derive": 1,
+   "gambe": 1.5,
+   "tettuccio": false,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      -16.05,
+      2.75,
+      0.9
+     ],
+     "a": [
+      -21.05,
+      2.75,
+      0.9
+     ],
+     "r0": 0.7,
+     "r1": 0.6,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -16.05,
+      4.15,
+      0.9
+     ],
+     "a": [
+      -21.05,
+      4.15,
+      0.9
+     ],
+     "r0": 0.7,
+     "r1": 0.6,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -16.05,
+      -2.75,
+      0.9
+     ],
+     "a": [
+      -21.05,
+      -2.75,
+      0.9
+     ],
+     "r0": 0.7,
+     "r1": 0.6,
+     "n": 8,
+     "m": "metallo"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      -16.05,
+      -4.15,
+      0.9
+     ],
+     "a": [
+      -21.05,
+      -4.15,
+      0.9
+     ],
+     "r0": 0.7,
+     "r1": 0.6,
+     "n": 8,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 453,
+  "famiglia": "aereo",
+  "L": 35.9,
+  "La": 37.4,
+  "H": 10.2,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "turboelica",
+   "pos": "bassa",
+   "freccia": 3,
+   "punta": 0.5,
+   "ala_x": 0.38,
+   "corda": 0.17,
+   "fus_d": 3.5,
+   "muso": 0.15,
+   "n": 4,
+   "mot": "elica_ala",
+   "mot_d": 1.0,
+   "mot_l": 4.6,
+   "elica_d": 4.5,
+   "stab_ap": 13.0,
+   "derive": 1,
+   "gambe": 1.2,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 454,
+  "famiglia": "aereo",
+  "L": 23.56,
+  "La": 29.0,
+  "H": 8.5,
+  "vernice": "bianco",
+  "fonte": "dossier 11 §5 (23,56 x 29,00 x 8,50); il conflitto della riga comune di 14 §1.5 è risolto a favore di 11 §5",
+  "conf": "M",
+  "forma": {
+   "tipo": "turboelica",
+   "pos": "alta",
+   "freccia": 2,
+   "punta": 0.4,
+   "ala_x": 0.35,
+   "corda": 0.16,
+   "fus_d": 2.7,
+   "n": 2,
+   "mot": "elica_ala",
+   "mot_d": 1.1,
+   "mot_l": 4.5,
+   "elica_d": 3.6,
+   "stab_ap": 9.0,
+   "derive": 1,
+   "gambe": 1.0
+  }
+ },
+ {
+  "id": 455,
+  "famiglia": "aereo",
+  "L": 29.6,
+  "La": 25.07,
+  "H": 8.47,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.3, §1.5 (riga comune con l'F27, illeggibile: i 29,6 e i 25,1 sono lunghezza e apertura scambiate); misure del F28-4000 da https://en.wikipedia.org/wiki/Fokker_F28_Fellowship (L 29,6 dal testo, La 25,07 e H 8,47 dalla tabella)",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 20,
+   "punta": 0.3,
+   "ala_x": 0.4,
+   "corda": 0.14,
+   "fus_d": 3.3,
+   "n": 2,
+   "mot": "coda_lato",
+   "mot_d": 1.4,
+   "coda_tipo": "T",
+   "stab_ap": 9.0,
+   "derive": 1,
+   "gambe": 0.9,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 456,
+  "famiglia": "aereo",
+  "L": 24.6,
+  "La": 28.4,
+  "H": 8.0,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.3, §1.5",
+  "conf": "M",
+  "forma": {
+   "tipo": "turboelica",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.5,
+   "ala_x": 0.38,
+   "corda": 0.12,
+   "fus_d": 2.6,
+   "n": 4,
+   "mot": "elica_ala",
+   "mot_d": 0.9,
+   "mot_l": 3.8,
+   "elica_d": 3.4,
+   "coda_tipo": "T",
+   "stab_ap": 9.5,
+   "derive": 1,
+   "gambe": 0.8
+  }
+ },
+ {
+  "id": 457,
+  "famiglia": "aereo",
+  "L": 15.77,
+  "La": 19.81,
+  "H": 5.94,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.3; 11 §5",
+  "conf": "M",
+  "forma": {
+   "tipo": "turboelica",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.95,
+   "ala_x": 0.32,
+   "corda": 0.125,
+   "fus_d": 1.9,
+   "muso": 0.22,
+   "coda": 0.75,
+   "n": 2,
+   "mot": "elica_ala",
+   "mot_d": 0.7,
+   "mot_l": 3.0,
+   "elica_d": 2.6,
+   "stab_ap": 6.0,
+   "derive": 1,
+   "gambe": 0.9
+  }
+ },
+ {
+  "id": 458,
+  "famiglia": "aereo",
+  "L": 60.22,
+  "La": 48.06,
+  "H": 15.67,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.2, §1.3 (tipi, senza misure); misure dell'Il-86 da https://en.wikipedia.org/wiki/Ilyushin_Il-86",
+  "conf": "M",
+  "rappresenta": "Caravelle, Yak-42, An-24 e Boeing 767: misure proprie non rilevate; qui è raffigurato solo l'Il-86 (il più tipico per l'Aeroflot sul lato amico, widebody a quattro motori sotto l'ala)",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.25,
+   "ala_x": 0.36,
+   "corda": 0.17,
+   "fus_d": 6.08,
+   "muso": 0.12,
+   "n": 4,
+   "mot": "ala",
+   "mot_d": 2.3,
+   "stab_ap": 17.3,
+   "derive": 1,
+   "gambe": 1.2,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 459,
+  "famiglia": "aereo",
+  "L": 46.61,
+  "La": 44.42,
+  "H": 12.73,
+  "vernice": "giallo",
+  "fonte": "dossier 19 §13 (tipi e livrea gialla di German Cargo, senza misure); L e La della cellula 707-320 da https://en.wikipedia.org/wiki/Boeing_707 (46,61 e 44,42, letti nel testo), H 12,73 dal dossier 11 §8.6 (voce 650)",
+  "conf": "M",
+  "rappresenta": "DC-8 di German Cargo (quadrigetto a ala bassa: forma simile, misure proprie non rilevate)",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.25,
+   "ala_x": 0.36,
+   "corda": 0.2,
+   "fus_d": 3.76,
+   "muso": 0.12,
+   "n": 4,
+   "mot": "ala",
+   "mot_d": 1.4,
+   "stab_ap": 14.0,
+   "derive": 1,
+   "gambe": 1.2,
+   "tettuccio": false
+  }
+ },
+ {
+  "id": 460,
+  "famiglia": "aereo",
+  "L": 8.28,
+  "La": 11.0,
+  "H": 2.72,
+  "vernice": "bianco",
+  "fonte": "dossier 14 §1.7; 19 §12.2 (tipi, senza misure); misure del Cessna 172R da https://en.wikipedia.org/wiki/Cessna_172",
+  "conf": "M",
+  "rappresenta": "Cessna 150/152 e 182, Piper PA-28: misure proprie non rilevate; l'ala bassa del PA-28 non è resa",
+  "forma": {
+   "tipo": "leggero",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.75,
+   "ala_x": 0.28,
+   "corda": 0.18,
+   "fus_d": 1.2,
+   "muso": 0.26,
+   "coda": 0.45,
+   "coda_r": 0.12,
+   "n": 1,
+   "mot": "elica_muso",
+   "elica_d": 1.9,
+   "stab_ap": 3.4,
+   "derive": 1,
+   "gambe": 0.4,
+   "tettuccio": true,
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      1.7215999999999996,
+      0.5,
+      -0.4
+     ],
+     "a": [
+      1.5215999999999996,
+      3.0,
+      0.55
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.7215999999999996,
+      -0.5,
+      -0.4
+     ],
+     "a": [
+      1.5215999999999996,
+      -3.0,
+      0.55
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 461,
+  "famiglia": "aereo",
+  "L": 6.96,
+  "La": 8.72,
+  "H": 2.23,
+  "vernice": "bianco",
+  "fonte": "dossier 19 §12.1, §12.2 (tipi, senza misure); misure del Robin DR400/180 da https://en.wikipedia.org/wiki/Robin_DR400",
+  "conf": "M",
+  "rappresenta": "Piper PA-18, Bölkow Bo 208 e Bonanza: misure proprie non rilevate; qui è raffigurato solo il DR 400, ad ala bassa",
+  "forma": {
+   "tipo": "leggero",
+   "pos": "bassa",
+   "freccia": 0,
+   "punta": 0.6,
+   "ala_x": 0.3,
+   "corda": 0.2,
+   "fus_d": 1.15,
+   "muso": 0.24,
+   "coda": 0.5,
+   "coda_r": 0.12,
+   "n": 1,
+   "mot": "elica_muso",
+   "elica_d": 1.8,
+   "diedro": 4,
+   "stab_ap": 2.7,
+   "derive": 1,
+   "gambe": 0.4,
+   "tettuccio": true
+  }
+ },
+ {
+  "id": 462,
+  "famiglia": "aereo",
+  "L": 10.08,
+  "La": 12.0,
+  "H": 4.18,
+  "vernice": "bianco",
+  "fonte": "dossier 19 §12.1, §12.2 (tipo, senza misure); misure del Do 27A da https://en.wikipedia.org/wiki/Dornier_Do_27 (altezza a coda abbassata)",
+  "conf": "M",
+  "forma": {
+   "tipo": "leggero",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.8,
+   "ala_x": 0.3,
+   "corda": 0.17,
+   "fus_d": 1.5,
+   "muso": 0.22,
+   "coda": 0.6,
+   "coda_r": 0.15,
+   "n": 1,
+   "mot": "elica_muso",
+   "elica_d": 2.6,
+   "stab_ap": 3.9,
+   "derive": 1,
+   "gambe": 0.9,
+   "tettuccio": true,
+   "extra": [
+    {
+     "p": "asta",
+     "da": [
+      1.916,
+      0.5,
+      -0.5
+     ],
+     "a": [
+      1.716,
+      3.5,
+      0.7
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.916,
+      -0.5,
+      -0.5
+     ],
+     "a": [
+      1.716,
+      -3.5,
+      0.7
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 463,
+  "famiglia": "aereo",
+  "L": 13.36,
+  "La": 16.61,
+  "H": 4.52,
+  "vernice": "bianco",
+  "fonte": "dossier 19 §12.2 (tipi, senza misure); misure del Super King Air 200 da https://aeropedia.com.au/content/beech-super-king-air-200/",
+  "conf": "M",
+  "rappresenta": "Cessna Citation e Learjet: bireattori d'affari, misure proprie non rilevate; qui è raffigurato solo il King Air (bimotore turboelica a coda a T)",
+  "forma": {
+   "tipo": "turboelica",
+   "pos": "bassa",
+   "freccia": 0,
+   "punta": 0.5,
+   "ala_x": 0.38,
+   "corda": 0.17,
+   "fus_d": 1.5,
+   "muso": 0.2,
+   "n": 2,
+   "mot": "elica_ala",
+   "mot_d": 0.7,
+   "mot_l": 3.0,
+   "elica_d": 2.5,
+   "coda_tipo": "T",
+   "stab_ap": 5.4,
+   "derive": 1,
+   "gambe": 0.5
+  }
+ },
+ {
+  "id": 464,
+  "famiglia": "aereo",
+  "L": 7.5,
+  "La": 16.5,
+  "H": 1.41,
+  "vernice": "bianco",
+  "fonte": "dossier 19 §12.1, §21.1; 14 §1.7 (L e La: valore centrale degli intervalli 7-8 e 15-18); H: media di https://en.wikipedia.org/wiki/Schempp-Hirth_Discus (1,27) e https://en.wikipedia.org/wiki/Schleicher_ASK_21 (1,55)",
+  "conf": "B",
+  "rappresenta": "Ka 8, ASK 13, ASK 21, Discus, LS4, ASW 20: stessa forma, misure medie di classe",
+  "forma": {
+   "tipo": "leggero",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.35,
+   "ala_x": 0.3,
+   "corda": 0.14,
+   "fus_d": 0.7,
+   "muso": 0.3,
+   "coda": 0.35,
+   "coda_r": 0.2,
+   "n": 0,
+   "mot": "nessuno",
+   "coda_tipo": "T",
+   "stab_ap": 3.0,
+   "derive": 1,
+   "der_c": 0.12,
+   "gambe": 0.0,
+   "tettuccio": true
+  }
+ },
+ {
+  "id": 465,
+  "famiglia": "aereo",
+  "L": 7.6,
+  "La": 15.3,
+  "H": 1.68,
+  "vernice": "bianco",
+  "fonte": "dossier 19 §12.1 (tipo, senza misure); misure del SF 25 Falke Rotax da https://en.wikipedia.org/wiki/Scheibe_SF_25_Falke; forma uguale a quella degli alianti (guscio Aliante): l'elica del motore non è resa",
+  "conf": "M",
+  "forma": {
+   "tipo": "leggero",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.35,
+   "ala_x": 0.3,
+   "corda": 0.14,
+   "fus_d": 0.7,
+   "muso": 0.3,
+   "coda": 0.35,
+   "coda_r": 0.2,
+   "n": 0,
+   "mot": "nessuno",
+   "coda_tipo": "T",
+   "stab_ap": 3.0,
+   "derive": 1,
+   "der_c": 0.12,
+   "gambe": 0.0,
+   "tettuccio": true
+  }
+ },
+ {
+  "id": 466,
+  "famiglia": "aereo",
+  "L": 12.4,
+  "La": 18.2,
+  "H": 4.1,
+  "vernice": "argento",
+  "fonte": "dossier 19 §14, §21.1 (tipi, senza misure); misure dell'An-2 (ala superiore 18,2; inferiore 14,2) da https://en.wikipedia.org/wiki/Antonov_An-2",
+  "conf": "M",
+  "rappresenta": "Z-37 Čmelák (monoplano agricolo, misure proprie non rilevate)",
+  "forma": {
+   "tipo": "leggero",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.85,
+   "ala_x": 0.3,
+   "corda": 0.17,
+   "fus_d": 1.9,
+   "naso": 0.6,
+   "muso": 0.22,
+   "coda": 0.5,
+   "coda_r": 0.15,
+   "n": 1,
+   "mot": "elica_muso",
+   "elica_d": 3.6,
+   "stab_ap": 5.2,
+   "derive": 1,
+   "gambe": 0.6,
+   "tettuccio": true,
+   "extra": [
+    {
+     "p": "solido",
+     "punti": [
+      [
+       2.4800000000000004,
+       -7.1,
+       -0.45
+      ],
+      [
+       2.4800000000000004,
+       7.1,
+       -0.45
+      ],
+      [
+       0.5800000000000005,
+       -7.1,
+       -0.45
+      ],
+      [
+       0.5800000000000005,
+       7.1,
+       -0.45
+      ],
+      [
+       2.4800000000000004,
+       -7.1,
+       -0.55
+      ],
+      [
+       2.4800000000000004,
+       7.1,
+       -0.55
+      ],
+      [
+       0.5800000000000005,
+       -7.1,
+       -0.55
+      ],
+      [
+       0.5800000000000005,
+       7.1,
+       -0.55
+      ]
+     ],
+     "m": "argento"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.5800000000000005,
+      3.5,
+      -0.5
+     ],
+     "a": [
+      1.5800000000000005,
+      3.5,
+      0.85
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.5800000000000005,
+      6.8,
+      -0.5
+     ],
+     "a": [
+      1.5800000000000005,
+      6.8,
+      0.85
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.5800000000000005,
+      -3.5,
+      -0.5
+     ],
+     "a": [
+      1.5800000000000005,
+      -3.5,
+      0.85
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.5800000000000005,
+      -6.8,
+      -0.5
+     ],
+     "a": [
+      1.5800000000000005,
+      -6.8,
+      0.85
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.0800000000000005,
+      0.8,
+      -0.8
+     ],
+     "a": [
+      2.0800000000000005,
+      3.5,
+      0.85
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      2.0800000000000005,
+      -0.8,
+      -0.8
+     ],
+     "a": [
+      2.0800000000000005,
+      -3.5,
+      0.85
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 467,
+  "famiglia": "aereo",
+  "L": 9.22,
+  "La": 14.63,
+  "H": 2.74,
+  "vernice": "bianco",
+  "fonte": "dossier 19 §12.2 (tipo, senza misure); misure del DHC-2 Beaver (senza galleggianti) da https://en.wikipedia.org/wiki/De_Havilland_Canada_DHC-2_Beaver",
+  "conf": "M",
+  "rappresenta": "Cessna 185 e DHC-3 Otter su galleggianti: misure proprie non rilevate",
+  "forma": {
+   "tipo": "leggero",
+   "pos": "alta",
+   "freccia": 0,
+   "punta": 0.9,
+   "ala_x": 0.28,
+   "corda": 0.17,
+   "fus_d": 1.3,
+   "naso": 0.5,
+   "muso": 0.25,
+   "coda": 0.55,
+   "coda_r": 0.15,
+   "n": 1,
+   "mot": "elica_muso",
+   "elica_d": 2.6,
+   "stab_ap": 3.7,
+   "derive": 1,
+   "gambe": 0.45,
+   "tettuccio": true,
+   "extra": [
+    {
+     "p": "cilindro",
+     "da": [
+      2.766,
+      1.2,
+      -1.6
+     ],
+     "a": [
+      -3.6880000000000006,
+      1.2,
+      -1.6
+     ],
+     "r0": 0.38,
+     "r1": 0.38,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "cilindro",
+     "da": [
+      2.766,
+      -1.2,
+      -1.6
+     ],
+     "a": [
+      -3.6880000000000006,
+      -1.2,
+      -1.6
+     ],
+     "r0": 0.38,
+     "r1": 0.38,
+     "n": 8,
+     "m": "bianco"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.8440000000000003,
+      0.4,
+      -0.5
+     ],
+     "a": [
+      1.8440000000000003,
+      1.2,
+      -1.5
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.8440000000000003,
+      -0.4,
+      -0.5
+     ],
+     "a": [
+      1.8440000000000003,
+      -1.2,
+      -1.5
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.383,
+      0.4,
+      -0.5
+     ],
+     "a": [
+      -1.383,
+      1.2,
+      -1.5
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      -1.383,
+      -0.4,
+      -0.5
+     ],
+     "a": [
+      -1.383,
+      -1.2,
+      -1.5
+     ],
+     "s": 0.07,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.9284,
+      0.5,
+      -0.5
+     ],
+     "a": [
+      1.7284,
+      3.5,
+      0.65
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    },
+    {
+     "p": "asta",
+     "da": [
+      1.9284,
+      -0.5,
+      -0.5
+     ],
+     "a": [
+      1.7284,
+      -3.5,
+      0.65
+     ],
+     "s": 0.06,
+     "m": "metallo"
+    }
+   ]
+  }
+ },
+ {
+  "id": 649,
+  "famiglia": "aereo",
+  "L": 19.43,
+  "La": 13.05,
+  "H": 5.63,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 11 §8.6",
+  "conf": "M",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 40,
+   "punta": 0.2,
+   "ala_x": 0.38,
+   "corda": 0.3,
+   "fus_d": 2.2,
+   "muso": 0.28,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.5,
+   "stab_ap": 8.6,
+   "derive": 2,
+   "der_inclina": 0.25,
+   "prese": true,
+   "gambe": 0.6
+  }
+ },
+ {
+  "id": 650,
+  "famiglia": "aereo",
+  "L": 46.61,
+  "La": 44.42,
+  "H": 12.73,
+  "vernice": "grigio_chiaro",
+  "fonte": "dossier 11 §8.6; 04 §5.4",
+  "conf": "M",
+  "forma": {
+   "tipo": "linea",
+   "pos": "bassa",
+   "freccia": 35,
+   "punta": 0.25,
+   "ala_x": 0.36,
+   "corda": 0.2,
+   "fus_d": 3.76,
+   "muso": 0.12,
+   "n": 4,
+   "mot": "ala",
+   "mot_d": 1.4,
+   "stab_ap": 14.0,
+   "derive": 1,
+   "gambe": 1.2,
+   "tettuccio": false,
+   "rotodome": 9.1
+  }
+ },
+ {
+  "id": 651,
+  "famiglia": "aereo",
+  "L": 16.72,
+  "La": 11.255,
+  "H": 5.95,
+  "vernice": "grigio_aereo",
+  "fonte": "dossier 11 §8.6; La: valore centrale tra 13,91 e 8,60",
+  "conf": "M",
+  "rappresenta": "Tornado ADV (misure dell'IDS)",
+  "forma": {
+   "tipo": "caccia",
+   "pos": "alta",
+   "freccia": 50,
+   "punta": 0.3,
+   "ala_x": 0.42,
+   "corda": 0.24,
+   "fus_d": 1.9,
+   "muso": 0.3,
+   "n": 2,
+   "mot": "fus_coda",
+   "mot_d": 1.2,
+   "stab_ap": 6.7,
+   "derive": 1,
+   "prese": true,
+   "gambe": 0.9
+  }
+ }
+]
