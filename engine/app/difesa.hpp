@@ -150,6 +150,11 @@ public:
     std::uint64_t seme() const { return seme_; }
     std::uint64_t impronta() const;
     void fattore_allerta(double f) { allerta_ritardo_s_ *= f; }   // dalle regole del volo
+    void falsi_radar(bool si) { for (auto& r : radar_) r->falsi(si); }
+    void allerta_da_fuori(double t) {   // una chiamata da un altro centro: si sta all'erta, senza sapere dove. Dossier 23 §1.8, AMIS
+        if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
+        allerta_fino_ = t + allerta_ritardo_s_ + allerta_durata_s_;
+    }
 
 private:
     // Ogni batteria ha la sua catena d'ingaggio, i suoi radar, i suoi missili. Non si passano bersagli fra loro: il centro di controllo non è ancora nel motore
@@ -157,12 +162,14 @@ private:
         StatoBatteria stato = StatoBatteria::riposo;
         double t_stato = 0.0, t_ultima_traccia = -1e9, t_ultimo_lancio = -1e9;
         int hpi = -1;   // l'HPI assegnato (indice in radar_)
+        int valutata = 0;   // la traccia che l'ICC sta valutando: un'altra si rivaluta da capo
     };
     void cambia(Batteria& b, StatoBatteria s);
     void catena(int indice, double t, const BersaglioRadar& p);
     void metti_fuori_uso(ElementoSito& e);
     std::vector<std::array<double, 2>> centri_catalogo_;
     void aggiorna_centro(double t, const BersaglioRadar& p);
+    BersaglioRadar dove_mira(int id, const BersaglioRadar& p) const;   // la traccia di quell'id: un eco falso è dove lo dicono i radar. Altrimenti il Prizrak, senza l'errore della battuta
     double distanza_batteria(int indice, const BersaglioRadar& p) const;   // dal primo HPI vivo; −1 se non ne ha
     struct Centro {
         bool attivo = false, sa = false;
@@ -170,6 +177,7 @@ private:
         double ritardo_traccia_s = 20.0, ritardo_batteria_s = 30.0, perdita_s = 30.0, autodifesa_m = 15000.0;
         double t_prima = -1.0, t_ultima = -1e9, t_ordine = 0.0;
         int assegnata = -1;
+        int mirato = 0;   // quale traccia ha dato l'ordine: 0 il Prizrak di cui si ha il punto
     } centro_;
     void ascolta(double t, const BersaglioRadar& p);
     void lancia(int indice, double t, const BersaglioRadar& p);

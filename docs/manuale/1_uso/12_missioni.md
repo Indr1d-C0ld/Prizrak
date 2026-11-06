@@ -245,9 +245,23 @@ Di notte li riconosci dalle luci: rossa a sinistra, verde a destra, bianca in co
 - **Nasconderti fra gli altri.** Dentro la cella di un radar, fascio e distanza, due aerei fanno un'eco sola, quella del più forte. Se stai entro poche centinaia di metri da un aereo di linea, la tua eco non esce, tranne circa una battuta su tredici. Lontano, a 100 km, la cella è larga quasi 2 km. Col radar a onda continua della batteria (CWAR) serve anche la stessa velocità verso il radar, e un 3D come il TPS-43E separa in quota. Nessuno l'ha mai fatto davvero in guerra fredda: sei tu a volerlo, e tenere la posizione è difficile.
 - **Quando esci di lì, compare un'eco nuova.**
 
-Le batterie reagiscono solo a chi non risponde all'IFF: quindi, fra chi vola oggi, a te. Non sparano agli aerei di linea. Nel debriefing vedi per quanto sei stato una traccia ignota per il centro, e quante battute ti ha coperto il traffico; nel replay, i voli e il quadro del centro (§15).
+Le batterie reagiscono solo a chi non risponde all'IFF e non è stato annunciato. Non sparano agli aerei di linea. Nel debriefing vedi per quanto sei stato una traccia ignota per il centro, e quante battute ti ha coperto il traffico; nel replay, i voli e il quadro del centro (§15).
 
-**Che cosa non fanno ancora.** Non ti vedono, non ti sentono e non parlano; nessun controllore guarda davvero lo schermo, e nessuno si muove per una traccia ignota. Non ci si può sbattere contro, né colpirli. Non rullano: compaiono in testa alla pista e spariscono a fine corsa. Non hanno imprevisti. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
+**Chi guarda il quadro** (*nodo 50, versione 0.50.0*). Davanti a ogni quadro c'è una persona, e un'eco ignota per lei è normale.
+
+- **Il controllore civile** non guarda un'eco che dura meno di tre giri d'antenna. Poi ci può fare caso, con più facilità se il settore è scarico. Se sei un jet che taglia le rotte in uso, se ne accorge quasi sempre entro due minuti. Può avvisare un volo che ti viene incontro e farlo virare, ma spesso non lo fa. A volte chiama i militari: di notte e nei festivi molto meno, e la chiamata arriva minuti dopo. A quel punto la difesa si mette all'erta, senza sapere dove sei.
+- **Il centro militare** guarda ogni traccia che resta ignota, dopo aver controllato IFF e piani, e la passa al settore. Chi la riceve non c'è ancora.
+- **Echi falsi.** Ogni radar ogni tanto vede qualcosa che non c'è, che dura qualche minuto e fa traccia. Una batteria può perdere tempo a valutarlo e tenerci sopra l'illuminatore mentre tu passi. Non si aggancia e non lancia: dietro non c'è niente.
+- **Tracce confuse.** A meno di 1,5 km da un aereo di linea la tua traccia può finire sotto la sua etichetta e sparire dal quadro; quando vi separate è una traccia nuova, da guardare da capo.
+- **Transponder guasti.** Circa un volo su duecento non risponde, e l'ha detto. Lo si riconosce solo perché sta dove dice il suo piano; se gli voli vicino, puoi prendere il suo nome.
+
+**L'altra parte** (*nodo 50*). Anche la RDT e i sovietici hanno i loro radar e i loro centri: COTTBUS, civile, e ZGS FUERSTENWALDE, militare, con P-37, P-18 e P-19. Quasi tutte le posizioni sono una stima. I radar metrici come il P-18 ti vedono molto meglio di quelli NATO: il tuo rivestimento lì non serve. All'est gli aerei occidentali non rispondono all'interrogatore: si riconoscono solo per posizione, se hanno un piano che passa di là. Dall'altra parte del confine nessuno si preoccupa di chi non risponde: sei un problema solo dalla parte loro.
+
+**ZGS di solito ti vede già dal primo minuto, e non fa niente:** per ora è solo una riga nel debriefing. Che cosa faccia un centro sovietico davanti a un aereo sconosciuto che è in realtà il nostro resta da decidere.
+
+Nel debriefing vedi quando un centro ha avuto la tua eco, chi ci ha fatto caso e quanti echi notati erano falsi. In volo non senti niente di tutto questo.
+
+**Che cosa non fanno ancora.** Gli aerei non ti vedono, non ti sentono e non parlano; le frasi dei controllori non si sentono. Il settore e i caccia non ricevono il passaggio. Non ci si può sbattere contro, né colpirli. Non rullano: compaiono in testa alla pista e spariscono a fine corsa. Non hanno guasti oltre al transponder, e il volo dopo non risente di una deviazione. Un illuminatore non si aggancia all'aereo sbagliato. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 

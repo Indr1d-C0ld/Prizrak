@@ -187,6 +187,25 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Chi guarda il quadro (nodo 50, 0.50.0)
+
+Il primo agente del progetto, e quel che gli serve per sbagliare (`docs/06_progetto_mondo_vivo.md` §3.3, dossier 23 §1.8, §6.3, §6.7, dossier 13 §5). I nodi da qui scalano di uno: le fasi attive sono il 51.
+
+- **`Controllore`** (`app/controllore.*`), una volta al secondo per centro. Il civile: meno di 35 s di traccia non la guarda; poi 0,5–0,1 al minuto secondo le tracce attorno (entro 100 km, 3–12), 1,2 se è un jet e ha rotte a 30 km. Se ci fa caso: chi ha entro 25 km e gli viene incontro lo avvisa col 35% e lo sposta di 30° per 3 minuti; chiama i militari col 30% se sono in sala (feriali, 06:45–tramonto; dato del 1972), col 10% se no, e la chiamata arriva dopo 2–10 minuti. Il militare guarda quando il confronto è finito, e passa al settore. Tutto STIMA del §6.7. Non sa chi c'è dietro.
+- **Deviazioni** (`VoloCalendario::devia`): il volo vira, torna sul piano e arriva più tardi; il disegno e i radar lo vedono dov'è. Il volo dopo non lo sa ancora (nodo 51). Il calendario si rifà al volo seguente.
+- **Chi riceve la chiamata:** a ovest `DifesaAerea::allerta_da_fuori`, cioè allerta senza sapere dove. A est, per ora, un fatto.
+- **Echi falsi** (`Radar::passo_falsi`, `falsi_per_ora`, di serie 4 l'ora per radar, STIMA): nascono da soli, durano 30–180 s, si muovono a 15–50 m/s, escono al 70% per giro, fanno traccia. Id negativo. Solo col traffico.
+- **La catena d'ingaggio con un eco falso:** sceglie la traccia più vicina, valuta **quella** (`Batteria::valutata`; un'altra si rivaluta da capo), punta l'illuminatore di là. Dietro non c'è niente, quindi non aggancia e non lancia, e nel frattempo l'HPI è occupato. L'aggancio vale solo se guarda proprio il Prizrak. Guida e balistica non cambiano.
+- **Scambi di traccia** (`QuadroRadar`): due tracce entro 1,5 km: chi non risponde finisce sotto l'etichetta dell'altro, col 10% al secondo, sparisce e poi riapre come traccia nuova; fra due con codice le etichette si scambiano, col 2% al secondo, e tornano giuste al confronto dopo 60 s. Nessun dato: STIMA.
+- **Transponder guasti** (`transponder_guasto`, 0,5% dei voli, STIMA): non rispondono; annunciati, quindi `annunciato` li toglie da chi non risponde per la difesa; si riconoscono per posizione, entro 15 km dal piano. Un Prizrak vicino a uno di loro può prenderne il nome.
+- **Est:** tre centri in `rete.toml`: Francoforte, Cottbus (ACC RDT, AVIA-B), ZGS Fürstenwalde (P-37, P-18, P-19: `data/radar/`). Posizioni STIMA, salvo Inselsberg e Brocken. `interrogatore = "sovietico"`: gli occidentali non rispondono, Tu e Il sì (`risponde_est`). L'est conosce solo i piani di chi vola di là (`noto_est`) e li riconosce per posizione.
+- **Il confine** (`CalendarioAereo::a_est`, semplificato da `tools/mondo/militare.json`): chi non risponde è `sconosciuta` dalla parte nostra, `oltre` dall'altra.
+- **I metrici** vedono il Prizrak molto meglio: la firma a 0,15 GHz c'è già. ZGS lo vede prima di tutti, in «Porta aperta» dal primo minuto. Nessuno reagisce: la decisione sui «nostri» del progetto §8 resta aperta.
+- **Impronta del pilota:** da `254FA3ED5B1DB2E4` a `57150A3D8045AE5F`, stessi 25.479 passi. Senza i dati del traffico torna `21310ECDE2A25405`.
+- **Attenzione:** il pilota di riferimento è una sola estrazione. Prima della `valutata`, un eco falso vicino alla batteria lo abbatteva: era un difetto, e l'ho corretto. Ma resta vero che un eco falso può cambiare l'esito.
+- **Non ancora:** un solo controllore per centro, senza settori né stanchezza. Le frasi non si sentono: radio al nodo 52. Il settore e il QRA non ricevono il passaggio: nodo 53. Niente radar sul Baltico e oltre il bordo est. Niente SAM dell'est. Illuminatori che si agganciano al bersaglio sbagliato: dopo il nodo 53.
+- **Prove:** `test/prove_controllore.cpp`.
+
 ### Tracce e quadro radar (nodo 49, 0.49.0)
 
 Il cielo entra nella simulazione: ogni radar ha davanti tutti i voli, e nasce un quadro per centro (`docs/06_progetto_mondo_vivo.md` §3.3, dossier 23 §6.5–6.7, §6.14).
@@ -195,13 +214,13 @@ Il cielo entra nella simulazione: ogni radar ha davanti tutti i voli, e nasce un
 - **La cella** (`Radar::chi_copre`): solo per chi non risponde. Dentro fascio e `risoluzione_m` (e `fascio_el` per i 3D, e 10 m/s di Doppler per i `pd` e `cw`, che non guardano la distanza), se l'altro è più forte l'eco non esce, salvo il 7,5% di «ghost» (§6.14). `Passaggio::nascosto_da`, `Radar::nascoste`.
 - **Tracce:** `Radar::tracce` dà di ogni traccia aperta l'ultima battuta con un quarto di cella d'errore e la velocità dalle battute. L'id c'è solo per debriefing, replay e prove.
 - **`QuadroRadar`** (`app/quadro_radar.*`), una volta al secondo: fonde per vicinanza, 6 km e stesso codice; il militare decide in 60–180 s, il civile subito; con codice e piano entro 60 km ha il nome, 7000 è VFR, il resto è ignoto. Due: il centro della difesa (i radar `par`, `cwar`, `tps43e`) e Francoforte (radar civili di `rete.toml`, `data/radar/grs_3100.toml`, STIMA C1: primario sullo schermo).
-- **La catena d'ingaggio** legge `traccia_senza_risposta`, non più l'id: oggi fra chi non risponde c'è solo il Prizrak. Con i militari (nodo 52) dovrà scegliere. Illuminatore e missili restano sull'id: sono cambiati solo i dati di ingresso, non guida e balistica.
+- **La catena d'ingaggio** legge `traccia_senza_risposta`, non più l'id: oggi fra chi non risponde c'è solo il Prizrak. Dal nodo 50 sceglie il più vicino al radar. Illuminatore e missili restano sull'id: sono cambiati solo i dati di ingresso, non guida e balistica.
 - **Calendario:** `codice_ssr`, `sigma_m2`, `modo_c`. La coda ora continua oltre la mezzanotte (`flotta` passa da un giorno all'altro).
 - **Nastro:** `PRZRPLY5`. I `3` e i `4` si rivedono senza traffico, com'erano stati volati: il lettore aggiunge `r_traffico_aereo=0`.
 - **Costo misurato:** 200 aerei e 10 radar sul terreno vero, 309 µs per passo, l'1,9% dei 16,7 ms. In volo vero al momento sono 20–30 aerei.
 - **Impronta del pilota:** da `21310ECDE2A25405` a `254FA3ED5B1DB2E4`, stessi 25.479 passi. È dichiarato: la difesa ora ha nel suo stato anche le tracce dei voli, e ci sono i due quadri. Lo stesso pilota senza i dati del traffico torna `21310ECDE2A25405`.
 - **Corretto sul nodo 48:** il disegno e la simulazione usano lo stesso calendario, caricato al primo passo.
-- **Non ancora:** nessuno guarda il quadro: il controllore e l'attenzione del §6.7 vengono col nodo 50; collisioni e scia pure. Falsi allarmi e scambi di traccia nell'estrattore no. Niente radar della RDT e sovietici. Tutti i transponder funzionano. Illuminatori non confusi dall'eco vicina: un Hawk che si aggancia all'aereo sbagliato è la richiesta dell'utente sugli errori (progetto §3.3), dopo il nodo 52.
+- **Non ancora:** quel che manca è passato al nodo 50. Illuminatori non confusi dall'eco vicina: un Hawk che si aggancia all'aereo sbagliato è la richiesta dell'utente sugli errori (progetto §3.3), dopo il nodo 53.
 - **Prove:** `test/prove_quadro_radar.cpp`.
 
 ### Il calendario e i voli sul piano (nodo 48, 0.48.0)
@@ -215,7 +234,7 @@ Il primo dei nodi del mondo vivo (`docs/06_progetto_mondo_vivo.md` §7, dossier 
 - **Non tocca la simulazione:** l'impronta resta `21310ECDE2A25405`. La regola `traffico_aereo` è sul nastro come le altre, ma per ora cambia solo quel che si vede. Dal nodo 49 non è più così.
 - **Corretto:** in `VoloProva::traffico_ora` il giorno della settimana era indietro di uno (sabato e domenica sbagliati per le strade). Il 17 ottobre è venerdì, quindi la missione non cambia.
 - **Riga di comando:** `prizrak --calendario-aereo <giorno> [ora]` stampa il giorno, o chi è in volo a quell'ora e dove.
-- **Limiti:** non rullano, non hanno sinistri. Niente radar, niente collisioni, niente radio, niente militari: nodi 49–52. Se chi è fuori teatro arriva da «X_NORD» e simili, è un ingresso già in quota e non un aeroporto.
+- **Limiti:** non rullano, non hanno sinistri. Radar: nodo 49. Collisioni, radio, militari: nodi 51–53. Se chi è fuori teatro arriva da «X_NORD» e simili, è un ingresso già in quota e non un aeroporto.
 - **Prove:** `test/prove_traffico_aereo.cpp`.
 
 ### Le opzioni estese (nodo 47, 0.47.0)
@@ -225,7 +244,7 @@ Il primo dei nodi del mondo vivo (`docs/06_progetto_mondo_vivo.md` §7, dossier 
 - **Nastro:** `PRZRPLY4`, con le regole in testa dopo lo stato; i `3` si leggono ancora, come regole vere. `ScenaReplay` le impone al suo volo. Vuote: vere.
 - **Grafica:** `ResaTerreno::pixel_per_cella`, `Popolamento::dettaglio` (soglie e tetti del livello di dettaglio; è di tutti i voli, come il mondo), ombre, riflessi, pioggia, riga degli F/S. `Finestra::imposta`: scala, schermo intero, vsync, gamma sulla tavolozza. `Audio::livello`, altezza del Morse.
 - **Con «non ti abbattono»** la scena ignora l'evento `abbattuto`: la difesa non ne tiene conto e continua a sparare.
-- **Non ancora:** bombe, guida e sgancio (blocco); limiti della torretta; radar; difficoltà e regole di partita (nodo 56).
+- **Non ancora:** bombe, guida e sgancio (blocco); limiti della torretta; radar; difficoltà e regole di partita (nodo 57).
 - **Impronta del pilota:** invariata, `21310ECDE2A25405`. **Le regole sono provate da prove automatiche; finestra, schermo intero, vsync, gamma e audio solo compilati: da vedere a mano.**
 
 ### Pausa, tasti, TCA e mascherina (nodo 46, 0.46.0)

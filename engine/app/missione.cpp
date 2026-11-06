@@ -188,21 +188,27 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
         if (d->avvistato() && !avvistato_) evento("visto a occhio da " + d->chi_ha_visto());
         avvistato_ = d->avvistato();
-        // i quadri radar: una riga la prima volta, e quanto l'ha coperto il traffico
-        if (const QuadroRadar* q = v.quadro_civile(); q && q->prizrak_visto() && !su_quadro_civile_) {
-            su_quadro_civile_ = true;
-            evento("eco senza risposta sul quadro di " + q->nome());
+        // i centri: la prima volta che hanno un'eco, e quando qualcuno ci fa caso e sei tu
+        for (int i = 0; i < v.quanti_centri(); ++i) {
+            const QuadroRadar& q = v.quadro_del_centro(i);
+            if (static_cast<int>(centri_visti_.size()) <= i) centri_visti_.resize(static_cast<std::size_t>(i) + 1, false);
+            if (q.prizrak_visto() && !centri_visti_[static_cast<std::size_t>(i)]) {
+                centri_visti_[static_cast<std::size_t>(i)] = true;
+                evento("eco senza risposta sul quadro di " + q.nome());
+            }
+        }
+        for (; fatti_letti_ < v.fatti_cielo().size(); ++fatti_letti_) {
+            const FattoCielo& f = v.fatti_cielo()[fatti_letti_];
+            if (f.id_vero == 1) evento(f.chi + ": " + f.testo);
         }
         if (const QuadroRadar* q = v.quadro_militare()) {
-            if (q->prizrak_sconosciuto_s() > 0.0 && !su_quadro_militare_) {
-                su_quadro_militare_ = true;
-                evento("traccia sconosciuta sul quadro di " + q->nome());
-            }
             quadro_sconosciuto_s_ = q->prizrak_sconosciuto_s();
             nome_quadro_ = q->nome();
             battute_nascoste_ = 0;
             for (const auto& r : d->radar()) battute_nascoste_ += r->nascoste(1);
         }
+        echi_notati_ = 0, echi_falsi_ = 0;
+        for (int i = 0; i < v.quanti_centri(); ++i) echi_notati_ += v.controllore_del_centro(i).notate(), echi_falsi_ += v.controllore_del_centro(i).notate_false();
         if (esposizione_.empty()) {
             for (std::size_t i = 0; i < radar.size(); ++i) {
                 // nomi brevi per il debriefing: «HPI A», «PAR», «TPS-43E»; davanti il posto, per i siti fuori dalla missione
@@ -346,6 +352,7 @@ std::vector<std::string> Missione::osservazioni() const {
     }
     if (scia_s_ > 60.0) o.push_back("Scia per " + std::to_string(static_cast<int>(scia_s_)) + " s: ti hanno visto da lontano.");
     if (quadro_sconosciuto_s_ > 0.0) o.push_back("Traccia ignota per " + nome_quadro_ + ": " + std::to_string(static_cast<int>(quadro_sconosciuto_s_)) + " s.");
+    if (echi_notati_ > 0) o.push_back("Echi notati dai centri: " + std::to_string(echi_notati_) + ", falsi " + std::to_string(echi_falsi_) + ".");
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)

@@ -494,11 +494,29 @@ void DifesaAerea::osserva_colonne(double t, double dt, const std::vector<OcchiCo
     }
 }
 
+BersaglioRadar DifesaAerea::dove_mira(int id, const BersaglioRadar& p) const {
+    BersaglioRadar q = p;
+    if (id < 0)
+        for (const auto& r : radar_)
+            if (const TracciaRadar* k = r->traccia_di(id)) {
+                q.x = k->x, q.y = k->y;
+                break;
+            }
+    return q;
+}
+
 void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
     // i radar di scoperta riportano al centro; con le tracce di tutti sa che c'è qualcuno dopo il ritardo, e dopo l'altro ritardo l'ordine arriva a una batteria sola: la più vicina che può
     bool vede = false;
+    centro_.mirato = 0;
     for (const auto& e : elementi_)
-        if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e") && radar_[static_cast<std::size_t>(e.radar)]->traccia_senza_risposta()) vede = true;
+        if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e")) {
+            const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
+            if (!r.traccia_senza_risposta()) continue;
+            vede = true;
+            if (centro_.mirato == 0) centro_.mirato = r.senza_risposta_vicina();
+        }
+    const BersaglioRadar q = dove_mira(centro_.mirato, p);
     // il punto dei due ascoltatori arriva per la sua strada, col suo ritardo (allerta_esm)
     const bool punto = (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_;
     if (vede || punto) {
@@ -513,15 +531,15 @@ void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
     centro_.sa = centro_.t_prima >= 0.0 && t - centro_.t_prima >= centro_.ritardo_traccia_s;
     if (!centro_.sa) return;
     const auto a_tiro = [&](int i) {
-        const double d = distanza_batteria(i, p);
+        const double d = distanza_batteria(i, q);
         return d >= 0.0 && d <= ingaggio_max_m_;
     };
     if (centro_.assegnata >= 0 && a_tiro(centro_.assegnata)) return;
     centro_.assegnata = -1;
     double meglio = 1e18;
     for (int i = 0; i < static_cast<int>(batterie_.size()); ++i)
-        if (a_tiro(i) && distanza_batteria(i, p) < meglio) {
-            meglio = distanza_batteria(i, p);
+        if (a_tiro(i) && distanza_batteria(i, q) < meglio) {
+            meglio = distanza_batteria(i, q);
             centro_.assegnata = i;
         }
     if (centro_.assegnata >= 0) centro_.t_ordine = t + (punto ? 0.0 : centro_.ritardo_batteria_s);
@@ -531,14 +549,18 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     Batteria& b = batterie_[static_cast<std::size_t>(indice)];
     // catena d'ingaggio dell'I-HAWK (dossier 04 §2.3): PAR e CWAR scoprono, l'ICC valuta, l'HPI acquisisce e aggancia
     bool scoperto = false;
-    int hpi_libero = -1;
+    int hpi_libero = -1, scelta = 0;   // quale traccia guarda: chi non risponde, il più vicino a un radar. Può non esserci nessuno dietro
     for (const auto& e : elementi_) {
         if (e.radar < 0 || e.batteria != indice) continue;
         const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
-        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia_senza_risposta()) scoperto = true;   // chi risponde all'IFF non è un problema: fra quelli che non rispondono, per ora c'è solo il Prizrak
+        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia_senza_risposta()) {   // chi risponde all'IFF non è un problema
+            scoperto = true;
+            if (scelta == 0) scelta = r.senza_risposta_vicina();
+        }
         if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
     }
-    const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->traccia(p.id);
+    // l'illuminatore ha agganciato solo se guarda proprio lui: su un eco falso non si aggancia niente
+    const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->inseguito() == p.id && radar_[static_cast<std::size_t>(b.hpi)]->traccia(p.id);
     // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar. Vale per la batteria della missione: non c'è ancora chi lo smisti alle altre
     // l'ordine del centro: la batteria sa dov'è senza averlo scoperto, e punta l'HPI di là. Agganciarlo resta affare del radar. Senza centro, il punto dei due ascoltatori va alla batteria della missione
     const bool punto = centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_);
@@ -564,7 +586,9 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
         cambia(b, StatoBatteria::riposo);
     };
     // oltre questa distanza non si assegna un illuminatore, e quello assegnato molla: il missile non ci arriverebbe
-    const auto a_tiro = [&](int r) { return std::hypot(radar_[static_cast<std::size_t>(r)]->x() - p.x, radar_[static_cast<std::size_t>(r)]->y() - p.y) <= ingaggio_max_m_; };
+    if (scelta == 0) scelta = centro_.attivo && centro_.assegnata == indice && centro_.mirato != 0 ? centro_.mirato : p.id;
+    const BersaglioRadar mira = dove_mira(b.hpi >= 0 ? radar_[static_cast<std::size_t>(b.hpi)]->inseguito() : scelta, p);
+    const auto a_tiro = [&](int r) { return std::hypot(radar_[static_cast<std::size_t>(r)]->x() - mira.x, radar_[static_cast<std::size_t>(r)]->y() - mira.y) <= ingaggio_max_m_; };
     if (b.hpi >= 0 && !a_tiro(b.hpi)) {
         rinuncia();
         return;
@@ -572,13 +596,19 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     switch (b.stato) {
         case StatoBatteria::riposo:
         case StatoBatteria::scoperta:
-            if ((scoperto || punto) && !fuori_uso(indice, "bcc")) cambia(b, StatoBatteria::valutazione);   // senza BCC non c'è chi valuta
+            if ((scoperto || punto) && !fuori_uso(indice, "bcc")) {   // senza BCC non c'è chi valuta
+                b.valutata = scelta;
+                cambia(b, StatoBatteria::valutazione);
+            }
             break;
         case StatoBatteria::valutazione:
             if (t - b.t_ultima_traccia > perdita_s_ || fuori_uso(indice, "bcc")) rinuncia();
-            else if (nello_stato >= valutazione_s && hpi_libero >= 0 && a_tiro(hpi_libero)) {
+            else if (scelta != b.valutata) {
+                b.valutata = scelta;
+                cambia(b, StatoBatteria::valutazione);
+            } else if (nello_stato >= valutazione_s && hpi_libero >= 0 && a_tiro(hpi_libero)) {
                 b.hpi = hpi_libero;
-                radar_[static_cast<std::size_t>(b.hpi)]->insegui(p.id);
+                radar_[static_cast<std::size_t>(b.hpi)]->insegui(scelta);
                 cambia(b, StatoBatteria::acquisizione);
             }
             break;
@@ -586,7 +616,12 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
             if (hpi_traccia) cambia(b, StatoBatteria::aggancio);
             else if (nello_stato > acquisizione_max_s_) {
                 if (t - b.t_ultima_traccia > perdita_s_) rinuncia();
-                else cambia(b, StatoBatteria::acquisizione);   // ritenta
+                else if (scelta != b.valutata) {   // dietro la traccia non c'era nessuno: un'altra si guarda da capo, con l'illuminatore libero
+                    radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
+                    b.hpi = -1;
+                    b.valutata = scelta;
+                    cambia(b, StatoBatteria::valutazione);
+                } else cambia(b, StatoBatteria::acquisizione);   // ritenta
             }
             break;
         case StatoBatteria::aggancio:

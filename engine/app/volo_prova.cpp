@@ -247,9 +247,13 @@ std::string genere_struttura(const std::string& m) {
 void VoloProva::crea_difesa() {
     // la difesa della slice, se ci sono i dati (scenario, siti, modelli, radar); altrimenti si vola senza
     difesa_.reset();
-    quadro_civile_.reset();
-    quadro_militare_.reset();
+    centri_.clear();
     radar_civili_.clear();
+    fatti_cielo_.clear();
+    if (calendario_toccato_ && calendario_) {
+        calendario_->genera(calendario_->giorno(), calendario_->seme(), calendario_->scala());
+        calendario_toccato_ = false;
+    }
     colonne_.reset();
     lista_pronta_ = false;
     errore_difesa_.clear();
@@ -2166,7 +2170,7 @@ std::uint64_t VoloProva::impronta() const {
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
     h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
     for (const auto& r : radar_civili_) h = (h ^ r->impronta()) * 1099511628211ull;
-    if (quadro_civile_) h = (h ^ quadro_civile_->impronta() ^ (quadro_militare_->impronta() << 1)) * 1099511628211ull;
+    for (const auto& c : centri_) h = (h ^ c->quadro.impronta() ^ (c->controllore.impronta() << 1)) * 1099511628211ull;
     h ^= sistemi_.impronta();
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
 }
@@ -2240,7 +2244,8 @@ bool VoloProva::cielo_passo() {
     for (const VoloCalendario& v : calendario_->voli()) {
         if (!v.attivo(t_s)) continue;
         const PosaVolo p = v.posa_liscia(t_s);
-        piani_cielo_.push_back({v.codice_ssr, &v.nominativo, p.x, p.y});
+        const auto& tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)];
+        piani_cielo_.push_back({v.codice_ssr, &v.nominativo, p.x, p.y, v.transponder_guasto, v.noto_est});
         if (p.a_terra) continue;   // sulla pista non lo vede nessuno che conti
         BersaglioRadar b;
         b.id = ID_VOLI + v.coda;
@@ -2251,8 +2256,10 @@ bool VoloProva::cielo_passo() {
         b.destra = {std::cos(pr), -std::sin(pr), 0.0};
         b.pioggia = &campo_pioggia_;
         b.firma = &firme_voli_[static_cast<std::size_t>(v.tipo)];
-        b.codice = v.codice_ssr;
-        b.modo_c = calendario_->tipi()[static_cast<std::size_t>(v.tipo)].modo_c;
+        b.codice = v.transponder_guasto ? -1 : v.codice_ssr;
+        b.codice_est = !v.transponder_guasto && tipo.risponde_est ? v.codice_ssr : -1;
+        b.annunciato = v.transponder_guasto;
+        b.modo_c = !v.transponder_guasto && tipo.modo_c;
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
     }
@@ -2260,25 +2267,45 @@ bool VoloProva::cielo_passo() {
 }
 
 void VoloProva::quadri_passo(double t, double dt) {
-    if (!quadro_civile_) {
-        // i radar civili e i due quadri nascono col volo: stessi numeri a ogni ripartenza
-        constexpr int ID_RADAR_CIVILI = 9000;
-        radar_civili_.clear();
-        radar_del_civile_.clear();
-        for (const RadarCivile& r : calendario_->radar_civili()) {
-            radar_civili_.push_back(std::make_unique<Radar>(DatiRadar::carica(dati_ + "/radar/" + r.file + ".toml"), ID_RADAR_CIVILI + static_cast<int>(radar_civili_.size()), r.x, r.y, r.z));
-            radar_del_civile_.push_back(radar_civili_.back().get());
-        }
-        radar_del_militare_.clear();
+    if (centri_.empty()) {
+        // i centri e i loro radar nascono col volo: stessi numeri a ogni ripartenza. Il primo è quello NATO, con i radar della difesa
+        const std::uint64_t seme = difesa_->seme();
+        const auto nostro_ovest = [this](double x, double y) { return !calendario_->a_est(x, y); };
+        const auto nostro_est = [this](double x, double y) { return calendario_->a_est(x, y); };
+        const std::string nome_nato = difesa_->ha_centro() ? difesa_->nome_centro() : std::string("CRC");
+        centri_.push_back(std::make_unique<CentroCielo>(CentroCielo{QuadroRadar(nome_nato, true, seme + 1, false, nostro_ovest), {}, Controllore(nome_nato, true, seme + 1), false}));
         for (const auto& e : difesa_->elementi())
-            if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e")) radar_del_militare_.push_back(difesa_->radar()[static_cast<std::size_t>(e.radar)].get());
-        quadro_civile_ = std::make_unique<QuadroRadar>(calendario_->nome_quadro_civile(), false, difesa_->seme());
-        quadro_militare_ = std::make_unique<QuadroRadar>(difesa_->ha_centro() ? difesa_->nome_centro() : std::string("CRC"), true, difesa_->seme() + 1);
+            if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e")) centri_.front()->radar.push_back(difesa_->radar()[static_cast<std::size_t>(e.radar)].get());
+        difesa_->falsi_radar(true);
+        std::uint64_t quale = 2;
+        for (const CentroRete& c : calendario_->centri()) {
+            centri_.push_back(std::make_unique<CentroCielo>(CentroCielo{QuadroRadar(c.nome, c.militare, seme + quale, c.est, c.est ? std::function<bool(double, double)>(nostro_est) : std::function<bool(double, double)>(nostro_ovest)), {}, Controllore(c.nome, c.militare, seme + quale), c.est}));
+            ++quale;
+            for (const RadarCivile& r : calendario_->radar_civili())
+                if (r.centro == c.nome) {
+                    radar_civili_.push_back(std::make_unique<Radar>(DatiRadar::carica(dati_ + "/radar/" + r.file + ".toml"), 9000 + static_cast<int>(radar_civili_.size()), r.x, r.y, r.z));
+                    radar_civili_.back()->falsi(true);
+                    centri_.back()->radar.push_back(radar_civili_.back().get());
+                }
+        }
     }
     for (auto& r : radar_civili_) r->passo(t, dt, bersagli_cielo_, firma_, terreno_, difesa_->seme());
-    if (passi_ % 60 == 0) {
-        quadro_civile_->aggiorna(t, radar_del_civile_, piani_cielo_);
-        quadro_militare_->aggiorna(t, radar_del_militare_, piani_cielo_);
+    if (passi_ % 60 != 0) return;
+    // una volta al secondo: i quadri, e chi li guarda. Le deviazioni tornano nel calendario, così il volo è dove dice il disegno
+    const double ora = std::fmod(cielo_ora0_ + static_cast<double>(passi_) / 216000.0, 24.0);
+    const int settimana = ((cielo_giorno_ + 2) % 7 + 7) % 7;
+    const bool in_sala = settimana != 0 && settimana != 6 && ora >= 6.75 && sole_el_ > 0.0;   // dossier 23 §1.8: 06:45Z–SS+30, solo feriali, 1972
+    for (auto& c : centri_) {
+        c->quadro.aggiorna(t, c->radar, piani_cielo_);
+        c->controllore.passo(t, 1.0, c->quadro, in_sala);
+        for (FattoCielo& f : c->controllore.fatti()) fatti_cielo_.push_back(std::move(f));
+        c->controllore.fatti().clear();
+        const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+        for (const Deviazione& d : c->controllore.deviazioni())
+            if (calendario_->devia(d.nominativo, t_s, d.verso_gradi, d.durata_s)) calendario_toccato_ = true;
+        c->controllore.deviazioni().clear();
+        // la chiamata ai militari: all'ovest allerta la difesa. All'est, per ora, resta un fatto
+        if (c->controllore.chiamata_arrivata(t) && !c->est) difesa_->allerta_da_fuori(t);
     }
 }
 

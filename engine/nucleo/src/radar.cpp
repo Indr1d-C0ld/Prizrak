@@ -146,6 +146,8 @@ DatiRadar DatiRadar::carica(const std::string& p) {
     d.risoluzione_m = t["risoluzione_m"].value_or(d.risoluzione_m);
     d.fascio_el = t["fascio_el_deg"].value_or(d.fascio_el);
     d.ssr_km = t["ssr_km"].value_or(d.ssr_km);
+    d.interrogatore_sovietico = t["interrogatore"].value_or(std::string{"icao"}) == "sovietico";
+    d.falsi_per_ora = t["falsi_per_ora"].value_or(d.falsi_per_ora);
     if (const auto* mn = t["m_di_n"].as_array(); mn && mn->size() == 2) {
         d.m = static_cast<int>((*mn)[0].value<double>().value_or(2.0));
         d.n = static_cast<int>((*mn)[1].value<double>().value_or(3.0));
@@ -280,7 +282,24 @@ Radar::Stato& Radar::stato(int id) {
 }
 
 bool Radar::traccia_senza_risposta() const {
-    return std::any_of(stati_.begin(), stati_.end(), [](const Stato& s) { return s.traccia && s.codice < 0; });
+    return std::any_of(stati_.begin(), stati_.end(), [](const Stato& s) { return s.traccia && s.codice < 0 && !s.annunciato; });
+}
+
+int Radar::senza_risposta_vicina() const {
+    int id = 0;
+    double meglio = 1e30;
+    for (const Stato& s : stati_) {
+        if (!s.traccia || s.codice >= 0 || s.annunciato) continue;
+        const double d = std::hypot(s.ultima.x - x_, s.ultima.y - y_);
+        if (d < meglio) meglio = d, id = s.id;
+    }
+    return id;
+}
+
+const TracciaRadar* Radar::traccia_di(int id) const {
+    for (const Stato& s : stati_)
+        if (s.id == id && s.traccia) return &s.ultima;
+    return nullptr;
 }
 
 void Radar::tracce(std::vector<TracciaRadar>& fuori) const {
@@ -362,7 +381,7 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
     }
     // chi risponde al secondario si vede anche senza eco, e anche di traverso: dossier 23 §6.7
     constexpr double PD_SSR = 0.98;   // STIMA
-    if (p.visibile && b.codice >= 0 && r <= d_.ssr_km * 1000.0) p.pd = std::max(p.pd, PD_SSR);
+    if (p.visibile && risposta(b) >= 0 && r <= d_.ssr_km * 1000.0) p.pd = std::max(p.pd, PD_SSR);
     return p;
 }
 
@@ -493,40 +512,81 @@ int Radar::chi_copre(const BersaglioRadar& b, const Passaggio& p, const FirmaRad
 void Radar::valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme, const std::vector<BersaglioRadar>* tutti) {
     Stato& s = stato(b.id);
     ++s.scansioni;
-    s.codice = b.codice;
+    s.codice = risposta(b);
+    s.annunciato = b.annunciato;
     Passaggio p = stima(b, firma, terreno);
     p.t = t;
     p.scoperto = uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni) < p.pd;
     // Vicino a uno più grosso, un'eco sola: a volte ne escono due, il «ghost»: STIMA 5–10% per giro, dossier 23 §6.14. Chi risponde al secondario non si perde
     constexpr double PD_DUE_ECHI = 0.075;
     constexpr std::uint64_t ALTRA_ESTRAZIONE = 1ull << 40;
-    if (p.scoperto && tutti && tutti->size() > 1 && b.codice < 0)
+    if (p.scoperto && tutti && tutti->size() > 1 && s.codice < 0)
         if (const int chi = chi_copre(b, p, firma, terreno, *tutti); chi != 0 && uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni + ALTRA_ESTRAZIONE) >= PD_DUE_ECHI) {
             p.scoperto = false;
             p.nascosto_da = chi;
             ++s.nascoste;
         }
-    s.esiti.push_back(p.scoperto);
+    aggiorna_esiti(s, p.scoperto);
+    if (b.con_storia && s.storia.size() < 20000) s.storia.push_back(p);
+    if (p.scoperto) battuta(s, t, b.x, b.y, b.z, p.distanza, b.modo_c, s.codice, seme);
+}
+
+void Radar::aggiorna_esiti(Stato& s, bool preso) {
+    s.esiti.push_back(preso);
     while (static_cast<int>(s.esiti.size()) > d_.n) s.esiti.pop_front();
     const int presi = static_cast<int>(std::count(s.esiti.begin(), s.esiti.end(), true));
     if (!s.traccia && presi >= d_.m) s.traccia = true;
     if (s.traccia && presi == 0) s.traccia = false;
-    if (b.con_storia && s.storia.size() < 20000) s.storia.push_back(p);
-    if (p.scoperto) {
-        // la battuta, con l'errore dell'apparato: un quarto di cella. La velocità viene dalle battute, come per chi guarda lo schermo
-        const auto errore = [&](std::uint64_t quale) { return 2.0 * uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(b.id), s.scansioni + (quale << 41)) - 1.0; };
-        const double az = std::atan2(b.x - x_, b.y - y_) + errore(1) * 0.25 * d_.fascio_az * GRADI, dist = std::hypot(b.x - x_, b.y - y_) + errore(2) * 0.25 * d_.risoluzione_m;
-        const double xe = x_ + dist * std::sin(az), ye = y_ + dist * std::cos(az);
-        TracciaRadar& u = s.ultima;
-        if (u.t >= 0.0 && t > u.t) {
-            const double a = u.vx == 0.0 && u.vy == 0.0 ? 1.0 : 0.5;
-            u.vx += a * ((xe - u.x) / (t - u.t) - u.vx), u.vy += a * ((ye - u.y) / (t - u.t) - u.vy);
-        }
-        u.id = b.id, u.x = xe, u.y = ye, u.t = t, u.codice = b.codice;
-        // la quota la dice il modo C, o un 3D con il suo errore (mezzo fascio a quella distanza)
-        u.ha_quota = b.modo_c || d_.fascio_el > 0.0;
-        u.z = b.modo_c ? b.z : b.z + errore(3) * 0.25 * d_.fascio_el * GRADI * p.distanza;
+}
+
+void Radar::battuta(Stato& s, double t, double x, double y, double z, double distanza, bool modo_c, int codice, std::uint64_t seme) {
+    // la battuta, con l'errore dell'apparato: un quarto di cella. La velocità viene dalle battute, come per chi guarda lo schermo
+    const auto errore = [&](std::uint64_t quale) { return 2.0 * uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(s.id), s.scansioni + (quale << 41)) - 1.0; };
+    const double az = std::atan2(x - x_, y - y_) + errore(1) * 0.25 * d_.fascio_az * GRADI, dist = std::hypot(x - x_, y - y_) + errore(2) * 0.25 * d_.risoluzione_m;
+    const double xe = x_ + dist * std::sin(az), ye = y_ + dist * std::cos(az);
+    TracciaRadar& u = s.ultima;
+    if (u.t >= 0.0 && t > u.t) {
+        const double a = u.vx == 0.0 && u.vy == 0.0 ? 1.0 : 0.5;
+        u.vx += a * ((xe - u.x) / (t - u.t) - u.vx), u.vy += a * ((ye - u.y) / (t - u.t) - u.vy);
     }
+    u.id = s.id, u.x = xe, u.y = ye, u.t = t, u.codice = codice;
+    u.incertezza_m = std::max(0.25 * d_.fascio_az * GRADI * dist, 0.25 * d_.risoluzione_m);
+    // la quota la dice il modo C, o un 3D con il suo errore (mezzo fascio a quella distanza)
+    u.ha_quota = modo_c || d_.fascio_el > 0.0;
+    u.z = modo_c ? z : z + errore(3) * 0.25 * d_.fascio_el * GRADI * distanza;
+}
+
+void Radar::passo_falsi(double t, double prima, double giro, const Terreno&, std::uint64_t seme) {
+    // Un eco senza nessuno dietro: stormi, inversioni, propagazione anomala. Non tornano quasi mai due giri nello stesso punto, ma qualcuno fa traccia e dura: dossier 23 §6.7, JAL 1628
+    constexpr std::uint64_t ESTRAI = 1ull << 50;
+    constexpr double PRESO = 0.7, V_MIN = 15.0, V_PIU = 35.0, VITA_MIN_S = 30.0, VITA_PIU_S = 150.0;
+    const auto u = [&](std::uint64_t k) { return uniforme(seme, static_cast<std::uint64_t>(id_), giri_ + ESTRAI, k); };
+    if (antenna_ < prima) {
+        ++giri_;
+        if (u(0) < d_.falsi_per_ora * (60.0 / d_.giri_min) / 3600.0) {
+            Falso f;
+            f.id = -1000 - static_cast<int>(giri_);
+            const double az = u(1) * 2.0 * std::numbers::pi, r = 15000.0 + u(2) * (d_.r_rif_km * 700.0 - 15000.0), rotta = u(3) * 2.0 * std::numbers::pi, v = V_MIN + u(4) * V_PIU;
+            f.x0 = x_ + r * std::sin(az), f.y0 = y_ + r * std::cos(az), f.z = 500.0 + u(5) * 6000.0;
+            f.vx = v * std::sin(rotta), f.vy = v * std::cos(rotta);
+            f.t0 = t, f.fine = t + VITA_MIN_S + u(6) * VITA_PIU_S;
+            falsi_.push_back(f);
+        }
+    }
+    for (const Falso& f : falsi_) {
+        const double x = f.x0 + f.vx * (t - f.t0), y = f.y0 + f.vy * (t - f.t0);
+        double rilevamento = std::atan2(x - x_, y - y_) / GRADI;
+        if (rilevamento < 0) rilevamento += 360.0;
+        if (std::fmod(rilevamento - prima + 360.0, 360.0) >= giro) continue;
+        Stato& s = stato(f.id);
+        ++s.scansioni;
+        const bool preso = uniforme(seme, static_cast<std::uint64_t>(id_), static_cast<std::uint64_t>(-f.id), s.scansioni + ESTRAI) < PRESO;
+        aggiorna_esiti(s, preso);
+        if (preso) battuta(s, t, x, y, f.z, std::hypot(x - x_, y - y_), false, -1, seme);
+    }
+    // finito il suo tempo sparisce, e con lui la traccia
+    std::erase_if(stati_, [&](const Stato& s) { return s.id < 0 && std::none_of(falsi_.begin(), falsi_.end(), [&](const Falso& f) { return f.id == s.id && t <= f.fine; }); });
+    std::erase_if(falsi_, [t](const Falso& f) { return t > f.fine; });
 }
 
 void Radar::passo(double t, double dt, const std::vector<BersaglioRadar>& bersagli, const FirmaRadar& firma,
@@ -544,6 +604,7 @@ void Radar::passo(double t, double dt, const std::vector<BersaglioRadar>& bersag
     const double giro = 360.0 * d_.giri_min / 60.0 * dt;
     const double prima = antenna_;
     antenna_ = std::fmod(antenna_ + giro, 360.0);
+    if (falsi_attivi_) passo_falsi(t, prima, giro, terreno, seme);
     for (const auto& b : bersagli) {
         double rilevamento = std::atan2(b.x - x_, b.y - y_) / GRADI;
         if (rilevamento < 0) rilevamento += 360.0;

@@ -37,7 +37,7 @@ costruire la linea temporale e controllare che il volo torni. Un volo di 7 minut
 - un filo sottile dal radar all'aereo a ogni passaggio del fascio, con la Pd di quel passaggio se è il radar scelto;
 - i missili in volo (quadratini rossi), le bombe (quadratini vuoti), gli impatti (gialli);
 - il Prizrak, una freccia bianca sulla prua, dentro i **lobi della firma** in turchese;
-- i **voli civili** dove sono davvero, un punto grigio, e il **quadro del centro** (*nodo 49*): un quadratino per traccia, verde con un nome, giallo finché la si sta guardando, rosso se è ignota. In alto nel pannello, quante tracce ha ogni centro e quante ignote. Con `--segui` si leggono i nominativi.
+- i **voli civili** dove sono davvero, un punto grigio, e il **quadro del centro** (*nodo 49*): un quadratino per traccia, verde con un nome, giallo finché la si sta guardando, rosso se è ignota. In alto nel pannello, quante tracce ha ogni centro, anche della RDT e sovietici, e quante ignote dalla parte loro. Con `--segui` si leggono i nominativi.
 
 **La bolla di scoperta** risponde a questa domanda: *se il Prizrak fosse lì, adesso, alla stessa quota, con la stessa prua, la
 stessa velocità e le stesse baie, questo radar avrebbe almeno il 50% di probabilità di vederlo a ogni passaggio?* Dentro il

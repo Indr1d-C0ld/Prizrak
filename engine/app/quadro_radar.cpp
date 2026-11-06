@@ -14,6 +14,10 @@ constexpr double PIANO_M = 60000.0;           // STIMA: quanto un volo può star
 constexpr double CORRELA_MIN_S = 60.0, CORRELA_PIU_S = 120.0;   // 1–3 minuti: dossier 23 §3.10, STIMA
 constexpr int CODICE_VFR = 7000;
 constexpr int ID_PRIZRAK = 1;
+constexpr double MUTO_M = 15000.0;            // STIMA: un volo senza risposta si riconosce solo se sta dove dice il suo piano
+constexpr double STESSA_ECO_M = 1500.0;       // STIMA: la distanza a cui due tracce si confondono
+constexpr double P_FONDE = 0.1, P_SCAMBIA = 0.02;   // al secondo: STIMA, nessun dato
+constexpr double RICONTROLLA_S = 60.0;
 
 double uniforme(std::uint64_t a, std::uint64_t b) {
     std::uint64_t z = (a * 0x9E3779B97F4A7C15ull) ^ (b * 0xC2B2AE3D27D4EB4Full);
@@ -25,7 +29,8 @@ double uniforme(std::uint64_t a, std::uint64_t b) {
 
 }  // namespace
 
-QuadroRadar::QuadroRadar(std::string nome, bool militare, std::uint64_t seme) : nome_(std::move(nome)), militare_(militare), seme_(seme) {}
+QuadroRadar::QuadroRadar(std::string nome, bool militare, std::uint64_t seme, bool est, std::function<bool(double, double)> nostro)
+    : nome_(std::move(nome)), militare_(militare), est_(est), nostro_(std::move(nostro)), seme_(seme) {}
 
 void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, const std::vector<PianoDepositato>& piani) {
     const double dt = t_ >= 0.0 ? t - t_ : 0.0;
@@ -36,11 +41,12 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
     // Le tracce dei radar si fondono per vicinanza: un'identità non c'è. Stesso codice, o nessun codice tutte e due
     for (const TracciaRadar& a : arrivate_) {
         TracciaQuadro* q = nullptr;
-        double meglio = STESSA_TRACCIA_M;
+        double meglio = 1e30;
         for (TracciaQuadro& k : tracce_) {
             if (k.codice != a.codice) continue;
             const double salto = a.t - k.t_ultima, d = std::hypot(k.x + k.vx * salto - a.x, k.y + k.vy * salto - a.y);
-            if (d < meglio) meglio = d, q = &k;
+            // con chi risponde basta il codice per sapere chi è, se non è lontanissimo. Senza, vicino quanto l'errore delle due battute
+            if (d < (a.codice >= 0 ? PIANO_M : STESSA_TRACCIA_M + a.incertezza_m + k.incertezza_m) && d < meglio) meglio = d, q = &k;
         }
         if (!q) {
             TracciaQuadro n;
@@ -53,23 +59,57 @@ void QuadroRadar::aggiorna(double t, const std::vector<const Radar*>& radar, con
             q = &tracce_.back();
         }
         if (a.t >= q->t_ultima) {
-            q->x = a.x, q->y = a.y, q->vx = a.vx, q->vy = a.vy, q->t_ultima = a.t;
+            q->x = a.x, q->y = a.y, q->vx = a.vx, q->vy = a.vy, q->t_ultima = a.t, q->incertezza_m = a.incertezza_m;
             q->id_vero = a.id;
             if (a.ha_quota) q->z = a.z, q->ha_quota = true;
         }
     }
     std::erase_if(tracce_, [t](const TracciaQuadro& k) { return t - k.t_ultima > PERDITA_S; });
-    for (TracciaQuadro& k : tracce_) {
-        if (k.stato == Correlazione::in_corso && t >= k.t_decide) {
-            k.stato = k.codice == CODICE_VFR ? Correlazione::vfr : Correlazione::sconosciuta;
-            if (k.codice >= 0 && k.codice != CODICE_VFR)
-                for (const PianoDepositato& p : piani)
-                    if (p.codice == k.codice && std::hypot(p.x - k.x, p.y - k.y) < PIANO_M) {
-                        k.stato = Correlazione::correlata;
-                        k.nominativo = *p.nominativo;
-                        break;
-                    }
+    // Due tracce troppo vicine: chi non risponde finisce sotto l'etichetta dell'altro e sparisce, e quando si separano è un'eco nuova. Fra due etichette ci si può sbagliare
+    const auto secondo = static_cast<std::uint64_t>(std::llround(t));
+    for (std::size_t i = 0; i < tracce_.size(); ++i)
+        for (std::size_t j = i + 1; j < tracce_.size(); ++j) {
+            TracciaQuadro& a = tracce_[i];
+            TracciaQuadro& b = tracce_[j];
+            if (std::hypot(a.x - b.x, a.y - b.y) > STESSA_ECO_M) continue;
+            const double u = uniforme(seme_ + secondo, static_cast<std::uint64_t>(a.numero) * 4096 + static_cast<std::uint64_t>(b.numero));
+            if (a.codice >= 0 && b.codice >= 0) {
+                if (u < P_SCAMBIA && a.stato == Correlazione::correlata && b.stato == Correlazione::correlata) {
+                    std::swap(a.nominativo, b.nominativo);
+                    a.t_ricontrolla = b.t_ricontrolla = t + RICONTROLLA_S;
+                    ++scambi_;
+                }
+            } else if ((a.codice >= 0) != (b.codice >= 0) && u < P_FONDE) {
+                (a.codice < 0 ? a : b).t_ultima = -1e9;   // la si toglie sotto
+                ++fusioni_;
+            }
         }
+    std::erase_if(tracce_, [](const TracciaQuadro& k) { return k.t_ultima < -1e8; });
+    for (TracciaQuadro& k : tracce_) {
+        const auto correla = [&] {
+            for (const PianoDepositato& p : piani) {
+                if (est_ && !p.noto_est) continue;
+                const double d = std::hypot(p.x - k.x, p.y - k.y);
+                // chi risponde si cerca col codice. Chi non risponde, solo per posizione: un guasto annunciato, o all'est chiunque abbia un piano
+                const bool e_lui = k.codice >= 0 ? p.codice == k.codice && d < PIANO_M : (p.muto || est_) && d < MUTO_M;
+                if (e_lui) {
+                    k.stato = Correlazione::correlata;
+                    k.nominativo = *p.nominativo;
+                    return true;
+                }
+            }
+            return false;
+        };
+        if (k.stato == Correlazione::in_corso && t >= k.t_decide) {
+            if (k.codice == CODICE_VFR) k.stato = Correlazione::vfr;
+            else if (!correla()) k.stato = Correlazione::sconosciuta;
+        }
+        if (k.t_ricontrolla >= 0.0 && t >= k.t_ricontrolla) {
+            k.t_ricontrolla = -1.0;
+            correla();
+        }
+        // chi resta senza nome è un problema solo dalla parte nostra: passa il confine, e lo diventa
+        if ((k.stato == Correlazione::sconosciuta || k.stato == Correlazione::oltre) && nostro_) k.stato = nostro_(k.x, k.y) ? Correlazione::sconosciuta : Correlazione::oltre;
         if (k.id_vero == ID_PRIZRAK) {
             prizrak_visto_ = true;
             if (k.stato == Correlazione::sconosciuta) prizrak_sconosciuto_s_ += dt;

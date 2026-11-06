@@ -54,7 +54,7 @@ Il `DifesaAerea` di oggi si scompone: ogni radar produce **tracce**; un centro l
 
 Si riempie per famiglie: traffico civile e controllori; NATO; Patto di Varsavia, che **non sa nemmeno che il Prizrak esiste**; mezzi a terra e persone.
 
-**Un aereo civile può finire in mezzo a un attacco** (scelta dell'utente del 6/11/2026): quando la sorveglianza a terra e i suoi missili saranno completi, un missile o un razzo a ricerca può colpirne uno per errore, se la traccia è sbagliata o il cercatore prende il bersaglio più grosso. Non è uno scenario scritto: è un esito possibile del sistema, e va pesato nelle prove e nell'escalation (§3.4). Da fare dopo il nodo 52, quando ci sono le catene di tutte e due le parti.
+**Un aereo civile può finire in mezzo a un attacco** (scelta dell'utente del 6/11/2026): quando la sorveglianza a terra e i suoi missili saranno completi, un missile o un razzo a ricerca può colpirne uno per errore, se la traccia è sbagliata o il cercatore prende il bersaglio più grosso. Non è uno scenario scritto: è un esito possibile del sistema, e va pesato nelle prove e nell'escalation (§3.4). Da fare dopo il nodo 53, quando ci sono le catene di tutte e due le parti.
 
 ### 3.4 Le prove e l'escalation
 
@@ -84,7 +84,7 @@ Dal dossier 24, Parte P. Prima il carrello e l'atterraggio, poi: finestra di con
 
 ## 6.1 Aerofreno, decollo, atterraggio
 
-*Richiesta dell'utente del 6/11/2026, da progettare prima del nodo 55; serve una ricerca (dossier 25).*
+*Richiesta dell'utente del 6/11/2026, da progettare prima del nodo 56; serve una ricerca (dossier 25).*
 
 - **Aerofreno:** un pannello a comando idraulico sul dorso, dietro la cabina e verso la coda. Da progettare in modo fisicamente coerente: resistenza aggiunta, momento di beccheggio, limite di velocità e forza dell'attuatore, tempo di apertura, dipendenza dall'idraulica, guasti, **firma radar che sale a pannello aperto**, modello e vista esterna. Il tasto 2 sulla manetta e la voce FRENO AER. di oggi, non collegati, diventano veri.
 - **Carrello e freni:** comandi per estrarlo e metterlo in sede, con la leva sul pannello già presente e un tasto; tempi, spie, limite di velocità, resistenza che il volo sente, guasti. **Un carrello guasto mentre è estratto cambia l'aerodinamica:** una gamba fuori sola dà resistenza asimmetrica, imbardata e problemi di stabilità. **Freni alle ruote**, da assegnare a tasto e pulsante: nei dati della pista, con surriscaldamento, attrito secondo il fondo, e frenata differenziale se la ricerca la conferma.
@@ -93,7 +93,7 @@ Dal dossier 24, Parte P. Prima il carrello e l'atterraggio, poi: finestra di con
 - **Lista di controllo:** un blocco appunti da spuntare in cabina prima del rullaggio e del decollo, nello stile grafico del gioco; dopo, altre liste per atterraggio ed emergenze. Saltare una voce ha le sue conseguenze.
 - **Atterraggio:** finestre di rientro, guida su HUD di tipo pseudo-ILS con deviazioni verticale e laterale, sistema sovietico vero (RSBN/PRMG) da verificare nel dossier; pista, flare, frenata, paracadute freno, carrello coi suoi limiti.
 
-Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi attive del nodo 50.
+Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi attive del nodo 51.
 
 ## 7. In che ordine
 
@@ -101,13 +101,14 @@ Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi
 |---|---|---|
 | 48 | **Calendario e voli sul piano:** aerei veri nel cielo, con luci e modelli; aeroporti con movimenti | Un giorno intero generato: orari coerenti, scali, stesso seme stesso giorno, conteggi sopra Fulda dal §2.6 |
 | 49 | **Tracce e quadro radar:** più bersagli, correlazione, il Prizrak fra gli altri | L'impronta cambia: dichiarato. Costo misurato con 200 aerei |
-| 50 | **Fasi attive e controllori:** rullaggio, decollo, attesa, ILS, imprevisti, guasti e sinistri, separazioni; collisione e scia con il Prizrak | Catene: un guasto cambia il piano e le rotazioni dopo |
-| 51 | **Radio** | Ogni frase viene da un evento vero; ascolto per linea di vista |
-| 52 | **Militari in pace:** bassa quota, QRA, scramble, scorte, il turno sovietico | I casi storici del §4 rifatti come prova: stessa sequenza, stessi tempi |
-| 53 | **Prove ed escalation:** quattro valori, dopo-missione | Sequenza di eventi attesa per ogni livello |
-| 54 | **Riallineamento del gioco:** scheda, missioni, campagna; il cielo non si chiude più alla prima sortita, ma secondo lo stato del mondo | Le missioni di pace, da decidere al §8 |
-| 55 | **Flap, aerofreno, carrello, decollo con la torre e lista di controllo, atterraggio con guida su HUD, poi pancia ed eiezione** (probabilmente più di un nodo) | Prestazioni, limiti e finestre dei dossier 24 e 25 |
-| 56 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
+| 50 | **Chi guarda il quadro:** il primo agente, il controllore; falsi allarmi, scambi di traccia, transponder guasti; radar e centri della RDT e sovietici | Statistiche del §6.7 del dossier 23; la catena non si aggancia a un eco falso |
+| 51 | **Fasi attive:** rullaggio, decollo, attesa, ILS, imprevisti, guasti e sinistri, separazioni; collisione e scia con il Prizrak | Catene: un guasto cambia il piano e le rotazioni dopo |
+| 52 | **Radio** | Ogni frase viene da un evento vero; ascolto per linea di vista |
+| 53 | **Militari in pace:** bassa quota, QRA, scramble, scorte, il turno sovietico | I casi storici del §4 rifatti come prova: stessa sequenza, stessi tempi |
+| 54 | **Prove ed escalation:** quattro valori, dopo-missione | Sequenza di eventi attesa per ogni livello |
+| 55 | **Riallineamento del gioco:** scheda, missioni, campagna; il cielo non si chiude più alla prima sortita, ma secondo lo stato del mondo | Le missioni di pace, da decidere al §8 |
+| 56 | **Flap, aerofreno, carrello, decollo con la torre e lista di controllo, atterraggio con guida su HUD, poi pancia ed eiezione** (probabilmente più di un nodo) | Prestazioni, limiti e finestre dei dossier 24 e 25 |
+| 57 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
 
 Ogni nodo: prove, manuale, commit a richiesta dell'utente.
 
@@ -124,4 +125,4 @@ Prese con l'utente il 6/11/2026:
 
 Da confermare:
 
-5. **I nostri.** Proposta: la difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia.
+5. **I nostri.** Proposta: la difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia. Dal nodo 50 i loro radar lo vedono già e ZGS se ne accorge: per ora resta un fatto del debriefing, e chi agisce arriva col nodo 53.

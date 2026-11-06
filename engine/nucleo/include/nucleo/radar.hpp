@@ -31,6 +31,8 @@ struct DatiRadar {
     double potenza_picco_kw = 100.0, lobi_laterali_db = -30.0, guadagno_dbi = 33.0;
     double risoluzione_m = 1000.0, fascio_el = 0.0;   // la cella: dentro, più aerei fanno un'eco sola. fascio_el 0: un 2D, non separa in quota
     double ssr_km = 0.0;                              // l'interrogatore: chi ha il transponder risponde, senza contare l'eco
+    bool interrogatore_sovietico = false;             // Kremniy o Parol': gli occidentali non rispondono
+    double falsi_per_ora = 4.0;                       // echi senza nessuno dietro che fanno traccia: STIMA
 
     double k_r() const;   // costante calibrata (m⁴/m²)
     static DatiRadar carica(const std::string& percorso);   // lancia std::runtime_error
@@ -94,6 +96,8 @@ struct BersaglioRadar {
     const CampoPioggia* pioggia = nullptr;  // la pioggia sul percorso; nullptr: asciutto
     const FirmaRadar* firma = nullptr;      // la sua; nullptr: quella che si passa al radar
     int codice = -1;                        // il transponder (nodo 49): −1 non risponde
+    int codice_est = -1;                    // agli interrogatori sovietici
+    bool annunciato = false;                // non risponde, ma lo si sa: un guasto dichiarato. Per la difesa non è un problema
     bool modo_c = false;                    // e dà la quota
     bool con_storia = true;                 // tiene i passaggi per il replay: non per il traffico
 };
@@ -102,6 +106,7 @@ struct BersaglioRadar {
 struct TracciaRadar {
     int id = 0;                             // solo per il debriefing e le prove: nessuna mente lo usa
     double x = 0, y = 0, z = 0, vx = 0, vy = 0, t = -1.0;
+    double incertezza_m = 0.0;              // l'errore massimo della battuta: un metrico a 200 km sbaglia di chilometri
     bool ha_quota = false;
     int codice = -1;
 };
@@ -135,6 +140,10 @@ public:
     bool traccia(int id_bersaglio) const;            // traccia aperta (M su N)
     bool emette_su(int id_bersaglio) const;          // illuminatore puntato su quel bersaglio
     bool traccia_senza_risposta() const;             // una traccia aperta che all'IFF non risponde
+    int senza_risposta_vicina() const;               // la più vicina al radar di quelle: l'id, 0 se non ce n'è. Un eco falso ha l'id negativo
+    const TracciaRadar* traccia_di(int id_bersaglio) const;
+    int inseguito() const { return inseguito_; }
+    void falsi(bool si) { falsi_attivi_ = si; }      // gli echi falsi: solo quando il radar ha davanti il traffico
     void tracce(std::vector<TracciaRadar>& fuori) const;   // le aperte, in fondo a quelle che ci sono già
     int nascoste(int id_bersaglio) const;            // i passaggi in cui l'eco era sotto quella di un altro
     const std::vector<Passaggio>& storia(int id_bersaglio) const;
@@ -169,10 +178,22 @@ private:
         std::vector<Passaggio> storia;
         std::uint64_t scansioni = 0;
         int codice = -1, nascoste = 0;
+        bool annunciato = false;
         TracciaRadar ultima;
     };
     Stato& stato(int id);
     void valuta(double t, const BersaglioRadar& b, const FirmaRadar& firma, const Terreno& terreno, std::uint64_t seme, const std::vector<BersaglioRadar>* tutti = nullptr);
+    int risposta(const BersaglioRadar& b) const { return d_.interrogatore_sovietico ? b.codice_est : b.codice; }
+    void aggiorna_esiti(Stato& s, bool preso);
+    void battuta(Stato& s, double t, double x, double y, double z, double distanza, bool modo_c, int codice, std::uint64_t seme);
+    struct Falso {
+        int id = 0;
+        double x0 = 0, y0 = 0, z = 0, vx = 0, vy = 0, t0 = 0, fine = 0;
+    };
+    void passo_falsi(double t, double prima, double giro, const Terreno& terreno, std::uint64_t seme);
+    std::vector<Falso> falsi_;
+    bool falsi_attivi_ = false;
+    std::uint64_t giri_ = 0;
     int chi_copre(const BersaglioRadar& b, const Passaggio& p, const FirmaRadar& firma, const Terreno& terreno, const std::vector<BersaglioRadar>& tutti) const;
 
     DatiRadar d_;

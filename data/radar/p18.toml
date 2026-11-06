@@ -1,0 +1,23 @@
+# P-18 «Terek», metrico: fascio largo, ma vede la forma, non il rivestimento (dossier 01 §4.3). Formato: data/radar/FORMATO.md. Dossier 13 §5: banda e portata [M]; il resto STIMA.
+nome = "P-18"
+banda = "VHF"
+f_ghz = 0.16
+# la portata è riferita a 5 m²: STIMA. Il dossier dà «portata tipica» senza la sezione
+r_rif_km = 250.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "rotante"
+giri_min = 6.0
+settore_deg = 360.0
+el_min_deg = -1.0
+el_max_deg = 30.0
+fascio_az_deg = 6.0
+elaborazione = "mti"
+v_min_ms = 20.0
+h_antenna_m = 10.0
+risoluzione_m = 2000.0
+ssr_km = 200.0
+interrogatore = "sovietico"
+m_di_n = [2, 3]

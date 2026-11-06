@@ -47,6 +47,7 @@
 #include "scena.hpp"
 #include "sole.hpp"
 #include "sistemi.hpp"
+#include "controllore.hpp"
 #include "quadro_radar.hpp"
 #include "traffico_aereo.hpp"
 
@@ -806,8 +807,15 @@ private:
     std::vector<BersaglioRadar> bersagli_cielo_;   // il Prizrak, poi i voli
     std::vector<PianoDepositato> piani_cielo_;
     std::vector<std::unique_ptr<Radar>> radar_civili_;
-    std::vector<const Radar*> radar_del_civile_, radar_del_militare_;
-    std::unique_ptr<QuadroRadar> quadro_civile_, quadro_militare_;
+    struct CentroCielo {   // un quadro, i suoi radar e chi lo guarda
+        QuadroRadar quadro;
+        std::vector<const Radar*> radar;
+        Controllore controllore;
+        bool est;
+    };
+    std::vector<std::unique_ptr<CentroCielo>> centri_;   // il primo è il centro NATO della difesa
+    std::vector<FattoCielo> fatti_cielo_;
+    bool calendario_toccato_ = false;                     // deviazioni: al prossimo volo si rifà
     bool prepara_calendario();
     bool cielo_passo();          // prepara chi c'è nel cielo; falso se non c'è traffico
     void quadri_passo(double t, double dt);
@@ -881,8 +889,12 @@ private:
     void mondo_modelli(Tela& t, const Camera& cam, double temperatura);
 public:
     const CalendarioAereo* calendario_aereo() const { return calendario_.get(); }
-    const QuadroRadar* quadro_civile() const { return quadro_civile_.get(); }
-    const QuadroRadar* quadro_militare() const { return quadro_militare_.get(); }
+    const QuadroRadar* quadro_militare() const { return centri_.empty() ? nullptr : &centri_.front()->quadro; }
+    const QuadroRadar* quadro_civile() const { return centri_.size() < 2 ? nullptr : &centri_[1]->quadro; }
+    int quanti_centri() const { return static_cast<int>(centri_.size()); }
+    const QuadroRadar& quadro_del_centro(int i) const { return centri_[static_cast<std::size_t>(i)]->quadro; }
+    const Controllore& controllore_del_centro(int i) const { return centri_[static_cast<std::size_t>(i)]->controllore; }
+    const std::vector<FattoCielo>& fatti_cielo() const { return fatti_cielo_; }
     const std::vector<std::unique_ptr<Radar>>& radar_civili() const { return radar_civili_; }
     const std::vector<BersaglioRadar>& bersagli_cielo() const { return bersagli_cielo_; }
     const std::vector<Istanza>& voli_visti() const { return voli_istanze_; }

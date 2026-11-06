@@ -19,6 +19,7 @@ struct TipoAereo {
     std::string id, modello;
     double tas_ms = 0, livello_min_m = 0, livello_max_m = 0, salita_ms = 0, discesa_ms = 0, vat_ms = 0, scalo_s = 0, sigma_m2 = 10.0;
     bool modo_c = true;   // il transponder dà la quota; i piccoli spesso no
+    bool risponde_est = false;   // anche agli interrogatori sovietici: i tipi dell'est
 };
 
 struct AeroportoRete {
@@ -26,11 +27,17 @@ struct AeroportoRete {
     double x = 0, y = 0, z = 0, pista_deg = 0;
     bool lontano = false;   // fuori dal teatro
     bool fissato = false;   // non un aeroporto: l'ingresso di chi viene da lontano, già in quota
+    bool noto_est = false;  // chi ci va vola sopra la RDT, e il piano passa di là
 };
 
 struct RadarCivile {
-    std::string nome, file;
+    std::string nome, file, centro;
     double x = 0, y = 0, z = 0;   // z: il suolo
+};
+
+struct CentroRete {
+    std::string nome;
+    bool militare = false, est = false;
 };
 
 struct PosaVolo {
@@ -42,6 +49,7 @@ struct VoloCalendario {
     std::string nominativo;     // «CLIPPER 630»
     int coda = 0, tipo = 0, da = 0, a = 0;
     int codice_ssr = -1;        // quello che risponde al radar secondario, il numero in ottale come si legge
+    bool transponder_guasto = false, noto_est = false;
     GenereVolo genere = GenereVolo::linea;
     double t_partenza = 0, t_arrivo = 0;   // secondi dall'inizio del giorno chiesto: negativi ieri, oltre 86400 domani
     double ritardo_s = 0;
@@ -54,6 +62,8 @@ struct VoloCalendario {
     bool attivo(double t) const { return t >= t_partenza && t < t_arrivo; }
     PosaVolo posa(double t) const;
     PosaVolo posa_liscia(double t) const;   // per il disegno: gli angoli delle aerovie diventano virate
+    // Un controllore lo sposta: vira di quei gradi per quel tempo, poi torna sul piano e arriva più tardi. Falso se è troppo tardi per farlo
+    bool devia(double t, double gradi, double durata_s);
     bool passa_entro(double x, double y, double raggio, double t0, double t1) const;   // sul tratto volato fra quei due istanti
 };
 
@@ -72,7 +82,9 @@ public:
     double scala() const { return scala_; }
     int code() const { return code_; }
     const std::vector<RadarCivile>& radar_civili() const { return radar_civili_; }
-    const std::string& nome_quadro_civile() const { return nome_quadro_civile_; }
+    const std::vector<CentroRete>& centri() const { return centri_; }
+    bool a_est(double x, double y) const;   // dall'altra parte del confine interno
+    bool devia(const std::string& nominativo, double t, double gradi, double durata_s);
     std::uint64_t impronta() const;   // del calendario: per le prove
     int indice_aeroporto(const std::string& id) const;
 
@@ -97,7 +109,9 @@ private:
     void genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta);
     void prepara_volo(VoloCalendario& v, const Servizio& s, bool al_contrario, std::uint64_t h) const;
     std::vector<RadarCivile> radar_civili_;
-    std::string nome_quadro_civile_ = "ATC";
+    std::vector<CentroRete> centri_;
+    std::vector<std::array<double, 2>> poligono_est_;
+    double transponder_guasto_ = 0.005;
     std::vector<TipoAereo> tipi_;
     std::vector<AeroportoRete> aeroporti_;
     std::vector<Servizio> servizi_;

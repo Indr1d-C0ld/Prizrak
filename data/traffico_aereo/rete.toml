@@ -6,6 +6,7 @@
 [regole]
 ritardo_probabilita = 0.08     # Pan Am 1984: 91,8% in orario, dossier 23 §2.4
 ritardo_max_min = 45.0         # STIMA
+transponder_guasto = 0.005     # STIMA: un volo su duecento, e l'ha annunciato. Dossier 23 §6.4, caso Hughes Airwest
 assorbe = 0.4                  # il ritardo si assorbe del 30–50% a scalo: STIMA [B], dossier 23 §8.4
 fine_settimana = [0.8, 0.7]    # sabato, domenica: STIMA dal dossier 23 §2.6
 # Quanti decollano per ora, dal campione del dossier 23 §2.3 (Francoforte, aprile 1983): i flussi senza orario
@@ -152,6 +153,7 @@ discesa_ft_min = 3000
 vat_kt = 150
 scalo_min = 60.0
 sigma_m2 = 15
+risponde_est = true
 [[tipo]]
 id = "T154"
 modello = "unita/u451_tu_154b_m"
@@ -162,6 +164,7 @@ discesa_ft_min = 3000
 vat_kt = 130
 scalo_min = 60.0
 sigma_m2 = 30
+risponde_est = true
 [[tipo]]
 id = "IL18"
 modello = "unita/u453_il_18"
@@ -172,6 +175,7 @@ discesa_ft_min = 1000
 vat_kt = 130
 scalo_min = 60.0
 sigma_m2 = 22
+risponde_est = true
 [[tipo]]
 id = "IL62"
 modello = "unita/u452_il_62m"
@@ -182,6 +186,7 @@ discesa_ft_min = 1500
 vat_kt = 145
 scalo_min = 90.0
 sigma_m2 = 55
+risponde_est = true
 [[tipo]]
 id = "DC8F"
 modello = "unita/u459_boeing_707f_dc_8_german_cargo"
@@ -229,24 +234,28 @@ nome = "Berlino Tegel"
 lat = 52.560
 lon = 13.288
 pista = 260
+noto_est = true
 [[aeroporto]]
 id = "SXF"
 nome = "Berlino Schönefeld"
 lat = 52.380
 lon = 13.523
 pista = 250
+noto_est = true
 [[aeroporto]]
 id = "LEJ"
 nome = "Lipsia"
 lat = 51.424
 lon = 12.236
 pista = 260
+noto_est = true
 [[aeroporto]]
 id = "ERF"
 nome = "Erfurt"
 lat = 50.980
 lon = 10.958
 pista = 280
+noto_est = true
 [[aeroporto]]
 id = "KSF"
 nome = "Kassel-Calden"
@@ -307,6 +316,7 @@ nome = "Praga"
 lat = 50.101
 lon = 14.260
 pista = 250
+noto_est = true
 lontano = true
 # ingressi di chi viene da lontano: oltre il bordo del teatro, con la direzione giusta
 [[aeroporto]]
@@ -350,20 +360,103 @@ pista = 270
 lontano = true
 fissato = true
 
-# --- i radar civili e il quadro di Francoforte: dossier 23 §6.5. Quale impianto servisse Frankfurt ACC nel 1986 non si è trovato: STIMA ---
-[quadro_civile]
+# --- il confine interno, semplificato da tools/mondo/militare.json: a est della linea c'è la RDT ---
+[confine]
+linea = [
+  [52.250, 11.055], [52.229, 11.086], [52.188, 11.012], [52.172, 11.060], [52.153, 11.061],
+  [52.103, 10.942], [52.086, 10.971], [52.056, 10.965], [52.048, 10.685], [52.042, 10.648],
+  [52.025, 10.655], [52.008, 10.627], [52.004, 10.561], [51.957, 10.651], [51.939, 10.613],
+  [51.889, 10.650], [51.848, 10.579], [51.811, 10.574], [51.641, 10.702], [51.619, 10.638],
+  [51.561, 10.660], [51.580, 10.604], [51.554, 10.519], [51.590, 10.442], [51.588, 10.372],
+  [51.543, 10.368], [51.494, 10.300], [51.471, 10.233], [51.486, 10.202], [51.446, 10.174],
+  [51.443, 10.140], [51.430, 10.152], [51.418, 10.070], [51.437, 10.047], [51.372, 9.926],
+  [51.307, 9.939], [51.276, 10.060], [51.254, 10.047], [51.243, 10.079], [51.227, 10.069],
+  [51.187, 10.236], [51.165, 10.207], [51.113, 10.199], [51.154, 10.167], [51.140, 10.118],
+  [51.117, 10.175], [51.059, 10.141], [51.040, 10.199], [51.007, 10.205], [50.993, 10.145],
+  [51.012, 10.037], [50.981, 10.019], [50.943, 10.062], [50.944, 9.950], [50.922, 9.954],
+  [50.935, 9.992], [50.907, 9.971], [50.921, 10.014], [50.886, 10.060], [50.865, 10.022],
+  [50.853, 10.039], [50.832, 10.025], [50.821, 9.952], [50.774, 9.952], [50.759, 9.920],
+  [50.739, 9.941], [50.703, 9.908], [50.694, 9.923], [50.670, 9.879], [50.635, 9.879],
+  [50.629, 9.961], [50.666, 9.952], [50.674, 10.051], [50.634, 10.083], [50.613, 10.037],
+  [50.557, 10.062], [50.516, 10.041], [50.564, 10.108], [50.543, 10.137], [50.555, 10.204],
+  [50.511, 10.230], [50.494, 10.331], [50.432, 10.371], [50.425, 10.404], [50.393, 10.395],
+  [50.403, 10.450], [50.354, 10.492], [50.364, 10.545], [50.339, 10.558], [50.334, 10.601],
+  [50.272, 10.591], [50.272, 10.607], [50.224, 10.612], [50.231, 10.660], [50.204, 10.717],
+  [50.252, 10.732], [50.251, 10.852], [50.276, 10.847], [50.325, 10.714], [50.364, 10.715],
+  [50.358, 10.755], [50.393, 10.830], [50.392, 10.937], [50.347, 10.986], [50.365, 10.993],
+  [50.345, 11.043], [50.367, 11.115], [50.330, 11.160], [50.309, 11.131], [50.285, 11.145],
+  [50.268, 11.253], [50.338, 11.261], [50.336, 11.277], [50.352, 11.262], [50.361, 11.284],
+  [50.478, 11.247], [50.475, 11.292], [50.521, 11.347], [50.514, 11.428], [50.445, 11.420],
+  [50.421, 11.444], [50.432, 11.482], [50.401, 11.478], [50.396, 11.518], [50.374, 11.519],
+  [50.400, 11.573], [50.387, 11.625], [50.419, 11.780], [50.390, 11.825], [50.424, 11.935],
+  [50.395, 11.949], [50.390, 11.984], [50.352, 11.973], [50.318, 12.101],
+]
+
+# --- i centri, oltre a quello militare NATO che viene dalla difesa, e i loro radar. Dossier 23 §1.8, §6.5, dossier 13 §5 ---
+# Quali impianti servissero Frankfurt nel 1986 non si è trovato, né dove stessero i radar della RDT e della GSSD: tipo e posizione sono STIMA, salvo Inselsberg [B] e Brocken [M].
+[[centro]]
 nome = "FRANCOFORTE"
+militare = false
+est = false
+[[centro]]
+nome = "COTTBUS"              # ACC RDT, H24: dossier 23 §1.6
+militare = false
+est = true
+[[centro]]
+nome = "ZGS FUERSTENWALDE"    # il centro della rete radar: dossier 23 §3, C33. Forse due enti con Wünsdorf
+militare = true
+est = true
+
 [[radar]]
 nome = "NEUNKIRCHEN"
+centro = "FRANCOFORTE"
 file = "grs_3100"
 lat = 49.7267
 lon = 8.775
 [[radar]]
 nome = "DEISTER"
+centro = "FRANCOFORTE"
 file = "grs_3100"
 lat = 52.26
 lon = 9.50
 quota_m = 400.0                # è oltre il bordo del terreno
+[[radar]]
+nome = "COTTBUS"
+centro = "COTTBUS"
+file = "avia_b"
+lat = 51.75
+lon = 14.32
+quota_m = 80.0                 # oltre il bordo; AVIA-B a Cottbus dal 1969 [A]
+[[radar]]
+nome = "INSELSBERG P-37"
+centro = "ZGS FUERSTENWALDE"
+file = "p37"
+lat = 50.852
+lon = 10.467
+[[radar]]
+nome = "INSELSBERG P-18"
+centro = "ZGS FUERSTENWALDE"
+file = "p18"
+lat = 50.852
+lon = 10.467
+[[radar]]
+nome = "BROCKEN P-18"
+centro = "ZGS FUERSTENWALDE"
+file = "p18"
+lat = 51.7991
+lon = 10.6156
+[[radar]]
+nome = "NOHRA P-37"            # GSSD, presso Weimar: STIMA
+centro = "ZGS FUERSTENWALDE"
+file = "p37"
+lat = 50.96
+lon = 11.25
+[[radar]]
+nome = "EISFELD P-19"          # bassa quota, vicino al confine: STIMA
+centro = "ZGS FUERSTENWALDE"
+file = "p19"
+lat = 50.43
+lon = 10.92
 
 # --- i punti delle aerovie ---
 [punti]

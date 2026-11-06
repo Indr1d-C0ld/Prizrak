@@ -1,0 +1,23 @@
+# AVIA-B, radar civile di rotta della RDT: dossier 23 §1.6, a Cottbus dal 1969 [A]; dati del tipo STIMA. Formato: data/radar/FORMATO.md. Dossier 13 §5: banda e portata [M]; il resto STIMA.
+nome = "AVIA-B"
+banda = "S"
+f_ghz = 2.8
+# la portata è riferita a 5 m²: STIMA. Il dossier dà «portata tipica» senza la sezione
+r_rif_km = 220.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "rotante"
+giri_min = 5.0
+settore_deg = 360.0
+el_min_deg = -1.0
+el_max_deg = 40.0
+fascio_az_deg = 1.5
+elaborazione = "mti"
+v_min_ms = 15.0
+h_antenna_m = 30.0
+risoluzione_m = 1000.0
+ssr_km = 300.0
+interrogatore = "icao"
+m_di_n = [2, 3]

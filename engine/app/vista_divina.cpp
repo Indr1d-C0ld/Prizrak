@@ -382,11 +382,11 @@ void ScenaReplay::disegna_pannello(Tela& t) {
         b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(riga), GRIGIO);
     }
     y += 8;
-    for (const QuadroRadar* q : {v.quadro_militare(), v.quadro_civile()})
-        if (q) {
-            b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(q->nome()) + ": " + std::to_string(q->tracce().size()) + " TRACCE, " + std::to_string(q->quante(Correlazione::sconosciuta)) + " IGNOTE", q->quante(Correlazione::sconosciuta) > 0 ? ROSSO : GRIGIO);
-            y += 8;
-        }
+    for (int i = 0; i < v.quanti_centri(); ++i) {
+        const QuadroRadar& q = v.quadro_del_centro(i);
+        b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(q.nome()) + ": " + std::to_string(q.tracce().size()) + " TR, " + std::to_string(q.quante(Correlazione::sconosciuta)) + " IGNOTE", q.quante(Correlazione::sconosciuta) > 0 ? ROSSO : GRIGIO);
+        y += 8;
+    }
     b7_.disegna(t, PANNELLO.x + 6, y, "VISTO ALMENO UNA VOLTA", GRIGIO);
     y += 12;
     for (const std::size_t i : radar_nel_pannello(*d, b)) {

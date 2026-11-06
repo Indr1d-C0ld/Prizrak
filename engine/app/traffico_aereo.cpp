@@ -76,6 +76,46 @@ PosaVolo VoloCalendario::posa_liscia(double t) const {
     return p;
 }
 
+bool VoloCalendario::devia(double t, double gradi, double durata_s) {
+    const double ritorno = t + 2.0 * durata_s;   // il punto del piano dove torna
+    constexpr double MARGINE_S = 300.0;
+    if (!attivo(t) || ritorno > t_arrivo - MARGINE_S) return false;
+    const PosaVolo p = posa(t), q = posa(ritorno);
+    if (p.a_terra) return false;
+    const double h = (p.prua + gradi) * G_RAD, v = std::hypot(p.velocita, 0.0);
+    const double x1 = p.x + std::sin(h) * v * durata_s, y1 = p.y + std::cos(h) * v * durata_s;
+    const double torna_s = std::hypot(q.x - x1, q.y - y1) / std::max(v, 1.0);
+    const double dopo = durata_s + torna_s - (ritorno - t);   // quanto arriva più tardi
+    std::vector<Punto> nuovi;
+    for (const Punto& k : punti)
+        if (k.t <= t) nuovi.push_back(k);
+    nuovi.push_back({t, p.x, p.y, p.z});
+    nuovi.push_back({t + durata_s, x1, y1, p.z});
+    nuovi.push_back({t + durata_s + torna_s, q.x, q.y, q.z});
+    for (const Punto& k : punti)
+        if (k.t > ritorno) nuovi.push_back({k.t + dopo, k.x, k.y, k.z});
+    punti = std::move(nuovi);
+    t_arrivo += dopo;
+    return true;
+}
+
+bool CalendarioAereo::devia(const std::string& nominativo, double t, double gradi, double durata_s) {
+    for (VoloCalendario& v : voli_)
+        if (v.attivo(t) && v.nominativo == nominativo) return v.devia(t, gradi, durata_s);
+    return false;
+}
+
+bool CalendarioAereo::a_est(double x, double y) const {
+    if (poligono_est_.size() < 3) return false;
+    bool dentro = false;
+    for (std::size_t i = 0, j = poligono_est_.size() - 1; i < poligono_est_.size(); j = i++) {
+        const auto& a = poligono_est_[i];
+        const auto& b = poligono_est_[j];
+        if ((a[1] > y) != (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) dentro = !dentro;
+    }
+    return dentro;
+}
+
 bool VoloCalendario::passa_entro(double x, double y, double raggio, double t0, double t1) const {
     const double a = std::max(t0, t_partenza), b = std::min(t1, t_arrivo);
     for (double t = a; t < b; t += 20.0) {
@@ -123,6 +163,7 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             k.scalo_s = t["scalo_min"].value_or(40.0) * 60.0;
             k.sigma_m2 = t["sigma_m2"].value_or(k.sigma_m2);
             k.modo_c = t["modo_c"].value_or(k.modo_c);
+            k.risponde_est = t["risponde_est"].value_or(k.risponde_est);
             tipo_di[k.id] = static_cast<int>(c.tipi_.size());
             c.tipi_.push_back(std::move(k));
         }
@@ -137,20 +178,45 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             k.pista_deg = t["pista"].value_or(0.0);
             k.lontano = t["lontano"].value_or(false);
             k.fissato = t["fissato"].value_or(false);
+            k.noto_est = t["noto_est"].value_or(false);
             if (k.lontano) k.z = 100.0;   // oltre il bordo non c'è terreno: non conta, là sopra si è in quota
             c.aeroporti_.push_back(std::move(k));
         }
-    c.nome_quadro_civile_ = radice["quadro_civile"]["nome"].value_or(c.nome_quadro_civile_);
+    c.transponder_guasto_ = radice["regole"]["transponder_guasto"].value_or(c.transponder_guasto_);
+    if (const auto* a = radice["centro"].as_array())
+        for (const auto& n : *a) {
+            const auto& t = *n.as_table();
+            c.centri_.push_back({t["nome"].value_or(std::string{}), t["militare"].value_or(false), t["est"].value_or(false)});
+        }
     if (const auto* a = radice["radar"].as_array())
         for (const auto& n : *a) {
             const auto& t = *n.as_table();
             RadarCivile k;
             k.nome = t["nome"].value_or(std::string{});
             k.file = t["file"].value_or(std::string{});
+            k.centro = t["centro"].value_or(std::string{});
             terreno.metri(t["lat"].value_or(0.0), t["lon"].value_or(0.0), k.x, k.y);
             k.z = t["quota_m"].value_or(terreno.quota(k.x, k.y));
             c.radar_civili_.push_back(std::move(k));
         }
+    if (const auto* l = radice["confine"]["linea"].as_array()) {
+        // chiuso verso est, molto lontano: il punto è di là se sta dentro
+        for (const auto& n : *l) {
+            const auto* q = n.as_array();
+            if (!q || q->size() != 2) throw std::runtime_error(file + ": [confine] linea");
+            double x = 0, y = 0;
+            terreno.metri((*q)[0].value_or(0.0), (*q)[1].value_or(0.0), x, y);
+            c.poligono_est_.push_back({x, y});
+        }
+        if (!c.poligono_est_.empty()) {
+            constexpr double LONTANO = 2.0e6;
+            const auto primo = c.poligono_est_.front(), ultimo = c.poligono_est_.back();
+            c.poligono_est_.insert(c.poligono_est_.begin(), {primo[0], primo[1] + LONTANO});
+            c.poligono_est_.insert(c.poligono_est_.begin(), {primo[0] + LONTANO, primo[1] + LONTANO});
+            c.poligono_est_.push_back({ultimo[0], ultimo[1] - LONTANO});
+            c.poligono_est_.push_back({ultimo[0] + LONTANO, ultimo[1] - LONTANO});
+        }
+    }
     std::map<std::string, std::array<double, 2>> punti;
     if (const auto* p = radice["punti"].as_table())
         for (const auto& [k, v] : *p) {
@@ -392,6 +458,8 @@ void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda
         v.tipo = scelta->tipo;
         v.coda = scelta->id;
         v.ritardo_s = ritardo;
+        v.transponder_guasto = uniforme(r.h, 8) < transponder_guasto_;
+        v.noto_est = da.noto_est || aeroporti_[static_cast<std::size_t>(v.a)].noto_est;
         // STIMA: un blocco per compagnia e rotta, in ottale. Chi vola a vista dice 7000
         v.codice_ssr = s.genere == GenereVolo::generale ? 7000 : 2000 + 100 * static_cast<int>(uniforme(s.numero, v.da) * 5.0) * 2 + 10 * static_cast<int>(uniforme(r.h, 6) * 8.0) + static_cast<int>(uniforme(r.h, 7) * 8.0);
         v.t_partenza = partenza + ritardo;
