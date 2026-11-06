@@ -24,15 +24,22 @@ def nome_file(voce):
     return f"u{voce['id']:03d}_{s}"
 
 
-def carica():
+def carica(solo=None):
+    """Il censimento più le voci aggiunte, che stanno nel record stesso (`voce`) dei file forme_agg_*.json. Con solo, delle aggiunte legge soltanto quel file."""
     voci = {v["id"]: v for v in json.load(open(os.path.join(QUI, "voci.json"), encoding="utf-8"))}
+    aggiunte = sorted(glob.glob(os.path.join(QUI, "forme_agg_*.json")))
+    if solo:
+        aggiunte = [f for f in aggiunte if os.path.basename(f) == os.path.basename(solo)]
+    for f in aggiunte:
+        for r in json.load(open(f, encoding="utf-8")):
+            voci[r["id"]] = {**r["voce"], "id": r["id"]}
     return voci
 
 
 def main():
     args = sys.argv[1:]
     solo = args[args.index("--solo") + 1] if "--solo" in args else None
-    voci = carica()
+    voci = carica(solo)
     file = [os.path.join(QUI, solo)] if solo else sorted(glob.glob(os.path.join(QUI, "forme_*.json")))
     uscita = os.path.join(QUI, "..", "..", "..", "data", "modelli", "unita")
     os.makedirs(uscita, exist_ok=True)

@@ -21,7 +21,7 @@
 
 ## Materiali
 
-`mimetica` (NATO a tre colori), `oliva`, `oliva_chiaro`, `telone`, `khaki`, `deserto`, `metallo`, `gomma`, `apertura`, `vetro`, `antenna`, `missile`, `grigio_aereo`, `grigio_scuro_aereo`, `grigio_chiaro`, `argento`, `bianco`, `crema`, `blu`, `rosso`, `giallo`, `scafo_grigio`, `scafo_scuro`, `scafo_nero`, `scafo_rosso`, `calcestruzzo`, `calcestruzzo_scuro`, `edificio`, `intonaco`, `mattone`, `tetto`, `tetto_scuro`, `legno`, `acciaio`, `pista`, `erba`, `terra`, `roccia`, `acqua`.
+`mimetica` (NATO a tre colori), `oliva`, `oliva_chiaro`, `telone`, `khaki`, `deserto`, `metallo`, `gomma`, `apertura`, `vetro`, `antenna`, `missile`, `grigio_aereo`, `grigio_scuro_aereo`, `grigio_chiaro`, `argento`, `bianco`, `crema`, `blu`, `rosso`, `giallo`, `arancio`, `scafo_grigio`, `scafo_scuro`, `scafo_nero`, `scafo_rosso`, `calcestruzzo`, `calcestruzzo_scuro`, `edificio`, `intonaco`, `mattone`, `tetto`, `tetto_scuro`, `legno`, `acciaio`, `pista`, `erba`, `terra`, `roccia`, `acqua`.
 
 ## `forma`, per famiglia
 
@@ -52,3 +52,14 @@ Massimo 600 facce a modello; un cilindro da 8 fa 10 facce. Le cose note e di for
 ## Una voce che elenca più cose
 
 Fai un modello che le rappresenti: il più tipico, e `rappresenta` per gli altri. Un sito («Fascia di confine», «Cava, campo sportivo») diventa un piccolo insieme con `extra`, con la dimensione vera dell'insieme. Una voce nel censimento va coperta sempre.
+
+## Le voci aggiunte
+
+Il censimento in `voci.json` riunisce più cose in una riga. Le cose che meritano un modello proprio, o che nel censimento non c'erano, stanno nei file `forme_agg_<gruppo>.json`, con un id da 1000 in su e la voce dentro il record:
+
+```json
+{"id": 1001, "voce": {"nome": "Mulino ad acqua", "categoria": "Civile", "genere": "Strutture", "teatro": "Fulda", "dossier": "15 §17.1", "da_voce": 604},
+ "famiglia": "struttura", "L": 14, "La": 9, "H": 11, "vernice": "intonaco", "stima": "perché...", "conf": "B", "forma": {"tipo": "casa"}}
+```
+
+`categoria` e `genere` sono quelli del censimento. `da_voce` è la voce composta da cui viene, se c'è. La voce composta resta: raffigura il sito o il tipo insieme.

@@ -187,6 +187,15 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Strutture, edifici e mezzi da lavoro uno per uno (correzione 0.36.5)
+
+Il censimento riuniva più cose in una riga. Ora ci sono 496 voci in più, con un modello proprio: 240 strutture civili (139 in Europa centrale, 101 negli altri teatri), 114 militari NATO e Iran, 63 di URSS, RDT e Patto, 24 neutrali, 55 mezzi da lavoro civili e militari. In tutto 1151 voci, 1111 file in `data/modelli/unita`, 142.503 facce. Le voci composte restano e raffigurano il sito intero.
+
+- **Misure:** 158 voci hanno una fonte, 338 sono stimate (`stima` nel record). Spesso la fonte dice che la cosa esiste e dà solo alcune misure: il record dice quali.
+- **Disegno:** `tools/stile/raster3d.py` saltava i triangoli con un ingombro fra 257 e 512 pixel, e nei fogli sparivano i corpi degli oggetti grandi. Corretto; fogli e tavole dei modelli rigenerati. I fogli oltre le 90 voci si dividono in pagine.
+- **Colore:** nuovo materiale `arancio`, per spazzaneve, spargisale, compattatore, sghiacciatore e per le voci 507 e 516, come dice il dossier 19.
+- **Il motore non li mette ancora nel teatro:** una prova li carica tutti, ma nessuna scena li usa.
+
 ### Sportello sulla pelle, punti da trascinare e legenda (correzione 0.36.4)
 
 - **Sportello del cannone:** era sospeso a 1,01 m dalla pelle, perché la superficie era misurata sul file centrato e il pezzo scritto nelle coordinate del generatore: ora è a 1,8 cm. Aperto girava verso l'interno e spariva nella fusoliera: ora l'asse è invertito e si apre verso fuori. La prova misura la distanza dalla pelle senza contare il foro, che si muove con lo sportello, e controlla il verso.

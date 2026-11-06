@@ -10,7 +10,7 @@ fonti = [
 dimensioni_m = [6.2, 3.0, 3.0]
 
 [materiali]
-giallo = ["fisso", 209]
+arancio = ["fisso", 213]
 gomma = ["grigio scuro", 2]
 metallo = ["grigio scuro", 9]
 vetro = ["grigio-blu", 4]
@@ -323,10 +323,10 @@ materiali_facce = [
     "metallo", "metallo", "metallo", "metallo", "metallo", "metallo", "gomma", "gomma",
     "gomma", "gomma", "gomma", "gomma", "gomma", "gomma", "gomma", "gomma",
     "metallo", "metallo", "metallo", "metallo", "metallo", "metallo", "metallo", "metallo",
-    "metallo", "metallo", "metallo", "metallo", "metallo", "metallo", "giallo", "giallo",
-    "giallo", "giallo", "giallo", "giallo", "vetro", "vetro", "vetro", "vetro",
-    "vetro", "vetro", "giallo", "giallo", "giallo", "giallo", "giallo", "giallo",
-    "giallo", "giallo", "giallo", "giallo", "giallo", "metallo", "metallo", "metallo",
+    "metallo", "metallo", "metallo", "metallo", "metallo", "metallo", "arancio", "arancio",
+    "arancio", "arancio", "arancio", "arancio", "vetro", "vetro", "vetro", "vetro",
+    "vetro", "vetro", "arancio", "arancio", "arancio", "arancio", "arancio", "arancio",
+    "arancio", "arancio", "arancio", "arancio", "arancio", "metallo", "metallo", "metallo",
     "metallo", "metallo", "metallo", "metallo", "metallo", "metallo", "metallo", "metallo",
-    "metallo", "giallo", "giallo", "giallo", "giallo", "giallo", "giallo",
+    "metallo", "arancio", "arancio", "arancio", "arancio", "arancio", "arancio",
 ]

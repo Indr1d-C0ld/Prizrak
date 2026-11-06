@@ -1,0 +1,101 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 33 facce, 41 vertici
+nome = "Chiesa norvegese in legno"
+categoria = "struttura"
+fonti = [
+    "misure: STIMA [B], il dossier 15 §17.3 dà solo «chiese in legno bianche»: navata di 18 × 9 m, coro basso e campanile a guglia di 25 m, proporzioni di una chiesa di paese norvegese",
+    "censimento del 6/11/2026: 15 §17.3 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+]
+dimensioni_m = [26.7, 9.6, 25.0]
+
+[materiali]
+bianco = ["crema", 15]
+tetto_scuro = ["grigio scuro", 6]
+
+[geometria]
+vertici = [
+    [-9.15, 4.5, 0.0],
+    [-9.15, -4.5, 0.0],
+    [-9.15, -4.5, 6.5],
+    [-9.15, 4.5, 6.5],
+    [8.85, -4.5, 0.0],
+    [8.85, -4.5, 6.5],
+    [8.85, 4.5, 0.0],
+    [8.85, 4.5, 6.5],
+    [-9.45, 4.8, 6.5],
+    [-9.45, -4.8, 6.5],
+    [-9.45, 0.0, 10.5],
+    [9.15, 0.0, 10.5],
+    [9.15, -4.8, 6.5],
+    [9.15, 4.8, 6.5],
+    [8.85, 3.0, 5.0],
+    [8.85, 3.0, 0.0],
+    [8.85, -3.0, 0.0],
+    [8.85, -3.0, 5.0],
+    [13.35, -3.0, 0.0],
+    [13.35, -3.0, 5.0],
+    [13.35, 3.0, 0.0],
+    [13.35, 3.0, 5.0],
+    [8.85, 3.3, 5.0],
+    [8.85, -3.3, 5.0],
+    [8.85, 0.0, 7.5],
+    [13.35, 0.0, 7.5],
+    [13.35, -3.3, 5.0],
+    [13.35, 3.3, 5.0],
+    [-13.15, 3.0, 0.0],
+    [-13.15, -3.0, 0.0],
+    [-13.15, -3.0, 13.0],
+    [-13.15, 3.0, 13.0],
+    [-9.15, -3.0, 0.0],
+    [-9.15, -3.0, 13.0],
+    [-9.15, 3.0, 0.0],
+    [-9.15, 3.0, 13.0],
+    [-13.35, -3.2, 13.0],
+    [-11.15, 0.0, 25.0],
+    [-13.35, 3.2, 13.0],
+    [-8.95, -3.2, 13.0],
+    [-8.95, 3.2, 13.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 9, 10],
+    [11, 10, 9, 12],
+    [12, 9, 8, 13],
+    [13, 8, 10, 11],
+    [11, 12, 13],
+    [14, 15, 16, 17],
+    [17, 16, 18, 19],
+    [20, 18, 16, 15],
+    [14, 17, 19, 21],
+    [20, 15, 14, 21],
+    [19, 18, 20, 21],
+    [22, 23, 24],
+    [25, 24, 23, 26],
+    [26, 23, 22, 27],
+    [27, 22, 24, 25],
+    [25, 26, 27],
+    [28, 29, 30, 31],
+    [30, 29, 32, 33],
+    [32, 29, 28, 34],
+    [31, 30, 33, 35],
+    [34, 28, 31, 35],
+    [33, 32, 34, 35],
+    [36, 37, 38],
+    [39, 36, 38, 40],
+    [39, 37, 36],
+    [38, 37, 40],
+    [40, 37, 39],
+]
+materiali_facce = [
+    "bianco", "bianco", "bianco", "bianco", "bianco", "bianco", "tetto_scuro", "tetto_scuro",
+    "tetto_scuro", "tetto_scuro", "tetto_scuro", "bianco", "bianco", "bianco", "bianco", "bianco",
+    "bianco", "tetto_scuro", "tetto_scuro", "tetto_scuro", "tetto_scuro", "tetto_scuro", "bianco", "bianco",
+    "bianco", "bianco", "bianco", "bianco", "tetto_scuro", "tetto_scuro", "tetto_scuro", "tetto_scuro",
+    "tetto_scuro",
+]

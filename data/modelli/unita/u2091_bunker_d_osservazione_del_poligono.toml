@@ -1,0 +1,83 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 24 facce, 32 vertici
+nome = "Bunker d'osservazione del poligono"
+categoria = "struttura"
+fonti = [
+    "misure: STIMA [B], dossier 19 §18.1: bunker d'osservazione [M], senza misure. Muro inclinato verso i bersagli con feritoia, 12 × 8 m: a occhio",
+    "censimento del 6/11/2026: 19 §18.1 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+]
+dimensioni_m = [16.0, 13.0, 2.8]
+
+[materiali]
+apertura = ["fisso", 32]
+calcestruzzo = ["grigio chiaro", 10]
+calcestruzzo_scuro = ["grigio chiaro", 7]
+terra = ["roccia", 6]
+
+[geometria]
+vertici = [
+    [-6.0, 0.5, 2.0],
+    [-6.0, 1.5, 0.0],
+    [-6.0, -6.5, 0.0],
+    [-6.0, -5.5, 2.8],
+    [6.0, -6.5, 0.0],
+    [6.0, -5.5, 2.8],
+    [6.0, 1.5, 0.0],
+    [6.0, 0.5, 2.0],
+    [-4.5, -5.7, 1.5],
+    [-4.5, -6.3, 1.5],
+    [-4.5, -6.3, 2.0],
+    [-4.5, -5.7, 2.0],
+    [4.5, -6.3, 2.0],
+    [4.5, -6.3, 1.5],
+    [4.5, -5.7, 1.5],
+    [4.5, -5.7, 2.0],
+    [-8.0, 6.5, 0.0],
+    [-8.0, 2.5, 0.0],
+    [-8.0, 3.8, 2.2],
+    [-8.0, 5.2, 2.2],
+    [8.0, 2.5, 0.0],
+    [8.0, 3.8, 2.2],
+    [8.0, 6.5, 0.0],
+    [8.0, 5.2, 2.2],
+    [-1.0, 3.5, 0.0],
+    [-1.0, 1.5, 0.0],
+    [-1.0, 1.5, 1.9],
+    [-1.0, 3.5, 1.9],
+    [1.0, 1.5, 0.0],
+    [1.0, 1.5, 1.9],
+    [1.0, 3.5, 0.0],
+    [1.0, 3.5, 1.9],
+]
+facce = [
+    [0, 1, 2, 3],
+    [3, 2, 4, 5],
+    [4, 2, 1, 6],
+    [0, 3, 5, 7],
+    [1, 0, 7, 6],
+    [5, 4, 6, 7],
+    [8, 9, 10, 11],
+    [12, 10, 9, 13],
+    [13, 9, 8, 14],
+    [15, 11, 10, 12],
+    [14, 8, 11, 15],
+    [12, 13, 14, 15],
+    [16, 17, 18, 19],
+    [18, 17, 20, 21],
+    [20, 17, 16, 22],
+    [19, 18, 21, 23],
+    [22, 16, 19, 23],
+    [23, 21, 20, 22],
+    [24, 25, 26, 27],
+    [26, 25, 28, 29],
+    [28, 25, 24, 30],
+    [27, 26, 29, 31],
+    [30, 24, 27, 31],
+    [29, 28, 30, 31],
+]
+materiali_facce = [
+    "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "calcestruzzo_scuro", "apertura", "apertura",
+    "apertura", "apertura", "apertura", "apertura", "terra", "terra", "terra", "terra",
+    "terra", "terra", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo",
+]

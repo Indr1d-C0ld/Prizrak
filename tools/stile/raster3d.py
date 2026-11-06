@@ -48,7 +48,7 @@ def frammenti(cam, sx, sy, fw, tri, attributi, vicino=20.0):
     x1, y1 = np.minimum(x1, cam.l), np.minimum(y1, cam.a)
     lato = np.maximum(x1 - x0, y1 - y0)
     tutti_pix, tutti_tri, tutti_z, tutti_bary = [], [], [], []
-    for s in (2, 4, 8, 16, 32, 64, 128, 256, 1024):
+    for s in (2, 4, 8, 16, 32, 64, 128, 256, 512, 1024):
         sel = np.nonzero(ok & (lato <= s) & (lato > s // 2 if s > 2 else lato >= 0))[0]
         if len(sel) == 0:
             continue

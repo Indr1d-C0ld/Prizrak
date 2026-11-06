@@ -1,0 +1,77 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 24 facce, 28 vertici
+nome = "Piazzola con terrapieni a U per un aereo"
+categoria = "struttura"
+fonti = [
+    "misure: STIMA [B], il dossier 05 §3.9 dice che le basi avanzate non avevano abbastanza ricoveri [A], e un post del forum DCS letto in un estratto dà a Brandis solo terrapieni aperti (debole): vano di 20 × 18 m per un Su-25 (15,5 × 14,4 m), argine di 3,5 m, ordini di grandezza",
+    "censimento del 6/11/2026: 05 §3.9; 13 §9.6 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+]
+dimensioni_m = [46.0, 28.0, 3.5]
+
+[materiali]
+pista = ["grigio scuro", 9]
+terra = ["roccia", 6]
+
+[geometria]
+vertici = [
+    [-19.0, 9.0, 0.0],
+    [-19.0, -9.0, 0.0],
+    [-19.0, -9.0, 0.06],
+    [-19.0, 9.0, 0.06],
+    [23.0, -9.0, 0.0],
+    [23.0, -9.0, 0.06],
+    [23.0, 9.0, 0.0],
+    [23.0, 9.0, 0.06],
+    [-23.0, 14.0, 0.0],
+    [-23.0, -14.0, 0.0],
+    [-21.2, -12.2, 3.5],
+    [-21.2, 12.2, 3.5],
+    [-18.0, 14.0, 0.0],
+    [-18.0, -14.0, 0.0],
+    [-19.8, -12.2, 3.5],
+    [-19.8, 12.2, 3.5],
+    [-23.0, 9.0, 0.0],
+    [-21.2, 10.8, 3.5],
+    [7.0, 9.0, 0.0],
+    [7.0, 14.0, 0.0],
+    [5.2, 10.8, 3.5],
+    [5.2, 12.2, 3.5],
+    [-23.0, -9.0, 0.0],
+    [-21.2, -10.8, 3.5],
+    [7.0, -14.0, 0.0],
+    [7.0, -9.0, 0.0],
+    [5.2, -12.2, 3.5],
+    [5.2, -10.8, 3.5],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+    [8, 9, 10, 11],
+    [12, 13, 9, 8],
+    [14, 10, 9, 13],
+    [12, 8, 11, 15],
+    [11, 10, 14, 15],
+    [15, 14, 13, 12],
+    [8, 16, 17, 11],
+    [18, 16, 8, 19],
+    [20, 17, 16, 18],
+    [19, 8, 11, 21],
+    [11, 17, 20, 21],
+    [21, 20, 18, 19],
+    [22, 9, 10, 23],
+    [24, 9, 22, 25],
+    [26, 10, 9, 24],
+    [25, 22, 23, 27],
+    [23, 10, 26, 27],
+    [27, 26, 24, 25],
+]
+materiali_facce = [
+    "pista", "pista", "pista", "pista", "pista", "pista", "terra", "terra",
+    "terra", "terra", "terra", "terra", "terra", "terra", "terra", "terra",
+    "terra", "terra", "terra", "terra", "terra", "terra", "terra", "terra",
+]

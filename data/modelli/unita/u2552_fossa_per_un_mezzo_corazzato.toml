@@ -1,0 +1,86 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 29 facce, 32 vertici
+nome = "Fossa per un mezzo corazzato"
+categoria = "struttura"
+fonti = [
+    "misure: STIMA [B], il dossier 13 §6.5 dice mezzi interrati [M]; la voce composta 435 ne dà uno di 7,6 × 2,8 m: vano di 8,8 × 4 m con argine di 1,2 m e rampa. Il terreno non si scava: è reso col suo argine",
+    "censimento del 6/11/2026: 13 §6.5 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+]
+dimensioni_m = [17.0, 8.0, 1.2]
+
+[materiali]
+terra = ["roccia", 6]
+
+[geometria]
+vertici = [
+    [-5.9, 2.0, 0.0],
+    [-5.9, -2.0, 0.0],
+    [-5.9, -2.0, 0.03],
+    [-5.9, 2.0, 0.03],
+    [2.9, -2.0, 0.03],
+    [2.9, -2.0, 0.0],
+    [2.9, 2.0, 0.0],
+    [2.9, 2.0, 0.03],
+    [-8.5, 4.0, 0.0],
+    [-8.5, -4.0, 0.0],
+    [-7.6, -3.1, 1.2],
+    [-7.6, 3.1, 1.2],
+    [-5.9, -4.0, 0.0],
+    [-5.9, 4.0, 0.0],
+    [-6.8, -3.1, 1.2],
+    [-6.8, 3.1, 1.2],
+    [-8.5, 2.0, 0.0],
+    [-7.9, 2.6, 1.2],
+    [-7.9, 3.4, 1.2],
+    [2.9, 4.0, 0.0],
+    [2.3, 2.6, 1.2],
+    [2.3, 3.4, 1.2],
+    [-8.5, -2.0, 0.0],
+    [-7.9, -3.4, 1.2],
+    [-7.9, -2.6, 1.2],
+    [2.9, -4.0, 0.0],
+    [2.3, -3.4, 1.2],
+    [2.3, -2.6, 1.2],
+    [2.9, -2.0, 0.25],
+    [2.9, 2.0, 0.25],
+    [8.5, -2.0, 0.0],
+    [8.5, 2.0, 0.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [4, 2, 1, 5],
+    [5, 1, 0, 6],
+    [3, 2, 4, 7],
+    [6, 0, 3, 7],
+    [4, 5, 6, 7],
+    [8, 9, 10, 11],
+    [12, 9, 8, 13],
+    [14, 10, 9, 12],
+    [13, 8, 11, 15],
+    [11, 10, 14, 15],
+    [15, 14, 12, 13],
+    [8, 16, 17, 18],
+    [6, 16, 8, 19],
+    [16, 6, 20, 17],
+    [18, 21, 19, 8],
+    [21, 18, 17, 20],
+    [21, 20, 6, 19],
+    [22, 9, 23, 24],
+    [25, 9, 22, 5],
+    [9, 25, 26, 23],
+    [24, 27, 5, 22],
+    [27, 24, 23, 26],
+    [27, 26, 25, 5],
+    [6, 5, 28, 29],
+    [5, 30, 28],
+    [31, 30, 5, 6],
+    [31, 29, 28, 30],
+    [29, 31, 6],
+]
+materiali_facce = [
+    "terra", "terra", "terra", "terra", "terra", "terra", "terra", "terra",
+    "terra", "terra", "terra", "terra", "terra", "terra", "terra", "terra",
+    "terra", "terra", "terra", "terra", "terra", "terra", "terra", "terra",
+    "terra", "terra", "terra", "terra", "terra",
+]

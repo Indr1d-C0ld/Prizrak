@@ -1,0 +1,65 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 17 facce, 22 vertici
+nome = "Fienile in legno"
+categoria = "struttura"
+fonti = [
+    "misure: STIMA [B], misure non date dalla fonte, che dice solo che la cosa esiste: dossier 15 §17.1 (fienili in legno scuro nelle fattorie); 28 × 12 m e altezza di 11 m STIMA dalla corte di 30–50 m",
+    "censimento del 6/11/2026: 15 §17.1 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+]
+dimensioni_m = [29.0, 13.0, 11.0]
+
+[materiali]
+legno = ["sabbia", 4]
+scafo_scuro = ["grigio scuro", 5]
+tetto_scuro = ["grigio scuro", 6]
+
+[geometria]
+vertici = [
+    [-14.0, 6.0, 0.0],
+    [-14.0, -6.0, 0.0],
+    [-14.0, -6.0, 5.0],
+    [-14.0, 6.0, 5.0],
+    [14.0, -6.0, 5.0],
+    [14.0, -6.0, 0.0],
+    [14.0, 6.0, 0.0],
+    [14.0, 6.0, 5.0],
+    [-14.5, 6.5, 5.0],
+    [-14.5, -6.5, 5.0],
+    [-14.5, 0.0, 11.0],
+    [14.5, 0.0, 11.0],
+    [14.5, -6.5, 5.0],
+    [14.5, 6.5, 5.0],
+    [-3.0, -6.0, 4.5],
+    [-3.0, -6.0, 0.0],
+    [-3.0, -6.05, 0.0],
+    [-3.0, -6.05, 4.5],
+    [3.0, -6.05, 4.5],
+    [3.0, -6.05, 0.0],
+    [3.0, -6.0, 0.0],
+    [3.0, -6.0, 4.5],
+]
+facce = [
+    [0, 1, 2, 3],
+    [4, 2, 1, 5],
+    [5, 1, 0, 6],
+    [3, 2, 4, 7],
+    [6, 0, 3, 7],
+    [4, 5, 6, 7],
+    [8, 9, 10],
+    [11, 10, 9, 12],
+    [12, 9, 8, 13],
+    [13, 8, 10, 11],
+    [11, 12, 13],
+    [14, 15, 16, 17],
+    [18, 17, 16, 19],
+    [19, 16, 15, 20],
+    [21, 14, 17, 18],
+    [20, 15, 14, 21],
+    [18, 19, 20, 21],
+]
+materiali_facce = [
+    "legno", "legno", "legno", "legno", "legno", "legno", "tetto_scuro", "tetto_scuro",
+    "tetto_scuro", "tetto_scuro", "tetto_scuro", "scafo_scuro", "scafo_scuro", "scafo_scuro", "scafo_scuro", "scafo_scuro",
+    "scafo_scuro",
+]

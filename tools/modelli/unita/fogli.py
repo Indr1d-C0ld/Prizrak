@@ -1,6 +1,7 @@
 """Fogli di rendering delle unità, uno per categoria e genere: ogni modello con la sua vista, in tavole/unita/.
 
-Uso, dalla radice del progetto:  python3 -I tools/modelli/unita/fogli.py
+Uso, dalla radice del progetto:  python3 -I tools/modelli/unita/fogli.py [--solo forme_x.json --uscita cartella]
+--solo disegna soltanto le voci di quel file, in un foglio per genere, nella cartella data.
 """
 import glob
 import json
@@ -17,22 +18,32 @@ import costruisci_unita as C  # noqa: E402
 
 RADICE = os.path.abspath(os.path.join(QUI, "..", "..", ".."))
 COLONNE, W, H = 6, 214, 160
+PER_FOGLIO = 90   # oltre, il foglio si divide in pagine: nome_1, nome_2...
 
 
 def main():
-    voci = C.carica()
+    args = sys.argv[1:]
+    solo = args[args.index("--solo") + 1] if "--solo" in args else None
+    voci = C.carica(solo)
     dati = {}
-    for f in sorted(glob.glob(os.path.join(QUI, "forme_*.json"))):
+    for f in [os.path.join(QUI, solo)] if solo else sorted(glob.glob(os.path.join(QUI, "forme_*.json"))):
         for r in json.load(open(f, encoding="utf-8")):
             dati[r["id"]] = r
     f = caratteri.tutti()
-    uscita = os.path.join(RADICE, "tavole", "unita")
+    uscita = args[args.index("--uscita") + 1] if "--uscita" in args else os.path.join(RADICE, "tavole", "unita")
     os.makedirs(uscita, exist_ok=True)
     gruppi = {}
     for i, v in voci.items():
-        gruppi.setdefault((v["categoria"], v["genere"]), []).append(i)
+        if i in dati:
+            gruppi.setdefault((v["categoria"], v["genere"]), []).append(i)
     errori = 0
+    pagine = {}
     for (cat, gen), ids in gruppi.items():
+        nome_f = (cat.split()[0] + "_" + gen.split()[0]).lower()
+        n = (len(ids) + PER_FOGLIO - 1) // PER_FOGLIO
+        for p in range(n):
+            pagine[nome_f + (f"_{p + 1}" if n > 1 else "")] = ids[p * PER_FOGLIO:(p + 1) * PER_FOGLIO]
+    for nome_f, ids in pagine.items():
         righe = (len(ids) + COLONNE - 1) // COLONNE
         foglio = Image.new("RGB", (COLONNE * W, righe * H), (16, 20, 28))
         for k, i in enumerate(ids):
@@ -54,7 +65,6 @@ def main():
             except Exception as e:
                 errori += 1
                 print("ERR", i, voci[i]["nome"][:40], type(e).__name__, str(e)[:70])
-        nome_f = (cat.split()[0] + "_" + gen.split()[0]).lower()
         foglio.save(os.path.join(uscita, nome_f + ".png"))
         print("foglio", nome_f, len(ids), flush=True)
     print("errori", errori)

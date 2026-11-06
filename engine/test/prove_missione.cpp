@@ -1292,8 +1292,8 @@ TEST_CASE("unità del censimento: il motore carica tutti i modelli") {
         CHECK(m.facce.size() <= 600);
         ++quanti;
     }
-    // le altre 40 voci delle 655 usano un modello che c'era già
-    CHECK(quanti == 615);
+    // le altre 40 voci delle 1151 (655 del censimento, 496 aggiunte) usano un modello che c'era già
+    CHECK(quanti == 1111);
 }
 
 TEST_CASE("sportello del cannone: chiuso sta sulla pelle dell'aereo, non sospeso") {

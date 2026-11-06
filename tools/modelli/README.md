@@ -158,23 +158,25 @@ differenza non conta.
 
 ## Le unità del censimento
 
-`unita/` raffigura tutte le 655 voci del censimento: 615 file in `data/modelli/unita` e 40 voci che usano un modello già fatto. Dalla radice del progetto:
+`unita/` raffigura 1151 voci: le 655 del censimento e 496 aggiunte, con le strutture e i mezzi da lavoro che nel censimento stavano riuniti in una riga o non c'erano. Sono 1111 file in `data/modelli/unita` e 40 voci che usano un modello già fatto. Dalla radice del progetto:
 
 ```
 python3 -I tools/modelli/unita/costruisci_unita.py          # tutti; --solo forme_navi.json per un gruppo, --conta per contare
 python3 -I tools/modelli/verifica.py data/modelli/unita/*.toml
-python3 -I tools/modelli/unita/fogli.py                     # i 22 fogli in tavole/unita
+python3 -I tools/modelli/unita/fogli.py                     # i fogli in tavole/unita; --solo forme_x.json --uscita cartella per un gruppo
 ```
 
 | File | Cosa contiene |
 |---|---|
 | `unita/voci.json` | Il censimento |
 | `unita/forme_*.json` | Per ogni voce misure, fonte o stima, vernice e parametri della forma |
+| `unita/forme_agg_*.json` | Le voci aggiunte, con la voce dentro il record: id da 1000 in su |
 | `unita/generatori.py` | Le famiglie: `aereo`, `elicottero`, `corazzato`, `veicolo`, `difesa`, `nave`, `struttura`, e le primitive libere |
 | `unita/SCHEMA.md` | Il formato dei record |
 
-Sono raffigurazioni parametriche: 124 voci hanno misure stimate, e il record lo dichiara. Limiti noti:
+Sono raffigurazioni parametriche: 124 voci del censimento e 338 aggiunte hanno misure stimate, e il record lo dichiara. Limiti noti:
 
+- Voci aggiunte da controllare: la moschea di Kocatepe (1586) è completata nel 1987 e sta qui per il cantiere; la diga Atatürk (1591) è il cantiere del 1986; 16 mezzi da lavoro non sono nominati dai dossier, e il campo `dossier` lo dice (3047, 3048, 3051, 3062, 3072–3075, 3080, 3081, 3084–3089). In alcuni mezzi bracci, lame e rulli sporgono oltre `L`, `La` e `H`. Austria e Svizzera non hanno strutture: i dossier non ne nominano.
 - Forme stimate per famiglia, più voci coprono altri tipi (`rappresenta`). EF-111A ed EC-130H non hanno antenne proprie.
 - 225 HQ-2 usa la rampa dell'S-75. 207 e 212 sono più alti del dato. I tandem sono circa 0,5 m oltre l'altezza, i sottomarini oltre l'altezza; l'altezza delle navi è sempre stimata.
 - Le voci 649 e 651 non sono allineate ai modelli NATO omologhi. M1, M2, M113, T-72 e BMP già fatti sono 10 cm più bassi del dossier, e non sono stati toccati.

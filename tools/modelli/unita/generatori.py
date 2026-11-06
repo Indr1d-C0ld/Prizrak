@@ -14,7 +14,7 @@ MATERIALI = {
     "metallo": ("grigio scuro", 9), "gomma": ("grigio scuro", 2), "apertura": ("fisso", 32), "vetro": ("grigio-blu", 4),
     "antenna": ("grigio chiaro", 8), "missile": ("crema", 13),
     "grigio_aereo": ("grigio-blu", 10), "grigio_scuro_aereo": ("grigio-blu", 6), "grigio_chiaro": ("grigio chiaro", 11), "argento": ("grigio chiaro", 14),
-    "bianco": ("crema", 15), "crema": ("crema", 12), "blu": ("grigio-blu", 3), "rosso": ("fisso", 46), "giallo": ("fisso", 209),
+    "bianco": ("crema", 15), "crema": ("crema", 12), "blu": ("grigio-blu", 3), "rosso": ("fisso", 46), "giallo": ("fisso", 209), "arancio": ("fisso", 213),
     "scafo_grigio": ("grigio-blu", 9), "scafo_scuro": ("grigio scuro", 5), "scafo_nero": ("grigio scuro", 3), "scafo_rosso": ("fisso", 45),
     "calcestruzzo": ("grigio chiaro", 10), "calcestruzzo_scuro": ("grigio chiaro", 7), "edificio": ("grigio chiaro", 8), "intonaco": ("crema", 11),
     "mattone": ("sabbia", 6), "tetto": ("fisso", 45), "tetto_scuro": ("grigio scuro", 6), "legno": ("sabbia", 4), "acciaio": ("grigio scuro", 9),

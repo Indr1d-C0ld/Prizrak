@@ -1,0 +1,77 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 24 facce, 28 vertici
+nome = "Terrapieno di rampa S-125"
+categoria = "struttura"
+fonti = [
+    "misure: STIMA [B], https://geimint.blogspot.com/2007/07/s-125-sam-system-site-analysis.html (letto): rampe di circa 8 m con contrappeso di circa 3,7 m dietro, 3–4 rampe, nessuna misura del terrapieno: vano di 12 × 8 m tra argini di 1,8 m, aperto davanti; ordini di grandezza",
+    "censimento del 6/11/2026: 13 §4.1 [M]",
+    "forma: generatore di famiglia, proporzioni STIMA [B]",
+]
+dimensioni_m = [19.0, 18.0, 1.8]
+
+[materiali]
+calcestruzzo = ["grigio chiaro", 10]
+terra = ["roccia", 6]
+
+[geometria]
+vertici = [
+    [-4.5, 4.0, 0.0],
+    [-4.5, -4.0, 0.0],
+    [-4.5, -4.0, 0.06],
+    [-4.5, 4.0, 0.06],
+    [7.5, -4.0, 0.0],
+    [7.5, -4.0, 0.06],
+    [7.5, 4.0, 0.0],
+    [7.5, 4.0, 0.06],
+    [-9.5, 9.0, 0.0],
+    [-9.5, -9.0, 0.0],
+    [-8.6, -8.1, 1.8],
+    [-8.6, 8.1, 1.8],
+    [-4.5, -9.0, 0.0],
+    [-4.5, 9.0, 0.0],
+    [-5.4, -8.1, 1.8],
+    [-5.4, 8.1, 1.8],
+    [-9.5, 4.0, 0.0],
+    [-8.6, 4.9, 1.8],
+    [9.5, 4.0, 0.0],
+    [9.5, 9.0, 0.0],
+    [8.6, 4.9, 1.8],
+    [8.6, 8.1, 1.8],
+    [-9.5, -4.0, 0.0],
+    [-8.6, -4.9, 1.8],
+    [9.5, -9.0, 0.0],
+    [9.5, -4.0, 0.0],
+    [8.6, -8.1, 1.8],
+    [8.6, -4.9, 1.8],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [7, 6, 0, 3],
+    [5, 4, 6, 7],
+    [8, 9, 10, 11],
+    [12, 9, 8, 13],
+    [14, 10, 9, 12],
+    [13, 8, 11, 15],
+    [11, 10, 14, 15],
+    [15, 14, 12, 13],
+    [8, 16, 17, 11],
+    [18, 16, 8, 19],
+    [20, 17, 16, 18],
+    [19, 8, 11, 21],
+    [11, 17, 20, 21],
+    [21, 20, 18, 19],
+    [22, 9, 10, 23],
+    [24, 9, 22, 25],
+    [26, 10, 9, 24],
+    [25, 22, 23, 27],
+    [23, 10, 26, 27],
+    [27, 26, 24, 25],
+]
+materiali_facce = [
+    "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "calcestruzzo", "terra", "terra",
+    "terra", "terra", "terra", "terra", "terra", "terra", "terra", "terra",
+    "terra", "terra", "terra", "terra", "terra", "terra", "terra", "terra",
+]
