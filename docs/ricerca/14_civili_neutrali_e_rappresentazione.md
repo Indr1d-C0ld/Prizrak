@@ -61,9 +61,9 @@ non dalle specifiche ufficiali. Bastano per una palette a 256 colori; non bastan
 - **Transponder** **[M]**: modo 3/A (4096 codici a 4 cifre) e modo C (quota). Codici speciali: 7500 dirottamento,
   7600 radio in avaria, 7700 emergenza. Il modo S arriva solo verso la fine del decennio. I militari NATO hanno in
   più i modi 1, 2 e il modo 4 cifrato.
-- **Emissioni visibili all'SPO-15** **[M]**: il radar meteorologico in banda X nel muso, il radioaltimetro a 4,3 GHz,
-  il DME a ~1 GHz. Un aereo di linea, per un ricevitore d'allarme radar, è un emettitore di banda X debole e lento
-  (STIMA **[B]**: va verificato contro la banda coperta dalla Beryoza, dossier 02).
+- **Emissioni visibili all'SPO-15** **[M]**: *corretto col dossier 23 §6.13:* **solo il radar meteorologico** in banda X nel muso.
+  La banda della Beryoza è 4,4–10 GHz (dossier 02 §4.1): radioaltimetro a 4,3 GHz, DME a ~1 GHz e transponder restano fuori.
+  Un aereo di linea, per un ricevitore d'allarme radar, è un emettitore di banda X debole e lento, a lampi e senza lettera.
 - **Firma infrarossa** **[M]**: i motori a basso rapporto di diluizione (JT8D di 727, 737-200, DC-9; D-30 del
   Tu-134) hanno getto più caldo dei turbofan ad alto rapporto (747, DC-10, A300, A310). Le scie di condensazione
   seguono il criterio del dossier 07 §4.

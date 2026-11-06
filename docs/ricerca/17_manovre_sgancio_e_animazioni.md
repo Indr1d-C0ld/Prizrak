@@ -462,7 +462,7 @@ SAM agganciata con più di N secondi di esposizione residua (N per profilo).
 | Ugelli del postbruciatore | 1–3 s | [B] | |
 | Paracadute freno | Estrazione ~1 s; sgancio a fine corsa | [B] | |
 | Torretta «Sova» | Uscita e rientro come nel concept (§3 e §5 del concept) | — | |
-| **Eiezione (K-36D)** | Maniglia → tettuccio sganciato (0,1–0,3 s) → seggiolino fuori (0,3–0,5 s) → aste stabilizzatrici con piccoli paracadute → paracadute principale aperto in 1,5–3 s → separazione dal seggiolino → discesa a 5–7 m/s | Seggiolino zero-zero [M]; tempi [B] | Sequenza da animare anche per l'IA: un'eiezione si vede a chilometri (tettuccio, razzo, vela) |
+| **Eiezione (K-36D)** | Maniglia → tettuccio sganciato (0,1–0,3 s) → seggiolino fuori (0,3–0,5 s) → aste stabilizzatrici con piccoli paracadute → paracadute principale aperto in 1,5–3 s → separazione dal seggiolino → discesa a 5–7 m/s | Zero-zero è il K-36DM; il K-36D, sul Su-24, sopra 70 km/h [M], dossier 24 §B1; tempi [B] | Sequenza da animare anche per l'IA: un'eiezione si vede a chilometri (tettuccio, razzo, vela) |
 | Lanciatore HAWK M192 | Rotazione e alzata delle rampe in pochi secondi | [B] | Si muove solo dopo l'assegnazione del bersaglio: segnale visivo per chi osserva |
 | Lanciatore Patriot | Fisso in alzata durante il tiro; si orienta all'installazione | [M] | Nessun movimento al lancio |
 | Torretta Roland | Rapida, segue l'inseguitore | [M] | |

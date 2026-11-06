@@ -1,7 +1,7 @@
 #pragma once
 // Le opzioni del gioco e la loro pagina (nodo 45). Solo quel che ha già un effetto vero nel motore: interfaccia, schermo, sonoro, comando della torretta.
 // Valori di serie: i predefiniti, e per il comando data/comandi/comandi.toml. Quel che si cambia sta in replay/opzioni.txt, accanto al teatro: non è un dato della
-// distribuzione. Non passa dal nastro: un volo si rivede uguale con qualunque opzione, perché il nastro tiene il comando di brandeggio già fatto.
+// distribuzione. Sul nastro vanno solo le regole del volo (regole.hpp); le altre non cambiano il volo, e il nastro tiene il comando di brandeggio già fatto.
 
 #include <functional>
 #include <string>

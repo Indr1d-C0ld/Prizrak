@@ -267,7 +267,7 @@ Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il repl
 
 ## 2.10 Le opzioni
 
-*Nodi 45, 46 e 47, versioni 0.45.0, 0.46.0 e 0.47.0.* La pagina si apre dalla scheda degli ordini (la riga OPZIONI in fondo, o il tasto `O`) e **in volo dalla pausa**. Si torna con `Esc` o con TORNA. Le scelte restano per la prossima volta in `replay/`. Non passano dal nastro: un volo si rivede uguale con qualunque opzione.
+*Nodi 45, 46 e 47, versioni 0.45.0, 0.46.0 e 0.47.0.* La pagina si apre dalla scheda degli ordini (la riga OPZIONI in fondo, o il tasto `O`) e **in volo dalla pausa**. Si torna con `Esc` o con TORNA. Le scelte restano per la prossima volta in `replay/`. Sul nastro vanno solo le regole di Volo e Mondo, che cambiano il volo: con tutte le altre opzioni un volo si rivede uguale.
 
 Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Da tastiera, le frecce. **VALORI DI SERIE** riporta tutte le opzioni com'erano; nelle schede TASTI e JOYSTICK, i comandi.
 

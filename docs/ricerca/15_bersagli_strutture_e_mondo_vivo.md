@@ -972,7 +972,7 @@ CALCOLO: 32 000 + 55 000 = **87 000 voli bassi nel 1986**, circa **350 per giorn
 superficie di 249 000 km², con 42 minuti in basso ciascuno, in un momento qualsiasi di un giorno feriale ci sono in
 media **circa 30 jet in volo basso** sulla RFT (CALCOLO con 8 ore di attività: 350 × 0,7 h / 8 h). Nella slice di
 Fulda (circa 15 000 km², 6% della RFT) **1–3 jet bassi** in un momento qualsiasi (CALCOLO, proporzionale; [B] perché le
-aree non sono uniformi).
+aree non sono uniformi). *Da leggere come massimo (dossier 23 §3.1 e §9.4): Fulda è fuori dalle aree di bassa quota (STIMA), l'85–90% delle sortite alleate sta dentro, e il cielo è più rado a est.*
 
 ### 23.2 Orari e calendario (PROPOSTA su base [M]/[B])
 
