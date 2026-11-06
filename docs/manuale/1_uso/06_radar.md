@@ -26,7 +26,8 @@ supera il rumore, e l'eco dipende da quattro cose.
 3. **Quanto siete lontani.** L'eco cala con la quarta potenza della distanza: dimezzare la firma accorcia la portata
    solo del 16%.
 4. **Cosa avete aperto.** La torretta fuori moltiplica la firma verso il basso. Le baie aperte (`B`) la moltiplicano
-   di molto: 10 volte davanti, 50 volte dai lati e da sotto.
+   di molto: 10 volte davanti, 50 volte dai lati e da sotto. Lo sportello del cannone aperto (`U`, su APERTO) la moltiplica
+   per 4 di fronte e da sopra (stima): sta sulla spalla, e da sotto lo copre la fusoliera.
 
 Ogni volta che il fascio vi passa sopra, il radar ha una **probabilità** di scoprirvi, non una certezza. Per aprire una
 traccia gli servono più conferme: per esempio 2 passaggi su 3.

@@ -51,6 +51,7 @@ struct StrumentiVolo {
     double ore = 22.0, minuti = 30.0;     // orologio di bordo
     bool notte = false;
     int luce_rossa = 0;   // la manopola ROSSA sulla console
+    int sportello_modo = 0;   // lo sportello del cannone: 0 chiuso, 1 auto, 2 aperto
 
     // --- aggiunti col cockpit (nodo 5) ---
     double manetta[2] = {0.0, 0.0};       // 0 = MIN, 1 = MAX; col postbruciatore la manetta va su PC (F8)

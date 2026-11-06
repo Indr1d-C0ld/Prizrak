@@ -212,6 +212,13 @@ az_deg = [0.0, 180.0]
 el_deg = [-90.0, -10.0]
 db = [17.386, 17.386, 17.386, 17.386, 17.386, 17.386, 17.386]
 
+# Sportello del cannone aperto: sulla spalla sinistra, sopra la presa. Si vede di fronte e da sopra; da sotto lo copre la fusoliera e da dietro non si vede. Il dossier 01 §7.9 dà +0,1–0,5 m² frontali, ma il formato ha solo fattori: ×4 (+6 dB) porta 0,03 m² a circa 0,12, in fondo a quell'intervallo. STIMA [B].
+[[configurazioni]]
+nome = "sportello_cannone"
+az_deg = [0.0, 60.0]
+el_deg = [-10.0, 90.0]
+db = [6.021, 6.021, 6.021, 6.021, 6.021, 6.021, 6.021]
+
 # Non modellati (dossier 01 §7.9), lacune del formato o dei dati:
 # - baia laterale aperta (×5–10 sul solo lato interessato): il formato è simmetrico destra-sinistra;
 # - piloni esterni, sonda, portello del cannone: addendi in m², il formato ha solo fattori;

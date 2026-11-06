@@ -214,10 +214,10 @@ TEST_CASE("pannelli: ogni comando risponde al clic e ha il suo aiuto") {
     // la vista F7: baie e armamento
     v.passo(vista("basso"), DT);
     CHECK_FALSE(v.baie_aperte());
-    v.passo(sul(v, "basso", "armi", 128, 48), DT);
+    v.passo(sul(v, "basso", "armi", 102, 48), DT);
     f.avanti(3.0);
     CHECK(v.baie_aperte());
-    v.passo(sul(v, "basso", "armi", 128, 48), DT);
+    v.passo(sul(v, "basso", "armi", 102, 48), DT);
     f.avanti(3.0);
     CHECK_FALSE(v.baie_aperte());
     CHECK(v.armamento_inserito());
@@ -276,7 +276,7 @@ TEST_CASE("pannelli: ogni comando risponde al clic e ha il suo aiuto") {
     // col puntatore fermo su un comando, l'aiuto è il suo
     v.passo(vista("basso"), DT);
     const Rettangolo a = v.cockpit().zona("basso", "armi");
-    v.puntatore({a.x + 128, a.y + 48, VoloProva::AIUTO_DOPO_S + 0.1});
+    v.puntatore({a.x + 102, a.y + 48, VoloProva::AIUTO_DOPO_S + 0.1});
     CHECK(v.aiuto_al_puntatore() == VoloProva::aiuto_comando("baie"));
     // fuori dai comandi niente
     CHECK(v.cockpit().comando_sotto("basso", a.x + 2, a.y + 2).id.empty());
@@ -307,7 +307,7 @@ TEST_CASE("pannelli: i clic sono sul nastro e il replay li rifà uguali") {
     VoloProva& v = m.volo();
     m.passo(vista("basso"), DT);
     for (int i = 0; i < 60; ++i) m.passo({}, DT);
-    m.passo(sul(v, "basso", "armi", 128, 48), DT);
+    m.passo(sul(v, "basso", "armi", 102, 48), DT);
     for (int i = 0; i < 60 * 3; ++i) m.passo({}, DT);
     REQUIRE(v.baie_aperte());
     m.passo(sul(v, "basso", "armi", 26, 40), DT);

@@ -225,6 +225,10 @@ public:
     };
     const std::vector<Bruciatura>& bruciature() const { return bruciature_; }
     void cambia_luce_cabina();
+    // Lo sportello del cannone: CHIUSO, AUTO, APERTO. In AUTO si aprirà al tiro, che ancora non c'è: per ora resta chiuso
+    int sportello_modo() const { return sportello_modo_; }
+    const FirmaRadar& firma_prova() const { return firma_; }   // per le prove
+    double sportello_aperto() const { return sportello_; }   // 0 chiuso, 1 aperto; in mezzo si muove
     // i bengala nemici in aria, sopra chi è stato colpito di notte
     struct Bengala {
         double x = 0.0, y = 0.0, z = 0.0, fine_s = 0.0;
@@ -605,6 +609,9 @@ private:
     StatoMeteo meteo_ora_;
     std::string regime_fisso_ = "tavola5", regime_termico_;
     bool nube_mira_ = false, ir_nero_caldo_ = false;
+    int sportello_modo_ = 0;
+    double sportello_ = 0.0;
+    static constexpr double SPORTELLO_S = 0.4;   // STIMA: nessun dato
     int luce_rossa_ = 0;
     mutable std::vector<Bruciatura> bruciature_;
     mutable double abbaglio_fine_s_ = -1.0;

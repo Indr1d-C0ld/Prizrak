@@ -114,6 +114,9 @@ gli usi noti sono successivi (dossier 01 §6.3).
   R-60M; cannone GSh-301 dietro uno sportello. Si adottano le misure del dossier 03 §8.2, più larghe di quelle del
   dossier 01 §7.6, perché lasciano margine agli eiettori e alle alette fisse della Kh-58 (1,17 m). **Solo baie interne**
   (scelta del 5/11/2026): niente piloni esterni, nemmeno gli amovibili proposti dal dossier 01 §7.
+  Baie affiancate, centri a ±0,85 m. Pieno interno massimo: circa 28,2 t; le 32 t vengono dal vecchio progetto coi piloni.
+  **Serbatoio di baia** (scelta del 6/11/2026): al posto del carico, al massimo uno per baia, 1450 kg di carburante e 1600 kg
+  col guscio; montato a terra, non si sgancia (dossier 21 §10.2).
 - **Carrello** robusto per piste semipreparate: parafango sul ruotino, pneumatici a bassa pressione, paracadute freno.
 - **Monoposto**, come l'F-19: il giocatore fa tutto da solo, pilotaggio, sensori, armi e guerra elettronica. È una
   scelta di gioco consapevole: il dossier 01 §7.11 proponeva due posti in tandem per il carico di lavoro. Le masse

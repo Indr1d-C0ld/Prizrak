@@ -187,6 +187,12 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Serbatoio, modelli delle armi e sportello (correzione 0.36.1)
+
+- **Sportello del cannone** (`sportello_modo_`, `sportello_`, configurazione `sportello_cannone`, bit `B_SPORTELLO`): selettore CHIUSO, AUTO, APERTO sul pannello ARMAMENTO e col tasto `U`; è sul nastro perché la firma decide la scoperta. Sulla spalla sinistra, volata a 7,5 m dal muso, sopra e dietro il bordo della presa: firma ×4 di fronte e da sopra. Modello con la sua parte mobile e il foro. **Il tiro non c'è:** AUTO per ora resta chiuso.
+- **Modelli** (`tools/modelli/armi_modelli.py`): 8 bombe, 3 cassette, il serbatoio di baia. Sono raffigurazioni, non armi usabili. **Baie** a 1,6 m in modello e dossier, centri a ±0,85 m.
+- **Serbatoio di baia:** scelta di progetto, nei dossier 03 e 21 e nella visione. Non è ancora nel motore: arriverà col carico.
+
 ### Il tempo e gli occhi (nodo 36, 0.36.0)
 
 I limiti lasciati dal nodo 35. Provato con le prove automatiche e con immagini da banco; impronta del pilota invariata. **Nessuna missione col tempo vero è stata volata per intero.**

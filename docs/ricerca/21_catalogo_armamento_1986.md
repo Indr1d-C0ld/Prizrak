@@ -407,6 +407,41 @@ comando.
 
 **Lancio di razzi dalle baie:** escluso, per il tempo di baia aperta.
 
+### 10.2 Serbatoio di baia (scelta del 6/11/2026)
+
+**Regola.** Un serbatoio di baia può prendere il posto del carico di una baia principale, al massimo uno per baia. Finzione di
+progetto [B], con precedenti reali: serbatoi amovibili nella baia bombe del Tu-16 (https://nuke.fas.org/guide/russia/bomber/tu-16.htm) [M]; serbatoi
+ausiliari sull'F-111 [B], da riscontrare. Per il Su-24 non ho trovato conferme.
+
+| Voce | Valore | Da dove |
+|---|---|---|
+| Massa con guscio | 1600 kg | limite della baia, dossier 03 §8.2 |
+| Guscio | circa 150 kg | STIMA [B] |
+| Carburante | circa 1450 kg, 1835 l a 0,79 kg/l | CALCOLO |
+| Ingombro del modello | 3,6 × 1,0 × 0,7 m | STIMA [B] |
+| Con 1 serbatoio | 10,75 t di carburante; raggio circa +135 km tutto basso, fino a circa +330 km alto-basso-alto | CALCOLO, tetto |
+| Con 2 serbatoi, senza armi in baia | 12,2 t; circa +275 km, fino a circa +660 km | CALCOLO, tetto |
+
+I guadagni vengono da 5,3 kg/km in basso e 2,2 kg/km in alto (`data/aerei/prizrak/aereo.toml`), senza contare la massa in più.
+
+**Vincoli per il gioco.** Montato a terra, non si cambia in volo e non si sgancia. Non aggiunge firma, e non chiede di aprire le
+porte. Con un solo serbatoio l'aereo è sbilanciato di lato di circa 4 cm: va consumato per primo. Un colpo in baia diventa fuoco o
+perdita. Longitudinalmente sposta il baricentro di circa 2 cm.
+
+### 10.3 Scelte sul cannone (6/11/2026)
+
+- **Raffica:** nessun taglio a 7–15 colpi: il raffreddamento a evaporazione rende più credibile il limite di `[ENW-GSH301]`.
+  Raffica normale di circa 15 colpi (circa 0,5 s), dieci raffiche in dotazione; si può tenere premuto fino ai 150, ma una raffica
+  lunga consuma l'acqua e la canna [B]. Il tiro non è nel motore.
+- **Sportello:** selettore a tre posizioni, CHIUSO, AUTO, APERTO, nel motore dalla 0.36.1. Si muove in 0,4 s (STIMA). In AUTO si
+  aprirà al tiro; finché il tiro non c'è resta chiuso. Aperto, la firma sale di ×4 di fronte e da sopra: il dossier 01 §7.9 dà
+  +0,1–0,5 m² frontali, e il formato ha solo fattori, quindi su 0,03 m² resta in fondo a quell'intervallo. STIMA [B]. Sull'F-22 lo
+  sportello si apre solo durante il tiro, per lo stesso motivo (https://boltflight.com/the-f-22-raptors-20mm-gun-system-design-capabilities-and-tactical-role/) [M].
+- **Posizione:** sulla spalla sinistra, volata a 7,5 m dal muso, dietro l'abitacolo e dietro il bordo della presa, circa 0,5 m sopra di
+  essa; arma lunga circa 2 m, baricentro a 8,5 m. Tre ragioni: i gas di sparo non entrano nel motore (rischio di stallo [B]), la vampata non
+  acceca il pilota di notte, e da sotto la fusoliera copre lo sportello. Cannoni in radice d'ala anche su F-22 [M] e, a memoria, su MiG-29 e
+  Su-27 (*n.v.*). Posizione e misure: STIMA [B] di progetto.
+
 ### 10.1 Il lotto largo (scelta del 5/11/2026)
 
 **Regola.** Entra ciò che è segnato `B`, `L` o `F` ed è in servizio nel 1986, anche se probabile o in uscita. Resta fuori ciò

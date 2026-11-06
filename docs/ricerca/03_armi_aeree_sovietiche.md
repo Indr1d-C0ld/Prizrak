@@ -655,6 +655,8 @@ Esempi [B]: CEP 7 m contro un bersaglio di raggio 5 m → 0,30; contro 10 m → 
 | **B1 e B2**, principali, ai lati della linea centrale | 5,0 × 1,6 × 0,95 m | Eiettore tipo AKU-58; eiettore tipo AKU-470; trave da bombe con eiettore | Fino a 1600 kg ciascuna |
 | **L1 e L2**, laterali piccole | 3,1 × 0,6 × 0,6 m | Trapezio estensibile con rotaia tipo P-72 / APU-60 | 1 R-73 o 2 R-60M ciascuna |
 
+B1 e B2 possono portare, al posto delle armi, un serbatoio di baia: 1450 kg di carburante, 1600 kg col guscio (dossier 21 §10.2).
+
 Due R-27 nella stessa baia stanno solo con gli impennaggi ruotati di 45° l'uno rispetto all'altro, incastrati (da
 verificare in CAD). Kh-25ML/MP nascono per rotaia: in baia servono eiettori adattati. Ogni apertura alza la RCS
 (visione §3.2). Gli eiettori riducono il tempo di baia aperta: circa 1–2 s per lo sgancio, più

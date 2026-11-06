@@ -6,7 +6,7 @@ ugelli e tettuccio. Cambia solo quello che un solido chiuso richiede:
 - le facce storte delle tavole (quadrilateri non piani) si spezzano in due triangoli;
 - radice dell'ala (da y = 1,70 a 1,0) e piede delle derive (0,5 m più in basso) si prolungano dentro la fusoliera,
   sugli stessi piani: nelle tavole lasciavano una fessura;
-- le baie principali (2 × 5,0 × 1,25 m, come nelle tavole) non entrano nel ventre piatto, largo 1,6–1,8 m: stanno in
+- le baie principali (2 × 5,0 × 1,6 m, dossier 03 §8.2; le tavole hanno ancora 1,25 m) non entrano nel ventre piatto, largo 1,6–1,8 m: stanno in
   una carenatura piatta sotto la fusoliera, 4 cm più bassa del ventre, col fondo scuro del vano;
 - le stelle rosse sono lastrine spesse 8 cm a cavallo della deriva (spessa 6 cm), visibili dai due lati.
 
@@ -143,9 +143,9 @@ def _dorso_ventre(n, c):
 Y_ALA = (1.0, 2.6, 6.2, YT)
 F_ELEVONE = 0.2
 
-# baie principali e carenatura (tavole: porte da x 2,6 a −2,4, baie da y 0,08 a 1,33)
+# baie principali e carenatura: porte da x 2,6 a −2,4. Larghe 1,6 m dal 6/11/2026 (dossier 03 §8.2), centri a ±0,85 m: le tavole avevano 1,25 m
 X_BAIA = (-2.4, 2.6)
-Y_BAIA = (0.08, 1.33)
+Y_BAIA = (0.05, 1.65)
 Z_BAIA, S_PORTA = -0.90, 0.04
 
 # torretta delle tavole, fuori: base ottagonale di 0,35 m a x −3,9, punta 0,5 m sotto il ventre
@@ -177,7 +177,7 @@ def _deriva(lato):
 def prizrak():
     m = Modello("T-6S «Prizrak»", "velivolo", [
         "dossier 01 §7.3 e §7.6: 21,5 × 14,0 × 4,6 m col carrello, freccia 48°, derive inclinate di 30°, 2 baie "
-        "principali affiancate di 5,0 × 1,25 m, torretta ottica retrattile; aereo fittizio, valori di progetto [B]",
+        "principali affiancate di 5,0 × 1,6 m (dossier 03 §8.2), torretta ottica retrattile; aereo fittizio, valori di progetto [B]",
         "tools/stile/prizrak_modello.py e tavola_prizrak.py: forme, misure e vernici delle tavole p1 e p2 [B]",
         "dossier 09 §5.3: baricentro al 28–33% di c̄ (c̄ 5,08 m dal punto a 10,71 m dal muso), 12,23 m dal muso al "
         "decollo [B]",
@@ -185,7 +185,7 @@ def prizrak():
         "una carenatura sotto il ventre (il ventre piatto delle tavole è largo 1,6–1,8 m), porte spesse 4 cm: STIMA",
         "parti comandate, 0 = chiuso o rientrato: 4 porte delle baie (90° aperte), torretta (90° fuori), elevoni "
         "(+ = bordo d'uscita in basso), timoni (+ = bordo d'uscita a destra): STIMA",
-        "senza carrello (altezza 3,9 m invece di 4,6), baie laterali, portello del cannone e bordi dentellati: STIMA",
+        "senza carrello (altezza 3,9 m invece di 4,6), baie laterali e bordi dentellati: STIMA",
     ], MATERIALI_PRIZRAK)
 
     # fusoliera: le sezioni delle tavole, dalla punta alla coda, chiusa dietro
@@ -237,7 +237,7 @@ def prizrak():
     xa, xb = X_BAIA
     yb = Y_BAIA[1]
     car = [(x, s * yb, Z_BAIA) for x in (xa, xb) for s in (1, -1)] + \
-          [(x, s * 1.45, -0.10) for x in (xa, xb) for s in (1, -1)] + \
+          [(x, s * 1.78, -0.10) for x in (xa, xb) for s in (1, -1)] + \
           [(3.4, s * 0.7, -0.80) for s in (1, -1)] + [(-3.2, s * 0.8, -0.80) for s in (1, -1)]
     m.solido(car, lambda n, c: "vano" if n[2] < -0.99 else "ventre")
     m.scatola(xa, xb, -Y_BAIA[0], Y_BAIA[0], Z_BAIA - S_PORTA, Z_BAIA, "ventre")
@@ -268,6 +268,16 @@ def prizrak():
 
     with m.parte("torretta", perno=perno, asse=asse_t):
         m.solido(dentro, torretta_mat)
+
+    # il cannone sulla spalla sinistra, dietro l'abitacolo e sopra la presa: la volata a x 3,3 (7,5 m dal muso), dietro il bordo della presa, così i gas passano sopra.
+    # Il foro e lo sportello stanno sulla superficie inclinata della spalla; 0,6 × 0,2 m, incernierato in alto, 90° aperto. Posizione e misure: STIMA [B]
+    def spalla(x, y, sopra=0.0):
+        return (x, y, 1.275 + 1.075 * (y + 1.2) - 0.15 * (x - 3.3) + sopra)
+
+    foro = [spalla(x, y, s) for x in (3.05, 3.55) for y in (-1.17, -1.03) for s in (-0.05, 0.004)]
+    m.solido(foro, "vano")
+    with m.parte("sportello_cannone", perno=spalla(3.3, -1.0, 0.016), asse=(1, 0, 0)):
+        m.solido([spalla(x, y, s) for x in (3.0, 3.6) for y in (-1.2, -1.0) for s in (0.008, 0.024)], "pelle")
 
     # elevoni: il 20% posteriore della corda tra le stazioni 2,6 e 6,2; asse verso −y, + = bordo d'uscita in basso
     for nome, lato in (("elevone_sx", -1), ("elevone_dx", 1)):

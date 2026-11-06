@@ -97,6 +97,7 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "Delete" = "togli_punto"
 "S" = "pagina_stato"
 "J" = "luce_cabina"
+"U" = "sportello"
 "F11" = "vista_banco"
 "B" = "baie"
 "L" = "laser"

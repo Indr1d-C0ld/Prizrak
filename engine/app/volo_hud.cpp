@@ -605,6 +605,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     else if (suolo_attivo_) riga_stato("SUOLO " + numero(suolo_h_, 0) + (suolo_automatico() ? " " : " DIRETTORE ") + (suolo_dura_ ? "DUR" : "MOR"));
     if (baie_moto_ > 0.0) riga_stato("BAIE IN MOTO");
     else if (baie_aperte_) riga_stato("BAIE APERTE");
+    if (sportello_ > 0.0) riga_stato("SPORTELLO APERTO");
     if (sistemi_.torretta_guasta()) riga_stato("TV GUASTA");
     if (raffredda_) riga_stato("LASER RAFFR " + numero(calore_s_ * LASER_RAFFREDDA_S / LASER_MAX_S, 0));
     else if (laser_) riga_stato("LASER " + numero(LASER_MAX_S - calore_s_, 0));

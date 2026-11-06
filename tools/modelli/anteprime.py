@@ -210,7 +210,7 @@ def tavola_modello(nome, t, f):
     b7, fos = f["gost_b7"], f["fosforo_5x7"]
     prato = P.indice("prato", 7)
     W, H = 640, 300
-    scena = triangoli_mondo(t, pos=(0.0, 0.0, SOLLEVA.get(nome, 0.0)), prua=120.0, angoli=POSE.get(nome))
+    scena = triangoli_mondo(t, pos=(0.0, 0.0, SOLLEVA.get(nome, 2.0 if t["categoria"] == "arma" else 0.0)), prua=120.0, angoli=POSE.get(nome))
     pts = scena["tri"].reshape(-1, 3)
     centro = (pts.min(0) + pts.max(0)) / 2
     raggio = np.linalg.norm(pts.max(0) - pts.min(0)) / 2

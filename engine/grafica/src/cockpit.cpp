@@ -646,8 +646,16 @@ void pannello_armi(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     gruppo(p, x + 6, y + 10, w - 12, 76, "ARMAMENTO");
     if (s.armamento_inserito) leva(p, x + 26, y + 50, true, "INSER.", "ARM.", Coperchio::aperto);
     else leva(p, x + 26, y + 50, false, "INSER.", "ARM.", Coperchio::chiuso);
-    selettore(p, x + 76, y + 48, 9, {"B1", "B2", "L", "CAN"}, stazione_selettore(s.arma_scelta), "STAZIONE");
-    selettore(p, x + 128, y + 48, 9, {"AUT", "APR", "CHI"}, s.baie_modo, "BAIE", -60, 60);
+    selettore(p, x + 64, y + 48, 8, {"B1", "B2", "L", "CAN"}, stazione_selettore(s.arma_scelta), "STAZ.");
+    selettore(p, x + 102, y + 48, 8, {"AUT", "APR", "CHI"}, s.baie_modo, "BAIE", -60, 60);
+    // lo sportello del cannone: tre posizioni in colonna, con la spia su quella di adesso
+    static constexpr std::string_view SPORTELLO[3] = {"CHI", "AUT", "APE"};
+    for (int i = 0; i < 3; ++i) {
+        const int qy = y + 52 - i * 12;
+        spia_tonda(p, x + 130, qy + 3, s.sportello_modo == 2 ? ROSSO : VERDE, s.sportello_modo == i);
+        scritta(p, x + 137, qy, SPORTELLO[i], Allinea::sinistra);
+    }
+    scritta(p, x + 138, y + 64, "SPORT.");
     // armi rimaste per stazione; la stazione con la baia aperta è segnata
     static constexpr std::string_view NOMI[4] = {"B1", "B2", "L1", "L2"};
     std::string riga;
@@ -1245,7 +1253,7 @@ Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x
         int x, y, w, h;
     };
     static constexpr Riga RIGHE[] = {
-        {"armi", "inserito", 14, 22, 26, 44},   {"armi", "baie", 110, 30, 36, 36},
+        {"armi", "inserito", 14, 22, 26, 44},   {"armi", "baie", 85, 30, 36, 36}, {"armi", "sportello", 123, 24, 32, 46},
         {"motori", "est1", 12, 108, 20, 22},    {"motori", "est2", 102, 108, 20, 22},
         {"avviamento", "mot1", 18, 28, 26, 44}, {"avviamento", "mot2", 54, 28, 26, 44},
         {"manette", "fermo_pc", 44, 58, 68, 20}, {"manette", "manetta", 40, 34, 76, 172},

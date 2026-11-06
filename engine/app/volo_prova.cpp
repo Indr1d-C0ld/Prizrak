@@ -1210,6 +1210,8 @@ void VoloProva::riparti() {
     if (cielo_giorno_ >= 0) aggiorna_cielo(cielo_ora0_);
     bengala_.clear();
     allarmi_bengala_.clear();
+    sportello_modo_ = 0;
+    sportello_ = 0.0;
     ir_acceso_ = ir_guasto_ = false;
     luce_rossa_ = 0;
     ir_freddo_s_ = ir_uso_s_ = 0.0;
@@ -1676,6 +1678,9 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
 
     if (colonne_) colonne_->aggiorna(static_cast<double>(passi_) / 60.0);
     if (c.canale) cambia_canale();
+    if (c.sportello) sportello_modo_ = (sportello_modo_ + 1) % 3;
+    // senza corrente lo sportello resta dov'è
+    if (avionica_.bus()) sportello_ = std::clamp(sportello_ + (sportello_modo_ == 2 ? dt : -dt) / SPORTELLO_S, 0.0, 1.0);
     passo_notte(dt);
     // quel che brucia fa fumo per un pezzo: si vede da lontano, ma non nasconde niente alla torretta
     if (passi_ % 120 == 0 && !fuochi_.empty()) {
@@ -1785,6 +1790,7 @@ BersaglioRadar VoloProva::bersaglio() const {
     b.giu = aereo_.verso_mondo({0, 0, 1});
     const int k = firma_.indice_configurazione("torretta_fuori");
     if (k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) b.configurazioni |= 1u << k;
+    if (const int ks = firma_.indice_configurazione("sportello_cannone"); ks >= 0 && sportello_ > 0.0) b.configurazioni |= 1u << ks;
     const int kb = firma_.indice_configurazione("baie_aperte");
     if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
     b.moltiplica_sigma = sistemi_.moltiplica_sigma();
@@ -1794,6 +1800,8 @@ BersaglioRadar VoloProva::bersaglio() const {
 void VoloProva::azzera_interfaccia() {
     // quel che si è toccato in un volo non resta in quello dopo: un nastro riparte sempre dallo stesso banco
     canale_ = Canale::tv;
+    sportello_modo_ = 0;
+    sportello_ = 0.0;
     ir_acceso_ = ir_guasto_ = ir_nero_caldo_ = false;
     luce_rossa_ = 0;
     ir_freddo_s_ = ir_uso_s_ = 0.0;
@@ -2695,6 +2703,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.nz = avionica_.g_letti(aereo_.nz());
     s.notte = notte_;
     s.luce_rossa = luce_rossa_;
+    s.sportello_modo = sportello_modo_;
     s.alfa_deg = aereo_.alfa();
     // i due motori hanno lo stesso comando: stessi giri; temperatura dei gas STIMA dai giri e dal postbruciatore
     for (int i = 0; i < 2; ++i) {
@@ -2864,6 +2873,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
             const std::string& n = io.modello->parti[k].nome;
             if (n.rfind("porta_baia", 0) == 0) io.angoli[k] = baie;
             else if (n == "torretta") io.angoli[k] = torre;
+            else if (n == "sportello_cannone") io.angoli[k] = sportello_ * 90.0;
             else if (n.rfind("elevone", 0) == 0) io.angoli[k] = aereo_.equilibratore();
         }
         ist.push_back(std::move(io));

@@ -10,7 +10,7 @@ python3 -I tools/modelli/costruisci.py .
 ```
 
 Il comando rigenera da zero `data/modelli/*.toml`, `data/siti/*.toml` e le anteprime in `tavole/modelli/`, e alla
-fine lancia la verifica. Con `--senza-anteprime` salta le tavole, che richiedono circa 15 s. La verifica si lancia
+fine lancia la verifica. Le anteprime di tutti i modelli oggi si fermano su `pista_tratto` (`IndexError`, da capire): quelle delle armi si fanno una a una con `anteprime.tavola_modello`. Con `--senza-anteprime` salta le tavole, che richiedono circa 15 s. La verifica si lancia
 anche da sola:
 
 ```bash
@@ -24,6 +24,7 @@ python3 -I tools/modelli/verifica.py .
 | `forme.py` | Classe `Modello` (punti, facce, materiali, parti mobili), primitive chiuse (scatola a pannelli, inviluppo convesso, tronco di cono, fuso, asta, ruota, lastra curva, piatto) ed esportazione in TOML |
 | `catalogo.py` | Gli otto modelli e il terrapieno, con misure e fonti |
 | `velivolo.py` | Il Prizrak dalle tavole (`tools/stile/prizrak_modello.py`), la KAB-500L e il MIM-23B |
+| `armi_modelli.py` | Il primo lotto del catalogo: bombe, cassette e serbatoio di baia. Rifiuta ciò che non sta in una baia |
 | `siti.py` | Piante della batteria e del sito del TPS-43E |
 | `verifica.py` | Controllo di modelli e siti, indipendente dalla libreria: legge solo i TOML |
 | `anteprime.py` | Tavole 640 × 480 con la palette «12» e la luce delle tavole del Prizrak |
@@ -45,6 +46,7 @@ python3 -I tools/modelli/verifica.py .
 | `prizrak` | 362 | 21,65 × 14,00 × 3,95 | 4 porte delle baie, `torretta`, 2 elevoni, 2 timoni; comandate |
 | `kab500l` | 84 | 3,05 × 0,54 × 0,54 | — |
 | `mim23b` | 51 | 5,04 × 0,88 × 0,88 | — |
+| 8 bombe e 3 cassette di `armi_modelli.py`, `serbatoio_baia` | 38–131 | da 1,30 × 0,27 a 3,60 × 1,00 | — |
 
 Ogni file ha nel campo `fonti` la provenienza delle misure con la confidenza [A]/[M]/[B]; le STIME sono marcate.
 Il metodo è quello del Prizrak: poligoni larghi con le linee vere. Le mimetiche sono poligoni di colore, come chiede

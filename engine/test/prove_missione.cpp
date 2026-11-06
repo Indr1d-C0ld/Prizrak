@@ -1204,3 +1204,52 @@ TEST_CASE("nodo 36: il clic sulla manopola arriva alla lampada; col tempo del ge
     };
     CHECK(volo() == volo());
 }
+
+TEST_CASE("sportello del cannone: si apre solo su APERTO, in poco tempo, e di fronte e da sopra la firma sale; da sotto e da dietro no") {
+    VoloProva v(DATI);
+    const FirmaRadar f = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    const int k = f.indice_configurazione("sportello_cannone");
+    REQUIRE(k >= 0);
+    const unsigned bit = 1u << k;
+    CHECK(f.sigma(10.0, 0.0, 0.0, bit) == doctest::Approx(4.0 * f.sigma(10.0, 0.0, 0.0, 0u)).epsilon(0.02));
+    CHECK(f.sigma(10.0, 150.0, 0.0, bit) == doctest::Approx(f.sigma(10.0, 150.0, 0.0, 0u)));
+    CHECK(f.sigma(10.0, 0.0, 30.0, bit) == doctest::Approx(4.0 * f.sigma(10.0, 0.0, 30.0, 0u)).epsilon(0.02));
+    CHECK(f.sigma(10.0, 0.0, -30.0, bit) == doctest::Approx(f.sigma(10.0, 0.0, -30.0, 0u)));
+    // il ciclo: AUTO non apre, perché il tiro non c'è; APERTO sì; poi torna chiuso
+    ComandiBanco u;
+    u.sportello = true;
+    CHECK(v.sportello_modo() == 0);
+    v.passo(u, 1.0 / 60.0);
+    CHECK(v.sportello_modo() == 1);
+    for (int i = 0; i < 60; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    CHECK(v.sportello_aperto() == doctest::Approx(0.0));
+    v.passo(u, 1.0 / 60.0);
+    CHECK(v.sportello_modo() == 2);
+    for (int i = 0; i < 12; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    CHECK(v.sportello_aperto() > 0.3);
+    CHECK(v.sportello_aperto() < 1.0);
+    // da aperto la difesa vede la configurazione nel bersaglio
+    for (int i = 0; i < 30; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    CHECK(v.sportello_aperto() == doctest::Approx(1.0));
+    CHECK((v.bersaglio().configurazioni & (1u << v.firma_prova().indice_configurazione("sportello_cannone"))) != 0u);
+    v.passo(u, 1.0 / 60.0);
+    for (int i = 0; i < 30; ++i) v.passo(ComandiBanco{}, 1.0 / 60.0);
+    CHECK(v.sportello_modo() == 0);
+    CHECK(v.sportello_aperto() == doctest::Approx(0.0));
+    CHECK((v.bersaglio().configurazioni & (1u << v.firma_prova().indice_configurazione("sportello_cannone"))) == 0u);
+    // il clic sul pannello arriva allo stesso comando
+    ComandiBanco vista;
+    vista.vista = "basso";
+    v.passo(vista, 1.0 / 60.0);
+    Cockpit c(DATI);
+    const Rettangolo z = c.zona("basso", "armi");
+    REQUIRE(z.w > 0);
+    CHECK(c.comando_sotto("basso", z.x + 138, z.y + 40).id == "sportello");
+    ComandiBanco clic;
+    clic.clic.tipo = ClicSchermo::Tipo::sinistro;
+    clic.clic.x = z.x + 138, clic.clic.y = z.y + 40;
+    v.passo(clic, 1.0 / 60.0);
+    CHECK(v.sportello_modo() == 1);
+    Tela t;
+    v.disegna(t, 1.0, {});
+}

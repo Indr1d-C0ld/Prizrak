@@ -94,7 +94,7 @@ def centro_mcc():
     return dict(
         nome="Centro di controllo missili di Lauda, bunker «Gustav» (1986)",
         fonti=["dossier 04 §4.1: a Lauda un MCC per l'HAWK con l'allocatore dei bersagli, bunker «Gustav» [M]",
-               "dossier 15 §7: il campo d'antenne e i ponti radio sono la parte tenera: tolgono il collegamento senza toccare il bunker, PROPOSTA",
+               "dossier 15 §7: il campo d'antenne e i ponti radio sono la parte tenera: tolgono il collegamento senza toccare il bunker, PROPOSTA [B]",
                "posizione: la città (dossier 04 §1.2); la pianta è STIMA [B]"],
         dimensioni_m=[100.0, 100.0], prua_minaccia=asse, elementi=el,
         note="Il centro lo dà lo scenario. Tutte le posizioni sono STIMA, compresa quella del sito: il bunker vero non si sa dov'è.")

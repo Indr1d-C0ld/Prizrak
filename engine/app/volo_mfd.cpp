@@ -362,6 +362,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (p.id == "las") c.laser = true;
     if (p.id == "ap") aereo_.sau(ModoSau::spento);
     if (p.id == "rossa") cambia_luce_cabina();
+    if (p.id == "sportello") c.sportello = true;
 }
 
 std::string VoloProva::aiuto_comando(const std::string& id) {
@@ -373,6 +374,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
     if (id == "manetta") return "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE";
     if (id == "las") return "LAS: ACCENDE O SPEGNE IL LASER, COME L";
     if (id == "ap") return "AP: PREMUTA, SCOLLEGA IL SAU IN QUALUNQUE MODO SIA";
+    if (id == "sportello") return "SPORTELLO DEL CANNONE: CHIUSO, AUTO, APERTO, COME U. APERTO LA FIRMA SALE DI FRONTE E DA SOPRA. IN AUTO SI APRIRÀ AL TIRO, CHE ANCORA NON C'È";
     if (id == "rossa") return "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J";
     return {};
 }
@@ -1320,6 +1322,7 @@ void VoloProva::pagina_rcs(const Posa& a) {
     unsigned conf = 0;
     if (const int k = firma_.indice_configurazione("torretta_fuori"); k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("baie_aperte"); k >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) conf |= 1u << k;
+    if (const int k = firma_.indice_configurazione("sportello_cannone"); k >= 0 && sportello_ > 0.0) conf |= 1u << k;
     for (int i = 0; i < 12; ++i) {
         const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma();
         const double lung = std::clamp((std::log10(std::max(val, 1e-3)) + 2.0) / 3.6, 0.05, 1.0) * (raggio - 2);

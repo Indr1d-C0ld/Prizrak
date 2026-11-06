@@ -188,6 +188,8 @@ def genera(uscita):
         ("carrello", "Carrello estratto (dossier 01 §7.7 e §7.9): ×30–100 frontale e inferiore → ×55 (+17,4 dB).",
          [((0.0, 30.0), (-10.0, 10.0), db(media_geo((30.0, 100.0)))),
           ((0.0, 180.0), (-90.0, -10.0), db(media_geo((30.0, 100.0))))]),
+        ("sportello_cannone", "Sportello del cannone aperto: sulla spalla sinistra, sopra la presa. Si vede di fronte e da sopra; da sotto lo copre la fusoliera e da dietro non si vede. Il dossier 01 §7.9 dà +0,1–0,5 m² frontali, ma il formato ha solo fattori: ×4 (+6 dB) porta 0,03 m² a circa 0,12, in fondo a quell'intervallo. STIMA [B].",
+         [((0.0, 60.0), (-10.0, 90.0), db(4.0))]),
     ]
     for nome, desc, righe in cfg:
         w("")

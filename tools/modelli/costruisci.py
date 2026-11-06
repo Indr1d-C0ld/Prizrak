@@ -11,6 +11,7 @@ import sys
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 
+import armi_modelli  # noqa: E402
 import catalogo  # noqa: E402
 import luoghi_modelli  # noqa: E402
 import siti  # noqa: E402
@@ -23,7 +24,7 @@ def main():
     cm, cs = os.path.join(radice, "data", "modelli"), os.path.join(radice, "data", "siti")
     os.makedirs(cm, exist_ok=True)
     os.makedirs(cs, exist_ok=True)
-    for nome, f in {**catalogo.MODELLI, **velivolo.MODELLI, **luoghi_modelli.MODELLI}.items():
+    for nome, f in {**catalogo.MODELLI, **velivolo.MODELLI, **luoghi_modelli.MODELLI, **armi_modelli.MODELLI}.items():
         testo, d = f().toml()
         with open(os.path.join(cm, nome + ".toml"), "w", encoding="utf-8") as fh:
             fh.write(testo)

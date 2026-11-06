@@ -679,7 +679,7 @@ raffreddamento delle pareti di 20–60 s dopo una riduzione **[B]**.
 
 ### 5.3 Ripartizione delle masse e baricentro (STIMA [B], CALCOLO)
 
-Ascissa x dal muso, in metri. Baie principali centrate a x = 12,6 m (vicino al baricentro di progetto), y = ±0,75 m;
+Ascissa x dal muso, in metri. Baie principali centrate a x = 12,6 m (vicino al baricentro di progetto), y = ±0,85 m (±0,75 fino al 6/11/2026: con baie da 1,6 m si sovrapponevano);
 baie laterali a x = 8,5 m, y = ±1,4 m.
 
 | Componente | Massa (kg) | x (m) |
@@ -688,7 +688,7 @@ baie laterali a x = 8,5 m, y = ±1,4 m.
 | Torretta elettro-ottica | 150 | 3,0 |
 | Abitacolo monoposto (seggiolino, tettuccio, cruscotto, condizionamento) | 600 | 4,2 |
 | Vano avionica degli automatismi (ex secondo posto) | 300 | 5,8 |
-| Cannone GSh-301 | 46 | 7,0 |
+| Cannone GSh-301, sulla spalla sinistra (fino al 6/11/2026 a x 7,0: il totale cambia di meno di 1 cm) | 46 | 8,5 |
 | Struttura (fusoliera, ala, derive) | 5600 | 12,6 |
 | Vernice RAM | 550 | 11,5 |
 | Carrello anteriore / principale | 250 / 950 | 4,8 / 13,8 |
