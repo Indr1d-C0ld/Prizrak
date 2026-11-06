@@ -16,6 +16,7 @@
 //   prizrak --carta <tacche>,<x>,<y> ...       la carta F3 ingrandita di tante tacche sul punto (x, y) dello schermo
 //   prizrak --ora <h> ...                      con --istantanea-volo e --da: ora e luce di partenza, in ore del giorno
 //   prizrak --scoppio <lat>,<lon>,<kg> ...     con --istantanea-volo: uno scoppio sul mondo prima dell'immagine, per vedere i danni
+//   prizrak --cella <lat>,<lon>,<km>,<dBZ> ...  con --istantanea-volo: celle temporalesche di prova (a gruppi di quattro); il radar meteo in METEO
 //   prizrak --attacco ...                      con --da: attacco con la KAB-500L sull'HPI della sezione A
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
 //                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
@@ -125,12 +126,23 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
-                    const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio) {
+                    const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle) {
     VoloProva volo(dati);
     if (ora_h >= 0.0) volo.imposta_ora(ora_h * 3600.0);
     if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
     if (ora_h >= 0.0 && da.size() == 4) volo.imposta_sole(290, ora_h, da[0], da[1]);   // il 17 ottobre, il giorno dell'eclissi
     scegli(volo, vista);
+    if (celle.size() >= 4) {
+        StatoMeteo m = volo.meteo();
+        for (std::size_t k = 0; k + 3 < celle.size(); k += 4) {
+            CellaMeteo c;
+            volo.terreno().metri(celle[k], celle[k + 1], c.x0, c.y0);
+            c.nascita_h = m.tempo_h - 0.25, c.vita_h = 1.0, c.raggio_m = celle[k + 2] * 1000.0, c.dbz = celle[k + 3];
+            m.celle.push_back(c);
+        }
+        volo.imposta_meteo(m);
+        volo.rm_comando(5);
+    }
     if (scoppio.size() >= 3)
         for (std::size_t k = 0; k + 2 < scoppio.size(); k += 3) {
             double x = 0.0, y = 0.0;
@@ -262,7 +274,7 @@ int main(int argc, char** argv) {
         double secondi_m = 0.0;
         bool attacco = false;
         double ora_h = -1.0;
-        std::vector<double> scoppio;
+        std::vector<double> scoppio, celle;
         double secondi = 20.0;
         std::vector<double> da;   // --da lat,lon,metri_sul_terreno,prua
         for (int i = 1; i < argc; ++i) {
@@ -295,7 +307,14 @@ int main(int argc, char** argv) {
                 }
             } else if (a == "--attacco") attacco = true;
             else if (a == "--ora" && i + 1 < argc) ora_h = std::stod(argv[++i]);
-            else if (a == "--scoppio" && i + 1 < argc) {
+            else if (a == "--cella" && i + 1 < argc) {
+                std::string v = argv[++i];
+                for (std::size_t p = 0; p <= v.size();) {
+                    const std::size_t q = std::min(v.find(',', p), v.size());
+                    celle.push_back(std::stod(v.substr(p, q - p)));
+                    p = q + 1;
+                }
+            } else if (a == "--scoppio" && i + 1 < argc) {
                 std::string v = argv[++i];
                 for (std::size_t p = 0; p <= v.size();) {
                     const std::size_t q = std::min(v.find(',', p), v.size());
@@ -325,7 +344,7 @@ int main(int argc, char** argv) {
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
         if (!istantanea_r.empty()) return istantanea_replay(dati, istantanea_r, nastro, secondi_r, vista, segui);
         if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista, salva_nastro);
-        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h, scoppio);
+        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h, scoppio, celle);
 
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
         const std::string file_comandi = dati + "/comandi/comandi.toml";

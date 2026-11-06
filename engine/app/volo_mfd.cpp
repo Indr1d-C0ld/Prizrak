@@ -96,6 +96,10 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         // MFD sinistro: i tasti in alto scelgono la pagina; in basso la carta ha le sue regolazioni, MENU va avanti
         if (tasto == PIAN && pagina_[0] == PIAN) piano_elenco_ = !piano_elenco_;   // di nuovo PIAN: carta o elenco
         if (tasto == SAU && pagina_[0] == SAU) comando_suolo();                    // di nuovo SAU, che qui si chiama SUO: l'inseguimento del terreno
+        if (tasto == RCS && (pagina_[0] == RCS || pagina_[0] == MET)) {   // di nuovo RCS: il radar meteo; e di nuovo, si torna
+            pagina_[0] = pagina_[0] == RCS ? MET : RCS;
+            return;
+        }
         if (tasto <= SAU) {
             pagina_[0] = tasto;
             carta_sposta_ = false;
@@ -146,6 +150,9 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                     else carta_sposta_ = true;
                 }
                 if (tasto == 9) diretto_al_selezionato();
+                break;
+            case MET:
+                tasto_radar_meteo(tasto);
                 break;
             case SAU:
                 if (tasto == 5) comando_rotta();
@@ -589,6 +596,15 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[9] = {"FIN", 2, "FINE"};
             return e;
         }
+        if (pagina_[0] == MET) {
+            e[RCS] = {"MET", 2, "RADAR METEO"};
+            e[5] = {"MOD", radar_meteo_emette() ? 2 : 1, "MODO"};
+            e[6] = {"SCA", 1, "SCALA"};
+            e[7] = {"T+", 1, "TILT +"};
+            e[8] = {"T-", 1, "TILT −"};
+            e[9] = {"SET", rm_stretto_ ? 2 : 1, "SETTORE"};
+            return e;
+        }
         if (pagina_[0] == NAV) {
             e[5] = {"FIX", 1, "CORREGGE LA POSIZIONE"};
             e[6] = nav_radio_ ? EtichettaMfd{"NAV", 1, "NAVIGAZIONE"} : EtichettaMfd{"RAD", 1, "RADIO"};
@@ -916,6 +932,12 @@ void VoloProva::pagina_nav(const Posa& a) {
     const double ax = a.x + avionica_.errore_nav_x(), ay = a.y + avionica_.errore_nav_y();
     const double dist = std::hypot(p.x - ax, p.y - ay);
     const double ril = std::fmod(std::atan2(p.x - ax, p.y - ay) / G + 360.0, 360.0);
+    // il vento, come lo calcola il navigatore col Doppler: da dove viene e quanto. Senza Doppler non lo sa
+    if (avionica_.funziona(Avionica::doppler)) {
+        const auto w = aereo_.vento();
+        const double v = std::hypot(w[0], w[1]);
+        scrivi(124, 75, "VENTO " + numero(std::fmod(std::atan2(-w[0], -w[1]) / G + 360.0, 360.0), 0) + "/" + numero(v, 0), 5, Allinea::destra);
+    }
     scrivi(4, 15, "PUNTO " + p.nome, 7);
     scrivi(124, 15, std::to_string(prossimo_ + 1) + "/" + std::to_string(rotta_.size()), 5, Allinea::destra);
     scrivi(4, 27, "RIL  " + numero(ril, 0), 6);
@@ -1399,7 +1421,7 @@ void VoloProva::pagina_avionica() {
         Avionica::Apparato a;
     };
     // gli interruttori; le lancette, che non ne hanno, stanno sulla loro pagina
-    static constexpr Voce APPARATI[] = {{"GEN1", Avionica::gen1}, {"GEN2", Avionica::gen2}, {"INS", Avionica::inerziale}, {"CALC", Avionica::calcolatore}, {"RALT", Avionica::radioaltimetro}, {"RELY", Avionica::relyef}, {"SAU", Avionica::sau}, {"HUD", Avionica::hud}, {"MFDS", Avionica::mfd_sinistro}, {"MFDD", Avionica::mfd_destro}, {"SPO", Avionica::spo15}, {"RSBN", Avionica::rsbn}, {"ARK", Avionica::ark}, {"DOPP", Avionica::doppler}};
+    static constexpr Voce APPARATI[] = {{"GEN1", Avionica::gen1}, {"GEN2", Avionica::gen2}, {"INS", Avionica::inerziale}, {"CALC", Avionica::calcolatore}, {"RALT", Avionica::radioaltimetro}, {"RELY", Avionica::relyef}, {"SAU", Avionica::sau}, {"HUD", Avionica::hud}, {"MFDS", Avionica::mfd_sinistro}, {"MFDD", Avionica::mfd_destro}, {"SPO", Avionica::spo15}, {"RSBN", Avionica::rsbn}, {"ARK", Avionica::ark}, {"DOPP", Avionica::doppler}, {"RMET", Avionica::radar_meteo}};
     static constexpr Voce LANCETTE[] = {{"PITOT", Avionica::pitot}, {"STATICA", Avionica::statica}, {"GIROSCOPIO", Avionica::giroscopio}, {"ACCELEROM", Avionica::accelerometro}, {"BUSSOLA", Avionica::bussola}};
     scrivi(3, 3, "BUS", 6);
     scrivi(61, 3, avionica_.bus() ? "OK" : avionica_.su_batteria() ? numero(avionica_.batteria_s() / 60.0, 0) + " MIN" : "OFF", avionica_.bus() ? 5 : 7, Allinea::destra);
@@ -1436,6 +1458,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         if (pagina_[0] == NAV) pagina_nav(a);
         else if (pagina_[0] == PIAN) pagina_piano();
         else if (pagina_[0] == SAU) pagina_sau(a);
+        else if (pagina_[0] == MET) pagina_radar_meteo();
         else pagina_rcs(a);
     } else {
         if (pagina_[1] == ARMA) pagina_arma();

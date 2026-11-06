@@ -12,9 +12,9 @@
 namespace prizrak {
 
 struct DatiAvionica {
-    enum { N = 19 };
+    enum { N = 20 };
     double p_colpo = 0.2;              // ogni colpo di scheggia ha questa probabilità di prendere anche un apparato
-    std::array<double, N> pesi{0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.04, 0.04, 0.03, 0.02, 0.01};
+    std::array<double, N> pesi{0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.03, 0.04, 0.04, 0.03, 0.02, 0.01};
     double batteria_s = 1200.0;
     double giri_generatore = 0.10;     // sotto, il generatore non regge
     double deriva_m_s = 3.0;           // l'inerziale a tratti: quanto si allontana da dove crede di essere
@@ -32,8 +32,8 @@ struct DatiAvionica {
 class Avionica {
 public:
     // Dopo il Doppler quelli che non hanno bisogno dei bus e non hanno interruttore: gli strumenti a lancette e chi li alimenta
-    enum Apparato : std::uint8_t { gen1, gen2, inerziale, calcolatore, radioaltimetro, relyef, sau, hud, mfd_sinistro, mfd_destro, spo15, rsbn, ark, doppler, pitot, statica, giroscopio, accelerometro, bussola };
-    static constexpr int N_INTERRUTTORI = doppler + 1;
+    enum Apparato : std::uint8_t { gen1, gen2, inerziale, calcolatore, radioaltimetro, relyef, sau, hud, mfd_sinistro, mfd_destro, spo15, rsbn, ark, doppler, radar_meteo, pitot, statica, giroscopio, accelerometro, bussola };
+    static constexpr int N_INTERRUTTORI = radar_meteo + 1;
     static constexpr int N = DatiAvionica::N;
     enum class Stato : std::uint8_t { sano, a_tratti, spento };
 

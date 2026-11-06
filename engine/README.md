@@ -187,6 +187,17 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Vento, celle, ghiaccio, scie e radar meteo (nodo 39, 0.39.0)
+
+- **Vento** (`StatoMeteo::vento_a`, `Aereo::vento`): lo stato dell'aereo resta rispetto all'aria e la posizione ci aggiunge il vento, che cresce con la quota. Il SAU guarda la rotta sul terreno. Il cielo `tavola5` di «Porta aperta» ha `vento_medio = false`: su quell'aria è tarato il consenso allo sgancio, che il vento non lo sa, e l'impronta del pilota resta `5ADB2C01DDD0865A`. Nelle altre missioni il vento c'è.
+- **Celle** (`CellaMeteo`, `Meteo::aggiungi_celle`): dalla fine del regime e dalla stagione, col seme dell'ora. Turbolenza, pioggia, ostacolo per la vista, cumulonembo disegnato, lampi. Riflettività con Marshall-Palmer.
+- **Ghiaccio** (`volo_tempo.cpp`): dossier 07 §3.6, col riscaldamento cinetico; solo resistenza.
+- **Scie** (`scia_si_forma`): Schmidt-Appleman con le formule del dossier 07 §4.1, provate sulla sua tabella. Da terra si vedono col modello di Andrews (`DifesaAerea::scia`).
+- **Pioggia sui radar** (`CampoPioggia`): ITU-R P.838 nel bilancio dei radar nemici. Niente eco di volume.
+- **Foschia sul laser** (`estinzione_laser_km`): legge di Kim, soglia del 2% STIMA.
+- **Radar meteo** (`volo_radar_meteo.cpp`, `data/sensori/radar_meteo.toml`, dossier 22): apparato nuovo dell'avionica, che si rompe e ha l'interruttore; pagina MET; emette verso gli ascoltatori con il fascio che spazza. Prove: vede la cella, e la cella dietro resta nell'ombra.
+- **Limiti:** le bombe non sentono il vento e il consenso non lo conosce: si sistema col lavoro su carico e sgancio, per il blocco che resta. Niente grandine, appannamento, eco di pioggia nei radar; il ghiaccio non tocca motori e sonde. I valori in dBZ sono stime.
+
 ### Il mondo si rompe (nodo 38, 0.38.0)
 
 Lo scoppio di una bomba ora agisce anche su abitati, oggetti e basi (`VoloProva::colpo_mondo`, `app/danni_mondo.*`, `data/danni/corpi.toml`, manuale §12.1.5). La bomba resta quella di prima: traiettoria, guida e punto d'impatto non sono stati toccati.

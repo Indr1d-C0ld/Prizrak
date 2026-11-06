@@ -150,6 +150,27 @@ L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, b
 
 Il cockpit è illuminato a luce ultravioletta: pannelli quasi neri, scritte e scale fluorescenti verde-giallo. Display
 e spie si attenuano; l'HUD si regola. La manopola **ROSSA** sulla console sinistra (`F8`, pannello LUCI, o il tasto `J`) va da 0 a 3: più è alta, meglio si
+
+### Il radar meteo (pagina MET)
+
+*Nodo 39, versione 0.39.0.* Sull'MFD sinistro: premi `RCS` una seconda volta (o, da `MET`, ancora per tornare). È della famiglia sovietica **Groza**, in banda X; su un aereo d'attacco è una scelta di progetto, perché nessun aereo tattico sovietico del 1986 lo montava (dossier 22).
+
+| Tasto | Che cosa fa |
+|---|---|
+| `MOD` | GOTOV (pronto, non emette), METEO, RID (3 kW invece di 9), KONTUR, ZEMLIA, SNOS |
+| `SCA` | scala di 30, 50, 125 o 250 km: l'immagine si cancella |
+| `T+`, `T−` | tilt del fascio, da −15° a +15° a passi di mezzo grado |
+| `SET` | settore di ±45° o ±20° |
+
+**Emette, e si sente.** A 9 kW sul lobo principale un ascoltatore ti sente da centinaia di km, e il suo fascio spazza: è la cosa meno furtiva a bordo. In missione è spento fino a quando non premi `MOD`. Compare la scritta `IZL` e si accende la spia `RAD`. RID si sente meno, ma vede meno. Il debriefing dice se ti hanno identificato.
+
+**Come si legge.** Tre gradi di verde, dal debole al forte. In **KONTUR** il nucleo più forte diventa nero con un bordo vivo: è un buco. **Il nero senza bordo è l'ombra**: dietro una cella forte il fascio non arriva, e dietro c'è forse un'altra cella. Non è aria buona. Il tilt conta: troppo basso e vedi il suolo, troppo alto e passi sopra la cella.
+
+**ZEMLIA** è la mappa del suolo: città e fabbriche forti, acqua nera, ombre dietro le colline. **SNOS** aggiunge l'angolo di deriva.
+
+La regola: 15 km dal bordo di una cella, e un varco di almeno 50 km per passarci in mezzo (dossier 22; la norma è civile e più recente). Le soglie in dBZ sono stime: le fonti sovietiche non le danno.
+
+
 legge la carta `F3`, e meno si vede fuori: resta il 60%, il 40% e il 25% della luce, e dopo averla spenta l'occhio torna
 in due minuti (stime; capitolo 12, §12.1.3). Sul vetro davanti si riflettono gli MFD accesi. Le altre manopole del pannello (UV, luci di navigazione e di formazione) ancora non fanno niente.
 

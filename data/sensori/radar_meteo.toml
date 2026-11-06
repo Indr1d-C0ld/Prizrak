@@ -1,0 +1,11 @@
+# Il radar meteorologico del Prizrak, «Groza-P» (nome di comodo): dossier 22. La famiglia Groza è vera, su un aereo d'attacco è una scelta di progetto, non un fatto.
+# Banda, potenza e impulso: Groza-40 [A/M]. Antenna da 450 mm: STIMA [B], il muso del Prizrak non ne contiene una da 560.
+nome = "Groza-P"
+f_ghz = 9.37
+potenza_w = 9000.0
+guadagno_dbi = 30.0
+lobo_mezzo_deg = 2.5
+asse_giu_deg = 0.0
+lobi_laterali_db = -21.0
+dietro_db = -40.0
+perdite_db = 3.0

@@ -1,0 +1,130 @@
+// Il tempo sull'aereo (nodo 39; dossier 07 §3.5–§3.7 e §4): il vento che sposta, il ghiaccio, la scia, la cella temporalesca. Tutto dipende solo dal tempo del volo e dalla posizione
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+namespace {
+constexpr double W20_CELLA = 23.0;        // «forte» per la MIL-F-8785C (dossier 07 §3.5)
+constexpr double DENSITA_GHIACCIO = 917.0;
+constexpr double CATTURA = 0.5;           // efficienza di cattura, dossier 07 §3.6
+constexpr double SCIOGLIE_MM_S = 0.05;    // STIMA [B]
+constexpr double CD_PER_MM = 0.0025, CD_GHIACCIO_MAX = 0.03;   // STIMA [B]: una decina di mm, come un carrello fuori. Effetto sui bordi assorbenti: lacuna del dossier
+constexpr double SCIA_M2 = 300000.0;      // 5 km × 60 m: dossier 07 §4.5
+constexpr double LUX_SCIA = 0.01;         // senza Luna la scia non si vede: dossier 07 §4.5
+}  // namespace
+
+void VoloProva::prepara_tempo() {
+    campo_pioggia_.mm_h = meteo_ora_.pioggia_mm_h;
+    campo_pioggia_.nuclei.clear();
+    modelli_celle_.clear();
+    istanze_celle_.clear();
+    const double h = meteo_ora_.tempo_h;
+    for (const CellaMeteo& c : meteo_ora_.celle) {
+        const double f = c.vive(h);
+        if (f <= 0.0) continue;
+        const double x = c.x(h), y = c.y(h), r = c.raggio_m * (0.5 + 0.5 * f);
+        campo_pioggia_.nuclei.push_back({x, y, r, std::pow(std::pow(10.0, (c.dbz - 20.0 * (1.0 - f)) / 10.0) / 200.0, 1.0 / 1.6)});
+        // Il cumulonembo: una torre e, in cima, l'incudine. Facce piatte: un ottagono per piano
+        auto m = std::make_unique<Modello>();
+        m->nome = "Cumulonembo";
+        m->categoria = "nube";
+        m->materiali.push_back({"nube", static_cast<std::uint8_t>(indice_rampa("crema", 12)), false});
+        m->chiuso = true;
+        constexpr int N = 8;
+        const double piani[][2] = {{c.base_m, r * 1.1}, {c.cima_m * 0.8, r}, {c.cima_m * 0.92, r * 2.4}, {c.cima_m, r * 2.0}};
+        for (const auto& p : piani)
+            for (int k = 0; k < N; ++k) {
+                const double a = 2.0 * std::numbers::pi * k / N;
+                m->vertici.push_back(static_cast<float>(p[1] * std::cos(a)));
+                m->vertici.push_back(static_cast<float>(p[1] * std::sin(a)));
+                m->vertici.push_back(static_cast<float>(p[0]));
+            }
+        for (int piano = 0; piano < 3; ++piano)
+            for (int k = 0; k < N; ++k) {
+                const int j = (k + 1) % N;
+                m->facce.push_back({piano * N + k, piano * N + j, (piano + 1) * N + j, (piano + 1) * N + k});
+                m->materiale_faccia.push_back(0);
+            }
+        std::vector<int> sopra, sotto;
+        for (int k = 0; k < N; ++k) sopra.push_back(3 * N + k), sotto.push_back(N - 1 - k);
+        m->facce.push_back(std::move(sopra));
+        m->materiale_faccia.push_back(0);
+        m->facce.push_back(std::move(sotto));
+        m->materiale_faccia.push_back(0);
+        m->raggio = static_cast<float>(std::hypot(r * 2.4, c.cima_m));
+        Istanza i;
+        i.modello = m.get();
+        i.x = x, i.y = y, i.z = 0.0;
+        i.temperatura = -30.0;   // nel termico è freddo
+        istanze_celle_.push_back(i);
+        modelli_celle_.push_back(std::move(m));
+    }
+}
+
+void VoloProva::imposta_meteo(const StatoMeteo& m) {
+    meteo_ora_ = m;
+    prepara_tempo();
+}
+
+void VoloProva::passo_tempo(double dt) {
+    const auto& s = aereo_.stato();
+    // al primo passo di ogni volo, qualunque sia il suo numero: il vento di prima resterebbe, e il nastro non tornerebbe
+    if (passi_ % 60 == 0 || !tempo_pronto_) {
+        tempo_pronto_ = true;
+        const double suolo = s.z - terreno_.quota(s.x, s.y);
+        const auto v = meteo_ora_.vento_a(suolo);
+        aereo_.vento(v[0], v[1]);
+
+        // La scia: il criterio di Schmidt-Appleman, una volta al secondo. Il rendimento è quello del dossier 07 §4.2. L'umidità in quota è del regime
+        const int giorno = cielo_giorno_ >= 0 ? cielo_giorno_ : 196;
+        in_scia_ = scia_si_forma(temperatura_aria(giorno, s.z), s.z, meteo_ora_.umidita_quota, volo_.postbruciatore ? 0.10 : 0.25);
+        if (difesa_) difesa_->scia(in_scia_ && lux_ >= LUX_SCIA ? SCIA_M2 : 0.0);
+        if (in_scia_) scia_s_ += 1.0;
+
+        // La cella: scossoni, e dentro non si vede. Il lampo, di notte, si vede da lontano e acceca il BL (dossier 07 §3.7 e §7.2)
+        const bool dentro = meteo_ora_.cella_a(s.x, s.y, s.z) != nullptr;
+        if (dentro != dentro_cella_) {
+            dentro_cella_ = dentro;
+            const double w20 = dentro ? std::max(turbolenza_base_, W20_CELLA) : turbolenza_base_;
+            aereo_.turbolenza(w20, (difesa_ ? difesa_->seme() : 1986u) ^ 0x7E4B01E7ull);
+            if (dentro) annota("DENTRO LA CELLA");
+        }
+    }
+    // i lampi: uno ogni tanto per cella viva, dal seme del tempo
+    const double ora = static_cast<double>(passi_) / 60.0;
+    if (ora >= prossimo_lampo_s_) {
+        std::uint64_t h = (static_cast<std::uint64_t>(passi_) + 3u) * 0x9E3779B97F4A7C15ull;
+        h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+        const double u = static_cast<double>((h ^ (h >> 27)) >> 11) * 0x1.0p-53;
+        prossimo_lampo_s_ = ora + 3.0 + 17.0 * u;
+        if (!meteo_ora_.celle.empty()) {
+            const CellaMeteo& c = meteo_ora_.celle[static_cast<std::size_t>(h >> 40) % meteo_ora_.celle.size()];
+            const double oh = meteo_ora_.tempo_h;
+            if (c.vive(oh) > 0.3 && std::hypot(c.x(oh) - s.x, c.y(oh) - s.y) < 40000.0) lampo(c.x(oh), c.y(oh), c.cima_m * 0.5, 15000.0, 18.0, 0.2);
+        }
+    }
+    // Il ghiaccio: si forma dentro le nubi fra 0 e −20 °C, se il riscaldamento cinetico non lo impedisce (dossier 07 §3.6). A 850 km/h la superficie si scalda di 24 K: è un problema di chi vola piano
+    if (passi_ % 6 == 0) {
+        const double passo = 6.0 * dt, v = aereo_.velocita();
+        const double t = temperatura_aria(cielo_giorno_ >= 0 ? cielo_giorno_ : 196, s.z);
+        const double superficie = t + 0.85 * v * v / (2.0 * 1004.0);
+        bool nube = false;
+        double acqua = 0.3;   // g/m³, leggera: dossier 07 §3.6
+        for (const StratoNube& n : meteo_ora_.strati)
+            if (s.z >= n.base && s.z <= n.cima && n.copre(s.x, s.y)) nube = true;
+        if (dentro_cella_) nube = true, acqua = 1.0;
+        const double prima = ghiaccio_mm_;
+        if (nube && superficie < 0.0 && t > -20.0) ghiaccio_mm_ += CATTURA * acqua * v / DENSITA_GHIACCIO * passo;
+        else if (superficie > 0.0) ghiaccio_mm_ = std::max(ghiaccio_mm_ - SCIOGLIE_MM_S * passo, 0.0);
+        ghiaccio_mm_ = std::min(ghiaccio_mm_, CD_GHIACCIO_MAX / CD_PER_MM);
+        if (ghiaccio_mm_ != prima) aereo_.aggiungi_resistenza((ghiaccio_mm_ - prima) * CD_PER_MM);
+    }
+    if (in_scia_ && passi_ % 15 == 0) effetti_.scia(s.x, s.y, s.z);
+}
+
+}  // namespace prizrak

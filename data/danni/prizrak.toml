@@ -50,8 +50,8 @@ riaccensione_quota_max = 10000.0
 # L'avionica come sistema (nodo 29): dossier 16 §4.2, sani → a tratti → spenti. Tutto STIMA [B]: non ci sono dati aperti. app/avionica.cpp.
 [avionica]
 p_colpo = 0.2            # ogni colpo di scheggia può prendere anche un apparato
-# pesi: generatore 1, generatore 2, inerziale, calcolatore, radioaltimetro, Relyef, SAU, HUD, MFD sinistro, MFD destro, SPO-15, RSBN, ARK, Doppler, pitot, presa statica, giroscopio del KPP, accelerometro, bussola
-pesi = [0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.04, 0.04, 0.03, 0.02, 0.01]
+# pesi: generatore 1, generatore 2, inerziale, calcolatore, radioaltimetro, Relyef, SAU, HUD, MFD sinistro, MFD destro, SPO-15, RSBN, ARK, Doppler, radar meteo, pitot, presa statica, giroscopio del KPP, accelerometro, bussola
+pesi = [0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.03, 0.04, 0.04, 0.03, 0.02, 0.01]
 batteria_min = 20.0      # senza generatori: strumenti di riserva e comandi. Poi le superfici stanno ferme
 giri_generatore = 0.10   # n2 è la frazione del massimale: in crociera a 850 km/h sta a 0,25. Sotto, il generatore non regge; un motore spento non dà corrente
 # Di quanto sbaglia la posizione, in m/s. La deriva vera non si trova (dossier 02 §6.1, lacuna): tutto STIMA

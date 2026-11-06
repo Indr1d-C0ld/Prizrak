@@ -325,8 +325,8 @@ Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
     const double vn = c.m[0][0] * s.u + c.m[1][0] * s.v + c.m[2][0] * s.w;
     const double ve = c.m[0][1] * s.u + c.m[1][1] * s.v + c.m[2][1] * s.w;
     const double vd = c.m[0][2] * s.u + c.m[1][2] * s.v + c.m[2][2] * s.w;
-    o.dx = ve;
-    o.dy = vn;
+    o.dx = ve + vento_e_;
+    o.dy = vn + vento_n_;
     o.dz = -vd;
     return o;
 }
@@ -414,7 +414,8 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
         if (sau_ == ModoSau::circuito) {
             // la rotta voluta è la tangente al cerchio, piegata dentro o fuori se si è fuori raggio; l'inclinazione è quella di
             // una virata coordinata a quel raggio, più la correzione dell'errore di rotta
-            const auto vm = verso_mondo({s_.u, s_.v, s_.w});
+            auto vm = verso_mondo({s_.u, s_.v, s_.w});
+            vm[0] += vento_e_, vm[1] += vento_n_;   // la rotta sul terreno
             const double dx = s_.x - circuito_.x, dy = s_.y - circuito_.y;
             const double verso = circuito_.verso >= 0 ? 1.0 : -1.0;
             const double vh = std::max(std::hypot(vm[0], vm[1]), 50.0);
@@ -431,7 +432,8 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
         }
         if (sau_ == ModoSau::rotta) {
             // dritti al punto: l'inclinazione viene dall'errore di rotta, fino al limite
-            const auto vm = verso_mondo({s_.u, s_.v, s_.w});
+            auto vm = verso_mondo({s_.u, s_.v, s_.w});
+            vm[0] += vento_e_, vm[1] += vento_n_;   // la rotta sul terreno: il SAU corregge da solo la deriva
             const double errore = std::remainder(std::atan2(rotta_x_ - s_.x, rotta_y_ - s_.y) - std::atan2(vm[0], vm[1]), 2.0 * std::numbers::pi);
             const double lim = l_.sau_rollio_rotta * GRADI;
             phi_cmd = std::clamp(l_.sau_k_rotta * errore, -lim, lim);

@@ -434,6 +434,7 @@ void VoloProva::aggiorna_cielo(double ore) {
     il_.sole_disco = sole_el_ > -0.8;
     il_.rosso = 0.6 * std::clamp(1.0 - std::abs(sole_el_ + 0.5) / 5.5, 0.0, 1.0) * (1.0 - coperto * coperto);
     il_.nubi = meteo_ora_.strati;
+    prepara_tempo();
     il_.sole = verso(p.az_gradi, p.el_gradi);
     il_.stelle = sole_el_ < -6.0;
     il_.luna_su = luna_.el_gradi > 0.0 && sole_el_ < 6.0;
@@ -470,6 +471,7 @@ void VoloProva::aggiorna_cielo(double ore) {
         for (const auto& n : meteo_ora_.strati) cima = std::max(cima, n.cima);
         if (aereo_.stato().z <= cima || meteo_ora_.strati.empty()) il_.visibilita = std::min(il_.visibilita, meteo_ora_.visibilita_m);
     }
+    if (dentro_cella_) il_.visibilita = std::min(il_.visibilita, 600.0);   // nel nucleo non si vede niente: STIMA [B]
     // il cielo passa dal crepuscolo alla notte durante il crepuscolo nautico, e dal giorno al crepuscolo attorno ai 6°: senza scatti
     pal_ = luce_ora_ == Luce::notte ? pal_notte_ : luce_ora_ == Luce::crepuscolo ? pal_crepuscolo_ : pal_giorno_;
     if (sole_el_ > -9.0 && sole_el_ < -5.0) pal_ = Palette::mescola(pal_notte_, pal_crepuscolo_, (sole_el_ + 9.0) / 4.0);
@@ -515,6 +517,11 @@ bool VoloProva::nube_fra(double ax, double ay, double az, double bx, double by, 
         if (az >= n.base && az <= n.cima && n.copre(ax, ay)) return true;
         if (bz >= n.base && bz <= n.cima && n.copre(bx, by)) return true;
     }
+    if (!meteo_ora_.celle.empty())
+        for (int k = 0; k <= 24; ++k) {
+            const double f = k / 24.0;
+            if (meteo_ora_.cella_a(ax + (bx - ax) * f, ay + (by - ay) * f, az + (bz - az) * f)) return true;
+        }
     return false;
 }
 
@@ -604,7 +611,9 @@ void VoloProva::passo_notte(double dt) {
     // la nube sulla linea di mira: la torretta perde il punto come dietro le baie, e il laser non ci arriva
     if (passi_ % 6 == 0) {
         const auto& q = aereo_.stato();
-        nube_mira_ = punto_ && !meteo_ora_.strati.empty() && nube_fra(q.x, q.y, q.z - 2.0, (*punto_)[0], (*punto_)[1], (*punto_)[2]);
+        nube_mira_ = punto_ && (!meteo_ora_.strati.empty() || !meteo_ora_.celle.empty()) && nube_fra(q.x, q.y, q.z - 2.0, (*punto_)[0], (*punto_)[1], (*punto_)[2]);
+        // la foschia sul laser: andata e ritorno verso il cercatore; sotto il 2% non basta. La soglia del cercatore non si conosce: STIMA [B] (dossier 07 §7.1)
+        foschia_laser_ = punto_ && std::exp(-estinzione_laser_km(meteo_ora_.visibilita_m / 1000.0) * 2.0 * std::hypot(q.x - (*punto_)[0], q.y - (*punto_)[1], q.z - (*punto_)[2]) / 1000.0) < 0.02;
     }
     // il mondo del cielo coperto si misura anche qui: chi guarda dal suolo vede il Prizrak con la luce che c'è (dossier 07 §5.2)
     if (difesa_ && passi_ % 60 == 0) {
@@ -1306,6 +1315,12 @@ int VoloProva::strutture_fuori_uso(const std::string& luogo) const {
 
 void VoloProva::riparti() {
     limite_vicino_ = false;
+    ghiaccio_mm_ = scia_s_ = 0.0;
+    in_scia_ = foschia_laser_ = dentro_cella_ = tempo_pronto_ = false;
+    prossimo_lampo_s_ = 0.0;
+    rm_modo_ = RmModo::gotov, rm_scala_ = 1, rm_verso_ = 1, rm_tilt_ = 2.0, rm_az_ = 0.0, rm_stretto_ = false;
+    for (auto& r : rm_eco_) r.fill(0);
+    aereo_.vento(0.0, 0.0);
     // a ovest di Fulda verso la Wasserkuppe, 500 m sul terreno, 850 km/h; al centro sul terreno procedurale
     double x = 0.0, y = 0.0, prua = 0.0;
     if (terreno_.origine() != "procedurale") {
@@ -1500,7 +1515,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         if (calore_s_ <= 0.0) raffredda_ = false;
     }
     macchia_.reset();
-    if (laser_ && !mascherata() && !nube_mira_) macchia_ = punto_guardato();
+    if (laser_ && !mascherata() && !nube_mira_ && !foschia_laser_) macchia_ = punto_guardato();
 
     // sgancio: serve un'arma, la quota minima della KAB e le baie aperte (se chiuse si aprono e lo sgancio aspetta)
     if (c.sgancio && kab_) {
@@ -1767,6 +1782,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     else volo_.manetta = std::clamp(volo_.manetta + c.volo.manetta_dir * 0.5 * dt, 0.0, 1.0);
     if (c.volo.postbruciatore) volo_.postbruciatore = !volo_.postbruciatore;
     if (c.circuito) comando_circuito();
+    passo_tempo(dt);
+    passo_radar_meteo(dt);
     aggiorna_rotta_sau();
     aggiorna_suolo(c, dt);
     if (aereo_.turbolenza().attiva()) aereo_.altezza_suolo(aereo_.stato().z - terreno_.quota(aereo_.stato().x, aereo_.stato().y));
@@ -1896,9 +1913,11 @@ BersaglioRadar VoloProva::bersaglio() const {
     b.y = s.y;
     b.z = s.z;
     const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
-    b.vx = v[0];
-    b.vy = v[1];
+    const auto vento = aereo_.vento();
+    b.vx = v[0] + vento[0];
+    b.vy = v[1] + vento[1];
     b.vz = v[2];
+    b.pioggia = &campo_pioggia_;
     b.avanti = aereo_.verso_mondo({1, 0, 0});
     b.destra = aereo_.verso_mondo({0, 1, 0});
     b.giu = aereo_.verso_mondo({0, 0, 1});
@@ -2018,6 +2037,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
         resa_->disegna_ombre(t, cam, scena_mondo_.vicini);
     }
     mondo_modelli(t, cam, 0.0);
+    if (!istanze_celle_.empty()) resa_->disegna_istanze(t, cam, istanze_celle_, 0.0);
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
     if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
@@ -2141,6 +2161,7 @@ void VoloProva::disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam)
     const double t_mondo = termico_.temperatura(MT::cemento, cielo_ora_);
     mondo_sul_suolo(t, cam, il.visibilita, t_mondo);
     mondo_modelli(t, cam, t_mondo);
+    if (!istanze_celle_.empty()) resa_->disegna_istanze(t, cam, istanze_celle_, 0.0);
     // STIME: un mezzo in marcia 40 K dietro (dossier 07 §6.4), un relitto che ha bruciato 10 K
     if (difesa_) resa_->disegna_istanze(t, cam, scaldate(difesa_->istanze(), MT::lamiera, -1.0, 10.0), tempo);
     if (colonne_) {
@@ -2295,7 +2316,7 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
     // il canale, e che cosa gli manca: LUCE, troppo poca; SOLE, troppa (concept 02 §4); per il termico il suo stato
     {
         const double fc = fattore_canale_a(lux_qui);
-        const std::string avviso = nube_mira_ ? std::string("NUBE") : canale_ == Canale::ir ? avviso_termico() : abbagliato ? "SOLE" : fc <= 0.0 ? "LUCE" : fc < 0.5 ? "POCA LUCE" : "";
+        const std::string avviso = nube_mira_ ? std::string("NUBE") : foschia_laser_ && laser_ ? std::string("FOSCHIA") : canale_ == Canale::ir ? avviso_termico() : abbagliato ? "SOLE" : fc <= 0.0 ? "LUCE" : fc < 0.5 ? "POCA LUCE" : "";
         f.disegna(t, r.x + r.w / 2, r.y + m, std::string(canale_ == Canale::ir ? "IR" : bl ? "BL" : "TV") + (avviso.empty() ? "" : " " + avviso), chiaro, Allinea::centro, scuro);
     }
     // reticolo: quattro bracci e il riquadro dell'area agganciata
@@ -2500,7 +2521,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
                 baie_aperte_ || baie_moto_ > 0.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
     b7_.disegna(t, r.x + 74, r.y + 38, torretta_fuori_ || torretta_moto_ > 0.0 ? "TORRETTA FUORI" : "CARRELLO SU",
                 torretta_fuori_ || torretta_moto_ > 0.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
-    const bool spie[3] = {false, laser_, aereo_.modo_sau() != ModoSau::spento};
+    const bool spie[3] = {radar_meteo_emette(), laser_, aereo_.modo_sau() != ModoSau::spento};
     static constexpr const char* NOMI[3] = {"RAD", "LAS", "AP"};
     for (int i = 0; i < 3; ++i) {
         const int tx = r.x + 74 + i * 25;
@@ -2952,6 +2973,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
         resa_->disegna_ombre(t, cam, scena_mondo_.vicini);
     }
     mondo_modelli(t, cam, 0.0);
+    if (!istanze_celle_.empty()) resa_->disegna_istanze(t, cam, istanze_celle_, 0.0);
     // il Prizrak e le armi come istanze: l'origine del modello è al suolo al centro dell'ingombro, il baricentro
     // 1,4 m dietro e 1,5 m sopra (STIMA dal modello e dal dossier 09 §5.3)
     std::vector<Istanza> ist = difesa_ ? difesa_->istanze() : std::vector<Istanza>{};

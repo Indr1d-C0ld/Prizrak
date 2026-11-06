@@ -10,7 +10,7 @@
 namespace prizrak {
 
 namespace {
-constexpr std::array<const char*, DatiAvionica::N> NOMI{"GENERATORE 1", "GENERATORE 2", "INERZIALE", "CALCOLATORE", "RADIOALTIMETRO", "RELYEF", "SAU", "HUD", "MFD SINISTRO", "MFD DESTRO", "SPO-15", "RSBN", "ARK", "DOPPLER", "PITOT", "PRESA STATICA", "GIROSCOPIO", "ACCELEROMETRO", "BUSSOLA"};
+constexpr std::array<const char*, DatiAvionica::N> NOMI{"GENERATORE 1", "GENERATORE 2", "INERZIALE", "CALCOLATORE", "RADIOALTIMETRO", "RELYEF", "SAU", "HUD", "MFD SINISTRO", "MFD DESTRO", "SPO-15", "RSBN", "ARK", "DOPPLER", "RADAR METEO", "PITOT", "PRESA STATICA", "GIROSCOPIO", "ACCELEROMETRO", "BUSSOLA"};
 
 std::uint64_t mescola(std::uint64_t h) {
     h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;

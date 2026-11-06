@@ -13,6 +13,7 @@
 #include "grafica/tela.hpp"
 #include "missione.hpp"
 #include "nucleo/armi.hpp"
+#include "meteo.hpp"
 #include "volo_prova.hpp"
 #include "pilota_prova.hpp"
 #include "scena_missione.hpp"
@@ -1436,6 +1437,95 @@ TEST_CASE("voto: i danni civili e ai siti protetti lo abbassano, senza scendere 
     bool scritto = false;
     for (const auto& o : m.missione().osservazioni()) scritto = scritto || o.find("Danni civili") != std::string::npos;
     CHECK(scritto);
+}
+
+TEST_CASE("meteo: il vento cresce con la quota e viene dal regime") {
+    StatoMeteo m;
+    m.vento_m_s = 4.0, m.vento_da_gradi = 270.0, m.giro_gradi = 0.0;
+    const auto basso = m.vento_a(6.0), alto = m.vento_a(1000.0), getto = m.vento_a(10500.0);
+    CHECK(basso[0] == doctest::Approx(4.0));    // da ovest: verso est
+    CHECK(std::abs(basso[1]) < 1e-9);
+    CHECK(alto[0] > 2.0 * basso[0]);
+    CHECK(getto[0] == doctest::Approx(25.0));   // la mediana di ottobre a Meiningen, dossier 07 §2.6
+    m.vento_medio = false;
+    CHECK(m.vento_a(1000.0)[0] == 0.0);
+}
+
+TEST_CASE("meteo: scie, foschia e pioggia secondo le tabelle dei dossier") {
+    // dossier 07 §4.3: a 300 hPa, 9,2 km, η = 0,25: −50,2 in aria secca, −40,5 in aria satura
+    CHECK(scia_si_forma(-51.0, 9160.0, 0.0, 0.25));
+    CHECK_FALSE(scia_si_forma(-49.0, 9160.0, 0.0, 0.25));
+    CHECK(scia_si_forma(-42.0, 9160.0, 1.0, 0.25));
+    CHECK_FALSE(scia_si_forma(-39.0, 9160.0, 1.0, 0.25));
+    // il postbruciatore la rende un po' meno probabile
+    CHECK(scia_si_forma(-50.5, 9160.0, 0.0, 0.25));
+    CHECK_FALSE(scia_si_forma(-50.5, 9160.0, 0.0, 0.10));
+    // dossier 07 §7.1, a 1,06 µm
+    CHECK(estinzione_laser_km(10.0) == doctest::Approx(0.17).epsilon(0.03));
+    CHECK(estinzione_laser_km(5.0) == doctest::Approx(0.37).epsilon(0.03));
+    // dossier 06 §2.5: banda X a 50 mm/h 1,66 dB/km; 10 km a due vie fanno 33 dB
+    CHECK(gamma_pioggia_db_km(10.0, 50.0) == doctest::Approx(1.66).epsilon(0.03));
+    CampoPioggia c;
+    c.nuclei.push_back({5000.0, 0.0, 5000.0, 50.0});
+    CHECK(c.attenuazione_db(0.0, 0.0, 20000.0, 0.0, 10.0) == doctest::Approx(33.0).epsilon(0.04));
+    CHECK(c.attenuazione_db(0.0, 20000.0, 20000.0, 20000.0, 10.0) == 0.0);
+    // Il temperato di Meiningen in tabella: ottobre fra gennaio e luglio
+    CHECK(temperatura_aria(15, 9000.0) == doctest::Approx(-51.2).epsilon(0.05));
+    CHECK(temperatura_aria(196, 9000.0) == doctest::Approx(-41.2).epsilon(0.01));
+}
+
+TEST_CASE("meteo: la cella scuote, oscura e si rivede uguale; il ghiaccio si forma solo a chi va piano") {
+    VoloProva v(DATI);
+    StatoMeteo m;
+    m.vento_medio = false;
+    CellaMeteo c;
+    const auto& s = v.aereo().stato();
+    c.x0 = s.x, c.y0 = s.y, c.nascita_h = -0.25, c.vita_h = 1.0, c.raggio_m = 6000.0, c.base_m = 200.0, c.cima_m = 12000.0, c.dbz = 55.0;
+    m.celle.push_back(c);
+    v.imposta_meteo(m);
+    ComandiBanco cb;
+    for (int i = 0; i < 120; ++i) v.passo(cb, 1.0 / 60.0);
+    CHECK(v.aereo().turbolenza().w20() >= 23.0);
+    CHECK(m.dbz_a(s.x, s.y, s.z) > 40.0);
+    CHECK(m.pioggia_a(s.x, s.y) > 20.0);
+    CHECK(m.cella_a(s.x, s.y, 20000.0) == nullptr);
+    // a 850 km/h la superficie si scalda di 24 K: niente ghiaccio in una nube a −5 °C
+    CHECK(v.ghiaccio_mm() == doctest::Approx(0.0));
+}
+
+TEST_CASE("radar meteo: non emette finché non lo si accende, vede la cella, e dietro c'è l'ombra") {
+    VoloProva v(DATI);
+    const auto& s = v.aereo().stato();
+    StatoMeteo m;
+    m.vento_medio = false;
+    // due celle in fila davanti: la prima, forte, mangia la seconda
+    const double p = v.aereo().prua() * 3.141592653589793 / 180.0;
+    CellaMeteo a, b;
+    a.nascita_h = b.nascita_h = -0.25, a.vita_h = b.vita_h = 1.0, a.base_m = b.base_m = 200.0, a.cima_m = b.cima_m = 12000.0;
+    a.x0 = s.x + std::sin(p) * 20000.0, a.y0 = s.y + std::cos(p) * 20000.0, a.raggio_m = 5000.0, a.dbz = 58.0;
+    b.x0 = s.x + std::sin(p) * 38000.0, b.y0 = s.y + std::cos(p) * 38000.0, b.raggio_m = 3000.0, b.dbz = 45.0;
+    m.celle = {a, b};
+    v.imposta_meteo(m);
+    CHECK_FALSE(v.radar_meteo_emette());
+    v.rm_comando(5);   // METEO
+    CHECK(v.radar_meteo_emette());
+    ComandiBanco cb;
+    for (int i = 0; i < 300; ++i) v.passo(cb, 1.0 / 60.0);
+    int davanti = 0, oltre = 0;
+    for (int t = 0; t < v.rm_tacche(); ++t) {
+        const double km = (t + 0.5) * v.rm_scala_km() / v.rm_tacche();
+        const int e = v.rm_eco(0, t);
+        if (km > 15.0 && km < 22.0 && e >= 2) ++davanti;
+        if (km > 34.0 && km < 42.0 && e >= 1) ++oltre;
+    }
+    CHECK(davanti > 0);
+    CHECK(oltre == 0);   // la seconda cella c'è, ma l'ombra della prima la nasconde: sembra aria buona
+    CHECK(m.dbz_a(b.x0, b.y0, s.z) > 30.0);
+    v.rm_comando(6);     // la scala cambia e l'immagine si cancella
+    CHECK(v.rm_eco(0, 10) == 0);
+    // con l'apparato disinserito non emette
+    for (int i = 0; i < 5; ++i) v.rm_comando(5);
+    CHECK_FALSE(v.radar_meteo_emette());
 }
 
 TEST_CASE("mondo: il teatro è popolato e le case sono uguali a ogni partita") {

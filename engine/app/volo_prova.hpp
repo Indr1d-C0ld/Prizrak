@@ -212,6 +212,17 @@ public:
     // il meteo (nodo 36): vuoto, il generatore; un nome, quel regime fisso. Prima di imposta_sole
     void usa_meteo(const std::string& regime) { regime_fisso_ = regime; }
     const StatoMeteo& meteo() const { return meteo_ora_; }
+    bool radar_meteo_emette() const;
+    int rm_scala_km() const;
+    int rm_eco(int az, int tacca) const { return rm_eco_[static_cast<std::size_t>(az + RM_RAGGI / 2)][static_cast<std::size_t>(tacca)]; }
+    int rm_tacche() const { return RM_TACCHE; }
+    void rm_comando(int tasto) { tasto_radar_meteo(tasto); }   // per le prove
+    double ghiaccio_mm() const { return ghiaccio_mm_; }
+    bool lascia_scia() const { return in_scia_; }
+    double scia_s() const { return scia_s_; }
+    bool foschia_laser() const { return foschia_laser_; }
+    std::array<double, 2> vento_ora() const { return aereo_.vento(); }
+    void imposta_meteo(const StatoMeteo& m);   // per le prove: quel tempo, da qui in poi
     std::string testo_meteo() const;           // per il briefing: la previsione, non il vero
     double visibilita_m() const { return meteo_ora_.visibilita_m; }
     bool nube_fra(double ax, double ay, double az, double bx, double by, double bz) const;
@@ -407,7 +418,7 @@ public:
     const Fotogramma& registrazione() const { return registrazione_; }
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
-    enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU };
+    enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU, MET };
     enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO };
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
@@ -540,6 +551,7 @@ private:
     void pagina_danni();                            // la sagoma dall'alto e i sistemi; pagina_stato è l'elenco coi valori
     void pagina_sau(const Posa& a);
     void pagina_rcs(const Posa& a);
+    void pagina_radar_meteo();
     void disegna_ingrandimento(Tela& t);
     std::string orologio(double t) const;           // «11:24:07» al tempo t dalla partenza
     void segna(const std::string& testo);           // un segno sul nastro, se gira
@@ -623,6 +635,24 @@ private:
     void pioggia_sul_vetro(Tela& t, const Rettangolo& mondo) const;
     Meteo meteo_dati_;
     StatoMeteo meteo_ora_;
+    CampoPioggia campo_pioggia_;
+    double ghiaccio_mm_ = 0.0, scia_s_ = 0.0, turbolenza_base_ = 0.0, prossimo_lampo_s_ = 0.0;
+    bool in_scia_ = false, foschia_laser_ = false, dentro_cella_ = false, tempo_pronto_ = false;
+    std::vector<std::unique_ptr<Modello>> modelli_celle_;
+    std::vector<Istanza> istanze_celle_;
+    void passo_tempo(double dt);       // il tempo sull'aereo: vento, ghiaccio, scia, cella (volo_tempo.cpp)
+    // Il radar meteorologico (volo_radar_meteo.cpp, dossier 22)
+    enum class RmModo { gotov, meteo, rid, kontur, zemlia, snos };
+    static constexpr int RM_RAGGI = 91, RM_TACCHE = 64;
+    RmModo rm_modo_ = RmModo::gotov;
+    int rm_scala_ = 1, rm_verso_ = 1;
+    double rm_tilt_ = 2.0, rm_az_ = 0.0;
+    bool rm_stretto_ = false;
+    std::array<std::array<std::uint8_t, RM_TACCHE>, RM_RAGGI> rm_eco_{};
+    void passo_radar_meteo(double dt);
+    void scandisci_radar_meteo(int az);
+    void tasto_radar_meteo(int tasto);
+    void prepara_tempo();              // dopo un cambio di cielo: pioggia sui radar e celle da disegnare
     std::string regime_fisso_ = "tavola5", regime_termico_;
     bool nube_mira_ = false, ir_nero_caldo_ = false;
     int punto_preso_ = -1;

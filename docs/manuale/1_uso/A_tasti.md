@@ -152,7 +152,7 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 
 | `1` | `2` | `3` | `4` | `5` |
 |---|---|---|---|---|
-| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma | SAU: autopilota; di nuovo, SUO: segue il suolo o direttore, gira fra MOR, DUR e spento (capitolo 3, §3.4.1) |
+| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma; di nuovo: MET, il radar meteo | SAU: autopilota; di nuovo, SUO: segue il suolo o direttore, gira fra MOR, DUR e spento (capitolo 3, §3.4.1) |
 
 In basso, secondo la pagina.
 
@@ -165,6 +165,7 @@ In basso, secondo la pagina.
 | **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio | | | MENU |
 | **NAV, radio** | FIX | NAV: torna alla rotta | CAM: il campo da cambiare: fonte, cifre dei kHz, canale; infine la scheda dei fari degli altri | +: aumenta | −: diminuisce |
 | **RCS** | | | | | MENU |
+| **MET** | MOD: GOTOV, METEO, RID, KONTUR, ZEMLIA, SNOS | SCA: scala | T+: tilt in su | T−: tilt in giù | SET: settore ±45° o ±20° |
 
 ## Nel replay (capitolo 15)
 

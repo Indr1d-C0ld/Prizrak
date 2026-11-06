@@ -189,9 +189,25 @@ Sereno e pioggia restano un po' fuori: il gioco ha meno cielo limpido e più pio
 - sotto un **bengala** sei più visibile che al buio, quindi ora i bengala lavorano anche contro di te;
 - le nubi e il rilievo coprono.
 
-Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori (50 000, 140 000 in allerta) sono stime. Le colonne ancora non guardano.
+Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori (50 000, 140 000 in allerta) sono stime.
 
-**Che cosa il tempo non fa ancora:** i fronti non hanno una geografia, lo stato vale per tutto il teatro; un cambio di regime avviene di colpo; il vento non sposta l'aereo né le bombe; il ghiaccio; le scie di condensazione; la pioggia sui radar; la foschia che indebolisce il laser; i temporali come celle. Solo ottobre è tarato. Il vento sulle bombe aspetta il lavoro sul carico.
+Le colonne ancora non guardano.
+
+**Il vento** (*nodo 39, versione 0.39.0*). Ora sposta l'aereo: conta il vento della tua quota, che cresce salendo fino al getto a 10,5 km (25 m/s, mediana di ottobre a Meiningen) e gira di 30°. Da dove viene dipende dal regime. Il SAU corregge la deriva da solo, volando di traverso; il vettore velocità dell'HUD è quello sul terreno, e sta da una parte; sulla pagina NAV leggi `VENTO 240/12`, finché il Doppler funziona. A **«Porta aperta»** l'aria resta ferma: è il cielo di riferimento.
+
+**Limite importante del vento.** Le bombe non lo sentono, e il consenso allo sgancio e l'indice non lo sanno: col vento forte una bomba senza guida sbaglia, e di molto. La KAB col laser corregge. Va sistemato insieme al lavoro su carico e sgancio.
+
+**Temporali.** Nascono nei fronti freddi, di più d'estate, e vivono fra mezz'ora e un'ora, andando col vento di 3 km. Dentro una cella la turbolenza è forte, non si vede a 600 m, la torretta e il laser si fermano, e il ghiaccio si forma più in fretta. I lampi si vedono da lontano e di notte disturbano il BL. Si vedono da fuori come grandi cumulonembi. La regola dei piloti è stare a 20–40 km; il radar meteo le trova.
+
+**Il ghiaccio.** Si forma nelle nubi fra 0 e −20 °C, se la superficie resta sotto zero: il riscaldamento cinetico la scalda di 24 K a 850 km/h, quindi è un guaio di chi vola piano. Aumenta la resistenza; si scioglie quando la superficie torna sopra zero. L'effetto sui materiali assorbenti non si conosce: la firma non cambia.
+
+**Le scie.** Sopra una certa quota lasci la scia, secondo il criterio di Schmidt-Appleman: dipende da temperatura, quota e umidità, a ottobre di solito sopra gli 8–9 km. **Tu non la vedi** (come il pilota dell'U-2 del dossier 07), ma da terra ti vedono da decine di km; senza Luna, no. Il debriefing te lo dice dopo: `Scia per 120 s`. Col postbruciatore è un po' meno probabile.
+
+**La pioggia sui radar.** La pioggia attenua i radar nemici secondo la banda: in banda X, che è quella degli HPI, un temporale li accieca oltre la cella; la banda S non se ne accorge. Si può volare dietro una cella.
+
+**La foschia sul laser.** Il raggio va e torna: con 3 km di visibilità arriva a poche migliaia di metri, con 10 km a una dozzina. Oltre, sull'immagine compare `FOSCHIA` e il laser non serve. La soglia del cercatore non si conosce: è una stima.
+
+**Che cosa il tempo non fa ancora:** i fronti non hanno una geografia; un cambio di regime avviene di colpo; le bombe non sentono il vento; la pioggia non fa eco nei radar nemici; appannamento, grandine e neve non ci sono; il ghiaccio non tocca motori e sonde.
 
 ## 12.1.5 Il mondo là fuori
 

@@ -135,6 +135,9 @@ public:
     void sau_rotta(double x, double y);
     double quota_impostata() const { return sau_quota_; }
     void quota_impostata(double z) { sau_quota_ = z; }
+    // Il vento sposta la massa d'aria: lo stato resta rispetto all'aria, come i conti aerodinamici, e la posizione ci aggiunge il vento. Le variazioni di vento non fanno forza (dossier 09 §1.6)
+    void vento(double est, double nord) { vento_e_ = est, vento_n_ = nord; }
+    std::array<double, 2> vento() const { return {vento_e_, vento_n_}; }
     void turbolenza(double w20, std::uint64_t seme) { turb_.imposta(w20, seme); }
     const Turbolenza& turbolenza() const { return turb_; }
     void altezza_suolo(double h) { h_suolo_ = h; }   // per le scale della turbolenza
@@ -217,6 +220,7 @@ private:
     double spinta_ = 0.0, imbardata_motori_ = 0.0;   // N e N·m
     int impianti_ = 2;
     double cd_extra_ = 0.0;
+    double vento_e_ = 0.0, vento_n_ = 0.0;
     // uscite del passo
     double alfa_ = 0.0, beta_ = 0.0, mach_ = 0.0, nz_ = 1.0;
     bool limite_alfa_ = false, limite_g_ = false;

@@ -254,6 +254,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         }
     }
     danni_ = v.danni();
+    scia_s_ = v.scia_s();
     civili_colpiti_ = v.conteggio_mondo().civili;
     siti_protetti_colpiti_ = v.conteggio_mondo().protetti;
 
@@ -328,6 +329,7 @@ std::vector<std::string> Missione::osservazioni() const {
         if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");
         o.push_back(riga + ". Voto -" + std::to_string(p) + ".");
     }
+    if (scia_s_ > 60.0) o.push_back("Scia per " + std::to_string(static_cast<int>(scia_s_)) + " s: ti hanno visto da lontano.");
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)

@@ -632,6 +632,7 @@ double VoloProva::suolo_minima() const {
 }
 
 void VoloProva::turbolenza(double w20) {
+    turbolenza_base_ = w20;
     aereo_.turbolenza(w20, (difesa_ ? difesa_->seme() : 1986u) ^ 0x7E4B01E7ull);
 }
 

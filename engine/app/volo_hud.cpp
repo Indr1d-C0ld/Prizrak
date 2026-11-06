@@ -446,7 +446,9 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.linea(cx + 3, cy + 4, cx + 6, cy, verde);
     t.linea(cx + 6, cy, cx + 12, cy, verde);
     const auto& s = aereo_.stato();
-    const auto vel = aereo_.verso_mondo({s.u, s.v, s.w});
+    // il vettore velocità è quello sul terreno: col vento di traverso sta da una parte, e si vede la deriva
+    auto vel = aereo_.verso_mondo({s.u, s.v, s.w});
+    vel[0] += aereo_.vento()[0], vel[1] += aereo_.vento()[1];
     const double vn = std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
     int vx, vy;
     if (vn > 1.0 && proietta_dir({vel[0] / vn, vel[1] / vn, vel[2] / vn}, vx, vy)) {

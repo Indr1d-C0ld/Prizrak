@@ -68,6 +68,17 @@ private:
     std::vector<std::string> nomi_conf_;
 };
 
+// La pioggia fra il radar e il bersaglio: quella di tutto il regime, più i nuclei delle celle (dossier 06 §2.5, ITU-R P.838-3)
+struct CampoPioggia {
+    struct Nucleo {
+        double x = 0, y = 0, raggio = 0, mm_h = 0;
+    };
+    double mm_h = 0.0;
+    std::vector<Nucleo> nuclei;
+    double attenuazione_db(double ax, double ay, double bx, double by, double f_ghz) const;   // a due vie
+};
+double gamma_pioggia_db_km(double f_ghz, double mm_h);   // a una via, dB/km
+
 // Un bersaglio come lo vede la simulazione radar
 struct BersaglioRadar {
     int id = 0;
@@ -77,6 +88,7 @@ struct BersaglioRadar {
     std::array<double, 3> avanti{0, 1, 0}, destra{1, 0, 0}, giu{0, 0, -1};
     unsigned configurazioni = 0;
     double moltiplica_sigma = 1.0;          // il rivestimento danneggiato (nodo 10)
+    const CampoPioggia* pioggia = nullptr;  // la pioggia sul percorso; nullptr: asciutto
 };
 
 // Esito di un passaggio del fascio, per le bolle di scoperta e il debriefing

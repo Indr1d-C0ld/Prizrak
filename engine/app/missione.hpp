@@ -110,6 +110,7 @@ private:
     FineMissione fine_ = FineMissione::in_corso, fine_pendente_ = FineMissione::in_corso;
     int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;
     int civili_colpiti_ = 0, siti_protetti_colpiti_ = 0;
+    double scia_s_ = 0.0;
     bool b_passato_ = false;
     bool relyef_identificato_ = false;
     double relyef_sentito_s_ = 0.0;

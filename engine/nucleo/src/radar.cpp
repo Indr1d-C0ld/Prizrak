@@ -62,6 +62,31 @@ void posizione(const std::vector<double>& ax, double v, std::size_t& i, double& 
 
 double snr_richiesto_sw1(double pd, double pfa) { return std::log(pfa) / std::log(pd) - 1.0; }
 
+double gamma_pioggia_db_km(double f, double mm_h) {
+    // la tabella del dossier 06 §2.5: fra due righe si interpola sul logaritmo della frequenza
+    static constexpr double F[] = {0.75, 1.3, 3.0, 5.5, 10.0, 15.0}, K[] = {2.5e-5, 3.5e-5, 1.39e-4, 3.9e-4, 0.0122, 0.0448}, A[] = {0.959, 0.998, 1.232, 1.650, 1.257, 1.123};
+    if (mm_h <= 0.0) return 0.0;
+    int i = 0;
+    while (i < 4 && f > F[i + 1]) ++i;
+    const double t = std::clamp(std::log(f / F[i]) / std::log(F[i + 1] / F[i]), 0.0, 1.0);
+    return std::exp(std::log(K[i]) * (1.0 - t) + std::log(K[i + 1]) * t) * std::pow(mm_h, A[i] * (1.0 - t) + A[i + 1] * t);
+}
+
+double CampoPioggia::attenuazione_db(double ax, double ay, double bx, double by, double f) const {
+    const double km = std::hypot(bx - ax, by - ay) / 1000.0;
+    double db = 2.0 * gamma_pioggia_db_km(f, mm_h) * km;
+    for (const Nucleo& n : nuclei) {
+        // il tratto dentro il nucleo: la corda del cerchio
+        const double ux = bx - ax, uy = by - ay, l2 = std::max(ux * ux + uy * uy, 1.0);
+        const double t = std::clamp(((n.x - ax) * ux + (n.y - ay) * uy) / l2, 0.0, 1.0);
+        const double dx = ax + ux * t - n.x, dy = ay + uy * t - n.y, d2 = dx * dx + dy * dy;
+        if (d2 >= n.raggio * n.raggio) continue;
+        const double corda = 2.0 * std::sqrt(n.raggio * n.raggio - d2) / 1000.0;
+        db += 2.0 * gamma_pioggia_db_km(f, n.mm_h) * std::min(corda, km);
+    }
+    return db;
+}
+
 double pd_sw1(double snr, double pfa) { return snr <= 0.0 ? 0.0 : std::pow(pfa, 1.0 / (1.0 + snr)); }
 
 double DatiRadar::k_r() const {
@@ -277,6 +302,7 @@ Passaggio Radar::stima(const BersaglioRadar& b, const FirmaRadar& firma, const T
     p.nel_notch = d_.elaborazione != Elaborazione::nessuna && std::abs(vr) < d_.v_min;
     if (p.visibile && !p.nel_notch) {
         p.snr = k_r_ * p.sigma / (r * r * r * r);
+        if (b.pioggia) p.snr *= std::pow(10.0, -b.pioggia->attenuazione_db(x_, y_, b.x, b.y, d_.f_ghz) / 10.0);
         p.pd = pd_sw1(p.snr, d_.pfa);
     }
     return p;
@@ -321,7 +347,8 @@ Radar::RaggioBolla Radar::raggio_bolla(const BersaglioRadar& b, const FirmaRadar
         const double by = ux * c.destra[0] + uy * c.destra[1] + uz * c.destra[2];
         const double bz = ux * c.giu[0] + uy * c.giu[1] + uz * c.giu[2];
         const double sigma = firma.sigma(d_.f_ghz, std::atan2(by, bx) / GRADI, std::asin(std::clamp(-bz, -1.0, 1.0)) / GRADI, c.configurazioni) * c.moltiplica_sigma;
-        return k_r_ * sigma / (r * r * r * r);
+        const double pioggia = c.pioggia ? std::pow(10.0, -c.pioggia->attenuazione_db(x_, y_, c.x, c.y, d_.f_ghz) / 10.0) : 1.0;
+        return k_r_ * sigma / (r * r * r * r) * pioggia;
     };
     if (d_.tipo == TipoRadar::settore && std::abs(std::remainder(q.az - prua_settore_, 360.0)) > d_.settore_deg / 2) return q;
     // il notch dipende dalla direzione, quasi non dalla distanza: si guarda a 20 km

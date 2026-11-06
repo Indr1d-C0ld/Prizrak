@@ -130,6 +130,7 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
     if (const std::string f = dati + "/sensori/doppler.toml"; std::filesystem::exists(f)) doppler_ = DatiRelyef::carica(f);
     else doppler_.f_ghz = 0.0;
     if (const std::string f = dati + "/sensori/rsbn.toml"; std::filesystem::exists(f)) rsbn_ = DatiRelyef::carica(f);
+    if (const std::string f = dati + "/sensori/radar_meteo.toml"; std::filesystem::exists(f)) radar_meteo_ = DatiRelyef::carica(f);
     else rsbn_.f_ghz = 0.0;
     if (const auto* c = sc["centro"].as_table()) {
         centro_.attivo = true;
@@ -351,7 +352,20 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
                               20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
             return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
         };
-        a.sente = (relyef_acceso_ && sente(relyef_)) || (radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)) || (doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)) ||
+        // il radar meteo: il fascio gira attorno all'asse verticale dell'aereo, a tre kW in RID. Sul lobo laterale si sente più vicino
+        const auto sente_meteo = [&] {
+            if (!meteo_acceso_ || radar_meteo_.f_ghz <= 0.0) return false;
+            const double dx = a.x - p.x, dy = a.y - p.y, dz = a.z - p.z, r = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+            const double c = std::cos(meteo_az_ * GRADI), sn = std::sin(meteo_az_ * GRADI);
+            const std::array<double, 3> asse{p.avanti[0] * c + p.destra[0] * sn, p.avanti[1] * c + p.destra[1] * sn, p.avanti[2] * c + p.destra[2] * sn};
+            const double lungo = (dx * asse[0] + dy * asse[1] + dz * asse[2]) / r;
+            const double giu = (dx * p.giu[0] + dy * p.giu[1] + dz * p.giu[2]) / r;
+            const double lambda = 0.299792458 / radar_meteo_.f_ghz;
+            const double pr = 10.0 * std::log10(radar_meteo_.potenza_w * (meteo_ridotta_ ? 1.0 / 3.0 : 1.0) * 1000.0) + radar_meteo_.guadagno(lungo, 0.0, giu) + a.guadagno_dbi - radar_meteo_.perdite_db -
+                              20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
+            return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
+        };
+        a.sente = sente_meteo() || (relyef_acceso_ && sente(relyef_)) || (radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)) || (doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)) ||
                   (rsbn_acceso_ && rsbn_.f_ghz > 0.0 && sente(rsbn_));
         if (a.sente) {
             ++sentono;
@@ -401,6 +415,7 @@ void DifesaAerea::osserva(double t, double dt, const BersaglioRadar& p, double l
         if (vista_libera) {
             const double seno = std::abs(dz) / std::max(r, 1.0);
             double area = vista_frontale_m2_ * std::sqrt(std::max(1.0 - seno * seno, 0.0)) + vista_pianta_m2_ * seno;
+            area += vista_scia_m2_;
             if (postbruciatore && notte) area += vista_postbruciatore_m2_;   // la fiamma non chiede contrasto: si vede a decine di km (dossier 07 §5.3)
             const double beta = (t >= allerta_da_ && t < allerta_fino_ ? vista_beta_allerta_ : vista_beta_) * 0.02 / soglia_c;
             o.accumulato += beta * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;

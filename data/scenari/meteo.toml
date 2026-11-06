@@ -5,10 +5,19 @@ seme = 1986
 suolo_m = 350.0
 nebbia_m = 6000.0       # la visibilità nell'aria sopra i banchi; dentro un banco, zero
 nebbia_cima_m = 120.0   # la cima dei banchi sopra il suolo medio (STIMA)
+# Il vento (nodo 39): vento_da_gradi è da dove soffia, per regime (STIMA [B], la situazione sinottica del dossier 07 §3.3). Dal vento a 6 m sale con la legge di potenza fino a 1000 m, poi fino al getto
+# a getto_m_s e getto_m (Meiningen, ottobre, mediana: dossier 07 §2.6), girando di giro_gradi. umidita_quota: l'umidità relativa sull'acqua a 8–12 km, per le scie (STIMA [B]).
+# celle_ora: quante celle temporalesche nascono in un'ora in tutto il teatro, in luglio (STIMA [B]; in luglio a Fulda 5 giorni di temporale, dossier 07 §2.2); le altre stagioni ne fanno una parte
+getto_m_s = 25.0
+getto_m = 10500.0
+giro_gradi = 30.0
 
 # Non generato: il cielo sereno della tavola 5, per le missioni che lo fissano
 [[regime]]
 nome = "tavola5"
+vento_da_gradi = 270.0
+vento_medio = false     # il cielo di riferimento di «Porta aperta»: turbolenza sì, ma aria ferma. Su quest'aria è tarato il consenso allo sgancio, che il vento non lo sa ancora
+umidita_quota = 0.3
 generato = false
 visibilita_km = 45.0
 vento_m_s = 4.0
@@ -16,6 +25,8 @@ dopo = ["tavola5"]
 
 [[regime]]
 nome = "sereno"
+vento_da_gradi = 60.0
+umidita_quota = 0.2
 durata_h = 22.0
 nebbia_notte = true
 visibilita_km = [30.0, 15.0]
@@ -25,6 +36,8 @@ pesi = [1.0, 1.0]
 
 [[regime]]
 nome = "strato"
+vento_da_gradi = 90.0
+umidita_quota = 0.4
 durata_h = 28.0
 visibilita_km = 6.0
 vento_m_s = 2.5
@@ -38,6 +51,8 @@ pesi = [3.0, 1.0]
 
 [[regime]]
 nome = "prefrontale"
+vento_da_gradi = [150.0, 190.0]
+umidita_quota = 0.7
 durata_h = 20.0
 visibilita_km = [30.0, 6.0]
 pioggia_mm_h = [-1.5, 1.5]             # comincia a metà del regime
@@ -56,6 +71,8 @@ dopo = ["settore_caldo"]
 
 [[regime]]
 nome = "settore_caldo"
+vento_da_gradi = 220.0
+umidita_quota = 0.6
 durata_h = 20.0
 visibilita_km = 4.0
 pioggia_mm_h = 0.3
@@ -70,6 +87,9 @@ dopo = ["fronte_freddo"]
 
 [[regime]]
 nome = "fronte_freddo"
+vento_da_gradi = [240.0, 290.0]
+umidita_quota = 0.8
+celle_ora = [6.0, 24.0]
 durata_h = 6.0
 visibilita_km = 2.0
 pioggia_mm_h = 6.0
@@ -83,6 +103,9 @@ dopo = ["postfrontale"]
 
 [[regime]]
 nome = "postfrontale"
+vento_da_gradi = 300.0
+umidita_quota = 0.4
+celle_ora = [0.0, 4.0]
 durata_h = 24.0
 visibilita_km = 40.0
 vento_m_s = [6.0, 3.5]
