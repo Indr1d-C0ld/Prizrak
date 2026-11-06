@@ -89,10 +89,13 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |
 | `J` | `luce_cabina` | la manopola ROSSA della cabina, in ciclo 0, 1, 2, 3 (anche col clic sulla console sinistra, `F8`): di notte si legge la carta `F3`, e fuori si vede meno, anche per due minuti dopo averla spenta |
 | `I` | `aiuti` | i cartellini di aiuto accesi o spenti, in qualunque momento. La scelta resta per la partita dopo |
-| `O` | `opzioni` | sulla scheda degli ordini, apre la pagina delle opzioni (capitolo 2, §2.10) |
+| `O` | `opzioni` | sulla scheda degli ordini e nella pausa, apre la pagina delle opzioni (capitolo 2, §2.10) |
+| `P` | `pausa` | ferma il volo e apre il menù: riprendi, opzioni, chiudi il volo, esci. Anche `Esc`, se non c'è una zona ingrandita. Il nastro non la vede |
 | clic su `F8`, pannello LUCI | | manopole NAVIG. (spente, deboli, forti), FORMAZ. e UV (0–3): in volo solo col mouse |
 | `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
 | `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
+
+Questa tabella dice i tasti di serie: dalle opzioni si cambiano tutti, tranne `Esc`, e la mascherina da stampare segue quelli di adesso (capitolo 2, §2.10 e §2.13). Il TCA Sidestick Airbus ha il suo profilo (§2.12).
 
 ## Il mouse
 
@@ -109,6 +112,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Sinistro tenuto sulla guida delle manette | le manette seguono il mouse |
 | Puntatore fermo su un comando, un quadrante o un pannello | il cartellino: a che cosa serve, che cosa segna, dove sta nel manuale. Si spengono con `I`, e l'attesa si regola nelle opzioni |
 | Clic su OPZIONI, in fondo alla scheda degli ordini | la pagina delle opzioni. Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Sinistro tenuto sul riquadro di prova: muove la mira |
+| Clic nella colonna TASTO o PULSANTE, nelle opzioni | aspetta il tasto o il pulsante da assegnare: capitolo 2, §2.10 |
 | Sinistro tenuto sull'immagine della torretta | la mira va dove va il mouse (`inverti_mouse = true`: si trascina il terreno, al contrario) |
 | Destro tenuto sulla carta della pagina PIAN | la trascina, quando è ingrandita |
 | Rotella sulla carta `F3` o sulla carta del briefing | la ingrandisce, da ×1 a ×32, a passi doppi, sul punto sotto il puntatore; indietro la riduce |

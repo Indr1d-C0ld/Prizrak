@@ -99,6 +99,7 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "J" = "luce_cabina"
 "I" = "aiuti"
 "O" = "opzioni"
+"P" = "pausa"
 "U" = "sportello"
 "F11" = "vista_banco"
 "B" = "baie"
@@ -128,6 +129,41 @@ pixel_fondo_scala = 80.0     # mouse a leva
 
 # Joystick (non gamepad). Gli indici degli assi si leggono nella diagnostica del banco (F11) muovendo lo stick.
 # «nome» = "*" vale per tutti; si possono aggiungere blocchi per un dispositivo preciso, che vengono prima.
+# I numeri dei pulsanti contano da 0: nella pagina delle opzioni e sulla mascherina si contano da 1, come sulla scatola.
+
+# Thrustmaster TCA Sidestick Airbus Edition: il sistema lo chiama «Thrustmaster T.A320 Pilot» (USB 044F:0405). 4 assi, cappello, 17 pulsanti.
+# L'indice 16 è virtuale: resta premuto con la leva in fondo, e non si assegna. Si cambia dalle opzioni, che ne fanno una copia personale.
+[[joystick]]
+nome = "T.A320"
+asse_rollio = 0
+asse_beccheggio = 1
+asse_pedaliera = 2      # la torsione
+asse_manetta = 3        # la leva sulla base; avanti = −1
+inverti_manetta = true
+cappello = 0            # la mira della torretta
+zona_cloche = 0.02      # sensori a effetto Hall: non ha bisogno di più. Zona e curve: STIMA, da regolare a mano
+curva_cloche = 1.5
+zona_pedaliera = 0.06   # la torsione è a potenziometro
+curva_pedaliera = 1.5
+[joystick.pulsanti]
+# I numeri sono letti dal dispositivo dell'utente, premendo i pulsanti in ordine (6/11/2026). Il selettore sotto la base può scambiare i due gruppi.
+"0" = "sgancio"          # davanti, il grilletto in basso: come il grilletto della cloche del Prizrak
+"1" = "laser"            # davanti, il pulsante nero sopra il grilletto: si designa col dito che poi sgancia
+"2" = "aggancio"         # sulla testa, il pulsante nero a sinistra del cappello
+"3" = "autopilota_fuori" # sulla testa, il pulsante rosso a destra del cappello: sull'Airbus è proprio lui che scollega
+"10" = "baie"            # base, gruppo sinistro: in alto da sinistra a destra 10, 11, 12
+"11" = "torretta"
+"12" = "asservire"
+"15" = "campo_ciclo"     # in basso da sinistra a destra 15, 14, 13
+"14" = "canale"
+"13" = "lento"
+"6" = "postbruciatore"   # base, gruppo destro: in alto da sinistra a destra 6, 5, 4
+"5" = "orizzonte"
+"4" = "quota"
+"7" = "mfd_attivo"       # in basso da sinistra a destra 7, 8, 9
+"8" = "bersaglio_dopo"
+"9" = "pausa"
+
 [[joystick]]
 nome = "*"
 asse_rollio = 0      # cloche

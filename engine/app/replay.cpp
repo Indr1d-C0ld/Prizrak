@@ -28,7 +28,8 @@ enum Bit : std::uint64_t {
     B_MANETTA = 1u << 23, B_CLIC = 1u << 24, B_TASTO = 1u << 25, B_VISTA = 1u << 26, B_PUNTA = 1u << 27,
     B_CIRCUITO = 1u << 28, B_TOGLI = 1u << 29, B_STATO = 1u << 30, B_CARTA = 1u << 31,
     B_AGGANCIO = 1ull << 32, B_BERS_DOPO = 1ull << 33, B_BERS_PRIMA = 1ull << 34, B_BERS_VAI = 1ull << 35, B_SEGNA = 1ull << 36, B_CANALE = 1ull << 37, B_SPORTELLO = 1ull << 38,
-    B_TUTTI = 0x7FFFFFFFFFull
+    B_SAU_FUORI = 1ull << 39,
+    B_TUTTI = 0xFFFFFFFFFFull
 };
 
 struct Scrittura {
@@ -132,6 +133,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(c.segna_punto, B_SEGNA);
     se(c.canale, B_CANALE);
     se(c.sportello, B_SPORTELLO);
+    se(c.sau_fuori, B_SAU_FUORI);
     w.varint(f);
     if (f & B_DIREZIONI)
         w.u8(static_cast<std::uint8_t>((v.dir_x + 1) | ((v.dir_y + 1) << 2) | ((v.pedale + 1) << 4) | ((v.manetta_dir + 1) << 6)));
@@ -177,6 +179,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.segna_punto = f & B_SEGNA;
     c.canale = f & B_CANALE;
     c.sportello = f & B_SPORTELLO;
+    c.sau_fuori = f & B_SAU_FUORI;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
     if (f & B_DIREZIONI) {
@@ -232,6 +235,7 @@ ComandiBanco RegistroComandi::puliti(const ComandiBanco& c) {
     o.luce_cabina = false;
     o.aiuti = false;
     o.opzioni = false;
+    o.pausa = false;
     o.volo.riparti = false;
     o.volo.cloche_x = static_cast<float>(c.volo.cloche_x);
     o.volo.cloche_y = static_cast<float>(c.volo.cloche_y);

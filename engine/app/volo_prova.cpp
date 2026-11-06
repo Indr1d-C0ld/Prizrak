@@ -1943,6 +1943,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     aggiorna_rotta_sau();
     aggiorna_suolo(c, dt);
     if (aereo_.turbolenza().attiva()) aereo_.altezza_suolo(aereo_.stato().z - terreno_.quota(aereo_.stato().x, aereo_.stato().y));
+    if (c.sau_fuori) aereo_.sau(ModoSau::spento);
     if (c.volo.orizzonte) aereo_.sau(aereo_.modo_sau() == ModoSau::orizzonte ? ModoSau::spento : ModoSau::orizzonte);
     if (c.volo.quota) aereo_.sau(aereo_.modo_sau() == ModoSau::quota ? ModoSau::spento : ModoSau::quota);
     avionica_.passo(aereo_, dt);

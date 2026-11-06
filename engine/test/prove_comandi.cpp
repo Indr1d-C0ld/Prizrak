@@ -32,8 +32,24 @@ TEST_CASE("comandi: il file distribuito coincide con i predefiniti") {
     CHECK(f.gamepad.grilletto_lento == p.gamepad.grilletto_lento);
     CHECK(f.brandeggio.passo_campi == p.brandeggio.passo_campi);
     CHECK(f.brandeggio.rampa_fine == p.brandeggio.rampa_fine);
-    REQUIRE(f.joystick.size() == 1);
-    CHECK(f.joystick[0].cappello == 0);
+    REQUIRE(f.joystick.size() == 2);
+    REQUIRE(p.joystick.size() == 2);
+    CHECK(f.joystick[0].pulsanti == p.joystick[0].pulsanti);
+    CHECK(f.joystick[0].curva_cloche == p.joystick[0].curva_cloche);
+    CHECK(f.joystick[1].cappello == 0);
+    // il TCA si riconosce dal nome che gli dà il sistema, e il profilo è il suo; gli altri restano sul generico
+    const MappaJoystick* tca = f.per_joystick("Thrustmaster T.A320 Pilot");
+    REQUIRE(tca != nullptr);
+    CHECK(tca->nome == "T.A320");
+    CHECK(tca->asse_pedaliera == 2);
+    CHECK(tca->asse_manetta == 3);
+    CHECK(tca->pulsanti.at(3) == Azione::autopilota_fuori);   // il rosso, sulla testa a destra
+    CHECK(tca->pulsanti.at(1) == Azione::laser);              // il nero sopra il grilletto
+    CHECK(tca->pulsanti.at(10) == Azione::baie);              // il gruppo sinistro della base comincia da 10
+    CHECK(tca->pulsanti.at(6) == Azione::postbruciatore);     // quello destro da 6
+    CHECK_FALSE(tca->pulsanti.contains(16));   // il virtuale della leva in fondo non si assegna
+    CHECK(f.per_joystick("Un altro stick")->nome == "*");
+    CHECK(p.azione_tasto("", SDL_SCANCODE_P) == Azione::pausa);
     // le viste del cockpit sui loro tasti (telaio, data/cockpit/prizrak.toml), il banco su F11; armi su B, L, Spazio
     CHECK(p.azione_tasto("", SDL_SCANCODE_F1) == Azione::vista_frontale);
     CHECK(p.azione_tasto("", SDL_SCANCODE_F2) == Azione::vista_alta);
@@ -57,6 +73,36 @@ TEST_CASE("comandi: il file distribuito coincide con i predefiniti") {
     CHECK(p.azione_tasto("", SDL_SCANCODE_G) == Azione::ingrandisci);
     CHECK(p.azione_tasto("", SDL_SCANCODE_1) == Azione::mfd_tasto_1);
     CHECK(p.azione_tasto("", SDL_SCANCODE_0) == Azione::mfd_tasto_10);
+}
+
+TEST_CASE("comandi: la copia personale si scrive e si rilegge uguale, e ogni azione ha il suo nome nel catalogo") {
+    const std::string f = (std::filesystem::temp_directory_path() / "prizrak_prova_comandi.toml").string();
+    Comandi c = Comandi::carica(DATI + "/comandi/comandi.toml");
+    c.tastiera.tasti[SDL_SCANCODE_F] = Azione::baie;
+    c.tastiera.tasti[SDL_SCANCODE_APOSTROPHE] = Azione::quota;
+    c.tastiera.tasti[SDL_SCANCODE_BACKSLASH] = Azione::orizzonte;
+    c.joystick[0].curva_cloche = 2.5;
+    c.joystick[0].inverti_rollio = true;
+    c.joystick[0].pulsanti[15] = Azione::laser;
+    c.brandeggio.zona_morta = 0.15;
+    c.scrivi(f);
+    const Comandi l = Comandi::carica(f);
+    std::filesystem::remove(f);
+    CHECK(l.tastiera.tasti == c.tastiera.tasti);
+    REQUIRE(l.joystick.size() == c.joystick.size());
+    CHECK(l.joystick[0].nome == "T.A320");
+    CHECK(l.joystick[0].pulsanti == c.joystick[0].pulsanti);
+    CHECK(l.joystick[0].curva_cloche == 2.5);
+    CHECK(l.joystick[0].inverti_rollio);
+    CHECK(l.joystick[0].asse_manetta == 3);
+    CHECK(l.gamepad.pulsanti == c.gamepad.pulsanti);
+    CHECK(l.gamepad.cloche_x == c.gamepad.cloche_x);
+    CHECK(l.brandeggio.zona_morta == doctest::Approx(0.15));
+    for (int a = 1; a < static_cast<int>(Azione::quante); ++a) {
+        const auto q = static_cast<Azione>(a);
+        CAPTURE(nome_azione(q));
+        CHECK(voce_azione(q) != nullptr);
+    }
 }
 
 TEST_CASE("comandi: il tastierino per posizione, la tastiera dedicata prima della comune") {

@@ -12,6 +12,7 @@
 #include "nucleo/radar.hpp"
 #include "doctest.h"
 #include "grafica/popolamento.hpp"
+#include "mascherina.hpp"
 #include "grafica/tela.hpp"
 #include "missione.hpp"
 #include "nucleo/armi.hpp"
@@ -723,7 +724,7 @@ TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Es
             CHECK_FALSE(g.voci()[i].descrizione.empty());
             CHECK(g.voci()[i].r.x + g.voci()[i].r.w <= PaginaOpzioni::PROVA.x);
             CHECK(g.voci()[i].r.y + g.voci()[i].r.h <= 396);
-            if (i > 0) CHECK(g.voci()[i].r.y >= g.voci()[i - 1].r.y + g.voci()[i - 1].r.h);
+            if (i > 0 && g.voci()[i].scheda == g.voci()[i - 1].scheda) CHECK(g.voci()[i].r.y >= g.voci()[i - 1].r.y + g.voci()[i - 1].r.h);
         }
         // i cartellini
         const auto& ca = riga("CARTELLINI DI AIUTO");
@@ -731,6 +732,9 @@ TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Es
         CHECK_FALSE(m.aiuti());
         CHECK(ca.valore() == "SPENTI");
         // a sinistra del valore indietro, a destra avanti: arriva fino alla torretta in volo
+        const Rettangolo sc = PaginaOpzioni::linguetta(PaginaOpzioni::torretta);
+        m.passo(clic(sc.x + 5, sc.y + 5), 1.0 / 60.0);
+        REQUIRE(g.scheda() == PaginaOpzioni::torretta);
         const auto& vm = riga("VELOCITÀ MASSIMA");
         m.passo(clic(PaginaOpzioni::X_FINE - 4, vm.r.y + 4), 1.0 / 60.0);
         CHECK(m.volo().regolazioni_brandeggio().fondo_scala == doctest::Approx(1.5));
@@ -810,6 +814,186 @@ TEST_CASE("opzioni: la pagina si apre dalla scheda, cambia le cose, torna con Es
     c.aiuti = c.opzioni = true;
     CHECK_FALSE(RegistroComandi::puliti(c).aiuti);
     CHECK_FALSE(RegistroComandi::puliti(c).opzioni);
+}
+
+namespace {
+// Una piattaforma finta: un joystick e i tasti da premere a comando
+struct ServiziFinti final : ServiziIngressi {
+    StatoDispositivo stick{"Thrustmaster T.A320 Pilot", {0.0, 0.0, 0.0, 0.0}, std::vector<bool>(17, false), 0, 0};
+    int tasto = -1, salvati = 0;
+    bool cattura_accesa = false;
+    std::string ultimo_file;
+    Comandi applicati;
+    std::string nome_tasto(int sc) const override { return "T" + std::to_string(sc); }
+    std::vector<StatoDispositivo> dispositivi() const override { return {stick}; }
+    void applica(const Comandi& c) override { applicati = c; }
+    void cattura(bool si) override { cattura_accesa = si; }
+    int tasto_catturato() override {
+        const int t = tasto;
+        tasto = -1;
+        return t;
+    }
+    bool salva(const Comandi&, const std::string& p) override {
+        ++salvati;
+        ultimo_file = p;
+        return true;
+    }
+    bool carica(const std::string&, Comandi&) override { return false; }
+};
+}  // namespace
+
+TEST_CASE("opzioni: tasti e pulsanti si assegnano premendoli, gli assi muovendoli, e la mascherina li segue") {
+    const std::string cartella = (std::filesystem::temp_directory_path() / "prizrak_prova_assegna").string();
+    std::filesystem::remove_all(cartella);
+    Opzioni o;
+    PaginaOpzioni g(o, o);
+    ServiziFinti s;
+    Comandi c;
+    c.tastiera.tasti[5] = Azione::baie;     // B
+    c.tastiera.tasti[15] = Azione::laser;   // L
+    c.tastiera.tasti[41] = Azione::esci;
+    MappaJoystick generico;
+    c.joystick.push_back(generico);
+    g.collega(&s, &c, c, cartella);
+    CHECK(std::filesystem::exists(g.file_mascherina()));   // nasce da sola
+    const double dt = 1.0 / 60.0;
+    const auto clic = [](int x, int y) {
+        ComandiBanco q;
+        q.clic = {ClicSchermo::Tipo::sinistro, x, y};
+        return q;
+    };
+    g.scegli_scheda(PaginaOpzioni::comandi);
+    const auto righe = g.righe_comandi();
+    const auto indice = [&](Azione a) {
+        for (std::size_t i = 0; i < righe.size(); ++i)
+            if (righe[i].azione == a) return static_cast<int>(i);
+        FAIL("manca l'azione");
+        return 0;
+    };
+    // porta in vista una riga con le frecce
+    const auto vai = [&](Azione a) {
+        ComandiBanco giu;
+        const int bersaglio = indice(a);
+        while (g.riga_scelta() != bersaglio) {
+            giu.volo.dir_y = g.riga_scelta() < bersaglio ? 1 : -1;
+            g.passo(giu, dt);
+            g.passo({}, dt);
+        }
+        return PaginaOpzioni::Y_LISTA + (bersaglio - g.prima_riga()) * PaginaOpzioni::ALTEZZA_RIGA + 3;
+    };
+    int y = vai(Azione::sgancio);
+    g.passo(clic(PaginaOpzioni::X_TASTO + 5, y), dt);
+    REQUIRE(g.cattura() == PaginaOpzioni::Cattura::tasto);
+    CHECK(s.cattura_accesa);
+    // un tasto libero: si assegna, si applica, si salva
+    s.tasto = 9;   // F
+    g.passo({}, dt);
+    CHECK_FALSE(g.in_cattura());
+    CHECK_FALSE(s.cattura_accesa);
+    CHECK(c.tastiera.tasti.at(9) == Azione::sgancio);
+    CHECK(s.applicati.tastiera.tasti.at(9) == Azione::sgancio);
+    CHECK(s.ultimo_file == cartella + "/comandi.toml");
+    CHECK(g.nome_profilo() == "PERSONALE");
+    // un tasto già preso: lo perde l'altra azione, e lo si dice
+    g.passo(clic(PaginaOpzioni::X_TASTO + 5, y), dt);
+    s.tasto = 15;  // L, del laser
+    g.passo({}, dt);
+    CHECK(c.tastiera.tasti.at(15) == Azione::sgancio);
+    CHECK(g.messaggio().find("LASER") != std::string::npos);
+    // Esc è fisso: annulla, e non si può rubare
+    g.passo(clic(PaginaOpzioni::X_TASTO + 5, y), dt);
+    s.tasto = 41;
+    g.passo({}, dt);
+    CHECK_FALSE(g.in_cattura());
+    CHECK(c.tastiera.tasti.at(41) == Azione::esci);
+    // Backspace toglie tutti i tasti di quell'azione
+    g.passo(clic(PaginaOpzioni::X_TASTO + 5, y), dt);
+    s.tasto = 42;
+    g.passo({}, dt);
+    CHECK_FALSE(c.tastiera.tasti.contains(9));
+    CHECK_FALSE(c.tastiera.tasti.contains(15));
+    CHECK(c.tastiera.tasti.at(5) == Azione::baie);
+    // il pulsante: col profilo generico ne nasce uno suo, e quello generico non cambia
+    y = vai(Azione::baie);
+    g.passo(clic(PaginaOpzioni::X_PULSANTE + 5, y), dt);
+    REQUIRE(g.cattura() == PaginaOpzioni::Cattura::pulsante);
+    s.stick.pulsanti[6] = true;
+    g.passo({}, dt);
+    s.stick.pulsanti[6] = false;
+    CHECK_FALSE(g.in_cattura());
+    REQUIRE(c.joystick.size() == 2);
+    CHECK(c.joystick[0].nome == "Thrustmaster T.A320 Pilot");
+    CHECK(c.joystick[0].pulsanti.at(6) == Azione::baie);
+    CHECK(c.joystick[1].pulsanti.empty());
+    // un pulsante già premuto quando comincia l'attesa non conta: il 17 del TCA resta giù con la leva in fondo
+    y = vai(Azione::laser);
+    s.stick.pulsanti[16] = true;
+    g.passo(clic(PaginaOpzioni::X_PULSANTE + 5, y), dt);
+    g.passo({}, dt);
+    CHECK(g.in_cattura());
+    s.stick.pulsanti[2] = true;
+    g.passo({}, dt);
+    CHECK_FALSE(g.in_cattura());
+    CHECK(c.joystick[0].pulsanti.at(2) == Azione::laser);
+    CHECK_FALSE(c.joystick[0].pulsanti.contains(16));
+    // l'asse: si assegna muovendolo, e dalla sinistra si inverte
+    g.scegli_scheda(PaginaOpzioni::joystick);
+    const PaginaOpzioni::Voce* man = nullptr;
+    for (const auto& v : g.voci())
+        if (v.nome == "MANETTA") man = &v;
+    REQUIRE(man != nullptr);
+    g.passo(clic(PaginaOpzioni::X_FINE - 4, man->r.y + 4), dt);
+    REQUIRE(g.cattura() == PaginaOpzioni::Cattura::asse);
+    g.passo({}, dt);
+    CHECK(g.in_cattura());
+    s.stick.assi[3] = -0.9;
+    g.passo({}, dt);
+    CHECK_FALSE(g.in_cattura());
+    CHECK(c.joystick[0].asse_manetta == 3);
+    const bool inv = c.joystick[0].inverti_manetta;
+    g.passo(clic(PaginaOpzioni::X_VALORE + 4, man->r.y + 4), dt);
+    CHECK(c.joystick[0].inverti_manetta != inv);
+    // salva una copia, e torna ai comandi di serie
+    g.passo(clic(PaginaOpzioni::COPIA.x + 5, PaginaOpzioni::COPIA.y + 5), dt);
+    CHECK(s.ultimo_file == cartella + "/profili/profilo_1.toml");
+    g.passo(clic(PaginaOpzioni::SERIE.x + 5, PaginaOpzioni::SERIE.y + 5), dt);
+    CHECK(g.nome_profilo() == "DI SERIE");
+    CHECK(c.tastiera.tasti.at(15) == Azione::laser);
+    CHECK(c.joystick.size() == 1);
+    CHECK(s.applicati.joystick.size() == 1);
+    std::filesystem::remove_all(cartella);
+    // Il foglio: tre pagine A4, ogni tasto assegnato col suo nome, e il PDF è fatto bene
+    Comandi q;
+    q.tastiera.tasti[5] = Azione::baie;
+    q.tastiera.tasti[58] = Azione::vista_frontale;   // F1
+    q.tastiera.tasti[96] = Azione::brandeggio_su;    // Keypad 8
+    q.joystick.push_back({});
+    q.joystick.back().pulsanti[0] = Azione::sgancio;
+    const Mascherina m = Mascherina::crea(q, true, "PROVA");
+    REQUIRE(m.fogli.size() == 3);
+    const auto c_e = [&](std::size_t foglio, const std::string& t) {
+        for (const auto& x : m.fogli[foglio].testi)
+            if (x.s == t) return true;
+        return false;
+    };
+    CHECK(c_e(0, "BAIE"));
+    CHECK(c_e(0, "FRONTALE"));
+    CHECK(c_e(0, "MIRA SU"));
+    CHECK(c_e(0, "È"));                  // la scritta italiana di [
+    CHECK(c_e(1, "MIRA SU"));
+    CHECK(c_e(2, "PULSANTE 1"));
+    CHECK(Mascherina::crea(q, false, "").fogli[0].testi.size() == m.fogli[0].testi.size());
+    for (const auto& f : m.fogli)
+        for (const auto& r : f.rett) {
+            CHECK(r.x >= 0.0);
+            CHECK(r.x + r.w <= 297.0);
+            CHECK(r.y + r.h <= 210.0);
+        }
+    const std::string pdf = m.pdf();
+    CHECK(pdf.rfind("%PDF-1.4", 0) == 0);
+    CHECK(pdf.find("/Count 3") != std::string::npos);
+    CHECK(pdf.find("%%EOF") != std::string::npos);
+    CHECK(m.svg(0).find("width=\"297mm\"") != std::string::npos);
 }
 
 TEST_CASE("teatro: dalla scheda le sortite si seguono, e il nastro porta con sé il mondo in cui è partito") {

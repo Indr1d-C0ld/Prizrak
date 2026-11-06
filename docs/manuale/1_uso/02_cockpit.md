@@ -267,27 +267,56 @@ Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il repl
 
 ## 2.10 Le opzioni
 
-*Nodo 45, versione 0.45.0.* La pagina si apre dalla scheda degli ordini: un clic sulla riga OPZIONI in fondo, o il tasto `O`. Si torna con `Esc`, con `Invio` o con TORNA. In volo non si apre, ma `I` e `F10` funzionano sempre.
+*Nodi 45 e 46, versioni 0.45.0 e 0.46.0.* La pagina si apre dalla scheda degli ordini (la riga OPZIONI in fondo, o il tasto `O`) e **in volo dalla pausa**. Si torna con `Esc` o con TORNA. Le scelte restano per la prossima volta in `replay/`. Non passano dal nastro: un volo si rivede uguale con qualunque opzione.
 
-Un clic sul valore: a sinistra indietro, a destra avanti. Sul nome: avanti. Da tastiera, le frecce: su e giù per scegliere, sinistra e destra per cambiare. In fondo, cosa fa la voce scelta. **VALORI DI SERIE** riporta tutto com'era. Le scelte restano per la prossima volta, in `replay/opzioni.txt`.
+Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Da tastiera, le frecce. **VALORI DI SERIE** riporta tutto com'era, nella scheda in cui sei.
 
-| Voce | Che cosa cambia |
+**Generale.** Cartellini di aiuto e la loro attesa, da 0,25 a 2 s (anche `I`, sempre). Uscita dello schermo, nitida o sfumata (anche `F10`). Volume del Morse dell'ARK, per ora l'unico suono. Le scritte della mascherina, tastiera italiana o americana.
+
+**Torretta.** Verso e sensibilità del mouse a sfera, mouse a leva, velocità massima, tasto lento, zona morta, curva, tocco e rampa del tasto. A destra la **prova del comando**: una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro, e sotto c'è la curva dell'asse. I limiti della torretta restano quelli veri.
+
+**Tasti e pulsanti.** Tutte le azioni del gioco, con accanto il tasto e il pulsante del joystick. Un clic nella colonna TASTO, poi si preme il tasto; un clic nella colonna PULSANTE, poi si preme il pulsante. Rotella o frecce per scorrere; `Invio` assegna il tasto alla riga scelta. Durante l'attesa `Esc` annulla e `Backspace` toglie quelli che ha. Un tasto o un pulsante fa una cosa sola: se era già preso, l'azione di prima lo perde, e la pagina lo dice. `Esc` è fisso: senza non si torna indietro. Un'azione può avere più tasti.
+
+**Joystick.** Si vede il primo collegato, col profilo che gli tocca. A destra i suoi assi e pulsanti, in diretta. Per ogni comando di volo e della mira: a destra della voce si assegna, muovendo l'asse fino in fondo; a sinistra si inverte. Zona morta e curva di cloche e pedaliera. Il cappello muove la mira, o niente. Un joystick col profilo generico, al primo cambiamento, ne prende uno suo: gli altri non cambiano. La leva della manetta comanda solo quando si muove: finché è ferma restano buoni i tasti e il mouse, e all'inizio del volo le manette non saltano.
+
+**Le copie.** Quel che cambi è subito in `replay/comandi.toml`, la tua copia personale, ed è quella che il gioco usa. **SALVA COPIA** ne fa un'altra in `replay/profili/profilo_N.toml`; il pulsante col nome del profilo gira fra le copie e carica quella. I file si possono rinominare: il nome è quello che compare. VALORI DI SERIE torna ai comandi distribuiti e toglie la copia personale, non le altre.
+
+Il gamepad e le tastiere dedicate si cambiano ancora solo nel file. Difficoltà e regole verranno con la partita veloce.
+
+## 2.11 La pausa
+
+*Nodo 46, versione 0.46.0.* `P`, o `Esc` quando non c'è una zona ingrandita da richiudere, ferma il volo: il tempo non passa, la missione non conta, il nastro non vede niente. Il menù: **RIPRENDI** (anche `Esc` e `P`), **OPZIONI** (anche `O`), **CHIUDI IL VOLO**, che va al debriefing, **ESCI DAL GIOCO**. Si sceglie col mouse, o con le frecce e `Invio`. Da quando c'è la pausa, in volo `Esc` non chiude più il programma di colpo.
+
+## 2.12 Il TCA Sidestick Airbus
+
+*Nodo 46, versione 0.46.0.* Il **Thrustmaster TCA Sidestick Airbus Edition** ha un profilo suo, che parte da solo quando il gioco lo vede: il sistema lo chiama «Thrustmaster T.A320 Pilot». Si cambia e si copia dalle opzioni, come tutto (§2.10).
+
+| Comando | Che cosa fa |
 |---|---|
-| Cartellini di aiuto | Accesi o spenti. Anche col tasto `I` |
-| Attesa del cartellino | Quanto resta fermo il puntatore prima che compaia: da 0,25 a 2 s |
-| Uscita | Nitida, a multipli interi con le bande attorno, o sfumata su tutta la finestra. Anche con `F10` |
-| Morse dell'ARK | Il volume, da 0 a 10: per ora è l'unico suono |
-| Mouse a sfera | Normale, o invertito: si afferra il terreno e lo si trascina |
-| Sensibilità della sfera | Quanti conteggi per un campo dell'immagine: meno conteggi, più veloce |
-| Mouse a leva | Quanti pixel dal punto di pressione fanno il pieno comando |
-| Velocità massima | Campi al secondo a pieno comando |
-| Tasto lento | La velocità col tasto lento tenuto |
-| Zona morta | Assi analogici: quanta deflessione non conta |
-| Curva | Assi analogici: più alta, più fine al centro e più brusca in fondo |
-| Tocco del tasto | Quanti campi per un tocco breve del tastierino |
-| Rampa del tasto | In quanti secondi il tasto tenuto arriva alla velocità piena |
+| Stick | la cloche. Curva 1,5: fine al centro (stima, si regola) |
+| Torsione | la pedaliera |
+| Leva sulla base | le manette |
+| Cappello, al centro della testa | la mira della torretta |
+| Davanti, grilletto in basso (1) | sgancio |
+| Davanti, pulsante nero sopra il grilletto (2) | laser: si designa col dito che poi sgancia |
+| Sulla testa, pulsante nero a sinistra (3) | aggancio |
+| Sulla testa, pulsante rosso a destra (4) | scollega il SAU, come sull'Airbus |
 
-**La prova del comando.** A destra una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro: un campo è tutta la larghezza. Sotto, la curva dell'asse con le regolazioni di adesso. Sono regolazioni dei comandi: i limiti della torretta restano quelli veri, e un volo si rivede uguale con qualunque regolazione, perché il nastro tiene il comando già fatto.
+Sulla base, guardando da dietro. I numeri tra parentesi sono quelli della scheda JOYSTICK:
 
-I valori di serie del comando stanno in `data/comandi/comandi.toml`, insieme ai tasti, che per ora si cambiano solo lì. Difficoltà e regole della partita verranno con la partita veloce.
+| | Gruppo sinistro | Gruppo destro |
+|---|---|---|
+| **In alto, da sinistra** | baie (11), torretta (12), asservire (13) | postbruciatore (7), ritorno all'orizzonte (6), tieni la quota (5) |
+| **In basso, da sinistra** | campo in ciclo (16), canale (15), mira lenta (14) | MFD attivo (8), bersaglio dopo (9), pausa (10) |
 
+Il 17 non è un pulsante: il TCA lo tiene premuto con la leva tutta indietro. Non si assegna. I numeri sono stati letti premendo i pulsanti uno per uno. Il selettore sotto la base e i pulsanti per l'altra mano possono cambiarli: nella scheda JOYSTICK si vede quale numero si accende, e nella scheda TASTI E PULSANTI si riassegna premendo.
+
+## 2.13 La mascherina
+
+*Nodo 46, versione 0.46.0.* Un foglio da stampare coi comandi di adesso: `replay/mascherine/mascherina_tastiera.pdf`, e la stessa tastiera in SVG. **Si rifà da solo** ogni volta che cambi un tasto, un pulsante o un profilo; il pulsante MASCHERINA nelle opzioni lo rifà a richiesta, e `prizrak --mascherina <cartella>` lo fa senza aprire il gioco.
+
+- **Foglio 1:** tutta la tastiera in scala, con i gruppi a colori.
+- **Foglio 2:** a grandezza vera, da ritagliare: la striscia dei tasti funzione e la carta del tastierino. Si stampa **al 100%**, senza adattare alla pagina: un quadrato di controllo deve misurare 50 mm. Il passo è 19,05 mm, quello comune: alcune tastiere hanno gli spazi un po' diversi.
+- **Foglio 3:** i joystick, pulsante per pulsante.
+
+I tasti sono per posizione fisica. Le scritte sono quelle di una tastiera italiana, o americana se lo scegli nelle opzioni.

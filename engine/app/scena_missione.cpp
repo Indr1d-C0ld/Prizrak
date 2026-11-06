@@ -293,6 +293,60 @@ void ScenaMissione::cambia_aiuti() {
     applica_opzioni();
 }
 
+void ScenaMissione::usa_comandi(ServiziIngressi* s, const Comandi& attuali, const Comandi& serie) {
+    comandi_ = attuali;
+    pagina_opzioni_->collega(s, &comandi_, serie, cartella_replay_);
+}
+
+void ScenaMissione::comandi_pausa(const ComandiBanco& c) {
+    static constexpr int RIGHE = 4;
+    const auto scegli = [&](int riga) {
+        if (riga == 0) {
+            in_pausa_ = false;
+        } else if (riga == 1) {
+            pagina_opzioni_->apri();
+            torna_da_opzioni_ = Fase::volo;
+            fase_ = Fase::opzioni;
+        } else if (riga == 2) {
+            in_pausa_ = false;
+            chiudi_volo_ = true;
+        } else {
+            chiede_uscita_ = true;
+        }
+    };
+    if (c.pausa || c.indietro) {
+        in_pausa_ = false;
+        return;
+    }
+    if (c.opzioni) {
+        scegli(1);
+        return;
+    }
+    if (c.volo.dir_y != 0 && dir_pausa_ == 0) riga_pausa_ = std::clamp(riga_pausa_ + (c.volo.dir_y > 0 ? 1 : -1), 0, RIGHE - 1);
+    dir_pausa_ = c.volo.dir_y;
+    if (c.conferma) scegli(riga_pausa_);
+    if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= X_PAUSA && c.clic.x < X_PAUSA + L_PAUSA && c.clic.y >= Y_PAUSA)
+        if (const int r = (c.clic.y - Y_PAUSA) / H_RIGA_PAUSA; r < RIGHE) scegli(r);
+}
+
+void ScenaMissione::disegna_pausa(Tela& t) {
+    // Il volo resta sotto, velato: si vede dov'eri
+    for (int y = 0; y < t.altezza(); ++y) {
+        std::uint8_t* riga = t.riga(y);
+        for (int x = 0; x < t.larghezza(); ++x)
+            if (BAYER4[y & 3][x & 3] < 9) riga[x] = static_cast<std::uint8_t>(blocco::NERI);
+    }
+    static constexpr const char* VOCI[4] = {"RIPRENDI", "OPZIONI", "CHIUDI IL VOLO", "ESCI DAL GIOCO"};
+    t.rettangolo_pieno(X_PAUSA - 10, Y_PAUSA - 34, L_PAUSA + 20, 4 * H_RIGA_PAUSA + 44, blocco::NERI);
+    t.cornice(X_PAUSA - 10, Y_PAUSA - 34, L_PAUSA + 20, 4 * H_RIGA_PAUSA + 44, blocco::AMBRA + 6);
+    b10_.disegna(t, X_PAUSA + L_PAUSA / 2, Y_PAUSA - 24, "PAUSA", blocco::AMBRA + 7, Allinea::centro);
+    for (int i = 0; i < 4; ++i) {
+        const int y = Y_PAUSA + i * H_RIGA_PAUSA;
+        if (i == riga_pausa_) t.cornice(X_PAUSA, y, L_PAUSA, H_RIGA_PAUSA - 3, blocco::AMBRA + 7);
+        b7_.disegna(t, X_PAUSA + L_PAUSA / 2, y + 6, VOCI[i], blocco::NERI + 7, Allinea::centro);
+    }
+}
+
 void ScenaMissione::cambia_uscita() {
     opzioni_.uscita_nitida = !opzioni_.uscita_nitida;
     applica_opzioni();
@@ -324,11 +378,83 @@ void ScenaMissione::scegli_ordine(int i) {
 void ScenaMissione::disegna_opzioni(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
     ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
-    a14_.disegna(t, 320, 36, "OPZIONI", tinta::S_NERO, Allinea::centro);
+    a14_.disegna(t, 320, 32, "OPZIONI", tinta::S_NERO, Allinea::centro);
     const PaginaOpzioni& g = *pagina_opzioni_;
+    static constexpr const char* LINGUETTE[PaginaOpzioni::N_SCHEDE] = {"GENERALE", "TORRETTA", "TASTI E PULSANTI", "JOYSTICK"};
+    for (int k = 0; k < PaginaOpzioni::N_SCHEDE; ++k) {
+        const Rettangolo r = PaginaOpzioni::linguetta(k);
+        const bool qui = g.scheda() == k;
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, static_cast<std::uint8_t>(qui ? tinta::FOGLIO + 15 : tinta::FOGLIO + 8));
+        t.cornice(r.x, r.y, r.w, r.h, qui ? tinta::MATITA_ROSSA : tinta::GRAFITE + 1);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 4, LINGUETTE[k], tinta::S_NERO, Allinea::centro);
+    }
+    const auto a_capo = [&](const std::string& testo, int y) {
+        std::string riga;
+        for (std::size_t p = 0; p <= testo.size();) {
+            const std::size_t q = std::min(testo.find(' ', p), testo.size());
+            const std::string parola = testo.substr(p, q - p), prova = riga.empty() ? parola : riga + " " + parola;
+            if (!riga.empty() && b7_.misura(prova) > 500) {
+                b7_.disegna(t, 70, y, riga, tinta::GRAFITE);
+                y += 11;
+                riga = parola;
+            } else {
+                riga = prova;
+            }
+            p = q + 1;
+        }
+        if (!riga.empty()) b7_.disegna(t, 70, y, riga, tinta::GRAFITE);
+    };
+    const auto bottone = [&](const Rettangolo& r, const std::string& nome) {
+        t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
+        t.cornice(r.x, r.y, r.w, r.h, tinta::S_NERO);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 5, nome, tinta::S_NERO, Allinea::centro);
+    };
+    bottone(PaginaOpzioni::TORNA, "TORNA: ESC");
+    const bool sui_comandi = g.scheda() == PaginaOpzioni::comandi || g.scheda() == PaginaOpzioni::joystick;
+    bottone(PaginaOpzioni::SERIE, "VALORI DI SERIE");
+    if (sui_comandi) {
+        bottone(PaginaOpzioni::PROFILO, "< " + g.nome_profilo() + " >");
+        bottone(PaginaOpzioni::COPIA, "SALVA COPIA");
+        bottone(PaginaOpzioni::MASCHERINA, "MASCHERINA");
+    } else {
+        b7_.disegna(t, 320, 435, "RESTANO PER LA PROSSIMA VOLTA", tinta::GRAFITE, Allinea::centro);
+    }
+    if (sui_comandi && !g.collegata()) {
+        a_capo("I COMANDI SI CAMBIANO DAL GIOCO IN FINESTRA.", 200);
+        return;
+    }
+    if (g.scheda() == PaginaOpzioni::comandi) {
+        // la lista di tutte le azioni, con due colonne
+        const int xt = PaginaOpzioni::X_TASTO, xp = PaginaOpzioni::X_PULSANTE, y0 = PaginaOpzioni::Y_LISTA, h = PaginaOpzioni::ALTEZZA_RIGA;
+        b7_.disegna(t, 70, y0 - 12, "AZIONE", tinta::MATITA_ROSSA);
+        b7_.disegna(t, xt, y0 - 12, "TASTO", tinta::MATITA_ROSSA);
+        b7_.disegna(t, xp, y0 - 12, "PULSANTE", tinta::MATITA_ROSSA);
+        const auto righe = g.righe_comandi();
+        for (int i = g.prima_riga(); i < static_cast<int>(righe.size()) && i < g.prima_riga() + PaginaOpzioni::RIGHE_VISTE; ++i) {
+            const auto& r = righe[static_cast<std::size_t>(i)];
+            const int y = y0 + (i - g.prima_riga()) * h;
+            if (i == g.riga_scelta()) {
+                t.rettangolo_pieno(66, y, 508, h - 1, tinta::FOGLIO + 15);
+                t.cornice(66, y, 508, h - 1, tinta::MATITA_ROSSA);
+            }
+            b7_.disegna(t, 70, y + 3, r.nome, tinta::S_NERO);
+            const bool attesa = i == g.riga_scelta() && g.in_cattura();
+            const auto tasto = attesa && g.cattura() == PaginaOpzioni::Cattura::tasto ? std::string("PREMI...") : r.tasti.empty() ? std::string("-") : r.tasti;
+            const auto puls = attesa && g.cattura() == PaginaOpzioni::Cattura::pulsante ? std::string("PREMI...") : r.pulsanti.empty() ? std::string("-") : r.pulsanti;
+            b7_.disegna(t, xt, y + 3, tasto.size() > 22 ? tasto.substr(0, 21) + "." : tasto, attesa ? tinta::MATITA_ROSSA : tinta::S_NERO);
+            b7_.disegna(t, xp, y + 3, puls.size() > 20 ? puls.substr(0, 19) + "." : puls, attesa ? tinta::MATITA_ROSSA : tinta::S_NERO);
+        }
+        // quanto della lista si vede
+        const int n = std::max(static_cast<int>(righe.size()), 1), tot = PaginaOpzioni::RIGHE_VISTE * h;
+        t.rettangolo_pieno(572, y0 + tot * g.prima_riga() / n, 2, std::max(tot * PaginaOpzioni::RIGHE_VISTE / n, 4), tinta::GRAFITE);
+        a_capo(!g.messaggio().empty() ? g.messaggio() : g.in_cattura() ? "PREMI IL TASTO O IL PULSANTE. ESC ANNULLA, BACKSPACE TOGLIE QUELLI CHE HA." : "CLIC SU UNA RIGA: NELLA COLONNA TASTO PER LA TASTIERA, IN QUELLA PULSANTE PER IL JOYSTICK. ROTELLA O FRECCE PER SCORRERE.", 392);
+        b7_.disegna(t, 70, 416, "LA MASCHERINA DA STAMPARE SI RIFÀ DA SOLA: REPLAY/MASCHERINE/", tinta::GRAFITE);
+        return;
+    }
     const int sotto = g.sotto_il_puntatore(), scelta = sotto >= 0 ? sotto : g.scelta();
     for (std::size_t i = 0; i < g.voci().size(); ++i) {
         const auto& v = g.voci()[i];
+        if (v.scheda != g.scheda()) continue;
         if (!v.sezione.empty()) {
             b7_.disegna(t, v.r.x + 2, v.r.y - 11, v.sezione, tinta::MATITA_ROSSA);
             t.rettangolo_pieno(v.r.x, v.r.y - 2, v.r.w, 1, tinta::GRAFITE + 1);
@@ -339,56 +465,65 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
         }
         b7_.disegna(t, v.r.x + 6, v.r.y + 4, v.nome, tinta::S_NERO);
         b7_.disegna(t, PaginaOpzioni::X_VALORE + 5, v.r.y + 4, "<", tinta::GRAFITE);
-        b7_.disegna(t, (PaginaOpzioni::X_VALORE + PaginaOpzioni::X_FINE) / 2, v.r.y + 4, v.valore(), tinta::S_NERO, Allinea::centro);
+        const bool attesa = g.cattura() == PaginaOpzioni::Cattura::asse && static_cast<int>(i) == g.scelta();
+        b7_.disegna(t, (PaginaOpzioni::X_VALORE + PaginaOpzioni::X_FINE) / 2, v.r.y + 4, attesa ? std::string("MUOVI...") : v.valore(), attesa ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
         b7_.disegna(t, PaginaOpzioni::X_FINE - 10, v.r.y + 4, ">", tinta::GRAFITE);
     }
-    // la prova del comando, con la legge vera: la mira si muove come in volo
     const Rettangolo pr = PaginaOpzioni::PROVA, cu = PaginaOpzioni::CURVA;
-    b7_.disegna(t, pr.x, pr.y - 12, "PROVA DEL COMANDO", tinta::MATITA_ROSSA);
-    t.rettangolo_pieno(pr.x, pr.y, pr.w, pr.h, tinta::FOGLIO + 8);
-    t.cornice(pr.x, pr.y, pr.w, pr.h, tinta::S_NERO);
-    for (int k = 1; k < 4; ++k) {
-        t.rettangolo_pieno(pr.x + pr.w * k / 4, pr.y + 1, 1, pr.h - 2, tinta::FOGLIO + 5);
-        t.rettangolo_pieno(pr.x + 1, pr.y + pr.h * k / 4, pr.w - 2, 1, tinta::FOGLIO + 5);
-    }
-    const int rx = pr.x + pr.w / 2 + static_cast<int>(std::lround(g.prova_x() * pr.w)), ry = pr.y + pr.h / 2 - static_cast<int>(std::lround(g.prova_y() * pr.w));
-    t.rettangolo_pieno(std::clamp(rx - 7, pr.x + 1, pr.x + pr.w - 2), std::clamp(ry, pr.y + 1, pr.y + pr.h - 2), std::min(15, pr.x + pr.w - 1 - std::clamp(rx - 7, pr.x + 1, pr.x + pr.w - 2)), 1, tinta::MATITA_ROSSA);
-    t.rettangolo_pieno(std::clamp(rx, pr.x + 1, pr.x + pr.w - 2), std::clamp(ry - 7, pr.y + 1, pr.y + pr.h - 2), 1, std::min(15, pr.y + pr.h - 1 - std::clamp(ry - 7, pr.y + 1, pr.y + pr.h - 2)), tinta::MATITA_ROSSA);
-    b7_.disegna(t, pr.x, pr.y + pr.h + 3, "TASTIERINO, STICK O MOUSE QUI DENTRO", tinta::S_NERO);
-    b7_.disegna(t, pr.x, pr.y + pr.h + 13, "ADESSO " + numero(g.velocita_prova(), 2) + " CAMPI/S", tinta::S_NERO);
-    // la curva dell'asse: la stessa legge, per ogni deflessione
-    b7_.disegna(t, cu.x, cu.y - 12, "CURVA DELL'ASSE", tinta::MATITA_ROSSA);
-    t.rettangolo_pieno(cu.x, cu.y, cu.w, cu.h, tinta::FOGLIO + 8);
-    t.cornice(cu.x, cu.y, cu.w, cu.h, tinta::S_NERO);
-    const double massimo = std::max(g.velocita_asse(1.0), 0.01);
-    for (int x = 1; x < cu.w - 1; ++x) {
-        const double v = g.velocita_asse(static_cast<double>(x) / (cu.w - 2)) / massimo;
-        t.rettangolo_pieno(cu.x + x, cu.y + cu.h - 2 - static_cast<int>(std::lround(v * (cu.h - 4))), 1, 2, tinta::PENNA + 1);
-    }
-    b7_.disegna(t, cu.x, cu.y + cu.h + 3, "DEFLESSIONE 0-1, FINO A " + numero(massimo, 2) + " CAMPI/S", tinta::S_NERO);
-    // che cosa fa quella scelta, a capo per parole
-    const std::string& testo = g.voci()[static_cast<std::size_t>(scelta)].descrizione;
-    std::string riga;
-    int y = 396;
-    for (std::size_t p = 0; p <= testo.size();) {
-        const std::size_t q = std::min(testo.find(' ', p), testo.size());
-        const std::string parola = testo.substr(p, q - p), prova = riga.empty() ? parola : riga + " " + parola;
-        if (!riga.empty() && b7_.misura(prova) > 500) {
-            b7_.disegna(t, 70, y, riga, tinta::GRAFITE);
-            y += 11;
-            riga = parola;
-        } else {
-            riga = prova;
+    if (g.scheda() == PaginaOpzioni::torretta) {
+        // la prova del comando, con la legge vera: la mira si muove come in volo
+        b7_.disegna(t, pr.x, pr.y - 12, "PROVA DEL COMANDO", tinta::MATITA_ROSSA);
+        t.rettangolo_pieno(pr.x, pr.y, pr.w, pr.h, tinta::FOGLIO + 8);
+        t.cornice(pr.x, pr.y, pr.w, pr.h, tinta::S_NERO);
+        for (int k = 1; k < 4; ++k) {
+            t.rettangolo_pieno(pr.x + pr.w * k / 4, pr.y + 1, 1, pr.h - 2, tinta::FOGLIO + 5);
+            t.rettangolo_pieno(pr.x + 1, pr.y + pr.h * k / 4, pr.w - 2, 1, tinta::FOGLIO + 5);
         }
-        p = q + 1;
+        const int rx = pr.x + pr.w / 2 + static_cast<int>(std::lround(g.prova_x() * pr.w)), ry = pr.y + pr.h / 2 - static_cast<int>(std::lround(g.prova_y() * pr.w));
+        t.rettangolo_pieno(std::clamp(rx - 7, pr.x + 1, pr.x + pr.w - 2), std::clamp(ry, pr.y + 1, pr.y + pr.h - 2), std::min(15, pr.x + pr.w - 1 - std::clamp(rx - 7, pr.x + 1, pr.x + pr.w - 2)), 1, tinta::MATITA_ROSSA);
+        t.rettangolo_pieno(std::clamp(rx, pr.x + 1, pr.x + pr.w - 2), std::clamp(ry - 7, pr.y + 1, pr.y + pr.h - 2), 1, std::min(15, pr.y + pr.h - 1 - std::clamp(ry - 7, pr.y + 1, pr.y + pr.h - 2)), tinta::MATITA_ROSSA);
+        b7_.disegna(t, pr.x, pr.y + pr.h + 3, "TASTIERINO, STICK O MOUSE QUI DENTRO", tinta::S_NERO);
+        b7_.disegna(t, pr.x, pr.y + pr.h + 13, "ADESSO " + numero(g.velocita_prova(), 2) + " CAMPI/S", tinta::S_NERO);
+        // la curva dell'asse: la stessa legge, per ogni deflessione
+        b7_.disegna(t, cu.x, cu.y - 12, "CURVA DELL'ASSE", tinta::MATITA_ROSSA);
+        t.rettangolo_pieno(cu.x, cu.y, cu.w, cu.h, tinta::FOGLIO + 8);
+        t.cornice(cu.x, cu.y, cu.w, cu.h, tinta::S_NERO);
+        const double massimo = std::max(g.velocita_asse(1.0), 0.01);
+        for (int x = 1; x < cu.w - 1; ++x) {
+            const double v = g.velocita_asse(static_cast<double>(x) / (cu.w - 2)) / massimo;
+            t.rettangolo_pieno(cu.x + x, cu.y + cu.h - 2 - static_cast<int>(std::lround(v * (cu.h - 4))), 1, 2, tinta::PENNA + 1);
+        }
+        b7_.disegna(t, cu.x, cu.y + cu.h + 3, "DEFLESSIONE 0-1, FINO A " + numero(massimo, 2) + " CAMPI/S", tinta::S_NERO);
     }
-    if (!riga.empty()) b7_.disegna(t, 70, y, riga, tinta::GRAFITE);
-    for (const auto& [r, nome] : {std::pair<Rettangolo, const char*>{PaginaOpzioni::SERIE, "VALORI DI SERIE"}, {PaginaOpzioni::TORNA, "TORNA: ESC"}}) {
-        t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
-        t.cornice(r.x, r.y, r.w, r.h, tinta::S_NERO);
-        b7_.disegna(t, r.x + r.w / 2, r.y + 5, nome, tinta::S_NERO, Allinea::centro);
+    if (g.scheda() == PaginaOpzioni::joystick) {
+        // quel che il dispositivo dice in questo momento: si vede se l'asse è quello giusto
+        b7_.disegna(t, 70, 72, g.profilo_del_joystick(), tinta::S_NERO);
+        const auto d = g.dispositivi();
+        b7_.disegna(t, pr.x, 88, "ASSI, ADESSO", tinta::MATITA_ROSSA);
+        if (!d.empty()) {
+            const auto& q = d.front();
+            for (std::size_t a = 0; a < q.assi.size() && a < 8; ++a) {
+                const int y = 100 + static_cast<int>(a) * 14;
+                b7_.disegna(t, pr.x, y, std::to_string(a), tinta::S_NERO);
+                t.rettangolo_pieno(pr.x + 12, y, 160, 9, tinta::FOGLIO + 8);
+                t.cornice(pr.x + 12, y, 160, 9, tinta::GRAFITE + 1);
+                const int v = static_cast<int>(std::lround(q.assi[a] * 79.0));
+                t.rettangolo_pieno(pr.x + 92 + std::min(v, 0), y + 1, std::max(std::abs(v), 1), 7, tinta::PENNA + 1);
+            }
+            int y = 100 + static_cast<int>(std::min<std::size_t>(q.assi.size(), 8)) * 14 + 8;
+            b7_.disegna(t, pr.x, y, "PULSANTI, ADESSO", tinta::MATITA_ROSSA);
+            y += 12;
+            for (std::size_t b = 0; b < q.pulsanti.size() && b < 32; ++b) {
+                const int bx = pr.x + static_cast<int>(b % 8) * 22, by = y + static_cast<int>(b / 8) * 14;
+                if (q.pulsanti[b]) t.rettangolo_pieno(bx, by, 20, 12, tinta::MATITA_ROSSA);
+                t.cornice(bx, by, 20, 12, tinta::GRAFITE + 1);
+                b7_.disegna(t, bx + 10, by + 3, std::to_string(b + 1), q.pulsanti[b] ? tinta::FOGLIO + 15 : tinta::S_NERO, Allinea::centro);
+            }
+            y += 14 * static_cast<int>((std::min<std::size_t>(q.pulsanti.size(), 32) + 7) / 8) + 6;
+            b7_.disegna(t, pr.x, y, "CAPPELLO " + std::string(q.cappello_y > 0 ? "SU" : q.cappello_y < 0 ? "GIÙ" : "") + std::string(q.cappello_x > 0 ? " DESTRA" : q.cappello_x < 0 ? " SINISTRA" : ""), tinta::S_NERO);
+        }
     }
-    b7_.disegna(t, 335, 435, "RESTANO PER LA PROSSIMA VOLTA", tinta::GRAFITE, Allinea::centro);
+    a_capo(!g.messaggio().empty() ? g.messaggio() : g.cattura() == PaginaOpzioni::Cattura::asse ? "MUOVI L'ASSE FINO IN FONDO. ESC ANNULLA, BACKSPACE LO TOGLIE." : g.voci()[static_cast<std::size_t>(scelta)].descrizione, 396);
 }
 
 void ScenaMissione::disegna_scelta(Tela& t) {
@@ -513,7 +648,7 @@ void ScenaMissione::decolla() {
 }
 
 bool ScenaMissione::ingrandita() const {
-    if (fase_ == Fase::opzioni) return true;   // Esc torna alla scheda, non esce
+    if (fase_ == Fase::opzioni || fase_ == Fase::volo) return true;   // Esc torna indietro o apre la pausa; si esce dalla pausa
     if (fase_ == Fase::replay) return !replay_->ripreso() || replay_->ingrandita();
     return fase_ == Fase::volo && volo_->ingrandita();
 }
@@ -526,6 +661,10 @@ Rettangolo ScenaMissione::area_carta() const {
 
 void ScenaMissione::puntatore(const Puntatore& q) {
     pagina_opzioni_->puntatore(q.x, q.y);
+    if (in_pausa_) {
+        volo_->puntatore({});   // in pausa niente cartellini sopra al menù
+        return;
+    }
     // coi cartellini spenti il puntatore non è mai «fermo». L'attesa scelta si ottiene col tempo in proporzione
     Puntatore p = q;
     p.fermo_s = opzioni_.aiuti ? q.fermo_s * VoloProva::AIUTO_DOPO_S / opzioni_.attesa_aiuto_s : 0.0;
@@ -625,7 +764,8 @@ std::uint64_t ScenaMissione::impronta() const {
 }
 
 Rettangolo ScenaMissione::area_sfera() const {
-    if (fase_ == Fase::opzioni) return PaginaOpzioni::PROVA;
+    if (fase_ == Fase::opzioni) return pagina_opzioni_->scheda() == PaginaOpzioni::torretta ? PaginaOpzioni::PROVA : Rettangolo{};
+    if (fase_ == Fase::volo && in_pausa_) return {};
     if (fase_ == Fase::replay) return replay_->area_sfera();
     return fase_ == Fase::volo ? volo_->area_sfera() : Rettangolo{};
 }
@@ -643,24 +783,39 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             }
             break;
         case Fase::volo: {
+            // Esc, a meno che ci sia una zona ingrandita da richiudere, e il tasto della pausa fermano tutto: niente passi, niente nastro
+            if (in_pausa_) {
+                comandi_pausa(c);
+                if (!chiudi_volo_) break;   // riprendere comincia dal passo dopo; chiudere il volo ne fa ancora uno, per il debriefing
+            } else if (c.pausa || (c.indietro && !volo_->ingrandita())) {
+                in_pausa_ = true;
+                riga_pausa_ = 0;
+                break;
+            }
             // in missione R non riparte: la missione finisce da sola 4 s dopo lo schianto o l'abbattimento
             const ComandiBanco cv = RegistroComandi::puliti(c);
             if (c.luce_cabina) volo_->cambia_luce_cabina();   // non è sul nastro: non tocca la simulazione
             volo_->passo(cv, dt);
-            missione_->passo(*volo_, dt, c.fine_missione);
+            missione_->passo(*volo_, dt, c.fine_missione || chiudi_volo_);
+            chiudi_volo_ = false;
             registro_.aggiungi(cv, volo_->ultimo_brandeggio());
             if (missione_->finita()) fine_volo();
             if (registro_.passi() % RegistroComandi::PASSI_CONTROLLO == 0) registro_.controllo(impronta());
             break;
         }
         case Fase::opzioni:
+            if (pagina_opzioni_->in_cattura()) {
+                pagina_opzioni_->passo(c, dt);
+                break;
+            }
             if (pagina_opzioni_->passo(c, dt)) applica_opzioni();
-            if (c.indietro || c.conferma || pagina_opzioni_->da_chiudere()) fase_ = Fase::scelta;
+            if (c.indietro || pagina_opzioni_->da_chiudere()) fase_ = torna_da_opzioni_;
             break;
         case Fase::scelta:
             if (c.mfd_tasto >= 0 && c.mfd_tasto < static_cast<int>(ordini_.size())) ordine_scelto_ = c.mfd_tasto;
             if (c.opzioni || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_OPZIONI.x && c.clic.x < RIGA_OPZIONI.x + RIGA_OPZIONI.w && c.clic.y >= RIGA_OPZIONI.y && c.clic.y < RIGA_OPZIONI.y + RIGA_OPZIONI.h)) {
                 pagina_opzioni_->apri();
+                torna_da_opzioni_ = Fase::scelta;
                 fase_ = Fase::opzioni;
                 break;
             }
@@ -709,7 +864,10 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
 
 void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     if (fase_ == Fase::replay) replay_->disegna(t, alfa, d);
-    else if (fase_ == Fase::volo) volo_->disegna(t, alfa, d);
+    else if (fase_ == Fase::volo) {
+        volo_->disegna(t, in_pausa_ ? 1.0 : alfa, d);
+        if (in_pausa_) disegna_pausa(t);
+    }
     else if (fase_ == Fase::briefing) disegna_briefing(t);
     else if (fase_ == Fase::scelta) disegna_scelta(t);
     else if (fase_ == Fase::opzioni) disegna_opzioni(t);

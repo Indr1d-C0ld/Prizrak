@@ -113,6 +113,10 @@ EventiFotogramma Ingressi::raccogli() {
             case SDL_EVENT_KEY_DOWN: {
                 if (e.key.repeat) break;
                 const int sc = e.key.scancode;
+                if (cattura_) {
+                    tasto_catturato_ = sc;
+                    break;
+                }
                 tastiere_viste_.insert(e.key.which);
                 if (tastierino(sc)) tastiera_tastierino_ = e.key.which;
                 const char* grezzo = SDL_GetKeyboardNameForID(e.key.which);
@@ -187,6 +191,7 @@ EventiFotogramma Ingressi::raccogli() {
             case SDL_EVENT_JOYSTICK_ADDED: apri_dispositivo(e.jdevice.which); break;
             case SDL_EVENT_JOYSTICK_REMOVED: chiudi_dispositivo(e.jdevice.which); break;
             case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
+                if (cattura_) break;   // la pagina guarda i pulsanti da sé
                 if (const auto it = joystick_.find(e.jbutton.which); it != joystick_.end()) {
                     if (const MappaJoystick* m = comandi_.per_joystick(SDL_GetJoystickName(it->second))) {
                         const auto p = m->pulsanti.find(e.jbutton.button);
@@ -203,6 +208,7 @@ EventiFotogramma Ingressi::raccogli() {
                 }
                 break;
             case SDL_EVENT_GAMEPAD_BUTTON_DOWN: {
+                if (cattura_) break;
                 const auto p = comandi_.gamepad.pulsanti.find(e.gbutton.button);
                 const Azione a = p == comandi_.gamepad.pulsanti.end() ? Azione::nessuna : p->second;
                 pressioni_[{GAMEPAD | e.gbutton.which, e.gbutton.button}] = a;
@@ -220,6 +226,30 @@ EventiFotogramma Ingressi::raccogli() {
         }
     }
     return ev;
+}
+
+void Ingressi::applica(Comandi c) {
+    // quel che è tenuto si rilascia: l'azione di un tasto può essere un'altra
+    pressioni_.clear();
+    tenute_.fill(0);
+    comandi_ = std::move(c);
+}
+
+std::vector<StatoDispositivo> Ingressi::dispositivi() const {
+    std::vector<StatoDispositivo> r;
+    for (const auto& [id, j] : joystick_) {
+        StatoDispositivo d;
+        d.nome = SDL_GetJoystickName(j);
+        for (int a = 0; a < SDL_GetNumJoystickAxes(j); ++a) d.assi.push_back(asse(SDL_GetJoystickAxis(j, a)));
+        for (int b = 0; b < SDL_GetNumJoystickButtons(j); ++b) d.pulsanti.push_back(SDL_GetJoystickButton(j, b));
+        if (SDL_GetNumJoystickHats(j) > 0) {
+            const Uint8 h = SDL_GetJoystickHat(j, 0);
+            d.cappello_x = ((h & SDL_HAT_RIGHT) ? 1 : 0) - ((h & SDL_HAT_LEFT) ? 1 : 0);
+            d.cappello_y = ((h & SDL_HAT_UP) ? 1 : 0) - ((h & SDL_HAT_DOWN) ? 1 : 0);
+        }
+        r.push_back(std::move(d));
+    }
+    return r;
 }
 
 ComandiBanco Ingressi::comandi_passo() {
@@ -277,6 +307,12 @@ ComandiBanco Ingressi::comandi_passo() {
     vo.quota = fronte(Azione::quota);
     vo.riparti = fronte(Azione::riparti);
     auto zona = [](double v) { return std::abs(v) < 0.02 ? 0.0 : v; };
+    // zona morta e curva di un asse di volo, come per il brandeggio: dopo la zona si riparte da zero, e il fondo corsa resta il fondo corsa
+    const auto curva = [](double v, double z, double e) {
+        const double m = std::abs(v);
+        if (m <= z) return 0.0;
+        return std::copysign(std::pow(std::min((m - z) / std::max(1.0 - z, 1e-6), 1.0), e), v);
+    };
     for (auto& [id, j] : joystick_) {
         const MappaJoystick* m = comandi_.per_joystick(SDL_GetJoystickName(j));
         if (!m) continue;
@@ -284,16 +320,23 @@ ComandiBanco Ingressi::comandi_passo() {
         auto ha = [na](int k) { return k >= 0 && k < na; };
         if (!vo.cloche_analogica && ha(m->asse_rollio) && ha(m->asse_beccheggio)) {
             vo.cloche_analogica = true;
-            vo.cloche_x = zona(asse(SDL_GetJoystickAxis(j, m->asse_rollio)));
-            vo.cloche_y = zona((m->inverti_beccheggio ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_beccheggio)));
+            vo.cloche_x = curva((m->inverti_rollio ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_rollio)), m->zona_cloche, m->curva_cloche);
+            vo.cloche_y = curva((m->inverti_beccheggio ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_beccheggio)), m->zona_cloche, m->curva_cloche);
         }
         if (!vo.pedaliera_analogica && ha(m->asse_pedaliera)) {
             vo.pedaliera_analogica = true;
-            vo.pedaliera = zona((m->inverti_pedaliera ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_pedaliera)));
+            vo.pedaliera = curva((m->inverti_pedaliera ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_pedaliera)), m->zona_pedaliera, m->curva_pedaliera);
         }
         if (!vo.manetta_analogica && ha(m->asse_manetta)) {
-            vo.manetta_analogica = true;
-            vo.manetta = ((m->inverti_manetta ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_manetta)) + 1.0) / 2.0;
+            const double leva = ((m->inverti_manetta ? -1 : 1) * asse(SDL_GetJoystickAxis(j, m->asse_manetta)) + 1.0) / 2.0;
+            const auto ultima = manetta_ultima_.find(id);
+            if (ultima == manetta_ultima_.end()) {
+                manetta_ultima_[id] = leva;   // la prima lettura: finché non si muove comanda chi comandava
+            } else if (std::abs(leva - ultima->second) > 0.004) {
+                ultima->second = leva;
+                vo.manetta_analogica = true;
+                vo.manetta = leva;
+            }
         }
     }
     for (auto& [id, g] : gamepad_) {
@@ -332,6 +375,8 @@ ComandiBanco Ingressi::comandi_passo() {
     c.luce_cabina = fronte(Azione::luce_cabina);
     c.aiuti = fronte(Azione::aiuti);
     c.opzioni = fronte(Azione::opzioni);
+    c.pausa = fronte(Azione::pausa);
+    c.sau_fuori = fronte(Azione::autopilota_fuori);
     c.baie = fronte(Azione::baie);
     c.laser = fronte(Azione::laser);
     c.sgancio = fronte(Azione::sgancio);

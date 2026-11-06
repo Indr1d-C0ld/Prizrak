@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <filesystem>
+#include <fstream>
 #include <stdexcept>
 
 #define TOML_EXCEPTIONS 1
@@ -14,29 +16,6 @@ namespace prizrak {
 
 namespace {
 
-constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI = {
-    "nessuna",
-    "brandeggio_su", "brandeggio_giu", "brandeggio_sinistra", "brandeggio_destra",
-    "brandeggio_su_sinistra", "brandeggio_su_destra", "brandeggio_giu_sinistra", "brandeggio_giu_destra",
-    "lento", "campo_stretto", "campo_largo", "campo_ciclo", "asservire",
-    "aggancio", "laser", "canale", "scatto", "torretta",
-    "istantanea", "uscita_schermo", "esci", "vista_banco", "vista_frontale",
-    "cloche_avanti", "cloche_indietro", "cloche_sinistra", "cloche_destra", "pedale_sinistro", "pedale_destro",
-    "manetta_piu", "manetta_meno", "postbruciatore", "orizzonte", "quota", "riparti", "vista_carta",
-    "baie", "sgancio",
-    "vista_alta", "vista_sensore", "vista_pannello", "vista_console_sinistra", "vista_console_destra", "vista_fianco_sinistro", "vista_fianco_destro",
-    "conferma", "fine_missione", "vista_esterna",
-    "mfd_attivo", "ingrandisci",
-    "vista_divina",
-    "togli_punto",
-    "pagina_stato",
-    "luce_cabina",
-    "sportello",
-    "aiuti",
-    "opzioni",
-    "bersaglio_dopo", "bersaglio_prima", "bersaglio_vai", "segna_punto",
-    "mfd_tasto_1", "mfd_tasto_2", "mfd_tasto_3", "mfd_tasto_4", "mfd_tasto_5",
-    "mfd_tasto_6", "mfd_tasto_7", "mfd_tasto_8", "mfd_tasto_9", "mfd_tasto_10"};
 
 std::string minuscolo(std::string s) {
     for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -76,19 +55,6 @@ int asse_gamepad(const std::string& percorso, const toml::table& t, const char* 
 
 }  // namespace
 
-Azione azione_da_nome(std::string_view nome) {
-    for (std::size_t i = 1; i < NOMI.size(); ++i)
-        if (nome == NOMI[i]) return static_cast<Azione>(i);
-    return Azione::nessuna;
-}
-
-const char* nome_azione(Azione a) { return NOMI[static_cast<std::size_t>(a)]; }
-
-bool azione_tenuta(Azione a) {
-    return (a >= Azione::brandeggio_su && a <= Azione::brandeggio_giu_destra) || a == Azione::lento ||
-           (a >= Azione::cloche_avanti && a <= Azione::manetta_meno);
-}
-
 Comandi Comandi::predefiniti() {
     Comandi c;
     const std::pair<SDL_Scancode, Azione> tasti[] = {
@@ -117,12 +83,20 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_LEFTBRACKET, Azione::vista_fianco_sinistro}, {SDL_SCANCODE_RIGHTBRACKET, Azione::vista_fianco_destro},
         {SDL_SCANCODE_F11, Azione::vista_banco}, {SDL_SCANCODE_B, Azione::baie}, {SDL_SCANCODE_SPACE, Azione::sgancio},
         {SDL_SCANCODE_L, Azione::laser}, {SDL_SCANCODE_RETURN, Azione::conferma}, {SDL_SCANCODE_E, Azione::fine_missione},
-        {SDL_SCANCODE_F4, Azione::vista_divina}, {SDL_SCANCODE_S, Azione::pagina_stato}, {SDL_SCANCODE_J, Azione::luce_cabina}, {SDL_SCANCODE_I, Azione::aiuti}, {SDL_SCANCODE_O, Azione::opzioni}, {SDL_SCANCODE_U, Azione::sportello}, {SDL_SCANCODE_DELETE, Azione::togli_punto}, {SDL_SCANCODE_F5, Azione::vista_esterna}, {SDL_SCANCODE_M, Azione::mfd_attivo}, {SDL_SCANCODE_G, Azione::ingrandisci},
+        {SDL_SCANCODE_F4, Azione::vista_divina}, {SDL_SCANCODE_S, Azione::pagina_stato}, {SDL_SCANCODE_J, Azione::luce_cabina}, {SDL_SCANCODE_I, Azione::aiuti}, {SDL_SCANCODE_O, Azione::opzioni}, {SDL_SCANCODE_P, Azione::pausa}, {SDL_SCANCODE_U, Azione::sportello}, {SDL_SCANCODE_DELETE, Azione::togli_punto}, {SDL_SCANCODE_F5, Azione::vista_esterna}, {SDL_SCANCODE_M, Azione::mfd_attivo}, {SDL_SCANCODE_G, Azione::ingrandisci},
         {SDL_SCANCODE_1, Azione::mfd_tasto_1}, {SDL_SCANCODE_2, Azione::mfd_tasto_2}, {SDL_SCANCODE_3, Azione::mfd_tasto_3},
         {SDL_SCANCODE_4, Azione::mfd_tasto_4}, {SDL_SCANCODE_5, Azione::mfd_tasto_5}, {SDL_SCANCODE_6, Azione::mfd_tasto_6},
         {SDL_SCANCODE_7, Azione::mfd_tasto_7}, {SDL_SCANCODE_8, Azione::mfd_tasto_8}, {SDL_SCANCODE_9, Azione::mfd_tasto_9},
         {SDL_SCANCODE_0, Azione::mfd_tasto_10}};
     for (const auto& [sc, a] : tasti) c.tastiera.tasti[sc] = a;
+    // il TCA Sidestick Airbus: lo stesso blocco del file
+    MappaJoystick tca;
+    tca.nome = "T.A320";
+    tca.asse_pedaliera = 2, tca.asse_manetta = 3, tca.inverti_manetta = true, tca.cappello = 0;
+    tca.zona_cloche = 0.02, tca.curva_cloche = 1.5, tca.zona_pedaliera = 0.06, tca.curva_pedaliera = 1.5;
+    tca.pulsanti = {{0, Azione::sgancio}, {3, Azione::autopilota_fuori}, {2, Azione::aggancio}, {1, Azione::laser}, {10, Azione::baie}, {11, Azione::torretta}, {12, Azione::asservire}, {15, Azione::campo_ciclo},
+                    {14, Azione::canale}, {13, Azione::lento}, {6, Azione::postbruciatore}, {5, Azione::orizzonte}, {4, Azione::quota}, {7, Azione::mfd_attivo}, {8, Azione::bersaglio_dopo}, {9, Azione::pausa}};
+    c.joystick.push_back(std::move(tca));
     c.joystick.push_back({});
     c.gamepad.asse_x = SDL_GAMEPAD_AXIS_RIGHTX;
     c.gamepad.asse_y = SDL_GAMEPAD_AXIS_RIGHTY;
@@ -203,7 +177,12 @@ Comandi Comandi::carica(const std::string& percorso) {
             m.asse_beccheggio = (*t)["asse_beccheggio"].value_or(m.asse_beccheggio);
             m.asse_pedaliera = (*t)["asse_pedaliera"].value_or(m.asse_pedaliera);
             m.asse_manetta = (*t)["asse_manetta"].value_or(m.asse_manetta);
+            m.inverti_rollio = (*t)["inverti_rollio"].value_or(m.inverti_rollio);
             m.inverti_beccheggio = (*t)["inverti_beccheggio"].value_or(m.inverti_beccheggio);
+            m.zona_cloche = (*t)["zona_cloche"].value_or(m.zona_cloche);
+            m.curva_cloche = (*t)["curva_cloche"].value_or(m.curva_cloche);
+            m.zona_pedaliera = (*t)["zona_pedaliera"].value_or(m.zona_pedaliera);
+            m.curva_pedaliera = (*t)["curva_pedaliera"].value_or(m.curva_pedaliera);
             m.inverti_pedaliera = (*t)["inverti_pedaliera"].value_or(m.inverti_pedaliera);
             m.inverti_manetta = (*t)["inverti_manetta"].value_or(m.inverti_manetta);
             if (const auto* p = (*t)["pulsanti"].as_table())
@@ -238,23 +217,44 @@ Comandi Comandi::carica(const std::string& percorso) {
     return c;
 }
 
-Azione Comandi::azione_tasto(const std::string& nome_tastiera, int scancode) const {
-    const std::string n = minuscolo(nome_tastiera);
-    for (const auto& d : dedicate)
-        if (n.find(minuscolo(d.nome)) != std::string::npos)
-            if (const auto it = d.mappa.tasti.find(scancode); it != d.mappa.tasti.end()) return it->second;
-    const auto it = tastiera.tasti.find(scancode);
-    return it == tastiera.tasti.end() ? Azione::nessuna : it->second;
-}
-
-const MappaJoystick* Comandi::per_joystick(const std::string& nome) const {
-    const std::string n = minuscolo(nome);
-    const MappaJoystick* qualunque = nullptr;
-    for (const auto& j : joystick) {
-        if (j.nome == "*") { if (!qualunque) qualunque = &j; }
-        else if (n.find(minuscolo(j.nome)) != std::string::npos) return &j;
+void Comandi::scrivi(const std::string& percorso) const {
+    const std::filesystem::path p(percorso);
+    if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path());
+    std::ofstream f(percorso);
+    if (!f) throw std::runtime_error(percorso + ": non si può scrivere");
+    const auto si_no = [](bool v) { return v ? "true" : "false"; };
+    const RegolazioniBrandeggio& b = brandeggio;
+    f << "# Copia personale dei comandi, scritta dalla pagina delle opzioni. Stesso formato di data/comandi/comandi.toml\n\n[brandeggio]\n"
+      << "fondo_scala = " << b.fondo_scala << "\nlento = " << b.lento << "\nzona_morta = " << b.zona_morta << "\nesponente = " << b.esponente << "\npasso_campi = " << b.passo_campi
+      << "\ntocco_s = " << b.tocco_s << "\nrampa = [" << b.rampa_inizio << ", " << b.rampa_fine << "]\nrampa_s = " << b.rampa_s << "\nconteggi_per_campo = " << b.conteggi_per_campo
+      << "\ninverti_mouse = " << si_no(b.inverti_mouse) << "\npixel_fondo_scala = " << b.pixel_fondo_scala << "\n\n[tastiera]\n";
+    const auto tasti_in_ordine = [](const MappaTasti& m) { return std::map<int, Azione>(m.tasti.begin(), m.tasti.end()); };
+    const auto nome = [](int sc) {
+        std::string q = SDL_GetScancodeName(static_cast<SDL_Scancode>(sc));
+        return "\"" + std::string(q == "\"" ? "\\\"" : q == "\\" ? "\\\\" : q) + "\"";
+    };
+    for (const auto& [sc, a] : tasti_in_ordine(tastiera)) f << nome(sc) << " = \"" << nome_azione(a) << "\"\n";
+    for (const auto& d : dedicate) {
+        f << "\n[[tastiera_dedicata]]\nnome = \"" << d.nome << "\"\n[tastiera_dedicata.tasti]\n";
+        for (const auto& [sc, a] : tasti_in_ordine(d.mappa)) f << nome(sc) << " = \"" << nome_azione(a) << "\"\n";
     }
-    return qualunque;
+    for (const auto& j : joystick) {
+        f << "\n[[joystick]]\nnome = \"" << j.nome << "\"\nasse_rollio = " << j.asse_rollio << "\ninverti_rollio = " << si_no(j.inverti_rollio) << "\nasse_beccheggio = " << j.asse_beccheggio
+          << "\ninverti_beccheggio = " << si_no(j.inverti_beccheggio) << "\nasse_pedaliera = " << j.asse_pedaliera << "\ninverti_pedaliera = " << si_no(j.inverti_pedaliera)
+          << "\nasse_manetta = " << j.asse_manetta << "\ninverti_manetta = " << si_no(j.inverti_manetta) << "\nasse_x = " << j.asse_x << "\ninverti_x = " << si_no(j.inverti_x) << "\nasse_y = " << j.asse_y
+          << "\ninverti_y = " << si_no(j.inverti_y) << "\ncappello = " << j.cappello << "\nzona_cloche = " << j.zona_cloche << "\ncurva_cloche = " << j.curva_cloche
+          << "\nzona_pedaliera = " << j.zona_pedaliera << "\ncurva_pedaliera = " << j.curva_pedaliera << "\n[joystick.pulsanti]\n";
+        for (const auto& [n, a] : j.pulsanti) f << "\"" << n << "\" = \"" << nome_azione(a) << "\"\n";
+    }
+    const auto asse = [](int a) { return a < 0 ? "" : SDL_GetGamepadStringForAxis(static_cast<SDL_GamepadAxis>(a)); };
+    const auto riga = [&](const char* k, int a) {
+        if (a >= 0) f << k << " = \"" << asse(a) << "\"\n";
+    };
+    f << "\n[gamepad]\n";
+    riga("cloche_x", gamepad.cloche_x), riga("cloche_y", gamepad.cloche_y), riga("pedale_sinistro", gamepad.pedale_sinistro), riga("pedale_destro", gamepad.pedale_destro);
+    riga("asse_x", gamepad.asse_x), riga("asse_y", gamepad.asse_y), riga("grilletto_lento", gamepad.grilletto_lento);
+    f << "inverti_x = " << si_no(gamepad.inverti_x) << "\ninverti_y = " << si_no(gamepad.inverti_y) << "\n[gamepad.pulsanti]\n";
+    for (const auto& [n, a] : gamepad.pulsanti) f << "\"" << SDL_GetGamepadStringForButton(static_cast<SDL_GamepadButton>(n)) << "\" = \"" << nome_azione(a) << "\"\n";
 }
 
 }  // namespace prizrak

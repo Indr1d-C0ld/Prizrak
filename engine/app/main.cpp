@@ -12,7 +12,9 @@
 //   prizrak --zona <id>[,livello] ...          zona ingrandita nell'istantanea (mfd_d, volo, …; livello 2 o 3)
 //   prizrak --guasti <lista> ...               guasti nell'istantanea: fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia
 //   prizrak --sau ...                          con la missione: niente pilota di prova, il SAU in ROTTA dal decollo
-//   prizrak --istantanea-opzioni <file.bmp>    senza finestra: la pagina delle opzioni
+//   prizrak --istantanea-opzioni <file.bmp> <scheda>   senza finestra: la pagina delle opzioni, scheda 0–3
+//   prizrak --mascherina <cartella>            la mascherina da stampare, dai comandi di adesso
+//   prizrak --diagnostica-ingressi             i joystick che vede SDL e il profilo di ciascuno
 //   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
 //   prizrak --carta <tacche>,<x>,<y> ...       la carta F3 ingrandita di tante tacche sul punto (x, y) dello schermo
 //   prizrak --ora <h> ...                      con --istantanea-volo e --da: ora e luce di partenza, in ore del giorno
@@ -38,6 +40,8 @@
 #include <utility>
 #include <vector>
 
+#include <SDL3/SDL.h>
+
 #include "banco_prova.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/orologio.hpp"
@@ -47,6 +51,7 @@
 #include "piattaforma/ingressi.hpp"
 #include "pilota_prova.hpp"
 #include "replay.hpp"
+#include "mascherina.hpp"
 #include "opzioni.hpp"
 #include "scena_missione.hpp"
 #include "scena_replay.hpp"
@@ -271,6 +276,9 @@ int istantanea_replay(const std::string& dati, const std::string& file, const st
 
 int main(int argc, char** argv) {
     try {
+        int scheda_o = 0;
+        bool diagnostica_i = false;
+        std::string cartella_m;
         std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, nastro, salva_nastro, replay;
         double secondi_r = 0.0;
         bool segui = false;
@@ -301,7 +309,14 @@ int main(int argc, char** argv) {
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
             else if (a == "--guasti" && i + 1 < argc) vista.guasti = argv[++i];
             else if (a == "--sau") vista.sau = true;
-            else if (a == "--istantanea-opzioni" && i + 1 < argc) istantanea_o = argv[++i];
+            else if (a == "--istantanea-opzioni" && i + 2 < argc) {
+                istantanea_o = argv[++i];
+                scheda_o = std::atoi(argv[++i]);
+            } else if (a == "--diagnostica-ingressi") {
+                diagnostica_i = true;
+            } else if (a == "--mascherina" && i + 1 < argc) {
+                cartella_m = argv[++i];
+            }
             else if (a == "--comandi") vista.comandi = true;
             else if (a == "--puntatore" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.puntatore[0], &vista.puntatore[1]);
             else if (a == "--carta" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d,%d", &vista.carta[0], &vista.carta[1], &vista.carta[2]);
@@ -348,11 +363,24 @@ int main(int argc, char** argv) {
             }
         }
         if (!istantanea_o.empty()) {
+            // la pagina con una scheda, e un joystick finto: per vedere com'è fatta
+            struct Finto final : ServiziIngressi {
+                std::string nome_tasto(int sc) const override { return SDL_GetScancodeName(static_cast<SDL_Scancode>(sc)); }
+                std::vector<StatoDispositivo> dispositivi() const override { return {{"Thrustmaster T.A320 Pilot", {0.1, -0.4, 0.0, 0.6}, std::vector<bool>(17, false), 1, 1}}; }
+                void applica(const Comandi&) override {}
+                void cattura(bool) override {}
+                int tasto_catturato() override { return -1; }
+                bool salva(const Comandi&, const std::string&) override { return true; }
+                bool carica(const std::string&, Comandi&) override { return false; }
+            } finto;
+            const Comandi serie = Comandi::carica(dati + "/comandi/comandi.toml");
             ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
             m.apri_scelta();
+            m.usa_comandi(&finto, serie, serie);
             ComandiBanco apri;
             apri.opzioni = true;
             m.passo(apri, 1.0 / 60.0);
+            m.pagina_opzioni()->scegli_scheda(static_cast<PaginaOpzioni::Scheda>(scheda_o));
             ComandiBanco asse;
             asse.brandeggio.asse_x = 0.8;
             asse.brandeggio.asse_y = 0.4;
@@ -360,6 +388,33 @@ int main(int argc, char** argv) {
             Tela t;
             m.disegna(t, 0.0, {});
             t.salva_bmp(istantanea_o, m.palette());
+            return 0;
+        }
+        if (!cartella_m.empty()) {
+            // la mascherina senza aprire il gioco: dai comandi di adesso
+            const std::string personale = "replay/comandi.toml";
+            const Comandi cmd = Comandi::carica(std::filesystem::exists(personale) ? personale : dati + "/comandi/comandi.toml");
+            Mascherina::crea(cmd, true, std::string("VERSIONE ") + PRIZRAK_VERSIONE).scrivi(cartella_m);
+            std::printf("%s/mascherina_tastiera.pdf\n", cartella_m.c_str());
+            return 0;
+        }
+        if (diagnostica_i) {
+            // che cosa vede SDL: nome, assi, pulsanti, e quale profilo gli tocca
+            SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD);
+            const Comandi cmd = Comandi::carica(dati + "/comandi/comandi.toml");
+            int n = 0;
+            SDL_JoystickID* ids = SDL_GetJoysticks(&n);
+            std::printf("%d dispositivi\n", n);
+            for (int i = 0; i < n; ++i) {
+                SDL_Joystick* j = SDL_OpenJoystick(ids[i]);
+                if (!j) continue;
+                const char* nome = SDL_GetJoystickName(j);
+                const MappaJoystick* mp = cmd.per_joystick(nome ? nome : "");
+                std::printf("%s: assi %d, pulsanti %d, cappelli %d, gamepad %s, profilo %s\n", nome, SDL_GetNumJoystickAxes(j), SDL_GetNumJoystickButtons(j), SDL_GetNumJoystickHats(j), SDL_IsGamepad(ids[i]) ? "sì" : "no", mp ? mp->nome.c_str() : "nessuno");
+                SDL_CloseJoystick(j);
+            }
+            SDL_free(ids);
+            SDL_Quit();
             return 0;
         }
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
@@ -370,15 +425,53 @@ int main(int argc, char** argv) {
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
         const std::string file_comandi = dati + "/comandi/comandi.toml";
         Comandi comandi = std::filesystem::exists(file_comandi) ? Comandi::carica(file_comandi) : Comandi::predefiniti();
+        // la copia personale, se c'è e si legge, sopra quella di serie
+        const Comandi comandi_serie = comandi;
+        const std::string file_personale = "replay/comandi.toml";
+        if (std::filesystem::exists(file_personale)) {
+            try {
+                comandi = Comandi::carica(file_personale);
+            } catch (const std::exception& e) {
+                std::fprintf(stderr, "prizrak: %s: valgono i comandi di serie\n", e.what());
+            }
+        }
         RegolazioniBrandeggio regolazioni = comandi.brandeggio;
         Finestra finestra(std::string("Prizrak ") + PRIZRAK_VERSIONE + " — scene di prova del motore", 2);
         Ingressi ingressi(finestra, std::move(comandi));
+        struct Servizi final : ServiziIngressi {
+            Ingressi& i;
+            explicit Servizi(Ingressi& in) : i(in) {}
+            std::string nome_tasto(int sc) const override { return SDL_GetScancodeName(static_cast<SDL_Scancode>(sc)); }
+            std::vector<StatoDispositivo> dispositivi() const override { return i.dispositivi(); }
+            void applica(const Comandi& c) override { i.applica(c); }
+            void cattura(bool si) override { i.cattura(si); }
+            int tasto_catturato() override { return i.tasto_catturato(); }
+            bool salva(const Comandi& c, const std::string& p) override {
+                try {
+                    c.scrivi(p);
+                    return true;
+                } catch (const std::exception& e) {
+                    std::fprintf(stderr, "prizrak: %s\n", e.what());
+                    return false;
+                }
+            }
+            bool carica(const std::string& p, Comandi& c) override {
+                try {
+                    c = Comandi::carica(p);
+                    return true;
+                } catch (const std::exception& e) {
+                    std::fprintf(stderr, "prizrak: %s\n", e.what());
+                    return false;
+                }
+            }
+        } servizi(ingressi);
         // la missione, se c'è il suo file; altrimenti il volo libero
         const std::string file_missione = dati + "/missioni/porta_aperta.toml";
         auto volo = [&]() -> std::unique_ptr<Scena> {
             if (std::filesystem::exists(file_missione)) {
                 auto m = std::make_unique<ScenaMissione>(dati, file_missione, regolazioni);
                 m->salva_replay_in("replay");
+                m->usa_comandi(&servizi, ingressi.comandi(), comandi_serie);
                 m->apri_scelta();
                 return m;
             }
@@ -399,7 +492,7 @@ int main(int argc, char** argv) {
         int n_istantanea = 0;
         for (;;) {
             const auto ev = ingressi.raccogli();
-            if (ev.esci || (ev.indietro && !scena->ingrandita())) break;
+            if (ev.esci || (ev.indietro && !scena->ingrandita()) || scena->chiede_uscita()) break;
             if (ev.cambia_uscita) {
                 if (scena->opzioni()) scena->cambia_uscita();
                 else finestra.cambia_uscita();
@@ -408,7 +501,7 @@ int main(int argc, char** argv) {
             if (const Opzioni* o = scena->opzioni()) {
                 if (finestra.nitida() != o->uscita_nitida) finestra.cambia_uscita();
                 audio.livello(o->volume / 10.0);
-                ingressi.regolazioni(o->brandeggio);
+                if (!scena->in_cattura()) ingressi.regolazioni(o->brandeggio);
                 regolazioni = o->brandeggio;
             }
             if (ev.scena == 1) scena = std::make_unique<BancoProva>(dati, regolazioni);

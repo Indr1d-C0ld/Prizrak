@@ -53,6 +53,16 @@ public:
     // Dove il destro tenuto trascina una carta invece di muovere la torretta
     void area_carta(Rettangolo r) { area_carta_ = r; }
     void regolazioni(const RegolazioniBrandeggio& r) { comandi_.brandeggio = r; }   // dalla pagina delle opzioni
+    // Dalla pagina delle opzioni: i comandi nuovi, e l'attesa del tasto da assegnare, durante la quale tasti e pulsanti non fanno niente
+    void applica(Comandi c);
+    const Comandi& comandi() const { return comandi_; }
+    void cattura(bool si) { cattura_ = si, tasto_catturato_ = -1; }
+    int tasto_catturato() {
+        const int t = tasto_catturato_;
+        tasto_catturato_ = -1;
+        return t;
+    }
+    std::vector<StatoDispositivo> dispositivi() const;
 
 private:
     static constexpr std::size_t N_AZIONI = static_cast<std::size_t>(Azione::quante);
@@ -89,6 +99,9 @@ private:
     std::uint64_t punt_t_ = 0;
     std::deque<ClicSchermo> clic_;            // i clic vanno ai passi, uno per passo
     std::string ultima_sorgente_ = "—", ultimo_comando_ = "—";
+    bool cattura_ = false;
+    int tasto_catturato_ = -1;
+    std::map<std::uint32_t, double> manetta_ultima_;   // dove stava l'asse: la leva comanda solo quando si muove, così non ruba le manette a tasti e mouse
 };
 
 }  // namespace prizrak

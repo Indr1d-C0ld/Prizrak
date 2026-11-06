@@ -479,22 +479,66 @@ TEST_CASE("mfd: pagine e ingrandimento non toccano la simulazione") {
     CHECK(a.impronta() == b.impronta());
 }
 
-TEST_CASE("missione: Esc torna indietro solo quando in volo c'è una zona ingrandita") {
+TEST_CASE("missione: in volo Esc richiude la zona ingrandita, e senza zone apre la pausa, che ferma tutto") {
     ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
-    CHECK_FALSE(m.ingrandita());
+    CHECK_FALSE(m.ingrandita());   // sul briefing Esc esce
     ComandiBanco c;
     c.conferma = true;
     m.passo(c, DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::volo);
-    CHECK_FALSE(m.ingrandita());
+    CHECK(m.ingrandita());         // in volo non esce mai di colpo
     c = {};
     c.clic = {ClicSchermo::Tipo::ingrandisci, 400, 396};
     m.passo(c, DT);
-    CHECK(m.ingrandita());
+    CHECK(m.volo().ingrandita());
     c = {};
     c.indietro = true;
     m.passo(c, DT);
-    CHECK_FALSE(m.ingrandita());
+    CHECK_FALSE(m.volo().ingrandita());
+    CHECK_FALSE(m.in_pausa());
+    // la pausa: il volo non fa passi, il nastro non cresce
+    m.passo(c, DT);
+    REQUIRE(m.in_pausa());
+    const auto passi = m.volo().passi();
+    const auto nastro = m.registro().passi();
+    const auto impronta = m.impronta();
+    ComandiBanco cloche;
+    cloche.volo.dir_x = 1;
+    for (int i = 0; i < 300; ++i) m.passo(cloche, DT);
+    CHECK(m.volo().passi() == passi);
+    CHECK(m.registro().passi() == nastro);
+    CHECK(m.impronta() == impronta);
+    CHECK_FALSE(m.tono_morse());
+    // da lì si aprono le opzioni, e si torna alla pausa
+    ComandiBanco o;
+    o.opzioni = true;
+    m.passo(o, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::opzioni);
+    m.passo(c, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    CHECK(m.in_pausa());
+    // riprende col tasto P come con Esc
+    ComandiBanco p;
+    p.pausa = true;
+    m.passo(p, DT);
+    CHECK_FALSE(m.in_pausa());
+    m.passo({}, DT);
+    CHECK(m.volo().passi() == passi + 1);
+    // CHIUDI IL VOLO porta al debriefing; ESCI lo chiede al programma
+    m.passo(p, DT);
+    REQUIRE(m.in_pausa());
+    ComandiBanco clic;
+    clic.clic = {ClicSchermo::Tipo::sinistro, 320, 170 + 2 * 22 + 5};
+    m.passo(clic, DT);
+    CHECK(m.fase() == ScenaMissione::Fase::debriefing);
+    ScenaMissione e(DATI, DATI + "/missioni/porta_aperta.toml");
+    ComandiBanco v;
+    v.conferma = true;
+    e.passo(v, DT);
+    e.passo(p, DT);
+    clic.clic.y = 170 + 3 * 22 + 5;
+    e.passo(clic, DT);
+    CHECK(e.chiede_uscita());
 }
 
 TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {

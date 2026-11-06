@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "comandi_dati.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/brandeggio.hpp"
 #include "scena.hpp"
@@ -18,6 +19,7 @@ struct Opzioni {
     double attesa_aiuto_s = 0.5;     // quanto fermo prima del cartellino
     bool uscita_nitida = true;       // multipli interi, o sharp bilinear (F10)
     int volume = 8;                  // 0–10: il Morse dell'ARK, l'unico suono per ora
+    bool tastiera_italiana = true;   // le scritte della mascherina
     RegolazioniBrandeggio brandeggio;
 
     // Un file sbagliato non ferma niente: le righe che non capisce o fuori campo restano al valore di base
@@ -27,23 +29,40 @@ struct Opzioni {
 
 class PaginaOpzioni {
 public:
+    enum Scheda { generale, torretta, comandi, joystick, N_SCHEDE };
+    enum class Cattura { niente, tasto, pulsante, asse };
+    enum SlotAsse { rollio, beccheggio, pedaliera, manetta, mira_x, mira_y, N_SLOT };
     struct Voce {
         std::string sezione;     // non vuota: comincia una sezione nuova
         std::string nome, descrizione;
         std::function<std::string()> valore;
         std::function<void(int)> cambia;   // −1 indietro, +1 avanti
+        Scheda scheda = generale;
         Rettangolo r{};
     };
-    static constexpr Rettangolo PROVA{396, 92, 176, 132}, CURVA{396, 262, 176, 90}, SERIE{66, 430, 130, 16}, TORNA{474, 430, 100, 16};
-    static constexpr int X_VALORE = 268, X_FINE = 380;
+    // Una riga della scheda dei tasti: la lista è tutto il catalogo delle azioni, coi gruppi
+    struct RigaComando {
+        Azione azione = Azione::nessuna;
+        std::string gruppo;      // non vuota: comincia un gruppo
+        std::string nome, tasti, pulsanti;
+        bool fissa = false;
+    };
+    static constexpr Rettangolo PROVA{396, 92, 176, 132}, CURVA{396, 262, 176, 90};
+    static constexpr Rettangolo SERIE{66, 430, 100, 16}, PROFILO{170, 430, 130, 16}, COPIA{304, 430, 80, 16}, MASCHERINA{388, 430, 82, 16}, TORNA{474, 430, 100, 16};
+    static constexpr int X_VALORE = 268, X_FINE = 380, X_TASTO = 318, X_PULSANTE = 452, Y_LISTA = 86, ALTEZZA_RIGA = 15, RIGHE_VISTE = 20;
+    static constexpr Rettangolo linguetta(int i) { return {66 + i * 127, 52, 125, 15}; }
 
     PaginaOpzioni(Opzioni& o, Opzioni serie);
-    // Un passo: la prova del comando, i tasti freccia; dice se qualche opzione è cambiata
+    // I comandi veri: senza, le schede dei tasti e del joystick lo dicono. La cartella è quella delle copie: comandi.toml, profili/, mascherine/
+    void collega(ServiziIngressi* s, Comandi* c, Comandi serie, std::string cartella);
+    // Un passo: la prova del comando, i clic, i tasti; dice se qualche opzione è cambiata
     bool passo(const ComandiBanco& c, double dt);
     bool da_chiudere() const { return chiudi_; }
     void apri() { chiudi_ = false, prova_x_ = prova_y_ = 0.0; }
     void puntatore(int x, int y) { px_ = x, py_ = y; }
 
+    Scheda scheda() const { return scheda_; }
+    void scegli_scheda(Scheda s);
     const std::vector<Voce>& voci() const { return voci_; }
     int scelta() const { return scelta_; }
     int sotto_il_puntatore() const;
@@ -54,14 +73,49 @@ public:
     double velocita_asse(double deflessione) const;
     const Opzioni& opzioni() const { return o_; }
 
+    bool collegata() const { return s_ && c_; }
+    std::vector<RigaComando> righe_comandi() const;
+    int riga_scelta() const { return riga_; }
+    int prima_riga() const { return prima_; }
+    Cattura cattura() const { return cattura_; }
+    bool in_cattura() const { return cattura_ != Cattura::niente; }
+    const std::string& messaggio() const { return messaggio_; }
+    const std::string& nome_profilo() const { return nome_profilo_; }
+    std::vector<StatoDispositivo> dispositivi() const;
+    std::string profilo_del_joystick() const;
+    std::string file_mascherina() const { return cartella_ + "/mascherine/mascherina_tastiera.pdf"; }
+    void rifai_mascherina();
+
 private:
+    void comandi_cambiati();
+    MappaJoystick* joystick_da_cambiare();
+    void inizia_cattura(Cattura q);
+    void fine_cattura();
+    void assegna_tasto(int scancode);
+    void assegna_pulsante(int numero);
+    void assegna_asse(int numero);
+    void gira_profilo(int verso);
+    void salva_copia();
+    void clic_comandi(int x, int y);
+
     Opzioni& o_;
     Opzioni serie_;
     std::vector<Voce> voci_;
     Brandeggio b_;
+    Scheda scheda_ = generale;
     int scelta_ = 0, px_ = -1, py_ = -1, dir_x_ = 0, dir_y_ = 0;
     double prova_x_ = 0.0, prova_y_ = 0.0, v_prova_ = 0.0;
     bool chiudi_ = false;
+    // i comandi
+    ServiziIngressi* s_ = nullptr;
+    Comandi* c_ = nullptr;
+    Comandi serie_comandi_;
+    std::string cartella_, messaggio_, nome_profilo_ = "DI SERIE";
+    int riga_ = 0, prima_ = 0, indice_profilo_ = -1;
+    Cattura cattura_ = Cattura::niente;
+    Azione azione_cattura_ = Azione::nessuna;
+    SlotAsse slot_cattura_ = rollio;
+    std::vector<StatoDispositivo> base_cattura_;
 };
 
 }  // namespace prizrak

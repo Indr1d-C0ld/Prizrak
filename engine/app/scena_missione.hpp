@@ -91,6 +91,11 @@ public:
     Opzioni& opzioni_gioco() { return opzioni_; }
     PaginaOpzioni* pagina_opzioni() { return pagina_opzioni_.get(); }
     void cambia_uscita() override;
+    // I comandi veri, da main: la pagina delle opzioni li cambia e li salva
+    void usa_comandi(ServiziIngressi* s, const Comandi& attuali, const Comandi& serie);
+    bool chiede_uscita() const override { return chiede_uscita_; }
+    bool in_cattura() const override { return fase_ == Fase::opzioni && pagina_opzioni_->in_cattura(); }
+    bool in_pausa() const { return in_pausa_; }
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
     const std::string& cartella_dati() const { return dati_; }
@@ -128,6 +133,14 @@ private:
     std::unique_ptr<PaginaOpzioni> pagina_opzioni_;
     Puntatore puntatore_opzioni_;
     int avviso_aiuti_ = 0;   // quanti fotogrammi resta scritto
+    Comandi comandi_;
+    // La pausa: il volo non fa passi, quindi il nastro e la missione non vedono niente
+    bool in_pausa_ = false, chiede_uscita_ = false, chiudi_volo_ = false;
+    int riga_pausa_ = 0, dir_pausa_ = 0;
+    Fase torna_da_opzioni_ = Fase::scelta;
+    void comandi_pausa(const ComandiBanco& c);
+    void disegna_pausa(Tela& t);
+    static constexpr int X_PAUSA = 220, Y_PAUSA = 170, L_PAUSA = 200, H_RIGA_PAUSA = 22;
     void cambia_aiuti();
     void carica_opzioni();
     void applica_opzioni();   // a chi le usa, e sul file

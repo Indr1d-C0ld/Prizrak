@@ -62,7 +62,6 @@ ComandiBanco comandi_breve(int i) {
     if (i == 20) c.mfd_attivo = true;
     if (i == 30) c.mfd_tasto = 1;         // NAV sull'MFD sinistro
     if (i == 40) c.ingrandisci = true;
-    if (i == 50) c.indietro = true;
     if (i == 70) c.vista = "alta";
     if (i == 80) c.vista = "frontale";
     if (i == 90) c.clic = {ClicSchermo::Tipo::sinistro, 449, 464};
@@ -448,7 +447,7 @@ TEST_CASE("replay: R riprende il volo da quell'istante, e il nuovo nastro contin
     CHECK(r.stato() == ScenaReplay::Stato::ripreso);
     CHECK(r.dal_vivo().fase() == ScenaMissione::Fase::volo);
     CHECK(r.area_sfera().w == r.dal_vivo().area_sfera().w);
-    CHECK_FALSE(r.ingrandita());
+    CHECK(r.ingrandita());   // Esc è suo: in volo apre la pausa
     // ora i comandi sono di chi gioca: una virata che il nastro non contiene, poi la fine
     for (int i = 0; i < 300; ++i) {
         ComandiBanco g;

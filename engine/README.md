@@ -187,6 +187,19 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Pausa, tasti, TCA e mascherina (nodo 46, 0.46.0)
+
+- **Pausa** (`ScenaMissione::in_pausa_`, `comandi_pausa`, `disegna_pausa`): niente passi, niente nastro. In volo `ingrandita()` è sempre vero, così Esc non chiude più il programma; si esce con `chiede_uscita()`. Le opzioni tornano da dove sono state aperte (`torna_da_opzioni_`).
+- **`app/comandi_dati.*`:** i dati dei comandi, il catalogo delle azioni e `ServiziIngressi` passano nella libreria senza SDL, perché la pagina li cambia; `piattaforma/comandi.cpp` tiene quel che vuole i nomi di SDL (`carica`, `predefiniti`, `scrivi`). In `main` l'implementazione vera, nelle prove una finta.
+- **Schede** (`PaginaOpzioni`): generale, torretta, tasti e pulsanti, joystick. **Cattura** (`Ingressi::cattura`): i tasti non fanno azioni e il primo arriva alla pagina; pulsanti e assi li guarda la pagina confrontandoli con lo stato iniziale, così chi era già premuto (il 17 del TCA) non conta.
+- **Copie:** `replay/comandi.toml` si scrive a ogni cambiamento e `main` lo preferisce a quello di serie; `replay/profili/*.toml` a mano. Stesso formato, `Comandi::scrivi`.
+- **Assi di volo:** zona morta e curva per dispositivo (`zona_cloche`, `curva_cloche`, `zona_pedaliera`, `curva_pedaliera`), `inverti_rollio`. La leva comanda solo quando si muove (`manetta_ultima_`).
+- **TCA** (`data/comandi/comandi.toml`, blocco `T.A320`): assi, versi e numeri letti dal dispositivo dell'utente, un comando alla volta e in ordine: gruppo sinistro della base 10–12 e 15–13, destro 6–4 e 7–9, indice 16 con la leva tutta indietro. Letti da `/dev/input/js0`, non da SDL, che però dà gli stessi conti (`prizrak --diagnostica-ingressi`). Impugnatura registrata una seconda volta, coi nomi dell'utente: grilletto 0, nero sopra il grilletto 1, nero in testa a sinistra 2, rosso in testa a destra 3. **Zona e curva sono stime; provato solo il profilo, non il volo con lo stick. Selettore della base e mano non noti.**
+- **`SAU fuori`:** azione nuova `autopilota_fuori`, sul nastro (`B_SAU_FUORI`).
+- **Mascherina** (`app/mascherina.*`): tre fogli A4 in PDF scritto a mano (font di base, WinAnsi) e SVG del primo. Si rifà da `comandi_cambiati`; `prizrak --mascherina <cartella>`.
+- **Non ancora:** gamepad e tastiere dedicate dalle opzioni; i cartellini e l'HUD citano i tasti di serie («COME B», «R PER RIPARTIRE»), anche se li cambi; una copia personale vecchia non prende da sola i tasti delle azioni nuove; la scheda joystick modifica solo il primo collegato. `--replay` non legge le opzioni.
+- **Impronta del pilota:** invariata, `21310ECDE2A25405`. **Prove automatiche con un dispositivo finto e immagini da banco: non provato a mano, in finestra, col TCA.**
+
 ### La pagina delle opzioni (nodo 45, 0.45.0)
 
 - **`app/opzioni.*`:** `Opzioni` (`leggi`, `scrivi` su `replay/opzioni.txt`: un file sbagliato non ferma niente) e `PaginaOpzioni` (le voci, i clic, la prova del comando). Il disegno è `ScenaMissione::disegna_opzioni`, `Fase::opzioni`. Di serie: i predefiniti e `data/comandi/comandi.toml`.
@@ -194,7 +207,7 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Prova del comando:** un `Brandeggio` con le regolazioni di adesso; la curva viene dalla stessa legge. `area_sfera` è il riquadro.
 - **Niente sul nastro:** `aiuti` e `opzioni` escono da `RegistroComandi::puliti`, e il nastro tiene il comando di brandeggio già fatto.
 - **Tolta la cornice al passaggio** della 0.44.0, per scelta dell'utente: troppo invasiva. Restano i cartellini e il lampo del clic. `--comandi` la disegna ancora, per le istantanee. `--istantanea-opzioni` fotografa la pagina.
-- **Non ancora:** i tasti si cambiano solo nel file; la pagina non si apre in volo (non c'è la pausa); difficoltà e regole verranno con la partita veloce. Con `--replay` non si leggono le opzioni.
+- **Limiti:** tasti e pausa: nodo 46. Difficoltà e regole verranno con la partita veloce.
 - **Impronta del pilota:** invariata, `21310ECDE2A25405`. **Provato con prove automatiche e un'immagine da banco, non a mano.**
 
 ### Tutto il cockpit col mouse (nodo 44, 0.44.0)
