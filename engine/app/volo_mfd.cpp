@@ -306,6 +306,18 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
     if (c.clic.tipo == ClicSchermo::Tipo::rilascia) {
         rilascia_piano();
+        manetta_presa_ = false;
+        return;
+    }
+    if (c.clic.tipo == ClicSchermo::Tipo::trascina && manetta_presa_) {
+        // le manette seguono la mano finché il tasto è giù
+        int sx = c.clic.x, sy = c.clic.y;
+        punto_in_sorgente(sx, sy);
+        const Rettangolo z = cockpit_.zona(vista_, "manette");
+        if (z.w > 0) {
+            c.volo.manetta_analogica = true;
+            c.volo.manetta = std::clamp((z.y + 183 - sy) / 70.0, 0.0, 1.0);
+        }
         return;
     }
     if (c.clic.tipo == ClicSchermo::Tipo::trascina) {
@@ -344,10 +356,12 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     int sx = x, sy = y;
     punto_in_sorgente(sx, sy);
     if (ingr_.livello != 3)
-        if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy); !cp.id.empty()) {
-            usa_comando_pannello(cp, c);
-            return;
-        }
+        if (const StrumentiVolo sv = strumenti(); true)
+            if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy, &sv); !cp.id.empty()) {
+                lettura_x_ = x, lettura_y_ = y;
+                usa_comando_pannello(cp, c);
+                return;
+            }
     if (vista_ == "carta") {
         const Rettangolo k = tasto_segui();
         if (x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) {
@@ -359,46 +373,6 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     // sulla carta del tragitto, o sulla carta a pieno schermo: il gesto sul piano di volo
     double mx, my, raggio;
     if (punto_in_pagina_piano(x, y, mx, my, raggio) || punto_in_carta(x, y, mx, my, raggio)) clic_piano(mx, my, raggio);
-}
-
-void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiBanco& c) {
-    // quello che fanno già i tasti e le pagine, dal pannello; il clic è sul nastro, quindi nel replay si rifà uguale
-    if (p.id == "inserito") {
-        armamento_ = !armamento_;
-        annota(armamento_ ? "ARMAMENTO INSERITO" : "ARMAMENTO DISINSERITO");
-    }
-    if (p.id == "baie") c.baie = true;
-    if (p.id == "mot1" || p.id == "mot2") sistemi_.interruttore_motore(p.id == "mot1" ? 0 : 1, aereo_);
-    if (p.id == "est1" || p.id == "est2") sistemi_.scarica_estintore(p.id == "est1" ? 0 : 1, aereo_);
-    if (p.id == "fermo_pc") c.volo.postbruciatore = true;
-    if (p.id == "manetta") {
-        c.volo.manetta_analogica = true;
-        c.volo.manetta = p.valore;
-    }
-    if (p.id == "las") c.laser = true;
-    if (p.id == "ap") aereo_.sau(ModoSau::spento);
-    if (p.id == "rossa") cambia_luce_cabina();
-    if (p.id == "navig") luci_nav_ = (luci_nav_ + 1) % 3;
-    if (p.id == "formaz") luci_formazione_ = !luci_formazione_;
-    if (p.id == "uv") uv_ = (uv_ + 1) % 4;
-    if (p.id == "sportello") c.sportello = true;
-}
-
-std::string VoloProva::aiuto_comando(const std::string& id) {
-    if (id == "inserito") return "ARMAMENTO: DISINSERITO, LO SGANCIO È NEGATO. A MISSIONE IN CORSO PARTE INSERITO";
-    if (id == "baie") return "BAIE: APRE O CHIUDE, COME B. APERTE, LA FIRMA SALE";
-    if (id == "mot1" || id == "mot2") return "MOTORE " + id.substr(3) + ": ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT";
-    if (id == "est1" || id == "est2") return "FUOCO " + id.substr(3) + ": PREMUTA, SCARICA L'ESTINTORE DI QUEL MOTORE. UNA SCARICA SOLA: PRIMA SPEGNETELO";
-    if (id == "fermo_pc") return "FERMO DEL POSTBRUCIATORE: LO ACCENDE O LO SPEGNE, COME TAB";
-    if (id == "manetta") return "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE";
-    if (id == "las") return "LAS: ACCENDE O SPEGNE IL LASER, COME L";
-    if (id == "ap") return "AP: PREMUTA, SCOLLEGA IL SAU IN QUALUNQUE MODO SIA";
-    if (id == "sportello") return "SPORTELLO DEL CANNONE: CHIUSO, AUTO, APERTO, COME U. APERTO LA FIRMA SALE DI FRONTE E DA SOPRA. IN AUTO SI APRIRÀ AL TIRO, CHE ANCORA NON C'È";
-    if (id == "navig") return "LUCI DI NAVIGAZIONE: SPENTE, DEBOLI, FORTI. DI NOTTE TI VEDONO DA DECINE DI KM";
-    if (id == "formaz") return "LUCI DI FORMAZIONE: PER CHI VOLA CON TE. DA TERRA SI VEDONO POCO, MA SI VEDONO";
-    if (id == "uv") return "ULTRAVIOLETTO: FA BRILLARE LE SCALE DEGLI STRUMENTI. SPENTO, DI NOTTE NON LI LEGGI; ALTO, FUORI VEDI UN PO' MENO";
-    if (id == "rossa") return "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J";
-    return {};
 }
 
 void VoloProva::punto_in_sorgente(int& x, int& y) const {
@@ -548,15 +522,18 @@ std::string VoloProva::aiuto_al_puntatore() const {
     if (ingr_.livello == 3) return "";
     int x = puntatore_.x, y = puntatore_.y;
     punto_in_sorgente(x, y);
-    const Rettangolo pa = cockpit_.zona(vista_, "palpebra"), q = Cockpit::QUADRANTE_PUNTO;
-    if (pa.w > 0 && x >= q.x && x < q.x + q.w && y >= pa.y + q.y && y < pa.y + q.y + q.h)
-        return "PROSSIMO PUNTO E SCARTO SUL PIANO: + IN RITARDO, - IN ANTICIPO";
-    return aiuto_comando(cockpit_.comando_sotto(vista_, x, y).id);
+    const StrumentiVolo sv = strumenti();
+    const auto cp = cockpit_.comando_sotto(vista_, x, y, &sv);
+    if (cp.id.empty()) return aiuto_pannello(cockpit_.pannello_sotto(vista_, x, y));
+    return cp.tipo == Cockpit::TipoElemento::strumento ? testo_strumento(cp.id) : aiuto_comando(cp.id);
 }
 
 void VoloProva::disegna_aiuto(Tela& t) {
-    const std::string testo = aiuto_al_puntatore();
+    // la lettura chiesta col clic resta qualche secondo, e segue lo strumento; se no l'aiuto a puntatore fermo
+    const bool fissa = lettura_fissa() && (ingr_.livello != 3);
+    const std::string testo = fissa ? lettura(lettura_id_) : aiuto_al_puntatore();
     if (testo.empty()) return;
+    const int px = fissa ? lettura_x_ : puntatore_.x, py = fissa ? lettura_y_ : puntatore_.y;
     // a capo per parole, sul cartellino; sopra il puntatore, dentro lo schermo
     constexpr int LARGHEZZA = 200;
     std::vector<std::string> righe;
@@ -578,8 +555,8 @@ void VoloProva::disegna_aiuto(Tela& t) {
     for (const auto& r : righe) w = std::max(w, b7_.misura(r));
     w += 10;
     const int h = static_cast<int>(righe.size()) * 10 + 7;
-    const int x = std::clamp(puntatore_.x - w / 2, 2, LARGHEZZA_TELA - w - 2);
-    const int y = puntatore_.y - h - 8 >= 2 ? puntatore_.y - h - 8 : puntatore_.y + 14;
+    const int x = std::clamp(px - w / 2, 2, LARGHEZZA_TELA - w - 2);
+    const int y = py - h - 8 >= 2 ? py - h - 8 : py + 14;
     t.rettangolo_pieno(x, y, w, h, blocco::NERI);
     t.cornice(x, y, w, h, blocco::AMBRA + 6);
     for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, x + 5, y + 4 + static_cast<int>(i) * 10, righe[i], blocco::NERI + 7);

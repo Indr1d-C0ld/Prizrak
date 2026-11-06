@@ -179,6 +179,7 @@ public:
     void aggiungi_resistenza(double cd) { cd_extra_ += cd; }   // i fori e quanto sporge
     double resistenza_extra() const { return cd_extra_; }
     void perdi_carburante(double kg) { carburante_ = std::max(0.0, carburante_ - kg); }
+    void riprendi_carburante(double kg) { carburante_ += kg; }   // la pompa di un serbatoio riaccesa
     ModoSau modo_sau() const { return sau_; }
     const LeggiVolo& leggi() const { return l_; }
     bool limite_alfa() const { return limite_alfa_; }

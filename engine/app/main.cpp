@@ -69,6 +69,7 @@ struct SceltaVista {
     std::string vista, zona;
     int pagine[2] = {-1, -1}, livello = 2;
     int puntatore[2] = {-1, -1};
+    bool comandi = false;   // la cornice di ogni comando dei pannelli
     int carta[3] = {0, 320, 220};   // la carta F3: quante tacche di rotella, su quale punto dello schermo
     bool sau = false;     // la missione col SAU in ROTTA invece del pilota di prova
     std::string guasti;   // fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia, separati da virgole
@@ -85,6 +86,7 @@ void scegli(VoloProva& v, const SceltaVista& s) {
     for (int m = 0; m < 2; ++m)
         if (s.pagine[m] >= 0) v.scegli_pagina(m, s.pagine[m]);
     if (s.puntatore[0] >= 0) v.puntatore({s.puntatore[0], s.puntatore[1], 10.0});
+    if (s.comandi) v.mostra_comandi(true);
     using K = SistemiAereo::Sistema;
     for (std::size_t p = 0; p < s.guasti.size();) {
         const std::size_t q = std::min(s.guasti.find(',', p), s.guasti.size());
@@ -297,6 +299,7 @@ int main(int argc, char** argv) {
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
             else if (a == "--guasti" && i + 1 < argc) vista.guasti = argv[++i];
             else if (a == "--sau") vista.sau = true;
+            else if (a == "--comandi") vista.comandi = true;
             else if (a == "--puntatore" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.puntatore[0], &vista.puntatore[1]);
             else if (a == "--carta" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d,%d", &vista.carta[0], &vista.carta[1], &vista.carta[2]);
             else if (a == "--zona" && i + 1 < argc) {

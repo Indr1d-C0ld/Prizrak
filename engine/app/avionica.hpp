@@ -50,8 +50,10 @@ public:
     Stato stato(Apparato a) const { return stato_[a]; }
     bool generatore(int i) const { return vivo_[static_cast<std::size_t>(i)]; }
     bool bus() const { return vivo_[0] || vivo_[1]; }              // la corrente dei generatori
-    bool su_batteria() const { return !bus() && batteria_s_ > 0.0; }
-    bool comandi_vivi() const { return bus() || batteria_s_ > 0.0; }   // l'aereo è a comandi elettrici: senza niente, le superfici stanno ferme
+    bool su_batteria() const { return !bus() && batteria_inserita_ && batteria_s_ > 0.0; }
+    bool comandi_vivi() const { return bus() || su_batteria(); }   // l'aereo è a comandi elettrici: senza niente, le superfici stanno ferme
+    bool batteria_inserita() const { return batteria_inserita_; }
+    void interruttore_batteria();
     double batteria_s() const { return batteria_s_; }
     bool funziona(Apparato a) const { return bus() && inserito_[a] && stato_[a] != Stato::spento && acceso_[a]; }
     // gli interruttori (dossier 02 §6.6): ogni apparato si spegne a mano. L'inerziale riacceso ha perso l'allineamento
@@ -106,7 +108,7 @@ private:
     double batteria_s_ = 1200.0, senza_s_ = 0.0, ex_ = 0.0, ey_ = 0.0;
     double v_ = 0.0, h_ = 0.0, vz_ = 0.0, becc_ = 0.0, roll_ = 0.0, g_ = 1.0, gira_ = 0.0, prua_ = 0.0, gira_bussola_ = 0.0;
     bool allineamento_perso_ = false;
-    bool toccata_ = false;
+    bool toccata_ = false, batteria_inserita_ = true;
     std::vector<std::string> messaggi_;
 };
 

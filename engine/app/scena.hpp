@@ -62,6 +62,7 @@ struct ComandiBanco {
     bool canale = false;          // il canale della torretta in ciclo: TV, BL, IR
     bool sportello = false;       // lo sportello del cannone in ciclo: chiuso, auto, aperto
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
+    bool aiuti = false;           // l'opzione dei cartellini di aiuto, accesi o spenti. Neanche lei va sul nastro
     int carta_dx = 0, carta_dy = 0;   // la carta della pagina PIAN trascinata, in pixel dello schermo
     // dal nastro del replay (nodo 8): il comando di brandeggio già quantizzato, che sostituisce `brandeggio`, così un
     // volo si rivede uguale con qualunque dispositivo e regolazione (concept 02 §4.5)

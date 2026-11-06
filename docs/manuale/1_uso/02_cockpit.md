@@ -113,7 +113,7 @@ Sotto la fila principale:
   idraulica.
 - **Carburante**: cinque serbatoi (9300 kg in tutto) e la **sequenza automatica**, che li consuma nell'ordine giusto
   per tenere il baricentro. Se la sequenza si guasta, la spia del baricentro si spegne e l'aereo diventa difficile:
-  ripristinatela a mano dalla console sinistra.
+  ripristinatela a mano dalla console sinistra. *Previsto: oggi la sequenza non si guasta e il comando non è collegato (§2.9).*
 - **Strumenti di riserva**: orizzonte, velocità, quota, orologio di bordo, bussola.
 
 In basso, la **cloche** con sette tasti: grilletto (cannone e sgancio), aggancio a due scatti, cappello del cursore,
@@ -218,17 +218,49 @@ che cambiano a ogni fotogramma.
 
 **Niente sguardo libero, per scelta.** Si guarda fuori con viste fisse, come nei simulatori dell'epoca: `[` a sinistra e `]` a destra, sopra la strumentazione. Le viste di sola strumentazione (`F7`, `F8`, `F9`) restano com'erano. Il disegno, stando alla geometria del modello, non mostra le ali: da dove siede il pilota il bordo d'attacco sta fra 140° e 150° dal muso, dietro le spalle.
 
-**I comandi che rispondono al clic**, col loro aiuto a puntatore fermo. Gli altri comandi dei pannelli sono ancora disegni.
+**Ogni parte del cockpit risponde al mouse** (*nodo 44, versione 0.44.0*). Passando col puntatore, una cornice dice che cosa si può toccare. Le leve si invertono col clic. Un selettore gira dalla parte del clic: a destra del centro avanti, a sinistra indietro. Uno strumento col clic dice per qualche secondo il valore esatto, così come lo segna lui: se è guasto, il valore è sbagliato. Le manette si trascinano. Dalle spie PERICOLO e ATTENZIONE, dalla striscia EKRAN e da quella del carburante si va alla pagina STAT; dal quadrante del punto alla pagina PIAN.
+
+**I cartellini di aiuto.** Col puntatore fermo mezzo secondo compare un cartellino, su tutto: un comando dice a che cosa serve e, se non è ancora collegato, perché; un quadrante dice che cos'è, come si legge e che cosa segna adesso; lo sfondo di un pannello dice che pannello è. Ognuno riporta il capitolo del manuale. Non compaiono sul mondo, sull'HUD, sulla carta e dentro gli schermi degli MFD, dove starebbero davanti a quel che guardi. **Si spengono dalle opzioni**: per ora sono una riga in fondo alla scheda degli ordini, o il tasto `I` in qualunque momento. La scelta resta per la partita dopo, in `replay/opzioni.txt`. Coi cartellini spenti restano la cornice e il valore col clic. Una pagina delle opzioni vera non c'è ancora.
+
+**I comandi che fanno davvero qualcosa.**
 
 | Dove | Comando | Che cosa fa |
 |---|---|---|
 | `F7`, ARMAMENTO | **INSER. ARM.** | Inserisce e disinserisce l'armamento. Disinserito, lo sgancio è negato e l'HUD scrive ARMAMENTO DISINSERITO. La missione parte inserita |
 | `F7`, ARMAMENTO | **BAIE** | Apre o chiude le baie, come `B` |
-| `F7`, MOTORI | **FUOCO 1**, **FUOCO 2** | La spia è anche il pulsante: una scarica dell'estintore di quel motore, come EST1 ed EST2 sulla pagina STAT |
-| `F8`, AVVIAMENTO | **MOT 1**, **MOT 2** | Acceso lo spegne, spento prova a riaccenderlo, come MOT1 e MOT2 sulla pagina STAT |
-| `F8`, MANETTE | la guida delle **manette** | Porta le manette a quella posizione |
-| `F8`, MANETTE | **FERMO PC** | Accende o spegne il postbruciatore, come `Tab` |
-| `F1` e `F7`, sotto la firma | **LAS** | Accende o spegne il laser, come `L` |
-| `F1` e `F7`, sotto la firma | **AP** | Scollega il SAU, in qualunque modo sia |
+| `F7`, ARMAMENTO | **SPORT.** | Lo sportello del cannone, come `U` |
+| `F7`, MOTORI | **FUOCO 1**, **FUOCO 2** | La spia è anche il pulsante: una scarica dell'estintore di quel motore |
+| `F7`, RISERVA | **orologio** | Il cronometro: parte, si ferma, si azzera |
+| `F7`, cloche | **tasti**, anche dalla legenda | Grilletto come `Spazio`; aggancio; il cappello del cursore scorre la lista dei bersagli; autopilota fuori; ritorno all'orizzonte; laser |
+| `F8`, AVVIAMENTO | **MOT 1**, **MOT 2** | Acceso lo spegne, spento prova a riaccenderlo |
+| `F8`, AVVIAMENTO | **POMPA ACC.**, **AVVIO** | AVVIO prova a riaccendere il motore fermo, se la pompa è accesa. La spia ACCENS. dice quando sta provando |
+| `F8`, POMPE | **P1**–**P4** | La pompa di T0–T3. Spenta, quel che c'è dentro non arriva ai motori; riaccesa, torna. Chi perde resta chiuso |
+| `F8`, MANETTE | la guida, **FERMO PC** | Le manette vanno lì, anche trascinando; il fermo accende o spegne il postbruciatore |
+| `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 3 e 4 una salva di bengala o chaff; 5 accende la spia di trasmissione; 6 cambia il campo della torretta |
+| `F8`, CONTROMISURE | **SALVA**, **LANCIO** | Quante cartucce per salva: i contatori calano. *I missili non le sentono ancora* |
+| `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
+| `F9`, NAVIGAZIONE | **PR-**, **PR+**, **FIX**, **CORR** | Sceglie il punto prima o dopo, corregge l'inerziale, apre la pagina NAV. Le due righe dicono il prossimo punto vero e con che cosa il calcolatore sa dove sei |
+| `F9`, RADAR | **MODO**, **SETTORE**, **TERRENO** | Il radar meteo: spento, attesa, meteo, RID, KONTUR, ZEMLIA, SNOS; settore largo o stretto; il Relyef, sotto il coperchio rosso. La spia EMISSIONE è vera |
+| `F9`, GUERRA EL. | **TEST** | Dice se l'SPO-15 risponde |
+| `F9`, SENSORI | **TORRETTA**, **TERMICO** | Torretta fuori o dentro; canale fra TV e termico (il BL si sceglie sulla pagina TV). Le spie dicono lo stato vero, e quanto calore ha il laser |
+| `F9`, ELETTRICO | **GEN 1**, **GEN 2**, **BATT.** | Senza generatori si va a batteria, a 24 V. **Senza generatori e senza batteria i comandi sono morti: l'aereo è a comandi elettrici.** |
+| `F9`, OSSIGENO | **TEMPERATURA** | L'aria calda sul vetro: più calda, si appanna meno e si asciuga prima. Stima |
+| `F9`, REGISTRATORE | **SEGNA** | Un segno nel registro del volo. Il display è il tempo vero del nastro |
+| `F1` e `F7`, sotto la firma | **RAD**, **LAS**, **AP** | Il radar meteo, il laser, il SAU scollegato |
+
+**I comandi che si muovono ma non hanno ancora niente dietro.** Restano dove li metti, l'aiuto lo dice e l'HUD scrive NON COLLEGATO. Non è un guasto:
+
+| Comandi | Che cosa manca |
+|---|---|
+| STAZ., GETTO | Il carico e lo sgancio (capitolo 9): la sequenza delle armi è automatica |
+| CARRELLO, PARAC. | Decollo e atterraggio. Il carrello si muove in 8 secondi con le sue spie, ma il volo non lo sente e non si rompe |
+| FRENO AER. | Non c'è nel modello di volo |
+| SEQ. e sequenza dei serbatoi | La sequenza è sempre automatica |
+| PROGR., DISTURBO, LOCALIZZ., volume SPO-15 | Contromisure e guerra elettronica |
+| Radio: CANALE, VOLUME, SOCCORSO, SILENZIO | Nessuno risponde, e non c'è il sonoro. Il display del canale cambia |
+| IFF, compreso il codice | Nessuno interroga |
+| POT.RID, modo NAV/ATT/RIT, IRST, MISTO, PRESSUR., REG., compensatore | La fisiologia, l'IRST e il resto non ci sono ancora; il nastro va sempre |
+
+Fuori da tutto questo restano l'HUD e il mondo, che sono viste e non comandi: l'HUD si spegne dalla pagina AVI.
 
 Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il replay li rifà uguali.

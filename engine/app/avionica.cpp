@@ -56,6 +56,7 @@ void Avionica::azzera() {
     allineamento_perso_ = false;
     vivo_ = {true, true};
     batteria_s_ = d_.batteria_s;
+    batteria_inserita_ = true;
     senza_s_ = ex_ = ey_ = gira_ = gira_bussola_ = 0.0;
     contatore_ = passi_ = 0;
     toccata_ = false;
@@ -84,6 +85,12 @@ void Avionica::colpisci(Apparato a) {
     if (s == Stato::spento) return;
     s = a == gen1 || a == gen2 || s == Stato::a_tratti ? Stato::spento : Stato::a_tratti;
     messaggi_.push_back(std::string("SCHEGGE: ") + NOMI[a] + (s == Stato::spento ? " FUORI USO" : " A TRATTI"));
+}
+
+void Avionica::interruttore_batteria() {
+    toccata_ = true;
+    batteria_inserita_ = !batteria_inserita_;
+    messaggi_.push_back(batteria_inserita_ ? "BATTERIA INSERITA" : "BATTERIA DISINSERITA");
 }
 
 void Avionica::interruttore(Apparato a) {
@@ -132,7 +139,7 @@ void Avionica::passo(const Aereo& aereo, double dt) {
     if (!prima && bus()) messaggi_.push_back("GENERATORI: CORRENTE TORNATA");
     if (!bus()) {
         const bool cera = batteria_s_ > 0.0;
-        batteria_s_ = std::max(batteria_s_ - dt, 0.0);
+        if (batteria_inserita_) batteria_s_ = std::max(batteria_s_ - dt, 0.0);   // staccata non si scarica, e non dà niente
         if (cera && batteria_s_ <= 0.0) messaggi_.push_back("BATTERIA ESAURITA: COMANDI PERSI");
         senza_s_ += dt;
         // senza corrente la piattaforma non si tiene allineata: da lì in poi deriva

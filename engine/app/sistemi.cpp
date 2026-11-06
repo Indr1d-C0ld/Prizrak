@@ -83,6 +83,7 @@ void SistemiAereo::azzera(const Aereo& a) {
         perdita_[i] = 0.0;
         isolato_[i] = false;
     }
+    for (bool& p : pompa_spenta_) p = false;
     sigma_ = sigma_residua_ = 1.0;
     torretta_guasta_ = baia_bloccata_ = false;
     colpi_ = 0;
@@ -270,6 +271,20 @@ void SistemiAereo::scarica_estintore(int i, const Aereo& a) {
     } else {
         messaggi_.push_back("ESTINTORE SCARICO, IL " + nome + " BRUCIA ANCORA");
     }
+}
+
+void SistemiAereo::pompa(int i, Aereo& a) {
+    if (i < 0 || i >= 4) return;
+    toccati_ = true;
+    pompa_spenta_[i] = !pompa_spenta_[i];
+    if (pompa_spenta_[i] && !isolato_[i]) {
+        isolato_[i] = true;
+        a.perdi_carburante(serbatoi_[i]);
+    } else if (!pompa_spenta_[i] && isolato_[i] && perdita_[i] <= 0.0) {   // chi perde resta chiuso: la pompa non lo riapre
+        isolato_[i] = false;
+        a.riprendi_carburante(serbatoi_[i]);
+    }
+    messaggi_.push_back("POMPA " + std::string(NOME_SERBATOIO[i]) + (pompa_spenta_[i] ? " SPENTA" : " ACCESA"));
 }
 
 void SistemiAereo::isola_serbatoi(Aereo& a) {

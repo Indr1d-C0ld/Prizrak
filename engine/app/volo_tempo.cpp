@@ -135,7 +135,11 @@ void VoloProva::passo_tempo(double dt) {
         pelle_c_ += (recupero - pelle_c_) * (1.0 - std::exp(-passo / 90.0));
         const double umida = meteo_ora_.pioggia_mm_h > 0.0 || !meteo_ora_.strati.empty() ? 0.95 : 0.6;
         const double rugiada = t - 15.0 * (1.0 - umida);
-        appannato_ = std::clamp(appannato_ + (pelle_c_ < rugiada ? passo / 20.0 : -passo / 15.0), 0.0, 1.0);
+        // l'aria calda sul vetro, dalla manopola TEMPERATURA (F9): più calda, si appanna meno e si asciuga prima. STIMA
+        static constexpr double SI_BAGNA[4] = {1.3, 1.0, 0.6, 0.2}, SI_ASCIUGA[4] = {0.7, 1.0, 1.5, 2.5};
+        const auto manopola = posizioni_.find("temp");
+        const int aria = manopola == posizioni_.end() ? 1 : std::clamp(manopola->second, 0, 3);
+        appannato_ = std::clamp(appannato_ + (pelle_c_ < rugiada ? passo / 20.0 * SI_BAGNA[aria] : -passo / 15.0 * SI_ASCIUGA[aria]), 0.0, 1.0);
     }
     if (in_scia_ && passi_ % 15 == 0) effetti_.scia(s.x, s.y, s.z);
     // La grandine: nei nuclei più forti, sotto il livello dei due terzi. Rovina il rivestimento. Ritmo: STIMA [B], una botta ogni mezzo minuto

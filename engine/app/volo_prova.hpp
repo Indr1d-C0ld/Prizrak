@@ -459,6 +459,17 @@ public:
     void puntatore(const Puntatore& p) override { puntatore_ = p; }
     std::string aiuto(int mfd, int tasto) const;   // vuoto se quel tasto, in questa pagina, non c'è
     static std::string aiuto_comando(const std::string& id);   // di un comando dei pannelli (Cockpit::comando_sotto)
+    std::string lettura(const std::string& id) const;   // di uno strumento: che cosa segna adesso, in cifre
+    static std::string funzione_strumento(const std::string& id);   // di uno strumento: che cos'è e a che cosa serve
+    std::string testo_strumento(const std::string& id) const;       // l'una e l'altra: quel che dice il cartellino
+    static std::string aiuto_pannello(const std::string& zona);     // di un pannello, fuori dai suoi comandi
+    int posizione_comando(std::string_view id) const { return strumenti().posizione(id); }
+    int cartucce_chaff() const { return ppr_; }
+    int cartucce_bengala() const { return ppi_; }
+    bool carrello_giu() const { return carrello_giu_; }
+    bool carrello_in_moto() const { return passi_ < carrello_fine_; }
+    bool lettura_fissa() const { return !lettura_id_.empty() && passi_ < lettura_fino_; }
+    void mostra_comandi(bool si) { mostra_comandi_ = si; }   // per le istantanee: la cornice di ogni comando
     std::string aiuto_al_puntatore() const;        // l'aiuto da mostrare ora, o vuoto
     double scala_carta_km() const { return carta_km_; }
     bool armamento_inserito() const { return armamento_; }
@@ -564,6 +575,21 @@ private:
     bool punto_in_pagina_piano(int x, int y, double& mx, double& my, double& raggio) const;
     bool punto_in_carta(int x, int y, double& mx, double& my, double& raggio) const;
     void disegna_aiuto(Tela& t);
+    // tutto il cockpit col mouse (nodo 44, volo_comandi.cpp)
+    void azzera_comandi();
+    void riempi_comandi(StrumentiVolo& s) const;
+    void disegna_evidenza(Tela& t, const StrumentiVolo& s) const;
+    void lancio_contromisure(bool chaff, bool bengala);
+    void non_collegato(const std::string& cosa);
+    int rm_posizione() const;
+    void rm_imposta(int posizione);
+    std::map<std::string, int, std::less<>> posizioni_;
+    int ppr_ = 24, ppi_ = 18, iff_codice_ = 017, crono_modo_ = 0;
+    bool carrello_giu_ = false, manetta_presa_ = false, baie_chi_ = false, mostra_comandi_ = false;
+    std::uint64_t carrello_fine_ = 0, premuto_fino_ = 0, lettura_fino_ = 0, trasmette_fino_ = 0, crono_da_ = 0, crono_a_ = 0;
+    Rettangolo premuto_r_{};
+    std::string lettura_id_;
+    int lettura_x_ = 0, lettura_y_ = 0;
     bool mfd_pieno(int mfd) const;                  // quell'MFD è a pieno schermo
     void disegna_mfd_pieno(Tela& t, const Posa& a, double az, double el, const StrumentiVolo& s);
     std::array<EtichettaMfd, 10> tasti_mfd(int mfd) const;

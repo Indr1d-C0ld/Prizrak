@@ -78,6 +78,17 @@ struct StrumentiVolo {
     std::array<EtichettaMfd, 10> tasti_mfd[2];   // sinistro e destro; 0–4 sopra, 5–9 sotto
     bool tasti_mfd_validi = false;        // false: le etichette fisse della tavola 3
     int mfd_attivo = -1;                  // quello con la cornice accesa: 0 sinistro, 1 destro, −1 nessuno
+
+    // --- tutto il cockpit col mouse (nodo 44) ---
+    // Dove stanno le leve e i selettori che non hanno dietro uno stato del simulatore; senza: la posizione iniziale di Cockpit::elementi()
+    const std::map<std::string, int, std::less<>>* posizioni = nullptr;
+    int posizione(std::string_view id) const;
+    // Quel che leggono e dove stanno i comandi che hanno dietro un sistema
+    std::string nav_riga[2] = {"PR 3  12,4 KM  02:47", "NAV INERZIALE"}, radio_riga = "CAN 05  122,500", iff_riga = "COD 17", nastro = "NASTRO 00:00", volt = "27 V";
+    std::string sensore_raffr = "PRONTO", radar_nome = "GOT";
+    bool generatore[2] = {true, true}, batteria = true, relyef = true;
+    bool termico = false, sensore_caldo = false, accensione = false, radar_emette = false, trasmette = false, pompa_spenta[4] = {false, false, false, false};
+    int radar_modo = 1, radar_stretto = 0;   // 0 spento, poi i modi del radar meteo
 };
 
 class Cockpit {
@@ -136,13 +147,26 @@ public:
     void disegna_vetro(Tela& t, std::string_view vista, const Colormap* luce = nullptr) const;
 
     // --- comandi dei pannelli che rispondono al mouse (nodo 13) ---
-    // Il comando sotto il punto: «inserito», «baie», «mot1», «mot2», «est1», «est2», «fermo_pc», «manetta» (valore: la posizione, 0–1), «las», «ap».
-    // Id vuoto se non ce n'è
+    // Dal nodo 44 ogni parte del cockpit è qui: chi si legge e chi si muove. Il tipo: strumento, pulsante, leva (due posizioni), rotante (più posizioni)
+    enum class TipoElemento : std::uint8_t { strumento, pulsante, leva, rotante };
+    struct ElementoPannello {
+        std::string_view zona, id;
+        int x, y, w, h;   // relativi alla zona
+        TipoElemento tipo = TipoElemento::strumento;
+        int posizioni = 0, iniziale = 0;
+    };
+    static const std::vector<ElementoPannello>& elementi();
+    // Il comando sotto il punto; id vuoto se non ce n'è. La «manetta» ha nel valore la posizione, 0–1; un rotante ha −1 o +1: da quale parte del centro è il clic.
+    // Per i tasti sulle impugnature, che si muovono con loro, serve sapere dove sono le manette
     struct ComandoPannello {
         std::string id;
         double valore = 0.0;
+        TipoElemento tipo = TipoElemento::strumento;
+        Rettangolo r{};
     };
-    ComandoPannello comando_sotto(std::string_view vista, int x, int y) const;
+    ComandoPannello comando_sotto(std::string_view vista, int x, int y, const StrumentiVolo* s = nullptr) const;
+    // Il pannello sotto il punto, per l'aiuto: vuoto sul mondo, sull'HUD, sulla carta e sugli schermi, dove un cartellino starebbe davanti a quel che si guarda
+    std::string pannello_sotto(std::string_view vista, int x, int y) const;
 
     // Il fuori di ripiego nella zona «mondo»: cielo, colline e campi della tavola 3 con prua, assetto e quota radar,
     // il fianco in virata della tavola F8/F9 nelle console; di notte terreno al livello di luce 3 e stelle. Per le

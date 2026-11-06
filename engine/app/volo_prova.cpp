@@ -1501,6 +1501,7 @@ void VoloProva::riparti() {
     posa_prec_ = posa_;
     torretta_fuori_ = false;
     torretta_moto_ = 0.0;
+    azzera_comandi();
     scia_.clear();
     // armi: due KAB-500L nelle baie (missione «Porta aperta»), laser freddo
     kab_rimaste_ = kab_ ? 2 : 0;
@@ -2700,8 +2701,8 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
                          spia(sigma < 0.1 ? VERDE : sigma < 2.0 ? GIALLO : ROSSO, 2));
     b7_.disegna(t, r.x + 74, r.y + 28, baie_moto_ > 0.0 ? "BAIE IN MOTO" : baie_aperte_ ? "BAIE APERTE" : "BAIE CHIUSE",
                 baie_aperte_ || baie_moto_ > 0.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
-    b7_.disegna(t, r.x + 74, r.y + 38, torretta_fuori_ || torretta_moto_ > 0.0 ? "TORRETTA FUORI" : "CARRELLO SU",
-                torretta_fuori_ || torretta_moto_ > 0.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
+    b7_.disegna(t, r.x + 74, r.y + 38, torretta_fuori_ || torretta_moto_ > 0.0 ? "TORRETTA FUORI" : carrello_giu_ ? "CARRELLO GIÙ" : "CARRELLO SU",
+                torretta_fuori_ || torretta_moto_ > 0.0 || carrello_giu_ ? spia(GIALLO, 2) : blocco::NERI + 6);
     const bool spie[3] = {radar_meteo_emette(), laser_, aereo_.modo_sau() != ModoSau::spento};
     static constexpr const char* NOMI[3] = {"RAD", "LAS", "AP"};
     for (int i = 0; i < 3; ++i) {
@@ -3030,10 +3031,9 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.arma_scelta = kab_rimaste_ >= 2 ? 0 : 1;
     s.arma_nome = kab_ ? "KAB-500L" : "";
     s.armamento_inserito = armamento_;
-    s.baie_modo = baie_aperte_ && chiudi_baie_tra_ < 0.0 ? 1 : 0;
+    s.baie_modo = baie_aperte_ && chiudi_baie_tra_ < 0.0 ? 1 : baie_chi_ && !baie_aperte_ ? 2 : 0;
     s.ekran = ekran_;
-    s.ppr = 24;   // contromisure: non ancora nel gioco
-    s.ppi = 18;
+    riempi_comandi(s);
     // ora di bordo
     const double minuti = (ora_partenza_ + static_cast<double>(passi_) / 60.0) / 60.0;
     s.ore = std::fmod(std::floor(minuti / 60.0), 24.0);
@@ -3315,6 +3315,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
             if (notte_) carta_al_buio(t, {z.r.x, z.r.y, LARGHEZZA_TELA - z.r.x, z.r.h});
         }
     }
+    disegna_evidenza(t, s);
     if (ingr_.livello == 2) disegna_ingrandimento(t);
     disegna_aiuto(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;

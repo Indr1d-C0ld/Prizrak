@@ -85,6 +85,7 @@ public:
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
     static Rettangolo riga_legenda(int i) { return {FOGLIO_LEGENDA.x + 6 + (i / 8) * 146, FOGLIO_LEGENDA.y + 15 + (i % 8) * 13, 142, 12}; }
     // A volo finito salva il nastro in questa cartella (replay/<missione>_<data>.prz); vuota: non salva
+    bool aiuti() const { return aiuti_; }
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
     const std::string& cartella_dati() const { return dati_; }
@@ -117,6 +118,12 @@ private:
     std::vector<VoloProva::Punto> piano_;   // la rotta del prossimo decollo: quella della missione, cambiata nel briefing
     std::uint64_t impronta_dati_ = 0;
     std::string cartella_replay_, ultimo_replay_;
+    // Le opzioni: per ora i cartellini di aiuto. Stanno nella scheda degli ordini, e fra una partita e l'altra in opzioni.txt accanto al teatro
+    bool aiuti_ = true;
+    int avviso_aiuti_ = 0;   // quanti fotogrammi resta scritto
+    void cambia_aiuti();
+    void carica_opzioni();
+    static constexpr Rettangolo RIGA_AIUTI{170, 452, 300, 12};
     std::vector<double> limiti_carta_;
     VistaCarta vista_briefing_;
     std::unique_ptr<ScenaReplay> replay_;

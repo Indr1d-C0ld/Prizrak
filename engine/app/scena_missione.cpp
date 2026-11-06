@@ -200,6 +200,7 @@ void ScenaMissione::apri_scelta() {
         return;
     }
     carica_stato();
+    carica_opzioni();
     aggiorna_ordini();
     fase_ = Fase::scelta;
 }
@@ -266,6 +267,26 @@ void ScenaMissione::salva_stato() const {
     }
 }
 
+void ScenaMissione::carica_opzioni() {
+    if (cartella_replay_.empty()) return;
+    std::ifstream f(cartella_replay_ + "/opzioni.txt");
+    for (std::string r; std::getline(f, r);)
+        if (r == "aiuti=0") aiuti_ = false;
+}
+
+void ScenaMissione::cambia_aiuti() {
+    aiuti_ = !aiuti_;
+    avviso_aiuti_ = 120;
+    if (cartella_replay_.empty()) return;
+    try {
+        std::filesystem::create_directories(cartella_replay_);
+        std::ofstream f(cartella_replay_ + "/opzioni.txt");
+        f << "aiuti=" << (aiuti_ ? 1 : 0) << '\n';
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "prizrak: %s\n", e.what());
+    }
+}
+
 void ScenaMissione::carica_stato() {
     // le voci del catalogo sono per indice: lo stato di un'altra versione non vale
     if (cartella_replay_.empty()) return;
@@ -318,6 +339,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b7_.disegna(t, 320, 432, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : stato_.senza_macchine() ? "NON RESTA NESSUN PRIZRAK. R: NUOVA GUERRA" : "R: NUOVA GUERRA", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
     b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, 320, RIGA_AIUTI.y + 2, std::string("OPZIONI: CARTELLINI DI AIUTO ") + (aiuti_ ? "ACCESI" : "SPENTI") + " · CLIC QUI O TASTO I", tinta::MATITA_ROSSA, Allinea::centro);
 }
 
 VistaCarta ScenaMissione::vista_iniziale(const Rettangolo& r) const {
@@ -420,7 +442,10 @@ Rettangolo ScenaMissione::area_carta() const {
     return fase_ == Fase::volo ? volo_->area_carta() : Rettangolo{};
 }
 
-void ScenaMissione::puntatore(const Puntatore& p) {
+void ScenaMissione::puntatore(const Puntatore& q) {
+    // coi cartellini spenti il puntatore non è mai «fermo»: la cornice resta, l'aiuto non viene
+    Puntatore p = q;
+    if (!aiuti_) p.fermo_s = 0.0;
     if (fase_ == Fase::replay) replay_->puntatore(p);
     else volo_->puntatore(p);
 }
@@ -523,6 +548,7 @@ Rettangolo ScenaMissione::area_sfera() const {
 
 void ScenaMissione::passo(const ComandiBanco& c, double dt) {
     ++passi_;
+    if (c.aiuti) cambia_aiuti();
     switch (fase_) {
         case Fase::briefing:
             comandi_briefing(c);
@@ -545,6 +571,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
         }
         case Fase::scelta:
             if (c.mfd_tasto >= 0 && c.mfd_tasto < static_cast<int>(ordini_.size())) ordine_scelto_ = c.mfd_tasto;
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_AIUTI.x && c.clic.x < RIGA_AIUTI.x + RIGA_AIUTI.w && c.clic.y >= RIGA_AIUTI.y && c.clic.y < RIGA_AIUTI.y + RIGA_AIUTI.h) cambia_aiuti();
             if (c.clic.tipo == ClicSchermo::Tipo::sinistro)
                 for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
                     const Rettangolo q = riga_ordine(i);
@@ -594,6 +621,14 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     else if (fase_ == Fase::briefing) disegna_briefing(t);
     else if (fase_ == Fase::scelta) disegna_scelta(t);
     else disegna_debriefing(t);
+    if (avviso_aiuti_ > 0) {
+        --avviso_aiuti_;
+        const std::string testo = aiuti_ ? "CARTELLINI DI AIUTO ACCESI" : "CARTELLINI DI AIUTO SPENTI";
+        const int w = b7_.misura(testo) + 12;
+        t.rettangolo_pieno(320 - w / 2, 4, w, 13, blocco::NERI);
+        t.cornice(320 - w / 2, 4, w, 13, blocco::AMBRA + 6);
+        b7_.disegna(t, 320, 7, testo, blocco::NERI + 7, Allinea::centro);
+    }
 }
 
 void ScenaMissione::scrivi(Tela& t, int x, int y, const std::string& riga, std::uint64_t seme, bool penna) const {

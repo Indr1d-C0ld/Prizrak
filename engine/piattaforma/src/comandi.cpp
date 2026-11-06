@@ -32,6 +32,7 @@ constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI
     "pagina_stato",
     "luce_cabina",
     "sportello",
+    "aiuti",
     "bersaglio_dopo", "bersaglio_prima", "bersaglio_vai", "segna_punto",
     "mfd_tasto_1", "mfd_tasto_2", "mfd_tasto_3", "mfd_tasto_4", "mfd_tasto_5",
     "mfd_tasto_6", "mfd_tasto_7", "mfd_tasto_8", "mfd_tasto_9", "mfd_tasto_10"};
@@ -115,7 +116,7 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_LEFTBRACKET, Azione::vista_fianco_sinistro}, {SDL_SCANCODE_RIGHTBRACKET, Azione::vista_fianco_destro},
         {SDL_SCANCODE_F11, Azione::vista_banco}, {SDL_SCANCODE_B, Azione::baie}, {SDL_SCANCODE_SPACE, Azione::sgancio},
         {SDL_SCANCODE_L, Azione::laser}, {SDL_SCANCODE_RETURN, Azione::conferma}, {SDL_SCANCODE_E, Azione::fine_missione},
-        {SDL_SCANCODE_F4, Azione::vista_divina}, {SDL_SCANCODE_S, Azione::pagina_stato}, {SDL_SCANCODE_J, Azione::luce_cabina}, {SDL_SCANCODE_U, Azione::sportello}, {SDL_SCANCODE_DELETE, Azione::togli_punto}, {SDL_SCANCODE_F5, Azione::vista_esterna}, {SDL_SCANCODE_M, Azione::mfd_attivo}, {SDL_SCANCODE_G, Azione::ingrandisci},
+        {SDL_SCANCODE_F4, Azione::vista_divina}, {SDL_SCANCODE_S, Azione::pagina_stato}, {SDL_SCANCODE_J, Azione::luce_cabina}, {SDL_SCANCODE_I, Azione::aiuti}, {SDL_SCANCODE_U, Azione::sportello}, {SDL_SCANCODE_DELETE, Azione::togli_punto}, {SDL_SCANCODE_F5, Azione::vista_esterna}, {SDL_SCANCODE_M, Azione::mfd_attivo}, {SDL_SCANCODE_G, Azione::ingrandisci},
         {SDL_SCANCODE_1, Azione::mfd_tasto_1}, {SDL_SCANCODE_2, Azione::mfd_tasto_2}, {SDL_SCANCODE_3, Azione::mfd_tasto_3},
         {SDL_SCANCODE_4, Azione::mfd_tasto_4}, {SDL_SCANCODE_5, Azione::mfd_tasto_5}, {SDL_SCANCODE_6, Azione::mfd_tasto_6},
         {SDL_SCANCODE_7, Azione::mfd_tasto_7}, {SDL_SCANCODE_8, Azione::mfd_tasto_8}, {SDL_SCANCODE_9, Azione::mfd_tasto_9},

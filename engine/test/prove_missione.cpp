@@ -692,6 +692,51 @@ TEST_CASE("teatro: quel che era già rotto non vale per l'obiettivo, e la scheda
     CHECK(m.fase() == ScenaMissione::Fase::briefing);
 }
 
+TEST_CASE("opzioni: i cartellini si spengono dalla scheda e col tasto, la scelta resta, e il nastro non ne sa niente") {
+    const std::string cartella = (std::filesystem::temp_directory_path() / "prizrak_prova_opzioni").string();
+    std::filesystem::remove_all(cartella);
+    {
+        ScenaMissione m(DATI, FILE_MISSIONE);
+        m.salva_replay_in(cartella);
+        m.apri_scelta();
+        REQUIRE(m.fase() == ScenaMissione::Fase::scelta);
+        CHECK(m.aiuti());
+        // la riga in fondo alla scheda
+        ComandiBanco clic;
+        clic.clic = {ClicSchermo::Tipo::sinistro, 320, 456};
+        m.passo(clic, 1.0 / 60.0);
+        CHECK_FALSE(m.aiuti());
+        m.passo(invio(), 1.0 / 60.0);
+        m.passo(invio(), 1.0 / 60.0);
+        REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+        // spenti: col puntatore fermo su un quadrante niente cartellino, e il clic dà sempre il valore
+        ComandiBanco vista;
+        vista.vista = "basso";
+        m.passo(vista, 1.0 / 60.0);
+        const Rettangolo vz = m.volo().cockpit().zona("basso", "volo");
+        m.puntatore({vz.x + 80, vz.y + 44, 5.0});
+        CHECK(m.volo().aiuto_al_puntatore().empty());
+        // il tasto li riaccende, in volo
+        ComandiBanco tasto;
+        tasto.aiuti = true;
+        m.passo(tasto, 1.0 / 60.0);
+        CHECK(m.aiuti());
+        m.puntatore({vz.x + 80, vz.y + 44, 5.0});
+        CHECK_FALSE(m.volo().aiuto_al_puntatore().empty());
+        m.passo(tasto, 1.0 / 60.0);
+        CHECK_FALSE(m.aiuti());
+    }
+    // la partita dopo si ricorda
+    ScenaMissione dopo(DATI, FILE_MISSIONE);
+    dopo.salva_replay_in(cartella);
+    dopo.apri_scelta();
+    CHECK_FALSE(dopo.aiuti());
+    std::filesystem::remove_all(cartella);
+    ComandiBanco c;
+    c.aiuti = true;
+    CHECK_FALSE(RegistroComandi::puliti(c).aiuti);
+}
+
 TEST_CASE("teatro: dalla scheda le sortite si seguono, e il nastro porta con sé il mondo in cui è partito") {
     ScenaMissione m(DATI, FILE_MISSIONE);
     m.apri_scelta();

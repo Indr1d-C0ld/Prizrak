@@ -88,6 +88,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `S` | `pagina_stato` | l'MFD destro sullo stato del mezzo: danni, motori, estintori (capitolo 3) |
 | `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |
 | `J` | `luce_cabina` | la manopola ROSSA della cabina, in ciclo 0, 1, 2, 3 (anche col clic sulla console sinistra, `F8`): di notte si legge la carta `F3`, e fuori si vede meno, anche per due minuti dopo averla spenta |
+| `I` | `aiuti` | i cartellini di aiuto accesi o spenti, in qualunque momento (anche dalla riga OPZIONI della scheda degli ordini). La scelta resta per la partita dopo |
 | clic su `F8`, pannello LUCI | | manopole NAVIG. (spente, deboli, forti), FORMAZ. e UV (0–3): in volo solo col mouse |
 | `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
 | `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
@@ -102,7 +103,10 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Clic sulla carta del tragitto (pagina PIAN), sulla carta `F3` o sulla carta del briefing | su un punto lo sceglie; altrove sposta il punto scelto, o senza punto scelto ne mette uno nuovo (capitolo 12) |
 | Puntatore fermo su un tasto d'MFD, mezzo secondo | l'aiuto: che cosa fa quel tasto e come si preme da tastiera |
 | Sinistro su un tasto d'MFD | preme il tasto |
-| Clic su un comando dei pannelli | INSER. ARM., BAIE, FUOCO 1 e 2 (`F7`); MOT 1 e 2, manette, FERMO PC (`F8`); LAS e AP (`F1`, `F7`): capitolo 2, §2.9 |
+| Clic su un comando dei pannelli | ogni leva, selettore e pulsante di `F1`, `F7`, `F8`, `F9` risponde: a destra del centro di un selettore avanti, a sinistra indietro. Quali fanno qualcosa e quali non sono ancora collegati: capitolo 2, §2.9 |
+| Clic su uno strumento | il valore esatto per qualche secondo, come lo segna lui; dalle spie e dalla striscia EKRAN si va alla pagina STAT |
+| Sinistro tenuto sulla guida delle manette | le manette seguono il mouse |
+| Puntatore su un comando, un quadrante o un pannello | una cornice dice che si può toccare; fermo mezzo secondo, il cartellino: a che cosa serve, che cosa segna, dove sta nel manuale. Si spengono con `I` |
 | Sinistro tenuto sull'immagine della torretta | la mira va dove va il mouse (`inverti_mouse = true`: si trascina il terreno, al contrario) |
 | Destro tenuto sulla carta della pagina PIAN | la trascina, quando è ingrandita |
 | Rotella sulla carta `F3` o sulla carta del briefing | la ingrandisce, da ×1 a ×32, a passi doppi, sul punto sotto il puntatore; indietro la riduce |

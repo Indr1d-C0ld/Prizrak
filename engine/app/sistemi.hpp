@@ -59,6 +59,9 @@ public:
     // i comandi del pilota, dalla pagina STAT
     void interruttore_motore(int i, Aereo& a);   // acceso: lo spegne. Spento: prova a riaccenderlo
     void scarica_estintore(int i, const Aereo& a);   // una scarica sola; con il motore acceso spegne di rado
+    // La pompa di un serbatoio, T0–T3: spenta, quel che c'è dentro non arriva ai motori. Riaccesa, torna
+    void pompa(int i, Aereo& a);
+    bool pompa_spenta(int i) const { return pompa_spenta_[i]; }
     void isola_serbatoi(Aereo& a);               // chiude i serbatoi che perdono: smettono, e quel che c'è dentro non si usa più
 
     const Motore& motore(int i) const { return motori_[i]; }
@@ -94,6 +97,7 @@ private:
     double livello_[2] = {1.0, 1.0}, perdita_idr_[2] = {0.0, 0.0};   // 1 pieno; frazione al secondo
     double serbatoi_[5] = {0, 0, 0, 0, 0}, perdita_[5] = {0, 0, 0, 0, 0};
     bool isolato_[5] = {false, false, false, false, false};
+    bool pompa_spenta_[4] = {false, false, false, false};
     double sigma_ = 1.0, sigma_residua_ = 1.0;
     bool torretta_guasta_ = false, baia_bloccata_ = false;
     int colpi_ = 0;

@@ -111,6 +111,17 @@ void VoloProva::tasto_radar_meteo(int tasto) {
     }
 }
 
+int VoloProva::rm_posizione() const {
+    return avionica_.inserito(Avionica::radar_meteo) ? 1 + static_cast<int>(rm_modo_) : 0;
+}
+
+void VoloProva::rm_imposta(int posizione) {
+    // il selettore sulla console F9: la prima posizione stacca il radar, le altre sono i suoi modi
+    if ((posizione > 0) != avionica_.inserito(Avionica::radar_meteo)) avionica_.interruttore(Avionica::radar_meteo);
+    if (posizione > 0) rm_modo_ = static_cast<RmModo>(std::clamp(posizione - 1, 0, 5));
+    for (auto& r : rm_eco_) r.fill(0);
+}
+
 void VoloProva::pagina_radar_meteo() {
     Tela& t = pagina_tela_;
     const int C = blocco::HUD;

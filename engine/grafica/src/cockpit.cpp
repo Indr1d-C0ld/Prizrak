@@ -646,7 +646,7 @@ void pannello_armi(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     gruppo(p, x + 6, y + 10, w - 12, 76, "ARMAMENTO");
     if (s.armamento_inserito) leva(p, x + 26, y + 50, true, "INSER.", "ARM.", Coperchio::aperto);
     else leva(p, x + 26, y + 50, false, "INSER.", "ARM.", Coperchio::chiuso);
-    selettore(p, x + 64, y + 48, 8, {"B1", "B2", "L", "CAN"}, stazione_selettore(s.arma_scelta), "STAZ.");
+    selettore(p, x + 64, y + 48, 8, {"B1", "B2", "L", "CAN"}, s.posizioni ? s.posizione("staz") : stazione_selettore(s.arma_scelta), "STAZ.");
     selettore(p, x + 102, y + 48, 8, {"AUT", "APR", "CHI"}, s.baie_modo, "BAIE", -60, 60);
     // lo sportello del cannone: tre posizioni in colonna, con la spia su quella di adesso
     static constexpr std::string_view SPORTELLO[3] = {"CHI", "AUT", "APE"};
@@ -675,8 +675,10 @@ void pannello_armi(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
         spia_tonda(p, cx, y + 130, ROSSO, s.carrello_in_moto);
     }
     scritta(p, x + 56, y + 135, s.carrello_giu ? "GIÙ" : "SU");
-    p.riempi(x + 90, y + 112, 16, 5, ROSSI + 2);
-    p.riempi(x + 96, y + 116, 4, 12, ROSSI + 2);
+    // la maniglia del paracadute: tirata, viene in fuori
+    const int tirata = s.posizione("parac") ? 3 : 0;
+    p.riempi(x + 90, y + 112 - tirata, 16, 5, ROSSI + 2);
+    p.riempi(x + 96, y + 116 - tirata, 4, 12 + tirata, ROSSI + 2);
     scritta(p, x + 98, y + 131, "PARAC.");
     pulsante(p, x + 120, y + 108, 28, 22, "", false, VERDE, true);
     scritta(p, x + 134, y + 133, "GETTO");
@@ -714,7 +716,7 @@ void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
         scritta(p, bx + 7, y + 106, NOMI[i]);
     }
     display(p, x + 150, y + 120, 112, 12, "TOT " + intero(s.carburante_kg) + " KG");
-    leva(p, x + 288, y + 52, true, "SEQ.", "AUT");
+    leva(p, x + 288, y + 52, s.posizione("seq_aut") != 0, "SEQ.", s.posizione("seq_aut") != 0 ? "AUT" : "MAN");
     spia_tonda(p, x + 288, y + 92, VERDE, s.baricentro_ok, "BARIC.");
 }
 
@@ -850,21 +852,21 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "AVVIAMENTO");
             leva(p, x + 30, y + 50, !s.motore_fermo[0], "MOT 1", "ACC");
             leva(p, x + 66, y + 50, !s.motore_fermo[1], "MOT 2", "ACC");
-            leva(p, x + 102, y + 50, false, "POMPA", "ACC.");
+            leva(p, x + 102, y + 50, s.posizione("pompa_acc") != 0, "POMPA", "ACC.");
             pulsante(p, x + 128, y + 38, 44, 18, "AVVIO");
-            spia_tonda(p, x + 150, y + 68, VERDE, false, "ACCENS.");
+            spia_tonda(p, x + 150, y + 68, VERDE, s.accensione, "ACCENS.");
         } else if (id == "carburante_pompe") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "POMPE E SEQUENZA");
-            for (int i = 0; i < 4; ++i) leva(p, x + 24 + i * 28, y + 50, true, "P" + std::to_string(i + 1));
-            selettore(p, x + 160, y + 48, 9, {"AUT", "MAN"}, 0, "SEQ.", -50, 50);
+            for (int i = 0; i < 4; ++i) leva(p, x + 24 + i * 28, y + 50, !s.pompa_spenta[i], "P" + std::to_string(i + 1));
+            selettore(p, x + 160, y + 48, 9, {"AUT", "MAN"}, s.posizione("seq_pompe"), "SEQ.", -50, 50);
             spia_tonda(p, x + 24, y + 76, VERDE, s.baricentro_ok);
             scritta(p, x + 34, y + 73, "BARICENTRO IN LIMITE", Allinea::sinistra);
         } else if (id == "contromisure") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "CONTROMISURE");
-            selettore(p, x + 32, y + 46, 9, {"1", "2", "3", "4"}, 1, "PROGR.");
-            selettore(p, x + 80, y + 46, 9, {"1", "2", "4", "8"}, 1, "SALVA");
+            selettore(p, x + 32, y + 46, 9, {"1", "2", "3", "4"}, s.posizione("progr"), "PROGR.");
+            selettore(p, x + 80, y + 46, 9, {"1", "2", "4", "8"}, s.posizione("salva"), "SALVA");
             display(p, x + 108, y + 26, 72, 12, "PPR " + std::to_string(s.ppr));
             display(p, x + 108, y + 42, 72, 12, "PPI " + std::to_string(s.ppi));
             pulsante(p, x + 108, y + 60, 72, 16, "LANCIO");
@@ -878,67 +880,68 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
         } else if (id == "radio") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "RADIO R-862");
-            display(p, x + 20, y + 28, 150, 14, "CAN 07  124,350");
-            selettore(p, x + 212, y + 48, 11, {"1", "5", "10", "15", "20"}, 1, "CANALE");
-            selettore(p, x + 268, y + 48, 11, {"0", "", "", "MAX"}, 1, "VOLUME");
-            leva(p, x + 324, y + 50, true, "SOCCORSO", "ASCOLTO");
-            leva(p, x + 372, y + 50, true, "SILENZIO", "RADIO", Coperchio::aperto);
-            spia_tonda(p, x + 30, y + 66, ROSSO, false);
+            display(p, x + 20, y + 28, 150, 14, s.radio_riga);
+            selettore(p, x + 212, y + 48, 11, {"1", "5", "10", "15", "20"}, s.posizione("canale"), "CANALE");
+            selettore(p, x + 268, y + 48, 11, {"0", "", "", "MAX"}, s.posizione("volume"), "VOLUME");
+            leva(p, x + 324, y + 50, s.posizione("soccorso") != 0, "SOCCORSO", "ASCOLTO");
+            leva(p, x + 372, y + 50, s.posizione("silenzio") != 0, "SILENZIO", "RADIO", s.posizione("silenzio") != 0 ? Coperchio::aperto : Coperchio::chiuso);
+            spia_tonda(p, x + 30, y + 66, ROSSO, s.trasmette);
             scritta(p, x + 40, y + 63, "TRASMISSIONE: EMETTE", Allinea::sinistra);
         }
     }
 }
 
-void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettangolo>>& zone) {
+void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettangolo>>& zone, const StrumentiVolo& s) {
     for (const auto& [id, z] : zone) {
         const int x = z.x, y = z.y, w = z.w, h = z.h;
         if (id == "navigazione_pnk") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "NAVIGAZIONE");
-            display(p, x + 16, y + 24, 168, 12, "PR 3  12,4 KM  02:47");
-            display(p, x + 16, y + 40, 168, 12, "DERIVA 0,6 KM");
-            selettore(p, x + 32, y + 74, 8, {"NAV", "ATT", "RIT"}, 1, "", -90, 90);
+            display(p, x + 16, y + 24, 168, 12, s.nav_riga[0]);
+            display(p, x + 16, y + 40, 168, 12, s.nav_riga[1]);
+            selettore(p, x + 32, y + 74, 8, {"NAV", "ATT", "RIT"}, s.posizione("nav_modo"), "", -90, 90);
             const std::string_view tasti[4] = {"PR-", "PR+", "FIX", "CORR"};
             for (int i = 0; i < 4; ++i) pulsante(p, x + 58 + i * 32, y + 64, 28, 16, tasti[i], i == 2, GIALLO);
         } else if (id == "radar_pannello") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "RADAR");
-            selettore(p, x + 34, y + 50, 10, {"SPE", "ATT", "ARIA", "TER", "MAP"}, 1, "MODO");
-            selettore(p, x + 86, y + 50, 10, {"10", "30", "60"}, 0, "SETTORE", -60, 60);
-            leva(p, x + 124, y + 52, true, "POT.RID");
-            leva(p, x + 160, y + 52, false, "", "TERRENO", Coperchio::chiuso);
-            spia_tonda(p, x + 120, y + 80, ROSSO, false);
+            // sette posizioni non ci stanno scritte: il nome di quella scelta sta sotto
+            selettore(p, x + 34, y + 50, 10, {"", "", "", "", "", "", ""}, s.radar_modo, "MODO " + s.radar_nome);
+            selettore(p, x + 86, y + 50, 10, {"LAR", "STR"}, s.radar_stretto, "SETTORE", -60, 60);
+            leva(p, x + 124, y + 52, s.posizione("pot_rid") != 0, "POT.RID");
+            leva(p, x + 160, y + 52, s.relyef, "", "TERRENO", s.relyef ? Coperchio::aperto : Coperchio::chiuso);
+            spia_tonda(p, x + 120, y + 80, ROSSO, s.radar_emette);
             scritta(p, x + 110, y + 77, "EMISSIONE", Allinea::destra);
         } else if (id == "guerra_elettronica") {
             pannello(p, x, y, w, h, true);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "GUERRA ELETTRONICA", TURCHESE + 2);
-            selettore(p, x + 34, y + 50, 10, {"SPE", "ATT", "ING"}, 0, "DISTURBO", -60, 60);
-            selettore(p, x + 90, y + 50, 10, {"B1", "B2", "B3", "B4"}, 1, "LOCALIZZ.");
-            selettore(p, x + 144, y + 50, 8, {"0", "", "MAX"}, 1, "SPO-15", -90, 90);
+            selettore(p, x + 34, y + 50, 10, {"SPE", "ATT", "ING"}, s.posizione("disturbo"), "DISTURBO", -60, 60);
+            selettore(p, x + 90, y + 50, 10, {"B1", "B2", "B3", "B4"}, s.posizione("localizz"), "LOCALIZZ.");
+            selettore(p, x + 144, y + 50, 8, {"0", "", "MAX"}, s.posizione("spo_vol"), "SPO-15", -90, 90);
             pulsante(p, x + 122, y + 74, 40, 12, "TEST");
         } else if (id == "iff") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "IFF PAROL'");
-            selettore(p, x + 36, y + 50, 10, {"SPE", "1", "2"}, 0, "MODO", -60, 60);
-            display(p, x + 72, y + 36, 50, 14, "COD 17");
-            leva(p, x + 160, y + 52, false, "PERICOLO", "", Coperchio::chiuso);
+            selettore(p, x + 36, y + 50, 10, {"SPE", "1", "2"}, s.posizione("iff_modo"), "MODO", -60, 60);
+            display(p, x + 72, y + 36, 50, 14, s.iff_riga);
+            leva(p, x + 160, y + 52, s.posizione("iff_pericolo") != 0, "PERICOLO", "", s.posizione("iff_pericolo") != 0 ? Coperchio::aperto : Coperchio::chiuso);
             scritta(p, x + 96, y + 60, "RISPONDE: EMETTE");
         } else if (id == "sensori_alimentazione") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "SENSORI");
-            leva(p, x + 30, y + 52, true, "TORRETTA");
-            leva(p, x + 84, y + 52, true, "TERMICO");
-            leva(p, x + 138, y + 52, true, "IRST");
-            spia_tonda(p, x + 30, y + 74, VERDE, true, "PRONTA");
-            spia_tonda(p, x + 84, y + 74, GIALLO, true, "RAFFR. 3:20");
-            spia_tonda(p, x + 138, y + 74, VERDE, true, "PRONTO");
+            leva(p, x + 30, y + 52, s.torretta_fuori, "TORRETTA");
+            leva(p, x + 84, y + 52, s.termico, "TERMICO");
+            leva(p, x + 138, y + 52, s.posizione("irst") != 0, "IRST");
+            spia_tonda(p, x + 30, y + 74, VERDE, s.torretta_fuori, "PRONTA");
+            spia_tonda(p, x + 84, y + 74, GIALLO, s.sensore_caldo, s.sensore_raffr);
+            spia_tonda(p, x + 138, y + 74, VERDE, s.posizione("irst") != 0, "PRONTO");
         } else if (id == "elettrico") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "ELETTRICO");
-            leva(p, x + 30, y + 52, true, "GEN 1");
-            leva(p, x + 70, y + 52, true, "GEN 2");
-            leva(p, x + 110, y + 52, true, "BATT.");
-            display(p, x + 132, y + 44, 38, 14, "27 V");
+            leva(p, x + 30, y + 52, s.generatore[0], "GEN 1");
+            leva(p, x + 70, y + 52, s.generatore[1], "GEN 2");
+            leva(p, x + 110, y + 52, s.batteria, "BATT.");
+            display(p, x + 132, y + 44, 38, 14, s.volt);
         } else if (id == "ossigeno") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "OSSIGENO E CONDIZIONAMENTO");
@@ -946,12 +949,12 @@ void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettan
                       {{0, "0"}, {50, "5"}, {100, "10"}, {150, "15"}});
             scritta(p, x + 40, y + 74, "O2 ×10 BAR");
             spia_tonda(p, x + 100, y + 48, VERDE, true, "FLUSSO");
-            leva(p, x + 150, y + 52, true, "100 %", "MISTO");
-            selettore(p, x + 220, y + 50, 10, {"FRED", "", "", "CALD"}, 1, "TEMPERATURA");
-            leva(p, x + 290, y + 52, true, "PRESSUR.");
+            leva(p, x + 150, y + 52, s.posizione("misto") != 0, "100 %", "MISTO");
+            selettore(p, x + 220, y + 50, 10, {"FRED", "", "", "CALD"}, s.posizione("temp"), "TEMPERATURA");
+            leva(p, x + 290, y + 52, s.posizione("pressur") != 0, "PRESSUR.");
             gruppo(p, x + 330, y + 22, w - 346, 56, "REGISTRATORE");
-            display(p, x + 344, y + 36, 110, 14, "NASTRO 06:40");
-            leva(p, x + 500, y + 52, true, "REG.", "AUT");
+            display(p, x + 344, y + 36, 110, 14, s.nastro);
+            leva(p, x + 500, y + 52, s.posizione("reg") != 0, "REG.", "AUT");
             pulsante(p, x + 530, y + 40, 44, 16, "SEGNA");
         }
     }
@@ -1246,32 +1249,191 @@ Cockpit::Sguardo Cockpit::sguardo(std::string_view vista_id) const {
     return g;
 }
 
-Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x, int y) const {
-    // i rettangoli sono quelli dei comandi che pannello_armi, pannello_motori, manette e la console disegnano, relativi alla loro zona
-    struct Riga {
-        std::string_view zona, id;
-        int x, y, w, h;
+const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
+    // I rettangoli sono quelli che pannello_armi, pannello_motori, manette, le console e gli altri disegnano, relativi alla loro zona; larghi 0: tutta la zona. Vale il primo che combacia.
+    // Con le posizioni, è il cockpit che tiene dove sta il comando; senza, lo dice lo stato del simulatore
+    using T = TipoElemento;
+    static const std::vector<ElementoPannello> RIGHE = {
+        // sempre davanti: la palpebra e gli strumenti di volo
+        {"palpebra", "ekran", 4, 2, 186, 9},
+        {"palpebra", "punto", 196, 2, 58, 9},
+        {"palpebra", "pericolo", 262, 2, 56, 9},
+        {"palpebra", "attenzione", 322, 2, 62, 9},
+        {"palpebra", "carb_striscia", 390, 2, 246, 9},
+        {"volo", "kpp", 46, 10, 68, 68},
+        {"volo", "mach", 5, 4, 30, 22},
+        {"volo", "g", 8, 40, 24, 36},
+        {"volo", "var", 128, 40, 24, 36},
+        {"volo", "vel", 7, 103, 42, 56},
+        {"volo", "quota", 59, 103, 42, 56},
+        {"volo", "rv", 111, 103, 42, 56},
+        // F7: armamento e carrello
+        {"armi", "inserito", 14, 22, 26, 44, T::leva},
+        {"armi", "staz", 46, 30, 36, 36, T::rotante, 4, 0},
+        {"armi", "baie", 85, 30, 36, 36, T::rotante},
+        {"armi", "sportello", 123, 24, 32, 46, T::rotante},
+        {"armi", "armi_display", 11, 74, 138, 9},
+        {"armi", "carrello", 16, 108, 22, 30, T::leva},
+        {"armi", "carrello_spie", 40, 110, 32, 30},
+        {"armi", "parac", 88, 108, 22, 28, T::leva, 2, 0},
+        {"armi", "getto", 118, 106, 32, 32, T::pulsante},
+        // F7: motori e carburante
+        {"motori", "est1", 12, 108, 20, 22, T::pulsante},
+        {"motori", "est2", 102, 108, 20, 22, T::pulsante},
+        {"motori", "giri", 12, 34, 48, 54},
+        {"motori", "tgas", 74, 34, 48, 54},
+        {"motori", "idraulica", 51, 100, 32, 38},
+        {"motori", "t0", 150, 24, 14, 90},
+        {"motori", "t1", 174, 24, 14, 90},
+        {"motori", "t2", 198, 24, 14, 90},
+        {"motori", "t3", 222, 24, 14, 90},
+        {"motori", "t4", 246, 24, 14, 90},
+        {"motori", "carb_tot", 150, 120, 112, 12},
+        {"motori", "seq_aut", 278, 30, 20, 42, T::leva, 2, 1},
+        {"motori", "baricentro", 278, 84, 20, 18},
+        // F7: riserva
+        {"riserva", "kpp_r", 16, 28, 36, 36},
+        {"riserva", "vel_r", 69, 29, 30, 40},
+        {"riserva", "quota_r", 111, 29, 30, 40},
+        {"riserva", "orologio", 20, 90, 40, 40, T::pulsante},
+        {"riserva", "bussola", 82, 98, 60, 32},
+        // F7: la cloche e la sua legenda: la zona comincia a x 260, y 392
+        {"cloche", "cl_cursore", 46, 5, 8, 8, T::pulsante},
+        {"cloche", "cl_aggancio", 52, 9, 8, 8, T::pulsante},
+        {"cloche", "cl_orizzonte", 43, 14, 8, 8, T::pulsante},
+        {"cloche", "cl_grilletto", 56, 36, 8, 8, T::pulsante},
+        {"cloche", "cl_compensa", 65, 5, 8, 8, T::pulsante},
+        {"cloche", "cl_laser", 60, 9, 8, 8, T::pulsante},
+        {"cloche", "cl_ap", 69, 14, 8, 8, T::pulsante},
+        {"cloche", "cl_cursore", -200, 6, 176, 11, T::pulsante},
+        {"cloche", "cl_aggancio", -200, 24, 176, 11, T::pulsante},
+        {"cloche", "cl_orizzonte", -200, 42, 176, 11, T::pulsante},
+        {"cloche", "cl_grilletto", -200, 60, 176, 11, T::pulsante},
+        {"cloche", "cl_compensa", 144, 6, 176, 11, T::pulsante},
+        {"cloche", "cl_laser", 144, 24, 176, 11, T::pulsante},
+        {"cloche", "cl_ap", 144, 42, 176, 11, T::pulsante},
+        {"cloche", "cloche", 34, 4, 52, 84},
+        // F8: i tasti sulle impugnature stanno in comando_sotto; qui la legenda
+        {"manette", "man_radar", 14, 217, 110, 11, T::pulsante},
+        {"manette", "man_freno", 14, 228, 110, 11, T::pulsante},
+        {"manette", "man_bengala", 14, 239, 110, 11, T::pulsante},
+        {"manette", "man_chaff", 14, 250, 110, 11, T::pulsante},
+        {"manette", "man_radio", 14, 261, 110, 11, T::pulsante},
+        {"manette", "man_campo", 14, 272, 110, 11, T::pulsante},
+        {"manette", "fermo_pc", 44, 58, 68, 20, T::pulsante},
+        {"manette", "manetta", 40, 34, 76, 172, T::pulsante},
+        {"avviamento", "mot1", 18, 28, 26, 44, T::leva},
+        {"avviamento", "mot2", 54, 28, 26, 44, T::leva},
+        {"avviamento", "pompa_acc", 90, 28, 26, 44, T::leva, 2, 0},
+        {"avviamento", "avvio", 128, 38, 44, 18, T::pulsante},
+        {"avviamento", "accens", 132, 60, 36, 22},
+        {"carburante_pompe", "p1", 13, 28, 22, 34, T::leva},
+        {"carburante_pompe", "p2", 41, 28, 22, 34, T::leva},
+        {"carburante_pompe", "p3", 69, 28, 22, 34, T::leva},
+        {"carburante_pompe", "p4", 97, 28, 22, 34, T::leva},
+        {"carburante_pompe", "seq_pompe", 142, 28, 36, 40, T::rotante, 2, 0},
+        {"carburante_pompe", "baricentro", 18, 68, 150, 14},
+        {"contromisure", "progr", 14, 26, 36, 38, T::rotante, 4, 1},
+        {"contromisure", "salva", 62, 26, 36, 38, T::rotante, 4, 1},
+        {"contromisure", "ppr", 108, 26, 72, 12},
+        {"contromisure", "ppi", 108, 42, 72, 12},
+        {"contromisure", "lancio", 108, 60, 72, 16, T::pulsante},
+        {"luci", "navig", 14, 30, 32, 32, T::rotante},
+        {"luci", "formaz", 60, 30, 32, 32, T::rotante},
+        {"luci", "uv", 106, 30, 32, 32, T::rotante},
+        {"luci", "rossa", 150, 30, 32, 32, T::rotante},
+        {"radio", "radio_display", 20, 28, 150, 14},
+        {"radio", "trasm", 20, 58, 160, 14},
+        {"radio", "canale", 190, 26, 44, 44, T::rotante, 5, 1},
+        {"radio", "volume", 246, 26, 44, 44, T::rotante, 4, 1},
+        {"radio", "soccorso", 308, 24, 32, 44, T::leva, 2, 1},
+        {"radio", "silenzio", 356, 14, 32, 54, T::leva, 2, 1},
+        // F9
+        {"navigazione_pnk", "nav_riga1", 16, 24, 168, 12},
+        {"navigazione_pnk", "nav_riga2", 16, 40, 168, 12},
+        {"navigazione_pnk", "nav_modo", 14, 58, 38, 32, T::rotante, 3, 1},
+        {"navigazione_pnk", "pr_meno", 58, 64, 28, 16, T::pulsante},
+        {"navigazione_pnk", "pr_piu", 90, 64, 28, 16, T::pulsante},
+        {"navigazione_pnk", "fix", 122, 64, 28, 16, T::pulsante},
+        {"navigazione_pnk", "corr", 154, 64, 28, 16, T::pulsante},
+        {"radar_pannello", "radar_modo", 14, 30, 40, 40, T::rotante},
+        {"radar_pannello", "settore", 66, 30, 40, 40, T::rotante},
+        {"radar_pannello", "pot_rid", 114, 30, 20, 36, T::leva, 2, 1},
+        {"radar_pannello", "terreno", 150, 30, 20, 40, T::leva},
+        {"radar_pannello", "emissione", 60, 74, 66, 14},
+        {"guerra_elettronica", "disturbo", 14, 30, 40, 40, T::rotante, 3, 0},
+        {"guerra_elettronica", "localizz", 70, 30, 40, 40, T::rotante, 4, 1},
+        {"guerra_elettronica", "spo_vol", 128, 30, 32, 38, T::rotante, 3, 1},
+        {"guerra_elettronica", "test", 122, 74, 40, 12, T::pulsante},
+        {"iff", "iff_modo", 16, 30, 40, 40, T::rotante, 3, 0},
+        {"iff", "iff_codice", 72, 36, 50, 14, T::pulsante},
+        {"iff", "iff_pericolo", 150, 28, 20, 40, T::leva, 2, 0},
+        {"iff", "iff_emette", 60, 56, 80, 12},
+        {"sensori_alimentazione", "torretta", 20, 30, 20, 36, T::leva},
+        {"sensori_alimentazione", "termico", 74, 30, 20, 36, T::leva},
+        {"sensori_alimentazione", "irst", 128, 30, 20, 36, T::leva, 2, 1},
+        {"sensori_alimentazione", "pronta", 10, 68, 42, 18},
+        {"sensori_alimentazione", "raffr", 60, 68, 50, 18},
+        {"sensori_alimentazione", "pronto_irst", 116, 68, 44, 18},
+        {"elettrico", "gen1", 20, 30, 20, 36, T::leva},
+        {"elettrico", "gen2", 60, 30, 20, 36, T::leva},
+        {"elettrico", "batt", 100, 30, 20, 36, T::leva},
+        {"elettrico", "volt", 132, 44, 38, 14},
+        {"ossigeno", "o2", 22, 34, 36, 46},
+        {"ossigeno", "flusso", 90, 40, 20, 18},
+        {"ossigeno", "misto", 140, 28, 20, 44, T::leva, 2, 1},
+        {"ossigeno", "temp", 200, 30, 40, 40, T::rotante, 4, 1},
+        {"ossigeno", "pressur", 280, 30, 20, 36, T::leva, 2, 1},
+        {"ossigeno", "nastro", 344, 36, 110, 14},
+        {"ossigeno", "reg", 490, 30, 20, 40, T::leva, 2, 1},
+        {"ossigeno", "segna", 530, 40, 44, 16, T::pulsante},
+        // le strisce delle viste che non hanno il pannello
+        {"striscia", "striscia", 0, 0, 0, 0},
     };
-    static constexpr Riga RIGHE[] = {
-        {"armi", "inserito", 14, 22, 26, 44},   {"armi", "baie", 85, 30, 36, 36}, {"armi", "sportello", 123, 24, 32, 46},
-        {"motori", "est1", 12, 108, 20, 22},    {"motori", "est2", 102, 108, 20, 22},
-        {"avviamento", "mot1", 18, 28, 26, 44}, {"avviamento", "mot2", 54, 28, 26, 44},
-        {"manette", "fermo_pc", 44, 58, 68, 20}, {"manette", "manetta", 40, 34, 76, 172},
-        {"luci", "navig", 14, 30, 32, 32},      {"luci", "formaz", 60, 30, 32, 32}, {"luci", "uv", 106, 30, 32, 32},
-        {"luci", "rossa", 150, 30, 32, 32},
-    };
+    return RIGHE;
+}
+
+int StrumentiVolo::posizione(std::string_view id) const {
+    if (posizioni)
+        if (const auto it = posizioni->find(id); it != posizioni->end()) return it->second;
+    for (const auto& e : Cockpit::elementi())
+        if (e.id == id) return e.iniziale;
+    return 0;
+}
+
+Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x, int y, const StrumentiVolo* s) const {
     const auto dentro = [&](const Rettangolo& r) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; };
-    for (const auto& r : RIGHE) {
-        const Rettangolo z = zona(vista_id, r.zona);
-        if (z.w <= 0 || !dentro({z.x + r.x, z.y + r.y, r.w, r.h})) continue;
-        ComandoPannello c{std::string(r.id)};
-        if (r.id == "manetta") c.valore = std::clamp((z.y + 183 - y) / 70.0, 0.0, 1.0);   // la sommità dell'impugnatura a y+160−70·m, alta 46
+    // i tasti sulle impugnature, che stanno sopra la guida: dove li mette manette()
+    if (const Rettangolo z = zona(vista_id, "manette"); z.w > 0 && s) {
+        struct Tasto {
+            int x, dy, manetta;
+            std::string_view id;
+        };
+        static constexpr Tasto TASTI[6] = {{48, 8, 0, "man_radar"}, {64, 8, 0, "man_freno"}, {48, 24, 0, "man_bengala"}, {64, 24, 0, "man_chaff"}, {92, 8, 1, "man_radio"}, {108, 8, 1, "man_campo"}};
+        for (const Tasto& k : TASTI) {
+            const int gy = s->postbruciatore[k.manetta] ? z.y + 38 : z.y + 160 - arr(70 * std::clamp(s->manetta[k.manetta], 0.0, 1.0));
+            const Rettangolo r{z.x + k.x - 4, gy + k.dy - 4, 8, 8};
+            if (dentro(r)) return {std::string(k.id), 0.0, TipoElemento::pulsante, r};
+        }
+    }
+    for (const auto& e : elementi()) {
+        const Rettangolo z = zona(vista_id, e.zona);
+        if (z.w <= 0) continue;
+        const Rettangolo r = e.w > 0 ? Rettangolo{z.x + e.x, z.y + e.y, e.w, e.h} : z;
+        if (!dentro(r)) continue;
+        ComandoPannello c{std::string(e.id), 0.0, e.tipo, r};
+        if (e.id == "manetta") c.valore = std::clamp((z.y + 183 - y) / 70.0, 0.0, 1.0);   // la sommità dell'impugnatura a y+160−70·m, alta 46
+        if (e.tipo == TipoElemento::rotante) c.valore = x < r.x + r.w / 2 ? -1.0 : 1.0;
         return c;
     }
-    // le spie a pulsante sotto la firma: LAS e AP (RAD non ha ancora un radar da accendere)
+    // sotto la firma le spie a pulsante: RAD, LAS e AP; il resto si legge
     const Rettangolo f = interno(vista_id, "firma");
-    if (f.w > 0 && dentro({f.x + 99, f.y + 52, 22, 11})) return {"las"};
-    if (f.w > 0 && dentro({f.x + 124, f.y + 52, 22, 11})) return {"ap"};
+    if (f.w > 0) {
+        for (const auto& [id, dx] : {std::pair<const char*, int>{"rad", 74}, {"las", 99}, {"ap", 124}})
+            if (const Rettangolo r{f.x + dx, f.y + 52, 22, 11}; dentro(r)) return {id, 0.0, TipoElemento::pulsante, r};
+        if (dentro(f)) return {"firma", 0.0, TipoElemento::strumento, f};
+    }
+    if (const Rettangolo k = interno(vista_id, "spo15"); k.w > 0 && dentro(k)) return {"spo15", 0.0, TipoElemento::strumento, k};
     return {};
 }
 
@@ -1281,6 +1443,18 @@ int Cockpit::livello_massimo(std::string_view vista_id, std::string_view zona_id
     if (zona_id == "mondo") return 1;
     const auto it = ingrandimento_.find(pannello);
     return it == ingrandimento_.end() ? 1 : it->second;
+}
+
+std::string Cockpit::pannello_sotto(std::string_view vista_id, int x, int y) const {
+    const Vista* v = vista(vista_id);
+    if (!v) return {};
+    const auto dentro = [&](const Rettangolo& r) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; };
+    for (const auto& z : v->zone) {
+        if (z.id == "mondo" || z.id == "hud" || z.id == "immagine" || z.id == "carta" || !dentro(z.r)) continue;
+        if ((z.id == "mfd_s" || z.id == "mfd_d") && dentro(interno(vista_id, z.id))) return {};
+        return z.id;
+    }
+    return {};
 }
 
 std::string Cockpit::zona_ingrandibile(std::string_view vista_id, int x, int y) const {
@@ -1348,7 +1522,7 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
         console_sinistra(p, zone, s);
     } else if (vista_id == "console_d") {
         davanzale(p, Z("mondo"));
-        console_destra(p, zone);
+        console_destra(p, zone, s);
     }
     t.togli_ritaglio();
 

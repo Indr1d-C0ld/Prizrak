@@ -1,0 +1,476 @@
+// Tutto il cockpit col mouse (nodo 44): che cosa fa ogni comando di Cockpit::elementi(), che cosa dice il suo aiuto, che cosa segna ogni strumento.
+// Il clic è sul nastro, quindi nel replay si rifà uguale. Chi non ha ancora un sistema dietro si muove e lo dice: non finge
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <map>
+
+#include "grafica/tela.hpp"
+#include "testo.hpp"
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+namespace {
+using T = Cockpit::TipoElemento;
+
+// Le frasi dei comandi senza sistema: si muovono, e dicono perché non succede niente
+constexpr const char* NON_COLLEGATO = " NON COLLEGATO: ";
+
+std::string due_cifre(int a, int b) {
+    char q[16];
+    std::snprintf(q, sizeof q, "%02d:%02d", a, b);
+    return q;
+}
+}  // namespace
+
+void VoloProva::azzera_comandi() {
+    posizioni_.clear();
+    for (const auto& e : Cockpit::elementi())
+        if (e.posizioni > 0) posizioni_[std::string(e.id)] = e.iniziale;
+    ppr_ = 24, ppi_ = 18, iff_codice_ = 017, crono_modo_ = 0;
+    carrello_giu_ = manetta_presa_ = baie_chi_ = false;
+    carrello_fine_ = premuto_fino_ = lettura_fino_ = trasmette_fino_ = crono_da_ = crono_a_ = 0;
+    lettura_id_.clear();
+}
+
+void VoloProva::riempi_comandi(StrumentiVolo& s) const {
+    s.posizioni = &posizioni_;
+    s.ppr = ppr_, s.ppi = ppi_;
+    s.carrello_giu = carrello_giu_;
+    s.carrello_in_moto = passi_ < carrello_fine_;
+    s.generatore[0] = avionica_.inserito(Avionica::gen1), s.generatore[1] = avionica_.inserito(Avionica::gen2);
+    s.batteria = avionica_.batteria_inserita();
+    s.volt = avionica_.bus() ? "27 V" : avionica_.su_batteria() ? "24 V" : "0 V";
+    s.relyef = avionica_.inserito(Avionica::relyef);
+    s.radar_modo = rm_posizione();
+    static constexpr const char* NOMI_RADAR[7] = {"SPE", "GOT", "MET", "RID", "KON", "ZEM", "SNO"};
+    s.radar_nome = NOMI_RADAR[std::clamp(s.radar_modo, 0, 6)];
+    s.radar_stretto = rm_stretto_ ? 1 : 0;
+    s.radar_emette = radar_meteo_emette();
+    s.termico = canale_ir();
+    s.sensore_caldo = laser_ || calore_s_ > 0.0;
+    s.sensore_raffr = laser_ ? "LASER " + numero(LASER_MAX_S - calore_s_, 0) : calore_s_ > 0.0 ? "RAFFR. " + numero(calore_s_, 0) : "FREDDO";
+    s.accensione = sistemi_.motore(0).riaccensione_s >= 0.0 || sistemi_.motore(1).riaccensione_s >= 0.0;
+    s.trasmette = passi_ < trasmette_fino_;
+    for (int i = 0; i < 4; ++i) s.pompa_spenta[i] = sistemi_.pompa_spenta(i);
+    // la radio: il canale dal selettore, la frequenza ne segue
+    static constexpr int CANALI[5] = {1, 5, 10, 15, 20};
+    const int canale = CANALI[std::clamp(s.posizione("canale"), 0, 4)];
+    char q[32];
+    const double khz = 118000.0 + 900.0 * canale;
+    std::snprintf(q, sizeof q, "CAN %02d  %d,%03d", canale, static_cast<int>(khz / 1000.0), static_cast<int>(std::fmod(khz, 1000.0)));
+    s.radio_riga = q;
+    std::snprintf(q, sizeof q, "COD %02o", static_cast<unsigned>(iff_codice_));
+    s.iff_riga = q;
+    const int sec = static_cast<int>(passi_ / 60);
+    s.nastro = "NASTRO " + due_cifre(sec / 60, sec % 60);
+    // il calcolatore: il prossimo punto, e con che cosa sa dove si è. La deriva vera non la sa: se la sapesse, la correggerebbe
+    s.nav_riga[0] = "NESSUN PUNTO";
+    if (prossimo_ >= 0 && prossimo_ < static_cast<int>(rotta_.size())) {
+        const auto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+        const auto& a = aereo_.stato();
+        const double d = std::hypot(p.x - a.x, p.y - a.y), v = std::max(a.u, 1.0);
+        const int t = static_cast<int>(d / v);
+        s.nav_riga[0] = "PR " + p.nome + "  " + numero(d / 1000.0, 1) + " KM  " + due_cifre(std::min(t / 60, 99), t % 60);
+    }
+    s.nav_riga[1] = avionica_.nav_persa() ? "NAV PERSA" : avionica_.nav_a_stima() ? "NAV A STIMA" : avionica_.allineamento_perso() ? "NAV NON ALLINEATA" : "NAV INERZIALE";
+}
+
+void VoloProva::non_collegato(const std::string& cosa) { annota(cosa + ": NON COLLEGATO"); }
+
+void VoloProva::lancio_contromisure(bool chaff, bool bengala) {
+    static constexpr int SALVE[4] = {1, 2, 4, 8};
+    const int n = SALVE[std::clamp(strumenti().posizione("salva"), 0, 3)];
+    if (chaff) ppr_ = std::max(ppr_ - n, 0);
+    if (bengala) ppi_ = std::max(ppi_ - n, 0);
+    annota("CONTROMISURE: PPR " + std::to_string(ppr_) + ", PPI " + std::to_string(ppi_) + ". I MISSILI NON LE SENTONO ANCORA");
+}
+
+void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiBanco& c) {
+    // quel che è uno strumento si legge: il valore esatto per qualche secondo
+    if (p.tipo == T::strumento) {
+        lettura_id_ = p.id;
+        lettura_fino_ = passi_ + 360;
+        premuto_r_ = p.r, premuto_fino_ = passi_ + 12;
+        // dalle spie e dalla striscia si va dove se ne sa di più
+        if (p.id == "ekran" || p.id == "pericolo" || p.id == "attenzione" || p.id == "carb_striscia") {
+            pagina_[1] = STAT;
+            mfd_attivo_ = 1;
+        }
+        if (p.id == "punto") {
+            pagina_[0] = PIAN;
+            mfd_attivo_ = 0;
+        }
+        return;
+    }
+    premuto_r_ = p.r, premuto_fino_ = passi_ + 12;
+    // chi tiene da solo la sua posizione
+    for (const auto& e : Cockpit::elementi())
+        if (e.id == p.id && e.posizioni > 0) {
+            int& v = posizioni_[p.id];
+            v = e.tipo == T::leva ? 1 - v : std::clamp(v + static_cast<int>(p.valore), 0, e.posizioni - 1);
+            break;
+        }
+    const int verso = p.valore < 0.0 ? -1 : 1;
+    const auto& id = p.id;
+    // armamento e carrello
+    if (id == "inserito") {
+        armamento_ = !armamento_;
+        annota(armamento_ ? "ARMAMENTO INSERITO" : "ARMAMENTO DISINSERITO");
+    }
+    if (id == "baie") {
+        // apre o chiude, come B; chiuse a mano, il selettore sta su CHI
+        c.baie = true;
+        baie_chi_ = baie_aperte_;
+    }
+    if (id == "sportello") c.sportello = true;
+    if (id == "carrello" && passi_ >= carrello_fine_) {
+        carrello_giu_ = !carrello_giu_;
+        carrello_fine_ = passi_ + 480;   // otto secondi: STIMA
+        annota(carrello_giu_ ? "CARRELLO GIÙ: IL VOLO NON LO SENTE ANCORA" : "CARRELLO SU");
+    }
+    if (id == "staz") non_collegato("STAZIONE");
+    if (id == "parac") non_collegato("PARACADUTE");
+    if (id == "getto") non_collegato("GETTO");
+    // motori e carburante
+    if (id == "mot1" || id == "mot2") sistemi_.interruttore_motore(id == "mot1" ? 0 : 1, aereo_);
+    if (id == "est1" || id == "est2") sistemi_.scarica_estintore(id == "est1" ? 0 : 1, aereo_);
+    if (id == "fermo_pc") c.volo.postbruciatore = true;
+    if (id == "manetta") {
+        c.volo.manetta_analogica = true;
+        c.volo.manetta = p.valore;
+        manetta_presa_ = true;
+    }
+    if (id == "avvio") {
+        if (strumenti().posizione("pompa_acc") == 0) {
+            annota("AVVIO: POMPA D'ACCENSIONE SPENTA");
+        } else if (!aereo_.motore_acceso(0) || !aereo_.motore_acceso(1)) {
+            sistemi_.interruttore_motore(aereo_.motore_acceso(0) ? 1 : 0, aereo_);
+        } else {
+            annota("AVVIO: I MOTORI SONO ACCESI");
+        }
+    }
+    if (id.size() == 2 && id[0] == 'p' && id[1] >= '1' && id[1] <= '4') sistemi_.pompa(id[1] - '1', aereo_);
+    if (id == "seq_aut" || id == "seq_pompe") non_collegato("SEQUENZA");
+    // la cloche
+    if (id == "cl_grilletto") c.sgancio = true;
+    if (id == "cl_aggancio") c.aggancio = true;
+    if (id == "cl_cursore") c.bersaglio = 1;
+    if (id == "cl_compensa") non_collegato("COMPENSATORE");
+    if (id == "cl_ap" || id == "ap") aereo_.sau(ModoSau::spento);
+    if (id == "cl_orizzonte") c.volo.orizzonte = true;
+    if (id == "cl_laser" || id == "las") c.laser = true;
+    // i tasti sulle manette e le contromisure
+    if (id == "man_radar" || id == "rad") rm_imposta(radar_meteo_emette() ? 1 : 2);
+    if (id == "man_freno") non_collegato("FRENO AEREO");
+    if (id == "man_bengala") lancio_contromisure(false, true);
+    if (id == "man_chaff") lancio_contromisure(true, false);
+    if (id == "lancio") lancio_contromisure(true, true);
+    if (id == "man_radio") trasmette_fino_ = passi_ + 120;
+    if (id == "man_campo") c.campo_ciclo = true;
+    if (id == "progr" || id == "disturbo" || id == "localizz" || id == "spo_vol") non_collegato(id == "progr" ? "PROGRAMMA" : id == "disturbo" ? "DISTURBO" : id == "localizz" ? "LOCALIZZATORE" : "VOLUME SPO-15");
+    // le luci
+    if (id == "rossa") {
+        cambia_luce_cabina();
+        if (verso < 0) cambia_luce_cabina(), cambia_luce_cabina();
+    }
+    if (id == "navig") luci_nav_ = (luci_nav_ + verso + 3) % 3;
+    if (id == "formaz") luci_formazione_ = !luci_formazione_;
+    if (id == "uv") uv_ = (uv_ + verso + 4) % 4;
+    // la navigazione
+    if (id == "pr_piu") scegli_prossimo_selezionabile();
+    if (id == "pr_meno" && !rotta_.empty()) {
+        const int n = static_cast<int>(rotta_.size());
+        selezionato_ = selezionato_ < 0 ? n - 1 : selezionato_ > prossimo_ ? selezionato_ - 1 : -1;
+    }
+    if (id == "fix") fix_navigazione();
+    if (id == "corr") {
+        pagina_[0] = NAV;
+        mfd_attivo_ = 0;
+    }
+    if (id == "nav_modo") non_collegato("MODO DEL CALCOLATORE");
+    // il radar
+    if (id == "radar_modo") rm_imposta(std::clamp(rm_posizione() + verso, 0, 6));
+    if (id == "settore") {
+        rm_stretto_ = !rm_stretto_;
+        for (auto& r : rm_eco_) r.fill(0);
+    }
+    if (id == "terreno") avionica_.interruttore(Avionica::relyef);
+    if (id == "pot_rid") non_collegato("POTENZA RIDOTTA");
+    if (id == "test") annota(avionica_.funziona(Avionica::spo15) ? "SPO-15: PROVA, SANO" : "SPO-15: PROVA, NON RISPONDE");
+    // IFF e radio
+    if (id == "iff_modo" || id == "iff_pericolo") non_collegato("IFF");
+    if (id == "iff_codice") iff_codice_ = (iff_codice_ + 1) % 64;
+    if (id == "canale" || id == "volume" || id == "soccorso" || id == "silenzio") non_collegato("RADIO");
+    // i sensori
+    if (id == "torretta") c.torretta = true;
+    if (id == "termico") {
+        cambia_canale();
+        if (!canale_ir() && canale_ == Canale::bl) cambia_canale();   // la leva è fra il termico e la TV: il canale BL dai tasti dell'MFD
+    }
+    if (id == "irst") non_collegato("IRST");
+    // l'elettrico
+    if (id == "gen1") avionica_.interruttore(Avionica::gen1);
+    if (id == "gen2") avionica_.interruttore(Avionica::gen2);
+    if (id == "batt") avionica_.interruttore_batteria();
+    // ossigeno, registratore: il vetro sente la temperatura, in passo_tempo
+    if (id == "misto" || id == "pressur") non_collegato(id == "misto" ? "OSSIGENO" : "PRESSURIZZAZIONE");
+    if (id == "reg") non_collegato("REGISTRATORE: IL NASTRO VA SEMPRE");
+    if (id == "segna") annota("SEGNO SUL NASTRO");
+    // l'orologio: il cronometro parte, si ferma, si azzera
+    if (id == "orologio") {
+        crono_modo_ = (crono_modo_ + 1) % 3;
+        if (crono_modo_ == 1) crono_da_ = passi_;
+        if (crono_modo_ == 2) crono_a_ = passi_;
+        lettura_id_ = "orologio";
+        lettura_fino_ = passi_ + 360;
+    }
+    (void)NON_COLLEGATO;
+}
+
+std::string VoloProva::lettura(const std::string& id) const {
+    const StrumentiVolo s = strumenti();
+    const auto numeri = [](double v, int d = 0) { return numero(v, d); };
+    if (id == "ekran") return s.ekran.empty() ? "EKRAN: NESSUN GUASTO. IL CLIC APRE LA PAGINA STAT" : "EKRAN: " + s.ekran + ". IL CLIC APRE LA PAGINA STAT";
+    if (id == "punto") return "PROSSIMO PUNTO E SCARTO SUL PIANO: + IN RITARDO, - IN ANTICIPO. " + (s.punto.empty() ? std::string("NESSUN PUNTO") : s.punto);
+    if (id == "pericolo") return std::string("PERICOLO: ") + (s.spia_pericolo ? "ACCESA, GUARDA LA PAGINA STAT" : "SPENTA");
+    if (id == "attenzione") return std::string("ATTENZIONE: ") + (s.spia_attenzione ? "ACCESA, GUARDA LA PAGINA STAT" : "SPENTA");
+    if (id == "carb_striscia") return "CARBURANTE " + numeri(s.carburante_kg) + " KG, CARTUCCE PPR " + std::to_string(s.ppr) + " E PPI " + std::to_string(s.ppi);
+    if (id == "kpp" || id == "kpp_r") return "ORIZZONTE: BECCHEGGIO " + numeri(s.kpp_becc_deg, 1) + "°, ROLLIO " + numeri(s.kpp_rollio_deg, 1) + "°";
+    if (id == "mach") return "MACH " + numeri(s.mach, 2);
+    if (id == "g") return "ACCELEROMETRO " + numeri(s.nz, 1) + " G";
+    if (id == "var") return "VARIOMETRO " + numeri(s.variometro_ms, 1) + " M/S";
+    if (id == "vel" || id == "vel_r") return "VELOCITÀ INDICATA " + numeri(s.velocita_kmh) + " KM/H";
+    if (id == "quota" || id == "quota_r") return "QUOTA " + numeri(s.quota_m) + " M";
+    if (id == "rv") return "RADIOALTIMETRO " + numeri(s.quota_radar_m) + " M. FINO A 600 SULLA SCALA";
+    if (id == "armi_display") return "NELLE BAIE: B1 " + std::to_string(s.armi_rimaste[0]) + ", B2 " + std::to_string(s.armi_rimaste[1]) + ". L'ASTERISCO È LA BAIA APERTA";
+    if (id == "carrello_spie") return s.carrello_in_moto ? "CARRELLO IN MOTO: SPIE ROSSE" : s.carrello_giu ? "CARRELLO GIÙ E BLOCCATO: SPIE VERDI" : "CARRELLO SU: SPIE SPENTE";
+    if (id == "giri") return "GIRI " + numeri(s.giri[0]) + " E " + numeri(s.giri[1]) + " %";
+    if (id == "tgas") return "TEMPERATURA DEI GAS " + numeri(s.temperatura_gas[0]) + " E " + numeri(s.temperatura_gas[1]) + " °C. STIMA DAI GIRI";
+    if (id == "idraulica") return "IDRAULICA " + numeri(s.idraulica_bar[0]) + " E " + numeri(s.idraulica_bar[1]) + " BAR";
+    if (id.size() == 2 && id[0] == 't' && id[1] >= '0' && id[1] <= '4') {
+        static constexpr const char* NOMI[5] = {"T0", "T1", "T2", "T3", "ALI"};
+        const int i = id[1] - '0';
+        return std::string("SERBATOIO ") + NOMI[i] + ": " + numeri(s.serbatoi_kg[i]) + " KG" + (sistemi_.serbatoio_isolato(i) ? ", CHIUSO" : "");
+    }
+    if (id == "carb_tot") return "CARBURANTE CHE ARRIVA AI MOTORI: " + numeri(s.carburante_kg) + " KG";
+    if (id == "baricentro") return s.baricentro_ok ? "BARICENTRO IN LIMITE: LA SEQUENZA È AUTOMATICA" : "BARICENTRO FUORI LIMITE";
+    if (id == "orologio") {
+        const std::uint64_t fine = crono_modo_ == 2 ? crono_a_ : passi_;
+        const int sec = crono_modo_ == 0 ? 0 : static_cast<int>((fine - crono_da_) / 60);
+        return "ORA DI BORDO " + due_cifre(static_cast<int>(s.ore), static_cast<int>(s.minuti)) + ". CRONOMETRO " + due_cifre(sec / 60, sec % 60) + (crono_modo_ == 1 ? " IN MARCIA" : crono_modo_ == 2 ? " FERMO" : "") + ". IL CLIC: PARTE, SI FERMA, SI AZZERA";
+    }
+    if (id == "bussola") return "BUSSOLA " + numeri(s.bussola_deg) + "°";
+    if (id == "cloche") return "LA CLOCHE SI MUOVE COL DESTRO TENUTO, O COI TASTI. I TASTI QUI SOPRA, E LA LORO LEGENDA, SI PREMONO";
+    if (id == "accens") return s.accensione ? "ACCENSIONE IN CORSO" : "ACCENSIONE: NESSUNA IN CORSO";
+    if (id == "ppr") return "CHAFF: " + std::to_string(s.ppr) + " CARTUCCE";
+    if (id == "ppi") return "BENGALA: " + std::to_string(s.ppi) + " CARTUCCE";
+    if (id == "radio_display") return "RADIO: " + s.radio_riga + ". NON COLLEGATA, NESSUNO RISPONDE";
+    if (id == "trasm") return s.trasmette ? "STAI EMETTENDO" : "SPIA DI TRASMISSIONE: LA ACCENDE IL TASTO 5 SULLA MANETTA";
+    if (id == "nav_riga1") return s.nav_riga[0];
+    if (id == "nav_riga2") return s.nav_riga[1] + ". LA DERIVA VERA SI SCOPRE CON UN FIX";
+    if (id == "emissione") return s.radar_emette ? "IL RADAR EMETTE: CHI ASCOLTA TI SENTE" : "IL RADAR NON EMETTE";
+    if (id == "iff_emette") return "IL TRASPONDITORE RISPONDEREBBE EMETTENDO. NON COLLEGATO: NESSUNO INTERROGA";
+    if (id == "pronta") return s.torretta_fuori ? "TORRETTA FUORI" : "TORRETTA DENTRO";
+    if (id == "raffr") return "LASER E SENSORE: " + s.sensore_raffr;
+    if (id == "pronto_irst") return "IRST: NON COLLEGATO, NON C'È ANCORA";
+    if (id == "volt") return "TENSIONE " + s.volt + (avionica_.su_batteria() ? ": A BATTERIA, RESTANO " + numeri(avionica_.batteria_s() / 60.0) + " MIN" : "");
+    if (id == "o2") return "OSSIGENO: 120 BAR. NON SI CONSUMA ANCORA";
+    if (id == "flusso") return "FLUSSO DELL'OSSIGENO: REGOLARE";
+    if (id == "nastro") return s.nastro + ": DALL'INIZIO DEL VOLO. IL REPLAY VIENE DA QUI";
+    if (id == "firma") return "FIRMA: QUANTO SEI GRANDE PER IL RADAR PIÙ VICINO, DA DOVE TI GUARDA LUI. SALE CON BAIE, TORRETTA, SPORTELLO E DANNI";
+    if (id == "spo15") return s.spo_contatto ? "SPO-15: " + (s.spo_tipo.empty() ? std::string("RADAR") : s.spo_tipo) + " A " + numeri(s.spo_rilevamento_deg) + "°" + (s.spo_aggancio ? ", TI HA AGGANCIATO" : "") : "SPO-15: NESSUN RADAR TI ILLUMINA";
+    if (id == "striscia") return "VELOCITÀ " + numeri(s.velocita_kmh) + " KM/H, QUOTA " + numeri(s.quota_m) + " M, CARBURANTE " + numeri(s.carburante_kg) + " KG";
+    return {};
+}
+
+std::string VoloProva::funzione_strumento(const std::string& id) {
+    // Che cos'è e a che cosa serve, col capitolo del manuale: il valore lo aggiunge lettura()
+    static const std::map<std::string, std::string, std::less<>> FUNZIONI = {
+        {"ekran", "EKRAN: LA RIGA DEL GUASTO PIÙ GRAVE. MANUALE 2.3"},
+        {"punto", "QUADRANTE DEL PUNTO DI ROTTA. IL CLIC APRE LA PAGINA PIAN. MANUALE 2.3"},
+        {"pericolo", "SPIA PERICOLO: UN ILLUMINATORE TI HA AGGANCIATO, DANNI GRAVI, O ABBATTUTI. IL CLIC APRE LA PAGINA STAT. MANUALE 2.8"},
+        {"attenzione", "SPIA ATTENZIONE: UN DANNO, LASER IN RAFFREDDAMENTO, LIMITE DI G O D'INCIDENZA, BAIE DAVANTI ALLA TORRETTA, VICINO AL LIMITE DELLA ZONA. IL CLIC APRE LA PAGINA STAT. MANUALE 2.8"},
+        {"carb_striscia", "CONTATORI: IL CARBURANTE E LE CARTUCCE DI CHAFF E BENGALA, SEMPRE IN VISTA. IL CLIC APRE LA PAGINA STAT. MANUALE 2.3"},
+        {"kpp", "KPP, ORIZZONTE, CONVENZIONE SOVIETICA: IN VIRATA RUOTA LA SAGOMA DELL'AEREO, NON L'ORIZZONTE; IL BECCHEGGIO È IL NASTRO CHE SALE E SCENDE. MANUALE 2.3"},
+        {"kpp_r", "ORIZZONTE DI RISERVA: SI LEGGE COME IL KPP. MANUALE 2.4"},
+        {"mach", "MACHMETRO: LA VELOCITÀ IN RAPPORTO A QUELLA DEL SUONO. MANUALE 2.3"},
+        {"g", "ACCELEROMETRO: IL FATTORE DI CARICO, DA -3 A 9 G. MANUALE 2.3"},
+        {"var", "VARIOMETRO: QUANTO SALI O SCENDI, FINO A 150 M/S. MANUALE 2.3"},
+        {"vel", "ANEMOMETRO: LA VELOCITÀ INDICATA, IN CENTINAIA DI KM/H. VIENE DAL TUBO DI PITOT, CHE SI GHIACCIA E SI ROMPE. MANUALE 2.3"},
+        {"vel_r", "ANEMOMETRO DI RISERVA. MANUALE 2.4"},
+        {"quota", "ALTIMETRO BAROMETRICO: LA LANCETTA LUNGA FA UN GIRO OGNI 1000 M, QUELLA CORTA OGNI 10000. MANUALE 2.3"},
+        {"quota_r", "ALTIMETRO DI RISERVA: UN GIRO OGNI 1000 M. MANUALE 2.4"},
+        {"rv", "RADIOALTIMETRO: L'ALTEZZA VERA SUL TERRENO SOTTO DI TE. MANUALE 2.3"},
+        {"armi_display", "STAZIONI: QUANTE ARMI RESTANO PER STAZIONE. MANUALE 2.4"},
+        {"carrello_spie", "SPIE DEL CARRELLO: TRE VERDI, GIÙ E BLOCCATO; TRE ROSSE, IN MOTO. MANUALE 2.4"},
+        {"giri", "GIRI DEI MOTORI, IN PERCENTUALE: DUE LANCETTE, NUMERATE 1 E 2. MANUALE 2.4"},
+        {"tgas", "TEMPERATURA DEI GAS: DUE LANCETTE, NUMERATE 1 E 2, IN CENTINAIA DI GRADI. MANUALE 2.4"},
+        {"idraulica", "PRESSIONE DEI DUE IMPIANTI IDRAULICI, UNO PER MOTORE. MANUALE 2.4"},
+        {"t0", "SERBATOIO T0: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
+        {"t1", "SERBATOIO T1: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
+        {"t2", "SERBATOIO T2: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
+        {"t3", "SERBATOIO T3: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
+        {"t4", "SERBATOI ALARI: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
+        {"carb_tot", "TOTALE DEL CARBURANTE. MANUALE 3.6"},
+        {"baricentro", "SPIA DEL BARICENTRO. MANUALE 2.4"},
+        {"bussola", "BUSSOLA DI RISERVA: LA PRUA, A DECINE DI GRADI SUL NASTRO. MANUALE 2.4"},
+        {"accens", "SPIA DI ACCENSIONE. MANUALE 2.5"},
+        {"ppr", "CARTUCCE DI CHAFF RIMASTE. MANUALE 2.5"},
+        {"ppi", "CARTUCCE DI BENGALA RIMASTE. MANUALE 2.5"},
+        {"radio_display", "DISPLAY DELLA RADIO R-862. MANUALE 2.5"},
+        {"trasm", "SPIA DI TRASMISSIONE: QUANDO LA RADIO EMETTE. MANUALE 2.5"},
+        {"nav_riga1", "CALCOLATORE: IL PROSSIMO PUNTO, LA DISTANZA E IL TEMPO. MANUALE 2.9"},
+        {"nav_riga2", "CALCOLATORE: CON CHE COSA SA DOVE SEI. MANUALE 2.9"},
+        {"emissione", "SPIA DI EMISSIONE DEL RADAR. OGNI EMISSIONE SI PAGA. MANUALE 2.6"},
+        {"iff_emette", "IFF. MANUALE 2.9"},
+        {"pronta", "SPIA DELLA TORRETTA. MANUALE 2.9"},
+        {"raffr", "SPIA DEL CALORE DEL LASER. MANUALE 2.9"},
+        {"pronto_irst", "SPIA DELL'IRST. MANUALE 2.9"},
+        {"volt", "VOLTMETRO: 27 V COI GENERATORI, 24 A BATTERIA. MANUALE 2.9"},
+        {"o2", "MANOMETRO DELL'OSSIGENO. MANUALE 2.9"},
+        {"flusso", "SPIA DEL FLUSSO DI OSSIGENO. MANUALE 2.9"},
+        {"nastro", "REGISTRATORE: IL TEMPO DEL NASTRO. MANUALE 2.9"},
+        {"firma", "INDICATORE DI FIRMA, SETTORE PER SETTORE. MANUALE, CAPITOLO 6"},
+        {"spo15", "SPO-15, L'AVVISATORE RADAR: DA DOVE TI ILLUMINANO E DI CHE TIPO È IL RADAR. MANUALE, CAPITOLO 6"},
+        {"cloche", "CLOCHE. MANUALE 3.2"},
+        {"striscia", "STRISCIA: IL MINIMO DEI DATI QUANDO NON C'È IL PANNELLO. MANUALE 2.8"},
+    };
+    const auto it = FUNZIONI.find(id);
+    return it == FUNZIONI.end() ? std::string{} : it->second;
+}
+
+std::string VoloProva::aiuto_pannello(const std::string& zona) {
+    static const std::map<std::string, std::string, std::less<>> PANNELLI = {
+        {"palpebra", "PALPEBRA: GUASTI, SPIE GENERALI, CARBURANTE E CARTUCCE, SEMPRE IN VISTA. MANUALE 2.3"},
+        {"volo", "STRUMENTI DI VOLO: ASSETTO, MACH, G, VELOCITÀ, QUOTA, RADIOALTIMETRO, VARIOMETRO. MANUALE 2.3"},
+        {"mfd_s", "MFD SINISTRO, VERDE: CARTA, NAVIGAZIONE, PIANO, RCS, RADAR METEO E SAU. I TASTI ATTORNO SCELGONO. MANUALE 2.3.1"},
+        {"mfd_d", "MFD DESTRO, AMBRA: TORRETTA, ARMI, REGISTRATORE, STATO DEL MEZZO. I TASTI ATTORNO SCELGONO. MANUALE 2.3.1"},
+        {"minacce", "MINACCE E FIRMA: CHI TI VEDE, E QUANTO TI VEDE. SOTTO, LE SPIE DI RADAR, LASER E SAU. MANUALE, CAPITOLO 6"},
+        {"armi", "ARMAMENTO E CARRELLO: LE COSE CHE CAMBIANO LA FIRMA E LO SGANCIO. MANUALE 2.4"},
+        {"motori", "MOTORI E CARBURANTE: GIRI, TEMPERATURA, IDRAULICA, I CINQUE SERBATOI. MANUALE 2.4 E 3.6"},
+        {"riserva", "STRUMENTI DI RISERVA: PER QUANDO I PRINCIPALI TI TRADISCONO. OROLOGIO E BUSSOLA. MANUALE 2.4"},
+        {"cloche", "LA CLOCHE E I SUOI SETTE TASTI, ANCHE DALLA LEGENDA. MANUALE 2.4 E 3.2"},
+        {"manette", "MANETTE: LE POSIZIONI, IL FERMO DEL POSTBRUCIATORE E SEI TASTI. MANUALE 2.5"},
+        {"avviamento", "AVVIAMENTO DEI MOTORI. MANUALE 2.5 E 3.6"},
+        {"carburante_pompe", "POMPE E SEQUENZA: QUALI SERBATOI ARRIVANO AI MOTORI. MANUALE 2.5"},
+        {"contromisure", "CONTROMISURE: CHAFF E BENGALA. I MISSILI NON LE SENTONO ANCORA. MANUALE 2.9"},
+        {"luci", "LUCI: DI NOTTE TI TRADISCONO. DA TENERE SPENTE IN MISSIONE. MANUALE 2.7"},
+        {"radio", "RADIO R-862: NON COLLEGATA, NESSUNO RISPONDE. MANUALE 2.9"},
+        {"navigazione_pnk", "NAVIGAZIONE: IL PUNTO DI ROTTA E LA CORREZIONE DELL'INERZIALE. MANUALE 2.5"},
+        {"radar_pannello", "RADAR: IL RADAR METEO E IL RELYEF. CHI EMETTE SI FA SENTIRE. MANUALE 2.6 E 2.7"},
+        {"guerra_elettronica", "GUERRA ELETTRONICA: L'SPO-15. IL DISTURBO VERRÀ. MANUALE 2.9"},
+        {"iff", "IFF: NON COLLEGATO, NESSUNO INTERROGA. MANUALE 2.9"},
+        {"sensori_alimentazione", "SENSORI: TORRETTA, CANALE TERMICO, CALORE DEL LASER. MANUALE, CAPITOLO 7"},
+        {"elettrico", "ELETTRICO: I GENERATORI E LA BATTERIA. L'AEREO È A COMANDI ELETTRICI. MANUALE 2.9"},
+        {"ossigeno", "OSSIGENO, ARIA E REGISTRATORE. LA TEMPERATURA ASCIUGA IL VETRO. MANUALE 2.9"},
+    };
+    const auto it = PANNELLI.find(zona);
+    return it == PANNELLI.end() ? std::string{} : it->second;
+}
+
+std::string VoloProva::testo_strumento(const std::string& id) const {
+    const std::string f = funzione_strumento(id), l = lettura(id);
+    return f.empty() || l.empty() ? f + l : f + ". ADESSO: " + l;
+}
+
+std::string VoloProva::aiuto_comando(const std::string& id) {
+    static const std::map<std::string, std::string, std::less<>> AIUTI = {
+        {"inserito", "ARMAMENTO: DISINSERITO, LO SGANCIO È NEGATO. A MISSIONE IN CORSO PARTE INSERITO"},
+        {"baie", "BAIE: APRE O CHIUDE, COME B. APERTE, LA FIRMA SALE"},
+        {"staz", "STAZIONE:" + std::string(NON_COLLEGATO) + "LA SEQUENZA DELLE ARMI È AUTOMATICA FINCHÉ IL CARICO NON C'È"},
+        {"carrello", "CARRELLO: OTTO SECONDI PER ANDARE. IL VOLO NON LO SENTE ANCORA: RESISTENZA E GUASTI VERRANNO COL DECOLLO E L'ATTERRAGGIO"},
+        {"parac", "PARACADUTE FRENO:" + std::string(NON_COLLEGATO) + "VERRÀ CON L'ATTERRAGGIO"},
+        {"getto", "GETTO D'EMERGENZA:" + std::string(NON_COLLEGATO) + "VERRÀ COL CARICO"},
+        {"mot1", "MOTORE 1: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},
+        {"mot2", "MOTORE 2: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},
+        {"est1", "FUOCO 1: PREMUTA, SCARICA L'ESTINTORE DI QUEL MOTORE. UNA SCARICA SOLA: PRIMA SPEGNETELO"},
+        {"est2", "FUOCO 2: PREMUTA, SCARICA L'ESTINTORE DI QUEL MOTORE. UNA SCARICA SOLA: PRIMA SPEGNETELO"},
+        {"seq_aut", "SEQUENZA DEI SERBATOI:" + std::string(NON_COLLEGATO) + "LA SEQUENZA È SEMPRE AUTOMATICA. PER CHIUDERE UN SERBATOIO CI SONO LE POMPE, F8"},
+        {"fermo_pc", "FERMO DEL POSTBRUCIATORE: LO ACCENDE O LO SPEGNE, COME TAB"},
+        {"manetta", "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE. TENUTO, LE TRASCINI"},
+        {"man_radar", "TASTO 1, RADAR: METTE IL RADAR METEO A EMETTERE O IN ATTESA. EMETTE: CHI ASCOLTA TI SENTE"},
+        {"man_freno", "TASTO 2, FRENO AEREO:" + std::string(NON_COLLEGATO) + "L'AEREO NON NE HA ANCORA UNO NEL MODELLO DI VOLO"},
+        {"man_bengala", "TASTO 3, BENGALA: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
+        {"man_chaff", "TASTO 4, CHAFF: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
+        {"man_radio", "TASTO 5, RADIO: ACCENDE LA SPIA DI TRASMISSIONE. NESSUNO RISPONDE: LA RADIO NON È COLLEGATA"},
+        {"man_campo", "TASTO 6, CAMPO DELLA TORRETTA: IN CICLO, COME SULLA PAGINA TV"},
+        {"pompa_acc", "POMPA D'ACCENSIONE: SERVE AL PULSANTE AVVIO"},
+        {"avvio", "AVVIO: PROVA A RIACCENDERE IL MOTORE FERMO. VUOLE LA POMPA D'ACCENSIONE"},
+        {"p1", "POMPA DI T0: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
+        {"p2", "POMPA DI T1: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
+        {"p3", "POMPA DI T2: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
+        {"p4", "POMPA DI T3: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
+        {"seq_pompe", "SEQUENZA:" + std::string(NON_COLLEGATO) + "È SEMPRE AUTOMATICA"},
+        {"progr", "PROGRAMMA DELLE CONTROMISURE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LE CONTROMISURE VERE"},
+        {"salva", "CARTUCCE PER SALVA: 1, 2, 4 O 8"},
+        {"lancio", "LANCIO: UNA SALVA DI CHAFF E BENGALA. I MISSILI NON LE SENTONO ANCORA"},
+        {"navig", "LUCI DI NAVIGAZIONE: SPENTE, DEBOLI, FORTI. DI NOTTE TI VEDONO DA DECINE DI KM"},
+        {"formaz", "LUCI DI FORMAZIONE: PER CHI VOLA CON TE. DA TERRA SI VEDONO POCO, MA SI VEDONO"},
+        {"uv", "ULTRAVIOLETTO: FA BRILLARE LE SCALE DEGLI STRUMENTI. SPENTO, DI NOTTE NON LI LEGGI; ALTO, FUORI VEDI UN PO' MENO"},
+        {"rossa", "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J"},
+        {"canale", "CANALE RADIO:" + std::string(NON_COLLEGATO) + "CAMBIA IL DISPLAY, NESSUNO RISPONDE"},
+        {"volume", "VOLUME RADIO:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA IL SONORO"},
+        {"soccorso", "ASCOLTO DI SOCCORSO:" + std::string(NON_COLLEGATO) + "NESSUNO CHIAMA"},
+        {"silenzio", "SILENZIO RADIO:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA CHI TI ASCOLTA"},
+        {"nav_modo", "MODO DEL CALCOLATORE:" + std::string(NON_COLLEGATO) + "LA ROTTA SI COMANDA DALLA PAGINA SAU"},
+        {"pr_meno", "PR-: SCEGLIE IL PUNTO DI ROTTA PRECEDENTE, COME SEL SULLA PAGINA PIAN"},
+        {"pr_piu", "PR+: SCEGLIE IL PUNTO DI ROTTA SEGUENTE, COME SEL SULLA PAGINA PIAN"},
+        {"fix", "FIX: CORREGGE L'INERZIALE SUL PUNTO O SUL RADIOFARO SCELTO, COME SULLA PAGINA NAV"},
+        {"corr", "CORR: APRE LA PAGINA NAV, DOVE SI SCEGLIE CON CHE COSA CORREGGERE"},
+        {"radar_modo", "RADAR METEO: SPENTO, IN ATTESA, METEO, RID, KONTUR, ZEMLIA, SNOS. COME IL TASTO MOD SULLA PAGINA MET"},
+        {"settore", "SETTORE DEL RADAR METEO: LARGO O STRETTO"},
+        {"pot_rid", "POTENZA RIDOTTA:" + std::string(NON_COLLEGATO) + "IL RADAR METEO NON HA QUESTA REGOLAZIONE NEL MODELLO"},
+        {"terreno", "RELYEF: IL RADAR CHE SEGUE IL TERRENO. COL COPERCHIO CHIUSO È STACCATO, COME SULLA PAGINA AVI"},
+        {"disturbo", "DISTURBO:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
+        {"localizz", "LOCALIZZATORE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
+        {"spo_vol", "VOLUME DELL'SPO-15:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA IL SONORO"},
+        {"test", "PROVA DELL'SPO-15: DICE SE RISPONDE"},
+        {"iff_modo", "IFF:" + std::string(NON_COLLEGATO) + "NESSUNO INTERROGA, E CHI TI SENTE NON SA CHI SEI"},
+        {"iff_codice", "CODICE DELL'IFF: IL CLIC LO CAMBIA. NON COLLEGATO"},
+        {"iff_pericolo", "PERICOLO DELL'IFF:" + std::string(NON_COLLEGATO) + "NESSUNO INTERROGA"},
+        {"torretta", "TORRETTA: FUORI O DENTRO, QUATTRO SECONDI. FUORI, LA FIRMA SALE"},
+        {"termico", "TERMICO: IL CANALE DELLA TORRETTA FRA TV E TERMICO. IL BL SI SCEGLIE SULLA PAGINA TV"},
+        {"irst", "IRST:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA"},
+        {"gen1", "GENERATORE 1: STACCATI TUTTI E DUE, SI VA A BATTERIA, E A OGNI COSA ELETTRICA RESTA UN PO' DI TEMPO"},
+        {"gen2", "GENERATORE 2: STACCATI TUTTI E DUE, SI VA A BATTERIA, E A OGNI COSA ELETTRICA RESTA UN PO' DI TEMPO"},
+        {"batt", "BATTERIA: SENZA GENERATORI E SENZA DI LEI I COMANDI SONO MORTI, E L'AEREO È A COMANDI ELETTRICI"},
+        {"misto", "OSSIGENO 100% O MISTO:" + std::string(NON_COLLEGATO) + "IL PILOTA NON RESPIRA ANCORA"},
+        {"temp", "TEMPERATURA: L'ARIA CALDA SUL VETRO. PIÙ CALDA, SI APPANNA MENO E SI ASCIUGA PRIMA"},
+        {"pressur", "PRESSURIZZAZIONE:" + std::string(NON_COLLEGATO) + "IL PILOTA NON RESPIRA ANCORA"},
+        {"reg", "REGISTRATORE:" + std::string(NON_COLLEGATO) + "IL NASTRO VA SEMPRE"},
+        {"segna", "SEGNA: METTE UN SEGNO NEL REGISTRO DEL VOLO"},
+        {"orologio", "OROLOGIO: IL CLIC FA PARTIRE, FERMA E AZZERA IL CRONOMETRO"},
+        {"cl_grilletto", "GRILLETTO: SGANCIA L'ARMA SCELTA, COME SPAZIO. IL CANNONE ANCORA NON C'È"},
+        {"cl_aggancio", "AGGANCIO: L'INSEGUIMENTO DELLA TORRETTA, AREA POI PUNTO"},
+        {"cl_cursore", "CAPPELLO DEL CURSORE: COL CLIC SCORRE LA LISTA DEI BERSAGLI. IL CURSORE SI MUOVE COL MOUSE SULL'IMMAGINE"},
+        {"cl_compensa", "COMPENSATORE:" + std::string(NON_COLLEGATO) + "I COMANDI ELETTRICI COMPENSANO DA SOLI"},
+        {"cl_ap", "AUTOPILOTA FUORI: SCOLLEGA IL SAU IN QUALUNQUE MODO SIA"},
+        {"cl_orizzonte", "RITORNO ALL'ORIZZONTE: IL SAU RIMETTE L'AEREO IN PIANO"},
+        {"cl_laser", "LASER: ACCENDE O SPEGNE IL LASER, COME L"},
+        {"rad", "RAD: METTE IL RADAR METEO A EMETTERE O IN ATTESA"},
+        {"las", "LAS: ACCENDE O SPEGNE IL LASER, COME L"},
+        {"ap", "AP: PREMUTA, SCOLLEGA IL SAU IN QUALUNQUE MODO SIA"},
+        {"sportello", "SPORTELLO DEL CANNONE: CHIUSO, AUTO, APERTO, COME U. APERTO LA FIRMA SALE DI FRONTE E DA SOPRA. IN AUTO SI APRIRÀ AL TIRO, CHE ANCORA NON C'È"},
+    };
+    const auto it = AIUTI.find(id);
+    return it == AIUTI.end() ? std::string{} : it->second + ". MANUALE 2.9";
+}
+
+void VoloProva::disegna_evidenza(Tela& t, const StrumentiVolo& s) const {
+    // quel che ha sotto il puntatore si può toccare, e si vede; quel che si è appena toccato si accende
+    if (mostra_comandi_)
+        for (const auto& e : Cockpit::elementi()) {
+            const Rettangolo z = cockpit_.zona(vista_, e.zona);
+            if (z.w > 0) t.cornice(z.x + e.x, z.y + e.y, e.w > 0 ? e.w : z.w, e.w > 0 ? e.h : z.h, blocco::HUD + 7);
+        }
+    if (passi_ < premuto_fino_) t.cornice(premuto_r_.x - 1, premuto_r_.y - 1, premuto_r_.w + 2, premuto_r_.h + 2, blocco::HUD + 7);
+    if (puntatore_.x < 0 || ingr_.livello == 3) return;
+    int x = puntatore_.x, y = puntatore_.y;
+    punto_in_sorgente(x, y);
+    const auto cp = cockpit_.comando_sotto(vista_, x, y, &s);
+    if (!cp.id.empty()) t.cornice(cp.r.x - 1, cp.r.y - 1, cp.r.w + 2, cp.r.h + 2, blocco::AMBRA + 5);
+}
+
+}  // namespace prizrak

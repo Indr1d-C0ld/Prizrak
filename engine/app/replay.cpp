@@ -230,6 +230,7 @@ ComandiBanco RegistroComandi::puliti(const ComandiBanco& c) {
     ComandiBanco o = c;
     o.conferma = false;
     o.luce_cabina = false;
+    o.aiuti = false;
     o.volo.riparti = false;
     o.volo.cloche_x = static_cast<float>(c.volo.cloche_x);
     o.volo.cloche_y = static_cast<float>(c.volo.cloche_y);
