@@ -82,6 +82,46 @@ TEST_CASE("bordi lisci: un rettangolo, due retini e una riga di un pixel restano
     CHECK(grigio(im, 100 * 4 - 1, 100 * 4) == 0);
 }
 
+TEST_CASE("bordi lisci: il retino Bayer del gioco resta com'è a tutti i suoi 16 livelli, e dove due livelli si toccano") {
+    static constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+    for (int livello = 1; livello < 16; ++livello) {
+        Prova p;
+        // un riquadro al centro su un fondo pieno; le prime due righe e colonne dell'orlo si guardano a parte
+        for (int y = 100; y < 300; ++y)
+            for (int x = 100; x < 400; ++x) p.at(x, y) = BAYER4[y & 3][x & 3] < livello ? 180 : 60;
+        // accanto, il livello dopo: un confine fra due retini
+        for (int y = 100; y < 300; ++y)
+            for (int x = 400; x < 500; ++x) p.at(x, y) = BAYER4[y & 3][x & 3] < livello + 1 ? 180 : 60;
+        Immagine im;
+        im.elabora(p.ind.data(), p.lut, {}, 4);
+        int mescolati = 0;
+        for (int Y = 104 * 4; Y < 296 * 4; ++Y)
+            for (int X = 104 * 4; X < 496 * 4; ++X) {
+                const int g = grigio(im, X, Y);
+                if (g != 180 && g != 60) ++mescolati;
+            }
+        CAPTURE(livello);
+        CHECK(mescolati == 0);
+    }
+}
+
+TEST_CASE("bordi lisci: il retino non ferma i gradini veri, nemmeno quelli che vi corrono accanto") {
+    Prova p;
+    static constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+    // sotto la retta un pieno chiaro; lontano, un retino
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x) p.at(x, y) = y > 100.3 + x * 0.21 ? 200 : x > 500 && y < 80 ? (BAYER4[y & 3][x & 3] < 6 ? 90 : 40) : 40;
+    Immagine im;
+    im.elabora(p.ind.data(), p.lut, {}, 4);
+    int mescolati = 0;
+    for (int X = 40 * 4; X < 400 * 4; ++X)
+        for (int Y = 0; Y < im.altezza(); ++Y) {
+            const int g = grigio(im, X, Y);
+            mescolati += g != 200 && g != 40;
+        }
+    CHECK(mescolati > 360 * 4 / 2);
+}
+
 TEST_CASE("bordi lisci: una linea sottile inclinata non si spezza e non perde luce") {
     Prova p;
     double vera = 0.0;

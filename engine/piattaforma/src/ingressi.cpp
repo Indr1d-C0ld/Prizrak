@@ -80,6 +80,7 @@ void Ingressi::premi(Azione a, const std::string& da, EventiFotogramma& ev) {
     if (a == Azione::esci) ev.indietro = true;
     if (a == Azione::istantanea) ev.istantanea = true;
     if (a == Azione::uscita_schermo) ev.cambia_uscita = true;
+    if (a == Azione::musica) ev.cambia_musica = true;
     if (a == Azione::vista_banco) ev.scena = 1;
     if (a == Azione::vista_frontale || a == Azione::vista_alta || a == Azione::vista_carta || a == Azione::vista_sensore ||
         a == Azione::vista_pannello || a == Azione::vista_console_sinistra || a == Azione::vista_console_destra ||
@@ -121,7 +122,9 @@ EventiFotogramma Ingressi::raccogli() {
                 if (tastierino(sc)) tastiera_tastierino_ = e.key.which;
                 const char* grezzo = SDL_GetKeyboardNameForID(e.key.which);
                 const std::string nome = maiuscolo(grezzo);
-                const Azione a = comandi_.azione_tasto(grezzo ? grezzo : "", sc);
+                Azione a = Azione::nessuna;
+                if (SDL_GetModState() & SDL_KMOD_ALT) a = comandi_.azione_tasto(grezzo ? grezzo : "", sc | ALT_PIU);
+                if (a == Azione::nessuna) a = comandi_.azione_tasto(grezzo ? grezzo : "", sc);
                 pressioni_[{TASTIERA | e.key.which, sc}] = a;
                 premi(a, nome.empty() ? "TASTIERA" : nome, ev);
                 break;

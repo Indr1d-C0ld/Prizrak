@@ -22,6 +22,10 @@ struct Opzioni {
     int volume = 8;                  // 0–10: il Morse dell'ARK
     int volume_generale = 10;        // 0–10
     int volume_effetti = 8;          // 0–10: i suoni dell'aereo e del mondo
+    bool voci_radio = true;          // in onda le voci vere; spente, il borbottio di prima
+    bool musica = true;              // anche con Alt+M
+    int volume_musica = 7;           // 0–10
+    int scheda_musica = 0;           // 0 Roland MT-32, 1 Sound Blaster: lo stesso spartito
     double tono_hz = 1020.0;         // l'altezza del Morse
     int scala_finestra = 2;
     bool schermo_intero = false, vsync = true;

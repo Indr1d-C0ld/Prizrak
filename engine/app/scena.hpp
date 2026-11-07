@@ -128,6 +128,8 @@ public:
     virtual bool chiede_uscita() const { return false; }   // dal menù di pausa
     virtual bool in_cattura() const { return false; }      // la pagina aspetta un tasto da assegnare
     virtual void cambia_uscita() {}   // F10 con le opzioni: così resta anche per la prossima volta
+    virtual void cambia_musica() {}   // Alt+M con le opzioni: anche questo resta
+    virtual const char* brano() const { return nullptr; }   // la musica che ci vuole adesso: tema, briefing, furtivo, azione, vittoria, sconfitta
     virtual bool tono_morse() const { return false; }   // il Morse in cuffia: solo per l'audio, fuori dalla simulazione
     virtual SuonoRadio suono_radio() const { return {}; }   // la radio in cuffia: anche questa fuori
     virtual void suoni(StatoSuoni&) {}                      // motore, vento e i suoni di una volta da quando si è chiesto: anche questi

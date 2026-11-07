@@ -328,6 +328,26 @@ void ScenaMissione::disegna_pausa(Tela& t) {
     }
 }
 
+const char* ScenaMissione::brano() const {
+    switch (fase_) {
+        case Fase::scelta: case Fase::opzioni: return "tema";
+        case Fase::briefing: return "briefing";
+        case Fase::replay: return nullptr;
+        case Fase::debriefing: {
+            if (!missione_) return "tema";
+            const EsitoMissione e = missione_->esito();
+            return e == EsitoMissione::riuscita ? "vittoria" : e == EsitoMissione::fallita ? "sconfitta" : "briefing";
+        }
+        case Fase::volo: {
+            // Furtiva finché nessuno ti ha agganciato; poi azione, e resta per mezzo minuto: la musica non deve inseguire una spia che lampeggia
+            const double ora = static_cast<double>(volo_->passi()) / 60.0;
+            if (volo_->in_pericolo()) azione_fino_s_ = ora + 30.0;
+            return ora < azione_fino_s_ ? "azione" : "furtivo";
+        }
+    }
+    return nullptr;
+}
+
 void ScenaMissione::cambia_uscita() {
     opzioni_.uscita_nitida = !opzioni_.uscita_nitida;
     applica_opzioni();

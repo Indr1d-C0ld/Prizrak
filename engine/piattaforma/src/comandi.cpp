@@ -38,9 +38,10 @@ MappaTasti leggi_tasti(const std::string& percorso, const toml::table& t, const 
     MappaTasti m;
     for (const auto& [chiave, valore] : t) {
         const std::string nome(chiave.str());
-        const SDL_Scancode sc = SDL_GetScancodeFromName(nome.c_str());
+        const bool con_alt = nome.rfind("Alt+", 0) == 0;
+        const SDL_Scancode sc = SDL_GetScancodeFromName(con_alt ? nome.c_str() + 4 : nome.c_str());
         if (sc == SDL_SCANCODE_UNKNOWN) errore(percorso, "[" + sezione + "] tasto sconosciuto «" + nome + "»");
-        m.tasti[sc] = azione(percorso, valore, "[" + sezione + "] " + nome);
+        m.tasti[sc | (con_alt ? ALT_PIU : 0)] = azione(percorso, valore, "[" + sezione + "] " + nome);
     }
     return m;
 }
@@ -76,7 +77,7 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_LSHIFT, Azione::lento}, {SDL_SCANCODE_RSHIFT, Azione::lento},
         {SDL_SCANCODE_Z, Azione::campo_ciclo}, {SDL_SCANCODE_A, Azione::asservire},
         {SDL_SCANCODE_T, Azione::torretta}, {SDL_SCANCODE_K, Azione::scatto},
-        {SDL_SCANCODE_F10, Azione::uscita_schermo}, {SDL_SCANCODE_F12, Azione::istantanea},
+        {SDL_SCANCODE_F10, Azione::uscita_schermo}, {static_cast<SDL_Scancode>(SDL_SCANCODE_M | ALT_PIU), Azione::musica}, {SDL_SCANCODE_F12, Azione::istantanea},
         {SDL_SCANCODE_ESCAPE, Azione::esci}, {SDL_SCANCODE_F1, Azione::vista_frontale}, {SDL_SCANCODE_F2, Azione::vista_alta},
         {SDL_SCANCODE_F3, Azione::vista_carta}, {SDL_SCANCODE_F6, Azione::vista_sensore}, {SDL_SCANCODE_F7, Azione::vista_pannello},
         {SDL_SCANCODE_F8, Azione::vista_console_sinistra}, {SDL_SCANCODE_F9, Azione::vista_console_destra},
@@ -232,7 +233,8 @@ void Comandi::scrivi(const std::string& percorso) const {
       << "\ninverti_mouse = " << si_no(b.inverti_mouse) << "\npixel_fondo_scala = " << b.pixel_fondo_scala << "\n\n[tastiera]\n";
     const auto tasti_in_ordine = [](const MappaTasti& m) { return std::map<int, Azione>(m.tasti.begin(), m.tasti.end()); };
     const auto nome = [](int sc) {
-        std::string q = SDL_GetScancodeName(static_cast<SDL_Scancode>(sc));
+        std::string q = SDL_GetScancodeName(static_cast<SDL_Scancode>(sc & ~ALT_PIU));
+        if (sc & ALT_PIU) q = "Alt+" + q;
         return "\"" + std::string(q == "\"" ? "\\\"" : q == "\\" ? "\\\\" : q) + "\"";
     };
     for (const auto& [sc, a] : tasti_in_ordine(tastiera)) f << nome(sc) << " = \"" << nome_azione(a) << "\"\n";

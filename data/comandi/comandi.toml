@@ -6,7 +6,7 @@
 # Azioni: brandeggio_su, brandeggio_giu, brandeggio_sinistra, brandeggio_destra, brandeggio_su_sinistra,
 # brandeggio_su_destra, brandeggio_giu_sinistra, brandeggio_giu_destra, lento, campo_stretto, campo_largo,
 # bersaglio_dopo, bersaglio_prima, bersaglio_vai, segna_punto,
-# campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, esci,
+# campo_ciclo, asservire, aggancio, laser, canale, scatto, torretta, istantanea, uscita_schermo, musica, esci,
 # vista_banco (il banco di prova della torretta).
 # Viste del cockpit: vista_frontale, vista_alta, vista_carta (la carta di controllo con le bolle di scoperta),
 # vista_sensore, vista_pannello, vista_console_sinistra, vista_console_destra, vista_fianco_sinistro,
@@ -81,6 +81,7 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "T" = "torretta"
 "K" = "scatto"
 "F10" = "uscita_schermo"
+"Alt+M" = "musica"
 "F12" = "istantanea"
 "Escape" = "esci"
 "F1" = "vista_frontale"

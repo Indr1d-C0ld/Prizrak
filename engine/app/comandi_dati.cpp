@@ -14,7 +14,7 @@ constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI
     "brandeggio_su_sinistra", "brandeggio_su_destra", "brandeggio_giu_sinistra", "brandeggio_giu_destra",
     "lento", "campo_stretto", "campo_largo", "campo_ciclo", "asservire",
     "aggancio", "laser", "canale", "scatto", "torretta",
-    "istantanea", "uscita_schermo", "esci", "vista_banco", "vista_frontale",
+    "istantanea", "uscita_schermo", "musica", "esci", "vista_banco", "vista_frontale",
     "cloche_avanti", "cloche_indietro", "cloche_sinistra", "cloche_destra", "pedale_sinistro", "pedale_destro",
     "manetta_piu", "manetta_meno", "postbruciatore", "orizzonte", "quota", "riparti", "vista_carta",
     "baie", "sgancio",
@@ -117,7 +117,7 @@ const std::vector<VoceAzione>& catalogo_azioni() {
         {A::mfd_tasto_9, "TASTO 9 DELL'MFD", "MFD 9", "MFD"}, {A::mfd_tasto_10, "TASTO 10 DELL'MFD", "MFD 10", "MFD"},
         {A::luce_cabina, "LUCE ROSSA DELLA CABINA", "LUCE", "PROGRAMMA"}, {A::conferma, "CONFERMA: DECOLLO, NUOVA MISSIONE", "CONFERMA", "PROGRAMMA"}, {A::fine_missione, "CHIUDI IL VOLO", "FINE VOLO", "PROGRAMMA"},
         {A::pausa, "PAUSA", "PAUSA", "PROGRAMMA"}, {A::opzioni, "OPZIONI", "OPZIONI", "PROGRAMMA"}, {A::aiuti, "CARTELLINI DI AIUTO", "AIUTI", "PROGRAMMA"},
-        {A::istantanea, "ISTANTANEA", "FOTO", "PROGRAMMA"}, {A::uscita_schermo, "USCITA DELLO SCHERMO", "USCITA", "PROGRAMMA"},
+        {A::istantanea, "ISTANTANEA", "FOTO", "PROGRAMMA"}, {A::uscita_schermo, "USCITA DELLO SCHERMO", "USCITA", "PROGRAMMA"}, {A::musica, "MUSICA ACCESA O SPENTA", "MUSICA", "PROGRAMMA", true},
         {A::esci, "INDIETRO, E IL MENÙ DI PAUSA", "INDIETRO PAUSA", "PROGRAMMA", true},
     };
     return V;

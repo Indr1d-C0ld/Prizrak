@@ -67,6 +67,10 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "g_bordo_casco" && leggi_numero(t, 0, 1, v)) o.grafica.bordo_casco = v != 0.0;
         if (k == "g_pioggia_vetro" && leggi_numero(t, 0, 1, v)) o.grafica.pioggia_vetro = v != 0.0;
         if (k == "g_fps" && leggi_numero(t, 0, 1, v)) o.grafica.fps = v != 0.0;
+        if (k == "voci_radio" && leggi_numero(t, 0, 1, v)) o.voci_radio = v != 0.0;
+        if (k == "musica" && leggi_numero(t, 0, 1, v)) o.musica = v != 0.0;
+        if (k == "volume_musica" && leggi_numero(t, 0, 10, v)) o.volume_musica = static_cast<int>(v);
+        if (k == "scheda_musica" && leggi_numero(t, 0, 1, v)) o.scheda_musica = static_cast<int>(v);
         OpzioniImmagine& im = o.grafica.immagine;
         if (k == "i_bordi_lisci" && leggi_numero(t, 0, 1, v)) im.bordi_lisci = v != 0.0;
         if (k == "i_tubo" && leggi_numero(t, 0, OpzioniImmagine::N_TUBI - 1, v)) im.tubo = static_cast<int>(v);
@@ -107,7 +111,7 @@ void Opzioni::scrivi(const std::string& percorso) const {
       << "\nfondo_scala=" << brandeggio.fondo_scala << "\nlento=" << brandeggio.lento << "\nzona_morta=" << brandeggio.zona_morta << "\nesponente=" << brandeggio.esponente
       << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_effetti=" << volume_effetti << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
       << "\nschermo_intero=" << schermo_intero << "\nvsync=" << vsync << "\ngamma=" << gamma << "\ng_pixel_per_cella=" << grafica.pixel_per_cella << "\ng_dettaglio_mondo=" << grafica.dettaglio_mondo
-      << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_bordo_casco=" << grafica.bordo_casco << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << '\n'
+      << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_bordo_casco=" << grafica.bordo_casco << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << "\nvoci_radio=" << voci_radio << "\nmusica=" << musica << "\nvolume_musica=" << volume_musica << "\nscheda_musica=" << scheda_musica << '\n'
       << "i_bordi_lisci=" << grafica.immagine.bordi_lisci << "\ni_tubo=" << grafica.immagine.tubo << "\ni_maschera_tipo=" << grafica.immagine.maschera_tipo << "\ni_fosfori=" << grafica.immagine.fosfori
       << "\ni_righe=" << grafica.immagine.righe << "\ni_maschera=" << grafica.immagine.maschera << "\ni_curvatura=" << grafica.immagine.curvatura << "\ni_bagliore=" << grafica.immagine.bagliore
       << "\ni_persistenza=" << grafica.immagine.persistenza << "\ni_sbavatura=" << grafica.immagine.sbavatura << "\ni_convergenza=" << grafica.immagine.convergenza << "\ni_vignetta=" << grafica.immagine.vignetta
@@ -236,9 +240,14 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     // generale: il sonoro
     intero(generale, "", "VOLUME GENERALE", "TUTTI I SUONI.", o_.volume_generale, 0, 10);
     intero(generale, "", "VOLUME EFFETTI", "MOTORE, VENTO, INTERRUTTORI, CARRELLO, SCOPPI.", o_.volume_effetti, 0, 10);
+    interr(generale, "", "VOCI DELLA RADIO", "IN ONDA: RUSSO I NOSTRI, TEDESCO ALL'EST, INGLESE ALL'OVEST; LA STRISCIA RESTA IN ITALIANO. SPENTE: UN BORBOTTIO.", o_.voci_radio, "ACCESE", "SPENTE");
     lista(generale, "", "ALTEZZA DEL MORSE", "IL TONO DEL RADIOFARO, IN HERTZ. QUELLO VERO DELL'ARK È 1020.", o_.tono_hz, {600.0, 800.0, 1020.0, 1200.0, 1500.0}, 0, " HZ");
     interr(generale, "MISSIONE", "FINE DELLA MISSIONE", "FERMO SULLA PISTA: BISOGNA ATTERRARE. ALL'ULTIMO PUNTO: LA MISSIONE FINISCE LÀ, IN VOLO. VALE DAL PROSSIMO DECOLLO.", o_.regole.fine_al_punto, "ALL'ULTIMO PUNTO", "SULLA PISTA");
     interr(generale, "", "PARTENZA", "DALLA BASE: DECOLLI DALLA SOSNA. IN VOLO: GIÀ IN ARIA, COL CARRELLO SU. VALE DAL PROSSIMO DECOLLO.", o_.regole.partenza_in_volo, "IN VOLO", "DALLA BASE");
+    interr(generale, "MUSICA", "MUSICA", "SCRITTA PER IL GIOCO. ANCHE CON ALT+M, IN OGNI MOMENTO.", o_.musica, "ACCESA", "SPENTA");
+    intero(generale, "", "VOLUME MUSICA", "NON TOCCA I SUONI NÉ LA RADIO.", o_.volume_musica, 0, 10);
+    voci_.push_back({"", "SCHEDA SONORA", "LO STESSO SPARTITO SU DUE SUONI DELL'EPOCA: I CAMPIONI E IL RIVERBERO DI UN ROLAND MT-32, O LA FM DI UNA SOUND BLASTER. SONO IMITAZIONI NOSTRE.",
+                     [this] { return std::string(o_.scheda_musica == 0 ? "ROLAND MT-32" : "SOUND BLASTER"); }, [this](int) { o_.scheda_musica = 1 - o_.scheda_musica; }});
     voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
     // grafica
     intero(grafica, "", "SCALA DELLA FINESTRA", "QUANTE VOLTE 640 PER 480. A SCHERMO INTERO NON CONTA.", o_.scala_finestra, 1, 6);

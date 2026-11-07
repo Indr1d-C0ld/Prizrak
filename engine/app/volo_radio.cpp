@@ -7,6 +7,7 @@
 #include <numbers>
 
 #include "toml.hpp"
+#include "voci_radio.hpp"
 #include "volo_prova.hpp"
 
 namespace prizrak {
@@ -140,6 +141,12 @@ void VoloProva::radio_ascolta(double t_s) {
         s.soccorso = q.canale == etere_->canale_soccorso();
         s.stato = r.stato, s.perdita_db = r.perdita_db;
         s.voce = q.da_terra ? 110.0 + 25.0 * (q.canale % 4) : 105.0 + 7.0 * (q.volo % 11);
+        {
+            // chi parla, sempre con la stessa voce: la torre è la torre, il volo è il volo
+            const CanaleRadio& ca = etere_->canali()[static_cast<std::size_t>(q.canale)];
+            const std::uint64_t chi = q.da_terra ? 1000u + static_cast<std::uint64_t>(q.canale) : 5000u + static_cast<std::uint64_t>(q.volo + 1);
+            s.parlato = VociRadio::di(dati_).componi(q.testo, static_cast<VociRadio::Lingua>(ca.lingua()), chi);
+        }
         s.volo = q.volo;
         const AntennaRadio da = q.da_terra ? etere_->antenna_migliore(q, st.x, st.y, st.z) : AntennaRadio{q.x, q.y, q.z};
         s.x = da.x, s.y = da.y, s.z = da.z;
@@ -572,6 +579,9 @@ SuonoRadio VoloProva::suono_radio() const {
         q.aperta = true;
         q.fischio = q.fischio || s.doppia;
         q.voce_hz = s.voce;
+        q.parlato = s.parlato;
+        q.numero = s.numero;
+        if (s.parlato && s.t1 > s.t0) q.velocita = std::clamp(static_cast<double>(s.parlato->size()) / SintesiRadio::FREQUENZA / (s.t1 - s.t0), 1.0, 1.3);
         q.rumore = s.stato == Ricezione::Stato::sporca ? 0.4 + 0.6 * std::clamp((s.perdita_db - 6.0) / 14.0, 0.0, 1.0) : 0.15;
     }
     return q;

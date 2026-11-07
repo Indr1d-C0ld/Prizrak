@@ -1,0 +1,186 @@
+"""Il frasario della radio: quel che la striscia dice in italiano, e come si dice davvero in onda.
+Chiave: un pezzo di testo della striscia, maiuscolo. Poi inglese (fraseologia ICAO), tedesco e russo. Il gioco cerca il pezzo più lungo che conosce e ne mette in fila le voci.
+Traduzioni nostre, di fraseologia comune: il russo è sovietico alla buona, STIMA, da far rileggere a chi lo parla."""
+
+FRASI = [
+    # le risposte
+    ("RICEVUTO", "roger", "verstanden", "понял"),
+    ("CAPITO", "understood", "verstanden", "понял вас"),
+    ("NEGATIVO", "negative", "negativ", "отрицательно"),
+    ("ATTENDA", "stand by", "warten Sie", "ждите"),
+    ("RIPETA", "say again", "wiederholen Sie", "повторите"),
+    ("RIPETO", "I say again", "ich wiederhole", "повторяю"),
+    ("OPERI", "proceed", "fahren Sie fort", "работайте"),
+    ("RISPONDA", "respond", "antworten Sie", "ответьте"),
+    ("BUONA GIORNATA", "good day", "auf Wiederhören", "всего доброго"),
+    ("BUON RIENTRO", "safe return", "guten Rückflug", "счастливого возвращения"),
+    ("QUI", "this is", "hier", "я"),
+    ("SU", "on", "auf", "на"),
+    ("A", "to", "nach", "на"),
+    ("DI", "of", "von", ""),
+    ("E", "and", "und", "и"),
+    ("PER", "for", "für", "для"),
+    ("SOCCORSO", "guard", "Notruf", "аварийная"),
+    ("STAZIONE CHE CHIAMA", "station calling", "rufende Station", "кто вызывает"),
+    ("A TUTTE LE STAZIONI", "all stations", "an alle", "всем"),
+    ("MI RICEVE?", "how do you read", "wie hören Sie mich", "как слышите"),
+    ("MI RICEVE", "how do you read", "wie hören Sie mich", "как слышите"),
+    ("DI NUOVO IN CONTATTO", "back in contact", "wieder in Verbindung", "снова на связи"),
+    ("ABBIAMO AVUTO UN PROBLEMA ALLA RADIO", "we had a radio problem", "wir hatten ein Funkproblem", "были неполадки со связью"),
+    ("ABBIAMO AVUTO UN PROBLEMA", "we had a problem", "wir hatten ein Problem", "были неполадки"),
+    ("CONTATTI", "contact", "rufen Sie", "работайте с"),
+    ("FUORI DAL MIO SETTORE", "leaving my sector", "Sie verlassen meinen Sektor", "выходите из моей зоны"),
+    # quote e numeri
+    ("LIVELLO", "flight level", "Flugfläche", "эшелон"),
+    ("QUOTA IGNOTA", "altitude unknown", "Höhe unbekannt", "высота неизвестна"),
+    ("QUOTA", "altitude", "Höhe", "высота"),
+    ("PIEDI", "feet", "Fuss", "футов"),
+    ("METRI", "meters", "Meter", "метров"),
+    ("NODI", "knots", "Knoten", "узлов"),
+    ("MIGLIA", "miles", "Meilen", "миль"),
+    ("KM", "kilometers", "Kilometer", "километров"),
+    ("GRADI", "degrees", "Grad", "градусов"),
+    ("VENTO", "wind", "Wind", "ветер"),
+    ("QNH", "Q N H", "Q N H", "давление"),
+    ("TRANSPONDER", "squawk", "Transponder", "ответчик"),
+    ("ORE", "time", "Uhr", "время"),
+    ("PRUA", "heading", "Steuerkurs", "курс"),
+    ("ROTTA", "track", "Kurs", "курс"),
+    ("IN SALITA PER", "climbing", "steigend auf", "набираю"),
+    ("IN DISCESA PER", "descending", "sinkend auf", "снижаюсь"),
+    ("SALGA", "climb", "steigen Sie", "набирайте"),
+    ("SCENDA", "descend", "sinken Sie", "снижайтесь"),
+    ("SCENDO", "descending", "sinke", "снижаюсь"),
+    ("SALGO", "climbing", "steige", "набираю"),
+    ("RESTI SUL PIANO", "maintain present level", "bleiben Sie auf dieser Höhe", "сохраняйте эшелон"),
+    ("RIDUCA A", "reduce speed to", "reduzieren Sie auf", "уменьшите до"),
+    ("RIDUCO A", "reducing to", "reduziere auf", "уменьшаю до"),
+    ("NON RICEVO IL TRANSPONDER", "negative transponder", "kein Transpondersignal", "ответчик не наблюдаю"),
+    # a terra e in pista
+    ("PIAZZOLA", "stand", "Parkposition", "стоянка"),
+    ("PISTA LIBERA", "runway vacated", "Piste frei", "полосу освободил"),
+    ("LIBERI LA PISTA", "vacate the runway", "verlassen Sie die Piste", "освободите полосу"),
+    ("PISTA", "runway", "Piste", "полоса"),
+    ("RULLI AL PUNTO D'ATTESA PISTA", "taxi to holding point runway", "rollen Sie zum Rollhalt Piste", "рулите на предварительный полоса"),
+    ("RULLI ALLA PIAZZOLA", "taxi to stand", "rollen Sie zur Parkposition", "рулите на стоянку"),
+    ("PROSEGUA FINO AL PUNTO D'ATTESA PISTA", "continue to holding point runway", "weiter zum Rollhalt Piste", "продолжайте на предварительный полоса"),
+    ("PUNTO D'ATTESA PISTA", "holding point runway", "Rollhalt Piste", "предварительный полоса"),
+    ("PROSEGUO PISTA", "continuing runway", "rolle weiter Piste", "продолжаю полоса"),
+    ("PRONTI AL PUNTO D'ATTESA PISTA", "ready at holding point runway", "bereit am Rollhalt Piste", "готов на предварительном полоса"),
+    ("SI ALLINEI PISTA", "line up runway", "rollen Sie auf Piste", "занимайте полосу"),
+    ("MI ALLINEO PISTA", "lining up runway", "rolle auf Piste", "занимаю полосу"),
+    ("AUTORIZZATO AL DECOLLO PISTA", "cleared for takeoff runway", "Start frei Piste", "взлёт разрешаю полоса"),
+    ("AUTORIZZATO ALL'ATTERRAGGIO PISTA", "cleared to land runway", "Landung frei Piste", "посадку разрешаю полоса"),
+    ("AUTORIZZATO COME DA PIANO", "cleared as filed", "freigegeben wie aufgegeben", "разрешаю по плану"),
+    ("AUTORIZZATO ILS PISTA", "cleared I L S approach runway", "freigegeben I L S Piste", "разрешаю заход полоса"),
+    ("AUTORIZZATO A", "cleared to", "freigegeben nach", "разрешаю на"),
+    ("STABILIZZATO ILS PISTA", "established I L S runway", "auf dem Leitstrahl Piste", "на глиссаде полоса"),
+    ("CHIEDO L'AVVIAMENTO", "request start up", "erbitte Anlassen", "прошу запуск"),
+    ("AVVIAMENTO AUTORIZZO", "start up approved", "Anlassen frei", "запуск разрешаю"),
+    ("PRONTO AL DECOLLO", "ready for departure", "startbereit", "к взлёту готов"),
+    ("DECOLLO AUTORIZZO", "cleared for takeoff", "Start frei", "взлёт разрешаю"),
+    ("DECOLLO FATTO", "airborne", "gestartet", "взлёт произвёл"),
+    ("RIENTRO", "returning", "Rückflug", "возвращаюсь"),
+    ("PRONTO ALL'ATTERRAGGIO", "ready to land", "landebereit", "к посадке готов"),
+    ("ATTERRAGGIO AUTORIZZO", "cleared to land", "Landung frei", "посадку разрешаю"),
+    ("IN ZONA", "in the area", "im Gebiet", "в зоне"),
+    ("ESCO DALLA ZONA", "leaving the area", "verlasse das Gebiet", "выхожу из зоны"),
+    ("RIENTRI", "return to base", "kehren Sie zurück", "возвращайтесь"),
+    ("RIATTACCHI", "go around", "durchstarten", "уходите на второй круг"),
+    ("RIATTACCO", "going around", "starte durch", "ухожу на второй круг"),
+    ("ENTRI IN ATTESA", "enter the hold", "gehen Sie in die Warteschleife", "войдите в зону ожидания"),
+    ("IN ATTESA", "holding", "in der Warteschleife", "в зоне ожидания"),
+    ("LASCI L'ATTESA", "leave the hold", "verlassen Sie die Warteschleife", "покиньте зону ожидания"),
+    ("TEMPO D'ATTESA NON DEFINITO", "delay not determined", "Wartezeit unbestimmt", "время ожидания неизвестно"),
+    ("PREVISTO ATTERRAGGIO", "expected approach time", "erwartete Landung", "посадка ожидается"),
+    ("NON POSSIAMO ATTENDERE OLTRE", "unable to hold further", "können nicht länger warten", "дальше ждать не можем"),
+    ("DIRIGIAMO SU", "diverting to", "fliegen aus nach", "уходим на"),
+    ("STABILIZZATO ILS", "established I L S", "auf dem Leitstrahl", "на глиссаде"),
+    ("STABILIZZATO", "established", "stabilisiert", "на курсе"),
+    ("RIPORTI", "report", "melden Sie", "доложите"),
+    ("PRONTI ALL'AVVIAMENTO", "ready to start", "bereit zum Anlassen", "готовы к запуску"),
+    ("AVVIAMENTO AUTORIZZATO", "start up approved", "Anlassen frei", "запуск разрешён"),
+    ("AUTORIZZATO", "cleared", "freigegeben", "разрешаю"),
+    ("PRONTI", "ready", "bereit", "готовы"),
+    ("INFORMAZIONE", "information", "Information", "информация"),
+    ("PROCEDA", "proceed", "fliegen Sie", "следуйте"),
+    ("ILS", "I L S", "I L S", "по приборам"),
+    ("AVVISO", "advise", "Hinweis", "сообщаю"),
+    ("L'AMBULANZA", "the ambulance", "den Rettungswagen", "скорую"),
+    ("AMBULANZA", "ambulance", "Rettungswagen", "скорая"),
+    # guasti e soccorso
+    ("MAYDAY", "mayday", "Mayday", "мэйдэй"),
+    ("PAN PAN", "pan pan", "Pan Pan", "пан пан"),
+    ("GUASTO TECNICO", "technical problem", "technische Störung", "технические неполадки"),
+    ("GUASTO", "malfunction", "Störung", "отказ"),
+    ("PROBLEMA TECNICO", "technical problem", "technisches Problem", "технические неполадки"),
+    ("MOTORE SPENTO", "engine failure", "Triebwerk aus", "отказ двигателя"),
+    ("EMERGENZA MEDICA A BORDO", "medical emergency on board", "medizinischer Notfall an Bord", "больной на борту"),
+    ("CHIEDIAMO", "request", "erbitten", "просим"),
+    ("RIENTRIAMO A", "returning to", "kehren zurück nach", "возвращаемся на"),
+    ("RESTIAMO IN PIAZZOLA", "remaining on stand", "bleiben auf Position", "остаёмся на стоянке"),
+    ("NUOVA PARTENZA", "new departure time", "neue Abflugzeit", "новое время вылета"),
+    ("ABBIAMO COLPITO UCCELLI AL DECOLLO", "bird strike on takeoff", "Vogelschlag beim Start", "столкновение с птицами на взлёте"),
+    ("PROSEGUIAMO", "continuing", "fliegen weiter", "продолжаем"),
+    # traffico
+    ("TRAFFICO SCONOSCIUTO", "unknown traffic", "unbekannter Verkehr", "неопознанная цель"),
+    ("TRAFFICO IN VISTA", "traffic in sight", "Verkehr in Sicht", "цель вижу"),
+    ("TRAFFICO", "traffic", "Verkehr", "цель"),
+    ("CERCHIAMO", "looking out", "halten Ausschau", "ищем"),
+    ("PER TRAFFICO", "for traffic", "wegen Verkehr", "из-за цели"),
+    ("DIREZIONE OPPOSTA", "opposite direction", "Gegenrichtung", "встречным курсом"),
+    ("STESSA DIREZIONE", "same direction", "gleiche Richtung", "попутным курсом"),
+    ("INCROCIA", "crossing", "kreuzend", "пересекает"),
+    ("VIRI", "turn", "drehen Sie", "разворот"),
+    ("A DESTRA", "right", "rechts", "вправо"),
+    ("A SINISTRA", "left", "links", "влево"),
+    ("SEPARATO", "clear of traffic", "Verkehr ausser Konflikt", "расхождение обеспечено"),
+    ("RIPRENDA LA NAVIGAZIONE", "resume own navigation", "fliegen Sie eigene Navigation", "следуйте по маршруту"),
+    ("RIPRENDO LA NAVIGAZIONE", "resuming own navigation", "eigene Navigation", "следую по маршруту"),
+    ("ABBIAMO AVUTO UN AEREO MOLTO VICINO", "we had an aircraft very close", "wir hatten ein Flugzeug sehr nahe", "рядом прошёл самолёт"),
+    ("SENZA LUCI", "without lights", "ohne Lichter", "без огней"),
+    ("NON HO TRAFFICO IN QUELLA POSIZIONE", "no traffic observed in that position", "kein Verkehr an dieser Stelle", "целей там не наблюдаю"),
+    ("AEREO NON IDENTIFICATO", "unidentified aircraft", "nicht identifiziertes Flugzeug", "неопознанный самолёт"),
+    ("SI IDENTIFICHI", "identify yourself", "identifizieren Sie sich", "назовите себя"),
+    ("BRASS MONKEY", "brass monkey", "Brass Monkey", "брасс манки"),
+    # i punti cardinali
+    ("A NORD-EST", "north east", "nordöstlich", "северо-восток"), ("A SUD-EST", "south east", "südöstlich", "юго-восток"),
+    ("A SUD-OVEST", "south west", "südwestlich", "юго-запад"), ("A NORD-OVEST", "north west", "nordwestlich", "северо-запад"),
+    ("A NORD", "north", "nördlich", "север"), ("A EST", "east", "östlich", "восток"), ("A SUD", "south", "südlich", "юг"), ("A OVEST", "west", "westlich", "запад"),
+    # l'ATIS
+    ("NEBBIA", "fog", "Nebel", "туман"), ("FOSCHIA", "mist", "Dunst", "дымка"),
+    ("VISIBILITÀ OLTRE 10 CHILOMETRI", "visibility ten kilometers or more", "Sicht über zehn Kilometer", "видимость больше десяти километров"),
+    ("VISIBILITÀ", "visibility", "Sicht", "видимость"),
+    ("CIELO SERENO", "sky clear", "wolkenlos", "ясно"),
+    ("NUBI", "clouds", "Wolken", "облачность"), ("OTTAVI", "oktas", "Achtel", "баллов"),
+    ("TEMPERATURA", "temperature", "Temperatur", "температура"),
+    # la scramble
+    ("AIRBORNE", "airborne", "airborne", "в воздухе"), ("TANGO SCRAMBLE", "tango scramble", "Tango Scramble", "тревога"), ("TANGO FINITO", "tango complete", "Tango beendet", "тревога окончена"),
+    ("TANGO", "tango", "Tango", "тревога"), ("ANGELS", "angels", "Angels", "высота"),
+    ("PR", "proceed", "fliegen Sie", "следуйте"),
+]
+
+CIFRE = {
+    "0": ("zero", "null", "ноль"), "1": ("one", "eins", "один"), "2": ("two", "zwo", "два"), "3": ("three", "drei", "три"), "4": ("four", "vier", "четыре"),
+    "5": ("five", "fünf", "пять"), "6": ("six", "sechs", "шесть"), "7": ("seven", "sieben", "семь"), "8": ("eight", "acht", "восемь"), "9": ("niner", "neun", "девять"),
+    "VIRGOLA": ("decimal", "Komma", "запятая"),
+}
+
+LETTERE = ["ALFA", "BRAVO", "CHARLIE", "DELTA", "ECHO", "FOXTROT", "GOLF", "HOTEL", "INDIA", "JULIET", "KILO", "LIMA", "MIKE", "NOVEMBER", "OSCAR", "PAPA", "QUEBEC", "ROMEO", "SIERRA", "TANGO", "UNIFORM", "VICTOR", "WHISKEY", "XRAY", "YANKEE", "ZULU", "ALPHA"]
+
+_CIR = {"SCH": "ш", "CH": "ч", "SH": "ш", "KH": "х", "ZH": "ж", "TS": "ц", "YA": "я", "YU": "ю", "YE": "е", "OE": "ё", "UE": "ю", "AE": "э", "EI": "ай", "EU": "ой", "IE": "и", "PH": "ф", "TH": "т", "CK": "к", "A": "а", "B": "б", "C": "к", "D": "д", "E": "е", "F": "ф", "G": "г", "H": "х", "I": "и", "J": "й", "K": "к", "L": "л", "M": "м", "N": "н", "O": "о", "P": "п", "Q": "к", "R": "р", "S": "с", "T": "т", "U": "у", "V": "в", "W": "в", "X": "кс", "Y": "и", "Z": "ц", "Ä": "э", "Ö": "ё", "Ü": "ю", "ß": "с"}
+
+
+def in_cirillico(nome):
+    """I nomi tedeschi e inglesi in russo: come li legge un russo, alla buona."""
+    n, s, i = nome.upper(), "", 0
+    while i < len(n):
+        for k in (3, 2, 1):
+            if n[i:i + k] in _CIR:
+                s += _CIR[n[i:i + k]]
+                i += k
+                break
+        else:
+            s += n[i]
+            i += 1
+    return s

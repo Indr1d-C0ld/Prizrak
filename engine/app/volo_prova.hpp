@@ -180,6 +180,7 @@ public:
     // Nodo 60: la guida, il paracadute, i freni, come ci si ferma
     enum class Fermo { no, sosna, pista_amica, pista_nemica, fuori };
     // Nodo 61: la pancia, lo scarico, l'eiezione
+    bool in_pericolo() const;                                  // agganciato o grave: la stessa spia PERICOLO
     int acqua_classe() const { return acqua_classe_; }         // −1 non è toccata; 0 buono, 1 duro; il resto è uno schianto (dossier 24 §P2)
     bool galleggia() const { return galleggia_s_ > 0.0; }
     bool affondato() const { return affondato_; }
@@ -944,6 +945,7 @@ private:
         int volo = -1;
         double x = 0, y = 0, z = 0, errore_gradi = 0;
         bool dati = false;   // arriva dal collegamento dati: si legge e non si sente, e non ha direzione
+        std::shared_ptr<const std::vector<float>> parlato;   // la voce vera; vuota: il borbottio
     };
     // L'autenticazione (nodo 57): chi chiede e che cosa si risponde. Le ruote stanno in posizioni_
     Autenticazione auth_;

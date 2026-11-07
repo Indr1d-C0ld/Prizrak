@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepara data/suoni (nodo 62): dai file scaricati ai wav del gioco, a 44,1 kHz, con livelli uniformi e anelli senza stacco.
-Uso: python3 -I tools/suoni/prepara.py <cartella degli originali> <data/suoni>   (qui: ~/Scaricati/prizrak_sound, 30 file, 163 MB, fuori dal progetto)
+Uso: python3 -I tools/suoni/prepara.py pre_assets/suoni_originali data/suoni   (i 30 originali, 163 MB: stanno nel progetto, ma non nel repository)
 Solo CC0: la licenza si rilegge dalla pagina di Freesound, ogni volta (--senza-rete la salta). Quelli senza sorgente li sintetizza qui: sono nostri.
 Tiene una riga per suono in CREDITI.md. Non si ascolta: controlla picco, volume e il salto al giro; il giudizio resta a chi ha le orecchie."""
 import glob, json, os, re, subprocess, sys, tempfile, urllib.request

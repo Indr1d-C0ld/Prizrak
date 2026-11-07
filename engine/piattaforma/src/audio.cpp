@@ -70,6 +70,20 @@ int Audio::carica_suoni(const std::string& cartella) {
     return n;
 }
 
+int Audio::carica_musica(const std::string& cartella, const std::string& scheda) {
+    int n = 0;
+    if (!std::filesystem::exists(cartella)) return 0;
+    for (const auto& e : std::filesystem::directory_iterator(cartella)) {
+        if (e.path().extension() != ".wav") continue;
+        const std::string id = "musica/" + scheda + "/" + e.path().stem().string();
+        if (misc_.ha(id)) continue;
+        std::vector<float> c;
+        int canali = 1;
+        if (leggi_wav(e.path().string(), c, &canali)) misc_.carica(id, std::move(c), canali), ++n;
+    }
+    return n;
+}
+
 void Audio::tono(bool acceso, double hz, const SuonoRadio& radio) {
     if (!flusso_) return;
     if (flusso_effetti_) {

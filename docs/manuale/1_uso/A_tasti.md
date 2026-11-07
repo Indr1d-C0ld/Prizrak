@@ -77,6 +77,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `F4` | `vista_divina` | in volo: l'inseguimento della torretta, come `Keypad 5`; nel replay: vista divina |
 | `F11` | `vista_banco` | banco di prova della torretta; un tasto di vista torna alla missione |
 | `F10` | `uscita_schermo` | uscita nitida a multipli interi o sharp bilinear |
+| `Alt+M` | `musica` | musica accesa o spenta, in ogni momento; resta per la prossima volta |
 | `F12` | `istantanea` | salva l'immagine in `istantanee/` |
 
 ### Missione e programma

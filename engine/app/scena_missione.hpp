@@ -105,6 +105,8 @@ public:
     Opzioni& opzioni_gioco() { return opzioni_; }
     PaginaOpzioni* pagina_opzioni() { return pagina_opzioni_.get(); }
     void cambia_uscita() override;
+    void cambia_musica() override { opzioni_.musica = !opzioni_.musica; applica_opzioni(); }
+    const char* brano() const override;
     // I comandi veri, da main: la pagina delle opzioni li cambia e li salva
     void usa_comandi(ServiziIngressi* s, const Comandi& attuali, const Comandi& serie);
     bool chiede_uscita() const override { return chiede_uscita_; }
@@ -178,6 +180,7 @@ private:
     RegistroComandi registro_;
     std::vector<VoloProva::Punto> piano_;   // la rotta del prossimo decollo: quella della missione, cambiata nel briefing
     std::uint64_t impronta_dati_ = 0;
+    mutable double azione_fino_s_ = -1.0;   // solo per la musica: fuori dalla simulazione
     std::string cartella_replay_, ultimo_replay_;
     // Le opzioni e la loro pagina, che si apre dalla scheda degli ordini
     Opzioni opzioni_, opzioni_serie_;

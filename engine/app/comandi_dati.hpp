@@ -20,7 +20,7 @@ enum class Azione {
     brandeggio_su_sinistra, brandeggio_su_destra, brandeggio_giu_sinistra, brandeggio_giu_destra,
     lento, campo_stretto, campo_largo, campo_ciclo, asservire,
     aggancio, laser, canale, scatto, torretta,   // aggancio, canale e scatto per ora solo mostrati nella diagnostica
-    istantanea, uscita_schermo, esci, vista_banco, vista_frontale,
+    istantanea, uscita_schermo, musica, esci, vista_banco, vista_frontale,
     cloche_avanti, cloche_indietro, cloche_sinistra, cloche_destra, pedale_sinistro, pedale_destro,
     manetta_piu, manetta_meno, postbruciatore, orizzonte, quota, riparti, vista_carta,
     baie, sgancio,   // armi (nodo 5); il laser è «laser»
@@ -50,8 +50,10 @@ Azione azione_da_nome(std::string_view nome);   // Azione::nessuna se sconosciut
 const char* nome_azione(Azione a);
 bool azione_tenuta(Azione a);   // brandeggio, cloche, pedali, manetta e lento contano finché si tiene; le altre al fronte
 
+inline constexpr int ALT_PIU = 1 << 20;
+
 struct MappaTasti {
-    std::unordered_map<int, Azione> tasti;   // codice di scansione SDL
+    std::unordered_map<int, Azione> tasti;   // codice di scansione SDL; con ALT_PIU, «Alt+M»: una combinazione
 };
 
 struct TastieraDedicata {

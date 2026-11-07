@@ -35,6 +35,13 @@ struct CanaleRadio {
     std::vector<int> per;   // solo per chi va o viene da questi aeroporti: i corridoi
     bool scheda = true;     // tra i venti dell'R-862
     int base = -1;          // la torre di una base militare: indice in CalendarioAereo::basi()
+    // In che lingua si parla: 0 inglese, 1 tedesco, 2 russo (voci_radio.hpp). Il dato vince, poi la regola: all'est i militari in russo e i civili in tedesco, all'ovest in inglese
+    int lingua() const {
+        if (lingua_dato >= 0) return lingua_dato;
+        if (!est) return 0;
+        return base >= 0 || genere == GenereCanale::gci ? 2 : 1;
+    }
+    int lingua_dato = -1;
     std::string frequenza() const;   // «132,15», «118,025»
 };
 

@@ -35,6 +35,8 @@ public:
     // n coppie sinistra e destra: somma a quel che c'è, poi il limitatore: mai oltre 1, e senza spigoli
     void mescola(float* uscita, int n);
     void volume(double v) { volume_ = v; }
+    // Il brano che deve suonare, ogni immagine: se cambia sfuma nell'altro. Vuoto: sfuma nel silenzio. Non passa dal volume degli effetti
+    void musica(const std::string& id, bool anello, double volume);
     int voci_attive() const { return static_cast<int>(voci_.size()); }
 
 private:
@@ -52,6 +54,14 @@ private:
         const Campione* c = nullptr;
         double pos = 0.0, gain = 0.0, voluto = 0.0, altezza = 1.0, altezza_voluta = 1.0;
     };
+    struct Brano {
+        const Campione* c = nullptr;
+        double pos = 0.0, gain = 0.0, voluto = 0.0;
+        bool anello = true;
+        std::string id;
+    };
+    Brano brani_[2];
+    int brano_davanti_ = 0;
     std::map<std::string, Campione> banca_;
     std::vector<Voce> voci_;
     std::map<std::string, Anello> anelli_;

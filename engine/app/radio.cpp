@@ -145,6 +145,7 @@ EtereRadio EtereRadio::carica(const std::string& file, const Terreno& terreno, c
             const std::string g = t["genere"].value_or(std::string{"rotta"});
             c.genere = g == "radar" ? GenereCanale::radar : g == "partenze" ? GenereCanale::partenze : g == "torre" ? GenereCanale::torre : g == "terra" ? GenereCanale::terra : g == "atis" ? GenereCanale::atis : g == "info" ? GenereCanale::info : g == "base" ? GenereCanale::base : g == "gci" ? GenereCanale::gci : GenereCanale::rotta;
             c.scheda = t["scheda"].value_or(true);
+            if (const auto l = t["lingua"].value<std::string>()) c.lingua_dato = *l == "de" ? 1 : *l == "ru" ? 2 : 0;
             if (c.scheda) ++r.preimpostati_;
             if (const auto b = t["base"].value<std::string>(); b && !calendario.basi().empty()) {
                 c.base = calendario.indice_base(*b);

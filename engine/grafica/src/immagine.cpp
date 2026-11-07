@@ -236,24 +236,46 @@ void Immagine::sorgente(const std::uint8_t* indici, const OpzioniImmagine& o) {
     }
 }
 
-// Un puntino del retino non è un gradino: i quattro vicini gli sono tutti diversi. Solo una linea sottile a 45° è fatta così e va lisciata,
-// e si riconosce perché ha due vicini in diagonale, da parti opposte
+// Il retino del gioco è il Bayer 4×4, legato allo schermo: lì ogni pixel è uguale a quelli a 4 pixel di distanza, nei due versi. Un gradino no: a 4 pixel il confine si è già spostato.
+// Così si riconosce il retino di qualunque livello, anche quelli che fanno diagonali e sembrano linee. Al suo orlo manca un lato: lì basta un lato per verso, ma attaccato al retino vero.
+// E un puntino isolato non è mai un gradino. La sola eccezione è una linea sottile a 45°: due vicini in diagonale, da parti opposte
 void Immagine::segna_retino(const std::uint8_t* s) {
     retino_.assign(static_cast<std::size_t>(W) * H, 0);
-    rami_->dividi(H - 2, [&](int r0, int r1) {
-        for (int y = r0 + 1; y < r1 + 1; ++y) {
-            const std::uint8_t* c = s + static_cast<std::size_t>(y) * W;
-            const std::uint8_t* su = c - W;
-            const std::uint8_t* giu = c + W;
-            std::uint8_t* d = &retino_[static_cast<std::size_t>(y) * W];
-            for (int x = 1; x + 1 < W; ++x) {
-                const std::size_t q = static_cast<std::size_t>(c[x]) << 8;
-                if (!diverso_[q | c[x - 1]] || !diverso_[q | c[x + 1]] || !diverso_[q | su[x]] || !diverso_[q | giu[x]]) continue;
-                const bool a = !diverso_[q | su[x - 1]], b = !diverso_[q | su[x + 1]], c2 = !diverso_[q | giu[x - 1]], d2 = !diverso_[q | giu[x + 1]];
-                d[x] = !((a && d2 && !b && !c2) || (b && c2 && !a && !d2));
+    const auto uguali = [&](std::size_t a, std::size_t b) { return !diverso_[static_cast<std::size_t>(s[a]) << 8 | s[b]]; };
+    std::vector<std::uint8_t> un_lato(retino_.size(), 0);
+    rami_->dividi(H, [&](int r0, int r1) {
+        for (int y = r0; y < r1; ++y)
+            for (int x = 0; x < W; ++x) {
+                const std::size_t i = static_cast<std::size_t>(y) * W + x;
+                // deve cambiare qualcosa qui attorno, e nei due versi: una riga o una colonna dritte non sono un retino
+                bool cambia_x = false, cambia_y = false;
+                if (x > 0 && !uguali(i, i - 1)) cambia_x = true;
+                if (x + 1 < W && !uguali(i, i + 1)) cambia_x = true;
+                if (y > 0 && !uguali(i, i - W)) cambia_y = true;
+                if (y + 1 < H && !uguali(i, i + W)) cambia_y = true;
+                if (!cambia_x && !cambia_y) continue;
+                const bool sx = x >= 4 && uguali(i, i - 4), dx = x + 4 < W && uguali(i, i + 4), su = y >= 4 && uguali(i, i - 4 * static_cast<std::size_t>(W)), giu = y + 4 < H && uguali(i, i + 4 * static_cast<std::size_t>(W));
+                if (sx && dx && su && giu) retino_[i] = 1;
+                else if ((sx || dx) && (su || giu)) un_lato[i] = 1;
+                if (x < 1 || x + 1 >= W || y < 1 || y + 1 >= H) continue;
+                // il puntino isolato
+                const std::uint8_t* c = s + i;
+                const std::size_t q = static_cast<std::size_t>(c[0]) << 8;
+                if (!diverso_[q | c[-1]] || !diverso_[q | c[1]] || !diverso_[q | c[-W]] || !diverso_[q | c[W]]) continue;
+                const bool a = !diverso_[q | c[-W - 1]], b = !diverso_[q | c[-W + 1]], c2 = !diverso_[q | c[W - 1]], d2 = !diverso_[q | c[W + 1]];
+                if (!((a && d2 && !b && !c2) || (b && c2 && !a && !d2))) retino_[i] = 1;
             }
-        }
     });
+    // l'orlo: due passi dentro chi ha un solo lato, se tocca il retino
+    for (int passo = 0; passo < 2; ++passo) {
+        std::vector<std::size_t> nuovi;
+        for (int y = 1; y + 1 < H; ++y)
+            for (int x = 1; x + 1 < W; ++x) {
+                const std::size_t i = static_cast<std::size_t>(y) * W + x;
+                if (un_lato[i] && !retino_[i] && (retino_[i - 1] || retino_[i + 1] || retino_[i - W] || retino_[i + W] || retino_[i - W - 1] || retino_[i - W + 1] || retino_[i + W - 1] || retino_[i + W + 1])) nuovi.push_back(i);
+            }
+        for (const std::size_t i : nuovi) retino_[i] = 1;
+    }
 }
 
 // Il tratto fra due righe della tela: dove finisce, se il confine continua più su o più giù, la linea vera passa a metà del gradino.

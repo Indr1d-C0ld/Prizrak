@@ -1,3 +1,4 @@
+#include <vector>
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -7,6 +8,7 @@
 #include "doctest.h"
 #include "nucleo/terreno.hpp"
 #include "radio.hpp"
+#include "voci_radio.hpp"
 #include "sintesi_radio.hpp"
 #include "traffico_aereo.hpp"
 #include "volo_prova.hpp"
@@ -407,4 +409,49 @@ TEST_CASE("radio: in volo si sente quel che è sintonizzato, da dove si è. Il t
     // il pannello cambia canale, la striscia segue
     CHECK(alto->suono_radio().volume == doctest::Approx(2.0 / 3.0));
     CHECK(!spenta->suono_radio().aperta);
+}
+
+TEST_CASE("voci: il frasario copre quel che si dice in un giorno, in ogni lingua") {
+    const VociRadio& v = VociRadio::di(DATI);
+    REQUIRE(v.presenti(VociRadio::en));
+    REQUIRE(v.presenti(VociRadio::de));
+    REQUIRE(v.presenti(VociRadio::ru));
+    const Giorno& g = guai();
+    std::map<std::string, int> ignote;
+    int frasi = 0, con_voce = 0;
+    for (const Trasmissione& q : g.e->storico()) {
+        const auto l = static_cast<VociRadio::Lingua>(g.e->canali()[static_cast<std::size_t>(q.canale)].lingua());
+        const auto p = v.pezzi(q.testo, l);
+        for (const auto& w : p.ignote) ++ignote[w];
+        ++frasi;
+        if (v.componi(q.testo, l, 1)) ++con_voce;
+    }
+    std::vector<std::pair<int, std::string>> ordine;
+    for (const auto& [w, n] : ignote) ordine.emplace_back(n, w);
+    std::sort(ordine.rbegin(), ordine.rend());
+    std::string elenco;
+    for (std::size_t i = 0; i < std::min<std::size_t>(ordine.size(), 40); ++i) elenco += ordine[i].second + ":" + std::to_string(ordine[i].first) + " ";
+    MESSAGE(frasi << " frasi, " << con_voce << " con la voce; le parole che mancano: " << elenco);
+    CHECK(con_voce > frasi * 95 / 100);
+}
+
+TEST_CASE("voci: le cifre una a una, la virgola della frequenza si dice, la lingua viene dal canale") {
+    const VociRadio& v = VociRadio::di(DATI);
+    const auto p = v.pezzi("RHEIN CONTROL, CLIPPER 630, CONTATTI FRANKFURT RADAR 125,6", VociRadio::en);
+    const std::vector<std::string> attese{"RHEIN CONTROL", ",", "CLIPPER", "6", "3", "0", ",", "CONTATTI", "FRANKFURT RADAR", "1", "2", "5", "VIRGOLA", "6"};
+    CHECK(p.chiavi == attese);
+    CHECK(p.sconosciute == 0);
+    CanaleRadio ovest, torre_est, gci_est;
+    torre_est.est = true, gci_est.est = true, gci_est.genere = GenereCanale::gci;
+    CHECK(ovest.lingua() == VociRadio::en);
+    CHECK(torre_est.lingua() == VociRadio::de);
+    CHECK(gci_est.lingua() == VociRadio::ru);
+    // una frase di cui si conosce poco non si dice: resta il borbottio, meglio di parole a caso
+    CHECK(v.componi("PAROLE CHE NESSUNO HA MAI DETTO", VociRadio::en, 1) == nullptr);
+    // la stessa persona, la stessa voce; un'altra, un'altra
+    const auto a = v.componi("RICEVUTO", VociRadio::ru, 1), b = v.componi("RICEVUTO", VociRadio::ru, 1), c = v.componi("RICEVUTO", VociRadio::ru, 2);
+    REQUIRE(a);
+    CHECK(*a == *b);
+    CHECK(*a != *c);
+    CHECK(a->size() > 2000);
 }

@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <numbers>
+#include <vector>
 
 namespace prizrak {
 
@@ -15,6 +17,10 @@ struct SuonoRadio {
     double rumore = 0.2;      // da 0 a 1: più è sporca, più si sente il fruscio
     double voce_hz = 130.0;   // l'altezza di chi parla: una a testa
     double volume = 0.0;      // da 0 a 1: la manopola
+    // La voce vera, se c'è (voci_radio.hpp). Cambia il numero: si ricomincia. La velocità fa stare la frase nel suo tempo
+    std::shared_ptr<const std::vector<float>> parlato;
+    std::uint64_t numero = 0;
+    double velocita = 1.0;
 };
 
 class SintesiRadio {
@@ -43,7 +49,20 @@ public:
             fase_ += s.voce_hz / FREQUENZA;
             if (fase_ >= 1.0) fase_ -= 1.0;
             const double sega = 2.0 * fase_ - 1.0;
-            const double voce = risuona(risuonatore_a_, sega, formante_a_) + 0.6 * risuona(risuonatore_b_, sega, formante_b_);
+            double voce = risuona(risuonatore_a_, sega, formante_a_) + 0.6 * risuona(risuonatore_b_, sega, formante_b_);
+            double livello_voce = ampiezza_ * 0.35;
+            if (s.parlato) {
+                if (s.numero != numero_) numero_ = s.numero, posizione_ = 0.0;
+                const auto j = static_cast<std::size_t>(posizione_);
+                double x = j < s.parlato->size() ? static_cast<double>((*s.parlato)[j]) : 0.0;
+                posizione_ += s.velocita;
+                // la banda della radio, 300–3000 Hz, e un poco di saturazione. Più è sporca, più le parole si perdono
+                sopra_ += (x - sopra_) * 0.082;
+                const double senza_basse = (x - sopra_);
+                sotto_ += (senza_basse - sotto_) * 0.55;
+                voce = std::tanh(sotto_ * 3.0);
+                livello_voce = s.rumore > 0.5 && ampiezza_ < 0.35 ? 0.05 : 0.55 * (1.0 - 0.5 * std::clamp(s.rumore, 0.0, 1.0));
+            }
             // il fruscio nella banda: rumore bianco, passa-alto e passa-basso a un polo
             const double bianco = 2.0 * caso() - 1.0;
             basso_ += (bianco - basso_) * 0.08;
@@ -52,7 +71,7 @@ public:
             fase_fischio_ = std::fmod(fase_fischio_ + 1100.0 / FREQUENZA, 1.0);
             double q = 0.0;
             if (inviluppo_ > 0.001) {
-                q += inviluppo_ * ampiezza_ * voce * 0.35;
+                q += inviluppo_ * livello_voce * voce;
                 q += inviluppo_ * fruscio * (0.05 + 0.45 * std::clamp(s.rumore, 0.0, 1.0));
                 if (s.fischio) q += inviluppo_ * 0.25 * std::sin(DUE_PI * fase_fischio_);
             }
@@ -75,7 +94,8 @@ private:
         stato_ ^= stato_ << 13, stato_ ^= stato_ >> 7, stato_ ^= stato_ << 17;
         return static_cast<double>(stato_ >> 11) * 0x1.0p-53;
     }
-    std::uint64_t stato_ = 0x1986ABCDEF012345ull;
+    std::uint64_t stato_ = 0x1986ABCDEF012345ull, numero_ = 0;
+    double posizione_ = 0.0, sopra_ = 0.0, sotto_ = 0.0;
     bool aperta_ = false;
     double coda_ = 0.0, inviluppo_ = 0.0, sillaba_ = 0.0, forte_ = 0.0, ampiezza_ = 0.0, fase_ = 0.0, fase_fischio_ = 0.0, formante_a_ = 700.0, formante_b_ = 1500.0, basso_ = 0.0, alto_ = 0.0;
     Risuonatore risuonatore_a_, risuonatore_b_;

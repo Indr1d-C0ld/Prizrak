@@ -461,7 +461,7 @@ int main(int argc, char** argv) {
         if (!istantanea_o.empty()) {
             // la pagina con una scheda, e un joystick finto: per vedere com'è fatta
             struct Finto final : ServiziIngressi {
-                std::string nome_tasto(int sc) const override { return SDL_GetScancodeName(static_cast<SDL_Scancode>(sc)); }
+                std::string nome_tasto(int sc) const override { return std::string(sc & ALT_PIU ? "Alt+" : "") + SDL_GetScancodeName(static_cast<SDL_Scancode>(sc & ~ALT_PIU)); }
                 std::vector<StatoDispositivo> dispositivi() const override { return {{"Thrustmaster T.A320 Pilot", {0.1, -0.4, 0.0, 0.6}, std::vector<bool>(17, false), 1, 1}}; }
                 void applica(const Comandi&) override {}
                 void cattura(bool) override {}
@@ -562,7 +562,7 @@ int main(int argc, char** argv) {
         struct Servizi final : ServiziIngressi {
             Ingressi& i;
             explicit Servizi(Ingressi& in) : i(in) {}
-            std::string nome_tasto(int sc) const override { return SDL_GetScancodeName(static_cast<SDL_Scancode>(sc)); }
+            std::string nome_tasto(int sc) const override { return std::string(sc & ALT_PIU ? "Alt+" : "") + SDL_GetScancodeName(static_cast<SDL_Scancode>(sc & ~ALT_PIU)); }
             std::vector<StatoDispositivo> dispositivi() const override { return i.dispositivi(); }
             void applica(const Comandi& c) override { i.applica(c); }
             void cattura(bool si) override { i.cattura(si); }
@@ -613,9 +613,16 @@ int main(int argc, char** argv) {
         Tela tela;
         double prima = Finestra::secondi(), fps = 0.0;
         int n_istantanea = 0;
+        bool voci_radio = true, musica_si = true;
+        double volume_musica = 0.56;
+        std::string scheda_musica = "mt32", scheda_caricata;
         for (;;) {
             const auto ev = ingressi.raccogli();
             if (ev.esci || (ev.indietro && !scena->ingrandita()) || scena->chiede_uscita()) break;
+            if (ev.cambia_musica) {
+                if (scena->opzioni()) scena->cambia_musica();
+                else musica_si = !musica_si;
+            }
             if (ev.cambia_uscita) {
                 if (scena->opzioni()) scena->cambia_uscita();
                 else finestra.cambia_uscita();
@@ -625,6 +632,10 @@ int main(int argc, char** argv) {
                 if (finestra.nitida() != o->uscita_nitida) finestra.cambia_uscita();
                 finestra.imposta(o->scala_finestra, o->schermo_intero, o->vsync, o->gamma);
                 finestra.immagine(o->grafica.immagine);
+                voci_radio = o->voci_radio;
+                musica_si = o->musica;
+                volume_musica = o->volume_generale / 10.0 * o->volume_musica / 10.0;
+                scheda_musica = o->scheda_musica == 0 ? "mt32" : "sb";
                 audio.livello(o->volume_generale / 10.0 * o->volume / 10.0);
                 audio.generale(o->volume_generale / 10.0);
                 audio.effetti(o->volume_generale / 10.0 * o->volume_effetti / 10.0);
@@ -651,7 +662,15 @@ int main(int argc, char** argv) {
                 audio.miscelatore().stato(q);
                 for (const EventoSuono& e : q.eventi) audio.miscelatore().suona(e);
             }
-            audio.tono(scena->tono_morse(), tono_hz, scena->suono_radio());
+            // la musica: il brano lo sceglie la scena. Spenta, sfuma e basta. La scheda si carica quando serve
+            if (musica_si && scheda_caricata != scheda_musica) audio.carica_musica(dati + "/musica/" + scheda_musica, scheda_musica), scheda_caricata = scheda_musica;
+            {
+                const char* brano = musica_si ? scena->brano() : nullptr;
+                audio.miscelatore().musica(brano ? "musica/" + scheda_musica + "/" + brano : std::string{}, !brano || (std::string(brano) != "vittoria" && std::string(brano) != "sconfitta"), volume_musica);
+            }
+            SuonoRadio in_cuffia = scena->suono_radio();
+            if (!voci_radio) in_cuffia.parlato = nullptr;
+            audio.tono(scena->tono_morse(), tono_hz, in_cuffia);
             if (ev.istantanea) {
                 std::filesystem::create_directories("istantanee");
                 const std::string f = "istantanee/scena_" + std::to_string(++n_istantanea) + ".bmp";

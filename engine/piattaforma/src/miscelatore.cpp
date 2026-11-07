@@ -50,7 +50,41 @@ inline void leggi(const std::vector<float>& d, int canali, std::size_t k, std::s
 }
 }  // namespace
 
+void Miscelatore::musica(const std::string& id, bool anello, double volume) {
+    Brano& d = brani_[brano_davanti_];
+    if (id == d.id) {
+        d.voluto = id.empty() ? 0.0 : volume;
+        return;
+    }
+    const auto it = banca_.find(id);
+    d.voluto = 0.0;   // sfuma
+    brano_davanti_ = 1 - brano_davanti_;
+    Brano& nuovo = brani_[brano_davanti_];
+    nuovo.id = id, nuovo.c = it == banca_.end() ? nullptr : &it->second, nuovo.pos = 0.0, nuovo.gain = 0.0, nuovo.voluto = volume, nuovo.anello = anello;
+}
+
 void Miscelatore::mescola(float* uscita, int n) {
+    for (Brano& b : brani_) {
+        if (!b.c || b.c->dati.empty()) continue;
+        const std::size_t dim = b.c->passi();
+        const bool due = b.c->canali == 2;
+        for (int i = 0; i < n; ++i) {
+            // due secondi e mezzo di dissolvenza
+            const double passo = 1.0 / (2.5 * FREQUENZA);
+            b.gain = b.gain < b.voluto ? std::min(b.gain + passo, b.voluto) : std::max(b.gain - passo, b.voluto);
+            if (b.gain <= 0.0 && b.voluto <= 0.0) break;
+            const auto k = static_cast<std::size_t>(b.pos);
+            if (k >= dim) {
+                if (!b.anello) break;
+                b.pos = 0.0;
+                continue;
+            }
+            const float l = b.c->dati[due ? 2 * k : k], r = b.c->dati[due ? 2 * k + 1 : k];
+            uscita[2 * i] += static_cast<float>(l * b.gain);
+            uscita[2 * i + 1] += static_cast<float>(r * b.gain);
+            b.pos += 1.0;
+        }
+    }
     for (auto& [id, a] : anelli_) {
         if (!a.c || a.c->dati.empty()) continue;
         const std::size_t dim = a.c->passi();

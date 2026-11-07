@@ -30,6 +30,7 @@ struct EventiFotogramma {
     bool indietro = false;        // Esc: un livello d'ingrandimento in meno, o esce se la scena non ha niente di ingrandito
     bool istantanea = false;
     bool cambia_uscita = false;
+    bool cambia_musica = false;
     int scena = 0;                // 1 banco di prova, 2 volo (una vista del cockpit; 0: invariata)
 };
 
