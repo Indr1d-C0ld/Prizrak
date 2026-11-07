@@ -237,6 +237,7 @@ che cambiano a ogni fotogramma.
 | `F8`, POMPE | **P1**–**P4** | La pompa di T0–T3. Spenta, quel che c'è dentro non arriva ai motori; riaccesa, torna. Chi perde resta chiuso |
 | `F8`, MANETTE | la guida, **FERMO PC** | Le manette vanno lì, anche trascinando; il fermo accende o spegne il postbruciatore |
 | `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); 6 cambia il campo della torretta |
+| `F9`, IFF | **MODO**, **CODICE** | Il Parol': acceso risponde ai nostri; col codice del giorno sei un proprio (§12.1.5) |
 | `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; anche il 121,5; col silenzio il tasto non emette. Si ascolta soltanto: §12.1.5 |
 | `F8`, CONTROMISURE | **SALVA**, **LANCIO** | Quante cartucce per salva: i contatori calano. *I missili non le sentono ancora* |
 | `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
@@ -258,7 +259,7 @@ che cambiano a ogni fotogramma.
 | FRENO AER. | Non c'è nel modello di volo |
 | SEQ. e sequenza dei serbatoi | La sequenza è sempre automatica |
 | PROGR., DISTURBO, LOCALIZZ., volume SPO-15 | Contromisure e guerra elettronica |
-| IFF, compreso il codice | Nessuno interroga |
+| IFF PERICOLO | Non ancora |
 | POT.RID, modo NAV/ATT/RIT, IRST, MISTO, PRESSUR., REG., compensatore | La fisiologia, l'IRST e il resto non ci sono ancora; il nastro va sempre |
 
 Fuori da tutto questo restano l'HUD e il mondo, che sono viste e non comandi: l'HUD si spegne dalla pagina AVI.

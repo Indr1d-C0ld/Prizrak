@@ -47,6 +47,11 @@ struct StatoTeatro {
     std::vector<std::array<float, 3>> strade_interrotte;   // x, y, l'ora della guerra in cui è successo: il genio le libera in qualche ora (dossier 16 §5.5)
     std::map<std::string, double> ritardi_h;   // le ore che ogni colonna ha perso: ferma per un attacco, o senza carburante
 
+    // Quel che resta dopo: quanto stanno all'erta (cala col tempo), i punti sulla carta, e le ultime notizie. Dossier 23 §8.1
+    double tensione = 0.0;
+    int serie = 0;
+    std::vector<std::string> notizie;
+
     bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty() && crateri.empty() && strade_interrotte.empty(); }
     bool perso(Genere g, const std::string& chiave) const;
     int macchina_pronta() const;   // la prima pronta, −1 se non ce n'è

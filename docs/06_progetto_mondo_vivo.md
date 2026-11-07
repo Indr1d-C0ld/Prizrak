@@ -60,6 +60,8 @@ Si riempie per famiglie: traffico civile e controllori; NATO; Patto di Varsavia,
 
 ### 3.4 Le prove e l'escalation
 
+*Fatto nel nodo 54: `app/prove.*`, quattro valori, sequenze per livello, tensione che persiste. Si paga davvero dal nodo 55, quando ci saranno le missioni di pace.*
+
 Ogni fatto del mondo ha quattro valori separati (dossier 23 §8.1): **rilevato, correlato, attribuito, intenzione**. L'escalation la decide chi ha le prove, in giorni, non il simulatore in tempo reale. Ognuno può tacere se rivelare i suoi sensori costa di più. Il caso peggiore non è l'abbattimento ma **lasciare un pezzo o qualcuno** (dossier 24 §C). Il caso più bello: nessuno ti accusa, ma un caccia decollato per colpa tua ha un incidente.
 
 ## 4. Radio

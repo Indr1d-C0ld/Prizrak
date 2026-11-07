@@ -10,6 +10,7 @@ sommario = "Il sito dei Pershing II a Heilbronn: lontano, in fondo al teatro."
 difficolta = "DIFFICILE"
 carta = "CARTA DI LAVORO · NECKAR"
 
+guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
 [meteo]
 vento_m_s = 4.0
 

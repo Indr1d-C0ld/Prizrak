@@ -1,0 +1,68 @@
+#pragma once
+// Le prove (nodo 54; dossier 23 §4.7, §4.8, §8.1, §8.2; progetto docs/06_progetto_mondo_vivo.md §3.4). In volo non c'è un contatore d'allarme: chi vede qualcosa ha in mano qualcosa, e resta suo.
+// Ogni fatto ha quattro valori separati: rilevato, correlato, attribuito, intenzione. Dopo la missione decide chi ha la prova, in giorni: può parlare, può tacere se mostrarla costa di più.
+// Fuori dalla simulazione del volo: niente passa di qui all'impronta. Deterministico: le scelte vengono dal seme.
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace prizrak {
+
+enum class ParteProva : std::uint8_t { nato, patto, civili };
+
+// La scala del dossier 23 §4.8: 1 rumore, 2 traccia, 3 traccia registrata, 4 radio o emissione, 5 testimoni terzi, 6 foto, 7 sagoma e frammenti, 8 rottami, 9 un uomo
+struct Indizio {
+    int grado = 1;
+    ParteProva chi = ParteProva::nato;
+    double t = 0.0;
+    std::string chiave, testo;   // una chiave vale una volta sola. Il prefisso dice di che fonte è: due fonti diverse correlano
+};
+
+struct QuattroValori {
+    double rilevato = 0.0, correlato = 0.0, attribuito = 0.0, intenzione = 0.0;   // da 0 a 1
+};
+
+enum class Negabilita : std::uint8_t { piena, dubbi, sospetto, attribuita, crisi };
+const char* nome_negabilita(Negabilita n);
+
+struct Conseguenza {
+    double giorno = 1.0;   // quanti giorni dopo
+    std::string chi, testo;
+};
+
+struct ContestoProve {
+    std::uint64_t seme = 1986;
+    double tensione = 0.0;     // quella che c'era già
+    int serie = 0;             // i punti sulla carta che ci sono già
+    int civili = 0, protetti = 0;   // gli edifici colpiti, e i siti protetti
+    double ore_caccia = 0.0;   // le ore volate per colpa tua: un incidente può capitare
+};
+
+struct EsitoProve {
+    Negabilita negabilita = Negabilita::piena;
+    QuattroValori nato, patto;
+    std::vector<Conseguenza> dopo;   // in ordine di giorni
+    double tensione = 0.0;           // quanta se ne aggiunge
+    int serie = 0;                   // quanti punti sulla carta in più
+    bool capro_espiatorio = false;
+};
+
+class RegistroProve {
+public:
+    bool aggiungi(int grado, ParteProva chi, double t, const std::string& chiave, const std::string& testo);   // falso se c'era già
+    const std::vector<Indizio>& indizi() const { return indizi_; }
+    bool ha(int grado, ParteProva chi) const;
+    bool ha_chiave(const std::string& prefisso) const;
+    QuattroValori valori(ParteProva chi) const;      // nato: anche quel che hanno i civili, che prima o poi glielo dicono
+    EsitoProve giudica(const ContestoProve& c) const;
+    void svuota() { indizi_.clear(); }
+
+private:
+    std::vector<Indizio> indizi_;
+};
+
+// Il voto di una missione di pace: l'obiettivo non basta. La guerra aperta ha altre regole. PROPOSTA DI GIOCO
+int penalita_prove(Negabilita n);
+
+}  // namespace prizrak

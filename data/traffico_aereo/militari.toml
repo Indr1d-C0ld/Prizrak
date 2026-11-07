@@ -625,6 +625,7 @@ tratto_min = 70.0
 zona = [50.6, 9.2, 51.3, 9.7]
 [[missione]]
 id = "TRASPORTO_USA"
+radio = "zona"
 tipo = "trasferta"
 basi = ["RHEIN_MAIN"]
 a = "RAMSTEIN"
@@ -638,6 +639,7 @@ quota_m = 5000.0
 # E-3A: un'orbita quasi ogni feriale, a 150–300 km dal confine, 9150 m. Le orbite vere del 1986 non si sono trovate (§3.11)
 [[missione]]
 id = "AWACS"
+radio = "zona"
 tipo = "orbita"
 basi = ["GEILENKIRCHEN"]
 aerei = ["E3"]
@@ -652,6 +654,7 @@ via = [[50.6, 7.0], [51.6, 7.2]]
 # La ricognizione al confine: 236 voli l'anno su tutto il confine (§3.7); questo è il pezzo che ci riguarda
 [[missione]]
 id = "RICOGNIZIONE"
+radio = "zona"
 tipo = "orbita"
 basi = ["RHEIN_MAIN"]
 aerei = ["C130", "RC135"]
@@ -666,6 +669,7 @@ via = [[50.2, 9.5], [51.4, 9.4]]
 # Sovietici: zveno di 4, 1'20" l'uno, 2–4 giorni di volo a settimana per reggimento, 20–40 min (§3.14). D'inverno più tardi
 [[missione]]
 id = "REGG_MIG23"
+radio = "GCI_PATTO"
 tipo = "area"
 basi = ["KOETHEN", "MERSEBURG", "ZERBST"]
 aerei = ["MIG23"]
@@ -683,6 +687,7 @@ tratto_min = 25.0
 zona = [51.0, 11.4, 52.4, 13.0]
 [[missione]]
 id = "REGG_MIG27"
+radio = "GCI_PATTO"
 tipo = "area"
 basi = ["ALTENBURG", "ALLSTEDT"]
 aerei = ["MIG27", "SU17"]
@@ -702,6 +707,7 @@ zona = [50.7, 11.2, 51.5, 12.6]
 # il volo meteo prima dei voli: MiG-23UB, 15 min
 [[missione]]
 id = "METEO_SOV"
+radio = "GCI_PATTO"
 tipo = "area"
 basi = ["KOETHEN"]
 aerei = ["MIG23"]
@@ -732,6 +738,7 @@ tratto_min = 45.0
 zona = [50.7, 10.6, 51.2, 11.4]
 [[missione]]
 id = "BOMB_SOV"
+radio = "GCI_PATTO"
 tipo = "area"
 basi = ["GROSSENHAIN"]
 aerei = ["SU24"]
@@ -750,6 +757,7 @@ tratto_min = 40.0
 zona = [50.8, 12.0, 51.8, 13.6]
 [[missione]]
 id = "TRASPORTO_SOV"
+radio = "zona"
 tipo = "trasferta"
 basi = ["SPERENBERG"]
 a = "MERSEBURG"
@@ -760,6 +768,46 @@ ore = [8.0, 17.0]
 giorni = "feriali"
 aerei_formazione = 1
 quota_m = 3000.0
+# Esercizio di scramble da Bitburg, 1–2 al mese, fino a Low Fly Seven: §3.8 (STIMA la frequenza). Annunciato con «Tango» (Alpha è reale)
+[[missione]]
+id = "TANGO"
+radio = "GCI_NATO"
+tipo = "area"
+basi = ["BITBURG"]
+aerei = ["F15"]
+nominativi = ["LIMA ALPHA"]
+formazioni = 0.05
+ore = [9.0, 16.0]
+giorni = "feriali"
+aerei_formazione = 2
+scarto_s = 15.0
+lato_m = 1500.0
+quota_agl_m = 300.0
+transito_m = 7000.0
+tratto_min = 20.0
+zona = [49.0, 10.2, 49.6, 11.0]
+guasti = false
+
+# Il flush: tutto un reggimento in aria, 15–40 aerei in 11–15 minuti, rientro dopo ~40 minuti, 1–2 l'anno a reggimento: §3.14, §3.17
+[[missione]]
+id = "FLUSH"
+radio = "GCI_PATTO"
+tipo = "area"
+basi = ["KOETHEN", "MERSEBURG", "ZERBST", "ALTENBURG"]
+aerei = ["MIG23"]
+nominativi = ["400"]
+formazioni = 4.0
+ore = [6.0, 18.0]
+giorni = "tutti"
+turno = 0.0045
+aerei_formazione = 24
+scarto_s = 35.0
+lato_m = 700.0
+quota_m = 3000.0
+tratto_min = 30.0
+zona = [51.0, 11.2, 52.6, 13.4]
+guasti = false
+
 # --- chi può decollare per una traccia che nessuno sa dire chi sia. §3.8, §3.10, §3.13. Pronto: dal comando al primo in pista ---
 [[allarme]]
 id = "BITBURG"
@@ -837,3 +885,66 @@ separazione_s = 20.0
 autonomia_min = 60.0
 patto = true
 lento = true
+
+# --- I SAM d'armata e di divisione: chi accende il radar di tiro quando c'è un numero di combattimento a portata. Dossier 13 §4.2, §8.5; posizioni STIMA: le vere del 1986 non si sono trovate ---
+# In pace: fuoco solo con ordine dall'alto (§8.5, 4b): tracciano e la Beryoza li sente, ma lanciano solo dopo che il caccia ha già sparato, o in guerra.
+# L'esito è un esito: nessuna traiettoria (vincolo su guida e balistica). Tempo di volo e probabilità: STIMA
+[[sam]]
+id = "KUB_OHRDRUF"
+nome = "Kub, Ohrdruf"
+lat = 50.82
+lon = 10.75
+radar = "1s91"
+portata_km = 25.0
+minima_km = 4.0
+quota_min_m = 20.0
+quota_max_m = 8000.0
+missile_ms = 600.0
+p_colpo = 0.4
+missili = 6
+modelli = ["unita/u399_2k12_kub_1s91", "unita/u398_2k12_kub_2p25"]
+
+[[sam]]
+id = "KUB_WEIMAR"
+nome = "Kub, Weimar"
+lat = 51.02
+lon = 11.25
+radar = "1s91"
+portata_km = 25.0
+minima_km = 4.0
+quota_min_m = 20.0
+quota_max_m = 8000.0
+missile_ms = 600.0
+p_colpo = 0.4
+missili = 6
+modelli = ["unita/u399_2k12_kub_1s91", "unita/u398_2k12_kub_2p25"]
+
+[[sam]]
+id = "KRUG_GOTHA"
+nome = "Krug, Gotha"
+lat = 50.97
+lon = 10.60
+radar = "1s32"
+portata_km = 50.0
+minima_km = 9.0
+quota_min_m = 250.0
+quota_max_m = 24000.0
+missile_ms = 800.0
+p_colpo = 0.3
+missili = 8
+modelli = ["unita/u397_2k11_krug_1s32", "unita/u396_2k11_krug_2p24"]
+
+[[sam]]
+id = "KRUG_SONDERSHAUSEN"
+nome = "Krug, Sondershausen"
+lat = 51.37
+lon = 10.87
+radar = "1s32"
+portata_km = 50.0
+minima_km = 9.0
+quota_min_m = 250.0
+quota_max_m = 24000.0
+missile_ms = 800.0
+p_colpo = 0.3
+missili = 8
+modelli = ["unita/u397_2k11_krug_1s32", "unita/u396_2k11_krug_2p24"]

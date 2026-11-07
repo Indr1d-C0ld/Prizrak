@@ -27,6 +27,8 @@
 //   prizrak --istantanea-missione <file> [s]   senza finestra: la missione «Porta aperta»; s = 0 il briefing, altrimenti
 //                                              s secondi di volo col pilota di prova (o il debriefing, se è finita prima)
 //   prizrak --istantanea-debriefing <file>     senza finestra: tutta la missione col pilota di prova, poi il debriefing
+//   prizrak --debriefing-pagina <n> ...        con --istantanea-debriefing: quella pagina, da 0
+//   prizrak --debriefing-evento <n> ...        e quell'evento, da 0
 //   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
 //   prizrak --replay <file.prz>                finestra: rivede un volo
 //   prizrak --istantanea-replay <file> <nastro.prz> [s]   senza finestra: il replay all'istante s, in vista divina o --vista
@@ -138,6 +140,8 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Senza finestra, volo: virata a destra con una tirata, torretta spostata e poi lasciata (si stabilizza sul terreno)
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
+int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le istantanee
+
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
                     const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle, int radio = 0, const std::string& regola = {}) {
     VoloProva volo(dati);
@@ -241,6 +245,10 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
             if (i % 10 == 0 && (!m.volo().bombe().empty() || (!im.empty() && m.volo().registrazione().t > m.volo().tempo() - 1.5)))
                 m.disegna(t, 1.0, {});
         }
+    }
+    if (m.fase() == ScenaMissione::Fase::debriefing) {
+        m.pagina_debriefing(pagina_debriefing_scelta);
+        if (evento_debriefing_scelto >= 0) m.evento_debriefing(evento_debriefing_scelto);
     }
     salva(m, file, "ISTANTANEA DELLA MISSIONE");
     if (!salva_nastro.empty()) {
@@ -350,6 +358,8 @@ int main(int argc, char** argv) {
             } else if (a == "--attacco") attacco = true;
             else if (a == "--ora" && i + 1 < argc) ora_h = std::stod(argv[++i]);
             else if (a == "--radio" && i + 1 < argc) radio_scelta = std::stoi(argv[++i]);
+            else if (a == "--debriefing-pagina" && i + 1 < argc) pagina_debriefing_scelta = std::stoi(argv[++i]);
+            else if (a == "--debriefing-evento" && i + 1 < argc) evento_debriefing_scelto = std::stoi(argv[++i]);
             else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];
             else if (a == "--cella" && i + 1 < argc) {
                 std::string v = argv[++i];

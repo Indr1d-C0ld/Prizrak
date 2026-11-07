@@ -187,6 +187,22 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Il debriefing a pagine e la linea del tempo (nodo 54, 0.54.0)
+
+`app/scena_debriefing.cpp`: `pagina_sommario`, `pagina_eventi`, `pagina_profilo`, `pagina_telemetria`, `pagina_radar`, `pagina_prove`, `disegna_linea_tempo`. Gli strumenti del tavolo stanno in `app/tavolo.hpp`. `app/eventi_volo.hpp`: `classifica_evento` (genere, gravità, figurina: una regola sola), `disegna_tacche` (l'idea di `quadro::fascia_tempo` del progetto 688), `disegna_icona`. `Missione::telemetria`: un campione al secondo, fuori dall'impronta. `VoloProva::fotografia_aereo`: la scena di un evento, stampata in `tinta::FOTO` e tenuta una volta per evento. Nel replay `disegna_figurina_evento`, in grigi. Per le pagine: `--istantanea-debriefing f.bmp --debriefing-pagina 1 --debriefing-evento 4`.
+
+### Le prove, e il resto dei militari (nodo 54, 0.54.0)
+
+- **`RegistroProve`** (`app/prove.*`): indizi con grado (la scala del dossier 23 §4.8), chi li ha, una chiave che vale una volta. Il prefisso della chiave è la fonte: due fonti correlano. `valori`: i quattro valori, separati. `giudica`: la sequenza nei giorni, deterministica. `VoloProva::prove_passo` a 1 Hz; `VoloProva::prove` aggiunge rottame e frammenti; `esito_prove`, `chiudi_sortita`: tensione, serie e notizie in `StatoTeatro`, sul nastro. Nessun effetto sull'impronta.
+- **Debriefing:** le prove hanno una pagina loro (sotto). Voto: `penalita_prove`, solo con `guerra = false` nel file della missione; oggi sono tutte `guerra = true`.
+- **Tensione** in `ReazioneAerea`: da 1 tracce buone dopo 1 minuto e allarme a metà; da 2 anche l'ordine a metà.
+- **`militari.toml`:** `TANGO`, `FLUSH`, campo `radio` per missione (`zona`, canale, vuoto), `guasti`; `abort_militare` (2% delle sortite, imprevisti compresi).
+- **SAM** (`[[sam]]`, `SitoSam`, `ReazioneAerea::passo_sam`): radar di tiro vero (`1s91`, `1s32`), lancio con l'ordine, esito senza traiettoria. **Non c'è balistica per il vincolo su guida e sgancio.**
+- **Avvicinamenti:** una traccia a meno di 5 km dentro il confine non fa partire nessuno: `avvicinamenti()`.
+- **Parol':** `iff_modo`; `codice_est` del Prizrak e un piano «PROPRIO» col codice del giorno.
+- **Prove:** `test/prove_prove.cpp`, e in `prove_militari.cpp` Tango, flush, abort, SAM, Parol'.
+- **Non ancora:** missioni di pace e cielo aperto dopo la prima sortita (nodo 55). Uomo vivo (nodo 56). SAM non colpibili, missile senza traiettoria.
+
 ### I militari in pace e chi si alza (nodo 53, 0.53.0)
 
 - **Calendario** (`data/traffico_aereo/militari.toml`, `genera_militari`, `prepara_militare`): tipi, basi, missioni (`area`, `confine`, `orbita`, `trasferta`) dal §3.17 del dossier 23. Regola `r_traffico_militare`. Reparti a giorni (`turno`), orari d'inverno, pausa di mezzogiorno, formazioni col gregario sullo stesso piano. Il suolo si segue un punto ogni 1,5 km (500 m per gli elicotteri).

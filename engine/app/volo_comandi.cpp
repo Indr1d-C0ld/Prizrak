@@ -215,7 +215,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "pot_rid") non_collegato("POTENZA RIDOTTA");
     if (id == "test") annota(avionica_.funziona(Avionica::spo15) ? "SPO-15: PROVA, SANO" : "SPO-15: PROVA, NON RISPONDE");
     // IFF e radio
-    if (id == "iff_modo" || id == "iff_pericolo") non_collegato("IFF");
+    if (id == "iff_pericolo") non_collegato("IFF PERICOLO");
     if (id == "iff_codice") iff_codice_ = (iff_codice_ + 1) % 64;
     // i sensori
     if (id == "torretta") c.torretta = true;
@@ -441,7 +441,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"localizz", "LOCALIZZATORE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
         {"spo_vol", "VOLUME DELL'SPO-15:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA IL SONORO"},
         {"test", "PROVA DELL'SPO-15: DICE SE RISPONDE"},
-        {"iff_modo", "IFF:" + std::string(NON_COLLEGATO) + "NESSUNO INTERROGA, E CHI TI SENTE NON SA CHI SEI"},
+        {"iff_modo", "IFF PAROL': ACCESO RISPONDE AGLI INTERROGATORI DEI NOSTRI: COL CODICE DEL GIORNO SEI UN PROPRIO. GLI ALTRI NON LO SENTONO"},
         {"iff_codice", "CODICE DELL'IFF: IL CLIC LO CAMBIA. NON COLLEGATO"},
         {"iff_pericolo", "PERICOLO DELL'IFF:" + std::string(NON_COLLEGATO) + "NESSUNO INTERROGA"},
         {"torretta", "TORRETTA: FUORI O DENTRO, QUATTRO SECONDI. FUORI, LA FIRMA SALE"},

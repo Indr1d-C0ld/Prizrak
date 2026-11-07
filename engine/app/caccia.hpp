@@ -32,8 +32,16 @@ struct Sospetto {
     bool ha_quota = false;
 };
 
+// Un SAM d'armata: un radar di tiro, delle rampe, una regola. Dossier 13 §4.2, §8.5
+struct SitoSam {
+    std::string id, nome, radar;
+    std::vector<std::string> modelli;
+    double x = 0, y = 0, z = 0, portata_m = 25000.0, minima_m = 4000.0, quota_min_m = 20.0, quota_max_m = 8000.0, missile_ms = 600.0, p_colpo = 0.4;
+    int missili = 6;
+};
+
 struct FattoCaccia {
-    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro } tipo = Tipo::ordine;
+    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta } tipo = Tipo::ordine;
     double t = 0;
     std::string chi, testo;
     int id_vero = 0;
@@ -68,12 +76,18 @@ public:
     void sospetti(double t, const std::vector<Sospetto>& ovest, const std::vector<Sospetto>& est, bool notte);
     // A ogni passo: si muovono, guardano. tutti: quel che c'è nel cielo; il Prizrak è il primo, con id 1
     void passo(double t, double dt, const std::vector<BersaglioRadar>& tutti, const FirmaRadar& firma, double visibilita_m, bool notte, bool bersaglio_acceso);
+    void guerra(bool si) { guerra_ = si; }         // in guerra i SAM non aspettano: §8.5, 4c
+    const std::vector<SitoSam>& sam() const { return sam_; }
+    int avvicinamenti() const { return avvicinamenti_; }   // tracce di pochi km oltre il confine: si contano e basta. Dossier 23 §3.7
     void corridoio(bool si) { corridoio_ = si; }   // una missione col corridoio concordato: la difesa dell'est lascia passare, e resta scritto
 
     const std::vector<std::unique_ptr<Caccia>>& caccia() const { return caccia_; }
     const std::vector<SitoAllarme>& siti() const { return siti_; }
     std::vector<FattoCaccia>& fatti() { return fatti_; }     // da consumare
     std::vector<FraseCaccia>& frasi() { return frasi_; }     // da consumare
+    bool per_il_prizrak(int pratica) const { return pratiche_[static_cast<std::size_t>(pratica)].id_vero == 1; }
+    bool del_patto(const std::string& chi) const;   // quel nominativo è dalla parte del Patto
+    void tensione(double t) { tensione_ = t; }      // dopo i fatti: più coppie pronte, decisioni più in fretta. Dossier 23 §8.1, STIMA
     int colpi() { const int n = colpi_; colpi_ = 0; return n; }   // quanti sono andati a segno da l'ultima volta: da consumare
     int pratiche() const { return static_cast<int>(pratiche_.size()); }
     std::vector<const Radar*> radar_accesi() const;
@@ -101,10 +115,22 @@ private:
     std::vector<SitoAllarme> siti_;
     std::vector<Pratica> pratiche_;
     std::vector<std::unique_ptr<Caccia>> caccia_;
+    struct RadarSam {
+        std::unique_ptr<Radar> radar;
+        int bersaglio = 0, lanciati = 0, sito = -1;
+        double t_acceso = -1.0, t_agganciato = -1.0, t_lancio = -1.0, t_arrivo = -1.0, t_prossimo = 0.0;
+    };
+    std::vector<RadarSam> radar_sam_;
+    void passo_sam(double t, double dt, const std::vector<BersaglioRadar>& tutti, const FirmaRadar& firma);
+    std::vector<SitoSam> sam_;
+    bool guerra_ = false;
+    int avvicinamenti_ = 0;
+    std::vector<int> avvicinati_;
     std::vector<FattoCaccia> fatti_;
     std::vector<FraseCaccia> frasi_;
     int colpi_ = 0, prossimo_id_ = 700;
     bool corridoio_ = false;
+    double tensione_ = 0.0;
 };
 
 }  // namespace prizrak

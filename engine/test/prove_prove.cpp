@@ -1,0 +1,338 @@
+#include <algorithm>
+#include <cmath>
+#include <memory>
+#include <string>
+
+#include "doctest.h"
+#include "missione.hpp"
+#include "nucleo/terreno.hpp"
+#include "prove.hpp"
+#include "stato_teatro.hpp"
+#include "eventi_volo.hpp"
+#include "scena_missione.hpp"
+#include "volo_prova.hpp"
+
+using namespace prizrak;
+
+namespace {
+const std::string DATI = PRIZRAK_DATI;
+bool dice(const EsitoProve& e, const std::string& pezzo) {
+    return std::any_of(e.dopo.begin(), e.dopo.end(), [&](const Conseguenza& c) { return c.testo.find(pezzo) != std::string::npos; });
+}
+double quando(const EsitoProve& e, const std::string& pezzo) {
+    for (const Conseguenza& c : e.dopo)
+        if (c.testo.find(pezzo) != std::string::npos) return c.giorno;
+    return -1.0;
+}
+}  // namespace
+
+TEST_CASE("prove: quattro valori separati, non un livello d'allarme") {
+    RegistroProve r;
+    CHECK(r.valori(ParteProva::nato).rilevato == 0.0);
+    r.aggiungi(2, ParteProva::nato, 10.0, "traccia:crc", "una traccia");
+    auto q = r.valori(ParteProva::nato);
+    CHECK(q.rilevato == doctest::Approx(0.5));
+    CHECK(q.correlato == doctest::Approx(0.3));
+    CHECK(q.attribuito == 0.0);
+    CHECK(q.intenzione == 0.0);
+    // un'altra battuta dello stesso radar non aggiunge niente; un'altra fonte correla
+    CHECK_FALSE(r.aggiungi(2, ParteProva::nato, 11.0, "traccia:crc", "ancora"));
+    r.aggiungi(5, ParteProva::civili, 20.0, "teste:rhein", "un pilota");
+    q = r.valori(ParteProva::nato);
+    CHECK(q.correlato == doctest::Approx(0.7));
+    CHECK(q.attribuito == 0.0);
+    // visto da tutti, e nessuno sa di chi è: è la negabilità
+    CHECK(r.giudica({}).negabilita == Negabilita::dubbi);
+    // la foto attribuisce, non dice se era voluto
+    r.aggiungi(6, ParteProva::nato, 30.0, "foto:caccia", "la foto");
+    q = r.valori(ParteProva::nato);
+    CHECK(q.attribuito > 0.3);
+    CHECK(q.intenzione == 0.0);
+    CHECK(q.correlato == 1.0);
+    // ognuno ha le sue: il Patto non sa niente di tutto questo
+    CHECK(r.valori(ParteProva::patto).rilevato == 0.0);
+    // e nemmeno i civili sanno quel che ha la NATO; il contrario sì
+    CHECK(r.valori(ParteProva::civili).attribuito == 0.0);
+}
+
+TEST_CASE("prove: per ogni livello la sua sequenza (dossier 23 §8.2)") {
+    SUBCASE("niente: nessuno ha niente") {
+        const EsitoProve e = RegistroProve{}.giudica({});
+        CHECK(e.negabilita == Negabilita::piena);
+        CHECK(e.tensione == 0.0);
+        CHECK(e.serie == 0);
+        CHECK(dice(e, "nessuno ha niente"));
+    }
+    SUBCASE("una traccia: un punto sulla carta, e nient'altro") {
+        RegistroProve r;
+        r.aggiungi(2, ParteProva::nato, 1.0, "traccia:crc", "");
+        const EsitoProve e = r.giudica({});
+        CHECK(e.negabilita == Negabilita::dubbi);
+        CHECK(e.serie == 1);
+        CHECK(dice(e, "punto sulla carta"));
+        CHECK_FALSE(dice(e, "chiede conto"));
+        CHECK(e.tensione == 0.0);
+    }
+    SUBCASE("il terzo punto nello stesso settore: sale al comando, e fa pensare che sia voluto") {
+        RegistroProve r;
+        r.aggiungi(2, ParteProva::nato, 1.0, "traccia:crc", "");
+        ContestoProve c;
+        c.serie = 2;
+        const EsitoProve e = r.giudica(c);
+        CHECK(dice(e, "chiede conto"));
+        CHECK(quando(e, "chiede conto") > quando(e, "punto sulla carta"));
+        CHECK(dice(e, "Skyguard"));
+        CHECK(e.nato.intenzione > 0.0);
+        CHECK(e.tensione > 0.0);
+    }
+    SUBCASE("il tasto su un canale civile: ai governi, in pochi giorni, e la smentita") {
+        RegistroProve r;
+        r.aggiungi(4, ParteProva::civili, 1.0, "radio:tasto", "");
+        const EsitoProve e = r.giudica({});
+        REQUIRE(dice(e, "protesta"));
+        CHECK(quando(e, "nastro") <= 1.0);
+        CHECK(quando(e, "protesta") >= 1.0);
+        CHECK(quando(e, "protesta") <= 3.0);
+        CHECK(quando(e, "smentita") > quando(e, "protesta"));
+    }
+    SUBCASE("un caccia e la foto: l'intelligence, e di solito nessuno la mostra") {
+        int mostrata = 0, chiusa = 0;
+        for (std::uint64_t s = 1; s <= 200; ++s) {
+            RegistroProve r;
+            r.aggiungi(2, ParteProva::nato, 1.0, "caccia:ordine", "");
+            r.aggiungi(6, ParteProva::nato, 2.0, "foto:caccia", "");
+            ContestoProve c;
+            c.seme = s;
+            const EsitoProve e = r.giudica(c);
+            CHECK(dice(e, "fascicoli"));
+            CHECK(dice(e, "Alpha"));
+            CHECK(dice(e, "IFF"));
+            CHECK(e.negabilita == Negabilita::sospetto);
+            (dice(e, "mostrata") ? mostrata : chiusa) += 1;
+        }
+        MESSAGE("foto mostrata " << mostrata << ", chiusa " << chiusa);
+        CHECK(chiusa > mostrata);
+        CHECK(mostrata > 0);
+    }
+    SUBCASE("un attacco senza frammenti: nessuno può dire. Con i frammenti: la protesta") {
+        RegistroProve r;
+        r.aggiungi(2, ParteProva::nato, 1.0, "attacco:sito", "");
+        const EsitoProve e = r.giudica({});
+        CHECK(e.nato.rilevato == 1.0);
+        CHECK(e.nato.intenzione >= 0.5);
+        CHECK(dice(e, "nessuno può dire"));
+        CHECK(e.negabilita == Negabilita::sospetto);
+        r.aggiungi(7, ParteProva::nato, 2.0, "frammenti:bomba", "");
+        const EsitoProve f = r.giudica({});
+        CHECK(dice(f, "protesta formale"));
+        CHECK(dice(f, "provocazione"));
+        CHECK(f.tensione > e.tensione);
+    }
+    SUBCASE("il rottame di qua: la crisi. È il caso peggiore, peggio dell'abbattimento") {
+        RegistroProve r;
+        r.aggiungi(8, ParteProva::nato, 1.0, "rottami:aereo", "");
+        const EsitoProve e = r.giudica({});
+        CHECK(e.negabilita == Negabilita::crisi);
+        CHECK(dice(e, "ambasciatore"));
+        CHECK(dice(e, "smentita"));
+        CHECK(dice(e, "specialisti") == false);
+        CHECK(dice(e, "rivestimento"));
+        CHECK(e.tensione >= 2.0);
+        CHECK(quando(e, "militari sul posto") < quando(e, "ambasciatore"));
+    }
+    SUBCASE("il rottame di là: è nostro, e nessuno ne parla. La crisi è interna") {
+        RegistroProve r;
+        r.aggiungi(8, ParteProva::patto, 1.0, "est_rottami:aereo", "");
+        const EsitoProve e = r.giudica({});
+        CHECK(e.negabilita == Negabilita::piena);
+        CHECK(dice(e, "nessuno ne parla"));
+        CHECK(e.tensione == 0.0);
+    }
+    SUBCASE("hanno sparato: l'indagine, e paga l'ufficiale di turno. Da questa parte il Prizrak non esiste") {
+        RegistroProve r;
+        r.aggiungi(2, ParteProva::patto, 1.0, "est_caccia:ordine", "");
+        r.aggiungi(6, ParteProva::patto, 2.0, "spari:gun camera", "");
+        const EsitoProve e = r.giudica({});
+        CHECK(e.capro_espiatorio);
+        CHECK(dice(e, "non esiste"));
+        CHECK(dice(e, "ufficiale di turno"));
+        CHECK(e.negabilita == Negabilita::piena);   // la NATO non ne sa niente
+    }
+    SUBCASE("una missione senza traccia può far cadere un caccia altrui: nessuno ti accusa, ma l'allerta sale") {
+        int incidenti = 0;
+        for (std::uint64_t s = 1; s <= 2000; ++s) {
+            ContestoProve c;
+            c.seme = s;
+            c.ore_caccia = 2.0;
+            const EsitoProve e = RegistroProve{}.giudica(c);
+            if (dice(e, "è caduto al rientro")) {
+                ++incidenti;
+                CHECK(e.negabilita == Negabilita::piena);
+                CHECK(e.tensione > 0.0);
+            }
+        }
+        MESSAGE("incidenti su 2000: " << incidenti);
+        CHECK(incidenti > 0);
+        CHECK(incidenti < 40);
+    }
+}
+
+TEST_CASE("prove: le conseguenze sono in ordine di giorni, e stesso seme stessa storia") {
+    RegistroProve r;
+    r.aggiungi(2, ParteProva::nato, 1.0, "traccia:crc", "");
+    r.aggiungi(5, ParteProva::civili, 1.0, "teste:rhein", "");
+    r.aggiungi(4, ParteProva::civili, 1.0, "radio:tasto", "");
+    r.aggiungi(6, ParteProva::nato, 1.0, "foto:caccia", "");
+    r.aggiungi(2, ParteProva::nato, 1.0, "caccia:ordine", "");
+    r.aggiungi(2, ParteProva::patto, 1.0, "est_traccia:zgs", "");
+    const EsitoProve a = r.giudica({}), b = r.giudica({});
+    REQUIRE(a.dopo.size() == b.dopo.size());
+    for (std::size_t i = 0; i < a.dopo.size(); ++i) {
+        CHECK(a.dopo[i].testo == b.dopo[i].testo);
+        if (i > 0) CHECK(a.dopo[i].giorno >= a.dopo[i - 1].giorno);
+    }
+}
+
+TEST_CASE("prove: in pace pesano sul voto, in guerra no. La tensione resta, e passa col tempo") {
+    CHECK(penalita_prove(Negabilita::piena) == 0);
+    CHECK(penalita_prove(Negabilita::dubbi) == 0);
+    CHECK(penalita_prove(Negabilita::sospetto) == 1);
+    CHECK(penalita_prove(Negabilita::crisi) == 3);
+    StatoTeatro s;
+    s.tensione = 2.0;
+    s.serie = 3;
+    s.notizie = {"4ATAF: una serie"};
+    const StatoTeatro q = StatoTeatro::da_testo(s.in_testo());
+    CHECK(q.tensione == doctest::Approx(2.0));
+    CHECK(q.serie == 3);
+    REQUIRE(q.notizie.size() == 1);
+    CHECK(q.notizie[0] == "4ATAF: una serie");
+    s.avanza(24.0 * 14.0);
+    CHECK(s.tensione == doctest::Approx(2.0 * std::exp(-1.0)).epsilon(0.01));
+    CHECK(s.serie == 3);   // i punti sulla carta restano
+}
+
+TEST_CASE("prove: in volo. Il tasto, un caccia e la foto, il rottame finiscono nelle mani giuste; il pilota di riferimento no") {
+    const auto vola = [] {
+        auto v = std::make_unique<VoloProva>(DATI);
+        RegoleVolo r;
+        r.firma = 1000.0;
+        r.danni = 2;
+        v->imposta_regole(r);
+        v->imposta_ora(11.0 * 3600.0);
+        v->imposta_partenza(50.6, 8.5, 3500.0, 90.0);
+        v->imposta_sole(290, 11.0, 50.6, 8.5);
+        return v;
+    };
+    auto v = vola();
+    for (int n = 0; n < 60 * 1300 && !v->schiantato(); ++n) {
+        ComandiBanco c;
+        c.volo.quota = n == 0;
+        v->passo(c, 1.0 / 60.0);
+        if (n == 2) v->comando_circuito();
+    }
+    const RegistroProve r = v->prove();
+    std::string quali;
+    for (const Indizio& i : r.indizi()) quali += i.chiave + " (" + std::to_string(i.grado) + "); ";
+    const EsitoProve e = v->esito_prove();
+    MESSAGE(quali);
+    MESSAGE("nato ril " << e.nato.rilevato << " cor " << e.nato.correlato << " att " << e.nato.attribuito << " int " << e.nato.intenzione << ": " << nome_negabilita(e.negabilita));
+    CHECK(r.ha_chiave("traccia"));
+    CHECK(r.ha_chiave("caccia:ordine"));
+    CHECK(e.nato.rilevato >= 0.5);
+    // Il rottame: dov'è caduto
+    auto w = std::make_unique<VoloProva>(DATI);
+    w->imposta_ora(11.0 * 3600.0);
+    w->imposta_partenza(50.6, 8.5, 12.0, 90.0);
+    w->imposta_sole(290, 11.0, 50.6, 8.5);
+    for (int n = 0; n < 60 * 120 && !w->schiantato(); ++n) {
+        ComandiBanco c;
+        c.volo.cloche_y = -0.6;
+        w->passo(c, 1.0 / 60.0);
+    }
+    REQUIRE(w->schiantato());
+    CHECK(w->esito_prove().negabilita == Negabilita::crisi);
+    CHECK(w->prove().ha_chiave("rottami:aereo"));
+}
+
+TEST_CASE("eventi: la gravità di un evento. Una regola sola per il debriefing e per il replay") {
+    const auto g = [](const char* s) { return classifica_evento(s).gravita; };
+    const auto ic = [](const char* s) { return classifica_evento(s).icona; };
+    CHECK(g("ABBATTUTO") >= 70);
+    CHECK(g("COLLISIONE CON CLIPPER 630") >= 70);
+    CHECK(g("LANCIO MIM-23B DA LANCIATORE B1") >= 70);
+    CHECK(g("SCOPPIO MIM-23B A 13 M") >= 70);
+    CHECK(g("FUORI USO: HPI DELLA SEZIONE A (1 M)") >= 70);
+    CHECK(g("illuminato da HPI A") >= 70);
+    CHECK(g("visto dal radar PAR") >= 50);
+    CHECK(g("visto dal radar PAR") < 70);
+    CHECK(g("eco senza risposta sul quadro di ZGS") >= 30);
+    CHECK(g("eco senza risposta sul quadro di ZGS") < 50);
+    CHECK(g("punto 1 con 8 s di anticipo") < 30);
+    CHECK(g("perso dal radar PAR") < g("visto dal radar PAR"));
+    // non si confondono: un lanciatore danneggiato non è un lancio, e la sua figurina è la scena
+    CHECK(classifica_evento("DANNEGGIATO: lanciatore A3").genere == GenereEvento::danno);
+    CHECK(ic("DANNEGGIATO: lanciatore A3") == IconaEvento::scena_terra);
+    CHECK(classifica_evento("FUORI USO: GENERATORE DELLA SEZIONE A").genere == GenereEvento::arma);
+    CHECK(ic("visto dal radar PAR") == IconaEvento::radar);
+    CHECK(ic("eco senza risposta sul quadro di ZGS") == IconaEvento::quadro);
+    CHECK(ic("MCC Lauda: su 121,5, a un aereo non identificato") == IconaEvento::radio);
+    // le tacche: da 70 tutta l'altezza, da 50 due terzi, da 30 un terzo, sotto un punto
+    CHECK(mezza_tacca(100, 9) == 9);
+    CHECK(mezza_tacca(60, 9) == 6);
+    CHECK(mezza_tacca(40, 9) == 3);
+    CHECK(mezza_tacca(20, 9) == 0);
+}
+
+TEST_CASE("debriefing: le pagine, la telemetria e le figurine, su un volo vero") {
+    ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
+    ComandiBanco parti;
+    parti.conferma = true;
+    m.passo(parti, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    for (int i = 0; i < 60 * 40; ++i) m.passo({}, 1.0 / 60.0);
+    ComandiBanco chiudi;
+    chiudi.fine_missione = true;
+    m.passo(chiudi, 1.0 / 60.0);
+    for (int i = 0; i < 120 && m.fase() != ScenaMissione::Fase::debriefing; ++i) m.passo({}, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    // un campione al secondo, coi valori di quel momento
+    const auto& tel = m.missione().telemetria();
+    CHECK(tel.size() >= 39);
+    CHECK(tel.back().t > tel.front().t);
+    CHECK(tel.front().z > tel.front().suolo);
+    CHECK(tel.front().ias > 0.0f);
+    CHECK(m.missione().telemetria_a(10.0).t == doctest::Approx(10.0).epsilon(0.2));
+    // la freccia cambia pagina una volta sola, anche tenuta; il giro si chiude
+    CHECK(m.pagina_debriefing() == 0);
+    ComandiBanco destra;
+    destra.volo.dir_x = 1;
+    m.passo(destra, 1.0 / 60.0);
+    m.passo(destra, 1.0 / 60.0);
+    CHECK(m.pagina_debriefing() == 1);
+    m.passo({}, 1.0 / 60.0);
+    ComandiBanco sinistra;
+    sinistra.volo.dir_x = -1;
+    m.passo(sinistra, 1.0 / 60.0);
+    m.passo({}, 1.0 / 60.0);
+    m.passo(sinistra, 1.0 / 60.0);
+    CHECK(m.pagina_debriefing() == ScenaMissione::PAGINE_DEBRIEFING - 1);
+    // un clic sulla linguetta
+    ComandiBanco clic;
+    clic.clic = {ClicSchermo::Tipo::sinistro, 640 / ScenaMissione::PAGINE_DEBRIEFING * 3 + 5, 5};
+    m.passo(clic, 1.0 / 60.0);
+    CHECK(m.pagina_debriefing() == 3);
+    // tutte le pagine si disegnano, e riempiono la tela. Le frecce non cambiano la fase
+    Tela t;
+    for (int p = 0; p < ScenaMissione::PAGINE_DEBRIEFING; ++p) {
+        m.pagina_debriefing(p);
+        for (int e = 0; e < std::min(m.eventi_debriefing(), 3); ++e) {
+            m.evento_debriefing(e);
+            m.disegna(t, 1.0, {});
+        }
+        int diversi = 0;
+        for (int x = 0; x < 640; x += 7) diversi += t.at(x, 200) != t.at(0, 0);
+        CHECK(diversi > 3);
+    }
+    CHECK(m.fase() == ScenaMissione::Fase::debriefing);
+}

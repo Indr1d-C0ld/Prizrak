@@ -10,6 +10,7 @@ sommario = "Il TPS-43E della Wasserkuppe, sotto l'ombrello di Wildflecken."
 difficolta = "MEDIA"
 carta = "CARTA DI LAVORO · RHÖN"
 
+guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
 [meteo]
 vento_m_s = 4.0
 

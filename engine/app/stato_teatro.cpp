@@ -55,6 +55,7 @@ int urgenza(const StatoTeatro::Perdita& p) {
 
 int StatoTeatro::avanza(double ore) {
     if (ore <= 0.0) return 0;
+    tensione *= std::exp(-ore / (24.0 * 14.0));   // si dimezza in dieci giorni: STIMA, dossier 23 §8.1, «per settimane»
     int tornati = 0;
     const int passi = std::max(static_cast<int>(std::ceil(ore / 0.25)), 1);
     const double dt = ore / passi;
@@ -101,6 +102,11 @@ std::string StatoTeatro::in_testo() const {
         std::snprintf(b, sizeof b, "%.3f|%.3f|%.3f|%.3f", q.dx, q.dy, q.noto_dx, q.noto_dy);
         o << "S|" << q.posto << '|' << b << '\n';
     }
+    if (tensione != 0.0 || serie != 0) {
+        std::snprintf(b, sizeof b, "E|%.6f|%d\n", tensione, serie);
+        o << b;
+    }
+    for (const auto& n : notizie) o << "N|" << n << '\n';
     for (const auto& m : flotta) {
         std::snprintf(b, sizeof b, "A|%d|%d|%.6f|%.6f|%.6f\n", m.numero, m.persa ? 1 : 0, m.pronta_h, m.sigma, m.sigma_fino_h);
         o << b;
@@ -135,6 +141,8 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
         for (std::string f; std::getline(r, f, '|');) c.push_back(f);
         if (c.empty()) continue;
         if (c[0] == "T" && c.size() == 5) s.ora_h = std::atof(c[1].c_str()), s.sortite = std::atoi(c[2].c_str()), s.inizio_h = std::atof(c[3].c_str()), s.squadre = std::atoi(c[4].c_str());
+        if (c[0] == "E" && c.size() == 3) s.tensione = std::atof(c[1].c_str()), s.serie = std::atoi(c[2].c_str());
+        if (c[0] == "N" && c.size() == 2) s.notizie.push_back(c[1]);
         if (c[0] == "C" && c.size() == 3) s.ricambi[c[1]] = std::atoi(c[2].c_str());
         if (c[0] == "S" && c.size() == 6) s.spostati.push_back({c[1], std::atof(c[2].c_str()), std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
         if (c[0] == "A" && c.size() == 6) s.flotta.push_back({std::atoi(c[1].c_str()), c[2] == "1", std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});

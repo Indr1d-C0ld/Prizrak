@@ -7,6 +7,7 @@
 
 #include "caccia.hpp"
 #include "doctest.h"
+#include "radio.hpp"
 #include "nucleo/terreno.hpp"
 #include "traffico_aereo.hpp"
 #include "volo_prova.hpp"
@@ -393,4 +394,179 @@ TEST_CASE("militari: un'ora di pace, col Prizrak che non si vede: nessuno scramb
     }
     MESSAGE("scramble in due ore: " << scramble << " " << chi);
     CHECK(scramble <= 1);
+}
+
+TEST_CASE("militari: l'esercizio Tango e il flush: rari, come nel dossier") {
+    int tango = 0, flush_giorni = 0, feriali = 0, massimo = 0;
+    double in_quanti_s = 0.0;
+    for (int g = 1; g <= 365; g += 1) {
+        const auto c = calendario(g);
+        std::map<std::string, std::vector<const VoloCalendario*>> stormi;
+        bool t = false;
+        for (const auto& v : c.voli()) {
+            if (!v.oggi) continue;
+            if (v.missione == "TANGO") t = true;
+            if (v.missione == "FLUSH") stormi[v.nominativo.substr(0, 1) + std::to_string(v.base)].push_back(&v);
+        }
+        if (t) ++tango;
+        const int s = ((g + 2) % 7 + 7) % 7;
+        if (s != 0 && s != 6) ++feriali;
+        std::map<int, std::vector<const VoloCalendario*>> per_base;
+        for (const auto& v : c.voli())
+            if (v.oggi && v.missione == "FLUSH") per_base[v.base].push_back(&v);
+        if (!per_base.empty()) ++flush_giorni;
+        for (const auto& [b, l] : per_base) {
+            massimo = std::max(massimo, static_cast<int>(l.size()));
+            double t0 = 1e30, t1 = -1e30;
+            for (const auto* v : l) t0 = std::min(t0, v->t_partenza), t1 = std::max(t1, v->t_partenza);
+            if (static_cast<int>(l.size()) >= 15) in_quanti_s = std::max(in_quanti_s, t1 - t0);
+        }
+    }
+    MESSAGE("in un anno: Tango in " << tango << " giorni su " << feriali << " feriali; flush in " << flush_giorni << " giorni, fino a " << massimo << " aerei in " << in_quanti_s << " s");
+    CHECK(tango >= 6);    // 1–2 al mese: §3.17
+    CHECK(tango <= 26);
+    CHECK(flush_giorni >= 2);
+    CHECK(flush_giorni <= 14);   // 1–2 l'anno a reggimento, quattro reggimenti
+    CHECK(massimo >= 15);
+    CHECK(massimo <= 40);
+    CHECK(in_quanti_s <= 15.0 * 60.0);   // 15–40 aerei in 11–15 minuti
+}
+
+TEST_CASE("militari: chi ha un guasto torna, il gregario gli sta dietro, e lo dice sul soccorso") {
+    CalendarioAereo c = CalendarioAereo::carica(DATI + "/traffico_aereo/rete.toml", terreno());
+    c.genera(290, 1986, 0.0, 10.0, {}, 1.0);
+    const VoloCalendario* capo = nullptr;
+    const VoloCalendario* gregario = nullptr;
+    int abort = 0, sortite = 0;
+    for (std::size_t i = 0; i < c.voli().size(); ++i) {
+        const auto& v = c.voli()[i];
+        if (!v.oggi) continue;
+        ++sortite;
+        if (v.imprevisto != Imprevisto::rientro) continue;
+        ++abort;
+        if (capo) continue;
+        for (const auto& w : c.voli())
+            if (w.missione == v.missione && w.base == v.base && w.coda == v.coda + 1 && w.imprevisto == Imprevisto::niente && w.t_arrivo > v.t_arrivo - 200.0 && w.t_arrivo < v.t_arrivo + 200.0) {
+                capo = &v, gregario = &w;
+                break;
+            }
+    }
+    MESSAGE("con gli imprevisti x10: " << abort << " abort su " << sortite);
+    REQUIRE(capo != nullptr);
+    const auto& b = c.basi()[static_cast<std::size_t>(capo->base)];
+    CHECK(std::hypot(capo->punti.back().x - b.x, capo->punti.back().y - b.y) < 2000.0);
+    CHECK(capo->codice_a(capo->t_imprevisto + 10.0) == 7700);
+    // il gregario lo segue da vicino, fino a casa
+    const double t = 0.5 * (capo->t_imprevisto + capo->t_contatto);
+    CHECK(std::hypot(capo->posa(t).x - gregario->posa(t).x, capo->posa(t).y - gregario->posa(t).y) < 15000.0);
+    EtereRadio e = EtereRadio::carica(DATI + "/traffico_aereo/radio.toml", terreno(), c, 1986);
+    e.conserva(true);
+    StatoMeteo m;
+    for (double q = capo->t_imprevisto - 10.0; q < capo->t_imprevisto + 40.0; q += 1.0) e.passo(q, m);
+    bool detto = false;
+    for (const auto& q : e.storico()) detto = detto || (q.canale == e.canale_soccorso() && q.testo.find(capo->nominativo) != std::string::npos && q.testo.find("PAN PAN") != std::string::npos);
+    CHECK(detto);
+}
+
+TEST_CASE("militari: la NATO accompagna chi ha un guasto, invece di lasciarlo") {
+    CalendarioAereo k = CalendarioAereo::carica(DATI + "/traffico_aereo/rete.toml", terreno());
+    k.genera(290, 1986, 1.0, 0.0);
+    // un volo noto che non risponde: basta come prova: senza guasto si torna a casa
+    Prova q(50.55, 9.68, 3000.0, 150.0, 270.0, false, 1000 + 12345);
+    q.gira(1500.0);
+    MESSAGE("sconosciuto ma noto: identificato a " << q.quando(FattoCaccia::Tipo::identificato));
+    CHECK(q.quando(FattoCaccia::Tipo::identificato) > 0.0);
+    CHECK(q.quando(FattoCaccia::Tipo::scorta) < 0.0);
+    CHECK(q.quando(FattoCaccia::Tipo::razzi) < 0.0);
+}
+
+TEST_CASE("militari: gli sconfinamenti di pochi km si contano e basta; chi entra davvero fa alzare") {
+    // un elicottero del BGS che passa di poco: 2 km oltre, a Vacha
+    Prova poco(50.82, 10.0, 200.0, 45.0, 0.0, true, 1000);
+    poco.vx = 0.0, poco.vy = 0.0;
+    poco.vx = 26.0;
+    poco.x -= 1000.0;
+    // lo teniamo lì: la traccia è a pochi km dal confine
+    int alzati = 0;
+    for (int i = 0; i < 40; ++i) {
+        poco.x -= 26.0 * 30.0;   // avanti e indietro
+        poco.gira(30.0);
+        alzati += poco.quando(FattoCaccia::Tipo::ordine) > 0.0;
+    }
+    MESSAGE("avvicinamenti " << poco.r.avvicinamenti() << ", ordini " << alzati);
+    CHECK(poco.r.avvicinamenti() >= 1);
+    CHECK(alzati == 0);
+    // Fra le pattuglie del calendario, un giorno: quanti campioni sono più di 5 km dentro?
+    const auto c = calendario(290);
+    int campioni = 0, fondi = 0;
+    for (const auto& v : c.voli()) {
+        if (v.missione != "CONFINE_USA" && v.missione != "BGS") continue;
+        for (double t = v.t_partenza; t < v.t_arrivo; t += 30.0) {
+            const PosaVolo p = v.posa(t);
+            ++campioni;
+            bool tutti = true;
+            for (int a = 0; a < 8; ++a)
+                if (!c.a_est(p.x + std::sin(a * 0.7854) * 5000.0, p.y + std::cos(a * 0.7854) * 5000.0)) tutti = false;
+            if (tutti) ++fondi;
+        }
+    }
+    MESSAGE("pattuglie: " << campioni << " campioni, oltre 5 km dentro: " << fondi);
+    CHECK(fondi * 200 < campioni);   // il tragitto dalla base può tagliare un gomito: pochi minuti in un giorno, e sono veri (§3.7)
+}
+
+TEST_CASE("militari: i SAM: in pace tracciano e non lanciano finché il caccia non ha sparato; in guerra sì") {
+    // sopra Ohrdruf, dentro il Kub, a 3000 m, in linea retta piano
+    Prova pace(50.82, 10.95, 3000.0, 100.0, 90.0, true);
+    pace.firma = FirmaRadar::costante(5.0);
+    pace.gira(420.0);
+    MESSAGE("pace: radar acceso a " << pace.quando(FattoCaccia::Tipo::sam_radar) << ", lancio a " << pace.quando(FattoCaccia::Tipo::sam_lancio) << ", razzi " << pace.quando(FattoCaccia::Tipo::razzi));
+    CHECK(pace.quando(FattoCaccia::Tipo::sam_radar) > 0.0);
+    CHECK(pace.r.radar_accesi().size() >= 1);
+    if (pace.quando(FattoCaccia::Tipo::fuoco) < 0.0 && pace.quando(FattoCaccia::Tipo::colpito) < 0.0) CHECK(pace.quando(FattoCaccia::Tipo::sam_lancio) < 0.0);
+    Prova guerra(50.82, 10.75, 3000.0, 100.0, 90.0, true);
+    guerra.r.guerra(true);
+    guerra.gira(420.0);
+    MESSAGE("guerra: radar a " << guerra.quando(FattoCaccia::Tipo::sam_radar) << ", lancio a " << guerra.quando(FattoCaccia::Tipo::sam_lancio) << ", colpi " << guerra.colpi);
+    REQUIRE(guerra.quando(FattoCaccia::Tipo::sam_lancio) > 0.0);
+    CHECK(guerra.quando(FattoCaccia::Tipo::sam_lancio) > guerra.quando(FattoCaccia::Tipo::sam_radar));
+    CHECK(guerra.quando(FattoCaccia::Tipo::sam_lancio) - guerra.quando(FattoCaccia::Tipo::sam_radar) < 120.0);
+    // il missile è un esito: arriva, o passa
+    CHECK((guerra.quando(FattoCaccia::Tipo::sam_mancato) > 0.0 || guerra.quando(FattoCaccia::Tipo::sam_colpito) > 0.0));
+    // un bersaglio invisibile al suo radar non si aggancia: la fisica è quella
+    Prova nascosto(50.82, 10.75, 3000.0, 100.0, 90.0, true);
+    nascosto.r.guerra(true);
+    nascosto.firma = FirmaRadar::costante(0.00001);
+    nascosto.gira(420.0);
+    MESSAGE("firma minima: lancio a " << nascosto.quando(FattoCaccia::Tipo::sam_lancio));
+    CHECK(nascosto.quando(FattoCaccia::Tipo::sam_lancio) < 0.0);
+}
+
+TEST_CASE("militari: il Parol': col codice del giorno sei un proprio; spento o sbagliato, un bersaglio") {
+    const auto vola = [](int modo, int codice) {
+        auto v = std::make_unique<VoloProva>(DATI);
+        RegoleVolo r;
+        r.firma = 1000.0;
+        r.danni = 2;
+        r.traffico_aereo = 0.0;
+        r.traffico_aereo = 1.0;
+        v->imposta_regole(r);
+        v->imposta_ora(11.0 * 3600.0);
+        v->imposta_partenza(50.9, 11.2, 3000.0, 0.0);
+        v->imposta_sole(290, 11.0, 50.9, 11.2);
+        v->iff_prova(modo, codice);
+        for (int n = 0; n < 60 * 420 && !v->schiantato(); ++n) {
+            ComandiBanco c;
+            c.volo.quota = n == 0;
+            v->passo(c, 1.0 / 60.0);
+        }
+        int ordini = 0;
+        for (const auto& f : v->fatti_cielo())
+            if (f.tipo == FattoCielo::Tipo::caccia && f.id_vero == 1 && f.testo.find("decollano") != std::string::npos) ++ordini;
+        return ordini;
+    };
+    const int spento = vola(0, 017), giusto = vola(1, 017), sbagliato = vola(1, 021);
+    MESSAGE("ordini per il Prizrak nella RDT: spento " << spento << ", codice giusto " << giusto << ", codice sbagliato " << sbagliato);
+    CHECK(spento >= 1);
+    CHECK(giusto == 0);
+    CHECK(sbagliato >= 1);
 }

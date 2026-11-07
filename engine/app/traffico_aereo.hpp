@@ -73,6 +73,7 @@ struct VoloCalendario {
     bool patto = false;         // del Patto: all'interrogatore occidentale non risponde
     int base = -1;              // militare: la sua base
     std::string missione;       // militare: il compito
+    std::string radio;          // militare: su che frequenza parla. «zona»: col controllo del settore; vuoto: silenzio radio (§3.3)
     GenereVolo genere = GenereVolo::linea;
     double t_partenza = 0, t_arrivo = 0;   // secondi dall'inizio del giorno chiesto: negativi ieri, oltre 86400 domani
     double ritardo_s = 0;
@@ -178,11 +179,13 @@ private:
         int a = -1, aerei = 1, giorni = 1;   // giorni: 0 tutti, 1 feriali
         double formazioni = 1.0, ora0 = 9.0, ora1 = 17.0, inverno0 = -1.0, inverno1 = -1.0, turno = 1.0, scarto_s = 30.0, lato_m = 1000.0, agl_m = 0.0, quota_m = 0.0, transito_m = 0.0, tratto_min = 30.0;
         double lat0 = 0, lon0 = 0, lat1 = 0, lon1 = 0, fascia0 = 0, fascia1 = 0, fascia_lon0 = -180.0, fascia_lon1 = 180.0;
-        bool pausa = false;
+        bool pausa = false, guasti = true;
+        std::string radio;
         std::vector<std::array<double, 2>> via;   // x, y
     };
     void genera_militari(int giorno_anno, int quale);
     void prepara_militare(VoloCalendario& v, const MissioneMilitare& m, std::uint64_t h) const;
+    void abort_militare(VoloCalendario& v, double t) const;   // un guasto: da lì dritto alla sua base
     std::vector<BaseMilitare> basi_;
     std::vector<MissioneMilitare> missioni_;
     std::vector<std::array<double, 2>> confine_;   // la linea, senza la chiusura verso est

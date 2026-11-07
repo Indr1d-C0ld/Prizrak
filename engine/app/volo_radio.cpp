@@ -40,6 +40,11 @@ bool VoloProva::radio_silenzio() const {
     return it == posizioni_.end() || it->second != 0;
 }
 
+bool VoloProva::iff_acceso() const {
+    const auto it = posizioni_.find("iff_modo");
+    return it != posizioni_.end() && it->second > 0 && avionica_.comandi_vivi();
+}
+
 void VoloProva::radio_colpi(int quanti) {
     constexpr double P_RADIO = 0.02;   // STIMA [B], come gli altri apparati: dossier 16 §4.2. Un apparato su venti
     for (int i = 0; i < quanti; ++i) {

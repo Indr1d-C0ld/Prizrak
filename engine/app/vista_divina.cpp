@@ -367,6 +367,7 @@ void ScenaReplay::disegna_divina(Tela& t) {
     disegna_testata(t);
     disegna_pannello(t);
     disegna_tempo(t);
+    disegna_figurina_evento(t);
 }
 
 void ScenaReplay::disegna_pannello(Tela& t) {
@@ -438,6 +439,45 @@ void ScenaReplay::disegna_pannello(Tela& t) {
     for (std::size_t i = 0; i < std::size(LEGENDA) && y + 9 < PANNELLO.y + PANNELLO.h; ++i, y += 10) b7_.disegna(t, PANNELLO.x + 8, y, LEGENDA[i], COLORI[i]);
 }
 
+void ScenaReplay::disegna_figurina_evento(Tela& t) {
+    // L'ultimo evento grave resta qualche secondo in un angolo della carta, con la sua figurina: la scena o l'icona. In grigi, perché la palette è quella della carta
+    constexpr double RESTA_S = 6.0;
+    constexpr int GRAVE = 60, W = 112, H = 72;
+    int scelto = -1;
+    for (int i = 0; i < static_cast<int>(eventi_.size()); ++i) {
+        const auto& e = eventi_[static_cast<std::size_t>(i)];
+        if (e.t <= tempo() && tempo() - e.t < RESTA_S && e.classe.gravita >= GRAVE) scelto = i;
+    }
+    if (scelto < 0) return;
+    const auto& e = eventi_[static_cast<std::size_t>(scelto)];
+    const int x = CARTA.x + 6, y = CARTA.y + CARTA.h - H - 20;
+    t.rettangolo_pieno(x - 2, y - 2, W + 4, H + 18, blocco::NERI);
+    t.cornice(x - 2, y - 2, W + 4, H + 18, e.classe.gravita >= 70 ? ROSSO : BOLLA);
+    if (e.classe.icona == IconaEvento::scena_aereo || e.classe.icona == IconaEvento::scena_terra) {
+        if (figurina_evento_ != scelto) {
+            figurina_evento_ = scelto;
+            VoloProva& v = live_->volo();
+            const auto& s = v.aereo().stato();
+            Tela foto;
+            v.fotografia_aereo(foto, {0, 0, W, H}, s.x, s.y, s.z, v.aereo().prua(), v.aereo().beccheggio(), v.aereo().rollio());
+            const Palette& pal = v.palette_giorno();
+            figurina_.assign(static_cast<std::size_t>(W) * H, 0);
+            for (int yy = 0; yy < H; ++yy)
+                for (int xx = 0; xx < W; ++xx) {
+                    const auto c = pal.rgb(foto.at(xx, yy));
+                    const double l = std::clamp((0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0, 0.0, 1.0) * 7.0;
+                    figurina_[static_cast<std::size_t>(yy) * W + xx] = static_cast<std::uint8_t>(blocco::NERI + std::lround(l));
+                }
+        }
+        for (int yy = 0; yy < H; ++yy) std::copy_n(figurina_.data() + static_cast<std::size_t>(yy) * W, W, t.riga(y + yy) + x);
+    } else {
+        disegna_icona(t, x, y, W, H, e.classe.icona, blocco::NERI + 1, e.classe.gravita >= 70 ? ROSSO : BOLLA);
+    }
+    std::string testo = maiuscolo(e.testo);
+    while (b7_.misura(testo) > W && testo.size() > 4) testo.pop_back();
+    b7_.disegna(t, x, y + H + 3, testo, BIANCO);
+}
+
 void ScenaReplay::disegna_tempo(Tela& t) {
     t.rettangolo_pieno(TEMPO.x, TEMPO.y, TEMPO.w, TEMPO.h, blocco::NERI + 1);
     t.linea_orizzontale(TEMPO.x, TEMPO.x + TEMPO.w - 1, TEMPO.y, SCURO);
@@ -448,16 +488,15 @@ void ScenaReplay::disegna_tempo(Tela& t) {
     for (const auto& e : eventi_)
         if (e.t <= tempo()) ultimo = dati.orologio(e.t) + "  " + maiuscolo(e.testo);
     b7_.disegna(t, 8, TEMPO.y + 4, ultimo, BIANCO);
-    // tacche del minuto
-    const int y_ev = STRISCE_Y - 10;
-    for (double s = 0.0; s <= durata(); s += 60.0) {
-        const int x = colonna(s);
-        t.linea_verticale(x, y_ev - 2, STRISCE_Y + STRISCE_H, blocco::NERI + 2);
-        if (x + 34 < STRISCE_X + STRISCE_W) b7_.disegna(t, x + 2, y_ev - 3, dati.orologio(s).substr(0, 5), GRIGIO);
+    // i minuti, sotto le strisce; e sopra le tacche degli eventi: più alte quanto più gravi, come nel progetto 688. La nostra individuazione resta nelle strisce
+    const int y_ev = STRISCE_Y - 17;
+    for (double m = 0.0; m <= durata(); m += 60.0) {
+        const int x = colonna(m);
+        t.linea_verticale(x, STRISCE_Y, STRISCE_Y + STRISCE_H, blocco::NERI + 2);
+        if (x + 34 < STRISCE_X + STRISCE_W) b7_.disegna(t, x + 2, STRISCE_Y + STRISCE_H, dati.orologio(m).substr(0, 5), GRIGIO);
     }
-    // gli eventi: una tacca per tipo
+    std::vector<TaccaTempo> tacche;
     for (const auto& e : eventi_) {
-        const int x = colonna(e.t);
         std::uint8_t c = GRIGIO;
         switch (e.tipo) {
             case TipoEvento::rotta: c = BIANCO; break;
@@ -466,8 +505,9 @@ void ScenaReplay::disegna_tempo(Tela& t) {
             case TipoEvento::minaccia: c = ROSSO; break;
             case TipoEvento::danno: c = GIALLO; break;
         }
-        t.linea_verticale(x, STRISCE_Y - 3, STRISCE_Y - 1, c);
+        tacche.push_back({e.t / std::max(durata(), 1.0), c, e.classe.gravita});
     }
+    disegna_tacche(t, STRISCE_X, y_ev, STRISCE_W, 15, tacche, tempo() / std::max(durata(), 1.0), SCURO, GRIGIO, BIANCO);
     // le strisce dei radar: la Pd per colonna; rosso dove l'hanno scoperto. Solo quelli che in questo volo hanno avuto una possibilità
     std::vector<std::size_t> strisce;
     for (std::size_t i = 0; i < corsie_.size(); ++i)
@@ -490,7 +530,7 @@ void ScenaReplay::disegna_tempo(Tela& t) {
     }
     // dove siamo
     const int x = colonna(tempo());
-    t.linea_verticale(x, y_ev - 2, STRISCE_Y + STRISCE_H, BIANCO);
+    t.linea_verticale(x, y_ev, STRISCE_Y + STRISCE_H, BIANCO);
     b7_.disegna(t, 8, TEMPO.y + TEMPO.h - 11, "SPAZIO PAUSA · SINISTRA E DESTRA EVENTI · SU E GIÙ VELOCITÀ · G SCALA · M RADAR · F1–F9 COCKPIT · R RIPRENDI · ESC ESCE", GRIGIO);
 }
 

@@ -505,6 +505,8 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
                 k.giorni = t["giorni"].value_or(std::string{"feriali"}) == "tutti" ? 0 : 1;
                 k.turno = t["turno"].value_or(1.0);
                 k.pausa = t["pausa"].value_or(false);
+                k.guasti = t["guasti"].value_or(true);
+                k.radio = t["radio"].value_or(std::string{});
                 k.aerei = t["aerei_formazione"].value_or(1);
                 k.scarto_s = t["scarto_s"].value_or(k.scarto_s);
                 k.lato_m = t["lato_m"].value_or(k.lato_m);
@@ -1259,6 +1261,41 @@ void CalendarioAereo::prepara_militare(VoloCalendario& v, const MissioneMilitare
     v.t_arrivo = v.fermo_fino = t;
 }
 
+void CalendarioAereo::abort_militare(VoloCalendario& v, double t) const {
+    const BaseMilitare& d = basi_[static_cast<std::size_t>(v.base)];
+    const TipoAereo& k = tipi_[static_cast<std::size_t>(v.tipo)];
+    const PosaVolo p = v.posa(t);
+    std::vector<VoloCalendario::Punto> nuovi;
+    for (const auto& q : v.punti)
+        if (q.t <= t) nuovi.push_back(q);
+    nuovi.push_back({t, p.x, p.y, p.z});
+    const double pd = d.pista_deg * G_RAD, dx = std::sin(pd), dy = std::cos(pd), vel = std::max(k.tas_ms * 0.8, 40.0);
+    double tt = t;
+    if (k.elicottero) {
+        const double l = std::hypot(d.x - p.x, d.y - p.y);
+        nuovi.push_back({tt += l / vel, d.x, d.y, d.z + 60.0});
+        nuovi.push_back({tt += 30.0, d.x, d.y, d.z});
+        v.t_contatto = tt;
+        v.terra_coda = 0;
+    } else {
+        constexpr double FINALE_M = 12000.0, CORSA_M = 900.0;
+        const double fx = d.x - dx * FINALE_M, fy = d.y - dy * FINALE_M, zf = d.z + FINALE_M * std::tan(3.0 * G_RAD), z_alto = std::max(p.z, zf + 300.0);
+        const double l = std::hypot(fx - p.x, fy - p.y);
+        // risale e torna: chi ha un guasto non sta basso
+        const double su = std::min(5000.0, l * 0.3);
+        if (l > 1.0) nuovi.push_back({tt += su / vel, p.x + (fx - p.x) * su / l, p.y + (fy - p.y) * su / l, z_alto});
+        nuovi.push_back({tt += std::max(l - su, 1.0) / vel, fx, fy, zf});
+        nuovi.push_back({tt += FINALE_M / (k.vat_ms * 1.1), d.x - dx * 100.0, d.y - dy * 100.0, d.z});
+        v.t_contatto = tt;
+        nuovi.push_back({tt += CORSA_M / (0.5 * k.vat_ms), d.x + dx * CORSA_M, d.y + dy * CORSA_M, d.z});
+        v.terra_coda = 1;
+    }
+    v.punti = std::move(nuovi);
+    v.t_arrivo = v.fermo_fino = tt;
+    v.imprevisto = Imprevisto::rientro;
+    v.t_imprevisto = t;
+}
+
 void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
     const double scarto = quale * 86400.0;
     const int settimana = ((giorno_anno + 2) % 7 + 7) % 7;
@@ -1290,6 +1327,7 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
                     VoloCalendario v;
                     v.genere = GenereVolo::militare;
                     v.missione = m.id;
+                    v.radio = m.radio;
                     v.base = m.basi[q];
                     v.patto = patto;
                     v.tipo = m.tipi.size() >= static_cast<std::size_t>(m.aerei) ? m.tipi[static_cast<std::size_t>(a)] : tipo;
@@ -1310,6 +1348,9 @@ void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
                     if (a == 0) {
                         v.t_partenza = via;
                         prepara_militare(v, m, h);
+                        // 1–3 abort in volo su 100 sortite NATO (§4.2, STIMA). Il gregario lo accompagna: stesso piano. Vale anche per il Patto, x2–3 senza dati (§3.14): si lascia uguale
+                        constexpr double P_ABORT = 0.02;
+                        if (m.guasti && uniforme(h, 40) < P_ABORT * imprevisti_x_) abort_militare(v, v.t_partenza + (v.t_arrivo - v.t_partenza) * (0.3 + 0.4 * uniforme(h, 41)));
                         capo = v;
                     } else {
                         // il gregario: lo stesso piano, un po' dopo e di lato. Dossier 23 §3.3: 1,5 NM al lato; §3.14: 1'20" fra un decollo e l'altro

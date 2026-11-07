@@ -10,6 +10,7 @@ sommario = "Una batteria HAWK belga, isolata, a nord-ovest del varco."
 difficolta = "MEDIA"
 carta = "CARTA DI LAVORO · SAUERLAND"
 
+guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
 [meteo]
 vento_m_s = 4.0
 

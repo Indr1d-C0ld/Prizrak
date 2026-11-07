@@ -67,7 +67,7 @@ void ScenaReplay::avanza_fino(std::uint32_t passo, double budget_ms) {
 void ScenaReplay::fine_analisi() {
     if (!divergenza_ && nastro_.testa.impronta_finale != 0 && nastro_.testa.impronta_finale != live_->impronta()) divergenza_ = durata();
     const VoloProva& v = live_->volo();
-    for (const auto& e : live_->missione().cronologia(v)) eventi_.push_back({e.t, e.testo, tipo_di(e.testo)});
+    for (const auto& e : live_->missione().cronologia(v)) eventi_.push_back({e.t, e.testo, tipo_di(e.testo), classifica_evento(e.testo)});
     // le strisce dei radar per la linea temporale, col loro nome nel debriefing
     constexpr int COLONNE = 576;
     if (const DifesaAerea* d = v.difesa()) {

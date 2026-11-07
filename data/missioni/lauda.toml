@@ -10,6 +10,7 @@ sommario = "Le antenne del centro di controllo: senza, ogni batteria fa da sé."
 difficolta = "DIFFICILE"
 carta = "CARTA DI LAVORO · FRANCONIA"
 
+guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
 [meteo]
 vento_m_s = 4.0
 

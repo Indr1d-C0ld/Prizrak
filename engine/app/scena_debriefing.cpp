@@ -1,0 +1,580 @@
+// Il debriefing a pagine (0.54): non tutto su un foglio solo. Sommario, eventi con le figurine, profilo di volo, telemetria, radar, prove; sotto, per tutte, la linea del tempo a tacche.
+// L'idea delle tacche per gravità e delle figurine viene dal progetto 688; le strisce dei radar sono nostre. Fuori dalla simulazione: si guarda quel che è successo, una volta finito.
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "scena_missione.hpp"
+#include "tavolo.hpp"
+#include "testo.hpp"
+
+namespace prizrak {
+
+namespace {
+
+constexpr int Y_TEMPO = 438, H_TEMPO = 28, X_TEMPO = 62, W_TEMPO = 516;
+constexpr int FIG_W = 304, FIG_H = 168;
+constexpr const char* NOMI_PAGINE[ScenaMissione::PAGINE_DEBRIEFING] = {"SOMMARIO", "EVENTI", "PROFILO", "TELEMETRIA", "RADAR", "PROVE"};
+
+std::string maiuscolo_it(std::string s) {
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        if (c >= 'a' && c <= 'z') s[i] = static_cast<char>(c - 32);
+        else if (c == 0xC3 && i + 1 < s.size() && static_cast<unsigned char>(s[i + 1]) >= 0xA0) s[i + 1] = static_cast<char>(static_cast<unsigned char>(s[i + 1]) - 0x20);
+    }
+    return s;
+}
+
+// i colori dei generi: quelli delle tacche, sul fondo scuro e sul foglio
+std::uint8_t colore_genere(GenereEvento g) {
+    switch (g) {
+        case GenereEvento::rotta: return blocco::NERI + 7;
+        case GenereEvento::scoperta: return blocco::AMBRA + 6;
+        case GenereEvento::arma: return blocco::HUD + 6;
+        case GenereEvento::minaccia: return blocco::SPIE + 2;
+        case GenereEvento::danno: return blocco::SPIE + 6;
+        case GenereEvento::caccia: return blocco::TURCHESE + 6;
+        case GenereEvento::radio: return blocco::TURCHESE + 4;
+    }
+    return blocco::NERI + 7;
+}
+const char* nome_genere(GenereEvento g) {
+    switch (g) {
+        case GenereEvento::rotta: return "ROTTA";
+        case GenereEvento::scoperta: return "SCOPERTA";
+        case GenereEvento::arma: return "ARMI";
+        case GenereEvento::minaccia: return "PERICOLO";
+        case GenereEvento::danno: return "DANNI";
+        case GenereEvento::caccia: return "CACCIA";
+        case GenereEvento::radio: return "RADIO";
+    }
+    return "";
+}
+
+std::string due_cifre(double v, int decimali = 0) { return numero(v, decimali); }
+
+}  // namespace
+
+void ScenaMissione::debriefing_prepara() {
+    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = 0;
+    figurine_.clear();
+    eventi_d_.clear();
+    for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
+    // si comincia dall'evento più grave: è quello di cui si vuole sapere
+    int gravita = -1;
+    for (int i = 0; i < static_cast<int>(eventi_d_.size()); ++i)
+        if (eventi_d_[static_cast<std::size_t>(i)].classe.gravita > gravita) gravita = eventi_d_[static_cast<std::size_t>(i)].classe.gravita, evento_d_ = i;
+}
+
+void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
+    const int n = static_cast<int>(eventi_d_.size());
+    // Sinistra e destra: la pagina. Su e giù: l'evento
+    if (c.volo.dir_x != dir_x_d_ && c.volo.dir_x != 0) pagina_d_ = (pagina_d_ + PAGINE_DEBRIEFING + c.volo.dir_x) % PAGINE_DEBRIEFING;
+    if (c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0 && n > 0) evento_d_ = std::clamp(evento_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0, n - 1);
+    dir_x_d_ = c.volo.dir_x, dir_y_d_ = c.volo.dir_y;
+    if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
+    // le linguette
+    if (c.clic.y < 18) {
+        const int k = c.clic.x / (640 / PAGINE_DEBRIEFING);
+        if (k >= 0 && k < PAGINE_DEBRIEFING) pagina_d_ = k;
+        return;
+    }
+    // la linea del tempo: l'evento più vicino
+    if (c.clic.y >= Y_TEMPO && c.clic.y < Y_TEMPO + H_TEMPO && n > 0) {
+        const double s = std::clamp(static_cast<double>(c.clic.x - X_TEMPO) / W_TEMPO, 0.0, 1.0) * std::max(missione_->tempo(), 1.0);
+        int meglio = 0;
+        for (int i = 1; i < n; ++i)
+            if (std::abs(eventi_d_[static_cast<std::size_t>(i)].t - s) < std::abs(eventi_d_[static_cast<std::size_t>(meglio)].t - s)) meglio = i;
+        evento_d_ = meglio;
+        return;
+    }
+    // l'elenco della pagina degli eventi
+    if (pagina_d_ == 1 && c.clic.x >= 336 && c.clic.y >= 44 && c.clic.y < 430) {
+        const int r = prima_riga_d_ + (c.clic.y - 44) / 11;
+        if (r >= 0 && r < n) evento_d_ = r;
+    }
+}
+
+void ScenaMissione::disegna_figurina(Tela& t, int x, int y, int w, int h, int evento) {
+    if (evento < 0 || evento >= static_cast<int>(eventi_d_.size())) {
+        t.rettangolo_pieno(x, y, w, h, tinta::FOTO + 2);
+        return;
+    }
+    const EventoAnalisi& e = eventi_d_[static_cast<std::size_t>(evento)];
+    const IconaEvento icona = e.classe.icona;
+    if (icona != IconaEvento::scena_aereo && icona != IconaEvento::scena_terra) {
+        disegna_icona(t, x, y, w, h, icona, tinta::FOTO + 2, tinta::FOTO + 14);
+        return;
+    }
+    // La scena costa: una volta per evento, stampata a retino come le foto del briefing. Il mondo è com'è adesso; l'aereo dov'era
+    auto trovata = figurine_.find(evento);
+    if (trovata == figurine_.end()) {
+        Tela foto;
+        const Rettangolo r{0, 0, w, h};
+        const CampioneVolo q = missione_->telemetria_a(e.t);
+        bool a_terra = false;
+        double cx = q.x, cy = q.y, cz = q.z;
+        if (icona == IconaEvento::scena_terra) {
+            // dove è caduta la bomba, o il pezzo del sito col suo nome. Se no, il suolo sotto l'aereo
+            const std::string testo = maiuscolo_it(e.testo);
+            int quale = 0;
+            for (int i = 0; i < evento; ++i) quale += eventi_d_[static_cast<std::size_t>(i)].testo.rfind("IMPATTO", 0) == 0;
+            if (testo.rfind("IMPATTO", 0) == 0 && quale < static_cast<int>(volo_->impatti().size())) {
+                const auto& p = volo_->impatti()[static_cast<std::size_t>(quale)];
+                cx = p[0], cy = p[1], cz = p[2];
+                a_terra = true;
+            } else if (const DifesaAerea* d = volo_->difesa()) {
+                for (const auto& el : d->elementi())
+                    if (testo.find(maiuscolo_it(el.nome)) != std::string::npos) {
+                        const Istanza& ist = d->istanze()[el.istanza];
+                        cx = ist.x, cy = ist.y, cz = ist.z;
+                        a_terra = true;
+                        break;
+                    }
+            }
+            if (!a_terra) cz = q.suolo, a_terra = true;
+        }
+        if (a_terra) volo_->fotografia(foto, r, {cx - 180.0, cy - 220.0, cz + 260.0}, {cx, cy, cz}, 30.0);
+        else volo_->fotografia_aereo(foto, r, q.x, q.y, q.z, q.prua, q.becc, q.rollio);
+        const Palette& pal = volo_->palette_giorno();
+        std::vector<std::uint8_t> pixel(static_cast<std::size_t>(w) * h);
+        for (int yy = 0; yy < h; ++yy)
+            for (int xx = 0; xx < w; ++xx) {
+                const auto c = pal.rgb(foto.at(xx, yy));
+                const double l = std::clamp(((0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0 - 0.05) / 0.8, 0.0, 1.0) * 14.0;
+                const int k = static_cast<int>(l);
+                pixel[static_cast<std::size_t>(yy) * w + xx] = static_cast<std::uint8_t>(tinta::FOTO + k + ((l - k) * 16.0 > BAYER4[yy & 3][xx & 3] ? 1 : 0));
+            }
+        trovata = figurine_.emplace(evento, std::move(pixel)).first;
+    }
+    for (int yy = 0; yy < h; ++yy) std::copy_n(trovata->second.data() + static_cast<std::size_t>(yy) * w, w, t.riga(y + yy) + x);
+}
+
+void ScenaMissione::disegna_linea_tempo(Tela& t) {
+    t.rettangolo_pieno(6, Y_TEMPO, 628, H_TEMPO, blocco::NERI + 1);
+    t.cornice(6, Y_TEMPO, 628, H_TEMPO, tinta::GRAFITE);
+    const double durata = std::max(missione_->tempo(), 1.0);
+    b7_.disegna(t, 10, Y_TEMPO + 3, dm_.orologio(0.0).substr(0, 5), blocco::NERI + 6);
+    b7_.disegna(t, 630, Y_TEMPO + 3, dm_.orologio(durata).substr(0, 5), blocco::NERI + 6, Allinea::destra);
+    // sotto la linea: quando ti avevano. La nostra individuazione, secondo per secondo
+    const int y_strisce = Y_TEMPO + H_TEMPO - 6;
+    for (const CampioneVolo& q : missione_->telemetria()) {
+        if (q.tracce == 0 && q.illuminato == 0) continue;
+        const int x = X_TEMPO + static_cast<int>(q.t / durata * (W_TEMPO - 1));
+        t.linea_verticale(x, y_strisce, y_strisce + 3, q.illuminato > 0 ? blocco::SPIE + 2 : blocco::AMBRA + 5);
+    }
+    // i minuti
+    for (double s = 60.0; s < durata; s += 60.0) t.pixel(X_TEMPO + static_cast<int>(s / durata * (W_TEMPO - 1)), Y_TEMPO + 1, blocco::NERI + 4);
+    std::vector<TaccaTempo> tacche;
+    for (const EventoAnalisi& e : eventi_d_) tacche.push_back({e.t / durata, colore_genere(e.classe.genere), e.classe.gravita});
+    const double ora = eventi_d_.empty() ? -1.0 : eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, static_cast<int>(eventi_d_.size()) - 1))].t / durata;
+    disegna_tacche(t, X_TEMPO, Y_TEMPO + 2, W_TEMPO, H_TEMPO - 9, tacche, ora, blocco::NERI + 3, blocco::NERI + 5, blocco::NERI + 7);
+}
+
+void ScenaMissione::disegna_debriefing(Tela& t) {
+    std::copy(legno_.begin(), legno_.end(), t.riga(0));
+    if (eventi_d_.empty() && !missione_->eventi().empty()) debriefing_prepara();
+    // le linguette, in cima
+    const int w_ling = 640 / PAGINE_DEBRIEFING;
+    for (int i = 0; i < PAGINE_DEBRIEFING; ++i) {
+        const bool scelta = i == pagina_d_;
+        t.rettangolo_pieno(i * w_ling + 2, 2, w_ling - 4, 16, scelta ? tinta::FOGLIO + 13 : tinta::LEGNO + 3);
+        b7_.disegna(t, i * w_ling + w_ling / 2, 6, NOMI_PAGINE[i], scelta ? tinta::S_NERO : tinta::FOGLIO + 12, Allinea::centro);
+    }
+    switch (pagina_d_) {
+        case 1: pagina_eventi(t); break;
+        case 2: pagina_profilo(t); break;
+        case 3: pagina_telemetria(t); break;
+        case 4: pagina_radar(t); break;
+        case 5: pagina_prove(t); break;
+        default: pagina_sommario(t); break;
+    }
+    disegna_linea_tempo(t);
+    // chi ha cambiato le regole lo vede scritto: il voto non vale come gli altri
+    std::string piede = "SINISTRA E DESTRA: PAGINA · SU E GIÙ: EVENTO · CLIC SULLA LINEA · INVIO: NUOVA MISSIONE · R: RIVEDI IL VOLO";
+    if (!volo_->regole().standard()) {
+        const std::string q = "REGOLE NON STANDARD: " + volo_->regole().differenze();
+        piede = q.size() > 100 ? q.substr(0, 99) + "." : q;
+    }
+    b7_.disegna(t, 8, 469, piede, volo_->regole().standard() ? tinta::FOGLIO + 12 : tinta::MATITA_ROSSA);
+}
+
+void ScenaMissione::pagina_sommario(Tela& t) {
+    const Missione& m = *missione_;
+    // la carta col volo previsto e volato
+    const Rettangolo rc{20, 30, 296, 232};
+    ombra_e_foglio(t, 6, 22, 324, 272, tinta::FOGLIO + 13);
+    const Terreno& ter = volo_->terreno();
+    double xa = bx0_, xb = bx1_, ya = by0_, yb = by1_;
+    for (const auto& q : m.traccia()) xa = std::min(xa, q[0]), xb = std::max(xb, q[0]), ya = std::min(ya, q[1]), yb = std::max(yb, q[1]);
+    const double sd = std::max((xb - xa) / rc.w, (yb - ya) / rc.h), ld = rc.w * sd, ad = rc.h * sd;
+    const double xd = std::clamp((xa + xb - ld) / 2.0, ter.ovest(), std::max(ter.ovest(), ter.est() - ld));
+    const double yd = std::clamp((ya + yb - ad) / 2.0, ter.sud(), std::max(ter.sud(), ter.nord() - ad));
+    disegna_carta(t, VistaCarta(xd, yd, xd + ld, yd + ad, rc), true);
+    b7_.disegna(t, 312, 24, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + (dm_.mese == 11 ? ".11.86" : ".10.86"), tinta::S_NERO, Allinea::destra);
+    b10i_.disegna(t, 20, 268, "prevista", tinta::MATITA_ROSSA + 1);
+    b10i_.disegna(t, 110, 268, "volata", tinta::PENNA);
+    b10i_.disegna(t, 190, 268, "scoperto", tinta::MATITA_BLU + 1);
+    for (int k = 0; k < 18; k += 6) t.linea(84 + k, 275, 87 + k, 275, tinta::MATITA_ROSSA + 1);
+    t.linea(158, 275, 180, 275, tinta::PENNA);
+    cerchio(t, 260, 274, 3, tinta::MATITA_BLU + 1);
+    // il registratore: l'ultima immagine della torretta con una bomba in volo
+    const Rettangolo rt{20, 306, 296, 122};
+    ombra_e_foglio(t, 10, 298, 316, 136, tinta::GRAFITE);
+    const auto& reg = volo_->registrazione();
+    if (reg.w > 0) {
+        for (int yy = 0; yy < rt.h; ++yy) {
+            std::uint8_t* riga = t.riga(rt.y + yy);
+            const int sy = std::min(reg.h - 1, yy * reg.h / rt.h);
+            for (int xx = 0; xx < rt.w; ++xx) riga[rt.x + xx] = reg.pixel[static_cast<std::size_t>(sy) * reg.w + std::min(reg.w - 1, xx * reg.w / rt.w)];
+        }
+        b7_.disegna(t, rt.x + rt.w / 2, rt.y + rt.h - 12, "REG. TV · " + dm_.orologio(reg.t), blocco::AMBRA + 7, Allinea::centro, blocco::AMBRA);
+    } else {
+        t.rettangolo_pieno(rt.x, rt.y, rt.w, rt.h, blocco::AMBRA);
+        b7_.disegna(t, rt.x + rt.w / 2, rt.y + rt.h / 2 - 4, "NESSUNA REGISTRAZIONE", blocco::AMBRA + 5, Allinea::centro);
+    }
+    // i numeri del volo, battuti a macchina
+    const int ax = 336, ay = 22;
+    ombra_e_foglio(t, ax, ay, 298, 412, tinta::FOGLIO + 12);
+    scrivi(t, ax + 6, ay + 6, "ANALISI DEL VOLO", 1);
+    scrivi(t, ax + 6, ay + 22, "missione «" + dm_.nome + "», № " + std::to_string(dm_.ordine), 2);
+    double km = 0.0, somma_agl = 0.0, min_agl = 1e9, v_max = 0.0, mach_max = 0.0, g_max = 0.0, g_min = 9.0, sotto300 = 0.0, sotto150 = 0.0, in_traccia = 0.0;
+    const auto& tel = m.telemetria();
+    for (std::size_t i = 0; i < tel.size(); ++i) {
+        const CampioneVolo& q = tel[i];
+        if (i > 0) km += std::hypot(q.x - tel[i - 1].x, q.y - tel[i - 1].y) / 1000.0;
+        const double agl = q.z - q.suolo;
+        somma_agl += agl, min_agl = std::min(min_agl, agl);
+        v_max = std::max(v_max, static_cast<double>(q.ias)), mach_max = std::max(mach_max, static_cast<double>(q.mach));
+        g_max = std::max(g_max, static_cast<double>(q.nz)), g_min = std::min(g_min, static_cast<double>(q.nz));
+        sotto300 += agl < 300.0, sotto150 += agl < 150.0;
+        in_traccia += q.tracce > 0;
+    }
+    int y = ay + 42;
+    const auto voce = [&](const std::string& a, const std::string& b, std::uint64_t seme) {
+        scrivi(t, ax + 6, y, a, seme);
+        b7_.disegna(t, ax + 288, y + 2, b, tinta::S_NERO, Allinea::destra);
+        y += 13;
+    };
+    const double n = std::max(static_cast<double>(tel.size()), 1.0);
+    voce("Durata", minuti_secondi(m.tempo()), 20);
+    voce("Percorsi", numero(km, 0) + " KM", 21);
+    voce("Sul suolo: media", numero(somma_agl / n, 0) + " M", 22);
+    voce("Sul suolo: minima", numero(tel.empty() ? 0.0 : min_agl, 0) + " M", 23);
+    voce("Sotto 300 e 150 m", minuti_secondi(sotto300) + "  " + minuti_secondi(sotto150), 24);
+    voce("Velocità massima", numero(v_max * 3.6, 0) + " KM/H  M " + numero(mach_max, 2), 25);
+    voce("Fattore di carico", numero(g_min, 1) + " / " + numero(g_max, 1) + " G", 26);
+    voce("In traccia", minuti_secondi(in_traccia), 27);
+    voce("Carb. al rientro", numero(m.carburante_finale(), 0) + " KG", 28);
+    y += 3;
+    const auto sc = m.scarti_impatti(*volo_);
+    std::string prec = "Bombe: " + std::to_string(volo_->impatti().size());
+    for (std::size_t i = 0; i < sc.size(); ++i) prec += (i ? ", " : " a ") + numero(sc[i], 0) + (i + 1 == sc.size() ? " m" : "");
+    scrivi(t, ax + 6, y, prec + ".", 300);
+    scrivi(t, ax + 6, y + 14, dm_.nome_primari + " fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) + "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
+    scrivi(t, ax + 6, y + 28, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
+    // il giudizio a penna e il voto cerchiato; le osservazioni ora ci stanno tutte
+    int py = y + 48;
+    scrivi(t, ax + 6, py, std::string("Voto: ") + m.giudizio() + ".", 0, true);
+    for (const auto& o : m.osservazioni())
+        for (const std::string& riga : a_capo(o, 42, 1))
+            if (py < ay + 396) scrivi(t, ax + 6, py += 14, riga, 0, true);
+    const int vx = ax + 262, vy = y + 54;
+    for (int k = 0; k < 24; ++k) {
+        const double a = 2.0 * std::numbers::pi * k / 24;
+        t.pixel(vx + static_cast<int>(std::lround(19 * std::cos(a))), vy + static_cast<int>(std::lround(15 * std::sin(a))), tinta::MATITA_ROSSA);
+    }
+    a14_.disegna(t, vx, vy - 7, std::to_string(m.voto()), tinta::MATITA_ROSSA, Allinea::centro);
+}
+
+void ScenaMissione::pagina_eventi(Tela& t) {
+    const int n = static_cast<int>(eventi_d_.size());
+    ombra_e_foglio(t, 6, 22, 322, 412, tinta::FOGLIO + 13);
+    // la figurina: la scena, se si vede qualcosa; se no l'icona
+    t.cornice(13, 29, FIG_W + 2, FIG_H + 2, tinta::GRAFITE);
+    disegna_figurina(t, 14, 30, FIG_W, FIG_H, evento_d_);
+    if (n > 0) {
+        const EventoAnalisi& e = eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, n - 1))];
+        int y = 204;
+        scrivi(t, 14, y, std::to_string(evento_d_ + 1) + " di " + std::to_string(n) + "   " + dm_.orologio(e.t), 7);
+        y += 15;
+        for (const std::string& riga : a_capo(e.testo, 36, 1)) {
+            if (y < 262) scrivi(t, 14, y, riga, 8 + static_cast<std::uint64_t>(y));
+            y += 13;
+        }
+        // quanto è grave
+        y = 268;
+        b7_.disegna(t, 14, y, nome_genere(e.classe.genere), tinta::S_NERO);
+        t.cornice(84, y, 234, 7, tinta::GRAFITE);
+        t.rettangolo_pieno(85, y + 1, static_cast<int>(232.0 * e.classe.gravita / 100.0), 5, e.classe.gravita >= 70 ? tinta::MATITA_ROSSA + 1 : e.classe.gravita >= 50 ? tinta::MATITA_BLU + 1 : tinta::GRAFITE + 1);
+        // l'aereo in quel momento
+        const CampioneVolo q = missione_->telemetria_a(e.t);
+        y = 284;
+        const auto dato = [&](int x, const std::string& nome, const std::string& valore) {
+            b7_.disegna(t, x, y, nome, tinta::S_GRIGIO);
+            b7_.disegna(t, x + 50, y, valore, tinta::S_NERO);
+        };
+        dato(14, "QUOTA", numero(q.z, 0) + " M");
+        dato(164, "S/SUOLO", numero(q.z - q.suolo, 0) + " M");
+        y += 11;
+        dato(14, "VI", numero(q.ias * 3.6, 0) + " KM/H");
+        dato(164, "MACH", numero(q.mach, 2));
+        y += 11;
+        dato(14, "PRUA", numero(q.prua, 0) + "°");
+        dato(164, "ROLLIO", numero(q.rollio, 0) + "°");
+        y += 11;
+        dato(14, "CARICO", numero(q.nz, 1) + " G");
+        dato(164, "CARB.", numero(q.carb, 0) + " KG");
+        y += 11;
+        dato(14, "RADAR", std::to_string(q.tracce) + " IN TRACCIA");
+        dato(164, "ILLUMIN.", std::to_string(q.illuminato));
+        y += 11;
+        dato(14, "BERYOZA", std::to_string(q.minacce) + " CONTATTI");
+    }
+    // tutti gli eventi: la riga col colore della sua tacca, e il tratto lungo quanto è grave
+    ombra_e_foglio(t, 336, 22, 298, 412, tinta::FOGLIO + 12);
+    scrivi(t, 342, 28, "CRONOLOGIA: " + std::to_string(n) + " eventi", 3);
+    constexpr int RIGHE = 35;
+    if (evento_d_ < prima_riga_d_) prima_riga_d_ = evento_d_;
+    if (evento_d_ >= prima_riga_d_ + RIGHE) prima_riga_d_ = evento_d_ - RIGHE + 1;
+    int y = 44;
+    for (int i = prima_riga_d_; i < n && i < prima_riga_d_ + RIGHE; ++i, y += 11) {
+        const EventoAnalisi& e = eventi_d_[static_cast<std::size_t>(i)];
+        if (i == evento_d_) t.rettangolo_pieno(340, y - 1, 290, 11, tinta::FOGLIO + 8);
+        const int alta = std::max(mezza_tacca(e.classe.gravita, 4), 0);
+        t.rettangolo_pieno(342, y + 4 - alta, 3, 2 * alta + 1, blocco::NERI);
+        t.linea_verticale(343, y + 4 - alta, y + 4 + alta, colore_genere(e.classe.genere));
+        b7_.disegna(t, 350, y, dm_.orologio(e.t).substr(3), tinta::S_NERO);
+        std::string testo = maiuscolo_it(e.testo);
+        while (b7_.misura(testo) > 240 && testo.size() > 4) testo.pop_back();
+        b7_.disegna(t, 388, y, testo, tinta::S_NERO);
+    }
+}
+
+void ScenaMissione::pagina_profilo(Tela& t) {
+    const Missione& m = *missione_;
+    const auto& tel = m.telemetria();
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    scrivi(t, 12, 26, "PROFILO DI VOLO", 4);
+    if (tel.empty()) return;
+    const double durata = std::max(m.tempo(), 1.0);
+    const int gx = 54, gw = 572;
+    const auto x_di = [&](double s) { return gx + static_cast<int>(s / durata * (gw - 1)); };
+    // --- quota e suolo ---
+    const int y1 = 62, h1 = 170;
+    double z_max = 500.0;
+    for (const CampioneVolo& q : tel) z_max = std::max(z_max, static_cast<double>(q.z));
+    z_max = std::ceil(z_max / 500.0) * 500.0;
+    const auto y_z = [&](double z) { return y1 + h1 - static_cast<int>(std::clamp(z / z_max, 0.0, 1.0) * h1); };
+    for (double z = 0.0; z <= z_max; z += z_max > 3000.0 ? 1000.0 : 500.0) {
+        t.linea_orizzontale(gx, gx + gw - 1, y_z(z), tinta::FOGLIO + 9);
+        b7_.disegna(t, gx - 4, y_z(z) - 3, numero(z, 0), tinta::S_NERO, Allinea::destra);
+    }
+    b7_.disegna(t, 12, y1 - 12, "QUOTA E SUOLO, METRI", tinta::S_GRIGIO);
+    for (const CampioneVolo& q : tel) t.linea_verticale(x_di(q.t), y_z(q.suolo), y1 + h1, tinta::T_PRATO_OMBRA);
+    for (std::size_t i = 1; i < tel.size(); ++i) t.linea(x_di(tel[i - 1].t), y_z(tel[i - 1].z), x_di(tel[i].t), y_z(tel[i].z), tinta::PENNA);
+    // i punti della rotta, come passati davvero
+    const auto& passaggi = m.passaggi();
+    for (std::size_t i = 0; i < passaggi.size() && i < dm_.rotta.size(); ++i) {
+        if (passaggi[i] < 0.0) continue;
+        const int x = x_di(passaggi[i]);
+        for (int yy = y1; yy < y1 + h1; yy += 3) t.pixel(x, yy, tinta::MATITA_BLU + 1);
+        b7_.disegna(t, x, y1 - 12, maiuscolo_it(dm_.rotta[i].nome), tinta::MATITA_BLU + 1, Allinea::centro);
+    }
+    // --- quando ti avevano ---
+    const int y_r = y1 + h1 + 4;
+    b7_.disegna(t, 12, y_r, "RADAR", tinta::S_GRIGIO);
+    for (const CampioneVolo& q : tel) {
+        if (q.tracce == 0 && q.illuminato == 0) continue;
+        t.linea_verticale(x_di(q.t), y_r, y_r + 6, q.illuminato > 0 ? tinta::MATITA_ROSSA + 1 : tinta::MATITA_BLU + 1);
+    }
+    t.cornice(gx, y_r, gw, 7, tinta::GRAFITE);
+    // --- quanto eri basso ---
+    const int y2 = y_r + 26, h2 = 72;
+    constexpr double AGL_MAX = 1500.0;
+    const auto y_a = [&](double a) { return y2 + h2 - static_cast<int>(std::clamp(a / AGL_MAX, 0.0, 1.0) * h2); };
+    b7_.disegna(t, 12, y2 - 12, "SUL SUOLO, METRI", tinta::S_GRIGIO);
+    for (const double a : {0.0, 150.0, 300.0, 1000.0, 1500.0}) {
+        t.linea_orizzontale(gx, gx + gw - 1, y_a(a), a == 150.0 || a == 300.0 ? tinta::MATITA_ROSSA : tinta::FOGLIO + 9);
+        b7_.disegna(t, gx - 4, y_a(a) - 3, numero(a, 0), tinta::S_NERO, Allinea::destra);
+    }
+    for (std::size_t i = 1; i < tel.size(); ++i) t.linea(x_di(tel[i - 1].t), y_a(tel[i - 1].z - tel[i - 1].suolo), x_di(tel[i].t), y_a(tel[i].z - tel[i].suolo), tinta::PENNA);
+    // --- velocità ---
+    const int y3 = y2 + h2 + 22, h3 = 60;
+    double v_max = 200.0;
+    for (const CampioneVolo& q : tel) v_max = std::max(v_max, q.ias * 3.6);
+    v_max = std::ceil(v_max / 200.0) * 200.0;
+    const auto y_v = [&](double v) { return y3 + h3 - static_cast<int>(std::clamp(v / v_max, 0.0, 1.0) * h3); };
+    b7_.disegna(t, 12, y3 - 12, "VELOCITÀ INDICATA, KM/H", tinta::S_GRIGIO);
+    for (double v = 0.0; v <= v_max; v += 200.0) {
+        t.linea_orizzontale(gx, gx + gw - 1, y_v(v), tinta::FOGLIO + 9);
+        b7_.disegna(t, gx - 4, y_v(v) - 3, numero(v, 0), tinta::S_NERO, Allinea::destra);
+    }
+    for (std::size_t i = 1; i < tel.size(); ++i) t.linea(x_di(tel[i - 1].t), y_v(tel[i - 1].ias * 3.6), x_di(tel[i].t), y_v(tel[i].ias * 3.6), tinta::PENNA);
+    // l'evento scelto, su tutti i grafici
+    if (!eventi_d_.empty()) {
+        const int x = x_di(eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, static_cast<int>(eventi_d_.size()) - 1))].t);
+        t.linea_verticale(x, y1, y3 + h3, tinta::MATITA_ROSSA + 1);
+    }
+}
+
+void ScenaMissione::pagina_telemetria(Tela& t) {
+    const auto& tel = missione_->telemetria();
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    scrivi(t, 12, 26, "TELEMETRIA", 5);
+    if (tel.empty()) return;
+    const double durata = std::max(missione_->tempo(), 1.0);
+    struct Serie {
+        const char* nome;
+        double (*valore)(const CampioneVolo&);
+        double zero;
+        int decimali;
+    };
+    static const Serie SERIE[8] = {
+        {"CARICO, G", [](const CampioneVolo& q) { return static_cast<double>(q.nz); }, 1.0, 1},
+        {"INCIDENZA, GRADI", [](const CampioneVolo& q) { return static_cast<double>(q.alfa); }, 0.0, 1},
+        {"ROLLIO, GRADI", [](const CampioneVolo& q) { return static_cast<double>(q.rollio); }, 0.0, 0},
+        {"BECCHEGGIO, GRADI", [](const CampioneVolo& q) { return static_cast<double>(q.becc); }, 0.0, 0},
+        {"VARIOMETRO, M/S", [](const CampioneVolo& q) { return static_cast<double>(q.vz); }, 0.0, 0},
+        {"MACH", [](const CampioneVolo& q) { return static_cast<double>(q.mach); }, 0.0, 2},
+        {"GIRI E POSTBRUCIATORE", [](const CampioneVolo& q) { return static_cast<double>(q.giri + q.pb); }, 0.0, 2},
+        {"CARBURANTE, KG", [](const CampioneVolo& q) { return static_cast<double>(q.carb); }, 0.0, 0},
+    };
+    const int larga = 292, alta = 66;
+    for (int i = 0; i < 8; ++i) {
+        const Serie& s = SERIE[i];
+        const int x = 36 + (i % 2) * (larga + 12), y = 58 + (i / 2) * (alta + 26);
+        double lo = 1e18, hi = -1e18;
+        for (const CampioneVolo& q : tel) lo = std::min(lo, s.valore(q)), hi = std::max(hi, s.valore(q));
+        double a = std::min(lo, s.zero), b = std::max(hi, s.zero);
+        if (b - a < 1e-6) b = a + 1.0;
+        const auto y_di = [&](double v) { return y + alta - static_cast<int>((v - a) / (b - a) * alta); };
+        b7_.disegna(t, x, y - 12, s.nome, tinta::S_GRIGIO);
+        b7_.disegna(t, x + larga, y - 12, numero(lo, s.decimali) + " / " + numero(hi, s.decimali), tinta::S_NERO, Allinea::destra);
+        t.cornice(x, y, larga, alta + 1, tinta::FOGLIO + 9);
+        t.linea_orizzontale(x, x + larga - 1, y_di(s.zero), tinta::FOGLIO + 9);
+        const auto x_di = [&](double u) { return x + static_cast<int>(u / durata * (larga - 1)); };
+        for (std::size_t k = 1; k < tel.size(); ++k) t.linea(x_di(tel[k - 1].t), y_di(s.valore(tel[k - 1])), x_di(tel[k].t), y_di(s.valore(tel[k])), tinta::PENNA);
+        if (!eventi_d_.empty()) {
+            const int xe = x_di(eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, static_cast<int>(eventi_d_.size()) - 1))].t);
+            for (int yy = y; yy <= y + alta; yy += 2) t.pixel(xe, yy, tinta::MATITA_ROSSA + 1);
+        }
+    }
+}
+
+void ScenaMissione::pagina_radar(Tela& t) {
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    scrivi(t, 12, 26, "CHI TI HA VISTO", 6);
+    const DifesaAerea* d = volo_->difesa();
+    if (!d) return;
+    const double durata = std::max(missione_->tempo(), 1.0);
+    const auto& es = missione_->esposizione();
+    // solo chi ha avuto una possibilità, dal più a lungo
+    std::vector<std::size_t> quali;
+    for (std::size_t i = 0; i < d->radar().size(); ++i)
+        if (!d->radar()[i]->storia(1).empty()) quali.push_back(i);
+    const auto secondi = [&](std::size_t i) { return i < es.size() ? es[i].secondi : 0.0; };
+    std::stable_sort(quali.begin(), quali.end(), [&](std::size_t a, std::size_t b) { return secondi(a) > secondi(b); });
+    constexpr int X_STRISCIA = 112, W_STRISCIA = 322;
+    b7_.disegna(t, 12, 44, "RADAR", tinta::S_GRIGIO);
+    b7_.disegna(t, X_STRISCIA, 44, "PROBABILITÀ DI SCOPERTA: IN ROSSO, SCOPERTO", tinta::S_GRIGIO);
+    b7_.disegna(t, 442, 44, "TRACCIA  PASS  SCOP  VICINO", tinta::S_GRIGIO);
+    int y = 56;
+    for (const std::size_t i : quali) {
+        if (y > 330) break;
+        const Radar& r = *d->radar()[i];
+        std::string nome = i < es.size() ? es[i].radar : r.dati().nome;
+        while (b7_.misura(nome) > 96 && nome.size() > 4) nome.pop_back();
+        b7_.disegna(t, 12, y, maiuscolo_it(nome), tinta::S_NERO);
+        t.rettangolo_pieno(X_STRISCIA, y, W_STRISCIA, 8, blocco::NERI + 1);
+        int scoperte = 0;
+        double vicino = 1e18;
+        for (const auto& p : r.storia(1)) {
+            const int x = X_STRISCIA + std::clamp(static_cast<int>(p.t / durata * W_STRISCIA), 0, W_STRISCIA - 1);
+            const std::uint8_t c = p.scoperto ? blocco::SPIE + 2 : p.pd >= 0.5 ? blocco::AMBRA + 6 : p.pd >= 0.05 ? blocco::AMBRA + 3 : blocco::NERI + 3;
+            t.linea_verticale(x, y, y + 7, c);
+            scoperte += p.scoperto;
+            vicino = std::min(vicino, p.distanza);
+        }
+        char q[64];
+        std::snprintf(q, sizeof q, "%5.0f S %5d %5d %5.0f KM", secondi(i), static_cast<int>(r.storia(1).size()), scoperte, vicino / 1000.0);
+        b7_.disegna(t, 442, y, q, tinta::S_NERO);
+        y += 11;
+    }
+    if (quali.empty()) scrivi(t, 12, 60, "Nessun radar ha avuto una possibilità.", 9);
+    // I quadri: chi aveva una traccia e non sapeva di chi
+    y = std::max(y + 8, 340);
+    t.linea_orizzontale(12, 626, y, tinta::FOGLIO + 8);
+    y += 4;
+    b7_.disegna(t, 12, y, "SUI QUADRI DEI CENTRI", tinta::S_GRIGIO);
+    y += 11;
+    for (int i = 0; i < volo_->quanti_centri() && y < 428; ++i) {
+        const QuadroRadar& q = volo_->quadro_del_centro(i);
+        const std::string riga = maiuscolo_it(q.nome()) + (q.prizrak_visto() ? ": TI HA AVUTO; COME TRACCIA IGNOTA PER " + numero(q.prizrak_sconosciuto_s(), 0) + " S" : ": NON TI HA MAI AVUTO");
+        b7_.disegna(t, 12, y, riga, q.prizrak_visto() ? tinta::S_NERO : tinta::S_GRIGIO);
+        y += 10;
+    }
+    double beryoza = 0.0;
+    for (const CampioneVolo& q : missione_->telemetria()) beryoza += q.minacce > 0;
+    b7_.disegna(t, 626, 340 + 4, "BERYOZA: " + minuti_secondi(beryoza) + " CON QUALCOSA IN CUFFIA", tinta::S_NERO, Allinea::destra);
+}
+
+void ScenaMissione::pagina_prove(Tela& t) {
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    const EsitoProve e = volo_->esito_prove();
+    scrivi(t, 12, 26, dm_.guerra ? "LE PROVE: in guerra aperta nessuno chiede conto" : "LE PROVE: " + std::string(nome_negabilita(e.negabilita)), 10);
+    const auto barre = [&](int y, const char* nome, const QuattroValori& q) {
+        scrivi(t, 12, y, nome, 11);
+        static constexpr const char* QUALI[4] = {"RILEVATO", "CORRELATO", "ATTRIBUITO", "INTENZIONE"};
+        const double v[4] = {q.rilevato, q.correlato, q.attribuito, q.intenzione};
+        for (int k = 0; k < 4; ++k) {
+            const int x = 70 + k * 140;
+            b7_.disegna(t, x, y, QUALI[k], tinta::S_NERO);
+            t.cornice(x + 62, y, 62, 8, tinta::GRAFITE);
+            t.rettangolo_pieno(x + 63, y + 1, static_cast<int>(60.0 * v[k]), 6, k >= 2 ? tinta::MATITA_ROSSA + 1 : tinta::MATITA_BLU + 1);
+        }
+    };
+    barre(46, "NATO", e.nato);
+    barre(60, "PATTO", e.patto);
+    t.linea_orizzontale(12, 626, 74, tinta::FOGLIO + 8);
+    // chi ha che cosa
+    const RegistroProve prove = volo_->prove();
+    int y = 80;
+    b7_.disegna(t, 12, y, "CHI HA CHE COSA, DAL PIÙ DEBOLE AL PIÙ FORTE (SCALA DA 1 A 9)", tinta::S_GRIGIO);
+    y += 12;
+    std::vector<Indizio> ordinati = prove.indizi();
+    std::stable_sort(ordinati.begin(), ordinati.end(), [](const Indizio& a, const Indizio& b) { return a.grado < b.grado; });
+    if (ordinati.empty()) {
+        scrivi(t, 12, y, "Nessuno ha niente in mano.", 12);
+        y += 14;
+    }
+    for (const Indizio& i : ordinati) {
+        if (y > 248) break;
+        const char* chi = i.chi == ParteProva::nato ? "NATO" : i.chi == ParteProva::patto ? "PATTO" : "CIVILI";
+        b7_.disegna(t, 12, y, std::to_string(i.grado), i.grado >= 6 ? tinta::MATITA_ROSSA + 1 : tinta::S_NERO);
+        b7_.disegna(t, 26, y, chi, tinta::S_GRIGIO);
+        b7_.disegna(t, 66, y, dm_.orologio(i.t).substr(0, 5), tinta::S_GRIGIO);
+        std::string testo = maiuscolo_it(i.testo);
+        while (b7_.misura(testo) > 520 && testo.size() > 4) testo.pop_back();
+        b7_.disegna(t, 104, y, testo, tinta::S_NERO);
+        y += 10;
+    }
+    y = std::max(y + 4, 256);
+    t.linea_orizzontale(12, 626, y, tinta::FOGLIO + 8);
+    y += 5;
+    b7_.disegna(t, 12, y, dm_.guerra ? "IN PACE, NEI GIORNI DOPO, SAREBBE ANDATA COSÌ" : "NEI GIORNI DOPO", tinta::S_GRIGIO);
+    y += 12;
+    for (const Conseguenza& q : e.dopo) {
+        if (y > 424) break;
+        b7_.disegna(t, 12, y, "G+" + std::to_string(static_cast<int>(std::ceil(q.giorno))), tinta::S_GRIGIO);
+        std::string testo = maiuscolo_it(q.chi.empty() ? q.testo : q.chi + ": " + q.testo);
+        while (b7_.misura(testo) > 580 && testo.size() > 4) testo.pop_back();
+        b7_.disegna(t, 40, y, testo, tinta::S_NERO);
+        y += 11;
+    }
+}
+
+}  // namespace prizrak

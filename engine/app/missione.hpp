@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "prove.hpp"
+
 namespace prizrak {
 
 class Terreno;
@@ -23,6 +25,7 @@ struct PuntoRotta {
 
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
+    bool guerra = false;       // guerra aperta: «se salta tutto». Le prove ci sono, ma nessuno chiede conto
     bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
     std::string regime;       // [meteo]: il tempo fissato dalla missione; vuoto, quello del teatro a quell'ora
@@ -55,6 +58,13 @@ struct DatiMissione {
     std::string orologio(double t) const;   // «11:24:07» al tempo t dalla partenza
 };
 
+// Un secondo di volo, per l'analisi: non entra nella simulazione
+struct CampioneVolo {
+    double t = 0;
+    float x = 0, y = 0, z = 0, suolo = 0, ias = 0, mach = 0, vz = 0, nz = 1, alfa = 0, rollio = 0, becc = 0, prua = 0, giri = 0, pb = 0, carb = 0;
+    std::uint8_t tracce = 0, illuminato = 0, minacce = 0;   // quanti radar l'hanno in traccia, quanti illuminatori, quanti contatti sulla Beryoza
+};
+
 enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta, fuori_zona };
 enum class EsitoMissione : std::uint8_t { in_corso, riuscita, parziale, fallita };
 const char* nome_esito(EsitoMissione e);
@@ -83,6 +93,8 @@ public:
     bool finita() const { return fine_ != FineMissione::in_corso; }
     EsitoMissione esito() const;
     int voto() const;                        // 5 ottimo … 1 pessimo
+    void prove_finali(Negabilita n) { negabilita_ = n; }   // chi chiude il volo le ha lette: in pace pesano sul voto
+    Negabilita negabilita() const { return negabilita_; }
     static int penalita_civili(int civili, int protetti);   // i punti tolti al voto per i danni al mondo, in questo volo
     int civili_colpiti() const { return civili_colpiti_; }
     int siti_protetti_colpiti() const { return siti_protetti_colpiti_; }
@@ -98,6 +110,8 @@ public:
     // la cronologia per il debriefing: eventi della missione e registro della scena, in ordine di tempo
     std::vector<Evento> cronologia(const VoloProva& v) const;
     const std::vector<std::array<double, 2>>& traccia() const { return traccia_; }   // ogni secondo
+    const std::vector<CampioneVolo>& telemetria() const { return telemetria_; }       // ogni secondo
+    CampioneVolo telemetria_a(double t) const;                                        // quello più vicino
     std::vector<double> scarti_impatti(const VoloProva& v) const;   // da ogni impatto al primario più vicino, m
     double carburante_finale() const { return carburante_; }
 
@@ -124,11 +138,13 @@ private:
     std::vector<bool> centri_visti_;
     std::size_t fatti_letti_ = 0;
     std::string collisione_;
+    Negabilita negabilita_ = Negabilita::piena;
     int echi_notati_ = 0, echi_falsi_ = 0, radio_sentite_ = 0, radio_soccorso_ = 0;
     double quadro_sconosciuto_s_ = 0.0;
     std::string nome_quadro_;
     int battute_nascoste_ = 0;
     std::vector<std::array<double, 2>> traccia_;
+    std::vector<CampioneVolo> telemetria_;
 };
 
 }  // namespace prizrak

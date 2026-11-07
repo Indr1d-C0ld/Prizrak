@@ -247,36 +247,67 @@ void EtereRadio::parla(const std::string& canale, bool da_terra, double t, doubl
     metti(std::move(m));
 }
 
-// Le basi sovietiche: poche parole, in metri, chi parla è il numero. Solo le basi con un canale, e solo decollo e atterraggio. Dossier 23 §5.7, tutto [B]
+// I militari in pace: chi ha una frequenza la usa, poco. Solo fatti del piano. Il Patto a poche parole e in metri, la NATO in piedi. Dossier 23 §3.3, §5.6, §5.7: la forma è [B]
 void EtereRadio::militare_passo(int i, const VoloCalendario& v, double t) {
-    if (!v.patto) return;
-    int k = -1;
-    for (std::size_t q = 0; q < canali_.size(); ++q)
-        if (canali_[q].base == v.base && v.base >= 0) k = static_cast<int>(q);
-    if (k < 0) return;
     StatoVolo& s = stati_[static_cast<std::size_t>(i)];
     const bool primo = !s.visto;
     s.visto = true;
-    const auto dice = [&](int bit, double tm, const std::string& pilota, const std::string& terra) {
+    const std::string& n = v.nominativo;
+    const PosaVolo p = v.posa(t);
+    const auto dice = [&](int k, int bit, double tm, const std::string& pilota, const std::string& terra) {
         if (s.fatti.test(static_cast<std::size_t>(bit)) || t < tm) return;
         s.fatti.set(static_cast<std::size_t>(bit));
         if (primo || t - tm > FINESTRA_S) return;
         Messaggio m;
         m.canale = k, m.volo = i, m.evento = EventoRadio::base, m.priorita = 3, m.voluto = t, m.scade = t + 40.0, m.valore = NIENTE;
         m.testo = pilota;
-        Messaggio r;
-        r.da_terra = true, r.canale = k, r.volo = i, r.evento = EventoRadio::base, r.priorita = 2, r.valore = NIENTE;
-        r.testo = terra;
-        m.seguito.push_back(std::move(r));
+        if (!terra.empty()) {
+            Messaggio r;
+            r.da_terra = true, r.canale = k, r.volo = i, r.evento = EventoRadio::base, r.priorita = 2, r.valore = NIENTE;
+            r.testo = terra;
+            m.seguito.push_back(std::move(r));
+        }
         metti(std::move(m));
     };
-    const std::string& n = v.nominativo;
-    const std::string st = canali_[static_cast<std::size_t>(k)].stazione;
-    dice(0, v.t_partenza - 60.0, st + ", " + n + ", CHIEDO L'AVVIAMENTO", n + ", AVVIAMENTO AUTORIZZO");
-    dice(1, v.t_partenza + 2.0, n + ", PRONTO AL DECOLLO", n + ", DECOLLO AUTORIZZO");
-    const PosaVolo p = v.posa(v.t_partenza + 60.0);
-    dice(2, v.t_partenza + 60.0, n + ", DECOLLO FATTO, QUOTA " + std::to_string(static_cast<int>(std::lround(p.z / 10.0)) * 10), n + ", RICEVUTO, OPERI");
-    dice(3, v.t_arrivo - 90.0, n + ", RIENTRO, PRONTO ALL'ATTERRAGGIO", n + ", ATTERRAGGIO AUTORIZZO");
+    // chi ha un guasto lo dice sul soccorso, e il gregario gli sta dietro: si sente da lontano
+    if (v.imprevisto == Imprevisto::rientro)
+        dice(canale_soccorso(), 12, v.t_imprevisto, "PAN PAN, PAN PAN, " + n + ", GUASTO, RIENTRO A " + maiuscolo(calendario_->basi()[static_cast<std::size_t>(v.base)].nome) + (v.patto ? ", QUOTA " + std::to_string(static_cast<int>(std::lround(p.z / 100.0)) * 100) : ", " + quota(p.z)), "");
+    // la torre di una base con un canale: decollo e atterraggio
+    if (v.patto)
+        for (std::size_t q = 0; q < canali_.size(); ++q)
+            if (canali_[q].base == v.base && v.base >= 0) {
+                const int k = static_cast<int>(q);
+                const std::string st = canali_[q].stazione;
+                dice(k, 0, v.t_partenza - 60.0, st + ", " + n + ", CHIEDO L'AVVIAMENTO", n + ", AVVIAMENTO AUTORIZZO");
+                dice(k, 1, v.t_partenza + 2.0, n + ", PRONTO AL DECOLLO", n + ", DECOLLO AUTORIZZO");
+                dice(k, 2, v.t_partenza + 60.0, n + ", DECOLLO FATTO, QUOTA " + std::to_string(static_cast<int>(std::lround(v.posa(v.t_partenza + 60.0).z / 10.0)) * 10), n + ", RICEVUTO, OPERI");
+                dice(k, 3, v.t_arrivo - 90.0, n + ", RIENTRO, PRONTO ALL'ATTERRAGGIO", n + ", ATTERRAGGIO AUTORIZZO");
+            }
+    if (v.radio.empty() || !v.attivo(t)) return;
+    // chi vola in aerovia parla con chi controlla il settore
+    if (v.radio == "zona") {
+        if (!p.a_terra && t > v.t_partenza + 90.0 && t < v.t_arrivo - 120.0) {
+            const int nuovo = canale_zona(v, p.x, p.y, p.z);
+            if (nuovo != s.canale) {
+                if (primo) s.canale = nuovo;
+                else passa_a(i, v, t, nuovo);
+            }
+        }
+        return;
+    }
+    const int k = canale_id(v.radio);
+    if (k < 0) return;
+    const CanaleRadio& c = canali_[static_cast<std::size_t>(k)];
+    if (v.patto) {
+        const auto metri = [&](double z) { return std::to_string(static_cast<int>(std::lround(z / 100.0)) * 100); };
+        dice(k, 4, v.t_partenza + 100.0, c.stazione + ", " + n + ", IN ZONA, QUOTA " + metri(p.z), n + ", RICEVUTO, OPERI");
+        dice(k, 5, v.t_partenza + 0.5 * (v.t_arrivo - v.t_partenza), n + ", ROTTA " + prua_di(p.prua) + ", QUOTA " + metri(p.z), n + ", CAPITO");
+        dice(k, 6, v.t_arrivo - 240.0, n + ", ESCO DALLA ZONA, RIENTRO", n + ", RIENTRI");
+    } else {
+        // Tango: l'esercizio si dice chiaro, Alpha è reale. §3.8
+        dice(k, 4, v.t_partenza + 60.0, c.stazione + ", " + n + ", AIRBORNE, TANGO, ANGELS " + std::to_string(static_cast<int>(std::lround(p.z / FT / 1000.0))), n + ", " + c.stazione + ", TANGO SCRAMBLE, PROCEDA A LOW FLY SEVEN");
+        dice(k, 5, v.t_arrivo - 300.0, c.stazione + ", " + n + ", TANGO FINITO, RIENTRO", n + ", RICEVUTO, BUON RIENTRO");
+    }
 }
 
 int EtereRadio::canale_zona(const VoloCalendario& v, double x, double y, double z) const {

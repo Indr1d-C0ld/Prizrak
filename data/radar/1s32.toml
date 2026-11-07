@@ -1,0 +1,25 @@
+# 1S32 «Pat Hand», radar di tiro del 2K11 Krug. Dossier 13 §4.2. Portata di aggancio riferita a 5 m²: STIMA
+nome = "1S32"
+banda = "H"
+f_ghz = 6.5
+r_rif_km = 90.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 0.0
+settore_deg = 360.0
+el_min_deg = -1.0
+el_max_deg = 70.0
+fascio_az_deg = 1.5
+elaborazione = "mti"
+v_min_ms = 20.0
+h_antenna_m = 6.0
+m_di_n = [2, 3]
+risoluzione_m = 200.0
+ssr_km = 80.0
+interrogatore = "sovietico"
+potenza_picco_kw = 750.0
+guadagno_dbi = 36.0
+falsi_per_ora = 0.0

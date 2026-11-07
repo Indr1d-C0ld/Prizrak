@@ -253,6 +253,9 @@ void VoloProva::crea_difesa() {
     incontri_visti_.clear();
     scie_sentite_.clear();
     collisione_con_.clear();
+    prove_.svuota();
+    prove_letti_ = 0;
+    caccia_s_ = 0.0;
     voli_vivi_.reset();
     reazione_.reset();
     reazione_provata_ = false;
@@ -1004,6 +1007,15 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
     using G = StatoTeatro::Genere;
     StatoTeatro s = stato_;
     const double volo_h = durata_s / 3600.0, ora = s.ora_h + volo_h;
+    // quel che resta dalle prove: la tensione sale, i punti si sommano. Le notizie arrivano col comando
+    {
+        const EsitoProve e = esito_prove();
+        s.tensione += e.tensione;
+        s.serie += e.serie;
+        s.notizie.clear();
+        for (const Conseguenza& q : e.dopo)
+            if (!q.chi.empty() && s.notizie.size() < 2) s.notizie.push_back(q.chi + ": " + q.testo);
+    }
     const auto metti = [&](G g, std::string chiave, std::string posto, std::string ruolo, const std::string& per_riparare) {
         s.aggiungi({g, std::move(chiave), std::move(posto), std::move(ruolo), ora, riparazioni_.di(per_riparare)});
     };
@@ -1182,6 +1194,13 @@ std::vector<std::string> VoloProva::dal_comando() const {
         r.push_back(b7_.misura(riga) <= 158 ? riga : "CENTRI AL BUIO: " + std::to_string(al_buio_.size()));
     }
     if (!depositi_fuori_uso().empty()) r.push_back("COLONNE NATO SENZA CARBURANTE");
+    for (const std::string& n : stato_.notizie) {
+        std::string m;
+        for (const char c : n) m += c >= 'a' && c <= 'z' ? static_cast<char>(c - 32) : c;
+        // una riga di telescrivente: quel che ci sta
+        while (b7_.misura(m) > 158 && m.size() > 8) m.pop_back();
+        r.insert(r.begin(), m);
+    }
     if (r.empty()) r.push_back("NIENTE DI NUOVO DAL TEATRO");
     if (r.size() > 3) r.resize(3);
     return r;
@@ -2125,6 +2144,8 @@ BersaglioRadar VoloProva::bersaglio() const {
     const int kb = firma_.indice_configurazione("baie_aperte");
     if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
     b.moltiplica_sigma = sistemi_.moltiplica_sigma() * regole_.firma;
+    // il Parol': acceso, risponde agli interrogatori dei nostri. Agli altri no. Dossier 13 §8.2, §8.5
+    b.codice_est = iff_acceso() ? CODICE_PAROL + iff_codice_ : -1;
     return b;
 }
 
@@ -2238,6 +2259,7 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     if (!soccorsi_vivi_.empty()) resa_->disegna_istanze(t, cam, soccorsi_vivi_, 0.0);
     if (!scena_mondo_.luci.empty()) resa_->disegna_luci(t, cam, scena_mondo_.luci);
     voli_nel_cielo(cam, temperatura);
+    if (!foto_io_.empty()) resa_->disegna_istanze(t, cam, foto_io_, 0.0);
     if (!voli_piazzali_.empty()) resa_->disegna_istanze(t, cam, voli_piazzali_, 0.0);
     if (!voli_puntini_.empty()) resa_->disegna_puntini(t, cam, voli_puntini_, temperatura);
     if (!voli_istanze_.empty()) resa_->disegna_istanze(t, cam, voli_istanze_, 0.0);
@@ -2281,6 +2303,8 @@ bool VoloProva::cielo_passo() {
     bersagli_cielo_.clear();
     piani_cielo_.clear();
     bersagli_cielo_.push_back(bersaglio());
+    // col codice del giorno è un «proprio»: dossier 13 §8.5, 4a. Con quello sbagliato, resta un bersaglio
+    if (iff_acceso() && iff_codice_ == IFF_GIUSTO) piani_cielo_.push_back({CODICE_PAROL + IFF_GIUSTO, &nome_proprio_, aereo_.stato().x, aereo_.stato().y, false, true});
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     // chi è vicino vola da sé: virate vere, e può reagire. Se poi il calendario si rifà, si riparte da capo
     if (!voli_vivi_) voli_vivi_ = std::make_unique<VoliVivi>(*calendario_, DatiAereo::carica(dati_ + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(dati_ + "/aerei/prizrak/comandi_volo.toml"));
@@ -2337,12 +2361,88 @@ bool VoloProva::cielo_passo() {
     return true;
 }
 
+void VoloProva::prove_passo(double t) {
+    // Quel che è successo in cielo: ognuno ha la sua. Una volta al secondo
+    for (; prove_letti_ < fatti_cielo_.size(); ++prove_letti_) {
+        const FattoCielo& f = fatti_cielo_[prove_letti_];
+        if (f.id_vero != 1) continue;
+        bool est = false, militare = false;
+        for (const auto& c : centri_)
+            if (c->quadro.nome() == f.chi) est = c->est, militare = c->quadro.militare();
+        const ParteProva chi = est ? ParteProva::patto : militare ? ParteProva::nato : ParteProva::civili;
+        const std::string pre = est ? "est_" : "";
+        switch (f.tipo) {
+            case FattoCielo::Tipo::notata: prove_.aggiungi(2, chi, f.t, pre + "traccia:" + f.chi, f.chi + " " + f.testo); break;
+            case FattoCielo::Tipo::appello: prove_.aggiungi(3, chi, f.t, pre + "traccia:appello", "una chiamata su 121,5, sul nastro"); break;
+            case FattoCielo::Tipo::rapporto: prove_.aggiungi(5, ParteProva::civili, f.t, "teste:" + f.chi, f.testo); break;
+            case FattoCielo::Tipo::tasto: prove_.aggiungi(4, ParteProva::civili, f.t, "radio:tasto", f.chi + " " + f.testo); break;
+            case FattoCielo::Tipo::incontro:
+                if (f.chi == "Collisione") prove_.aggiungi(8, ParteProva::civili, f.t, "rottami:collisione", f.testo);
+                break;
+            default: break;
+        }
+    }
+    // Una traccia ignota che dura è sul nastro, e il nastro si conserva
+    constexpr double NASTRO_S = 60.0;
+    for (const auto& c : centri_)
+        if (c->quadro.militare() && c->quadro.prizrak_sconosciuto_s() > NASTRO_S)
+            prove_.aggiungi(3, c->est ? ParteProva::patto : ParteProva::nato, t, std::string(c->est ? "est_" : "") + "traccia:nastro", c->quadro.nome() + ": traccia ignota sul nastro");
+    if (difesa_) {
+        for (const auto& a : difesa_->ascoltatori())
+            if (a.identificato) prove_.aggiungi(4, ParteProva::nato, t, "elint:" + a.nome, a.nome + " ha sentito il Relyef");
+    }
+}
+
+RegistroProve VoloProva::prove() const {
+    RegistroProve r = prove_;
+    const double t = static_cast<double>(passi_) / 60.0;
+    const auto a_est = [this](double x, double y) { return calendario_ && calendario_->a_est(x, y); };
+    if (difesa_)
+        for (const auto& e : difesa_->elementi())
+            if (e.distrutto || e.danneggiato) r.aggiungi(2, ParteProva::nato, t, "attacco:" + e.posto, "scoppi a un sito");
+    // chi cade lascia un pezzo; chi bombarda lascia frammenti. Dalla parte sua il pezzo è un altro problema
+    for (const auto& q : impatti_) {
+        if (a_est(q[0], q[1])) continue;
+        r.aggiungi(2, ParteProva::nato, t, "attacco:bomba", "una bomba è esplosa");
+        r.aggiungi(7, ParteProva::nato, t, "frammenti:bomba", "frammenti di bomba");
+    }
+    if (schianto_ && collisione_con_.empty()) {
+        const auto& s = aereo_.stato();
+        const bool est = a_est(s.x, s.y);
+        r.aggiungi(8, est ? ParteProva::patto : ParteProva::nato, t, std::string(est ? "est_" : "") + "rottami:aereo", "il rottame del Prizrak");
+    }
+    return r;
+}
+
+EsitoProve VoloProva::esito_prove() const {
+    ContestoProve c;
+    c.seme = difesa_ ? difesa_->seme() : 1986;
+    c.tensione = stato_.tensione;
+    c.serie = stato_.serie;
+    c.civili = conteggio_mondo_.civili;
+    c.protetti = conteggio_mondo_.protetti;
+    c.ore_caccia = caccia_s_ / 3600.0;
+    return prove().giudica(c);
+}
+
 void VoloProva::reazione_sospetti(double t) {
-    if (!regole_.caccia || !calendario_) return;
+    if (!calendario_) return;
+    // Un militare col guasto accende il CRC sul settore proprio mentre passi (§8.2): sta all'erta, senza sapere di te
+    {
+        const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+        constexpr double SETTORE_M = 150000.0;
+        for (const VoloCalendario& v : calendario_->voli())
+            if (v.genere == GenereVolo::militare && !v.patto && v.imprevisto == Imprevisto::rientro && t_s >= v.t_imprevisto && t_s < v.t_imprevisto + 1.0) {
+                const PosaVolo p = v.posa(t_s);
+                if (std::hypot(p.x - aereo_.stato().x, p.y - aereo_.stato().y) < SETTORE_M) difesa_->allerta_da_fuori(t);
+            }
+    }
+    if (!regole_.caccia) return;
     if (!reazione_provata_) {
         reazione_provata_ = true;
         if (const std::string f = dati_ + "/traffico_aereo/militari.toml"; std::filesystem::exists(f))
             reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme()));
+        if (reazione_) reazione_->tensione(stato_.tensione);
     }
     if (!reazione_) return;
     const auto riempi = [](const QuadroRadar& q, std::vector<Sospetto>& f) {
@@ -2358,11 +2458,34 @@ void VoloProva::reazione_sospetti(double t) {
 
 void VoloProva::reazione_passo(double t, double dt) {
     if (!reazione_) return;
+    reazione_->guerra(guerra_aperta_);
     reazione_->passo(t, dt, bersagli_cielo_, firma_, meteo_ora_.visibilita_m, sole_el_ <= 0.0, luci_formazione_ || luci_nav_ > 0);
     difesa_->radar_mobili(reazione_->radar_accesi());
+    for (const auto& c : reazione_->caccia())
+        if (c->fase != ReazioneAerea::Fase::in_attesa && c->pratica >= 0 && reazione_->per_il_prizrak(c->pratica)) caccia_s_ += dt;
     for (const FattoCaccia& f : reazione_->fatti()) {
         fatti_cielo_.push_back({FattoCielo::Tipo::caccia, f.t, f.chi, f.testo, f.id_vero});
         if (f.id_vero != 1) continue;
+        // chi l'ha fatto ha una prova: la sua. Dossier 23 §4.8
+        {
+            const bool patto = reazione_->del_patto(f.chi);
+            const ParteProva chi = patto ? ParteProva::patto : ParteProva::nato;
+            const std::string pre = patto ? "est_" : "";
+            switch (f.tipo) {
+                case FattoCaccia::Tipo::ordine: prove_.aggiungi(2, chi, f.t, pre + "caccia:ordine", f.testo); break;
+                case FattoCaccia::Tipo::radar: prove_.aggiungi(3, chi, f.t, pre + "caccia:radar", f.testo); break;
+                case FattoCaccia::Tipo::in_vista: prove_.aggiungi(1, chi, f.t, pre + "occhi:caccia", f.chi + " " + f.testo); break;
+                case FattoCaccia::Tipo::identificato:
+                    prove_.aggiungi(6, chi, f.t, pre + "foto:caccia", f.chi + " " + f.testo);
+                    prove_.aggiungi(7, chi, f.t, pre + "sagoma:caccia", "una forma da vicino");
+                    break;
+                case FattoCaccia::Tipo::razzi: case FattoCaccia::Tipo::raffica: case FattoCaccia::Tipo::fuoco: case FattoCaccia::Tipo::colpito: case FattoCaccia::Tipo::sam_lancio:
+                    prove_.aggiungi(6, ParteProva::patto, f.t, "spari:gun camera", "il film di chi ha sparato");
+                    break;
+                case FattoCaccia::Tipo::sam_radar: prove_.aggiungi(3, ParteProva::patto, f.t, "est_caccia:sam", f.chi + " " + f.testo); break;
+                default: break;
+            }
+        }
         // quel che si vede dalla cabina
         const auto& s = aereo_.stato();
         const auto avanti = aereo_.verso_mondo({1, 0, 0});
@@ -2371,6 +2494,11 @@ void VoloProva::reazione_passo(double t, double dt) {
             effetti_.esplosione(s.x + avanti[0] * 250.0, s.y + avanti[1] * 250.0, s.z + avanti[2] * 250.0, 1.5, false);
         }
         if (f.tipo == FattoCaccia::Tipo::in_vista) annota("UN CACCIA CI HA VISTO");
+        if (f.tipo == FattoCaccia::Tipo::sam_lancio) annota("LANCIO DI MISSILE");
+        if (f.tipo == FattoCaccia::Tipo::sam_mancato || f.tipo == FattoCaccia::Tipo::sam_colpito) {
+            const double scarto = f.tipo == FattoCaccia::Tipo::sam_colpito ? 30.0 : 150.0;
+            effetti_.esplosione(s.x + scarto, s.y - scarto / 2.0, s.z + scarto / 3.0, 4.0, false);
+        }
     }
     reazione_->fatti().clear();
     // Colpito: nessuna balistica, un esito, e i danni sono quelli di sempre
@@ -2460,6 +2588,7 @@ void VoloProva::quadri_passo(double t, double dt) {
     }
     etere_passo((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, t);
     reazione_sospetti(t);
+    prove_passo(t);
 }
 
 void VoloProva::caduti_passo() {
@@ -2639,6 +2768,23 @@ void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
             luce(0.0, apertura, 0.0, BIANCO, vicino);
         }
         if (p.faro) luce(raggio, 0.0, -1.0, BIANCO, d < 15000.0 ? 2 : 1);
+    }
+    // i SAM d'armata, sul posto
+    if (reazione_) {
+        for (const SitoSam& s : reazione_->sam()) {
+            if (norma(V3{s.x, s.y, s.z} - occhio) > il_.visibilita) continue;
+            double scosta = 0.0;
+            for (const std::string& nome : s.modelli) {
+                auto& m = modelli_sam_[nome];
+                if (!m) m = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/" + nome + ".toml"));
+                Istanza i;
+                i.modello = m.get();
+                i.x = s.x + scosta, i.y = s.y, i.z = terreno_.quota(s.x + scosta, s.y);
+                if (termica) i.temperatura = temperatura, i.caldo = 15.0;
+                voli_istanze_.push_back(std::move(i));
+                scosta += 60.0;
+            }
+        }
     }
     // i caccia d'allarme: dalla pista a quando rientrano
     if (reazione_)
@@ -3693,6 +3839,22 @@ void VoloProva::fotografia(Tela& t, const Rettangolo& r, const std::array<double
     sole_el_ = el;
     il_ = salvata;
     cambia_luce(prima);
+}
+
+void VoloProva::fotografia_aereo(Tela& t, const Rettangolo& r, double x, double y, double z, double prua, double becc, double rollio) {
+    // da dietro e di lato, un po' più in alto. STIMA: quel che ci sta in un riquadro
+    constexpr double DIETRO_M = 34.0, LATO_M = 20.0, SOPRA_M = 9.0;
+    const double p = prua * G, ax = std::sin(p), ay = std::cos(p), dx = std::cos(p), dy = -std::sin(p);
+    if (mod_prizrak_) {
+        Istanza io;
+        io.modello = mod_prizrak_.get();
+        io.x = x, io.y = y, io.z = z - 1.5;
+        io.prua = prua, io.beccheggio = becc, io.rollio = rollio;
+        io.angoli.assign(io.modello->parti.size(), 0.0);
+        foto_io_ = {io};
+    }
+    fotografia(t, r, {x - ax * DIETRO_M + dx * LATO_M, y - ay * DIETRO_M + dy * LATO_M, z + SOPRA_M}, {x, y, z}, 34.0);
+    foto_io_.clear();
 }
 
 Rettangolo VoloProva::area_torretta() const {

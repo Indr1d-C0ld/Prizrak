@@ -55,6 +55,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.data = t["data"].value_or(std::string{});
     d.scenario = t["scenario"].value_or(d.scenario);
     d.altri_siti = t["altri_siti"].value_or(d.altri_siti);
+    d.guerra = t["guerra"].value_or(d.guerra);
     d.vento_m_s = t["meteo"]["vento_m_s"].value_or(d.vento_m_s);
     d.regime = t["meteo"]["regime"].value_or(std::string{});
     if (const auto* o = t["ora_partenza"].as_array())
@@ -156,7 +157,23 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     ++passi_;
     const auto& s = v.aereo().stato();
     carburante_ = v.aereo().carburante();
-    if (passi_ % 60 == 1) traccia_.push_back({s.x, s.y});
+    if (passi_ % 60 == 1) {
+        traccia_.push_back({s.x, s.y});
+        const Aereo& a = v.aereo();
+        CampioneVolo q;
+        q.t = t_;
+        q.x = static_cast<float>(s.x), q.y = static_cast<float>(s.y), q.z = static_cast<float>(s.z), q.suolo = static_cast<float>(v.terreno().quota(s.x, s.y));
+        q.ias = static_cast<float>(a.velocita_indicata()), q.mach = static_cast<float>(a.mach()), q.vz = static_cast<float>(a.velocita_verticale()), q.nz = static_cast<float>(a.nz());
+        q.alfa = static_cast<float>(a.alfa()), q.rollio = static_cast<float>(a.rollio()), q.becc = static_cast<float>(a.beccheggio()), q.prua = static_cast<float>(a.prua());
+        q.giri = static_cast<float>(a.giri()), q.pb = static_cast<float>(a.postbruciatore()), q.carb = static_cast<float>(a.carburante());
+        if (const DifesaAerea* d = v.difesa()) {
+            int tracce = 0, illuminato = 0;
+            for (const auto& r : d->radar()) tracce += r->traccia(1), illuminato += r->emette_su(1);
+            q.tracce = static_cast<std::uint8_t>(std::min(tracce, 255)), q.illuminato = static_cast<std::uint8_t>(std::min(illuminato, 255));
+            q.minacce = static_cast<std::uint8_t>(std::min(d->beryoza().size(), std::size_t{255}));
+        }
+        telemetria_.push_back(q);
+    }
 
     // punti di rotta: il primo passaggio nel raggio, con lo scarto dal tempo previsto; la rotta è quella di adesso, che il pilota
     // può aver cambiato: i passaggi si ricordano per id del punto
@@ -334,7 +351,9 @@ int Missione::voto() const {
         case EsitoMissione::fallita: v = fine_ == FineMissione::rientro || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1; break;
         case EsitoMissione::in_corso: return 0;
     }
-    return std::max(v - penalita_civili(civili_colpiti_, siti_protetti_colpiti_), 1);
+    // In pace conta anche quel che resta in mano agli altri: l'obiettivo non basta. Dossier 23 §8.1, docs/06_progetto_mondo_vivo.md §1
+    const int prove = d_.guerra ? 0 : penalita_prove(negabilita_);
+    return std::max(v - penalita_civili(civili_colpiti_, siti_protetti_colpiti_) - prove, 1);
 }
 
 const char* Missione::giudizio() const {
@@ -352,6 +371,7 @@ std::vector<std::string> Missione::osservazioni() const {
         if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");
         o.push_back(riga + ". Voto -" + std::to_string(p) + ".");
     }
+    if (!d_.guerra && penalita_prove(negabilita_) > 0) o.push_back(std::string("Le prove: ") + nome_negabilita(negabilita_) + ". Voto -" + std::to_string(penalita_prove(negabilita_)) + ".");
     if (scia_s_ > 60.0) o.push_back("Scia per " + std::to_string(static_cast<int>(scia_s_)) + " s: ti hanno visto da lontano.");
     if (quadro_sconosciuto_s_ > 0.0) o.push_back("Traccia ignota per " + nome_quadro_ + ": " + std::to_string(static_cast<int>(quadro_sconosciuto_s_)) + " s.");
     if (!collisione_.empty()) o.push_back("Collisione con " + collisione_ + ": nessuno potrà negare.");
@@ -367,6 +387,12 @@ std::vector<std::string> Missione::osservazioni() const {
         o.push_back(d_.nome_primari == "HPI" ? "Un HPI resta: ripassare." : "L'obiettivo resta a metà: ripassare.");
     if (o.empty()) o.push_back(esito() == EsitoMissione::riuscita ? "Esecuzione pulita." : "Bersaglio non colpito.");
     return o;
+}
+
+CampioneVolo Missione::telemetria_a(double t) const {
+    if (telemetria_.empty()) return {};
+    const auto dopo = std::lower_bound(telemetria_.begin(), telemetria_.end(), t, [](const CampioneVolo& q, double u) { return q.t < u; });
+    return dopo == telemetria_.end() ? telemetria_.back() : *dopo;
 }
 
 std::vector<Missione::Evento> Missione::cronologia(const VoloProva& v) const {

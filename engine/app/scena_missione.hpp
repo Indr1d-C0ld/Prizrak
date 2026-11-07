@@ -15,6 +15,7 @@
 #include "grafica/palette.hpp"
 #include "missione.hpp"
 #include "replay.hpp"
+#include "eventi_volo.hpp"
 #include "scena.hpp"
 #include "volo_prova.hpp"
 
@@ -43,6 +44,12 @@ public:
     SuonoRadio suono_radio() const override { return fase_ == Fase::volo ? volo_->suono_radio() : SuonoRadio{}; }
 
     Fase fase() const { return fase_; }
+    static constexpr int PAGINE_DEBRIEFING = 6;
+    int pagina_debriefing() const { return pagina_d_; }
+    void pagina_debriefing(int p) { pagina_d_ = p; }
+    int evento_debriefing() const { return evento_d_; }
+    int eventi_debriefing() const { return static_cast<int>(eventi_d_.size()); }
+    void evento_debriefing(int e) { evento_d_ = e; }
     VoloProva& volo() { return *volo_; }
     const VoloProva& volo() const { return *volo_; }
     const Missione& missione() const { return *missione_; }
@@ -110,7 +117,26 @@ private:
     void comandi_briefing(const ComandiBanco& c);
     std::vector<VoloProva::Punto> piano_originale() const;
     void disegna_briefing(Tela& t);
+    // Il debriefing a pagine (scena_debriefing.cpp): sommario, eventi con le figurine, profilo, telemetria, radar, prove. Sotto, per tutte, la linea del tempo
     void disegna_debriefing(Tela& t);
+    void debriefing_comandi(const ComandiBanco& c);
+    void debriefing_prepara();
+    void pagina_sommario(Tela& t);
+    void pagina_eventi(Tela& t);
+    void pagina_profilo(Tela& t);
+    void pagina_telemetria(Tela& t);
+    void pagina_radar(Tela& t);
+    void pagina_prove(Tela& t);
+    void disegna_linea_tempo(Tela& t);
+    void disegna_figurina(Tela& t, int x, int y, int w, int h, int evento);
+    struct EventoAnalisi {
+        double t = 0.0;
+        std::string testo;
+        ClasseEvento classe;
+    };
+    std::vector<EventoAnalisi> eventi_d_;
+    std::map<int, std::vector<std::uint8_t>> figurine_;
+    int pagina_d_ = 0, evento_d_ = 0, prima_riga_d_ = 0, dir_x_d_ = 0, dir_y_d_ = 0;
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);

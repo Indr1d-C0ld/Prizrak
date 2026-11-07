@@ -14,7 +14,7 @@ Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tav
    - **rientro**: arrivate a 3 km dall'ultimo punto di rotta dopo aver passato il bersaglio (o dopo averlo colpito);
    - **abbattuti** o **a terra**: quattro secondi dopo, per vedere com'è andata;
    - **interruzione**: `E` chiude la missione dove siete.
-4. **Debriefing**, sul tavolo: com'è andata e il voto. `Invio` prepara la missione da capo.
+4. **Debriefing**, sul tavolo: com'è andata e il voto, su sei pagine (§12.5). `Invio` prepara la missione da capo.
 
 In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice il debriefing.
 
@@ -305,7 +305,39 @@ Le frequenze non sono del 1986: la più recente che si è trovata è del 1975, a
 
 I tempi vengono dal dossier 23 §3.8–§3.13 e §4.5–§4.6: per Bitburg e la NVA sono testimonianze, per i sovietici in Germania non si sono trovati e valgono quelli della NVA. I nomi dei reparti e le frequenze sono inventati o vecchi. Il colpo non ha balistica: è un esito, 1 su 5 a raffica, che dà i danni delle schegge. Stima.
 
-**Che cosa non fanno ancora.** Tutto questo non si paga dopo: prove, attribuzione ed escalation sono il nodo 54. Non c'è la scorta a chi ha un guasto, né l'esercizio Tango, né il flush di un reggimento; i SAM sovietici non sparano. Un illuminatore non si aggancia all'aereo sbagliato. Non ci sono i mezzi a terra in pista, né le chiamate fra un aereo e l'altro. Dopo la prima sortita è guerra e il cielo è chiuso: nodo 55.
+**Il resto del cielo militare** (*nodo 54, versione 0.54.0*).
+
+- **Tango.** Una o due volte al mese una coppia di Bitburg decolla per esercizio verso Low Fly Seven, e lo dice chiaro sul canale 19. Tango è l'esercizio, Alpha è vero.
+- **Flush.** Una o due volte l'anno un reggimento sovietico si alza tutto: fino a 24 aerei in 13 minuti, e tornano dopo mezz'ora. Se capiti lì, è un cielo pieno.
+- **Chi ha un guasto.** Circa 2 sortite su 100 finiscono prima: risale, torna alla sua base col gregario dietro, mette 7700 e lo dice sul soccorso. Se succede vicino a te, il CRC si mette all'erta: non per te, ma guarda. Se un caccia d'allarme identifica uno che ha un guasto, gli sta accanto.
+- **Chi parla.** I trasporti e l'AWACS parlano col controllo del settore; i reggimenti sovietici col canale 20, poche parole in metri. I jet bassi NATO stanno in silenzio radio, come allora.
+- **Sconfinare di poco.** Una traccia a meno di 5 km dentro il confine si conta come avvicinamento pericoloso, e nessuno si alza: nel 1985 furono 93 contro 6 violazioni. Vale anche per te. Le pattuglie passano di là in meno dell'1% del tempo, quasi sempre di poco.
+
+**I SAM dell'est** (*0.54*). Kub a Ohrdruf e Weimar, Krug a Gotha e Sondershausen: posizioni stimate. Con un numero di combattimento a portata accendono il radar di tiro, e la Beryoza lo sente come aggancio. **In pace non lanciano per primi:** serve l'ordine dall'alto, che arriva solo dopo che il caccia ha già sparato. In una missione di guerra lanciano appena agganciano. Il radar è quello vero, con la tua firma: se non ti aggancia non parte niente. Il missile **non ha traiettoria**: un tempo di volo e un esito, per il vincolo su guida e balistica; lo vedi come uno scoppio vicino. I siti non si possono ancora colpire.
+
+**Il Parol'.** Il selettore **IFF** su `F9` ora funziona. Acceso, rispondi agli interrogatori dei nostri: col codice del giorno, quello con cui parti, sei un «proprio» e nessuno si alza; col codice sbagliato resti un bersaglio. Agli altri non risponde. Spento, per i nostri sei un bersaglio.
+
+**Dopo: le prove** (*0.54*). In volo non c'è un contatore d'allarme: chi vede qualcosa ha in mano qualcosa, e resta suo. La pagina **PROVE** del debriefing mostra quattro valori per parte: **rilevato** (qualcuno ha visto qualcosa), **correlato** (è un aereo e sta lì), **attribuito** (è di quel paese), **intenzione** (l'ha voluto). Sono separati: si può essere visti da tutti senza che nessuno sappia di chi sei.
+
+Dal più debole al più forte, come nel dossier: un pilota che crede di aver visto; una traccia; una traccia sul nastro; il tasto o un'emissione; un testimone; una foto; una sagoma o i frammenti di una bomba; un rottame; un uomo.
+
+Decide chi ha la prova, **in giorni**, e può tacere se mostrarla costa di più:
+
+| Che cosa c'è | Che cosa succede dopo |
+|---|---|
+| Niente | Niente |
+| Una traccia | Un punto sulla carta. **Al terzo punto** il comando chiede conto, arrivano uno Skyguard e un OP, e si comincia a pensare che sia voluto |
+| Un testimone | Un rapporto e la stampa locale |
+| Il tasto su un canale civile | Il nastro, il confronto col SIGINT, una protesta in pochi giorni, la smentita |
+| Un Alpha reale | Il rapporto sale, cambiano i codici IFF, più coppie pronte per qualche giorno |
+| Una foto | Una sagoma nuova nei fascicoli. Di solito nessuno la mostra |
+| Scoppi a un sito | «Un incidente»; con i frammenti, protesta formale e smentita |
+| Il rottame | **Crisi:** militari sul posto, ambasciatore convocato, specialisti. È il caso peggiore, peggio dell'abbattimento |
+| Di là, chi ti ha visto | Da questa parte non esisti: rapporto, e paga l'ufficiale di turno. Il rottame è nostro, e nessuno ne parla |
+
+A volte un caccia decollato per colpa tua ha un incidente: nessuno ti accusa, ma l'allerta sale. La **tensione** resta fra una sortita e l'altra e si dimezza in circa dieci giorni. Con tensione alta i caccia partono prima e il comando decide più in fretta. Le prime notizie arrivano sulla telescrivente del briefing. **Nelle missioni di pace** quel che resta in mano agli altri toglie punti al voto: sospetto −1, attribuito −2, crisi −3. Le regole sono proposte di gioco.
+
+**Che cosa non fanno ancora.** Le sei missioni di oggi sono tutte di guerra aperta: le prove si vedono, ma nessuno chiede conto, e dopo la prima sortita il cielo è chiuso. Le missioni di pace arrivano col nodo 55, e solo allora tutto questo si paga davvero. L'uomo vivo arriverà con l'eiezione. Un illuminatore non si aggancia all'aereo sbagliato; non ci sono i mezzi a terra in pista, né le chiamate fra un aereo e l'altro.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 
@@ -452,18 +484,26 @@ ha un bordo del mondo.
 
 ## 12.5 Il debriefing
 
-Sul tavolo, come la tavola 11:
-- **la carta** con la rotta prevista (rossa, tratteggiata), quella volata (a penna), i punti in cui un radar vi ha
-  scoperti (cerchietti blu) e gli impatti delle bombe;
-- **l'ultima immagine del registratore**: la torretta mentre la bomba era in volo o appena caduta, con l'ora;
-- **l'analisi battuta a macchina**:
-  - la cronologia: punti passati con l'anticipo o il ritardo, sganci, impatti, elementi fuori uso, missili, rientro.
-    Se non ci sta tutta, si tolgono prima le perdite di traccia, poi scoperte e agganci (che hanno le loro barre), i
-    danni lievi, i lanci;
-  - l'**esposizione**: per ogni radar, i secondi in cui ha avuto la vostra traccia;
-  - le bombe e la distanza di ogni impatto dall'HPI più vicino; quanti HPI e quanti radar sono fuori uso; il
-    carburante al rientro; l'esito;
-- **il voto** a penna e cerchiato, con al più due note del comandante.
+*Dalla versione 0.54.0. L'idea delle tacche e delle figurine viene dal nostro progetto 688; le strisce dei radar restano nostre.*
+
+Sei pagine: le frecce a sinistra e a destra le sfogliano, o un clic sulla linguetta. Le frecce su e giù scelgono l'evento, su tutte le pagine; si comincia dal più grave.
+
+**La linea del tempo** sta sotto ogni pagina. Ogni evento è una tacca: **più alta quanto più è grave**, con il colore del suo genere. Rosso il pericolo, verde le armi, ambra le scoperte, giallo i danni, turchese caccia e radio, bianco la rotta. Sotto, una striscia dice quando ti avevano: ambra in traccia, rossa illuminato. Un clic sulla linea sceglie l'evento più vicino. La gravità serve solo a farsi leggere (PROPOSTA DI GIOCO): non entra nel voto.
+
+| Pagina | Che cosa c'è |
+|---|---|
+| **SOMMARIO** | La carta del volo, il registratore, durata, chilometri, quanto sei stato basso, velocità e carico massimi, tempo in traccia, bombe, esito, voto e tutte le osservazioni |
+| **EVENTI** | La figurina dell'evento scelto, che cosa faceva l'aereo in quel momento, e tutta la cronologia. La figurina è **la scena**, se c'è qualcosa da vedere, stampata come una foto; **un'icona** per quel che non si vede: un radar, un quadro, la radio |
+| **PROFILO** | Quota e suolo con i punti della rotta, quando i radar ti avevano, l'altezza sul suolo con le righe dei 150 e 300 m (il grafico si ferma a 1500 m: serve per il volo basso), la velocità. L'evento scelto è una riga rossa su tutti i grafici |
+| **TELEMETRIA** | Carico, incidenza, rollio, beccheggio, variometro, Mach, giri e postbruciatore, carburante: un campione al secondo, col minimo e il massimo |
+| **RADAR** | Per ogni radar la probabilità di scoperta nel tempo, in rosso quando ti ha scoperto, i secondi in traccia, i passaggi, la distanza minima. Sotto, che cosa ne sapevano i centri, e la Beryoza |
+| **PROVE** | I quattro valori, chi ha che cosa, e quel che succede nei giorni dopo (§12.1.5) |
+
+Nella scena il mondo è com'è alla fine del volo: se hai distrutto un sito, lo vedi distrutto anche nella figurina di prima. Solo l'aereo è dov'era.
+
+**Nel replay** la linea del tempo ha le stesse tacche, sopra le strisce dei radar. Quando passa un evento grave, in basso a sinistra sulla carta compare per sei secondi la sua figurina (§15.3).
+
+**L'esito e il voto**, sulla pagina SOMMARIO:
 
 | Esito | Quando |
 |---|---|

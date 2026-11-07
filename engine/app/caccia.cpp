@@ -25,6 +25,8 @@ constexpr double IDENTIFICA_M = 600.0, IDENTIFICA_S = 15.0;
 constexpr double PERMESSO_S = 60.0, PERMESSO_PIU_S = 120.0, AVVISO_S = 30.0, AVVISO_PIU_S = 30.0, RAFFICA_S = 12.0;   // §4.5: il caso del 1983 sta tutto in 6 minuti. STIME
 constexpr double FUOCO_M = 900.0, P_COLPO = 0.2;   // nessuna balistica: un esito. STIMA
 constexpr double CODA_M = 500.0;
+constexpr double PROFONDITA_M = 5000.0;   // STIMA: quanto bisogna essere entrati perché qualcuno si alzi
+constexpr double SAM_DOPO_AGGANCIO_S = 6.0, SAM_INTERVALLO_S = 12.0;   // STIMA, dalla catena dell'I-HAWK
 
 double angolo(double a) { return std::remainder(a, 360.0); }
 
@@ -64,6 +66,31 @@ ReazioneAerea ReazioneAerea::carica(const std::string& file, const std::string& 
             s.autonomia_s = t["autonomia_min"].value_or(90.0) * 60.0;
             r.siti_.push_back(std::move(s));
         }
+    if (const auto* a = radice["sam"].as_array())
+        for (const auto& n : *a) {
+            const auto& t = *n.as_table();
+            SitoSam s;
+            s.id = t["id"].value_or(std::string{});
+            s.nome = t["nome"].value_or(std::string{});
+            s.radar = t["radar"].value_or(std::string{});
+            terreno.metri(t["lat"].value_or(0.0), t["lon"].value_or(0.0), s.x, s.y);
+            s.z = terreno.quota(s.x, s.y);
+            s.portata_m = t["portata_km"].value_or(25.0) * 1000.0;
+            s.minima_m = t["minima_km"].value_or(4.0) * 1000.0;
+            s.quota_min_m = t["quota_min_m"].value_or(s.quota_min_m);
+            s.quota_max_m = t["quota_max_m"].value_or(s.quota_max_m);
+            s.missile_ms = t["missile_ms"].value_or(s.missile_ms);
+            s.p_colpo = t["p_colpo"].value_or(s.p_colpo);
+            s.missili = t["missili"].value_or(s.missili);
+            if (const auto* m = t["modelli"].as_array())
+                for (const auto& q : *m) s.modelli.push_back(q.value_or(std::string{}));
+            RadarSam rs;
+            rs.radar = std::make_unique<Radar>(DatiRadar::carica(cartella_radar + "/" + s.radar + ".toml"), 800 + static_cast<int>(r.sam_.size()), s.x, s.y, s.z);
+            rs.radar->accendi(false);
+            rs.sito = static_cast<int>(r.sam_.size());
+            r.radar_sam_.push_back(std::move(rs));
+            r.sam_.push_back(std::move(s));
+        }
     return r;
 }
 
@@ -77,7 +104,25 @@ double ReazioneAerea::caso(std::uint64_t a, std::uint64_t b) const {
 
 void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& lista, bool notte) {
     for (const Sospetto& s : lista) {
-        if (std::hypot(s.vx, s.vy) < V_MINIMA_SOSPETTA || t - s.t_prima < ETA_MINIMA_S) continue;
+        // con la tensione alta si guarda prima: i falsi allarmi costano meno di una sorpresa
+        const double eta = tensione_ >= 1.0 ? ETA_MINIMA_S / 3.0 : ETA_MINIMA_S;
+        if (std::hypot(s.vx, s.vy) < V_MINIMA_SOSPETTA || t - s.t_prima < eta) continue;
+        // Pochi km oltre il confine non si alza nessuno: si conta. Nel 1985, in un anno, 6 violazioni e 93 avvicinamenti pericolosi (§3.7)
+        {
+            bool profondo = true;
+            for (int a = 0; a < 8 && profondo; ++a) {
+                const double r = a * 0.7854, qx = s.x + std::sin(r) * PROFONDITA_M, qy = s.y + std::cos(r) * PROFONDITA_M;
+                if (calendario_->a_est(qx, qy) != patto) profondo = false;
+            }
+            if (!profondo) {
+                if (std::find(avvicinati_.begin(), avvicinati_.end(), s.numero) == avvicinati_.end()) {
+                    avvicinati_.push_back(s.numero);
+                    ++avvicinamenti_;
+                    fatti_.push_back({FattoCaccia::Tipo::avvicinamento, t, patto ? "ZGS" : "CRC", "un avvicinamento pericoloso, a pochi km dal confine", s.id_vero});
+                }
+                continue;
+            }
+        }
         Pratica* p = nullptr;
         for (Pratica& q : pratiche_)
             if (q.patto == patto && q.numero == s.numero && q.aperta) p = &q;
@@ -89,7 +134,7 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
             Pratica q;
             q.numero = s.numero, q.patto = patto, q.id_vero = s.id_vero;
             const double u = caso(static_cast<std::uint64_t>(s.numero) + (patto ? 5000 : 0), 1);
-            q.t_ordine = t + (patto ? ORDINE_PATTO_S + ORDINE_PATTO_PIU_S * u : ORDINE_NATO_S + ORDINE_NATO_PIU_S * u);
+            q.t_ordine = t + (patto ? ORDINE_PATTO_S + ORDINE_PATTO_PIU_S * u : ORDINE_NATO_S + ORDINE_NATO_PIU_S * u) * (tensione_ >= 2.0 ? 0.5 : 1.0);
             q.t_gci = t;
             pratiche_.push_back(q);
             p = &pratiche_.back();
@@ -133,7 +178,8 @@ void ReazioneAerea::scegli_sito(Pratica& p, double t, bool notte) {
     p.sito = scelto;
     const SitoAllarme& s = siti_[static_cast<std::size_t>(scelto)];
     const BaseMilitare& b = calendario_->basi()[static_cast<std::size_t>(s.base)];
-    const double pronto = notte ? s.pronto_notte_s : s.pronto_s;
+    // più coppie in Stufe I, piloti in cabina: 2 minuti invece di 5 (§3.8, §8.1). STIMA
+    const double pronto = (notte ? s.pronto_notte_s : s.pronto_s) * (tensione_ >= 1.0 ? 0.5 : 1.0);
     fatti_.push_back({FattoCaccia::Tipo::ordine, t, s.nominativo, (p.patto ? "numero di combattimento alla traccia: decollano da " : "Alpha scramble: decollano da ") + b.nome, p.id_vero});
     const int pratica = static_cast<int>(&p - pratiche_.data());
     for (int i = 0; i < 2; ++i) {
@@ -210,7 +256,65 @@ void ReazioneAerea::muovi(Caccia& c, double hdg, double z_voluta, double v_volut
     c.beccheggio = std::atan2(c.vz, std::max(c.v, 30.0)) / G + 3.0;
 }
 
+void ReazioneAerea::passo_sam(double t, double dt, const std::vector<BersaglioRadar>& tutti, const FirmaRadar& firma) {
+    for (RadarSam& q : radar_sam_) {
+        const SitoSam& s = sam_[static_cast<std::size_t>(q.sito)];
+        // chi deve guardare: un numero di combattimento a portata di quel che gli dice il KP
+        const Pratica* scelta = nullptr;
+        for (const Pratica& p : pratiche_)
+            if (p.patto && p.aperta && p.id_vero == 1 && t >= p.t_ordine && t - p.t_visto < 30.0 && std::hypot(p.x - s.x, p.y - s.y) < s.portata_m * 1.2) scelta = &p;
+        if (!scelta) {
+            if (q.radar->acceso()) {
+                q.radar->insegui(-1);
+                q.radar->accendi(false);
+            }
+            q.t_agganciato = -1.0;
+            continue;
+        }
+        if (!q.radar->acceso()) {
+            q.radar->accendi(true);
+            q.radar->insegui(scelta->id_vero);
+            q.bersaglio = scelta->id_vero;
+            q.t_acceso = t;
+            fatti_.push_back({FattoCaccia::Tipo::sam_radar, t, s.nome, "accende il radar di tiro", scelta->id_vero});
+        }
+        q.radar->passo(t, dt, tutti, firma, *terreno_, seme_ ^ static_cast<std::uint64_t>(q.sito + 900));
+        const BersaglioRadar* vero = nullptr;
+        for (const BersaglioRadar& b : tutti)
+            if (b.id == q.bersaglio) vero = &b;
+        const bool traccia = vero && q.radar->traccia(q.bersaglio);
+        if (traccia && q.t_agganciato < 0.0) q.t_agganciato = t;
+        if (!traccia) q.t_agganciato = -1.0;
+        // Un missile in volo: nessuna traiettoria, un tempo e un esito. Se il radar l'ha perso, è perso
+        if (q.t_arrivo >= 0.0 && t >= q.t_arrivo) {
+            q.t_arrivo = -1.0;
+            const std::uint64_t n = static_cast<std::uint64_t>(q.lanciati);
+            const bool colpito = traccia && caso(static_cast<std::uint64_t>(q.sito) + 2000, n) < s.p_colpo;
+            if (colpito) ++colpi_;
+            fatti_.push_back({colpito ? FattoCaccia::Tipo::sam_colpito : FattoCaccia::Tipo::sam_mancato, t, s.nome, colpito ? "il missile è arrivato" : "il missile è passato", q.bersaglio});
+        }
+        // Il lancio: serve l'ordine. In pace non parte mai per primo (§8.5, 4b): solo dopo che il caccia ha già sparato. In guerra sì
+        const bool autorizzato = guerra_ || scelta->avvisi >= 3;
+        if (autorizzato && traccia && t - q.t_agganciato >= SAM_DOPO_AGGANCIO_S && q.t_arrivo < 0.0 && t >= q.t_prossimo && q.lanciati < s.missili) {
+            const double d = std::hypot(vero->x - s.x, vero->y - s.y);
+            const double su = vero->z - s.z;
+            if (d >= s.minima_m && d <= s.portata_m && su >= s.quota_min_m && su <= s.quota_max_m) {
+                ++q.lanciati;
+                q.t_arrivo = t + std::hypot(d, su) / s.missile_ms;
+                q.t_prossimo = q.t_arrivo + SAM_INTERVALLO_S;
+                fatti_.push_back({FattoCaccia::Tipo::sam_lancio, t, s.nome, "lancia", q.bersaglio});
+                FraseCaccia f;
+                f.da_terra = true;
+                f.canale = "GCI_PATTO";
+                f.testo = s.nome + ", LANCIO, BERSAGLIO " + std::to_string(scelta->numero);
+                frasi_.push_back(std::move(f));
+            }
+        }
+    }
+}
+
 void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>& tutti, const FirmaRadar& firma, double visibilita_m, bool notte, bool bersaglio_acceso) {
+    passo_sam(t, dt, tutti, firma);
     for (auto it = caccia_.begin(); it != caccia_.end();) {
         Caccia& c = **it;
         Pratica& p = pratiche_[static_cast<std::size_t>(c.pratica)];
@@ -384,9 +488,18 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                     f.testo = lui ? "AEREO NON IDENTIFICATO, QUI " + c.nominativo + ", SUL TUO FIANCO, CALL SIGN, CALL SIGN" : c.nominativo + ", NESSUN PROBLEMA";
                     frasi_.push_back(std::move(f));
                     if (!lui) {
-                        for (auto& a : caccia_)
-                            if (a->pratica == c.pratica) a->fase = Fase::rientro;
-                        p.aperta = false;
+                        // Un aereo noto. Se ha un guasto gli si sta accanto fino all'atterraggio (il MiG-23 del 1989, §4.6): se no, fine
+                        bool nei_guai = false;
+                        if (vero->id >= 1000)
+                            for (const VoloCalendario& w : calendario_->voli())
+                                if (w.coda == vero->id - 1000 && w.imprevisto != Imprevisto::niente && w.imprevisto != Imprevisto::guasto_a_terra && w.imprevisto != Imprevisto::uccello) nei_guai = true;
+                        if (nei_guai) {
+                            fatti_.push_back({FattoCaccia::Tipo::scorta, t, c.nominativo, "ha un guasto: lo accompagna", p.id_vero});
+                        } else {
+                            for (auto& a : caccia_)
+                                if (a->pratica == c.pratica) a->fase = Fase::rientro;
+                            p.aperta = false;
+                        }
                     }
                 }
             }
@@ -445,10 +558,20 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
     }
 }
 
+bool ReazioneAerea::del_patto(const std::string& chi) const {
+    for (const SitoAllarme& s : siti_)
+        if (s.patto && s.nominativo == chi) return true;
+    for (const auto& c : caccia_)
+        if (c->patto && c->nominativo == chi) return true;
+    return false;
+}
+
 std::vector<const Radar*> ReazioneAerea::radar_accesi() const {
     std::vector<const Radar*> f;
     for (const auto& c : caccia_)
         if (c->radar && c->radar->acceso() && c->fase == Fase::vettore) f.push_back(c->radar.get());
+    for (const RadarSam& q : radar_sam_)
+        if (q.radar->acceso()) f.push_back(q.radar.get());
     return f;
 }
 

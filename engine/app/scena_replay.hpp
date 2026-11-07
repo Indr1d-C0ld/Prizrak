@@ -18,6 +18,8 @@
 #include "scena.hpp"
 #include "scena_missione.hpp"
 
+#include "eventi_volo.hpp"
+
 namespace prizrak {
 
 class ScenaReplay : public Scena {
@@ -28,6 +30,7 @@ public:
         double t = 0.0;
         std::string testo;
         TipoEvento tipo = TipoEvento::rotta;
+        ClasseEvento classe;   // quanto è grave, e che figurina ha: la stessa regola del debriefing
     };
     static constexpr double VELOCITA[] = {0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0};
 
@@ -93,6 +96,9 @@ private:
     void disegna_tempo(Tela& t);
     void disegna_testata(Tela& t);
     void disegna_attesa(Tela& t);
+    void disegna_figurina_evento(Tela& t);   // l'ultimo evento grave, in un angolo della carta
+    int figurina_evento_ = -1;               // quale c'è nel foglio qui sotto
+    std::vector<std::uint8_t> figurina_;
     void aggiorna_bolle();
     void a_schermo(double x, double y, int& px, int& py) const;
 

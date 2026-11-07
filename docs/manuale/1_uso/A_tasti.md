@@ -84,6 +84,8 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
 | `Invio` (`Return`) | `conferma` | decollo dal briefing; nuova missione dal debriefing |
+| Frecce a sinistra e a destra | `dir_x` | nel debriefing: la pagina |
+| Frecce su e giù | `dir_y` | nel debriefing: l'evento |
 | `E` | `fine_missione` | chiude il volo e va al debriefing |
 | `S` | `pagina_stato` | l'MFD destro sullo stato del mezzo: danni, motori, estintori (capitolo 3) |
 | `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |

@@ -53,6 +53,7 @@
 #include "radio.hpp"
 #include "voli_vivi.hpp"
 #include "caccia.hpp"
+#include "prove.hpp"
 #include "traffico_aereo.hpp"
 
 namespace prizrak {
@@ -538,6 +539,8 @@ public:
     // Una foto: terreno, modelli e fumo da `da` verso `verso` con il campo in gradi, nel rettangolo r, coi colori della
     // scena (il briefing la stampa a retino)
     void fotografia(Tela& t, const Rettangolo& r, const std::array<double, 3>& da, const std::array<double, 3>& verso, double campo);
+    // La figurina di un evento (0.54): il Prizrak dov'era, visto da un lato; il mondo com'è ora. Per il debriefing
+    void fotografia_aereo(Tela& t, const Rettangolo& r, double x, double y, double z, double prua, double becc, double rollio);
     StrumentiVolo strumenti() const;            // dal modello di volo e dai sistemi, per Cockpit::disegna
 
 private:
@@ -848,6 +851,16 @@ private:
     void disegna_striscia_radio(Tela& t, int x, int y, int w) const;
     void pagina_radio_vhf(int y);
     void caduti_passo();
+    std::vector<Istanza> foto_io_;
+    static constexpr int CODICE_PAROL = 3000, IFF_GIUSTO = 017;   // il codice del giorno: quello con cui si parte. STIMA
+    std::string nome_proprio_ = "PROPRIO";
+    bool guerra_aperta_ = false;
+    bool iff_acceso() const;
+    std::map<std::string, std::unique_ptr<Modello>> modelli_sam_;
+    RegistroProve prove_;
+    std::size_t prove_letti_ = 0;
+    double caccia_s_ = 0.0;   // quanto hanno volato per colpa tua, in secondi di aereo
+    void prove_passo(double t);
     std::unique_ptr<ReazioneAerea> reazione_;
     bool reazione_provata_ = false;
     void reazione_passo(double t, double dt);
@@ -940,7 +953,13 @@ public:
         calendario_toccato_ = true;
         return true;
     }
+    void guerra_aperta(bool si) { guerra_aperta_ = si; }   // la missione lo dice: i SAM non aspettano
+    void iff_prova(int modo, int codice) { posizioni_["iff_modo"] = modo, iff_codice_ = codice; }
     const VoliVivi* voli_vivi() const { return voli_vivi_.get(); }
+    // Le prove (nodo 54): quel che hanno in mano, a questo punto del volo. Compresi il rottame e i frammenti, se ci sono
+    RegistroProve prove() const;
+    EsitoProve esito_prove() const;
+    RegistroProve& prove_prova() { return prove_; }
     const ReazioneAerea* reazione() const { return reazione_.get(); }
     ReazioneAerea* reazione_prova() { return reazione_.get(); }
     const EtereRadio* etere() const { return etere_.get(); }
