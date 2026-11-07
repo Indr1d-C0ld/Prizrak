@@ -23,6 +23,7 @@ struct RegoleVolo {
     // il mondo
     double traffico = 1.0;
     double traffico_aereo = 1.0;
+    double imprevisti = 1.0;   // moltiplica i tassi di guasti e sinistri del traffico: i veri sono rari
     bool fuoco_fronte = true, strade_interrotte = true;
 
     bool operator==(const RegoleVolo&) const = default;

@@ -207,6 +207,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
             battute_nascoste_ = 0;
             for (const auto& r : d->radar()) battute_nascoste_ += r->nascoste(1);
         }
+        if (collisione_.empty()) collisione_ = v.collisione_con();
         echi_notati_ = 0, echi_falsi_ = 0;
         for (int i = 0; i < v.quanti_centri(); ++i) echi_notati_ += v.controllore_del_centro(i).notate(), echi_falsi_ += v.controllore_del_centro(i).notate_false();
         if (esposizione_.empty()) {
@@ -352,6 +353,7 @@ std::vector<std::string> Missione::osservazioni() const {
     }
     if (scia_s_ > 60.0) o.push_back("Scia per " + std::to_string(static_cast<int>(scia_s_)) + " s: ti hanno visto da lontano.");
     if (quadro_sconosciuto_s_ > 0.0) o.push_back("Traccia ignota per " + nome_quadro_ + ": " + std::to_string(static_cast<int>(quadro_sconosciuto_s_)) + " s.");
+    if (!collisione_.empty()) o.push_back("Collisione con " + collisione_ + ": nessuno potrà negare.");
     if (echi_notati_ > 0) o.push_back("Echi notati dai centri: " + std::to_string(echi_notati_) + ", falsi " + std::to_string(echi_falsi_) + ".");
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");

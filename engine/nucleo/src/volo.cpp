@@ -313,7 +313,7 @@ Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
     o.dw = s.qr * s.u - s.p * s.v + f.fz / m + gz;
     const double gam = ixx_ * izz_ - ixz_ * ixz_;
     const double p = s.p, q = s.qr, r = s.r;
-    o.dp = (izz_ * f.l + ixz_ * f.n + ixz_ * (ixx_ - iyy_ + izz_) * p * q - (izz_ * (izz_ - iyy_) + ixz_ * ixz_) * q * r) / gam;
+    o.dp = (izz_ * f.l + ixz_ * f.n + ixz_ * (ixx_ - iyy_ + izz_) * p * q - (izz_ * (izz_ - iyy_) + ixz_ * ixz_) * q * r) / gam + scia_dp_;
     o.dqr = (f.m + (izz_ - ixx_) * p * r - ixz_ * (p * p - r * r)) / iyy_;
     o.dr = (ixz_ * f.l + ixx_ * f.n + (ixx_ * (ixx_ - iyy_) + ixz_ * ixz_) * p * q - ixz_ * (ixx_ - iyy_ + izz_) * q * r) / gam;
     const auto& qq = s.q;
@@ -541,6 +541,14 @@ void Aereo::calcola_uscite() {
     beta_ = f.beta / GRADI;
     mach_ = f.mach;
     nz_ = -f.fz / (massa_ * G0);
+}
+
+void Aereo::scia(double u, double v, double w, double differenza_ali) {
+    scia_u_ = u, scia_v_ = v, scia_w_ = w;
+    // Le due semiali in aria diversa: ½ρV·(S/2)·CLα·Δw·(b/4)/Ixx. STIMA a strisce, CLα 3,5 per radiante; l'ala più in su ha più portanza e si alza
+    constexpr double CL_ALFA = 3.5;
+    const double vel = std::sqrt(s_.u * s_.u + s_.v * s_.v + s_.w * s_.w);
+    scia_dp_ = differenza_ali == 0.0 || ixx_ <= 0.0 ? 0.0 : -0.5 * isa(s_.z).rho * vel * (d_.superficie / 2.0) * CL_ALFA * differenza_ali * (d_.apertura / 4.0) / ixx_;
 }
 
 void Aereo::passo(const ComandiVolo& c, double dt) {

@@ -46,6 +46,8 @@ All'inizio del teatro, da seme, data e stato: **il piano di ogni velivolo**, tra
 
 Il passaggio fra i livelli non deve mai contraddire quel che si è visto: è una prova automatica.
 
+**Stato al nodo 51:** i voli sono ancora tutti sul piano, ma il piano ha già rullaggio, attesa, pile, riattaccate, imprevisti e deviazioni. Attivo e pieno non sono ancora serviti: verranno con il volo vicino al giocatore che deve reagire, dal nodo 53.
+
 ### 3.3 Le menti
 
 Ogni equipaggio, controllore, operatore radar, ufficiale di turno è un **agente**: ruolo, compito, sapere, stato (stanchezza, carico di lavoro), regole della sua dottrina, e un generatore di numeri suo, per restare deterministico. Reti: settori ATC, CRC, SOC, 4ATAF; dall'altra parte GCI, posti comando, Wünsdorf. Comunicano con **messaggi su canali** (radio, linea a terra), con ritardo e possibilità di errore.

@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -20,6 +21,7 @@ struct TipoAereo {
     double tas_ms = 0, livello_min_m = 0, livello_max_m = 0, salita_ms = 0, discesa_ms = 0, vat_ms = 0, scalo_s = 0, sigma_m2 = 10.0;
     bool modo_c = true;   // il transponder dà la quota; i piccoli spesso no
     bool risponde_est = false;   // anche agli interrogatori sovietici: i tipi dell'est
+    double massa_kg = 50000.0, apertura_m = 30.0;   // per la scia e per l'urto
 };
 
 struct AeroportoRete {
@@ -28,6 +30,8 @@ struct AeroportoRete {
     bool lontano = false;   // fuori dal teatro
     bool fissato = false;   // non un aeroporto: l'ingresso di chi viene da lontano, già in quota
     bool noto_est = false;  // chi ci va vola sopra la RDT, e il piano passa di là
+    bool grande = false;    // rullaggi lunghi, pile d'attesa
+    std::vector<int> alternati;
 };
 
 struct RadarCivile {
@@ -45,6 +49,9 @@ struct PosaVolo {
     bool a_terra = false, faro = false;   // il faro d'atterraggio: sotto i 10 000 piedi
 };
 
+enum class Imprevisto : std::uint8_t { niente, guasto_a_terra, riattaccata, rientro, motore, medico, uccello, radio_persa, nebbia };
+const char* nome_imprevisto(Imprevisto i);
+
 struct VoloCalendario {
     std::string nominativo;     // «CLIPPER 630»
     int coda = 0, tipo = 0, da = 0, a = 0;
@@ -54,6 +61,14 @@ struct VoloCalendario {
     double t_partenza = 0, t_arrivo = 0;   // secondi dall'inizio del giorno chiesto: negativi ieri, oltre 86400 domani
     double ritardo_s = 0;
     bool decolla = true, atterra = true;   // no se viene o va oltre il bordo, già in quota
+    int terra_testa = 0, terra_coda = 0;   // quanti tratti a terra all'inizio (rullaggio, attesa, corsa) e alla fine (corsa, rullaggio)
+    double t_stacco = 0, t_contatto = 0;   // quando lascia la pista, e quando la tocca
+    double attesa_s = 0;                   // in pila, sopra la destinazione
+    double fermo_fino = 0;                 // resta al parcheggio fino al volo dopo
+    Imprevisto imprevisto = Imprevisto::niente;
+    double t_imprevisto = 0;
+    bool colpito = false;                  // c'è stato un urto: da lì non esiste più
+    int codice_a(double t) const;          // chi ha un'emergenza mette 7700; radio persa 7600 se è una vera avaria
     bool oggi = true;   // del giorno chiesto, e non la coda di ieri o l'inizio di domani
     struct Punto {
         double t, x, y, z;
@@ -64,6 +79,10 @@ struct VoloCalendario {
     PosaVolo posa_liscia(double t) const;   // per il disegno: gli angoli delle aerovie diventano virate
     // Un controllore lo sposta: vira di quei gradi per quel tempo, poi torna sul piano e arriva più tardi. Falso se è troppo tardi per farlo
     bool devia(double t, double gradi, double durata_s);
+    double attendi(double z_pila, double durata_s, double velocita);   // pila d'attesa, sulla discesa: quanto ci ha messo davvero
+    bool riattacca(double t_g, double vf);   // sotto i minimi o la pista occupata: risale, fa il giro e riprova
+    bool cambia_livello(double da_z, double a_z);   // falso se la salita diventerebbe da caccia: tratta troppo corta
+    double livello() const;                  // la quota di crociera
     bool passa_entro(double x, double y, double raggio, double t0, double t1) const;   // sul tratto volato fra quei due istanti
 };
 
@@ -72,7 +91,13 @@ public:
     static CalendarioAereo carica(const std::string& file, const Terreno& terreno);   // lancia std::runtime_error
     // Il giorno: dell'anno, come per il Sole: 1 è il 1° gennaio 1986, un mercoledì. Scala: la regola del traffico.
     // Ci sono anche la coda di ieri e l'inizio di domani: gli aerei restano gli stessi a cavallo della mezzanotte
-    void genera(int giorno_anno, std::uint64_t seme, double scala = 1.0);
+    // Imprevisti: moltiplica i tassi del dossier. Sotto i minimi: se in quell'aeroporto, in quell'istante, non si atterra
+    using SottoMinimi = std::function<bool(int, double)>;
+    void genera(int giorno_anno, std::uint64_t seme, double scala = 1.0, double imprevisti = 1.0, const SottoMinimi& sotto_minimi = {});
+    double imprevisti() const { return imprevisti_x_; }
+    void rifai() { genera(giorno_, seme_, scala_, imprevisti_x_, sotto_minimi_); }
+    void chiudi_su(VoloCalendario& v, double t, int aeroporto) const;   // da lì va dritto a quell'aeroporto, e atterra
+    void colpito(const std::string& nominativo, double t);
 
     const std::vector<VoloCalendario>& voli() const { return voli_; }
     const std::vector<TipoAereo>& tipi() const { return tipi_; }
@@ -105,13 +130,28 @@ private:
         std::string compagnia;
         int dove;
         double pronto;   // da quando può ripartire, in secondi dall'inizio del suo giorno: lo scalo accorciato al massimo
+        int ultimo;      // l'ultimo volo in voli_, di questo giorno o di ieri
     };
     void genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta);
+    void separa_livelli();        // chi in crociera si incrocia a meno di 5 NM e 1000 ft: il secondo cambia livello
+    void piazzola(int coda, const AeroportoRete& a, double& x, double& y) const;
+    void aggiungi_rullaggio_finale(VoloCalendario& v, const AeroportoRete& a, double t_centro) const;
     void prepara_volo(VoloCalendario& v, const Servizio& s, bool al_contrario, std::uint64_t h) const;
     std::vector<RadarCivile> radar_civili_;
     std::vector<CentroRete> centri_;
     std::vector<std::array<double, 2>> poligono_est_;
     double transponder_guasto_ = 0.005;
+    struct Tassi {
+        double non_operato = 0.01, guasto_a_terra = 0.025, riattaccata = 0.004, rientro = 0.0003, motore_ora = 0.00002, medico = 0.0001, uccello = 0.0005, radio_persa = 0.0005;
+        std::array<double, 3> attesa_grandi{0.70, 0.25, 0.05};
+    } tassi_;
+    double imprevisti_x_ = 1.0;
+    double v_attesa_pista_ = 0.0;   // quanto aspetta al punto d'attesa: per prepara_volo
+    SottoMinimi sotto_minimi_;
+    int separati_ = 0;
+public:
+    int separati() const { return separati_; }
+private:
     std::vector<TipoAereo> tipi_;
     std::vector<AeroportoRete> aeroporti_;
     std::vector<Servizio> servizi_;

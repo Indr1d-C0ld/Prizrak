@@ -187,12 +187,30 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Fasi, imprevisti, separazioni, urto e scia (nodo 51, 0.51.0)
+
+Il piano di volo diventa vero da piazzola a piazzola, e a volte va storto (dossier 23 §1.2, §4.1, §6.11–6.12, §8.4). Sempre tutto nel calendario: un volo resta senza stato.
+
+- **Fasi** (`prepara_volo`): piazzola, rullaggio a 10 m/s fino al punto d'attesa, attesa, testata, corsa di 1500 m, salita. Ai grandi 5–10 minuti, ai piccoli 2–4. All'arrivo finale a 3°, contatto, corsa, rullaggio. `t_stacco`, `t_contatto`, `terra_testa`, `terra_coda`. Le piazzole sono una fila per coda (`piazzola`, STIMA: i dati non hanno i piazzali), e l'aereo resta lì fino al volo dopo (`fermo_fino`, spento, solo da vedere).
+- **Pista** (`prenota`): a Francoforte un decollo ogni 75 s e un arrivo ogni 90 s, altrove 150 s (STIMA). Chi non ha il posto aspetta al punto d'attesa o in pila.
+- **Pila** (`VoloCalendario::attendi`): circuito da 4 minuti a quota fissa, sulla discesa. A Francoforte 0 minuti al 70%, 5–10 al 25%, 15–30 al 5% (§1.2, STIMA), più la fila.
+- **Imprevisti** (`[imprevisti]` in `rete.toml`, tassi del §4.1, ordini di grandezza moderni): non operato, guasto a terra (+30–120 min), rientro, motore spento (l'aereo resta fermo), medico (all'alternato), uccello (ispezione all'arrivo), radio persa (niente cambia), riattaccata (`riattacca`, +10–15 min). `chiudi_su` porta un volo da dov'è a un aeroporto. Chi ha un'emergenza mette 7700. Regola `imprevisti`: ×1 di serie, fino a ×100, perché i veri sono rari: 8 su 585 voli il giorno di prova.
+- **Nebbia** (`SottoMinimi`, dal meteo del giorno, RVR 550 m): chi arriva gira 10–30 minuti e va all'alternato. Di lì la coda riparte: la catena si rifà da sola. Non torna vuota a fine giornata.
+- **Separazioni:** `separa_livelli` nel calendario: in crociera, 5 NM e 1000 ft (2000 sopra FL290): il secondo sale di due livelli, se la salita resta sotto gli 8°. Il corridoio resta al controllore. In volo `Controllore::passo` guarda salite e discese: 18 km, 300 m, chiude in 2 minuti: il secondo vira.
+- **Il ritardo arriva al volo dopo:** `CalendarioAereo::devia` sposta il volo successivo della coda se lo scalo non basta.
+- **Urto** (`VoloProva::cielo_incontri`): geometria, nessun dado: semiapertura sua più la nostra, 10 m in quota. Volo e missione finiscono. Rispetta la regola degli schianti. Sotto 300 m è un quasi incontro: chi vola ti vede col 70% di giorno, col 10% di notte a luci spente (STIMA), e lo dice al controllore.
+- **Scia:** due vortici per ogni volo entro 60 km, con Γ = W/(ρV·π/4·b), per 170 s, a 2 m/s in discesa fino a 275 m sotto. Il Prizrak sente l'aria (`Aereo::scia`) e la differenza fra le due semiali, che dà il rollio. Formula a strisce, STIMA. In prova 4,8° in 3 s a 80 m sotto un aereo di linea, col fly-by-wire che corregge.
+- **Radio persa, emergenza:** ci sono nel piano e nel transponder, ma nessuno li dice: nodo 52.
+- **Impronta del pilota:** da `57150A3D8045AE5F` a `F5ACF45433836DBB`, stessi 25.479 passi. Senza traffico `21310ECDE2A25405`.
+- **Non ancora:** trasferimenti a vuoto. Virate e riattaccate a segmenti, non fisica piena. Qualche separazione persa resta: 2 campioni su 33 000 in un giorno di prova. Il volo civile colpito non cade: sparisce con l'esplosione. Niente meteo per aeroporto: il teatro ha un tempo solo. Niente radar meteo nella Beryoza (§6.13).
+- **Prove:** `test/prove_fasi_volo.cpp`.
+
 ### Chi guarda il quadro (nodo 50, 0.50.0)
 
 Il primo agente del progetto, e quel che gli serve per sbagliare (`docs/06_progetto_mondo_vivo.md` §3.3, dossier 23 §1.8, §6.3, §6.7, dossier 13 §5). I nodi da qui scalano di uno: le fasi attive sono il 51.
 
 - **`Controllore`** (`app/controllore.*`), una volta al secondo per centro. Il civile: meno di 35 s di traccia non la guarda; poi 0,5–0,1 al minuto secondo le tracce attorno (entro 100 km, 3–12), 1,2 se è un jet e ha rotte a 30 km. Se ci fa caso: chi ha entro 25 km e gli viene incontro lo avvisa col 35% e lo sposta di 30° per 3 minuti; chiama i militari col 30% se sono in sala (feriali, 06:45–tramonto; dato del 1972), col 10% se no, e la chiamata arriva dopo 2–10 minuti. Il militare guarda quando il confronto è finito, e passa al settore. Tutto STIMA del §6.7. Non sa chi c'è dietro.
-- **Deviazioni** (`VoloCalendario::devia`): il volo vira, torna sul piano e arriva più tardi; il disegno e i radar lo vedono dov'è. Il volo dopo non lo sa ancora (nodo 51). Il calendario si rifà al volo seguente.
+- **Deviazioni** (`VoloCalendario::devia`): il volo vira, torna sul piano e arriva più tardi; il disegno e i radar lo vedono dov'è. Dal nodo 51 il ritardo arriva al volo dopo. Il calendario si rifà al volo seguente.
 - **Chi riceve la chiamata:** a ovest `DifesaAerea::allerta_da_fuori`, cioè allerta senza sapere dove. A est, per ora, un fatto.
 - **Echi falsi** (`Radar::passo_falsi`, `falsi_per_ora`, di serie 4 l'ora per radar, STIMA): nascono da soli, durano 30–180 s, si muovono a 15–50 m/s, escono al 70% per giro, fanno traccia. Id negativo. Solo col traffico.
 - **La catena d'ingaggio con un eco falso:** sceglie la traccia più vicina, valuta **quella** (`Batteria::valutata`; un'altra si rivaluta da capo), punta l'illuminatore di là. Dietro non c'è niente, quindi non aggancia e non lancia, e nel frattempo l'HPI è occupato. L'aggancio vale solo se guarda proprio il Prizrak. Guida e balistica non cambiano.

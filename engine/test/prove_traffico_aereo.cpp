@@ -51,11 +51,14 @@ TEST_CASE("traffico aereo: ogni aereo è coerente: arriva dove riparte, con lo s
         CHECK(v.t_arrivo > v.t_partenza);
         CHECK(v.t_arrivo - v.t_partenza < 4.0 * 3600.0);
         REQUIRE(v.punti.size() >= 2);
-        for (std::size_t i = 1; i < v.punti.size(); ++i) CHECK(v.punti[i].t >= v.punti[i - 1].t);
+        for (std::size_t i = 1; i < v.punti.size(); ++i) {
+            if (v.punti[i].t < v.punti[i - 1].t) MESSAGE(v.nominativo, " punto ", i, "/", v.punti.size(), " ", v.punti[i - 1].t, " -> ", v.punti[i].t, " testa ", v.terra_testa, " coda ", v.terra_coda, " attesa ", v.attesa_s, " imprevisto ", static_cast<int>(v.imprevisto));
+            CHECK(v.punti[i].t >= v.punti[i - 1].t);
+        }
         const auto& a = c.aeroporti()[static_cast<std::size_t>(v.a)];
         if (!a.fissato) {
             // arriva sulla pista, davvero: l'ultimo punto è l'aeroporto
-            CHECK(std::hypot(v.punti.back().x - a.x, v.punti.back().y - a.y) < 1.0);
+            CHECK(std::hypot(v.punti.back().x - a.x, v.punti.back().y - a.y) < 2500.0);
             CHECK(v.punti.back().z == doctest::Approx(a.z));
         }
         per_coda[v.coda].push_back(&v);
@@ -152,11 +155,11 @@ TEST_CASE("traffico aereo: il corridoio sta sotto i 10 000 piedi, gli altri in q
     const auto& da = c.aeroporti()[static_cast<std::size_t>(lh->da)];
     CHECK(lh->posa(lh->t_partenza).z == doctest::Approx(da.z));
     CHECK(lh->posa(lh->t_partenza + 1.0).a_terra);
-    CHECK(lh->posa(lh->t_partenza + 1200.0).z > 1000.0);
+    CHECK(lh->posa(lh->t_stacco + 900.0).z > 1000.0);
     CHECK(lh->posa(lh->t_arrivo - 1.0).faro);
     // tre gradi nel finale: a 9 km dal contatto si è a 470 m
     const double vf = c.tipi()[static_cast<std::size_t>(lh->tipo)].vat_ms * 1.1;
-    const double t9 = lh->t_arrivo - 1500.0 / (0.5 * vf) - 9000.0 / vf;
+    const double t9 = lh->t_contatto - 9000.0 / vf;
     const PosaVolo finale = lh->posa(t9);
     const auto& a = c.aeroporti()[static_cast<std::size_t>(lh->a)];
     CHECK(finale.z - a.z == doctest::Approx(9000.0 * std::tan(3.0 * 3.14159265 / 180.0)).epsilon(0.15));

@@ -148,6 +148,8 @@ public:
     void turbolenza(double w20, std::uint64_t seme) { turb_.imposta(w20, seme); }
     const Turbolenza& turbolenza() const { return turb_; }
     void altezza_suolo(double h) { h_suolo_ = h; }   // per le scale della turbolenza
+    // La scia di un altro (nodo 51): l'aria che si muove, in assi corpo, e la differenza di verticale fra le due semiali: quella dà il rollio. Zeri: niente
+    void scia(double u, double v, double w, double differenza_ali);
     // Seguendo il suolo la traiettoria viene da fuori, dal calcolo sul profilo davanti (volo_rotta.cpp): prende il posto della quota nei modi che la tengono
     void sau_traiettoria(double gamma, double nz_min, double nz_max) { sau_gamma_ = gamma, sau_nz_min_ = nz_min, sau_nz_max_ = nz_max, sau_gamma_attivo_ = true; }
     void sau_traiettoria_via() { sau_gamma_attivo_ = false; }
@@ -205,7 +207,7 @@ private:
     void leggi_di_controllo(const ComandiVolo& c, double dt);
     StatoVolo in_aria(const StatoVolo& s) const {   // la velocità rispetto all'aria, con la raffica
         StatoVolo o = s;
-        o.u -= turb_.u, o.v -= turb_.v, o.w -= turb_.w;
+        o.u -= turb_.u + scia_u_, o.v -= turb_.v + scia_v_, o.w -= turb_.w + scia_w_;
         return o;
     }
     void aggiorna_motore(const ComandiVolo& c, double dt);
@@ -216,6 +218,7 @@ private:
     StatoVolo s_;
     double massa_ = 21650.0, carburante_ = 4650.0;
     double ixx_ = 0, iyy_ = 0, izz_ = 0, ixz_ = 0;
+    double scia_u_ = 0.0, scia_v_ = 0.0, scia_w_ = 0.0, scia_dp_ = 0.0;
     // superfici (gradi) e comandi interni
     double de_ = 0.0, da_ = 0.0, dr_ = 0.0;
     double int_nz_ = 0.0;

@@ -261,7 +261,19 @@ Le batterie reagiscono solo a chi non risponde all'IFF e non è stato annunciato
 
 Nel debriefing vedi quando un centro ha avuto la tua eco, chi ci ha fatto caso e quanti echi notati erano falsi. In volo non senti niente di tutto questo.
 
-**Che cosa non fanno ancora.** Gli aerei non ti vedono, non ti sentono e non parlano; le frasi dei controllori non si sentono. Il settore e i caccia non ricevono il passaggio. Non ci si può sbattere contro, né colpirli. Non rullano: compaiono in testa alla pista e spariscono a fine corsa. Non hanno guasti oltre al transponder, e il volo dopo non risente di una deviazione. Un illuminatore non si aggancia all'aereo sbagliato. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
+**Da piazzola a piazzola** (*nodo 51, versione 0.51.0*). Ogni volo parte dalla sua piazzola, rulla, aspetta il suo turno e decolla. All'arrivo gira in pila se serve, atterra su un finale a 3 gradi, rulla e si ferma; resta lì spento fino al volo dopo. A Francoforte circa un volo su tre passa dalla pila, e la pista ha il suo ritmo. Le piazzole sono una fila messa da noi: i dati non hanno i piazzali veri.
+
+**Quando qualcosa va storto.** Ogni tanto un volo non parte, parte tardi per un guasto, torna indietro, spegne un motore, va all'alternato per un malato, riattacca. Con la nebbia gli arrivi girano fino a mezz'ora, poi vanno a Colonia, Stoccarda o Norimberga, e di lì l'aereo riparte: tutto il resto della sua giornata cambia. Chi ha un'emergenza mette 7700 sul transponder. Sono i tassi del dossier, in gran parte moderni o americani e quindi solo ordini di grandezza: pochi voli al giorno. **IMPREVISTI DEI VOLI** nelle opzioni, scheda MONDO, li moltiplica.
+
+**Separati.** In crociera due voli non si avvicinano a meno di 5 miglia e 1000 piedi. In salita e in discesa ci pensa il controllore, e uno vira. Il ritardo arriva al volo dopo della stessa coda, se lo scalo non basta.
+
+**Non sei al sicuro da loro.**
+
+- **Urto.** Nessun dado: se le due sagome si toccano è finita, per te e per loro, e **non si può più negare niente**. Nel 1986 nessuno ha il TCAS.
+- **Quasi incontro.** Sotto i 300 m te lo segna il debriefing. Chi vola può vederti: di giorno quasi sempre, di notte a luci spente poco. Se ti vede lo dice al controllore, che può passarlo ai militari.
+- **Scia.** Dietro un aereo di linea, fino a poco meno di 3 minuti, restano due vortici che scendono lentamente fino a qualche centinaio di metri sotto la sua rotta. Dentro si balla e l'aereo rolla: il tuo è piccolo, e sotto un 747 è peggio. Sopra la sua rotta non succede niente: è il posto migliore se vuoi stargli vicino.
+
+**Che cosa non fanno ancora.** Gli aerei non ti vedono se non da vicino e non parlano; le frasi dei controllori, le emergenze e le radio perse non si sentono. Il settore e i caccia non ricevono il passaggio. Un volo colpito sparisce con l'esplosione, senza cadere. Un illuminatore non si aggancia all'aereo sbagliato. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 

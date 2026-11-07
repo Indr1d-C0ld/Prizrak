@@ -25,7 +25,7 @@ std::string RegoleVolo::in_testo() const {
     std::ostringstream o;
     o << "r_spinta=" << spinta << "\nr_resistenza=" << resistenza << "\nr_consumo=" << consumo << "\nr_nz_max=" << nz_max << "\nr_alfa_max=" << alfa_max << "\nr_danni=" << danni << "\nr_schianto=" << schianto
       << "\nr_guasti_avionica=" << guasti_avionica << "\nr_vento=" << vento << "\nr_ghiaccio=" << ghiaccio << "\nr_appannamento=" << appannamento << "\nr_scie=" << scie << "\nr_temporali=" << temporali
-      << "\nr_turbolenza=" << turbolenza << "\nr_firma=" << firma << "\nr_allerta=" << allerta << "\nr_altri_siti=" << altri_siti << "\nr_traffico=" << traffico << "\nr_traffico_aereo=" << traffico_aereo << "\nr_fuoco_fronte=" << fuoco_fronte
+      << "\nr_turbolenza=" << turbolenza << "\nr_firma=" << firma << "\nr_allerta=" << allerta << "\nr_altri_siti=" << altri_siti << "\nr_traffico=" << traffico << "\nr_traffico_aereo=" << traffico_aereo << "\nr_imprevisti=" << imprevisti << "\nr_fuoco_fronte=" << fuoco_fronte
       << "\nr_strade_interrotte=" << strade_interrotte << '\n';
     return o.str();
 }
@@ -49,7 +49,7 @@ bool RegoleVolo::leggi_riga(const std::string& k, const std::string& t) {
     return num("r_spinta", 0.1, 3.0, spinta) || num("r_resistenza", 0.1, 3.0, resistenza) || num("r_consumo", 0.0, 5.0, consumo) || num("r_nz_max", 2.0, 15.0, nz_max) || num("r_alfa_max", 5.0, 60.0, alfa_max) ||
            si("r_schianto", schianto) || si("r_guasti_avionica", guasti_avionica) || si("r_vento", vento) || si("r_ghiaccio", ghiaccio) || si("r_appannamento", appannamento) || si("r_scie", scie) ||
            si("r_temporali", temporali) || num("r_turbolenza", 0.0, 5.0, turbolenza) || num("r_firma", 0.01, 100.0, firma) || num("r_allerta", 0.1, 20.0, allerta) || si("r_altri_siti", altri_siti) ||
-           num("r_traffico", 0.0, 5.0, traffico) || num("r_traffico_aereo", 0.0, 3.0, traffico_aereo) || si("r_fuoco_fronte", fuoco_fronte) || si("r_strade_interrotte", strade_interrotte);
+           num("r_traffico", 0.0, 5.0, traffico) || num("r_traffico_aereo", 0.0, 3.0, traffico_aereo) || num("r_imprevisti", 0.0, 100.0, imprevisti) || si("r_fuoco_fronte", fuoco_fronte) || si("r_strade_interrotte", strade_interrotte);
 }
 
 RegoleVolo RegoleVolo::da_testo(const std::string& testo) {
@@ -86,6 +86,7 @@ std::string RegoleVolo::differenze() const {
     if (altri_siti) voce("TUTTE LE BATTERIE ACCESE");
     if (traffico != s.traffico) voce("TRAFFICO X" + corto(traffico));
     if (traffico_aereo != s.traffico_aereo) voce("VOLI CIVILI X" + corto(traffico_aereo));
+    if (imprevisti != s.imprevisti) voce("IMPREVISTI X" + corto(imprevisti));
     if (!fuoco_fronte) voce("FUOCO FERMO");
     if (!strade_interrotte) voce("STRADE SEMPRE APERTE");
     return r;

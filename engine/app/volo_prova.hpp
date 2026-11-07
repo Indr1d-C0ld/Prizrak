@@ -819,6 +819,9 @@ private:
     bool prepara_calendario();
     bool cielo_passo();          // prepara chi c'è nel cielo; falso se non c'è traffico
     void quadri_passo(double t, double dt);
+    void cielo_incontri(double dt);   // urto, quasi incontro e scia: geometria vera, nessun dado (dossier 23 §6.11–6.12, §8.4)
+    std::unordered_set<int> incontri_visti_, scie_sentite_;
+    std::string collisione_con_;
     Popolamento::Danni danni_mondo_;           // in questo volo; le parti investite si sommano colpo dopo colpo
     std::map<std::uint64_t, double> parti_mondo_;
     std::vector<const Ostacolo*> abbattuti_;   // quel che non si urta più
@@ -895,6 +898,7 @@ public:
     const QuadroRadar& quadro_del_centro(int i) const { return centri_[static_cast<std::size_t>(i)]->quadro; }
     const Controllore& controllore_del_centro(int i) const { return centri_[static_cast<std::size_t>(i)]->controllore; }
     const std::vector<FattoCielo>& fatti_cielo() const { return fatti_cielo_; }
+    const std::string& collisione_con() const { return collisione_con_; }
     const std::vector<std::unique_ptr<Radar>>& radar_civili() const { return radar_civili_; }
     const std::vector<BersaglioRadar>& bersagli_cielo() const { return bersagli_cielo_; }
     const std::vector<Istanza>& voli_visti() const { return voli_istanze_; }

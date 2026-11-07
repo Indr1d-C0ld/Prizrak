@@ -14,7 +14,7 @@ namespace prizrak {
 
 // Un fatto da ricordare, per il debriefing e per la radio che verrà. id_vero: chi c'era davvero dietro, che il controllore non sa
 struct FattoCielo {
-    enum class Tipo : std::uint8_t { notata, avviso, deviazione, chiamata } tipo = Tipo::notata;
+    enum class Tipo : std::uint8_t { notata, avviso, deviazione, chiamata, separa, rapporto, incontro } tipo = Tipo::notata;
     double t = 0.0;
     std::string chi, testo;
     int id_vero = 0;
@@ -34,6 +34,9 @@ public:
 
     std::vector<FattoCielo>& fatti() { return fatti_; }             // da consumare
     std::vector<Deviazione>& deviazioni() { return deviazioni_; }   // da consumare
+    // Un equipaggio dice di aver visto qualcosa: lo cerca sul quadro e a volte passa la notizia ai militari. Dossier 23 §6.10
+    void rapporto(double t, const std::string& chi, int id_vero);
+    int separazioni() const { return separazioni_; }
     bool chiamata_arrivata(double t);                               // una chiamata ai militari che arriva adesso: 2–10 minuti dopo averci fatto caso
     int notate() const { return notate_; }
     int notate_false() const { return notate_false_; }
@@ -48,7 +51,8 @@ private:
     std::vector<double> chiamate_;
     std::vector<FattoCielo> fatti_;
     std::vector<Deviazione> deviazioni_;
-    int notate_ = 0, notate_false_ = 0, notato_prizrak_ = 0;
+    int notate_ = 0, notate_false_ = 0, notato_prizrak_ = 0, separazioni_ = 0;
+    std::unordered_set<std::uint64_t> coppie_;   // due voli già separati: una volta sola
 };
 
 }  // namespace prizrak
