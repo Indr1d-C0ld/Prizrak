@@ -67,6 +67,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
       luoghi_(teatro(d).luoghi),
       mondo_(teatro(d).mondo),
       aereo_(DatiAereo::carica(d + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(d + "/aerei/prizrak/comandi_volo.toml")),
+      conf_(DatiConfigurazione::carica(d + "/aerei/prizrak/configurazione.toml")),
       brandeggio_(r) {
     resa_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_, teatro(d).resa);
     // il giorno della tavola 5: Sole a 205° e 30°, foschia a 45 km
@@ -1838,6 +1839,7 @@ void VoloProva::esiti_difesa() {
                     sistemi_.scoppio(e.distanza, aereo_);
                     if (regole_.guasti_avionica) avionica_.colpi(sistemi_.colpi() - prima);
                     if (regole_.guasti_avionica) radio_colpi(sistemi_.colpi() - prima);
+                    if (regole_.guasti_avionica) configurazione_colpi(sistemi_.colpi() - prima);
                 }
                 break;
             case TipoEvento::distrutto_elemento: {
@@ -2001,6 +2003,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.volo.quota) aereo_.sau(aereo_.modo_sau() == ModoSau::quota ? ModoSau::spento : ModoSau::quota);
     avionica_.passo(aereo_, dt);
     effetti_avionica();
+    passo_configurazione(c, dt);
     if (avionica_.comandi_vivi()) {
         aereo_.passo(volo_, dt);
     } else {
@@ -2145,6 +2148,7 @@ BersaglioRadar VoloProva::bersaglio() const {
     const int k = firma_.indice_configurazione("torretta_fuori");
     if (k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) b.configurazioni |= 1u << k;
     if (const int ks = firma_.indice_configurazione("sportello_cannone"); ks >= 0 && sportello_ > 0.0) b.configurazioni |= 1u << ks;
+    b.configurazioni |= firma_configurazione();
     const int kb = firma_.indice_configurazione("baie_aperte");
     if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
     b.moltiplica_sigma = sistemi_.moltiplica_sigma() * regole_.firma;
@@ -2221,6 +2225,7 @@ std::uint64_t VoloProva::impronta() const {
     for (const auto& r : radar_civili_) h = (h ^ r->impronta()) * 1099511628211ull;
     for (const auto& c : centri_) h = (h ^ c->quadro.impronta() ^ (c->controllore.impronta() << 1)) * 1099511628211ull;
     h ^= sistemi_.impronta();
+    h ^= conf_.impronta();
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
 }
 
@@ -2516,6 +2521,7 @@ void VoloProva::reazione_passo(double t, double dt) {
             if (regole_.guasti_avionica) {
                 avionica_.colpi(sistemi_.colpi() - prima);
                 radio_colpi(sistemi_.colpi() - prima);
+                configurazione_colpi(sistemi_.colpi() - prima);
             }
             annota("COLPITI DAL CANNONE");
         }
@@ -3313,8 +3319,8 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
                          spia(sigma < 0.1 ? VERDE : sigma < 2.0 ? GIALLO : ROSSO, 2));
     b7_.disegna(t, r.x + 74, r.y + 28, baie_moto_ > 0.0 ? "BAIE IN MOTO" : baie_aperte_ ? "BAIE APERTE" : "BAIE CHIUSE",
                 baie_aperte_ || baie_moto_ > 0.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
-    b7_.disegna(t, r.x + 74, r.y + 38, torretta_fuori_ || torretta_moto_ > 0.0 ? "TORRETTA FUORI" : carrello_giu_ ? "CARRELLO GIÙ" : "CARRELLO SU",
-                torretta_fuori_ || torretta_moto_ > 0.0 || carrello_giu_ ? spia(GIALLO, 2) : blocco::NERI + 6);
+    b7_.disegna(t, r.x + 74, r.y + 38, torretta_fuori_ || torretta_moto_ > 0.0 ? "TORRETTA FUORI" : conf_.carrello_fuori() ? "CARRELLO FUORI" : conf_.aerofreno() > 5.0 ? "AEROFRENO APERTO" : "CARRELLO SU",
+                torretta_fuori_ || torretta_moto_ > 0.0 || conf_.carrello_fuori() || conf_.aerofreno() > 5.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
     const bool spie[3] = {radar_meteo_emette(), laser_, aereo_.modo_sau() != ModoSau::spento};
     static constexpr const char* NOMI[3] = {"RAD", "LAS", "AP"};
     for (int i = 0; i < 3; ++i) {
@@ -3793,7 +3799,15 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
             if (n.rfind("porta_baia", 0) == 0) io.angoli[k] = baie;
             else if (n == "torretta") io.angoli[k] = torre;
             else if (n == "sportello_cannone") io.angoli[k] = sportello_ * 90.0;
-            else if (n.rfind("elevone", 0) == 0) io.angoli[k] = aereo_.equilibratore();
+            else if (n == "elevone_sx") io.angoli[k] = aereo_.equilibratore() + conf_.flap(0);
+            else if (n == "elevone_dx") io.angoli[k] = aereo_.equilibratore() + conf_.flap(1);
+            else if (n == "aerofreno") io.angoli[k] = conf_.aerofreno();
+            else if (n == "gamba_anteriore") io.angoli[k] = conf_.gamba(0) * 90.0;
+            else if (n == "gamba_sinistra") io.angoli[k] = conf_.gamba(1) * 90.0;
+            else if (n == "gamba_destra") io.angoli[k] = conf_.gamba(2) * 90.0;
+            else if (n.rfind("portello_ant", 0) == 0) io.angoli[k] = conf_.portello(0) * 90.0;
+            else if (n == "portello_sx") io.angoli[k] = conf_.portello(1) * 90.0;
+            else if (n == "portello_dx") io.angoli[k] = conf_.portello(2) * 90.0;
         }
         ist.push_back(std::move(io));
     }

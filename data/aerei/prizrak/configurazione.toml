@@ -1,0 +1,91 @@
+# Prizrak: flap, aerofreno e carrello in volo (nodo 56; dossier 25 Parte P, docs/06_progetto_mondo_vivo.md §6.1). Letto da engine/nucleo/src/configurazione.cpp.
+# Tutto STIMA [B] e progetto, salvo dove il dossier dà un riferimento. Le forze stanno nella posizione vera: i momenti vengono da soli.
+# Posizioni in metri dal baricentro, assi corpo: x avanti, y a destra, z in basso.
+
+baricentro_x_m = 12.28     # dal muso: dossier 09 §5.3, 28,4–33,4% di c̄ (12,15–12,41 m)
+
+# Flaperoni: scelta dell'utente del 6/11/2026 (dossier 25 §P9, punto 1). ΔCL +0,12–0,15 dal dossier, il resto STIMA
+[flap]
+tacche_deg = [0.0, 15.0, 30.0]     # SU, DECOLLO, ATTERRAGGIO
+t_corsa_s = 6.0                    # da 0 a 30°
+dcl_pieno = 0.14
+dcd_pieno = 0.024                  # cresce col quadrato: 0,006 a 15°
+dcm_pieno = -0.018                 # muso giù
+dcll_asimmetria = 0.020            # Cl con un flap a 30° e l'altro a 0
+y_m = 4.0                          # dove sta il centro del flap: l'asimmetria di resistenza
+# Il limite: l'aria spinge il flap su da sola. [km/h indicati, gradi concessi]: fra un punto e l'altro lineare
+limite_kmh = [[500.0, 30.0], [650.0, 15.0], [800.0, 0.0]]
+danno_oltre = 1.25                 # bloccato su un flap che non cede, oltre il limite per tanto
+strappo_oltre = 1.5
+
+# Aerofreno dorsale: dossier 25 §P1
+[aerofreno]
+area_m2 = 2.6              # Su-27 [M]
+corda_m = 1.9
+cerniera_x_m = 10.5        # dal muso, davanti al baricentro: §A3
+cerniera_z_sopra_cg_m = 1.2
+delta_max_deg = 50.0       # sotto i 54° del Su-27; niente diedro retto
+t_apertura_s = 3.0         # MiG-29 [M]
+t_chiusura_s = 2.0         # con q ≥ 2 kPa; a terra, per gravità, 8 s
+t_chiusura_ferma_s = 8.0
+cn50 = 1.15                # dà ΔCD 0,037
+cn_esp = 0.7               # Cn(δ) = cn50·(δ/50)^0,7
+q_blowback_pa = 47300.0    # 1000 km/h indicati, Su-27 e MiG-29 [M]
+alfa_chiude_deg = 15.0     # F-15 [B]
+alfa_riapre_deg = 12.0
+fattore_alfa = [[8.0, 1.0], [20.0, 0.6]]   # pannello in scia, §A3
+fattore_mach = [[0.9, 1.0], [1.2, 0.8]]    # X-15 [A]
+coda_efficacia_max = 0.04  # cm_de × (1 − 0,04·f)
+buffet_g_rms = 0.02        # a q 30 kPa e aperto a fondo, 10 Hz
+buffet_max_g = 0.06
+strappo_q_pa = 95000.0     # bloccato aperto oltre questa q se ne va
+vano_dcd = 0.006           # strappato: il vano aperto
+
+# Carrello: dossier 25 §P2. Tre gambe indipendenti. MiG-21: rientro ≤ 600, estratto ≤ 700 km/h [A]; An-26: 510 [A]
+[carrello]
+t_portello_s = 1.5
+t_scende_s = 5.5
+t_blocco_s = 0.5
+t_sale_s = 6.0
+v_comando_rientro_kmh = 500.0
+v_estratto_kmh = 550.0
+v_rientro_incastra = 1.15    # oltre: resta incompleto finché non si rallenta sotto il limite, comando su [MiG-21 art. 49]
+mach_carichi = 1.05          # V_eff = V·√(1 + 1,05·max(0, M − 0,45)), T-38 [A]
+v_rottura_picco_kmh = 650.0  # 1,31 × comando, T-38 [A]: oltre, estraendo, s'incastra
+v_portelli_kmh = [550.0, 650.0]   # danno lineare; a 650 il primo portello se ne va
+v_gamba_kmh = 800.0          # la gamba, solo qui: ampi margini [A]
+dq_vano = 0.05               # portello perso: il vano aperto
+# Emergenza (dossier 24 §P5): una bombola, una volta. Non rientra. Fino a 3 tentativi: con g alterni si sblocca meglio
+emergenza_kmh = [280.0, 450.0]
+emergenza_t_s = 10.0
+emergenza_ritardo_principali_s = 2.0
+emergenza_p = 0.7            # che una gamba si sblocchi al primo tentativo
+emergenza_p_fuori = 0.3      # fuori dall'intervallo di velocità
+emergenza_p_tentativo = 0.2  # in più a tentativo e con g alterni
+
+[[carrello.gamba]]
+nome = "ANTERIORE"
+x_m = 7.4
+y_m = 0.0
+z_m = 2.0
+dq = 0.25         # D/q in m²
+dq_portello = 0.10
+dq_traverso = 0.6 # bloccata di traverso
+
+[[carrello.gamba]]
+nome = "SINISTRA"
+x_m = -1.6
+y_m = -2.2
+z_m = 2.0
+dq = 0.55
+dq_portello = 0.15
+dq_traverso = 1.8
+
+[[carrello.gamba]]
+nome = "DESTRA"
+x_m = -1.6
+y_m = 2.2
+z_m = 2.0
+dq = 0.55
+dq_portello = 0.15
+dq_traverso = 1.8

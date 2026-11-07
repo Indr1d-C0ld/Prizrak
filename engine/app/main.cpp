@@ -29,6 +29,8 @@
 //   prizrak --istantanea-debriefing <file>     senza finestra: tutta la missione col pilota di prova, poi il debriefing
 //   prizrak --debriefing-pagina <n> ...        con --istantanea-debriefing: quella pagina, da 0
 //   prizrak --debriefing-evento <n> ...        e quell'evento, da 0
+//   prizrak --configura <km/h> ...             con --istantanea-volo: a quella velocità, col carrello giù, i flap a fondo e l'aerofreno
+//   prizrak --inquadratura <n> ...             con --istantanea-volo --vista esterna: quante volte F5
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
 //   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
 //   prizrak --replay <file.prz>                finestra: rivede un volo
@@ -143,6 +145,8 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le istantanee
 std::string missione_scelta = "porta_aperta";
+int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
+double configura_kmh = 0.0;   // per le istantanee: a quella velocità, col carrello giù, i flap e l'aerofreno
 
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
                     const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle, int radio = 0, const std::string& regola = {}) {
@@ -152,6 +156,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
     if (ora_h >= 0.0 && da.size() == 4) volo.imposta_sole(290, ora_h, da[0], da[1]);   // il 17 ottobre, il giorno dell'eclissi
     scegli(volo, vista);
+    if (configura_kmh > 0.0) volo.alla_velocita(configura_kmh);
     if (celle.size() >= 4) {
         StatoMeteo m = volo.meteo();
         for (std::size_t k = 0; k + 3 < celle.size(); k += 4) {
@@ -177,6 +182,13 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
         ComandiBanco c;
         c.torretta = i == 0;   // fuori: dopo 4 s l'immagine
         if (radio > 0 && i == 0) c.volo.quota = true;   // dritto, col SAU: si aspetta
+        if (i >= 1 && i <= inquadratura_scelta) c.vista = "esterna";
+        if (configura_kmh > 0.0) {
+            c.volo.quota = i == 0;
+            c.carrello = i == 0;
+            c.flap_giu = i == 0 || i == 2;
+            c.aerofreno = true;
+        }
         if (da.size() == 4) {
             // dritti verso il punto scelto, torretta sul primo oggetto della difesa (il centro della batteria) o sull'HPI A
             if (i == 1 && volo.difesa() && !volo.difesa()->istanze().empty()) {
@@ -363,6 +375,8 @@ int main(int argc, char** argv) {
             else if (a == "--debriefing-pagina" && i + 1 < argc) pagina_debriefing_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-evento" && i + 1 < argc) evento_debriefing_scelto = std::stoi(argv[++i]);
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
+            else if (a == "--inquadratura" && i + 1 < argc) inquadratura_scelta = std::stoi(argv[++i]);
+            else if (a == "--configura" && i + 1 < argc) configura_kmh = std::stod(argv[++i]);
             else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];
             else if (a == "--cella" && i + 1 < argc) {
                 std::string v = argv[++i];

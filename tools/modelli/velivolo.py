@@ -185,7 +185,8 @@ def prizrak():
         "una carenatura sotto il ventre (il ventre piatto delle tavole è largo 1,6–1,8 m), porte spesse 4 cm: STIMA",
         "parti comandate, 0 = chiuso o rientrato: 4 porte delle baie (90° aperte), torretta (90° fuori), elevoni "
         "(+ = bordo d'uscita in basso), timoni (+ = bordo d'uscita a destra): STIMA",
-        "senza carrello (altezza 3,9 m invece di 4,6), baie laterali e bordi dentellati: STIMA",
+        "carrello e aerofreno rientrati e nascosti ad angolo zero (nodo 56), quindi l'ingombro è senza carrello (altezza 3,9 m invece di 4,6); "
+        "baie laterali e bordi dentellati: STIMA",
     ], MATERIALI_PRIZRAK)
 
     # fusoliera: le sezioni delle tavole, dalla punta alla coda, chiusa dietro
@@ -294,6 +295,40 @@ def prizrak():
         d = D[lato]
         with m.parte(nome, perno=d["cb"], asse=d["cb"] - d["ct"]):
             lastra(m, [d["cb"], d["ct"], d["tip_te"], d["base_te"]], d["n"], 0.06, "pelle")
+
+    # Carrello e aerofreno (nodo 56; dossier 25 §P1, §P2): parti disegnate rientrate, nascoste ad angolo zero, così fuori dal corpo non stanno nell'ingombro.
+    # Baricentro a x −1,5: anteriore 7,4 m avanti, principali 1,6 m dietro e 2,2 m di lato, ruote 2 m sotto. STIMA [B]
+    X_CG, Z_RUOTA = -1.53, -2.0
+
+    def gamba(nome, x, y, r_ruota, l_ruota):
+        perno = np.array([x, y, -0.30])
+        asse = np.array([0.0, -1.0, 0.0])        # rientra indietro; 90° = fuori
+        fuori_stelo = [(x + dx, y + dy, z) for dx in (-0.07, 0.07) for dy in (-0.07, 0.07) for z in (-0.30, Z_RUOTA + r_ruota)]
+        n = 8
+        fuori_ruota = [(x + r_ruota * math.cos(2 * math.pi * k / n), y + s * l_ruota / 2, Z_RUOTA + r_ruota + r_ruota * math.sin(2 * math.pi * k / n))
+                       for k in range(n) for s in (-1, 1)]
+        with m.parte(nome, perno=perno, asse=asse, nascosta=True):
+            m.solido(ruota(fuori_stelo, perno, asse, -90.0), "torretta")
+            m.solido(ruota(fuori_ruota, perno, asse, -90.0), "vano")
+
+    gamba("gamba_anteriore", X_CG + 7.4, 0.0, 0.33, 0.18)
+    gamba("gamba_sinistra", X_CG - 1.6, -2.2, 0.42, 0.26)
+    gamba("gamba_destra", X_CG - 1.6, 2.2, 0.42, 0.26)
+
+    # i portelli: chiusi non si vedono, aperti pendono dal bordo esterno
+    xa_a, xb_a = X_CG + 7.4 - 1.8, X_CG + 7.4 + 0.1
+    for nome, y0, y1, yc, asse in (("portello_ant_sx", -0.30, -0.02, -0.30, (-1, 0, 0)), ("portello_ant_dx", 0.02, 0.30, 0.30, (1, 0, 0))):
+        with m.parte(nome, perno=(xa_a, yc, -0.55), asse=asse, nascosta=True):
+            m.scatola(xa_a, xb_a, y0, y1, -0.57, -0.55, "porta")
+    xa_p, xb_p = X_CG - 1.6 - 1.8, X_CG - 1.6 + 0.1
+    for nome, y0, y1, yc, asse in (("portello_sx", -2.60, -1.90, -2.60, (-1, 0, 0)), ("portello_dx", 1.90, 2.60, 2.60, (1, 0, 0))):
+        with m.parte(nome, perno=(xa_p, yc, -0.55), asse=asse, nascosta=True):
+            m.scatola(xa_p, xb_p, y0, y1, -0.57, -0.55, "porta")
+
+    # l'aerofreno: sul dorso, cerniera a 10,5 m dal muso; il bordo d'uscita sale
+    x_cerniera, largo, corda, z_dorso = X_CG + 12.28 - 10.5, 2.6 / 1.9 / 2.0, 1.9, 0.89
+    with m.parte("aerofreno", perno=(x_cerniera, 0.0, z_dorso), asse=(0, 1, 0), nascosta=True):
+        m.scatola(x_cerniera - corda, x_cerniera, -largo, largo, z_dorso - 0.03, z_dorso, "pelle")
     return m
 
 

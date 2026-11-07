@@ -696,6 +696,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
     const V3 cp = cam.pos();
     std::vector<V3> mondo, loc;
     std::vector<char> ruotato;
+    std::vector<std::array<int, 2>> nascoste;
     for (const auto& ist : istanze) {
         const Modello& m = *ist.modello;
         const V3 centro{ist.x, ist.y, ist.z};
@@ -710,10 +711,12 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
         loc.resize(nv);
         for (std::size_t i = 0; i < nv; ++i) loc[i] = {m.vertici[3 * i], m.vertici[3 * i + 1], m.vertici[3 * i + 2]};
         ruotato.assign(nv, 0);
+        nascoste.clear();
         for (std::size_t k = 0; k < m.parti.size(); ++k) {
             const auto& pt = m.parti[k];
             double ang = pt.giri_min > 0 ? std::fmod((ist.relitto ? 0.0 : tempo * pt.giri_min * 6.0) + ist.x * 0.01, 360.0)
                                          : (k < ist.angoli.size() ? ist.angoli[k] : 0.0);
+            if (pt.nascosta && ang == 0.0) nascoste.push_back({pt.prima, pt.ultima});
             ang *= G;
             V3 a{pt.asse[0], pt.asse[1], pt.asse[2]};
             a = a * (1.0 / std::max(norma(a), 1e-9));
@@ -742,6 +745,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
         for (std::size_t i = 0; i < nv; ++i) mondo[i] = centro + avanti * loc[i].x + destra * loc[i].y + su * loc[i].z;
 
         for (std::size_t fi = 0; fi < m.facce.size(); ++fi) {
+            if (!nascoste.empty() && std::any_of(nascoste.begin(), nascoste.end(), [&](const std::array<int, 2>& n) { return static_cast<int>(fi) >= n[0] && static_cast<int>(fi) <= n[1]; })) continue;
             const auto& fc = m.facce[fi];
             const auto& mat = m.materiali[static_cast<std::size_t>(m.materiale_faccia[fi])];
             const V3 a = mondo[static_cast<std::size_t>(fc[0])], b = mondo[static_cast<std::size_t>(fc[1])],

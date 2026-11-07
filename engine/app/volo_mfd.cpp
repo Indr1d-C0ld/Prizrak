@@ -1371,6 +1371,7 @@ void VoloProva::pagina_rcs(const Posa& a) {
     if (const int k = firma_.indice_configurazione("torretta_fuori"); k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("baie_aperte"); k >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("sportello_cannone"); k >= 0 && sportello_ > 0.0) conf |= 1u << k;
+    conf |= firma_configurazione();
     for (int i = 0; i < 12; ++i) {
         const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma();
         const double lung = std::clamp((std::log10(std::max(val, 1e-3)) + 2.0) / 3.6, 0.05, 1.0) * (raggio - 2);

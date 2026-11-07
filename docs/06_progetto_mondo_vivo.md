@@ -111,8 +111,11 @@ Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi
 | 53 | **Militari in pace:** bassa quota, QRA, scramble, scorte, il turno sovietico | I casi storici del §4 rifatti come prova: stessa sequenza, stessi tempi |
 | 54 | **Prove ed escalation:** quattro valori, dopo-missione | Sequenza di eventi attesa per ogni livello |
 | 55 | **Riallineamento del gioco:** scheda, missioni, campagna; il cielo non si chiude più alla prima sortita, ma secondo lo stato del mondo | Le missioni di pace, da decidere al §8 |
-| 56 | **Flap, aerofreno, carrello, decollo con la torre e lista di controllo, atterraggio con guida su HUD, poi pancia ed eiezione** (probabilmente più di un nodo) | Prestazioni, limiti e finestre dei dossier 24 e 25 |
-| 57 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
+| 56 | **Flap, aerofreno e carrello in volo:** forze per gamba e per pannello, limiti, guasti, firma | Fatto, §P8 del dossier 25 |
+| 57 | **A terra:** suolo, ruote, sterzo, freni, decollo con la torre, lista di controllo | Prestazioni e finestre del dossier 25 |
+| 58 | **Atterraggio** con guida su HUD, paracadute, korobochka | §P6 del dossier 25 |
+| 59 | **Pancia ed eiezione** | Dossier 24 |
+| 60 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
 
 Ogni nodo: prove, manuale, commit a richiesta dell'utente.
 

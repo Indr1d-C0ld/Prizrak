@@ -30,8 +30,12 @@ void VoloProva::azzera_comandi() {
         if (e.posizioni > 0) posizioni_[std::string(e.id)] = e.iniziale;
     ppr_ = 24, ppi_ = 18, iff_codice_ = 017, crono_modo_ = 0;
     carrello_giu_ = manetta_presa_ = baie_chi_ = false;
+    conf_ = Configurazione(conf_.dati());
+    aereo_.contributo({});
+    flap_tacca_ = conf_schegge_ = 0;
+    freno_fisso_ = false;
     radio_guasto_ = radio_schegge_ = 0;
-    carrello_fine_ = premuto_fino_ = lettura_fino_ = trasmette_fino_ = crono_da_ = crono_a_ = 0;
+    premuto_fino_ = lettura_fino_ = trasmette_fino_ = crono_da_ = crono_a_ = 0;
     lettura_id_.clear();
 }
 
@@ -39,7 +43,14 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     s.posizioni = &posizioni_;
     s.ppr = ppr_, s.ppi = ppi_;
     s.carrello_giu = carrello_giu_;
-    s.carrello_in_moto = passi_ < carrello_fine_;
+    for (int i = 0; i < 3; ++i) {
+        s.carrello_in_moto = s.carrello_in_moto || conf_.gamba_in_moto(i);
+        s.gamba_verde[i] = conf_.gamba_bloccata_giu(i);
+        s.gamba_rossa[i] = conf_.gamba_in_moto(i) || conf_.stato_gamba(i) == StatoGamba::incastrata || conf_.stato_gamba(i) == StatoGamba::pendente || conf_.stato_gamba(i) == StatoGamba::strappata;
+    }
+    s.flap_tacca = flap_tacca_;
+    s.flap_gradi = (conf_.flap(0) + conf_.flap(1)) / 2.0;
+    s.aerofreno_aperto = conf_.aerofreno() > 1.0;
     s.generatore[0] = avionica_.inserito(Avionica::gen1), s.generatore[1] = avionica_.inserito(Avionica::gen2);
     s.batteria = avionica_.batteria_inserita();
     s.volt = avionica_.bus() ? "27 V" : avionica_.su_batteria() ? "24 V" : "0 V";
@@ -95,6 +106,59 @@ void VoloProva::lancio_contromisure(bool chaff, bool bengala) {
     annota("CONTROMISURE: PPR " + std::to_string(ppr_) + ", PPI " + std::to_string(ppi_) + ". I MISSILI NON LE SENTONO ANCORA");
 }
 
+void VoloProva::passo_configurazione(const ComandiBanco& c, double dt) {
+    if (c.carrello) {
+        carrello_giu_ = !carrello_giu_;
+        annota(carrello_giu_ ? "CARRELLO: LEVA GIÙ" : "CARRELLO: LEVA SU");
+    }
+    const int ultima = static_cast<int>(conf_.dati().flap_tacche.size()) - 1;
+    if (c.flap_giu && flap_tacca_ < ultima) ++flap_tacca_;
+    if (c.flap_su && flap_tacca_ > 0) --flap_tacca_;
+    if (const auto it = posizioni_.find("flap"); it != posizioni_.end()) it->second = flap_tacca_;
+    ComandiConfigurazione cc;
+    cc.flap_tacca = flap_tacca_;
+    cc.aerofreno = c.aerofreno || freno_fisso_;
+    cc.carrello_giu = carrello_giu_;
+    AriaConfigurazione a;
+    const double ias = aereo_.velocita_indicata();
+    a.ias_kmh = ias * 3.6, a.q = 0.5 * 1.225 * ias * ias, a.mach = aereo_.mach(), a.alfa = aereo_.alfa(), a.nz = aereo_.nz(), a.massa = aereo_.massa();
+    a.t = static_cast<double>(passi_) / 60.0;
+    a.impianti = aereo_.impianti_idraulici();
+    a.corrente = avionica_.bus();
+    if (c.carrello_emergenza) {
+        const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ (0x5EEDull << 20) ^ static_cast<std::uint64_t>(conf_.tentativi_emergenza() + 1)) * 0x9E3779B97F4A7C15ull;
+        const auto u = [&](int k) { return static_cast<double>(((z >> (k * 8)) ^ (z >> 40)) & 0xFFFFFF) * 0x1.0p-24; };
+        conf_.emergenza(a, {u(0), u(1), u(2)});
+    }
+    conf_.passo(cc, a, dt);
+    aereo_.contributo(conf_.contributo());
+    for (const std::string& f : conf_.fatti()) annota(f);
+    conf_.fatti().clear();
+    // un pezzo caduto, di qua o di là: è una prova per chi lo trova. Il caso peggiore (dossier 24 §C)
+    for (; conf_.pezzi_caduti() > 0; --conf_.pezzi_caduti()) {
+        const auto& s = aereo_.stato();
+        const bool est = calendario_ && calendario_->a_est(s.x, s.y);
+        prove_.aggiungi(7, est ? ParteProva::patto : ParteProva::nato, a.t, "frammenti:pezzo" + std::to_string(conf_.pezzi_caduti()), "UN PEZZO DELL'AEREO, CADUTO");
+    }
+}
+
+void VoloProva::configurazione_colpi(int quanti) {
+    constexpr double P_COLPITA = 0.03;   // STIMA [B], come gli altri apparati: dossier 16 §4.2
+    for (int i = 0; i < quanti; ++i) {
+        const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ (static_cast<std::uint64_t>(++conf_schegge_) << 28)) * 0x9E3779B97F4A7C15ull;
+        if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 >= P_COLPITA) continue;
+        conf_.colpo(static_cast<int>((z >> 8) % 6), static_cast<double>((z >> 16) & 0xFFFFFF) * 0x1.0p-24);
+    }
+}
+
+unsigned VoloProva::firma_configurazione() const {
+    unsigned m = 0;
+    if (const int k = firma_.indice_configurazione("carrello"); k >= 0 && conf_.carrello_fuori()) m |= 1u << k;
+    if (const int k = firma_.indice_configurazione("aerofreno"); k >= 0 && (conf_.aerofreno() > 5.0 || conf_.aerofreno_strappato())) m |= 1u << k;
+    if (const int k = firma_.indice_configurazione("flap"); k >= 0 && (conf_.flap(0) > 5.0 || conf_.flap(1) > 5.0)) m |= 1u << k;
+    return m;
+}
+
 void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiBanco& c) {
     // quel che è uno strumento si legge: il valore esatto per qualche secondo
     if (p.tipo == T::strumento) {
@@ -133,10 +197,12 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         baie_chi_ = baie_aperte_;
     }
     if (id == "sportello") c.sportello = true;
-    if (id == "carrello" && passi_ >= carrello_fine_) {
-        carrello_giu_ = !carrello_giu_;
-        carrello_fine_ = passi_ + 480;   // otto secondi: STIMA
-        annota(carrello_giu_ ? "CARRELLO GIÙ: IL VOLO NON LO SENTE ANCORA" : "CARRELLO SU");
+    if (id == "carrello") c.carrello = true;
+    if (id == "carr_em") c.carrello_emergenza = true;
+    if (id == "flap") {
+        // la posizione l'ha messa la manopola: la leva la segue
+        const int verso_flap = verso > 0 ? 1 : -1;
+        if (verso_flap > 0) c.flap_giu = true; else c.flap_su = true;
     }
     if (id == "staz") non_collegato("STAZIONE");
     if (id == "parac") non_collegato("PARACADUTE");
@@ -171,7 +237,10 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "cl_laser" || id == "las") c.laser = true;
     // i tasti sulle manette e le contromisure
     if (id == "man_radar" || id == "rad") rm_imposta(radar_meteo_emette() ? 1 : 2);
-    if (id == "man_freno") non_collegato("FRENO AEREO");
+    if (id == "man_freno") {
+        freno_fisso_ = !freno_fisso_;
+        annota(freno_fisso_ ? "AEROFRENO: APERTO, RESTA COSÌ" : "AEROFRENO: CHIUSO");
+    }
     if (id == "man_bengala") lancio_contromisure(false, true);
     if (id == "man_chaff") lancio_contromisure(true, false);
     if (id == "lancio") lancio_contromisure(true, true);
@@ -394,7 +463,9 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"inserito", "ARMAMENTO: DISINSERITO, LO SGANCIO È NEGATO. A MISSIONE IN CORSO PARTE INSERITO"},
         {"baie", "BAIE: APRE O CHIUDE, COME B. APERTE, LA FIRMA SALE"},
         {"staz", "STAZIONE:" + std::string(NON_COLLEGATO) + "LA SEQUENZA DELLE ARMI È AUTOMATICA FINCHÉ IL CARICO NON C'È"},
-        {"carrello", "CARRELLO: OTTO SECONDI PER ANDARE. IL VOLO NON LO SENTE ANCORA: RESISTENZA E GUASTI VERRANNO COL DECOLLO E L'ATTERRAGGIO"},
+        {"carrello", "CARRELLO: OTTO SECONDI PER ANDARE, SU O GIÙ. LIMITI: 550 KM/H FUORI, 500 PER RIENTRARE. FUORI, LA FIRMA SALE. TASTO C"},
+        {"carr_em", "CARRELLO D'EMERGENZA: LA BOMBOLA. TRA 280 E 450 KM/H; NON RIENTRA PIÙ. TRE TENTATIVI, CON G ALTERNI VA MEGLIO"},
+        {"flap", "FLAP: SU, DECOLLO 15°, ATTERRAGGIO 30°. SOPRA I LIMITI L'ARIA LI SPINGE SU. TASTI X E Y"},
         {"parac", "PARACADUTE FRENO:" + std::string(NON_COLLEGATO) + "VERRÀ CON L'ATTERRAGGIO"},
         {"getto", "GETTO D'EMERGENZA:" + std::string(NON_COLLEGATO) + "VERRÀ COL CARICO"},
         {"mot1", "MOTORE 1: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},
@@ -405,7 +476,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"fermo_pc", "FERMO DEL POSTBRUCIATORE: LO ACCENDE O LO SPEGNE, COME TAB"},
         {"manetta", "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE. TENUTO, LE TRASCINI"},
         {"man_radar", "TASTO 1, RADAR: METTE IL RADAR METEO A EMETTERE O IN ATTESA. EMETTE: CHI ASCOLTA TI SENTE"},
-        {"man_freno", "TASTO 2, FRENO AEREO:" + std::string(NON_COLLEGATO) + "L'AEREO NON NE HA ANCORA UNO NEL MODELLO DI VOLO"},
+        {"man_freno", "TASTO 2, AEROFRENO: TENUTO W SI APRE, AL CLIC RESTA APERTO. SOPRA I 1000 KM/H L'ARIA LO CHIUDE. APERTO, LA FIRMA SALE"},
         {"man_bengala", "TASTO 3, BENGALA: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
         {"man_chaff", "TASTO 4, CHAFF: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
         {"man_radio", "TASTO 5, RADIO: EMETTE SUL CANALE SCELTO, SE LA LEVA SILENZIO È ABBASSATA. CHI ASCOLTA TI SENTE"},

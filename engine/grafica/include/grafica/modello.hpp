@@ -25,6 +25,7 @@ struct Modello {
         float perno[3]{}, asse[3]{0, 0, 1};
         int prima = 0, ultima = -1;   // facce
         double giri_min = 0.0;        // 0: angolo comandato
+        bool nascosta = false;        // ad angolo zero è dentro: non si disegna (carrello, portelli, aerofreno)
     };
     std::string nome, categoria;
     std::vector<float> vertici;             // x, y, z

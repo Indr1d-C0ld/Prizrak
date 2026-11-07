@@ -62,6 +62,8 @@ struct ComandiBanco {
     bool pagina_stato = false;    // l'MFD destro sulla pagina dello stato del mezzo
     bool canale = false;          // il canale della torretta in ciclo: TV, BL, IR
     bool sportello = false;       // lo sportello del cannone in ciclo: chiuso, auto, aperto
+    bool carrello = false, flap_giu = false, flap_su = false, carrello_emergenza = false;   // fronti (nodo 56)
+    bool aerofreno = false;       // tenuto
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
     bool aiuti = false;           // l'opzione dei cartellini di aiuto, accesi o spenti. Neanche lei va sul nastro
     bool opzioni = false;         // apre la pagina delle opzioni, dalla scheda degli ordini e dalla pausa

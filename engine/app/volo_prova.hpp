@@ -476,7 +476,7 @@ public:
     int cartucce_chaff() const { return ppr_; }
     int cartucce_bengala() const { return ppi_; }
     bool carrello_giu() const { return carrello_giu_; }
-    bool carrello_in_moto() const { return passi_ < carrello_fine_; }
+    bool carrello_in_moto() const { return conf_.gamba_in_moto(0) || conf_.gamba_in_moto(1) || conf_.gamba_in_moto(2); }
     bool lettura_fissa() const { return !lettura_id_.empty() && passi_ < lettura_fino_; }
     void mostra_comandi(bool si) { mostra_comandi_ = si; }   // per le istantanee: la cornice di ogni comando
     // Le regole del volo valgono dal decollo; la grafica subito, e non tocca la simulazione
@@ -606,7 +606,7 @@ private:
     std::map<std::string, int, std::less<>> posizioni_;
     int ppr_ = 24, ppi_ = 18, iff_codice_ = 017, crono_modo_ = 0;
     bool carrello_giu_ = false, manetta_presa_ = false, baie_chi_ = false, mostra_comandi_ = false;
-    std::uint64_t carrello_fine_ = 0, premuto_fino_ = 0, lettura_fino_ = 0, trasmette_fino_ = 0, crono_da_ = 0, crono_a_ = 0;
+    std::uint64_t premuto_fino_ = 0, lettura_fino_ = 0, trasmette_fino_ = 0, crono_da_ = 0, crono_a_ = 0;
     Rettangolo premuto_r_{};
     std::string lettura_id_;
     int lettura_x_ = 0, lettura_y_ = 0;
@@ -838,6 +838,14 @@ private:
         int volo = -1;
         double x = 0, y = 0, z = 0, errore_gradi = 0;
     };
+    // Flap, aerofreno e carrello (nodo 56): le forze nel modello di volo, le leve qui
+    Configurazione conf_;
+    int flap_tacca_ = 0;
+    bool freno_fisso_ = false;     // col clic sul tasto: resta aperto finché non si riclicca
+    int conf_schegge_ = 0;
+    void passo_configurazione(const ComandiBanco& c, double dt);
+    void configurazione_colpi(int quanti);
+    unsigned firma_configurazione() const;
     int gon_modo_ = 2;   // 0 spento, 1 il rilevamento, 2 anche la cornice su chi si può vedere
     void disegna_goniometro(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a) const;
     std::unique_ptr<EtereRadio> etere_;
@@ -979,6 +987,15 @@ public:
     std::string radio_riga() const;
     SuonoRadio suono_radio() const override;
     void annota_per_prova(const std::string& riga) { annota(riga); }
+    void alla_velocita(double kmh) {   // per le istantanee
+        const auto& s = aereo_.stato();
+        aereo_.inizia(s.x, s.y, s.z, aereo_.prua(), kmh / 3.6, aereo_.carburante());
+        volo_.manetta = aereo_.manetta_equilibrio();
+    }
+    const Configurazione& configurazione() const { return conf_; }
+    Configurazione& configurazione() { return conf_; }   // per le prove: i guasti
+    int flap_tacca() const { return flap_tacca_; }
+    bool carrello_leva_giu() const { return carrello_giu_; }
     const std::deque<SentitaRadio>& sentite() const { return sentite_; }
     // Il goniometro VHF: da dove viene quel che si sente adesso. Una direzione con il suo errore, niente quota né distanza. La cornice solo su chi è abbastanza vicino da vederlo guardando lì
     struct RilevamentoRadio {

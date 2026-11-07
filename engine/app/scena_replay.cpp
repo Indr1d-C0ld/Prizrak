@@ -114,7 +114,7 @@ void ScenaReplay::completa() {
 
 void ScenaReplay::salta(double secondi) {
     if (stato_ == Stato::analisi || ripreso()) return;
-    obiettivo_ = static_cast<std::uint32_t>(std::clamp(secondi * 60.0, 0.0, static_cast<double>(nastro_.passi())));
+    obiettivo_ = static_cast<std::uint32_t>(std::lround(std::clamp(secondi * 60.0, 0.0, static_cast<double>(nastro_.passi()))));   // lround: durata × 60 può cadere un soffio sotto, e si resterebbe a un passo dalla fine
     accumulo_ = 0.0;
     if (obiettivo_ < cursore_) {
         // gli stati non si salvano: indietro si rigioca da capo

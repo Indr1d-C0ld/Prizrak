@@ -14,6 +14,8 @@
 
 #include "nucleo/casuale.hpp"
 
+#include "nucleo/configurazione.hpp"
+
 namespace prizrak {
 
 // --- atmosfera ISA fino a 20 km (dossier 09 §1.5) ---
@@ -184,6 +186,7 @@ public:
     void motore_limite(int i, double n2_max) { motori_[i].n2_max = n2_max; }
     void impianti_idraulici(int n) { impianti_ = n; }   // 2 tutto bene, 1 attuatori a metà velocità, 0 comandi fermi
     int impianti_idraulici() const { return impianti_; }
+    void contributo(const ContributoAero& c) { contributo_ = c; }   // flap, aerofreno e carrello (nodo 56)
     void aggiungi_resistenza(double cd) { cd_extra_ += cd; }   // i fori e quanto sporge
     double resistenza_extra() const { return cd_extra_; }
     void perdi_carburante(double kg) { carburante_ = std::max(0.0, carburante_ - kg); }
@@ -231,6 +234,7 @@ private:
     double spinta_ = 0.0, imbardata_motori_ = 0.0;   // N e N·m
     int impianti_ = 2;
     double cd_extra_ = 0.0;
+    ContributoAero contributo_;
     double vento_e_ = 0.0, vento_n_ = 0.0, fattore_spinta_ = 1.0;
     // uscite del passo
     double alfa_ = 0.0, beta_ = 0.0, mach_ = 0.0, nz_ = 1.0;

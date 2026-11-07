@@ -88,6 +88,11 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | Frecce su e giù | `dir_y` | nel debriefing: l'evento |
 | `E` | `fine_missione` | chiude il volo e va al debriefing |
 | `S` | `pagina_stato` | l'MFD destro sullo stato del mezzo: danni, motori, estintori (capitolo 3) |
+| `C` | `carrello` | il carrello, su o giù (anche col clic sulla leva sul pannello ARMAMENTO) |
+| `X` | `flap_giu` | i flap, una tacca giù: SU, 15°, 30° (anche col clic sulla leva accanto alle manette) |
+| `Y` | `flap_su` | i flap, una tacca su |
+| `W` | `aerofreno` | tenuto, apre l'aerofreno. Col clic sul tasto 2 delle manette resta aperto finché non riclicchi |
+| | `carrello_emergenza` | senza tasto di serie, si assegna dalle opzioni: la bombola del carrello d'emergenza. Di serie il clic sulla maniglia EM.CARR accanto alle manette |
 | `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |
 | `J` | `luce_cabina` | la manopola ROSSA della cabina, in ciclo 0, 1, 2, 3 (anche col clic sulla console sinistra, `F8`): di notte si legge la carta `F3`, e fuori si vede meno, anche per due minuti dopo averla spenta |
 | `I` | `aiuti` | i cartellini di aiuto accesi o spenti, in qualunque momento. La scelta resta per la partita dopo |

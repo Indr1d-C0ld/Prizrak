@@ -254,7 +254,7 @@ Aereo::Aereo(DatiAereo dati, LeggiVolo leggi) : d_(std::move(dati)), l_(leggi) {
 
 namespace {
 // coefficienti e forze aerodinamiche più la spinta, per uno stato e le superfici date
-Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, double dr, double spinta, double imbardata = 0.0,
+Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, double dr, double spinta, const ContributoAero& ca_, double imbardata = 0.0,
                   double cd_extra = 0.0) {
     Forze f{};
     const double v = std::max(std::sqrt(s.u * s.u + s.v * s.v + s.w * s.w), 1.0);
@@ -268,7 +268,7 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
     const double ph = s.p * d.apertura / (2 * v), qh = s.qr * d.corda / (2 * v), rh = s.r * d.apertura / (2 * v);
     const double de_r = de * GRADI, da_r = da * GRADI, dr_r = dr * GRADI;
 
-    const double cl = d.cl_alfa(ad) * d.cl_mach(f.mach) + d.cl_q * qh + d.cl_de * de_r;
+    const double cl = d.cl_alfa(ad) * d.cl_mach(f.mach) + d.cl_q * qh + d.cl_de * de_r + ca_.dcl;
     double k;
     const double acl = std::abs(cl);
     const double k_sub = acl <= d.cl_rottura ? d.k_sub
@@ -281,29 +281,29 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
         const double t = std::clamp((f.mach - 0.95) / 0.10, 0.0, 1.0);
         k = k_sub + (k_sup - k_sub) * t;
     }
-    double cd = d.cd0 + cd_extra + d.cd_onda(f.mach) + k * cl * cl;
+    double cd = d.cd0 + cd_extra + ca_.dcd + d.cd_onda(f.mach) + k * cl * cl;
     if (std::abs(ad) > 25.0) cd = std::max(cd, d.cd_alto(std::abs(ad)));
     const double cy = d.cy_beta * f.beta + d.cy_dr * dr_r;
     const double t_sup = std::clamp((f.mach - 0.9) / 0.2, 0.0, 1.0);
     const double cma = d.cm_alfa + (d.cm_alfa_super - d.cm_alfa) * t_sup;
-    const double cm = d.cm0 + cma * f.alfa + d.cm_q * qh + d.cm_de * de_r;
-    const double cll = d.cl_beta(ad) * f.beta + d.cl_p * ph + d.cl_r * rh + d.cl_da * da_r + d.cl_dr * dr_r;
+    const double cm = d.cm0 + cma * f.alfa + d.cm_q * qh + d.cm_de * de_r * ca_.coda + ca_.dcm;
+    const double cll = d.cl_beta(ad) * f.beta + d.cl_p * ph + d.cl_r * rh + d.cl_da * da_r + d.cl_dr * dr_r + ca_.dcll;
     const double cn = d.cn_beta(ad) * f.beta + d.cn_p * ph + d.cn_r * rh + d.cn_da * da_r + d.cn_dr * dr_r;
 
     const double ca = std::cos(f.alfa), sa = std::sin(f.alfa);
     const double qs = f.qbar * d.superficie;
-    f.fx = qs * (-cd * ca + cl * sa) + spinta;
-    f.fy = qs * cy;
-    f.fz = qs * (-cd * sa - cl * ca);
-    f.l = qs * d.apertura * cll;
-    f.m = qs * d.corda * cm;
-    f.n = qs * d.apertura * cn + imbardata;
+    f.fx = qs * (-cd * ca + cl * sa) + spinta + f.qbar * ca_.fx_q;
+    f.fy = qs * cy + f.qbar * ca_.fy_q;
+    f.fz = qs * (-cd * sa - cl * ca) + f.qbar * ca_.fz_q + ca_.fz_n;
+    f.l = qs * d.apertura * cll + f.qbar * ca_.l_q;
+    f.m = qs * d.corda * cm + f.qbar * ca_.m_q;
+    f.n = qs * d.apertura * cn + imbardata + f.qbar * ca_.n_q;
     return f;
 }
 }  // namespace
 
 Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
-    const Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_ + cd_regola_);
+    const Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, contributo_, imbardata_motori_, cd_extra_ + cd_regola_);
     const Dcm c(s.q);
     const double m = massa_;
     const double gx = G0 * c.m[0][2], gy = G0 * c.m[1][2], gz = G0 * c.m[2][2];
@@ -332,6 +332,7 @@ Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
 }
 
 void Aereo::inizia(double x, double y, double z, double prua_deg, double velocita, double carburante_kg) {
+    contributo_ = {};   // si riparte tutto dentro: l'equilibrio qui sotto non deve sentire il volo di prima
     carburante_ = std::clamp(carburante_kg, 0.0, d_.carburante_massimo);
     massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_;
     ixx_ = d_.ixx(massa_); iyy_ = d_.iyy(massa_); izz_ = d_.izz(massa_); ixz_ = d_.ixz(massa_);
@@ -363,7 +364,7 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
     cd_extra_ = imbardata_motori_ = 0.0;
     fattore_spinta_ = 1.0;
     spinta_ = 0.0;
-    const Forze f = forze_aereo(d_, s_, de_, 0.0, 0.0, 0.0);
+    const Forze f = forze_aereo(d_, s_, de_, 0.0, 0.0, 0.0, contributo_);
     const double resistenza = -f.fx;
     const double massimale = d_.motori * d_.spinta_secco * G0 * d_.lapse_secco(z / 1000.0, mach);
     const double n2 = std::clamp((resistenza / massimale - d_.minimo) / (1.0 - d_.minimo), 0.0, 1.0);
@@ -401,7 +402,7 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
     // lo sforzo del pilota scollega i modi d'assetto (dossier 09 §3.3), anche l'inseguimento del terreno: scelta dell'utente, per poter sempre riprendere l'aereo
     if (sau_ != ModoSau::spento && (std::abs(c.cloche_x) > l_.sau_soglia || std::abs(c.cloche_y) > l_.sau_soglia))
         sau_ = ModoSau::spento;
-    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_);
+    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_, contributo_);
     const double v = std::max(f.v, 50.0);
     const double theta = beccheggio() * GRADI, phi = rollio() * GRADI;
     const double pmax = l_.p_max * GRADI;
@@ -536,7 +537,7 @@ void Aereo::aggiorna_motore(const ComandiVolo& c, double h) {
 }
 
 void Aereo::calcola_uscite() {
-    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_, imbardata_motori_, cd_extra_ + cd_regola_);
+    const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_, contributo_, imbardata_motori_, cd_extra_ + cd_regola_);
     alfa_ = f.alfa / GRADI;
     beta_ = f.beta / GRADI;
     mach_ = f.mach;

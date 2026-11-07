@@ -62,6 +62,10 @@ struct StrumentiVolo {
     double serbatoi_kg[5] = {0, 0, 0, 0, 0};   // T0, T1, T2, T3, ALI; tutti 0: il totale ripartito sulle capacità
     bool baricentro_ok = true;            // spia BARIC. (sequenza automatica dei serbatoi)
     bool carrello_in_moto = false;        // spie rosse del carrello
+    bool gamba_verde[3] = {false, false, false}, gamba_rossa[3] = {false, false, false};   // una spia per gamba: anteriore, sinistra, destra
+    int flap_tacca = 0;
+    double flap_gradi = 0.0;
+    bool aerofreno_aperto = false;
     int baie_modo = 0;                    // selettore delle baie: 0 AUT, 1 APR, 2 CHI
     bool armamento_inserito = false;      // coperchio rosso aperto e levetta su
     std::string arma_nome;                // arma della stazione scelta («KAB-500L»), per le strisce

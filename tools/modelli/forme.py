@@ -102,11 +102,11 @@ class Modello:
 
     # --- parti mobili ---
     @contextmanager
-    def parte(self, nome, perno, asse, giri_min=0.0):
+    def parte(self, nome, perno, asse, giri_min=0.0, nascosta=False):
         vecchia = self._pila
         self._pila = vecchia + (nome,)
         self.parti.append(dict(nome=nome, perno=np.asarray(perno, float), asse=_unita(asse),
-                               giri_min=float(giri_min), pila=self._pila))
+                               giri_min=float(giri_min), pila=self._pila, nascosta=nascosta))
         try:
             yield
         finally:
@@ -260,7 +260,7 @@ class Modello:
             if dentro != list(range(a, b + 1)):
                 raise ValueError(f"{self.nome}: la parte «{pt['nome']}» non ha facce contigue")
             parti.append(dict(nome=pt["nome"], perno=np.round(pt["perno"] + sposta, 3) + 0.0,
-                              asse=np.round(pt["asse"], 4) + 0.0, facce=(a, b), giri_min=pt["giri_min"]))
+                              asse=np.round(pt["asse"], 4) + 0.0, facce=(a, b), giri_min=pt["giri_min"], nascosta=pt.get("nascosta", False)))
         vertici = np.array(vertici)
         dim = vertici.max(0) - vertici.min(0)
         usati = sorted(set(mats))
@@ -293,6 +293,8 @@ class Modello:
             r += ["", "[[parti]]", f'nome = "{pt["nome"]}"', f"perno = {tripla(pt['perno'])}",
                   f"asse = {tripla(pt['asse'])}", f"facce = [{pt['facce'][0]}, {pt['facce'][1]}]",
                   f"giri_min = {pt['giri_min']:.1f}"]
+            if pt["nascosta"]:
+                r.append("nascosta = true")
         return "\n".join(r) + "\n", d
 
 

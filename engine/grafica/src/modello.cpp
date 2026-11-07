@@ -115,6 +115,7 @@ Modello Modello::carica(const std::string& p) {
             if (pt.prima < 0 || pt.ultima >= static_cast<int>(m.facce.size()) || pt.prima > pt.ultima)
                 errore(p, "parte «" + pt.nome + "»: intervallo di facce sbagliato");
             pt.giri_min = (*x)["giri_min"].value_or(0.0);
+            pt.nascosta = (*x)["nascosta"].value_or(false);
             m.parti.push_back(std::move(pt));
         }
     for (int i = 0; i < nv; ++i) {

@@ -670,9 +670,9 @@ void pannello_armi(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     p.riempi(x + 25, s.carrello_giu ? ly - 14 : y + 110, 3, 14, NERI + 5);
     p.disco(x + 26, ly, 6, ROSSI + 2);
     p.cerchio(x + 26, ly, 6, ROSSI + 3);
-    for (const int cx : {x + 46, x + 56, x + 66}) {
-        spia_tonda(p, cx, y + 116, VERDE, s.carrello_giu && !s.carrello_in_moto);
-        spia_tonda(p, cx, y + 130, ROSSO, s.carrello_in_moto);
+    for (int i = 0; i < 3; ++i) {
+        spia_tonda(p, x + 46 + i * 10, y + 116, VERDE, s.gamba_verde[i]);
+        spia_tonda(p, x + 46 + i * 10, y + 130, ROSSO, s.gamba_rossa[i]);
     }
     scritta(p, x + 56, y + 135, s.carrello_giu ? "GIÙ" : "SU");
     // la maniglia del paracadute: tirata, viene in fuori
@@ -815,6 +815,27 @@ void manette(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
         if (!nome.empty()) scritta(p, x + 26, y + dy - 3, nome);
     }
     p.riempi(x + 44, y + 64, 68, 4, ROSSI + 2);   // fermo del postbruciatore
+    // i flap, accanto alle manette: tre tacche e la leva. La spia: dove sono davvero
+    static constexpr std::string_view TACCHE[3] = {"SU", "15", "30"};
+    p.riempi(x + 124, y + 34, 3, 62, NERI);
+    for (int i = 0; i < 3; ++i) {
+        p.linea(x + 120, y + 40 + i * 25, x + 131, y + 40 + i * 25, CREMA);
+        scritta(p, x + 134, y + 37 + i * 25, TACCHE[i], Allinea::sinistra);
+    }
+    const int ly_flap = y + 40 + std::clamp(s.flap_tacca, 0, 2) * 25;
+    p.riempi(x + 119, ly_flap - 3, 13, 6, NERI + 6);
+    scritta(p, x + 125, y + 26, "FLAP");
+    p.riempi(x + 120, y + 100, 13, 3, NERI + 2);
+    p.riempi(x + 120, y + 100, static_cast<int>(13.0 * std::clamp(s.flap_gradi / 30.0, 0.0, 1.0)), 3, HUD + 6);
+    // l'aerofreno: una lampada
+    spia_tonda(p, x + 126, y + 116, GIALLO, s.aerofreno_aperto);
+    scritta(p, x + 126, y + 122, "AER.");
+    // il carrello d'emergenza: la maniglia rossa
+    const int em = s.posizione("carr_em") ? 3 : 0;
+    p.riempi(x + 119, y + 150 - em, 14, 5, ROSSI + 2);
+    p.riempi(x + 124, y + 154 - em, 4, 10 + em, ROSSI + 2);
+    scritta(p, x + 128, y + 168, "CARR.");
+    scritta(p, x + 128, y + 176, "EM.");
     scritta(p, x + 78, y + 70, "FERMO PC");
     // impugnature: la sommità a y+100 con la manetta all'86 %, a y+38 sul postbruciatore
     int gy[2];
@@ -1028,6 +1049,7 @@ void striscia_alta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     p.scrivi(p.f.fos, 227, y + 12, arma_scelta(s), AMBRA + 6);
     std::string stato = s.baie_aperte[0] || s.baie_aperte[1] ? "BAIE APERTE" : "BAIE CHIUSE";
     stato += s.carrello_giu ? "  CARR. GIÙ" : "  CARR. SU";
+    if (s.flap_tacca > 0) stato += "  FLAP";
     p.scrivi(p.f.fos, 227, y + 23, stato, AMBRA + 6);
     p.riempi(450, y + 6, 184, 36, NERI + 1);
     p.cornice(449, y + 5, 186, 38, NERI + 3);
@@ -1320,6 +1342,8 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"manette", "man_chaff", 14, 250, 110, 11, T::pulsante},
         {"manette", "man_radio", 14, 261, 110, 11, T::pulsante},
         {"manette", "man_campo", 14, 272, 110, 11, T::pulsante},
+        {"manette", "flap", 117, 30, 24, 76, T::rotante, 3, 0},
+        {"manette", "carr_em", 117, 146, 24, 26, T::leva, 2, 0},
         {"manette", "fermo_pc", 44, 58, 68, 20, T::pulsante},
         {"manette", "manetta", 40, 34, 76, 172, T::pulsante},
         {"avviamento", "mot1", 18, 28, 26, 44, T::leva},

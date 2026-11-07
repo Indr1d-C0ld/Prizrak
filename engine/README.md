@@ -187,6 +187,10 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Flap, aerofreno e carrello in volo (nodo 56, 0.56.0)
+
+`nucleo/configurazione.*` (dati `data/aerei/prizrak/configurazione.toml`, dossier 25 §P): stati per flap, pannello e tre gambe; `ContributoAero` per `Aereo::contributo`. Forze in posizione vera: da lì i momenti. Tutto dentro: `passo` esce subito, contributo zero, `impronta` 0: il volo resta bit per bit quello di prima. Leve in `VoloProva::passo_configurazione`, `configurazione_colpi`, `firma_configurazione`. Nastro: `B_CARRELLO`…`B_CARR_EM`, stessa magia. Firma: `aerofreno`, `flap` in `genera_firma.py`. Modello: parti `gamba_*`, `portello_*`, `aerofreno`, disegnate rientrate e con `nascosta = true`: ad angolo zero non si disegnano, così non entrano nell'ingombro (`Modello::Parte::nascosta`). I flap si vedono come elevoni più giù. Per le istantanee: `--configura <km/h>`, `--inquadratura <n>`. Da `tools/modelli/velivolo.py`, ma **a mano il blocco `[corpo]`**: non si lancia `costruisci.py`.
+
 ### Pace, guerra e goniometro (nodo 55, 0.55.0)
 
 - **La guerra è uno stato del mondo:** `StatoTeatro::guerra_aperta` (riga `G|` da quando `sortite > 0`; un teatro scritto prima non ce l'ha e vale guerra, così i nastri vecchi restano fedeli). La mettono `VoloProva::chiudi_sortita`, se la missione è di guerra o la tensione arriva a `TENSIONE_GUERRA`. Sostituisce `sortite > 0` in luci, `traffico_ora`, `prepara_calendario`, `faro_in_guerra`. `DatiMissione::guerra_nel_foglio`; `guerra` è quello o lo stato del mondo.

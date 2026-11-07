@@ -107,7 +107,7 @@ della tastiera: laser, baie, campo, asservimento.
 Sotto la fila principale:
 - **Armamento**: l'interruttore *armamento inserito* sotto coperchio rosso, il selettore delle stazioni, il modo delle
   baie (automatico, aperte, chiuse).
-- **Carrello**: la leva, tre spie verdi e tre rosse, il paracadute freno, il **getto d'emergenza** a strisce gialle e
+- **Carrello**: la leva, una spia verde e una rossa per gamba (capitolo 3, §3.8), il paracadute freno, il **getto d'emergenza** a strisce gialle e
   nere.
 - **Motori**: giri e temperatura dei gas su strumenti a due lancette, numerate 1 e 2 come sui bimotori sovietici;
   idraulica.
@@ -255,8 +255,7 @@ che cambiano a ogni fotogramma.
 | Comandi | Che cosa manca |
 |---|---|
 | STAZ., GETTO | Il carico e lo sgancio (capitolo 9): la sequenza delle armi è automatica |
-| CARRELLO, PARAC. | Decollo e atterraggio. Il carrello si muove in 8 secondi con le sue spie, ma il volo non lo sente e non si rompe |
-| FRENO AER. | Non c'è nel modello di volo |
+| PARAC. | L'atterraggio |
 | SEQ. e sequenza dei serbatoi | La sequenza è sempre automatica |
 | PROGR., DISTURBO, LOCALIZZ., volume SPO-15 | Contromisure e guerra elettronica |
 | IFF PERICOLO | Non ancora |
