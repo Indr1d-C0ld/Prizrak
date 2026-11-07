@@ -106,6 +106,7 @@ std::string StatoTeatro::in_testo() const {
         std::snprintf(b, sizeof b, "E|%.6f|%d\n", tensione, serie);
         o << b;
     }
+    if (sortite > 0) o << "G|" << (guerra_aperta ? 1 : 0) << '\n';
     for (const auto& n : notizie) o << "N|" << n << '\n';
     for (const auto& m : flotta) {
         std::snprintf(b, sizeof b, "A|%d|%d|%.6f|%.6f|%.6f\n", m.numero, m.persa ? 1 : 0, m.pronta_h, m.sigma, m.sigma_fino_h);
@@ -133,6 +134,7 @@ std::string StatoTeatro::in_testo() const {
 
 StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
     StatoTeatro s;
+    bool guerra_detta = false;
     std::istringstream i(testo);
     std::string riga;
     while (std::getline(i, riga)) {
@@ -142,6 +144,7 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
         if (c.empty()) continue;
         if (c[0] == "T" && c.size() == 5) s.ora_h = std::atof(c[1].c_str()), s.sortite = std::atoi(c[2].c_str()), s.inizio_h = std::atof(c[3].c_str()), s.squadre = std::atoi(c[4].c_str());
         if (c[0] == "E" && c.size() == 3) s.tensione = std::atof(c[1].c_str()), s.serie = std::atoi(c[2].c_str());
+        if (c[0] == "G" && c.size() == 2) s.guerra_aperta = c[1] == "1", guerra_detta = true;
         if (c[0] == "N" && c.size() == 2) s.notizie.push_back(c[1]);
         if (c[0] == "C" && c.size() == 3) s.ricambi[c[1]] = std::atoi(c[2].c_str());
         if (c[0] == "S" && c.size() == 6) s.spostati.push_back({c[1], std::atof(c[2].c_str()), std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
@@ -158,6 +161,7 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
             s.perdite.push_back(std::move(p));
         }
     }
+    if (!guerra_detta) s.guerra_aperta = s.sortite > 0;   // fino alla 0.54 dopo la prima sortita era sempre guerra: i nastri vecchi restano fedeli
     return s;
 }
 

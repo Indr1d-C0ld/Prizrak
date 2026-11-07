@@ -22,6 +22,8 @@
 
 namespace prizrak {
 
+bool versione_prima_di_055(const std::string& versione);
+
 class ScenaReplay : public Scena {
 public:
     enum class Stato : std::uint8_t { analisi, riproduzione, ricerca, ripreso };

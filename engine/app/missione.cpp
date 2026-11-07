@@ -55,7 +55,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.data = t["data"].value_or(std::string{});
     d.scenario = t["scenario"].value_or(d.scenario);
     d.altri_siti = t["altri_siti"].value_or(d.altri_siti);
-    d.guerra = t["guerra"].value_or(d.guerra);
+    d.guerra = d.guerra_nel_foglio = t["guerra"].value_or(d.guerra);
     d.vento_m_s = t["meteo"]["vento_m_s"].value_or(d.vento_m_s);
     d.regime = t["meteo"]["regime"].value_or(std::string{});
     if (const auto* o = t["ora_partenza"].as_array())
@@ -352,6 +352,7 @@ int Missione::voto() const {
         case EsitoMissione::in_corso: return 0;
     }
     // In pace conta anche quel che resta in mano agli altri: l'obiettivo non basta. Dossier 23 §8.1, docs/06_progetto_mondo_vivo.md §1
+    if (guerra_scatenata_) return 1;
     const int prove = d_.guerra ? 0 : penalita_prove(negabilita_);
     return std::max(v - penalita_civili(civili_colpiti_, siti_protetti_colpiti_) - prove, 1);
 }
@@ -371,6 +372,7 @@ std::vector<std::string> Missione::osservazioni() const {
         if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");
         o.push_back(riga + ". Voto -" + std::to_string(p) + ".");
     }
+    if (guerra_scatenata_) o.push_back("La crisi è precipitata per questo volo: è guerra.");
     if (!d_.guerra && penalita_prove(negabilita_) > 0) o.push_back(std::string("Le prove: ") + nome_negabilita(negabilita_) + ". Voto -" + std::to_string(penalita_prove(negabilita_)) + ".");
     if (scia_s_ > 60.0) o.push_back("Scia per " + std::to_string(static_cast<int>(scia_s_)) + " s: ti hanno visto da lontano.");
     if (quadro_sconosciuto_s_ > 0.0) o.push_back("Traccia ignota per " + nome_quadro_ + ": " + std::to_string(static_cast<int>(quadro_sconosciuto_s_)) + " s.");

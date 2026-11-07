@@ -10,7 +10,7 @@ sommario = "Una batteria HAWK belga, isolata, a nord-ovest del varco."
 difficolta = "MEDIA"
 carta = "CARTA DI LAVORO · SAUERLAND"
 
-guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
+guerra = false   # in pace: quel che resta in mano agli altri pesa sul voto
 [meteo]
 vento_m_s = 4.0
 
@@ -64,21 +64,21 @@ esemplare = "Esemplare № 1"
 protocollo = "Prot. № 160/S   17.10.86"
 foto = "Foto 7  16.10.86"
 righe = [
-  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "ORDINE SPECIALE № {ordine}",
   "al pilota del T-6S",
   "{data}, ore {ora}",
   "",
-  "1. Situazione: la batteria HAWK",
-  "   belga di Flechtdorf chiude il",
-  "   nord del settore. Lontana dalle",
-  "   altre: nessuno la copre.",
-  "2. Compito: distruggere i due",
-  "   HPI entro le {finestra}.",
+  "1. In pace. La batteria HAWK belga",
+  "   di Flechtdorf chiude il nord del",
+  "   settore, lontana dalle altre.",
+  "2. Compito: i due HPI fuori uso",
+  "   entro le {finestra}: un incidente.",
   "3. Armi: 2 KAB-500L, laser.",
   "4. Largo a nord, oltre il radar",
   "   della Wasserkuppe: bassi per 1",
   "   e PI, rientro per 3 e U.",
-  "5. Emissioni radar vietate.",
+  "5. Emissioni vietate. Se ti vedono,",
+  "   nessuno sa di te: si nega tutto.",
   "6. Meteo: sereno, foschia a",
   "   45 km, vento 250° 4.",
   "",

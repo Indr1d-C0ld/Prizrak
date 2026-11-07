@@ -150,6 +150,9 @@ public:
     bool tracciato() const;   // almeno un radar ha la traccia del Prizrak
     std::uint64_t seme() const { return seme_; }
     std::uint64_t impronta() const;
+    // In pace nessuno lancia per una traccia: la catena lavora, l'ordine di fuoco non arriva. Finché non cade una bomba, poi l'allarme fa il giro. Dossier 23 §8.1
+    void armi_ferme(bool si) { armi_ferme_ = si; }
+    bool armi_libere() const { return !armi_ferme_ || t_ >= colpita_da_; }
     void fattore_allerta(double f) { allerta_ritardo_s_ *= f; }   // dalle regole del volo
     void falsi_radar(bool si) { for (auto& r : radar_) r->falsi(si); }
     void allerta_da_fuori(double t) {   // una chiamata da un altro centro: si sta all'erta, senza sapere dove. Dossier 23 §1.8, AMIS
@@ -223,6 +226,8 @@ private:
     std::string chi_ha_visto_;
     double vista_beta_ = 50000.0, vista_beta_allerta_ = 140000.0, vista_frontale_m2_ = 12.0, vista_pianta_m2_ = 70.0, vista_postbruciatore_m2_ = 2000.0, vista_tiene_s_ = 30.0;
     double allerta_da_ = 1e18, allerta_fino_ = -1e18;
+    bool armi_ferme_ = false;
+    double colpita_da_ = 1e18;
     double allerta_ritardo_s_ = 20.0, allerta_durata_s_ = 180.0, allerta_valutazione_s_ = 5.0, allerta_lancio_s_ = 3.0;
 };
 

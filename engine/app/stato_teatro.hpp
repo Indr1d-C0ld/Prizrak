@@ -50,6 +50,7 @@ struct StatoTeatro {
     // Quel che resta dopo: quanto stanno all'erta (cala col tempo), i punti sulla carta, e le ultime notizie. Dossier 23 §8.1
     double tensione = 0.0;
     int serie = 0;
+    bool guerra_aperta = false;   // è saltato tutto: cielo chiuso, oscuramento, armi libere. O ci si è partiti, o ci si è arrivati dalla tensione
     std::vector<std::string> notizie;
 
     bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty() && crateri.empty() && strade_interrotte.empty(); }

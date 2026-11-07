@@ -834,7 +834,12 @@ private:
         int canale = -1;
         bool da_terra = false, soccorso = false, doppia = false;
         Ricezione::Stato stato = Ricezione::Stato::piena;
+        // per il goniometro: chi parla, e l'errore di questa rilevazione
+        int volo = -1;
+        double x = 0, y = 0, z = 0, errore_gradi = 0;
     };
+    int gon_modo_ = 2;   // 0 spento, 1 il rilevamento, 2 anche la cornice su chi si può vedere
+    void disegna_goniometro(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a) const;
     std::unique_ptr<EtereRadio> etere_;
     bool etere_provato_ = false;
     std::deque<SentitaRadio> sentite_;
@@ -854,7 +859,7 @@ private:
     std::vector<Istanza> foto_io_;
     static constexpr int CODICE_PAROL = 3000, IFF_GIUSTO = 017;   // il codice del giorno: quello con cui si parte. STIMA
     std::string nome_proprio_ = "PROPRIO";
-    bool guerra_aperta_ = false;
+    bool guerra_aperta_ = false, armi_ferme_ = false;
     bool iff_acceso() const;
     std::map<std::string, std::unique_ptr<Modello>> modelli_sam_;
     RegistroProve prove_;
@@ -953,6 +958,7 @@ public:
         calendario_toccato_ = true;
         return true;
     }
+    void armi_ferme(bool si) { armi_ferme_ = si; }   // in pace: la difesa non lancia finché non cade una bomba
     void guerra_aperta(bool si) { guerra_aperta_ = si; }   // la missione lo dice: i SAM non aspettano
     void iff_prova(int modo, int codice) { posizioni_["iff_modo"] = modo, iff_codice_ = codice; }
     const VoliVivi* voli_vivi() const { return voli_vivi_.get(); }
@@ -972,7 +978,17 @@ public:
     bool radio_silenzio() const;
     std::string radio_riga() const;
     SuonoRadio suono_radio() const override;
+    void annota_per_prova(const std::string& riga) { annota(riga); }
     const std::deque<SentitaRadio>& sentite() const { return sentite_; }
+    // Il goniometro VHF: da dove viene quel che si sente adesso. Una direzione con il suo errore, niente quota né distanza. La cornice solo su chi è abbastanza vicino da vederlo guardando lì
+    struct RilevamentoRadio {
+        bool attivo = false, cornice = false;
+        double gradi = 0, x = 0, y = 0, z = 0;
+        std::string chi;
+    };
+    RilevamentoRadio rilevamento_radio() const;
+    int modo_goniometro() const { return gon_modo_; }
+    void modo_goniometro(int m) { gon_modo_ = m; }
     int sentite_n() const { return sentite_n_; }
     int sentite_soccorso() const { return sentite_soccorso_; }
     void radio_sintonia(int preimpostato) { posizioni_["canale"] = std::clamp(preimpostato, 0, 19); }   // per le prove

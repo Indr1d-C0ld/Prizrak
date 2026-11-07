@@ -33,11 +33,22 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
+**In pace e in guerra** (*nodo 55, versione 0.55.0*). Il mondo è in pace. Tutti gli ordini, tranne «Porta aperta», sono **azioni da negare**: l'obiettivo non basta, conta anche quel che resta in mano agli altri, e la scheda scrive IN PACE: DA NEGARE. «Porta aperta» è lo scenario «se salta tutto», scrive GUERRA APERTA, e dopo averla volata il teatro resta in guerra.
+
+| | In pace | In guerra aperta |
+|---|---|---|
+| **HAWK della NATO** | La catena lavora: ti segue e ti aggancia, ma **nessuno lancia** per una traccia. Dopo la prima bomba, passati 20 s, l'allarme fa il giro e si tira | Si tira |
+| **SAM dell'est** | Solo se il caccia ha già sparato | Non aspettano |
+| **Cielo** | Traffico civile e militare a ogni sortita; città, piste e siti accesi; i fari dicono la verità | Chiuso dopo la prima sortita; oscuramento; strade vuote; i fari dell'altra parte tacciono o mentono |
+| **Voto** | Le prove lo abbassano: sospetto −1, attribuito −2, crisi −3 | Le prove si vedono e non contano |
+
+**Il fallimento.** Ogni sortita lascia tensione, e la scheda dice a che punto è: calma, qualche domanda, allerta, crisi. **A 4,0 è guerra**: il volo che ce l'ha portata prende voto 1, la notizia arriva sulla telescrivente, e tutti gli ordini diventano di guerra aperta fino a `R`. Per farsi un'idea: un bombardamento con i frammenti trovati vale circa 1; lasciare un rottame vale 2. Si dimezza in circa dieci giorni, ma fra due sortite passano ore. Soglia e pesi sono PROPOSTA DI GIOCO.
+
 **Le strutture si rompono.** *Nodo 27, versione 0.27.0.* Edifici, hangar, caserme, radome, torri, ciminiere, serbatoi e ricoveri del catalogo vanno fuori uso e restano relitti. Una KAB-500L, tutto stima: un edificio al 70% a 15 m e al 30% a 25 m (dalle distanze di Jarrett, dossier 16), un radome o una torre di guardia al 50% a 30 m, un serbatoio al 35% a 30 m, una ciminiera solo quasi centrata, un ricovero rinforzato solo col colpo diretto. **Reattori e piste non si rompono.** Che cosa succede dopo, fra riparazioni, città al buio e colonne ferme, è al §12.1.2.
 
 **Lauda.** Il sito è una stima: il bunker vero non si sa dov'è. Il bunker regge quasi tutto; le tre antenne no, e col bunker o con tutte le antenne fuori uso il centro tace: nessuno riceve più ordini, e ogni batteria fa da sé, come prima del nodo 25 (capitolo 6, §6.3). Conta subito, e dalla scheda degli ordini resta anche alle sortite dopo: le antenne tornano in 8 ore, il bunker in due settimane (§12.1.2).
 
-**Quanto sono difficili, onestamente.** Le ho provate col pilota di prova, che vola una tattica sola, a varie quote, e non è un giudizio definitivo:
+**Quanto sono difficili, onestamente.** I numeri qui sotto sono di quando erano tutte di guerra, prima del nodo 55. In pace le batterie non tirano prima della bomba: si arriva più facilmente al bersaglio, ma si esce peggio, e il voto paga le prove. Ricontrollati in pace solo in parte: Occhio spento col pilota di prova a quota di serie finisce fallita, voto 2; su Cintura nord e Waldheide il volo è ancora in corso dopo 15 minuti, e non so dire come finisce. Le ho provate col pilota di prova, che vola una tattica sola, a varie quote, e non è un giudizio definitivo:
 - **Occhio spento:** riuscita, voto 5, a 300 m; ho rimisurato solo questa quota dopo aver dato al TPS-43E la sua tabella di danni, che mancava.
 - **Cintura nord:** primo HPI colpito; poi il pilota si schianta tornando basso. Con la rotta diritta invece veniva abbattuto prima: il TPS-43E lo vedeva e il centro mandava Flechtdorf. Di qui la rotta larga.
 - **Colonna di Hersfeld:** a 500 e 800 m rientra con un mezzo su due, voto 3. Il pilota sgancia una bomba sola.
@@ -46,7 +57,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 
 Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge, non cambia rotta e non si difende: un voto basso suo non dice che la missione è impossibile, e uno alto non dice che è facile a mano.
 
-## 12.1.2 La guerra continua
+## 12.1.2 Le sortite si seguono
 
 *Nodo 27, versione 0.27.0.* Partendo dalla scheda degli ordini, le sortite si seguono: quel che rompi resta rotto. Il teatro si ricorda di tutto in `replay/teatro.txt`, anche se chiudi il gioco. La scheda mostra le ore di guerra, le sortite e i pezzi fuori uso. **`R`, due volte, sulla scheda:** guerra nuova, teatro intatto. Lo stato di un'altra versione del gioco non si carica.
 
@@ -71,7 +82,7 @@ Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge
 **L'ordine già fatto.** Se l'obiettivo di un ordine è già fuori uso, la scheda lo scrive in rosso con le ore che mancano, calcolate con le squadre e i ricambi di adesso, o dice che non lo ripareranno. L'ordine non parte. Se è fuori uso solo in parte, conta quel che resta: con un HPI già rotto, «Porta aperta» chiede l'altro. Quel che era rotto da prima non vale per l'esito né per il voto.
 
 **Il Prizrak.** Ci sono 4 macchine (proposta di gioco, per un reparto sperimentale), e la scheda dice quante ne restano. A ogni sortita parte la prima pronta.
-- **Abbattuto o schiantato:** quella macchina è persa per sempre. Del pilota il gioco non dice ancora niente. Finite le macchine, finisce la guerra: la scheda non dà più ordini, e resta solo `R`.
+- **Abbattuto o schiantato:** quella macchina è persa per sempre. Del pilota il gioco non dice ancora niente. Finite le macchine, finisce la campagna: la scheda non dà più ordini, e resta solo `R`.
 - **Danneggiato:** la macchina sta in officina per il tempo del guasto peggiore (stime): 6 ore baia o perdite di carburante, 8 idraulica, 12 torretta, 24 motore, 72 motore bruciato.
 - **Rivestimento:** dopo 24 ore di rappezzo si vola, ma per due settimane la firma resta peggiore (la radice del danno, stima). Il briefing lo scrive sulla striscia.
 
@@ -124,7 +135,7 @@ Se le macchine sono tutte in officina, il tempo passa finché una non è pronta.
 - **Città:** punti gialli e bianchi, più fitti nelle grandi. Si vedono anche oltre la foschia che copre il terreno.
 - **Aeroporti e basi:** file bianche sulle piste, lampioni attorno ai siti.
 - **Colonne:** un punto rosso fioco per mezzo, le luci da colonna.
-- **In guerra:** dalla seconda sortita le città sono oscurate, ne resta acceso un punto su tre, e piste e siti si spengono. Una città **senza corrente** (§12.1.2) si spegne del tutto, anche in volo, nell'istante in cui cade la rete.
+- **In guerra aperta** (§12.1.1): le città sono oscurate, ne resta acceso un punto su tre, e piste e siti si spengono. Una città **senza corrente** (§12.1.2) si spegne del tutto, anche in volo, nell'istante in cui cade la rete.
 
 **La luce che si muove.** Scoppi, incendi, motori dei missili e il nostro postbruciatore illuminano terreno e modelli attorno a loro. Di notte un postbruciatore si nota, e un serbatoio in fiamme rischiara la campagna per più di un chilometro (dossier 16 §7.13). Il fumo di notte si vede quanto il terreno, non è più chiaro.
 
@@ -282,6 +293,7 @@ Nel debriefing vedi quando un centro ha avuto la tua eco, chi ci ha fatto caso e
 - **Quando va storto si sente.** MAYDAY, con il settore che tace per due minuti. PAN PAN per il malato a bordo. Riattaccate, uccelli, nebbia e alternato. Chi ha perso la radio lo chiamano, poi su 121,5. Due che parlano insieme fanno un fischio, e il controllore chiede di ripetere. A volte un pilota ripete male, e il controllore quasi sempre lo corregge.
 - **Gli ordini passano di qui.** Il volo vira quando ha ripetuto l'ordine: chi ha perso la radio non vira.
 - **Se si accorgono di te.** Non senti «scramble»: senti gli effetti. Un controllore che avvisa di traffico sconosciuto, un pilota che racconta di un aereo vicino senza luci. Dopo che i militari sono stati avvisati, a volte una chiamata su 121,5 a un aereo non identificato, con la posizione **che ha la traccia, non quella vera**. Se la traccia punta a est, davanti c'è BRASS MONKEY. Può anche essere un eco falso.
+- **Il goniometro** (*nodo 55*). Un cercatore VHF: dice **da dove viene** quel che senti, senza quota né distanza, con un errore fino a ±8°, il doppio se la voce è sporca. Non emette. Sull'HUD, finché parla e per 3 s dopo, un tratto verticale sulla direzione col nome di chi parla; fuori dal vetro, una freccia sul lato con nome e prua. Se la voce è sporca, al posto del nome c'è un `?`. **Se chi parla è un aereo abbastanza vicino da vederlo guardando lì, una cornice sull'aereo vero**: di giorno un civile fino a 25 km e un militare fino a 12; di notte le luci di un civile fino a 30 km e un militare spento solo a 1,5 km; mai oltre la visibilità del momento. Due che parlano insieme confondono l'ago: niente. Colpita la radio, il goniometro è perso. Pagina **NAV**, **RAD**, campo **GON** con **CAM**, poi **+** e **−**: `OFF`, `RIL` solo la direzione, `COR` anche la cornice. Portate ed errori sono stime; il goniometro stesso è una scelta di progetto (nessuna fonte per l'R-862), come questo modo di mostrarlo.
 - **Il tasto.** Il 5 sulla manetta emette, solo con la leva **SILENZIO** abbassata. Chi è in frequenza sente uno scatto e chiede chi è, e il fatto resta nel debriefing. Rispondere a parole non si può.
 
 Le frequenze non sono del 1986: la più recente che si è trovata è del 1975, alcune sono inventate, e i settori sono rettangoli ricostruiti. Le stime e le fonti stanno in `data/traffico_aereo/radio.toml`. Che l'R-862 senta la banda civile è una scelta di progetto: nessuna fonte lo conferma. I ritmi sono quelli che nascono dai voli: a Francoforte sulla torre 3–4 trasmissioni al minuto come nel dossier, a terra e al radar 2–3, meno del dossier, e in rotta circa una. Non si aggiungono frasi senza un fatto dietro.
@@ -337,7 +349,7 @@ Decide chi ha la prova, **in giorni**, e può tacere se mostrarla costa di più:
 
 A volte un caccia decollato per colpa tua ha un incidente: nessuno ti accusa, ma l'allerta sale. La **tensione** resta fra una sortita e l'altra e si dimezza in circa dieci giorni. Con tensione alta i caccia partono prima e il comando decide più in fretta. Le prime notizie arrivano sulla telescrivente del briefing. **Nelle missioni di pace** quel che resta in mano agli altri toglie punti al voto: sospetto −1, attribuito −2, crisi −3. Le regole sono proposte di gioco.
 
-**Che cosa non fanno ancora.** Le sei missioni di oggi sono tutte di guerra aperta: le prove si vedono, ma nessuno chiede conto, e dopo la prima sortita il cielo è chiuso. Le missioni di pace arrivano col nodo 55, e solo allora tutto questo si paga davvero. L'uomo vivo arriverà con l'eiezione. Un illuminatore non si aggancia all'aereo sbagliato; non ci sono i mezzi a terra in pista, né le chiamate fra un aereo e l'altro.
+**Che cosa non fanno ancora.** Le missioni di pace ci sono dal nodo 55, ma sono ancora raid: mancano quelle di sola ricognizione e fotografia. L'uomo vivo arriverà con l'eiezione. Un illuminatore non si aggancia all'aereo sbagliato; non ci sono i mezzi a terra in pista, né le chiamate fra un aereo e l'altro.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 
@@ -378,7 +390,7 @@ Le strutture del catalogo sulla carta seguono ancora le regole di §12.1.2. Il R
 
 ## 12.2 «Porta aperta»
 
-*Prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
+*Lo scenario «se salta tutto»: prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
 varco della prima ondata del reggimento. Dovete distruggerne i due **HPI**, gli illuminatori: senza di loro i suoi
 missili non si guidano. Avete **due KAB-500L** e il laser della torretta. La posizione della batteria è «vecchia di 6
 ore»; nel gioco, per ora, è quella vera.
@@ -499,7 +511,7 @@ Sei pagine: le frecce a sinistra e a destra le sfogliano, o un clic sulla lingue
 | **RADAR** | Per ogni radar la probabilità di scoperta nel tempo, in rosso quando ti ha scoperto, i secondi in traccia, i passaggi, la distanza minima. Sotto, che cosa ne sapevano i centri, e la Beryoza |
 | **PROVE** | I quattro valori, chi ha che cosa, e quel che succede nei giorni dopo (§12.1.5) |
 
-Nella scena il mondo è com'è alla fine del volo: se hai distrutto un sito, lo vedi distrutto anche nella figurina di prima. Solo l'aereo è dov'era.
+La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era allora, col fumo e gli aerei di quel momento. Sempre con la luce del giorno, per poterla leggere.
 
 **Nel replay** la linea del tempo ha le stesse tacche, sopra le strisce dei radar. Quando passa un evento grave, in basso a sinistra sulla carta compare per sei secondi la sua figurina (§15.3).
 
@@ -533,7 +545,7 @@ Un sito protetto danneggiato conta anche se non lo hai visto: i contrassegni sui
 
 ## 12.6 Che cosa non c'è ancora
 
-- Niente seme, editor, carriera. Le sortite si seguono (§12.1.2), e la guerra finisce solo quando finiscono le macchine: non si può ancora vincerla.
+- Niente seme, editor, carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
 - Il pianificatore del dossier: niente rischio di scoperta per tratto, niente quote di scia, niente quote per punto.

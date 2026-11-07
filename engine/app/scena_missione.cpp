@@ -1,4 +1,5 @@
 #include "scena_missione.hpp"
+#include "prove.hpp"
 #include "tavolo.hpp"
 
 #include <algorithm>
@@ -126,6 +127,7 @@ void ScenaMissione::apri_scelta() {
     for (const auto& f : file) {
         const DatiMissione q = DatiMissione::carica(f.string(), volo_->terreno());
         VoceOrdine o;
+        o.guerra = q.guerra_nel_foglio;
         o.file = f.string(), o.nome = q.nome, o.sommario = q.sommario, o.difficolta = q.difficolta, o.ordine = q.ordine, o.altri_siti = q.altri_siti;
         o.posto = q.posto, o.colonna = q.colonna, o.luogo = q.luogo, o.primari = q.primari, o.mezzi = q.mezzi, o.strutture = q.strutture, o.punto = q.punto_raggio_m > 0.0;
         ordini_.push_back(std::move(o));
@@ -487,7 +489,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
     ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
     stampino_.disegna(t, 320, 34, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro, tinta::PENNA + 1, Allinea::centro);
-    a14_.disegna(t, 320, 60, "ORDINI DI COMBATTIMENTO", tinta::S_NERO, Allinea::centro);
+    a14_.disegna(t, 320, 60, "ORDINI", tinta::S_NERO, Allinea::centro);
     for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
         const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
         const Rettangolo q = riga_ordine(i);
@@ -499,7 +501,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
         b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
         if (o.gia_fuori_uso) b7_.disegna(t, q.x + 6, q.y + 38, o.riparato_fra_h < 0.0 ? "OBIETTIVO FUORI USO: NON LO RIPARANO, SENZA SQUADRE O RICAMBI" : "OBIETTIVO FUORI USO: LO RIPARANO FRA " + std::to_string(static_cast<int>(std::ceil(o.riparato_fra_h))) + " ORE", tinta::MATITA_ROSSA);
-        else b7_.disegna(t, q.x + 6, q.y + 38, o.altri_siti ? "TUTTO IL TEATRO ACCESO: ANCHE LE BATTERIE VICINE" : "SOLO LA DIFESA DELLA MISSIONE", tinta::S_NERO);
+        else b7_.disegna(t, q.x + 6, q.y + 38, std::string(o.guerra || stato_.guerra_aperta ? "GUERRA APERTA · " : "IN PACE: DA NEGARE · ") + (o.altri_siti ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DELLA MISSIONE"), tinta::S_NERO);
     }
     if (!stato_.vuoto()) {
         DatiMissione adesso = dm_;
@@ -509,7 +511,12 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         std::string data = adesso.data.substr(0, adesso.data.rfind(' '));
         for (auto& ch : data) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
         b7_.disegna(t, 320, 422, data + ", ORE " + ora + " · SORTITE " + std::to_string(stato_.sortite) + " · PRIZRAK " + std::to_string(stato_.macchine_rimaste()) + " DI " + std::to_string(stato_.flotta.size()) + " · PEZZI FUORI USO " + std::to_string(stato_.perdite.size()), stato_.senza_macchine() ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
-        b7_.disegna(t, 320, 432, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : stato_.senza_macchine() ? "NON RESTA NESSUN PRIZRAK. R: NUOVA GUERRA" : "R: NUOVA GUERRA", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, 320, 432, chiede_nuova_guerra_ ? "R ANCORA UNA VOLTA: IL TEATRO TORNA INTATTO" : stato_.senza_macchine() ? "NON RESTA NESSUN PRIZRAK. R: DA CAPO" : "R: DA CAPO", chiede_nuova_guerra_ ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+    }
+    if (stato_.tensione > 0.0 || stato_.guerra_aperta) {
+        std::string tensione = stato_.guerra_aperta ? std::string("GUERRA APERTA") : std::string("TENSIONE: ") + nome_tensione(stato_.tensione);
+        for (auto& ch : tensione) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+        b7_.disegna(t, 320, 412, tensione, stato_.guerra_aperta || stato_.tensione >= 2.0 ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
     b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
@@ -634,7 +641,11 @@ void ScenaMissione::fine_volo() {
     registro_.testa.impronta_finale = impronta();
     registro_.testa.fine = static_cast<std::uint8_t>(missione_->fine());
     registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());
-    missione_->prove_finali(volo_->esito_prove().negabilita);
+    {
+        const EsitoProve e = volo_->esito_prove();
+        missione_->prove_finali(e.negabilita, !dm_.guerra && stato_.tensione + e.tensione >= TENSIONE_GUERRA);
+    }
+    while (!scatti_attesi_.empty()) figurine_del_volo();   // quel che resta, col mondo di adesso che è quasi quello
     registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
     debriefing_prepara();
     ultimo_replay_.clear();
@@ -661,6 +672,10 @@ void ScenaMissione::fine_volo() {
 }
 
 void ScenaMissione::nuova() {
+    scatti_attesi_.clear();
+    figurine_.clear();
+    visti_missione_ = visti_registro_ = 0;
+    impatti_visti_ = 0;
     // le regole del volo valgono da qui: cambiate in pausa, aspettano il decollo dopo
     volo_->imposta_regole(opzioni_.regole);
     volo_->imposta_altri_siti(dm_.altri_siti || opzioni_.regole.altri_siti);
@@ -668,7 +683,9 @@ void ScenaMissione::nuova() {
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
+    dm_.guerra = dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_;
     volo_->guerra_aperta(dm_.guerra);
+    volo_->armi_ferme(!dm_.guerra);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     volo_->usa_meteo(dm_.regime);
     volo_->imposta_sole(dm_.giorno_anno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
@@ -762,6 +779,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, c.fine_missione || chiudi_volo_);
             chiudi_volo_ = false;
+            figurine_del_volo();   // solo disegno: non tocca la simulazione
             registro_.aggiungi(cv, volo_->ultimo_brandeggio());
             if (missione_->finita()) fine_volo();
             if (registro_.passi() % RegistroComandi::PASSI_CONTROLLO == 0) registro_.controllo(impronta());

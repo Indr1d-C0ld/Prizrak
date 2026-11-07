@@ -305,6 +305,7 @@ void DifesaAerea::segna_distrutto(const std::string& nome) {
 
 void DifesaAerea::colpo(double x, double y, double z, const std::string& testata) {
     ++colpi_;
+    colpita_da_ = std::min(colpita_da_, t_ + allerta_ritardo_s_);
     for (std::size_t k = 0; k < elementi_.size(); ++k) {
         ElementoSito& e = elementi_[k];
         if (e.distrutto) continue;
@@ -328,6 +329,7 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
 
 void DifesaAerea::colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi) {
     ++colpi_;
+    colpita_da_ = std::min(colpita_da_, t_ + allerta_ritardo_s_);
     for (std::size_t k = 0; k < elementi_.size(); ++k) {
         ElementoSito& e = elementi_[k];
         if (e.distrutto || !danni_sito_.contro(e.ruolo, testata)) continue;
@@ -632,7 +634,7 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     }
     // pronta al lancio: un MIM-23B alla volta per batteria, dai lanciatori della sezione, il successivo quando il precedente è finito e passato l'intervallo dello scenario
     const bool in_volo = std::any_of(missili_.begin(), missili_.end(), [&](const MissileHawk& m) { return m.lanciatore >= 0 && elementi_[static_cast<std::size_t>(m.lanciatore)].batteria == indice; });
-    if (hawk_ && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) lancia(indice, t, p);
+    if (hawk_ && armi_libere() && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) lancia(indice, t, p);
 }
 
 void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const FirmaRadar& firma, double prua_prizrak,

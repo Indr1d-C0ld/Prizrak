@@ -133,6 +133,8 @@ messaggio dice perché.
 
 I nastri fino alla versione 0.48 si rivedono senza traffico nei radar: è come erano stati volati, e restano fedeli. Il debriefing lo segnala come regola non standard.
 
+I nastri fino alla 0.54 si rivedono in guerra aperta, com'erano stati volati (§12.1.1).
+
 **Nastri fatti col traffico prima della 0.52.** I nastri delle versioni dalla 0.48 alla 0.51 si aprono, ma possono risultare non fedeli: ora i voli vicini reagiscono e seguono altre rotte a terra, quindi il mondo non è più lo stesso di quando sono stati registrati.
 
 ## 15.7 Quanto pesa

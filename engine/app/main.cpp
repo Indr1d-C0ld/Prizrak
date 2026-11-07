@@ -29,6 +29,7 @@
 //   prizrak --istantanea-debriefing <file>     senza finestra: tutta la missione col pilota di prova, poi il debriefing
 //   prizrak --debriefing-pagina <n> ...        con --istantanea-debriefing: quella pagina, da 0
 //   prizrak --debriefing-evento <n> ...        e quell'evento, da 0
+//   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
 //   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
 //   prizrak --replay <file.prz>                finestra: rivede un volo
 //   prizrak --istantanea-replay <file> <nastro.prz> [s]   senza finestra: il replay all'istante s, in vista divina o --vista
@@ -141,6 +142,7 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le istantanee
+std::string missione_scelta = "porta_aperta";
 
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
                     const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle, int radio = 0, const std::string& regola = {}) {
@@ -228,7 +230,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
 // fino alla fine della missione, al più 15 minuti)
 int istantanea_missione(const std::string& dati, const std::string& file, double secondi, const SceltaVista& vista,
                         const std::string& salva_nastro) {
-    ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
+    ScenaMissione m(dati, dati + "/missioni/" + missione_scelta + ".toml");
     PilotaProva pilota;
     if (secondi != 0.0) {
         ComandiBanco c;
@@ -360,6 +362,7 @@ int main(int argc, char** argv) {
             else if (a == "--radio" && i + 1 < argc) radio_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-pagina" && i + 1 < argc) pagina_debriefing_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-evento" && i + 1 < argc) evento_debriefing_scelto = std::stoi(argv[++i]);
+            else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
             else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];
             else if (a == "--cella" && i + 1 < argc) {
                 std::string v = argv[++i];

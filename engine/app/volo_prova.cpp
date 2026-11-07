@@ -786,7 +786,7 @@ void VoloProva::luci_della_scena() {
     }
     // le luci a terra: dalla seconda sortita oscurate, e quelle senza corrente spente
     prepara_luci();
-    const bool in_guerra = stato_.sortite > 0;
+    const bool in_guerra = stato_.guerra_aperta;
     for (const Bengala& b : bengala_)
         if (std::hypot(b.x - s.x, b.y - s.y) < LONTANO_M * 2.0) luci_ora_.push_back({static_cast<float>(b.x), static_cast<float>(b.y), static_cast<float>(b.z), static_cast<std::uint8_t>(blocco::SISTEMA + 15), 3});
     for (const auto& g : luci_gruppi_) {
@@ -1013,6 +1013,9 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
         s.tensione += e.tensione;
         s.serie += e.serie;
         s.notizie.clear();
+        // la guerra: o ci si è partiti, o la tensione ci ha portati. Quella è l'unica notizia
+        if (!s.guerra_aperta && !guerra_aperta_ && s.tensione >= TENSIONE_GUERRA) s.notizie.push_back("Mosca e Washington: la crisi è precipitata, è guerra");
+        s.guerra_aperta = s.guerra_aperta || guerra_aperta_ || s.tensione >= TENSIONE_GUERRA;
         for (const Conseguenza& q : e.dopo)
             if (!q.chi.empty() && s.notizie.size() < 2) s.notizie.push_back(q.chi + ": " + q.testo);
     }
@@ -1313,8 +1316,8 @@ Popolamento::Traffico VoloProva::traffico_ora() const {
     const double giorno = ora < 5.0 ? 0.1 : ora < 6.0 ? 0.3 : ora < 10.0 ? 1.0 : ora < 16.0 ? 0.65 : ora < 20.0 ? 1.0 : 0.3;
     const int settimana = (cielo_giorno_ + 2) % 7;   // il 1° gennaio 1986, giorno 1, è mercoledì; 0 è domenica
     const double festa = settimana == 0 ? 0.55 : settimana == 6 ? 0.7 : 1.0;
-    // La situazione (§2.7). Alla prima sortita la guerra è appena cominciata e la gente è ancora per strada; dopo, le strade si svuotano e i treni si fermano
-    const bool guerra = stato_.sortite > 0;
+    // La situazione (§2.7). In pace, e alla prima sortita di una guerra, la gente è ancora per strada; in guerra aperta le strade si svuotano e i treni si fermano
+    const bool guerra = stato_.guerra_aperta;
     tr.fattore = giorno * festa * (guerra ? 0.25 : 0.7) * regole_.traffico;
     tr.fattore_treni = (guerra ? 0.15 : 0.7) * regole_.traffico;
     tr.luci = notte_;   // l'oscuramento: fanali schermati, visibili solo da vicino
@@ -2078,6 +2081,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->doppler(avionica_.funziona(Avionica::doppler));
     if (difesa_) difesa_->rsbn(avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN);
     const bool nel_cielo = cielo_passo();
+    if (difesa_) difesa_->armi_ferme(armi_ferme_);
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
     if (nel_cielo) {
         quadri_passo(static_cast<double>(passi_) / 60.0, dt);
@@ -2150,6 +2154,7 @@ BersaglioRadar VoloProva::bersaglio() const {
 }
 
 void VoloProva::azzera_interfaccia() {
+    gon_modo_ = 2;
     // quel che si è toccato in un volo non resta in quello dopo: un nastro riparte sempre dallo stesso banco
     canale_ = Canale::tv;
     sportello_modo_ = 0;
@@ -2267,7 +2272,7 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
 }
 
 bool VoloProva::prepara_calendario() {
-    if (cielo_giorno_ < 0 || stato_.sortite > 0 || regole_.traffico_aereo <= 0.0) return false;   // dopo la prima sortita è guerra, e il cielo è chiuso
+    if (cielo_giorno_ < 0 || stato_.guerra_aperta || regole_.traffico_aereo <= 0.0) return false;   // è la guerra aperta che chiude il cielo, non una sortita
     if (!calendario_provato_) {
         calendario_provato_ = true;
         if (const std::string f = dati_ + "/traffico_aereo/rete.toml"; std::filesystem::exists(f)) calendario_ = std::make_unique<CalendarioAereo>(CalendarioAereo::carica(f, terreno_));

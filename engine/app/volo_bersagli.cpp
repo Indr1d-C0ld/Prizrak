@@ -115,7 +115,7 @@ void VoloProva::scorri_lista(int verso) {
 VoloProva::FaroInGuerra VoloProva::faro_in_guerra(int faro) const {
     // la prima sortita li trova accesi. Poi, a ogni sortita, ognuno a modo suo
     const Faro& f = fari_[static_cast<std::size_t>(faro)];
-    if (!f.nemico || stato_.sortite == 0) return FaroInGuerra::acceso;
+    if (!f.nemico || !stato_.guerra_aperta) return FaroInGuerra::acceso;
     std::uint64_t h = (static_cast<std::uint64_t>(stato_.sortite) * 0x9E3779B97F4A7C15ull) ^ ((static_cast<std::uint64_t>(faro) + 1) * 0xC2B2AE3D27D4EB4Full);
     h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
     h ^= h >> 27;

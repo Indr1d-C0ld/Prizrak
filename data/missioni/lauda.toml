@@ -10,7 +10,7 @@ sommario = "Le antenne del centro di controllo: senza, ogni batteria fa da sé."
 difficolta = "DIFFICILE"
 carta = "CARTA DI LAVORO · FRANCONIA"
 
-guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
+guerra = false   # in pace: quel che resta in mano agli altri pesa sul voto
 [meteo]
 vento_m_s = 4.0
 
@@ -64,21 +64,21 @@ esemplare = "Esemplare № 1"
 protocollo = "Prot. № 164/S   17.10.86"
 foto = "Foto 4  14.10.86"
 righe = [
-  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "ORDINE SPECIALE № {ordine}",
   "al pilota del T-6S",
   "{data}, ore {ora}",
   "",
-  "1. Situazione: a Lauda il centro",
-  "   che assegna i bersagli alle",
-  "   batterie HAWK. Il bunker regge,",
-  "   le antenne no.",
-  "2. Compito: abbattere le tre",
-  "   antenne entro le {finestra}.",
-  "   Sito da una stima: controllare.",
+  "1. In pace. A Lauda il centro che",
+  "   assegna i bersagli alle batterie",
+  "   HAWK. Bunker duro, antenne no.",
+  "2. Compito: abbattere le tre antenne",
+  "   entro le {finestra}. Sito da una",
+  "   stima: controllare.",
   "3. Armi: 2 KAB-500L, laser.",
-  "4. Passare fra Schweinfurt e",
-  "   Kitzingen, oltre i 15 km.",
-  "5. Emissioni radar vietate.",
+  "4. Fra Schweinfurt e Kitzingen,",
+  "   oltre i 15 km.",
+  "5. Emissioni vietate. Se ti vedono,",
+  "   nessuno sa di te: si nega tutto.",
   "6. Meteo: sereno, foschia a",
   "   45 km, vento 250° 4.",
   "",

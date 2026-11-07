@@ -8,6 +8,7 @@
 #include <cmath>
 #include <numbers>
 #include <numeric>
+#include <sstream>
 #include <vector>
 
 #include "grafica/tela.hpp"
@@ -450,9 +451,25 @@ void ScenaReplay::disegna_figurina_evento(Tela& t) {
     }
     if (scelto < 0) return;
     const auto& e = eventi_[static_cast<std::size_t>(scelto)];
-    const int x = CARTA.x + 6, y = CARTA.y + CARTA.h - H - 20;
-    t.rettangolo_pieno(x - 2, y - 2, W + 4, H + 18, blocco::NERI);
-    t.cornice(x - 2, y - 2, W + 4, H + 18, e.classe.gravita >= 70 ? ROSSO : BOLLA);
+    // il testo tutto, a capo sulle parole: il riquadro cresce verso l'alto
+    std::vector<std::string> righe;
+    std::string riga;
+    std::istringstream parole(maiuscolo(e.testo));
+    for (std::string p; parole >> p;) {
+        const std::string prova = riga.empty() ? p : riga + " " + p;
+        if (!riga.empty() && b7_.misura(prova) > W) {
+            righe.push_back(riga);
+            riga = p;
+        } else {
+            riga = prova;
+        }
+    }
+    if (!riga.empty()) righe.push_back(riga);
+    constexpr int H_RIGA = 9;
+    const int alto_testo = 4 + static_cast<int>(righe.size()) * H_RIGA;
+    const int x = CARTA.x + 6, y = CARTA.y + CARTA.h - H - alto_testo - 6;
+    t.rettangolo_pieno(x - 2, y - 2, W + 4, H + alto_testo + 4, blocco::NERI);
+    t.cornice(x - 2, y - 2, W + 4, H + alto_testo + 4, e.classe.gravita >= 70 ? ROSSO : BOLLA);
     if (e.classe.icona == IconaEvento::scena_aereo || e.classe.icona == IconaEvento::scena_terra) {
         if (figurina_evento_ != scelto) {
             figurina_evento_ = scelto;
@@ -473,9 +490,7 @@ void ScenaReplay::disegna_figurina_evento(Tela& t) {
     } else {
         disegna_icona(t, x, y, W, H, e.classe.icona, blocco::NERI + 1, e.classe.gravita >= 70 ? ROSSO : BOLLA);
     }
-    std::string testo = maiuscolo(e.testo);
-    while (b7_.misura(testo) > W && testo.size() > 4) testo.pop_back();
-    b7_.disegna(t, x, y + H + 3, testo, BIANCO);
+    for (std::size_t i = 0; i < righe.size(); ++i) b7_.disegna(t, x, y + H + 3 + static_cast<int>(i) * H_RIGA, righe[i], BIANCO);
 }
 
 void ScenaReplay::disegna_tempo(Tela& t) {

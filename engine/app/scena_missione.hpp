@@ -7,6 +7,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "opzioni.hpp"
@@ -50,6 +51,8 @@ public:
     int evento_debriefing() const { return evento_d_; }
     int eventi_debriefing() const { return static_cast<int>(eventi_d_.size()); }
     void evento_debriefing(int e) { evento_d_ = e; }
+    void guerra_forzata(bool si) { guerra_forzata_ = si; }   // un nastro di quando era tutta guerra
+    int figurine_scattate() const { return static_cast<int>(figurine_.size()); }
     VoloProva& volo() { return *volo_; }
     const VoloProva& volo() const { return *volo_; }
     const Missione& missione() const { return *missione_; }
@@ -72,7 +75,7 @@ public:
     struct VoceOrdine {
         std::string file, nome, sommario, difficolta;
         int ordine = 0;
-        bool altri_siti = false;
+        bool altri_siti = false, guerra = false;
         // l'obiettivo: se è già fuori uso non è un ordine da dare, finché non lo riparano
         std::string posto, colonna, luogo;
         std::vector<std::string> primari;
@@ -128,14 +131,28 @@ private:
     void pagina_radar(Tela& t);
     void pagina_prove(Tela& t);
     void disegna_linea_tempo(Tela& t);
-    void disegna_figurina(Tela& t, int x, int y, int w, int h, int evento);
+    void disegna_figurina(Tela& t, int x, int y, int evento);
+    // La scena di un evento si scatta quando succede: nel debriefing il mondo sarebbe già quello di fine volo
+    struct ScattoAtteso {
+        double t = 0.0;
+        std::string testo;
+        IconaEvento icona = IconaEvento::scena_aereo;
+        int impatto = 0;   // il suo numero fra gli impatti, se è un impatto
+    };
+    using ChiaveFigurina = std::pair<double, std::string>;
+    void figurine_del_volo();   // ne scatta al massimo una per passo
+    std::vector<std::uint8_t> scatta_figurina(const ScattoAtteso& s, bool dal_vivo);
+    std::deque<ScattoAtteso> scatti_attesi_;
+    std::map<ChiaveFigurina, std::vector<std::uint8_t>> figurine_;
+    std::size_t visti_missione_ = 0, visti_registro_ = 0;
+    int impatti_visti_ = 0;
+    bool guerra_forzata_ = false;
     struct EventoAnalisi {
         double t = 0.0;
         std::string testo;
         ClasseEvento classe;
     };
     std::vector<EventoAnalisi> eventi_d_;
-    std::map<int, std::vector<std::uint8_t>> figurine_;
     int pagina_d_ = 0, evento_d_ = 0, prima_riga_d_ = 0, dir_x_d_ = 0, dir_y_d_ = 0;
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);

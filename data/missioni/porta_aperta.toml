@@ -12,7 +12,7 @@ scenario = "slice_fulda"            # data/scenari/<scenario>.toml
 sommario = "La batteria di Reiterswiesen copre il varco della prima ondata."
 difficolta = "PRIMA MISSIONE"
 
-guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
+guerra = true   # lo scenario «se salta tutto»: dopo questa, il teatro è in guerra aperta
 [meteo]
 regime = "tavola5"                  # il cielo sereno della tavola 5, fissato: è la prima missione, e il volo di prova del pilota
 vento_m_s = 4.0                     # il vento a 6 m del punto 6 del briefing: da qui la turbolenza

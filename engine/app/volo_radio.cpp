@@ -1,15 +1,22 @@
 // Il Prizrak ascolta (nodo 52; dossier 23 §5.11): la sintonia del pannello R-862, più la guardia. Quel che si sente dipende da dove si è: basso, i piloti in alto sì e i controllori no.
 // Fuori dalla simulazione: niente di qui entra nell'impronta. Rispondere emette, e chi ascolta lo sente: resta un fatto.
 
+#include <cmath>
 #include <filesystem>
+#include <numbers>
 
 #include "volo_prova.hpp"
 
 namespace prizrak {
 
 namespace {
+constexpr double G = std::numbers::pi / 180.0;
 constexpr double RESTA_S = 7.0;      // quanto una frase resta sulla striscia, dopo che è finita
 constexpr double P_APPELLO = 0.6;    // STIMA: non sempre chi ha una traccia chiama su 121,5. Dossier 23 §8.3
+// Il goniometro VHF: nessuna fonte per l'R-862, è una scelta di progetto (docs/06, §8). Gli errori da un ±5–10° tipico di un cercatore VHF dell'epoca: STIMA
+constexpr double GON_ERRORE_GRADI = 8.0, GON_RESTA_S = 3.0;
+// Dove un occhio, sapendo dove guardare, trova l'aereo. Di giorno; di notte le luci di un civile, e un militare spento solo da vicino. STIMA, dossier 23 §6
+constexpr double VISTA_CIVILE_M = 25000.0, VISTA_MILITARE_M = 12000.0, VISTA_LUCI_M = 30000.0, VISTA_SPENTO_M = 1500.0;
 constexpr double APPELLO_MIN_S = 180.0, APPELLO_PIU_S = 300.0;   // dopo che il militare è stato avvisato: 8–15 minuti dalla traccia
 }  // namespace
 
@@ -131,11 +138,93 @@ void VoloProva::radio_ascolta(double t_s) {
         s.soccorso = q.canale == etere_->canale_soccorso();
         s.stato = r.stato, s.perdita_db = r.perdita_db;
         s.voce = q.da_terra ? 110.0 + 25.0 * (q.canale % 4) : 105.0 + 7.0 * (q.volo % 11);
+        s.volo = q.volo;
+        const AntennaRadio da = q.da_terra ? etere_->antenna_migliore(q, st.x, st.y, st.z) : AntennaRadio{q.x, q.y, q.z};
+        s.x = da.x, s.y = da.y, s.z = da.z;
+        // l'errore di questa rilevazione: sempre lo stesso per quella frase, e più largo se si sente male
+        const std::uint64_t h = q.numero * 0x9E3779B97F4A7C15ull;
+        const double somma = static_cast<double>((h >> 40) & 0xFFFFFF) * 0x1.0p-24 + static_cast<double>((h >> 8) & 0xFFFFFF) * 0x1.0p-24 - 1.0;
+        s.errore_gradi = somma * GON_ERRORE_GRADI * (r.stato == Ricezione::Stato::sporca ? 2.0 : 1.0);
         sentite_.push_back(std::move(s));
         ++sentite_n_;
         if (q.canale == etere_->canale_soccorso()) ++sentite_soccorso_;
         if (sentite_.size() > 40) sentite_.pop_front();
     }
+}
+
+VoloProva::RilevamentoRadio VoloProva::rilevamento_radio() const {
+    RilevamentoRadio out;
+    if (!etere_ || gon_modo_ == 0 || !radio_accesa() || radio_guasto_ > 0) return out;
+    const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+    // l'ultima che si è sentita. Due insieme: l'ago non sa dove andare
+    for (auto s = sentite_.rbegin(); s != sentite_.rend(); ++s) {
+        if (t_s < s->t0 || t_s > (s->t_perso >= 0.0 ? s->t_perso : s->t1) + GON_RESTA_S || s->doppia) continue;
+        const auto& st = aereo_.stato();
+        out.x = s->x, out.y = s->y, out.z = s->z;
+        bool militare = s->volo < 0;
+        if (!s->da_terra && s->volo >= 0 && calendario_) {
+            const PosaVolo p = posa_volo(s->volo, t_s, true);
+            out.x = p.x, out.y = p.y, out.z = p.z;
+            const VoloCalendario& v = calendario_->voli()[static_cast<std::size_t>(s->volo)];
+            militare = v.base >= 0 || v.patto;
+            out.chi = v.nominativo;
+        } else {
+            out.chi = etere_->canali()[static_cast<std::size_t>(s->canale)].stazione;
+        }
+        if (s->stato == Ricezione::Stato::sporca) out.chi = "?";   // il nominativo si è perso nel fruscio
+        out.attivo = true;
+        out.gradi = std::fmod(std::atan2(out.x - st.x, out.y - st.y) / G + s->errore_gradi + 360.0, 360.0);
+        if (gon_modo_ == 2 && !s->da_terra) {
+            const bool notte = sole_el_ < 3.0;
+            const double vista = std::min(notte ? (militare ? VISTA_SPENTO_M : VISTA_LUCI_M) : (militare ? VISTA_MILITARE_M : VISTA_CIVILE_M), meteo_ora_.visibilita_m);
+            out.cornice = std::hypot(out.x - st.x, out.y - st.y, out.z - st.z) < vista;
+        }
+        return out;
+    }
+    return out;
+}
+
+void VoloProva::disegna_goniometro(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a) const {
+    const RilevamentoRadio g = rilevamento_radio();
+    if (!g.attivo) return;
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
+    const auto proietta = [&](double dx, double dy, double dz, int& sx, int& sy) {
+        const V3 q = cam.in_camera({a.x + dx, a.y + dy, a.z + dz});
+        if (q.z < 1.0) return false;
+        sx = static_cast<int>(std::lround(cam.cx() + cam.focale() * q.x / q.z));
+        sy = static_cast<int>(std::lround(cam.cy() - cam.focale() * q.y / q.z));
+        return sx >= r.x + 8 && sx < r.x + r.w - 8 && sy >= r.y + 8 && sy < r.y + r.h - 8;
+    };
+    // chi si può vedere: la sua cornice, solo agli angoli
+    int sx = 0, sy = 0;
+    if (g.cornice && proietta(g.x - a.x, g.y - a.y, g.z - a.z, sx, sy)) {
+        constexpr int LATO = 8, ANGOLO = 3;
+        for (const int ox : {-1, 1})
+            for (const int oy : {-1, 1}) {
+                t.linea_orizzontale(std::min(sx + ox * LATO, sx + ox * (LATO - ANGOLO)), std::max(sx + ox * LATO, sx + ox * (LATO - ANGOLO)), sy + oy * LATO, chiaro);
+                t.linea_verticale(sx + ox * LATO, std::min(sy + oy * LATO, sy + oy * (LATO - ANGOLO)), std::max(sy + oy * LATO, sy + oy * (LATO - ANGOLO)), chiaro);
+            }
+        fosforo_.disegna(t, sx, sy + LATO + 2, g.chi, chiaro, Allinea::centro);
+        return;
+    }
+    // Il rilevamento: una direzione e basta, quindi un tratto verticale sull'orizzonte a quella prua. Non dice né quota né distanza
+    const double p = g.gradi * G, sopra = std::tan(5.0 * G), m = 1000.0;
+    int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    if (proietta(std::sin(p) * m, std::cos(p) * m, 0.0, sx, sy)) {
+        const bool alto = proietta(std::sin(p) * m, std::cos(p) * m, sopra * m, x0, y0), basso = proietta(std::sin(p) * m, std::cos(p) * m, -sopra * m, x1, y1);
+        if (alto && basso) t.linea(x0, y0, x1, y1, verde);
+        fosforo_.disegna(t, alto ? x0 : sx, (alto ? y0 : sy) - 9, g.chi, verde, Allinea::centro);
+        return;
+    }
+    // fuori dal vetro: una freccia sul lato, col nome e la prua da cui viene
+    const double rel = std::remainder(g.gradi - a.prua, 360.0);
+    const int y = r.y + 40, x = rel < 0.0 ? r.x + 12 : r.x + r.w - 12, verso = rel < 0.0 ? -1 : 1;
+    t.linea(x - verso * 6, y, x, y, verde);
+    t.linea(x, y, x - verso * 3, y - 3, verde);
+    t.linea(x, y, x - verso * 3, y + 3, verde);
+    char gradi[8];
+    std::snprintf(gradi, sizeof gradi, "%03d", static_cast<int>(std::lround(g.gradi)) % 360);
+    fosforo_.disegna(t, x - verso * 9, y - 3, g.chi + " " + gradi, verde, rel < 0.0 ? Allinea::sinistra : Allinea::destra);
 }
 
 void VoloProva::radio_tasto(double t_s, double t) {

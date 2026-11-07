@@ -60,7 +60,6 @@ std::string due_cifre(double v, int decimali = 0) { return numero(v, decimali); 
 
 void ScenaMissione::debriefing_prepara() {
     pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = 0;
-    figurine_.clear();
     eventi_d_.clear();
     for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
     // si comincia dall'evento più grave: è quello di cui si vuole sapere
@@ -98,7 +97,68 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     }
 }
 
-void ScenaMissione::disegna_figurina(Tela& t, int x, int y, int w, int h, int evento) {
+void ScenaMissione::figurine_del_volo() {
+    constexpr std::size_t MASSIMO = 400;   // un volo qualsiasi ne ha qualche decina: 50 kB l'una
+    const auto guarda = [this](double t, const std::string& testo) {
+        const IconaEvento icona = classifica_evento(testo).icona;
+        const bool impatto = testo.rfind("IMPATTO", 0) == 0;
+        if ((icona == IconaEvento::scena_aereo || icona == IconaEvento::scena_terra) && figurine_.size() + scatti_attesi_.size() < MASSIMO)
+            scatti_attesi_.push_back({t, testo, icona, impatti_visti_});
+        if (impatto) ++impatti_visti_;
+    };
+    const auto& ev = missione_->eventi();
+    for (; visti_missione_ < ev.size(); ++visti_missione_) guarda(ev[visti_missione_].t, ev[visti_missione_].testo);
+    const auto& re = volo_->registro();
+    for (; visti_registro_ < re.size(); ++visti_registro_) guarda(re[visti_registro_].t, re[visti_registro_].testo);
+    if (scatti_attesi_.empty()) return;
+    const ScattoAtteso s = std::move(scatti_attesi_.front());
+    scatti_attesi_.pop_front();
+    figurine_.try_emplace({s.t, s.testo}, scatta_figurina(s, true));
+}
+
+std::vector<std::uint8_t> ScenaMissione::scatta_figurina(const ScattoAtteso& s, bool dal_vivo) {
+    Tela foto;
+    const int w = FIG_W, h = FIG_H;
+    const Rettangolo r{0, 0, w, h};
+    const CampioneVolo q = missione_->telemetria_a(s.t);
+    const auto& st = volo_->aereo().stato();
+    const double ax = dal_vivo ? st.x : q.x, ay = dal_vivo ? st.y : q.y, az = dal_vivo ? st.z : q.z;
+    if (s.icona == IconaEvento::scena_terra) {
+        // dove è caduta la bomba, o il pezzo del sito col suo nome. Se no, il suolo sotto l'aereo
+        const std::string testo = maiuscolo_it(s.testo);
+        double cx = ax, cy = ay, cz = q.suolo;
+        if (testo.rfind("IMPATTO", 0) == 0 && s.impatto < static_cast<int>(volo_->impatti().size())) {
+            const auto& p = volo_->impatti()[static_cast<std::size_t>(s.impatto)];
+            cx = p[0], cy = p[1], cz = p[2];
+        } else if (const DifesaAerea* d = volo_->difesa()) {
+            for (const auto& el : d->elementi())
+                if (testo.find(maiuscolo_it(el.nome)) != std::string::npos) {
+                    const Istanza& ist = d->istanze()[el.istanza];
+                    cx = ist.x, cy = ist.y, cz = ist.z;
+                    break;
+                }
+        }
+        volo_->fotografia(foto, r, {cx - 180.0, cy - 220.0, cz + 260.0}, {cx, cy, cz}, 30.0);
+    } else if (dal_vivo) {
+        volo_->fotografia_aereo(foto, r, ax, ay, az, volo_->aereo().prua(), volo_->aereo().beccheggio(), volo_->aereo().rollio());
+    } else {
+        volo_->fotografia_aereo(foto, r, ax, ay, az, q.prua, q.becc, q.rollio);
+    }
+    // stampata a retino, come le foto del briefing
+    const Palette& pal = volo_->palette_giorno();
+    std::vector<std::uint8_t> pixel(static_cast<std::size_t>(w) * h);
+    for (int yy = 0; yy < h; ++yy)
+        for (int xx = 0; xx < w; ++xx) {
+            const auto c = pal.rgb(foto.at(xx, yy));
+            const double l = std::clamp(((0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0 - 0.05) / 0.8, 0.0, 1.0) * 14.0;
+            const int k = static_cast<int>(l);
+            pixel[static_cast<std::size_t>(yy) * w + xx] = static_cast<std::uint8_t>(tinta::FOTO + k + ((l - k) * 16.0 > BAYER4[yy & 3][xx & 3] ? 1 : 0));
+        }
+    return pixel;
+}
+
+void ScenaMissione::disegna_figurina(Tela& t, int x, int y, int evento) {
+    const int w = FIG_W, h = FIG_H;
     if (evento < 0 || evento >= static_cast<int>(eventi_d_.size())) {
         t.rettangolo_pieno(x, y, w, h, tinta::FOTO + 2);
         return;
@@ -109,46 +169,12 @@ void ScenaMissione::disegna_figurina(Tela& t, int x, int y, int w, int h, int ev
         disegna_icona(t, x, y, w, h, icona, tinta::FOTO + 2, tinta::FOTO + 14);
         return;
     }
-    // La scena costa: una volta per evento, stampata a retino come le foto del briefing. Il mondo è com'è adesso; l'aereo dov'era
-    auto trovata = figurine_.find(evento);
+    // Di norma è già scattata in volo. Oltre il massimo, resta il mondo di adesso con l'aereo dov'era
+    auto trovata = figurine_.find({e.t, e.testo});
     if (trovata == figurine_.end()) {
-        Tela foto;
-        const Rettangolo r{0, 0, w, h};
-        const CampioneVolo q = missione_->telemetria_a(e.t);
-        bool a_terra = false;
-        double cx = q.x, cy = q.y, cz = q.z;
-        if (icona == IconaEvento::scena_terra) {
-            // dove è caduta la bomba, o il pezzo del sito col suo nome. Se no, il suolo sotto l'aereo
-            const std::string testo = maiuscolo_it(e.testo);
-            int quale = 0;
-            for (int i = 0; i < evento; ++i) quale += eventi_d_[static_cast<std::size_t>(i)].testo.rfind("IMPATTO", 0) == 0;
-            if (testo.rfind("IMPATTO", 0) == 0 && quale < static_cast<int>(volo_->impatti().size())) {
-                const auto& p = volo_->impatti()[static_cast<std::size_t>(quale)];
-                cx = p[0], cy = p[1], cz = p[2];
-                a_terra = true;
-            } else if (const DifesaAerea* d = volo_->difesa()) {
-                for (const auto& el : d->elementi())
-                    if (testo.find(maiuscolo_it(el.nome)) != std::string::npos) {
-                        const Istanza& ist = d->istanze()[el.istanza];
-                        cx = ist.x, cy = ist.y, cz = ist.z;
-                        a_terra = true;
-                        break;
-                    }
-            }
-            if (!a_terra) cz = q.suolo, a_terra = true;
-        }
-        if (a_terra) volo_->fotografia(foto, r, {cx - 180.0, cy - 220.0, cz + 260.0}, {cx, cy, cz}, 30.0);
-        else volo_->fotografia_aereo(foto, r, q.x, q.y, q.z, q.prua, q.becc, q.rollio);
-        const Palette& pal = volo_->palette_giorno();
-        std::vector<std::uint8_t> pixel(static_cast<std::size_t>(w) * h);
-        for (int yy = 0; yy < h; ++yy)
-            for (int xx = 0; xx < w; ++xx) {
-                const auto c = pal.rgb(foto.at(xx, yy));
-                const double l = std::clamp(((0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0 - 0.05) / 0.8, 0.0, 1.0) * 14.0;
-                const int k = static_cast<int>(l);
-                pixel[static_cast<std::size_t>(yy) * w + xx] = static_cast<std::uint8_t>(tinta::FOTO + k + ((l - k) * 16.0 > BAYER4[yy & 3][xx & 3] ? 1 : 0));
-            }
-        trovata = figurine_.emplace(evento, std::move(pixel)).first;
+        int impatto = 0;
+        for (int i = 0; i < evento; ++i) impatto += eventi_d_[static_cast<std::size_t>(i)].testo.rfind("IMPATTO", 0) == 0;
+        trovata = figurine_.try_emplace({e.t, e.testo}, scatta_figurina({e.t, e.testo, icona, impatto}, false)).first;
     }
     for (int yy = 0; yy < h; ++yy) std::copy_n(trovata->second.data() + static_cast<std::size_t>(yy) * w, w, t.riga(y + yy) + x);
 }
@@ -295,7 +321,7 @@ void ScenaMissione::pagina_eventi(Tela& t) {
     ombra_e_foglio(t, 6, 22, 322, 412, tinta::FOGLIO + 13);
     // la figurina: la scena, se si vede qualcosa; se no l'icona
     t.cornice(13, 29, FIG_W + 2, FIG_H + 2, tinta::GRAFITE);
-    disegna_figurina(t, 14, 30, FIG_W, FIG_H, evento_d_);
+    disegna_figurina(t, 14, 30, evento_d_);
     if (n > 0) {
         const EventoAnalisi& e = eventi_d_[static_cast<std::size_t>(std::clamp(evento_d_, 0, n - 1))];
         int y = 204;

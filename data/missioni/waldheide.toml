@@ -10,7 +10,7 @@ sommario = "Il sito dei Pershing II a Heilbronn: lontano, in fondo al teatro."
 difficolta = "DIFFICILE"
 carta = "CARTA DI LAVORO · NECKAR"
 
-guerra = true   # il gioco di oggi: dopo «Porta aperta». Nodo 55: le missioni di pace
+guerra = false   # in pace: quel che resta in mano agli altri pesa sul voto
 [meteo]
 vento_m_s = 4.0
 
@@ -77,20 +77,21 @@ esemplare = "Esemplare № 1"
 protocollo = "Prot. № 163/S   17.10.86"
 foto = "Foto 5  12.10.86"
 righe = [
-  "ORDINE DI COMBATTIMENTO № {ordine}",
+  "ORDINE SPECIALE № {ordine}",
   "al pilota del T-6S",
   "{data}, ore {ora}",
   "",
-  "1. Situazione: a Waldheide i",
-  "   Pershing II. Sito recintato,",
-  "   posizione nota.",
-  "2. Compito: distruggere almeno un",
-  "   ricovero entro le {finestra}.",
+  "1. In pace. A Waldheide i Pershing",
+  "   II. Dopo l'incendio dell'85 un",
+  "   altro incidente si crede.",
+  "2. Compito: almeno un ricovero",
+  "   fuori uso entro le {finestra}.",
   "3. Armi: 2 KAB-500L, laser.",
-  "4. Lontano: guarda il carburante.",
-  "   Passare a ovest di Kitzingen,",
-  "   oltre i suoi 15 km.",
-  "5. Emissioni radar vietate.",
+  "4. Lontano: guarda il carburante. A",
+  "   ovest di Kitzingen, oltre i suoi",
+  "   15 km.",
+  "5. Emissioni vietate. Se ti vedono,",
+  "   nessuno sa di te: si nega tutto.",
   "6. Meteo: sereno, foschia a",
   "   45 km, vento 250° 4.",
   "",

@@ -60,7 +60,7 @@ Si riempie per famiglie: traffico civile e controllori; NATO; Patto di Varsavia,
 
 ### 3.4 Le prove e l'escalation
 
-*Fatto nel nodo 54: `app/prove.*`, quattro valori, sequenze per livello, tensione che persiste. Si paga davvero dal nodo 55, quando ci saranno le missioni di pace.*
+*Fatto nel nodo 54: `app/prove.*`, quattro valori, sequenze per livello, tensione che persiste. Si paga dal nodo 55: missioni di pace, soglia di guerra.*
 
 Ogni fatto del mondo ha quattro valori separati (dossier 23 §8.1): **rilevato, correlato, attribuito, intenzione**. L'escalation la decide chi ha le prove, in giorni, non il simulatore in tempo reale. Ognuno può tacere se rivelare i suoi sensori costa di più. Il caso peggiore non è l'abbattimento ma **lasciare un pezzo o qualcuno** (dossier 24 §C). Il caso più bello: nessuno ti accusa, ma un caccia decollato per colpa tua ha un incidente.
 
@@ -127,8 +127,9 @@ Prese con l'utente il 6/11/2026:
 3. **Dati mancanti del 1986:** aerovie, frequenze e settori **ricostruiti** da quelli veri del 1968–75, dichiarati tali.
 4. **Disturbo alle radio civili:** il Prizrak di serie non può; per certe missioni un **contenitore speciale**, dichiarato inventato, con le conseguenze politiche del caso.
 
-Da confermare:
+Confermate dall'utente il 7/11/2026:
 
-5. **I nostri.** La difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia. **Fatto così nel nodo 53, sulla proposta: l'utente deve ancora confermarlo.** Il corridoio c'è nel motore (`ReazioneAerea::corridoio`), le missioni lo useranno dal nodo 55.
-
-6. **La radio di bordo** (dossier 23 §8.5, punto 5). Scelta di progetto del nodo 52, da confermare: l'R-862 copre la banda civile, una sintonia più il soccorso, venti canali preimpostati, nessun goniometro. Nessuna fonte lo dice: da qui dipende tutto l'ascolto.
+5. **I nostri.** La difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia. Il corridoio c'è nel motore (`ReazioneAerea::corridoio`); nessuna missione lo usa ancora.
+6. **La radio di bordo** (dossier 23 §8.5, punto 5). L'R-862 copre la banda civile, una sintonia più il soccorso, venti canali preimpostati, **con goniometro VHF**, e sull'HUD chi parla: una direzione, e una cornice sull'aereo solo se si può vedere. Nessuna fonte lo dice: scelta di progetto, stime dichiarate.
+7. **Lingua in cuffia** (dossier 23 §8.5, punto 6). Tutto in italiano, salvo la brevity NATO, che resta in inglese: BOGEY, ANGELS, AIRBORNE.
+8. **Le missioni** (§8, punto 1). Tutte di pace tranne «Porta aperta»; la guerra si raggiunge da una soglia di tensione ed è il fallimento.

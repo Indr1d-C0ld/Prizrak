@@ -640,6 +640,9 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (!avviso.empty()) fosforo_.disegna(t, centro, r.y + r.h - 86, avviso, verde, Allinea::centro);
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
+    t.imposta_ritaglio(r);
+    disegna_goniometro(t, cam, r, a);
+    t.togli_ritaglio();
     disegna_indice_sgancio(t, cam, r, o);
     // il bordo: attorno a ogni tratto il mondo si scurisce verso un verde cupo, di più accanto, di meno in diagonale, uguale su tutto l'HUD
     if (!alone_pronto_) {

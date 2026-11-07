@@ -1,5 +1,7 @@
 #include "scena_replay.hpp"
 
+#include <cstdio>
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -8,6 +10,12 @@
 #include "grafica/tela.hpp"
 
 namespace prizrak {
+
+bool versione_prima_di_055(const std::string& v) {
+    int a = 0, b = 0;
+    return std::sscanf(v.c_str(), "%d.%d", &a, &b) == 2 && (a == 0 && b < 55);
+}
+
 
 namespace {
 
@@ -35,6 +43,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
     const std::string f = d + "/missioni/" + nastro_.testa.missione + ".toml";
     if (!std::filesystem::exists(f)) throw std::runtime_error("replay: manca la missione «" + nastro_.testa.missione + "» (" + f + ")");
     live_ = std::make_unique<ScenaMissione>(d, f, r);
+    // fino alla 0.54 tutte le missioni erano di guerra: quel nastro si rivede com'è stato volato
+    live_->guerra_forzata(versione_prima_di_055(nastro_.testa.versione));
     dati_diversi_ = live_->registro().testa.dati != nastro_.testa.dati;
     versione_diversa_ = nastro_.testa.versione != PRIZRAK_VERSIONE;
     live_->opzioni_gioco().regole = RegoleVolo::da_testo(nastro_.testa.regole);   // le regole del nastro, non quelle di adesso

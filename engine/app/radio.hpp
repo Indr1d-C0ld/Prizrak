@@ -93,6 +93,7 @@ public:
     const std::deque<Trasmissione>& recenti() const { return recenti_; }   // quelle dell'ultimo minuto
     // Chi ascolta in quel punto sente quella trasmissione? Il raggio contro il terreno, con la Terra curva: dossier 23 §5.2
     Ricezione riceve(const Trasmissione& q, double x, double y, double z) const;
+    AntennaRadio antenna_migliore(const Trasmissione& q, double x, double y, double z) const;   // da quale antenna arriva, se parla da terra
     static Ricezione collegamento(const Terreno& terreno, double xa, double ya, double za, double xb, double yb, double zb, double khz);
 
     int canale_del_volo(int volo) const { return volo >= 0 && volo < static_cast<int>(stati_.size()) ? stati_[static_cast<std::size_t>(volo)].canale : -1; }

@@ -25,7 +25,8 @@ struct PuntoRotta {
 
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
-    bool guerra = false;       // guerra aperta: «se salta tutto». Le prove ci sono, ma nessuno chiede conto
+    bool guerra = false;       // guerra aperta: «se salta tutto». Le prove ci sono, ma nessuno chiede conto. Dal foglio, o dal mondo se ci si è arrivati
+    bool guerra_nel_foglio = false;
     bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
     std::string regime;       // [meteo]: il tempo fissato dalla missione; vuoto, quello del teatro a quell'ora
@@ -93,7 +94,9 @@ public:
     bool finita() const { return fine_ != FineMissione::in_corso; }
     EsitoMissione esito() const;
     int voto() const;                        // 5 ottimo … 1 pessimo
-    void prove_finali(Negabilita n) { negabilita_ = n; }   // chi chiude il volo le ha lette: in pace pesano sul voto
+    // chi chiude il volo le ha lette: in pace pesano sul voto. Se per colpa di questo volo è guerra, è il fallimento
+    void prove_finali(Negabilita n, bool guerra_scatenata = false) { negabilita_ = n, guerra_scatenata_ = guerra_scatenata; }
+    bool guerra_scatenata() const { return guerra_scatenata_; }
     Negabilita negabilita() const { return negabilita_; }
     static int penalita_civili(int civili, int protetti);   // i punti tolti al voto per i danni al mondo, in questo volo
     int civili_colpiti() const { return civili_colpiti_; }
@@ -139,6 +142,7 @@ private:
     std::size_t fatti_letti_ = 0;
     std::string collisione_;
     Negabilita negabilita_ = Negabilita::piena;
+    bool guerra_scatenata_ = false;
     int echi_notati_ = 0, echi_falsi_ = 0, radio_sentite_ = 0, radio_soccorso_ = 0;
     double quadro_sconosciuto_s_ = 0.0;
     std::string nome_quadro_;

@@ -966,7 +966,7 @@ TEST_CASE("fari loro: una radio si punta come un faro; sulla stessa frequenza il
     int spenti = 0, falsi = 0, nostri_cambiati = 0;
     for (int sortita = 1; sortita <= 60; ++sortita) {
         StatoTeatro s;
-        s.sortite = sortita;
+        s.sortite = sortita, s.guerra_aperta = true;
         v.imposta_stato(s);
         for (int i = 0; i < n; ++i) {
             const auto g = v.faro_in_guerra(i);

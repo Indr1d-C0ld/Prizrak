@@ -1055,6 +1055,15 @@ Ricezione EtereRadio::collegamento(const Terreno& t, double xa, double ya, doubl
     return r;
 }
 
+AntennaRadio EtereRadio::antenna_migliore(const Trasmissione& q, double x, double y, double z) const {
+    AntennaRadio scelta{q.x, q.y, q.z};
+    double meglio = 1e9;
+    const double khz = canali_[static_cast<std::size_t>(q.canale)].khz;
+    for (const AntennaRadio& a : canali_[static_cast<std::size_t>(q.canale)].antenne)
+        if (const double p = collegamento(*terreno_, a.x, a.y, a.z, x, y, z, khz).perdita_db; p < meglio) meglio = p, scelta = a;
+    return scelta;
+}
+
 Ricezione EtereRadio::riceve(const Trasmissione& q, double x, double y, double z) const {
     const double khz = canali_[static_cast<std::size_t>(q.canale)].khz;
     if (!q.da_terra) return collegamento(*terreno_, q.x, q.y, q.z, x, y, z, khz);

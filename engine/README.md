@@ -187,14 +187,22 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Pace, guerra e goniometro (nodo 55, 0.55.0)
+
+- **La guerra è uno stato del mondo:** `StatoTeatro::guerra_aperta` (riga `G|` da quando `sortite > 0`; un teatro scritto prima non ce l'ha e vale guerra, così i nastri vecchi restano fedeli). La mettono `VoloProva::chiudi_sortita`, se la missione è di guerra o la tensione arriva a `TENSIONE_GUERRA`. Sostituisce `sortite > 0` in luci, `traffico_ora`, `prepara_calendario`, `faro_in_guerra`. `DatiMissione::guerra_nel_foglio`; `guerra` è quello o lo stato del mondo.
+- **Armi ferme:** `DifesaAerea::armi_ferme`, `armi_libere`: la catena lavora, `lancia` non parte fino a `colpo` più il ritardo dell'allerta. Niente balistica né guida toccate. Lo imposta solo `ScenaMissione::nuova`: un `VoloProva` da solo tira come prima.
+- **Fallimento:** `Missione::prove_finali(n, guerra_scatenata)`: voto 1. Soglie: `nome_tensione`, `TENSIONE_GUERRA`.
+- **Goniometro:** `VoloProva::rilevamento_radio`, `disegna_goniometro` (`app/volo_radio.cpp`), `EtereRadio::antenna_migliore`, `SentitaRadio::errore_gradi`. Fuori dall'impronta, come tutto l'ascolto. Costanti `GON_*` e `VISTA_*`: stime.
+- **Figurine:** `ScenaMissione::figurine_del_volo`, una per passo, dentro il passo della scena, così valgono anche senza schermo. `--missione <nome>` per le istantanee.
+
 ### Il debriefing a pagine e la linea del tempo (nodo 54, 0.54.0)
 
-`app/scena_debriefing.cpp`: `pagina_sommario`, `pagina_eventi`, `pagina_profilo`, `pagina_telemetria`, `pagina_radar`, `pagina_prove`, `disegna_linea_tempo`. Gli strumenti del tavolo stanno in `app/tavolo.hpp`. `app/eventi_volo.hpp`: `classifica_evento` (genere, gravità, figurina: una regola sola), `disegna_tacche` (l'idea di `quadro::fascia_tempo` del progetto 688), `disegna_icona`. `Missione::telemetria`: un campione al secondo, fuori dall'impronta. `VoloProva::fotografia_aereo`: la scena di un evento, stampata in `tinta::FOTO` e tenuta una volta per evento. Nel replay `disegna_figurina_evento`, in grigi. Per le pagine: `--istantanea-debriefing f.bmp --debriefing-pagina 1 --debriefing-evento 4`.
+`app/scena_debriefing.cpp`: `pagina_sommario`, `pagina_eventi`, `pagina_profilo`, `pagina_telemetria`, `pagina_radar`, `pagina_prove`, `disegna_linea_tempo`. Gli strumenti del tavolo stanno in `app/tavolo.hpp`. `app/eventi_volo.hpp`: `classifica_evento` (genere, gravità, figurina: una regola sola), `disegna_tacche` (l'idea di `quadro::fascia_tempo` del progetto 688), `disegna_icona`. `Missione::telemetria`: un campione al secondo, fuori dall'impronta. `VoloProva::fotografia_aereo`: la scena di un evento, stampata in `tinta::FOTO`. Nel replay `disegna_figurina_evento`, in grigi. Per le pagine: `--istantanea-debriefing f.bmp --debriefing-pagina 1 --debriefing-evento 4`.
 
 ### Le prove, e il resto dei militari (nodo 54, 0.54.0)
 
 - **`RegistroProve`** (`app/prove.*`): indizi con grado (la scala del dossier 23 §4.8), chi li ha, una chiave che vale una volta. Il prefisso della chiave è la fonte: due fonti correlano. `valori`: i quattro valori, separati. `giudica`: la sequenza nei giorni, deterministica. `VoloProva::prove_passo` a 1 Hz; `VoloProva::prove` aggiunge rottame e frammenti; `esito_prove`, `chiudi_sortita`: tensione, serie e notizie in `StatoTeatro`, sul nastro. Nessun effetto sull'impronta.
-- **Debriefing:** le prove hanno una pagina loro (sotto). Voto: `penalita_prove`, solo con `guerra = false` nel file della missione; oggi sono tutte `guerra = true`.
+- **Debriefing:** le prove hanno una pagina loro (sotto). Voto: `penalita_prove`, solo con `guerra = false` nel file della missione: dal nodo 55 tutte tranne `porta_aperta`.
 - **Tensione** in `ReazioneAerea`: da 1 tracce buone dopo 1 minuto e allarme a metà; da 2 anche l'ordine a metà.
 - **`militari.toml`:** `TANGO`, `FLUSH`, campo `radio` per missione (`zona`, canale, vuoto), `guasti`; `abort_militare` (2% delle sortite, imprevisti compresi).
 - **SAM** (`[[sam]]`, `SitoSam`, `ReazioneAerea::passo_sam`): radar di tiro vero (`1s91`, `1s32`), lancio con l'ordine, esito senza traiettoria. **Non c'è balistica per il vincolo su guida e sgancio.**

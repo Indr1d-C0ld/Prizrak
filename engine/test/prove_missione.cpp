@@ -1119,7 +1119,7 @@ TEST_CASE("notte: le luci a terra: le città di notte sì e di giorno no, oscura
     const int pace = v.luci_a_terra();
     CHECK(pace > 100);
     StatoTeatro s;
-    s.sortite = 1;
+    s.sortite = 1, s.guerra_aperta = true;
     v.imposta_stato(s);
     v.disegna(t, 1.0, {});
     const int guerra = v.luci_a_terra();
@@ -1133,7 +1133,7 @@ TEST_CASE("notte: le luci a terra: le città di notte sì e di giorno no, oscura
         if (l.nome == "Fulda") f = &l;
     REQUIRE(f);
     StatoTeatro b;
-    b.sortite = 1;
+    b.sortite = 1, b.guerra_aperta = true;
     for (const auto& n : v.luoghi().nodi_rete()) {
         const Luogo& q = cat[static_cast<std::size_t>(n.luogo)];
         if (std::hypot(q.x - f->x, q.y - f->y) >= 35000.0) continue;
@@ -1890,7 +1890,7 @@ TEST_CASE("traffico: una legge del tempo, sempre uguale, che segue l'ora e la gu
     const double sera = v.fattore_traffico();
     CHECK(sera > 0.0);
     StatoTeatro s;
-    s.sortite = 3;
+    s.sortite = 3, s.guerra_aperta = true;
     v.imposta_stato(s);
     CHECK(v.fattore_traffico() < sera);   // in guerra le strade si svuotano
     CHECK(v.fattore_treni() <= 0.2);

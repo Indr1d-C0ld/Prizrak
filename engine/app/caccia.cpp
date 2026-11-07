@@ -232,7 +232,7 @@ void ReazioneAerea::gci(Pratica& p, double t) {
         f.canale = "GCI_PATTO";
         f.testo = capo->nominativo + ", ROTTA " + a_tre(rilevamento) + ", QUOTA " + std::to_string(static_cast<int>(std::lround((p.ha_quota ? p.z : capo->z) / 100.0)) * 100) + ", DISTANZA " + std::to_string(static_cast<int>(std::lround(d / 1000.0)));
     } else {
-        // BOGEY e ANGELS restano in inglese: §5.6, una scelta che il §5.12 lascia aperta
+        // BOGEY e ANGELS restano in inglese: §5.6, scelta dell'utente del 7/11/2026
         f.canale = "GCI_NATO";
         f.testo = capo->nominativo + ", BOGEY, RILEVAMENTO " + a_tre(rilevamento) + ", DISTANZA " + std::to_string(static_cast<int>(std::lround(d / NM))) + " MIGLIA, " + (p.ha_quota ? "ANGELS " + std::to_string(static_cast<int>(std::lround(p.z / FT / 1000.0))) + ", " : "QUOTA IGNOTA, ") + "PRUA " + a_tre(prua_b);
     }

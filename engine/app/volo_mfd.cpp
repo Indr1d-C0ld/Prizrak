@@ -129,13 +129,14 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             case NAV:
                 if (tasto == 5) fix_navigazione();
                 if (tasto == 6) nav_radio_ = !nav_radio_;
-                if (nav_radio_ && tasto == 7) radio_campo_ = (radio_campo_ + 1) % 7;
+                if (nav_radio_ && tasto == 7) radio_campo_ = (radio_campo_ + 1) % 8;
                 if (nav_radio_ && (tasto == 8 || tasto == 9)) {
                     // il campo col cursore: la fonte, le tre cifre dei kHz dell'ARK, il canale dell'RSBN
                     const int verso = tasto == 8 ? 1 : -1;
                     if (radio_campo_ == 0) fonte_fix_ = (fonte_fix_ + N_FONTI + verso) % N_FONTI;
                     else if (radio_campo_ == 4) rsbn_canale_ = (rsbn_canale_ - 1 + rsbn_canali_ + verso) % rsbn_canali_ + 1;
                     else if (radio_campo_ == 6) posizioni_["canale"] = (radio_preimpostato() + 20 + verso) % 20;
+                    else if (radio_campo_ == 7) gon_modo_ = (gon_modo_ + 3 + verso) % 3;
                     else if (radio_campo_ <= 3) ark_khz_ = std::clamp(ark_khz_ + verso * (radio_campo_ == 1 ? 100 : radio_campo_ == 2 ? 10 : 1), ark_min_khz_, ark_max_khz_);
                 }
                 if (!nav_radio_ && tasto == 9) pagina_[0] = (pagina_[0] + 1) % PAGINE;
@@ -413,7 +414,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
         if (tasto >= 0 && tasto < 5) cosa = PAGINE_S[tasto];
         else if (pagina_[0] == NAV && tasto == 5) cosa = "DICE AL CALCOLATORE DOVE SEI, DALLA FONTE SCELTA: A VISTA, RSBN O ARK";
         else if (pagina_[0] == NAV && tasto == 6) cosa = nav_radio_ ? "TORNA ALLA ROTTA" : "LE RADIO DI NAVIGAZIONE: FARI, RSBN E ARK";
-        else if (pagina_[0] == NAV && nav_radio_ && tasto == 7) cosa = "IL CAMPO DA CAMBIARE: LA FONTE DEL FIX, LE CIFRE DEI KHZ, IL CANALE; POI I FARI DEGLI ALTRI; INFINE LA VHF";
+        else if (pagina_[0] == NAV && nav_radio_ && tasto == 7) cosa = "IL CAMPO DA CAMBIARE: LA FONTE DEL FIX, LE CIFRE DEI KHZ, IL CANALE; POI I FARI DEGLI ALTRI; LA VHF; INFINE IL GONIOMETRO";
         else if (pagina_[0] == NAV && nav_radio_ && (tasto == 8 || tasto == 9)) cosa = tasto == 8 ? "AUMENTA IL CAMPO COL CURSORE" : "DIMINUISCE IL CAMPO COL CURSORE";
         else if (carta_sposta_) cosa = tasto == 9 ? "FINE DELLO SPOSTAMENTO: LA CARTA RESTA DOV'È" : "SPOSTA LA CARTA DI UN QUARTO";
         else if (pagina_[0] == CART) {
@@ -872,12 +873,24 @@ void VoloProva::pagina_radio() {
         if (radio_campo_ == 6) sottolinea(4 + 4 * CARATTERE, 33, radio_preimpostato() >= 9 ? 2 : 1);
         scrivi(124, 33, radio_riga().substr(8), viva ? 6 : 3, Allinea::destra);
     }
-    t.linea_orizzontale(4, 123, 43, static_cast<std::uint8_t>(C + 3));
-    // con il cursore sulla VHF, la scheda delle frequenze: cinque attorno a quella scelta
+    // il goniometro: il modo, e da dove viene quel che si sente
+    {
+        static constexpr const char* MODI[3] = {"OFF", "RIL", "COR"};
+        const RilevamentoRadio g = rilevamento_radio();
+        scrivi(4, 43, std::string("GON ") + MODI[gon_modo_], gon_modo_ > 0 ? 6 : 3);
+        if (radio_campo_ == 7) sottolinea(4 + 4 * CARATTERE, 43, 3);
+        if (g.attivo) {
+            char b[8];
+            std::snprintf(b, sizeof b, "%03d", static_cast<int>(std::lround(g.gradi)) % 360);
+            scrivi(124, 43, b, 7, Allinea::destra);
+        }
+    }
+    t.linea_orizzontale(4, 123, 53, static_cast<std::uint8_t>(C + 3));
+    // con il cursore sulla VHF, la scheda delle frequenze: quattro attorno a quella scelta
     if (radio_campo_ == 6 && etere_) {
         const int n = etere_->preimpostati(), scelto = radio_preimpostato();
-        int y = 46;
-        for (int i = std::clamp(scelto - 2, 0, std::max(n - 5, 0)), fine = std::min(i + 5, n); i < fine; ++i) {
+        int y = 56;
+        for (int i = std::clamp(scelto - 1, 0, std::max(n - 4, 0)), fine = std::min(i + 4, n); i < fine; ++i) {
             const CanaleRadio& c = etere_->canali()[static_cast<std::size_t>(i)];
             const int g = i == scelto ? 7 : 5;
             scrivi(4, y, c.stazione.substr(0, 14), g);
@@ -887,7 +900,7 @@ void VoloProva::pagina_radio() {
         return;
     }
     // la scheda: i radiofari nostri; col cursore sul canale, gli RSBN; sull'ultimo campo, quelli degli altri
-    // sono tanti: i cinque più vicini
+    // sono tanti: i quattro più vicini
     std::vector<int> scheda;
     for (int i = 0; i < static_cast<int>(fari_.size()); ++i) {
         const Faro& f = fari_[static_cast<std::size_t>(i)];
@@ -895,8 +908,8 @@ void VoloProva::pagina_radio() {
     }
     const auto lontano = [&](int i) { return std::hypot(fari_[static_cast<std::size_t>(i)].x - st.x, fari_[static_cast<std::size_t>(i)].y - st.y); };
     std::stable_sort(scheda.begin(), scheda.end(), [&](int a, int b) { return lontano(a) < lontano(b); });
-    if (scheda.size() > 5) scheda.resize(5);
-    int y = 46;
+    if (scheda.size() > 4) scheda.resize(4);
+    int y = 56;
     for (const int i : scheda) {
         const Faro& f = fari_[static_cast<std::size_t>(i)];
         const bool scelto = radio_campo_ == 4 ? f.rsbn == rsbn_canale_ : f.khz == ark_khz_;

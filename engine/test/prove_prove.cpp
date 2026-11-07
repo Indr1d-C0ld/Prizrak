@@ -1,15 +1,18 @@
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <memory>
 #include <string>
 
 #include "doctest.h"
 #include "missione.hpp"
+#include "difesa.hpp"
 #include "nucleo/terreno.hpp"
 #include "prove.hpp"
 #include "stato_teatro.hpp"
 #include "eventi_volo.hpp"
 #include "scena_missione.hpp"
+#include "scena_replay.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -335,4 +338,124 @@ TEST_CASE("debriefing: le pagine, la telemetria e le figurine, su un volo vero")
         CHECK(diversi > 3);
     }
     CHECK(m.fase() == ScenaMissione::Fase::debriefing);
+}
+
+TEST_CASE("pace: le missioni sono da negare, solo Porta aperta è guerra; le armi restano ferme finché non cade una bomba") {
+    int guerra = 0, pace = 0;
+    for (const auto& e : std::filesystem::directory_iterator(DATI + "/missioni")) {
+        ScenaMissione m(DATI, e.path().string());
+        const bool g = m.dati_missione().guerra_nel_foglio;
+        (g ? guerra : pace)++;
+        CHECK(g == (e.path().stem() == "porta_aperta"));
+    }
+    CHECK(guerra == 1);
+    CHECK(pace == 5);
+    // la soglia dipende dalla tensione: ci si arriva, e allora tutto chiude
+    CHECK(std::string(nome_tensione(0.1)) == "calma");
+    CHECK(std::string(nome_tensione(TENSIONE_GUERRA)) == "guerra");
+    StatoTeatro s;
+    s.sortite = 1;
+    CHECK_FALSE(s.guerra_aperta);
+    s.guerra_aperta = false;
+    CHECK_FALSE(StatoTeatro::da_testo(s.in_testo()).guerra_aperta);
+    s.guerra_aperta = true;
+    CHECK(StatoTeatro::da_testo(s.in_testo()).guerra_aperta);
+    // un teatro scritto prima della 0.55 era sempre in guerra: i nastri vecchi restano quello che erano
+    CHECK(StatoTeatro::da_testo("T|1.0|1|0.0|0\n").guerra_aperta);
+    CHECK_FALSE(StatoTeatro::da_testo("").guerra_aperta);
+}
+
+TEST_CASE("pace: la seconda sortita ha ancora il cielo aperto; dopo la guerra è chiuso") {
+    VoloProva v(DATI);
+    REQUIRE(v.difesa());
+    StatoTeatro s;
+    s.sortite = 1;
+    v.imposta_stato(s);
+    v.imposta_sole(290, 11.0, 50.5, 10.4);
+    v.passo({}, 1.0 / 60.0);
+    CHECK(v.fattore_traffico() > 0.25);
+    const double pace = v.fattore_traffico();
+    s.guerra_aperta = true;
+    v.imposta_stato(s);
+    v.passo({}, 1.0 / 60.0);
+    CHECK(v.fattore_traffico() < pace);
+}
+
+TEST_CASE("pace: la batteria segue e aggancia, ma non lancia prima del primo colpo") {
+    VoloProva v(DATI);
+    REQUIRE(v.difesa());
+    v.armi_ferme(true);
+    v.passo({}, 1.0 / 60.0);
+    CHECK_FALSE(v.difesa()->armi_libere());
+    DifesaAerea& d = const_cast<DifesaAerea&>(*v.difesa());
+    d.colpo(0.0, 0.0, 0.0, "fab500");
+    for (int i = 0; i < 60 * 25; ++i) v.passo({}, 1.0 / 60.0);
+    CHECK(d.armi_libere());
+}
+
+TEST_CASE("goniometro: una direzione con il suo errore; spento o con la radio spenta non dice niente; cornice solo su chi si vede") {
+    auto v = std::make_unique<VoloProva>(DATI);
+    REQUIRE(v->difesa());
+    v->imposta_sole(290, 11.0, 50.5, 10.4);
+    v->imposta_partenza(50.2, 8.6, 3000.0, 90.0);   // alto vicino a Francoforte: qualcuno si sente sempre
+    CHECK(v->modo_goniometro() == 2);
+    int attivi = 0, cornici = 0;
+    double scarto_max = 0.0;
+    for (int i = 0; i < 60 * 240; ++i) {
+        v->passo({}, 1.0 / 60.0);
+        if (i % 30) continue;
+        const auto g = v->rilevamento_radio();
+        if (!g.attivo) continue;
+        ++attivi;
+        cornici += g.cornice;
+        const auto& st = v->aereo().stato();
+        const double vero = std::atan2(g.x - st.x, g.y - st.y) * 180.0 / 3.14159265358979323846;
+        scarto_max = std::max(scarto_max, std::abs(std::remainder(g.gradi - vero, 360.0)));
+        CHECK_FALSE(g.chi.empty());
+        // la cornice è una questione d'occhio: oltre 30 km mai
+        if (g.cornice) CHECK(std::hypot(g.x - st.x, g.y - st.y) < 30000.0);
+    }
+    CHECK(attivi > 0);
+    CHECK(scarto_max > 0.0);
+    CHECK(scarto_max <= 16.0);   // ±8°, il doppio se si sente male
+    v->modo_goniometro(1);
+    for (int i = 0; i < 60 * 120; ++i) {
+        v->passo({}, 1.0 / 60.0);
+        if (i % 30 == 0) CHECK_FALSE(v->rilevamento_radio().cornice);
+    }
+    v->modo_goniometro(0);
+    CHECK_FALSE(v->rilevamento_radio().attivo);
+}
+
+TEST_CASE("figurine: si scattano mentre il volo va, una per passo, solo per chi ha una scena") {
+    ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
+    ComandiBanco parti;
+    parti.conferma = true;
+    m.passo(parti, 1.0 / 60.0);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    const int prima = m.figurine_scattate();
+    m.volo().annota_per_prova("DANNEGGIATO: PAR");
+    m.volo().annota_per_prova("FUORI USO: CWAR");
+    m.volo().annota_per_prova("VISTO DAL RADAR PAR");   // un radar non si vede: è un'icona, nessuna foto
+    m.passo({}, 1.0 / 60.0);
+    CHECK(m.figurine_scattate() == prima + 1);
+    m.passo({}, 1.0 / 60.0);
+    CHECK(m.figurine_scattate() == prima + 2);
+    m.passo({}, 1.0 / 60.0);
+    CHECK(m.figurine_scattate() == prima + 2);
+}
+
+TEST_CASE("pace: un nastro di prima della 0.55 si rivede in guerra, come è stato volato") {
+    CHECK(versione_prima_di_055("0.54.0"));
+    CHECK(versione_prima_di_055("0.9.1"));
+    CHECK_FALSE(versione_prima_di_055("0.55.0"));
+    CHECK_FALSE(versione_prima_di_055("1.0.0"));
+    CHECK_FALSE(versione_prima_di_055(""));
+    ScenaMissione m(DATI, DATI + "/missioni/cintura_nord.toml");
+    m.guerra_forzata(true);
+    m.decolla();
+    CHECK(m.dati_missione().guerra);
+    ScenaMissione n(DATI, DATI + "/missioni/cintura_nord.toml");
+    n.decolla();
+    CHECK_FALSE(n.dati_missione().guerra);
 }

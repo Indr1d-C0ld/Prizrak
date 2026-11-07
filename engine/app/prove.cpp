@@ -93,6 +93,11 @@ QuattroValori RegistroProve::valori(ParteProva chi) const {
     return q;
 }
 
+const char* nome_tensione(double t) {
+    // le soglie 1 e 2 sono quelle con cui i caccia si fanno più pronti (caccia.cpp)
+    return t < 0.5 ? "calma" : t < 1.0 ? "qualche domanda" : t < 2.0 ? "allerta" : t < TENSIONE_GUERRA ? "crisi" : "guerra";
+}
+
 EsitoProve RegistroProve::giudica(const ContestoProve& c) const {
     EsitoProve e;
     e.nato = valori(ParteProva::nato);

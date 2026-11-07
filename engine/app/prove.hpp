@@ -62,6 +62,10 @@ private:
     std::vector<Indizio> indizi_;
 };
 
+// Da qui la crisi è precipitata: guerra aperta, ed è il fallimento di tutta la campagna. PROPOSTA DI GIOCO: tre raid con le prove in mano, uno dietro l'altro
+inline constexpr double TENSIONE_GUERRA = 4.0;
+const char* nome_tensione(double tensione);
+
 // Il voto di una missione di pace: l'obiettivo non basta. La guerra aperta ha altre regole. PROPOSTA DI GIOCO
 int penalita_prove(Negabilita n);
 
