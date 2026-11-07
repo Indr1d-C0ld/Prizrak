@@ -112,10 +112,14 @@ Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi
 | 54 | **Prove ed escalation:** quattro valori, dopo-missione | Sequenza di eventi attesa per ogni livello |
 | 55 | **Riallineamento del gioco:** scheda, missioni, campagna; il cielo non si chiude più alla prima sortita, ma secondo lo stato del mondo | Le missioni di pace, da decidere al §8 |
 | 56 | **Flap, aerofreno e carrello in volo:** forze per gamba e per pannello, limiti, guasti, firma | Fatto, §P8 del dossier 25 |
-| 57 | **A terra:** suolo, ruote, sterzo, freni, decollo con la torre, lista di controllo | Prestazioni e finestre del dossier 25 |
-| 58 | **Atterraggio** con guida su HUD, paracadute, korobochka | §P6 del dossier 25 |
-| 59 | **Pancia ed eiezione** | Dossier 24 |
-| 60 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
+| 57 | **La base e l'autenticazione:** Oggetto «Sosna», carta di missione, vie sicure, blocco | Fatto, dossier 26 |
+| 58 | **Massa, struttura, danno e preset del volo.** Il fulcro: integrità strutturale, sovraccarichi e fatica; un motore di danno avanzatissimo, con perdita di parti, liquidi, cedimenti strutturali e tutto ciò che ne consegue, coerente con forze e sistemi, con cedimenti a stadi progressivi, dinamici e probabilistici secondo tutte le variabili raccolte; realistico di serie, preset e regolazione fine nelle opzioni avanzate, senza frustrazione | Dossier da scrivere con documentazione accademica. Probabilmente più di un nodo |
+| 59 | **A terra:** suolo, ruote, sterzo, freni, decollo con la torre dalla Sosna, liste sul blocco | Prestazioni e finestre del dossier 25 |
+| 60 | **Atterraggio** con guida su HUD, paracadute, korobochka; anche altrove, con l'autorizzazione via radio o su pista improvvisata | §P6 del dossier 25 |
+| 61 | **Pancia ed eiezione** | Dossier 24 |
+| 62 | **Il suono:** mixer, sample con licenze annotate, per il nostro aereo prima e per il mondo poi | Dossier 27 |
+| 63 | **La musica:** colonna sonora composta da noi, in stile MT-32 e Sound Blaster, disattivabile | Da progettare |
+| 64 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
 
 Ogni nodo: prove, manuale, commit a richiesta dell'utente.
 
@@ -132,7 +136,7 @@ Prese con l'utente il 6/11/2026:
 
 Confermate dall'utente il 7/11/2026:
 
-5. **I nostri.** La difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia. Il corridoio c'è nel motore (`ReazioneAerea::corridoio`); nessuna missione lo usa ancora.
+5. **I nostri.** *Cambiata il 7/11/2026, dopo una prima conferma contraria:* la difesa sovietica e della RDT è avvisata della sortita, non dei dettagli. Corridoi di sortita, vie sicure, e a richiesta un codice di missione e uno d'emergenza: dossier 26. Chi non risponde resta un ignoto, e viene trattato come tale.
 6. **La radio di bordo** (dossier 23 §8.5, punto 5). L'R-862 copre la banda civile, una sintonia più il soccorso, venti canali preimpostati, **con goniometro VHF**, e sull'HUD chi parla: una direzione, e una cornice sull'aereo solo se si può vedere. Nessuna fonte lo dice: scelta di progetto, stime dichiarate.
 7. **Lingua in cuffia** (dossier 23 §8.5, punto 6). Tutto in italiano, salvo la brevity NATO, che resta in inglese: BOGEY, ANGELS, AIRBORNE.
 8. **Le missioni** (§8, punto 1). Tutte di pace tranne «Porta aperta»; la guerra si raggiunge da una soglia di tensione ed è il fallimento.

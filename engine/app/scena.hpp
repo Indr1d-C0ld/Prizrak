@@ -64,6 +64,8 @@ struct ComandiBanco {
     bool sportello = false;       // lo sportello del cannone in ciclo: chiuso, auto, aperto
     bool carrello = false, flap_giu = false, flap_su = false, carrello_emergenza = false;   // fronti (nodo 56)
     bool aerofreno = false;       // tenuto
+    bool autentica = false;       // il lampo col codice delle quattro ruote (nodo 57)
+    bool blocco_appunti = false;  // apre e chiude il blocco in cabina. Sul nastro: i clic lì sopra sono suoi
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
     bool aiuti = false;           // l'opzione dei cartellini di aiuto, accesi o spenti. Neanche lei va sul nastro
     bool opzioni = false;         // apre la pagina delle opzioni, dalla scheda degli ordini e dalla pausa

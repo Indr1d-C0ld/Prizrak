@@ -35,6 +35,8 @@ T30 = math.tan(math.radians(30))
 
 # le vernici delle tavole; i tre colori fissi (prese e scarichi neri, stella rossa) come indici della palette
 MATERIALI_PRIZRAK = {k: (("fisso", TP.FISSI[k]) if v is None else v) for k, v in TP.MATERIALI.items()}
+# il carrello (nodo 56): chiaro come le gambe vere, lo stelo lucido, il copertone quasi nero
+MATERIALI_PRIZRAK.update({"sezione": ("grigio scuro", 11), "gamba": ("grigio chiaro", 9), "cromo": ("grigio chiaro", 14), "gomma": ("grigio scuro", 1), "cerchio": ("grigio chiaro", 6)})
 
 
 def _unita(v):
@@ -139,9 +141,10 @@ def _dorso_ventre(n, c):
     return "ventre" if n[2] < -0.9 else "pelle"
 
 
-# stazioni dell'ala: radice dentro la fusoliera, inizio e fine dell'elevone, punta; corda dell'elevone
+# stazioni dell'ala: radice dentro la fusoliera, inizio del bordo mobile, fine dell'elevone, punta; corda del bordo mobile. Dalla radice: flap interno, flap esterno fino a Y_FLAP, elevone
 Y_ALA = (1.0, 2.6, 6.2, YT)
 F_ELEVONE = 0.2
+Y_FLAP = 3.5
 
 # baie principali e carenatura: porte da x 2,6 a −2,4. Larghe 1,6 m dal 6/11/2026 (dossier 03 §8.2), centri a ±0,85 m: le tavole avevano 1,25 m
 X_BAIA = (-2.4, 2.6)
@@ -195,7 +198,8 @@ def prizrak():
     # ala fissa: radice dentro la fusoliera, tratto davanti all'elevone, estremità
     for lato in (1, -1):
         y0, y1, y2, y3 = Y_ALA
-        loft(m, [_ala_anello(y0, 0, 1, lato), _ala_anello(y1, 0, 1, lato)], _dorso_ventre)
+        loft(m, [_ala_anello(y0, 0, 1, lato), _ala_anello(YR, 0, 1, lato)], _dorso_ventre)
+        loft(m, [_ala_anello(YR, F_ELEVONE, 1, lato), _ala_anello(y1, F_ELEVONE, 1, lato)], _dorso_ventre)   # davanti al flap interno
         loft(m, [_ala_anello(y1, F_ELEVONE, 1, lato), _ala_anello(y2, F_ELEVONE, 1, lato)], _dorso_ventre)
         loft(m, [_ala_anello(y2, 0, 1, lato), _ala_anello(y3, 0, 1, lato)], _dorso_ventre)
 
@@ -281,14 +285,21 @@ def prizrak():
     with m.parte("sportello_cannone", perno=spalla(3.3, -1.0, 0.016), asse=(-1, 0, 0)):  # si apre verso fuori
         m.solido([spalla(x, y, s) for x in (3.0, 3.6) for y in (-1.2, -1.0) for s in (0.008, 0.024)], "pelle")
 
-    # elevoni: il 20% posteriore della corda tra le stazioni 2,6 e 6,2; asse verso −y, + = bordo d'uscita in basso
-    for nome, lato in (("elevone_sx", -1), ("elevone_dx", 1)):
-        y1, y2 = Y_ALA[1], Y_ALA[2]
-        A, B = _ala_anello(y1, 0, F_ELEVONE, lato), _ala_anello(y2, 0, F_ELEVONE, lato)
+    # il bordo mobile: il 20% posteriore della corda, più scuro del resto perché le sezioni si vedano anche chiuse; asse verso −y, + = bordo d'uscita in basso
+    def bordo_mat(n, c):
+        return "ventre" if n[2] < -0.9 else "sezione"
+
+    def bordo(nome, ya, yb, lato):
+        A, B = _ala_anello(ya, 0, F_ELEVONE, lato), _ala_anello(yb, 0, F_ELEVONE, lato)
         ca, cb = (A[0] + A[-1]) / 2, (B[0] + B[-1]) / 2          # metà della cerniera alle due estremità
         asse = _unita(cb - ca) if lato < 0 else _unita(ca - cb)
         with m.parte(nome, perno=ca, asse=asse):
-            loft(m, [A, B], _dorso_ventre)
+            loft(m, [A, B], bordo_mat)
+
+    for suff, lato in (("sx", -1), ("dx", 1)):
+        bordo("flap_int_" + suff, YR + 0.02, Y_ALA[1] - 0.015, lato)
+        bordo("flap_est_" + suff, Y_ALA[1] + 0.015, Y_FLAP - 0.015, lato)
+        bordo("elevone_" + suff, Y_FLAP + 0.015, Y_ALA[2], lato)
 
     # timoni: asse dalla punta al piede della cerniera, + = bordo d'uscita a destra (muso a destra)
     for nome, lato in (("timone_sx", -1), ("timone_dx", 1)):
@@ -296,39 +307,83 @@ def prizrak():
         with m.parte(nome, perno=d["cb"], asse=d["cb"] - d["ct"]):
             lastra(m, [d["cb"], d["ct"], d["tip_te"], d["base_te"]], d["n"], 0.06, "pelle")
 
-    # Carrello e aerofreno (nodo 56; dossier 25 §P1, §P2): parti disegnate rientrate, nascoste ad angolo zero, così fuori dal corpo non stanno nell'ingombro.
-    # Baricentro a x −1,5: anteriore 7,4 m avanti, principali 1,6 m dietro e 2,2 m di lato, ruote 2 m sotto. STIMA [B]
+    # Carrello, flap e aerofreno (nodo 56; dossier 25 §P1, §P2): parti disegnate rientrate e nascoste ad angolo zero, così fuori dal corpo non stanno nell'ingombro e chiuse
+    # non si vedono. Baricentro a x −1,5: anteriore 7,4 m avanti, principali 1,6 m dietro e 2,2 m di lato, ruote 2 m sotto. Le forme sono STIMA [B]: riferimento Su-27 e MiG-29
     X_CG, Z_RUOTA = -1.53, -2.0
+    GAMBA, CROMO, GOMMA, CERCHIO = "gamba", "cromo", "gomma", "cerchio"
 
-    def gamba(nome, x, y, r_ruota, l_ruota):
+    def ruota_pneumatico(cx, cy, cz, r, largo):
+        # il copertone, il cerchio più stretto e il mozzo che sporge: dodici lati
+        def anello(raggio, y0, y1, n=12):
+            return [(cx + raggio * math.cos(2 * math.pi * k / n), y, cz + raggio * math.sin(2 * math.pi * k / n)) for k in range(n) for y in (y0, y1)]
+        yield anello(r, cy - largo / 2, cy + largo / 2), GOMMA
+        yield anello(r * 0.62, cy - largo / 2 - 0.012, cy + largo / 2 + 0.012), CERCHIO
+        yield anello(r * 0.22, cy - largo / 2 - 0.04, cy + largo / 2 + 0.04, 8), GAMBA
+
+    def barra(p0, p1, spessore):
+        # un'asta a sezione quadrata fra due punti
+        p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+        d = _unita(p1 - p0)
+        a = _unita(np.cross(d, (0.0, 1.0, 0.0)) if abs(d[1]) < 0.9 else np.cross(d, (1.0, 0.0, 0.0)))
+        b = np.cross(d, a)
+        return [tuple(p + sa * spessore * a + sb * spessore * b) for p in (p0, p1) for sa in (-1, 1) for sb in (-1, 1)]
+
+    def gamba(nome, x, y, ruote, r, largo, lato):
+        # l'ammortizzatore: la canna grossa in alto, lo stelo cromato sotto, il braccio che la tiene, le forbici e, sulle principali, un portello attaccato alla gamba
         perno = np.array([x, y, -0.30])
         asse = np.array([0.0, -1.0, 0.0])        # rientra indietro; 90° = fuori
-        fuori_stelo = [(x + dx, y + dy, z) for dx in (-0.07, 0.07) for dy in (-0.07, 0.07) for z in (-0.30, Z_RUOTA + r_ruota)]
-        n = 8
-        fuori_ruota = [(x + r_ruota * math.cos(2 * math.pi * k / n), y + s * l_ruota / 2, Z_RUOTA + r_ruota + r_ruota * math.sin(2 * math.pi * k / n))
-                       for k in range(n) for s in (-1, 1)]
+        z_mozzo = Z_RUOTA + r
+        canna = barra((x, y, -0.30), (x, y, z_mozzo + 0.62), 0.075)
+        stelo = barra((x, y, z_mozzo + 0.68), (x, y, z_mozzo + 0.02), 0.045)
+        puntone = barra((x, y, z_mozzo + 0.95), (x - 1.05, y, -0.42), 0.032)
+        forbice = [barra((x + 0.10, y, z_mozzo + 0.62), (x + 0.20, y, z_mozzo + 0.32), 0.016), barra((x + 0.20, y, z_mozzo + 0.32), (x + 0.06, y, z_mozzo + 0.05), 0.016)]
+        pezzi = [(canna, GAMBA), (stelo, CROMO), (puntone, GAMBA)] + [(f, GAMBA) for f in forbice]
+        pezzi.append((barra((x, y - 0.5 * (ruote > 1) * (largo + 0.06), z_mozzo), (x, y + 0.5 * (ruote > 1) * (largo + 0.06) + 0.001, z_mozzo), 0.035), CROMO))
+        cy = [y] if ruote == 1 else [y - (largo + 0.06) / 2, y + (largo + 0.06) / 2]
+        if ruote == 1:
+            # principali: la forcella di lato alla ruota
+            pezzi.append((barra((x, y - lato * (largo / 2 + 0.05), z_mozzo + 0.15), (x, y - lato * (largo / 2 + 0.05), z_mozzo), 0.03), GAMBA))
+            pezzi.append((barra((x, y, z_mozzo + 0.12), (x, y - lato * (largo / 2 + 0.05), z_mozzo + 0.15), 0.03), GAMBA))
+            # il portello sulla gamba
+            pezzi.append(([(x + dx, y + lato * (0.09 + s), z) for dx in (-0.28, 0.20) for s in (0.0, 0.015) for z in (-0.32, z_mozzo + 0.68)], "porta"))
+        else:
+            # anteriore: il faro di rullaggio
+            pezzi.append((barra((x + 0.08, y, z_mozzo + 0.95), (x + 0.20, y, z_mozzo + 0.95), 0.05), "finestra"))
         with m.parte(nome, perno=perno, asse=asse, nascosta=True):
-            m.solido(ruota(fuori_stelo, perno, asse, -90.0), "torretta")
-            m.solido(ruota(fuori_ruota, perno, asse, -90.0), "vano")
+            for pts, mat in pezzi:
+                m.solido(ruota(pts, perno, asse, -90.0), mat)
+            for c in cy:
+                for pts, mat in ruota_pneumatico(x, c, z_mozzo, r, largo):
+                    m.solido(ruota(pts, perno, asse, -90.0), mat)
 
-    gamba("gamba_anteriore", X_CG + 7.4, 0.0, 0.33, 0.18)
-    gamba("gamba_sinistra", X_CG - 1.6, -2.2, 0.42, 0.26)
-    gamba("gamba_destra", X_CG - 1.6, 2.2, 0.42, 0.26)
+    gamba("gamba_anteriore", X_CG + 7.4, 0.0, 2, 0.30, 0.16, 1)
+    gamba("gamba_sinistra", X_CG - 1.6, -2.2, 1, 0.45, 0.28, -1)
+    gamba("gamba_destra", X_CG - 1.6, 2.2, 1, 0.45, 0.28, 1)
 
-    # i portelli: chiusi non si vedono, aperti pendono dal bordo esterno
-    xa_a, xb_a = X_CG + 7.4 - 1.8, X_CG + 7.4 + 0.1
-    for nome, y0, y1, yc, asse in (("portello_ant_sx", -0.30, -0.02, -0.30, (-1, 0, 0)), ("portello_ant_dx", 0.02, 0.30, 0.30, (1, 0, 0))):
-        with m.parte(nome, perno=(xa_a, yc, -0.55), asse=asse, nascosta=True):
-            m.scatola(xa_a, xb_a, y0, y1, -0.57, -0.55, "porta")
-    xa_p, xb_p = X_CG - 1.6 - 1.8, X_CG - 1.6 + 0.1
-    for nome, y0, y1, yc, asse in (("portello_sx", -2.60, -1.90, -2.60, (-1, 0, 0)), ("portello_dx", 1.90, 2.60, 2.60, (1, 0, 0))):
-        with m.parte(nome, perno=(xa_p, yc, -0.55), asse=asse, nascosta=True):
-            m.scatola(xa_p, xb_p, y0, y1, -0.57, -0.55, "porta")
+    # I vani e i portelli. I vani: scuri, fermi, si vedono solo a portello aperto: l'angolo serve a dire che si vedono. I portelli pendono dal bordo esterno, l'interno scuro
+    Z_PORTELLO = -0.56
+    def porta_vano(nome_vano, xa, xb, y0, y1, portelli):
+        with m.parte(nome_vano, perno=(xa, y0, Z_PORTELLO), asse=(0, 1, 0), nascosta=True):
+            m.scatola(xa, xb, y0, y1, Z_PORTELLO - 0.012, Z_PORTELLO + 0.005, "vano")
+        for nome, ya, yb, yc, asse in portelli:
+            with m.parte(nome, perno=(xa, yc, Z_PORTELLO), asse=asse, nascosta=True):
+                m.scatola(xa, xb, ya, yb, Z_PORTELLO - 0.04, Z_PORTELLO - 0.015, lambda n, c: "ventre" if n[2] < -0.9 else "porta")
 
-    # l'aerofreno: sul dorso, cerniera a 10,5 m dal muso; il bordo d'uscita sale
+    xa, xb = X_CG + 7.4 - 1.95, X_CG + 7.4 + 0.18
+    porta_vano("vano_ant", xa, xb, -0.30, 0.30, [("portello_ant_sx", -0.30, -0.01, -0.30, (-1, 0, 0)), ("portello_ant_dx", 0.01, 0.30, 0.30, (1, 0, 0))])
+    xa, xb = X_CG - 1.6 - 2.05, X_CG - 1.6 + 0.30
+    porta_vano("vano_sx", xa, xb, -2.62, -1.78, [("portello_sx", -2.62, -1.78, -2.62, (-1, 0, 0))])
+    porta_vano("vano_dx", xa, xb, 1.78, 2.62, [("portello_dx", 1.78, 2.62, 2.62, (1, 0, 0))])
+
+    # L'aerofreno: sul dorso, cerniera a 10,5 m dal muso; il bordo d'uscita sale. Il pannello, sotto due costole e il martinetto che sparisce nella fusoliera; il vano scuro, fermo
     x_cerniera, largo, corda, z_dorso = X_CG + 12.28 - 10.5, 2.6 / 1.9 / 2.0, 1.9, 0.89
     with m.parte("aerofreno", perno=(x_cerniera, 0.0, z_dorso), asse=(0, 1, 0), nascosta=True):
-        m.scatola(x_cerniera - corda, x_cerniera, -largo, largo, z_dorso - 0.03, z_dorso, "pelle")
+        m.scatola(x_cerniera - corda, x_cerniera, -largo, largo, z_dorso, z_dorso + 0.03, lambda n, c: "pelle" if n[2] > 0.9 else "porta")
+        for y in (-largo * 0.55, largo * 0.55):
+            m.scatola(x_cerniera - corda + 0.05, x_cerniera - 0.02, y - 0.025, y + 0.025, z_dorso - 0.09, z_dorso, GAMBA)
+        m.solido(barra((x_cerniera - corda * 0.55, 0.0, z_dorso), (x_cerniera - corda * 0.55, 0.0, z_dorso - 1.0), 0.04), CROMO)
+    with m.parte("aerofreno_vano", perno=(x_cerniera, 0.0, z_dorso), asse=(0, 1, 0), nascosta=True):
+        m.scatola(x_cerniera - corda, x_cerniera, -largo, largo, z_dorso - 0.02, z_dorso + 0.005, "vano")
     return m
 
 

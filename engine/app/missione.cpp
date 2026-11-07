@@ -124,6 +124,9 @@ void DatiMissione::scrivi_righe() {
         sostituisci(r, "{data}", data);
         sostituisci(r, "{ora}", ore);
         sostituisci(r, "{finestra}", fin);
+        char cod[8];
+        std::snprintf(cod, sizeof cod, "%04d", codice_missione);
+        sostituisci(r, "{codice}", cod);
     }
 }
 

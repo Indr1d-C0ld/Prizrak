@@ -2004,6 +2004,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     avionica_.passo(aereo_, dt);
     effetti_avionica();
     passo_configurazione(c, dt);
+    if (c.autentica) auth_lampo(static_cast<double>(passi_) / 60.0);
     if (avionica_.comandi_vivi()) {
         aereo_.passo(volo_, dt);
     } else {
@@ -2226,6 +2227,7 @@ std::uint64_t VoloProva::impronta() const {
     for (const auto& c : centri_) h = (h ^ c->quadro.impronta() ^ (c->controllore.impronta() << 1)) * 1099511628211ull;
     h ^= sistemi_.impronta();
     h ^= conf_.impronta();
+    h ^= auth_.impronta();
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
 }
 
@@ -2437,6 +2439,7 @@ EsitoProve VoloProva::esito_prove() const {
 
 void VoloProva::reazione_sospetti(double t) {
     if (!calendario_) return;
+    auth_passo(t);
     // Un militare col guasto accende il CRC sul settore proprio mentre passi (§8.2): sta all'erta, senza sapere di te
     {
         const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
@@ -2463,6 +2466,8 @@ void VoloProva::reazione_sospetti(double t) {
     if (const QuadroRadar* q = quadro_militare()) riempi(*q, ovest);
     for (auto& c : centri_)
         if (c->est && c->quadro.militare()) riempi(c->quadro, est);
+    // I nostri sanno che c'è una sortita: per loro è un problema solo se non risponde (dossier 26). Oppure se la missione ha già fatto saltare tutto
+    if (!auth_.respinto() && !guerra_aperta_) est.erase(std::remove_if(est.begin(), est.end(), [](const Sospetto& q) { return q.id_vero == 1; }), est.end());
     reazione_->sospetti(t, ovest, est, sole_el_ <= 0.0);
 }
 
@@ -3385,6 +3390,23 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
     t.imposta_ritaglio(r);
     const auto inchiostro = static_cast<std::uint8_t>(blocco::CARTA + 6), timbro = static_cast<std::uint8_t>(blocco::CARTA + 7);
     const auto alone = static_cast<std::uint8_t>(blocco::CARTA);
+    // i corridoi di questa sortita e le vie sicure, a tratteggio: dossier 26
+    {
+        const auto tratteggio = [&](const std::vector<std::array<double, 2>>& linea, int pieno, int vuoto) {
+            for (std::size_t i = 0; i + 1 < linea.size(); ++i) {
+                int ax, ay, bx, by;
+                schermo(linea[i][0], linea[i][1], ax, ay);
+                schermo(linea[i + 1][0], linea[i + 1][1], bx, by);
+                const int n = std::max(static_cast<int>(std::hypot(bx - ax, by - ay)) / (pieno + vuoto), 1);
+                for (int k = 0; k < n; ++k) {
+                    const double u0 = static_cast<double>(k) / n, u1 = (k + static_cast<double>(pieno) / (pieno + vuoto)) / n;
+                    t.linea(ax + static_cast<int>((bx - ax) * u0), ay + static_cast<int>((by - ay) * u0), ax + static_cast<int>((bx - ax) * u1), ay + static_cast<int>((by - ay) * u1), timbro);
+                }
+            }
+        };
+        for (const auto& l : corridoi_) tratteggio(l, 2, 3);
+        for (const ViaSicura& v : vie_sicure_) tratteggio(v.punti, 6, 2);
+    }
     // il reticolo: 10 km farebbero un pixel su dodici a tutto il teatro
     {
         const double m = SCALA * r.w / 2.0, n = SCALA * r.h / 2.0, passo_ret = SCALA > 400.0 ? 50000.0 : 10000.0;
@@ -3799,9 +3821,13 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
             if (n.rfind("porta_baia", 0) == 0) io.angoli[k] = baie;
             else if (n == "torretta") io.angoli[k] = torre;
             else if (n == "sportello_cannone") io.angoli[k] = sportello_ * 90.0;
-            else if (n == "elevone_sx") io.angoli[k] = aereo_.equilibratore() + conf_.flap(0);
-            else if (n == "elevone_dx") io.angoli[k] = aereo_.equilibratore() + conf_.flap(1);
+            else if (n.rfind("elevone", 0) == 0) io.angoli[k] = aereo_.equilibratore();
+            else if (n.rfind("flap_", 0) == 0) io.angoli[k] = conf_.flap(n.ends_with("_sx") ? 0 : 1);
             else if (n == "aerofreno") io.angoli[k] = conf_.aerofreno();
+            else if (n == "aerofreno_vano") io.angoli[k] = conf_.aerofreno() > 0.0 || conf_.aerofreno_strappato() ? 0.001 : 0.0;
+            else if (n == "vano_ant") io.angoli[k] = conf_.gamba(0) > 0.0 || conf_.portello(0) > 0.0 || conf_.portello_perso(0) ? 0.001 : 0.0;
+            else if (n == "vano_sx") io.angoli[k] = conf_.gamba(1) > 0.0 || conf_.portello(1) > 0.0 || conf_.portello_perso(1) ? 0.001 : 0.0;
+            else if (n == "vano_dx") io.angoli[k] = conf_.gamba(2) > 0.0 || conf_.portello(2) > 0.0 || conf_.portello_perso(2) ? 0.001 : 0.0;
             else if (n == "gamba_anteriore") io.angoli[k] = conf_.gamba(0) * 90.0;
             else if (n == "gamba_sinistra") io.angoli[k] = conf_.gamba(1) * 90.0;
             else if (n == "gamba_destra") io.angoli[k] = conf_.gamba(2) * 90.0;
@@ -3961,6 +3987,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     }
     disegna_evidenza(t);
     if (ingr_.livello == 2) disegna_ingrandimento(t);
+    disegna_blocco(t);
     if (mondo.w > 0) disegna_striscia_radio(t, mondo.x + 4, mondo.y + (grafica_.fps ? 14 : 4), mondo.w - 8);
     else disegna_striscia_radio(t, 4, 4, LARGHEZZA_TELA - 8);
     disegna_aiuto(t);

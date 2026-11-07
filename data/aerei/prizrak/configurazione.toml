@@ -6,15 +6,15 @@ baricentro_x_m = 12.28     # dal muso: dossier 09 §5.3, 28,4–33,4% di c̄ (12
 
 # Flaperoni: scelta dell'utente del 6/11/2026 (dossier 25 §P9, punto 1). ΔCL +0,12–0,15 dal dossier, il resto STIMA
 [flap]
-tacche_deg = [0.0, 15.0, 30.0]     # SU, DECOLLO, ATTERRAGGIO
+tacche_deg = [0.0, 10.0, 20.0, 30.0]     # SU, MANOVRA, DECOLLO, ATTERRAGGIO
 t_corsa_s = 6.0                    # da 0 a 30°
 dcl_pieno = 0.14
-dcd_pieno = 0.024                  # cresce col quadrato: 0,006 a 15°
+dcd_pieno = 0.024                  # cresce col quadrato: 0,0107 a 20°
 dcm_pieno = -0.018                 # muso giù
 dcll_asimmetria = 0.020            # Cl con un flap a 30° e l'altro a 0
 y_m = 4.0                          # dove sta il centro del flap: l'asimmetria di resistenza
 # Il limite: l'aria spinge il flap su da sola. [km/h indicati, gradi concessi]: fra un punto e l'altro lineare
-limite_kmh = [[500.0, 30.0], [650.0, 15.0], [800.0, 0.0]]
+limite_kmh = [[500.0, 30.0], [600.0, 20.0], [700.0, 10.0], [800.0, 0.0]]
 danno_oltre = 1.25                 # bloccato su un flap che non cede, oltre il limite per tanto
 strappo_oltre = 1.5
 

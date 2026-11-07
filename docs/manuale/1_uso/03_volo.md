@@ -314,20 +314,21 @@ sopra il terreno verso la Wasserkuppe.
 
 *Nodo 56, versione 0.56.0. Numeri e forma sono stime e proposte del dossier 25; ognuno ha il suo riferimento in `data/aerei/prizrak/configurazione.toml`. Ogni forza sta dove sta il pezzo: i momenti vengono da soli.*
 
-**Flap.** Flaperoni sul bordo d'uscita: SU, 15°, 30°. `X` e `Y` una tacca, o la leva accanto alle manette, con sotto la barretta che dice dove sono davvero. Una corsa intera dura 6 s, il doppio con un solo impianto idraulico; senza idraulica restano dove sono.
+**Flap.** Due sezioni per lato sul bordo d'uscita, fra la fusoliera e l'elevone. Quattro posizioni: SU, 10° manovra, 20° decollo, 30° atterraggio. `X` e `Y` una tacca, la leva accanto alle manette con sotto la barretta che dice dove sono davvero, oppure la pagina **CONF** dell'MFD destro. Una corsa intera dura 6 s, il doppio con un solo impianto idraulico; senza idraulica restano dove sono.
 
 | Tacca | CL in più | CD in più | Limite |
 |---|---|---|---|
-| 15° | +0,07 | +0,006 | 650 km/h indicati |
+| 10° | +0,047 | +0,003 | 700 km/h indicati |
+| 20° | +0,093 | +0,011 | 600 km/h indicati |
 | 30° | +0,14 | +0,024 | 500 km/h indicati |
 
-Oltre il limite **l'aria li spinge su**: a 650 km/h, anche con la leva a 30°, ne hai 15. Se uno è bloccato e non cede, oltre 1,25 volte il limite si danneggia, oltre 1,5 si strappa. Uno giù e l'altro no fa rollare: il comando di volo compensa finché può.
+Oltre il limite **l'aria li spinge su**: a 650 km/h, anche con la leva a 30°, ne hai 15, e a 800 nessuno. Se uno è bloccato e non cede, oltre 1,25 volte il limite si danneggia, oltre 1,5 si strappa. Uno giù e l'altro no fa rollare: il comando di volo compensa finché può.
 
 **Aerofreno.** Un pannello di 2,6 m² sul dorso, dietro la cabina. `W` tenuto lo apre, e alla pressione del tasto 2 sulle manette col mouse resta aperto finché non riclicchi. Si apre in 3 s fino a 50°, si chiude in 2. La lampada AER. è accanto alle manette.
 
 - **Frena davvero:** a 900 km/h e al minimo sono circa 0,59 g, da 900 a 500 km/h circa 34 s. Senza pannello 0,20 g.
 - **Si chiude da solo:** sopra i 1000 km/h l'aria lo spinge giù (a 1250 restano circa 26°); oltre 15° d'incidenza, e si riapre sotto i 12° se tieni il comando; senza idraulica o senza corrente.
-- **Costa:** un po' di muso su, un tremolio leggero a 10 Hz, e soprattutto **la firma**: fino a +10 dB di fronte e +15 da sopra, niente da sotto (capitolo 6).
+- **Costa:** un po' di muso su, un tremolio leggero a 10 Hz, e soprattutto **la firma**, a tre gradini secondo quanto è aperto: fino a +10 dB di fronte e +15 da sopra, niente da sotto (capitolo 6). Socchiuso costa un terzo.
 
 **Carrello.** `C` o la leva sul pannello ARMAMENTO. Tre gambe indipendenti, ognuna con la sua spia verde (giù e bloccata) e la sua rossa (in moto o guasta). Ci mette circa 8 s: si apre il portello, scende la gamba, si blocca, il portello si richiude. Con un impianto solo ci mette di più; senza idraulica non si muove.
 
@@ -339,12 +340,16 @@ Oltre il limite **l'aria li spinge su**: a 650 km/h, anche con la leva a 30°, n
 | Estrarlo oltre 650 km/h | La gamba s'incastra finché non rallenti |
 | Una gamba fuori oltre 800 km/h | Si strappa |
 
-Il limite è sulla velocità indicata **corretta col Mach** (i carichi crescono anche col Mach: prova NASA sul T-38), quindi in quota arriva prima. Fuori, il carrello aggiunge ΔCD 0,022, tira il muso giù, e la firma sale di **17 dB** di fronte e da sotto: è la cosa più visibile che puoi fare.
+Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'impianto idraulico 1 comincia a perdere, e fra 40 s è vuoto. Il limite è sulla velocità indicata **corretta col Mach** (i carichi crescono anche col Mach: prova NASA sul T-38), quindi in quota arriva prima. Fuori, il carrello aggiunge ΔCD 0,022, tira il muso giù, e la firma sale di **17 dB** di fronte e da sotto: è la cosa più visibile che puoi fare.
 
 **Una gamba sola.** Se una scheggia rompe il gancio di una principale, la gamba viene giù da sola e resta fuori. In aria è poco, come dice il conto del dossier: Cn 0,0014, un sedicesimo di un motore in avaria a 350 km/h. A timone libero sarebbero 0,8° di derapata; col comando di volo qui ne restano circa 0,2. **Il pericolo vero sarà a terra.**
 
 **Maniglia d'emergenza.** CARR. EM., accanto alle manette, si può assegnare a un tasto dalle opzioni. Una bombola: tra 280 e 450 km/h ogni gamba si sblocca al 70%, fuori da lì al 30%. Puoi riprovare fino a tre volte, e ogni tentativo, e un g alterno mentre tiri, aggiungono il 20%. Prima l'anteriore, in tutto una dozzina di secondi. Non rientra più.
 
+**La pagina CONF.** Dall'MFD destro, pagina STAT, tasto CONF: per ogni lato i gradi veri dei flap con la barra, l'aerofreno, le tre gambe (SU, GIÙ BLOC., IN MOTO, INCASTRATA, PENDENTE, STRAPPATA). Tasti: FL+ e FL− i flap, CAR il carrello, AER l'aerofreno che resta aperto, STAT torna indietro.
+
+**Da fuori** (`F5`). Si vedono tutti: le gambe con la canna, lo stelo lucido, il puntone e le forbici, due ruote davanti e una grande per parte, il faro di rullaggio; i portelli che si aprono e il vano scuro dietro; le due sezioni dei flap, più scure, che si distinguono anche chiuse; il pannello dell'aerofreno con le costole, il martinetto e il vano sotto. Chi si rompe sparisce. Le forme sono stime, sul modello di Su-27 e MiG-29.
+
 **Guasti.** Il 3% delle schegge che arrivano ai sistemi va su queste parti: un flap o l'aerofreno bloccati o strappati, una gamba col gancio rotto, incastrata o strappata (stima). **Un pezzo che cade è una prova:** per chi ci sta sotto, un frammento dell'aereo (capitolo 12, §12.1.5). L'oggetto a terra non si vede ancora.
 
-**Che cosa non c'è ancora.** A terra niente: il volo non sa che esiste un suolo su cui rotolare, freni e paracadute non ci sono, e toccare il suolo è ancora uno schianto. Estraendo troppo veloce la gamba s'incastra, ma l'impianto idraulico non si rompe come dice la prova del T-38. Il tremolio dell'aerofreno è campionato a 60 Hz. Dall'esterno il vano sotto l'aerofreno non è disegnato, e la firma non scala con l'apertura del pannello.
+**Che cosa non c'è ancora.** A terra niente: il volo non sa che esiste un suolo su cui rotolare, freni e paracadute non ci sono, e toccare il suolo è ancora uno schianto. Il tremolio dell'aerofreno è campionato a 60 Hz. La firma dell'aerofreno sale a gradini, non in continuo.

@@ -1,0 +1,21 @@
+# Le vie sicure del Prizrak (nodo 57; dossier 26). INVENZIONE DI PROGETTO: nessuna fonte, e nessun corridoio sovietico vero si è trovato.
+# La difesa dell'est le conosce sempre: chi ci vola dentro, sotto la quota massima, non viene interrogato né ingaggiato. Servono soprattutto quando la radio è muta.
+# punti = [[lat, lon]]; largo_m: da una parte e dall'altra dell'asse; quota_max_m: sul mare.
+
+[[via]]
+nome = "S-1 OVEST"
+punti = [[50.810, 10.840], [50.90, 10.55], [50.97, 10.30]]
+largo_m = 8000.0
+quota_max_m = 2000.0
+
+[[via]]
+nome = "S-2 SUD"
+punti = [[50.810, 10.840], [50.62, 10.70], [50.47, 10.45]]
+largo_m = 8000.0
+quota_max_m = 2000.0
+
+[[via]]
+nome = "S-3 NORD"
+punti = [[50.810, 10.840], [51.05, 10.60], [51.30, 10.35]]
+largo_m = 8000.0
+quota_max_m = 2000.0

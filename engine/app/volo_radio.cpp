@@ -2,9 +2,11 @@
 // Fuori dalla simulazione: niente di qui entra nell'impronta. Rispondere emette, e chi ascolta lo sente: resta un fatto.
 
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <numbers>
 
+#include "toml.hpp"
 #include "volo_prova.hpp"
 
 namespace prizrak {
@@ -119,7 +121,7 @@ void VoloProva::radio_ascolta(double t_s) {
     };
     // chi non è più in sintonia, o la radio spenta: la frase si tronca
     for (SentitaRadio& s : sentite_)
-        if (s.t_perso < 0.0 && t_s < s.t1 && (!accesa || (s.canale != sintonia && s.canale != guardia))) s.t_perso = t_s;
+        if (!s.dati && s.t_perso < 0.0 && t_s < s.t1 && (!accesa || (s.canale != sintonia && s.canale != guardia))) s.t_perso = t_s;
     if (!accesa) return;
     for (const Trasmissione& q : etere_->recenti()) {
         if (q.t0 > t_s || q.t1 < t_s || (q.canale != sintonia && q.canale != guardia)) continue;
@@ -158,7 +160,7 @@ VoloProva::RilevamentoRadio VoloProva::rilevamento_radio() const {
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     // l'ultima che si è sentita. Due insieme: l'ago non sa dove andare
     for (auto s = sentite_.rbegin(); s != sentite_.rend(); ++s) {
-        if (t_s < s->t0 || t_s > (s->t_perso >= 0.0 ? s->t_perso : s->t1) + GON_RESTA_S || s->doppia) continue;
+        if (s->dati || t_s < s->t0 || t_s > (s->t_perso >= 0.0 ? s->t_perso : s->t1) + GON_RESTA_S || s->doppia) continue;
         const auto& st = aereo_.stato();
         out.x = s->x, out.y = s->y, out.z = s->z;
         bool militare = s->volo < 0;
@@ -225,6 +227,195 @@ void VoloProva::disegna_goniometro(Tela& t, const Camera& cam, const Rettangolo&
     char gradi[8];
     std::snprintf(gradi, sizeof gradi, "%03d", static_cast<int>(std::lround(g.gradi)) % 360);
     fosforo_.disegna(t, x - verso * 9, y - 3, g.chi + " " + gradi, verde, rel < 0.0 ? Allinea::sinistra : Allinea::destra);
+}
+
+int VoloProva::codice_ruote() const {
+    const auto c = [this](const char* id) {
+        const auto it = posizioni_.find(id);
+        return it == posizioni_.end() ? 0 : it->second;
+    };
+    return c("aut_1") * 1000 + c("aut_2") * 100 + c("aut_3") * 10 + c("aut_4");
+}
+
+bool VoloProva::in_corridoio() const {
+    const auto& s = aereo_.stato();
+    const auto dentro = [&](const std::vector<std::array<double, 2>>& linea, double largo) {
+        for (std::size_t i = 0; i + 1 < linea.size(); ++i) {
+            const double ax = linea[i][0], ay = linea[i][1], dx = linea[i + 1][0] - ax, dy = linea[i + 1][1] - ay, l2 = dx * dx + dy * dy;
+            const double u = l2 > 0.0 ? std::clamp(((s.x - ax) * dx + (s.y - ay) * dy) / l2, 0.0, 1.0) : 0.0;
+            if (std::hypot(s.x - ax - u * dx, s.y - ay - u * dy) < largo) return true;
+        }
+        return false;
+    };
+    // le vie sicure valgono sempre, sotto la loro quota: anche a radio muta
+    for (const ViaSicura& v : vie_sicure_)
+        if (s.z < v.quota_max && dentro(v.punti, v.largo)) return true;
+    if (static_cast<double>(passi_) / 60.0 > corridoio_fino_s_) return false;
+    for (const auto& linea : corridoi_)
+        if (dentro(linea, corridoio_largo_m_)) return true;
+    return false;
+}
+
+void VoloProva::carica_vie_sicure() {
+    vie_sicure_.clear();
+    const std::string f = dati_ + "/aerei/prizrak/corridoi.toml";
+    if (!std::filesystem::exists(f)) return;
+    toml::table t;
+    try {
+        t = toml::parse_file(f);
+    } catch (const toml::parse_error&) {
+        return;
+    }
+    if (const auto* a = t["via"].as_array())
+        for (const auto& e : *a) {
+            const toml::node_view<const toml::node> q{e};
+            ViaSicura v;
+            v.nome = q["nome"].value_or(std::string{});
+            v.largo = q["largo_m"].value_or(8000.0), v.quota_max = q["quota_max_m"].value_or(2000.0);
+            if (const auto* pp = q["punti"].as_array())
+                for (const auto& p : *pp)
+                    if (const auto* c = p.as_array(); c && c->size() == 2) {
+                        double x = 0.0, y = 0.0;
+                        terreno_.metri((*c)[0].value_or(0.0), (*c)[1].value_or(0.0), x, y);
+                        v.punti.push_back({x, y});
+                    }
+            vie_sicure_.push_back(std::move(v));
+        }
+}
+
+void VoloProva::auth_prepara() {
+    if (auth_giorno_ == cielo_giorno_) return;
+    auth_giorno_ = cielo_giorno_;
+    auth_.azzera(carta_data_ ? carta_missione_ : CartaDelGiorno::genera(difesa_ ? difesa_->seme() : 1986, std::max(cielo_giorno_, 0)), difesa_ ? difesa_->seme() : 1986);
+}
+
+void VoloProva::auth_passo(double t) {
+    auth_prepara();
+    bool visto = false;
+    for (const auto& c : centri_) {
+        if (!c->est || !c->quadro.militare()) continue;
+        for (const TracciaQuadro& k : c->quadro.tracce())
+            if (k.id_vero == 1 && k.stato == Correlazione::sconosciuta) visto = true;
+    }
+    auth_.passo(t, visto, in_corridoio(), stato_.tensione >= 2.0 || (difesa_ && difesa_->in_allerta()));
+    if (auth_.fatti().empty()) return;
+    const double t_s = ora_del_giorno() * 3600.0;
+    for (const std::string& f : auth_.fatti()) {
+        annota(f);
+        // sulla striscia, dal collegamento dati: si legge e non emette niente
+        SentitaRadio q;
+        q.numero = 0xA000000000000000ull + static_cast<std::uint64_t>(++auth_righe_);
+        q.testo = f, q.t0 = t_s, q.t1 = t_s + 2.5, q.da_terra = true, q.dati = true, q.canale = -1;
+        sentite_.push_back(std::move(q));
+    }
+    auth_.fatti().clear();
+}
+
+void VoloProva::auth_lampo(double t) {
+    auth_prepara();
+    if (!radio_accesa()) return;
+    const bool ok = auth_.invia(t, ora_del_giorno(), codice_ruote());
+    trasmette_fino_ = passi_ + 30;
+    (void)ok;
+    // Il lampo è un'emissione: chi ascolta dall'altra parte, sotto i 150 km dal confine, lo prende. STIMA
+    if (calendario_) {
+        constexpr double ASCOLTO_M = 150000.0;
+        const auto& s = aereo_.stato();
+        bool sentito = !calendario_->a_est(s.x, s.y);
+        for (int a = 0; a < 8 && !sentito; ++a) sentito = !calendario_->a_est(s.x + std::sin(a * 0.7854) * ASCOLTO_M, s.y + std::cos(a * 0.7854) * ASCOLTO_M);
+        if (sentito) prove_.aggiungi(3, ParteProva::nato, t, "elint:lampo", "un lampo di risposta, da oltre il confine");
+    }
+    for (const std::string& f : auth_.fatti()) annota(f);
+    auth_.fatti().clear();
+}
+
+void VoloProva::disegna_autenticazione(Tela& t, const Rettangolo& r) const {
+    if (!auth_.in_richiesta() || !radio_accesa()) return;
+    const auto chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
+    char b[32];
+    const int resta = std::max(0, static_cast<int>(auth_.scade_fra(static_cast<double>(passi_) / 60.0)));
+    if (auth_.chiede_secondo()) std::snprintf(b, sizeof b, "AUT? EMERGENZA, SFIDA %d  %d:%02d", auth_.sfida(), resta / 60, resta % 60);
+    else std::snprintf(b, sizeof b, "AUT? CODICE DI MISSIONE  %d:%02d", resta / 60, resta % 60);
+    fosforo_.disegna(t, r.x + r.w / 2, r.y + 28, b, chiaro, Allinea::centro);
+}
+
+namespace {
+constexpr int BLOCCO_X = 372, BLOCCO_Y = 8, BLOCCO_W = 262, BLOCCO_H = 206;
+// La lista: voci vere, da spuntare. Spuntare non cambia niente: chi legge guarda lo stato vero, e la spunta non lo sostituisce (dossier 25 §P5). La forma è un'invenzione nostra
+constexpr const char* VOCI_LISTA[9] = {"CODICE DI MISSIONE SULLE RUOTE (F8)", "CARTA DEL GIORNO LETTA", "IFF SPENTO", "RADIO: CANALE, SOCCORSO, SILENZIO SU", "RADAR E RELYEF: COME DICE L'ORDINE",
+                                        "BAIE CHIUSE, TORRETTA COME SERVE", "FLAP SU, CARRELLO SU E BLOCCATO", "LUCI SPENTE", "VIE SICURE GUARDATE SULLA CARTA"};
+}  // namespace
+
+bool VoloProva::lista_voce_fatta(int i) const {
+    // che cosa dicono davvero gli apparati: lo sa il manuale e, se serve, il cartellino. Solo per chi vuol controllare
+    switch (i) {
+        case 0: return codice_ruote() == auth_.carta().codice_missione;
+        case 2: return !iff_acceso();
+        case 6: return flap_tacca_ == 0 && !conf_.carrello_fuori();
+        case 7: return luci_nav_ == 0 && !luci_formazione_;
+        default: return true;
+    }
+}
+
+bool VoloProva::clic_blocco(int x, int y) {
+    if (!blocco_aperto_ || x < BLOCCO_X || x >= BLOCCO_X + BLOCCO_W || y < BLOCCO_Y || y >= BLOCCO_Y + BLOCCO_H) return false;
+    // i fogli, in alto
+    if (y < BLOCCO_Y + 16) {
+        blocco_foglio_ = x < BLOCCO_X + BLOCCO_W / 2 ? 0 : 1;
+        return true;
+    }
+    if (blocco_foglio_ == 0) {
+        const int voce = (y - BLOCCO_Y - 22) / 18;
+        if (voce >= 0 && voce < 9) spunte_[static_cast<std::size_t>(voce)] = !spunte_[static_cast<std::size_t>(voce)];
+    }
+    return true;
+}
+
+void VoloProva::disegna_blocco(Tela& t) const {
+    if (!blocco_aperto_) return;
+    const int x = BLOCCO_X, y = BLOCCO_Y, w = BLOCCO_W, h = BLOCCO_H;
+    const auto foglio = static_cast<std::uint8_t>(blocco::NERI + 7), inchiostro = static_cast<std::uint8_t>(blocco::NERI + 1), matita = static_cast<std::uint8_t>(blocco::ROSSI + 3);
+    t.rettangolo_pieno(x + 3, y + 3, w, h, blocco::NERI);
+    t.rettangolo_pieno(x, y, w, h, foglio);
+    t.cornice(x, y, w, h, inchiostro);
+    // la spirale in cima, e i due fogli
+    for (int k = x + 8; k < x + w - 4; k += 14) t.rettangolo_pieno(k, y - 3, 4, 7, blocco::NERI + 3);
+    b7_.disegna(t, x + w / 4, y + 6, "LISTA", blocco_foglio_ == 0 ? inchiostro : static_cast<std::uint8_t>(blocco::NERI + 4), Allinea::centro);
+    b7_.disegna(t, x + 3 * w / 4, y + 6, "CARTA", blocco_foglio_ == 1 ? inchiostro : static_cast<std::uint8_t>(blocco::NERI + 4), Allinea::centro);
+    t.linea_orizzontale(x + 4, x + w - 5, y + 16, inchiostro);
+    if (blocco_foglio_ == 0) {
+        for (int i = 0; i < 9; ++i) {
+            const int ry = y + 22 + i * 18;
+            t.cornice(x + 8, ry, 9, 9, inchiostro);
+            if (spunte_[static_cast<std::size_t>(i)]) {
+                t.linea(x + 9, ry + 4, x + 12, ry + 8, matita);
+                t.linea(x + 12, ry + 8, x + 18, ry - 1, matita);
+            }
+            b7_.disegna(t, x + 22, ry + 1, VOCI_LISTA[i], inchiostro);
+        }
+    } else {
+        const CartaDelGiorno& c = auth_.carta();
+        char b[64];
+        std::snprintf(b, sizeof b, "CODICE DI MISSIONE: %04d", c.codice_missione);
+        b7_.disegna(t, x + 6, y + 21, b, matita);
+        std::snprintf(b, sizeof b, "D'EMERGENZA: GRUPPO %02d (DOPO LE 24: %02d) E CASELLA", c.gruppo_oggi, c.gruppo_domani);
+        b7_.disegna(t, x + 6, y + 32, b, inchiostro);
+        b7_.disegna(t, x + 6, y + 43, "SFIDA", inchiostro);
+        static constexpr const char* FASCE[4] = {"00-06", "06-12", "12-18", "18-24"};
+        for (int f = 0; f < 4; ++f) b7_.disegna(t, x + 56 + f * 48, y + 43, FASCE[f], inchiostro);
+        for (int s = 0; s < 10; ++s) {
+            b7_.disegna(t, x + 18, y + 53 + s * 10, std::to_string(s), inchiostro);
+            for (int f = 0; f < 4; ++f) {
+                std::snprintf(b, sizeof b, "%02d", c.griglia[static_cast<std::size_t>(s)][static_cast<std::size_t>(f)]);
+                b7_.disegna(t, x + 62 + f * 48, y + 53 + s * 10, b, inchiostro);
+            }
+        }
+        t.linea_orizzontale(x + 4, x + w - 5, y + 155, inchiostro);
+        b7_.disegna(t, x + 6, y + 159, "LE RUOTE (RADIO, F8), POI D: IL LAMPO. EMETTE", inchiostro);
+        b7_.disegna(t, x + 6, y + 170, "NEL CORRIDOIO E SULLE VIE SICURE NESSUNO CHIEDE", inchiostro);
+        b7_.disegna(t, x + 6, y + 181, "RADIO MUTA: SULLA VIA SICURA, SOTTO I 2000 M", inchiostro);
+    }
+    b7_.disegna(t, x + w - 6, y + h - 10, "V: CHIUDE", static_cast<std::uint8_t>(blocco::NERI + 4), Allinea::destra);
 }
 
 void VoloProva::radio_tasto(double t_s, double t) {
@@ -313,7 +504,7 @@ SuonoRadio VoloProva::suono_radio() const {
     q.volume = (it == posizioni_.end() ? 1 : it->second) / 3.0;
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     for (const SentitaRadio& s : sentite_) {
-        if (t_s < s.t0 || t_s >= s.t1 || s.t_perso >= 0.0) continue;
+        if (s.dati || t_s < s.t0 || t_s >= s.t1 || s.t_perso >= 0.0) continue;
         q.aperta = true;
         q.fischio = q.fischio || s.doppia;
         q.voce_hz = s.voce;

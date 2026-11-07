@@ -5,6 +5,9 @@
 
 #include "doctest.h"
 #include "nucleo/configurazione.hpp"
+#include "nucleo/radar.hpp"
+#include "grafica/modello.hpp"
+#include "nucleo/radar.hpp"
 #include "nucleo/volo.hpp"
 #include "replay.hpp"
 #include "scena_missione.hpp"
@@ -253,7 +256,7 @@ TEST_CASE("carrello: senza idraulica non scende; l'emergenza una volta, fino a t
 TEST_CASE("flap: portano e frenano; le tacche; l'aria li spinge su oltre il limite; uno bloccato fa rollare") {
     Banco b(450.0, 1000.0), c(450.0, 1000.0);
     b.cv.manetta = c.cv.manetta = 0.5;
-    b.cc.flap_tacca = 2;
+    b.cc.flap_tacca = 3;
     b.avanti(7.0);
     CHECK(b.conf.flap(0) == doctest::Approx(30.0).epsilon(0.01));
     CHECK(b.conf.contributo().dcl == doctest::Approx(0.14));
@@ -262,21 +265,21 @@ TEST_CASE("flap: portano e frenano; le tacche; l'aria li spinge su oltre il limi
     // per portare lo stesso peso basta un'incidenza più bassa
     MESSAGE("α: coi flap " << b.aereo.alfa() << "°, senza " << c.aereo.alfa() << "°");
     CHECK(b.aereo.alfa() < c.aereo.alfa() - 0.5);
-    b.cc.flap_tacca = 1;
+    b.cc.flap_tacca = 2;
     b.avanti(4.0);
-    CHECK(b.conf.flap(1) == doctest::Approx(15.0).epsilon(0.01));
-    CHECK(b.conf.contributo().dcd == doctest::Approx(0.006));
-    // l'aria: a 650 km/h ne concede 15
+    CHECK(b.conf.flap(1) == doctest::Approx(20.0).epsilon(0.01));
+    CHECK(b.conf.contributo().dcd == doctest::Approx(0.024 * 4.0 / 9.0));
+    // l'aria: a 650 km/h ne concede 15, a metà fra le tacche
     Configurazione f(DatiConfigurazione::carica(DATI + "/aerei/prizrak/configurazione.toml"));
     ComandiConfigurazione cc;
-    cc.flap_tacca = 2;
+    cc.flap_tacca = 3;
     AriaConfigurazione a;
     a.ias_kmh = 650.0, a.q = 20000.0;
     for (int i = 0; i < 600; ++i) f.passo(cc, a, DT);
     CHECK(f.flap(0) == doctest::Approx(15.0).epsilon(0.01));
     // bloccato giù: il rollio c'è, e a velocità doppia si strappa
     Banco r(450.0, 1000.0);
-    r.cc.flap_tacca = 2;
+    r.cc.flap_tacca = 3;
     r.avanti(7.0);
     r.conf.colpo(0, 0.9);
     r.cc.flap_tacca = 0;
@@ -348,5 +351,74 @@ TEST_CASE("configurazione: un volo con carrello, flap e aerofreno si rivede dal 
     r.completa();
     CHECK(r.dal_vivo().fase() == ScenaMissione::Fase::debriefing);
     CHECK(r.dal_vivo().impronta() == m.impronta());
+}
+
+TEST_CASE("carrello: estraendolo oltre il picco non solo s'incastra: l'impianto 1 comincia a perdere") {
+    VoloProva v(DATI);
+    REQUIRE_FALSE(v.sistemi().idraulica_toccata(0));
+    v.alla_velocita(700.0);
+    ComandiBanco c;
+    c.carrello = true;
+    v.passo(c, DT);
+    c.carrello = false;
+    for (int i = 0; i < 180; ++i) v.passo(c, DT);
+    CHECK(v.configurazione().stato_gamba(0) == StatoGamba::incastrata);
+    CHECK(v.sistemi().idraulica_toccata(0));
+    CHECK_FALSE(v.sistemi().idraulica_toccata(1));
+}
+
+TEST_CASE("firma: sale coi gradini dell'aerofreno, di fronte e da sopra; da sotto niente") {
+    const FirmaRadar f = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    const auto bit = [&](const char* n) { return 1u << f.indice_configurazione(n); };
+    const double di_fronte = f.sigma(10.0, 0.0, 0.0), g1 = f.sigma(10.0, 0.0, 0.0, bit("aerofreno_1")), g2 = f.sigma(10.0, 0.0, 0.0, bit("aerofreno_2")), g3 = f.sigma(10.0, 0.0, 0.0, bit("aerofreno_3"));
+    CHECK(g1 > di_fronte);
+    CHECK(g2 > g1);
+    CHECK(g3 > g2);
+    CHECK(10.0 * std::log10(g3 / di_fronte) == doctest::Approx(10.0).epsilon(0.05));
+    CHECK(f.sigma(10.0, 0.0, -45.0, bit("aerofreno_3")) == doctest::Approx(f.sigma(10.0, 0.0, -45.0)));
+}
+
+TEST_CASE("modello: flap, gambe, portelli, vani e aerofreno ci sono, e a riposo non si disegnano") {
+    const Modello m = Modello::carica(DATI + "/modelli/prizrak.toml");
+    // i flap si vedono anche chiusi: due sezioni per lato, fra la fusoliera e l'elevone
+    for (const char* n : {"flap_int_sx", "flap_est_sx", "flap_int_dx", "flap_est_dx", "elevone_sx", "elevone_dx"}) {
+        CAPTURE(n);
+        const int k = m.parte(n);
+        REQUIRE(k >= 0);
+        CHECK_FALSE(m.parti[static_cast<std::size_t>(k)].nascosta);
+    }
+    for (const char* n : {"gamba_anteriore", "gamba_sinistra", "gamba_destra", "portello_ant_sx", "portello_ant_dx", "portello_sx", "portello_dx", "vano_ant", "vano_sx", "vano_dx", "aerofreno", "aerofreno_vano"}) {
+        CAPTURE(n);
+        const int k = m.parte(n);
+        REQUIRE(k >= 0);
+        CHECK(m.parti[static_cast<std::size_t>(k)].nascosta);
+    }
+    CHECK_FALSE(m.parti[static_cast<std::size_t>(m.parte("torretta"))].nascosta);
+}
+
+TEST_CASE("flap: quattro posizioni dalla leva; la pagina CONF li comanda e dice dove sono") {
+    VoloProva v(DATI);
+    v.alla_velocita(400.0);
+    {
+        ComandiBanco a;
+        a.pagina_stato = true;   // l'MFD destro è quello attivo
+        v.passo(a, DT);
+    }
+    v.scegli_pagina(1, VoloProva::CONF);
+    REQUIRE(v.pagina_mfd(1) == VoloProva::CONF);
+    ComandiBanco c;
+    c.mfd_tasto = 0;   // FL+
+    for (int i = 1; i <= 4; ++i) {
+        v.passo(c, DT);
+        CHECK(v.flap_tacca() == std::min(i, 3));
+    }
+    c.mfd_tasto = 1;   // FL−
+    v.passo(c, DT);
+    CHECK(v.flap_tacca() == 2);
+    c.mfd_tasto = 2;   // CAR
+    v.passo(c, DT);
+    CHECK(v.carrello_leva_giu());
+    c.mfd_tasto = -1;
+    v.passo(c, DT);
 }
 

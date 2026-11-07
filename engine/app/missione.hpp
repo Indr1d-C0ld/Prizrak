@@ -27,6 +27,7 @@ struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
     bool guerra = false;       // guerra aperta: «se salta tutto». Le prove ci sono, ma nessuno chiede conto. Dal foglio, o dal mondo se ci si è arrivati
     bool guerra_nel_foglio = false;
+    int codice_missione = 0;   // unico per sortita: dalla carta del giorno (dossier 26)
     bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
     std::string regime;       // [meteo]: il tempo fissato dalla missione; vuoto, quello del teatro a quell'ora

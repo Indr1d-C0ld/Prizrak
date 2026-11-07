@@ -32,6 +32,8 @@ inline ClasseEvento classifica_evento(const std::string& testo) {
     using G = GenereEvento;
     using I = IconaEvento;
     // dal più grave: vale la prima regola che corrisponde
+    if (ha("autenticazione respinta")) return {G::radio, 72, I::radio};
+    if (ha("autentic") || ha("lampo senza")) return {G::radio, 45, I::radio};
     if (ha("abbattuto") || ha("collisione") || ha("schianto")) return {G::minaccia, 100, I::scena_aereo};
     if (ha("a segno") || ha("il missile è arrivato") || ha("colpito") || ha("colpiti")) return {G::minaccia, 90, I::missile};
     if (ha("il missile è passato")) return {G::minaccia, 70, I::missile};

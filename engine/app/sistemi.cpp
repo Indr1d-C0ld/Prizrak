@@ -170,6 +170,8 @@ void SistemiAereo::incendia(int i) {
     messaggi_.push_back("FUOCO AL MOTORE " + std::to_string(i + 1));
 }
 
+void SistemiAereo::fora_idraulica(int i) { perdita_idr_[i] = std::max(perdita_idr_[i], 1.0 / d_.perdita_idraulica_s); }
+
 void SistemiAereo::fuoco_a_idraulica(int i) {
     Motore& m = motori_[i];
     if (m.idraulica_colpita) return;

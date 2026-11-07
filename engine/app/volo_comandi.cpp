@@ -30,6 +30,12 @@ void VoloProva::azzera_comandi() {
         if (e.posizioni > 0) posizioni_[std::string(e.id)] = e.iniziale;
     ppr_ = 24, ppi_ = 18, iff_codice_ = 017, crono_modo_ = 0;
     carrello_giu_ = manetta_presa_ = baie_chi_ = false;
+    auth_giorno_ = -2;
+    auth_prepara();
+    blocco_aperto_ = false;
+    blocco_foglio_ = 0;
+    spunte_.fill(false);
+    if (vie_sicure_.empty()) carica_vie_sicure();
     conf_ = Configurazione(conf_.dati());
     aereo_.contributo({});
     flap_tacca_ = conf_schegge_ = 0;
@@ -51,6 +57,8 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     s.flap_tacca = flap_tacca_;
     s.flap_gradi = (conf_.flap(0) + conf_.flap(1)) / 2.0;
     s.aerofreno_aperto = conf_.aerofreno() > 1.0;
+    s.aut_richiesta = auth_.in_richiesta();
+    s.aut_ok = auth_.riconosciuto(static_cast<double>(passi_) / 60.0);
     s.generatore[0] = avionica_.inserito(Avionica::gen1), s.generatore[1] = avionica_.inserito(Avionica::gen2);
     s.batteria = avionica_.batteria_inserita();
     s.volt = avionica_.bus() ? "27 V" : avionica_.su_batteria() ? "24 V" : "0 V";
@@ -132,6 +140,11 @@ void VoloProva::passo_configurazione(const ComandiBanco& c, double dt) {
     }
     conf_.passo(cc, a, dt);
     aereo_.contributo(conf_.contributo());
+    if (conf_.idraulica_ceduta()) {
+        conf_.idraulica_ceduta() = false;
+        if (!sistemi_.idraulica_toccata(0)) annota("IDRAULICA 1: IL CARRELLO L'HA ROTTA, PERDE");
+        sistemi_.fora_idraulica(0);
+    }
     for (const std::string& f : conf_.fatti()) annota(f);
     conf_.fatti().clear();
     // un pezzo caduto, di qua o di là: è una prova per chi lo trova. Il caso peggiore (dossier 24 §C)
@@ -154,7 +167,11 @@ void VoloProva::configurazione_colpi(int quanti) {
 unsigned VoloProva::firma_configurazione() const {
     unsigned m = 0;
     if (const int k = firma_.indice_configurazione("carrello"); k >= 0 && conf_.carrello_fuori()) m |= 1u << k;
-    if (const int k = firma_.indice_configurazione("aerofreno"); k >= 0 && (conf_.aerofreno() > 5.0 || conf_.aerofreno_strappato())) m |= 1u << k;
+    // tre gradini d'apertura. Strappato: il vano aperto, come il primo
+    const double af = conf_.aerofreno();
+    const char* gradino = af > 35.0 ? "aerofreno_3" : af > 20.0 ? "aerofreno_2" : af > 5.0 || conf_.aerofreno_strappato() ? "aerofreno_1" : nullptr;
+    if (gradino)
+        if (const int k = firma_.indice_configurazione(gradino); k >= 0) m |= 1u << k;
     if (const int k = firma_.indice_configurazione("flap"); k >= 0 && (conf_.flap(0) > 5.0 || conf_.flap(1) > 5.0)) m |= 1u << k;
     return m;
 }
@@ -199,6 +216,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "sportello") c.sportello = true;
     if (id == "carrello") c.carrello = true;
     if (id == "carr_em") c.carrello_emergenza = true;
+    if (id == "aut_invia") c.autentica = true;
     if (id == "flap") {
         // la posizione l'ha messa la manopola: la leva la segue
         const int verso_flap = verso > 0 ? 1 : -1;
@@ -328,6 +346,7 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "quota" || id == "quota_r") return "QUOTA " + numeri(s.quota_m) + " M";
     if (id == "rv") return "RADIOALTIMETRO " + numeri(s.quota_radar_m) + " M. FINO A 600 SULLA SCALA";
     if (id == "armi_display") return "NELLE BAIE: B1 " + std::to_string(s.armi_rimaste[0]) + ", B2 " + std::to_string(s.armi_rimaste[1]) + ". L'ASTERISCO È LA BAIA APERTA";
+    if (id == "aut_spie") return s.aut_richiesta ? "CHIEDONO CHI SEI: LA SFIDA È SULL'HUD" : s.aut_ok ? "RICONOSCIUTO DAI NOSTRI" : "NESSUNO CHIEDE";
     if (id == "carrello_spie") return s.carrello_in_moto ? "CARRELLO IN MOTO: SPIE ROSSE" : s.carrello_giu ? "CARRELLO GIÙ E BLOCCATO: SPIE VERDI" : "CARRELLO SU: SPIE SPENTE";
     if (id == "giri") return "GIRI " + numeri(s.giri[0]) + " E " + numeri(s.giri[1]) + " %";
     if (id == "tgas") return "TEMPERATURA DEI GAS " + numeri(s.temperatura_gas[0]) + " E " + numeri(s.temperatura_gas[1]) + " °C. STIMA DAI GIRI";
@@ -388,6 +407,7 @@ std::string VoloProva::funzione_strumento(const std::string& id) {
         {"rv", "RADIOALTIMETRO: L'ALTEZZA VERA SUL TERRENO SOTTO DI TE. MANUALE 2.3"},
         {"armi_display", "STAZIONI: QUANTE ARMI RESTANO PER STAZIONE. MANUALE 2.4"},
         {"carrello_spie", "SPIE DEL CARRELLO: TRE VERDI, GIÙ E BLOCCATO; TRE ROSSE, IN MOTO. MANUALE 2.4"},
+        {"aut_spie", "AUTENTICAZIONE. ROSSA: QUALCUNO CHIEDE CHI SEI. VERDE: PER MEZZ'ORA SEI DEI NOSTRI"},
         {"giri", "GIRI DEI MOTORI, IN PERCENTUALE: DUE LANCETTE, NUMERATE 1 E 2. MANUALE 2.4"},
         {"tgas", "TEMPERATURA DEI GAS: DUE LANCETTE, NUMERATE 1 E 2, IN CENTINAIA DI GRADI. MANUALE 2.4"},
         {"idraulica", "PRESSIONE DEI DUE IMPIANTI IDRAULICI, UNO PER MOTORE. MANUALE 2.4"},
@@ -464,8 +484,13 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"baie", "BAIE: APRE O CHIUDE, COME B. APERTE, LA FIRMA SALE"},
         {"staz", "STAZIONE:" + std::string(NON_COLLEGATO) + "LA SEQUENZA DELLE ARMI È AUTOMATICA FINCHÉ IL CARICO NON C'È"},
         {"carrello", "CARRELLO: OTTO SECONDI PER ANDARE, SU O GIÙ. LIMITI: 550 KM/H FUORI, 500 PER RIENTRARE. FUORI, LA FIRMA SALE. TASTO C"},
+        {"aut_1", "AUTENTICAZIONE, PRIMA CIFRA DEL GRUPPO: LA CARTA È SUL BLOCCO, TASTO V"},
+        {"aut_2", "AUTENTICAZIONE, SECONDA CIFRA DEL GRUPPO"},
+        {"aut_3", "AUTENTICAZIONE, PRIMA CIFRA DELLA GRIGLIA"},
+        {"aut_4", "AUTENTICAZIONE, SECONDA CIFRA DELLA GRIGLIA"},
+        {"aut_invia", "IL LAMPO, TASTO D. EMETTE: CHI ASCOLTA LO SENTE, ANCHE DALL'ALTRA PARTE"},
         {"carr_em", "CARRELLO D'EMERGENZA: LA BOMBOLA. TRA 280 E 450 KM/H; NON RIENTRA PIÙ. TRE TENTATIVI, CON G ALTERNI VA MEGLIO"},
-        {"flap", "FLAP: SU, DECOLLO 15°, ATTERRAGGIO 30°. SOPRA I LIMITI L'ARIA LI SPINGE SU. TASTI X E Y"},
+        {"flap", "FLAP: SU, 10° MANOVRA, 20° DECOLLO, 30° ATTERRAGGIO. SOPRA I LIMITI L'ARIA LI SPINGE SU. TASTI X E Y, PAGINA CONF"},
         {"parac", "PARACADUTE FRENO:" + std::string(NON_COLLEGATO) + "VERRÀ CON L'ATTERRAGGIO"},
         {"getto", "GETTO D'EMERGENZA:" + std::string(NON_COLLEGATO) + "VERRÀ COL CARICO"},
         {"mot1", "MOTORE 1: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},

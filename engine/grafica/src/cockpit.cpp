@@ -815,14 +815,14 @@ void manette(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
         if (!nome.empty()) scritta(p, x + 26, y + dy - 3, nome);
     }
     p.riempi(x + 44, y + 64, 68, 4, ROSSI + 2);   // fermo del postbruciatore
-    // i flap, accanto alle manette: tre tacche e la leva. La spia: dove sono davvero
-    static constexpr std::string_view TACCHE[3] = {"SU", "15", "30"};
+    // i flap, accanto alle manette: quattro tacche e la leva. La barretta: dove sono davvero
+    static constexpr std::string_view TACCHE[4] = {"SU", "10", "20", "30"};
     p.riempi(x + 124, y + 34, 3, 62, NERI);
-    for (int i = 0; i < 3; ++i) {
-        p.linea(x + 120, y + 40 + i * 25, x + 131, y + 40 + i * 25, CREMA);
-        scritta(p, x + 134, y + 37 + i * 25, TACCHE[i], Allinea::sinistra);
+    for (int i = 0; i < 4; ++i) {
+        p.linea(x + 120, y + 40 + i * 17, x + 131, y + 40 + i * 17, CREMA);
+        scritta(p, x + 134, y + 37 + i * 17, TACCHE[i], Allinea::sinistra);
     }
-    const int ly_flap = y + 40 + std::clamp(s.flap_tacca, 0, 2) * 25;
+    const int ly_flap = y + 40 + std::clamp(s.flap_tacca, 0, 3) * 17;
     p.riempi(x + 119, ly_flap - 3, 13, 6, NERI + 6);
     scritta(p, x + 125, y + 26, "FLAP");
     p.riempi(x + 120, y + 100, 13, 3, NERI + 2);
@@ -906,8 +906,24 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
             selettore(p, x + 268, y + 48, 11, {"0", "", "", "MAX"}, s.posizione("volume"), "VOLUME");
             leva(p, x + 324, y + 50, s.posizione("soccorso") != 0, "SOCCORSO", "ASCOLTO");
             leva(p, x + 372, y + 50, s.posizione("silenzio") != 0, "SILENZIO", "RADIO", s.posizione("silenzio") != 0 ? Coperchio::aperto : Coperchio::chiuso);
-            spia_tonda(p, x + 30, y + 66, ROSSO, s.trasmette);
-            scritta(p, x + 40, y + 63, "TRASMISSIONE: EMETTE", Allinea::sinistra);
+            // l'autenticazione: quattro ruote, il lampo, e due spie. Il codice lo dà la carta del giorno
+            scritta(p, x + 20, y + 49, "AUT.", Allinea::sinistra);
+            for (int i = 0; i < 4; ++i) {
+                const std::string nome = "aut_" + std::to_string(i + 1);
+                const int qx = x + 42 + i * 15;
+                p.riempi(qx, y + 45, 13, 15, NERI);
+                p.cornice(qx, y + 45, 13, 15, NERI + 4);
+                p.linea(qx + 1, y + 47, qx + 11, y + 47, NERI + 2);
+                p.linea(qx + 1, y + 57, qx + 11, y + 57, NERI + 2);
+                p.scrivi(p.f.cifre5, qx + 7, y + 50, std::to_string(s.posizione(nome)), CREMA, Allinea::centro);
+            }
+            p.riempi(x + 106, y + 45, 34, 15, NERI + 2);
+            p.smusso(x + 106, y + 45, 34, 15, NERI + 4, NERI);
+            scritta(p, x + 123, y + 49, "LAMPO");
+            spia_tonda(p, x + 150, y + 52, ROSSO, s.aut_richiesta);
+            spia_tonda(p, x + 164, y + 52, VERDE, s.aut_ok);
+            spia_tonda(p, x + 30, y + 72, ROSSO, s.trasmette);
+            scritta(p, x + 40, y + 69, "TRASMISSIONE: EMETTE", Allinea::sinistra);
         }
     }
 }
@@ -1342,7 +1358,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"manette", "man_chaff", 14, 250, 110, 11, T::pulsante},
         {"manette", "man_radio", 14, 261, 110, 11, T::pulsante},
         {"manette", "man_campo", 14, 272, 110, 11, T::pulsante},
-        {"manette", "flap", 117, 30, 24, 76, T::rotante, 3, 0},
+        {"manette", "flap", 117, 30, 24, 76, T::rotante, 4, 0},
         {"manette", "carr_em", 117, 146, 24, 26, T::leva, 2, 0},
         {"manette", "fermo_pc", 44, 58, 68, 20, T::pulsante},
         {"manette", "manetta", 40, 34, 76, 172, T::pulsante},
@@ -1367,7 +1383,13 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"luci", "uv", 106, 30, 32, 32, T::rotante},
         {"luci", "rossa", 150, 30, 32, 32, T::rotante},
         {"radio", "radio_display", 20, 28, 150, 14},
-        {"radio", "trasm", 20, 58, 160, 14},
+        {"radio", "trasm", 20, 66, 160, 14},
+        {"radio", "aut_1", 42, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_2", 57, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_3", 72, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_4", 87, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_invia", 106, 45, 34, 15, T::pulsante},
+        {"radio", "aut_spie", 144, 46, 28, 12},
         {"radio", "canale", 190, 26, 44, 44, T::rotante, 20, 0},
         {"radio", "volume", 246, 26, 44, 44, T::rotante, 4, 1},
         {"radio", "soccorso", 308, 24, 32, 44, T::leva, 2, 1},

@@ -212,24 +212,68 @@ az_deg = [0.0, 180.0]
 el_deg = [-90.0, -10.0]
 db = [17.386, 17.386, 17.386, 17.386, 17.386, 17.386, 17.386]
 
-# Aerofreno aperto oltre 5° (nodo 56; dossier 25 §P1, CALCOLO): il pannello si vede da davanti e da sopra, niente da sotto. Il formato non scala con l'apertura.
+# Aerofreno aperto, gradino 1 di 3: da 5°, 20°, 35° (nodo 56; dossier 25 §P1, CALCOLO a 50°; i gradini STIMA, un terzo dei dB alla volta). Da davanti e da sopra, niente da sotto.
 [[configurazioni]]
-nome = "aerofreno"
+nome = "aerofreno_1"
+az_deg = [0.0, 40.0]
+el_deg = [-10.0, 10.0]
+db = [1.000, 1.667, 2.333, 3.000, 3.333, 3.333, 3.333]
+[[configurazioni]]
+nome = "aerofreno_1"
+az_deg = [0.0, 60.0]
+el_deg = [10.0, 90.0]
+db = [2.000, 3.000, 4.000, 5.000, 5.000, 5.000, 5.000]
+[[configurazioni]]
+nome = "aerofreno_1"
+az_deg = [40.0, 120.0]
+el_deg = [-10.0, 10.0]
+db = [0.333, 0.667, 1.000, 1.000, 1.000, 1.000, 1.000]
+[[configurazioni]]
+nome = "aerofreno_1"
+az_deg = [120.0, 180.0]
+el_deg = [-10.0, 50.0]
+db = [0.333, 0.667, 1.000, 1.333, 1.667, 1.667, 1.667]
+
+# Aerofreno aperto, gradino 2 di 3: da 5°, 20°, 35° (nodo 56; dossier 25 §P1, CALCOLO a 50°; i gradini STIMA, un terzo dei dB alla volta). Da davanti e da sopra, niente da sotto.
+[[configurazioni]]
+nome = "aerofreno_2"
+az_deg = [0.0, 40.0]
+el_deg = [-10.0, 10.0]
+db = [2.000, 3.333, 4.667, 6.000, 6.667, 6.667, 6.667]
+[[configurazioni]]
+nome = "aerofreno_2"
+az_deg = [0.0, 60.0]
+el_deg = [10.0, 90.0]
+db = [4.000, 6.000, 8.000, 10.000, 10.000, 10.000, 10.000]
+[[configurazioni]]
+nome = "aerofreno_2"
+az_deg = [40.0, 120.0]
+el_deg = [-10.0, 10.0]
+db = [0.667, 1.333, 2.000, 2.000, 2.000, 2.000, 2.000]
+[[configurazioni]]
+nome = "aerofreno_2"
+az_deg = [120.0, 180.0]
+el_deg = [-10.0, 50.0]
+db = [0.667, 1.333, 2.000, 2.667, 3.333, 3.333, 3.333]
+
+# Aerofreno aperto, gradino 3 di 3: da 5°, 20°, 35° (nodo 56; dossier 25 §P1, CALCOLO a 50°; i gradini STIMA, un terzo dei dB alla volta). Da davanti e da sopra, niente da sotto.
+[[configurazioni]]
+nome = "aerofreno_3"
 az_deg = [0.0, 40.0]
 el_deg = [-10.0, 10.0]
 db = [3.000, 5.000, 7.000, 9.000, 10.000, 10.000, 10.000]
 [[configurazioni]]
-nome = "aerofreno"
+nome = "aerofreno_3"
 az_deg = [0.0, 60.0]
 el_deg = [10.0, 90.0]
 db = [6.000, 9.000, 12.000, 15.000, 15.000, 15.000, 15.000]
 [[configurazioni]]
-nome = "aerofreno"
+nome = "aerofreno_3"
 az_deg = [40.0, 120.0]
 el_deg = [-10.0, 10.0]
 db = [1.000, 2.000, 3.000, 3.000, 3.000, 3.000, 3.000]
 [[configurazioni]]
-nome = "aerofreno"
+nome = "aerofreno_3"
 az_deg = [120.0, 180.0]
 el_deg = [-10.0, 50.0]
 db = [1.000, 2.000, 3.000, 4.000, 5.000, 5.000, 5.000]

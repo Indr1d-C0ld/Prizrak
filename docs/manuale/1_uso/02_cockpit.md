@@ -238,7 +238,7 @@ che cambiano a ogni fotogramma.
 | `F8`, MANETTE | la guida, **FERMO PC** | Le manette vanno lì, anche trascinando; il fermo accende o spegne il postbruciatore |
 | `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); 6 cambia il campo della torretta |
 | `F9`, IFF | **MODO**, **CODICE** | Il Parol': acceso risponde ai nostri; col codice del giorno sei un proprio (§12.1.5) |
-| `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; anche il 121,5; col silenzio il tasto non emette. Si ascolta soltanto. Il goniometro è sulla pagina NAV, RAD: §12.1.5 |
+| `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; anche il 121,5; col silenzio il tasto non emette. Si ascolta soltanto. Il goniometro è sulla pagina NAV, RAD: §12.1.5. Sotto il display le quattro ruote dell'autenticazione, il tasto LAMPO e le due spie: §12.1.1 |
 | `F8`, CONTROMISURE | **SALVA**, **LANCIO** | Quante cartucce per salva: i contatori calano. *I missili non le sentono ancora* |
 | `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
 | `F9`, NAVIGAZIONE | **PR-**, **PR+**, **FIX**, **CORR** | Sceglie il punto prima o dopo, corregge l'inerziale, apre la pagina NAV. Le due righe dicono il prossimo punto vero e con che cosa il calcolatore sa dove sei |

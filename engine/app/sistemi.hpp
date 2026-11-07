@@ -51,6 +51,7 @@ public:
     void azzera(const Aereo& a);   // tutto integro, i serbatoi secondo il carburante dell'aereo
     // Uno scoppio che non abbatte, a quella distanza: tanti colpi, ognuno a un sistema estratto
     void scoppio(double distanza, Aereo& a);
+    void fora_idraulica(int i);   // un impianto comincia a perdere: il carrello spinto troppo, per esempio
     void colpisci(Sistema s, Aereo& a);       // un colpo a quel sistema
     void incendia(int motore);                // per le prove e le istantanee
     // Un passo; vero se un motore in fiamme è esploso: l'aereo è perso

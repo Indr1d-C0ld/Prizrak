@@ -244,6 +244,7 @@ void Configurazione::passo_gamba(int i, const ComandiConfigurazione& c, const Ar
                 if (v > d_.cr_v_picco) {
                     cambia(StatoGamba::incastrata);
                     fatti_.push_back(nome("TROPPO VELOCI PER ESTRARLA, INCASTRATA"));
+                    idraulica_ceduta_ = true;   // la prova del T-38: a 1,31 volte il limite cede l'impianto che spinge
                 } else {
                     cambia(StatoGamba::scende);
                 }

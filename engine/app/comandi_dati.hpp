@@ -33,6 +33,7 @@ enum class Azione {
     luce_cabina,                              // la lampada rossa della cabina (nodo 35)
     sportello,                                // lo sportello del cannone (0.36.1)
     carrello, flap_giu, flap_su, aerofreno, carrello_emergenza,   // nodo 56
+    autentica, blocco_appunti,                // nodo 57
     aiuti,                                    // i cartellini di aiuto, accesi o spenti (nodo 44)
     opzioni,                                  // la pagina delle opzioni (nodo 45)
     pausa, autopilota_fuori,                  // pausa e SAU scollegato (nodo 46)

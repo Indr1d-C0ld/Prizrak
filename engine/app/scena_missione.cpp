@@ -22,6 +22,10 @@
 namespace prizrak {
 
 namespace {
+constexpr double BASE_LAT = 50.810, BASE_LON = 10.840;   // Oggetto «Sosna», nel poligono di Ohrdruf: dossier 26. Il volo parte ancora in aria: la pista viene col nodo 58
+}  // namespace
+
+namespace {
 
 // la palette del tavolo (data/stile/palette_carta.pal, tools/stile/palette.py, costruisci_carta): sopra la giornata,
 // le rampe del legno, del foglio, della foto, le matite, la penna e le tinte della carta
@@ -684,7 +688,27 @@ void ScenaMissione::nuova() {
     volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     dm_.guerra = dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_;
+    {
+        // la carta di questa sortita: col nome, il giorno e il numero. Sul foglio degli ordini, e sul blocco in cabina
+        const CartaDelGiorno carta = CartaDelGiorno::genera((volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ std::hash<std::string>{}(dm_.nome), dm_.giorno_anno, stato_.sortite);
+        volo_->carta_missione(carta);
+        dm_.codice_missione = carta.codice_missione;
+        dm_.scrivi_righe();
+    }
     volo_->guerra_aperta(dm_.guerra);
+    {
+        // Il corridoio concordato: dalla base all'inizio della rotta, e dall'ultimo punto alla base. La sortita è attesa fino a mezz'ora dopo la fine prevista. STIMA
+        double bx = 0.0, by = 0.0;
+        volo_->terreno().metri(BASE_LAT, BASE_LON, bx, by);
+        double px = 0.0, py = 0.0;
+        volo_->terreno().metri(dm_.partenza[0], dm_.partenza[1], px, py);
+        std::vector<std::vector<std::array<double, 2>>> linee;
+        if (!dm_.rotta.empty()) {
+            linee.push_back({{bx, by}, {px, py}, {dm_.rotta.front().x, dm_.rotta.front().y}});
+            linee.push_back({{dm_.rotta.back().x, dm_.rotta.back().y}, {bx, by}});
+        }
+        volo_->imposta_corridoi(std::move(linee), (dm_.rotta.empty() ? 0.0 : dm_.rotta.back().tempo_s) + 1800.0);
+    }
     volo_->armi_ferme(!dm_.guerra);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     volo_->usa_meteo(dm_.regime);
@@ -921,6 +945,23 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
             carta(0, gy, px, py);
             for (int x = r.x; x < r.x + r.w; x += 2) t.pixel(x, py, tinta::FOGLIO + 5);
         }
+    }
+    // i corridoi di questa sortita e le vie sicure: a tratteggio, con la matita blu dei nostri (dossier 26)
+    {
+        const auto tratteggio = [&](const std::vector<std::array<double, 2>>& linea, int pieno, int vuoto, std::uint8_t colore) {
+            for (std::size_t i = 0; i + 1 < linea.size(); ++i) {
+                int ax, ay, bx, by;
+                carta(linea[i][0], linea[i][1], ax, ay);
+                carta(linea[i + 1][0], linea[i + 1][1], bx, by);
+                const int n = std::max(static_cast<int>(std::hypot(bx - ax, by - ay)) / (pieno + vuoto), 1);
+                for (int k = 0; k < n; ++k) {
+                    const double u0 = static_cast<double>(k) / n, u1 = (k + static_cast<double>(pieno) / (pieno + vuoto)) / n;
+                    t.linea(ax + static_cast<int>((bx - ax) * u0), ay + static_cast<int>((by - ay) * u0), ax + static_cast<int>((bx - ax) * u1), ay + static_cast<int>((by - ay) * u1), colore);
+                }
+            }
+        };
+        for (const auto& l : volo_->corridoi()) tratteggio(l, 2, 3, tinta::MATITA_BLU + 1);
+        for (const auto& v : volo_->vie_sicure()) tratteggio(*v.punti, 6, 2, tinta::MATITA_BLU + 1);
     }
     // i posti presi, perché le scritte non si coprano: prima i segni e la rotta, poi i nomi dal più importante
     NomiSullaCarta nomi;

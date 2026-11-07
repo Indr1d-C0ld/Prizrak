@@ -227,7 +227,18 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 3) asservi_a_scelto();
             if (tasto == 4) pagina_[1] = BERS;
             break;
+        case CONF:
+            if (tasto == 0) c.flap_giu = true;
+            if (tasto == 1) c.flap_su = true;
+            if (tasto == 2) c.carrello = true;
+            if (tasto == 3) freno_fisso_ = !freno_fisso_;
+            if (tasto == 4) pagina_[1] = STAT;
+            break;
         case STAT:
+            if (tasto == 8) {
+                pagina_[1] = CONF;
+                break;
+            }
             if (stat_avionica_ && tasto <= 4) {
                 // sulla pagina AVI i tasti in alto sono gli interruttori: quale, e dentro o fuori
                 if (tasto == 0) avi_scelto_ = (avi_scelto_ + Avionica::N_INTERRUTTORI - 1) % Avionica::N_INTERRUTTORI;
@@ -283,6 +294,9 @@ std::string VoloProva::indicatore_punto(bool& fuori_tempo) const {
 }
 
 void VoloProva::comandi_interfaccia(ComandiBanco& c) {
+    if (c.blocco_appunti) blocco_aperto_ = !blocco_aperto_;
+    // il blocco sta sopra a tutto: i clic lì sopra sono suoi
+    if (c.clic.tipo == ClicSchermo::Tipo::sinistro && clic_blocco(c.clic.x, c.clic.y)) c.clic = {};
     if (c.indietro) indietro();
     if (c.togli_punto) togli_scelto();
     if (c.carta_dx != 0 || c.carta_dy != 0) {
@@ -463,8 +477,16 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 5) cosa = "ACCENDE O SPEGNE IL RAFFREDDAMENTO DEL TERMICO: 5 MIN PER L'IMMAGINE, 25 MIN DI GAS PER TUTTA LA SORTITA";
                 else if (tasto == 4) cosa = "ACCENDE O SPEGNE IL LASER SUL PUNTO GUARDATO: 40 S, POI 60 S A RAFFREDDARE";
                 break;
+            case CONF:
+                if (tasto == 0) cosa = "FLAP, UNA TACCA GIÙ";
+                else if (tasto == 1) cosa = "FLAP, UNA TACCA SU";
+                else if (tasto == 2) cosa = "CARRELLO SU O GIÙ: 8 S. LIMITI 500 E 550 KM/H";
+                else if (tasto == 3) cosa = "AEROFRENO: RESTA APERTO FINCHÉ NON RIPREMI";
+                else if (tasto == 4) cosa = "TORNA ALLA PAGINA DELLO STATO";
+                break;
             case STAT:
-                if (tasto == 0 || tasto == 1) cosa = "ACCESO: LO SPEGNE. SPENTO: PROVA A RIACCENDERLO, 15 S, SOPRA 350 KM/H E SOTTO 10 KM";
+                if (tasto == 8) cosa = "FLAP, CARRELLO E AEROFRENO: DOVE SONO E I COMANDI";
+                else if (tasto == 0 || tasto == 1) cosa = "ACCESO: LO SPEGNE. SPENTO: PROVA A RIACCENDERLO, 15 S, SOPRA 350 KM/H E SOTTO 10 KM";
                 else if (tasto == 2 || tasto == 3) cosa = "UNA SCARICA SOLA SUL SUO MOTORE: PRIMA SPEGNETELO, O DI RADO BASTA";
                 else if (tasto == 6) cosa = stat_sagoma_ ? "PASSA ALL'ELENCO COI VALORI" : "PASSA ALLA SAGOMA DELL'AEREO";
                 else if (tasto == 7) cosa = stat_avionica_ ? "TORNA ALLA CELLULA E AI MOTORI" : "PASSA A CORRENTE E APPARATI";
@@ -660,7 +682,15 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[4] = {"DES", laser_ ? 2 : 1, "DESIGNA"};
             e[5] = {"IR", ir_acceso_ ? 2 : 1, "TERMICO"};
             break;
+        case CONF:
+            e[0] = {"FL+", 1, "FLAP GIÙ"};
+            e[1] = {"FL-", 1, "FLAP SU"};
+            e[2] = {"CAR", carrello_giu_ ? 2 : 1, "CARRELLO"};
+            e[3] = {"AER", freno_fisso_ ? 2 : 1, "AEROFRENO"};
+            e[4] = {"STAT", 1, "STATO"};
+            break;
         case STAT:
+            e[8] = {"CONF", 1, "CONFIGURAZIONE"};
             for (int i = 0; i < 2; ++i) {
                 const bool acceso = aereo_.motore_acceso(i);
                 e[static_cast<std::size_t>(i)] = {"MOT" + std::to_string(i + 1), acceso ? 2 : aereo_.motore_grippato(i) || sistemi_.motore(i).bruciato ? 0 : 1, "MOTORE " + std::to_string(i + 1)};
@@ -1105,6 +1135,34 @@ void VoloProva::pagina_piano() {
     }
 }
 
+void VoloProva::pagina_conf() {
+    // flap per lato, in gradi e con la barra; aerofreno; le tre gambe. Tutto com'è davvero, non come dice la leva
+    Tela& t = pagina_tela_;
+    const int C = blocco::AMBRA;
+    const auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) { fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al); };
+    t.riempi(static_cast<std::uint8_t>(C));
+    static constexpr const char* NOMI_FLAP[4] = {"SU", "10", "20", "30"};
+    scrivi(4, 3, std::string("FLAP LEVA ") + NOMI_FLAP[std::clamp(flap_tacca_, 0, 3)], 7);
+    for (int i = 0; i < 2; ++i) {
+        const int y = 13 + i * 10;
+        scrivi(4, y, i == 0 ? "SX" : "DX", 6);
+        t.cornice(20, y, 72, 7, static_cast<std::uint8_t>(C + 4));
+        t.rettangolo_pieno(21, y + 1, static_cast<int>(70.0 * conf_.flap(i) / 30.0), 5, static_cast<std::uint8_t>(C + 7));
+        scrivi(124, y, conf_.flap_strappato(i) ? "VIA" : conf_.flap_bloccato(i) ? "BLOC" : numero(conf_.flap(i), 0), conf_.flap_bloccato(i) || conf_.flap_strappato(i) ? 7 : 6, Allinea::destra);
+    }
+    scrivi(4, 35, "AEROFRENO", 6);
+    scrivi(124, 35, conf_.aerofreno_strappato() ? "VIA" : conf_.aerofreno_bloccato() ? "BLOC" : conf_.aerofreno() > 0.5 ? numero(conf_.aerofreno(), 0) : "CHIUSO", conf_.aerofreno() > 0.5 ? 7 : 5, Allinea::destra);
+    scrivi(4, 47, std::string("CARRELLO LEVA ") + (carrello_giu_ ? "GIU" : "SU"), 7);
+    static constexpr const char* NOMI_G[3] = {"ANT", "SX", "DX"};
+    for (int i = 0; i < 3; ++i) {
+        const int y = 57 + i * 9;
+        scrivi(4, y, NOMI_G[i], 6);
+        const StatoGamba g = conf_.stato_gamba(i);
+        const char* cosa = g == StatoGamba::su ? "SU" : g == StatoGamba::giu ? "GIU BLOC." : g == StatoGamba::incastrata ? "INCASTRATA" : g == StatoGamba::pendente ? "PENDENTE" : g == StatoGamba::strappata ? "STRAPPATA" : "IN MOTO";
+        scrivi(124, y, cosa, g == StatoGamba::su || g == StatoGamba::giu ? 6 : 7, Allinea::destra);
+    }
+}
+
 void VoloProva::pagina_stato(const Posa&) {
     // lo stato del mezzo, una riga per sistema: i motori con giri e stato, l'idraulica, il carburante, firma, torretta, baie; brillante se c'è da fare
     Tela& t = pagina_tela_;
@@ -1485,6 +1543,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         else if (pagina_[1] == REG) pagina_reg();
         else if (pagina_[1] == BERS) pagina_bersagli();
         else if (pagina_[1] == FOTO) pagina_foto();
+        else if (pagina_[1] == CONF) pagina_conf();
         else if (stat_avionica_) pagina_avionica();
         else if (stat_sagoma_) pagina_danni();
         else pagina_stato(a);

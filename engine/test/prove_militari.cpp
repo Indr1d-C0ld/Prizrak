@@ -541,22 +541,25 @@ TEST_CASE("militari: i SAM: in pace tracciano e non lanciano finché il caccia n
     CHECK(nascosto.quando(FattoCaccia::Tipo::sam_lancio) < 0.0);
 }
 
-TEST_CASE("militari: il Parol': col codice del giorno sei un proprio; spento o sbagliato, un bersaglio") {
-    const auto vola = [](int modo, int codice) {
+TEST_CASE("militari: il Parol' e l'autenticazione: col codice del giorno sei un proprio; spento, si chiede; chi non risponde è un bersaglio, chi risponde no") {
+    const auto vola = [](int modo, int codice, bool risponde) {
         auto v = std::make_unique<VoloProva>(DATI);
         RegoleVolo r;
         r.firma = 1000.0;
         r.danni = 2;
-        r.traffico_aereo = 0.0;
         r.traffico_aereo = 1.0;
         v->imposta_regole(r);
         v->imposta_ora(11.0 * 3600.0);
         v->imposta_partenza(50.9, 11.2, 3000.0, 0.0);
         v->imposta_sole(290, 11.0, 50.9, 11.2);
         v->iff_prova(modo, codice);
-        for (int n = 0; n < 60 * 420 && !v->schiantato(); ++n) {
+        for (int n = 0; n < 60 * 700 && !v->schiantato(); ++n) {
             ComandiBanco c;
             c.volo.quota = n == 0;
+            if (risponde && v->autenticazione().in_richiesta()) {
+                v->ruote_prova(v->autenticazione().atteso(v->ora_volo()));
+                c.autentica = true;
+            }
             v->passo(c, 1.0 / 60.0);
         }
         int ordini = 0;
@@ -564,9 +567,10 @@ TEST_CASE("militari: il Parol': col codice del giorno sei un proprio; spento o s
             if (f.tipo == FattoCielo::Tipo::caccia && f.id_vero == 1 && f.testo.find("decollano") != std::string::npos) ++ordini;
         return ordini;
     };
-    const int spento = vola(0, 017), giusto = vola(1, 017), sbagliato = vola(1, 021);
-    MESSAGE("ordini per il Prizrak nella RDT: spento " << spento << ", codice giusto " << giusto << ", codice sbagliato " << sbagliato);
+    const int spento = vola(0, 017, false), giusto = vola(1, 017, false), sbagliato = vola(1, 021, false), risposto = vola(0, 017, true);
+    MESSAGE("ordini per il Prizrak nella RDT: spento senza rispondere " << spento << ", codice giusto " << giusto << ", codice sbagliato " << sbagliato << ", spento e risposto " << risposto);
     CHECK(spento >= 1);
     CHECK(giusto == 0);
     CHECK(sbagliato >= 1);
+    CHECK(risposto == 0);
 }

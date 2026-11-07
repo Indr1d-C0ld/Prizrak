@@ -53,6 +53,7 @@
 #include "radio.hpp"
 #include "voli_vivi.hpp"
 #include "caccia.hpp"
+#include "autenticazione.hpp"
 #include "prove.hpp"
 #include "traffico_aereo.hpp"
 
@@ -458,7 +459,7 @@ public:
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
     enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU, MET };
-    enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO };
+    enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO, CONF };
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
     void scegli_pagina(int mfd, int pagina) { pagina_[mfd] = pagina; }
@@ -837,7 +838,34 @@ private:
         // per il goniometro: chi parla, e l'errore di questa rilevazione
         int volo = -1;
         double x = 0, y = 0, z = 0, errore_gradi = 0;
+        bool dati = false;   // arriva dal collegamento dati: si legge e non si sente, e non ha direzione
     };
+    // L'autenticazione (nodo 57): chi chiede e che cosa si risponde. Le ruote stanno in posizioni_
+    Autenticazione auth_;
+    bool blocco_aperto_ = false, carta_data_ = false;
+    int blocco_foglio_ = 0;
+    std::array<bool, 9> spunte_{};
+    CartaDelGiorno carta_missione_;
+    int auth_giorno_ = -2;
+    struct ViaSicura {
+        std::string nome;
+        std::vector<std::array<double, 2>> punti;
+        double largo = 8000.0, quota_max = 2000.0;
+    };
+    std::vector<ViaSicura> vie_sicure_;
+    void carica_vie_sicure();
+    bool clic_blocco(int x, int y);
+    std::vector<std::vector<std::array<double, 2>>> corridoi_;
+    double corridoio_largo_m_ = 15000.0, corridoio_fino_s_ = 1e18;
+    int codice_ruote() const;
+    bool in_corridoio() const;
+    double ora_del_giorno() const { return cielo_ora0_ + static_cast<double>(passi_) / 216000.0; }
+    void auth_prepara();
+    void auth_passo(double t);
+    void auth_lampo(double t);
+    void disegna_autenticazione(Tela& t, const Rettangolo& r) const;
+    void disegna_blocco(Tela& t) const;
+    void pagina_conf();
     // Flap, aerofreno e carrello (nodo 56): le forze nel modello di volo, le leve qui
     Configurazione conf_;
     int flap_tacca_ = 0;
@@ -846,6 +874,7 @@ private:
     void passo_configurazione(const ComandiBanco& c, double dt);
     void configurazione_colpi(int quanti);
     unsigned firma_configurazione() const;
+    int auth_righe_ = 0;
     int gon_modo_ = 2;   // 0 spento, 1 il rilevamento, 2 anche la cornice su chi si può vedere
     void disegna_goniometro(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a) const;
     std::unique_ptr<EtereRadio> etere_;
@@ -987,6 +1016,32 @@ public:
     std::string radio_riga() const;
     SuonoRadio suono_radio() const override;
     void annota_per_prova(const std::string& riga) { annota(riga); }
+    void cambia_blocco() { blocco_aperto_ = !blocco_aperto_; }
+    void foglio_blocco(int f) { blocco_foglio_ = f; }
+    bool lista_voce_fatta(int i) const;
+    bool spunta(int i) const { return spunte_[static_cast<std::size_t>(i)]; }
+    bool prova_clic_blocco(int x, int y) { return clic_blocco(x, y); }
+    void carta_missione(const CartaDelGiorno& c) { carta_missione_ = c, carta_data_ = true, auth_giorno_ = -2, auth_prepara(); }
+    struct LineaCarta {
+        std::string nome;
+        const std::vector<std::array<double, 2>>* punti;
+    };
+    std::vector<LineaCarta> vie_sicure() const {
+        std::vector<LineaCarta> o;
+        for (const ViaSicura& v : vie_sicure_) o.push_back({v.nome, &v.punti});
+        return o;
+    }
+    bool blocco_aperto() const { return blocco_aperto_; }
+    void imposta_corridoi(std::vector<std::vector<std::array<double, 2>>> c, double fino_s) { corridoi_ = std::move(c), corridoio_fino_s_ = fino_s; }
+    const std::vector<std::vector<std::array<double, 2>>>& corridoi() const { return corridoi_; }
+    const Autenticazione& autenticazione() const { return auth_; }
+    Autenticazione& autenticazione() { return auth_; }   // per le prove
+    void ruote_prova(int codice) {
+        posizioni_["aut_1"] = codice / 1000 % 10, posizioni_["aut_2"] = codice / 100 % 10, posizioni_["aut_3"] = codice / 10 % 10, posizioni_["aut_4"] = codice % 10;
+    }
+    void auth_prova(double t, bool visto, bool corridoio, bool dubbio = false) { auth_prepara(), auth_.passo(t, visto, corridoio, dubbio); }
+    bool nel_corridoio() const { return in_corridoio(); }
+    double ora_volo() const { return ora_del_giorno(); }
     void alla_velocita(double kmh) {   // per le istantanee
         const auto& s = aereo_.stato();
         aereo_.inizia(s.x, s.y, s.z, aereo_.prua(), kmh / 3.6, aereo_.carburante());

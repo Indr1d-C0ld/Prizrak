@@ -66,6 +66,7 @@ struct StrumentiVolo {
     int flap_tacca = 0;
     double flap_gradi = 0.0;
     bool aerofreno_aperto = false;
+    bool aut_richiesta = false, aut_ok = false;   // l'autenticazione: qualcuno chiede; riconosciuto
     int baie_modo = 0;                    // selettore delle baie: 0 AUT, 1 APR, 2 CHI
     bool armamento_inserito = false;      // coperchio rosso aperto e levetta su
     std::string arma_nome;                // arma della stazione scelta («KAB-500L»), per le strisce

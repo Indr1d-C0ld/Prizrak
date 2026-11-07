@@ -42,6 +42,25 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 | **Cielo** | Traffico civile e militare a ogni sortita; città, piste e siti accesi; i fari dicono la verità | Chiuso dopo la prima sortita; oscuramento; strade vuote; i fari dell'altra parte tacciono o mentono |
 | **Voto** | Le prove lo abbassano: sospetto −1, attribuito −2, crisi −3 | Le prove si vedono e non contano |
 
+**La base: l'Oggetto «Sosna».** Il Prizrak ha casa sua: una pista di 2,6 km dentro il poligono sovietico di Ohrdruf, in Turingia, a 8 km dalla città e 48 dal confine: 3,5 minuti dal confine, 5 dalla Wasserkuppe, 6 da Fulda. Sulla carta è un campo di riserva della 16ª armata aerea con un «deposito speciale»; chi fa la guardia crede di custodire testate. Il poligono è vero, tutto il resto è invenzione di progetto. Per ora il volo parte ancora in aria: decollo e rientro arrivano coi prossimi nodi.
+
+**I nostri e l'autenticazione** (*nodo 57, versione 0.57.0*). La difesa dell'est sa che c'è una sortita speciale, non che cosa fa. Sulle carte, a tratteggio blu, i **corridoi** di questa sortita e le **vie sicure**.
+
+| Dove sei | Che cosa succede |
+|---|---|
+| Nel corridoio, entro mezz'ora dalla fine prevista del piano | Nessuno chiede niente |
+| Su una **via sicura** (S-1 OVEST, S-2 SUD, S-3 NORD), sotto i 2000 m | Nessuno chiede niente, **a qualunque ora**: è quel che serve a radio muta |
+| Fuori, e un centro dell'est ha la tua traccia ignota | Spia rossa sul pannello RADIO, e sull'HUD «AUT? CODICE DI MISSIONE» col tempo: 90 s |
+
+- **Il codice di missione.** Quattro cifre, uniche per ogni sortita: le trovi sull'ordine al briefing e sulla carta del blocco. Si mette sulle quattro ruote del pannello RADIO (`F8`) prima di partire, è la prima voce della lista. A richiesta, `D` o il tasto LAMPO.
+- **Il codice d'emergenza.** Se sbagli o non rispondi, o se gli animi sono caldi (tensione da crisi, un allarme in corso), chiedono il secondo, in 60 s: **sfida N**. Sono le due cifre del gruppo del giorno, che cambia a mezzanotte, più le due della casella «sfida N, fascia di quest'ora» sulla carta. Col gruppo di ieri dopo mezzanotte sei rifiutato: è successo davvero, il 1° maggio 1960, a Safronov.
+- **Se fallisci.** Sei respinto: per i nostri sei un ignoto, e alzano i caccia come per chiunque altro. Dopo 5 minuti richiedono, e il codice giusto ti rimette a posto. Accettato, per mezz'ora nessuno chiede più (spia verde).
+- **Il lampo emette.** Un breve impulso. Sotto i 150 km dal confine lo sente anche la NATO, e resta un indizio (§12.5, pagina PROVE). Se non ti è stato chiesto è sprecato: l'ha sentito lo stesso. Rispondere presto ti salva dai tuoi e tradisce dove sei.
+- **Radio muta o spenta.** Non senti e non rispondi. Resta la via sicura.
+- **Tempi, distanze, vie e il modo di chiederlo sono invenzione o stima:** per i sovietici non si è trovata la procedura. L'idea del codice viene dal transponder di *Megafortress* (1991), la meccanica è nostra e il codice sta nell'ordine, non in un manuale da consultare.
+
+**Il blocco** (`V`). Sta sopra a tutto e i clic lì sopra sono suoi. Due fogli, LISTA e CARTA, si cambiano col clic in cima. **LISTA:** le voci prima del volo, da spuntare col clic. Spuntare non cambia niente: se spunti il codice e le ruote sono sbagliate, restano sbagliate. **CARTA:** il codice di missione, il gruppo, la griglia. Altre liste, per decollo e atterraggio, verranno con quei nodi. Una carta così nei caccia sovietici non si è trovata: è una forma nostra.
+
 **Il fallimento.** Ogni sortita lascia tensione, e la scheda dice a che punto è: calma, qualche domanda, allerta, crisi. **A 4,0 è guerra**: il volo che ce l'ha portata prende voto 1, la notizia arriva sulla telescrivente, e tutti gli ordini diventano di guerra aperta fino a `R`. Per farsi un'idea: un bombardamento con i frammenti trovati vale circa 1; lasciare un rottame vale 2. Si dimezza in circa dieci giorni, ma fra due sortite passano ore. Soglia e pesi sono PROPOSTA DI GIOCO.
 
 **Le strutture si rompono.** *Nodo 27, versione 0.27.0.* Edifici, hangar, caserme, radome, torri, ciminiere, serbatoi e ricoveri del catalogo vanno fuori uso e restano relitti. Una KAB-500L, tutto stima: un edificio al 70% a 15 m e al 30% a 25 m (dalle distanze di Jarrett, dossier 16), un radome o una torre di guardia al 50% a 30 m, un serbatoio al 35% a 30 m, una ciminiera solo quasi centrata, un ricovero rinforzato solo col colpo diretto. **Reattori e piste non si rompono.** Che cosa succede dopo, fra riparazioni, città al buio e colonne ferme, è al §12.1.2.

@@ -21,9 +21,9 @@ struct ContributoAero {
 struct DatiConfigurazione {
     double baricentro_x = 12.28;
     // flap
-    std::vector<double> flap_tacche{0.0, 15.0, 30.0};
+    std::vector<double> flap_tacche{0.0, 10.0, 20.0, 30.0};
     double flap_t = 6.0, flap_dcl = 0.14, flap_dcd = 0.024, flap_dcm = -0.018, flap_dcll = 0.020, flap_y = 4.0;
-    std::vector<std::array<double, 2>> flap_limite{{500.0, 30.0}, {650.0, 15.0}, {800.0, 0.0}};
+    std::vector<std::array<double, 2>> flap_limite{{500.0, 30.0}, {600.0, 20.0}, {700.0, 10.0}, {800.0, 0.0}};
     double flap_danno = 1.25, flap_strappo = 1.5;
     // aerofreno
     double af_area = 2.6, af_corda = 1.9, af_x = 10.5, af_z = 1.2, af_max = 50.0, af_t_ap = 3.0, af_t_ch = 2.0, af_t_ferma = 8.0;
@@ -94,6 +94,7 @@ public:
     // Quel che è successo in questo passo, in parole: chi chiama lo annota e lo svuota. Un pezzo caduto lo dice in pezzi_caduti
     std::vector<std::string>& fatti() { return fatti_; }
     int& pezzi_caduti() { return pezzi_; }
+    bool& idraulica_ceduta() { return idraulica_ceduta_; }   // estraendo oltre il picco: un impianto comincia a perdere. Chi chiama lo dice ai sistemi e lo spegne
 
 private:
     struct Flap {
@@ -123,6 +124,7 @@ private:
     ContributoAero uscita_;
     bool riposo_ = true, bombola_ = false;
     int tentativi_ = 0, pezzi_ = 0;
+    bool idraulica_ceduta_ = false;
     std::vector<std::string> fatti_;
 };
 

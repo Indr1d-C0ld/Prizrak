@@ -87,6 +87,7 @@ righe = [
   "4. Bassi per 1 e PI, attacco in",
   "   cabrata, rientro per 3 e U.",
   "5. Emissioni radar vietate.",
+  "   Codice di missione: {codice}.",
   "6. Meteo: sereno, foschia a",
   "   45 km, vento 250° 4.",
   "",
