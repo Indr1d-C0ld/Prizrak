@@ -318,6 +318,7 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (vista_ == "esterna") return;
     if (c.mfd_attivo) mfd_attivo_ = 1 - mfd_attivo_;
     // su un MFD muto i tasti non fanno niente; quelli in alto sulla pagina STAT sono interruttori veri, e reggono
+    if (c.mfd_tasto >= 0) suono("click_tasto", 0.5);
     if (c.mfd_tasto >= 0 && (avionica_.funziona(mfd_attivo_ == 0 ? Avionica::mfd_sinistro : Avionica::mfd_destro) || (mfd_attivo_ == 1 && pagina_[1] == STAT && c.mfd_tasto <= 4)))
         premi_tasto_mfd(mfd_attivo_, c.mfd_tasto, c);
     if (c.clic.tipo == ClicSchermo::Tipo::nessuno) return;
@@ -1146,11 +1147,11 @@ void VoloProva::pagina_conf() {
     t.riempi(static_cast<std::uint8_t>(C));
     if (conf_struttura_) {
         // le zone: quanto carico adesso, e a che stadio. La fatica in fondo
-        static constexpr const char* NOMI_Z[N_ZONE_STRUTTURA] = {"ALA S INT", "ALA D INT", "ALA S EST", "ALA D EST", "DER S", "DER D"};
+        static constexpr const char* NOMI_Z[N_ZONE_STRUTTURA] = {"ALA S INT", "ALA D INT", "ALA S EST", "ALA D EST", "DER S", "DER D", "FUSOL.", "CODA"};
         static constexpr const char* STADI[5] = {"SANA", "DEFORM.", "CRICCA", "VIA PERSA", "VIA"};
         for (int i = 0; i < N_ZONE_STRUTTURA; ++i) {
             const auto z = static_cast<ZonaStruttura>(i);
-            const int y = 3 + i * 12;
+            const int y = 2 + i * 9;
             const bool male = struttura_.stadio(z) != Stadio::sana;
             scrivi(4, y, NOMI_Z[i], male ? 7 : 5);
             const double l = std::clamp(struttura_.carico(z), 0.0, 1.5);
@@ -1160,7 +1161,7 @@ void VoloProva::pagina_conf() {
         }
         char b[32];
         std::snprintf(b, sizeof b, "FATICA %.1f%%", struttura_.fatica() * 100.0);
-        scrivi(4, 77, b, 6);
+        scrivi(4, 79, b, 6);
         return;
     }
     static constexpr const char* NOMI_FLAP[4] = {"SU", "10", "20", "30"};

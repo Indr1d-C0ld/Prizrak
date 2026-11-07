@@ -184,6 +184,7 @@ public:
     void motore_acceso(int i, bool si) { motori_[i].acceso = si; }
     void motore_grippa(int i) { motori_[i].acceso = false, motori_[i].grippato = true; }
     void motore_limite(int i, double n2_max) { motori_[i].n2_max = n2_max; }
+    void motore_pompaggio(int i, double s) { motori_[i].pompaggio_s = s; }   // per tanto la spinta crolla
     void impianti_idraulici(int n) { impianti_ = n; }   // 2 tutto bene, 1 attuatori a metà velocità, 0 comandi fermi
     int impianti_idraulici() const { return impianti_; }
     void contributo(const ContributoAero& c) { contributo_ = c; }   // flap, aerofreno e carrello (nodo 56)
@@ -231,7 +232,7 @@ private:
     double int_nz_ = 0.0;
     // motori
     struct Motore {
-        double n2 = 0.7, pb = 0.0, pb_attesa = 0.0, spinta = 0.0, n2_max = 1.0;
+        double n2 = 0.7, pb = 0.0, pb_attesa = 0.0, spinta = 0.0, n2_max = 1.0, pompaggio_s = 0.0;
         bool acceso = true, grippato = false;
     };
     Motore motori_[2];

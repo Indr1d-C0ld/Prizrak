@@ -358,7 +358,7 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 *Nodo 58, versione 0.58.0. Dossier 27: norme americane per analogia, perché quelle sovietiche non si sono trovate. Numeri e soglie del T-6S sono stime, in `data/aerei/prizrak/struttura.toml`.*
 
-**L'aereo si può rompere da solo.** Sei zone: ali interne, ali esterne, derive. Ognuna ha un carico adesso, e un pezzo vero con la sua resistenza: due aerei uguali non cedono allo stesso punto, ma lo stesso aereo sì, sempre (il seme). Nessun guasto senza una causa, e il sintomo arriva sempre prima.
+**L'aereo si può rompere da solo.** Otto zone: ali interne, ali esterne, derive, fusoliera e coda. Ognuna ha un carico adesso, e un pezzo vero con la sua resistenza: due aerei uguali non cedono allo stesso punto, ma lo stesso aereo sì, sempre (il seme). Nessun guasto senza una causa, e il sintomo arriva sempre prima.
 
 | Stadio | Da che cosa | Che cosa senti |
 |---|---|---|
@@ -374,7 +374,7 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **Il fuoco.** Un motore in fiamme scalda l'ala interna e la deriva dalla sua parte: fino a 200 °C niente, a 300 °C reggono il 30%. Il fuoco non è solo il motore.
 
-**Quel che si perde.** Mezza ala esterna: portanza, comando di rollio, 420 kg, un rollio verso quella parte (mani ferme a 720 km/h, 50° in 10 s; il comando di volo lavora, ma con meno superficie). Una deriva: quasi metà della stabilità di prua. Un'ala interna: quasi certamente non torni. Un'ala che cede apre il suo serbatoio. Massa, baricentro e inerzie cambiano. **Ogni pezzo perso è una prova** per chi ci sta sotto.
+**Quel che si perde.** Mezza ala esterna: portanza, comando di rollio, 420 kg, un rollio verso quella parte (mani ferme a 720 km/h, 50° in 10 s; il comando di volo lavora, ma con meno superficie). Una deriva: quasi metà della stabilità di prua. Un'ala interna: quasi certamente non torni. La coda porta via le derive e quasi tutta la stabilità di prua. La fusoliera è la fine. Un'ala che cede apre il suo serbatoio. Massa, baricentro e inerzie cambiano. **Ogni pezzo perso è una prova** per chi ci sta sotto.
 
 **La fatica.** Ogni tirata consuma la vita della macchina, contata solo sui punti di svolta. Una sortita dura vale circa lo 0,4%: in una campagna non rompe niente da sola, ma resta su quella macchina, e si vede. Ogni macchina nasce con la sua età, dal 5 al 30%. Una zona su duecento è fuori disegno, come i longheroni di alcuni F-15: una cricca nascosta che si fa sentire sotto carico.
 
@@ -382,4 +382,20 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **I preset** (opzioni, scheda VOLO, STRUTTURA). **REALISTICA**, di serie. **INDULGENTE:** margini più larghi, cricche lente, niente difetti nascosti. **INDISTRUTTIBILE:** non si rompe. Sotto, la regolazione fine: resistenza, cricche, margine al flutter, fatica. Tutto sul nastro, e il debriefing lo dice. I nastri fino alla 0.57 si rivedono indistruttibili, com'erano stati volati.
 
-**Che cosa non c'è ancora.** Le zone rotte non si portano alla sortita dopo: resta la fatica. Niente fumo dai pezzi, né pezzi che cadono nel mondo. Nessun suono: il sintomo è sul quadro, sullo sguardo e sul registro. Fusoliera, carrello e coda non hanno ancora i loro stadi; motori e serbatoi hanno quelli di prima, non ancora i tassi del dossier 27.
+**Motori a stadi** (*0.58.1*). Un colpo a un motore non è sempre uguale, dipende da dove passa. Su 100: 10 lo distruggono; 20 lasciano una perdita d'olio; 25 prendono il compressore; gli altri passano di striscio. In più, 35 su 100 lo incendiano, come prima.
+
+- **L'olio.** Si vuota in qualche minuto. Sotto un quarto, bassa pressione: 30 s senza danni, poi i cuscinetti scaldano, l'aereo vibra e fuma, e il motore grippa. **Il tempo lo decidi tu:** a manetta piena circa 3 minuti e mezzo, al minimo molto di più. Portalo a casa al minimo. A g negativi manca l'olio anche a un motore sano: 10 s e basta.
+- **Il compressore.** Pompaggi: la spinta crolla per un secondo e mezzo, una fiammata, e più sei a giri e incidenza alti più ne hai. Dal terzo in poi può spegnersi. Il motore tiene l'80% dei giri.
+- **Un pezzo davanti alla presa.** Un pezzo su quattro di quelli che si staccano finisce in una presa: il compressore è andato.
+
+**Serbatoi a stadi.** I fori sono diversi, da piccoli a grandi. Quelli piccoli a volte si richiudono da soli in 15 s: gomma autosigillante. **L'ariete idraulico:** un serbatoio pieno colpito può squarciarsi, e il carburante finisce nelle prese. **Il fuoco:** 15 su 100, il doppio con un serbatoio quasi vuoto, dove ci sono i vapori. Brucia finché non esplode, un minuto e mezzo col pieno, metà nei vapori, o finché non finisce il carburante. Scalda la struttura. Il carburante che se ne va da una parte **sposta il baricentro**, e chi chiude un serbatoio porta a casa peso che non può bruciare.
+
+**La gamba colpita.** Non si strappa subito: ha gioco nell'attacco e il vento la finisce. A 540 km/h regge meno di un minuto; rallenta.
+
+**Dopo il volo.** L'ispezione trova, e le squadre riparano: 24 ore per una deformazione, 72 per una cricca, una settimana per una via persa, un mese per un pezzo ceduto. La macchina resta ferma per tutto quel tempo. Un'ala interna o la fusoliera non si riparano. **Chi è stato riparato regge il 95%**, per sempre. **Una cricca su cinque sfugge all'ispezione**: resta lì, e ti aspetta alla sortita dopo. La fatica resta sulla macchina.
+
+**Quel che cade.** I pezzi cadono davvero, in un rottame che gira, frenati dall'aria: da 3000 m in meno di un minuto. **La prova è dove atterrano:** un pezzo della tua ala caduto all'ovest è un problema molto più grande di uno caduto all'est. Il pompaggio sputa, l'olio fuma, il serbatoio brucia; si vede da fuori, come il motore in fiamme.
+
+**I suoni.** Il motore in cabina e il fischio da fuori seguono i giri, il vento segue la velocità, il postbruciatore, il respiro nella maschera; i clic di leve, tasti e manopole, carrello, flap, aerofreno; gli scoppi, le schegge sul metallo; lo scricchiolio e il colpo secco. Nelle opzioni, scheda GENERALE, VOLUME EFFETTI. Sono **tutti CC0**, elenco in `data/suoni/CREDITI.md`, e sono solo **i primi**: anteprime di qualità modesta, da sostituire. Lo scricchiolio è il colpo di un interruttore rallentato, in attesa di un suono vero.
+
+**Che cosa non c'è ancora.** Non c'è il rottame raccolto nel mondo vivo: chi va a cercarlo. Per il pilota nessuna voce di allarme. Non ci sono suoni per il mondo fuori (aerei, sirene, radar), la musica, né l'eiezione.

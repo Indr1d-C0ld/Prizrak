@@ -216,8 +216,13 @@ void Configurazione::passo_gamba(int i, const ComandiConfigurazione& c, const Ar
             ++pezzi_;
         }
     }
+    // Colpita, cresce col vento mentre è fuori: la stessa legge delle cricche della struttura, con un carico V/V_gamba. STIMA
+    if (g.cricca > 0.0 && g.g > 0.02) {
+        const double l = v / d_.cr_v_gamba;
+        g.cricca += 0.05 * l * l * l * std::sqrt(g.cricca) * dt;
+    }
     // la gamba regge fin qui
-    if (g.g > 0.02 && v > d_.cr_v_gamba) {
+    if (g.g > 0.02 && (v > d_.cr_v_gamba || g.cricca >= 1.0)) {
         g.stato = StatoGamba::strappata;
         g.g = 0.0;
         g.portello_perso = true;
@@ -431,11 +436,9 @@ void Configurazione::colpo(int quale, double u) {
             g.stato = StatoGamba::incastrata;
             fatti_.push_back(nome + ": INCASTRATA");
         } else {
-            g.stato = StatoGamba::strappata;
-            g.g = 0.0;
-            g.portello_perso = true;
-            fatti_.push_back(nome + ": STRAPPATA");
-            ++pezzi_;
+            // a stadi: non si strappa subito, comincia a cedere. Regge finché il vento non la finisce
+            g.cricca = std::max(g.cricca, 0.05 + 0.4 * u);
+            fatti_.push_back(nome + ": COLPITA, GIOCO NELL'ATTACCO");
         }
     }
 }

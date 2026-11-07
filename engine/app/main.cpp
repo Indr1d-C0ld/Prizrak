@@ -571,6 +571,7 @@ int main(int argc, char** argv) {
         Orologio orologio(1.0 / 60.0);
         double tono_hz = 1020.0;
         Audio audio;   // il Morse dell'ARK: senza audio tace, e il resto va uguale
+        audio.carica_suoni(dati + "/suoni");
         Tela tela;
         double prima = Finestra::secondi(), fps = 0.0;
         int n_istantanea = 0;
@@ -587,6 +588,7 @@ int main(int argc, char** argv) {
                 finestra.imposta(o->scala_finestra, o->schermo_intero, o->vsync, o->gamma);
                 audio.livello(o->volume_generale / 10.0 * o->volume / 10.0);
                 audio.generale(o->volume_generale / 10.0);
+                audio.effetti(o->volume_generale / 10.0 * o->volume_effetti / 10.0);
                 tono_hz = o->tono_hz;
                 if (!scena->in_cattura()) ingressi.regolazioni(o->brandeggio);
                 regolazioni = o->brandeggio;
@@ -604,6 +606,12 @@ int main(int argc, char** argv) {
             const int passi = orologio.avanza(dt);
             for (int i = 0; i < passi; ++i) scena->passo(ingressi.comandi_passo(), orologio.passo());
             scena->disegna(tela, orologio.alfa(), {ingressi.diagnostica(), fps});
+            {
+                StatoSuoni q;
+                scena->suoni(q);
+                audio.miscelatore().stato(q);
+                for (const EventoSuono& e : q.eventi) audio.miscelatore().suona(e);
+            }
             audio.tono(scena->tono_morse(), tono_hz, scena->suono_radio());
             if (ev.istantanea) {
                 std::filesystem::create_directories("istantanee");

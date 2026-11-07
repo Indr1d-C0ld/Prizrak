@@ -27,3 +27,12 @@ difetto_p = 0.005          # una macchina ogni tanto ha una zona fuori disegno: 
 ala_int = 1100.0
 ala_est = 420.0
 deriva = 180.0
+coda = 500.0
+
+[riparazione]
+deformata_h = 24.0
+cricca_h = 72.0
+via_h = 168.0
+ceduta_h = 720.0
+p_sfugge = 0.2      # una cricca su cinque sfugge all'ispezione: resta sulla macchina
+rappezzo = 0.95     # chi è stato riparato regge un po' meno

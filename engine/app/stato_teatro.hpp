@@ -27,6 +27,7 @@ struct StatoTeatro {
         bool persa = false;
         double pronta_h = 0.0, sigma = 1.0, sigma_fino_h = 0.0;
         double fatica = 0.0;   // l'indice di Miner: si vede sulla scheda (dossier 27)
+        std::string struttura; // i rappezzi e quel che è sfuggito all'ispezione: Struttura::dopo_il_volo
     };
     // Una batteria spostata: da dov'era nel catalogo, e quel che ne sa l'intelligence
     struct Spostamento {

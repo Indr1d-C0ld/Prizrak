@@ -84,6 +84,9 @@ void SistemiAereo::azzera(const Aereo& a) {
         isolato_[i] = false;
     }
     for (bool& p : pompa_spenta_) p = false;
+    for (int i = 0; i < 2; ++i) motori_[i].u_grippo = hash01(i, 90, 0), colpi_motore_[i] = 0;
+    fuoco_serbatoio_ = -1, fuoco_serbatoio_s_ = 0.0, colpi_serb_ = 0;
+    for (double& q : sigilla_s_) q = -1.0;
     sigma_ = sigma_residua_ = 1.0;
     torretta_guasta_ = baia_bloccata_ = false;
     colpi_ = 0;
@@ -110,6 +113,43 @@ void SistemiAereo::scoppio(double distanza, Aereo& a) {
     }
 }
 
+double SistemiAereo::hash01(int a, int b, int c) const {
+    std::uint64_t z = (seme_ * 0x9E3779B97F4A7C15ull) ^ (static_cast<std::uint64_t>(a + 1) * 0xC2B2AE3D27D4EB4Full) ^ (static_cast<std::uint64_t>(b + 1) * 0x165667B19E3779F9ull) ^ (static_cast<std::uint64_t>(c + 1) * 0x27D4EB2F165667C5ull);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return std::clamp(static_cast<double>(z >> 11) * 0x1.0p-53, 1e-12, 1.0 - 1e-12);
+}
+
+void SistemiAereo::ingerisci(int i) {
+    Motore& m = motori_[i];
+    toccati_ = true;
+    if (!d_.stadi) return;
+    m.compressore = true;
+    m.danneggiato = true;
+    messaggi_.push_back("MOTORE " + std::to_string(i + 1) + ": HA INGOIATO QUALCOSA");
+}
+
+double SistemiAereo::vibrazione_motori_g() const {
+    double v = 0.0;
+    for (const Motore& m : motori_) {
+        if (m.olio_basso_s > d_.olio_basso_s) v = std::max(v, 0.02 + 0.08 * std::min(m.h_grippo, 1.0));
+        if (m.pompaggio_s > 0.0) v = std::max(v, 0.12);
+    }
+    return v;
+}
+
+double SistemiAereo::dx_baricentro() const {
+    // I bracci dei serbatoi, dal baricentro: STIMA dal dossier 09 §5.3. Finché si consuma in proporzione resta zero
+    if (!toccati_) return 0.0;
+    static constexpr double BRACCIO[5] = {4.0, 1.5, -0.5, -4.0, -1.0};
+    double kg = 0.0, mom = 0.0, nominale = 0.0;
+    for (int i = 0; i < 5; ++i) kg += serbatoi_[i];
+    if (kg <= 0.0) return 0.0;
+    for (int i = 0; i < 5; ++i) mom += serbatoi_[i] * BRACCIO[i], nominale += CAPACITA[i] / 9300.0 * kg * BRACCIO[i];
+    return (mom - nominale) / 21650.0;
+}
+
 void SistemiAereo::colpisci(Sistema s, Aereo& a) {
     toccati_ = true;
     ++colpi_;
@@ -120,6 +160,29 @@ void SistemiAereo::colpisci(Sistema s, Aereo& a) {
             const int i = s == Sistema::motore1 ? 0 : 1;
             Motore& m = motori_[i];
             const std::string nome = "MOTORE " + std::to_string(i + 1);
+            if (d_.stadi) {
+                // Che cosa ha preso: dove è passata la scheggia. Un'estrazione per colpo, per motore
+                const double u = hash01(i, 10, colpi_motore_[i]++);
+                if (u < d_.p_grippa) {
+                    a.motore_grippa(i);
+                    m.riaccensione_s = -1.0;
+                    m.danneggiato = true;
+                    messaggi_.push_back("SCHEGGE: " + nome + " DISTRUTTO");
+                } else if (u < d_.p_grippa + d_.p_olio) {
+                    m.perdita_olio = std::max(m.perdita_olio, 1.0 / d_.olio_svuota_s * (0.5 + 1.5 * hash01(i, 11, colpi_motore_[i])));
+                    m.danneggiato = true;
+                    messaggi_.push_back("SCHEGGE: " + nome + ", PERDE OLIO");
+                } else if (u < d_.p_grippa + d_.p_olio + d_.p_compressore) {
+                    m.compressore = true;
+                    m.danneggiato = true;
+                    a.motore_limite(i, d_.n2_danneggiato);
+                    messaggi_.push_back("SCHEGGE: " + nome + ", COMPRESSORE COLPITO");
+                } else {
+                    messaggi_.push_back("SCHEGGE: " + nome + ", DI STRISCIO");
+                }
+                if (!m.fuoco && !m.bruciato && hash01(i, 12, colpi_motore_[i]) < d_.p_fuoco) incendia(i);
+                break;
+            }
             if (m.danneggiato) {
                 // il secondo colpo lo ferma
                 a.motore_grippa(i);
@@ -144,6 +207,31 @@ void SistemiAereo::colpisci(Sistema s, Aereo& a) {
             // uno a caso fra quelli che hanno ancora qualcosa
             int scelto = static_cast<int>(estrai() * 5.0);
             for (int k = 0; k < 5 && (serbatoi_[scelto] <= 0.0 || isolato_[scelto]); ++k) scelto = (scelto + 1) % 5;
+            if (d_.stadi) {
+                const int n = colpi_serb_++;
+                const double pieno = serbatoi_[scelto] / CAPACITA[scelto];
+                const double foro = d_.perdita_serbatoio_kg_s * (0.4 + 2.0 * hash01(scelto, 20, n));
+                // l'ariete idraulico: un serbatoio pieno scoppia più di uno vuoto. Uno vuoto ha i vapori
+                const bool ariete = pieno > 0.5 && hash01(scelto, 21, n) < d_.p_ariete;
+                if (ariete) {
+                    if (!isolato_[scelto]) perdita_[scelto] += foro * d_.ariete_fattore;
+                    messaggi_.push_back(std::string("SCHEGGE: SERBATOIO ") + NOME_SERBATOIO[scelto] + ": ARIETE, SQUARCIATO");
+                    // il carburante finisce nelle prese che gli stanno accanto
+                    if ((scelto == 1 || scelto == 2) && hash01(scelto, 22, n) < d_.p_ingestione) ingerisci(n % 2);
+                } else {
+                    if (!isolato_[scelto]) perdita_[scelto] += foro;
+                    messaggi_.push_back(std::string("SCHEGGE: SERBATOIO ") + NOME_SERBATOIO[scelto] + " FORATO");
+                    // i fori piccoli si richiudono: gomma autosigillante. Non ci sono dati sui tempi: STIMA
+                    if (foro < d_.perdita_serbatoio_kg_s * 1.2 && hash01(scelto, 23, n) < d_.p_sigilla) sigilla_s_[scelto] = d_.sigilla_s;
+                }
+                const double p_fuoco = d_.p_fuoco_serbatoio * (pieno < 0.25 ? 2.0 : 1.0);   // nel vuoto i vapori
+                if (fuoco_serbatoio_ < 0 && hash01(scelto, 24, n) < p_fuoco) {
+                    fuoco_serbatoio_ = scelto;
+                    fuoco_serbatoio_s_ = 0.0;
+                    messaggi_.push_back(std::string("FUOCO AL SERBATOIO ") + NOME_SERBATOIO[scelto]);
+                }
+                break;
+            }
             if (!isolato_[scelto]) perdita_[scelto] += d_.perdita_serbatoio_kg_s;
             messaggi_.push_back(std::string("SCHEGGE: SERBATOIO ") + NOME_SERBATOIO[scelto] + " FORATO");
             break;
@@ -207,6 +295,64 @@ bool SistemiAereo::passo(Aereo& a, double dt) {
         }
     }
     bool esploso = false;
+    if (d_.stadi && toccati_) {
+        // i fori che si richiudono
+        for (int i = 0; i < 5; ++i)
+            if (sigilla_s_[i] > 0.0 && (sigilla_s_[i] -= dt) <= 0.0) {
+                perdita_[i] = 0.0;
+                messaggi_.push_back(std::string("SERBATOIO ") + NOME_SERBATOIO[i] + ": SI È RICHIUSO");
+            }
+        // il fuoco nel serbatoio: finché c'è carburante brucia, e nei vapori scoppia
+        if (fuoco_serbatoio_ >= 0) {
+            fuoco_serbatoio_s_ += dt * (serbatoi_[fuoco_serbatoio_] < CAPACITA[fuoco_serbatoio_] * 0.25 ? 2.0 : 1.0);
+            if (serbatoi_[fuoco_serbatoio_] <= 0.0) {
+                fuoco_serbatoio_ = -1;
+                messaggi_.push_back("IL FUOCO AL SERBATOIO SI È SPENTO: NON C'È PIÙ NIENTE");
+            } else if (fuoco_serbatoio_s_ >= d_.serbatoio_esplode_s) {
+                messaggi_.push_back("IL SERBATOIO È ESPLOSO");
+                esploso = true;
+            }
+        }
+        for (int i = 0; i < 2; ++i) {
+            Motore& m = motori_[i];
+            // l'olio: si vuota; bassa pressione; a g negativi manca comunque
+            if (m.perdita_olio > 0.0 && m.olio > 0.0) {
+                const double prima = m.olio;
+                m.olio = std::max(0.0, m.olio - m.perdita_olio * dt);
+                if (prima >= 0.25 && m.olio < 0.25) messaggi_.push_back("MOTORE " + std::to_string(i + 1) + ": OLIO, BASSA PRESSIONE");
+            }
+            const bool a_secco = m.olio < 0.25 || a.nz() < 0.0;
+            m.olio_basso_s = a_secco ? m.olio_basso_s + dt : std::max(0.0, m.olio_basso_s - dt);
+            const double tiene = a.nz() < 0.0 && m.olio >= 0.25 ? d_.olio_basso_s / 3.0 : d_.olio_basso_s;
+            if (m.olio_basso_s > tiene && a.motore_acceso(i) && !a.motore_grippato(i)) {
+                const double giri = std::clamp(a.giri(i), 0.2, 1.0);
+                m.h_grippo += d_.grippa_h_s * giri * giri * dt;
+                if (m.h_grippo >= -std::log(m.u_grippo)) {
+                    a.motore_grippa(i);
+                    m.riaccensione_s = -1.0;
+                    messaggi_.push_back("MOTORE " + std::to_string(i + 1) + ": I CUSCINETTI HANNO CEDUTO, GRIPPATO");
+                }
+            }
+            // il compressore colpito: pompaggi, più spesso ad alta incidenza e a giri pieni
+            if (m.pompaggio_s > 0.0) m.pompaggio_s -= dt;
+            if (m.compressore && a.motore_acceso(i)) {
+                const double stress = std::clamp(a.giri(i), 0.0, 1.0) * (1.0 + std::max(a.alfa(), 0.0) / 10.0);
+                m.h_pompaggio += d_.pompaggio_h_s * stress * dt;
+                if (m.h_pompaggio >= -std::log(hash01(i, 30, m.pompaggi))) {
+                    m.h_pompaggio = 0.0;
+                    ++m.pompaggi;
+                    m.pompaggio_s = 1.5;
+                    a.motore_pompaggio(i, 1.5);
+                    messaggi_.push_back("MOTORE " + std::to_string(i + 1) + ": POMPAGGIO");
+                    // al terzo o quarto si spegne
+                    if (m.pompaggi >= 3 && hash01(i, 31, m.pompaggi) < 0.4) {
+                        a.motore_acceso(i, false);
+                        messaggi_.push_back("MOTORE " + std::to_string(i + 1) + " SPENTO DAL POMPAGGIO");
+                    }
+                }
+            }
+        }
+    }
     for (int i = 0; i < 2; ++i) {
         Motore& m = motori_[i];
         if (m.fuoco) {

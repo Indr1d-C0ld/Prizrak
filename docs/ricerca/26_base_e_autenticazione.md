@@ -51,7 +51,7 @@ Dal manuale originale (OCR della scansione su archive.org, capitoli Flight Proce
 
 I nostri sanno della sortita, non dei dettagli. **Codice di missione**, unico per sortita, dato al briefing, messo sulle ruote prima di partire, voce della lista. **Secondo codice, d'emergenza**, chiesto nel dubbio: gruppo del giorno, che cambia a mezzanotte, più griglia della carta. **Corridoi** di sortita con l'orario, e **vie sicure** sempre valide, per chi ha perso la radio. Il lampo emette: rispondere salva dai tuoi e tradisce a chi ascolta. Tutti i tempi sono STIMA.
 
-**Fatti nella 0.57.1, su proposta approvata dall'utente:** il caccia che viene a vedere e il rollio d'ala (tre inversioni, sotto 3 km; di notte con le luci; 70% STIMA); il rigore, con le esercitazioni un giorno su otto (Rust, 1987) e l'allarme che sveglia; il messaggio che cambia il codice in volo, una sortita su cinque. Numeri e giorni sono stime.
+**Fatti nella 0.58.0, su proposta approvata dall'utente:** il caccia che viene a vedere e il rollio d'ala (tre inversioni, sotto 3 km; di notte con le luci; 70% STIMA); il rigore, con le esercitazioni un giorno su otto (Rust, 1987) e l'allarme che sveglia; il messaggio che cambia il codice in volo, una sortita su cinque. Numeri e giorni sono stime.
 
 ## Fonti
 

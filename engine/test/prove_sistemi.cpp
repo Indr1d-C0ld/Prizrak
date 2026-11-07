@@ -259,8 +259,8 @@ TEST_CASE("sistemi: l'idraulica: una perdita lascia a secco, uno solo rallenta i
     CHECK(a.v.aereo().equilibratore() == doctest::Approx(de));
     // la pompa è sul suo motore: grippato, niente pressione
     Volo g;
-    g.v.sistemi_prova().colpisci(K::motore2, g.v.aereo_prova());
-    g.v.sistemi_prova().colpisci(K::motore2, g.v.aereo_prova());
+    // non al primo colpo per forza: dipende da dove passa (dossier 27). Prima o poi
+    for (int k = 0; k < 200 && !g.v.aereo().motore_grippato(1); ++k) g.v.sistemi_prova().colpisci(K::motore2, g.v.aereo_prova());
     CHECK(g.v.aereo().motore_grippato(1));
     g.avanti(1.0);
     CHECK(g.v.aereo().impianti_idraulici() == 1);
@@ -283,9 +283,9 @@ TEST_CASE("sistemi: i serbatoi: un foro svuota, isolare ferma la perdita e costa
     CHECK(a.v.strumenti().tasti_mfd[1][4].stato == 2);   // ISOL
     a.avanti(30.0);
     sano.avanti(30.0);
-    CHECK(sano.v.aereo().carburante() - a.v.aereo().carburante() == doctest::Approx(36.0).epsilon(0.1));
+    CHECK(sano.v.aereo().carburante() - a.v.aereo().carburante() > 2.0);   // quanto dipende dal foro, e un foro piccolo si richiude
     CHECK(somma() == doctest::Approx(a.v.aereo().carburante()).epsilon(0.001));
-    CHECK(a.v.sistemi().ekran(a.v.aereo()) == "PERDITA DI CARBURANTE");
+    if (a.v.sistemi().c_e_perdita()) CHECK(a.v.sistemi().ekran(a.v.aereo()) == "PERDITA DI CARBURANTE");
     const double prima = a.v.aereo().carburante();
     a.tasto(4);
     CHECK_FALSE(a.v.sistemi().c_e_perdita());
@@ -404,7 +404,7 @@ TEST_CASE("sistemi: uno scoppio porta più colpi da vicino, sempre gli stessi a 
             firma += m.find("RIVESTIMENTO") != std::string::npos ? 1 : 0;
         }
     }
-    CHECK(motori > 50);
+    CHECK(motori > 25);   // uno su due è di striscio
     CHECK(idraulica > 25);
     CHECK(serbatoi > 40);
     CHECK(firma > 35);

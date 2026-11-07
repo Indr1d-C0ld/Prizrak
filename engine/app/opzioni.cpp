@@ -53,6 +53,7 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "uscita_nitida" && leggi_numero(t, 0, 1, v)) o.uscita_nitida = v != 0.0;
         if (k == "tastiera_italiana" && leggi_numero(t, 0, 1, v)) o.tastiera_italiana = v != 0.0;
         if (k == "volume_generale" && leggi_numero(t, 0, 10, v)) o.volume_generale = static_cast<int>(v);
+        if (k == "volume_effetti" && leggi_numero(t, 0, 10, v)) o.volume_effetti = static_cast<int>(v);
         if (k == "tono_hz") leggi_numero(t, 300.0, 3000.0, o.tono_hz);
         if (k == "scala_finestra" && leggi_numero(t, 1, 6, v)) o.scala_finestra = static_cast<int>(v);
         if (k == "schermo_intero" && leggi_numero(t, 0, 1, v)) o.schermo_intero = v != 0.0;
@@ -88,7 +89,7 @@ void Opzioni::scrivi(const std::string& percorso) const {
     f << "aiuti=" << (aiuti ? 1 : 0) << "\nuscita_nitida=" << (uscita_nitida ? 1 : 0) << "\ntastiera_italiana=" << (tastiera_italiana ? 1 : 0) << "\nattesa_aiuto_s=" << attesa_aiuto_s << "\nvolume=" << volume
       << "\ninverti_mouse=" << (brandeggio.inverti_mouse ? 1 : 0) << "\nconteggi_per_campo=" << brandeggio.conteggi_per_campo << "\npixel_fondo_scala=" << brandeggio.pixel_fondo_scala
       << "\nfondo_scala=" << brandeggio.fondo_scala << "\nlento=" << brandeggio.lento << "\nzona_morta=" << brandeggio.zona_morta << "\nesponente=" << brandeggio.esponente
-      << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
+      << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_effetti=" << volume_effetti << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
       << "\nschermo_intero=" << schermo_intero << "\nvsync=" << vsync << "\ngamma=" << gamma << "\ng_pixel_per_cella=" << grafica.pixel_per_cella << "\ng_dettaglio_mondo=" << grafica.dettaglio_mondo
       << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << '\n'
       << regole.in_testo();
@@ -213,7 +214,8 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
         voci_.push_back(std::move(v));
     };
     // generale: il sonoro
-    intero(generale, "", "VOLUME GENERALE", "TUTTI I SUONI. PER ORA C'È SOLO IL MORSE.", o_.volume_generale, 0, 10);
+    intero(generale, "", "VOLUME GENERALE", "TUTTI I SUONI.", o_.volume_generale, 0, 10);
+    intero(generale, "", "VOLUME EFFETTI", "MOTORE, VENTO, INTERRUTTORI, CARRELLO, SCOPPI.", o_.volume_effetti, 0, 10);
     lista(generale, "", "ALTEZZA DEL MORSE", "IL TONO DEL RADIOFARO, IN HERTZ. QUELLO VERO DELL'ARK È 1020.", o_.tono_hz, {600.0, 800.0, 1020.0, 1200.0, 1500.0}, 0, " HZ");
     voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
     // grafica
@@ -238,11 +240,12 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     voci_.push_back({"DANNI", "DANNI AL PRIZRAK", "VERI; OPPURE I COLPI ROMPONO MA NON TI ABBATTONO; OPPURE NIENTE. VALE DAL PROSSIMO DECOLLO.",
                      [&g] { return std::string(g.danni == 0 ? "VERI" : g.danni == 1 ? "NON ABBATTONO" : "NESSUNO"); }, [&g](int verso) { g.danni = std::clamp(g.danni + verso, 0, 2); }, volo});
     voci_.push_back({"STRUTTURA", "PRESET", "REALISTICA: CARICHI, CRICCHE, FLUTTER E FATICA VERI, SEMPRE COL SINTOMO PRIMA. INDULGENTE: MARGINI PIÙ LARGHI, PIÙ PREAVVISO. INDISTRUTTIBILE: NON SI ROMPE. VALE DAL PROSSIMO DECOLLO.",
-                     [&g] { return std::string(g.struttura == 0 ? "REALISTICA" : g.struttura == 1 ? "INDULGENTE" : "INDISTRUTTIBILE"); }, [&g](int verso) { g.struttura = std::clamp(g.struttura + verso, 0, 2); }});
+                     [&g] { return std::string(g.struttura == 0 ? "REALISTICA" : g.struttura == 1 ? "INDULGENTE" : "INDISTRUTTIBILE"); }, [&g](int verso) { g.struttura = std::clamp(g.struttura + verso, 0, 2); }, volo});
     lista(volo, "", "RESISTENZA", "MOLTIPLICA QUANTO REGGE AL CARICO. REGOLAZIONE FINE, SOPRA IL PRESET. VALE DAL PROSSIMO DECOLLO.", g.resistenza_struttura, {0.75, 1.0, 1.25, 1.5, 2.0}, 1);
     lista(volo, "", "CRICCHE", "MOLTIPLICA QUANTO IN FRETTA CRESCE UNA CRICCA. VALE DAL PROSSIMO DECOLLO.", g.velocita_cricche, {0.0, 0.5, 1.0, 2.0}, 2);
     lista(volo, "", "MARGINE AL FLUTTER", "MOLTIPLICA LA PRESSIONE A CUI COMINCIA. VALE DAL PROSSIMO DECOLLO.", g.margine_flutter, {0.75, 1.0, 1.25, 1.5, 2.0}, 1);
     lista(volo, "", "FATICA", "MOLTIPLICA QUANTO CONSUMA OGNI TIRATA. SI VEDE SULLA SCHEDA. VALE DAL PROSSIMO DECOLLO.", g.fatica, {0.0, 0.5, 1.0, 2.0, 5.0}, 2);
+    interr(volo, "", "MOTORI E SERBATOI A STADI", "OLIO, CUSCINETTI, POMPAGGI, ARIETE IDRAULICO, FUOCO E VAPORI. SPENTI: UN COLPO ROMPE E BASTA. VALE DAL PROSSIMO DECOLLO.", g.motori_stadi, "ACCESI", "SPENTI");
     interr(volo, "", "SCHIANTI", "SPENTI, IL SUOLO TI REGGE E GLI OSTACOLI NON CI SONO. VALE DAL PROSSIMO DECOLLO.", g.schianto, "ACCESI", "SPENTI");
     interr(volo, "", "GUASTI ALL'AVIONICA", "LE SCHEGGE PRENDONO ANCHE GLI APPARATI. VALE DAL PROSSIMO DECOLLO.", g.guasti_avionica, "ACCESI", "SPENTI");
     // il tempo, la difesa, il mondo

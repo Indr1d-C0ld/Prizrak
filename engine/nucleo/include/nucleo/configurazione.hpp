@@ -86,6 +86,7 @@ public:
     bool aerofreno_bloccato() const { return af_.bloccato; }
     bool aerofreno_strappato() const { return af_.strappato; }
     double gamba(int i) const { return gambe_[i].g; }           // 0 dentro, 1 fuori
+    double cricca_gamba(int i) const { return gambe_[i].cricca; }
     double portello(int i) const { return gambe_[i].p; }
     StatoGamba stato_gamba(int i) const { return gambe_[i].stato; }
     bool portello_perso(int i) const { return gambe_[i].portello_perso; }
@@ -112,6 +113,7 @@ private:
         StatoGamba stato = StatoGamba::su;
         double g = 0.0, p = 0.0, t = 0.0, danno_portello = 0.0;
         bool portello_perso = false, em = false;
+        double cricca = 0.0;   // una gamba colpita peggiora nel vento, poi si stacca (dossier 27)
         double em_da = 0.0;
     };
     void passo_flap(const ComandiConfigurazione& c, const AriaConfigurazione& a, double dt);

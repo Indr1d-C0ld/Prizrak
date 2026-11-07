@@ -833,6 +833,7 @@ void VoloProva::applica_stato() {
         const auto& q = stato_.flotta[static_cast<std::size_t>(m)];
         macchina_ = q.numero;
         struttura_fatica_ = q.fatica;
+        struttura_eredita_ = q.struttura;
         sistemi_.imposta_sigma_residua(q.sigma_fino_h > stato_.ora_h ? q.sigma : 1.0);
     }
     if (colonne_) {
@@ -1143,7 +1144,12 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
                 q.sigma = std::max(q.sigma, std::pow(sistemi_.moltiplica_sigma(), riparazioni_.residuo));
                 q.sigma_fino_h = ora + riparazioni_.officina_h;
             }
+            // la struttura: quel che l'ispezione trova si ripara; una cricca su cinque le sfugge e resta lì
+            ore = std::max(ore, struttura_.ore_riparazione());
             q.pronta_h = ora + ore;
+            const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ (static_cast<std::uint64_t>(q.numero) << 16) ^ static_cast<std::uint64_t>(s.sortite)) * 0x9E3779B97F4A7C15ull;
+            q.struttura = struttura_.dopo_il_volo(static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24);
+            if (struttura_.perduta()) q.persa = true;
         }
     }
     ++s.sortite;
@@ -1598,6 +1604,16 @@ void VoloProva::riparti() {
 
 void VoloProva::annota(const std::string& riga) {
     registro_.push_back({static_cast<double>(passi_) / 60.0, riga});
+    // Che cosa si sente: da quel che succede. Non si annota niente senza che sia successo
+    const auto ha = [&riga](const char* q) { return riga.find(q) != std::string::npos; };
+    if (ha("SCRICCHIOLA")) suono("klunk", 0.25, 0.55);
+    else if (ha("COLPO SECCO") || ha("DEFORMATA")) suono("klunk", 0.9, 0.7);
+    else if (ha("CEDUTA") || ha("PERSA") || ha("STRAPPAT") || ha("SE NE VA")) suono("esplosione", 0.5, 1.4);
+    else if (ha("POMPAGGIO")) suono("esplosione", 0.45, 1.8);
+    else if (ha("GRIPPATO") || ha("ESPLOSO")) suono("esplosione_grande", 0.8);
+    else if (ha("SCHEGGE") || ha("COLPITI")) suono("colpo_metallo", 0.9);
+    else if (ha("IMPATTO") || ha("SCOPPIO")) suono("esplosione", 0.8);
+    else if (ha("AUTENTIC") || ha("DAL COMANDO")) suono("squelch", 0.5);
     avviso_ = riga;
     avviso_s_ = 4.0;
 }
@@ -1960,6 +1976,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     ++passi_;
     // clic e tasti degli MFD: un tasto può diventare un comando (laser, baie, campo)
     ComandiBanco c = ingresso;
+    detriti_passo(dt);   // quel che si è staccato fa la sua strada, comunque vada all'aereo
     comandi_interfaccia(c);
     if (c.volo.riparti) {
         riparti();
@@ -2009,6 +2026,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     effetti_avionica();
     passo_configurazione(c, dt);
     struttura_passo(dt);
+    suoni_passo();
     if (c.autentica) auth_lampo(static_cast<double>(passi_) / 60.0);
     if (avionica_.comandi_vivi()) {
         aereo_.passo(volo_, dt);
@@ -2241,7 +2259,8 @@ Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra
     // l'asse del corpo girato di `destra` attorno all'asse verticale del corpo e abbassato di `giu`; il rollio è quello
     // dell'aereo. Gli angoli di Eulero della camera si ricavano dagli assi nel mondo.
     // il sintomo: chi è seduto sente la struttura. Mezzo grado per g di tremore: STIMA. Solo disegno
-    if (const double vib = struttura_.vibrazione_g(); vib > 0.0) giu += 0.5 * vib * 10.0 * std::sin(2.0 * 3.14159265358979 * struttura_.vibrazione_hz() * static_cast<double>(passi_) / 60.0);
+    if (const double vib = std::max(struttura_.vibrazione_g(), sistemi_.vibrazione_motori_g()); vib > 0.0)
+        giu += 0.5 * vib * 10.0 * std::sin(2.0 * 3.14159265358979 * (struttura_.vibrazione_g() > 0.0 ? struttura_.vibrazione_hz() : 25.0) * static_cast<double>(passi_) / 60.0);
     const double cd = std::cos(destra * G), sd = std::sin(destra * G), cg = std::cos(giu * G), sg = std::sin(giu * G);
     const auto av = corpo_a_mondo(a.prua, a.becc, a.rollio, {cd * cg, sd * cg, sg});
     const auto dx = corpo_a_mondo(a.prua, a.becc, a.rollio, {-sd, cd, 0.0});
@@ -2280,6 +2299,21 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     if (!scena_mondo_.luci.empty()) resa_->disegna_luci(t, cam, scena_mondo_.luci);
     voli_nel_cielo(cam, temperatura);
     if (!foto_io_.empty()) resa_->disegna_istanze(t, cam, foto_io_, 0.0);
+    if (!detriti_.empty()) {
+        if (!mod_detrito_ && std::filesystem::exists(dati_ + "/modelli/detrito.toml")) mod_detrito_ = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/detrito.toml"));
+        if (mod_detrito_) {
+            std::vector<Istanza> pezzi;
+            for (const Detrito& d : detriti_) {
+                Istanza i;
+                i.modello = mod_detrito_.get();
+                i.x = d.x, i.y = d.y, i.z = d.z;
+                i.prua = d.numero * 73.0 + static_cast<double>(passi_) * (d.a_terra ? 0.0 : 3.0);
+                i.rollio = d.numero * 41.0 + static_cast<double>(passi_) * (d.a_terra ? 0.0 : 5.0);
+                pezzi.push_back(std::move(i));
+            }
+            resa_->disegna_istanze(t, cam, pezzi, 0.0);
+        }
+    }
     if (!voli_piazzali_.empty()) resa_->disegna_istanze(t, cam, voli_piazzali_, 0.0);
     if (!voli_puntini_.empty()) resa_->disegna_puntini(t, cam, voli_puntini_, temperatura);
     if (!voli_istanze_.empty()) resa_->disegna_istanze(t, cam, voli_istanze_, 0.0);
@@ -2426,6 +2460,8 @@ RegistroProve VoloProva::prove() const {
         r.aggiungi(2, ParteProva::nato, t, "attacco:bomba", "una bomba è esplosa");
         r.aggiungi(7, ParteProva::nato, t, "frammenti:bomba", "frammenti di bomba");
     }
+    for (const Detrito& d : detriti_)
+        if (!d.a_terra) r.aggiungi(7, a_est(d.x, d.y) ? ParteProva::patto : ParteProva::nato, t, std::string(a_est(d.x, d.y) ? "est_" : "") + "frammenti:pezzo" + std::to_string(d.numero), "UN PEZZO DELL'AEREO, CADE");
     if (schianto_ && collisione_con_.empty()) {
         const auto& s = aereo_.stato();
         const bool est = a_est(s.x, s.y);
@@ -3790,8 +3826,8 @@ void VoloProva::angoli_prizrak(Istanza& io) const {
         else if (n == "ala_est_dx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::ala_est_d) || andata(ZonaStruttura::ala_int_d));
         else if (n == "ala_int_sx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::ala_int_s));
         else if (n == "ala_int_dx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::ala_int_d));
-        else if (n == "deriva_sx" || n == "timone_sx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::deriva_s));
-        else if (n == "deriva_dx" || n == "timone_dx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::deriva_d));
+        else if (n == "deriva_sx" || n == "timone_sx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::deriva_s) || andata(ZonaStruttura::coda));
+        else if (n == "deriva_dx" || n == "timone_dx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::deriva_d) || andata(ZonaStruttura::coda));
         else if (n.rfind("flap_", 0) == 0) io.angoli[k] = c_e(conf_.flap(n.ends_with("_sx") ? 0 : 1), conf_.flap_strappato(n.ends_with("_sx") ? 0 : 1) || andata(n.ends_with("_sx") ? ZonaStruttura::ala_int_s : ZonaStruttura::ala_int_d));
         else if (n == "aerofreno") io.angoli[k] = conf_.aerofreno();
         else if (n == "aerofreno_vano") io.angoli[k] = conf_.aerofreno() > 0.0 || conf_.aerofreno_strappato() ? 0.001 : 0.0;

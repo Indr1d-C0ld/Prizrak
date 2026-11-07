@@ -117,7 +117,7 @@ Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi
 | 59 | **A terra:** suolo, ruote, sterzo, freni, decollo con la torre dalla Sosna, liste sul blocco | Prestazioni e finestre del dossier 25 |
 | 60 | **Atterraggio** con guida su HUD, paracadute, korobochka; anche altrove, con l'autorizzazione via radio o su pista improvvisata | §P6 del dossier 25 |
 | 61 | **Pancia ed eiezione** | Dossier 24 |
-| 62 | **Il suono:** mixer, sample con licenze annotate, per il nostro aereo prima e per il mondo poi | Dossier 27 |
+| 62 | **Il suono:** il miscelatore e i primi sample CC0 ci sono dalla 0.58.1; sostituirli e allargarli, per il nostro aereo prima e per il mondo poi | Registro delle licenze |
 | 63 | **La musica:** colonna sonora composta da noi, in stile MT-32 e Sound Blaster, disattivabile | Da progettare |
 | 64 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
 

@@ -617,7 +617,8 @@ TEST_CASE("pagina danni: la sagoma cambia dov'è il danno, e dalla parte giusta;
         return n;
     };
     // il motore 2 è a destra: cambia la metà destra della sagoma, non la sinistra. Più colpi per grippare o bruciare: basta che uno lasci il segno
-    v.sistemi_prova().colpisci(K::motore2, v.aereo_prova());
+    // un colpo può passare di striscio e non lasciare segno: fino al primo che lo lascia
+    for (int k = 0; k < 40 && !v.sistemi().motore(1).danneggiato; ++k) v.sistemi_prova().colpisci(K::motore2, v.aereo_prova());
     const Tela colpito = fotografa(v);
     CHECK(diversi(sano, colpito, centro, dx + 1) > 0);
     CHECK(diversi(sano, colpito, sx, centro) == 0);

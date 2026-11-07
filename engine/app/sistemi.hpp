@@ -29,6 +29,15 @@ struct DatiSistemi {
     double moltiplica_sigma = 2.0, sigma_massima = 30.0;   // per colpo al rivestimento (dossier 16 §4.7)
     double cd_per_colpo = 0.0008;       // i fori (dossier 09 §8.2)
     double riaccensione_s = 15.0, p_riaccensione = 0.8;
+    // a stadi (dossier 27). Un colpo al motore, secondo Novak: distrutto subito, olio, compressore, superficiale. STIMA le soglie sopra P(k/h) 0,3
+    bool stadi = true;                  // falso: come fino alla 0.58, per i nastri vecchi
+    double p_grippa = 0.10, p_olio = 0.20, p_compressore = 0.25;
+    double olio_svuota_s = 180.0;       // quanto ci mette a vuotarsi
+    double olio_basso_s = 30.0;         // tanto senza danni, poi i cuscinetti scaldano (capitolato FAA 1966 [M]). A g negativi: 10 s
+    double grippa_h_s = 1.0 / 120.0;    // il tasso di grippaggio a giri pieni: 1–5 minuti (dossier 16)
+    double p_ariete = 0.15, p_fuoco_serbatoio = 0.15, p_ingestione = 0.25, p_sigilla = 0.6;   // Novak; sigillarsi è STIMA, nessun dato
+    double sigilla_s = 15.0, ariete_fattore = 4.0, serbatoio_esplode_s = 90.0;
+    double pompaggio_h_s = 1.0 / 25.0;  // col compressore colpito: uno ogni tanto, più spesso ad alta incidenza. STIMA
     double riaccensione_v_min = 97.0, riaccensione_quota_max = 10000.0;   // 350 km/h, 10 km (dossier 09 §4.2)
     static DatiSistemi carica(const std::string& percorso);   // la sezione [sistemi]; se manca, questi valori
 };
@@ -44,6 +53,11 @@ public:
         bool danneggiato = false, fuoco = false, bruciato = false, estintore = true;
         double fuoco_s = 0.0, riaccensione_s = -1.0;   // negativo: nessuna riaccensione in corso
         bool idraulica_colpita = false;                // il fuoco è già arrivato al suo impianto
+        // a stadi
+        double olio = 1.0, perdita_olio = 0.0, olio_basso_s = 0.0, h_grippo = 0.0, u_grippo = 0.5;
+        double h_pompaggio = 0.0, pompaggio_s = 0.0;
+        int pompaggi = 0;
+        bool compressore = false;
     };
 
     explicit SistemiAereo(Dati d = {}, std::uint64_t seme = 1986) : d_(std::move(d)), seme_(seme) {}
@@ -51,6 +65,8 @@ public:
     void azzera(const Aereo& a);   // tutto integro, i serbatoi secondo il carburante dell'aereo
     // Uno scoppio che non abbatte, a quella distanza: tanti colpi, ognuno a un sistema estratto
     void scoppio(double distanza, Aereo& a);
+    void usa_stadi(bool si) { d_.stadi = si; }
+    void ingerisci(int motore);   // un pezzo nella presa: la catena del dossier 16
     void fora_idraulica(int i);   // un impianto comincia a perdere: il carrello spinto troppo, per esempio
     void colpisci(Sistema s, Aereo& a);       // un colpo a quel sistema
     void incendia(int motore);                // per le prove e le istantanee
@@ -71,6 +87,12 @@ public:
     double serbatoio_kg(int i) const { return serbatoi_[i]; }
     bool serbatoio_isolato(int i) const { return isolato_[i]; }
     double perdita_kg_s() const;                 // quanto si sta perdendo ora
+    double olio(int i) const { return motori_[i].olio; }
+    bool olio_basso(int i) const { return motori_[i].olio < 0.25; }
+    bool serbatoio_in_fiamme() const { return fuoco_serbatoio_ >= 0; }
+    bool pompaggio(int i) const { return motori_[i].pompaggio_s > 0.0; }
+    double vibrazione_motori_g() const;          // il sintomo: cuscinetti e pompaggi
+    double dx_baricentro() const;                // il carburante non è più distribuito come doveva: m, positivo in avanti
     bool c_e_perdita() const { return perdita_kg_s() > 0.0; }
     double moltiplica_sigma() const { return sigma_ * sigma_residua_; }
     void imposta_sigma_residua(double s) { sigma_residua_ = s; }   // il rappezzo di una sortita di prima: non è un danno di questo volo
@@ -95,6 +117,10 @@ private:
     Dati d_;
     std::uint64_t seme_, contatore_ = 0;
     Motore motori_[2];
+    double hash01(int a, int b, int c) const;
+    int fuoco_serbatoio_ = -1;
+    double fuoco_serbatoio_s_ = 0.0, sigilla_s_[5] = {-1.0, -1.0, -1.0, -1.0, -1.0};
+    int colpi_motore_[2] = {0, 0}, colpi_serb_ = 0;
     double livello_[2] = {1.0, 1.0}, perdita_idr_[2] = {0.0, 0.0};   // 1 pieno; frazione al secondo
     double serbatoi_[5] = {0, 0, 0, 0, 0}, perdita_[5] = {0, 0, 0, 0, 0};
     bool isolato_[5] = {false, false, false, false, false};

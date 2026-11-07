@@ -35,6 +35,12 @@ void VoloProva::azzera_comandi() {
     struttura_regole();
     conf_struttura_ = false;
     struttura_schegge_ = 0;
+    detriti_.clear();
+    detriti_contati_ = 0;
+    suoni_attesi_.clear();
+    gamba_muove_ = false;
+    flap_prima_ = freno_prima_ = 0.0;
+    flap_fermo_ = freno_fermo_ = true;
     blocco_aperto_ = false;
     blocco_foglio_ = 0;
     spunte_.fill(false);
@@ -150,15 +156,38 @@ void VoloProva::passo_configurazione(const ComandiBanco& c, double dt) {
     for (const std::string& f : conf_.fatti()) annota(f);
     conf_.fatti().clear();
     // un pezzo caduto, di qua o di là: è una prova per chi lo trova. Il caso peggiore (dossier 24 §C)
-    for (; conf_.pezzi_caduti() > 0; --conf_.pezzi_caduti()) {
-        const auto& s = aereo_.stato();
-        const bool est = calendario_ && calendario_->a_est(s.x, s.y);
-        prove_.aggiungi(7, est ? ParteProva::patto : ParteProva::nato, a.t, "frammenti:pezzo" + std::to_string(conf_.pezzi_caduti()), "UN PEZZO DELL'AEREO, CADUTO");
-    }
+    for (; conf_.pezzi_caduti() > 0; --conf_.pezzi_caduti()) lascia_pezzo(60.0, false);
+}
+
+void VoloProva::suoni_passo() {
+    // Si sente quando comincia: il resto suona da sé per quel che dura
+    bool gamba = false;
+    for (int i = 0; i < 3; ++i) gamba = gamba || conf_.gamba_in_moto(i);
+    if (gamba && !gamba_muove_) suono("carrello");
+    gamba_muove_ = gamba;
+    const double fl = conf_.flap(0) + conf_.flap(1);
+    if (fl != flap_prima_ && flap_fermo_) suono("flap");
+    flap_fermo_ = fl == flap_prima_;
+    flap_prima_ = fl;
+    const double af = conf_.aerofreno();
+    if (af != freno_prima_ && freno_fermo_) suono("aerofreno", 0.7);
+    freno_fermo_ = af == freno_prima_;
+    freno_prima_ = af;
+}
+
+void VoloProva::suoni(StatoSuoni& s) {
+    s.attivo = !schianto_;
+    s.giri = aereo_.giri();
+    s.postbruciatore = aereo_.postbruciatore();
+    s.vento = std::clamp(aereo_.velocita_indicata() / 300.0, 0.0, 1.0);
+    s.in_cabina = vista_ != "esterna" && vista_ != "divina";
+    s.eventi.insert(s.eventi.end(), suoni_attesi_.begin(), suoni_attesi_.end());
+    suoni_attesi_.clear();
 }
 
 void VoloProva::struttura_regole() {
     // Il preset e la regolazione fine. L'indulgente non toglie la fisica: allarga i margini
+    sistemi_.usa_stadi(regole_.motori_stadi);
     RegoleStruttura r;
     r.attiva = regole_.struttura != 2 && regole_.danni != 2;
     r.u = regole_.resistenza_struttura * (regole_.struttura == 1 ? 1.85 / 1.60 : 1.0);
@@ -174,6 +203,7 @@ void VoloProva::struttura_regole() {
         struttura_fatica_ = 0.05 + 0.25 * static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24;
     }
     struttura_.azzera(struttura_fatica_);
+    struttura_.riprendi(struttura_eredita_);
     aereo_.limite_massa(1e9);
 }
 
@@ -182,13 +212,20 @@ void VoloProva::struttura_passo(double dt) {
     const double ias = aereo_.velocita_indicata();
     a.nz = aereo_.nz(), a.massa = aereo_.massa(), a.q = 0.5 * 1.225 * ias * ias, a.beta = aereo_.beta(), a.alfa = aereo_.alfa(), a.mach = aereo_.mach(), a.t = static_cast<double>(passi_) / 60.0;
     a.p = aereo_.stato().p;
-    a.fuoco[0] = sistemi_.motore(0).fuoco, a.fuoco[1] = sistemi_.motore(1).fuoco;
+    a.fuoco[0] = sistemi_.motore(0).fuoco || sistemi_.serbatoio_in_fiamme(), a.fuoco[1] = sistemi_.motore(1).fuoco || sistemi_.serbatoio_in_fiamme();
     struttura_.passo(a, dt);
+    // la fusoliera: non c'è più un aereo
+    if (struttura_.stadio(ZonaStruttura::fusoliera) == Stadio::ceduta && !schianto_) {
+        const auto& q = aereo_.stato();
+        effetti_.esplosione(q.x, q.y, q.z, 12.0, false);
+        abbattuto_ = schianto_ = true;
+    }
     // massa × n costante: da pesanti il comando di volo concede meno, in proporzione a quel che è regolato. Come la norma; col preset indistruttibile no
     const double m_d = struttura_.dati().massa_d;
     aereo_.limite_massa(struttura_.regole().attiva && a.massa > m_d ? aereo_.leggi().nz_max * m_d / a.massa : 1e9);
     ContributoAero c = conf_.contributo();
     struttura_.aggiungi_a(c);
+    c.dx_cg += sistemi_.dx_baricentro();   // il carburante che non è dove doveva
     aereo_.contributo(c);
     for (const std::string& f : struttura_.fatti()) annota(f);
     struttura_.fatti().clear();
@@ -198,9 +235,63 @@ void VoloProva::struttura_passo(double dt) {
         sistemi_.colpisci(SistemiAereo::Sistema::carburante, aereo_);
     }
     for (; struttura_.pezzi_caduti() > 0; --struttura_.pezzi_caduti()) {
-        const auto& s = aereo_.stato();
-        const bool est = calendario_ && calendario_->a_est(s.x, s.y);
-        prove_.aggiungi(7, est ? ParteProva::patto : ParteProva::nato, a.t, "frammenti:struttura" + std::to_string(struttura_.pezzi_caduti()), "UN PEZZO DI STRUTTURA, CADUTO");
+        lascia_pezzo(300.0, true);
+        // un pezzo davanti alla presa: pompaggio. Un caso su quattro: Novak
+        const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ (static_cast<std::uint64_t>(++struttura_schegge_) << 40)) * 0x9E3779B97F4A7C15ull;
+        if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < 0.25) sistemi_.ingerisci(static_cast<int>(z >> 12) & 1);
+    }
+    fumo_passo();
+}
+
+void VoloProva::lascia_pezzo(double kg, bool grande) {
+    // quel che se ne va continua per la sua strada: la velocità dell'aereo, un po' di scarto, e l'aria che lo ferma in fretta. Niente a che vedere con un'arma: è un rottame
+    const auto& s = aereo_.stato();
+    const auto v = aereo_.verso_mondo({s.u, s.v, s.w});
+    const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ (static_cast<std::uint64_t>(detriti_contati_) << 44)) * 0xC2B2AE3D27D4EB4Full;
+    const double u1 = static_cast<double>((z >> 8) & 0xFFFF) / 65535.0 - 0.5, u2 = static_cast<double>((z >> 24) & 0xFFFF) / 65535.0 - 0.5;
+    Detrito d;
+    d.x = s.x, d.y = s.y, d.z = s.z;
+    d.vx = v[0] + u1 * 15.0, d.vy = v[1] + u2 * 15.0, d.vz = v[2];
+    d.v_finale = grande ? 45.0 : 25.0;   // STIMA: un pannello piano plana, un pezzo di longherone no
+    d.grande = grande;
+    d.numero = ++detriti_contati_;
+    detriti_.push_back(d);
+    effetti_.esplosione(s.x, s.y, s.z, grande ? 3.0 : 1.5, false);
+    annota(grande ? "UN PEZZO DI STRUTTURA SE NE VA" : "UN PEZZO SE NE VA");
+    (void)kg;
+}
+
+void VoloProva::detriti_passo(double dt) {
+    constexpr double G0 = 9.80665;
+    for (Detrito& d : detriti_) {
+        if (d.a_terra) continue;
+        const double v = std::hypot(d.vx, d.vy, d.vz);
+        const double k = G0 / (d.v_finale * d.v_finale);   // a v_finale resistenza e peso si pareggiano
+        d.vx -= k * v * d.vx * dt, d.vy -= k * v * d.vy * dt, d.vz += (-G0 - k * v * d.vz) * dt;
+        d.x += d.vx * dt, d.y += d.vy * dt, d.z += d.vz * dt;
+        if (d.z <= terreno_.quota(d.x, d.y)) {
+            d.z = terreno_.quota(d.x, d.y);
+            d.a_terra = true;
+            // chi lo trova è una prova: per chi ci sta sotto, dove è caduto davvero
+            const bool est = calendario_ && calendario_->a_est(d.x, d.y);
+            prove_.aggiungi(7, est ? ParteProva::patto : ParteProva::nato, static_cast<double>(passi_) / 60.0, std::string(est ? "est_" : "") + "frammenti:pezzo" + std::to_string(d.numero), "UN PEZZO DELL'AEREO, A TERRA");
+            effetti_.esplosione(d.x, d.y, d.z, 1.5, true);
+        }
+    }
+}
+
+void VoloProva::fumo_passo() {
+    // Il motore in fiamme e il carburante perso li disegna già il volo. Qui quel che è nuovo: il pompaggio che sputa, l'olio che fuma, il serbatoio che brucia. Solo da vedere
+    if (passi_ % 6 != 0) return;
+    const auto& s = aereo_.stato();
+    for (int i = 0; i < 2; ++i) {
+        const auto p = aereo_.verso_mondo({-10.0, i == 0 ? -0.8 : 0.8, 0.2});
+        if (sistemi_.pompaggio(i)) effetti_.fiamma(s.x + p[0], s.y + p[1], s.z + p[2]);
+        else if (sistemi_.olio_basso(i)) effetti_.scia(s.x + p[0], s.y + p[1], s.z + p[2]);
+    }
+    if (sistemi_.serbatoio_in_fiamme()) {
+        effetti_.fiamma(s.x, s.y, s.z);
+        effetti_.scia(s.x, s.y, s.z);
     }
 }
 
@@ -241,6 +332,13 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         lettura_id_ = p.id;
         lettura_fino_ = passi_ + 360;
         premuto_r_ = p.r, premuto_fino_ = passi_ + 12;
+    // il clic che si sente: secondo che cos'è
+    for (const auto& e : Cockpit::elementi())
+        if (e.id == p.id) {
+            using T = Cockpit::TipoElemento;
+            suono(e.tipo == T::leva ? "click_leva" : e.tipo == T::rotante ? "click_rotativo" : "click_tasto", 0.8);
+            break;
+        }
         // dalle spie e dalla striscia si va dove se ne sa di più
         if (p.id == "ekran" || p.id == "pericolo" || p.id == "attenzione" || p.id == "carb_striscia") {
             pagina_[1] = STAT;

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <numbers>
 #include <stdexcept>
@@ -12,11 +13,13 @@
 namespace prizrak {
 
 namespace {
-constexpr const char* NOMI[N_ZONE_STRUTTURA] = {"ALA SINISTRA, RADICE", "ALA DESTRA, RADICE", "ALA SINISTRA, ESTERNA", "ALA DESTRA, ESTERNA", "DERIVA SINISTRA", "DERIVA DESTRA"};
+constexpr const char* NOMI[N_ZONE_STRUTTURA] = {"ALA SINISTRA, RADICE", "ALA DESTRA, RADICE", "ALA SINISTRA, ESTERNA", "ALA DESTRA, ESTERNA", "DERIVA SINISTRA", "DERIVA DESTRA", "FUSOLIERA", "CODA"};
 constexpr double GRADI = std::numbers::pi / 180.0;
 inline bool ala_int(int i) { return i <= 1; }
 inline bool ala_est(int i) { return i == 2 || i == 3; }
-inline bool deriva(int i) { return i >= 4; }
+inline bool deriva(int i) { return i == 4 || i == 5; }
+inline bool fusoliera(int i) { return i == 6; }
+inline bool coda(int i) { return i == 7; }
 inline int lato(int i) { return i % 2 == 0 ? -1 : 1; }
 }  // namespace
 
@@ -36,7 +39,9 @@ DatiStruttura DatiStruttura::carica(const std::string& percorso) {
     d.fuoco_t = t["fuoco_t_c"].value_or(d.fuoco_t), d.fuoco_tau = t["fuoco_tau_s"].value_or(d.fuoco_tau);
     d.cricca_c = t["cricca_c"].value_or(d.cricca_c), d.cricca_m = t["cricca_m"].value_or(d.cricca_m), d.cricca_r = t["cricca_r"].value_or(d.cricca_r), d.via_r = t["via_persa_r"].value_or(d.via_r);
     d.isteresi = t["isteresi_g"].value_or(d.isteresi), d.difetto_p = t["difetto_p"].value_or(d.difetto_p);
-    d.m_ala_int = t["masse_perse_kg"]["ala_int"].value_or(d.m_ala_int), d.m_ala_est = t["masse_perse_kg"]["ala_est"].value_or(d.m_ala_est), d.m_deriva = t["masse_perse_kg"]["deriva"].value_or(d.m_deriva);
+    d.m_ala_int = t["masse_perse_kg"]["ala_int"].value_or(d.m_ala_int), d.m_ala_est = t["masse_perse_kg"]["ala_est"].value_or(d.m_ala_est), d.m_deriva = t["masse_perse_kg"]["deriva"].value_or(d.m_deriva), d.m_coda = t["masse_perse_kg"]["coda"].value_or(d.m_coda);
+    d.ore_deformata = t["riparazione"]["deformata_h"].value_or(d.ore_deformata), d.ore_cricca = t["riparazione"]["cricca_h"].value_or(d.ore_cricca), d.ore_via = t["riparazione"]["via_h"].value_or(d.ore_via), d.ore_ceduta = t["riparazione"]["ceduta_h"].value_or(d.ore_ceduta);
+    d.p_sfugge = t["riparazione"]["p_sfugge"].value_or(d.p_sfugge), d.rappezzo = t["riparazione"]["rappezzo"].value_or(d.rappezzo);
     const auto lista = [&](const char* k, std::vector<double>& v) {
         if (const auto* a = t[k].as_array()) {
             v.clear();
@@ -89,7 +94,7 @@ double Struttura::limite_g(double massa) const {
 double Struttura::resistenza(ZonaStruttura zi) const {
     const Zona& z = zone_[static_cast<int>(zi)];
     if (z.stadio == Stadio::ceduta) return 0.0;
-    double r = 1.0 / std::sqrt(1.0 + z.a / d_.cricca_r);
+    double r = z.r_vecchio / std::sqrt(1.0 + z.a / d_.cricca_r);
     if (z.stadio == Stadio::via_persa) r *= d_.via_r;
     // il caldo: 7075 quasi integro fino a 200 °C, 0,3 a 300 °C [M]
     if (z.t_c > 200.0) r *= std::max(0.3, 1.0 - 0.7 * (z.t_c - 200.0) / 100.0);
@@ -97,6 +102,8 @@ double Struttura::resistenza(ZonaStruttura zi) const {
 }
 
 double Struttura::carico_zona(int i, const AriaStruttura& a) const {
+    if (fusoliera(i)) return (std::abs(a.nz) / d_.n_lim) * a.massa / d_.massa_d * 0.8;   // il troncone centrale: regge più delle ali. STIMA
+    if (coda(i)) return std::max(a.q * std::abs(a.beta) / (d_.q_lim * d_.beta_rif), (std::abs(a.nz) / d_.n_lim) * 0.6);   // porta le derive e gli ugelli
     if (deriva(i)) {
         // q·|β|, più il rimbalzo oltre i 24° d'incidenza: il buffet delle derive (NASA TM-110336)
         const double buffet = a.alfa > 24.0 ? 0.3 * a.q / d_.q_lim : 0.0;
@@ -118,14 +125,14 @@ void Struttura::cambia(int i, Stadio s, const char* cosa) {
 void Struttura::cede(int i) {
     Zona& z = zone_[static_cast<std::size_t>(i)];
     if (z.stadio == Stadio::ceduta) return;
-    cambia(i, Stadio::ceduta, deriva(i) ? "PERSA" : ala_est(i) ? "PERSA, UN PEZZO" : "CEDUTA");
+    cambia(i, Stadio::ceduta, deriva(i) || coda(i) ? "PERSA" : ala_est(i) ? "PERSA, UN PEZZO" : "CEDUTA");
     z.fl = 0.0;
     ++pezzi_;
-    massa_persa_ += ala_int(i) ? d_.m_ala_int : ala_est(i) ? d_.m_ala_est : d_.m_deriva;
+    massa_persa_ += ala_int(i) ? d_.m_ala_int : ala_est(i) ? d_.m_ala_est : coda(i) ? d_.m_coda : fusoliera(i) ? 0.0 : d_.m_deriva;
     // il baricentro: quel che se ne va sta dietro di lui, e l'aereo si appesantisce davanti. STIMA: braccio 2 m per le ali, 7 per le derive
-    dx_cg_ += (ala_int(i) ? d_.m_ala_int * 1.0 : ala_est(i) ? d_.m_ala_est * 2.0 : d_.m_deriva * 7.0) / d_.massa_d;
+    dx_cg_ += (ala_int(i) ? d_.m_ala_int * 1.0 : ala_est(i) ? d_.m_ala_est * 2.0 : coda(i) ? d_.m_coda * 8.0 : fusoliera(i) ? 0.0 : d_.m_deriva * 7.0) / d_.massa_d;
     // l'ala si porta dietro il serbatoio. La catena del dossier 16 §4.3
-    if (!deriva(i)) serbatoio_rotto_ = true;
+    if (ala_int(i) || ala_est(i) || fusoliera(i)) serbatoio_rotto_ = true;
     // chi cede per un lato scarica sull'altra deriva
 }
 
@@ -158,7 +165,7 @@ void Struttura::passo(const AriaStruttura& a, double dt) {
         Zona& z = zone_[static_cast<std::size_t>(i)];
         if (z.stadio == Stadio::ceduta) continue;
         // il caldo: chi è sopra un motore in fiamme
-        const bool scaldata = (deriva(i) || ala_int(i)) && a.fuoco[lato(i) < 0 ? 0 : 1];
+        const bool scaldata = coda(i) ? a.fuoco[0] || a.fuoco[1] : (deriva(i) || ala_int(i)) && !fusoliera(i) && a.fuoco[lato(i) < 0 ? 0 : 1];
         z.t_c += ((scaldata ? d_.fuoco_t : 15.0) - z.t_c) / d_.fuoco_tau * dt;
         if (scaldata && z.t_c > 200.0) riposo_ = false;
         const double l = carico_zona(i, a);
@@ -210,7 +217,7 @@ void Struttura::passo(const AriaStruttura& a, double dt) {
             }
         }
         // il flutter: q_flutter segue la rigidezza che resta, meno in transonico. Il caso dell'F-117
-        if (!ala_int(i)) {
+        if (ala_est(i) || deriva(i)) {
             const double tr = a.mach > 0.85 && a.mach < 1.1 ? d_.flutter_trans : 1.0;
             const double rig = z.stadio == Stadio::via_persa ? 0.6 : z.stadio == Stadio::cricca ? 0.8 : z.stadio == Stadio::deformata ? 0.92 : 1.0;
             const double qf = d_.q_flutter * rig * tr * r_.flutter;
@@ -252,8 +259,11 @@ void Struttura::aggiungi_a(ContributoAero& c) const {
             c.dcl -= 0.45, c.dcll += l * 0.16, c.dcd += 0.06, c.f_clda *= 0.3, c.f_clp *= 0.6;
         } else if (ala_est(i)) {
             c.dcl -= 0.12, c.dcll += l * 0.05, c.dcd += 0.015, c.f_clda *= 0.55, c.f_clp *= 0.8;
-        } else {
+        } else if (deriva(i)) {
             c.f_cnb *= 0.55, c.f_cnr *= 0.6, c.f_cndr *= 0.5, c.dcd += 0.002;
+        } else if (coda(i)) {
+            // via le derive, e il momento dei motori non ha più dove scaricarsi
+            c.f_cnb *= 0.25, c.f_cnr *= 0.3, c.f_cndr *= 0.1, c.dcd += 0.01, c.coda *= 0.7;
         }
     }
     c.dm -= massa_persa_;
@@ -272,6 +282,56 @@ void Struttura::colpo(ZonaStruttura zi, double e) {
         cambia(i, Stadio::via_persa, "COLPITA, UNA VIA DI CARICO PERSA");
     } else if (z.stadio == Stadio::sana || z.stadio == Stadio::deformata) {
         cambia(i, Stadio::cricca, "COLPITA, UNA CRICCA");
+    }
+}
+
+bool Struttura::perduta() const {
+    return zone_[0].stadio == Stadio::ceduta || zone_[1].stadio == Stadio::ceduta || zone_[6].stadio == Stadio::ceduta;
+}
+
+double Struttura::ore_riparazione() const {
+    double ore = 0.0;
+    for (const Zona& z : zone_) {
+        const double h = z.stadio == Stadio::deformata ? d_.ore_deformata : z.stadio == Stadio::cricca ? d_.ore_cricca : z.stadio == Stadio::via_persa ? d_.ore_via : z.stadio == Stadio::ceduta ? d_.ore_ceduta : 0.0;
+        ore = std::max(ore, h);   // le squadre lavorano insieme
+    }
+    return ore;
+}
+
+std::string Struttura::dopo_il_volo(double u) const {
+    // Riga per riga: i rappezzi reggono un po' meno, e ogni tanto una cricca sfugge all'ispezione e resta lì
+    std::string o;
+    double w = u;
+    for (int i = 0; i < N_ZONE_STRUTTURA; ++i) {
+        const Zona& z = zone_[static_cast<std::size_t>(i)];
+        w = std::fmod(w * 7.13 + 0.317, 1.0);
+        double r = z.r_vecchio, a = 0.0;
+        int stadio = 0;
+        if (z.stadio != Stadio::sana) {
+            r = std::min(r, d_.rappezzo);
+            if (z.stadio == Stadio::cricca && w < d_.p_sfugge) stadio = static_cast<int>(Stadio::cricca), a = z.a;
+        }
+        if (r >= 1.0 && stadio == 0) continue;
+        char b[64];
+        std::snprintf(b, sizeof b, "%d,%d,%.4f,%.3f;", i, stadio, a, r);
+        o += b;
+    }
+    return o;
+}
+
+void Struttura::riprendi(const std::string& testo) {
+    std::size_t p = 0;
+    while (p < testo.size()) {
+        const std::size_t q = testo.find(';', p);
+        if (q == std::string::npos) break;
+        int i = -1, st = 0;
+        double a = 0.0, r = 1.0;
+        if (std::sscanf(testo.substr(p, q - p).c_str(), "%d,%d,%lf,%lf", &i, &st, &a, &r) == 4 && i >= 0 && i < N_ZONE_STRUTTURA) {
+            Zona& z = zone_[static_cast<std::size_t>(i)];
+            z.stadio = static_cast<Stadio>(st), z.a = a, z.r_vecchio = r;
+            riposo_ = false;
+        }
+        p = q + 1;
     }
 }
 

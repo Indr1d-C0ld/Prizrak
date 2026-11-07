@@ -21,6 +21,7 @@ struct Opzioni {
     bool uscita_nitida = true;       // multipli interi, o sharp bilinear (F10)
     int volume = 8;                  // 0–10: il Morse dell'ARK
     int volume_generale = 10;        // 0–10
+    int volume_effetti = 8;          // 0–10: i suoni dell'aereo e del mondo
     double tono_hz = 1020.0;         // l'altezza del Morse
     int scala_finestra = 2;
     bool schermo_intero = false, vsync = true;

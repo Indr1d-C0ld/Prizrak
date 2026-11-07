@@ -876,12 +876,35 @@ private:
     void disegna_autenticazione(Tela& t, const Rettangolo& r) const;
     void disegna_blocco(Tela& t) const;
     void pagina_conf();
+    // I suoni di una volta, fino a quando la piattaforma li chiede. E che cosa si muove adesso, per suonare quando comincia
+    std::vector<EventoSuono> suoni_attesi_;
+    bool gamba_muove_ = false;
+    double flap_prima_ = 0.0, freno_prima_ = 0.0;
+    bool flap_fermo_ = true, freno_fermo_ = true;
+    int sistemi_colpi_prima_ = 0;
+    void suono(const char* id, double guadagno = 1.0, double altezza = 1.0) {
+        if (suoni_attesi_.size() < 32) suoni_attesi_.push_back({id, guadagno, altezza});
+    }
+    void suoni_passo();
     // La struttura (nodo 58; dossier 27). Stadi per zona, carico contro resistenza, sintomi
     Struttura struttura_;
     double struttura_fatica_ = 0.0;     // l'età di questa macchina, dalla flotta
+    std::string struttura_eredita_;     // e i suoi rappezzi
     bool conf_struttura_ = false;       // la pagina CONF mostra le zone
     int struttura_schegge_ = 0;
     void struttura_passo(double dt);
+    // Quel che si stacca cade davvero, e a terra è una prova per chi ci sta sotto
+    struct Detrito {
+        double x = 0, y = 0, z = 0, vx = 0, vy = 0, vz = 0, v_finale = 40.0;
+        bool a_terra = false, grande = false;
+        int numero = 0;
+    };
+    std::vector<Detrito> detriti_;
+    int detriti_contati_ = 0;
+    std::unique_ptr<Modello> mod_detrito_;
+    void lascia_pezzo(double kg, bool grande);
+    void detriti_passo(double dt);
+    void fumo_passo();
     void struttura_colpi(int quanti);
     void angoli_prizrak(Istanza& io) const;
     // Flap, aerofreno e carrello (nodo 56): le forze nel modello di volo, le leve qui
@@ -1033,6 +1056,7 @@ public:
     bool radio_silenzio() const;
     std::string radio_riga() const;
     SuonoRadio suono_radio() const override;
+    void suoni(StatoSuoni& s) override;
     void annota_per_prova(const std::string& riga) { annota(riga); }
     void cambia_blocco() { blocco_aperto_ = !blocco_aperto_; }
     void foglio_blocco(int f) { blocco_foglio_ = f; }
@@ -1069,7 +1093,10 @@ public:
         aereo_.inizia(s.x, s.y, s.z, aereo_.prua(), kmh / 3.6, aereo_.carburante());
         volo_.manetta = aereo_.manetta_equilibrio();
     }
+    const std::vector<EventoSuono>& suoni_in_coda() const { return suoni_attesi_; }
     const Struttura& struttura() const { return struttura_; }
+    int detriti_in_volo() const { int n = 0; for (const Detrito& d : detriti_) n += !d.a_terra; return n; }
+    int detriti_a_terra() const { return static_cast<int>(detriti_.size()) - detriti_in_volo(); }
     Struttura& struttura() { return struttura_; }   // per le prove: i colpi
     void struttura_regole();
     const Configurazione& configurazione() const { return conf_; }

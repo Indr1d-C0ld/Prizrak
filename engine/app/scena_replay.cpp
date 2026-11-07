@@ -51,7 +51,10 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
     // fino alla 0.57 la struttura non si rompeva: il nastro si rivede com'è stato volato
     {
         int a = 0, b = 0;
-        if (std::sscanf(nastro_.testa.versione.c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 58) live_->opzioni_gioco().regole.struttura = 2;
+        int k = 0;
+        const int letti = std::sscanf(nastro_.testa.versione.c_str(), "%d.%d.%d", &a, &b, &k);
+        if (letti >= 2 && a == 0 && b < 58) live_->opzioni_gioco().regole.struttura = 2;
+        if (letti >= 2 && a == 0 && (b < 58 || (b == 58 && k < 1))) live_->opzioni_gioco().regole.motori_stadi = false;
     }
     if (!nastro_.testa.stato.empty()) live_->imposta_stato(StatoTeatro::da_testo(nastro_.testa.stato));
     if (!nastro_.testa.piano.empty()) live_->imposta_piano(nastro_.testa.piano);

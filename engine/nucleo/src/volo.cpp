@@ -525,6 +525,11 @@ void Aereo::aggiorna_motore(const ComandiVolo& c, double h) {
             const double rel = d_.minimo + (1.0 - d_.minimo) * mo.n2;   // spinta relativa a secco
             const double kgf = carburante_ > 0.0 ? secco * rel + (pieno - secco * rel) * mo.pb : 0.0;
             mo.spinta = kgf * G0 * fattore_spinta_ * regola_spinta_;
+            // il pompaggio: per un attimo il flusso si rovescia, e la spinta crolla
+            if (mo.pompaggio_s > 0.0) {
+                mo.spinta *= 0.2;
+                mo.pompaggio_s -= h;
+            }
             // consumo (forma di Mattingly, dossier 09 §4.2)
             const double fx = rel > 0.7 ? 0.893 + 1.19 * (rel - 0.7) * (rel - 0.7) : 0.893 + 0.8 * (0.7 - rel) * (0.7 - rel);
             const double tsfc_s = d_.consumo_secco * (0.9 + 0.3 * mach_) / 0.9 * std::sqrt(theta) * fx;
