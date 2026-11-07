@@ -168,6 +168,10 @@ void ScenaMissione::apri_scelta() {
     std::vector<std::filesystem::path> file;
     for (const auto& e : std::filesystem::directory_iterator(dati_ + "/missioni"))
         if (e.path().extension() == ".toml") file.push_back(e.path());
+    // le missioni dell'editor (non le partite veloci, che sono tante): dopo quelle del gioco, finché c'è posto sul foglio
+    if (std::filesystem::exists(cartella_missioni()))
+        for (const auto& e : std::filesystem::directory_iterator(cartella_missioni()))
+            if (e.path().extension() == ".toml" && e.path().stem().string().rfind("rapida_", 0) != 0) file.push_back(e.path());
     for (const auto& f : file) {
         const DatiMissione q = DatiMissione::carica(f.string(), volo_->terreno());
         VoceOrdine o;
@@ -177,6 +181,7 @@ void ScenaMissione::apri_scelta() {
         ordini_.push_back(std::move(o));
     }
     std::sort(ordini_.begin(), ordini_.end(), [](const VoceOrdine& a, const VoceOrdine& b) { return a.ordine < b.ordine; });
+    if (ordini_.size() > 10) ordini_.resize(10);   // dieci righe al più: oltre le sei del gioco si stringono
     if (ordini_.size() < 2) {
         ordini_.clear();
         return;
@@ -330,7 +335,7 @@ void ScenaMissione::disegna_pausa(Tela& t) {
 
 const char* ScenaMissione::brano() const {
     switch (fase_) {
-        case Fase::scelta: case Fase::opzioni: return "tema";
+        case Fase::scelta: case Fase::opzioni: case Fase::rapida: case Fase::editor: return "tema";
         case Fase::briefing: return "briefing";
         case Fase::replay: return nullptr;
         case Fase::debriefing: {
@@ -564,6 +569,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b10_.disegna(t, q.x + 6, q.y + 4, std::to_string(i + 1) + ".  № " + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);
         b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
         b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
+        if (q.h < 50) continue;   // strette: nome e sommario bastano
         if (o.gia_fuori_uso) b7_.disegna(t, q.x + 6, q.y + 38, o.riparato_fra_h < 0.0 ? "OBIETTIVO FUORI USO: NON LO RIPARANO, SENZA SQUADRE O RICAMBI" : "OBIETTIVO FUORI USO: LO RIPARANO FRA " + std::to_string(static_cast<int>(std::ceil(o.riparato_fra_h))) + " ORE", tinta::MATITA_ROSSA);
         else b7_.disegna(t, q.x + 6, q.y + 38, std::string(o.guerra || stato_.guerra_aperta ? "GUERRA APERTA · " : "IN PACE: DA NEGARE · ") + (o.altri_siti ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DELLA MISSIONE"), tinta::S_NERO);
     }
@@ -584,6 +590,10 @@ void ScenaMissione::disegna_scelta(Tela& t) {
     }
     b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
+    for (const auto& [r, testo] : {std::pair{BOTTONE_VELOCE, "PARTITA VELOCE: 9"}, std::pair{BOTTONE_EDITOR, "EDITOR DELL'ORDINE: 0"}}) {
+        t.cornice(r.x, r.y, r.w, r.h, tinta::MATITA_ROSSA);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 3, testo, tinta::MATITA_ROSSA, Allinea::centro);
+    }
 }
 
 VistaCarta ScenaMissione::vista_iniziale(const Rettangolo& r) const {
@@ -685,6 +695,7 @@ bool ScenaMissione::ingrandita() const {
 Rettangolo ScenaMissione::area_carta() const {
     if (fase_ == Fase::replay) return replay_->area_carta();
     if (fase_ == Fase::briefing) return CARTA_BRIEFING;
+    if (fase_ == Fase::editor) return CARTA_EDITOR;
     return fase_ == Fase::volo ? volo_->area_carta() : Rettangolo{};
 }
 
@@ -881,8 +892,24 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             if (pagina_opzioni_->passo(c, dt)) applica_opzioni();
             if (c.indietro || pagina_opzioni_->da_chiudere()) fase_ = torna_da_opzioni_;
             break;
+        case Fase::rapida:
+            passo_rapida(c);
+            break;
+        case Fase::editor:
+            passo_editor(c);
+            break;
         case Fase::scelta:
             if (c.mfd_tasto >= 0 && c.mfd_tasto < static_cast<int>(ordini_.size())) ordine_scelto_ = c.mfd_tasto;
+            // la partita veloce e l'editor: i due bottoni in basso, o i tasti 9 e 0
+            if (c.mfd_tasto == 8 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_VELOCE.x && c.clic.x < BOTTONE_VELOCE.x + BOTTONE_VELOCE.w && c.clic.y >= BOTTONE_VELOCE.y && c.clic.y < BOTTONE_VELOCE.y + BOTTONE_VELOCE.h)) {
+                ed_messaggio_.clear();
+                fase_ = Fase::rapida;
+                break;
+            }
+            if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_EDITOR.x && c.clic.x < BOTTONE_EDITOR.x + BOTTONE_EDITOR.w && c.clic.y >= BOTTONE_EDITOR.y && c.clic.y < BOTTONE_EDITOR.y + BOTTONE_EDITOR.h)) {
+                if (!ordini_.empty()) apri_editor(ordini_[static_cast<std::size_t>(ordine_scelto_)].file);
+                break;
+            }
             if (c.opzioni || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_OPZIONI.x && c.clic.x < RIGA_OPZIONI.x + RIGA_OPZIONI.w && c.clic.y >= RIGA_OPZIONI.y && c.clic.y < RIGA_OPZIONI.y + RIGA_OPZIONI.h)) {
                 pagina_opzioni_->apri();
                 torna_da_opzioni_ = Fase::scelta;
@@ -941,6 +968,8 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     }
     else if (fase_ == Fase::briefing) disegna_briefing(t);
     else if (fase_ == Fase::scelta) disegna_scelta(t);
+    else if (fase_ == Fase::rapida) disegna_rapida(t);
+    else if (fase_ == Fase::editor) disegna_editor(t);
     else if (fase_ == Fase::opzioni) disegna_opzioni(t);
     else disegna_debriefing(t);
     if (avviso_aiuti_ > 0) {

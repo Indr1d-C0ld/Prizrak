@@ -187,9 +187,13 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Partita veloce ed editor (nodo 64, 0.69.0)
+
+`app/missione_rapida.{hpp,cpp}`: `ParametriRapida` (tipo, ora, pace o guerra, partenza, difese, seme) e il suo codice `R-…`; `genera_rapida` sceglie il bersaglio fra quelli veri del teatro (siti di `slice_fulda`, colonne NATO, siti militari del catalogo), passa il confine da `traffico_aereo/rete.toml` e scrive un file di missione come gli altri. `app/scena_editor.cpp`: le pagine `Fase::rapida` e `Fase::editor` degli ordini; `DatiMissione::in_toml` riscrive un file che `carica` rilegge uguale. Si salva in `replay/missioni`, mai in `data/missioni`; `ScenaReplay` cerca anche lì e rigenera una partita veloce dal codice. `prove_editor.cpp`.
+
 ### La regia: intro e video (nodo 64 bis, 0.68.0)
 
-`app/regia.{hpp,cpp}`: un elenco di inquadrature da `data/regia/*.toml` (volo messo dove serve, missione col pilota di prova, nastro, opzioni, cartello), con dissolvenze a retino, testo a macchina e bande da cinema. `ScenaIntro` la gira dal vivo all'avvio, saltabile (`EventiFotogramma::qualcosa`); `--senza-intro` per chi lavora. `--regia <toml> <video> <tempi> [k]` la registra a 30 fotogrammi al secondo dentro ffmpeg; `tools/video/monta.py` fa il 16:9 a 1920×1080, i riquadri ASS e la musica. Il nastro delle inquadrature di missione è `data/regia/porta_aperta.prz` (0.67.0). `prove_regia.cpp` costruisce ogni inquadratura.
+`app/regia.{hpp,cpp}`: un elenco di inquadrature da `data/regia/*.toml` (volo messo dove serve, missione col pilota di prova, nastro, opzioni, cartello), con dissolvenze a retino, testo a macchina e bande da cinema. `ScenaIntro` la gira dal vivo all'avvio, saltabile (`EventiFotogramma::qualcosa`); `--senza-intro` per chi lavora. `--regia <toml> <video> <tempi> [k]` la registra a 30 fotogrammi al secondo dentro ffmpeg, coi comandi collegati alla pagina delle opzioni (0.68.1); `tools/video/monta.py` fa il 16:9 a 1920×1080, i riquadri ASS e la musica. Il nastro delle inquadrature di missione è `data/regia/porta_aperta.prz` (0.67.0). `prove_regia.cpp` costruisce ogni inquadratura.
 
 ### Musica e voci della radio (nodo 63, 0.67.0)
 

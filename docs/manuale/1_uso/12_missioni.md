@@ -566,9 +566,38 @@ La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era a
 
 Un sito protetto danneggiato conta anche se non lo hai visto: i contrassegni sui tetti non si leggono da lontano. Una bomba caduta vicino a un sito, senza danni, non costa niente.
 
+## 12.5.1 La partita veloce
+
+*Nodo 64, versione 0.69.0.* Dagli ordini: **PARTITA VELOCE**, in alto a sinistra, o il tasto **9**. Scegli:
+
+| Riga | Che cosa |
+|---|---|
+| Bersaglio | Una batteria HAWK fra le cinque del teatro, il radar della Wasserkuppe, il centro di Lauda, una colonna NATO in marcia, un sito militare del catalogo; o a caso |
+| Ora | Alba, giorno, tramonto, notte; o a caso |
+| Situazione | In pace, da negare, o in guerra aperta |
+| Partenza | Dalla Sosna, o già in volo dalla nostra parte del confine |
+| Difese | Tutto il teatro acceso, o solo quella del bersaglio |
+| Seme | Un numero: cambia il punto di passaggio, l'ora precisa, il vento, il bersaglio fra quelli del tipo |
+
+Sotto compare il **codice**, per esempio `R-14PBA-0001J6`. Con gli stessi parametri e lo stesso seme la missione è la stessa: basta scambiarsi il codice. La rotta passa il confine nel punto più vicino al bersaglio, con una corsa d'attacco di 13 km dal PI, e rientra da un altro punto almeno 25 km più in là. I tempi sono a 850 km/h, come nelle missioni del gioco.
+
+**INVIO** la genera e va al briefing; **GENERA E APRI NELL'EDITOR** la apre per cambiarla. Il file va nella cartella `replay/missioni`, accanto ai nastri; il nastro di una partita veloce si rivede anche senza quel file, perché il gioco la rigenera dal codice.
+
+## 12.5.2 L'editor
+
+Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l'ordine scelto. Sulla carta di lavoro:
+
+- **Clic su un punto** lo sceglie, e diventa rosso. **Clic altrove** ce lo porta: i tempi si rifanno a 850 km/h dalla partenza, e la finestra resta lo stesso margine dopo il bersaglio. Il punto **B** è il bersaglio e non si sposta.
+- La **rotella** ingrandisce, il **tasto destro** tenuto sposta la carta.
+- A destra si cambiano **ora** (di 10 minuti), **situazione**, **partenza**, **difese** e **finestra** (di un minuto), e si **aggiungono** o **tolgono** punti. Un punto nuovo va a metà fra lo scelto e il seguente.
+- La **verifica** dice lunghezza e durata della rotta, una stima del carburante (1,15 kg/s a 850 km/h e 200 m, misurati sul modello, contro 7000 kg di pieno e 800 di riserva), se la rotta passa il confine, se l'ultimo punto è di nuovo dalla nostra parte.
+- **SALVA** scrive in `replay/missioni`: le missioni del gioco non si sovrascrivono mai, se ne salva una copia col suo nome. **SALVA E PROVA IN VOLO** va al briefing.
+
+Le missioni salvate compaiono fra gli ordini dopo le sei del gioco, fino a dieci in tutto. L'editor di questa versione non cambia ancora il bersaglio, le forze e il testo dell'ordine: il bersaglio si sceglie con la partita veloce, che poi si apre nell'editor.
+
 ## 12.6 Che cosa non c'è ancora
 
-- Niente seme, editor, carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla.
+- Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
 - Il pianificatore del dossier: niente rischio di scoperta per tratto, niente quote di scia, niente quote per punto.

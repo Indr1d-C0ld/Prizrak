@@ -38,6 +38,18 @@ didascalia = "MISSIONS YOU MUST DENY|Night reconnaissance and pinpoint strikes i
 
 [[scena]]
 tipo = "missione"
+fase = "rapida"
+secondi = 7
+didascalia = "QUICK MISSION|A mission from a seed: target, time, peace or war, departure and defences. Same code, same mission."
+
+[[scena]]
+tipo = "missione"
+fase = "editor"
+secondi = 8
+didascalia = "MISSION EDITOR|Move waypoints on the working map, change time and situation, check fuel and border, save and fly."
+
+[[scena]]
+tipo = "missione"
 fase = "briefing"
 secondi = 8
 didascalia = "THE BRIEFING|The working map with routes, safe corridors, threat rings, columns on the march and the target dossier."

@@ -99,6 +99,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
             d.punto_raggio_m = (*q)["raggio_m"].value_or(30.0);
         }
     }
+    d.codice_rapida = t["codice_rapida"].value_or(std::string{});
     d.sommario = t["sommario"].value_or(std::string{});
     d.carta = t["carta"].value_or(d.carta);
     d.difficolta = t["difficolta"].value_or(std::string{});
@@ -465,6 +466,51 @@ std::vector<double> Missione::scarti_impatti(const VoloProva& v) const {
         out.push_back(m);
     }
     return out;
+}
+
+namespace {
+std::string tra_virgolette(const std::string& s) {
+    std::string r = "\"";
+    for (const char c : s) r += c == '"' ? std::string("\\\"") : c == '\\' ? std::string("\\\\") : std::string(1, c);
+    return r + "\"";
+}
+std::string elenco(const std::vector<std::string>& v) {
+    std::string r = "[";
+    for (std::size_t i = 0; i < v.size(); ++i) r += (i ? ", " : "") + tra_virgolette(v[i]);
+    return r + "]";
+}
+std::string numero(double v) {
+    char b[32];
+    std::snprintf(b, sizeof b, "%.5f", v);
+    std::string s = b;
+    while (s.size() > 1 && s.back() == '0') s.pop_back();
+    if (s.back() == '.') s += '0';
+    return s;
+}
+}  // namespace
+
+std::string DatiMissione::in_toml() const {
+    std::string t = "# Missione salvata dall'editor (nodo 64). Stesso formato di data/missioni: manuale, volume 1 capitolo 12.\n\n";
+    t += "nome = " + tra_virgolette(nome) + "\nordine = " + std::to_string(ordine) + "\ndata = " + tra_virgolette(data) + "\n";
+    t += "ora_partenza = [" + std::to_string(ora[0]) + ", " + std::to_string(ora[1]) + ", " + std::to_string(ora[2]) + "]\nscenario = " + tra_virgolette(scenario) + "\n";
+    t += "altri_siti = " + std::string(altri_siti ? "true" : "false") + "\nsommario = " + tra_virgolette(sommario) + "\ndifficolta = " + tra_virgolette(difficolta) + "\ncarta = " + tra_virgolette(carta) + "\n";
+    t += "guerra = " + std::string(guerra_nel_foglio ? "true" : "false") + "\n";
+    if (!codice_rapida.empty()) t += "codice_rapida = " + tra_virgolette(codice_rapida) + "\n";
+    t += "[meteo]\nvento_m_s = " + numero(vento_m_s) + "\n";
+    if (!regime.empty()) t += "regime = " + tra_virgolette(regime) + "\n";
+    t += "\n[partenza]\n" + std::string(decollo ? "decollo = true\n" : "") + "lat = " + numero(partenza[0]) + "\nlon = " + numero(partenza[1]) + "\nsul_terreno_m = " + numero(partenza[2]) + "\nprua = " + numero(partenza[3]) + "\n";
+    for (const auto& p : rotta)
+        t += "\n[[rotta]]\nnome = " + tra_virgolette(p.nome) + "\nlat = " + numero(p.lat) + "\nlon = " + numero(p.lon) + "\ntempo_s = " + std::to_string(static_cast<long>(std::lround(p.tempo_s))) + "\n";
+    t += "\n[obiettivi]\n";
+    if (!sito.empty()) t += "sito = " + tra_virgolette(sito) + "\n";
+    if (!posto.empty()) t += "posto = " + tra_virgolette(posto) + "\n";
+    if (!colonna.empty()) t += "colonna = " + tra_virgolette(colonna) + "\nmezzi = " + std::to_string(mezzi) + "\n";
+    if (!luogo.empty()) t += "luogo = " + tra_virgolette(luogo) + "\nstrutture = " + std::to_string(strutture) + "\n";
+    t += "primari = " + elenco(primari) + "\nsecondari = " + elenco(secondari) + "\nnome_primari = " + tra_virgolette(nome_primari) + "\n";
+    t += "finestra_s = " + std::to_string(static_cast<long>(std::lround(finestra_s))) + "\nraggio_punto_m = " + numero(raggio_punto_m) + "\nraggio_uscita_m = " + numero(raggio_uscita_m) + "\n";
+    t += "\n[briefing]\ntimbro = " + tra_virgolette(timbro) + "\nesemplare = " + tra_virgolette(esemplare) + "\nprotocollo = " + tra_virgolette(protocollo) + "\nfoto = " + tra_virgolette(foto) + "\nrighe = [\n";
+    for (const auto& r : righe_modello) t += "  " + tra_virgolette(r) + ",\n";
+    return t + "]\n";
 }
 
 }  // namespace prizrak

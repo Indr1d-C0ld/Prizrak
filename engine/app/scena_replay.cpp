@@ -1,5 +1,10 @@
 #include "scena_replay.hpp"
 
+#include <fstream>
+
+#include "missione_rapida.hpp"
+#include "volo_prova.hpp"
+
 #include <cstdio>
 
 #include <algorithm>
@@ -40,7 +45,15 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
       b10_(Carattere::carica(d + "/stile/caratteri/gost_b10.fnt")),
       a14_(Carattere::carica(d + "/stile/caratteri/gost_a14.fnt")),
       fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")) {
-    const std::string f = d + "/missioni/" + nastro_.testa.missione + ".toml";
+    // la missione: del gioco, o dell'editor; una partita veloce si rifà dal suo codice
+    std::string f = d + "/missioni/" + nastro_.testa.missione + ".toml";
+    if (!std::filesystem::exists(f)) f = "replay/missioni/" + nastro_.testa.missione + ".toml";
+    ParametriRapida pr;
+    if (!std::filesystem::exists(f) && nastro_.testa.missione.rfind("rapida_", 0) == 0 && ParametriRapida::da_codice(nastro_.testa.missione.substr(7), pr)) {
+        const VoloProva teatro(d);
+        std::filesystem::create_directories("replay/missioni");
+        std::ofstream(f) << genera_rapida(pr, d, teatro.terreno(), teatro.luoghi()).toml;
+    }
     if (!std::filesystem::exists(f)) throw std::runtime_error("replay: manca la missione «" + nastro_.testa.missione + "» (" + f + ")");
     {
         // Fino alla 0.65 era spianata solo la Sosna: linee di vista e radar di quel volo erano su quel terreno

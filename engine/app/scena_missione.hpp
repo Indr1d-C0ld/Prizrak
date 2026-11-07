@@ -15,6 +15,7 @@
 #include "foglio_carta.hpp"
 #include "grafica/palette.hpp"
 #include "missione.hpp"
+#include "missione_rapida.hpp"
 #include "replay.hpp"
 #include "eventi_volo.hpp"
 #include "scena.hpp"
@@ -26,7 +27,7 @@ class ScenaReplay;
 
 class ScenaMissione : public Scena {
 public:
-    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni };
+    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor };
 
     // cartella dei dati e file della missione; lancia std::runtime_error se mancano
     ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {});
@@ -48,6 +49,8 @@ public:
     SuonoRadio suono_radio() const override { return fase_ == Fase::volo ? volo_->suono_radio() : SuonoRadio{}; }
 
     Fase fase() const { return fase_; }
+    const VistaCarta& vista_editor() const { return vista_editor_; }
+    const DatiMissione& missione_editor() const { return ed_; }
     static constexpr int PAGINE_DEBRIEFING = 6;
     int pagina_debriefing() const { return pagina_d_; }
     void pagina_debriefing(int p) { pagina_d_ = p; }
@@ -94,7 +97,11 @@ public:
     int ordine_scelto() const { return ordine_scelto_; }
     void scegli_ordine(int i);   // carica quella missione e va al briefing
     const DatiMissione& dati_missione() const { return dm_; }
-    static Rettangolo riga_ordine(int i) { return {64, 84 + i * 56, 512, 53}; }
+    // sei ordini in righe larghe; con quelli dell'editor, fino a dodici, più strette
+    Rettangolo riga_ordine(int i) const {
+        const int n = std::max(static_cast<int>(ordini_.size()), 6), h = 336 / n;
+        return {64, 84 + i * h, 512, h - 3};
+    }
     static constexpr Rettangolo FOTO_PICCOLA{322, 322, 116, 154};
     static constexpr Rettangolo BOTTONE_LEGENDA{446, 325, 58, 11}, BOTTONE_MATITA{506, 325, 124, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
     int forma_matita() const { return matita_; }   // 0 spenta, poi le forme: croce, cerchio, triangolo, tratto
@@ -163,6 +170,24 @@ private:
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);
     void disegna_scelta(Tela& t);
+    // La partita veloce e l'editor (nodo 64, app/scena_editor.cpp)
+    void passo_rapida(const ComandiBanco& c);
+    void disegna_rapida(Tela& t);
+    void apri_editor(const std::string& file);
+    void aggiorna_editor();
+    void passo_editor(const ComandiBanco& c);
+    void disegna_editor(Tela& t);
+    void ricalcola_tempi();
+    std::vector<std::string> verifica_editor() const;
+    std::string salva_editor();
+    std::string cartella_missioni() const;
+    void apri_file(const std::string& file);
+    ParametriRapida rapida_;
+    std::string ed_file_, ed_messaggio_;
+    int ed_scelto_ = -1, rapida_riga_ = 0;
+    VistaCarta vista_editor_;
+    DatiMissione ed_;   // la missione com'è nel foglio dell'editor: senza gli anticipi del decollo
+    static constexpr Rettangolo CARTA_EDITOR{60, 40, 360, 386}, BOTTONE_VELOCE{64, 62, 150, 12}, BOTTONE_EDITOR{426, 62, 150, 12};
     void applica_partenza();   // dalla base o in aria: partenza e tempi del piano
     bool da_base_ = false, partenza_salvata_ = false, piano_da_nastro_ = false;
     double partenza_carta_[4] = {}, finestra_carta_ = 0.0, anticipo_piano_ = 0.0;

@@ -297,10 +297,24 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     return 0;
 }
 
+// Senza finestra: un joystick finto e i tasti col loro nome, per le pagine dei comandi
+struct FintoServizi final : ServiziIngressi {
+    std::string nome_tasto(int sc) const override { return std::string(sc & ALT_PIU ? "Alt+" : "") + SDL_GetScancodeName(static_cast<SDL_Scancode>(sc & ~ALT_PIU)); }
+    std::vector<StatoDispositivo> dispositivi() const override { return {{"Thrustmaster T.A320 Pilot", {0.1, -0.4, 0.0, 0.6}, std::vector<bool>(17, false), 1, 1}}; }
+    void applica(const Comandi&) override {}
+    void cattura(bool) override {}
+    int tasto_catturato() override { return -1; }
+    bool salva(const Comandi&, const std::string&) override { return true; }
+    bool carica(const std::string&, Comandi&) override { return false; }
+};
+
 // Senza finestra, la regia registrata: fotogrammi a 30 al secondo, k volte la tela, dentro ffmpeg. I tempi di ogni inquadratura in un file a parte, per chi monta
 int regia_video(const std::string& dati, const std::string& file, const std::string& video, const std::string& tempi, int k) {
     const Regia regia = Regia::carica(file);
     Riproduttore p(dati, regia);
+    static FintoServizi finto;
+    static const Comandi serie = Comandi::carica(dati + "/comandi/comandi.toml");
+    p.collega([](ScenaMissione& m) { m.usa_comandi(&finto, serie, serie); });
     Immagine im;
     Tela t;
     const int w = LARGHEZZA_TELA * k, h = ALTEZZA_TELA * k;
@@ -505,15 +519,7 @@ int main(int argc, char** argv) {
         }
         if (!istantanea_o.empty()) {
             // la pagina con una scheda, e un joystick finto: per vedere com'è fatta
-            struct Finto final : ServiziIngressi {
-                std::string nome_tasto(int sc) const override { return std::string(sc & ALT_PIU ? "Alt+" : "") + SDL_GetScancodeName(static_cast<SDL_Scancode>(sc & ~ALT_PIU)); }
-                std::vector<StatoDispositivo> dispositivi() const override { return {{"Thrustmaster T.A320 Pilot", {0.1, -0.4, 0.0, 0.6}, std::vector<bool>(17, false), 1, 1}}; }
-                void applica(const Comandi&) override {}
-                void cattura(bool) override {}
-                int tasto_catturato() override { return -1; }
-                bool salva(const Comandi&, const std::string&) override { return true; }
-                bool carica(const std::string&, Comandi&) override { return false; }
-            } finto;
+            FintoServizi finto;
             const Comandi serie = Comandi::carica(dati + "/comandi/comandi.toml");
             ScenaMissione m(dati, dati + "/missioni/porta_aperta.toml");
             m.apri_scelta();

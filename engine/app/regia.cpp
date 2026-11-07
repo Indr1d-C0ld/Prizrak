@@ -130,8 +130,14 @@ void Riproduttore::prepara(const Inquadratura& q) {
     }
     if (q.tipo == "missione" || q.tipo == "opzioni") {
         auto m = std::make_unique<ScenaMissione>(dati_, dati_ + "/missioni/" + q.missione + ".toml");
-        if (q.tipo == "opzioni" || q.fase == "scelta") {
+        if (q.tipo == "opzioni" || q.fase == "scelta" || q.fase == "rapida" || q.fase == "editor") {
             m->apri_scelta();
+            if (collega_) collega_(*m);
+            if (q.fase == "rapida" || q.fase == "editor") {
+                ComandiBanco c;
+                c.mfd_tasto = q.fase == "rapida" ? 8 : 9;
+                m->passo(c, 1.0 / 60.0);
+            }
             if (q.tipo == "opzioni") {
                 ComandiBanco c;
                 c.opzioni = true;
@@ -212,7 +218,7 @@ void Riproduttore::comandi_e_passo(const Inquadratura& q, double dt) {
         resto_ -= 1.0;
         ComandiBanco c;
         if (auto* m = dynamic_cast<ScenaMissione*>(scena_.get())) {
-            if (q.tipo == "opzioni" || q.fase == "briefing" || q.fase == "scelta" || m->fase() != ScenaMissione::Fase::volo) {
+            if (q.tipo == "opzioni" || q.fase == "briefing" || q.fase == "scelta" || q.fase == "rapida" || q.fase == "editor" || m->fase() != ScenaMissione::Fase::volo) {
                 ++passi_scena_;
                 continue;   // le pagine stanno ferme
             }

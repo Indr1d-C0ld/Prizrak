@@ -3,6 +3,7 @@
 // promozionale, che la registra fotogramma per fotogramma (main --regia). Ogni inquadratura costruisce la sua scena: un volo, la missione col pilota di prova, un nastro,
 // la pagina delle opzioni, un cartello. Fuori dalla simulazione delle missioni: ogni scena è nuova, e niente torna nel teatro di chi gioca.
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -59,6 +60,8 @@ public:
     const Scena* scena_c() const { return scena_.get(); }
     const Palette& palette() const;
     OpzioniImmagine immagine(const OpzioniImmagine& di_chi_guarda) const;
+    // Chi gira senza finestra collega qui i comandi alla pagina delle opzioni: senza, la scheda TASTI resta vuota
+    void collega(std::function<void(class ScenaMissione&)> f) { collega_ = std::move(f); }
 
 private:
     void prepara(const Inquadratura& q);
@@ -73,6 +76,7 @@ private:
     std::unique_ptr<Scena> scena_;
     struct Pilota;
     std::unique_ptr<Pilota> pilota_;
+    std::function<void(ScenaMissione&)> collega_;
     Palette nera_;
     Carattere titolo_, macchina_, piccolo_;
 };

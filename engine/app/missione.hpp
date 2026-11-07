@@ -60,6 +60,8 @@ struct DatiMissione {
     // Lancia std::runtime_error; il terreno dà il piano locale dei punti
     static DatiMissione carica(const std::string& percorso, const Terreno& terreno);
     std::string orologio(double t) const;   // «11:24:07» al tempo t dalla partenza
+    std::string in_toml() const;            // il file che carica() rilegge uguale: l'editor salva così (nodo 64)
+    std::string codice_rapida;              // la partita veloce che l'ha generata, se è una
 };
 
 // Un secondo di volo, per l'analisi: non entra nella simulazione
