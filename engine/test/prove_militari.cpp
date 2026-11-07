@@ -1,0 +1,396 @@
+#include <algorithm>
+#include <cmath>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "caccia.hpp"
+#include "doctest.h"
+#include "nucleo/terreno.hpp"
+#include "traffico_aereo.hpp"
+#include "volo_prova.hpp"
+
+using namespace prizrak;
+
+namespace {
+const std::string DATI = PRIZRAK_DATI;
+const Terreno& terreno() {
+    static const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
+    return t;
+}
+CalendarioAereo calendario(int giorno = 290, double militari = 1.0) {
+    CalendarioAereo c = CalendarioAereo::carica(DATI + "/traffico_aereo/rete.toml", terreno());
+    c.genera(giorno, 1986, 0.0, 0.0, {}, militari);
+    return c;
+}
+struct Riquadro {
+    double x0, y0, x1, y1;
+    bool dentro(double x, double y) const { return x >= x0 && x <= x1 && y >= y0 && y <= y1; }
+};
+Riquadro fulda() {
+    double cx = 0, cy = 0;
+    terreno().metri(50.55, 9.68, cx, cy);
+    return {cx - 50000.0, cy - 50000.0, cx + 50000.0, cy + 50000.0};
+}
+// Una catena provata da sola: un bersaglio vero che si muove, il quadro che lo vede con 2 s di ritardo, e chi reagisce
+struct Prova {
+    const CalendarioAereo c;
+    ReazioneAerea r;
+    double t = 0.0, x, y, z, vx, vy;
+    int numero = 7, id;
+    bool visto = true, a_est;
+    double visibilita = 30000.0;
+    bool notte = false, acceso = false;
+    FirmaRadar firma = FirmaRadar::costante(5.0);
+    std::vector<FattoCaccia> fatti;
+    std::vector<FraseCaccia> frasi;
+    int colpi = 0;
+    Prova(double lat, double lon, double quota, double velocita, double prua_gradi, bool est, int id_vero = 1)
+        : c(calendario(290, 0.0)), r(ReazioneAerea::carica(DATI + "/traffico_aereo/militari.toml", DATI + "/radar", terreno(), c, 1986)), id(id_vero), a_est(est) {
+        terreno().metri(lat, lon, x, y);
+        z = quota;
+        vx = std::sin(prua_gradi * 3.14159265 / 180.0) * velocita, vy = std::cos(prua_gradi * 3.14159265 / 180.0) * velocita;
+    }
+    void gira(double secondi) {
+        constexpr double DT = 1.0 / 60.0;
+        const int n = static_cast<int>(secondi / DT);
+        for (int i = 0; i < n; ++i) {
+            x += vx * DT, y += vy * DT;
+            t += DT;
+            std::vector<BersaglioRadar> tutti;
+            if (id > 0) {
+                BersaglioRadar b;
+                b.id = id, b.x = x, b.y = y, b.z = z, b.vx = vx, b.vy = vy;
+                b.firma = &firma;
+                tutti.push_back(b);
+            }
+            if (i % 60 == 0) {
+                std::vector<Sospetto> lista;
+                if (visto) lista.push_back({numero, id, x, y, z, vx, vy, -300.0, true});
+                r.sospetti(t, a_est ? std::vector<Sospetto>{} : lista, a_est ? lista : std::vector<Sospetto>{}, notte);
+            }
+            r.passo(t, DT, tutti, firma, visibilita, notte, acceso);
+            for (const auto& f : r.fatti()) fatti.push_back(f);
+            r.fatti().clear();
+            for (const auto& f : r.frasi()) frasi.push_back(f);
+            r.frasi().clear();
+            colpi += r.colpi();
+        }
+    }
+    double quando(FattoCaccia::Tipo tipo) const {
+        for (const auto& f : fatti)
+            if (f.tipo == tipo) return f.t;
+        return -1.0;
+    }
+    std::string chi_ha_ordinato() const {
+        for (const auto& f : fatti)
+            if (f.tipo == FattoCaccia::Tipo::ordine) return f.testo;
+        return "";
+    }
+};
+}  // namespace
+
+TEST_CASE("militari: il calendario. Feriali sì, domenica quasi niente, il confine sempre") {
+    const auto feriale = calendario(290), domenica = calendario(292);   // 17/10/1986 è venerdì, il 19 è domenica
+    std::map<std::string, int> f, d;
+    for (const auto& v : feriale.voli()) {
+        REQUIRE(v.genere == GenereVolo::militare);
+        if (v.oggi) ++f[v.missione];
+    }
+    for (const auto& v : domenica.voli())
+        if (v.oggi) ++d[v.missione];
+    std::string riga;
+    for (const auto& [k, n] : f) riga += k + " " + std::to_string(n) + "  ";
+    MESSAGE("venerdì: " << riga);
+    CHECK(f["BASSO_F16"] > 0);
+    CHECK(f["CONFINE_USA"] > 10);
+    CHECK(f["REGG_MIG23"] + f["REGG_MIG27"] + f["ELI_SOV"] > 0);
+    CHECK(d["BASSO_F16"] == 0);
+    CHECK(d["BASSO_TORNADO"] == 0);
+    CHECK(d["CONFINE_USA"] == f["CONFINE_USA"]);
+    CHECK(d["REGG_MIG23"] == 0);
+    // e la notte il cielo basso NATO è vuoto
+    for (const auto& v : feriale.voli())
+        if (v.missione.rfind("BASSO", 0) == 0 && v.oggi) {
+            CHECK(v.t_partenza >= 9.0 * 3600.0);
+            CHECK(v.t_partenza <= 17.0 * 3600.0);
+        }
+    CHECK(calendario(290, 0.0).voli().empty());
+}
+
+TEST_CASE("militari: ognuno sta dalla sua parte, alla sua quota, e ai suoi tempi") {
+    const auto c = calendario(290);
+    const Riquadro box = fulda();
+    int bassi = 0, sotto_500 = 0, fuori_parte = 0, campioni = 0;
+    std::map<std::string, int> fuori, bassi_troppo;
+    for (const auto& v : c.voli()) {
+        if (!v.oggi) continue;
+        CAPTURE(v.nominativo);
+        CAPTURE(v.missione);
+        REQUIRE(v.punti.size() >= 3);
+        REQUIRE(v.t_arrivo > v.t_partenza);
+        for (std::size_t i = 1; i < v.punti.size(); ++i) CHECK(v.punti[i].t >= v.punti[i - 1].t);
+        const TipoAereo& k = c.tipi()[static_cast<std::size_t>(v.tipo)];
+        for (double t = v.t_partenza + 120.0; t < v.t_arrivo - 240.0; t += 60.0) {
+            const PosaVolo p = v.posa(t);
+            ++campioni;
+            if (p.z < terreno().quota(p.x, p.y) + 20.0) ++bassi_troppo[v.missione];
+            if (c.a_est(p.x, p.y) != v.patto) {
+                ++fuori_parte;
+                ++fuori[v.missione];
+            }
+            CHECK(p.velocita < k.tas_ms * 1.4);
+            if (v.missione.rfind("BASSO", 0) == 0 && box.dentro(p.x, p.y)) {
+                ++bassi;
+                if (p.z - terreno().quota(p.x, p.y) < 500.0) ++sotto_500;
+            }
+        }
+    }
+    for (const auto& [k, n] : fuori) MESSAGE(k << " dall'altra parte: " << n);
+    for (const auto& [k, n] : bassi_troppo) MESSAGE(k << " sotto i 20 m dal suolo: " << n);
+    MESSAGE("campioni " << campioni << ", dall'altra parte " << fuori_parte << "; jet NATO sul riquadro di Fulda: " << bassi << ", bassi " << sotto_500);
+    CHECK(fuori_parte < campioni / 100);   // il confine non è una riga dritta, e gli sconfinamenti di poco esistono: §3.7
+}
+
+TEST_CASE("militari: quanti ce n'è nel riquadro di Fulda, contro il §3.17") {
+    const auto c = calendario(290);
+    const Riquadro box = fulda();
+    std::map<std::string, double> quanti;
+    int campioni = 0;
+    for (double t = 9.0 * 3600.0; t < 17.0 * 3600.0; t += 120.0) {
+        ++campioni;
+        for (const auto& v : c.voli())
+            if (v.attivo(t)) {
+                const PosaVolo p = v.posa(t);
+                if (box.dentro(p.x, p.y)) quanti[v.missione] += 1.0;
+            }
+    }
+    std::string riga;
+    for (auto& [k, n] : quanti) {
+        n /= campioni;
+        riga += k + " " + std::to_string(n).substr(0, 4) + "  ";
+    }
+    MESSAGE("in volo in media, 9–17 di venerdì: " << riga);
+    const double jet_bassi = quanti["BASSO_F16"] + quanti["BASSO_TORNADO"] + quanti["BASSO_F4"] + quanti["A10"];
+    CHECK(jet_bassi > 0.2);
+    CHECK(jet_bassi < 6.0);
+    CHECK(quanti["CONFINE_USA"] > 1.0);
+    CHECK(quanti["CONFINE_USA"] < 5.0);
+}
+
+TEST_CASE("militari: lo scramble NATO: Alpha, 5 minuti, decollo a coppie, in zona in 22–30 minuti (§3.10)") {
+    Prova q(50.55, 9.68, 3000.0, 60.0, 270.0, false);
+    q.gira(2100.0);
+    const double ordine = q.quando(FattoCaccia::Tipo::ordine), decollo = q.quando(FattoCaccia::Tipo::decollo), vista = q.quando(FattoCaccia::Tipo::in_vista);
+    MESSAGE(q.chi_ha_ordinato() << "; ordine a " << ordine << " s, decollo a " << decollo << " s, in vista a " << vista << " s, identificato a " << q.quando(FattoCaccia::Tipo::identificato));
+    REQUIRE(ordine > 0.0);
+    CHECK(ordine >= 60.0);
+    CHECK(ordine <= 121.0);
+    CHECK(q.chi_ha_ordinato().find("Alpha") != std::string::npos);
+    // in aria: 1–2 min di ordine, 5 di pronto. Il dossier dà 7–10 min con i 1–3 di correlazione, che qui stanno prima
+    CHECK(decollo - ordine == doctest::Approx(300.0).epsilon(0.02));
+    // il secondo a 15 s
+    int decolli = 0;
+    double primo = -1, secondo = -1;
+    for (const auto& f : q.fatti)
+        if (f.tipo == FattoCaccia::Tipo::decollo) {
+            (++decolli == 1 ? primo : secondo) = f.t;
+        }
+    CHECK(decolli == 2);
+    CHECK(secondo - primo == doctest::Approx(15.0).epsilon(0.05));
+    REQUIRE(vista > 0.0);
+    CHECK(vista > 15.0 * 60.0);
+    CHECK(vista < 30.0 * 60.0);
+    // Mai un colpo: weapons hold
+    CHECK(q.colpi == 0);
+    CHECK(q.quando(FattoCaccia::Tipo::razzi) < 0.0);
+    CHECK(q.quando(FattoCaccia::Tipo::fuoco) < 0.0);
+    // si sente: il GCI, poi la chiamata su 121,5
+    bool gci = false, airborne = false, tally = false, guardia = false;
+    for (const auto& f : q.frasi) {
+        if (f.canale == "GCI_NATO" && f.testo.find("BOGEY") != std::string::npos) gci = true;
+        if (f.testo.find("AIRBORNE") != std::string::npos) airborne = true;
+        if (f.testo.find("TALLY") != std::string::npos) tally = true;
+        if (f.canale == "SOCCORSO" && f.testo.find("CALL SIGN") != std::string::npos) guardia = true;
+    }
+    CHECK(gci);
+    CHECK(airborne);
+    CHECK(tally);
+    CHECK(guardia);
+}
+
+TEST_CASE("militari: il MiG-23 del 1989: il più vicino, a nord Soesterberg; scorta senza sparare, fino al carburante") {
+    Prova q(52.4, 7.0, 10700.0, 120.0, 225.0, false);   // 35 000 ft, ~170 kt indicati, verso sud-ovest: §4.6
+    q.gira(1800.0);
+    MESSAGE(q.chi_ha_ordinato() << ", in vista a " << q.quando(FattoCaccia::Tipo::in_vista));
+    CHECK(q.chi_ha_ordinato().find("Soesterberg") != std::string::npos);
+    CHECK(q.quando(FattoCaccia::Tipo::in_vista) > 0.0);
+    CHECK(q.quando(FattoCaccia::Tipo::identificato) > 0.0);
+    CHECK(q.colpi == 0);
+    // il capo gli sta di fianco, il gregario dietro
+    const ReazioneAerea::Caccia* capo = nullptr;
+    const ReazioneAerea::Caccia* gregario = nullptr;
+    for (const auto& c : q.r.caccia()) (c->capo ? capo : gregario) = c.get();
+    REQUIRE(capo != nullptr);
+    REQUIRE(gregario != nullptr);
+    CHECK(std::hypot(capo->x - q.x, capo->y - q.y) < 800.0);
+    CHECK(std::hypot(gregario->x - q.x, gregario->y - q.y) > 800.0);
+    CHECK(std::hypot(gregario->x - q.x, gregario->y - q.y) < 4000.0);
+    // e dopo l'autonomia torna a casa
+    q.gira(4500.0);
+    CHECK(q.quando(FattoCaccia::Tipo::rientro) > 0.0);
+}
+
+TEST_CASE("militari: il Piper del 1983: lento, basso, di giorno: elicotteri; razzi, raffica, poi fuoco, in quest'ordine, e non oltre il confine") {
+    Prova q(50.95, 10.9, 500.0, 45.0, 90.0, true);   // dentro la RDT, vicino a Nohra, verso est
+    q.gira(1500.0);
+    const double razzi = q.quando(FattoCaccia::Tipo::razzi), raffica = q.quando(FattoCaccia::Tipo::raffica), fuoco = std::max(q.quando(FattoCaccia::Tipo::fuoco), q.quando(FattoCaccia::Tipo::colpito));
+    MESSAGE(q.chi_ha_ordinato() << "; in vista a " << q.quando(FattoCaccia::Tipo::in_vista) << ", razzi " << razzi << ", raffica " << raffica << ", fuoco " << fuoco << ", colpi " << q.colpi);
+    CHECK(q.chi_ha_ordinato().find("Nohra") != std::string::npos);
+    bool elicottero = false;
+    for (const auto& c : q.r.caccia()) elicottero = elicottero || q.c.tipi()[static_cast<std::size_t>(c->tipo)].elicottero;
+    CHECK(elicottero);
+    REQUIRE(razzi > 0.0);
+    REQUIRE(raffica > razzi);
+    REQUIRE(fuoco > raffica);
+    // nel 1983 fra i primi razzi e la fine sei minuti
+    CHECK(fuoco - razzi < 360.0);
+    // in metri, e secco
+    bool metri = false;
+    for (const auto& f : q.frasi)
+        if (f.canale == "GCI_PATTO" && f.testo.find("QUOTA") != std::string::npos) metri = true;
+    CHECK(metri);
+}
+
+TEST_CASE("militari: veloce e alto: lo zveno, non gli elicotteri. Oltre il confine non lo segue") {
+    double xm = 0, ym = 0;
+    terreno().metri(51.0, 11.4, xm, ym);
+    Prova q(51.0, 11.2, 8000.0, 250.0, 90.0, true);
+    q.gira(600.0);
+    MESSAGE(q.chi_ha_ordinato());
+    CHECK(q.chi_ha_ordinato().find("Nohra") == std::string::npos);
+    CHECK_FALSE(q.chi_ha_ordinato().empty());
+    for (const auto& c : q.r.caccia()) CHECK_FALSE(q.c.tipi()[static_cast<std::size_t>(c->tipo)].elicottero);
+    // ora se ne va verso ovest, e passa il confine: dal Patto non si insegue
+    Prova w(50.75, 10.3, 800.0, 200.0, 270.0, true);
+    w.gira(900.0);
+    w.a_est = false;
+    w.gira(600.0);
+    for (const auto& c : w.r.caccia()) {
+        if (c->fase == ReazioneAerea::Fase::in_attesa || !c->patto) continue;   // di qua, ora, arrivano i NATO: giusto
+        // il confine fa dei gomiti: conta quanto è lontano, non da che parte è il punto. Una virata per tornare ci sta
+        bool vicino = false;
+        for (int a = 0; a < 16; ++a) vicino = vicino || w.c.a_est(c->x + 15000.0 * std::sin(a * 0.3927), c->y + 15000.0 * std::cos(a * 0.3927));
+        CHECK(vicino);
+    }
+}
+
+TEST_CASE("militari: un eco falso: si decolla, si arriva, non c'è niente, si torna. Di notte a luci spente non ti vede da lontano") {
+    Prova q(50.55, 9.68, 3000.0, 50.0, 180.0, false, -5);
+    q.gira(2400.0);
+    CHECK(q.quando(FattoCaccia::Tipo::decollo) > 0.0);
+    CHECK(q.quando(FattoCaccia::Tipo::in_vista) < 0.0);
+    MESSAGE("eco falso: niente in vista a " << q.quando(FattoCaccia::Tipo::niente));
+    CHECK(q.quando(FattoCaccia::Tipo::niente) > 0.0);
+    // sparisce dai quadri: la pratica si chiude, e chi non è ancora partito non parte
+    Prova sparita(50.55, 9.68, 3000.0, 60.0, 180.0, false);
+    sparita.gira(30.0);
+    sparita.visto = false;
+    sparita.gira(1200.0);
+    CHECK(sparita.quando(FattoCaccia::Tipo::ordine) < 0.0);
+    // di notte spento: lo vede solo da vicino
+    Prova notte(50.55, 9.68, 3000.0, 200.0, 180.0, false);
+    notte.notte = true;
+    notte.gira(2000.0);
+    if (notte.quando(FattoCaccia::Tipo::in_vista) > 0.0)
+        for (const auto& f : notte.fatti)
+            if (f.tipo == FattoCaccia::Tipo::in_vista) {
+                MESSAGE("di notte: " << f.testo);
+                CHECK(f.testo.find(" m") != std::string::npos);
+            }
+}
+
+TEST_CASE("militari: il corridoio concordato: l'est lascia passare") {
+    Prova q(50.95, 10.9, 500.0, 45.0, 90.0, true);
+    q.r.corridoio(true);
+    q.gira(900.0);
+    CHECK(q.quando(FattoCaccia::Tipo::ordine) < 0.0);
+    CHECK(q.colpi == 0);
+}
+
+TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si sente la guida e la Beryoza li sente") {
+    const auto vola = [] {
+        auto v = std::make_unique<VoloProva>(DATI);
+        RegoleVolo r;
+        r.firma = 1000.0;   // cosi' lo vedono tutti: qui si prova la catena
+        r.danni = 2;
+        v->imposta_regole(r);
+        v->imposta_ora(11.0 * 3600.0);
+        v->imposta_partenza(50.75, 9.2, 3500.0, 180.0);
+        v->imposta_sole(290, 11.0, 50.75, 9.2);
+        v->radio_sintonia(18);   // GCI_NATO
+        v->radio_leve(true, true, 3);
+        return v;
+    };
+    auto v = vola();
+    bool in_quadro = false, sentita = false, spo = false;
+    double piu_vicino = 1e12;
+    int picco = 0;
+    for (int n = 0; n < 60 * 2100 && !v->schiantato(); ++n) {
+        ComandiBanco comandi;
+        comandi.volo.quota = n == 0;   // la quota col SAU, poi in cerchio: resta lì
+        v->passo(comandi, 1.0 / 60.0);
+        if (n == 2) v->comando_circuito();
+        if (const ReazioneAerea* r = v->reazione()) {
+            for (const auto& c : r->caccia())
+                if (c->radar && c->radar->acceso()) piu_vicino = std::min(piu_vicino, std::hypot(c->x - v->aereo().stato().x, c->y - v->aereo().stato().y));
+            picco = std::max(picco, static_cast<int>(r->caccia().size()));
+            for (const auto& c : r->caccia())
+                if (c->fase != ReazioneAerea::Fase::in_attesa)
+                    for (const auto& b : v->bersagli_cielo()) in_quadro = in_quadro || b.id == c->id;
+        }
+        for (const auto& s : v->sentite()) sentita = sentita || s.testo.find("BOGEY") != std::string::npos;
+        if (v->difesa())
+            for (const auto& c : v->difesa()->beryoza()) spo = spo || c.radar == -1;
+    }
+    std::string storia;
+    for (const auto& f : v->fatti_cielo())
+        if (f.tipo == FattoCielo::Tipo::caccia) storia += f.chi + ": " + f.testo + " id" + std::to_string(f.id_vero) + " (" + std::to_string(static_cast<int>(f.t)) + " s); ";
+    MESSAGE(storia.substr(storia.size() > 900 ? storia.size() - 900 : 0));
+    MESSAGE("radar acceso a " << piu_vicino << " m; caccia " << picco << ", nei radar " << in_quadro << ", sentita " << sentita << ", Beryoza " << spo << ", schianto " << v->schiantato());
+    CHECK(picco > 0);
+    CHECK(in_quadro);
+    CHECK(sentita);
+    CHECK(spo);
+    // stessa storia, stessa impronta
+    auto w = vola();
+    for (int n = 0; n < 60 * 200; ++n) w->passo({}, 1.0 / 60.0);
+    auto u = vola();
+    for (int n = 0; n < 60 * 200; ++n) u->passo({}, 1.0 / 60.0);
+    CHECK(w->impronta() == u->impronta());
+}
+
+TEST_CASE("militari: un'ora di pace, col Prizrak che non si vede: nessuno scramble") {
+    // dossier 23 §3.9, §3.17: ~15 reali l'anno per sito, DHS 1 ogni 1–2 settimane. In un'ora non deve succedere quasi mai
+    int scramble = 0;
+    std::string chi;
+    for (const double ora : {9.0, 14.0}) {
+        auto v = std::make_unique<VoloProva>(DATI);
+        v->imposta_ora(ora * 3600.0);
+        v->imposta_partenza(50.0, 9.0, 300.0, 90.0);
+        v->imposta_sole(290, ora, 50.0, 9.0);
+        for (int n = 0; n < 60 * 3600 && !v->schiantato(); ++n) {
+            ComandiBanco c;
+            c.volo.quota = n == 0;
+            v->passo(c, 1.0 / 60.0);
+        }
+        for (const auto& f : v->fatti_cielo())
+            if (f.tipo == FattoCielo::Tipo::caccia && f.testo.find("decollano") != std::string::npos) {
+                ++scramble;
+                chi += f.chi + " " + f.testo + " id " + std::to_string(f.id_vero) + " a " + std::to_string(static_cast<int>(f.t)) + "; ";
+            }
+    }
+    MESSAGE("scramble in due ore: " << scramble << " " << chi);
+    CHECK(scramble <= 1);
+}

@@ -24,6 +24,8 @@ struct RegoleVolo {
     double traffico = 1.0;
     double traffico_aereo = 1.0;
     double imprevisti = 1.0;   // moltiplica i tassi di guasti e sinistri del traffico: i veri sono rari
+    double traffico_militare = 1.0;   // quanti voli militari nel cielo (nodo 53)
+    bool caccia = true;        // chi si alza per una traccia sconosciuta
     bool fuoco_fronte = true, strade_interrotte = true;
 
     bool operator==(const RegoleVolo&) const = default;

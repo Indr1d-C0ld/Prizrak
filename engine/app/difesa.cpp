@@ -695,8 +695,12 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
 
     // Beryoza: radar in banda, lobo principale sul Prizrak (o lobi laterali se forti), linea di vista
     contatti_.clear();
-    for (std::size_t i = 0; i < radar_.size(); ++i) {
-        const Radar& r = *radar_[i];
+    // quelli del sito e quelli che volano (nodo 53): la stessa fisica
+    std::vector<const Radar*> tutti_i_radar;
+    for (const auto& q : radar_) tutti_i_radar.push_back(q.get());
+    for (const Radar* q : radar_mobili_) tutti_i_radar.push_back(q);
+    for (std::size_t i = 0; i < tutti_i_radar.size(); ++i) {
+        const Radar& r = *tutti_i_radar[i];
         const DatiRadar& d = r.dati();
         if (!r.acceso() || d.f_ghz < beryoza_.f_min_ghz || d.f_ghz > beryoza_.f_max_ghz) continue;
         const double dx = r.x() - p.x, dy = r.y() - p.y, dz = r.z() - p.z;
@@ -722,7 +726,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         const double livello = pr - soglia;
         if (livello <= 0.0) continue;
         Contatto c;
-        c.radar = static_cast<int>(i);
+        c.radar = i < radar_.size() ? static_cast<int>(i) : -1;
         const double vero = std::remainder(std::atan2(dx, dy) / GRADI - prua_prizrak, 360.0);
         // precisione dell'apparato: ±10° davanti entro ±50°, ±20° oltre, ±45° dietro; l'errore cambia piano
         const double precisione = std::abs(vero) <= 50.0 ? 10.0 : std::abs(vero) <= 110.0 ? 20.0 : 45.0;

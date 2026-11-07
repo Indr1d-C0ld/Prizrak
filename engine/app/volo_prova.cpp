@@ -254,6 +254,8 @@ void VoloProva::crea_difesa() {
     scie_sentite_.clear();
     collisione_con_.clear();
     voli_vivi_.reset();
+    reazione_.reset();
+    reazione_provata_ = false;
     avvistati_.clear();
     caduti_visti_.clear();
     voli_piazzali_.clear();
@@ -2060,6 +2062,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
     if (nel_cielo) {
         quadri_passo(static_cast<double>(passi_) / 60.0, dt);
+        reazione_passo(static_cast<double>(passi_) / 60.0, dt);
         cielo_incontri(dt);
         if (passi_ % 60 == 0) caduti_passo();
         if (passi_ % 12 == 0) radio_ascolta((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0);
@@ -2249,7 +2252,7 @@ bool VoloProva::prepara_calendario() {
     }
     if (!calendario_) return false;
     const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986;
-    if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti) {
+    if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare) {
         // sotto i minimi: col meteo del giorno, per chi sta dentro il teatro. RVR 550 m, cat. I: dossier 23 §1.2
         const auto sotto_minimi = [this](int aeroporto, double t) {
             if (calendario_->aeroporti()[static_cast<std::size_t>(aeroporto)].lontano) return false;
@@ -2259,7 +2262,7 @@ bool VoloProva::prepara_calendario() {
             const AeroportoRete& q = calendario_->aeroporti()[static_cast<std::size_t>(aeroporto)];
             return m.nebbia ? nebbia_locale(giorno, q.x, q.y, q.z) : m.visibilita_m < 550.0;
         };
-        calendario_->genera(cielo_giorno_, seme, regole_.traffico_aereo, regole_.imprevisti, sotto_minimi);
+        calendario_->genera(cielo_giorno_, seme, regole_.traffico_aereo, regole_.imprevisti, sotto_minimi, regole_.traffico_militare);
     }
     return true;
 }
@@ -2300,14 +2303,110 @@ bool VoloProva::cielo_passo() {
         b.destra = {std::cos(pr), -std::sin(pr), 0.0};
         b.pioggia = &campo_pioggia_;
         b.firma = &firme_voli_[static_cast<std::size_t>(v.tipo)];
-        b.codice = v.codice_a(t_s);
+        // chi è del Patto risponde solo ai suoi; e per la batteria occidentale, di là dal confine, non è un problema
+        b.codice = v.patto ? -1 : v.codice_a(t_s);
         b.codice_est = !v.transponder_guasto && tipo.risponde_est ? v.codice_ssr : -1;
-        b.annunciato = v.transponder_guasto;
+        b.annunciato = v.transponder_guasto || v.patto;
         b.modo_c = !v.transponder_guasto && tipo.modo_c;
         b.con_storia = false;
         bersagli_cielo_.push_back(b);
     }
+    // i caccia in aria: anche loro stanno sui quadri, con il loro piano
+    if (reazione_)
+        for (const auto& c : reazione_->caccia()) {
+            if (c->fase == ReazioneAerea::Fase::in_attesa) continue;
+            const auto& tipo = calendario_->tipi()[static_cast<std::size_t>(c->tipo)];
+            BersaglioRadar b;
+            b.id = c->id;
+            b.x = c->x, b.y = c->y, b.z = c->z;
+            const double pr = c->prua * G;
+            b.vx = std::sin(pr) * c->v, b.vy = std::cos(pr) * c->v, b.vz = c->vz;
+            b.avanti = {std::sin(pr), std::cos(pr), 0.0};
+            b.destra = {std::cos(pr), -std::sin(pr), 0.0};
+            b.pioggia = &campo_pioggia_;
+            b.firma = &firme_voli_[static_cast<std::size_t>(c->tipo)];
+            const int codice = (c->patto ? 6000 : 7400) + c->id % 64;
+            b.codice = c->patto ? -1 : codice;
+            b.codice_est = c->patto && tipo.risponde_est ? codice : -1;
+            b.annunciato = c->patto;
+            b.modo_c = true;
+            b.con_storia = false;
+            bersagli_cielo_.push_back(b);
+            piani_cielo_.push_back({codice, &c->nominativo, c->x, c->y, false, c->patto});
+        }
     return true;
+}
+
+void VoloProva::reazione_sospetti(double t) {
+    if (!regole_.caccia || !calendario_) return;
+    if (!reazione_provata_) {
+        reazione_provata_ = true;
+        if (const std::string f = dati_ + "/traffico_aereo/militari.toml"; std::filesystem::exists(f))
+            reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme()));
+    }
+    if (!reazione_) return;
+    const auto riempi = [](const QuadroRadar& q, std::vector<Sospetto>& f) {
+        for (const TracciaQuadro& k : q.tracce())
+            if (k.stato == Correlazione::sconosciuta) f.push_back({k.numero, k.id_vero, k.x, k.y, k.z, k.vx, k.vy, k.t_prima, k.ha_quota});
+    };
+    std::vector<Sospetto> ovest, est;
+    if (const QuadroRadar* q = quadro_militare()) riempi(*q, ovest);
+    for (auto& c : centri_)
+        if (c->est && c->quadro.militare()) riempi(c->quadro, est);
+    reazione_->sospetti(t, ovest, est, sole_el_ <= 0.0);
+}
+
+void VoloProva::reazione_passo(double t, double dt) {
+    if (!reazione_) return;
+    reazione_->passo(t, dt, bersagli_cielo_, firma_, meteo_ora_.visibilita_m, sole_el_ <= 0.0, luci_formazione_ || luci_nav_ > 0);
+    difesa_->radar_mobili(reazione_->radar_accesi());
+    for (const FattoCaccia& f : reazione_->fatti()) {
+        fatti_cielo_.push_back({FattoCielo::Tipo::caccia, f.t, f.chi, f.testo, f.id_vero});
+        if (f.id_vero != 1) continue;
+        // quel che si vede dalla cabina
+        const auto& s = aereo_.stato();
+        const auto avanti = aereo_.verso_mondo({1, 0, 0});
+        if (f.tipo == FattoCaccia::Tipo::razzi || f.tipo == FattoCaccia::Tipo::raffica) {
+            annota(f.tipo == FattoCaccia::Tipo::razzi ? "RAZZI DAVANTI A NOI" : "TRACCIANTI DAVANTI A NOI");
+            effetti_.esplosione(s.x + avanti[0] * 250.0, s.y + avanti[1] * 250.0, s.z + avanti[2] * 250.0, 1.5, false);
+        }
+        if (f.tipo == FattoCaccia::Tipo::in_vista) annota("UN CACCIA CI HA VISTO");
+    }
+    reazione_->fatti().clear();
+    // Colpito: nessuna balistica, un esito, e i danni sono quelli di sempre
+    if (const int n = reazione_->colpi(); n > 0 && regole_.danni < 2)
+        for (int i = 0; i < n; ++i) {
+            ++danni_;
+            const int prima = sistemi_.colpi();
+            constexpr double SCOPPIO_EQUIVALENTE_M = 50.0;   // STIMA: quanti colpi arrivano ai sistemi
+            sistemi_.scoppio(SCOPPIO_EQUIVALENTE_M, aereo_);
+            if (regole_.guasti_avionica) {
+                avionica_.colpi(sistemi_.colpi() - prima);
+                radio_colpi(sistemi_.colpi() - prima);
+            }
+            annota("COLPITI DAL CANNONE");
+        }
+    etere_prepara();
+    if (etere_) {
+        const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+        for (const FraseCaccia& f : reazione_->frasi()) etere_->parla(f.canale, f.da_terra, t_s, f.x, f.y, f.z, f.testo, f.evento);
+    }
+    reazione_->frasi().clear();
+    // l'urto: anche con loro. Nessun dado
+    if (regole_.schianto && !schianto_) {
+        const auto& s = aereo_.stato();
+        for (const auto& c : reazione_->caccia()) {
+            if (c->fase == ReazioneAerea::Fase::in_attesa) continue;
+            if (std::hypot(std::hypot(c->x - s.x, c->y - s.y), c->z - s.z) < 12.0) {
+                schianto_ = true;
+                collisione_con_ = c->nominativo;
+                effetti_.esplosione(s.x, s.y, s.z, 20.0, false);
+                annota("COLLISIONE CON " + c->nominativo);
+                fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, "Collisione", "con " + c->nominativo + ": non si può più negare niente", 1});
+                break;
+            }
+        }
+    }
 }
 
 void VoloProva::quadri_passo(double t, double dt) {
@@ -2360,6 +2459,7 @@ void VoloProva::quadri_passo(double t, double dt) {
         }
     }
     etere_passo((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, t);
+    reazione_sospetti(t);
 }
 
 void VoloProva::caduti_passo() {
@@ -2540,6 +2640,20 @@ void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
         }
         if (p.faro) luce(raggio, 0.0, -1.0, BIANCO, d < 15000.0 ? 2 : 1);
     }
+    // i caccia d'allarme: dalla pista a quando rientrano
+    if (reazione_)
+        for (const auto& c : reazione_->caccia()) {
+            const double d = norma(V3{c->x, c->y, c->z} - occhio);
+            if (d > il_.visibilita) continue;
+            auto& m = modelli_voli_[static_cast<std::size_t>(c->tipo)];
+            if (!m) m = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/" + calendario_->tipi()[static_cast<std::size_t>(c->tipo)].modello + ".toml"));
+            Istanza i;
+            i.modello = m.get();
+            i.x = c->x, i.y = c->y, i.z = c->z;
+            i.prua = c->prua, i.beccheggio = c->beccheggio, i.rollio = c->rollio;
+            if (termica) i.temperatura = temperatura - 0.0065 * c->z, i.caldo = 60.0;
+            voli_istanze_.push_back(std::move(i));
+        }
 }
 
 void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
@@ -3617,7 +3731,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     }
     if (vista_ == "esterna") {
         disegna_esterna(t, a);
-        disegna_striscia_radio(t, 4, 4, LARGHEZZA_TELA - 8);
+        disegna_striscia_radio(t, 4, 16, LARGHEZZA_TELA - 8);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
         return;
     }

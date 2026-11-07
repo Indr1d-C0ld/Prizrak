@@ -127,6 +127,6 @@ Prese con l'utente il 6/11/2026:
 
 Da confermare:
 
-5. **I nostri.** Proposta: la difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia. Dal nodo 50 i loro radar lo vedono già e ZGS se ne accorge: per ora resta un fatto del debriefing, e chi agisce arriva col nodo 53.
+5. **I nostri.** La difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia. **Fatto così nel nodo 53, sulla proposta: l'utente deve ancora confermarlo.** Il corridoio c'è nel motore (`ReazioneAerea::corridoio`), le missioni lo useranno dal nodo 55.
 
 6. **La radio di bordo** (dossier 23 §8.5, punto 5). Scelta di progetto del nodo 52, da confermare: l'R-862 copre la banda civile, una sintonia più il soccorso, venti canali preimpostati, nessun goniometro. Nessuna fonte lo dice: da qui dipende tutto l'ascolto.

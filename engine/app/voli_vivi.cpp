@@ -140,7 +140,8 @@ void VoliVivi::passo(double t, double dt, double px, double py, double pz) {
             Vivo& q = vivi_.find(i)->second;
             const VoloCalendario& v = voli[static_cast<std::size_t>(i)];
             const double finale = v.atterra && v.terra_coda >= 2 ? v.punti[v.indice_finale()].t : 1e30;
-            const bool sopra = q.z - pz > -1e9 && q.z > QUOTA_MIN_PIENO_M && t < finale - 60.0;
+            // i militari no: il modello è da aereo di linea
+            const bool sopra = v.genere != GenereVolo::militare && q.z - pz > -1e9 && q.z > QUOTA_MIN_PIENO_M && t < finale - 60.0;
             if (q.livello == Livello::pieno) {
                 if (d > PIENO_ESCE_M || !sopra || pieni_ora >= PIENI_MAX) {
                     // torna attivo: dov'è e come sta

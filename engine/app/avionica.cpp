@@ -27,7 +27,6 @@ DatiAvionica DatiAvionica::carica(const std::string& percorso) {
     if (!a) return d;
     d.p_colpo = (*a)["p_colpo"].value_or(d.p_colpo);
     d.batteria_s = (*a)["batteria_min"].value_or(d.batteria_s / 60.0) * 60.0;
-    d.giri_generatore = (*a)["giri_generatore"].value_or(d.giri_generatore);
     d.deriva_m_s = (*a)["deriva_m_s"].value_or(d.deriva_m_s);
     d.spento_tratti = (*a)["spento_tratti"].value_or(d.spento_tratti);
     d.allineamento_s = (*a)["allineamento_s"].value_or(d.allineamento_s);
@@ -104,7 +103,7 @@ void Avionica::interruttore(Apparato a) {
 void Avionica::passo(const Aereo& aereo, double dt) {
     ++passi_;
     const bool prima = bus();
-    for (int i = 0; i < 2; ++i) vivo_[static_cast<std::size_t>(i)] = inserito_[static_cast<std::size_t>(i)] && stato_[static_cast<std::size_t>(i)] != Stato::spento && aereo.motore_acceso(i) && aereo.giri(i) >= d_.giri_generatore;
+    for (int i = 0; i < 2; ++i) vivo_[static_cast<std::size_t>(i)] = inserito_[static_cast<std::size_t>(i)] && stato_[static_cast<std::size_t>(i)] != Stato::spento && aereo.motore_acceso(i);
     // gli strumenti: da sani seguono il vero, così al primo guasto partono da lì. A tratti ritardano o sbagliano, fuori uso l'ago resta dov'è
     const double k = 1.0 - std::exp(-dt / d_.strumento_tau_s), h_vera = aereo.stato().z;
     if (stato_[pitot] == Stato::sano && !pitot_ghiaccio_) v_ = aereo.velocita_indicata();

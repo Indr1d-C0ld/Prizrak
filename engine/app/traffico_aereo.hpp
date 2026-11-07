@@ -14,7 +14,7 @@ namespace prizrak {
 
 class Terreno;
 
-enum class GenereVolo : std::uint8_t { linea, charter, cargo, posta, trasferimento, generale };
+enum class GenereVolo : std::uint8_t { linea, charter, cargo, posta, trasferimento, generale, militare };
 
 struct TipoAereo {
     std::string id, modello;
@@ -22,6 +22,13 @@ struct TipoAereo {
     bool modo_c = true;   // il transponder dà la quota; i piccoli spesso no
     bool risponde_est = false;   // anche agli interrogatori sovietici: i tipi dell'est
     double massa_kg = 50000.0, apertura_m = 30.0;   // per la scia e per l'urto
+    bool elicottero = false;
+};
+
+struct BaseMilitare {
+    std::string id, nome;
+    double x = 0, y = 0, z = 0, pista_deg = 0;
+    bool patto = false;
 };
 
 struct AeroportoRete {
@@ -63,6 +70,9 @@ struct VoloCalendario {
     int coda = 0, tipo = 0, da = 0, a = 0;
     int codice_ssr = -1;        // quello che risponde al radar secondario, il numero in ottale come si legge
     bool transponder_guasto = false, noto_est = false;
+    bool patto = false;         // del Patto: all'interrogatore occidentale non risponde
+    int base = -1;              // militare: la sua base
+    std::string missione;       // militare: il compito
     GenereVolo genere = GenereVolo::linea;
     double t_partenza = 0, t_arrivo = 0;   // secondi dall'inizio del giorno chiesto: negativi ieri, oltre 86400 domani
     double ritardo_s = 0;
@@ -105,9 +115,14 @@ public:
     // Ci sono anche la coda di ieri e l'inizio di domani: gli aerei restano gli stessi a cavallo della mezzanotte
     // Imprevisti: moltiplica i tassi del dossier. Sotto i minimi: se in quell'aeroporto, in quell'istante, non si atterra
     using SottoMinimi = std::function<bool(int, double)>;
-    void genera(int giorno_anno, std::uint64_t seme, double scala = 1.0, double imprevisti = 1.0, const SottoMinimi& sotto_minimi = {});
+    // Militari: la regola dei voli militari (data/traffico_aereo/militari.toml, dossier 23 §3): 0 nessuno
+    void genera(int giorno_anno, std::uint64_t seme, double scala = 1.0, double imprevisti = 1.0, const SottoMinimi& sotto_minimi = {}, double militari = 0.0);
     double imprevisti() const { return imprevisti_x_; }
-    void rifai() { genera(giorno_, seme_, scala_, imprevisti_x_, sotto_minimi_); }
+    double militari() const { return militari_x_; }
+    void rifai() { genera(giorno_, seme_, scala_, imprevisti_x_, sotto_minimi_, militari_x_); }
+    const std::vector<BaseMilitare>& basi() const { return basi_; }
+    int indice_base(const std::string& id) const;
+    int indice_tipo(const std::string& id) const;
     void chiudi_su(VoloCalendario& v, double t, int aeroporto) const;   // da lì va dritto a quell'aeroporto, e atterra
     void colpito(const std::string& nominativo, double t, const VoloCalendario::Suolo& suolo);   // cade; i voli dopo di quell'aereo non ci sono più
     bool sotto_minimi(int aeroporto, double t) const { return sotto_minimi_ && sotto_minimi_(aeroporto, t); }
@@ -155,6 +170,23 @@ private:
         int ultimo;      // l'ultimo volo in voli_, di questo giorno o di ieri
     };
     void genera_giorno(int giorno_anno, int quale, std::vector<Coda>& flotta);
+    struct MissioneMilitare {
+        enum class Tipo : std::uint8_t { area, confine, orbita, trasferta } tipo = Tipo::area;
+        std::string id;
+        std::vector<int> basi, tipi;
+        std::vector<std::string> nominativi;
+        int a = -1, aerei = 1, giorni = 1;   // giorni: 0 tutti, 1 feriali
+        double formazioni = 1.0, ora0 = 9.0, ora1 = 17.0, inverno0 = -1.0, inverno1 = -1.0, turno = 1.0, scarto_s = 30.0, lato_m = 1000.0, agl_m = 0.0, quota_m = 0.0, transito_m = 0.0, tratto_min = 30.0;
+        double lat0 = 0, lon0 = 0, lat1 = 0, lon1 = 0, fascia0 = 0, fascia1 = 0, fascia_lon0 = -180.0, fascia_lon1 = 180.0;
+        bool pausa = false;
+        std::vector<std::array<double, 2>> via;   // x, y
+    };
+    void genera_militari(int giorno_anno, int quale);
+    void prepara_militare(VoloCalendario& v, const MissioneMilitare& m, std::uint64_t h) const;
+    std::vector<BaseMilitare> basi_;
+    std::vector<MissioneMilitare> missioni_;
+    std::vector<std::array<double, 2>> confine_;   // la linea, senza la chiusura verso est
+    double militari_x_ = 0.0;
     void separa_livelli();        // chi in crociera si incrocia a meno di 5 NM e 1000 ft: il secondo cambia livello
     void piazzola(int coda, const AeroportoRete& a, double& x, double& y) const;
     void aggiungi_rullaggio_finale(VoloCalendario& v, const AeroportoRete& a, double t_centro) const;

@@ -1,0 +1,110 @@
+#pragma once
+// Chi si alza per una traccia che nessuno sa dire chi sia (nodo 53; dossier 23 §3.8–§3.10, §3.13, §3.15, §4.5, §4.6). Dalle due parti la stessa catena, con regole diverse: una traccia sconosciuta sul
+// quadro, un ordine, un decollo, la guida da terra sulla traccia e non sul vero, il radar di bordo, gli occhi. La NATO identifica e scorta, e in pace non spara mai (weapons hold). Il Patto, a casa sua,
+// avvisa con i razzi, poi una raffica, poi spara, e non insegue oltre confine: lo decide un sovietico, con i suoi tempi. Nessuna balistica qui dentro: chi spara vede un esito.
+// Deterministico: le estrazioni vengono dal seme e dal numero della pratica.
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "nucleo/radar.hpp"
+#include "quadro_radar.hpp"
+#include "radio.hpp"
+#include "traffico_aereo.hpp"
+
+namespace prizrak {
+
+class Terreno;
+
+struct SitoAllarme {
+    std::string id, nominativo, radar;
+    int base = -1, tipo = -1;
+    bool patto = false, lento = false;
+    double pronto_s = 300.0, pronto_notte_s = 300.0, separazione_s = 15.0, autonomia_s = 5400.0;
+};
+
+// Quel che il centro sa: una traccia sul suo quadro, non il vero. id_vero serve solo a sapere che cosa c'è da vedere quando ci si arriva
+struct Sospetto {
+    int numero = 0, id_vero = 0;
+    double x = 0, y = 0, z = 0, vx = 0, vy = 0, t_prima = 0;
+    bool ha_quota = false;
+};
+
+struct FattoCaccia {
+    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro } tipo = Tipo::ordine;
+    double t = 0;
+    std::string chi, testo;
+    int id_vero = 0;
+};
+
+struct FraseCaccia {
+    std::string canale;
+    bool da_terra = false;
+    double x = 0, y = 0, z = 0;
+    std::string testo;
+    EventoRadio evento = EventoRadio::gci;
+};
+
+class ReazioneAerea {
+public:
+    enum class Fase : std::uint8_t { in_attesa, decollo, vettore, scorta, rientro };
+    struct Caccia {
+        std::string nominativo;
+        int sito = -1, tipo = -1, id = 0, pratica = -1;
+        bool capo = true, patto = false;
+        Fase fase = Fase::in_attesa;
+        double x = 0, y = 0, z = 0, prua = 0, rollio = 0, beccheggio = 0, v = 0, vz = 0;
+        double t_via = 0, t_fine = 0;
+        double t_vista = -1.0, t_vicino = -1.0, t_perso = -1.0;
+        bool contatto_radar = false, identificato = false;
+        std::unique_ptr<Radar> radar;
+    };
+
+    static ReazioneAerea carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme);
+
+    // Una volta al secondo: che cosa c'è sui quadri delle due parti
+    void sospetti(double t, const std::vector<Sospetto>& ovest, const std::vector<Sospetto>& est, bool notte);
+    // A ogni passo: si muovono, guardano. tutti: quel che c'è nel cielo; il Prizrak è il primo, con id 1
+    void passo(double t, double dt, const std::vector<BersaglioRadar>& tutti, const FirmaRadar& firma, double visibilita_m, bool notte, bool bersaglio_acceso);
+    void corridoio(bool si) { corridoio_ = si; }   // una missione col corridoio concordato: la difesa dell'est lascia passare, e resta scritto
+
+    const std::vector<std::unique_ptr<Caccia>>& caccia() const { return caccia_; }
+    const std::vector<SitoAllarme>& siti() const { return siti_; }
+    std::vector<FattoCaccia>& fatti() { return fatti_; }     // da consumare
+    std::vector<FraseCaccia>& frasi() { return frasi_; }     // da consumare
+    int colpi() { const int n = colpi_; colpi_ = 0; return n; }   // quanti sono andati a segno da l'ultima volta: da consumare
+    int pratiche() const { return static_cast<int>(pratiche_.size()); }
+    std::vector<const Radar*> radar_accesi() const;
+    std::uint64_t impronta() const;
+
+private:
+    struct Pratica {
+        int numero = 0, id_vero = 0, sito = -1;
+        bool patto = false, aperta = true, fatta = false, in_aria = false;
+        double t_ordine = 0, t_visto = 0, t_gci = 0, t_avviso = -1.0, t_permesso = -1.0;
+        double x = 0, y = 0, z = 0, vx = 0, vy = 0;
+        bool ha_quota = false;
+        int avvisi = 0;
+    };
+    void guarda(bool patto, double t, const std::vector<Sospetto>& lista, bool notte);
+    void scegli_sito(Pratica& p, double t, bool notte);
+    void gci(Pratica& p, double t);
+    void muovi(Caccia& c, double hdg_voluto, double z_voluta, double v_voluta, double bank_max, double dt);
+    double caso(std::uint64_t a, std::uint64_t b) const;
+
+    const Terreno* terreno_ = nullptr;
+    const CalendarioAereo* calendario_ = nullptr;
+    std::string cartella_radar_;
+    std::uint64_t seme_ = 0;
+    std::vector<SitoAllarme> siti_;
+    std::vector<Pratica> pratiche_;
+    std::vector<std::unique_ptr<Caccia>> caccia_;
+    std::vector<FattoCaccia> fatti_;
+    std::vector<FraseCaccia> frasi_;
+    int colpi_ = 0, prossimo_id_ = 700;
+    bool corridoio_ = false;
+};
+
+}  // namespace prizrak

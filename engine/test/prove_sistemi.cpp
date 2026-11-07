@@ -1050,3 +1050,20 @@ TEST_CASE("Morse: i tratti, la pausa, e il tono solo sulla pagina radio col faro
     passi(v, 2);
     CHECK_FALSE(v.tono_morse());
 }
+
+TEST_CASE("avionica: al minimo i generatori reggono, anche a 9000 m dove basta poca manetta") {
+    // difetto trovato il 7/11/2026: n2 è la frazione fra minimo e massimale, e a n2 = 0 si perdeva la corrente
+    VoloProva v(PRIZRAK_DATI);
+    v.imposta_ora(9.0 * 3600.0);
+    v.imposta_partenza(50.6, 9.5, 9000.0, 90.0);
+    v.imposta_sole(290, 9.0, 50.6, 9.5);
+    for (int i = 0; i < 60 * 25; ++i) v.passo({}, 1.0 / 60.0);
+    CHECK(v.aereo().giri() < 0.1);
+    CHECK(v.avionica().bus());
+    CHECK(v.avionica().funziona(Avionica::hud));
+    // spento il motore, invece, quel generatore tace
+    v.aereo_prova().motore_grippa(0);
+    v.aereo_prova().motore_grippa(1);
+    for (int i = 0; i < 60; ++i) v.passo({}, 1.0 / 60.0);
+    CHECK_FALSE(v.avionica().bus());
+}

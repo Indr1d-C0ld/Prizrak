@@ -53,7 +53,7 @@ p_colpo = 0.2            # ogni colpo di scheggia può prendere anche un apparat
 # pesi: generatore 1, generatore 2, inerziale, calcolatore, radioaltimetro, Relyef, SAU, HUD, MFD sinistro, MFD destro, SPO-15, RSBN, ARK, Doppler, radar meteo, pitot, presa statica, giroscopio del KPP, accelerometro, bussola
 pesi = [0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.03, 0.04, 0.04, 0.03, 0.02, 0.01]
 batteria_min = 20.0      # senza generatori: strumenti di riserva e comandi. Poi le superfici stanno ferme
-giri_generatore = 0.10   # n2 è la frazione del massimale: in crociera a 850 km/h sta a 0,25. Sotto, il generatore non regge; un motore spento non dà corrente
+# un generatore gira finché gira il suo motore, anche al minimo; un motore spento non dà corrente. n2 è la frazione fra minimo e massimale: 0 è il minimo, non un motore fermo
 # Di quanto sbaglia la posizione, in m/s. La deriva vera non si trova (dossier 02 §6.1, lacuna): tutto STIMA
 deriva_m_s = 3.0         # inerziale a tratti, o senza allineamento, senza Doppler: 180 m al minuto
 deriva_doppler_m_s = 1.0 # lo stesso, col Doppler che lo aiuta

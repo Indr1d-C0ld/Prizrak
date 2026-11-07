@@ -2,6 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
 #include <map>
 #include <numbers>
 #include <stdexcept>
@@ -313,7 +316,9 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
         for (std::size_t i = 0; i < 24; ++i) c.profilo_[i] = (*pr)[i].value_or(0.0);
     }
     std::map<std::string, int> tipo_di;
-    if (const auto* a = radice["tipo"].as_array())
+    const auto leggi_tipi = [&](const toml::table& r) {
+        const auto* a = r["tipo"].as_array();
+        if (!a) return;
         for (const auto& n : *a) {
             const auto& t = *n.as_table();
             TipoAereo k;
@@ -330,9 +335,12 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             k.risponde_est = t["risponde_est"].value_or(k.risponde_est);
             k.massa_kg = t["massa_t"].value_or(k.massa_kg / 1000.0) * 1000.0;
             k.apertura_m = t["apertura_m"].value_or(k.apertura_m);
+            k.elicottero = t["elicottero"].value_or(false);
             tipo_di[k.id] = static_cast<int>(c.tipi_.size());
             c.tipi_.push_back(std::move(k));
         }
+    };
+    leggi_tipi(radice);
     if (const auto* a = radice["aeroporto"].as_array())
         for (const auto& n : *a) {
             const auto& t = *n.as_table();
@@ -396,6 +404,7 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             terreno.metri((*q)[0].value_or(0.0), (*q)[1].value_or(0.0), x, y);
             c.poligono_est_.push_back({x, y});
         }
+        c.confine_ = c.poligono_est_;
         if (!c.poligono_est_.empty()) {
             constexpr double LONTANO = 2.0e6;
             const auto primo = c.poligono_est_.front(), ultimo = c.poligono_est_.back();
@@ -449,7 +458,87 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             s.ritorno = t["ritorno"].value_or(false);
             c.servizi_.push_back(std::move(s));
         }
+    // I militari, se ci sono: stanno accanto, in un file loro
+    if (const auto f = std::filesystem::path(file).replace_filename("militari.toml"); std::filesystem::exists(f)) {
+        toml::table m;
+        try {
+            m = toml::parse_file(f.string());
+        } catch (const toml::parse_error& e) {
+            throw std::runtime_error(f.string() + ": riga " + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
+        }
+        leggi_tipi(m);
+        if (const auto* a = m["base"].as_array())
+            for (const auto& n : *a) {
+                const auto& t = *n.as_table();
+                BaseMilitare b;
+                b.id = t["id"].value_or(std::string{});
+                b.nome = t["nome"].value_or(std::string{});
+                terreno.metri(t["lat"].value_or(0.0), t["lon"].value_or(0.0), b.x, b.y);
+                b.z = terreno.quota(b.x, b.y);
+                b.pista_deg = t["pista"].value_or(0.0);
+                b.patto = t["patto"].value_or(false);
+                c.basi_.push_back(std::move(b));
+            }
+        if (const auto* a = m["missione"].as_array())
+            for (const auto& n : *a) {
+                const auto& t = *n.as_table();
+                MissioneMilitare k;
+                k.id = t["id"].value_or(std::string{});
+                const std::string q = t["tipo"].value_or(std::string{"area"});
+                k.tipo = q == "confine" ? MissioneMilitare::Tipo::confine : q == "orbita" ? MissioneMilitare::Tipo::orbita : q == "trasferta" ? MissioneMilitare::Tipo::trasferta : MissioneMilitare::Tipo::area;
+                if (const auto* l = t["basi"].as_array())
+                    for (const auto& b : *l) k.basi.push_back(c.indice_base(b.value_or(std::string{})));
+                if (const auto* l = t["aerei"].as_array())
+                    for (const auto& b : *l) {
+                        const std::string id = b.value_or(std::string{});
+                        const auto it = tipo_di.find(id);
+                        if (it == tipo_di.end()) throw std::runtime_error(f.string() + ": tipo sconosciuto «" + id + "»");
+                        k.tipi.push_back(it->second);
+                    }
+                if (const auto* l = t["nominativi"].as_array())
+                    for (const auto& b : *l) k.nominativi.push_back(b.value_or(std::string{}));
+                if (k.basi.empty() || k.tipi.empty() || k.nominativi.empty()) throw std::runtime_error(f.string() + ": missione «" + k.id + "» incompleta");
+                if (const auto dest = t["a"].value<std::string>()) k.a = c.indice_base(*dest);
+                k.formazioni = t["formazioni"].value_or(k.formazioni);
+                if (const auto* o = t["ore"].as_array(); o && o->size() == 2) k.ora0 = (*o)[0].value_or(k.ora0), k.ora1 = (*o)[1].value_or(k.ora1);
+                if (const auto* o = t["ore_inverno"].as_array(); o && o->size() == 2) k.inverno0 = (*o)[0].value_or(k.ora0), k.inverno1 = (*o)[1].value_or(k.ora1);
+                k.giorni = t["giorni"].value_or(std::string{"feriali"}) == "tutti" ? 0 : 1;
+                k.turno = t["turno"].value_or(1.0);
+                k.pausa = t["pausa"].value_or(false);
+                k.aerei = t["aerei_formazione"].value_or(1);
+                k.scarto_s = t["scarto_s"].value_or(k.scarto_s);
+                k.lato_m = t["lato_m"].value_or(k.lato_m);
+                k.agl_m = t["quota_agl_m"].value_or(0.0);
+                k.quota_m = t["quota_m"].value_or(0.0);
+                k.transito_m = t["transito_m"].value_or(0.0);
+                k.tratto_min = t["tratto_min"].value_or(k.tratto_min);
+                if (const auto* z = t["zona"].as_array(); z && z->size() == 4) k.lat0 = (*z)[0].value_or(0.0), k.lon0 = (*z)[1].value_or(0.0), k.lat1 = (*z)[2].value_or(0.0), k.lon1 = (*z)[3].value_or(0.0);
+                if (const auto* z = t["fascia_lat"].as_array(); z && z->size() == 2) k.fascia0 = (*z)[0].value_or(0.0), k.fascia1 = (*z)[1].value_or(0.0);
+                if (const auto* z = t["fascia_lon"].as_array(); z && z->size() == 2) k.fascia_lon0 = (*z)[0].value_or(-180.0), k.fascia_lon1 = (*z)[1].value_or(180.0);
+                if (const auto* v = t["via"].as_array())
+                    for (const auto& q2 : *v) {
+                        const auto* w = q2.as_array();
+                        if (!w || w->size() != 2) continue;
+                        double x = 0, y = 0;
+                        terreno.metri((*w)[0].value_or(0.0), (*w)[1].value_or(0.0), x, y);
+                        k.via.push_back({x, y});
+                    }
+                c.missioni_.push_back(std::move(k));
+            }
+    }
     return c;
+}
+
+int CalendarioAereo::indice_base(const std::string& id) const {
+    for (std::size_t i = 0; i < basi_.size(); ++i)
+        if (basi_[i].id == id) return static_cast<int>(i);
+    throw std::runtime_error("traffico aereo: base sconosciuta «" + id + "»");
+}
+
+int CalendarioAereo::indice_tipo(const std::string& id) const {
+    for (std::size_t i = 0; i < tipi_.size(); ++i)
+        if (tipi_[i].id == id) return static_cast<int>(i);
+    throw std::runtime_error("traffico aereo: tipo sconosciuto «" + id + "»");
 }
 
 void CalendarioAereo::prepara_volo(VoloCalendario& v, const Servizio& s, bool al_contrario, std::uint64_t h) const {
@@ -573,6 +662,13 @@ void CalendarioAereo::prepara_volo(VoloCalendario& v, const Servizio& s, bool al
     v.t_arrivo = t;
     v.terra_coda = 0;
     if (!a.fissato) aggiungi_rullaggio_finale(v, a, t);
+    // chi passa di là ha un piano che l'est conosce: Aeroflot, Interflug, chi attraversa. §1.7
+    if (!v.noto_est)
+        for (const auto& q : v.punti)
+            if (a_est(q.x, q.y)) {
+                v.noto_est = true;
+                break;
+            }
 }
 
 void CalendarioAereo::piazzola(int coda, const AeroportoRete& a, double& x, double& y) const {
@@ -719,7 +815,7 @@ void CalendarioAereo::separa_livelli() {
         while (primo < voli_.size() && voli_[primo].t_arrivo < t - 14400.0) ++primo;
         for (std::size_t i = primo; i < voli_.size() && voli_[i].t_partenza <= t; ++i) {
             VoloCalendario& v = voli_[i];
-            if (!v.attivo(t)) continue;
+            if (!v.attivo(t) || v.genere == GenereVolo::militare) continue;   // i militari stanno sulle loro frequenze: li coordina il controllore militare col civile (§1.7)
             const PosaVolo p = v.posa(t);
             if (!p.a_terra && std::abs(p.vz) < 0.5 && p.z > 1500.0) attivi.push_back({&v, p.x, p.y, p.z});
         }
@@ -738,8 +834,8 @@ void CalendarioAereo::separa_livelli() {
     }
 }
 
-void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, double imprevisti, const SottoMinimi& sotto_minimi) {
-    giorno_ = giorno_anno, seme_ = seme, scala_ = scala, imprevisti_x_ = imprevisti, sotto_minimi_ = sotto_minimi;
+void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, double imprevisti, const SottoMinimi& sotto_minimi, double militari) {
+    giorno_ = giorno_anno, seme_ = seme, scala_ = scala, imprevisti_x_ = imprevisti, sotto_minimi_ = sotto_minimi, militari_x_ = militari;
     voli_.clear();
     code_ = 0;
     separati_ = 0;
@@ -747,6 +843,7 @@ void CalendarioAereo::genera(int giorno_anno, std::uint64_t seme, double scala, 
     std::vector<Coda> flotta;
     for (const int quale : {-1, 0, 1}) {
         genera_giorno(giorno_anno + quale, quale, flotta);
+        if (militari > 0.0) genera_militari(giorno_anno + quale, quale);
         for (Coda& c : flotta) c.pronto -= 86400.0;
     }
     std::sort(voli_.begin(), voli_.end(), [](const VoloCalendario& a, const VoloCalendario& b) { return a.t_partenza != b.t_partenza ? a.t_partenza < b.t_partenza : a.nominativo < b.nominativo; });
@@ -986,6 +1083,262 @@ void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda
             w.oggi = quale == 0;
             scelta->ultimo = static_cast<int>(voli_.size());
             voli_.push_back(std::move(w));
+        }
+    }
+}
+
+void CalendarioAereo::prepara_militare(VoloCalendario& v, const MissioneMilitare& m, std::uint64_t h) const {
+    const BaseMilitare& b = basi_[static_cast<std::size_t>(v.base)];
+    const TipoAereo& k = tipi_[static_cast<std::size_t>(v.tipo)];
+    const double pr = b.pista_deg * G_RAD, ax = std::sin(pr), ay = std::cos(pr);
+    const double vel = k.tas_ms, z_aria = m.quota_m > 0.0 ? m.quota_m : m.transito_m > 0.0 ? m.transito_m : 0.0;
+    double t = v.t_partenza, x = b.x, y = b.y, z = b.z;
+    v.punti.clear();
+    v.punti.push_back({t, x, y, z});
+    v.terra_testa = v.terra_coda = 0;
+    // sul suolo, seguendolo con un po' di margine su quel che sta davanti. Il piano ha un punto ogni 1,5 km
+    const auto sul_suolo = [&](double qx, double qy) {
+        double q = 0.0;
+        if (terreno_) {
+            q = terreno_->quota(qx, qy);
+            for (const double r : {-1000.0, 1000.0}) q = std::max(q, terreno_->quota(qx + r, qy) * 0.5 + q * 0.5);
+        }
+        return q + m.agl_m;
+    };
+    const auto vola = [&](double x1, double y1, double z1, double v1, bool basso) {
+        const double d = std::hypot(x1 - x, y1 - y);
+        const double passo_m = k.elicottero ? 500.0 : 1500.0;
+        const int n = std::max(static_cast<int>(std::ceil(d / passo_m)), 1);
+        const double z0 = z;
+        for (int i = 1; i <= n; ++i) {
+            const double f = static_cast<double>(i) / n, qx = x + (x1 - x) * f, qy = y + (y1 - y) * f;
+            const double zq = basso ? sul_suolo(qx, qy) : z0 + (z1 - z0) * f;
+            v.punti.push_back({t + d * f / v1, qx, qy, zq});
+        }
+        t += d / v1;
+        x = x1, y = y1, z = basso ? v.punti.back().z : z1;
+    };
+    // Il decollo: una corsa sulla pista, o un elicottero che si alza
+    if (k.elicottero) {
+        v.decolla = v.atterra = false;
+        const double z1 = m.agl_m > 0.0 ? sul_suolo(b.x, b.y) : b.z + 100.0;
+        v.punti.push_back({t += 30.0, x, y, z1});
+        z = z1;
+    } else {
+        v.decolla = v.atterra = true;
+        constexpr double CORSA_M = 900.0;
+        vola(x + ax * CORSA_M, y + ay * CORSA_M, z, 0.5 * vel, false);
+        v.terra_testa = 1;
+        v.t_stacco = t;
+        // sale dritto: il transito, o quanto basta per il suolo davanti
+        const double z1 = z_aria > 0.0 ? b.z + std::max(z_aria - b.z, 300.0) : b.z + 600.0;
+        const double lontano = std::max((z1 - z) / 0.15, 3000.0);
+        vola(x + ax * lontano, y + ay * lontano, z1, vel * 0.8, false);
+    }
+    const bool basso = m.agl_m > 0.0;
+    const double v_lavoro = basso && !k.elicottero ? std::min(vel, 216.0) : vel;   // 420 kt al suolo: §3.3
+    const auto chi = [&](double qx, double qy) { return basso ? sul_suolo(qx, qy) : (m.quota_m > 0.0 ? m.quota_m : z); };
+    const auto verso_basso = [&](double qx, double qy) {
+        // scende dal transito all'inizio del tratto basso, poi segue
+        if (!basso) {
+            vola(qx, qy, chi(qx, qy), v_lavoro, false);
+            return;
+        }
+        if (!k.elicottero && z_aria > 0.0) {
+            const double d = std::hypot(qx - x, qy - y), giu = std::max((z - sul_suolo(qx, qy)) / 0.1, 3000.0);
+            if (d > giu) vola(x + (qx - x) * (d - giu) / d, y + (qy - y) * (d - giu) / d, z, vel, false);
+            vola(qx, qy, sul_suolo(qx, qy), vel, false);
+            return;
+        }
+        vola(qx, qy, 0.0, v_lavoro, true);
+    };
+    const double t_fine = v.t_partenza + m.tratto_min * 60.0;
+    int passo = 0;
+    if (m.tipo == MissioneMilitare::Tipo::area) {
+        // dentro il rettangolo, da un punto a caso a un altro, finché c'è tempo
+        const auto a_caso = [&](int i, double& qx, double& qy) {
+            if (!terreno_) return;
+            terreno_->metri(m.lat0 + (m.lat1 - m.lat0) * uniforme(h, 100 + 2 * static_cast<std::uint64_t>(i)), m.lon0 + (m.lon1 - m.lon0) * uniforme(h, 101 + 2 * static_cast<std::uint64_t>(i)), qx, qy);
+        };
+        double qx = x, qy = y;
+        a_caso(0, qx, qy);
+        verso_basso(qx, qy);
+        const double t0 = t;
+        while (t - t0 < m.tratto_min * 60.0 && passo < 40) {
+            a_caso(++passo, qx, qy);
+            vola(qx, qy, chi(qx, qy), v_lavoro, basso);
+        }
+    } else if (m.tipo == MissioneMilitare::Tipo::confine) {
+        // lungo il confine, di qua: fino in fondo e ritorno, finché dura il turno
+        std::vector<std::array<double, 2>> linea;
+        const double dentro = 1000.0 + 2000.0 * uniforme(h, 7);
+        // la linea fitta, ogni 2 km, e per ogni punto il più vicino di qua a quella distanza: il confine fa dei gomiti, e dritti non si sta dentro
+        const auto di_qua = [&](double qx, double qy) {
+            static constexpr std::array<std::array<double, 2>, 5> VERSI{{{-1.0, 0.0}, {-0.7, 0.7}, {-0.7, -0.7}, {0.0, 1.0}, {0.0, -1.0}}};
+            for (double r = dentro; r < 12000.0; r += 1000.0)
+                for (const auto& d : VERSI)
+                    if (!a_est(qx + d[0] * r, qy + d[1] * r)) return std::array<double, 2>{qx + d[0] * r, qy + d[1] * r};
+            return std::array<double, 2>{qx - 12000.0, qy};
+        };
+        for (std::size_t n = 0; n + 1 < confine_.size() && terreno_; ++n) {
+            const auto& a = confine_[n];
+            const auto& e = confine_[n + 1];
+            double lat = 0, lon = 0;
+            terreno_->gradi(a[0], a[1], lat, lon);
+            if (lat < m.fascia0 || lat > m.fascia1 || lon < m.fascia_lon0 || lon > m.fascia_lon1) continue;
+            const double l = std::hypot(e[0] - a[0], e[1] - a[1]);
+            const int quanti = std::max(static_cast<int>(l / 2000.0), 1);
+            for (int w = 0; w < quanti; ++w) {
+                const double f = static_cast<double>(w) / quanti;
+                const auto q = di_qua(a[0] + (e[0] - a[0]) * f, a[1] + (e[1] - a[1]) * f);
+                // i gomiti stretti si tagliano: fra un punto e l'altro si deve restare di qua
+                bool libero = true;
+                if (!linea.empty())
+                    for (const double g : {0.25, 0.5, 0.75})
+                        if (a_est(linea.back()[0] + (q[0] - linea.back()[0]) * g, linea.back()[1] + (q[1] - linea.back()[1]) * g)) libero = false;
+                if (libero) linea.push_back(q);
+            }
+        }
+        if (linea.size() >= 2) {
+            // ci si arriva dal punto più vicino alla base, e di lì si riparte per tornare: dritti, si passerebbe di là
+            std::size_t i = 0;
+            for (std::size_t q = 1; q < linea.size(); ++q)
+                if (std::hypot(linea[q][0] - x, linea[q][1] - y) < std::hypot(linea[i][0] - x, linea[i][1] - y)) i = q;
+            const std::size_t casa = i;
+            int verso = uniforme(h, 9) < 0.5 ? 1 : -1;
+            verso_basso(linea[i][0], linea[i][1]);
+            const double a_meta = t + (t_fine - t) * 0.5;
+            bool torna = false;
+            while (passo < 400) {
+                if (!torna && t >= a_meta) {
+                    torna = true;
+                    verso = casa > i ? 1 : -1;
+                }
+                if (torna && i == casa) break;
+                if (!torna && ((verso > 0 && i + 1 >= linea.size()) || (verso < 0 && i == 0))) verso = -verso;
+                i = static_cast<std::size_t>(static_cast<int>(i) + verso);
+                vola(linea[i][0], linea[i][1], 0.0, v_lavoro, basso);
+                ++passo;
+            }
+        }
+    } else if (m.tipo == MissioneMilitare::Tipo::orbita && m.via.size() >= 2) {
+        vola(m.via[0][0], m.via[0][1], m.quota_m, vel, false);
+        while (t < t_fine && passo < 200) {
+            ++passo;
+            const auto& q = m.via[static_cast<std::size_t>(passo) % m.via.size()];
+            vola(q[0], q[1], m.quota_m, vel, false);
+        }
+    } else if (m.tipo == MissioneMilitare::Tipo::trasferta && m.a >= 0) {
+        const BaseMilitare& d = basi_[static_cast<std::size_t>(m.a)];
+        const double l = std::hypot(d.x - x, d.y - y);
+        if (l > 40000.0) vola(x + (d.x - x) * (l - 30000.0) / l, y + (d.y - y) * (l - 30000.0) / l, m.quota_m, vel, false);
+    }
+    // Il ritorno: alla sua base, o a quella dove doveva arrivare, per il suo asse
+    const BaseMilitare& d = m.tipo == MissioneMilitare::Tipo::trasferta && m.a >= 0 ? basi_[static_cast<std::size_t>(m.a)] : b;
+    if (k.elicottero) {
+        vola(d.x, d.y, 0.0, vel, true);
+        v.punti.push_back({t += 30.0, d.x, d.y, d.z});
+        v.t_contatto = t;
+    } else {
+        const double pd = d.pista_deg * G_RAD, dx = std::sin(pd), dy = std::cos(pd);
+        constexpr double FINALE_M = 12000.0, CORSA_M = 900.0;
+        const double zf = d.z + FINALE_M * std::tan(3.0 * G_RAD);
+        const double f_x = d.x - dx * FINALE_M, f_y = d.y - dy * FINALE_M;
+        // chi era basso risale, e torna in alto
+        if (basso) {
+            const double l = std::max(std::hypot(f_x - x, f_y - y), 1.0), su = std::min(z_aria > 0.0 ? 15000.0 : 5000.0, l * 0.5);
+            const double h_su = z_aria > 0.0 ? z_aria : z + 300.0;
+            vola(x + (f_x - x) * su / l, y + (f_y - y) * su / l, std::max(h_su, z + 150.0), vel * 0.8, false);
+        }
+        vola(f_x, f_y, std::max(zf, 0.0), vel * 0.8, false);
+        vola(d.x - dx * 100.0, d.y - dy * 100.0, d.z, k.vat_ms * 1.1, false);
+        v.t_contatto = t;
+        vola(d.x + dx * CORSA_M, d.y + dy * CORSA_M, d.z, 0.5 * k.vat_ms, false);
+        v.terra_coda = 1;
+    }
+    v.t_arrivo = v.fermo_fino = t;
+}
+
+void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
+    const double scarto = quale * 86400.0;
+    const int settimana = ((giorno_anno + 2) % 7 + 7) % 7;
+    const bool feriale = settimana != 0 && settimana != 6;
+    const bool inverno = giorno_anno < 91 || giorno_anno > 304;     // l'ora legale del 1986, più o meno: gli orari sovietici d'inverno, STIMA
+    const bool pausa_estiva = giorno_anno >= 121 && giorno_anno <= 304;   // dal 1/5/1986, maggio–ottobre, 12:30–13:30: §3.5
+    const double autunno = giorno_anno >= 244 && giorno_anno <= 304 ? 1.25 : 1.0;   // le manovre: nel §3.17 ×2–3, qui prudente perché non si conoscono le aree. STIMA
+    for (std::size_t n = 0; n < missioni_.size(); ++n) {
+        const MissioneMilitare& m = missioni_[n];
+        if (m.giorni == 1 && !feriale) continue;
+        const std::uint64_t base_h = seme_ ^ (static_cast<std::uint64_t>(giorno_anno) << 24) ^ ((n + 1) * 0x9E3779B97F4A7C15ull);
+        for (std::size_t q = 0; q < m.basi.size(); ++q) {
+            const std::uint64_t h0 = base_h ^ ((q + 1) * 0xC2B2AE3D27D4EB4Full);
+            if (uniforme(h0, 1) >= m.turno) continue;   // quel reparto oggi fa parco
+            const double quante = m.formazioni * militari_x_ * autunno / static_cast<double>(m.basi.size());
+            const int f_n = static_cast<int>(quante) + (uniforme(h0, 2) < quante - std::floor(quante) ? 1 : 0);
+            const double o0 = inverno && m.inverno0 >= 0.0 ? m.inverno0 : m.ora0, o1 = inverno && m.inverno1 >= 0.0 ? m.inverno1 : m.ora1;
+            for (int f = 0; f < f_n; ++f) {
+                const std::uint64_t h = h0 ^ (static_cast<std::uint64_t>(f + 1) * 0x100000001B3ull);
+                double via = (o0 + (o1 - o0) * (f + uniforme(h, 3)) / std::max(f_n, 1)) * 3600.0;
+                // la pausa di mezzogiorno: chi cadrebbe lì decolla prima, così il tratto basso le sta fuori
+                if (m.pausa && pausa_estiva && via > 11.0 * 3600.0 && via < 13.5 * 3600.0) via = 13.5 * 3600.0 + (via - 11.0 * 3600.0) / 2.0;
+                const int tipo = m.tipi[static_cast<std::size_t>(uniforme(h, 4) * static_cast<double>(m.tipi.size())) % m.tipi.size()];
+                const std::string& sigla = m.nominativi[static_cast<std::size_t>(uniforme(h, 5) * static_cast<double>(m.nominativi.size())) % m.nominativi.size()];
+                const bool patto = basi_[static_cast<std::size_t>(m.basi[q])].patto;
+                const int numero = 10 + static_cast<int>(uniforme(h, 6) * 80.0);
+                VoloCalendario capo;
+                for (int a = 0; a < m.aerei; ++a) {
+                    VoloCalendario v;
+                    v.genere = GenereVolo::militare;
+                    v.missione = m.id;
+                    v.base = m.basi[q];
+                    v.patto = patto;
+                    v.tipo = m.tipi.size() >= static_cast<std::size_t>(m.aerei) ? m.tipi[static_cast<std::size_t>(a)] : tipo;
+                    v.coda = code_++;
+                    v.noto_est = patto;
+                    v.da = v.a = 0;
+                    v.codice_ssr = patto ? 6000 + (v.coda % 8) * 100 + (v.coda % 64) : 7500 + (v.coda % 8) * 10 + (v.coda / 8) % 8;   // Rhein OAT 7500–7577: §5.3. Il Patto: STIMA
+                    // il Patto: un numero di tre cifre; la NATO: parola più capo 01, gregario 02
+                    if (patto) {
+                        char b[8];
+                        std::snprintf(b, sizeof b, "%03d", (std::atoi(sigla.c_str()) + numero + a) % 1000);
+                        v.nominativo = b;
+                    } else {
+                        char b[8];
+                        std::snprintf(b, sizeof b, "%02d", a + 1);
+                        v.nominativo = sigla + " " + std::to_string(numero) + b;
+                    }
+                    if (a == 0) {
+                        v.t_partenza = via;
+                        prepara_militare(v, m, h);
+                        capo = v;
+                    } else {
+                        // il gregario: lo stesso piano, un po' dopo e di lato. Dossier 23 §3.3: 1,5 NM al lato; §3.14: 1'20" fra un decollo e l'altro
+                        const auto spost = uniforme(h, 10 + static_cast<std::uint64_t>(a)) < 0.5 ? -1.0 : 1.0;
+                        const double piu = m.scarto_s * a, lato = m.lato_m * spost * ((a + 1) / 2);
+                        const double pr = basi_[static_cast<std::size_t>(v.base)].pista_deg * G_RAD;
+                        v.t_partenza = capo.t_partenza + piu, v.t_arrivo = capo.t_arrivo + piu, v.t_stacco = capo.t_stacco + piu, v.t_contatto = capo.t_contatto + piu, v.fermo_fino = v.t_arrivo;
+                        v.decolla = capo.decolla, v.atterra = capo.atterra, v.terra_testa = capo.terra_testa, v.terra_coda = capo.terra_coda;
+                        v.punti = capo.punti;
+                        const std::size_t ultimi = v.punti.size();
+                        for (std::size_t q2 = 0; q2 < ultimi; ++q2) {
+                            auto& w = v.punti[q2];
+                            w.t += piu;
+                            // a terra sta sulla pista: di lato solo in aria, gradualmente
+                            const double f = std::min({1.0, static_cast<double>(q2) / 4.0, static_cast<double>(ultimi - 1 - q2) / 4.0});
+                            w.x += std::cos(pr) * lato * f, w.y += -std::sin(pr) * lato * f;
+                        }
+                    }
+                    if (quale != 0) {
+                        // ieri e domani contano solo per quel che tocca oggi
+                        if (quale < 0 && v.t_arrivo < 86400.0) continue;
+                        if (quale > 0 && v.t_partenza > 43200.0) continue;
+                    }
+                    v.t_partenza += scarto, v.t_arrivo += scarto, v.t_stacco += scarto, v.t_contatto += scarto, v.fermo_fino += scarto;
+                    for (auto& w : v.punti) w.t += scarto;
+                    v.oggi = quale == 0;
+                    voli_.push_back(std::move(v));
+                }
+            }
         }
     }
 }

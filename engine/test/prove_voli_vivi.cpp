@@ -189,6 +189,10 @@ std::unique_ptr<VoloProva> davanti(std::string& nome, int& indice, double distan
     double lat = 0, lon = 0;
     terreno().gradi(x, y, lat, lon);
     auto v = std::make_unique<VoloProva>(DATI);
+    RegoleVolo solo_civili;   // così l'indice del volo resta quello di questo calendario
+    solo_civili.traffico_militare = 0.0;
+    solo_civili.caccia = false;
+    v->imposta_regole(solo_civili);
     v->imposta_ora(t);
     v->imposta_partenza(lat, lon, p.z + 150.0 - terreno().quota(x, y), std::fmod(p.prua + 180.0, 360.0));
     v->imposta_sole(290, ora, lat, lon);

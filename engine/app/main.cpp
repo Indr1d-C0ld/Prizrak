@@ -19,6 +19,7 @@
 //   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
 //   prizrak --carta <tacche>,<x>,<y> ...       la carta F3 ingrandita di tante tacche sul punto (x, y) dello schermo
 //   prizrak --radio <canale> ...               con --istantanea-volo: quel canale della scheda; finiti i secondi, va avanti finché qualcuno parla da 3 s
+//   prizrak --regola r_firma=1000 ...          con --istantanea-volo: una regola, in forma di riga del nastro
 //   prizrak --ora <h> ...                      con --istantanea-volo e --da: ora e luce di partenza, in ore del giorno
 //   prizrak --scoppio <lat>,<lon>,<kg> ...     con --istantanea-volo: uno scoppio sul mondo prima dell'immagine, per vedere i danni
 //   prizrak --cella <lat>,<lon>,<km>,<dBZ> ...  con --istantanea-volo: celle temporalesche di prova (a gruppi di quattro); il radar meteo in METEO
@@ -138,8 +139,9 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
-                    const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle, int radio = 0) {
+                    const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle, int radio = 0, const std::string& regola = {}) {
     VoloProva volo(dati);
+    if (!regola.empty()) volo.imposta_regole(RegoleVolo::da_testo(regola + "\n"));
     if (ora_h >= 0.0) volo.imposta_ora(ora_h * 3600.0);
     if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
     if (ora_h >= 0.0 && da.size() == 4) volo.imposta_sole(290, ora_h, da[0], da[1]);   // il 17 ottobre, il giorno dell'eclissi
@@ -168,6 +170,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     for (int i = 0; i < n; ++i) {
         ComandiBanco c;
         c.torretta = i == 0;   // fuori: dopo 4 s l'immagine
+        if (radio > 0 && i == 0) c.volo.quota = true;   // dritto, col SAU: si aspetta
         if (da.size() == 4) {
             // dritti verso il punto scelto, torretta sul primo oggetto della difesa (il centro della batteria) o sull'HPI A
             if (i == 1 && volo.difesa() && !volo.difesa()->istanze().empty()) {
@@ -300,6 +303,7 @@ int main(int argc, char** argv) {
         bool attacco = false;
         double ora_h = -1.0;
         int radio_scelta = 0;
+        std::string regola_scelta;
         std::vector<double> scoppio, celle;
         double secondi = 20.0;
         std::vector<double> da;   // --da lat,lon,metri_sul_terreno,prua
@@ -346,6 +350,7 @@ int main(int argc, char** argv) {
             } else if (a == "--attacco") attacco = true;
             else if (a == "--ora" && i + 1 < argc) ora_h = std::stod(argv[++i]);
             else if (a == "--radio" && i + 1 < argc) radio_scelta = std::stoi(argv[++i]);
+            else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];
             else if (a == "--cella" && i + 1 < argc) {
                 std::string v = argv[++i];
                 for (std::size_t p = 0; p <= v.size();) {
@@ -463,7 +468,7 @@ int main(int argc, char** argv) {
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
         if (!istantanea_r.empty()) return istantanea_replay(dati, istantanea_r, nastro, secondi_r, vista, segui);
         if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista, salva_nastro);
-        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h, scoppio, celle, radio_scelta);
+        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h, scoppio, celle, radio_scelta, regola_scelta);
 
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
         const std::string file_comandi = dati + "/comandi/comandi.toml";

@@ -198,7 +198,7 @@ La pagina è sul tasto **AVI** di STAT, e **CEL** torna alla cellula. In cima, B
 
 | Sigla | Apparato | Che cosa si perde |
 |---|---|---|
-| GEN1, GEN2 | generatori, uno per motore | uno basta. Un motore spento non dà corrente |
+| GEN1, GEN2 | generatori, uno per motore | uno basta. Al minimo reggono; un motore spento non dà corrente |
 | BUS | la corrente | senza generatori si va a batteria, per 20 minuti |
 | INS | inerziale | a tratti **sbaglia** di 60 m al minuto col Doppler, 180 senza; fuori uso si va a stima, con 300 m al minuto; senza Doppler o bussola, «NAV PERSA» |
 | CALC | calcolatore | indice di sgancio, consenso, SAU in rotta, asservimento alla lista. La bomba cade lo stesso, a occhio |

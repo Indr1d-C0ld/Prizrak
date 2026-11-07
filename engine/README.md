@@ -187,6 +187,19 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### I militari in pace e chi si alza (nodo 53, 0.53.0)
+
+- **Calendario** (`data/traffico_aereo/militari.toml`, `genera_militari`, `prepara_militare`): tipi, basi, missioni (`area`, `confine`, `orbita`, `trasferta`) dal §3.17 del dossier 23. Regola `r_traffico_militare`. Reparti a giorni (`turno`), orari d'inverno, pausa di mezzogiorno, formazioni col gregario sullo stesso piano. Il suolo si segue un punto ogni 1,5 km (500 m per gli elicotteri).
+- **Identità:** Patto risponde solo agli interrogatori sovietici e per la batteria occidentale è `annunciato`. NATO codici OAT 7500–7577. Chi passa dalla RDT ha ora `noto_est`.
+- **`ReazioneAerea`** (`app/caccia.*`): `sospetti` a 1 Hz dai quadri (traccia sconosciuta, viva da 3 minuti, sopra i 25 m/s); ordine, scelta del sito, coppia. `passo` a 60 Hz: decollo, vettore sulla traccia, radar vero (`Radar::posiziona`), occhi, scorta. Il Patto: permesso, razzi, raffica, fuoco. Il fuoco è un esito (`P_COLPO`): **nessuna balistica**. Regola `r_caccia`.
+- **Beryoza:** `DifesaAerea::radar_mobili`: la stessa fisica, `Contatto::radar == -1`.
+- **Radio:** `EtereRadio::parla`, `militare_passo`. Canali `GCI_NATO`, `GCI_PATTO`, `VOYEVODA`; quelli con `scheda = false` non sono nell'R-862.
+- **Nastro:** `PRZRPLY6`. I `5` si rivedono senza militari e restano fedeli (provato con un nastro della 0.52).
+- **Impronta del pilota:** `DB65FD3DABE0FE2B`, 25.479 passi. Senza dati del traffico sempre `21310ECDE2A25405`.
+- **Prove:** `test/prove_militari.cpp`: Bitburg, MiG-23 1989, Piper 1983, eco falso, corridoio, un'ora di pace. Per vedere un caccia: `--istantanea-volo f.bmp 900 --da lat,lon,quota,prua --ora 11 --radio 19 --regola r_firma=1000 --vista esterna`.
+- **Correzione:** i generatori non cadono più con la manetta al minimo. `n2` è la frazione fra minimo e massimale, e sotto 0,10 si perdeva la corrente: a 9000 m, dove in equilibrio si sta al minimo, e con la manetta tirata a qualsiasi quota. C'era dal nodo 29. L'ha trovato la sessione dei post in un'immagine.
+- **Non ancora:** conseguenze (nodo 54), esercizi Tango, flush, SAM sovietici. Weapons hold NATO anche in «Porta aperta» se il cielo è aperto: si riallinea nel nodo 55.
+
 ### La radio (nodo 52, 0.52.0)
 
 `app/radio.{hpp,cpp}`: `EtereRadio`. Canali in `data/traffico_aereo/radio.toml` (i 20 della scheda dell'R-862, più il soccorso), una coda per canale con priorità e scadenza. Ogni frase nasce da una pietra miliare del piano (`volo_passo`) o da una decisione (`deviazione`, `traffico`, `rapporto`, `appello`): **nessuna frase senza evento**. `Trasmissione` porta l'evento e il valore detto, e `prove_radio.cpp` li confronta col piano. Read-back, ripetizioni, nominativo scambiato, correzioni e doppie coi tassi del dossier 23 §5.9. Gli ordini (`ordini()`) cambiano il piano quando l'equipaggio ha ripetuto.

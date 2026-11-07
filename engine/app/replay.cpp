@@ -12,7 +12,8 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '5'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '6'};
+constexpr char MAGIA_5[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '5'};   // i nastri fino al nodo 52: uguali, senza i militari
 constexpr char MAGIA_4[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '4'};   // i nastri fino al nodo 48: uguali, volati senza traffico nei radar
 constexpr char MAGIA_3[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '3'};   // i nastri di prima: uguali, senza le regole
 constexpr std::size_t STATO_MASSIMO = 1u << 20;
@@ -312,7 +313,8 @@ void RegistroComandi::salva(const std::string& percorso) const {
 RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) {
     Lettura r{byte};
     r.serve(sizeof MAGIA);
-    const bool nuovo = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool sesto = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool nuovo = sesto || std::equal(std::begin(MAGIA_5), std::end(MAGIA_5), byte.begin());
     const bool con_regole = nuovo || std::equal(std::begin(MAGIA_4), std::end(MAGIA_4), byte.begin());
     if (!con_regole && !std::equal(std::begin(MAGIA_3), std::end(MAGIA_3), byte.begin())) throw std::runtime_error("replay: non è un file di replay di questa versione");
     r.p = sizeof MAGIA;
@@ -354,6 +356,7 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
         r.p += nr;
     }
     if (!nuovo) o.testa.regole += "r_traffico_aereo=0\n";
+    if (!sesto) o.testa.regole += "r_traffico_militare=0\nr_caccia=0\n";
     const std::uint64_t nc = r.varint();
     if (nc != o.passi_ / PASSI_CONTROLLO || nc * 8 > r.restano()) throw std::runtime_error("replay: i punti di controllo non tornano");
     o.controlli_.reserve(nc);

@@ -16,7 +16,6 @@ struct DatiAvionica {
     double p_colpo = 0.2;              // ogni colpo di scheggia ha questa probabilità di prendere anche un apparato
     std::array<double, N> pesi{0.08, 0.08, 0.09, 0.09, 0.05, 0.06, 0.07, 0.06, 0.06, 0.06, 0.06, 0.03, 0.03, 0.04, 0.03, 0.04, 0.04, 0.03, 0.02, 0.01};
     double batteria_s = 1200.0;
-    double giri_generatore = 0.10;     // sotto, il generatore non regge
     double deriva_m_s = 3.0;           // l'inerziale a tratti: quanto si allontana da dove crede di essere
     double spento_tratti = 0.3;        // a tratti: la frazione di tempo in cui non risponde
     double allineamento_s = 5.0;       // senza corrente per tanto, l'inerziale perde l'allineamento

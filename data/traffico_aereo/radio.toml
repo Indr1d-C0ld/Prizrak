@@ -161,12 +161,12 @@ conf = "inventata"
 aeroporto = "NUE"
 
 [[canale]]
-id = "HAJ_TWR"
-stazione = "HANNOVER TOWER"
-khz = 120175
-genere = "torre"
-conf = "inventata"
-aeroporto = "HAJ"
+id = "VOYEVODA"
+stazione = "VOYEVODA"
+khz = 124000
+genere = "base"
+conf = "124,000 torri RDT militari, 1984–89, F4 p.243; Voyevoda è il nome in codice di Nohra"
+base = "NOHRA"
 
 [[canale]]
 id = "LANGEN"
@@ -179,6 +179,33 @@ quota_ft = [0, 24500]
 antenne = [[50.23, 8.46, 910.0], [51.32, 9.55, 500.0]]
 
 [[canale]]
+id = "GCI_NATO"
+stazione = "STRAWBASKET"
+khz = 276800
+genere = "gci"
+conf = "inventata in UHF; STRAW BASKET è Lauda, nome del 1983 (F3 p.246). TAD 631 è un canale, non una frequenza"
+antenne = [[49.56, 9.71, 400.0], [50.498, 9.937, 970.0]]
+
+[[canale]]
+id = "GCI_PATTO"
+stazione = "KRUG"
+khz = 130000
+genere = "gci"
+conf = "130,000 goniometri RDT, 1984–89, F4 p.243, qui per la guida: STIMA. KRUG è il servizio radar NVA"
+antenne = [[51.77, 13.17, 120.0], [51.0, 11.3, 400.0]]
+
+# Questi non stanno nella scheda: chi parla qui non si sente
+[[canale]]
+scheda = false
+id = "HAJ_TWR"
+stazione = "HANNOVER TOWER"
+khz = 120175
+genere = "torre"
+conf = "inventata"
+aeroporto = "HAJ"
+
+[[canale]]
+scheda = false
 id = "KSF_TWR"
 stazione = "KASSEL TURM"
 khz = 118100
@@ -187,6 +214,7 @@ conf = "inventata"
 aeroporto = "KSF"
 
 [[canale]]
+scheda = false
 id = "ERF_TWR"
 stazione = "ERFURT TOWER"
 khz = 118550

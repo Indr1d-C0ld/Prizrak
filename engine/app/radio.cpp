@@ -143,7 +143,14 @@ EtereRadio EtereRadio::carica(const std::string& file, const Terreno& terreno, c
             c.conf = t["conf"].value_or(std::string{});
             c.khz = t["khz"].value_or(0);
             const std::string g = t["genere"].value_or(std::string{"rotta"});
-            c.genere = g == "radar" ? GenereCanale::radar : g == "partenze" ? GenereCanale::partenze : g == "torre" ? GenereCanale::torre : g == "terra" ? GenereCanale::terra : g == "atis" ? GenereCanale::atis : g == "info" ? GenereCanale::info : GenereCanale::rotta;
+            c.genere = g == "radar" ? GenereCanale::radar : g == "partenze" ? GenereCanale::partenze : g == "torre" ? GenereCanale::torre : g == "terra" ? GenereCanale::terra : g == "atis" ? GenereCanale::atis : g == "info" ? GenereCanale::info : g == "base" ? GenereCanale::base : g == "gci" ? GenereCanale::gci : GenereCanale::rotta;
+            c.scheda = t["scheda"].value_or(true);
+            if (c.scheda) ++r.preimpostati_;
+            if (const auto b = t["base"].value<std::string>(); b && !calendario.basi().empty()) {
+                c.base = calendario.indice_base(*b);
+                const BaseMilitare& q = calendario.basi()[static_cast<std::size_t>(c.base)];
+                c.antenne.push_back({q.x, q.y, q.z + 30.0});
+            }
             c.est = t["est"].value_or(false);
             if (const auto* z = t["zona"].as_array(); z && z->size() == 4) {
                 c.ha_zona = true;
@@ -224,6 +231,52 @@ std::string EtereRadio::dove(double x, double y) const {
     static const char* VERSO[8] = {"A NORD", "A NORD-EST", "A EST", "A SUD-EST", "A SUD", "A SUD-OVEST", "A OVEST", "A NORD-OVEST"};
     const double r = std::fmod(std::atan2(x - m->x, y - m->y) / G + 360.0, 360.0);
     return std::to_string(static_cast<int>(std::lround(std::hypot(m->x - x, m->y - y) / 1000.0))) + " KM " + VERSO[static_cast<int>(std::lround(r / 45.0)) % 8] + " DI " + m->nome;
+}
+
+int EtereRadio::canale_id(const std::string& id) const {
+    for (std::size_t k = 0; k < canali_.size(); ++k)
+        if (canali_[k].id == id) return static_cast<int>(k);
+    return -1;
+}
+
+void EtereRadio::parla(const std::string& canale, bool da_terra, double t, double x, double y, double z, const std::string& testo, EventoRadio evento, int priorita) {
+    Messaggio m;
+    m.da_terra = da_terra, m.canale = canale_id(canale), m.evento = evento, m.priorita = priorita, m.voluto = t, m.scade = t + 40.0, m.valore = NIENTE;
+    m.x = x, m.y = y, m.z = z;
+    m.testo = testo;
+    metti(std::move(m));
+}
+
+// Le basi sovietiche: poche parole, in metri, chi parla è il numero. Solo le basi con un canale, e solo decollo e atterraggio. Dossier 23 §5.7, tutto [B]
+void EtereRadio::militare_passo(int i, const VoloCalendario& v, double t) {
+    if (!v.patto) return;
+    int k = -1;
+    for (std::size_t q = 0; q < canali_.size(); ++q)
+        if (canali_[q].base == v.base && v.base >= 0) k = static_cast<int>(q);
+    if (k < 0) return;
+    StatoVolo& s = stati_[static_cast<std::size_t>(i)];
+    const bool primo = !s.visto;
+    s.visto = true;
+    const auto dice = [&](int bit, double tm, const std::string& pilota, const std::string& terra) {
+        if (s.fatti.test(static_cast<std::size_t>(bit)) || t < tm) return;
+        s.fatti.set(static_cast<std::size_t>(bit));
+        if (primo || t - tm > FINESTRA_S) return;
+        Messaggio m;
+        m.canale = k, m.volo = i, m.evento = EventoRadio::base, m.priorita = 3, m.voluto = t, m.scade = t + 40.0, m.valore = NIENTE;
+        m.testo = pilota;
+        Messaggio r;
+        r.da_terra = true, r.canale = k, r.volo = i, r.evento = EventoRadio::base, r.priorita = 2, r.valore = NIENTE;
+        r.testo = terra;
+        m.seguito.push_back(std::move(r));
+        metti(std::move(m));
+    };
+    const std::string& n = v.nominativo;
+    const std::string st = canali_[static_cast<std::size_t>(k)].stazione;
+    dice(0, v.t_partenza - 60.0, st + ", " + n + ", CHIEDO L'AVVIAMENTO", n + ", AVVIAMENTO AUTORIZZO");
+    dice(1, v.t_partenza + 2.0, n + ", PRONTO AL DECOLLO", n + ", DECOLLO AUTORIZZO");
+    const PosaVolo p = v.posa(v.t_partenza + 60.0);
+    dice(2, v.t_partenza + 60.0, n + ", DECOLLO FATTO, QUOTA " + std::to_string(static_cast<int>(std::lround(p.z / 10.0)) * 10), n + ", RICEVUTO, OPERI");
+    dice(3, v.t_arrivo - 90.0, n + ", RIENTRO, PRONTO ALL'ATTERRAGGIO", n + ", ATTERRAGGIO AUTORIZZO");
 }
 
 int EtereRadio::canale_zona(const VoloCalendario& v, double x, double y, double z) const {
@@ -327,6 +380,10 @@ void EtereRadio::passa_a(int i, const VoloCalendario& v, double t, int verso, co
 }
 
 void EtereRadio::volo_passo(int i, const VoloCalendario& v, double t) {
+    if (v.genere == GenereVolo::militare) {
+        militare_passo(i, v, t);
+        return;
+    }
     StatoVolo& s = stati_[static_cast<std::size_t>(i)];
     const bool primo = !s.visto;
     s.visto = true;
@@ -580,6 +637,7 @@ double EtereRadio::emetti(const Messaggio& m, double t0, bool doppia) {
     Trasmissione q;
     q.numero = ++numero_;
     q.t0 = t0, q.canale = m.canale, q.da_terra = m.da_terra, q.volo = m.volo, q.testo = m.testo, q.evento = m.evento, q.valore = m.valore, q.doppia = doppia;
+    q.x = m.x, q.y = m.y, q.z = m.z;
     double durata = pos_e_durata(q);
     if (doppia) {
         durata = std::min(durata, 1.0 + 3.0 * caso(q.numero, 31));

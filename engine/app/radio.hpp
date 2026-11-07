@@ -17,7 +17,7 @@ namespace prizrak {
 class Terreno;
 class QuadroRadar;
 
-enum class GenereCanale : std::uint8_t { rotta, radar, partenze, torre, terra, atis, info, soccorso };
+enum class GenereCanale : std::uint8_t { rotta, radar, partenze, torre, terra, atis, info, soccorso, base, gci };
 
 struct AntennaRadio {
     double x = 0, y = 0, z = 0;
@@ -33,13 +33,15 @@ struct CanaleRadio {
     bool ha_zona = false, est = false;
     double lat0 = 0, lon0 = 0, lat1 = 0, lon1 = 0, z0 = 0, z1 = 0;
     std::vector<int> per;   // solo per chi va o viene da questi aeroporti: i corridoi
+    bool scheda = true;     // tra i venti dell'R-862
+    int base = -1;          // la torre di una base militare: indice in CalendarioAereo::basi()
     std::string frequenza() const;   // «132,15», «118,025»
 };
 
 // Che cosa ha fatto nascere la frase: le prove la confrontano col piano
 enum class EventoRadio : std::uint8_t {
     autorizzazione, rullaggio, cambio, chiamata, pronti, allineamento, decollo, identificato, salita, discesa, pila, lascia_pila, ils, atterraggio, libera, piazzola,
-    riattaccata, mayday, pan, uccello, nebbia, persa, ritrovata, guasto, traffico_ignoto, traffico, separa, riprenda, rapporto, riporto, appello, atis, velocita, vettore, read_back, conferma, ripeta, ripetizione, correzione, stazione_chiama, tasto
+    riattaccata, mayday, pan, uccello, nebbia, persa, ritrovata, guasto, traffico_ignoto, traffico, separa, riprenda, base, gci, intercetta, rapporto, riporto, appello, atis, velocita, vettore, read_back, conferma, ripeta, ripetizione, correzione, stazione_chiama, tasto
 };
 
 struct Trasmissione {
@@ -84,7 +86,10 @@ public:
     std::vector<Ordine>& ordini() { return ordini_; }
     const std::vector<CanaleRadio>& canali() const { return canali_; }   // l'ultimo è il soccorso: non è nella scheda dei 20
     int canale_soccorso() const { return static_cast<int>(canali_.size()) - 1; }
-    int preimpostati() const { return static_cast<int>(canali_.size()) - 1; }
+    int preimpostati() const { return preimpostati_; }
+    int canale_id(const std::string& id) const;
+    // Una frase militare, da chi guida un caccia o da chi lo vola: l'evento è di chi chiama. Da terra parla dalle antenne, se no da quel punto
+    void parla(const std::string& canale, bool da_terra, double t, double x, double y, double z, const std::string& testo, EventoRadio evento, int priorita = 2);
     const std::deque<Trasmissione>& recenti() const { return recenti_; }   // quelle dell'ultimo minuto
     // Chi ascolta in quel punto sente quella trasmissione? Il raggio contro il terreno, con la Terra curva: dossier 23 §5.2
     Ricezione riceve(const Trasmissione& q, double x, double y, double z) const;
@@ -113,6 +118,7 @@ private:
         // un ordine che cambia il piano: il volo lo esegue quando l'ha ricevuto e ripetuto
         bool ordine = false;
         double gradi = 0.0, durata_s = 0.0;
+        double x = 0.0, y = 0.0, z = 0.0;    // chi parla, se non è un volo del calendario
     };
     struct Coda {
         std::vector<Messaggio> attesa;
@@ -132,6 +138,7 @@ private:
     };
 
     void volo_passo(int i, const VoloCalendario& v, double t);
+    void militare_passo(int i, const VoloCalendario& v, double t);
     Arrivo arrivo_di(const VoloCalendario& v) const;
     void passa_a(int i, const VoloCalendario& v, double t, int verso, const std::string& parole_prima = {});   // il cambio di frequenza: «contatti…», read-back, chiamata iniziale
     void metti(Messaggio m);
@@ -157,6 +164,7 @@ private:
     std::vector<Coda> code_;
     std::vector<StatoVolo> stati_;
     std::vector<int> torre_, terra_, radar_, partenze_, atis_;   // per aeroporto; e i canali ATIS
+    int preimpostati_ = 0;
     std::vector<std::uint64_t> coppie_;
     std::vector<Ordine> ordini_;
     bool ricevuto_ = false;   // l'ultimo read-back: l'equipaggio ha capito

@@ -137,6 +137,7 @@ public:
     double antenna() const { return antenna_; }     // gradi dal nord
     bool acceso() const { return acceso_; }
     void accendi(bool si) { acceso_ = si; }
+    void posiziona(double x, double y, double z, double prua_settore) { x_ = x, y_ = y, z_ = z, prua_settore_ = prua_settore; }   // sul naso di un caccia
     bool traccia(int id_bersaglio) const;            // traccia aperta (M su N)
     bool emette_su(int id_bersaglio) const;          // illuminatore puntato su quel bersaglio
     bool traccia_senza_risposta() const;             // una traccia aperta che all'IFF non risponde

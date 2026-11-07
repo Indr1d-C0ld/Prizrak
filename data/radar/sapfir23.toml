@@ -1,0 +1,25 @@
+# Sapfir-23ML, MiG-23ML e MLD. Dossier 02 §3.3: banda X, 50–55 km in manuale, verso il basso −60% [B]. Riferita a 5 m²: STIMA
+nome = "SAPFIR-23"
+banda = "X"
+f_ghz = 9.0
+r_rif_km = 55.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "settore"
+giri_min = 12.0
+settore_deg = 120.0
+el_min_deg = -10.0
+el_max_deg = 30.0
+fascio_az_deg = 3.0
+elaborazione = "mti"
+v_min_ms = 40.0
+h_antenna_m = 0.0
+m_di_n = [2, 3]
+risoluzione_m = 300.0
+ssr_km = 60.0
+interrogatore = "sovietico"
+potenza_picco_kw = 100.0
+guadagno_dbi = 30.0
+falsi_per_ora = 0.0

@@ -1,0 +1,839 @@
+# I voli militari del teatro in pace (nodo 53; dossier 23 §3). Anche loro volano perché hanno un compito e un orario.
+# I volumi sono del 1986 per la Bundeswehr e gli alleati (§3.1), ma le rotte non si sono trovate: le missioni sono la PROPOSTA del §3.17, le aree e le quantità STIMA. Le prestazioni: §3.16, STIMA.
+# Sovietici: orari dal dopo 1990 (§3.14), per il 1986 solo un indizio. Basi: posizioni ricostruite. Nominativi dei reparti del 1986: inventati (§5.4).
+# I Patto non rispondono all'interrogatore occidentale, e per la batteria occidentale non sono un problema finché stanno di là.
+[[tipo]]
+id = "F15"
+modello = "unita/u001_f_15c_d_eagle"
+tas_kt = 470
+fl = [230, 360]
+salita_ft_min = 15000
+discesa_ft_min = 5000
+vat_kt = 150
+scalo_min = 30
+sigma_m2 = 25
+massa_t = 14
+apertura_m = 13.0
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "F16"
+modello = "unita/u002_f_16a_b_e_c_d"
+tas_kt = 450
+fl = [50, 300]
+salita_ft_min = 15000
+discesa_ft_min = 5000
+vat_kt = 140
+scalo_min = 30
+sigma_m2 = 5
+massa_t = 12
+apertura_m = 9.5
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "F4"
+modello = "unita/u003_f_4e_e_f_4f_phantom_ii"
+tas_kt = 450
+fl = [50, 300]
+salita_ft_min = 12000
+discesa_ft_min = 5000
+vat_kt = 150
+scalo_min = 30
+sigma_m2 = 15
+massa_t = 20
+apertura_m = 11.7
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "TORNADO"
+modello = "unita/u007_tornado_ids_gr_1"
+tas_kt = 450
+fl = [50, 300]
+salita_ft_min = 10000
+discesa_ft_min = 5000
+vat_kt = 150
+scalo_min = 30
+sigma_m2 = 8
+massa_t = 22
+apertura_m = 13.9
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "A10"
+modello = "unita/u025_a_10a"
+tas_kt = 300
+fl = [30, 150]
+salita_ft_min = 4000
+discesa_ft_min = 3000
+vat_kt = 120
+scalo_min = 30
+sigma_m2 = 20
+massa_t = 16
+apertura_m = 17.5
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "C130"
+modello = "unita/u040_c_130e_h_hercules_anche_iran"
+tas_kt = 300
+fl = [100, 250]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 120
+scalo_min = 30
+sigma_m2 = 40
+massa_t = 60
+apertura_m = 40.4
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "C160"
+modello = "unita/u059_c_160d_transall"
+tas_kt = 280
+fl = [100, 250]
+salita_ft_min = 1300
+discesa_ft_min = 1500
+vat_kt = 120
+scalo_min = 30
+sigma_m2 = 40
+massa_t = 45
+apertura_m = 40.0
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "E3"
+modello = "unita/u032_e_3a_b_c_sentry"
+tas_kt = 330
+fl = [300, 300]
+salita_ft_min = 2000
+discesa_ft_min = 2000
+vat_kt = 140
+scalo_min = 30
+sigma_m2 = 100
+massa_t = 150
+apertura_m = 44.4
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "RC135"
+modello = "unita/u034_rc_135v_w"
+tas_kt = 400
+fl = [300, 350]
+salita_ft_min = 2000
+discesa_ft_min = 2000
+vat_kt = 140
+scalo_min = 30
+sigma_m2 = 80
+massa_t = 120
+apertura_m = 39.9
+risponde_est = false
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "AH1"
+modello = "unita/u084_ah_1s_ah_1f_cobra"
+tas_kt = 120
+fl = [1, 3]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 60
+scalo_min = 30
+sigma_m2 = 5
+massa_t = 4.5
+apertura_m = 13.4
+risponde_est = false
+modo_c = true
+elicottero = true
+[[tipo]]
+id = "OH58"
+modello = "unita/u089_oh_58a_c_kiowa"
+tas_kt = 100
+fl = [1, 3]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 60
+scalo_min = 30
+sigma_m2 = 3
+massa_t = 1.3
+apertura_m = 10.8
+risponde_est = false
+modo_c = true
+elicottero = true
+[[tipo]]
+id = "PAH1"
+modello = "unita/u085_bo_105p_pah_1"
+tas_kt = 115
+fl = [1, 3]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 60
+scalo_min = 30
+sigma_m2 = 3
+massa_t = 2.3
+apertura_m = 9.8
+risponde_est = false
+modo_c = true
+elicottero = true
+[[tipo]]
+id = "UH1"
+modello = "unita/u090_uh_1h_uh_1d"
+tas_kt = 110
+fl = [1, 5]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 60
+scalo_min = 30
+sigma_m2 = 8
+massa_t = 4.3
+apertura_m = 14.6
+risponde_est = false
+modo_c = true
+elicottero = true
+[[tipo]]
+id = "MIG21"
+modello = "unita/u311_mig_21bis"
+tas_kt = 480
+fl = [100, 300]
+salita_ft_min = 15000
+discesa_ft_min = 5000
+vat_kt = 170
+scalo_min = 30
+sigma_m2 = 3
+massa_t = 8
+apertura_m = 7.2
+risponde_est = true
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "MIG23"
+modello = "unita/u313_mig_23mld"
+tas_kt = 520
+fl = [70, 300]
+salita_ft_min = 15000
+discesa_ft_min = 5000
+vat_kt = 170
+scalo_min = 30
+sigma_m2 = 6
+massa_t = 15
+apertura_m = 13.9
+risponde_est = true
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "MIG27"
+modello = "unita/u314_mig_27k_d_m"
+tas_kt = 480
+fl = [10, 30]
+salita_ft_min = 9000
+discesa_ft_min = 4000
+vat_kt = 170
+scalo_min = 30
+sigma_m2 = 6
+massa_t = 17
+apertura_m = 13.9
+risponde_est = true
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "SU17"
+modello = "unita/u325_su_17m3_su_17m4"
+tas_kt = 460
+fl = [10, 30]
+salita_ft_min = 9000
+discesa_ft_min = 4000
+vat_kt = 170
+scalo_min = 30
+sigma_m2 = 8
+massa_t = 16
+apertura_m = 13.7
+risponde_est = true
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "SU24"
+modello = "unita/u322_su_24_su_24m"
+tas_kt = 490
+fl = [10, 260]
+salita_ft_min = 9000
+discesa_ft_min = 4000
+vat_kt = 170
+scalo_min = 30
+sigma_m2 = 15
+massa_t = 36
+apertura_m = 17.6
+risponde_est = true
+modo_c = true
+elicottero = false
+[[tipo]]
+id = "MI24"
+modello = "unita/u341_mi_24v_mi_24p"
+tas_kt = 135
+fl = [2, 8]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 60
+scalo_min = 30
+sigma_m2 = 15
+massa_t = 11
+apertura_m = 17.3
+risponde_est = true
+modo_c = true
+elicottero = true
+[[tipo]]
+id = "MI8"
+modello = "unita/u342_mi_8t_mi_8mt"
+tas_kt = 115
+fl = [2, 8]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 60
+scalo_min = 30
+sigma_m2 = 20
+massa_t = 11
+apertura_m = 21.3
+risponde_est = true
+modo_c = true
+elicottero = true
+[[tipo]]
+id = "AN26"
+modello = "unita/u338_an_26"
+tas_kt = 230
+fl = [100, 250]
+salita_ft_min = 1500
+discesa_ft_min = 1500
+vat_kt = 110
+scalo_min = 30
+sigma_m2 = 20
+massa_t = 24
+apertura_m = 29.2
+risponde_est = true
+modo_c = true
+elicottero = false
+[[base]]
+id = "SICKELS"
+nome = "Sickels AAF"
+lat = 50.542
+lon = 9.645
+pista = 93
+patto = false
+[[base]]
+id = "FRITZLAR"
+nome = "Fritzlar"
+lat = 51.114
+lon = 9.288
+pista = 118
+patto = false
+[[base]]
+id = "FULDATAL"
+nome = "Fuldatal"
+lat = 51.36
+lon = 9.53
+pista = 90
+patto = false
+[[base]]
+id = "RHEIN_MAIN"
+nome = "Rhein-Main"
+lat = 50.031
+lon = 8.554
+pista = 70
+patto = false
+[[base]]
+id = "RAMSTEIN"
+nome = "Ramstein"
+lat = 49.437
+lon = 7.6
+pista = 80
+patto = false
+[[base]]
+id = "HAHN"
+nome = "Hahn"
+lat = 49.95
+lon = 7.26
+pista = 40
+patto = false
+[[base]]
+id = "SPANGDAHLEM"
+nome = "Spangdahlem"
+lat = 49.97
+lon = 6.69
+pista = 50
+patto = false
+[[base]]
+id = "BITBURG"
+nome = "Bitburg"
+lat = 49.945
+lon = 6.565
+pista = 60
+patto = false
+[[base]]
+id = "NOERVENICH"
+nome = "Nörvenich"
+lat = 50.83
+lon = 6.66
+pista = 80
+patto = false
+[[base]]
+id = "BUECHEL"
+nome = "Büchel"
+lat = 50.17
+lon = 7.06
+pista = 30
+patto = false
+[[base]]
+id = "PFERDSFELD"
+nome = "Pferdsfeld"
+lat = 49.859
+lon = 7.602
+pista = 87
+patto = false
+[[base]]
+id = "SEMBACH"
+nome = "Sembach"
+lat = 49.509
+lon = 7.87
+pista = 70
+patto = false
+[[base]]
+id = "GEILENKIRCHEN"
+nome = "Geilenkirchen"
+lat = 50.96
+lon = 6.04
+pista = 90
+patto = false
+[[base]]
+id = "WILDENRATH"
+nome = "Wildenrath"
+lat = 51.11
+lon = 6.22
+pista = 90
+patto = false
+[[base]]
+id = "SOESTERBERG"
+nome = "Soesterberg"
+lat = 52.13
+lon = 5.27
+pista = 90
+patto = false
+[[base]]
+id = "NEUBURG"
+nome = "Neuburg"
+lat = 48.71
+lon = 11.21
+pista = 90
+patto = false
+[[base]]
+id = "WITTMUND"
+nome = "Wittmund"
+lat = 53.55
+lon = 7.67
+pista = 80
+patto = false
+[[base]]
+id = "NOHRA"
+nome = "Nohra"
+lat = 51.0
+lon = 11.26
+pista = 90
+patto = true
+[[base]]
+id = "HASSLEBEN"
+nome = "Hassleben"
+lat = 51.27
+lon = 11.0
+pista = 90
+patto = true
+[[base]]
+id = "KOETHEN"
+nome = "Köthen"
+lat = 51.72
+lon = 11.95
+pista = 100
+patto = true
+[[base]]
+id = "ALTENBURG"
+nome = "Altenburg"
+lat = 50.98
+lon = 12.51
+pista = 40
+patto = true
+[[base]]
+id = "ZERBST"
+nome = "Zerbst"
+lat = 52.0
+lon = 12.145
+pista = 66
+patto = true
+[[base]]
+id = "MERSEBURG"
+nome = "Merseburg"
+lat = 51.36
+lon = 11.94
+pista = 100
+patto = true
+[[base]]
+id = "ALLSTEDT"
+nome = "Allstedt"
+lat = 51.38
+lon = 11.45
+pista = 70
+patto = true
+[[base]]
+id = "HOLZDORF"
+nome = "Holzdorf"
+lat = 51.77
+lon = 13.17
+pista = 90
+patto = true
+[[base]]
+id = "GROSSENHAIN"
+nome = "Großenhain"
+lat = 51.31
+lon = 13.56
+pista = 100
+patto = true
+[[base]]
+id = "SPERENBERG"
+nome = "Sperenberg"
+lat = 52.14
+lon = 13.31
+pista = 90
+patto = true
+# --- le missioni. tipo: area (voli dentro un rettangolo), confine (lungo il confine, di qua), orbita (avanti e indietro fra due punti), trasferta (da una base a un'altra)
+# formazioni: al giorno per base che vola. ore: quando. giorni: feriali o tutti. turno: la probabilità che quel reparto voli quel giorno (§3.14)
+# Addestramento jet basso NATO: lun–ven 9–17, pausa 12:30–13:30 mag–ott, 42 min bassi, in alto fino all'area. Fulda è fuori dalle aree: l'area è il Nordhessen (STIMA, §3.4)
+[[missione]]
+id = "BASSO_F16"
+tipo = "area"
+basi = ["HAHN", "RAMSTEIN"]
+aerei = ["F16"]
+nominativi = ["VIPER", "DRAGON"]
+formazioni = 6.0
+ore = [9.0, 16.0]
+giorni = "feriali"
+pausa = true
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 2800.0
+quota_agl_m = 150.0
+transito_m = 5500.0
+tratto_min = 42.0
+zona = [50.9, 8.6, 51.7, 9.8]
+[[missione]]
+id = "BASSO_TORNADO"
+tipo = "area"
+basi = ["NOERVENICH", "BUECHEL"]
+aerei = ["TORNADO"]
+nominativi = ["GERMAN AIR FORCE", "TIGER"]
+formazioni = 5.0
+ore = [9.0, 16.0]
+giorni = "feriali"
+pausa = true
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 2800.0
+quota_agl_m = 150.0
+transito_m = 5500.0
+tratto_min = 42.0
+zona = [50.9, 8.6, 51.7, 9.8]
+[[missione]]
+id = "BASSO_F4"
+tipo = "area"
+basi = ["PFERDSFELD", "SPANGDAHLEM"]
+aerei = ["F4"]
+nominativi = ["GERMAN AIR FORCE", "SNAKE"]
+formazioni = 4.0
+ore = [9.0, 16.0]
+giorni = "feriali"
+pausa = true
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 2800.0
+quota_agl_m = 180.0
+transito_m = 5500.0
+tratto_min = 40.0
+zona = [50.2, 8.6, 51.0, 9.6]
+[[missione]]
+id = "A10"
+tipo = "area"
+basi = ["SEMBACH"]
+aerei = ["A10"]
+nominativi = ["HOG"]
+formazioni = 3.0
+ore = [9.0, 16.0]
+giorni = "feriali"
+pausa = true
+aerei_formazione = 2
+scarto_s = 30.0
+lato_m = 1500.0
+quota_agl_m = 150.0
+transito_m = 3000.0
+tratto_min = 50.0
+zona = [50.2, 9.2, 50.7, 9.8]
+# 11° ACR: ogni giorno, anche di notte, parallela al confine, 1–3 km dentro: 1–2 coppie a turni di 2 ore (§3.7)
+[[missione]]
+id = "CONFINE_USA"
+tipo = "confine"
+basi = ["SICKELS"]
+aerei = ["AH1", "OH58"]
+nominativi = ["THUNDERHORSE"]
+formazioni = 12.0
+ore = [0.0, 24.0]
+giorni = "tutti"
+aerei_formazione = 2
+scarto_s = 15.0
+lato_m = 400.0
+quota_agl_m = 80.0
+tratto_min = 110.0
+fascia_lat = [50.45, 51.1]
+fascia_lon = [9.5, 10.45]   # il settore di Fulda: l'11° ACR
+[[missione]]
+id = "BGS"
+tipo = "confine"
+basi = ["FULDATAL"]
+aerei = ["UH1"]
+nominativi = ["BUNDESGRENZSCHUTZ"]
+formazioni = 0.5
+ore = [8.0, 16.0]
+giorni = "feriali"
+aerei_formazione = 1
+quota_agl_m = 200.0
+tratto_min = 70.0
+fascia_lat = [50.8, 51.5]
+fascia_lon = [9.5, 10.45]
+[[missione]]
+id = "HEERESFLIEGER"
+tipo = "area"
+basi = ["FRITZLAR"]
+aerei = ["PAH1"]
+nominativi = ["GERMAN ARMY"]
+formazioni = 4.0
+ore = [8.5, 16.0]
+giorni = "feriali"
+aerei_formazione = 2
+scarto_s = 20.0
+lato_m = 300.0
+quota_agl_m = 60.0
+tratto_min = 70.0
+zona = [50.6, 9.2, 51.3, 9.7]
+[[missione]]
+id = "TRASPORTO_USA"
+tipo = "trasferta"
+basi = ["RHEIN_MAIN"]
+a = "RAMSTEIN"
+aerei = ["C130"]
+nominativi = ["HERKY"]
+formazioni = 4.0
+ore = [8.0, 18.0]
+giorni = "feriali"
+aerei_formazione = 1
+quota_m = 5000.0
+# E-3A: un'orbita quasi ogni feriale, a 150–300 km dal confine, 9150 m. Le orbite vere del 1986 non si sono trovate (§3.11)
+[[missione]]
+id = "AWACS"
+tipo = "orbita"
+basi = ["GEILENKIRCHEN"]
+aerei = ["E3"]
+nominativi = ["NATO"]
+formazioni = 0.9
+ore = [6.0, 8.0]
+giorni = "feriali"
+aerei_formazione = 1
+quota_m = 9150.0
+tratto_min = 480.0
+via = [[50.6, 7.0], [51.6, 7.2]]
+# La ricognizione al confine: 236 voli l'anno su tutto il confine (§3.7); questo è il pezzo che ci riguarda
+[[missione]]
+id = "RICOGNIZIONE"
+tipo = "orbita"
+basi = ["RHEIN_MAIN"]
+aerei = ["C130", "RC135"]
+nominativi = ["ASK", "HERKY"]
+formazioni = 0.35
+ore = [8.0, 15.0]
+giorni = "tutti"
+aerei_formazione = 1
+quota_m = 8000.0
+tratto_min = 120.0
+via = [[50.2, 9.5], [51.4, 9.4]]
+# Sovietici: zveno di 4, 1'20" l'uno, 2–4 giorni di volo a settimana per reggimento, 20–40 min (§3.14). D'inverno più tardi
+[[missione]]
+id = "REGG_MIG23"
+tipo = "area"
+basi = ["KOETHEN", "MERSEBURG", "ZERBST"]
+aerei = ["MIG23"]
+nominativi = ["203"]
+formazioni = 8.0
+ore = [9.0, 18.0]
+ore_inverno = [15.0, 21.0]
+giorni = "feriali"
+turno = 0.55
+aerei_formazione = 4
+scarto_s = 80.0
+lato_m = 800.0
+quota_m = 5000.0
+tratto_min = 25.0
+zona = [51.0, 11.4, 52.4, 13.0]
+[[missione]]
+id = "REGG_MIG27"
+tipo = "area"
+basi = ["ALTENBURG", "ALLSTEDT"]
+aerei = ["MIG27", "SU17"]
+nominativi = ["301"]
+formazioni = 6.0
+ore = [9.0, 18.0]
+ore_inverno = [15.0, 21.0]
+giorni = "feriali"
+turno = 0.55
+aerei_formazione = 4
+scarto_s = 80.0
+lato_m = 800.0
+quota_agl_m = 400.0
+transito_m = 2000.0
+tratto_min = 25.0
+zona = [50.7, 11.2, 51.5, 12.6]
+# il volo meteo prima dei voli: MiG-23UB, 15 min
+[[missione]]
+id = "METEO_SOV"
+tipo = "area"
+basi = ["KOETHEN"]
+aerei = ["MIG23"]
+nominativi = ["100"]
+formazioni = 1.0
+ore = [8.0, 8.2]
+ore_inverno = [14.0, 14.2]
+giorni = "feriali"
+aerei_formazione = 1
+quota_m = 4000.0
+tratto_min = 8.0
+zona = [51.3, 11.6, 52.0, 12.6]
+# Elicotteri di Nohra e Hassleben: Nohra–Ohrdruf, feriali, e ronde la sera
+[[missione]]
+id = "ELI_SOV"
+tipo = "area"
+basi = ["NOHRA", "HASSLEBEN"]
+aerei = ["MI24", "MI8"]
+nominativi = ["214"]
+formazioni = 6.0
+ore = [9.0, 21.0]
+giorni = "feriali"
+aerei_formazione = 2
+scarto_s = 25.0
+lato_m = 300.0
+quota_agl_m = 120.0
+tratto_min = 45.0
+zona = [50.7, 10.6, 51.2, 11.4]
+[[missione]]
+id = "BOMB_SOV"
+tipo = "area"
+basi = ["GROSSENHAIN"]
+aerei = ["SU24"]
+nominativi = ["505"]
+formazioni = 3.0
+ore = [17.0, 23.0]
+ore_inverno = [17.0, 23.0]
+giorni = "feriali"
+turno = 0.4
+aerei_formazione = 2
+scarto_s = 90.0
+lato_m = 1500.0
+quota_agl_m = 300.0
+transito_m = 4000.0
+tratto_min = 40.0
+zona = [50.8, 12.0, 51.8, 13.6]
+[[missione]]
+id = "TRASPORTO_SOV"
+tipo = "trasferta"
+basi = ["SPERENBERG"]
+a = "MERSEBURG"
+aerei = ["AN26"]
+nominativi = ["AEROFLOT"]
+formazioni = 3.0
+ore = [8.0, 17.0]
+giorni = "feriali"
+aerei_formazione = 1
+quota_m = 3000.0
+# --- chi può decollare per una traccia che nessuno sa dire chi sia. §3.8, §3.10, §3.13. Pronto: dal comando al primo in pista ---
+[[allarme]]
+id = "BITBURG"
+base = "BITBURG"
+tipo = "F15"
+nominativo = "LIMA ALPHA"
+radar = "apg63"
+pronto_s = 300.0        # 5 min [A]
+separazione_s = 15.0
+autonomia_min = 90.0
+[[allarme]]
+id = "SOESTERBERG"
+base = "SOESTERBERG"
+tipo = "F15"
+nominativo = "LIMA GOLF"
+radar = "apg63"
+pronto_s = 300.0        # non indicato: come Bitburg, STIMA
+separazione_s = 15.0    # [M], caso del 1989
+autonomia_min = 90.0
+[[allarme]]
+id = "WILDENRATH"
+base = "WILDENRATH"
+tipo = "F4"
+nominativo = "BATTLE FLIGHT"
+radar = "apg63"
+pronto_s = 300.0        # 2 min in cabina o 5 in hangar: C24
+separazione_s = 20.0
+autonomia_min = 70.0
+[[allarme]]
+id = "NEUBURG"
+base = "NEUBURG"
+tipo = "F4"
+nominativo = "ALARMROTTE"
+radar = "apg63"
+pronto_s = 600.0        # non trovato per il 1986: STIMA 5–15
+separazione_s = 20.0
+autonomia_min = 70.0
+[[allarme]]
+id = "WITTMUND"
+base = "WITTMUND"
+tipo = "F4"
+nominativo = "ALARMROTTE"
+radar = "apg63"
+pronto_s = 600.0
+separazione_s = 20.0
+autonomia_min = 70.0
+[[allarme]]
+id = "KOETHEN_DHS"
+base = "KOETHEN"
+tipo = "MIG23"
+nominativo = "214"
+radar = "sapfir23"
+pronto_s = 300.0        # tempi GSVG non trovati: come la NVA, STIMA
+separazione_s = 20.0
+autonomia_min = 40.0
+patto = true
+[[allarme]]
+id = "HOLZDORF_DHS"
+base = "HOLZDORF"
+tipo = "MIG21"
+nominativo = "714"
+radar = "rp21"
+pronto_s = 240.0        # 4 min di giorno, 5 di notte, Stufe I: §3.13
+pronto_notte_s = 300.0
+separazione_s = 20.0
+autonomia_min = 35.0
+patto = true
+[[allarme]]
+id = "NOHRA_ELI"
+base = "NOHRA"
+tipo = "MI24"
+nominativo = "336"
+pronto_s = 420.0        # STIMA: caso del 1983, 5 min fra l'identificazione e i due elicotteri in zona
+separazione_s = 20.0
+autonomia_min = 60.0
+patto = true
+lento = true

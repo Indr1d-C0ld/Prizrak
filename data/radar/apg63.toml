@@ -1,0 +1,24 @@
+# AN/APG-63, F-15C. Dossier 04 §3.3: banda X, Doppler a impulsi, picco 5,2 kW [M]; 150 km su un caccia (STIMA, riferita qui a 5 m²)
+nome = "APG-63"
+banda = "X"
+f_ghz = 9.7
+r_rif_km = 150.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "settore"
+giri_min = 12.0
+settore_deg = 120.0
+el_min_deg = -30.0
+el_max_deg = 30.0
+fascio_az_deg = 2.5
+elaborazione = "pd"
+v_min_ms = 25.0
+h_antenna_m = 0.0
+m_di_n = [2, 3]
+risoluzione_m = 150.0
+ssr_km = 100.0
+potenza_picco_kw = 5.2
+guadagno_dbi = 34.0
+falsi_per_ora = 0.0

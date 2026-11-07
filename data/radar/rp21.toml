@@ -1,0 +1,25 @@
+# RP-21 «Sapfir-21», MiG-21 delle LSK/LV: niente vista verso il basso. Dossier 23 §3.16: portata e banda STIMA
+nome = "RP-21"
+banda = "X"
+f_ghz = 9.0
+r_rif_km = 30.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "settore"
+giri_min = 12.0
+settore_deg = 60.0
+el_min_deg = -2.0
+el_max_deg = 25.0
+fascio_az_deg = 4.0
+elaborazione = "nessuna"
+v_min_ms = 0.0
+h_antenna_m = 0.0
+m_di_n = [2, 3]
+risoluzione_m = 400.0
+ssr_km = 30.0
+interrogatore = "sovietico"
+potenza_picco_kw = 100.0
+guadagno_dbi = 28.0
+falsi_per_ora = 0.0

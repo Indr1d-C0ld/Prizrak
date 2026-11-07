@@ -52,6 +52,7 @@
 #include "quadro_radar.hpp"
 #include "radio.hpp"
 #include "voli_vivi.hpp"
+#include "caccia.hpp"
 #include "traffico_aereo.hpp"
 
 namespace prizrak {
@@ -847,6 +848,11 @@ private:
     void disegna_striscia_radio(Tela& t, int x, int y, int w) const;
     void pagina_radio_vhf(int y);
     void caduti_passo();
+    std::unique_ptr<ReazioneAerea> reazione_;
+    bool reazione_provata_ = false;
+    void reazione_passo(double t, double dt);
+    void reazione_sospetti(double t);
+    std::vector<Istanza> istanze_caccia_;
     std::unique_ptr<VoliVivi> voli_vivi_;
     std::unordered_set<int> avvistati_;
     PosaVolo posa_volo(int i, double t, bool liscia) const;   // dov'è davvero: dal piano, o dal suo stato se è vivo
@@ -935,6 +941,8 @@ public:
         return true;
     }
     const VoliVivi* voli_vivi() const { return voli_vivi_.get(); }
+    const ReazioneAerea* reazione() const { return reazione_.get(); }
+    ReazioneAerea* reazione_prova() { return reazione_.get(); }
     const EtereRadio* etere() const { return etere_.get(); }
     EtereRadio* etere_prova() { return etere_.get(); }
     int radio_preimpostato() const;
