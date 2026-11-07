@@ -379,6 +379,9 @@ ComandiBanco Ingressi::comandi_passo() {
     c.aerofreno = attiva(Azione::aerofreno);
     c.autentica = fronte(Azione::autentica);
     c.blocco_appunti = fronte(Azione::blocco_appunti);
+    c.visiera = fronte(Azione::visiera);
+    c.freni = attiva(Azione::freni);
+    c.freno_fermo = fronte(Azione::freno_fermo);
     c.luce_cabina = fronte(Azione::luce_cabina);
     c.aiuti = fronte(Azione::aiuti);
     c.opzioni = fronte(Azione::opzioni);

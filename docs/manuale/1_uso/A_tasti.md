@@ -94,6 +94,9 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `W` | `aerofreno` | tenuto, apre l'aerofreno. Col clic sul tasto 2 delle manette resta aperto finché non riclicchi |
 | | `carrello_emergenza` | senza tasto di serie, si assegna dalle opzioni: la bombola del carrello d'emergenza. Di serie il clic sulla maniglia EM.CARR accanto alle manette |
 | `D` | `autentica` | il lampo col codice delle quattro ruote (anche col clic su LAMPO sul pannello RADIO, `F8`). Emette |
+| `F` | `visiera` | la visiera del casco, su o giù: scurisce tutto, e il Sole dà meno fastidio (§3.11) |
+| `Backspace` | `freni` | tenuto, i freni alle ruote. Oltre un quarto di pedaliera il freno di quel lato scarica l'altro |
+| `End` | `freno_fermo` | il freno di stazionamento: tirato o via. Sulla pista parti con questo tirato |
 | `V` | `blocco_appunti` | il blocco in cabina con la carta del giorno: si apre e si chiude in qualunque vista |
 | `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |
 | `J` | `luce_cabina` | la manopola ROSSA della cabina, in ciclo 0, 1, 2, 3 (anche col clic sulla console sinistra, `F8`): di notte si legge la carta `F3`, e fuori si vede meno, anche per due minuti dopo averla spenta |

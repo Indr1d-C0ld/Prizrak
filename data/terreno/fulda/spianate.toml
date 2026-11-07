@@ -1,0 +1,10 @@
+# Dove il terreno è stato spianato (nodo 59). Il DSM da 90 m non è una pista: alberi e rilievi di 20 m la farebbero saltare. Letto da engine/nucleo/src/terreno.cpp.
+# INVENZIONE DI PROGETTO come la base, dossier 26: l'Oggetto «Sosna», nel poligono di Ohrdruf.
+[[spianata]]
+nome = "Sosna"
+lat = 50.810
+lon = 10.840
+prua = 60.0
+lunghezza_m = 2800.0
+larghezza_m = 240.0
+raccordo_m = 500.0

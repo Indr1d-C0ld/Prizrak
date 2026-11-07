@@ -65,6 +65,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.partenza[1] = (*pa)["lon"].value_or(d.partenza[1]);
         d.partenza[2] = (*pa)["sul_terreno_m"].value_or(d.partenza[2]);
         d.partenza[3] = (*pa)["prua"].value_or(d.partenza[3]);
+        d.decollo = (*pa)["decollo"].value_or(d.decollo);
     }
     if (const auto* r = t["rotta"].as_array())
         for (const auto& n : *r)

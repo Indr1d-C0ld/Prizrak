@@ -268,7 +268,7 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
     const double ph = s.p * d.apertura / (2 * v), qh = s.qr * d.corda / (2 * v), rh = s.r * d.apertura / (2 * v);
     const double de_r = de * GRADI, da_r = da * GRADI, dr_r = dr * GRADI;
 
-    const double cl = d.cl_alfa(ad) * d.cl_mach(f.mach) + d.cl_q * qh + d.cl_de * de_r + ca_.dcl;
+    const double cl = (d.cl_alfa(ad) * d.cl_mach(f.mach) + d.cl_q * qh + d.cl_de * de_r) * ca_.effetto_suolo + ca_.dcl;
     double k;
     const double acl = std::abs(cl);
     const double k_sub = acl <= d.cl_rottura ? d.k_sub
@@ -302,8 +302,89 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
 }
 }  // namespace
 
+ContattoSuolo contatto_ruote(const Configurazione& conf, double suolo_z, double v_kmh, double pedaliera, double freno, bool pista, bool idraulica) {
+    const DatiConfigurazione& d = conf.dati();
+    ContattoSuolo q;
+    q.suolo_z = suolo_z;
+    q.mu_rot = pista ? d.su_mu_rot : d.su_mu_rot_erba;
+    q.mu_lat = pista ? d.su_mu_lat : d.su_mu_lat_erba;
+    q.mu_freno = pista ? d.su_mu_freni : d.su_mu_freni_erba;
+    const double v = std::abs(v_kmh);
+    const double t1 = std::clamp((v - d.su_v0) / 30.0, 0.0, 1.0), t2 = std::clamp((v - d.su_v1) / 30.0, 0.0, 1.0);
+    const double corsa = (d.su_sterzo0 + (d.su_sterzo1 - d.su_sterzo0) * t1) * (1.0 - t2);
+    for (int i = 0; i < 3; ++i) {
+        GambaSuolo& g = q.gambe[static_cast<std::size_t>(i)];
+        const auto& dg = d.gambe[static_cast<std::size_t>(i)];
+        g.x = dg.x, g.y = dg.y, g.z = dg.z, g.k = dg.k, g.c = dg.c;
+        g.fuori = conf.gamba_bloccata_giu(i);
+        q.attivo = q.attivo || g.fuori;
+        if (dg.y == 0.0) {
+            if (idraulica) g.sterzo = pedaliera * corsa;
+        } else {
+            const double scarica = std::clamp(((dg.y < 0.0 ? pedaliera : -pedaliera) - 0.25) / 0.75, 0.0, 1.0);
+            g.freno_n = d.su_freno * freno * (1.0 - scarica);
+        }
+    }
+    return q;
+}
+
+void Aereo::ruote(const StatoVolo& s, double& fx, double& fy, double& fz, double& l, double& m, double& n) const {
+    const Dcm c(s.q);
+    for (const GambaSuolo& g : contatto_.gambe) {
+        if (!g.fuori) continue;
+        // dov'è la ruota: corpo → NED → su
+        const double rd = c.m[0][2] * g.x + c.m[1][2] * g.y + c.m[2][2] * g.z;
+        const double p = contatto_.suolo_z - (s.z - rd);   // quanto è dentro il suolo
+        if (p <= 0.0) continue;
+        // la sua velocità: del corpo, più la rotazione, più il vento: rispetto al suolo
+        const double ux = s.u + s.qr * g.z - s.r * g.y, uy = s.v + s.r * g.x - s.p * g.z, uz = s.w + s.p * g.y - s.qr * g.x;
+        const double vn = c.m[0][0] * ux + c.m[1][0] * uy + c.m[2][0] * uz + vento_n_;
+        const double ve = c.m[0][1] * ux + c.m[1][1] * uy + c.m[2][1] * uz + vento_e_;
+        const double vd = c.m[0][2] * ux + c.m[1][2] * uy + c.m[2][2] * uz;
+        const double N = std::max(0.0, g.k * p + g.c * vd);
+        // dove punta: l'asse del corpo girato dallo sterzo, sul piano orizzontale
+        const double cs = std::cos(g.sterzo * GRADI), ss = std::sin(g.sterzo * GRADI);
+        double hn = c.m[0][0] * cs + c.m[1][0] * ss, he = c.m[0][1] * cs + c.m[1][1] * ss;
+        const double hh = std::max(std::hypot(hn, he), 1e-6);
+        hn /= hh, he /= hh;
+        const double ln = -he, le = hn;
+        const double vlon = vn * hn + ve * he, vlat = vn * ln + ve * le;
+        // fermo la gomma tiene di più che strisciando
+        const double mu_f = std::abs(vlon) < 0.5 ? 0.9 : contatto_.mu_freno;
+        const double lim_lon = contatto_.mu_rot * N + std::min(g.freno_n, mu_f * N), lim_lat = contatto_.mu_lat * N;
+        const double flon = std::clamp(-vlon * (g.freno_n > 0.0 ? 1.0e6 : 1.0e5), -lim_lon, lim_lon), flat = std::clamp(-vlat * 6.0e4, -lim_lat, lim_lat);
+        const double fn = flon * hn + flat * ln, fe = flon * he + flat * le, fd = -N;
+        const double bx = c.m[0][0] * fn + c.m[0][1] * fe + c.m[0][2] * fd;
+        const double by = c.m[1][0] * fn + c.m[1][1] * fe + c.m[1][2] * fd;
+        const double bz = c.m[2][0] * fn + c.m[2][1] * fe + c.m[2][2] * fd;
+        fx += bx, fy += by, fz += bz;
+        l += g.y * bz - g.z * by;
+        m += g.z * bx - g.x * bz;
+        n += g.x * by - g.y * bx;
+    }
+}
+
+double Aereo::velocita_suolo() const {
+    const auto v = verso_mondo({s_.u, s_.v, s_.w});
+    return std::hypot(v[0] + vento_e_, v[1] + vento_n_);
+}
+
+void Aereo::inizia_a_terra(double x, double y, double z_suolo, double prua_deg, double carburante_kg) {
+    inizia(x, y, z_suolo + 1.75, prua_deg, 80.0, carburante_kg);
+    s_.u = s_.v = s_.w = 0.0;
+    s_.q = quaternione(prua_deg * GRADI, 0.0, 0.0);
+    de_ = da_ = dr_ = 0.0;
+    a_terra_ = true;
+    for (Motore& m : motori_) m.n2 = 0.0, m.spinta = 0.0;
+    spinta_ = d_.motori * d_.spinta_secco * G0 * d_.lapse_secco(z_suolo / 1000.0, 0.0) * d_.minimo;
+    for (Motore& m : motori_) m.spinta = spinta_ / 2.0;
+    manetta_equilibrio_ = 0.0;
+    calcola_uscite();
+}
+
 Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
-    const Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, contributo_, imbardata_motori_, cd_extra_ + cd_regola_);
+    Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, contributo_, imbardata_motori_, cd_extra_ + cd_regola_);
+    if (contatto_.attivo) ruote(s, f.fx, f.fy, f.fz, f.l, f.m, f.n);
     const Dcm c(s.q);
     const double m = massa_;
     const double gx = G0 * c.m[0][2], gy = G0 * c.m[1][2], gz = G0 * c.m[2][2];
@@ -334,6 +415,8 @@ Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
 void Aereo::inizia(double x, double y, double z, double prua_deg, double velocita, double carburante_kg) {
     zavorra_ = 0.0;
     contributo_ = {};   // si riparte tutto dentro: l'equilibrio qui sotto non deve sentire il volo di prima
+    contatto_ = {};
+    a_terra_ = false;
     carburante_ = std::clamp(carburante_kg, 0.0, d_.carburante_massimo);
     massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_ + zavorra_ + contributo_.dm;
     ixx_ = d_.ixx(massa_); iyy_ = d_.iyy(massa_); izz_ = d_.izz(massa_); ixz_ = d_.ixz(massa_);
@@ -403,6 +486,22 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
     // lo sforzo del pilota scollega i modi d'assetto (dossier 09 §3.3), anche l'inseguimento del terreno: scelta dell'utente, per poter sempre riprendere l'aereo
     if (sau_ != ModoSau::spento && (std::abs(c.cloche_x) > l_.sau_soglia || std::abs(c.cloche_y) > l_.sau_soglia))
         sau_ = ModoSau::spento;
+    // Sulle ruote il comando di volo non cerca un carico: la cloche muove gli equilibratori, la pedaliera il timone. Dossier 25 §C
+    if (contatto_.attivo && a_terra_) {
+        sau_ = ModoSau::spento;
+        int_nz_ = 0.0;
+        const auto muovi = [&](double& x, double cmd) {
+            if (impianti_ <= 0) return;
+            const double passo = (cmd - x) * (1.0 - std::exp(-h / l_.attuatore_tau));
+            const double vel = impianti_ == 1 ? 0.5 * l_.attuatore_vel : l_.attuatore_vel;
+            x += std::clamp(passo, -vel * h, vel * h);
+        };
+        // in beccheggio chiede un rateo, non una superficie: fino a 5°/s a cloche tutta tirata (dossier 25 §C3, 3 °/s). Lasciata, tiene l'assetto: senza, un aereo instabile scappa su fino alla coda. STIMA il guadagno
+        muovi(de_, std::clamp(8.0 * (s_.qr / GRADI - 5.0 * c.cloche_y), l_.de_min, l_.de_max));
+        muovi(da_, c.cloche_x * l_.da_max);
+        muovi(dr_, c.pedaliera * l_.dr_max);
+        return;
+    }
     const Forze f = forze_aereo(d_, in_aria(s_), de_, da_, dr_, spinta_, contributo_);
     const double v = std::max(f.v, 50.0);
     const double theta = beccheggio() * GRADI, phi = rollio() * GRADI;
@@ -547,7 +646,12 @@ void Aereo::calcola_uscite() {
     alfa_ = f.alfa / GRADI;
     beta_ = f.beta / GRADI;
     mach_ = f.mach;
-    nz_ = -f.fz / (massa_ * G0);
+    double fz = f.fz;
+    if (contatto_.attivo) {   // quel che si sente sul sedile, anche sulle ruote
+        double a = 0.0, b = 0.0, e = 0.0, g = 0.0, h = 0.0;
+        ruote(s_, a, b, fz, e, g, h);
+    }
+    nz_ = -fz / (massa_ * G0);
 }
 
 void Aereo::scia(double u, double v, double w, double differenza_ali) {
@@ -584,6 +688,20 @@ void Aereo::passo(const ComandiVolo& c, double dt) {
                           media(&Derivate::dq2), media(&Derivate::dq3), media(&Derivate::dp), media(&Derivate::dqr),
                           media(&Derivate::dr)};
         s_ = somma(s_, dm, h);
+        if (contatto_.attivo) {
+            a_terra_ = false;
+            const Dcm cq(s_.q);
+            for (std::size_t g = 0; g < contatto_.gambe.size(); ++g) {
+                const GambaSuolo& q = contatto_.gambe[g];
+                carico_[g] = 0.0;
+                if (!q.fuori) continue;
+                const double rd = cq.m[0][2] * q.x + cq.m[1][2] * q.y + cq.m[2][2] * q.z;
+                const double p = contatto_.suolo_z - (s_.z - rd);
+                if (p > 0.0) a_terra_ = true, carico_[g] = q.k * p;
+            }
+        } else {
+            a_terra_ = false;
+        }
         const double nq = std::sqrt(s_.q[0] * s_.q[0] + s_.q[1] * s_.q[1] + s_.q[2] * s_.q[2] + s_.q[3] * s_.q[3]);
         for (auto& e : s_.q) e /= nq;
         massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_ + zavorra_ + contributo_.dm;

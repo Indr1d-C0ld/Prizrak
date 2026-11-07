@@ -8,7 +8,7 @@ Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tav
 ## 12.1 Come si svolge una missione
 
 1. **Briefing**, sul tavolo: l'ordine di combattimento battuto a macchina, la carta di lavoro, la foto di
-   ricognizione. `Invio` decolla.
+   ricognizione. `Invio` va in cabina: sulla pista della Sosna, a parte «Porta aperta» o con la PARTENZA IN VOLO (§3.10).
 2. **Volo**, nel cockpit (capitolo 2): la rotta è sull'HUD, sulla pagina CART e sulla carta (`F3`).
 3. **Fine**, in uno di quattro modi:
    - **rientro**: arrivate a 3 km dall'ultimo punto di rotta dopo aver passato il bersaglio (o dopo averlo colpito);
@@ -62,7 +62,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 - **Radio muta o spenta.** Non senti e non rispondi. Restano la via sicura e il rollio d'ala.
 - **Tempi, distanze, vie e il modo di chiederlo sono invenzione o stima:** per i sovietici non si è trovata la procedura. L'idea del codice viene dal transponder di *Megafortress* (1991), la meccanica è nostra e il codice sta nell'ordine, non in un manuale da consultare.
 
-**Il blocco** (`V`). Sta sopra a tutto e i clic lì sopra sono suoi. Due fogli, LISTA e CARTA, si cambiano col clic in cima. **LISTA:** le voci prima del volo, da spuntare col clic. Spuntare non cambia niente: se spunti il codice e le ruote sono sbagliate, restano sbagliate. **CARTA:** il codice di missione, il gruppo, la griglia. Altre liste, per decollo e atterraggio, verranno con quei nodi. Una carta così nei caccia sovietici non si è trovata: è una forma nostra.
+**Il blocco** (`V`). Sta sopra a tutto e i clic lì sopra sono suoi. Tre fogli, LISTA, CARTA e DECOLLO (§3.10), si cambiano col clic in cima. **LISTA:** le voci prima del volo, da spuntare col clic. Spuntare non cambia niente: se spunti il codice e le ruote sono sbagliate, restano sbagliate. **CARTA:** il codice di missione, il gruppo, la griglia. Altre liste, per decollo e atterraggio, verranno con quei nodi. Una carta così nei caccia sovietici non si è trovata: è una forma nostra.
 
 **Il fallimento.** Ogni sortita lascia tensione, e la scheda dice a che punto è: calma, qualche domanda, allerta, crisi. **A 4,0 è guerra**: il volo che ce l'ha portata prende voto 1, la notizia arriva sulla telescrivente, e tutti gli ordini diventano di guerra aperta fino a `R`. Per farsi un'idea: un bombardamento con i frammenti trovati vale circa 1; lasciare un rottame vale 2. Si dimezza in circa dieci giorni, ma fra due sortite passano ore. Soglia e pesi sono PROPOSTA DI GIOCO.
 

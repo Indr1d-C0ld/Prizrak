@@ -92,7 +92,7 @@ public:
 
     void passo(const ComandiBanco& c, double dt) override;
     void disegna(Tela& t, double alfa, const Diagnostica& d) override;
-    const Palette& palette() const override { return pal_; }
+    const Palette& palette() const override { return viso_ ? pal_viso_ : pal_; }
     std::uint64_t passi() const override { return passi_; }
     std::uint64_t impronta() const override;
     const Terreno& terreno() const { return terreno_; }
@@ -159,6 +159,14 @@ public:
     bool torretta_fuori() const { return torretta_fuori_ && torretta_moto_ <= 0.0; }
     // Punto di partenza (e di ripartenza con R): latitudine, longitudine, metri sul terreno, prua
     void imposta_partenza(double lat, double lon, double sul_terreno, double prua);
+    void imposta_partenza_a_terra(double lat, double lon, double prua, double carburante_kg);   // fermo sulla pista, al minimo, freno tirato
+    bool a_terra() const { return aereo_.a_terra(); }
+    bool freno_stazionamento() const { return freno_stazionamento_; }
+    bool torre_verde() const { return torre_verde_; }
+    bool visiera_giu() const { return visiera_giu_; }
+    double visiera_posizione() const { return visiera_pos_; }
+    double abbaglio() const { return abbaglio_; }
+    void cambia_visiera();
     // La torretta stabilizzata su un punto del mondo (asservimento a un bersaglio noto)
     void punta_torretta_su(double x, double y, double z) {
         punto_ = std::array<double, 3>{x, y, z};
@@ -708,6 +716,15 @@ private:
     void luce_notte(double lux, double e_luna, Illuminazione& il) const;
     void passo_notte(double dt);
     void riflessi_tettuccio(Tela& t, const Rettangolo& mondo);
+    void ruote_passo(const ComandiBanco& c, double dt);   // nodo 59: quel che le ruote sentono, prima del passo dell'aereo
+    void ruote_dopo();                                     // e quel che è successo, dopo
+    void filtro_vista(double prua, double becc, double rollio);               // la visiera e il Sole negli occhi: sulla palette, solo disegno
+    void bordo_casco(Tela& t, const Rettangolo& m) const;
+    bool parte_a_terra_ = false, freno_stazionamento_ = false, a_terra_prima_ = false, torre_verde_ = false, senza_verde_ = false, coda_toccata_ = false, ala_a_terra_ = false;
+    double carburante_terra_ = 7000.0;
+    bool visiera_giu_ = false, viso_ = false;
+    double visiera_pos_ = 0.0, abbaglio_ = 0.0, sole_passa_ = 1.0;
+    Palette pal_viso_;
     void carta_al_buio(Tela& t, const Rettangolo& r) const;
     void disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam);
     void pioggia_sul_vetro(Tela& t, const Rettangolo& mondo) const;
@@ -845,7 +862,7 @@ private:
     Autenticazione auth_;
     bool blocco_aperto_ = false, carta_data_ = false;
     int blocco_foglio_ = 0;
-    std::array<bool, 9> spunte_{};
+    std::array<bool, 18> spunte_{};
     CartaDelGiorno carta_missione_;
     int auth_giorno_ = -2;
     struct ViaSicura {

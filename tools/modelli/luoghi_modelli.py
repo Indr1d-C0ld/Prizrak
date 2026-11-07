@@ -4,7 +4,7 @@ from forme import Modello
 
 MATERIALI = {
     "calcestruzzo": ("grigio chiaro", 10), "calcestruzzo_scuro": ("grigio chiaro", 7), "edificio": ("grigio chiaro", 8), "tetto": ("grigio scuro", 6),
-    "acciaio": ("grigio scuro", 9), "pista": ("grigio scuro", 9), "vetro": ("grigio-blu", 4), "bianco": ("crema", 13), "fascia": ("grigio scuro", 3),
+    "acciaio": ("grigio scuro", 9), "pista": ("grigio scuro", 9), "riga": ("crema", 11), "vetro": ("grigio-blu", 4), "bianco": ("crema", 13), "fascia": ("grigio scuro", 3),
 }
 F_STIMA = "forma e proporzioni STIMA da foto d'epoca [B]"
 
@@ -60,6 +60,12 @@ def sala_macchine():
 def pista_tratto():
     m = _modello("Tratto di pista, 300 × 45 m", "struttura", ["larghezza 45 m: dossier 15 §3.1 [M]", "lunghezza del tratto: STIMA, per seguire il terreno"])
     m.scatola(-150, 150, -22.5, 22.5, 0, 1, "pista")
+    return m
+
+
+def pista_riga():
+    m = _modello("Riga di vernice sulla pista, 30 × 1,5 m", "struttura", ["STIMA: mezzeria e soglia, come sulle piste militari del dossier 15 §3.1"])
+    m.scatola(-15, 15, -0.75, 0.75, 0, 0.06, "riga")
     return m
 
 
@@ -193,6 +199,7 @@ MODELLI = {
     "reattore": reattore,
     "sala_macchine": sala_macchine,
     "pista_tratto": pista_tratto,
+    "pista_riga": pista_riga,
     "piazzale_tratto": piazzale_tratto,
     "raccordo_tratto": raccordo_tratto,
     "torre_controllo": torre_controllo,

@@ -16,7 +16,7 @@ struct EventoSuono {
 // Ogni immagine, lo stato di quel che suona di continuo; e i suoni di una volta dall'ultima
 struct StatoSuoni {
     bool attivo = false;
-    double giri = 0.0, postbruciatore = 0.0, vento = 0.0;   // 0–1
+    double giri = 0.0, postbruciatore = 0.0, vento = 0.0, respiro = 0.0;   // 0–1
     bool in_cabina = true;
     std::vector<EventoSuono> eventi;
 };

@@ -99,6 +99,8 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
                 double z = -1e9;
                 for (const double a : {-140.0, 0.0, 140.0})
                     for (const double b : {-20.0, 20.0}) z = std::max(z, terreno.quota(x + ux * a + uy * b, y + uy * a - ux * b));
+                // sulla spianata è piana davvero: la pista a filo del prato, una sola quota
+                if (terreno.spianata(x, y)) z = terreno.quota(x, y) - 0.9;
                 metti("pista_tratto", x, y, z, l.pista_prua);
             }
             // gli edifici di fianco alla pista, dal lato destro della sua direzione: STIMA
@@ -112,6 +114,18 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
             }
         }
         d.luoghi_.push_back(std::move(l));
+    }
+    // Le righe di vernice, dove la pista è piana davvero: mezzeria e soglie. In fondo: gli indici degli altri non si muovono
+    for (int k = 0; k < static_cast<int>(d.luoghi_.size()); ++k) {
+        const Luogo& l = d.luoghi_[static_cast<std::size_t>(k)];
+        if (l.pista_m <= 0.0 || !terreno.spianata(l.x, l.y)) continue;
+        const double ux = std::sin(l.pista_prua * G), uy = std::cos(l.pista_prua * G), z = terreno.quota(l.x, l.y) + 0.1;
+        const auto riga = [&](double lungo, double lato) {
+            metti("pista_riga", l.x + ux * lungo + uy * lato, l.y + uy * lungo - ux * lato, z, l.pista_prua);
+            d.proprieta_.back().luogo = k;
+        };
+        for (double a = -l.pista_m / 2.0 + 90.0; a < l.pista_m / 2.0 - 60.0; a += 60.0) riga(a, 0.0);
+        for (const double lato : {-18.0, -14.0, -10.0, -6.0, 6.0, 10.0, 14.0, 18.0}) riga(-l.pista_m / 2.0 + 20.0, lato), riga(l.pista_m / 2.0 - 20.0, lato);
     }
     if (const auto* top = t["toponimo"].as_array())
         for (const auto& n : *top)
@@ -373,6 +387,18 @@ void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t color
             for (int dx = -1; dx <= 1; ++dx)
                 if (dx != 0 || dy != 0) traccia_segno({t, px + dx, py + dy, static_cast<std::uint8_t>(alone)}, l);
     traccia_segno({t, px, py, colore}, l);
+}
+
+bool Luoghi::sulla_pista(double x, double y) const {
+    constexpr double G_ = 3.14159265358979 / 180.0;
+    for (const Luogo& l : luoghi_) {
+        if (l.pista_m <= 0.0) continue;
+        const double dx = x - l.x, dy = y - l.y;
+        if (std::hypot(dx, dy) > l.pista_m) continue;
+        const double ux = std::sin(l.pista_prua * G_), uy = std::cos(l.pista_prua * G_);
+        if (std::abs(dx * ux + dy * uy) <= l.pista_m / 2.0 + 60.0 && std::abs(dx * uy - dy * ux) <= 26.0) return true;
+    }
+    return false;
 }
 
 const Ostacolo* Luoghi::urta(double x, double y, double z) const {

@@ -223,7 +223,15 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     riparti();
 }
 
+void VoloProva::imposta_partenza_a_terra(double lat, double lon, double prua, double carburante_kg) {
+    parte_a_terra_ = true;
+    carburante_terra_ = carburante_kg;
+    partenza_[0] = lat, partenza_[1] = lon, partenza_[2] = 0.0, partenza_[3] = prua;
+    riparti();
+}
+
 void VoloProva::imposta_partenza(double lat, double lon, double sul_terreno, double prua) {
+    parte_a_terra_ = false;
     partenza_[0] = lat;
     partenza_[1] = lon;
     partenza_[2] = sul_terreno;
@@ -457,6 +465,7 @@ void VoloProva::aggiorna_cielo(double ore) {
     e_luna_ = e_luna;
     // coperto senza Luna: 0,0001 lux invece di 0,0002 (dossier 07 §1)
     lux_ = lux_sole(sole_el_) * passa + e_luna + 0.0002 * (1.0 - 0.5 * coperto);
+    sole_passa_ = passa;
     il_ = il_giorno_;
     il_.sole_vero = verso(p.az_gradi, p.el_gradi);
     il_.sole_disco = sole_el_ > -0.8;
@@ -1526,7 +1535,8 @@ void VoloProva::riparti() {
         terreno_.metri(partenza_[0], partenza_[1], x, y);
         prua = partenza_[3];
     }
-    aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
+    if (parte_a_terra_) aereo_.inizia_a_terra(x, y, terreno_.quota(x, y), prua, carburante_terra_);
+    else aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
     partenza_xy_[0] = x, partenza_xy_[1] = y;
     selezionato_ = -1;
     sistemi_.azzera(aereo_);
@@ -1558,6 +1568,16 @@ void VoloProva::riparti() {
     torretta_fuori_ = false;
     torretta_moto_ = 0.0;
     azzera_comandi();
+    a_terra_prima_ = parte_a_terra_;
+    freno_stazionamento_ = parte_a_terra_;
+    torre_verde_ = senza_verde_ = coda_toccata_ = ala_a_terra_ = false;
+    visiera_giu_ = viso_ = false;
+    visiera_pos_ = abbaglio_ = 0.0;
+    if (parte_a_terra_) {
+        conf_.tutto_giu();
+        carrello_giu_ = true;
+        aereo_.contributo(conf_.contributo());
+    }
     scia_.clear();
     // armi: due KAB-500L nelle baie (missione «Porta aperta»), laser freddo
     kab_rimaste_ = kab_ ? 2 : 0;
@@ -2028,6 +2048,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     struttura_passo(dt);
     suoni_passo();
     if (c.autentica) auth_lampo(static_cast<double>(passi_) / 60.0);
+    ruote_passo(c, dt);
     if (avionica_.comandi_vivi()) {
         aereo_.passo(volo_, dt);
     } else {
@@ -2039,9 +2060,10 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     const auto& s = aereo_.stato();
     const Ostacolo* contro = luoghi_->urta(s.x, s.y, s.z);
     if (contro && std::find(abbattuti_.begin(), abbattuti_.end(), contro) != abbattuti_.end()) contro = nullptr;
+    ruote_dopo();
     if (!regole_.schianto) {
         if (s.z < terreno_.quota(s.x, s.y) + 1.0) aereo_.appoggia(terreno_.quota(s.x, s.y) + 1.0);
-    } else if (s.z < terreno_.quota(s.x, s.y) + 1.0 || contro) {
+    } else if (s.z < terreno_.quota(s.x, s.y) + 1.0 || contro || ala_a_terra_) {
         schianto_ = true;
         effetti_.esplosione(s.x, s.y, terreno_.quota(s.x, s.y), 20.0, true);
     }
@@ -3977,12 +3999,121 @@ Rettangolo VoloProva::area_torretta() const {
     return r;
 }
 
+void VoloProva::ruote_passo(const ComandiBanco& c, double dt) {
+    visiera_pos_ = std::clamp(visiera_pos_ + (visiera_giu_ ? dt : -dt) / 0.4, 0.0, 1.0);
+    if (c.freno_fermo) {
+        freno_stazionamento_ = !freno_stazionamento_;
+        annota(freno_stazionamento_ ? "FRENO DI STAZIONAMENTO TIRATO" : "FRENO DI STAZIONAMENTO VIA");
+    }
+    if (!regole_.ruote) return;
+    const auto& s = aereo_.stato();
+    const double suolo = terreno_.quota(s.x, s.y);
+    bool fuori = false;
+    for (int i = 0; i < 3; ++i) fuori = fuori || conf_.gamba_bloccata_giu(i);
+    if (!fuori || s.z - suolo > 12.0) {
+        aereo_.contatto({});
+        return;
+    }
+    const double v = aereo_.velocita_suolo() * 3.6;
+    aereo_.contatto(contatto_ruote(conf_, suolo, v, volo_.pedaliera, c.freni || freno_stazionamento_ ? 1.0 : 0.0, luoghi_->sulla_pista(s.x, s.y), aereo_.impianti_idraulici() > 0));
+    // la torre: la Sosna non parla, ha una lampada. Rossa, poi verde. Partire prima non ferma nessuno, ma resta scritto (dossier 26)
+    if (parte_a_terra_ && !torre_verde_) {
+        if (passi_ == 60) annota("TORRE: LAMPADA ROSSA, ASPETTA");
+        if (passi_ >= 20 * 60) {
+            torre_verde_ = true;
+            annota("TORRE: LAMPADA VERDE, PISTA LIBERA. RADIO MUTA");
+        } else if (v > 30.0 && !senza_verde_) {
+            senza_verde_ = true;
+            annota("PARTITO SENZA IL VERDE DELLA TORRE");
+        }
+    }
+}
+
+void VoloProva::ruote_dopo() {
+    if (!regole_.ruote) return;
+    const auto& s = aereo_.stato();
+    const double suolo = terreno_.quota(s.x, s.y);
+    if (aereo_.a_terra()) {
+        const DatiConfigurazione& d = conf_.dati();
+        const double scende = -aereo_.verso_mondo({s.u, s.v, s.w})[2];
+        if (!a_terra_prima_ && scende > d.su_rottura)
+            for (int i = 0; i < 3; ++i)
+                if (aereo_.carico_gamba(i) > 0.0) conf_.gamba_cede(i, "TROPPO DURO, HA CEDUTO");
+        if (aereo_.velocita_suolo() * 3.6 > d.su_erba_kmh && !luoghi_->sulla_pista(s.x, s.y)) conf_.gamba_cede(0, "FUORI PISTA, HA CEDUTO");
+    }
+    a_terra_prima_ = aereo_.a_terra();
+    if (s.z - suolo > 8.0) return;
+    // l'estremità d'ala e la coda: dossier 25, limite di coda 13°
+    const double b = aereo_.dati().apertura / 2.0;
+    for (const double lato : {-b, b})
+        if (s.z + aereo_.verso_mondo({-3.0, lato, 1.0})[2] < suolo) ala_a_terra_ = true;
+    if (!coda_toccata_ && s.z + aereo_.verso_mondo({-8.0, 0.0, 0.53})[2] < suolo) {
+        coda_toccata_ = true;
+        annota("LA CODA HA TOCCATO");
+        if (regole_.schianto) struttura_.colpo(ZonaStruttura::coda, 0.4);
+    }
+}
+
+void VoloProva::cambia_visiera() {
+    visiera_giu_ = !visiera_giu_;
+    suono("click_leva", 0.6);
+}
+
+void VoloProva::filtro_vista(double prua, double becc, double rollio) {
+    // Il filtro del casco, uno solo, marrone scuro, tiene il 12–20% (STIMA, dossier 28): l'occhio di giorno si adatta, e sullo schermo resta metà. Di notte l'occhio non ha più niente da dare
+    // Il Sole negli occhi velà tutto, anche l'HUD: dentro i 35° dallo sguardo, e con la visiera un quarto. STIMA
+    abbaglio_ = 0.0;
+    const bool cabina = vista_ != "esterna" && vista_ != "divina";
+    if (!cabina) {
+        viso_ = false;
+        return;
+    }
+    if (il_.sole_disco && sole_passa_ > 0.05 && cockpit_.zona(vista_, "mondo").w > 0) {
+        const auto [destra, giu] = cockpit_.sguardo(vista_);
+        const double cd = std::cos(destra * G), sd = std::sin(destra * G), cg = std::cos(giu * G), sg = std::sin(giu * G);
+        const auto av = corpo_a_mondo(prua, becc, rollio, {cd * cg, sd * cg, sg});
+        const double coseno = av[0] * il_.sole_vero.x + av[1] * il_.sole_vero.y + av[2] * il_.sole_vero.z;
+        const double ang = std::acos(std::clamp(coseno, -1.0, 1.0)) / G;
+        if (ang < 35.0) {
+            const double f = 1.0 - ang / 35.0;
+            abbaglio_ = 0.45 * f * f * std::clamp((sole_el_ + 0.8) / 6.0, 0.0, 1.0) * sole_passa_;
+        }
+    }
+    const double v = visiera_pos_;
+    if (v <= 0.0 && abbaglio_ <= 0.002) {
+        viso_ = false;
+        return;
+    }
+    viso_ = true;
+    const double T = 0.28 + 0.22 * std::clamp((sole_el_ + 6.0) / 12.0, 0.0, 1.0);
+    const double rf = 1.0 + (T * 1.15 - 1.0) * v, gf = 1.0 + (T - 1.0) * v, bf = 1.0 + (T * 0.8 - 1.0) * v;
+    const double w = abbaglio_ * (1.0 - 0.75 * v);
+    for (int i = 0; i < 256; ++i) {
+        const auto c = pal_.rgb(i);
+        const auto vela = [w](double x) { return static_cast<std::uint8_t>(std::clamp(x + (250.0 - x) * w, 0.0, 255.0)); };
+        pal_viso_.imposta(i, vela(c[0] * rf), vela(c[1] * gf), vela(c[2] * bf));
+    }
+}
+
+void VoloProva::bordo_casco(Tela& t, const Rettangolo& m) const {
+    // Il bordo del casco: agli angoli alti del campo, sfocato, a retino. Chi guarda lo vede senza farci caso. La maschera sta sotto, nascosta dal cruscotto
+    const double cx = m.x + m.w / 2.0, cy = m.y + m.h * 0.62, ax = m.w * 0.60, ay = m.h * 0.72;
+    for (int y = m.y; y < m.y + m.h / 2; ++y)
+        for (int x = m.x; x < m.x + m.w; ++x) {
+            const double ex = (x - cx) / ax, ey = (y - cy) / ay, e = ex * ex + ey * ey;
+            if (e < 1.0) continue;
+            const int passo = e > 1.25 ? 1 : e > 1.1 ? 2 : 4;
+            if (((x + y) % passo == 0) && (passo < 4 || (y & 1) == 0)) t.pixel(x, y, blocco::NERI);
+        }
+}
+
 void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     // posa interpolata tra due passi (la prua per la via più corta)
     auto mix = [alfa](double a, double b) { return a + (b - a) * alfa; };
     auto mix_ang = [alfa](double a, double b) { return a + std::remainder(b - a, 360.0) * alfa; };
     const Posa a{mix(posa_prec_.x, posa_.x), mix(posa_prec_.y, posa_.y), mix(posa_prec_.z, posa_.z),
                  mix_ang(posa_prec_.prua, posa_.prua), mix(posa_prec_.becc, posa_.becc), mix_ang(posa_prec_.rollio, posa_.rollio)};
+    filtro_vista(a.prua, a.becc, a.rollio);
     const double az = precedente_.az() + (torretta_.az() - precedente_.az()) * alfa;
     const double el = precedente_.el() + (torretta_.el() - precedente_.el()) * alfa;
     const auto t0 = std::chrono::steady_clock::now();
@@ -4044,6 +4175,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
             if (notte_) carta_al_buio(t, {z.r.x, z.r.y, LARGHEZZA_TELA - z.r.x, z.r.h});
         }
     }
+    if (mondo.w > 0 && grafica_.bordo_casco) bordo_casco(t, mondo);
     disegna_evidenza(t);
     if (ingr_.livello == 2) disegna_ingrandimento(t);
     disegna_blocco(t);

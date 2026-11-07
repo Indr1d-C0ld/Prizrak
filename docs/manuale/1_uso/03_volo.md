@@ -306,9 +306,8 @@ suono. E il danno non aggiunge rischi nuovi alla manovra.
 
 ## 3.7 Schianto
 
-Se toccate il terreno il volo si ferma e compare **SCHIANTO** (o **ABBATTUTO**, se vi ha preso un missile: capitolo
-6): `R` riparte dal punto iniziale, a ovest di Fulda, 500 m
-sopra il terreno verso la Wasserkuppe.
+Se toccate il terreno senza il carrello fuori e bloccato, o con un'estremità d'ala, il volo si ferma e compare **SCHIANTO** (o **ABBATTUTO**, se vi ha preso un missile: capitolo
+6): `R` riparte dal punto iniziale. Col carrello giù il terreno regge le ruote: §3.10. Atterrare per bene, con guida e paracadute, arriva col prossimo nodo; a pancia e con l'eiezione col successivo.
 
 ## 3.8 Flap, aerofreno e carrello
 
@@ -399,3 +398,36 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 **I suoni.** Il motore in cabina e il fischio da fuori seguono i giri, il vento segue la velocità, il postbruciatore, il respiro nella maschera; i clic di leve, tasti e manopole, carrello, flap, aerofreno; gli scoppi, le schegge sul metallo; lo scricchiolio e il colpo secco. Nelle opzioni, scheda GENERALE, VOLUME EFFETTI. Sono **tutti CC0**, elenco in `data/suoni/CREDITI.md`, e sono solo **i primi**: anteprime di qualità modesta, da sostituire. Lo scricchiolio è il colpo di un interruttore rallentato, in attesa di un suono vero.
 
 **Che cosa non c'è ancora.** Non c'è il rottame raccolto nel mondo vivo: chi va a cercarlo. Per il pilota nessuna voce di allarme. Non ci sono suoni per il mondo fuori (aerei, sirene, radar), la musica, né l'eiezione.
+
+## 3.10 A terra e il decollo
+
+*Nodo 59, versione 0.59.0. Molle, freni e rotolamento: dossier 25 §P3 e dossier 09 §6.2, in `data/aerei/prizrak/configurazione.toml`. Il suolo si sente gamba per gamba, nel posto dove sta la ruota.*
+
+**Dove si parte.** Le cinque missioni di pace partono **dalla Sosna**: fermo sulla soglia, prua 60, motori al minimo, carrello giù, freno di stazionamento tirato, 7000 kg di carburante. «Porta aperta» resta in aria: è lo scenario di guerra. Chi preferisce il vecchio modo, in OPZIONI, VOLO, **PARTENZA: IN VOLO**. Dalla base gli orari del piano si spostano del tempo per arrivare al primo punto: 90 s di decollo (stima) più la strada a 850 km/h. L'ora del giorno non si sposta.
+
+**La torre non parla.** La Sosna non esiste, e lo Stöberhai ascolta. Dopo un secondo l'Ekran dice LAMPADA ROSSA; a 20 secondi LAMPADA VERDE. Partire prima non ferma nessuno, ma resta scritto.
+
+**Il foglio.** Sul blocco (`V`) c'è il terzo foglio, DECOLLO. In breve:
+
+1. **Flap a 20:** `X` due volte.
+2. **Freno via** col tasto `End`, **manetta a fondo**. Sul freno la manetta a secco regge; col postbruciatore no, scivola.
+3. **La pedaliera** tiene la riga bianca: ruotino ±31° fino a 50 km/h, ±8° fino a 250, poi niente e fa il timone. **`Backspace`** frena: oltre un quarto di pedaliera il freno scarica l'altra ruota, e giri stretto.
+4. **A 290 km/h tira.** Sulle ruote la cloche chiede un rateo di beccheggio, fino a 5°/s a cloche tutta tirata, e lasciata tiene l'assetto. Il ruotino non si stacca prima che l'equilibratore vinca il peso, sopra i 300 km/h con l'aereo pieno.
+5. **12°.** A 13° la coda tocca: resta scritto e fa male alla coda.
+6. **In salita, carrello su.** Con peso sulle ruote la leva non va. Sale entro i 500 km/h (§3.8): arriva presto.
+
+**Quanto corre.** Con flap 20, misurato: 26,1 t col postbruciatore **780 m**, a secco **1260 m**; 21,65 t **600 m** e **920 m**. Il dossier stimava il 10–18% in meno perché faceva i conti senza il ruotino. La pista è di 2600 m. Da 200 km/h a zero coi freni, circa 480 m.
+
+**Cosa rompe.** Più di 4,5 m/s in discesa al contatto: le gambe che toccano cedono. Fuori dal cemento rotola peggio e frena meno; oltre 180 km/h sull'erba cede il ruotino. Una gamba che manca vuol dire che il resto dell'aereo tocca: schianto. Solo la Sosna è spianata e ha le righe; sulle altre piste del teatro, che seguono il terreno a tratti, si lavora col prossimo nodo.
+
+**Non sono verificati a mano:** il decollo con cloche e pedaliera vere, e la tenuta della riga col vento al traverso.
+
+## 3.11 Il casco e la visiera
+
+*Nodo 59, versione 0.59.0. Dossier 28. Il dato vero del filtro sovietico non si è trovato: è una stima.*
+
+**La visiera** (`F`). Filtro marrone, uno solo, leva a mano. Tutto si scurisce e vira al marrone: il mondo fuori, ma anche HUD e strumenti, perché li guardi attraverso. Il vero filtro toglie più dell'80%; sullo schermo toglie circa metà, come fa l'occhio che si adatta. Di notte non conviene: ti restano meno di tre decimi e il buio non ha niente da restituire. Sale e scende in 0,4 secondi e non è sul nastro: il replay si vede a visiera su.
+
+**Il Sole.** Quando guardi entro 35° dal Sole tutto si vela, HUD compreso: dipende da dove guardi, da quanto è alto e dalle nubi. Con la visiera giù ne resta un quarto. Vale in ogni vista di cabina, non in quella esterna.
+
+**Il casco.** Il bordo è il retino scuro agli angoli alti del vetro; lo spegni in OPZIONI, GRAFICA, BORDO DEL CASCO. Nella maschera senti il tuo respiro, che sale e accelera con i g.

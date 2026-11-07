@@ -820,7 +820,7 @@ Modo silenzio: si salta, ma lo stesso orario viene **concordato**, e chi lo sbag
 6. Carrello pieno a 350 km/h: ΔCD 0,022 ±0,001, ΔCm −0,0086 ±0,002, per somma delle forze delle tre gambe.
 7. Gamba strappata a 900 km/h: gradino d'imbardata 6,2 °/s² ±10%.
 8. Rientro a 575 km/h: incastra (1,15), completa rallentando sotto 500. Estrazione: a M 0,45 e 650 km/h di V_eff è al limite; a 12 km e M 0,8 lo stesso limite cade a ~550 km/h indicati.
-9. Decollo: 26,1 t PB 709 m ±10% e secco 1065 m ±10% se si tiene il toml.
+9. Decollo: 26,1 t PB 709 m ±10% e secco 1065 m ±10% se si tiene il toml. **Misurato al nodo 59, flap 20, con le ruote vere: 781 e 1261 m; 21,65 t 598 e 919 m (attesi 533 e 777).** Il conto del §C3 ruota da subito: qui il ruotino si stacca quando l'equilibratore vince il peso, 1,6 m davanti alle ruote, oltre i 300 km/h. Velocità di distacco 381 e 366 km/h (attese 380 e 350). La prova accetta +15% e +20%, e la pista basta.
 10. Atterraggio: 20 t, 300 km/h, μ 0,4: 1159 m e 684 m ±10%; con μ 0,2, 2105 e 928 m.
 11. Freno: 20 t senza paracadute: tappo fuso a ~3,8 min; con paracadute no.
 12. Paracadute a 330 km/h: strappato; a 310: tiene, 149 kN circa a 300 km/h.

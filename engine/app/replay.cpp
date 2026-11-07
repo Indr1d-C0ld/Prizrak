@@ -33,8 +33,8 @@ enum Bit : std::uint64_t {
     B_AGGANCIO = 1ull << 32, B_BERS_DOPO = 1ull << 33, B_BERS_PRIMA = 1ull << 34, B_BERS_VAI = 1ull << 35, B_SEGNA = 1ull << 36, B_CANALE = 1ull << 37, B_SPORTELLO = 1ull << 38,
     B_SAU_FUORI = 1ull << 39,
     B_CARRELLO = 1ull << 40, B_FLAP_GIU = 1ull << 41, B_FLAP_SU = 1ull << 42, B_AEROFRENO = 1ull << 43, B_CARR_EM = 1ull << 44,
-    B_AUTENTICA = 1ull << 45, B_BLOCCO = 1ull << 46,
-    B_TUTTI = 0x7FFFFFFFFFFFull
+    B_AUTENTICA = 1ull << 45, B_BLOCCO = 1ull << 46, B_FRENI = 1ull << 47, B_FERMO = 1ull << 48,
+    B_TUTTI = 0x1FFFFFFFFFFFFull
 };
 
 struct Scrittura {
@@ -139,7 +139,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(c.canale, B_CANALE);
     se(c.sportello, B_SPORTELLO);
     se(c.carrello, B_CARRELLO), se(c.flap_giu, B_FLAP_GIU), se(c.flap_su, B_FLAP_SU), se(c.aerofreno, B_AEROFRENO), se(c.carrello_emergenza, B_CARR_EM);
-    se(c.autentica, B_AUTENTICA), se(c.blocco_appunti, B_BLOCCO);
+    se(c.autentica, B_AUTENTICA), se(c.blocco_appunti, B_BLOCCO), se(c.freni, B_FRENI), se(c.freno_fermo, B_FERMO);
     se(c.sau_fuori, B_SAU_FUORI);
     w.varint(f);
     if (f & B_DIREZIONI)
@@ -187,7 +187,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.canale = f & B_CANALE;
     c.sportello = f & B_SPORTELLO;
     c.carrello = f & B_CARRELLO, c.flap_giu = f & B_FLAP_GIU, c.flap_su = f & B_FLAP_SU, c.aerofreno = f & B_AEROFRENO, c.carrello_emergenza = f & B_CARR_EM;
-    c.autentica = f & B_AUTENTICA, c.blocco_appunti = f & B_BLOCCO;
+    c.autentica = f & B_AUTENTICA, c.blocco_appunti = f & B_BLOCCO, c.freni = f & B_FRENI, c.freno_fermo = f & B_FERMO;
     c.sau_fuori = f & B_SAU_FUORI;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
@@ -242,6 +242,7 @@ ComandiBanco RegistroComandi::puliti(const ComandiBanco& c) {
     ComandiBanco o = c;
     o.conferma = false;
     o.luce_cabina = false;
+    o.visiera = false;
     o.aiuti = false;
     o.opzioni = false;
     o.pausa = false;

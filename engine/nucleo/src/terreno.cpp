@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "nucleo/casuale.hpp"
+#include "toml.hpp"
 
 namespace prizrak {
 
@@ -62,9 +63,63 @@ Terreno Terreno::carica(const std::string& cartella, int margine) {
     t.suolo_.assign(s.begin() + static_cast<std::ptrdiff_t>(p), s.end());
     t.origine_ = cartella;
     t.allarga(margine);
+    t.spiana(cartella + "/spianate.toml");
     t.calcola_estremi();
     t.sigilla();
     return t;
+}
+
+void Terreno::spiana(const std::string& percorso) {
+    std::ifstream prova(percorso);
+    if (!prova) return;
+    prova.close();
+    toml::table tab;
+    try {
+        tab = toml::parse_file(percorso);
+    } catch (const toml::parse_error& e) {
+        throw std::runtime_error(percorso + ": " + std::string(e.description()));
+    }
+    const auto* el = tab["spianata"].as_array();
+    if (!el) return;
+    for (const auto& e : *el) {
+        const toml::node_view<const toml::node> n{e};
+        Spianata sp;
+        metri(n["lat"].value_or(0.0), n["lon"].value_or(0.0), sp.x, sp.y);
+        const double prua = n["prua"].value_or(0.0) * std::numbers::pi / 180.0;
+        sp.ux = std::sin(prua), sp.uy = std::cos(prua);
+        sp.meta_l = n["lunghezza_m"].value_or(0.0) / 2.0, sp.meta_w = n["larghezza_m"].value_or(0.0) / 2.0;
+        const double raccordo = n["raccordo_m"].value_or(300.0);
+        // la quota: la media di quel che c'è sotto
+        double somma = 0.0;
+        int quanti = 0;
+        for (int r = 0; r < righe_; ++r)
+            for (int c = 0; c < colonne_; ++c) {
+                const double dx = x(c) - sp.x, dy = y(r) - sp.y;
+                if (std::abs(dx * sp.ux + dy * sp.uy) <= sp.meta_l && std::abs(dx * sp.uy - dy * sp.ux) <= sp.meta_w) somma += quote_[indice(c, r)], ++quanti;
+            }
+        if (quanti == 0) continue;
+        const double z0 = std::round(somma / quanti);
+        for (int r = 0; r < righe_; ++r)
+            for (int c = 0; c < colonne_; ++c) {
+                const double dx = x(c) - sp.x, dy = y(r) - sp.y;
+                const double da = std::max(std::abs(dx * sp.ux + dy * sp.uy) - sp.meta_l, 0.0), db = std::max(std::abs(dx * sp.uy - dy * sp.ux) - sp.meta_w, 0.0);
+                const double d = std::hypot(da, db);
+                if (d >= raccordo) continue;
+                const double f = 1.0 - d / raccordo, peso = f * f * (3.0 - 2.0 * f);
+                float& q = quote_[indice(c, r)];
+                q = static_cast<float>(q + (z0 - q) * peso);
+                if (d <= 0.0) suolo_[indice(c, r)] = static_cast<std::uint8_t>(Suolo::prati);
+            }
+        spianate_.push_back(sp);
+    }
+}
+
+bool Terreno::spianata(double px, double py) const {
+    for (const Spianata& sp : spianate_) {
+        const double dx = px - sp.x, dy = py - sp.y;
+        if (std::abs(dx * sp.ux + dy * sp.uy) <= sp.meta_l && std::abs(dx * sp.uy - dy * sp.ux) <= sp.meta_w) return true;
+    }
+    return false;
 }
 
 void Terreno::allarga(int margine) {

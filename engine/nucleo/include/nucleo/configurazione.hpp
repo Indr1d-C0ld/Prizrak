@@ -13,6 +13,7 @@ namespace prizrak {
 struct ContributoAero {
     double dcl = 0.0, dcd = 0.0, dcm = 0.0, dcll = 0.0;   // CL, CD, Cm, Cl di rollio
     double coda = 1.0;                                     // fattore sull'efficacia dell'equilibratore
+    double effetto_suolo = 1.0;                            // vicino al suolo l'ala porta di più: dossier 09 §1.7
     double fx_q = 0.0, fy_q = 0.0, fz_q = 0.0;             // m²: forza = q × questo, assi corpo
     double l_q = 0.0, m_q = 0.0, n_q = 0.0;                // m³: momento = q × questo
     double fz_n = 0.0;                                     // N: il buffet, già in forza
@@ -41,8 +42,12 @@ struct DatiConfigurazione {
     struct Gamba {
         std::string nome;
         double x = 0.0, y = 0.0, z = 2.0, dq = 0.5, dq_portello = 0.1, dq_traverso = 1.0;
+        double k = 4.0e5, c = 6.3e4;   // N/m, N/(m/s): a terra
     };
-    std::vector<Gamba> gambe{{"ANTERIORE", 7.4, 0.0, 2.0, 0.25, 0.10, 0.6}, {"SINISTRA", -1.6, -2.2, 2.0, 0.55, 0.15, 1.8}, {"DESTRA", -1.6, 2.2, 2.0, 0.55, 0.15, 1.8}};
+    std::vector<Gamba> gambe{{"ANTERIORE", 7.4, 0.0, 2.0, 0.25, 0.10, 0.6, 1.8e5, 3.0e4}, {"SINISTRA", -1.6, -2.2, 2.0, 0.55, 0.15, 1.8}, {"DESTRA", -1.6, 2.2, 2.0, 0.55, 0.15, 1.8}};
+    // a terra
+    double su_mu_rot = 0.03, su_mu_freni = 0.5, su_mu_lat = 0.7, su_mu_rot_erba = 0.08, su_mu_freni_erba = 0.3, su_mu_lat_erba = 0.45;
+    double su_freno = 120000.0, su_sterzo0 = 31.0, su_sterzo1 = 8.0, su_v0 = 50.0, su_v1 = 250.0, su_rottura = 4.5, su_erba_kmh = 180.0;
 
     static DatiConfigurazione carica(const std::string& percorso);   // lancia std::runtime_error; un file che manca: i valori di serie
 };
@@ -91,6 +96,8 @@ public:
     StatoGamba stato_gamba(int i) const { return gambe_[i].stato; }
     bool portello_perso(int i) const { return gambe_[i].portello_perso; }
     bool gamba_bloccata_giu(int i) const { return gambe_[i].stato == StatoGamba::giu; }
+    void tutto_giu();     // sul piazzale: fuori e bloccate, da subito
+    void gamba_cede(int i, const char* perche);   // un atterraggio troppo duro, un fuori pista
     bool gamba_in_moto(int i) const;
     bool carrello_fuori() const;     // la firma: qualcosa di aperto sotto
     const DatiConfigurazione& dati() const { return d_; }

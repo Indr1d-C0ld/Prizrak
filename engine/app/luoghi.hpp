@@ -90,6 +90,7 @@ public:
     };
     const std::vector<NodoRete>& nodi_rete() const { return nodi_rete_; }
     const std::vector<Ostacolo>& ostacoli() const { return ostacoli_; }
+    bool sulla_pista(double x, double y) const;                            // sul cemento di una pista: le ruote lo sentono
     const Ostacolo* urta(double x, double y, double z) const;              // l'ostacolo che contiene quel punto, o nessuno
     double cima(double x, double y, double margine) const;                 // la cima più alta entro il margine da lì, −∞ se non ce n'è
     static bool si_vede(const Luogo& l, double metri_per_pixel) {

@@ -114,10 +114,10 @@ Si legge insieme al §6 (pancia ed eiezione), e usa quanto c'è già per le fasi
 | 56 | **Flap, aerofreno e carrello in volo:** forze per gamba e per pannello, limiti, guasti, firma | Fatto, §P8 del dossier 25 |
 | 57 | **La base e l'autenticazione:** Oggetto «Sosna», carta di missione, vie sicure, blocco | Fatto, dossier 26 |
 | 58 | **Massa, struttura, danno e preset del volo.** Il fulcro: integrità strutturale, sovraccarichi e fatica; un motore di danno avanzatissimo, con perdita di parti, liquidi, cedimenti strutturali e tutto ciò che ne consegue, coerente con forze e sistemi, con cedimenti a stadi progressivi, dinamici e probabilistici secondo tutte le variabili raccolte; realistico di serie, preset e regolazione fine nelle opzioni avanzate, senza frustrazione | Dossier da scrivere con documentazione accademica. Probabilmente più di un nodo |
-| 59 | **A terra:** suolo, ruote, sterzo, freni, decollo con la torre dalla Sosna, liste sul blocco | Prestazioni e finestre del dossier 25 |
+| 59 | **A terra:** suolo, ruote, sterzo, freni, decollo con la torre dalla Sosna, liste sul blocco; il casco e la visiera (dossier 28) | Fatto, §P8.9 del dossier 25: più lungo del dossier del 10–18%, dichiarato |
 | 60 | **Atterraggio** con guida su HUD, paracadute, korobochka; anche altrove, con l'autorizzazione via radio o su pista improvvisata | §P6 del dossier 25 |
 | 61 | **Pancia ed eiezione** | Dossier 24 |
-| 62 | **Il suono:** il miscelatore e i primi sample CC0 ci sono dalla 0.58.1; sostituirli e allargarli, per il nostro aereo prima e per il mondo poi | Registro delle licenze |
+| 62 | **Il suono:** il miscelatore e i primi sample CC0 ci sono dalla 0.58.1; sostituirli e allargarli, per il nostro aereo prima e per il mondo poi Qualità, richiesta dell'utente del 7/11/2026: originali e non anteprime mp3 (il registro è in `docs/ricerca/suoni_registro_licenze.tsv`, 150 suoni, la maggior parte a 44,1–48 kHz); uscita e sample a 44,1 kHz, stereo dove serve, oggi 22 050 Hz mono; livelli uniformi e limitatore; anelli senza stacco; cabina e fuori con filtri diversi; respiro e rotolamento veri | Registro delle licenze |
 | 63 | **La musica:** colonna sonora composta da noi, in stile MT-32 e Sound Blaster, disattivabile | Da progettare |
 | 64 | **Partita veloce, poi editor** | Sulle regole di questo mondo |
 

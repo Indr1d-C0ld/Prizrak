@@ -66,7 +66,7 @@ public:
     // Riparte come dopo l'Invio del briefing: stessi dati, interfaccia e difesa del primo decollo (per rigiocare il nastro)
     void decolla();
     // Il piano di volo con cui decollare, invece di quello della missione (dal nastro)
-    void imposta_piano(std::vector<VoloProva::Punto> piano) { piano_ = std::move(piano); }
+    void imposta_piano(std::vector<VoloProva::Punto> piano) { piano_da_nastro_ = true, piano_ = std::move(piano); }
     // sul briefing: la carta di lavoro in cui si cambia il piano
     static constexpr Rettangolo CARTA_BRIEFING{334, 30, 296, 262};
     // i filtri della carta di lavoro: si accendono e si spengono sulla legenda
@@ -161,6 +161,10 @@ private:
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);
     void disegna_scelta(Tela& t);
+    void applica_partenza();   // dalla base o in aria: partenza e tempi del piano
+    bool da_base_ = false, partenza_salvata_ = false, piano_da_nastro_ = false;
+    double partenza_carta_[4] = {}, finestra_carta_ = 0.0, anticipo_piano_ = 0.0;
+    std::vector<double> tempi_carta_;
     void prepara_missione();   // tutto quel che dipende dalla missione: la zona della carta, il piano, la foto; poi nuova()
     void scrivi_chiaro(Tela& t, const Carattere& f, int x, int y, const std::string& testo, std::uint8_t colore) const;   // col bordo color carta
     bool luogo_visibile(const Luogo& l) const;

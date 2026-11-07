@@ -1,0 +1,45 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 6 facce, 8 vertici
+nome = "Riga di vernice sulla pista, 30 × 1,5 m"
+categoria = "struttura"
+fonti = [
+    "STIMA: mezzeria e soglia, come sulle piste militari del dossier 15 §3.1",
+]
+dimensioni_m = [30.0, 1.5, 0.06]
+
+[corpo]
+volume_m3 = 2.700
+massa_kg = 6210.0
+solidi = 1
+densita_kg_m3 = 2300.0
+nota = "calcestruzzo o asfalto pieno"
+fonte_massa = "STIMA [B]: classe piazzale: pista o piazzale"
+
+[corpo.volumi_m3]
+riga = 2.700
+
+[materiali]
+riga = ["crema", 11]
+
+[geometria]
+vertici = [
+    [-15.0, 0.75, 0.0],
+    [-15.0, -0.75, 0.0],
+    [-15.0, -0.75, 0.06],
+    [-15.0, 0.75, 0.06],
+    [15.0, -0.75, 0.0],
+    [15.0, -0.75, 0.06],
+    [15.0, 0.75, 0.0],
+    [15.0, 0.75, 0.06],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [6, 4, 1, 0],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+]
+materiali_facce = [
+    "riga", "riga", "riga", "riga", "riga", "riga",
+]

@@ -22,6 +22,7 @@
 namespace prizrak {
 
 namespace {
+constexpr double BASE_PISTA_PRUA = 60.0, BASE_PISTA_M = 2600.0, CARBURANTE_DECOLLO = 7000.0, DECOLLO_S = 90.0, CROCIERA_M_S = 236.0;   // in luoghi.toml; il resto STIMA
 constexpr double BASE_LAT = 50.810, BASE_LON = 10.840;   // Oggetto «Sosna», nel poligono di Ohrdruf: dossier 26. Il volo parte ancora in aria: la pista viene col nodo 58
 }  // namespace
 
@@ -92,7 +93,40 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     prepara_missione();
 }
 
+void ScenaMissione::applica_partenza() {
+    // Si parte dalla Sosna o già in aria: dipende dalla missione e dalla regola, e si sa solo decollando (il nastro le regole le mette dopo). Il piano si sposta del tempo per arrivarci
+    if (!partenza_salvata_) {
+        std::copy(std::begin(dm_.partenza), std::end(dm_.partenza), partenza_carta_);
+        tempi_carta_.clear();
+        for (const auto& p : dm_.rotta) tempi_carta_.push_back(p.tempo_s);
+        finestra_carta_ = dm_.finestra_s;
+        partenza_salvata_ = true;
+    }
+    std::copy(std::begin(partenza_carta_), std::end(partenza_carta_), dm_.partenza);
+    da_base_ = dm_.decollo && !opzioni_.regole.partenza_in_volo;
+    double anticipo = 0.0;
+    if (da_base_) {
+        const double G_ = 3.14159265358979 / 180.0;
+        double bx = 0.0, by = 0.0;
+        volo_->terreno().metri(BASE_LAT, BASE_LON, bx, by);
+        const double indietro = BASE_PISTA_M / 2.0 - 150.0;
+        const double sx = bx - std::sin(BASE_PISTA_PRUA * G_) * indietro, sy = by - std::cos(BASE_PISTA_PRUA * G_) * indietro;
+        volo_->terreno().gradi(sx, sy, dm_.partenza[0], dm_.partenza[1]);
+        dm_.partenza[2] = 0.0;
+        dm_.partenza[3] = BASE_PISTA_PRUA;
+        if (!dm_.rotta.empty()) anticipo = std::max(0.0, std::hypot(dm_.rotta.front().x - sx, dm_.rotta.front().y - sy) / CROCIERA_M_S + DECOLLO_S - tempi_carta_.front());
+    }
+    for (std::size_t i = 0; i < dm_.rotta.size(); ++i) dm_.rotta[i].tempo_s = tempi_carta_[i] + anticipo;
+    dm_.finestra_s = finestra_carta_ + anticipo;
+    if (!piano_da_nastro_)
+        for (auto& p : piano_)
+            if (p.tempo_s >= 0.0) p.tempo_s += anticipo - anticipo_piano_;
+    anticipo_piano_ = anticipo;
+}
+
 void ScenaMissione::prepara_missione() {
+    partenza_salvata_ = piano_da_nastro_ = false;
+    anticipo_piano_ = 0.0;
     // la zona della carta: la rotta, la partenza e i radar della difesa, con un margine
     double px, py;
     volo_->terreno().metri(dm_.partenza[0], dm_.partenza[1], px, py);
@@ -102,6 +136,11 @@ void ScenaMissione::prepara_missione() {
         bx0_ = std::min(bx0_, x), bx1_ = std::max(bx1_, x), by0_ = std::min(by0_, y), by1_ = std::max(by1_, y);
     };
     for (const auto& p : piano_originale()) allarga(p.x, p.y);
+    if (dm_.decollo) {
+        double bx = 0.0, by = 0.0;
+        volo_->terreno().metri(BASE_LAT, BASE_LON, bx, by);
+        allarga(bx, by);
+    }
     if (volo_->difesa())
         for (const auto& e : volo_->difesa()->elementi())
             if (e.radar >= 0 && e.posto.empty() && !dm_.altri_siti) {
@@ -676,6 +715,7 @@ void ScenaMissione::fine_volo() {
 }
 
 void ScenaMissione::nuova() {
+    applica_partenza();
     scatti_attesi_.clear();
     figurine_.clear();
     visti_missione_ = visti_registro_ = 0;
@@ -685,7 +725,8 @@ void ScenaMissione::nuova() {
     volo_->imposta_altri_siti(dm_.altri_siti || opzioni_.regole.altri_siti);
     volo_->azzera_interfaccia();
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
-    volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
+    if (da_base_) volo_->imposta_partenza_a_terra(dm_.partenza[0], dm_.partenza[1], dm_.partenza[3], CARBURANTE_DECOLLO);
+    else volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
     dm_.guerra = dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_;
     {
@@ -701,7 +742,7 @@ void ScenaMissione::nuova() {
         double bx = 0.0, by = 0.0;
         volo_->terreno().metri(BASE_LAT, BASE_LON, bx, by);
         double px = 0.0, py = 0.0;
-        volo_->terreno().metri(dm_.partenza[0], dm_.partenza[1], px, py);
+        volo_->terreno().metri(partenza_carta_[0], partenza_carta_[1], px, py);
         std::vector<std::vector<std::array<double, 2>>> linee;
         if (!dm_.rotta.empty()) {
             linee.push_back({{bx, by}, {px, py}, {dm_.rotta.front().x, dm_.rotta.front().y}});
@@ -799,6 +840,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             }
             // in missione R non riparte: la missione finisce da sola 4 s dopo lo schianto o l'abbattimento
             const ComandiBanco cv = RegistroComandi::puliti(c);
+            if (c.visiera) volo_->cambia_visiera();   // come la lampada: non è sul nastro
             if (c.luce_cabina) volo_->cambia_luce_cabina();   // non è sul nastro: non tocca la simulazione
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, c.fine_missione || chiudi_volo_);

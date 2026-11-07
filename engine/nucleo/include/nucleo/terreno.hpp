@@ -51,6 +51,7 @@ public:
     }
     // La forma: conca parabolica fino al raggio, profonda D/4, labbro alto 0,08·D sull'orlo, coltre che cala fino a 3 raggi
     static double profilo(double r, double diametro);
+    bool spianata(double x, double y) const;   // dentro una spianata (data/terreno/.../spianate.toml), quella piana
     double quota_minima() const { return zmin_; }
     double quota_massima() const { return zmax_; }
     // I bordi della zona in cui ci sono i dati, in metri: la griglia va oltre, del margine
@@ -69,6 +70,11 @@ private:
     void calcola_estremi();
     void allarga(int margine);
     void sigilla();   // fatto il terreno: la griglia passa alla parte condivisa
+    void spiana(const std::string& percorso);   // prima di sigillare
+    struct Spianata {
+        double x = 0, y = 0, ux = 0, uy = 1, meta_l = 0, meta_w = 0;
+    };
+    std::vector<Spianata> spianate_;
     double somma_timbri(double x, double y) const;
 
     int colonne_ = 0, righe_ = 0, margine_ = 0;

@@ -125,8 +125,12 @@ void VoloProva::lancio_contromisure(bool chaff, bool bengala) {
 
 void VoloProva::passo_configurazione(const ComandiBanco& c, double dt) {
     if (c.carrello) {
-        carrello_giu_ = !carrello_giu_;
-        annota(carrello_giu_ ? "CARRELLO: LEVA GIÙ" : "CARRELLO: LEVA SU");
+        if (carrello_giu_ && aereo_.a_terra()) {
+            annota("CARRELLO: LA LEVA NON VA, C'È PESO SULLE RUOTE");
+        } else {
+            carrello_giu_ = !carrello_giu_;
+            annota(carrello_giu_ ? "CARRELLO: LEVA GIÙ" : "CARRELLO: LEVA SU");
+        }
     }
     const int ultima = static_cast<int>(conf_.dati().flap_tacche.size()) - 1;
     if (c.flap_giu && flap_tacca_ < ultima) ++flap_tacca_;
@@ -181,6 +185,7 @@ void VoloProva::suoni(StatoSuoni& s) {
     s.postbruciatore = aereo_.postbruciatore();
     s.vento = std::clamp(aereo_.velocita_indicata() / 300.0, 0.0, 1.0);
     s.in_cabina = vista_ != "esterna" && vista_ != "divina";
+    s.respiro = std::clamp((aereo_.nz() - 1.5) / 5.0, 0.0, 1.0);   // nella maschera: sotto carico si sente, ed è più svelto
     s.eventi.insert(s.eventi.end(), suoni_attesi_.begin(), suoni_attesi_.end());
     suoni_attesi_.clear();
 }
@@ -226,6 +231,12 @@ void VoloProva::struttura_passo(double dt) {
     ContributoAero c = conf_.contributo();
     struttura_.aggiungi_a(c);
     c.dx_cg += sistemi_.dx_baricentro();   // il carburante che non è dove doveva
+    // vicino al suolo l'ala porta di più: dossier 09 §1.7, 1,12 a ruote sulla pista. STIMA come cala
+    if (regole_.ruote) {
+        const auto& st = aereo_.stato();
+        const double b = aereo_.dati().apertura, h = st.z - terreno_.quota(st.x, st.y) - 1.75;
+        if (h < b) c.effetto_suolo = 1.0 + 0.12 * std::pow(1.0 - std::max(h, 0.0) / b, 2.0);
+    }
     aereo_.contributo(c);
     for (const std::string& f : struttura_.fatti()) annota(f);
     struttura_.fatti().clear();

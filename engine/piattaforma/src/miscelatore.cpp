@@ -26,7 +26,7 @@ void Miscelatore::stato(const StatoSuoni& s) {
     anello("motore_fuori", g * (s.in_cabina ? 0.0 : 0.1 + 0.45 * s.giri), 0.7 + 0.6 * s.giri);
     anello("postbruciatore", g * s.postbruciatore * (s.in_cabina ? 0.3 : 0.7), 1.0);
     anello("vento", g * s.vento * (s.in_cabina ? 0.35 : 0.5), 0.8 + 0.5 * s.vento);
-    anello("respiro", g * (s.in_cabina ? 0.1 : 0.0), 1.0);
+    anello("respiro", g * (s.in_cabina ? 0.1 + 0.3 * s.respiro : 0.0), 1.0 + 0.5 * s.respiro);
 }
 
 void Miscelatore::mescola(float* uscita, int n) {

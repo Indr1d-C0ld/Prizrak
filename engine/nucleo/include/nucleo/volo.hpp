@@ -113,12 +113,35 @@ struct StatoVolo {
     double p = 0.0, qr = 0.0, r = 0.0;                 // rad/s
 };
 
+// Le ruote (nodo 59; dossier 25 §P3). Molle e smorzatori per gamba, in posizione vera: da lì rotazione, beccheggio e imbardata. Solo vicino al suolo: in aria non costa e non cambia niente
+struct GambaSuolo {
+    double x = 0.0, y = 0.0, z = 2.0;      // m dal baricentro, assi corpo
+    double k = 4.0e5, c = 6.3e4;           // N/m, N/(m/s): STIMA, a tenere 0,25 m da fermi
+    bool fuori = false;                    // giù e bloccata
+    double freno_n = 0.0, sterzo = 0.0;    // N; gradi, positivo a destra
+};
+struct ContattoSuolo {
+    bool attivo = false;
+    double suolo_z = 0.0, mu_rot = 0.03, mu_lat = 0.7, mu_freno = 0.5;   // asciutto: dossier 09 §6.2
+    std::array<GambaSuolo, 3> gambe{};
+};
+
+// Le ruote in questo passo, da quel che dicono carrello e pilota. v_kmh: sul suolo. freno 0–1; oltre un quarto di pedaliera, il freno di quel lato scarica l'altro (dossier 25 §P3)
+ContattoSuolo contatto_ruote(const Configurazione& conf, double suolo_z, double v_kmh, double pedaliera, double freno, bool pista, bool idraulica);
+
 class Aereo {
 public:
     Aereo(DatiAereo dati, LeggiVolo leggi);
 
     // Volo livellato a quota, prua (gradi) e velocità date, con l'assetto e la manetta di equilibrio approssimati
     void inizia(double x, double y, double z, double prua_deg, double velocita, double carburante_kg);
+    // Fermo sulle ruote, al minimo, sul suolo a quella quota
+    void inizia_a_terra(double x, double y, double z_suolo, double prua_deg, double carburante_kg);
+    void contatto(const ContattoSuolo& c) { contatto_ = c; }
+    const DatiAereo& dati() const { return d_; }
+    bool a_terra() const { return a_terra_; }                 // almeno una ruota tocca
+    double carico_gamba(int i) const { return carico_[i]; }   // N
+    double velocita_suolo() const;                            // m/s rispetto al suolo
     void passo(const ComandiVolo& c, double dt);   // dt = passo della simulazione; dentro, sotto-passi da 1/120 s
     void sau(ModoSau m);                           // inserisce un modo (o lo spegne)
     // La circuitazione (modello AC-130): gira attorno al punto (x, y) a quel raggio e alla quota di adesso, verso +1 in senso
@@ -240,6 +263,10 @@ private:
     int impianti_ = 2;
     double cd_extra_ = 0.0;
     ContributoAero contributo_;
+    ContattoSuolo contatto_;
+    bool a_terra_ = false;
+    std::array<double, 3> carico_{0.0, 0.0, 0.0};
+    void ruote(const StatoVolo& s, double& fx, double& fy, double& fz, double& l, double& m, double& n) const;
     double zavorra_ = 0.0, limite_massa_ = 1e9;
     double vento_e_ = 0.0, vento_n_ = 0.0, fattore_spinta_ = 1.0;
     // uscite del passo

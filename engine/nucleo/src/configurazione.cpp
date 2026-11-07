@@ -99,6 +99,18 @@ DatiConfigurazione DatiConfigurazione::carica(const std::string& percorso) {
     d.em_p = c["emergenza_p"].value_or(d.em_p);
     d.em_p_fuori = c["emergenza_p_fuori"].value_or(d.em_p_fuori);
     d.em_p_tent = c["emergenza_p_tentativo"].value_or(d.em_p_tent);
+    const auto su = r["suolo"];
+    d.su_mu_rot = su["mu_rotolamento"].value_or(d.su_mu_rot);
+    d.su_mu_freni = su["mu_freni"].value_or(d.su_mu_freni);
+    d.su_mu_lat = su["mu_laterale"].value_or(d.su_mu_lat);
+    d.su_mu_rot_erba = su["mu_rotolamento_erba"].value_or(d.su_mu_rot_erba);
+    d.su_mu_freni_erba = su["mu_freni_erba"].value_or(d.su_mu_freni_erba);
+    d.su_mu_lat_erba = su["mu_laterale_erba"].value_or(d.su_mu_lat_erba);
+    d.su_freno = su["freno_n"].value_or(d.su_freno);
+    if (const auto* a = su["sterzo_deg"].as_array(); a && a->size() == 2) d.su_sterzo0 = (*a)[0].value_or(d.su_sterzo0), d.su_sterzo1 = (*a)[1].value_or(d.su_sterzo1);
+    if (const auto* a = su["sterzo_kmh"].as_array(); a && a->size() == 2) d.su_v0 = (*a)[0].value_or(d.su_v0), d.su_v1 = (*a)[1].value_or(d.su_v1);
+    d.su_rottura = su["contatto_rottura_m_s"].value_or(d.su_rottura);
+    d.su_erba_kmh = su["fuori_pista_rottura_kmh"].value_or(d.su_erba_kmh);
     if (const auto* a = c["gamba"].as_array(); a && a->size() == 3) {
         d.gambe.clear();
         for (const auto& e : *a) {
@@ -107,6 +119,7 @@ DatiConfigurazione DatiConfigurazione::carica(const std::string& percorso) {
             q2.nome = g["nome"].value_or(std::string{});
             q2.x = g["x_m"].value_or(q2.x), q2.y = g["y_m"].value_or(q2.y), q2.z = g["z_m"].value_or(q2.z);
             q2.dq = g["dq"].value_or(q2.dq), q2.dq_portello = g["dq_portello"].value_or(q2.dq_portello), q2.dq_traverso = g["dq_traverso"].value_or(q2.dq_traverso);
+            q2.k = g["k_n_m"].value_or(q2.k), q2.c = g["c_n_s_m"].value_or(q2.c);
             d.gambe.push_back(std::move(q2));
         }
     }
@@ -441,6 +454,22 @@ void Configurazione::colpo(int quale, double u) {
             fatti_.push_back(nome + ": COLPITA, GIOCO NELL'ATTACCO");
         }
     }
+}
+
+void Configurazione::tutto_giu() {
+    for (Gamba& g : gambe_) g.stato = StatoGamba::giu, g.g = 1.0, g.p = 0.0;
+    riposo_ = false;
+    forze({});
+}
+
+void Configurazione::gamba_cede(int i, const char* perche) {
+    Gamba& g = gambe_[i];
+    if (g.stato == StatoGamba::strappata) return;
+    g.stato = StatoGamba::strappata;
+    g.g = 0.0;
+    g.portello_perso = true;
+    fatti_.push_back("GAMBA " + d_.gambe[static_cast<std::size_t>(i)].nome + ": " + perche);
+    ++pezzi_;
 }
 
 std::uint64_t Configurazione::impronta() const {

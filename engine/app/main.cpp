@@ -31,7 +31,9 @@
 //   prizrak --debriefing-evento <n> ...        e quell'evento, da 0
 //   prizrak --configura <km/h> ...             con --istantanea-volo: a quella velocità, col carrello giù, i flap a fondo e l'aerofreno
 //   prizrak --rompi <0–5> ...                  con --istantanea-volo: quella zona ceduta: ali interne, ali esterne, derive
-//   prizrak --blocco ...                       con --istantanea-volo: col blocco appunti aperto
+//   prizrak --blocco ...                       con --istantanea-volo: col blocco appunti aperto (--foglio n: 0 lista, 1 carta, 2 decollo)
+//   prizrak --a-terra ...                      con --istantanea-volo e --da: fermo sul suolo, carrello giù
+//   prizrak --visiera ...                      con --istantanea-volo: con la visiera giù
 //   prizrak --inquadratura <n> ...             con --istantanea-volo --vista esterna: quante volte F5
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
 //   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
@@ -150,6 +152,9 @@ std::string missione_scelta = "porta_aperta";
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
 bool blocco_scelto = false;   // per le istantanee: col blocco aperto
+int foglio_scelto = -1;       // e su quale foglio
+bool a_terra_scelta = false;  // fermo sulla pista
+bool visiera_scelta = false;  // con la visiera giù
 double configura_kmh = 0.0;   // per le istantanee: a quella velocità, col carrello giù, i flap e l'aerofreno
 
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
@@ -157,11 +162,14 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     VoloProva volo(dati);
     if (!regola.empty()) volo.imposta_regole(RegoleVolo::da_testo(regola + "\n"));
     if (ora_h >= 0.0) volo.imposta_ora(ora_h * 3600.0);
-    if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
+    if (da.size() == 4 && a_terra_scelta) volo.imposta_partenza_a_terra(da[0], da[1], da[3], 7000.0);
+    else if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
+    if (visiera_scelta) volo.cambia_visiera();
     if (ora_h >= 0.0 && da.size() == 4) volo.imposta_sole(290, ora_h, da[0], da[1]);   // il 17 ottobre, il giorno dell'eclissi
     scegli(volo, vista);
     if (configura_kmh > 0.0) volo.alla_velocita(configura_kmh);
     if (blocco_scelto) volo.cambia_blocco();
+    if (foglio_scelto >= 0) volo.foglio_blocco(foglio_scelto);
     if (rompi_scelto >= 0) volo.struttura().cedi_per_prova(static_cast<ZonaStruttura>(rompi_scelto));
     if (celle.size() >= 4) {
         StatoMeteo m = volo.meteo();
@@ -384,6 +392,9 @@ int main(int argc, char** argv) {
             else if (a == "--inquadratura" && i + 1 < argc) inquadratura_scelta = std::stoi(argv[++i]);
             else if (a == "--rompi" && i + 1 < argc) rompi_scelto = std::stoi(argv[++i]);
             else if (a == "--blocco") blocco_scelto = true;
+            else if (a == "--foglio" && i + 1 < argc) foglio_scelto = std::stoi(argv[++i]);
+            else if (a == "--a-terra") a_terra_scelta = true;
+            else if (a == "--visiera") visiera_scelta = true;
             else if (a == "--configura" && i + 1 < argc) configura_kmh = std::stod(argv[++i]);
             else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];
             else if (a == "--cella" && i + 1 < argc) {

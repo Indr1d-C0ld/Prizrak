@@ -34,6 +34,7 @@ struct DatiMissione {
     int ordine = 1;
     int ora[3] = {11, 0, 0};
     double partenza[4] = {50.5, 10.4, 300.0, 215.0};   // lat, lon, metri sul terreno, prua
+    bool decollo = false;                    // si parte dalla base, sulla pista (nodo 59); se no, già in aria nel punto qui sopra
     std::vector<PuntoRotta> rotta;
     std::string sito;
     std::vector<std::string> primari, secondari;

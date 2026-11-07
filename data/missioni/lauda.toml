@@ -15,6 +15,7 @@ guerra = false   # in pace: quel che resta in mano agli altri pesa sul voto
 vento_m_s = 4.0
 
 [partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta
 lat = 50.30
 lon = 11.20
 sul_terreno_m = 300.0

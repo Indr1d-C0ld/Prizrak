@@ -13,6 +13,8 @@ struct RegoleVolo {
     int danni = 0;                 // 0 veri, 1 non ti abbattono, 2 nessuno
     bool schianto = true;          // col suolo e gli ostacoli
     bool guasti_avionica = true;
+    bool ruote = true;             // il suolo regge le ruote. Spento solo per i nastri di prima della 0.59: non si scrive sul nastro
+    bool partenza_in_volo = false; // di serie si parte dalla base, sulla pista; acceso: già in aria, come prima della 0.59
     bool motori_stadi = true;      // motori, olio e serbatoi a stadi (dossier 27); spento: come prima della 0.58.1
     int struttura = 0;             // 0 realistica, 1 indulgente, 2 indistruttibile (nodo 58)
     double resistenza_struttura = 1.0, fatica = 1.0, velocita_cricche = 1.0, margine_flutter = 1.0;   // la regolazione fine
@@ -42,7 +44,7 @@ struct RegoleVolo {
 struct OpzioniGrafica {
     double pixel_per_cella = 10.0;   // il terreno: meno pixel, più triangoli da lontano
     double dettaglio_mondo = 1.0;    // case, mezzi e il resto: quanti e fin dove
-    bool ombre_modelli = true, ombre_rilievo = true, riflessi = true, pioggia_vetro = true, fps = true;
+    bool ombre_modelli = true, ombre_rilievo = true, riflessi = true, bordo_casco = true, pioggia_vetro = true, fps = true;
     bool operator==(const OpzioniGrafica&) const = default;
 };
 
