@@ -113,6 +113,7 @@ EventiFotogramma Ingressi::raccogli() {
             case SDL_EVENT_QUIT: ev.esci = true; break;
             case SDL_EVENT_KEY_DOWN: {
                 if (e.key.repeat) break;
+                ev.qualcosa = true;
                 const int sc = e.key.scancode;
                 if (cattura_) {
                     tasto_catturato_ = sc;
@@ -136,6 +137,7 @@ EventiFotogramma Ingressi::raccogli() {
                 }
                 break;
             case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+                ev.qualcosa = true;
                 punt_t_ = e.button.timestamp;   // dopo un clic l'aiuto sparisce, e torna se il puntatore resta lì
                 int x = 0, y = 0;
                 f_.in_tela(e.button.x, e.button.y, x, y);

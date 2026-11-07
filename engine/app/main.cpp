@@ -71,6 +71,8 @@
 #include "opzioni.hpp"
 #include "scena_missione.hpp"
 #include "traffico_aereo.hpp"
+#include "regia.hpp"
+#include "scena_intro.hpp"
 #include "scena_replay.hpp"
 #include "volo_prova.hpp"
 
@@ -295,6 +297,41 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     return 0;
 }
 
+// Senza finestra, la regia registrata: fotogrammi a 30 al secondo, k volte la tela, dentro ffmpeg. I tempi di ogni inquadratura in un file a parte, per chi monta
+int regia_video(const std::string& dati, const std::string& file, const std::string& video, const std::string& tempi, int k) {
+    const Regia regia = Regia::carica(file);
+    Riproduttore p(dati, regia);
+    Immagine im;
+    Tela t;
+    const int w = LARGHEZZA_TELA * k, h = ALTEZZA_TELA * k;
+    const std::string comando = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgra -s " + std::to_string(w) + "x" + std::to_string(h) +
+                                " -r 30 -i - -c:v libx264 -preset medium -crf 14 -pix_fmt yuv420p \"" + video + "\"";
+    std::FILE* f = popen(comando.c_str(), "w");
+    if (!f) throw std::runtime_error("regia: ffmpeg non parte");
+    std::FILE* ft = std::fopen(tempi.c_str(), "w");
+    int ultima = -1, n = 0;
+    std::uint32_t lut[256];
+    const auto t0 = std::chrono::steady_clock::now();
+    while (p.fotogramma(t, 1.0 / 30.0)) {
+        const Palette& pal = p.palette();
+        for (int i = 0; i < 256; ++i) lut[i] = pal.argb(i);
+        im.elabora(t.dati(), lut, p.immagine(OpzioniImmagine{}), k);
+        std::fwrite(im.pixel(), 4, static_cast<std::size_t>(w) * h, f);
+        if (p.indice() != ultima && ft) {
+            ultima = p.indice();
+            const Inquadratura& q = regia.scene[static_cast<std::size_t>(ultima)];
+            std::fprintf(ft, "%d\t%.3f\t%.3f\t%s\n", ultima, n / 30.0, n / 30.0 + q.secondi, q.didascalia.c_str());
+            std::printf("  %3d/%zu  %6.1f s  %s\n", ultima + 1, regia.scene.size(), n / 30.0, q.didascalia.substr(0, q.didascalia.find('|')).c_str());
+            std::fflush(stdout);
+        }
+        ++n;
+    }
+    if (ft) std::fclose(ft);
+    pclose(f);
+    std::printf("regia: %d fotogrammi, %.1f s di video, %.0f s di lavoro\n", n, n / 30.0, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+    return 0;
+}
+
 // Senza finestra, replay: analisi del nastro, salto all'istante scelto, l'istantanea
 int istantanea_replay(const std::string& dati, const std::string& file, const std::string& nastro, double secondi,
                       const SceltaVista& vista, bool segui) {
@@ -339,6 +376,7 @@ int main(int argc, char** argv) {
         double secondi_r = 0.0;
         bool segui = false;
         SceltaVista vista;
+        bool senza_intro = false;
         double secondi_m = 0.0;
         bool attacco = false;
         double ora_h = -1.0;
@@ -367,6 +405,13 @@ int main(int argc, char** argv) {
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
             else if (a == "--guasti" && i + 1 < argc) vista.guasti = argv[++i];
             else if (a == "--sau") vista.sau = true;
+            else if (a == "--regia" && i + 3 < argc) {
+                // --regia <file.toml> <video.mkv> <tempi.tsv> [k]
+                const int kk = i + 4 < argc && argv[i + 4][0] != '-' ? std::atoi(argv[i + 4]) : 2;
+                return regia_video(dati, argv[i + 1], argv[i + 2], argv[i + 3], kk);
+            } else if (a == "--senza-intro") {
+                senza_intro = true;
+            }
             else if (a == "--filtra" && i + 4 < argc) {
                 // solo per vedere e misurare: legge un'istantanea a 256 colori, com'è scritta da salva_bmp
                 std::ifstream f(argv[i + 1], std::ios::binary);
@@ -603,6 +648,8 @@ int main(int argc, char** argv) {
             auto r = std::make_unique<ScenaReplay>(dati, RegistroComandi::carica(replay), regolazioni);
             r->salva_replay_in("replay");
             scena = std::move(r);
+        } else if (!senza_intro && std::filesystem::exists(dati + "/regia/intro.toml")) {
+            scena = std::make_unique<ScenaIntro>(dati, dati + "/regia/intro.toml");   // ogni volta, e si salta con un tasto qualsiasi
         } else {
             scena = volo();
         }
@@ -619,6 +666,10 @@ int main(int argc, char** argv) {
         for (;;) {
             const auto ev = ingressi.raccogli();
             if (ev.esci || (ev.indietro && !scena->ingrandita()) || scena->chiede_uscita()) break;
+            if (auto* in = dynamic_cast<ScenaIntro*>(scena.get()); in && (in->finita() || ev.qualcosa || ev.indietro)) {
+                scena = volo();
+                continue;
+            }
             if (ev.cambia_musica) {
                 if (scena->opzioni()) scena->cambia_musica();
                 else musica_si = !musica_si;

@@ -76,6 +76,18 @@ BRANI = {
             {"strumento": "stacco", "pan": -0.3, "vel": 0.7, "battute": ["R:4"] * 3 + ["E4:.5 R:.5 E4:.5 R:.5 F#4:1 R:1"] + ["R:4"] * 3 + ["D#4:.5 R:.5 D#4:.5 R:.5 F#4:1 R:1"] + ["R:4"] * 3 + ["E4:.5 R:.5 E4:.5 R:.5 G4:1 R:1"] + ["R:4"] * 3 + ["F#4:.5 R:.5 F#4:.5 R:.5 A4:1 R:1"] + ["R:4"] * 4},
         ],
     },
+    # L'intro: il cuore che batte, gli archi che si stringono, il tema che arriva tutto insieme, e un accordo che resta. Sessanta secondi, una volta sola
+    "intro": {
+        "bpm": 92, "anello": False,
+        "voci": [
+            {"strumento": "timpano", "pan": 0.0, "vel": 0.75, "battute": ["A1:1.5 A1:2.5"] * 8 + ["A1:1 A1:1 A1:1 A1:1"] * 8 + ["A2:1 E2:1 A2:1 E2:1"] * 4 + ["A2:.5 A2:.5 A2:.5 A2:.5 A2:.5 A2:.5 A2:.5 A2:.5", "E2:4", "A2:4"]},
+            {"strumento": "tappeto", "pan": -0.2, "vel": 0.55, "accordi": ["A2 E3 A3"] * 4 + ["F2 C3 A3", "F2 C3 A3", "E2 B2 G#3", "E2 B2 G#3"] + ["A2 E3 C4", "F2 C3 A3", "D3 F3 A3", "E3 G#3 B3"] * 2 + ["A3 C4 E4", "F3 A3 C4", "D3 F3 A3", "E3 G#3 B3", "E3 G#3 B3", "E3 G#3 B3", "A3 C4 E4"], "ultimo": 6},
+            {"strumento": "basso_pizz", "pan": 0.2, "vel": 0.65, "battute": ["R:4"] * 8 + ["A2:.5 A2:.5 C3:.5 A2:.5 E3:.5 A2:.5 C3:.5 A2:.5", "F2:.5 F2:.5 A2:.5 F2:.5 C3:.5 F2:.5 A2:.5 F2:.5", "D2:.5 D2:.5 F2:.5 D2:.5 A2:.5 D2:.5 F2:.5 D2:.5", "E2:.5 E2:.5 G#2:.5 E2:.5 B2:.5 E2:.5 G#2:.5 E2:.5"] * 2 + ["R:4"] * 7},
+            {"strumento": "ottoni_bassi", "pan": 0.25, "vel": 0.55, "battute": ["R:4"] * 8 + ["E3:1.5 A3:.5 C4:2", "C4:1 B3:1 A3:2", "D3:1 E3:1 F3:1 A3:1", "G#3:1 E3:1 B2:2"] * 2 + ["R:4"] * 7},
+            {"strumento": "rullante", "pan": 0.1, "vel": 0.35, "battute": ["R:4"] * 12 + ["S:1 S:.5 S:.5 S:1 S:.5 S:.5"] * 4 + ["S:.5 S:.5 S:.5 S:.5 S:.5 S:.5 S:.5 S:.5"] * 3 + ["S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25 S:.25", "R:4", "R:4", "R:4"]},
+            {"strumento": "ottoni", "pan": -0.1, "vel": 1.0, "battute": ["R:4"] * 16 + ["E4:1.5 A4:.5 C5:2", "F5:1 E5:1 C5:2", "D5:1 E5:1 F5:1 A5:1", "G#5:1 E5:1 B4:2", "B4:2 E5:2", "G#5:4", "A5:6"]},
+        ],
+    },
     "vittoria": {
         "bpm": 92, "anello": False,
         "voci": [

@@ -365,3 +365,9 @@ Rosso i nostri, blu la NATO; la nostra contraerea e i nostri missili in nero, co
 | Vittoria, sconfitta | Il debriefing, secondo l'esito |
 
 Passa da un brano all'altro sfumando. In OPZIONI, GENERALE: MUSICA accesa o spenta, VOLUME MUSICA, e la SCHEDA SONORA: lo stesso spartito come su un Roland MT-32, con il suo riverbero, o come sulla FM di una Sound Blaster. Sono imitazioni nostre del loro carattere, non registrazioni di quelle macchine. **`Alt+M`** accende o spegne la musica in qualunque momento, e la scelta resta per la prossima volta.
+
+## 2.16 L'intro e il video
+
+*Nodo 64 bis, versione 0.68.0.* A ogni avvio parte un'intro di un minuto, girata dal motore stesso e con una musica sua. **Un tasto qualsiasi, un clic o Esc la saltano.** Le inquadrature stanno in `data/regia/intro.toml`, un file di testo: si possono cambiare senza toccare il programma.
+
+Il video promozionale sta in `extra/video/prizrak_promo.mp4`: ogni aspetto del gioco, girato dal motore, con un riquadro in inglese e il tema come musica. Si rifà con `python3 -I tools/video/monta.py`, dalla regia `data/regia/promo.toml`.

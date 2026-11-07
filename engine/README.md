@@ -187,6 +187,10 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### La regia: intro e video (nodo 64 bis, 0.68.0)
+
+`app/regia.{hpp,cpp}`: un elenco di inquadrature da `data/regia/*.toml` (volo messo dove serve, missione col pilota di prova, nastro, opzioni, cartello), con dissolvenze a retino, testo a macchina e bande da cinema. `ScenaIntro` la gira dal vivo all'avvio, saltabile (`EventiFotogramma::qualcosa`); `--senza-intro` per chi lavora. `--regia <toml> <video> <tempi> [k]` la registra a 30 fotogrammi al secondo dentro ffmpeg; `tools/video/monta.py` fa il 16:9 a 1920×1080, i riquadri ASS e la musica. Il nastro delle inquadrature di missione è `data/regia/porta_aperta.prz` (0.67.0). `prove_regia.cpp` costruisce ogni inquadratura.
+
 ### Musica e voci della radio (nodo 63, 0.67.0)
 
 **Musica:** spartiti in `tools/musica/brani.py`, sintesi in `tools/musica/rendi.py` (controlla tonalità e battute, misura picco e giunta dell'anello), wav in `data/musica/mt32` e `data/musica/sb`, 32 kHz stereo, 61 MB. `Miscelatore::musica` con dissolvenza di 2,5 s, fuori dal volume degli effetti; `Scena::brano`; `Audio::carica_musica` carica solo la scheda scelta. `Alt+M`: `ALT_PIU` nei tasti, la prima combinazione del file dei comandi. **Voci:** `tools/voci/frasario.py` (italiano della striscia → inglese, tedesco, russo), `tools/voci/genera.py` con Piper 1.8.0 da `tools/deps/piper_pkg` e le voci in `tools/deps/piper_voci` (fuori dal repository); `data/voci/*.vox` a 11 025 Hz, 44 MB, licenze in `data/voci/CREDITI.md`. `app/voci_radio.hpp`: il pezzo più lungo, le cifre una per una; `CanaleRadio::lingua`. Su un giorno di radio (8691 frasi) le copre tutte. Né musica né voci entrano nella simulazione.

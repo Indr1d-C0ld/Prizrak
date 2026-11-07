@@ -1,0 +1,322 @@
+# Il video promozionale (nodo 64 bis): ogni aspetto del gioco fino alla 0.67, girato dal motore. Si registra con tools/video/monta.py.
+# didascalia: «TITOLO|testo», in inglese: la monta chi fa il video, in un riquadro. Il nastro è quello della missione «Porta aperta» del pilota di prova.
+
+[[scena]]
+tipo = "cartello"
+secondi = 6
+titolo = "PRIZRAK"
+sottotitolo = "A COLD WAR STEALTH SIMULATION · CENTRAL GERMANY, 1986"
+
+[[scena]]
+secondi = 9
+da = [50.62, 10.03, 3000, 90]
+ora = 11
+vista = "carta"
+didascalia = "THE THEATRE|360 × 367 km of Central Germany as it was in October 1986, on both sides of the inner German border."
+
+[[scena]]
+secondi = 9
+da = [50.47, 9.98, 350, 60]
+ora = 10.5
+vista = "esterna2"
+comandi = "quota"
+didascalia = "REAL TERRAIN|Copernicus elevation and CORINE land cover: the Rhön, the Fulda Gap, forests, rivers and towns where they really are."
+
+[[scena]]
+secondi = 9
+da = [50.11, 8.62, 400, 70]
+ora = 14
+vista = "esterna3"
+comandi = "quota"
+didascalia = "A WORLD THAT BREAKS|Hundreds of towns, power stations, substations, bridges and bases. Every building and vehicle has mass and volume."
+
+[[scena]]
+tipo = "missione"
+fase = "scelta"
+secondi = 7
+didascalia = "MISSIONS YOU MUST DENY|Night reconnaissance and pinpoint strikes in peacetime. Escalation is failure: nobody may ever prove you were there."
+
+[[scena]]
+tipo = "missione"
+fase = "briefing"
+secondi = 8
+didascalia = "THE BRIEFING|The working map with routes, safe corridors, threat rings, columns on the march and the target dossier."
+
+[[scena]]
+secondi = 10
+da = [50.80483, 10.82588, 0, 60]
+ora = 9
+a_terra = true
+vista = "esterna3"
+comandi = "decollo"
+didascalia = "OBJECT «SOSNA»|A base that does not exist. Taxi, brake, rotate and take off with real ground physics and a full-length runway."
+
+[[scena]]
+secondi = 8
+da = [50.80483, 10.82588, 0, 60]
+ora = 9
+a_terra = true
+vista = "frontale"
+blocco = true
+foglio = 2
+didascalia = "THE KNEEBOARD|Checklist, map, take-off and landing cards on your knee, ticked off as you go."
+
+[[scena]]
+secondi = 8
+da = [50.6, 10.2, 1200, 270]
+ora = 11
+vista = "pannello"
+comandi = "quota"
+didascalia = "THE COCKPIT|Every switch, knob and gauge works with the mouse: HUD, two MFDs, SPO-15, analogue instruments."
+
+[[scena]]
+secondi = 7
+da = [50.6, 10.2, 1200, 270]
+ora = 11
+vista = "console_s"
+comandi = "quota"
+didascalia = "SIDE CONSOLES|Oxygen, cabin pressure, lights, radio and the emergency handles, all modelled as systems."
+
+[[scena]]
+secondi = 9
+da = [50.55, 10.4, 150, 250]
+ora = 12
+kmh = 850
+vista = "esterna1"
+comandi = "virata"
+didascalia = "FLIGHT MODEL|Six degrees of freedom at 120 Hz with fly-by-wire limiters, flaps, airbrake, gear and ground effect."
+
+[[scena]]
+secondi = 8
+da = [50.55, 10.4, 300, 250]
+ora = 12
+vista = "frontale"
+comandi = "quota"
+zona = "mfd_d"
+didascalia = "THE HUD AND MFDS|Map, navigation, flight plan, radar cross-section and autopilot pages, each one zoomable."
+
+[[scena]]
+secondi = 9
+da = [50.62, 9.98, 800, 120]
+ora = 11
+vista = "frontale"
+pagine = [1, -1]
+comandi = "rotta"
+didascalia = "NAVIGATION|Inertial drift corrected with FIX over landmarks, RSBN and an ARK radio compass with real Morse idents."
+
+[[scena]]
+secondi = 9
+da = [50.30, 10.25, 2000, 230]
+ora = 11
+vista = "sensore"
+comandi = "torretta quota"
+prima = 7
+didascalia = "THE EO TURRET|TV, low-light TV and laser designator; the recon camera builds a dossier you compare in flight."
+
+[[scena]]
+secondi = 8
+da = [50.30, 10.25, 2000, 230]
+ora = 11
+vista = "frontale"
+pagine = [3, -1]
+comandi = "quota"
+didascalia = "SIGNATURE|Radar cross-section by aspect and band: bays, turret, gear and emissions give you away."
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 172
+secondi = 9
+vista = "frontale"
+didascalia = "THE ENEMY WATCHES|I-HAWK, TPS-43E, PAR and listening posts track you with real radar equations and terrain masking."
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 203
+secondi = 10
+vista = "frontale"
+didascalia = "SAM ENGAGEMENT|The battery illuminates and fires. The SPO-15 tells you from where, the MIM-23B tells you how close."
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 181
+secondi = 9
+vista = "esterna"
+didascalia = "INTERNAL BAYS ONLY|Laser-guided KAB-500L from the weapons bay, guided by the turret, with a real release window."
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 176
+secondi = 10
+velocita = 2
+vista = "divina"
+didascalia = "REPLAY|Every flight is recorded bit-exact and replays the same forever, with the god's-eye map of who saw what."
+
+[[scena]]
+secondi = 10
+da = [50.05, 8.60, 700, 70]
+ora = 11
+vista = "esterna2"
+comandi = "quota"
+radio = 6
+didascalia = "A LIVING SKY|Airliners on 1986 timetables, NATO and Warsaw Pact training flights, scrambles, faults, diversions and near misses."
+
+[[scena]]
+secondi = 11
+da = [50.05, 8.60, 700, 70]
+ora = 11
+vista = "frontale"
+comandi = "quota"
+radio = 6
+didascalia = "THE RADIO|Real phraseology on every frequency: English in the West, German and Russian in the East, subtitled on the strip."
+
+[[scena]]
+tipo = "missione"
+fase = "briefing"
+secondi = 7
+didascalia = "GROUND FORCES|Armoured columns march on real roads; regiments, depots and listening posts react to what they see and hear."
+
+[[scena]]
+secondi = 9
+da = [50.40, 9.90, 1500, 90]
+ora = 15
+vista = "frontale"
+comandi = "quota"
+celle = [50.40, 10.10, 8, 55, 50.30, 10.25, 6, 50]
+didascalia = "WEATHER|Wind, rain on the canopy, icing, thunderstorm cells and an onboard weather radar."
+
+[[scena]]
+secondi = 9
+da = [50.11, 8.45, 600, 80]
+ora = 19.6
+vista = "esterna2"
+comandi = "quota"
+didascalia = "NIGHT|Moon and stars, city lights, blackout in wartime, low-light TV and red cabin lighting."
+
+[[scena]]
+secondi = 9
+da = [50.02, 8.38, 300, 70]
+ora = 22.5
+vista = "frontale"
+comandi = "quota"
+didascalia = "RUNWAY LIGHTS|Edge, threshold and approach lights on all 43 airfields. The Sosna lights up only for you."
+
+[[scena]]
+secondi = 10
+da = [50.75, 10.72, 350, 60]
+ora = 10
+vista = "frontale"
+comandi = "guida"
+didascalia = "LANDING|Glide-path bars, the korobochka circuit, outer and inner markers, drag chute and brakes that heat up."
+
+[[scena]]
+secondi = 9
+da = [50.5, 10.0, 1500, 90]
+ora = 12
+kmh = 950
+vista = "frontale"
+comandi = "tira"
+prima = 1
+didascalia = "THE PILOT'S BODY|Pull too hard and your vision greys out, narrows and goes black. Hypoxia, a heavier head and night adaptation too."
+
+[[scena]]
+secondi = 7
+da = [50.5, 10.0, 1500, 120]
+ora = 9
+vista = "frontale"
+visiera = true
+comandi = "quota"
+didascalia = "HELMET AND VISOR|A sun visor on its own key, canopy scratches that catch the sun, a visor that fogs."
+
+[[scena]]
+secondi = 9
+da = [50.5, 10.0, 1200, 90]
+ora = 12
+vista = "esterna2"
+guasti = "fuoco1 idr1"
+comandi = "quota"
+didascalia = "DAMAGE IN STAGES|Engines, tanks, hydraulics and electrics fail with real symptoms; structure cracks and flutters before it breaks."
+
+[[scena]]
+secondi = 10
+da = [50.5, 10.0, 400, 90]
+ora = 12
+vista = "esterna2"
+comandi = "eiezione quota"
+didascalia = "EJECTION, BELLY LANDING, DITCHING|A two-stage seat and parachute, belly landings in four classes, ditching on lakes — and a search for what you left behind."
+
+[[scena]]
+tipo = "missione"
+fase = "debriefing"
+pagina = 0
+secondi = 8
+didascalia = "THE DEBRIEFING|A timeline of every detection, launch and hit, and a grade for what you achieved."
+
+[[scena]]
+tipo = "missione"
+fase = "debriefing"
+pagina = 2
+secondi = 8
+didascalia = "DENIABILITY|Every witness, track and wreck is evidence. Leave too much and tension rises toward open war."
+
+[[scena]]
+tipo = "opzioni"
+scheda = 3
+secondi = 7
+didascalia = "YOUR RULES|Real limits by default; thrust, G, damage, structure, pilot body and world density are all adjustable."
+
+[[scena]]
+tipo = "opzioni"
+scheda = 6
+secondi = 7
+didascalia = "CONTROLS|Every key and button remappable, a printable keyboard overlay, joysticks, gamepads and the TCA sidestick."
+
+[[scena]]
+secondi = 6
+da = [50.55, 10.4, 300, 250]
+ora = 12
+vista = "frontale"
+comandi = "quota"
+tubo = 0
+didascalia = "THE LOOK OF 1990|640 × 480 and 256 colours, with clean anti-aliased edges by default…"
+
+[[scena]]
+secondi = 6
+da = [50.55, 10.4, 300, 250]
+ora = 12
+vista = "frontale"
+comandi = "quota"
+tubo = 3
+didascalia = "PERIOD DISPLAYS|…or VGA and SVGA monitors, composite and RF television…"
+
+[[scena]]
+secondi = 6
+da = [50.55, 10.4, 300, 250]
+ora = 12
+vista = "frontale"
+comandi = "quota"
+tubo = 5
+didascalia = "PERIOD DISPLAYS|…and green or amber phosphor office screens."
+
+[[scena]]
+tipo = "cartello"
+secondi = 7
+titolo = "SOUND AND MUSIC"
+sottotitolo = "ORIGINAL SCORE IN ROLAND MT-32 AND SOUND BLASTER STYLES"
+didascalia = "SOUND AND MUSIC|Recorded engines, wind and switches placed in 3D; radio voices in three languages; a score written for the game."
+
+[[scena]]
+tipo = "cartello"
+secondi = 7
+titolo = "PRINTABLE THEATRE MAP"
+sottotitolo = "1:500 000 · A0 OR SIX A3 SHEETS · THE GAME'S OWN SYMBOLS"
+didascalia = "PRINTABLE MAP|The whole theatre in high resolution, with every airfield, site and unit, to keep next to you while you fly."
+
+[[scena]]
+tipo = "cartello"
+secondi = 8
+titolo = "PRIZRAK"
+sottotitolo = "IF THEY SEE YOU, YOU WERE NEVER HERE"

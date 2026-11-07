@@ -11,3 +11,5 @@ istantanee/
 replay/
 # si rifà in un minuto da tools/carta/stampa.py, ed è 52 MB
 extra/carta/*.png
+# il video promozionale si rifà da data/regia/promo.toml con tools/video/monta.py: centinaia di MB
+extra/video/

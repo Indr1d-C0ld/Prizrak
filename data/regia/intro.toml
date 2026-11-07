@@ -1,0 +1,67 @@
+# L'intro all'avvio (nodo 64 bis): girata dal motore, ogni volta; un tasto qualsiasi la salta. Musica: data/musica/<scheda>/intro.wav, 64 s.
+# Ogni inquadratura: vedi engine/app/regia.hpp. Le scritte sono in italiano, a macchina; il titolo col carattere a stampino.
+brano = "intro"
+cinema = true
+
+[[scena]]
+tipo = "cartello"
+secondi = 6
+intestazione = "SEGRETISSIMO · ESEMPLARE N. 1"
+testo = "GERMANIA, 17 OTTOBRE 1986.|IL CONFINE PIÙ SORVEGLIATO DEL MONDO."
+
+[[scena]]
+secondi = 7
+da = [50.62, 10.03, 3000, 90]
+ora = 11
+vista = "carta"
+testo = "DUE BLOCCHI. MIGLIAIA DI RADAR.|NESSUNO SPARA PER PRIMO."
+
+[[scena]]
+secondi = 7
+da = [50.64, 9.80, 120, 95]
+ora = 22.5
+vista = "esterna2"
+comandi = "quota"
+testo = "DI QUA E DI LÀ, OGNI NOTTE,|QUALCUNO ASCOLTA."
+
+[[scena]]
+secondi = 8
+da = [50.05, 8.65, 900, 70]
+ora = 18.6
+vista = "frontale"
+radio = 8
+comandi = "quota"
+testo = "E QUALCUNO RISPONDE."
+
+[[scena]]
+secondi = 11
+da = [50.80483, 10.82588, 0, 60]
+ora = 22.8
+a_terra = true
+vista = "esterna3"
+comandi = "decollo"
+testo = "OGGETTO «SOSNA».|UNA BASE CHE NON ESISTE."
+
+[[scena]]
+secondi = 8
+da = [50.70, 10.55, 90, 250]
+ora = 23
+kmh = 900
+vista = "esterna1"
+comandi = "quota"
+testo = "UN AEREO CHE NESSUNO HA VISTO."
+
+[[scena]]
+# dal nastro della missione «Porta aperta»: la batteria illumina e lancia, la spia PERICOLO si accende
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 203
+secondi = 9
+vista = "frontale"
+testo = "SE TI VEDONO,|NON SEI MAI STATO QUI."
+
+[[scena]]
+tipo = "cartello"
+secondi = 8
+titolo = "PRIZRAK"
+sottotitolo = "IL FANTASMA"

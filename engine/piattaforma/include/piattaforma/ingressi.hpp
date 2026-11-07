@@ -31,6 +31,7 @@ struct EventiFotogramma {
     bool istantanea = false;
     bool cambia_uscita = false;
     bool cambia_musica = false;
+    bool qualcosa = false;        // un tasto qualsiasi, un clic, un pulsante: per saltare l'intro
     int scena = 0;                // 1 banco di prova, 2 volo (una vista del cockpit; 0: invariata)
 };
 

@@ -256,7 +256,7 @@ def rendi(nome, b, scheda):
 
 
 # In scala: ogni nota del brano sta nella sua tonalità (minore naturale, armonica o melodica), più le note d'accordo scritte apposta
-SCALE = {"tema": (9, {0, 2, 3, 5, 7, 8, 10, 11}), "briefing": (7, {0, 2, 3, 5, 7, 8, 10, 11}), "furtivo": (2, {0, 2, 3, 5, 7, 8, 10, 11}), "azione": (4, {0, 2, 3, 5, 7, 8, 10, 11}), "vittoria": (9, {0, 2, 3, 4, 5, 7, 8, 10, 11}), "sconfitta": (2, {0, 2, 3, 5, 7, 8, 10, 11})}
+SCALE = {"tema": (9, {0, 2, 3, 5, 7, 8, 10, 11}), "briefing": (7, {0, 2, 3, 5, 7, 8, 10, 11}), "furtivo": (2, {0, 2, 3, 5, 7, 8, 10, 11}), "azione": (4, {0, 2, 3, 5, 7, 8, 10, 11}), "intro": (9, {0, 2, 3, 5, 7, 8, 10, 11}), "vittoria": (9, {0, 2, 3, 4, 5, 7, 8, 10, 11}), "sconfitta": (2, {0, 2, 3, 5, 7, 8, 10, 11})}
 
 
 def controlla():
