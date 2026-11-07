@@ -13,7 +13,7 @@ namespace prizrak {
 
 namespace {
 // le capacità dei serbatoi, come sul pannello (dossier 09 §5)
-constexpr double CAPACITA[5] = {2000, 1800, 2100, 2200, 1200};
+constexpr double CAPACITA[5] = {800, 2300, 2400, 2000, 1800};   // T0, T1, T2, T3, ali: dossier 09 §5.3
 constexpr const char* NOME_SERBATOIO[5] = {"T0", "T1", "T2", "T3", "ALI"};
 constexpr double BAR = 210.0;   // Su-24 (dossier 09 §3.1)
 }  // namespace
@@ -281,10 +281,10 @@ void SistemiAereo::pompa(int i, Aereo& a) {
     pompa_spenta_[i] = !pompa_spenta_[i];
     if (pompa_spenta_[i] && !isolato_[i]) {
         isolato_[i] = true;
-        a.perdi_carburante(serbatoi_[i]);
+        a.chiudi_carburante(serbatoi_[i]);
     } else if (!pompa_spenta_[i] && isolato_[i] && perdita_[i] <= 0.0) {   // chi perde resta chiuso: la pompa non lo riapre
         isolato_[i] = false;
-        a.riprendi_carburante(serbatoi_[i]);
+        a.apri_carburante(serbatoi_[i]);
     }
     messaggi_.push_back("POMPA " + std::string(NOME_SERBATOIO[i]) + (pompa_spenta_[i] ? " SPENTA" : " ACCESA"));
 }
@@ -294,7 +294,7 @@ void SistemiAereo::isola_serbatoi(Aereo& a) {
     for (int i = 0; i < 5; ++i)
         if (perdita_[i] > 0.0 && !isolato_[i]) {
             isolato_[i] = true;
-            a.perdi_carburante(serbatoi_[i]);   // resta dentro, ma non arriva più ai motori
+            a.chiudi_carburante(serbatoi_[i]);   // resta dentro e pesa, ma non arriva più ai motori
             messaggi_.push_back(std::string("SERBATOIO ") + NOME_SERBATOIO[i] + " ISOLATO");
         }
 }

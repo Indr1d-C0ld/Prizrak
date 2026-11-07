@@ -24,6 +24,12 @@ public:
     static constexpr double RISPOSTA_S = 90.0, SECONDA_S = 60.0, RICONOSCIUTO_S = 1800.0, RIPETE_S = 300.0;   // STIMA: nessuna fonte per i tempi sovietici
 
     void azzera(const CartaDelGiorno& carta, std::uint64_t seme);
+    // Il rigore di chi chiede: quanto aspetta dopo aver visto la traccia, e quanto tempo ti dà. Un'esercitazione li distrae (Rust, 1987), un allarme li sveglia. Di serie, subito
+    void rigore(double ritardo_s, double fattore) { ritardo_s_ = ritardo_s, fattore_ = fattore; }
+    void cambia_codice(int nuovo) { carta_.codice_missione = nuovo; }   // da chi manda il messaggio: il vecchio non vale più
+    void riconosciuto_a_vista(double t);                                // chi ti è venuto a vedere ha capito
+    // Il rollio d'ala: tre inversioni oltre i 15° in 20 s, col caccia a meno di 3 km e di notte con le luci. Vero se è il momento di estrarre se ha capito. Segnale vero fra caccia e intercettato; i numeri STIMA
+    bool rollio(double t, double rollio_gradi, double distanza_caccia_m, bool buio, bool luci);
     const CartaDelGiorno& carta() const { return carta_; }
     // visto: un centro dell'est ha la traccia ignota. Una volta per giro di chi guarda
     // dubbio: gli animi sono caldi (tensione alta, un allarme), e chiedono subito il secondo
@@ -48,6 +54,9 @@ private:
     bool richiesta_ = false, respinto_ = false, secondo_ = false;
     int sfida_ = 0, tentativi_ = 0, chieste_ = 0, lampi_ = 0;
     double scadenza_ = 0.0, riconosciuto_fino_ = -1.0, prossima_ = 0.0;
+    double ritardo_s_ = 0.0, fattore_ = 1.0, visto_da_ = -1.0;
+    double inversioni_[3] = {-1e9, -1e9, -1e9};
+    int segno_ = 0;
     std::vector<std::string> fatti_;
 };
 

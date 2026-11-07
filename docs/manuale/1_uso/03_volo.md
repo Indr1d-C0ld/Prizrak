@@ -353,3 +353,33 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 **Guasti.** Il 3% delle schegge che arrivano ai sistemi va su queste parti: un flap o l'aerofreno bloccati o strappati, una gamba col gancio rotto, incastrata o strappata (stima). **Un pezzo che cade è una prova:** per chi ci sta sotto, un frammento dell'aereo (capitolo 12, §12.1.5). L'oggetto a terra non si vede ancora.
 
 **Che cosa non c'è ancora.** A terra niente: il volo non sa che esiste un suolo su cui rotolare, freni e paracadute non ci sono, e toccare il suolo è ancora uno schianto. Il tremolio dell'aerofreno è campionato a 60 Hz. La firma dell'aerofreno sale a gradini, non in continuo.
+
+## 3.9 La struttura e il danno
+
+*Nodo 58, versione 0.58.0. Dossier 27: norme americane per analogia, perché quelle sovietiche non si sono trovate. Numeri e soglie del T-6S sono stime, in `data/aerei/prizrak/struttura.toml`.*
+
+**L'aereo si può rompere da solo.** Sei zone: ali interne, ali esterne, derive. Ognuna ha un carico adesso, e un pezzo vero con la sua resistenza: due aerei uguali non cedono allo stesso punto, ma lo stesso aereo sì, sempre (il seme). Nessun guasto senza una causa, e il sintomo arriva sempre prima.
+
+| Stadio | Da che cosa | Che cosa senti |
+|---|---|---|
+| **Sana** | | oltre il 90% del carico limite: uno scricchiolio. Oltre il limite: un colpo secco, e SOVRACCARICO sull'HUD |
+| **Deformata** | oltre 1,2 volte il limite, più insisti più in fretta | un tremore a 3 Hz; l'aereo tira un poco, e frena un poco |
+| **Cricca** | sotto carico da deformata, o una scheggia | uno scossone a ogni tirata. La cricca cresce col carico: a 1 g quasi niente, a 5,5 g in un paio di minuti cede |
+| **Una via persa** | la cricca è cresciuta, o un colpo duro | regge il 60%. Il flutter comincia prima |
+| **Ceduta** | oltre l'ultimate di quel pezzo, intorno a 1,6 volte il limite; o la cricca è arrivata in fondo | il pezzo se ne va, anche da fuori |
+
+**Il carico.** Sulle ali: i g, la massa e il rollio (tirare rollando è il caso peggiore). **Da pesanti reggi meno:** il comando di volo concede 7 g fino a 21,65 t, poi massa × g costante: 5,8 g a 26,1 t. Da negativi le ali reggono meno. Sulle derive: pressione e derapata, più il rimbalzo oltre i 24° d'incidenza.
+
+**Il flutter.** Sopra una certa pressione una superficie comincia a vibrare da sola, e cresce: un ronzio a 12 Hz, poi se ne va in un paio di secondi. Da sani comincia a 116 kPa, oltre il limite, meno 20% in transonico. Ma segue la rigidezza che resta: **una deriva con una via persa ci entra a pressioni normali**. Rallenta e passa.
+
+**Il fuoco.** Un motore in fiamme scalda l'ala interna e la deriva dalla sua parte: fino a 200 °C niente, a 300 °C reggono il 30%. Il fuoco non è solo il motore.
+
+**Quel che si perde.** Mezza ala esterna: portanza, comando di rollio, 420 kg, un rollio verso quella parte (mani ferme a 720 km/h, 50° in 10 s; il comando di volo lavora, ma con meno superficie). Una deriva: quasi metà della stabilità di prua. Un'ala interna: quasi certamente non torni. Un'ala che cede apre il suo serbatoio. Massa, baricentro e inerzie cambiano. **Ogni pezzo perso è una prova** per chi ci sta sotto.
+
+**La fatica.** Ogni tirata consuma la vita della macchina, contata solo sui punti di svolta. Una sortita dura vale circa lo 0,4%: in una campagna non rompe niente da sola, ma resta su quella macchina, e si vede. Ogni macchina nasce con la sua età, dal 5 al 30%. Una zona su duecento è fuori disegno, come i longheroni di alcuni F-15: una cricca nascosta che si fa sentire sotto carico.
+
+**Dove si legge.** MFD destro, pagina STAT, CONF, tasto **STRU**: per ogni zona la barra del carico, lo stadio e la fatica. Nel debriefing, eventi e figurine: la catena si ricostruisce.
+
+**I preset** (opzioni, scheda VOLO, STRUTTURA). **REALISTICA**, di serie. **INDULGENTE:** margini più larghi, cricche lente, niente difetti nascosti. **INDISTRUTTIBILE:** non si rompe. Sotto, la regolazione fine: resistenza, cricche, margine al flutter, fatica. Tutto sul nastro, e il debriefing lo dice. I nastri fino alla 0.57 si rivedono indistruttibili, com'erano stati volati.
+
+**Che cosa non c'è ancora.** Le zone rotte non si portano alla sortita dopo: resta la fatica. Niente fumo dai pezzi, né pezzi che cadono nel mondo. Nessun suono: il sintomo è sul quadro, sullo sguardo e sul registro. Fusoliera, carrello e coda non hanno ancora i loro stadi; motori e serbatoi hanno quelli di prima, non ancora i tassi del dossier 27.

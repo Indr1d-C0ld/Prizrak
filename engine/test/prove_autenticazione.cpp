@@ -1,5 +1,7 @@
 // L'autenticazione in volo (nodo 57; dossier 26).
 
+#include <array>
+#include <memory>
 #include <string>
 
 #include "autenticazione.hpp"
@@ -164,3 +166,104 @@ TEST_CASE("vie sicure: le conosce la difesa, valgono sempre sotto la loro quota,
     CHECK_FALSE(v.nel_corridoio());
 }
 
+TEST_CASE("autenticazione: il rigore. Si aspetta prima di chiedere, e con quanto tempo") {
+    Autenticazione q;
+    q.azzera(CartaDelGiorno::genera(1986, 290), 1986);
+    q.rigore(180.0, 1.5);
+    q.passo(0.0, true, false);
+    q.passo(100.0, true, false);
+    CHECK_FALSE(q.in_richiesta());
+    q.passo(181.0, true, false);
+    REQUIRE(q.in_richiesta());
+    CHECK(q.scade_fra(181.0) == doctest::Approx(Autenticazione::RISPOSTA_S * 1.5));
+    Autenticazione d;
+    d.azzera(CartaDelGiorno::genera(1986, 290), 1986);
+    d.rigore(15.0, 0.7);
+    d.passo(0.0, true, false);
+    d.passo(16.0, true, false);
+    REQUIRE(d.in_richiesta());
+    CHECK(d.scade_fra(16.0) == doctest::Approx(Autenticazione::RISPOSTA_S * 0.7));
+    // persa la traccia, si riparte da capo
+    Autenticazione p;
+    p.azzera(CartaDelGiorno::genera(1986, 290), 1986);
+    p.rigore(60.0, 1.0);
+    p.passo(0.0, true, false);
+    p.passo(50.0, false, false);
+    p.passo(70.0, true, false);
+    CHECK_FALSE(p.in_richiesta());
+}
+
+TEST_CASE("autenticazione: esercitazioni in certi giorni, non in tutti") {
+    VoloProva v(DATI);
+    int quanti = 0;
+    for (int g = 1; g <= 365; ++g) {
+        v.imposta_sole(g, 11.0, 50.5, 10.4);
+        quanti += v.esercitazione_oggi();
+    }
+    MESSAGE("giorni di esercitazione: " << quanti);
+    CHECK(quanti > 20);
+    CHECK(quanti < 80);
+}
+
+TEST_CASE("autenticazione: il codice che cambia in volo. Col vecchio si è rifiutati; chi ha la radio spenta non lo sa") {
+    // un seme in cui il messaggio c'è: si cerca fra le sortite
+    int trovato = -1;
+    for (int k = 0; k < 40 && trovato < 0; ++k) {
+        VoloProva v(DATI);
+        v.carta_missione(CartaDelGiorno::genera(1986, 290, k));
+        if (v.cambio_codice_t() > 0.0) trovato = k;
+    }
+    REQUIRE(trovato >= 0);
+    const auto vola = [&](bool radio) {
+        auto v = std::make_unique<VoloProva>(DATI);
+        v->imposta_sole(290, 11.0, 50.5, 10.4);
+        v->carta_missione(CartaDelGiorno::genera(1986, 290, trovato));
+        if (!radio) v->radio_spenta_prova();
+        const int prima = v->codice_noto();
+        const double t = v->cambio_codice_t();
+        for (int n = 0; n < static_cast<int>((t + 5.0) * 60.0) && !v->schiantato(); ++n) {
+            ComandiBanco c;
+            c.volo.quota = n == 0;
+            v->passo(c, 1.0 / 60.0);
+        }
+        return std::array<int, 3>{prima, v->codice_noto(), v->autenticazione().carta().codice_missione};
+    };
+    const auto con = vola(true), senza = vola(false);
+    CHECK(con[1] != con[0]);
+    CHECK(con[1] == con[2]);
+    CHECK(senza[1] == senza[0]);   // non lo sa
+    CHECK(senza[2] != senza[0]);   // ma è cambiato
+}
+
+TEST_CASE("autenticazione: il rollio d'ala: tre inversioni in 20 s, col caccia vicino; di notte con le luci") {
+    Autenticazione q;
+    q.azzera(CartaDelGiorno::genera(1986, 290), 1986);
+    // lontano: niente
+    CHECK_FALSE(q.rollio(0.0, 30.0, 10000.0, false, false));
+    CHECK_FALSE(q.rollio(2.0, -30.0, 10000.0, false, false));
+    CHECK_FALSE(q.rollio(4.0, 30.0, 10000.0, false, false));
+    // poco inclinato non conta; e tre inversioni servono, vicino
+    Autenticazione v;
+    v.azzera(CartaDelGiorno::genera(1986, 290), 1986);
+    CHECK_FALSE(v.rollio(0.0, 10.0, 2000.0, false, false));
+    CHECK_FALSE(v.rollio(1.0, 30.0, 2000.0, false, false));
+    CHECK_FALSE(v.rollio(3.0, -30.0, 2000.0, false, false));
+    CHECK(v.rollio(5.0, 30.0, 2000.0, false, false));
+    // troppo lento: no
+    Autenticazione l;
+    l.azzera(CartaDelGiorno::genera(1986, 290), 1986);
+    l.rollio(0.0, 30.0, 2000.0, false, false);
+    l.rollio(15.0, -30.0, 2000.0, false, false);
+    CHECK_FALSE(l.rollio(30.0, 30.0, 2000.0, false, false));
+    // di notte senza luci non ti vede
+    Autenticazione n;
+    n.azzera(CartaDelGiorno::genera(1986, 290), 1986);
+    n.rollio(0.0, 30.0, 2000.0, true, false);
+    n.rollio(2.0, -30.0, 2000.0, true, false);
+    CHECK_FALSE(n.rollio(4.0, 30.0, 2000.0, true, false));
+    CHECK(n.rollio(6.0, -30.0, 2000.0, true, true));
+    // capito: per mezz'ora sei dei nostri
+    n.riconosciuto_a_vista(6.0);
+    CHECK(n.riconosciuto(10.0));
+    CHECK_FALSE(n.respinto());
+}

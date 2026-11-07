@@ -182,7 +182,7 @@ In basso, secondo la pagina.
 | **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
 | **CART, PIAN, spostando** | OVE: un quarto di carta a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, la carta resta dov'è |
 | **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
-| **CONF** (dalla STAT, tasto CONF) | FL+: flap giù | FL−: flap su | CAR: carrello | AER: aerofreno, resta aperto | STAT: torna |
+| **CONF** (dalla STAT, tasto CONF) | FL+: flap giù | FL−: flap su | CAR: carrello | AER: aerofreno, resta aperto | STAT: torna; in basso STRU: le zone della struttura |
 | **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio | | | MENU |
 | **NAV, radio** | FIX | NAV: torna alla rotta | CAM: il campo da cambiare: fonte, cifre dei kHz, canale; la scheda dei fari degli altri; il canale VHF con la sua scheda; infine il goniometro GON (`OFF`, `RIL`, `COR`) | +: aumenta | −: diminuisce |
 | **RCS** | | | | | MENU |

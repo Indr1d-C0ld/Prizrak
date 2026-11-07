@@ -13,6 +13,8 @@ struct RegoleVolo {
     int danni = 0;                 // 0 veri, 1 non ti abbattono, 2 nessuno
     bool schianto = true;          // col suolo e gli ostacoli
     bool guasti_avionica = true;
+    int struttura = 0;             // 0 realistica, 1 indulgente, 2 indistruttibile (nodo 58)
+    double resistenza_struttura = 1.0, fatica = 1.0, velocita_cricche = 1.0, margine_flutter = 1.0;   // la regolazione fine
     // il tempo
     bool vento = true, ghiaccio = true, appannamento = true, scie = true, temporali = true;
     double turbolenza = 1.0;

@@ -286,9 +286,9 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
     const double cy = d.cy_beta * f.beta + d.cy_dr * dr_r;
     const double t_sup = std::clamp((f.mach - 0.9) / 0.2, 0.0, 1.0);
     const double cma = d.cm_alfa + (d.cm_alfa_super - d.cm_alfa) * t_sup;
-    const double cm = d.cm0 + cma * f.alfa + d.cm_q * qh + d.cm_de * de_r * ca_.coda + ca_.dcm;
-    const double cll = d.cl_beta(ad) * f.beta + d.cl_p * ph + d.cl_r * rh + d.cl_da * da_r + d.cl_dr * dr_r + ca_.dcll;
-    const double cn = d.cn_beta(ad) * f.beta + d.cn_p * ph + d.cn_r * rh + d.cn_da * da_r + d.cn_dr * dr_r;
+    const double cm = d.cm0 + cma * f.alfa + d.cm_q * qh + d.cm_de * de_r * ca_.coda + ca_.dcm - cl * ca_.dx_cg / d.corda;
+    const double cll = d.cl_beta(ad) * f.beta + d.cl_p * ph * ca_.f_clp + d.cl_r * rh + d.cl_da * da_r * ca_.f_clda + d.cl_dr * dr_r + ca_.dcll;
+    const double cn = d.cn_beta(ad) * f.beta * ca_.f_cnb + d.cn_p * ph + d.cn_r * rh * ca_.f_cnr + d.cn_da * da_r + d.cn_dr * dr_r * ca_.f_cndr;
 
     const double ca = std::cos(f.alfa), sa = std::sin(f.alfa);
     const double qs = f.qbar * d.superficie;
@@ -332,9 +332,10 @@ Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
 }
 
 void Aereo::inizia(double x, double y, double z, double prua_deg, double velocita, double carburante_kg) {
+    zavorra_ = 0.0;
     contributo_ = {};   // si riparte tutto dentro: l'equilibrio qui sotto non deve sentire il volo di prima
     carburante_ = std::clamp(carburante_kg, 0.0, d_.carburante_massimo);
-    massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_;
+    massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_ + zavorra_ + contributo_.dm;
     ixx_ = d_.ixx(massa_); iyy_ = d_.iyy(massa_); izz_ = d_.izz(massa_); ixz_ = d_.ixz(massa_);
     const Aria aria = isa(z);
     const double qbar = 0.5 * aria.rho * velocita * velocita;
@@ -448,7 +449,7 @@ void Aereo::leggi_di_controllo(const ComandiVolo& c, double h) {
         else nz_cmd = base + std::clamp(l_.sau_k_quota * (sau_quota_ - s_.z), -1.0, 1.0) - l_.sau_k_vz * velocita_verticale();   // limitato: i cambi di quota sono salite morbide
         nz_cmd = std::clamp(nz_cmd, 0.0, 4.0);
     }
-    nz_cmd = std::clamp(nz_cmd, l_.nz_min, l_.nz_max);
+    nz_cmd = std::clamp(nz_cmd, l_.nz_min, std::min(l_.nz_max, limite_massa_));
     // beccheggio: anello interno sulla velocità di beccheggio, esterno sul fattore di carico con integrale
     const double ks = std::clamp(l_.q_rif / std::max(f.qbar, l_.q_min), 0.2, 6.0);
     const double err = nz_cmd - nz_;
@@ -580,7 +581,7 @@ void Aereo::passo(const ComandiVolo& c, double dt) {
         s_ = somma(s_, dm, h);
         const double nq = std::sqrt(s_.q[0] * s_.q[0] + s_.q[1] * s_.q[1] + s_.q[2] * s_.q[2] + s_.q[3] * s_.q[3]);
         for (auto& e : s_.q) e /= nq;
-        massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_;
+        massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_ + zavorra_ + contributo_.dm;
         ixx_ = d_.ixx(massa_); iyy_ = d_.iyy(massa_); izz_ = d_.izz(massa_); ixz_ = d_.ixz(massa_);
         calcola_uscite();
     }

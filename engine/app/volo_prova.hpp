@@ -44,6 +44,7 @@
 #include "nucleo/radar.hpp"
 #include "nucleo/terreno.hpp"
 #include "nucleo/torretta.hpp"
+#include "nucleo/struttura.hpp"
 #include "nucleo/volo.hpp"
 #include "scena.hpp"
 #include "sole.hpp"
@@ -858,6 +859,15 @@ private:
     std::vector<std::vector<std::array<double, 2>>> corridoi_;
     double corridoio_largo_m_ = 15000.0, corridoio_fino_s_ = 1e18;
     int codice_ruote() const;
+    // Il messaggio che cambia il codice in volo, e chi non l'ha sentito resta col vecchio. Il rollio d'ala per chi viene a vedere. Il rigore del giorno
+    int codice_noto_ = 0;
+    double auth_cambio_t_ = -1.0;
+    bool auth_cambiato_ = false, auth_cambio_preso_ = false;
+    bool esercitazione_est() const;
+    void auth_rigore();
+    void auth_messaggio(double t);
+    void auth_rollio(double t);
+    void auth_scrivi(const std::string& testo);
     bool in_corridoio() const;
     double ora_del_giorno() const { return cielo_ora0_ + static_cast<double>(passi_) / 216000.0; }
     void auth_prepara();
@@ -866,6 +876,14 @@ private:
     void disegna_autenticazione(Tela& t, const Rettangolo& r) const;
     void disegna_blocco(Tela& t) const;
     void pagina_conf();
+    // La struttura (nodo 58; dossier 27). Stadi per zona, carico contro resistenza, sintomi
+    Struttura struttura_;
+    double struttura_fatica_ = 0.0;     // l'età di questa macchina, dalla flotta
+    bool conf_struttura_ = false;       // la pagina CONF mostra le zone
+    int struttura_schegge_ = 0;
+    void struttura_passo(double dt);
+    void struttura_colpi(int quanti);
+    void angoli_prizrak(Istanza& io) const;
     // Flap, aerofreno e carrello (nodo 56): le forze nel modello di volo, le leve qui
     Configurazione conf_;
     int flap_tacca_ = 0;
@@ -1039,14 +1057,21 @@ public:
     void ruote_prova(int codice) {
         posizioni_["aut_1"] = codice / 1000 % 10, posizioni_["aut_2"] = codice / 100 % 10, posizioni_["aut_3"] = codice / 10 % 10, posizioni_["aut_4"] = codice % 10;
     }
-    void auth_prova(double t, bool visto, bool corridoio, bool dubbio = false) { auth_prepara(), auth_.passo(t, visto, corridoio, dubbio); }
+    void auth_prova(double t, bool visto, bool corridoio, bool dubbio = false) { auth_prepara(), auth_.rigore(0.0, 1.0), auth_.passo(t, visto, corridoio, dubbio); }
     bool nel_corridoio() const { return in_corridoio(); }
+    int codice_noto() const { return codice_noto_; }
+    void radio_spenta_prova() { posizioni_["volume"] = 0; }
+    bool esercitazione_oggi() const { return esercitazione_est(); }
+    double cambio_codice_t() const { return auth_cambio_t_; }
     double ora_volo() const { return ora_del_giorno(); }
     void alla_velocita(double kmh) {   // per le istantanee
         const auto& s = aereo_.stato();
         aereo_.inizia(s.x, s.y, s.z, aereo_.prua(), kmh / 3.6, aereo_.carburante());
         volo_.manetta = aereo_.manetta_equilibrio();
     }
+    const Struttura& struttura() const { return struttura_; }
+    Struttura& struttura() { return struttura_; }   // per le prove: i colpi
+    void struttura_regole();
     const Configurazione& configurazione() const { return conf_; }
     Configurazione& configurazione() { return conf_; }   // per le prove: i guasti
     int flap_tacca() const { return flap_tacca_; }

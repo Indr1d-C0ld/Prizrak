@@ -287,10 +287,70 @@ void VoloProva::auth_prepara() {
     if (auth_giorno_ == cielo_giorno_) return;
     auth_giorno_ = cielo_giorno_;
     auth_.azzera(carta_data_ ? carta_missione_ : CartaDelGiorno::genera(difesa_ ? difesa_->seme() : 1986, std::max(cielo_giorno_, 0)), difesa_ ? difesa_->seme() : 1986);
+    codice_noto_ = auth_.carta().codice_missione;
+    auth_cambiato_ = auth_cambio_preso_ = false;
+    // Una sortita su cinque il comando cambia il codice in volo: fra 2 e 7 minuti. STIMA
+    const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ static_cast<std::uint64_t>(codice_noto_) << 20) * 0x9E3779B97F4A7C15ull;
+    const double u = static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24, w = static_cast<double>((z >> 8) & 0xFFFFFF) * 0x1.0p-24;
+    auth_cambio_t_ = u < 0.2 ? 120.0 + 300.0 * w : -1.0;
+}
+
+bool VoloProva::esercitazione_est() const {
+    // Un giorno su otto i nostri sono in esercitazione: ognuno ha la testa altrove, come a Pskov nel 1987. STIMA, e i giorni sono inventati
+    const std::uint64_t z = (static_cast<std::uint64_t>(std::max(cielo_giorno_, 0)) + 7777u) * 0x9E3779B97F4A7C15ull;
+    return static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < 0.125;
+}
+
+void VoloProva::auth_rigore() {
+    // STIMA, tutti e tre. Prima di chiedere si aspetta un minuto; distratti tre e con più tempo; svegli quindici secondi e con meno
+    const bool sveglio = stato_.tensione >= 2.0 || (difesa_ && difesa_->in_allerta());
+    if (sveglio) auth_.rigore(15.0, 0.7);
+    else if (esercitazione_est()) auth_.rigore(180.0, 1.5);
+    else auth_.rigore(60.0, 1.0);
+}
+
+void VoloProva::auth_scrivi(const std::string& testo) {
+    annota(testo);
+    // sulla striscia, dal collegamento dati: si legge e non emette niente
+    const double t_s = ora_del_giorno() * 3600.0;
+    SentitaRadio q;
+    q.numero = 0xA000000000000000ull + static_cast<std::uint64_t>(++auth_righe_);
+    q.testo = testo, q.t0 = t_s, q.t1 = t_s + 2.5, q.da_terra = true, q.dati = true, q.canale = -1;
+    sentite_.push_back(std::move(q));
+}
+
+void VoloProva::auth_messaggio(double t) {
+    if (auth_cambio_t_ < 0.0 || auth_cambiato_ || t < auth_cambio_t_) return;
+    auth_cambiato_ = true;
+    const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ static_cast<std::uint64_t>(auth_.carta().codice_missione)) * 0xC2B2AE3D27D4EB4Full;
+    const int nuovo = static_cast<int>((z ^ (z >> 31)) % 9000u) + 1000;
+    auth_.cambia_codice(nuovo);
+    // Chi ha la radio spenta o muta non lo sa: col vecchio codice viene rifiutato, e gli resta quello d'emergenza
+    if (radio_accesa() && radio_guasto_ < 2) {
+        auth_cambio_preso_ = true;
+        codice_noto_ = nuovo;
+        char b[64];
+        std::snprintf(b, sizeof b, "DAL COMANDO: CODICE NUOVO %04d, IL VECCHIO NON VALE", nuovo);
+        auth_scrivi(b);
+    }
+}
+
+void VoloProva::auth_rollio(double t) {
+    if (!reazione_) return;
+    const auto& s = aereo_.stato();
+    if (!auth_.rollio(t, aereo_.rollio(), reazione_->caccia_patto_vicino(s.x, s.y, s.z), sole_el_ <= 0.0, luci_nav_ > 0 || luci_formazione_)) return;
+    // Non sempre capisce: quel tipo d'aereo non l'ha mai visto. Sette volte su dieci, STIMA
+    const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ static_cast<std::uint64_t>(++auth_righe_) << 16) * 0x9E3779B97F4A7C15ull;
+    if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 >= 0.7) return;
+    auth_.riconosciuto_a_vista(t);
+    reazione_->richiama_prizrak(t);
 }
 
 void VoloProva::auth_passo(double t) {
     auth_prepara();
+    auth_rigore();
+    auth_messaggio(t);
+    auth_rollio(t);
     bool visto = false;
     for (const auto& c : centri_) {
         if (!c->est || !c->quadro.militare()) continue;
@@ -299,16 +359,9 @@ void VoloProva::auth_passo(double t) {
     }
     auth_.passo(t, visto, in_corridoio(), stato_.tensione >= 2.0 || (difesa_ && difesa_->in_allerta()));
     if (auth_.fatti().empty()) return;
-    const double t_s = ora_del_giorno() * 3600.0;
-    for (const std::string& f : auth_.fatti()) {
-        annota(f);
-        // sulla striscia, dal collegamento dati: si legge e non emette niente
-        SentitaRadio q;
-        q.numero = 0xA000000000000000ull + static_cast<std::uint64_t>(++auth_righe_);
-        q.testo = f, q.t0 = t_s, q.t1 = t_s + 2.5, q.da_terra = true, q.dati = true, q.canale = -1;
-        sentite_.push_back(std::move(q));
-    }
+    for (const std::string& f : auth_.fatti()) auth_scrivi(f);
     auth_.fatti().clear();
+    if (auth_.riconosciuto(t) && reazione_) reazione_->richiama_prizrak(t);
 }
 
 void VoloProva::auth_lampo(double t) {
@@ -349,7 +402,7 @@ constexpr const char* VOCI_LISTA[9] = {"CODICE DI MISSIONE SULLE RUOTE (F8)", "C
 bool VoloProva::lista_voce_fatta(int i) const {
     // che cosa dicono davvero gli apparati: lo sa il manuale e, se serve, il cartellino. Solo per chi vuol controllare
     switch (i) {
-        case 0: return codice_ruote() == auth_.carta().codice_missione;
+        case 0: return codice_ruote() == codice_noto_;
         case 2: return !iff_acceso();
         case 6: return flap_tacca_ == 0 && !conf_.carrello_fuori();
         case 7: return luci_nav_ == 0 && !luci_formazione_;
@@ -396,8 +449,9 @@ void VoloProva::disegna_blocco(Tela& t) const {
     } else {
         const CartaDelGiorno& c = auth_.carta();
         char b[64];
-        std::snprintf(b, sizeof b, "CODICE DI MISSIONE: %04d", c.codice_missione);
+        std::snprintf(b, sizeof b, auth_cambio_preso_ ? "CODICE DI MISSIONE: %04d, COL MESSAGGIO" : "CODICE DI MISSIONE: %04d", codice_noto_);
         b7_.disegna(t, x + 6, y + 21, b, matita);
+        if (esercitazione_est()) b7_.disegna(t, x + w - 6, y + 21, "OGGI ESERCITAZIONE", matita, Allinea::destra);
         std::snprintf(b, sizeof b, "D'EMERGENZA: GRUPPO %02d (DOPO LE 24: %02d) E CASELLA", c.gruppo_oggi, c.gruppo_domani);
         b7_.disegna(t, x + 6, y + 32, b, inchiostro);
         b7_.disegna(t, x + 6, y + 43, "SFIDA", inchiostro);

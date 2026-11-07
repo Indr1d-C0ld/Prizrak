@@ -605,6 +605,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     else if (sau == ModoSau::rotta) riga_stato("SAU ROTTA");
     if (suolo_cabrata_) riga_stato("CABRATA AUTOMATICA");
     else if (suolo_attivo_) riga_stato("SUOLO " + numero(suolo_h_, 0) + (suolo_automatico() ? " " : " DIRETTORE ") + (suolo_dura_ ? "DUR" : "MOR"));
+    if (struttura_.sovraccarico()) riga_stato("SOVRACCARICO");
     if (baie_moto_ > 0.0) riga_stato("BAIE IN MOTO");
     else if (baie_aperte_) riga_stato("BAIE APERTE");
     if (sportello_ > 0.0) riga_stato("SPORTELLO APERTO");

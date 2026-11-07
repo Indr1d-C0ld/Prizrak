@@ -32,6 +32,9 @@ void VoloProva::azzera_comandi() {
     carrello_giu_ = manetta_presa_ = baie_chi_ = false;
     auth_giorno_ = -2;
     auth_prepara();
+    struttura_regole();
+    conf_struttura_ = false;
+    struttura_schegge_ = 0;
     blocco_aperto_ = false;
     blocco_foglio_ = 0;
     spunte_.fill(false);
@@ -139,7 +142,6 @@ void VoloProva::passo_configurazione(const ComandiBanco& c, double dt) {
         conf_.emergenza(a, {u(0), u(1), u(2)});
     }
     conf_.passo(cc, a, dt);
-    aereo_.contributo(conf_.contributo());
     if (conf_.idraulica_ceduta()) {
         conf_.idraulica_ceduta() = false;
         if (!sistemi_.idraulica_toccata(0)) annota("IDRAULICA 1: IL CARRELLO L'HA ROTTA, PERDE");
@@ -152,6 +154,63 @@ void VoloProva::passo_configurazione(const ComandiBanco& c, double dt) {
         const auto& s = aereo_.stato();
         const bool est = calendario_ && calendario_->a_est(s.x, s.y);
         prove_.aggiungi(7, est ? ParteProva::patto : ParteProva::nato, a.t, "frammenti:pezzo" + std::to_string(conf_.pezzi_caduti()), "UN PEZZO DELL'AEREO, CADUTO");
+    }
+}
+
+void VoloProva::struttura_regole() {
+    // Il preset e la regolazione fine. L'indulgente non toglie la fisica: allarga i margini
+    RegoleStruttura r;
+    r.attiva = regole_.struttura != 2 && regole_.danni != 2;
+    r.u = regole_.resistenza_struttura * (regole_.struttura == 1 ? 1.85 / 1.60 : 1.0);
+    r.cricca = regole_.velocita_cricche * (regole_.struttura == 1 ? 0.5 : 1.0);
+    r.flutter = regole_.margine_flutter * (regole_.struttura == 1 ? 1.15 : 1.0);
+    r.fatica = regole_.fatica;
+    r.difetti = regole_.struttura == 0;
+    struttura_ = Struttura(struttura_.dati(), difesa_ ? difesa_->seme() ^ (static_cast<std::uint64_t>(macchina_) << 32) : 1986);
+    struttura_.regole(r);
+    // un'età di partenza per ogni macchina nuova: dal seme, da 0,05 a 0,30 della vita. STIMA
+    if (struttura_fatica_ <= 0.0) {
+        const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ (static_cast<std::uint64_t>(macchina_ + 1) * 0xFA71CAull)) * 0x9E3779B97F4A7C15ull;
+        struttura_fatica_ = 0.05 + 0.25 * static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24;
+    }
+    struttura_.azzera(struttura_fatica_);
+    aereo_.limite_massa(1e9);
+}
+
+void VoloProva::struttura_passo(double dt) {
+    AriaStruttura a;
+    const double ias = aereo_.velocita_indicata();
+    a.nz = aereo_.nz(), a.massa = aereo_.massa(), a.q = 0.5 * 1.225 * ias * ias, a.beta = aereo_.beta(), a.alfa = aereo_.alfa(), a.mach = aereo_.mach(), a.t = static_cast<double>(passi_) / 60.0;
+    a.p = aereo_.stato().p;
+    a.fuoco[0] = sistemi_.motore(0).fuoco, a.fuoco[1] = sistemi_.motore(1).fuoco;
+    struttura_.passo(a, dt);
+    // massa × n costante: da pesanti il comando di volo concede meno, in proporzione a quel che è regolato. Come la norma; col preset indistruttibile no
+    const double m_d = struttura_.dati().massa_d;
+    aereo_.limite_massa(struttura_.regole().attiva && a.massa > m_d ? aereo_.leggi().nz_max * m_d / a.massa : 1e9);
+    ContributoAero c = conf_.contributo();
+    struttura_.aggiungi_a(c);
+    aereo_.contributo(c);
+    for (const std::string& f : struttura_.fatti()) annota(f);
+    struttura_.fatti().clear();
+    // un'ala che cede apre il serbatoio: la catena del dossier 16 §4.3
+    if (struttura_.serbatoio_ala_rotto()) {
+        struttura_.serbatoio_ala_rotto() = false;
+        sistemi_.colpisci(SistemiAereo::Sistema::carburante, aereo_);
+    }
+    for (; struttura_.pezzi_caduti() > 0; --struttura_.pezzi_caduti()) {
+        const auto& s = aereo_.stato();
+        const bool est = calendario_ && calendario_->a_est(s.x, s.y);
+        prove_.aggiungi(7, est ? ParteProva::patto : ParteProva::nato, a.t, "frammenti:struttura" + std::to_string(struttura_.pezzi_caduti()), "UN PEZZO DI STRUTTURA, CADUTO");
+    }
+}
+
+void VoloProva::struttura_colpi(int quanti) {
+    // Una scheggia su dodici lascia un segno nella struttura: STIMA, Novak dà le P(k/h) dei sistemi, non della cellula. Fare male quanto, dall'estrazione
+    constexpr double P_ZONA = 1.0 / 12.0;
+    for (int i = 0; i < quanti; ++i) {
+        const std::uint64_t z = ((difesa_ ? difesa_->seme() : 1986) ^ (static_cast<std::uint64_t>(++struttura_schegge_) << 36)) * 0xC2B2AE3D27D4EB4Full;
+        if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 >= P_ZONA) continue;
+        struttura_.colpo(static_cast<ZonaStruttura>((z >> 8) % N_ZONE_STRUTTURA), static_cast<double>((z >> 16) & 0xFFFFFF) * 0x1.0p-24);
     }
 }
 

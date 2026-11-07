@@ -237,6 +237,12 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     lista(volo, "", "INCIDENZA", "L'INCIDENZA MASSIMA. QUELLA VERA È 24 GRADI. VALE DAL PROSSIMO DECOLLO.", g.alfa_max, {15.0, 20.0, 24.0, 30.0, 40.0}, 0, " GR");
     voci_.push_back({"DANNI", "DANNI AL PRIZRAK", "VERI; OPPURE I COLPI ROMPONO MA NON TI ABBATTONO; OPPURE NIENTE. VALE DAL PROSSIMO DECOLLO.",
                      [&g] { return std::string(g.danni == 0 ? "VERI" : g.danni == 1 ? "NON ABBATTONO" : "NESSUNO"); }, [&g](int verso) { g.danni = std::clamp(g.danni + verso, 0, 2); }, volo});
+    voci_.push_back({"STRUTTURA", "PRESET", "REALISTICA: CARICHI, CRICCHE, FLUTTER E FATICA VERI, SEMPRE COL SINTOMO PRIMA. INDULGENTE: MARGINI PIÙ LARGHI, PIÙ PREAVVISO. INDISTRUTTIBILE: NON SI ROMPE. VALE DAL PROSSIMO DECOLLO.",
+                     [&g] { return std::string(g.struttura == 0 ? "REALISTICA" : g.struttura == 1 ? "INDULGENTE" : "INDISTRUTTIBILE"); }, [&g](int verso) { g.struttura = std::clamp(g.struttura + verso, 0, 2); }});
+    lista(volo, "", "RESISTENZA", "MOLTIPLICA QUANTO REGGE AL CARICO. REGOLAZIONE FINE, SOPRA IL PRESET. VALE DAL PROSSIMO DECOLLO.", g.resistenza_struttura, {0.75, 1.0, 1.25, 1.5, 2.0}, 1);
+    lista(volo, "", "CRICCHE", "MOLTIPLICA QUANTO IN FRETTA CRESCE UNA CRICCA. VALE DAL PROSSIMO DECOLLO.", g.velocita_cricche, {0.0, 0.5, 1.0, 2.0}, 2);
+    lista(volo, "", "MARGINE AL FLUTTER", "MOLTIPLICA LA PRESSIONE A CUI COMINCIA. VALE DAL PROSSIMO DECOLLO.", g.margine_flutter, {0.75, 1.0, 1.25, 1.5, 2.0}, 1);
+    lista(volo, "", "FATICA", "MOLTIPLICA QUANTO CONSUMA OGNI TIRATA. SI VEDE SULLA SCHEDA. VALE DAL PROSSIMO DECOLLO.", g.fatica, {0.0, 0.5, 1.0, 2.0, 5.0}, 2);
     interr(volo, "", "SCHIANTI", "SPENTI, IL SUOLO TI REGGE E GLI OSTACOLI NON CI SONO. VALE DAL PROSSIMO DECOLLO.", g.schianto, "ACCESI", "SPENTI");
     interr(volo, "", "GUASTI ALL'AVIONICA", "LE SCHEGGE PRENDONO ANCHE GLI APPARATI. VALE DAL PROSSIMO DECOLLO.", g.guasti_avionica, "ACCESI", "SPENTI");
     // il tempo, la difesa, il mondo

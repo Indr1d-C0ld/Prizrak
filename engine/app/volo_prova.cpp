@@ -67,6 +67,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
       luoghi_(teatro(d).luoghi),
       mondo_(teatro(d).mondo),
       aereo_(DatiAereo::carica(d + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(d + "/aerei/prizrak/comandi_volo.toml")),
+      struttura_(DatiStruttura::carica(d + "/aerei/prizrak/struttura.toml"), 1986),
       conf_(DatiConfigurazione::carica(d + "/aerei/prizrak/configurazione.toml")),
       brandeggio_(r) {
     resa_ = std::make_unique<ResaTerreno>(terreno_, luce_, nebbia_, teatro(d).resa);
@@ -831,6 +832,7 @@ void VoloProva::applica_stato() {
     if (const int m = stato_.macchina_pronta(); m >= 0) {
         const auto& q = stato_.flotta[static_cast<std::size_t>(m)];
         macchina_ = q.numero;
+        struttura_fatica_ = q.fatica;
         sistemi_.imposta_sigma_residua(q.sigma_fino_h > stato_.ora_h ? q.sigma : 1.0);
     }
     if (colonne_) {
@@ -1120,6 +1122,7 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
         for (int i = 0; i < riparazioni_.macchine; ++i) s.flotta.push_back({i + 1, false, 0.0, 1.0, 0.0});
     if (const int m = s.macchina_pronta(); m >= 0) {
         auto& q = s.flotta[static_cast<std::size_t>(m)];
+        q.fatica = struttura_.fatica();
         if (abbattuto_ || schianto_) {
             q.persa = true;
         } else {
@@ -1840,6 +1843,7 @@ void VoloProva::esiti_difesa() {
                     if (regole_.guasti_avionica) avionica_.colpi(sistemi_.colpi() - prima);
                     if (regole_.guasti_avionica) radio_colpi(sistemi_.colpi() - prima);
                     if (regole_.guasti_avionica) configurazione_colpi(sistemi_.colpi() - prima);
+                    struttura_colpi(sistemi_.colpi() - prima);
                 }
                 break;
             case TipoEvento::distrutto_elemento: {
@@ -2004,6 +2008,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     avionica_.passo(aereo_, dt);
     effetti_avionica();
     passo_configurazione(c, dt);
+    struttura_passo(dt);
     if (c.autentica) auth_lampo(static_cast<double>(passi_) / 60.0);
     if (avionica_.comandi_vivi()) {
         aereo_.passo(volo_, dt);
@@ -2228,12 +2233,15 @@ std::uint64_t VoloProva::impronta() const {
     h ^= sistemi_.impronta();
     h ^= conf_.impronta();
     h ^= auth_.impronta();
+    h ^= struttura_.impronta();
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
 }
 
 Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra, double giu) const {
     // l'asse del corpo girato di `destra` attorno all'asse verticale del corpo e abbassato di `giu`; il rollio è quello
     // dell'aereo. Gli angoli di Eulero della camera si ricavano dagli assi nel mondo.
+    // il sintomo: chi è seduto sente la struttura. Mezzo grado per g di tremore: STIMA. Solo disegno
+    if (const double vib = struttura_.vibrazione_g(); vib > 0.0) giu += 0.5 * vib * 10.0 * std::sin(2.0 * 3.14159265358979 * struttura_.vibrazione_hz() * static_cast<double>(passi_) / 60.0);
     const double cd = std::cos(destra * G), sd = std::sin(destra * G), cg = std::cos(giu * G), sg = std::sin(giu * G);
     const auto av = corpo_a_mondo(a.prua, a.becc, a.rollio, {cd * cg, sd * cg, sg});
     const auto dx = corpo_a_mondo(a.prua, a.becc, a.rollio, {-sd, cd, 0.0});
@@ -2528,6 +2536,7 @@ void VoloProva::reazione_passo(double t, double dt) {
                 radio_colpi(sistemi_.colpi() - prima);
                 configurazione_colpi(sistemi_.colpi() - prima);
             }
+            struttura_colpi(sistemi_.colpi() - prima);
             annota("COLPITI DAL CANNONE");
         }
     etere_prepara();
@@ -3763,6 +3772,41 @@ int VoloProva::inquadratura_seguente(int attuale) const {
     return attuale + 1;
 }
 
+void VoloProva::angoli_prizrak(Istanza& io) const {
+    io.angoli.assign(io.modello->parti.size(), 0.0);
+    const double baie = std::clamp(baie_aperte_ ? 1.0 - baie_moto_ / BAIE_S : baie_moto_ / BAIE_S, 0.0, 1.0) * 90.0;
+    const double torre = std::clamp(torretta_fuori_ ? 1.0 - torretta_moto_ / 4.0 : torretta_moto_ / 4.0, 0.0, 1.0) * 90.0;
+    // chi è ancora lì: ad angolo esattamente zero una parte «nascosta» non si disegna. Quel che è ceduto se n'è andato
+    const auto c_e = [](double angolo, bool ceduto) { return ceduto ? 0.0 : angolo == 0.0 ? 0.001 : angolo; };
+    const auto andata = [this](ZonaStruttura z) { return struttura_.stadio(z) == Stadio::ceduta; };
+    for (std::size_t k = 0; k < io.modello->parti.size(); ++k) {
+        const std::string& n = io.modello->parti[k].nome;
+        if (n.rfind("porta_baia", 0) == 0) io.angoli[k] = baie;
+        else if (n == "torretta") io.angoli[k] = torre;
+        else if (n == "sportello_cannone") io.angoli[k] = sportello_ * 90.0;
+        else if (n == "elevone_sx") io.angoli[k] = c_e(aereo_.equilibratore(), andata(ZonaStruttura::ala_est_s) || andata(ZonaStruttura::ala_int_s));
+        else if (n == "elevone_dx") io.angoli[k] = c_e(aereo_.equilibratore(), andata(ZonaStruttura::ala_est_d) || andata(ZonaStruttura::ala_int_d));
+        else if (n == "ala_est_sx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::ala_est_s) || andata(ZonaStruttura::ala_int_s));
+        else if (n == "ala_est_dx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::ala_est_d) || andata(ZonaStruttura::ala_int_d));
+        else if (n == "ala_int_sx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::ala_int_s));
+        else if (n == "ala_int_dx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::ala_int_d));
+        else if (n == "deriva_sx" || n == "timone_sx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::deriva_s));
+        else if (n == "deriva_dx" || n == "timone_dx") io.angoli[k] = c_e(0.0, andata(ZonaStruttura::deriva_d));
+        else if (n.rfind("flap_", 0) == 0) io.angoli[k] = c_e(conf_.flap(n.ends_with("_sx") ? 0 : 1), conf_.flap_strappato(n.ends_with("_sx") ? 0 : 1) || andata(n.ends_with("_sx") ? ZonaStruttura::ala_int_s : ZonaStruttura::ala_int_d));
+        else if (n == "aerofreno") io.angoli[k] = conf_.aerofreno();
+        else if (n == "aerofreno_vano") io.angoli[k] = conf_.aerofreno() > 0.0 || conf_.aerofreno_strappato() ? 0.001 : 0.0;
+        else if (n == "vano_ant") io.angoli[k] = conf_.gamba(0) > 0.0 || conf_.portello(0) > 0.0 || conf_.portello_perso(0) ? 0.001 : 0.0;
+        else if (n == "vano_sx") io.angoli[k] = conf_.gamba(1) > 0.0 || conf_.portello(1) > 0.0 || conf_.portello_perso(1) ? 0.001 : 0.0;
+        else if (n == "vano_dx") io.angoli[k] = conf_.gamba(2) > 0.0 || conf_.portello(2) > 0.0 || conf_.portello_perso(2) ? 0.001 : 0.0;
+        else if (n == "gamba_anteriore") io.angoli[k] = conf_.gamba(0) * 90.0;
+        else if (n == "gamba_sinistra") io.angoli[k] = conf_.gamba(1) * 90.0;
+        else if (n == "gamba_destra") io.angoli[k] = conf_.gamba(2) * 90.0;
+        else if (n.rfind("portello_ant", 0) == 0) io.angoli[k] = conf_.portello(0) * 90.0;
+        else if (n == "portello_sx") io.angoli[k] = conf_.portello(1) * 90.0;
+        else if (n == "portello_dx") io.angoli[k] = conf_.portello(2) * 90.0;
+    }
+}
+
 void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     // la vista esterna: il Prizrak col suo modello (baie, torretta ed elevoni nelle loro posizioni), le armi in volo,
     // la difesa e gli effetti, su tutto lo schermo. Inquadrature: i sei lati dell'aereo (l'orizzonte resta dritto: seguono
@@ -3813,28 +3857,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
         io.beccheggio = a.becc;
         io.rollio = a.rollio;
         io.relitto = abbattuto_;
-        io.angoli.assign(io.modello->parti.size(), 0.0);
-        const double baie = std::clamp(baie_aperte_ ? 1.0 - baie_moto_ / BAIE_S : baie_moto_ / BAIE_S, 0.0, 1.0) * 90.0;
-        const double torre = std::clamp(torretta_fuori_ ? 1.0 - torretta_moto_ / 4.0 : torretta_moto_ / 4.0, 0.0, 1.0) * 90.0;
-        for (std::size_t k = 0; k < io.modello->parti.size(); ++k) {
-            const std::string& n = io.modello->parti[k].nome;
-            if (n.rfind("porta_baia", 0) == 0) io.angoli[k] = baie;
-            else if (n == "torretta") io.angoli[k] = torre;
-            else if (n == "sportello_cannone") io.angoli[k] = sportello_ * 90.0;
-            else if (n.rfind("elevone", 0) == 0) io.angoli[k] = aereo_.equilibratore();
-            else if (n.rfind("flap_", 0) == 0) io.angoli[k] = conf_.flap(n.ends_with("_sx") ? 0 : 1);
-            else if (n == "aerofreno") io.angoli[k] = conf_.aerofreno();
-            else if (n == "aerofreno_vano") io.angoli[k] = conf_.aerofreno() > 0.0 || conf_.aerofreno_strappato() ? 0.001 : 0.0;
-            else if (n == "vano_ant") io.angoli[k] = conf_.gamba(0) > 0.0 || conf_.portello(0) > 0.0 || conf_.portello_perso(0) ? 0.001 : 0.0;
-            else if (n == "vano_sx") io.angoli[k] = conf_.gamba(1) > 0.0 || conf_.portello(1) > 0.0 || conf_.portello_perso(1) ? 0.001 : 0.0;
-            else if (n == "vano_dx") io.angoli[k] = conf_.gamba(2) > 0.0 || conf_.portello(2) > 0.0 || conf_.portello_perso(2) ? 0.001 : 0.0;
-            else if (n == "gamba_anteriore") io.angoli[k] = conf_.gamba(0) * 90.0;
-            else if (n == "gamba_sinistra") io.angoli[k] = conf_.gamba(1) * 90.0;
-            else if (n == "gamba_destra") io.angoli[k] = conf_.gamba(2) * 90.0;
-            else if (n.rfind("portello_ant", 0) == 0) io.angoli[k] = conf_.portello(0) * 90.0;
-            else if (n == "portello_sx") io.angoli[k] = conf_.portello(1) * 90.0;
-            else if (n == "portello_dx") io.angoli[k] = conf_.portello(2) * 90.0;
-        }
+        angoli_prizrak(io);
         ist.push_back(std::move(io));
     }
     auto arma_in_volo = [&](const Ordigno& o, const Modello* m) {
@@ -3895,7 +3918,7 @@ void VoloProva::fotografia_aereo(Tela& t, const Rettangolo& r, double x, double 
         io.modello = mod_prizrak_.get();
         io.x = x, io.y = y, io.z = z - 1.5;
         io.prua = prua, io.beccheggio = becc, io.rollio = rollio;
-        io.angoli.assign(io.modello->parti.size(), 0.0);
+        angoli_prizrak(io);
         foto_io_ = {io};
     }
     fotografia(t, r, {x - ax * DIETRO_M + dx * LATO_M, y - ay * DIETRO_M + dy * LATO_M, z + SOPRA_M}, {x, y, z}, 34.0);

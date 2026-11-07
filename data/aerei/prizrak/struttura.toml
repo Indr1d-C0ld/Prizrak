@@ -1,0 +1,29 @@
+# Prizrak: struttura, fatica e cedimenti a stadi (nodo 58; dossier 27). Letto da engine/nucleo/src/struttura.cpp. Tutto STIMA salvo dove il dossier dà un riferimento.
+n_limite = 7.0             # a massa_progetto_kg: MIL-A-8861B dà +7,5 per caccia e attacco
+massa_progetto_kg = 21650.0
+massa_ali_kg = 2600.0      # sottratta: le ali e il carburante dentro alleviano il carico
+p_max_rad_s = 3.5          # il rollio che aggrava: rolling pull-out
+snervamento = 1.2          # MIL-A-8860: 1,15 non confermato per il 1987
+u_mediana = 1.60           # lognormale: pochi casi sotto 1,5, l'ultimate
+u_sigma = 0.05
+q_limite_pa = 88000.0      # 1362 km/h alla massima spinta
+beta_rif_deg = 6.0
+q_flutter_pa = 116000.0    # margine 15% su V limite: MIL-A-8870C
+flutter_transonico = 0.8   # fra Mach 0,85 e 1,1
+flutter_e_s = 1.5          # quanto ci mette a crescere: 0,3–3 s
+fuoco_t_c = 900.0
+fuoco_tau_s = 45.0
+cricca_c = 0.015           # quanto cresce per secondo a carico 1 e cricca 1
+cricca_m = 3.0
+cricca_r = 0.35            # R = 1/√(1 + a/a_r)
+via_persa_r = 0.6
+isteresi_g = 0.25
+# Fatica, riscalata su n/n_lim dalla tabella dell'F-4E(S): 3,5 / 4,5 / 5,5 / 6,5 / 7,5 / 8,5 g sugli 8,5 di quel velivolo [A]
+fatica_n = [0.41, 0.53, 0.65, 0.76, 0.88, 1.0]
+fatica_cicli = [290000.0, 71000.0, 16000.0, 4000.0, 1800.0, 1200.0]
+difetto_p = 0.005          # una macchina ogni tanto ha una zona fuori disegno: F-15C, circa 2% di flotta
+
+[masse_perse_kg]
+ala_int = 1100.0
+ala_est = 420.0
+deriva = 180.0

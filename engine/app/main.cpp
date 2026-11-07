@@ -30,6 +30,7 @@
 //   prizrak --debriefing-pagina <n> ...        con --istantanea-debriefing: quella pagina, da 0
 //   prizrak --debriefing-evento <n> ...        e quell'evento, da 0
 //   prizrak --configura <km/h> ...             con --istantanea-volo: a quella velocità, col carrello giù, i flap a fondo e l'aerofreno
+//   prizrak --rompi <0–5> ...                  con --istantanea-volo: quella zona ceduta: ali interne, ali esterne, derive
 //   prizrak --blocco ...                       con --istantanea-volo: col blocco appunti aperto
 //   prizrak --inquadratura <n> ...             con --istantanea-volo --vista esterna: quante volte F5
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
@@ -147,6 +148,7 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le istantanee
 std::string missione_scelta = "porta_aperta";
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
+int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
 bool blocco_scelto = false;   // per le istantanee: col blocco aperto
 double configura_kmh = 0.0;   // per le istantanee: a quella velocità, col carrello giù, i flap e l'aerofreno
 
@@ -160,6 +162,7 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     scegli(volo, vista);
     if (configura_kmh > 0.0) volo.alla_velocita(configura_kmh);
     if (blocco_scelto) volo.cambia_blocco();
+    if (rompi_scelto >= 0) volo.struttura().cedi_per_prova(static_cast<ZonaStruttura>(rompi_scelto));
     if (celle.size() >= 4) {
         StatoMeteo m = volo.meteo();
         for (std::size_t k = 0; k + 3 < celle.size(); k += 4) {
@@ -379,6 +382,7 @@ int main(int argc, char** argv) {
             else if (a == "--debriefing-evento" && i + 1 < argc) evento_debriefing_scelto = std::stoi(argv[++i]);
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
             else if (a == "--inquadratura" && i + 1 < argc) inquadratura_scelta = std::stoi(argv[++i]);
+            else if (a == "--rompi" && i + 1 < argc) rompi_scelto = std::stoi(argv[++i]);
             else if (a == "--blocco") blocco_scelto = true;
             else if (a == "--configura" && i + 1 < argc) configura_kmh = std::stod(argv[++i]);
             else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];

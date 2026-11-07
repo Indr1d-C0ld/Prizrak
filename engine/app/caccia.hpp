@@ -85,6 +85,8 @@ public:
     const std::vector<SitoAllarme>& siti() const { return siti_; }
     std::vector<FattoCaccia>& fatti() { return fatti_; }     // da consumare
     std::vector<FraseCaccia>& frasi() { return frasi_; }     // da consumare
+    double caccia_patto_vicino(double x, double y, double z) const;   // la distanza dal più vicino del Patto che lo sta guardando; altrimenti molto
+    void richiama_prizrak(double t);                                   // è dei nostri: chi è in aria torna a casa, e la pratica si chiude
     bool per_il_prizrak(int pratica) const { return pratiche_[static_cast<std::size_t>(pratica)].id_vero == 1; }
     bool del_patto(const std::string& chi) const;   // quel nominativo è dalla parte del Patto
     void tensione(double t) { tensione_ = t; }      // dopo i fatti: più coppie pronte, decisioni più in fretta. Dossier 23 §8.1, STIMA

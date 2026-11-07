@@ -215,6 +215,30 @@ void ReazioneAerea::sospetti(double t, const std::vector<Sospetto>& ovest, const
     }
 }
 
+double ReazioneAerea::caccia_patto_vicino(double x, double y, double z) const {
+    double meglio = 1e18;
+    for (const auto& c : caccia_) {
+        if (!c->patto || c->fase == Fase::rientro || c->fase == Fase::in_attesa || c->pratica < 0 || !per_il_prizrak(c->pratica)) continue;
+        meglio = std::min(meglio, std::hypot(c->x - x, c->y - y, c->z - z));
+    }
+    return meglio;
+}
+
+void ReazioneAerea::richiama_prizrak(double t) {
+    for (Pratica& p : pratiche_) {
+        if (!p.patto || !p.aperta || p.id_vero != 1) continue;
+        p.aperta = false;
+        for (auto& c : caccia_)
+            if (c->pratica >= 0 && &pratiche_[static_cast<std::size_t>(c->pratica)] == &p && c->fase != Fase::rientro) c->fase = Fase::rientro;
+        FraseCaccia f;
+        f.canale = "GCI_PATTO";
+        f.da_terra = true;
+        f.testo = "RIENTRATE, È DEI NOSTRI. NESSUN RAPPORTO";
+        frasi_.push_back(std::move(f));
+        fatti_.push_back({FattoCaccia::Tipo::confine, t, "KRUG", "è dei nostri: i caccia rientrano", p.id_vero});
+    }
+}
+
 void ReazioneAerea::gci(Pratica& p, double t) {
     const double ogni = p.patto ? GCI_PATTO_S : GCI_NATO_S;
     if (t - p.t_gci < ogni) return;

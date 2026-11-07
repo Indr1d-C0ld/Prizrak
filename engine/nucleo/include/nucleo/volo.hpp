@@ -191,6 +191,10 @@ public:
     double resistenza_extra() const { return cd_extra_; }
     void perdi_carburante(double kg) { carburante_ = std::max(0.0, carburante_ - kg); }
     void riprendi_carburante(double kg) { carburante_ += kg; }   // la pompa di un serbatoio riaccesa
+    // Il carburante che non arriva ai motori resta a bordo e pesa: chi chiude un serbatoio non si alleggerisce
+    void chiudi_carburante(double kg) { const double k = std::min(kg, carburante_); carburante_ -= k, zavorra_ += k; }
+    void apri_carburante(double kg) { const double k = std::min(kg, zavorra_); carburante_ += k, zavorra_ -= k; }
+    void limite_massa(double nz) { limite_massa_ = nz; }   // massa × n costante: dalla struttura
     ModoSau modo_sau() const { return sau_; }
     const LeggiVolo& leggi() const { return l_; }
     bool limite_alfa() const { return limite_alfa_; }
@@ -235,6 +239,7 @@ private:
     int impianti_ = 2;
     double cd_extra_ = 0.0;
     ContributoAero contributo_;
+    double zavorra_ = 0.0, limite_massa_ = 1e9;
     double vento_e_ = 0.0, vento_n_ = 0.0, fattore_spinta_ = 1.0;
     // uscite del passo
     double alfa_ = 0.0, beta_ = 0.0, mach_ = 0.0, nz_ = 1.0;

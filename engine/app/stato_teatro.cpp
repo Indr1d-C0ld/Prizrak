@@ -109,7 +109,8 @@ std::string StatoTeatro::in_testo() const {
     if (sortite > 0) o << "G|" << (guerra_aperta ? 1 : 0) << '\n';
     for (const auto& n : notizie) o << "N|" << n << '\n';
     for (const auto& m : flotta) {
-        std::snprintf(b, sizeof b, "A|%d|%d|%.6f|%.6f|%.6f\n", m.numero, m.persa ? 1 : 0, m.pronta_h, m.sigma, m.sigma_fino_h);
+        if (m.fatica > 0.0) std::snprintf(b, sizeof b, "A|%d|%d|%.6f|%.6f|%.6f|%.6f\n", m.numero, m.persa ? 1 : 0, m.pronta_h, m.sigma, m.sigma_fino_h, m.fatica);
+        else std::snprintf(b, sizeof b, "A|%d|%d|%.6f|%.6f|%.6f\n", m.numero, m.persa ? 1 : 0, m.pronta_h, m.sigma, m.sigma_fino_h);
         o << b;
     }
     for (const auto& p : perdite) {
@@ -148,7 +149,7 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
         if (c[0] == "N" && c.size() == 2) s.notizie.push_back(c[1]);
         if (c[0] == "C" && c.size() == 3) s.ricambi[c[1]] = std::atoi(c[2].c_str());
         if (c[0] == "S" && c.size() == 6) s.spostati.push_back({c[1], std::atof(c[2].c_str()), std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
-        if (c[0] == "A" && c.size() == 6) s.flotta.push_back({std::atoi(c[1].c_str()), c[2] == "1", std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str())});
+        if (c[0] == "A" && (c.size() == 6 || c.size() == 7)) s.flotta.push_back({std::atoi(c[1].c_str()), c[2] == "1", std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str()), c.size() == 7 ? std::atof(c[6].c_str()) : 0.0});
         if (c[0] == "R" && c.size() == 3) s.ritardi_h[c[1]] = std::atof(c[2].c_str());
         if (c[0] == "I" && c.size() == 4) s.strade_interrotte.push_back({static_cast<float>(std::atof(c[1].c_str())), static_cast<float>(std::atof(c[2].c_str())), static_cast<float>(std::atof(c[3].c_str()))});
         if (c[0] == "K" && c.size() == 4) s.crateri.push_back({static_cast<float>(std::atof(c[1].c_str())), static_cast<float>(std::atof(c[2].c_str())), static_cast<float>(std::atof(c[3].c_str()))});

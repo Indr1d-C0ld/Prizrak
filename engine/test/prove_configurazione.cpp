@@ -380,12 +380,10 @@ TEST_CASE("firma: sale coi gradini dell'aerofreno, di fronte e da sopra; da sott
 
 TEST_CASE("modello: flap, gambe, portelli, vani e aerofreno ci sono, e a riposo non si disegnano") {
     const Modello m = Modello::carica(DATI + "/modelli/prizrak.toml");
-    // i flap si vedono anche chiusi: due sezioni per lato, fra la fusoliera e l'elevone
+    // due sezioni di flap per lato, fra la fusoliera e l'elevone. Si vedono anche chiuse: l'angolo piccolo lo mette angoli_prizrak, finché la zona c'è
     for (const char* n : {"flap_int_sx", "flap_est_sx", "flap_int_dx", "flap_est_dx", "elevone_sx", "elevone_dx"}) {
         CAPTURE(n);
-        const int k = m.parte(n);
-        REQUIRE(k >= 0);
-        CHECK_FALSE(m.parti[static_cast<std::size_t>(k)].nascosta);
+        CHECK(m.parte(n) >= 0);
     }
     for (const char* n : {"gamba_anteriore", "gamba_sinistra", "gamba_destra", "portello_ant_sx", "portello_ant_dx", "portello_sx", "portello_dx", "vano_ant", "vano_sx", "vano_dx", "aerofreno", "aerofreno_vano"}) {
         CAPTURE(n);

@@ -233,6 +233,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 2) c.carrello = true;
             if (tasto == 3) freno_fisso_ = !freno_fisso_;
             if (tasto == 4) pagina_[1] = STAT;
+            if (tasto == 5) conf_struttura_ = !conf_struttura_;
             break;
         case STAT:
             if (tasto == 8) {
@@ -483,6 +484,7 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
                 else if (tasto == 2) cosa = "CARRELLO SU O GIÙ: 8 S. LIMITI 500 E 550 KM/H";
                 else if (tasto == 3) cosa = "AEROFRENO: RESTA APERTO FINCHÉ NON RIPREMI";
                 else if (tasto == 4) cosa = "TORNA ALLA PAGINA DELLO STATO";
+                else if (tasto == 5) cosa = "LE ZONE DELLA STRUTTURA: CARICO E STADIO, E LA FATICA DI QUESTA MACCHINA";
                 break;
             case STAT:
                 if (tasto == 8) cosa = "FLAP, CARRELLO E AEROFRENO: DOVE SONO E I COMANDI";
@@ -688,6 +690,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[2] = {"CAR", carrello_giu_ ? 2 : 1, "CARRELLO"};
             e[3] = {"AER", freno_fisso_ ? 2 : 1, "AEROFRENO"};
             e[4] = {"STAT", 1, "STATO"};
+            e[5] = conf_struttura_ ? EtichettaMfd{"CONF", 1, "CONFIGURAZIONE"} : EtichettaMfd{"STRU", struttura_.a_riposo() ? 1 : 2, "STRUTTURA"};
             break;
         case STAT:
             e[8] = {"CONF", 1, "CONFIGURAZIONE"};
@@ -1141,6 +1144,25 @@ void VoloProva::pagina_conf() {
     const int C = blocco::AMBRA;
     const auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) { fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al); };
     t.riempi(static_cast<std::uint8_t>(C));
+    if (conf_struttura_) {
+        // le zone: quanto carico adesso, e a che stadio. La fatica in fondo
+        static constexpr const char* NOMI_Z[N_ZONE_STRUTTURA] = {"ALA S INT", "ALA D INT", "ALA S EST", "ALA D EST", "DER S", "DER D"};
+        static constexpr const char* STADI[5] = {"SANA", "DEFORM.", "CRICCA", "VIA PERSA", "VIA"};
+        for (int i = 0; i < N_ZONE_STRUTTURA; ++i) {
+            const auto z = static_cast<ZonaStruttura>(i);
+            const int y = 3 + i * 12;
+            const bool male = struttura_.stadio(z) != Stadio::sana;
+            scrivi(4, y, NOMI_Z[i], male ? 7 : 5);
+            const double l = std::clamp(struttura_.carico(z), 0.0, 1.5);
+            t.cornice(62, y, 24, 7, static_cast<std::uint8_t>(C + 4));
+            t.rettangolo_pieno(63, y + 1, static_cast<int>(22.0 * l / 1.5), 5, static_cast<std::uint8_t>(C + (l > 1.0 ? 7 : 5)));
+            scrivi(124, y, STADI[static_cast<int>(struttura_.stadio(z))], male ? 7 : 5, Allinea::destra);
+        }
+        char b[32];
+        std::snprintf(b, sizeof b, "FATICA %.1f%%", struttura_.fatica() * 100.0);
+        scrivi(4, 77, b, 6);
+        return;
+    }
     static constexpr const char* NOMI_FLAP[4] = {"SU", "10", "20", "30"};
     scrivi(4, 3, std::string("FLAP LEVA ") + NOMI_FLAP[std::clamp(flap_tacca_, 0, 3)], 7);
     for (int i = 0; i < 2; ++i) {

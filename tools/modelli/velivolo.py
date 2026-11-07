@@ -198,10 +198,15 @@ def prizrak():
     # ala fissa: radice dentro la fusoliera, tratto davanti all'elevone, estremità
     for lato in (1, -1):
         y0, y1, y2, y3 = Y_ALA
+        suff = "sx" if lato < 0 else "dx"
         loft(m, [_ala_anello(y0, 0, 1, lato), _ala_anello(YR, 0, 1, lato)], _dorso_ventre)
-        loft(m, [_ala_anello(YR, F_ELEVONE, 1, lato), _ala_anello(y1, F_ELEVONE, 1, lato)], _dorso_ventre)   # davanti al flap interno
-        loft(m, [_ala_anello(y1, F_ELEVONE, 1, lato), _ala_anello(y2, F_ELEVONE, 1, lato)], _dorso_ventre)
-        loft(m, [_ala_anello(y2, 0, 1, lato), _ala_anello(y3, 0, 1, lato)], _dorso_ventre)
+        # l'ala si rompe a pezzi: interna ed esterna sono parti, che ci sono finché ci sono (nodo 58). Ad angolo zero non si disegnano: l'angolo lo mette chi conosce lo stato
+        with m.parte("ala_int_" + suff, perno=(0, 0, 0), asse=(1, 0, 0), nascosta=True):
+            loft(m, [_ala_anello(YR, F_ELEVONE, 1, lato), _ala_anello(y1, F_ELEVONE, 1, lato)], _dorso_ventre)   # davanti al flap interno
+            loft(m, [_ala_anello(y1, F_ELEVONE, 1, lato), _ala_anello(Y_FLAP, F_ELEVONE, 1, lato)], _dorso_ventre)
+        with m.parte("ala_est_" + suff, perno=(0, 0, 0), asse=(1, 0, 0), nascosta=True):
+            loft(m, [_ala_anello(Y_FLAP, F_ELEVONE, 1, lato), _ala_anello(y2, F_ELEVONE, 1, lato)], _dorso_ventre)
+            loft(m, [_ala_anello(y2, 0, 1, lato), _ala_anello(y3, 0, 1, lato)], _dorso_ventre)
 
     # prese d'aria sotto i bordi d'attacco, con l'ingresso inclinato nero
     ing = np.array([(3.9, 1.70, -0.20), (3.5, 2.55, -0.30), (3.1, 2.40, -0.98), (3.3, 1.70, -0.98)])
@@ -228,15 +233,16 @@ def prizrak():
     # derive fisse con le stelle; il timone è una parte a sé più sotto
     D = {lato: _deriva(lato) for lato in (1, -1)}
     for lato, d in D.items():
-        lastra(m, [d["base_le2"], d["tip_le"], d["ct"], d["cb2"]], d["n"], 0.06, "pelle")
-        lastra(m, [d["cb2"], d["cb"], d["base_te"], d["base_te2"]], d["n"], 0.06, "pelle")
-        e2 = np.array([0.0, lato * d["su"][0], d["su"][1]])
-        c = d["base_le"] + 1.25 * e2 - np.array([1.55, 0, 0])
-        c = c - ((c - d["base_le"]) @ d["n"]) * d["n"]
-        a1 = _unita(np.array([1.0, 0, 0]) - d["n"][0] * d["n"])
-        a2 = np.cross(d["n"], a1)
-        a2 = a2 if a2 @ e2 > 0 else -a2
-        stella(m, c, a1, a2, d["n"], 0.08, "stella")
+        with m.parte("deriva_sx" if lato < 0 else "deriva_dx", perno=(0, 0, 0), asse=(1, 0, 0), nascosta=True):
+            lastra(m, [d["base_le2"], d["tip_le"], d["ct"], d["cb2"]], d["n"], 0.06, "pelle")
+            lastra(m, [d["cb2"], d["cb"], d["base_te"], d["base_te2"]], d["n"], 0.06, "pelle")
+            e2 = np.array([0.0, lato * d["su"][0], d["su"][1]])
+            c = d["base_le"] + 1.25 * e2 - np.array([1.55, 0, 0])
+            c = c - ((c - d["base_le"]) @ d["n"]) * d["n"]
+            a1 = _unita(np.array([1.0, 0, 0]) - d["n"][0] * d["n"])
+            a2 = np.cross(d["n"], a1)
+            a2 = a2 if a2 @ e2 > 0 else -a2
+            stella(m, c, a1, a2, d["n"], 0.08, "stella")
 
     # carenatura delle baie: fondo scuro del vano sotto le porte, rampe davanti e dietro dentro il ventre
     xa, xb = X_BAIA
@@ -293,7 +299,7 @@ def prizrak():
         A, B = _ala_anello(ya, 0, F_ELEVONE, lato), _ala_anello(yb, 0, F_ELEVONE, lato)
         ca, cb = (A[0] + A[-1]) / 2, (B[0] + B[-1]) / 2          # metà della cerniera alle due estremità
         asse = _unita(cb - ca) if lato < 0 else _unita(ca - cb)
-        with m.parte(nome, perno=ca, asse=asse):
+        with m.parte(nome, perno=ca, asse=asse, nascosta=True):
             loft(m, [A, B], bordo_mat)
 
     for suff, lato in (("sx", -1), ("dx", 1)):
@@ -304,7 +310,7 @@ def prizrak():
     # timoni: asse dalla punta al piede della cerniera, + = bordo d'uscita a destra (muso a destra)
     for nome, lato in (("timone_sx", -1), ("timone_dx", 1)):
         d = D[lato]
-        with m.parte(nome, perno=d["cb"], asse=d["cb"] - d["ct"]):
+        with m.parte(nome, perno=d["cb"], asse=d["cb"] - d["ct"], nascosta=True):
             lastra(m, [d["cb"], d["ct"], d["tip_te"], d["base_te"]], d["n"], 0.06, "pelle")
 
     # Carrello, flap e aerofreno (nodo 56; dossier 25 §P1, §P2): parti disegnate rientrate e nascoste ad angolo zero, così fuori dal corpo non stanno nell'ingombro e chiuse

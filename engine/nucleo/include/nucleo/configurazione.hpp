@@ -16,6 +16,9 @@ struct ContributoAero {
     double fx_q = 0.0, fy_q = 0.0, fz_q = 0.0;             // m²: forza = q × questo, assi corpo
     double l_q = 0.0, m_q = 0.0, n_q = 0.0;                // m³: momento = q × questo
     double fz_n = 0.0;                                     // N: il buffet, già in forza
+    // la struttura (nodo 58): fattori di stabilità e di comando, massa persa, baricentro. Di serie non cambiano niente
+    double f_cnb = 1.0, f_cnr = 1.0, f_cndr = 1.0, f_clda = 1.0, f_clp = 1.0;
+    double dm = 0.0, dx_cg = 0.0;                          // kg in meno; metri, positivo in avanti
 };
 
 struct DatiConfigurazione {

@@ -574,3 +574,20 @@ TEST_CASE("militari: il Parol' e l'autenticazione: col codice del giorno sei un 
     CHECK(sbagliato >= 1);
     CHECK(risposto == 0);
 }
+
+TEST_CASE("militari: è dei nostri: il caccia del Patto che lo stava raggiungendo rientra, e non fa più niente") {
+    Prova q(50.82, 10.75, 3000.0, 100.0, 90.0, true);
+    q.gira(900.0);
+    REQUIRE(q.quando(FattoCaccia::Tipo::decollo) >= 0.0);
+    REQUIRE(q.r.caccia_patto_vicino(q.x, q.y, q.z) < 1e17);
+    q.r.richiama_prizrak(q.t);
+    // da qui il centro non lo segnala più: per lui è dei nostri
+    q.visto = false;
+    q.gira(30.0);
+    CHECK(q.r.caccia_patto_vicino(q.x, q.y, q.z) > 1e17);
+    const double t0 = q.t;
+    q.fatti.clear();
+    q.gira(200.0);
+    for (const auto& f : q.fatti) CHECK((f.tipo != FattoCaccia::Tipo::razzi && f.tipo != FattoCaccia::Tipo::fuoco));
+    (void)t0;
+}
