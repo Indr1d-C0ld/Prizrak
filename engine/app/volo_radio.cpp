@@ -403,6 +403,10 @@ constexpr const char* VOCI_LISTA[9] = {"CODICE DI MISSIONE SULLE RUOTE (F8)", "C
 constexpr const char* VOCI_DECOLLO[9] = {"VISIERA COME SERVE (F), OSSIGENO APERTO", "FLAP 20: DUE VOLTE X", "CARRELLO: TRE VERDI", "ASPETTA IL VERDE DELLA TORRE. RADIO MUTA", "VIA IL FRENO DI STAZIONAMENTO (END)",
                                          "MANETTA A FONDO. LA PEDALIERA TIENE LA RIGA", "290 KM/H: TIRA PIANO FINO A 12 GRADI", "NON OLTRE 13 GRADI: LA CODA TOCCA", "IN SALITA: CARRELLO SU (C) ENTRO 500, FLAP SU"};
 
+// Il quarto foglio: l'atterraggio. Dossier 25 §E1, §E3, §E4
+constexpr const char* VOCI_ATTERRAGGIO[9] = {"; GUIDA SULLA SOSNA, SE NON C'È GIÀ", "SOTTO I 22 T. SE NO, SCARICA (')", "600 M, 600 KM/H, FINO ALLA VIRATA 3", "CARRELLO SOTTO I 500: TRE VERDI", "FLAP 20 A 450, FLAP 30 IN FINALE",
+                                             "SENTIERO 2 40: 4 M/S, BARRE AL CENTRO", "10 M: TIRA PIANO, MANETTA GIÙ. BENE: 1,5 M/S", "SOTTO I 320: PARACADUTE (HOME)", "MUSO GIÙ, FRENI (BACKSPACE). FERMATI"};
+
 bool VoloProva::lista_voce_fatta(int i) const {
     // che cosa dicono davvero gli apparati: lo sa il manuale e, se serve, il cartellino. Solo per chi vuol controllare
     switch (i) {
@@ -418,12 +422,12 @@ bool VoloProva::clic_blocco(int x, int y) {
     if (!blocco_aperto_ || x < BLOCCO_X || x >= BLOCCO_X + BLOCCO_W || y < BLOCCO_Y || y >= BLOCCO_Y + BLOCCO_H) return false;
     // i fogli, in alto
     if (y < BLOCCO_Y + 16) {
-        blocco_foglio_ = std::clamp((x - BLOCCO_X) * 3 / BLOCCO_W, 0, 2);
+        blocco_foglio_ = std::clamp((x - BLOCCO_X) * 4 / BLOCCO_W, 0, 3);
         return true;
     }
     if (blocco_foglio_ != 1) {
         const int voce = (y - BLOCCO_Y - 22) / 18;
-        const int base = blocco_foglio_ == 2 ? 9 : 0;
+        const int base = blocco_foglio_ == 3 ? 18 : blocco_foglio_ == 2 ? 9 : 0;
         if (voce >= 0 && voce < 9) spunte_[static_cast<std::size_t>(base + voce)] = !spunte_[static_cast<std::size_t>(base + voce)];
     }
     return true;
@@ -438,12 +442,11 @@ void VoloProva::disegna_blocco(Tela& t) const {
     t.cornice(x, y, w, h, inchiostro);
     // la spirale in cima, e i due fogli
     for (int k = x + 8; k < x + w - 4; k += 14) t.rettangolo_pieno(k, y - 3, 4, 7, blocco::NERI + 3);
-    b7_.disegna(t, x + w / 6, y + 6, "LISTA", blocco_foglio_ == 0 ? inchiostro : static_cast<std::uint8_t>(blocco::NERI + 4), Allinea::centro);
-    b7_.disegna(t, x + w / 2, y + 6, "CARTA", blocco_foglio_ == 1 ? inchiostro : static_cast<std::uint8_t>(blocco::NERI + 4), Allinea::centro);
-    b7_.disegna(t, x + 5 * w / 6, y + 6, "DECOLLO", blocco_foglio_ == 2 ? inchiostro : static_cast<std::uint8_t>(blocco::NERI + 4), Allinea::centro);
+    static constexpr const char* FOGLI[4] = {"LISTA", "CARTA", "DECOLLO", "ATTERRA"};
+    for (int f = 0; f < 4; ++f) b7_.disegna(t, x + w * (2 * f + 1) / 8, y + 6, FOGLI[f], blocco_foglio_ == f ? inchiostro : static_cast<std::uint8_t>(blocco::NERI + 4), Allinea::centro);
     t.linea_orizzontale(x + 4, x + w - 5, y + 16, inchiostro);
     if (blocco_foglio_ != 1) {
-        const int base = blocco_foglio_ == 2 ? 9 : 0;
+        const int base = blocco_foglio_ == 3 ? 18 : blocco_foglio_ == 2 ? 9 : 0;
         for (int i = 0; i < 9; ++i) {
             const int ry = y + 22 + i * 18;
             t.cornice(x + 8, ry, 9, 9, inchiostro);
@@ -451,7 +454,7 @@ void VoloProva::disegna_blocco(Tela& t) const {
                 t.linea(x + 9, ry + 4, x + 12, ry + 8, matita);
                 t.linea(x + 12, ry + 8, x + 18, ry - 1, matita);
             }
-            b7_.disegna(t, x + 22, ry + 1, base ? VOCI_DECOLLO[i] : VOCI_LISTA[i], inchiostro);
+            b7_.disegna(t, x + 22, ry + 1, base == 18 ? VOCI_ATTERRAGGIO[i] : base == 9 ? VOCI_DECOLLO[i] : VOCI_LISTA[i], inchiostro);
         }
     } else {
         const CartaDelGiorno& c = auth_.carta();

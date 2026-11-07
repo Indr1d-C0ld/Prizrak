@@ -187,6 +187,18 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Il suono (nodo 62, 0.62.0)
+
+`tools/suoni/prepara.py <scaricati> data/suoni`: tratto uniforme e incrocio per gli anelli, livelli, licenza riletta dalla pagina, suoni sintetici nostri, `CREDITI.md`. `Miscelatore`: stereo a 44,1 kHz, su un flusso SDL suo accanto a quello a 22 kHz di Morse e radio; `EventoSuono` con `pan` e `ovattato`; limitatore a fine mescola. `VoloProva::suono_a`: gain col rapporto, ritardo a 340 m/s, cabina. `mondo_che_si_sente` una volta al secondo. Tutto fuori dalla simulazione: impronta invariata.
+
+### Atterraggio, pancia ed eiezione (nodi 60 e 61, 0.60.0 e 0.61.0)
+
+Dossier 25 §E, §P3, §P6 e 24 §P. `app/guida_atterraggio.hpp` (geometria, marker, finestra del PRMG, korobochka); HUD in `volo_hud.cpp`. `Missione` finisce a `VoloProva::fermo()` con `atterra`, regola `fine_al_punto`. Calore dei freni, tappo e gomme in `ruote_passo`, paracadute in `paracadute_passo`. `ContattoSuolo::scafo`, sette punti per la pancia, `pancia_primo_contatto` con le classi. `Luoghi::suolo_pista` e `su_strada`: le ruote sui tratti delle piste e sulle strade; spianata solo la Sosna (`tools/terreno/spianate.py`). `app/eiezione.hpp`: due stadi, timer, vela, tabella delle lesioni; modelli `sedile_eiettabile`, `vela_eiezione`, `pista_riga` scritti a mano come il generatore (`costruisci.py` non va lanciato). Impronta e nastri vecchi invariati.
+
+### Il corpo del pilota (0.59.1)
+
+Dossier 28 §5. `app/fisiologia.hpp`: g con ritardo e fatica, dose di ipossia, svenimento. `VoloProva::corpo_passo`: cabina, bombola, testa, adattamento al buio, visiera che si appanna. Regola `fisiologia` (0 vero, 1 solo la vista, 2 spento; 2 per i nastri prima della 0.59.1). Svenuto, `passo` scarta i comandi; ipossico, `cloche_lx_` ritarda: quelli sono simulazione. Il resto è disegno: `filtro_vista`, `vista_stretta`, `graffi_vetro`, `visiera_appannata_disegna`. Le leve `misto` e `pressur` ora contano. Prove in `test/prove_corpo.cpp`.
+
 ### A terra e il casco (nodo 59, 0.59.0)
 
 Dossier 25 §P3, §C3 e dossier 28. `Aereo::contatto(ContattoSuolo)`: molla, smorzatore, rotolamento, freno e sterzo per gamba, calcolati in `derivate` con la velocità della ruota. Attivo solo con una gamba bloccata e sotto i 12 m (`VoloProva::ruote_passo`): in volo e sui nastri vecchi non conta. Sulle ruote il comando di volo è diretto, e in beccheggio chiede un rateo. `contatto_ruote` traduce carrello, pedaliera e freni. `Terreno::spiana` da `data/terreno/fulda/spianate.toml`, prima di sigillare: l'impronta `DB65FD3DABE0FE2B` non cambia. Regole `partenza_in_volo` (nell'opzione) e `ruote` (solo per i nastri prima della 0.59, come `partenza_in_volo`). `ScenaMissione::applica_partenza` sposta tempi e finestra se si parte dalla base. Comandi `visiera` (fuori dal nastro), `freni`, `freno_fermo` (bit 47–48). `VoloProva::filtro_vista` scrive `pal_viso_`: visiera e Sole sono solo disegno. Istantanee: `--a-terra`, `--visiera`, `--foglio n`. Prove in `test/prove_suolo.cpp`.

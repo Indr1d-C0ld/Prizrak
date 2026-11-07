@@ -285,22 +285,48 @@ TEST_CASE("suoni: il miscelatore somma i brevi una volta sola e tiene gli anelli
     m.suona({"uno", 1.0, 1.0});
     m.suona({"che non c'è", 1.0, 1.0});
     CHECK(m.voci_attive() == 1);
-    std::vector<float> o(64, 0.0f);
+    std::vector<float> o(128, 0.0f);
     m.mescola(o.data(), 64);
     CHECK(o[10] == doctest::Approx(0.5f));
+    CHECK(o[11] == doctest::Approx(0.5f));   // nel mezzo, uguale a destra e a sinistra
+    std::fill(o.begin(), o.end(), 0.0f);
     m.mescola(o.data(), 64);
     CHECK(m.voci_attive() == 0);
+    // a destra si sente a destra; forte, il limitatore non fa passare oltre 1
+    Miscelatore d;
+    d.carica("uno", std::vector<float>(2000, 0.5f));
+    d.suona({"uno", 1.0, 1.0, 1.0});
+    std::vector<float> p(400, 0.0f);
+    d.mescola(p.data(), 200);
+    CHECK(std::abs(p[100]) < 0.01f);
+    CHECK(p[101] > 0.5f);
+    Miscelatore forte;
+    forte.carica("uno", std::vector<float>(2000, 1.0f));
+    for (int i = 0; i < 5; ++i) forte.suona({"uno", 1.0, 1.0});
+    std::vector<float> f(2000, 0.0f);
+    forte.mescola(f.data(), 1000);
+    for (const float x : f) CHECK(x <= 1.0f);
+    // un campione stereo resta stereo
+    Miscelatore st;
+    std::vector<float> due(400);
+    for (std::size_t i = 0; i < due.size(); ++i) due[i] = i % 2 == 0 ? 0.25f : 0.5f;
+    st.carica("due", due, 2);
+    st.suona({"due", 1.0, 1.0});
+    std::vector<float> u(100, 0.0f);
+    st.mescola(u.data(), 50);
+    CHECK(u[40] == doctest::Approx(0.25f));
+    CHECK(u[41] == doctest::Approx(0.5f));
     Miscelatore g;
     g.carica("vento", std::vector<float>(2000, 1.0f));
     StatoSuoni q;
     q.attivo = true, q.vento = 1.0;
     g.stato(q);
-    std::vector<float> a(100, 0.0f);
+    std::vector<float> a(200, 0.0f);
     g.mescola(a.data(), 100);
     CHECK(a[0] < 0.01f);    // sale piano
-    CHECK(a[99] > a[0]);
-    std::vector<float> b(20000, 0.0f);
-    g.mescola(b.data(), 20000);
+    CHECK(a[198] > a[0]);
+    std::vector<float> b(80000, 0.0f);
+    g.mescola(b.data(), 40000);
     CHECK(b.back() == doctest::Approx(0.35f).epsilon(0.1));   // è arrivato, in cabina
 }
 
@@ -320,8 +346,19 @@ TEST_CASE("suoni: tutti i file si leggono, tutti hanno la licenza scritta; gli e
         CHECK(crediti.find(e.path().filename().string()) != std::string::npos);
         ++n;
     }
-    CHECK(n >= 15);
+    CHECK(n >= 30);
     CHECK(crediti.find("CC0") != std::string::npos);
+    // quelli che il gioco chiama ci sono tutti, e a 44,1 kHz
+    Miscelatore tutti;
+    for (const char* id : {"motore_cabina", "motore_fuori", "postbruciatore", "vento", "respiro", "respiro_forte", "rotolamento", "pioggia", "rotore", "jet_lontano", "cingoli", "sirena", "gomme", "vela", "marker_esterno", "marker_interno",
+                           "eiezione", "lancio", "tuono", "boom", "tettuccio", "esplosione", "esplosione_grande", "colpo_metallo", "klunk", "squelch", "carrello", "flap", "aerofreno", "click_leva", "click_tasto", "click_rotativo"}) {
+        CAPTURE(id);
+        std::vector<float> w;
+        int canali = 0;
+        CHECK(Audio::leggi_wav(DATI + "/suoni/" + id + ".wav", w, &canali));
+        CHECK((canali == 1 || canali == 2));
+        CHECK(w.size() > 1000u);
+    }
     VoloProva v(DATI);
     v.alla_velocita(400.0);
     ComandiBanco c;

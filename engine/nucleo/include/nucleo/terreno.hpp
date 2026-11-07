@@ -51,6 +51,7 @@ public:
     }
     // La forma: conca parabolica fino al raggio, profonda D/4, labbro alto 0,08·D sull'orlo, coltre che cala fino a 3 raggi
     static double profilo(double r, double diametro);
+    Suolo suolo_a(double x, double y) const;   // la cella più vicina
     bool spianata(double x, double y) const;   // dentro una spianata (data/terreno/.../spianate.toml), quella piana
     double quota_minima() const { return zmin_; }
     double quota_massima() const { return zmax_; }

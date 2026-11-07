@@ -119,11 +119,17 @@ struct GambaSuolo {
     double k = 4.0e5, c = 6.3e4;           // N/m, N/(m/s): STIMA, a tenere 0,25 m da fermi
     bool fuori = false;                    // giù e bloccata
     double freno_n = 0.0, sterzo = 0.0;    // N; gradi, positivo a destra
+    double mu_extra = 0.0;                 // la gomma a terra rotola peggio
 };
 struct ContattoSuolo {
     bool attivo = false;
     double suolo_z = 0.0, mu_rot = 0.03, mu_lat = 0.7, mu_freno = 0.5;   // asciutto: dossier 09 §6.2
     std::array<GambaSuolo, 3> gambe{};
+    // lo scafo: dove tocca senza ruote (dossier 24 §P2). x, y, z dal baricentro; rigidezza con la sua corsa di schiacciamento: STIMA
+    double mu_scafo = 0.22;
+    bool scafo_attivo = true;   // spento con la regola senza schianti: lì il suolo regge e basta
+    std::array<GambaSuolo, 7> scafo{GambaSuolo{7.0, 0.0, 1.0, 1.5e6, 3.0e5}, GambaSuolo{1.0, -1.8, 1.2, 1.5e6, 3.0e5}, GambaSuolo{1.0, 1.8, 1.2, 1.5e6, 3.0e5}, GambaSuolo{-2.0, -1.2, 1.25, 1.5e6, 3.0e5},
+                                    GambaSuolo{-2.0, 1.2, 1.25, 1.5e6, 3.0e5}, GambaSuolo{-7.0, -1.5, 0.5, 1.5e6, 3.0e5}, GambaSuolo{-7.0, 1.5, 0.5, 1.5e6, 3.0e5}};
 };
 
 // Le ruote in questo passo, da quel che dicono carrello e pilota. v_kmh: sul suolo. freno 0–1; oltre un quarto di pedaliera, il freno di quel lato scarica l'altro (dossier 25 §P3)
@@ -139,6 +145,7 @@ public:
     void inizia_a_terra(double x, double y, double z_suolo, double prua_deg, double carburante_kg);
     void contatto(const ContattoSuolo& c) { contatto_ = c; }
     const DatiAereo& dati() const { return d_; }
+    bool scafo_a_terra() const { return scafo_terra_; }       // la pancia tocca
     bool a_terra() const { return a_terra_; }                 // almeno una ruota tocca
     double carico_gamba(int i) const { return carico_[i]; }   // N
     double velocita_suolo() const;                            // m/s rispetto al suolo
@@ -264,7 +271,7 @@ private:
     double cd_extra_ = 0.0;
     ContributoAero contributo_;
     ContattoSuolo contatto_;
-    bool a_terra_ = false;
+    bool a_terra_ = false, scafo_terra_ = false;
     std::array<double, 3> carico_{0.0, 0.0, 0.0};
     void ruote(const StatoVolo& s, double& fx, double& fy, double& fz, double& l, double& m, double& n) const;
     double zavorra_ = 0.0, limite_massa_ = 1e9;

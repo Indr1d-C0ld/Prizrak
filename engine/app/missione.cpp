@@ -303,13 +303,41 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     siti_protetti_colpiti_ = v.conteggio_mondo().protetti;
 
     // fine: abbattuto o a terra (dopo 4 s, per vedere), rientro all'ultimo punto, interruzione a comando
-    if (fine_pendente_ == FineMissione::in_corso) {
+    // uscito col sedile: finisce quando è a terra, qualsiasi cosa faccia l'aereo
+    if (v.eiezione().partita()) {
+        if (fine_pendente_ != FineMissione::eiezione) {
+            fine_pendente_ = FineMissione::eiezione;
+            t_fine_ = 1e18;
+            evento("eiezione");
+        }
+        if (t_fine_ > 1e17 && v.eiezione().a_terra()) {
+            t_fine_ = t_ + 8.0;
+            evento(v.eiezione().esito() == Eiezione::Esito::morto ? "il pilota non ce l'ha fatta" : v.eiezione().esito() == Eiezione::Esito::ferito ? "pilota a terra, ferito" : "pilota a terra");
+        }
+    } else if (fine_pendente_ == FineMissione::in_corso) {
         if (v.abbattuto()) fine_pendente_ = FineMissione::abbattuto;
         else if (v.schiantato()) fine_pendente_ = FineMissione::schianto;
         if (fine_pendente_ != FineMissione::in_corso) t_fine_ = t_ + 4.0;
     }
     const auto& u = d_.rotta.back();
-    if (fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0) &&
+    // Fermi a terra: sulla Sosna è un rientro; altrove è stato un rientro che si paga. Vale anche senza fine sulla pista: chi si ferma, si è fermato
+    const VoloProva::Fermo fermo = v.fermo();
+    if (fine_pendente_ == FineMissione::in_corso && fermo != VoloProva::Fermo::no) {
+        if (v.contatto_ms() > 0.0) {
+            char b[96];
+            std::snprintf(b, sizeof b, "contatto a %.1f m/s, %.0f m dalla soglia", v.contatto_ms(), v.contatto_m());
+            evento(b);
+        }
+        pancia_classe_ = v.pancia_classe();
+        fuoco_a_bordo_ = v.fuoco_a_bordo();
+        if (fermo == VoloProva::Fermo::sosna) {
+            fine_ = FineMissione::rientro;
+            evento("fermo sulla pista della Sosna");
+        } else {
+            fine_ = FineMissione::altrove;
+            evento(fermo == VoloProva::Fermo::pista_amica ? "fermo su una pista dei nostri" : fermo == VoloProva::Fermo::pista_nemica ? "fermo su una pista dall'altra parte" : "fermo fuori pista");
+        }
+    } else if (!d_.atterra && fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0) &&
         std::hypot(u.x - s.x, u.y - s.y) < d_.raggio_uscita_m) {
         fine_ = FineMissione::rientro;
         evento("rientro oltre il punto " + u.nome);
@@ -332,7 +360,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
 
 EsitoMissione Missione::esito() const {
     if (fine_ == FineMissione::in_corso) return EsitoMissione::in_corso;
-    if (fine_ == FineMissione::abbattuto || fine_ == FineMissione::schianto) return EsitoMissione::fallita;
+    if (fine_ == FineMissione::abbattuto || fine_ == FineMissione::schianto || fine_ == FineMissione::eiezione) return EsitoMissione::fallita;
     if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= d_.finestra_s && fine_ == FineMissione::rientro)
         return EsitoMissione::riuscita;
     return primari_distrutti_ > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
@@ -352,7 +380,7 @@ int Missione::voto() const {
     switch (esito()) {
         case EsitoMissione::riuscita: v = danni_ == 0 ? 5 : 4; break;
         case EsitoMissione::parziale: v = fine_ == FineMissione::rientro ? 3 : 2; break;
-        case EsitoMissione::fallita: v = fine_ == FineMissione::rientro || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1; break;
+        case EsitoMissione::fallita: v = fine_ == FineMissione::rientro || fine_ == FineMissione::altrove || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1; break;
         case EsitoMissione::in_corso: return 0;
     }
     // In pace conta anche quel che resta in mano agli altri: l'obiettivo non basta. Dossier 23 §8.1, docs/06_progetto_mondo_vivo.md §1
@@ -371,6 +399,10 @@ std::vector<std::string> Missione::osservazioni() const {
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
     if (fine_ == FineMissione::schianto) o.push_back("Aereo perso contro il terreno.");
     if (fine_ == FineMissione::fuori_zona) o.push_back("Uscito dalla zona delle operazioni.");
+    if (fine_ == FineMissione::altrove) o.push_back("Non è tornato alla base: atterrato altrove.");
+    if (fine_ == FineMissione::eiezione) o.push_back("Aereo perso: il pilota è uscito col sedile.");
+    if (pancia_classe_ >= 0) o.push_back(pancia_classe_ <= 1 ? "Atterrato sulla pancia: l'aereo si può recuperare." : "Atterrato sulla pancia: l'aereo è da buttare.");
+    if (fuoco_a_bordo_) o.push_back("Fuoco a bordo.");
     if (const int p = penalita_civili(civili_colpiti_, siti_protetti_colpiti_); p > 0) {
         std::string riga = "Danni civili: " + std::to_string(civili_colpiti_) + (civili_colpiti_ == 1 ? " edificio" : " edifici");
         if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");

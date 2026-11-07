@@ -93,6 +93,8 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
             // a tratti, ognuno sulla quota più alta sotto di lui: il terreno del DSM non è piano, e sopra non deve spuntare
             const double ux = std::sin(l.pista_prua * G), uy = std::cos(l.pista_prua * G);
             const int n_tratti = std::max(static_cast<int>(std::round(l.pista_m / TRATTO_M)), 1);
+            Pista pp;
+            pp.x = l.x, pp.y = l.y, pp.ux = ux, pp.uy = uy, pp.lunghezza = l.pista_m, pp.tratto = l.pista_m / n_tratti;
             for (int k = 0; k < n_tratti; ++k) {
                 const double lungo = (k + 0.5 - n_tratti / 2.0) * TRATTO_M;
                 const double x = l.x + ux * lungo, y = l.y + uy * lungo;
@@ -102,7 +104,9 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
                 // sulla spianata è piana davvero: la pista a filo del prato, una sola quota
                 if (terreno.spianata(x, y)) z = terreno.quota(x, y) - 0.9;
                 metti("pista_tratto", x, y, z, l.pista_prua);
+                pp.cima.push_back(z + 1.0);
             }
+            d.piste_.push_back(std::move(pp));
             // gli edifici di fianco alla pista, dal lato destro della sua direzione: STIMA
             if (l.rango <= 2) {
                 const double dx = uy * 350.0, dy = -ux * 350.0;
@@ -389,14 +393,29 @@ void disegna_simbolo(Tela& t, const Luogo& l, int px, int py, std::uint8_t color
     traccia_segno({t, px, py, colore}, l);
 }
 
-bool Luoghi::sulla_pista(double x, double y) const {
-    constexpr double G_ = 3.14159265358979 / 180.0;
-    for (const Luogo& l : luoghi_) {
-        if (l.pista_m <= 0.0) continue;
-        const double dx = x - l.x, dy = y - l.y;
-        if (std::hypot(dx, dy) > l.pista_m) continue;
-        const double ux = std::sin(l.pista_prua * G_), uy = std::cos(l.pista_prua * G_);
-        if (std::abs(dx * ux + dy * uy) <= l.pista_m / 2.0 + 60.0 && std::abs(dx * uy - dy * ux) <= 26.0) return true;
+bool Luoghi::su_strada(double x, double y) const {
+    for (const LineaCarta& l : rete_) {
+        if ((l.genere != LineaCarta::Genere::autostrada && l.genere != LineaCarta::Genere::statale) || x < l.x0 - 20.0 || x > l.x1 + 20.0 || y < l.y0 - 20.0 || y > l.y1 + 20.0) continue;
+        for (std::size_t i = 0; i + 1 < l.punti.size(); ++i) {
+            const double ax = l.punti[i][0], ay = l.punti[i][1], bx = l.punti[i + 1][0] - ax, by = l.punti[i + 1][1] - ay;
+            const double k = bx * bx + by * by, u = k > 0.0 ? std::clamp(((x - ax) * bx + (y - ay) * by) / k, 0.0, 1.0) : 0.0;
+            if (std::hypot(x - ax - u * bx, y - ay - u * by) < 15.0) return true;
+        }
+    }
+    return false;
+}
+
+bool Luoghi::suolo_pista(double x, double y, double& z) const {
+    for (const Pista& p : piste_) {
+        const double dx = x - p.x, dy = y - p.y;
+        if (std::abs(dx) > p.lunghezza || std::abs(dy) > p.lunghezza) continue;
+        const double lungo = dx * p.ux + dy * p.uy;
+        if (std::abs(lungo) > p.lunghezza / 2.0 + 60.0 || std::abs(dx * p.uy - dy * p.ux) > 26.0) continue;
+        // fra le cime dei tratti, in linea: le ruote non fanno gli scalini del disegno
+        const double f = std::clamp((lungo + p.lunghezza / 2.0) / p.tratto - 0.5, 0.0, static_cast<double>(p.cima.size()) - 1.0);
+        const int i = std::min(static_cast<int>(f), static_cast<int>(p.cima.size()) - 1), k = std::min(i + 1, static_cast<int>(p.cima.size()) - 1);
+        z = p.cima[static_cast<std::size_t>(i)] + (p.cima[static_cast<std::size_t>(k)] - p.cima[static_cast<std::size_t>(i)]) * (f - i);
+        return true;
     }
     return false;
 }

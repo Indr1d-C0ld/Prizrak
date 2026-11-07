@@ -90,7 +90,9 @@ public:
     };
     const std::vector<NodoRete>& nodi_rete() const { return nodi_rete_; }
     const std::vector<Ostacolo>& ostacoli() const { return ostacoli_; }
-    bool sulla_pista(double x, double y) const;                            // sul cemento di una pista: le ruote lo sentono
+    bool suolo_pista(double x, double y, double& z) const;                 // sul cemento di una pista: le ruote lo sentono, alla sua quota
+    bool su_strada(double x, double y) const;                              // su un'autostrada o una statale: una pista improvvisata
+    bool sulla_pista(double x, double y) const { double z = 0.0; return suolo_pista(x, y, z); }
     const Ostacolo* urta(double x, double y, double z) const;              // l'ostacolo che contiene quel punto, o nessuno
     double cima(double x, double y, double margine) const;                 // la cima più alta entro il margine da lì, −∞ se non ce n'è
     static bool si_vede(const Luogo& l, double metri_per_pixel) {
@@ -98,6 +100,11 @@ public:
     }
 
 private:
+    struct Pista {
+        double x = 0.0, y = 0.0, ux = 0.0, uy = 1.0, lunghezza = 0.0, tratto = 300.0;
+        std::vector<double> cima;
+    };
+    std::vector<Pista> piste_;
     std::vector<Luogo> luoghi_;
     std::vector<Toponimo> toponimi_;
     std::vector<LineaCarta> rete_;

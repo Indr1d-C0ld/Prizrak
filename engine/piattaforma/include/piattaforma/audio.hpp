@@ -25,10 +25,10 @@ public:
     void effetti(double e) { misc_.volume(e); }  // 0–1: i suoni del mondo
     int carica_suoni(const std::string& cartella);   // i .wav della cartella: quanti ne ha trovati
     Miscelatore& miscelatore() { return misc_; }
-    static bool leggi_wav(const std::string& file, std::vector<float>& campioni);   // mono, alla frequenza del gioco
+    static bool leggi_wav(const std::string& file, std::vector<float>& campioni, int* canali = nullptr);   // mono, alla frequenza del gioco
 
 private:
-    SDL_AudioStream* flusso_ = nullptr;
+    SDL_AudioStream* flusso_ = nullptr, *flusso_effetti_ = nullptr;
     double fase_ = 0.0, volume_ = 0.0, livello_ = 1.0, generale_ = 1.0;
     SintesiRadio sintesi_;
     Miscelatore misc_;

@@ -84,7 +84,7 @@ Comandi Comandi::predefiniti() {
         {SDL_SCANCODE_F11, Azione::vista_banco}, {SDL_SCANCODE_B, Azione::baie}, {SDL_SCANCODE_SPACE, Azione::sgancio},
         {SDL_SCANCODE_L, Azione::laser}, {SDL_SCANCODE_RETURN, Azione::conferma}, {SDL_SCANCODE_E, Azione::fine_missione},
         {SDL_SCANCODE_C, Azione::carrello}, {SDL_SCANCODE_X, Azione::flap_giu}, {SDL_SCANCODE_Y, Azione::flap_su}, {SDL_SCANCODE_W, Azione::aerofreno},
-        {SDL_SCANCODE_D, Azione::autentica}, {SDL_SCANCODE_V, Azione::blocco_appunti}, {SDL_SCANCODE_F, Azione::visiera}, {SDL_SCANCODE_BACKSPACE, Azione::freni}, {SDL_SCANCODE_END, Azione::freno_fermo},
+        {SDL_SCANCODE_D, Azione::autentica}, {SDL_SCANCODE_V, Azione::blocco_appunti}, {SDL_SCANCODE_F, Azione::visiera}, {SDL_SCANCODE_BACKSPACE, Azione::freni}, {SDL_SCANCODE_END, Azione::freno_fermo}, {SDL_SCANCODE_HOME, Azione::paracadute}, {SDL_SCANCODE_SEMICOLON, Azione::guida_atterraggio}, {SDL_SCANCODE_APOSTROPHE, Azione::scarico}, {SDL_SCANCODE_RCTRL, Azione::eiezione},
         {SDL_SCANCODE_F4, Azione::vista_divina}, {SDL_SCANCODE_S, Azione::pagina_stato}, {SDL_SCANCODE_J, Azione::luce_cabina}, {SDL_SCANCODE_I, Azione::aiuti}, {SDL_SCANCODE_O, Azione::opzioni}, {SDL_SCANCODE_P, Azione::pausa}, {SDL_SCANCODE_U, Azione::sportello}, {SDL_SCANCODE_DELETE, Azione::togli_punto}, {SDL_SCANCODE_F5, Azione::vista_esterna}, {SDL_SCANCODE_M, Azione::mfd_attivo}, {SDL_SCANCODE_G, Azione::ingrandisci},
         {SDL_SCANCODE_1, Azione::mfd_tasto_1}, {SDL_SCANCODE_2, Azione::mfd_tasto_2}, {SDL_SCANCODE_3, Azione::mfd_tasto_3},
         {SDL_SCANCODE_4, Azione::mfd_tasto_4}, {SDL_SCANCODE_5, Azione::mfd_tasto_5}, {SDL_SCANCODE_6, Azione::mfd_tasto_6},

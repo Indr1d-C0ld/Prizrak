@@ -1,0 +1,45 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 6 facce, 8 vertici
+nome = "Sedile eiettabile col pilota"
+categoria = "struttura"
+fonti = [
+    "STIMA: K-36DM, massa 203 kg, dossier 24 §B1",
+]
+dimensioni_m = [0.7, 0.6, 1.4]
+
+[corpo]
+volume_m3 = 0.588
+massa_kg = 203.0
+solidi = 1
+densita_kg_m3 = 345.2
+nota = "sedile e pilota"
+fonte_massa = "STIMA [B]"
+
+[corpo.volumi_m3]
+sedile = 0.588
+
+[materiali]
+sedile = ["grigio scuro", 7]
+
+[geometria]
+vertici = [
+    [-0.350, 0.300, 0.000],
+    [-0.350, -0.300, 0.000],
+    [-0.350, -0.300, 1.400],
+    [-0.350, 0.300, 1.400],
+    [0.350, -0.300, 0.000],
+    [0.350, -0.300, 1.400],
+    [0.350, 0.300, 0.000],
+    [0.350, 0.300, 1.400],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [6, 4, 1, 0],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+]
+materiali_facce = [
+    "sedile", "sedile", "sedile", "sedile", "sedile", "sedile",
+]

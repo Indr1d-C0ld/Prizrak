@@ -22,6 +22,9 @@
 #include <unordered_set>
 #include <vector>
 
+#include "guida_atterraggio.hpp"
+#include "eiezione.hpp"
+#include "fisiologia.hpp"
 #include "regole.hpp"
 #include "grafica/caratteri.hpp"
 #include "grafica/cockpit.hpp"
@@ -166,7 +169,45 @@ public:
     bool visiera_giu() const { return visiera_giu_; }
     double visiera_posizione() const { return visiera_pos_; }
     double abbaglio() const { return abbaglio_; }
+    const Fisiologia& corpo() const { return corpo_; }
+    double quota_cabina() const { return cabina_z_; }
+    double adattamento() const { return adatt_; }
+    double testa_destra() const { return testa_destra_; }
+    double visiera_appannata() const { return nebbia_visiera_; }
     void cambia_visiera();
+    // Nodo 60: la guida, il paracadute, i freni, come ci si ferma
+    enum class Fermo { no, sosna, pista_amica, pista_nemica, fuori };
+    // Nodo 61: la pancia, lo scarico, l'eiezione
+    int pancia_classe() const { return pancia_classe_; }       // −1 non è toccata; 0 buono … 3 catastrofico (dossier 24 §P1)
+    bool fuoco_a_bordo() const { return fuoco_pancia_; }
+    bool pilota_ferito() const { return pilota_ferito_; }
+    bool scarico_aperto() const { return scarico_; }
+    const Eiezione& eiezione() const { return eiezione_; }
+    Fermo fermo() const;
+    double contatto_ms() const { return contatto_ms_; }   // l'ultimo contatto col suolo
+    double contatto_m() const { return contatto_m_; }     // quanto dopo la soglia
+    const GuidaAtterraggio& guida() const { return guida_; }
+    void guida_su(const std::string& nome);               // per le prove e per il rientro
+    double paracadute_aperto() const { return parac_f_; }
+    bool paracadute_perso() const { return parac_stato_ == 3; }
+    double freno_c(int i) const { return freno_t_[static_cast<std::size_t>(i)]; }
+    bool gomma_a_terra(int i) const { return gomma_giu_[static_cast<std::size_t>(i)]; }
+    void rientro_atteso(bool si) { rientro_atteso_ = si; }
+    void configura_giu_prova() { conf_.tutto_giu(), carrello_giu_ = true; }
+    // per le prove: già in finale, a quella quota assoluta e velocità
+    void imposta_partenza_quota(double lat, double lon, double z, double prua, double kmh, double carburante) {
+        double x = 0.0, y = 0.0;
+        terreno_.metri(lat, lon, x, y);
+        partenza_[0] = lat, partenza_[1] = lon, partenza_[2] = z - terreno_.quota(x, y), partenza_[3] = prua;
+        parte_a_terra_ = false;
+        riparti();
+        aereo_.inizia(x, y, z, prua, kmh / 3.6, carburante);
+        sistemi_.azzera(aereo_);
+        volo_.manetta = aereo_.manetta_equilibrio();
+        posa_ = {aereo_.stato().x, aereo_.stato().y, aereo_.stato().z, aereo_.prua(), aereo_.beccheggio(), aereo_.rollio()};
+        posa_prec_ = posa_;
+    }
+    void scalda_freno_prova(int i, double c) { freno_t_[static_cast<std::size_t>(i)] = c; }
     // La torretta stabilizzata su un punto del mondo (asservimento a un bersaglio noto)
     void punta_torretta_su(double x, double y, double z) {
         punto_ = std::array<double, 3>{x, y, z};
@@ -720,6 +761,39 @@ private:
     void ruote_dopo();                                     // e quel che è successo, dopo
     void filtro_vista(double prua, double becc, double rollio);               // la visiera e il Sole negli occhi: sulla palette, solo disegno
     void bordo_casco(Tela& t, const Rettangolo& m) const;
+    void guida_passo(const ComandiBanco& c);
+    void paracadute_passo(const ComandiBanco& c, double dt);
+    void guida_prossima();
+    void suono_a(const char* id, double x, double y, double z, double vicino_m, double guadagno);   // nodo 62: col posto da cui viene
+    void mondo_che_si_sente();
+    std::vector<std::pair<double, EventoSuono>> suoni_in_viaggio_;
+    double mondo_jet_ = 0.0, mondo_rotore_ = 0.0, mondo_cingoli_ = 0.0, mondo_sirena_ = 0.0;
+    bool mach_prima_ = false;
+    void scarico_passo(const ComandiBanco& c, double dt);
+    void eiezione_passo(const ComandiBanco& c, double dt);
+    void pancia_primo_contatto();
+    Eiezione eiezione_;
+    double eiezione_armata_s_ = -10.0, fuori_h_ = 0.0, fuori_soglia_ = 1.0, strada_s_ = -10.0;
+    int pancia_classe_ = -1;
+    bool fuoco_pancia_ = false, pilota_ferito_ = false, scarico_ = false, scafo_prima_ = false, su_strada_ = false, ala_colpita_ = false;
+    std::unique_ptr<Modello> mod_sedile_, mod_vela_;
+    double suolo_ruote(double x, double y) const;
+    std::vector<PistaGuida> piste_guida() const;
+    GuidaAtterraggio guida_;
+    int guida_scelta_ = -1, parac_stato_ = 0;              // paracadute: 0 riposto, 1 apre, 2 aperto, 3 via
+    double parac_t_ = 0.0, parac_f_ = 0.0, contatto_ms_ = 0.0, contatto_m_ = 0.0, auth_guida_s_ = -1.0;
+    std::array<double, 3> freno_t_{15.0, 15.0, 15.0}, cerchio_t_{15.0, 15.0, 15.0}, gomma_oltre_s_{0.0, 0.0, 0.0};
+    std::array<bool, 3> gomma_giu_{false, false, false};
+    bool fermo_detto_ = false, decollato_ = false, rientro_atteso_ = false, rientro_detto_ = false, marker_prima_ = false;
+    int marker_ = 0;
+    void corpo_passo(double dt);                           // i g, la cabina, l'ossigeno, la testa, gli occhi al buio, la visiera
+    void vista_stretta(Tela& t) const;                     // quel che resta da vedere
+    void graffi_vetro(Tela& t, const Rettangolo& m) const; // col Sole si accendono
+    void visiera_appannata_disegna(Tela& t, const Rettangolo& m) const;
+    bool o2_passa() const;
+    Fisiologia corpo_;
+    double cabina_z_ = 0.0, o2_bar_ = 120.0, testa_destra_ = 0.0, testa_giu_ = 0.0, adatt_ = 1.0, nebbia_visiera_ = 0.0, cloche_lx_ = 0.0, cloche_ly_ = 0.0, pedale_l_ = 0.0;
+    bool testa_pronta_ = false;
     bool parte_a_terra_ = false, freno_stazionamento_ = false, a_terra_prima_ = false, torre_verde_ = false, senza_verde_ = false, coda_toccata_ = false, ala_a_terra_ = false;
     double carburante_terra_ = 7000.0;
     bool visiera_giu_ = false, viso_ = false;
@@ -862,7 +936,7 @@ private:
     Autenticazione auth_;
     bool blocco_aperto_ = false, carta_data_ = false;
     int blocco_foglio_ = 0;
-    std::array<bool, 18> spunte_{};
+    std::array<bool, 27> spunte_{};
     CartaDelGiorno carta_missione_;
     int auth_giorno_ = -2;
     struct ViaSicura {
@@ -1077,6 +1151,8 @@ public:
     void annota_per_prova(const std::string& riga) { annota(riga); }
     void cambia_blocco() { blocco_aperto_ = !blocco_aperto_; }
     void foglio_blocco(int f) { blocco_foglio_ = f; }
+    void prova_pannello(const std::string& id, int posizione) { posizioni_[id] = posizione; }   // per le prove
+    void lampo_per_prova(double x, double y, double raggio) { lampo(x, y, aereo_.stato().z, raggio, 1.0, 0.2); }
     bool lista_voce_fatta(int i) const;
     bool spunta(int i) const { return spunte_[static_cast<std::size_t>(i)]; }
     bool prova_clic_blocco(int x, int y) { return clic_blocco(x, y); }

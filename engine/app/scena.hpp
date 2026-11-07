@@ -68,6 +68,8 @@ struct ComandiBanco {
     bool autentica = false;       // il lampo col codice delle quattro ruote (nodo 57)
     bool visiera = false;         // la visiera del casco, su o giù (nodo 59). Non tocca la simulazione: il nastro non la tiene
     bool freni = false, freno_fermo = false;   // tenuto; fronte
+    bool paracadute = false, guida_atterraggio = false;   // nodo 60
+    bool scarico = false, eiezione = false;               // nodo 61
     bool blocco_appunti = false;  // apre e chiude il blocco in cabina. Sul nastro: i clic lì sopra sono suoi
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
     bool aiuti = false;           // l'opzione dei cartellini di aiuto, accesi o spenti. Neanche lei va sul nastro

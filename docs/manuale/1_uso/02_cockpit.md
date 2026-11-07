@@ -246,6 +246,7 @@ che cambiano a ogni fotogramma.
 | `F9`, GUERRA EL. | **TEST** | Dice se l'SPO-15 risponde |
 | `F9`, SENSORI | **TORRETTA**, **TERMICO** | Torretta fuori o dentro; canale fra TV e termico (il BL si sceglie sulla pagina TV). Le spie dicono lo stato vero, e quanto calore ha il laser |
 | `F9`, ELETTRICO | **GEN 1**, **GEN 2**, **BATT.** | Senza generatori si va a batteria, a 24 V. **Senza generatori e senza batteria i comandi sono morti: l'aereo è a comandi elettrici.** |
+| `F9`, OSSIGENO | **APERTO/CHIUSO**, **PRESSUR.**, quadrante O2, **FLUSSO** | L'ossigeno e la pressione in cabina: §3.12. Di serie aperti |
 | `F9`, OSSIGENO | **TEMPERATURA** | L'aria calda sul vetro: più calda, si appanna meno e si asciuga prima. Stima |
 | `F9`, REGISTRATORE | **SEGNA** | Un segno nel registro del volo. Il display è il tempo vero del nastro |
 | `F1` e `F7`, sotto la firma | **RAD**, **LAS**, **AP** | Il radar meteo, il laser, il SAU scollegato |
@@ -259,7 +260,7 @@ che cambiano a ogni fotogramma.
 | SEQ. e sequenza dei serbatoi | La sequenza è sempre automatica |
 | PROGR., DISTURBO, LOCALIZZ., volume SPO-15 | Contromisure e guerra elettronica |
 | IFF PERICOLO | Non ancora |
-| POT.RID, modo NAV/ATT/RIT, IRST, MISTO, PRESSUR., REG., compensatore | La fisiologia, l'IRST e il resto non ci sono ancora; il nastro va sempre |
+| POT.RID, modo NAV/ATT/RIT, IRST, REG., compensatore | L'IRST e il resto non ci sono ancora; il nastro va sempre |
 
 Fuori da tutto questo restano l'HUD e il mondo, che sono viste e non comandi: l'HUD si spegne dalla pagina AVI.
 

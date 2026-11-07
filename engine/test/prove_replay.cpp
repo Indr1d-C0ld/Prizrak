@@ -93,7 +93,7 @@ TEST_CASE("replay: il file conserva ogni comando, esatto") {
     c.vista = "console_s";
     c.punta = std::array<double, 3>{1234.5678, -9876.54321, 321.0};
     c.circuito = c.togli_punto = c.pagina_stato = c.canale = c.sportello = true;
-    c.carrello = c.flap_giu = c.flap_su = c.aerofreno = c.carrello_emergenza = c.autentica = c.blocco_appunti = c.freni = c.freno_fermo = true;
+    c.carrello = c.flap_giu = c.flap_su = c.aerofreno = c.carrello_emergenza = c.autentica = c.blocco_appunti = c.freni = c.freno_fermo = c.paracadute = c.guida_atterraggio = c.scarico = c.eiezione = true;
     c.carta_dx = -37, c.carta_dy = 512;
     r.aggiungi(RegistroComandi::puliti(c), Brandeggio::quantizza({0.123, -0.456, 1.0 / 16, -1.0 / 16}));
     for (int i = 0; i < 1300; ++i) r.aggiungi(RegistroComandi::puliti({}), {});

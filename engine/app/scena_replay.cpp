@@ -55,6 +55,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         const int letti = std::sscanf(nastro_.testa.versione.c_str(), "%d.%d.%d", &a, &b, &k);
         if (letti >= 2 && a == 0 && b < 58) live_->opzioni_gioco().regole.struttura = 2;
         if (letti >= 2 && a == 0 && (b < 58 || (b == 58 && k < 1))) live_->opzioni_gioco().regole.motori_stadi = false;
+        if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }
     if (!nastro_.testa.stato.empty()) live_->imposta_stato(StatoTeatro::da_testo(nastro_.testa.stato));

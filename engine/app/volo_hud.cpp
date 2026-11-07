@@ -530,6 +530,40 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             fosforo_.disegna(t, r.x + r.w - 4, py + 10, riga, verde, Allinea::destra);
         }
     }
+    // La guida d'atterraggio (dossier 25 §P6): dove andare, e sul finale le barre. Niente distanza misurata: quella che si legge è dell'inerziale
+    if (guida_.accesa()) {
+        const LetturaGuida gl = guida_.leggi(a.x, a.y, a.z);
+        const auto vv = velocita_atterraggio(aereo_.massa(), aereo_.dati().superficie);
+        const int gx = r.x + r.w / 2, gy = r.y + r.h / 2 - 20;
+        using F = GuidaAtterraggio::Fase;
+        char b[96];
+        const F fa = guida_.fase();
+        const char* TESTO = fa == F::virata1 ? "VIR 1 600 M 600 KM/H CARR SU" : fa == F::virata2 ? "VIR 2 600 M 600 KM/H" : fa == F::virata3 ? "VIR 3 CARRELLO 500 KM/H" : fa == F::virata4 ? "VIR 4 FLAP 450 KM/H" : "FINALE";
+        std::snprintf(b, sizeof b, "%s %.1f", guida_.pista().prmg ? "PRMG" : "VISTA", std::hypot(gl.lungo, gl.lato) / 1000.0);
+        fosforo_.disegna(t, r.x + 4, r.y + r.h - 44, b, verde);
+        fosforo_.disegna(t, r.x + 4, r.y + r.h - 34, TESTO, verde);
+        std::snprintf(b, sizeof b, "V %.0f %.0f %.0f", vv[0], vv[1], vv[2]);
+        fosforo_.disegna(t, r.x + 4, r.y + r.h - 24, b, verde);
+        // il segno di dove andare
+        const auto q = guida_.punto_mondo(fa == F::finale ? F::finale : fa);
+        const double brg = std::atan2(q[0] - a.x, q[1] - a.y) / G;
+        int sx = 0, sy = 0;
+        if (proietta(brg, 0.0, sx, sy)) {
+            sx = std::clamp(sx, r.x + 20, r.x + r.w - 20);
+            t.linea(sx - 5, sy, sx, sy - 5, verde), t.linea(sx, sy - 5, sx + 5, sy, verde), t.linea(sx + 5, sy, sx, sy + 5, verde), t.linea(sx, sy + 5, sx - 5, sy, verde);
+        }
+        if (guida_.agganciata()) {
+            // gli indici K e G dicono che c'è il segnale. Le barre: comando, vai verso la barra. ±2,5° e ±0,7° a fondo scala: oltre resta inchiodata e lampeggia
+            fosforo_.disegna(t, gx - 62, gy - 44, "K", verde);
+            fosforo_.disegna(t, gx + 56, gy - 44, "G", verde);
+            const double ck = std::clamp(gl.course / 2.5, -1.0, 1.0), sk = std::clamp(gl.sentiero / 0.7, -1.0, 1.0);
+            const bool lampeggia = passi_ % 30 < 15;
+            if (std::abs(ck) < 1.0 || lampeggia) t.linea(gx - static_cast<int>(ck * 50.0), gy - 40, gx - static_cast<int>(ck * 50.0), gy + 40, verde);
+            if (std::abs(sk) < 1.0 || lampeggia) t.linea(gx - 40, gy + static_cast<int>(sk * 40.0), gx + 40, gy + static_cast<int>(sk * 40.0), verde);
+            t.cornice(gx - 3, gy - 3, 7, 7, verde);
+            if (marker_ != 0) fosforo_.disegna(t, gx, gy + 48, marker_ == 1 ? "ESTERNO" : "INTERNO", verde, Allinea::centro);
+        }
+    }
     // con un filtro scelto, i sei più vicini di quel tipo davanti a sé: un segno piccolo, dove la lista dice che stanno. Senza filtro sarebbero troppi
     if (filtro_lista_ != FILTRO_TUTTI) {
         int segnati = 0;

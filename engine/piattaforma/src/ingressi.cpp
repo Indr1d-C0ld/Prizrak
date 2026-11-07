@@ -382,6 +382,10 @@ ComandiBanco Ingressi::comandi_passo() {
     c.visiera = fronte(Azione::visiera);
     c.freni = attiva(Azione::freni);
     c.freno_fermo = fronte(Azione::freno_fermo);
+    c.paracadute = fronte(Azione::paracadute);
+    c.guida_atterraggio = fronte(Azione::guida_atterraggio);
+    c.scarico = fronte(Azione::scarico);
+    c.eiezione = fronte(Azione::eiezione);
     c.luce_cabina = fronte(Azione::luce_cabina);
     c.aiuti = fronte(Azione::aiuti);
     c.opzioni = fronte(Azione::opzioni);

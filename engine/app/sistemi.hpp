@@ -62,6 +62,7 @@ public:
 
     explicit SistemiAereo(Dati d = {}, std::uint64_t seme = 1986) : d_(std::move(d)), seme_(seme) {}
 
+    void scarica(Aereo& a, double kg);   // lo scarico: da tutti i serbatoi, in proporzione
     void azzera(const Aereo& a);   // tutto integro, i serbatoi secondo il carburante dell'aereo
     // Uno scoppio che non abbatte, a quella distanza: tanti colpi, ognuno a un sistema estratto
     void scoppio(double distanza, Aereo& a);

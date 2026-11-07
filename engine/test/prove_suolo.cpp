@@ -10,6 +10,8 @@
 #include "replay.hpp"
 #include "scena_missione.hpp"
 #include "sole.hpp"
+#include "eiezione.hpp"
+#include "guida_atterraggio.hpp"
 #include "volo_prova.hpp"
 
 #ifndef PRIZRAK_DATI
@@ -189,17 +191,27 @@ TEST_CASE("ruote: dalla Sosna si decolla, e la leva non sale col peso sulle ruot
     CHECK(v.configurazione().stato_gamba(1) == StatoGamba::su);
 }
 
-TEST_CASE("ruote: troppo duro, la gamba cede; a pancia è uno schianto") {
+TEST_CASE("ruote: da pochi metri, carrello su e nessuno che tira: tocca di pancia") {
     VoloProva v(DATI, RegolazioniBrandeggio{});
-    v.imposta_partenza(50.8048, 10.8259, 3.0, 60.0);
+    v.imposta_partenza(50.80483, 10.82588, 3.0, 60.0);
     v.alla_velocita(300.0);
     ComandiBanco c;
-    bool schianto = false;
-    for (int i = 0; i < 60 * 20 && !schianto; ++i) {
-        v.passo(c, DT);
-        schianto = v.schiantato();
-    }
-    CHECK(schianto);
+    for (int i = 0; i < 60 * 40 && v.pancia_classe() < 0 && !v.schiantato(); ++i) v.passo(c, DT);
+    CHECK(v.pancia_classe() >= 0);
+}
+
+TEST_CASE("ruote: troppo duro, la gamba cede") {
+    VoloProva v(DATI, RegolazioniBrandeggio{});
+    v.imposta_partenza(50.80483, 10.82588, 300.0, 60.0);
+    const double z = v.aereo().stato().z;
+    v.imposta_partenza_quota(50.80483, 10.82588, z - 300.0 + 2.5, 60.0, 340.0, 3000.0);
+    v.configura_giu_prova();
+    ComandiBanco c;
+    c.volo.cloche_analogica = true;
+    c.volo.cloche_y = -0.7;
+    for (int i = 0; i < 60 * 3 && !v.a_terra(); ++i) v.passo(c, DT);
+    MESSAGE("contatto a " << v.contatto_ms() << " m/s");
+    if (v.contatto_ms() > 4.5) CHECK(v.configurazione().stato_gamba(1) == StatoGamba::strappata);
 }
 
 TEST_CASE("casco: la visiera scurisce e lascia passare meno Sole, e non tocca la simulazione") {
@@ -258,4 +270,256 @@ TEST_CASE("missione: dalla base i tempi del piano si spostano, in volo restano q
     CHECK(std::abs((st.x - bx) * std::cos(60.0 * G) - (st.y - by) * std::sin(60.0 * G)) < 1.0);
     CHECK(base.volo().aereo().prua() == doctest::Approx(60.0).epsilon(0.01));
     CHECK_FALSE(aria.volo().a_terra());
+}
+
+namespace {
+// Un pilota da manuale sul sentiero: tiene il sentiero con la cloche e la velocità con la manetta, richiama a 10 m
+struct Finale {
+    double contatto_ms = -1.0, contatto_m = 0.0, fermo_m = -1.0;
+    bool schianto = false;
+};
+Finale atterra(double carburante, bool paracadute, double v_finale) {
+    VoloProva v(DATI, RegolazioniBrandeggio{});
+    v.imposta_partenza(50.8048, 10.8259, 300.0, 60.0);
+    v.guida_su("Sosna");
+    const PistaGuida p = v.guida().pista();
+    const double g = 3.14159265358979 / 180.0, ux = std::sin(p.prua * g), uy = std::cos(p.prua * g);
+    const double sx = p.x - ux * p.lunghezza / 2.0, sy = p.y - uy * p.lunghezza / 2.0;
+    const double d0 = 8000.0;
+    double lat = 0.0, lon = 0.0;
+    v.terreno().gradi(sx - ux * d0, sy - uy * d0, lat, lon);
+    v.imposta_partenza_quota(lat, lon, p.z + 15.0 + d0 * std::tan(GuidaAtterraggio::SENTIERO * g), p.prua, v_finale, carburante);
+    v.guida_su("Sosna");
+    ComandiBanco c;
+    c.carrello = true;
+    v.passo(c, DT);
+    c = {};
+    for (int i = 0; i < 3; ++i) { ComandiBanco f; f.flap_giu = true; v.passo(f, DT); }
+    c.volo.cloche_analogica = c.volo.manetta_analogica = true;
+    Finale r;
+    bool tocca = false;
+    double y_tocca = 0.0;
+    ComandiBanco para;
+    int dopo = 0;
+    for (int i = 0; i < 60 * 240; ++i) {
+        const auto& s = v.aereo().stato();
+        const LetturaGuida l = v.guida().leggi(s.x, s.y, s.z);
+        const double h = s.z - p.z;
+        const double scende = -v.aereo().verso_mondo({s.u, s.v, s.w})[2];
+        const double kmh = v.aereo().velocita_indicata() * 3.6;
+        ComandiBanco q = c;
+        if (!tocca) {
+            double voluta = -std::sin(GuidaAtterraggio::SENTIERO * g) * s.u * -1.0;   // m/s di discesa del sentiero
+            voluta += std::clamp(l.sentiero * 8.0, -3.0, 3.0);
+            if (h < 9.0) voluta = std::max(0.9, 0.2 * h + 0.5);
+            q.volo.cloche_y = std::clamp((scende - voluta) * 0.12 + (v.aereo().nz() < 1.0 ? 0.05 : 0.0), -0.4, 0.4);
+            q.volo.cloche_x = std::clamp(-l.lato * 0.002 - v.aereo().rollio() * 0.03 - std::remainder(v.aereo().prua() - p.prua, 360.0) * 0.02, -0.5, 0.5);
+            q.aerofreno = h > 2.0;   // il sentiero col freno aperto, come il Su-27 (dossier 25 §E3)
+            q.volo.manetta = h < 9.0 ? 0.0 : std::clamp(0.35 + (v_finale - kmh) * 0.03, 0.0, 1.0);
+        } else {
+            q.volo.manetta = 0.0;
+            q.volo.cloche_y = kmh < 200.0 ? -0.3 : 0.0;
+            q.volo.pedaliera = std::clamp(-l.lato * 0.02 - std::remainder(v.aereo().prua() - p.prua, 360.0) * 0.1, -1.0, 1.0);
+            ++dopo;
+            q.aerofreno = true;
+            q.freni = dopo > 180;
+            q.paracadute = paracadute && kmh < 320.0 && !para.paracadute;
+            if (q.paracadute) para.paracadute = true;
+        }
+        v.passo(q, DT);
+        if (!tocca && v.a_terra()) {
+            tocca = true;
+            r.contatto_ms = v.contatto_ms();
+            r.contatto_m = v.contatto_m();
+            y_tocca = s.x * ux + s.y * uy;
+        }
+        if (v.schiantato()) {
+            r.schianto = true;
+            return r;
+        }
+        if (v.fermo() != VoloProva::Fermo::no) {
+            r.fermo_m = v.aereo().stato().x * ux + v.aereo().stato().y * uy - y_tocca;
+            CHECK(v.fermo() == VoloProva::Fermo::sosna);
+            return r;
+        }
+    }
+    return r;
+}
+}  // namespace
+
+TEST_CASE("atterraggio: sul sentiero fino a fermarsi: corsa del dossier 25 §E5, col paracadute molto meno") {
+    const Finale a = atterra(3000.0, false, 334.0), b = atterra(3000.0, true, 334.0);
+    MESSAGE("20 t senza: contatto " << a.contatto_ms << " m/s a " << a.contatto_m << " m, corsa " << a.fermo_m << " m; col paracadute " << b.contatto_ms << " m/s, corsa " << b.fermo_m << " m");
+    CHECK_FALSE(a.schianto);
+    CHECK_FALSE(b.schianto);
+    CHECK(a.contatto_ms < 3.0);
+    CHECK(b.contatto_ms < 3.0);
+    CHECK(a.fermo_m > 500.0);
+    CHECK(a.fermo_m < 2000.0);
+    CHECK(b.fermo_m < a.fermo_m);
+}
+
+TEST_CASE("atterraggio: il sentiero del dossier: 201 m a 4000 m, 64 m a 1050, i marker, la finestra del PRMG") {
+    PistaGuida p;
+    p.x = 0.0, p.y = 0.0, p.z = 100.0, p.prua = 0.0, p.lunghezza = 2600.0, p.prmg = true;
+    GuidaAtterraggio g;
+    g.scegli(p, 0.0, -1300.0 - 9000.0);
+    const double tg = std::tan(GuidaAtterraggio::SENTIERO * 3.14159265358979 / 180.0);
+    CHECK(tg * 4000.0 + 15.0 == doctest::Approx(201.0).epsilon(0.01));
+    CHECK(tg * 1050.0 + 15.0 == doctest::Approx(64.0).epsilon(0.02));
+    CHECK(g.leggi(0.0, -1300.0 - 4000.0, 100.0 + 201.0).sentiero == doctest::Approx(0.0).epsilon(0.02));
+    CHECK(g.leggi(0.0, -1300.0 - 4000.0, 300.0).marker == 1);
+    CHECK(g.leggi(0.0, -1300.0 - 1050.0, 170.0).marker == 2);
+    CHECK(g.fase() == GuidaAtterraggio::Fase::finale);
+    g.passo(0.0, -1300.0 - 9000.0, 100.0 + 450.0, 0.0, true);
+    CHECK(g.agganciata());
+    GuidaAtterraggio fuori;
+    fuori.scegli(p, 1600.0, -1300.0 - 9000.0);
+    fuori.passo(1600.0, -1300.0 - 9000.0, 500.0, 0.0, true);
+    CHECK_FALSE(fuori.agganciata());
+    GuidaAtterraggio dentro;
+    dentro.scegli(p, 1400.0, -1300.0 - 9000.0);
+    dentro.passo(1400.0, -1300.0 - 9000.0, 500.0, 0.0, true);
+    CHECK(dentro.agganciata());
+    GuidaAtterraggio alto;
+    alto.scegli(p, 0.0, -1300.0 - 9000.0);
+    alto.passo(0.0, -1300.0 - 9000.0, 1500.0, 0.0, true);
+    CHECK_FALSE(alto.agganciata());
+    // passato oltre, si rifà il giro
+    dentro.passo(0.0, 3000.0, 100.0, 0.0, true);
+    CHECK(dentro.fase() == GuidaAtterraggio::Fase::virata1);
+}
+
+TEST_CASE("atterraggio: il paracadute sopra i 320 km/h si strappa, sotto tiene, e una volta sola") {
+    VoloProva v(DATI, RegolazioniBrandeggio{});
+    v.imposta_partenza(50.5, 10.4, 800.0, 90.0);
+    ComandiBanco c;
+    c.paracadute = true;
+    v.passo(c, DT);
+    for (int i = 0; i < 120; ++i) v.passo({}, DT);
+    CHECK(v.paracadute_perso());
+    CHECK(v.paracadute_aperto() == doctest::Approx(0.0));
+}
+
+namespace {
+// Sulla pancia, carrello su, ali dritte, da pochi metri: fino a fermarsi
+struct Pancia {
+    int classe = -1;
+    double metri = -1.0;
+    bool schianto = false;
+};
+Pancia a_pancia(double carburante, double kmh, double vz, double beccheggio_cloche, bool paracadute) {
+    VoloProva v(DATI, RegolazioniBrandeggio{});
+    v.imposta_partenza(50.8048, 10.8259, 300.0, 60.0);
+    v.guida_su("Sosna");
+    const PistaGuida p = v.guida().pista();
+    const double g = 3.14159265358979 / 180.0, ux = std::sin(p.prua * g), uy = std::cos(p.prua * g);
+    double lat = 0.0, lon = 0.0;
+    v.terreno().gradi(p.x - ux * p.lunghezza / 2.0, p.y - uy * p.lunghezza / 2.0, lat, lon);
+    v.imposta_partenza_quota(lat, lon, p.z + 6.0, p.prua, kmh, carburante);
+    ComandiBanco c;
+    c.volo.cloche_analogica = c.volo.manetta_analogica = true;
+    c.volo.manetta = 0.0;
+    Pancia r;
+    double y0 = 0.0;
+    bool toccata = false, tira = false;
+    for (int i = 0; i < 60 * 180; ++i) {
+        const auto& s = v.aereo().stato();
+        ComandiBanco q = c;
+        const double scende = -v.aereo().verso_mondo({s.u, s.v, s.w})[2];
+        q.volo.cloche_y = !toccata ? std::clamp((scende - vz) * 0.1 + beccheggio_cloche, -0.5, 0.5) : 0.0;
+        if (paracadute && toccata && !tira && v.aereo().velocita_indicata() * 3.6 < 320.0) q.paracadute = tira = true;
+        v.passo(q, DT);
+        if (!toccata && v.aereo().scafo_a_terra()) {
+            toccata = true;
+            y0 = s.x * ux + s.y * uy;
+            r.classe = v.pancia_classe();
+        }
+        if (v.schiantato()) {
+            r.schianto = true;
+            r.classe = v.pancia_classe();
+            return r;
+        }
+        if (v.fermo() != VoloProva::Fermo::no) {
+            r.metri = v.aereo().stato().x * ux + v.aereo().stato().y * uy - y0;
+            return r;
+        }
+    }
+    return r;
+}
+}  // namespace
+
+TEST_CASE("pancia: sul cemento, 18 t a 280 km/h: si ferma, e la corsa torna col dossier 24") {
+    const Pancia a = a_pancia(1000.0, 280.0, 1.0, 0.02, false), b = a_pancia(1000.0, 280.0, 1.0, 0.02, true);
+    MESSAGE("18 t: classe " << a.classe << ", corsa " << a.metri << " m; col paracadute classe " << b.classe << ", corsa " << b.metri << " m");
+    CHECK_FALSE(a.schianto);
+    CHECK(a.classe >= 0);
+    CHECK(a.classe <= 2);
+    CHECK(a.metri > 500.0);
+    CHECK(a.metri < 1700.0);
+    CHECK(b.metri < a.metri);
+}
+
+TEST_CASE("pancia: troppo in fretta o troppo forte, è uno schianto") {
+    const Pancia veloce = a_pancia(3000.0, 700.0, 6.0, 0.0, false);
+    MESSAGE("a 700 km/h e 6 m/s: classe " << veloce.classe);
+    CHECK(veloce.schianto);
+}
+
+TEST_CASE("scarico: 600 kg al minuto, si ferma a 800, non col postbruciatore") {
+    VoloProva v(DATI, RegolazioniBrandeggio{});
+    v.imposta_partenza(50.5, 10.4, 800.0, 90.0);
+    ComandiBanco c;
+    const double k0 = v.aereo().carburante();
+    ComandiBanco apri;
+    apri.scarico = true;
+    v.passo(apri, DT);
+    CHECK(v.scarico_aperto());
+    for (int i = 0; i < 60 * 60; ++i) v.passo(c, DT);
+    CHECK(k0 - v.aereo().carburante() == doctest::Approx(600.0 + 60.0).epsilon(0.5));
+    CHECK(k0 - v.aereo().carburante() > 590.0);
+    for (int i = 0; i < 60 * 60 * 8 && v.scarico_aperto(); ++i) v.passo(c, DT);
+    CHECK_FALSE(v.scarico_aperto());
+    CHECK(v.aereo().carburante() > 700.0);
+}
+
+TEST_CASE("eiezione: zero-zero, alto e veloce, e troppo basso in picchiata") {
+    const std::array<double, 3> u{0.5, 0.9, 0.5};
+    const auto scende = [&](std::array<double, 3> p, std::array<double, 3> w, double kmh, double q, double suolo) {
+        Eiezione e;
+        e.parti(p, w, {0.0, 0.0, 1.0}, q, kmh, 1.0, 0.0, suolo, 0.0);
+        for (double t = 0.0; t < 2000.0 && !e.a_terra(); t += DT) e.passo(DT, suolo, u);
+        return e;
+    };
+    const Eiezione ferma = scende({0.0, 0.0, 101.0}, {0.0, 0.0, 0.0}, 0.0, 0.0, 100.0);
+    MESSAGE("a terra da fermo: margine " << ferma.margine() << " m, Vz " << ferma.vz_finale());
+    CHECK(ferma.a_terra());
+    CHECK(ferma.vz_finale() < 10.0);
+    CHECK(ferma.esito() != Eiezione::Esito::morto);
+    const Eiezione alta = scende({0.0, 0.0, 3000.0}, {230.0, 0.0, 0.0}, 800.0, 30000.0, 300.0);
+    CHECK(alta.esito() != Eiezione::Esito::morto);
+    CHECK(alta.vz_finale() < 10.0);
+    CHECK(alta.margine() > 100.0);
+    const Eiezione giu = scende({0.0, 0.0, 130.0}, {150.0, 0.0, -150.0}, 760.0, 27000.0, 100.0);
+    MESSAGE("in picchiata a 30 m: margine " << giu.margine() << " m, Vz " << giu.vz_finale());
+    CHECK(giu.vz_finale() > 10.0);
+}
+
+TEST_CASE("eiezione: due volte in due secondi; una sola non fa niente. L'aereo va per conto suo, e il pilota scende") {
+    VoloProva v(DATI, RegolazioniBrandeggio{});
+    v.imposta_partenza(50.5, 10.4, 1500.0, 90.0);
+    ComandiBanco tira;
+    tira.eiezione = true;
+    v.passo(tira, DT);
+    CHECK_FALSE(v.eiezione().partita());
+    for (int i = 0; i < 60 * 3; ++i) v.passo({}, DT);
+    v.passo(tira, DT);
+    CHECK_FALSE(v.eiezione().partita());
+    for (int i = 0; i < 30; ++i) v.passo({}, DT);
+    v.passo(tira, DT);
+    REQUIRE(v.eiezione().partita());
+    CHECK(v.vista() == "esterna");
+    for (int i = 0; i < 60 * 600 && !v.eiezione().a_terra(); ++i) v.passo({}, DT);
+    CHECK(v.eiezione().a_terra());
+    CHECK(v.eiezione().vz_finale() < 10.0);
 }

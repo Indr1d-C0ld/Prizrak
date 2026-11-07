@@ -35,6 +35,8 @@ enum class Azione {
     carrello, flap_giu, flap_su, aerofreno, carrello_emergenza,   // nodo 56
     autentica, blocco_appunti,                // nodo 57
     visiera, freni, freno_fermo,              // nodo 59
+    paracadute, guida_atterraggio,            // nodo 60
+    scarico, eiezione,                        // nodo 61
     aiuti,                                    // i cartellini di aiuto, accesi o spenti (nodo 44)
     opzioni,                                  // la pagina delle opzioni (nodo 45)
     pausa, autopilota_fuori,                  // pausa e SAU scollegato (nodo 46)

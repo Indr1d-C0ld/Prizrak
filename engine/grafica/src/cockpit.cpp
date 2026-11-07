@@ -982,11 +982,11 @@ void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettan
         } else if (id == "ossigeno") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "OSSIGENO E CONDIZIONAMENTO");
-            quadrante(p, x + 40, y + 52, 18, 120, 0, 150, -135, 135, 50, 25,
+            quadrante(p, x + 40, y + 52, 18, s.o2_bar, 0, 150, -135, 135, 50, 25,
                       {{0, "0"}, {50, "5"}, {100, "10"}, {150, "15"}});
             scritta(p, x + 40, y + 74, "O2 ×10 BAR");
-            spia_tonda(p, x + 100, y + 48, VERDE, true, "FLUSSO");
-            leva(p, x + 150, y + 52, s.posizione("misto") != 0, "100 %", "MISTO");
+            spia_tonda(p, x + 100, y + 48, VERDE, s.o2_flusso, "FLUSSO");
+            leva(p, x + 150, y + 52, s.posizione("misto") != 0, "APERTO", "CHIUSO");
             selettore(p, x + 220, y + 50, 10, {"FRED", "", "", "CALD"}, s.posizione("temp"), "TEMPERATURA");
             leva(p, x + 290, y + 52, s.posizione("pressur") != 0, "PRESSUR.");
             gruppo(p, x + 330, y + 22, w - 346, 56, "REGISTRATORE");

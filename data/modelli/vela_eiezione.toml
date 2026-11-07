@@ -1,0 +1,65 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 16 facce, 17 vertici
+nome = "Vela del paracadute"
+categoria = "struttura"
+fonti = [
+    "nessuna fonte per il colore, dossier 24 §P4",
+    "circa 50 m², dossier 24 §P3",
+]
+dimensioni_m = [9.0, 9.0, 14.6]
+
+[corpo]
+volume_m3 = 8.000
+massa_kg = 20.0
+solidi = 1
+densita_kg_m3 = 2.5
+nota = "tessuto, volume STIMA"
+fonte_massa = "STIMA [B]"
+
+[corpo.volumi_m3]
+vela = 8.000
+
+[materiali]
+vela = ["crema", 12]
+
+[geometria]
+vertici = [
+    [4.500, 0.000, 12.000],
+    [3.182, 3.182, 12.000],
+    [0.000, 4.500, 12.000],
+    [-3.182, 3.182, 12.000],
+    [-4.500, 0.000, 12.000],
+    [-3.182, -3.182, 12.000],
+    [-0.000, -4.500, 12.000],
+    [3.182, -3.182, 12.000],
+    [3.150, 0.000, 13.800],
+    [2.227, 2.227, 13.800],
+    [0.000, 3.150, 13.800],
+    [-2.227, 2.227, 13.800],
+    [-3.150, 0.000, 13.800],
+    [-2.227, -2.227, 13.800],
+    [-0.000, -3.150, 13.800],
+    [2.227, -2.227, 13.800],
+    [0.000, 0.000, 14.600],
+]
+facce = [
+    [1, 9, 8, 0],
+    [9, 16, 8],
+    [2, 10, 9, 1],
+    [10, 16, 9],
+    [3, 11, 10, 2],
+    [11, 16, 10],
+    [4, 12, 11, 3],
+    [12, 16, 11],
+    [5, 13, 12, 4],
+    [13, 16, 12],
+    [6, 14, 13, 5],
+    [14, 16, 13],
+    [7, 15, 14, 6],
+    [15, 16, 14],
+    [0, 8, 15, 7],
+    [8, 16, 15],
+]
+materiali_facce = [
+    "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela", "vela",
+]

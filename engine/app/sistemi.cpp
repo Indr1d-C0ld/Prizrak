@@ -73,6 +73,11 @@ double SistemiAereo::estrai() {
     return static_cast<double>(z >> 11) * 0x1.0p-53;
 }
 
+void SistemiAereo::scarica(Aereo& a, double kg) {
+    // i serbatoi seguono da soli il carburante dell'aereo, in proporzione, al passo dopo
+    a.perdi_carburante(kg);
+}
+
 void SistemiAereo::azzera(const Aereo& a) {
     for (Motore& m : motori_) m = {};
     livello_[0] = livello_[1] = 1.0;

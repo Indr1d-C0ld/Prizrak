@@ -23,21 +23,30 @@ Audio::Audio() {
     spec.freq = FREQUENZA;
     flusso_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
     if (flusso_) SDL_ResumeAudioStreamDevice(flusso_);
+    // gli effetti sul loro flusso, stereo e a 44,1 kHz; della somma col Morse e la radio si occupa SDL
+    SDL_AudioSpec eff{};
+    eff.format = SDL_AUDIO_F32;
+    eff.channels = 2;
+    eff.freq = Miscelatore::FREQUENZA;
+    flusso_effetti_ = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &eff, nullptr, nullptr);
+    if (flusso_effetti_) SDL_ResumeAudioStreamDevice(flusso_effetti_);
 }
 
 Audio::~Audio() {
     if (flusso_) SDL_DestroyAudioStream(flusso_);
+    if (flusso_effetti_) SDL_DestroyAudioStream(flusso_effetti_);
 }
 
-bool Audio::leggi_wav(const std::string& file, std::vector<float>& campioni) {
+bool Audio::leggi_wav(const std::string& file, std::vector<float>& campioni, int* canali) {
     SDL_AudioSpec da{};
     Uint8* dati = nullptr;
     Uint32 lun = 0;
     if (!SDL_LoadWAV(file.c_str(), &da, &dati, &lun)) return false;
     SDL_AudioSpec a{};
     a.format = SDL_AUDIO_F32;
-    a.channels = 1;
-    a.freq = FREQUENZA;
+    a.channels = canali ? std::min(da.channels, 2) : 1;
+    a.freq = canali ? Miscelatore::FREQUENZA : FREQUENZA;
+    if (canali) *canali = a.channels;
     Uint8* fuori = nullptr;
     int n = 0;
     const bool ok = SDL_ConvertAudioSamples(&da, dati, static_cast<int>(lun), &a, &fuori, &n);
@@ -55,13 +64,23 @@ int Audio::carica_suoni(const std::string& cartella) {
     for (const auto& e : std::filesystem::directory_iterator(cartella)) {
         if (e.path().extension() != ".wav") continue;
         std::vector<float> c;
-        if (leggi_wav(e.path().string(), c)) misc_.carica(e.path().stem().string(), std::move(c)), ++n;
+        int canali = 1;
+        if (leggi_wav(e.path().string(), c, &canali)) misc_.carica(e.path().stem().string(), std::move(c), canali), ++n;
     }
     return n;
 }
 
 void Audio::tono(bool acceso, double hz, const SuonoRadio& radio) {
     if (!flusso_) return;
+    if (flusso_effetti_) {
+        const int coda = SDL_GetAudioStreamQueued(flusso_effetti_) / static_cast<int>(2 * sizeof(float));
+        constexpr int RISERVA_EFFETTI = Miscelatore::FREQUENZA / 12;   // 80 ms
+        if (coda < RISERVA_EFFETTI) {
+            std::vector<float> e(static_cast<std::size_t>(RISERVA_EFFETTI - coda) * 2, 0.0f);
+            misc_.mescola(e.data(), RISERVA_EFFETTI - coda);
+            SDL_PutAudioStreamData(flusso_effetti_, e.data(), static_cast<int>(e.size() * sizeof(float)));
+        }
+    }
     const int in_coda = SDL_GetAudioStreamQueued(flusso_) / static_cast<int>(sizeof(float));
     if (in_coda >= RISERVA) return;
     std::vector<float> c(static_cast<std::size_t>(RISERVA - in_coda));
@@ -75,7 +94,6 @@ void Audio::tono(bool acceso, double hz, const SuonoRadio& radio) {
     std::vector<float> r(c.size());
     sintesi_.riempi(r.data(), static_cast<int>(r.size()), radio);
     for (std::size_t i = 0; i < c.size(); ++i) c[i] += static_cast<float>(r[i] * generale_ * 0.5);
-    misc_.mescola(c.data(), static_cast<int>(c.size()));
     for (float& q : c) q = std::clamp(q, -1.0f, 1.0f);
     SDL_PutAudioStreamData(flusso_, c.data(), static_cast<int>(c.size() * sizeof(float)));
 }

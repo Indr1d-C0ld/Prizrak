@@ -34,6 +34,7 @@ struct DatiMissione {
     int ordine = 1;
     int ora[3] = {11, 0, 0};
     double partenza[4] = {50.5, 10.4, 300.0, 215.0};   // lat, lon, metri sul terreno, prua
+    bool atterra = false;                    // si finisce fermi sulla pista, non all'ultimo punto
     bool decollo = false;                    // si parte dalla base, sulla pista (nodo 59); se no, già in aria nel punto qui sopra
     std::vector<PuntoRotta> rotta;
     std::string sito;
@@ -68,7 +69,7 @@ struct CampioneVolo {
     std::uint8_t tracce = 0, illuminato = 0, minacce = 0;   // quanti radar l'hanno in traccia, quanti illuminatori, quanti contatti sulla Beryoza
 };
 
-enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta, fuori_zona };
+enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta, fuori_zona, altrove, eiezione };
 enum class EsitoMissione : std::uint8_t { in_corso, riuscita, parziale, fallita };
 const char* nome_esito(EsitoMissione e);
 
@@ -126,6 +127,8 @@ private:
     DatiMissione d_;
     double t_ = 0.0, t_fine_ = -1.0, t_primari_ = -1.0, carburante_ = 0.0;
     std::uint64_t passi_ = 0;
+    int pancia_classe_ = -1;
+    bool fuoco_a_bordo_ = false;
     FineMissione fine_ = FineMissione::in_corso, fine_pendente_ = FineMissione::in_corso;
     int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;
     int civili_colpiti_ = 0, siti_protetti_colpiti_ = 0;

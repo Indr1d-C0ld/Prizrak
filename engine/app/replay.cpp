@@ -34,7 +34,8 @@ enum Bit : std::uint64_t {
     B_SAU_FUORI = 1ull << 39,
     B_CARRELLO = 1ull << 40, B_FLAP_GIU = 1ull << 41, B_FLAP_SU = 1ull << 42, B_AEROFRENO = 1ull << 43, B_CARR_EM = 1ull << 44,
     B_AUTENTICA = 1ull << 45, B_BLOCCO = 1ull << 46, B_FRENI = 1ull << 47, B_FERMO = 1ull << 48,
-    B_TUTTI = 0x1FFFFFFFFFFFFull
+    B_PARAC = 1ull << 49, B_GUIDA = 1ull << 50, B_SCARICO = 1ull << 51, B_EIEZIONE = 1ull << 52,
+    B_TUTTI = 0x1FFFFFFFFFFFFFull
 };
 
 struct Scrittura {
@@ -139,7 +140,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(c.canale, B_CANALE);
     se(c.sportello, B_SPORTELLO);
     se(c.carrello, B_CARRELLO), se(c.flap_giu, B_FLAP_GIU), se(c.flap_su, B_FLAP_SU), se(c.aerofreno, B_AEROFRENO), se(c.carrello_emergenza, B_CARR_EM);
-    se(c.autentica, B_AUTENTICA), se(c.blocco_appunti, B_BLOCCO), se(c.freni, B_FRENI), se(c.freno_fermo, B_FERMO);
+    se(c.autentica, B_AUTENTICA), se(c.blocco_appunti, B_BLOCCO), se(c.freni, B_FRENI), se(c.freno_fermo, B_FERMO), se(c.paracadute, B_PARAC), se(c.guida_atterraggio, B_GUIDA), se(c.scarico, B_SCARICO), se(c.eiezione, B_EIEZIONE);
     se(c.sau_fuori, B_SAU_FUORI);
     w.varint(f);
     if (f & B_DIREZIONI)
@@ -187,7 +188,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.canale = f & B_CANALE;
     c.sportello = f & B_SPORTELLO;
     c.carrello = f & B_CARRELLO, c.flap_giu = f & B_FLAP_GIU, c.flap_su = f & B_FLAP_SU, c.aerofreno = f & B_AEROFRENO, c.carrello_emergenza = f & B_CARR_EM;
-    c.autentica = f & B_AUTENTICA, c.blocco_appunti = f & B_BLOCCO, c.freni = f & B_FRENI, c.freno_fermo = f & B_FERMO;
+    c.autentica = f & B_AUTENTICA, c.blocco_appunti = f & B_BLOCCO, c.freni = f & B_FRENI, c.freno_fermo = f & B_FERMO, c.paracadute = f & B_PARAC, c.guida_atterraggio = f & B_GUIDA, c.scarico = f & B_SCARICO, c.eiezione = f & B_EIEZIONE;
     c.sau_fuori = f & B_SAU_FUORI;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;

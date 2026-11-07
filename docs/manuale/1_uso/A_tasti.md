@@ -96,6 +96,10 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `D` | `autentica` | il lampo col codice delle quattro ruote (anche col clic su LAMPO sul pannello RADIO, `F8`). Emette |
 | `F` | `visiera` | la visiera del casco, su o giù: scurisce tutto, e il Sole dà meno fastidio (§3.11) |
 | `Backspace` | `freni` | tenuto, i freni alle ruote. Oltre un quarto di pedaliera il freno di quel lato scarica l'altro |
+| `Home` | `paracadute` | il paracadute freno: apre sotto i 320 km/h, una volta; ripremuto lo sgancia (§3.13) |
+| `;` | `guida_atterraggio` | la guida d'atterraggio sull'HUD: la Sosna, le tre piste più vicine, spenta. Su un'altra pista chiede via radio (§3.13) |
+| `'` | `scarico` | apre e chiude lo scarico del carburante: 600 kg al minuto, si ferma a 800 kg (§3.14) |
+| `Right Ctrl` | `eiezione` | l'eiezione: **due volte in 2 secondi** (§3.14) |
 | `End` | `freno_fermo` | il freno di stazionamento: tirato o via. Sulla pista parti con questo tirato |
 | `V` | `blocco_appunti` | il blocco in cabina con la carta del giorno: si apre e si chiude in qualunque vista |
 | `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |

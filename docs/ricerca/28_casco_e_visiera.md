@@ -35,11 +35,14 @@ Trasmissione dei filtri sovietici; visiera chiara su ЗШ-5/7; uso con una mano;
 - **Bordo del casco.** Retino scuro agli angoli alti del vetro. Spegnibile (GRAFICA, BORDO DEL CASCO). Solo aspetto.
 - **Il respiro.** Il respiro in maschera sale e accelera col carico (`StatoSuoni::respiro`, da 1,5 a 6,5 g). Il sample è provvisorio fino al nodo 62.
 
-## 5. Proposte non fatte: all'utente la scelta
+## 5. Scelte dell'utente, fatte nella 0.59.1
 
-1. Grey-out e black-out col g, con G-LOC sopra soglia e tempo (dati §1): vista che si stringe, poi buio, comandi che non rispondono per 10–15 s. Tuta +1,5 g, sforzo +3 g: soglie di partenza STIMA 7,0 g a lungo, 8–9 g brevi.
-2. Ipossia col pannello ossigeno: oltre 4000 m senza maschera o con perdita. Colori e reazione che calano, con la tabella del tempo utile.
-3. Testa più lenta sotto carico: ruotare lo sguardo a 7 g costa: casco 14–21 kgf.
-4. Visiera che scende da sola in manovra su un casco vecchio: fedele al ЗШ-5, forse fastidiosa. Da spegnere.
-5. Graffi sul vetro che si accendono col Sole, e appannamento della visiera col freddo.
-6. Adattamento al buio: uno sguardo a una cabina illuminata o a un lampo fa perdere la vista notturna per un po'.
+L'utente ha chiesto tutte le proposte del 7/11/2026, salvo la visiera che scende da sola, sconsigliata. In `app/fisiologia.hpp` e `VoloProva::corpo_passo`.
+
+- **G.** Ritardo 5 s a salire e 2 a tornare; fatica (g − 5)/90 al secondo fino a 1,5 g, torna sotto i 3 g in un minuto. Grigio da 5,6, buio da 6,5, svenuto da 7,6 g, con almeno 5 s sopra i 4,7 g. Misurato: 7 g 37,6 s; 9 g 8,4 s; 15 g 6,5 s. Dati: 9,65 s di media a ≥ 7 g senza protezioni: il pilota ha tuta e sforzo, ma viene comunque 8,4 s a 9 g: a favore di chi legge il dato, non a favore del pilota. STIMA.
+- **Svenimento.** 10–15 s dal seme. Il vero tende a 24 s fra incapacità assoluta e relativa: 10–15 è la richiesta dell'utente.
+- **Ipossia.** Dose = tempo / tempo utile, tabella FAA. Da 0,25 calano colori e mani; a 1 svenuto; con l'ossigeno torna a 1/15 al secondo.
+- **Cabina.** Come fuori fino a 2000 m, poi 40% (circa 30 kPa). STIMA.
+- **Testa.** 240°/(1 + 0,35·(|nz| − 1)²) al secondo. STIMA. Solo disegno.
+- **Buio.** Tetto dell'adattamento da cabina e bengala; lampo: fino all'80% in meno. Torna con τ 180 s; il vero è di 20–30 minuti. Solo disegno.
+- **Graffi e appannamento della visiera.** Solo disegno. Nessun dato.

@@ -114,6 +114,11 @@ void Terreno::spiana(const std::string& percorso) {
     }
 }
 
+Suolo Terreno::suolo_a(double px, double py) const {
+    const int c = std::clamp(static_cast<int>(std::lround((px - x0_) / lato_)), 0, colonne_ - 1), r = std::clamp(static_cast<int>(std::lround((y0_ - py) / lato_)), 0, righe_ - 1);
+    return suolo_cella(c, r);
+}
+
 bool Terreno::spianata(double px, double py) const {
     for (const Spianata& sp : spianate_) {
         const double dx = px - sp.x, dy = py - sp.y;

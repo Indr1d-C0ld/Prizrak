@@ -66,7 +66,7 @@ emergenza_p_tentativo = 0.2  # in più a tentativo e con g alterni
 # A terra (nodo 59; dossier 25 §P3, dossier 09 §6.2). Rotolamento e freni: Raymer [M]. Molle e smorzatori per gamba: STIMA, 0,25 m da fermi. Sterzo: ±31° fino a 50 km/h, ±8° fino a 250
 [suolo]
 mu_rotolamento = 0.03
-mu_freni = 0.5
+mu_freni = 0.4
 mu_laterale = 0.7
 mu_rotolamento_erba = 0.08
 mu_freni_erba = 0.3

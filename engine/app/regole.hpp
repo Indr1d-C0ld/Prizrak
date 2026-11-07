@@ -13,6 +13,8 @@ struct RegoleVolo {
     int danni = 0;                 // 0 veri, 1 non ti abbattono, 2 nessuno
     bool schianto = true;          // col suolo e gli ostacoli
     bool guasti_avionica = true;
+    int fisiologia = 0;            // il corpo del pilota: 0 vero, 1 solo la vista (mai svenuto), 2 spento
+    bool fine_al_punto = false;    // di serie la missione finisce fermi sulla pista; acceso: all'ultimo punto, come prima
     bool ruote = true;             // il suolo regge le ruote. Spento solo per i nastri di prima della 0.59: non si scrive sul nastro
     bool partenza_in_volo = false; // di serie si parte dalla base, sulla pista; acceso: già in aria, come prima della 0.59
     bool motori_stadi = true;      // motori, olio e serbatoi a stadi (dossier 27); spento: come prima della 0.58.1

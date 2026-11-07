@@ -307,6 +307,7 @@ void VoloProva::passo_danni(double) {
         --secondari_[k].rimasti;
         secondari_[k].t = ora + q.ritmo * (0.4 + 1.2 * uniforme_danni(static_cast<std::uint64_t>(passi_), k + 71u));
         effetti_.esplosione(q.x, q.y, q.z, std::clamp(std::cbrt(q.kg) * 2.0, 4.0, 18.0), true);
+        suono_a("esplosione", q.x, q.y, q.z, 1500.0, 0.8);
         lampo(q.x, q.y, q.z + 10.0, 1500.0, 16.0, 0.3);
         if (q.kg >= 10.0) colpo_mondo(q.x + 15.0 * (uniforme_danni(static_cast<std::uint64_t>(passi_), k + 72u) - 0.5), q.y + 15.0 * (uniforme_danni(static_cast<std::uint64_t>(passi_), k + 73u) - 0.5), q.z, q.kg);
     }

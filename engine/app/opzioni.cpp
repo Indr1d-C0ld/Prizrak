@@ -217,6 +217,8 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     // generale: il sonoro
     intero(generale, "", "VOLUME GENERALE", "TUTTI I SUONI.", o_.volume_generale, 0, 10);
     intero(generale, "", "VOLUME EFFETTI", "MOTORE, VENTO, INTERRUTTORI, CARRELLO, SCOPPI.", o_.volume_effetti, 0, 10);
+    interr(generale, "", "FINE DELLA MISSIONE", "FERMO SULLA PISTA: BISOGNA ATTERRARE. ALL'ULTIMO PUNTO: LA MISSIONE FINISCE LÀ, IN VOLO. VALE DAL PROSSIMO DECOLLO.", o_.regole.fine_al_punto, "ALL'ULTIMO PUNTO", "SULLA PISTA");
+    interr(generale, "", "PARTENZA", "DALLA BASE: DECOLLI DALLA SOSNA. IN VOLO: GIÀ IN ARIA, COL CARRELLO SU. VALE DAL PROSSIMO DECOLLO.", o_.regole.partenza_in_volo, "IN VOLO", "DALLA BASE");
     lista(generale, "", "ALTEZZA DEL MORSE", "IL TONO DEL RADIOFARO, IN HERTZ. QUELLO VERO DELL'ARK È 1020.", o_.tono_hz, {600.0, 800.0, 1020.0, 1200.0, 1500.0}, 0, " HZ");
     voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
     // grafica
@@ -247,7 +249,12 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     lista(volo, "", "CRICCHE", "MOLTIPLICA QUANTO IN FRETTA CRESCE UNA CRICCA. VALE DAL PROSSIMO DECOLLO.", g.velocita_cricche, {0.0, 0.5, 1.0, 2.0}, 2);
     lista(volo, "", "MARGINE AL FLUTTER", "MOLTIPLICA LA PRESSIONE A CUI COMINCIA. VALE DAL PROSSIMO DECOLLO.", g.margine_flutter, {0.75, 1.0, 1.25, 1.5, 2.0}, 1);
     lista(volo, "", "FATICA", "MOLTIPLICA QUANTO CONSUMA OGNI TIRATA. SI VEDE SULLA SCHEDA. VALE DAL PROSSIMO DECOLLO.", g.fatica, {0.0, 0.5, 1.0, 2.0, 5.0}, 2);
-    interr(volo, "", "PARTENZA", "DALLA BASE: DECOLLI DALLA SOSNA. IN VOLO: GIÀ IN ARIA, COL CARRELLO SU. VALE DAL PROSSIMO DECOLLO.", g.partenza_in_volo, "IN VOLO", "DALLA BASE");
+    {
+        Voce v{"", "CORPO DEL PILOTA", "VERO: I G E LA QUOTA STRINGONO LA VISTA E FANNO SVENIRE. SOLO LA VISTA: MAI SVENUTO. VALE DAL PROSSIMO DECOLLO.",
+               [&f = g.fisiologia] { static constexpr const char* N[3] = {"VERO", "SOLO LA VISTA", "SPENTO"}; return std::string(N[std::clamp(f, 0, 2)]); },
+               [&f = g.fisiologia](int verso) { f = std::clamp(f + verso, 0, 2); }, volo};
+        voci_.push_back(std::move(v));
+    }
     interr(volo, "", "MOTORI E SERBATOI A STADI", "OLIO, CUSCINETTI, POMPAGGI, ARIETE IDRAULICO, FUOCO E VAPORI. SPENTI: UN COLPO ROMPE E BASTA. VALE DAL PROSSIMO DECOLLO.", g.motori_stadi, "ACCESI", "SPENTI");
     interr(volo, "", "SCHIANTI", "SPENTI, IL SUOLO TI REGGE E GLI OSTACOLI NON CI SONO. VALE DAL PROSSIMO DECOLLO.", g.schianto, "ACCESI", "SPENTI");
     interr(volo, "", "GUASTI ALL'AVIONICA", "LE SCHEGGE PRENDONO ANCHE GLI APPARATI. VALE DAL PROSSIMO DECOLLO.", g.guasti_avionica, "ACCESI", "SPENTI");

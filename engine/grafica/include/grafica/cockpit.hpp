@@ -33,6 +33,8 @@ struct EtichettaMfd {
 
 // Lo stato degli strumenti in un fotogramma (unità sovietiche: km/h, metri)
 struct StrumentiVolo {
+    double o2_bar = 120.0;      // la bombola dell'ossigeno
+    bool o2_flusso = true;      // la spia, al ritmo del respiro
     double velocita_kmh = 0.0, mach = 0.0, quota_m = 0.0, quota_radar_m = 0.0, variometro_ms = 0.0;
     double prua_deg = 0.0, beccheggio_deg = 0.0, rollio_deg = 0.0, nz = 1.0, alfa_deg = 0.0;
     double kpp_becc_deg = 0.0, kpp_rollio_deg = 0.0;   // quel che dice il giroscopio del KPP

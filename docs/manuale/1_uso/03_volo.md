@@ -306,8 +306,8 @@ suono. E il danno non aggiunge rischi nuovi alla manovra.
 
 ## 3.7 Schianto
 
-Se toccate il terreno senza il carrello fuori e bloccato, o con un'estremità d'ala, il volo si ferma e compare **SCHIANTO** (o **ABBATTUTO**, se vi ha preso un missile: capitolo
-6): `R` riparte dal punto iniziale. Col carrello giù il terreno regge le ruote: §3.10. Atterrare per bene, con guida e paracadute, arriva col prossimo nodo; a pancia e con l'eiezione col successivo.
+Se toccate il terreno troppo forte, o entrate in un bosco, in un abitato o in acqua, il volo si ferma e compare **SCHIANTO** (o **ABBATTUTO**, se vi ha preso un missile: capitolo
+6): `R` riparte dal punto iniziale. Col carrello giù il terreno regge le ruote (§3.10 e §3.13); senza, si può strisciare di pancia (§3.14).
 
 ## 3.8 Flap, aerofreno e carrello
 
@@ -403,7 +403,7 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 *Nodo 59, versione 0.59.0. Molle, freni e rotolamento: dossier 25 §P3 e dossier 09 §6.2, in `data/aerei/prizrak/configurazione.toml`. Il suolo si sente gamba per gamba, nel posto dove sta la ruota.*
 
-**Dove si parte.** Le cinque missioni di pace partono **dalla Sosna**: fermo sulla soglia, prua 60, motori al minimo, carrello giù, freno di stazionamento tirato, 7000 kg di carburante. «Porta aperta» resta in aria: è lo scenario di guerra. Chi preferisce il vecchio modo, in OPZIONI, VOLO, **PARTENZA: IN VOLO**. Dalla base gli orari del piano si spostano del tempo per arrivare al primo punto: 90 s di decollo (stima) più la strada a 850 km/h. L'ora del giorno non si sposta.
+**Dove si parte.** Le cinque missioni di pace partono **dalla Sosna**: fermo sulla soglia, prua 60, motori al minimo, carrello giù, freno di stazionamento tirato, 7000 kg di carburante. «Porta aperta» resta in aria: è lo scenario di guerra. Chi preferisce il vecchio modo, in OPZIONI, GENERALE, **PARTENZA: IN VOLO**. Dalla base gli orari del piano si spostano del tempo per arrivare al primo punto: 90 s di decollo (stima) più la strada a 850 km/h. L'ora del giorno non si sposta.
 
 **La torre non parla.** La Sosna non esiste, e lo Stöberhai ascolta. Dopo un secondo l'Ekran dice LAMPADA ROSSA; a 20 secondi LAMPADA VERDE. Partire prima non ferma nessuno, ma resta scritto.
 
@@ -416,9 +416,9 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 5. **12°.** A 13° la coda tocca: resta scritto e fa male alla coda.
 6. **In salita, carrello su.** Con peso sulle ruote la leva non va. Sale entro i 500 km/h (§3.8): arriva presto.
 
-**Quanto corre.** Con flap 20, misurato: 26,1 t col postbruciatore **780 m**, a secco **1260 m**; 21,65 t **600 m** e **920 m**. Il dossier stimava il 10–18% in meno perché faceva i conti senza il ruotino. La pista è di 2600 m. Da 200 km/h a zero coi freni, circa 480 m.
+**Quanto corre.** Con flap 20, misurato: 26,1 t col postbruciatore **780 m**, a secco **1260 m**; 21,65 t **600 m** e **920 m**. Il dossier stimava il 10–18% in meno perché faceva i conti senza il ruotino. La pista è di 2600 m. Da 200 km/h a zero coi freni, circa 575 m.
 
-**Cosa rompe.** Più di 4,5 m/s in discesa al contatto: le gambe che toccano cedono. Fuori dal cemento rotola peggio e frena meno; oltre 180 km/h sull'erba cede il ruotino. Una gamba che manca vuol dire che il resto dell'aereo tocca: schianto. Solo la Sosna è spianata e ha le righe; sulle altre piste del teatro, che seguono il terreno a tratti, si lavora col prossimo nodo.
+**Cosa rompe.** Più di 4,5 m/s in discesa al contatto: le gambe che toccano cedono. Fuori dal cemento rotola peggio e frena meno, e la gamba può cedere (§3.13). Senza una gamba tocca lo scafo: §3.14. Solo la Sosna è spianata e ha le righe; le altre piste seguono il terreno a tratti, e le ruote con loro.
 
 **Non sono verificati a mano:** il decollo con cloche e pedaliera vere, e la tenuta della riga col vento al traverso.
 
@@ -431,3 +431,106 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 **Il Sole.** Quando guardi entro 35° dal Sole tutto si vela, HUD compreso: dipende da dove guardi, da quanto è alto e dalle nubi. Con la visiera giù ne resta un quarto. Vale in ogni vista di cabina, non in quella esterna.
 
 **Il casco.** Il bordo è il retino scuro agli angoli alti del vetro; lo spegni in OPZIONI, GRAFICA, BORDO DEL CASCO. Nella maschera senti il tuo respiro, che sale e accelera con i g.
+
+**I graffi.** Il vetro ha i suoi segni. Di solito non li vedi; col Sole vicino allo sguardo si accendono, sempre gli stessi.
+
+**La visiera si appanna.** Giù, col freddo fuori e la manopola TEMPERATURA (`F9`) su FRED o poco sopra, il respiro la bagna dal basso, in un paio di minuti. Più aria calda la tiene pulita; alzata si asciuga in dieci secondi. Nessun dato vero: stima.
+
+## 3.12 Il corpo del pilota
+
+*Versione 0.59.1. Dossier 28. Dati medici occidentali; le soglie, la fatica e la legge di ritardo sono stime. In OPZIONI, VOLO, CORPO DEL PILOTA: VERO, SOLO LA VISTA (mai svenuto) o SPENTO.*
+
+**I g.** Il sangue non scende subito: la riserva dura qualche secondo, quindi i g brevi non costano. Tenuti, prima se ne vanno i colori (da 5,6 g), poi il campo si stringe verso il centro, poi non vedi più (da 6,5 g), ma senti ancora. Da 7,6 g **perdi conoscenza**: schermo nero, per 10–15 secondi nessuno ai comandi, la cloche torna al centro e il comando di volo riporta a 1 g. Lo sforzo costa: sopra i 5 g le soglie scendono piano, fino a 1,5 g, e tornano in un minuto sotto i 3 g.
+
+| Tenendo | Che succede |
+|---|---|
+| 5 g | niente, per sempre |
+| 6 g | colori grigi dopo una ventina di secondi, e peggiora |
+| 7 g, il limite del comando di volo | grigio in pochi secondi, buio verso i 15, svenuto verso i 38 |
+| 9 g, solo alzando il limite in OPZIONI | svenuto in 8–9 secondi. Mai prima di 5, anche a 15 g |
+
+**Il carico negativo.** Sotto −1,5 g tutto vira al rosso.
+
+**La testa.** Il casco pesa il suo peso per i g: 14–21 kg a 7 g. Passare da una vista all'altra è quasi immediato a 1 g, ma a 5 g ci metti un paio di secondi e a 7 g tre o quattro, e il fuori ci arriva dopo.
+
+**L'ossigeno** (`F9`, pannello OSSIGENO E CONDIZIONAMENTO). La leva **APERTO / CHIUSO** apre la bombola; la spia FLUSSO batte al ritmo del respiro; il quadrante dice quanto ne resta, per oltre tre ore a riposo. La leva **PRESSUR.** tiene la cabina fino a 2000 m come fuori, poi al 40%: a 12.000 m sei a 6000. Senza pressurizzazione, a motori spenti o con la fusoliera aperta la cabina sale alla quota vera: in un minuto, o in cinque secondi se è rotta. **Di serie è tutto aperto e non devi fare niente.** Senza ossigeno il tempo utile è quello della tabella FAA:
+
+| Quota in cabina | Tempo utile |
+|---|---|
+| sotto 3000 m | nessun limite, ed è da qui che si recupera |
+| 5500 m | 25 minuti |
+| 7600 m | 4 minuti |
+| 9100 m | un minuto e mezzo |
+| 12.200 m | 17 secondi |
+
+Dopo un quarto del tempo calano colori, luce e campo, e le mani ritardano, fino a un secondo e mezzo. Finito il tempo svieni, e torni solo scendendo o riaprendo. Ridare ossigeno riporta indietro in un quarto di minuto.
+
+**Il buio.** Di notte l'occhio è abituato. Un lampo o uno scoppio grande e vicino te lo toglie subito, e torna in qualche minuto (il vero è di mezz'ora: scelta di gioco). I bengala entro 5 km e l'ultravioletto o la lampada rossa troppo alti lo tengono giù. Tutto cala di luce fino a metà, sopra quel che fa la visiera. Di giorno non conta.
+
+Quel che vedi cambia solo il disegno; svenire e le mani lente sono simulazione, e stanno nel nastro. I nastri di prima della 0.59.1 si rivedono com'erano.
+
+## 3.13 L'atterraggio
+
+*Nodo 60, versione 0.60.0. Dossier 25 §E, §P3, §P6. Forma e numeri dal MiG-21 e dal MiG-29; per il T-6S sono calcoli. Sull'HUD la guida è come quella vera del Su-27 e del MiG-29, per quel che si è trovato.*
+
+**Le missioni ora finiscono a terra.** Partito dalla Sosna, la missione finisce quando sei **fermo su una pista**, non all'ultimo punto di rotta. Finito il piano l'Ekran dice PIANO FINITO e la guida si accende da sola sulla Sosna. Chi non vuole atterrare: OPZIONI, GENERALE, FINE DELLA MISSIONE: ALL'ULTIMO PUNTO. `E` chiude quando vuoi, ma è un'interruzione.
+
+**La guida** (`;`). Un tasto: la Sosna, poi le tre piste più vicine, poi spenta. Sull'HUD, in basso a sinistra: PRMG o VISTA e la distanza, la fase, le tre velocità per la tua massa (finale, soglia, contatto). Il rombo dice dove andare. La distanza è dell'inerziale: il PRMG è solo ricezione, non emette.
+
+**La korobochka.** Non cercare la pista: vai sul rombo.
+
+| Fase | Che fare |
+|---|---|
+| VIR 1 | oltre la pista, 5 km dopo: 600 m, 600 km/h, carrello su |
+| VIR 2 | a sinistra, 7 km di lato: come sopra |
+| VIR 3 | sottovento fino a 12 km prima della soglia: sotto i 500 km/h, **carrello** |
+| VIR 4 | sull'asse: flap 20, 450 km/h |
+| FINALE | flap 30, velocità di finale |
+
+Se arrivi già sull'asse, la guida salta le prime virate. Se sorvoli la pista in aria si riparte dalla VIR 1: è la riattaccata.
+
+**Il finale.** Il PRMG si aggancia fra 8,3 e 35 km, entro 1,5 km di lato, sotto i 1130 m, con la prua entro 60° dalla pista. Compaiono K e G e le due barre: **vai verso la barra**, con il quadratino al centro. Oltre ±2,5° e ±0,7° la barra lampeggia. Il sentiero è di 2°40′: 201 m a 4 km, 64 m a 1 km. Il segnale suona e scrive ESTERNO a 4000 m e INTERNO a 1050 m. Solo la Sosna e le basi del Patto hanno il PRMG; altrove si fa a vista.
+
+**Il contatto.** Scendi a circa 4,3 m/s con 20 t. Il comando di volo ora vuole carico, non superfici: l'aerofreno aperto (`W`) tiene alto il motore e ti rende più pronto. A 10 m tira piano e togli manetta. Fino a 1,5 m/s è buono, fino a 3 duro, oltre i 4,5 cedono le gambe; sopra le 22 t si toglie 0,3 m/s ogni 1000 kg. L'effetto suolo ti tiene su: se resti alto, finisci lungo.
+
+**Dopo.** Sotto i 320 km/h il **paracadute** (`Home` o la maniglia PARAC.): 1 s di ritardo, 1,5 s per aprirsi, una volta. Più veloce si strappa. `Home` lo sgancia, e resta lì: qualcuno lo raccoglierà. Poi muso giù e **freni** (`Backspace`). Misurato a 20 t con flap 30, dal contatto: **1070 m senza paracadute, 670 m con**. Il dossier ne calcolava 1159 e 684.
+
+**I freni scaldano.** Oltre i 450 °C rendono meno, a 800 metà. Il cerchio si scalda dopo: a 190 °C il tappo cede e la gomma va a terra anche minuti dopo. Senza paracadute a 20 t ci si arriva. Oltre i 420 km/h al suolo per più di 5 s la gomma scoppia. Una gomma a terra frena di colpo da un lato.
+
+**Altrove.** Con la guida su un'altra pista chiedi via radio, se la radio è accesa: si sente. Una base dei nostri risponde AUTORIZZATO. Fermarsi lì è una missione a metà, e molti ti hanno visto. Fermarsi dall'altra parte è la fine: aereo e pilota sono nelle loro mani. Una **pista improvvisata** funziona: su un'autostrada o una statale le ruote reggono; sul prato duro la gamba cede di rado, sul campo molle presto, a partire dal ruotino. Bosco, case e acqua non sono un fondo: l'ammaraggio non c'è.
+
+**Non è verificato a mano:** nessun atterraggio con cloche vera; le prove usano un pilota scritto. Le luci della pista di notte restano da fare: la Sosna, al buio, si atterra sugli strumenti.
+
+## 3.14 La pancia, lo scarico e l'eiezione
+
+*Nodo 61, versione 0.61.0. Dossier 24: fatti dai casi veri, finestra e percentuali in buona parte stime.*
+
+**A pancia.** Senza carrello il suolo non ti butta giù subito: tocca lo scafo in sette punti, e l'attimo del contatto decide.
+
+| | Buono | Duro | Grave | Catastrofico |
+|---|---|---|---|---|
+| Discesa | ≤ 2 m/s | 2–4 | 4–8 | oltre 8 |
+| Velocità sullo stallo | 1,05–1,20 | fino a 1,35, o sotto | fino a 1,6 | oltre 1,6 |
+| Beccheggio | +3…+8° | 0…+3° o +8…+12° | −3…0° o oltre 12° | sotto −3° |
+| Rollio | ≤ 2° | 2–5° | 5–15° | oltre 15° |
+| Derapata | ≤ 3° | 3–10° | 10–25° | oltre 25° |
+
+Vince la peggiore; due gravi fanno catastrofico, ed è uno schianto. Dopo si striscia: sul cemento μ 0,22, sul prato 0,35, altrove 0,55. Misurato sulla Sosna, 18 t a 280 km/h: **1240 m, 690 col paracadute** (il dossier: 1020 e 560; la resistenza del nostro aereo è più bassa di quella che supponeva). Più carburante e motori accesi vogliono dire più fuoco. Chi tocca grave può ferirsi.
+
+**Lo scarico** (`'`). 600 kg al minuto; si ferma da solo a 800 kg, non si apre col postbruciatore. Serve per stare sotto le 22 t e per il fuoco. Lascia una scia.
+
+**L'eiezione** (`Right Ctrl`, **due volte in 2 secondi**). Il sedile K-36DM è zero-zero: anche fermo a terra esce, sale una trentina di metri e arriva con la vela. In picchiata e bassa no: la vela non fa in tempo. Il volo passa alla vista esterna sul pilota; l'aereo va avanti da solo, finché cade. Da fermo a terra conta anche quello. Come sei uscito decide come stai: velocità, margine di quota, rollio, con le percentuali del dossier; il 2% è un guasto del sedile.
+
+**Quel che resta.** Vela e sedile restano dove sei sceso, e il rottame dove cade. Dalla nostra parte qualcuno farà domande. Dall'altra c'è **un uomo con una tuta senza segni**: non si nega più niente. La missione finisce con il pilota a terra.
+
+**Non c'è ancora:** l'ammaraggio, chi va a cercare il rottame nel mondo vivo (`docs/06`, §7), la ricerca del pilota. Non provato a mano.
+
+## 3.15 Quel che si sente
+
+*Nodo 62, versione 0.62.0. Elenco e licenze in `data/suoni/CREDITI.md`. I suoni sono preparati e misurati; nessuno li ha ancora ascoltati in volo, quindi i volumi relativi sono da tarare a orecchio.*
+
+**In cabina** ti arrivano il rombo basso del motore, il vento che sale con la velocità, il respiro in maschera (svelto e pesante con i g, lo stesso con poca aria), i clic dei comandi, gli attuatori di flap e carrello, le ruote e la pioggia sul vetro, il segnale dei marker. **Da fuori** (vista esterna) c'è il fischio dei motori, e il muro del suono.
+
+**Il mondo ha un posto.** Uno scoppio si sente da dove viene, a destra o a sinistra di dove guardi; più è lontano più è basso e **arriva dopo**: 340 m al secondo. Vedi il lampo, poi conti. Da dentro senti soprattutto i bassi. Così il tuono. Aerei ed elicotteri vicini, colonne in marcia e, in guerra, le sirene sopra le città si sentono soprattutto da fuori, e da dentro poco.
+
+I volumi stanno in OPZIONI, GENERALE: VOLUME GENERALE e VOLUME EFFETTI.

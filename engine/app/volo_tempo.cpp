@@ -110,6 +110,7 @@ void VoloProva::passo_tempo(double dt) {
         if (!meteo_ora_.celle.empty()) {
             const CellaMeteo& c = meteo_ora_.celle[static_cast<std::size_t>(h >> 40) % meteo_ora_.celle.size()];
             const double oh = meteo_ora_.tempo_h;
+            if (c.vive(oh) > 0.3 && std::hypot(c.x(oh) - s.x, c.y(oh) - s.y) < 40000.0) suono_a("tuono", c.x(oh), c.y(oh), s.z, 8000.0, 0.7);
             if (c.vive(oh) > 0.3 && std::hypot(c.x(oh) - s.x, c.y(oh) - s.y) < 40000.0) lampo(c.x(oh), c.y(oh), c.cima_m * 0.5, 15000.0, 18.0, 0.2);
         }
     }

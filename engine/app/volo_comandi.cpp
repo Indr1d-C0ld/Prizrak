@@ -1,5 +1,6 @@
 // Tutto il cockpit col mouse (nodo 44): che cosa fa ogni comando di Cockpit::elementi(), che cosa dice il suo aiuto, che cosa segna ogni strumento.
 // Il clic è sul nastro, quindi nel replay si rifà uguale. Chi non ha ancora un sistema dietro si muove e lo dice: non finge
+#include <numbers>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -58,6 +59,8 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     s.posizioni = &posizioni_;
     s.ppr = ppr_, s.ppi = ppi_;
     s.carrello_giu = carrello_giu_;
+    s.o2_bar = o2_bar_;
+    s.o2_flusso = o2_passa() && std::fmod(static_cast<double>(passi_) / 60.0, 4.0 - 2.0 * std::clamp((aereo_.nz() - 1.5) / 5.0, 0.0, 1.0)) < 1.2;
     for (int i = 0; i < 3; ++i) {
         s.carrello_in_moto = s.carrello_in_moto || conf_.gamba_in_moto(i);
         s.gamba_verde[i] = conf_.gamba_bloccata_giu(i);
@@ -163,10 +166,58 @@ void VoloProva::passo_configurazione(const ComandiBanco& c, double dt) {
     for (; conf_.pezzi_caduti() > 0; --conf_.pezzi_caduti()) lascia_pezzo(60.0, false);
 }
 
+void VoloProva::suono_a(const char* id, double x, double y, double z, double vicino_m, double guadagno) {
+    // Dov'è e quanto è lontano: cala col rapporto, arriva tardi, a destra o a sinistra di dove guardi. Da dentro si sentono i bassi
+    const auto& s = aereo_.stato();
+    const double dx = x - s.x, dy = y - s.y, d = std::hypot(dx, dy, z - s.z);
+    const double g = guadagno * std::min(1.0, vicino_m / std::max(d, 1.0));
+    if (g < 0.01) return;
+    const double p = aereo_.prua() * std::numbers::pi / 180.0;
+    const bool cabina = vista_ != "esterna" && vista_ != "divina";
+    EventoSuono e;
+    e.id = id;
+    e.guadagno = g * (cabina ? 0.5 : 1.0);
+    e.altezza = 1.0;
+    e.pan = std::clamp((dx * std::cos(p) - dy * std::sin(p)) / std::max(d, 50.0), -1.0, 1.0) * 0.8;
+    e.ovattato = cabina || d > 3000.0;
+    suoni_in_viaggio_.push_back({static_cast<double>(passi_) / 60.0 + d / 340.0, e});
+}
+
+void VoloProva::mondo_che_si_sente() {
+    // Una volta al secondo: chi passa vicino. Anche i voli hanno un'ombra sonora: entro 6 km, gli elicotteri 3
+    const auto& s = aereo_.stato();
+    double j = 0.0, r = 0.0;
+    for (const Istanza& i : voli_istanze_) {
+        const double d = std::hypot(i.x - s.x, i.y - s.y, i.z - s.z);
+        const bool elicottero = i.modello && i.modello->nome.find("licott") != std::string::npos;
+        if (elicottero) r = std::max(r, 1.0 - d / 3000.0);
+        else j = std::max(j, 1.0 - d / 6000.0);
+    }
+    mondo_jet_ = std::clamp(j, 0.0, 1.0), mondo_rotore_ = std::clamp(r, 0.0, 1.0);
+    double m = 0.0;
+    if (colonne_) {
+        const double t = static_cast<double>(passi_) / 60.0;
+        const int n = static_cast<int>(colonne_->colonne().size());
+        for (int i = 0; i < n; ++i) {
+            const auto q = colonne_->testa(i, t);
+            m = std::max(m, 1.0 - std::hypot(q[0] - s.x, q[1] - s.y, terreno_.quota(q[0], q[1]) - s.z) / 1500.0);
+        }
+    }
+    mondo_cingoli_ = std::clamp(m, 0.0, 1.0);
+    // la sirena: in guerra, sopra una città, bassi
+    mondo_sirena_ = guerra_aperta_ && terreno_.suolo_a(s.x, s.y) == Suolo::abitato ? std::clamp(1.0 - (s.z - terreno_.quota(s.x, s.y)) / 1500.0, 0.0, 1.0) : 0.0;
+}
+
 void VoloProva::suoni_passo() {
     // Si sente quando comincia: il resto suona da sé per quel che dura
     bool gamba = false;
     for (int i = 0; i < 3; ++i) gamba = gamba || conf_.gamba_in_moto(i);
+    if (passi_ % 60 == 17) mondo_che_si_sente();
+    if (parte_a_terra_ && passi_ == 30) suono("tettuccio", 0.7);
+    // il muro del suono, da fuori: chi è dentro non lo sente
+    const bool oltre = aereo_.mach() >= 1.0;
+    if (oltre != mach_prima_ && (vista_ == "esterna" || vista_ == "divina") && oltre) suono("boom", 0.9);
+    mach_prima_ = oltre;
     if (gamba && !gamba_muove_) suono("carrello");
     gamba_muove_ = gamba;
     const double fl = conf_.flap(0) + conf_.flap(1);
@@ -185,7 +236,17 @@ void VoloProva::suoni(StatoSuoni& s) {
     s.postbruciatore = aereo_.postbruciatore();
     s.vento = std::clamp(aereo_.velocita_indicata() / 300.0, 0.0, 1.0);
     s.in_cabina = vista_ != "esterna" && vista_ != "divina";
-    s.respiro = std::clamp((aereo_.nz() - 1.5) / 5.0, 0.0, 1.0);   // nella maschera: sotto carico si sente, ed è più svelto
+    s.rotolamento = aereo_.a_terra() || aereo_.scafo_a_terra() ? std::clamp(aereo_.velocita_suolo() / 80.0, 0.0, 1.0) : 0.0;
+    s.pioggia = std::clamp(meteo_ora_.pioggia_mm_h / 8.0, 0.0, 1.0);
+    s.rotore = mondo_rotore_, s.jet = mondo_jet_, s.cingoli = mondo_cingoli_, s.sirena = mondo_sirena_;
+    // quel che aspettava il suo tempo per arrivare: il suono non è la luce
+    const double t = static_cast<double>(passi_) / 60.0;
+    std::erase_if(suoni_in_viaggio_, [&](const std::pair<double, EventoSuono>& q) {
+        if (q.first > t) return false;
+        suoni_attesi_.push_back(q.second);
+        return true;
+    });
+    s.respiro = regole_.fisiologia == 0 && corpo_.svenuto() ? 0.0 : std::clamp(std::max((aereo_.nz() - 1.5) / 5.0, corpo_.ipossia()), 0.0, 1.0);   // nella maschera: sotto carico si sente, ed è più svelto
     s.eventi.insert(s.eventi.end(), suoni_attesi_.begin(), suoni_attesi_.end());
     suoni_attesi_.clear();
 }
@@ -215,7 +276,8 @@ void VoloProva::struttura_regole() {
 void VoloProva::struttura_passo(double dt) {
     AriaStruttura a;
     const double ias = aereo_.velocita_indicata();
-    a.nz = aereo_.nz(), a.massa = aereo_.massa(), a.q = 0.5 * 1.225 * ias * ias, a.beta = aereo_.beta(), a.alfa = aereo_.alfa(), a.mach = aereo_.mach(), a.t = static_cast<double>(passi_) / 60.0;
+    // sul suolo il colpo lo prendono gambe e scafo, con le loro regole: non è il carico che l'ala conta
+    a.nz = aereo_.a_terra() || aereo_.scafo_a_terra() ? 1.0 : aereo_.nz(), a.massa = aereo_.massa(), a.q = 0.5 * 1.225 * ias * ias, a.beta = aereo_.beta(), a.alfa = aereo_.alfa(), a.mach = aereo_.mach(), a.t = static_cast<double>(passi_) / 60.0;
     a.p = aereo_.stato().p;
     a.fuoco[0] = sistemi_.motore(0).fuoco || sistemi_.serbatoio_in_fiamme(), a.fuoco[1] = sistemi_.motore(1).fuoco || sistemi_.serbatoio_in_fiamme();
     struttura_.passo(a, dt);
@@ -234,9 +296,11 @@ void VoloProva::struttura_passo(double dt) {
     // vicino al suolo l'ala porta di più: dossier 09 §1.7, 1,12 a ruote sulla pista. STIMA come cala
     if (regole_.ruote) {
         const auto& st = aereo_.stato();
-        const double b = aereo_.dati().apertura, h = st.z - terreno_.quota(st.x, st.y) - 1.75;
+        const double b = aereo_.dati().apertura, h = st.z - suolo_ruote(st.x, st.y) - 1.75;
         if (h < b) c.effetto_suolo = 1.0 + 0.12 * std::pow(1.0 - std::max(h, 0.0) / b, 2.0);
     }
+    // il paracadute: due vele da 25 m², D/q 35 m² (dossier 25 §B9), attaccate alla coda
+    c.fx_q -= 35.0 * parac_f_;
     aereo_.contributo(c);
     for (const std::string& f : struttura_.fatti()) annota(f);
     struttura_.fatti().clear();
@@ -391,7 +455,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         if (verso_flap > 0) c.flap_giu = true; else c.flap_su = true;
     }
     if (id == "staz") non_collegato("STAZIONE");
-    if (id == "parac") non_collegato("PARACADUTE");
+    if (id == "parac") c.paracadute = true;
     if (id == "getto") non_collegato("GETTO");
     // motori e carburante
     if (id == "mot1" || id == "mot2") sistemi_.interruttore_motore(id == "mot1" ? 0 : 1, aereo_);
@@ -483,8 +547,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "gen1") avionica_.interruttore(Avionica::gen1);
     if (id == "gen2") avionica_.interruttore(Avionica::gen2);
     if (id == "batt") avionica_.interruttore_batteria();
-    // ossigeno, registratore: il vetro sente la temperatura, in passo_tempo
-    if (id == "misto" || id == "pressur") non_collegato(id == "misto" ? "OSSIGENO" : "PRESSURIZZAZIONE");
+    // ossigeno e pressurizzazione: li legge corpo_passo. Il vetro sente la temperatura, in passo_tempo
     if (id == "reg") non_collegato("REGISTRATORE: IL NASTRO VA SEMPRE");
     if (id == "segna") annota("SEGNO SUL NASTRO");
     // l'orologio: il cronometro parte, si ferma, si azzera
@@ -635,7 +698,7 @@ std::string VoloProva::aiuto_pannello(const std::string& zona) {
         {"iff", "IFF: NON COLLEGATO, NESSUNO INTERROGA. MANUALE 2.9"},
         {"sensori_alimentazione", "SENSORI: TORRETTA, CANALE TERMICO, CALORE DEL LASER. MANUALE, CAPITOLO 7"},
         {"elettrico", "ELETTRICO: I GENERATORI E LA BATTERIA. L'AEREO È A COMANDI ELETTRICI. MANUALE 2.9"},
-        {"ossigeno", "OSSIGENO, ARIA E REGISTRATORE. LA TEMPERATURA ASCIUGA IL VETRO. MANUALE 2.9"},
+        {"ossigeno", "OSSIGENO, PRESSIONE, ARIA E REGISTRATORE. SENZA OSSIGENO IN QUOTA SI SVIENE. MANUALE 3.11"},
     };
     const auto it = PANNELLI.find(zona);
     return it == PANNELLI.end() ? std::string{} : it->second;
@@ -659,7 +722,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"aut_invia", "IL LAMPO, TASTO D. EMETTE: CHI ASCOLTA LO SENTE, ANCHE DALL'ALTRA PARTE"},
         {"carr_em", "CARRELLO D'EMERGENZA: LA BOMBOLA. TRA 280 E 450 KM/H; NON RIENTRA PIÙ. TRE TENTATIVI, CON G ALTERNI VA MEGLIO"},
         {"flap", "FLAP: SU, 10° MANOVRA, 20° DECOLLO, 30° ATTERRAGGIO. SOPRA I LIMITI L'ARIA LI SPINGE SU. TASTI X E Y, PAGINA CONF"},
-        {"parac", "PARACADUTE FRENO:" + std::string(NON_COLLEGATO) + "VERRÀ CON L'ATTERRAGGIO"},
+        {"parac", "PARACADUTE FRENO, SOTTO I 320 KM/H, UNA VOLTA. MANUALE 3.13"},
         {"getto", "GETTO D'EMERGENZA:" + std::string(NON_COLLEGATO) + "VERRÀ COL CARICO"},
         {"mot1", "MOTORE 1: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},
         {"mot2", "MOTORE 2: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},

@@ -104,6 +104,7 @@ void ScenaMissione::applica_partenza() {
     }
     std::copy(std::begin(partenza_carta_), std::end(partenza_carta_), dm_.partenza);
     da_base_ = dm_.decollo && !opzioni_.regole.partenza_in_volo;
+    dm_.atterra = da_base_ && !opzioni_.regole.fine_al_punto;
     double anticipo = 0.0;
     if (da_base_) {
         const double G_ = 3.14159265358979 / 180.0;
@@ -601,6 +602,7 @@ void ScenaMissione::comandi_briefing(const ComandiBanco& c) {
     if (c.volo.riparti) {
         piano_ = piano_originale();
         volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
+    volo_->rientro_atteso(dm_.atterra);
         return;
     }
     if (c.togli_punto) volo_->togli_scelto();
