@@ -1,6 +1,7 @@
 // Le ruote, il decollo e la visiera (nodo 59): i controlli del dossier 25, §P8.9 e §C3.
 
 #include <cmath>
+#include <numbers>
 #include <string>
 
 #include "doctest.h"
@@ -8,6 +9,7 @@
 #include "nucleo/terreno.hpp"
 #include "nucleo/volo.hpp"
 #include "replay.hpp"
+#include "ricerca.hpp"
 #include "scena_missione.hpp"
 #include "sole.hpp"
 #include "eiezione.hpp"
@@ -522,4 +524,155 @@ TEST_CASE("eiezione: due volte in due secondi; una sola non fa niente. L'aereo v
     for (int i = 0; i < 60 * 600 && !v.eiezione().a_terra(); ++i) v.passo({}, DT);
     CHECK(v.eiezione().a_terra());
     CHECK(v.eiezione().vz_finale() < 10.0);
+}
+
+// Il nodo 66: tutte le piste piane davvero, e i nastri vecchi sul terreno di allora
+TEST_CASE("piste: tutte spianate, entro l'1%, senza scalini; il terreno di allora non le ha") {
+    const Terreno t = Terreno::carica(DATI + "/terreno/fulda");
+    const Terreno vecchio = Terreno::carica(DATI + "/terreno/fulda", Terreno::MARGINE_CELLE, false);
+    VoloProva v(DATI);
+    int n = 0;
+    double peggior_salto = 0.0, peggior_traverso = 0.0;
+    for (const Luogo& l : v.luoghi().tutti()) {
+        if (l.pista_m <= 0.0) continue;
+        ++n;
+        const double G = std::numbers::pi / 180.0, ux = std::sin(l.pista_prua * G), uy = std::cos(l.pista_prua * G);
+        CHECK(t.spianata(l.x, l.y));
+        if (l.nome.find("Sosna") == std::string::npos) CHECK_FALSE(vecchio.spianata(l.x, l.y));
+        else CHECK(vecchio.spianata(l.x, l.y));
+        double prima = t.quota(l.x - ux * l.pista_m / 2.0, l.y - uy * l.pista_m / 2.0);
+        for (double u = -l.pista_m / 2.0 + 100.0; u <= l.pista_m / 2.0; u += 100.0) {
+            const double q = t.quota(l.x + ux * u, l.y + uy * u);
+            peggior_salto = std::max(peggior_salto, std::abs(q - prima) / 100.0);
+            for (const double lato : {-25.0, 25.0}) peggior_traverso = std::max(peggior_traverso, std::abs(t.quota(l.x + ux * u + uy * lato, l.y + uy * u - ux * lato) - q));
+            prima = q;
+        }
+    }
+    CHECK(n == 43);
+    MESSAGE("la pendenza peggiore lungo una pista: " << peggior_salto * 100.0 << "%; il dislivello peggiore di traverso: " << peggior_traverso << " m");
+    CHECK(peggior_salto < 0.03);     // una pista che scavalca una pista vicina può avere un gradino, non di più
+    CHECK(peggior_traverso < 1.0);
+}
+
+TEST_CASE("ricerca: i tempi del dossier 24 §P6, e chi prende chi") {
+    Caduta giorno_citta;
+    giorno_citta.ovest = true, giorno_citta.abitato = 1.0, giorno_citta.rottame = Caduta::Rottame::bruciato, giorno_citta.pilota = Caduta::Pilota::illeso, giorno_citta.km_dal_confine = 100.0;
+    const auto a = ricerca(giorno_citta, {0.5, 0.5, 0.5, 0.5});
+    CHECK(a.testimone_min == doctest::Approx(10.0));
+    CHECK(a.militari_min == doctest::Approx(45.0));
+    CHECK(a.pilota == EsitoRicerca::Pilota::preso);
+    Caduta notte_bosco = giorno_citta;
+    notte_bosco.abitato = 0.0, notte_bosco.notte = true, notte_bosco.bosco = 1.0;
+    const auto b = ricerca(notte_bosco, {0.5, 0.5, 0.5, 0.5});
+    CHECK(b.testimone_min > a.testimone_min * 3.0);
+    CHECK(b.pilota_min > a.pilota_min);
+    CHECK(b.pilota_min < 24.0 * 60.0 + 1.0);
+    Caduta radio = notte_bosco;
+    radio.radio = true;
+    CHECK(ricerca(radio, {0.5, 0.5, 0.5, 0.5}).pilota_min == doctest::Approx(b.pilota_min / 3.0));
+    // vicino al confine si passa a piedi, se va bene; lontano no
+    Caduta vicino = notte_bosco;
+    vicino.km_dal_confine = 4.0;
+    CHECK(ricerca(vicino, {0.5, 0.5, 0.5, 0.1}).pilota == EsitoRicerca::Pilota::passato);
+    CHECK(ricerca(vicino, {0.5, 0.5, 0.5, 0.9}).pilota == EsitoRicerca::Pilota::preso);
+    // da noi arriva il Mi-8; il morto si trova
+    Caduta est;
+    est.pilota = Caduta::Pilota::ferito, est.rottame = Caduta::Rottame::bruciato, est.km_nostra_base = 44.0;
+    const auto c = ricerca(est, {0.0, 0.0, 0.0, 0.0});
+    CHECK(c.pilota == EsitoRicerca::Pilota::recuperato);
+    CHECK(c.pilota_min == doctest::Approx(60.0 + 6.0));
+    CHECK(!c.notizia.empty());
+    est.pilota = Caduta::Pilota::morto;
+    CHECK(ricerca(est, {0.0, 0.0, 0.0, 0.0}).pilota == EsitoRicerca::Pilota::trovato_morto);
+    // il testo dice il vero anche sotto l'ora
+    CHECK(tempo_ricerca(90.0) == "2 ore");
+    CHECK(tempo_ricerca(30.0) == "30 minuti");
+}
+
+namespace {
+struct InAcqua {
+    int classe = -1;
+    bool schianto = false, affonda = false, uscito = false;
+    double metri = 0.0, secondi_a_galla = 0.0;
+};
+// Il lago di Kelbra: 3,5 km d'acqua, prua 60. Il muso e la discesa li tiene una mano che guarda solo l'orizzonte
+InAcqua sul_lago(double kmh, double discesa_ms, bool carrello, bool esce = false) {
+    VoloProva v(DATI, RegolazioniBrandeggio{});
+    const double G = std::numbers::pi / 180.0;
+    const double ux = std::sin(60.0 * G), uy = std::cos(60.0 * G);
+    double x = 0.0, y = 0.0;
+    v.terreno().metri(51.4365, 10.9973, x, y);
+    double lat = 0.0, lon = 0.0;
+    v.terreno().gradi(x - ux * 1400.0, y - uy * 1400.0, lat, lon);
+    v.imposta_partenza_quota(lat, lon, v.terreno().quota(x, y) + 10.0, 60.0, kmh, 800.0);
+    if (carrello) v.configura_giu_prova();
+    ComandiBanco c;
+    c.volo.cloche_analogica = c.volo.manetta_analogica = true;
+    c.volo.manetta = 0.0;
+    InAcqua r;
+    double y0 = 0.0;
+    bool toccata = false;
+    for (int i = 0; i < 60 * 150; ++i) {
+        const auto& s = v.aereo().stato();
+        ComandiBanco q = c;
+        const double scende = -v.aereo().verso_mondo({s.u, s.v, s.w})[2];
+        q.volo.cloche_y = !toccata ? std::clamp((scende - discesa_ms) * 0.1, -0.5, 0.5) : 0.0;
+        if (esce && v.galleggia() && !r.uscito) q.eiezione = true, r.uscito = i % 2 == 0;
+        const double th0 = v.aereo().beccheggio(), vz0 = scende;
+        v.passo(q, DT);
+        if (!toccata && v.acqua_classe() >= 0) {
+            MESSAGE("contatto: beccheggio " << th0 << ", discesa " << vz0 << " m/s, " << v.aereo().velocita_suolo() * 3.6 << " km/h");
+            toccata = true;
+            y0 = s.x * ux + s.y * uy;
+            r.classe = v.acqua_classe();
+        }
+        if (toccata && !v.schiantato() && v.aereo().velocita_suolo() > 2.0) r.metri = s.x * ux + s.y * uy - y0;
+        if (v.galleggia()) r.secondi_a_galla += DT;
+        if (v.schiantato()) {
+            r.schianto = true;
+            return r;
+        }
+        if (v.affondato() || v.eiezione().partita()) {
+            r.affonda = v.affondato();
+            return r;
+        }
+    }
+    return r;
+}
+}  // namespace
+
+TEST_CASE("ammaraggio: muso alto e piano, si ferma in 100-200 m e galleggia; poi affonda") {
+    const InAcqua a = sul_lago(290.0, 1.5, false);
+    MESSAGE("classe " << a.classe << ", corsa " << a.metri << " m, a galla " << a.secondi_a_galla << " s");
+    CHECK_FALSE(a.schianto);
+    CHECK(a.classe == 0);
+    CHECK(a.metri > 60.0);
+    CHECK(a.metri < 400.0);
+    CHECK(a.affonda);
+    CHECK(a.secondi_a_galla >= 15.0);
+    CHECK(a.secondi_a_galla <= 61.0);
+}
+
+TEST_CASE("ammaraggio: le ruote fuori e il muso giù spezzano l'aereo") {
+    const InAcqua ruote = sul_lago(290.0, 1.5, true);
+    CHECK(ruote.schianto);
+    const InAcqua muso = sul_lago(480.0, 9.0, false);
+    CHECK(muso.schianto);
+}
+
+TEST_CASE("ammaraggio: a galla si esce col sedile, e il suolo sotto la pista non è acqua") {
+    const InAcqua a = sul_lago(290.0, 1.5, false, true);
+    CHECK_FALSE(a.affonda);
+    CHECK(a.classe == 0);
+}
+
+TEST_CASE("ricerca: la zona dove si cerca resta scritta nel teatro") {
+    StatoTeatro s;
+    s.ricerche.push_back({1000.5f, -2000.25f, 12.5f, true});
+    s.sortite = 1;
+    const StatoTeatro r = StatoTeatro::da_testo(s.in_testo());
+    REQUIRE(r.ricerche.size() == 1);
+    CHECK(r.ricerche[0].x == doctest::Approx(1000.5f));
+    CHECK(r.ricerche[0].ora_h == doctest::Approx(12.5f));
+    CHECK(r.ricerche[0].ovest);
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(prizrak VERSION 0.62.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
+project(prizrak VERSION 0.66.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
 
 # Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
 #   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
@@ -48,11 +48,13 @@ add_library(grafica STATIC
   grafica/src/modello.cpp
   grafica/src/popolamento.cpp
   grafica/src/cockpit.cpp
-  grafica/src/effetti.cpp)
+  grafica/src/effetti.cpp
+  grafica/src/immagine.cpp)
 target_include_directories(grafica PUBLIC grafica/include)
 target_include_directories(grafica SYSTEM PRIVATE terzi/tomlplusplus)   # data/modelli/*.toml
 target_compile_definitions(grafica PRIVATE "TOML_ASSERT=(void)sizeof")
-target_link_libraries(grafica PUBLIC nucleo)
+find_package(Threads REQUIRED)
+target_link_libraries(grafica PUBLIC nucleo Threads::Threads)
 
 # la scena di prova si disegna anche senza finestra (istantanee per le verifiche)
 add_library(scene STATIC app/banco_prova.cpp app/colonne.cpp app/danni_mondo.cpp app/volo_tempo.cpp app/volo_danni.cpp app/volo_comandi.cpp app/traffico_aereo.cpp app/quadro_radar.cpp app/controllore.cpp app/radio.cpp app/volo_radio.cpp app/voli_vivi.cpp app/caccia.cpp app/prove.cpp
@@ -79,7 +81,7 @@ endif()
 
 enable_testing()
 add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp test/prove_cockpit.cpp test/prove_armi.cpp
-  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp test/prove_pannelli.cpp test/prove_traffico_aereo.cpp test/prove_quadro_radar.cpp test/prove_controllore.cpp test/prove_fasi_volo.cpp test/prove_radio.cpp test/prove_voli_vivi.cpp test/prove_militari.cpp test/prove_prove.cpp test/prove_suolo.cpp test/prove_corpo.cpp test/prove_configurazione.cpp test/prove_autenticazione.cpp test/prove_struttura.cpp test/prove_danno.cpp test/prove_carta.cpp)
+  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp test/prove_pannelli.cpp test/prove_traffico_aereo.cpp test/prove_quadro_radar.cpp test/prove_controllore.cpp test/prove_fasi_volo.cpp test/prove_radio.cpp test/prove_voli_vivi.cpp test/prove_militari.cpp test/prove_prove.cpp test/prove_suolo.cpp test/prove_corpo.cpp test/prove_configurazione.cpp test/prove_autenticazione.cpp test/prove_struttura.cpp test/prove_danno.cpp test/prove_carta.cpp test/prove_immagine.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

@@ -9,3 +9,465 @@ prua = 60.0
 lunghezza_m = 2800.0
 larghezza_m = 240.0
 raccordo_m = 500.0
+
+[[spianata]]
+nome = "Allstedt"
+lat = 51.382
+lon = 11.444
+prua = 60.4
+lunghezza_m = 3140.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Ansbach Katterbach"
+lat = 49.309
+lon = 10.64
+prua = 79.7
+lunghezza_m = 1510.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Babenhausen"
+lat = 49.951
+lon = 8.967
+prua = 71.7
+lunghezza_m = 1790.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Cochstedt"
+lat = 51.859
+lon = 11.422
+prua = 71.9
+lunghezza_m = 2800.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Dessau"
+lat = 51.832
+lon = 12.183
+prua = 86.1
+lunghezza_m = 2910.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Erfurt-Bindersleben"
+lat = 50.978
+lon = 10.961
+prua = 96.3
+lunghezza_m = 2670.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Feucht"
+lat = 49.387
+lon = 11.175
+prua = 82.1
+lunghezza_m = 1460.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Finthen"
+lat = 49.97
+lon = 8.15
+prua = 102.3
+lunghezza_m = 1890.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Francoforte Rhein-Main"
+lat = 50.031
+lon = 8.554
+prua = 70.0
+lunghezza_m = 4200.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Fritzlar"
+lat = 51.114
+lon = 9.288
+prua = 118.4
+lunghezza_m = 1780.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Fulda Sickels"
+lat = 50.542
+lon = 9.645
+prua = 93.2
+lunghezza_m = 1460.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Giebelstadt"
+lat = 49.652
+lon = 9.97
+prua = 59.4
+lunghezza_m = 2560.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Grafenwöhr"
+lat = 49.697
+lon = 11.948
+prua = 111.9
+lunghezza_m = 1730.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Gütersloh"
+lat = 51.925
+lon = 8.306
+prua = 99.3
+lunghezza_m = 2600.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Hanau"
+lat = 50.166
+lon = 8.957
+prua = 63.1
+lunghezza_m = 2160.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Heidelberg"
+lat = 49.392
+lon = 8.653
+prua = 116.5
+lunghezza_m = 1300.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Hildesheim"
+lat = 52.177
+lon = 9.945
+prua = 73.5
+lunghezza_m = 1180.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Hof-Pirk"
+lat = 50.289
+lon = 11.855
+prua = 91.1
+lunghezza_m = 2210.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Hohenfels"
+lat = 49.216
+lon = 11.837
+prua = 129.2
+lunghezza_m = 1980.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Illesheim"
+lat = 49.474
+lon = 10.386
+prua = 54.8
+lunghezza_m = 1650.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Kassel-Calden"
+lat = 51.407
+lon = 9.379
+prua = 40.0
+lunghezza_m = 1700.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Kitzingen"
+lat = 49.743
+lon = 10.202
+prua = 57.6
+lunghezza_m = 2200.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Köthen"
+lat = 51.723
+lon = 11.962
+prua = 79.8
+lunghezza_m = 2980.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Lipsia-Mockau"
+lat = 51.392
+lon = 12.404
+prua = 83.7
+lunghezza_m = 1950.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Lipsia-Schkeuditz"
+lat = 51.416
+lon = 12.223
+prua = 102.8
+lunghezza_m = 3230.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Mannheim Coleman"
+lat = 49.562
+lon = 8.464
+prua = 74.5
+lunghezza_m = 1900.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Merseburg"
+lat = 51.362
+lon = 11.957
+prua = 79.7
+lunghezza_m = 2960.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Münster-Osnabrück"
+lat = 52.135
+lon = 7.686
+prua = 81.8
+lunghezza_m = 2440.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Niederstetten"
+lat = 49.392
+lon = 9.959
+prua = 95.2
+lunghezza_m = 1420.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Norimberga"
+lat = 49.497
+lon = 11.081
+prua = 100.0
+lunghezza_m = 2900.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Paderborn-Lippstadt"
+lat = 51.613
+lon = 8.616
+prua = 56.4
+lunghezza_m = 3050.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Pferdsfeld"
+lat = 49.859
+lon = 7.602
+prua = 86.6
+lunghezza_m = 3200.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Ramstein"
+lat = 49.437
+lon = 7.6
+prua = 80.0
+lunghezza_m = 3400.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Roth"
+lat = 49.217
+lon = 11.099
+prua = 85.8
+lunghezza_m = 2060.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Schweinfurt Conn"
+lat = 50.05
+lon = 10.17
+prua = 77.3
+lunghezza_m = 2100.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Schwäbisch Hall Hessental"
+lat = 49.117
+lon = 9.782
+prua = 88.7
+lunghezza_m = 2050.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Sembach"
+lat = 49.509
+lon = 7.87
+prua = 70.2
+lunghezza_m = 2700.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Siegerland"
+lat = 50.709
+lon = 8.081
+prua = 148.5
+lunghezza_m = 2060.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Vilseck"
+lat = 49.635
+lon = 11.762
+prua = 95.8
+lunghezza_m = 2170.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Wiesbaden Erbenheim"
+lat = 50.05
+lon = 8.324
+prua = 77.5
+lunghezza_m = 2280.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Zerbst"
+lat = 52.001
+lon = 12.145
+prua = 66.0
+lunghezza_m = 3270.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66
+
+[[spianata]]
+nome = "Zweibrücken"
+lat = 49.213
+lon = 7.398
+prua = 19.5
+lunghezza_m = 2930.0
+larghezza_m = 240.0
+raccordo_m = 400.0
+pendenza_max = 0.01
+dal = 66

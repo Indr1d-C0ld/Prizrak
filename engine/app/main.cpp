@@ -12,7 +12,8 @@
 //   prizrak --zona <id>[,livello] ...          zona ingrandita nell'istantanea (mfd_d, volo, …; livello 2 o 3)
 //   prizrak --guasti <lista> ...               guasti nell'istantanea: fuoco1, fuoco2, mot1, mot2, idr1, idr2, carb, riv, torr, baia
 //   prizrak --sau ...                          con la missione: niente pilota di prova, il SAU in ROTTA dal decollo
-//   prizrak --istantanea-opzioni <file.bmp> <scheda>   senza finestra: la pagina delle opzioni, scheda 0–3
+//   prizrak --istantanea-opzioni <file.bmp> <scheda>   senza finestra: la pagina delle opzioni, scheda 0–7
+//   prizrak --filtra <dentro.bmp> <fuori.bmp> <k> <tubo> [nudi]   un'istantanea attraverso l'immagine finita (tubo 0–6; nudi: senza bordi lisci), e quanto costa
 //   prizrak --mascherina <cartella>            la mascherina da stampare, dai comandi di adesso
 //   prizrak --calendario-aereo <giorno> [ora]  il calendario dei voli di un giorno; con l'ora, chi è in volo e dove
 //   prizrak --diagnostica-ingressi             i joystick che vede SDL e il profilo di ciascuno
@@ -46,7 +47,9 @@
 #include <chrono>
 #include <cstdio>
 #include <exception>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <utility>
@@ -55,6 +58,7 @@
 #include <SDL3/SDL.h>
 
 #include "banco_prova.hpp"
+#include "grafica/immagine.hpp"
 #include "grafica/tela.hpp"
 #include "nucleo/orologio.hpp"
 #include "piattaforma/audio.hpp"
@@ -363,6 +367,29 @@ int main(int argc, char** argv) {
             else if (a == "--pagine" && i + 1 < argc) std::sscanf(argv[++i], "%d,%d", &vista.pagine[0], &vista.pagine[1]);
             else if (a == "--guasti" && i + 1 < argc) vista.guasti = argv[++i];
             else if (a == "--sau") vista.sau = true;
+            else if (a == "--filtra" && i + 4 < argc) {
+                // solo per vedere e misurare: legge un'istantanea a 256 colori, com'è scritta da salva_bmp
+                std::ifstream f(argv[i + 1], std::ios::binary);
+                std::vector<char> b((std::istreambuf_iterator<char>(f)), {});
+                if (b.size() != 54 + 1024 + 640 * 480) throw std::runtime_error("--filtra: non è un'istantanea");
+                std::vector<std::uint8_t> ind(640 * 480);
+                std::uint32_t lut[256];
+                for (int c = 0; c < 256; ++c) {
+                    const auto* q = reinterpret_cast<const std::uint8_t*>(&b[54 + static_cast<std::size_t>(c) * 4]);
+                    lut[c] = 0xFF000000u | static_cast<std::uint32_t>(q[2]) << 16 | static_cast<std::uint32_t>(q[1]) << 8 | q[0];
+                }
+                for (int y = 0; y < 480; ++y) std::memcpy(&ind[static_cast<std::size_t>(y) * 640], &b[1078 + static_cast<std::size_t>(479 - y) * 640], 640);
+                OpzioniImmagine o;
+                o.scegli_tubo(std::atoi(argv[i + 4]));
+                o.bordi_lisci = !(i + 5 < argc && std::string(argv[i + 5]) == "nudi");
+                Immagine im;
+                im.elabora(ind.data(), lut, o, std::atoi(argv[i + 3]));
+                const auto t0 = std::chrono::steady_clock::now();
+                for (int n = 0; n < 20; ++n) im.elabora(ind.data(), lut, o, std::atoi(argv[i + 3]));
+                std::printf("%.2f ms al fotogramma, %d per %d\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() / 20.0, im.larghezza(), im.altezza());
+                im.salva_bmp(argv[i + 2]);
+                return 0;
+            }
             else if (a == "--istantanea-opzioni" && i + 2 < argc) {
                 istantanea_o = argv[++i];
                 scheda_o = std::atoi(argv[++i]);
@@ -597,6 +624,7 @@ int main(int argc, char** argv) {
             if (const Opzioni* o = scena->opzioni()) {
                 if (finestra.nitida() != o->uscita_nitida) finestra.cambia_uscita();
                 finestra.imposta(o->scala_finestra, o->schermo_intero, o->vsync, o->gamma);
+                finestra.immagine(o->grafica.immagine);
                 audio.livello(o->volume_generale / 10.0 * o->volume / 10.0);
                 audio.generale(o->volume_generale / 10.0);
                 audio.effetti(o->volume_generale / 10.0 * o->volume_effetti / 10.0);

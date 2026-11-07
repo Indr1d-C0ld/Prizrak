@@ -123,9 +123,10 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
     for (int k = 0; k < static_cast<int>(d.luoghi_.size()); ++k) {
         const Luogo& l = d.luoghi_[static_cast<std::size_t>(k)];
         if (l.pista_m <= 0.0 || !terreno.spianata(l.x, l.y)) continue;
-        const double ux = std::sin(l.pista_prua * G), uy = std::cos(l.pista_prua * G), z = terreno.quota(l.x, l.y) + 0.1;
+        const double ux = std::sin(l.pista_prua * G), uy = std::cos(l.pista_prua * G);
         const auto riga = [&](double lungo, double lato) {
-            metti("pista_riga", l.x + ux * lungo + uy * lato, l.y + uy * lungo - ux * lato, z, l.pista_prua);
+            const double xr = l.x + ux * lungo + uy * lato, yr = l.y + uy * lungo - ux * lato;
+            metti("pista_riga", xr, yr, terreno.quota(xr, yr) + 0.1, l.pista_prua);
             d.proprieta_.back().luogo = k;
         };
         for (double a = -l.pista_m / 2.0 + 90.0; a < l.pista_m / 2.0 - 60.0; a += 60.0) riga(a, 0.0);
@@ -222,6 +223,7 @@ std::shared_ptr<const Luoghi> Luoghi::carica(const std::string& dati, const Terr
         if (!f) throw std::runtime_error(po + ": file corto");
         for (std::size_t i = 0; i < n; ++i) {
             const double x = v[i * 4], y = v[i * 4 + 1];
+            if (terreno.spianata(x, y)) continue;   // una pista non ha tralicci in mezzo: il catalogo non lo sa
             d.ostacoli_.push_back({x, y, v[i * 4 + 2], terreno.quota(x, y) + v[i * 4 + 3]});
         }
     }

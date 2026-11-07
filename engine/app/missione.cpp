@@ -317,8 +317,10 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     } else if (fine_pendente_ == FineMissione::in_corso) {
         if (v.abbattuto()) fine_pendente_ = FineMissione::abbattuto;
         else if (v.schiantato()) fine_pendente_ = FineMissione::schianto;
+        else if (v.affondato()) fine_pendente_ = FineMissione::ammaraggio;
         if (fine_pendente_ != FineMissione::in_corso) t_fine_ = t_ + 4.0;
     }
+    if (fine_pendente_ != FineMissione::in_corso && t_ < t_fine_) righe_ricerca_ = v.esito_ricerca().righe;
     const auto& u = d_.rotta.back();
     // Fermi a terra: sulla Sosna è un rientro; altrove è stato un rientro che si paga. Vale anche senza fine sulla pista: chi si ferma, si è fermato
     const VoloProva::Fermo fermo = v.fermo();
@@ -360,7 +362,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
 
 EsitoMissione Missione::esito() const {
     if (fine_ == FineMissione::in_corso) return EsitoMissione::in_corso;
-    if (fine_ == FineMissione::abbattuto || fine_ == FineMissione::schianto || fine_ == FineMissione::eiezione) return EsitoMissione::fallita;
+    if (fine_ == FineMissione::abbattuto || fine_ == FineMissione::schianto || fine_ == FineMissione::eiezione || fine_ == FineMissione::ammaraggio) return EsitoMissione::fallita;
     if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= d_.finestra_s && fine_ == FineMissione::rientro)
         return EsitoMissione::riuscita;
     return primari_distrutti_ > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
@@ -401,6 +403,8 @@ std::vector<std::string> Missione::osservazioni() const {
     if (fine_ == FineMissione::fuori_zona) o.push_back("Uscito dalla zona delle operazioni.");
     if (fine_ == FineMissione::altrove) o.push_back("Non è tornato alla base: atterrato altrove.");
     if (fine_ == FineMissione::eiezione) o.push_back("Aereo perso: il pilota è uscito col sedile.");
+    if (fine_ == FineMissione::ammaraggio) o.push_back("Aereo perso in acqua: il pilota è uscito prima che affondasse.");
+    for (const std::string& r : righe_ricerca_) o.push_back(r);
     if (pancia_classe_ >= 0) o.push_back(pancia_classe_ <= 1 ? "Atterrato sulla pancia: l'aereo si può recuperare." : "Atterrato sulla pancia: l'aereo è da buttare.");
     if (fuoco_a_bordo_) o.push_back("Fuoco a bordo.");
     if (const int p = penalita_civili(civili_colpiti_, siti_protetti_colpiti_); p > 0) {

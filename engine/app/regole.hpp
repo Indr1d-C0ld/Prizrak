@@ -4,6 +4,8 @@
 
 #include <string>
 
+#include "grafica/immagine.hpp"
+
 namespace prizrak {
 
 struct RegoleVolo {
@@ -15,6 +17,7 @@ struct RegoleVolo {
     bool guasti_avionica = true;
     int fisiologia = 0;            // il corpo del pilota: 0 vero, 1 solo la vista (mai svenuto), 2 spento
     bool fine_al_punto = false;    // di serie la missione finisce fermi sulla pista; acceso: all'ultimo punto, come prima
+    bool ammaraggio = true;        // l'acqua si può toccare. Spento solo per i nastri di prima della 0.66: non si scrive sul nastro
     bool ruote = true;             // il suolo regge le ruote. Spento solo per i nastri di prima della 0.59: non si scrive sul nastro
     bool partenza_in_volo = false; // di serie si parte dalla base, sulla pista; acceso: già in aria, come prima della 0.59
     bool motori_stadi = true;      // motori, olio e serbatoi a stadi (dossier 27); spento: come prima della 0.58.1
@@ -47,6 +50,7 @@ struct OpzioniGrafica {
     double pixel_per_cella = 10.0;   // il terreno: meno pixel, più triangoli da lontano
     double dettaglio_mondo = 1.0;    // case, mezzi e il resto: quanti e fin dove
     bool ombre_modelli = true, ombre_rilievo = true, riflessi = true, bordo_casco = true, pioggia_vetro = true, fps = true;
+    OpzioniImmagine immagine;        // bordi lisci e tubi d'epoca: solo aspetto
     bool operator==(const OpzioniGrafica&) const = default;
 };
 

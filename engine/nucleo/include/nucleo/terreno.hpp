@@ -22,7 +22,8 @@ public:
     // Attorno ai dati, MARGINE_CELLE di griglia in più: una rampa di campi dalla quota del bordo a un piano alla quota media del bordo, che continua
     // oltre (quota() bloccata all'ultima cella). Così il suolo che si vede è quello che si tocca. Un multiplo di 32, i blocchi della resa non si spostano
     static constexpr int MARGINE_CELLE = 64;
-    static Terreno carica(const std::string& cartella, int margine = MARGINE_CELLE);   // quote.ter e suolo.ter; lancia std::runtime_error
+    // quote.ter e suolo.ter; lancia std::runtime_error. Nastro prima della 0.66: tutte_le_piste falso, il terreno di allora (solo la Sosna è spianata)
+    static Terreno carica(const std::string& cartella, int margine = MARGINE_CELLE, bool tutte_le_piste = true);
     static Terreno procedurale(int lato_celle = 513, double lato_m = 90.0, std::uint64_t seme = 1986);
     static Terreno piatto(int lato_celle, double lato_m, double quota);   // per le prove
 
@@ -71,7 +72,7 @@ private:
     void calcola_estremi();
     void allarga(int margine);
     void sigilla();   // fatto il terreno: la griglia passa alla parte condivisa
-    void spiana(const std::string& percorso);   // prima di sigillare
+    void spiana(const std::string& percorso, bool tutte_le_piste);   // prima di sigillare
     struct Spianata {
         double x = 0, y = 0, ux = 0, uy = 1, meta_l = 0, meta_w = 0;
     };

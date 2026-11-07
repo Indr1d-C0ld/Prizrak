@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepara data/suoni (nodo 62): dai file scaricati ai wav del gioco, a 44,1 kHz, con livelli uniformi e anelli senza stacco.
-Uso: python3 -I tools/suoni/prepara.py <cartella degli scaricati> <data/suoni>
+Uso: python3 -I tools/suoni/prepara.py <cartella degli originali> <data/suoni>   (qui: ~/Scaricati/prizrak_sound, 30 file, 163 MB, fuori dal progetto)
 Solo CC0: la licenza si rilegge dalla pagina di Freesound, ogni volta (--senza-rete la salta). Quelli senza sorgente li sintetizza qui: sono nostri.
 Tiene una riga per suono in CREDITI.md. Non si ascolta: controlla picco, volume e il salto al giro; il giudizio resta a chi ha le orecchie."""
 import glob, json, os, re, subprocess, sys, tempfile, urllib.request
@@ -22,11 +22,11 @@ SUONI = {
 
 
 def carica(cartella, ident):
-    for f in glob.glob(f"{cartella}/*_{ident}/*") + glob.glob(f"{cartella}/{ident}/*"):
+    for f in glob.glob(f"{cartella}/{ident}__*") + glob.glob(f"{cartella}/*_{ident}/*") + glob.glob(f"{cartella}/{ident}/*"):
         if os.path.splitext(f)[1].lower() in (".mp3", ".wav", ".flac", ".ogg", ".aif", ".aiff"):
             with tempfile.TemporaryDirectory() as t:
                 u = f"{t}/u.wav"
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-ar", str(FS), u], check=True)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-ar", str(FS), "-c:a", "pcm_f32le", u], check=True)   # a virgola: gli originali hanno 24 bit
                 _, x = wavfile.read(u)
             x = x.astype(np.float64) / (32768.0 if x.dtype == np.int16 else 1.0)
             return (x if x.ndim == 2 else x[:, None]), os.path.basename(f)
@@ -150,7 +150,7 @@ def main():
         misure.append((nome, len(x) / FS, x.shape[1], float(np.abs(x).max()), rms_db(x), 0.0))
         righe.append(f"| {nome}.wav | {come} | Prizrak | nostro, come il gioco | tools/suoni/prepara.py |")
     with open(f"{a}/CREDITI.md", "w") as f:
-        f.write("# I suoni del gioco\n\nGenerato da `tools/suoni/prepara.py`. Sorgenti: le anteprime di qualità alta di Freesound (l'originale chiede un accesso che qui non c'è): buone, non perfette. 44,1 kHz, 16 bit, livelli uniformi. Licenza riletta dalla pagina al momento di prepararli.\n\n")
+        f.write("# I suoni del gioco\n\nGenerato da `tools/suoni/prepara.py`. Sorgenti: gli originali di Freesound, scaricati dall'account dell'utente. 44,1 kHz, 16 bit, livelli uniformi. Licenza riletta dalla pagina al momento di prepararli.\n\n")
         f.write("| File | Titolo | Autore | Licenza | Pagina |\n|---|---|---|---|---|\n" + "\n".join(righe) + "\n")
     for m in misure:
         print("%-20s %5.1f s  %d can  picco %.2f  %6.1f dB  salto %.3f" % m)

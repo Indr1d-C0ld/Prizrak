@@ -42,7 +42,13 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
       fosforo_(Carattere::carica(d + "/stile/caratteri/fosforo_5x7.fnt")) {
     const std::string f = d + "/missioni/" + nastro_.testa.missione + ".toml";
     if (!std::filesystem::exists(f)) throw std::runtime_error("replay: manca la missione «" + nastro_.testa.missione + "» (" + f + ")");
-    live_ = std::make_unique<ScenaMissione>(d, f, r);
+    {
+        // Fino alla 0.65 era spianata solo la Sosna: linee di vista e radar di quel volo erano su quel terreno
+        int a = 0, b = 0;
+        VoloProva::usa_terreno_di_allora(std::sscanf(nastro_.testa.versione.c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 66);
+        live_ = std::make_unique<ScenaMissione>(d, f, r);
+        VoloProva::usa_terreno_di_allora(false);
+    }
     // fino alla 0.54 tutte le missioni erano di guerra: quel nastro si rivede com'è stato volato
     live_->guerra_forzata(versione_prima_di_055(nastro_.testa.versione));
     dati_diversi_ = live_->registro().testa.dati != nastro_.testa.dati;
@@ -55,6 +61,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         const int letti = std::sscanf(nastro_.testa.versione.c_str(), "%d.%d.%d", &a, &b, &k);
         if (letti >= 2 && a == 0 && b < 58) live_->opzioni_gioco().regole.struttura = 2;
         if (letti >= 2 && a == 0 && (b < 58 || (b == 58 && k < 1))) live_->opzioni_gioco().regole.motori_stadi = false;
+        if (letti >= 2 && a == 0 && b < 66) live_->opzioni_gioco().regole.ammaraggio = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

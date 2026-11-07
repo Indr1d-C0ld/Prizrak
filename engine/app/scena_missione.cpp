@@ -361,7 +361,7 @@ void ScenaMissione::disegna_opzioni(Tela& t) {
     ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
     a14_.disegna(t, 320, 32, "OPZIONI", tinta::S_NERO, Allinea::centro);
     const PaginaOpzioni& g = *pagina_opzioni_;
-    static constexpr const char* LINGUETTE[PaginaOpzioni::N_SCHEDE] = {"GENERALE", "GRAFICA", "VOLO", "MONDO", "TORRETTA", "TASTI", "JOYSTICK"};
+    static constexpr const char* LINGUETTE[PaginaOpzioni::N_SCHEDE] = {"GENERALE", "GRAFICA", "IMMAGINE", "VOLO", "MONDO", "TORRETTA", "TASTI", "JOYSTICK"};
     for (int k = 0; k < PaginaOpzioni::N_SCHEDE; ++k) {
         const Rettangolo r = PaginaOpzioni::linguetta(k);
         const bool qui = g.scheda() == k;

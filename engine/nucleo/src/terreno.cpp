@@ -35,7 +35,7 @@ T valore(const std::vector<std::uint8_t>& b, std::size_t& p, const std::string& 
 
 }  // namespace
 
-Terreno Terreno::carica(const std::string& cartella, int margine) {
+Terreno Terreno::carica(const std::string& cartella, int margine, bool tutte_le_piste) {
     Terreno t;
     const std::string pq = cartella + "/quote.ter", ps = cartella + "/suolo.ter";
     const auto q = leggi(pq);
@@ -63,13 +63,13 @@ Terreno Terreno::carica(const std::string& cartella, int margine) {
     t.suolo_.assign(s.begin() + static_cast<std::ptrdiff_t>(p), s.end());
     t.origine_ = cartella;
     t.allarga(margine);
-    t.spiana(cartella + "/spianate.toml");
+    t.spiana(cartella + "/spianate.toml", tutte_le_piste);
     t.calcola_estremi();
     t.sigilla();
     return t;
 }
 
-void Terreno::spiana(const std::string& percorso) {
+void Terreno::spiana(const std::string& percorso, bool tutte_le_piste) {
     std::ifstream prova(percorso);
     if (!prova) return;
     prova.close();
@@ -83,31 +83,44 @@ void Terreno::spiana(const std::string& percorso) {
     if (!el) return;
     for (const auto& e : *el) {
         const toml::node_view<const toml::node> n{e};
+        if (!tutte_le_piste && n["dal"].value_or(0) > 0) continue;
         Spianata sp;
         metri(n["lat"].value_or(0.0), n["lon"].value_or(0.0), sp.x, sp.y);
         const double prua = n["prua"].value_or(0.0) * std::numbers::pi / 180.0;
         sp.ux = std::sin(prua), sp.uy = std::cos(prua);
         sp.meta_l = n["lunghezza_m"].value_or(0.0) / 2.0, sp.meta_w = n["larghezza_m"].value_or(0.0) / 2.0;
-        const double raccordo = n["raccordo_m"].value_or(300.0);
-        // la quota: la media di quel che c'è sotto
-        double somma = 0.0;
+        const double raccordo = n["raccordo_m"].value_or(300.0), pendenza_max = n["pendenza_max"].value_or(0.0);
+        // solo le celle che può toccare: sono 16 milioni, e le piste 43
+        const double raggio = std::hypot(sp.meta_l, sp.meta_w) + raccordo + lato_;
+        const int c0 = std::clamp(static_cast<int>(std::floor((sp.x - raggio - x(0)) / lato_)), 0, colonne_ - 1), c1 = std::clamp(static_cast<int>(std::ceil((sp.x + raggio - x(0)) / lato_)), 0, colonne_ - 1);
+        const int r0 = std::clamp(static_cast<int>(std::floor((y(0) - sp.y - raggio) / lato_)), 0, righe_ - 1), r1 = std::clamp(static_cast<int>(std::ceil((y(0) - sp.y + raggio) / lato_)), 0, righe_ - 1);
+        // La quota: la media di quel che c'è sotto. Una pista vera può salire un poco lungo l'asse, mai di traverso: la retta migliore, entro la pendenza che regge
+        double somma = 0.0, somma_s = 0.0, somma_ss = 0.0, somma_sq = 0.0;
         int quanti = 0;
-        for (int r = 0; r < righe_; ++r)
-            for (int c = 0; c < colonne_; ++c) {
-                const double dx = x(c) - sp.x, dy = y(r) - sp.y;
-                if (std::abs(dx * sp.ux + dy * sp.uy) <= sp.meta_l && std::abs(dx * sp.uy - dy * sp.ux) <= sp.meta_w) somma += quote_[indice(c, r)], ++quanti;
+        for (int r = r0; r <= r1; ++r)
+            for (int c = c0; c <= c1; ++c) {
+                const double dx = x(c) - sp.x, dy = y(r) - sp.y, lungo = dx * sp.ux + dy * sp.uy;
+                if (std::abs(lungo) <= sp.meta_l && std::abs(dx * sp.uy - dy * sp.ux) <= sp.meta_w) {
+                    const double q = quote_[indice(c, r)];
+                    somma += q, somma_s += lungo, somma_ss += lungo * lungo, somma_sq += lungo * q, ++quanti;
+                }
             }
         if (quanti == 0) continue;
-        const double z0 = std::round(somma / quanti);
-        for (int r = 0; r < righe_; ++r)
-            for (int c = 0; c < colonne_; ++c) {
-                const double dx = x(c) - sp.x, dy = y(r) - sp.y;
-                const double da = std::max(std::abs(dx * sp.ux + dy * sp.uy) - sp.meta_l, 0.0), db = std::max(std::abs(dx * sp.uy - dy * sp.ux) - sp.meta_w, 0.0);
+        double b = 0.0, z0 = std::round(somma / quanti);
+        if (pendenza_max > 0.0) {
+            const double det = quanti * somma_ss - somma_s * somma_s;
+            b = det > 0.0 ? std::clamp((quanti * somma_sq - somma_s * somma) / det, -pendenza_max, pendenza_max) : 0.0;
+            z0 = (somma - b * somma_s) / quanti;
+        }
+        for (int r = r0; r <= r1; ++r)
+            for (int c = c0; c <= c1; ++c) {
+                const double dx = x(c) - sp.x, dy = y(r) - sp.y, lungo = dx * sp.ux + dy * sp.uy;
+                const double da = std::max(std::abs(lungo) - sp.meta_l, 0.0), db = std::max(std::abs(dx * sp.uy - dy * sp.ux) - sp.meta_w, 0.0);
                 const double d = std::hypot(da, db);
                 if (d >= raccordo) continue;
                 const double f = 1.0 - d / raccordo, peso = f * f * (3.0 - 2.0 * f);
                 float& q = quote_[indice(c, r)];
-                q = static_cast<float>(q + (z0 - q) * peso);
+                q = static_cast<float>(q + (z0 + b * std::clamp(lungo, -sp.meta_l, sp.meta_l) - q) * peso);
                 if (d <= 0.0) suolo_[indice(c, r)] = static_cast<std::uint8_t>(Suolo::prati);
             }
         spianate_.push_back(sp);

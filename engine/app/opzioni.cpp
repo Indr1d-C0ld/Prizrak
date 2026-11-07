@@ -67,6 +67,21 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "g_bordo_casco" && leggi_numero(t, 0, 1, v)) o.grafica.bordo_casco = v != 0.0;
         if (k == "g_pioggia_vetro" && leggi_numero(t, 0, 1, v)) o.grafica.pioggia_vetro = v != 0.0;
         if (k == "g_fps" && leggi_numero(t, 0, 1, v)) o.grafica.fps = v != 0.0;
+        OpzioniImmagine& im = o.grafica.immagine;
+        if (k == "i_bordi_lisci" && leggi_numero(t, 0, 1, v)) im.bordi_lisci = v != 0.0;
+        if (k == "i_tubo" && leggi_numero(t, 0, OpzioniImmagine::N_TUBI - 1, v)) im.tubo = static_cast<int>(v);
+        if (k == "i_maschera_tipo" && leggi_numero(t, 0, OpzioniImmagine::N_MASCHERE - 1, v)) im.maschera_tipo = static_cast<int>(v);
+        if (k == "i_fosfori" && leggi_numero(t, 0, OpzioniImmagine::N_FOSFORI - 1, v)) im.fosfori = static_cast<int>(v);
+        if (k == "i_righe") leggi_numero(t, 0.0, 1.0, im.righe);
+        if (k == "i_maschera") leggi_numero(t, 0.0, 1.0, im.maschera);
+        if (k == "i_curvatura") leggi_numero(t, 0.0, 1.0, im.curvatura);
+        if (k == "i_bagliore") leggi_numero(t, 0.0, 1.0, im.bagliore);
+        if (k == "i_persistenza") leggi_numero(t, 0.0, 1.0, im.persistenza);
+        if (k == "i_sbavatura") leggi_numero(t, 0.0, 1.0, im.sbavatura);
+        if (k == "i_convergenza") leggi_numero(t, 0.0, 1.0, im.convergenza);
+        if (k == "i_vignetta") leggi_numero(t, 0.0, 1.0, im.vignetta);
+        if (k == "i_rumore") leggi_numero(t, 0.0, 1.0, im.rumore);
+        if (k == "i_instabilita") leggi_numero(t, 0.0, 1.0, im.instabilita);
         o.regole.leggi_riga(k, t);
         if (k == "attesa_aiuto_s" && leggi_numero(t, 0.1, 5.0, v)) o.attesa_aiuto_s = v;
         if (k == "volume" && leggi_numero(t, 0, 10, v)) o.volume = static_cast<int>(v);
@@ -93,6 +108,10 @@ void Opzioni::scrivi(const std::string& percorso) const {
       << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_effetti=" << volume_effetti << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
       << "\nschermo_intero=" << schermo_intero << "\nvsync=" << vsync << "\ngamma=" << gamma << "\ng_pixel_per_cella=" << grafica.pixel_per_cella << "\ng_dettaglio_mondo=" << grafica.dettaglio_mondo
       << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_bordo_casco=" << grafica.bordo_casco << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << '\n'
+      << "i_bordi_lisci=" << grafica.immagine.bordi_lisci << "\ni_tubo=" << grafica.immagine.tubo << "\ni_maschera_tipo=" << grafica.immagine.maschera_tipo << "\ni_fosfori=" << grafica.immagine.fosfori
+      << "\ni_righe=" << grafica.immagine.righe << "\ni_maschera=" << grafica.immagine.maschera << "\ni_curvatura=" << grafica.immagine.curvatura << "\ni_bagliore=" << grafica.immagine.bagliore
+      << "\ni_persistenza=" << grafica.immagine.persistenza << "\ni_sbavatura=" << grafica.immagine.sbavatura << "\ni_convergenza=" << grafica.immagine.convergenza << "\ni_vignetta=" << grafica.immagine.vignetta
+      << "\ni_rumore=" << grafica.immagine.rumore << "\ni_instabilita=" << grafica.immagine.instabilita << '\n'
       << regole.in_testo();
 }
 
@@ -217,9 +236,9 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     // generale: il sonoro
     intero(generale, "", "VOLUME GENERALE", "TUTTI I SUONI.", o_.volume_generale, 0, 10);
     intero(generale, "", "VOLUME EFFETTI", "MOTORE, VENTO, INTERRUTTORI, CARRELLO, SCOPPI.", o_.volume_effetti, 0, 10);
-    interr(generale, "", "FINE DELLA MISSIONE", "FERMO SULLA PISTA: BISOGNA ATTERRARE. ALL'ULTIMO PUNTO: LA MISSIONE FINISCE LÀ, IN VOLO. VALE DAL PROSSIMO DECOLLO.", o_.regole.fine_al_punto, "ALL'ULTIMO PUNTO", "SULLA PISTA");
-    interr(generale, "", "PARTENZA", "DALLA BASE: DECOLLI DALLA SOSNA. IN VOLO: GIÀ IN ARIA, COL CARRELLO SU. VALE DAL PROSSIMO DECOLLO.", o_.regole.partenza_in_volo, "IN VOLO", "DALLA BASE");
     lista(generale, "", "ALTEZZA DEL MORSE", "IL TONO DEL RADIOFARO, IN HERTZ. QUELLO VERO DELL'ARK È 1020.", o_.tono_hz, {600.0, 800.0, 1020.0, 1200.0, 1500.0}, 0, " HZ");
+    interr(generale, "MISSIONE", "FINE DELLA MISSIONE", "FERMO SULLA PISTA: BISOGNA ATTERRARE. ALL'ULTIMO PUNTO: LA MISSIONE FINISCE LÀ, IN VOLO. VALE DAL PROSSIMO DECOLLO.", o_.regole.fine_al_punto, "ALL'ULTIMO PUNTO", "SULLA PISTA");
+    interr(generale, "", "PARTENZA", "DALLA BASE: DECOLLI DALLA SOSNA. IN VOLO: GIÀ IN ARIA, COL CARRELLO SU. VALE DAL PROSSIMO DECOLLO.", o_.regole.partenza_in_volo, "IN VOLO", "DALLA BASE");
     voci_.push_back({"MASCHERINA", "SCRITTE DELLA TASTIERA", "LA MASCHERINA DA STAMPARE SCRIVE I TASTI COME SU QUESTA TASTIERA. I COMANDI RESTANO PER POSIZIONE FISICA.", [&, si_no] { return si_no(o_.tastiera_italiana, "ITALIANA", "AMERICANA"); }, interruttore(o_.tastiera_italiana)});
     // grafica
     intero(grafica, "", "SCALA DELLA FINESTRA", "QUANTE VOLTE 640 PER 480. A SCHERMO INTERO NON CONTA.", o_.scala_finestra, 1, 6);
@@ -234,6 +253,35 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     interr(grafica, "", "RIFLESSI SUL VETRO", "GLI MFD ACCESI CHE SI RIFLETTONO SUL TETTUCCIO.", o_.grafica.riflessi);
     interr(grafica, "", "PIOGGIA SUL VETRO", "LE RIGHE D'ACQUA SUL TETTUCCIO.", o_.grafica.pioggia_vetro);
     interr(grafica, "", "IMMAGINI AL SECONDO", "LA RIGA IN ALTO COI F/S E I TEMPI DEL DISEGNO.", o_.grafica.fps);
+    // l'immagine: i bordi e il tubo. Si vede subito, su questa stessa pagina
+    {
+        OpzioniImmagine& im = o_.grafica.immagine;
+        voci_.push_back({"BORDI", "SCALETTATURA", "LISCI: DIETRO OGNI GRADINO LA LINEA VERA, IL RESTO DELL'IMMAGINE RESTA COM'È. ANNI 90: I PIXEL NUDI, COME ALLORA.",
+                         [&im] { return std::string(im.bordi_lisci ? "BORDI LISCI" : "ANNI 90"); }, [&im](int) { im.bordi_lisci = !im.bordi_lisci; }, immagine});
+        voci_.push_back({"TUBO", "SCHERMO", "UN MONITOR O UN TELEVISORE DELL'EPOCA, GIÀ REGOLATO. NESSUNO: L'IMMAGINE PULITA. TOCCANDO UNA RIGA SOTTO DIVENTA A MANO.",
+                         [&im] { static constexpr const char* N[OpzioniImmagine::N_TUBI] = {"NESSUNO", "MONITOR VGA", "MONITOR SVGA", "TV DA CAVO", "TV D'ANTENNA", "FOSFORI VERDI", "FOSFORI AMBRA", "A MANO"}; return std::string(N[std::clamp(im.tubo, 0, OpzioniImmagine::N_TUBI - 1)]); },
+                         [&im](int verso) { im.scegli_tubo((im.tubo + verso + OpzioniImmagine::N_TUBI) % OpzioniImmagine::N_TUBI); }, immagine});
+        const auto forza = [&](const char* sez, const char* nome, const char* desc, double& campo) {
+            voci_.push_back({sez, nome, desc, [&campo] { return numero(campo * 100.0, 0) + " %"; },
+                             [&im, &campo](int verso) { campo = std::clamp(std::round(campo * 10.0 + verso) / 10.0, 0.0, 1.0); im.tubo = OpzioniImmagine::a_mano; }, immagine});
+        };
+        forza("A MANO", "RIGHE DI SCANSIONE", "IL BUIO FRA UNA RIGA E L'ALTRA DEL CANNONE.", im.righe);
+        forza("", "MASCHERA", "I PUNTI ROSSI, VERDI E BLU DEL VETRO. SI VEDE MEGLIO CON LA FINESTRA GRANDE.", im.maschera);
+        voci_.push_back({"", "TIPO DI MASCHERA", "GRIGLIA: A STRISCE, COME I TRINITRON. TRIADI: A PUNTI, COME I MONITOR. FESSURE: COME I TELEVISORI.",
+                         [&im] { static constexpr const char* N[OpzioniImmagine::N_MASCHERE] = {"GRIGLIA", "TRIADI", "FESSURE"}; return std::string(N[std::clamp(im.maschera_tipo, 0, OpzioniImmagine::N_MASCHERE - 1)]); },
+                         [&im](int verso) { im.maschera_tipo = (im.maschera_tipo + verso + OpzioniImmagine::N_MASCHERE) % OpzioniImmagine::N_MASCHERE; im.tubo = OpzioniImmagine::a_mano; }, immagine});
+        forza("", "CURVATURA", "IL VETRO BOMBATO DEL TUBO, CON GLI ANGOLI TONDI. IL PUNTATORE LA SEGUE.", im.curvatura);
+        forza("", "BAGLIORE", "LA LUCE DEI CHIARI CHE SI SPANDE NEL VETRO.", im.bagliore);
+        forza("", "PERSISTENZA DEL FOSFORO", "QUEL CHE SI MUOVE LASCIA UNA SCIA CHE SI SPEGNE.", im.persistenza);
+        forza("", "SBAVATURA DEL COLORE", "IL SEGNALE COMPOSITO: IL COLORE ESCE DAI BORDI, E DOVE L'IMMAGINE CAMBIA IN FRETTA SI TINGE.", im.sbavatura);
+        forza("", "CONVERGENZA", "I TRE CANNONI NON PROPRIO ALLINEATI: ORLI ROSSI E BLU.", im.convergenza);
+        forza("", "VIGNETTA", "GLI ANGOLI PIÙ SCURI DEL CENTRO.", im.vignetta);
+        forza("", "RUMORE", "LA NEVE DEL SEGNALE DEBOLE.", im.rumore);
+        forza("", "INSTABILITÀ", "LE RIGHE TREMANO, E OGNI TANTO UNA FASCIA SCORRE.", im.instabilita);
+        voci_.push_back({"", "FOSFORI", "A COLORI, O IL MONITOR MONOCROMATICO DA UFFICIO.",
+                         [&im] { static constexpr const char* N[OpzioniImmagine::N_FOSFORI] = {"A COLORI", "VERDI", "AMBRA", "BIANCHI"}; return std::string(N[std::clamp(im.fosfori, 0, OpzioniImmagine::N_FOSFORI - 1)]); },
+                         [&im](int verso) { im.fosfori = (im.fosfori + verso + OpzioniImmagine::N_FOSFORI) % OpzioniImmagine::N_FOSFORI; im.tubo = OpzioniImmagine::a_mano; }, immagine});
+    }
     // il volo
     RegoleVolo& g = o_.regole;
     lista(volo, "MOTORI E AERODINAMICA", "SPINTA", "MOLTIPLICA LA SPINTA VERA DEI MOTORI. VALE DAL PROSSIMO DECOLLO.", g.spinta, {0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0}, 2);

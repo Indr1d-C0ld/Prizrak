@@ -276,6 +276,12 @@ Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. 
 
 **Grafica** (*nodo 47, versione 0.47.0*). Uscita nitida o sfumata (anche `F10`), scala della finestra, schermo intero, attesa del monitor, luminosità. Dettaglio del terreno e del mondo: sopra le città il mondo è quel che pesa di più. Ombre dei modelli e del rilievo, riflessi e pioggia sul vetro, la riga delle immagini al secondo. Valgono subito e non cambiano il volo.
 
+**Immagine** (*nodo 65, versione 0.65.0*). Sempre i 640×480 e la palette del gioco, ma di serie **senza scalettatura**: dietro ogni gradino viene ricostruita la linea vera, disegnata a risoluzione più alta. Retino, angoli netti e scritte restano com'erano; dove non c'è un gradino l'immagine non cambia. SCALETTATURA su ANNI 90 rimette i pixel nudi. I dettagli più sottili di un pixel, come un cavo lontano che compare a tratti, non si possono ricostruire: restano a tratti.
+
+SCHERMO sceglie un tubo dell'epoca, già regolato: MONITOR VGA e MONITOR SVGA da scrivania, TV DA CAVO col colore che sbava, TV D'ANTENNA con la neve e le righe che tremano, FOSFORI VERDI e FOSFORI AMBRA da ufficio. Le righe sotto, A MANO, si regolano una per una: righe di scansione, maschera e suo tipo (griglia, triadi, fessure), curvatura, bagliore, persistenza del fosforo, sbavatura del colore, convergenza, vignetta, rumore, instabilità, colore dei fosfori. Toccandone una, SCHERMO diventa A MANO. Si vede subito, anche su questa pagina, e il puntatore segue il vetro curvo.
+
+Sono solo aspetto: nessuna scelta cambia il volo, il voto o i nastri. I bordi lisci costano circa 2 ms a immagine sul computer di sviluppo; un tubo fra 7 e 9 ms a finestra 2×, e di più con la finestra grande. Se le immagini al secondo calano, un tubo è la prima cosa da spegnere. La maschera si vede bene solo da 2× in su.
+
 **Volo e Mondo: le regole** (*nodo 47, versione 0.47.0*). Di serie sono quelle vere, e la pagina lo dice a destra. Cambiandole, si vola un'altra cosa:
 
 - **Volo:** spinta, resistenza, consumo; il limite dei G e dell'incidenza del fly-by-wire; danni al Prizrak (veri, non ti abbattono, nessuno); schianti; guasti all'avionica.
@@ -332,3 +338,16 @@ Il 17 non è un pulsante: il TCA lo tiene premuto con la leva tutta indietro. No
 - **Foglio 3:** i joystick, pulsante per pulsante.
 
 I tasti sono per posizione fisica. Le scritte sono quelle di una tastiera italiana, o americana se lo scegli nelle opzioni.
+
+## 2.14 La carta da stampare
+
+*Nodo 65, versione 0.65.0.* Nella cartella `extra/carta` c'è tutto il teatro da stampare e tenere accanto mentre si vola, coi dati, i colori, i segni e il carattere della carta del gioco.
+
+| File | Che cos'è |
+|---|---|
+| `carta_teatro_A0.pdf` | Il foglio intero, 841×1189 mm, a 1:500 000 (1 cm = 5 km). Rilievo, boschi, acque, strade, ferrovie, elettrodotti, il confine, le vie sicure, tutti i luoghi coi loro nomi. Sotto: legenda, le 43 piste con prua e lunghezza, i canali radio, le note |
+| `carta_teatro_A3.pdf` | Lo stesso, alla stessa scala, su 6 fogli A3 da unire, più il quadro d'unione con la legenda. Va stampato al 100%, senza adattare alla pagina: i fogli si sovrappongono di 10 mm |
+| `carta_teatro_ginocchio.pdf` | Tutto il teatro su un solo A3, a circa 1:1 330 000, coi nomi che contano, la legenda, le piste e i canali |
+| `carta_teatro_A0.png` | Il foglio intero come immagine, a 200 punti per pollice. Non è nel repository: `python3 -I tools/carta/stampa.py` lo rifà |
+
+Rosso i nostri, blu la NATO; la nostra contraerea e i nostri missili in nero, come i civili. La carta è fissa: la minaccia di una missione può essere diversa, e fa fede il briefing. Non segna le rotte delle missioni. Il segno del confine esiste solo qui: la carta del gioco non lo disegna. Molte posizioni vengono da fonti aperte, altre sono stime.

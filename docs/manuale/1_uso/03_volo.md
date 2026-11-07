@@ -499,7 +499,11 @@ Se arrivi già sull'asse, la guida salta le prime virate. Se sorvoli la pista in
 
 **Altrove.** Con la guida su un'altra pista chiedi via radio, se la radio è accesa: si sente. Una base dei nostri risponde AUTORIZZATO. Fermarsi lì è una missione a metà, e molti ti hanno visto. Fermarsi dall'altra parte è la fine: aereo e pilota sono nelle loro mani. Una **pista improvvisata** funziona: su un'autostrada o una statale le ruote reggono; sul prato duro la gamba cede di rado, sul campo molle presto, a partire dal ruotino. Bosco, case e acqua non sono un fondo: l'ammaraggio non c'è.
 
-**Non è verificato a mano:** nessun atterraggio con cloche vera; le prove usano un pilota scritto. Le luci della pista di notte restano da fare: la Sosna, al buio, si atterra sugli strumenti.
+**Le piste, di notte** (*nodo 66, versione 0.66.0*). Bordi bianchi ogni 60 m, soglia verde davanti a te e rossa in fondo, 900 m di luci d'avvicinamento con due barre, a 300 e a 600 m dalla soglia. In guerra le spegne l'allarme. **La Sosna non esiste:** resta al buio finché non inserisci la guida (`;`) entro 40 km, e allora si accende, anche in guerra; è accesa anche quando devi partire.
+
+**Tutte le 43 piste sono spianate** (*0.66.0*): un nastro d'asfalto piano di traverso, con al massimo l'1% di pendenza lungo l'asse. La Sosna è piana del tutto. I nastri di prima della 0.66 si rivedono sul terreno di allora.
+
+**Non è verificato a mano:** nessun atterraggio con cloche vera; le prove usano un pilota scritto.
 
 ## 3.14 La pancia, lo scarico e l'eiezione
 
@@ -524,6 +528,18 @@ Vince la peggiore; due gravi fanno catastrofico, ed è uno schianto. Dopo si str
 **Quel che resta.** Vela e sedile restano dove sei sceso, e il rottame dove cade. Dalla nostra parte qualcuno farà domande. Dall'altra c'è **un uomo con una tuta senza segni**: non si nega più niente. La missione finisce con il pilota a terra.
 
 **Non c'è ancora:** l'ammaraggio, chi va a cercare il rottame nel mondo vivo (`docs/06`, §7), la ricerca del pilota. Non provato a mano.
+
+**L'ammaraggio** (*nodo 66, versione 0.66.0*). Si può posare l'aereo sull'acqua, ma è l'ultima scelta: col sedile si esce meglio. Carrello su, muso alto, poco sotto i 300 km/h. Serve un lago o un fiume largo: le rive sono uno schianto.
+
+| Al contatto | Che cosa succede |
+|---|---|
+| Muso sopra 5°, discesa sotto 3 m/s, ali piane | 3–5 g, salta, si ferma in 100–200 m |
+| Muso sotto 5° o discesa oltre 3 m/s | 8–12 g, struttura rovinata, pilota spesso ferito |
+| Muso sotto 2°, discesa oltre 5 m/s, rollio oltre 10°, o ruote fuori | L'aereo si spezza |
+
+I motori si spengono subito. L'aereo galleggia da 15 a 60 s: puoi usare il sedile, o aspettare che affondi. In ogni caso è perso, e la missione è fallita. Il relitto in acqua è una prova come le altre: chi lo trova impiega più tempo. Anche sceso col sedile in acqua rischi di più: 10% di ferite e 5% di morte per il freddo in più.
+
+**Dopo la caduta** (*nodo 66, 0.66.0*). Il debriefing racconta chi è arrivato e quando: il primo testimone, i militari, chi ha trovato te. I tempi dipendono da dove sei: da 5 minuti in una città di giorno a un'ora in un bosco di notte, e il pilota si trova da un'ora a un giorno. Oltre il confine, con la radio accesa, ti trovano in un terzo del tempo, e non solo i tuoi. Da noi un Mi-8 ti recupera in 1–6 ore. Oltre il confine, illeso, puoi tentare di tornare a piedi di notte, a 2 km l'ora, 1 se ferito: se ci arrivi prima che ti trovino, hai una possibilità su due. Per due giorni, sul posto, girano gli elicotteri di chi cerca: UH-1 da loro, Mi-8 da noi, e le notizie del comando ne parlano. Tutti questi tempi sono stime, dal dossier 24 §P6.
 
 ## 3.15 Quel che si sente
 

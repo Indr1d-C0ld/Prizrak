@@ -79,6 +79,10 @@ public:
     double vz_finale() const { return vz_finale_; }
     int classe() const { return classe_; }
     Esito esito() const { return esito_; }
+    void in_acqua(double u_ferito, double u_freddo) {   // dossier 24 §P3: +10% di ferite, +5% di morte da freddo sotto i 10 °C. Ottobre: STIMA
+        if (esito_ == Esito::illeso && u_ferito < 0.10) esito_ = Esito::ferito;
+        if (esito_ != Esito::morto && u_freddo < 0.05) esito_ = Esito::morto;
+    }
 
 private:
     std::array<double, 3> p_{}, v_{}, asse_{0.0, 0.0, 1.0};

@@ -39,7 +39,7 @@ struct Opzioni {
 
 class PaginaOpzioni {
 public:
-    enum Scheda { generale, grafica, volo, mondo, torretta, comandi, joystick, N_SCHEDE };
+    enum Scheda { generale, grafica, immagine, volo, mondo, torretta, comandi, joystick, N_SCHEDE };
     enum class Cattura { niente, tasto, pulsante, asse };
     enum SlotAsse { rollio, beccheggio, pedaliera, manetta, mira_x, mira_y, N_SLOT };
     struct Voce {
@@ -60,7 +60,7 @@ public:
     static constexpr Rettangolo PROVA{396, 92, 176, 132}, CURVA{396, 262, 176, 90};
     static constexpr Rettangolo SERIE{66, 430, 100, 16}, PROFILO{170, 430, 130, 16}, COPIA{304, 430, 80, 16}, MASCHERINA{388, 430, 82, 16}, TORNA{474, 430, 100, 16};
     static constexpr int X_VALORE = 268, X_FINE = 380, X_TASTO = 318, X_PULSANTE = 452, Y_LISTA = 86, ALTEZZA_RIGA = 15, RIGHE_VISTE = 20;
-    static constexpr Rettangolo linguetta(int i) { return {66 + i * 73, 52, 71, 15}; }
+    static constexpr Rettangolo linguetta(int i) { return {66 + i * 63, 52, 62, 15}; }
 
     PaginaOpzioni(Opzioni& o, Opzioni serie);
     // I comandi veri: senza, le schede dei tasti e del joystick lo dicono. La cartella è quella delle copie: comandi.toml, profili/, mascherine/

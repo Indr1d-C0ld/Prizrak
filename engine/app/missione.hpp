@@ -69,7 +69,7 @@ struct CampioneVolo {
     std::uint8_t tracce = 0, illuminato = 0, minacce = 0;   // quanti radar l'hanno in traccia, quanti illuminatori, quanti contatti sulla Beryoza
 };
 
-enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta, fuori_zona, altrove, eiezione };
+enum class FineMissione : std::uint8_t { in_corso, rientro, abbattuto, schianto, interrotta, fuori_zona, altrove, eiezione, ammaraggio };
 enum class EsitoMissione : std::uint8_t { in_corso, riuscita, parziale, fallita };
 const char* nome_esito(EsitoMissione e);
 
@@ -128,6 +128,7 @@ private:
     double t_ = 0.0, t_fine_ = -1.0, t_primari_ = -1.0, carburante_ = 0.0;
     std::uint64_t passi_ = 0;
     int pancia_classe_ = -1;
+    std::vector<std::string> righe_ricerca_;   // chi arriva, dopo: il debriefing
     bool fuoco_a_bordo_ = false;
     FineMissione fine_ = FineMissione::in_corso, fine_pendente_ = FineMissione::in_corso;
     int primari_distrutti_ = 0, primari_totali_ = 0, secondari_distrutti_ = 0, danni_ = 0;

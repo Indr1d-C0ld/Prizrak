@@ -36,13 +36,14 @@ struct TeatroCaricato {
     std::shared_ptr<const Luoghi> luoghi;
     std::shared_ptr<Popolamento> mondo;
 };
+bool terreno_di_allora = false;   // un nastro di prima della 0.66: le piste non erano spianate
 TeatroCaricato& teatro(const std::string& d) {
-    static std::map<std::string, TeatroCaricato> caricati;
-    TeatroCaricato& c = caricati[d];
+    static std::map<std::pair<std::string, bool>, TeatroCaricato> caricati;
+    TeatroCaricato& c = caricati[{d, terreno_di_allora}];
     if (!c.terreno) {
         const std::string fulda = d + "/terreno/fulda";
         const bool veri = std::filesystem::exists(fulda + "/quote.ter") && std::filesystem::exists(fulda + "/suolo.ter");
-        auto terreno = std::make_shared<const Terreno>(veri ? Terreno::carica(fulda) : Terreno::procedurale());
+        auto terreno = std::make_shared<const Terreno>(veri ? Terreno::carica(fulda, Terreno::MARGINE_CELLE, !terreno_di_allora) : Terreno::procedurale());
         c.luoghi = Luoghi::carica(d, *terreno);   // se lancia, non resta un teatro a metà
         c.mondo = Popolamento::carica(d, *terreno);
         c.resa = ResaTerreno::precalcola(*terreno);
@@ -52,6 +53,8 @@ TeatroCaricato& teatro(const std::string& d) {
 }
 
 }  // namespace
+
+void VoloProva::usa_terreno_di_allora(bool si) { terreno_di_allora = si; }
 
 VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     : pal_(Palette::carica(d + "/stile/palette_giorno.pal")),
@@ -735,15 +738,27 @@ void VoloProva::prepara_luci() {
                 g.punti.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(terreno_.quota(x, y) + 12.0), static_cast<std::uint8_t>((h >> 32) % 5 == 0 ? blocco::SISTEMA + 15 : blocco::SPIE + 6)});
             }
         } else if (l.tipo == Luogo::Tipo::aeroporto && l.pista_m > 0.0) {
-            // la pista: due file bianche ai bordi. In guerra si spengono all'allarme
+            // La pista: due file bianche ai bordi, ogni 60 m; la soglia di qua verde e quella di là rossa; davanti a ogni soglia 900 m di luci d'avvicinamento, con le barre a 300 e 600 m
+            // (dossier 15 §17: forma sovietica «Luch», STIMA per il resto). In guerra si spengono all'allarme. La Sosna non esiste: si accende solo per chi rientra
             g.militare = true;
-            g.raggio = l.pista_m;
+            g.sosna = l.nome.find("Sosna") != std::string::npos;
+            g.raggio = l.pista_m + 1800.0;
             const double ux = std::sin(l.pista_prua * G), uy = std::cos(l.pista_prua * G);
-            for (double u = -l.pista_m / 2.0; u <= l.pista_m / 2.0; u += 120.0)
-                for (const double lato : {-25.0, 25.0}) {
-                    const double x = l.x + ux * u + uy * lato, y = l.y + uy * u - ux * lato;
-                    g.punti.push_back({static_cast<float>(x), static_cast<float>(y), static_cast<float>(terreno_.quota(x, y) + 3.0), static_cast<std::uint8_t>(blocco::SISTEMA + 15)});
-                }
+            g.ux = ux, g.uy = uy;
+            const auto luce = [&](double u, double lato, std::uint8_t colore, double su) {
+                const double x = l.x + ux * u + uy * lato, y = l.y + uy * u - ux * lato;
+                return LucePunto{static_cast<float>(x), static_cast<float>(y), static_cast<float>(terreno_.quota(x, y) + su), colore};
+            };
+            const auto bianca = static_cast<std::uint8_t>(blocco::SISTEMA + 15);
+            for (double u = -l.pista_m / 2.0; u <= l.pista_m / 2.0; u += 60.0)
+                for (const double lato : {-25.0, 25.0}) g.punti.push_back(luce(u, lato, bianca, 3.0));
+            for (int t = 0; t < 2; ++t) {
+                const double verso = t == 0 ? -1.0 : 1.0, soglia = verso * l.pista_m / 2.0;
+                for (double lato = -24.0; lato <= 24.0; lato += 6.0) g.testata[t].push_back(luce(soglia, lato, bianca, 1.5));
+                for (double oltre = 60.0; oltre <= 900.0; oltre += 60.0) g.punti.push_back(luce(soglia + verso * oltre, 0.0, bianca, 2.0 + oltre * 0.01));
+                for (const double oltre : {300.0, 600.0})
+                    for (double lato = -24.0; lato <= 24.0; lato += 6.0) g.punti.push_back(luce(soglia + verso * oltre, lato, bianca, 2.0 + oltre * 0.01));
+            }
         } else if (l.tipo == Luogo::Tipo::base || l.tipo == Luogo::Tipo::sam || l.tipo == Luogo::Tipo::radar) {
             // il perimetro di un sito: otto lampioni gialli, STIMA
             if (l.pianta_presente) {
@@ -807,11 +822,27 @@ void VoloProva::luci_della_scena() {
         if (std::hypot(b.x - s.x, b.y - s.y) < LONTANO_M * 2.0) luci_ora_.push_back({static_cast<float>(b.x), static_cast<float>(b.y), static_cast<float>(b.z), static_cast<std::uint8_t>(blocco::SISTEMA + 15), 3});
     for (const auto& g : luci_gruppi_) {
         if (std::hypot(g.x - s.x, g.y - s.y) > LONTANO_M + g.raggio) continue;
-        if (g.militare && in_guerra) continue;
+        if (g.sosna) {
+            // Si accende per chi la chiede con la guida, da vicino, e per chi deve partire. Anche in guerra: è casa nostra
+            if (!(guida_.accesa() && std::hypot(g.x - s.x, g.y - s.y) < 40000.0) && decollato_) continue;
+        } else if (g.militare && in_guerra) {
+            continue;
+        }
         if (!g.militare && std::binary_search(al_buio_.begin(), al_buio_.end(), g.luogo)) continue;
         for (std::size_t i = 0; i < g.punti.size(); ++i) {
             if (in_guerra && !g.militare && static_cast<int>(i) % pl_.citta_resta != 0) continue;
             luci_ora_.push_back(g.punti[i]);
+        }
+        if (g.ux != 0.0 || g.uy != 0.0) {
+            // la testata più vicina a chi guarda è verde, quella in fondo rossa
+            const double lungo = (s.x - g.x) * g.ux + (s.y - g.y) * g.uy;
+            for (int e = 0; e < 2; ++e) {
+                const bool vicina = (e == 0) == (lungo < 0.0);
+                for (LucePunto p : g.testata[e]) {
+                    p.colore = static_cast<std::uint8_t>(blocco::SPIE + (vicina ? 10 : 2));
+                    luci_ora_.push_back(p);
+                }
+            }
         }
     }
     // le luci del Prizrak: rosso a sinistra, verde a destra, bianco in coda; quelle di formazione, fioche, sul dorso
@@ -1036,6 +1067,14 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
         s.guerra_aperta = s.guerra_aperta || guerra_aperta_ || s.tensione >= TENSIONE_GUERRA;
         for (const Conseguenza& q : e.dopo)
             if (!q.chi.empty() && s.notizie.size() < 2) s.notizie.push_back(q.chi + ": " + q.testo);
+        // chi cerca il rottame: si vede per due giorni, e il comando lo sa
+        const EsitoRicerca r = esito_ricerca();
+        if (!r.notizia.empty()) {
+            s.notizie.insert(s.notizie.begin(), r.notizia);
+            if (s.notizie.size() > 2) s.notizie.resize(2);
+            const auto& q = eiezione_.partita() ? eiezione_.posizione() : std::array<double, 3>{aereo_.stato().x, aereo_.stato().y, 0.0};
+            s.ricerche.push_back({static_cast<float>(q[0]), static_cast<float>(q[1]), static_cast<float>(ora), !(calendario_ && calendario_->a_est(q[0], q[1]))});
+        }
     }
     const auto metti = [&](G g, std::string chiave, std::string posto, std::string ruolo, const std::string& per_riparare) {
         s.aggiungi({g, std::move(chiave), std::move(posto), std::move(ruolo), ora, riparazioni_.di(per_riparare)});
@@ -2380,6 +2419,25 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
             }
             resa_->disegna_istanze(t, cam, pezzi, 0.0);
         }
+    }
+    // Chi cerca un rottame di una sortita fa, nei due giorni dopo: un elicottero che gira sul posto, alla sua quota. Solo da vedere, e se ne sente il rotore
+    if (!stato_.ricerche.empty()) {
+        std::vector<Istanza> cerca;
+        const double ora_s = static_cast<double>(passi_) / 60.0;
+        for (const auto& r : stato_.ricerche) {
+            if (stato_.ora_h - r.ora_h > 48.0 || std::hypot(r.x - aereo_.stato().x, r.y - aereo_.stato().y) > 40000.0) continue;
+            const std::string f = dati_ + (r.ovest ? "/modelli/unita/u090_uh_1h_uh_1d.toml" : "/modelli/unita/u342_mi_8t_mi_8mt.toml");
+            auto& mod = mod_ricerca_[r.ovest ? 1 : 0];
+            if (!mod && std::filesystem::exists(f)) mod = std::make_unique<Modello>(Modello::carica(f));
+            if (!mod) continue;
+            Istanza i;
+            i.modello = mod.get();
+            const double a = ora_s * 0.05;
+            i.x = r.x + 1500.0 * std::sin(a), i.y = r.y + 1500.0 * std::cos(a);
+            i.z = terreno_.quota(i.x, i.y) + 150.0;
+            cerca.push_back(std::move(i));
+        }
+        if (!cerca.empty()) resa_->disegna_istanze(t, cam, cerca, 0.0);
     }
     if (eiezione_.partita()) {
         if (!mod_sedile_ && std::filesystem::exists(dati_ + "/modelli/sedile_eiettabile.toml")) mod_sedile_ = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/sedile_eiettabile.toml"));
@@ -4090,6 +4148,8 @@ void VoloProva::ruote_passo(const ComandiBanco& c, double dt) {
     // la pancia: μ del dossier 24 §A3.3
     const Suolo tipo_suolo = terreno_.suolo_a(s.x, s.y);
     cont.mu_scafo = cemento || su_strada_ ? 0.22 : tipo_suolo == Suolo::prati ? 0.35 : 0.55;
+    // l'acqua: 100–200 m da 250 km/h, 3–5 g al primo colpo (NACA F7U, dossier 24 §P2)
+    if (tipo_suolo == Suolo::acqua && regole_.ammaraggio && !cemento && !su_strada_) cont.mu_scafo = 1.8;
     cont.scafo_attivo = regole_.schianto;
     // Il calore e le gomme (dossier 25 §P3): fade da 450 °C, a metà a 800. Il tappo del cerchio a 190 °C: gomma a terra. Oltre i 420 km/h al suolo per più di 5 s la gomma si rompe
     constexpr double DT_RUOTE = 1.0 / 60.0;
@@ -4160,11 +4220,16 @@ void VoloProva::ruote_dopo() {
     if (aereo_.scafo_a_terra() && !scafo_prima_ && !aereo_.a_terra()) pancia_primo_contatto();
     else if (aereo_.scafo_a_terra() && !scafo_prima_ && pancia_classe_ < 0 && aereo_.velocita_suolo() > 5.0 && aereo_.beccheggio() < 8.0) pancia_primo_contatto();   // una gamba ha ceduto. A muso alto è la coda, non la pancia
     scafo_prima_ = aereo_.scafo_a_terra();
-    // bosco, case e acqua non sono un fondo: a velocità è la fine (dossier 24 §A3.3; l'ammaraggio non c'è)
-    if (tocca_qualcosa && regole_.schianto && aereo_.velocita_suolo() * 3.6 > 60.0 && !luoghi_->sulla_pista(s.x, s.y) && !su_strada_) {
+    // bosco e case non sono un fondo: a velocità è la fine (dossier 24 §A3.3). L'acqua ha le sue regole
+    if (tocca_qualcosa && regole_.schianto && !luoghi_->sulla_pista(s.x, s.y) && !su_strada_) {
         const Suolo q = terreno_.suolo_a(s.x, s.y);
-        if (q == Suolo::acqua || q == Suolo::latifoglie || q == Suolo::conifere || q == Suolo::abitato) ala_a_terra_ = true;
+        if (q == Suolo::acqua && regole_.ammaraggio) {
+            if (acqua_classe_ < 0 && aereo_.velocita_suolo() * 3.6 > 30.0) acqua_primo_contatto();
+        } else if (aereo_.velocita_suolo() * 3.6 > 60.0 && (q == Suolo::acqua || q == Suolo::latifoglie || q == Suolo::conifere || q == Suolo::abitato)) {
+            ala_a_terra_ = true;
+        }
     }
+    if (acqua_classe_ >= 0) acqua_passo(1.0 / 60.0);
     a_terra_prima_ = aereo_.a_terra();
     if (!decollato_ && s.z - suolo > 10.0) decollato_ = true;
     if (s.z - suolo > 8.0) return;
@@ -4193,7 +4258,7 @@ double VoloProva::suolo_ruote(double x, double y) const {
 }
 
 VoloProva::Fermo VoloProva::fermo() const {
-    if (!regole_.ruote || !decollato_ || schianto_ || eiezione_.partita() || !(aereo_.a_terra() || aereo_.scafo_a_terra()) || aereo_.velocita_suolo() > 1.0) return Fermo::no;
+    if (acqua_classe_ >= 0 || !regole_.ruote || !decollato_ || schianto_ || eiezione_.partita() || !(aereo_.a_terra() || aereo_.scafo_a_terra()) || aereo_.velocita_suolo() > 1.0) return Fermo::no;
     const auto& s = aereo_.stato();
     if (!luoghi_->sulla_pista(s.x, s.y)) return Fermo::fuori;
     const auto piste = piste_guida();
@@ -4362,6 +4427,90 @@ void VoloProva::pancia_primo_contatto() {
     }
 }
 
+void VoloProva::acqua_primo_contatto() {
+    // Dossier 24 §P2. Il muso alto e piano: 3–5 g, salta, 100–200 m. Muso giù o caduta forte: 8–12 g. Le ruote fuori lo capovolgono
+    const auto& s = aereo_.stato();
+    const auto vm = aereo_.verso_mondo({s.u, s.v, s.w});
+    const double vz = std::max(-vm[2], 0.0), th = aereo_.beccheggio(), fi = std::abs(aereo_.rollio());
+    suono("esplosione", 0.6, 1.6);
+    for (int i = 0; i < 12; ++i) {   // il getto d'acqua: bianco, dietro
+        const auto p = aereo_.verso_mondo({-4.0 * i, 0.0, 0.0});
+        effetti_.scia(s.x + p[0], s.y + p[1], s.z + 1.0);
+    }
+    if (conf_.carrello_fuori() || vz > 5.0 || fi > 10.0 || th < 2.0) {
+        annota("L'ACQUA L'HA SPEZZATO");
+        ala_a_terra_ = true;
+        acqua_classe_ = 2;
+        return;
+    }
+    const bool duro = th < 5.0 || vz > 3.0;
+    acqua_classe_ = duro ? 1 : 0;
+    annota(duro ? "AMMARAGGIO DURO" : "AMMARAGGIO");
+    struttura_.colpo(ZonaStruttura::fusoliera, duro ? 0.7 : 0.3);
+    for (int i = 0; i < 2; ++i) aereo_.motore_acceso(i, false);   // i motori hanno bevuto
+    const std::uint64_t z = (static_cast<std::uint64_t>(passi_) ^ 0xACC0ull) * 0x9E3779B97F4A7C15ull;
+    if (duro && static_cast<double>((z >> 16) & 0xFFFFFF) * 0x1.0p-24 < 0.6) {
+        pilota_ferito_ = true;
+        annota("IL PILOTA È FERITO");
+    }
+    // Galleggia da 15 a 60 s: STIMA. Il tempo di uscire
+    galleggia_s_ = 15.0 + 45.0 * (static_cast<double>((z >> 40) & 0xFFFFFF) * 0x1.0p-24);
+    prove_.aggiungi(6, calendario_ && calendario_->a_est(s.x, s.y) ? ParteProva::patto : ParteProva::nato, static_cast<double>(passi_) / 60.0, "rottame:acqua", "un relitto in acqua, e qualcuno ha visto");
+}
+
+void VoloProva::acqua_passo(double dt) {
+    if (affondato_ || schianto_ || aereo_.velocita_suolo() > 2.0 || galleggia_s_ <= 0.0) return;
+    galleggia_s_ -= dt;
+    if (static_cast<int>(galleggia_s_ * 60.0) % 600 == 0) annota("GALLEGGIA: FUORI, PRIMA CHE AFFONDI");
+    if (galleggia_s_ <= 0.0) {
+        affondato_ = true;
+        annota("L'AEREO AFFONDA");
+    }
+}
+
+EsitoRicerca VoloProva::esito_ricerca() const {
+    const auto& s = aereo_.stato();
+    const bool uscito = eiezione_.partita();
+    if (!uscito && !schianto_ && !affondato_ && fermo() != Fermo::fuori) return {};
+    prizrak::Caduta c;
+    const auto& pp = uscito ? eiezione_.posizione() : std::array<double, 3>{s.x, s.y, s.z};
+    c.ovest = !(calendario_ && calendario_->a_est(pp[0], pp[1]));
+    c.notte = lux_ < 1.0;
+    c.in_acqua = affondato_ || pilota_in_acqua_;
+    c.radio = radio_accesa() && !radio_silenzio();
+    c.guerra = guerra_aperta_;
+    // quanto bosco e quante case nei 3 km attorno
+    int n = 0, bosco = 0, case_ = 0;
+    for (double dx = -3000.0; dx <= 3000.0; dx += 500.0)
+        for (double dy = -3000.0; dy <= 3000.0; dy += 500.0) {
+            const Suolo q = terreno_.suolo_a(pp[0] + dx, pp[1] + dy);
+            ++n;
+            bosco += q == Suolo::latifoglie || q == Suolo::conifere;
+            case_ += q == Suolo::abitato || q == Suolo::industria;
+        }
+    c.bosco = static_cast<double>(bosco) / n, c.abitato = static_cast<double>(case_) * 4.0 / n;
+    double confine = 1e18, base = 1e18;
+    if (calendario_) {
+        // il confine: cercando verso dove cambia, a passi di 2 km in otto direzioni. Basta per dire quante ore a piedi
+        for (int a = 0; a < 16; ++a) {
+            const double ux = std::sin(a * 0.3926990817), uy = std::cos(a * 0.3926990817);
+            for (double r = 2000.0; r < std::min(confine, 200000.0); r += 2000.0)
+                if (calendario_->a_est(pp[0] + ux * r, pp[1] + uy * r) == c.ovest) {
+                    confine = r;
+                    break;
+                }
+        }
+    }
+    for (const Luogo& l : luoghi_->tutti())
+        if (l.pista_m > 0.0 && (l.fazione == "patto" || l.fazione == "civile_rdt")) base = std::min(base, std::hypot(l.x - pp[0], l.y - pp[1]));
+    c.km_dal_confine = confine / 1000.0, c.km_nostra_base = base / 1000.0;
+    if (uscito) c.pilota = eiezione_.esito() == Eiezione::Esito::morto ? prizrak::Caduta::Pilota::morto : eiezione_.esito() == Eiezione::Esito::ferito ? prizrak::Caduta::Pilota::ferito : prizrak::Caduta::Pilota::illeso;
+    else if (affondato_ || fermo() == Fermo::fuori) c.pilota = pilota_ferito_ ? prizrak::Caduta::Pilota::ferito : prizrak::Caduta::Pilota::illeso;
+    c.rottame = affondato_ ? prizrak::Caduta::Rottame::in_acqua : schianto_ || uscito ? prizrak::Caduta::Rottame::bruciato : prizrak::Caduta::Rottame::intero;
+    const auto h = [&](std::uint64_t k) { const std::uint64_t z = (k + 53u + (difesa_ ? difesa_->seme() : 1986u) + static_cast<std::uint64_t>(passi_ / 600)) * 0x9E3779B97F4A7C15ull; return static_cast<double>((z >> 40) & 0xFFFFFF) * 0x1.0p-24; };
+    return ricerca(c, {h(1), h(2), h(3), h(4)});
+}
+
 void VoloProva::scarico_passo(const ComandiBanco& c, double dt) {
     // 600 kg al minuto, si ferma a 800 (dossier 24 §P5). Col postbruciatore non si apre
     if (c.scarico) {
@@ -4411,6 +4560,11 @@ void VoloProva::eiezione_passo(const ComandiBanco& c, double dt) {
         if (eiezione_.passo(dt, terreno_.quota(q[0], q[1]), {u(1), u(2), u(3)})) {
             const auto& p = eiezione_.posizione();
             const bool est = calendario_ && calendario_->a_est(p[0], p[1]);
+            if (terreno_.suolo_a(p[0], p[1]) == Suolo::acqua && regole_.ammaraggio) {
+                pilota_in_acqua_ = true;
+                eiezione_.in_acqua(u(5), u(6));
+                annota("IN ACQUA");
+            }
             lascia_pezzo(150.0, true);
             const bool vivo = eiezione_.esito() != Eiezione::Esito::morto;
             annota(!vivo ? "IL PILOTA NON CE L'HA FATTA" : eiezione_.esito() == Eiezione::Esito::ferito ? "IL PILOTA È A TERRA, FERITO" : "IL PILOTA È A TERRA");

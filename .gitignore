@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 istantanee/
 replay/
+# si rifà in un minuto da tools/carta/stampa.py, ed è 52 MB
+extra/carta/*.png

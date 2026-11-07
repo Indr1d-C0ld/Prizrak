@@ -1,6 +1,6 @@
 # I suoni del gioco
 
-Generato da `tools/suoni/prepara.py`. Sorgenti: le anteprime di qualità alta di Freesound (l'originale chiede un accesso che qui non c'è): buone, non perfette. 44,1 kHz, 16 bit, livelli uniformi. Licenza riletta dalla pagina al momento di prepararli.
+Generato da `tools/suoni/prepara.py`. Sorgenti: gli originali di Freesound, scaricati dall'account dell'utente. 44,1 kHz, 16 bit, livelli uniformi. Licenza riletta dalla pagina al momento di prepararli.
 
 | File | Titolo | Autore | Licenza | Pagina |
 |---|---|---|---|---|

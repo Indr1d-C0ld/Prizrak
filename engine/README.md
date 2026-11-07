@@ -187,9 +187,21 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Piste, luci, ammaraggio, ricerca (nodo 66, 0.66.0)
+
+**Piste:** `tools/terreno/spianate.py`, tutte e 43; `Terreno::spiana`, la retta migliore lungo l'asse entro l'1%, in piano di traverso, con `dal = 66`. Solo la Sosna è senza `dal`: `Terreno::carica(..., tutte_le_piste = false)` dà il terreno di allora a chi rivede un nastro di prima (`VoloProva::usa_terreno_di_allora`, due teatri in memoria solo in quel caso). Impronta di riferimento da qui: **544F89B58F72AB35**, stessi 25.479 passi. **Luci:** `prepara_luci`, solo aspetto, la Sosna si accende con la guida entro 40 km. **Ammaraggio:** `acqua_primo_contatto`, `acqua_passo`, `mu_scafo` 1,8 sull'acqua, regola `ammaraggio` spenta per i nastri di prima. 18 t a 270 km/h e 1,9 m/s: 160 m, dossier 24 §P2 100–200 m. **Ricerca:** `app/ricerca.hpp`, pura, dalla tabella del dossier 24 §P6, STIMA; `esito_ricerca`, `StatoTeatro::ricerche`. L'elicottero che gira sul posto è solo da vedere: non è nei radar.
+
+### L'immagine (nodo 65, 0.65.0)
+
+`grafica/immagine.hpp`, dopo la tela e prima dello schermo: non tocca la tela, quindi né simulazione né impronta né nastri. Bordi lisci: per ogni tratto fra due righe (o colonne) di pixel, se ai capi il confine continua un pixel più su o più giù, la linea vera passa a metà del gradino, e si ridisegna a k volte (`bordi_orizzontali`, `bordi_verticali`). Un angolo di rettangolo non continua: resta netto. I colori di confronto sono quelli veri (`diverso_`, soglia 18 sulla somma dei canali), i puntini del retino sono esclusi (`segna_retino`). Scarto del confine dalla linea vera, in pixel della tela, pixel nudi contro lisci: pendenza 0,05 da 0,29 a 0,01; 0,21 da 0,29 a 0,05; 0,53 da 0,32 a 0,14; 1,07 da 0,39 a 0,25; 2,61 da 0,31 a 0,08. Vicino ai 45° guadagna meno. Sulla tela: composito, neve, persistenza, bagliore. A k volte: tremolio, convergenza, righe, maschera, vetro curvo e vignetta. Lavoro diviso per righe su un massimo di 5 fili. `--filtra dentro.bmp fuori.bmp k tubo [nudi]` passa un'istantanea e dice quanto costa; `prove_immagine.cpp`.
+
+### La carta da stampare (0.65.0)
+
+`tools/carta/stampa.py` scrive `extra/carta`: A0 a 1:500 000, sei A3 da unire, un A3 unico, 40 s. Fondo a 10 pixel al millimetro dai `.ter`, come `foglio_carta.cpp` ma con l'ombra continua; rete, segni e scritte a vettori, coi tratti di `luoghi.cpp` e `glifi_gost.py`. Legge solo: non entra nel gioco.
+
 ### Il suono (nodo 62, 0.62.0)
 
-`tools/suoni/prepara.py <scaricati> data/suoni`: tratto uniforme e incrocio per gli anelli, livelli, licenza riletta dalla pagina, suoni sintetici nostri, `CREDITI.md`. `Miscelatore`: stereo a 44,1 kHz, su un flusso SDL suo accanto a quello a 22 kHz di Morse e radio; `EventoSuono` con `pan` e `ovattato`; limitatore a fine mescola. `VoloProva::suono_a`: gain col rapporto, ritardo a 340 m/s, cabina. `mondo_che_si_sente` una volta al secondo. Tutto fuori dalla simulazione: impronta invariata.
+`tools/suoni/prepara.py <scaricati> data/suoni`, dagli originali di Freesound a 24 bit lavorati a virgola: tratto uniforme e incrocio per gli anelli, livelli, licenza riletta dalla pagina, suoni sintetici nostri, `CREDITI.md`. `Miscelatore`: stereo a 44,1 kHz, su un flusso SDL suo accanto a quello a 22 kHz di Morse e radio; `EventoSuono` con `pan` e `ovattato`; limitatore a fine mescola. `VoloProva::suono_a`: gain col rapporto, ritardo a 340 m/s, cabina. `mondo_che_si_sente` una volta al secondo. Tutto fuori dalla simulazione: impronta invariata.
 
 ### Atterraggio, pancia ed eiezione (nodi 60 e 61, 0.60.0 e 0.61.0)
 
@@ -201,7 +213,7 @@ Dossier 28 §5. `app/fisiologia.hpp`: g con ritardo e fatica, dose di ipossia, s
 
 ### A terra e il casco (nodo 59, 0.59.0)
 
-Dossier 25 §P3, §C3 e dossier 28. `Aereo::contatto(ContattoSuolo)`: molla, smorzatore, rotolamento, freno e sterzo per gamba, calcolati in `derivate` con la velocità della ruota. Attivo solo con una gamba bloccata e sotto i 12 m (`VoloProva::ruote_passo`): in volo e sui nastri vecchi non conta. Sulle ruote il comando di volo è diretto, e in beccheggio chiede un rateo. `contatto_ruote` traduce carrello, pedaliera e freni. `Terreno::spiana` da `data/terreno/fulda/spianate.toml`, prima di sigillare: l'impronta `DB65FD3DABE0FE2B` non cambia. Regole `partenza_in_volo` (nell'opzione) e `ruote` (solo per i nastri prima della 0.59, come `partenza_in_volo`). `ScenaMissione::applica_partenza` sposta tempi e finestra se si parte dalla base. Comandi `visiera` (fuori dal nastro), `freni`, `freno_fermo` (bit 47–48). `VoloProva::filtro_vista` scrive `pal_viso_`: visiera e Sole sono solo disegno. Istantanee: `--a-terra`, `--visiera`, `--foglio n`. Prove in `test/prove_suolo.cpp`.
+Dossier 25 §P3, §C3 e dossier 28. `Aereo::contatto(ContattoSuolo)`: molla, smorzatore, rotolamento, freno e sterzo per gamba, calcolati in `derivate` con la velocità della ruota. Attivo solo con una gamba bloccata e sotto i 12 m (`VoloProva::ruote_passo`): in volo e sui nastri vecchi non conta. Sulle ruote il comando di volo è diretto, e in beccheggio chiede un rateo. `contatto_ruote` traduce carrello, pedaliera e freni. `Terreno::spiana` da `data/terreno/fulda/spianate.toml`, prima di sigillare: l'impronta `544F89B58F72AB35` non cambia. Regole `partenza_in_volo` (nell'opzione) e `ruote` (solo per i nastri prima della 0.59, come `partenza_in_volo`). `ScenaMissione::applica_partenza` sposta tempi e finestra se si parte dalla base. Comandi `visiera` (fuori dal nastro), `freni`, `freno_fermo` (bit 47–48). `VoloProva::filtro_vista` scrive `pal_viso_`: visiera e Sole sono solo disegno. Istantanee: `--a-terra`, `--visiera`, `--foglio n`. Prove in `test/prove_suolo.cpp`.
 
 ### Motori, serbatoi, pezzi e suoni (0.58.1)
 
@@ -251,7 +263,7 @@ Dossier 26. Base: voce `Oggetto «Sosna»` in `data/luoghi/luoghi.toml`, `BASE_L
 - **Beryoza:** `DifesaAerea::radar_mobili`: la stessa fisica, `Contatto::radar == -1`.
 - **Radio:** `EtereRadio::parla`, `militare_passo`. Canali `GCI_NATO`, `GCI_PATTO`, `VOYEVODA`; quelli con `scheda = false` non sono nell'R-862.
 - **Nastro:** `PRZRPLY6`. I `5` si rivedono senza militari e restano fedeli (provato con un nastro della 0.52).
-- **Impronta del pilota:** `DB65FD3DABE0FE2B`, 25.479 passi. Senza dati del traffico sempre `21310ECDE2A25405`.
+- **Impronta del pilota:** `544F89B58F72AB35`, 25.479 passi. Senza dati del traffico sempre `21310ECDE2A25405`.
 - **Prove:** `test/prove_militari.cpp`: Bitburg, MiG-23 1989, Piper 1983, eco falso, corridoio, un'ora di pace. Per vedere un caccia: `--istantanea-volo f.bmp 900 --da lat,lon,quota,prua --ora 11 --radio 19 --regola r_firma=1000 --vista esterna`.
 - **Correzione:** i generatori non cadono più con la manetta al minimo. `n2` è la frazione fra minimo e massimale, e sotto 0,10 si perdeva la corrente: a 9000 m, dove in equilibrio si sta al minimo, e con la manetta tirata a qualsiasi quota. C'era dal nodo 29. L'ha trovato la sessione dei post in un'immagine.
 - **Non ancora:** conseguenze (nodo 54), esercizi Tango, flush, SAM sovietici. Weapons hold NATO anche in «Porta aperta» se il cielo è aperto: si riallinea nel nodo 55.

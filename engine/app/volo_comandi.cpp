@@ -609,8 +609,8 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "raffr") return "LASER E SENSORE: " + s.sensore_raffr;
     if (id == "pronto_irst") return "IRST: NON COLLEGATO, NON C'È ANCORA";
     if (id == "volt") return "TENSIONE " + s.volt + (avionica_.su_batteria() ? ": A BATTERIA, RESTANO " + numeri(avionica_.batteria_s() / 60.0) + " MIN" : "");
-    if (id == "o2") return "OSSIGENO: 120 BAR. NON SI CONSUMA ANCORA";
-    if (id == "flusso") return "FLUSSO DELL'OSSIGENO: REGOLARE";
+    if (id == "o2") return "OSSIGENO: " + std::to_string(std::lround(s.o2_bar)) + " BAR RESTANO";
+    if (id == "flusso") return o2_passa() ? "FLUSSO DELL'OSSIGENO: REGOLARE" : "FLUSSO DELL'OSSIGENO: NIENTE";
     if (id == "nastro") return s.nastro + ": DALL'INIZIO DEL VOLO. IL REPLAY VIENE DA QUI";
     if (id == "firma") return "FIRMA: QUANTO SEI GRANDE PER IL RADAR PIÙ VICINO, DA DOVE TI GUARDA LUI. SALE CON BAIE, TORRETTA, SPORTELLO E DANNI";
     if (id == "spo15") return s.spo_contatto ? "SPO-15: " + (s.spo_tipo.empty() ? std::string("RADAR") : s.spo_tipo) + " A " + numeri(s.spo_rilevamento_deg) + "°" + (s.spo_aggancio ? ", TI HA AGGANCIATO" : "") : "SPO-15: NESSUN RADAR TI ILLUMINA";
@@ -663,7 +663,7 @@ std::string VoloProva::funzione_strumento(const std::string& id) {
         {"raffr", "SPIA DEL CALORE DEL LASER. MANUALE 2.9"},
         {"pronto_irst", "SPIA DELL'IRST. MANUALE 2.9"},
         {"volt", "VOLTMETRO: 27 V COI GENERATORI, 24 A BATTERIA. MANUALE 2.9"},
-        {"o2", "MANOMETRO DELL'OSSIGENO. MANUALE 2.9"},
+        {"o2", "MANOMETRO DELL'OSSIGENO. MANUALE 3.12"},
         {"flusso", "SPIA DEL FLUSSO DI OSSIGENO. MANUALE 2.9"},
         {"nastro", "REGISTRATORE: IL TEMPO DEL NASTRO. MANUALE 2.9"},
         {"firma", "INDICATORE DI FIRMA, SETTORE PER SETTORE. MANUALE, CAPITOLO 6"},

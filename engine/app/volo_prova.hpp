@@ -24,6 +24,7 @@
 
 #include "guida_atterraggio.hpp"
 #include "eiezione.hpp"
+#include "ricerca.hpp"
 #include "fisiologia.hpp"
 #include "regole.hpp"
 #include "grafica/caratteri.hpp"
@@ -92,6 +93,7 @@ struct Annotazione {
 class VoloProva : public Scena {
 public:
     VoloProva(const std::string& cartella_dati, RegolazioniBrandeggio r = {});
+    static void usa_terreno_di_allora(bool si);   // per chi costruisce la scena di un nastro di prima della 0.66
 
     void passo(const ComandiBanco& c, double dt) override;
     void disegna(Tela& t, double alfa, const Diagnostica& d) override;
@@ -178,6 +180,10 @@ public:
     // Nodo 60: la guida, il paracadute, i freni, come ci si ferma
     enum class Fermo { no, sosna, pista_amica, pista_nemica, fuori };
     // Nodo 61: la pancia, lo scarico, l'eiezione
+    int acqua_classe() const { return acqua_classe_; }         // −1 non è toccata; 0 buono, 1 duro; il resto è uno schianto (dossier 24 §P2)
+    bool galleggia() const { return galleggia_s_ > 0.0; }
+    bool affondato() const { return affondato_; }
+    EsitoRicerca esito_ricerca() const;                        // chi arriva dopo la caduta: vuoto se è ancora tutto a posto
     int pancia_classe() const { return pancia_classe_; }       // −1 non è toccata; 0 buono … 3 catastrofico (dossier 24 §P1)
     bool fuoco_a_bordo() const { return fuoco_pancia_; }
     bool pilota_ferito() const { return pilota_ferito_; }
@@ -772,9 +778,14 @@ private:
     void scarico_passo(const ComandiBanco& c, double dt);
     void eiezione_passo(const ComandiBanco& c, double dt);
     void pancia_primo_contatto();
+    void acqua_primo_contatto();
+    void acqua_passo(double dt);
     Eiezione eiezione_;
     double eiezione_armata_s_ = -10.0, fuori_h_ = 0.0, fuori_soglia_ = 1.0, strada_s_ = -10.0;
-    int pancia_classe_ = -1;
+    int pancia_classe_ = -1, acqua_classe_ = -1;
+    double galleggia_s_ = 0.0;
+    bool affondato_ = false, pilota_in_acqua_ = false;
+    std::unique_ptr<Modello> mod_ricerca_[2];   // Mi-8 da noi, UH-1 da loro
     bool fuoco_pancia_ = false, pilota_ferito_ = false, scarico_ = false, scafo_prima_ = false, su_strada_ = false, ala_colpita_ = false;
     std::unique_ptr<Modello> mod_sedile_, mod_vela_;
     double suolo_ruote(double x, double y) const;
@@ -871,8 +882,10 @@ private:
     struct GruppoLuci {
         int luogo = -1;
         double x = 0.0, y = 0.0, raggio = 0.0;
-        bool militare = false;
+        bool militare = false, sosna = false;
+        double ux = 0.0, uy = 0.0;                 // la pista: per sapere di quale testata è la soglia
         std::vector<LucePunto> punti;
+        std::vector<LucePunto> testata[2];         // le due soglie: verde per chi arriva, rossa in fondo
     };
     std::vector<GruppoLuci> luci_gruppi_;
     void prepara_luci();

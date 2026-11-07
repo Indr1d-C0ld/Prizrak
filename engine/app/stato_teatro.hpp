@@ -54,6 +54,12 @@ struct StatoTeatro {
     int serie = 0;
     bool guerra_aperta = false;   // è saltato tutto: cielo chiuso, oscuramento, armi libere. O ci si è partiti, o ci si è arrivati dalla tensione
     std::vector<std::string> notizie;
+    // Dove si cerca un rottame o un pilota: i voli di ricerca restano due giorni. Dossier 24 §P6
+    struct Ricerca {
+        float x = 0.0f, y = 0.0f, ora_h = 0.0f;
+        bool ovest = false;
+    };
+    std::vector<Ricerca> ricerche;
 
     bool vuoto() const { return sortite == 0 && perdite.empty() && corpi.empty() && crateri.empty() && strade_interrotte.empty(); }
     bool perso(Genere g, const std::string& chiave) const;
