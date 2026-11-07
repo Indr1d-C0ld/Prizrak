@@ -41,6 +41,7 @@ public:
     void aggiorna(double t, const std::vector<const Radar*>& radar, const std::vector<PianoDepositato>& piani);
 
     const std::string& nome() const { return nome_; }
+    bool militare() const { return militare_; }
     const std::vector<TracciaQuadro>& tracce() const { return tracce_; }
     int quante(Correlazione c) const;
     // per il debriefing: se il Prizrak è mai stato sul quadro, e per quanto come traccia che nessuno sa dire chi sia

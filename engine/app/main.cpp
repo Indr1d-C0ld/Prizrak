@@ -18,6 +18,7 @@
 //   prizrak --diagnostica-ingressi             i joystick che vede SDL e il profilo di ciascuno
 //   prizrak --puntatore <x>,<y> ...            puntatore fermo nell'istantanea: l'aiuto del tasto che ha sotto
 //   prizrak --carta <tacche>,<x>,<y> ...       la carta F3 ingrandita di tante tacche sul punto (x, y) dello schermo
+//   prizrak --radio <canale> ...               con --istantanea-volo: quel canale della scheda; finiti i secondi, va avanti finché qualcuno parla da 3 s
 //   prizrak --ora <h> ...                      con --istantanea-volo e --da: ora e luce di partenza, in ore del giorno
 //   prizrak --scoppio <lat>,<lon>,<kg> ...     con --istantanea-volo: uno scoppio sul mondo prima dell'immagine, per vedere i danni
 //   prizrak --cella <lat>,<lon>,<km>,<dBZ> ...  con --istantanea-volo: celle temporalesche di prova (a gruppi di quattro); il radar meteo in METEO
@@ -137,7 +138,7 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // Con --attacco: SAU in quota, torretta sull'HPI della sezione A, a 5 s laser e baie, sgancio della prima KAB quando
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
-                    const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle) {
+                    const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle, int radio = 0) {
     VoloProva volo(dati);
     if (ora_h >= 0.0) volo.imposta_ora(ora_h * 3600.0);
     if (da.size() == 4) volo.imposta_partenza(da[0], da[1], da[2], da[3]);
@@ -193,6 +194,14 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
             if (i >= 90 && i < 150) c.brandeggio.asse_y = -0.5;
         }
         volo.passo(c, 1.0 / 60.0);
+    }
+    if (radio > 0) {
+        volo.radio_sintonia(radio - 1);
+        int parla = 0;
+        for (int i = 0; i < 60 * 300 && parla < 180; ++i) {
+            volo.passo({}, 1.0 / 60.0);
+            parla = volo.suono_radio().aperta ? parla + 1 : 0;
+        }
     }
     salva(volo, file, "ISTANTANEA SENZA FINESTRA");
     for (const auto& r : volo.registro()) std::printf("  %5.1f S · %s\n", r.t, r.testo.c_str());
@@ -290,6 +299,7 @@ int main(int argc, char** argv) {
         double secondi_m = 0.0;
         bool attacco = false;
         double ora_h = -1.0;
+        int radio_scelta = 0;
         std::vector<double> scoppio, celle;
         double secondi = 20.0;
         std::vector<double> da;   // --da lat,lon,metri_sul_terreno,prua
@@ -335,6 +345,7 @@ int main(int argc, char** argv) {
                 }
             } else if (a == "--attacco") attacco = true;
             else if (a == "--ora" && i + 1 < argc) ora_h = std::stod(argv[++i]);
+            else if (a == "--radio" && i + 1 < argc) radio_scelta = std::stoi(argv[++i]);
             else if (a == "--cella" && i + 1 < argc) {
                 std::string v = argv[++i];
                 for (std::size_t p = 0; p <= v.size();) {
@@ -452,7 +463,7 @@ int main(int argc, char** argv) {
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);
         if (!istantanea_r.empty()) return istantanea_replay(dati, istantanea_r, nastro, secondi_r, vista, segui);
         if (!istantanea_m.empty()) return istantanea_missione(dati, istantanea_m, secondi_m, vista, salva_nastro);
-        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h, scoppio, celle);
+        if (!istantanea_v.empty()) return istantanea_volo(dati, istantanea_v, secondi, da, vista, attacco, ora_h, scoppio, celle, radio_scelta);
 
         // i comandi: il file distribuito, o i predefiniti se manca (un file sbagliato invece ferma tutto, con il punto)
         const std::string file_comandi = dati + "/comandi/comandi.toml";
@@ -535,6 +546,7 @@ int main(int argc, char** argv) {
                 if (finestra.nitida() != o->uscita_nitida) finestra.cambia_uscita();
                 finestra.imposta(o->scala_finestra, o->schermo_intero, o->vsync, o->gamma);
                 audio.livello(o->volume_generale / 10.0 * o->volume / 10.0);
+                audio.generale(o->volume_generale / 10.0);
                 tono_hz = o->tono_hz;
                 if (!scena->in_cattura()) ingressi.regolazioni(o->brandeggio);
                 regolazioni = o->brandeggio;
@@ -552,7 +564,7 @@ int main(int argc, char** argv) {
             const int passi = orologio.avanza(dt);
             for (int i = 0; i < passi; ++i) scena->passo(ingressi.comandi_passo(), orologio.passo());
             scena->disegna(tela, orologio.alfa(), {ingressi.diagnostica(), fps});
-            audio.tono(scena->tono_morse(), tono_hz);
+            audio.tono(scena->tono_morse(), tono_hz, scena->suono_radio());
             if (ev.istantanea) {
                 std::filesystem::create_directories("istantanee");
                 const std::string f = "istantanee/scena_" + std::to_string(++n_istantanea) + ".bmp";

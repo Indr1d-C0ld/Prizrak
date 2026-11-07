@@ -69,7 +69,7 @@ void Controllore::passo(double t, double dt, const QuadroRadar& quadro, bool mil
             fatti_.push_back({FattoCielo::Tipo::avviso, t, nome_, o.nominativo + ", traffico sconosciuto vicino", k.id_vero});
             // dalla parte opposta a dove sta l'eco, rispetto alla sua rotta. Oltre 30° con i passeggeri non si fa: dossier 23 §6.10
             const double lato = o.vx * dy - o.vy * dx;
-            deviazioni_.push_back({o.nominativo, lato > 0.0 ? -30.0 : 30.0, 180.0});
+            deviazioni_.push_back({o.nominativo, lato > 0.0 ? -30.0 : 30.0, 180.0, true, k.x, k.y, {}});
             fatti_.push_back({FattoCielo::Tipo::deviazione, t, nome_, o.nominativo + " vira di 30 gradi", k.id_vero});
         }
         const double p = militari_in_sala ? P_CHIAMA_IN_SALA : P_CHIAMA_FUORI;
@@ -93,7 +93,7 @@ void Controllore::passo(double t, double dt, const QuadroRadar& quadro, bool mil
                 const auto n0 = static_cast<std::uint64_t>(std::min(a.numero, b.numero)), n1 = static_cast<std::uint64_t>(std::max(a.numero, b.numero));
                 if (!coppie_.insert((n0 << 32) | n1).second) continue;
                 const double lato = b.vx * dy - b.vy * dx;
-                deviazioni_.push_back({b.nominativo, lato > 0.0 ? 30.0 : -30.0, 120.0});
+                deviazioni_.push_back({b.nominativo, lato > 0.0 ? 30.0 : -30.0, 120.0, false, 0.0, 0.0, a.nominativo});
                 fatti_.push_back({FattoCielo::Tipo::separa, t, nome_, b.nominativo + " vira per " + a.nominativo, 0});
                 ++separazioni_;
             }

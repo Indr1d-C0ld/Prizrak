@@ -387,6 +387,15 @@ void ScenaReplay::disegna_pannello(Tela& t) {
         b7_.disegna(t, PANNELLO.x + 6, y - 2, maiuscolo(q.nome()) + ": " + std::to_string(q.tracce().size()) + " TR, " + std::to_string(q.quante(Correlazione::sconosciuta)) + " IGNOTE", q.quante(Correlazione::sconosciuta) > 0 ? ROSSO : GRIGIO);
         y += 8;
     }
+    if (const VoliVivi* w = v.voli_vivi()) {
+        // chi vola da sé attorno al Prizrak, e quante trasmissioni ci sono nell'aria adesso
+        int in_aria = 0;
+        if (const EtereRadio* e = v.etere())
+            for (const Trasmissione& q : e->recenti())
+                if (q.t0 <= v.ora_cielo() * 3600.0 && q.t1 > v.ora_cielo() * 3600.0) ++in_aria;
+        b7_.disegna(t, PANNELLO.x + 6, y - 2, "VIVI " + std::to_string(w->attivi()) + "+" + std::to_string(w->pieni()) + ", RADIO " + std::to_string(in_aria) + " IN ARIA", GRIGIO);
+        y += 8;
+    }
     b7_.disegna(t, PANNELLO.x + 6, y, "VISTO ALMENO UNA VOLTA", GRIGIO);
     y += 12;
     for (const std::size_t i : radar_nel_pannello(*d, b)) {

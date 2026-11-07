@@ -1619,7 +1619,7 @@ TEST_CASE("corpi: ogni modello ha massa e volume, per il modello di danno") {
             CHECK(m.volume_m3 > 0.0);
             ++quanti;
         }
-    CHECK(quanti == 1200);
+    CHECK(quanti == 1202);
 }
 
 TEST_CASE("scoppio: Kingery-Bulmash dà la tabella del dossier 16 §2.4") {

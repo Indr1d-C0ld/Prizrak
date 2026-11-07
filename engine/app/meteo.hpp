@@ -46,6 +46,8 @@ struct StatoMeteo {
     }
 };
 
+// La nebbia di radiazione sta nelle valli, a banchi (dossier 07 §3.4). C'è la nebbia nel teatro: c'è anche lì? Dipende dal giorno, dal posto e da quanto è basso. Lo stato resta uno solo: questa è la sua geografia, per ora per chi deve sapere se in un aeroporto si atterra. STIMA
+bool nebbia_locale(int giorno_anno, double x, double y, double z_suolo);
 // La temperatura media in aria, °C: Meiningen 1981–1990, fra gennaio e luglio secondo il giorno dell'anno (dossier 07 §2.6)
 double temperatura_aria(int giorno_anno, double z_m);
 // Il criterio di Schmidt-Appleman (dossier 07 §4.1): se a quella temperatura, quota e umidità sull'acqua (da 0 a 1) un motore con quel rendimento lascia la scia

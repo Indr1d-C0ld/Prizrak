@@ -59,7 +59,7 @@ TEST_CASE("traffico aereo: ogni aereo è coerente: arriva dove riparte, con lo s
         if (!a.fissato) {
             // arriva sulla pista, davvero: l'ultimo punto è l'aeroporto
             CHECK(std::hypot(v.punti.back().x - a.x, v.punti.back().y - a.y) < 2500.0);
-            CHECK(v.punti.back().z == doctest::Approx(a.z));
+            CHECK(std::abs(v.punti.back().z - a.z) < 40.0);   // sul cemento del suo tratto
         }
         per_coda[v.coda].push_back(&v);
     }
@@ -153,7 +153,7 @@ TEST_CASE("traffico aereo: il corridoio sta sotto i 10 000 piedi, gli altri in q
         }
     REQUIRE(lh != nullptr);
     const auto& da = c.aeroporti()[static_cast<std::size_t>(lh->da)];
-    CHECK(lh->posa(lh->t_partenza).z == doctest::Approx(da.z));
+    CHECK(std::abs(lh->posa(lh->t_partenza).z - da.z) < 40.0);
     CHECK(lh->posa(lh->t_partenza + 1.0).a_terra);
     CHECK(lh->posa(lh->t_stacco + 900.0).z > 1000.0);
     CHECK(lh->posa(lh->t_arrivo - 1.0).faro);

@@ -40,6 +40,8 @@ GenereVolo genere_da(const std::string& s) {
     throw std::runtime_error("traffico aereo: genere sconosciuto «" + s + "»");
 }
 
+constexpr double RACCORDO_M = 560.0, PIAZZOLE_M = 700.0;   // quanto di lato alla pista stanno il raccordo e la fila delle piazzole. STIMA: dietro gli edifici del catalogo dei luoghi
+
 }  // namespace
 
 PosaVolo VoloCalendario::posa(double t) const {
@@ -72,7 +74,7 @@ PosaVolo VoloCalendario::posa(double t) const {
 }
 
 int VoloCalendario::codice_a(double t) const {
-    if (transponder_guasto) return -1;
+    if (transponder_guasto || (colpito && t >= t_colpito)) return -1;
     if (t >= t_imprevisto && (imprevisto == Imprevisto::rientro || imprevisto == Imprevisto::motore || imprevisto == Imprevisto::medico)) return 7700;
     return codice_ssr;
 }
@@ -161,6 +163,7 @@ bool VoloCalendario::riattacca(double t_g, double vf) {
     for (std::size_t k = i + 1; k < punti.size(); ++k) punti[k].t += piu;
     punti.insert(punti.begin() + static_cast<std::ptrdiff_t>(i) + 1, giro.begin(), giro.end());
     t_arrivo += piu, t_contatto += piu;
+    t_riattacca = t_g;
     return true;
 }
 
@@ -175,6 +178,13 @@ PosaVolo VoloCalendario::posa_liscia(double t) const {
     // la virata: dalla velocità angolare, senza esagerare come non esagera una linea
     const double giro = std::remainder(std::atan2(b.x - x0, b.y - y0) - std::atan2(x0 - a.x, y0 - a.y), 2.0 * std::numbers::pi) / tau;
     p.rollio = std::clamp(std::atan(p.velocita * giro / 9.80665) / G_RAD, -25.0, 25.0);
+    if (colpito && t >= t_colpito) {
+        // il relitto: si avvita, col muso che cade
+        p.rollio = std::fmod((t - t_colpito) * 45.0, 360.0);
+        p.beccheggio = -std::min((t - t_colpito) * 4.0, 60.0);
+        p.prua = std::fmod(p.prua + (t - t_colpito) * 20.0, 360.0);
+        p.faro = false;
+    }
     return p;
 }
 
@@ -212,7 +222,9 @@ bool CalendarioAereo::devia(const std::string& nominativo, double t, double grad
         for (VoloCalendario& d : voli_)
             if (d.coda == v.coda && d.t_partenza > prima && d.t_partenza < v.t_arrivo + scalo_min) {
                 const double piu = v.t_arrivo + scalo_min - d.t_partenza;
-                d.t_partenza += piu, d.t_arrivo += piu, d.t_stacco += piu, d.t_contatto += piu, d.fermo_fino += piu, d.ritardo_s += piu;
+                d.t_partenza += piu, d.t_arrivo += piu, d.t_stacco += piu, d.t_contatto += piu, d.fermo_fino += piu, d.ritardo_s += piu, d.t_al_punto += piu, d.t_via += piu;
+                if (d.t_riattacca > 0.0) d.t_riattacca += piu;
+                d.t_imprevisto += piu;
                 for (auto& q : d.punti) q.t += piu;
                 v.fermo_fino = d.t_partenza;
                 break;
@@ -231,6 +243,40 @@ bool CalendarioAereo::a_est(double x, double y) const {
         if ((a[1] > y) != (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) dentro = !dentro;
     }
     return dentro;
+}
+
+void VoloCalendario::cade(double t, const Suolo& suolo) {
+    const PosaVolo p = posa(t);
+    std::vector<Punto> nuovi;
+    for (const Punto& k : punti)
+        if (k.t <= t) nuovi.push_back(k);
+    nuovi.push_back({t, p.x, p.y, p.z});
+    // STIME: la resistenza mangia la velocità in avanti in 20 s; il relitto scende a 90 m/s, e gira mentre cade
+    constexpr double DT = 2.0, TAU_AVANTI = 20.0, TAU_GIU = 8.0, GIU_MS = -90.0, GIRO_G = 25.0;
+    const double pr = p.prua * G_RAD;
+    const double av = std::sqrt(std::max(p.velocita * p.velocita - p.vz * p.vz, 0.0));
+    double x = p.x, y = p.y, z = p.z, vx = std::sin(pr) * av, vy = std::cos(pr) * av, vz = p.vz, q = t;
+    for (int i = 0; i < 600; ++i) {
+        const double giro = GIRO_G * G_RAD * DT, c = std::cos(giro), s = std::sin(giro), wx = vx * c + vy * s, wy = vy * c - vx * s;
+        const double f = std::exp(-DT / TAU_AVANTI);
+        vx = wx * f, vy = wy * f;
+        vz += (GIU_MS - vz) * (1.0 - std::exp(-DT / TAU_GIU));
+        x += vx * DT, y += vy * DT, z += vz * DT;
+        q += DT;
+        const double s0 = suolo ? suolo(x, y) : 0.0;
+        if (z <= s0) {
+            nuovi.push_back({q, x, y, s0});
+            break;
+        }
+        nuovi.push_back({q, x, y, z});
+    }
+    if (nuovi.back().t <= t) nuovi.push_back({t + 1.0, p.x, p.y, p.z});
+    punti = std::move(nuovi);
+    colpito = true;
+    t_colpito = t;
+    decolla = false, atterra = false, terra_testa = 0, terra_coda = 0;
+    t_arrivo = t_contatto = fermo_fino = punti.back().t;
+    imprevisto = Imprevisto::niente;
 }
 
 bool VoloCalendario::passa_entro(double x, double y, double raggio, double t0, double t1) const {
@@ -256,6 +302,7 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
         throw std::runtime_error(file + ": riga " + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
     }
     CalendarioAereo c;
+    c.terreno_ = &terreno;
     if (const auto* r = radice["regole"].as_table()) {
         c.ritardo_p_ = (*r)["ritardo_probabilita"].value_or(c.ritardo_p_);
         c.ritardo_max_s_ = (*r)["ritardo_max_min"].value_or(45.0) * 60.0;
@@ -299,9 +346,13 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             k.fissato = t["fissato"].value_or(false);
             k.noto_est = t["noto_est"].value_or(false);
             k.grande = t["grande"].value_or(false);
+            k.pista_m = t["pista_m"].value_or(k.pista_m);
+            k.corsa_m = std::clamp(0.4 * k.pista_m, 400.0, 1500.0);   // STIMA: sta dentro la pista che si vede
             if (k.lontano) k.z = 100.0;   // oltre il bordo non c'è terreno: non conta, là sopra si è in quota
             c.aeroporti_.push_back(std::move(k));
         }
+    c.piazzali_.reserve(c.aeroporti_.size());
+    for (const AeroportoRete& a : c.aeroporti_) c.piazzali_.push_back(c.costruisci_piazzale(a));
     // gli alternati: dopo che tutti gli aeroporti ci sono
     if (const auto* a = radice["aeroporto"].as_array())
         for (std::size_t i = 0; i < a->size(); ++i)
@@ -362,6 +413,7 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
             double x = 0, y = 0;
             terreno.metri((*q)[0].value_or(0.0), (*q)[1].value_or(0.0), x, y);
             punti[std::string(k.str())] = {x, y};
+            c.punti_nominati_.push_back({std::string(k.str()), x, y});
         }
     if (const auto* a = radice["servizio"].as_array())
         for (const auto& n : *a) {
@@ -409,13 +461,13 @@ void CalendarioAereo::prepara_volo(VoloCalendario& v, const Servizio& s, bool al
         double x, y;
     };
     std::vector<P> strada;
-    constexpr double FINALE_M = 18000.0, SALITA_DRITTA_M = 8000.0, CORSA_M = 1500.0;   // la corsa, in decollo e in atterraggio: STIMA
+    constexpr double FINALE_M = 18000.0, SALITA_DRITTA_M = 8000.0;
     v.decolla = !da.fissato, v.atterra = !a.fissato;
     const double pa = da.pista_deg * G_RAD, pf = a.pista_deg * G_RAD;
     // la corsa parte dalla testata, e si stacca al centro della pista: i dati hanno il centro, non le testate
     if (da.fissato) strada.push_back({da.x, da.y});
     else {
-        strada.push_back({da.x - std::sin(pa) * CORSA_M, da.y - std::cos(pa) * CORSA_M});
+        strada.push_back({da.x - std::sin(pa) * da.corsa_m, da.y - std::cos(pa) * da.corsa_m});
         strada.push_back({da.x + std::sin(pa) * SALITA_DRITTA_M, da.y + std::cos(pa) * SALITA_DRITTA_M});
     }
     std::vector<std::array<double, 2>> via = s.via;
@@ -444,9 +496,9 @@ void CalendarioAereo::prepara_volo(VoloCalendario& v, const Servizio& s, bool al
     const double v_salita = k.tas_ms * 0.72, v_crociera = livello < 3500.0 ? std::min(k.tas_ms, 150.0) : k.tas_ms, v_discesa = k.tas_ms * 0.78, v_finale = k.vat_ms * 1.1;
     // il finale è a tre gradi; la discesa arriva sul suo inizio. Chi vola basso lo comincia dalla sua quota
     double cima = livello;
-    const double z_finale = a.fissato ? livello : std::min(z1 + (FINALE_M - CORSA_M) * std::tan(3.0 * G_RAD), livello);
+    const double z_finale = a.fissato ? livello : std::min(z1 + (FINALE_M - a.corsa_m) * std::tan(3.0 * G_RAD), livello);
     const double giu_lungo = a.fissato ? lunga : lunga - FINALE_M;   // dove comincia il finale
-    const double corsa = da.fissato ? 0.0 : CORSA_M;
+    const double corsa = da.fissato ? 0.0 : da.corsa_m;
     double d_sale = da.fissato ? 0.0 : (cima - z0) / k.salita_ms * v_salita;
     double d_giu = a.fissato ? 0.0 : (cima - z_finale) / k.discesa_ms * v_discesa;
     const double utile = giu_lungo - corsa;
@@ -457,7 +509,7 @@ void CalendarioAereo::prepara_volo(VoloCalendario& v, const Servizio& s, bool al
         d_sale = (cima - z0) / k.salita_ms * v_salita;
         d_giu = (cima - z_finale) / k.discesa_ms * v_discesa;
     }
-    const double d_cima = corsa + d_sale, inizio_giu = giu_lungo - d_giu, tocca = a.fissato ? lunga : lunga - CORSA_M;
+    const double d_cima = corsa + d_sale, inizio_giu = giu_lungo - d_giu, tocca = a.fissato ? lunga : lunga - a.corsa_m;
 
     // tutti gli stacchi lungo la strada, in ordine: i vertici, la corsa, la cima, l'inizio della discesa, il finale, il contatto
     std::vector<double> stacchi = d;
@@ -492,18 +544,24 @@ void CalendarioAereo::prepara_volo(VoloCalendario& v, const Servizio& s, bool al
     double t = v.t_partenza;
     v.terra_testa = 0;
     if (!da.fissato) {
+        // Dalla piazzola al raccordo, lungo il raccordo fino alla testata, poi al punto d'attesa. Quando tocca, in pista
         double px = 0, py = 0;
         piazzola(v.coda, da, px, py);
-        const double destra_x = std::cos(pa), destra_y = -std::sin(pa);
-        const P testata = strada.front(), attesa{testata.x + destra_x * 150.0, testata.y + destra_y * 150.0};
+        const double destra_x = std::cos(pa), destra_y = -std::sin(pa), ax = std::sin(pa), ay = std::cos(pa);
+        const double lungo = (px - da.x) * ax + (py - da.y) * ay;
+        const P testata = strada.front(), ingresso{da.x + destra_x * RACCORDO_M + ax * lungo, da.y + destra_y * RACCORDO_M + ay * lungo};
+        const P in_fondo{testata.x + destra_x * RACCORDO_M, testata.y + destra_y * RACCORDO_M}, attesa{testata.x + destra_x * 150.0, testata.y + destra_y * 150.0};
         const double rullaggio = (da.grande ? 300.0 + 300.0 * uniforme(h, 9) : 120.0 + 120.0 * uniforme(h, 9)) + v_attesa_pista_;
-        const double arrivo = t + std::hypot(attesa.x - px, attesa.y - py) / TAXI_MS;
-        const double via_s = std::max(t + rullaggio, arrivo + 20.0);
-        v.punti.push_back({t, px, py, da.z});
-        v.punti.push_back({arrivo, attesa.x, attesa.y, da.z});
-        v.punti.push_back({via_s - 15.0, attesa.x, attesa.y, da.z});
+        const double inizio = t;
+        v.punti.push_back({t, px, py, su_cemento(da, px, py)});
+        int tratti = a_terra_fino(v.punti, t, da, ingresso.x, ingresso.y, TAXI_MS);
+        tratti += a_terra_fino(v.punti, t, da, in_fondo.x, in_fondo.y, TAXI_MS);
+        tratti += a_terra_fino(v.punti, t, da, attesa.x, attesa.y, TAXI_MS);
+        const double t3 = t, via_s = std::max(inizio + rullaggio, t3 + 20.0);
+        v.punti.push_back({via_s - 15.0, attesa.x, attesa.y, v.punti.back().z});
+        v.t_al_punto = t3, v.t_via = via_s;
         t = via_s;
-        v.terra_testa = 4;   // i tre tratti e la corsa
+        v.terra_testa = tratti + 3;   // il rullaggio, la sosta, l'ingresso in pista e la corsa
     }
     for (std::size_t i = 0; i < stacchi.size(); ++i) {
         const P p = punto_a(stacchi[i]);
@@ -518,27 +576,89 @@ void CalendarioAereo::prepara_volo(VoloCalendario& v, const Servizio& s, bool al
 }
 
 void CalendarioAereo::piazzola(int coda, const AeroportoRete& a, double& x, double& y) const {
-    // STIMA: una fila di piazzole a lato della pista, 70 m l'una. Stessa coda, stessa piazzola: arriva dove poi riparte. I dati non hanno i piazzali veri
-    constexpr int QUANTE = 40;
-    const double pr = a.pista_deg * G_RAD, destra_x = std::cos(pr), destra_y = -std::sin(pr), fila = 70.0 * ((coda * 7) % QUANTE - QUANTE / 2);
-    x = a.x + destra_x * 700.0 + std::sin(pr) * fila;
-    y = a.y + destra_y * 700.0 + std::cos(pr) * fila;
+    // STIMA: una fila di piazzole a lato della pista, 70 m l'una, dietro il raccordo. Stessa coda, stessa piazzola: arriva dove poi riparte. Le piante vere dei piazzali non si sono trovate
+    const int quante = piazzole(a.grande);
+    const double pr = a.pista_deg * G_RAD, destra_x = std::cos(pr), destra_y = -std::sin(pr), fila = 70.0 * (numero_piazzola(coda, a.grande) - 1 - quante / 2);
+    x = a.x + destra_x * PIAZZOLE_M + std::sin(pr) * fila;
+    y = a.y + destra_y * PIAZZOLE_M + std::cos(pr) * fila;
 }
 
 void CalendarioAereo::aggiungi_rullaggio_finale(VoloCalendario& v, const AeroportoRete& a, double t_centro) const {
+    // Finisce la corsa, esce oltre la metà della pista (davanti alla torre non si taglia), raggiunge il raccordo e di lì la sua piazzola. Il rullaggio dà anche il tempo minimo
     double px = 0, py = 0;
     piazzola(v.coda, a, px, py);
-    const VoloCalendario::Punto c = v.punti.back();
-    const double dentro = std::max(std::hypot(px - c.x, py - c.y) / 10.0, a.grande ? 180.0 : 60.0);
-    v.punti.push_back({t_centro + dentro, px, py, a.z});
-    v.t_arrivo = t_centro + dentro;
-    v.terra_coda = 2;   // la corsa e il rullaggio
+    const double pr = a.pista_deg * G_RAD, ax = std::sin(pr), ay = std::cos(pr), dx = std::cos(pr), dy = -std::sin(pr);
+    const double uscita = std::min(800.0, a.pista_m / 2.0 - 50.0);
+    const double lungo = (px - a.x) * ax + (py - a.y) * ay;
+    constexpr double TAXI_MS = 10.0, FRENA_MS = 20.0;
+    double t = t_centro + uscita / FRENA_MS;
+    v.punti.push_back({t, a.x + ax * uscita, a.y + ay * uscita, a.z});
+    int tratti = 2;   // la corsa e il pezzo fino all'uscita
+    tratti += a_terra_fino(v.punti, t, a, a.x + ax * uscita + dx * RACCORDO_M, a.y + ay * uscita + dy * RACCORDO_M, TAXI_MS);
+    tratti += a_terra_fino(v.punti, t, a, a.x + ax * lungo + dx * RACCORDO_M, a.y + ay * lungo + dy * RACCORDO_M, TAXI_MS);
+    tratti += a_terra_fino(v.punti, t, a, px, py, TAXI_MS);
+    v.t_arrivo = t;
+    v.terra_coda = tratti;
+}
+
+std::vector<CalendarioAereo::TrattoPiazzale> CalendarioAereo::costruisci_piazzale(const AeroportoRete& a) const {
+    std::vector<TrattoPiazzale> f;
+    if (a.fissato || a.lontano) return f;
+    const double pr = a.pista_deg * G_RAD, ax = std::sin(pr), ay = std::cos(pr), dx = std::cos(pr), dy = -std::sin(pr);
+    const double fila = 70.0 * piazzole(a.grande);
+    constexpr double TRATTO_M = 300.0, CENTRO_PIAZZALE_M = (RACCORDO_M + PIAZZOLE_M) / 2.0;
+    const double r0 = -fila / 2.0 - 60.0, r1 = fila / 2.0 + 60.0;
+    for (double q = r0 + TRATTO_M / 2.0; q - TRATTO_M / 2.0 < r1; q += TRATTO_M)
+        f.push_back({a.x + ax * q + dx * CENTRO_PIAZZALE_M, a.y + ay * q + dy * CENTRO_PIAZZALE_M, a.z, a.pista_deg, false});
+    // il raccordo dalla fila alle due teste, e i pezzi di traverso fino alla pista
+    const double da = -a.corsa_m, uscita = std::min(800.0, a.pista_m / 2.0 - 50.0);
+    for (double q = da - TRATTO_M / 2.0; q < std::max(uscita, r1) + TRATTO_M / 2.0; q += TRATTO_M) {
+        if (q - TRATTO_M / 2.0 > r0 && q + TRATTO_M / 2.0 < r1) continue;
+        f.push_back({a.x + ax * q + dx * RACCORDO_M, a.y + ay * q + dy * RACCORDO_M, a.z, a.pista_deg, true});
+    }
+    for (const double q : {da, uscita})
+        for (double l = TRATTO_M / 2.0 - 20.0; l < RACCORDO_M; l += TRATTO_M)
+            f.push_back({a.x + ax * q + dx * l, a.y + ay * q + dy * l, a.z, a.pista_deg + 90.0, true});
+    // ogni tratto sulla quota più alta sotto di lui, come la pista del catalogo: sopra il cemento non deve spuntare il terreno
+    if (terreno_)
+        for (TrattoPiazzale& k : f) {
+            const double q = k.prua * G_RAD, kx = std::sin(q), ky = std::cos(q), l = 150.0, w = k.raccordo ? 12.5 : 150.0;
+            for (const double u : {-l, 0.0, l})
+                for (const double e : {-w, 0.0, w}) k.z = std::max(k.z, terreno_->quota(k.x + kx * u + ky * e, k.y + ky * u - kx * e));
+        }
+    return f;
+}
+
+double CalendarioAereo::su_cemento(const AeroportoRete& a, double x, double y) const {
+    const auto i = static_cast<std::size_t>(&a - aeroporti_.data());
+    if (i >= piazzali_.size()) return a.z;
+    // quello col cemento più alto, dove due si toccano
+    double z = -1e9;
+    for (const TrattoPiazzale& k : piazzali_[i]) {
+        const double q = k.prua * G_RAD, kx = std::sin(q), ky = std::cos(q), l = (x - k.x) * kx + (y - k.y) * ky, e = (x - k.x) * ky - (y - k.y) * kx;
+        if (std::abs(l) <= 150.0 && std::abs(e) <= (k.raccordo ? 12.5 : 150.0)) z = std::max(z, k.z);
+    }
+    return z > -1e8 ? z : a.z;
+}
+
+int CalendarioAereo::a_terra_fino(std::vector<VoloCalendario::Punto>& punti, double& t, const AeroportoRete& a, double x1, double y1, double v_ms) const {
+    constexpr double PASSO_M = 150.0;
+    const VoloCalendario::Punto da = punti.back();
+    const double d = std::hypot(x1 - da.x, y1 - da.y);
+    const int n = std::max(static_cast<int>(std::ceil(d / PASSO_M)), 1);
+    for (int i = 1; i <= n; ++i) {
+        const double f = static_cast<double>(i) / n, x = da.x + (x1 - da.x) * f, y = da.y + (y1 - da.y) * f;
+        punti.push_back({t + d * f / v_ms, x, y, su_cemento(a, x, y)});
+    }
+    t += d / v_ms;
+    return n;
 }
 
 void CalendarioAereo::chiudi_su(VoloCalendario& v, double t, int aeroporto) const {
     const AeroportoRete& a = aeroporti_[static_cast<std::size_t>(aeroporto)];
     const TipoAereo& k = tipi_[static_cast<std::size_t>(v.tipo)];
-    constexpr double FINALE_M = 18000.0, CORSA_M = 1500.0;
+    constexpr double FINALE_M = 18000.0;
+    const double CORSA_M = a.corsa_m;
     const PosaVolo p = v.posa(t);
     std::vector<VoloCalendario::Punto> nuovi;
     for (const auto& q : v.punti)
@@ -565,11 +685,21 @@ void CalendarioAereo::chiudi_su(VoloCalendario& v, double t, int aeroporto) cons
     aggiungi_rullaggio_finale(v, a, tt);
 }
 
-void CalendarioAereo::colpito(const std::string& nominativo, double t) {
+void CalendarioAereo::colpito(const std::string& nominativo, double t, const VoloCalendario::Suolo& suolo) {
+    int coda = -1;
     for (VoloCalendario& v : voli_)
         if (v.attivo(t) && v.nominativo == nominativo) {
+            coda = v.coda;
+            v.cade(t, suolo);
+            break;
+        }
+    if (coda < 0) return;
+    // quell'aereo non vola più: i voli dopo non ci sono
+    for (VoloCalendario& v : voli_)
+        if (v.coda == coda && v.t_partenza > t) {
             v.colpito = true;
-            v.t_arrivo = v.fermo_fino = t;
+            v.t_colpito = v.t_partenza;
+            v.t_arrivo = v.fermo_fino = v.t_partenza;
         }
 }
 
@@ -710,6 +840,7 @@ void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda
         double ritardo = uniforme(r.h, 2) < ritardo_p_ ? uniforme(r.h, 4) * ritardo_max_s_ : 0.0;
         const AeroportoRete& da = aeroporti_[static_cast<std::size_t>(v.da)];
         const AeroportoRete& arrivo = aeroporti_[static_cast<std::size_t>(v.a)];
+        const int voleva = v.a;
         // Non operato, o guasto a terra: dossier 23 §4.1
         const double x = imprevisti_x_;
         if (uniforme(r.h, 20) < tassi_.non_operato * x) continue;
@@ -810,13 +941,52 @@ void CalendarioAereo::genera_giorno(int giorno_anno, int quale, std::vector<Coda
             // ieri e domani contano solo per quel che tocca oggi
             if (quale < 0 && v.t_arrivo < 86400.0) continue;
             if (quale > 0 && v.t_partenza > 43200.0) continue;
-            v.t_partenza += scarto, v.t_arrivo += scarto, v.t_stacco += scarto, v.t_contatto += scarto, v.t_imprevisto += scarto;
+            v.t_partenza += scarto, v.t_arrivo += scarto, v.t_stacco += scarto, v.t_contatto += scarto, v.t_imprevisto += scarto, v.t_al_punto += scarto, v.t_via += scarto;
+            if (v.t_riattacca > 0.0) v.t_riattacca += scarto;
             for (auto& q : v.punti) q.t += scarto;
         }
         v.oggi = quale == 0;
         v.fermo_fino = v.t_arrivo;
         scelta->ultimo = static_cast<int>(voli_.size());
+        const bool dirottato = v.atterra && v.a != voleva && v.imprevisto != Imprevisto::motore && v.imprevisto != Imprevisto::rientro;
+        const VoloCalendario finito = v;
         voli_.push_back(std::move(v));
+        // Chi è finito all'alternato torna a casa a vuoto, appena là si atterra: chi aspettava quell'aereo aspetta. Dossier 23 §4.1, §8.4
+        if (dirottato && !aeroporti_[static_cast<std::size_t>(finito.a)].fissato) {
+            VoloCalendario w;
+            w.da = finito.a, w.a = voleva;
+            w.genere = GenereVolo::trasferimento;
+            w.coda = finito.coda, w.tipo = finito.tipo;
+            w.nominativo = s.compagnia + " " + std::to_string(9000 + finito.coda % 1000);
+            w.codice_ssr = finito.codice_ssr;
+            w.noto_est = finito.noto_est;
+            const double scalo = tipo_volo.scalo_s * (1.0 - assorbe_);
+            double via = finito.t_arrivo - scarto + scalo;
+            const double blocco = std::hypot(aeroporti_[static_cast<std::size_t>(w.a)].x - aeroporti_[static_cast<std::size_t>(w.da)].x, aeroporti_[static_cast<std::size_t>(w.a)].y - aeroporti_[static_cast<std::size_t>(w.da)].y) / tipo_volo.tas_ms + 1200.0;
+            for (int i = 0; i < 96 && sotto_minimi_ && sotto_minimi_(w.a, via + blocco + scarto); ++i) via += 900.0;
+            w.t_partenza = via;
+            Servizio ritorno;
+            ritorno.da = w.da, ritorno.a = w.a, ritorno.genere = w.genere, ritorno.compagnia = s.compagnia;
+            ritorno.quota_max_m = s.quota_max_m;
+            v_attesa_pista_ = 0.0;
+            prepara_volo(w, ritorno, false, r.h ^ 0x5A5A5A5Aull);
+            for (int i = 0; i < 96 && sotto_minimi_ && sotto_minimi_(w.a, w.t_contatto + scarto); ++i) {
+                w.t_partenza += 900.0;
+                prepara_volo(w, ritorno, false, r.h ^ 0x5A5A5A5Aull);
+            }
+            voli_[static_cast<std::size_t>(scelta->ultimo)].fermo_fino = w.t_partenza + scarto;
+            scelta->dove = w.a;
+            scelta->pronto = w.t_arrivo + scalo + fuori_servizio_s;
+            w.fermo_fino = w.t_arrivo;
+            if (quale != 0) {
+                w.t_partenza += scarto, w.t_arrivo += scarto, w.t_stacco += scarto, w.t_contatto += scarto, w.t_al_punto += scarto, w.t_via += scarto;
+                for (auto& q : w.punti) q.t += scarto;
+                w.fermo_fino = w.t_arrivo;
+            }
+            w.oggi = quale == 0;
+            scelta->ultimo = static_cast<int>(voli_.size());
+            voli_.push_back(std::move(w));
+        }
     }
 }
 

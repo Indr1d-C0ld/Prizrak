@@ -236,7 +236,8 @@ che cambiano a ogni fotogramma.
 | `F8`, AVVIAMENTO | **POMPA ACC.**, **AVVIO** | AVVIO prova a riaccendere il motore fermo, se la pompa è accesa. La spia ACCENS. dice quando sta provando |
 | `F8`, POMPE | **P1**–**P4** | La pompa di T0–T3. Spenta, quel che c'è dentro non arriva ai motori; riaccesa, torna. Chi perde resta chiuso |
 | `F8`, MANETTE | la guida, **FERMO PC** | Le manette vanno lì, anche trascinando; il fermo accende o spegne il postbruciatore |
-| `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 3 e 4 una salva di bengala o chaff; 5 accende la spia di trasmissione; 6 cambia il campo della torretta |
+| `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); 6 cambia il campo della torretta |
+| `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; anche il 121,5; col silenzio il tasto non emette. Si ascolta soltanto: §12.1.5 |
 | `F8`, CONTROMISURE | **SALVA**, **LANCIO** | Quante cartucce per salva: i contatori calano. *I missili non le sentono ancora* |
 | `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
 | `F9`, NAVIGAZIONE | **PR-**, **PR+**, **FIX**, **CORR** | Sceglie il punto prima o dopo, corregge l'inerziale, apre la pagina NAV. Le due righe dicono il prossimo punto vero e con che cosa il calcolatore sa dove sei |
@@ -257,7 +258,6 @@ che cambiano a ogni fotogramma.
 | FRENO AER. | Non c'è nel modello di volo |
 | SEQ. e sequenza dei serbatoi | La sequenza è sempre automatica |
 | PROGR., DISTURBO, LOCALIZZ., volume SPO-15 | Contromisure e guerra elettronica |
-| Radio: CANALE, VOLUME, SOCCORSO, SILENZIO | Nessuno risponde, e non c'è il sonoro. Il display del canale cambia |
 | IFF, compreso il codice | Nessuno interroga |
 | POT.RID, modo NAV/ATT/RIT, IRST, MISTO, PRESSUR., REG., compensatore | La fisiologia, l'IRST e il resto non ci sono ancora; il nastro va sempre |
 

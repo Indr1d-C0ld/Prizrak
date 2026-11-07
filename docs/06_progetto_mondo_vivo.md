@@ -46,7 +46,7 @@ All'inizio del teatro, da seme, data e stato: **il piano di ogni velivolo**, tra
 
 Il passaggio fra i livelli non deve mai contraddire quel che si è visto: è una prova automatica.
 
-**Stato al nodo 51:** i voli sono ancora tutti sul piano, ma il piano ha già rullaggio, attesa, pile, riattaccate, imprevisti e deviazioni. Attivo e pieno non sono ancora serviti: verranno con il volo vicino al giocatore che deve reagire, dal nodo 53.
+**Stato alla 0.52:** i tre livelli ci sono. Sul piano chi è lontano, con rullaggio, attesa, pile, riattaccate, imprevisti e deviazioni. Attivo sotto i 40 km dal Prizrak, pieno sotto gli 8 km, con la reazione di chi ti vede (`app/voli_vivi.*`). Le prove controllano che il passaggio non contraddica quel che si è visto. I dati del livello pieno sono stime.
 
 ### 3.3 Le menti
 
@@ -64,7 +64,7 @@ Ogni fatto del mondo ha quattro valori separati (dossier 23 §8.1): **rilevato, 
 
 ## 4. Radio
 
-Generate dagli eventi, non da una lista di frasi: chi parla è un agente vero che sta facendo quella cosa. Canale AM, uno alla volta, le doppie trasmissioni fanno un fischio. Ritmo, read-back ed errori dai rapporti FAA (dossier 23 §5.8–5.9).
+*Fatto nel nodo 52: testo, borbottio e ascolto. Mancano le voci vere, i militari (nodo 53), il goniometro e la possibilità di rispondere a parole.* Generate dagli eventi, non da una lista di frasi: chi parla è un agente vero che sta facendo quella cosa. Canale AM, uno alla volta, le doppie trasmissioni fanno un fischio. Ritmo, read-back ed errori dai rapporti FAA (dossier 23 §5.8–5.9).
 
 **Il Prizrak ascolta**: basso sente i piloti e non la torre, ma dal read-back capisce l'ordine (§5.11). L'allarme non si sente come «scramble»: se ne sentono gli effetti, come deviazioni e chiamate su 121,5 (§8.3). Rispondere emette e identifica.
 
@@ -128,3 +128,5 @@ Prese con l'utente il 6/11/2026:
 Da confermare:
 
 5. **I nostri.** Proposta: la difesa sovietica e della RDT non sa del Prizrak e gli spara, salvo missione con corridoio concordato, che lascia traccia. Dal nodo 50 i loro radar lo vedono già e ZGS se ne accorge: per ora resta un fatto del debriefing, e chi agisce arriva col nodo 53.
+
+6. **La radio di bordo** (dossier 23 §8.5, punto 5). Scelta di progetto del nodo 52, da confermare: l'R-862 copre la banda civile, una sintonia più il soccorso, venti canali preimpostati, nessun goniometro. Nessuna fonte lo dice: da qui dipende tutto l'ascolto.

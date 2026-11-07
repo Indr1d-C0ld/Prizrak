@@ -54,6 +54,8 @@
 {"modello": "ofab250_270", "massa_kg": 266, "fonte": "dossier 21 §5.1", "conf": "M"},
 {"modello": "ofab250sh", "massa_kg": 275, "fonte": "dossier 21 §5.2: ShN 275, ShL 266", "conf": "M"},
 {"modello": "pista_tratto", "densita_kg_m3": 2300, "nota": "calcestruzzo o asfalto pieno", "stima": "classe piazzale: pista o piazzale", "conf": "B"},
+{"modello": "piazzale_tratto", "densita_kg_m3": 2300, "nota": "calcestruzzo o asfalto pieno", "stima": "classe piazzale: pista o piazzale", "conf": "B"},
+{"modello": "raccordo_tratto", "densita_kg_m3": 2300, "nota": "calcestruzzo o asfalto pieno", "stima": "classe piazzale: pista o piazzale", "conf": "B"},
 {"modello": "ponte_stradale", "densita_kg_m3": 600, "nota": "cassone in c.a. e pile", "stima": "classe viadotto: viadotto o cavalcavia in c.a.: 300 m per 30 m ≈ 27 000 t su 48 000 m³", "conf": "B"},
 {"modello": "portale_at", "densita_kg_m3": 200, "nota": "aste d'acciaio ingrossate dal modello", "stima": "classe aste: traliccio leggero, portale o torre da campo", "conf": "B"},
 {"modello": "prizrak", "massa_kg": 15300, "fonte": "data/aerei/prizrak/aereo.toml [masse] vuoto_kg; dossier 09 §5.1 (massimo: §5.2)", "conf": "B", "nota": "a vuoto; massimo al decollo con piloni esterni in massa_max_kg", "massa_max_kg": 32000},

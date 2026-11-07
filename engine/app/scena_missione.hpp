@@ -40,6 +40,7 @@ public:
     void puntatore(const Puntatore& p) override;
     Rettangolo area_carta() const override;
     bool tono_morse() const override { return fase_ == Fase::volo && volo_->tono_morse(); }
+    SuonoRadio suono_radio() const override { return fase_ == Fase::volo ? volo_->suono_radio() : SuonoRadio{}; }
 
     Fase fase() const { return fase_; }
     VoloProva& volo() { return *volo_; }

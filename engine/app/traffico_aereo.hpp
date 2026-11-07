@@ -31,12 +31,18 @@ struct AeroportoRete {
     bool fissato = false;   // non un aeroporto: l'ingresso di chi viene da lontano, già in quota
     bool noto_est = false;  // chi ci va vola sopra la RDT, e il piano passa di là
     bool grande = false;    // rullaggi lunghi, pile d'attesa
+    double pista_m = 3000.0, corsa_m = 1200.0;   // la corsa di decollo e d'atterraggio, dentro la pista
     std::vector<int> alternati;
 };
 
 struct RadarCivile {
     std::string nome, file, centro;
     double x = 0, y = 0, z = 0;   // z: il suolo
+};
+
+struct PuntoNominato {
+    std::string nome;
+    double x = 0, y = 0;
 };
 
 struct CentroRete {
@@ -63,11 +69,14 @@ struct VoloCalendario {
     bool decolla = true, atterra = true;   // no se viene o va oltre il bordo, già in quota
     int terra_testa = 0, terra_coda = 0;   // quanti tratti a terra all'inizio (rullaggio, attesa, corsa) e alla fine (corsa, rullaggio)
     double t_stacco = 0, t_contatto = 0;   // quando lascia la pista, e quando la tocca
+    double t_al_punto = 0, t_via = 0;      // quando arriva al punto d'attesa, e quando entra in pista
+    double t_colpito = -1.0;               // colpito: da lì cade
     double attesa_s = 0;                   // in pila, sopra la destinazione
     double fermo_fino = 0;                 // resta al parcheggio fino al volo dopo
     Imprevisto imprevisto = Imprevisto::niente;
     double t_imprevisto = 0;
-    bool colpito = false;                  // c'è stato un urto: da lì non esiste più
+    double t_riattacca = 0;                // dove ha riattaccato; 0 se non l'ha fatto
+    bool colpito = false;                  // c'è stato un urto o un missile: cade, e al suolo finisce
     int codice_a(double t) const;          // chi ha un'emergenza mette 7700; radio persa 7600 se è una vera avaria
     bool oggi = true;   // del giorno chiesto, e non la coda di ieri o l'inizio di domani
     struct Punto {
@@ -77,6 +86,9 @@ struct VoloCalendario {
     bool attivo(double t) const { return t >= t_partenza && t < t_arrivo; }
     PosaVolo posa(double t) const;
     PosaVolo posa_liscia(double t) const;   // per il disegno: gli angoli delle aerovie diventano virate
+    using Suolo = std::function<double(double, double)>;
+    void cade(double t, const Suolo& suolo);   // da quell'istante è un relitto: rallenta, si avvita e scende fino al suolo. Dossier 23 §6.12, STIMA
+    std::size_t indice_finale() const { return punti.size() - 2 - static_cast<std::size_t>(terra_coda); }   // dove comincia il finale, se atterra
     // Un controllore lo sposta: vira di quei gradi per quel tempo, poi torna sul piano e arriva più tardi. Falso se è troppo tardi per farlo
     bool devia(double t, double gradi, double durata_s);
     double attendi(double z_pila, double durata_s, double velocita);   // pila d'attesa, sulla discesa: quanto ci ha messo davvero
@@ -97,7 +109,14 @@ public:
     double imprevisti() const { return imprevisti_x_; }
     void rifai() { genera(giorno_, seme_, scala_, imprevisti_x_, sotto_minimi_); }
     void chiudi_su(VoloCalendario& v, double t, int aeroporto) const;   // da lì va dritto a quell'aeroporto, e atterra
-    void colpito(const std::string& nominativo, double t);
+    void colpito(const std::string& nominativo, double t, const VoloCalendario::Suolo& suolo);   // cade; i voli dopo di quell'aereo non ci sono più
+    bool sotto_minimi(int aeroporto, double t) const { return sotto_minimi_ && sotto_minimi_(aeroporto, t); }
+    // Il piazzale: tratti di cemento, nell'asse della pista. STIMA: la fila delle piazzole e il raccordo, non le piante vere
+    struct TrattoPiazzale {
+        double x = 0, y = 0, z = 0, prua = 0;
+        bool raccordo = false;
+    };
+    const std::vector<TrattoPiazzale>& tratti_piazzale(int aeroporto) const { return piazzali_[static_cast<std::size_t>(aeroporto)]; }
 
     const std::vector<VoloCalendario>& voli() const { return voli_; }
     const std::vector<TipoAereo>& tipi() const { return tipi_; }
@@ -108,6 +127,9 @@ public:
     int code() const { return code_; }
     const std::vector<RadarCivile>& radar_civili() const { return radar_civili_; }
     const std::vector<CentroRete>& centri() const { return centri_; }
+    const std::vector<PuntoNominato>& punti_nominati() const { return punti_nominati_; }   // i punti delle aerovie: la radio li nomina
+    static int piazzole(bool grande) { return grande ? 40 : 12; }
+    static int numero_piazzola(int coda, bool grande) { return (coda * 7) % piazzole(grande) + 1; }
     bool a_est(double x, double y) const;   // dall'altra parte del confine interno
     bool devia(const std::string& nominativo, double t, double gradi, double durata_s);
     std::uint64_t impronta() const;   // del calendario: per le prove
@@ -139,6 +161,12 @@ private:
     void prepara_volo(VoloCalendario& v, const Servizio& s, bool al_contrario, std::uint64_t h) const;
     std::vector<RadarCivile> radar_civili_;
     std::vector<CentroRete> centri_;
+    std::vector<PuntoNominato> punti_nominati_;
+    const Terreno* terreno_ = nullptr;
+    std::vector<std::vector<TrattoPiazzale>> piazzali_;   // per aeroporto
+    std::vector<TrattoPiazzale> costruisci_piazzale(const AeroportoRete& a) const;
+    double su_cemento(const AeroportoRete& a, double x, double y) const;   // la quota del cemento lì: si rulla sopra
+    int a_terra_fino(std::vector<VoloCalendario::Punto>& punti, double& t, const AeroportoRete& a, double x1, double y1, double v_ms) const;   // da dov'è fin là, tratto per tratto: quanti tratti
     std::vector<std::array<double, 2>> poligono_est_;
     double transponder_guasto_ = 0.005;
     struct Tassi {

@@ -19,7 +19,7 @@ struct Opzioni {
     bool aiuti = true;               // i cartellini
     double attesa_aiuto_s = 0.5;     // quanto fermo prima del cartellino
     bool uscita_nitida = true;       // multipli interi, o sharp bilinear (F10)
-    int volume = 8;                  // 0–10: il Morse dell'ARK, l'unico suono per ora
+    int volume = 8;                  // 0–10: il Morse dell'ARK
     int volume_generale = 10;        // 0–10
     double tono_hz = 1020.0;         // l'altezza del Morse
     int scala_finestra = 2;

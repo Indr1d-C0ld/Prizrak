@@ -63,6 +63,18 @@ def pista_tratto():
     return m
 
 
+def piazzale_tratto():
+    m = _modello("Tratto di piazzale, 300 × 300 m", "struttura", ["STIMA: non si sono trovate le piante dei piazzali del 1986; ci stanno la fila delle piazzole e il raccordo"])
+    m.scatola(-150, 150, -150, 150, -40, 1, "pista")   # sotto, il terrapieno: il cemento sta alla quota più alta del suo tratto
+    return m
+
+
+def raccordo_tratto():
+    m = _modello("Tratto di raccordo, 300 × 25 m", "struttura", ["STIMA: larghezza da raccordo per aerei di linea"])
+    m.scatola(-150, 150, -12.5, 12.5, -40, 1, "pista")
+    return m
+
+
 def torre_controllo():
     m = _modello("Torre di controllo", "struttura", ["dossier 15 §3.5 [M]", F_STIMA])
     m.scatola(-5, 5, -5, 5, 0, 18, "edificio")
@@ -181,6 +193,8 @@ MODELLI = {
     "reattore": reattore,
     "sala_macchine": sala_macchine,
     "pista_tratto": pista_tratto,
+    "piazzale_tratto": piazzale_tratto,
+    "raccordo_tratto": raccordo_tratto,
     "torre_controllo": torre_controllo,
     "hangar": hangar,
     "radome": radome,

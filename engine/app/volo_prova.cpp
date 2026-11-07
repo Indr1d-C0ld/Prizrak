@@ -253,6 +253,15 @@ void VoloProva::crea_difesa() {
     incontri_visti_.clear();
     scie_sentite_.clear();
     collisione_con_.clear();
+    voli_vivi_.reset();
+    avvistati_.clear();
+    caduti_visti_.clear();
+    voli_piazzali_.clear();
+    etere_.reset();
+    etere_provato_ = false;
+    sentite_.clear();
+    appelli_.clear();
+    sentite_n_ = sentite_soccorso_ = 0;
     aereo_.scia(0.0, 0.0, 0.0, 0.0);
     if (calendario_toccato_ && calendario_) {
         calendario_->rifai();
@@ -1804,6 +1813,7 @@ void VoloProva::esiti_difesa() {
                     const int prima = sistemi_.colpi();
                     sistemi_.scoppio(e.distanza, aereo_);
                     if (regole_.guasti_avionica) avionica_.colpi(sistemi_.colpi() - prima);
+                    if (regole_.guasti_avionica) radio_colpi(sistemi_.colpi() - prima);
                 }
                 break;
             case TipoEvento::distrutto_elemento: {
@@ -1937,6 +1947,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         passo_armi({}, dt);
         esiti_difesa();
         effetti_.passo(dt);
+        if (calendario_ && calendario_toccato_ && passi_ % 60 == 0) caduti_passo();
         return;
     }
 
@@ -2050,6 +2061,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (nel_cielo) {
         quadri_passo(static_cast<double>(passi_) / 60.0, dt);
         cielo_incontri(dt);
+        if (passi_ % 60 == 0) caduti_passo();
+        if (passi_ % 12 == 0) radio_ascolta((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0);
     }
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
@@ -2222,6 +2235,7 @@ void VoloProva::mondo_modelli(Tela& t, const Camera& cam, double temperatura) {
     if (!soccorsi_vivi_.empty()) resa_->disegna_istanze(t, cam, soccorsi_vivi_, 0.0);
     if (!scena_mondo_.luci.empty()) resa_->disegna_luci(t, cam, scena_mondo_.luci);
     voli_nel_cielo(cam, temperatura);
+    if (!voli_piazzali_.empty()) resa_->disegna_istanze(t, cam, voli_piazzali_, 0.0);
     if (!voli_puntini_.empty()) resa_->disegna_puntini(t, cam, voli_puntini_, temperatura);
     if (!voli_istanze_.empty()) resa_->disegna_istanze(t, cam, voli_istanze_, 0.0);
     if (!voli_luci_.empty()) resa_->disegna_luci(t, cam, voli_luci_);
@@ -2242,11 +2256,19 @@ bool VoloProva::prepara_calendario() {
             const int giorno = cielo_giorno_ + static_cast<int>(std::floor(t / 86400.0));
             const double ora = std::fmod(t + 864000.0, 86400.0) / 3600.0;
             const StatoMeteo m = regime_fisso_.empty() ? meteo_dati_.a(giorno, ora) : meteo_dati_.fisso(regime_fisso_);
-            return m.nebbia || m.visibilita_m < 550.0;
+            const AeroportoRete& q = calendario_->aeroporti()[static_cast<std::size_t>(aeroporto)];
+            return m.nebbia ? nebbia_locale(giorno, q.x, q.y, q.z) : m.visibilita_m < 550.0;
         };
         calendario_->genera(cielo_giorno_, seme, regole_.traffico_aereo, regole_.imprevisti, sotto_minimi);
     }
     return true;
+}
+
+PosaVolo VoloProva::posa_volo(int i, double t, bool liscia) const {
+    PosaVolo p;
+    if (voli_vivi_ && voli_vivi_->posa(i, p)) return p;
+    const VoloCalendario& v = calendario_->voli()[static_cast<std::size_t>(i)];
+    return liscia ? v.posa_liscia(t) : v.posa(t);
 }
 
 bool VoloProva::cielo_passo() {
@@ -2257,10 +2279,15 @@ bool VoloProva::cielo_passo() {
     piani_cielo_.clear();
     bersagli_cielo_.push_back(bersaglio());
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+    // chi è vicino vola da sé: virate vere, e può reagire. Se poi il calendario si rifà, si riparte da capo
+    if (!voli_vivi_) voli_vivi_ = std::make_unique<VoliVivi>(*calendario_, DatiAereo::carica(dati_ + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(dati_ + "/aerei/prizrak/comandi_volo.toml"));
+    voli_vivi_->passo(t_s, 1.0 / 60.0, aereo_.stato().x, aereo_.stato().y, aereo_.stato().z);
     constexpr int ID_VOLI = 1000;   // sotto ci sono il Prizrak e chi verrà
-    for (const VoloCalendario& v : calendario_->voli()) {
+    const auto& voli = calendario_->voli();
+    for (std::size_t n = 0; n < voli.size(); ++n) {
+        const VoloCalendario& v = voli[n];
         if (!v.attivo(t_s)) continue;
-        const PosaVolo p = v.posa_liscia(t_s);
+        const PosaVolo p = posa_volo(static_cast<int>(n), t_s, true);
         const auto& tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)];
         piani_cielo_.push_back({v.transponder_guasto ? v.codice_ssr : v.codice_a(t_s), &v.nominativo, p.x, p.y, v.transponder_guasto, v.noto_est});
         if (p.a_terra) continue;   // sulla pista non lo vede nessuno che conti
@@ -2319,10 +2346,35 @@ void VoloProva::quadri_passo(double t, double dt) {
         c->controllore.fatti().clear();
         const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
         for (const Deviazione& d : c->controllore.deviazioni())
-            if (calendario_->devia(d.nominativo, t_s, d.verso_gradi, d.durata_s)) calendario_toccato_ = true;
+        {
+            // l'ordine va per radio: il volo vira quando l'ha ripetuto. Chi non è su una frequenza nostra vira da solo
+            etere_prepara();
+            if (!etere_ || !etere_->deviazione(d.nominativo, t_s, d.verso_gradi, d.durata_s, d.ignoto, d.eco_x, d.eco_y, d.per_chi))
+                if (calendario_->devia(d.nominativo, t_s, d.verso_gradi, d.durata_s)) calendario_toccato_ = true;
+        }
         c->controllore.deviazioni().clear();
         // la chiamata ai militari: all'ovest allerta la difesa. All'est, per ora, resta un fatto
-        if (c->controllore.chiamata_arrivata(t) && !c->est) difesa_->allerta_da_fuori(t);
+        if (c->controllore.chiamata_arrivata(t) && !c->est) {
+            difesa_->allerta_da_fuori(t);
+            appello_previsto(t);
+        }
+    }
+    etere_passo((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, t);
+}
+
+void VoloProva::caduti_passo() {
+    // Chi è caduto arriva al suolo: lo scoppio, il fuoco, e il mondo lo sente. STIMA: l'energia del carburante rimasto, una tonnellata e mezza di tritolo
+    constexpr double SCOPPIO_KG = 1500.0, FUOCO_S = 3600.0;
+    const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+    const auto& voli = calendario_->voli();
+    for (std::size_t i = 0; i < voli.size(); ++i) {
+        const VoloCalendario& v = voli[i];
+        if (!v.colpito || v.t_arrivo <= v.t_colpito || t_s < v.t_arrivo || !caduti_visti_.insert(static_cast<int>(i)).second) continue;
+        const auto& q = v.punti.back();
+        effetti_.esplosione(q.x, q.y, q.z, 30.0, false);
+        accendi_fuoco(q.x, q.y, q.z, FUOCO_S);
+        colpo_mondo(q.x, q.y, q.z, SCOPPIO_KG);
+        fatti_cielo_.push_back({FattoCielo::Tipo::incontro, static_cast<double>(passi_) / 60.0, "Relitto", v.nominativo + " al suolo", 1});
     }
 }
 
@@ -2331,11 +2383,13 @@ void VoloProva::cielo_incontri(double) {
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, t = static_cast<double>(passi_) / 60.0;
     const auto avanti = aereo_.verso_mondo({1, 0, 0}), destra = aereo_.verso_mondo({0, 1, 0}), giu = aereo_.verso_mondo({0, 0, 1});
     double aria_x = 0.0, aria_y = 0.0, aria_z = 0.0, diff_ali = 0.0;
-    constexpr double SEMIAPERTURA_PRIZRAK = 7.0, ALTO_M = 10.0, QUASI_M = 300.0, VICINO_SCIA_M = 60000.0, SCIA_VITA_S = 170.0, SCIA_SCENDE_MS = 2.0, SCIA_FERMA_M = 275.0, SCIA_RAGGIO_M = 300.0;
-    for (const VoloCalendario& v : calendario_->voli()) {
+    constexpr double SEMIAPERTURA_PRIZRAK = 7.0, ALTO_M = 10.0, QUASI_M = 300.0, VICINO_SCIA_M = 60000.0, SCIA_VITA_S = 170.0, SCIA_SCENDE_MS = 2.0, SCIA_FERMA_M = 275.0, SCIA_RAGGIO_M = 300.0, VISTA_GIORNO_M = 1500.0, VISTA_NOTTE_M = 300.0;
+    const auto& voli = calendario_->voli();
+    for (std::size_t n = 0; n < voli.size(); ++n) {
+        const VoloCalendario& v = voli[n];
         if (!v.attivo(t_s)) continue;
-        const PosaVolo p = v.posa(t_s);
-        if (p.a_terra) continue;
+        const PosaVolo p = posa_volo(static_cast<int>(n), t_s, false);
+        if (p.a_terra || v.colpito) continue;
         const TipoAereo& tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)];
         const double oriz = std::hypot(p.x - s.x, p.y - s.y), su = p.z - s.z;
         if (oriz > VICINO_SCIA_M) continue;
@@ -2347,21 +2401,34 @@ void VoloProva::cielo_incontri(double) {
             annota("COLLISIONE CON " + v.nominativo);
             segna("COLLISIONE");
             fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, "Collisione", "con " + v.nominativo + ": non si può più negare niente", 1});
-            calendario_->colpito(std::string(v.nominativo), t_s);
+            calendario_->colpito(std::string(v.nominativo), t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); });
             calendario_toccato_ = true;
             break;
         }
-        // Il quasi incontro: chi vola lo vede di giorno, di notte molto meno se sei spento. Dossier 23 §6.8, §6.10, STIMA
-        if (std::hypot(oriz, su) < QUASI_M && incontri_visti_.insert(v.coda).second) {
+        // Il quasi incontro: te lo segna il debriefing. Dossier 23 §6.8
+        if (std::hypot(oriz, su) < QUASI_M && incontri_visti_.insert(v.coda).second)
             fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, "Vicino", "a " + std::to_string(static_cast<int>(std::hypot(oriz, su))) + " m da " + v.nominativo, 1});
-            const double vede = sole_el_ > 0.0 ? 0.7 : luci_formazione_ ? 0.5 : 0.1;
-            const std::uint64_t z = (difesa_->seme() ^ (static_cast<std::uint64_t>(v.coda) << 16)) * 0x9E3779B97F4A7C15ull;
-            if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < vede)
-                for (auto& c : centri_)
-                    if (!c->quadro.nome().empty() && c->est == calendario_->a_est(p.x, p.y) && &c != &centri_.front()) {
-                        c->controllore.rapporto(t, v.nominativo, 1);
-                        break;
-                    }
+        // Chi vola può vederti: di giorno da lontano, di notte a luci spente da pochissimo, e solo se ti stai avvicinando. Allora scansa, dopo il tempo di capire, e lo dice al controllore. Dossier 23 §6.8, §6.10, STIMA
+        {
+            const bool si_vede = sole_el_ > 0.0 || luci_formazione_;
+            const double pr = p.prua * G, avanti_x = std::sin(pr), avanti_y = std::cos(pr);
+            const double rx = s.x - p.x, ry = s.y - p.y, chiude = rx * (avanti_x * p.velocita - s.u * avanti[0]) + ry * (avanti_y * p.velocita - s.u * avanti[1]);
+            if (std::hypot(oriz, su) < (si_vede ? VISTA_GIORNO_M : VISTA_NOTTE_M) && chiude > 0.0 && avvistati_.insert(v.coda).second) {
+                const double vede = sole_el_ > 0.0 ? 0.7 : luci_formazione_ ? 0.5 : 0.1;
+                const std::uint64_t z = (difesa_->seme() ^ (static_cast<std::uint64_t>(v.coda) << 16)) * 0x9E3779B97F4A7C15ull;
+                if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < vede) {
+                    const double capisce = 5.0 + 7.0 * static_cast<double>((z ^ (z >> 13)) & 0xFFFF) / 65536.0;   // FAA, AC 90-48: fino a 12,5 s
+                    // dalla parte opposta a dove ti ha visto
+                    if (voli_vivi_) voli_vivi_->evita(static_cast<int>(n), avanti_x * ry - avanti_y * rx > 0.0 ? 1.0 : -1.0, t_s + capisce, t_s + capisce + 20.0);
+                    for (auto& c : centri_)
+                        if (!c->quadro.nome().empty() && c->est == calendario_->a_est(p.x, p.y) && &c != &centri_.front()) {
+                            c->controllore.rapporto(t, v.nominativo, 1);
+                            etere_prepara();
+                            if (etere_) etere_->rapporto(v.nominativo, t_s, s.x - p.x, s.y - p.y, s.z - p.z, sole_el_ <= 0.0 && !luci_formazione_);
+                            break;
+                        }
+                }
+            }
         }
         // La scia: due vortici che scendono dietro di lui. Γ = W/(ρV·π/4·b), sentita a ogni istante da chi ci entra: dossier 23 §6.11
         if (su < -100.0) continue;
@@ -2404,17 +2471,35 @@ void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
     voli_luci_.clear();
     if (!prepara_calendario()) return;
     if (modelli_voli_.empty()) modelli_voli_.resize(calendario_->tipi().size());
+    // i piazzali: una volta, e si disegnano solo quelli a portata
+    if (!piazzali_pronti_) {
+        piazzali_pronti_ = true;
+        modello_piazzale_ = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/piazzale_tratto.toml"));
+        modello_raccordo_ = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/raccordo_tratto.toml"));
+        for (int a = 0; a < static_cast<int>(calendario_->aeroporti().size()); ++a)
+            for (const auto& k : calendario_->tratti_piazzale(a)) {
+                Istanza i;
+                i.modello = k.raccordo ? modello_raccordo_.get() : modello_piazzale_.get();
+                i.x = k.x, i.y = k.y, i.z = k.z - 0.8, i.prua = k.prua;
+                tutti_piazzali_.push_back(std::move(i));
+            }
+    }
+    voli_piazzali_.clear();
+    for (const Istanza& i : tutti_piazzali_)
+        if (norma(V3{i.x, i.y, i.z} - cam.pos()) < il_.visibilita) voli_piazzali_.push_back(i);
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     const bool termica = temperatura != 0.0, notte = sole_el_ < 3.0;   // col buio e col crepuscolo le luci si vedono
     const V3 occhio = cam.pos();
     constexpr double PX_MODELLO = 3.0;
     constexpr auto ROSSO = static_cast<std::uint8_t>(blocco::SPIE + 2), VERDE = static_cast<std::uint8_t>(blocco::SPIE + 10), BIANCO = static_cast<std::uint8_t>(blocco::SPIE + 14);
     const auto colore_lontano = static_cast<std::uint8_t>(blocco::NERI + 5);
-    for (const VoloCalendario& v : calendario_->voli()) {
+    const auto& voli = calendario_->voli();
+    for (std::size_t n = 0; n < voli.size(); ++n) {
+        const VoloCalendario& v = voli[n];
         // fra un volo e l'altro resta alla sua piazzola, spento
         const bool fermo = !v.colpito && v.atterra && t_s >= v.t_arrivo && t_s < v.fermo_fino;
         if (!v.attivo(t_s) && !fermo) continue;
-        const PosaVolo p = fermo ? v.posa(v.t_arrivo) : v.posa_liscia(t_s);
+        const PosaVolo p = fermo ? v.posa(v.t_arrivo) : posa_volo(static_cast<int>(n), t_s, true);
         const double d = norma(V3{p.x, p.y, p.z} - occhio);
         if (d > il_.visibilita * 2.0) continue;
         auto& m = modelli_voli_[static_cast<std::size_t>(v.tipo)];
@@ -3525,12 +3610,14 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
 
     if (ingr_.livello == 3) {
         disegna_mfd_pieno(t, a, az, el, s);
+        disegna_striscia_radio(t, 4, 4, LARGHEZZA_TELA - 8);
         disegna_aiuto(t);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
         return;
     }
     if (vista_ == "esterna") {
         disegna_esterna(t, a);
+        disegna_striscia_radio(t, 4, 4, LARGHEZZA_TELA - 8);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
         return;
     }
@@ -3579,6 +3666,8 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     }
     disegna_evidenza(t);
     if (ingr_.livello == 2) disegna_ingrandimento(t);
+    if (mondo.w > 0) disegna_striscia_radio(t, mondo.x + 4, mondo.y + (grafica_.fps ? 14 : 4), mondo.w - 8);
+    else disegna_striscia_radio(t, 4, 4, LARGHEZZA_TELA - 8);
     disegna_aiuto(t);
     ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
     if (schianto_) {

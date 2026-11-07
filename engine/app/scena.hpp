@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "grafica/tela.hpp"
+#include "sintesi_radio.hpp"
 #include "nucleo/brandeggio.hpp"
 
 namespace prizrak {
@@ -119,6 +120,7 @@ public:
     virtual bool in_cattura() const { return false; }      // la pagina aspetta un tasto da assegnare
     virtual void cambia_uscita() {}   // F10 con le opzioni: così resta anche per la prossima volta
     virtual bool tono_morse() const { return false; }   // il Morse in cuffia: solo per l'audio, fuori dalla simulazione
+    virtual SuonoRadio suono_radio() const { return {}; }   // la radio in cuffia: anche questa fuori
 };
 
 }  // namespace prizrak

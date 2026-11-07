@@ -261,7 +261,7 @@ Le batterie reagiscono solo a chi non risponde all'IFF e non è stato annunciato
 
 Nel debriefing vedi quando un centro ha avuto la tua eco, chi ci ha fatto caso e quanti echi notati erano falsi. In volo non senti niente di tutto questo.
 
-**Da piazzola a piazzola** (*nodo 51, versione 0.51.0*). Ogni volo parte dalla sua piazzola, rulla, aspetta il suo turno e decolla. All'arrivo gira in pila se serve, atterra su un finale a 3 gradi, rulla e si ferma; resta lì spento fino al volo dopo. A Francoforte circa un volo su tre passa dalla pila, e la pista ha il suo ritmo. Le piazzole sono una fila messa da noi: i dati non hanno i piazzali veri.
+**Da piazzola a piazzola** (*nodo 51, versione 0.51.0*). Ogni volo parte dalla sua piazzola, rulla, aspetta il suo turno e decolla. All'arrivo gira in pila se serve, atterra su un finale a 3 gradi, rulla e si ferma; resta lì spento fino al volo dopo. A Francoforte circa un volo su tre passa dalla pila, e la pista ha il suo ritmo. Dalla 0.52 ci sono un piazzale e un raccordo di cemento: dalla piazzola al raccordo, lungo il raccordo fino alla testata, e al ritorno fuori dalla pista oltre la sua metà. La pianta è stimata: dietro gli edifici, a lato della pista, nel senso del traffico. **I piazzali veri non si sono trovati**. A Francoforte, Norimberga, Lipsia, Erfurt e Kassel posizione e asse vengono dal catalogo dei luoghi, così i voli atterrano sulla pista che si vede.
 
 **Quando qualcosa va storto.** Ogni tanto un volo non parte, parte tardi per un guasto, torna indietro, spegne un motore, va all'alternato per un malato, riattacca. Con la nebbia gli arrivi girano fino a mezz'ora, poi vanno a Colonia, Stoccarda o Norimberga, e di lì l'aereo riparte: tutto il resto della sua giornata cambia. Chi ha un'emergenza mette 7700 sul transponder. Sono i tassi del dossier, in gran parte moderni o americani e quindi solo ordini di grandezza: pochi voli al giorno. **IMPREVISTI DEI VOLI** nelle opzioni, scheda MONDO, li moltiplica.
 
@@ -273,7 +273,28 @@ Nel debriefing vedi quando un centro ha avuto la tua eco, chi ci ha fatto caso e
 - **Quasi incontro.** Sotto i 300 m te lo segna il debriefing. Chi vola può vederti: di giorno quasi sempre, di notte a luci spente poco. Se ti vede lo dice al controllore, che può passarlo ai militari.
 - **Scia.** Dietro un aereo di linea, fino a poco meno di 3 minuti, restano due vortici che scendono lentamente fino a qualche centinaio di metri sotto la sua rotta. Dentro si balla e l'aereo rolla: il tuo è piccolo, e sotto un 747 è peggio. Sopra la sua rotta non succede niente: è il posto migliore se vuoi stargli vicino.
 
-**Che cosa non fanno ancora.** Gli aerei non ti vedono se non da vicino e non parlano; le frasi dei controllori, le emergenze e le radio perse non si sentono. Il settore e i caccia non ricevono il passaggio. Un volo colpito sparisce con l'esplosione, senza cadere. Un illuminatore non si aggancia all'aereo sbagliato. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
+**In cuffia** (*nodo 52, versione 0.52.0*). Il cielo parla, e la radio R-862 lo ascolta: `F8`, pannello in basso, oppure pagina **NAV**, **RAD**, ultimo campo di **CAM**.
+
+- **La scheda.** Venti canali preimpostati: Rhein, Frankfurt Control, Radar, Departure, Tower, Ground, l'ATIS, Berlin Center, Schoenefeld, le torri vicine. **SOCCORSO** ascolta anche il 121,5 insieme al canale scelto. **VOLUME** a zero spegne la radio.
+- **La striscia.** Quel che si sente si scrive mentre lo dicono, in alto, in tutte le viste: in ambra chi parla da terra, in verde i piloti, in rosso il soccorso. In cuffia c'è un borbottio con fruscio e scatto: le voci vere verranno dopo.
+- **Dipende da dove sei.** La radio vede in linea retta, e la Terra è curva. Basso senti **i piloti in alto e non i loro controllori**: mezza conversazione, ma dal read-back capisci l'ordine. Alzandoti senti anche la terra. Dietro un crinale la voce è sporca e perde parole, oltre si chiude.
+- **È tutto vero.** Nessuna frase è messa lì. Se senti «CLIPPER 630, SCENDA LIVELLO 90» quell'aereo sta scendendo a livello 90, e puoi andarlo a vedere. La pista, il vento e il QNH sono quelli del tempo che c'è; l'ATIS è un bollettino meteo gratis. Il QNH è una stima: il modello del tempo non ha la pressione.
+- **Quando va storto si sente.** MAYDAY, con il settore che tace per due minuti. PAN PAN per il malato a bordo. Riattaccate, uccelli, nebbia e alternato. Chi ha perso la radio lo chiamano, poi su 121,5. Due che parlano insieme fanno un fischio, e il controllore chiede di ripetere. A volte un pilota ripete male, e il controllore quasi sempre lo corregge.
+- **Gli ordini passano di qui.** Il volo vira quando ha ripetuto l'ordine: chi ha perso la radio non vira.
+- **Se si accorgono di te.** Non senti «scramble»: senti gli effetti. Un controllore che avvisa di traffico sconosciuto, un pilota che racconta di un aereo vicino senza luci. Dopo che i militari sono stati avvisati, a volte una chiamata su 121,5 a un aereo non identificato, con la posizione **che ha la traccia, non quella vera**. Se la traccia punta a est, davanti c'è BRASS MONKEY. Può anche essere un eco falso.
+- **Il tasto.** Il 5 sulla manetta emette, solo con la leva **SILENZIO** abbassata. Chi è in frequenza sente uno scatto e chiede chi è, e il fatto resta nel debriefing. Rispondere a parole non si può.
+
+Le frequenze non sono del 1986: la più recente che si è trovata è del 1975, alcune sono inventate, e i settori sono rettangoli ricostruiti. Le stime e le fonti stanno in `data/traffico_aereo/radio.toml`. Che l'R-862 senta la banda civile è una scelta di progetto: nessuna fonte lo conferma. I ritmi sono quelli che nascono dai voli: a Francoforte sulla torre 3–4 trasmissioni al minuto come nel dossier, a terra e al radar 2–3, meno del dossier, e in rotta circa una. Non si aggiungono frasi senza un fatto dietro.
+
+**Vicino a te volano davvero** (*0.52*). Sotto i 40 km un volo smette di essere una funzione dell'orologio: vira a 25° di inclinazione, rallenta, scende, e insegue il suo piano. Sotto gli 8 km vola coi 6 gradi di libertà, il tuo stesso modello di volo con i numeri di un aereo di linea, stimati a grandi linee. **Chi ti vede scansa:** dopo 5–12 secondi per capire, vira via per una ventina di secondi, lo dice al controllore e poi rientra. Di giorno può vederti entro 1500 m, di notte a luci spente entro 300, e solo se ti avvicini.
+
+**Un volo colpito cade.** Rallenta, si avvita e arriva al suolo in un paio di minuti: lì c'è lo scoppio, il fuoco, e il mondo ne porta i danni. Il controllore lo chiama, poi su 121,5, e nessuno risponde. Quell'aereo non fa più i voli che aveva.
+
+**Dopo l'alternato torna a casa.** Chi è stato dirottato riparte a vuoto, appena al suo aeroporto si atterra: nominativo col 9 davanti, e chi aspettava quell'aereo aspetta.
+
+**La nebbia è a banchi.** Con la nebbia nel teatro non tutti gli aeroporti chiudono: sta nelle valli, cambia ogni giorno, sopra i 600 m quasi non c'è. L'ATIS dice quella del suo aeroporto. **Solo gli aeroporti la sentono:** la nebbia che vedi dalla cabina è ancora una per tutto il teatro.
+
+**Che cosa non fanno ancora.** Il settore e i caccia non ricevono il passaggio. Un illuminatore non si aggancia all'aereo sbagliato. Non ci sono i mezzi a terra in pista, né le chiamate fra un aereo e l'altro. Tutto questo viene nei nodi dopo. Dopo la prima sortita è guerra e il cielo è chiuso.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 

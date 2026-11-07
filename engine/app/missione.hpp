@@ -124,7 +124,7 @@ private:
     std::vector<bool> centri_visti_;
     std::size_t fatti_letti_ = 0;
     std::string collisione_;
-    int echi_notati_ = 0, echi_falsi_ = 0;
+    int echi_notati_ = 0, echi_falsi_ = 0, radio_sentite_ = 0, radio_soccorso_ = 0;
     double quadro_sconosciuto_s_ = 0.0;
     std::string nome_quadro_;
     int battute_nascoste_ = 0;

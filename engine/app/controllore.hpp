@@ -14,7 +14,7 @@ namespace prizrak {
 
 // Un fatto da ricordare, per il debriefing e per la radio che verrà. id_vero: chi c'era davvero dietro, che il controllore non sa
 struct FattoCielo {
-    enum class Tipo : std::uint8_t { notata, avviso, deviazione, chiamata, separa, rapporto, incontro } tipo = Tipo::notata;
+    enum class Tipo : std::uint8_t { notata, avviso, deviazione, chiamata, separa, rapporto, incontro, appello, tasto } tipo = Tipo::notata;
     double t = 0.0;
     std::string chi, testo;
     int id_vero = 0;
@@ -24,6 +24,9 @@ struct Deviazione {
     std::string nominativo;
     double verso_gradi = 30.0;   // positivo a destra
     double durata_s = 180.0;
+    bool ignoto = false;         // per un'eco che non risponde: lì il controllore dice dov'è
+    double eco_x = 0.0, eco_y = 0.0;
+    std::string per_chi;         // per un altro volo
 };
 
 class Controllore {

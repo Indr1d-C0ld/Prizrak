@@ -1,0 +1,195 @@
+# Le frequenze del teatro (nodo 52; dossier 23 §5). Nessuna è del 1986: dove c'è un anno è l'ultimo valore documentato, dove c'è «inventata» è un valore di progetto, multiplo di 25 kHz (§8.4).
+# Sono i 20 canali preimpostati dell'R-862, nell'ordine del selettore: la scheda che l'intelligence ha dato al pilota. Che l'R-862 copra 118–137 MHz è una scelta di progetto (§8.5, punto 5).
+# zona = [lat min, lon min, lat max, lon max]: i settori veri non si sono trovati, sono rettangoli ricostruiti da §1.1 e §5.3. quota_ft = [da, a]. est: dall'altra parte del confine.
+# antenne = [[lat, lon, quota sul mare]]: siti STIMA: chi non è un aeroporto trasmette da un'altura lontana, e da bassa quota di solito non si sente (§5.11). Chi ha un aeroporto, dalla sua torre.
+# Il canale sopra FL245 è di Rhein al sud e di Maastricht al nord (§1.1); sotto, di Francoforte. Sopra la FIR di Monaco, di Monaco.
+
+soccorso_khz = 121500
+soccorso_antenne = [[50.498, 9.937, 970.0], [50.23, 8.46, 910.0]]   # Wasserkuppe e Feldberg, STIMA
+
+[[canale]]
+id = "RHEIN_W"
+stazione = "RHEIN CONTROL"
+khz = 132150
+genere = "rotta"
+conf = "1975, F3 p.269; settore Würzburg con Fulda, STIMA"
+zona = [49.0, 9.4, 51.6, 16.0]
+quota_ft = [24500, 46000]
+antenne = [[50.23, 8.46, 910.0], [49.77, 9.90, 430.0]]
+
+[[canale]]
+id = "RHEIN_F"
+stazione = "RHEIN CONTROL"
+khz = 133650
+genere = "rotta"
+conf = "1975, F3 p.269"
+zona = [49.0, 3.0, 51.6, 9.4]
+quota_ft = [24500, 46000]
+antenne = [[50.23, 8.46, 910.0]]
+
+[[canale]]
+id = "MAASTRICHT"
+stazione = "MAASTRICHT CONTROL"
+khz = 135450
+genere = "rotta"
+conf = "inventata"
+zona = [51.6, 3.0, 56.0, 16.0]
+quota_ft = [24500, 46000]
+antenne = [[52.25, 9.47, 430.0], [51.19, 6.0, 110.0]]
+
+[[canale]]
+id = "FRA_CTL_E"
+stazione = "FRANKFURT CONTROL"
+khz = 131000
+genere = "rotta"
+conf = "gen. 1968, F6 p.196: da Fulda"
+zona = [49.0, 9.0, 51.6, 16.0]
+quota_ft = [0, 24500]
+antenne = [[50.23, 8.46, 910.0]]
+
+[[canale]]
+id = "FRA_CTL_W"
+stazione = "FRANKFURT CONTROL"
+khz = 127050
+genere = "rotta"
+conf = "gen. 1968, F6 p.196: da ovest"
+zona = [49.0, 3.0, 51.6, 9.0]
+quota_ft = [0, 24500]
+antenne = [[50.23, 8.46, 910.0]]
+
+[[canale]]
+id = "FRA_RADAR"
+stazione = "FRANKFURT RADAR"
+khz = 125600
+genere = "radar"
+conf = "fine anni '60, F3 p.239"
+aeroporto = "FRA"
+
+[[canale]]
+id = "FRA_DEP"
+stazione = "FRANKFURT DEPARTURE"
+khz = 120150
+genere = "partenze"
+conf = "fine anni '60, F3 p.239"
+aeroporto = "FRA"
+
+[[canale]]
+id = "FRA_TWR"
+stazione = "FRANKFURT TOWER"
+khz = 118700
+genere = "torre"
+conf = "inventata: 119,9 non ha fonti (dossier 23 §5.3)"
+aeroporto = "FRA"
+
+[[canale]]
+id = "FRA_GND"
+stazione = "FRANKFURT GROUND"
+khz = 121800
+genere = "terra"
+conf = "inventata"
+aeroporto = "FRA"
+
+[[canale]]
+id = "FRA_ATIS"
+stazione = "FRANKFURT INFORMAZIONI"
+khz = 118025
+genere = "atis"
+conf = "inventata"
+aeroporto = "FRA"
+
+[[canale]]
+id = "BREMEN"
+stazione = "BREMEN CONTROL"
+khz = 126250
+genere = "rotta"
+conf = "gen. 1968, F6 p.196: da nord, era di Francoforte"
+zona = [51.6, 3.0, 56.0, 16.0]
+quota_ft = [0, 24500]
+antenne = [[52.25, 9.47, 430.0]]
+
+[[canale]]
+id = "MUNCHEN"
+stazione = "MUNICH CONTROL"
+khz = 127350
+genere = "rotta"
+conf = "fine anni '60, F3 p.239"
+zona = [46.0, 3.0, 49.0, 16.0]
+quota_ft = [0, 46000]
+antenne = [[47.80, 11.01, 1000.0]]
+
+[[canale]]
+id = "BERLIN_S"
+stazione = "BERLIN CENTER"
+khz = 120850
+genere = "rotta"
+conf = "senza anno, MILAF-THF, solo un estratto: corridoio sud"
+zona = [50.5, 9.5, 53.0, 14.5]
+quota_ft = [0, 11000]
+est = true
+per = ["TXL"]
+antenne = [[52.47, 13.40, 80.0]]
+
+[[canale]]
+id = "BERLIN_N"
+stazione = "BERLIN CENTER"
+khz = 125300
+genere = "rotta"
+conf = "senza anno, MILAF-THF, solo un estratto: corridoi centro e nord"
+zona = [51.9, 9.5, 54.5, 14.5]
+quota_ft = [0, 11000]
+est = true
+per = ["HAM", "HAJ", "BRE", "CGN"]
+antenne = [[52.47, 13.40, 80.0]]
+
+[[canale]]
+id = "SCHOENEFELD"
+stazione = "SCHOENEFELD CONTROL"
+khz = 126700
+genere = "rotta"
+conf = "anni '60, F3 p.166"
+zona = [49.0, 9.0, 56.0, 20.0]
+quota_ft = [0, 46000]
+est = true
+antenne = [[52.38, 13.52, 80.0], [51.60, 14.20, 200.0]]
+
+[[canale]]
+id = "NUE_TWR"
+stazione = "NUERNBERG TOWER"
+khz = 118300
+genere = "torre"
+conf = "inventata"
+aeroporto = "NUE"
+
+[[canale]]
+id = "HAJ_TWR"
+stazione = "HANNOVER TOWER"
+khz = 120175
+genere = "torre"
+conf = "inventata"
+aeroporto = "HAJ"
+
+[[canale]]
+id = "LANGEN"
+stazione = "LANGEN INFORMATION"
+khz = 129400
+genere = "info"
+conf = "anni '60, TAT: Rhein Information; il nome per il 1986 è [B]"
+zona = [49.0, 3.0, 56.0, 16.0]
+quota_ft = [0, 24500]
+antenne = [[50.23, 8.46, 910.0], [51.32, 9.55, 500.0]]
+
+[[canale]]
+id = "KSF_TWR"
+stazione = "KASSEL TURM"
+khz = 118100
+genere = "torre"
+conf = "inventata"
+aeroporto = "KSF"
+
+[[canale]]
+id = "ERF_TWR"
+stazione = "ERFURT TOWER"
+khz = 118550
+genere = "torre"
+conf = "inventata"
+aeroporto = "ERF"

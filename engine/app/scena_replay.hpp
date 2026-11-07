@@ -40,6 +40,7 @@ public:
     const Palette& palette() const override;
     std::uint64_t impronta() const override { return live_->impronta(); }
     bool tono_morse() const override { return ripreso() && live_->tono_morse(); }
+    SuonoRadio suono_radio() const override { return ripreso() ? live_->suono_radio() : SuonoRadio{}; }
     std::uint64_t passi() const override { return passi_; }
     Rettangolo area_sfera() const override { return ripreso() ? live_->area_sfera() : Rettangolo{}; }
     bool ingrandita() const override { return ripreso() && live_->ingrandita(); }

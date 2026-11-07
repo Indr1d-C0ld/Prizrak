@@ -9,7 +9,7 @@
 namespace prizrak {
 
 namespace {
-constexpr int FREQUENZA = 22050, RISERVA = FREQUENZA / 20;   // 50 ms
+constexpr int FREQUENZA = SintesiRadio::FREQUENZA, RISERVA = FREQUENZA / 20;   // 50 ms
 constexpr double VOLUME = 0.15;
 }  // namespace
 
@@ -27,7 +27,7 @@ Audio::~Audio() {
     if (flusso_) SDL_DestroyAudioStream(flusso_);
 }
 
-void Audio::tono(bool acceso, double hz) {
+void Audio::tono(bool acceso, double hz, const SuonoRadio& radio) {
     if (!flusso_) return;
     const int in_coda = SDL_GetAudioStreamQueued(flusso_) / static_cast<int>(sizeof(float));
     if (in_coda >= RISERVA) return;
@@ -38,6 +38,10 @@ void Audio::tono(bool acceso, double hz) {
         q = static_cast<float>(std::sin(fase_) * volume_ * livello_);
         fase_ = std::fmod(fase_ + passo, 2.0 * std::numbers::pi);
     }
+    // la radio sopra al Morse
+    std::vector<float> r(c.size());
+    sintesi_.riempi(r.data(), static_cast<int>(r.size()), radio);
+    for (std::size_t i = 0; i < c.size(); ++i) c[i] += static_cast<float>(r[i] * generale_ * 0.5);
     SDL_PutAudioStreamData(flusso_, c.data(), static_cast<int>(c.size() * sizeof(float)));
 }
 

@@ -30,6 +30,7 @@ void VoloProva::azzera_comandi() {
         if (e.posizioni > 0) posizioni_[std::string(e.id)] = e.iniziale;
     ppr_ = 24, ppi_ = 18, iff_codice_ = 017, crono_modo_ = 0;
     carrello_giu_ = manetta_presa_ = baie_chi_ = false;
+    radio_guasto_ = radio_schegge_ = 0;
     carrello_fine_ = premuto_fino_ = lettura_fino_ = trasmette_fino_ = crono_da_ = crono_a_ = 0;
     lettura_id_.clear();
 }
@@ -55,12 +56,8 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     s.trasmette = passi_ < trasmette_fino_;
     for (int i = 0; i < 4; ++i) s.pompa_spenta[i] = sistemi_.pompa_spenta(i);
     // la radio: il canale dal selettore, la frequenza ne segue
-    static constexpr int CANALI[5] = {1, 5, 10, 15, 20};
-    const int canale = CANALI[std::clamp(s.posizione("canale"), 0, 4)];
     char q[32];
-    const double khz = 118000.0 + 900.0 * canale;
-    std::snprintf(q, sizeof q, "CAN %02d  %d,%03d", canale, static_cast<int>(khz / 1000.0), static_cast<int>(std::fmod(khz, 1000.0)));
-    s.radio_riga = q;
+    s.radio_riga = radio_riga();
     std::snprintf(q, sizeof q, "COD %02o", static_cast<unsigned>(iff_codice_));
     s.iff_riga = q;
     const int sec = static_cast<int>(passi_ / 60);
@@ -178,7 +175,14 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "man_bengala") lancio_contromisure(false, true);
     if (id == "man_chaff") lancio_contromisure(true, false);
     if (id == "lancio") lancio_contromisure(true, true);
-    if (id == "man_radio") trasmette_fino_ = passi_ + 120;
+    if (id == "man_radio") {
+        // la leva SILENZIO alzata: il tasto non fa niente
+        if (radio_silenzio()) annota("RADIO: SILENZIO INSERITO, IL TASTO NON EMETTE");
+        else {
+            trasmette_fino_ = passi_ + 120;
+            radio_tasto((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, static_cast<double>(passi_) / 60.0);
+        }
+    }
     if (id == "man_campo") c.campo_ciclo = true;
     if (id == "progr" || id == "disturbo" || id == "localizz" || id == "spo_vol") non_collegato(id == "progr" ? "PROGRAMMA" : id == "disturbo" ? "DISTURBO" : id == "localizz" ? "LOCALIZZATORE" : "VOLUME SPO-15");
     // le luci
@@ -213,7 +217,6 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     // IFF e radio
     if (id == "iff_modo" || id == "iff_pericolo") non_collegato("IFF");
     if (id == "iff_codice") iff_codice_ = (iff_codice_ + 1) % 64;
-    if (id == "canale" || id == "volume" || id == "soccorso" || id == "silenzio") non_collegato("RADIO");
     // i sensori
     if (id == "torretta") c.torretta = true;
     if (id == "termico") {
@@ -277,7 +280,7 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "accens") return s.accensione ? "ACCENSIONE IN CORSO" : "ACCENSIONE: NESSUNA IN CORSO";
     if (id == "ppr") return "CHAFF: " + std::to_string(s.ppr) + " CARTUCCE";
     if (id == "ppi") return "BENGALA: " + std::to_string(s.ppi) + " CARTUCCE";
-    if (id == "radio_display") return "RADIO: " + s.radio_riga + ". NON COLLEGATA, NESSUNO RISPONDE";
+    if (id == "radio_display") return "RADIO: " + s.radio_riga + (etere_ && radio_preimpostato() < etere_->preimpostati() ? ", " + etere_->canali()[static_cast<std::size_t>(radio_preimpostato())].stazione : std::string());
     if (id == "trasm") return s.trasmette ? "STAI EMETTENDO" : "SPIA DI TRASMISSIONE: LA ACCENDE IL TASTO 5 SULLA MANETTA";
     if (id == "nav_riga1") return s.nav_riga[0];
     if (id == "nav_riga2") return s.nav_riga[1] + ". LA DERIVA VERA SI SCOPRE CON UN FIX";
@@ -368,7 +371,7 @@ std::string VoloProva::aiuto_pannello(const std::string& zona) {
         {"carburante_pompe", "POMPE E SEQUENZA: QUALI SERBATOI ARRIVANO AI MOTORI. MANUALE 2.5"},
         {"contromisure", "CONTROMISURE: CHAFF E BENGALA. I MISSILI NON LE SENTONO ANCORA. MANUALE 2.9"},
         {"luci", "LUCI: DI NOTTE TI TRADISCONO. DA TENERE SPENTE IN MISSIONE. MANUALE 2.7"},
-        {"radio", "RADIO R-862: NON COLLEGATA, NESSUNO RISPONDE. MANUALE 2.9"},
+        {"radio", "RADIO R-862: ASCOLTA I 20 CANALI DELLA SCHEDA E IL SOCCORSO. MANUALE 12.1.5"},
         {"navigazione_pnk", "NAVIGAZIONE: IL PUNTO DI ROTTA E LA CORREZIONE DELL'INERZIALE. MANUALE 2.5"},
         {"radar_pannello", "RADAR: IL RADAR METEO E IL RELYEF. CHI EMETTE SI FA SENTIRE. MANUALE 2.6 E 2.7"},
         {"guerra_elettronica", "GUERRA ELETTRONICA: L'SPO-15. IL DISTURBO VERRÀ. MANUALE 2.9"},
@@ -405,7 +408,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"man_freno", "TASTO 2, FRENO AEREO:" + std::string(NON_COLLEGATO) + "L'AEREO NON NE HA ANCORA UNO NEL MODELLO DI VOLO"},
         {"man_bengala", "TASTO 3, BENGALA: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
         {"man_chaff", "TASTO 4, CHAFF: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
-        {"man_radio", "TASTO 5, RADIO: ACCENDE LA SPIA DI TRASMISSIONE. NESSUNO RISPONDE: LA RADIO NON È COLLEGATA"},
+        {"man_radio", "TASTO 5, RADIO: EMETTE SUL CANALE SCELTO, SE LA LEVA SILENZIO È ABBASSATA. CHI ASCOLTA TI SENTE"},
         {"man_campo", "TASTO 6, CAMPO DELLA TORRETTA: IN CICLO, COME SULLA PAGINA TV"},
         {"pompa_acc", "POMPA D'ACCENSIONE: SERVE AL PULSANTE AVVIO"},
         {"avvio", "AVVIO: PROVA A RIACCENDERE IL MOTORE FERMO. VUOLE LA POMPA D'ACCENSIONE"},
@@ -421,10 +424,10 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"formaz", "LUCI DI FORMAZIONE: PER CHI VOLA CON TE. DA TERRA SI VEDONO POCO, MA SI VEDONO"},
         {"uv", "ULTRAVIOLETTO: FA BRILLARE LE SCALE DEGLI STRUMENTI. SPENTO, DI NOTTE NON LI LEGGI; ALTO, FUORI VEDI UN PO' MENO"},
         {"rossa", "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J"},
-        {"canale", "CANALE RADIO:" + std::string(NON_COLLEGATO) + "CAMBIA IL DISPLAY, NESSUNO RISPONDE"},
-        {"volume", "VOLUME RADIO:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA IL SONORO"},
-        {"soccorso", "ASCOLTO DI SOCCORSO:" + std::string(NON_COLLEGATO) + "NESSUNO CHIAMA"},
-        {"silenzio", "SILENZIO RADIO:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA CHI TI ASCOLTA"},
+        {"canale", "CANALE RADIO: I 20 DELLA SCHEDA. LA LISTA È SULLA PAGINA NAV, RAD"},
+        {"volume", "VOLUME RADIO: A ZERO LA RADIO È SPENTA, E LA STRISCIA TACE"},
+        {"soccorso", "ASCOLTO DI SOCCORSO: ANCHE IL 121,5, INSIEME AL CANALE SCELTO"},
+        {"silenzio", "SILENZIO RADIO: ALZATA, IL TASTO NON EMETTE. ABBASSATA, CHI ASCOLTA SENTE CHE QUALCUNO PREME"},
         {"nav_modo", "MODO DEL CALCOLATORE:" + std::string(NON_COLLEGATO) + "LA ROTTA SI COMANDA DALLA PAGINA SAU"},
         {"pr_meno", "PR-: SCEGLIE IL PUNTO DI ROTTA PRECEDENTE, COME SEL SULLA PAGINA PIAN"},
         {"pr_piu", "PR+: SCEGLIE IL PUNTO DI ROTTA SEGUENTE, COME SEL SULLA PAGINA PIAN"},

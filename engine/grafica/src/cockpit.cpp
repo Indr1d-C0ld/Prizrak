@@ -881,7 +881,7 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "RADIO R-862");
             display(p, x + 20, y + 28, 150, 14, s.radio_riga);
-            selettore(p, x + 212, y + 48, 11, {"1", "5", "10", "15", "20"}, s.posizione("canale"), "CANALE");
+            selettore(p, x + 212, y + 48, 11, {"1", "", "", "", "5", "", "", "", "", "10", "", "", "", "", "15", "", "", "", "", "20"}, s.posizione("canale"), "CANALE");
             selettore(p, x + 268, y + 48, 11, {"0", "", "", "MAX"}, s.posizione("volume"), "VOLUME");
             leva(p, x + 324, y + 50, s.posizione("soccorso") != 0, "SOCCORSO", "ASCOLTO");
             leva(p, x + 372, y + 50, s.posizione("silenzio") != 0, "SILENZIO", "RADIO", s.posizione("silenzio") != 0 ? Coperchio::aperto : Coperchio::chiuso);
@@ -1344,7 +1344,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"luci", "rossa", 150, 30, 32, 32, T::rotante},
         {"radio", "radio_display", 20, 28, 150, 14},
         {"radio", "trasm", 20, 58, 160, 14},
-        {"radio", "canale", 190, 26, 44, 44, T::rotante, 5, 1},
+        {"radio", "canale", 190, 26, 44, 44, T::rotante, 20, 0},
         {"radio", "volume", 246, 26, 44, 44, T::rotante, 4, 1},
         {"radio", "soccorso", 308, 24, 32, 44, T::leva, 2, 1},
         {"radio", "silenzio", 356, 14, 32, 54, T::leva, 2, 1},

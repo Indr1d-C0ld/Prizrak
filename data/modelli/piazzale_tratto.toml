@@ -1,0 +1,45 @@
+# generato da tools/modelli/costruisci.py: non modificare a mano
+# 6 facce, 8 vertici
+nome = "Tratto di piazzale, 300 × 300 m"
+categoria = "struttura"
+fonti = [
+    "STIMA: non si sono trovate le piante dei piazzali del 1986; ci stanno la fila delle piazzole e il raccordo",
+]
+dimensioni_m = [300.0, 300.0, 41.0]
+
+[corpo]
+volume_m3 = 90000.000
+massa_kg = 207000000.0
+solidi = 1
+densita_kg_m3 = 2300.0
+nota = "calcestruzzo o asfalto pieno"
+fonte_massa = "STIMA [B]: classe piazzale: pista o piazzale"
+
+[corpo.volumi_m3]
+pista = 90000.000
+
+[materiali]
+pista = ["grigio scuro", 9]
+
+[geometria]
+vertici = [
+    [-150.0, 150.0, -40.0],
+    [-150.0, -150.0, -40.0],
+    [-150.0, -150.0, 1.0],
+    [-150.0, 150.0, 1.0],
+    [150.0, -150.0, -40.0],
+    [150.0, -150.0, 1.0],
+    [150.0, 150.0, -40.0],
+    [150.0, 150.0, 1.0],
+]
+facce = [
+    [0, 1, 2, 3],
+    [2, 1, 4, 5],
+    [4, 1, 0, 6],
+    [3, 2, 5, 7],
+    [6, 0, 3, 7],
+    [5, 4, 6, 7],
+]
+materiali_facce = [
+    "pista", "pista", "pista", "pista", "pista", "pista",
+]

@@ -314,4 +314,19 @@ std::string Meteo::previsione(int giorno_anno, double ora, const StatoMeteo& ver
     return testo + " vento " + intero(vero.vento_m_s) + " m/s.";
 }
 
+bool nebbia_locale(int giorno_anno, double x, double y, double z_suolo) {
+    // rumore a valori su una griglia di 60 km, nuovo ogni giorno. Sotto i 200 m la nebbia è più probabile, sopra i 600 m quasi mai: STIMA
+    constexpr double CELLA_M = 60000.0, SOGLIA = 0.5;
+    const auto nodo = [giorno_anno](std::int64_t i, std::int64_t j) {
+        std::uint64_t z = static_cast<std::uint64_t>(i) * 0x9E3779B97F4A7C15ull ^ static_cast<std::uint64_t>(j) * 0xC2B2AE3D27D4EB4Full ^ static_cast<std::uint64_t>(giorno_anno) * 0x165667B19E3779F9ull;
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        return static_cast<double>((z ^ (z >> 31)) >> 11) * 0x1.0p-53;
+    };
+    const double u = x / CELLA_M, v = y / CELLA_M, fu = std::floor(u), fv = std::floor(v), a = u - fu, b = v - fv;
+    const auto i = static_cast<std::int64_t>(fu), j = static_cast<std::int64_t>(fv);
+    const double f = (nodo(i, j) * (1.0 - a) + nodo(i + 1, j) * a) * (1.0 - b) + (nodo(i, j + 1) * (1.0 - a) + nodo(i + 1, j + 1) * a) * b;
+    return f + (200.0 - z_suolo) / 1000.0 > SOGLIA;
+}
+
 }  // namespace prizrak

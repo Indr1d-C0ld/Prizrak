@@ -12,6 +12,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <map>
 #include <memory>
@@ -49,6 +50,8 @@
 #include "sistemi.hpp"
 #include "controllore.hpp"
 #include "quadro_radar.hpp"
+#include "radio.hpp"
+#include "voli_vivi.hpp"
 #include "traffico_aereo.hpp"
 
 namespace prizrak {
@@ -819,6 +822,38 @@ private:
     bool prepara_calendario();
     bool cielo_passo();          // prepara chi c'è nel cielo; falso se non c'è traffico
     void quadri_passo(double t, double dt);
+    // La radio (nodo 52, volo_radio.cpp): il mondo parla, il Prizrak ascolta
+    struct SentitaRadio {
+        std::uint64_t numero = 0;
+        std::string testo;
+        double t0 = 0, t1 = 0, t_perso = -1.0, perdita_db = 0, voce = 130.0;
+        int canale = -1;
+        bool da_terra = false, soccorso = false, doppia = false;
+        Ricezione::Stato stato = Ricezione::Stato::piena;
+    };
+    std::unique_ptr<EtereRadio> etere_;
+    bool etere_provato_ = false;
+    std::deque<SentitaRadio> sentite_;
+    std::vector<double> appelli_;
+    int sentite_n_ = 0, sentite_soccorso_ = 0;
+    void etere_prepara();
+    void etere_passo(double t_s, double t);
+    void radio_ascolta(double t_s);
+    void radio_tasto(double t_s, double t);
+    void radio_colpi(int quanti);   // una scheggia nella radio: con la sua estrazione, che non tocca le altre
+    int radio_guasto_ = 0, radio_schegge_ = 0;   // 0 sana, 1 sporca, 2 muta
+    void appello_previsto(double t);
+    std::string testo_sentito(const SentitaRadio& s, double t_s) const;
+    void disegna_striscia_radio(Tela& t, int x, int y, int w) const;
+    void pagina_radio_vhf(int y);
+    void caduti_passo();
+    std::unique_ptr<VoliVivi> voli_vivi_;
+    std::unordered_set<int> avvistati_;
+    PosaVolo posa_volo(int i, double t, bool liscia) const;   // dov'è davvero: dal piano, o dal suo stato se è vivo
+    std::unordered_set<int> caduti_visti_;
+    std::vector<Istanza> tutti_piazzali_, voli_piazzali_;
+    std::unique_ptr<Modello> modello_piazzale_, modello_raccordo_;
+    bool piazzali_pronti_ = false;
     void cielo_incontri(double dt);   // urto, quasi incontro e scia: geometria vera, nessun dado (dossier 23 §6.11–6.12, §8.4)
     std::unordered_set<int> incontri_visti_, scie_sentite_;
     std::string collisione_con_;
@@ -892,6 +927,29 @@ private:
     void mondo_modelli(Tela& t, const Camera& cam, double temperatura);
 public:
     const CalendarioAereo* calendario_aereo() const { return calendario_.get(); }
+    // Per le prove: quel volo viene colpito adesso
+    bool prova_colpisci_volo(const std::string& nominativo) {
+        if (!calendario_) return false;
+        calendario_->colpito(nominativo, (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, [this](double qx, double qy) { return terreno_.quota(qx, qy); });
+        calendario_toccato_ = true;
+        return true;
+    }
+    const VoliVivi* voli_vivi() const { return voli_vivi_.get(); }
+    const EtereRadio* etere() const { return etere_.get(); }
+    EtereRadio* etere_prova() { return etere_.get(); }
+    int radio_preimpostato() const;
+    bool radio_accesa() const;
+    int radio_guasto() const { return radio_guasto_; }
+    void radio_guasta_prova(int g) { radio_guasto_ = g; }
+    bool radio_guardia() const;
+    bool radio_silenzio() const;
+    std::string radio_riga() const;
+    SuonoRadio suono_radio() const override;
+    const std::deque<SentitaRadio>& sentite() const { return sentite_; }
+    int sentite_n() const { return sentite_n_; }
+    int sentite_soccorso() const { return sentite_soccorso_; }
+    void radio_sintonia(int preimpostato) { posizioni_["canale"] = std::clamp(preimpostato, 0, 19); }   // per le prove
+    void radio_leve(bool guardia, bool silenzio, int volume) { posizioni_["soccorso"] = guardia ? 1 : 0, posizioni_["silenzio"] = silenzio ? 1 : 0, posizioni_["volume"] = volume; }
     const QuadroRadar* quadro_militare() const { return centri_.empty() ? nullptr : &centri_.front()->quadro; }
     const QuadroRadar* quadro_civile() const { return centri_.size() < 2 ? nullptr : &centri_[1]->quadro; }
     int quanti_centri() const { return static_cast<int>(centri_.size()); }

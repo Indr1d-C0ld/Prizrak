@@ -12,6 +12,7 @@ fine_settimana = [0.8, 0.7]    # sabato, domenica: STIMA dal dossier 23 §2.6
 # Quanti decollano per ora, dal campione del dossier 23 §2.3 (Francoforte, aprile 1983): i flussi senza orario
 profilo = [0.1, 0.1, 0.05, 0.05, 0.1, 0.4, 1.3, 1.5, 1.2, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.9, 0.6, 0.3, 0.2]
 
+# --- FRA, NUE, LEJ, ERF, KSF: posizione, asse e lunghezza della pista dal catalogo dei luoghi (data/luoghi), così i voli atterrano sulla pista che si vede ---
 # --- gli imprevisti, dossier 23 §4.1: ordini di grandezza, quasi tutti moderni o americani. STIMA ---
 [imprevisti]
 non_operato = 0.01             # 0,9% Pan Am 1984 [M]
@@ -263,9 +264,10 @@ modo_c = false
 [[aeroporto]]
 id = "FRA"
 nome = "Francoforte"
-lat = 50.033
-lon = 8.570
+lat = 50.031
+lon = 8.554
 pista = 250
+pista_m = 4000
 grande = true
 alternati = ["CGN", "STR", "NUE", "HAJ"]
 [[aeroporto]]
@@ -278,9 +280,10 @@ alternati = ["HAM", "FRA"]
 [[aeroporto]]
 id = "NUE"
 nome = "Norimberga"
-lat = 49.499
-lon = 11.078
+lat = 49.497
+lon = 11.081
 pista = 280
+pista_m = 2700
 alternati = ["MUC", "FRA"]
 [[aeroporto]]
 id = "TXL"
@@ -301,25 +304,28 @@ noto_est = true
 [[aeroporto]]
 id = "LEJ"
 nome = "Lipsia"
-lat = 51.424
-lon = 12.236
-pista = 260
+lat = 51.416
+lon = 12.223
+pista = 283
+pista_m = 3030
 alternati = ["SXF", "PRG"]
 noto_est = true
 [[aeroporto]]
 id = "ERF"
 nome = "Erfurt"
-lat = 50.980
-lon = 10.958
-pista = 280
+lat = 50.978
+lon = 10.961
+pista = 276
+pista_m = 2470
 alternati = ["LEJ", "SXF"]
 noto_est = true
 [[aeroporto]]
 id = "KSF"
 nome = "Kassel-Calden"
-lat = 51.408
-lon = 9.378
-pista = 90
+lat = 51.407
+lon = 9.379
+pista = 220
+pista_m = 1500
 alternati = ["FUJ", "FRA"]
 [[aeroporto]]
 id = "FUJ"
