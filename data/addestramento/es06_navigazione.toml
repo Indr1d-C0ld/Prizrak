@@ -1,6 +1,8 @@
-# Esercizio 6 «Navigazione e FIX» (nodo 72): la rotta col SAU in ROTTA, il FIX per sorvolo su un punto noto, l'errore dell'inerziale all'arrivo.
-# Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitolo 13. Il FIX è quello del dossier 02 §6.6:
-# «sono qui», sul prossimo punto della rotta. Punti, tempi (a 850 km/h) e soglie sono PROPOSTA DI GIOCO.
+# Esercizio 6 «Navigazione e FIX» (nodo 72): l'istruttore spegne il Doppler, come per il silenzio, e l'inerziale comincia a derivare (0,5 m/s,
+# data/danni/prizrak.toml); il SAU in ROTTA; il FIX con la torretta su un punto noto della lista, il comando dell'8ª armata della Guardia a Nohra (confidenza A:
+# 15–30 m, engine/app/volo_bersagli.cpp); all'ultimo punto l'errore dell'inerziale. Senza FIX vi si arriva con circa 95 m d'errore, col FIX con meno della
+# metà. Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitoli 4 e 13. Il FIX è quello del dossier 02 §6.6.
+# Punti, tempi (a 850 km/h) e soglie sono PROPOSTA DI GIOCO.
 
 nome = "Navigazione e FIX"
 ordine = 6
@@ -8,7 +10,7 @@ data = "17 ottobre 1986"
 ora_partenza = [10, 0, 0]
 scenario = "slice_fulda"
 altri_siti = true
-sommario = "Tre punti sopra la Turingia col SAU in ROTTA; sul secondo, la sottostazione di Vieselbach, il FIX; all'ultimo l'inerziale deve sapere dov'è."
+sommario = "Senza Doppler l'inerziale deriva: il SAU in ROTTA, il FIX con la torretta sul comando dell'8ª armata a Nohra, e all'ultimo punto l'errore che resta."
 difficolta = "3ª CLASSE · GIORNO, NAVIGAZIONE"
 
 [meteo]
@@ -16,28 +18,28 @@ regime = "sereno"
 vento_m_s = 4.0
 
 [partenza]
-lat = 50.800
-lon = 10.950
+lat = 50.780
+lon = 10.900
 sul_terreno_m = 600.0
-prua = 32.0
+prua = 38.0
 
 [[rotta]]
 nome = "1"
 lat = 50.900
 lon = 11.050
-tempo_s = 56
+tempo_s = 72
 
 [[rotta]]
-nome = "2"                          # la sottostazione di Vieselbach: un punto noto, nella lista
-lat = 50.9985
-lon = 11.1234
-tempo_s = 107
+nome = "2"                          # il comando dell'8ª armata della Guardia, a Nohra: un punto noto, nella lista
+lat = 50.982
+lon = 11.256
+tempo_s = 145
 
 [[rotta]]
 nome = "3"
-lat = 50.860
-lon = 11.320
-tempo_s = 195
+lat = 50.950
+lon = 11.400
+tempo_s = 190
 
 [obiettivi]
 raggio_punto_m = 2000.0
@@ -45,21 +47,22 @@ raggio_punto_m = 2000.0
 [esercizio]
 numero = "6"
 classe = "3ª CLASSE"
-zona = { lat = 50.900, lon = 11.130, raggio_km = 35.0 }
+zona = { lat = 50.900, lon = 11.150, raggio_km = 35.0 }
 
 [[esercizio.fase]]
 nome = "Al punto 1"
-compito = "SAU IN ROTTA (PAGINA SAU, ROT), AL PUNTO 1 IN ORARIO"
+compito = "IL DOPPLER È SPENTO: L'INERZIALE DERIVA. SAU IN ROTTA (PAGINA SAU, ROT), AL PUNTO 1"
 fine = "punto"
 punto = "1"
+guasto = "doppler"
 misure = [
   { cosa = "fuori_sau", valore = 4, soglie = [10, 20, 30], dopo_s = 15 },
   { cosa = "tempo", valore = -1, soglie = [10, 20, 30] },
 ]
 
 [[esercizio.fase]]
-nome = "FIX sul punto 2"
-compito = "SOPRA LA SOTTOSTAZIONE DI VIESELBACH (PUNTO 2): FIX (PAGINA NAV)"
+nome = "FIX su Nohra"
+compito = "TORRETTA FUORI, LISTA, FILTRO BASI: COMANDO DELL'8ª ARMATA, VAI, AGGANCIO (F4); POI FIX (PAGINA NAV)"
 fine = "fix"
 misure = [
   { cosa = "fuori_sau", valore = 4, soglie = [10, 20, 30] },
@@ -67,13 +70,13 @@ misure = [
 
 [[esercizio.fase]]
 nome = "Al punto 3"
-compito = "AL PUNTO 3 COL SAU IN ROTTA: L'INERZIALE DEVE SAPERE DOVE SEI"
+compito = "TORRETTA DENTRO, AL PUNTO 3 COL SAU IN ROTTA: L'INERZIALE DEVE SAPERE DOVE SEI"
 fine = "punto"
 punto = "3"
 misure = [
   { cosa = "fuori_sau", valore = 4, soglie = [10, 20, 30] },
-  { cosa = "tempo", valore = -1, soglie = [10, 20, 30] },
-  { cosa = "errore_nav", soglie = [300, 600, 1000] },
+  { cosa = "configurazione", soglie = [10, 20, 30], dopo_s = 10 },
+  { cosa = "errore_nav", soglie = [50, 80, 120] },
 ]
 
 [briefing]
@@ -86,16 +89,18 @@ righe = [
   "al pilota del T-6S",
   "{data}, ore {ora}",
   "",
-  "1. Tre punti sopra la Turingia,",
-  "   a 850 km/h, col SAU in ROTTA",
-  "   (pagina SAU, tasto ROT).",
+  "1. L'istruttore spegne il",
+  "   Doppler: l'inerziale deriva,",
+  "   mezzo metro al secondo.",
+  "2. Tre punti col SAU in ROTTA,",
+  "   a 850 km/h.",
+  "3. Il punto 2 è il comando",
+  "   dell'8ª armata, a Nohra:",
+  "   nella lista, filtro BASI.",
+  "   Torretta, aggancio, poi FIX",
+  "   (pagina NAV).",
+  "4. Al punto 3 l'inerziale deve",
+  "   sbagliare meno di 50 m.",
   "",
-  "2. Il punto 2 è la sottostazione",
-  "   di Vieselbach: passandoci",
-  "   sopra, FIX (pagina NAV).",
-  "3. Al punto 3 l'inerziale deve",
-  "   sbagliare meno di 300 m.",
-  "",
-  "L'inerziale deriva: senza FIX",
-  "il punto 3 non è dove credi.",
+  "Senza FIX ci arrivi a 100 m.",
 ]

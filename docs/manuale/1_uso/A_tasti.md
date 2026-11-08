@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.13.0 (4/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.72.0 (8/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -178,8 +178,9 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 | **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | IR: raffreddamento del termico acceso o spento | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
-| **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | ELE: passa all'elenco coi valori (dall'elenco, SAG: torna alla sagoma) | AVI: corrente e apparati (da lì, CEL: torna alla cellula) | | PAG |
-| **STAT, pagina AVI** | PREC: cursore indietro | SUCC: cursore avanti | INT: spegne o riaccende | LAN: le lancette (da lì, APP: gli apparati) | | TV: pagina TV | ELE o SAG | CEL: torna alla cellula | | PAG |
+| **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | ELE: passa all'elenco coi valori (dall'elenco, SAG: torna alla sagoma) | AVI: corrente e apparati (da lì, CEL: torna alla cellula) | CONF: pagina CONF | PAG |
+| **STAT, pagina AVI** | PREC: cursore indietro | SUCC: cursore avanti | INT: spegne o riaccende | LAN: le lancette (da lì, APP: gli apparati) | | TV: pagina TV | ELE o SAG | CEL: torna alla cellula | CONF: pagina CONF | PAG |
+| **CONF** (dalla STAT, tasto CONF) | FL+: flap giù | FL−: flap su | CAR: carrello | AER: aerofreno, resta aperto | STAT: torna | STRU: le zone della struttura (da lì, CONF: torna) | | | | PAG |
 
 ### MFD sinistro
 
@@ -191,11 +192,10 @@ In basso, secondo la pagina.
 
 | Pagina | `6` | `7` | `8` | `9` | `0` |
 |---|---|---|---|---|---|
-| **CART** | MIN: portate dei radar | ORA *(non ancora)* | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
-| **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto | DIR: diretti al punto scelto |
+| **CART** | MIN: portate dei radar | SPO: i tasti in basso spostano la carta; spostata, CEN la riporta sull'aereo | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
+| **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto; senza punto scelto SPO, sposta la carta, o CEN, la riporta sul tragitto | DIR: diretti al punto scelto |
 | **CART, PIAN, spostando** | OVE: un quarto di carta a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, la carta resta dov'è |
 | **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
-| **CONF** (dalla STAT, tasto CONF) | FL+: flap giù | FL−: flap su | CAR: carrello | AER: aerofreno, resta aperto | STAT: torna; in basso STRU: le zone della struttura |
 | **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio | | | MENU |
 | **NAV, radio** | FIX | NAV: torna alla rotta | CAM: il campo da cambiare: fonte, cifre dei kHz, canale; la scheda dei fari degli altri; il canale VHF con la sua scheda; infine il goniometro GON (`OFF`, `RIL`, `COR`) | +: aumenta | −: diminuisce |
 | **RCS** | | | | | MENU |

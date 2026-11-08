@@ -12,8 +12,9 @@
 
 Nella slice di Fulda (missione «Porta aperta») le baie contengono **due KAB-500L**: bombe da 500 kg a guida laser
 semiattiva. Le guida la macchia del laser della torretta (capitolo 7): voi illuminate il bersaglio, la bomba ci cade
-sopra. Le altre armi del catalogo (bombe libere, KAB-500Kr a guida TV, Kh-29, missili aria-aria, cannone) e le
-contromisure arriveranno più avanti.
+sopra. Le altre armi del catalogo (bombe libere, KAB-500Kr a guida TV, Kh-29, missili aria-aria, cannone) arriveranno
+più avanti: lo sportello del cannone si apre (`U`, capitolo 6), ma il cannone non spara. Chaff e bengala si lanciano e
+le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9).
 
 ## 9.2 Le baie
 
@@ -183,7 +184,7 @@ La bomba scoppia sul primo oggetto che incontra o al suolo. *Dal nodo 43* ogni e
 | camion M35 | 62 m | prende fuoco |
 | terrapieni | — | non si rompono |
 
-Le distanze vengono dal volume di ciascuno e dalla densità di schegge; che una su quattro basti è una stima. Fino a circa il doppio di quella probabilità l'elemento può restare solo **danneggiato**, e per ora è solo annotato. Una KAB sull'HPI della sezione A lo distrugge sempre, e quasi sempre il generatore a 23 m. Il PAR a 53 m cade poco meno di una volta su due, il CWAR a 87 m una su sette, l'HPI della sezione B a 120 m una su dieci: di solito la batteria resta con una sezione, e per chiuderla serve la seconda bomba, ma la fortuna esiste.
+Le distanze vengono dal volume di ciascuno e dalla densità di schegge; che una su quattro basti è una stima. Fino a circa il doppio di quella probabilità l'elemento può restare solo **danneggiato**: il registro lo annota («DANNEGGIATO»), ma per ora continua a funzionare come prima. Una KAB sull'HPI della sezione A lo distrugge sempre, e quasi sempre il generatore a 23 m. Il PAR a 53 m cade poco meno di una volta su due, il CWAR a 87 m una su sette, l'HPI della sezione B a 120 m una su dieci: di solito la batteria resta con una sezione, e per chiuderla serve la seconda bomba, ma la fortuna esiste.
 
 Gli elementi fuori uso diventano **relitti** anneriti e piegati, e ogni relitto fa una colonna di fumo nero che il
 vento piega; generatori, lanciatori e camion esplodono anche in una palla di fuoco. L'esito di ogni colpo compare per qualche secondo nell'HUD e resta nel registro della missione.
@@ -202,7 +203,9 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 
 ## 9.8 Che cosa non c'è ancora
 
-- Tremolio della macchia, codici del laser, telemetro, nubi e fumo che fermano il laser: per ora la macchia è perfetta.
-- Autopilota d'attacco (`Ctrl+A`), salva di due bombe, pagina ARMA dell'MFD, AUTO del laser a 12 s.
-- Effetti dei danni sul Prizrak (firma, manovra) e sugli elementi danneggiati ma non distrutti.
-- Bombe libere, altre bombe guidate, missili, cannone, contromisure (dossier 03, catalogo).
+- Tremolio della macchia, codici del laser, telemetro, fumo che ferma il laser. Nubi e foschia fitta lo fermano già
+  (capitolo 12, §12.1.4).
+- Autopilota d'attacco, salva di due bombe.
+- Effetti sugli elementi del sito danneggiati ma non distrutti. I danni al Prizrak contano già (capitolo 3, §3.6.1).
+- Bombe libere, altre bombe guidate, missili, il tiro del cannone (dossier 03, catalogo); l'effetto di chaff e bengala
+  sui missili.

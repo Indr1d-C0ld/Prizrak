@@ -1,7 +1,7 @@
 # Capitolo 12 — Missioni
 
-*Stato: nel gioco la missione di prova «Porta aperta» con briefing, rotta, obiettivi, esito e debriefing (nodo 6 del
-motore, 3/11/2026); concept il resto: livelli di tensione, pianificatore, regole d'ingaggio, carriera (visione §10).
+*Stato: nel gioco sei missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026), la
+tensione fra le sortite (nodi 54–55), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
 Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
 `data/missioni/porta_aperta.toml`.*
 
@@ -10,9 +10,11 @@ Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tav
 1. **Briefing**, sul tavolo: l'ordine di combattimento battuto a macchina, la carta di lavoro, la foto di
    ricognizione. `Invio` va in cabina: sulla pista della Sosna, a parte «Porta aperta» o con la PARTENZA IN VOLO (§3.10).
 2. **Volo**, nel cockpit (capitolo 2): la rotta è sull'HUD, sulla pagina CART e sulla carta (`F3`).
-3. **Fine**, in uno di quattro modi:
-   - **rientro**: arrivate a 3 km dall'ultimo punto di rotta dopo aver passato il bersaglio (o dopo averlo colpito);
-   - **abbattuti** o **a terra**: quattro secondi dopo, per vedere com'è andata;
+3. **Fine**, in uno di questi modi:
+   - **rientro**: partiti dalla Sosna, fermi sulla sua pista (§3.13); partiti in volo, o con FINE DELLA MISSIONE: ALL'ULTIMO PUNTO, arrivate a 3 km dall'ultimo punto di rotta dopo aver passato il bersaglio (o dopo averlo colpito);
+   - **fermi altrove**, su un'altra pista o fuori pista: la missione finisce lì, e si paga (§3.13);
+   - **abbattuti**, **a terra** o **in acqua**: quattro secondi dopo, per vedere com'è andata; **col sedile**, quando il pilota tocca terra (§3.14);
+   - **fuori zona** (§12.4.1);
    - **interruzione**: `E` chiude la missione dove siete.
 4. **Debriefing**, sul tavolo: com'è andata e il voto, su sei pagine (§12.5). `Invio` prepara la missione da capo.
 
@@ -39,10 +41,10 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 |---|---|---|
 | **HAWK della NATO** | La catena lavora: ti segue e ti aggancia, ma **nessuno lancia** per una traccia. Dopo la prima bomba, passati 20 s, l'allarme fa il giro e si tira | Si tira |
 | **SAM dell'est** | Solo se il caccia ha già sparato | Non aspettano |
-| **Cielo** | Traffico civile e militare a ogni sortita; città, piste e siti accesi; i fari dicono la verità | Chiuso dopo la prima sortita; oscuramento; strade vuote; i fari dell'altra parte tacciono o mentono |
+| **Cielo** | Traffico civile e militare a ogni sortita; città, piste e siti accesi; i fari dicono la verità | Chiuso quando il teatro è in guerra aperta, dopo la sortita che l'ha scatenata: con lui spariscono quadri, controllori, caccia d'allarme, SAM dell'est e autenticazione; restano la difesa a terra e gli E-3 di guerra (capitolo 6, §6.4.1); oscuramento; strade vuote; i fari dell'altra parte tacciono o mentono |
 | **Voto** | Le prove lo abbassano: sospetto −1, attribuito −2, crisi −3 | Le prove si vedono e non contano |
 
-**La base: l'Oggetto «Sosna».** Il Prizrak ha casa sua: una pista di 2,6 km dentro il poligono sovietico di Ohrdruf, in Turingia, a 8 km dalla città e 48 dal confine: 3,5 minuti dal confine, 5 dalla Wasserkuppe, 6 da Fulda. Sulla carta è un campo di riserva della 16ª armata aerea con un «deposito speciale»; chi fa la guardia crede di custodire testate. Il poligono è vero, tutto il resto è invenzione di progetto. Per ora il volo parte ancora in aria: decollo e rientro arrivano coi prossimi nodi.
+**La base: l'Oggetto «Sosna».** Il Prizrak ha casa sua: una pista di 2,6 km dentro il poligono sovietico di Ohrdruf, in Turingia, a 8 km dalla città e 48 dal confine: 3,5 minuti dal confine, 5 dalla Wasserkuppe, 6 da Fulda. Sulla carta è un campo di riserva della 16ª armata aerea con un «deposito speciale»; chi fa la guardia crede di custodire testate. Il poligono è vero, tutto il resto è invenzione di progetto. Dal nodo 59 le missioni di pace partono da qui (§3.10), e dal nodo 60 ci si torna ad atterrare (§3.13).
 
 **I nostri e l'autenticazione** (*nodo 57, versione 0.57.0*). La difesa dell'est sa che c'è una sortita speciale, non che cosa fa. Sulle carte, a tratteggio blu, i **corridoi** di questa sortita e le **vie sicure**.
 
@@ -62,7 +64,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 - **Radio muta o spenta.** Non senti e non rispondi. Restano la via sicura e il rollio d'ala.
 - **Tempi, distanze, vie e il modo di chiederlo sono invenzione o stima:** per i sovietici non si è trovata la procedura. L'idea del codice viene dal transponder di *Megafortress* (1991), la meccanica è nostra e il codice sta nell'ordine, non in un manuale da consultare.
 
-**Il blocco** (`V`). Sta sopra a tutto e i clic lì sopra sono suoi. Tre fogli, LISTA, CARTA e DECOLLO (§3.10), si cambiano col clic in cima. **LISTA:** le voci prima del volo, da spuntare col clic. Spuntare non cambia niente: se spunti il codice e le ruote sono sbagliate, restano sbagliate. **CARTA:** il codice di missione, il gruppo, la griglia. Altre liste, per decollo e atterraggio, verranno con quei nodi. Una carta così nei caccia sovietici non si è trovata: è una forma nostra.
+**Il blocco** (`V`). Sta sopra a tutto e i clic lì sopra sono suoi. Quattro fogli, LISTA, CARTA, DECOLLO (§3.10) e ATTERRA (§3.13), si cambiano col clic in cima. **LISTA:** le voci prima del volo, da spuntare col clic. Spuntare non cambia niente: se spunti il codice e le ruote sono sbagliate, restano sbagliate. **CARTA:** il codice di missione, il gruppo, la griglia. **DECOLLO** e **ATTERRA:** le liste per partire e per tornare. Una carta così nei caccia sovietici non si è trovata: è una forma nostra.
 
 **Il fallimento.** Ogni sortita lascia tensione, e la scheda dice a che punto è: calma, qualche domanda, allerta, crisi. **A 4,0 è guerra**: il volo che ce l'ha portata prende voto 1, la notizia arriva sulla telescrivente, e tutti gli ordini diventano di guerra aperta fino a `R`. Per farsi un'idea: un bombardamento con i frammenti trovati vale circa 1; lasciare un rottame vale 2. Si dimezza in circa dieci giorni, ma fra due sortite passano ore. Soglia e pesi sono PROPOSTA DI GIOCO.
 
@@ -83,7 +85,7 @@ Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge
 
 *Nodo 27, versione 0.27.0.* Partendo dalla scheda degli ordini, le sortite si seguono: quel che rompi resta rotto. Il teatro si ricorda di tutto in `replay/teatro.txt`, anche se chiudi il gioco. La scheda mostra le ore di guerra, le sortite e i pezzi fuori uso. **`R`, due volte, sulla scheda:** guerra nuova, teatro intatto. Lo stato di un'altra versione del gioco non si carica.
 
-**Il tempo.** *Nodo 28, versione 0.28.0; dal nodo 34 anche di notte.* Fra una sortita e l'altra passano la durata del volo più almeno 4 ore (stima). L'ordine riporta data e ora vere della guerra, a partire dal 17 ottobre 1986, e si parte a qualunque ora. La luce di quel momento resta ferma per tutto il volo.
+**Il tempo.** *Nodo 28, versione 0.28.0; dal nodo 34 anche di notte.* Fra una sortita e l'altra passano la durata del volo più almeno 4 ore (stima). L'ordine riporta data e ora vere della guerra, a partire dal 17 ottobre 1986, e si parte a qualunque ora. Dal nodo 35 la luce va avanti col volo (§12.1.3).
 
 **Le riparazioni.** Stime, in `data/danni/riparazioni.toml`, nell'ordine di grandezza del dossier 16. Sono ore di lavoro di una squadra:
 
@@ -104,7 +106,7 @@ Il voto pieno è venuto solo da Occhio spento, una volta. Il pilota non corregge
 **L'ordine già fatto.** Se l'obiettivo di un ordine è già fuori uso, la scheda lo scrive in rosso con le ore che mancano, calcolate con le squadre e i ricambi di adesso, o dice che non lo ripareranno. L'ordine non parte. Se è fuori uso solo in parte, conta quel che resta: con un HPI già rotto, «Porta aperta» chiede l'altro. Quel che era rotto da prima non vale per l'esito né per il voto.
 
 **Il Prizrak.** Ci sono 4 macchine (proposta di gioco, per un reparto sperimentale), e la scheda dice quante ne restano. A ogni sortita parte la prima pronta.
-- **Abbattuto o schiantato:** quella macchina è persa per sempre. Del pilota il gioco non dice ancora niente. Finite le macchine, finisce la campagna: la scheda non dà più ordini, e resta solo `R`.
+- **Abbattuto o schiantato:** quella macchina è persa per sempre. Del pilota sceso col sedile dice il debriefing (§3.14); la campagna non lo ricorda. Finite le macchine, finisce la campagna: la scheda non dà più ordini, e resta solo `R`.
 - **Danneggiato:** la macchina sta in officina per il tempo del guasto peggiore (stime): 6 ore baia o perdite di carburante, 8 idraulica, 12 torretta, 24 motore, 72 motore bruciato.
 - **Rivestimento:** dopo 24 ore di rappezzo si vola, ma per due settimane la firma resta peggiore (la radice del danno, stima). Il briefing lo scrive sulla striscia.
 
@@ -121,7 +123,7 @@ Se le macchine sono tutte in officina, il tempo passa finché una non è pronta.
 - **Fonti:** una sottostazione è servita se le arriva corrente, lungo linee e sottostazioni vive, da una centrale in piedi entro 25 km o dal bordo del teatro, perché la rete continua oltre (stime).
 - **Città:** prende dalle sottostazioni entro 35 km, o dalla più vicina. È al buio se nessuna di queste è servita.
 - **Che cosa ne viene:** una centrale sola non spegne quasi mai niente, perché la corrente arriva da altrove; una sala macchine a terra toglie solo una fonte. Le città si spengono colpendo le sottostazioni giuste. Mancano la rete a 110 kV e il limite di potenza delle linee: la rete o c'è o non c'è.
-- **Per ora si vede solo sulla carta:** di giorno e senza luci in volo non cambia niente, e le batterie hanno i loro generatori. Le luci arriveranno col volo notturno.
+- **Dove si vede:** sulla carta, e di notte anche dal cielo, perché la città si spegne (§12.1.3). Di giorno in volo non cambia niente, e le batterie hanno i loro generatori.
 
 **Le batterie si spostano.** *Nodo 28.* Una batteria I-HAWK che ha sparato, senza aver perso niente, cambia posto fra una sortita e l'altra: da 8 a 20 km, su terreno piano, lontano dalle città grandi. La più vicina a una batteria che ha perso tutti gli HPI, entro 60 km, si avvicina di circa 15 km al buco (stime). L'intelligence lo sa **una sortita dopo**: carta, `F3` e lista mettono la batteria dov'era, e la striscia del comando avvisa «BATTERIE MOSSE: CARTA VECCHIA». Il primo avviso vero può essere il Relyef o un lancio. Al debriefing la carta mostra dov'era davvero. Se la batteria è il bersaglio dell'ordine, il punto B la segue: l'ordine ha la sua ricognizione.
 
@@ -137,8 +139,7 @@ Se le macchine sono tutte in officina, il tempo passa finché una non è pronta.
 **Il replay.** Il nastro porta con sé lo stato del teatro al decollo: un volo si rivede nello stesso mondo, e rivederlo non cambia la guerra. I nastri precedenti alla 0.27.0 non si leggono più.
 
 **Che cosa manca ancora.**
-- **Notte e luci:** vanno con il prossimo blocco, insieme alle ore di buio per le sortite.
-- **Pilota e carriera:** il Prizrak perso non dice che fine ha fatto il pilota.
+- **Pilota e carriera:** il debriefing dice che fine ha fatto il pilota, ma la campagna non ha un pilota suo né una carriera.
 - **Strade:** si interrompono solo ai ponti sulle strade delle colonne, e le colonne non cercano un'altra strada.
 - **Difese:** si spostano solo gli I-HAWK; il TPS-43E e il centro restano dove sono.
 - **Siti accesi:** con un sito acceso le strutture del catalogo su quel sito lasciano il posto agli elementi della difesa: un pezzo rotto vale nel modo in cui è stato rotto.
@@ -185,11 +186,11 @@ Sotto il livello 4 il terreno è nero: di notte senza Luna fuori si vedono solo 
 
 **I riflessi.** Di notte i due MFD accesi si riflettono fiochi sul vetro davanti, e si vedono solo sul buio. Un MFD spento non si riflette.
 
-**La carta di notte.** `F3` è carta vera, non uno schermo, quindi di notte non brilla: senza luce si indovina appena. Con `J` accendi la lampada rossa della cabina. Il foglio si legge, ma quel che è stampato in rosso sbiadisce. La lampada costa la vista: fuori resta un quarto della luce, e torna in due minuti dopo averla spenta (stima).
+**La carta di notte.** `F3` è carta vera, non uno schermo, quindi di notte non brilla: senza luce si indovina appena. Con `J` accendi la lampada rossa della cabina. Il foglio si legge, ma quel che è stampato in rosso sbiadisce. La lampada costa la vista: fuori resta il 60, il 40 o il 25% della luce, secondo la posizione della manopola, e torna in due minuti dopo averla spenta (stima).
 
-**I bengala.** Se di notte una bomba cade entro 5 km da un sito o da una colonna, dopo 45 secondi salgono i bengala: sei al massimo, uno al minuto, sparsi attorno al punto. Sono il proiettile M485 da 155 mm: 1 000 000 di candele, 120 secondi, 5 m/s di discesa, scoppio a 600 m. Sotto c'è qualche lux, e la TV torna a vedere (`POCA LUCE`), entro circa 500 m dal centro. Nel campo della bassa luminosità un bengala fa un disco bianco e toglie il contrasto. Quando e quanti ne tirano è una proposta di gioco. La difesa non vede con gli occhi, per ora: la luce serve solo a te.
+**I bengala.** Se di notte una bomba cade entro 5 km da un sito o da una colonna, dopo 45 secondi salgono i bengala: sei al massimo, uno al minuto, sparsi attorno al punto. Sono il proiettile M485 da 155 mm: 1 000 000 di candele, 120 secondi, 5 m/s di discesa, scoppio a 600 m. Sotto c'è qualche lux, e la TV torna a vedere (`POCA LUCE`), entro circa 500 m dal centro. Nel campo della bassa luminosità un bengala fa un disco bianco e toglie il contrasto. Quando e quanti ne tirano è una proposta di gioco. Dal nodo 36 la luce serve anche a chi guarda dal suolo: sotto un bengala, o con la Luna, ti vedono meglio (§12.1.4).
 
-**Che cosa non c'è ancora:** la Luna e il tettuccio visti dagli altri; le ombre nel terreno oltre la griglia; i bengala nostri, che sono carico; le nostre cartucce; luci di città su quote e strade reali; l'illuminazione dei valichi del confine; una missione notturna volata per intero. Il traffico stradale non c'è, né di giorno né di notte.
+**Che cosa non c'è ancora:** il tettuccio visto dagli altri; le ombre nel terreno oltre la griglia; i bengala nostri, che sono carico; le nostre cartucce; luci di città su quote e strade reali; l'illuminazione dei valichi del confine; una missione notturna volata per intero. Il traffico stradale c'è dal nodo 41 (§12.1.5).
 
 ## 12.1.4 Il tempo
 
@@ -287,14 +288,14 @@ Le batterie reagiscono solo a chi non risponde all'IFF e non è stato annunciato
 **Chi guarda il quadro** (*nodo 50, versione 0.50.0*). Davanti a ogni quadro c'è una persona, e un'eco ignota per lei è normale.
 
 - **Il controllore civile** non guarda un'eco che dura meno di tre giri d'antenna. Poi ci può fare caso, con più facilità se il settore è scarico. Se sei un jet che taglia le rotte in uso, se ne accorge quasi sempre entro due minuti. Può avvisare un volo che ti viene incontro e farlo virare, ma spesso non lo fa. A volte chiama i militari: di notte e nei festivi molto meno, e la chiamata arriva minuti dopo. A quel punto la difesa si mette all'erta, senza sapere dove sei.
-- **Il centro militare** guarda ogni traccia che resta ignota, dopo aver controllato IFF e piani, e la passa al settore. Chi la riceve non c'è ancora.
+- **Il centro militare** guarda ogni traccia che resta ignota, dopo aver controllato IFF e piani, e la passa al settore. Dal nodo 53 il settore alza i caccia (più sotto, «Se nessuno sa dire chi sei»); dal nodo 72 l'E-3 gli dà anche la sua traccia (capitolo 6, §6.4.1).
 - **Echi falsi.** Ogni radar ogni tanto vede qualcosa che non c'è, che dura qualche minuto e fa traccia. Una batteria può perdere tempo a valutarlo e tenerci sopra l'illuminatore mentre tu passi. Non si aggancia e non lancia: dietro non c'è niente.
 - **Tracce confuse.** A meno di 1,5 km da un aereo di linea la tua traccia può finire sotto la sua etichetta e sparire dal quadro; quando vi separate è una traccia nuova, da guardare da capo.
 - **Transponder guasti.** Circa un volo su duecento non risponde, e l'ha detto. Lo si riconosce solo perché sta dove dice il suo piano; se gli voli vicino, puoi prendere il suo nome.
 
 **L'altra parte** (*nodo 50*). Anche la RDT e i sovietici hanno i loro radar e i loro centri: COTTBUS, civile, e ZGS FUERSTENWALDE, militare, con P-37, P-18 e P-19. Quasi tutte le posizioni sono una stima. I radar metrici come il P-18 ti vedono molto meglio di quelli NATO: il tuo rivestimento lì non serve. All'est gli aerei occidentali non rispondono all'interrogatore: si riconoscono solo per posizione, se hanno un piano che passa di là. Dall'altra parte del confine nessuno si preoccupa di chi non risponde: sei un problema solo dalla parte loro.
 
-**ZGS di solito ti vede già dal primo minuto, e non fa niente:** per ora è solo una riga nel debriefing. Che cosa faccia un centro sovietico davanti a un aereo sconosciuto che è in realtà il nostro resta da decidere.
+**ZGS di solito ti vede già dal primo minuto.** Dal nodo 57 sa che c'è una sortita speciale: nel corridoio o su una via sicura non chiede niente; fuori ti chiede il codice, e se non rispondi o sbagli sei un ignoto come gli altri, e alzano i caccia (§12.1.1, «I nostri e l'autenticazione»). In guerra aperta questa pazienza non c'è: se per loro resti una traccia ignota, si alzano lo stesso; il Parol' acceso col codice giusto ti fa riconoscere (più sotto).
 
 Nel debriefing vedi quando un centro ha avuto la tua eco, chi ci ha fatto caso e quanti echi notati erano falsi. In volo non senti niente di tutto questo.
 
@@ -313,7 +314,7 @@ Nel debriefing vedi quando un centro ha avuto la tua eco, chi ci ha fatto caso e
 **In cuffia** (*nodo 52, versione 0.52.0*). Il cielo parla, e la radio R-862 lo ascolta: `F8`, pannello in basso, oppure pagina **NAV**, **RAD**, ultimo campo di **CAM**.
 
 - **La scheda.** Venti canali preimpostati: Rhein, Frankfurt Control, Radar, Departure, Tower, Ground, l'ATIS, Berlin Center, Schoenefeld, Norimberga, Langen, la torre di Nohra e la guida dei caccia delle due parti. **SOCCORSO** ascolta anche il 121,5 insieme al canale scelto. **VOLUME** a zero spegne la radio.
-- **La striscia.** Quel che si sente si scrive mentre lo dicono, in alto, in tutte le viste: in ambra chi parla da terra, in verde i piloti, in rosso il soccorso. In cuffia c'è un borbottio con fruscio e scatto: le voci vere verranno dopo.
+- **La striscia.** Quel che si sente si scrive mentre lo dicono, in alto, in tutte le viste: in ambra chi parla da terra, in verde i piloti, in rosso il soccorso. In cuffia ci sono fruscio e scatto, e le voci del punto qui sotto; con le voci spente, un borbottio.
 - **Le voci** (*nodo 63, versione 0.67.0*). In onda si parla la lingua del posto: russo i nostri, tedesco i civili dell'est, inglese all'ovest. La striscia resta in italiano e dice lo stesso. Le voci sono sintetiche (Piper, voci libere), messe in fila parola per parola: un nominativo e un numero si sentono cifra per cifra, come in radio. Una frase che il frasario non conosce resta un borbottio. Dove si sente male le parole si perdono. Si spengono in OPZIONI, GENERALE, VOCI DELLA RADIO. Il russo è nostro e alla buona: è da far rileggere a chi lo parla.
 - **Dipende da dove sei.** La radio vede in linea retta, e la Terra è curva. Basso senti **i piloti in alto e non i loro controllori**: mezza conversazione, ma dal read-back capisci l'ordine. Alzandoti senti anche la terra. Dietro un crinale la voce è sporca e perde parole, oltre si chiude.
 - **È tutto vero.** Nessuna frase è messa lì. Se senti «CLIPPER 630, SCENDA LIVELLO 90» quell'aereo sta scendendo a livello 90, e puoi andarlo a vedere. La pista, il vento e il QNH sono quelli del tempo che c'è; l'ATIS è un bollettino meteo gratis. Il QNH è una stima: il modello del tempo non ha la pressione.
@@ -337,8 +338,8 @@ Le frequenze non sono del 1986: la più recente che si è trovata è del 1975, a
 
 **Se nessuno sa dire chi sei** (*0.53*). Una traccia che resta sconosciuta sul quadro militare per più di 3 minuti fa partire una catena, e dalle due parti è diversa.
 
-- **La NATO.** Il comando di settore sceglie **il più vicino**, anche di un'altra nazione: Bitburg, Soesterberg, Wildenrath, Neuburg, Wittmund. Fra una e due minuti arriva l'ordine **Alpha**, in 5 minuti (10 da Neuburg e Wittmund) sono in pista, a 15 secondi l'uno dall'altro. Da Bitburg a Fulda sono circa 16 minuti: dal primo contatto una mezz'ora, come nel dossier. Li guida **la traccia, non il vero**: se l'hanno persa o sbagliata, arrivano nel posto sbagliato; se era un eco falso, girano 90 secondi e tornano. Hanno il loro radar, con la fisica degli altri: la tua firma conta. Poi gli occhi: di giorno 5 km, di notte a luci spente **400 m**. Il capo ti si mette di fianco, il gregario un miglio dietro, ti fotografa, ti chiama su 121,5. **In pace non sparano mai.** Non passano il confine.
-- **Il Patto, a casa sua.** Se sei di là dal confine non sei di nessuno: la difesa sovietica e della RDT **non sa del Prizrak**. Numero di combattimento alla traccia, e poi: lento, basso e di giorno gli elicotteri di Nohra; veloce o alto la coppia di turno di Köthen o Holzdorf. Quando ti sono vicino chiedono che cosa fare, e un sovietico decide in 1–3 minuti. Poi **razzi** davanti a te, una **raffica di sbarramento**, e se non basta si mettono in coda e **sparano**. Non inseguono oltre il confine. Con una missione a corridoio concordato lasciano passare: il comando c'è già, e arriverà con le missioni.
+- **La NATO.** Il comando di settore sceglie **il più vicino**, anche di un'altra nazione: Bitburg, Soesterberg, Wildenrath, Neuburg, Wittmund. Fra una e due minuti arriva l'ordine **Alpha**, in 5 minuti (10 da Neuburg e Wittmund) sono in pista, a 15 secondi l'uno dall'altro. Da Bitburg a Fulda sono circa 16 minuti: dal primo contatto una mezz'ora, come nel dossier. Li guida **la traccia, non il vero**: se l'hanno persa o sbagliata, arrivano nel posto sbagliato; se era un eco falso, girano 90 secondi e tornano. Hanno il loro radar, con la fisica degli altri: la tua firma conta. Poi gli occhi: di giorno 5 km, di notte a luci spente **400 m**. Il capo ti si mette di fianco, il gregario un miglio dietro, ti fotografa, ti chiama su 121,5. **Non sparano mai**, né in pace né in guerra: nel gioco spara solo il Patto, a casa sua (qui sotto). Non passano il confine.
+- **Il Patto, a casa sua.** Se sei di là dal confine e i nostri ti hanno respinto (§12.1.1), o in guerra aperta, non sei di nessuno: la difesa sovietica e della RDT sa della sortita, **non che quella traccia sei tu**. Numero di combattimento alla traccia, e poi: lento, basso e di giorno gli elicotteri di Nohra; veloce o alto la coppia di turno di Köthen o Holzdorf. Quando ti sono vicino chiedono che cosa fare, e un sovietico decide in 1–3 minuti. Poi **razzi** davanti a te, una **raffica di sbarramento**, e se non basta si mettono in coda e **sparano**. Non inseguono oltre il confine. Nel corridoio della sortita e sulle vie sicure lasciano passare (§12.1.1, *nodo 57*).
 - **Quel che senti.** Sul canale 19 STRAWBASKET guida i caccia NATO; sul 20 KRUG quelli sovietici, in metri, a comandi secchi; sul 17 la torre di Nohra. La **Beryoza** sente il radar di un caccia, e si accende sotto i 35–40 km. Dalla cabina vedi il razzo e, se guardi, il caccia.
 - **Quanto succede.** In pace quasi mai: nelle prove, due ore di cielo senza che ti vedano non fanno decollare nessuno. Un elicottero del BGS che sconfina di poco, però, può far alzare una coppia di là: è successo davvero. **CACCIA D'ALLARME** nella scheda MONDO li toglie.
 
@@ -376,7 +377,7 @@ Decide chi ha la prova, **in giorni**, e può tacere se mostrarla costa di più:
 
 A volte un caccia decollato per colpa tua ha un incidente: nessuno ti accusa, ma l'allerta sale. La **tensione** resta fra una sortita e l'altra e si dimezza in circa dieci giorni. Con tensione alta i caccia partono prima e il comando decide più in fretta. Le prime notizie arrivano sulla telescrivente del briefing. **Nelle missioni di pace** quel che resta in mano agli altri toglie punti al voto: sospetto −1, attribuito −2, crisi −3. Le regole sono proposte di gioco.
 
-**Che cosa non fanno ancora.** Le missioni di pace ci sono dal nodo 55, ma sono ancora raid: mancano quelle di sola ricognizione e fotografia. L'uomo vivo arriverà con l'eiezione. Un illuminatore non si aggancia all'aereo sbagliato; non ci sono i mezzi a terra in pista, né le chiamate fra un aereo e l'altro.
+**Che cosa non fanno ancora.** Le missioni di pace ci sono dal nodo 55, ma sono ancora raid: mancano quelle di sola ricognizione e fotografia. L'uomo c'è dal nodo 61: un pilota sceso col sedile dalla loro parte, o fermo con l'aereo di là, è la prova più forte (§3.14). Un illuminatore non si aggancia all'aereo sbagliato; non ci sono i mezzi a terra in pista, né le chiamate fra un aereo e l'altro.
 
 **Mezzi fermi.** Trattori nei campi; aerei ed elicotteri sui piazzali, secondo chi usa l'aeroporto; camion e blindati nelle basi. Quali sono esattamente è una stima di tipo.
 
@@ -411,7 +412,7 @@ Le strutture del catalogo sulla carta seguono ancora le regole di §12.1.2. Il R
 - **I siti e le colonne sono corpi come gli altri.** Pressione e schegge dipendono dalla carica, dalla distanza, dalla loro massa e dal loro volume. Una KAB-500L sull'HPI: l'HPI è perso, il generatore a 23 m quasi sempre, un radar a 50–90 m è questione di fortuna (una su due a 50 m, una su sette a 90). Un'antenna a rete presenta alle schegge quello che pesa, non l'ingombro. Le tabelle di §12.1.2 dicono ancora cosa si rompe e con quale arma; i terrapieni non si rompono.
 - **Il crollo si vede.** L'edificio scende in 1–5 secondi secondo l'altezza, sempre più in fretta; quando tocca terra alza la polvere e resta il cumulo.
 - **Le macerie chiudono le strade.** Una buca sulla strada o un grande edificio (da 50 t) crollato sul bordo la interrompono: la colonna che deve passare di lì si ferma, il traffico sparisce da quel tratto. Il genio la libera in 8 ore di guerra (stima). Non ci sono deviazioni: si aspetta.
-- **I crateri sono nel suolo** (*versione 0.43.1*). Una KAB-500L fa una buca di circa 4,7 m, profonda 1,2, con un labbro alto quasi 40 cm e una coltre di terra che si perde a 7 m dal centro. Non è un disegno: è il suolo. Ci si può sbattere contro, una bomba successiva scoppia sul fondo, e il labbro ferma una linea di vista radente. La forma che si vede è la stessa: la parete dalla parte del Sole fa ombra, quella di fronte prende luce, il fondo è annerito. Più bombe sullo stesso punto non scavano un pozzo: non oltre un quinto più del cratere più fondo. Le buche restano per tutta la guerra. *Limiti:* case, strade, siti e relitti non seguono la buca; non si cambia il tipo di superficie di una pista, perché ancora non si atterra; da lontano il cratere è solo una macchia.
+- **I crateri sono nel suolo** (*versione 0.43.1*). Una KAB-500L fa una buca di circa 4,7 m, profonda 1,2, con un labbro alto quasi 40 cm e una coltre di terra che si perde a 7 m dal centro. Non è un disegno: è il suolo. Ci si può sbattere contro, una bomba successiva scoppia sul fondo, e il labbro ferma una linea di vista radente. La forma che si vede è la stessa: la parete dalla parte del Sole fa ombra, quella di fronte prende luce, il fondo è annerito. Più bombe sullo stesso punto non scavano un pozzo: non oltre un quinto più del cratere più fondo. Le buche restano per tutta la guerra. *Limiti:* case, strade, siti e relitti non seguono la buca; non si cambia il tipo di superficie di una pista; da lontano il cratere è solo una macchia.
 - **Il bosco brucia come un fronte.** Una bomba nel bosco o nei campi asciutti può accendere il terreno. Il fuoco passa alle celle vicine, da 90 m l'una, più in fretta sottovento e nelle conifere (5 m/min) che nelle latifoglie (2 m/min) o nell'erba e nelle stoppie (6 m/min). D'estate fa un fronte; a metà ottobre, col bosco umido, brucia a chiazze e si spegne da sé; con la pioggia non si allarga. Resta una macchia bruciata per tutta la guerra. Non più di 150 celle in fiamme alla volta.
 - **Dentro l'hangar.** Una bomba sull'arco di un ricovero rinforzato (HAS): fino a circa 90 kg di esplosivo, cioè la bomba da 226 kg del requisito NATO, buca il tetto e basta. Con più di tanto, o col secondo colpo, lo scoppio è dentro: il contenuto è perso, e fuoco e fumo escono dalle porte, non dal tetto. Il registro lo dice. *Limite:* conta solo quanto è grossa e dove cade. Perforazione e spolette ritardate vengono col carico, e dentro non c'è ancora un aereo vero: non si conta come bersaglio.
 
@@ -460,7 +461,7 @@ ore»; nel gioco, per ora, è quella vera.
 
   Non ho trovato un manuale sovietico degli anni '80 coi segni di aeroporti, SAM e radar: alcune forme vengono dalle carte topografiche sovietiche del 1958, altre dalla simbologia russa di oggi, altre sono nostre. Il dossier 20 dice quali, segno per segno. Anche la rete è ricostruita: OpenStreetMap di oggi, togliendo ciò che si sa più recente del 1986; il filtro delle autostrade è da verificare e alcune linee possono esserci a torto o mancare. 
 - **La matita.** Il tasto **MATITA** sul cartoncino gira fra spenta, croce, cerchio, triangolo e tratto. Con la matita in mano il clic sulla carta scrive un segno numerato, a matita magenta, e la rotta resta dov'è; il tratto vuole due clic; un tocco su un segno lo cancella. Restano in volo, sulla `F3` e sulle pagine CART e PIAN, e non contano per il volo. Non si può scrivere del testo, e in volo per ora si guardano soltanto. Nel replay non ci sono.
-- **Le colonne.** *Nodo 24.* Otto colonne sono in marcia verso il confine, da una parte e dall'altra: 114 mezzi fra carri, cingolati e camion. Sulla carta c'è una bandierina dove stavano al briefing e una freccia sui primi 15 km di strada, e lì restano, perché è quel che si sapeva; nel mondo intanto vanno. Reparti e città di partenza vengono dal catalogo; destinazioni, composizione e orari sono **proposta di gioco**, e i modelli sono semplici. Colpirne una la ferma ai lati della strada; colpire la nostra è scritto come FUOCO AMICO, senza altre conseguenze per ora. Non sparano e non vedono ancora, e l'esito della missione ne tiene conto solo in «Colonna di Hersfeld».
+- **Le colonne.** *Nodo 24.* Otto colonne sono in marcia verso il confine, da una parte e dall'altra: 114 mezzi fra carri, cingolati e camion. Sulla carta c'è una bandierina dove stavano al briefing e una freccia sui primi 15 km di strada, e lì restano, perché è quel che si sapeva; nel mondo intanto vanno. Reparti e città di partenza vengono dal catalogo; destinazioni, composizione e orari sono **proposta di gioco**, e i modelli sono semplici. Colpirne una la ferma ai lati della strada; colpire la nostra è scritto come FUOCO AMICO, senza altre conseguenze per ora. Non sparano ancora; dal nodo 40 guardano il cielo (§12.1.4). L'esito della missione ne tiene conto solo quando una colonna è il bersaglio: «Colonna di Hersfeld», o una partita veloce o un ordine dell'editor su una colonna (§12.5.1–12.5.2).
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
 ## 12.3.1 Cambiare il piano di volo
@@ -546,17 +547,19 @@ La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era a
 
 | Esito | Quando |
 |---|---|
-| **Riuscita** | tutti gli HPI fuori uso entro la finestra, e rientro |
-| **Parziale** | almeno un HPI fuori uso, ma non tutti (o fuori finestra, o senza rientro) |
-| **Fallita** | nessun HPI, oppure aereo perso |
+| **Riuscita** | tutti gli obiettivi primari fuori uso entro la finestra (a «Porta aperta» gli HPI), e rientro |
+| **Parziale** | almeno un primario fuori uso, ma non tutti (o fuori finestra, o senza rientro) |
+| **Fallita** | nessun primario, oppure aereo perso |
 
 | Voto | Quando (PROPOSTA DI GIOCO) |
 |---|---|
 | 5 ottimo | riuscita senza danni |
 | 4 buono | riuscita con danni |
 | 3 sufficiente | parziale, rientrati |
-| 2 insufficiente | parziale senza rientro, o rientrati senza colpire, o interrotta |
-| 1 pessimo | aereo perso |
+| 2 insufficiente | parziale senza rientro, o rientrati senza colpire, o fermi altrove, fuori zona o interrotta |
+| 1 pessimo | aereo perso, anche col sedile o in acqua |
+
+Nelle missioni di pace tolgono punti anche le prove (§12.1.1); il volo che porta alla guerra prende 1.
 
 **I danni civili abbassano il voto** (*nodo 38, PROPOSTA DI GIOCO*). Contano gli edifici civili gravi o crollati in questo volo. Il voto non scende sotto 1, e il comandante lo scrive sul foglio.
 
@@ -602,7 +605,7 @@ Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l
 | **Situazione** | In pace, da negare, o in guerra aperta |
 | **Partenza** | Dalla Sosna, o già in volo |
 | **Difese** | Solo quelle del bersaglio, o tutto il teatro acceso |
-| **Tensione** | Quella che c'è nel teatro, o almeno *qualche domanda*, *allerta*, *crisi*, le stesse della scheda degli ordini. Con l'allerta chi guida i caccia decide su una traccia sconosciuta tre volte prima; con la crisi l'ordine di decollo arriva in metà tempo, e radio e autenticazione sono quelle di chi è già sveglio. *Qualche domanda* non cambia i caccia: avvicina soltanto la soglia della guerra. Vale per questo volo: dopo, al teatro resta solo quel che il volo ha aggiunto. Se il volo porta la tensione oltre la soglia, è guerra: quella resta |
+| **Tensione** | Quella che c'è nel teatro, o almeno *qualche domanda*, *allerta*, *crisi*, le stesse della scheda degli ordini. Con l'allerta chi guida i caccia decide su una traccia sconosciuta tre volte prima, i caccia d'allarme sono pronti in metà tempo e l'E-3 di crisi è in orbita (capitolo 6, §6.4.1); con la crisi l'ordine di decollo arriva in metà tempo, e radio e autenticazione sono quelle di chi è già sveglio. *Qualche domanda* non cambia i caccia: avvicina soltanto la soglia della guerra. Vale per questo volo: dopo, al teatro resta solo quel che il volo ha aggiunto. Se il volo porta la tensione oltre la soglia, è guerra: quella resta |
 | **Meteo** | Il tempo del teatro a quell'ora, o un regime fisso, a metà della sua vita: sereno ad aria ferma, alta pressione, strato basso, prefrontale, settore caldo, fronte freddo coi temporali, postfrontale coi cumuli. Nubi, pioggia e radar meteo vengono da lì |
 | **Turbolenza** | Col regime fisso, il vento al suolo da cui viene la turbolenza, di mezzo m/s; parte da quello del regime |
 | **Finestra** | Di un minuto |
@@ -625,9 +628,9 @@ Una missione è un file solo, `replay/missioni/<nome>.toml`: si manda così com'
 
 ## 12.6 Che cosa non c'è ancora
 
-- Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla.
+- Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla. L'addestramento c'è (capitolo 13, *versione 0.71.0*), ma non è una sortita e non porta avanti niente.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
-- Il voto non tiene conto di esposizione, emissioni e precisione, che il debriefing mostra soltanto.
+- Il voto non misura esposizione, emissioni e precisione, che il debriefing mostra soltanto. In pace contano solo per quel che lasciano in mano agli altri: le prove (§12.1.1).
 - Il pianificatore del dossier: niente rischio di scoperta per tratto, niente quote di scia, niente quote per punto.
 - Il registratore conserva solo l'ultima immagine, e la prende solo se l'immagine della torretta è sullo schermo: nella
   vista alta o con l'MFD destro su un'altra pagina non si aggiorna. Per rivedere il volo c'è il replay: `R` dal debriefing

@@ -1,5 +1,5 @@
 // L'E-3A NATO (nodo 72; dossier 04 §3.1 e §6.4, dossier 06 §9.3): il radar che vola. In pace sta sull'E-3 del calendario (missione AWACS di
-// data/traffico_aereo/militari.toml); dalla crisi in su la NATO tiene in orbita giorno e notte quelli di data/sensori/awacs.toml, che ci sono anche
+// data/traffico_aereo/militari.toml); dall'allerta in su la NATO tiene in orbita giorno e notte quelli di data/sensori/awacs.toml, che ci sono anche
 // in guerra aperta, quando il cielo civile è chiuso. Il radar è uno solo, data/radar/apy2.toml: banda S, che la Beryoza non sente; Doppler a impulsi,
 // che non vede chi gli vola di fianco. La traccia va al quadro NATO (i caccia) e al centro della difesa (le batterie).
 
@@ -78,7 +78,7 @@ void VoloProva::awacs_passo(double t, double dt, bool nel_cielo) {
         for (auto& q : awacs_)
             if (q.volo >= 0 && !voli[static_cast<std::size_t>(q.volo)].attivo(t_s)) q.in_orbita = false;
     }
-    // dalla crisi in su, e in guerra: le orbite fisse
+    // dall'allerta in su, e in guerra: le orbite fisse
     for (std::size_t k = 0; k < orbite_awacs_.size(); ++k) {
         const OrbitaAwacs& o = orbite_awacs_[k];
         const bool attiva = orbita_attiva(o);

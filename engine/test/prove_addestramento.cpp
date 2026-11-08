@@ -403,6 +403,15 @@ TEST_CASE("addestramento: l'istruttore spegne il motore, il FIX chiude la sua fa
         CHECK(m.volo().aereo().motore_acceso(0));
     }
     {
+        // l'esercizio 6: il Doppler si spegne, e l'inerziale comincia a derivare
+        ScenaMissione m(DATI, DATI + "/addestramento/es06_navigazione.toml");
+        m.decolla();
+        REQUIRE(m.volo().avionica().inserito(Avionica::doppler));
+        for (int i = 0; i < 60 * 20; ++i) m.passo({}, DT);
+        CHECK_FALSE(m.volo().avionica().inserito(Avionica::doppler));
+        CHECK(m.volo().avionica().errore_nav_m() > 5.0);
+    }
+    {
         VoloProva v(DATI);
         FaseEsercizio a, b;
         a.nome = "Silenzio", a.fine = FaseEsercizio::Fine::durata, a.valore = 3.0;

@@ -9,7 +9,9 @@
   `data/danni/prizrak.toml`.*
 
 *Ci sono il radar di scoperta TPS-43E e la batteria I-HAWK della slice di Fulda, che dal nodo 5 lancia i suoi MIM-23B,
-e dal nodo 72 l'E-3 col suo radar (§6.4.1). Disturbo, contromisure e radar di bordo arriveranno più avanti.*
+e dal nodo 72 l'E-3 col suo radar (§6.4.1). Il disturbo non c'è ancora: l'interruttore DISTURBO non è collegato. Chaff e
+bengala si lanciano e le cartucce calano, ma i missili non li sentono ancora (*nodo 44*; capitolo 2, §2.9). Il solo radar di
+bordo è quello meteo (*nodo 39*; capitolo 2, §2.7), che emette.*
 
 ## 6.1 Come vi vede un radar
 
@@ -37,7 +39,8 @@ traccia gli servono più conferme: per esempio 2 passaggi su 3.
 - **Terreno.** Un radar non vede oltre l'orizzonte e dietro le colline. Volare bassi nelle valli è la difesa migliore.
 - **Notch Doppler.** I radar ad onda continua e Doppler (CWAR e HPI dell'HAWK) scartano tutto ciò che non si avvicina
   né si allontana. Se volate **di traverso** rispetto a loro, a meno di 15 m/s di velocità radiale, per loro non
-  esistete. Il prezzo: di traverso mostrate il fianco ai radar che non usano il Doppler.
+  esistete. Anche i radar MTI, come il PAR e il TPS-43E, hanno una velocità cieca, di 20 m/s: il traverso preciso
+  nasconde anche a loro. Il prezzo: sbagliando di qualche grado mostrate il fianco, la vostra firma più grande (capitolo 5).
 - **Aspetto.** Di fronte o perfettamente di fianco: mai a metà strada.
 - **Tempo.** La batteria HAWK impiega circa mezzo minuto dalla scoperta al lancio. A 850 km/h in mezzo minuto
   percorrete 7 km: uscire dalla copertura prima dell'aggancio azzera la catena.
@@ -71,9 +74,9 @@ Se la batteria perde ogni traccia per 10 secondi torna a riposo.
 - Perse tutte le tracce per **30 s**, il centro si dimentica di voi.
 - Il punto delle stazioni d'ascolto arriva al centro, che lo gira alla batteria giusta.
 
-In guerra vale *weapons free*: chi non risponde all'IFF è un bersaglio. Ritardi e autodifesa sono stime; la vista divina del replay scrive che cosa sa il centro. **Prima di lui, ciascuna batteria che vi scopre fa da sé:** nei primi 50 s possono muoversi in più di una.
+In guerra vale *weapons free*: chi non risponde all'IFF è un bersaglio. In pace la catena vi segue e vi aggancia, ma nessuno lancia per una traccia sola (*nodo 55*; capitolo 12, §12.1.1). Ritardi e autodifesa sono stime; la vista divina del replay scrive che cosa sa il centro. **Prima di lui, ciascuna batteria che vi scopre fa da sé:** nei primi 50 s possono muoversi in più di una.
 
-**Le batterie vicine restano spente in «Porta aperta».** Anche col centro, che toglie le salve inutili, il pilota di prova cade poco dopo lo sgancio, a tutte le quote provate, anche con un rientro lontano da Schweinfurt: Reiterswiesen sta a 15 km da Schweinfurt, che ha diritto all'autodifesa. Le accenderemo con missioni pensate per quello.
+**Le batterie vicine restano spente in «Porta aperta».** Anche col centro, che toglie le salve inutili, il pilota di prova cade poco dopo lo sgancio, a tutte le quote provate, anche con un rientro lontano da Schweinfurt: Reiterswiesen sta a 15 km da Schweinfurt, che ha diritto all'autodifesa. Le accendono le altre missioni, col teatro acceso (capitolo 12, §12.1.1).
 
 ### 6.3.1 I missili MIM-23B
 
@@ -100,9 +103,10 @@ La batteria ha due **sezioni**, ognuna con un HPI e tre lanciatori M192 da tre m
 | 10 m | 74% | 96% |
 | 15 m | 50% | 92% |
 
-Un missile che scoppia vicino abbatte più di una volta su due; un **danno** che non abbatte si scrive sull'**Ekran**:
-«DANNI: RIVESTIMENTO», poi serbatoio, idraulica, gravi. Per ora il danno è solo segnato; più avanti peggiorerà firma e
-manovra (dossier 16). Abbattuti, la missione finisce: `R` per ripartire.
+Un missile che scoppia vicino abbatte più di una volta su due; un **danno** che non abbatte colpisce un sistema, e
+l'**Ekran** dice il più grave, per esempio «RIVESTIMENTO DANNEGGIATO». Il danno conta (*nodo 10*): il rivestimento colpito
+raddoppia la firma a ogni colpo, fino a 30 volte, e motori, idraulica, serbatoi, torretta e baie hanno le loro conseguenze
+(capitolo 3, §3.6.1). Abbattuti, la missione finisce: in missione `R` non riparte (capitolo 12, §12.1).
 
 Una bomba sull'HPI della sezione che vi illumina toglie la guida al missile in volo e ferma la sezione; senza BCC la
 batteria non valuta più nuovi bersagli (capitolo 9).
@@ -190,7 +194,7 @@ clic mette o sposta un punto di rotta (capitolo 12, §12.3.1), alla scala e nel 
 Sulla carta trovate:
 - lo stesso foglio del briefing (capitolo 12, §12.2): boschi, acqua, abitati, curve, sfumo, autostrade e ferrovie, coi colori più vicini che questa schermata ha;
 - le tue annotazioni a matita;
-- le **città**, gli **aeroporti**, le **centrali**, le **basi e i reparti**, i **radar e i posti d'ascolto** e i **SAM**, coi segni descritti al capitolo 12, §12.2, in rosso se del Patto, col nome secondo la scala. Sono ciò che l'intelligence sa: di molti reparti si conosce solo la città. Dal nodo 21 ci sono anche le forze della RDT. I radar e i SAM segnati **in gran parte non vedono e non sparano ancora**: vive sono la batteria di Reiterswiesen e il radar della Wasserkuppe, e, se la missione li accende (§6.3), le batterie di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf e il radar di Mehlingen. I nomi: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni sono da verificare, da una parte e dall'altra, e il catalogo lo dice voce per voce;
+- le **città**, gli **aeroporti**, le **centrali**, le **basi e i reparti**, i **radar e i posti d'ascolto** e i **SAM**, coi segni descritti al capitolo 12, §12.2, in rosso se del Patto, col nome secondo la scala. Sono ciò che l'intelligence sa: di molti reparti si conosce solo la città. Dal nodo 21 ci sono anche le forze della RDT. I radar e i SAM segnati **in gran parte non vedono e non sparano ancora**: vive sono la batteria di Reiterswiesen e il radar della Wasserkuppe, e, se la missione li accende (§6.3), le batterie di Wildflecken, Schweinfurt, Kitzingen e Flechtdorf e il radar di Mehlingen. Vi vedono anche i radar dei centri civili e militari, di qua e di là dal confine, i quattro SAM dell'est e l'E-3 (§6.4.1; capitolo 12, §12.1.5). I nomi: a tutto il teatro i maggiori, più vicino gli altri. Un nome che finirebbe sopra un altro si salta. Sono i luoghi del 1986, con fonti in `tools/luoghi/`: alcuni sono da verificare, da una parte e dall'altra, e il catalogo lo dice voce per voce;
 - i radar, col nome; il quadratino diventa rosso quando quel radar ha la vostra traccia;
 - per ogni radar, un cerchio tratteggiato con la distanza a cui vi scoprirebbe con probabilità 0,5 nell'aspetto che
   gli mostrate **adesso**, senza contare il terreno. Virate e lo vedete cambiare;

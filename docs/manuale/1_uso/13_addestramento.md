@@ -87,7 +87,7 @@ le barre del PRMG: sono gli stessi punti con cui il giudice chiude le fasi del c
 | 3 | Rotta a bassa quota | 2ª · 11:00, alta pressione | in volo, 200 m sul suolo, a est della Sosna | tre punti sopra la Turingia e il rientro alla Sosna, a 200 m sul suolo e 850 km/h, ogni punto a tempo (10 s per il 5) |
 | 4 | Avvicinamento nelle nubi | 2ª · 9:00, strato a 350 m | in volo, a 28 km dalla soglia, sull'asse | discesa sull'asse fino a 600 m sulla pista a 12 km, 450 km/h e carrello giù; finale sulle barre; corsa |
 | 5 | Il circuito di notte | 2ª · 21:00, sereno | dalla pista della Sosna | come l'esercizio 1 |
-| 6 | Navigazione e FIX | 3ª · 10:00, alta pressione | in volo, a sud-est della Sosna | il SAU in ROTTA ai punti a tempo; sopra la sottostazione di Vieselbach (punto 2) il FIX; al punto 3 l'inerziale deve sbagliare meno di 300 m per il 5 |
+| 6 | Navigazione e FIX | 3ª · 10:00, alta pressione | in volo, a est della Sosna | l'istruttore spegne il Doppler e l'inerziale deriva; il SAU in ROTTA ai punti a tempo; il FIX con la torretta sul comando dell'8ª armata a Nohra (punto 2); al punto 3 l'inerziale deve sbagliare meno di 50 m per il 5. Senza FIX ci si arriva a circa 95 m |
 | 7 | Il radiofaro | 3ª · 9:30, strato basso | in volo, sopra le nubi | l'ARK sul radiofaro di Erfurt-Bindersleben (410 kHz, RF); l'ago fino al faro; dal faro, l'asse della pista (prua 96) |
 | 8 | Il SAU sul suolo | 2ª · 10:45, alta pressione | in volo, a 400 m | il SAU in ROTTA; dal punto 1 il SUO a 100 m sul suolo, sopra la Selva di Turingia, fino al punto 2 |
 | 9 | Il silenzio | 2ª · 21:00, sereno | in volo, a 150 m, a 25 km dal confine | tre punti lungo il confine dalla nostra parte, senza emettere (radioaltimetro, Doppler, Relyef, radar meteo), baie chiuse e torretta dentro; contano i secondi in traccia dei radar NATO |
@@ -110,7 +110,7 @@ Da dove vengono i numeri:
   sentiero (dossier 25 §E1). Lo strato a 350 m viene dal file del meteo.
 - **I 200 m sul suolo** (esercizio 3) sono il limite delle quote minime sovietiche, предельно малые высоты (dossier 05
   §3.4).
-- **Il FIX** (esercizio 6) è quello per sorvolo del dossier 02 §6.6; **il radiofaro** di Erfurt (esercizio 7) è nei fari del
+- **Il FIX** (esercizio 6) è quello con la torretta su una voce della lista, del dossier 02 §6.6: il comando dell'8ª armata ha la posizione più sicura del catalogo (confidenza A, 15–30 m d'errore), e l'inerziale senza Doppler deriva di mezzo metro al secondo (capitolo 4); **il radiofaro** di Erfurt (esercizio 7) è nei fari del
   1986 (`data/sensori/fari.toml`), sull'asse a 4 km dalla soglia; **l'E-3** (esercizio 11) è quello del capitolo 6, §6.4.1.
 - Gli esercizi 9 e 11 sono di notte anche per una ragione di gioco: di giorno, in un feriale, c'è anche l'E-3 di pace, e
   le misure non direbbero quel che insegnano.
@@ -181,8 +181,8 @@ Le `cosa` delle misure: `quota`, `altezza` (sul suolo), `sulla_pista`, `velocita
 - alla fine della fase: `errore_nav` (l'errore dell'inerziale, m) e `scarto_bomba` (dall'ultimo scoppio al punto della
   fase, m).
 
-Una fase può avere `guasto = "motore_destro"` o `"motore_sinistro"`: all'inizio della fase l'istruttore spegne quel motore
-con l'interruttore, come nell'esercizio 13. Le soglie sono sempre tre, crescenti. Un file sbagliato si dice all'apertura
+Una fase può avere `guasto = "motore_destro"`, `"motore_sinistro"` o `"doppler"`: all'inizio della fase l'istruttore spegne
+quel motore, o il Doppler, con l'interruttore, come negli esercizi 13 e 6. Le soglie sono sempre tre, crescenti. Un file sbagliato si dice all'apertura
 del foglio, con la fase e la misura.
 
 ## 13.7 Che cosa non c'è ancora

@@ -1,6 +1,7 @@
 # Capitolo 7 — La torretta ottica e laser
 
-*Stato: concept (30/10/2026); nel gioco il canale TV, il brandeggio, il laser e le pagine dell'MFD di §7.5 (nodi 5 e 7).
+*Stato: concept (30/10/2026); nel gioco il brandeggio, il laser, le pagine dell'MFD di §7.5 (nodi 5 e 7), la lista dei
+bersagli (nodo 20), l'inseguimento d'area e di punto (nodo 23) e i canali BL e IR (nodi 34 e 35).
 Riferimento: `docs/02_concept_torretta_ottica.md`; figure in `tavole/concept/`.*
 
 ## 7.1 Cosa avete (e cosa no)
@@ -23,11 +24,12 @@ ha come apparato sperimentale. Va trattato con cura:
   il termico;
 - **uso continuo**: dopo **4 minuti** di fila il rivelatore si scalda e l'immagine si riempie di rumore; servono
   **2 minuti** di pausa;
-- **guasti**: circa una missione su dieci si guasta qualcosa, di più se lo usate a lungo e sotto carico;
-- **danni**: se l'aereo viene colpito, la torretta può perdere canali, incrinare la finestra o restare **bloccata
-  fuori**, con la firma alta fino al rientro.
+- **guasti**: circa una volta su dieci se lo tenete acceso per tutta la bombola, di più sotto carico;
+- **danni**: se l'aereo viene colpito, la torretta può guastarsi: niente immagine e niente laser, ma rientra ancora
+  (capitolo 3, §3.6.1). Perdere un canale solo, la finestra incrinata e la torretta **bloccata fuori** non ci sono ancora.
 
-La pagina LASER mostra lo stato del termico, la bombola e i minuti d'uso continuo; l'Ekran annuncia guasti e danni.
+La pagina LASER mostra lo stato del termico, la bombola e i minuti d'uso continuo; il guasto del termico si legge sopra
+l'immagine (`IR GUASTO`), e l'Ekran annuncia la torretta guasta.
 
 ## 7.2 Il prezzo di guardare
 
@@ -49,7 +51,7 @@ Il prisma guarda avanti, sotto e **dietro** l'aereo: da 0° (avanti) a −160° 
 3. **Guardare, correggere, agganciare.** Sull'immagine trovate il bersaglio, ci portate il reticolo e agganciate. Asservita non è agganciata: niente obiettivo e niente consenso.
 4. **Identificare.** Solo l'inseguimento di **punto** dà un nome (§7.3.2): sulla pagina e sull'HUD compaiono il nome, oppure **NON IDENTIFICATO** se è troppo lontano per quel campo, o **SENZA NOME** se l'oggetto non è nella lista. In area la scritta è **SOLO TERRENO**. Una volta identificato resta, finché non lasciate il punto.
 
-La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è 45 km, la foschia di oggi. Il nome però viene dal punto, che il contrasto ferma prima: 13 km al massimo, oggi. Il nome viene dalla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Non conta il buio: il volo notturno è da fare.
+La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro riconosciuto a 6 km al campo stretto della Kaira, ed è proporzionale alla grandezza e all'ingrandimento: un sito SAM a 19 km al campo stretto e a poco più di 1 km al largo; le altre grandezze sono stime. Il limite è la visibilità del momento, al più 45 km. Il nome però viene dal punto, che il contrasto ferma prima: 13 km al massimo, con l'aria più limpida. Il nome viene dalla lista: **un bersaglio che non c'è non si identifica**, e non si vede ancora la differenza fra un sito vero e uno finto. Conta anche la luce (*nodo 35*): con poca luce la TV riconosce meno, e di notte servono il BL o il termico (più avanti, «Che cosa riconosci, secondo il canale»).
 
 **La foto.** *Nodo 23.* **FOT**, sulla lista, mostra la foto d'archivio dello scelto, dall'alto e di sbieco, sul sito vero: è ciò con cui confrontare l'immagine per trovarlo. C'è solo dei siti di cui si conosce il posto; degli altri scrive NESSUNA FOTO.
 
@@ -73,17 +75,17 @@ La distanza segue i criteri di Johnson del dossier 02 §1.6, partendo dal carro 
 **Il punto** vuole tre cose, e se ne manca una resta in area e la riga d'avviso sull'HUD, e il registro, dicono quale:
 - **un oggetto vero nella finestra**, un decimo del campo: PUNTO: NIENTE NELLA FINESTRA. Da 5 km al campo stretto sono 9 m: l'errore della lista va corretto prima;
 - **abbastanza grande:** almeno 6 righe su 400: PUNTO: TROPPO PICCOLO, STRINGI IL CAMPO;
-- **contrasto ≥ 0,2** (dossier 02), che cala con la distanza per la foschia: PUNTO: CONTRASTO BASSO. Con la foschia di 45 km di oggi arriva a 13 km su un prato, 10 km su un campo, 5 km su un bosco di latifoglie, 2,5 km su conifere o in un abitato: stime, dal suolo sotto l'oggetto.
+- **contrasto ≥ 0,2** (dossier 02), che cala con la distanza per la foschia, e con poca luce: PUNTO: CONTRASTO BASSO. Con 45 km di visibilità, il massimo, di giorno, arriva a 13 km su un prato, 10 km su un campo, 5 km su un bosco di latifoglie, 2,5 km su conifere o in un abitato: stime, dal suolo sotto l'oggetto.
 
 Preso il punto, la linea di mira sta sull'oggetto, non su dove l'avevate messa: è il modo per mettere la bomba sul bersaglio. Se il contrasto scende sotto 0,14 lo si perde e si torna in area.
 
 **Correggere.** Inseguendo, il brandeggio corregge il punto, a un quarto della velocità. Uscendo dalla finestra si lascia l'oggetto.
 
-**Memoria.** Se la vista si perde, per le baie aperte o al limite del brandeggio, la pagina scrive il motivo, la finestra lampeggia e l'HUD conta i secondi (BAIE: MEMORIA 6 S): per **8 s** il punto resta. Poi la torretta torna ASSERV su quel punto, e va riagganciata: in ippodromo, a ogni curva. **Attenti alle baie:** aperte da lontano, in volo livellato, coprono la linea di mira finché il bersaglio non scende oltre 35° sotto il muso, e in 8 s non ci si arriva. Si sgancia premendo a baie chiuse: si aprono da sole all'ultimo.
+**Memoria.** Se la vista si perde, per le baie aperte, per una nube o al limite del brandeggio, la pagina scrive il motivo, la finestra lampeggia e l'HUD conta i secondi (BAIE: MEMORIA 6 S): per **8 s** il punto resta. Poi la torretta torna ASSERV su quel punto, e va riagganciata: in ippodromo, a ogni curva. **Attenti alle baie:** aperte da lontano, in volo livellato, coprono la linea di mira finché il bersaglio non scende oltre 35° sotto il muso, e in 8 s non ci si arriva. Si sgancia premendo a baie chiuse: si aprono da sole all'ultimo.
 
 **I mezzi in marcia.** *Nodo 24.* Il punto insegue anche un mezzo che si muove: il rombo gli resta addosso, e l'area no, perché tiene il terreno mentre lui se ne va. Bisogna quindi passare in fretta dall'area al punto, o il mezzo esce dalla finestra. Il contrasto di un mezzo su strada vale 10 km circa, stima. Il nome è quello del mezzo. Il consenso allo sgancio ne prevede il cammino, come se tirasse dritto, e qui si accontenta di 15 m invece di 5. Misurati, 60 sganci veri su mezzi di sei colonne, da 1500 a 3500 m e da 7 a 12 km: 58 fuori uso, entro 5 m; 2 più lontani, fino a 47 m. Una svolta dopo lo sgancio può far mancare il mezzo.
 
-Il contrasto minimo viene dal dossier 02; finestra, righe, contrasto per tipo di suolo e deriva sono **STIME**. Il contrasto si calcola dal suolo e dalla distanza, non dall'immagine; fumo e nubi non ci sono ancora.
+Il contrasto minimo viene dal dossier 02; finestra, righe, contrasto per tipo di suolo e deriva sono **STIME**. Il contrasto si calcola dal suolo, dalla distanza e dalla luce, non dall'immagine. Una nube sulla linea di mira lo azzera, e la pagina scrive NUBE (capitolo 12, §12.1.4); il fumo si vede, ma non nasconde ancora niente.
 
 Conseguenze pratiche:
 - sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto
@@ -99,14 +101,17 @@ Conseguenze pratiche:
 |---|---|---|---|
 | Torretta fuori / dentro | `T` | — | tasto 5 |
 | Muovere la linea di mira (§7.4.1) | tastierino numerico (Maiuscolo: lento) | sinistro tenuto sull'immagine | asse analogico libero, oppure cappello |
-| Aggancio: area, poi punto; due volte: sgancia | `Invio` | clic | grilletto a metà corsa |
+| Aggancio: area, poi punto; due volte in fretta: sgancia | `F4`, `5` del tastierino | INS sulla pagina TV | grilletto a metà corsa |
 | Campo | `Z`, tastierino `+` e `−` | — | tasto 4 |
-| Canale TV, BL, IR | `C` | tasto dell'MFD | — |
-| Laser: misura / designa | `L` / `Maiusc+L` | tasti dell'MFD | grilletto a fine corsa |
-| Asservire a punto di rotta, HUD, bersaglio | `A` | tasti dell'MFD | tasto 3 |
+| Canale TV, BL, IR | `/` del tastierino | tasto dell'MFD | — |
+| Laser: designa (la misura non c'è ancora) | `L`, `Invio` del tastierino | DES sulla pagina LASER | grilletto a fine corsa |
+| Asservire: a riposo; al bersaglio della lista | `A`, `.` del tastierino; `Insert` | SERV, VAI | tasto 3 |
 | Vista sensore a pieno schermo | `F6` | — | — |
-| Registratore | `R` | tasto dell'MFD | — |
-| Autopilota d'attacco | `Ctrl+A` | — | tasto 2 |
+| Registratore: un segno a mano | — | SEGN sulla pagina REG | — |
+| Autopilota d'attacco: non c'è ancora | — | — | — |
+
+La colonna del joystick è la proposta del concept: di serie un joystick qualunque non ha pulsanti assegnati, e si
+assegnano dalle opzioni (capitolo 2, §2.10). I tasti di serie sono nell'appendice A.
 
 *Nel gioco oggi (nodo 5):* `T` torretta, tastierino e mouse per la linea di mira, `Z` e `+`/`−` del tastierino per il
 campo, `A` per riportarla a riposo (appena uscita guarda avanti e 20° in basso rispetto alla fusoliera, finché non la si comanda: poi resta dove la
@@ -119,8 +124,8 @@ dell'aereo (l'elevazione, da avanti a sotto a dietro) e devia di lato dentro que
 ±35° di lato anche proprio sotto l'aereo. Se il punto scelto esce da questi limiti, la torretta si ferma dov'è e lo riprende quando rientra. In volo il brandeggio va al più a 15°/s: passando sopra il bersaglio a
 bassa quota la linea di mira gira più in fretta e la torretta resta indietro (capitolo 9 §9.5.1).
 
-L'**autopilota d'attacco** tiene l'aereo sulla soluzione di sgancio mentre lavorate sulla torretta. Non schiva le
-minacce: l'SPO-15 resta compito vostro.
+L'**autopilota d'attacco**, quando ci sarà, terrà l'aereo sulla soluzione di sgancio mentre lavorate sulla torretta.
+Non schiverà le minacce: l'SPO-15 resterà compito vostro. Oggi non c'è.
 
 ### 7.4.1 Muovere la linea di mira
 
@@ -158,13 +163,13 @@ Un tastierino USB a sinistra della tastiera vi dà tutta la torretta con una man
 | Tasto | Funzione |
 |---|---|
 | `8` `2` `4` `6` e diagonali `7` `9` `1` `3` | muovere la linea di mira |
-| `5` | aggancio al punto; un altro tocco: sgancia (area e punto come fasi distinte non ci sono ancora) |
+| `5` | aggancio: il primo tocco area, il secondo punto, il terzo torna in area; due tocchi in fretta: sgancia (§7.3.2) |
 | `+` / `−` | campo più stretto / più largo |
-| `Invio` del tastierino | laser: tocco telemetro, tenuto designa (l'`Invio` della tastiera resta l'aggancio) |
+| `Invio` del tastierino | laser acceso o spento (il telemetro non c'è ancora) |
 | `0` tenuto | lento |
-| `.` | asservire: punto di rotta, HUD, bersaglio |
+| `.` | asservire: a riposo, avanti e 20° in basso |
 | `/` | canale TV, BL, IR |
-| `*` | scatto del fotoregistratore; tenuto, serie (capitolo 8) |
+| `*` | scatto del fotoregistratore (capitolo 8): non fa ancora niente |
 
 Funziona con num lock acceso o spento. Tutto si può rimappare nel file `data/comandi/comandi.toml`, commentato. Lì si
 assegnano anche:
@@ -176,7 +181,7 @@ mostra. Nella pagina delle opzioni (capitolo 2, §2.10) c'è anche una prova del
 guardando la mira che si muove.
 
 **Assistenza «punta qui»**: un clic sull'immagine e la torretta ci va da sola. È comoda, ma non è come si lavorava, e
-le statistiche la segnano.
+le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo il pilota di prova.
 
 ## 7.5 Le pagine dell'MFD destro
 
@@ -192,7 +197,8 @@ le statistiche la segnano.
 
 **Che cosa c'è oggi nel gioco** (nodo 7, 3/11/2026; i tasti sono nel capitolo 2, §2.3.1):
 - **TV**: l'immagine e i suoi simboli, in più **T-n**, i secondi all'impatto della bomba più vicina a terra (una stima
-  balistica, che la guida può correggere di poco). Solo il canale TV, senza inseguimento né contrasto.
+  balistica, che la guida può correggere di poco). Dal nodo 23 l'inseguimento d'area e di punto, col contrasto (§7.3.2);
+  dai nodi 34 e 35 i canali BL e IR (più avanti).
 - **ARMA**: la KAB-500L e le baie che ne hanno ancora una. La **zona di lancio** è una barra con le distanze dal bersaglio buone per
   sganciare adesso, sulla rotta: una stima in volo diritto e livellato (capitolo 9, §9.5), e una linea alla distanza dal
   bersaglio designato: da 2000 m, circa da 3,4 a 7,2 km. Più piano di 800 km/h al suolo la barra si stringe con la finestra. Col laser in raffreddamento si stringe a ±50 m attorno
@@ -201,7 +207,8 @@ le statistiche la segnano.
 - **LASER**: **PRONTO**, **ACCESO** o **RAFFR**; la barra del **ciclo**, piena da freddo, che si svuota designando; **SERVE
   / DISP**, cioè i secondi di designazione che servono (all'impatto, o la caduta prima dello sgancio) contro quelli che
   restano, brillante se non bastano. **AUTO** accende il laser da solo a T−12 s e lo spegne quando le bombe sono cadute;
-  spegnere il laser a mano disinserisce AUTO. Il codice è K2 per tutti e non si cambia ancora; il termico è spento.
+  spegnere il laser a mano disinserisce AUTO. Il codice è K2 per tutti e non si cambia ancora. Dal nodo 35 il tasto
+  **IR** accende il raffreddamento del termico (più avanti, «Il termico, come funziona oggi»).
 - **STAT**: lo stato del mezzo (capitolo 3, §3.6.1): la sagoma e i sistemi, o con **ELE** l'elenco coi valori. Se è guasta, la torretta qui lo dice, e l'immagine sparisce.
 - **REG**: il nastro da 20 minuti, che parte con la missione, con la barra e le tacche dei segni, più gli ultimi sei
   segni con l'ora. Sono automatici al passaggio dei punti di rotta, allo sgancio, all'impatto e all'abbattimento; SEGN
@@ -217,7 +224,9 @@ Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno
 
 ## 7.6 Un attacco, passo per passo
 
-Di notte, mezza Luna, due KAB-500L su una batteria HAWK (`tavole/concept/c3_sequenza.png`):
+Di notte, mezza Luna, due KAB-500L su una batteria HAWK (`tavole/concept/c3_sequenza.png`). È la sequenza del concept:
+oggi la misura col laser, l'autopilota d'attacco e il cambio di codice non ci sono, e al punto 2 la posizione si
+corregge col FIX della torretta su una voce della lista (capitolo 3, §3.6.1).
 
 1. **Sei minuti prima**: torretta pronta ma dentro, asservita al bersaglio. Accendete la bassa luminosità perché si
    scaldi.
@@ -238,16 +247,18 @@ Di notte, mezza Luna, due KAB-500L su una batteria HAWK (`tavole/concept/c3_sequ
 ## 7.7 Quando non funziona
 
 Le immagini sono imperfette come quelle degli apparati veri dell'epoca: grana, aloni, sfocatura, strisce. È voluto.
-Chi lo preferisce può attivare l'assistenza «immagine pulita», che resta segnata nel debriefing.
+L'assistenza «immagine pulita», segnata nel debriefing, non c'è ancora.
 
 
-- **Nubi, foschia, pioggia** fra voi e il bersaglio: niente immagine e niente laser.
-- **Fumo e polvere** delle esplosioni precedenti: la seconda bomba può non vedere il punto.
+- **Nubi, foschia, pioggia** fra voi e il bersaglio: niente immagine e niente laser (capitolo 12, §12.1.4).
+- **Fumo e polvere** delle esplosioni precedenti: la seconda bomba potrà non vedere il punto. Non ancora: oggi il fumo
+  si vede, ma non copre niente.
 - **Poco contrasto**: un radar spento di notte si confonde col terreno, l'inseguimento sul punto non tiene.
-- **Troppa luce**: il Sole basso chiude l'otturatore della TV; un lampo abbaglia la bassa luminosità.
-- **Il crossover**: all'alba e al tramonto, nel termico, quasi tutto ha la stessa temperatura e spiccano solo i motori
-  accesi.
-- **Vibrazioni**: oltre i 4 g e in turbolenza l'immagine trema.
+- **Troppa luce**: un lampo abbaglia la bassa luminosità, e sopra i 100 lux il BL è accecato (`SOLE`). Il Sole basso
+  che chiude l'otturatore della TV non c'è ancora.
+- **Il crossover**: a certe ore, nel termico, corazza ed erba hanno la stessa temperatura e spicca solo ciò che è
+  acceso (più avanti, «Il termico, come funziona oggi»).
+- **Vibrazioni**: oltre i 4 g e in turbolenza l'immagine tremerà. Non c'è ancora.
 - **Termico esaurito o guasto**: si torna alla bassa luminosità e alla Luna.
 
 ## Il canale: TV o bassa luminosità
@@ -282,7 +293,7 @@ Soglie, guadagno e scintille sono stime, tranne i 50 lux delle armi TV (dossier 
 
 La pagina LASER mostra lo stato, i minuti di gas e l'uso continuo.
 
-**L'immagine** è 96 × 64 punti su 3° × 2°, con le strisce del rivelatore, rumore e guadagno automatico. Non guarda la luce, quindi va uguale di giorno e di notte, e il fumo non la ferma. Vede la temperatura: ogni materiale ha la sua curva del giorno, calcolata col bilancio termico del dossier 07 per il mese e il luogo, a cielo sereno.
+**L'immagine** è 96 × 64 punti su 3° × 2°, con le strisce del rivelatore, rumore e guadagno automatico. Non guarda la luce, quindi va uguale di giorno e di notte, e il fumo non la ferma. Vede la temperatura: ogni materiale ha la sua curva del giorno, calcolata col bilancio termico del dossier 07 per il mese e il luogo, e dal nodo 36 col cielo del momento: le nubi tagliano il Sole di giorno e il raffreddamento di notte.
 
 **Che cosa spicca:** generatori (30 K sopra) e radar accesi (15 K), i mezzi in marcia (40 K, stima), quel che brucia, le strade e le città sui campi. **Che cosa no:** terrapieni, bunker, lanciatori e autocarri fermi.
 

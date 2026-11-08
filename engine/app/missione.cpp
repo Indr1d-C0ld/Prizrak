@@ -129,7 +129,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
                 f.valore = (*q)["valore"].value_or(0.0);
                 f.punto = (*q)["punto"].value_or(std::string{});
                 f.guasto = (*q)["guasto"].value_or(std::string{});
-                if (!f.guasto.empty() && f.guasto != "motore_sinistro" && f.guasto != "motore_destro") errore(p, "fase «" + f.nome + "»: guasto «" + f.guasto + "» sconosciuto");
+                if (!f.guasto.empty() && f.guasto != "motore_sinistro" && f.guasto != "motore_destro" && f.guasto != "doppler") errore(p, "fase «" + f.nome + "»: guasto «" + f.guasto + "» sconosciuto");
                 if (!f.punto.empty() && std::none_of(d.rotta.begin(), d.rotta.end(), [&](const PuntoRotta& r) { return r.nome == f.punto; }))
                     errore(p, "fase «" + f.nome + "»: manca il punto «" + f.punto + "» nella rotta");
                 if (const auto* ms = (*q)["misure"].as_array())

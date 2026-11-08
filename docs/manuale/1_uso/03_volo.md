@@ -1,7 +1,7 @@
 # Capitolo 3 — Il volo
 
 *Stato: prima versione giocabile (nodo 3 del motore, 3/11/2026), con la circuitazione dal nodo 9, i danni dal nodo 10, la pagina SAU dal nodo 11 e l'HUD completo dal nodo 12. Riferimenti: dossier 09 (aerodinamica e modello di
-volo), `data/aerei/prizrak/`. Flap, aerofreno e carrello ci sono dal nodo 56 (§3.8), ma solo in volo: decollo e atterraggio arriveranno più avanti, per ora si parte già in aria.*
+volo), `data/aerei/prizrak/`. Flap, aerofreno e carrello ci sono dal nodo 56 (§3.8), il decollo dalla Sosna dal nodo 59 (§3.10), l'atterraggio dal nodo 60 (§3.13).*
 
 ## 3.1 Che aereo pilotate
 
@@ -21,8 +21,8 @@ quello del Su-27, l'unico sovietico in servizio negli anni '80.
 | Comando | Tastiera | Joystick | Gamepad |
 |---|---|---|---|
 | Cloche (rollio e beccheggio) | frecce: ↑ spinge, ↓ tira | stick | levetta sinistra |
-| Pedaliera | `,` e `.` | torsione o pedaliera (da assegnare nel file) | grilletti |
-| Manetta | `=` più, `-` meno | asse della manetta (da assegnare) | croce su e giù |
+| Pedaliera | `,` e `.` | torsione o pedaliera (da assegnare nelle opzioni) | grilletti |
+| Manetta | `=` più, `-` meno | asse della manetta (da assegnare nelle opzioni) | croce su e giù |
 | Postbruciatore | `Tab` (acceso o spento) | — | dorsale destro |
 | Ritorno all'orizzonte | `H` | — | `Back` |
 | Quota barometrica | `Q` | — | `Start` |
@@ -31,8 +31,8 @@ quello del Su-27, l'unico sovietico in servizio negli anni '80.
 | Viste del cockpit | `F1`–`F3`, `F6`–`F9` (capitolo 2) | — | — |
 
 Con i tasti la cloche non scatta a fondo corsa: si sposta a 3 unità al secondo finché tenete il tasto e torna al
-centro quando lo lasciate. Gli assi e i tasti si cambiano in `data/comandi/comandi.toml`. Per sapere quale indice ha
-lo stick o la manetta del vostro joystick, guardate la diagnostica del banco di prova (F11).
+centro quando lo lasciate. Gli assi e i tasti si cambiano dalle opzioni, schede TASTI E PULSANTI e JOYSTICK (capitolo 2,
+§2.10): l'asse si assegna muovendolo fino in fondo, e la scheda JOYSTICK mostra assi e pulsanti in diretta.
 
 ## 3.3 Che cosa fa il fly-by-wire
 
@@ -103,11 +103,11 @@ Misurati: 972 voli di 1000 s (100 s in rotta), sui tre punti più ripidi provati
 
 **Inserirlo con una cresta davanti.** A 200 m, con una cresta già vicina: nessuno schianto su 3996 prove, ma 10 volte sotto i 100 m, la peggiore a 60 m. Scatta la cabrata di sicurezza, e il Relyef si spegne.
 
-**Torri e ciminiere.** Le centrali hanno le loro torri nel mondo, e ci si sbatte contro: la ciminiera di Staudinger è alta 250 m, e a 120 m sul suolo la si prende. Il Relyef le vede: seguendo il suolo ci passa sopra, misurato a 474 m sul suolo in regolazione dura con 200 impostati, 466 m in morbida. Senza SUO il SAU non le guarda. Le piste degli aeroporti maggiori sono disegnate a tratti che seguono il terreno.
+**Torri e ciminiere.** Le centrali hanno le loro torri nel mondo, e ci si sbatte contro: la ciminiera di Staudinger è alta 250 m, e a 120 m sul suolo la si prende. Il Relyef le vede: seguendo il suolo ci passa sopra, misurato a 474 m sul suolo in regolazione dura con 200 impostati, 466 m in morbida. Senza SUO il SAU non le guarda. Le piste sono disegnate a tratti, sul terreno spianato dalla 0.66 (§3.13).
 
 **Gli alberi ci sono già.** Le quote del terreno vengono dal Copernicus GLO-90, che è un modello di **superficie**: comprende le chiome e gli edifici (dossier 08 §1.1). Il SAU, il radioaltimetro e lo schianto vedono tutti la cima del bosco, mediata su celle da 90 m. Un albero o un traliccio singolo non c'è.
 
-**La turbolenza.** Viene dal vento a 6 m della missione (`[meteo] vento_m_s`, 4 m/s in «Porta aperta», cioè appena percettibile; provate a cambiarlo nel file: 7,7 leggera, 15 moderata, 23 forte). Il modello è quello di Dryden della MIL-F-8785C (dossier 09 §1.6), con raffiche lineari e deterministiche. Sopra i 600 m la tabella della norma non è nel dossier: l'intensità resta quella dei 300 m, stima. Il vento medio non sposta ancora l'aereo, e la bomba non sente la raffica.
+**La turbolenza.** Viene dal vento a 6 m della missione (`[meteo] vento_m_s`, 4 m/s in «Porta aperta», cioè appena percettibile; provate a cambiarlo nel file: 7,7 leggera, 15 moderata, 23 forte). Il modello è quello di Dryden della MIL-F-8785C (dossier 09 §1.6), con raffiche lineari e deterministiche. Sopra i 600 m la tabella della norma non è nel dossier: l'intensità resta quella dei 300 m, stima. Il vento medio sposta l'aereo dal nodo 39, tranne in «Porta aperta», dove l'aria è ferma; la bomba non sente né il vento né la raffica.
 
 **Il Relyef emette, e lo sentono.** Davanti a voi, sempre (dossier 02 §3.2): bassi e rumorosi, o più alti e passivi. Il lobo stretto è di 15° attorno all'asse; ai lati si sente solo da vicino. Nella slice ascoltano la **Wasserkuppe**, **Hammelburg** e un **RC-135** fisso a ovest del teatro: la NATO aveva stazioni simili, ma il dossier 06 non ne ha i dati, quindi posizioni e numeri sono **stime**. Voi non lo saprete: lo scopre solo il debriefing.
 
@@ -115,7 +115,7 @@ Misurati: 972 voli di 1000 s (100 s in rotta), sui tre punti più ripidi provati
 - Due ascoltatori insieme danno **il punto**: la batteria punta l'HPI anche senza che PAR e CWAR vi abbiano scoperti. Agganciarvi resta affare del radar, col terreno e la firma di sempre.
 - Misurati andando a ovest verso entrambi, per 336 s: da 1000 m, 3 missili dal secondo 153, contro nessuno senza chi ascolta; da 300 e 600 m la batteria cerca coll'HPI ma non aggancia. Sulla rotta di «Porta aperta» il lobo non punta nessuno che abbia la linea di vista, e il Relyef non si sente: conta da dove arrivate.
 
-Il Relyef ascoltato non toglie punti al voto: per ora resta solo nel debriefing.
+Il Relyef identificato è una prova per la NATO, come ogni emissione (capitolo 12, §12.1.5): nelle missioni di pace, con le altre prove, può togliere punti al voto.
 
 **La gamba bassa dell'ippodromo.** Da bassi il rilievo copre il punto: quanto lo tiene la torretta dipende da dove arrivate. Sul punto, per giro, a 890 km/h: da 200 m 21 s di mediana, fra 7 e 42; da 300 m 30 s, fra 10 e 42; da 600 m 44 s, fra 23 e 47. A 705 km/h 22, 37 e 63 s. Se da una direzione si vede poco, rifate l'ippodromo arrivando da un'altra.
 
@@ -185,7 +185,7 @@ dati aperti.*
 I due motori sono due: ognuno ha i suoi giri, la sua spinta, il suo stato. Una scheggia che non vi abbatte colpisce un sistema preciso, e da lì il danno va avanti nel tempo finché non fate
 qualcosa. Più vicino lo scoppio, più colpi: 4 entro 15 m, 1 oltre 50 m.
 
-Si guarda tutto sulla pagina **STAT** dell'MFD destro: `S`, o il tasto STAT dalla pagina TV, o PAG. A sinistra la **sagoma** dell'aereo dall'alto: tenue dov'è sano, a retino dov'è danneggiato, piena dov'è perso, e lampeggia se brucia. Il fosforo è uno solo: gli MFD sono monocromatici, come dice il dossier 02. Le zone sono i motori, l'impianto idraulico 1 sulle superfici di sinistra e il 2 su quelle di destra, i serbatoi, le baie, la torretta e il rivestimento: condotti, serbatoi e impianti sono una PROPOSTA di disegno, il modello ha solo la forma esterna. A destra una riga per sistema. Con **ELE** si passa all'elenco coi valori. L'avionica non c'è perché la simulazione non la colpisce ancora: una spia senza conseguenze non direbbe niente. L'**Ekran** dice la cosa più grave, le spie **PERICOLO** e **ATTENZIONE** si accendono, l'HUD fa lampeggiare il
+Si guarda tutto sulla pagina **STAT** dell'MFD destro: `S`, o il tasto STAT dalla pagina TV, o PAG. A sinistra la **sagoma** dell'aereo dall'alto: tenue dov'è sano, a retino dov'è danneggiato, piena dov'è perso, e lampeggia se brucia. Il fosforo è uno solo: gli MFD sono monocromatici, come dice il dossier 02. Le zone sono i motori, l'impianto idraulico 1 sulle superfici di sinistra e il 2 su quelle di destra, i serbatoi, le baie, la torretta e il rivestimento: condotti, serbatoi e impianti sono una PROPOSTA di disegno, il modello ha solo la forma esterna. A destra una riga per sistema. Con **ELE** si passa all'elenco coi valori. L'avionica ha la sua pagina, **AVI** (qui sotto). L'**Ekran** dice la cosa più grave, le spie **PERICOLO** e **ATTENZIONE** si accendono, l'HUD fa lampeggiare il
 fuoco, e il tasto STAT brilla quando c'è qualcosa.
 
 ### Corrente e apparati
@@ -241,7 +241,7 @@ Una correzione oltre i 10 km viene rifiutata (stima). FIX corregge la posizione,
 | Holzdorf, Briest | | | canali 9 e 36 |
 | Radiofari di rotta | Machern 335 MRN, Reinsdorf 436 RSF, Karl-Marx-Stadt 380 KMS | | |
 
-Dessau non è nell'elenco: niente faro. Una sigla è incerta: di Köthen la pagina della base dice RC, l'elenco degli anni 1980 RZ, e ho tenuto l'elenco. La scheda mostra i **sei più vicini**; i LMM non ci sono, ma si sintonizzano lo stesso. Se cade la torre di controllo di una base, il suo faro tace.
+Dessau non è nell'elenco: niente faro. Una sigla è incerta: di Köthen la pagina della base dice RC, l'elenco degli anni 1980 RZ, e ho tenuto l'elenco. La scheda mostra i **quattro più vicini**; i LMM non ci sono, ma si sintonizzano lo stesso. Se cade la torre di controllo di una base, il suo faro tace.
 
 - **ARK-19:** è passivo. Sente anche dietro i monti, con un errore di 1,5–2° (dossier 02 §6.1). Sintonizzato sul faro, ne mostra l'identificativo e l'ago. I LOM si sentono fino a 150 km, i LMM fino a 50: portate stimate, perché il dato vero vale per un faro da 500 W. Il FIX da ARK vuole **due pressioni**: un rilevamento, poi risintonizzi su un altro faro e premi di nuovo, entro 5 minuti. Il primo si riporta col tratto fatto intanto, e i due devono incrociarsi di almeno 30°. A 100 km l'errore è di qualche chilometro.
 - **RSBN:** dà azimut e distanza, con errori piccoli (circa 0,2° di fonte, 200 m stimati), su 40 canali. Vuole la linea di vista fino a 350 km: da ovest, bassi, non si vede niente. E **trasmette**: finché è la fonte scelta, chi ascolta può sentirti.
@@ -301,12 +301,11 @@ Il volo non cambia: cambia solo quel che leggi. Tutti i tempi sono stime.
 
 Ogni colpo aggiunge anche un po' di resistenza. Tutto finisce nel registro della missione, nel debriefing e nel replay.
 
-*Che cosa non c'è ancora.* Eiezione e atterraggio: un aereo senza idraulica è perso. Pompaggio, ugello bloccato, regolatore in avaria, sovraccarichi che rompono la struttura, ali e derive colpite, cambi del baricentro coi serbatoi. Il
-suono. E il danno non aggiunge rischi nuovi alla manovra.
+*Che cosa non c'è ancora.* Ugello bloccato e regolatore in avaria. Un aereo senza idraulica non si pilota più: resta il sedile (§3.14). Struttura, pompaggi e baricentro sono in §3.9, i suoni in §3.15.
 
 ## 3.7 Schianto
 
-Se toccate il terreno troppo forte, o entrate in un bosco, in un abitato o in acqua, il volo si ferma e compare **SCHIANTO** (o **ABBATTUTO**, se vi ha preso un missile: capitolo
+Se toccate il terreno troppo forte, o entrate in un bosco, in un abitato o in acqua (salvo un ammaraggio riuscito, §3.14), il volo si ferma e compare **SCHIANTO** (o **ABBATTUTO**, se vi ha preso un missile: capitolo
 6): `R` riparte dal punto iniziale. Col carrello giù il terreno regge le ruote (§3.10 e §3.13); senza, si può strisciare di pancia (§3.14).
 
 ## 3.8 Flap, aerofreno e carrello
@@ -341,7 +340,7 @@ Oltre il limite **l'aria li spinge su**: a 650 km/h, anche con la leva a 30°, n
 
 Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'impianto idraulico 1 comincia a perdere, e fra 40 s è vuoto. Il limite è sulla velocità indicata **corretta col Mach** (i carichi crescono anche col Mach: prova NASA sul T-38), quindi in quota arriva prima. Fuori, il carrello aggiunge ΔCD 0,022, tira il muso giù, e la firma sale di **17 dB** di fronte e da sotto: è la cosa più visibile che puoi fare.
 
-**Una gamba sola.** Se una scheggia rompe il gancio di una principale, la gamba viene giù da sola e resta fuori. In aria è poco, come dice il conto del dossier: Cn 0,0014, un sedicesimo di un motore in avaria a 350 km/h. A timone libero sarebbero 0,8° di derapata; col comando di volo qui ne restano circa 0,2. **Il pericolo vero sarà a terra.**
+**Una gamba sola.** Se una scheggia rompe il gancio di una principale, la gamba viene giù da sola e resta fuori. In aria è poco, come dice il conto del dossier: Cn 0,0014, un sedicesimo di un motore in avaria a 350 km/h. A timone libero sarebbero 0,8° di derapata; col comando di volo qui ne restano circa 0,2. **Il pericolo vero è a terra** (§3.10).
 
 **Maniglia d'emergenza.** CARR. EM., accanto alle manette, si può assegnare a un tasto dalle opzioni. Una bombola: tra 280 e 450 km/h ogni gamba si sblocca al 70%, fuori da lì al 30%. Puoi riprovare fino a tre volte, e ogni tentativo, e un g alterno mentre tiri, aggiungono il 20%. Prima l'anteriore, in tutto una dozzina di secondi. Non rientra più.
 
@@ -349,9 +348,9 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **Da fuori** (`F5`). Si vedono tutti: le gambe con la canna, lo stelo lucido, il puntone e le forbici, due ruote davanti e una grande per parte, il faro di rullaggio; i portelli che si aprono e il vano scuro dietro; le due sezioni dei flap, più scure, che si distinguono anche chiuse; il pannello dell'aerofreno con le costole, il martinetto e il vano sotto. Chi si rompe sparisce. Le forme sono stime, sul modello di Su-27 e MiG-29.
 
-**Guasti.** Il 3% delle schegge che arrivano ai sistemi va su queste parti: un flap o l'aerofreno bloccati o strappati, una gamba col gancio rotto, incastrata o strappata (stima). **Un pezzo che cade è una prova:** per chi ci sta sotto, un frammento dell'aereo (capitolo 12, §12.1.5). L'oggetto a terra non si vede ancora.
+**Guasti.** Il 3% delle schegge che arrivano ai sistemi va su queste parti: un flap o l'aerofreno bloccati o strappati, una gamba col gancio rotto, incastrata o strappata (stima). **Un pezzo che cade è una prova:** per chi ci sta sotto, un frammento dell'aereo (capitolo 12, §12.1.5). Il pezzo si vede cadere e restare a terra (0.58.1).
 
-**Che cosa non c'è ancora.** A terra niente: il volo non sa che esiste un suolo su cui rotolare, freni e paracadute non ci sono, e toccare il suolo è ancora uno schianto. Il tremolio dell'aerofreno è campionato a 60 Hz. La firma dell'aerofreno sale a gradini, non in continuo.
+**Che cosa non c'è ancora.** Il tremolio dell'aerofreno è campionato a 60 Hz. La firma dell'aerofreno sale a gradini, non in continuo. Ruote, freni e paracadute ci sono: §3.10 e §3.13.
 
 ## 3.9 La struttura e il danno
 
@@ -395,9 +394,9 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **Quel che cade.** I pezzi cadono davvero, in un rottame che gira, frenati dall'aria: da 3000 m in meno di un minuto. **La prova è dove atterrano:** un pezzo della tua ala caduto all'ovest è un problema molto più grande di uno caduto all'est. Il pompaggio sputa, l'olio fuma, il serbatoio brucia; si vede da fuori, come il motore in fiamme.
 
-**I suoni.** Il motore in cabina e il fischio da fuori seguono i giri, il vento segue la velocità, il postbruciatore, il respiro nella maschera; i clic di leve, tasti e manopole, carrello, flap, aerofreno; gli scoppi, le schegge sul metallo; lo scricchiolio e il colpo secco. Nelle opzioni, scheda GENERALE, VOLUME EFFETTI. Sono **tutti CC0**, elenco in `data/suoni/CREDITI.md`, e sono solo **i primi**: anteprime di qualità modesta, da sostituire. Lo scricchiolio è il colpo di un interruttore rallentato, in attesa di un suono vero.
+**I suoni.** Il motore in cabina e il fischio da fuori seguono i giri, il vento segue la velocità, il postbruciatore, il respiro nella maschera; i clic di leve, tasti e manopole, carrello, flap, aerofreno; gli scoppi, le schegge sul metallo; lo scricchiolio e il colpo secco. Nelle opzioni, scheda GENERALE, VOLUME EFFETTI. Vengono dagli originali di Freesound, **tutti CC0**, più pochi sintetici nostri; elenco in `data/suoni/CREDITI.md`. I volumi sono ancora da tarare a orecchio (§3.15). Lo scricchiolio è il colpo di un interruttore rallentato, in attesa di un suono vero.
 
-**Che cosa non c'è ancora.** Non c'è il rottame raccolto nel mondo vivo: chi va a cercarlo. Per il pilota nessuna voce di allarme. Non ci sono suoni per il mondo fuori (aerei, sirene, radar), la musica, né l'eiezione.
+**Che cosa non c'è ancora.** Nessuno va davvero a raccogliere il rottame nel mondo vivo: chi arriva dopo la caduta lo racconta il debriefing (§3.14). Per il pilota nessuna voce di allarme. L'SPO-15 non suona. Aerei e sirene (§3.15), l'eiezione e la musica (capitolo 2, §2.15) si sentono.
 
 ## 3.10 A terra e il decollo
 
@@ -420,7 +419,7 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **Quanto corre.** Con flap 20, misurato: 26,1 t col postbruciatore **780 m**, a secco **1260 m**; 21,65 t **600 m** e **920 m**. Il dossier stimava il 10–18% in meno perché faceva i conti senza il ruotino. La pista è di 2600 m. Da 200 km/h a zero coi freni, circa 575 m.
 
-**Cosa rompe.** Più di 4,5 m/s in discesa al contatto: le gambe che toccano cedono. Fuori dal cemento rotola peggio e frena meno, e la gamba può cedere (§3.13). Senza una gamba tocca lo scafo: §3.14. Solo la Sosna è spianata e ha le righe; le altre piste seguono il terreno a tratti, e le ruote con loro.
+**Cosa rompe.** Più di 4,5 m/s in discesa al contatto: le gambe che toccano cedono. Fuori dal cemento rotola peggio e frena meno, e la gamba può cedere (§3.13). Senza una gamba tocca lo scafo: §3.14. Dalla 0.66 tutte le 43 piste sono spianate e hanno le righe (§3.13).
 
 **Non sono verificati a mano:** il decollo con cloche e pedaliera vere, e la tenuta della riga col vento al traverso.
 
@@ -499,7 +498,7 @@ Se arrivi già sull'asse, la guida salta le prime virate. Se sorvoli la pista in
 
 **I freni scaldano.** Oltre i 450 °C rendono meno, a 800 metà. Il cerchio si scalda dopo: a 190 °C il tappo cede e la gomma va a terra anche minuti dopo. Senza paracadute a 20 t ci si arriva. Oltre i 420 km/h al suolo per più di 5 s la gomma scoppia. Una gomma a terra frena di colpo da un lato.
 
-**Altrove.** Con la guida su un'altra pista chiedi via radio, se la radio è accesa: si sente. Una base dei nostri risponde AUTORIZZATO. Fermarsi lì è una missione a metà, e molti ti hanno visto. Fermarsi dall'altra parte è la fine: aereo e pilota sono nelle loro mani. Una **pista improvvisata** funziona: su un'autostrada o una statale le ruote reggono; sul prato duro la gamba cede di rado, sul campo molle presto, a partire dal ruotino. Bosco, case e acqua non sono un fondo: l'ammaraggio non c'è.
+**Altrove.** Con la guida su un'altra pista chiedi via radio, se la radio è accesa: si sente. Una base dei nostri risponde AUTORIZZATO. Fermarsi lì è una missione a metà, e molti ti hanno visto. Fermarsi dall'altra parte è la fine: aereo e pilota sono nelle loro mani. Una **pista improvvisata** funziona: su un'autostrada o una statale le ruote reggono; sul prato duro la gamba cede di rado, sul campo molle presto, a partire dal ruotino. Bosco e case non sono un fondo; per l'acqua c'è l'ammaraggio (§3.14).
 
 **Le piste, di notte** (*nodo 66, versione 0.66.0*). Bordi bianchi ogni 60 m, soglia verde davanti a te e rossa in fondo, 900 m di luci d'avvicinamento con due barre, a 300 e a 600 m dalla soglia. In guerra le spegne l'allarme. **La Sosna non esiste:** resta al buio finché non inserisci la guida (`;`) entro 40 km, e allora si accende, anche in guerra; è accesa anche quando devi partire.
 
@@ -529,7 +528,7 @@ Vince la peggiore; due gravi fanno catastrofico, ed è uno schianto. Dopo si str
 
 **Quel che resta.** Vela e sedile restano dove sei sceso, e il rottame dove cade. Dalla nostra parte qualcuno farà domande. Dall'altra c'è **un uomo con una tuta senza segni**: non si nega più niente. La missione finisce con il pilota a terra.
 
-**Non c'è ancora:** l'ammaraggio, chi va a cercare il rottame nel mondo vivo (`docs/06`, §7), la ricerca del pilota. Non provato a mano.
+**Non c'è ancora:** chi va davvero a raccogliere il rottame nel mondo vivo (`docs/06`, §7): l'elicottero che cerca è solo da vedere, e non è nei radar. Ammaraggio e ricerca sono qui sotto. Non provato a mano.
 
 **L'ammaraggio** (*nodo 66, versione 0.66.0*). Si può posare l'aereo sull'acqua, ma è l'ultima scelta: col sedile si esce meglio. Carrello su, muso alto, poco sotto i 300 km/h. Serve un lago o un fiume largo: le rive sono uno schianto.
 

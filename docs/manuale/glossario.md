@@ -36,7 +36,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **M192** | Lanciatore trainato della batteria HAWK, con tre missili sulle rotaie |
 | **MFD** | Display multifunzione a pagine, con i tasti attorno |
 | **MIM-23B** | Il missile della batteria I-HAWK: semiattivo, guidato dall'eco dell'HPI, spoletta di prossimità |
-| **Notch** | Il filtro Doppler dei radar: chi vola di traverso, con velocità radiale sotto una soglia, non passa e non si vede |
+| **Notch** | Il filtro dei radar contro il suolo (Doppler, e la velocità cieca degli MTI): chi vola di traverso, con velocità radiale sotto una soglia, non passa e non si vede (capitolo 5) |
 | **Ordine di combattimento** | Il compito scritto della missione, battuto a macchina, consegnato nel briefing |
 | **PAR** | Radar d'acquisizione a impulsi della batteria HAWK |
 | **Pd** | Probabilità di scoperta di un singolo passaggio del fascio radar |
@@ -44,9 +44,28 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Rakurs** | Contenitore da ricognizione nella baia (nome fittizio): panoramica, obliqua da 1000 mm, IR a righe, ELINT |
 | **RCS** | Superficie equivalente radar: quanto un oggetto riflette verso un radar, in m² |
 | **RSBN** | Radionavigazione sovietica a corto raggio (azimut e distanza da un faro) |
-| **Relyef** | Radar sovietico d'inseguimento del terreno del Su-24; nel Prizrak dà al SAU il profilo davanti. Emette sempre |
+| **Relyef** | Radar sovietico d'inseguimento del terreno del Su-24; nel Prizrak dà al SAU il profilo davanti. Emette finché il SUO è acceso, e lo si ascolta (capitolo 5) |
 | **SAM** | Missile superficie-aria |
 | **SOXMIS** | Missione militare sovietica di collegamento in RFT: fotografava da terra, fonte del materiale di riferimento |
 | **SPO-15** | Avvisatore radar sovietico «Beryoza»: settori, tipo, potenza, aggancio |
 | **STIMA** | Valore scelto per il gioco dove le fonti tacciono |
 | **TV** | Canale televisivo diurno della torretta |
+| **ARK** | (АРК) Radiocompasso automatico: l'ago punta il radiofaro sintonizzato; col Morse si sente chi è (capitolo 4) |
+| **CAP** | Pattuglia aerea di combattimento: caccia in orbita su un settore. Nel gioco non c'è ancora (capitolo 10) |
+| **Corridoio** | La strada concordata coi nostri per uscire e rientrare: lì non chiedono il codice (capitolo 12, §12.1.1) |
+| **CRC** | Centro di controllo e riporto della NATO: radar, quadro e guida dei caccia di un settore |
+| **dBZ** | Riflettività della pioggia sul radar meteo: più è alta, più piove; i temporali stanno oltre i 40 (capitolo 11) |
+| **Groza-P** | Il radar meteo di bordo, pagina MET (dossier 22; capitolo 11) |
+| **Lampo** | L'autenticazione coi nostri: il codice della carta del giorno, messo sulle quattro ruote e trasmesso in un lampo (tasto `D`; capitolo 12, §12.1.1) |
+| **MCC** | Centro di controllo dei missili della NATO: nel gioco quello di Lauda, che smista le tracce alle batterie HAWK (capitolo 10) |
+| **NVA** | Nationale Volksarmee, l'esercito della RDT |
+| **Parol'** | (Пароль) L'IFF sovietico: risponde agli interrogatori dei nostri col codice del giorno; gli altri non lo sentono |
+| **PRMG** | (ПРМГ) Il sistema sovietico d'atterraggio strumentale: localizzatore e sentiero, le barre sull'HUD (capitolo 3, §3.13) |
+| **QRA** | Allarme di reazione rapida: coppie di caccia pronte a decollare per una traccia sconosciuta (capitolo 10) |
+| **SAU, SUO** | (САУ) L'autopilota; il SUO è il suo modo che segue il suolo col Relyef (capitolo 3, §3.4) |
+| **SSR** | Radar secondario: interroga i transponder, che rispondono con codice e quota |
+| **VFR** | Volo a vista, senza piano strumentale |
+| **LOM, LMM** | I radiofari esterno e interno sull'asse di una pista, a circa 4 e 1 km dalla soglia (capitolo 4) |
+| **MTI** | Indicatore di bersagli mobili: il radar che toglie gli echi fermi; ha una velocità cieca, come il notch (capitolo 5) |
+| **RAM** | Rivestimento che assorbe le onde radar; colpito, la firma sale (capitolo 5) |
+| **ZGS** | Il posto comando centrale della difesa aerea della RDT, a Fürstenwalde: il centro dell'est nel quadro (capitolo 10) |

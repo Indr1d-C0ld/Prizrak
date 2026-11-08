@@ -604,7 +604,7 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "nav_riga1") return s.nav_riga[0];
     if (id == "nav_riga2") return s.nav_riga[1] + ". LA DERIVA VERA SI SCOPRE CON UN FIX";
     if (id == "emissione") return s.radar_emette ? "IL RADAR EMETTE: CHI ASCOLTA TI SENTE" : "IL RADAR NON EMETTE";
-    if (id == "iff_emette") return "IL TRASPONDITORE RISPONDEREBBE EMETTENDO. NON COLLEGATO: NESSUNO INTERROGA";
+    if (id == "iff_emette") return "IL PAROL' ACCESO RISPONDE A CHI INTERROGA DEI NOSTRI: RISPONDENDO EMETTE";
     if (id == "pronta") return s.torretta_fuori ? "TORRETTA FUORI" : "TORRETTA DENTRO";
     if (id == "raffr") return "LASER E SENSORE: " + s.sensore_raffr;
     if (id == "pronto_irst") return "IRST: NON COLLEGATO, NON C'È ANCORA";
@@ -695,7 +695,7 @@ std::string VoloProva::aiuto_pannello(const std::string& zona) {
         {"navigazione_pnk", "NAVIGAZIONE: IL PUNTO DI ROTTA E LA CORREZIONE DELL'INERZIALE. MANUALE 2.5"},
         {"radar_pannello", "RADAR: IL RADAR METEO E IL RELYEF. CHI EMETTE SI FA SENTIRE. MANUALE 2.6 E 2.7"},
         {"guerra_elettronica", "GUERRA ELETTRONICA: L'SPO-15. IL DISTURBO VERRÀ. MANUALE 2.9"},
-        {"iff", "IFF: NON COLLEGATO, NESSUNO INTERROGA. MANUALE 2.9"},
+        {"iff", "IFF PAROL': RISPONDE AI NOSTRI, COL CODICE DEL GIORNO SEI UN PROPRIO. MANUALE 12.1.5"},
         {"sensori_alimentazione", "SENSORI: TORRETTA, CANALE TERMICO, CALORE DEL LASER. MANUALE, CAPITOLO 7"},
         {"elettrico", "ELETTRICO: I GENERATORI E LA BATTERIA. L'AEREO È A COMANDI ELETTRICI. MANUALE 2.9"},
         {"ossigeno", "OSSIGENO, PRESSIONE, ARIA E REGISTRATORE. SENZA OSSIGENO IN QUOTA SI SVIENE. MANUALE 3.11"},
@@ -766,20 +766,20 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"terreno", "RELYEF: IL RADAR CHE SEGUE IL TERRENO. COL COPERCHIO CHIUSO È STACCATO, COME SULLA PAGINA AVI"},
         {"disturbo", "DISTURBO:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
         {"localizz", "LOCALIZZATORE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
-        {"spo_vol", "VOLUME DELL'SPO-15:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA IL SONORO"},
+        {"spo_vol", "VOLUME DELL'SPO-15:" + std::string(NON_COLLEGATO) + "L'SPO-15 NON SUONA ANCORA"},
         {"test", "PROVA DELL'SPO-15: DICE SE RISPONDE"},
         {"iff_modo", "IFF PAROL': ACCESO RISPONDE AGLI INTERROGATORI DEI NOSTRI: COL CODICE DEL GIORNO SEI UN PROPRIO. GLI ALTRI NON LO SENTONO"},
         {"iff_codice", "CODICE DELL'IFF: IL CLIC LO CAMBIA. NON COLLEGATO"},
-        {"iff_pericolo", "PERICOLO DELL'IFF:" + std::string(NON_COLLEGATO) + "NESSUNO INTERROGA"},
+        {"iff_pericolo", "PERICOLO DELL'IFF:" + std::string(NON_COLLEGATO) + "IL CODICE D'EMERGENZA NON C'È ANCORA"},
         {"torretta", "TORRETTA: FUORI O DENTRO, QUATTRO SECONDI. FUORI, LA FIRMA SALE"},
         {"termico", "TERMICO: IL CANALE DELLA TORRETTA FRA TV E TERMICO. IL BL SI SCEGLIE SULLA PAGINA TV"},
         {"irst", "IRST:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA"},
         {"gen1", "GENERATORE 1: STACCATI TUTTI E DUE, SI VA A BATTERIA, E A OGNI COSA ELETTRICA RESTA UN PO' DI TEMPO"},
         {"gen2", "GENERATORE 2: STACCATI TUTTI E DUE, SI VA A BATTERIA, E A OGNI COSA ELETTRICA RESTA UN PO' DI TEMPO"},
         {"batt", "BATTERIA: SENZA GENERATORI E SENZA DI LEI I COMANDI SONO MORTI, E L'AEREO È A COMANDI ELETTRICI"},
-        {"misto", "OSSIGENO 100% O MISTO:" + std::string(NON_COLLEGATO) + "IL PILOTA NON RESPIRA ANCORA"},
+        {"misto", "OSSIGENO, APERTO O CHIUSO: CHIUSO NON PASSA, E IN QUOTA SI SVIENE. DI SERIE APERTO. MANUALE 3.12"},
         {"temp", "TEMPERATURA: L'ARIA CALDA SUL VETRO. PIÙ CALDA, SI APPANNA MENO E SI ASCIUGA PRIMA"},
-        {"pressur", "PRESSURIZZAZIONE:" + std::string(NON_COLLEGATO) + "IL PILOTA NON RESPIRA ANCORA"},
+        {"pressur", "PRESSURIZZAZIONE: SPENTA, IN UN MINUTO LA CABINA SALE ALLA QUOTA VERA. DI SERIE ACCESA. MANUALE 3.12"},
         {"reg", "REGISTRATORE:" + std::string(NON_COLLEGATO) + "IL NASTRO VA SEMPRE"},
         {"segna", "SEGNA: METTE UN SEGNO NEL REGISTRO DEL VOLO"},
         {"orologio", "OROLOGIO: IL CLIC FA PARTIRE, FERMA E AZZERA IL CRONOMETRO"},

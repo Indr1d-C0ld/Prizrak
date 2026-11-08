@@ -122,8 +122,10 @@ simulazione. All'analisi il gioco le confronta tutte, e in alto a destra dice ch
 |---|---|
 | NASTRO FEDELE | tutte le impronte tornano: è lo stesso volo, bit per bit |
 | DIVERGE A 11:23:10 | da quell'ora in poi state vedendo un volo diverso da quello registrato |
-| ALTRI DATI, STESSO VOLO | il nastro viene da dati diversi (radar, terreno, armi…), ma le impronte per ora tornano |
-| ALTRA VERSIONE, STESSO VOLO | il nastro viene da un'altra versione del gioco, ma le impronte per ora tornano |
+| ALTRI DATI, STESSO VOLO | il nastro viene da dati diversi (radar, terreno, armi…), ma le impronte tornano tutte |
+| ALTRA VERSIONE, STESSO VOLO | il nastro viene da un'altra versione del gioco, ma le impronte tornano tutte |
+
+Le impronte si controllano tutte all'analisi, all'apertura: la scritta vale per tutto il nastro. Fuori dalla vista divina, se il nastro è fedele, al suo posto c'è «F4 VISTA DIVINA · G IL PILOTA».
 
 Un nastro scritto da una versione più vecchia può divergere: è normale finché il motore cambia. La versione è scritta in alto a sinistra.
 
@@ -145,7 +147,7 @@ analogica, che cambia di continuo, è di più: il volo di prova di 7 minuti, con
 ## 15.8 Che cosa non c'è ancora
 
 - La camera libera e le camere sui mezzi nemici; per ora c'è la vista esterna del capitolo 2.
-- I segnalibri, le statistiche e il codice partita: il seme è quello dello scenario.
+- I segnalibri, le statistiche e il codice partita: il seme è quello dello scenario. Un codice c'è solo per la partita veloce (§12.5.1); dalla 0.70 il nastro di una missione che non è del gioco porta con sé il suo file (§12.5.3).
 - La pagina REG del registratore resta quella del capitolo 7, con i segni e il tasto RIAV spento: il replay non passa da lì.
 - L'immagine del registratore nel debriefing si prende solo se la TV è sullo schermo: rivedere il volo non la cambia.
 - I lobi della firma non hanno scritte: i numeri sono nel pannello.

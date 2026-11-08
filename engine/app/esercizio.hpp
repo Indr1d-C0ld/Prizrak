@@ -53,7 +53,7 @@ struct FaseEsercizio {
     Fine fine = Fine::durata;
     double valore = 0.0;
     std::string punto;
-    std::string guasto;   // quel che l'istruttore fa all'inizio della fase: «motore_sinistro», «motore_destro»
+    std::string guasto;   // quel che l'istruttore fa all'inizio della fase: «motore_sinistro», «motore_destro», «doppler»
     std::vector<MisuraEsercizio> misure;
     static bool da_nome(const std::string& s, Fine& f);
     static const char* nome_fine(Fine f);

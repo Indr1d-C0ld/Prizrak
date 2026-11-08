@@ -2,7 +2,7 @@
 
 *Stato: nel gioco le sette viste, gli strumenti mossi dal modello di volo, HUD, SPO-15 e firma (nodo 5 del motore,
 3/11/2026, §2.8), l'ingrandimento delle zone (§2.2) e le pagine degli MFD coi tasti (nodo 7, stesso giorno, §2.3.1);
-concept la notte e i comandi delle console. Le figure sono le tavole della guida di stile.*
+la notte dal nodo 34 (§2.7), i comandi delle console col mouse dal nodo 44 (§2.9). Le figure sono le tavole della guida di stile.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -37,8 +37,8 @@ Ogni zona del cockpit si può ingrandire e usare da ingrandita: un MFD, l'SPO-15
   raddoppiano senza filtri e attorno si vedono ancora il mondo e gli altri pannelli.
 - Di nuovo: **pieno schermo**, dove è previsto. Solo gli MFD ci arrivano: tutto lo schermo è quell'MFD, con la pagina che ha e i suoi tasti
   sopra e sotto. Non è una vista: `F3` (la carta di controllo) e `F6` (il sensore) sono altre schermate, che si raggiungono solo coi loro tasti.
-- **Esc** o la **rotella indietro** tornano indietro di un livello, Con niente di ingrandito, Esc esce dal
-  programma, la rotella non fa niente. Un tasto di vista (`F1`…) chiude tutto.
+- **Esc** o la **rotella indietro** tornano indietro di un livello. Con niente di ingrandito, in volo Esc apre la
+  pausa (§2.11), la rotella non fa niente. Un tasto di vista (`F1`…) chiude tutto.
 
 Da ingrandita la zona risponde ai clic come nella sua vista: i tasti dell'MFD si premono dalla finestra e il mouse a
 sfera afferra l'immagine dov'è adesso. Un clic dentro la finestra è suo, anche se sotto c'è un'altra zona; un clic con
@@ -87,7 +87,7 @@ della tastiera: laser, baie, campo, asservimento.
 |---|---|---|
 | **TV** | TV o BL (canale, capitolo 7) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · BER (la lista dei bersagli) · INS (aggancia o sgancia la torretta) · STAT (va alla pagina dello stato, anche con `S`: capitolo 3, §3.6.1) · PAG |
 | **ARMA** | ARMA · BAIA (baie aperte o chiuse) · SAL · AGG · TV (torna alla pagina TV) | PAG |
-| **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) | PAG |
+| **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) · IR (raffreddamento del termico) | PAG |
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |
 | **BERS** | FIL (il tipo) · SU · GIU · VAI (asserve la torretta) · TV | ANN · PAG |
 | **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · ELE o SAG · AVI o CEL (corrente e apparati, capitolo 3) · PAG |
@@ -116,7 +116,7 @@ Sotto la fila principale:
   ripristinatela a mano dalla console sinistra. *Previsto: oggi la sequenza non si guasta e il comando non è collegato (§2.9).*
 - **Strumenti di riserva**: orizzonte, velocità, quota, orologio di bordo, bussola.
 
-In basso, la **cloche** con sette tasti: grilletto (cannone e sgancio), aggancio a due scatti, cappello del cursore,
+In basso, la **cloche** con sette tasti: grilletto (lo sgancio; il cannone non c'è ancora), aggancio a due scatti, cappello del cursore,
 cappello del compensatore, autopilota fuori, **ritorno all'orizzonte** (riporta l'aereo livellato: usatelo quando vi
 perdete), laser.
 
@@ -150,6 +150,11 @@ L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, b
 
 Il cockpit è illuminato a luce ultravioletta: pannelli quasi neri, scritte e scale fluorescenti verde-giallo. Display
 e spie si attenuano; l'HUD si regola. La manopola **ROSSA** sulla console sinistra (`F8`, pannello LUCI, o il tasto `J`) va da 0 a 3: più è alta, meglio si
+legge la carta `F3`, e meno si vede fuori: resta il 60%, il 40% e il 25% della luce, e dopo averla spenta l'occhio torna
+in due minuti (stime; capitolo 12, §12.1.3). Sul vetro davanti si riflettono gli MFD accesi. Le altre manopole del pannello, col clic (nodo 40, valori STIMA):
+- **NAVIG.**: luci di posizione spente, deboli, forti. Rosso a sinistra, verde a destra, bianco in coda. Di notte chi guarda da terra le vede da lontano, e dal tuo posto non te ne accorgi: fai attenzione.
+- **FORMAZ.**: luci fioche di formazione; da terra si vedono poco, ma si vedono.
+- **UV**: l'ultravioletto che fa brillare le scale degli strumenti. A 0, di notte, non leggi gli strumenti. A 3 fuori vedi un po' meno. Parte da 2.
 
 ### Il radar meteo (pagina MET)
 
@@ -169,13 +174,6 @@ e spie si attenuano; l'HUD si regola. La manopola **ROSSA** sulla console sinist
 **ZEMLIA** è la mappa del suolo: città e fabbriche forti, acqua nera, ombre dietro le colline. **SNOS** aggiunge l'angolo di deriva.
 
 La regola: 15 km dal bordo di una cella, e un varco di almeno 50 km per passarci in mezzo (dossier 22; la norma è civile e più recente). Le soglie in dBZ sono stime: le fonti sovietiche non le danno.
-
-
-legge la carta `F3`, e meno si vede fuori: resta il 60%, il 40% e il 25% della luce, e dopo averla spenta l'occhio torna
-in due minuti (stime; capitolo 12, §12.1.3). Sul vetro davanti si riflettono gli MFD accesi. Le altre manopole del pannello, col clic (nodo 40, valori STIMA):
-- **NAVIG.**: luci di posizione spente, deboli, forti. Rosso a sinistra, verde a destra, bianco in coda. Di notte chi guarda da terra le vede da lontano, e dal tuo posto non te ne accorgi: fai attenzione.
-- **FORMAZ.**: luci fioche di formazione; da terra si vedono poco, ma si vedono.
-- **UV**: l'ultravioletto che fa brillare le scale degli strumenti. A 0, di notte, non leggi gli strumenti. A 3 fuori vedi un po' meno. Parte da 2.
 
 ## 2.8 Che cosa funziona oggi
 
@@ -198,7 +196,7 @@ che cambiano a ogni fotogramma.
   pagina TV) e ai bordi ha gli stessi tasti, che si premono. Il mouse a sfera vale solo sulla pagina TV.
 - **Gli strumenti** vengono dal modello di volo: velocità indicata, Mach, quota, radioaltimetro, variometro, assetto,
   fattore di carico, giri e manette (i due motori hanno lo stesso comando), carburante (ripartito sui serbatoi),
-  ora di bordo (la missione di prova parte alle 14). Temperatura dei gas e idraulica sono stime dai giri e dai danni.
+  ora di bordo (la missione di prova parte alle 11:20). Temperatura dei gas e idraulica sono stime dai giri e dai danni.
 - **Le spie** della palpebra: PERICOLO con l'aggancio di un illuminatore, con danni gravi o abbattuti; ATTENZIONE con
   un danno, col laser in raffreddamento, al limite di g o d'incidenza, con la torretta mascherata dalle baie, vicino al limite della zona.
 - **La vista esterna** (`F5`, nodo 6) mostra il Prizrak col suo modello a facce piatte, a tutto schermo, con le porte
@@ -208,7 +206,7 @@ che cambiano a ogni fotogramma.
   sullo schermo), **sotto** (40 m, anche qui col muso in alto: la destra dell'aereo è a sinistra sullo schermo). Se c'è
   un'arma in volo, l'ultima è **dietro l'arma** (la vostra KAB verso il bersaglio designato, o un MIM-23B verso di voi);
   senza armi in volo si salta. Se l'arma finisce mentre la guardate, si passa all'inseguimento. In basso velocità, quota, quota radar e prua; l'Ekran se c'è un guasto. `F1` torna al cockpit.
-- **Contromisure** (PPR 24, PPI 18) e **luci** sono disegnate ma non si usano ancora. La notte arriverà più avanti.
+- **Contromisure** (PPR 24, PPI 18): si lanciano e i contatori calano, ma i missili non le sentono ancora (§2.9). Le **luci** e la notte ci sono: §2.7.
 
 ## 2.9 La calotta e i comandi che si usano col mouse
 
@@ -229,6 +227,7 @@ che cambiano a ogni fotogramma.
 | `F7`, ARMAMENTO | **INSER. ARM.** | Inserisce e disinserisce l'armamento. Disinserito, lo sgancio è negato e l'HUD scrive ARMAMENTO DISINSERITO. La missione parte inserita |
 | `F7`, ARMAMENTO | **BAIE** | Apre o chiude le baie, come `B` |
 | `F7`, ARMAMENTO | **SPORT.** | Lo sportello del cannone, come `U` |
+| `F7`, ARMAMENTO | **CARRELLO**, **PARAC.** | La leva del carrello, come `C` (capitolo 3, §3.8); il paracadute freno, come `Home` (§3.13) |
 | `F7`, MOTORI | **FUOCO 1**, **FUOCO 2** | La spia è anche il pulsante: una scarica dell'estintore di quel motore |
 | `F7`, RISERVA | **orologio** | Il cronometro: parte, si ferma, si azzera |
 | `F7`, cloche | **tasti**, anche dalla legenda | Grilletto come `Spazio`; aggancio; il cappello del cursore scorre la lista dei bersagli; autopilota fuori; ritorno all'orizzonte; laser |
@@ -236,7 +235,8 @@ che cambiano a ogni fotogramma.
 | `F8`, AVVIAMENTO | **POMPA ACC.**, **AVVIO** | AVVIO prova a riaccendere il motore fermo, se la pompa è accesa. La spia ACCENS. dice quando sta provando |
 | `F8`, POMPE | **P1**–**P4** | La pompa di T0–T3. Spenta, quel che c'è dentro non arriva ai motori; riaccesa, torna. Chi perde resta chiuso |
 | `F8`, MANETTE | la guida, **FERMO PC** | Le manette vanno lì, anche trascinando; il fermo accende o spegne il postbruciatore |
-| `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); 6 cambia il campo della torretta |
+| `F8`, MANETTE | **FLAP**, **CARR. EM.** | I flap, una tacca per clic, come `X` e `Y`; la maniglia del carrello d'emergenza (capitolo 3, §3.8) |
+| `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 2 tiene aperto l'aerofreno (capitolo 3, §3.8); 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); 6 cambia il campo della torretta |
 | `F9`, IFF | **MODO**, **CODICE** | Il Parol': acceso risponde ai nostri; col codice del giorno sei un proprio (§12.1.5) |
 | `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; anche il 121,5; col silenzio il tasto non emette. Si ascolta soltanto. Il goniometro è sulla pagina NAV, RAD: §12.1.5. Sotto il display le quattro ruote dell'autenticazione, il tasto LAMPO e le due spie: §12.1.1 |
 | `F8`, CONTROMISURE | **SALVA**, **LANCIO** | Quante cartucce per salva: i contatori calano. *I missili non le sentono ancora* |
@@ -256,7 +256,6 @@ che cambiano a ogni fotogramma.
 | Comandi | Che cosa manca |
 |---|---|
 | STAZ., GETTO | Il carico e lo sgancio (capitolo 9): la sequenza delle armi è automatica |
-| PARAC. | L'atterraggio |
 | SEQ. e sequenza dei serbatoi | La sequenza è sempre automatica |
 | PROGR., DISTURBO, LOCALIZZ., volume SPO-15 | Contromisure e guerra elettronica |
 | IFF PERICOLO | Non ancora |
@@ -272,9 +271,9 @@ Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il repl
 
 Sul valore di una voce: a sinistra indietro, a destra avanti; sul nome, avanti. Da tastiera, le frecce. **VALORI DI SERIE** riporta tutte le opzioni com'erano; nelle schede TASTI e JOYSTICK, i comandi.
 
-**Generale.** Cartellini di aiuto e la loro attesa, da 0,25 a 2 s (anche `I`, sempre). Volume generale, volume e altezza del Morse dell'ARK, per ora l'unico suono. Le scritte della mascherina, tastiera italiana o americana.
+**Generale.** Cartellini di aiuto e la loro attesa, da 0,25 a 2 s (anche `I`, sempre). Il sonoro: volume generale, volume degli effetti (capitolo 3, §3.15), volume e altezza del Morse dell'ARK, le voci della radio (accese, o spente: un borbottio). La missione: partenza dalla base o in volo (capitolo 3, §3.10), fine sulla pista o all'ultimo punto (§3.13). La musica, il suo volume e la scheda sonora (§2.15). Le scritte della mascherina, tastiera italiana o americana.
 
-**Grafica** (*nodo 47, versione 0.47.0*). Uscita nitida o sfumata (anche `F10`), scala della finestra, schermo intero, attesa del monitor, luminosità. Dettaglio del terreno e del mondo: sopra le città il mondo è quel che pesa di più. Ombre dei modelli e del rilievo, riflessi e pioggia sul vetro, la riga delle immagini al secondo. Valgono subito e non cambiano il volo.
+**Grafica** (*nodo 47, versione 0.47.0*). Uscita nitida o sfumata (anche `F10`), scala della finestra, schermo intero, attesa del monitor, luminosità. Dettaglio del terreno e del mondo: sopra le città il mondo è quel che pesa di più. Ombre dei modelli e del rilievo, nubi piene o semplici (0.70.0), bordo del casco, riflessi e pioggia sul vetro, la riga delle immagini al secondo. Valgono subito e non cambiano il volo.
 
 **Immagine** (*nodo 65, versione 0.65.0*). Sempre i 640×480 e la palette del gioco, ma di serie **senza scalettatura**: dietro ogni gradino viene ricostruita la linea vera, disegnata a risoluzione più alta. Il retino resta a tutti i suoi livelli, salvo qualche pixel dove finisce contro un altro colore; angoli netti e scritte restano com'erano, e dove non c'è un gradino l'immagine non cambia. SCALETTATURA su ANNI 90 rimette i pixel nudi. I dettagli più sottili di un pixel, come un cavo lontano che compare a tratti, non si possono ricostruire: restano a tratti.
 
@@ -284,12 +283,12 @@ Sono solo aspetto: nessuna scelta cambia il volo, il voto o i nastri. I bordi li
 
 **Volo e Mondo: le regole** (*nodo 47, versione 0.47.0*). Di serie sono quelle vere, e la pagina lo dice a destra. Cambiandole, si vola un'altra cosa:
 
-- **Volo:** spinta, resistenza, consumo; il limite dei G e dell'incidenza del fly-by-wire; danni al Prizrak (veri, non ti abbattono, nessuno); schianti; guasti all'avionica.
-- **Mondo:** vento, turbolenza, temporali, ghiaccio, appannamento, scie. Firma radar, tempo di allerta delle batterie, tutte le batterie accese. Traffico, fuoco che si allarga, strade interrotte.
+- **Volo:** spinta, resistenza, consumo; il limite dei G e dell'incidenza del fly-by-wire; danni al Prizrak (veri, non ti abbattono, nessuno); la struttura, col preset e la regolazione fine (capitolo 3, §3.9); il corpo del pilota (§3.12); motori e serbatoi a stadi; schianti; guasti all'avionica.
+- **Mondo:** vento, turbolenza, temporali, ghiaccio, appannamento, scie. Firma radar, tempo di allerta delle batterie, tutte le batterie accese. Traffico, voli civili, imprevisti dei voli, voli militari, caccia d'allarme, fuoco che si allarga, strade interrotte.
 
 Valgono **dal decollo dopo**: cambiate in pausa, il volo in corso resta com'è. Stanno sul nastro, quindi il replay rifà il volo con le sue regole, non con quelle di adesso. Il debriefing scrive in rosso REGOLE NON STANDARD, e che cosa è cambiato; il voto si calcola uguale. Con «non ti abbattono» i colpi continuano a rompere, e la batteria continua a spararti.
 
-Non si regolano bombe, guida e sgancio, che aspettano il carico (capitolo 9), né i limiti della torretta e le prestazioni dei radar. I tasti del gioco valgono per tutti i voli. Difficoltà e regole della partita verranno con la partita veloce.
+Non si regolano bombe, guida e sgancio, che aspettano il carico (capitolo 9), né i limiti della torretta e le prestazioni dei radar. I tasti del gioco valgono per tutti i voli. Una difficoltà a parte non c'è: la partita veloce sceglie situazione e difese (capitolo 12, §12.5.1).
 
 **Torretta.** Verso e sensibilità del mouse a sfera, mouse a leva, velocità massima, tasto lento, zona morta, curva, tocco e rampa del tasto. A destra la **prova del comando**: una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro, e sotto c'è la curva dell'asse. I limiti della torretta restano quelli veri.
 

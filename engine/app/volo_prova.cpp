@@ -4342,9 +4342,10 @@ bool VoloProva::emette() const {
 }
 
 void VoloProva::guasto_esercizio(const std::string& quale) {
-    // come lo fa l'istruttore: spegne il motore con l'interruttore. Si può riaccendere, ma il compito dice di no
+    // come lo fa l'istruttore: spegne il motore, o il Doppler, con l'interruttore. Si può riaccendere, ma il compito dice di no
     const int m = quale == "motore_sinistro" ? 0 : quale == "motore_destro" ? 1 : -1;
     if (m >= 0 && aereo_.motore_acceso(m)) sistemi_.interruttore_motore(m, aereo_);
+    if (quale == "doppler" && avionica_.inserito(Avionica::doppler)) avionica_.interruttore(Avionica::doppler);
 }
 
 PistaGuida VoloProva::pista_sosna() const {

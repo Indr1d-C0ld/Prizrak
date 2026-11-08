@@ -381,7 +381,7 @@ public:
     void prova_fix() { fix_navigazione(); }   // per le prove
     int fix_fatti() const { return fix_fatti_; }   // i FIX andati a buon fine in questo volo (per gli esercizi)
     bool emette() const;                           // radioaltimetro, Doppler, Relyef o radar meteo: qualcosa che si può ascoltare
-    void guasto_esercizio(const std::string& quale);   // l'istruttore: «motore_sinistro», «motore_destro» (nodo 72)
+    void guasto_esercizio(const std::string& quale);   // l'istruttore: «motore_sinistro», «motore_destro», «doppler» (nodo 72)
     void prova_fonte_fix(int f) { fonte_fix_ = f; }
     // I fari (data/sensori/fari.toml): un radiofaro per l'ARK, o un RSBN. Si sintonizzano: frequenza in kHz, canale. Nella lista del pilota ci sono i LOM e gli RSBN
     struct Faro {
@@ -1258,7 +1258,7 @@ public:
     const std::vector<FattoCielo>& fatti_cielo() const { return fatti_cielo_; }
     const std::string& collisione_con() const { return collisione_con_; }
     const std::vector<std::unique_ptr<Radar>>& radar_civili() const { return radar_civili_; }
-    // L'E-3 (nodo 72, app/volo_awacs.cpp): il radar che vola. In pace sta sull'E-3 del calendario; dalla crisi in su anche sulle orbite di
+    // L'E-3 (nodo 72, app/volo_awacs.cpp): il radar che vola. In pace sta sull'E-3 del calendario; dall'allerta in su anche sulle orbite di
     // data/sensori/awacs.toml, che non hanno bisogno del calendario e ci sono anche in guerra. La traccia va al quadro NATO e al centro della difesa
     const std::vector<Awacs>& awacs() const { return awacs_; }
     std::vector<std::vector<std::array<double, 2>>> orbite_awacs() const;   // quelle che il comando conosce per questa sortita: per le carte

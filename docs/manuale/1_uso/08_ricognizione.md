@@ -1,6 +1,19 @@
 # Capitolo 8 — La ricognizione
 
-*Stato: concept (3/11/2026). Riferimento: `docs/05_concept_ricognizione.md`; fonti nel dossier 18.*
+*Stato: concept (3/11/2026), quasi tutto ancora da fare. Riferimento: `docs/05_concept_ricognizione.md`; fonti nel
+dossier 18.*
+
+*Che cosa c'è oggi nel gioco (versione 0.72.0):*
+- *la torretta coi canali TV, BL e IR, la lista dei bersagli, il nome dato dall'inseguimento di punto, la foto
+  d'archivio (FOT) e i punti segnati (SEG, `N`): capitolo 7;*
+- *il nastro della pagina REG, che registra solo i segni, e il replay (capitolo 15);*
+- *la pagina PROVE del debriefing: che cosa resta in mano agli altri (capitolo 12, §12.5).*
+
+*Non ci sono ancora: il fotoregistratore (`K` e `*` del tastierino non fanno niente), il contenitore «Rakurs» e la
+pagina RIC, l'ELINT, il fascicolo in volo, la dichiarazione d'identificazione, l'autopilota d'attacco, il rapporto
+rapido, il tavolo luminoso e il punteggio della ricognizione, le missioni di sola ricognizione (capitolo 12). Alcuni
+tasti di questo capitolo oggi fanno altro: `F` è la visiera, `I` gli aiuti, `O` le opzioni, `J` la luce della cabina
+(appendice A). Il resto del capitolo descrive il progetto.*
 
 ## 8.1 Tre cose da fare
 
@@ -89,8 +102,9 @@ radio, che arriva in ritardo e vi fa emettere.
 | Emissioni | silenzio elettronico; IFF spento sopra la NATO |
 | Abitudini | **una sola passata**; rotte diverse da una missione all'altra |
 
-Il debriefing dice se siete stati **sospettati**, **tracciati**, **visti**, **fotografati**. Dal terzo in poi è un
-fallimento politico, anche con foto perfette. E un ricognitore scoperto avverte il nemico: nei giorni seguenti
+Il debriefing, alla pagina PROVE, dice che cosa resta in mano agli altri: **rilevato**, **correlato**, **attribuito**,
+**intenzione** (capitolo 12, §12.1.5). Nelle missioni di pace le prove abbassano il voto, e lo faranno anche con foto
+perfette. E un ricognitore scoperto avverte il nemico: nei giorni seguenti
 coprirà, disperderà, porterà esche.
 
 ## 8.7 Al rientro: il tavolo luminoso
