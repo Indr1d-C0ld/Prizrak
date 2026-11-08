@@ -1,4 +1,5 @@
 #include <cmath>
+#include <string>
 #include <vector>
 
 #include "doctest.h"
@@ -46,6 +47,39 @@ TEST_CASE("firma: costante, simmetria e interpolazione") {
     CHECK(f.sigma(3.0, 30.0, 0.0) == doctest::Approx(2.0));
     CHECK(f.sigma(3.0, -30.0, 10.0) == doctest::Approx(f.sigma(3.0, 30.0, 10.0)));
     CHECK(f.sigma(3.0, 330.0, 0.0) == doctest::Approx(f.sigma(3.0, 30.0, 0.0)));
+}
+
+TEST_CASE("firma: sul bordo fra due righe di una configurazione ne vale una sola, la prima (0.72.7)") {
+    FirmaRadar f = FirmaRadar::carica(std::string(PRIZRAK_DATI) + "/aerei/prizrak/firma.toml");
+    const int k = f.indice_configurazione("baie_aperte");
+    REQUIRE(k >= 0);
+    const unsigned baie = 1u << k;
+    const auto fattore_db = [&](double az, double el) { return 10.0 * std::log10(f.sigma(10.0, az, el, baie) / f.sigma(10.0, az, el)); };
+    // le tre righe delle baie: [0, 30]×[−10, 10] +10 dB, [30, 180]×[−90, 10] e [0, 30]×[−90, −10] +17,386 dB
+    CHECK(fattore_db(30.0, 0.0) == doctest::Approx(10.0));      // sul confine in azimut: la prima riga; prima ×550 (+27,4 dB)
+    CHECK(fattore_db(-30.0, 0.0) == doctest::Approx(10.0));     // dall'altro lato, per simmetria
+    CHECK(fattore_db(330.0, 0.0) == doctest::Approx(10.0));
+    CHECK(fattore_db(20.0, -10.0) == doctest::Approx(10.0));    // sul confine in elevazione
+    CHECK(fattore_db(30.0, -10.0) == doctest::Approx(10.0));    // nell'angolo delle tre righe
+    CHECK(fattore_db(30.0, -50.0) == doctest::Approx(17.386));  // fra la seconda e la terza
+    CHECK(fattore_db(29.9, 0.0) == doctest::Approx(10.0));      // dentro, come prima
+    CHECK(fattore_db(30.1, 0.0) == doctest::Approx(17.386));
+    // nessun buco ai bordi della tabella: 180°, ±90° e il tetto delle righe
+    CHECK(fattore_db(180.0, 0.0) == doctest::Approx(17.386));
+    CHECK(fattore_db(180.0, 10.0) == doctest::Approx(17.386));
+    CHECK(fattore_db(0.0, -90.0) == doctest::Approx(17.386));
+    CHECK(fattore_db(0.0, 10.0) == doctest::Approx(10.0));
+    CHECK(fattore_db(90.0, 10.1) == doctest::Approx(0.0));      // sopra: le baie non si vedono
+    // ogni direzione cade in una riga sola: il fattore è sempre uno dei due, mai la loro somma
+    for (double az = 0.0; az <= 180.0; az += 5.0)
+        for (double el = -90.0; el <= 10.0; el += 5.0) {
+            const double db = fattore_db(az, el);
+            CHECK((db == doctest::Approx(10.0) || db == doctest::Approx(17.386)));
+        }
+    // i nastri di prima: tutte le righe che contengono la direzione, come allora
+    f.prima_riga(false);
+    CHECK(fattore_db(30.0, 0.0) == doctest::Approx(27.386));
+    CHECK(fattore_db(29.9, 0.0) == doctest::Approx(10.0));
 }
 
 TEST_CASE("linea di vista: orizzonte della Terra 4/3 su terreno piatto") {

@@ -285,6 +285,46 @@ TEST_CASE("difesa: di traverso alla batteria il CWAR non vede (notch Doppler)") 
     CHECK(nel_traverso >= 2);   // 20 giri/min: un passaggio ogni 3 s
 }
 
+TEST_CASE("difesa: la Beryoza sente il radar di un caccia, e ne sa il tipo anche se non è dei siti (0.72.7)") {
+    const std::string d = dati_difesa_di_prova();
+    const Terreno t = Terreno::piatto(801, 90.0, 300.0);
+    DifesaAerea difesa(d, d + "/scenario.toml", t);
+    const FirmaRadar firma = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    BersaglioRadar b;
+    b.id = 1;
+    b.x = -30000.0;
+    b.y = 200.0;
+    b.z = 600.0;
+    b.avanti = {1, 0, 0};
+    b.destra = {0, -1, 0};
+    b.giu = {0, 0, -1};
+    // un F-4F a 3 km a est del Prizrak, alla sua quota, col radar a settore puntato su di lui
+    Radar caccia(DatiRadar::carica(DATI + "/radar/apq120.toml"), 900, b.x + 3000.0, b.y, 0.0);
+    caccia.posiziona(b.x + 3000.0, b.y, b.z, 270.0);
+    caccia.accendi(true);
+    difesa.radar_mobili({&caccia});
+    bool sentito = false, principale = false;
+    for (int i = 0; i < 60 * 6; ++i) {
+        caccia.passo(i / 60.0, 1.0 / 60.0, {b}, firma, t, 7);
+        difesa.passo(i / 60.0, 1.0 / 60.0, b, firma, 90.0, 0.0);
+        const Contatto* p = nullptr;
+        for (const auto& c : difesa.beryoza()) {
+            if (!p || (c.aggancio && !p->aggancio) || (c.aggancio == p->aggancio && c.livello_db > p->livello_db)) p = &c;
+            if (c.radar != -1) {
+                CHECK(c.radar < static_cast<int>(difesa.radar().size()));
+                CHECK(c.genere == difesa.radar()[static_cast<std::size_t>(c.radar)]->dati().tipo);
+                continue;
+            }
+            sentito = true;
+            CHECK(c.genere == TipoRadar::settore);   // dai dati dell'APQ-120: sull'SPO-15 è SCO
+            CHECK(c.tipo == 0);                      // a impulsi, non CW
+        }
+        principale = principale || (p && p->radar == -1);
+    }
+    CHECK(sentito);
+    CHECK(principale);   // a 3 km il caccia è più forte della batteria a 30: è lui la minaccia principale
+}
+
 TEST_CASE("difesa: lo scenario vero di Fulda si carica con i suoi modelli e radar") {
     if (!std::filesystem::exists(DATI + "/terreno/fulda/quote.ter") || !std::filesystem::exists(DATI + "/siti/batteria_ihawk.toml"))
         return;

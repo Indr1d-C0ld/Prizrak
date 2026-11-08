@@ -90,6 +90,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 72) live_->opzioni_gioco().regole.awacs = false;
         if (letti >= 2 && a == 0 && (b < 72 || (b == 72 && k < 4))) live_->opzioni_gioco().regole.comandi_cabina = false;
         if (letti >= 2 && a == 0 && (b < 72 || (b == 72 && k < 6))) live_->opzioni_gioco().regole.correzioni_072 = false;
+        if (letti >= 2 && a == 0 && (b < 72 || (b == 72 && k < 7))) live_->opzioni_gioco().regole.correzioni_0727 = false, nastro_vecchio_ = true;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }
@@ -104,11 +105,28 @@ const Palette& ScenaReplay::palette() const { return ripreso() ? live_->palette(
 void ScenaReplay::un_passo() {
     live_->passo(nastro_.al_passo(cursore_), dt_);
     ++cursore_;
+    if (stato_ == Stato::analisi) letto_ = std::max(letto_, cursore_);
     if (stato_ == Stato::analisi && !divergenza_) {
         const auto& k = nastro_.controlli();
         const std::size_t n = cursore_ / RegistroComandi::PASSI_CONTROLLO;
-        if (cursore_ % RegistroComandi::PASSI_CONTROLLO == 0 && n <= k.size() && k[n - 1] != live_->impronta()) divergenza_ = tempo();
+        if (cursore_ % RegistroComandi::PASSI_CONTROLLO == 0 && n <= k.size() && k[n - 1] != live_->impronta()) {
+            divergenza_ = tempo();
+            riprova_passo();   // un nastro di prima: non si aspetta la fine per provare l'altro passo
+        }
     }
+}
+
+bool ScenaReplay::riprova_passo() {
+    // 0.72.7: fino alla 0.72.6 la finestra andava a 16 667 µs, le prove, la regia e il pilota di prova a 1/60, e il nastro non lo
+    // scrive. Vale il passo con cui tornano tutti i controlli e l'impronta finale; se non torna nessuno dei due, il nastro diverge
+    // a 1/60, come prima. Chi guarda vede solo la barra dell'analisi, che non torna indietro
+    if (!nastro_vecchio_ || tentativo_ >= 2) return false;
+    ++tentativo_;
+    live_->opzioni_gioco().regole.passo_esatto = tentativo_ != 1;
+    divergenza_.reset();
+    live_->decolla();
+    cursore_ = 0;
+    return true;
 }
 
 void ScenaReplay::avanza_fino(std::uint32_t passo, double budget_ms) {
@@ -120,7 +138,10 @@ void ScenaReplay::avanza_fino(std::uint32_t passo, double budget_ms) {
 }
 
 void ScenaReplay::fine_analisi() {
-    if (!divergenza_ && nastro_.testa.impronta_finale != 0 && nastro_.testa.impronta_finale != live_->impronta()) divergenza_ = durata();
+    if (!divergenza_ && nastro_.testa.impronta_finale != 0 && nastro_.testa.impronta_finale != live_->impronta()) {
+        divergenza_ = durata();
+        if (riprova_passo()) return;   // l'analisi ricomincia con l'altro passo
+    }
     const VoloProva& v = live_->volo();
     for (const auto& e : live_->missione().cronologia(v)) eventi_.push_back({e.t, e.testo, tipo_di(e.testo), classifica_evento(e.testo)});
     // le strisce dei radar per la linea temporale, col loro nome nel debriefing
@@ -148,8 +169,10 @@ void ScenaReplay::fine_analisi() {
 
 void ScenaReplay::completa() {
     if (stato_ == Stato::analisi) {
-        avanza_fino(nastro_.passi(), 1e12);
-        fine_analisi();
+        while (stato_ == Stato::analisi) {   // un nastro di prima può dover essere riletto con l'altro passo
+            avanza_fino(nastro_.passi(), 1e12);
+            fine_analisi();
+        }
     } else if (stato_ == Stato::ricerca) {
         avanza_fino(obiettivo_, 1e12);
         stato_ = Stato::riproduzione;

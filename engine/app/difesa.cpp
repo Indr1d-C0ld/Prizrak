@@ -749,6 +749,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
         c.livello_db = std::min(livello, beryoza_.dinamica_db);
         c.aggancio = r.emette_su(p.id);
         c.tipo = d.elaborazione == Elaborazione::cw ? 'X' : 0;
+        c.genere = d.tipo;
         contatti_.push_back(c);
     }
 }

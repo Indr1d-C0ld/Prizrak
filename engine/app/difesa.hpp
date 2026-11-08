@@ -54,7 +54,8 @@ struct Ascoltatore {
 
 // Una minaccia come la mostra la Beryoza in questo passo
 struct Contatto {
-    int radar = 0;
+    int radar = 0;              // indice in radar(), o −1 per i radar che si muovono (caccia, SAM, E-3)
+    TipoRadar genere = TipoRadar::rotante;   // dai dati del radar, anche di quelli che si muovono: MED o SCO sull'SPO-15 (0.72.7)
     double rilevamento = 0.0;   // gradi rispetto alla prua, positivo a destra (con l'errore dell'apparato)
     double livello_db = 0.0;    // sopra la soglia
     bool aggancio = false;      // illuminatore in inseguimento su di noi

@@ -246,8 +246,13 @@ double FirmaRadar::sigma_banda(std::size_t b, double az, double el, unsigned con
         const double a = (az - p.az) / p.larghezza, e = el / p.el_larghezza;
         s += std::pow(10.0, p.db[b] / 10.0) * std::exp(-0.5 * (a * a + e * e));
     }
+    unsigned fatte = 0;   // le configurazioni che hanno già la loro riga
     for (const auto& c : conf_) {
-        if ((conf >> c.nome) & 1u && az >= c.az0 && az <= c.az1 && el >= c.el0 && el <= c.el1) s *= std::pow(10.0, c.db[b] / 10.0);
+        if (prima_riga_ && (fatte >> c.nome) & 1u) continue;
+        if ((conf >> c.nome) & 1u && az >= c.az0 && az <= c.az1 && el >= c.el0 && el <= c.el1) {
+            s *= std::pow(10.0, c.db[b] / 10.0);
+            fatte |= 1u << c.nome;
+        }
     }
     return s;
 }

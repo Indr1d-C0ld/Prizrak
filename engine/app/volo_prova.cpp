@@ -3488,10 +3488,9 @@ void VoloProva::disegna_spo15(Tela& t, const Rettangolo& r) {
     // tipo dell'emettitore principale: MED l'illuminatore di un SAM a media portata, SCO un radar di scoperta
     std::string tipo;
     bool cw = false;
-    if (principale && difesa_) {
-        const DatiRadar& d = difesa_->radar()[static_cast<std::size_t>(principale->radar)]->dati();
-        tipo = d.tipo == TipoRadar::inseguimento ? "MED" : "SCO";
-        cw = d.elaborazione == Elaborazione::cw;
+    if (principale) {   // dal contatto: un radar che si muove non è in radar() (0.72.7: prima si leggeva radar()[−1])
+        tipo = principale->genere == TipoRadar::inseguimento ? "MED" : "SCO";
+        cw = principale->tipo == 'X';
     }
     static constexpr const char* TIPI[6] = {"CAC", "LUN", "MED", "COR", "SCO", "ALT"};
     for (int i = 0; i < 6; ++i) {
@@ -3948,7 +3947,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
             s.spo_contatto = true;
             s.spo_aggancio = principale->aggancio;
             s.spo_rilevamento_deg = principale->rilevamento;
-            s.spo_tipo = difesa_->radar()[static_cast<std::size_t>(principale->radar)]->dati().tipo == TipoRadar::inseguimento ? "MED" : "SCO";
+            s.spo_tipo = principale->genere == TipoRadar::inseguimento ? "MED" : "SCO";
         }
     }
     s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || avionica_.grave() || s.spo_aggancio;

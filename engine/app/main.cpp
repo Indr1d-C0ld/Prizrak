@@ -370,8 +370,8 @@ int istantanea_replay(const std::string& dati, const std::string& file, const st
     r.completa();
     r.pausa(true);
     salva(r, file, "ISTANTANEA DEL REPLAY");
-    std::printf("nastro v%s, %u passi, %zu cambi; analisi %.0f ms; %zu eventi; %s\n", r.nastro().testa.versione.c_str(), r.nastro().passi(),
-                r.nastro().cambi(), ms_analisi, r.eventi().size(), r.divergenza() ? "DIVERGE" : "fedele");
+    std::printf("nastro v%s, %u passi, %zu cambi; analisi %.0f ms; %zu eventi; %s; passo %s (%d letture)\n", r.nastro().testa.versione.c_str(), r.nastro().passi(),
+                r.nastro().cambi(), ms_analisi, r.eventi().size(), r.divergenza() ? "DIVERGE" : "fedele", r.passo_nastro() == 1.0 / 60.0 ? "1/60" : "16 667 µs", r.tentativi());
     // il disegno mentre il nastro corre, con le bolle che si rifanno a turno
     r.pausa(false);
     Tela t;

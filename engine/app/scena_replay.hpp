@@ -74,6 +74,10 @@ public:
     int radar_scelto() const { return scelto_; }
     const std::vector<EventoNastro>& eventi() const { return eventi_; }
     const std::optional<double>& divergenza() const { return divergenza_; }   // il primo controllo che non torna, s
+    // Il passo con cui il nastro torna: 1/60 esatto, o 16 667 µs per un nastro di prima della 0.72.7 registrato in finestra.
+    // Il nastro non lo scrive: l'analisi lo prova a 1/60 e, se un controllo non torna, ricomincia a 16 667 µs. Solo per la diagnostica
+    double passo_nastro() const { return live_->opzioni_gioco().regole.passo_esatto ? 1.0 / 60.0 : PASSO_FINESTRA_FINO_0726; }
+    int tentativi() const { return tentativo_ + 1; }
     bool dati_diversi() const { return dati_diversi_; }      // il nastro è stato scritto con altri dati
     bool versione_diversa() const { return versione_diversa_; }
     const RegistroComandi& nastro() const { return nastro_; }
@@ -89,6 +93,7 @@ private:
     void un_passo();
     void avanza_fino(std::uint32_t passo, double budget_ms);   // verso cursore_ == passo, entro il tempo dato
     void fine_analisi();
+    bool riprova_passo();   // un nastro di prima che non torna: si rilegge con l'altro passo; false se non ce n'è un altro
     void evento_vicino(int verso);
     void riprendi();
     void clic(const ClicSchermo& k);
@@ -126,6 +131,9 @@ private:
     std::vector<std::size_t> radar_nel_pannello(const DifesaAerea& d, const BersaglioRadar& b) const;
     std::optional<double> divergenza_;
     bool dati_diversi_ = false, versione_diversa_ = false;
+    bool nastro_vecchio_ = false;   // di prima della 0.72.7: il passo si decide dai controlli
+    int tentativo_ = 0;             // 0: 1/60; 1: 16 667 µs; 2: nessuno dei due torna, si rivede a 1/60 e si dice che diverge
+    std::uint32_t letto_ = 0;       // fin dove è arrivata l'analisi, contando i tentativi: la barra non torna indietro
     // la carta: la scala e il centro di questo fotogramma, lo sfondo già disegnato
     double scala_ = 100.0, cx_ = 0.0, cy_ = 0.0;
     std::vector<std::uint8_t> sfondo_;

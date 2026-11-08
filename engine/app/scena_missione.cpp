@@ -922,6 +922,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             }
             break;
         case Fase::volo: {
+            if (!volo_->regole().passo_esatto) dt = PASSO_FINESTRA_FINO_0726;   // un nastro di prima registrato in finestra (0.72.7)
             // Esc, a meno che ci sia una zona ingrandita da richiudere, e il tasto della pausa fermano tutto: niente passi, niente nastro
             if (in_pausa_) {
                 comandi_pausa(c);

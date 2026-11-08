@@ -575,7 +575,7 @@ void ScenaReplay::disegna_attesa(Tela& t) {
     t.cornice(x, y, W, H, GRIGIO);
     a14_.disegna(t, 320, y + 8, analisi ? "ANALISI DEL NASTRO" : "RICERCA SUL NASTRO", BIANCO, Allinea::centro);
     t.cornice(x + 16, y + 32, W - 32, 10, GRIGIO);
-    const double f = meta > 0 ? static_cast<double>(cursore_) / meta : 1.0;
+    const double f = meta > 0 ? static_cast<double>(analisi ? std::max(cursore_, letto_) : cursore_) / meta : 1.0;
     t.rettangolo_pieno(x + 17, y + 33, static_cast<int>(std::clamp(f, 0.0, 1.0) * (W - 34)), 8, static_cast<std::uint8_t>(blocco::HUD + 5));
 }
 

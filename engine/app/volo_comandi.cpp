@@ -110,6 +110,7 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
 void VoloProva::imposta_regole(const RegoleVolo& r) {
     regole_ = r;
     aereo_.regole_fisica(r.spinta, r.resistenza, r.consumo, r.nz_max, r.alfa_max);
+    firma_.prima_riga(r.correzioni_0727);
 }
 
 void VoloProva::grafica(const OpzioniGrafica& g) {

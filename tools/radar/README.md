@@ -79,8 +79,9 @@ Poi, in ciascuna banda b della tabella:
 2. **Picchi.** Si sommano in potenza: `σ_b = 10^(base/10) + Σ 10^(dbsm_b/10) · exp(−½((az − az_k)/larghezza)²) ·
    exp(−½(el/el_larghezza)²)`.
 3. **Configurazioni.** Per ogni configurazione attiva vale la **prima** riga con quel nome che contiene (az, el),
-   estremi inclusi: `σ_b ×= 10^(db_b/10)`. Le righe di una configurazione sono disgiunte, salvo i bordi: applicarle tutte
-   dà lo stesso risultato.
+   estremi inclusi: `σ_b ×= 10^(db_b/10)`. Le righe di una configurazione sono disgiunte, salvo i bordi: sul bordo fra
+   due righe vale solo la prima. Il motore fa lo stesso dalla 0.72.7 (`FirmaRadar::sigma_banda`); fino alla 0.72.6 le
+   applicava tutte, e a 30° esatti con le baie aperte dava ×550 invece di ×10.
 4. **Frequenza.** Si prendono le due bande vicine i e j, con `t = log10(f/f_i)/log10(f_j/f_i)`; fuori dalla tabella
    vale la banda estrema. Si interpola in dB: `σ = 10^(((1 − t)·dB(σ_i) + t·dB(σ_j))/10)`.
 

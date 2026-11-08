@@ -7,6 +7,8 @@
 
 #include "caccia.hpp"
 #include "doctest.h"
+#include "grafica/palette.hpp"
+#include "grafica/tela.hpp"
 #include "radio.hpp"
 #include "nucleo/terreno.hpp"
 #include "traffico_aereo.hpp"
@@ -320,7 +322,7 @@ TEST_CASE("militari: il corridoio concordato: l'est lascia passare") {
     CHECK(q.colpi == 0);
 }
 
-TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si sente la guida e la Beryoza li sente") {
+TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si sente la guida e la Beryoza li sente, anche come minaccia principale") {
     const auto vola = [] {
         auto v = std::make_unique<VoloProva>(DATI);
         RegoleVolo r;
@@ -335,7 +337,7 @@ TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si
         return v;
     };
     auto v = vola();
-    bool in_quadro = false, sentita = false, spo = false;
+    bool in_quadro = false, sentita = false, spo = false, caccia_principale = false;
     double piu_vicino = 1e12;
     int picco = 0;
     for (int n = 0; n < 60 * 2100 && !v->schiantato(); ++n) {
@@ -354,6 +356,27 @@ TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si
         for (const auto& s : v->sentite()) sentita = sentita || s.testo.find("BOGEY") != std::string::npos;
         if (v->difesa())
             for (const auto& c : v->difesa()->beryoza()) spo = spo || c.radar == -1;
+        // 0.72.7: il caccia è la minaccia principale dell'SPO-15. Non è in radar(): il tipo viene dal contatto, coi dati del suo radar
+        if (v->difesa() && !caccia_principale) {
+            const Contatto* p = nullptr;
+            for (const auto& c : v->difesa()->beryoza())
+                if (!p || (c.aggancio && !p->aggancio) || (c.aggancio == p->aggancio && c.livello_db > p->livello_db)) p = &c;
+            if (p && p->radar == -1) {
+                caccia_principale = true;
+                CHECK(p->genere == TipoRadar::settore);   // APQ-120, AWG-12, APG-63, RP-21, Sapfir-23: radar di caccia, a settore
+                CHECK(v->strumenti().spo_tipo == "SCO");
+                Tela t;
+                v->disegna(t, 1.0, {});
+                bool zona = false;
+                for (const auto& z : v->cockpit().zone_dinamiche(v->vista()))
+                    if (z.id == "spo15") {
+                        zona = true;
+                        CHECK(t.at(z.r.x + 101, z.r.y + 6 + 2 * 14 + 1) == blocco::SPIE + 1 * 4 + 2);   // la spia SCO accesa (gialla)
+                        CHECK(t.at(z.r.x + 101, z.r.y + 6 + 1 * 14 + 1) == blocco::SPIE + 1 * 4 + 0);   // la MED spenta
+                    }
+                CHECK(zona);
+            }
+        }
     }
     std::string storia;
     for (const auto& f : v->fatti_cielo())
@@ -364,6 +387,7 @@ TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si
     CHECK(in_quadro);
     CHECK(sentita);
     CHECK(spo);
+    CHECK(caccia_principale);
     // stessa storia, stessa impronta
     auto w = vola();
     for (int n = 0; n < 60 * 200; ++n) w->passo({}, 1.0 / 60.0);

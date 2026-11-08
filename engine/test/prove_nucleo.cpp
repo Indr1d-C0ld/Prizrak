@@ -20,6 +20,9 @@ TEST_CASE("orologio: passi interi senza perdite e limite ai passi per fotogramma
     CHECK(n >= 59);
     CHECK(n <= 60);
     CHECK(o.avanza(10.0) == 15);   // dt limitato a 0,25 s
+    // la simulazione riceve 1/60 esatto, come prove, regia e pilota di prova (0.72.7: prima 0,016667)
+    CHECK(o.passo() == 1.0 / 60.0);
+    CHECK(Orologio(1.0 / 60.0).passo() == 1.0 / 60.0);
 }
 
 TEST_CASE("casuale: stessa sequenza dallo stesso seme") {

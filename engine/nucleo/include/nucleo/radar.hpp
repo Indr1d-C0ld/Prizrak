@@ -49,6 +49,9 @@ public:
     // σ in m²; az 0 = radar di fronte all'aereo, 0–180 (simmetria); el positivo = radar sopra l'aereo
     double sigma(double f_ghz, double az_deg, double el_deg, unsigned configurazioni = 0) const;
     int indice_configurazione(const std::string& nome) const;   // −1 se manca; bit = 1 << indice
+    // Per ogni configurazione vale la prima riga che contiene la direzione, estremi inclusi, come in tools/radar/modello.py
+    // (0.72.7). Spento: tutte quelle che la contengono, e sul bordo fra due righe se ne applicano due (i nastri di prima)
+    void prima_riga(bool si) { prima_riga_ = si; }
 
     // per le prove: una firma costante in tutte le direzioni
     static FirmaRadar costante(double sigma_m2);
@@ -70,6 +73,7 @@ private:
     std::vector<Picco> picchi_;
     std::vector<Configurazione> conf_;
     std::vector<std::string> nomi_conf_;
+    bool prima_riga_ = true;
 };
 
 // La pioggia fra il radar e il bersaglio: quella di tutto il regime, più i nuclei delle celle (dossier 06 §2.5, ITU-R P.838-3)

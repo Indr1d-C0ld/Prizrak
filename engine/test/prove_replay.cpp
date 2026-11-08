@@ -6,6 +6,7 @@
 
 #include "doctest.h"
 #include "grafica/tela.hpp"
+#include "nucleo/orologio.hpp"
 #include "nucleo/terreno.hpp"
 #include "pilota_prova.hpp"
 #include "replay.hpp"
@@ -857,3 +858,100 @@ TEST_CASE("opzioni estese: ogni voce di ogni scheda si cambia e torna, sta sul f
     CHECK(i1 == i2);
 }
 
+
+namespace {
+// Un volo breve del pilota di prova, col passo che la finestra dà alla simulazione. `come_prima`: la finestra fino alla 0.72.6
+// (16 667 µs) e il nastro scritto da quella versione, senza le regole della 0.72.7
+RegistroComandi volo_breve(int passi, double dt, bool come_prima, const std::string& versione = PRIZRAK_VERSIONE) {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    m.opzioni_gioco().regole.passo_esatto = !come_prima;
+    m.opzioni_gioco().regole.correzioni_0727 = versione == PRIZRAK_VERSIONE;
+    m.passo(invio(), dt);
+    PilotaProva pilota;
+    for (int i = 0; i < passi && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), dt);
+    RegistroComandi n = m.registro();
+    n.testa.versione = versione;
+    n.testa.impronta_finale = m.impronta();   // come se il volo finisse qui: si controlla anche l'impronta finale
+    return n;
+}
+
+struct Rivisto {
+    bool fedele = false;
+    double passo = 0.0;
+    int letture = 0;
+    std::uint64_t impronta = 0;
+};
+Rivisto rivedi(const RegistroComandi& n, double dt) {
+    ScenaReplay r(DATI, n);
+    r.passo({}, dt);   // come la finestra: un passo, poi il resto dell'analisi
+    r.completa();
+    r.salta(r.durata());
+    r.completa();
+    return {!r.divergenza(), r.passo_nastro(), r.tentativi(), r.impronta()};
+}
+}  // namespace
+
+TEST_CASE("replay: in finestra e in regia il passo è lo stesso, 1/60 esatto (0.72.7)") {
+    // la finestra dà alla scena Orologio::passo(); regia, prove e pilota di prova 1/60: stesso volo
+    const Orologio o(1.0 / 60.0);
+    REQUIRE(o.passo() == DT);
+    const RegistroComandi finestra = volo_breve(60 * 25, o.passo(), false), regia = volo_breve(60 * 25, DT, false);
+    CHECK(finestra.in_byte() == regia.in_byte());
+    CHECK(finestra.testa.impronta_finale == regia.testa.impronta_finale);
+    CHECK(PASSO_FINESTRA_FINO_0726 == 16667.0 * 1e-6);
+    CHECK(PASSO_FINESTRA_FINO_0726 != DT);
+}
+
+TEST_CASE("replay: un nastro registrato come in finestra torna fedele per tutte e due le strade, con una lettura sola") {
+    const RegistroComandi n = volo_breve(60 * 25, Orologio(1.0 / 60.0).passo(), false);
+    REQUIRE(n.controlli().size() == 2);
+    for (const double dt : {Orologio(1.0 / 60.0).passo(), DT}) {   // il replay in finestra e --istantanea-replay
+        const Rivisto r = rivedi(n, dt);
+        CHECK(r.fedele);
+        CHECK(r.passo == DT);
+        CHECK(r.letture == 1);
+        CHECK(r.impronta == n.testa.impronta_finale);
+    }
+}
+
+TEST_CASE("replay: i nastri di prima della 0.72.7 tornano col passo di allora, che si riconosce dai controlli") {
+    // fino alla 0.72.6 la finestra andava a 16 667 µs e il pilota di prova a 1/60; il nastro non lo scrive
+    const RegistroComandi finestra = volo_breve(60 * 25, DT, true, "0.72.6");
+    const RegistroComandi pilota = volo_breve(60 * 25, DT, false, "0.72.6");
+    REQUIRE(finestra.controlli().size() == 2);
+    REQUIRE(finestra.controlli()[0] != pilota.controlli()[0]);   // il passo cambia il volo già nei primi 10 s
+    const Rivisto f = rivedi(finestra, DT), p = rivedi(pilota, DT);
+    CHECK(f.fedele);
+    CHECK(f.passo == PASSO_FINESTRA_FINO_0726);
+    CHECK(f.letture == 2);   // a 1/60 il primo controllo non torna; a 16 667 µs tornano tutti, e l'impronta finale
+    CHECK(f.impronta == finestra.testa.impronta_finale);
+    CHECK(p.fedele);
+    CHECK(p.passo == DT);
+    CHECK(p.letture == 1);
+    CHECK(p.impronta == pilota.testa.impronta_finale);
+    // un nastro di prima sotto i 10 s non ha controlli: lo decide l'impronta finale
+    const RegistroComandi corto = volo_breve(60 * 5, DT, true, "0.72.6");
+    REQUIRE(corto.controlli().empty());
+    const Rivisto c = rivedi(corto, DT);
+    CHECK(c.fedele);
+    CHECK(c.passo == PASSO_FINESTRA_FINO_0726);
+    CHECK(c.letture == 2);
+    // un nastro nuovo non si rilegge: dalla 0.72.7 il passo è 1/60 per tutti, e un nastro che non torna diverge e basta
+    RegistroComandi nuovo = volo_breve(60 * 12, DT, false);
+    nuovo.testa.impronta_finale ^= 1;
+    const Rivisto v = rivedi(nuovo, DT);
+    CHECK_FALSE(v.fedele);
+    CHECK(v.letture == 1);
+}
+
+TEST_CASE("replay: un nastro di prima che non torna con nessuno dei due passi diverge, come prima") {
+    RegistroComandi n = volo_breve(60 * 12, DT, false, "0.72.6");
+    n.testa.impronta_finale ^= 1;   // i controlli tornano a 1/60, l'impronta finale mai: né a 1/60 né a 16 667 µs
+    ScenaReplay r(DATI, n);
+    r.completa();
+    REQUIRE(r.divergenza());
+    CHECK(*r.divergenza() == doctest::Approx(r.durata()));
+    CHECK(r.tentativi() == 3);           // 1/60, 16 667 µs, poi di nuovo 1/60 per rivederlo
+    CHECK(r.passo_nastro() == DT);
+    CHECK(r.stato() == ScenaReplay::Stato::riproduzione);
+}
