@@ -1704,6 +1704,8 @@ void VoloProva::riparti() {
     nastro_acceso_ = true;
     nastro_s_ = 0.0;
     segni_.clear();
+    spo_uditi_.clear();
+    spo_tono_passo_ = 0;
     passati_.assign(rotta_.size(), -1.0);
     ingr_ = {};
     crea_difesa();
@@ -3408,9 +3410,9 @@ void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, do
                     Allinea::centro, scuro);
     }
     t.togli_ritaglio();
-    // il registratore: l'ultima immagine con una bomba in volo o caduta da meno di un secondo
+    // il registratore: l'ultima immagine con una bomba in volo o caduta da meno di un secondo. Con la leva REG. giù niente
     const double ora = static_cast<double>(passi_) / 60.0;
-    if (!bombe_.empty() || ora - t_ultimo_impatto_ < 1.0) {
+    if (registratore_acceso() && (!bombe_.empty() || ora - t_ultimo_impatto_ < 1.0)) {
         registrazione_.w = r.w;
         registrazione_.h = r.h;
         registrazione_.t = ora;
@@ -4839,7 +4841,7 @@ void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
     // Il registratore guarda con la torretta anche quando la sua immagine non è sullo schermo (vista alta, esterna, un'altra pagina): con una bomba
     // in volo la si disegna a parte, solo per lui. Solo disegno: niente della simulazione
     const double ora = static_cast<double>(passi_) / 60.0;
-    if (torretta_disegnata_ || (bombe_.empty() && ora - t_ultimo_impatto_ >= 1.0)) return;
+    if (torretta_disegnata_ || !registratore_acceso() || (bombe_.empty() && ora - t_ultimo_impatto_ >= 1.0)) return;
     auto mix = [alfa](double a, double b) { return a + (b - a) * alfa; };
     auto mix_ang = [alfa](double a, double b) { return a + std::remainder(b - a, 360.0) * alfa; };
     const Posa a{mix(posa_prec_.x, posa_.x), mix(posa_prec_.y, posa_.y), mix(posa_prec_.z, posa_.z),

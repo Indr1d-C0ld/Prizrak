@@ -688,6 +688,36 @@ TEST_CASE("SAU: la rotta segue i punti del piano in ordine, alla quota impostata
     CHECK(std::abs(s.z - z0) < 60.0);
 }
 
+TEST_CASE("SAU: col calcolatore in RIT la ROTTA va alla Sosna e sopra la base ci gira attorno; il piano resta dov'era (0.72.4)") {
+    VoloProva v{DATI};
+    v.imposta_partenza(50.81, 11.10, 2500.0, 90.0);   // 18 km a est della base, con la prua dall'altra parte
+    const auto& s = v.aereo().stato();
+    v.imposta_rotta({{"1", s.x + 30000.0, s.y, -1.0, 1}}, 2000.0);
+    const PistaGuida base = v.pista_sosna();
+    REQUIRE_FALSE(base.nome.empty());
+    v.prova_pannello("nav_modo", 2);
+    REQUIRE(v.rientro_base());
+    ComandiBanco m;
+    m.mfd_attivo = true;
+    v.passo(m, DT);
+    v.passo(tasto(4), DT);
+    REQUIRE(v.pagina_mfd(0) == VoloProva::SAU);
+    v.passo(tasto(5), DT);
+    REQUIRE(v.aereo().modo_sau() == ModoSau::rotta);
+    const double d0 = std::hypot(base.x - s.x, base.y - s.y);
+    for (int i = 0; i < 60 * 240 && v.aereo().modo_sau() == ModoSau::rotta; ++i) v.passo({}, DT);
+    CHECK(v.aereo().modo_sau() == ModoSau::circuito);
+    CHECK(std::hypot(base.x - s.x, base.y - s.y) < 4000.0);
+    CHECK(d0 > 15000.0);
+    CHECK(v.prossimo_punto() == 0);
+    bool detto = false;
+    for (const auto& r : v.registro()) detto = detto || r.testo == "RIT: SULLA BASE, SAU IN CIRCUITAZIONE";
+    CHECK(detto);
+    // e ci resta sopra
+    for (int i = 0; i < 60 * 60; ++i) v.passo({}, DT);
+    CHECK(std::hypot(base.x - s.x, base.y - s.y) < 5000.0);
+}
+
 TEST_CASE("SAU: la quota si cambia a passi di 100 m, in salita morbida, e passa fra i modi senza saltare") {
     VoloSau b;
     VoloProva& v = b.v;

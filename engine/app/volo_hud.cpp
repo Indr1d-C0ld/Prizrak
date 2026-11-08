@@ -505,8 +505,8 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     }
     // il prossimo punto di rotta: un cappelletto sul nastro, un triangolo sul terreno se è nel campo; in alto a destra la sigla, la distanza
     // in km, il tempo a questa velocità e il ritardo sul piano
-    if (prossimo_ < static_cast<int>(rotta_.size())) {
-        Punto pr = rotta_[static_cast<std::size_t>(prossimo_)];
+    if (const auto guida = punto_guida()) {   // in RIT la base
+        Punto pr = *guida;
         pr.x -= avionica_.errore_nav_x(), pr.y -= avionica_.errore_nav_y();   // l'HUD lo mette dove lo crede l'inerziale
         const double ril = std::fmod(std::atan2(pr.x - a.x, pr.y - a.y) / G + 360.0, 360.0);
         const int x = sul_nastro(ril);

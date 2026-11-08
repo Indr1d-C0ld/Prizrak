@@ -19,6 +19,7 @@
 #include <numbers>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <vector>
 
@@ -311,6 +312,7 @@ public:
     const StatoMeteo& meteo() const { return meteo_ora_; }
     const Meteo& meteo_dati() const { return meteo_dati_; }
     bool radar_meteo_emette() const;
+    bool radar_meteo_ridotto() const;   // il modo RID, o la leva POT.RID (0.72.4): 3 kW invece di 9
     int rm_scala_km() const;
     int rm_eco(int az, int tacca) const { return rm_eco_[static_cast<std::size_t>(az + RM_RAGGI / 2)][static_cast<std::size_t>(tacca)]; }
     int rm_tacche() const { return RM_TACCHE; }
@@ -373,6 +375,11 @@ public:
     const Palette& palette_giorno() const { return pal_giorno_; }
     int macchina_in_volo() const { return macchina_; }   // il numero; 0 fuori dalla guerra
     const std::vector<Punto>& rotta() const { return rotta_; }
+    int pannello(std::string_view id, int se_manca = 0) const;   // la posizione di un comando che la tiene
+    bool registratore_acceso() const;               // la leva REG. (0.72.4): giù, niente nastro e niente immagine della torretta
+    // Il calcolatore (0.72.4): in RIT guida alla Sosna, in NAV e ATT al prossimo punto. Il punto verso cui vanno l'HUD, le pagine e il SAU in ROTTA
+    bool rientro_base() const;
+    std::optional<Punto> punto_guida() const;
     int prossimo_punto() const { return prossimo_; }   // indice in rotta(); rotta().size() a rotta finita
 
     // --- i sistemi e i danni (nodo 10, sistemi.*): pagina STAT dell'MFD destro ---
@@ -1012,6 +1019,8 @@ private:
     void pagina_conf();
     // I suoni di una volta, fino a quando la piattaforma li chiede. E che cosa si muove adesso, per suonare quando comincia
     std::vector<EventoSuono> suoni_attesi_;
+    std::vector<int> spo_uditi_;             // l'SPO-15 in cuffia (0.72.4): i radar che sentiva l'ultima volta, e quando ripete il tono d'aggancio
+    std::uint64_t spo_tono_passo_ = 0;
     bool gamba_muove_ = false;
     double flap_prima_ = 0.0, freno_prima_ = 0.0;
     bool flap_fermo_ = true, freno_fermo_ = true;

@@ -104,6 +104,15 @@ def sintetici():
     fase = tt % 0.5
     env = ((fase < 0.08) | ((fase > 0.17) & (fase < 0.4))).astype(float)
     out["marker_interno"] = ((np.sin(2 * np.pi * 1300 * tt) * env)[:, None], "sintetico: tono a 1300 Hz", -24)
+    # L'SPO-15 in cuffia (0.72.4): i toni veri non si sono trovati, PROPOSTA DI GIOCO. Scoperta: due note brevi che salgono. Aggancio: un trillo di mezzo secondo
+    tt = t(0.24)
+    nota = np.where(tt < 0.1, 900, 1200) * ((tt < 0.09) | ((tt > 0.12) & (tt < 0.22)))
+    fase = 2 * np.pi * np.cumsum(nota) / FS
+    out["spo_scoperta"] = ((np.sin(fase) * (nota > 0))[:, None], "sintetico: due note, 900 e 1200 Hz", -22)
+    tt = t(0.5)
+    nota = np.where((tt % 0.05) < 0.025, 1500, 1800) * (tt < 0.42)
+    fase = 2 * np.pi * np.cumsum(nota) / FS
+    out["spo_aggancio"] = ((np.sign(np.sin(fase)) * 0.5 * (nota > 0))[:, None], "sintetico: trillo 1500/1800 Hz", -22)
     return out
 
 

@@ -20,6 +20,7 @@ struct RegoleVolo {
     bool ammaraggio = true;        // l'acqua si può toccare. Spento solo per i nastri di prima della 0.66: non si scrive sul nastro
     bool ruote = true;             // il suolo regge le ruote. Spento solo per i nastri di prima della 0.59: non si scrive sul nastro
     bool awacs = true;             // l'E-3 col suo radar (0.72). Spento solo per i nastri di prima. Non si scrive sul nastro
+    bool comandi_cabina = true;    // POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi collegati (0.72.4). Spento solo per i nastri di prima. Non si scrive sul nastro
     bool carrello_lungo = true;    // la gamba del dossier, 2,33 m (0.70). Spento solo per i nastri di prima: 2,0 m. Non si scrive sul nastro
     bool partenza_in_volo = false; // di serie si parte dalla base, sulla pista; acceso: già in aria, come prima della 0.59
     bool motori_stadi = true;      // motori, olio e serbatoi a stadi (dossier 27); spento: come prima della 0.58.1

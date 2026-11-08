@@ -166,6 +166,10 @@ pannello completo F7); nelle viste alta, sensore e carta ne resta il riassunto n
   dritti nel suo fascio.
 - **AGG: aggancio.** Un illuminatore vi sta inseguendo: lampeggia.
 - **CW:** la minaccia principale è un radar a onda continua (CWAR o HPI).
+- **In cuffia** (0.72.4): due note brevi che salgono quando un radar entra nell'elenco; agganciati, un trillo ogni mezzo
+  secondo, finché l'aggancio dura. Un radar rotante, che sparisce e torna a ogni giro, dà le due note a ogni giro. Il
+  volume è la manopola sul pannello GUERRA EL. (`F9`): 0 lo zittisce, parte a metà. I toni veri non si sono trovati:
+  sono PROPOSTA DI GIOCO, e si sentono soltanto, senza toccare il volo.
 
 Sotto l'SPO-15 c'è l'**indicatore di firma**: una rosa con la vostra firma in banda X per settore di 30° (verde sotto
 0,1 m², gialla fino a 2, rossa oltre), con le baie e la torretta di adesso; le tacche bianche sul bordo sono i radar

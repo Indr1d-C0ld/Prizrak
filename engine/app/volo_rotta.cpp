@@ -13,6 +13,7 @@ namespace prizrak {
 namespace {
 constexpr int MAX_PUNTI = 24;
 constexpr double R_MIN = 1000.0, R_MAX = 20000.0, PASSO_R = 500.0, PASSO_Q = 100.0;
+constexpr double RIT_ARRIVO_M = 3000.0;   // in RIT, a questa distanza dalla base il SAU passa a girarci attorno: PROPOSTA DI GIOCO
 constexpr double R_IPPODROMO_MIN = 2000.0, L_MIN = 4000.0, L_MAX = 40000.0, PASSO_L = 1000.0;
 constexpr Rettangolo PIENO_CARTA{0, 40, 640, 400};   // la pagina CART a pieno schermo
 constexpr double IPPODROMO_AVANTI_M = 4000.0, IPPODROMO_MARGINE_M = 1500.0;
@@ -757,11 +758,12 @@ void VoloProva::comando_rotta() {
         annota("SAU SPENTO");
         return;
     }
-    if (prossimo_ >= static_cast<int>(rotta_.size())) {
+    const auto guida = punto_guida();   // in RIT la base
+    if (!guida) {
         annota("ROTTA: NESSUN PUNTO DAVANTI");
         return;
     }
-    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    const Punto& p = *guida;
     rotta_abbandona_ = false;
     rotta_rientro_ = 0;
     rotta_rientro_id_ = -1;
@@ -775,14 +777,27 @@ void VoloProva::aggiorna_rotta_sau() {
         return;
     }
     if (aereo_.modo_sau() != ModoSau::rotta) return;
-    if (prossimo_ >= static_cast<int>(rotta_.size())) {
+    const auto guida = punto_guida();   // in RIT la base
+    if (!guida) {
         const double q = aereo_.quota_impostata();
         aereo_.sau(ModoSau::quota);
         aereo_.quota_impostata(q);
         annota("ROTTA FINITA: SAU IN QUOTA");
         return;
     }
-    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    const Punto& p = *guida;
+    // in RIT, sopra la base: il SAU ci gira attorno, a 3 km, e l'atterraggio è del pilota. PROPOSTA DI GIOCO
+    if (p.id == -2) {
+        const auto& st = aereo_.stato();
+        const double dx = p.x - avionica_.errore_nav_x() - st.x, dy = p.y - avionica_.errore_nav_y() - st.y;
+        if (std::hypot(dx, dy) < RIT_ARRIVO_M) {
+            const auto v = aereo_.verso_mondo({st.u, st.v, st.w});
+            aereo_.sau_circuito(p.x - avionica_.errore_nav_x(), p.y - avionica_.errore_nav_y(), RIT_ARRIVO_M, v[0] * dy - v[1] * dx <= 0.0 ? 1 : -1);
+            if (cerchio_regola_ == CERCHIO_LUNGHEZZA) cerchio_regola_ = CERCHIO_RAGGIO;
+            annota("RIT: SULLA BASE, SAU IN CIRCUITAZIONE");
+            return;
+        }
+    }
     // Il limite della zona viene prima del punto: il SAU si gira verso il centro del teatro, dalla parte scelta da verso_rientro, e ci va finché non ha spazio
     // per tornare indietro. Se per lo stesso punto torna qui una seconda volta, a questa velocità il punto non si prende: finito il rientro lo dice e passa in quota
     if (rotta_rientro_ == 0) {

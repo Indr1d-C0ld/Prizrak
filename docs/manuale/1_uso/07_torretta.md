@@ -212,7 +212,10 @@ le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo
 - **STAT**: lo stato del mezzo (capitolo 3, §3.6.1): la sagoma e i sistemi, o con **ELE** l'elenco coi valori. Se è guasta, la torretta qui lo dice, e l'immagine sparisce.
 - **REG**: il nastro da 20 minuti, che parte con la missione, con la barra e le tacche dei segni, più gli ultimi sei
   segni con l'ora. Sono automatici al passaggio dei punti di rotta, allo sgancio, all'impatto e all'abbattimento; SEGN
-  ne aggiunge uno a mano. Questo nastro registra solo i segni; per rivedere il volo c'è il replay (capitolo 15).
+  ne aggiunge uno a mano. Questo nastro registra solo i segni; per rivedere il volo c'è il replay (capitolo 15). Il
+  registratore si spegne con la leva **REG.** sul pannello REGISTRATORE (`F9`): giù, il nastro si ferma, i segni non si
+  scrivono e il debriefing resta senza l'immagine della torretta; finché è giù il tasto REG della pagina non lo riaccende
+  (capitolo 2, §2.9).
 
 Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno schermo ogni pixel della pagina diventa
 4×4, con i tasti ai bordi.

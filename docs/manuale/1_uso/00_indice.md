@@ -3,7 +3,7 @@
 | Cap. | Titolo | Contenuto | Fonti | Stato |
 |---|---|---|---|---|
 | 1 | [Introduzione](01_introduzione.md) | Che cos'è Prizrak, il lato sovietico, l'aereo, il teatro, come si gioca, il primo volo, come si legge il manuale | visione §1–3 | scritto (0.72.0) |
-| 2 | [Il cockpit](02_cockpit.md) | Viste, pannelli, strumenti, comandi, ingrandimento delle zone | `docs/03_telaio_cockpit.md`, dossier 02 §5, 10 §4 | scritto, aggiornato alla 0.72.0: viste, strumenti, MFD, comandi col mouse, notte, opzioni; restano i comandi NON COLLEGATO (§2.9) |
+| 2 | [Il cockpit](02_cockpit.md) | Viste, pannelli, strumenti, comandi, ingrandimento delle zone | `docs/03_telaio_cockpit.md`, dossier 02 §5, 10 §4 | scritto, aggiornato alla 0.72.4: viste, strumenti, MFD, comandi col mouse (collegati anche POT.RID, REG., NAV/ATT/RIT, SEQ. e volume SPO-15), notte, opzioni; restano pochi comandi NON COLLEGATO (§2.9) |
 | 3 | [Il volo](03_volo.md) | Comandi, fly-by-wire e limitatori, autopilota, HUD, motori; poi decollo da piste semipreparate, bassa quota, inseguimento del terreno, atterraggio, emergenze | dossier 09 | scritto, aggiornato alla 0.72.0: volo, SAU, motori, danni, configurazione, a terra, atterraggio, corpo del pilota, eiezione, ammaraggio |
 | 4 | [Navigazione](04_navigazione.md) | Inerziale e deriva, FIX, RSBN, ARK e fari, la carta, i punti di rotta, il SAU per navigare, i guasti | dossier 02 §6 | scritto (0.72.0) |
 | 5 | [Firma e stealth](05_firma.md) | RCS per aspetto e banda, baie, torretta, emissioni, scie, termico, occhi, l'indicatore di firma, le prove | dossier 01 §7, 06, 07 | scritto (0.72.0) |

@@ -31,9 +31,12 @@ int VoloProva::rm_scala_km() const { return static_cast<int>(SCALE_KM[static_cas
 
 bool VoloProva::radar_meteo_emette() const { return rm_modo_ != RmModo::gotov && avionica_.funziona(Avionica::radar_meteo); }
 
+// la leva POT.RID fa in ogni modo quel che il modo RID fa sul meteo: un terzo della potenza, meno portata e meno da sentire
+bool VoloProva::radar_meteo_ridotto() const { return rm_modo_ == RmModo::rid || (regole_.comandi_cabina && pannello("pot_rid") != 0); }
+
 void VoloProva::passo_radar_meteo(double dt) {
     const bool emette = radar_meteo_emette();
-    if (difesa_) difesa_->radar_meteo(emette, rm_az_, rm_modo_ == RmModo::rid);
+    if (difesa_) difesa_->radar_meteo(emette, rm_az_, radar_meteo_ridotto());
     if (!emette) return;
     const double lim = rm_stretto_ ? 20.0 : 45.0;
     rm_az_ += rm_verso_ * GIRI_GRADI_S * dt;
@@ -55,7 +58,7 @@ void VoloProva::scandisci_radar_meteo(int az) {
     const double scala_m = SCALE_KM[static_cast<std::size_t>(rm_scala_)] * 1000.0, dr = scala_m / RM_TACCHE;
     const double tilt = rm_tilt_ * G, r0 = (rm_modo_ == RmModo::kontur ? 40.0 : 10.0) * 1000.0;
     const bool suolo = rm_modo_ == RmModo::zemlia || rm_modo_ == RmModo::snos;
-    const double rid = rm_modo_ == RmModo::rid ? RID_DB : 0.0;
+    const double rid = radar_meteo_ridotto() ? RID_DB : 0.0;
     double attenua = 0.0;        // dB, a due vie, dalla pioggia già attraversata
     double angolo_max = -1e9;    // la cresta più alta vista finora: dietro c'è l'ombra del rilievo
     for (int g = 0; g < RM_TACCHE; ++g) {
@@ -176,6 +179,7 @@ void VoloProva::pagina_radar_meteo() {
     scrivi(64, 2, std::to_string(rm_scala_km()) + " KM", 6, Allinea::centro);
     scrivi(125, 2, std::string("T ") + (rm_tilt_ < 0.0 ? "-" : "+") + numero(std::abs(rm_tilt_), 1), 6, Allinea::destra);
     if (radar_meteo_emette()) scrivi(3, 80, "IZL", 7);   // emette: chi ascolta sente
+    if (radar_meteo_emette() && rm_modo_ != RmModo::rid && radar_meteo_ridotto()) scrivi(3, 70, "POT.RID", 6);   // la leva: un terzo della potenza
     if (rm_modo_ == RmModo::gotov) scrivi(64, 44, "NON EMETTE", 5, Allinea::centro);
     if (rm_modo_ == RmModo::snos && radar_meteo_emette()) {
         // la deriva, misurata sul suolo: angolo fra la prua e la rotta sul terreno

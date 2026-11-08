@@ -268,7 +268,8 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             if (tasto == 5) cambia_termico();
             break;
         case REG:
-            if (tasto == 0 && nastro_s_ < NASTRO_MAX_S) nastro_acceso_ = !nastro_acceso_;
+            if (tasto == 0 && !registratore_acceso()) annota("REG: LA LEVA REG. È GIÙ, IL REGISTRATORE È SPENTO");
+            else if (tasto == 0 && nastro_s_ < NASTRO_MAX_S) nastro_acceso_ = !nastro_acceso_;
             if (tasto == 1) segna("SEGNO");
             break;
         default: break;
@@ -285,8 +286,9 @@ double VoloProva::arrivo_stimato(const Punto& p) const {
 std::string VoloProva::indicatore_punto(bool& fuori_tempo) const {
     fuori_tempo = false;
     if (rotta_.empty()) return "";
-    if (prossimo_ >= static_cast<int>(rotta_.size())) return "FINE";
-    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    const auto guida = punto_guida();   // in RIT la base, senza tempo sul piano
+    if (!guida) return "FINE";
+    const Punto& p = *guida;
     const double arrivo = arrivo_stimato(p);
     if (arrivo < 0.0 || p.tempo_s < 0.0) return p.nome + " --:--";
     const double scarto = arrivo - p.tempo_s;
@@ -974,11 +976,12 @@ void VoloProva::pagina_nav(const Posa& a) {
     const double v_suolo = std::hypot(v[0], v[1]);
     scrivi(4, 3, "PRUA " + numero(std::fmod(a.prua + 360.0, 360.0), 0), 6);
     scrivi(124, 3, "VS " + numero(v_suolo * 3.6, 0), 6, Allinea::destra);
-    if (prossimo_ >= static_cast<int>(rotta_.size())) {
+    const auto guida = punto_guida();   // in RIT la base
+    if (!guida) {
         scrivi(64, 40, "ROTTA FINITA", 6, Allinea::centro);
         return;
     }
-    const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    const Punto& p = *guida;
     // dove l'inerziale crede di essere
     const double ax = a.x + avionica_.errore_nav_x(), ay = a.y + avionica_.errore_nav_y();
     const double dist = std::hypot(p.x - ax, p.y - ay);
@@ -1421,12 +1424,12 @@ void VoloProva::pagina_sau(const Posa&) {
         scrivi(4, 68, "RAGGIO " + numero(k.raggio / 1000.0, 1), cerchio_regola_ == CERCHIO_RAGGIO ? 7 : 5);
         scrivi(124, 68, "LUN " + numero(k.lunghezza / 1000.0, 0), cerchio_regola_ == CERCHIO_LUNGHEZZA ? 7 : 5, Allinea::destra);
         scrivi(4, 78, std::string("VERSO ") + (k.verso >= 0 ? "ORARIO" : "ANTIORARIO"), cerchio_regola_ == CERCHIO_VERSO ? 7 : 5);
-    } else if (m == ModoSau::rotta && prossimo_ < static_cast<int>(rotta_.size())) {
-        const Punto& p = rotta_[static_cast<std::size_t>(prossimo_)];
-        scrivi(4, 60, "VERSO " + p.nome, 7);
+    } else if (m == ModoSau::rotta && punto_guida()) {
+        const Punto p = *punto_guida();
+        scrivi(4, 60, p.id == -2 ? "VERSO LA BASE" : "VERSO " + p.nome, 7);
         scrivi(124, 60, numero(std::hypot(p.x - s.x, p.y - s.y) / 1000.0, 1) + " KM", 6, Allinea::destra);
         const int restano = static_cast<int>(rotta_.size()) - prossimo_ - 1;
-        scrivi(4, 72, "POI " + std::to_string(restano) + " PUNTI", 5);
+        scrivi(4, 72, p.id == -2 ? "CALCOLATORE IN RIT" : "POI " + std::to_string(restano) + " PUNTI", 5);
     } else if (m == ModoSau::circuito) {
         const auto& k = aereo_.circuito();
         scrivi(4, 60, "RAGGIO " + numero(k.raggio / 1000.0, 1), cerchio_regola_ == CERCHIO_RAGGIO ? 7 : 5);

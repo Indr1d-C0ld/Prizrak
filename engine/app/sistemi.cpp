@@ -89,6 +89,7 @@ void SistemiAereo::azzera(const Aereo& a) {
         isolato_[i] = false;
     }
     for (bool& p : pompa_spenta_) p = false;
+    sequenza_manuale_ = false;
     for (int i = 0; i < 2; ++i) motori_[i].u_grippo = hash01(i, 90, 0), colpi_motore_[i] = 0;
     fuoco_serbatoio_ = -1, fuoco_serbatoio_s_ = 0.0, colpi_serb_ = 0;
     for (double& q : sigilla_s_) q = -1.0;
@@ -279,7 +280,15 @@ bool SistemiAereo::passo(Aereo& a, double dt) {
     for (int i = 0; i < 5; ++i)
         if (!isolato_[i]) aperti += serbatoi_[i];
     const double bruciato = aperti - a.carburante();
-    if (bruciato != 0.0 && aperti > 0.0)
+    if (sequenza_manuale_ && bruciato > 0.0) {
+        // MAN: un serbatoio alla volta, nell'ordine
+        double resta = bruciato;
+        for (int i = 0; i < 5 && resta > 0.0; ++i)
+            if (!isolato_[i]) {
+                const double kg = std::min(serbatoi_[i], resta);
+                serbatoi_[i] -= kg, resta -= kg;
+            }
+    } else if (bruciato != 0.0 && aperti > 0.0)
         for (int i = 0; i < 5; ++i)
             if (!isolato_[i]) serbatoi_[i] = std::max(0.0, serbatoi_[i] - bruciato * serbatoi_[i] / aperti);
     for (int i = 0; i < 5; ++i)
@@ -424,6 +433,13 @@ void SistemiAereo::scarica_estintore(int i, const Aereo& a) {
     } else {
         messaggi_.push_back("ESTINTORE SCARICO, IL " + nome + " BRUCIA ANCORA");
     }
+}
+
+void SistemiAereo::sequenza_manuale(bool m) {
+    if (m == sequenza_manuale_) return;
+    toccati_ = toccati_ || m;   // da qui il baricentro si muove
+    sequenza_manuale_ = m;
+    messaggi_.push_back(m ? "SEQUENZA DEI SERBATOI: MANUALE, UNO ALLA VOLTA" : "SEQUENZA DEI SERBATOI: AUTOMATICA");
 }
 
 void SistemiAereo::pompa(int i, Aereo& a) {

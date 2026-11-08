@@ -80,6 +80,10 @@ public:
     // La pompa di un serbatoio, T0–T3: spenta, quel che c'è dentro non arriva ai motori. Riaccesa, torna
     void pompa(int i, Aereo& a);
     bool pompa_spenta(int i) const { return pompa_spenta_[i]; }
+    // La sequenza dei serbatoi (0.72.4): AUT, il sequenziatore prende da tutti i serbatoi aperti in proporzione e il baricentro resta dov'è. MAN, escluso:
+    // si vuota un serbatoio alla volta, T0, T1, T2, T3 e le ali, e il baricentro arretra; si rimedia chiudendo le pompe. L'ordine è PROPOSTA DI GIOCO
+    void sequenza_manuale(bool m);
+    bool sequenza_manuale() const { return sequenza_manuale_; }
     void isola_serbatoi(Aereo& a);               // chiude i serbatoi che perdono: smettono, e quel che c'è dentro non si usa più
 
     const Motore& motore(int i) const { return motori_[i]; }
@@ -126,6 +130,7 @@ private:
     double serbatoi_[5] = {0, 0, 0, 0, 0}, perdita_[5] = {0, 0, 0, 0, 0};
     bool isolato_[5] = {false, false, false, false, false};
     bool pompa_spenta_[4] = {false, false, false, false};
+    bool sequenza_manuale_ = false;
     double sigma_ = 1.0, sigma_residua_ = 1.0;
     bool torretta_guasta_ = false, baia_bloccata_ = false;
     int colpi_ = 0;

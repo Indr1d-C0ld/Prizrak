@@ -503,6 +503,73 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
     CHECK(v.aiuto_al_puntatore().empty());
 }
 
+TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi (0.72.4)") {
+    Volo f;
+    VoloProva& v = f.v;
+    // POT.RID: in ogni modo un terzo della potenza, come RID
+    v.passo(vista("console_d"), DT);
+    CHECK(v.posizione_comando("pot_rid") == 0);
+    CHECK_FALSE(v.radar_meteo_ridotto());
+    v.passo(sul(v, "console_d", "radar_pannello", 124, 48), DT);
+    CHECK(v.radar_meteo_ridotto());
+    v.passo(sul(v, "console_d", "radar_pannello", 124, 48), DT);
+    CHECK_FALSE(v.radar_meteo_ridotto());
+    // REG.: giù, il nastro si ferma e il tasto della pagina REG non lo riaccende; su, riparte
+    REQUIRE(v.nastro_acceso());
+    v.passo(sul(v, "console_d", "ossigeno", 500, 50), DT);
+    CHECK_FALSE(v.registratore_acceso());
+    CHECK_FALSE(v.nastro_acceso());
+    v.passo(sul(v, "console_d", "ossigeno", 500, 50), DT);
+    CHECK(v.registratore_acceso());
+    CHECK(v.nastro_acceso());
+    // il calcolatore: in RIT la guida va alla Sosna, in NAV torna al prossimo punto
+    const PistaGuida base = v.pista_sosna();
+    REQUIRE_FALSE(base.nome.empty());
+    v.imposta_rotta({{"1", v.aereo().stato().x + 30000.0, v.aereo().stato().y, -1.0, 0}}, 2000.0);
+    REQUIRE(v.punto_guida());
+    CHECK(v.punto_guida()->nome == "1");
+    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", 50, 74), DT);
+    CHECK(v.posizione_comando("nav_modo") == 2);
+    REQUIRE(v.punto_guida());
+    CHECK(v.punto_guida()->x == base.x);
+    CHECK(v.punto_guida()->y == base.y);
+    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", 15, 74), DT);
+    CHECK(v.posizione_comando("nav_modo") == 0);
+    CHECK(v.punto_guida()->nome == "1");
+    // la sequenza: la leva sui motori e il selettore sulle pompe sono la stessa cosa. MAN vuota T0 per primo, e il baricentro arretra
+    v.passo(vista("basso"), DT);
+    CHECK(v.sistemi().dx_baricentro() == 0.0);
+    v.passo(sul(v, "basso", "motori", 288, 51), DT);
+    CHECK(v.posizione_comando("seq_aut") == 0);
+    CHECK(v.posizione_comando("seq_pompe") == 1);
+    CHECK(v.sistemi().sequenza_manuale());
+    const double t0 = v.sistemi().serbatoio_kg(0), t1 = v.sistemi().serbatoio_kg(1);
+    f.avanti(60.0);
+    CHECK(v.sistemi().serbatoio_kg(0) < t0 - 10.0);
+    CHECK(v.sistemi().serbatoio_kg(1) == t1);
+    CHECK(v.sistemi().dx_baricentro() < 0.0);
+    CHECK(v.strumenti().baricentro_ok);   // un minuto non basta a spegnere la spia BARIC.
+    CHECK(v.lettura("baricentro").find("SEQUENZA MANUALE") != std::string::npos);
+    v.passo(vista("console_s"), DT);
+    v.passo(sul(v, "console_s", "carburante_pompe", 143, 48), DT);
+    CHECK(v.posizione_comando("seq_pompe") == 0);
+    CHECK(v.posizione_comando("seq_aut") == 1);
+    CHECK_FALSE(v.sistemi().sequenza_manuale());
+    // i nastri di prima della 0.72.4: le stesse leve non fanno niente
+    Volo g;
+    RegoleVolo r;
+    r.comandi_cabina = false;
+    g.v.imposta_regole(r);
+    g.v.passo(vista("console_d"), DT);
+    g.v.passo(sul(g.v, "console_d", "radar_pannello", 124, 48), DT);
+    CHECK_FALSE(g.v.radar_meteo_ridotto());
+    g.v.passo(sul(g.v, "console_d", "ossigeno", 500, 50), DT);
+    CHECK(g.v.nastro_acceso());
+    g.v.passo(vista("basso"), DT);
+    g.v.passo(sul(g.v, "basso", "motori", 288, 51), DT);
+    CHECK_FALSE(g.v.sistemi().sequenza_manuale());
+}
+
 TEST_CASE("cartellini: ogni pannello di ogni vista con la strumentazione ne ha uno") {
     Volo f;
     const Cockpit& c = f.v.cockpit();

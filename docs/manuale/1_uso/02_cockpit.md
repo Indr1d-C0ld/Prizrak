@@ -111,13 +111,16 @@ Sotto la fila principale:
   nere.
 - **Motori**: giri e temperatura dei gas su strumenti a due lancette, numerate 1 e 2 come sui bimotori sovietici;
   idraulica.
-- **Carburante**: cinque serbatoi (9300 kg in tutto) e la **sequenza automatica**, che li consuma nell'ordine giusto
-  per tenere il baricentro. Se la sequenza si guasta, la spia del baricentro si spegne e l'aereo diventa difficile:
-  ripristinatela a mano dalla console sinistra. *Previsto: oggi la sequenza non si guasta e il comando non è collegato (§2.9).*
+- **Carburante**: cinque serbatoi (9300 kg in tutto) e la **sequenza**. Con la leva **SEQ.** su AUT il sequenziatore prende
+  da tutti i serbatoi aperti in proporzione e il baricentro resta dov'è. Su **MAN** è escluso: si vuota un serbatoio alla
+  volta, T0, T1, T2, T3 e le ali, e il baricentro arretra, fino a 37 cm dopo 3,1 t (l'ordine è PROPOSTA DI GIOCO). La
+  spia **BARIC.** si spegne oltre 15 cm (STIMA): si rimedia chiudendo le pompe dei serbatoi davanti (§2.9) o tornando su
+  AUT, che da lì in poi non peggiora ma non raddrizza. Anche un serbatoio forato o chiuso sposta il baricentro, e la spia
+  lo dice. Il selettore SEQ. sulle pompe, in `F8`, è lo stesso comando. *La sequenza non si guasta da sola.*
 - **Strumenti di riserva**: orizzonte, velocità, quota, orologio di bordo, bussola.
 
 In basso, la **cloche** con sette tasti: grilletto (lo sgancio; il cannone non c'è ancora), aggancio a due scatti, cappello del cursore,
-cappello del compensatore, autopilota fuori, **ritorno all'orizzonte** (riporta l'aereo livellato: usatelo quando vi
+cappello del compensatore (che non serve: i comandi elettrici compensano da soli), autopilota fuori, **ritorno all'orizzonte** (riporta l'aereo livellato: usatelo quando vi
 perdete), laser.
 
 ## 2.5 Le console
@@ -167,7 +170,7 @@ in due minuti (stime; capitolo 12, §12.1.3). Sul vetro davanti si riflettono gl
 | `T+`, `T−` | tilt del fascio, da −15° a +15° a passi di mezzo grado |
 | `SET` | settore di ±45° o ±20° |
 
-**Emette, e si sente.** A 9 kW sul lobo principale un ascoltatore ti sente da centinaia di km, e il suo fascio spazza: è la cosa meno furtiva a bordo. In missione è spento fino a quando non premi `MOD`. Compare la scritta `IZL` e si accende la spia `RAD`. RID si sente meno, ma vede meno. Il debriefing dice se ti hanno identificato.
+**Emette, e si sente.** A 9 kW sul lobo principale un ascoltatore ti sente da centinaia di km, e il suo fascio spazza: è la cosa meno furtiva a bordo. In missione è spento fino a quando non premi `MOD`. Compare la scritta `IZL` e si accende la spia `RAD`. RID si sente meno, ma vede meno. La leva **POT.RID** sul pannello RADAR (`F9`) fa lo stesso in ogni modo, anche in KONTUR o ZEMLIA: 3 kW invece di 9, e sulla pagina compare `POT.RID`. Il debriefing dice se ti hanno identificato.
 
 **Come si legge.** Tre gradi di verde, dal debole al forte. In **KONTUR** il nucleo più forte diventa nero con un bordo vivo: è un buco. **Il nero senza bordo è l'ombra**: dietro una cella forte il fascio non arriva, e dietro c'è forse un'altra cella. Non è aria buona. Il tilt conta: troppo basso e vedi il suolo, troppo alto e passi sopra la cella.
 
@@ -242,13 +245,15 @@ che cambiano a ogni fotogramma.
 | `F8`, CONTROMISURE | **SALVA**, **LANCIO** | Quante cartucce per salva: i contatori calano. *I missili non le sentono ancora* |
 | `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
 | `F9`, NAVIGAZIONE | **PR-**, **PR+**, **FIX**, **CORR** | Sceglie il punto prima o dopo, corregge l'inerziale, apre la pagina NAV. Le due righe dicono il prossimo punto vero e con che cosa il calcolatore sa dove sei |
-| `F9`, RADAR | **MODO**, **SETTORE**, **TERRENO** | Il radar meteo: spento, attesa, meteo, RID, KONTUR, ZEMLIA, SNOS; settore largo o stretto; il Relyef, sotto il coperchio rosso. La spia EMISSIONE è vera |
-| `F9`, GUERRA EL. | **TEST** | Dice se l'SPO-15 risponde |
+| `F9`, NAVIGAZIONE | **NAV / ATT / RIT** | Il modo del calcolatore (0.72.4). NAV e ATT guidano al prossimo punto; RIT alla Sosna: HUD, righe del pannello, pagine NAV e SAU e SAU in ROTTA, che sopra la base ci gira attorno a 3 km. Il piano resta dov'era. ATT è come NAV: l'attacco sull'HUD lo decide il sistema d'arma. Capitolo 4, §4.8 |
+| `F7`, MOTORI, e `F8`, POMPE | **SEQ.** | La sequenza dei serbatoi, AUT o MAN: §2.4. La leva e il selettore si muovono insieme |
+| `F9`, RADAR | **MODO**, **SETTORE**, **TERRENO**, **POT.RID** | Il radar meteo: spento, attesa, meteo, RID, KONTUR, ZEMLIA, SNOS; settore largo o stretto; il Relyef, sotto il coperchio rosso; la potenza ridotta in ogni modo (§2.4). La spia EMISSIONE è vera |
+| `F9`, GUERRA EL. | **TEST**, **volume SPO-15** | Dice se l'SPO-15 risponde; il volume in cuffia, da 0 a MAX, parte a metà (capitolo 6, §6.5) |
 | `F9`, SENSORI | **TORRETTA**, **TERMICO** | Torretta fuori o dentro; canale fra TV e termico (il BL si sceglie sulla pagina TV). Le spie dicono lo stato vero, e quanto calore ha il laser |
 | `F9`, ELETTRICO | **GEN 1**, **GEN 2**, **BATT.** | Senza generatori si va a batteria, a 24 V. **Senza generatori e senza batteria i comandi sono morti: l'aereo è a comandi elettrici.** |
 | `F9`, OSSIGENO | **APERTO/CHIUSO**, **PRESSUR.**, quadrante O2, **FLUSSO** | L'ossigeno e la pressione in cabina: §3.12. Di serie aperti |
 | `F9`, OSSIGENO | **TEMPERATURA** | L'aria calda sul vetro: più calda, si appanna meno e si asciuga prima. Stima |
-| `F9`, REGISTRATORE | **SEGNA** | Un segno nel registro del volo. Il display è il tempo vero del nastro |
+| `F9`, REGISTRATORE | **REG.**, **SEGNA** | REG. su (AUT) il nastro gira; giù il registratore è spento: nastro fermo, niente segni, e nel debriefing niente immagine della torretta. Rialzata, il nastro riparte se non è finito; il tasto REG della pagina REG non lo riaccende finché è giù. SEGNA mette un segno sul nastro, come SEGN. Il display è il tempo vero del nastro |
 | `F1` e `F7`, sotto la firma | **RAD**, **LAS**, **AP** | Il radar meteo, il laser, il SAU scollegato |
 
 **I comandi che si muovono ma non hanno ancora niente dietro.** Restano dove li metti, l'aiuto lo dice e l'HUD scrive NON COLLEGATO. Non è un guasto:
@@ -256,10 +261,11 @@ che cambiano a ogni fotogramma.
 | Comandi | Che cosa manca |
 |---|---|
 | STAZ., GETTO | Il carico e lo sgancio (capitolo 9): la sequenza delle armi è automatica |
-| SEQ. e sequenza dei serbatoi | La sequenza è sempre automatica |
-| PROGR., DISTURBO, LOCALIZZ., volume SPO-15 | Contromisure e guerra elettronica |
-| IFF PERICOLO | Non ancora |
-| POT.RID, modo NAV/ATT/RIT, IRST, REG., compensatore | L'IRST e il resto non ci sono ancora; il nastro va sempre |
+| PROGR., DISTURBO, LOCALIZZ. | Contromisure e guerra elettronica |
+| IFF PERICOLO | Il codice d'emergenza, non ancora |
+| IRST | Non c'è ancora |
+
+Il **compensatore** della cloche risponde, ma dice soltanto che non serve. Nei nastri di prima della 0.72.4 POT.RID, REG., il modo del calcolatore e la sequenza restano scollegati come allora, perché il replay torni uguale (capitolo 15).
 
 Fuori da tutto questo restano l'HUD e il mondo, che sono viste e non comandi: l'HUD si spegne dalla pagina AVI.
 

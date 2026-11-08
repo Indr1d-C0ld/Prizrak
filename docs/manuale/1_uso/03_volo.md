@@ -396,7 +396,7 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **I suoni.** Il motore in cabina e il fischio da fuori seguono i giri, il vento segue la velocità, il postbruciatore, il respiro nella maschera; i clic di leve, tasti e manopole, carrello, flap, aerofreno; gli scoppi, le schegge sul metallo; lo scricchiolio e il colpo secco. Nelle opzioni, scheda GENERALE, VOLUME EFFETTI. Vengono dagli originali di Freesound, **tutti CC0**, più pochi sintetici nostri; elenco in `data/suoni/CREDITI.md`. I volumi sono ancora da tarare a orecchio (§3.15). Lo scricchiolio è il colpo di un interruttore rallentato, in attesa di un suono vero.
 
-**Che cosa non c'è ancora.** Nessuno va davvero a raccogliere il rottame nel mondo vivo: chi arriva dopo la caduta lo racconta il debriefing (§3.14). Per il pilota nessuna voce di allarme. L'SPO-15 non suona. Aerei e sirene (§3.15), l'eiezione e la musica (capitolo 2, §2.15) si sentono.
+**Che cosa non c'è ancora.** Nessuno va davvero a raccogliere il rottame nel mondo vivo: chi arriva dopo la caduta lo racconta il debriefing (§3.14). Per il pilota nessuna voce di allarme. L'SPO-15 suona in cuffia (capitolo 6, §6.5). Aerei e sirene (§3.15), l'eiezione e la musica (capitolo 2, §2.15) si sentono.
 
 ## 3.10 A terra e il decollo
 

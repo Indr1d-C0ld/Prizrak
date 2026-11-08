@@ -17,6 +17,7 @@ using T = Cockpit::TipoElemento;
 
 // Le frasi dei comandi senza sistema: si muovono, e dicono perché non succede niente
 constexpr const char* NON_COLLEGATO = " NON COLLEGATO: ";
+constexpr double BARICENTRO_LIMITE_M = 0.15;   // la spia BARIC. si spegne oltre questo spostamento: STIMA
 
 std::string due_cifre(int a, int b) {
     char q[16];
@@ -95,13 +96,14 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     s.nastro = "NASTRO " + due_cifre(sec / 60, sec % 60);
     // il calcolatore: il prossimo punto, e con che cosa sa dove si è. La deriva vera non la sa: se la sapesse, la correggerebbe
     s.nav_riga[0] = "NESSUN PUNTO";
-    if (prossimo_ >= 0 && prossimo_ < static_cast<int>(rotta_.size())) {
-        const auto& p = rotta_[static_cast<std::size_t>(prossimo_)];
+    if (const auto guida = punto_guida()) {
+        const auto& p = *guida;
         const auto& a = aereo_.stato();
         const double d = std::hypot(p.x - a.x, p.y - a.y), v = std::max(a.u, 1.0);
         const int t = static_cast<int>(d / v);
         s.nav_riga[0] = "PR " + p.nome + "  " + numero(d / 1000.0, 1) + " KM  " + due_cifre(std::min(t / 60, 99), t % 60);
     }
+    s.baricentro_ok = std::abs(sistemi_.dx_baricentro()) < BARICENTRO_LIMITE_M;
     s.nav_riga[1] = avionica_.nav_persa() ? "NAV PERSA" : avionica_.nav_a_stima() ? "NAV A STIMA" : avionica_.allineamento_perso() ? "NAV NON ALLINEATA" : "NAV INERZIALE";
 }
 
@@ -117,6 +119,24 @@ void VoloProva::grafica(const OpzioniGrafica& g) {
 }
 
 void VoloProva::non_collegato(const std::string& cosa) { annota(cosa + ": NON COLLEGATO"); }
+
+int VoloProva::pannello(std::string_view id, int se_manca) const {
+    const auto it = posizioni_.find(id);
+    return it == posizioni_.end() ? se_manca : it->second;
+}
+
+bool VoloProva::registratore_acceso() const { return !regole_.comandi_cabina || pannello("reg", 1) != 0; }
+
+bool VoloProva::rientro_base() const { return regole_.comandi_cabina && pannello("nav_modo") == 2 && !pista_sosna().nome.empty(); }
+
+std::optional<VoloProva::Punto> VoloProva::punto_guida() const {
+    if (rientro_base()) {
+        const PistaGuida b = pista_sosna();
+        return Punto{"RIT", b.x, b.y, -1.0, -2};
+    }
+    if (prossimo_ >= 0 && prossimo_ < static_cast<int>(rotta_.size())) return rotta_[static_cast<std::size_t>(prossimo_)];
+    return std::nullopt;
+}
 
 void VoloProva::lancio_contromisure(bool chaff, bool bengala) {
     static constexpr int SALVE[4] = {1, 2, 4, 8};
@@ -249,6 +269,27 @@ void VoloProva::suoni(StatoSuoni& s) {
     s.respiro = regole_.fisiologia == 0 && corpo_.svenuto() ? 0.0 : std::clamp(std::max((aereo_.nz() - 1.5) / 5.0, corpo_.ipossia()), 0.0, 1.0);   // nella maschera: sotto carico si sente, ed è più svelto
     s.eventi.insert(s.eventi.end(), suoni_attesi_.begin(), suoni_attesi_.end());
     suoni_attesi_.clear();
+    // L'SPO-15 in cuffia (0.72.4): due note per ogni radar che entra nell'elenco; agganciati, un trillo ogni mezzo secondo. La manopola è il volume, 0 lo
+    // zittisce. Si sente solo: niente della simulazione. I toni veri non si sono trovati: PROPOSTA DI GIOCO
+    if (difesa_ && avionica_.funziona(Avionica::spo15) && !schianto_) {
+        bool nuovo = false, agganciato = false;
+        std::vector<int> ora;
+        for (const auto& c : difesa_->beryoza()) {
+            ora.push_back(c.radar);
+            nuovo = nuovo || std::find(spo_uditi_.begin(), spo_uditi_.end(), c.radar) == spo_uditi_.end();
+            agganciato = agganciato || c.aggancio;
+        }
+        spo_uditi_ = std::move(ora);
+        const double volume = std::clamp(pannello("spo_vol", 1), 0, 2) / 2.0;
+        if (volume > 0.0 && agganciato && passi_ >= spo_tono_passo_) {
+            s.eventi.push_back({"spo_aggancio", 0.7 * volume});
+            spo_tono_passo_ = passi_ + 30;
+        } else if (volume > 0.0 && nuovo && !agganciato) {
+            s.eventi.push_back({"spo_scoperta", 0.6 * volume});
+        }
+    } else {
+        spo_uditi_.clear();
+    }
 }
 
 void VoloProva::struttura_regole() {
@@ -476,12 +517,18 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         }
     }
     if (id.size() == 2 && id[0] == 'p' && id[1] >= '1' && id[1] <= '4') sistemi_.pompa(id[1] - '1', aereo_);
-    if (id == "seq_aut" || id == "seq_pompe") non_collegato("SEQUENZA");
+    if ((id == "seq_aut" || id == "seq_pompe") && !regole_.comandi_cabina) non_collegato("SEQUENZA");
+    else if (id == "seq_aut" || id == "seq_pompe") {
+        // due comandi per la stessa cosa, sui motori e sulle pompe: uno porta l'altro. La leva su è AUT, il selettore a sinistra
+        const bool man = id == "seq_aut" ? pannello("seq_aut", 1) == 0 : pannello("seq_pompe") == 1;
+        posizioni_["seq_aut"] = man ? 0 : 1, posizioni_["seq_pompe"] = man ? 1 : 0;
+        sistemi_.sequenza_manuale(man);
+    }
     // la cloche
     if (id == "cl_grilletto") c.sgancio = true;
     if (id == "cl_aggancio") c.aggancio = true;
     if (id == "cl_cursore") c.bersaglio = 1;
-    if (id == "cl_compensa") non_collegato("COMPENSATORE");
+    if (id == "cl_compensa") annota(regole_.comandi_cabina ? "COMPENSATORE: I COMANDI ELETTRICI COMPENSANO DA SOLI" : "COMPENSATORE: NON COLLEGATO");
     if (id == "cl_ap" || id == "ap") aereo_.sau(ModoSau::spento);
     if (id == "cl_orizzonte") c.volo.orizzonte = true;
     if (id == "cl_laser" || id == "las") c.laser = true;
@@ -503,7 +550,11 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         }
     }
     if (id == "man_campo") c.campo_ciclo = true;
-    if (id == "progr" || id == "disturbo" || id == "localizz" || id == "spo_vol") non_collegato(id == "progr" ? "PROGRAMMA" : id == "disturbo" ? "DISTURBO" : id == "localizz" ? "LOCALIZZATORE" : "VOLUME SPO-15");
+    if (id == "progr" || id == "disturbo" || id == "localizz") non_collegato(id == "progr" ? "PROGRAMMA" : id == "disturbo" ? "DISTURBO" : "LOCALIZZATORE");
+    if (id == "spo_vol") {
+        static constexpr const char* VOLUME[3] = {"SPO-15: VOLUME A ZERO, IN CUFFIA NON SI SENTE", "SPO-15: VOLUME A METÀ", "SPO-15: VOLUME AL MASSIMO"};
+        annota(regole_.comandi_cabina ? VOLUME[std::clamp(pannello("spo_vol", 1), 0, 2)] : "VOLUME SPO-15: NON COLLEGATO");
+    }
     // le luci
     if (id == "rossa") {
         cambia_luce_cabina();
@@ -523,7 +574,16 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         pagina_[0] = NAV;
         mfd_attivo_ = 0;
     }
-    if (id == "nav_modo") non_collegato("MODO DEL CALCOLATORE");
+    if (id == "nav_modo" && !regole_.comandi_cabina) non_collegato("MODO DEL CALCOLATORE");
+    else if (id == "nav_modo") {
+        // RIT guida alla Sosna, NAV al prossimo punto; ATT come NAV: l'attacco sull'HUD lo decide il sistema d'arma. Il SAU in ROTTA cambia meta da sé
+        rotta_diritta_ = rotta_abbandona_ = false;
+        rotta_rientro_ = 0;
+        rotta_rientro_id_ = -1;
+        static constexpr const char* MODI[3] = {"CALCOLATORE: NAV, AL PROSSIMO PUNTO", "CALCOLATORE: ATT, AL PROSSIMO PUNTO", "CALCOLATORE: RIT, ALLA BASE"};
+        const int m = std::clamp(pannello("nav_modo"), 0, 2);
+        annota(m == 2 && !rientro_base() ? "CALCOLATORE: RIT, NESSUNA BASE NOSTRA NEL TEATRO" : MODI[m]);
+    }
     // il radar
     if (id == "radar_modo") rm_imposta(std::clamp(rm_posizione() + verso, 0, 6));
     if (id == "settore") {
@@ -548,8 +608,20 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "gen2") avionica_.interruttore(Avionica::gen2);
     if (id == "batt") avionica_.interruttore_batteria();
     // ossigeno e pressurizzazione: li legge corpo_passo. Il vetro sente la temperatura, in passo_tempo
-    if (id == "reg") non_collegato("REGISTRATORE: IL NASTRO VA SEMPRE");
-    if (id == "segna") annota("SEGNO SUL NASTRO");
+    // il registratore: la leva è l'interruttore; su, il nastro riparte se non è finito
+    if (id == "reg" && !regole_.comandi_cabina) non_collegato("REGISTRATORE: IL NASTRO VA SEMPRE");
+    else if (id == "reg" && !registratore_acceso()) {
+        nastro_acceso_ = false;
+        annota("REGISTRATORE SPENTO: NASTRO FERMO, NIENTE IMMAGINI");
+    } else if (id == "reg") {
+        nastro_acceso_ = nastro_s_ < NASTRO_MAX_S;
+        annota(nastro_acceso_ ? "REGISTRATORE ACCESO: IL NASTRO GIRA" : "REGISTRATORE ACCESO: IL NASTRO È FINITO");
+    }
+    if (id == "segna" && !regole_.comandi_cabina) annota("SEGNO SUL NASTRO");
+    else if (id == "segna") {
+        segna("SEGNO");
+        annota(nastro_acceso_ ? "SEGNO SUL NASTRO" : "SEGNO: IL NASTRO È FERMO");
+    }
     // l'orologio: il cronometro parte, si ferma, si azzera
     if (id == "orologio") {
         crono_modo_ = (crono_modo_ + 1) % 3;
@@ -588,7 +660,9 @@ std::string VoloProva::lettura(const std::string& id) const {
         return std::string("SERBATOIO ") + NOMI[i] + ": " + numeri(s.serbatoi_kg[i]) + " KG" + (sistemi_.serbatoio_isolato(i) ? ", CHIUSO" : "");
     }
     if (id == "carb_tot") return "CARBURANTE CHE ARRIVA AI MOTORI: " + numeri(s.carburante_kg) + " KG";
-    if (id == "baricentro") return s.baricentro_ok ? "BARICENTRO IN LIMITE: LA SEQUENZA È AUTOMATICA" : "BARICENTRO FUORI LIMITE";
+    if (id == "baricentro")
+        return std::string(s.baricentro_ok ? "BARICENTRO IN LIMITE" : "BARICENTRO FUORI LIMITE: CHIUDI LE POMPE DEI SERBATOI DAVANTI O DIETRO") + ", " + numero(sistemi_.dx_baricentro() * 100.0, 0) + " CM. SEQUENZA " +
+               (sistemi_.sequenza_manuale() ? "MANUALE" : "AUTOMATICA");
     if (id == "orologio") {
         const std::uint64_t fine = crono_modo_ == 2 ? crono_a_ : passi_;
         const int sec = crono_modo_ == 0 ? 0 : static_cast<int>((fine - crono_da_) / 60);
@@ -648,7 +722,7 @@ std::string VoloProva::funzione_strumento(const std::string& id) {
         {"t3", "SERBATOIO T3: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
         {"t4", "SERBATOI ALARI: IL LIVELLO, E SOTTO LE CENTINAIA DI KG. MANUALE 3.6"},
         {"carb_tot", "TOTALE DEL CARBURANTE. MANUALE 3.6"},
-        {"baricentro", "SPIA DEL BARICENTRO. MANUALE 2.4"},
+        {"baricentro", "SPIA DEL BARICENTRO: ACCESA, IL CARBURANTE LO TIENE DOVE DEVE STARE. MANUALE 2.4"},
         {"bussola", "BUSSOLA DI RISERVA: LA PRUA, A DECINE DI GRADI SUL NASTRO. MANUALE 2.4"},
         {"accens", "SPIA DI ACCENSIONE. MANUALE 2.5"},
         {"ppr", "CARTUCCE DI CHAFF RIMASTE. MANUALE 2.5"},
@@ -728,7 +802,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"mot2", "MOTORE 2: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},
         {"est1", "FUOCO 1: PREMUTA, SCARICA L'ESTINTORE DI QUEL MOTORE. UNA SCARICA SOLA: PRIMA SPEGNETELO"},
         {"est2", "FUOCO 2: PREMUTA, SCARICA L'ESTINTORE DI QUEL MOTORE. UNA SCARICA SOLA: PRIMA SPEGNETELO"},
-        {"seq_aut", "SEQUENZA DEI SERBATOI:" + std::string(NON_COLLEGATO) + "LA SEQUENZA È SEMPRE AUTOMATICA. PER CHIUDERE UN SERBATOIO CI SONO LE POMPE, F8"},
+        {"seq_aut", "SEQUENZA DEI SERBATOI: AUT, SI PRENDE DA TUTTI IN PROPORZIONE E IL BARICENTRO RESTA. MAN, UNO ALLA VOLTA DA T0: IL BARICENTRO ARRETRA, SI RIMEDIA CON LE POMPE"},
         {"fermo_pc", "FERMO DEL POSTBRUCIATORE: LO ACCENDE O LO SPEGNE, COME TAB"},
         {"manetta", "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE. TENUTO, LE TRASCINI"},
         {"man_radar", "TASTO 1, RADAR: METTE IL RADAR METEO A EMETTERE O IN ATTESA. EMETTE: CHI ASCOLTA TI SENTE"},
@@ -743,7 +817,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"p2", "POMPA DI T1: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
         {"p3", "POMPA DI T2: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
         {"p4", "POMPA DI T3: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
-        {"seq_pompe", "SEQUENZA:" + std::string(NON_COLLEGATO) + "È SEMPRE AUTOMATICA"},
+        {"seq_pompe", "SEQUENZA: AUT IN PROPORZIONE, MAN UN SERBATOIO ALLA VOLTA DA T0. È LA STESSA DELLA LEVA SEQ. SUI MOTORI"},
         {"progr", "PROGRAMMA DELLE CONTROMISURE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LE CONTROMISURE VERE"},
         {"salva", "CARTUCCE PER SALVA: 1, 2, 4 O 8"},
         {"lancio", "LANCIO: UNA SALVA DI CHAFF E BENGALA. I MISSILI NON LE SENTONO ANCORA"},
@@ -755,18 +829,18 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"volume", "VOLUME RADIO: A ZERO LA RADIO È SPENTA, E LA STRISCIA TACE"},
         {"soccorso", "ASCOLTO DI SOCCORSO: ANCHE IL 121,5, INSIEME AL CANALE SCELTO"},
         {"silenzio", "SILENZIO RADIO: ALZATA, IL TASTO NON EMETTE. ABBASSATA, CHI ASCOLTA SENTE CHE QUALCUNO PREME"},
-        {"nav_modo", "MODO DEL CALCOLATORE:" + std::string(NON_COLLEGATO) + "LA ROTTA SI COMANDA DALLA PAGINA SAU"},
+        {"nav_modo", "MODO DEL CALCOLATORE: NAV E ATT AL PROSSIMO PUNTO, RIT ALLA BASE: HUD, PAGINE E SAU IN ROTTA. ATT: L'ATTACCO SULL'HUD LO DECIDE IL SISTEMA D'ARMA"},
         {"pr_meno", "PR-: SCEGLIE IL PUNTO DI ROTTA PRECEDENTE, COME SEL SULLA PAGINA PIAN"},
         {"pr_piu", "PR+: SCEGLIE IL PUNTO DI ROTTA SEGUENTE, COME SEL SULLA PAGINA PIAN"},
         {"fix", "FIX: CORREGGE L'INERZIALE SUL PUNTO O SUL RADIOFARO SCELTO, COME SULLA PAGINA NAV"},
         {"corr", "CORR: APRE LA PAGINA NAV, DOVE SI SCEGLIE CON CHE COSA CORREGGERE"},
         {"radar_modo", "RADAR METEO: SPENTO, IN ATTESA, METEO, RID, KONTUR, ZEMLIA, SNOS. COME IL TASTO MOD SULLA PAGINA MET"},
         {"settore", "SETTORE DEL RADAR METEO: LARGO O STRETTO"},
-        {"pot_rid", "POTENZA RIDOTTA:" + std::string(NON_COLLEGATO) + "IL RADAR METEO NON HA QUESTA REGOLAZIONE NEL MODELLO"},
+        {"pot_rid", "POTENZA RIDOTTA: SU, IL RADAR METEO EMETTE 3 KW INVECE DI 9 IN OGNI MODO, COME IN RID: VEDE MENO LONTANO, E LO SI SENTE MENO"},
         {"terreno", "RELYEF: IL RADAR CHE SEGUE IL TERRENO. COL COPERCHIO CHIUSO È STACCATO, COME SULLA PAGINA AVI"},
         {"disturbo", "DISTURBO:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
         {"localizz", "LOCALIZZATORE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
-        {"spo_vol", "VOLUME DELL'SPO-15:" + std::string(NON_COLLEGATO) + "L'SPO-15 NON SUONA ANCORA"},
+        {"spo_vol", "VOLUME DELL'SPO-15 IN CUFFIA: DUE NOTE PER OGNI RADAR NUOVO, UN TRILLO MENTRE SI È AGGANCIATI. A 0 TACE"},
         {"test", "PROVA DELL'SPO-15: DICE SE RISPONDE"},
         {"iff_modo", "IFF PAROL': ACCESO RISPONDE AGLI INTERROGATORI DEI NOSTRI: COL CODICE DEL GIORNO SEI UN PROPRIO. GLI ALTRI NON LO SENTONO"},
         {"iff_codice", "CODICE DELL'IFF: IL CLIC LO CAMBIA. NON COLLEGATO"},
@@ -780,13 +854,13 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"misto", "OSSIGENO, APERTO O CHIUSO: CHIUSO NON PASSA, E IN QUOTA SI SVIENE. DI SERIE APERTO. MANUALE 3.12"},
         {"temp", "TEMPERATURA: L'ARIA CALDA SUL VETRO. PIÙ CALDA, SI APPANNA MENO E SI ASCIUGA PRIMA"},
         {"pressur", "PRESSURIZZAZIONE: SPENTA, IN UN MINUTO LA CABINA SALE ALLA QUOTA VERA. DI SERIE ACCESA. MANUALE 3.12"},
-        {"reg", "REGISTRATORE:" + std::string(NON_COLLEGATO) + "IL NASTRO VA SEMPRE"},
-        {"segna", "SEGNA: METTE UN SEGNO NEL REGISTRO DEL VOLO"},
+        {"reg", "REGISTRATORE: SU (AUT) IL NASTRO GIRA; GIÙ È SPENTO: NIENTE SEGNI E NIENTE IMMAGINE DELLA TORRETTA PER IL DEBRIEFING"},
+        {"segna", "SEGNA: UN SEGNO SUL NASTRO DEL REGISTRATORE, SE GIRA, COME SEGN SULLA PAGINA REG"},
         {"orologio", "OROLOGIO: IL CLIC FA PARTIRE, FERMA E AZZERA IL CRONOMETRO"},
         {"cl_grilletto", "GRILLETTO: SGANCIA L'ARMA SCELTA, COME SPAZIO. IL CANNONE ANCORA NON C'È"},
         {"cl_aggancio", "AGGANCIO: L'INSEGUIMENTO DELLA TORRETTA, AREA POI PUNTO"},
         {"cl_cursore", "CAPPELLO DEL CURSORE: COL CLIC SCORRE LA LISTA DEI BERSAGLI. IL CURSORE SI MUOVE COL MOUSE SULL'IMMAGINE"},
-        {"cl_compensa", "COMPENSATORE:" + std::string(NON_COLLEGATO) + "I COMANDI ELETTRICI COMPENSANO DA SOLI"},
+        {"cl_compensa", "COMPENSATORE: NON SERVE, I COMANDI ELETTRICI COMPENSANO DA SOLI. È LÌ PER QUANDO SI VOLA SENZA"},
         {"cl_ap", "AUTOPILOTA FUORI: SCOLLEGA IL SAU IN QUALUNQUE MODO SIA"},
         {"cl_orizzonte", "RITORNO ALL'ORIZZONTE: IL SAU RIMETTE L'AEREO IN PIANO"},
         {"cl_laser", "LASER: ACCENDE O SPEGNE IL LASER, COME L"},

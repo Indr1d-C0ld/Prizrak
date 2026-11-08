@@ -122,6 +122,34 @@ TEST_CASE("serbatoi: un foro piccolo a volte si richiude; uno pieno può squarci
     if (b.s.c_e_perdita()) CHECK(b.s.dx_baricentro() != 0.0);
 }
 
+TEST_CASE("serbatoi: in sequenza MAN si vuota T0 per primo e il baricentro arretra; chiudendo T1 si prende dai serbatoi dietro e torna avanti (0.72.4)") {
+    Banco b;
+    b.c.manetta = 1.0;
+    const double t1 = b.s.serbatoio_kg(1), t2 = b.s.serbatoio_kg(2), ali = b.s.serbatoio_kg(4);
+    b.s.sequenza_manuale(true);
+    b.avanti(60.0);
+    CHECK(b.s.serbatoio_kg(0) < b.s.serbatoio_kg(1) * 0.5);
+    CHECK(b.s.serbatoio_kg(1) == t1);
+    CHECK(b.s.serbatoio_kg(2) == t2);
+    CHECK(b.s.serbatoio_kg(4) == ali);
+    for (int i = 0; i < 600 && b.s.serbatoio_kg(0) > 0.0; ++i) b.avanti(1.0);
+    REQUIRE(b.s.serbatoio_kg(0) == 0.0);
+    b.avanti(30.0);
+    CHECK(b.s.serbatoio_kg(1) < t1);
+    const double dx = b.s.dx_baricentro();
+    CHECK(dx < -0.05);
+    b.s.pompa(1, b.a);   // T1 chiuso: tocca a T2, poco dietro il baricentro
+    b.avanti(30.0);
+    CHECK(b.s.serbatoio_kg(2) < t2);
+    CHECK(b.s.dx_baricentro() > dx);
+    // T1 riaperto e in AUT, da qui, in proporzione: non peggiora
+    b.s.pompa(1, b.a);
+    b.s.sequenza_manuale(false);
+    const double dx2 = b.s.dx_baricentro();
+    b.avanti(60.0);
+    CHECK(std::abs(b.s.dx_baricentro()) <= std::abs(dx2) + 1e-9);
+}
+
 TEST_CASE("serbatoi: il fuoco nei vapori fa esplodere prima di un fuoco col pieno; finito il carburante si spegne") {
     bool visto = false;
     for (std::uint64_t k = 1; k < 400 && !visto; ++k) {
@@ -351,7 +379,7 @@ TEST_CASE("suoni: tutti i file si leggono, tutti hanno la licenza scritta; gli e
     // quelli che il gioco chiama ci sono tutti, e a 44,1 kHz
     Miscelatore tutti;
     for (const char* id : {"motore_cabina", "motore_fuori", "postbruciatore", "vento", "respiro", "respiro_forte", "rotolamento", "pioggia", "rotore", "jet_lontano", "cingoli", "sirena", "gomme", "vela", "marker_esterno", "marker_interno",
-                           "eiezione", "lancio", "tuono", "boom", "tettuccio", "esplosione", "esplosione_grande", "colpo_metallo", "klunk", "squelch", "carrello", "flap", "aerofreno", "click_leva", "click_tasto", "click_rotativo"}) {
+                           "eiezione", "lancio", "tuono", "boom", "tettuccio", "esplosione", "esplosione_grande", "colpo_metallo", "klunk", "squelch", "carrello", "flap", "aerofreno", "click_leva", "click_tasto", "click_rotativo", "spo_scoperta", "spo_aggancio"}) {
         CAPTURE(id);
         std::vector<float> w;
         int canali = 0;

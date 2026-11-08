@@ -208,6 +208,14 @@ sorvolato. Il pannello NAVIGAZIONE (`F9`) ha **PR-** e **PR+** per scegliere un 
 Con l'inerziale muto (NAV PERSA) o col calcolatore guasto, ROT e CIR si spengono e l'ippodromo con loro: resta QUO. Il
 cerchio e l'ippodromo, oggi, girano sulle coordinate vere del punto, senza l'errore dell'inerziale.
 
+**Il modo del calcolatore** (0.72.4). Il selettore **NAV / ATT / RIT** sul pannello NAVIGAZIONE (`F9`) dice verso dove
+guida il calcolatore. In **NAV**, quello di partenza, e in **ATT** al prossimo punto: l'attacco sull'HUD lo decide il
+sistema d'arma, non questo selettore. In **RIT** alla **Sosna**, dalla posizione creduta come ogni altro punto: la
+stanghetta sul nastro della prua e il triangolo sull'HUD, la prima riga del pannello («PR RIT»), le pagine NAV e SAU
+(«VERSO LA BASE») e il SAU in ROTTA, che cambia meta da solo. A 3 km dalla base il SAU passa in CIR e ci gira attorno, a
+3 km (PROPOSTA DI GIOCO): l'atterraggio è vostro (capitolo 3). Il piano resta dov'era: tornati in NAV, si riprende dal
+prossimo punto, e i punti si passano solo arrivandoci. In un teatro senza la Sosna RIT lo dice e guida come NAV.
+
 ## 4.9 In guerra: fari che tacciono e fari che mentono
 
 **I nostri** fari, nella RDT, restano sinceri. Tacciono solo se un attacco abbatte la torre del loro aeroporto.

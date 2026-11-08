@@ -68,4 +68,6 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **LOM, LMM** | I radiofari esterno e interno sull'asse di una pista, a circa 4 e 1 km dalla soglia (capitolo 4) |
 | **MTI** | Indicatore di bersagli mobili: il radar che toglie gli echi fermi; ha una velocità cieca, come il notch (capitolo 5) |
 | **RAM** | Rivestimento che assorbe le onde radar; colpito, la firma sale (capitolo 5) |
+| **RIT** | Il modo «ritorno» del calcolatore: HUD, pagine e SAU in ROTTA guidano alla Sosna (capitolo 4, §4.8) |
+| **Sequenza dei serbatoi** | L'ordine in cui il carburante si prende dai serbatoi: AUT tiene il baricentro, MAN lo sposta (capitolo 2, §2.4) |
 | **ZGS** | Il posto comando centrale della difesa aerea della RDT, a Fürstenwalde: il centro dell'est nel quadro (capitolo 10) |
