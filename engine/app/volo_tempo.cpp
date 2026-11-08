@@ -23,51 +23,30 @@ void VoloProva::prepara_tempo() {
     campo_pioggia_.nuclei.clear();
     modelli_celle_.clear();
     istanze_celle_.clear();
+    il_.torri.clear();
+    // la pioggia al suolo che si vede è quella del radar meteo: le stesse chiazze, le stesse celle
+    if (meteo_ora_.pioggia_mm_h > 0.0 || !meteo_ora_.celle.empty()) il_.pioggia_mm = [this](double x, double y) { return meteo_ora_.pioggia_a(x, y); };
+    else il_.pioggia_mm = nullptr;
     const double h = meteo_ora_.tempo_h;
     for (const CellaMeteo& c : meteo_ora_.celle) {
         const double f = c.vive(h);
         if (f <= 0.0) continue;
         const double x = c.x(h), y = c.y(h), r = c.raggio_m * (0.5 + 0.5 * f);
         campo_pioggia_.nuclei.push_back({x, y, r, std::pow(std::pow(10.0, (c.dbz - 20.0 * (1.0 - f)) / 10.0) / 200.0, 1.0 / 1.6)});
-        // Il cumulonembo: una torre e, in cima, l'incudine. Facce piatte: un ottagono per piano
-        auto m = std::make_unique<Modello>();
-        m->nome = "Cumulonembo";
-        m->categoria = "nube";
-        m->materiali.push_back({"nube", static_cast<std::uint8_t>(indice_rampa("crema", 12)), false});
-        m->chiuso = true;
-        constexpr int N = 8;
-        const double piani[][2] = {{c.base_m, r * 1.1}, {c.cima_m * 0.8, r}, {c.cima_m * 0.92, r * 2.4}, {c.cima_m, r * 2.0}};
-        for (const auto& p : piani)
-            for (int k = 0; k < N; ++k) {
-                const double a = 2.0 * std::numbers::pi * k / N;
-                m->vertici.push_back(static_cast<float>(p[1] * std::cos(a)));
-                m->vertici.push_back(static_cast<float>(p[1] * std::sin(a)));
-                m->vertici.push_back(static_cast<float>(p[0]));
-            }
-        for (int piano = 0; piano < 3; ++piano)
-            for (int k = 0; k < N; ++k) {
-                const int j = (k + 1) % N;
-                m->facce.push_back({piano * N + k, piano * N + j, (piano + 1) * N + j, (piano + 1) * N + k});
-                m->materiale_faccia.push_back(0);
-            }
-        std::vector<int> sopra, sotto;
-        for (int k = 0; k < N; ++k) sopra.push_back(3 * N + k), sotto.push_back(N - 1 - k);
-        m->facce.push_back(std::move(sopra));
-        m->materiale_faccia.push_back(0);
-        m->facce.push_back(std::move(sotto));
-        m->materiale_faccia.push_back(0);
-        m->raggio = static_cast<float>(std::hypot(r * 2.4, c.cima_m));
-        Istanza i;
-        i.modello = m.get();
-        i.x = x, i.y = y, i.z = 0.0;
-        i.temperatura = -30.0;   // nel termico è freddo
-        istanze_celle_.push_back(i);
-        modelli_celle_.push_back(std::move(m));
+        // Il cumulonembo si disegna dalla cella stessa (ResaTerreno::disegna_torri): raggio, base e cima, l'incudine col vento in quota
+        Illuminazione::Torre torre;
+        torre.x = x, torre.y = y, torre.raggio = r, torre.base = c.base_m, torre.cima = c.cima_m * (0.75 + 0.25 * f), torre.forza = f;
+        const auto vq = meteo_ora_.vento_a(c.cima_m);
+        const double vn = std::max(std::hypot(vq[0], vq[1]), 0.1);
+        torre.vento_x = vq[0] / vn, torre.vento_y = vq[1] / vn;
+        il_.torri.push_back(torre);
     }
 }
 
 void VoloProva::imposta_meteo(const StatoMeteo& m) {
     meteo_ora_ = m;
+    meteo_imposto_ = true;
+    il_.nubi = meteo_ora_.strati;
     prepara_tempo();
 }
 

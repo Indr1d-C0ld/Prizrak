@@ -19,6 +19,7 @@ struct RegoleVolo {
     bool fine_al_punto = false;    // di serie la missione finisce fermi sulla pista; acceso: all'ultimo punto, come prima
     bool ammaraggio = true;        // l'acqua si può toccare. Spento solo per i nastri di prima della 0.66: non si scrive sul nastro
     bool ruote = true;             // il suolo regge le ruote. Spento solo per i nastri di prima della 0.59: non si scrive sul nastro
+    bool carrello_lungo = true;    // la gamba del dossier, 2,33 m (0.70). Spento solo per i nastri di prima: 2,0 m. Non si scrive sul nastro
     bool partenza_in_volo = false; // di serie si parte dalla base, sulla pista; acceso: già in aria, come prima della 0.59
     bool motori_stadi = true;      // motori, olio e serbatoi a stadi (dossier 27); spento: come prima della 0.58.1
     int struttura = 0;             // 0 realistica, 1 indulgente, 2 indistruttibile (nodo 58)
@@ -50,6 +51,7 @@ struct OpzioniGrafica {
     double pixel_per_cella = 10.0;   // il terreno: meno pixel, più triangoli da lontano
     double dettaglio_mondo = 1.0;    // case, mezzi e il resto: quanti e fin dove
     bool ombre_modelli = true, ombre_rilievo = true, riflessi = true, bordo_casco = true, pioggia_vetro = true, fps = true;
+    bool nubi_piene = true;          // i cumuli col volume
     OpzioniImmagine immagine;        // bordi lisci e tubi d'epoca: solo aspetto
     bool operator==(const OpzioniGrafica&) const = default;
 };

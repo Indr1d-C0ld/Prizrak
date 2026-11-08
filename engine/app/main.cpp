@@ -162,6 +162,7 @@ int foglio_scelto = -1;       // e su quale foglio
 bool a_terra_scelta = false;  // fermo sulla pista
 bool visiera_scelta = false;  // con la visiera giù
 double configura_kmh = 0.0;   // per le istantanee: a quella velocità, col carrello giù, i flap e l'aerofreno
+std::vector<double> nubi_scelte;   // --nubi: base, cima, ottavi, scala a gruppi di quattro
 
 int istantanea_volo(const std::string& dati, const std::string& file, double secondi, const std::vector<double>& da,
                     const SceltaVista& vista, bool attacco, double ora_h, const std::vector<double>& scoppio, const std::vector<double>& celle, int radio = 0, const std::string& regola = {}) {
@@ -177,6 +178,16 @@ int istantanea_volo(const std::string& dati, const std::string& file, double sec
     if (blocco_scelto) volo.cambia_blocco();
     if (foglio_scelto >= 0) volo.foglio_blocco(foglio_scelto);
     if (rompi_scelto >= 0) volo.struttura().cedi_per_prova(static_cast<ZonaStruttura>(rompi_scelto));
+    if (nubi_scelte.size() >= 4) {
+        StatoMeteo m = volo.meteo();
+        m.strati.clear();
+        for (std::size_t k = 0; k + 3 < nubi_scelte.size(); k += 4) {
+            StratoNube s;
+            s.base = nubi_scelte[k], s.cima = nubi_scelte[k + 1], s.copertura = nubi_scelte[k + 2] / 8.0, s.scala = nubi_scelte[k + 3];
+            m.strati.push_back(s);
+        }
+        volo.imposta_meteo(m);
+    }
     if (celle.size() >= 4) {
         StatoMeteo m = volo.meteo();
         for (std::size_t k = 0; k + 3 < celle.size(); k += 4) {
@@ -483,6 +494,14 @@ int main(int argc, char** argv) {
             else if (a == "--visiera") visiera_scelta = true;
             else if (a == "--configura" && i + 1 < argc) configura_kmh = std::stod(argv[++i]);
             else if (a == "--regola" && i + 1 < argc) regola_scelta = argv[++i];
+            else if (a == "--nubi" && i + 1 < argc) {
+                std::string v = argv[++i];
+                for (std::size_t p = 0; p <= v.size();) {
+                    const std::size_t q = std::min(v.find(',', p), v.size());
+                    nubi_scelte.push_back(std::stod(v.substr(p, q - p)));
+                    p = q + 1;
+                }
+            }
             else if (a == "--cella" && i + 1 < argc) {
                 std::string v = argv[++i];
                 for (std::size_t p = 0; p <= v.size();) {
@@ -618,6 +637,15 @@ int main(int argc, char** argv) {
             void applica(const Comandi& c) override { i.applica(c); }
             void cattura(bool si) override { i.cattura(si); }
             int tasto_catturato() override { return i.tasto_catturato(); }
+            void scrittura(bool si) override { i.scrittura(si); }
+            std::string scritto() override { return i.scritto(); }
+            bool negli_appunti(const std::string& s) override { return SDL_SetClipboardText(s.c_str()); }
+            std::string dagli_appunti() override {
+                char* c = SDL_GetClipboardText();
+                std::string s = c ? c : "";
+                SDL_free(c);
+                return s;
+            }
             bool salva(const Comandi& c, const std::string& p) override {
                 try {
                     c.scrivi(p);
@@ -676,6 +704,7 @@ int main(int argc, char** argv) {
                 scena = volo();
                 continue;
             }
+            if (!ev.file_lasciato.empty()) scena->file_ricevuto(ev.file_lasciato);
             if (ev.cambia_musica) {
                 if (scena->opzioni()) scena->cambia_musica();
                 else musica_si = !musica_si;

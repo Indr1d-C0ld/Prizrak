@@ -78,6 +78,7 @@ public:
     bool legenda_aperta() const { return legenda_aperta_; }
     // Gli ordini: la scheda per scegliere la missione, dai file di data/missioni. Senza, si resta su quella del costruttore
     void apri_scelta();
+    void uscita_dei_nastri_vecchi();   // un nastro di prima della 0.70: l'ultimo punto dov'era allora
     struct VoceOrdine {
         std::string file, nome, sommario, difficolta;
         int ordine = 0;
@@ -118,6 +119,7 @@ public:
     void usa_comandi(ServiziIngressi* s, const Comandi& attuali, const Comandi& serie);
     bool chiede_uscita() const override { return chiede_uscita_; }
     bool in_cattura() const override { return fase_ == Fase::opzioni && pagina_opzioni_->in_cattura(); }
+    void file_ricevuto(const std::string& f) override;   // una missione o un nastro trascinati sulla finestra (0.70)
     bool in_pausa() const { return in_pausa_; }
     void salva_replay_in(std::string cartella) { cartella_replay_ = std::move(cartella); }
     const std::string& ultimo_replay() const { return ultimo_replay_; }   // il file scritto, o vuoto
@@ -182,6 +184,16 @@ private:
     std::string salva_editor();
     std::string cartella_missioni() const;
     void apri_file(const std::string& file);
+    // 0.70: il bersaglio fra quelli veri del teatro, il testo dell'ordine, lo scambio
+    void scegli_bersaglio(int verso);
+    void passo_testo(const ComandiBanco& c);
+    void disegna_testo(Tela& t);
+    void scrivi(bool si);
+    std::string importa_missione(const std::string& testo);   // la controlla e la mette fra quelle dell'editor; lancia std::runtime_error
+    ServiziIngressi* servizi_ = nullptr;
+    std::vector<Bersaglio> ed_bersagli_;
+    int ed_bersaglio_ = -1, ed_riga_ = 0;   // la riga del testo: −1 il nome, poi quelle dell'ordine
+    bool ed_scrive_ = false;
     ParametriRapida rapida_;
     std::string ed_file_, ed_messaggio_;
     int ed_scelto_ = -1, rapida_riga_ = 0;
@@ -200,6 +212,8 @@ private:
     void scrivi(Tela& t, int x, int y, const std::string& riga, std::uint64_t seme, bool penna = false) const;
 
     std::string dati_, nome_missione_;
+    std::string file_missione_;
+    bool tensione_alzata_ = false;   // il volo ha la tensione delle forze della missione, non quella del teatro   // da dove viene dm_: se non è del gioco, il nastro ne porta il testo
     DatiMissione dm_;
     RegolazioniBrandeggio regolazioni_;
     RegistroComandi registro_;

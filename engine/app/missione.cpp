@@ -58,6 +58,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.guerra = d.guerra_nel_foglio = t["guerra"].value_or(d.guerra);
     d.vento_m_s = t["meteo"]["vento_m_s"].value_or(d.vento_m_s);
     d.regime = t["meteo"]["regime"].value_or(std::string{});
+    d.tensione_minima = std::clamp(t["forze"]["tensione"].value_or(0.0), 0.0, 2.5);
     if (const auto* o = t["ora_partenza"].as_array())
         for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);
     if (const auto* pa = t["partenza"].as_table()) {
@@ -95,11 +96,13 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.luogo = (*o)["luogo"].value_or(std::string{});
         d.strutture = (*o)["strutture"].value_or(0);
         if (const auto* q = (*o)["punto"].as_table()) {
-            terreno.metri((*q)["lat"].value_or(0.0), (*q)["lon"].value_or(0.0), d.punto_x, d.punto_y);
+            d.punto_lat = (*q)["lat"].value_or(0.0), d.punto_lon = (*q)["lon"].value_or(0.0);
+            terreno.metri(d.punto_lat, d.punto_lon, d.punto_x, d.punto_y);
             d.punto_raggio_m = (*q)["raggio_m"].value_or(30.0);
         }
     }
     d.codice_rapida = t["codice_rapida"].value_or(std::string{});
+    if (const auto* u = t["uscita_fino_alla_0_69"].as_array(); u && u->size() == 2) d.uscita_vecchia[0] = (*u)[0].value_or(0.0), d.uscita_vecchia[1] = (*u)[1].value_or(0.0);
     d.sommario = t["sommario"].value_or(std::string{});
     d.carta = t["carta"].value_or(d.carta);
     d.difficolta = t["difficolta"].value_or(std::string{});
@@ -496,8 +499,10 @@ std::string DatiMissione::in_toml() const {
     t += "altri_siti = " + std::string(altri_siti ? "true" : "false") + "\nsommario = " + tra_virgolette(sommario) + "\ndifficolta = " + tra_virgolette(difficolta) + "\ncarta = " + tra_virgolette(carta) + "\n";
     t += "guerra = " + std::string(guerra_nel_foglio ? "true" : "false") + "\n";
     if (!codice_rapida.empty()) t += "codice_rapida = " + tra_virgolette(codice_rapida) + "\n";
+    if (uscita_vecchia[0] != 0.0) t += "uscita_fino_alla_0_69 = [" + numero(uscita_vecchia[0]) + ", " + numero(uscita_vecchia[1]) + "]\n";
     t += "[meteo]\nvento_m_s = " + numero(vento_m_s) + "\n";
     if (!regime.empty()) t += "regime = " + tra_virgolette(regime) + "\n";
+    if (tensione_minima > 0.0) t += "[forze]\ntensione = " + numero(tensione_minima) + "\n";
     t += "\n[partenza]\n" + std::string(decollo ? "decollo = true\n" : "") + "lat = " + numero(partenza[0]) + "\nlon = " + numero(partenza[1]) + "\nsul_terreno_m = " + numero(partenza[2]) + "\nprua = " + numero(partenza[3]) + "\n";
     for (const auto& p : rotta)
         t += "\n[[rotta]]\nnome = " + tra_virgolette(p.nome) + "\nlat = " + numero(p.lat) + "\nlon = " + numero(p.lon) + "\ntempo_s = " + std::to_string(static_cast<long>(std::lround(p.tempo_s))) + "\n";
@@ -507,6 +512,7 @@ std::string DatiMissione::in_toml() const {
     if (!colonna.empty()) t += "colonna = " + tra_virgolette(colonna) + "\nmezzi = " + std::to_string(mezzi) + "\n";
     if (!luogo.empty()) t += "luogo = " + tra_virgolette(luogo) + "\nstrutture = " + std::to_string(strutture) + "\n";
     t += "primari = " + elenco(primari) + "\nsecondari = " + elenco(secondari) + "\nnome_primari = " + tra_virgolette(nome_primari) + "\n";
+    if (punto_raggio_m > 0.0) t += "punto = { lat = " + numero(punto_lat) + ", lon = " + numero(punto_lon) + ", raggio_m = " + numero(punto_raggio_m) + " }\n";
     t += "finestra_s = " + std::to_string(static_cast<long>(std::lround(finestra_s))) + "\nraggio_punto_m = " + numero(raggio_punto_m) + "\nraggio_uscita_m = " + numero(raggio_uscita_m) + "\n";
     t += "\n[briefing]\ntimbro = " + tra_virgolette(timbro) + "\nesemplare = " + tra_virgolette(esemplare) + "\nprotocollo = " + tra_virgolette(protocollo) + "\nfoto = " + tra_virgolette(foto) + "\nrighe = [\n";
     for (const auto& r : righe_modello) t += "  " + tra_virgolette(r) + ",\n";

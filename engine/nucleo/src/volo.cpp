@@ -390,8 +390,8 @@ double Aereo::velocita_suolo() const {
     return std::hypot(v[0] + vento_e_, v[1] + vento_n_);
 }
 
-void Aereo::inizia_a_terra(double x, double y, double z_suolo, double prua_deg, double carburante_kg) {
-    inizia(x, y, z_suolo + 1.75, prua_deg, 80.0, carburante_kg);
+void Aereo::inizia_a_terra(double x, double y, double z_suolo, double prua_deg, double carburante_kg, double baricentro_m) {
+    inizia(x, y, z_suolo + baricentro_m, prua_deg, 80.0, carburante_kg);
     s_.u = s_.v = s_.w = 0.0;
     s_.q = quaternione(prua_deg * GRADI, 0.0, 0.0);
     de_ = da_ = dr_ = 0.0;

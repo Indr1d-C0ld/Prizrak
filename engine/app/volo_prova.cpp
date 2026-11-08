@@ -17,6 +17,28 @@ namespace prizrak {
 
 namespace {
 
+// Il baricentro sopra il ventre del modello (data/modelli/prizrak.toml), m. 1,4: pancia e coda del modello stanno dove la fisica le fa toccare
+// (ContattoSuolo::scafo: 1,25 m sotto il baricentro al centro, 0,5 m in coda, dove il modello è a 0,18 e 0,88 m sopra il ventre). STIMA; fino alla 0.69 era 1,5
+constexpr double BARICENTRO_SUL_VENTRE_M = 1.4;
+
+// Quanto la ruota di una gamba del modello, tutta fuori (90°), sta sotto il ventre: la parte girata come la gira il disegno
+double fondo_gamba(const Modello& m, std::size_t k) {
+    const auto& pt = m.parti[k];
+    const double an = 90.0 * std::numbers::pi / 180.0, c = std::cos(an), s = std::sin(an);
+    const double n = std::max(std::sqrt(static_cast<double>(pt.asse[0] * pt.asse[0] + pt.asse[1] * pt.asse[1] + pt.asse[2] * pt.asse[2])), 1e-9);
+    const double ax = pt.asse[0] / n, ay = pt.asse[1] / n, az = pt.asse[2] / n;
+    double fondo = 0.0;
+    for (int fi = pt.prima; fi <= pt.ultima; ++fi)
+        for (const int vi : m.facce[static_cast<std::size_t>(fi)]) {
+            const std::size_t j = static_cast<std::size_t>(vi) * 3;
+            const double vx = m.vertici[j] - pt.perno[0], vy = m.vertici[j + 1] - pt.perno[1], vz = m.vertici[j + 2] - pt.perno[2];
+            const double d = ax * vx + ay * vy + az * vz;
+            const double z = pt.perno[2] + vz * c + (ax * vy - ay * vx) * s + az * d * (1 - c);   // Rodrigues, la sola z
+            fondo = std::max(fondo, -z);
+        }
+    return fondo;
+}
+
 constexpr double G = std::numbers::pi / 180.0;
 constexpr double CAMPO_MUSO = Cockpit::CAMPO_MUSO;
 constexpr int BAYER4[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
@@ -443,7 +465,8 @@ void VoloProva::aggiorna_cielo(double ore) {
     luna_ = posizione_luna(giorno_anno, ore, lat, lon);
     sole_el_ = p.el_gradi;
     // il tempo: da qui vengono le nubi, la luce che passa, la visibilità e le temperature. Il bilancio termico si rifà quando cambia il regime
-    if (regime_fisso_.empty()) meteo_ora_ = meteo_dati_.a(giorno_anno, ore);
+    if (meteo_imposto_) {}   // le prove e le istantanee: quel tempo resta
+    else if (regime_fisso_.empty()) meteo_ora_ = meteo_dati_.a(giorno_anno, ore);
     else if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
     const double coperto = meteo_ora_.copertura(), passa = 1.0 - 0.75 * std::pow(coperto, 3.4);   // Kasten e Czeplak (dossier 07 §6.2)
     if (regime_termico_ != meteo_ora_.regime || regime_termico_.empty()) {
@@ -524,6 +547,7 @@ void VoloProva::aggiorna_cielo(double ore) {
     const double el_luce = sole_el_ >= 0.0 ? sole_el_ : il_.luna_su && notte_ ? luna_.el_gradi : -1.0;
     const double forza = (sole_el_ >= 0.0 ? 0.5 : il_.luna_su && notte_ && !eclissi_ ? 0.5 * std::min(e_luna / lux_, 1.0) : 0.0) * (1.0 - coperto);
     il_.ombre_rilievo = grafica_.ombre_rilievo && el_luce > 0.0 && el_luce < 35.0 && forza > 0.1;
+    il_.nubi_piene = grafica_.nubi_piene;
     il_.ombre_modelli = grafica_.ombre_modelli ? forza : 0.0;
     // le temperature di adesso, per il canale termico
     {
@@ -1579,7 +1603,7 @@ void VoloProva::riparti() {
         terreno_.metri(partenza_[0], partenza_[1], x, y);
         prua = partenza_[3];
     }
-    if (parte_a_terra_) aereo_.inizia_a_terra(x, y, suolo_ruote(x, y), prua, carburante_terra_);
+    if (parte_a_terra_) aereo_.inizia_a_terra(x, y, suolo_ruote(x, y), prua, carburante_terra_, gamba_m() - 0.25);
     else aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
     partenza_xy_[0] = x, partenza_xy_[1] = y;
     selezionato_ = -1;
@@ -3982,6 +4006,21 @@ void VoloProva::angoli_prizrak(Istanza& io) const {
         else if (n == "portello_sx") io.angoli[k] = conf_.portello(1) * 90.0;
         else if (n == "portello_dx") io.angoli[k] = conf_.portello(2) * 90.0;
     }
+    // Le gambe (0.70): la ruota disegnata sta dove la fisica ha la sua. Il modello le ha un poco più lunghe della gamba vera, e da ferme la molla
+    // si schiaccia: lo stelo rientra di quel tanto, così la ruota poggia sul suolo e non ci affonda
+    io.corse.assign(io.modello->parti.size(), 0.0);
+    const auto& s = aereo_.stato();
+    const double suolo = suolo_ruote(s.x, s.y);
+    const double inclina = std::max(std::cos(io.beccheggio * G) * std::cos(io.rollio * G), 0.5);
+    for (std::size_t k = 0; k < io.modello->parti.size(); ++k) {
+        const std::string& n = io.modello->parti[k].nome;
+        const int i = n == "gamba_anteriore" ? 0 : n == "gamba_sinistra" ? 1 : n == "gamba_destra" ? 2 : -1;
+        if (i < 0 || conf_.gamba(i) <= 0.0) continue;
+        const auto& g = conf_.dati().gambe[static_cast<std::size_t>(i)];
+        const double ruota = s.z + corpo_a_mondo(io.prua, io.beccheggio, io.rollio, {g.x, g.y, gamba_m()})[2];   // la ruota della fisica, gamba tutta fuori
+        const double schiaccia = conf_.gamba(i) >= 1.0 ? std::clamp(suolo - ruota, 0.0, 0.6) / inclina : 0.0;
+        io.corse[k] = std::clamp((BARICENTRO_SUL_VENTRE_M + fondo_gamba(*io.modello, k) - gamba_m()) * conf_.gamba(i) + schiaccia, 0.0, 0.8);
+    }
 }
 
 void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
@@ -4027,13 +4066,13 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     }
     mondo_modelli(t, cam, 0.0);
     if (!istanze_celle_.empty()) resa_->disegna_istanze(t, cam, istanze_celle_, 0.0);
-    // il Prizrak e le armi come istanze: l'origine del modello è al suolo al centro dell'ingombro, il baricentro
-    // 1,4 m dietro e 1,5 m sopra (STIMA dal modello e dal dossier 09 §5.3)
+    // il Prizrak e le armi come istanze: l'origine del modello è sotto il ventre al centro dell'ingombro, il baricentro
+    // 1,4 m dietro (dossier 09 §5.3) e BARICENTRO_SUL_VENTRE_M sopra
     std::vector<Istanza> ist = difesa_ ? difesa_->istanze() : std::vector<Istanza>{};
     if (!schianto_ || abbattuto_) {
         Istanza io;
         io.modello = mod_prizrak_.get();
-        const auto o = corpo_a_mondo(a.prua, a.becc, a.rollio, {1.4, 0.0, 1.5});
+        const auto o = corpo_a_mondo(a.prua, a.becc, a.rollio, {1.4, 0.0, BARICENTRO_SUL_VENTRE_M});
         io.x = a.x + o[0];
         io.y = a.y + o[1];
         io.z = a.z + o[2];
@@ -4100,7 +4139,7 @@ void VoloProva::fotografia_aereo(Tela& t, const Rettangolo& r, double x, double 
     if (mod_prizrak_) {
         Istanza io;
         io.modello = mod_prizrak_.get();
-        io.x = x, io.y = y, io.z = z - 1.5;
+        io.x = x, io.y = y, io.z = z - BARICENTRO_SUL_VENTRE_M;
         io.prua = prua, io.beccheggio = becc, io.rollio = rollio;
         angoli_prizrak(io);
         foto_io_ = {io};
@@ -4145,6 +4184,7 @@ void VoloProva::ruote_passo(const ComandiBanco& c, double dt) {
         su_strada_ = luoghi_->su_strada(s.x, s.y);
     }
     ContattoSuolo cont = contatto_ruote(conf_, suolo, v, volo_.pedaliera, c.freni || freno_stazionamento_ ? 1.0 : 0.0, cemento || su_strada_, aereo_.impianti_idraulici() > 0);
+    for (auto& g : cont.gambe) g.z = gamba_m();
     // la pancia: μ del dossier 24 §A3.3
     const Suolo tipo_suolo = terreno_.suolo_a(s.x, s.y);
     cont.mu_scafo = cemento || su_strada_ ? 0.22 : tipo_suolo == Suolo::prati ? 0.35 : 0.55;
@@ -4250,6 +4290,10 @@ void VoloProva::ruote_dopo() {
         annota("LA CODA HA TOCCATO");
         if (regole_.schianto) struttura_.colpo(ZonaStruttura::coda, 0.4);
     }
+}
+
+double VoloProva::gamba_m() const {
+    return regole_.carrello_lungo ? conf_.dati().gambe[0].z : 2.0;   // fino alla 0.69 la gamba era di 2,0 m: i nastri di allora
 }
 
 double VoloProva::suolo_ruote(double x, double y) const {

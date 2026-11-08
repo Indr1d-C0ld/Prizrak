@@ -105,6 +105,14 @@ Puntatore Ingressi::puntatore() const {
     return {punt_x_, punt_y_, ora > punt_t_ ? static_cast<double>(ora - punt_t_) * 1e-9 : 0.0};
 }
 
+void Ingressi::scrittura(bool si) {
+    if (si == scrittura_) return;
+    scrittura_ = si;
+    scritto_.clear();
+    if (si) SDL_StartTextInput(f_.sdl());
+    else SDL_StopTextInput(f_.sdl());
+}
+
 EventiFotogramma Ingressi::raccogli() {
     EventiFotogramma ev;
     SDL_Event e;
@@ -112,6 +120,18 @@ EventiFotogramma Ingressi::raccogli() {
         switch (e.type) {
             case SDL_EVENT_QUIT: ev.esci = true; break;
             case SDL_EVENT_KEY_DOWN: {
+                if (scrittura_) {
+                    // i tasti che scrivono arrivano come testo; qui solo quelli che muovono, anche ripetuti
+                    switch (e.key.scancode) {
+                        case SDL_SCANCODE_BACKSPACE: scritto_ += '\b'; break;
+                        case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: scritto_ += '\n'; break;
+                        case SDL_SCANCODE_ESCAPE: scritto_ += '\x1b'; break;
+                        case SDL_SCANCODE_UP: scritto_ += '\x01'; break;
+                        case SDL_SCANCODE_DOWN: scritto_ += '\x02'; break;
+                        default: break;
+                    }
+                    break;
+                }
                 if (e.key.repeat) break;
                 ev.qualcosa = true;
                 const int sc = e.key.scancode;
@@ -130,6 +150,12 @@ EventiFotogramma Ingressi::raccogli() {
                 premi(a, nome.empty() ? "TASTIERA" : nome, ev);
                 break;
             }
+            case SDL_EVENT_TEXT_INPUT:
+                if (scrittura_ && e.text.text) scritto_ += e.text.text;
+                break;
+            case SDL_EVENT_DROP_FILE:
+                if (e.drop.data) ev.file_lasciato = e.drop.data;
+                break;
             case SDL_EVENT_KEY_UP:
                 if (const auto it = pressioni_.find({TASTIERA | e.key.which, e.key.scancode}); it != pressioni_.end()) {
                     rilascia(it->second);

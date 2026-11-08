@@ -128,6 +128,11 @@ public:
     virtual int tasto_catturato() = 0;              // il prossimo tasto premuto, una volta sola; −1 nessuno
     virtual bool salva(const Comandi& c, const std::string& percorso) = 0;
     virtual bool carica(const std::string& percorso, Comandi& c) = 0;
+    // L'editor (0.70): si scrive il testo dell'ordine, e una missione passa per gli appunti del sistema. Senza finestra non c'è niente
+    virtual void scrittura(bool) {}
+    virtual std::string scritto() { return {}; }
+    virtual bool negli_appunti(const std::string&) { return false; }
+    virtual std::string dagli_appunti() { return {}; }
 };
 
 }  // namespace prizrak

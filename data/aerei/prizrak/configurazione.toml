@@ -77,11 +77,13 @@ sterzo_kmh = [50.0, 250.0]
 contatto_rottura_m_s = 4.5  # dossier 25 §P3: oltre, la gamba cede
 fuori_pista_rottura_kmh = 180.0   # sull'erba, a questa velocità la gamba anteriore non regge. STIMA
 
+# z_m: la ruota sotto il baricentro, gamba tutta fuori. 2,33 m (0.70): fermo, con 0,25 m di molla schiacciata, l'aereo è alto 4,6 m come nel dossier 01 §7.3,
+# e ruote e pancia stanno dove le ha il modello (data/modelli/prizrak.toml). Fino alla 0.69 era 2,0: l'aereo stava 33 cm più basso e il disegno affondava le ruote
 [[carrello.gamba]]
 nome = "ANTERIORE"
 x_m = 7.4
 y_m = 0.0
-z_m = 2.0
+z_m = 2.33
 k_n_m = 180000.0
 c_n_s_m = 30000.0
 dq = 0.25         # D/q in m²
@@ -92,7 +94,7 @@ dq_traverso = 0.6 # bloccata di traverso
 nome = "SINISTRA"
 x_m = -1.6
 y_m = -2.2
-z_m = 2.0
+z_m = 2.33
 k_n_m = 400000.0
 c_n_s_m = 63000.0
 dq = 0.55
@@ -103,7 +105,7 @@ dq_traverso = 1.8
 nome = "DESTRA"
 x_m = -1.6
 y_m = 2.2
-z_m = 2.0
+z_m = 2.33
 k_n_m = 400000.0
 c_n_s_m = 63000.0
 dq = 0.55

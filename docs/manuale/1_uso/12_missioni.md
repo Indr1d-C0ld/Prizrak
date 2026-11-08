@@ -208,6 +208,10 @@ Sereno e pioggia restano un po' fuori: il gioco ha meno cielo limpido e più pio
 
 **Che cosa fa:**
 - **Nubi:** si vedono da sotto, da sopra e da dentro. Da sopra coprono il terreno, da sotto il cielo, e dentro non si vede niente. Di giorno fanno ombra sul terreno.
+- **La forma delle nubi** (*versione 0.70.0*). Ogni strato ha la forma del suo genere, dalla quota e dallo spessore. I **cumuli** (fino a 6/8, spessi fra 800 m e 6 km) sono cupole col volume: base piatta e scura, fianchi in ombra dalla parte opposta al Sole, cime chiare e a bozzi; si vedono da lontano, uno dietro l'altro. Gli **strati** coprono a onde larghe: da sotto sono più scuri dove piove, da sopra hanno un rilievo basso che prende il Sole. I **cirri** (sopra i 5 500 m) sono veli a fili, nel verso del vento: non coprono mai del tutto e non nascondono niente. Le ombre dei cirri sul terreno sono leggere. La forma è solo da vedere: quanto copre una nube, per la torretta, il laser e la luce, è lo stesso di prima.
+- **Quel che sta a terra** (*versione 0.70.0*). Mezzi, lanciatori, radar e strutture si posano sul suolo come lo si vede, non su quello calcolato: da lontano il terreno si disegna a triangoli più larghi, e un oggetto posato sul suolo vero sprofonderebbe o resterebbe sospeso. Un mezzo si inclina col pendio sotto di lui; una struttura sta all'angolo più basso, interrata dal lato a monte come una fondazione, e non galleggia mai dal lato a valle. È solo aspetto: linee di vista, radar e colpi usano il suolo vero, che da vicino è lo stesso.
+- **Un solo tempo per tutto.** Le nubi che vedi, la pioggia che vedi e quello che vede il radar meteo vengono dallo stesso stato: un temporale è un cumulonembo col suo volume, alto quanto la cella, con l'incudine spinta dal vento in quota, nel punto in cui il radar mostra la cella, e cresce e si spegne con lei. Sotto la base cade la pioggia: un velo grigio che sta dove il radar vede le chiazze dello strato e i nuclei delle celle, e da nessun'altra parte. Una prova lo controlla.
+- **DETTAGLIO DELLE NUBI** (in OPZIONI, GRAFICA). PIENO, di serie, disegna i cumuli col volume; SEMPLICE li disegna piatti, come gli strati, e costa meno. I temporali hanno sempre il loro volume. Su questa macchina, con i cumuli pieni, un'immagine costa intorno ai 35–50 ms invece di 15–30 (misura del 7/11/2026, una sola macchina).
 - **Luce:** il coperto taglia Sole e Luna (a 8/8 ne resta un quarto) e dimezza la luce delle stelle. La TV e il BL ne risentono.
 - **Torretta e laser:** una nube sulla linea di mira li ferma tutti, termico compreso. Sull'immagine compare `NUBE`, il punto va in memoria per 8 secondi come dietro le baie, e il laser non arriva. Chi vola sotto lo strato vede, ma da più vicino e più in fretta.
 - **Visibilità:** la foschia del tempo entra nel contrasto e nel riconoscimento di TV e BL.
@@ -230,7 +234,7 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Limite importante del vento.** Le bombe non lo sentono, e il consenso allo sgancio e l'indice non lo sanno: col vento forte una bomba senza guida sbaglia, e di molto. La KAB col laser corregge. Va sistemato insieme al lavoro su carico e sgancio.
 
-**Temporali.** Nascono nei fronti freddi, di più d'estate, e vivono fra mezz'ora e un'ora, andando col vento di 3 km. Dentro una cella la turbolenza è forte, non si vede a 600 m, la torretta e il laser si fermano, e il ghiaccio si forma più in fretta. I lampi si vedono da lontano e di notte disturbano il BL. Si vedono da fuori come grandi cumulonembi. La regola dei piloti è stare a 20–40 km; il radar meteo le trova.
+**Temporali.** Nascono nei fronti freddi, di più d'estate, e vivono fra mezz'ora e un'ora, andando col vento di 3 km. Dentro una cella la turbolenza è forte, non si vede a 600 m, la torretta e il laser si fermano, e il ghiaccio si forma più in fretta. I lampi si vedono da lontano e di notte disturbano il BL. Si vedono da fuori come grandi cumulonembi, con la pioggia sotto, dove il radar meteo li mostra. La regola dei piloti è stare a 20–40 km; il radar meteo le trova.
 
 **Il ghiaccio.** Si forma nelle nubi fra 0 e −20 °C, se la superficie resta sotto zero: il riscaldamento cinetico la scalda di 24 K a 850 km/h, quindi è un guaio di chi vola piano. Aumenta la resistenza; si scioglie quando la superficie torna sopra zero. L'effetto sui materiali assorbenti non si conosce: la firma non cambia.
 
@@ -589,11 +593,35 @@ Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l
 
 - **Clic su un punto** lo sceglie, e diventa rosso. **Clic altrove** ce lo porta: i tempi si rifanno a 850 km/h dalla partenza, e la finestra resta lo stesso margine dopo il bersaglio. Il punto **B** è il bersaglio e non si sposta.
 - La **rotella** ingrandisce, il **tasto destro** tenuto sposta la carta.
-- A destra si cambiano **ora** (di 10 minuti), **situazione**, **partenza**, **difese** e **finestra** (di un minuto), e si **aggiungono** o **tolgono** punti. Un punto nuovo va a metà fra lo scelto e il seguente.
-- La **verifica** dice lunghezza e durata della rotta, una stima del carburante (1,15 kg/s a 850 km/h e 200 m, misurati sul modello, contro 7000 kg di pieno e 800 di riserva), se la rotta passa il confine, se l'ultimo punto è di nuovo dalla nostra parte.
-- **SALVA** scrive in `replay/missioni`: le missioni del gioco non si sovrascrivono mai, se ne salva una copia col suo nome. **SALVA E PROVA IN VOLO** va al briefing.
+- A destra, dall'alto (*versione 0.70.0* per bersaglio, forze, meteo, testo e scambio):
 
-Le missioni salvate compaiono fra gli ordini dopo le sei del gioco, fino a dieci in tutto. L'editor di questa versione non cambia ancora il bersaglio, le forze e il testo dell'ordine: il bersaglio si sceglie con la partita veloce, che poi si apre nell'editor.
+| Riga | Che cosa |
+|---|---|
+| **Bersaglio** | Scorre i bersagli veri del teatro dalla parte della NATO, gli stessi della partita veloce: le batterie HAWK, il radar della Wasserkuppe, il centro di Lauda, le colonne in marcia, i siti militari del catalogo. B va sul bersaglio; se il punto prima è PI, PI va sulla corsa d'attacco, 13 km prima. Se l'ordine ha il punto 2 scritto come quelli del gioco, il compito si riscrive da solo |
+| **Ora** | Di 10 minuti |
+| **Situazione** | In pace, da negare, o in guerra aperta |
+| **Partenza** | Dalla Sosna, o già in volo |
+| **Difese** | Solo quelle del bersaglio, o tutto il teatro acceso |
+| **Tensione** | Quella che c'è nel teatro, o almeno *qualche domanda*, *allerta*, *crisi*, le stesse della scheda degli ordini. Con l'allerta chi guida i caccia decide su una traccia sconosciuta tre volte prima; con la crisi l'ordine di decollo arriva in metà tempo, e radio e autenticazione sono quelle di chi è già sveglio. *Qualche domanda* non cambia i caccia: avvicina soltanto la soglia della guerra. Vale per questo volo: dopo, al teatro resta solo quel che il volo ha aggiunto. Se il volo porta la tensione oltre la soglia, è guerra: quella resta |
+| **Meteo** | Il tempo del teatro a quell'ora, o un regime fisso, a metà della sua vita: sereno ad aria ferma, alta pressione, strato basso, prefrontale, settore caldo, fronte freddo coi temporali, postfrontale coi cumuli. Nubi, pioggia e radar meteo vengono da lì |
+| **Turbolenza** | Col regime fisso, il vento al suolo da cui viene la turbolenza, di mezzo m/s; parte da quello del regime |
+| **Finestra** | Di un minuto |
+
+- **AGGIUNGI** e **TOGLI** un punto: uno nuovo va a metà fra lo scelto e il seguente.
+- **TESTO DELL'ORDINE E NOME** apre il foglio: clic su una riga e si scrive; **Invio** fa una riga nuova, le **frecce** salgono e scendono, **Backspace** cancella, e su una riga vuota la toglie; **Esc** chiude. Fino a 24 righe di 34 caratteri, con le lettere che i caratteri del gioco hanno. I segnaposto si scrivono e si vedono fra `<` e `>`: `<ordine>`, `<data>`, `<ora>`, `<finestra>`, `<codice>` li riempie il gioco. Nel file sono fra graffe, come nelle missioni del gioco. La prima riga è il **nome**: il file prende il nome della missione, quindi un nome nuovo è una missione nuova, e quella di prima resta.
+- La **verifica** dice lunghezza e durata della rotta, una stima del carburante (1,15 kg/s a 850 km/h e 200 m, misurati sul modello, contro 7000 kg di pieno e 800 di riserva), se la rotta passa il confine, se l'ultimo punto è di nuovo dalla nostra parte.
+- **SALVA** scrive in `replay/missioni`: le missioni del gioco non si sovrascrivono mai. **SALVA E PROVA IN VOLO** va al briefing.
+
+Le missioni salvate compaiono fra gli ordini dopo le sei del gioco, fino a dieci in tutto.
+
+### 12.5.3 Scambiarsi missioni e nastri (*versione 0.70.0*)
+
+Una missione è un file solo, `replay/missioni/<nome>.toml`: si manda così com'è.
+
+- **COPIA** (a sinistra della riga degli appunti) mette la missione negli appunti del sistema, come testo: si incolla in un messaggio. **INCOLLA** (a destra) la prende dagli appunti.
+- **Un file trascinato sulla finestra** del gioco, mentre si è fra gli ordini, nella partita veloce, nell'editor o nel briefing: una missione (`.toml`) si apre nell'editor; un nastro (`.prz`) va nella cartella dei replay.
+- Prima di entrare, una missione si controlla: se il gioco non la sa leggere, non entra, e lo dice. Prende il suo nome; se ce n'è già una diversa con quel nome, la nuova prende un numero. I file del gioco non si toccano mai.
+- **Il nastro porta la sua missione.** Dalla 0.70 il nastro di una missione che non è del gioco (dell'editor, una partita veloce, una ricevuta) ne contiene il file: si rivede quella volata, anche se dopo è cambiata o se il nastro arriva da un altro giocatore. Il gioco la scrive in `replay/missioni/dai_nastri`, così non tocca la missione con lo stesso nome che c'è già. I nastri di prima si leggono come prima.
 
 ## 12.6 Che cosa non c'è ancora
 

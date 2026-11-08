@@ -299,6 +299,7 @@ public:
     // il meteo (nodo 36): vuoto, il generatore; un nome, quel regime fisso. Prima di imposta_sole
     void usa_meteo(const std::string& regime) { regime_fisso_ = regime; }
     const StatoMeteo& meteo() const { return meteo_ora_; }
+    const Meteo& meteo_dati() const { return meteo_dati_; }
     bool radar_meteo_emette() const;
     int rm_scala_km() const;
     int rm_eco(int az, int tacca) const { return rm_eco_[static_cast<std::size_t>(az + RM_RAGGI / 2)][static_cast<std::size_t>(tacca)]; }
@@ -765,6 +766,7 @@ private:
     void passo_notte(double dt);
     void riflessi_tettuccio(Tela& t, const Rettangolo& mondo);
     void ruote_passo(const ComandiBanco& c, double dt);   // nodo 59: quel che le ruote sentono, prima del passo dell'aereo
+    double gamba_m() const;   // la ruota sotto il baricentro, gamba tutta fuori
     void ruote_dopo();                                     // e quel che è successo, dopo
     void filtro_vista(double prua, double becc, double rollio);               // la visiera e il Sole negli occhi: sulla palette, solo disegno
     void bordo_casco(Tela& t, const Rettangolo& m) const;
@@ -786,6 +788,7 @@ private:
     int pancia_classe_ = -1, acqua_classe_ = -1;
     double galleggia_s_ = 0.0;
     bool affondato_ = false, pilota_in_acqua_ = false;
+    bool meteo_imposto_ = false;   // imposta_meteo: il cielo non si rifà dal teatro
     std::unique_ptr<Modello> mod_ricerca_[2];   // Mi-8 da noi, UH-1 da loro
     bool fuoco_pancia_ = false, pilota_ferito_ = false, scarico_ = false, scafo_prima_ = false, su_strada_ = false, ala_colpita_ = false;
     std::unique_ptr<Modello> mod_sedile_, mod_vela_;

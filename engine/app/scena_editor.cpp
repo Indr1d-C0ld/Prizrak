@@ -1,12 +1,15 @@
 // La partita veloce e l'editor delle missioni (nodo 64; visione §10.8). Due fogli in più sul tavolo degli ordini.
 // La partita veloce scrive un file come quelli di data/missioni; l'editor apre qualunque missione, sposta i punti sulla carta di lavoro, cambia ora e situazione,
 // controlla carburante e confine, e salva in una cartella sua: i file del gioco non si toccano mai.
+// Dalla 0.70: il bersaglio fra quelli veri del teatro, le forze (difese e tensione), il meteo, il testo dell'ordine scritto a mano, e lo scambio: un file trascinato
+// sulla finestra, gli appunti del sistema, e il nastro che porta con sé la missione.
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 
 #include "scena_missione.hpp"
 #include "tavolo.hpp"
@@ -27,8 +30,61 @@ Rettangolo riga_rapida(int i) { return {80, 100 + i * 34, 480, 30}; }
 constexpr Rettangolo GENERA{80, 330, 236, 22}, APRI_EDITOR{324, 330, 236, 22}, NUOVO_SEME{80, 358, 236, 18}, TORNA_RAPIDA{324, 358, 236, 18};
 
 // il pannello dell'editor, a destra della carta
-Rettangolo riga_editor(int i) { return {430, 64 + i * 22, 196, 19}; }
-enum RigaEditor { R_ORA, R_SITUAZIONE, R_PARTENZA, R_TEATRO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_SALVA, R_PROVA, R_TORNA, N_RIGHE_EDITOR };
+Rettangolo riga_editor(int i) { return {430, 44 + i * 19, 196, 17}; }
+enum RigaEditor { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA, N_RIGHE_EDITOR };
+// la tensione con cui si parte: le soglie di nome_tensione (prove.cpp), che sono quelle dei caccia
+constexpr double TENSIONI[4] = {0.0, 0.5, 1.0, 2.0};
+constexpr const char* NOMI_TENSIONE[4] = {"QUELLA DEL TEATRO", "QUALCHE DOMANDA", "ALLERTA", "CRISI"};
+// il testo dell'ordine: quante righe e quanto lunghe, come sul foglio del briefing
+constexpr int RIGHE_ORDINE = 24, LUNGA_ORDINE = 34;
+Rettangolo riga_testo(int i) { return {70, 82 + (i + 1) * 14, 420, 13}; }   // i = −1: il nome
+constexpr Rettangolo T_AGGIUNGI{500, 96, 120, 18}, T_TOGLI{500, 118, 120, 18}, T_FATTO{500, 140, 120, 18};
+
+const char* nome_regime(const std::string& r) {
+    if (r.empty()) return "QUELLO DEL TEATRO";
+    if (r == "tavola5") return "SERENO, ARIA FERMA";
+    if (r == "sereno") return "ALTA PRESSIONE";
+    if (r == "strato") return "STRATO BASSO";
+    if (r == "prefrontale") return "PREFRONTALE";
+    if (r == "settore_caldo") return "SETTORE CALDO";
+    if (r == "fronte_freddo") return "FRONTE FREDDO, TEMPORALI";
+    if (r == "postfrontale") return "POSTFRONTALE, CUMULI";
+    return "ALTRO";
+}
+
+// maiuscole anche per le lettere accentate (UTF-8, da U+00E0 a U+00FE)
+std::string maiuscole(const std::string& s) {
+    std::string r = s;
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        const auto c = static_cast<unsigned char>(r[i]);
+        if (c >= 'a' && c <= 'z') r[i] = static_cast<char>(c - 32);
+        else if (c == 0xC3 && i + 1 < r.size()) {
+            const auto d = static_cast<unsigned char>(r[i + 1]);
+            if (d >= 0xA0 && d <= 0xBE && d != 0xB7) r[i + 1] = static_cast<char>(d - 0x20);
+            ++i;
+        }
+    }
+    return r;
+}
+
+// i caratteri di una stringa UTF-8, uno per uno
+std::vector<std::string> lettere(const std::string& s) {
+    std::vector<std::string> r;
+    for (std::size_t i = 0; i < s.size();) {
+        const auto c = static_cast<unsigned char>(s[i]);
+        const std::size_t n = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4;
+        r.push_back(s.substr(i, n));
+        i += n;
+    }
+    return r;
+}
+char32_t punto_codice(const std::string& l) {
+    const auto c = [&](std::size_t i) { return static_cast<char32_t>(static_cast<unsigned char>(l[i])); };
+    if (l.size() == 1) return c(0);
+    if (l.size() == 2) return (c(0) & 0x1F) << 6 | (c(1) & 0x3F);
+    if (l.size() == 3) return (c(0) & 0x0F) << 12 | (c(1) & 0x3F) << 6 | (c(2) & 0x3F);
+    return (c(0) & 0x07) << 18 | (c(1) & 0x3F) << 12 | (c(2) & 0x3F) << 6 | (c(3) & 0x3F);
+}
 
 std::string due(int v) {
     char b[8];
@@ -39,6 +95,9 @@ std::string due(int v) {
 std::string per_file(std::string s) {
     std::string r;
     for (const char c : s) r += std::isalnum(static_cast<unsigned char>(c)) ? static_cast<char>(std::tolower(static_cast<unsigned char>(c))) : '_';
+    if (r.size() > 48) r.resize(48);
+    // «rapida_» è delle partite veloci, che il foglio degli ordini non mostra: una missione salvata dall'editor ci deve stare
+    if (r.rfind("rapida_", 0) == 0) r = "mia_" + r;
     return r.empty() ? "missione" : r;
 }
 
@@ -49,6 +108,7 @@ std::string ScenaMissione::cartella_missioni() const { return (cartella_replay_.
 void ScenaMissione::apri_file(const std::string& file) {
     nome_missione_ = std::filesystem::path(file).stem().string();
     dm_ = DatiMissione::carica(file, volo_->terreno());
+    file_missione_ = file;
     applica_quando();
     volo_->imposta_altri_siti(dm_.altri_siti);
     volo_->imposta_stato(stato_);
@@ -120,7 +180,7 @@ void ScenaMissione::disegna_rapida(Tela& t) {
         b10_.disegna(t, r.x + 10, r.y + 12, "<", tinta::GRAFITE);
         b10_.disegna(t, r.x + r.w - 10, r.y + 12, ">", tinta::GRAFITE, Allinea::destra);
     }
-    const auto bottone = [&](const Rettangolo& r, const std::string& s, int colore) {
+    const auto bottone = [&](const Rettangolo& r, const std::string& s, std::uint8_t colore) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
         t.cornice(r.x, r.y, r.w, r.h, colore);
         b7_.disegna(t, r.x + r.w / 2, r.y + r.h / 2 - 3, s, colore, Allinea::centro);
@@ -139,10 +199,11 @@ void ScenaMissione::disegna_rapida(Tela& t) {
 void ScenaMissione::apri_editor(const std::string& file) {
     ed_ = DatiMissione::carica(file, volo_->terreno());
     dm_ = ed_;
-    ed_file_ = file;
+    ed_file_ = file_missione_ = file;
     nome_missione_ = std::filesystem::path(file).stem().string();
-    ed_scelto_ = -1;
+    ed_scelto_ = ed_bersaglio_ = -1;
     ed_messaggio_.clear();
+    scrivi(false);
     volo_->imposta_altri_siti(ed_.altri_siti);
     prepara_missione();
     vista_editor_ = vista_iniziale(CARTA_EDITOR);
@@ -223,15 +284,189 @@ std::vector<std::string> ScenaMissione::verifica_editor() const {
 std::string ScenaMissione::salva_editor() {
     std::filesystem::create_directories(cartella_missioni());
     // i file del gioco non si toccano: una missione di data/missioni si salva come copia
-    std::string f = ed_file_;
-    if (std::filesystem::path(f).parent_path() != std::filesystem::path(cartella_missioni())) f = cartella_missioni() + "/" + per_file(ed_.nome) + ".toml";
+    // il file prende il nome della missione: cambiato il nome, è una missione nuova e quella di prima resta
+    const std::string f = cartella_missioni() + "/" + per_file(ed_.nome) + ".toml";
     if (ed_.difficolta.empty() || ed_.difficolta == "RAPIDA") ed_.difficolta = "DALL'EDITOR";
     std::ofstream(f) << ed_.in_toml();
     ed_file_ = f;
     return f;
 }
 
+void ScenaMissione::scegli_bersaglio(int verso) {
+    if (ed_bersagli_.empty()) {
+        try {
+            for (int t = ParametriRapida::batteria; t < ParametriRapida::N_TIPI; ++t)
+                for (Bersaglio& b : bersagli_teatro(t, dati_, volo_->terreno(), volo_->luoghi())) ed_bersagli_.push_back(std::move(b));
+        } catch (const std::exception& e) {
+            ed_messaggio_ = e.what();
+            return;
+        }
+    }
+    if (ed_bersagli_.empty()) return;
+    const int n = static_cast<int>(ed_bersagli_.size());
+    ed_bersaglio_ = ed_bersaglio_ < 0 ? (verso > 0 ? 0 : n - 1) : (ed_bersaglio_ + verso + n) % n;
+    const Bersaglio& b = ed_bersagli_[static_cast<std::size_t>(ed_bersaglio_)];
+    // gli obiettivi come li scrive la partita veloce; il punto da misurare non c'è più
+    ed_.posto = b.posto, ed_.colonna = b.colonna, ed_.luogo = b.luogo, ed_.mezzi = b.mezzi, ed_.strutture = b.strutture;
+    ed_.primari = b.primari, ed_.secondari = b.secondari, ed_.nome_primari = b.nome_primari.empty() ? "HPI" : b.nome_primari;
+    ed_.punto_raggio_m = 0.0, ed_.sito.clear(), ed_.sommario = b.sommario;
+    for (auto& q : ed_.rotta)
+        if (q.nome == "B") q.x = b.x, q.y = b.y;
+    // PI, se c'è subito prima di B: sulla corsa d'attacco, 13 km prima del bersaglio venendo dal punto di prima, come nella partita veloce
+    for (std::size_t k = 2; k < ed_.rotta.size(); ++k)
+        if (ed_.rotta[k].nome == "B" && ed_.rotta[k - 1].nome == "PI") {
+            const auto& a = ed_.rotta[k - 2];
+            const double dx = b.x - a.x, dy = b.y - a.y, d = std::max(std::hypot(dx, dy), 1.0);
+            const double prima = std::min(13000.0, d * 0.5);
+            ed_.rotta[k - 1].x = b.x - dx / d * prima, ed_.rotta[k - 1].y = b.y - dy / d * prima;
+        }
+    // il punto 2 dell'ordine, se è scritto come quelli del gioco: da «2. Compito» fino al punto 3. Il resto lo scrive chi fa la missione
+    auto& r = ed_.righe_modello;
+    const auto inizio = std::find_if(r.begin(), r.end(), [](const std::string& q) { return q.rfind("2. Compito", 0) == 0; });
+    if (inizio != r.end()) {
+        const auto fine = std::find_if(inizio + 1, r.end(), [](const std::string& q) { return q.rfind("   ", 0) != 0; });
+        const auto nuove = righe_compito(b);
+        const auto at = r.erase(inizio, fine);
+        r.insert(at, nuove.begin(), nuove.end());
+    }
+    ricalcola_tempi();
+}
+
+std::string ScenaMissione::importa_missione(const std::string& testo) {
+    if (testo.size() > (1u << 18)) throw std::runtime_error("È TROPPO LUNGA PER ESSERE UNA MISSIONE");
+    std::filesystem::create_directories(cartella_missioni());
+    // si controlla in un file provvisorio: se il gioco non la legge, non entra
+    const std::string prova = cartella_missioni() + "/.ricevuta.tmp";
+    std::ofstream(prova, std::ios::binary) << testo;
+    DatiMissione q;
+    try {
+        q = DatiMissione::carica(prova, volo_->terreno());
+    } catch (const std::exception&) {
+        std::filesystem::remove(prova);
+        throw std::runtime_error("NON È UNA MISSIONE CHE IL GIOCO SA LEGGERE");
+    }
+    // col suo nome; se ce n'è già una diversa con quel nome, la nuova prende un numero
+    std::string f = cartella_missioni() + "/" + per_file(q.nome) + ".toml";
+    for (int k = 2; std::filesystem::exists(f); ++k) {
+        std::ifstream g(f, std::ios::binary);
+        std::ostringstream o;
+        o << g.rdbuf();
+        if (o.str() == testo) break;
+        f = cartella_missioni() + "/" + per_file(q.nome) + "_" + std::to_string(k) + ".toml";
+    }
+    std::filesystem::rename(prova, f);
+    return f;
+}
+
+void ScenaMissione::file_ricevuto(const std::string& file) {
+    // solo fra gli ordini: in volo, nel replay e mentre si scrive non si apre niente
+    if (fase_ != Fase::scelta && fase_ != Fase::rapida && fase_ != Fase::editor && fase_ != Fase::briefing) return;
+    if (ed_scrive_) return;
+    const std::string est = std::filesystem::path(file).extension().string();
+    try {
+        if (est == ".toml") {
+            if (std::filesystem::file_size(file) > (1u << 18)) throw std::runtime_error("È TROPPO LUNGA PER ESSERE UNA MISSIONE");
+            std::ifstream g(file, std::ios::binary);
+            std::ostringstream o;
+            o << g.rdbuf();
+            const std::string f = importa_missione(o.str());
+            apri_editor(f);
+            ed_messaggio_ = "RICEVUTA: " + std::filesystem::path(f).filename().string();
+        } else if (est == ".prz") {
+            RegistroComandi::carica(file);   // lancia se non è un nastro
+            const std::string cartella = cartella_replay_.empty() ? std::string("replay") : cartella_replay_;
+            std::filesystem::create_directories(cartella);
+            const std::string f = cartella + "/" + std::filesystem::path(file).filename().string();
+            if (!std::filesystem::exists(f)) std::filesystem::copy_file(file, f);
+            ed_messaggio_ = "NASTRO RICEVUTO: " + f + ". SI RIVEDE DAL MENU DEI REPLAY";
+        } else {
+            ed_messaggio_ = "SI RICEVONO SOLO MISSIONI (.TOML) E NASTRI (.PRZ)";
+        }
+    } catch (const std::exception& e) {
+        ed_messaggio_ = maiuscole(e.what());
+    }
+}
+
+void ScenaMissione::scrivi(bool si) {
+    if (si == ed_scrive_) return;
+    ed_scrive_ = si;
+    if (servizi_) servizi_->scrittura(si);
+    if (!si) ed_.scrivi_righe();
+}
+
+void ScenaMissione::passo_testo(const ComandiBanco& c) {
+    auto& r = ed_.righe_modello;
+    ed_riga_ = std::clamp(ed_riga_, -1, std::max(static_cast<int>(r.size()) - 1, -1));
+    const auto riga = [&]() -> std::string& { return ed_riga_ < 0 ? ed_.nome : r[static_cast<std::size_t>(ed_riga_)]; };
+    const auto nuova_riga = [&]() {
+        if (static_cast<int>(r.size()) >= RIGHE_ORDINE) return;
+        r.insert(r.begin() + ed_riga_ + 1, std::string{});
+        ++ed_riga_;
+    };
+    if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
+        for (int i = -1; i < static_cast<int>(r.size()); ++i)
+            if (dentro(c.clic, riga_testo(i))) ed_riga_ = i;
+        if (dentro(c.clic, T_AGGIUNGI)) nuova_riga();
+        if (dentro(c.clic, T_TOGLI) && ed_riga_ >= 0 && !r.empty()) r.erase(r.begin() + ed_riga_), ed_riga_ = std::min(ed_riga_, static_cast<int>(r.size()) - 1);
+        if (dentro(c.clic, T_FATTO)) scrivi(false);
+    }
+    if (c.indietro) scrivi(false);   // senza finestra Esc arriva come comando
+    const std::string testo = servizi_ ? servizi_->scritto() : std::string{};
+    const Carattere& f = ed_riga_ < 0 ? b10_ : macchina_;
+    for (const std::string& l : lettere(testo)) {
+        if (l == "\x1b") {
+            scrivi(false);
+            return;
+        }
+        if (l == "\x01") ed_riga_ = std::max(ed_riga_ - 1, -1);
+        else if (l == "\x02") ed_riga_ = std::min(ed_riga_ + 1, static_cast<int>(r.size()) - 1);
+        else if (l == "\n") nuova_riga();
+        else if (l == "\b") {
+            auto v = lettere(riga());
+            if (!v.empty()) riga().resize(riga().size() - v.back().size());
+            else if (ed_riga_ >= 0 && !r.empty()) r.erase(r.begin() + ed_riga_), ed_riga_ = std::max(ed_riga_ - 1, -1);
+        } else if (static_cast<int>(lettere(riga()).size()) < (ed_riga_ < 0 ? 40 : LUNGA_ORDINE)) {
+            // i segnaposto: i caratteri del gioco non hanno le graffe, e sulla pagina si vedono fra < e >
+            const std::string q = ed_riga_ >= 0 && (l == "<" || l == "{") ? "{" : ed_riga_ >= 0 && (l == ">" || l == "}") ? "}" : l;
+            if (q == " " || q == "{" || q == "}" || f.ha(punto_codice(q))) riga() += q;
+        }
+    }
+}
+
+void ScenaMissione::disegna_testo(Tela& t) {
+    std::copy(legno_.begin(), legno_.end(), t.riga(0));
+    ombra_e_foglio(t, 50, 22, 584, 436, tinta::FOGLIO + 13);
+    a14_.disegna(t, 320, 34, "TESTO DELL'ORDINE", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, 70, 58, "CLIC SU UNA RIGA, POI SCRIVI · INVIO: RIGA NUOVA · FRECCE: SU E GIÙ · ESC: FATTO", tinta::S_NERO);
+    b7_.disegna(t, 70, 70, "<ordine> <data> <ora> <finestra> <codice>: LI RIEMPIE IL GIOCO", tinta::GRAFITE);
+    const auto& r = ed_.righe_modello;
+    for (int i = -1; i < static_cast<int>(r.size()); ++i) {
+        const Rettangolo q = riga_testo(i);
+        const bool scelta = i == ed_riga_;
+        if (scelta) t.rettangolo_pieno(q.x - 2, q.y - 1, q.w, q.h + 1, tinta::FOGLIO + 15);
+        std::string s = i < 0 ? ed_.nome : r[static_cast<std::size_t>(i)];
+        std::replace(s.begin(), s.end(), '{', '<');
+        std::replace(s.begin(), s.end(), '}', '>');
+        int x = q.x;
+        if (i < 0) x = b7_.disegna(t, q.x, q.y + 3, "NOME: ", tinta::MATITA_ROSSA) + 4;
+        const int fine = (i < 0 ? b10_ : macchina_).disegna(t, x, q.y + (i < 0 ? 1 : 2), s, tinta::S_NERO);
+        if (scelta) t.rettangolo_pieno(fine + 1, q.y + 1, 2, q.h - 2, tinta::MATITA_ROSSA);   // il cursore, in fondo alla riga
+    }
+    for (const auto& [q, s] : {std::pair{T_AGGIUNGI, "RIGA NUOVA"}, std::pair{T_TOGLI, "TOGLI LA RIGA"}, std::pair{T_FATTO, "FATTO: ESC"}}) {
+        t.rettangolo_pieno(q.x, q.y, q.w, q.h, tinta::FOGLIO + 15);
+        t.cornice(q.x, q.y, q.w, q.h, tinta::S_NERO);
+        b7_.disegna(t, q.x + q.w / 2, q.y + 6, s, tinta::S_NERO, Allinea::centro);
+    }
+    b7_.disegna(t, 500, 170, std::to_string(r.size()) + " RIGHE DI " + std::to_string(RIGHE_ORDINE), tinta::GRAFITE);
+    if (!servizi_) b7_.disegna(t, 70, 440, "SENZA FINESTRA NON SI SCRIVE", tinta::MATITA_ROSSA);
+}
+
 void ScenaMissione::passo_editor(const ComandiBanco& c) {
+    if (ed_scrive_) {
+        passo_testo(c);
+        if (!ed_scrive_) aggiorna_editor();
+        return;
+    }
     if (c.indietro) {
         apri_scelta();
         return;
@@ -275,6 +510,7 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
         const int verso = c.clic.x < r.x + r.w / 2 ? -1 : 1;
         bool cambiato = true;
         switch (i) {
+            case R_BERSAGLIO: scegli_bersaglio(verso); break;
             case R_ORA: {
                 int m = (ed_.ora[0] * 60 + ed_.ora[1] + verso * 10 + 1440) % 1440;
                 ed_.ora[0] = m / 60, ed_.ora[1] = m % 60;
@@ -282,7 +518,27 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
             }
             case R_SITUAZIONE: ed_.guerra = ed_.guerra_nel_foglio = !ed_.guerra_nel_foglio; break;
             case R_PARTENZA: ed_.decollo = !ed_.decollo; break;
-            case R_TEATRO: ed_.altri_siti = !ed_.altri_siti, volo_->imposta_altri_siti(ed_.altri_siti); break;
+            case R_DIFESE: ed_.altri_siti = !ed_.altri_siti, volo_->imposta_altri_siti(ed_.altri_siti); break;
+            case R_TENSIONE: {
+                int k = 0;
+                while (k < 3 && TENSIONI[k] < ed_.tensione_minima - 1e-9) ++k;
+                ed_.tensione_minima = TENSIONI[(k + verso + 4) % 4];
+                break;
+            }
+            case R_METEO: {
+                std::vector<std::string> n{""};
+                for (const auto& q : volo_->meteo_dati().nomi_regimi()) n.push_back(q);
+                const int m = static_cast<int>(n.size());
+                int k = static_cast<int>(std::find(n.begin(), n.end(), ed_.regime) - n.begin()) % m;
+                ed_.regime = n[static_cast<std::size_t>((k + verso + m) % m)];
+                // la turbolenza parte da quella del regime, a metà della sua vita
+                if (!ed_.regime.empty()) ed_.vento_m_s = std::round(volo_->meteo_dati().fisso(ed_.regime).vento_m_s * 2.0) / 2.0;
+                break;
+            }
+            case R_VENTO:
+                if (ed_.regime.empty()) ed_messaggio_ = "COL TEMPO DEL TEATRO DECIDE IL TEATRO", cambiato = false;
+                else ed_.vento_m_s = std::clamp(ed_.vento_m_s + verso * 0.5, 0.0, 15.0);
+                break;
             case R_FINESTRA: ed_.finestra_s = std::max(ed_.finestra_s + verso * 60.0, 60.0); break;
             case R_AGGIUNGI: {
                 // a metà fra lo scelto e il seguente; senza scelta, prima del bersaglio
@@ -311,7 +567,29 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
                 else if (ed_.rotta[static_cast<std::size_t>(ed_scelto_)].nome == "B" || ed_.rotta.size() <= 2) ed_messaggio_ = "QUESTO PUNTO RESTA", cambiato = false;
                 else ed_.rotta.erase(ed_.rotta.begin() + ed_scelto_), ed_scelto_ = -1, ricalcola_tempi();
                 break;
+            case R_TESTO:
+                ed_riga_ = -1;
+                scrivi(true);
+                cambiato = false;
+                break;
             case R_SALVA: ed_messaggio_ = "SALVATA: " + salva_editor(), cambiato = false; break;
+            case R_SCAMBIO:
+                cambiato = false;
+                if (!servizi_) {
+                    ed_messaggio_ = "SENZA FINESTRA NIENTE APPUNTI";
+                } else if (verso < 0) {
+                    ed_messaggio_ = servizi_->negli_appunti(ed_.in_toml()) ? "COPIATA: INCOLLALA DOVE VUOI" : "GLI APPUNTI NON RISPONDONO";
+                } else {
+                    try {
+                        const std::string f = importa_missione(servizi_->dagli_appunti());
+                        apri_editor(f);
+                        ed_messaggio_ = "INCOLLATA: " + std::filesystem::path(f).filename().string();
+                    } catch (const std::exception& e) {
+                        ed_messaggio_ = maiuscole(e.what());
+                    }
+                    return;
+                }
+                break;
             case R_PROVA: {
                 const std::string f = salva_editor();
                 apri_file(f);
@@ -325,6 +603,10 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
 }
 
 void ScenaMissione::disegna_editor(Tela& t) {
+    if (ed_scrive_) {
+        disegna_testo(t);
+        return;
+    }
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
     ombra_e_foglio(t, 50, 22, 584, 436, tinta::FOGLIO + 13);
     b10_.disegna(t, CARTA_EDITOR.x, 26, "EDITOR · " + ed_.nome, tinta::S_NERO);
@@ -341,26 +623,49 @@ void ScenaMissione::disegna_editor(Tela& t) {
         if (i == ed_scelto_) t.cornice(sx - 6, sy - 6, 13, 13, colore);
         b7_.disegna(t, sx + 8, sy - 3, p.nome + " " + std::to_string(static_cast<int>(p.tempo_s / 60)) + "'" + due(static_cast<int>(p.tempo_s) % 60), colore);
     }
+    std::string bersaglio = ed_bersaglio_ >= 0 ? ed_bersagli_[static_cast<std::size_t>(ed_bersaglio_)].nome
+                            : !ed_.posto.empty() ? ed_.posto : !ed_.colonna.empty() ? ed_.colonna : !ed_.luogo.empty() ? ed_.luogo : ed_.nome_primari;
+    bersaglio = maiuscole(bersaglio);
+    if (lettere(bersaglio).size() > 24) {
+        std::string c;
+        for (const auto& l : lettere(bersaglio)) if (lettere(c).size() < 23) c += l;
+        bersaglio = c + ".";
+    }
+    bersaglio = "BERSAGLIO: " + bersaglio;
+    int tens = 0;
+    while (tens < 3 && TENSIONI[tens] < ed_.tensione_minima - 1e-9) ++tens;
+    char vento[48];
+    std::snprintf(vento, sizeof vento, "TURBOLENZA: VENTO %.1f M/S", ed_.vento_m_s);
     const std::string valori[N_RIGHE_EDITOR] = {
-        "ORE " + due(ed_.ora[0]) + ":" + due(ed_.ora[1]), ed_.guerra_nel_foglio ? "GUERRA APERTA" : "IN PACE", ed_.decollo ? "DALLA SOSNA" : "GIÀ IN VOLO",
-        ed_.altri_siti ? "TEATRO ACCESO" : "SOLO LA SUA DIFESA", "FINESTRA " + std::to_string(static_cast<int>(ed_.finestra_s / 60)) + " MIN",
-        "AGGIUNGI UN PUNTO", "TOGLI IL PUNTO SCELTO", "SALVA", "SALVA E PROVA IN VOLO", "TORNA AGLI ORDINI: ESC"};
+        bersaglio, "ORE " + due(ed_.ora[0]) + ":" + due(ed_.ora[1]), ed_.guerra_nel_foglio ? "GUERRA APERTA" : "IN PACE", ed_.decollo ? "DALLA SOSNA" : "GIÀ IN VOLO",
+        ed_.altri_siti ? "DIFESE: TUTTO IL TEATRO" : "DIFESE: SOLO LE SUE", std::string("TENSIONE: ") + NOMI_TENSIONE[tens],
+        std::string("METEO: ") + nome_regime(ed_.regime), ed_.regime.empty() ? std::string("TURBOLENZA: DEL TEATRO") : std::string(vento),
+        "FINESTRA " + std::to_string(static_cast<int>(ed_.finestra_s / 60)) + " MIN",
+        "AGGIUNGI UN PUNTO", "TOGLI IL PUNTO SCELTO", "TESTO DELL'ORDINE E NOME", "SALVA", "SALVA E PROVA IN VOLO", "COPIA  ·  APPUNTI  ·  INCOLLA", "TORNA AGLI ORDINI: ESC"};
     for (int i = 0; i < N_RIGHE_EDITOR; ++i) {
         const Rettangolo r = riga_editor(i);
         const bool doppio = i <= R_FINESTRA;
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
         t.cornice(r.x, r.y, r.w, r.h, i == R_PROVA ? tinta::MATITA_ROSSA : tinta::GRAFITE + 1);
-        b7_.disegna(t, r.x + r.w / 2, r.y + 6, valori[i], i == R_PROVA ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 5, valori[i], i == R_PROVA ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
         if (doppio) {
-            b7_.disegna(t, r.x + 5, r.y + 6, "<", tinta::GRAFITE);
-            b7_.disegna(t, r.x + r.w - 5, r.y + 6, ">", tinta::GRAFITE, Allinea::destra);
+            b7_.disegna(t, r.x + 5, r.y + 5, "<", tinta::GRAFITE);
+            b7_.disegna(t, r.x + r.w - 5, r.y + 5, ">", tinta::GRAFITE, Allinea::destra);
         }
     }
-    int y = riga_editor(N_RIGHE_EDITOR).y + 6;
+    int y = riga_editor(N_RIGHE_EDITOR).y + 2;
     b7_.disegna(t, 430, y, "VERIFICA", tinta::MATITA_ROSSA);
     for (const auto& r : verifica_editor()) b7_.disegna(t, 430, y += 11, r, r.find("NON") != std::string::npos || r.find("MANCA") != std::string::npos ? tinta::MATITA_ROSSA : tinta::S_NERO);
-    if (!ed_messaggio_.empty()) b7_.disegna(t, 430, y + 16, ed_messaggio_.substr(0, 38), tinta::MATITA_ROSSA);
-    b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 6, "CLIC SU UN PUNTO: LO SCEGLIE · CLIC ALTROVE: CE LO PORTA · ROTELLA: ZOOM · DESTRO: SPOSTA", tinta::S_NERO);
+    if (!ed_messaggio_.empty()) {
+        // il messaggio, spezzato a 38 caratteri: un percorso di file è lungo
+        const auto l = lettere(ed_messaggio_);
+        for (std::size_t k = 0, riga = 0; k < l.size() && riga < 2; k += 38, ++riga) {
+            std::string pezzo;
+            for (std::size_t j = k; j < std::min(k + 38, l.size()); ++j) pezzo += l[j];
+            b7_.disegna(t, 430, y + 14 + static_cast<int>(riga) * 10, pezzo, tinta::MATITA_ROSSA);
+        }
+    }
+    b7_.disegna(t, CARTA_EDITOR.x, CARTA_EDITOR.y + CARTA_EDITOR.h + 6, "CLIC: SCEGLI UN PUNTO, POI PORTALO · ROTELLA: ZOOM · DESTRO: SPOSTA · FILE SULLA FINESTRA: SI APRE", tinta::S_NERO);
 }
 
 }  // namespace prizrak

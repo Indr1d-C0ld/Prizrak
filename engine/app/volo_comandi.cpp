@@ -296,7 +296,7 @@ void VoloProva::struttura_passo(double dt) {
     // vicino al suolo l'ala porta di più: dossier 09 §1.7, 1,12 a ruote sulla pista. STIMA come cala
     if (regole_.ruote) {
         const auto& st = aereo_.stato();
-        const double b = aereo_.dati().apertura, h = st.z - suolo_ruote(st.x, st.y) - 1.75;
+        const double b = aereo_.dati().apertura, h = st.z - suolo_ruote(st.x, st.y) - (gamba_m() - 0.25);   // quanto sono alte le ruote
         if (h < b) c.effetto_suolo = 1.0 + 0.12 * std::pow(1.0 - std::max(h, 0.0) / b, 2.0);
     }
     // il paracadute: due vele da 25 m², D/q 35 m² (dossier 25 §B9), attaccate alla coda

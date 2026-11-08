@@ -30,7 +30,7 @@ struct Pista {
     Aereo aereo;
     Configurazione conf;
     Pista(double carburante) : aereo(DatiAereo::carica(DATI + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(DATI + "/aerei/prizrak/comandi_volo.toml")), conf(DatiConfigurazione::carica(DATI + "/aerei/prizrak/configurazione.toml")) {
-        aereo.inizia_a_terra(0.0, 0.0, 300.0, 0.0, carburante);
+        aereo.inizia_a_terra(0.0, 0.0, 300.0, 0.0, carburante, conf.dati().gambe[0].z - 0.25);
         conf.tutto_giu();
     }
     ComandiConfigurazione cc;
@@ -77,7 +77,7 @@ TEST_CASE("ruote: fermo sulle ruote regge, i carichi stanno sulle tre gambe") {
     for (int i = 0; i < 60 * 10; ++i) p.passo(c, 1.0);
     const auto& s = p.aereo.stato();
     CHECK(p.aereo.a_terra());
-    CHECK(s.z - 300.0 == doctest::Approx(1.75).epsilon(0.05));
+    CHECK(s.z - 300.0 == doctest::Approx(p.conf.dati().gambe[0].z - 0.25).epsilon(0.05));   // la gamba meno la molla schiacciata
     CHECK(std::abs(p.aereo.beccheggio()) < 0.5);
     CHECK(std::abs(p.aereo.rollio()) < 0.1);
     CHECK(p.aereo.velocita_suolo() < 0.05);
@@ -303,18 +303,27 @@ Finale atterra(double carburante, bool paracadute, double v_finale) {
     double y_tocca = 0.0;
     ComandiBanco para;
     int dopo = 0;
+    double becc_prima = 0.0, assetto_sentiero = -99.0;
     for (int i = 0; i < 60 * 240; ++i) {
         const auto& s = v.aereo().stato();
         const LetturaGuida l = v.guida().leggi(s.x, s.y, s.z);
         const double h = s.z - p.z;
         const double scende = -v.aereo().verso_mondo({s.u, s.v, s.w})[2];
         const double kmh = v.aereo().velocita_indicata() * 3.6;
+        if (i == 0) becc_prima = v.aereo().beccheggio();
         ComandiBanco q = c;
         if (!tocca) {
             double voluta = -std::sin(GuidaAtterraggio::SENTIERO * g) * s.u * -1.0;   // m/s di discesa del sentiero
-            voluta += std::clamp(l.sentiero * 8.0, -3.0, 3.0);
+            if (h > 20.0) voluta += std::clamp(l.sentiero * 8.0, -3.0, 3.0);   // sotto i 20 m si guarda la pista, non il sentiero: inseguirlo lì fa oscillare
             if (h < 9.0) voluta = std::max(0.9, 0.2 * h + 0.5);
             q.volo.cloche_y = std::clamp((scende - voluta) * 0.12 + (v.aereo().nz() < 1.0 ? 0.05 : 0.0), -0.4, 0.4);
+            // la richiamata sull'assetto, come un pilota: dai 9 m il muso sale di qualche grado sopra quello del sentiero, con lo smorzamento del rateo.
+            // Sulla velocità di discesa da sola va lunga e rimbalza
+            if (h < 9.0) {
+                if (assetto_sentiero < -90.0) assetto_sentiero = v.aereo().beccheggio();
+                const double voluto = assetto_sentiero + std::min((9.0 - h) * 0.6, 4.0);
+                q.volo.cloche_y = std::clamp((voluto - v.aereo().beccheggio()) * 0.08 - (v.aereo().beccheggio() - becc_prima) / DT * 0.06, -0.4, 0.4);
+            }
             q.volo.cloche_x = std::clamp(-l.lato * 0.002 - v.aereo().rollio() * 0.03 - std::remainder(v.aereo().prua() - p.prua, 360.0) * 0.02, -0.5, 0.5);
             q.aerofreno = h > 2.0;   // il sentiero col freno aperto, come il Su-27 (dossier 25 §E3)
             q.volo.manetta = h < 9.0 ? 0.0 : std::clamp(0.35 + (v_finale - kmh) * 0.03, 0.0, 1.0);
@@ -328,6 +337,7 @@ Finale atterra(double carburante, bool paracadute, double v_finale) {
             q.paracadute = paracadute && kmh < 320.0 && !para.paracadute;
             if (q.paracadute) para.paracadute = true;
         }
+        becc_prima = v.aereo().beccheggio();
         v.passo(q, DT);
         if (!tocca && v.a_terra()) {
             tocca = true;
@@ -612,12 +622,17 @@ InAcqua sul_lago(double kmh, double discesa_ms, bool carrello, bool esce = false
     InAcqua r;
     double y0 = 0.0;
     bool toccata = false;
+    int pressioni = 0;
     for (int i = 0; i < 60 * 150; ++i) {
         const auto& s = v.aereo().stato();
         ComandiBanco q = c;
         const double scende = -v.aereo().verso_mondo({s.u, s.v, s.w})[2];
         q.volo.cloche_y = !toccata ? std::clamp((scende - discesa_ms) * 0.1, -0.5, 0.5) : 0.0;
-        if (esce && v.galleggia() && !r.uscito) q.eiezione = true, r.uscito = i % 2 == 0;
+        // le maniglie due volte, a passi distinti: la prima arma, la seconda entro 2 s fa partire il sedile
+        if (esce && v.galleggia() && !r.uscito) {
+            q.eiezione = pressioni == 0 || pressioni == 2;
+            r.uscito = ++pressioni > 2;
+        }
         const double th0 = v.aereo().beccheggio(), vz0 = scende;
         v.passo(q, DT);
         if (!toccata && v.acqua_classe() >= 0) {
@@ -675,4 +690,33 @@ TEST_CASE("ricerca: la zona dove si cerca resta scritta nel teatro") {
     CHECK(r.ricerche[0].x == doctest::Approx(1000.5f));
     CHECK(r.ricerche[0].ora_h == doctest::Approx(12.5f));
     CHECK(r.ricerche[0].ovest);
+}
+
+// 0.70: la gamba disegnata e quella della fisica. Il modello (data/modelli/prizrak.toml) ha la ruota tutta fuori un poco più in basso; il disegno
+// rientra lo stelo di quel tanto più la molla schiacciata. Se i due si allontanano oltre 15 cm, a vista la ruota non sta più dove tocca
+TEST_CASE("carrello: la ruota del modello sta dove la fisica la fa toccare") {
+    constexpr double BARICENTRO_SUL_VENTRE_M = 1.4;   // volo_prova.cpp
+    const Modello m = Modello::carica(DATI + "/modelli/prizrak.toml");
+    const DatiConfigurazione d = DatiConfigurazione::carica(DATI + "/aerei/prizrak/configurazione.toml");
+    int viste = 0;
+    for (const auto& pt : m.parti) {
+        const int i = pt.nome == "gamba_anteriore" ? 0 : pt.nome == "gamba_sinistra" ? 1 : pt.nome == "gamba_destra" ? 2 : -1;
+        if (i < 0) continue;
+        double fondo = 0.0, xr = 0.0;
+        for (int fi = pt.prima; fi <= pt.ultima; ++fi)
+            for (const int vi : m.facce[static_cast<std::size_t>(fi)]) {
+                // girata di 90° attorno al perno, come la disegna la vista: l'asse è trasversale, quindi x e z si scambiano
+                const double vx = m.vertici[static_cast<std::size_t>(vi) * 3] - pt.perno[0], vz = m.vertici[static_cast<std::size_t>(vi) * 3 + 2] - pt.perno[2];
+                const double s = pt.asse[1] < 0 ? 1.0 : -1.0;
+                const double z = pt.perno[2] + s * vx, x = pt.perno[0] - s * vz;
+                if (-z > fondo) fondo = -z, xr = x;
+            }
+        const auto& g = d.gambe[static_cast<std::size_t>(i)];
+        CAPTURE(pt.nome);
+        MESSAGE(pt.nome << ": ruota del modello " << BARICENTRO_SUL_VENTRE_M + fondo << " m sotto il baricentro, a " << xr + 1.4 << " m; fisica " << g.z << " m, a " << g.x << " m");
+        CHECK(std::abs(BARICENTRO_SUL_VENTRE_M + fondo - g.z) < 0.15);
+        CHECK(std::abs(xr + 1.4 - g.x) < 0.3);
+        ++viste;
+    }
+    CHECK(viste == 3);
 }

@@ -121,6 +121,8 @@ Modello Modello::carica(const std::string& p) {
     for (int i = 0; i < nv; ++i) {
         const float* v = &m.vertici[static_cast<std::size_t>(i) * 3];
         m.raggio = std::max(m.raggio, std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]));
+        m.impronta[0] = std::min(m.impronta[0], v[0]), m.impronta[1] = std::max(m.impronta[1], v[0]);
+        m.impronta[2] = std::min(m.impronta[2], v[1]), m.impronta[3] = std::max(m.impronta[3], v[1]);
     }
     return m;
 }

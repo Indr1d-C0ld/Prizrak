@@ -64,6 +64,7 @@ Opzioni Opzioni::leggi(const std::string& percorso, const Opzioni& base) {
         if (k == "g_ombre_modelli" && leggi_numero(t, 0, 1, v)) o.grafica.ombre_modelli = v != 0.0;
         if (k == "g_ombre_rilievo" && leggi_numero(t, 0, 1, v)) o.grafica.ombre_rilievo = v != 0.0;
         if (k == "g_riflessi" && leggi_numero(t, 0, 1, v)) o.grafica.riflessi = v != 0.0;
+        if (k == "g_nubi_piene" && leggi_numero(t, 0, 1, v)) o.grafica.nubi_piene = v != 0.0;
         if (k == "g_bordo_casco" && leggi_numero(t, 0, 1, v)) o.grafica.bordo_casco = v != 0.0;
         if (k == "g_pioggia_vetro" && leggi_numero(t, 0, 1, v)) o.grafica.pioggia_vetro = v != 0.0;
         if (k == "g_fps" && leggi_numero(t, 0, 1, v)) o.grafica.fps = v != 0.0;
@@ -111,7 +112,7 @@ void Opzioni::scrivi(const std::string& percorso) const {
       << "\nfondo_scala=" << brandeggio.fondo_scala << "\nlento=" << brandeggio.lento << "\nzona_morta=" << brandeggio.zona_morta << "\nesponente=" << brandeggio.esponente
       << "\npasso_campi=" << brandeggio.passo_campi << "\nrampa_s=" << brandeggio.rampa_s << "\nvolume_effetti=" << volume_effetti << "\nvolume_generale=" << volume_generale << "\ntono_hz=" << tono_hz << "\nscala_finestra=" << scala_finestra
       << "\nschermo_intero=" << schermo_intero << "\nvsync=" << vsync << "\ngamma=" << gamma << "\ng_pixel_per_cella=" << grafica.pixel_per_cella << "\ng_dettaglio_mondo=" << grafica.dettaglio_mondo
-      << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_bordo_casco=" << grafica.bordo_casco << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << "\nvoci_radio=" << voci_radio << "\nmusica=" << musica << "\nvolume_musica=" << volume_musica << "\nscheda_musica=" << scheda_musica << '\n'
+      << "\ng_ombre_modelli=" << grafica.ombre_modelli << "\ng_ombre_rilievo=" << grafica.ombre_rilievo << "\ng_nubi_piene=" << grafica.nubi_piene << "\ng_bordo_casco=" << grafica.bordo_casco << "\ng_riflessi=" << grafica.riflessi << "\ng_pioggia_vetro=" << grafica.pioggia_vetro << "\ng_fps=" << grafica.fps << "\nvoci_radio=" << voci_radio << "\nmusica=" << musica << "\nvolume_musica=" << volume_musica << "\nscheda_musica=" << scheda_musica << '\n'
       << "i_bordi_lisci=" << grafica.immagine.bordi_lisci << "\ni_tubo=" << grafica.immagine.tubo << "\ni_maschera_tipo=" << grafica.immagine.maschera_tipo << "\ni_fosfori=" << grafica.immagine.fosfori
       << "\ni_righe=" << grafica.immagine.righe << "\ni_maschera=" << grafica.immagine.maschera << "\ni_curvatura=" << grafica.immagine.curvatura << "\ni_bagliore=" << grafica.immagine.bagliore
       << "\ni_persistenza=" << grafica.immagine.persistenza << "\ni_sbavatura=" << grafica.immagine.sbavatura << "\ni_convergenza=" << grafica.immagine.convergenza << "\ni_vignetta=" << grafica.immagine.vignetta
@@ -258,6 +259,7 @@ PaginaOpzioni::PaginaOpzioni(Opzioni& o, Opzioni serie) : o_(o), serie_(std::mov
     lista(grafica, "", "MONDO", "QUANTI MODELLI E FIN DOVE: CASE, MEZZI, TRALICCI. 1 È IL DI SERIE. CONTA PIÙ DI TUTTO SOPRA LE CITTÀ.", o_.grafica.dettaglio_mondo, {0.5, 0.75, 1.0, 1.5, 2.0}, 2);
     interr(grafica, "", "OMBRE DEI MODELLI", "LE OMBRE SUL SUOLO DI CASE E MEZZI.", o_.grafica.ombre_modelli);
     interr(grafica, "", "OMBRE DEL RILIEVO", "LE OMBRE LUNGHE DI VALLI E COLLINE COL SOLE BASSO.", o_.grafica.ombre_rilievo);
+    interr(grafica, "", "DETTAGLIO DELLE NUBI", "PIENO: I CUMULI COL VOLUME, LA CIMA AL SOLE E LA BASE IN OMBRA. SEMPLICE: PIATTI, COSTA MENO. I TEMPORALI HANNO SEMPRE IL LORO VOLUME.", o_.grafica.nubi_piene, "PIENO", "SEMPLICE");
     interr(grafica, "", "BORDO DEL CASCO", "IL CASCO CHE SI VEDE AGLI ANGOLI ALTI DEL VETRO. SOLO ASPETTO.", o_.grafica.bordo_casco);
     interr(grafica, "", "RIFLESSI SUL VETRO", "GLI MFD ACCESI CHE SI RIFLETTONO SUL TETTUCCIO.", o_.grafica.riflessi);
     interr(grafica, "", "PIOGGIA SUL VETRO", "LE RIGHE D'ACQUA SUL TETTUCCIO.", o_.grafica.pioggia_vetro);

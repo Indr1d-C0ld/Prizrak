@@ -61,6 +61,7 @@ public:
     StatoMeteo a(int giorno_anno, double ora) const;
     StatoMeteo fisso(const std::string& regime) const;  // il regime a metà della sua vita, sempre uguale: per le missioni che lo fissano
     bool ha_regime(const std::string& nome) const;
+    std::vector<std::string> nomi_regimi() const;   // nell'ordine del file: per l'editor
     // la previsione del briefing (dossier 07 §3.8): lo stato vero, con l'errore d'epoca a 6 ore. Una riga
     std::string previsione(int giorno_anno, double ora, const StatoMeteo& vero) const;
 

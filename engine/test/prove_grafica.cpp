@@ -297,3 +297,65 @@ TEST_CASE("difesa: lo scenario vero di Fulda si carica con i suoi modelli e rada
         CHECK(i.z == doctest::Approx(t.quota(i.x, i.y)));
     }
 }
+
+// Il nodo 70: il temporale che si vede è quello del radar meteo, e la pioggia che si vede è quella che c'è
+TEST_CASE("nubi: la torre del temporale sta dove il radar meteo vede la cella, e il velo di pioggia solo dove piove") {
+    const auto immagine = [](bool cella, double pioggia, double prua) {
+        VoloProva v(DATI);
+        v.imposta_ora(15.0 * 3600.0);
+        v.imposta_partenza(50.5, 10.0, 1200.0, prua);
+        v.imposta_sole(290, 15.0, 50.5, 10.0);
+        StatoMeteo m = v.meteo();
+        m.strati.clear();
+        m.celle.clear();
+        m.pioggia_mm_h = pioggia;
+        StratoNube s;
+        s.base = 2800.0, s.cima = 3700.0, s.copertura = 0.6, s.scala = 9000.0;   // sopra l'aereo, che vola a 1800 m sul mare
+        m.strati.push_back(s);
+        if (cella) {
+            CellaMeteo c;
+            v.terreno().metri(50.5, 9.80, c.x0, c.y0);
+            c.nascita_h = m.tempo_h - 0.25, c.vita_h = 2.0, c.raggio_m = 6000.0, c.dbz = 55.0;
+            m.celle.push_back(c);
+        }
+        v.imposta_meteo(m);
+        v.scegli_vista("esterna");
+        ComandiBanco c;
+        c.volo.quota = true;
+        for (int i = 0; i < 30; ++i) v.passo(c, 1.0 / 60.0);
+        Tela t;
+        v.disegna(t, 0.0, {});
+        if (std::getenv("PRIZRAK_FOTO_NUBI")) t.salva_bmp(std::string(std::getenv("PRIZRAK_FOTO_NUBI")) + "/n_" + std::to_string(cella) + "_" + std::to_string(static_cast<int>(pioggia)) + "_" + std::to_string(static_cast<int>(prua)) + ".bmp", v.palette());
+        // e il radar meteo, nello stesso tempo: la cella c'è o no
+        double x = 0, y = 0;
+        v.terreno().metri(50.5, 9.80, x, y);
+        return std::pair{std::vector<std::uint8_t>(t.dati(), t.dati() + static_cast<std::size_t>(LARGHEZZA_TELA) * ALTEZZA_TELA), v.meteo().dbz_a(x, y, 3000.0)};
+    };
+    const auto [senza, dbz_senza] = immagine(false, 0.0, 270.0);
+    const auto [con, dbz_con] = immagine(true, 0.0, 270.0);
+    CHECK(dbz_con > 40.0);
+    CHECK(dbz_senza < 0.0);
+    // la cella è davanti, 14 km a ovest: cambiano molti pixel sopra l'orizzonte, nel mezzo dell'immagine
+    int cambiati = 0;
+    for (int y = 40; y < 200; ++y)
+        for (int x = 220; x < 420; ++x) cambiati += senza[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x] != con[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x];
+    MESSAGE("pixel cambiati dalla torre: " << cambiati);
+    CHECK(cambiati > 3000);
+    // girati a est, la cella è alle spalle: davanti non c'è
+    const auto [est_senza, d1] = immagine(false, 0.0, 90.0);
+    const auto [est_con, d2] = immagine(true, 0.0, 90.0);
+    (void)d1, (void)d2;
+    int alle_spalle = 0;
+    for (int y = 40; y < 200; ++y)
+        for (int x = 220; x < 420; ++x) alle_spalle += est_senza[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x] != est_con[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x];
+    MESSAGE("pixel cambiati con la cella alle spalle: " << alle_spalle);
+    CHECK(alle_spalle < cambiati / 10);
+    // la pioggia dello strato, con le stesse nubi: il velo sotto la base è tutta la differenza
+    const auto [bagnato, d] = immagine(false, 4.0, 270.0);
+    (void)d;
+    int velati = 0;
+    for (int y = 200; y < 300; ++y)
+        for (int x = 0; x < LARGHEZZA_TELA; ++x) velati += senza[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x] != bagnato[static_cast<std::size_t>(y) * LARGHEZZA_TELA + x];
+    MESSAGE("pixel cambiati dalla pioggia: " << velati);
+    CHECK(velati > 2000);
+}

@@ -111,6 +111,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | clic su `F8`, pannello LUCI | | manopole NAVIG. (spente, deboli, forti), FORMAZ. e UV (0–3): in volo solo col mouse |
 | `Canc` (`Delete`) | `togli_punto` | toglie il punto di rotta scelto, in volo e nel briefing (capitolo 12) |
 | `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
+| tasti che scrivono, `Invio`, frecce su e giù, `Backspace`, `Esc` | | sul foglio TESTO DELL'ORDINE dell'editor: scrivono, fanno una riga nuova, salgono e scendono, cancellano (su una riga vuota la tolgono), chiudono. Lì gli altri tasti non fanno niente e non si cambiano (capitolo 12, §12.5.2) |
 
 Questa tabella dice i tasti di serie: dalle opzioni si cambiano tutti, tranne `Esc`, e la mascherina da stampare segue quelli di adesso (capitolo 2, §2.10 e §2.13). Il TCA Sidestick Airbus ha il suo profilo (§2.12).
 
@@ -136,6 +137,8 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Destro tenuto sulla carta `F3` o sulla carta del briefing | la sposta; non esce dalla zona dei dati. Sulla `F3` lascia SEGUI |
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
 | Clic o tasti `1`…`5`, sulla scheda degli ordini | sceglie la missione; `Invio` va al briefing |
+| Clic su una riga del pannello dell'editor | a sinistra del centro indietro, a destra avanti; sulla riga degli appunti, a sinistra COPIA, a destra INCOLLA (capitolo 12, §12.5.2–12.5.3) |
+| Un file trascinato sulla finestra | fra gli ordini, nella partita veloce, nell'editor e nel briefing: una missione (`.toml`) si apre nell'editor, un nastro (`.prz`) va fra i replay (§12.5.3) |
 | Clic su MATITA, nel briefing | gira fra spenta, croce, cerchio, triangolo e tratto; col clic sulla carta scrive un segno, un tocco lo cancella |
 | Clic su FILTRI, nel briefing | apre i filtri; ogni riga accende o spegne quel genere di segni; un clic altrove sul foglio li chiude. La legenda, uguale a quella di `F3`, è sempre sul cartoncino |
 | Clic sulla foto, nel briefing | la ingrandisce; un altro clic la rimpicciolisce |

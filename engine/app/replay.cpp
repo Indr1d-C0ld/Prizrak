@@ -12,11 +12,13 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '6'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '7'};
+constexpr char MAGIA_6[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '6'};   // i nastri fino alla 0.69: uguali, senza il file della missione
 constexpr char MAGIA_5[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '5'};   // i nastri fino al nodo 52: uguali, senza i militari
 constexpr char MAGIA_4[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '4'};   // i nastri fino al nodo 48: uguali, volati senza traffico nei radar
 constexpr char MAGIA_3[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '3'};   // i nastri di prima: uguali, senza le regole
 constexpr std::size_t STATO_MASSIMO = 1u << 20;
+constexpr std::size_t MISSIONE_MASSIMA = 1u << 18;
 constexpr std::uint32_t PASSI_MASSIMI = 60u * 3600u * 24u;   // un giorno di volo: oltre, il file è rovinato
 constexpr std::size_t TESTO_MASSIMO = 64;
 constexpr std::uint64_t PUNTI_MASSIMI = 64;
@@ -299,6 +301,8 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     w.b.insert(w.b.end(), testa.stato.begin(), testa.stato.end());
     w.varint(testa.regole.size());
     w.b.insert(w.b.end(), testa.regole.begin(), testa.regole.end());
+    w.varint(testa.testo_missione.size());
+    w.b.insert(w.b.end(), testa.testo_missione.begin(), testa.testo_missione.end());
     w.varint(controlli_.size());
     for (const std::uint64_t h : controlli_) w.fisso(h, 8);
     w.varint(cambi_.size());
@@ -321,7 +325,8 @@ void RegistroComandi::salva(const std::string& percorso) const {
 RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) {
     Lettura r{byte};
     r.serve(sizeof MAGIA);
-    const bool sesto = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool settimo = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool sesto = settimo || std::equal(std::begin(MAGIA_6), std::end(MAGIA_6), byte.begin());
     const bool nuovo = sesto || std::equal(std::begin(MAGIA_5), std::end(MAGIA_5), byte.begin());
     const bool con_regole = nuovo || std::equal(std::begin(MAGIA_4), std::end(MAGIA_4), byte.begin());
     if (!con_regole && !std::equal(std::begin(MAGIA_3), std::end(MAGIA_3), byte.begin())) throw std::runtime_error("replay: non è un file di replay di questa versione");
@@ -362,6 +367,13 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
         r.serve(nr);
         o.testa.regole.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + nr));
         r.p += nr;
+    }
+    if (settimo) {
+        const std::uint64_t nm = r.varint();
+        if (nm > MISSIONE_MASSIMA) throw std::runtime_error("replay: il file della missione è troppo lungo, il file è rovinato");
+        r.serve(nm);
+        o.testa.testo_missione.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + nm));
+        r.p += nm;
     }
     if (!nuovo) o.testa.regole += "r_traffico_aereo=0\n";
     if (!sesto) o.testa.regole += "r_traffico_militare=0\nr_caccia=0\n";
@@ -417,7 +429,8 @@ std::uint64_t impronta_dati(const std::string& cartella_dati) {
 }
 
 // Il file (tutti i numeri in little endian; varint a 7 bit per byte, zigzag per quelli con segno):
-//   «PRZRPLY5» (dopo lo stato le regole, varint + byte; i «3» non le hanno; i «3» e i «4» si rivedono senza traffico: l'hanno volato così) · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
+//   «PRZRPLY7» (dopo lo stato le regole, varint + byte, e il file della missione, varint + byte, vuoto per quelle del gioco; i «6» non hanno il file; i «3» non hanno le regole;
+//   i «3» e i «4» si rivedono senza traffico, i «5» senza i militari: l'hanno volato così) · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
 //   n punti (varint) · per ogni punto del piano al decollo: nome (varint + byte), x, y, tempo (double), id (varint)
 //   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
 //   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:

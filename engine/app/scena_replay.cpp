@@ -48,6 +48,13 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
     // la missione: del gioco, o dell'editor; una partita veloce si rifà dal suo codice
     std::string f = d + "/missioni/" + nastro_.testa.missione + ".toml";
     if (!std::filesystem::exists(f)) f = "replay/missioni/" + nastro_.testa.missione + ".toml";
+    // dalla 0.70 il nastro di una missione che non è del gioco ne porta il file: si rivede quello volato, anche se nel frattempo è cambiato o se il nastro viene da un altro.
+    // Va in una cartella a parte, così non tocca la missione che c'è qui con lo stesso nome
+    if (!nastro_.testa.testo_missione.empty()) {
+        std::filesystem::create_directories("replay/missioni/dai_nastri");
+        f = "replay/missioni/dai_nastri/" + nastro_.testa.missione + ".toml";
+        std::ofstream(f, std::ios::binary) << nastro_.testa.testo_missione;
+    }
     ParametriRapida pr;
     if (!std::filesystem::exists(f) && nastro_.testa.missione.rfind("rapida_", 0) == 0 && ParametriRapida::da_codice(nastro_.testa.missione.substr(7), pr)) {
         const VoloProva teatro(d);
@@ -64,6 +71,10 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
     }
     // fino alla 0.54 tutte le missioni erano di guerra: quel nastro si rivede com'è stato volato
     live_->guerra_forzata(versione_prima_di_055(nastro_.testa.versione));
+    {
+        int a = 0, b = 0;
+        if (std::sscanf(nastro_.testa.versione.c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 70) live_->uscita_dei_nastri_vecchi();
+    }
     dati_diversi_ = live_->registro().testa.dati != nastro_.testa.dati;
     versione_diversa_ = nastro_.testa.versione != PRIZRAK_VERSIONE;
     live_->opzioni_gioco().regole = RegoleVolo::da_testo(nastro_.testa.regole);   // le regole del nastro, non quelle di adesso
@@ -75,6 +86,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 58) live_->opzioni_gioco().regole.struttura = 2;
         if (letti >= 2 && a == 0 && (b < 58 || (b == 58 && k < 1))) live_->opzioni_gioco().regole.motori_stadi = false;
         if (letti >= 2 && a == 0 && b < 66) live_->opzioni_gioco().regole.ammaraggio = false;
+        if (letti >= 2 && a == 0 && b < 70) live_->opzioni_gioco().regole.carrello_lungo = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

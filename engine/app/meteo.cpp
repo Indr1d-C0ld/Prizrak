@@ -283,6 +283,12 @@ double estinzione_laser_km(double v) {
     return 3.912 / std::max(v, 0.01) * std::pow(1.06 / 0.55, -q);
 }
 
+std::vector<std::string> Meteo::nomi_regimi() const {
+    std::vector<std::string> r;
+    for (const Regime& g : regimi_) r.push_back(g.nome);
+    return r;
+}
+
 bool Meteo::ha_regime(const std::string& nome) const {
     return std::any_of(regimi_.begin(), regimi_.end(), [&](const Regime& r) { return r.nome == nome; });
 }

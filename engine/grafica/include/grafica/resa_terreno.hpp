@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <memory>
 #include <cstdint>
 #include <utility>
@@ -48,6 +49,12 @@ struct Illuminazione {
         double raggio = 0.0, livello = 0.0;
     };
     std::vector<LuceDinamica> dinamiche;
+    // Il tempo che si vede, lo stesso del radar meteo (nodo 70): le torri dei temporali, dalle loro celle, e la pioggia al suolo in mm/h, dalle chiazze e dalle celle
+    struct Torre {
+        double x = 0, y = 0, raggio = 0, base = 0, cima = 0, forza = 1, vento_x = 1, vento_y = 0;
+    };
+    std::vector<Torre> torri;
+    std::function<double(double, double)> pioggia_mm;   // vuota: non piove da nessuna parte
     bool stelle = false;
     bool luna_su = false, luna_eclissi = false;
     V3 luna{0, 0, 1};
@@ -55,6 +62,7 @@ struct Illuminazione {
     double livello_fumo = -1.0;   // il fumo non è una luce: di notte si vede quanto il terreno. Negativo: non si tocca
     // le ombre lunghe: del rilievo quando la sorgente è bassa, e dei modelli (quanto del retino scuriscono, 0: niente)
     bool ombre_rilievo = false;
+    bool nubi_piene = true;       // i cumuli col volume; spento, piatti come prima: costa meno
     double ombre_modelli = 0.0;
     // il Sole vero, anche quando la luce è la Luna: il suo disco e il rosso dell'orizzonte attorno a lui
     V3 sole_vero{0, 0, 1};
@@ -110,6 +118,11 @@ public:
     void disegna(Tela& tela, const Camera& cam, const Illuminazione& il);
     // Dopo disegna() e prima di disegna_istanze(): le ombre dei modelli sul suolo, a retino, senza scrivere nello z-buffer
     void disegna_ombre(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze) const;
+    // La quota del suolo come lo disegna questa camera: col passo del suo blocco, sui due triangoli della cella. Da vicino è la maglia del terreno
+    double quota_disegnata(double x, double y, const Camera& cam) const;
+    // Un oggetto posato a terra, come si disegna (0.70): sul suolo disegnato e non su quello vero; un mezzo inclinato col pendio, una struttura
+    // all'angolo più basso, interrata a monte come una fondazione. Chi non sta sul suolo resta com'è. Solo aspetto: la simulazione non lo vede
+    Istanza posata(const Istanza& ist, const Camera& cam) const;
     // Dopo disegna() e prima dei modelli: le strade sul suolo, senza scrivere nello z-buffer. temperatura: per il canale termico
     void disegna_strade(Tela& tela, const Camera& cam, const std::vector<PezzoStrada>& pezzi, double temperatura) const;
     // Dopo disegna() e prima dei modelli: crateri e bruciature, dal più largo al più stretto
@@ -143,6 +156,8 @@ private:
     void disegna_oltre(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     void disegna_astri(Tela& tela, const Camera& cam) const;
     void disegna_nubi(Tela& tela, const Camera& cam, const Rettangolo& r) const;
+    void disegna_torri(Tela& tela, const Camera& cam, const Rettangolo& r) const;
+    void disegna_pioggia(Tela& tela, const Camera& cam, const Rettangolo& r) const;
     double piu_luce(double x, double y, double z) const;
     bool in_ombra(int c, int r) const;
     void triangolo(Tela& tela, const Camera& cam, const Vertice& a, const Vertice& b, const Vertice& c, Banda& banda) const;
@@ -157,6 +172,8 @@ private:
     Statistiche stat_;
     // quali vertici sono all'ombra del rilievo, calcolati quando servono: finché la sorgente non si sposta valgono
     mutable std::vector<std::uint8_t> ombra_;
+    struct CacheNubi;
+    mutable std::shared_ptr<CacheNubi> cache_nubi_;   // il rilievo dei cumuli, a tessere: solo disegno
     std::uint8_t ombra_giro_ = 0;
     V3 ombra_luce_{0, 0, 0};
 };

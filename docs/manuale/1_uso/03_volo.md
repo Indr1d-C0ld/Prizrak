@@ -405,6 +405,8 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **Dove si parte.** Le cinque missioni di pace partono **dalla Sosna**: fermo sulla soglia, prua 60, motori al minimo, carrello giù, freno di stazionamento tirato, 7000 kg di carburante. «Porta aperta» resta in aria: è lo scenario di guerra. Chi preferisce il vecchio modo, in OPZIONI, GENERALE, **PARTENZA: IN VOLO**. Dalla base gli orari del piano si spostano del tempo per arrivare al primo punto: 90 s di decollo (stima) più la strada a 850 km/h. L'ora del giorno non si sposta.
 
+**Le gambe e quel che si vede** (*versione 0.70.0*). La ruota tocca 2,33 m sotto il baricentro con la gamba tutta fuori; fermo, la molla si schiaccia di 0,25 m, e l'aereo è alto 4,6 m come nel dossier 01. Fino alla 0.69 la gamba era di 2,0 m: l'aereo stava 33 cm più basso del modello, e da fuori le ruote affondavano nella pista. Ora la ruota disegnata sta dove tocca: lo stelo rientra quanto la molla è schiacciata, e si vede accorciarsi all'atterraggio. Pancia e coda del modello stanno dove la fisica le fa strisciare. I nastri di prima si rivedono con la gamba di allora.
+
 **La torre non parla.** La Sosna non esiste, e lo Stöberhai ascolta. Dopo un secondo l'Ekran dice LAMPADA ROSSA; a 20 secondi LAMPADA VERDE. Partire prima non ferma nessuno, ma resta scritto.
 
 **Il foglio.** Sul blocco (`V`) c'è il terzo foglio, DECOLLO. In breve:

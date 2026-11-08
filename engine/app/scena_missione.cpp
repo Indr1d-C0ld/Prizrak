@@ -80,6 +80,7 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     opzioni_serie_ = opzioni_;
     pagina_opzioni_ = std::make_unique<PaginaOpzioni>(opzioni_, opzioni_serie_);
     dm_ = DatiMissione::carica(missione, volo_->terreno());
+    file_missione_ = missione;
     volo_->imposta_altri_siti(dm_.altri_siti);
     // il tavolo: venature del legno a retino (tavola 7)
     legno_.resize(640 * 480);
@@ -163,6 +164,14 @@ void ScenaMissione::prepara_missione() {
     nuova();
 }
 
+void ScenaMissione::uscita_dei_nastri_vecchi() {
+    if (dm_.uscita_vecchia[0] == 0.0 || dm_.rotta.empty()) return;
+    PuntoRotta& u = dm_.rotta.back();
+    u.lat = dm_.uscita_vecchia[0], u.lon = dm_.uscita_vecchia[1];
+    volo_->terreno().metri(u.lat, u.lon, u.x, u.y);
+    prepara_missione();
+}
+
 void ScenaMissione::apri_scelta() {
     ordini_.clear();
     std::vector<std::filesystem::path> file;
@@ -173,7 +182,13 @@ void ScenaMissione::apri_scelta() {
         for (const auto& e : std::filesystem::directory_iterator(cartella_missioni()))
             if (e.path().extension() == ".toml" && e.path().stem().string().rfind("rapida_", 0) != 0) file.push_back(e.path());
     for (const auto& f : file) {
-        const DatiMissione q = DatiMissione::carica(f.string(), volo_->terreno());
+        DatiMissione q;
+        try {
+            q = DatiMissione::carica(f.string(), volo_->terreno());
+        } catch (const std::exception& e) {
+            if (f.parent_path() == std::filesystem::path(dati_ + "/missioni")) throw;
+            continue;   // un file messo a mano fra quelle dell'editor, e sbagliato: non è un ordine
+        }
         VoceOrdine o;
         o.guerra = q.guerra_nel_foglio;
         o.file = f.string(), o.nome = q.nome, o.sommario = q.sommario, o.difficolta = q.difficolta, o.ordine = q.ordine, o.altri_siti = q.altri_siti;
@@ -281,6 +296,7 @@ void ScenaMissione::cambia_aiuti() {
 
 void ScenaMissione::usa_comandi(ServiziIngressi* s, const Comandi& attuali, const Comandi& serie) {
     comandi_ = attuali;
+    servizi_ = s;
     pagina_opzioni_->collega(s, &comandi_, serie, cartella_replay_);
 }
 
@@ -373,6 +389,7 @@ void ScenaMissione::scegli_ordine(int i) {
     const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
     nome_missione_ = std::filesystem::path(o.file).stem().string();
     dm_ = DatiMissione::carica(o.file, volo_->terreno());
+    file_missione_ = o.file;
     applica_quando();
     volo_->imposta_altri_siti(dm_.altri_siti);
     volo_->imposta_stato(stato_);
@@ -588,6 +605,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         for (auto& ch : tensione) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
         b7_.disegna(t, 320, 412, tensione, stato_.guerra_aperta || stato_.tensione >= 2.0 ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
+    if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 427, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
     b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
     for (const auto& [r, testo] : {std::pair{BOTTONE_VELOCE, "PARTITA VELOCE: 9"}, std::pair{BOTTONE_EDITOR, "EDITOR DELL'ORDINE: 0"}}) {
@@ -719,7 +737,7 @@ void ScenaMissione::fine_volo() {
     registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());
     {
         const EsitoProve e = volo_->esito_prove();
-        missione_->prove_finali(e.negabilita, !dm_.guerra && stato_.tensione + e.tensione >= TENSIONE_GUERRA);
+        missione_->prove_finali(e.negabilita, !dm_.guerra && std::max(stato_.tensione, dm_.tensione_minima) + e.tensione >= TENSIONE_GUERRA);
     }
     while (!scatti_attesi_.empty()) figurine_del_volo();   // quel che resta, col mondo di adesso che è quasi quello
     registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
@@ -727,7 +745,10 @@ void ScenaMissione::fine_volo() {
     ultimo_replay_.clear();
     // fra le sortite passa il tempo: quel che si è rotto resta, le colonne vanno avanti, qualcosa viene riparato
     if (!ordini_.empty()) {
+        // la tensione delle forze della missione era un'ipotesi del volo: al teatro resta quel che il volo ha aggiunto
+        const double aggiunta = std::max(dm_.tensione_minima - stato_.tensione, 0.0);
         stato_ = volo_->chiudi_sortita(registro_.secondi());
+        stato_.tensione = std::max(stato_.tensione - aggiunta, 0.0);
         salva_stato();
     }
     if (cartella_replay_.empty()) return;
@@ -796,7 +817,25 @@ void ScenaMissione::nuova() {
     registro_.testa.dati = impronta_dati_;
     registro_.testa.seme = volo_->difesa() ? volo_->difesa()->seme() : 0;
     registro_.testa.piano = piano_;
-    registro_.testa.stato = stato_.vuoto() ? std::string{} : stato_.in_testo();
+    // le forze della missione: se si parte con più tensione di quella del teatro, vale per questo volo e va sul nastro
+    StatoTeatro in_volo = stato_;
+    if (dm_.tensione_minima > in_volo.tensione || tensione_alzata_) {
+        in_volo.tensione = std::max(in_volo.tensione, dm_.tensione_minima);
+        volo_->imposta_stato(in_volo);   // anche per tornare indietro, se l'editor l'ha abbassata
+    }
+    tensione_alzata_ = dm_.tensione_minima > stato_.tensione;
+    registro_.testa.stato = in_volo.vuoto() && in_volo.tensione == 0.0 ? std::string{} : in_volo.in_testo();
+    registro_.testa.testo_missione.clear();
+    {
+        std::error_code e;
+        const auto qui = std::filesystem::weakly_canonical(std::filesystem::path(file_missione_).parent_path(), e);
+        if (!file_missione_.empty() && qui != std::filesystem::weakly_canonical(dati_ + "/missioni", e)) {
+            std::ifstream f(file_missione_, std::ios::binary);
+            std::ostringstream o;
+            o << f.rdbuf();
+            registro_.testa.testo_missione = o.str();
+        }
+    }
     registro_.testa.regole = opzioni_.regole.standard() ? std::string{} : opzioni_.regole.in_testo();
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino

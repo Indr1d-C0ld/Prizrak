@@ -31,6 +31,7 @@ struct DatiMissione {
     bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
     std::string regime;       // [meteo]: il tempo fissato dalla missione; vuoto, quello del teatro a quell'ora
+    double tensione_minima = 0.0;   // [forze]: la tensione con cui si parte, se il teatro ne ha meno. Vale per il volo; dopo resta quel che il volo ha aggiunto
     int ordine = 1;
     int ora[3] = {11, 0, 0};
     double partenza[4] = {50.5, 10.4, 300.0, 215.0};   // lat, lon, metri sul terreno, prua
@@ -44,6 +45,7 @@ struct DatiMissione {
     std::string colonna;               // una colonna: `mezzi` fuori uso
     int mezzi = 0;
     double punto_x = 0, punto_y = 0, punto_raggio_m = 0;   // un punto: una bomba entro il raggio
+    double punto_lat = 0, punto_lon = 0;
     std::string luogo;                 // una voce del catalogo: `strutture` fuori uso. Il punto resta per misurare lo scarto
     int strutture = 0;
     std::string nome_primari = "HPI";  // come si chiamano nel debriefing
@@ -62,6 +64,7 @@ struct DatiMissione {
     std::string orologio(double t) const;   // «11:24:07» al tempo t dalla partenza
     std::string in_toml() const;            // il file che carica() rilegge uguale: l'editor salva così (nodo 64)
     std::string codice_rapida;              // la partita veloce che l'ha generata, se è una
+    double uscita_vecchia[2] = {0.0, 0.0};  // dove stava l'ultimo punto prima della 0.70: per i nastri di allora
 };
 
 // Un secondo di volo, per l'analisi: non entra nella simulazione

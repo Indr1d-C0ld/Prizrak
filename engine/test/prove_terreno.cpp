@@ -138,3 +138,40 @@ TEST_CASE("resa: oltre il bordo, bassi sul suolo, sotto l'orizzonte c'è sempre 
         }
     CHECK(prove == 288);
 }
+
+// 0.70: niente compenetrazioni a vista. Gli oggetti a terra stanno sul suolo disegnato, i mezzi col pendio, le strutture all'angolo più basso
+TEST_CASE("oggetti a terra: sul suolo disegnato, un mezzo inclinato col pendio, una struttura che non galleggia") {
+    const auto t = Terreno::procedurale(257);
+    const auto luce = Colormap::carica(DATI + "/stile/luce.cmap", LIVELLI_LUCE);
+    const auto nebbia = Colormap::carica(DATI + "/stile/nebbia_giorno.cmap", LIVELLI_NEBBIA);
+    ResaTerreno r(t, luce, nebbia);
+    const Rettangolo vista{0, 0, 320, 240};
+    // da vicino il suolo disegnato è la maglia del terreno; da lontano il passo è più largo, e la quota disegnata è un'altra
+    const Camera vicina({0.0, 0.0, t.quota(0.0, 0.0) + 50.0}, 0.0, -20.0, 0.0, vista, 60.0);
+    for (const double x : {30.0, 77.0, -140.0}) CHECK(r.quota_disegnata(x, 40.0, vicina) == doctest::Approx(t.quota_maglia(x, 40.0)).epsilon(1e-6));
+    // il punto più ripido fra quelli vicini: lì un mezzo si inclina e una struttura scende all'angolo più basso
+    double xr = 0, yr = 0, pend = 0;
+    for (double x = -2000; x <= 2000; x += 100)
+        for (double y = -2000; y <= 2000; y += 100) {
+            const double g = std::abs(t.quota(x + 10, y) - t.quota(x - 10, y)) / 20.0;
+            if (g > pend) pend = g, xr = x, yr = y;
+        }
+    MESSAGE("pendenza " << pend * 100.0 << "% a " << xr << "," << yr);
+    const Camera cam({xr, yr - 300.0, t.quota(xr, yr) + 80.0}, 0.0, -15.0, 0.0, vista, 60.0);
+    Modello carro = Modello::carica(DATI + "/modelli/carro_t72.toml");
+    Modello casa = Modello::carica(DATI + "/modelli/blocco_caserma.toml");
+    Istanza i;
+    i.modello = &carro, i.x = xr, i.y = yr, i.z = t.quota(xr, yr), i.prua = 90.0;   // di traverso al pendio, che va da ovest a est
+    const Istanza m = r.posata(i, cam);
+    CHECK(std::abs(m.rollio) + std::abs(m.beccheggio) > 2.0);
+    i.modello = &casa;
+    const Istanza c = r.posata(i, cam);
+    // nessun angolo dell'impronta resta sopra il suolo disegnato
+    const double p = i.prua * 3.14159265358979 / 180.0;
+    for (const float a : {casa.impronta[0], casa.impronta[1]})
+        for (const float d : {casa.impronta[2], casa.impronta[3]})
+            CHECK(c.z <= r.quota_disegnata(xr + std::sin(p) * a + std::cos(p) * d, yr + std::cos(p) * a - std::sin(p) * d, cam) + 1e-6);
+    // in aria resta com'è
+    i.z += 30.0;
+    CHECK(r.posata(i, cam).z == i.z);
+}

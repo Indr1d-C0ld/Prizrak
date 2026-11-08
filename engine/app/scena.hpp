@@ -127,6 +127,7 @@ public:
     virtual const Opzioni* opzioni() const { return nullptr; }
     virtual bool chiede_uscita() const { return false; }   // dal menù di pausa
     virtual bool in_cattura() const { return false; }      // la pagina aspetta un tasto da assegnare
+    virtual void file_ricevuto(const std::string&) {}      // un file trascinato sulla finestra
     virtual void cambia_uscita() {}   // F10 con le opzioni: così resta anche per la prossima volta
     virtual void cambia_musica() {}   // Alt+M con le opzioni: anche questo resta
     virtual const char* brano() const { return nullptr; }   // la musica che ci vuole adesso: tema, briefing, furtivo, azione, vittoria, sconfitta

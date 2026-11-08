@@ -12,6 +12,7 @@ scenario = "slice_fulda"            # data/scenari/<scenario>.toml
 sommario = "La batteria di Reiterswiesen copre il varco della prima ondata."
 difficolta = "PRIMA MISSIONE"
 
+uscita_fino_alla_0_69 = [50.35, 10.55]   # i nastri di prima si rivedono con U dov'era
 guerra = true   # lo scenario «se salta tutto»: dopo questa, il teatro è in guerra aperta
 [meteo]
 regime = "tavola5"                  # il cielo sereno della tavola 5, fissato: è la prima missione, e il volo di prova del pilota
@@ -50,9 +51,9 @@ lon = 10.25
 tempo_s = 245
 
 [[rotta]]
-nome = "U"                          # uscita: di nuovo oltre il confine
-lat = 50.35
-lon = 10.55
+nome = "U"                          # uscita: di nuovo oltre il confine, 6 km dentro la RDT (fino alla 0.69 stava sulla linea)
+lat = 50.40
+lon = 10.58
 tempo_s = 381
 
 [obiettivi]

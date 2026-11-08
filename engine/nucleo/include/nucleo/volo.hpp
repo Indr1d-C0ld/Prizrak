@@ -142,7 +142,8 @@ public:
     // Volo livellato a quota, prua (gradi) e velocità date, con l'assetto e la manetta di equilibrio approssimati
     void inizia(double x, double y, double z, double prua_deg, double velocita, double carburante_kg);
     // Fermo sulle ruote, al minimo, sul suolo a quella quota
-    void inizia_a_terra(double x, double y, double z_suolo, double prua_deg, double carburante_kg);
+    // fermo sul suolo: il baricentro a quell'altezza sul suolo, la gamba meno quanto si schiaccia da fermo
+    void inizia_a_terra(double x, double y, double z_suolo, double prua_deg, double carburante_kg, double baricentro_m = 1.75);
     void contatto(const ContattoSuolo& c) { contatto_ = c; }
     const DatiAereo& dati() const { return d_; }
     bool scafo_a_terra() const { return scafo_terra_; }       // la pancia tocca

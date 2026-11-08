@@ -1,4 +1,7 @@
 #include "grafica/resa_terreno.hpp"
+#include <climits>
+#include <unordered_map>
+#include <mutex>
 
 #include <algorithm>
 #include <atomic>
@@ -216,6 +219,59 @@ bool ResaTerreno::in_ombra(int c, int r) const {
     return scuro;
 }
 
+double ResaTerreno::quota_disegnata(double x, double y, const Camera& cam) const {
+    const int nc = t_.colonne(), nr = t_.righe();
+    const double lato = t_.lato();
+    const double fc = std::clamp((x - t_.x(0)) / lato, 0.0, nc - 1.0001), fr = std::clamp((t_.y(0) - y) / lato, 0.0, nr - 1.0001);
+    // il blocco e il suo passo, come in disegna_banda
+    const int c0 = std::min(static_cast<int>(fc) / BLOCCO * BLOCCO, std::max(nc - 2, 0) / BLOCCO * BLOCCO), r0 = std::min(static_cast<int>(fr) / BLOCCO * BLOCCO, std::max(nr - 2, 0) / BLOCCO * BLOCCO);
+    const int c1 = std::min(c0 + BLOCCO, nc - 1), r1 = std::min(r0 + BLOCCO, nr - 1);
+    const auto& [zmin, zmax] = pre_->scatole[static_cast<std::size_t>(r0 / BLOCCO) * pre_->blocchi_c + c0 / BLOCCO];
+    const V3 cp = cam.pos();
+    const double xa = t_.x(c0), xb = t_.x(c1), y_a = t_.y(r1), y_b = t_.y(r0);
+    const double dx = std::max({xa - cp.x, 0.0, cp.x - xb}), dy = std::max({y_a - cp.y, 0.0, cp.y - y_b}), dz = std::max({zmin - cp.z, 0.0, cp.z - zmax});
+    const double d = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+    int s = 1;
+    while (s < PASSO_MASSIMO && cam.focale() * lato * (2 * s) / d <= pixel_per_cella) s *= 2;
+    // la cella del passo, e i due triangoli con la diagonale da (ci, ri) a (cj, rj)
+    const int ci = c0 + static_cast<int>((fc - c0) / s) * s, ri = r0 + static_cast<int>((fr - r0) / s) * s;
+    const int cj = std::min(ci + s, c1), rj = std::min(ri + s, r1);
+    const double tc = cj > ci ? (fc - ci) / (cj - ci) : 0.0, tr = rj > ri ? (fr - ri) / (rj - ri) : 0.0;
+    const double a = t_.quota_cella(ci, ri), b = t_.quota_cella(cj, ri), e = t_.quota_cella(ci, rj), q = t_.quota_cella(cj, rj);
+    return tc >= tr ? a + (b - a) * tc + (q - b) * tr : a + (e - a) * tr + (q - e) * tc;
+}
+
+Istanza ResaTerreno::posata(const Istanza& ist, const Camera& cam) const {
+    if (!ist.modello) return ist;
+    const Modello& m = *ist.modello;
+    if (m.categoria == "velivolo" || m.categoria == "arma") return ist;
+    const double suolo = t_.quota(ist.x, ist.y);
+    if (std::abs(ist.z - suolo) > 0.5) return ist;   // in aria, su un ponte, sopra un altro: non è posato sul suolo
+    // l'impronta: gli angoli del modello, girato con la sua prua
+    float x0 = m.impronta[0], x1 = m.impronta[1], y0 = m.impronta[2], y1 = m.impronta[3];
+    if (x0 == x1)   // un modello fatto senza carica(): l'impronta si misura qui
+        for (std::size_t i = 0; i + 2 < m.vertici.size(); i += 3)
+            x0 = std::min(x0, m.vertici[i]), x1 = std::max(x1, m.vertici[i]), y0 = std::min(y0, m.vertici[i + 1]), y1 = std::max(y1, m.vertici[i + 1]);
+    constexpr double G = std::numbers::pi / 180.0;
+    const double p = ist.prua * G, ax = std::sin(p), ay = std::cos(p), dx = std::cos(p), dy = -std::sin(p);
+    const auto h = [&](double a, double d) { return quota_disegnata(ist.x + ax * a + dx * d, ist.y + ay * a + dy * d, cam); };
+    const double av_s = h(x1, y0), av_d = h(x1, y1), di_s = h(x0, y0), di_d = h(x0, y1), qui = quota_disegnata(ist.x, ist.y, cam);
+    Istanza r = ist;
+    const std::string& k = m.categoria;
+    const bool mezzo = k == "veicolo" || k == "mezzo" || k == "lanciatore" || k == "radar" || k == "generatore" || k == "posto_comando";
+    const bool struttura = !mezzo || ist.relitto;
+    if (struttura) {
+        // la fondazione: all'angolo più basso, interrata a monte; dal lato a valle non galleggia mai
+        r.z = std::min({av_s, av_d, di_s, di_d, qui});
+    } else {
+        // un mezzo poggia sulle ruote o sui cingoli: al pendio sotto di lui, inclinato quanto il suolo
+        r.z = std::max((av_s + av_d + di_s + di_d) / 4.0, qui - 1.0);
+        if (ist.beccheggio == 0.0 && x1 > x0) r.beccheggio = std::clamp(std::atan2((av_s + av_d) - (di_s + di_d), 2.0 * (x1 - x0)) / G, -25.0, 25.0);
+        if (ist.rollio == 0.0 && y1 > y0) r.rollio = std::clamp(std::atan2((av_s + di_s) - (av_d + di_d), 2.0 * (y1 - y0)) / G, -25.0, 25.0);
+    }
+    return r;
+}
+
 void ResaTerreno::disegna_ombre(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze) const {
     // Facce proiettate lungo la luce sul suolo sotto il modello: un retino, non una luce. Una sorgente quasi all'orizzonte stende ombre lunghissime, e lì non si disegnano
     if (il_.termico || il_.ombre_modelli <= 0.0 || il_.sole.z < 0.04) return;
@@ -225,8 +281,9 @@ void ResaTerreno::disegna_ombre(Tela& tela, const Camera& cam, const std::vector
     const double f = cam.focale();
     const V3 cp = cam.pos(), s = il_.sole;
     std::vector<V3> mondo;
-    for (const auto& ist : istanze) {
-        if (!ist.modello) continue;
+    for (const auto& ist0 : istanze) {
+        if (!ist0.modello) continue;
+        const Istanza ist = posata(ist0, cam);
         const Modello& m = *ist.modello;
         const V3 centro{ist.x, ist.y, ist.z};
         const double dist_c = norma(centro - cp);
@@ -282,18 +339,177 @@ void ResaTerreno::disegna_ombre(Tela& tela, const Camera& cam, const std::vector
     }
 }
 
+// ---------- le nubi viste (nodo 70). La simulazione usa StratoNube::densita, che non cambia: qui si disegna soltanto. Tre generi, dal loro strato:
+// cumuli (spessi, non coperti del tutto, sotto i 5500 m), strati (il resto) e cirri (alti). I cumuli hanno un volume: un rilievo di nube sopra la base piatta,
+// con la cima al sole e la base in ombra. Il rilievo si calcola a tessere di 60 m, una volta, e resta: le nubi si muovono col vento, il rilievo con loro.
+namespace {
+
+double rumore_fine(double x, double y) {
+    return 0.5 * rumore_valore(x * 4.1 + 3.1, y * 4.1 - 1.7) + 0.3 * rumore_valore(x * 9.3 - 5.2, y * 9.3 + 2.9) + 0.2 * rumore_valore(x * 21.7 + 7.7, y * 21.7 - 4.4);
+}
+
+enum class GenereNube { strato, cumulo, cirro };
+
+GenereNube genere_di(const StratoNube& n, bool piene) {
+    if (n.base >= 5500.0) return GenereNube::cirro;
+    if (!piene) return GenereNube::strato;
+    const double h = n.cima - n.base;
+    if (h >= 800.0 && h <= 6000.0 && n.copertura <= 0.75) return GenereNube::cumulo;
+    return GenereNube::strato;
+}
+
+constexpr double CELLA_NUBE = 60.0;
+constexpr int LATO_TESSERA = 64;
+
+}  // namespace
+
+struct ResaTerreno::CacheNubi {
+    struct Tessera {
+        float h[(LATO_TESSERA + 1) * (LATO_TESSERA + 1)];
+    };
+    std::mutex m;
+    std::unordered_map<std::uint64_t, std::unique_ptr<Tessera>> tessere;
+
+    // il rilievo, da 0 (niente) a 1 (la cima dello strato), nelle coordinate dello strato (senza lo spostamento del vento)
+    static float rilievo(const StratoNube& n, double u, double y) {
+        // la cupola: sale piano dal bordo, e in cima i bozzi del cavolfiore, più piccoli
+        const double r = rumore_nube(u / n.scala, y / n.scala) + 0.06 * (rumore_fine(u / n.scala, y / n.scala) - 0.5);
+        const double d = std::clamp((soglia_nube(n.copertura) - r) / 0.24, 0.0, 1.0);
+        if (d <= 0.0) return 0.0f;
+        const double cupola = std::sqrt(std::max(1.0 - (1.0 - d) * (1.0 - d), 0.0));   // il profilo di un mezzo cerchio: fianchi tondi, cima larga
+        const double bozzi = rumore_fine(u / (n.scala * 0.4), y / (n.scala * 0.4));
+        return static_cast<float>(std::clamp(cupola * (0.8 + 0.2 * bozzi), 0.0, 1.0));
+    }
+    const Tessera* tessera(const StratoNube& n, std::int64_t ix, std::int64_t iy) {
+        const std::uint64_t chiave = (static_cast<std::uint64_t>(ix & 0xFFFFF) << 40) ^ (static_cast<std::uint64_t>(iy & 0xFFFFF) << 20) ^
+                                     (static_cast<std::uint64_t>(n.scala) * 2654435761ull) ^ (static_cast<std::uint64_t>(n.copertura * 1000.0) << 8) ^ static_cast<std::uint64_t>(n.base);
+        std::lock_guard<std::mutex> g(m);
+        auto& t = tessere[chiave];
+        if (!t) {
+            t = std::make_unique<Tessera>();
+            for (int j = 0; j <= LATO_TESSERA; ++j)
+                for (int i = 0; i <= LATO_TESSERA; ++i)
+                    t->h[j * (LATO_TESSERA + 1) + i] = rilievo(n, (static_cast<double>(ix) * LATO_TESSERA + i) * CELLA_NUBE, (static_cast<double>(iy) * LATO_TESSERA + j) * CELLA_NUBE);
+        }
+        return t.get();
+    }
+};
+
 void ResaTerreno::disegna_nubi(Tela& tela, const Camera& cam, const Rettangolo& v) const {
-    // Da sotto si vede la base, da sopra la cima; dentro, nient'altro. Chi è più vicino vince nello z-buffer, così le stelle e il terreno dietro una nube non si disegnano
+    CacheNubi& cache = *cache_nubi_;   // creata da disegna, prima delle fasce
     const double f = cam.focale();
     const int W = tela.larghezza();
     const V3 cp = cam.pos(), &av = cam.avanti(), &de = cam.destra(), &us = cam.su();
     const auto chiaro = [&](double lv) { return std::clamp(lv, 0.0, 30.999); };
-    const double lv_sotto = chiaro(il_.ambiente * 0.8 + il_.diffusa * 0.15), lv_sopra = chiaro(il_.ambiente + il_.diffusa * std::max(il_.sole.z, 0.25));
+    const double amb = il_.ambiente, dif = il_.diffusa * std::max(il_.sole.z, 0.0);
+    const double lv_sotto = chiaro(amb * 0.8 + dif * 0.15), lv_sopra = chiaro(amb + il_.diffusa * std::max(il_.sole.z, 0.25));
     // non bianco pieno: sopra le nubi l'HUD deve restare leggibile
     const auto base_colore = static_cast<std::uint8_t>(blocco::NEVE + 6);
     for (const StratoNube& n : il_.nubi) {
+        const GenereNube genere = genere_di(n, il_.nubi_piene);
+        const double spessore = std::max(n.cima - n.base, 1.0);
         const bool sotto = cp.z < n.base, sopra = cp.z > n.cima, dentro = !sotto && !sopra && n.copre(cp.x, cp.y);
         const std::uint8_t freddo = il_.termico ? ResaTermica::indice(il_.termico->aria - 6.5 * (n.base - cp.z * 0.0) / 1000.0) : std::uint8_t{0};
+        // il rilievo di un cumulo in un punto del mondo, con l'ultima tessera tenuta a mano
+        const CacheNubi::Tessera* ultima = nullptr;
+        std::int64_t ux = INT64_MIN, uy = INT64_MIN;
+        const auto rilievo = [&](double x, double y) {
+            const double u = (x - n.scarto_x) / CELLA_NUBE, w = y / CELLA_NUBE;
+            const double fu = std::floor(u), fw = std::floor(w);
+            const auto iu = static_cast<std::int64_t>(fu), iw = static_cast<std::int64_t>(fw);
+            const std::int64_t tx = iu >= 0 ? iu / LATO_TESSERA : (iu + 1) / LATO_TESSERA - 1, ty = iw >= 0 ? iw / LATO_TESSERA : (iw + 1) / LATO_TESSERA - 1;
+            if (tx != ux || ty != uy || !ultima) ultima = cache.tessera(n, tx, ty), ux = tx, uy = ty;
+            const int ci = static_cast<int>(iu - tx * LATO_TESSERA), cj = static_cast<int>(iw - ty * LATO_TESSERA);
+            const float* h = ultima->h + cj * (LATO_TESSERA + 1) + ci;
+            const double a = u - fu, b = w - fw;
+            return (h[0] * (1 - a) + h[1] * a) * (1 - b) + (h[LATO_TESSERA + 1] * (1 - a) + h[LATO_TESSERA + 2] * a) * b;
+        };
+        if (genere == GenereNube::cumulo && !il_.termico) {
+            // Il cumulo a blocchi di 2×2: il raggio al centro del blocco, poi i quattro pixel, ognuno col suo z-buffer, il suo retino e la sua foschia
+            for (int py0 = v.y; py0 < v.y + v.h; py0 += 2) {
+                const double sv = (cam.cy() - (py0 + 1.0)) / f;
+                for (int px0 = v.x; px0 < v.x + v.w; px0 += 2) {
+                    const double su = (px0 + 1.0 - cam.cx()) / f;
+                    const double dx = av.x + de.x * su + us.x * sv, dy = av.y + de.y * su + us.y * sv, dz = av.z + de.z * su + us.z * sv;
+                    const double norma = std::sqrt(dx * dx + dy * dy + dz * dz);
+                    double t0 = 0.0, t1 = 0.0;
+                    if (std::abs(dz) < 1e-6) {
+                        if (sotto || sopra) continue;
+                        t1 = 60000.0;
+                    } else {
+                        const double ta = (n.base - cp.z) / dz, tb = (n.cima - cp.z) / dz;
+                        t0 = std::max(std::min(ta, tb), 0.0), t1 = std::max(ta, tb);
+                    }
+                    t1 = std::min(t1, std::min(il_.visibilita * 1.4, 70000.0) / norma);
+                    if (t1 <= t0) continue;
+                    // c'è già qualcosa più vicino della fetta in tutti e quattro: niente da fare
+                    const float w0 = static_cast<float>(1.0 / std::max(t0, 1.0));
+                    bool serve = false;
+                    for (int q = 0; q < 4; ++q) {
+                        const int px = px0 + (q & 1), py = py0 + (q >> 1);
+                        if (px < v.x + v.w && py < v.y + v.h && zbuf_[static_cast<std::size_t>(py) * W + px] < w0) serve = true;
+                    }
+                    if (!serve) continue;
+                    const int passi = std::clamp(static_cast<int>((t1 - t0) * norma / 400.0), 5, 28);
+                    const double dt = (t1 - t0) / passi;
+                    const double sfasa = (BAYER4[py0 & 3][px0 & 3] - 7.5) / 32.0;
+                    double prima = t0, colpo = -1.0;
+                    const auto pieno = [&](double tt) {
+                        const double z = cp.z + dz * tt;
+                        if (z < n.base - 1.0) return false;
+                        const double h = rilievo(cp.x + dx * tt, cp.y + dy * tt);
+                        return h > 0.0 && z <= n.base + h * spessore;
+                    };
+                    for (int k = 0; k <= passi; ++k) {
+                        const double tt = t0 + dt * (k + (k == 0 ? 0.0 : sfasa));
+                        if (pieno(tt)) {
+                            double a = prima, b = tt;   // tre passi di bisezione: il bordo non fa scalini
+                            for (int r = 0; r < 3; ++r) {
+                                const double m = 0.5 * (a + b);
+                                if (pieno(m)) b = m;
+                                else a = m;
+                            }
+                            colpo = b;
+                            break;
+                        }
+                        prima = tt;
+                    }
+                    if (colpo < 0.0) continue;
+                    const double t = std::max(colpo, 1.0);
+                    const double x = cp.x + dx * t, y = cp.y + dy * t, z = cp.z + dz * t;
+                    const double h = rilievo(x, y);
+                    double lv;
+                    if (z <= n.base + 2.0 && dz > 0.0) {
+                        lv = chiaro(amb * 0.95 + dif * 0.22 - h * 2.0);   // la base, da sotto: grigia, più scura dove la nube è alta
+                    } else {
+                        // il fianco e la cima: la normale dal rilievo, la luce del Sole, più scuro verso il basso
+                        const double e = 2.0 * CELLA_NUBE;
+                        const double gx = (rilievo(x + e, y) - rilievo(x - e, y)) * spessore / (2 * e), gy = (rilievo(x, y + e) - rilievo(x, y - e)) * spessore / (2 * e);
+                        const double nn = std::sqrt(gx * gx + gy * gy + 1.0);
+                        const double lambert = std::max((-gx * il_.sole.x - gy * il_.sole.y + il_.sole.z) / nn, 0.0);
+                        const double alto = std::clamp((z - n.base) / spessore, 0.0, 1.0);
+                        // la nube in ombra non è nera: la luce le gira dentro. Più scura verso la base
+                        lv = chiaro((amb * 1.25 + il_.diffusa * (0.4 + 0.6 * lambert)) * (0.82 + 0.18 * alto));
+                    }
+                    const float iw = static_cast<float>(1.0 / t);
+                    const double nf = std::clamp(t * norma / il_.visibilita * 15.0, 0.0, 14.999);
+                    for (int q = 0; q < 4; ++q) {
+                        const int px = px0 + (q & 1), py = py0 + (q >> 1);
+                        if (px >= v.x + v.w || py >= v.y + v.h) continue;
+                        float& zp = zbuf_[static_cast<std::size_t>(py) * W + px];
+                        if (zp >= iw) continue;
+                        zp = iw;
+                        const int soglia = BAYER4[py & 3][px & 3];
+                        int kf = static_cast<int>(nf);
+                        if (soglia < (nf - kf) * 16) ++kf;
+                        int liv = static_cast<int>(lv);
+                        if (soglia < (lv - liv) * 16) ++liv;
+                        tela.riga(py)[px] = nebbia_(kf, luce_(liv, base_colore));
+                    }
+                }
+            }
+            continue;
+        }
         for (int py = v.y; py < v.y + v.h; ++py) {
             std::uint8_t* riga = tela.riga(py);
             float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
@@ -301,38 +517,228 @@ void ResaTerreno::disegna_nubi(Tela& tela, const Camera& cam, const Rettangolo& 
             const double sv = (cam.cy() - (py + 0.5)) / f;
             for (int px = v.x; px < v.x + v.w; ++px) {
                 const double su = (px + 0.5 - cam.cx()) / f;
-                const double dz = av.z + de.z * su + us.z * sv;
+                const double dx = av.x + de.x * su + us.x * sv, dy = av.y + de.y * su + us.y * sv, dz = av.z + de.z * su + us.z * sv;
+                const double norma = std::sqrt(dx * dx + dy * dy + dz * dz);
+                const int soglia = bayer[px & 3];
                 double t = 0.0, densita = 1.0, lv = lv_sotto;
-                if (dentro) {
-                    t = 150.0;   // dentro la nube si vede a poche decine di metri
-                } else {
-                    if (dz > 1e-5 && cp.z < n.base) t = (n.base - cp.z) / dz;
-                    else if (dz > 1e-5 && cp.z <= n.cima) t = (n.cima - cp.z) / dz, lv = lv_sopra;
-                    else if (dz < -1e-5 && cp.z > n.cima) t = (n.cima - cp.z) / dz, lv = lv_sopra;
-                    else if (dz < -1e-5 && cp.z >= n.base) t = (n.base - cp.z) / dz;
-                    else continue;
-                    if (t > 400000.0) continue;
+                {
+                    if (dentro) {
+                        t = 150.0;   // dentro la nube si vede a poche decine di metri
+                    } else {
+                        if (dz > 1e-5 && cp.z < n.base) t = (n.base - cp.z) / dz;
+                        else if (dz > 1e-5 && cp.z <= n.cima) t = (n.cima - cp.z) / dz, lv = lv_sopra;
+                        else if (dz < -1e-5 && cp.z > n.cima) t = (n.cima - cp.z) / dz, lv = lv_sopra;
+                        else if (dz < -1e-5 && cp.z >= n.base) t = (n.base - cp.z) / dz;
+                        else continue;
+                        if (t > 400000.0) continue;
+                        const float iw = static_cast<float>(1.0 / t);
+                        if (zr[px] >= iw) continue;
+                        const double x = cp.x + t * dx, y = cp.y + t * dy;
+                        densita = n.densita(x, y);
+                        if (genere == GenereNube::cirro) {
+                            // filamenti, stirati nel verso del vento: mai pieni, si vede attraverso
+                            const double u = (x - n.scarto_x) / n.scala;
+                            const double fil = rumore_valore(u * 0.35, y / n.scala * 3.2) * 0.6 + rumore_fine(u * 0.5, y / n.scala * 2.0) * 0.4;
+                            densita = std::clamp((fil - (1.0 - n.copertura) * 0.55 - 0.12) * 3.0, 0.0, 0.75);
+                            lv = chiaro(amb * 1.1 + il_.diffusa * std::max(il_.sole.z, 0.35) * 1.15);
+                        } else if (densita > 0.0) {
+                            // lo strato: ondulato. Da sotto più scuro dove è spesso, da sopra la luce cambia un poco
+                            // le onde dello strato, a due scale: da sotto chiazze più scure dove è spesso, da sopra un rilievo basso che prende il Sole
+                            const double u = (x - n.scarto_x), fine = rumore_fine(u / (n.scala * 0.25), y / (n.scala * 0.25)), largo = rumore_valore(u / (n.scala * 0.8), y / (n.scala * 0.8));
+                            if (lv == lv_sopra) {
+                                const double e = n.scala * 0.05;
+                                const double gx = rumore_fine((u + e) / (n.scala * 0.25), y / (n.scala * 0.25)) - fine, gy = rumore_fine(u / (n.scala * 0.25), (y + e) / (n.scala * 0.25)) - fine;
+                                const double luce = std::clamp(0.75 - 4.0 * (gx * il_.sole.x + gy * il_.sole.y), 0.4, 1.1);
+                                lv = chiaro((amb + il_.diffusa * std::max(il_.sole.z, 0.25) * luce) * (0.92 + 0.12 * largo));
+                            } else {
+                                lv = chiaro(lv_sotto * (0.62 + 0.3 * fine + 0.25 * largo) - std::min(spessore / 1500.0, 2.0));
+                                if (il_.pioggia_mm) lv = chiaro(lv - std::min(il_.pioggia_mm(x, y) * 0.9, 4.0));   // dove piove la base è più bassa e più scura: la stessa pioggia del radar
+                            }
+                        }
+                        if (densita <= 0.0) continue;
+                    }
                     const float iw = static_cast<float>(1.0 / t);
                     if (zr[px] >= iw) continue;
-                    densita = n.densita(cp.x + t * (av.x + de.x * su + us.x * sv), cp.y + t * (av.y + de.y * su + us.y * sv));
-                    if (densita <= 0.0) continue;
+                    if (densita * 16.0 < soglia + 0.5) continue;
+                    if (genere != GenereNube::cirro) zr[px] = iw;
                 }
-                const float iw = static_cast<float>(1.0 / t);
-                if (zr[px] >= iw) continue;
-                const int soglia = bayer[px & 3];
-                if (densita * 16.0 < soglia + 0.5) continue;
-                zr[px] = iw;
                 if (il_.termico) {
                     riga[px] = freddo;
                     continue;
                 }
-                const double dist = t * std::sqrt(1.0 + su * su + sv * sv);
+                const double dist = t * norma;
                 const double nf = std::clamp(dist / il_.visibilita * 15.0, 0.0, 14.999);
                 int kf = static_cast<int>(nf);
                 if (soglia < (nf - kf) * 16) ++kf;
                 int liv = static_cast<int>(lv);
                 if (soglia < (lv - liv) * 16) ++liv;
                 riga[px] = nebbia_(kf, luce_(liv, base_colore));
+            }
+        }
+    }
+}
+
+// Le torri dei temporali (nodo 70): la cella del radar meteo, col suo raggio, la sua base e la sua cima, diventa un cumulonembo col volume.
+// Il fusto, un poco più largo in alto, e l'incudine portata dal vento sotto la tropopausa. A blocchi di 2×2, come i cumuli
+void ResaTerreno::disegna_torri(Tela& tela, const Camera& cam, const Rettangolo& v) const {
+    const double f = cam.focale();
+    const int W = tela.larghezza();
+    const V3 cp = cam.pos(), &av = cam.avanti(), &de = cam.destra(), &us = cam.su();
+    const auto chiaro = [](double lv) { return std::clamp(lv, 0.0, 30.999); };
+    const double amb = il_.ambiente;
+    const auto base_colore = static_cast<std::uint8_t>(blocco::NEVE + 6);
+    for (const Illuminazione::Torre& c : il_.torri) {
+        const double R = c.raggio, H = std::max(c.cima - c.base, 1.0);
+        // dentro la torre o no: s è la frazione d'altezza, l'incudine si allarga e va col vento
+        const auto dentro = [&](double x, double y, double z) {
+            const double s = (z - c.base) / H;
+            if (s < 0.0 || s > 1.0) return false;
+            double cx = c.x, cy = c.y, r;
+            if (s < 0.8) r = R * (0.5 + 0.25 * s);
+            else if (s < 0.86) r = R * 0.72;
+            else {
+                const double a = (s - 0.86) / 0.14;
+                r = R * (0.72 + 1.9 * std::sqrt(a));
+                cx += c.vento_x * R * 1.6 * a, cy += c.vento_y * R * 1.6 * a;
+            }
+            const double dx = x - cx, dy = y - cy, ang = std::atan2(dy, dx);
+            r *= 0.82 + 0.36 * rumore_valore(ang * 2.0 + 7.0 + c.x * 1e-4, s * 9.0);
+            return dx * dx + dy * dy < r * r;
+        };
+        const double raggio_scatola = R * 3.4;
+        for (int py0 = v.y; py0 < v.y + v.h; py0 += 2) {
+            const double sv = (cam.cy() - (py0 + 1.0)) / f;
+            for (int px0 = v.x; px0 < v.x + v.w; px0 += 2) {
+                const double su = (px0 + 1.0 - cam.cx()) / f;
+                const double dx = av.x + de.x * su + us.x * sv, dy = av.y + de.y * su + us.y * sv, dz = av.z + de.z * su + us.z * sv;
+                const double norma = std::sqrt(dx * dx + dy * dy + dz * dz);
+                // il cilindro che la contiene, e la fetta fra base e cima
+                const double ox = cp.x - c.x, oy = cp.y - c.y;
+                const double qa = dx * dx + dy * dy, qb = 2.0 * (ox * dx + oy * dy), qc = ox * ox + oy * oy - raggio_scatola * raggio_scatola;
+                if (qa < 1e-12) continue;
+                const double disc = qb * qb - 4.0 * qa * qc;
+                if (disc < 0.0) continue;
+                double t0 = std::max((-qb - std::sqrt(disc)) / (2.0 * qa), 0.0), t1 = (-qb + std::sqrt(disc)) / (2.0 * qa);
+                if (std::abs(dz) > 1e-6) {
+                    const double ta = (c.base - cp.z) / dz, tb = (c.cima - cp.z) / dz;
+                    t0 = std::max(t0, std::min(ta, tb)), t1 = std::min(t1, std::max(ta, tb));
+                } else if (cp.z < c.base || cp.z > c.cima) {
+                    continue;
+                }
+                t1 = std::min(t1, 150000.0 / norma);
+                if (t1 <= t0) continue;
+                const float w0 = static_cast<float>(1.0 / std::max(t0, 1.0));
+                bool serve = false;
+                for (int q = 0; q < 4; ++q) {
+                    const int px = px0 + (q & 1), py = py0 + (q >> 1);
+                    if (px < v.x + v.w && py < v.y + v.h && zbuf_[static_cast<std::size_t>(py) * W + px] < w0) serve = true;
+                }
+                if (!serve) continue;
+                const int passi = std::clamp(static_cast<int>((t1 - t0) * norma / (R * 0.12)), 6, 48);
+                const double dt = (t1 - t0) / passi;
+                double prima = t0, colpo = -1.0;
+                const auto pieno = [&](double tt) { return dentro(cp.x + dx * tt, cp.y + dy * tt, cp.z + dz * tt); };
+                for (int k = 0; k <= passi; ++k) {
+                    const double tt = t0 + dt * k;
+                    if (pieno(tt)) {
+                        double a = prima, b = tt;
+                        for (int r = 0; r < 4; ++r) {
+                            const double m = 0.5 * (a + b);
+                            if (pieno(m)) b = m;
+                            else a = m;
+                        }
+                        colpo = b;
+                        break;
+                    }
+                    prima = tt;
+                }
+                if (colpo < 0.0) continue;
+                const double t = std::max(colpo, 1.0);
+                const double x = cp.x + dx * t, y = cp.y + dy * t, z = cp.z + dz * t, s = (z - c.base) / H;
+                double lv;
+                if (il_.termico) {
+                    lv = 0.0;
+                } else if (s < 0.02 && dz > 0.0) {
+                    lv = chiaro(amb * 0.55);   // la base: scura, quasi nera, come sotto un temporale
+                } else {
+                    // il fianco: la normale è orizzontale verso fuori; in cima all'incudine guarda in su
+                    double nx = x - c.x, ny = y - c.y;
+                    const double nn = std::max(std::hypot(nx, ny), 1.0);
+                    nx /= nn, ny /= nn;
+                    const double su_cima = std::clamp((s - 0.9) / 0.1, 0.0, 1.0);
+                    const double lambert = std::max((nx * il_.sole.x + ny * il_.sole.y) * (1.0 - su_cima) + il_.sole.z * (0.35 + 0.65 * su_cima), 0.0);
+                    lv = chiaro((amb * 1.1 + il_.diffusa * (0.3 + 0.7 * lambert)) * (0.7 + 0.3 * s) * (0.85 + 0.15 * c.forza));
+                }
+                const float iw = static_cast<float>(1.0 / t);
+                const double nf = std::clamp(t * norma / il_.visibilita * 15.0, 0.0, 14.999);
+                const std::uint8_t freddo = il_.termico ? ResaTermica::indice(il_.termico->aria - 6.5 * (z - cp.z) / 1000.0 - 20.0) : std::uint8_t{0};
+                for (int q = 0; q < 4; ++q) {
+                    const int px = px0 + (q & 1), py = py0 + (q >> 1);
+                    if (px >= v.x + v.w || py >= v.y + v.h) continue;
+                    float& zp = zbuf_[static_cast<std::size_t>(py) * W + px];
+                    if (zp >= iw) continue;
+                    zp = iw;
+                    if (il_.termico) {
+                        tela.riga(py)[px] = freddo;
+                        continue;
+                    }
+                    const int soglia = BAYER4[py & 3][px & 3];
+                    int kf = static_cast<int>(nf);
+                    if (soglia < (nf - kf) * 16) ++kf;
+                    int liv = static_cast<int>(lv);
+                    if (soglia < (lv - liv) * 16) ++liv;
+                    tela.riga(py)[px] = nebbia_(kf, luce_(liv, base_colore));
+                }
+            }
+        }
+    }
+}
+
+// La pioggia vista da lontano: veli grigi fra il suolo e la base delle nubi, dove la pioggia al suolo c'è davvero, la stessa del radar meteo.
+// Lungo il raggio, otto campioni sotto i 2000 m sul punto di vista o sotto la base: più pioggia attraversa, più il velo è fitto. A blocchi di 4×4
+void ResaTerreno::disegna_pioggia(Tela& tela, const Camera& cam, const Rettangolo& v) const {
+    if (il_.termico) return;
+    const double f = cam.focale();
+    const int W = tela.larghezza();
+    const V3 cp = cam.pos(), &av = cam.avanti(), &de = cam.destra(), &us = cam.su();
+    double base = 1e9;
+    for (const StratoNube& n : il_.nubi) base = std::min(base, n.base);
+    for (const auto& c : il_.torri) base = std::min(base, c.base);
+    if (base > 1e8) return;   // senza nubi non piove
+    const double lv = std::clamp(il_.ambiente * 0.95 + il_.diffusa * 0.12, 0.0, 30.999);
+    const auto colore = static_cast<std::uint8_t>(blocco::NEVE + 6);
+    for (int py0 = v.y; py0 < v.y + v.h; py0 += 4) {
+        const double sv = (cam.cy() - (py0 + 2.0)) / f;
+        for (int px0 = v.x; px0 < v.x + v.w; px0 += 4) {
+            const double su = (px0 + 2.0 - cam.cx()) / f;
+            const double dx = av.x + de.x * su + us.x * sv, dy = av.y + de.y * su + us.y * sv, dz = av.z + de.z * su + us.z * sv;
+            const double norma = std::sqrt(dx * dx + dy * dy + dz * dz);
+            // fin dove guarda il raggio: il suolo, o la base delle nubi, o 40 km
+            double t1 = 40000.0 / norma;
+            const float zb = zbuf_[static_cast<std::size_t>(py0 + 2 < v.y + v.h ? py0 + 2 : py0) * W + std::min(px0 + 2, v.x + v.w - 1)];
+            if (zb > 0.0f) t1 = std::min(t1, 1.0 / zb);
+            if (dz > 1e-5 && cp.z < base) t1 = std::min(t1, (base - cp.z) / dz);
+            if (cp.z > base && dz >= 0.0) continue;
+            double t0 = 0.0;
+            if (cp.z > base) t0 = (base - cp.z) / dz;
+            if (t1 <= t0) continue;
+            double somma = 0.0;
+            for (int k = 0; k < 8; ++k) {
+                const double t = t0 + (t1 - t0) * (k + 0.5) / 8.0;
+                somma += il_.pioggia_mm(cp.x + dx * t, cp.y + dy * t) * (t1 - t0) * norma / 8.0 / 1000.0;   // mm/h × km
+            }
+            // velo: da 1 mm/h per 10 km si comincia a vederlo; un temporale da vicino è un muro grigio. STIMA, per l'occhio
+            const double velo = std::min(1.0 - std::exp(-somma * 0.025), 0.75);
+            if (velo < 0.04) continue;
+            const double nf = std::clamp(t1 * norma * 0.5 / il_.visibilita * 15.0, 0.0, 14.999);
+            for (int q = 0; q < 16; ++q) {
+                const int px = px0 + (q & 3), py = py0 + (q >> 2);
+                if (px >= v.x + v.w || py >= v.y + v.h) continue;
+                const int soglia = BAYER4[py & 3][px & 3];
+                if (velo * 16.0 < soglia + 0.5) continue;
+                int kf = static_cast<int>(nf);
+                if (soglia < (nf - kf) * 16) ++kf;
+                tela.riga(py)[px] = nebbia_(kf, luce_(static_cast<int>(lv), colore));
             }
         }
     }
@@ -560,6 +966,11 @@ void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il
             ombra_giro_ = 1;
         }
     }
+    if (!il_.nubi.empty()) {
+        // la cache del rilievo delle nubi: si crea e si svuota qui, prima che le fasce la usino insieme
+        if (!cache_nubi_) cache_nubi_ = std::make_shared<CacheNubi>();
+        else if (cache_nubi_->tessere.size() > 6000) cache_nubi_->tessere.clear();
+    }
     const Rettangolo& vv = cam.vista();
     zbuf_.resize(static_cast<std::size_t>(tela.larghezza()) * tela.altezza());
     for (int y = vv.y; y < vv.y + vv.h; ++y)
@@ -615,7 +1026,7 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
         // l'ombra delle nubi: il Sole passa dalla nube sopra questo punto
         if (diretta > 0.0 && s.z > 0.05)
             for (const StratoNube& n : il_.nubi)
-                if (n.base > p.z && n.copre(p.x + s.x / s.z * (n.base - p.z), p.y + s.y / s.z * (n.base - p.z))) diretta *= 0.3;
+                if (n.base > p.z && n.copre(p.x + s.x / s.z * (n.base - p.z), p.y + s.y / s.z * (n.base - p.z))) diretta *= n.base >= 5500.0 ? 0.8 : 0.3;   // il cirro lascia passare quasi tutto
         double luce = il_.ambiente + diretta;
         if (!il_.dinamiche.empty()) luce = std::min(luce + piu_luce(p.x, p.y, p.z), 30.9);
         return Vertice{q.x, q.y, q.z, luce, norma(p - cp), p.x, p.y};
@@ -683,6 +1094,8 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
         }
     }
     disegna_oltre(tela, cam, banda.r);
+    if (il_.pioggia_mm) disegna_pioggia(tela, cam, banda.r);
+    if (!il_.torri.empty()) disegna_torri(tela, cam, banda.r);
     if (!il_.nubi.empty()) disegna_nubi(tela, cam, banda.r);
 }
 
@@ -697,7 +1110,8 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
     std::vector<V3> mondo, loc;
     std::vector<char> ruotato;
     std::vector<std::array<int, 2>> nascoste;
-    for (const auto& ist : istanze) {
+    for (const auto& ist0 : istanze) {
+        const Istanza ist = posata(ist0, cam);
         const Modello& m = *ist.modello;
         const V3 centro{ist.x, ist.y, ist.z};
         const double dist_c = norma(centro - cp);
@@ -722,6 +1136,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
             a = a * (1.0 / std::max(norma(a), 1e-9));
             const V3 o{pt.perno[0], pt.perno[1], pt.perno[2]};
             const double c = std::cos(ang), s = std::sin(ang);
+            const double corsa = k < ist.corse.size() ? ist.corse[k] : 0.0;
             for (int fi = pt.prima; fi <= pt.ultima; ++fi)
                 for (const int vi : m.facce[static_cast<std::size_t>(fi)]) {
                     auto& r = ruotato[static_cast<std::size_t>(vi)];
@@ -729,6 +1144,7 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                     r = 1;
                     const V3 v = loc[static_cast<std::size_t>(vi)] - o;   // Rodrigues
                     loc[static_cast<std::size_t>(vi)] = o + v * c + vettoriale(a, v) * s + a * (punto(a, v) * (1 - c));
+                    loc[static_cast<std::size_t>(vi)].z += corsa;
                 }
         }
         // assi del modello nel mondo: prua, poi beccheggio, poi rollio (come la Camera)
@@ -1007,7 +1423,7 @@ void ResaTerreno::disegna_conche(Tela& tela, const Camera& cam, const std::vecto
         if (il_.ombre_rilievo && in_ombra(q.c, q.r)) forza = 0.0;
         if (forza > 0.0 && so.z > 0.05)
             for (const StratoNube& n : il_.nubi)
-                if (n.base > q.z && n.copre(q.x + so.x / so.z * (n.base - q.z), q.y + so.y / so.z * (n.base - q.z))) forza *= 0.3;
+                if (n.base > q.z && n.copre(q.x + so.x / so.z * (n.base - q.z), q.y + so.y / so.z * (n.base - q.z))) forza *= n.base >= 5500.0 ? 0.8 : 0.3;
         const double tau = il_.termico ? std::exp(-il_.termico->beta_m * dist) : 0.0;
         const auto caldo = il_.termico ? ResaTermica::indice(tau * temperatura + (1.0 - tau) * il_.termico->aria) : std::uint8_t{0};
         const int kf0 = std::clamp(static_cast<int>(dist / il_.visibilita * 15.0), 0, 15);

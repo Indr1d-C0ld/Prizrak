@@ -9,6 +9,7 @@
 
 #include "missione.hpp"
 #include "missione_rapida.hpp"
+#include "replay.hpp"
 #include "scena_missione.hpp"
 #include "traffico_aereo.hpp"
 #include "volo_prova.hpp"
@@ -29,6 +30,56 @@ std::string cartella_prova() {
     const auto p = std::filesystem::temp_directory_path() / "prizrak_prove_editor";
     std::filesystem::create_directories(p);
     return p.string();
+}
+// una riga del pannello dell'editor (scena_editor.cpp): a sinistra o a destra della metà
+ClicSchermo riga(int i, bool destra = true) { return {ClicSchermo::Tipo::sinistro, destra ? 430 + 186 : 430 + 10, 44 + i * 19 + 8}; }
+enum { R_BERSAGLIO, R_ORA, R_SITUAZIONE, R_PARTENZA, R_DIFESE, R_TENSIONE, R_METEO, R_VENTO, R_FINESTRA, R_AGGIUNGI, R_TOGLI, R_TESTO, R_SALVA, R_PROVA, R_SCAMBIO, R_TORNA };
+// PRIZRAK_FOTO_EDITOR=cartella: le pagine si salvano, per guardarle
+void foto(ScenaMissione& m, const std::string& nome) {
+    const char* c = std::getenv("PRIZRAK_FOTO_EDITOR");
+    if (!c) return;
+    Tela t;
+    m.disegna(t, 0.0, {});
+    t.salva_bmp(std::string(c) + "/" + nome + ".bmp", m.palette());
+}
+void clic(ScenaMissione& m, ClicSchermo c) {
+    ComandiBanco k;
+    k.clic = c;
+    m.passo(k, 1.0 / 60.0);
+}
+// la tastiera e gli appunti, finti: quel che si scrive arriva una volta
+struct ServiziProva final : ServiziIngressi {
+    std::string da_scrivere, appunti;
+    bool scrive = false;
+    std::string nome_tasto(int) const override { return "?"; }
+    std::vector<StatoDispositivo> dispositivi() const override { return {}; }
+    void applica(const Comandi&) override {}
+    void cattura(bool) override {}
+    int tasto_catturato() override { return -1; }
+    bool salva(const Comandi&, const std::string&) override { return true; }
+    bool carica(const std::string&, Comandi&) override { return false; }
+    void scrittura(bool si) override { scrive = si; }
+    std::string scritto() override {
+        std::string s;
+        s.swap(da_scrivere);
+        return s;
+    }
+    bool negli_appunti(const std::string& s) override {
+        appunti = s;
+        return true;
+    }
+    std::string dagli_appunti() override { return appunti; }
+};
+// la scena degli ordini con l'editor aperto su «Porta aperta», che salva in una cartella sua
+std::unique_ptr<ScenaMissione> editor_aperto(const std::string& cartella) {
+    std::filesystem::remove_all(cartella);
+    auto m = std::make_unique<ScenaMissione>(DATI, DATI + "/missioni/porta_aperta.toml");
+    m->salva_replay_in(cartella);
+    m->apri_scelta();
+    ComandiBanco e;
+    e.mfd_tasto = 9;
+    m->passo(e, 1.0 / 60.0);
+    return m;
 }
 }  // namespace
 
@@ -95,6 +146,8 @@ TEST_CASE("editor: il file scritto si rilegge uguale") {
         CHECK(b.righe_modello == a.righe_modello);
         CHECK(b.decollo == a.decollo);
         CHECK(b.ora[0] == a.ora[0]);
+        CHECK(b.punto_raggio_m == a.punto_raggio_m);   // il punto di Waldheide, che fino alla 0.69 si perdeva
+        CHECK(b.punto_x == doctest::Approx(a.punto_x).epsilon(1e-6));
     }
 }
 
@@ -126,7 +179,7 @@ TEST_CASE("editor: un punto spostato rifà i tempi; si salva altrove, mai sopra 
     // salva e prova: il file nuovo nella cartella dell'editor, e si va al briefing
     const auto& v = m.dati_missione();
     (void)v;
-    c.clic = {ClicSchermo::Tipo::sinistro, 430 + 10, 64 + 8 * 22 + 5};   // SALVA E PROVA IN VOLO
+    c.clic = riga(R_PROVA);   // SALVA E PROVA IN VOLO
     m.passo(c, 1.0 / 60.0);
     CHECK(m.fase() == ScenaMissione::Fase::briefing);
     CHECK(std::filesystem::exists(cartella + "/missioni/porta_aperta.toml"));
@@ -154,4 +207,148 @@ TEST_CASE("editor: il consumo della stima è quello del modello, a 850 km/h e ba
     const double kg_s = (kg0 - v.aereo().carburante()) / 120.0;
     MESSAGE("consumo a 850 km/h, 200 m: " << kg_s << " kg/s, manetta " << manetta);
     CHECK(kg_s == doctest::Approx(1.15).epsilon(0.3));
+}
+
+TEST_CASE("editor: il bersaglio si sceglie fra quelli veri, dall'altra parte del confine, e il punto B ci va") {
+    const VoloProva& v = teatro();
+    const CalendarioAereo cal = CalendarioAereo::carica(DATI + "/traffico_aereo/rete.toml", v.terreno());
+    int quanti = 0;
+    for (int t = 1; t < ParametriRapida::N_TIPI; ++t)
+        for (const Bersaglio& b : bersagli_teatro(t, DATI, v.terreno(), v.luoghi())) {
+            CHECK_FALSE(cal.a_est(b.x, b.y));
+            CHECK((!b.posto.empty() || !b.colonna.empty() || !b.luogo.empty() || !b.primari.empty()));
+            ++quanti;
+        }
+    MESSAGE("bersagli nell'editor: " << quanti);
+    CHECK(quanti >= 10);
+    const std::string cartella = cartella_prova() + "/bersaglio";
+    auto m = editor_aperto(cartella);
+    REQUIRE(m->fase() == ScenaMissione::Fase::editor);
+    // tre in avanti: ogni volta un altro, e B sta sul bersaglio
+    std::set<std::string> visti;
+    for (int k = 0; k < 3; ++k) {
+        clic(*m, riga(R_BERSAGLIO));
+        const DatiMissione& d = m->missione_editor();
+        visti.insert(d.posto + d.colonna + d.luogo + (d.primari.empty() ? "" : d.primari[0]));
+        for (const auto& q : d.rotta)
+            if (q.nome == "B") CHECK_FALSE(cal.a_est(q.x, q.y));
+    }
+    CHECK(visti.size() == 3);
+    // si salva, e il file si rilegge col bersaglio nuovo
+    clic(*m, riga(R_SALVA));
+    const DatiMissione a = m->missione_editor();
+    const DatiMissione b = DatiMissione::carica(cartella + "/missioni/porta_aperta.toml", v.terreno());
+    CHECK(b.posto == a.posto);
+    CHECK(b.colonna == a.colonna);
+    CHECK(b.luogo == a.luogo);
+    CHECK(b.primari == a.primari);
+    CHECK(b.punto_raggio_m == 0.0);
+}
+
+TEST_CASE("editor: forze e meteo vanno nel file, e la tensione va sul nastro senza restare al teatro") {
+    const VoloProva& v = teatro();
+    const std::string cartella = cartella_prova() + "/forze";
+    auto m = editor_aperto(cartella);
+    REQUIRE(m->fase() == ScenaMissione::Fase::editor);
+    clic(*m, riga(R_TENSIONE));   // qualche domanda
+    clic(*m, riga(R_TENSIONE));   // allerta
+    CHECK(m->missione_editor().tensione_minima == doctest::Approx(1.0));
+    // il meteo: a destra fino al fronte freddo
+    for (int k = 0; k < 10 && m->missione_editor().regime != "fronte_freddo"; ++k) clic(*m, riga(R_METEO));
+    REQUIRE(m->missione_editor().regime == "fronte_freddo");
+    const double vento = m->missione_editor().vento_m_s;
+    CHECK(vento == doctest::Approx(8.0));
+    clic(*m, riga(R_VENTO, false));
+    CHECK(m->missione_editor().vento_m_s == doctest::Approx(vento - 0.5));
+    clic(*m, riga(R_BERSAGLIO));
+    foto(*m, "editor");
+    clic(*m, riga(R_PROVA));
+    REQUIRE(m->fase() == ScenaMissione::Fase::briefing);
+    const DatiMissione d = DatiMissione::carica(cartella + "/missioni/porta_aperta.toml", v.terreno());
+    CHECK(d.tensione_minima == doctest::Approx(1.0));
+    CHECK(d.regime == "fronte_freddo");
+    // il nastro: lo stato del volo ha la tensione, e il file della missione, che non è del gioco
+    CHECK(m->registro().testa.stato.find("E|1.0") != std::string::npos);
+    CHECK(m->registro().testa.testo_missione.find("tensione = 1.0") != std::string::npos);
+    // e il meteo del volo è quello: col fronte freddo nascono i temporali
+    CHECK(m->volo().meteo().regime == "fronte_freddo");
+}
+
+TEST_CASE("editor: il testo dell'ordine e il nome si scrivono, e il file prende il nome nuovo") {
+    const VoloProva& v = teatro();
+    const std::string cartella = cartella_prova() + "/testo";
+    auto m = editor_aperto(cartella);
+    ServiziProva s;
+    const Comandi serie = Comandi::carica(DATI + "/comandi/comandi.toml");
+    m->usa_comandi(&s, serie, serie);
+    clic(*m, riga(R_TESTO));
+    CHECK(s.scrive);
+    // il nome: si cancella tutto e si scrive; poi giù, alla prima riga dell'ordine, che si svuota e si riscrive
+    s.da_scrivere = std::string(40, '\b') + "Notte sul Rhön";
+    clic(*m, {ClicSchermo::Tipo::nessuno, 0, 0});
+    foto(*m, "testo");
+    std::size_t lettere = 0;   // quante ne ha la prima riga: tante volte indietro la svuotano, una in più la toglierebbe
+    for (const char ch : m->missione_editor().righe_modello.at(0)) lettere += (static_cast<unsigned char>(ch) & 0xC0) != 0x80;
+    s.da_scrivere = "\x02" + std::string(lettere, '\b') + "ORDINE SPECIALE № {ordine}\x1b";
+    clic(*m, {ClicSchermo::Tipo::nessuno, 0, 0});
+    CHECK_FALSE(s.scrive);
+    CHECK(m->fase() == ScenaMissione::Fase::editor);
+    CHECK(m->missione_editor().nome == "Notte sul Rhön");
+    REQUIRE_FALSE(m->missione_editor().righe_modello.empty());
+    CHECK(m->missione_editor().righe_modello[0] == "ORDINE SPECIALE № {ordine}");
+    clic(*m, riga(R_SALVA));
+    const std::string f = cartella + "/missioni/notte_sul_rh__n.toml";
+    REQUIRE(std::filesystem::exists(f));
+    const DatiMissione d = DatiMissione::carica(f, v.terreno());
+    CHECK(d.righe_modello[0] == "ORDINE SPECIALE № {ordine}");
+    CHECK(d.righe[0].find("{ordine}") == std::string::npos);   // il gioco riempie il segnaposto
+}
+
+TEST_CASE("editor: una missione passa dagli appunti e da un file trascinato; un testo sbagliato non entra") {
+    const std::string cartella = cartella_prova() + "/scambio";
+    auto m = editor_aperto(cartella);
+    ServiziProva s;
+    const Comandi serie = Comandi::carica(DATI + "/comandi/comandi.toml");
+    m->usa_comandi(&s, serie, serie);
+    clic(*m, riga(R_SCAMBIO, false));   // copia
+    REQUIRE(s.appunti.find("[[rotta]]") != std::string::npos);
+    // chi la riceve: la incolla col nome cambiato
+    const auto da = s.appunti.find("nome = \"");
+    s.appunti.replace(da, s.appunti.find('\n', da) - da, "nome = \"Ricevuta da un amico\"");
+    clic(*m, riga(R_SCAMBIO));   // incolla
+    CHECK(m->fase() == ScenaMissione::Fase::editor);
+    CHECK(m->missione_editor().nome == "Ricevuta da un amico");
+    CHECK(std::filesystem::exists(cartella + "/missioni/ricevuta_da_un_amico.toml"));
+    // un testo qualsiasi: niente file
+    const auto prima = std::distance(std::filesystem::directory_iterator(cartella + "/missioni"), {});
+    s.appunti = "ciao, ecco la missione";
+    clic(*m, riga(R_SCAMBIO));
+    CHECK(std::distance(std::filesystem::directory_iterator(cartella + "/missioni"), {}) == prima);
+    // un file trascinato sulla finestra
+    const std::string fuori = cartella_prova() + "/da_trascinare.toml";
+    {
+        std::string t = s.appunti;
+        std::ifstream g(cartella + "/missioni/ricevuta_da_un_amico.toml");
+        std::ostringstream o;
+        o << g.rdbuf();
+        t = o.str();
+        const auto n = t.find("nome = \"");
+        t.replace(n, t.find('\n', n) - n, "nome = \"Trascinata\"");
+        std::ofstream(fuori) << t;
+    }
+    m->file_ricevuto(fuori);
+    CHECK(m->missione_editor().nome == "Trascinata");
+    CHECK(std::filesystem::exists(cartella + "/missioni/trascinata.toml"));
+    m->file_ricevuto(DATI + "/regia/porta_aperta.prz");   // un nastro: va fra i replay
+    CHECK(std::filesystem::exists(cartella + "/porta_aperta.prz"));
+}
+
+TEST_CASE("nastro: porta il file della missione; i nastri di prima si leggono senza") {
+    RegistroComandi r = RegistroComandi::carica(DATI + "/regia/porta_aperta.prz");   // della 0.67: formato 6
+    CHECK(r.testa.testo_missione.empty());
+    r.testa.testo_missione = "nome = \"Prova\"\n# una missione dell'editor\n";
+    const RegistroComandi b = RegistroComandi::da_byte(r.in_byte());
+    CHECK(b.testa.testo_missione == r.testa.testo_missione);
+    CHECK(b.passi() == r.passi());
+    CHECK(b.testa.regole == r.testa.regole);
 }

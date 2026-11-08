@@ -28,10 +28,7 @@ double caso(std::uint32_t seme, int k) {
     return static_cast<double>((z ^ (z >> 31)) >> 11) * 0x1.0p-53;
 }
 
-struct Bersaglio {
-    std::string nome, riga_obiettivi, sommario, compito1, compito2, nome_primari;
-    double x = 0, y = 0;
-};
+
 
 std::string gradi(double v) {
     char b[24];
@@ -89,11 +86,26 @@ bool ParametriRapida::da_codice(const std::string& c, ParametriRapida& p) {
     return true;
 }
 
-MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, const Terreno& terreno, const Luoghi& luoghi) {
-    const std::uint32_t s = p.seme;
-    int tipo = p.tipo == ParametriRapida::tipo_a_caso ? 1 + static_cast<int>(caso(s, 1) * 5.0) : p.tipo;
-    tipo = std::clamp(tipo, 1, ParametriRapida::N_TIPI - 1);
-    // --- il bersaglio, fra quel che c'è davvero nel teatro
+std::vector<std::string> righe_compito(const Bersaglio& b) {
+    // la prima riga ha 20 caratteri dopo «2. Compito: », le altre 31 dopo il rientro: si va a capo all'ultimo spazio che ci sta
+    std::vector<std::string> r;
+    std::string resto = b.compito1 + " " + b.compito2;
+    std::size_t largo = 20;
+    while (!resto.empty()) {
+        std::size_t taglio = resto.size();
+        if (resto.size() > largo) {
+            taglio = resto.rfind(' ', largo);
+            if (taglio == std::string::npos || taglio == 0) taglio = largo;
+        }
+        r.push_back((r.empty() ? "2. Compito: " : "   ") + resto.substr(0, taglio));
+        resto.erase(0, std::min(taglio + 1, resto.size()));
+        largo = 31;
+    }
+    r.push_back("   Entro le {finestra}.");
+    return r;
+}
+
+std::vector<Bersaglio> bersagli_teatro(int tipo, const std::string& dati, const Terreno& terreno, const Luoghi& luoghi) {
     std::vector<Bersaglio> scelte;
     const auto piano = [&terreno](double lat, double lon, double& x, double& y) { terreno.metri(lat, lon, x, y); };
     const toml::table scen = toml::parse_file(dati + "/scenari/slice_fulda.toml");
@@ -107,6 +119,7 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
                 piano(n["lat"].value_or(0.0), n["lon"].value_or(0.0), b.x, b.y);
                 b.riga_obiettivi = "posto = \"" + b.nome + "\"\nprimari = [\"hpi\"]\nsecondari = [\"par\", \"cwar\"]";
                 b.sommario = "La batteria HAWK di " + b.nome + ".";
+                b.posto = b.nome, b.primari = {"hpi"}, b.secondari = {"par", "cwar"};
                 b.compito1 = "distruggere i due HPI";
                 b.compito2 = "della batteria di " + b.nome + ".";
                 b.nome_primari = "HPI";
@@ -123,6 +136,8 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
                 piano(n["lat"].value_or(0.0), n["lon"].value_or(0.0), b.x, b.y);
                 b.riga_obiettivi = tipo == ParametriRapida::radar ? "primari = [\"tps43e\"]\nsecondari = []\nnome_primari = \"TPS-43E\"" : "primari = [\"mcc_antenne\"]\nsecondari = [\"mcc_bunker\"]\nnome_primari = \"Antenne\"";
                 b.sommario = tipo == ParametriRapida::radar ? "Il radar TPS-43E della Wasserkuppe." : "Le antenne del centro di controllo di Lauda.";
+                b.primari = {tipo == ParametriRapida::radar ? "tps43e" : "mcc_antenne"};
+                if (tipo != ParametriRapida::radar) b.secondari = {"mcc_bunker"};
                 b.compito1 = tipo == ParametriRapida::radar ? "mettere fuori uso il radar" : "abbattere le antenne del";
                 b.compito2 = tipo == ParametriRapida::radar ? "TPS-43E della Wasserkuppe." : "centro di controllo di Lauda.";
                 b.nome_primari = tipo == ParametriRapida::radar ? "TPS-43E" : "Antenne";
@@ -141,6 +156,7 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
                 piano((*pt)[0].value_or(0.0), (*pt)[1].value_or(0.0), b.x, b.y);
                 b.riga_obiettivi = "colonna = \"" + b.nome + "\"\nmezzi = 2\nprimari = []\nsecondari = []\nnome_primari = \"Mezzi\"";
                 b.sommario = "In marcia: " + b.nome + ".";
+                b.colonna = b.nome, b.mezzi = 2;
                 b.compito1 = "fermare la colonna in marcia:";
                 b.compito2 = "due mezzi fuori uso.";
                 b.nome_primari = "Mezzi";
@@ -153,6 +169,7 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
             b.nome = l.nome, b.x = l.x, b.y = l.y;
             b.riga_obiettivi = "luogo = \"" + l.nome + "\"\nstrutture = 1\nprimari = []\nsecondari = []\nnome_primari = \"Strutture\"";
             b.sommario = "Il sito di " + l.nome + ".";
+            b.luogo = l.nome, b.strutture = 1;
             b.compito1 = "colpire una struttura del sito";
             b.compito2 = l.nome.substr(0, 31) + ".";
             b.nome_primari = "Strutture";
@@ -162,6 +179,18 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
     // il bersaglio deve stare dall'altra parte: la stessa linea con cui il gioco dice chi è dove
     const CalendarioAereo cal = CalendarioAereo::carica(dati + "/traffico_aereo/rete.toml", terreno);
     std::erase_if(scelte, [&cal](const Bersaglio& q) { return cal.a_est(q.x, q.y); });
+    for (auto& b : scelte) terreno.gradi(b.x, b.y, b.lat, b.lon), b.tipo = tipo;
+    return scelte;
+}
+
+MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, const Terreno& terreno, const Luoghi& luoghi) {
+    const std::uint32_t s = p.seme;
+    int tipo = p.tipo == ParametriRapida::tipo_a_caso ? 1 + static_cast<int>(caso(s, 1) * 5.0) : p.tipo;
+    tipo = std::clamp(tipo, 1, ParametriRapida::N_TIPI - 1);
+    // --- il bersaglio, fra quel che c'è davvero nel teatro
+    const CalendarioAereo cal = CalendarioAereo::carica(dati + "/traffico_aereo/rete.toml", terreno);
+    const std::vector<Bersaglio> scelte = bersagli_teatro(tipo, dati, terreno, luoghi);
+    const auto piano = [&terreno](double lat, double lon, double& x, double& y) { terreno.metri(lat, lon, x, y); };
     if (scelte.empty()) throw std::runtime_error(std::string("partita veloce: nel teatro non c'è nessun bersaglio di tipo ") + ParametriRapida::nome_tipo(tipo));
     const Bersaglio b = scelte[static_cast<std::size_t>(caso(s, 2) * static_cast<double>(scelte.size())) % scelte.size()];
 
@@ -191,11 +220,7 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
         const double costo = std::hypot(confine[i][0] - b.x, confine[i][1] - b.y) * (1.0 + 0.3 * caso(s, 4));
         if (costo < meglio) meglio = costo, esce = i;
     }
-    // verso est: dal bersaglio al confine, e oltre
-    const auto oltre = [&](const std::array<double, 2>& c, double metri) {
-        const double dx = c[0] - b.x, dy = c[1] - b.y, n = std::max(std::hypot(dx, dy), 1.0);
-        return std::array<double, 2>{c[0] + dx / n * metri, c[1] + dy / n * metri};
-    };
+    // verso il bersaglio, da un punto del confine
     const auto verso = [&](const std::array<double, 2>& c, double metri) {
         const double dx = b.x - c[0], dy = b.y - c[1], n = std::max(std::hypot(dx, dy), 1.0);
         return std::array<double, 2>{c[0] + dx / n * metri, c[1] + dy / n * metri};
@@ -263,12 +288,13 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
     t_ += righe_rotta;
     t_ += "\n[obiettivi]\n" + b.riga_obiettivi + "\nfinestra_s = " + std::to_string(static_cast<int>(std::lround(t_b + 600.0))) + "\nraggio_punto_m = 2000.0\nraggio_uscita_m = 3000.0\n";
     t_ += "\n[briefing]\ntimbro = \"SEGЯETISSIMO\"\nesemplare = \"Esemplare № 1\"\nprotocollo = \"Prot. № " + p.codice().substr(8) + "/R   17.10.86\"\nfoto = \"Foto 1  17.10.86\"\nrighe = [\n";
-    const std::vector<std::string> righe{"ORDINE DI COMBATTIMENTO № {ordine}", "al pilota del T-6S", "{data}, ore {ora}", "",
-                                         p.guerra ? "1. Situazione: guerra aperta." : "1. Situazione: pace. Nessuno",
-                                         p.guerra ? "   Nessuno chiede conto." : "   deve poter dire chi è stato.",
-                                         "2. Compito: " + b.compito1.substr(0, 20), "   " + b.compito1.substr(std::min<std::size_t>(20, b.compito1.size())), "   " + b.compito2, "   Entro le {finestra}.",
-                                         "3. Passare il confine a 1,", "   corsa d'attacco da PI,", "   rientro per 3 e U.", "4. Emissioni radar vietate.", "   Codice di missione: {codice}.",
-                                         p.in_volo ? "5. Già in volo, a est del" : "5. Decollo dalla Sosna.", p.in_volo ? "   confine, a 300 m." : "", "", "Il comandante del reggimento", "colonnello"};
+    std::vector<std::string> righe{"ORDINE DI COMBATTIMENTO № {ordine}", "al pilota del T-6S", "{data}, ore {ora}", "",
+                                   p.guerra ? "1. Situazione: guerra aperta." : "1. Situazione: pace. Nessuno",
+                                   p.guerra ? "   Nessuno chiede conto." : "   deve poter dire chi è stato."};
+    for (const auto& r : righe_compito(b)) righe.push_back(r);
+    for (const char* r : {"3. Passare il confine a 1,", "   corsa d'attacco da PI,", "   rientro per 3 e U.", "4. Emissioni radar vietate.", "   Codice di missione: {codice}.",
+                          p.in_volo ? "5. Già in volo, a est del" : "5. Decollo dalla Sosna.", p.in_volo ? "   confine, a 300 m." : "", "", "Il comandante del reggimento", "colonnello"})
+        righe.push_back(r);
     for (const auto& r : righe) t_ += "  \"" + r + "\",\n";
     t_ += "]\n";
     m.toml = t_;

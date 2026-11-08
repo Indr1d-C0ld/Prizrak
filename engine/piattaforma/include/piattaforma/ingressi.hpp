@@ -33,6 +33,7 @@ struct EventiFotogramma {
     bool cambia_musica = false;
     bool qualcosa = false;        // un tasto qualsiasi, un clic, un pulsante: per saltare l'intro
     int scena = 0;                // 1 banco di prova, 2 volo (una vista del cockpit; 0: invariata)
+    std::string file_lasciato;    // un file trascinato sulla finestra: una missione o un nastro di un altro
 };
 
 class Ingressi {
@@ -65,6 +66,13 @@ public:
         return t;
     }
     std::vector<StatoDispositivo> dispositivi() const;
+    // Dall'editor: si scrive. I tasti non fanno niente; il testo arriva qui, in UTF-8, con \b che cancella, \n a capo, \x1b per uscire, \x01 e \x02 su e giù
+    void scrittura(bool si);
+    std::string scritto() {
+        std::string s;
+        s.swap(scritto_);
+        return s;
+    }
 
 private:
     static constexpr std::size_t N_AZIONI = static_cast<std::size_t>(Azione::quante);
@@ -103,6 +111,8 @@ private:
     std::string ultima_sorgente_ = "—", ultimo_comando_ = "—";
     bool cattura_ = false;
     int tasto_catturato_ = -1;
+    bool scrittura_ = false;
+    std::string scritto_;
     std::map<std::uint32_t, double> manetta_ultima_;   // dove stava l'asse: la leva comanda solo quando si muove, così non ruba le manette a tasti e mouse
 };
 

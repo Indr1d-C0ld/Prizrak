@@ -34,6 +34,7 @@ struct Modello {
     std::vector<Materiale> materiali;
     std::vector<Parte> parti;
     float raggio = 0.0f;                    // raggio della sfera che lo contiene (per lo scarto)
+    float impronta[4]{};                    // x0, x1, y0, y1: il rettangolo sul suolo, per posarlo
     double massa_kg = 0.0, volume_m3 = 0.0; // il corpo: dal blocco [corpo] del file, per il modello di danno (tools/modelli/corpi.py)
     bool chiuso = false;                    // superficie chiusa e orientata (tools/modelli/verifica.py): le facce di spalle non si disegnano
 
@@ -48,6 +49,7 @@ struct Istanza {
     double prua = 0;              // gradi dal nord, senso orario (l'asse x del modello verso la prua)
     double beccheggio = 0, rollio = 0;   // gradi, per i velivoli e le armi in volo (muso su, ala destra giù)
     std::vector<double> angoli;   // gradi, uno per parte (le parti a giri continui li calcolano dal tempo)
+    std::vector<double> corse;    // metri verso l'alto del modello, uno per parte, dopo la rotazione: lo stelo di una gamba che si schiaccia
     bool relitto = false;         // distrutto: schiacciato, inclinato, annerito, antenne ferme
     float resta = 0.45f;          // del relitto: quanto ne resta in altezza
     float luce = 1.0f;            // meno di 1: annerito dal fumo, senza essere un relitto

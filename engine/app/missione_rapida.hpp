@@ -25,6 +25,19 @@ struct ParametriRapida {
     static const char* nome_ora(int o);
 };
 
+// Un bersaglio vero del teatro, dalla parte della NATO: per la partita veloce e per l'editor. Gli obiettivi sono quelli del file di missione
+struct Bersaglio {
+    std::string nome, riga_obiettivi, sommario, compito1, compito2, nome_primari;
+    std::string posto, colonna, luogo;
+    std::vector<std::string> primari, secondari;
+    int mezzi = 0, strutture = 0, tipo = 0;
+    double x = 0, y = 0, lat = 0, lon = 0;
+};
+// Il punto 2 dell'ordine per quel bersaglio: «2. Compito: …», a capo fra le parole, poi la finestra
+std::vector<std::string> righe_compito(const Bersaglio& b);
+// Quelli di un tipo (ParametriRapida::batteria … sito), a ovest del confine del gioco, sempre nello stesso ordine
+std::vector<Bersaglio> bersagli_teatro(int tipo, const std::string& dati, const Terreno& terreno, const Luoghi& luoghi);
+
 // Il bersaglio scelto e il testo del file. Lancia std::runtime_error se nel teatro non c'è niente di quel tipo
 struct MissioneRapida {
     std::string nome, toml, bersaglio;
