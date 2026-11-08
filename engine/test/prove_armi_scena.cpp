@@ -156,6 +156,41 @@ TEST_CASE("difesa: il centro assegna il bersaglio a una batteria sola, coi suoi 
     CHECK_FALSE(d.centro_sa());
 }
 
+TEST_CASE("difesa, 0.73.1: un radar di scoperta distrutto non dice più al centro le tracce che aveva quando si è rotto") {
+    const Terreno t = Terreno::piatto(4001, 100.0, 300.0);
+    const FirmaRadar firma = FirmaRadar::carica(DATI + "/aerei/prizrak/firma.toml");
+    for (const bool regola : {true, false}) {
+        DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", t, true);
+        d.correzioni_0731(regola);
+        const Istanza& h = d.istanze()[d.elementi()[static_cast<std::size_t>(elemento(d, "Wildflecken: HPI della sezione A"))].istanza];
+        BersaglioRadar b;
+        b.id = 1;
+        b.x = h.x - 28000.0, b.y = h.y, b.z = 1200.0, b.vx = 150.0;
+        b.avanti = {1, 0, 0}, b.destra = {0, -1, 0}, b.giu = {0, 0, -1};
+        double ts = 0.0;
+        for (int i = 0; i < 60 * 150 && !d.centro_sa(); ++i) {
+            ts += 1.0 / 60.0;
+            b.x += b.vx / 60.0;
+            d.passo(ts, 1.0 / 60.0, b, firma, 90.0, 0.0);
+            d.consuma_eventi();
+        }
+        REQUIRE(d.centro_sa());
+        // via tutti i radar di scoperta, mentre hanno la traccia; e il Prizrak se ne va
+        for (std::size_t k = 0; k < d.elementi().size(); ++k) {
+            const auto& e = d.elementi()[k];
+            if (e.radar >= 0 && !e.distrutto && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e")) d.segna_distrutto(e.nome);
+        }
+        b.x = h.x + 500000.0;
+        for (int i = 0; i < 60 * 60; ++i) {
+            ts += 1.0 / 60.0;
+            d.passo(ts, 1.0 / 60.0, b, firma, 90.0, 0.0);
+            d.consuma_eventi();
+        }
+        // con la regola il centro dimentica; fino alla 0.73.0 i radar rotti tenevano la traccia, e il centro «vedeva» per sempre
+        CHECK(d.centro_sa() == !regola);
+    }
+}
+
 TEST_CASE("difesa: via le antenne di Lauda il centro tace, e ogni batteria fa da sé") {
     const Terreno t = Terreno::piatto(4001, 100.0, 300.0);
     DifesaAerea d(DATI, DATI + "/scenari/slice_fulda.toml", t, true);

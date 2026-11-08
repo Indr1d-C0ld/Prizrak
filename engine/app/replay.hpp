@@ -62,7 +62,9 @@ private:
 };
 
 // L'impronta dei dati che decidono la simulazione (aerei, armi, danni, missioni, modelli, radar, scenari, sensori, siti,
-// terreno): due giocatori con la stessa impronta rivedono lo stesso volo. Non conta i tasti né l'aspetto.
-std::uint64_t impronta_dati(const std::string& cartella_dati);
+// terreno, luoghi; dalla 0.73.1 anche mondo, carta e traffico_aereo, che decidono urti, strade e voli): due giocatori con la
+// stessa impronta rivedono lo stesso volo. Non conta i tasti né l'aspetto. In fino_0730, se c'è, l'impronta calcolata come fino
+// alla 0.73.0, senza le tre cartelle nuove: è quella scritta sui nastri di prima
+std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fino_0730 = nullptr);
 
 }  // namespace prizrak

@@ -4,7 +4,7 @@
 
 nome = "Fra i temporali"
 ordine = 14
-data = "17 ottobre 1986"
+data = "1 luglio 1986"   # d'estate, coi temporali della stagione: il primo giorno di luglio con almeno una cella viva nella zona per tutte le fasi (0.73.1, misurato sul modello)
 ora_partenza = [15, 0, 0]
 scenario = "slice_fulda"
 altri_siti = true

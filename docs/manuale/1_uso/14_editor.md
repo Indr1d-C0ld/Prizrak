@@ -50,7 +50,7 @@ Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l
 | **Partenza** | Dalla Sosna, o già in volo |
 | **Difese** | Solo quelle del bersaglio, o tutto il teatro acceso |
 | **Tensione** | Quella che c'è nel teatro, o almeno *qualche domanda*, *allerta*, *crisi*, le stesse della scheda degli ordini. Con l'allerta chi guida i caccia decide su una traccia sconosciuta tre volte prima, i caccia d'allarme sono pronti in metà tempo e l'E-3 di crisi è in orbita (capitolo 6, §6.4.1); con la crisi l'ordine di decollo arriva in metà tempo, e radio e autenticazione sono quelle di chi è già sveglio. *Qualche domanda* non cambia i caccia: avvicina soltanto la soglia della guerra. Vale per questo volo: dopo, al teatro resta solo quel che il volo ha aggiunto. Se il volo porta la tensione oltre la soglia, è guerra: quella resta |
-| **Meteo** | Il tempo del teatro a quell'ora, o un regime fisso, a metà della sua vita: sereno ad aria ferma, alta pressione, strato basso, prefrontale, settore caldo, fronte freddo coi temporali, postfrontale coi cumuli. Nubi, pioggia e radar meteo vengono da lì |
+| **Meteo** | Il tempo del teatro a quell'ora, o un regime fisso, a metà della sua vita: sereno ad aria ferma, alta pressione, strato basso, prefrontale, settore caldo, fronte freddo coi temporali, postfrontale coi cumuli. Nubi, pioggia e radar meteo vengono da lì. Col regime fisso il tempo passa: le nubi vanno col vento, e le celle nascono e muoiono secondo la stagione della data (dalla 0.73.1) |
 | **Turbolenza** | Col regime fisso, il vento al suolo da cui viene la turbolenza, di mezzo m/s; parte da quello del regime |
 | **Finestra** | Di un minuto |
 

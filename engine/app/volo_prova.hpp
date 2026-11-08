@@ -941,6 +941,8 @@ private:
     // Il traffico aereo (nodo 48): solo da vedere, come le strade. Si carica al primo disegno
     std::unique_ptr<CalendarioAereo> calendario_;
     bool calendario_provato_ = false;
+    std::optional<ConfineInterno> confine_;   // il confine interno, per sapere dove scoppia una bomba (0.73.1); si legge al primo scoppio
+    LatoColpo lato_colpo(double x, double y);
     std::string regime_calendario_;   // il regime fissato con cui è stato fatto il calendario
     std::vector<std::unique_ptr<Modello>> modelli_voli_;   // uno per tipo, al primo che si vede
     std::vector<Istanza> voli_istanze_;
@@ -1435,6 +1437,7 @@ private:
     Tela hud_strato_;                                  // l'HUD si disegna qui, e poi sopra il mondo, con l'alone
     std::array<std::array<std::uint8_t, 256>, 2> alone_{};   // ogni colore mescolato col verde: accanto al tratto, in diagonale
     bool alone_pronto_ = false;
+    Palette alone_palette_;   // la palette su cui sono fatte: a ogni cambio di luce si rifanno (0.73.1; prima restavano quelle del primo fotogramma)
     std::array<double, 2> carta_off_{0.0, 0.0};
     bool suolo_attivo_ = false, suolo_dura_ = false, suolo_cabrata_ = false, suolo_automatico_prima_ = false;
     double suolo_h_ = SUOLO_AUTO_MIN_M, suolo_gamma_ = 0.0, suolo_v_ = 0.0, suolo_manetta_ = 0.0, suolo_analogica_ = -1.0;

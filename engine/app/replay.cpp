@@ -402,15 +402,18 @@ RegistroComandi RegistroComandi::carica(const std::string& percorso) {
     return da_byte(byte);
 }
 
-std::uint64_t impronta_dati(const std::string& cartella_dati) {
+std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fino_0730) {
     namespace fs = std::filesystem;
-    static const char* CARTELLE[] = {"aerei", "armi", "danni", "missioni", "modelli", "radar", "scenari", "sensori", "siti", "terreno", "luoghi"};
+    // le prime undici sono quelle fino alla 0.73.0, nello stesso ordine: l'impronta di allora è quella a metà strada
+    static const char* CARTELLE[] = {"aerei", "armi", "danni", "missioni", "modelli", "radar", "scenari", "sensori", "siti", "terreno", "luoghi", "mondo", "carta", "traffico_aereo"};
+    constexpr std::size_t FINO_0730 = 11;
     std::uint64_t h = 14695981039346656037ull;
     const auto mescola = [&h](const char* p, std::size_t n) {
         for (std::size_t i = 0; i < n; ++i) h = (h ^ static_cast<unsigned char>(p[i])) * 1099511628211ull;
     };
-    for (const char* c : CARTELLE) {
-        const fs::path base = fs::path(cartella_dati) / c;
+    for (std::size_t i = 0; i < std::size(CARTELLE); ++i) {
+        if (i == FINO_0730 && fino_0730) *fino_0730 = h;
+        const fs::path base = fs::path(cartella_dati) / CARTELLE[i];
         if (!fs::exists(base)) continue;
         std::vector<fs::path> file;
         for (const auto& e : fs::recursive_directory_iterator(base))

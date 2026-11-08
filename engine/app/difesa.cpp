@@ -303,9 +303,20 @@ void DifesaAerea::segna_distrutto(const std::string& nome) {
         if (e.nome == nome && !e.distrutto) metti_fuori_uso(e);
 }
 
-void DifesaAerea::colpo(double x, double y, double z, const std::string& testata) {
+void DifesaAerea::dopo_colpo(const LatoColpo& lato, bool nato_colpita) {
+    // In pace la NATO libera le armi quando le cade una bomba (dossier 23 §8.1). Fino alla 0.73.0 bastava una bomba qualunque, anche
+    // nella RDT; dalla 0.73.1 solo a ovest del confine, o su un pezzo suo. Di là la sentono al più gli osservatori sul confine: l'allerta
+    if (!correzioni_0731_ || !lato.est || nato_colpita) {
+        colpita_da_ = std::min(colpita_da_, t_ + allerta_ritardo_s_);
+    } else if (lato.dal_confine_m <= SENTITA_DAL_CONFINE_M) {
+        if (allerta_fino_ < t_) allerta_da_ = t_ + allerta_ritardo_s_;
+        allerta_fino_ = t_ + allerta_ritardo_s_ + allerta_durata_s_;
+    }
+}
+
+void DifesaAerea::colpo(double x, double y, double z, const std::string& testata, const LatoColpo& lato) {
     ++colpi_;
-    colpita_da_ = std::min(colpita_da_, t_ + allerta_ritardo_s_);
+    bool nato = false;
     for (std::size_t k = 0; k < elementi_.size(); ++k) {
         ElementoSito& e = elementi_[k];
         if (e.distrutto) continue;
@@ -315,21 +326,26 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
         const double d = std::sqrt((ist.x - x) * (ist.x - x) + (ist.y - y) * (ist.y - y) + (ist.z - z) * (ist.z - z));
         const double u = 0.5 * (scarto(seme_, 5000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
         if (u < v->p_distruzione(d)) {
+            nato = true;
             metti_fuori_uso(e);
             eventi_.push_back({TipoEvento::distrutto_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
             // l'allarme: una batteria colpita lo dice a tutte, e per un po' non si perde tempo (dossier 04 §4.4, ADW rosso; le durate sono quelle dell'allerta ESM)
             if (allerta_fino_ < t_) allerta_da_ = t_ + allerta_ritardo_s_;
             allerta_fino_ = t_ + allerta_ritardo_s_ + allerta_durata_s_;
-        } else if (u < v->p_danno(d) && !e.danneggiato) {
-            e.danneggiato = true;
-            eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+        } else if (u < v->p_danno(d)) {
+            nato = true;   // colpito, anche se era già danneggiato
+            if (!e.danneggiato) {
+                e.danneggiato = true;
+                eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+            }
         }
     }
+    dopo_colpo(lato, nato);
 }
 
-void DifesaAerea::colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi) {
+void DifesaAerea::colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi, const LatoColpo& lato) {
     ++colpi_;
-    colpita_da_ = std::min(colpita_da_, t_ + allerta_ritardo_s_);
+    bool nato = false;
     for (std::size_t k = 0; k < elementi_.size(); ++k) {
         ElementoSito& e = elementi_[k];
         if (e.distrutto || !danni_sito_.contro(e.ruolo, testata)) continue;
@@ -345,15 +361,20 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
         const double sch = cl->schegge ? DanniCorpi::p_schegge(W_kg, d, sagoma_di(f)) * (riparo ? 0.1 : 1.0) : 0.0;
         const double us = 0.5 * (scarto(seme_, 15000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
         if (es.stato == StatoCorpo::grave || es.stato == StatoCorpo::crollato || us < sch) {
+            nato = true;
             metti_fuori_uso(e);
             eventi_.push_back({TipoEvento::distrutto_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
             if (allerta_fino_ < t_) allerta_da_ = t_ + allerta_ritardo_s_;
             allerta_fino_ = t_ + allerta_ritardo_s_ + allerta_durata_s_;
-        } else if ((es.stato == StatoCorpo::lieve || us < 2.0 * sch) && !e.danneggiato) {
-            e.danneggiato = true;
-            eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+        } else if (es.stato == StatoCorpo::lieve || us < 2.0 * sch) {
+            nato = true;
+            if (!e.danneggiato) {
+                e.danneggiato = true;
+                eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+            }
         }
     }
+    dopo_colpo(lato, nato);
 }
 
 void DifesaAerea::cambia(Batteria& b, StatoBatteria s) {
@@ -506,7 +527,7 @@ BersaglioRadar DifesaAerea::dove_mira(int id, const BersaglioRadar& p) const {
     BersaglioRadar q = p;
     if (id < 0)
         for (const auto& r : radar_)
-            if (const TracciaRadar* k = r->traccia_di(id)) {
+            if (const TracciaRadar* k = correzioni_0731_ && !r->acceso() ? nullptr : r->traccia_di(id)) {
                 q.x = k->x, q.y = k->y;
                 break;
             }
@@ -520,7 +541,7 @@ void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
     for (const auto& e : elementi_)
         if (e.radar >= 0 && (e.ruolo == "par" || e.ruolo == "cwar" || e.ruolo == "tps43e")) {
             const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
-            if (!r.traccia_senza_risposta()) continue;
+            if (!r.traccia_senza_risposta() || (correzioni_0731_ && !r.acceso())) continue;   // rotto, tiene le tracce di quando vedeva: non le dice più a nessuno (0.73.1)
             vede = true;
             if (centro_.mirato == 0) centro_.mirato = r.senza_risposta_vicina();
         }
@@ -567,7 +588,7 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     for (const auto& e : elementi_) {
         if (e.radar < 0 || e.batteria != indice) continue;
         const Radar& r = *radar_[static_cast<std::size_t>(e.radar)];
-        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia_senza_risposta()) {   // chi risponde all'IFF non è un problema
+        if ((e.ruolo == "par" || e.ruolo == "cwar") && r.traccia_senza_risposta() && (!correzioni_0731_ || r.acceso())) {   // chi risponde all'IFF non è un problema; un radar rotto non scopre (0.73.1)
             scoperto = true;
             if (scelta == 0) scelta = r.senza_risposta_vicina();
         }

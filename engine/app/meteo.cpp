@@ -98,7 +98,7 @@ Meteo Meteo::carica(const std::string& percorso) {
     return m;
 }
 
-StatoMeteo Meteo::stato(const Regime& r, double f, double ora_giorno, double tempo_h) const {
+StatoMeteo Meteo::stato(const Regime& r, double f, double ora_giorno, double tempo_h, bool col_vento) const {
     StatoMeteo s;
     s.regime = r.nome;
     s.visibilita_m = r.visibilita.at(f);
@@ -115,8 +115,14 @@ StatoMeteo Meteo::stato(const Regime& r, double f, double ora_giorno, double tem
         n.base = suolo_m_ + q.base.at(f), n.cima = suolo_m_ + q.cima.at(f);
         n.copertura = q.copertura.at(f);
         n.scala = q.scala;
-        // le nubi vanno col vento: verso est, tre volte quello al suolo (STIMA)
-        n.scarto_x = -3.0 * s.vento_m_s * tempo_h * 3600.0;
+        if (col_vento) {
+            // le nubi vanno col vento che c'è a metà dello strato, nella sua direzione (0.73.1). Chi simula e chi disegna leggono lo stesso campo
+            const auto v = s.vento_a(0.5 * (q.base.at(f) + q.cima.at(f)));
+            n.scarto_x = v[0] * tempo_h * 3600.0, n.scarto_y = v[1] * tempo_h * 3600.0;
+        } else {
+            // fino alla 0.73.0: tre volte il vento al suolo (STIMA), e sempre verso ovest, qualunque fosse la direzione
+            n.scarto_x = -3.0 * s.vento_m_s * tempo_h * 3600.0;
+        }
         if (n.copertura > 0.0) s.strati.push_back(n);
     }
     // la nebbia di radiazione: dopo mezzanotte nelle notti serene, finché il Sole non la scioglie (dossier 07 §3.4). Sta nelle valli, a banchi: colline e cielo restano fuori, e dall'alto si vede bianca sotto
@@ -132,14 +138,14 @@ StatoMeteo Meteo::stato(const Regime& r, double f, double ora_giorno, double tem
     return s;
 }
 
-StatoMeteo Meteo::a(int giorno_anno, double ora) const {
+StatoMeteo Meteo::a(int giorno_anno, double ora, bool col_vento) const {
     if (tratti_.empty()) return {};
     const double h = (giorno_anno - 1) * 24.0 + ora;
     const auto it = std::upper_bound(tratti_.begin(), tratti_.end(), h, [](double v, const Tratto& t) { return v < t.fine_h; });
     const Tratto& t = it == tratti_.end() ? tratti_.back() : *it;
     const double f = std::clamp((h - t.inizio_h) / std::max(t.fine_h - t.inizio_h, 1e-6), 0.0, 1.0);
     const Regime& r = regimi_[static_cast<std::size_t>(t.regime)];
-    StatoMeteo o = stato(r, f, std::fmod(ora + 24.0, 24.0), h);
+    StatoMeteo o = stato(r, f, std::fmod(ora + 24.0, 24.0), h, col_vento);
     aggiungi_celle(o, r, f, giorno_anno, h);
     return o;
 }
@@ -295,7 +301,19 @@ bool Meteo::ha_regime(const std::string& nome) const {
 
 StatoMeteo Meteo::fisso(const std::string& regime) const {
     for (const Regime& r : regimi_)
-        if (r.nome == regime) return stato(r, 0.5, 12.0, 0.0);
+        if (r.nome == regime) return stato(r, 0.5, 12.0, 0.0, false);
+    throw std::runtime_error("meteo: regime sconosciuto: " + regime);
+}
+
+StatoMeteo Meteo::fisso(const std::string& regime, int giorno_anno, double ora) const {
+    // i valori restano quelli di metà vita, e il mezzogiorno (niente nebbia della notte); passa solo il tempo, per ciò che si muove
+    const double h = (giorno_anno - 1) * 24.0 + ora;
+    for (const Regime& r : regimi_)
+        if (r.nome == regime) {
+            StatoMeteo o = stato(r, 0.5, 12.0, h, true);
+            aggiungi_celle(o, r, 0.5, giorno_anno, h);
+            return o;
+        }
     throw std::runtime_error("meteo: regime sconosciuto: " + regime);
 }
 
@@ -304,13 +322,16 @@ std::string Meteo::previsione(int giorno_anno, double ora, const StatoMeteo& ver
     const std::uint64_t k = static_cast<std::uint64_t>(giorno_anno) * 100 + static_cast<std::uint64_t>(ora);
     const auto intero = [](double v) { return std::to_string(static_cast<int>(std::lround(v))); };
     std::string testo;
-    if (vero.strati.empty()) {
+    // 0.73.1: la base è quella più bassa (НГО, dossier 07 §3.8), non quella del primo strato del file, che nel prefrontale è lo strato alto.
+    // La nebbia delle valli non è una nube: ha la sua voce, e non entra né nella base né negli ottavi. Solo testo del briefing
+    const std::size_t nubi = vero.strati.size() - (vero.nebbia && !vero.strati.empty() ? 1 : 0);   // la nebbia è sempre l'ultimo strato
+    if (nubi == 0) {
         testo = "sereno,";
     } else {
-        const StratoNube& n = vero.strati.front();
-        double base = n.base - suolo_m_;
+        double base = 1e9, libero = 1.0;
+        for (std::size_t i = 0; i < nubi; ++i) base = std::min(base, vero.strati[i].base - suolo_m_), libero *= 1.0 - vero.strati[i].copertura;
         if (estrai(seme_, k, 3) < 0.2) base *= estrai(seme_, k, 4) < 0.5 ? 0.6 : 1.5;
-        testo = intero(vero.copertura() * 8.0) + "/8 di nubi, base " + intero(std::max(std::round(base / 50.0) * 50.0, 0.0)) + " m,";
+        testo = intero((1.0 - libero) * 8.0) + "/8 di nubi, base " + intero(std::max(std::round(base / 50.0) * 50.0, 0.0)) + " m,";
     }
     double vis = vero.visibilita_m / 1000.0;
     if (estrai(seme_, k, 5) < 0.25) vis *= estrai(seme_, k, 6) < 0.5 ? 0.6 : 1.6;

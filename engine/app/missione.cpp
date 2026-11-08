@@ -53,6 +53,16 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.nome = t["nome"].value_or(std::string{"?"});
     d.ordine = t["ordine"].value_or(1);
     d.data = t["data"].value_or(std::string{});
+    {
+        // «1 luglio 1986»: il giorno dell'anno del 1986, che non è bisestile. Fino alla 0.73.0 la data era solo testo, e si volava il 17 ottobre
+        static const char* MESI[] = {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"};
+        static constexpr int GIORNI[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        int g = 0, anno = 0;
+        char mese[16] = {};
+        if (std::sscanf(d.data.c_str(), "%d %15s %d", &g, mese, &anno) == 3 && anno == 1986)
+            for (int m = 0, prima = 0; m < 12; prima += GIORNI[m], ++m)
+                if (std::string(mese) == MESI[m] && g >= 1 && g <= GIORNI[m]) d.giorno_foglio = prima + g, d.mese_foglio = m + 1;
+    }
     d.scenario = t["scenario"].value_or(d.scenario);
     d.altri_siti = t["altri_siti"].value_or(d.altri_siti);
     d.guerra = d.guerra_nel_foglio = t["guerra"].value_or(d.guerra);

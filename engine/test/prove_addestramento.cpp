@@ -9,6 +9,7 @@
 #include <string>
 #include <tuple>
 
+#include "meteo.hpp"
 #include "missione.hpp"
 #include "traffico_aereo.hpp"
 #include "replay.hpp"
@@ -474,4 +475,24 @@ TEST_CASE("addestramento: sedici righe stanno nel foglio, e le frecce le scorron
     CHECK(m.dati_missione().nome == "Di traverso all'E-3");
     CHECK_FALSE(m.volo().orbite_awacs().empty());
     foto(m, "addestramento_e3_briefing");
+}
+
+TEST_CASE("addestramento, 0.73.1: l'esercizio 14 vola d'estate, e nella sua zona c'è almeno una cella viva per tutte le fasi") {
+    const DatiMissione d = DatiMissione::carica(DATI + "/addestramento/es14_temporali.toml", teatro().terreno());
+    REQUIRE(d.giorno_foglio == 182);   // il 1° luglio 1986
+    CHECK(d.mese_foglio == 7);
+    CHECK(d.giorno_del_volo(true) == 182);
+    CHECK(d.giorno_del_volo(false) == 290);   // con la regola spenta, il 17 ottobre come prima
+    REQUIRE(d.regime == "fronte_freddo");
+    REQUIRE(d.esercizio.zona_raggio_m > 0.0);
+    const Meteo m = Meteo::carica(DATI + "/scenari/meteo.toml");
+    const double ora0 = d.ora[0] + d.ora[1] / 60.0 + d.ora[2] / 3600.0;
+    // le tre fasi: 30 s, il punto B (210 s previsti), un minuto. Sei minuti dalla partenza, a passi di 10 s
+    for (double s = 0.0; s <= 360.0; s += 10.0) {
+        const StatoMeteo st = m.fisso(d.regime, d.giorno_foglio, ora0 + s / 3600.0);
+        int vive = 0;
+        for (const CellaMeteo& c : st.celle)
+            if (c.vive(st.tempo_h) > 0.1 && std::hypot(c.x(st.tempo_h) - d.esercizio.zona_x, c.y(st.tempo_h) - d.esercizio.zona_y) < d.esercizio.zona_raggio_m) ++vive;
+        CHECK(vive >= 1);
+    }
 }

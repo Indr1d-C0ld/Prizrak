@@ -95,7 +95,7 @@ le barre del PRMG: sono gli stessi punti con cui il giudice chiude le fasi del c
 | 11 | Di traverso all'E-3 | 2ª · 21:30, allerta | in volo, a 300 m, nella RDT | con l'E-3 di crisi a ovest: al traverso entro 3°, poi di fronte, poi di nuovo al traverso; contano i secondi in traccia dell'E-3 (§13.3, capitolo 6, §6.4.1) |
 | 12 | Il rientro | 2ª · 16:00, alta pressione | in volo, vicino al confine | nel corridoio fino alla Sosna, col lampo pronto; alla quarta virata; finale e pista |
 | 13 | Un motore solo | 2ª · 14:00, alta pressione | in volo, in sottovento | l'istruttore spegne il motore destro; terza e quarta virata, finale e pista su un motore |
-| 14 | Fra i temporali | 2ª · 15:00, fronte freddo | in volo, a 1700 m sul suolo | il radar meteo sulla pagina MET; al punto B girando attorno alle celle; fuori dal fronte. Conta la pioggia dove si vola |
+| 14 | Fra i temporali | 2ª · 1° luglio, 15:00, fronte freddo | in volo, a 1700 m sul suolo | il radar meteo sulla pagina MET; al punto B girando attorno alle celle; fuori dal fronte. Conta la pioggia dove si vola. Dalla 0.73.1 si vola d'estate, il 1° luglio: il fronte fisso ha le celle della stagione, e nella zona ce n'è almeno una viva per tutte le fasi |
 | 15 | Il poligono | 2ª · 11:30, sereno | in volo, a est di Ohrdruf | al PI in orario; torretta, laser e baie, la KAB-500L al consenso dell'HUD; conta lo scarto della bomba dal bersaglio; poi baie chiuse e via |
 
 Da dove vengono i numeri:

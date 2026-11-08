@@ -495,6 +495,20 @@ TEST_CASE("replay: un nastro alterato o scritto con altri dati si denuncia") {
     CHECK(a.dati_diversi());
     CHECK(a.versione_diversa());
 
+    // 0.73.1: l'impronta conta anche mondo, carta e traffico aereo. Un nastro di prima porta quella di allora, e coi dati di allora non si denuncia
+    std::uint64_t allora = 0;
+    const std::uint64_t ora = impronta_dati(DATI, &allora);
+    REQUIRE(ora != allora);
+    RegistroComandi prima = v.nastro;
+    prima.testa.dati = allora;
+    prima.testa.versione = "0.73.0";
+    CHECK_FALSE(ScenaReplay(DATI, prima).dati_diversi());
+    prima.testa.versione = PRIZRAK_VERSIONE;
+    CHECK(ScenaReplay(DATI, prima).dati_diversi());
+    RegistroComandi dopo = v.nastro;
+    dopo.testa.versione = "0.73.0";
+    CHECK(ScenaReplay(DATI, dopo).dati_diversi());   // l'impronta nuova su un nastro di prima: non è quella di allora
+
     RegistroComandi manca = v.nastro;
     manca.testa.missione = "non_esiste";
     CHECK_THROWS_WITH_AS(ScenaReplay(DATI, manca), doctest::Contains("non_esiste"), std::runtime_error);
@@ -514,6 +528,19 @@ TEST_CASE("replay: l'impronta dei dati cambia coi dati, non coi comandi") {
     CHECK(impronta_dati(d.string()) == h);
     std::ofstream(d / "radar" / "a.toml") << "x = 2\n";
     CHECK(impronta_dati(d.string()) != h);
+    // 0.73.1: mondo, carta e traffico aereo decidono urti, strade e voli. Quella di allora non li conta, e senza di loro è la stessa
+    const std::uint64_t senza = impronta_dati(d.string());
+    std::uint64_t allora = 0;
+    CHECK(impronta_dati(d.string(), &allora) == senza);
+    CHECK(allora == senza);
+    for (const char* c : {"mondo", "carta", "traffico_aereo"}) {
+        fs::create_directories(d / c);
+        std::ofstream(d / c / "x.toml") << "y = 1\n";
+        const std::uint64_t prima = impronta_dati(d.string());
+        std::ofstream(d / c / "x.toml") << "y = 2\n";
+        CHECK(impronta_dati(d.string(), &allora) != prima);
+        CHECK(allora == senza);
+    }
     fs::remove_all(d);
 }
 
@@ -866,6 +893,7 @@ RegistroComandi volo_breve(int passi, double dt, bool come_prima, const std::str
     ScenaMissione m(DATI, FILE_MISSIONE);
     m.opzioni_gioco().regole.passo_esatto = !come_prima;
     m.opzioni_gioco().regole.correzioni_0727 = versione == PRIZRAK_VERSIONE;
+    m.opzioni_gioco().regole.correzioni_0731 = versione == PRIZRAK_VERSIONE;
     m.passo(invio(), dt);
     PilotaProva pilota;
     for (int i = 0; i < passi && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), dt);

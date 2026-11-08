@@ -240,7 +240,7 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     const double xd = std::clamp((xa + xb - ld) / 2.0, ter.ovest(), std::max(ter.ovest(), ter.est() - ld));
     const double yd = std::clamp((ya + yb - ad) / 2.0, ter.sud(), std::max(ter.sud(), ter.nord() - ad));
     disegna_carta(t, VistaCarta(xd, yd, xd + ld, yd + ad, rc), true);
-    b7_.disegna(t, 312, 24, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + (dm_.mese == 11 ? ".11.86" : ".10.86"), tinta::S_NERO, Allinea::destra);
+    b7_.disegna(t, 312, 24, "ANALISI DEL VOLO DEL " + dm_.data.substr(0, dm_.data.find(' ')) + ("." + std::string(dm_.mese_del_volo(data_del_foglio_) < 10 ? "0" : "") + std::to_string(dm_.mese_del_volo(data_del_foglio_)) + ".86"), tinta::S_NERO, Allinea::destra);
     b10i_.disegna(t, 20, 268, "prevista", tinta::MATITA_ROSSA + 1);
     b10i_.disegna(t, 110, 268, "volata", tinta::PENNA);
     b10i_.disegna(t, 190, 268, "scoperto", tinta::MATITA_BLU + 1);

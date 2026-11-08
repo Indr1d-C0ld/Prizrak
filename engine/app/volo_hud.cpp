@@ -681,9 +681,10 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.togli_ritaglio();
     disegna_indice_sgancio(t, cam, r, o);
     // il bordo: attorno a ogni tratto il mondo si scurisce verso un verde cupo, di più accanto, di meno in diagonale, uguale su tutto l'HUD
-    if (!alone_pronto_) {
-        // una volta sola: per ogni colore, il più vicino della palette alla sua mescolanza col verde
+    if (!alone_pronto_ || !(alone_palette_ == pal_)) {
+        // per ogni colore, il più vicino della palette alla sua mescolanza col verde. Si rifà quando la palette cambia: giorno, crepuscolo, notte e le mescolanze fra loro. Solo disegno
         alone_pronto_ = true;
+        alone_palette_ = pal_;
         for (int i = 0; i < 256; ++i) {
             const auto c = pal_.rgb(i);
             // lo stesso bordo scuro dappertutto, sul cielo e sul terreno: l'HUD ha un solo stile (richiesta dell'utente). Non è la luce vera, è per leggere

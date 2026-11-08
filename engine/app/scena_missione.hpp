@@ -66,6 +66,7 @@ public:
     // --- replay (nodo 8) ---
     // il nastro del volo: parte dal decollo e, a volo finito, ha l'impronta finale, l'esito e il voto
     const RegistroComandi& registro() const { return registro_; }
+    std::uint64_t impronta_dati_0730() const { return impronta_dati_0730_; }   // l'impronta dei dati come fino alla 0.73.0 (impronta_dati)
     // Riparte come dopo l'Invio del briefing: stessi dati, interfaccia e difesa del primo decollo (per rigiocare il nastro)
     void decolla();
     // Il piano di volo con cui decollare, invece di quello della missione (dal nastro)
@@ -246,6 +247,8 @@ private:
     RegolazioniBrandeggio regolazioni_;
     RegistroComandi registro_;
     std::vector<VoloProva::Punto> piano_;   // la rotta del prossimo decollo: quella della missione, cambiata nel briefing
+    bool data_del_foglio_ = false;           // si vola il giorno della `data` del file (gli esercizi, dalla 0.73.1)
+    std::uint64_t impronta_dati_0730_ = 0;   // prima di impronta_dati_, che la riempie: come la calcolava la 0.73.0, per i nastri di prima
     std::uint64_t impronta_dati_ = 0;
     mutable double azione_fino_s_ = -1.0;   // solo per la musica: fuori dalla simulazione
     std::string cartella_replay_, ultimo_replay_;

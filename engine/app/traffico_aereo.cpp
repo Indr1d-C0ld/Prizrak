@@ -248,6 +248,56 @@ bool CalendarioAereo::a_est(double x, double y) const {
     return dentro;
 }
 
+ConfineInterno ConfineInterno::carica(const std::string& file, const Terreno& terreno) {
+    toml::table radice;
+    try {
+        radice = toml::parse_file(file);
+    } catch (const toml::parse_error& e) {
+        throw std::runtime_error(file + ": riga " + std::to_string(e.source().begin.line) + ": " + std::string(e.description()));
+    }
+    ConfineInterno c;
+    if (const auto* l = radice["confine"]["linea"].as_array()) {
+        for (const auto& n : *l) {
+            const auto* q = n.as_array();
+            if (!q || q->size() != 2) throw std::runtime_error(file + ": [confine] linea");
+            double x = 0, y = 0;
+            terreno.metri((*q)[0].value_or(0.0), (*q)[1].value_or(0.0), x, y);
+            c.linea.push_back({x, y});
+        }
+        c.poligono_est = c.linea;
+        if (!c.poligono_est.empty()) {
+            constexpr double LONTANO = 2.0e6;   // come in CalendarioAereo::carica
+            const auto primo = c.poligono_est.front(), ultimo = c.poligono_est.back();
+            c.poligono_est.insert(c.poligono_est.begin(), {primo[0], primo[1] + LONTANO});
+            c.poligono_est.insert(c.poligono_est.begin(), {primo[0] + LONTANO, primo[1] + LONTANO});
+            c.poligono_est.push_back({ultimo[0], ultimo[1] - LONTANO});
+            c.poligono_est.push_back({ultimo[0] + LONTANO, ultimo[1] - LONTANO});
+        }
+    }
+    return c;
+}
+
+bool ConfineInterno::a_est(double x, double y) const {
+    if (poligono_est.size() < 3) return false;
+    bool dentro = false;
+    for (std::size_t i = 0, j = poligono_est.size() - 1; i < poligono_est.size(); j = i++) {
+        const auto& a = poligono_est[i];
+        const auto& b = poligono_est[j];
+        if ((a[1] > y) != (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) dentro = !dentro;
+    }
+    return dentro;
+}
+
+double ConfineInterno::distanza(double x, double y) const {
+    double d = 1e18;
+    for (std::size_t i = 0; i + 1 < linea.size(); ++i) {
+        const double ax = linea[i][0], ay = linea[i][1], bx = linea[i + 1][0] - ax, by = linea[i + 1][1] - ay;
+        const double l2 = bx * bx + by * by, s = l2 > 0.0 ? std::clamp(((x - ax) * bx + (y - ay) * by) / l2, 0.0, 1.0) : 0.0;
+        d = std::min(d, std::hypot(x - ax - s * bx, y - ay - s * by));
+    }
+    return d;
+}
+
 void VoloCalendario::cade(double t, const Suolo& suolo) {
     const PosaVolo p = posa(t);
     std::vector<Punto> nuovi;

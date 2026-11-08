@@ -1757,6 +1757,72 @@ TEST_CASE("meteo: il vento cresce con la quota e viene dal regime") {
     CHECK(m.vento_a(1000.0)[0] == 0.0);
 }
 
+TEST_CASE("meteo, 0.73.1: col regime fisso il tempo passa e i temporali ci sono; le nubi vanno col vento in quota, nella sua direzione") {
+    const Meteo m = Meteo::carica(DATI + "/scenari/meteo.toml");
+    // fronte freddo il 15 luglio: con l'orologio fermo, come fino alla 0.73.0, nessuna cella; col tempo che passa, quelle del regime (15 l'ora a metà vita)
+    CHECK(m.fisso("fronte_freddo").celle.empty());
+    std::size_t celle = 0;
+    for (int h = 0; h < 24; ++h) celle += m.fisso("fronte_freddo", 196, h + 0.5).celle.size();
+    CHECK(celle >= 24 * 5);
+    // i valori restano quelli di metà vita, sempre uguali, e di notte niente nebbia
+    for (const char* r : {"sereno", "strato", "prefrontale", "settore_caldo", "fronte_freddo", "postfrontale"}) {
+        const StatoMeteo fermo = m.fisso(r), notte = m.fisso(r, 290, 4.0);
+        CHECK(notte.vento_m_s == fermo.vento_m_s);
+        CHECK(notte.visibilita_m == fermo.visibilita_m);
+        CHECK(notte.copertura() == fermo.copertura());
+        CHECK_FALSE(notte.nebbia);
+    }
+    // ogni strato va col vento che c'è a metà di lui, verso dove soffia: dopo un'ora il campo è lo stesso, portato dal vento
+    for (const char* r : {"strato", "prefrontale", "fronte_freddo"}) {
+        const StatoMeteo a = m.fisso(r, 196, 12.0), b = m.fisso(r, 196, 13.0);
+        REQUIRE(a.strati.size() == b.strati.size());
+        for (std::size_t i = 0; i < a.strati.size(); ++i) {
+            const StratoNube &n = a.strati[i], &q = b.strati[i];
+            const double dx = q.scarto_x - n.scarto_x, dy = q.scarto_y - n.scarto_y;
+            const auto w = a.vento_a(0.5 * (n.base + n.cima) - 350.0);   // il suolo di meteo.toml
+            CHECK(dx == doctest::Approx(w[0] * 3600.0).epsilon(1e-9));
+            CHECK(dy == doctest::Approx(w[1] * 3600.0).epsilon(1e-9));
+            for (double x = -30000.0; x <= 30000.0; x += 7500.0)
+                for (double y = -30000.0; y <= 30000.0; y += 7500.0) CHECK(q.densita(x + dx, y + dy) == doctest::Approx(n.densita(x, y)).epsilon(1e-6));
+        }
+    }
+    // «strato» viene da est: va verso ovest; il fronte freddo da ovest: verso est
+    CHECK(m.fisso("strato", 196, 13.0).strati[0].scarto_x < m.fisso("strato", 196, 12.0).strati[0].scarto_x);
+    CHECK(m.fisso("fronte_freddo", 196, 13.0).strati[0].scarto_x > m.fisso("fronte_freddo", 196, 12.0).strati[0].scarto_x);
+    // spenta (nastri di prima): tre volte il vento al suolo, verso ovest, qualunque sia la direzione
+    for (int ora = 0; ora < 24; ora += 5) {
+        const StatoMeteo s = m.a(290, ora + 0.25, false);
+        for (std::size_t i = 0; i < s.strati.size(); ++i) {
+            CHECK(s.strati[i].scarto_y == 0.0);
+            if (!(s.nebbia && i + 1 == s.strati.size())) CHECK(s.strati[i].scarto_x == -3.0 * s.vento_m_s * s.tempo_h * 3600.0);   // la nebbia, l'ultima, sta ferma
+        }
+    }
+}
+
+TEST_CASE("meteo, 0.73.1: la previsione dà la base più bassa, e la nebbia delle valli non è una nube") {
+    const Meteo m = Meteo::carica(DATI + "/scenari/meteo.toml");
+    // il prefrontale a metà vita: lo strato alto a 5500 m, quello basso a 1000. La base è quella del basso, sbagliata di una classe nel 20% dei casi
+    const StatoMeteo pre = m.fisso("prefrontale");
+    REQUIRE(pre.strati.size() == 2);
+    int giuste = 0;
+    for (int g = 1; g <= 60; ++g) {
+        const std::string t = m.previsione(g, 12.0, pre);
+        const bool una = t.find("base 1000 m") != std::string::npos, corta = t.find("base 600 m") != std::string::npos, lunga = t.find("base 1500 m") != std::string::npos;
+        CHECK((una || corta || lunga));
+        giuste += una ? 1 : 0;
+    }
+    CHECK(giuste >= 36);
+    // solo la nebbia: il cielo è sereno, e la nebbia ha la sua voce
+    StatoMeteo nebbia;
+    StratoNube n;
+    n.base = 350.0 - 600.0, n.cima = 470.0, n.copertura = 0.55;
+    nebbia.strati.push_back(n);
+    nebbia.nebbia = true;
+    const std::string t = m.previsione(290, 6.0, nebbia);
+    CHECK(t.rfind("sereno,", 0) == 0);
+    CHECK(t.find("nebbia nelle valli") != std::string::npos);
+}
+
 TEST_CASE("meteo: scie, foschia e pioggia secondo le tabelle dei dossier") {
     // dossier 07 §4.3: a 300 hPa, 9,2 km, η = 0,25: −50,2 in aria secca, −40,5 in aria satura
     CHECK(scia_si_forma(-51.0, 9160.0, 0.0, 0.25));

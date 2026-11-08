@@ -472,8 +472,8 @@ void VoloProva::aggiorna_cielo(double ore) {
     sole_el_ = p.el_gradi;
     // il tempo: da qui vengono le nubi, la luce che passa, la visibilità e le temperature. Il bilancio termico si rifà quando cambia il regime
     if (meteo_imposto_) {}   // le prove e le istantanee: quel tempo resta
-    else if (regime_fisso_.empty()) meteo_ora_ = meteo_dati_.a(giorno_anno, ore);
-    else if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = meteo_dati_.fisso(regime_fisso_);
+    else if (regime_fisso_.empty()) meteo_ora_ = meteo_dati_.a(giorno_anno, ore, regole_.correzioni_0731);
+    else if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = regole_.correzioni_0731 ? meteo_dati_.fisso(regime_fisso_, giorno_anno, ore) : meteo_dati_.fisso(regime_fisso_);   // 0.73.1: col regime fisso il tempo passa, e i temporali ci sono
     const double coperto = meteo_ora_.copertura(), passa = 1.0 - 0.75 * std::pow(coperto, 3.4);   // Kasten e Czeplak (dossier 07 §6.2)
     if (regime_termico_ != meteo_ora_.regime || regime_termico_.empty()) {
         regime_termico_ = meteo_ora_.regime.empty() ? "?" : meteo_ora_.regime;
@@ -569,6 +569,15 @@ void VoloProva::aggiorna_cielo(double ore) {
         for (double& q : termica_ora_.suolo) q += (aria - q) * bagnato;
         if (meteo_ora_.pioggia_mm_h > 0.0) termica_ora_.beta_m += std::min(0.3 + 0.1 * meteo_ora_.pioggia_mm_h, 1.0) / 1000.0;
     }
+}
+
+LatoColpo VoloProva::lato_colpo(double x, double y) {
+    // da che parte del confine è scoppiata: la NATO libera le armi solo per le bombe di qua (0.73.1). Senza la carta, di qua, come prima
+    if (!confine_) {
+        const std::string f = dati_ + "/traffico_aereo/rete.toml";
+        confine_ = std::filesystem::exists(f) ? ConfineInterno::carica(f, terreno_) : ConfineInterno{};
+    }
+    return {confine_->a_est(x, y), confine_->distanza(x, y)};
 }
 
 std::string VoloProva::testo_meteo() const {
@@ -1925,7 +1934,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             annota("IMPATTO KAB N. " + std::to_string(b.id) + (guidata ? " GUIDATA" : " BALISTICA") + dove);
             segna("IMPATTO");
             raccogli_schermi(b.ex, b.ey, 40.0 * std::cbrt(b.d->esplosivo));
-            if (difesa_) difesa_->colpo(b.ex, b.ey, b.ez, b.d->testata, b.d->esplosivo, danni_corpi_, schermi_);
+            if (difesa_) difesa_->colpo(b.ex, b.ey, b.ez, b.d->testata, b.d->esplosivo, danni_corpi_, schermi_, lato_colpo(b.ex, b.ey));
             allarme_bengala(b.ex, b.ey);
             colpo_strutture(b.ex, b.ey, b.ez, b.d->testata);
             colpo_mondo(b.ex, b.ey, b.ez, b.d->esplosivo);
@@ -2291,6 +2300,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     awacs_passo(static_cast<double>(passi_) / 60.0, dt, nel_cielo);
     if (difesa_) difesa_->armi_ferme(armi_ferme_);
     if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
+    if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
     if (nel_cielo) {
         quadri_passo(static_cast<double>(passi_) / 60.0, dt);

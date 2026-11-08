@@ -120,7 +120,8 @@ salvo i MIM-23B delle batterie HAWK (capitolo 6, §6.3.1).
 Le batterie I-HAWK, la loro catena e i missili sono al capitolo 6, §6.3; il centro di Lauda al §6.3, e come lo si zittisce al
 capitolo 12, §12.1.1. Qui le cose che stanno intorno.
 
-**Il centro sa dove siete se:** un PAR, un CWAR o un TPS-43E ha la vostra traccia senza risposta; l'E-3 ce l'ha; due ascoltatori vi
+**Il centro sa dove siete se:** un PAR, un CWAR o un TPS-43E acceso ha la vostra traccia senza risposta (un radar rotto da una
+bomba non riporta più niente, nemmeno la traccia che aveva quando si è rotto: dalla 0.73.1); l'E-3 ce l'ha; due ascoltatori vi
 sentono insieme; una batteria vi ha visto a occhio. Dal radar sa dopo 20 s, e l'ordine alla batteria arriva 30 s dopo. Il punto di
 ascoltatori e occhi arriva con l'allerta, 20 s dopo, e l'ordine parte subito. Senza niente per 30 s, vi dimentica.
 
@@ -132,6 +133,7 @@ ascoltatori e occhi arriva con l'allerta, 20 s dopo, e l'ordine parte subito. Se
 | Una batteria che vi vede a occhio | 20 s |
 | Una colonna NATO che vi vede | 80 s |
 | Un pezzo di un sito rotto da una bomba | 20 s |
+| Una bomba nella RDT a meno di 10 km dal confine: la sentono gli osservatori (dalla 0.73.1, PROPOSTA DI GIOCO) | 20 s |
 | La chiamata di un controllore civile | 20 s |
 | Un caccia NATO col guasto che rientra entro 150 km da voi | 20 s |
 
@@ -259,7 +261,9 @@ Quel che il codice concede, detto chiaro.
 3. **Il confine.** Entro 5 km dalla linea nessuno si alza; i caccia non lo passano mai; chi vi ha ignoto dall'altra parte non fa niente.
 4. **Due pratiche per parte.** Con due tracce ignote già in lavoro, la terza aspetta.
 5. **Di notte, a luci spente,** un caccia vi vede solo a 400 m.
-6. **La NATO in pace non spara.** Né i caccia, né le batterie, finché non cade una bomba (capitolo 12, §12.1.1).
+6. **La NATO in pace non spara.** Né i caccia, né le batterie, finché non cade una bomba di qua dal confine o su un pezzo suo (capitolo 12,
+   §12.1.1). Dalla 0.73.1 una bomba nella RDT non libera le armi: la NATO non la vede. Entro 10 km dal confine la sentono gli
+   osservatori e accende l'allerta, nient'altro. Fino alla 0.73.0 bastava una bomba qualunque, dovunque.
 7. **Gli echi falsi** tengono occupato un illuminatore mentre passate (capitolo 12, §12.1.5).
 8. **Lauda.** Senza antenne il centro tace e ogni batteria fa da sé (capitolo 12, §12.1.1).
 9. **Il silenzio.** Gli ascoltatori sentono solo quel che emettete.

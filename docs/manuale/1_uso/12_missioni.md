@@ -39,7 +39,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 
 | | In pace | In guerra aperta |
 |---|---|---|
-| **HAWK della NATO** | La catena lavora: ti segue e ti aggancia, ma **nessuno lancia** per una traccia. Dopo la prima bomba, passati 20 s, l'allarme fa il giro e si tira | Si tira |
+| **HAWK della NATO** | La catena lavora: ti segue e ti aggancia, ma **nessuno lancia** per una traccia. Dopo la prima bomba a ovest del confine, o su un pezzo NATO, passati 20 s, l'allarme fa il giro e si tira. Una bomba nella RDT non libera le armi; entro 10 km dal confine accende l'allerta (dalla 0.73.1) | Si tira |
 | **SAM dell'est** | Solo se il caccia ha già sparato | Non aspettano |
 | **Cielo** | Traffico civile e militare a ogni sortita; città, piste e siti accesi; i fari dicono la verità | Chiuso quando il teatro è in guerra aperta, dopo la sortita che l'ha scatenata: con lui spariscono quadri, controllori, caccia d'allarme, SAM dell'est e autenticazione; restano la difesa a terra e gli E-3 di guerra (capitolo 6, §6.4.1); oscuramento; strade vuote; i fari dell'altra parte tacciono o mentono |
 | **Voto** | Le prove lo abbassano: sospetto −1, attribuito −2, crisi −3 | Le prove si vedono e non contano |

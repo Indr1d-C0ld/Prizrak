@@ -30,9 +30,10 @@ struct ResaTermica {
     static double gradi(std::uint8_t indice) { return indice / 2.5 - 30.0; }
 };
 
-// Uno strato di nubi: un piano sotto, uno sopra, e dove c'è e dove no lo dice un rumore fisso che va col vento. Chi simula e chi disegna leggono lo stesso campo
+// Uno strato di nubi: un piano sotto, uno sopra, e dove c'è e dove no lo dice un rumore fisso che va col vento. Chi simula e chi disegna leggono lo stesso campo.
+// Lo scarto è quanto il vento ha portato il campo, verso est e verso nord: dalla 0.73.1 anche verso nord (prima solo verso ovest)
 struct StratoNube {
-    double base = 0.0, cima = 0.0, copertura = 0.0, scala = 5000.0, scarto_x = 0.0;
+    double base = 0.0, cima = 0.0, copertura = 0.0, scala = 5000.0, scarto_x = 0.0, scarto_y = 0.0;
     // 0 fuori, 1 dentro, in mezzo il bordo
     double densita(double x, double y) const;
     bool copre(double x, double y) const { return densita(x, y) > 0.0; }

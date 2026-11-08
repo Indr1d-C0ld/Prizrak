@@ -109,6 +109,15 @@ struct VoloCalendario {
     bool passa_entro(double x, double y, double raggio, double t0, double t1) const;   // sul tratto volato fra quei due istanti
 };
 
+// Il confine interno da solo, dalla [confine] di rete.toml (0.73.1): da che parte sta un punto, e quanto è lontano dalla linea. Serve anche
+// quando il calendario non c'è (guerra aperta, traffico spento). La chiusura verso est è quella di CalendarioAereo::a_est
+struct ConfineInterno {
+    std::vector<std::array<double, 2>> linea, poligono_est;
+    static ConfineInterno carica(const std::string& file, const Terreno& terreno);   // lancia std::runtime_error; senza [confine], vuoto
+    bool a_est(double x, double y) const;
+    double distanza(double x, double y) const;   // dalla linea, metri; senza linea, infinita
+};
+
 class CalendarioAereo {
 public:
     static CalendarioAereo carica(const std::string& file, const Terreno& terreno);   // lancia std::runtime_error

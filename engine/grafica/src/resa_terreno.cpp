@@ -95,7 +95,7 @@ double soglia_nube(double copertura) {
 double StratoNube::densita(double x, double y) const {
     if (copertura <= 0.0) return 0.0;
     if (copertura >= 0.995) return 1.0;
-    const double d = (soglia_nube(copertura) - rumore_nube((x - scarto_x) / scala, y / scala)) / 0.03;
+    const double d = (soglia_nube(copertura) - rumore_nube((x - scarto_x) / scala, (y - scarto_y) / scala)) / 0.03;
     return std::clamp(d, 0.0, 1.0);
 }
 
@@ -415,7 +415,7 @@ void ResaTerreno::disegna_nubi(Tela& tela, const Camera& cam, const Rettangolo& 
         const CacheNubi::Tessera* ultima = nullptr;
         std::int64_t ux = INT64_MIN, uy = INT64_MIN;
         const auto rilievo = [&](double x, double y) {
-            const double u = (x - n.scarto_x) / CELLA_NUBE, w = y / CELLA_NUBE;
+            const double u = (x - n.scarto_x) / CELLA_NUBE, w = (y - n.scarto_y) / CELLA_NUBE;
             const double fu = std::floor(u), fw = std::floor(w);
             const auto iu = static_cast<std::int64_t>(fu), iw = static_cast<std::int64_t>(fw);
             const std::int64_t tx = iu >= 0 ? iu / LATO_TESSERA : (iu + 1) / LATO_TESSERA - 1, ty = iw >= 0 ? iw / LATO_TESSERA : (iw + 1) / LATO_TESSERA - 1;
@@ -534,21 +534,21 @@ void ResaTerreno::disegna_nubi(Tela& tela, const Camera& cam, const Rettangolo& 
                         if (t > 400000.0) continue;
                         const float iw = static_cast<float>(1.0 / t);
                         if (zr[px] >= iw) continue;
-                        const double x = cp.x + t * dx, y = cp.y + t * dy;
+                        const double x = cp.x + t * dx, y = cp.y + t * dy, yv = y - n.scarto_y;
                         densita = n.densita(x, y);
                         if (genere == GenereNube::cirro) {
                             // filamenti, stirati nel verso del vento: mai pieni, si vede attraverso
                             const double u = (x - n.scarto_x) / n.scala;
-                            const double fil = rumore_valore(u * 0.35, y / n.scala * 3.2) * 0.6 + rumore_fine(u * 0.5, y / n.scala * 2.0) * 0.4;
+                            const double fil = rumore_valore(u * 0.35, yv / n.scala * 3.2) * 0.6 + rumore_fine(u * 0.5, yv / n.scala * 2.0) * 0.4;
                             densita = std::clamp((fil - (1.0 - n.copertura) * 0.55 - 0.12) * 3.0, 0.0, 0.75);
                             lv = chiaro(amb * 1.1 + il_.diffusa * std::max(il_.sole.z, 0.35) * 1.15);
                         } else if (densita > 0.0) {
                             // lo strato: ondulato. Da sotto più scuro dove è spesso, da sopra la luce cambia un poco
                             // le onde dello strato, a due scale: da sotto chiazze più scure dove è spesso, da sopra un rilievo basso che prende il Sole
-                            const double u = (x - n.scarto_x), fine = rumore_fine(u / (n.scala * 0.25), y / (n.scala * 0.25)), largo = rumore_valore(u / (n.scala * 0.8), y / (n.scala * 0.8));
+                            const double u = (x - n.scarto_x), fine = rumore_fine(u / (n.scala * 0.25), yv / (n.scala * 0.25)), largo = rumore_valore(u / (n.scala * 0.8), yv / (n.scala * 0.8));
                             if (lv == lv_sopra) {
                                 const double e = n.scala * 0.05;
-                                const double gx = rumore_fine((u + e) / (n.scala * 0.25), y / (n.scala * 0.25)) - fine, gy = rumore_fine(u / (n.scala * 0.25), (y + e) / (n.scala * 0.25)) - fine;
+                                const double gx = rumore_fine((u + e) / (n.scala * 0.25), yv / (n.scala * 0.25)) - fine, gy = rumore_fine(u / (n.scala * 0.25), (yv + e) / (n.scala * 0.25)) - fine;
                                 const double luce = std::clamp(0.75 - 4.0 * (gx * il_.sole.x + gy * il_.sole.y), 0.4, 1.1);
                                 lv = chiaro((amb + il_.diffusa * std::max(il_.sole.z, 0.25) * luce) * (0.92 + 0.12 * largo));
                             } else {

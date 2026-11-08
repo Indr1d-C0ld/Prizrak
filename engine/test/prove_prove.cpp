@@ -393,6 +393,57 @@ TEST_CASE("pace: la batteria segue e aggancia, ma non lancia prima del primo col
     CHECK(d.armi_libere());
 }
 
+TEST_CASE("pace, 0.73.1: una bomba nella RDT non libera le armi NATO, vicino al confine accende l'allerta; a ovest o su un pezzo NATO le libera") {
+    VoloProva base(DATI);
+    const ConfineInterno c = ConfineInterno::carica(DATI + "/traffico_aereo/rete.toml", base.terreno());
+    REQUIRE(c.linea.size() > 10);
+    const auto punto = [&](double lat, double lon) {
+        double x = 0.0, y = 0.0;
+        base.terreno().metri(lat, lon, x, y);
+        return LatoColpo{c.a_est(x, y), c.distanza(x, y)};
+    };
+    const auto lontano = punto(50.978, 11.029);   // Erfurt
+    const auto vicino = punto(50.715, 9.995);     // Geisa, sotto Point Alpha
+    const auto ovest = punto(50.553, 9.676);      // Fulda
+    MESSAGE("Erfurt " << lontano.dal_confine_m << " m, Geisa " << vicino.dal_confine_m << " m, Fulda " << ovest.dal_confine_m << " m");
+    REQUIRE(lontano.est);
+    REQUIRE(lontano.dal_confine_m > 3.0 * DifesaAerea::SENTITA_DAL_CONFINE_M);
+    REQUIRE(vicino.est);
+    REQUIRE(vicino.dal_confine_m < DifesaAerea::SENTITA_DAL_CONFINE_M);
+    REQUIRE_FALSE(ovest.est);
+    // lo stesso confine del calendario
+    if (const CalendarioAereo* k = base.calendario_aereo()) CHECK(k->a_est(0.0, 0.0) == c.a_est(0.0, 0.0));
+    struct Esito {
+        bool libere, allerta;
+    };
+    const auto bomba = [&](const LatoColpo& lato, bool regola, bool su_un_pezzo) {
+        VoloProva v(DATI);
+        RegoleVolo r;
+        r.correzioni_0731 = regola;
+        v.imposta_regole(r);
+        v.armi_ferme(true);
+        v.passo({}, 1.0 / 60.0);
+        DifesaAerea& d = const_cast<DifesaAerea&>(*v.difesa());
+        if (su_un_pezzo) {
+            const auto& hpi = *std::find_if(d.elementi().begin(), d.elementi().end(), [](const ElementoSito& e) { return e.ruolo == "hpi"; });
+            const Istanza& i = d.istanze()[hpi.istanza];
+            d.colpo(i.x + 3.0, i.y, i.z, "scoppio", lato);
+        } else {
+            d.colpo(0.0, 0.0, -5000.0, "fab500", lato);   // sotto terra, lontano da tutto: conta solo dove dice il lato
+        }
+        for (int i = 0; i < 60 * 25; ++i) v.passo({}, 1.0 / 60.0);
+        return Esito{d.armi_libere(), d.in_allerta()};
+    };
+    const Esito e_lontano = bomba(lontano, true, false), e_vicino = bomba(vicino, true, false), e_ovest = bomba(ovest, true, false);
+    CHECK_FALSE(e_lontano.libere);
+    CHECK_FALSE(e_lontano.allerta);
+    CHECK_FALSE(e_vicino.libere);
+    CHECK(e_vicino.allerta);
+    CHECK(e_ovest.libere);
+    CHECK(bomba(lontano, true, true).libere);    // un pezzo NATO colpito: le armi si liberano dovunque dica il lato
+    CHECK(bomba(lontano, false, false).libere);  // fino alla 0.73.0 bastava una bomba qualunque
+}
+
 TEST_CASE("goniometro: una direzione con il suo errore; spento o con la radio spenta non dice niente; cornice solo su chi si vede") {
     auto v = std::make_unique<VoloProva>(DATI);
     REQUIRE(v->difesa());

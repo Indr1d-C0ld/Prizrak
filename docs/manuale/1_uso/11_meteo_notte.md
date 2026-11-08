@@ -33,10 +33,14 @@ tornino con ERA5: il riscontro su un anno è al capitolo 12, §12.1.4. Gli altri
 **Il cielo fisso.** «Porta aperta» vola sul cielo della tavola 5: sereno, 45 km di visibilità, turbolenza da 4 m/s di vento, ma
 aria ferma. Nell'editor (capitolo 14, §14.2) e nel volo libero (capitolo 13) la riga METEO dà il tempo del teatro o un regime
 fisso a metà della sua vita: SERENO, ARIA FERMA è la tavola 5; ALTA PRESSIONE il sereno; poi STRATO BASSO, PREFRONTALE, SETTORE
-CALDO, FRONTE FREDDO, TEMPORALI e POSTFRONTALE, CUMULI.
+CALDO, FRONTE FREDDO, TEMPORALI e POSTFRONTALE, CUMULI. Dalla 0.73.1 nel regime fisso restano fermi i valori, non l'orologio: le
+nubi vanno col vento e le celle del regime nascono e muoiono come nel tempo del teatro, con la stessa stagione (§11.5). Il regime
+fisso resta di mezzogiorno: niente nebbia della notte. Fino alla 0.73.0 il cielo fisso era immobile e senza celle.
 
 **La previsione.** Sul briefing, nel punto Meteo dell'ordine: copertura, base, visibilità, pioggia, nebbia, vento. È una previsione
-del 1986 a sei ore: la base sbaglia di una classe una volta su cinque, la visibilità una su quattro (dossier 07 §3.8).
+del 1986 a sei ore: la base sbaglia di una classe una volta su cinque, la visibilità una su quattro (dossier 07 §3.8). La base è
+quella dello strato più basso; la nebbia delle valli ha la sua voce e non conta fra le nubi, né nella base né negli ottavi (dalla
+0.73.1: prima la base era quella del primo strato del file, nel prefrontale lo strato alto).
 
 ## 11.2 Le nubi
 
@@ -58,6 +62,10 @@ una nube copre o non copre, come prima della 0.70.
 | **Radar** | Le nubi no; la pioggia sì (§11.3) |
 
 Il Rhön e le cime più alte bucano gli strati bassi: chi vola sotto lo strato vede, ma da più vicino e più in fretta.
+
+**Come si muovono** (*versione 0.73.1*). Ogni strato va col vento che c'è a metà della sua altezza, verso dove soffia: gli strati
+bassi piano, i cirri col getto. Vale per ciò che si vede e per ciò che copre torretta, laser e occhi a terra. Fino alla 0.73.0 tutte
+le nubi andavano verso ovest a tre volte il vento al suolo, qualunque fosse la direzione; i nastri di prima si rivedono così.
 
 ## 11.3 Pioggia, nebbia e visibilità
 
@@ -105,7 +113,9 @@ ottobre le nascite sono il 12% di luglio: in un fronte freddo da circa una a tre
 Dentro: turbolenza forte, **600 m di visibilità**, torretta e laser fermi, ghiaccio più rapido, «DENTRO LA CELLA» nel registro. Ogni
 3–20 s c'è un lampo in una cella viva: entro 40 km lo vedete, e di notte rischiara il terreno e abbaglia il BL; poi il tuono. La
 regola: 20–40 km dalle celle per i piloti occidentali (dossier 07 §3.7); 15 km dal bordo dell'eco e un varco di almeno 50 km per la
-norma russa, del 2008 (dossier 22). L'esercizio 14 (capitolo 13) si vola fra i temporali.
+norma russa, del 2008 (dossier 22). L'esercizio 14 (capitolo 13) si vola in un fronte freddo fisso, che dalla 0.73.1 ha le sue
+celle. Si vola il 1° luglio, perché in ottobre le celle sono poche in tutto il teatro: quel giorno, nella zona dell'esercizio, ce n'è
+almeno una viva per tutte le fasi.
 
 **Il ghiaccio.** Si forma dentro una nube o una cella, con l'aria fra 0 e −20 °C, se la superficie resta sotto zero. Il volo la
 scalda: a 850 km/h di 24 K (CALCOLO, dossier 07 §3.6), quindi è un guaio di chi vola piano o in alto.

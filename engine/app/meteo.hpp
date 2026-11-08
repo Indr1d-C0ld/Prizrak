@@ -58,8 +58,11 @@ double estinzione_laser_km(double visibilita_km);
 class Meteo {
 public:
     static Meteo carica(const std::string& percorso);   // lancia std::runtime_error se il file è sbagliato; senza file, sempre sereno
-    StatoMeteo a(int giorno_anno, double ora) const;
-    StatoMeteo fisso(const std::string& regime) const;  // il regime a metà della sua vita, sempre uguale: per le missioni che lo fissano
+    // col_vento (regola correzioni_0731): le nubi vanno col vento a metà dello strato, nella sua direzione. Spento: tre volte il vento al suolo, sempre verso ovest, come fino alla 0.73.0
+    StatoMeteo a(int giorno_anno, double ora, bool col_vento = true) const;
+    StatoMeteo fisso(const std::string& regime) const;  // il regime a metà della sua vita, sempre uguale e fermo: senza celle e con le nubi immobili, come fino alla 0.73.0
+    // il regime a metà della sua vita per le missioni che lo fissano, ma l'orologio va (0.73.1): le nubi vanno col vento, e le celle del regime nascono e muoiono come nel tempo del teatro
+    StatoMeteo fisso(const std::string& regime, int giorno_anno, double ora) const;
     bool ha_regime(const std::string& nome) const;
     std::vector<std::string> nomi_regimi() const;   // nell'ordine del file: per l'editor
     // la previsione del briefing (dossier 07 §3.8): lo stato vero, con l'errore d'epoca a 6 ore. Una riga
@@ -91,7 +94,7 @@ private:
         double inizio_h = 0.0, fine_h = 0.0;
         int regime = 0;
     };
-    StatoMeteo stato(const Regime& r, double f, double ora_giorno, double tempo_h) const;
+    StatoMeteo stato(const Regime& r, double f, double ora_giorno, double tempo_h, bool col_vento) const;
     void aggiungi_celle(StatoMeteo& s, const Regime& r, double f, int giorno_anno, double tempo_h) const;
     std::vector<Regime> regimi_;
     std::vector<Tratto> tratti_;

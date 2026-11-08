@@ -75,7 +75,12 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         int a = 0, b = 0;
         if (std::sscanf(nastro_.testa.versione.c_str(), "%d.%d", &a, &b) == 2 && a == 0 && b < 70) live_->uscita_dei_nastri_vecchi();
     }
-    dati_diversi_ = live_->registro().testa.dati != nastro_.testa.dati;
+    {
+        // dalla 0.73.1 l'impronta conta anche mondo, carta e traffico aereo: un nastro di prima si confronta con quella di allora
+        int a = 0, b = 0, k = 0;
+        const bool prima = std::sscanf(nastro_.testa.versione.c_str(), "%d.%d.%d", &a, &b, &k) >= 2 && a == 0 && (b < 73 || (b == 73 && k < 1));
+        dati_diversi_ = (prima ? live_->impronta_dati_0730() : live_->registro().testa.dati) != nastro_.testa.dati;
+    }
     versione_diversa_ = nastro_.testa.versione != PRIZRAK_VERSIONE;
     live_->opzioni_gioco().regole = RegoleVolo::da_testo(nastro_.testa.regole);   // le regole del nastro, non quelle di adesso
     // fino alla 0.57 la struttura non si rompeva: il nastro si rivede com'è stato volato
@@ -92,6 +97,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && (b < 72 || (b == 72 && k < 6))) live_->opzioni_gioco().regole.correzioni_072 = false;
         if (letti >= 2 && a == 0 && (b < 72 || (b == 72 && k < 7))) live_->opzioni_gioco().regole.correzioni_0727 = false, nastro_vecchio_ = true;
         if (letti >= 2 && a == 0 && b < 73) live_->opzioni_gioco().regole.balistica_073 = false;
+        if (letti >= 2 && a == 0 && (b < 73 || (b == 73 && k < 1))) live_->opzioni_gioco().regole.correzioni_0731 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

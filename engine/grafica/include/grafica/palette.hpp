@@ -37,6 +37,7 @@ public:
     void imposta(int i, std::uint8_t r, std::uint8_t g, std::uint8_t b) { dati_[3 * i] = r, dati_[3 * i + 1] = g, dati_[3 * i + 2] = b; }
 
     std::array<std::uint8_t, 3> rgb(int i) const { return {dati_[3 * i], dati_[3 * i + 1], dati_[3 * i + 2]}; }
+    bool operator==(const Palette&) const = default;
     std::uint32_t argb(int i) const {
         return 0xff000000u | (std::uint32_t{dati_[3 * i]} << 16) | (std::uint32_t{dati_[3 * i + 1]} << 8) |
                dati_[3 * i + 2];

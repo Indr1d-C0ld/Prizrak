@@ -91,6 +91,12 @@ struct MissileHawk {
     int lanciatore = -1;       // indice in elementi()
 };
 
+// Dove è scoppiata una bomba rispetto al confine interno (0.73.1). Di serie: a ovest, lontano dalla linea, come ogni bomba fino alla 0.73.0
+struct LatoColpo {
+    bool est = false;
+    double dal_confine_m = 1e18;
+};
+
 class DifesaAerea {
 public:
     // cartella dati e file dello scenario; lancia std::runtime_error se mancano i file
@@ -136,9 +142,12 @@ public:
     // Un'arma esplosa sul terreno (x, y, z): danni agli elementi dei siti per ruolo e per distanza (data/danni). Un
     // radar fuori uso si spegne; l'HPI fuori uso non illumina più e la sua sezione non ingaggia; un lanciatore fuori
     // uso non lancia; senza BCC la batteria non valuta. Gli eventi si aggiungono a eventi().
-    void colpo(double x, double y, double z, const std::string& testata);
+    // Una bomba nella RDT la NATO non la vede: entro questa distanza dalla linea la sentono gli osservatori del confine (OP dell'11° ACR) e
+    // accende l'allerta, non le armi. PROPOSTA DI GIOCO (0.73.1): a 10 km uno scoppio da 500 kg si sente e di notte si vede, ma non si sa di chi è
+    static constexpr double SENTITA_DAL_CONFINE_M = 10000.0;
+    void colpo(double x, double y, double z, const std::string& testata, const LatoColpo& lato = {});
     // Con la carica e le classi: pressione, schegge, schermi, massa e volume, come tutto il mondo. Chi non ha una tabella (i terrapieni) non si rompe
-    void colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi);
+    void colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi, const LatoColpo& lato = {});
     void segna_distrutto(const std::string& nome);   // fuori uso da una sortita di prima
     // dov'erano i siti nel catalogo: una batteria che si sposta non lascia lì i suoi modelli. Il posto: la chiave degli spostamenti; quella della missione è «missione»
     const std::vector<std::array<double, 2>>& centri_catalogo() const { return centri_catalogo_; }
@@ -159,6 +168,8 @@ public:
     bool armi_libere() const { return !armi_ferme_ || t_ >= colpita_da_; }
     void fattore_allerta(double f) { allerta_ritardo_s_ *= f; }   // dalle regole del volo
     void balistica(std::optional<Ambito> a) { ambito_ = a; }      // dalla 0.73 i missili volano col motore comune; senza, come alla 0.72
+    // dalla 0.73.1 un radar fuori uso non riporta più al centro né alla catena le tracce che aveva quando si è rotto; spento, come fino alla 0.73.0
+    void correzioni_0731(bool si) { correzioni_0731_ = si; }
     void falsi_radar(bool si) { for (auto& r : radar_) r->falsi(si); }
     void allerta_da_fuori(double t) {   // una chiamata da un altro centro: si sta all'erta, senza sapere dove. Dossier 23 §1.8, AMIS
         if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
@@ -232,7 +243,8 @@ private:
     std::string chi_ha_visto_;
     double vista_beta_ = 50000.0, vista_beta_allerta_ = 140000.0, vista_frontale_m2_ = 12.0, vista_pianta_m2_ = 70.0, vista_postbruciatore_m2_ = 2000.0, vista_tiene_s_ = 30.0;
     double allerta_da_ = 1e18, allerta_fino_ = -1e18;
-    bool armi_ferme_ = false;
+    void dopo_colpo(const LatoColpo& lato, bool nato_colpita);
+    bool armi_ferme_ = false, correzioni_0731_ = true;
     double colpita_da_ = 1e18;
     double allerta_ritardo_s_ = 20.0, allerta_durata_s_ = 180.0, allerta_valutazione_s_ = 5.0, allerta_lancio_s_ = 3.0;
 };

@@ -66,7 +66,7 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
     : dati_(d),
       nome_missione_(std::filesystem::path(missione).stem().string()),
       regolazioni_(r),
-      impronta_dati_(impronta_dati(d)),
+      impronta_dati_(impronta_dati(d, &impronta_dati_0730_)),
       volo_(std::make_unique<VoloProva>(d, r)),
       carta_(Palette::carica(d + "/stile/palette_carta.pal")),
       macchina_(Carattere::carica(d + "/stile/caratteri/macchina.fnt")),
@@ -797,10 +797,13 @@ void ScenaMissione::nuova() {
     const bool addestra = dm_.esercizio.attivo();
     const StatoTeatro vuoto{};
     const StatoTeatro& teatro = addestra ? vuoto : stato_;
+    // 0.73.1: l'esercizio vola il giorno scritto nel suo file (il 14 d'estate, coi temporali); prima sempre quello della missione, il 17 ottobre
+    data_del_foglio_ = addestra && opzioni_.regole.correzioni_0731;
+    const int giorno = dm_.giorno_del_volo(data_del_foglio_);
     dm_.guerra = !addestra && (dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_);
     {
         // la carta di questa sortita: col nome, il giorno e il numero. Sul foglio degli ordini, e sul blocco in cabina
-        const CartaDelGiorno carta = CartaDelGiorno::genera((volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ std::hash<std::string>{}(dm_.nome), dm_.giorno_anno, teatro.sortite);
+        const CartaDelGiorno carta = CartaDelGiorno::genera((volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ std::hash<std::string>{}(dm_.nome), giorno, teatro.sortite);
         volo_->carta_missione(carta);
         dm_.codice_missione = carta.codice_missione;
         dm_.scrivi_righe();
@@ -822,7 +825,7 @@ void ScenaMissione::nuova() {
     volo_->armi_ferme(!dm_.guerra);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     volo_->usa_meteo(dm_.regime);
-    volo_->imposta_sole(dm_.giorno_anno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
+    volo_->imposta_sole(giorno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
     volo_->turbolenza(dm_.regime.empty() ? volo_->meteo().vento_m_s : dm_.vento_m_s);
     missione_ = std::make_unique<Missione>(dm_);
     fase_ = Fase::briefing;

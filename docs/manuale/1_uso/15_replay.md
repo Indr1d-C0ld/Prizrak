@@ -122,7 +122,7 @@ simulazione. All'analisi il gioco le confronta tutte, e in alto a destra dice ch
 |---|---|
 | NASTRO FEDELE | tutte le impronte tornano: è lo stesso volo, bit per bit |
 | DIVERGE A 11:23:10 | da quell'ora in poi state vedendo un volo diverso da quello registrato |
-| ALTRI DATI, STESSO VOLO | il nastro viene da dati diversi (radar, terreno, armi…), ma le impronte tornano tutte |
+| ALTRI DATI, STESSO VOLO | il nastro viene da dati diversi (radar, terreno, armi, mondo, strade, voli…), ma le impronte tornano tutte. Dalla 0.73.1 l'impronta dei dati conta anche il mondo, la carta e il traffico aereo; un nastro di prima si confronta con l'impronta calcolata come allora |
 | ALTRA VERSIONE, STESSO VOLO | il nastro viene da un'altra versione del gioco, ma le impronte tornano tutte |
 
 Le impronte si controllano tutte all'analisi, all'apertura: la scritta vale per tutto il nastro. Fuori dalla vista divina, se il nastro è fedele, al suo posto c'è «F4 VISTA DIVINA · G IL PILOTA».
