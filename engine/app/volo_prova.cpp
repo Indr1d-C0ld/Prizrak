@@ -284,6 +284,7 @@ void VoloProva::crea_difesa() {
     difesa_.reset();
     centri_.clear();
     radar_civili_.clear();
+    awacs_.clear();
     fatti_cielo_.clear();
     incontri_visti_.clear();
     scie_sentite_.clear();
@@ -1588,6 +1589,7 @@ int VoloProva::strutture_fuori_uso(const std::string& luogo) const {
 }
 
 void VoloProva::riparti() {
+    fix_fatti_ = 0;
     limite_vicino_ = false;
     ghiaccio_mm_ = scia_s_ = 0.0;
     in_scia_ = foschia_laser_ = dentro_cella_ = tempo_pronto_ = false;
@@ -2238,6 +2240,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->doppler(avionica_.funziona(Avionica::doppler));
     if (difesa_) difesa_->rsbn(avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN);
     const bool nel_cielo = cielo_passo();
+    awacs_passo(static_cast<double>(passi_) / 60.0, dt, nel_cielo);
     if (difesa_) difesa_->armi_ferme(armi_ferme_);
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
     if (nel_cielo) {
@@ -2795,7 +2798,14 @@ void VoloProva::quadri_passo(double t, double dt) {
     const int settimana = ((cielo_giorno_ + 2) % 7 + 7) % 7;
     const bool in_sala = settimana != 0 && settimana != 6 && ora >= 6.75 && sole_el_ > 0.0;   // dossier 23 §1.8: 06:45Z–SS+30, solo feriali, 1972
     for (auto& c : centri_) {
-        c->quadro.aggiorna(t, c->radar, piani_cielo_);
+        if (&c == &centri_.front() && !awacs_.empty()) {
+            // il quadro NATO ha anche l'E-3: Link 11 (dossier 04 §3.1)
+            std::vector<const Radar*> tutti = c->radar;
+            for (const Radar* r : radar_awacs_accesi()) tutti.push_back(r);
+            c->quadro.aggiorna(t, tutti, piani_cielo_);
+        } else {
+            c->quadro.aggiorna(t, c->radar, piani_cielo_);
+        }
         c->controllore.passo(t, 1.0, c->quadro, in_sala);
         for (FattoCielo& f : c->controllore.fatti()) fatti_cielo_.push_back(std::move(f));
         c->controllore.fatti().clear();
@@ -3618,6 +3628,17 @@ void VoloProva::disegna_carta(Tela& t, const Rettangolo& r, const Posa& a) {
         };
         for (const auto& l : corridoi_) tratteggio(l, 2, 3);
         for (const ViaSicura& v : vie_sicure_) tratteggio(v.punti, 6, 2);
+        // le orbite dell'E-3 che il comando conosce (nodo 72): a tratti lunghi, col nome a metà
+        const auto orbite = orbite_awacs();
+        const auto nomi = nomi_orbite_awacs();
+        for (std::size_t k = 0; k < orbite.size(); ++k) {
+            tratteggio(orbite[k], 5, 3);
+            double cx = 0.0, cy = 0.0;
+            for (const auto& q : orbite[k]) cx += q[0], cy += q[1];
+            int px, py;
+            schermo(cx / static_cast<double>(orbite[k].size()), cy / static_cast<double>(orbite[k].size()), px, py);
+            if (carta_.contiene(px, py)) scrivi_con_alone(t, b7_, px + 4, py - 3, nomi[k], timbro, alone);
+        }
     }
     // il reticolo: 10 km farebbero un pixel su dodici a tutto il teatro
     {
@@ -4314,6 +4335,16 @@ VoloProva::Fermo VoloProva::fermo() const {
         if (const double d = std::hypot(p.x - s.x, p.y - s.y); d < meglio) meglio = d, q = &p;
     if (!q) return Fermo::fuori;
     return q->nostra ? Fermo::sosna : q->amica ? Fermo::pista_amica : Fermo::pista_nemica;
+}
+
+bool VoloProva::emette() const {
+    return avionica_.funziona(Avionica::radioaltimetro) || avionica_.funziona(Avionica::doppler) || suolo_attivo_ || radar_meteo_emette();
+}
+
+void VoloProva::guasto_esercizio(const std::string& quale) {
+    // come lo fa l'istruttore: spegne il motore con l'interruttore. Si può riaccendere, ma il compito dice di no
+    const int m = quale == "motore_sinistro" ? 0 : quale == "motore_destro" ? 1 : -1;
+    if (m >= 0 && aereo_.motore_acceso(m)) sistemi_.interruttore_motore(m, aereo_);
 }
 
 PistaGuida VoloProva::pista_sosna() const {

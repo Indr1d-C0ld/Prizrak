@@ -1,0 +1,92 @@
+# Esercizio 10 «La torretta» (nodo 72): fuori la torretta, la voce della lista, l'aggancio, il riconoscimento, dentro di nuovo. Il bersaglio è nostro:
+# la sottostazione di Vieselbach (data/luoghi/luoghi.toml). Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp; manuale, volume 1
+# capitoli 7 e 13. Soglie e tempi sono PROPOSTA DI GIOCO.
+
+nome = "La torretta"
+ordine = 10
+data = "17 ottobre 1986"
+ora_partenza = [11, 0, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Verso la sottostazione di Vieselbach, a 300 m: torretta fuori, la voce dalla lista, l'aggancio, il riconoscimento; poi torretta dentro."
+difficolta = "2ª CLASSE · GIORNO, TORRETTA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+[partenza]
+lat = 50.880
+lon = 10.950
+sul_terreno_m = 300.0
+prua = 43.0
+
+[[rotta]]
+nome = "V"                          # la sottostazione di Vieselbach
+lat = 50.9985
+lon = 11.1234
+tempo_s = 76
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "10"
+classe = "2ª CLASSE"
+zona = { lat = 50.940, lon = 11.040, raggio_km = 25.0 }
+
+[[esercizio.fase]]
+nome = "Torretta fuori"
+compito = "TORRETTA FUORI (T): 4 SECONDI. TIENI 300 M"
+fine = "torretta"
+misure = [
+  { cosa = "altezza", valore = 300, soglie = [50, 100, 150], dopo_s = 5 },
+]
+
+[[esercizio.fase]]
+nome = "L'aggancio"
+compito = "LISTA DEI BERSAGLI, FILTRO CENTRALI: VIESELBACH, VAI, AGGANCIO (F4)"
+fine = "aggancio"
+misure = [
+  { cosa = "altezza", valore = 300, soglie = [50, 100, 150] },
+]
+
+[[esercizio.fase]]
+nome = "Il riconoscimento"
+compito = "AVVICINATI E STRINGI IL CAMPO FINCHÉ LA SOTTOSTAZIONE È RICONOSCIUTA"
+fine = "identificato"
+misure = [
+  { cosa = "altezza", valore = 300, soglie = [50, 100, 150] },
+]
+
+[[esercizio.fase]]
+nome = "Torretta dentro"
+compito = "TORRETTA DENTRO (T), E VIA"
+fine = "durata"
+valore = 20
+misure = [
+  { cosa = "configurazione", soglie = [6, 10, 15] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La sottostazione"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Verso la sottostazione di",
+  "   Vieselbach, a 300 m.",
+  "",
+  "2. T: torretta fuori. Fuori,",
+  "   il Prizrak si vede di più.",
+  "3. Lista dei bersagli, filtro",
+  "   CENTRALI: Vieselbach. VAI,",
+  "   poi l'aggancio (F4).",
+  "4. Campo stretto (Z) e vicino,",
+  "   finché si riconosce.",
+  "5. T: torretta dentro.",
+]

@@ -131,6 +131,7 @@ public:
     // l'addestramento: il giudice dell'esercizio, se la missione ne ha uno
     const Esercizio& esercizio() const { return esercizio_; }
     bool addestramento() const { return esercizio_.attivo(); }
+    std::string prendi_guasto() { return esercizio_.prendi_guasto(); }   // quel che l'istruttore fa adesso: la scena lo fa al volo
 
 private:
     void evento(const std::string& testo) { eventi_.push_back({t_, testo}); }
@@ -154,6 +155,7 @@ private:
     bool ritardo_pi_ = false;
     std::vector<Esposizione> esposizione_;
     std::vector<char> in_traccia_, agganciato_;
+    std::map<std::string, bool> awacs_in_traccia_;
     std::vector<Evento> eventi_;
     bool avvistato_ = false;
     std::vector<bool> centri_visti_;

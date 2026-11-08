@@ -136,6 +136,7 @@ public:
 
     const std::vector<VoloCalendario>& voli() const { return voli_; }
     const std::vector<TipoAereo>& tipi() const { return tipi_; }
+    std::vector<std::vector<std::array<double, 2>>> vie_missione(const std::string& id) const;   // i punti delle missioni militari con quell'id (le orbite)
     const std::vector<AeroportoRete>& aeroporti() const { return aeroporti_; }
     int giorno() const { return giorno_; }
     std::uint64_t seme() const { return seme_; }

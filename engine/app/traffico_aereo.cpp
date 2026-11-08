@@ -1296,6 +1296,13 @@ void CalendarioAereo::abort_militare(VoloCalendario& v, double t) const {
     v.t_imprevisto = t;
 }
 
+std::vector<std::vector<std::array<double, 2>>> CalendarioAereo::vie_missione(const std::string& id) const {
+    std::vector<std::vector<std::array<double, 2>>> v;
+    for (const MissioneMilitare& m : missioni_)
+        if (m.id == id && !m.via.empty()) v.push_back(m.via);
+    return v;
+}
+
 void CalendarioAereo::genera_militari(int giorno_anno, int quale) {
     const double scarto = quale * 86400.0;
     const int settimana = ((giorno_anno + 2) % 7 + 7) % 7;

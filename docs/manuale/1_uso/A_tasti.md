@@ -138,7 +138,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
 | Clic o tasti `1`…`5`, sulla scheda degli ordini | sceglie la missione; `Invio` va al briefing |
 | Clic su ADDESTRAMENTO, in cima alla scheda degli ordini (o `A`) | il foglio degli esercizi e del volo libero (capitolo 13) |
-| Clic o tasti `1`…`6`, sul foglio dell'addestramento | sceglie l'esercizio; `Invio` o AL BRIEFING va al briefing, `Esc` o TORNA AGLI ORDINI torna indietro. Sulle righe del volo libero (PARTENZA, ORA, METEO): a sinistra del centro indietro, a destra avanti. Dal debriefing di un esercizio, `Invio` torna qui |
+| Clic, tasti `1`…`0` o frecce su e giù, sul foglio dell'addestramento | sceglie l'esercizio (le frecce anche oltre il decimo); `Invio` o AL BRIEFING va al briefing, `Esc` o TORNA AGLI ORDINI torna indietro. Sulle righe del volo libero (PARTENZA, ORA, METEO): a sinistra del centro indietro, a destra avanti. Dal debriefing di un esercizio, `Invio` torna qui |
 | Clic su una riga del pannello dell'editor | a sinistra del centro indietro, a destra avanti; sulla riga degli appunti, a sinistra COPIA, a destra INCOLLA (capitolo 12, §12.5.2–12.5.3) |
 | Un file trascinato sulla finestra | fra gli ordini, nella partita veloce, nell'editor e nel briefing: una missione (`.toml`) si apre nell'editor, un nastro (`.prz`) va fra i replay (§12.5.3) |
 | Clic su MATITA, nel briefing | gira fra spenta, croce, cerchio, triangolo e tratto; col clic sulla carta scrive un segno, un tocco lo cancella |

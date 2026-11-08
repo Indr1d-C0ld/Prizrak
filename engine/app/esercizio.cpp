@@ -29,9 +29,25 @@ constexpr NomeCosa COSE[] = {
     {MisuraEsercizio::Cosa::contatto, "contatto", "contatto", "m/s"},
     {MisuraEsercizio::Cosa::soglia, "soglia", "dalla mira", "m"},
     {MisuraEsercizio::Cosa::tempo, "tempo", "tempo", "s"},
+    {MisuraEsercizio::Cosa::traccia_awacs, "traccia_awacs", "in traccia E-3", "s"},
+    {MisuraEsercizio::Cosa::in_traccia, "in_traccia", "in traccia", "s"},
+    {MisuraEsercizio::Cosa::emissioni, "emissioni", "emissioni", "s"},
+    {MisuraEsercizio::Cosa::fuori_sau, "fuori_sau", "fuori modo SAU", "s"},
+    {MisuraEsercizio::Cosa::fuori_corridoio, "fuori_corridoio", "fuori corridoio", "s"},
+    {MisuraEsercizio::Cosa::configurazione, "configurazione", "baie o torretta", "s"},
+    {MisuraEsercizio::Cosa::aspetto_awacs, "aspetto_awacs", "angolo E-3", "°"},
+    {MisuraEsercizio::Cosa::errore_nav, "errore_nav", "errore nav.", "m"},
+    {MisuraEsercizio::Cosa::scarto_bomba, "scarto_bomba", "bomba", "m"},
+    {MisuraEsercizio::Cosa::dbz, "dbz", "pioggia", "dBZ"},
 };
 
-constexpr const char* FINI[] = {"in_aria", "quota", "sulla_pista", "virata", "durata", "punto", "korobochka", "finale_km", "contatto", "fermo"};
+constexpr const char* FINI[] = {"in_aria", "quota", "sulla_pista", "virata", "durata", "punto", "korobochka", "finale_km", "contatto", "fermo",
+                                "fix", "ark", "sau", "torretta", "aggancio", "identificato", "impatto"};
+
+double a_prua(const VoloProva& v) { return v.aereo().prua(); }
+
+// il modo del SAU come numero dell'esercizio: 0 spento, 1 orizzonte, 2 quota, 3 circuito, 4 rotta, 5 sul suolo
+int modo_sau(const VoloProva& v) { return v.segue_suolo() ? 5 : static_cast<int>(v.aereo().modo_sau()); }
 
 std::string maiuscolo(std::string s) {
     for (auto& ch : s) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
@@ -104,7 +120,7 @@ Esercizio::Esercizio(const DatiEsercizio& d, const std::vector<PuntoRotta>& rott
     for (const auto& f : d_.fasi) {
         std::array<double, 3> p{0.0, 0.0, -1.0};
         for (const auto& q : rotta)
-            if (f.fine == FaseEsercizio::Fine::punto && q.nome == f.punto) p = {q.x, q.y, q.tempo_s};
+            if (!f.punto.empty() && q.nome == f.punto) p = {q.x, q.y, q.tempo_s};
         punti_.push_back(p);
         Risultato r;
         for (const auto& m : f.misure) r.elementi.push_back({m, -1.0, 0});
@@ -142,6 +158,35 @@ double Esercizio::misura(const MisuraEsercizio& m, const VoloProva& v, double t,
         case C::contatto: return v.contatto_ms();
         case C::soglia: return v.contatto_m();
         case C::tempo: return t;
+        case C::traccia_awacs: return v.awacs_in_traccia() > 0 ? 1.0 : 0.0;
+        case C::in_traccia: {
+            int n = v.awacs_in_traccia();
+            if (const DifesaAerea* d = v.difesa())
+                for (const auto& r : d->radar()) n += r->traccia(1);
+            return n > 0 ? 1.0 : 0.0;
+        }
+        case C::emissioni: return v.emette() ? 1.0 : 0.0;
+        case C::fuori_sau: return modo_sau(v) != static_cast<int>(std::lround(m.valore)) ? 1.0 : 0.0;
+        case C::fuori_corridoio: return v.nel_corridoio() ? 0.0 : 1.0;
+        case C::configurazione: return v.baie_aperte() || v.baie_in_moto() || v.torretta_fuori() ? 1.0 : 0.0;
+        case C::aspetto_awacs: {
+            // l'angolo fra la prua e la linea verso l'E-3, piegato fra 0 (di fronte o di coda) e 90 (al traverso: nel notch se preciso)
+            const VoloProva::Awacs* a = v.awacs_vicino();
+            if (!a) {
+                valida = false;
+                return 0.0;
+            }
+            const double verso = std::atan2(a->x - s.x, a->y - s.y) * 180.0 / 3.14159265358979, d = std::abs(std::remainder(verso - a_prua(v), 360.0));
+            return d > 90.0 ? 180.0 - d : d;
+        }
+        case C::errore_nav: return v.avionica().errore_nav_m();
+        case C::scarto_bomba: {
+            const auto k = static_cast<std::size_t>(fase_);
+            if (static_cast<int>(v.impatti().size()) <= impatti_inizio_ || k >= punti_.size() || punti_[k][2] < -0.5) return 1e6;
+            const auto& q = v.impatti().back();
+            return std::hypot(q[0] - punti_[k][0], q[1] - punti_[k][1]);
+        }
+        case C::dbz: return std::max(v.meteo().dbz_a(s.x, s.y, s.z), 0.0);
     }
     return 0.0;
 }
@@ -169,6 +214,13 @@ bool Esercizio::chiusa(const FaseEsercizio& f, const VoloProva& v, double t) con
         }
         case F::contatto: return decollato_ && a.a_terra();
         case F::fermo: return v.fermo() != VoloProva::Fermo::no;
+        case F::fix: return v.fix_fatti() > fix_inizio_;
+        case F::ark: return v.ark_khz() == static_cast<int>(std::lround(f.valore)) && v.faro_ark() >= 0;
+        case F::sau: return modo_sau(v) == static_cast<int>(std::lround(f.valore));
+        case F::torretta: return v.torretta_fuori();
+        case F::aggancio: return v.oggetto_inseguito();
+        case F::identificato: return v.identificazione().stato == VoloProva::Identificazione::Stato::identificato;
+        case F::impatto: return static_cast<int>(v.impatti().size()) > impatti_inizio_;
     }
     return false;
 }
@@ -188,19 +240,33 @@ void Esercizio::passo(const VoloProva& v, double t) {
     if (!decollato_ && !a.a_terra() && s.z - v.terreno().quota(s.x, s.y) > 10.0) decollato_ = true;
     girato_ += std::remainder(a.prua() - prua_prima_, 360.0);
     prua_prima_ = a.prua();
+    const double dt = t_prima_ < 0.0 ? 0.0 : t - t_prima_;
+    t_prima_ = t;
     if (fase_ >= static_cast<int>(d_.fasi.size())) return;
     const FaseEsercizio& f = d_.fasi[static_cast<std::size_t>(fase_)];
     Risultato& r = ris_[static_cast<std::size_t>(fase_)];
-    if (r.inizio < 0.0) r.inizio = t, girato_ = 0.0;
+    if (r.inizio < 0.0) {
+        r.inizio = t, girato_ = 0.0;
+        fix_inizio_ = v.fix_fatti(), impatti_inizio_ = static_cast<int>(v.impatti().size());
+        guasto_ = f.guasto;
+    }
     for (auto& e : r.elementi) {
         if (MisuraEsercizio::alla_fine(e.m.cosa)) continue;
         bool valida = true;
         const double x = misura(e.m, v, t, f, valida);
-        const double scarto = e.m.cosa == MisuraEsercizio::Cosa::prua ? std::abs(std::remainder(x - e.m.valore, 360.0)) : std::abs(x - e.m.valore);
-        if (valida && t - r.inizio >= e.m.dopo_s) e.peggio = std::max(e.peggio, scarto);
-        std::string n = numero(e.m.cosa, x);
-        if (e.m.valore != 0.0 || e.m.cosa == MisuraEsercizio::Cosa::prua) n += " (" + numero(e.m.cosa, e.m.valore) + ")";
-        letture_.push_back(maiuscolo(MisuraEsercizio::nome(e.m.cosa)) + " " + maiuscolo(MisuraEsercizio::con_unita(e.m.cosa, n)));
+        std::string n;
+        if (MisuraEsercizio::accumula(e.m.cosa)) {
+            // i secondi in cui è vero: lo scarto è il totale
+            if (e.peggio < 0.0) e.peggio = 0.0;
+            if (valida && t - r.inizio >= e.m.dopo_s) e.peggio += x * dt;
+            n = MisuraEsercizio::con_unita(e.m.cosa, numero(e.m.cosa, e.peggio));
+        } else {
+            const double scarto = e.m.cosa == MisuraEsercizio::Cosa::prua ? std::abs(std::remainder(x - e.m.valore, 360.0)) : std::abs(x - e.m.valore);
+            if (valida && t - r.inizio >= e.m.dopo_s) e.peggio = std::max(e.peggio, scarto);
+            n = valida ? MisuraEsercizio::con_unita(e.m.cosa, numero(e.m.cosa, x)) : std::string("—");
+            if (e.m.valore != 0.0 || e.m.cosa == MisuraEsercizio::Cosa::prua) n += " (" + MisuraEsercizio::con_unita(e.m.cosa, numero(e.m.cosa, e.m.valore)) + ")";
+        }
+        letture_.push_back(maiuscolo(MisuraEsercizio::nome(e.m.cosa)) + " " + maiuscolo(n));
     }
     if (!chiusa(f, v, t)) return;
     r.fine = t;

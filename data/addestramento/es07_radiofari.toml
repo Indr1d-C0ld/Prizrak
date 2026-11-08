@@ -1,0 +1,92 @@
+# Esercizio 7 «Il radiofaro» (nodo 72): l'ARK sul radiofaro esterno di Erfurt-Bindersleben (410 kHz, «RF», data/sensori/fari.toml), l'avvicinamento
+# all'ago sotto lo strato, l'uscita sull'asse della pista. Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp; manuale, volume 1
+# capitolo 13. Il faro sta sull'asse, 4 km prima della soglia (lom_distanza_m di fari.toml): il punto RF qui sotto è calcolato con la proiezione del
+# terreno. Soglie e tempi sono PROPOSTA DI GIOCO.
+
+nome = "Il radiofaro"
+ordine = 7
+data = "17 ottobre 1986"
+ora_partenza = [9, 30, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Sopra le nubi, senza vedere il suolo: l'ARK sul faro di Erfurt, l'ago fino al faro, poi l'asse della pista."
+difficolta = "3ª CLASSE · TEMPO DIFFICILE"
+
+[meteo]
+regime = "strato"
+vento_m_s = 6.0
+
+[partenza]
+lat = 50.800
+lon = 10.700
+sul_terreno_m = 1000.0
+prua = 33.0
+
+[[rotta]]
+nome = "RF"                         # il radiofaro esterno di Erfurt-Bindersleben, sull'asse a 96°
+lat = 50.9832
+lon = 10.8873
+tempo_s = 160
+
+[obiettivi]
+raggio_punto_m = 1500.0
+
+[esercizio]
+numero = "7"
+classe = "3ª CLASSE"
+zona = { lat = 50.900, lon = 10.850, raggio_km = 35.0 }
+
+[[esercizio.fase]]
+nome = "L'ARK sul faro"
+compito = "PAGINA NAV, RAD: ARK SU 410 KHZ, IL FARO RF DI ERFURT. TIENI LA QUOTA"
+fine = "ark"
+valore = 410
+misure = [
+  { cosa = "altezza", valore = 1000, soglie = [100, 200, 300], dopo_s = 10 },
+]
+
+[[esercizio.fase]]
+nome = "Sull'ago al faro"
+compito = "SEGUI L'AGO DELL'ARK FINO SOPRA IL FARO"
+fine = "punto"
+punto = "RF"
+misure = [
+  { cosa = "altezza", valore = 1000, soglie = [100, 200, 300] },
+  { cosa = "tempo", valore = -1, soglie = [30, 60, 90] },
+]
+
+[[esercizio.fase]]
+nome = "Sull'asse"
+compito = "DAL FARO, SULL'ASSE DELLA PISTA DI ERFURT: PRUA 96 PER UN MINUTO"
+fine = "durata"
+valore = 60
+misure = [
+  { cosa = "prua", valore = 96, soglie = [5, 10, 15], dopo_s = 15 },
+  { cosa = "altezza", valore = 1000, soglie = [100, 200, 300] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La zona"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Strato basso: il suolo non",
+  "   si vede. Si naviga col faro.",
+  "",
+  "2. Pagina NAV, RAD: l'ARK sui",
+  "   410 kHz, il faro RF di",
+  "   Erfurt-Bindersleben. Il Morse",
+  "   dice che è lui.",
+  "3. L'ago dell'ARK indica il",
+  "   faro: tienilo sul muso fino",
+  "   a passarci sopra.",
+  "4. Dal faro, prua 96: l'asse",
+  "   della pista di Erfurt.",
+  "",
+  "Sempre a 1000 m sul suolo.",
+]

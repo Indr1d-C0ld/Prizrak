@@ -1,6 +1,8 @@
 # Capitolo 13 — Addestramento e carriera
 
-*Stato: nel gioco gli esercizi a fasi col voto e il volo libero (nodo 71 del motore, versione 0.71.0, 8/11/2026); da
+*Stato: nel gioco gli esercizi a fasi col voto e il volo libero (nodo 71 del motore, versione 0.71.0, 8/11/2026), e dal
+nodo 72 (versione 0.72.0) dieci esercizi in più su navigazione, radiofari, SAU, silenzio, torretta, E-3, rientro, emergenze,
+temporali e poligono; da
 scrivere la carriera: gradi, classi, decorazioni, statistiche (visione §10.6). Riferimenti: dossier 05 §3.2, §3.4 e §4
 (il ciclo di reparto, le fasce di quota, le classi), dossier 25 §E1–§E3 (la korobochka, il rientro, le velocità del
 T-6S); gli esercizi sono i file di `data/addestramento`, il giudice è `engine/app/esercizio.cpp`.*
@@ -13,8 +15,9 @@ il voto, da 2 a 5 (dossier 05 §3.2, §8.1). Le classi di pilota si conquistano 
 ## 13.1 Il foglio dell'addestramento
 
 Dalla scheda degli ordini: **ADDESTRAMENTO**, in cima al centro, o il tasto **A**. A sinistra gli esercizi, poi il
-**volo libero**; clic o tasto del numero per sceglierne uno. A destra la scheda dell'esercizio scelto: le fasi, e per
-ogni misura le tre soglie, del 5, del 4 e del 3. Sotto, di che si tratta. **Invio** o **AL BRIEFING** va al briefing,
+**volo libero**; clic, tasto del numero (fino al 10) o **frecce su e giù** per sceglierne uno. Con più di sette righe si
+stringono: numero, nome e classe. A destra la scheda dell'esercizio scelto: la difficoltà, di che si tratta, le fasi e, per
+ogni misura, le tre soglie del 5, del 4 e del 3. **Invio** o **AL BRIEFING** va al briefing,
 **Esc** o **TORNA AGLI ORDINI** torna indietro.
 
 Un esercizio si vola come una missione: il briefing col foglio dell'esercizio, la carta e la foto del primo punto (la
@@ -67,8 +70,9 @@ compiuto con 3 almeno), il giudizio a penna e il voto cerchiato. Le note dicono 
 ## 13.3 In volo: la striscia del compito
 
 Sopra il cruscotto, sotto l'HUD, una striscia dice **la fase e il compito**: «FASE 4 DI 7: SOTTOVENTO A 600 M, PRUA 240…».
-Sotto, le misure della fase com'è adesso, col valore da tenere fra parentesi: «QUOTA 612 (600) M   VELOCITÀ 518 (500)
-KM/H». È la voce del direttore dei voli scritta: non va sul nastro e non tocca la simulazione. Nel volo libero dice solo
+Sotto, le misure della fase com'è adesso, col valore da tenere fra parentesi: «QUOTA 612 M (600 M)   VELOCITÀ 518 KM/H
+(500 KM/H)». Per quelle che contano i secondi, il totale della fase: «IN TRACCIA E-3 12 S». Una misura che adesso non vale
+(il sentiero fuori dai suoi 12,5 km, l'E-3 che non c'è) è un trattino. È la voce del direttore dei voli scritta: non va sul nastro e non tocca la simulazione. Nel volo libero dice solo
 «VOLO LIBERO: E CHIUDE IL VOLO».
 
 La guida d'atterraggio (tasto `;`, capitolo 3, §3.13) disegna i punti delle quattro virate della korobochka e, in finale,
@@ -83,6 +87,16 @@ le barre del PRMG: sono gli stessi punti con cui il giudice chiude le fasi del c
 | 3 | Rotta a bassa quota | 2ª · 11:00, alta pressione | in volo, 200 m sul suolo, a est della Sosna | tre punti sopra la Turingia e il rientro alla Sosna, a 200 m sul suolo e 850 km/h, ogni punto a tempo (10 s per il 5) |
 | 4 | Avvicinamento nelle nubi | 2ª · 9:00, strato a 350 m | in volo, a 28 km dalla soglia, sull'asse | discesa sull'asse fino a 600 m sulla pista a 12 km, 450 km/h e carrello giù; finale sulle barre; corsa |
 | 5 | Il circuito di notte | 2ª · 21:00, sereno | dalla pista della Sosna | come l'esercizio 1 |
+| 6 | Navigazione e FIX | 3ª · 10:00, alta pressione | in volo, a sud-est della Sosna | il SAU in ROTTA ai punti a tempo; sopra la sottostazione di Vieselbach (punto 2) il FIX; al punto 3 l'inerziale deve sbagliare meno di 300 m per il 5 |
+| 7 | Il radiofaro | 3ª · 9:30, strato basso | in volo, sopra le nubi | l'ARK sul radiofaro di Erfurt-Bindersleben (410 kHz, RF); l'ago fino al faro; dal faro, l'asse della pista (prua 96) |
+| 8 | Il SAU sul suolo | 2ª · 10:45, alta pressione | in volo, a 400 m | il SAU in ROTTA; dal punto 1 il SUO a 100 m sul suolo, sopra la Selva di Turingia, fino al punto 2 |
+| 9 | Il silenzio | 2ª · 21:00, sereno | in volo, a 150 m, a 25 km dal confine | tre punti lungo il confine dalla nostra parte, senza emettere (radioaltimetro, Doppler, Relyef, radar meteo), baie chiuse e torretta dentro; contano i secondi in traccia dei radar NATO |
+| 10 | La torretta | 2ª · 11:00, sereno | in volo, a 300 m | torretta fuori; la sottostazione di Vieselbach dalla lista e l'aggancio; il riconoscimento; torretta dentro |
+| 11 | Di traverso all'E-3 | 2ª · 21:30, allerta | in volo, a 300 m, nella RDT | con l'E-3 di crisi a ovest: al traverso entro 3°, poi di fronte, poi di nuovo al traverso; contano i secondi in traccia dell'E-3 (§13.3, capitolo 6, §6.4.1) |
+| 12 | Il rientro | 2ª · 16:00, alta pressione | in volo, vicino al confine | nel corridoio fino alla Sosna, col lampo pronto; alla quarta virata; finale e pista |
+| 13 | Un motore solo | 2ª · 14:00, alta pressione | in volo, in sottovento | l'istruttore spegne il motore destro; terza e quarta virata, finale e pista su un motore |
+| 14 | Fra i temporali | 2ª · 15:00, fronte freddo | in volo, a 1700 m sul suolo | il radar meteo sulla pagina MET; al punto B girando attorno alle celle; fuori dal fronte. Conta la pioggia dove si vola |
+| 15 | Il poligono | 2ª · 11:30, sereno | in volo, a est di Ohrdruf | al PI in orario; torretta, laser e baie, la KAB-500L al consenso dell'HUD; conta lo scarto della bomba dal bersaglio; poi baie chiuse e via |
 
 Da dove vengono i numeri:
 
@@ -96,6 +110,10 @@ Da dove vengono i numeri:
   sentiero (dossier 25 §E1). Lo strato a 350 m viene dal file del meteo.
 - **I 200 m sul suolo** (esercizio 3) sono il limite delle quote minime sovietiche, предельно малые высоты (dossier 05
   §3.4).
+- **Il FIX** (esercizio 6) è quello per sorvolo del dossier 02 §6.6; **il radiofaro** di Erfurt (esercizio 7) è nei fari del
+  1986 (`data/sensori/fari.toml`), sull'asse a 4 km dalla soglia; **l'E-3** (esercizio 11) è quello del capitolo 6, §6.4.1.
+- Gli esercizi 9 e 11 sono di notte anche per una ragione di gioco: di giorno, in un feriale, c'è anche l'E-3 di pace, e
+  le misure non direbbero quel che insegnano.
 - Le soglie dei voti, le zone, l'ora e il tempo di ogni esercizio sono **proposta di gioco**.
 
 ## 13.5 Il volo libero
@@ -145,11 +163,27 @@ misure = [
 | `finale_km` | si è sull'asse, a meno di `valore` km dalla soglia, entro 1,5 km di lato e 30° di prua |
 | `contatto` | le ruote toccano |
 | `fermo` | ci si ferma sulla pista |
+| `fix` | un FIX va a buon fine |
+| `ark` | l'ARK è sui `valore` kHz e un faro risponde |
+| `sau` | il SAU è nel modo `valore`: 1 orizzonte, 2 quota, 3 circuito, 4 rotta, 5 sul suolo (SUO) |
+| `torretta`, `aggancio`, `identificato` | la torretta è fuori; un oggetto è inseguito; la voce guardata è riconosciuta |
+| `impatto` | una bomba è scoppiata |
 
 Le `cosa` delle misure: `quota`, `altezza` (sul suolo), `sulla_pista`, `velocita`, `inclinazione`, `prua`, `vz`, `asse`,
 `sentiero`, `course` (la direzione), `contatto`, `soglia` (dalla mira: `valore` è il punto di mira dopo la soglia),
-`tempo` (con `valore = -1` il tempo previsto del punto). Le soglie sono sempre tre, crescenti. Un file sbagliato si dice
-all'apertura del foglio, con la fase e la misura.
+`tempo` (con `valore = -1` il tempo previsto del punto). Dal nodo 72:
+
+- **secondi accumulati** nella fase, dopo `dopo_s`: `traccia_awacs` (in traccia di un E-3), `in_traccia` (di un radar della
+  difesa o di un E-3), `emissioni` (radioaltimetro, Doppler, Relyef, radar meteo), `fuori_sau` (il SAU non nel modo
+  `valore`), `fuori_corridoio`, `configurazione` (baie aperte o torretta fuori);
+- `aspetto_awacs`: l'angolo fra la prua e la linea verso l'E-3 più vicino, da 0 (di fronte o di coda) a 90 (al traverso);
+- `dbz`: la pioggia del radar meteo dove si vola;
+- alla fine della fase: `errore_nav` (l'errore dell'inerziale, m) e `scarto_bomba` (dall'ultimo scoppio al punto della
+  fase, m).
+
+Una fase può avere `guasto = "motore_destro"` o `"motore_sinistro"`: all'inizio della fase l'istruttore spegne quel motore
+con l'interruttore, come nell'esercizio 13. Le soglie sono sempre tre, crescenti. Un file sbagliato si dice all'apertura
+del foglio, con la fase e la misura.
 
 ## 13.7 Che cosa non c'è ancora
 

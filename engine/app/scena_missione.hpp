@@ -103,8 +103,12 @@ public:
         int meteo = 0;        // 0 quello del teatro; poi i regimi del file del meteo
     };
     ParametriLibero& volo_libero() { return libero_; }
-    static Rettangolo riga_esercizio(int i) { return {64, 84 + i * 30, 300, 27}; }
-    static Rettangolo riga_libero(int i) { return {380, 100 + i * 34, 196, 30}; }
+    // fino a sette righe larghe; di più, strette fino in fondo al foglio
+    Rettangolo riga_esercizio(int i) const {
+        const int n = std::max(static_cast<int>(esercizi_.size()), 7), h = std::min(336 / n, 30);
+        return {64, 84 + i * h, 300, h - 2};
+    }
+    static Rettangolo riga_libero(int i) { return {380, 140 + i * 34, 196, 30}; }
     static constexpr Rettangolo BOTTONE_ADDESTRAMENTO{245, 68, 150, 12}, VAI_ESERCIZIO{380, 372, 196, 22}, TORNA_ESERCIZI{380, 400, 196, 18};
     // Lo stato del teatro (nodo 27): con la scheda degli ordini le sortite si seguono, e quel che si rompe resta rotto. Si salva in teatro.txt, accanto ai nastri
     const StatoTeatro& stato_teatro() const { return stato_; }
@@ -192,7 +196,7 @@ private:
     std::string scrivi_volo_libero();           // il file del volo libero, coi parametri scelti
     std::vector<VoceOrdine> esercizi_;
     std::vector<DatiEsercizio> fasi_esercizi_;   // per la scheda accanto alla lista: le fasi e le soglie
-    int esercizio_scelto_ = 0;
+    int esercizio_scelto_ = 0, dir_esercizi_ = 0;
     ParametriLibero libero_;
     bool da_addestramento_ = false;   // dal debriefing si torna agli esercizi
     bool stato_esercizio_ = false;    // il volo ha il teatro vuoto dell'addestramento: al prossimo ordine va rimesso quello vero

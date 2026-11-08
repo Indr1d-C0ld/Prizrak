@@ -21,13 +21,20 @@ struct PuntoRotta;
 struct MisuraEsercizio {
     // quota: sul mare; altezza: sul suolo; sulla_pista: sopra la pista della Sosna; velocita: indicata, km/h; inclinazione: assoluta, gradi; prua; vz: m/s;
     // asse: di lato dall'asse della pista, m; sentiero e course: gradi, fra il marker interno e i 12,5 km; contatto: m/s al contatto; soglia: metri dopo la soglia
-    // al contatto, dal valore; tempo: secondi dal tempo previsto del punto (valore < 0) o dal valore
-    enum class Cosa : std::uint8_t { quota, altezza, sulla_pista, velocita, inclinazione, prua, vz, asse, sentiero, course, contatto, soglia, tempo };
+    // al contatto, dal valore; tempo: secondi dal tempo previsto del punto (valore < 0) o dal valore.
+    // Dal nodo 72. Secondi accumulati nella fase: traccia_awacs (in traccia di un E-3), in_traccia (di un radar della difesa o di un E-3), emissioni
+    // (radioaltimetro, Doppler, Relyef, radar meteo), fuori_sau (il SAU non nel modo `valore`: 1 orizzonte, 2 quota, 3 circuito, 4 rotta, 5 suolo),
+    // fuori_corridoio, configurazione (baie aperte o torretta fuori). Gradi: aspetto_awacs, l'angolo fra la prua e la linea verso l'E-3 più vicino,
+    // da 0 (di fronte o di coda) a 90 (al traverso). Alla fine della fase: errore_nav (dell'inerziale, m), scarto_bomba (dall'ultimo impatto al punto
+    // della fase, m). dbz: la pioggia del radar meteo dove si vola
+    enum class Cosa : std::uint8_t { quota, altezza, sulla_pista, velocita, inclinazione, prua, vz, asse, sentiero, course, contatto, soglia, tempo,
+                                     traccia_awacs, in_traccia, emissioni, fuori_sau, fuori_corridoio, configurazione, aspetto_awacs, errore_nav, scarto_bomba, dbz };
     Cosa cosa = Cosa::quota;
     double valore = 0.0;
     std::array<double, 3> soglie{};   // gli scarti massimi per il 5, il 4 e il 3
     double dopo_s = 0.0;              // si comincia a misurare tanti secondi dopo l'inizio della fase
-    static bool alla_fine(Cosa c) { return c == Cosa::contatto || c == Cosa::soglia || c == Cosa::tempo; }
+    static bool alla_fine(Cosa c) { return c == Cosa::contatto || c == Cosa::soglia || c == Cosa::tempo || c == Cosa::errore_nav || c == Cosa::scarto_bomba; }
+    static bool accumula(Cosa c) { return c >= Cosa::traccia_awacs && c <= Cosa::configurazione; }   // secondi in cui la cosa è vera
     static const char* nome(Cosa c);        // per la scheda
     static const char* nome_file(Cosa c);   // com'è nel file
     static const char* unita(Cosa c);
@@ -38,12 +45,15 @@ struct MisuraEsercizio {
 struct FaseEsercizio {
     // in_aria: sopra il valore in metri sul suolo; quota, sulla_pista: arrivato al valore (±30 m); virata: girato di tanti gradi (negativi a sinistra);
     // durata: secondi; punto: passato il punto della rotta; korobochka: al punto della virata 1–4 (dossier 25 §E2); finale_km: sull'asse, a tanti km
-    // dalla soglia; contatto: le ruote toccano; fermo: fermo sulla pista
-    enum class Fine : std::uint8_t { in_aria, quota, sulla_pista, virata, durata, punto, korobochka, finale_km, contatto, fermo };
+    // dalla soglia; contatto: le ruote toccano; fermo: fermo sulla pista. Dal nodo 72: fix (un FIX riuscito), ark (l'ARK sui `valore` kHz, con un faro
+    // che risponde), sau (il SAU nel modo `valore`, come per fuori_sau), torretta (fuori), aggancio (un oggetto inseguito), identificato, impatto (una bomba)
+    enum class Fine : std::uint8_t { in_aria, quota, sulla_pista, virata, durata, punto, korobochka, finale_km, contatto, fermo,
+                                     fix, ark, sau, torretta, aggancio, identificato, impatto };
     std::string nome, compito;   // breve, per la scheda; il compito per intero, nella striscia in volo
     Fine fine = Fine::durata;
     double valore = 0.0;
     std::string punto;
+    std::string guasto;   // quel che l'istruttore fa all'inizio della fase: «motore_sinistro», «motore_destro»
     std::vector<MisuraEsercizio> misure;
     static bool da_nome(const std::string& s, Fine& f);
     static const char* nome_fine(Fine f);
@@ -85,6 +95,7 @@ public:
     bool fuori_zona() const { return fuori_zona_; }
     const std::vector<Risultato>& risultati() const { return ris_; }
     int voto(bool aereo_perso) const;    // 2–5; 0 nel volo libero
+    std::string prendi_guasto() { std::string g; g.swap(guasto_); return g; }   // una volta: la scena lo fa al volo
     // per la striscia in volo: il compito della fase, e le misure com'erano all'ultimo passo
     std::string compito() const;
     std::vector<std::string> letture() const { return letture_; }
@@ -96,13 +107,15 @@ private:
     bool chiusa(const FaseEsercizio& f, const VoloProva& v, double t) const;
 
     DatiEsercizio d_;
-    std::vector<std::array<double, 3>> punti_;   // per fase con fine «punto»: x, y, tempo previsto
+    std::vector<std::array<double, 3>> punti_;   // per fase col suo punto della rotta: x, y, tempo previsto (−1 senza punto)
     double raggio_punto_m_ = 2000.0;
     GuidaAtterraggio korobochka_;
     bool pista_pronta_ = false;
     std::vector<Risultato> ris_;
     int fase_ = 0;
-    double girato_ = 0.0, prua_prima_ = 0.0, quota_prima_ = 0.0;
+    double girato_ = 0.0, prua_prima_ = 0.0, quota_prima_ = 0.0, t_prima_ = -1.0;
+    int fix_inizio_ = 0, impatti_inizio_ = 0;
+    std::string guasto_;
     bool decollato_ = false, fuori_zona_ = false;
     std::vector<std::string> letture_;
 };

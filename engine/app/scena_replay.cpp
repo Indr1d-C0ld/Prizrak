@@ -87,6 +87,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && (b < 58 || (b == 58 && k < 1))) live_->opzioni_gioco().regole.motori_stadi = false;
         if (letti >= 2 && a == 0 && b < 66) live_->opzioni_gioco().regole.ammaraggio = false;
         if (letti >= 2 && a == 0 && b < 70) live_->opzioni_gioco().regole.carrello_lungo = false;
+        if (letti >= 2 && a == 0 && b < 72) live_->opzioni_gioco().regole.awacs = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

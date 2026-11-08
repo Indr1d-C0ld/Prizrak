@@ -1,0 +1,88 @@
+# Esercizio 14 «Fra i temporali» (nodo 72): un fronte freddo coi temporali; il radar meteo Groza-P (pagina MET, dossier 22) per girare attorno alle
+# celle. Letto da engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitoli 12 e 13. La misura è la pioggia
+# dove si vola: lo stesso campo da cui il radar meteo prende i dBZ. Il radar meteo emette, ma qui nessuno ascolta. Soglie e tempi sono PROPOSTA DI GIOCO.
+
+nome = "Fra i temporali"
+ordine = 14
+data = "17 ottobre 1986"
+ora_partenza = [15, 0, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Un fronte freddo coi temporali, a 2000 m: il radar meteo acceso, e attorno alle celle fino al punto B."
+difficolta = "2ª CLASSE · TEMPO DIFFICILE"
+
+[meteo]
+regime = "fronte_freddo"
+vento_m_s = 9.0
+
+[partenza]
+lat = 51.050
+lon = 11.400
+sul_terreno_m = 1700.0
+prua = 225.0
+
+[[rotta]]
+nome = "B"
+lat = 50.750
+lon = 10.900
+tempo_s = 210
+
+[obiettivi]
+raggio_punto_m = 2500.0
+
+[esercizio]
+numero = "14"
+classe = "2ª CLASSE"
+zona = { lat = 50.900, lon = 11.150, raggio_km = 45.0 }
+
+[[esercizio.fase]]
+nome = "Il radar meteo"
+compito = "PAGINA RCS, DI NUOVO: MET. MOD SU METEO, TILT A ZERO: GUARDA DAVANTI"
+fine = "durata"
+valore = 30
+misure = [
+  { cosa = "altezza", valore = 1700, soglie = [200, 400, 600], dopo_s = 10 },
+]
+
+[[esercizio.fase]]
+nome = "Attorno alle celle"
+compito = "AL PUNTO B, GIRANDO ATTORNO AI ROSSI DEL RADAR METEO"
+fine = "punto"
+punto = "B"
+misure = [
+  { cosa = "dbz", soglie = [25, 35, 45] },
+]
+
+[[esercizio.fase]]
+nome = "Fuori dal fronte"
+compito = "DAL PUNTO B, PRUA 240 PER UN MINUTO, FUORI DAL FRONTE"
+fine = "durata"
+valore = 60
+misure = [
+  { cosa = "dbz", soglie = [25, 35, 45] },
+  { cosa = "prua", valore = 240, soglie = [10, 20, 30], dopo_s = 20 },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La zona"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Fronte freddo, temporali:",
+  "   dentro una cella grandine,",
+  "   ghiaccio, colpi di vento.",
+  "",
+  "2. Pagina RCS, poi MET: il",
+  "   radar meteo. I rossi sono",
+  "   celle: girarci attorno.",
+  "3. Al punto B e poi fuori,",
+  "   verso sud-ovest.",
+  "",
+  "Il radar meteo emette: oltre",
+  "il confine lo ascolterebbero.",
+]

@@ -8,8 +8,8 @@
 - *i dati in `data/radar/`, `data/aerei/prizrak/firma.toml`, `data/sensori/spo15.toml`, `data/armi/mim23b.toml` e
   `data/danni/prizrak.toml`.*
 
-*Ci sono il radar di scoperta TPS-43E e la batteria I-HAWK della slice di Fulda, che dal nodo 5 lancia i suoi MIM-23B.
-Disturbo, contromisure e radar di bordo arriveranno più avanti.*
+*Ci sono il radar di scoperta TPS-43E e la batteria I-HAWK della slice di Fulda, che dal nodo 5 lancia i suoi MIM-23B,
+e dal nodo 72 l'E-3 col suo radar (§6.4.1). Disturbo, contromisure e radar di bordo arriveranno più avanti.*
 
 ## 6.1 Come vi vede un radar
 
@@ -112,6 +112,39 @@ batteria non valuta più nuovi bersagli (capitolo 9).
 Il TPS-43E è il radar di scoperta dell'aviazione americana. È sulla Wasserkuppe, ruota in 10 secondi e lavora in banda
 S. Vede lontano, centinaia di chilometri contro un aereo normale. **La Beryoza non lo sente**: che vi abbia visti lo
 capite solo da come reagisce il nemico.
+
+### 6.4.1 L'E-3, il radar che vola (*versione 0.72.0*)
+
+L'E-3A Sentry della NATO porta sulla schiena un rotodome di 9 m: il radar AN/APY-2, in banda S, che gira in 10 secondi a
+9150 m di quota. **Da lassù il volo radente non protegge**: l'orizzonte è a oltre 400 km, e vede fino in fondo alla RDT.
+**La Beryoza non lo sente.** Protegge solo il terreno che fa da schermo, e il suo filtro Doppler.
+
+| Come vi presentate all'E-3 | Che cosa vede (a 100 m, 250 m/s) |
+|---|---|
+| **Di fronte** (o di coda) | 0,07 m²: vi vede solo sotto i **137 km** |
+| **Di sbieco**, fuori dal notch | circa 1 m²: vi vede fino a **265 km** |
+| **Al traverso preciso**, entro ±3,4° | 17 m², ma la vostra velocità verso di lui è quasi zero: il **notch** del Doppler vi toglie del tutto |
+| Al traverso, ma sbagliando di 4–5° | il picco dei fianchi, fuori dal notch: fino all'orizzonte |
+
+La regola: **o perfettamente di traverso, o di fronte**. Più veloci la finestra si stringe (±2,9° a 300 m/s), più lenti si
+allarga. I numeri sono quelli del dossier 06 §9.3: la calibrazione è il dato NATO di 400 km sui bersagli bassi, letti come
+5 m², e il notch di 15 m/s è una stima.
+
+**Dove sta.** In pace vola l'E-3 del calendario, quasi ogni feriale, da Geilenkirchen, in un'orbita a circa 200 km dal
+confine, dal mattino per otto ore. Dall'**allerta** in su (la tensione del teatro all'inizio della sortita) la NATO ne
+tiene uno in orbita giorno e notte, NATO 51, a circa 135 km dal varco di Fulda; in **guerra aperta** ce n'è un secondo,
+NATO 52, più a sud. Le orbite vere del 1986 non si sono trovate: queste sono una proposta di gioco
+(`data/sensori/awacs.toml`).
+
+**Che cosa fa della traccia.** La passa al quadro della NATO, come i radar a terra: chi non risponde all'IFF, dalla parte
+NATO del confine, fa alzare i caccia (capitolo 12, §12.1.5). E la passa al **centro** della difesa (Lauda), che la
+smista alle batterie: una batteria può sapere dove siete prima che il suo radar vi veda. In pace le batterie non sparano;
+in guerra sì.
+
+**Come lo sapete.** Le orbite che il comando conosce sono sulla carta del briefing e sulla `F3`, a matita rossa e a tratti
+lunghi, col nome: «E-3 IN PACE», «E-3 NATO 51». Dove sia l'E-3 sull'orbita, adesso, no. Nel debriefing l'E-3 compare fra i
+radar dell'esposizione, coi secondi in cui vi ha avuto in traccia; nella cronologia, quando vi ha visto e perso.
+L'esercizio 11 (capitolo 13) insegna a stargli di traverso.
 
 ## 6.5 L'avvisatore SPO-15 «Beryoza»
 

@@ -33,6 +33,7 @@
 #include "grafica/palette.hpp"
 #include "grafica/resa_terreno.hpp"
 #include "avionica.hpp"
+#include "awacs.hpp"
 #include "colonne.hpp"
 #include "danni_mondo.hpp"
 #include "difesa.hpp"
@@ -92,6 +93,14 @@ struct Annotazione {
 
 class VoloProva : public Scena {
 public:
+    // un E-3 (nodo 72, app/volo_awacs.cpp)
+    struct Awacs {
+        std::string nome;
+        std::unique_ptr<Radar> radar;
+        int volo = -1, orbita = -1;   // il volo del calendario, o l'orbita di awacs.toml
+        double x = 0, y = 0, z = 0, prua = 0;
+        bool in_orbita = false;       // in quota, col radar acceso
+    };
     VoloProva(const std::string& cartella_dati, RegolazioniBrandeggio r = {});
     static void usa_terreno_di_allora(bool si);   // per chi costruisce la scena di un nastro di prima della 0.66
 
@@ -370,6 +379,9 @@ public:
     const SistemiAereo& sistemi() const { return sistemi_; }
     const Avionica& avionica() const { return avionica_; }
     void prova_fix() { fix_navigazione(); }   // per le prove
+    int fix_fatti() const { return fix_fatti_; }   // i FIX andati a buon fine in questo volo (per gli esercizi)
+    bool emette() const;                           // radioaltimetro, Doppler, Relyef o radar meteo: qualcosa che si può ascoltare
+    void guasto_esercizio(const std::string& quale);   // l'istruttore: «motore_sinistro», «motore_destro» (nodo 72)
     void prova_fonte_fix(int f) { fonte_fix_ = f; }
     // I fari (data/sensori/fari.toml): un radiofaro per l'ARK, o un RSBN. Si sintonizzano: frequenza in kHz, canale. Nella lista del pilota ci sono i LOM e gli RSBN
     struct Faro {
@@ -926,6 +938,14 @@ private:
     std::vector<BersaglioRadar> bersagli_cielo_;   // il Prizrak, poi i voli
     std::vector<PianoDepositato> piani_cielo_;
     std::vector<std::unique_ptr<Radar>> radar_civili_;
+    std::vector<Awacs> awacs_;
+    std::vector<OrbitaAwacs> orbite_awacs_;
+    std::string radar_awacs_ = "apy2";
+    bool awacs_letti_ = false;
+    void leggi_awacs();
+    void awacs_passo(double t, double dt, bool nel_cielo);
+    std::vector<const Radar*> radar_awacs_accesi() const;
+    bool orbita_attiva(const OrbitaAwacs& o) const;
     struct CentroCielo {   // un quadro, i suoi radar e chi lo guarda
         QuadroRadar quadro;
         std::vector<const Radar*> radar;
@@ -1238,6 +1258,13 @@ public:
     const std::vector<FattoCielo>& fatti_cielo() const { return fatti_cielo_; }
     const std::string& collisione_con() const { return collisione_con_; }
     const std::vector<std::unique_ptr<Radar>>& radar_civili() const { return radar_civili_; }
+    // L'E-3 (nodo 72, app/volo_awacs.cpp): il radar che vola. In pace sta sull'E-3 del calendario; dalla crisi in su anche sulle orbite di
+    // data/sensori/awacs.toml, che non hanno bisogno del calendario e ci sono anche in guerra. La traccia va al quadro NATO e al centro della difesa
+    const std::vector<Awacs>& awacs() const { return awacs_; }
+    std::vector<std::vector<std::array<double, 2>>> orbite_awacs() const;   // quelle che il comando conosce per questa sortita: per le carte
+    std::vector<std::string> nomi_orbite_awacs() const;                      // e i loro nomi, nello stesso ordine
+    int awacs_in_traccia() const;      // quanti E-3 hanno adesso il Prizrak in traccia
+    const Awacs* awacs_vicino() const; // quello in orbita più vicino al Prizrak; nessuno: nullptr
     const std::vector<BersaglioRadar>& bersagli_cielo() const { return bersagli_cielo_; }
     const std::vector<Istanza>& voli_visti() const { return voli_istanze_; }
     const std::vector<PuntinoMondo>& voli_lontani() const { return voli_puntini_; }
@@ -1328,6 +1355,7 @@ private:
     bool stat_avionica_ = false;
     int avi_scelto_ = 0;   // l'apparato col cursore, sulla pagina AVI
     void fix_navigazione();
+    int fix_fatti_ = 0;
     // Le radio di navigazione (data/sensori/fari.toml): da dove viene il FIX, che cosa è sintonizzato, e il campo col cursore sulla pagina
     enum FonteFix { FIX_VISTA, FIX_RSBN, FIX_ARK, N_FONTI };
     int fonte_fix_ = FIX_VISTA, ark_khz_ = 614, rsbn_canale_ = 17, radio_campo_ = 0;

@@ -106,6 +106,9 @@ void ScenaMissione::passo_addestramento(const ComandiBanco& c) {
     }
     const int n = static_cast<int>(esercizi_.size());
     if (c.mfd_tasto >= 0 && c.mfd_tasto < n) esercizio_scelto_ = c.mfd_tasto;
+    // le frecce su e giù, una riga a pressione: oltre il 10 i tasti dei numeri non arrivano
+    if (c.volo.dir_y != 0 && dir_esercizi_ == 0 && n > 0) esercizio_scelto_ = std::clamp(esercizio_scelto_ + (c.volo.dir_y > 0 ? 1 : -1), 0, n - 1);
+    dir_esercizi_ = c.volo.dir_y;
     const bool libero = esercizio_scelto_ == n - 1;
     bool vai = c.conferma;
     if (c.clic.tipo == ClicSchermo::Tipo::sinistro) {
@@ -150,21 +153,30 @@ void ScenaMissione::disegna_addestramento(Tela& t) {
             t.rettangolo_pieno(q.x, q.y, q.w, q.h - 2, tinta::FOGLIO + 15);
             t.cornice(q.x, q.y, q.w, q.h - 2, tinta::MATITA_ROSSA);
         }
-        const std::string numero = i == n - 1 ? "" : "ESERCIZIO " + std::to_string(o.ordine) + "  ";
-        b10_.disegna(t, q.x + 6, q.y + 3, std::to_string(i + 1) + ".  " + numero + o.nome, tinta::S_NERO);
-        b7_.disegna(t, q.x + 6, q.y + 16, o.difficolta, tinta::MATITA_ROSSA);
+        if (q.h < 24) {
+            // stretta: una riga, il nome e la classe; la difficoltà intera è a destra
+            b10_.disegna(t, q.x + 6, q.y + 3, std::to_string(i + 1) + ".  " + o.nome, tinta::S_NERO);
+            b7_.disegna(t, q.x + q.w - 4, q.y + 5, o.difficolta.substr(0, o.difficolta.find(" · ")), tinta::MATITA_ROSSA, Allinea::destra);
+        } else {
+            const std::string numero = i == n - 1 ? "" : "ESERCIZIO " + std::to_string(o.ordine) + "  ";
+            b10_.disegna(t, q.x + 6, q.y + 3, std::to_string(i + 1) + ".  " + numero + o.nome, tinta::S_NERO);
+            b7_.disegna(t, q.x + 6, q.y + 16, o.difficolta, tinta::MATITA_ROSSA);
+        }
     }
+    int y_destra = 86;
     if (n > 0) {
-        // sotto la lista: di che si tratta
+        // a destra, in cima: il numero, la difficoltà e di che si tratta
         const VoceOrdine& o = esercizi_[static_cast<std::size_t>(esercizio_scelto_)];
-        int y = std::max(riga_esercizio(n).y + 8, 300);
-        for (const std::string& r : a_capo(o.sommario, 46, 0))
-            if (y < 410) b10i_.disegna(t, 64, y, r, tinta::GRAFITE), y += 14;
+        for (const std::string& r : a_capo((esercizio_scelto_ == n - 1 ? std::string() : "ESERCIZIO " + std::to_string(o.ordine) + " · ") + o.difficolta, 40, 1))
+            b7_.disegna(t, 380, y_destra, r, tinta::MATITA_ROSSA), y_destra += 10;
+        y_destra += 2;
+        for (const std::string& r : a_capo(o.sommario, 40, 0)) b7_.disegna(t, 380, y_destra, r, tinta::GRAFITE), y_destra += 10;
+        y_destra += 6;
     }
     // a destra: la scheda delle fasi con le soglie del 5, del 4 e del 3; per il volo libero, come partire
     const DatiEsercizio* d = n > 0 ? &fasi_esercizi_[static_cast<std::size_t>(esercizio_scelto_)] : nullptr;
     if (d && d->libero) {
-        b7_.disegna(t, 380, 86, "IL VOLO LIBERO", tinta::S_NERO);
+        b7_.disegna(t, 380, 126, "IL VOLO LIBERO", tinta::S_NERO);
         std::vector<std::string> regimi{""};
         for (const auto& r : volo_->meteo_dati().nomi_regimi()) regimi.push_back(r);
         const std::string valori[3] = {libero_.in_volo ? "IN VOLO SULLA SOSNA" : "DALLA PISTA DELLA SOSNA", NOMI_ORA[std::clamp(libero_.ora, 0, 3)],
@@ -179,16 +191,16 @@ void ScenaMissione::disegna_addestramento(Tela& t) {
             b7_.disegna(t, r.x + r.w - 6, r.y + 15, ">", tinta::GRAFITE, Allinea::destra);
         }
     } else if (d) {
-        b7_.disegna(t, 380, 86, "LE FASI E LE SOGLIE DEL 5, 4, 3", tinta::S_NERO);
-        int y = 100;
-        for (std::size_t k = 0; k < d->fasi.size() && y < 356; ++k) {
+        b7_.disegna(t, 380, y_destra, "LE FASI E LE SOGLIE DEL 5, 4, 3", tinta::S_NERO);
+        int y = y_destra + 14;
+        for (std::size_t k = 0; k < d->fasi.size() && y < 362; ++k) {
             const FaseEsercizio& f = d->fasi[k];
             b7_.disegna(t, 380, y, std::to_string(k + 1) + ". " + f.nome, tinta::S_NERO);
             y += 10;
             std::string m;
             for (const auto& q : f.misure) m += (m.empty() ? "" : " · ") + soglie(q);
             for (const std::string& r : a_capo(m, 40, 1))
-                if (y < 356) b7_.disegna(t, 386, y, r, tinta::GRAFITE), y += 10;
+                if (y < 364) b7_.disegna(t, 386, y, r, tinta::GRAFITE), y += 10;
             y += 3;
         }
     }

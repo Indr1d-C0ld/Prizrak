@@ -128,7 +128,9 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
                 if (!FaseEsercizio::da_nome(fine, f.fine)) errore(p, "fase «" + f.nome + "»: fine «" + fine + "» sconosciuta");
                 f.valore = (*q)["valore"].value_or(0.0);
                 f.punto = (*q)["punto"].value_or(std::string{});
-                if (f.fine == FaseEsercizio::Fine::punto && std::none_of(d.rotta.begin(), d.rotta.end(), [&](const PuntoRotta& r) { return r.nome == f.punto; }))
+                f.guasto = (*q)["guasto"].value_or(std::string{});
+                if (!f.guasto.empty() && f.guasto != "motore_sinistro" && f.guasto != "motore_destro") errore(p, "fase «" + f.nome + "»: guasto «" + f.guasto + "» sconosciuto");
+                if (!f.punto.empty() && std::none_of(d.rotta.begin(), d.rotta.end(), [&](const PuntoRotta& r) { return r.nome == f.punto; }))
                     errore(p, "fase «" + f.nome + "»: manca il punto «" + f.punto + "» nella rotta");
                 if (const auto* ms = (*q)["misure"].as_array())
                     for (const auto& mn : *ms) {
@@ -219,6 +221,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         if (const DifesaAerea* d = v.difesa()) {
             int tracce = 0, illuminato = 0;
             for (const auto& r : d->radar()) tracce += r->traccia(1), illuminato += r->emette_su(1);
+            tracce += v.awacs_in_traccia();
             q.tracce = static_cast<std::uint8_t>(std::min(tracce, 255)), q.illuminato = static_cast<std::uint8_t>(std::min(illuminato, 255));
             q.minacce = static_cast<std::uint8_t>(std::min(d->beryoza().size(), std::size_t{255}));
         }
@@ -307,6 +310,25 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
             const bool ag = radar[i]->emette_su(1);
             if (ag && !agganciato_[i]) evento("illuminato da " + esposizione_[i].radar);
             agganciato_[i] = ag;
+        }
+        // gli E-3 (nodo 72): in fondo, uno per nome, da quando sono in orbita
+        for (const auto& a : v.awacs()) {
+            if (!a.in_orbita) continue;
+            const std::string nome = "E-3 " + a.nome;
+            std::size_t i = 0;
+            while (i < esposizione_.size() && esposizione_[i].radar != nome) ++i;
+            if (i == esposizione_.size()) esposizione_.push_back({nome, 0.0, -1.0});
+            const bool tr = a.radar->traccia(1);
+            if (tr) {
+                esposizione_[i].secondi += dt;
+                if (esposizione_[i].prima < 0.0) {
+                    esposizione_[i].prima = t_;
+                    evento("visto dall'" + nome);
+                }
+            } else if (awacs_in_traccia_[nome] && esposizione_[i].secondi > 0.0) {
+                evento("perso dall'" + nome);
+            }
+            awacs_in_traccia_[nome] = tr;
         }
         // obiettivi: elementi dei ruoli primari e secondari fuori uso
         int pt = 0, pd = 0, sd = 0;
@@ -507,6 +529,9 @@ std::vector<std::string> Missione::osservazioni() const {
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)
             o.push_back("Troppo a lungo sotto l'" + e.radar + ".");
+    for (const auto& e : esposizione_)
+        if (o.size() < 3 && e.radar.rfind("E-3", 0) == 0 && e.secondi > 30.0)
+            o.push_back("L'" + e.radar + " ti ha avuto in traccia per " + std::to_string(static_cast<int>(e.secondi)) + " s: di fianco, o di fronte.");
     if (ritardo_pi_ && o.size() < 2) o.push_back("Ritardo al PI.");
     if (o.size() < 2 && primari_distrutti_ > 0 && primari_distrutti_ < primari_totali_)
         o.push_back(d_.nome_primari == "HPI" ? "Un HPI resta: ripassare." : "L'obiettivo resta a metà: ripassare.");
@@ -601,6 +626,7 @@ std::string DatiMissione::in_toml() const {
         for (const auto& f : x.fasi) {
             t += "\n[[esercizio.fase]]\nnome = " + tra_virgolette(f.nome) + "\ncompito = " + tra_virgolette(f.compito) + "\nfine = " + tra_virgolette(FaseEsercizio::nome_fine(f.fine)) + "\nvalore = " + numero(f.valore) + "\n";
             if (!f.punto.empty()) t += "punto = " + tra_virgolette(f.punto) + "\n";
+            if (!f.guasto.empty()) t += "guasto = " + tra_virgolette(f.guasto) + "\n";
             t += "misure = [\n";
             for (const auto& m : f.misure) {
                 t += "  { cosa = " + tra_virgolette(MisuraEsercizio::nome_file(m.cosa)) + ", valore = " + numero(m.valore) + ", soglie = [" + numero(m.soglie[0]) + ", " + numero(m.soglie[1]) + ", " + numero(m.soglie[2]) + "], dopo_s = " + numero(m.dopo_s) + " },\n";

@@ -108,6 +108,7 @@ public:
     // Il Relyef acceso, deciso dal Prizrak prima del passo. Chi lo sente non lo dice al Prizrak: lo si legge solo nel debriefing
     void relyef(bool acceso) { relyef_acceso_ = acceso; }
     void radar_mobili(std::vector<const Radar*> r) { radar_mobili_ = std::move(r); }   // sui caccia: la Beryoza sente anche loro
+    void radar_aerei(std::vector<const Radar*> r) { radar_aerei_ = std::move(r); }     // sull'E-3 (nodo 72): la traccia va al centro
     void radioaltimetro(bool acceso) { radioalt_acceso_ = acceso; }
     void doppler(bool acceso) { doppler_acceso_ = acceso; }
     void radar_meteo(bool acceso, double az_gradi, bool ridotta) { meteo_acceso_ = acceso, meteo_az_ = az_gradi, meteo_ridotta_ = ridotta; }   // il fascio spazza: az rispetto alla prua
@@ -175,7 +176,7 @@ private:
     void aggiorna_centro(double t, const BersaglioRadar& p);
     BersaglioRadar dove_mira(int id, const BersaglioRadar& p) const;   // la traccia di quell'id: un eco falso è dove lo dicono i radar. Altrimenti il Prizrak, senza l'errore della battuta
     double distanza_batteria(int indice, const BersaglioRadar& p) const;   // dal primo HPI vivo; −1 se non ne ha
-    std::vector<const Radar*> radar_mobili_;
+    std::vector<const Radar*> radar_mobili_, radar_aerei_;
     struct Centro {
         bool attivo = false, sa = false;
         std::string nome;

@@ -1,0 +1,40 @@
+# AN/APY-2 dell'E-3A NATO, nel modo PDNES (Doppler a impulsi senza scansione in elevazione: sorveglianza fino al suolo,
+# niente quota). Il radar che vola: la sua posizione è quella dell'E-3, a ogni passo (nodo 72, engine/app/volo_awacs.cpp).
+# Formato: data/radar/FORMATO.md. Fonti: dossier 04 §3.1 e §6.4; dossier 06 §2.1, §6 e §9.3. Confidenza tra parentesi
+# quadre; STIMA = valore di gioco, non dato storico.
+
+nome = "AN/APY-2"
+banda = "S"                      # NATO E/F [A] `[RT-APY1]`. Fuori dalla Beryoza (4,4–10 GHz): non si sente
+f_ghz = 3.1                      # la frequenza esatta non è stata trovata; 3,1 GHz come nel caso di prova del dossier 06 §9.3
+
+# Calibrazione del dossier 06 §9.3: 400 km su un bersaglio basso (dato NATO [M]) letti come 5 m², Pd 0,5 per giro, SW1 [B].
+# Contro il Prizrak a 100 m (banda S): di fronte 0,07 m² → 137 km; di fianco fuori dal notch 1 m² → 265 km; al traverso
+# esatto il picco è dentro il notch e non si vede (CALCOLO del dossier).
+r_rif_km = 400.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+
+tipo = "rotante"
+giri_min = 6.0                   # 10 s a giro, in servizio [A]
+settore_deg = 360.0
+el_min_deg = -25.0               # STIMA: guarda in giù fino al suolo vicino; sotto la fusoliera no
+el_max_deg = 15.0                # STIMA
+fascio_az_deg = 0.9              # CALCOLO del dossier 06 §9.3: antenna di 7,9 m in banda S
+
+# Doppler a impulsi in look-down: il clutter del lobo principale sta nel notch. v_n 15 m/s STIMA [B] (dossier 06 §9.3).
+# La velocità radiale è quella del bersaglio rispetto al suolo: è quella che il filtro separa dal clutter, anche da un radar che vola
+elaborazione = "pd"
+v_min_ms = 15.0
+h_antenna_m = 0.0                # vola: la quota è quella dell'E-3
+risoluzione_m = 300.0            # STIMA
+fascio_el_deg = 0.0              # PDNES: 2D, niente quota [M]
+ssr_km = 400.0                   # l'interrogatore IFF di bordo: STIMA, la portata del radar
+m_di_n = [2, 3]                  # STIMA: 2 su 3 giri, da 20 a 30 s
+falsi_per_ora = 2.0              # STIMA
+lobi_laterali_db = -40.0         # «bassissimi», −35…−45 dB [B] (dossier 06 §6)
+guadagno_dbi = 38.0              # STIMA: 7,9 × 1,4 m a 3,1 GHz, rendimento 0,6
+# La potenza di picco non è stata trovata (dossier 04 §7 n. 1). Non serve: nessun ricevitore del Prizrak copre la banda S
+
+fonti = ["dossier 04 §3.1", "dossier 04 §6.4", "dossier 06 §2.1", "dossier 06 §9.3"]

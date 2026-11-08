@@ -1,0 +1,25 @@
+# L'E-3A NATO in crisi e in guerra (nodo 72). Letto da engine/app/awacs.hpp; manuale, volume 1 capitolo 10.
+# In pace vola l'orbita del calendario (data/traffico_aereo/militari.toml, missione AWACS: quasi ogni feriale, da
+# Geilenkirchen); il radar è lo stesso, data/radar/apy2.toml, e sta sull'aereo del calendario.
+# Dalla crisi in su la NATO tiene un E-3 in orbita giorno e notte, più vicino al confine; in guerra aperta il cielo
+# civile è chiuso, e restano le orbite di qui. Le orbite vere del 1986 e quanti E-3 volassero in tensione non sono
+# state trovate (dossier 04 §3.1 e §7 n. 4): PROPOSTA DI GIOCO sul dossier 04 §6.4 (circa 150 km a ovest del confine)
+# e sul dossier 11 §3 (150–300 km dal confine per E-3 e cisterne).
+
+radar = "apy2"
+quota_m = 9150.0                 # crociera [A]
+tas_kt = 330.0                   # come l'E3 del calendario
+raggio_virata_km = 9.0           # STIMA: virata standard a 330 kt, inclinazione di circa 20°
+
+# Ogni orbita è un ippodromo fra i due punti (lat, lon), percorso di continuo: dove sta l'E-3 dipende solo dall'ora.
+[[orbita]]
+nome = "NATO 51"
+tensione_min = 1.0               # dall'allerta in su (le soglie di nome_tensione): giorno e notte, con le cisterne
+a = [50.30, 8.05]                # a nord-ovest di Francoforte, circa 135 km dal varco di Fulda
+b = [51.20, 8.15]
+
+[[orbita]]
+nome = "NATO 52"
+guerra = true                    # in guerra aperta, una seconda più a sud, sul Reno
+a = [49.60, 8.35]
+b = [50.20, 8.45]

@@ -1,0 +1,92 @@
+# Esercizio 8 «Il SAU sul suolo» (nodo 72): il SAU in ROTTA, poi il volo sul suolo col Relyef a 100 m sopra la Selva di Turingia. Letto da
+# engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitolo 13 (e capitolo 3, §3.4.1 per il SUO). Il Relyef emette:
+# lo si impara qui, dove nessuno ascolta. Punti, tempi e soglie sono PROPOSTA DI GIOCO.
+
+nome = "Il SAU sul suolo"
+ordine = 8
+data = "17 ottobre 1986"
+ora_partenza = [10, 45, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Il SAU in ROTTA fino al punto 1, poi col Relyef a 100 m sul suolo fino al punto 2, sopra la Selva di Turingia."
+difficolta = "2ª CLASSE · GIORNO, BASSA QUOTA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 4.0
+
+[partenza]
+lat = 50.780
+lon = 11.100
+sul_terreno_m = 400.0
+prua = 230.0
+
+[[rotta]]
+nome = "1"
+lat = 50.700
+lon = 10.950
+tempo_s = 59
+
+[[rotta]]
+nome = "2"
+lat = 50.620
+lon = 10.720
+tempo_s = 137
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "8"
+classe = "2ª CLASSE"
+zona = { lat = 50.700, lon = 10.900, raggio_km = 35.0 }
+
+[[esercizio.fase]]
+nome = "Il SAU in ROTTA"
+compito = "PAGINA SAU: ROT. IL SAU PRENDE LA ROTTA"
+fine = "sau"
+valore = 4
+
+[[esercizio.fase]]
+nome = "Al punto 1"
+compito = "LASCIA FARE AL SAU FINO AL PUNTO 1"
+fine = "punto"
+punto = "1"
+misure = [
+  { cosa = "fuori_sau", valore = 4, soglie = [5, 15, 30] },
+]
+
+[[esercizio.fase]]
+nome = "Sul suolo"
+compito = "SAU, SUO: SEGUI IL SUOLO A 100 M (Q- PER SCENDERE) FINO AL PUNTO 2"
+fine = "punto"
+punto = "2"
+misure = [
+  { cosa = "fuori_sau", valore = 5, soglie = [10, 20, 30], dopo_s = 10 },
+  { cosa = "altezza", valore = 100, soglie = [40, 70, 100], dopo_s = 30 },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La zona"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pagina SAU, ROT: il SAU vola",
+  "   la rotta da solo fino al",
+  "   punto 1.",
+  "",
+  "2. Dal punto 1, SUO: il SAU",
+  "   segue il suolo col Relyef.",
+  "   Q- fino a 100 m sul suolo.",
+  "3. Fino al punto 2, sopra la",
+  "   Selva di Turingia.",
+  "",
+  "Il Relyef emette: di là dal",
+  "confine lo ascoltano. Qui no.",
+  "La cloche scollega il SUO.",
+]

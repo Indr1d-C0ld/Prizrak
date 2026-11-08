@@ -1,0 +1,100 @@
+# Esercizio 15 «Il poligono» (nodo 72): una corsa d'attacco col laser e la KAB-500L sul poligono di Ohrdruf, dove sta la Sosna (dossier 26). Letto da
+# engine/app/missione.cpp e giudicato da engine/app/esercizio.cpp, che legge soltanto dove la bomba è scoppiata; manuale, volume 1 capitoli 9 e 13.
+# Il bersaglio è un punto del poligono, lontano dai paesi; il PI è 13 km prima, come nelle missioni. Soglie e tempi sono PROPOSTA DI GIOCO.
+
+nome = "Il poligono"
+ordine = 15
+data = "17 ottobre 1986"
+ora_partenza = [11, 30, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Sul poligono di Ohrdruf, da est: PI a 13 km, baie, laser sul bersaglio, sgancio al consenso; poi baie chiuse e via."
+difficolta = "2ª CLASSE · GIORNO, ARMI"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+[partenza]
+lat = 50.860
+lon = 11.150
+sul_terreno_m = 300.0
+prua = 262.0
+
+[[rotta]]
+nome = "PI"
+lat = 50.845
+lon = 10.9842
+tempo_s = 50
+
+[[rotta]]
+nome = "B"                          # il bersaglio del poligono
+lat = 50.845
+lon = 10.800
+tempo_s = 105
+
+[[rotta]]
+nome = "U"
+lat = 50.870
+lon = 10.620
+tempo_s = 160
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "15"
+classe = "2ª CLASSE"
+zona = { lat = 50.850, lon = 10.900, raggio_km = 30.0 }
+
+[[esercizio.fase]]
+nome = "Al PI"
+compito = "AL PI IN ORARIO, A 300 M: DA LÌ LA CORSA D'ATTACCO"
+fine = "punto"
+punto = "PI"
+misure = [
+  { cosa = "tempo", valore = -1, soglie = [5, 10, 20] },
+  { cosa = "altezza", valore = 300, soglie = [50, 100, 150], dopo_s = 10 },
+]
+
+[[esercizio.fase]]
+nome = "La bomba"
+compito = "TORRETTA SUL BERSAGLIO B, LASER, BAIE: SGANCIO AL CONSENSO DELL'HUD"
+fine = "impatto"
+punto = "B"
+misure = [
+  { cosa = "scarto_bomba", soglie = [10, 25, 50] },
+]
+
+[[esercizio.fase]]
+nome = "Via dal poligono"
+compito = "BAIE CHIUSE, LASER SPENTO, TORRETTA DENTRO: AL PUNTO U"
+fine = "punto"
+punto = "U"
+misure = [
+  { cosa = "configurazione", soglie = [10, 20, 30], dopo_s = 5 },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "Il poligono"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Il poligono di Ohrdruf, da",
+  "   est. B è il bersaglio, PI",
+  "   la corsa d'attacco: 13 km.",
+  "",
+  "2. Dal PI: torretta su B,",
+  "   laser, baie; lo sgancio al",
+  "   consenso dell'HUD.",
+  "3. Dopo: baie chiuse, laser",
+  "   spento, torretta dentro.",
+  "",
+  "Il voto è lo scarto della",
+  "bomba dal bersaglio.",
+]

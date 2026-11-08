@@ -282,6 +282,7 @@ void VoloProva::fix_navigazione() {
         return;
     }
     avionica_.correggi(ex, ey);
+    ++fix_fatti_;
     annota("FIX " + con + ": CORRETTA DI " + numero(cambia, 0) + " M");
 }
 

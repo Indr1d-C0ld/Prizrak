@@ -1,0 +1,96 @@
+# Esercizio 11 «Di traverso all'E-3» (nodo 72): in crisi la NATO tiene un E-3 in orbita giorno e notte (data/sensori/awacs.toml, NATO 51, circa
+# 220 km a ovest). Il suo radar è un Doppler a impulsi in banda S che la Beryoza non sente: di fronte il Prizrak è troppo piccolo (0,07 m², 137 km),
+# al traverso preciso sta nel notch (±3,4° a 250 m/s), di sbieco si vede fino a 265 km (dossier 06 §9.3). Letto da engine/app/missione.cpp e
+# giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitoli 6 e 13. Di notte, per non avere anche l'E-3 di pace del calendario. Soglie e
+# tempi sono PROPOSTA DI GIOCO.
+
+nome = "Di traverso all'E-3"
+ordine = 11
+data = "17 ottobre 1986"
+ora_partenza = [21, 30, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "In crisi, di notte, con l'E-3 in orbita a ovest: al traverso preciso, poi di fronte, poi di nuovo al traverso. Di sbieco ti vede."
+difficolta = "2ª CLASSE · NOTTE, CRISI"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+[forze]
+tensione = 1.0                      # l'allerta: l'E-3 di crisi è in orbita
+
+[partenza]
+lat = 50.950
+lon = 11.300
+sul_terreno_m = 300.0
+prua = 0.0
+
+[[rotta]]
+nome = "ZONA"
+lat = 50.950
+lon = 11.300
+tempo_s = 0
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "11"
+classe = "2ª CLASSE"
+zona = { lat = 50.950, lon = 11.200, raggio_km = 50.0 }
+
+[[esercizio.fase]]
+nome = "Al traverso"
+compito = "L'E-3 È A OVEST: TIENILO AL TRAVERSO, 90° DALLA PRUA, ENTRO 3°"
+fine = "durata"
+valore = 120
+misure = [
+  { cosa = "aspetto_awacs", valore = 90, soglie = [2, 3, 5], dopo_s = 15 },
+  { cosa = "traccia_awacs", soglie = [5, 15, 30] },
+]
+
+[[esercizio.fase]]
+nome = "Di fronte"
+compito = "VIRA A OVEST: L'E-3 DRITTO DAVANTI. DI FRONTE SEI PICCOLO"
+fine = "durata"
+valore = 120
+misure = [
+  { cosa = "aspetto_awacs", valore = 0, soglie = [10, 20, 30], dopo_s = 40 },
+  { cosa = "traccia_awacs", soglie = [10, 25, 45] },
+]
+
+[[esercizio.fase]]
+nome = "Di nuovo al traverso"
+compito = "VIRA A SUD: DI NUOVO AL TRAVERSO, ENTRO 3°"
+fine = "durata"
+valore = 90
+misure = [
+  { cosa = "aspetto_awacs", valore = 90, soglie = [2, 3, 5], dopo_s = 40 },
+  { cosa = "traccia_awacs", soglie = [10, 25, 45] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La zona"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Allerta: un E-3 in orbita a",
+  "   220 km a ovest, a 9000 m.",
+  "   Banda S: la Beryoza tace.",
+  "",
+  "2. Al traverso preciso sei nel",
+  "   suo filtro Doppler: sparisci.",
+  "   Di sbieco ti vede a 265 km.",
+  "3. Di fronte sei piccolo: ti",
+  "   vede solo sotto i 137 km.",
+  "4. In alto, in volo: l'angolo",
+  "   fra la prua e l'E-3.",
+  "",
+  "O di traverso, o di fronte.",
+]

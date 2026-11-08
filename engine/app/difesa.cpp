@@ -518,6 +518,12 @@ void DifesaAerea::aggiorna_centro(double t, const BersaglioRadar& p) {
             vede = true;
             if (centro_.mirato == 0) centro_.mirato = r.senza_risposta_vicina();
         }
+    // l'E-3 passa la sua traccia al CRC (Link 11, dossier 04 §3.1 e §6.4): quella del Prizrak, che all'IFF non risponde
+    for (const Radar* r : radar_aerei_)
+        if (r->acceso() && r->traccia(p.id)) {
+            vede = true;
+            if (centro_.mirato == 0) centro_.mirato = p.id;
+        }
     const BersaglioRadar q = dove_mira(centro_.mirato, p);
     // il punto dei due ascoltatori arriva per la sua strada, col suo ritardo (allerta_esm)
     const bool punto = (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_;
@@ -701,6 +707,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     std::vector<const Radar*> tutti_i_radar;
     for (const auto& q : radar_) tutti_i_radar.push_back(q.get());
     for (const Radar* q : radar_mobili_) tutti_i_radar.push_back(q);
+    for (const Radar* q : radar_aerei_) tutti_i_radar.push_back(q);   // l'E-3: in banda S, la Beryoza non lo sente (dossier 02 §4.1)
     for (std::size_t i = 0; i < tutti_i_radar.size(); ++i) {
         const Radar& r = *tutti_i_radar[i];
         const DatiRadar& d = r.dati();

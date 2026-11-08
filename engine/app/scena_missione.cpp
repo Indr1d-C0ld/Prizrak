@@ -928,6 +928,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             if (c.luce_cabina) volo_->cambia_luce_cabina();   // non è sul nastro: non tocca la simulazione
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, c.fine_missione || chiudi_volo_);
+            if (const std::string g = missione_->prendi_guasto(); !g.empty()) volo_->guasto_esercizio(g);   // l'istruttore (nodo 72): dal passo dopo
             chiudi_volo_ = false;
             figurine_del_volo();   // solo disegno: non tocca la simulazione
             registro_.aggiungi(cv, volo_->ultimo_brandeggio());
@@ -1117,6 +1118,17 @@ void ScenaMissione::disegna_carta(Tela& t, const VistaCarta& v, bool debriefing)
         };
         for (const auto& l : volo_->corridoi()) tratteggio(l, 2, 3, tinta::MATITA_BLU + 1);
         for (const auto& v : volo_->vie_sicure()) tratteggio(*v.punti, 6, 2, tinta::MATITA_BLU + 1);
+        // le orbite dell'E-3, a matita rossa: dove la NATO tiene il suo radar che vola (nodo 72)
+        const auto orbite = volo_->orbite_awacs();
+        const auto nomi = volo_->nomi_orbite_awacs();
+        for (std::size_t k = 0; k < orbite.size(); ++k) {
+            tratteggio(orbite[k], 5, 3, tinta::MATITA_ROSSA + 1);
+            double cx = 0.0, cy = 0.0;
+            for (const auto& q : orbite[k]) cx += q[0], cy += q[1];
+            int px, py;
+            carta(cx / static_cast<double>(orbite[k].size()), cy / static_cast<double>(orbite[k].size()), px, py);
+            scrivi_chiaro(t, b7_, px + 4, py - 3, nomi[k], tinta::MATITA_ROSSA);
+        }
     }
     // i posti presi, perché le scritte non si coprano: prima i segni e la rotta, poi i nomi dal più importante
     NomiSullaCarta nomi;

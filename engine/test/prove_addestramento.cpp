@@ -10,6 +10,7 @@
 #include <tuple>
 
 #include "missione.hpp"
+#include "traffico_aereo.hpp"
 #include "replay.hpp"
 #include "scena_missione.hpp"
 #include "scena_replay.hpp"
@@ -50,7 +51,7 @@ std::vector<std::filesystem::path> esercizi() {
 }
 // un esercizio fatto apposta: si parte in volo nella zona dell'esercizio 2, e le fasi sono quelle date
 DatiMissione su_misura(VoloProva& v, std::vector<FaseEsercizio> fasi) {
-    DatiMissione d = DatiMissione::carica(DATI + "/addestramento/es2_zona.toml", v.terreno());
+    DatiMissione d = DatiMissione::carica(DATI + "/addestramento/es02_zona.toml", v.terreno());
     d.esercizio.fasi = std::move(fasi);
     v.imposta_partenza(d.partenza[0], d.partenza[1], d.partenza[2], d.partenza[3]);
     return d;
@@ -203,7 +204,7 @@ TEST_CASE("addestramento: non finito o fuori dalla zona è da 2; il volo libero 
 TEST_CASE("addestramento: il finale nelle nubi fino a fermarsi ha il voto del contatto, del sentiero e della corsa") {
     const std::string cartella = cartella_prova() + "/finale";
     std::filesystem::remove_all(cartella);
-    ScenaMissione m(DATI, DATI + "/addestramento/es4_avvicinamento.toml");
+    ScenaMissione m(DATI, DATI + "/addestramento/es04_avvicinamento.toml");
     m.salva_replay_in(cartella);
     m.decolla();
     VoloProva& v = m.volo();
@@ -266,9 +267,10 @@ TEST_CASE("addestramento: il finale nelle nubi fino a fermarsi ha il voto del co
     REQUIRE(mi.esercizio().compiuto());
     const auto& fin = mi.esercizio().risultati()[1];
     for (const auto& e : fin.elementi) {
-        CAPTURE(MisuraEsercizio::nome(e.m.cosa));
+        const std::string nome = MisuraEsercizio::nome(e.m.cosa);
+        CAPTURE(nome);
         CHECK(e.voto >= 3);   // il pilota della prova tiene il sentiero e tocca piano
-        MESSAGE(MisuraEsercizio::nome(e.m.cosa) << " " << e.peggio << " → " << e.voto);
+        MESSAGE(nome << " " << e.peggio << " → " << e.voto);
     }
     CHECK(mi.esercizio().risultati()[2].elementi[0].voto >= 4);   // la corsa sull'asse
     CHECK(mi.voto() >= 3);
@@ -316,7 +318,7 @@ TEST_CASE("addestramento: dagli ordini con A; il volo libero va e torna, e il te
     // il volo libero: in volo, di notte; il clic sulla riga lo sceglie, quelli sui valori li cambiano
     const int libero = static_cast<int>(m.esercizi().size()) - 1;
     ComandiBanco k;
-    k.clic = {ClicSchermo::Tipo::sinistro, ScenaMissione::riga_esercizio(libero).x + 10, ScenaMissione::riga_esercizio(libero).y + 10};
+    k.clic = {ClicSchermo::Tipo::sinistro, m.riga_esercizio(libero).x + 10, m.riga_esercizio(libero).y + 10};
     m.passo(k, DT);
     REQUIRE(m.esercizio_scelto() == libero);
     k.clic = {ClicSchermo::Tipo::sinistro, ScenaMissione::riga_libero(0).x + 150, ScenaMissione::riga_libero(0).y + 10};
@@ -367,4 +369,100 @@ TEST_CASE("addestramento: dagli ordini con A; il volo libero va e torna, e il te
     ScenaReplay r(DATI, m.registro());
     r.completa();
     CHECK_FALSE(r.divergenza());
+}
+
+TEST_CASE("addestramento: ogni esercizio sta dalla nostra parte del confine, partenza, punti e tratti") {
+    const CalendarioAereo cal = CalendarioAereo::carica(DATI + "/traffico_aereo/rete.toml", teatro().terreno());
+    for (const auto& p : esercizi()) {
+        CAPTURE(p.string());
+        const DatiMissione d = DatiMissione::carica(p.string(), teatro().terreno());
+        double x = 0.0, y = 0.0;
+        teatro().terreno().metri(d.partenza[0], d.partenza[1], x, y);
+        CHECK(cal.a_est(x, y));
+        for (const auto& q : d.rotta) {
+            CAPTURE(q.nome);
+            CHECK(cal.a_est(q.x, q.y));
+            // il tratto dal punto di prima, ogni chilometro
+            const double l = std::hypot(q.x - x, q.y - y);
+            bool fuori = false;
+            for (double s = 0.0; s < l; s += 1000.0) fuori |= !cal.a_est(x + (q.x - x) * s / l, y + (q.y - y) * s / l);
+            CHECK_FALSE(fuori);
+            x = q.x, y = q.y;
+        }
+    }
+}
+
+TEST_CASE("addestramento: l'istruttore spegne il motore, il FIX chiude la sua fase, le emissioni si contano, l'E-3 si guarda") {
+    {
+        // l'esercizio 13: il motore destro si spegne al primo passo della prima fase
+        ScenaMissione m(DATI, DATI + "/addestramento/es13_un_motore.toml");
+        m.decolla();
+        REQUIRE(m.volo().aereo().motore_acceso(1));
+        for (int i = 0; i < 3; ++i) m.passo({}, DT);
+        CHECK_FALSE(m.volo().aereo().motore_acceso(1));
+        CHECK(m.volo().aereo().motore_acceso(0));
+    }
+    {
+        VoloProva v(DATI);
+        FaseEsercizio a, b;
+        a.nome = "Silenzio", a.fine = FaseEsercizio::Fine::durata, a.valore = 3.0;
+        a.misure.push_back({MisuraEsercizio::Cosa::emissioni, 0.0, {1.0, 2.0, 5.0}, 0.0});
+        b.nome = "FIX", b.fine = FaseEsercizio::Fine::fix;
+        b.misure.push_back({MisuraEsercizio::Cosa::errore_nav, 0.0, {300.0, 600.0, 1000.0}, 0.0});
+        Missione m(su_misura(v, {a, b}));
+        for (int i = 0; i < 60 * 4; ++i) v.passo({}, DT), m.passo(v, DT);
+        REQUIRE(m.esercizio().fase() == 1);
+        // di serie radioaltimetro e Doppler sono accesi: tre secondi di emissioni, voto 3
+        CHECK(m.esercizio().risultati()[0].elementi[0].peggio == doctest::Approx(3.0).epsilon(0.02));
+        CHECK(m.esercizio().risultati()[0].elementi[0].voto == 3);
+        for (int i = 0; i < 60; ++i) v.passo({}, DT), m.passo(v, DT);
+        CHECK(m.esercizio().fase() == 1);   // senza FIX la fase resta aperta
+        // il FIX per sorvolo: sul prossimo punto della rotta, che qui si mette sotto l'aereo
+        v.imposta_rotta({{"F", v.aereo().stato().x, v.aereo().stato().y, -1.0, 1}}, 2000.0);
+        v.prova_fix();
+        v.passo({}, DT), m.passo(v, DT);
+        CHECK(m.esercizio().compiuto());
+        CHECK(m.esercizio().risultati()[1].elementi[0].voto > 0);
+    }
+    {
+        // l'esercizio 11: in crisi, l'E-3 di ovest al traverso della prua 0
+        ScenaMissione m(DATI, DATI + "/addestramento/es11_awacs.toml");
+        m.decolla();
+        for (int i = 0; i < 60 * 20; ++i) m.passo({}, DT);
+        REQUIRE(m.volo().awacs_vicino() != nullptr);
+        const auto& l = m.missione().esercizio().letture();
+        REQUIRE_FALSE(l.empty());
+        CHECK(l[0].rfind("ANGOLO E-3 ", 0) == 0);
+        const double angolo = std::atof(l[0].substr(11).c_str());
+        MESSAGE(l[0] << " · " << (l.size() > 1 ? l[1] : std::string()));
+        CHECK(angolo > 70.0);
+        CHECK(angolo <= 90.0);
+        foto(m, "addestramento_e3_volo");
+        m.volo().scegli_vista("carta");
+        foto(m, "addestramento_e3_carta");
+    }
+}
+
+TEST_CASE("addestramento: sedici righe stanno nel foglio, e le frecce le scorrono") {
+    ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
+    m.salva_replay_in(cartella_prova() + "/righe");
+    m.apri_addestramento();
+    const int n = static_cast<int>(m.esercizi().size());
+    REQUIRE(n >= 16);
+    const Rettangolo u = m.riga_esercizio(n - 1);
+    CHECK(u.y + u.h <= 422);
+    ComandiBanco giu;
+    giu.volo.dir_y = 1;
+    for (int i = 0; i < 20; ++i) {
+        m.passo(giu, DT);
+        m.passo({}, DT);
+    }
+    CHECK(m.esercizio_scelto() == n - 1);
+    foto(m, "addestramento_sedici");
+    // il briefing dell'esercizio 11: l'orbita dell'E-3 di crisi sulla carta, a matita rossa
+    m.scegli_esercizio(10);
+    REQUIRE(m.fase() == ScenaMissione::Fase::briefing);
+    CHECK(m.dati_missione().nome == "Di traverso all'E-3");
+    CHECK_FALSE(m.volo().orbite_awacs().empty());
+    foto(m, "addestramento_e3_briefing");
 }
