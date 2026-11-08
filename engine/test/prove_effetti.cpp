@@ -398,12 +398,16 @@ TEST_CASE("nodo 74, scena: «Porta aperta» col pilota di prova e i danni veri. 
     ScenaMissione m(DATI, DATI + "/missioni/porta_aperta.toml");
     PilotaProva::regole(m.opzioni_gioco().regole);
     m.opzioni_gioco().regole.danni = 0;
+    // l'ingaggio fissato: col carico fisso di 1391 kg della 0.74 (regola carico_075 spenta) il volo fino al MIM-23B è quello del nodo 74, e il
+    // missile scoppia a 11 m. Col carico vero della 0.75 il volo è un altro e lo stesso missile scoppia a 13 m, senza toccare il motore 2
+    m.opzioni_gioco().regole.carico_075 = false;
     ComandiBanco c;
     c.conferma = true;
     m.passo(c, 1.0 / 60.0);
     PilotaProva pilota;
     for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), 1.0 / 60.0);
     REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    REQUIRE_FALSE(m.volo().aereo().carico_missione().attivo);
     double scoppio = -1.0, esploso = -1.0;
     bool fuoco = false, motore2 = false, t1 = false;
     for (const auto& r : m.volo().registro()) {

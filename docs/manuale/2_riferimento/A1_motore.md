@@ -233,9 +233,9 @@ confronta l'impronta finale (riga 123).
 **L'impronta del pilota di prova.** Il pilota di prova (`engine/app/pilota_prova.hpp`) vola «Porta aperta» da solo:
 segue la rotta, attacca, sgancia, rientra. `prizrak --istantanea-debriefing <file.bmp>` lo fa volare senza finestra e
 stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Dalla 0.74.0 vola con «non ti abbattono»
-(`PilotaProva::regole`, decisione dell'utente dell'8/11/2026):
+(`PilotaProva::regole`, decisione dell'utente dell'8/11/2026). Alla 0.75.0, col carico vero:
 
-> **CFDB6DAE5E08FE1B**, 30.544 passi (8 min 29,0 s), esito parziale, voto 3.
+> **44FBA7ECE91E8C71**, 33.203 passi (9 min 13,4 s), esito parziale, voto 3.
 
 È il campanello della simulazione: ogni lavoro che non deve cambiare il volo si chiude controllando che sia rimasta
 quella. Quando cambia, il README del motore dice perché.
@@ -257,8 +257,8 @@ quella. Quando cambia, il README del motore dice perché.
 | 0.70–0.71 | `9627A97E61C7E08A` | 26.515 | l'ultimo punto, U, spostato 6 km dentro il confine: rotta più lunga |
 | 0.72.0–0.72.7 | `104F47F961AB2EEA` | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
 | 0.73.0–0.73.1 | `E31E14DB4DDD1603` | 26.521 | la balistica comune: eiettore a 4 m/s, KAB di 534 kg, RK4 e aria del giorno. Sgancio con scarto +240 m invece di +175, bomba a 0 m dal punto invece di 1, rientro oltre U 6 passi dopo |
-| 0.74.0 | **`CFDB6DAE5E08FE1B`** | 30.544 | effetti e danno unificati (capitolo E1): il MIM-23B a 11 m incendia il motore 1, che esplode; il pilota vola con «non ti abbattono» e rientra su un motore. Coi danni veri il volo finisce FALLITO (prova a parte) |
-| 0.75.0 (nodo 75, senza il 74) | **`CE3089332D5A7A26`** | 14.822 | il carico vero (1470,8 kg invece di 1391) e l'aereo 534 kg più leggero dopo lo sgancio; il pilota ritoccato (in picchiata dopo lo sgancio al più 20° d'inclinazione) non si schianta più, ma senza il `danni = 1` del nodo 74 il secondo MIM-23B lo abbatte: FALLITA, voto 1. Col `danni = 1`: rientro, PARZIALE 3, 28.678 passi, `BB17BA562A73B0E3`. Da rimisurare dopo l'unione col 74 |
+| 0.74.0 | `CFDB6DAE5E08FE1B` | 30.544 | effetti e danno unificati (capitolo E1): il MIM-23B a 11 m incendia il motore 1, che esplode; il pilota vola con «non ti abbattono» e rientra su un motore. Coi danni veri il volo finisce FALLITO (prova a parte) |
+| 0.75.0 | **`44FBA7ECE91E8C71`** | 33.203 | il carico vero (1470,8 kg invece di 1391) e l'aereo 534 kg più leggero dopo lo sgancio; il pilota di prova, ritoccato (in picchiata dopo lo sgancio al più 20° d'inclinazione), rientra: PARZIALE, voto 3, 553,4 s |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
 `v0.72.6_finestra.prz` della §A1.3.8.
@@ -267,7 +267,7 @@ Fra il nodo 8 e la 0.12, e dove la tabella ha un trattino, il README non dà il 
 regia (`data/regia/porta_aperta.prz`) è proprio quel volo alla 0.67.0: impronta finale 544F89B58F72AB35, 25.478 passi
 di nastro. Sono uno meno della scena, perché il passo col tasto `Invio` del briefing non è un passo di volo.
 
-**Quale prova la controlla.** Nessuna prova automatica contiene il valore CFDB6DAE5E08FE1B: si controlla a mano con
+**Quale prova la controlla.** Nessuna prova automatica contiene il valore 44FBA7ECE91E8C71: si controlla a mano con
 `--istantanea-debriefing`. Le prove automatiche controllano la cosa più generale: il volo del pilota, registrato e
 rigiocato, dà la stessa impronta, lo stesso voto e lo stesso nastro byte per byte (`prove_replay.cpp`, «la missione
 intera rigiocata dal file dà lo stesso volo»).
@@ -462,7 +462,7 @@ accompagnano no.
 | Durata massima di un nastro | 5.184.000 (24 h) | passi | `replay.cpp:22` | — | STIMA |
 | Limiti di un nastro | stato 1 MiB; missione 256 KiB; regole 4096 B; scritte 64 B; 64 punti | — | `replay.cpp:20–24`, `:366` | — | STIMA |
 | Lavoro dell'analisi per passo | 10 | ms | `scena_replay.cpp:248` | — | STIMA |
-| Impronta del pilota di prova | E31E14DB4DDD1603, 26.521 passi | — | `--istantanea-debriefing` | README del motore, nodo 73 | — |
+| Impronta del pilota di prova | 44FBA7ECE91E8C71, 33.203 passi | — | `--istantanea-debriefing` | README del motore, nodo 75 | — |
 
 Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
 `replay.cpp` alla versione 0.73.0: nessuno script le genera.
@@ -559,7 +559,7 @@ accumulano 1.000.000 µs, cioè 59 passi (983.353 µs) col resto di 16.647 µs: 
 sessantesimo arriva al fotogramma dopo. Poi un fotogramma da 10 s: si taglia a 250.000 µs, e
 (250.000 + 16.647)/16.667 = 15,998 dà **15 passi**. Restano 16.642 µs, quindi α = 0,9985.
 
-**Fuori dalle prove automatiche.** L'impronta E31E14DB4DDD1603 del pilota di prova si controlla a mano con
+**Fuori dalle prove automatiche.** L'impronta 44FBA7ECE91E8C71 del pilota di prova si controlla a mano con
 `--istantanea-debriefing`. I nastri di riferimento di `prova_a_mano/nastri_riferimento/` (§A1.3.8) si controllano a mano
 con `--istantanea-replay`.
 
