@@ -457,8 +457,9 @@ della simulazione in quell'istante, che il nastro registra ogni 600 passi. È de
 
 **3. L'impronta del pilota di prova**: è l'impronta della scena alla fine di «Porta aperta» volata da `PilotaProva`
 senza finestra (`--istantanea-debriefing`). È un contratto del progetto (`docs/07_progetto_armi_e_balistica.md`): se
-cambia, il README del motore lo dice e spiega perché. Alla 0.72.6 vale **104F47F961AB2EEA**, 26 515 passi (il primo
-è l'Invio del briefing; il nastro ne ha 26 514), esito parziale, voto 3; rimisurata l'8/11/2026.
+cambia, il README del motore lo dice e spiega perché. Alla 0.73.0 vale **E31E14DB4DDD1603**, 26 521 passi (il primo
+è l'Invio del briefing; il nastro ne ha 26 520), esito parziale, voto 3; rimisurata l'8/11/2026. Dalla 0.72.0 alla
+0.72.7 era 104F47F961AB2EEA, 26 515 passi; è cambiata per la balistica comune del nodo 73 (capitolo A1, §A1.3.6).
 
 **Il codice partita** della visione (impronta del file della missione, seme e opzioni) non esiste: per le missioni a
 mano c'è il nastro che porta il file. Il nastro ha comunque nell'intestazione il nome della missione, l'impronta dei
@@ -571,8 +572,9 @@ fine della finestra «11:30» (11:20 + 600 s). Esempio dell'orologio: `orologio(
 **Esito e voto** — «missione: «Porta aperta» intera col pilota di prova…»: una KAB a meno di 10 m dall'HPI A, 1
 primario su 2, rientro: esito parziale, voto 3 («sufficiente»), PI entro 15 s. «missione: briefing, volo,
 interruzione…»: dopo 2 s `E` dà fine interrotta, esito fallita, voto 2; due campioni di traccia in 2 s (uno al
-secondo). Misurato l'8/11/2026 con `--istantanea-debriefing`: 26 515 passi, impronta 104F47F961AB2EEA, cronologia
-con «SGANCIO… QUOTA 241 M», «IMPATTO KAB N. 1 GUIDATA · A 1 M DAL PUNTO», «rientro oltre il punto U».
+secondo). Misurato l'8/11/2026 con `--istantanea-debriefing`, alla 0.73.0: 26 521 passi, impronta E31E14DB4DDD1603,
+cronologia con «SGANCIO KAB-500L N. 1 · QUOTA 241 M · SCARTO +240 M», «IMPATTO KAB N. 1 GUIDATA · A 0 M DAL PUNTO»,
+«rientro oltre il punto U».
 
 **Penalità civili** — «voto: i danni civili e ai siti protetti lo abbassano, senza scendere sotto 1»:
 `penalita_civili(4,0)=0`, `(5,0)=1`, `(25,0)=2`, `(0,1)=1`, `(0,3)=2`, `(25,3)=3` (2 + 2 = 4, tagliato a 3). In volo:

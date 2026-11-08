@@ -1,6 +1,6 @@
 # A1 — Il motore: passo fisso, determinismo, interpolazione
 
-*Versione 0.72.7, 8/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
+*Versione 0.73.0, 8/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
 (`tools/stile/tavola10_fluidita.py`, descritta in `docs/01_tavole_di_prova.md`). Codice: `engine/nucleo/`,
 `engine/app/main.cpp`, `engine/app/replay.*`, `engine/app/regole.*`, `engine/app/scena_replay.cpp`.*
 
@@ -20,7 +20,7 @@ fra gli ultimi due scatti, così il moto è fluido anche se il calcolo procede a
 | Nastro dei comandi, punti di controllo dell'impronta, file `.prz` | nel gioco | nodo 8, versione 0.8.0 (4/11/2026) |
 | Assi del nastro in singola precisione, uguali in volo e nel replay | nel gioco | nodo 8 |
 | Regole del volo sul nastro (`RegoleVolo`) | nel gioco | nodo 47, versione 0.47.0 |
-| Regole di compatibilità per i nastri vecchi | nel gioco | dalla 0.49 (traffico) alla 0.72.7 (`correzioni_0727`, `passo_esatto`) |
+| Regole di compatibilità per i nastri vecchi | nel gioco | dalla 0.49 (traffico) alla 0.73.0 (`balistica_073`) |
 | Passo esatto di 1/60 s in tutte le strade; nastri di prima riletti col passo di allora | nel gioco | correzione 0.72.7 |
 | Colpi ai sistemi estratti con `hash01` | nel gioco | correzione 0.58.1 |
 | Funzioni matematiche proprie, nastri garantiti fra sistemi operativi diversi | concept | dossier 09 §1.3; non deciso |
@@ -93,8 +93,11 @@ continue (dossier 09 §1.3).
 RK4 resta stabile finché |λ·h| < 2,785 per i modi smorzati e ω·h < 2,83 per le oscillazioni (dossier 09 §1.3).
 Con h = 1/120 s regge dinamiche fino a circa 330 s⁻¹, più dell'attuatore più rapido del fly-by-wire (λ·h ≈ 0,2–0,3).
 
-**Le armi: Eulero semi-implicito a 1/240 s.** `Balistica::avanza` (`engine/nucleo/src/armi.cpp:19`, `:144–206`):
-4 sotto-passi per passo, prima la velocità e poi la posizione. Lo descrivono i capitoli D1 e D2.
+**Le armi: RK4 a 1/120 s.** Dalla 0.73 `Balistica::avanza(…, const Ambito&)` (`engine/nucleo/src/armi.cpp:721`) usa
+anch'essa RK4, a sotto-passi di 1/120 s (`Ambito::sottopasso`, `armi.hpp:169`), con l'aria e il vento presi all'inizio
+di ogni sotto-passo. Per i nastri di prima resta, riga per riga, quella della 0.72 (`armi.cpp:302`): Eulero
+semi-implicito a 1/240 s, 4 sotto-passi per passo, prima la velocità e poi la posizione (regola `balistica_073`,
+§A1.3.8). Lo descrivono i capitoli D1 e D2.
 
 ### A1.3.3 L'interpolazione per il disegno
 
@@ -229,9 +232,9 @@ confronta l'impronta finale (riga 123).
 
 **L'impronta del pilota di prova.** Il pilota di prova (`engine/app/pilota_prova.hpp`) vola «Porta aperta» da solo:
 segue la rotta, attacca, sgancia, rientra. `prizrak --istantanea-debriefing <file.bmp>` lo fa volare senza finestra e
-stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Alla 0.72.7, come alla 0.72.6:
+stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Alla 0.73.0:
 
-> **104F47F961AB2EEA**, 26.515 passi (7 min 21,9 s), esito parziale, voto 3.
+> **E31E14DB4DDD1603**, 26.521 passi (7 min 22,0 s), esito parziale, voto 3.
 
 È il campanello della simulazione: ogni lavoro che non deve cambiare il volo si chiude controllando che sia rimasta
 quella. Quando cambia, il README del motore dice perché.
@@ -251,16 +254,17 @@ quella. Quando cambia, il README del motore dice perché.
 | 0.49 / 0.50 / 0.51 / 0.52 | `254FA3ED5B1DB2E4` / `57150A3D8045AE5F` / `F5ACF45433836DBB` / `242DC677BDC6BAD8` | 25.479 | tracce dei voli civili e militari nella difesa, quadri, controllori |
 | 0.53–0.69 | `544F89B58F72AB35` | 25.479 | — |
 | 0.70–0.71 | `9627A97E61C7E08A` | 26.515 | l'ultimo punto, U, spostato 6 km dentro il confine: rotta più lunga |
-| 0.72.0–0.72.7 | **`104F47F961AB2EEA`** | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
+| 0.72.0–0.72.7 | `104F47F961AB2EEA` | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
+| 0.73.0 | **`E31E14DB4DDD1603`** | 26.521 | la balistica comune: eiettore a 4 m/s, KAB di 534 kg, RK4 e aria del giorno. Sgancio con scarto +240 m invece di +175, bomba a 0 m dal punto invece di 1, rientro oltre U 6 passi dopo |
 
-Lo stesso volo col passo che la finestra dava fino alla 0.72.6, 16.667 µs, finisce con `49B27DFDB89A8891`: è il nastro
+Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
 `v0.72.6_finestra.prz` della §A1.3.8.
 
 Fra il nodo 8 e la 0.12, e dove la tabella ha un trattino, il README non dà il valore. Il nastro di «Porta aperta» della
 regia (`data/regia/porta_aperta.prz`) è proprio quel volo alla 0.67.0: impronta finale 544F89B58F72AB35, 25.478 passi
 di nastro. Sono uno meno della scena, perché il passo col tasto `Invio` del briefing non è un passo di volo.
 
-**Quale prova la controlla.** Nessuna prova automatica contiene il valore 104F47F961AB2EEA: si controlla a mano con
+**Quale prova la controlla.** Nessuna prova automatica contiene il valore E31E14DB4DDD1603: si controlla a mano con
 `--istantanea-debriefing`. Le prove automatiche controllano la cosa più generale: il volo del pilota, registrato e
 rigiocato, dà la stessa impronta, lo stesso voto e lo stesso nastro byte per byte (`prove_replay.cpp`, «la missione
 intera rigiocata dal file dà lo stesso volo»).
@@ -380,6 +384,7 @@ la versione del nastro basta a deciderle.
 | `comandi_cabina` | < 0.72.4 | POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi collegati |
 | `correzioni_072` | < 0.72.6 | luci di navigazione viste dai civili, radar veri degli F-4 (in `militari.toml` resta `radar_fino_alla_0_72_5`), deriva dal seme della sortita, RSBN che emette |
 | `correzioni_0727` | < 0.72.7 | per ogni configurazione della firma vale la prima riga che contiene la direzione (capitolo C3) |
+| `balistica_073` | < 0.73 | il motore balistico comune: RK4 a 1/120 s, aria e vento del meteo, eiettore delle bombe a 4 m/s invece di 6, tetti, acqua, spolette, KAB di 534 kg (capitoli D1 e D2); spenta, la balistica della 0.72 (`regole.hpp:30`, `scena_replay.cpp:94`) |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre
@@ -409,7 +414,10 @@ fedeli questi nastri di riferimento:
 | il pilota di prova della 0.72.6, a 1/60 | `…/v0.72.6_pilota.prz` | fedele in una lettura |
 | il pilota di prova col passo della finestra della 0.72.6 | `…/v0.72.6_finestra.prz` (26.514 passi, impronta 49B27DFDB89A8891) | fedele con «passo 16 667 µs (2 letture)» |
 | tre voli di pace della 0.72.6, 15 minuti ciascuno | `…/v0.72.6_pace_lauda.prz`, `v0.72.6_pace_colonna_hersfeld.prz`, `v0.72.6_pace_occhio_spento.prz` | allo stesso modo |
-| il pilota di prova della 0.72.7 | registrato con `--istantanea-debriefing … --salva-replay` | fedele in una lettura |
+| il pilota di prova della 0.73.0 | `…/v0.73.0_pilota.prz` (26.520 passi, impronta E31E14DB4DDD1603) | fedele in una lettura |
+
+Rigiocati l'8/11/2026 col binario della 0.73.0 di `main`: tutti fedeli, a 1/60 in una lettura, e quello della finestra a
+16.667 µs in due.
 
 L'elenco con la provenienza di ogni nastro è in `prova_a_mano/nastri_riferimento/LEGGIMI.txt`.
 
@@ -441,7 +449,7 @@ accompagnano no.
 | Passi massimi per fotogramma | 600 (in pratica 15) | — | `orologio.hpp:14` | — | STIMA |
 | Sotto-passo del volo | 1/120 (2 per passo) | s | `volo.cpp:18` | dossier 09 §1.3, come JSBSim `[JSB-RM]` | [M] |
 | Integratore del volo | RK4, 4 valutazioni per sotto-passo | — | `volo.cpp:702–711` | dossier 09 §1.3 `[SL]` | [A] |
-| Sotto-passo delle armi | 1/240 (4 per passo), Eulero semi-implicito | s | `armi.cpp:19`, `:201` | dossier 09 §1.3; capitoli D1, D2 | [A] metodo |
+| Sotto-passo delle armi | 1/120 (2 per passo), RK4; per i nastri < 0.73 1/240, Eulero semi-implicito | s | `armi.hpp:169`, `armi.cpp:20` | dossier 09 §1.3; capitoli D1, D2 | [A] metodo |
 | Contrazione FMA | spenta | — | `CMakeLists.txt:23` | dossier 09 §1.3 | [A] |
 | Generatore sequenziale | xoshiro256**, semi da splitmix64, seme di serie 0x765 | — | `casuale.hpp` | — | [A] algoritmo |
 | Seme dello scenario | 1986 | — | `data/scenari/slice_fulda.toml:6` | — | STIMA |
@@ -451,10 +459,10 @@ accompagnano no.
 | Durata massima di un nastro | 5.184.000 (24 h) | passi | `replay.cpp:22` | — | STIMA |
 | Limiti di un nastro | stato 1 MiB; missione 256 KiB; regole 4096 B; scritte 64 B; 64 punti | — | `replay.cpp:20–24`, `:366` | — | STIMA |
 | Lavoro dell'analisi per passo | 10 | ms | `scena_replay.cpp:248` | — | STIMA |
-| Impronta del pilota di prova | 104F47F961AB2EEA, 26.515 passi | — | `--istantanea-debriefing` | README del motore, nodo 72 | — |
+| Impronta del pilota di prova | E31E14DB4DDD1603, 26.521 passi | — | `--istantanea-debriefing` | README del motore, nodo 73 | — |
 
 Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
-`replay.cpp` alla versione 0.72.7: nessuno script le genera.
+`replay.cpp` alla versione 0.73.0: nessuno script le genera.
 
 ## A1.5 Cosa si sente in gioco
 
@@ -548,7 +556,7 @@ accumulano 1.000.000 µs, cioè 59 passi (983.353 µs) col resto di 16.647 µs: 
 sessantesimo arriva al fotogramma dopo. Poi un fotogramma da 10 s: si taglia a 250.000 µs, e
 (250.000 + 16.647)/16.667 = 15,998 dà **15 passi**. Restano 16.642 µs, quindi α = 0,9985.
 
-**Fuori dalle prove automatiche.** L'impronta 104F47F961AB2EEA del pilota di prova si controlla a mano con
+**Fuori dalle prove automatiche.** L'impronta E31E14DB4DDD1603 del pilota di prova si controlla a mano con
 `--istantanea-debriefing`. I nastri di riferimento di `prova_a_mano/nastri_riferimento/` (§A1.3.8) si controllano a mano
 con `--istantanea-replay`.
 

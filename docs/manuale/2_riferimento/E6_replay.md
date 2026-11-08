@@ -29,7 +29,7 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | Statistiche cumulative personali e globali, «come in 688» | *concept* | visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
-Stato all'8/11/2026, versione 0.72.7.
+Stato all'8/11/2026, versione 0.73.0.
 
 ## E6.3 Il modello
 
@@ -131,7 +131,8 @@ porta i suoi assi, 4 byte l'uno. Misure dell'8/11/2026:
 
 | Nastro | Passi | Cambi | Byte | Byte per cambio |
 |---|---|---|---|---|
-| «Porta aperta» col pilota di prova, 0.72.6 (`--salva-replay`) | 26 514 (441,9 s) | 26 492 | 358 287 | 13,5 |
+| «Porta aperta» col pilota di prova, 0.73.0 (`--salva-replay`) | 26 520 (442,0 s) | 26 498 | 358 381 | 13,5 |
+| «Porta aperta» col pilota di prova, 0.72.6 | 26 514 (441,9 s) | 26 492 | 358 287 | 13,5 |
 | «Porta aperta» della regia, 0.67.0 (`data/regia/porta_aperta.prz`) | 25 478 (424,6 s) | 25 456 | 344 802 | 13,5 |
 | Solo intestazione, «Porta aperta», 0 passi | 0 | 0 | 201 | — |
 
@@ -168,6 +169,7 @@ dipendenza dall'orologio della macchina) sono nel capitolo A1 e nel dossier 09 �
 | < 0.72.4 | comandi del cockpit scollegati |
 | < 0.72.6 | senza le correzioni della 0.72.6 (luci viste dai civili, radar degli F-4, deriva dal seme della sortita, RSBN che emette) |
 | < 0.72.7 | la firma sui bordi delle configurazioni come allora (`correzioni_0727`, C3); il passo lo sceglie l'analisi (`passo_esatto`, punto 6) |
+| < 0.73 | la balistica della 0.72: Eulero semi-implicito senza meteo, eiettore a 6 m/s, la KAB di prima (`balistica_073`, D1 e D2) |
 
 4. **Estrazioni che non dipendono dall'ordine.** I numeri casuali sono funzioni pure di seme e chiavi (E5, §E5.3.2):
    aggiungere un sottosistema non sposta le estrazioni degli altri.
@@ -222,7 +224,7 @@ in analisi: la scritta in alto vale per tutto il nastro.
 (`vista_divina.cpp:560–564`.) «Stesso volo» vuol dire che tutte le impronte sono tornate pur con dati o versione
 diversi.
 
-**Che cosa garantisce.** Con 44 controlli su 441,9 s, un nastro alterato viene scoperto entro 10 s di volo dal punto
+**Che cosa garantisce.** Con 44 controlli su 442,0 s, un nastro alterato viene scoperto entro 10 s di volo dal punto
 in cui il volo comincia a cambiare; due stati diversi con la stessa impronta a 64 bit sono possibili ma improbabili, e
 l'impronta non copre tutto lo stato (la telemetria, le prove e la radio no). Il controllo dice che *questo* volo è
 quello del nastro, non che il nastro sia autentico: non c'è firma.
@@ -343,12 +345,13 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 | Soglie delle tacche | 70, 50, 30 | gravità | `eventi_volo.hpp` | PROPOSTA DI GIOCO (aspetto) |
 | Telemetria | 1 | Hz | `missione.cpp:212` | scelta di progetto |
 | Righe del sommario sulla quota | 150, 300 (grafico fino a 1500) | m | `scena_debriefing.cpp:280`, `451` | PROPOSTA DI GIOCO (dossier 05 §3.4) |
-| Peso misurato del nastro del pilota di prova | 358 287 (13,5 per cambio) | byte | misura dell'8/11/2026 | CALCOLO (misura) |
+| Peso misurato del nastro del pilota di prova | 358 381 (13,5 per cambio), alla 0.73.0 | byte | misura dell'8/11/2026 | CALCOLO (misura) |
 
 ## E6.5 Cosa si sente in gioco
 
 - **Rivedere costa un'analisi**: all'apertura il gioco rifà tutto il volo. Misurato l'8/11/2026 su questa macchina con
-  `--istantanea-replay`: 8,0 s per i 424,6 s del nastro della regia, 9,6 s per i 441,9 s del pilota di prova (contro
+  `--istantanea-replay`: 8,0 s per i 424,6 s del nastro della regia, 9,6 s per i 441,9 s del pilota di prova della 0.72.6,
+  9,0 s per i 442,0 s di quello della 0.73.0 (contro
   1,6 s al nodo 8): il mondo è cresciuto. In finestra si lavora a pezzi di 10 ms per passo, quindi il tempo vero è
   maggiore. Tornare indietro rifà il volo da capo: anche quello costa.
 - **Andare avanti è più svelto di tornare indietro**: dal punto in cui si è, si prosegue.
@@ -444,13 +447,14 @@ In `engine/test/prove_replay.cpp`, salvo dove detto.
   10 s lo decide l'impronta finale); «replay: un nastro di prima che non torna con nessuno dei due passi diverge, come
   prima» (tre letture, rivisto a 1/60).
 
-*Esempio svolto dell'8/11/2026.* `--istantanea-debriefing … --salva-replay pilota.prz`: 26 515 passi della scena,
-impronta 104F47F961AB2EEA; il nastro ha 26 514 passi (441,9 s), 26 492 cambi, ⌊26 514 / 600⌋ = 44 controlli,
-358 287 byte; magia `PRZRPLY7`, versione 0.72.6, impronta dei dati 696C78F51308D154, seme 1986, fine 1 (rientro),
-esito 2 (parziale), voto 3, stato, regole e missione vuoti. `--istantanea-replay … pilota.prz 120`: 45 eventi,
-«fedele». Lo stesso per il nastro della regia (0.67.0, formato 6): 39 eventi, «fedele». Dalla 0.72.7 la stessa riga
-dice anche il passo: «passo 1/60 (1 letture)» per questi due, «passo 16 667 µs (2 letture)» per il nastro della finestra
-della 0.72.6 (`prova_a_mano/nastri_riferimento/v0.72.6_finestra.prz`, impronta 49B27DFDB89A8891).
+*Esempio svolto dell'8/11/2026*, col binario della 0.73.0. `--istantanea-debriefing … --salva-replay pilota.prz`:
+26 521 passi della scena, impronta E31E14DB4DDD1603; il nastro ha 26 520 passi (442,0 s), 26 498 cambi,
+⌊26 520 / 600⌋ = 44 controlli, 358 381 byte; magia `PRZRPLY7`, versione 0.73.0, impronta dei dati FFA563A660EDCC39,
+seme 1986, fine 1 (rientro), esito 2 (parziale), voto 3, stato, regole e missione vuoti. `--istantanea-replay …
+pilota.prz 120`: 45 eventi, «fedele», «passo 1/60 (1 letture)». Lo stesso per il nastro della regia (0.67.0, formato 6),
+«fedele» in una lettura, e per quello della finestra della 0.72.6
+(`prova_a_mano/nastri_riferimento/v0.72.6_finestra.prz`, impronta 49B27DFDB89A8891), «fedele» con «passo 16 667 µs (2
+letture)». Alla 0.72.6 lo stesso volo dava 26 515 passi, impronta 104F47F961AB2EEA, 358 287 byte.
 
 Senza prova automatica: il salvataggio a fine missione dal gioco in
 finestra, il trascinamento di un `.prz` fino alla riproduzione, le pagine del debriefing nei loro numeri (solo

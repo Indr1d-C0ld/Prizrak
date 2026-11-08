@@ -140,8 +140,9 @@ I nastri fino alla 0.54 si rivedono in guerra aperta, com'erano stati volati (§
 Allo stesso modo, quel che è cambiato dopo si spegne per i nastri di prima, e non si scrive sul nastro: il carrello lungo
 (prima della 0.70), l'E-3 col suo radar (prima della 0.72), i comandi del cockpit collegati (prima della 0.72.4), e le
 correzioni della 0.72.6: le luci di navigazione viste dai civili, i radar veri degli F-4, la deriva che cambia con la
-sortita, l'RSBN che emette; e della 0.72.7 la firma sul bordo fra due settori di una configurazione (capitolo 5). Così i
-nastri vecchi restano fedeli.
+sortita, l'RSBN che emette; della 0.72.7 la firma sul bordo fra due settori di una configurazione (capitolo 5); e della
+0.73 la balistica comune: le bombe cadono con l'aria e il vento del giorno e lasciano l'aereo più piano (capitolo 9).
+Così i nastri vecchi restano fedeli.
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 il gioco in finestra calcolava ogni passo con 0,016667 s
 invece di 1/60 esatto, come facevano le prove e il pilota di prova: un nastro registrato giocando tornava solo in
