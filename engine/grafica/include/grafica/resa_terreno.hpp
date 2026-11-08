@@ -168,6 +168,16 @@ private:
     const Colormap& nebbia_;
     std::shared_ptr<const Precalcolo> pre_;
     mutable std::vector<float> zbuf_;   // 1/w della tela intera (righe disgiunte per fascia)
+    // I triangoli delle istanze già sullo schermo, in ordine: si rasterizzano dopo, a fasce di righe in parallelo. Ogni pixel si calcola da solo,
+    // e l'ordine dei triangoli è lo stesso in ogni fascia: l'immagine è quella che si avrebbe disegnandoli uno per uno (0.72.3)
+    struct TriangoloSchermo {
+        double sx[3], sy[3], iw[3], kk;
+        int x0, x1, y0, y1;
+        std::uint8_t colore;
+    };
+    std::vector<TriangoloSchermo> triangoli_;
+    void rasterizza_triangoli(Tela& tela, const Rettangolo& vv);
+    void triangoli_istanze(const Camera& cam, const std::vector<Istanza>& istanze, std::size_t da, std::size_t fino, double tempo, std::vector<TriangoloSchermo>& fuori) const;
     Illuminazione il_;
     Statistiche stat_;
     // quali vertici sono all'ombra del rilievo, calcolati quando servono: finché la sorgente non si sposta valgono

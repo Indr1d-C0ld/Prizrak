@@ -1,4 +1,5 @@
 #include "grafica/resa_terreno.hpp"
+#include "grafica/squadra.hpp"
 #include <climits>
 #include <unordered_map>
 #include <mutex>
@@ -990,11 +991,7 @@ void ResaTerreno::disegna(Tela& tela, const Camera& cam, const Illuminazione& il
             fasce[static_cast<std::size_t>(i)].r = {vv.x, y0, vv.w, y1 - y0};
         }
     }
-    {
-        std::vector<std::jthread> lavori;
-        for (int i = 1; i < n; ++i) lavori.emplace_back([&, i] { disegna_banda(tela, cam, fasce[static_cast<std::size_t>(i)]); });
-        disegna_banda(tela, cam, fasce[0]);
-    }
+    squadra_disegno().esegui(n, [&](int i) { disegna_banda(tela, cam, fasce[static_cast<std::size_t>(i)]); });
     if (!il_.termico && (il_.stelle || il_.luna_su || il_.sole_disco)) disegna_astri(tela, cam);
     stat_ = {};
     for (const auto& b : fasce) {
@@ -1100,17 +1097,32 @@ void ResaTerreno::disegna_banda(Tela& tela, const Camera& cam, Banda& banda) con
 }
 
 void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vector<Istanza>& istanze, double tempo) {
+    triangoli_.clear();
+    // i triangoli di ogni istanza: tanti blocchi di istanze quanti thread, ognuno con la sua lista, poi in fila nell'ordine di sempre (0.72.3)
+    const int n = istanze.size() < 64 ? 1 : std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime);
+    if (n == 1) {
+        triangoli_istanze(cam, istanze, 0, istanze.size(), tempo, triangoli_);
+    } else {
+        std::vector<std::vector<TriangoloSchermo>> parti(static_cast<std::size_t>(n));
+        const auto blocco = [&](int i) { return istanze.size() * static_cast<std::size_t>(i) / static_cast<std::size_t>(n); };
+        squadra_disegno().esegui(n, [&](int i) { triangoli_istanze(cam, istanze, blocco(i), blocco(i + 1), tempo, parti[static_cast<std::size_t>(i)]); });
+        for (const auto& q : parti) triangoli_.insert(triangoli_.end(), q.begin(), q.end());
+    }
+    rasterizza_triangoli(tela, cam.vista());
+}
+
+void ResaTerreno::triangoli_istanze(const Camera& cam, const std::vector<Istanza>& istanze, std::size_t da, std::size_t fino, double tempo, std::vector<TriangoloSchermo>& fuori) const {
     // facce piatte come la tavola del Prizrak: luce per faccia verso la camera (le facce valgono dai due lati),
     // un lampo speculare sulle facce allineate al Sole, foschia per la distanza della faccia
     constexpr double G = std::numbers::pi / 180.0;
     const Rettangolo& vv = cam.vista();
-    const int W = tela.larghezza();
     const double f = cam.focale();
     const V3 cp = cam.pos();
     std::vector<V3> mondo, loc;
     std::vector<char> ruotato;
     std::vector<std::array<int, 2>> nascoste;
-    for (const auto& ist0 : istanze) {
+    for (std::size_t q = da; q < fino; ++q) {
+        const Istanza& ist0 = istanze[q];
         const Istanza ist = posata(ist0, cam);
         const Modello& m = *ist.modello;
         const V3 centro{ist.x, ist.y, ist.z};
@@ -1220,26 +1232,52 @@ void ResaTerreno::disegna_istanze(Tela& tela, const Camera& cam, const std::vect
                     const int x1 = std::min(static_cast<int>(std::ceil(std::max({sx[0], sx[1], sx[2]}))), vv.x + vv.w);
                     const int y0 = std::max(static_cast<int>(std::floor(std::min({sy[0], sy[1], sy[2]}))), vv.y);
                     const int y1 = std::min(static_cast<int>(std::ceil(std::max({sy[0], sy[1], sy[2]}))), vv.y + vv.h);
-                    const double kk = 1.0 / area;
-                    for (int py = y0; py < y1; ++py) {
-                        std::uint8_t* riga = tela.riga(py);
-                        float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
-                        for (int px = x0; px < x1; ++px) {
-                            const double cx = px + 0.5, cy = py + 0.5;
-                            const double l0 = ((sx[1] - cx) * (sy[2] - cy) - (sx[2] - cx) * (sy[1] - cy)) * kk;
-                            const double l1 = ((sx[2] - cx) * (sy[0] - cy) - (sx[0] - cx) * (sy[2] - cy)) * kk;
-                            const double l2 = 1.0 - l0 - l1;
-                            if (l0 < -1e-9 || l1 < -1e-9 || l2 < -1e-9) continue;
-                            const double z = l0 * iw[0] + l1 * iw[1] + l2 * iw[2];
-                            if (z <= zr[px]) continue;
-                            zr[px] = static_cast<float>(z);
-                            riga[px] = colore;
-                        }
-                    }
+                    if (x0 >= x1 || y0 >= y1) continue;
+                    TriangoloSchermo tr;
+                    for (int j = 0; j < 3; ++j) tr.sx[j] = sx[j], tr.sy[j] = sy[j], tr.iw[j] = iw[j];
+                    tr.kk = 1.0 / area;
+                    tr.x0 = x0, tr.x1 = x1, tr.y0 = y0, tr.y1 = y1;
+                    tr.colore = colore;
+                    fuori.push_back(tr);
                 }
             }
         }
     }
+}
+
+void ResaTerreno::rasterizza_triangoli(Tela& tela, const Rettangolo& vv) {
+    const int W = tela.larghezza();
+    const auto fascia = [&](int ya, int yb) {
+        for (const TriangoloSchermo& tr : triangoli_) {
+            const int y0 = std::max(tr.y0, ya), y1 = std::min(tr.y1, yb);
+            const double* sx = tr.sx;
+            const double* sy = tr.sy;
+            const double* iw = tr.iw;
+            const double kk = tr.kk;
+            for (int py = y0; py < y1; ++py) {
+                std::uint8_t* riga = tela.riga(py);
+                float* zr = zbuf_.data() + static_cast<std::size_t>(py) * W;
+                for (int px = tr.x0; px < tr.x1; ++px) {
+                    const double cx = px + 0.5, cy = py + 0.5;
+                    const double l0 = ((sx[1] - cx) * (sy[2] - cy) - (sx[2] - cx) * (sy[1] - cy)) * kk;
+                    const double l1 = ((sx[2] - cx) * (sy[0] - cy) - (sx[0] - cx) * (sy[2] - cy)) * kk;
+                    const double l2 = 1.0 - l0 - l1;
+                    if (l0 < -1e-9 || l1 < -1e-9 || l2 < -1e-9) continue;
+                    const double z = l0 * iw[0] + l1 * iw[1] + l2 * iw[2];
+                    if (z <= zr[px]) continue;
+                    zr[px] = static_cast<float>(z);
+                    riga[px] = tr.colore;
+                }
+            }
+        }
+    };
+    // pochi triangoli: aprire i thread costerebbe più del lavoro. STIMA misurata a occhio
+    const int n = triangoli_.size() < 400 ? 1 : std::clamp(vv.h / 24, 1, std::clamp(static_cast<int>(std::thread::hardware_concurrency()), 1, fasce_massime));
+    if (n == 1) {
+        fascia(vv.y, vv.y + vv.h);
+        return;
+    }
+    squadra_disegno().esegui(n, [&](int i) { fascia(vv.y + vv.h * i / n, vv.y + vv.h * (i + 1) / n); });
 }
 
 void ResaTerreno::disegna_strade(Tela& tela, const Camera& cam, const std::vector<PezzoStrada>& pezzi, double temperatura) const {
