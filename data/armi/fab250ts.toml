@@ -1,0 +1,41 @@
+# FAB-250TS, bomba da 250 kg a pareti spesse per bersagli protetti: perfora solai fino a 1 m. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2 e §2.9. `[RUW-BOMBS]` `[AW-FABTS]`. Confidenza [A]/[M]/[B];
+# STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-250TS"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983» (dossier 29 §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.30                # non misurata: STIMA [B] quanto il corpo
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B6"                  # non in tabella: 6 × 258 = 1548 kg, lunga 1,5 m (CALCOLO sul dossier 29 §13.2)
+massa_kg = 258.0                 # 256–260 kg [M]
+massa_vuota_kg = 258.0
+diametro_m = 0.30                # 300 × 1500 mm [M]
+lunghezza_m = 1.50
+tempo_volo_max_s = 120.0         # STIMA [B]: sgancio fino a 15 000 m [M]
+
+# Resistenza: il dossier 29 §6.2 non ha una forma per le pareti spesse. Con finezza 5 (1500/300) la più vicina è l'M-54 (FAB-250 M-54:
+# 5,5); STIMA [B]
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 61,4 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 196,6 kg, Fisher 0,654, RE 1,0 → 40 kg
+tipo = "penetrante"
+massa_esplosivo_kg = 40.0
+esplosivo_kg = 61.4
+involucro_kg = 196.6
+
+[spoletta]
+# Spoletta non trovata. Perfora solai fino a 1 m [M] (dossier 29 §6.1): per entrare deve scoppiare dopo l'urto, quindi a ritardo.
+# Ritardo 0,05 s STIMA [B] (0,05–0,1 s, dossier 29 §6.3); armamento a 1,5 s STIMA [B]. Sgancio 500–15 000 m, fino a 1500 km/h [M]
+tipo = "ritardo"
+ritardo_s = 0.05
+modi = ["ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 16 §2.2",
+         "dossier 16 §2.9", "[RUW-BOMBS]", "[AW-FABTS]"]

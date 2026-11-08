@@ -1,0 +1,50 @@
+# FAB-500ShN, bomba d'assalto da 500 kg col paracadute da 6 m² per lo sgancio da 30 m in su, con il ritardo d'assalto di 20–32 s
+# (la spoletta AVU-551). Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.3, §7, §12 e §13.2; dossier 16 §2.2; dossier 17 §2.3.
+# `[AW-FAB500SH]` `[RUW-BOMBS]` `[JMU-BOMB]` `[BAZ-BOOK]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# Controllo: discesa frenata 47 m/s; da 30 m l'impatto arriva dopo circa 3 s, dopo l'armamento (script del lotto).
+
+nome = "FAB-500ShN"
+tipo = "frenata"
+famiglia = "frenata"
+# 1976, oppure fine anni '70 [B]; Bazalt la mette nel capitolo 1971–1980 [M] (dossier 29 §7 e §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.57                # impennaggi di 570 mm [M]
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # dossier 29 §13.2
+massa_kg = 513.0                 # [M]
+massa_vuota_kg = 513.0
+diametro_m = 0.45                # 450 × 2190 mm [M]
+lunghezza_m = 2.19
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza del corpo prima dell'apertura: la forma STIMA [B] dell'M-54 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[frenata]
+tipo = "paracadute"
+area_m2 = 6.0                    # [M]
+cd = 0.62                        # CALCOLO del dossier 29 §7: CdA 3,72 m², dalla discesa a 47 m/s [M]
+# Tempi non trovati. STIMA [B] coerente con lo sgancio da 30 m (dossier 29 §7): il paracadute deve frenare prima dell'impatto, che da
+# 30 m arriva dopo circa 3 s; il comando elettrico della Sh (1,0–1,4 s) vale da 85 m
+apertura_s = 0.5
+piena_s = 0.5                    # STIMA [B]
+p_mancata = 0.0                  # la probabilità di mancata apertura è una PROPOSTA DI GIOCO da decidere (dossier 29 §7): per ora zero
+
+[testata]
+# 221 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 292 kg, Fisher 0,71, RE 1,0 → 157 kg (158 nel 16 §2.2)
+tipo = "scoppio"
+massa_esplosivo_kg = 157.0
+esplosivo_kg = 221.0
+involucro_kg = 292.0
+
+[spoletta]
+# AVU-551: impatto istantaneo, oppure ritardo d'assalto di 20–32 s; se l'impatto fallisce, scoppia allo scadere [M]. Il valore del
+# ritardo d'assalto (20–32 s [M]) lo userà la cabina (nodo 75). Armamento non trovato: 2,0 s STIMA [B], prima dell'impatto da 30 m
+tipo = "impatto"
+modi = ["istantanea", "ritardo_assalto"]
+armamento_s = 2.0
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §7", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 16 §2.2", "dossier 17 §2.3", "[AW-FAB500SH]", "[RUW-BOMBS]", "[JMU-BOMB]", "[BAZ-BOOK]"]

@@ -1,0 +1,39 @@
+# FAB-500T, bomba d'alto esplosivo da 500 kg col corpo M-62 resistente al calore, per lo sgancio ad alta velocità.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2. `[RUW-BOMBS]` `[JMU-BOMB]`
+# `[JMU-FUZE]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-500T"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983» (dossier 29 §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.40                # circa 0,40 m (dossier 29 §13.2)
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §13.2)
+per_baia = "B3"                  # 1431 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 477.0                 # [M]
+massa_vuota_kg = 477.0
+diametro_m = 0.40                # 400 × 2425 mm [M]
+lunghezza_m = 2.425
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: corpo M-62 [M] → la forma STIMA [B] dell'M-62 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.20, 0.20, 0.22, 0.30, 0.50, 0.48, 0.40]
+
+[testata]
+# 191 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 286 kg, Fisher 0,70, RE 1,0 → 134 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 134.0
+esplosivo_kg = 191.0
+involucro_kg = 286.0
+
+[spoletta]
+# AV-2 (`JMU`) [M], istantanea o ritardata; ritardi non dati. Due modi in cabina (dossier 29 §6.3, PROPOSTA DI GIOCO); ritardata
+# 0,05–0,1 s STIMA [B]. Armamento a 1,5 s, STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 16 §2.2", "[RUW-BOMBS]", "[JMU-BOMB]", "[JMU-FUZE]"]

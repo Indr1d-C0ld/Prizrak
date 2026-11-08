@@ -1,0 +1,59 @@
+# R-73 (RMD-1), missile aria-aria leggero all'infrarosso di tutti gli aspetti (cercatore «Mayak»), con deflettori nel getto;
+# uno per baia laterale del Prizrak sul trapezio con la rotaia P-72. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §2, §4.1,
+# §4.2, §4.3, §12 e §13.2; dossier 16 §2.2 e §2.12. `[AW-R73]` `[MIS-R73]` `[ENW-R73]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "R-73"
+tipo = "missile"
+famiglia = "aria_aria"
+data_servizio = "1984-06-22"     # [A] dossier 29 §4.1 e §12
+apertura_m = 0.51                # ali 510 mm, timoni 380 [M]
+ripiegabile = false
+lanciatore = "trapezio_rotaia"   # rotaia P-72 (APU-73-1) su un trapezio nella laterale, FINZIONE (dossier 29 §4.3 e §13.2)
+per_baia = "L1"                  # dossier 29 §13.2
+massa_kg = 105.0                 # [A]
+massa_vuota_kg = 79.0            # circa 26 kg di propellente, STIMA [B] del dossier 29 §4.2
+diametro_m = 0.170               # 2900 × 170 mm [M]
+lunghezza_m = 2.90
+
+# Resistenza: la tabella STIMA d'inizio comune ai missili del dossier 29 §2 [B]. DA TARARE su Mach 2,5 [M] e sulla portata
+cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
+cd = [0.35, 0.40, 0.75, 1.00, 0.85, 0.70, 0.55, 0.45]
+
+# Solido a un regime, 7700 N [M]; 6,8 s solo da forum [B]; −5% di spinta per i deflettori [M]. Fase STIMA [B] del dossier 29 §4.2
+# (circa 60 kN·s): 6,8 s a 8,8 kN, da tarare
+[[fasi]]
+durata_s = 6.8
+spinta_n = 8800.0
+
+[guida]
+tipo = "ir"                      # solo letto dal motore 0.73
+aggancio = "prima"               # aggancio sulla rotaia [M] dossier 29 §4.1
+navigazione = 4.0                # STIMA [B]
+g_max = 40.0                     # 40 g [M]
+cercatore_cono_deg = 45.0        # designazione fuori asse ±45°, giroscopio ±75° [A]
+inseguimento_deg_s = 60.0        # [M]
+ritardo_guida_s = 0.3            # STIMA [B]
+portata_min_m = 300.0            # 0,3–30 km; 20 km per altre tabelle [B]: qui 30 km, da decidere con la taratura della spinta
+portata_max_m = 30000.0
+quota_min_m = 20.0               # 0,02–20 km [A]
+quota_max_m = 20000.0
+tempo_volo_max_s = 40.0          # volo guidato non trovato (dossier 29 §15): STIMA [B]
+
+[testata]
+# 7,4 kg a barre, 2,45 kg d'esplosivo, letale 3,5 m [M]/[A] (dossier 29 §4.1; 16 §2.12). TNT equivalente, CALCOLO del dossier 16 §2.2:
+# involucro 4,95 kg, Fisher 0,68, RE 1,1 → 1,83 kg (il 16 §2.2 aveva 2,5 kg con 3,5 kg d'esplosivo STIMA)
+tipo = "barre"
+massa_esplosivo_kg = 1.83
+massa_testata_kg = 7.4
+esplosivo_kg = 2.45
+involucro_kg = 4.95
+
+[spoletta]
+# Radar attiva [A]; raggio non pubblicato: 5 m STIMA [B], poco oltre il raggio letale. Autodistruzione e armamento STIMA [B]
+tipo = "prossimita"
+raggio_m = 5.0
+armamento_s = 0.5
+autodistruzione_s = 40.0
+
+fonti = ["dossier 29 §2", "dossier 29 §4.1", "dossier 29 §4.2", "dossier 29 §4.3", "dossier 29 §12", "dossier 29 §13.2",
+         "dossier 16 §2.2", "dossier 16 §2.12", "[AW-R73]", "[MIS-R73]", "[ENW-R73]"]

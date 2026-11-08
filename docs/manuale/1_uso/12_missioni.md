@@ -233,7 +233,7 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Il vento** (*nodo 39, versione 0.39.0*). Ora sposta l'aereo: conta il vento della tua quota, che cresce salendo fino al getto a 10,5 km (25 m/s, mediana di ottobre a Meiningen) e gira di 30°. Da dove viene dipende dal regime. Il SAU corregge la deriva da solo, volando di traverso; il vettore velocità dell'HUD è quello sul terreno, e sta da una parte; sulla pagina NAV leggi `VENTO 240/12`, finché il Doppler funziona. A **«Porta aperta»** l'aria resta ferma: è il cielo di riferimento.
 
-**Limite importante del vento.** Le bombe non lo sentono, e il consenso allo sgancio e l'indice non lo sanno: col vento forte una bomba senza guida sbaglia, e di molto. La KAB col laser corregge. Va sistemato insieme al lavoro su carico e sgancio.
+**Limite importante del vento.** Dalla 0.73 le bombe lo sentono (capitolo 9, §9.4; volume 2, capitolo D1), ma il consenso allo sgancio e l'indice non lo sanno: col vento forte una bomba senza guida sbaglia, e di molto. La KAB col laser corregge. Va sistemato insieme al lavoro su carico e sgancio.
 
 **Temporali.** Nascono nei fronti freddi, di più d'estate, e vivono fra mezz'ora e un'ora, andando col vento di 3 km. Dentro una cella la turbolenza è forte, non si vede a 600 m, la torretta e il laser si fermano, e il ghiaccio si forma più in fretta. I lampi si vedono da lontano e di notte disturbano il BL. Si vedono da fuori come grandi cumulonembi, con la pioggia sotto, dove il radar meteo li mostra. La regola dei piloti è stare a 20–40 km; il radar meteo le trova.
 
@@ -247,7 +247,7 @@ Le aree dell'aereo (12 m² di fronte, 70 m² da sotto) e il β degli osservatori
 
 **Pioggia, grandine, appannamento** (*nodo 40*). La pioggia fa anche eco nei radar nemici: attorno a un aereo piccolo come il tuo può coprirlo, soprattutto in banda X. Nei nuclei più forti la **grandine** rovina il rivestimento, e ti vedono di più. Scendendo da quote fredde in aria umida il **vetro si appanna**, come la finestra della torretta, finché la pelle non si scalda: in volo veloce è questione di poco. Il ghiaccio, oltre alla resistenza, toglie spinta e fa ritardare l'anemometro (`PITOT GHIACCIO` sulla pagina AVI, `GHIACCIO` sull'Ekran).
 
-**Che cosa il tempo non fa ancora:** i fronti non hanno una geografia; un cambio di regime avviene di colpo; le bombe non sentono il vento; niente neve.
+**Che cosa il tempo non fa ancora:** i fronti non hanno una geografia; un cambio di regime avviene di colpo; il consenso allo sgancio e l'indice non conoscono il vento; niente neve.
 
 ## 12.1.5 Il mondo là fuori
 

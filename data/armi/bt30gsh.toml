@@ -1,0 +1,32 @@
+# BT (9-A-4511), proietto perforante tracciante da 30 × 165 mm del cannone GSh-301, senza carica. La sola penetrazione nota è
+# quella del BT terrestre 3UBR6 (dossier 29 §3.2), che vale anche qui come STIMA. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §3.1, §3.2 e §12; `[RA-30]` `[TG-30]` `[YU-30AP]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "BT-30-GSh"
+tipo = "proietto"
+famiglia = "cannone"
+data_servizio = "1984-04-14"     # adozione del GSh-301 [M] `[AW-GSH301]` (dossier 29 §12)
+lanciatore = "cannone"
+massa_kg = 0.403                 # 403 g [M] dossier 29 §3.2
+diametro_m = 0.030
+# In tabella 880 m/s contro 890 dell'OFZ [M]; con la proposta di 870 per l'OFZ (dossier 29 §3.1) qui 870 × 880/890 ≈ 860 m/s, CALCOLO
+# su una PROPOSTA [B]
+v0_m_s = 860.0
+# Perforante tracciante [M]: la durata del tracciante non è pubblicata. 4,0 s STIMA [B], come la fine di quello dell'OFZT
+tracciante_s = 4.0
+tempo_volo_max_s = 12.0          # STIMA [B], come l'OFZ
+
+# Resistenza: quella dell'OFZ per 0,82, come dice il dossier 29 §3.2 (STIMA)
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.164, 0.164, 0.328, 0.344, 0.312, 0.271, 0.238, 0.213]
+
+[testata]
+# Nessuna carica (dossier 29 §3.2). Perfora, del 3UBR6 a 970 m/s, acciaio a 60° dalla normale: 20 mm a 700 m, 18 a 1000, 14 a 1500;
+# 26 mm a 300 m in una prova del 1983 `[TG-30]` [M]: per il BT aereo la stessa curva in funzione della velocità d'impatto (STIMA)
+tipo = "perforante"
+massa_esplosivo_kg = 0.0
+
+[spoletta]
+tipo = "impatto"                 # niente spoletta: l'effetto è al contatto
+
+fonti = ["dossier 29 §3.1", "dossier 29 §3.2", "dossier 29 §12", "[RA-30]", "[TG-30]", "[YU-30AP]", "[AW-GSH301]"]

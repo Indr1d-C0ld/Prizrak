@@ -1,0 +1,37 @@
+# M246 HEI-T-SD, proietto esplosivo-incendiario tracciante con autodistruzione da 20 × 102 mm del cannone M168 (derivato dall'M61)
+# del semovente contraereo M163 Vulcan (3-61 ADA, 1-59 ADA, 11° ACR nel 1986). Serve al nodo 78. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 30 §5.7 `[WP-M163]` e §10.2; dossier 16 §2.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "M246 HEI-T-SD"
+tipo = "proietto"
+famiglia = "cannone"
+# Data del proietto non nel dossier 30, che lo dà in servizio nel 1986 [M]. «1975» STIMA [B] prudente, anteriore al periodo del gioco
+data_servizio = "1975"
+lanciatore = "cannone"
+massa_kg = 0.102                 # 102 g [M] dossier 30 §5.7
+diametro_m = 0.020
+v0_m_s = 1030.0                  # [M] dossier 30 §5.7: sparato da terra, senza velocità dell'aereo
+# Tracciante: durata non trovata; STIMA [B] fino all'autodistruzione
+tracciante_s = 3.2
+tempo_volo_max_s = 4.0           # dopo l'autodistruzione non vola più (STIMA [B], margine sull'autodistruzione)
+
+# Resistenza: nessuna fonte. STIMA [B]: la forma dell'OFZ-30-GSh (dossier 29 §3.2) riferita al calibro di 20 mm, come l'M56A3
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# Carica non nel dossier 30: STIMA [B] quella dell'M56A3 (10,7 g, dossier 30 §3.4), meno pratica per il tracciante. TNT equivalente,
+# CALCOLO del dossier 16 §2.2 con involucro 90 g, Fisher 0,622, RE 1,1 → 7,3 g
+tipo = "scoppio"
+massa_esplosivo_kg = 0.0073
+esplosivo_kg = 0.0107
+involucro_kg = 0.090
+
+[spoletta]
+# Autodistruzione a ~1800 m [M] dossier 30 §5.7. Il formato la conta in secondi: 3,2 s, CALCOLO del tempo di volo fino a 1800 m al
+# livello del mare con la resistenza STIMA qui sopra (script del lotto). Impatto e armamento STIMA [B], come l'M56A3
+tipo = "impatto"
+armamento_m = 30.0
+autodistruzione_s = 3.2
+
+fonti = ["dossier 30 §5.7", "dossier 30 §10.2", "dossier 30 §3.4", "dossier 29 §3.2", "dossier 16 §2.2", "[WP-M163]"]

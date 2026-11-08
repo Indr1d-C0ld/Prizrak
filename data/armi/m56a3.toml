@@ -1,0 +1,38 @@
+# M56A3 HEI, proietto esplosivo-incendiario da 20 × 102 mm del cannone rotante M61A1 (F-15C, F-16, F-4E/F della NATO nel 1986)
+# e del pod SUU-23/A dei Phantom FGR.2. Serve al nodo 78 (armi delle unità NATO). Formato: data/armi/FORMATO.md.
+# Fonti: dossier 30 §2.1 e §3.4 `[WP-M61]`; dossier 16 §2.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "M56A3 HEI"
+tipo = "proietto"
+famiglia = "cannone"
+# Il dossier 30 non dà la data del proietto: lo dà in servizio nel 1986 sui caccia del teatro [M]. «1975» è una STIMA [B] prudente
+# di un anno anteriore al periodo del gioco (1983–89), da decidere dall'orchestratore se serve una data vera
+data_servizio = "1975"
+lanciatore = "cannone"
+massa_kg = 0.100                 # 100 g [M] dossier 30 §3.4
+diametro_m = 0.020               # calibro 20 mm
+v0_m_s = 1030.0                  # alla bocca [M] dossier 30 §3.4, più la velocità dell'aereo
+# STIMA [B]: niente autodistruzione nel dossier per l'M56 (ce l'ha l'M246 della contraerea); tiro utile 300–900 m, massimo
+# pratico ~1200 m in inseguimento (dossier 30 §3.4, STIMA): il tempo copre anche il tiro al suolo
+tempo_volo_max_s = 10.0
+
+# Resistenza: nessuna fonte. STIMA [B]: la forma dell'OFZ-30-GSh (dossier 29 §3.2), proietto esplosivo ogivale con spoletta di muso,
+# riferita al calibro di 20 mm. Con 100 g su 3,14 cm² dà 1,29 s e 580 m/s a 1000 m al livello del mare (CALCOLO, script del lotto):
+# da tarare su una tavola di tiro dell'M61 quando si trova
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# 10,7 g d'esplosivo più 1,3 g d'incendiario [M] dossier 30 §3.4. TNT equivalente, CALCOLO col metodo del dossier 16 §2.2:
+# C = 10,7 g, involucro 88 g, Fisher 0,623, RE 1,1 (STIMA) → 7,3 g
+tipo = "scoppio"
+massa_esplosivo_kg = 0.0073
+esplosivo_kg = 0.0107
+involucro_kg = 0.088
+
+[spoletta]
+# Spoletta di muso a impatto: il dossier 30 non la descrive. Tipo e armamento STIMA [B]: qualche decina di metri di volo
+tipo = "impatto"
+armamento_m = 30.0
+
+fonti = ["dossier 30 §2.1", "dossier 30 §3.4", "dossier 29 §3.2", "dossier 16 §2.2", "[WP-M61]", "[NOTE-AA]"]

@@ -1,0 +1,36 @@
+# ZAB-500V, bomba incendiaria da 500 kg di calibro (378 kg) con 116 kg di SPFM, corpo lungo. Il fuoco lo dà il modello a celle del
+# dossier 16 §2.10 e §5.9. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §9, §12 e §13.2; dossier 21 §5.4; dossier 16 §2.10.
+# `[RUW-BOMBS]` `[AW-ZAB500]` `[BAZ-BOOK]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "ZAB-500V"
+tipo = "bomba"
+famiglia = "incendiaria"
+# Anni '70: Bazalt, capitolo 1971–1980 [M] (dossier 29 §9 e §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.40                # non misurata: STIMA [B] quanto il corpo
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # ZAB-500 (dossier 29 §13.2); il dossier 21 dava B: 4
+massa_kg = 378.0                 # [M]
+massa_vuota_kg = 378.0
+diametro_m = 0.40                # 400 × 2490 mm [M]
+lunghezza_m = 2.49
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: corpo lungo di finezza 6,2, come l'M-62: la forma STIMA [B] dell'M-62 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.20, 0.20, 0.22, 0.30, 0.50, 0.48, 0.40]
+
+[testata]
+# 116 kg di SPFM [M]; durata di combustione non trovata. Scoppio trascurabile: 0 kg di TNT, STIMA
+tipo = "incendiaria"
+massa_esplosivo_kg = 0.0
+massa_testata_kg = 116.0
+
+[spoletta]
+tipo = "impatto"                 # spoletta non trovata (dossier 29 §9): a impatto, STIMA [B]
+modi = ["istantanea"]
+armamento_s = 1.5                # STIMA [B] (dossier 29 §6.3)
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §9", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 21 §5.4", "dossier 16 §2.10", "[RUW-BOMBS]", "[AW-ZAB500]", "[BAZ-BOOK]"]

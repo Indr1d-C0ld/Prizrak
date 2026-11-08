@@ -6,8 +6,14 @@
 
 nome = "KAB-500L"
 tipo = "bomba_guidata"
-massa_kg = 525.0                 # 525 kg `[ENW-KAB500L]`, 534 kg `[AC-KAB500L]` [M]; 525 come nel dossier 17 §8.5
-massa_vuota_kg = 525.0           # niente motore
+famiglia = "kab"
+data_servizio = "1975"           # [A] dossier 29 §5.1 e §12; capacità operativa 1979 [M]
+# Dossier 29 §1 correzione 1: 534 kg `[AB-KAB500L]` `[redstar]` [A]. Fino alla 0.72 erano 525 kg (dossier 17 §8.5): restano in [prima_della_073]
+massa_kg = 534.0
+massa_vuota_kg = 534.0           # niente motore
+apertura_m = 0.75                # impennaggi fissi [A] dossier 29 §5.1
+lanciatore = "eiettore_bombe"    # trave «BD-P» col suo eiettore, FINZIONE (dossier 29 §13.4)
+per_baia = "B2"                  # due per baia principale, 1068 kg (dossier 29 §13.2), CALCOLO
 diametro_m = 0.40                # 400 mm [M] (dossier 03 §2.8)
 lunghezza_m = 3.05               # [M]; impennaggi fissi di 0,75 m
 
@@ -19,7 +25,11 @@ cd = [0.30, 0.30, 0.55, 0.55, 0.45]
 # niente [[fasi]]: nessun motore
 
 [guida]
+# Il cercatore 27N è una testa a banderuola che insegue lungo la velocità (dossier 29 §1 correzione 3 [M]); aggancia a 5–7 km con 10 km di
+# visibilità. Il motore ha ancora solo la navigazione proporzionale: la legge vera arriva con la guida dei nodi 77–78
 tipo = "laser"
+aggancio = "dopo"                # durante la caduta [M] dossier 29 §5.1
+distanza_aggancio_m = 6000.0     # 5–7 km con 10 km di visibilità [M] dossier 29 §5.1
 # Il motore ha solo la navigazione proporzionale. N' = 3 STIMA [B] (dossier 03 §8.1: N 3–4 per i missili; le bombe
 # laser dell'epoca usavano leggi più rozze, la differenza al giocatore non si vede).
 navigazione = 3.0
@@ -51,6 +61,10 @@ tempo_volo_max_s = 60.0          # STIMA [B]: la caduta più lunga in campo è ~
 # Oltre 25 s il corto cala: il laser dura 40 s. Sotto i 14 s i valori sono prudenti: lì in volo livellato decide la torretta, e la misura non separa i due limiti.
 # Di lato la finestra si restringe (situazione_attacco, volo_hud.cpp): il corto del 20% al bordo, il lungo con 1 − (lato/laterale)²: oltre, il cercatore non vede la macchia a T-12.
 # Dal nodo 16 il consenso dell'HUD è una simulazione dello sgancio (volo_hud.cpp): questa tabella resta come stima in volo diritto e livellato, per la barra della pagina ARMA e per dire che cosa fare.
+# Rimisurata al nodo 73 (eiettore a 4 m/s, 534 kg, RK4 e aria del giorno): 5940 sganci veri con la stessa griglia (6 quote da 1000 a 4800 m, 11 scarti di lato ogni
+# 200 m, 45 lungo la rotta ogni 125 m, i due modi del laser) e, per confronto, 2970 con la balistica della 0.72 a 1000, 2520 e 4800 m. Con lo stesso criterio (entro 5 m
+# coi due modi) le due finestre coincidono a tutte e tre le quote: corto −2750, −3250, −2250 m; lungo +1000 (il bordo della griglia); di lato 600, 1600, 2000 m. La
+# differenza sta sotto il passo della griglia: la tabella resta quella del nodo 15, che è più prudente di questo criterio (README del motore, nodo 73).
 [finestra]
 caduta_s =   [8.0, 11.0, 14.0, 17.0, 20.0, 25.0, 30.0, 34.0]
 corto_m =    [-500.0, -1000.0, -2000.0, -2500.0, -2750.0, -3000.0, -2500.0, -2000.0]
@@ -64,9 +78,15 @@ balistico_m = 50.0               # senza laser non si corregge niente: STIMA [B]
 # scoppio vale il TNT equivalente W_aria del dossier 16 §2.2: C 200 kg, involucro 250 kg, RE 1,1, correzione di Fisher
 # → 159 kg [B]. È l'estremo basso del campo 159–324 kg: la slice è tarata su questo (dossier 16 §9.4 e §9.5 caso 4).
 tipo = "scoppio"
-massa_esplosivo_kg = 159.0
+massa_esplosivo_kg = 159.0       # registro del 07 §7: si tiene fino al nodo 74 (dossier 29 §5.6 dà 117–145 kg con la testata di 360)
+massa_testata_kg = 360.0         # dossier 29 §1 correzione 2 [A]; l'esplosivo non è pubblicato
 spoletta = "impatto"             # istantanea sui bersagli molli della batteria (dossier 16 §9.4) [B]
 raggio_spoletta_m = 0.0
 
 fonti = ["dossier 03 §2.8", "dossier 03 §8.1", "dossier 16 §2.2", "dossier 16 §9.4", "dossier 17 §8.5",
          "docs/02_concept_torretta_ottica.md §5", "[ENW-KAB500L]", "[AC-KAB500L]"]
+
+# I valori con cui la KAB volava fino alla 0.72, per i nastri di prima (regola balistica_073 spenta): la massa del dossier 17. La finestra è la stessa
+[prima_della_073]
+massa_kg = 525.0
+massa_vuota_kg = 525.0

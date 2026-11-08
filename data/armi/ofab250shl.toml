@@ -1,0 +1,48 @@
+# OFAB-250ShL, bomba d'assalto esplosiva a frammentazione da 250 kg col paracadute da 3 m², che scoppia a 3–5 m sopra il suolo
+# (+20% d'efficacia). Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.3, §7, §12 e §13.2; dossier 16 §2.2. `[AW-OFAB250SHN]`
+# `[RUW-BOMBS]` `[JMU-BOMB]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# Controllo: discesa frenata 45 m/s; da 25 m l'impatto arriva dopo circa 2,6 s, dopo l'armamento (script del lotto).
+
+nome = "OFAB-250ShL"
+tipo = "frenata"
+famiglia = "frenata"
+data_servizio = "1979"           # «anni '70» [M] (dossier 29 §7): l'ultimo anno del decennio, STIMA della data prudente
+apertura_m = 0.325               # impennaggi non misurati: STIMA [B] quanto il corpo
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B6"                  # non in tabella: 6 × 266 = 1596 kg ≤ 1600 (CALCOLO sul dossier 29 §13.2)
+massa_kg = 266.0                 # [M]
+massa_vuota_kg = 266.0
+diametro_m = 0.325               # 325 × 1991 mm [M]
+lunghezza_m = 1.991
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza del corpo prima dell'apertura: la forma STIMA [B] dell'M-54 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[frenata]
+tipo = "paracadute"
+area_m2 = 3.0                    # 3 m² [M]
+cd = 0.71                        # come la ShN: CALCOLO del dossier 29 §7
+apertura_s = 0.5                 # STIMA [B], come la ShN
+piena_s = 0.5                    # STIMA [B]
+# Il dossier non dice che la OFAB-250ShL abbia il leader su un cavo (lo dice della FAB-500ShL): la quota di scoppio va nella spoletta
+p_mancata = 0.0                  # PROPOSTA DI GIOCO da decidere (dossier 29 §7): per ora zero
+
+[testata]
+# 92 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 174 kg, Fisher 0,684, RE 1,0 → 63 kg
+tipo = "frammentazione"
+massa_esplosivo_kg = 63.0
+esplosivo_kg = 92.0
+involucro_kg = 174.0
+
+[spoletta]
+# AVU-529; scoppio a 3–5 m [M]: 4 m. Armamento non trovato: 2,0 s STIMA [B]
+tipo = "quota"
+quota_m = 4.0
+modi = ["sopra_suolo"]
+armamento_s = 2.0
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §7", "dossier 29 §12", "dossier 29 §13.2", "dossier 16 §2.2",
+         "[AW-OFAB250SHN]", "[RUW-BOMBS]", "[JMU-BOMB]"]

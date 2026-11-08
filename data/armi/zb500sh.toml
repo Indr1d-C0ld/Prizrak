@@ -1,0 +1,37 @@
+# ZB-500Sh, serbatoio incendiario da 500 kg di calibro (275 kg) con 220 kg di SPFM, senza impennaggi né carica: solo da bassa quota.
+# Il fuoco lo dà il modello a celle del dossier 16 §2.10 e §5.9. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §9, §12 e §13.2;
+# dossier 21 §5.4; dossier 16 §2.10. `[AW-ZB500]` `[RUW-BOMBS]` `[JMU-FUZE]` `[BAZ-BOOK]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "ZB-500Sh"
+tipo = "bomba"
+famiglia = "incendiaria"
+# Anni '70: Bazalt, capitolo 1971–1980 [M] (dossier 29 §9 e §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.50                # senza impennaggi: il corpo (dossier 29 §13.2)
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # dossier 29 §13.2 (il dossier 21 dava B: 5 per massa)
+massa_kg = 275.0                 # [M]
+massa_vuota_kg = 275.0
+diametro_m = 0.50                # diametro non dato per la Sh (— × 2503 mm): STIMA [B] i 500 mm della ShM
+lunghezza_m = 2.503
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: serbatoio senza impennaggi, instabile: la forma STIMA [B] del corpo tozzo M-46 (dossier 29 §6.2), la più resistente
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.45, 0.45, 0.50, 0.65, 0.85, 0.80, 0.70]
+
+[testata]
+# 220 kg di SPFM, senza carica [M]; durata di combustione non trovata. Scoppio nullo: 0 kg di TNT
+tipo = "incendiaria"
+massa_esplosivo_kg = 0.0
+massa_testata_kg = 220.0
+
+[spoletta]
+# Accenditore PFK-ZB-500Sh con AVU-ETM o AVU-ET, inerziali a impatto [M]. Armamento STIMA [B] (dossier 29 §6.3)
+tipo = "impatto"
+modi = ["istantanea"]
+armamento_s = 1.0
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §9", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 21 §5.4", "dossier 16 §2.10", "[AW-ZB500]", "[RUW-BOMBS]", "[JMU-FUZE]", "[BAZ-BOOK]"]

@@ -1,0 +1,36 @@
+# ZB-500GD, serbatoio incendiario da 500 kg di calibro, 270–343 kg con 218–290 kg di riempimento secondo la miscela. Il fuoco lo dà il
+# modello a celle del dossier 16 §2.10 e §5.9. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §9 e §13.2; dossier 21 §5.4;
+# dossier 16 §2.10. `[AW-ZB500]` `[GS-BOMBS]` `[JMU-FUZE]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "ZB-500GD"
+tipo = "bomba"
+famiglia = "incendiaria"
+# DATA DA DECIDERE: «in servizio» per `[GS-BOMBS]` (dossier 29 §9), senza anno, e il §12 non la elenca. «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.50                # senza impennaggi: il corpo (dossier 29 §13.2)
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # dossier 29 §13.2
+# Le due coppie estreme hanno lo stesso guscio (270 − 218 = 52, 343 − 290 = 53 kg): qui la miscela di mezzo, 306 e 254 kg, STIMA [B]
+massa_kg = 306.0
+massa_vuota_kg = 306.0
+diametro_m = 0.50                # 500 × 2500 mm [M]
+lunghezza_m = 2.50
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: serbatoio senza impennaggi: la forma STIMA [B] del corpo tozzo M-46 (dossier 29 §6.2), come la ZB-500Sh
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.45, 0.45, 0.50, 0.65, 0.85, 0.80, 0.70]
+
+[testata]
+tipo = "incendiaria"             # 254 kg di riempimento, STIMA [B] (sopra); senza carica come la Sh (STIMA)
+massa_esplosivo_kg = 0.0
+massa_testata_kg = 254.0
+
+[spoletta]
+tipo = "impatto"                 # come la Sh [M]: accenditore con AVU-ETM o AVU-ET
+modi = ["istantanea"]
+armamento_s = 1.0                # STIMA [B]
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §9", "dossier 29 §13.2", "dossier 29 §13.4", "dossier 21 §5.4",
+         "dossier 16 §2.10", "[AW-ZB500]", "[GS-BOMBS]", "[JMU-FUZE]"]

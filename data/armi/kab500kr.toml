@@ -1,0 +1,61 @@
+# KAB-500Kr, bomba guidata da 500 kg con cercatore televisivo a correlazione «Krym», agganciato prima dello sgancio («spara e
+# dimentica»); testata perforante e d'alto esplosivo. Di notte no: vuole 50 lux (dossier 29 §5.7). Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §5.1, §5.7, §12, §13.2; dossier 16 §2.2. `[AW-KAB500KR]` `[RUW-KAB500]` `[ENW-KAB500KR]` `[APA]`.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco. I dati del cercatore vengono da una pagina KTRV moderna: ordine di grandezza [M].
+
+nome = "KAB-500Kr"
+tipo = "bomba_guidata"
+famiglia = "kab"
+data_servizio = "1984"           # [A] dossier 29 §5.1 e §12
+apertura_m = 0.75                # 3050 × 350 × 750 mm [A]
+ripiegabile = false
+lanciatore = "eiettore_bombe"    # trave «BD-P» col suo eiettore, FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1: 250 o 500 per i calibri da 500 in su)
+per_baia = "B2"                  # 1040 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 520.0                 # [M]
+massa_vuota_kg = 520.0           # niente motore
+diametro_m = 0.35                # [A]
+lunghezza_m = 3.05
+
+# Resistenza: quella della KAB-500L (kab500l.toml, dossier 17 §8.5 [B]), stesso corpo con muso a bottiglia e alette (dossier 29 §2).
+# STIMA [B]
+cd_mach = [0.0, 0.7, 1.0, 1.2, 2.0]
+cd = [0.30, 0.30, 0.55, 0.55, 0.45]
+
+[guida]
+# Televisivo: solo letto dal motore 0.73 (vola senza guida fino ai nodi 77–78)
+tipo = "tv"
+aggancio = "prima"               # aggancio prima dello sgancio [A]
+distanza_aggancio_m = 16000.0    # 15–17 km su un aereo in piazzola con 10 km di visibilità [M]; cieco negli ultimi 100 m
+luce_min_lux = 50.0              # 50–100 000 lux, contrasto ≥ 0,15–0,2 [M]
+inseguimento_deg_s = 7.0         # [M]
+cercatore_cono_deg = 40.0        # cardano ±40° in rotta, da +35° a −57° in beccheggio [M]
+navigazione = 3.0                # STIMA [B], come la KAB-500L
+g_max = 4.0                      # STIMA [B], come la KAB-500L
+finezza_max = 2.0                # STIMA [B], come la KAB-500L
+ritardo_guida_s = 1.0            # STIMA [B]: separazione dalla baia
+portata_min_m = 1500.0           # STIMA [B], come la KAB-500L
+portata_max_m = 9000.0           # STIMA [B]: lo sgancio fino a 9 km della KAB-500L (dossier 29 §5.1); il cercatore aggancia più lontano
+quota_min_m = 500.0              # sgancio 0,5–5 km, 550–1100 km/h, livellato o in picchiata [A]
+quota_max_m = 5000.0
+tempo_volo_max_s = 60.0          # STIMA [B], come la KAB-500L
+# [finestra] da misurare col motore come per la KAB-500L, quando la guida tv volerà (nodo 77)
+
+[testata]
+# 380 kg, alto esplosivo e perforante, 100 kg d'esplosivo [M] (tabella KTRV moderna). TNT equivalente per lo scoppio, CALCOLO del
+# dossier 16 §2.2: involucro 280 kg, Fisher 0,661, RE 1,1 → 73 kg (il 16 §2.2 aveva 100–150 kg STIMA, senza l'esplosivo)
+tipo = "penetrante"
+massa_esplosivo_kg = 73.0
+massa_testata_kg = 380.0
+esplosivo_kg = 100.0
+involucro_kg = 280.0
+
+[spoletta]
+# Non pubblicata (dossier 29 §5.1). STIMA [B]: a impatto con la scelta istantanea o ritardata del dossier 29 §6.3 (PROPOSTA DI GIOCO);
+# ritardo della ritardata 0,05–0,1 s STIMA [B]; armamento 1,5 s STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §5.1", "dossier 29 §5.7", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 16 §2.2", "dossier 17 §8.5", "[AW-KAB500KR]", "[RUW-KAB500]", "[ENW-KAB500KR]", "[APA]"]

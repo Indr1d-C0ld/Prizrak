@@ -612,6 +612,57 @@ bool Popolamento::dentro_un_corpo(double x, double y, double z, const Danni* dan
     return false;
 }
 
+bool Popolamento::urto_corpo(const std::array<double, 3>& a, const std::array<double, 3>& b, const Danni* danni, UrtoCorpo& u) {
+    const int c = static_cast<int>(std::floor((a[0] - x0_) / lato_ / LATO_BLOCCO)), r = static_cast<int>(std::floor((y0_ - a[1]) / lato_ / LATO_BLOCCO));
+    const double d[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+    bool trovato = false;
+    u.f = 2.0;
+    for (int i = -1; i <= 1; ++i)
+        for (int j = -1; j <= 1; ++j) {
+            Blocco* bl = blocco(c + i, r + j);
+            if (!bl) continue;
+            prepara_punti(*bl);
+            genera_celle(*bl);
+            const std::unordered_map<std::uint32_t, std::uint8_t>* rotti = nullptr;
+            if (danni)
+                if (const auto it = danni->find(static_cast<std::uint32_t>(bl - blocchi_.data())); it != danni->end()) rotti = &it->second;
+            const auto guarda = [&](const std::vector<Cosa>& lista, std::uint32_t pari) {
+                for (std::size_t k = 0; k < lista.size(); ++k) {
+                    const Cosa& o = lista[k];
+                    const ModelloMondo& m = modelli_[o.modello];
+                    if (m.altezza < 2.5f || m.altezza >= 4.0f * 2.0f * m.largo) continue;   // piazzali e tralicci, come dentro_un_corpo
+                    const double lim = m.largo * 0.75f;
+                    const double lo[3] = {o.x - lim, o.y - lim, static_cast<double>(o.z)}, hi[3] = {o.x + lim, o.y + lim, o.z + m.altezza * 0.85f};
+                    // le tre lastre: dove il segmento entra ed esce dalla scatola
+                    double t0 = 0.0, t1 = 1.0;
+                    int faccia = 2;
+                    bool fuori = false;
+                    for (int q = 0; q < 3 && !fuori; ++q) {
+                        if (std::abs(d[q]) < 1e-12) {
+                            fuori = a[q] < lo[q] || a[q] > hi[q];
+                            continue;
+                        }
+                        double e = (lo[q] - a[q]) / d[q], s = (hi[q] - a[q]) / d[q];
+                        if (e > s) std::swap(e, s);
+                        if (e > t0) t0 = e, faccia = q;
+                        t1 = std::min(t1, s);
+                        fuori = t0 > t1;
+                    }
+                    if (fuori || t0 >= u.f) continue;
+                    if (rotti)
+                        if (const auto it = rotti->find(static_cast<std::uint32_t>(k) * 2u + pari); it != rotti->end() && it->second >= 3) continue;   // è già giù
+                    u.f = t0;
+                    u.base = o.z;
+                    u.tetto = faccia == 2;
+                    trovato = true;
+                }
+            };
+            guarda(bl->punti, 0u);
+            guarda(bl->generate, 1u);
+        }
+    return trovato;
+}
+
 float Popolamento::strada_vicina(double x, double y, double metri) {
     const int c = static_cast<int>(std::floor((x - x0_) / lato_ / LATO_BLOCCO)), r = static_cast<int>(std::floor((y0_ - y) / lato_ / LATO_BLOCCO));
     float largo = 0.0f;

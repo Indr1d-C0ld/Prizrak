@@ -1,0 +1,52 @@
+# ODAB-500P, bomba a combustibile-aria da 500 kg col paracadute di coda: una carica disperde il combustibile in una nube, una seconda
+# la fa detonare. La nube (raggio efficace 30 m) non è nel motore balistico: la dà il nodo 74 col dossier 16 §2.11. Formato:
+# data/armi/FORMATO.md. Fonti: dossier 29 §1 (correzione 12), §9, §12 e §13.2; dossier 21 §5.5; dossier 16 §2.2 e §2.11. `[AW-ODAB]`
+# `[RUW-BOMBS]` `[JMU-BOMB]` `[BAZ-BOOK]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "ODAB-500P"
+tipo = "frenata"
+famiglia = "combustibile_aria"
+# Anni '70: Bazalt, capitolo 1971–1980 [M] (dossier 29 §9 e §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.50                # 0,5 m [M]
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # dossier 29 §13.2
+massa_kg = 520.0                 # [M]
+massa_vuota_kg = 520.0
+diametro_m = 0.50                # 500 × 2280 mm [M]
+lunghezza_m = 2.28
+tempo_volo_max_s = 120.0         # STIMA [B]: sgancio 200–1000 m, 500–1100 km/h (dossier 21 §5.5) [M]
+
+# Resistenza del corpo: la forma STIMA [B] dell'M-54 (dossier 29 §6.2), per il corpo tozzo col contenitore del paracadute
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[frenata]
+# Paracadute di coda [M]; area, Cd e tempi non trovati (dossier 29 §9). Tutti STIMA [B]: una calotta piccola che rallenta e raddrizza
+# la bomba perché la nube si formi vicino al suolo
+tipo = "paracadute"
+area_m2 = 2.0
+cd = 0.62                        # STIMA [B]: quello calcolato per la FAB-500ShN (dossier 29 §7)
+apertura_s = 0.5
+piena_s = 0.5
+p_mancata = 0.0                  # PROPOSTA DI GIOCO da decidere (dossier 29 §7): per ora zero
+
+[testata]
+# Circa 150 kg di ossido di etilene [B] (dossier 29 §1 correzione 12: i 193 kg di piperilene sarebbero della PM). TNT equivalente per lo
+# scoppio: il dossier 16 §2.2 stimava 300–600 kg nella nube con 193 kg; scalati a 150 kg fanno 230–470 kg. Qui il basso, 230 kg, STIMA [B],
+# finché il nodo 74 non dà all'ODAB la nube uniforme del 16 §2.11. Raggio efficace 30 m su aerei in parcheggio e persone allo scoperto,
+# 25 m in trincea; inutile contro i rifugi [M]
+tipo = "combustibile_aria"
+massa_esplosivo_kg = 230.0
+esplosivo_kg = 150.0
+
+[spoletta]
+# Dispersione all'urto (`RUW-BOMBS`) o a tempo (`AW-ODAB`): conflitto [B] (dossier 29 §9). Qui all'urto, STIMA [B]; tempi di dispersione
+# non trovati. Armamento STIMA [B]
+tipo = "impatto"
+modi = ["istantanea"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §7", "dossier 29 §9", "dossier 29 §12", "dossier 29 §13.2",
+         "dossier 29 §13.4", "dossier 21 §5.5", "dossier 16 §2.2", "dossier 16 §2.11", "[AW-ODAB]", "[RUW-BOMBS]", "[JMU-BOMB]", "[BAZ-BOOK]"]

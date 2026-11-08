@@ -1,0 +1,29 @@
+# M53 API, proietto perforante-incendiario da 20 × 102 mm del cannone M61A1 dei caccia NATO del 1986, senza carica esplosiva.
+# Serve al nodo 78. Formato: data/armi/FORMATO.md. Fonti: dossier 30 §2.1 e §3.4 `[WP-M61]`. Confidenza [A]/[M]/[B];
+# STIMA = valore di gioco, non dato storico.
+
+nome = "M53 API"
+tipo = "proietto"
+famiglia = "cannone"
+# Data non nel dossier 30, che lo cita accanto all'M56A3 per il 1986. «1975» STIMA [B] prudente, anteriore al periodo del gioco:
+# da decidere dall'orchestratore se serve una data vera
+data_servizio = "1975"
+lanciatore = "cannone"
+massa_kg = 0.100                 # ~100 g STIMA del dossier 30 §3.4 [B]
+diametro_m = 0.020
+v0_m_s = 1030.0                  # quella dell'M61 [M] dossier 30 §3.4 (stessa cartuccia)
+tempo_volo_max_s = 10.0          # STIMA [B], come l'M56A3
+
+# Resistenza: nessuna fonte. STIMA [B]: la forma dell'OFZ-30-GSh (dossier 29 §3.2) riferita al calibro di 20 mm, come l'M56A3
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# Nucleo perforante con incendiario nel naso; niente esplosivo (dossier 30 §3.4; massa dell'incendiario non trovata)
+tipo = "perforante"
+massa_esplosivo_kg = 0.0
+
+[spoletta]
+tipo = "impatto"                 # niente spoletta: l'incendiario si accende all'urto (STIMA [B])
+
+fonti = ["dossier 30 §2.1", "dossier 30 §3.4", "dossier 29 §3.2", "[WP-M61]", "[NOTE-AA]"]

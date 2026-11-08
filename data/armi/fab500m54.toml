@@ -1,0 +1,40 @@
+# FAB-500 M-54, bomba d'alto esplosivo da 500 kg col corpo M-54 tozzo a «anello balistico», pensato per la stiva.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2. `[RUW-BOMBS]` `[ARM-FAB500]`
+# `[VALKA-FAB]` `[JMU-BOMB]` `[JMU-FUZE]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-500 M-54"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983, molto anteriore» (dossier 29 §12). «1954» STIMA della data: la sigla M-54 è il modello
+# del corpo (dossier 29 §6.1)
+data_servizio = "1954"
+apertura_m = 0.45                # dossier 29 §13.2
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1: 250 o 500 per i calibri da 500 in su)
+per_baia = "B3"                  # 1584 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 528.0                 # [M]
+massa_vuota_kg = 528.0
+diametro_m = 0.45                # 450 × 1790 mm [M]
+lunghezza_m = 1.79
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: la forma STIMA [B] dell'M-54 (dossier 29 §6.2). Tempo caratteristico 20,66–20,67 s (CALCOLO del dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 201 kg d'esplosivo (222 per `JMU`) [M]/[B]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 327 kg, Fisher 0,694, RE 1,0 → 140 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 140.0
+esplosivo_kg = 201.0
+involucro_kg = 327.0
+
+[spoletta]
+# AVT-E, APUV, AVDM, VDV (`JMU`) [M]; ritardi non dati (lo storico 0,3 s dell'APUV degli anni '30–'40 `[ARM-FAB500]` [M]). Due modi in
+# cabina (dossier 29 §6.3, PROPOSTA DI GIOCO); ritardata 0,05–0,1 s STIMA [B]. Armamento a 1,5 s, STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 16 §2.2", "[RUW-BOMBS]", "[ARM-FAB500]", "[VALKA-FAB]", "[JMU-BOMB]", "[JMU-FUZE]"]

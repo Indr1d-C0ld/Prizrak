@@ -1,0 +1,40 @@
+# FAB-1500 M-54, bomba d'alto esplosivo da 1500 kg col corpo M-54; una per baia principale. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2. `[RUW-BOMBS]` `[JMU-BOMB]` `[JMU-FUZE]`.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-1500 M-54"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983, molto anteriore» (dossier 29 §12). «1954» STIMA della data: la sigla M-54 è il modello
+# del corpo (dossier 29 §6.1)
+data_servizio = "1954"
+apertura_m = 0.63                # 0,58–0,63 m (dossier 29 §13.2)
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B1"                  # 1550 kg (dossier 29 §13.2)
+massa_kg = 1550.0                # [M]
+massa_vuota_kg = 1550.0
+diametro_m = 0.63                # 630 × 2765 mm [M] (580 × 3000 in altre tabelle [B])
+lunghezza_m = 2.765
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: la forma STIMA [B] dell'M-54 (dossier 29 §6.2). Tempo caratteristico 20,50 s (CALCOLO del dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 675,6 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 874,4 kg, Fisher 0,711, RE 1,0 → 480 kg (come il 16 §2.2)
+tipo = "scoppio"
+massa_esplosivo_kg = 480.0
+esplosivo_kg = 675.6
+involucro_kg = 874.4
+
+[spoletta]
+# AVU-E, AVT-E, AV-2, AVPZ a lungo ritardo e antirimozione (`JMU`) [M]; ritardi non dati. Due modi in cabina (dossier 29 §6.3, PROPOSTA
+# DI GIOCO); ritardata 0,05–0,1 s STIMA [B]; il lungo ritardo dell'AVPZ non è nel lotto. Armamento a 1,5 s, STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 16 §2.2", "[RUW-BOMBS]", "[JMU-BOMB]", "[JMU-FUZE]"]

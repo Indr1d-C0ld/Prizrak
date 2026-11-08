@@ -1,0 +1,69 @@
+# BetAB-500ShP, bomba antipista d'assalto da 500 kg: paracadute, raddrizzamento fino a circa 60°, sgancio del paracadute, razzo,
+# scoppio ritardato dopo l'ingresso. Tempi e spinta veri NON trovati (dossier 29 §1 correzione 9): qui la PROPOSTA DI GIOCO del §8, da
+# tarare, che il manuale deve dire ricostruzione. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §1, §4.2, §7, §8, §12 e §13.2; dossier 16
+# §2.2 e §2.9. `[VKS-BETAB]` `[AW-BETAB500SHP]` `[GS-BETAB]` `[JMU-BOMB]`. Confidenza [A]/[M]/[B]; STIMA e PROPOSTA DI GIOCO = valori di gioco.
+#
+# LIMITE DEL MOTORE 0.73 (da decidere dall'orchestratore): il formato non sa sganciare il paracadute né spingere lungo un asse diverso dalla
+# velocità. Col paracadute che resta aperto il razzo non basta: da 170 m a 700 km/h l'impatto è a circa 42 m/s e 46° (script del lotto).
+# Col paracadute sganciato all'accensione (non nel motore) gli stessi numeri danno circa 290–300 m/s, ma a 15–20°: il raddrizzamento a 60°
+# di un punto materiale non si ottiene. Servono una chiave di sgancio del paracadute e un angolo di spinta imposto.
+
+nome = "BetAB-500ShP"
+tipo = "frenata"
+famiglia = "antipista"
+# Anni '70: Bazalt la mette fra le bombe «create e adottate» nel 1971–1980 [M] (dossier 29 §8 e §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.33                # dossier 29 §13.2
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 250                # 250 mm [M] `[VKS-BETAB]`
+per_baia = "B3"                  # 3 se pesa 424 kg (dossier 29 §13.2, CALCOLO)
+# 380 kg (Jane's, en e ru.wikipedia) contro 424 kg (Evstaf'ev, GlobalSecurity) [B]: forse 424 con paracadute e razzo (STIMA del §8).
+# Qui 424 al lancio
+massa_kg = 424.0
+# Propellente: 90 kN·s di razzo qui sotto con 2200 N·s/kg (l'impulso specifico supposto del dossier 29 §4.2) fanno 41 kg → 383 kg,
+# CALCOLO su una PROPOSTA DI GIOCO (vicino ai 380 kg dell'altra fonte, ma è una coincidenza non verificata)
+massa_vuota_kg = 383.0
+diametro_m = 0.325               # 325 × 2500–2509 mm [M]
+lunghezza_m = 2.505
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza del corpo: STIMA [B] la forma M-62 a bassa resistenza (dossier 29 §6.2), come la BetAB-500
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.20, 0.20, 0.22, 0.30, 0.50, 0.48, 0.40]
+
+# Razzo: acceso al raddrizzamento, 2–3 s dopo lo sgancio (PROPOSTA DI GIOCO del dossier 29 §8): 2,5 s
+ritardo_accensione_s = 2.5
+# Spinta: PROPOSTA DI GIOCO perché l'impatto sia a 250–300 m/s (dossier 29 §8): 180 kN per 0,5 s, Δv di circa 220 m/s senza
+# resistenza. Da tarare quando il motore saprà sganciare il paracadute
+[[fasi]]
+durata_s = 0.5
+spinta_n = 180000.0
+
+[frenata]
+tipo = "paracadute"
+area_m2 = 6.0                    # area non trovata: STIMA [B] la calotta delle frenate da 500 kg (dossier 29 §7)
+cd = 0.62                        # STIMA [B]: quello calcolato per la FAB-500ShN (dossier 29 §7)
+apertura_s = 0.5                 # PROPOSTA DI GIOCO del dossier 29 §8
+piena_s = 0.5                    # STIMA [B]
+p_mancata = 0.0                  # PROPOSTA DI GIOCO da decidere (dossier 29 §7): per ora zero
+
+[testata]
+# Testata 350 kg con 77 kg d'esplosivo [M]; 550 mm di «corazza» (airwar, GS) [B]; cratere di 4,5 m in terreno medio [B]. TNT equivalente,
+# CALCOLO del dossier 16 §2.2: corpo 273 kg, Fisher 0,649, RE 1,25 (STIMA) → 62 kg (64 nel 16 §2.2 con RE 1,27). Penetrazione con
+# Young (dossier 16 §2.9), PROPOSTA del §8
+tipo = "penetrante"
+massa_esplosivo_kg = 62.0
+massa_testata_kg = 350.0
+esplosivo_kg = 77.0
+involucro_kg = 273.0
+
+[spoletta]
+# AV-527 (`JMU`) [M]; AVU-582 secondo una sola fonte [B]. Scoppio ritardato dopo il contatto [M]: ritardo 0,1 s STIMA [B], come la
+# BetAB-500. Armamento a 2,0 s, STIMA [B]: prima dell'accensione del razzo. Sgancio 170–1000 m, 700–1100 km/h [M]
+tipo = "ritardo"
+ritardo_s = 0.1
+modi = ["ritardata"]
+armamento_s = 2.0
+
+fonti = ["dossier 29 §1", "dossier 29 §4.2", "dossier 29 §6.2", "dossier 29 §7", "dossier 29 §8", "dossier 29 §12", "dossier 29 §13.2",
+         "dossier 29 §13.4", "dossier 16 §2.2", "dossier 16 §2.9", "[VKS-BETAB]", "[AW-BETAB500SHP]", "[GS-BETAB]", "[JMU-BOMB]"]

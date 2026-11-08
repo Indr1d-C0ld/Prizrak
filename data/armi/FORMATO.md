@@ -1,27 +1,79 @@
 # Formato delle armi (`data/armi/<nome>.toml`) e della vulnerabilità (`data/danni/<nome>.toml`)
 
-Letti dal motore (`engine/nucleo/armi`): punto materiale a 3 gradi di libertà con resistenza, spinta a fasi e guida.
-Unità SI; angoli in gradi; un file per arma. Ogni valore con la fonte e la confidenza [A]/[M]/[B] nei commenti.
+Letti dal motore (`engine/nucleo/armi`): punto materiale a 3 gradi di libertà con resistenza per Mach, freno, spinta a fasi e guida.
+Unità SI; angoli in gradi; un file per arma o per proietto. Ogni valore con la fonte e la confidenza [A]/[M]/[B] nei commenti; i valori
+di gioco si scrivono STIMA o PROPOSTA DI GIOCO. `DatiArma::carica` controlla tipi, campi e testi ammessi: un file sbagliato ferma il
+caricamento con la riga e la chiave.
 
-## Arma
+Dal nodo 73 (0.73.0) il formato è per **famiglie con parametri comuni**. Le chiavi vengono dallo schema del dossier 29 §2. Cinque tipi
+per il motore:
+
+| `tipo` | Che cosa | Sezioni proprie |
+|---|---|---|
+| `bomba` | bomba a caduta libera | — |
+| `frenata` | bomba col paracadute o col freno (anche la BetAB-500ShP) | `[frenata]`, obbligatoria |
+| `bomba_guidata` | KAB | `[guida]`, `[finestra]` facoltativa |
+| `missile` | aria-aria, aria-terra, superficie-aria | `[[fasi]]`, `[guida]` |
+| `proietto` | colpo di cannone | `v0_m_s` |
+
+## Identità e ingombro
+
+Letti e controllati; li usano il carico, le baie e la regola delle date vere (nodo 75).
 
 ```toml
-nome = "MIM-23B"
-tipo = "missile"                 # missile, bomba_guidata, bomba
+nome = "KAB-500L"
+tipo = "bomba_guidata"
+famiglia = "kab"                 # cannone, aria_aria, kab, kh, uso_generale, frenata, antipista, incendiaria, combustibile_aria,
+                                 # speciale, superficie_aria. Le cassette sono fuori dal lotto (registro del 07 §7): «cassetta» non si accetta
+data_servizio = "1975"           # «1975» o «1984-04-14»: dal giorno (o dall'anno) in cui è in servizio; fra 1940 e 1995
+apertura_m = 0.75                # alette o ali
+ripiegabile = false
+lanciatore = "eiettore_bombe"    # eiettore_bombe, eiettore_missili, trapezio_rotaia, fisso, cannone
+attacchi_mm = 500                # 250 o 500
+per_baia = "B2"                  # B (principale) o L (laterale) e quante: B2, B3, L1
+```
+
+## Massa, misure, resistenza, spinta
+
+```toml
 massa_kg = 635.0                 # al lancio
-massa_vuota_kg = 446.0           # a motore esaurito
-diametro_m = 0.37                # per l'area di riferimento
+massa_vuota_kg = 446.0           # a motore esaurito; senza, uguale alla massa
+diametro_m = 0.37                # per l'area di riferimento π·d²/4
 lunghezza_m = 5.03
-# resistenza: Cd per Mach (sull'area di riferimento π·d²/4)
-cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]   # Cd per Mach, sull'area di riferimento
 cd = [0.30, 0.32, 0.55, 0.50, 0.38, 0.30]
-# spinta a fasi (motore a doppia spinta: boost e sostegno); vuoto per le bombe
-[[fasi]]
+cd_motore_acceso = -0.12         # facoltativo: si somma al Cd finché il motore spinge (dossier 29 §2: da −0,10 a −0,15, STIMA)
+ritardo_accensione_s = 0.3       # facoltativo: i missili espulsi si accendono sotto l'aereo; le fasi contano da qui
+[[fasi]]                         # spinta a fasi; la massa cala in modo lineare su tutta la combustione
 durata_s = 5.0
-spinta_n = 0.0
-# guida
+spinta_n = 95000.0
+tempo_volo_max_s = 6.0           # alla radice per chi non ha [guida] (i proietti): poi è perso
+```
+
+## Frenata
+
+Il freno si apre fra `apertura_s` e `apertura_s + piena_s` dopo lo sgancio (crescita lineare dell'area efficace, STIMA del motore) e
+aggiunge `½·ρ·v²·cd·area` alla resistenza del corpo.
+
+```toml
+[frenata]
+tipo = "paracadute"              # paracadute, freno
+area_m2 = 6.0                    # area della calotta
+cd = 0.62                        # sull'area della calotta
+apertura_s = 1.2                 # quando comincia ad aprirsi
+piena_s = 0.6                    # quanto ci mette ad aprirsi del tutto
+leader_m = 5.0                   # facoltativo: il «leader» della ShL sul cavo, per la spoletta a quota
+p_mancata = 0.0                  # facoltativo: probabilità che non si apra, dal seme dell'ordigno (PROPOSTA DI GIOCO)
+```
+
+## Guida
+
+Guidano davvero solo `sar`, `laser` e `comando`, con la navigazione proporzionale di oggi. Gli altri tipi e le voci nuove si **leggono e
+si controllano, senza comportamento**: un'arma con `ir` per ora vola senza guida. La guida vera arriva coi nodi 77–78.
+
+```toml
 [guida]
-tipo = "sar"                     # sar (semiattiva, serve l'illuminatore), laser, comando, nessuna
+tipo = "sar"                     # sar, laser, comando; solo letti: ir, tv, antiradar, banderuola, comando_vista, comando_sar
 navigazione = 4.0                # costante N' della navigazione proporzionale
 g_max = 20.0                     # fattore di carico massimo di manovra
 finezza_max = 2.0                # facoltativo: portanza su resistenza massima, la portanza costa resistenza indotta
@@ -32,21 +84,96 @@ portata_max_m = 40000.0
 quota_min_m = 60.0
 quota_max_m = 17700.0
 tempo_volo_max_s = 80.0          # poi si autodistrugge o cade
-# facoltativo: la finestra di sgancio di una bomba guidata (kab500l.toml dice come misurarla)
-[finestra]
+# solo lette e controllate (dossier 29 §2, 30 §10.2, 32 §10)
+aggancio = "prima"               # prima o dopo il lancio
+distanza_aggancio_m = 6000.0
+luce_min_lux = 50.0              # cercatori televisivi
+inseguimento_deg_s = 60.0        # velocità d'inseguimento del cercatore
+memoria_s = 15.0                 # antiradar: quanto ricorda un radar spento
+emette = "illuminazione"         # illuminazione, comando, collegamento: entra nella firma (nodo 77)
+illuminatore = "caccia"          # terra, caccia, aereo: chi illumina il bersaglio per la semiattiva
+operatore = "ottico"             # ottico, radar, flir: chi tiene il bersaglio per la guida a comando (obbligatorio per comando_vista e comando_sar,
+                                 # oppure illuminatore)
+[[stadi]]                        # solo letti: gli stadi che si staccano (Nike Hercules)
+massa_kg = 2000.0
+separa_s = 3.4
+```
+
+## Finestra di sgancio (bombe guidate)
+
+```toml
+[finestra]                       # kab500l.toml dice come misurarla
 caduta_s = [14.0, 20.0]          # tempo di caduta senza guida
 corto_m = [-2000.0, -2750.0]     # quanto prima del punto balistico, in metri dell'indice di sgancio
 lungo_m = [1000.0, 1000.0]       # quanto dopo
 laterale_m = [750.0, 1400.0]     # quanto di lato
 balistico_m = 50.0               # senza guida
 velocita_m_s = 222.0             # al suolo, quella della misura: più piano la finestra si stringe
-# spoletta e testata
-[testata]
-tipo = "frammentazione"          # frammentazione, scoppio, penetrante
-massa_esplosivo_kg = 30.0        # TNT equivalente, per lo scoppio (dossier 16)
-spoletta = "prossimita"          # prossimita, impatto, ritardo
-raggio_spoletta_m = 15.0         # la spoletta di prossimità scatta entro questa distanza
 ```
+
+## Testata e spoletta
+
+`massa_esplosivo_kg` è il TNT equivalente per lo scoppio (dossier 16 §2.2), quello che usa il danno; le masse vere vanno nelle chiavi
+`massa_testata_kg`, `esplosivo_kg` e `involucro_kg` per il nodo 74. L'effetto sul bersaglio non lo decide il motore balistico.
+
+```toml
+[testata]
+tipo = "frammentazione"          # frammentazione, scoppio, penetrante, barre, carica_cava, incendiaria, combustibile_aria, illuminante,
+                                 # fotografica, perforante, inerte
+massa_esplosivo_kg = 30.0        # TNT equivalente
+massa_testata_kg = 74.0          # facoltativo
+esplosivo_kg = 36.0              # facoltativo: l'esplosivo vero
+involucro_kg = 38.0              # facoltativo
+spoletta = "prossimita"          # della 0.72: vale se manca [spoletta]
+raggio_spoletta_m = 15.0         # della 0.72
+
+[spoletta]                       # dalla 0.73; se manca, quella di [testata], armata dopo ritardo_guida_s
+tipo = "ritardo"                 # impatto, ritardo, prossimita, quota
+ritardo_s = 0.05                 # ritardo: dal primo contatto
+armamento_s = 1.5                # prima, al contatto è inerte
+armamento_m = 150.0              # i proietti: metri di volo prima d'armarsi
+autodistruzione_s = 25.0         # armata e ancora in volo: scoppia in aria
+raggio_m = 15.0                  # prossimità: entro questa distanza dal bersaglio
+quota_m = 4.0                    # quota: a quest'altezza sul suolo (o al leader della frenata che tocca)
+modi = ["istantanea", "ritardata"]   # i modi che il pilota sceglie (cabina, nodo 75): istantanea, ritardata, ritardo_assalto, sopra_suolo
+
+[penetrazione]
+naso_n = 0.8                     # coefficiente d'ogiva N di Young (dossier 16 §2.9): 0,76 a 1,5 calibri, 0,80 a 2, 0,86 a 3
+```
+
+**Che cosa fa il motore al contatto** (dalla 0.73): con la spoletta non armata l'ordigno è **inerte**; a impatto, prossimità o quota
+scoppia nel punto toccato (il tetto, la parete, il suolo, l'acqua); a **ritardo** entra: nel suolo per il percorso di Young con la
+penetrabilità della cella, in acqua fino al fondo, nel tetto o nella parete per il loro strato e poi dentro il corpo, fino al pavimento e
+sotto. Lo scoppio è dove arriva quando la spoletta scatta; l'ordigno resta fermo lì fino ad allora.
+
+## Proietti
+
+```toml
+nome = "OFZ-30-GSh"
+tipo = "proietto"
+famiglia = "cannone"
+massa_kg = 0.39
+diametro_m = 0.030
+v0_m_s = 870.0                   # alla bocca, senza la velocità dell'aereo
+tracciante_s = 0.0               # facoltativo: secondi di tracciante
+tempo_volo_max_s = 12.0
+cd_mach = […]
+cd = […]
+[spoletta]
+tipo = "ritardo"
+ritardo_s = 0.0005
+armamento_m = 150.0
+```
+
+## Fonti
+
+`fonti = [...]` elenca le fonti dell'arma. Scritta in fondo al file finisce dentro l'ultima sezione (per esempio `[spoletta]`):
+il motore non la legge in nessuna delle due posizioni.
+
+## Valori della 0.72
+
+`[prima_della_073]` tiene i valori con cui l'arma volava fino alla 0.72 (`massa_kg`, `massa_vuota_kg`, la tabella `[prima_della_073.finestra]`).
+Li usa il motore quando la regola `balistica_073` è spenta, cioè per i nastri di prima.
 
 ## Vulnerabilità (`data/danni/<nome>.toml`)
 

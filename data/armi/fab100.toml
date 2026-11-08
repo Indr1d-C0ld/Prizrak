@@ -1,0 +1,41 @@
+# FAB-100, bomba d'alto esplosivo da 100 kg d'uso generale a caduta libera; nel Prizrak sulla trave multipla della baia principale
+# (FINZIONE). Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2. `[RUW-BOMBS]`
+# `[JMU-BOMB]` `[JMU-FUZE]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-100"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983, molto anteriore» (dossier 29 §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.267               # impennaggi non misurati: STIMA [B] quanto il corpo
+lanciatore = "eiettore_bombe"    # sulla trave multipla, FINZIONE (dossier 29 §13.2 e §13.3)
+attacchi_mm = 250                # STIMA [B] per i calibri 100–250 (dossier 29 §6.1)
+per_baia = "B12"                 # non in tabella: STIMA [B] come l'OFAB-100-120 (3 × 4, dossier 29 §13.2), 1200 kg
+massa_kg = 100.0                 # circa 100 kg [B] dossier 29 §6.1
+massa_vuota_kg = 100.0
+diametro_m = 0.267               # 267 × 964 mm [B]
+lunghezza_m = 0.964
+tempo_volo_max_s = 120.0         # STIMA [B]: oltre la caduta più lunga da 16 km
+
+# Resistenza: corpo «M-54?» nel dossier 29 §6.1 → la forma STIMA [B] dell'M-54 con l'anello balistico (dossier 29 §6.2). Tempo
+# caratteristico 21,06 s (CALCOLO del dossier 29 §6.2; controllo nello script di verifica del lotto)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# Esplosivo non trovato («70 è ambiguo», dossier 29 §6.1 [B]): STIMA [B] 40 kg, il 40% della massa come le M-54 da 250 e 500 kg.
+# TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 60 kg, Fisher 0,70, RE 1,0 (FAB) → 28 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 28.0
+esplosivo_kg = 40.0
+involucro_kg = 60.0
+
+[spoletta]
+# AVU-ET per la «FAB-100 M80» (`JMU-FUZE`) [B]; ritardi non dati. Due modi in cabina (dossier 29 §6.3, PROPOSTA DI GIOCO); il ritardo
+# della ritardata è 0,05–0,1 s, STIMA [B]. Armamento a 1,5 s di caduta, STIMA [B] (1–2 s, dossier 29 §6.3)
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 16 §2.2",
+         "[RUW-BOMBS]", "[JMU-BOMB]", "[JMU-FUZE]"]

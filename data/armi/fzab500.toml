@@ -1,0 +1,39 @@
+# FZAB-500, bomba esplosiva e incendiaria da 500 kg di calibro (478 kg): 238 kg di riempimento con 12 kg d'esplosivo e 164 kg
+# pirotecnici. Il fuoco lo dà il modello a celle del dossier 16 §2.10 e §5.9. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §9
+# e §13.2; dossier 21 §5.4; dossier 16 §2.2 e §2.10. `[AW-FZAB500]` `[RUW-BOMBS]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "FZAB-500"
+tipo = "bomba"
+famiglia = "incendiaria"
+# DATA DA DECIDERE: i dossier 29 §9 e 21 §5.4 la dicono solo «probabile» nel periodo, senza anno, e il §12 non la elenca. «1980» STIMA
+# della data, prudente, perché l'orchestratore possa decidere se tenerla
+data_servizio = "1980"
+apertura_m = 0.45                # non misurata: STIMA [B] quanto il corpo
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # ZAB-500 (dossier 29 §13.2): 1434 kg
+massa_kg = 478.0                 # [M]
+massa_vuota_kg = 478.0
+diametro_m = 0.45                # 450 × 1540 mm [M]
+lunghezza_m = 1.54
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: corpo tozzo (finezza 3,4): la forma STIMA [B] dell'M-54 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 238 kg di riempimento: 12 kg d'esplosivo e 164 kg pirotecnici [M]. TNT equivalente dei 12 kg, CALCOLO del dossier 16 §2.2: corpo
+# 466 kg, Fisher 0,605, RE 1,0 → 7 kg. L'incendio va al modello a celle
+tipo = "incendiaria"
+massa_esplosivo_kg = 7.0
+massa_testata_kg = 238.0
+esplosivo_kg = 12.0
+
+[spoletta]
+tipo = "impatto"                 # spoletta non trovata (dossier 29 §9): a impatto, STIMA [B]
+modi = ["istantanea"]
+armamento_s = 1.5                # STIMA [B] (dossier 29 §6.3)
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §9", "dossier 29 §13.2", "dossier 29 §13.4", "dossier 21 §5.4",
+         "dossier 16 §2.2", "dossier 16 §2.10", "[AW-FZAB500]", "[RUW-BOMBS]"]

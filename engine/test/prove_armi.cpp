@@ -8,7 +8,7 @@
 
 using namespace prizrak;
 
-// Gli stessi casi di tools/armi/traiettorie.py (formule in tools/armi/README.md), sul suolo piatto a quota 0: i numeri
+// La balistica della 0.72 (regola balistica_073 spenta). Gli stessi casi di tools/armi/traiettorie.py (formule in tools/armi/README.md), sul suolo piatto a quota 0: i numeri
 // devono coincidere con quelli dello strumento.
 namespace {
 constexpr double G0 = 9.80665;
@@ -77,7 +77,7 @@ Lancio lancio(const DatiArma& hawk, double d_suolo, double quota, double vb) {
 
 TEST_CASE("armi: dati del MIM-23B e della KAB-500L") {
     const DatiArma hawk = DatiArma::carica(dati("mim23b.toml"));
-    const DatiArma kab = DatiArma::carica(dati("kab500l.toml"));
+    const DatiArma kab = DatiArma::carica(dati("kab500l.toml"), true);   // la 0.72: Eulero a 1/240 s, 525 kg
     CHECK(hawk.tipo == TipoArma::missile);
     CHECK(hawk.guida == TipoGuida::sar);
     CHECK(hawk.spoletta == "prossimita");
@@ -90,7 +90,7 @@ TEST_CASE("armi: dati del MIM-23B e della KAB-500L") {
 }
 
 TEST_CASE("armi: KAB-500L sganciata in cabrata a 20° (concept 02 §5)") {
-    const DatiArma kab = DatiArma::carica(dati("kab500l.toml"));
+    const DatiArma kab = DatiArma::carica(dati("kab500l.toml"), true);   // la 0.72: Eulero a 1/240 s, 525 kg
     const double v = 950.0 / 3.6;
     double xr = 0.0, zr = 0.0;
     richiamata(v, 120.0, 4.0, 20.0, xr, zr);

@@ -1,0 +1,34 @@
+# BR-30-GSh, proietto perforante esplosivo da 30 × 165 mm del cannone GSh-301, con la carica in una cavità di fondo. Nel nastro
+# proposto per il Prizrak: OFZ, OFZ, BR (dossier 29 §3.2, PROPOSTA DI GIOCO). Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §3.1, §3.2 e §12; `[RA-30]` `[TG-30]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "BR-30-GSh"
+tipo = "proietto"
+famiglia = "cannone"
+data_servizio = "1984-04-14"     # adozione del GSh-301 [M] `[AW-GSH301]` (dossier 29 §12)
+lanciatore = "cannone"
+massa_kg = 0.39                  # 390 g [M] dossier 29 §3.2
+diametro_m = 0.030
+v0_m_s = 870.0                   # PROPOSTA del dossier 29 §3.1 [B] (in tabella 890 m/s, come l'OFZ)
+tempo_volo_max_s = 12.0          # STIMA [B], come l'OFZ
+
+# Resistenza: quella dell'OFZ (dossier 29 §3.2, STIMA): il dossier non ne dà una propria per il BR. STIMA [B]
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# 14,6 g di carica nella cavità di fondo [M] dossier 29 §3.2; penetrazione **non trovata**. TNT equivalente, CALCOLO del dossier 16
+# §2.2: involucro 375 g, Fisher 0,608, RE 1,25 (STIMA) → 11 g. Tipo «penetrante»: entra e poi scoppia
+tipo = "penetrante"
+massa_esplosivo_kg = 0.011
+esplosivo_kg = 0.0146
+involucro_kg = 0.375
+
+[spoletta]
+# Spoletta di fondo DA-30 [M] (dossier 29 §3.2): scoppia dopo l'ingresso. Ritardo 1 ms STIMA [B]; armamento non trovato:
+# 150 m STIMA [B], come l'AG-30
+tipo = "ritardo"
+ritardo_s = 0.001
+armamento_m = 150.0
+
+fonti = ["dossier 29 §3.1", "dossier 29 §3.2", "dossier 29 §12", "dossier 16 §2.2", "[RA-30]", "[TG-30]", "[AW-GSH301]"]

@@ -1,0 +1,40 @@
+# FAB-250 M-54, bomba d'alto esplosivo da 250 kg col corpo M-54 tozzo a «anello balistico» sul muso, pensato per la stiva.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2. `[RUW-BOMBS]` `[ARM-FAB500]`
+# `[VALKA-FAB]` `[JMU-BOMB]` `[JMU-FUZE]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-250 M-54"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983, molto anteriore» (dossier 29 §12). «1954» STIMA della data: la sigla M-54 è il modello
+# del corpo (dossier 29 §6.1)
+data_servizio = "1954"
+apertura_m = 0.325               # 0,30–0,33 m (dossier 29 §13.2)
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B5"                  # 6 sarebbero 1608 kg, oltre i 1600 della baia: 5 (dossier 29 §13.2, CALCOLO)
+massa_kg = 268.0                 # [M]
+massa_vuota_kg = 268.0
+diametro_m = 0.325               # 325 × 1795 mm [M]
+lunghezza_m = 1.795
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: la forma STIMA [B] dell'M-54 (dossier 29 §6.2). Tempo caratteristico 20,66–20,67 s (CALCOLO del dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 97 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 171 kg, Fisher 0,688, RE 1,0 → 67 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 67.0
+esplosivo_kg = 97.0
+involucro_kg = 171.0
+
+[spoletta]
+# AVU-E, AVT-E, AV-1, AV-2 (`JMU`) [M]; ritardi non dati. Due modi in cabina (dossier 29 §6.3, PROPOSTA DI GIOCO); ritardata
+# 0,05–0,1 s STIMA [B]. Armamento a 1,5 s, STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 16 §2.2",
+         "[RUW-BOMBS]", "[ARM-FAB500]", "[VALKA-FAB]", "[JMU-BOMB]", "[JMU-FUZE]"]

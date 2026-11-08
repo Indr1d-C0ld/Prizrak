@@ -1,0 +1,41 @@
+# FAB-250 M-62, bomba d'alto esplosivo da 250 kg col corpo M-62 affusolato a bassa resistenza, per la sospensione esterna veloce.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2. `[RUW-BOMBS]` `[ARM-FAB500]`
+# `[VALKA-FAB]` `[JMU-BOMB]` `[JMU-FUZE]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-250 M-62"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983, molto anteriore» (dossier 29 §12). «1962» STIMA della data: la sigla M-62 è il modello
+# del corpo (dossier 29 §6.1)
+data_servizio = "1962"
+apertura_m = 0.30                # 0,30–0,33 m (dossier 29 §13.2)
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B6"                  # 2 in lunghezza × 3, 1362 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 227.0                 # [M]
+massa_vuota_kg = 227.0
+diametro_m = 0.30                # 300 × 1924 mm [M]
+lunghezza_m = 1.924
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: la forma STIMA [B] dell'M-62 a bassa resistenza (dossier 29 §6.2). Tempo caratteristico 20,45 s (CALCOLO del dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.20, 0.20, 0.22, 0.30, 0.50, 0.48, 0.40]
+
+[testata]
+# 100 kg d'esplosivo (107 per `JMU`) [M]/[B]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 127 kg, Fisher 0,713, RE 1,0 → 71 kg
+# (72 nel 16 §2.2)
+tipo = "scoppio"
+massa_esplosivo_kg = 71.0
+esplosivo_kg = 100.0
+involucro_kg = 127.0
+
+[spoletta]
+# AVU-E, VDV, AM-B (`JMU`) [M]; ritardi non dati. Due modi in cabina (dossier 29 §6.3, PROPOSTA DI GIOCO); ritardata 0,05–0,1 s
+# STIMA [B]. Armamento a 1,5 s, STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 16 §2.2",
+         "[RUW-BOMBS]", "[ARM-FAB500]", "[VALKA-FAB]", "[JMU-BOMB]", "[JMU-FUZE]"]

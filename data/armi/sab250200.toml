@@ -1,0 +1,37 @@
+# SAB-250-200, bomba illuminante da 250 kg di calibro (201 kg) con 7 fiaccole col paracadute: almeno 8,19 milioni di candele in tutto,
+# almeno 6 minuti. Illumina il bersaglio di notte e svela l'attacco. Le fiaccole non sono nel motore balistico. Formato:
+# data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §11 e §13.2; dossier 21 §5.7. `[AC-SAB]` `[FX-SAB]` `[GS-BOMBS]`. Confidenza [A]/[M]/[B];
+# STIMA e PROPOSTA DI GIOCO = valori di gioco, non dati storici.
+
+nome = "SAB-250-200"
+tipo = "bomba"
+famiglia = "speciale"
+# Data non trovata; è nel regolamento cecoslovacco Let-24-5 del 1968 (dossier 21 §5.7) [M]: «1968» STIMA della data, l'anno della fonte
+data_servizio = "1968"
+apertura_m = 0.41                # alette di 406–410 mm [M]
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B4"                  # 804 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 201.0                 # [M]
+massa_vuota_kg = 201.0
+diametro_m = 0.325               # 325 × 1492–1500 mm [M]
+lunghezza_m = 1.496
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: TARATA sul tempo caratteristico vero di 21,9 s `[AC-SAB]` [M]: serve un Cd costante di circa 1,0 (dossier 29 §6.2), con le
+# alette larghe e il corpo da illuminante. Ridà 21,87 s (controllo nello script del lotto). Il transonico è riempimento, STIMA [B]: la bomba
+# non ci arriva da quote d'illuminazione
+cd_mach = [0.0, 0.8, 1.0, 2.0]
+cd = [1.00, 1.00, 1.20, 1.00]
+
+[testata]
+tipo = "illuminante"             # 7 fiaccole col paracadute [M]
+massa_esplosivo_kg = 0.0         # la carica d'espulsione è trascurabile per lo scoppio (STIMA)
+
+[spoletta]
+# Spoletta e quota d'apertura non trovate (dossier 29 §11). PROPOSTA DI GIOCO da decidere: le fiaccole escono a 1000 m sul suolo
+tipo = "quota"
+quota_m = 1000.0
+armamento_s = 1.5                # STIMA [B]
+
+fonti = ["dossier 29 §6.2", "dossier 29 §11", "dossier 29 §13.2", "dossier 21 §5.7", "[AC-SAB]", "[FX-SAB]", "[GS-BOMBS]"]

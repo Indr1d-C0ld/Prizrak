@@ -84,11 +84,18 @@ def norma(a):
 # --- arma ---
 
 class Arma:
-    def __init__(self, d):
+    def __init__(self, d, prima_della_073=False):
         self.d = d
         self.nome = d["nome"]
         self.massa = d["massa_kg"]
         self.massa_vuota = d.get("massa_vuota_kg", self.massa)
+        if prima_della_073 and "prima_della_073" in d:   # i valori della 0.72, per i nastri di prima
+            self.massa = d["prima_della_073"].get("massa_kg", self.massa)
+            self.massa_vuota = d["prima_della_073"].get("massa_vuota_kg", self.massa)
+        self.diametro = d["diametro_m"]
+        self.cd_acceso = d.get("cd_motore_acceso", 0.0)
+        self.accensione = d.get("ritardo_accensione_s", 0.0)
+        self.frenata = d.get("frenata")
         self.area = math.pi * d["diametro_m"] ** 2 / 4.0
         self.fasi = [(f["durata_s"], f["spinta_n"]) for f in d.get("fasi", [])]
         self.t_motore = sum(f[0] for f in self.fasi)
@@ -99,7 +106,7 @@ class Arma:
         self.finezza = g.get("finezza_max", 0.0)
         self.cono = g.get("cercatore_cono_deg", 45.0)
         self.ritardo = g.get("ritardo_guida_s", 0.5)
-        self.tempo_max = g.get("tempo_volo_max_s", 80.0)
+        self.tempo_max = g.get("tempo_volo_max_s", d.get("tempo_volo_max_s", 80.0))
         w = d.get("testata", {})
         self.spoletta = w.get("spoletta", "impatto")
         self.raggio_spoletta = w.get("raggio_spoletta_m", 0.0)
@@ -184,6 +191,111 @@ def esito(come, t, pos, vel, apice, mach_max, dist):
     v = norma(vel)
     return {"esito": come, "t": t, "pos": pos, "v": v, "apice": apice, "mach_max": mach_max, "dist": dist,
             "angolo": math.degrees(math.asin(max(-1.0, min(1.0, -vel[2] / v))))}
+
+
+# --- la balistica comune della 0.73 (come Forze, rk4 e sottopasso in engine/nucleo/src/armi.cpp) ---
+
+SOTTOPASSO_073 = 1.0 / 120.0
+
+
+def forze_073(arma, t, s, aria, vento, rif):
+    """Derivata dello stato (x, y, z, vx, vy, vz): gravità, resistenza sull'aria relativa (vento costante (est, nord)),
+    freno che si apre fra apertura_s e apertura_s + piena_s, spinta lungo l'aria relativa, guida della 0.72. L'aria
+    (densità, velocità del suono) è quella dell'inizio del sotto-passo, come nel motore."""
+    x, y, z, vx, vy, vz = s
+    rho, a_suono = aria
+    rx, ry, rz = vx - vento[0], vy - vento[1], vz
+    vr = max(math.sqrt(rx * rx + ry * ry + rz * rz), 1.0)
+    if arma.t_motore > 0.0:
+        massa = arma.massa - (arma.massa - arma.massa_vuota) * min(max((t - arma.accensione) / arma.t_motore, 0.0), 1.0)
+    else:
+        massa = arma.massa
+    q = 0.5 * rho * vr * vr
+    f = arma.spinta(t - arma.accensione) if t >= arma.accensione else 0.0
+    cd = arma.cd(vr / a_suono) + (arma.cd_acceso if f > 0.0 else 0.0)
+    res = q * arma.area * max(cd, 0.0)
+    fr = arma.frenata
+    if fr and t >= fr.get("apertura_s", 0.0):
+        piena = fr.get("piena_s", 0.0)
+        aperto = min((t - fr.get("apertura_s", 0.0)) / piena, 1.0) if piena > 0.0 else 1.0
+        res += q * fr["area_m2"] * fr["cd"] * aperto
+    k = [vx, vy, vz, (f - res) * rx / vr / massa, (f - res) * ry / vr / massa, (f - res) * rz / vr / massa - G0]
+    r_guida = rif(t) if (rif and arma.guida in ("sar", "laser", "comando") and t >= arma.ritardo) else None
+    if r_guida:
+        vel = (vx, vy, vz)
+        v = max(norma(vel), 1.0)
+        r = diff(r_guida[0], (x, y, z))
+        rn = max(norma(r), 1.0)
+        if punto(r, vel) / (rn * v) >= math.cos(math.radians(arma.cono)):
+            w = diff(r_guida[1], vel)
+            vc = -punto(r, w) / rn
+            om = per(croce(r, w), 1.0 / (rn * rn))
+            u = per(r, 1.0 / rn)
+            g = per(croce(om, u), arma.n * vc)
+            g = (g[0], g[1], g[2] + G0)
+            g = diff(g, per(vel, punto(g, vel) / (v * v)))
+            gm, lim = norma(g), arma.g_max * G0
+            portanza = min(gm, lim)
+            if gm > lim:
+                g = per(g, lim / gm)
+            k[3] += g[0]
+            k[4] += g[1]
+            k[5] += g[2]
+            if arma.finezza > 0.0:
+                cl = portanza * massa / max(q * arma.area, 1.0)
+                indotta = cl * cl / (4.0 * arma.cd(vr / a_suono) * arma.finezza ** 2) * q * arma.area / massa
+                k[3] -= indotta * rx / vr
+                k[4] -= indotta * ry / vr
+                k[5] -= indotta * rz / vr
+    return k
+
+
+def simula_073(arma, pos, vel, vento=(0.0, 0.0), rif=None, fino_a=None, suolo=0.0, h=SOTTOPASSO_073):
+    """RK4 a passi h (1/120 s) fino al suolo piatto alla quota `suolo` (o, con fino_a(s) vero, fino a quel punto): l'impatto
+    interpolato nel sotto-passo."""
+    t = 0.0
+    s = [pos[0], pos[1], pos[2], vel[0], vel[1], vel[2]]
+    apice = pos[2]
+    percorso = 0.0
+    while True:
+        def piu(a, b, c):
+            return [a[i] + b[i] * c for i in range(6)]
+        aria = isa(s[2])
+        k1 = forze_073(arma, t, s, aria, vento, rif)
+        k2 = forze_073(arma, t + 0.5 * h, piu(s, k1, 0.5 * h), aria, vento, rif)
+        k3 = forze_073(arma, t + 0.5 * h, piu(s, k2, 0.5 * h), aria, vento, rif)
+        k4 = forze_073(arma, t + h, piu(s, k3, h), aria, vento, rif)
+        s1 = [s[i] + h / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]) for i in range(6)]
+        passo = math.sqrt(sum((s1[i] - s[i]) ** 2 for i in range(3)))
+        if fino_a and fino_a(s1):
+            return {"esito": "punto", "t": t + h, "pos": tuple(s1[:3]), "vel": tuple(s1[3:]), "v": norma(s1[3:]),
+                    "apice": apice, "percorso": percorso + passo}
+        if s1[2] <= suolo:
+            k = (s[2] - suolo) / (s[2] - s1[2])
+            p = [s[i] + (s1[i] - s[i]) * k for i in range(6)]
+            v = norma(p[3:])
+            return {"esito": "impatto", "t": t + h * k, "pos": (p[0], p[1], suolo), "vel": tuple(p[3:]), "v": v,
+                    "apice": apice, "percorso": percorso + passo * k,
+                    "angolo": math.degrees(math.asin(max(-1.0, min(1.0, -p[5] / v))))}
+        s = s1
+        t += h
+        percorso += passo
+        apice = max(apice, s[2])
+        if t > arma.tempo_max:
+            return {"esito": "perso", "t": t, "pos": tuple(s[:3]), "vel": tuple(s[3:]), "v": norma(s[3:]), "apice": apice,
+                    "percorso": percorso}
+
+
+def young(massa, area, v, s_young, naso):
+    """Percorso di Young (dossier 16 §2.9), m, con le correzioni per i penetratori leggeri."""
+    if s_young < 5.0:
+        k = 0.46 * massa ** 0.15 if massa < 182.0 else 1.0
+    else:
+        k = 0.27 * massa ** 0.4 if massa < 27.0 else 1.0
+    ma = (massa / area) ** 0.7
+    if v < 61.0:
+        return 0.0008 * s_young * naso * k * ma * math.log(1.0 + 2.15e-4 * v * v)
+    return 0.000018 * s_young * naso * k * ma * (v - 30.5)
 
 
 # --- KAB-500L: richiamata dell'aereo e sgancio (dossier 17 §8.5) ---
@@ -301,8 +413,73 @@ def num(x, cifre=1, unita=""):
     return s + (" " + unita if unita else "")
 
 
+def arma(nome):
+    percorso = os.path.join(RADICE, "data", "armi", nome + ".toml")
+    return Arma(leggi(percorso)) if os.path.exists(percorso) else None
+
+
+def balistica_073():
+    kab = arma("kab500l")
+    v950 = 950.0 * KMH
+    # KAB-500L di 534 kg: livellato da 1000 m e la cabrata della slice (17 §8.5), ora con RK4
+    r = simula_073(kab, (0.0, 0.0, 1000.0), (v950, 0.0, 0.0))
+    prova("0.73 KAB livellato 1000 m", "3,55 km in 14,7 s ±5% (17 §8.5 c.4)", f"{r['pos'][0]:.3f} m in {r['t']:.4f} s",
+          entro(r["pos"][0], 3550, 178) and entro(r["t"], 14.7, 0.74), "prove_balistica")
+    _, _, z_r = richiamata(v950, 120.0, 4.0, 20.0)
+    g = math.radians(20.0)
+    r2 = simula_073(kab, (0.0, 0.0, z_r), (v950 * math.cos(g), 0.0, v950 * math.sin(g)))
+    prova("0.73 KAB cabrata 20°", "4,57 km, 20,5 s, apice 649 m ±5%", f"{r2['pos'][0]:.3f} m, {r2['t']:.4f} s, {r2['apice']:.2f} m",
+          entro(r2["pos"][0], 4570, 230) and entro(r2["t"], 20.5, 1.0) and entro(r2["apice"], 649, 33), "prove_balistica")
+    # frenata contro libera (17 §2.3): da 150 m a 950 km/h; l'aereo tira dritto
+    shn = arma("fab500shn")
+    if shn:
+        f = simula_073(shn, (0.0, 0.0, 150.0), (v950, 0.0, 0.0))
+        libera = Arma(dict(shn.d, frenata=None))
+        libera.frenata = None
+        lb = simula_073(libera, (0.0, 0.0, 150.0), (v950, 0.0, 0.0))
+        prova("0.73 FAB-500ShN da 150 m a 950 km/h", "7,8 s, 790 m, 52°, 44 m/s; aereo 1,25 km avanti (17 §2.3) ±15%",
+              f"{f['t']:.4f} s, {f['pos'][0]:.3f} m, {f['angolo']:.2f}°, {f['v']:.3f} m/s; {v950 * f['t'] - f['pos'][0]:.1f} m",
+              entro(f["t"], 7.8, 1.2) and entro(f["pos"][0], 790, 120) and entro(f["angolo"], 52, 8) and entro(f["v"], 44, 7)
+              and entro(v950 * f["t"] - f["pos"][0], 1250, 190), "17 §2.3")
+        prova("0.73 la stessa senza paracadute", "aereo solo ~60 m avanti (17 §2.3)",
+              f"{lb['t']:.4f} s, {lb['pos'][0]:.3f} m; {v950 * lb['t'] - lb['pos'][0]:.2f} m", entro(v950 * lb["t"] - lb["pos"][0], 60, 30), "17 §2.3")
+    # deriva col vento: FAB-500 M-62 da 3000 m a 800 km/h, 10 m/s di vento da sud (verso nord); la regola del ritardo d = W·(t − x/V0)
+    fab = arma("fab500m62")
+    if fab:
+        v0 = 800.0 * KMH
+        rv = simula_073(fab, (0.0, 0.0, 3000.0), (v0, 0.0, 0.0), vento=(0.0, 10.0))
+        rit = 10.0 * (rv["t"] - rv["pos"][0] / v0)
+        prova("0.73 FAB-500 M-62 da 3000 m, vento traverso 10 m/s", "d = W·(t − x/V0) (31 §7.3)",
+              f"{rv['t']:.4f} s, {rv['pos'][0]:.3f} m, deriva {rv['pos'][1]:.4f} m (regola {rit:.4f})", entro(rv["pos"][1], rit, 0.01), "31 §7.3")
+        th = simula_073(fab, (0.0, 0.0, 2000.0), (40.0, 0.0, 0.0))
+        prova("0.73 FAB-500 M-62: tempo caratteristico", "20,40 s (29 §6.2) ±0,1", f"{th['t']:.4f} s, {th['v']:.2f} m/s", entro(th["t"], 20.40, 0.1), "29 §6.2")
+    # proietto: OFZ-30-GSh a 1, 2, 3 km, in quota (1000 m) dal Prizrak a 800 km/h; e la taratura al livello del mare (29 §3.2)
+    ofz = arma("ofz30gsh")
+    if ofz:
+        vb = ofz.d["v0_m_s"] + 800.0 * KMH
+        for km_ in (1, 2, 3):
+            rp = simula_073(ofz, (0.0, 0.0, 1000.0), (vb, 0.0, 0.0), fino_a=lambda s1, x=km_ * 1000.0: s1[0] >= x)
+            prova(f"0.73 OFZ a {km_} km (1000 m, bocca + 800 km/h)", "info", f"{rp['t']:.4f} s, {rp['v']:.3f} m/s, caduta {1000.0 - rp['pos'][2]:.3f} m",
+                  None, "prove_balistica")
+        rs = simula_073(ofz, (0.0, 0.0, 0.0), (980.0, 0.0, 0.0), fino_a=lambda s1: s1[0] >= 2000.0, suolo=-400.0)
+        prova("0.73 OFZ al livello del mare, V0 980 m/s, a 2000 m", "2,9 s e 472 m/s (29 §3.2) ±5%", f"{rs['t']:.4f} s, {rs['v']:.3f} m/s",
+              entro(rs["t"], 2.9, 0.15) and entro(rs["v"], 472, 24), "29 §3.2")
+        rw = simula_073(ofz, (0.0, 0.0, 1000.0), (870.0, 0.0, 0.0), vento=(0.0, 10.0), fino_a=lambda s1: s1[0] >= 1000.0)
+        prova("0.73 OFZ, 1000 m con 10 m/s di traverso", "circa 2,5 m (31 §7.3)", f"{rw['pos'][1]:.4f} m, regola {10.0 * (rw['t'] - rw['pos'][0] / 870.0):.4f}",
+              entro(rw["pos"][1], 2.5, 1.0), "31 §7.3")
+    # Young (16 §2.9): percorsi
+    for nome, m, d, v, s_, n, atteso in (("FAB-500 in campo arato umido", 500.0, 0.4, 290.0, 12.0, 0.76, 14.0),
+                                       ("FAB-500 in terreno compatto", 500.0, 0.4, 290.0, 8.0, 0.76, 9.4),
+                                       ("KAB-500L in prato", 534.0, 0.4, 330.0, 10.0, 0.80, 15.0),
+                                       ("FAB-500 su calcestruzzo spesso", 500.0, 0.4, 290.0, 0.9, 0.76, 1.1),
+                                       ("KAB-500Kr su calcestruzzo", 520.0, 0.35, 330.0, 0.9, 0.86, 1.7),
+                                       ("BetAB-500ShP su calcestruzzo", 424.0, 0.325, 257.0, 1.3, 0.86, 1.8)):
+        dd = young(m, math.pi * d * d / 4.0, v, s_, n)
+        prova(f"Young: {nome}", f"{num(atteso, 1)} m ±8% (16 §2.9)", f"{dd:.4f} m", entro(dd, atteso, 0.08 * atteso), "16 §2.9")
+
+
 def main():
-    kab = Arma(leggi(os.path.join(RADICE, "data", "armi", "kab500l.toml")))
+    kab = Arma(leggi(os.path.join(RADICE, "data", "armi", "kab500l.toml")), prima_della_073=True)   # come alla 0.72
     hawk = Arma(leggi(os.path.join(RADICE, "data", "armi", "mim23b.toml")))
     v950 = 950.0 * KMH
 
@@ -458,6 +635,9 @@ def main():
     n_g = sum(p_su(e, "p_danno", par) for e in el)
     prova("KAB sul PAR (concept 02 §5): elementi fuori uso / danneggiati (attesi)", "info",
           f"{num(n_d, 1)} / {num(n_g, 1)} su {len(el)}", None, "02 §5")
+
+    # 6. La balistica comune della 0.73 (RK4 a 1/120 s): i casi delle prove di engine/test/prove_balistica.cpp
+    balistica_073()
 
     # stampa
     larghezze = [max(len(r[i]) for r in righe + [("Prova", "Atteso", "Calcolato", "Esito", "Fonte")]) for i in range(5)]

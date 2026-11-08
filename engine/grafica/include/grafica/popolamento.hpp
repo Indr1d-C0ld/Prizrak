@@ -66,6 +66,13 @@ public:
     bool corpo(std::uint32_t blocco, std::uint32_t indice, CorpoVicino& c);   // falso se non c'è
     // Il primo corpo con dei muri che contiene quel punto: per la bomba che ci entra. Falso se è aria
     bool dentro_un_corpo(double x, double y, double z, const Danni* danni);
+    // Il primo corpo con dei muri che il segmento a → b tocca (0.73): la frazione del segmento, la faccia (il tetto o una parete) e la base del corpo.
+    // Le stesse scatole di dentro_un_corpo, con il tetto all'85% dell'altezza. Falso se il segmento non tocca niente
+    struct UrtoCorpo {
+        double f = 1.0, base = 0.0;
+        bool tetto = true;
+    };
+    bool urto_corpo(const std::array<double, 3>& a, const std::array<double, 3>& b, const Danni* danni, UrtoCorpo& u);
     // Quanti modelli e fin dove, dalle opzioni: 1 è il di serie. Solo il disegno
     void dettaglio(double f) { dettaglio_ = f; }
     // Una strada entro quei metri: la sua larghezza, 0 se non ce n'è

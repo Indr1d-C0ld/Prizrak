@@ -1,0 +1,39 @@
+# ZAB-500Sh, bomba incendiaria d'assalto da 500 kg di calibro con 195 kg di riempimento, di cui 9,1 kg di fosforo bianco. Il fuoco lo dà
+# il modello a celle del dossier 16 §2.10 e §5.9. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §9, §12 e §13.2; dossier 21
+# §5.4; dossier 16 §2.10. `[RUW-BOMBS]` `[AW-ZAB500]` `[JMU-FUZE]` `[BAZ-BOOK]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "ZAB-500Sh"
+# Il dossier 21 §5.4 la dice «frenata per bassa quota», ma nessuna fonte dà freno o paracadute (dossier 29 §9): qui caduta libera.
+# DA DECIDERE: se ha un freno, va fatta «frenata» quando se ne trovano i dati
+tipo = "bomba"
+famiglia = "incendiaria"
+# Anni '70: Bazalt, capitolo 1971–1980 [M] (dossier 29 §9 e §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.45                # dossier 29 §13.2 (ZAB-500: 0,45–0,5 m)
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # dossier 29 §13.2
+massa_kg = 418.5                 # 418,5–428 kg [M]: la prima
+massa_vuota_kg = 418.5
+diametro_m = 0.45                # 450 × 1500 o 1954 mm [M]: qui 1500, come la ZAB-500-400 del dossier 21 §5.4
+lunghezza_m = 1.50
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: corpo tozzo (finezza 3,3): la forma STIMA [B] dell'M-54 (dossier 29 §6.2), la più vicina per finezza alle FAB-500 M-54
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 195 kg di riempimento, con 9,1 kg di fosforo bianco [M]; durata di combustione non trovata. Con neve o pioggia la ZAB-500 si usa solo a
+# colpo diretto [M] (dossier 29 §9). Scoppio trascurabile: 0 kg di TNT, STIMA
+tipo = "incendiaria"
+massa_esplosivo_kg = 0.0
+massa_testata_kg = 195.0
+
+[spoletta]
+tipo = "impatto"                 # AV-527, a impatto [M] (dossier 29 §6.3 e §9)
+modi = ["istantanea"]
+armamento_s = 1.5                # STIMA [B] (dossier 29 §6.3)
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §9", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 21 §5.4", "dossier 16 §2.10", "[RUW-BOMBS]", "[AW-ZAB500]", "[JMU-FUZE]", "[BAZ-BOOK]"]

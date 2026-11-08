@@ -1,0 +1,50 @@
+# FAB-500Sh, bomba d'assalto da 500 kg col paracadute (una calotta da 6 m² in un contenitore di 29 kg) per lo sgancio a bassa quota.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §1 (correzione 11), §6.3, §7, §12 e §13.2; dossier 16 §2.2; dossier 17 §2.3.
+# `[AW-FAB500SH]` `[RUW-BOMBS]` `[JMU-BOMB]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# Controllo: con questi numeri il paracadute dà circa 47 m/s di discesa e da 85 m l'impatto arriva dopo l'armamento (script del lotto).
+
+nome = "FAB-500Sh"
+tipo = "frenata"
+famiglia = "frenata"
+data_servizio = "1969"           # [M] dossier 29 §7
+apertura_m = 0.57                # impennaggi di 570 mm [M]
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # frenate da 500 kg: 1539–1545 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 515.0                 # [M] (correzione 11)
+massa_vuota_kg = 515.0
+diametro_m = 0.40                # 400 × 2388 mm [M]
+lunghezza_m = 2.388
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza del corpo prima dell'apertura: la forma STIMA [B] dell'M-54 (dossier 29 §6.2), per la coda tozza col contenitore del
+# paracadute; conta poco, il paracadute decide la caduta
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[frenata]
+tipo = "paracadute"
+area_m2 = 6.0                    # una calotta da 6 m² [M]
+cd = 0.62                        # CALCOLO del dossier 29 §7 per la ShN (stessa calotta, discesa a 47 m/s): qui per analogia, STIMA [B]
+apertura_s = 1.2                 # col comando elettrico il paracadute si apre a 1,0–1,4 s [M] (meccanico 1,0–1,8 s)
+piena_s = 0.5                    # STIMA [B]: quanto ci mette a gonfiarsi
+# In Afghanistan i paracadute rimasti a lungo all'aperto erano inaffidabili [M] (dossier 29 §7). La probabilità di mancata apertura
+# è una PROPOSTA DI GIOCO che decide l'orchestratore: per ora zero
+p_mancata = 0.0
+
+[testata]
+# 226,6 kg di TGAF-5M [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 288,4 kg (paracadute compreso), Fisher 0,713, RE 1,0 → 162 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 162.0
+esplosivo_kg = 226.6
+involucro_kg = 288.4
+
+[spoletta]
+# Col comando elettrico armamento a 3,6–4,0 s, quota minima 85 m; col meccanico 4,6–5,8 s e 110 m [M]. A impatto, istantanea: i ritardi
+# d'assalto sono della ShN e della ShL. Senza paracadute la spoletta scoppiava a 34 s dopo il rimbalzo [M] (non nel motore)
+tipo = "impatto"
+modi = ["istantanea"]
+armamento_s = 3.8
+
+fonti = ["dossier 29 §1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §7", "dossier 29 §12", "dossier 29 §13.2",
+         "dossier 29 §13.4", "dossier 16 §2.2", "dossier 17 §2.3", "[AW-FAB500SH]", "[RUW-BOMBS]", "[JMU-BOMB]"]

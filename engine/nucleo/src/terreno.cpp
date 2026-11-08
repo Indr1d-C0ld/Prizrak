@@ -212,7 +212,7 @@ Terreno Terreno::procedurale(int lato_celle, double lato_m, std::uint64_t seme) 
     return t;
 }
 
-Terreno Terreno::piatto(int lato_celle, double lato_m, double quota) {
+Terreno Terreno::piatto(int lato_celle, double lato_m, double quota, Suolo suolo) {
     Terreno t;
     t.colonne_ = t.righe_ = lato_celle;
     t.lato_ = lato_m;
@@ -220,7 +220,7 @@ Terreno Terreno::piatto(int lato_celle, double lato_m, double quota) {
     t.y0_ = (lato_celle - 1) * lato_m / 2;
     const std::size_t n = static_cast<std::size_t>(lato_celle) * lato_celle;
     t.quote_.assign(n, static_cast<float>(quota));
-    t.suolo_.assign(n, static_cast<std::uint8_t>(Suolo::prati));
+    t.suolo_.assign(n, static_cast<std::uint8_t>(suolo));
     t.origine_ = "piatto";
     t.calcola_estremi();
     t.sigilla();

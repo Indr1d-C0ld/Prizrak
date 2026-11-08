@@ -25,7 +25,7 @@ public:
     // quote.ter e suolo.ter; lancia std::runtime_error. Nastro prima della 0.66: tutte_le_piste falso, il terreno di allora (solo la Sosna è spianata)
     static Terreno carica(const std::string& cartella, int margine = MARGINE_CELLE, bool tutte_le_piste = true);
     static Terreno procedurale(int lato_celle = 513, double lato_m = 90.0, std::uint64_t seme = 1986);
-    static Terreno piatto(int lato_celle, double lato_m, double quota);   // per le prove
+    static Terreno piatto(int lato_celle, double lato_m, double quota, Suolo suolo = Suolo::prati);   // per le prove
 
     int colonne() const { return colonne_; }
     int righe() const { return righe_; }

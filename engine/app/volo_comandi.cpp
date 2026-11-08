@@ -109,6 +109,10 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
 
 void VoloProva::imposta_regole(const RegoleVolo& r) {
     regole_ = r;
+    if (kab_073_) {
+        kab_ = r.balistica_073 ? kab_073_.get() : kab_072_.get();
+        kab_prudente_ = r.balistica_073 ? prudente_073_.get() : prudente_072_.get();
+    }
     aereo_.regole_fisica(r.spinta, r.resistenza, r.consumo, r.nz_max, r.alfa_max);
     firma_.prima_riga(r.correzioni_0727);
 }

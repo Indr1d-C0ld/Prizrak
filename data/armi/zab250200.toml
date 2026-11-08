@@ -1,0 +1,36 @@
+# ZAB-250-200, bomba incendiaria da 250 kg di calibro (202 kg) con 60 kg di riempimento. Il fuoco non è nel motore balistico: lo dà
+# il modello a celle del dossier 16 §2.10 e §5.9. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §9, §12 e §13.2; dossier 21
+# §5.4; dossier 16 §2.10. `[RUW-BOMBS]` `[DEW-BOMBS]` `[JMU-BOMB]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "ZAB-250-200"
+tipo = "bomba"
+famiglia = "incendiaria"
+# Data non trovata come anno; il dossier 29 §12 la dà «in servizio prima del 1983, molto anteriore». «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.33                # dossier 29 §13.2
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B6"                  # 1212 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 202.0                 # [M]
+massa_vuota_kg = 202.0
+diametro_m = 0.325               # 325 × 1500 mm [M]
+lunghezza_m = 1.50
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: corpo di finezza 4,6, vicino all'M-54: la forma STIMA [B] dell'M-54 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 60 kg di riempimento incendiario [M]; durata di combustione non trovata (dossier 29 §9). Lo scoppio è trascurabile: 0 kg di TNT, STIMA
+tipo = "incendiaria"
+massa_esplosivo_kg = 0.0
+massa_testata_kg = 60.0
+
+[spoletta]
+tipo = "impatto"                 # spoletta non trovata (dossier 29 §9): a impatto, STIMA [B]
+modi = ["istantanea"]
+armamento_s = 1.5                # STIMA [B] (dossier 29 §6.3)
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §9", "dossier 29 §12", "dossier 29 §13.2", "dossier 21 §5.4",
+         "dossier 16 §2.10", "[RUW-BOMBS]", "[DEW-BOMBS]", "[JMU-BOMB]"]

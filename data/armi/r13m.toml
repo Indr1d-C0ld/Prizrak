@@ -1,0 +1,58 @@
+# R-13M (K-13M), missile aria-aria all'infrarosso («Inej-70» raffreddato a freon dal lanciatore APU-13MT). Superato dall'R-60M:
+# nel lotto per le missioni del 1983 e per le sostituzioni (dossier 29 §4.3). Formato: data/armi/FORMATO.md. Fonti: dossier 29 §1,
+# §2, §4.1, §4.2, §4.3, §12 e §13.2; dossier 16 §2.2. `[AW-K13M]` `[RUW-K13]` `[ENW-K13]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "R-13M"
+tipo = "missile"
+famiglia = "aria_aria"
+data_servizio = "1974-01-03"     # [A] dossier 29 §4.1 e §12
+apertura_m = 0.632               # ali 632 mm [M]
+ripiegabile = false
+# Rotaia APU-13MT, che dà il freon al cercatore: il trapezio laterale deve portarlo, FINZIONE [B] (dossier 29 §4.3 e §13.2)
+lanciatore = "trapezio_rotaia"
+per_baia = "L1"                  # solo a X (dossier 29 §13.2)
+massa_kg = 88.0                  # 87,7–90 kg [M] (dossier 29 §1 correzione 6: i 75 kg sono della R-3S)
+massa_vuota_kg = 67.0            # circa 67 kg, STIMA [B] del dossier 29 §4.2 (17–23 kg di propellente)
+diametro_m = 0.127               # 2875 × 127 mm [M]
+lunghezza_m = 2.875
+
+# Resistenza: la tabella STIMA d'inizio comune ai missili del dossier 29 §2 [B]. DA TARARE su Mach 2,5 [B]
+cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
+cd = [0.35, 0.40, 0.75, 1.00, 0.85, 0.70, 0.55, 0.45]
+
+# PRD-240 [M]; spinta e durata non trovate. Fase STIMA [B] del dossier 29 §4.2 (35–50 kN·s, dalla massa e da M 2,5): da tarare
+[[fasi]]
+durata_s = 2.5
+spinta_n = 16000.0
+
+[guida]
+tipo = "ir"                      # solo letto dal motore 0.73
+aggancio = "prima"               # come gli altri IR dell'epoca, sulla rotaia: STIMA [B]
+navigazione = 4.0                # STIMA [B]
+g_max = 16.0                     # carico del missile non trovato: STIMA [B] (al bersaglio 7 g [M])
+cercatore_cono_deg = 40.0        # giroscopio 40° [M] dossier 29 §4.1
+ritardo_guida_s = 0.3            # STIMA [B]
+portata_min_m = 1200.0           # 1,2–16,6 km in coda [M]
+portata_max_m = 16600.0
+quota_min_m = 50.0               # quote non trovate: STIMA [B]
+quota_max_m = 21000.0
+tempo_volo_max_s = 54.0          # volo guidato 54 s [M]
+
+[testata]
+# 11,3 kg a barre [A]. Esplosivo non pubblicato: STIMA [B] 3,7 kg col rapporto dell'R-73. TNT equivalente, CALCOLO del dossier 16 §2.2:
+# involucro 7,6 kg, Fisher 0,68, RE 1,1 → 2,76 kg
+tipo = "barre"
+massa_esplosivo_kg = 2.76
+massa_testata_kg = 11.3
+esplosivo_kg = 3.7
+involucro_kg = 7.6
+
+[spoletta]
+# Radar «Sinica» [M]; raggio non trovato (dossier 29 §15): 8 m STIMA [B]. Autodistruzione allo scadere del volo, armamento STIMA [B]
+tipo = "prossimita"
+raggio_m = 8.0
+armamento_s = 0.5
+autodistruzione_s = 54.0
+
+fonti = ["dossier 29 §1", "dossier 29 §2", "dossier 29 §4.1", "dossier 29 §4.2", "dossier 29 §4.3", "dossier 29 §12",
+         "dossier 29 §13.2", "dossier 16 §2.2", "[AW-K13M]", "[RUW-K13]", "[ENW-K13]"]

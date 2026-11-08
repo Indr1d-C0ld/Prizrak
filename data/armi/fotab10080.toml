@@ -1,0 +1,36 @@
+# FOTAB-100-80, bomba fotografica a lampo da 100 kg di calibro (80 kg) per la foto notturna col fotoregistratore: si ottiene
+# l'immagine ma si viene visti. Il lampo non è nel motore balistico. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §11 e §13.2;
+# dossier 21 §5.7. `[AC-FOTAB]` `[PLW-FOTAB]` `[GS-BOMBS]` `[JMU-BOMB]`. Confidenza [A]/[M]/[B]; STIMA e PROPOSTA DI GIOCO = valori di gioco.
+
+nome = "FOTAB-100-80"
+tipo = "bomba"
+famiglia = "speciale"
+# DATA DA DECIDERE: nessun anno nei dossier 29 e 21, che la mettono nel catalogo del periodo (dossier 21 §5.7). «1980» STIMA della data,
+# prudente
+data_servizio = "1980"
+apertura_m = 0.31                # alette di 310 mm [M]
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B8"                  # 640 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 80.0                  # [M]
+massa_vuota_kg = 80.0
+diametro_m = 0.28                # 1052 × 280 mm [M]
+lunghezza_m = 1.052
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: corpo tozzo di finezza 3,8: la forma STIMA [B] del corpo tozzo M-46 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.45, 0.45, 0.50, 0.65, 0.85, 0.80, 0.70]
+
+[testata]
+# Miscela fotolampo: massa non trovata. Per lo scoppio 0 kg di TNT, STIMA [B] da rivedere col nodo 74
+tipo = "fotografica"
+massa_esplosivo_kg = 0.0
+
+[spoletta]
+# Spoletta e quota di scoppio non trovate (dossier 29 §11). PROPOSTA DI GIOCO da decidere: lampo a 500 m sul suolo
+tipo = "quota"
+quota_m = 500.0
+armamento_s = 1.5                # STIMA [B]
+
+fonti = ["dossier 29 §6.2", "dossier 29 §11", "dossier 29 §13.2", "dossier 21 §5.7", "[AC-FOTAB]", "[PLW-FOTAB]", "[GS-BOMBS]", "[JMU-BOMB]"]

@@ -6,6 +6,8 @@
 
 nome = "MIM-23B"
 tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1972"           # I-HAWK: battaglioni USA convertiti nel 1972–76 [M] `[UAG-ADA2]` (dossier 04 §2.3)
 massa_kg = 635.0                 # [M] `[DS-M23]` (dossier 04 §2.3)
 # Massa a motore esaurito: non trovata. STIMA [B]: 272 kg di propellente (frazione 0,43, alta ma non assurda per un
 # SAM monostadio a due spinte), che con l'impulso delle fasi sotto dà un impulso specifico di 245 s.

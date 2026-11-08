@@ -1,5 +1,7 @@
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <numbers>
 
 #include "doctest.h"
@@ -415,6 +417,59 @@ TEST_CASE("HUD: più piano la finestra si stringe, e il consenso resta vero") {
     CHECK(dentro.dal_punto < 5.0);
     CHECK(corto.hud == Sgancio::attendi);
     CHECK(corto.dal_punto > 100.0);
+}
+
+// La misura della finestra di kab500l.toml (nodi 15 e 73): sganci veri in volo diritto a 800 km/h, contro il punto lontano dalla difesa, per una quota
+// sopra il punto, 11 scarti di lato (ogni 200 m) e 45 lungo la rotta (ogni 125 m, da −4500 a +1000), col laser dallo sgancio o solo a T−12. Si accende con
+// PRIZRAK_MISURA_FINESTRA=quota,modo[,072[,da,a]] (modo 0: laser dallo sgancio; 1: a T−12; 072: con la balistica della 0.72, 73 con quella
+// di adesso; da, a: le righe di lato, da 0 a 10) e scrive le righe «quota lato scarto caduta distanza» sull'uscita. Una sola misura per
+// processo: per le sei quote e i due modi si lanciano dodici processi, o più dividendo le righe
+TEST_CASE("HUD: misura della finestra della KAB-500L (solo a richiesta)") {
+    const char* chiesta = std::getenv("PRIZRAK_MISURA_FINESTRA");
+    if (!chiesta) return;
+    double quota = 0.0;
+    int modo = 0, vecchia = 0, da = 0, a = 10;
+    REQUIRE(std::sscanf(chiesta, "%lf,%d,%d,%d,%d", &quota, &modo, &vecchia, &da, &a) >= 2);
+    for (int l = da; l <= a; ++l)
+        for (int k = 0; k < 45; ++k) {
+            const double lato = 200.0 * l, scarto = -4500.0 + 125.0 * k;
+            VoloProva v(DATI);
+            if (vecchia == 72) {
+                RegoleVolo r;
+                r.balistica_073 = false;
+                v.imposta_regole(r);
+            }
+            // si parte quanto basta: la caduta in volo diritto a 222 m/s, lo scarto, l'uscita della torretta e le baie
+            parti_verso_punto(v, quota, lato, 222.0 * 1.03 * std::sqrt(2.0 * quota / 9.81) - scarto + 2500.0);
+            ComandiBanco c;
+            bool baie = false;
+            double caduta = 0.0;
+            for (int i = 0; i < 120 * 60 && v.kab_rimaste() == 2; ++i) {
+                c = {};
+                const auto sc = v.scarto_sgancio();
+                const double vh = std::hypot(v.aereo().stato().u, v.aereo().stato().w);
+                if (sc && !baie && *sc + BAIE_ANTICIPO_S * vh >= scarto) c.baie = baie = true;
+                if (sc && v.baie_aperte() && *sc >= scarto) {
+                    caduta = v.caduta_prevista();
+                    c.laser = modo == 0;
+                    c.sgancio = true;
+                }
+                v.passo(c, DT);
+            }
+            if (v.kab_rimaste() != 1) {
+                std::printf("%g %g %g nessuno -1\n", quota, lato, scarto);
+                continue;
+            }
+            for (int i = 0; i < 90 * 60 && v.impatti().empty() && !v.bombe().empty(); ++i) {
+                c = {};
+                c.baie = i == 60;
+                if (modo == 1 && !v.laser_acceso() && v.tempo_impatto() && *v.tempo_impatto() <= 12.0) c.laser = true;
+                v.passo(c, DT);
+            }
+            const double d = v.impatti().empty() ? -1.0 : std::hypot(v.impatti()[0][0] - PUNTO_X, v.impatti()[0][1] - PUNTO_Y);
+            std::printf("%g %g %g %.3f %.3f\n", quota, lato, scarto, caduta, d);
+            std::fflush(stdout);
+        }
 }
 
 TEST_CASE("HUD: fuori dalle quote della KAB non si dà un conto alla rovescia") {

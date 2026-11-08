@@ -1,0 +1,65 @@
+# R-27R, missile aria-aria medio a guida semiattiva (inerziale con correzione radio, poi testa 9B-1101K): l'unico aria-aria pesante
+# che si espelle davvero, con l'AKU-470; emette perché il radar del caccia illumina fino all'impatto. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §1, §2, §4.1, §4.2, §4.3, §12, §13.2 e §13.4; dossier 16 §2.2. `[AW-R27]` `[MIS-R27]` `[RUW-R27]` `[ENW-R27]`.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "R-27R"
+tipo = "missile"
+famiglia = "aria_aria"
+# Produzione e reparti dal 1984, adozione formale nel 1987 [M] (dossier 29 §1 correzione 7 e §12): il 21 ha già scelto il 1984.
+# Nel manuale va citata anche l'adozione del 1987
+data_servizio = "1984"
+apertura_m = 0.972               # ali 772 mm, timoni 972 [M]
+ripiegabile = false
+lanciatore = "eiettore_missili"  # AKU-470 a espulsione [M] (dossier 29 §1 correzione 8; §13.4)
+per_baia = "B2"                  # due a X in 1,37 m, 506 + 240 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 253.0                 # [A]
+massa_vuota_kg = 186.0           # circa 67 kg di propellente, STIMA [B] del dossier 29 §4.2
+diametro_m = 0.230               # 4080 × 230 mm [A]
+lunghezza_m = 4.08
+
+# Resistenza: la tabella STIMA d'inizio comune ai missili del dossier 29 §2 [B]. DA TARARE su Mach 4,5 [M] e sulla portata
+cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
+cd = [0.35, 0.40, 0.75, 1.00, 0.85, 0.70, 0.55, 0.45]
+
+# Si accende sotto l'aereo dopo l'espulsione: 0,2–0,5 s, STIMA [B] del dossier 29 §13.4
+ritardo_accensione_s = 0.3
+# Solido a un regime, 230 × 1500 mm [M]; spinta e durata non trovate. Fase STIMA [B] del dossier 29 §4.2 (circa 154 kN·s, dal forum):
+# dà solo 700 m/s di Δv nel vuoto contro Mach 4,5 dichiarato, quindi forse bassa. DA TARARE
+[[fasi]]
+durata_s = 6.5
+spinta_n = 23700.0
+
+[guida]
+tipo = "sar"
+illuminatore = "caccia"          # il radar del caccia che lancia (dossier 29 §4.1)
+emette = "illuminazione"         # fino all'impatto [M]: entra nella firma (nodo 77)
+aggancio = "dopo"                # inerziale con correzione radio fino a 25 km (30 s), poi semiattiva [M]
+navigazione = 4.0                # STIMA [B]
+g_max = 25.0                     # carico del missile non trovato (dossier 29 §15): STIMA [B]; al bersaglio 8 g [M]
+cercatore_cono_deg = 50.0        # designazione fuori asse ±50° [M]
+ritardo_guida_s = 1.0            # STIMA [B]: dopo l'accensione e il distacco
+portata_min_m = 2000.0           # 2–42,5 km di fronte, 0,7–7,5 in coda (manuale del Su-27) [M]
+portata_max_m = 42500.0
+quota_min_m = 20.0               # 0,02–27 km [M]
+quota_max_m = 27000.0
+tempo_volo_max_s = 60.0          # volo guidato 60 s [M]
+
+[testata]
+# 39 kg a barre, 15 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: involucro 24 kg, Fisher 0,695, RE 1,1 → 11,5 kg
+tipo = "barre"
+massa_esplosivo_kg = 11.5
+massa_testata_kg = 39.0
+esplosivo_kg = 15.0
+involucro_kg = 24.0
+
+[spoletta]
+# Radar più contatto [M]; raggio non trovato (dossier 29 §15): 12 m STIMA [B], tra i 10 m letali della R-24 e la testata più grossa.
+# Autodistruzione allo scadere del volo, armamento STIMA [B]
+tipo = "prossimita"
+raggio_m = 12.0
+armamento_s = 1.0
+autodistruzione_s = 60.0
+
+fonti = ["dossier 29 §1", "dossier 29 §2", "dossier 29 §4.1", "dossier 29 §4.2", "dossier 29 §4.3", "dossier 29 §12",
+         "dossier 29 §13.2", "dossier 29 §13.4", "dossier 16 §2.2", "[AW-R27]", "[MIS-R27]", "[RUW-R27]", "[ENW-R27]"]

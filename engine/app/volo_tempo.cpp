@@ -50,6 +50,27 @@ void VoloProva::imposta_meteo(const StatoMeteo& m) {
     prepara_tempo();
 }
 
+// L'aria delle armi (0.73): la temperatura media del giorno per quota (dossier 07 §2.6), con la pressione dell'ISA; il vento medio del meteo per altezza sul
+// suolo, lo stesso che sente l'aereo. Una volta al secondo, con il vento dell'aereo: il nastro lo rifà uguale
+void VoloProva::prepara_ambiente_armi() {
+    static constexpr double QUOTE[] = {-500.0, 0.0, 750.0, 1500.0, 3000.0, 5500.0, 9000.0, 10400.0, 11800.0, 20000.0};
+    static constexpr double ALTEZZE[] = {0.0, 6.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 3000.0, 4500.0, 6000.0, 8000.0, 10000.0, 12000.0, 15000.0};
+    const int giorno = cielo_giorno_ >= 0 ? cielo_giorno_ : 196;
+    ambiente_.temperatura = {};
+    for (const double z : QUOTE) {
+        ambiente_.temperatura.x.push_back(z);
+        ambiente_.temperatura.y.push_back(temperatura_aria(giorno, z) + 273.15);
+    }
+    ambiente_.vento_est = {}, ambiente_.vento_nord = {};
+    if (regole_.vento)
+        for (const double h : ALTEZZE) {
+            const auto v = meteo_ora_.vento_a(h);
+            ambiente_.vento_est.x.push_back(h), ambiente_.vento_est.y.push_back(v[0]);
+            ambiente_.vento_nord.x.push_back(h), ambiente_.vento_nord.y.push_back(v[1]);
+        }
+    ambiente_calmo_.temperatura = ambiente_.temperatura;
+}
+
 void VoloProva::passo_tempo(double dt) {
     const auto& s = aereo_.stato();
     // al primo passo di ogni volo, qualunque sia il suo numero: il vento di prima resterebbe, e il nastro non tornerebbe
@@ -59,6 +80,7 @@ void VoloProva::passo_tempo(double dt) {
         const auto v = meteo_ora_.vento_a(suolo);
         if (regole_.vento) aereo_.vento(v[0], v[1]);
         else aereo_.vento(0.0, 0.0);
+        prepara_ambiente_armi();
         if (!regole_.temporali) meteo_ora_.celle.clear();
         // il fumo va col vento del posto, non con quello dell'aereo: il vento a una cinquantina di metri
         const auto basso = meteo_ora_.vento_a(50.0);

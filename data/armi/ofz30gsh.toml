@@ -1,0 +1,40 @@
+# OFZ-30-GSh (cartuccia 9-A-4002), proietto esplosivo-incendiario da 30 × 165 mm del cannone GSh-30-1 (GSh-301) del Prizrak:
+# stesso proietto dell'OF47 terrestre. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §1 (correzione 14), §3.1, §3.2 e §12;
+# dossier 21 §1.3; `[RA-30]` `[TG-30]` `[YU-30HE]`. Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico.
+
+nome = "OFZ-30-GSh"
+tipo = "proietto"
+famiglia = "cannone"
+data_servizio = "1984-04-14"     # adozione del GSh-301, indice 9-A-4071K [M] `[AW-GSH301]` (dossier 29 §3.1 e §12)
+lanciatore = "cannone"
+massa_kg = 0.39                  # 390 g [A] dossier 29 §3.2
+diametro_m = 0.030               # calibro 30 mm: sezione 7,07 cm², quella della tabella del Cd
+# Alla bocca: da 860 ± 15 (Yugoimport) a 890–900 m/s (Koll, airwar); la canna corta del 301 sta probabilmente in basso.
+# 870 m/s PROPOSTA del dossier 29 §3.1 [B], più la velocità dell'aereo
+v0_m_s = 870.0
+tracciante_s = 0.0               # niente tracciante (l'OFZT ce l'ha)
+tempo_volo_max_s = 12.0          # STIMA [B]: gittata utile 1200–1800 m al suolo (dossier 29 §3.1); autodistruzione non trovata
+
+# Resistenza: STIMA del dossier 29 §3.2 da velocità residue pubblicate dello stesso proietto terrestre `[TG-30]` [M], sulla
+# sezione di 7,07 cm². Sotto Mach 0,8 lo stesso Cd di 0,8 (STIMA). Ridà al livello del mare, con V0 980 m/s, 472 m/s e 2,9 s
+# a 2000 m (controllo nello script di verifica del lotto)
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# 48,5–49 g di A-IX-2 [A] (dossier 29 §1 correzione 14). TNT equivalente per lo scoppio, CALCOLO col metodo del dossier 16 §2.2:
+# C = 48,75 g, involucro 341 g, Fisher 0,627, RE 1,25 (riempimento alluminizzato, STIMA del 16 §2.2) → 38 g
+tipo = "scoppio"
+massa_esplosivo_kg = 0.038
+esplosivo_kg = 0.04875
+involucro_kg = 0.341
+
+[spoletta]
+# Spoletta ogivale AG-30, a impatto con ritardo, armamento a 150 m [M] (dossier 29 §3.2; 150 m anche `[YU-30HE]`).
+# Il valore del ritardo non è pubblicato: 0,5 ms STIMA [B] (scoppia dopo pochi decimetri dentro la lamiera)
+tipo = "ritardo"
+ritardo_s = 0.0005
+armamento_m = 150.0
+
+fonti = ["dossier 29 §1", "dossier 29 §3.1", "dossier 29 §3.2", "dossier 29 §12", "dossier 21 §1.3", "dossier 16 §2.2",
+         "[RA-30]", "[TG-30]", "[YU-30HE]", "[AW-GSH301]"]

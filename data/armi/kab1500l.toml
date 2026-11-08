@@ -1,0 +1,59 @@
+# KAB-1500L, bomba guidata da 1500 kg a guida laser semiattiva, con la testa della KAB-500L (a banderuola); una per baia
+# principale del Prizrak. Le varianti -F (alto esplosivo) e -Pr (penetrante) hanno la testata da 1100 kg. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §5.1, §12, §13.2 e §15; dossier 16 §2.2. `[AW-KAB1500]` `[AW-KAB1500LF]` `[RUW-KAB1500]` `[RUW-SU24]` `[APA]`.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "KAB-1500L"
+tipo = "bomba_guidata"
+famiglia = "kab"
+# DATA DA DECIDERE DALL'ORCHESTRATORE (dossier 29 §12 e §15, decisione 3): data formale non trovata; nell'armamento del Su-24M,
+# adottato il 22/6/1983 [M]; capacità operativa 1987 per `[APA]` [B]. Qui «1987», l'unica data, come proposta del dossier
+data_servizio = "1987"
+apertura_m = 1.30                # 4600 × 580 × 1300 mm, ripiegabili davanti e dietro [M]/[A]
+ripiegabile = true
+lanciatore = "eiettore_bombe"    # trave BD4 [M] sul Su-24; nel Prizrak l'eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B1"                  # dossier 29 §13.2
+massa_kg = 1560.0                # [M]
+massa_vuota_kg = 1560.0          # niente motore
+diametro_m = 0.58
+lunghezza_m = 4.60
+
+# Resistenza: quella della KAB-500L (dossier 17 §8.5 [B]), stessa famiglia con muso a bottiglia (dossier 29 §2). STIMA [B]
+cd_mach = [0.0, 0.7, 1.0, 1.2, 2.0]
+cd = [0.30, 0.30, 0.55, 0.55, 0.45]
+
+[guida]
+tipo = "laser"
+aggancio = "dopo"                # come la KAB-500L [M]: durante la caduta
+distanza_aggancio_m = 6000.0     # 5–7 km con 10 km di visibilità, come la KAB-500L [M]
+navigazione = 3.0                # STIMA [B], come la KAB-500L
+g_max = 3.0                      # STIMA [B]: un po' meno della KAB-500L (4 g) per la massa tripla
+finezza_max = 2.0                # STIMA [B], come la KAB-500L
+cercatore_cono_deg = 30.0        # come la KAB-500L, STIMA [B]
+ritardo_guida_s = 1.0            # STIMA [B]
+portata_min_m = 1500.0           # STIMA [B], come la KAB-500L
+portata_max_m = 8000.0           # STIMA [B], come la KAB-500L
+quota_min_m = 1000.0             # 1–8 km e 550–1100 km/h, dato della LG moderna [B]
+quota_max_m = 8000.0
+tempo_volo_max_s = 60.0          # STIMA [B]
+# [finestra] da misurare col motore come per la KAB-500L
+
+[testata]
+# 1180 kg per la L [M]. Esplosivo non pubblicato: STIMA [B] 440 kg, quello della -F da KTRV moderno (dossier 29 §5.1). TNT equivalente,
+# CALCOLO del dossier 16 §2.2: involucro 740 kg, Fisher 0,692, RE 1,1 → 335 kg (il 16 §2.2 aveva 500–700 kg STIMA per la -F)
+tipo = "scoppio"
+massa_esplosivo_kg = 335.0
+massa_testata_kg = 1180.0
+esplosivo_kg = 440.0
+involucro_kg = 740.0
+
+[spoletta]
+# Moderna: d'impatto con tre ritardi [M]; quella del 1983 non trovata. STIMA [B]: istantanea o ritardata (dossier 29 §6.3, PROPOSTA
+# DI GIOCO), ritardo 0,05–0,1 s STIMA; armamento 1,5 s STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §5.1", "dossier 29 §6.1", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 29 §15", "dossier 16 §2.2", "[AW-KAB1500]", "[AW-KAB1500LF]", "[RUW-KAB1500]", "[RUW-SU24]", "[APA]"]

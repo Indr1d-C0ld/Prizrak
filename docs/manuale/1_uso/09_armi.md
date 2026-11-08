@@ -54,24 +54,26 @@ le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9).
 
 | Dato | Valore |
 |---|---|
-| Massa | 525 kg, 159 kg di TNT equivalente nello scoppio |
+| Massa | 534 kg (dalla 0.73; prima 525), testata di 360 kg, 159 kg di TNT equivalente nello scoppio |
 | Cercatore | laser semiattivo, vede la macchia entro 30° dalla sua direzione di volo |
 | Guida | navigazione proporzionale, al più 4 g, finezza massima 2 (STIMA, §9.5): la portanza costa velocità, quindi non plana |
 | Sgancio | da 200 m a 5000 m sul terreno; sotto o sopra lo sgancio è negato («SGANCIO NEGATO: QUOTA…») |
-| Spoletta | a impatto |
+| Spoletta | a impatto, armata un secondo dopo lo sgancio (se tocca prima il registro scrive «IMPATTO KAB N. 1 INERTE: SPOLETTA NON ARMATA»); sul tetto di una casa scoppia sul tetto |
 
-Dove arriva, a 950 km/h, senza eiettore (dossier 17 §8.5; li verifica `tools/armi/traiettorie.py` e li riproduce il motore). Nel gioco la bomba esce con 6 m/s verso il ventre, e cade circa 110 m prima e 0,6 s prima:
+Dove arriva, a 950 km/h, senza eiettore e in aria standard senza vento (dossier 17 §8.5; li verifica `tools/armi/traiettorie.py` e li riproduce il motore, volume 2, capitolo D1). Nel gioco la bomba esce dalla baia con **4 m/s** verso il ventre (dalla 0.73; prima 6 m/s), e cade circa 90 m prima e 0,4 s prima:
 
 | Sgancio | Distanza | Caduta |
 |---|---|---|
 | livellato a 500 m | 2,55 km | 10,3 s |
-| livellato a 1000 m | 3,55 km | 14,7 s |
-| livellato a 3000 m | 5,96 km | 26,0 s |
-| livellato a 5000 m | 7,57 km | 34,2 s |
+| livellato a 1000 m | 3,56 km | 14,7 s |
+| livellato a 3000 m | 5,97 km | 26,0 s |
+| livellato a 5000 m | 7,59 km | 34,1 s |
 | cabrata a 4 g da 120 m fino a 15° | 3,77 km | 16,1 s |
-| cabrata fino a 20° (sgancio a 261 m) | **4,57 km** | **20,5 s** |
-| cabrata fino a 30° | 5,80 km | 28,9 s |
-| cabrata fino a 45° | 6,48 km | 40,2 s |
+| cabrata fino a 20° (sgancio a 261 m) | **4,58 km** | **20,5 s** |
+| cabrata fino a 30° | 5,81 km | 28,9 s |
+| cabrata fino a 45° | 6,50 km | 40,2 s |
+
+**L'aria del giorno.** Dalla 0.73 la bomba vola nell'aria vera: la temperatura del giorno cambia la densità, e d'estate la bomba va più lontano che d'inverno (fino al 15% di densità fra −10 e +30 °C al suolo). Il **vento** medio della missione la sposta: una KAB senza guida da 3000 m a 800 km/h con 10 m/s di vento di traverso cade 25 m sottovento. L'indice di sgancio e il consenso **non conoscono il vento**: la KAB guidata lo corregge finché vede la macchia, ma senza laser la riga LUN non ne tiene conto. In «Porta aperta» non c'è vento medio.
 
 La cabrata a 20° è la manovra della slice: arrivate bassi a 120 m, a 5,4 km dal bersaglio tirate 4 g, a 20° di
 salita sganciate (siete a circa 260 m), richiudete, virate e illuminate.
@@ -122,6 +124,8 @@ Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte,
 | 34 s | 5000 m | 2000 m | 1000 m | 1800 m |
 
 Più piano si stringe: con k = velocità/800 km/h, il primo limite si moltiplica per k³, il secondo per k², il lato per k. Più si è di lato, più si stringe anche lungo la rotta.
+
+**Rimisurata alla 0.73**, con l'eiettore a 4 m/s, la bomba di 534 kg e l'aria del giorno: 5940 sganci veri sulla stessa griglia, e 2970 con la balistica di prima per confronto. Con lo stesso criterio, a 1000, 2520 e 4800 m le due finestre coincidono: la differenza sta sotto i 125 m lungo la rotta e i 200 m di lato della griglia, e la tabella resta.
 
 **Che cosa è misurato.** Sganci veri col motore, contati come falsi se il consenso c'era e la bomba cade oltre 5 m:
 
@@ -207,5 +211,8 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
   (capitolo 12, §12.1.4).
 - Autopilota d'attacco, salva di due bombe.
 - Effetti sugli elementi del sito danneggiati ma non distrutti. I danni al Prizrak contano già (capitolo 3, §3.6.1).
-- Bombe libere, altre bombe guidate, missili, il tiro del cannone (dossier 03, catalogo); l'effetto di chaff e bengala
-  sui missili.
+- Bombe libere, frenate, altre bombe guidate, missili e il tiro del cannone **in cabina**: dalla 0.73 il motore li fa volare e
+  i loro dati ci sono (volume 2, capitoli D1 e D2), ma si caricano solo con la schermata del carico e le baie (nodo 75) e il
+  cannone col nodo 76. L'effetto di chaff e bengala sui missili.
+- Il rimbalzo delle bombe sganciate basse; che cosa fa al bersaglio una bomba scoppiata dentro un edificio o sotto terra
+  (nodo 74): oggi lo scoppio vale come in superficie, nel punto dove avviene.

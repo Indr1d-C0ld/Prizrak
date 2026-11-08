@@ -1,0 +1,39 @@
+# OFAB-250-270, bomba esplosiva a frammentazione da 250 kg di calibro (266 kg), corpo M-54. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2. `[RUW-BOMBS]` `[AW-OFAB250]` `[JMU-BOMB]` `[JMU-FUZE]`.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "OFAB-250-270"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983» (dossier 29 §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.325               # non misurata: STIMA [B] quanto il corpo
+lanciatore = "eiettore_bombe"    # trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B6"                  # non in tabella: 6 × 266 = 1596 kg ≤ 1600, lunga 1,46 m (CALCOLO sul dossier 29 §13.2)
+massa_kg = 266.0                 # [M]
+massa_vuota_kg = 266.0
+diametro_m = 0.325               # 325 × 1456 mm [M]
+lunghezza_m = 1.456
+tempo_volo_max_s = 120.0         # STIMA [B]: sgancio fino a 16 000 m [M]
+
+# Resistenza: corpo M-54 [M] → la forma STIMA [B] del dossier 29 §6.2. Tempo caratteristico 20,66–20,67 s (CALCOLO del dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 94–97 kg d'esplosivo [M]: 95. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 171 kg, Fisher 0,687, RE 1,0 → 65 kg (63 nel 16 §2.2)
+tipo = "frammentazione"
+massa_esplosivo_kg = 65.0
+esplosivo_kg = 95.0
+involucro_kg = 171.0
+
+[spoletta]
+# AVU-ET, VDV, AM-B (`JMU`) [M]; ritardi non dati. Due modi in cabina (dossier 29 §6.3, PROPOSTA DI GIOCO); ritardata 0,05–0,1 s
+# STIMA [B]. Armamento a 1,5 s, STIMA [B]. Sgancio 500–16 000 m, 500–1500 km/h [M]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 16 §2.2",
+         "[RUW-BOMBS]", "[AW-OFAB250]", "[JMU-BOMB]", "[JMU-FUZE]"]

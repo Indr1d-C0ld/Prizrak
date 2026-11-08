@@ -231,10 +231,15 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         riparazioni_.officina_h = fl["rivestimento_officina_h"].value_or(riparazioni_.officina_h);
         riparazioni_.residuo = fl["rivestimento_residuo"].value_or(riparazioni_.residuo);
     }
-    if (const std::string f = d + "/armi/kab500l.toml"; std::filesystem::exists(f)) kab_ = std::make_unique<DatiArma>(DatiArma::carica(f));
-    if (kab_) {
-        kab_prudente_ = std::make_unique<DatiArma>(*kab_);
-        kab_prudente_->cono -= CONSENSO_CONO_DEG;
+    if (const std::string f = d + "/armi/kab500l.toml"; std::filesystem::exists(f)) {
+        kab_073_ = std::make_unique<DatiArma>(DatiArma::carica(f));
+        kab_072_ = std::make_unique<DatiArma>(DatiArma::carica(f, true));
+        prudente_073_ = std::make_unique<DatiArma>(*kab_073_);
+        prudente_072_ = std::make_unique<DatiArma>(*kab_072_);
+        prudente_073_->cono -= CONSENSO_CONO_DEG;
+        prudente_072_->cono -= CONSENSO_CONO_DEG;
+        kab_ = kab_073_.get();
+        kab_prudente_ = prudente_073_.get();
     }
     // i modelli per la vista esterna (nodo 6)
     auto modello = [&](const char* nome) -> std::unique_ptr<Modello> {
@@ -1825,7 +1830,9 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         t_impatto_ = 1e9;
         for (const auto& b : bombe_) {
             double caduta = 0.0;
-            Balistica::impatto_balistico(*b.d, {b.x, b.y, b.z}, {b.vx, b.vy, b.vz}, terreno_, &caduta);
+            if (b.fermo) caduta = std::max(0.0, b.t_scoppio - b.t);   // a terra, aspetta la spoletta
+            else if (regole_.balistica_073) Balistica::impatto_balistico(*b.d, {b.x, b.y, b.z}, {b.vx, b.vy, b.vz}, ambito_armi(false, false), &caduta);
+            else Balistica::impatto_balistico(*b.d, {b.x, b.y, b.z}, {b.vx, b.vy, b.vz}, terreno_, &caduta);
             t_impatto_ = std::min(*t_impatto_, caduta);
         }
     } else {
@@ -1869,15 +1876,16 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     if (sgancio_chiesto_ && baie_aperte() && !schianto_) {
         sgancio_chiesto_ = false;
         Ordigno b;
-        b.d = kab_.get();
+        b.d = kab_;
         b.id = ++bombe_lanciate_;
+        b.seme = static_cast<std::uint64_t>(b.id);
         b.massa = kab_->massa;
         b.x = s.x + giu[0] * BAIA_M;
         b.y = s.y + giu[1] * BAIA_M;
         b.z = s.z + giu[2] * BAIA_M;
-        b.vx = vel[0] + giu[0] * EIETTORE_M_S;
-        b.vy = vel[1] + giu[1] * EIETTORE_M_S;
-        b.vz = vel[2] + giu[2] * EIETTORE_M_S;
+        b.vx = vel[0] + giu[0] * eiettore_m_s();
+        b.vy = vel[1] + giu[1] * eiettore_m_s();
+        b.vz = vel[2] + giu[2] * eiettore_m_s();
         bombe_.push_back(b);
         --kab_rimaste_;
         if (chiudi_baie_tra_ >= 0.0) chiudi_baie_tra_ = 1.0;
@@ -1892,13 +1900,19 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     if (macchia_) rif = {true, (*macchia_)[0], (*macchia_)[1], (*macchia_)[2], 0.0, 0.0, 0.0};
     const Riferimento nessuno;
     for (auto& b : bombe_) {
-        Balistica::avanza(b, dt, rif, nessuno, terreno_);
-        // La bomba scoppia su ciò che incontra: un tetto, un muro. La traiettoria non cambia: è il mondo che si accorge che è entrata
-        if (b.esito == EsitoOrdigno::in_volo && mondo_ && b.z - terreno_.quota(b.x, b.y) < 250.0 && mondo_->dentro_un_corpo(b.x, b.y, b.z, &danni_mondo_)) {
-            b.esito = EsitoOrdigno::esploso_impatto;
-            b.ex = b.x, b.ey = b.y, b.ez = b.z;
+        if (regole_.balistica_073) {
+            // dalla 0.73 il contatto lo trova la balistica, sul segmento del sotto-passo: il tetto o la parete, il suolo, l'acqua
+            Balistica::avanza(b, dt, rif, nessuno, ambito_armi(true, true));
+        } else {
+            Balistica::avanza(b, dt, rif, nessuno, terreno_);
+            // La bomba scoppia su ciò che incontra: un tetto, un muro. La traiettoria non cambia: è il mondo che si accorge che è entrata
+            if (b.esito == EsitoOrdigno::in_volo && mondo_ && b.z - terreno_.quota(b.x, b.y) < 250.0 && mondo_->dentro_un_corpo(b.x, b.y, b.z, &danni_mondo_)) {
+                b.esito = EsitoOrdigno::esploso_impatto;
+                b.ex = b.x, b.ey = b.y, b.ez = b.z;
+            }
         }
         if (b.guidato && std::find(guidate_.begin(), guidate_.end(), b.id) == guidate_.end()) guidate_.push_back(b.id);
+        if (b.esito == EsitoOrdigno::inerte) annota("IMPATTO KAB N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");   // dalla 0.73: ha toccato prima di armarsi
         if (b.esito == EsitoOrdigno::esploso_impatto) {
             effetti_.esplosione(b.ex, b.ey, b.ez, 18.0, true);
             suono_a("esplosione_grande", b.ex, b.ey, b.ez, 2500.0, 1.0);
@@ -1940,12 +1954,30 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     if (!avionica_.funziona(Avionica::calcolatore)) {
         impatto_.reset();   // senza calcolatore niente indice di sgancio: la bomba cade lo stesso
     } else if (kab_ && kab_rimaste_ > 0 && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
-        impatto_ = Balistica::impatto_balistico(*kab_, {s.x + giu[0] * BAIA_M, s.y + giu[1] * BAIA_M, s.z + giu[2] * BAIA_M},
-                                                {vel[0] + giu[0] * EIETTORE_M_S, vel[1] + giu[1] * EIETTORE_M_S, vel[2] + giu[2] * EIETTORE_M_S}, terreno_, &caduta_s_);
+        const std::array<double, 3> p0{s.x + giu[0] * BAIA_M, s.y + giu[1] * BAIA_M, s.z + giu[2] * BAIA_M};
+        const std::array<double, 3> v0{vel[0] + giu[0] * eiettore_m_s(), vel[1] + giu[1] * eiettore_m_s(), vel[2] + giu[2] * eiettore_m_s()};
+        impatto_ = regole_.balistica_073 ? Balistica::impatto_balistico(*kab_, p0, v0, ambito_armi(false, false), &caduta_s_)
+                                         : Balistica::impatto_balistico(*kab_, p0, v0, terreno_, &caduta_s_);
     } else if (kab_rimaste_ <= 0) {
         impatto_.reset();
     }
     if (passi_ % 6 == 0 || !consenso_.valido) calcola_consenso();
+}
+
+// Un tetto o una parete sul segmento del sotto-passo (0.73): le scatole del mondo, come per dentro_un_corpo. Gli strati sono STIMA [B] per una casa
+// dell'epoca: tetto di 0,2 m fra tegole, travi e solaio, con S di Young 1,5; parete di 0,3 m di mattoni o calcestruzzo, S 1,2 (dossier 16 §2.9: S 0,9
+// per il calcestruzzo spesso, più alta per i materiali deboli). Sopra i 250 m dal suolo non c'è niente da toccare
+bool VoloProva::OstacoliMondo::primo(const std::array<double, 3>& a, const std::array<double, 3>& b, Urto& u) const {
+    if (!v_.mondo_ || std::min(a[2], b[2]) - v_.terreno_.quota(b[0], b[1]) > 250.0) return false;
+    Popolamento::UrtoCorpo c;
+    if (!v_.mondo_->urto_corpo(a, b, &v_.danni_mondo_, c)) return false;
+    u.f = c.f;
+    u.x = a[0] + (b[0] - a[0]) * c.f, u.y = a[1] + (b[1] - a[1]) * c.f, u.z = a[2] + (b[2] - a[2]) * c.f;
+    u.superficie = c.tetto ? Superficie::tetto : Superficie::parete;
+    u.spessore = c.tetto ? 0.2 : 0.3;
+    u.s_young = c.tetto ? 1.5 : 1.2;
+    u.pavimento = c.base;
+    return true;
 }
 
 void VoloProva::esiti_difesa() {
@@ -2258,6 +2290,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     const bool nel_cielo = cielo_passo();
     awacs_passo(static_cast<double>(passi_) / 60.0, dt, nel_cielo);
     if (difesa_) difesa_->armi_ferme(armi_ferme_);
+    if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
     if (nel_cielo) {
         quadri_passo(static_cast<double>(passi_) / 60.0, dt);

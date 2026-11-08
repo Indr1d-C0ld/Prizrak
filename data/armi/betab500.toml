@@ -1,0 +1,41 @@
+# BetAB-500, bomba antipista a caduta libera da 500 kg: perfora 1 m di cemento armato sotto 3 m di terra; da bassa quota rimbalza.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.2, §6.3, §8, §12 e §13.2; dossier 16 §2.2 e §2.9. `[VKS-BETAB]` `[JMU-BOMB]`
+# `[JMU-FUZE]` `[GS-BETAB]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "BetAB-500"
+tipo = "bomba"
+famiglia = "antipista"
+# Data non trovata; «in servizio prima del 1983, molto anteriore» (dossier 29 §8 e §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.35                # dossier 29 §13.2
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 250                # 250 mm [M] `[VKS-BETAB]`
+per_baia = "B3"                  # 1431 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 477.0                 # [M]
+massa_vuota_kg = 477.0
+diametro_m = 0.35                # 350 × 2200–2230 mm [M]
+lunghezza_m = 2.215
+tempo_volo_max_s = 120.0         # STIMA [B]: sgancio fino a 5000 m [M]
+
+# Resistenza: corpo affusolato da penetrazione; il dossier non ne dà la forma. STIMA [B]: la forma M-62 a bassa resistenza (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.20, 0.20, 0.22, 0.30, 0.50, 0.48, 0.40]
+
+[testata]
+# 75,8 kg d'esplosivo [A]/[M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 401,2 kg, Fisher 0,635, RE 1,25 (le BetAB, STIMA del
+# 16 §2.2) → 60 kg. La penetrazione la fa il motore con la legge di Young (dossier 16 §2.9)
+tipo = "penetrante"
+massa_esplosivo_kg = 60.0
+esplosivo_kg = 75.8
+involucro_kg = 401.2
+
+[spoletta]
+# AV-527 [M]. Deve entrare sotto la pista: a ritardo [M]. Ritardo 0,1 s STIMA [B], l'estremo lungo del dossier 29 §6.3, per arrivare
+# sotto 3 m di terra e 1 m di cemento; armamento a 1,5 s STIMA [B]. Sgancio 30–5000 m, 600–1000 km/h [M]
+tipo = "ritardo"
+ritardo_s = 0.1
+modi = ["ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §8", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 16 §2.2", "dossier 16 §2.9", "[VKS-BETAB]", "[JMU-BOMB]", "[JMU-FUZE]", "[GS-BETAB]"]

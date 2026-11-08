@@ -14,7 +14,7 @@ python3 -I tools/armi/traiettorie.py
 
 | File | Che cosa fa |
 |---|---|
-| `traiettorie.py` | legge `data/armi/mim23b.toml`, `kab500l.toml`, `data/danni/prizrak.toml`, `sito_ihawk.toml` e `data/siti/batteria_ihawk.toml`; stampa la tabella prova / atteso / calcolato / esito / fonte. Esce con 1 se una prova non passa. Le righe «info» non sono prove. Ci mette circa 35 s (le ricerche per bisezione dei lanci HAWK) |
+| `traiettorie.py` | legge `data/armi/mim23b.toml`, `kab500l.toml` (sezioni 1–5 coi valori della 0.72), `fab500shn.toml`, `fab500m62.toml`, `ofz30gsh.toml` (sezione 6, la 0.73), `data/danni/prizrak.toml`, `sito_ihawk.toml` e `data/siti/batteria_ihawk.toml`; stampa la tabella prova / atteso / calcolato / esito / fonte. Esce con 1 se una prova non passa. Le righe «info» non sono prove. Ci mette circa 35 s (le ricerche per bisezione dei lanci HAWK) |
 
 Dati controllati:
 
@@ -66,6 +66,27 @@ Navigazione proporzionale in forma vettoriale, con `r` dal missile al punto da i
   scoppio»): la letalità del Prizrak tiene conto di questo.
 - Impatto: quando la quota scende sotto il terreno. Lo strumento usa un suolo piatto a quota 0 (ISA del livello del
   mare); Fulda sta a 300–500 m, la differenza nei tempi è sotto l'1%.
+
+### La balistica comune della 0.73 (`simula_073`, `forze_073`, `young`)
+
+Dal nodo 73 il motore ha due integrazioni: quella sopra resta per i nastri di prima (regola `balistica_073` spenta, la
+KAB coi valori di `[prima_della_073]`: 525 kg); quella nuova vale per tutto ciò che cade o si spara. Lo strumento le
+rifà tutte e due; le prove di `engine/test/prove_balistica.cpp` confrontano il motore coi numeri della sezione 6.
+
+- **RK4** a sotto-passi di 1/120 s sullo stato (x, y, z, vx, vy, vz); la massa e la spinta seguono il tempo di ogni stadio.
+- **Aria relativa**: `v_r = v − w`, con w il vento medio (est, nord) per altezza sul suolo. Resistenza `½·ρ·v_r²·S·Cd(M_r)`
+  lungo `v_r`; spinta lungo `v_r`. Con la resistenza lungo l'aria relativa la **regola del ritardo** `d = W·(t − x/V₀)`
+  è esatta (dossier 31 §7.3): le prove la usano come controllo.
+- **Aria vera**: pressione dell'ISA alla quota, temperatura dal meteo del giorno (`temperatura_aria`, dossier 07 §2.6),
+  `ρ = p/(R·T)`, `a = √(1,4·R·T)`. Lo strumento usa l'ISA.
+- **Freno**: `½·ρ·v_r²·Cd_f·A_f·k(t)`, con k che cresce da 0 a 1 fra `apertura_s` e `apertura_s + piena_s`.
+- **Motore**: le fasi partono dopo `ritardo_accensione_s`; finché spinge, il Cd prende `cd_motore_acceso`.
+- **Guida**: la legge della 0.72 (sopra), sulla velocità rispetto al suolo; solo per `sar`, `laser` e `comando`.
+- **Impatto**: interpolato nel sotto-passo sul segmento fra i due stati (il motore lo cerca per bisezione sul terreno
+  vero e coi corpi del mondo; lo strumento ha il suolo piatto a quota 0).
+- **Young** (dossier 16 §2.9): `D = 0,000018·S·N·K·(m/A)^0,7·(V − 30,5)` sopra 61 m/s, `0,0008·S·N·K·(m/A)^0,7·ln(1 +
+  2,15·10⁻⁴·V²)` sotto; K = 0,46·m^0,15 per m < 182 kg su roccia e calcestruzzo (S < 5), 0,27·m^0,4 per m < 27 kg nei
+  suoli, altrimenti 1.
 
 ## Ipotesi dello strumento (non sono nei dati)
 

@@ -1,0 +1,67 @@
+# Kh-58, missile antiradar pesante con il cercatore PRGS-58 (bande A, A', B, C; memoria fino a 15 s) e motore a due regimi; si
+# espelle con l'AKU-58. Nel Prizrak il localizzatore passivo che lo designa è una FINZIONE (dossier 29 §5.5; 03 §8.3).
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §2, §5.5, §12, §13.2 e §13.4; dossier 03 §2.5; dossier 16 §2.2. `[AW-X58]`
+# `[MIS-X58U]` `[RUW-X58]` `[ENW-KH58]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "Kh-58"
+tipo = "missile"
+famiglia = "kh"
+# Adozione nel 1980 (`AW-X58`, `MIS-X58U`); 1978 in ru.wikipedia; prove congiunte finite nel 1982 [M]. Il §12 propone l'anno d'adozione
+data_servizio = "1980"
+apertura_m = 1.17                # ali 1,17 m fisse [A]
+ripiegabile = false
+lanciatore = "eiettore_missili"  # AKU-58 / AKU-58-1 [A] (dossier 29 §13.4)
+per_baia = "B1"                  # 650 + 120 kg (dossier 29 §13.2)
+massa_kg = 650.0                 # 640–650 kg [A]
+massa_vuota_kg = 495.0           # propellente circa 155 kg, STIMA del dossier 29 §5.5 (impulso specifico 2300 m/s)
+diametro_m = 0.38                # 4,8 m × 380 mm [A]
+lunghezza_m = 4.80
+
+# Resistenza: la tabella STIMA d'inizio comune ai missili del dossier 29 §2 [B]. DA TARARE su 1195 m/s [M] e sulle portate qui sotto
+cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
+cd = [0.35, 0.40, 0.75, 1.00, 0.85, 0.70, 0.55, 0.45]
+
+ritardo_accensione_s = 0.3       # dopo l'espulsione: 0,2–0,5 s, STIMA [B] del dossier 29 §13.4
+# Solido a due regimi: 6000 kgf per 3,6 s, poi 1000 kgf per 15 s [A]
+[[fasi]]
+durata_s = 3.6
+spinta_n = 58800.0
+
+[[fasi]]
+durata_s = 15.0
+spinta_n = 9800.0
+
+[guida]
+# Antiradar: solo letto dal motore 0.73. Profilo vero: salita fino all'angolo impostato, virata, navigazione proporzionale, «горка»
+# finale [A] (non nel motore)
+tipo = "antiradar"
+aggancio = "prima"               # dati del bersaglio inseriti prima del lancio dal localizzatore dell'aereo [M]
+cercatore_cono_deg = 30.0        # ±30° in rotta, da +10° a −47° in beccheggio; finestra di selezione ±5° [M]/[A]
+memoria_s = 15.0                 # memoria fino a 15 s [M]/[A]
+navigazione = 4.0                # STIMA [B]
+g_max = 10.0                     # carico massimo non trovato (dossier 29 §15): STIMA [B]
+ritardo_guida_s = 1.0            # STIMA [B]
+portata_min_m = 10000.0          # non trovata: STIMA [B]
+# 40 km da 200 m, 70 km da 5 km, 100 km da 10 km [M] (i 245 km di missilery sono della 58U). Il formato ha una sola coppia: qui la massima
+portata_max_m = 100000.0
+quota_min_m = 200.0              # la quota più bassa delle portate [M]
+quota_max_m = 10000.0            # la più alta delle portate [M]
+tempo_volo_max_s = 200.0         # batteria per almeno 200 s [A]
+
+[testata]
+# 149 kg, 58,5 kg d'esplosivo, letale 20 m [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: involucro 90,5 kg, Fisher 0,70, RE 1,1 → 45 kg
+# (42 nel 16 §2.2)
+tipo = "frammentazione"
+massa_esplosivo_kg = 45.0
+massa_testata_kg = 149.0
+esplosivo_kg = 58.5
+involucro_kg = 90.5
+
+[spoletta]
+# Prossimità laser ROV-20, entro 5 m, più impatto inerziale [A]. Armamento STIMA [B]
+tipo = "prossimita"
+raggio_m = 5.0
+armamento_s = 1.0
+
+fonti = ["dossier 29 §2", "dossier 29 §5.5", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4", "dossier 03 §2.5",
+         "dossier 16 §2.2", "[AW-X58]", "[MIS-X58U]", "[RUW-X58]", "[ENW-KH58]"]

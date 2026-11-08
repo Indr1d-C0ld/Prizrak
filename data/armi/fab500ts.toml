@@ -1,0 +1,41 @@
+# FAB-500TS, bomba da 500 kg a pareti spesse per bersagli protetti: perfora solai fino a 1,25 m. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2 e §2.9. `[RUW-BOMBS]` `[AW-FABTS]`. Confidenza [A]/[M]/[B];
+# STIMA = valore di gioco, non dato storico.
+
+nome = "FAB-500TS"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983» (dossier 29 §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.40                # non misurata: STIMA [B] quanto il corpo
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # non in tabella: 3 × 509 = 1527 kg, lunga 1,5 m (CALCOLO sul dossier 29 §13.2)
+massa_kg = 509.0                 # [M]
+massa_vuota_kg = 509.0
+diametro_m = 0.40                # 400 × 1500 mm [M]
+lunghezza_m = 1.50
+tempo_volo_max_s = 120.0         # STIMA [B]: sgancio fino a 15 000 m [M]
+
+# Resistenza: il dossier 29 §6.2 non ha una forma per le pareti spesse. Con finezza 3,75 (1500/400) la più vicina è l'M-54
+# (FAB-500 M-54: 4,0); STIMA [B]
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 102,1 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 406,9 kg, Fisher 0,645, RE 1,0 → 66 kg
+tipo = "penetrante"
+massa_esplosivo_kg = 66.0
+esplosivo_kg = 102.1
+involucro_kg = 406.9
+
+[spoletta]
+# Spoletta non trovata. Perfora solai fino a 1,25 m [M] (dossier 29 §6.1): per entrare deve scoppiare dopo l'urto, quindi a ritardo.
+# Ritardo 0,05 s STIMA [B] (0,05–0,1 s, dossier 29 §6.3); armamento a 1,5 s STIMA [B]. Sgancio 500–15 000 m [M]
+tipo = "ritardo"
+ritardo_s = 0.05
+modi = ["ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 29 §13.4",
+         "dossier 16 §2.2", "dossier 16 §2.9", "[RUW-BOMBS]", "[AW-FABTS]"]

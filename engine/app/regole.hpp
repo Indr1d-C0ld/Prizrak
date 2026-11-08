@@ -27,6 +27,7 @@ struct RegoleVolo {
     bool correzioni_072 = true;    // i difetti trovati rileggendo il manuale (0.72.6): luci viste dai civili, radar degli F-4, deriva dal seme della sortita, RSBN che emette. Spento solo per i nastri di prima. Non si scrive sul nastro
     bool correzioni_0727 = true;   // la firma sul bordo fra due righe di una configurazione: ne vale una (0.72.7). Spento solo per i nastri di prima. Non si scrive sul nastro
     bool passo_esatto = true;      // la simulazione a 1/60 s esatto (0.72.7). Spento: 16 667 µs, come la finestra fino alla 0.72.6; per i nastri di prima lo decide il replay dai controlli. Non si scrive sul nastro
+    bool balistica_073 = true;     // il motore balistico comune (0.73): RK4 a 1/120 s, aria e vento del meteo, eiettore a 4 m/s, tetti, acqua, spolette, KAB di 534 kg. Spento solo per i nastri di prima. Non si scrive sul nastro
     bool comandi_cabina = true;    // POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi collegati (0.72.4). Spento solo per i nastri di prima. Non si scrive sul nastro
     bool carrello_lungo = true;    // la gamba del dossier, 2,33 m (0.70). Spento solo per i nastri di prima: 2,0 m. Non si scrive sul nastro
     bool partenza_in_volo = false; // di serie si parte dalla base, sulla pista; acceso: già in aria, come prima della 0.59

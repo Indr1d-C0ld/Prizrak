@@ -1,0 +1,48 @@
+# FAB-500ShL, bomba d'assalto da 500 kg col paracadute da 6 m² e il «leader» su un cavo di 5 m, che la fa scoppiare sopra il suolo.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 29 §1 (correzione 11), §6.3, §7, §12 e §13.2; dossier 16 §2.2; dossier 17 §2.3.
+# `[AW-FAB500SH]` `[RUW-BOMBS]` `[JMU-BOMB]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# Controllo: discesa frenata 47 m/s; da 30 m l'impatto arriva dopo circa 3 s, dopo l'armamento (script del lotto).
+
+nome = "FAB-500ShL"
+tipo = "frenata"
+famiglia = "frenata"
+data_servizio = "1986"           # [M] dossier 29 §7 e §12
+apertura_m = 0.57                # impennaggi di 570 mm [M]
+lanciatore = "eiettore_bombe"    # eiettore «BD-P», FINZIONE (dossier 29 §13.4)
+attacchi_mm = 500                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B3"                  # dossier 29 §13.2
+massa_kg = 515.0                 # [M] (correzione 11)
+massa_vuota_kg = 515.0
+diametro_m = 0.45                # 450 × 2220 mm [M]
+lunghezza_m = 2.22
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza del corpo prima dell'apertura: la forma STIMA [B] dell'M-54 (dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[frenata]
+tipo = "paracadute"
+area_m2 = 6.0                    # [M]
+cd = 0.62                        # come la ShN: CALCOLO del dossier 29 §7
+apertura_s = 0.5                 # STIMA [B], come la ShN: sgancio da 30 m (30–1000 m, 550–1100 km/h [M])
+piena_s = 0.5                    # STIMA [B]
+leader_m = 5.0                   # il leader esce su un cavo di 5 m dopo l'apertura [M]: scoppio a circa 5·sin(angolo), 3–5 m (dossier 29 §7)
+p_mancata = 0.0                  # PROPOSTA DI GIOCO da decidere (dossier 29 §7): per ora zero
+
+[testata]
+# 220–221 kg d'esplosivo [M]: 220. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 295 kg, Fisher 0,709, RE 1,0 → 156 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 156.0
+esplosivo_kg = 220.0
+involucro_kg = 295.0
+
+[spoletta]
+# Modi: sopra il suolo col leader, a impatto, ritardo d'assalto di 20–32 s [M] (il valore del ritardo lo userà la cabina, nodo 75).
+# Armamento non trovato: 2,0 s STIMA [B], prima dell'impatto da 30 m
+tipo = "quota"
+modi = ["sopra_suolo", "istantanea", "ritardo_assalto"]
+armamento_s = 2.0
+
+fonti = ["dossier 29 §1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §7", "dossier 29 §12", "dossier 29 §13.2",
+         "dossier 29 §13.4", "dossier 16 §2.2", "dossier 17 §2.3", "[AW-FAB500SH]", "[RUW-BOMBS]", "[JMU-BOMB]"]

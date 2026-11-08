@@ -668,7 +668,8 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     for (auto& m : missili_) {
         Riferimento rif = bersaglio;
         rif.valido = m.hpi >= 0 && radar_[static_cast<std::size_t>(m.hpi)]->emette_su(p.id);
-        Balistica::avanza(m.o, dt, rif, bersaglio, terreno_);
+        if (ambito_) Balistica::avanza(m.o, dt, rif, bersaglio, *ambito_);
+        else Balistica::avanza(m.o, dt, rif, bersaglio, terreno_);
         if (m.o.esito == EsitoOrdigno::esploso_prossimita) {
             // esito sul Prizrak (data/danni/prizrak.toml), con un'estrazione deterministica per missile
             const double d = m.o.distanza_minima;

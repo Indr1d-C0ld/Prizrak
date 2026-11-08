@@ -241,7 +241,11 @@ public:
 
     // --- armi (nodo 5) ---
     static constexpr double BAIE_S = 2.5, LASER_MAX_S = 40.0, LASER_RAFFREDDA_S = 60.0;
-    static constexpr double BAIA_M = 1.5, EIETTORE_M_S = 6.0;   // la bomba lascia la baia così, verso il ventre, più la velocità dell'aereo
+    static constexpr double BAIA_M = 1.5, EIETTORE_M_S = 6.0;   // la bomba lascia la baia così, verso il ventre, più la velocità dell'aereo (fino alla 0.72)
+    // Dalla 0.73 (regola balistica_073) l'eiettore di bombe dà 4 m/s a una KAB-500L: 3,5–4,5 a 500–700 kg nel dossier 29 §13.4, STIMA [B] sui BRU-46/47
+    static constexpr double EIETTORE_073_M_S = 4.0;
+    double eiettore_m_s() const { return regole_.balistica_073 ? EIETTORE_073_M_S : EIETTORE_M_S; }
+    const Ambiente& ambiente_armi() const { return ambiente_; }   // l'aria e il vento delle armi, dal meteo (0.73)
     bool baie_aperte() const { return baie_aperte_ && baie_moto_ <= 0.0; }   // del tutto
     bool baie_in_moto() const { return baie_moto_ > 0.0; }
     bool laser_acceso() const { return laser_; }
@@ -1312,7 +1316,22 @@ private:
     std::vector<std::array<double, 2>> scia_;   // posizioni ogni secondo, per la carta
 
     // armi (nodo 5)
-    std::unique_ptr<DatiArma> kab_, kab_prudente_;   // la seconda per il consenso, col cono più stretto
+    // la KAB-500L della 0.73 e quella della 0.72 (per i nastri di prima), ognuna con la sua prudente per il consenso, col cono più stretto. kab_ punta a quella della regola
+    std::unique_ptr<DatiArma> kab_073_, kab_072_, prudente_073_, prudente_072_;
+    const DatiArma* kab_ = nullptr;
+    const DatiArma* kab_prudente_ = nullptr;
+    // le armi della 0.73: l'aria e il vento del meteo, una volta al secondo in passo_tempo; i corpi del mondo che una bomba può toccare
+    Ambiente ambiente_, ambiente_calmo_;   // il secondo senza vento: l'indice di sgancio e il conto all'impatto non lo sanno
+    class OstacoliMondo : public Ostacoli {
+    public:
+        explicit OstacoliMondo(const VoloProva& v) : v_(v) {}
+        bool primo(const std::array<double, 3>& a, const std::array<double, 3>& b, Urto& u) const override;
+    private:
+        const VoloProva& v_;
+    };
+    OstacoliMondo ostacoli_{*this};
+    Ambito ambito_armi(bool vento, bool corpi) const { return {&terreno_, vento ? &ambiente_ : &ambiente_calmo_, corpi && mondo_ ? &ostacoli_ : nullptr, 1.0 / 120.0}; }
+    void prepara_ambiente_armi();
     // Dieci volte al secondo in passo_armi, e subito se cambia il bersaglio: non è stato della simulazione, ma chi legge vede sempre lo stesso valore allo stesso passo
     struct Consenso {
         bool valido = false, pronto = false, torretta = false;

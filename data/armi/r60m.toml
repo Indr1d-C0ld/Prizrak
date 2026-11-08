@@ -1,0 +1,66 @@
+# R-60M, missile aria-aria leggero all'infrarosso (cercatore «Komar-M» raffreddato ad azoto), due per baia laterale del Prizrak
+# sul trapezio con la rotaia APU-60-2. Formato: data/armi/FORMATO.md. Fonti: dossier 29 §2, §4.1, §4.2, §4.3, §12 e §13.2;
+# dossier 16 §2.2. `[AW-R60M]` `[AW-R60]` `[RUW-R60]` `[MIS-R60]` `[AC-R60]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "R-60M"
+tipo = "missile"
+famiglia = "aria_aria"
+# «1977 o circa 1982» [B], in servizio comunque nel 1983 (dossier 29 §4.1 e §12): qui l'anno più tardo, il prudente (STIMA della data)
+data_servizio = "1982"
+apertura_m = 0.39                # ali 390 mm [M] dossier 29 §4.1
+ripiegabile = false
+lanciatore = "trapezio_rotaia"   # rotaia APU-60-2 su un trapezio nella laterale, FINZIONE (dossier 29 §4.3 e §13.2)
+per_baia = "L2"                  # due per laterale, 0,55 m a X; 88 + 34 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 44.0                  # [M] dossier 29 §4.1
+massa_vuota_kg = 33.5            # circa 10,5 kg di propellente, STIMA [B] del dossier 29 §4.2
+diametro_m = 0.120               # 2138 × 120 mm [A]
+lunghezza_m = 2.138
+
+# Resistenza: la tabella STIMA d'inizio comune ai missili del dossier 29 §2 [B], sulla sezione maestra a motore spento.
+# DA TARARE sulla velocità massima (Mach 2,5 [M]) e sulla portata in quota
+cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
+cd = [0.35, 0.40, 0.75, 1.00, 0.85, 0.70, 0.55, 0.45]
+
+# PRD-259, solido, spinta più forte all'avvio, 3–5 s [M]. Fasi STIMA [B] del dossier 29 §4.2 (circa 24,5 kN·s, dal forum `[BMS]`
+# letto come lbf·s): da tarare. Il motore si accende sulla rotaia: niente ritardo d'accensione
+[[fasi]]
+durata_s = 1.0
+spinta_n = 11000.0
+
+[[fasi]]
+durata_s = 2.0
+spinta_n = 6750.0
+
+[guida]
+# IR raffreddato, solo letto dal motore 0.73 (vola senza guida fino ai nodi 77–78)
+tipo = "ir"
+aggancio = "prima"               # aggancio sulla rotaia prima del lancio (dossier 29 §4.3; 17 §1.2)
+navigazione = 4.0                # STIMA [B]
+g_max = 45.0                     # carico del missile 42–47 g [M] dossier 29 §4.1
+cercatore_cono_deg = 17.0        # designazione fuori asse ±17° (±20° per altre fonti) [B]
+inseguimento_deg_s = 35.0        # 35°/s, dato dell'R-60 base [M]
+ritardo_guida_s = 0.3            # STIMA [B]: uscita dalla rotaia
+portata_min_m = 200.0            # 0,2–10 km [M]; vicino al suolo circa un terzo di quella a 12 km [M]
+portata_max_m = 10000.0
+quota_min_m = 30.0               # quote del bersaglio 0,03–20 km [M]
+quota_max_m = 20000.0
+tempo_volo_max_s = 25.0          # volo guidato 23–25 s, autodistruzione a 25 s [M]
+
+[testata]
+# 3,5 kg a barre [A]. Esplosivo non pubblicato: STIMA [B] 1,16 kg, con il rapporto dell'R-73 (2,45 su 7,4 kg). TNT equivalente,
+# CALCOLO del dossier 16 §2.2: involucro 2,34 kg, Fisher 0,68, RE 1,1 → 0,87 kg
+tipo = "barre"
+massa_esplosivo_kg = 0.87
+massa_testata_kg = 3.5
+esplosivo_kg = 1.16
+involucro_kg = 2.34
+
+[spoletta]
+# Ottica «Strizh», 5 m [B] (la radio «Kolibri» è dell'esportazione); autodistruzione a 25 s [M]; armamento STIMA [B]
+tipo = "prossimita"
+raggio_m = 5.0
+armamento_s = 0.5
+autodistruzione_s = 25.0
+
+fonti = ["dossier 29 §2", "dossier 29 §4.1", "dossier 29 §4.2", "dossier 29 §4.3", "dossier 29 §12", "dossier 29 §13.2",
+         "dossier 16 §2.2", "[AW-R60M]", "[AW-R60]", "[RUW-R60]", "[MIS-R60]", "[AC-R60]", "[BMS]"]

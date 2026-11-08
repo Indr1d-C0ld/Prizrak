@@ -1,0 +1,39 @@
+# OFAB-100-120, bomba esplosiva a frammentazione da 100 kg di calibro (133 kg), corpo M-54; nel Prizrak sulla trave multipla della
+# baia principale (FINZIONE). Formato: data/armi/FORMATO.md. Fonti: dossier 29 §6.1, §6.2, §6.3, §12 e §13.2; dossier 16 §2.2.
+# `[RUW-BOMBS]` `[JMU-BOMB]` `[JMU-FUZE]`. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "OFAB-100-120"
+tipo = "bomba"
+famiglia = "uso_generale"
+# Anno non trovato: «in servizio prima del 1983» (dossier 29 §12). «1980» STIMA della data, prudente
+data_servizio = "1980"
+apertura_m = 0.27                # dossier 29 §13.2
+lanciatore = "eiettore_bombe"    # sulla trave multipla, FINZIONE (dossier 29 §13.2)
+attacchi_mm = 250                # STIMA [B] (dossier 29 §6.1)
+per_baia = "B12"                 # 3 × 4, 1596 kg (dossier 29 §13.2, CALCOLO)
+massa_kg = 133.0                 # [M]
+massa_vuota_kg = 133.0
+diametro_m = 0.273               # 273 × 1300 mm [M]
+lunghezza_m = 1.30
+tempo_volo_max_s = 120.0         # STIMA [B]
+
+# Resistenza: corpo M-54 [M] → la forma STIMA [B] del dossier 29 §6.2. Tempo caratteristico 20,87 s (CALCOLO del dossier 29 §6.2)
+cd_mach = [0.0, 0.6, 0.8, 0.9, 1.0, 1.2, 2.0]
+cd = [0.38, 0.38, 0.42, 0.55, 0.75, 0.72, 0.60]
+
+[testata]
+# 42 kg d'esplosivo [M]. TNT equivalente, CALCOLO del dossier 16 §2.2: corpo 91 kg, Fisher 0,675, RE 1,0 → 28 kg
+tipo = "frammentazione"
+massa_esplosivo_kg = 28.0
+esplosivo_kg = 42.0
+involucro_kg = 91.0
+
+[spoletta]
+# AVU-E, AVU-ET, AVU-ETM (`JMU`) [M], inerziali a impatto; ritardi non dati. Due modi in cabina (dossier 29 §6.3, PROPOSTA DI GIOCO);
+# ritardata 0,05–0,1 s STIMA [B]. Armamento a 1,5 s, STIMA [B]
+tipo = "impatto"
+modi = ["istantanea", "ritardata"]
+armamento_s = 1.5
+
+fonti = ["dossier 29 §6.1", "dossier 29 §6.2", "dossier 29 §6.3", "dossier 29 §12", "dossier 29 §13.2", "dossier 16 §2.2",
+         "[RUW-BOMBS]", "[JMU-BOMB]", "[JMU-FUZE]"]

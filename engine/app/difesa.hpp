@@ -11,6 +11,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -157,6 +158,7 @@ public:
     void armi_ferme(bool si) { armi_ferme_ = si; }
     bool armi_libere() const { return !armi_ferme_ || t_ >= colpita_da_; }
     void fattore_allerta(double f) { allerta_ritardo_s_ *= f; }   // dalle regole del volo
+    void balistica(std::optional<Ambito> a) { ambito_ = a; }      // dalla 0.73 i missili volano col motore comune; senza, come alla 0.72
     void falsi_radar(bool si) { for (auto& r : radar_) r->falsi(si); }
     void allerta_da_fuori(double t) {   // una chiamata da un altro centro: si sta all'erta, senza sapere dove. Dossier 23 §1.8, AMIS
         if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
@@ -197,6 +199,7 @@ private:
     std::vector<std::unique_ptr<Radar>> radar_;
     std::vector<ElementoSito> elementi_;
     std::unique_ptr<DatiArma> hawk_;
+    std::optional<Ambito> ambito_;
     TabelleDanni danni_prizrak_, danni_sito_;
     std::vector<MissileHawk> missili_;
     std::vector<EventoDifesa> eventi_;
