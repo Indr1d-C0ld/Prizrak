@@ -1,28 +1,29 @@
 # Motore di «Prizrak»
 
-C++20 + SDL3, CMake. Struttura e piattaforma riprese da melchior-688 (per copia, non come dipendenza).
-Stato al 3/11/2026: **nodo 7**. Ci sono:
-- il file dei comandi;
-- il terreno vero di Fulda e la resa 3D software;
-- il Prizrak che vola col modello a 6 gradi di libertà, il fly-by-wire, l'autopilota, l'HUD e la torretta stabilizzata
-  sul terreno;
-- la difesa aerea della slice: radar, firma, catena d'ingaggio dell'I-HAWK, Beryoza, oggetti 3D, carta di controllo;
-- le armi: i MIM-23B della batteria, le baie, il laser e le KAB-500L del Prizrak, i danni al sito, esplosioni, fumo e
-  scie;
-- il cockpit con tutte le viste del telaio, collegato alla scena di volo;
-- la missione «Porta aperta» giocabile: briefing, rotta, obiettivi, esito, debriefing; la vista esterna;
-- le pagine degli MFD coi tasti (mouse e tastiera) e l'ingrandimento delle zone a 2× e a pieno schermo.
+Motore di simulazione di volo in tempo reale (C++20 + SDL3 + CMake), con fisica a 6 gradi di libertà, fly-by-wire, resa software a 256 colori, determinismo bit-per-bit e sistema di replay.
+
+Il progetto ricostruisce, a scopo di simulazione, intrattenimento e studio storico, il comportamento di un velivolo ipotetico e di sistemi di difesa aerea del periodo della Guerra Fredda (teatro del Fulda Gap, 1986), basandosi esclusivamente su dati storici pubblici, formule di dominio pubblico e modelli semplificati. Non contiene dati classificati, né modelli utilizzabili per progettazione reale di sistemi d’arma. Tutti i modelli balistici, di sensori e di effetti sono implementazioni software.
+
+Stato al 3/11/2026: **nodo 7**.
+
+Funzionalità implementate:
+- modello di volo a 6 DoF con fly-by-wire e autopilota
+- terreno reale di Fulda e resa 3D software
+- sistemi di bordo (HUD, torretta stabilizzata, MFD)
+- modelli di sensori e di catena di engagement (radar, firma, logica di scoperta)
+- modelli balistici di munizioni guidate e non guidate (traiettorie, guida proporzionale, effetti sul terreno)
+- cockpit completo, missione giocabile, replay deterministico
 
 ## Struttura
 
 | Parte | Cartella | Contenuto | Dipende da |
 |---|---|---|---|
-| nucleo | `nucleo/` | orologio a passo fisso (1/60 s), generatore casuale deterministico, brandeggio della torretta da tutte le sorgenti (concept 02 §4.5), meccanica della torretta (limiti, velocità, accelerazione, campi), terreno (griglia di quote e classi del suolo, file di `tools/terreno`, o procedurale), **modello di volo** (`volo.hpp`), radar (`radar.hpp`), **armi** (`armi.hpp`) | toml++ |
+| nucleo | `nucleo/` | orologio a passo fisso (1/60 s), generatore casuale deterministico, brandeggio della torretta da tutte le sorgenti (concept 02 §4.5), meccanica della torretta (limiti, velocità, accelerazione, campi), terreno (griglia di quote e classi del suolo, file di `tools/terreno`, o procedurale), **modello di volo** (`volo.hpp`), radar (`radar.hpp`), **modelli balistici** (`armi.hpp`) | toml++ |
 | grafica | `grafica/` | tela 640×480 a 256 colori indicizzati, palette e colormap della guida di stile, caratteri FNT2, istantanee BMP, camera prospettica, **resa del terreno**, modelli a facce piatte, **effetti** (fuoco, fumo, scie), **cockpit** | nucleo |
-| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `volo_hud.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, armi; la difesa aerea; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
+| scene | `app/scena.hpp`, `banco_prova.*`, `volo_prova.*`, `volo_mfd.cpp`, `volo_rotta.cpp`, `volo_hud.cpp`, `difesa.*`, `missione.*`, `scena_missione.*`, `replay.*`, `scena_replay.*`, `vista_divina.cpp`, `pilota_prova.hpp` | la missione (briefing, volo, debriefing); il volo sul terreno di Fulda nel cockpit (F1–F3, F6–F9) e dalla vista esterna (F5): il Prizrak col modello di volo, HUD, torretta stabilizzata, modelli di munizioni; la difesa aerea simulata; il banco di prova della torretta (F11); il pilota di prova per istantanee e prove | grafica |
 | piattaforma | `piattaforma/` | finestra SDL3 (nitida a multipli interi o sharp bilinear); **file dei comandi**; ingressi tradotti in azioni: tastiere per dispositivo, tasti per codice di scansione, mouse a sfera e a leva, gamepad, joystick | scene, SDL3, toml++ |
 | app | `app/main.cpp` | l'eseguibile `prizrak` | tutto |
-| prove | `test/` | doctest (140): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, armi (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
+| prove | `test/` | doctest (140): orologio, casuale, brandeggio, torretta, palette, caratteri, tela, comandi, terreno, resa, ISA, volo, limitatori, autopilota, motori, torretta stabilizzata, radar (calibrazione, orizzonte, notch, M su N), catena d'ingaggio e Beryoza, scenario di Fulda, cockpit, modelli balistici (KAB-500L e MIM-23B come lo strumento, vulnerabilità), lancio dell'HAWK, perdita della guida, danni al sito, baie e laser, sgancio guidato sull'HPI, missione (dati, fasi, missione intera col pilota di prova), vista esterna, tasti e pagine degli MFD, ingrandimento, AUTO, nastro, eventi veri di SDL col driver dummy, determinismo, nastro e file del replay (anche rovinati), stesso volo rigiocato, salti, viste, ripresa del volo, bolle di scoperta | scene, piattaforma |
 
 Il nucleo non conosce né la grafica né SDL. La simulazione avanza a passo fisso e il disegno usa lo stato
 interpolato tra due passi: animazione fluida al ritmo dello schermo, risultato deterministico. Il replay registra
@@ -53,7 +54,10 @@ il comando di brandeggio quantizzato (`Brandeggio::quantizza`), non i dispositiv
 La torretta nel volo è **stabilizzata sul terreno**: lasciato il comando, si aggancia il punto del terreno sulla linea
 di mira e la torretta lo insegue mentre l'aereo vola e vira (sull'MFD «TV · STAB» e la distanza).
 
-### Il nemico che vede (nodo 4)
+### I sensori e la difesa aerea simulata (nodo 4)
+
+> I modelli di sensori e di catena di engagement qui descritti sono semplificazioni a scopo di simulazione di gioco, basate su formule di dominio pubblico e dati storici non classificati.
+
 
 - **Radar** (`nucleo/radar.*`), modello comune del dossier 06 §1.9:
   - costante calibrata su una portata di riferimento, SNR ∝ σ/R⁴, Pd di Swerling 1 a ogni passaggio del fascio;
@@ -70,7 +74,7 @@ di mira e la torretta lo insegue mentre l'aereo vola e vira (sull'MFD «TV · ST
   - siti (`data/siti/`) e modelli (`data/modelli/`) di una batteria I-HAWK PIP II e di un TPS-43E, posati sul terreno;
   - radar ai ruoli;
   - catena d'ingaggio dell'I-HAWK coi tempi del dossier 04: scoperta, valutazione, acquisizione dell'HPI, aggancio,
-    pronta al lancio. I missili arrivano col nodo 5.
+    pronta al lancio. I modelli di munizioni arrivano col nodo 5.
 - **SPO-15 «Beryoza»** (`data/sensori/spo15.toml`):
   - banda 4,4–10 GHz;
   - potenza ricevuta dal lobo principale o dai lobi laterali, soglie per impulsi e per CW;
@@ -85,7 +89,10 @@ di mira e la torretta lo insegue mentre l'aereo vola e vira (sull'MFD «TV · ST
   - portate a Pd 0,5 nell'aspetto attuale;
   - scia e punti di scoperta.
 
-### Le armi (nodo 5)
+### I modelli balistici (nodo 5)
+
+> I modelli balistici e di effetti qui descritti sono semplificazioni a scopo di simulazione di gioco, basate su formule di dominio pubblico e dati storici non classificati. Non rappresentano sistemi reali né contengono informazioni utilizzabili al di fuori del contesto di questo simulatore.
+
 
 - **Ordigni** (`nucleo/armi.*`, dati in `data/armi/`, formato in `data/armi/FORMATO.md`):
   - punto materiale con resistenza dal Cd per Mach e l'ISA, spinta a fasi, massa che cala nella combustione;
