@@ -143,6 +143,15 @@ void ScenaMissione::prepara_missione() {
         volo_->terreno().metri(BASE_LAT, BASE_LON, bx, by);
         allarga(bx, by);
     }
+    // un esercizio che misura qualcosa rispetto all'E-3: sulla carta anche le sue orbite (0.72.2)
+    {
+        bool awacs = false;
+        for (const auto& f : dm_.esercizio.fasi)
+            for (const auto& m : f.misure) awacs |= m.cosa == MisuraEsercizio::Cosa::traccia_awacs || m.cosa == MisuraEsercizio::Cosa::aspetto_awacs;
+        if (awacs)
+            for (const auto& l : volo_->orbite_awacs_a(std::max(stato_.tensione, dm_.tensione_minima), dm_.guerra_nel_foglio))
+                for (const auto& q : l) allarga(q[0], q[1]);
+    }
     if (volo_->difesa())
         for (const auto& e : volo_->difesa()->elementi())
             if (e.radar >= 0 && e.posto.empty() && !dm_.altri_siti) {

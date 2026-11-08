@@ -3241,6 +3241,7 @@ void VoloProva::disegna_termico(Tela& t, const Rettangolo& r, const Camera& cam)
 }
 
 void VoloProva::disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, double az, double el) {
+    torretta_disegnata_ = true;
     if (!avionica_.funziona(Avionica::mfd_destro)) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, blocco::NERI);
         return;
@@ -4833,6 +4834,23 @@ void VoloProva::bordo_casco(Tela& t, const Rettangolo& m) const {
 }
 
 void VoloProva::disegna(Tela& t, double alfa, const Diagnostica& d) {
+    torretta_disegnata_ = false;
+    disegna_vista(t, alfa, d);
+    // Il registratore guarda con la torretta anche quando la sua immagine non è sullo schermo (vista alta, esterna, un'altra pagina): con una bomba
+    // in volo la si disegna a parte, solo per lui. Solo disegno: niente della simulazione
+    const double ora = static_cast<double>(passi_) / 60.0;
+    if (torretta_disegnata_ || (bombe_.empty() && ora - t_ultimo_impatto_ >= 1.0)) return;
+    auto mix = [alfa](double a, double b) { return a + (b - a) * alfa; };
+    auto mix_ang = [alfa](double a, double b) { return a + std::remainder(b - a, 360.0) * alfa; };
+    const Posa a{mix(posa_prec_.x, posa_.x), mix(posa_prec_.y, posa_.y), mix(posa_prec_.z, posa_.z),
+                 mix_ang(posa_prec_.prua, posa_.prua), mix(posa_prec_.becc, posa_.becc), mix_ang(posa_prec_.rollio, posa_.rollio)};
+    const double az = precedente_.az() + (torretta_.az() - precedente_.az()) * alfa;
+    const double el = precedente_.el() + (torretta_.el() - precedente_.el()) * alfa;
+    Tela fuori;
+    disegna_torretta(fuori, {0, 0, 200, 150}, a, az, el);
+}
+
+void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
     // posa interpolata tra due passi (la prua per la via più corta)
     auto mix = [alfa](double a, double b) { return a + (b - a) * alfa; };
     auto mix_ang = [alfa](double a, double b) { return a + std::remainder(b - a, 360.0) * alfa; };

@@ -627,6 +627,9 @@ private:
     Camera camera_corpo(const Posa& a, const Rettangolo& r, double destra, double giu) const;
     void disegna_mondo(Tela& t, const Camera& cam);
     void disegna_torretta(Tela& t, const Rettangolo& r, const Posa& a, double az, double el);
+    // la vista di adesso; disegna() ci aggiunge il registratore, se la torretta non era a schermo (0.72.2)
+    void disegna_vista(Tela& t, double alfa, const Diagnostica& d);
+    bool torretta_disegnata_ = false;
     void disegna_hud(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a);
     void disegna_spo15(Tela& t, const Rettangolo& r);
     void disegna_firma(Tela& t, const Rettangolo& r, const Posa& a);
@@ -1264,6 +1267,8 @@ public:
     std::vector<std::vector<std::array<double, 2>>> orbite_awacs() const;   // quelle che il comando conosce per questa sortita: per le carte
     std::vector<std::string> nomi_orbite_awacs() const;                      // e i loro nomi, nello stesso ordine
     int awacs_in_traccia() const;      // quanti E-3 hanno adesso il Prizrak in traccia
+    // le orbite di data/sensori/awacs.toml in volo con quella tensione (e in guerra): per la carta del briefing, prima che il volo le accenda
+    std::vector<std::vector<std::array<double, 2>>> orbite_awacs_a(double tensione, bool guerra);
     const Awacs* awacs_vicino() const; // quello in orbita più vicino al Prizrak; nessuno: nullptr
     const std::vector<BersaglioRadar>& bersagli_cielo() const { return bersagli_cielo_; }
     const std::vector<Istanza>& voli_visti() const { return voli_istanze_; }

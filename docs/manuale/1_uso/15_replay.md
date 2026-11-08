@@ -149,6 +149,6 @@ analogica, che cambia di continuo, è di più: il volo di prova di 7 minuti, con
 - La camera libera e le camere sui mezzi nemici; per ora c'è la vista esterna del capitolo 2.
 - I segnalibri, le statistiche e il codice partita: il seme è quello dello scenario. Un codice c'è solo per la partita veloce (§12.5.1); dalla 0.70 il nastro di una missione che non è del gioco porta con sé il suo file (§12.5.3).
 - La pagina REG del registratore resta quella del capitolo 7, con i segni e il tasto RIAV spento: il replay non passa da lì.
-- L'immagine del registratore nel debriefing si prende solo se la TV è sullo schermo: rivedere il volo non la cambia.
+- L'immagine del registratore nel debriefing è quella del volo: rivederlo non la cambia.
 - I lobi della firma non hanno scritte: i numeri sono nel pannello.
 - Le prove automatiche passano dagli eventi di SDL, senza schermo; la prima prova a mano è del 4/11/2026.

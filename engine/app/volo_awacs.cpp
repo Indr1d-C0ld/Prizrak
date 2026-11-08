@@ -147,6 +147,15 @@ std::vector<std::vector<std::array<double, 2>>> VoloProva::orbite_awacs() const 
     return v;
 }
 
+std::vector<std::vector<std::array<double, 2>>> VoloProva::orbite_awacs_a(double tensione, bool guerra) {
+    if (!awacs_letti_) leggi_awacs();
+    std::vector<std::vector<std::array<double, 2>>> v;
+    if (!regole_.awacs) return v;
+    for (const auto& o : orbite_awacs_)
+        if (o.guerra ? guerra : o.tensione_min > 0.0 && (tensione >= o.tensione_min || guerra)) v.push_back(o.linea());
+    return v;
+}
+
 std::vector<std::string> VoloProva::nomi_orbite_awacs() const {
     std::vector<std::string> v;
     if (!regole_.awacs) return v;

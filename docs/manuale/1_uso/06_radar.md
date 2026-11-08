@@ -146,7 +146,8 @@ smista alle batterie: una batteria può sapere dove siete prima che il suo radar
 in guerra sì.
 
 **Come lo sapete.** Le orbite che il comando conosce sono sulla carta del briefing e sulla `F3`, a matita rossa e a tratti
-lunghi, col nome: «E-3 IN PACE», «E-3 NATO 51». Dove sia l'E-3 sull'orbita, adesso, no. Nel debriefing l'E-3 compare fra i
+lunghi, col nome: «E-3 IN PACE», «E-3 NATO 51». Nel briefing di un esercizio sull'E-3 la carta si apre abbastanza da
+comprenderle (*versione 0.72.2*). Dove sia l'E-3 sull'orbita, adesso, no. Nel debriefing l'E-3 compare fra i
 radar dell'esposizione, coi secondi in cui vi ha avuto in traccia; nella cronologia, quando vi ha visto e perso.
 L'esercizio 11 (capitolo 13) insegna a stargli di traverso.
 

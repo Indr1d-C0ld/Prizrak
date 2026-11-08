@@ -187,6 +187,10 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### L'interfaccia, ritocchi (correzione 0.72.2)
+
+**Registratore:** `VoloProva::disegna` è ora un involucro di `disegna_vista`; se la torretta non è stata disegnata in quel fotogramma (`torretta_disegnata_`) e c'è una bomba in volo, la disegna su una tela a parte solo per il registratore, così il debriefing ha l'immagine anche dalla vista alta, esterna o con un'altra pagina. Solo disegno: impronta invariata. **Briefing:** un esercizio che misura qualcosa rispetto all'E-3 allarga la carta alle orbite in volo a quella tensione (`VoloProva::orbite_awacs_a`). Verificati e lasciati: l'alone dell'HUD si legge già contro il cielo chiaro (bordo uniforme dalla 0.23); l'interfaccia di serie a ogni decollo resta, perché tiene uguali i nastri. Prova: `prove_missione.cpp`, il registratore in vista esterna.
+
 ### Il manuale al passo col gioco (correzione 0.72.1)
 
 Volume 1: capitoli nuovi 1 (introduzione), 4 (navigazione), 5 (firma e stealth), 10 (il nemico), 11 (meteo, notte e Luna); capitoli 2, 3, 6–9, 12, 15 e appendice A rivisti frase per frase contro il codice; indice, glossario e stato del manuale alla 0.72. Nel gioco: i cartellini superati di ossigeno, pressurizzazione, IFF e volume dell'SPO-15 (`volo_comandi.cpp`); l'esercizio 6 rifatto, perché senza guasti l'inerziale non deriva e il FIX per sorvolo col SAU in ROTTA veniva rifiutato: ora l'istruttore spegne il Doppler (`guasto = "doppler"`, `VoloProva::guasto_esercizio`) e il FIX si fa con la torretta sul comando dell'8ª armata a Nohra, la voce di confidenza A. Simulazione e impronta invariate.

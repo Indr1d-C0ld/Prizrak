@@ -2322,3 +2322,23 @@ TEST_CASE("briefing: la legenda è quella di F3, e un clic sulla foto la ingrand
         for (int x = 0; x < 640; ++x) diversi += prima.riga(y)[x] != dopo.riga(y)[x];
     CHECK(diversi == 0);
 }
+
+TEST_CASE("registratore: con la bomba in volo prende l'immagine della torretta anche se sullo schermo non c'è (0.72.2)") {
+    ScenaMissione m(DATI, FILE_MISSIONE);
+    ComandiBanco c;
+    c.conferma = true;
+    m.passo(c, 1.0 / 60.0);
+    PilotaProva pilota;
+    m.volo().scegli_vista("esterna");   // dalla vista esterna la TV non si vede mai
+    bool sganciato = false;
+    Tela t;
+    for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) {
+        const ComandiBanco comandi = pilota.comandi(m.volo());
+        sganciato = sganciato || comandi.sgancio;
+        m.passo(comandi, 1.0 / 60.0);
+        if (sganciato && i % 10 == 0 && m.fase() == ScenaMissione::Fase::volo) m.disegna(t, 1.0, {});
+    }
+    REQUIRE(sganciato);
+    CHECK(m.volo().registrazione().w > 0);
+    CHECK(m.volo().registrazione().t > 0.0);
+}

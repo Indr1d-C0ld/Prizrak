@@ -632,7 +632,8 @@ Una missione è un file solo, `replay/missioni/<nome>.toml`: si manda così com'
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non misura esposizione, emissioni e precisione, che il debriefing mostra soltanto. In pace contano solo per quel che lasciano in mano agli altri: le prove (§12.1.1).
 - Il pianificatore del dossier: niente rischio di scoperta per tratto, niente quote di scia, niente quote per punto.
-- Il registratore conserva solo l'ultima immagine, e la prende solo se l'immagine della torretta è sullo schermo: nella
-  vista alta o con l'MFD destro su un'altra pagina non si aggiorna. Per rivedere il volo c'è il replay: `R` dal debriefing
-  (capitolo 15).
-- Ogni decollo riparte dalla stessa interfaccia: vista dal muso, pagine CART e TV, carta a 40 km.
+- Il registratore conserva solo l'ultima immagine con una bomba in volo. Dalla *versione 0.72.2* la prende anche se
+  l'immagine della torretta non è sullo schermo (vista alta, esterna, un'altra pagina). Per rivedere il volo c'è il
+  replay: `R` dal debriefing (capitolo 15).
+- Ogni decollo riparte dalla stessa interfaccia, come la prepara l'equipaggio a terra: vista dal muso, pagine CART e TV,
+  carta a 40 km, ARK e RSBN sulle frequenze di serie. È anche quel che tiene uguale ogni nastro.
