@@ -210,8 +210,8 @@ Di notte li riconoscete dalle luci; i militari bassi volano spenti.
 |---|---|---|---|
 | Spente | solo la sagoma, se c'è luce | a 400 m | entro 300 m, una volta su dieci |
 | FORMAZ. | si vedono poco, ma si vedono | a 8 km | entro 1500 m, una su due |
-| NAVIG. deboli | un quarto della fiamma | a 8 km | come spente |
-| NAVIG. forti | come il postbruciatore | a 8 km | come spente |
+| NAVIG. deboli | un quarto della fiamma | a 8 km | entro 1500 m, una su due |
+| NAVIG. forti | come il postbruciatore | a 8 km | entro 1500 m, sette su dieci |
 
 Gli occhi a terra sono quelli del capitolo 10, §10.4; i valori sono STIMA. Il postbruciatore di notte si vede da decine di km. Il
 rollio d'ala per farsi riconoscere dai nostri vuole le luci accese (capitolo 12, §12.1.1).

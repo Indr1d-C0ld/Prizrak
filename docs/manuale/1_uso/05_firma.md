@@ -46,8 +46,9 @@ Come si legge:
 - **Chi usa che banda.** VHF: il P-18 dell'est. 0,75 GHz: il PAR dell'HAWK. S: il TPS-43E, l'E-3 e il P-37. X: CWAR e
   HPI dell'HAWK e i radar dei caccia. Le bande di ogni radar sono in `data/radar/`.
 - **Sopra e sotto** valete 5,5 volte il frontale (la media di «3–10 volte» del dossier 01). In virata stretta mostrate il
-  ventre: a un radar davanti a voi vale 5,5 volte il frontale (il «picco in virata»); a uno di lato toglie il picco dei
-  fianchi e lascia il ventre.
+  ventre a chi sta di lato o di sbieco, non a chi sta davanti: per un radar dritto davanti l'inclinazione non cambia
+  niente; per uno a 30° dal muso, con 60° d'inclinazione, la firma quadruplica (il «picco in virata»); a uno di lato,
+  con 30°, toglie il picco dei fianchi e lascia il ventre (volume 2, capitolo C3).
 - **Per confronto** (dossier 01 §7.10, [B]): di fronte, in banda X, il Prizrak è circa dieci volte più visibile di un
   F-117 e cento volte meno di un MiG-29. Un radar che vede un MiG-29 a 200 km vi vede di fronte a circa 60 km.
 
@@ -66,7 +67,7 @@ altrove, uguali in tutte le bande salvo l'aerofreno. **Frontale** vuol dire entr
 | **Torretta fuori** (anche mentre esce, 4 s) | `T` | ×1,3 | ×1,5 | ×5 | — | da sotto 0,87 m² invece di 0,17 |
 | **Carrello fuori** | `C` | ×55 | — | ×55 | — | di fronte 1,7 m² invece di 0,03 |
 | **Flap** oltre 5° | `X`, `Y` | ×2,5 | ×2,5 fino a 60°, ×2 da 120° alla coda | ×2,5 davanti, ×2 dietro | — | di fronte 0,08 m² |
-| **Aerofreno**, oltre 5°, 20°, 35° | `W` | fino a ×10 | fino a ×2 di lato, ×3,2 dietro | — | fino a ×32, davanti | tutto aperto: di fronte 0,32 m², da sopra 2,3 |
+| **Aerofreno**, oltre 5°, 20°, 35° | `W` | fino a ×10 | fino a ×2 di lato, ×3,2 dietro | — | fino a ×32, davanti | tutto aperto: di fronte 0,32 m², da sopra 5,5 (2,3 a 20°) |
 | **Sportello del cannone** appena si apre | `U` | ×4 | ×4 fino a 60° | — | ×4, davanti | di fronte 0,13 m² |
 
 - **Più configurazioni si moltiplicano**: baie aperte e torretta fuori, da sotto, fanno ×275.
@@ -173,7 +174,7 @@ gli ESM NATO sono una lacuna del dossier 06 §8.1):
 Una volta al secondo ognuna controlla se vi sente, con la linea di vista sul terreno. Poi:
 1. **Identificato.** Sentito per 5 secondi in tutto (8 per l'RC-135), l'emettitore è riconosciuto.
 2. **Allerta.** Venti secondi dopo, la difesa è in allerta per tre minuti dall'ultima volta: le batterie valutano in 5
-   secondi invece di 15 e lanciano 3 secondi dopo l'aggancio invece di 6 (capitolo 3, §3.4.1).
+   secondi invece di 15 e lanciano 3 secondi dopo l'aggancio invece di 6 (capitolo 10, §10.4).
 3. **Il punto.** Due stazioni che vi sentono insieme danno la vostra posizione: il centro la passa alla batteria, che punta
    l'illuminatore anche senza avervi scoperti col radar (capitolo 6, §6.3).
 4. **La prova.** Ogni stazione che vi ha identificato è un indizio di grado 4 nelle mani della NATO (§5.11).
@@ -221,7 +222,7 @@ lasciatele così.
 | Ogni batteria I-HAWK | 60 km, con la vista libera e senza nubi | in allerta guarda meglio; se vi vede, va in allerta e il centro sa dove siete |
 | Le colonne NATO in marcia | 30 km | un terzo degli occhi, e il messaggio arriva con un minuto in più |
 | I caccia d'allarme | 5 km di giorno; di notte 400 m a luci spente, 8 km con le luci | vi si mettono di fianco e vi fotografano (§5.11) |
-| I piloti civili | 1500 m di giorno; di notte 300 m, 1500 con le luci di formazione | solo se vi state avvicinando; scansano e lo dicono al controllore (capitolo 12, §12.1.5) |
+| I piloti civili | 1500 m di giorno; di notte 300 m a luci spente, 1500 con le luci di formazione o di navigazione | solo se vi state avvicinando; scansano e lo dicono al controllore (capitolo 12, §12.1.5) |
 
 In pratica, di giorno a 1,5 km da una batteria vi vedono in meno di un minuto; al buio, a 3 km, no (capitolo 12, §12.1.4).
 Il rilievo e le nubi coprono. Sotto un bengala siete più visibili che al buio (capitolo 12, §12.1.4).

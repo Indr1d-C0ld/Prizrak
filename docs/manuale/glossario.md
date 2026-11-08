@@ -93,3 +93,114 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **PIP** | Product Improvement Program: i miglioramenti successivi degli HAWK, PIP I e PIP II (volume 3, capitolo 5) |
 | **NOAH** | Norwegian Adapted HAWK: gli HAWK norvegesi su basi aeree, dagli anni '80 (volume 3, capitolo 6) |
 | **REFORGER** | L'esercitazione annuale americana che portava truppe in Germania per rinforzare la NATO, fino al 1993 (volume 3, capitoli 5 e 9) |
+| **Passo, sotto-passo** | Lo scatto fisso della simulazione, 1/60 s; il modello di volo lo divide in due sotto-passi da 1/120 s (volume 2, capitolo A1) |
+| **RK4** | Runge-Kutta del quarto ordine: il metodo con cui il modello di volo avanza a ogni sotto-passo (volume 2, capitoli A1 e B1) |
+| **FMA** | Moltiplicazione e somma fuse in un'operazione sola: arrotonda una volta invece di due, e il risultato cambia da una macchina all'altra. Il motore la vieta (`-ffp-contract=off`) per restare deterministico (volume 2, capitolo A1) |
+| **Impronta** | Un numero di 16 cifre esadecimali che riassume qualcosa. Quella della scena si calcola dallo stato della simulazione ogni 600 passi (i punti di controllo del nastro) e a fine volo: due voli con la stessa impronta sono uguali bit per bit. Quella del pilota di prova è la sua a fine «Porta aperta»; quella dei dati riassume i file di `data/` (volume 2, capitoli A1 ed E6) |
+| **Nastro, nastro fedele** | Il file del replay (`.prz`, che comincia con `PRZRPLY7`): i comandi passo per passo, non il volo, che il gioco rifà. È fedele se rigiocato ridà le stesse impronte (volume 2, capitoli A1 ed E6; volume 1, capitolo 15) |
+| **Regola di compatibilità** | Una regola del volo che una versione nuova spegne per i nastri registrati prima, così quelli restano fedeli (volume 2, capitolo A1) |
+| **Piano locale** | Le coordinate del gioco, in metri: x a est, y a nord, z la quota, con l'origine al centro del teatro (volume 2, capitolo A2) |
+| **NED** | Assi nord, est, giù: la terna in cui si scrivono velocità e assetto dell'aereo (volume 2, capitoli A2 e B1) |
+| **MEZ (ora)** | L'ora dell'Europa centrale, UT + 1: l'ora di tutte le missioni. Da non confondere con la MEZ dei missili, qui sopra (volume 2, capitolo A2) |
+| **UT, UTC** | Tempo universale: l'ora di Greenwich, da cui si calcolano Sole, Luna ed eclissi (volume 2, capitolo A2) |
+| **WGS84, EGM2008** | L'ellissoide della Terra usato per latitudine e longitudine, e il modello del geoide da cui si misurano le quote del terreno (volume 2, capitolo A2) |
+| **ISA** | Atmosfera tipo internazionale: temperatura, pressione e densità standard secondo la quota, fino a 20 km nel gioco (volume 2, capitolo B1) |
+| **Modello di Dryden** | Il modello della turbolenza: raffiche casuali con la loro scala e la loro forza secondo la quota (volume 2, capitolo B1) |
+| **DATCOM, JSBSim** | Il metodo dell'aviazione americana per stimare i coefficienti aerodinamici dalla forma, e un simulatore di volo libero preso a confronto (volume 2, capitolo B1) |
+| **TSFC** | Consumo specifico di spinta: quanto carburante brucia il motore per ogni unità di spinta e di tempo (volume 2, capitolo B2) |
+| **Lapse** | Quanto resta della spinta al banco con la quota e il Mach (volume 2, capitolo B2) |
+| **Pompaggio** | Il flusso nel compressore si inverte: colpi, fiamme dallo scarico, spinta persa (volume 2, capitolo B2) |
+| **Autorotazione** | Il motore spento che gira trascinato dall'aria: tiene i giri bassi e si può riaccendere (volume 2, capitolo B2) |
+| **SDU-6S** | (СДУ) Il fly-by-wire del Prizrak, sul modello di quello del Su-27: la cloche chiede g in beccheggio e velocità di rollio (volume 2, capitolo B3; volume 1, capitolo 3) |
+| **OPR** | (ОПР) Il limitatore dei regimi limite del Su-27; nel Prizrak non lascia superare 24° d'incidenza (volume 2, capitolo B3) |
+| **Anti-windup** | Il freno all'integrale di un comando automatico: smette di accumulare quando l'attuatore è a fondo corsa o il limitatore lavora (volume 2, capitolo B3) |
+| **Direttore** | L'indicazione sull'HUD che dice dove portare l'aereo mentre si pilota a mano (volume 2, capitolo B3) |
+| **DISS** | (ДИСС) Il radar Doppler di navigazione: misura la velocità sul suolo e la deriva (volume 2, capitolo C7) |
+| **SNR** | Rapporto segnale/rumore: quanto l'eco supera il rumore del ricevitore (volume 2, capitolo C1) |
+| **Pfa** | Probabilità di falso allarme: quante volte il radar scambia il rumore per un eco (volume 2, capitolo C1) |
+| **Swerling 1** | Il modello di un eco che fluttua da un giro d'antenna all'altro: con questo si calcola la Pd (volume 2, capitolo C1) |
+| **M su N** | La regola della traccia: nasce quando ci sono almeno M scoperte sugli ultimi N passaggi del fascio (volume 2, capitolo C1) |
+| **Battuta** | La singola scoperta che un radar riporta, con la sua posizione e il suo errore; più battute fanno la traccia (volume 2, capitolo C1) |
+| **dBsm** | Decibel rispetto a un metro quadrato: 0 dBsm è 1 m², −10 dBsm 0,1 m² (volume 2, capitolo C3) |
+| **Catmull-Rom** | Un'interpolazione a curva liscia che passa per tutti i punti della tabella: la firma fra un azimut e l'altro (volume 2, capitolo C3) |
+| **Terra 4/3** | La Terra col raggio aumentato di un terzo: così si tiene conto di quanto l'aria piega le onde radar, e si calcola l'orizzonte (volume 2, capitolo C2) |
+| **Cono di silenzio** | Lo spazio sopra un radar, oltre l'elevazione massima del suo fascio, dove non vede (volume 2, capitolo C2) |
+| **Vista in basso** | La capacità di un radar di bordo di vedere un aereo contro il suolo; i radar a impulsi senza Doppler non l'hanno (volume 2, capitolo C2) |
+| **Clutter** | Gli echi che non sono bersagli: suolo, mare, pioggia. Nel gioco c'è solo quello della pioggia (volume 2, capitolo C2) |
+| **MDV** | Velocità minima rilevabile: sotto questa velocità radiale un radar MTI non vede (volume 2, capitolo C2) |
+| **Beaming** | Volare di traverso a un radar, perché la velocità radiale cada nel notch (volume 2, capitolo C2) |
+| **Multipath** | L'eco che arriva al radar anche per riflesso sul suolo o sul mare; nel gioco non c'è (volume 2, capitolo C2) |
+| **Lobi laterali** | Le direzioni secondarie in cui un'antenna emette e riceve poco: un radar forte si sente anche da lì (volume 2, capitoli C1 e C5) |
+| **Modello di Andrews** | La scoperta a occhio: la probabilità di essere visti cresce col tempo e con l'area apparente, se il contrasto supera la soglia (volume 2, capitolo C4) |
+| **Criterio di Schmidt-Appleman** | Dice se un motore lascia la scia, da temperatura, umidità, pressione e rendimento del motore (volume 2, capitolo C4) |
+| **NEI** | Irradianza equivalente al rumore: il segnale più debole che un sensore infrarosso distingue (volume 2, capitolo C4) |
+| **J/S, burn-through** | Rapporto fra il disturbo e l'eco che arrivano a un radar; la distanza sotto cui l'eco torna a superare il disturbo (volume 2, capitolo C5) |
+| **Home-on-jam** | Il missile che insegue la sorgente del disturbo invece dell'eco (volume 2, capitolo C5) |
+| **RGPO, VGPO** | Inganni che trascinano via la finestra di distanza o di velocità di un radar d'inseguimento (volume 2, capitolo C5) |
+| **Sova, Kaira** | (Сова, «civetta»; Кайра) La torretta elettro-ottica del Prizrak, nome fittizio, e quella vera del Su-24M su cui è modellata (volume 1, capitolo 7; volume 2, capitolo C6) |
+| **Criteri di Johnson** | Quante coppie di righe dell'immagine servono sul bersaglio per scoprirlo, riconoscerlo, identificarlo (volume 2, capitolo C6) |
+| **Legge di Koschmieder** | Il contrasto di un oggetto cala in modo esponenziale con la distanza, tanto più in fretta quanto minore è la visibilità (volume 2, capitolo C6) |
+| **Macchia** | Il punto illuminato dal laser della torretta, su cui si guidano le bombe laser (volume 2, capitolo C6) |
+| **ERA5** | La rianalisi meteorologica oraria del centro europeo ECMWF: da lì sono tarate le frequenze dei tempi del teatro (volume 2, capitolo E2) |
+| **IGRA2** | L'archivio NOAA dei radiosondaggi: i profili di temperatura e vento in quota (volume 2, capitolo E2) |
+| **NOAA** | L'agenzia americana per gli oceani e l'atmosfera (volume 2, capitoli A2 ed E2) |
+| **MIL-F-8785C** | La norma militare americana sulle qualità di volo, da cui viene il modello di Dryden della turbolenza (volume 2, capitoli B1 ed E2) |
+| **W20** | Il vento a 6 m dal suolo (20 piedi): fa la forza della turbolenza bassa (volume 2, capitoli B1 ed E2) |
+| **Legge di Hellmann** | Come cresce il vento con la quota vicino al suolo, a potenza (volume 2, capitolo E2) |
+| **LWC** | Il contenuto d'acqua liquida di una nube, in grammi per metro cubo: fa il ghiaccio (volume 2, capitolo E2) |
+| **ITU-R P.838, Marshall-Palmer** | La raccomandazione internazionale sull'attenuazione delle onde radar nella pioggia, e la relazione fra i dBZ e i millimetri di pioggia all'ora (volume 2, capitoli C2 ed E2) |
+| **Legge di Kruse e Kim** | Quanto la foschia spegne il raggio laser, dalla visibilità (volume 2, capitoli C6 ed E2) |
+| **Legge di Ward** | Il passaggio dai lux della scena alla luminosità dello schermo (volume 2, capitoli E2 e G) |
+| **Kasten–Czeplak, Kasten–Young** | Quanta luce del Sole passa sotto le nubi; quanta aria attraversa il raggio del Sole secondo l'altezza (volume 2, capitolo E2) |
+| **Haurwitz, Brutsaert, Bolz** | Le formule della luce del Sole a cielo sereno, della radiazione infrarossa del cielo e del suo aumento con le nubi, nel bilancio termico del suolo (volume 2, capitolo E2) |
+| **Crossover** | L'ora, all'alba e al tramonto, in cui un oggetto e il suo fondo hanno la stessa temperatura: l'immagine termica non lo distingue (volume 2, capitolo E2) |
+| **RVR** | Portata visuale di pista: quanto si vedono le luci lungo la pista (volume 2, capitolo E2) |
+| **ATIS, QNH** | Il bollettino registrato di un aeroporto; la pressione riportata al livello del mare, da mettere sull'altimetro (volume 2, capitolo E2) |
+| **DEM, DSM** | Griglia delle quote del suolo; la stessa con le chiome degli alberi e i tetti dentro (volume 2, capitolo E3) |
+| **GLO-90** | Il Copernicus DEM a circa 90 m, fatto dai dati del satellite radar tedesco TanDEM-X: la base del terreno del gioco. È un DSM (volume 2, capitolo E3) |
+| **CORINE** | La carta europea dell'uso del suolo (qui quella del 1990, CLC1990), distribuita dall'Agenzia europea dell'ambiente (EEA): le classi del suolo del gioco (volume 2, capitolo E3) |
+| **OSM, ODbL** | OpenStreetMap, la carta libera da cui vengono strade, ferrovie, oggetti ed elettrodotti (scaricati col servizio Overpass), e la sua licenza (volume 2, capitolo E3) |
+| **D8** | Il deflusso a otto direzioni: ogni cella del terreno scarica l'acqua nella vicina più in pendenza (volume 2, capitolo E3) |
+| **Timbro** | Un cratere sommato alla griglia delle quote: la buca che una cella da 90 m non saprebbe contenere (volume 2, capitolo E3) |
+| **BFS, BGS** | Il controllo del traffico aereo della RFT; la polizia di frontiera della RFT (volume 2, capitolo E4) |
+| **OAT** | Traffico aereo operativo: i voli militari, coi loro codici di transponder (volume 2, capitolo E4) |
+| **Modo 3/A, modo C** | Le risposte del transponder: il codice a quattro cifre e la quota (volume 2, capitolo E4) |
+| **Link 11** | Il collegamento dati NATO con cui l'E-3 passa le tracce al CRC (volume 2, capitolo E4) |
+| **DHS** | (Diensthabendes System) Il turno d'allarme della difesa aerea dell'est: coppie di caccia pronte (volume 2, capitolo E4) |
+| **Pratica** | Nel gioco: una traccia ignota per cui la catena dei caccia d'allarme si è aperta (volume 2, capitolo E4) |
+| **Alpha, Tango** | Nella fraseologia NATO, lo scramble vero e quello d'esercizio (volume 2, capitolo E4) |
+| **Flush** | Un reggimento sovietico tutto in aria in pochi minuti (volume 2, capitolo E4) |
+| **Zveno** | (Звено) La sezione sovietica di quattro aerei (volume 2, capitolo E4) |
+| **Krug, KRUG** | (Круг) Il sistema missilistico SA-4 del Patto; e, maiuscolo, il nominativo della guida caccia del Patto nel gioco, come STRAWBASKET per la NATO (volume 2, capitolo E4; volume 3, capitolo 7) |
+| **BRASS MONKEY** | L'avviso radio a un aereo occidentale che punta verso est, verso il confine (volume 2, capitolo E4) |
+| **Seme** | Il numero da cui vengono, con funzioni deterministiche, tutte le scelte «a caso» di una missione o di un volo (volume 2, capitoli A1 ed E5) |
+| **xoshiro256\*\*, splitmix64** | I due generatori di numeri pseudo-casuali del gioco: il primo a sequenza, il secondo per le estrazioni senza stato, che dipendono solo dal seme e dalle chiavi (volume 2, capitoli A1 ed E5) |
+| **FNV-1a** | La funzione con cui si calcolano le impronte (volume 2, capitoli A1 ed E5) |
+| **Varint, zigzag** | Il modo di scrivere gli interi nel nastro: a lunghezza variabile, 7 bit per byte; e coi negativi piccoli tenuti corti (volume 2, capitolo E6) |
+| **Little endian** | L'ordine dei byte col meno significativo prima, nei file del gioco (volume 2, capitoli E3, E6 e G) |
+| **TOML** | Il formato di testo dei file di missione e di dati (volume 2, capitolo E5) |
+| **Codice R-, codice partita** | Il codice della partita veloce, `R-ABCDE-SSSSSS`, che la rifà uguale; e il codice partita della visione, per ogni missione, che non c'è ancora. Il codice di missione del briefing è un'altra cosa: l'autenticazione (volume 2, capitolo E5; volume 1, capitolo 14) |
+| **Retino, matrice di Bayer** | La trama fissa di soglie 4×4, legata allo schermo, che dà i mezzi toni coi 256 colori (volume 2, capitolo G) |
+| **Colormap, rampa** | La tabella che dà a un colore della palette la sua luce o la sua foschia senza mescolare i colori; i gradini di un materiale dal più scuro al più chiaro (volume 2, capitolo G) |
+| **Z-buffer** | La memoria della profondità di ogni pixel: un pixel si scrive solo se è più vicino (volume 2, capitolo G) |
+| **Gouraud** | L'ombreggiatura che sfuma la luce fra i vertici di una faccia (volume 2, capitolo G) |
+| **CIELAB** | Lo spazio dei colori in cui le distanze seguono l'occhio: lì si cerca il colore più vicino per le colormap (volume 2, capitolo G) |
+| **FNT2, VOX1** | I formati nostri dei caratteri e delle voci della radio (volume 2, capitolo G) |
+| **EGA, VGA, SVGA** | Le schede grafiche del PC dell'epoca: 16 colori; 256 colori; risoluzioni più alte (volume 2, capitolo G) |
+| **DAC** | Il convertitore della VGA che dà il colore alle 256 voci: cambiarlo cambia tutto lo schermo senza ridisegnare (volume 2, capitolo G) |
+| **Sharp bilinear** | L'ingrandimento a multiplo intero, nitido, seguito da uno sfumato fino alla misura della finestra (`F10`; volume 2, capitolo G) |
+| **MT-32, Sound Blaster, OPL** | Il modulo sonoro Roland dell'epoca e la scheda audio Creative col suo chip Yamaha a sintesi FM: le due musiche del gioco ne imitano il carattere (volume 2, capitolo G) |
+| **RMS** | Il valore efficace di un segnale: il livello dei suoni (volume 2, capitolo G) |
+| **Squelch** | La soglia che apre l'audio della radio solo quando qualcuno trasmette (volume 2, capitolo G) |
+| **CC0, CC-BY, Freesound** | Le licenze Creative Commons, pubblico dominio e con attribuzione; l'archivio di suoni da cui vengono gli originali (volume 2, capitolo G) |
+| **Piper** | Il sintetizzatore vocale usato solo per preparare le voci della radio (volume 2, capitoli E4 e G) |
+| **SDL3** | La libreria della finestra, degli ingressi e dell'audio del gioco (volume 2, capitolo G) |
+| **Lotto largo** | L'elenco delle armi che il Prizrak potrebbe portare, del dossier 21 §10.1, da cui il gioco sceglie (volume 3, capitolo 7) |
+| **AKU-470, AKU-58** | (АКУ) I lanciatori a espulsione dei missili nelle baie: aria-aria il primo, aria-superficie il secondo (volume 3, capitolo 7) |
+| **Kremniy-2, 2M** | (Кремний) Il vecchio IFF sovietico, coi filtri cambiati a mano: nel 1986 non parla col Parol' (volume 3, capitolo 7) |
+| **A esito** | Un'arma che nel gioco non vola: decide il colpo con una probabilità (volume 3, capitolo 7) |
+| **FRR, FRA** | Reggimento e battaglione missilistico contraerei della NVA (Fla-Raketenregiment, -abteilung) (volume 3, capitolo 7) |
+| **FlaRakBtl** | Battaglione missilistico contraereo della Luftwaffe (Flugabwehrraketenbataillon) (volume 3, capitolo 7) |
+| **ADA, ACR** | Artiglieria contraerei dell'esercito americano (i battaglioni come «1-1 ADA»); reggimento di cavalleria corazzata (volume 3, capitolo 7) |
+| **TFW, TFS** | Stormo e squadriglia da caccia tattici dell'aviazione americana (volume 3, capitolo 7) |
+| **JG, JaBoG** | Stormo da caccia (della Luftwaffe e della NVA) e stormo da cacciabombardieri della Luftwaffe (volume 3, capitolo 7) |

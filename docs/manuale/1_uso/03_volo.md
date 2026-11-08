@@ -126,7 +126,7 @@ Il Relyef identificato è una prova per la NATO, come ogni emissione (capitolo 1
 
 Un punto troppo stretto per la virata, cioè dentro il cerchio che l'aereo può descrivere, non si prende virando: il SAU prosegue dritto finché il punto non ne è uscito, poi torna indietro. Il punto conta come passato solo quando ci si arriva davvero, cioè entro il raggio della missione (2 km): non è un sorvolo esatto. Punti troppo ravvicinati costano giri larghi: a 850 km/h il raggio di virata è quasi 7 km.
 
-**Il limite della zona viene prima del punto.** In ROTTA il SAU calcola se riesce ancora a girarsi verso il centro del teatro senza passare il limite (capitolo 12, §12.4.1). Quando non ha più margine scrive «SAU: LIMITE DELLA ZONA, RIENTRO», vira dalla parte che tiene dentro e riprende appena ha spazio. Se gli capita di nuovo per lo stesso punto, a quella velocità il punto non si prende: scrive «TROPPO VICINO AL LIMITE: SAU IN QUOTA» e lascia a voi. A manetta piena, oltre 1100 km/h, il raggio di virata è di 13 km e succede spesso. Solo ROT è protetto: in QUOTA e a mano il limite resta affar vostro.
+**Il limite della zona viene prima del punto.** In ROTTA il SAU calcola se riesce ancora a girarsi verso il centro del teatro senza passare il limite (capitolo 12, §12.4.1). Quando non ha più margine scrive «SAU: LIMITE DELLA ZONA, RIENTRO», vira dalla parte che tiene dentro e riprende appena ha spazio. Se gli capita di nuovo per lo stesso punto, a quella velocità il punto non si prende: scrive «TROPPO VICINO AL LIMITE: SAU IN QUOTA» e lascia a voi. A manetta piena, oltre 1100 km/h, il raggio di virata è di 11 km e succede spesso. Solo ROT è protetto: in QUOTA e a mano il limite resta affar vostro.
 
 ## 3.5 L'HUD
 
@@ -174,7 +174,7 @@ CRITICO) e, più avanti, la pagina di volo.
 
 - **Accelerazione dei motori:** dal minimo al massimale servono circa 4 secondi al suolo, di più in quota.
 - **Postbruciatore:** si accende solo con i motori al massimale e dopo circa un secondo. La spinta sale del 65%, ma il
-  consumo si moltiplica: a pieno postbruciatore al suolo, due motori bruciano circa 800 kg al minuto.
+  consumo si moltiplica: a pieno postbruciatore al suolo, due motori bruciano circa 750 kg al minuto.
 - **Riserva:** la missione di prova parte con 4650 kg, metà del pieno.
 
 ### 3.6.1 Lo stato del mezzo e i danni

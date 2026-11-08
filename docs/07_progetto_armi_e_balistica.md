@@ -80,7 +80,7 @@ Prima di accettare un nodo:
 
 1. `engine/costruisci.sh`: tutte le prove passano, nuove comprese;
 2. **impronta del pilota di prova**: invariata, oppure cambiata con scritto perché, quanto, e passi ed esito;
-3. **nastri di prima fedeli**: n54, n67, n70, n70c, «Porta aperta» della regia; ogni comportamento nuovo dietro una regola di `RegoleVolo` spenta per i nastri di prima e fuori dal nastro, come `awacs` e `correzioni_072`;
+3. **nastri di prima fedeli**: l'insieme di riferimento in `prova_a_mano/nastri_riferimento/` (vedi il suo `LEGGIMI.txt`) e «Porta aperta» della regia. I vecchi n54, n67, n70 e n70c non esistono più: stavano in scratchpad cancellati (8/11/2026); ogni comportamento nuovo dietro una regola di `RegoleVolo` spenta per i nastri di prima e fuori dal nastro, come `awacs` e `correzioni_072`;
 4. ogni numero nuovo ha la fonte e la confidenza [A]/[M]/[B], oppure è scritto STIMA o PROPOSTA DI GIOCO;
 5. README del motore, manuale e appendice A aggiornati; righe nel registro del §7.
 
@@ -219,6 +219,7 @@ Chiesti dall'utente l'8/11/2026, da seguire con la stessa cura:
 - Indice e glossario li aggiorna l'orchestratore, con i termini segnalati dalle sessioni.
 - **IFF PERICOLO**: da decidere dopo il dossier 32 (Kremniy-2, Parol, fuoco amico).
 - **Interfaccia configurabile al decollo**: richiede un formato di nastro nuovo, come il carico. Deciso: entra nel nodo 75, con un solo cambio di formato per carico e interfaccia.
+- **Correzione 0.72.8**, dopo l'unione della 0.72.7: i difetti trovati rileggendo il volume 2. Già verificati: l'esercizio 14 senza celle (`meteo.cpp:296`), le nubi sempre nello stesso verso (`meteo.cpp:119`), la base della previsione presa dal primo strato (`meteo.cpp:310`), l'impronta dei dati senza `data/mondo` e `data/carta`. Da verificare prima: l'alone dell'HUD di notte, il radar distrutto che vede, le batterie NATO liberate anche da una bomba nella RDT.
 - **Post per X**: la sottosessione `post-x` (`local_69ac0c4e…`) scrive un post a ogni nodo chiuso e a ogni stadio, su avviso dell'orchestratore.
 
 ## 7. Registro delle decisioni
@@ -246,3 +247,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Cassette e dispensatori fuori dal lotto (RBK-250, RBK-500, blocchi BKF) | U | 21 §10.1 |
 | 8/11/2026 | R-27T e R-24 fuori dalle baie: l'AKU-470 espelle solo l'R-27R | U, D | 29 §4.3 |
 | 8/11/2026 | Puntamento, aggancio e cannone (uso, munizioni, sportello) da progettare a parte prima dei nodi 76–77 | U | A5, docs/08 |
+| 8/11/2026 | Nastri di riferimento fissi in `prova_a_mano/nastri_riferimento/`, fuori da git: i vecchi n54–n70c erano andati persi con gli scratchpad | G | §4 fase C |
+| 8/11/2026 | Correzione 0.72.8 per i difetti del volume 2, dopo la 0.72.7 | U | §6bis |
