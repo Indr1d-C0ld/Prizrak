@@ -194,6 +194,7 @@ public:
     double contatto_ms() const { return contatto_ms_; }   // l'ultimo contatto col suolo
     double contatto_m() const { return contatto_m_; }     // quanto dopo la soglia
     const GuidaAtterraggio& guida() const { return guida_; }
+    PistaGuida pista_sosna() const;                       // la nostra pista: per gli esercizi (nodo 71)
     void guida_su(const std::string& nome);               // per le prove e per il rientro
     double paracadute_aperto() const { return parac_f_; }
     bool paracadute_perso() const { return parac_stato_ == 3; }
@@ -914,6 +915,7 @@ private:
     // Il traffico aereo (nodo 48): solo da vedere, come le strade. Si carica al primo disegno
     std::unique_ptr<CalendarioAereo> calendario_;
     bool calendario_provato_ = false;
+    std::string regime_calendario_;   // il regime fissato con cui è stato fatto il calendario
     std::vector<std::unique_ptr<Modello>> modelli_voli_;   // uno per tipo, al primo che si vede
     std::vector<Istanza> voli_istanze_;
     std::vector<PuntinoMondo> voli_puntini_;

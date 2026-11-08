@@ -104,7 +104,7 @@ void ScenaMissione::applica_partenza() {
         partenza_salvata_ = true;
     }
     std::copy(std::begin(partenza_carta_), std::end(partenza_carta_), dm_.partenza);
-    da_base_ = dm_.decollo && !opzioni_.regole.partenza_in_volo;
+    da_base_ = dm_.decollo && (!opzioni_.regole.partenza_in_volo || dm_.esercizio.attivo());   // un esercizio che decolla, decolla
     dm_.atterra = da_base_ && !opzioni_.regole.fine_al_punto;
     double anticipo = 0.0;
     if (da_base_) {
@@ -351,7 +351,7 @@ void ScenaMissione::disegna_pausa(Tela& t) {
 
 const char* ScenaMissione::brano() const {
     switch (fase_) {
-        case Fase::scelta: case Fase::opzioni: case Fase::rapida: case Fase::editor: return "tema";
+        case Fase::scelta: case Fase::opzioni: case Fase::rapida: case Fase::editor: case Fase::addestramento: return "tema";
         case Fase::briefing: return "briefing";
         case Fase::replay: return nullptr;
         case Fase::debriefing: {
@@ -386,6 +386,7 @@ void ScenaMissione::carica_stato() {
 }
 
 void ScenaMissione::scegli_ordine(int i) {
+    da_addestramento_ = false;
     const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
     nome_missione_ = std::filesystem::path(o.file).stem().string();
     dm_ = DatiMissione::carica(o.file, volo_->terreno());
@@ -575,7 +576,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
     std::copy(legno_.begin(), legno_.end(), t.riga(0));
     ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
     stampino_.disegna(t, 320, 34, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro, tinta::PENNA + 1, Allinea::centro);
-    a14_.disegna(t, 320, 60, "ORDINI", tinta::S_NERO, Allinea::centro);
+    a14_.disegna(t, 320, 52, "ORDINI", tinta::S_NERO, Allinea::centro);
     for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
         const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
         const Rettangolo q = riga_ordine(i);
@@ -608,7 +609,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
     if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 427, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
     b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
-    for (const auto& [r, testo] : {std::pair{BOTTONE_VELOCE, "PARTITA VELOCE: 9"}, std::pair{BOTTONE_EDITOR, "EDITOR DELL'ORDINE: 0"}}) {
+    for (const auto& [r, testo] : {std::pair{BOTTONE_VELOCE, "PARTITA VELOCE: 9"}, std::pair{BOTTONE_ADDESTRAMENTO, "ADDESTRAMENTO: A"}, std::pair{BOTTONE_EDITOR, "EDITOR DELL'ORDINE: 0"}}) {
         t.cornice(r.x, r.y, r.w, r.h, tinta::MATITA_ROSSA);
         b7_.disegna(t, r.x + r.w / 2, r.y + 3, testo, tinta::MATITA_ROSSA, Allinea::centro);
     }
@@ -706,6 +707,7 @@ void ScenaMissione::decolla() {
 
 bool ScenaMissione::ingrandita() const {
     if (fase_ == Fase::opzioni || fase_ == Fase::volo) return true;   // Esc torna indietro o apre la pausa; si esce dalla pausa
+    if (fase_ == Fase::rapida || fase_ == Fase::editor || fase_ == Fase::addestramento) return true;   // Esc torna agli ordini, come dicono quei fogli (0.71: prima usciva dal gioco)
     if (fase_ == Fase::replay) return !replay_->ripreso() || replay_->ingrandita();
     return fase_ == Fase::volo && volo_->ingrandita();
 }
@@ -744,7 +746,7 @@ void ScenaMissione::fine_volo() {
     debriefing_prepara();
     ultimo_replay_.clear();
     // fra le sortite passa il tempo: quel che si è rotto resta, le colonne vanno avanti, qualcosa viene riparato
-    if (!ordini_.empty()) {
+    if (!ordini_.empty() && !missione_->addestramento()) {
         // la tensione delle forze della missione era un'ipotesi del volo: al teatro resta quel che il volo ha aggiunto
         const double aggiunta = std::max(dm_.tensione_minima - stato_.tensione, 0.0);
         stato_ = volo_->chiudi_sortita(registro_.secondi());
@@ -782,10 +784,14 @@ void ScenaMissione::nuova() {
     if (da_base_) volo_->imposta_partenza_a_terra(dm_.partenza[0], dm_.partenza[1], dm_.partenza[3], CARBURANTE_DECOLLO);
     else volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
     volo_->imposta_rotta(piano_, dm_.raggio_punto_m);
-    dm_.guerra = dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_;
+    // l'addestramento non è una sortita: si vola nel teatro in pace, senza quel che la guerra ha già rotto, e il teatro non cambia
+    const bool addestra = dm_.esercizio.attivo();
+    const StatoTeatro vuoto{};
+    const StatoTeatro& teatro = addestra ? vuoto : stato_;
+    dm_.guerra = !addestra && (dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_);
     {
         // la carta di questa sortita: col nome, il giorno e il numero. Sul foglio degli ordini, e sul blocco in cabina
-        const CartaDelGiorno carta = CartaDelGiorno::genera((volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ std::hash<std::string>{}(dm_.nome), dm_.giorno_anno, stato_.sortite);
+        const CartaDelGiorno carta = CartaDelGiorno::genera((volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ std::hash<std::string>{}(dm_.nome), dm_.giorno_anno, teatro.sortite);
         volo_->carta_missione(carta);
         dm_.codice_missione = carta.codice_missione;
         dm_.scrivi_righe();
@@ -818,12 +824,13 @@ void ScenaMissione::nuova() {
     registro_.testa.seme = volo_->difesa() ? volo_->difesa()->seme() : 0;
     registro_.testa.piano = piano_;
     // le forze della missione: se si parte con più tensione di quella del teatro, vale per questo volo e va sul nastro
-    StatoTeatro in_volo = stato_;
-    if (dm_.tensione_minima > in_volo.tensione || tensione_alzata_) {
+    StatoTeatro in_volo = teatro;
+    if (addestra || stato_esercizio_ || dm_.tensione_minima > in_volo.tensione || tensione_alzata_) {
         in_volo.tensione = std::max(in_volo.tensione, dm_.tensione_minima);
-        volo_->imposta_stato(in_volo);   // anche per tornare indietro, se l'editor l'ha abbassata
+        volo_->imposta_stato(in_volo);   // anche per tornare indietro, se l'editor l'ha abbassata, o dopo un esercizio
     }
-    tensione_alzata_ = dm_.tensione_minima > stato_.tensione;
+    stato_esercizio_ = addestra;
+    tensione_alzata_ = !addestra && dm_.tensione_minima > teatro.tensione;
     registro_.testa.stato = in_volo.vuoto() && in_volo.tensione == 0.0 ? std::string{} : in_volo.in_testo();
     registro_.testa.testo_missione.clear();
     {
@@ -843,20 +850,25 @@ void ScenaMissione::nuova() {
     foto_h_ = 104;
     foto_.assign(static_cast<std::size_t>(foto_w_) * foto_h_, tinta::FOTO + 8);
     const DifesaAerea* d = volo_->difesa();
-    if (!d || d->istanze().empty()) return;
     double cx = 0, cy = 0, cz = 0;
     int n = 0;
-    for (const auto& e : d->elementi())
-        if (e.posto.empty() && (e.ruolo == "hpi" || e.ruolo == "par")) {
-            const Istanza& ist = d->istanze()[e.istanza];
-            cx += ist.x, cy += ist.y, cz += ist.z, ++n;
-        }
-    if (n == 0) return;
-    cx /= n, cy /= n, cz /= n;
-    // di una missione su un altro bersaglio la foto è sul suo punto B
-    if (!dm_.posto.empty() || !dm_.colonna.empty() || dm_.punto_raggio_m > 0.0 || !contiene_hpi(dm_.primari))
-        for (const auto& q : piano_)
-            if (q.nome == "B") cx = q.x, cy = q.y, cz = volo_->terreno().quota(q.x, q.y);
+    if (addestra && !dm_.rotta.empty()) {
+        // dell'esercizio, il primo punto: la pista, la zona
+        cx = dm_.rotta.front().x, cy = dm_.rotta.front().y, cz = volo_->terreno().quota(cx, cy);
+    } else {
+        if (!d || d->istanze().empty()) return;
+        for (const auto& e : d->elementi())
+            if (e.posto.empty() && (e.ruolo == "hpi" || e.ruolo == "par")) {
+                const Istanza& ist = d->istanze()[e.istanza];
+                cx += ist.x, cy += ist.y, cz += ist.z, ++n;
+            }
+        if (n == 0) return;
+        cx /= n, cy /= n, cz /= n;
+        // di una missione su un altro bersaglio la foto è sul suo punto B
+        if (!dm_.posto.empty() || !dm_.colonna.empty() || dm_.punto_raggio_m > 0.0 || !contiene_hpi(dm_.primari))
+            for (const auto& q : piano_)
+                if (q.nome == "B") cx = q.x, cy = q.y, cz = volo_->terreno().quota(q.x, q.y);
+    }
     Tela t;
     const Rettangolo r{0, 0, foto_w_, foto_h_};
     // la foto è di giorno, anche se si parte di notte: l'ha scattata la ricognizione
@@ -937,12 +949,20 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
         case Fase::editor:
             passo_editor(c);
             break;
+        case Fase::addestramento:
+            passo_addestramento(c);
+            break;
         case Fase::scelta:
             if (c.mfd_tasto >= 0 && c.mfd_tasto < static_cast<int>(ordini_.size())) ordine_scelto_ = c.mfd_tasto;
             // la partita veloce e l'editor: i due bottoni in basso, o i tasti 9 e 0
             if (c.mfd_tasto == 8 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_VELOCE.x && c.clic.x < BOTTONE_VELOCE.x + BOTTONE_VELOCE.w && c.clic.y >= BOTTONE_VELOCE.y && c.clic.y < BOTTONE_VELOCE.y + BOTTONE_VELOCE.h)) {
                 ed_messaggio_.clear();
                 fase_ = Fase::rapida;
+                break;
+            }
+            if (c.asservire || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_ADDESTRAMENTO.x && c.clic.x < BOTTONE_ADDESTRAMENTO.x + BOTTONE_ADDESTRAMENTO.w && c.clic.y >= BOTTONE_ADDESTRAMENTO.y && c.clic.y < BOTTONE_ADDESTRAMENTO.y + BOTTONE_ADDESTRAMENTO.h)) {
+                ed_messaggio_.clear();
+                apri_addestramento();
                 break;
             }
             if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= BOTTONE_EDITOR.x && c.clic.x < BOTTONE_EDITOR.x + BOTTONE_EDITOR.w && c.clic.y >= BOTTONE_EDITOR.y && c.clic.y < BOTTONE_EDITOR.y + BOTTONE_EDITOR.h)) {
@@ -976,7 +996,8 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
         case Fase::debriefing:
             debriefing_comandi(c);
             if (c.conferma) {
-                if (ordini_.empty()) nuova();
+                if (da_addestramento_) apri_addestramento();
+                else if (ordini_.empty()) nuova();
                 else {
                     aggiorna_ordini();
                     fase_ = Fase::scelta;
@@ -1003,12 +1024,14 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     if (fase_ == Fase::replay) replay_->disegna(t, alfa, d);
     else if (fase_ == Fase::volo) {
         volo_->disegna(t, in_pausa_ ? 1.0 : alfa, d);
+        if (missione_->addestramento()) disegna_striscia_esercizio(t);
         if (in_pausa_) disegna_pausa(t);
     }
     else if (fase_ == Fase::briefing) disegna_briefing(t);
     else if (fase_ == Fase::scelta) disegna_scelta(t);
     else if (fase_ == Fase::rapida) disegna_rapida(t);
     else if (fase_ == Fase::editor) disegna_editor(t);
+    else if (fase_ == Fase::addestramento) disegna_addestramento(t);
     else if (fase_ == Fase::opzioni) disegna_opzioni(t);
     else disegna_debriefing(t);
     if (avviso_aiuti_ > 0) {

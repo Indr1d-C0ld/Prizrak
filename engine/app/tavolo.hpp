@@ -59,6 +59,19 @@ inline void cerchio(Tela& t, int cx, int cy, int r, std::uint8_t c, int tratto =
 }
 
 
+// il nome di un regime del meteo sui fogli: l'editor, il volo libero
+inline const char* nome_regime(const std::string& r) {
+    if (r.empty()) return "QUELLO DEL TEATRO";
+    if (r == "tavola5") return "SERENO, ARIA FERMA";
+    if (r == "sereno") return "ALTA PRESSIONE";
+    if (r == "strato") return "STRATO BASSO";
+    if (r == "prefrontale") return "PREFRONTALE";
+    if (r == "settore_caldo") return "SETTORE CALDO";
+    if (r == "fronte_freddo") return "FRONTE FREDDO, TEMPORALI";
+    if (r == "postfrontale") return "POSTFRONTALE, CUMULI";
+    return "ALTRO";
+}
+
 // righe a capo entro `colonne` caratteri; le continuazioni rientrano di `rientro` spazi
 inline std::vector<std::string> a_capo(const std::string& testo, std::size_t colonne, std::size_t rientro) {
     std::vector<std::string> out;

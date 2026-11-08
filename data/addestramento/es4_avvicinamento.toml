@@ -1,0 +1,93 @@
+# Esercizio 4 «Avvicinamento nelle nubi» (nodo 71): discesa sull'asse e finale con lo strato basso, fino all'atterraggio. Letto da engine/app/missione.cpp
+# e giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitolo 13. Il profilo di discesa viene dal MiG-21 (dossier 25 §E1: 15 m/s fino a 1000 m,
+# poi 10 fino a 600, poi il sentiero), la base dello strato dal file del meteo (350 m). Partenza a 28 km dalla soglia della Sosna, sull'asse (60°): il
+# punto è calcolato con la proiezione del terreno. Le soglie sono PROPOSTA DI GIOCO.
+
+nome = "Avvicinamento nelle nubi"
+ordine = 4
+data = "17 ottobre 1986"
+ora_partenza = [9, 0, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Da 28 km, sull'asse della Sosna: discesa nelle nubi, finale sulle barre, atterraggio sotto uno strato a 350 m."
+difficolta = "2ª CLASSE · TEMPO DIFFICILE"
+
+[meteo]
+regime = "strato"
+vento_m_s = 6.0
+
+[partenza]
+lat = 50.6783
+lon = 10.4805
+sul_terreno_m = 1700.0
+prua = 60.0
+
+[[rotta]]
+nome = "SOSNA"
+lat = 50.810
+lon = 10.840
+tempo_s = 0
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "4"
+classe = "2ª CLASSE"
+zona = { lat = 50.750, lon = 10.660, raggio_km = 30.0 }
+
+[[esercizio.fase]]
+nome = "Discesa sull'asse"
+compito = "SULL'ASSE: 600 M SULLA PISTA A 12 KM DALLA SOGLIA, 450 KM/H, CARRELLO GIÙ"
+fine = "finale_km"
+valore = 12
+misure = [
+  { cosa = "asse", soglie = [300, 600, 1000], dopo_s = 20 },
+  { cosa = "velocita", valore = 450, soglie = [30, 50, 80], dopo_s = 40 },
+]
+
+[[esercizio.fase]]
+nome = "Finale"
+compito = "SUL SENTIERO DI 2°40': 340 KM/H, FLAP GIÙ, TOCCA A 250 M DALLA SOGLIA"
+fine = "contatto"
+misure = [
+  { cosa = "course", soglie = [0.5, 1.0, 2.0], dopo_s = 10 },
+  { cosa = "sentiero", soglie = [0.3, 0.6, 1.0], dopo_s = 10 },
+  { cosa = "velocita", valore = 340, soglie = [20, 35, 50], dopo_s = 20 },
+  { cosa = "contatto", soglie = [1.5, 2.5, 3.5] },
+  { cosa = "soglia", valore = 250, soglie = [150, 300, 500] },
+]
+
+[[esercizio.fase]]
+nome = "Corsa"
+compito = "SULL'ASSE: PARACADUTE, FRENI, FERMATI SULLA PISTA"
+fine = "fermo"
+misure = [
+  { cosa = "asse", soglie = [5, 10, 20] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La pista"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Strato a 350 m, visibilità",
+  "   scarsa: la pista si vede solo",
+  "   alla fine.",
+  "",
+  "2. Si parte a 28 km, sull'asse:",
+  "   15 m/s fino a 1000 m, 10 fino",
+  "   a 600; a 12 km 600 m, 450",
+  "   km/h e carrello giù.",
+  "3. Finale sulle barre del PRMG,",
+  "   340 km/h; si tocca a 250 m",
+  "   dalla soglia.",
+  "",
+  "La guida (tasto ;) accende le",
+  "barre. Il voto: da 2 a 5.",
+]

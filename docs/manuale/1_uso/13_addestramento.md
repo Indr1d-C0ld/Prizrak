@@ -1,0 +1,158 @@
+# Capitolo 13 — Addestramento e carriera
+
+*Stato: nel gioco gli esercizi a fasi col voto e il volo libero (nodo 71 del motore, versione 0.71.0, 8/11/2026); da
+scrivere la carriera: gradi, classi, decorazioni, statistiche (visione §10.6). Riferimenti: dossier 05 §3.2, §3.4 e §4
+(il ciclo di reparto, le fasce di quota, le classi), dossier 25 §E1–§E3 (la korobochka, il rientro, le velocità del
+T-6S); gli esercizi sono i file di `data/addestramento`, il giudice è `engine/app/esercizio.cpp`.*
+
+Nel reggimento sovietico si vola per esercizi: ognuno ha un numero, un compito diviso in elementi e, per ogni elemento,
+gli scarti ammessi per il 5, il 4 e il 3. Dopo il volo l'analisi (разбор полётов) confronta il volato col previsto e dà
+il voto, da 2 a 5 (dossier 05 §3.2, §8.1). Le classi di pilota si conquistano così: la 3ª di giorno col tempo semplice
+(ПМУ), la 2ª anche col tempo difficile (СМУ) e di notte (dossier 05 §4.1).
+
+## 13.1 Il foglio dell'addestramento
+
+Dalla scheda degli ordini: **ADDESTRAMENTO**, in cima al centro, o il tasto **A**. A sinistra gli esercizi, poi il
+**volo libero**; clic o tasto del numero per sceglierne uno. A destra la scheda dell'esercizio scelto: le fasi, e per
+ogni misura le tre soglie, del 5, del 4 e del 3. Sotto, di che si tratta. **Invio** o **AL BRIEFING** va al briefing,
+**Esc** o **TORNA AGLI ORDINI** torna indietro.
+
+Un esercizio si vola come una missione: il briefing col foglio dell'esercizio, la carta e la foto del primo punto (la
+pista, la zona); il volo; il debriefing. Dal debriefing **Invio** torna al foglio dell'addestramento.
+
+**L'addestramento non è una sortita.** Si vola nel teatro com'è in pace, senza quel che la guerra ha già rotto e senza
+la tensione delle sortite, e alla fine il teatro non cambia: niente ore che passano, niente pezzi rotti, e la macchina
+persa in addestramento non manca alla flotta. Di là dal confine però la NATO c'è, e guarda: ogni esercizio ha la sua
+zona, e chi ne esce prende 2. Proposta di gioco: nella realtà una macchina persa è persa.
+
+## 13.2 Come si giudica
+
+Ogni esercizio è fatto di **fasi**, una dopo l'altra. Una fase ha un **compito**, una **condizione** che la chiude e le
+**misure** da tenere mentre dura. Per ogni misura il giudice tiene lo **scarto peggiore**: dal valore da tenere, oppure,
+per il contatto, la velocità di discesa stessa. Il voto dell'elemento viene dalle soglie: fino alla prima 5, fino alla
+seconda 4, fino alla terza 3, oltre 2.
+
+Alcune misure cominciano dopo qualche secondo dall'inizio della fase: il tempo per stabilizzarsi. Le misure continue non
+contano negli ultimi 30° di una virata (l'uscita), negli ultimi 200 m di una salita o di una discesa (la richiamata), e in
+finale sotto il marker interno (la richiamata prima del contatto). Il contatto, il punto di contatto e il tempo a un
+punto si misurano una volta, quando la fase si chiude.
+
+| Misura | Che cosa | Unità |
+|---|---|---|
+| quota | sul mare | m |
+| sul suolo | sopra il terreno sotto l'aereo | m |
+| quota (sulla pista) | sopra la pista della Sosna: è quella del circuito | m |
+| velocità | indicata | km/h |
+| inclinazione | il rollio, a destra o a sinistra | ° |
+| prua | | ° |
+| vz | velocità verticale, positiva in salita | m/s |
+| asse | di lato dall'asse della pista della Sosna | m |
+| direzione, sentiero | lo scarto dal localizzatore e dal sentiero di 2°40′, come le barre del PRMG; fra il marker interno e i 12,5 km | ° |
+| contatto | la velocità di discesa quando le ruote toccano | m/s |
+| dalla mira | dove le ruote toccano, dal punto di mira dopo la soglia | m |
+| tempo | al punto della rotta, dal tempo previsto | s |
+
+**Il voto del volo** (proposta di gioco: le norme sovietiche degli anni '80 non le ho trovate, dossier 05 §10):
+
+- un elemento da 2 fa 2 tutto il volo;
+- se no conta la media degli elementi: da 4,5 in su è **5**, ma solo se nessun elemento è sotto il 4; da 3,5 è **4**;
+  sotto è **3**;
+- un esercizio non finito, uscito dalla sua zona o con l'aereo perso è da **2**.
+
+Il debriefing (capitolo 12, §12.5) cambia il foglio dei numeri: al posto di bombe e obiettivi c'è la **scheda
+dell'esercizio**, una riga per fase col suo voto e sotto lo scarto peggiore di ogni misura. Poi l'esito (riuscito, se
+compiuto con 3 almeno), il giudizio a penna e il voto cerchiato. Le note dicono dove ci si è fermati, o l'elemento
+**da curare**: il primo col voto più basso. Ogni fase chiusa va anche nella cronologia, col suo voto.
+
+## 13.3 In volo: la striscia del compito
+
+Sopra il cruscotto, sotto l'HUD, una striscia dice **la fase e il compito**: «FASE 4 DI 7: SOTTOVENTO A 600 M, PRUA 240…».
+Sotto, le misure della fase com'è adesso, col valore da tenere fra parentesi: «QUOTA 612 (600) M   VELOCITÀ 518 (500)
+KM/H». È la voce del direttore dei voli scritta: non va sul nastro e non tocca la simulazione. Nel volo libero dice solo
+«VOLO LIBERO: E CHIUDE IL VOLO».
+
+La guida d'atterraggio (tasto `;`, capitolo 3, §3.13) disegna i punti delle quattro virate della korobochka e, in finale,
+le barre del PRMG: sono gli stessi punti con cui il giudice chiude le fasi del circuito.
+
+## 13.4 Gli esercizi
+
+| № | Esercizio | Classe e condizioni | Partenza | Fasi |
+|---|---|---|---|---|
+| 1 | Il circuito | 3ª · 10:00, sereno ad aria ferma | dalla pista della Sosna | decollo sull'asse; salita dritto per 5 km oltre la pista; prima e seconda virata a 600 m e 600 km/h; sottovento a 600 m, prua 240, al traverso 500 km/h e carrello giù; terza e quarta virata a 450 km/h; finale sul sentiero a 340 km/h, contatto a 250 m dalla soglia; corsa sull'asse fino a fermarsi |
+| 2 | Pilotaggio in zona | 3ª · 10:30, sereno | in volo, a 3000 m nella zona a est della Sosna | orizzontale a 3000 m e 700 km/h; virata di 360° a sinistra a 45° d'inclinazione; la stessa a destra; salita a 5000 m a 15 m/s; orizzontale; discesa a 3000 m a 20 m/s |
+| 3 | Rotta a bassa quota | 2ª · 11:00, alta pressione | in volo, 200 m sul suolo, a est della Sosna | tre punti sopra la Turingia e il rientro alla Sosna, a 200 m sul suolo e 850 km/h, ogni punto a tempo (10 s per il 5) |
+| 4 | Avvicinamento nelle nubi | 2ª · 9:00, strato a 350 m | in volo, a 28 km dalla soglia, sull'asse | discesa sull'asse fino a 600 m sulla pista a 12 km, 450 km/h e carrello giù; finale sulle barre; corsa |
+| 5 | Il circuito di notte | 2ª · 21:00, sereno | dalla pista della Sosna | come l'esercizio 1 |
+
+Da dove vengono i numeri:
+
+- **La korobochka** (esercizi 1 e 5) è quella grande del MiG-21 e del MiG-29 (dossier 25 §E2): quattro virate a
+  sinistra numerate dal decollo, a 600 m in pianura, 600 km/h, 30° d'inclinazione; al traverso 500 km/h e carrello;
+  prima della quarta 450 e i flap; finale da 12 km sul sentiero di 2°40′. I punti delle virate sono quelli della guida:
+  5 km oltre la pista, 7 km di lato, 12 km prima della soglia.
+- **Le velocità di finale e di contatto** sono quelle calcolate per il T-6S a circa 21 t (dossier 25 §E3): 340 km/h in
+  finale. Il punto di mira a 250 m dalla soglia viene dal MiG-21 (dossier 25 §E1, «mira a 200–250 m»).
+- **La discesa nelle nubi** (esercizio 4) segue il profilo del MiG-21: 15 m/s fino a 1000 m, 10 fino a 600, poi il
+  sentiero (dossier 25 §E1). Lo strato a 350 m viene dal file del meteo.
+- **I 200 m sul suolo** (esercizio 3) sono il limite delle quote minime sovietiche, предельно малые высоты (dossier 05
+  §3.4).
+- Le soglie dei voti, le zone, l'ora e il tempo di ogni esercizio sono **proposta di gioco**.
+
+## 13.5 Il volo libero
+
+L'ultima riga del foglio. A destra si sceglie:
+
+| Riga | Che cosa |
+|---|---|
+| Partenza | Dalla pista della Sosna, o in volo sopra la Sosna, a 1000 m sul suolo e prua 60 |
+| Ora | Alba (7:00), giorno (11:00), tramonto (17:00), notte (22:00) del 17 ottobre |
+| Meteo | Il tempo del teatro a quell'ora, o uno dei regimi fissi (come nell'editor, capitolo 12, §12.5.2) |
+
+Si va dove si vuole, quanto si vuole: **E** chiude il volo, e anche fermarsi su una pista. Il debriefing c'è, senza voto.
+Il teatro è in pace e non cambia, come per gli esercizi; e il confine resta il confine. Il file del volo libero si
+scrive a ogni partenza in `replay/addestramento/volo_libero.toml`, e il nastro lo porta con sé (capitolo 12, §12.5.3).
+
+## 13.6 Scrivere un esercizio
+
+Un esercizio è un file di missione (capitolo 12) con la sezione `[esercizio]` al posto degli obiettivi; il gioco legge
+tutti quelli di `data/addestramento`, in ordine di `ordine`, che è anche il numero dell'esercizio.
+
+```toml
+[esercizio]
+numero = "1"
+classe = "3ª CLASSE"
+zona = { lat = 50.810, lon = 10.840, raggio_km = 30.0 }   # fuori da qui: 2
+
+[[esercizio.fase]]
+nome = "Sottovento"                                        # per la scheda
+compito = "SOTTOVENTO A 600 M, PRUA 240: ..."              # per la striscia in volo
+fine = "korobochka"                                        # che cosa la chiude
+valore = 3
+misure = [
+  { cosa = "sulla_pista", valore = 600, soglie = [50, 100, 150] },
+  { cosa = "velocita", valore = 500, soglie = [30, 50, 80], dopo_s = 40 },
+]
+```
+
+| `fine` | La fase si chiude quando |
+|---|---|
+| `in_aria` | si è oltre `valore` metri sul suolo, ruote staccate |
+| `quota`, `sulla_pista` | si arriva a `valore` metri (sul mare o sulla pista), entro 30 m |
+| `virata` | si è girati di `valore` gradi; negativi a sinistra |
+| `durata` | sono passati `valore` secondi |
+| `punto` | si passa il punto `punto` della rotta, entro `raggio_punto_m` |
+| `korobochka` | si arriva entro 2 km dal punto della virata `valore` (1–4) |
+| `finale_km` | si è sull'asse, a meno di `valore` km dalla soglia, entro 1,5 km di lato e 30° di prua |
+| `contatto` | le ruote toccano |
+| `fermo` | ci si ferma sulla pista |
+
+Le `cosa` delle misure: `quota`, `altezza` (sul suolo), `sulla_pista`, `velocita`, `inclinazione`, `prua`, `vz`, `asse`,
+`sentiero`, `course` (la direzione), `contatto`, `soglia` (dalla mira: `valore` è il punto di mira dopo la soglia),
+`tempo` (con `valore = -1` il tempo previsto del punto). Le soglie sono sempre tre, crescenti. Un file sbagliato si dice
+all'apertura del foglio, con la fase e la misura.
+
+## 13.7 Che cosa non c'è ancora
+
+- La carriera: i voti non vanno ancora in un libretto di volo, le classi non si conquistano e non sbloccano niente.
+- Il direttore dei voli che parla: il compito è scritto, non detto alla radio.
+- Il rifornimento in volo e il volo in coppia: nessun esercizio.

@@ -14,7 +14,7 @@
 | 10 | Il nemico | Come vede e reagisce la difesa aerea NATO, punti deboli | dossier 04, 05 | da scrivere |
 | 11 | Meteo, notte e Luna | Nubi, scie, crossover termico, luce | dossier 07 | da scrivere |
 | 12 | [Missioni](12_missioni.md) | Briefing, rotta che si cambia, obiettivi, fine, debriefing, esito e voto; poi livelli di tensione, pianificatore, regole d'ingaggio | dossier 05, 08 §4.9, visione §10, tavole 7 e 11 | in parte (nodi 6 e 9: «Porta aperta», piano di volo) |
-| 13 | Carriera e statistiche | Gradi, classi, decorazioni, achievement, statistiche | dossier 05 | da scrivere |
+| 13 | [Addestramento e carriera](13_addestramento.md) | Esercizi a fasi col voto da 2 a 5, la striscia del compito, il volo libero, come si scrive un esercizio; poi gradi, classi, decorazioni, achievement, statistiche | dossier 05 §3–4, dossier 25 §E | in parte (nodo 71: addestramento e volo libero) |
 | 14 | Editor, seme e scambio | Editor a strati, missioni rapide, codice missione e partita, pacchetti | visione §10.8 | da scrivere |
 | 15 | [Il replay](15_replay.md) | Vista divina con fasci, bolle di scoperta e lobi della firma, linea temporale, velocità e salti, cockpit nel replay, riprendere da un istante, fedeltà del nastro; poi camera libera, segnalibri, statistiche | visione §5.4 e §10.4, concept 02 §4.5 | in parte (nodo 8) |
 | App. A | [Tasti](A_tasti.md) | Tutti i comandi da tastiera, mouse e joystick | `data/comandi/comandi.toml`, `docs/02_concept_torretta_ottica.md` §4.2, telaio | tutti i comandi nel gioco, si aggiorna a ogni modifica |

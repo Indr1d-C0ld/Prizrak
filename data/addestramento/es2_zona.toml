@@ -1,0 +1,123 @@
+# Esercizio 2 «Pilotaggio in zona» (nodo 71): il pilotaggio semplice in una zona sopra la Turingia, di giorno. Letto da engine/app/missione.cpp e
+# giudicato da engine/app/esercizio.cpp; manuale, volume 1 capitolo 13. Quote, velocità e inclinazioni sono PROPOSTA DI GIOCO, come le soglie dei voti.
+
+nome = "Pilotaggio in zona"
+ordine = 2
+data = "17 ottobre 1986"
+ora_partenza = [10, 30, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Nella zona a est della Sosna: orizzontale, due virate di 360° a 45°, salita e discesa a rateo costante."
+difficolta = "3ª CLASSE · GIORNO, TEMPO SEMPLICE"
+
+[meteo]
+regime = "tavola5"
+vento_m_s = 3.0
+
+[partenza]
+lat = 50.900
+lon = 11.200
+sul_terreno_m = 2600.0
+prua = 90.0
+
+[[rotta]]
+nome = "ZONA"
+lat = 50.900
+lon = 11.200
+tempo_s = 0
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "2"
+classe = "3ª CLASSE"
+zona = { lat = 50.900, lon = 11.200, raggio_km = 25.0 }
+
+[[esercizio.fase]]
+nome = "Orizzontale"
+compito = "ORIZZONTALE A 3000 M: RALLENTA A 700 KM/H"
+fine = "durata"
+valore = 40
+misure = [
+  { cosa = "quota", valore = 3000, soglie = [50, 100, 150], dopo_s = 10 },
+  { cosa = "velocita", valore = 700, soglie = [20, 40, 60], dopo_s = 30 },
+]
+
+[[esercizio.fase]]
+nome = "Virata a sinistra"
+compito = "VIRATA DI 360° A SINISTRA, 45° D'INCLINAZIONE, A 3000 M E 700 KM/H"
+fine = "virata"
+valore = -360
+misure = [
+  { cosa = "quota", valore = 3000, soglie = [50, 100, 150] },
+  { cosa = "inclinazione", valore = 45, soglie = [5, 10, 15], dopo_s = 10 },
+  { cosa = "velocita", valore = 700, soglie = [30, 50, 70] },
+]
+
+[[esercizio.fase]]
+nome = "Virata a destra"
+compito = "VIRATA DI 360° A DESTRA, 45° D'INCLINAZIONE, A 3000 M E 700 KM/H"
+fine = "virata"
+valore = 360
+misure = [
+  { cosa = "quota", valore = 3000, soglie = [50, 100, 150] },
+  { cosa = "inclinazione", valore = 45, soglie = [5, 10, 15], dopo_s = 10 },
+  { cosa = "velocita", valore = 700, soglie = [30, 50, 70] },
+]
+
+[[esercizio.fase]]
+nome = "Salita"
+compito = "SALI A 5000 M: 15 M/S, 700 KM/H"
+fine = "quota"
+valore = 5000
+misure = [
+  { cosa = "vz", valore = 15, soglie = [3, 5, 8], dopo_s = 10 },
+  { cosa = "velocita", valore = 700, soglie = [30, 50, 70], dopo_s = 10 },
+]
+
+[[esercizio.fase]]
+nome = "Orizzontale in quota"
+compito = "ORIZZONTALE A 5000 M, 700 KM/H"
+fine = "durata"
+valore = 40
+misure = [
+  { cosa = "quota", valore = 5000, soglie = [50, 100, 150], dopo_s = 10 },
+  { cosa = "velocita", valore = 700, soglie = [20, 40, 60], dopo_s = 10 },
+]
+
+[[esercizio.fase]]
+nome = "Discesa"
+compito = "SCENDI A 3000 M A 20 M/S"
+fine = "quota"
+valore = 3000
+misure = [
+  { cosa = "vz", valore = -20, soglie = [3, 5, 8], dopo_s = 10 },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La zona"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Zona: 25 km attorno al punto",
+  "   ZONA, a est della Sosna.",
+  "   Fuori dalla zona: voto 2.",
+  "",
+  "2. Orizzontale a 3000 m, poi",
+  "   700 km/h.",
+  "3. Virata di 360° a sinistra a",
+  "   45°, poi a destra: quota e",
+  "   velocità ferme.",
+  "4. Salita a 5000 m a 15 m/s,",
+  "   orizzontale, discesa a 3000 m",
+  "   a 20 m/s.",
+  "",
+  "In alto, in volo: la fase e le",
+  "misure da tenere.",
+]

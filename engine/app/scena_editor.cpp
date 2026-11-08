@@ -40,18 +40,6 @@ constexpr int RIGHE_ORDINE = 24, LUNGA_ORDINE = 34;
 Rettangolo riga_testo(int i) { return {70, 82 + (i + 1) * 14, 420, 13}; }   // i = −1: il nome
 constexpr Rettangolo T_AGGIUNGI{500, 96, 120, 18}, T_TOGLI{500, 118, 120, 18}, T_FATTO{500, 140, 120, 18};
 
-const char* nome_regime(const std::string& r) {
-    if (r.empty()) return "QUELLO DEL TEATRO";
-    if (r == "tavola5") return "SERENO, ARIA FERMA";
-    if (r == "sereno") return "ALTA PRESSIONE";
-    if (r == "strato") return "STRATO BASSO";
-    if (r == "prefrontale") return "PREFRONTALE";
-    if (r == "settore_caldo") return "SETTORE CALDO";
-    if (r == "fronte_freddo") return "FRONTE FREDDO, TEMPORALI";
-    if (r == "postfrontale") return "POSTFRONTALE, CUMULI";
-    return "ALTRO";
-}
-
 // maiuscole anche per le lettere accentate (UTF-8, da U+00E0 a U+00FE)
 std::string maiuscole(const std::string& s) {
     std::string r = s;
@@ -106,6 +94,7 @@ std::string per_file(std::string s) {
 std::string ScenaMissione::cartella_missioni() const { return (cartella_replay_.empty() ? std::string("replay") : cartella_replay_) + "/missioni"; }
 
 void ScenaMissione::apri_file(const std::string& file) {
+    da_addestramento_ = false;
     nome_missione_ = std::filesystem::path(file).stem().string();
     dm_ = DatiMissione::carica(file, volo_->terreno());
     file_missione_ = file;
@@ -197,6 +186,7 @@ void ScenaMissione::disegna_rapida(Tela& t) {
 // ---------- l'editor
 
 void ScenaMissione::apri_editor(const std::string& file) {
+    da_addestramento_ = false;
     ed_ = DatiMissione::carica(file, volo_->terreno());
     dm_ = ed_;
     ed_file_ = file_missione_ = file;

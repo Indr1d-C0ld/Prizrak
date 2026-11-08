@@ -20,7 +20,7 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 ## 12.1.1 Gli ordini
 
-*Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Finita una missione, si torna qui. Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
+*Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Finita una missione, si torna qui. In cima tre bottoni: **PARTITA VELOCE** (§12.5.1), **ADDESTRAMENTO** (capitolo 13, *versione 0.71.0*) ed **EDITOR DELL'ORDINE** (§12.5.2). Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
 
 | № | Missione | Ora del 17 ottobre | Obiettivo | Teatro |
 |---|---|---|---|---|

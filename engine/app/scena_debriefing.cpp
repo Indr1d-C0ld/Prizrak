@@ -220,7 +220,7 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
     }
     disegna_linea_tempo(t);
     // chi ha cambiato le regole lo vede scritto: il voto non vale come gli altri
-    std::string piede = "SINISTRA E DESTRA: PAGINA · SU E GIÙ: EVENTO · CLIC SULLA LINEA · INVIO: NUOVA MISSIONE · R: RIVEDI IL VOLO";
+    std::string piede = std::string("SINISTRA E DESTRA: PAGINA · SU E GIÙ: EVENTO · CLIC SULLA LINEA · INVIO: ") + (da_addestramento_ ? "AGLI ESERCIZI" : "NUOVA MISSIONE") + " · R: RIVEDI IL VOLO";
     if (!volo_->regole().standard()) {
         const std::string q = "REGOLE NON STANDARD: " + volo_->regole().differenze();
         piede = q.size() > 100 ? q.substr(0, 99) + "." : q;
@@ -266,7 +266,8 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     const int ax = 336, ay = 22;
     ombra_e_foglio(t, ax, ay, 298, 412, tinta::FOGLIO + 12);
     scrivi(t, ax + 6, ay + 6, "ANALISI DEL VOLO", 1);
-    scrivi(t, ax + 6, ay + 22, "missione «" + dm_.nome + "», № " + std::to_string(dm_.ordine), 2);
+    const bool addestra = m.addestramento();
+    scrivi(t, ax + 6, ay + 22, !addestra ? "missione «" + dm_.nome + "», № " + std::to_string(dm_.ordine) : m.esercizio().libero() ? std::string("volo libero") : "№ " + std::to_string(dm_.ordine) + ", «" + dm_.nome + "»", 2);
     double km = 0.0, somma_agl = 0.0, min_agl = 1e9, v_max = 0.0, mach_max = 0.0, g_max = 0.0, g_min = 9.0, sotto300 = 0.0, sotto150 = 0.0, in_traccia = 0.0;
     const auto& tel = m.telemetria();
     for (std::size_t i = 0; i < tel.size(); ++i) {
@@ -290,12 +291,39 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     voce("Percorsi", numero(km, 0) + " KM", 21);
     voce("Sul suolo: media", numero(somma_agl / n, 0) + " M", 22);
     voce("Sul suolo: minima", numero(tel.empty() ? 0.0 : min_agl, 0) + " M", 23);
-    voce("Sotto 300 e 150 m", minuti_secondi(sotto300) + "  " + minuti_secondi(sotto150), 24);
+    if (!addestra) voce("Sotto 300 e 150 m", minuti_secondi(sotto300) + "  " + minuti_secondi(sotto150), 24);
     voce("Velocità massima", numero(v_max * 3.6, 0) + " KM/H  M " + numero(mach_max, 2), 25);
     voce("Fattore di carico", numero(g_min, 1) + " / " + numero(g_max, 1) + " G", 26);
-    voce("In traccia", minuti_secondi(in_traccia), 27);
+    if (!addestra) voce("In traccia", minuti_secondi(in_traccia), 27);
     voce("Carb. al rientro", numero(m.carburante_finale(), 0) + " KG", 28);
     y += 3;
+    if (addestra) {
+        // la scheda dell'esercizio: ogni fase col suo voto, e sotto lo scarto peggiore di ogni misura
+        const Esercizio& e = m.esercizio();
+        for (std::size_t k = 0; k < e.dati().fasi.size(); ++k) {
+            const auto& r = e.risultati()[k];
+            scrivi(t, ax + 6, y, std::to_string(k + 1) + ". " + e.dati().fasi[k].nome, 310 + k);
+            b7_.disegna(t, ax + 288, y + 2, r.fatta() ? std::to_string(r.voto()) : "—", r.fatta() && r.voto() > 2 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
+            y += 12;
+            if (r.fatta())
+                for (const std::string& riga : a_capo(e.riga_misure(static_cast<int>(k)), 56, 0)) b7_.disegna(t, ax + 18, y, riga, tinta::GRAFITE), y += 10;
+            y += r.fatta() ? 1 : 0;
+        }
+        scrivi(t, ax + 6, y + 2, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
+        int py = y + 20;
+        scrivi(t, ax + 6, py, e.libero() ? std::string("Voto: nessuno.") : std::string("Voto: ") + m.giudizio() + ".", 0, true);
+        for (const auto& o : m.osservazioni())
+            for (const std::string& riga : a_capo(o, 42, 1))
+                if (py < ay + 396) scrivi(t, ax + 6, py += 14, riga, 0, true);
+        if (e.libero()) return;
+        const int vx = ax + 262, vy = y + 26;
+        for (int k = 0; k < 24; ++k) {
+            const double a = 2.0 * std::numbers::pi * k / 24;
+            t.pixel(vx + static_cast<int>(std::lround(19 * std::cos(a))), vy + static_cast<int>(std::lround(15 * std::sin(a))), tinta::MATITA_ROSSA);
+        }
+        a14_.disegna(t, vx, vy - 7, std::to_string(m.voto()), tinta::MATITA_ROSSA, Allinea::centro);
+        return;
+    }
     const auto sc = m.scarti_impatti(*volo_);
     std::string prec = "Bombe: " + std::to_string(volo_->impatti().size());
     for (std::size_t i = 0; i < sc.size(); ++i) prec += (i ? ", " : " a ") + numero(sc[i], 0) + (i + 1 == sc.size() ? " m" : "");

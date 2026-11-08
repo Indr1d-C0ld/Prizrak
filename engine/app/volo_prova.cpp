@@ -2493,7 +2493,9 @@ bool VoloProva::prepara_calendario() {
     }
     if (!calendario_) return false;
     const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986;
-    if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare) {
+    // anche il cielo da cui si legge chi è sotto i minimi: dopo una missione col regime fissato, una col tempo del teatro ha un altro calendario (0.71: prima teneva quello di prima, e il nastro non tornava)
+    if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_) {
+        regime_calendario_ = regime_fisso_;
         // sotto i minimi: col meteo del giorno, per chi sta dentro il teatro. RVR 550 m, cat. I: dossier 23 §1.2
         const auto sotto_minimi = [this](int aeroporto, double t) {
             if (calendario_->aeroporti()[static_cast<std::size_t>(aeroporto)].lontano) return false;
@@ -4312,6 +4314,12 @@ VoloProva::Fermo VoloProva::fermo() const {
         if (const double d = std::hypot(p.x - s.x, p.y - s.y); d < meglio) meglio = d, q = &p;
     if (!q) return Fermo::fuori;
     return q->nostra ? Fermo::sosna : q->amica ? Fermo::pista_amica : Fermo::pista_nemica;
+}
+
+PistaGuida VoloProva::pista_sosna() const {
+    for (const PistaGuida& p : piste_guida())
+        if (p.nostra) return p;
+    return {};
 }
 
 std::vector<PistaGuida> VoloProva::piste_guida() const {

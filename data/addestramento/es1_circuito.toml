@@ -1,0 +1,136 @@
+# Esercizio 1 «Il circuito» (nodo 71): la korobochka grande della Sosna, di giorno e col tempo semplice. Letto da engine/app/missione.cpp e giudicato
+# da engine/app/esercizio.cpp; manuale, volume 1 capitolo 13. Le quote, le velocità e le virate vengono dal circuito del MiG-21 e del MiG-29 (dossier 25
+# §E1–§E3), le velocità di finale e di contatto dal calcolo del T-6S a 21 t (§E3). Le soglie dei voti sono PROPOSTA DI GIOCO: le norme sovietiche
+# degli anni '80 non le ho trovate (dossier 05 §10).
+
+nome = "Il circuito"
+ordine = 1
+data = "17 ottobre 1986"
+ora_partenza = [10, 0, 0]
+scenario = "slice_fulda"
+altri_siti = true                   # il teatro c'è tutto, in pace: di là dal confine guardano
+sommario = "Il circuito grande della Sosna: decollo, quattro virate a sinistra a 600 m, finale sul sentiero e atterraggio."
+difficolta = "3ª CLASSE · GIORNO, TEMPO SEMPLICE"
+
+[meteo]
+regime = "tavola5"
+vento_m_s = 3.0
+
+[partenza]
+decollo = true                      # dalla pista: anche con la regola della partenza in volo
+lat = 50.810
+lon = 10.840
+sul_terreno_m = 0.0
+prua = 60.0
+
+[[rotta]]
+nome = "SOSNA"
+lat = 50.810
+lon = 10.840
+tempo_s = 0
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "1"
+classe = "3ª CLASSE"
+zona = { lat = 50.810, lon = 10.840, raggio_km = 30.0 }
+
+[[esercizio.fase]]
+nome = "Decollo"
+compito = "DECOLLA TENENDO L'ASSE DELLA PISTA"
+fine = "in_aria"
+valore = 30
+misure = [
+  { cosa = "asse", soglie = [5, 10, 20] },
+]
+
+[[esercizio.fase]]
+nome = "Salita"
+compito = "DRITTO 5 KM OLTRE LA PISTA: SALI A 600 M, 600 KM/H, CARRELLO E FLAP SU"
+fine = "korobochka"
+valore = 1
+misure = [
+  { cosa = "prua", valore = 60, soglie = [5, 10, 15], dopo_s = 5 },
+]
+
+[[esercizio.fase]]
+nome = "Prima e seconda virata"
+compito = "DUE VIRATE A SINISTRA, 30° D'INCLINAZIONE: 600 M SULLA PISTA, 600 KM/H"
+fine = "korobochka"
+valore = 2
+misure = [
+  { cosa = "sulla_pista", valore = 600, soglie = [50, 100, 150], dopo_s = 20 },
+  { cosa = "velocita", valore = 600, soglie = [30, 50, 80], dopo_s = 20 },
+]
+
+[[esercizio.fase]]
+nome = "Sottovento"
+compito = "SOTTOVENTO A 600 M, PRUA 240: AL TRAVERSO 500 KM/H E CARRELLO GIÙ"
+fine = "korobochka"
+valore = 3
+misure = [
+  { cosa = "sulla_pista", valore = 600, soglie = [50, 100, 150] },
+  { cosa = "prua", valore = 240, soglie = [5, 10, 15], dopo_s = 50 },
+  { cosa = "velocita", valore = 500, soglie = [30, 50, 80], dopo_s = 40 },
+]
+
+[[esercizio.fase]]
+nome = "Terza e quarta virata"
+compito = "TERZA E QUARTA VIRATA A 600 M: 450 KM/H, FLAP AL DECOLLO"
+fine = "korobochka"
+valore = 4
+misure = [
+  { cosa = "sulla_pista", valore = 600, soglie = [50, 100, 150] },
+  { cosa = "velocita", valore = 450, soglie = [30, 50, 80], dopo_s = 30 },
+]
+
+[[esercizio.fase]]
+nome = "Finale"
+compito = "SUL SENTIERO DI 2°40': 340 KM/H, FLAP GIÙ, TOCCA A 250 M DALLA SOGLIA"
+fine = "contatto"
+misure = [
+  { cosa = "course", soglie = [0.5, 1.0, 2.0], dopo_s = 20 },
+  { cosa = "sentiero", soglie = [0.3, 0.6, 1.0], dopo_s = 20 },
+  { cosa = "velocita", valore = 340, soglie = [20, 35, 50], dopo_s = 30 },
+  { cosa = "contatto", soglie = [1.5, 2.5, 3.5] },
+  { cosa = "soglia", valore = 250, soglie = [150, 300, 500] },
+]
+
+[[esercizio.fase]]
+nome = "Corsa"
+compito = "SULL'ASSE: PARACADUTE, FRENI, FERMATI SULLA PISTA"
+fine = "fermo"
+misure = [
+  { cosa = "asse", soglie = [5, 10, 20] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La pista"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Il circuito grande della",
+  "   Sosna: quattro virate a",
+  "   sinistra, a 600 m.",
+  "",
+  "2. Decollo sull'asse, poi 5 km",
+  "   dritto oltre la pista.",
+  "3. Virate a 30°, 600 km/h. Al",
+  "   traverso 500 e carrello giù;",
+  "   dopo la terza 450 e flap.",
+  "4. Finale da 12 km sul sentiero",
+  "   di 2°40', 340 km/h. Si tocca",
+  "   a 250 m dalla soglia.",
+  "5. Corsa sull'asse, fermi sulla",
+  "   pista.",
+  "",
+  "La guida (tasto ;) segna i punti",
+  "delle virate. Il voto: da 2 a 5.",
+]

@@ -1,0 +1,117 @@
+# Esercizio 3 «Rotta a bassa quota» (nodo 71): navigazione a 200 m sul suolo e a tempo, sopra la Turingia. Letto da engine/app/missione.cpp e giudicato
+# da engine/app/esercizio.cpp; manuale, volume 1 capitolo 13. 200 m è il limite delle quote minime sovietiche (dossier 05 §3.4); i tempi sono a 850 km/h,
+# come le missioni. Punti e soglie sono PROPOSTA DI GIOCO.
+
+nome = "Rotta a bassa quota"
+ordine = 3
+data = "17 ottobre 1986"
+ora_partenza = [11, 0, 0]
+scenario = "slice_fulda"
+altri_siti = true
+sommario = "Tre punti e il rientro sopra la Turingia, a 200 m sul suolo e a 850 km/h: ogni punto a tempo."
+difficolta = "2ª CLASSE · GIORNO, BASSA QUOTA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 4.0
+
+[partenza]
+lat = 50.780
+lon = 10.950
+sul_terreno_m = 200.0
+prua = 120.0
+
+[[rotta]]
+nome = "1"
+lat = 50.680
+lon = 11.220
+tempo_s = 93
+
+[[rotta]]
+nome = "2"
+lat = 51.100
+lon = 11.400
+tempo_s = 298
+
+[[rotta]]
+nome = "3"
+lat = 51.050
+lon = 10.950
+tempo_s = 435
+
+[[rotta]]
+nome = "SOSNA"
+lat = 50.810
+lon = 10.840
+tempo_s = 553
+
+[obiettivi]
+raggio_punto_m = 2000.0
+
+[esercizio]
+numero = "3"
+classe = "2ª CLASSE"
+zona = { lat = 50.900, lon = 11.150, raggio_km = 40.0 }
+
+[[esercizio.fase]]
+nome = "Al punto 1"
+compito = "AL PUNTO 1: 200 M SUL SUOLO, 850 KM/H"
+fine = "punto"
+punto = "1"
+misure = [
+  { cosa = "altezza", valore = 200, soglie = [50, 100, 150], dopo_s = 15 },
+  { cosa = "tempo", valore = -1, soglie = [10, 20, 30] },
+]
+
+[[esercizio.fase]]
+nome = "Al punto 2"
+compito = "AL PUNTO 2: 200 M SUL SUOLO, 850 KM/H"
+fine = "punto"
+punto = "2"
+misure = [
+  { cosa = "altezza", valore = 200, soglie = [50, 100, 150], dopo_s = 15 },
+  { cosa = "tempo", valore = -1, soglie = [10, 20, 30] },
+]
+
+[[esercizio.fase]]
+nome = "Al punto 3"
+compito = "AL PUNTO 3: 200 M SUL SUOLO, 850 KM/H"
+fine = "punto"
+punto = "3"
+misure = [
+  { cosa = "altezza", valore = 200, soglie = [50, 100, 150], dopo_s = 15 },
+  { cosa = "tempo", valore = -1, soglie = [10, 20, 30] },
+]
+
+[[esercizio.fase]]
+nome = "Alla Sosna"
+compito = "ALLA SOSNA: 200 M SUL SUOLO, 850 KM/H"
+fine = "punto"
+punto = "SOSNA"
+misure = [
+  { cosa = "altezza", valore = 200, soglie = [50, 100, 150], dopo_s = 15 },
+  { cosa = "tempo", valore = -1, soglie = [10, 20, 30] },
+]
+
+[briefing]
+timbro = "PER SERVIZIO"
+esemplare = "Esemplare № 1"
+protocollo = "Tabella dei voli   17.10.86"
+foto = "La Sosna"
+righe = [
+  "ESERCIZIO № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Rotta: punti 1, 2, 3, poi",
+  "   la Sosna. Il piano è sulla",
+  "   carta, coi tempi.",
+  "",
+  "2. 200 m sul suolo, 850 km/h.",
+  "   Ogni punto entro 10 s dal",
+  "   tempo previsto.",
+  "3. Il SAU tiene la quota sul",
+  "   suolo: si può usare.",
+  "",
+  "4. Zona: 40 km. Fuori: voto 2.",
+]

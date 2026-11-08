@@ -104,7 +104,7 @@ const std::vector<VoceAzione>& catalogo_azioni() {
         {A::brandeggio_su_sinistra, "MIRA SU E A SINISTRA", "SU SX", "TORRETTA"}, {A::brandeggio_su_destra, "MIRA SU E A DESTRA", "SU DX", "TORRETTA"},
         {A::brandeggio_giu_sinistra, "MIRA GIÙ E A SINISTRA", "GIÙ SX", "TORRETTA"}, {A::brandeggio_giu_destra, "MIRA GIÙ E A DESTRA", "GIÙ DX", "TORRETTA"},
         {A::lento, "MIRA LENTA, TENUTO", "LENTO", "TORRETTA"}, {A::campo_stretto, "CAMPO PIÙ STRETTO", "CAMPO +", "TORRETTA"}, {A::campo_largo, "CAMPO PIÙ LARGO", "CAMPO -", "TORRETTA"},
-        {A::campo_ciclo, "CAMPO IN CICLO", "CAMPO", "TORRETTA"}, {A::asservire, "ASSERVIRE AL PUNTO", "ASSERVIRE", "TORRETTA"}, {A::aggancio, "AGGANCIO, AREA POI PUNTO", "AGGANCIO", "TORRETTA"},
+        {A::campo_ciclo, "CAMPO IN CICLO", "CAMPO", "TORRETTA"}, {A::asservire, "ASSERVIRE AL PUNTO; ORDINI: ADDESTRAMENTO", "ASSERVIRE ADDESTR.", "TORRETTA"}, {A::aggancio, "AGGANCIO, AREA POI PUNTO", "AGGANCIO", "TORRETTA"},
         {A::canale, "CANALE: TV, BL, TERMICO", "CANALE", "TORRETTA"}, {A::scatto, "SCATTO", "SCATTO", "TORRETTA"},
         {A::bersaglio_dopo, "BERSAGLIO DOPO", "BERS. +", "TORRETTA"}, {A::bersaglio_prima, "BERSAGLIO PRIMA", "BERS. -", "TORRETTA"}, {A::bersaglio_vai, "VAI AL BERSAGLIO", "BERS. VAI", "TORRETTA"}, {A::segna_punto, "SEGNA IL PUNTO", "SEGNA", "TORRETTA"},
         {A::vista_frontale, "VISTA FRONTALE", "FRONTALE", "VISTE"}, {A::vista_alta, "VISTA ALTA", "ALTA", "VISTE"}, {A::vista_carta, "CARTA", "CARTA", "VISTE"},

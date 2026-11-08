@@ -12,6 +12,9 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **CW, CWAR** | Onda continua; radar di scoperta a onda continua della batteria HAWK |
 | **EEI** | Elementi essenziali d'informazione: ciò che il comando chiede di vedere in una ricognizione |
 | **Ekran** | Striscia dei guasti sulla palpebra (Экран, «schermo») |
+| **Esercizio** | Un volo d'addestramento numerato, a fasi, con le misure da tenere e il voto da 2 a 5 (capitolo 13) |
+| **Korobochka** | (Коробочка, «scatoletta») Il circuito sovietico attorno alla pista: quattro virate a sinistra numerate dal decollo, 600 m in pianura, finale da 12 km sul sentiero di 2°40′ (capitolo 13; dossier 25 §E2) |
+| **PMU, SMU** | (ПМУ, СМУ) Condizioni meteo semplici e difficili: le classi di pilota si danno anche su queste (capitolo 13; dossier 05 §4.1) |
 | **Limite della zona** | Dove finisce la missione, 5 km oltre il bordo dei dati del terreno (capitolo 12, §12.4.1) |
 | **Quadrante del punto** | Sulla palpebra: il prossimo punto di rotta e lo scarto sul piano (capitolo 12, §12.4) |
 | **ELINT** | Ricognizione elettronica: ascolto e localizzazione dei radar altrui |

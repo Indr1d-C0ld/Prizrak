@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "esercizio.hpp"
 #include "prove.hpp"
 
 namespace prizrak {
@@ -65,6 +66,7 @@ struct DatiMissione {
     std::string in_toml() const;            // il file che carica() rilegge uguale: l'editor salva così (nodo 64)
     std::string codice_rapida;              // la partita veloce che l'ha generata, se è una
     double uscita_vecchia[2] = {0.0, 0.0};  // dove stava l'ultimo punto prima della 0.70: per i nastri di allora
+    DatiEsercizio esercizio;                // [esercizio]: un volo d'addestramento, senza obiettivi (nodo 71, app/esercizio.hpp)
 };
 
 // Un secondo di volo, per l'analisi: non entra nella simulazione
@@ -91,7 +93,7 @@ public:
         double prima = -1.0;   // primo istante in traccia, −1 se mai
     };
 
-    explicit Missione(DatiMissione d) : d_(std::move(d)) {}
+    explicit Missione(DatiMissione d) : d_(std::move(d)), esercizio_(d_.esercizio, d_.rotta, d_.raggio_punto_m) {}
 
     // Un passo dopo VoloProva::passo; `interrompi` chiude la missione a comando
     void passo(const VoloProva& v, double dt, bool interrompi = false);
@@ -101,6 +103,7 @@ public:
     FineMissione fine() const { return fine_; }
     bool finita() const { return fine_ != FineMissione::in_corso; }
     EsitoMissione esito() const;
+    bool aereo_perso() const;                // abbattuto, schiantato, in acqua o lasciato col sedile
     int voto() const;                        // 5 ottimo … 1 pessimo
     // chi chiude il volo le ha lette: in pace pesano sul voto. Se per colpa di questo volo è guerra, è il fallimento
     void prove_finali(Negabilita n, bool guerra_scatenata = false) { negabilita_ = n, guerra_scatenata_ = guerra_scatenata; }
@@ -125,11 +128,15 @@ public:
     CampioneVolo telemetria_a(double t) const;                                        // quello più vicino
     std::vector<double> scarti_impatti(const VoloProva& v) const;   // da ogni impatto al primario più vicino, m
     double carburante_finale() const { return carburante_; }
+    // l'addestramento: il giudice dell'esercizio, se la missione ne ha uno
+    const Esercizio& esercizio() const { return esercizio_; }
+    bool addestramento() const { return esercizio_.attivo(); }
 
 private:
     void evento(const std::string& testo) { eventi_.push_back({t_, testo}); }
 
     DatiMissione d_;
+    Esercizio esercizio_;
     double t_ = 0.0, t_fine_ = -1.0, t_primari_ = -1.0, carburante_ = 0.0;
     std::uint64_t passi_ = 0;
     int pancia_classe_ = -1;

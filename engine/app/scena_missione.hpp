@@ -27,7 +27,7 @@ class ScenaReplay;
 
 class ScenaMissione : public Scena {
 public:
-    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor };
+    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor, addestramento };
 
     // cartella dei dati e file della missione; lancia std::runtime_error se mancano
     ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {});
@@ -92,6 +92,20 @@ public:
         double riparato_fra_h = 0.0;
     };
     const std::vector<VoceOrdine>& ordini() const { return ordini_; }
+    // L'addestramento (nodo 71, app/scena_addestramento.cpp): gli esercizi di data/addestramento e il volo libero. Non sono sortite: il teatro non cambia
+    void apri_addestramento();
+    const std::vector<VoceOrdine>& esercizi() const { return esercizi_; }   // l'ultimo è il volo libero
+    void scegli_esercizio(int i);   // carica quell'esercizio e va al briefing
+    int esercizio_scelto() const { return esercizio_scelto_; }
+    struct ParametriLibero {
+        bool in_volo = false;
+        int ora = 1;          // alba, giorno, tramonto, notte
+        int meteo = 0;        // 0 quello del teatro; poi i regimi del file del meteo
+    };
+    ParametriLibero& volo_libero() { return libero_; }
+    static Rettangolo riga_esercizio(int i) { return {64, 84 + i * 30, 300, 27}; }
+    static Rettangolo riga_libero(int i) { return {380, 100 + i * 34, 196, 30}; }
+    static constexpr Rettangolo BOTTONE_ADDESTRAMENTO{245, 68, 150, 12}, VAI_ESERCIZIO{380, 372, 196, 22}, TORNA_ESERCIZI{380, 400, 196, 18};
     // Lo stato del teatro (nodo 27): con la scheda degli ordini le sortite si seguono, e quel che si rompe resta rotto. Si salva in teatro.txt, accanto ai nastri
     const StatoTeatro& stato_teatro() const { return stato_; }
     void imposta_stato(StatoTeatro s);
@@ -172,6 +186,16 @@ private:
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);
     void disegna_scelta(Tela& t);
+    void passo_addestramento(const ComandiBanco& c);
+    void disegna_addestramento(Tela& t);
+    void disegna_striscia_esercizio(Tela& t);   // in volo: la fase, il compito e le misure
+    std::string scrivi_volo_libero();           // il file del volo libero, coi parametri scelti
+    std::vector<VoceOrdine> esercizi_;
+    std::vector<DatiEsercizio> fasi_esercizi_;   // per la scheda accanto alla lista: le fasi e le soglie
+    int esercizio_scelto_ = 0;
+    ParametriLibero libero_;
+    bool da_addestramento_ = false;   // dal debriefing si torna agli esercizi
+    bool stato_esercizio_ = false;    // il volo ha il teatro vuoto dell'addestramento: al prossimo ordine va rimesso quello vero
     // La partita veloce e l'editor (nodo 64, app/scena_editor.cpp)
     void passo_rapida(const ComandiBanco& c);
     void disegna_rapida(Tela& t);
@@ -199,7 +223,7 @@ private:
     int ed_scelto_ = -1, rapida_riga_ = 0;
     VistaCarta vista_editor_;
     DatiMissione ed_;   // la missione com'è nel foglio dell'editor: senza gli anticipi del decollo
-    static constexpr Rettangolo CARTA_EDITOR{60, 40, 360, 386}, BOTTONE_VELOCE{64, 62, 150, 12}, BOTTONE_EDITOR{426, 62, 150, 12};
+    static constexpr Rettangolo CARTA_EDITOR{60, 40, 360, 386}, BOTTONE_VELOCE{64, 68, 150, 12}, BOTTONE_EDITOR{426, 68, 150, 12};
     void applica_partenza();   // dalla base o in aria: partenza e tempi del piano
     bool da_base_ = false, partenza_salvata_ = false, piano_da_nastro_ = false;
     double partenza_carta_[4] = {}, finestra_carta_ = 0.0, anticipo_piano_ = 0.0;

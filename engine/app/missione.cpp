@@ -106,7 +106,49 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.sommario = t["sommario"].value_or(std::string{});
     d.carta = t["carta"].value_or(d.carta);
     d.difficolta = t["difficolta"].value_or(std::string{});
-    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo» o «punto»");
+    if (const auto* e = t["esercizio"].as_table()) {
+        // l'addestramento (nodo 71): le fasi, con quel che le chiude e le misure da tenere
+        DatiEsercizio& x = d.esercizio;
+        x.numero = (*e)["numero"].value_or(std::string{});
+        x.classe = (*e)["classe"].value_or(std::string{});
+        x.libero = (*e)["libero"].value_or(false);
+        if (const auto* z = (*e)["zona"].as_table()) {
+            x.zona_lat = (*z)["lat"].value_or(0.0), x.zona_lon = (*z)["lon"].value_or(0.0);
+            x.zona_raggio_m = (*z)["raggio_km"].value_or(0.0) * 1000.0;
+            terreno.metri(x.zona_lat, x.zona_lon, x.zona_x, x.zona_y);
+        }
+        if (const auto* fs = (*e)["fase"].as_array())
+            for (const auto& n : *fs) {
+                const auto* q = n.as_table();
+                if (!q) continue;
+                FaseEsercizio f;
+                f.nome = (*q)["nome"].value_or(std::string{"?"});
+                f.compito = (*q)["compito"].value_or(f.nome);
+                const std::string fine = (*q)["fine"].value_or(std::string{});
+                if (!FaseEsercizio::da_nome(fine, f.fine)) errore(p, "fase «" + f.nome + "»: fine «" + fine + "» sconosciuta");
+                f.valore = (*q)["valore"].value_or(0.0);
+                f.punto = (*q)["punto"].value_or(std::string{});
+                if (f.fine == FaseEsercizio::Fine::punto && std::none_of(d.rotta.begin(), d.rotta.end(), [&](const PuntoRotta& r) { return r.nome == f.punto; }))
+                    errore(p, "fase «" + f.nome + "»: manca il punto «" + f.punto + "» nella rotta");
+                if (const auto* ms = (*q)["misure"].as_array())
+                    for (const auto& mn : *ms) {
+                        const auto* mt = mn.as_table();
+                        if (!mt) continue;
+                        MisuraEsercizio m;
+                        const std::string cosa = (*mt)["cosa"].value_or(std::string{});
+                        if (!MisuraEsercizio::da_nome(cosa, m.cosa)) errore(p, "fase «" + f.nome + "»: misura «" + cosa + "» sconosciuta");
+                        m.valore = (*mt)["valore"].value_or(0.0);
+                        m.dopo_s = (*mt)["dopo_s"].value_or(0.0);
+                        const auto* so = (*mt)["soglie"].as_array();
+                        if (!so || so->size() != 3) errore(p, "fase «" + f.nome + "», misura «" + cosa + "»: le soglie sono tre");
+                        for (std::size_t i = 0; i < 3; ++i) m.soglie[i] = (*so)[i].value_or(0.0);
+                        f.misure.push_back(m);
+                    }
+                x.fasi.push_back(std::move(f));
+            }
+        if (!x.libero && x.fasi.empty()) errore(p, "[esercizio] senza fasi né «libero»");
+    }
+    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty() && !d.esercizio.attivo()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo» o «punto»");
     if (const auto* b = t["briefing"].as_table()) {
         d.timbro = (*b)["timbro"].value_or(std::string{});
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
@@ -305,6 +347,15 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     scia_s_ = v.scia_s();
     civili_colpiti_ = v.conteggio_mondo().civili;
     siti_protetti_colpiti_ = v.conteggio_mondo().protetti;
+    // l'esercizio: la fase che si chiude va nella cronologia, col suo voto
+    if (esercizio_.attivo()) {
+        const int prima = esercizio_.fase();
+        esercizio_.passo(v, t_);
+        if (esercizio_.fase() > prima) {
+            const auto k = static_cast<std::size_t>(prima);
+            evento("fase " + std::to_string(prima + 1) + ", " + esercizio_.dati().fasi[k].nome + ": " + std::to_string(esercizio_.risultati()[k].voto()));
+        }
+    }
 
     // fine: abbattuto o a terra (dopo 4 s, per vedere), rientro all'ultimo punto, interruzione a comando
     // uscito col sedile: finisce quando è a terra, qualsiasi cosa faccia l'aereo
@@ -343,6 +394,9 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
             fine_ = FineMissione::altrove;
             evento(fermo == VoloProva::Fermo::pista_amica ? "fermo su una pista dei nostri" : fermo == VoloProva::Fermo::pista_nemica ? "fermo su una pista dall'altra parte" : "fermo fuori pista");
         }
+    } else if (esercizio_.compiuto() && fine_pendente_ == FineMissione::in_corso) {
+        fine_ = FineMissione::rientro;
+        evento("esercizio compiuto");
     } else if (!d_.atterra && fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0) &&
         std::hypot(u.x - s.x, u.y - s.y) < d_.raggio_uscita_m) {
         fine_ = FineMissione::rientro;
@@ -364,9 +418,16 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     }
 }
 
+bool Missione::aereo_perso() const {
+    return fine_ == FineMissione::abbattuto || fine_ == FineMissione::schianto || fine_ == FineMissione::eiezione || fine_ == FineMissione::ammaraggio;
+}
+
 EsitoMissione Missione::esito() const {
     if (fine_ == FineMissione::in_corso) return EsitoMissione::in_corso;
-    if (fine_ == FineMissione::abbattuto || fine_ == FineMissione::schianto || fine_ == FineMissione::eiezione || fine_ == FineMissione::ammaraggio) return EsitoMissione::fallita;
+    if (aereo_perso()) return EsitoMissione::fallita;
+    // l'addestramento: riuscito se compiuto col 3 almeno; il volo libero, se si torna alla Sosna
+    if (esercizio_.libero()) return fine_ == FineMissione::rientro ? EsitoMissione::riuscita : EsitoMissione::parziale;
+    if (esercizio_.attivo()) return esercizio_.compiuto() && voto() >= 3 ? EsitoMissione::riuscita : esercizio_.fase() > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
     if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= d_.finestra_s && fine_ == FineMissione::rientro)
         return EsitoMissione::riuscita;
     return primari_distrutti_ > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
@@ -381,6 +442,8 @@ int Missione::penalita_civili(int civili, int protetti) {
 }
 
 int Missione::voto() const {
+    // l'addestramento ha il voto degli elementi, da 2 a 5; il volo libero nessuno
+    if (esercizio_.attivo()) return fine_ == FineMissione::in_corso ? 0 : esercizio_.voto(aereo_perso());
     // la scala sovietica dei voti: 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO)
     int v = 0;
     switch (esito()) {
@@ -411,6 +474,22 @@ std::vector<std::string> Missione::osservazioni() const {
     for (const std::string& r : righe_ricerca_) o.push_back(r);
     if (pancia_classe_ >= 0) o.push_back(pancia_classe_ <= 1 ? "Atterrato sulla pancia: l'aereo si può recuperare." : "Atterrato sulla pancia: l'aereo è da buttare.");
     if (fuoco_a_bordo_) o.push_back("Fuoco a bordo.");
+    if (esercizio_.attivo()) {
+        // nell'addestramento contano l'esercizio e l'aereo; il resto non è materia del giudizio
+        const Esercizio& e = esercizio_;
+        const auto& fasi = e.dati().fasi;
+        if (e.libero()) o.push_back("Volo libero: senza voto.");
+        else if (e.fuori_zona()) o.push_back("Uscito dalla zona dell'esercizio.");
+        else if (!e.compiuto()) o.push_back("Esercizio non compiuto: fermo alla fase " + std::to_string(e.fase() + 1) + ", " + fasi[static_cast<std::size_t>(e.fase())].nome + ".");
+        int peggio = 5;
+        std::string dove;
+        for (std::size_t k = 0; k < e.risultati().size(); ++k)
+            for (const auto& el : e.risultati()[k].elementi)
+                if (el.voto > 0 && el.voto < peggio) peggio = el.voto, dove = fasi[k].nome + ", " + MisuraEsercizio::nome(el.m.cosa);
+        if (!e.libero() && peggio < 5) o.push_back("Da curare: " + dove + ".");
+        if (o.empty()) o.push_back("Esercizio pulito.");
+        return o;
+    }
     if (const int p = penalita_civili(civili_colpiti_, siti_protetti_colpiti_); p > 0) {
         std::string riga = "Danni civili: " + std::to_string(civili_colpiti_) + (civili_colpiti_ == 1 ? " edificio" : " edifici");
         if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");
@@ -514,6 +593,21 @@ std::string DatiMissione::in_toml() const {
     t += "primari = " + elenco(primari) + "\nsecondari = " + elenco(secondari) + "\nnome_primari = " + tra_virgolette(nome_primari) + "\n";
     if (punto_raggio_m > 0.0) t += "punto = { lat = " + numero(punto_lat) + ", lon = " + numero(punto_lon) + ", raggio_m = " + numero(punto_raggio_m) + " }\n";
     t += "finestra_s = " + std::to_string(static_cast<long>(std::lround(finestra_s))) + "\nraggio_punto_m = " + numero(raggio_punto_m) + "\nraggio_uscita_m = " + numero(raggio_uscita_m) + "\n";
+    if (esercizio.attivo()) {
+        const DatiEsercizio& x = esercizio;
+        t += "\n[esercizio]\nnumero = " + tra_virgolette(x.numero) + "\nclasse = " + tra_virgolette(x.classe) + "\n";
+        if (x.libero) t += "libero = true\n";
+        if (x.zona_raggio_m > 0.0) t += "zona = { lat = " + numero(x.zona_lat) + ", lon = " + numero(x.zona_lon) + ", raggio_km = " + numero(x.zona_raggio_m / 1000.0) + " }\n";
+        for (const auto& f : x.fasi) {
+            t += "\n[[esercizio.fase]]\nnome = " + tra_virgolette(f.nome) + "\ncompito = " + tra_virgolette(f.compito) + "\nfine = " + tra_virgolette(FaseEsercizio::nome_fine(f.fine)) + "\nvalore = " + numero(f.valore) + "\n";
+            if (!f.punto.empty()) t += "punto = " + tra_virgolette(f.punto) + "\n";
+            t += "misure = [\n";
+            for (const auto& m : f.misure) {
+                t += "  { cosa = " + tra_virgolette(MisuraEsercizio::nome_file(m.cosa)) + ", valore = " + numero(m.valore) + ", soglie = [" + numero(m.soglie[0]) + ", " + numero(m.soglie[1]) + ", " + numero(m.soglie[2]) + "], dopo_s = " + numero(m.dopo_s) + " },\n";
+            }
+            t += "]\n";
+        }
+    }
     t += "\n[briefing]\ntimbro = " + tra_virgolette(timbro) + "\nesemplare = " + tra_virgolette(esemplare) + "\nprotocollo = " + tra_virgolette(protocollo) + "\nfoto = " + tra_virgolette(foto) + "\nrighe = [\n";
     for (const auto& r : righe_modello) t += "  " + tra_virgolette(r) + ",\n";
     return t + "]\n";
