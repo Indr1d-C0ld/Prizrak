@@ -1,0 +1,640 @@
+# E5 — Missioni, seme, codici, pacchetti
+
+*Riferimenti: visione §10.8 (editor, seme e scambio), §10.2–10.3 e §10.7, §15 (nucleo deterministico); dossier 09 §1.3
+(la ricetta del determinismo), dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 05 §3.2 (il
+voto da 2 a 5). Codice: `engine/app/missione.*`, `missione_rapida.*`, `scena_editor.cpp`, `stato_teatro.*`,
+`regole.*`, `esercizio.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `replay.cpp` (`impronta_dati`),
+`engine/nucleo/include/nucleo/casuale.hpp`. Dati: `data/missioni/*.toml`, `data/addestramento/*.toml`,
+`data/scenari/*.toml`, `data/danni/riparazioni.toml`. Volume 1: capitoli 12, 13 e 14.*
+
+## E5.1 Cosa simula
+
+Una missione è un file di testo che dice da dove si parte, per dove si passa, che cosa va distrutto e in quanto tempo;
+il motore la svolge e alla fine ne ricava un esito e un voto. Tutto quel che nel volo è «a caso» viene da un **seme** e
+da funzioni deterministiche: per questo una missione si può generare da un numero (la partita veloce), si può scambiare
+come file o come codice di quattordici caratteri, e il suo volo si rivede uguale dal nastro (capitolo E6). Fra una
+sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è testo, e viaggia col nastro.
+
+## E5.2 Stato
+
+| Funzione | Stato | Da |
+|---|---|---|
+| File di missione TOML, obiettivi, esito, voto, cronologia | *nel gioco* | nodo 6 (3/11/2026), obiettivi estesi al nodo 26 (0.26.0) |
+| Scheda degli ordini, sei missioni | *nel gioco* | nodo 26 (0.26.0); pace e guerra dal nodo 55 (0.55.0) |
+| Le sortite che si seguono (`StatoTeatro`) | *nel gioco* | nodo 27 (0.27.0), tempo dal 28, tensione dal 54 |
+| Partita veloce dal seme, col codice `R-…` | *nel gioco* | nodo 64 (0.69.0) |
+| Editor dell'ordine, scambio per appunti e trascinamento | *nel gioco* | 0.69.0; bersaglio, forze, meteo, testo, scambio 0.70.0 |
+| Esercizi a fasi col giudice, volo libero | *nel gioco* | nodo 71 (0.71.0), dieci esercizi in più al nodo 72 (0.72.0) |
+| Il nastro che porta con sé il file della missione | *nel gioco* | 0.70.0 (formato `PRZRPLY7`) |
+| Codice partita per una missione fatta a mano | *concept* | visione §10.8 |
+| Pacchetti (un file con missione, foto, anteprima, controllo d'integrità, dipendenze) | *concept* | visione §10.8 |
+| Editor a strati (forze NATO una per una, ondate sovietiche), trigger in Lua isolato, verifica delle date | *concept* | visione §10.8, §15 |
+
+Stato all'8/11/2026, versione 0.72.6.
+
+## E5.3 Il modello
+
+### E5.3.1 Il file di missione
+
+Un solo formato, TOML (Tom's Obvious Minimal Language, testo a chiavi e tabelle), per le sei missioni del gioco
+(`data/missioni`), per gli esercizi (`data/addestramento`), per la partita veloce, per l'editor e per il volo libero.
+Lo legge `DatiMissione::carica` (`engine/app/missione.cpp:45`) e lo riscrive `DatiMissione::in_toml`
+(`missione.cpp:599`). L'elenco delle chiavi con il loro significato per chi gioca è nel volume 1, capitolo 14, §14.3;
+qui i dettagli che contano per chi scrive un file o legge il codice.
+
+**Valori di serie** (quel che vale se la chiave manca, `missione.hpp:27–70`): `scenario = "slice_fulda"`,
+`ordine = 1`, `ora_partenza = [11, 0, 0]`, partenza `lat 50,5`, `lon 10,4`, `sul_terreno_m 300`, `prua 215`,
+`finestra_s 600`, `raggio_punto_m 2000`, `raggio_uscita_m 3000`, `[obiettivi.punto] raggio_m 30`,
+`nome_primari "HPI"`. Il giorno è sempre il 17 ottobre 1986 (giorno dell'anno 290): la chiave `data` è solo testo per
+l'ordine, e il giorno cambia soltanto con le ore della campagna (`DatiMissione::quando`, `missione.cpp:182`).
+
+**Che cosa il caricamento controlla** (e rifiuta con file e riga, `missione.cpp:49–153`):
+
+- che il TOML si legga (l'errore di sintassi riporta la riga);
+- che ci sia almeno un `[[rotta]]`;
+- che ci sia un obiettivo: `primari`, `colonna`, `luogo` o `punto`, oppure una sezione `[esercizio]`;
+- per gli esercizi: fine e misure con nomi noti, soglie esattamente tre, punti di fase che esistono nella rotta,
+  guasti fra `motore_sinistro`, `motore_destro`, `doppler`.
+
+Non controlla che il bersaglio sia raggiungibile, che i ruoli in `primari` esistano nel sito, né l'ordine dei tempi:
+quelle sono cose della verifica dell'editor (§E5.3.6) o del volo. `[forze] tensione` si taglia a [0; 2,5]
+(`missione.cpp:61`).
+
+**Posizioni.** `lat`, `lon` in gradi si portano sul piano locale del terreno con `Terreno::metri` al caricamento:
+ogni punto ha `x`, `y` in metri (est, nord). I tempi sono secondi dalla partenza.
+
+**Andata e ritorno.** `in_toml` scrive i gradi con cinque decimali (circa 1,1 m in latitudine) e i tempi in secondi
+interi: un file riletto non è identico bit per bit all'originale, ma lo è entro 1e-6 relativo sulle coordinate piane,
+che è quel che la prova controlla (§E5.7). Le righe del briefing si conservano coi segnaposto (`righe_modello`); il
+gioco li riempie a ogni lettura (`scrivi_righe`, `missione.cpp:165`): `{ordine}`, `{data}`, `{ora}` (hh:mm della
+partenza), `{finestra}` (hh:mm di partenza + `finestra_s`), `{codice}` (il codice di missione a quattro cifre,
+§E5.3.3).
+
+**Le missioni presenti.** *Tabella scritta a mano da `data/missioni/*.toml` (0.72.6).*
+
+| File | Nome | № | Ora | Guerra | Partenza | Punti | Obiettivo | Finestra, s |
+|---|---|---|---|---|---|---|---|---|
+| `porta_aperta` | Porta aperta | 9 | 11:20 | sì | in volo, regime `tavola5` | 5 | sito della missione, `hpi`; secondari `par`, `cwar` | 600 |
+| `cintura_nord` | Cintura nord | 10 | 21:30 | no | Sosna | 5 | `posto` Flechtdorf, `hpi` | 1200 |
+| `occhio_spento` | Occhio spento | 11 | 23:10 | no | Sosna | 5 | `tps43e` | 600 |
+| `colonna_hersfeld` | Colonna di Hersfeld | 12 | 20:20 | no | Sosna | 3 | `colonna` «3° squadrone, 11° ACR», 2 mezzi | 600 |
+| `waldheide` | Waldheide | 13 | 03:40 | no | Sosna | 6 | `luogo` «Pershing II di Waldheide», 1 struttura; punto di misura r = 60 m | 1500 |
+| `lauda` | Lauda | 14 | 02:15 | no | Sosna | 5 | `mcc_antenne`; secondario `mcc_bunker` | 1200 |
+
+Tutte hanno `raggio_punto_m = 2000`, `raggio_uscita_m = 3000`, `vento_m_s = 4`; tutte tranne «Porta aperta» hanno
+`altri_siti = true`. In `data/addestramento` ci sono 15 esercizi (`es01_circuito` … `es15_poligono`, volume 1,
+capitolo 13, §13.4). Il volo libero non è un file di `data/`: lo scrive `scena_addestramento.cpp:66–80` in
+`replay/addestramento/volo_libero.toml` a ogni partenza (ora 7, 11, 17 o 22, partenza 50,810° N 10,840° E, 1000 m,
+prua 60, un solo punto «SOSNA», `[esercizio] libero = true`).
+
+**Gli scenari.** `data/scenari/slice_fulda.toml` è la difesa (siti, siti del teatro, radar per ruolo, catena
+d'ingaggio) e porta il **seme della difesa**, `seme = 1986` (riga 6); `meteo.toml` ha un suo `seme = 1986`;
+`colonne_fulda.toml` e `luce.toml` sono colonne e illuminazione. La chiave `scenario` del file di missione si legge ma
+oggi non sceglie niente: `VoloProva` carica sempre `slice_fulda` (`volo_prova.cpp:314`).
+
+**La scheda degli ordini** (`ScenaMissione::apri_scelta`, `scena_missione.cpp:184`): i file di `data/missioni` più
+quelli di `replay/missioni` che non cominciano per `rapida_`, ordinati per `ordine`, al più 10. Un file sbagliato fra
+quelli del gioco ferma il programma; uno sbagliato fra quelli dell'editor si salta.
+
+### E5.3.2 Il seme e il caso deterministico
+
+Nella simulazione non c'è un generatore casuale condiviso a cui i sottosistemi chiedono numeri in fila. Ci sono due
+strumenti.
+
+**1. Il generatore a stato, `Casuale`** (`engine/nucleo/include/nucleo/casuale.hpp`): xoshiro256** con i quattro
+registri di stato inizializzati da splitmix64. È quello del progetto 688, riusato per copia (visione §15).
+
+```
+inizializzazione (seme s, 64 bit):   z ← s
+  per i = 0..3:  z ← z + 0x9E3779B97F4A7C15
+                 t ← (z ⊕ (z >> 30)) · 0xBF58476D1CE4E5B9
+                 t ← (t ⊕ (t >> 27)) · 0x94D049BB133111EB
+                 stato[i] ← t ⊕ (t >> 31)
+prossimo():   r ← rotl(stato[1]·5, 7)·9
+              t ← stato[1] << 17
+              stato[2] ⊕= stato[0];  stato[3] ⊕= stato[1];  stato[1] ⊕= stato[2];  stato[0] ⊕= stato[3]
+              stato[2] ⊕= t;  stato[3] ← rotl(stato[3], 45)
+              restituisce r
+uniforme():   (prossimo() >> 11) · 2⁻⁵³      ∈ [0, 1)
+```
+
+⊕ è lo «o esclusivo» bit a bit, `rotl(x, k)` la rotazione a sinistra di k bit, le moltiplicazioni sono modulo 2⁶⁴. Il
+seme di serie è 0x765 (1893). Si usa in due posti soltanto: il terreno procedurale delle prove (`terreno.cpp:179`) e
+la turbolenza dell'aereo (`volo.cpp:792`), che riparte da `Casuale(seme)` a ogni azzeramento.
+
+**2. Le estrazioni senza stato** (tutto il resto). Ogni sottosistema calcola il numero che gli serve da una funzione
+pura del seme e di due o tre chiavi che identificano *quale* estrazione è: il radar, il bersaglio, il numero del giro
+d'antenna; la colonna e il colpo; la fascia oraria. La forma è sempre la stessa, il finalizzatore di splitmix64 su una
+combinazione delle chiavi:
+
+```
+z ← seme ⊕ (a · 0x9E3779B97F4A7C15) ⊕ (b · 0xC2B2AE3D27D4EB4F) [⊕ (c · 0x165667B19E3779F9)]
+z ← (z ⊕ (z >> 30)) · 0xBF58476D1CE4E5B9
+z ← (z ⊕ (z >> 27)) · 0x94D049BB133111EB
+z ← z ⊕ (z >> 31)
+u = (z >> 11) · 2⁻⁵³ ∈ [0, 1)        oppure    s = (z >> 11) · 2⁻⁵² − 1 ∈ [−1, 1)
+```
+
+Esempio, la scoperta radar (`engine/nucleo/src/radar.cpp:519`, capitolo C1): un passaggio del fascio scopre il
+bersaglio se `u(seme, id del radar, id del bersaglio, numero del giro) < Pd`. Poiché l'estrazione dipende solo da chi
+e quando, non dall'ordine in cui i sistemi la chiedono, aggiungere un radar o un aereo al mondo non sposta i numeri
+di tutti gli altri: è ciò che tiene fedeli i nastri vecchi quando il mondo cresce (capitolo E6, §E6.3.4).
+
+**L'albero dei semi.** La radice è il seme della difesa (`slice_fulda.toml`, letto in `difesa.cpp:95`). Da lì:
+
+| Sottosistema | Seme o chiavi | Dove |
+|---|---|---|
+| Scoperte, errori di battuta, falsi echi dei radar | `seme`, id radar, id bersaglio, giro | `radar.cpp:40`, `519`, `544`, `563` |
+| Danni ai siti, soglie di valutazione della difesa | `scarto(seme, 5000 + colpo, k)`, `7000 + …`, `9000 + …` | `difesa.cpp:32`, `316`, `460`, `492` |
+| Colonne colpite | `scarto(seme, 7000 + colpo, k)`, `17000 + …` | `colonne.cpp:19`, `184` |
+| Caccia d'allarme e SAM | `seme`, pratica, n | `caccia.cpp:100`; radar dei caccia `seme ⊕ id` (`caccia.cpp:406`) |
+| Centri radar e controllori | `seme + secondo`, numero della traccia | `quadro_radar.cpp:22`, `controllore.cpp:25` |
+| Calendario dei voli civili e militari | `seme ⊕ (giorno << 20) ⊕ n·2654435761` | `traffico_aereo.cpp:877` |
+| Turbolenza | `Casuale(seme ⊕ 0x7E4B01E7)` | `volo_rotta.cpp:637`, `volo_tempo.cpp:78` |
+| Struttura della macchina | `seme ⊕ (macchina << 32)` | `volo_comandi.cpp:305` |
+| Avionica (deriva, guasti) | `seme ⊕ 0xA71C0726`, poi mescolati lat·10⁵, lon·10⁵, ora di partenza, sortita, numero della macchina | `volo_prova.cpp:1614–1623` (dalla 0.72.6; prima 1986 fisso) |
+| Carta del giorno e codice di missione | `seme ⊕ std::hash(nome della missione)`, giorno, sortita | `scena_missione.cpp:803` |
+| Radio, autenticazione, schegge, detriti | `(seme ⊕ contatore << k) · 0x9E3779B97F4A7C15` | `volo_radio.cpp`, `volo_comandi.cpp` |
+| Meteo del teatro (regimi, celle, piogge) | `estrai(seme di meteo.toml, ora, k)` | `meteo.cpp:12`, `25` |
+| Prove e conseguenze (dossier 23) | `ContestoProve::seme` | `prove.cpp` |
+
+Il disegno usa lo stesso schema (`rumore`, `tavolo.hpp:27`) con semi propri: venature del tavolo, matita, inchiostro.
+Non tocca la simulazione.
+
+### E5.3.3 La carta del giorno e il codice di missione
+
+Il codice a quattro cifre del briefing (`{codice}`) non è il codice della partita veloce: è l'autenticazione della
+sortita (volume 1, capitolo 12, §12.1.1; dossier 26). `CartaDelGiorno::genera` (`autenticazione.cpp:17`):
+
+```
+s' = seme della difesa ⊕ hash(nome della missione)
+codice_missione = mescola(s' ⊕ 0xC0D1CE, giorno · 100000 + sortita) mod 9000 + 1000     ∈ [1000, 9999]
+gruppo del giorno g = mescola(s' ⊕ 0xCA57A, g · 1000) mod 100
+griglia[sfida][fascia] = mescola(s' ⊕ 0xCA57A, giorno · 1000 + 1 + 10·sfida + fascia) mod 100
+```
+
+`mescola(a, b)` è il finalizzatore di §E5.3.2 su `a·0x9E3779B97F4A7C15 ⊕ b·0xC2B2AE3D27D4EB4F`. Il minimo è 1000
+perché 0000 è la posizione di riposo delle ruote. Se il gruppo di domani esce uguale a quello di oggi, si sposta di 37.
+La sortita è il numero di sortite già fatte nel teatro: due voli della stessa missione in una campagna hanno codici
+diversi.
+
+### E5.3.4 Le sortite che si seguono: lo stato del teatro
+
+`StatoTeatro` (`engine/app/stato_teatro.hpp`) è tutto quel che passa da una sortita alla successiva: ore di guerra,
+numero di sortite, perdite con le ore di riparazione, squadre e ricambi, batterie spostate, corpi del mondo
+danneggiati, crateri, strade interrotte, ritardi delle colonne, tensione e punti delle prove, guerra aperta, notizie,
+ricerche in corso, la flotta delle macchine. Che cosa succede in gioco è nel volume 1, capitolo 12, §12.1.2; qui il
+modello e il formato.
+
+**Il tempo che passa.** Alla fine di una sortita (`VoloProva::chiudi_sortita`, `volo_prova.cpp:1080`) le ore avanzano
+della durata del volo più `fra_le_sortite_h` = 4 (`data/danni/riparazioni.toml:24`). `StatoTeatro::avanza(ore)`
+(`stato_teatro.cpp:56`):
+
+```
+tensione ← tensione · exp(−ore / 336)                    (si dimezza in 336 · ln 2 ≈ 233 h ≈ 9,7 giorni)
+passi = max(⌈ore / 0,25⌉, 1),   dt = ore / passi
+per ogni passo:
+  i mezzi delle colonne non in lavoro prendono un ricambio dal parco (senza squadra)
+  squadre libere = squadre − lavori in corso (non mezzi)
+  per urgenza u = 0 (radar: par, cwar, hpi, tps43e; e bcc), 1 (altri elementi), 2 (strutture):
+     coda dei pezzi in attesa, ordinata per ripara_h crescente (stabile);
+     ognuno prende una squadra libera, se c'è il ricambio del suo gruppo
+  ogni lavoro in corso: fatto_h += dt
+  torna a posto ciò che ha fatto_h ≥ ripara_h − 10⁻⁹
+```
+
+I gruppi di ricambi sono `radar`, `lanciatore`, `antenna`, `trasformatore`, `mezzo`; un ruolo senza gruppo si rimedia
+sul posto, un gruppo esaurito blocca il pezzo per sempre.
+
+**Il formato in testo** (`StatoTeatro::in_testo`, `stato_teatro.cpp:94`): una riga per voce, campi separati da `|`.
+
+| Riga | Campi |
+|---|---|
+| `T` | ore di guerra, sortite, ora d'inizio (ore dalla mezzanotte del 17 ottobre), squadre |
+| `C` (3 campi) | gruppo di ricambi, quanti |
+| `S` | posto, dx, dy, dx noto, dy noto (m) |
+| `E` | tensione, serie (punti sulla carta) |
+| `G` | guerra aperta (0/1), solo se ci sono state sortite |
+| `N` | una notizia |
+| `C` (5 campi) | una ricerca: x, y, ora, a ovest (0/1) |
+| `A` | macchina: numero, persa, pronta all'ora, σ, σ fino all'ora, [fatica, [struttura]] |
+| `P` | perdita: genere (0 elemento, 1 struttura, 2 mezzo), chiave, posto, ruolo, ora, ore di riparazione, ore fatte, in lavoro |
+| `M` | corpo del mondo (blocco << 32 \| indice), 2 grave o 3 crollato |
+| `I`, `K` | strada interrotta (x, y, ora); cratere (x, y, diametro; negativo: bruciatura) |
+| `R` | colonna, ore di ritardo |
+
+I reali sono scritti con 6 decimali (le posizioni con 1, le ore delle ricerche con 3). Il file `replay/teatro.txt` è
+la prima riga con la versione del gioco e poi questo testo (`salva_stato`, `scena_missione.cpp:270`); lo stato di
+un'altra versione non si carica (`carica_stato`, `:386`), perché le voci del catalogo sono per indice. Senza la riga
+`G`, uno stato con sortite è in guerra: così si leggono i nastri fino alla 0.54.
+
+**Lo stato sul nastro.** Al decollo il testo dello stato del volo va nell'intestazione del nastro (`testa.stato`), se
+non è vuoto o se la tensione non è zero (`scena_missione.cpp:843`). Il replay lo rimette prima di decollare, e rivedere
+non tocca il teatro.
+
+**La tensione della missione.** Con `[forze] tensione = T`, il volo parte da `max(tensione del teatro, T)`; dopo il
+volo al teatro si toglie l'aggiunta: `tensione_dopo = max(tensione_fine − max(T − tensione_prima, 0), 0)`
+(`scena_missione.cpp:757–762`). Le soglie dei nomi (`nome_tensione`, `prove.cpp:96`): calma < 0,5 ≤ qualche domanda <
+1,0 ≤ allerta < 2,0 ≤ crisi < 4,0 ≤ guerra.
+
+**L'addestramento non è una sortita.** Un esercizio vola con un `StatoTeatro` vuoto, in pace, e alla fine non chiama
+`chiudi_sortita` (`scena_missione.cpp:758`).
+
+### E5.3.5 La partita veloce
+
+`genera_rapida` (`engine/app/missione_rapida.cpp:186`) scrive un file di missione da `ParametriRapida` (tipo, ora,
+guerra, partenza, difese, seme). Ogni scelta usa il suo numero da un'unica funzione:
+
+```
+caso(seme, k):   z ← (seme << 20) ⊕ (k · 0x9E3779B97F4A7C15)
+                 finalizzatore splitmix64 (§E5.3.2);   u = (z >> 11) · 2⁻⁵³ ∈ [0, 1)
+```
+
+| k | Che cosa decide | Formula |
+|---|---|---|
+| 1 | il tipo, se «a caso» | `1 + ⌊5u⌋` |
+| 2 | il bersaglio fra quelli del tipo | indice `⌊u · n⌋ mod n` |
+| 3 | lo spostamento lungo il confine del punto d'ingresso | `⌊9u⌋ − 4` vertici, da −4 a +4 |
+| 4 | il peso del punto d'uscita | costo = distanza dal bersaglio · (1 + 0,3u) |
+| 5 | l'ora, se «a caso» | `1 + ⌊4u⌋` (alba, giorno, tramonto, notte) |
+| 6 | l'ora esatta | base 6, 10, 17, 22 h + `⌊3u⌋` (notte: `⌊5u⌋`), modulo 24 |
+| 7 | i minuti | `10 · ⌊6u⌋` |
+| 8 | il vento a 6 m | `2 + 0,5 · round(12u)` m/s, da 2 a 8 |
+
+**I bersagli** (`bersagli_teatro`, `missione_rapida.cpp:108`), sempre nello stesso ordine e solo quelli a ovest della
+linea del confine (`CalendarioAereo::a_est`): batterie I-HAWK dei `[[siti_teatro]]` (4: Wildflecken, Schweinfurt,
+Kitzingen, Flechtdorf; Reiterswiesen, sito principale, non c'è), il TPS-43E della Wasserkuppe (1), il centro di Lauda
+(1), le colonne NATO di `colonne_fulda.toml` (5), le basi e i radar NATO del catalogo dei luoghi con la pianta
+(17). Conteggi misurati sulla 0.72.6.
+
+**La rotta.** Sul confine di `data/traffico_aereo/rete.toml` si prende il vertice più vicino al bersaglio, spostato
+di `k = 3`; l'uscita è il vertice di costo minimo fra quelli ad almeno 25 km dall'ingresso. Poi:
+
+```
+A  (partenza in volo) = dal confine verso la Sosna finché si è a est, + 18 km       (da_noi)
+1  = dal confine verso il bersaglio finché si è a ovest, + 5 km                      (da_loro)
+PI = da 1 verso B, a max(d(1,B) − 13 km, d(1,B)/2)
+B  = il bersaglio
+3  = dal confine d'uscita verso il bersaglio finché si è a ovest, + 5 km
+U  = dal confine d'uscita verso la Sosna finché si è a est, + 6 km
+tempo_i = Σ distanze / (850 / 3,6 m/s), arrotondato al secondo
+finestra_s = round(tempo_B + 600);   ordine = 100 + seme mod 900
+```
+
+I passi lungo le linee sono di 1 km. Con `decollo = true` (partenza dalla base) il punto A resta nel file come punto
+d'ingresso in rotta. Il file si chiama `rapida_<codice>.toml` e va in `replay/missioni`; il testo dell'ordine è fisso,
+col compito spezzato a 20 e 31 caratteri (`righe_compito`).
+
+**Il codice** (`ParametriRapida::codice`, `missione_rapida.cpp:51`): 14 caratteri, `R-ABCDE-SSSSSS`.
+
+| Posizione | Valori |
+|---|---|
+| 1–2 | `R-` |
+| 3 | tipo, cifra da 0 a 5 |
+| 4 | ora, cifra da 0 a 4 |
+| 5 | `P` pace, `G` guerra |
+| 6 | `B` dalla base, `V` in volo |
+| 7 | `A` tutto il teatro acceso, `S` solo il bersaglio |
+| 8 | `-` |
+| 9–14 | il seme in base 36, sei cifre `0–9A–Z`, la più significativa prima |
+
+Il codice non ha né cifra di controllo né versione: `da_codice` (`:65`) rifiuta lunghezza, separatori, lettere fuori
+alfabeto e campi fuori intervallo, ma un codice con un errore di battitura che resti valido dà un'altra missione, e lo
+stesso codice in un'altra versione dei dati può dare una missione diversa. Il seme va da 0 a 36⁶ − 1 = 2 176 782 335:
+il pannello lo tiene lì con `mod 2176782336` (`scena_editor.cpp:134`), e NUOVO SEME ne fa uno nuovo con un generatore
+congruenziale, `seme ← ((seme · 2862933555777941757 + 3037000493) >> 33) mod 36⁶` (`:137`).
+
+**Rigenerare.** Un nastro di partita veloce si rivede anche senza il suo file: `ScenaReplay` riconosce il prefisso
+`rapida_`, rilegge il codice dal nome e richiama `genera_rapida` (`scena_replay.cpp:59`). Dalla 0.70 il nastro porta
+comunque il file (§E5.3.8).
+
+### E5.3.6 L'editor
+
+`engine/app/scena_editor.cpp`. Lavora su una copia `ed_` di `DatiMissione` e scrive con `in_toml`.
+
+**Tempi.** Spostando un punto, `ricalcola_tempi` (`:210`) rifà tutti i tempi dalla partenza a 850 km/h, arrotondati al
+secondo, e tiene il margine della finestra dopo B, con un minimo di 120 s:
+
+```
+tempo_i = round(Σ_{j ≤ i} d_j / 236,1 m/s)
+finestra_s = round(tempo_B + max(finestra_vecchia − tempo_B_vecchio, 120))
+prua di partenza = direzione dal punto di partenza al primo punto
+```
+
+**Bersaglio.** Scorre gli stessi bersagli della partita veloce; B ci va sopra; se il punto prima di B si chiama PI, si
+sposta sulla congiungente col punto ancora prima, a `min(13 km, d/2)` da B. Il punto 2 dell'ordine si riscrive se
+comincia con «2. Compito».
+
+**Verifica** (`verifica_editor`, `:235`):
+
+```
+L = Σ tratti della rotta  [+ d(Sosna, partenza) + d(ultimo punto, Sosna) se si decolla dalla base]
+durata = L / 236,1 m/s
+carburante = durata · 1,15 kg/s        «NON BASTA» se > 7000 − 800 = 6200 kg
+passaggi del confine = numero di cambi a_est/ovest fra partenza e punti successivi
+```
+
+Avvisi: manca B; nessun passaggio del confine; l'ultimo punto è a ovest. Il consumo 1,15 kg/s è misurato sul modello
+di volo a 850 km/h e 200 m (prova in §E5.7).
+
+**Righe e nome.** Fino a 24 righe di 34 caratteri; il nome fino a 40. Il nome del file è `per_file(nome)`: lettere e
+cifre in minuscolo, tutto il resto `_`, al più 48 caratteri; un nome che comincia per `rapida_` diventa `mia_rapida_…`
+(`:83`). Le missioni del gioco non si sovrascrivono: si salva sempre in `replay/missioni`.
+
+**Scambio** (0.70.0). COPIA mette `in_toml()` negli appunti di SDL; INCOLLA e il file trascinato passano da
+`importa_missione` (`:325`): al più 256 KiB (2¹⁸ byte); il testo si scrive in `.ricevuta.tmp`, si prova con
+`DatiMissione::carica` e, se non si legge, si cancella; se esiste già un file con lo stesso nome e contenuto diverso,
+il nuovo prende `_2`, `_3`…; uguale, si riusa. Un `.prz` trascinato si prova con `RegistroComandi::carica` e si copia
+nella cartella dei replay se non c'è già.
+
+### E5.3.7 Le regole del volo
+
+`RegoleVolo` (`engine/app/regole.hpp`) sono le regolazioni che cambiano la simulazione (spinta, resistenza, consumo,
+limiti del fly-by-wire, danni, schianti, struttura, fisiologia, meteo, firma, allerta, altre batterie, traffico,
+caccia, fuoco al fronte, strade). Di serie sono quelle vere: `standard()` confronta ogni campo coi valori di serie.
+
+- **Sul nastro** come righe `chiave=valore` (`in_testo`, `regole.cpp:86`; stream C++ di serie, 6 cifre significative),
+  solo se non sono standard. `da_testo` legge riga per riga; un valore fuori intervallo o non numerico lascia quello di
+  serie (`leggi_riga`, `:95`, con gli intervalli: spinta e resistenza 0,1–3, consumo 0–5, nz 2–15 g, α 5–60°, firma
+  0,01–100, allerta 0,1–20, traffico 0–5, voli civili e militari 0–3, imprevisti 0–100, …).
+- **Fuori dal nastro**, dedotti dalla versione scritta nel nastro: `ammaraggio` (< 0.66), `ruote` (< 0.59),
+  `carrello_lungo` (< 0.70), `awacs` (< 0.72), `comandi_cabina` (< 0.72.4), `correzioni_072` (< 0.72.6). Il replay li
+  spegne per i nastri più vecchi (`scena_replay.cpp:82–95`): capitolo E6, §E6.3.4.
+- **Nel debriefing** `differenze()` (`:136`) elenca quel che non è di serie («SPINTA X1.5», «NESSUN DANNO»…).
+- Cambiate in pausa valgono dal decollo dopo (`ScenaMissione::nuova`, `:782`).
+
+### E5.3.8 Esito, voto e punteggio
+
+`Missione::passo` (`missione.cpp:206`) avanza col passo della scena e legge solo lo stato del volo.
+
+**I punti.** Un punto è passato la prima volta che l'aereo gli arriva entro `raggio_punto_m`; i passaggi si ricordano
+per identificativo, perché il pilota può cambiare la rotta. Ritardo e anticipo arrotondati al secondo vanno in
+cronologia; un PI fuori di più di 15 s accende l'osservazione «Ritardo al PI».
+
+**Gli obiettivi** (`missione.cpp:334–366`), contati a ogni passo:
+
+| Tipo | Totale | Distrutti |
+|---|---|---|
+| ruoli (`primari`) | elementi del `posto` coi ruoli primari, meno quelli già persi in sortite precedenti | quelli `distrutto` |
+| colonna | `mezzi` | mezzi distrutti della colonna, non già persi; al più il totale |
+| luogo | `strutture` | strutture fuori uso del luogo, al più il totale |
+| punto | 1 | 1 se un impatto cade entro `raggio_m` |
+
+`t_primari` è il primo istante in cui distrutti = totale > 0.
+
+**La fine** (`missione.cpp:384–440`). Prima si annota la fine in sospeso: col sedile, 8 s dopo che il pilota tocca
+terra; abbattuto, schiantato o affondato, 4 s dopo. Poi vale la prima di queste regole: fermi a terra (sulla Sosna è
+**rientro**, altrove **altrove**); esercizio compiuto: rientro; se la missione non finisce sulla pista
+(`atterra` = partenza dalla base e regola «fine all'ultimo punto» spenta), dopo B o dopo un primario entro
+`raggio_uscita_m` dall'ultimo punto: rientro; la fine in sospeso, scaduto il suo tempo; `E`: interrotta; oltre il limite
+della zona: rientro se dopo il bersaglio e a est, altrimenti fuori zona.
+
+**L'esito** (`missione.cpp:447`):
+
+```
+aereo perso                                                         → fallita
+tutti i primari, t_primari ≤ finestra_s, fine = rientro             → riuscita
+almeno un primario                                                  → parziale
+altrimenti                                                          → fallita
+```
+
+**Il voto** (`missione.cpp:466`), scala 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO):
+
+```
+riuscita: 5 senza danni all'aereo, 4 con danni
+parziale: 3 se rientro, se no 2
+fallita : 2 se rientro, altrove, interrotta o fuori zona; 1 se l'aereo è perso
+se il volo ha portato la tensione oltre 4,0                              → 1
+voto = max(voto − penalità_civili − penalità_prove, 1)
+penalità_civili = min( [civili ≥ 25 ? 2 : civili ≥ 5 ? 1 : 0] + [protetti ≥ 3 ? 2 : protetti ≥ 1 ? 1 : 0], 3 )
+penalità_prove  = 0 piena o dubbi, 1 sospetto, 2 attribuita, 3 crisi;  0 in guerra aperta
+```
+
+«Civili» sono gli edifici civili gravi o crollati in questo volo, «protetti» i siti protetti colpiti (dossier 15
+§17.12, visione §10.5). La negabilità viene dalle prove del dossier 23 (capitolo E4). Le osservazioni del comandante
+sono una lista di regole in ordine fisso (`osservazioni`, `missione.cpp:488`), al più due o tre a seconda della voce.
+
+**L'esercizio** (`esercizio.cpp`). Ogni misura continua tiene lo scarto peggiore `|x − valore|` (per la prua sul
+cerchio) dopo `dopo_s`; quelle a secondi accumulano `Σ x·dt` con x ∈ {0, 1}; contatto, punto di contatto, tempo,
+errore di navigazione e scarto della bomba si leggono a fine fase. Non contano: l'inclinazione negli ultimi 30° di una
+virata, la vz negli ultimi 200 m prima della quota, il sentiero e la direzione sotto 1050 m (marker interno) o oltre
+12,5 km dalla soglia. Voto dell'elemento: 5 se scarto ≤ s₁, 4 se ≤ s₂, 3 se ≤ s₃, altrimenti 2. Voto del volo
+(`Esercizio::voto`, `esercizio.cpp:286`):
+
+```
+aereo perso, fuori zona o non compiuto → 2
+un elemento da 2                       → 2
+m = media degli elementi:  m ≥ 4,5 e nessuno sotto 4 → 5;   m ≥ 3,5 → 4;   altrimenti 3
+```
+
+Esito: riuscito se compiuto con voto ≥ 3; parziale se almeno una fase è chiusa; il volo libero è riuscito se torna
+alla Sosna e non ha voto. Le chiusure delle fasi: quota e quota sulla pista entro 30 m, korobochka entro 2 km dal
+punto della virata, finale entro `valore` km dalla soglia, 1,5 km di lato e 30° di prua.
+
+### E5.3.9 Codici, impronte e pacchetti
+
+Nel progetto si incontrano tre «impronte» diverse, che non vanno confuse.
+
+**1. L'impronta dei dati** (`impronta_dati`, `engine/app/replay.cpp:405`). È un FNV-1a a 64 bit (Fowler–Noll–Vo,
+variante «xor poi moltiplica») su nomi e contenuti dei file di undici cartelle di `data/`, in quest'ordine: `aerei`,
+`armi`, `danni`, `missioni`, `modelli`, `radar`, `scenari`, `sensori`, `siti`, `terreno`, `luoghi`. In ogni cartella
+i file regolari si prendono ricorsivamente e si ordinano per percorso; per ciascuno si mescola prima il percorso
+relativo a `data/` (separatore `/`), poi i byte del file.
+
+```
+h ← 14695981039346656037                  (0xCBF29CE484222325)
+per ogni byte c:   h ← (h ⊕ c) · 1099511628211   mod 2⁶⁴      (0x100000001B3)
+```
+
+Non entrano `comandi`, `stile`, `suoni`, `musica`, `voci`, `regia`, `cockpit`, `carta`, `mondo`, `traffico_aereo`,
+`addestramento`, `grezzi`: «non conta i tasti né l'aspetto» (`replay.hpp:64`). Va nell'intestazione di ogni nastro;
+se quella del nastro è diversa da quella dei dati di chi guarda, il replay scrive ALTRI DATI (capitolo E6). Alla
+0.72.6, l'8/11/2026, vale **696C78F51308D154** su 1267 file e 65,7 MB (letta da un nastro scritto dal programma e
+ricalcolata a parte con lo stesso algoritmo; i dati cambiano spesso, quindi il numero cambia con loro).
+
+**2. L'impronta della scena** (`ScenaMissione::impronta`, `scena_missione.cpp:901`): un riassunto a 64 bit dello stato
+della simulazione in quell'istante, che il nastro registra ogni 600 passi. È descritta nel capitolo E6, §E6.3.5.
+
+**3. L'impronta del pilota di prova**: è l'impronta della scena alla fine di «Porta aperta» volata da `PilotaProva`
+senza finestra (`--istantanea-debriefing`). È un contratto del progetto (`docs/07_progetto_armi_e_balistica.md`): se
+cambia, il README del motore lo dice e spiega perché. Alla 0.72.6 vale **104F47F961AB2EEA**, 26 515 passi (il primo
+è l'Invio del briefing; il nastro ne ha 26 514), esito parziale, voto 3; rimisurata l'8/11/2026.
+
+**Il codice partita** della visione (impronta del file della missione, seme e opzioni) non esiste: per le missioni a
+mano c'è il nastro che porta il file. Il nastro ha comunque nell'intestazione il nome della missione, l'impronta dei
+dati, il seme della difesa e il testo delle regole, che insieme ne fanno quasi le veci (capitolo E6, §E6.3.2).
+
+**I pacchetti** (*concept*): un file unico con missione, foto, anteprima, versione del formato, controllo d'integrità
+e verifica delle dipendenze. Oggi una missione è un file TOML da solo, e l'unico controllo all'ingresso è che
+`DatiMissione::carica` lo legga; nessuna somma di controllo, nessuna firma, nessuna versione del formato. Non c'è
+codice di pacchetto nel motore (nessuna occorrenza di «pacchetto» in `engine/`).
+
+## E5.4 Parametri
+
+| Parametro | Valore | Unità | Fonte | Confidenza |
+|---|---|---|---|---|
+| Seme della difesa (radice) | 1986 | — | `data/scenari/slice_fulda.toml:6` | STIMA (scelta) |
+| Seme del meteo | 1986 | — | `data/scenari/meteo.toml:4` | STIMA (scelta) |
+| Seme di serie di `Casuale` | 0x765 (1893) | — | `casuale.hpp:11` | STIMA (scelta) |
+| Costanti di xoshiro256** e splitmix64 | come in §E5.3.2 | — | `casuale.hpp`; algoritmi pubblicati | [A] |
+| FNV-1a 64: base e primo | 14695981039346656037; 1099511628211 | — | `replay.cpp:408–410` | [A] |
+| Velocità di pianificazione | 850 | km/h | `missione_rapida.cpp:19`, `scena_editor.cpp:22` | PROPOSTA DI GIOCO |
+| Corsa d'attacco PI → B | 13 | km | `missione_rapida.cpp:247`; volume 1, capitolo 12 | PROPOSTA DI GIOCO |
+| Distanza minima fra ingresso e uscita | 25 | km | `missione_rapida.cpp:219` | PROPOSTA DI GIOCO |
+| Margini dei punti: A, 1 e 3, U | 18; 5; 6 | km | `missione_rapida.cpp:244–249` | PROPOSTA DI GIOCO |
+| Finestra della partita veloce | tempo_B + 600 | s | `missione_rapida.cpp:289` | PROPOSTA DI GIOCO |
+| Vento della partita veloce | 2–8, passi di 0,5 | m/s | `missione_rapida.cpp:273` | PROPOSTA DI GIOCO |
+| Seme massimo del codice | 36⁶ − 1 = 2 176 782 335 | — | `scena_editor.cpp:134` | CALCOLO |
+| Margine minimo della finestra nell'editor | 120 | s | `scena_editor.cpp:226` | PROPOSTA DI GIOCO |
+| Consumo per la verifica | 1,15 | kg/s | `scena_editor.cpp:25`, misurato in `prove_editor.cpp` | CALCOLO (dal modello) |
+| Pieno, riserva | 7000; 800 | kg | `scena_editor.cpp:25` | STIMA (dossier 09 §5) |
+| Righe e caratteri dell'ordine nell'editor | 24 × 34 (nome 40) | — | `scena_editor.cpp:39` | PROPOSTA DI GIOCO |
+| Missione o testo importato, al più | 262 144 (2¹⁸) | byte | `scena_editor.cpp:326`, `replay.cpp:21` | PROPOSTA DI GIOCO |
+| Ordini sulla scheda, al più | 10 | — | `scena_missione.cpp:208` | PROPOSTA DI GIOCO |
+| Raggio di passaggio, d'uscita (di serie) | 2000; 3000 | m | `missione.hpp:54` | PROPOSTA DI GIOCO |
+| Fine dopo abbattimento; dopo il sedile a terra | 4; 8 | s | `missione.cpp:391`, `398` | PROPOSTA DI GIOCO |
+| PI fuori orario per l'osservazione | 15 | s | `missione.cpp:244` | PROPOSTA DI GIOCO |
+| Tempo fra le sortite (oltre al volo) | 4 | h | `data/danni/riparazioni.toml:24` | STIMA |
+| Passo delle riparazioni | 0,25 | h | `stato_teatro.cpp:60` | STIMA (scelta numerica) |
+| Costante di tempo della tensione | 336 (dimezza in ≈ 233) | h | `stato_teatro.cpp:58`; dossier 23 §8.1 | STIMA |
+| Soglia della guerra | 4,0 | — | `prove.hpp:66` | PROPOSTA DI GIOCO |
+| Tensione massima dal file; scelte dell'editor | 2,5; 0, 0,5, 1, 2 | — | `missione.cpp:61`, `scena_editor.cpp:36` | PROPOSTA DI GIOCO |
+| Macchine della flotta, squadre | 4; 3 | — | `riparazioni.toml:31`, `[squadre]` | PROPOSTA DI GIOCO / STIMA |
+| Penalità civili: soglie 5 e 25 edifici, 1 e 3 siti, tetto | 1 o 2; 1 o 2; 3 | punti | `missione.cpp:458` | PROPOSTA DI GIOCO |
+| Penalità delle prove | 0, 0, 1, 2, 3 | punti | `prove.cpp:44` | PROPOSTA DI GIOCO |
+| Esercizi: soglie della media del volo | 4,5; 3,5 | — | `esercizio.cpp:298`; dossier 05 §10 | PROPOSTA DI GIOCO |
+| Esercizi: tolleranze di chiusura (quota, korobochka, finale) | 30 m; 2 km; 1,5 km e 30° | — | `esercizio.cpp:201–213` | PROPOSTA DI GIOCO |
+| Esercizi: marker interno, limite del sentiero | 1050; 12 500 | m | `esercizio.cpp:137`, `156` | STIMA (dossier 25 §E2) |
+
+## E5.5 Cosa si sente in gioco
+
+- **Lo stesso codice dà la stessa missione.** Due giocatori con `R-14PBA-0001J6` e gli stessi dati hanno la stessa
+  rotta, la stessa ora, lo stesso vento e lo stesso bersaglio (Schweinfurt alle 02:30, §E5.7). Con dati di un'altra
+  versione il codice resta valido ma la missione può cambiare: il codice non lo dice.
+- **Il seme della difesa non si sceglie.** Partita veloce o no, scoperte, colpi e caccia vengono dal seme dello
+  scenario (1986). Rifare la stessa missione con gli stessi comandi dà lo stesso volo; il caso entra solo coi comandi
+  diversi. La partita veloce cambia la missione, non il destino delle estrazioni.
+- **Il codice di missione cambia a ogni sortita** e dipende dal nome della missione: copiare la rotta in un file
+  nuovo con un altro nome cambia le quattro cifre.
+- **La campagna ricorda.** Una perdita resta per le ore di riparazione; il teatro ripara prima i radar, a parità il
+  lavoro più corto; finiti i ricambi, il pezzo non torna. La tensione lasciata da un raid si dimezza in una decina di
+  giorni, ma fra due sortite passano poche ore: tre raid sporchi di fila bastano a scatenare la guerra.
+- **Il voto premia il rientro.** Una missione riuscita ma senza rientro non esiste: senza rientro i primari distrutti
+  fanno al più «parziale», voto 2. In pace le prove possono togliere fino a 3 punti, e il voto non scende sotto 1.
+- **Per l'editor:** una rotta lunga si vede subito nella verifica; il consumo è quello di crociera bassa a 850 km/h,
+  senza decollo, salita né postbruciatore: è una stima ottimista.
+
+## E5.6 Limiti noti
+
+- **Nessun controllo d'integrità né versione** nei file di missione e nei codici: un file che il gioco legge entra
+  anche se è stato scritto per altri dati; un codice valido con una cifra sbagliata è un'altra missione.
+- **`std::hash` nel codice di missione.** Il seme della carta del giorno usa `std::hash<std::string>` sul nome
+  (`scena_missione.cpp:803`), che la norma C++ lascia libero a ogni libreria standard: con un'altra libreria (per
+  esempio fuori da Linux) cambierebbero codice di missione, gruppi e griglia, e con loro l'autenticazione. Contraddice
+  l'intento di `casuale.hpp` («stessa sequenza su ogni piattaforma e compilatore»). Non verificato su altre piattaforme.
+- **`scenario`, `sito` e `data`** si leggono ma non decidono niente: la difesa è sempre `slice_fulda`, il sito della
+  missione è quello principale dello scenario, il giorno è il 17 ottobre più le ore della campagna.
+- **La partita veloce non offre Reiterswiesen**: le batterie sono le 4 dei `[[siti_teatro]]`, non le cinque del
+  teatro che dice il volume 1, capitolo 14, §14.1 (discordanza da correggere nel volume 1).
+- **Il seme sotto zero**: col tasto «meno» da 0 il seme diventa 2 118 184 959 (il conto passa per 2³² − 1), non
+  36⁶ − 1. Innocuo.
+- **La scheda degli ordini ordina per `ordine` e tronca a 10**: una missione dell'editor con un numero basso può
+  passare davanti a quelle del gioco, e con più di quattro missioni dell'editor a numero basso qualcuna del gioco
+  esce dalla scheda. `std::sort` non è stabile: a parità di numero l'ordine non è garantito.
+- **Righe dell'ordine**: l'editor ne accetta di 34 caratteri, i file del gioco e la prova degli esercizi ne vogliono
+  al più 32 (`porta_aperta.toml`, commento a `[briefing]`; `prove_addestramento.cpp`); il volume 1 dice 34 al §14.2 e
+  32 al §14.3.
+- **Il codice partita e i pacchetti** della visione §10.8 non ci sono (§E5.3.9). Non ci sono neppure la verifica
+  delle date di armi e sistemi, i trigger in Lua, l'editor a strati.
+- **Lo stato del teatro in testo** ha 6 decimali: lo stato vivo in memoria dopo una sortita è in doppia precisione,
+  quello che il nastro rimette è arrotondato. La prova della seconda sortita (§E5.7) torna fedele, perché l'ora della
+  missione si arrotonda comunque al secondo (`DatiMissione::quando`); un sottosistema che leggesse le ore con più
+  precisione darebbe un nastro non fedele. Non osservato.
+- **Le regole sul nastro** hanno 6 cifre significative: un valore con più cifre (dalle opzioni non capita, i passi
+  sono corti) non tornerebbe uguale.
+- **La verifica del carburante** è un conto di crociera: non sa di decollo, salita, postbruciatore, peso delle bombe,
+  vento; la prova che fissa 1,15 kg/s accetta il ±30 %.
+- **Il messaggio del nastro ricevuto** dice «SI RIVEDE DAL MENU DEI REPLAY»: un menù dei replay non esiste; un nastro
+  si apre con `--replay` (capitolo E6).
+
+## E5.7 Casi di prova
+
+Le prove sono in `engine/test/`; si lanciano con `engine/build/prove`.
+
+**Il generatore** — `prove_nucleo.cpp`, «casuale: stessa sequenza dallo stesso seme»: `Casuale(42)` e `Casuale(42)`
+danno gli stessi dieci numeri, `Casuale(43)` un primo numero diverso.
+
+**Il file di «Porta aperta»** — `prove_missione.cpp`, «missione: i dati di «Porta aperta»»: 5 punti, il terzo è B,
+l'ultimo U, tempi crescenti (61, 137, 194, 245, 381 s); primari `hpi`; finestra 600 s. Le righe hanno «ore 11:20» e la
+fine della finestra «11:30» (11:20 + 600 s). Esempio dell'orologio: `orologio(3725)` = 11:20:00 + 3725 s = 12:22:05.
+
+**Esito e voto** — «missione: «Porta aperta» intera col pilota di prova…»: una KAB a meno di 10 m dall'HPI A, 1
+primario su 2, rientro: esito parziale, voto 3 («sufficiente»), PI entro 15 s. «missione: briefing, volo,
+interruzione…»: dopo 2 s `E` dà fine interrotta, esito fallita, voto 2; due campioni di traccia in 2 s (uno al
+secondo). Misurato l'8/11/2026 con `--istantanea-debriefing`: 26 515 passi, impronta 104F47F961AB2EEA, cronologia
+con «SGANCIO… QUOTA 241 M», «IMPATTO KAB N. 1 GUIDATA · A 1 M DAL PUNTO», «rientro oltre il punto U».
+
+**Penalità civili** — «voto: i danni civili e ai siti protetti lo abbassano, senza scendere sotto 1»:
+`penalita_civili(4,0)=0`, `(5,0)=1`, `(25,0)=2`, `(0,1)=1`, `(0,3)=2`, `(25,3)=3` (2 + 2 = 4, tagliato a 3). In volo:
+sei case colpite e poi `E`: voto 2 − 1 = 1, con l'osservazione «Danni civili».
+
+**Lo stato del teatro** — «teatro: lo stato va e viene in testo; col tempo si ripara»: `da_testo(in_testo(s))` riscrive
+lo stesso testo; il PAR perso due volte conta una. Con 12 h di riparazione e una squadra libera: dopo `avanza(1)`
+nessun pezzo è tornato, dopo altre 11,5 h (12,5 in tutto ≥ 12) il PAR torna; il serbatoio (336 h) no.
+«teatro: una sortita lascia le perdite…»: chiusa una sortita di 1800 s, `sortite = 1`, `ora_h ≥ 4,5` (0,5 + 4), la
+struttura persa a 0,5 h con 336 h di riparazione; dopo `avanza(400)` l'hangar è di nuovo in piedi.
+«teatro: dalla scheda le sortite si seguono, e il nastro porta con sé il mondo…»: dopo la prima sortita
+`ora_h ≥ 4`, flotta di 4; la seconda, con un CWAR perso, ha `testa.stato == s.in_testo()`, il replay è fedele, arriva
+alla stessa impronta finale e non cambia lo stato del teatro.
+
+**Partita veloce** — `prove_editor.cpp`, «partita veloce: il codice dice tutto, e torna indietro»: colonna, notte,
+guerra, dalla base, solo il bersaglio, seme 123 456 789 → 14 caratteri, `da_codice` rende gli stessi campi;
+`R-ZZPBA-000001` (tipo 35) e «ciao» si rifiutano. «…stesso seme, stessa missione; ogni tipo si genera…»: per ogni tipo
+e i semi 1, 77, 4242 due generazioni danno lo stesso testo; 5 punti, B terzo, tempi crescenti, partenza e U a est, B a
+ovest, finestra > tempo di B; almeno 8 bersagli diversi.
+
+*Esempio svolto*, `R-14PBA-0001J6` (misurato l'8/11/2026 con un piccolo programma sulle librerie del gioco): seme =
+1·36³ + 19·36 + 6 = 1986; batteria (tipo 1), notte (4), pace, dalla base, teatro acceso. Bersaglio: Schweinfurt.
+Ora: 22 + ⌊5u₆⌋ = 26 → 02, minuti 30. Vento 4,0 m/s. Punti 1, PI, B, 3, U a 96, 196, 251, 399, 454 s; finestra
+251 + 600 = 851 s; ordine 100 + 1986 mod 900 = 286. Con tipo e ora «a caso» (`R-00PBA-0001J6`) esce il sito
+«Ponte presso Hanau 2» (tipo 5).
+
+**Editor** — «editor: il file scritto si rilegge uguale»: per «Porta aperta», «Colonna di Hersfeld», «Waldheide» e
+«Lauda» `carica(in_toml(d))` ridà nome, rotta (x entro 1e-6 relativo, tempi), obiettivi, righe coi segnaposto,
+partenza, ora, e il punto di Waldheide (perso fino alla 0.69). «…un punto spostato rifà i tempi; si salva altrove»: il
+tempo del punto 1 cambia, il file va in `<cartella>/missioni/porta_aperta.toml`, quello di `data/` non cambia data.
+«…il consumo della stima è quello del modello»: a 850 km/h e 200 m per 120 s il consumo è 1,15 kg/s ± 30 %.
+«…il bersaglio si sceglie fra quelli veri»: almeno 10 bersagli, tutti a ovest; tre scatti, tre bersagli diversi.
+«…forze e meteo vanno nel file…»: due scatti di TENSIONE danno 1,0 (allerta); il nastro ha `E|1.0` nello stato e
+`tensione = 1.0` nel file della missione. «…il testo dell'ordine e il nome…»: «Notte sul Rhön» diventa il file
+`notte_sul_rh__n.toml` (la «ö» è due byte, due `_`). «…una missione passa dagli appunti e da un file trascinato…»:
+un testo qualsiasi non crea file; un `.prz` trascinato finisce fra i replay.
+
+**Esercizi** — `prove_addestramento.cpp`, «…gli esercizi si leggono, hanno fasi e zona, e il file scritto si rilegge
+uguale»: almeno 5 file, ognuno col suo numero, almeno 3 fasi, soglie crescenti, righe ≤ 32 caratteri; fine
+«in_cielo», misura «bravura» o due soglie si rifiutano col nome. «…il giudice chiude le fasi in ordine…»: velocità
+tenuta (soglie 30/60/90 km/h) dà 5, inclinazione di 60° non tenuta (5/10/15°) dà 2, quindi il volo fa 2, esito
+parziale, cronologia «fase 2, Virata: 5», nota «Da curare: Ancora dritto, inclinazione.». «…non finito o fuori dalla
+zona è da 2; il volo libero non ha voto».
+
+**Regole** — `prove_replay.cpp`, «regole del volo: di serie quelle vere…»: `da_testo(in_testo(r)) == r`;
+`r_spinta=99` (fuori dall'intervallo 0,1–3) e `r_danni=abc` restano di serie; consumo 0 non consuma; spinta 1,5
+accelera di più; il replay di un volo con regole non standard non diverge.
+
+Senza prova propria: la carta del giorno (provata in `prove_autenticazione.cpp` per le regole del codice, non per la
+dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale), l'ordine della scheda con più di dieci file.
+
+## E5.8 Fonti
+
+- Visione §10.8 (editor, missioni dal seme, codice missione e codice partita, pacchetti), §10.7 (campagna), §15
+  (architettura: nucleo deterministico, riuso del generatore da 688).
+- Dossier 09 §1.3: la ricetta del determinismo, fra cui «turbolenza e guasti casuali dal generatore deterministico
+  della missione, mai dall'orologio».
+- Dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 26 (base e autenticazione), dossier 05
+  §3.2 e §10 (voto e norme dell'addestramento), dossier 25 §E1–§E3 (korobochka, finale).
+- Algoritmi pubblici: xoshiro256** e splitmix64 (Blackman e Vigna), FNV-1a (Fowler, Noll, Vo).
+- `engine/README.md`: «La missione e la vista esterna (nodo 6)», «La scelta della missione (nodo 26)», «Partita
+  veloce ed editor (nodo 64)», «L'editor cresce (0.70.0)», «L'addestramento e il volo libero (nodo 71)», «L'E-3 e gli
+  esercizi (nodo 72)».
+- Volume 1: capitolo 12 (§12.1.1, §12.1.2, §12.5), capitolo 13, capitolo 14. Volume 2: E6 (il nastro), A1 (passo
+  fisso), C1 (la Pd e l'estrazione), E4 (prove e negabilità).

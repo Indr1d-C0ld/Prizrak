@@ -1,0 +1,544 @@
+# A1 — Il motore: passo fisso, determinismo, interpolazione
+
+*Versione 0.72.6, 8/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
+(`tools/stile/tavola10_fluidita.py`, descritta in `docs/01_tavole_di_prova.md`). Codice: `engine/nucleo/`,
+`engine/app/main.cpp`, `engine/app/replay.*`, `engine/app/regole.*`, `engine/app/scena_replay.cpp`.*
+
+## A1.1 Cosa simula
+
+Prizrak non «disegna un volo»: lo calcola a scatti fissi di 1/60 di secondo, sempre uguali, qualunque sia il calcolatore.
+Dagli stessi comandi viene lo stesso volo, fino all'ultimo bit. Su questo poggia il replay del volume 1, capitolo 15:
+il file non contiene il volo, ma i comandi, e il gioco lo rifà. Lo schermo, che va al suo ritmo, mostra una via di mezzo
+fra gli ultimi due scatti, così il moto è fluido anche se il calcolo procede a gradini.
+
+## A1.2 Stato
+
+| Parte | Stato | Da quando |
+|---|---|---|
+| Orologio a passo fisso, accumulatore, interpolazione | nel gioco | nodo 1 (3/11/2026) |
+| RK4 a sotto-passi di 1/120 s nel modello di volo; `-ffp-contract=off` | nel gioco | nodo 3 (3/11/2026) |
+| Nastro dei comandi, punti di controllo dell'impronta, file `.prz` | nel gioco | nodo 8, versione 0.8.0 (4/11/2026) |
+| Assi del nastro in singola precisione, uguali in volo e nel replay | nel gioco | nodo 8 |
+| Regole del volo sul nastro (`RegoleVolo`) | nel gioco | nodo 47, versione 0.47.0 |
+| Regole di compatibilità per i nastri vecchi | nel gioco | dalla 0.49 (traffico) alla 0.72.6 (`correzioni_072`) |
+| Colpi ai sistemi estratti con `hash01` | nel gioco | correzione 0.58.1 |
+| Funzioni matematiche proprie, nastri garantiti fra sistemi operativi diversi | concept | dossier 09 §1.3; non deciso |
+
+La scena di replay (vista divina, linea temporale, ripresa) è nel capitolo E6; qui c'è solo il meccanismo.
+
+## A1.3 Il modello
+
+### A1.3.1 Il passo fisso e l'accumulatore
+
+`Orologio` (`engine/nucleo/include/nucleo/orologio.hpp:12–42`) tiene il tempo in **microsecondi interi**. Il ciclo
+principale (`engine/app/main.cpp:690` e `:742–744`) fa, a ogni fotogramma:
+
+    A ← A + round(min(Δt_reale, 0,25 s) · c · 10⁶)        (µs)
+    n ← ⌊A / P⌋
+    se n > N_max:  n ← N_max,  A ← 0                        (il tempo in più si perde)
+    altrimenti:    A ← A − n·P
+    esegui n passi;  poi disegna con α = A / P
+
+- **A**: l'accumulatore, il tempo reale non ancora simulato, in µs.
+- **P**: il passo, round(10⁶/60) = **16.667 µs**.
+- **Δt_reale**: il tempo trascorso dal fotogramma prima, letto dall'orologio del sistema.
+- **c**: la compressione del tempo. Nel gioco vale sempre 1: la compressione non c'è.
+- **N_max**: 600 passi.
+- **α**: la frazione del passo successivo già trascorsa, fra 0 e 1, che serve al disegno (§A1.3.3).
+
+Il commento nel codice spiega gli interi: in virgola mobile 0,25 − 0,2 + 0,05 non fa 0,1, e prima o poi un passo si
+perderebbe o si raddoppierebbe.
+
+**Quanti passi per fotogramma.** Con c = 1 il tetto vero non è N_max ma il taglio a 0,25 s: (250.000 + resto)/16.667
+dà al massimo **15 passi**. I 600 servirebbero solo con una compressione oltre 40, che il gioco non ha.
+
+**Se il calcolatore è lento.** Il passo non cambia mai: cambia quanti passi si fanno per fotogramma.
+- A 30 fotogrammi al secondo si fanno 2 passi per fotogramma; a 144, uno ogni due o tre fotogrammi.
+- Se un fotogramma dura più di 0,25 s, il tempo oltre quel limite non si simula: il gioco **rallenta**, non salta.
+- Se un passo costa più di 16,7 ms di calcolo, ogni fotogramma diventa più lungo del tempo che simula. Il tetto di 15
+  passi evita che il ritardo cresca senza fine: il volo va al rallentatore.
+
+In nessuno di questi casi il risultato cambia. Lo stesso volo su una macchina lenta dura di più, ma finisce uguale.
+
+Il passo del replay (`ScenaReplay::passo`, `engine/app/scena_replay.cpp:240–274`) usa lo stesso schema un livello più
+su. Per le velocità da ¼ a 16 accumula `velocita()` passi del nastro per ogni passo del ciclo. Per l'analisi e la
+ricerca rifà passi finché non sono passati 10 ms di calcolo (`BUDGET_MS`), controllando l'orologio ogni 32 passi.
+Il tempo di calcolo decide quanti passi si fanno per volta, mai che cosa calcola un passo.
+
+### A1.3.2 Dentro il passo: i sotto-passi
+
+Il passo di 1/60 s si divide dove la fisica è più rapida. Il numero di sotto-passi è fisso, mai adattivo su soglie
+continue (dossier 09 §1.3).
+
+**Il volo: RK4 a 1/120 s.** `Aereo::passo` (`engine/nucleo/src/volo.cpp:686–735`, `SOTTOPASSO` alla riga 18):
+
+    n = max(1, round(dt / (1/120 s)))         con dt = 1/60 s: n = 2,  h = dt/n
+    per ogni sotto-passo:
+      turbolenza, leggi di controllo, motori     (una volta: superfici e spinta costanti nel sotto-passo)
+      k₁ = f(s)
+      k₂ = f(s + h/2 · k₁)
+      k₃ = f(s + h/2 · k₂)
+      k₄ = f(s + h · k₃)
+      s ← s + h/6 · (k₁ + 2k₂ + 2k₃ + k₄)
+      contatto col suolo; quaternione rinormalizzato; massa e inerzie ricalcolate
+
+- **s**: lo stato del corpo rigido, 13 numeri: posizione x, y, z (m); velocità u, v, w in assi corpo (m/s);
+  quaternione q₀…q₃; velocità angolari p, q, r (rad/s).
+- **f(s)**: le derivate di `Aereo::derivate` (forze, momenti, equazioni del moto: capitolo B1).
+- Sono **8 valutazioni** di f per passo, 480 al secondo.
+
+RK4 resta stabile finché |λ·h| < 2,785 per i modi smorzati e ω·h < 2,83 per le oscillazioni (dossier 09 §1.3).
+Con h = 1/120 s regge dinamiche fino a circa 330 s⁻¹, più dell'attuatore più rapido del fly-by-wire (λ·h ≈ 0,2–0,3).
+
+**Le armi: Eulero semi-implicito a 1/240 s.** `Balistica::avanza` (`engine/nucleo/src/armi.cpp:19`, `:144–206`):
+4 sotto-passi per passo, prima la velocità e poi la posizione. Lo descrivono i capitoli D1 e D2.
+
+### A1.3.3 L'interpolazione per il disegno
+
+All'inizio di ogni passo la scena copia lo stato che sta per lasciare: `posa_prec_ = posa_` e
+`precedente_ = torretta_` (`VoloProva::passo`, `engine/app/volo_prova.cpp:2100–2102`). Alla fine del passo scrive
+la posa nuova (riga 2243). Il disegno (`VoloProva::disegna_vista`, righe 4873–4881) mescola le due:
+
+    X_disegno = X_prec + (X − X_prec) · α                          posizione x, y, z; beccheggio; azimut ed elevazione della torretta
+    ψ_disegno = ψ_prec + resto(ψ − ψ_prec, 360°) · α               prua e rollio, per la via più corta
+
+**Che cosa si interpola:** solo la posa del Prizrak (posizione, prua, beccheggio, rollio) e la linea di mira della
+torretta. Da quella posa vengono la camera, l'HUD, gli strumenti d'assetto e l'immagine della torretta. Tutto il resto
+si disegna com'è all'ultimo passo: gli altri velivoli, le armi in volo, le lancette che non dipendono dalla posa.
+
+**Il ritardo.** Si disegna un istante compreso fra gli ultimi due passi calcolati. L'immagine è quindi indietro di
+un passo esatto, **16,7 ms**: è il prezzo della fluidità. La tavola 10 lo mostra a 1/30 s, con un ritardo di 33 ms e lo
+schermo a 50 fotogrammi al secondo. Senza interpolazione alcuni stati restano a video 40 ms e altri 20, e il moto
+scatta.
+
+**Casi particolari.**
+- In pausa α = 1: si vede lo stato vero (`ScenaMissione::disegna`, `engine/app/scena_missione.cpp:1036`).
+- Nel replay α' = min(1, A_replay + α · velocità), e vale 1 durante l'analisi e la ricerca
+  (`engine/app/scena_replay.cpp:286`).
+- A una nuova partenza la posa precedente si pone uguale a quella nuova (`volo_prova.cpp:1650–1651`,
+  `volo_prova.hpp:225–226`), per non disegnare uno scivolone dal punto vecchio al nuovo.
+
+**Perché il disegno non tocca la simulazione.** Il disegno viene dopo i passi del fotogramma, mai in mezzo. Legge lo
+stato e scrive solo sulla tela, o in strutture sue: cache delle nubi, z-buffer, figurine. Le funzioni che servono a
+entrambi sono separate. `Radar::stima`, per esempio, è il calcolo del passaggio senza estrazioni: la bolla di scoperta
+la usa, mentre `Radar::valuta` fa la stessa stima ed estrae. Una cosa scritta dal disegno e letta dal passo
+renderebbe il volo dipendente dal ritmo dello schermo. La prova «salti avanti e indietro, viste e disegni non cambiano
+il volo» (§A1.7) lo controlla.
+
+### A1.3.4 Il virgola mobile
+
+**FMA spenta.** `engine/CMakeLists.txt:21–24` compila tutto con `-ffp-contract=off` (GCC e Clang). Un'espressione
+a·b + c fatta con due istruzioni arrotonda due volte: prima il prodotto, poi la somma. L'istruzione FMA (*fused
+multiply-add*) la fa in una, con un solo arrotondamento. Il risultato è più preciso, ma **diverso nell'ultimo bit**.
+Il compilatore può fondere da sé le operazioni dove la macchina ha l'FMA. Succede di norma sui processori ARM a 64 bit,
+dove l'FMA c'è sempre, e sugli x86 compilati con `-march` moderni. Col flag le operazioni restano separate ovunque. Il dossier 09 §1.3 lo
+chiede [A].
+
+**Gli altri accorgimenti.**
+
+| Accorgimento | Dove | Perché |
+|---|---|---|
+| Niente `-ffast-math` | `engine/CMakeLists.txt` (assente), build `RelWithDebInfo` | il compilatore non riordina le somme né sostituisce le divisioni: l'ordine delle operazioni è quello scritto |
+| Somme in ordine fisso | i vettori di radar, voli e bersagli si scorrono per indice | (a + b) + c e a + (b + c) differiscono nell'ultimo bit |
+| `double` a 64 bit sull'x86-64 | architettura | le operazioni SSE2 arrotondano ogni risultato a 64 bit; le vecchie FPU x87 a 80 bit davano numeri diversi secondo il registro |
+| Accumulatore in µs interi | `orologio.hpp:20` | il numero di passi non dipende da arrotondamenti |
+| Tempo dai passi, non da somme di dt | per esempio `passi_ / 60.0` in `volo_prova.cpp` | una somma di 1/60 accumula errore; un intero diviso no |
+| Assi del nastro in `float` anche in volo | `RegistroComandi::puliti` (`replay.cpp:244–258`) | il volo vero usa già il numero che il file conserva esatto (§A1.3.7) |
+| Funzioni trascendenti (sin, cos, exp, log, atan2, sqrt) | la libreria matematica del sistema | **nessun accorgimento**: §A1.6 |
+| Thread solo nel disegno | `resa_terreno.cpp` (fasce di righe disgiunte), `immagine.cpp` (filtri) | la simulazione gira in un solo filo; il disegno in parallelo legge lo stato e non lo scrive, quindi l'ordine dei thread non conta |
+
+### A1.3.5 Il caso deterministico
+
+Nessun numero casuale viene dall'orologio o da `<random>`: le distribuzioni della libreria standard cambiano da un
+compilatore all'altro. Ci sono due famiglie di generatori.
+
+**Il generatore sequenziale: `Casuale`** (`engine/nucleo/include/nucleo/casuale.hpp`). È xoshiro256**: quattro
+parole da 64 bit di stato, riempite dal seme con splitmix64. Il seme di serie è 0x765. L'uscita è
+x = rotl(s₁·5, 7)·9, e `uniforme()` = (x ≫ 11)·2⁻⁵³, in [0, 1). Lo usano la turbolenza di Dryden (`Turbolenza::gauss`,
+con Box-Muller, `volo.cpp:797`), che estrae a ogni sotto-passo, e il terreno procedurale. Va bene solo dove l'ordine
+delle chiamate è fisso per costruzione.
+
+**I generatori a contatore.** Danno lo stesso numero per la stessa chiave, in qualunque ordine si chiedano. Sono tutti
+un rimescolamento di splitmix64 (moltiplica per 0xBF58476D1CE4E5B9, poi per 0x94D049BB133111EB, con gli xor-shift)
+applicato al seme combinato con la chiave. Il risultato è (z ≫ 11)·2⁻⁵³.
+
+| Funzione | Chiave | Dove | Uso |
+|---|---|---|---|
+| `uniforme(seme, a, b, c)` | radar, bersaglio, numero della scansione | `engine/nucleo/src/radar.cpp:40` | la scoperta a ogni passaggio del fascio (`Radar::valuta`, riga 519), l'errore della battuta, i falsi echi |
+| `hash01(a, b, c)` | sistema o zona, canale, numero del colpo | `engine/app/sistemi.cpp:122`, `engine/nucleo/src/struttura.cpp:55` | che cosa fa ogni colpo a motori e serbatoi; soglie di struttura e pompaggi |
+| `estrai(seme, a, b)` | ora, canale | `engine/app/meteo.cpp:12` | il tempo del teatro |
+| `scarto(seme, a, b)` | bersaglio, conteggio | `engine/app/difesa.cpp:32` | soglie della difesa |
+| `SistemiAereo::estrai()`, `Avionica::estrai()` | un contatore che cresce a ogni chiamata | `engine/app/sistemi.cpp:67`, `engine/app/avionica.cpp:65` | quale sistema prende una scheggia, quale serbatoio, riaccensione; guasti dell'avionica |
+
+`hash01` taglia il risultato a [10⁻¹², 1 − 10⁻¹²], perché −ln u resti finito.
+
+**Perché i colpi usano `hash01` e non `estrai`.** `estrai()` restituisce il k-esimo numero di una fila. L'esito di
+un colpo dipende allora da quante estrazioni ha fatto prima chiunque altro su quella fila. Basta aggiungere un'estrazione
+in un punto qualsiasi (una regola nuova sui serbatoi) o cambiare l'ordine di due colpi, e tutti i numeri dopo
+cambiano. `hash01(motore 1, canale 10, terzo colpo)` dà invece sempre lo stesso numero a quel colpo su quel motore.
+Le altre estrazioni non lo toccano. Dalla 0.58.1, con i motori a stadi, gli effetti di ogni colpo vengono da `hash01`
+(`sistemi.cpp:171–234`). La scelta del sistema colpito e del serbatoio resta su `estrai()` (`sistemi.cpp:115`, `:214`),
+come il ramo di prima, che i nastri vecchi rifanno.
+
+**Gli eventi «a rischio cumulato».** Struttura, pompaggi e soglie della difesa non estraggono a ogni passo. Ogni
+processo ha un solo numero u, e l'evento scatta quando il rischio accumulato lo raggiunge:
+
+    H(t) = ∫ λ(τ) dτ ≥ −ln u
+
+- **λ**: il tasso dell'evento, in s⁻¹, che cambia col carico, la temperatura, la velocità.
+- **u**: il numero di `hash01`, fra 0 e 1.
+
+La probabilità che accada entro t è 1 − e^(−H): la stessa di un'estrazione per passo, ma senza estrazioni. Il
+risultato non dipende né dal passo né dall'ordine. Esempio fatto a mano: con u = 0,5 l'evento scatta a H = 0,693.
+
+**I semi.** Tutti vengono dal seme dello scenario, `seme = 1986` in `data/scenari/slice_fulda.toml:6`
+(`DifesaAerea::seme()`), combinato con una costante per sistema: per esempio `^ 0x7E4B01E7` per la turbolenza
+(`volo_tempo.cpp:78`). Il meteo ha il suo, `data/scenari/meteo.toml:4`, che vale pure 1986. Dalla 0.72.6 il seme
+dell'avionica mescola anche il punto e l'ora di partenza, il numero della sortita e la macchina (`volo_prova.cpp:1613–1622`),
+dietro la regola `correzioni_072`. Il seme della difesa va nell'intestazione del nastro.
+
+### A1.3.6 L'impronta della scena
+
+L'impronta è un numero di 64 bit che riassume lo stato della simulazione. Due voli con la stessa impronta sono, con
+probabilità altissima, lo stesso volo bit per bit.
+
+**Come si calcola.**
+- `Aereo::impronta` (`volo.cpp:780`) parte da una costante e, per ognuno di 16 numeri (x, y, z, u, v, w, q₀…q₃, p, q, r,
+  carburante, giri, equilibratore), fa h ← (h xor bit del double) · 1.099.511.628.211. È lo schema FNV-1a, applicato
+  ai **bit** dei numeri, non ai loro valori stampati: basta una differenza nell'ultimo bit per cambiarla. Con la
+  turbolenza accesa entra anche la raffica w.
+- `VoloProva::impronta` (`volo_prova.cpp:2393–2405`) mette insieme con xor l'aereo, la torretta, il numero dei passi,
+  la difesa, le colonne, le strutture colpite, l'avionica, i sistemi, la configurazione, l'autenticazione, la
+  struttura, le KAB rimaste e i danni. Poi mescola allo stesso modo bombe in volo, piano di rotta, punto successivo,
+  radar civili e centri di controllo.
+- `ScenaMissione::impronta` (`scena_missione.cpp:901`) aggiunge la fase della missione e il modo in cui è finita.
+
+**La neutralità.** Un sottosistema nuovo, a riposo, contribuisce zero e ha impronta 0. Per esempio: tutto dentro
+(configurazione), nessuna zona colpita (struttura), nessun colpo (sistemi), che con `0u` non cambiano lo xor. Così si
+aggiunge una parte senza cambiare l'impronta dei voli in cui non entra in gioco. Le prove «nemmeno un bit» lo
+controllano (§A1.7).
+
+**Ogni quanti passi.** Ogni **600 passi** (10 s) la scena scrive l'impronta sul nastro
+(`RegistroComandi::PASSI_CONTROLLO`, `engine/app/replay.hpp:17`; `scena_missione.cpp:945`). A fine volo scrive
+l'impronta finale. All'apertura del replay l'analisi rifà il volo e confronta ogni punto di controllo
+(`ScenaReplay::un_passo`, `scena_replay.cpp:104–112`). Il primo che non torna dà l'ora della divergenza. Alla fine
+confronta l'impronta finale (riga 123).
+
+**L'impronta del pilota di prova.** Il pilota di prova (`engine/app/pilota_prova.hpp`) vola «Porta aperta» da solo:
+segue la rotta, attacca, sgancia, rientra. `prizrak --istantanea-debriefing <file.bmp>` lo fa volare senza finestra e
+stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Alla 0.72.6:
+
+> **104F47F961AB2EEA**, 26.515 passi (7 min 21,9 s), esito parziale, voto 3.
+
+È il campanello della simulazione: ogni lavoro che non deve cambiare il volo si chiude controllando che sia rimasta
+quella. Quando cambia, il README del motore dice perché.
+
+| Versione | Impronta | Passi | Perché è cambiata |
+|---|---|---|---|
+| nodo 7 | `E546…` | — | — |
+| nodo 8 (0.8.0) | `7BE8…` | — | assi analogici in `float` anche in volo; stesso esito e voto |
+| 0.12–0.14 | `8C4496D0C03C20DA` | 25.477 | — |
+| 0.15.0 | `F9FD5B531FD129D2` | 25.484 | nuova fisica della bomba e finestra di SGANCIO; i nastri vecchi non sono più fedeli |
+| 0.15.1 | `103DE8D784660134` | 25.483 | il pilota passa sopra la rampa |
+| 0.16 | `1C735B63B76A986B` | 25.480 | la turbolenza col vento di 4 m/s di «Porta aperta» |
+| 0.17–0.24 | `94BFBC936D9BF817` | 25.479 | il teatro 3×3: l'origine della griglia cambia gli arrotondamenti della quota |
+| 0.25–0.26 | `6629B53109D248BE` | 25.479 | l'ordine del centro di controllo arriva alla batteria |
+| 0.27–0.42 | `5ADB2C01DDD0865A` | 25.479 | cinque elementi in più nella difesa |
+| 0.43–0.48 | `21310ECDE2A25405` | 25.479 | la bomba toglie altri pezzi della batteria |
+| 0.49 / 0.50 / 0.51 / 0.52 | `254FA3ED5B1DB2E4` / `57150A3D8045AE5F` / `F5ACF45433836DBB` / `242DC677BDC6BAD8` | 25.479 | tracce dei voli civili e militari nella difesa, quadri, controllori |
+| 0.53–0.69 | `544F89B58F72AB35` | 25.479 | — |
+| 0.70–0.71 | `9627A97E61C7E08A` | 26.515 | l'ultimo punto, U, spostato 6 km dentro il confine: rotta più lunga |
+| 0.72.0–0.72.6 | **`104F47F961AB2EEA`** | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
+
+Fra il nodo 8 e la 0.12, e dove la tabella ha un trattino, il README non dà il valore. Il nastro di «Porta aperta» della
+regia (`data/regia/porta_aperta.prz`) è proprio quel volo alla 0.67.0: impronta finale 544F89B58F72AB35, 25.478 passi
+di nastro. Sono uno meno della scena, perché il passo col tasto `Invio` del briefing non è un passo di volo.
+
+**Quale prova la controlla.** Nessuna prova automatica contiene il valore 104F47F961AB2EEA: si controlla a mano con
+`--istantanea-debriefing`. Le prove automatiche controllano la cosa più generale: il volo del pilota, registrato e
+rigiocato, dà la stessa impronta, lo stesso voto e lo stesso nastro byte per byte (`prove_replay.cpp`, «la missione
+intera rigiocata dal file dà lo stesso volo»).
+
+### A1.3.7 Il nastro dei comandi
+
+`RegistroComandi` (`engine/app/replay.hpp`, `replay.cpp`) registra a ogni passo di volo i comandi **come li usa la
+simulazione**, non i dispositivi:
+- gli assi analogici (cloche, pedaliera, manetta) convertiti in `float` a 32 bit **prima** di darli al volo
+  (`RegistroComandi::puliti`). Il file li conserva esatti, quindi il volo vero e il replay vedono lo stesso numero;
+- il brandeggio **finale**, già quantizzato da `Brandeggio::quantizza` (`engine/nucleo/src/brandeggio.cpp:64–67`) a
+  1/4096 di campo al secondo per la velocità e 1/65536 di campo per il passo. Un volo fatto col mouse si rivede uguale
+  con altre regolazioni e altri dispositivi (concept 02 §4.5);
+- i tasti, come fronti o come «tenuto»: le rampe della cloche da tastiera sono nel passo, quindi sul nastro basta la
+  direzione;
+- i clic, in coordinate della tela 640×480, coi tasti degli MFD, la vista scelta, la carta trascinata e il punto
+  `punta` (tre `double` esatti).
+
+In memoria e nel file si scrive un passo **solo se cambia** qualcosa: un cambio vale fino al successivo
+(`RegistroComandi::aggiungi`, `replay.cpp:260–265`; `al_passo` lo cerca per bisezione).
+
+**Il formato** (in fondo a `replay.cpp`, righe 431–439; numeri little endian, interi varint a 7 bit per byte,
+quelli con segno in zigzag):
+
+| Parte | Contenuto |
+|---|---|
+| Magia | `PRZRPLY7` |
+| Intestazione | versione del motore, nome della missione; impronta dei dati, seme, impronta finale (u64); fine, esito, voto (u8); passi (u32) |
+| Piano | i punti al decollo: nome, x, y, tempo (`double`), id |
+| Stato del teatro | testo, fino a 1 MiB; vuoto per un teatro intatto |
+| Regole | testo `r_chiave=valore`, fino a 4096 byte; vuoto se sono quelle vere |
+| File della missione | testo, fino a 256 KiB; solo per le missioni che non sono del gioco |
+| Controlli | n impronte u64, una ogni 600 passi: il loro numero deve essere esattamente passi/600 |
+| Cambi | per ogni cambio: passi dal precedente; 53 bit di tasti e di «che cosa segue»; poi le parti segnate: direzioni (1 byte), brandeggio (4 zigzag), assi (`float`), clic, tasto dell'MFD, vista, punta, carta |
+
+Il caricamento controlla ogni campo e rifiuta con la causa, mai a metà: file tagliato, bit sconosciuti, missione con un
+nome che uscirebbe da `data/missioni`, più di 24 ore di passi, byte in più in fondo.
+
+**Le versioni del formato.**
+
+| Magia | Da | Che cosa aggiunge | Come si legge oggi |
+|---|---|---|---|
+| `PRZRPLY1`, `2` | nodi 8 e 9 | il nastro; il piano del briefing | rifiutati |
+| `PRZRPLY3` | nodo 27 | lo stato del teatro | regole vere, più `r_traffico_aereo=0`, `r_traffico_militare=0`, `r_caccia=0` |
+| `PRZRPLY4` | nodo 47 | le regole | più `r_traffico_aereo=0`, `r_traffico_militare=0`, `r_caccia=0` |
+| `PRZRPLY5` | nodo 49 | — (il traffico entra nei radar) | più `r_traffico_militare=0`, `r_caccia=0` |
+| `PRZRPLY6` | nodo 53 | — (i militari in pace) | com'è |
+| `PRZRPLY7` | 0.70 | il file della missione | com'è |
+
+Le righe aggiunte le scrive il lettore (`replay.cpp:378–379`), perché quei voli sono stati volati così.
+
+**Dentro e fuori dal nastro.**
+
+| Sul nastro | Fuori dal nastro |
+|---|---|
+| i comandi puliti di ogni passo di volo | gli stati: mai |
+| il brandeggio finale quantizzato | i dispositivi e le loro regolazioni (fondo scala, conteggi, curve) |
+| l'impronta dei dati (`impronta_dati`), non i dati | `Invio`, la ripartenza, la pausa e i passi in pausa, che non esistono |
+| il seme, il piano, lo stato del teatro, le regole non standard | la lampada della cabina, la visiera, gli aiuti, la pagina delle opzioni |
+| il file della missione, se non è del gioco | le opzioni di grafica, immagine, suono, musica e voci |
+| un'impronta ogni 600 passi e quella finale | il passo dt: si dà per inteso 1/60 s (§A1.6) |
+
+`impronta_dati` (`replay.cpp:405–429`) è un FNV-1a sui nomi e sui byte di tutti i file di `aerei`, `armi`, `danni`,
+`missioni`, `modelli`, `radar`, `scenari`, `sensori`, `siti`, `terreno`, `luoghi`, in ordine alfabetico. Se differisce,
+il replay scrive ALTRI DATI (volume 1, §15.6). I tasti (`comandi`) non contano.
+
+### A1.3.8 Le regole del volo e la compatibilità dei nastri
+
+`RegoleVolo` (`engine/app/regole.hpp:11–51`, `regole.cpp`) raccoglie quel che il giocatore può cambiare della
+simulazione (volume 1, capitolo 2, §2.10). Di serie sono quelle vere. Valgono dal decollo dopo e, se non sono di serie,
+vanno sul nastro come testo (`in_testo`, `da_testo`). Il debriefing scrive REGOLE NON STANDARD con `differenze()`. Un
+valore che il lettore non capisce, o fuori dal campo, resta di serie.
+
+Accanto ci sono le **regole di compatibilità**. Ogni comportamento nuovo che cambierebbe un volo vecchio si mette
+dietro una regola. Il volo nuovo l'ha accesa; il replay la spegne se il nastro viene da una versione di prima
+(`ScenaReplay::ScenaReplay`, `scena_replay.cpp:64–95`). Le sei regole più recenti non si scrivono sul nastro:
+la versione del nastro basta a deciderle.
+
+**Le regole sul nastro** (chiave `r_…`; tra parentesi il campo ammesso):
+
+| Campo | Chiave | Di serie | Compatibilità | Effetto |
+|---|---|---|---|---|
+| `spinta`, `resistenza` | `r_spinta`, `r_resistenza` | 1 (0,1–3) | — | moltiplicano spinta e resistenza vere |
+| `consumo` | `r_consumo` | 1 (0–5) | — | moltiplica il consumo; 0 non consuma |
+| `nz_max` | `r_nz_max` | 7 g (2–15) | — | limite di g del fly-by-wire |
+| `alfa_max` | `r_alfa_max` | 24° (5–60) | — | limite d'incidenza del fly-by-wire |
+| `danni` | `r_danni` | 0 (0, 1, 2) | — | 0 veri, 1 non ti abbattono, 2 nessun danno |
+| `schianto` | `r_schianto` | sì | — | urto col suolo e con gli ostacoli |
+| `fine_al_punto` | `r_fine_al_punto` | no | — | la missione finisce all'ultimo punto invece che fermi in pista |
+| `fisiologia` | `r_fisiologia` | 0 (0, 1, 2) | **2** per i nastri < 0.59.1 | il corpo del pilota: vero, solo la vista, spento |
+| `partenza_in_volo` | `r_partenza_in_volo` | no | **sì** per i nastri < 0.59 | si parte già in aria |
+| `motori_stadi` | `r_motori_stadi` | sì | **no** per i nastri < 0.58.1 | motori, olio e serbatoi a stadi (dossier 27) |
+| `struttura` | `r_struttura` | 0 (0, 1, 2) | **2** per i nastri < 0.58 | realistica, indulgente, indistruttibile |
+| `resistenza_struttura`, `fatica`, `velocita_cricche`, `margine_flutter` | `r_res_struttura` (0,5–3), `r_fatica` (0–100), `r_cricche` (0–10), `r_flutter` (0,5–3) | 1 | — | la regolazione fine della struttura |
+| `guasti_avionica` | `r_guasti_avionica` | sì | — | guasti dell'avionica |
+| `vento`, `ghiaccio`, `appannamento`, `scie`, `temporali` | `r_vento` … `r_temporali` | sì | — | i fenomeni del tempo |
+| `turbolenza` | `r_turbolenza` | 1 (0–5) | — | moltiplica la turbolenza |
+| `firma` | `r_firma` | 1 (0,01–100) | — | moltiplica la firma radar |
+| `allerta` | `r_allerta` | 1 (0,1–20) | — | moltiplica il tempo con cui la batteria si mette in allerta |
+| `altri_siti` | `r_altri_siti` | no | — | accende le altre batterie del teatro |
+| `traffico` | `r_traffico` | 1 (0–5) | — | il traffico sulle strade |
+| `traffico_aereo` | `r_traffico_aereo` | 1 (0–3) | **0** per i nastri `3` e `4` (fino alla 0.48) | i voli civili |
+| `imprevisti` | `r_imprevisti` | 1 (0–100) | — | moltiplica guasti e sinistri del traffico |
+| `traffico_militare` | `r_traffico_militare` | 1 (0–3) | **0** per i nastri `3`, `4`, `5` (fino alla 0.52) | i voli militari |
+| `caccia` | `r_caccia` | sì | **no** per i nastri `3`, `4`, `5` | chi si alza per una traccia sconosciuta |
+| `fuoco_fronte`, `strade_interrotte` | `r_fuoco_fronte`, `r_strade_interrotte` | sì | — | il fuoco sul fronte; le strade interrotte dalle bombe |
+
+**Le regole solo di compatibilità** (non sul nastro, di serie accese, spente dalla versione del nastro):
+
+| Campo | Spenta per i nastri | Effetto quando è accesa |
+|---|---|---|
+| `struttura = 2`, `motori_stadi`, `fisiologia = 2`, `partenza_in_volo` + `ruote` | vedi sopra | (le prime tre stanno anche sul nastro; qui il replay le impone ai nastri che non le avevano) |
+| `ruote` | < 0.59 | il suolo regge le ruote |
+| `ammaraggio` | < 0.66 | l'acqua si può toccare |
+| `carrello_lungo` | < 0.70 | la gamba del dossier, 2,33 m; spenta 2,0 m |
+| `awacs` | < 0.72 | l'E-3 col suo radar |
+| `comandi_cabina` | < 0.72.4 | POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi collegati |
+| `correzioni_072` | < 0.72.6 | luci di navigazione viste dai civili, radar veri degli F-4 (in `militari.toml` resta `radar_fino_alla_0_72_5`), deriva dal seme della sortita, RSBN che emette |
+
+Lo stesso schema vale per tre cose che non sono in `RegoleVolo`:
+- **`guerra_forzata`**: i nastri < 0.55 si rivedono in guerra, perché allora tutte le missioni lo erano.
+- **`usa_terreno_di_allora`**: i nastri < 0.66 vedono il terreno con la sola Sosna spianata.
+- **`uscita_dei_nastri_vecchi`**: i nastri < 0.70 hanno l'ultimo punto dov'era allora.
+
+**Nastri fedeli.** Un nastro è fedele quando, rifatto dalla versione di oggi, ritrova tutte le sue impronte. È lo
+stesso volo bit per bit, anche se è stato scritto da una versione più vecchia. La regola di lavoro (README del motore,
+correzioni 0.72.4 e 0.72.6; `docs/07_progetto_armi_e_balistica.md` §2, punto 3) chiede che ogni correzione lasci
+fedeli questi nastri di riferimento:
+
+| Nastro | Dov'è | Come si controlla |
+|---|---|---|
+| n54, n67, n70, n70c | non sono nel repository: li tiene chi lavora al motore | a mano: `prizrak --istantanea-replay <img> <nastro> [s]` stampa `fedele` o `DIVERGE` (`main.cpp:361–375`) |
+| «Porta aperta» della regia | `data/regia/porta_aperta.prz` (0.67.0, formato 6) | allo stesso modo; la prova `prove_editor.cpp` ne legge solo il formato |
+| uno della 0.72.6 | come i primi | allo stesso modo |
+
+I nastri fatti col traffico dalla 0.48 alla 0.51 non sono fedeli, perché i voli vicini ora reagiscono, e lo dice il
+volume 1, §15.6. Lo stesso vale per i nastri di prima della 0.15, perché sono cambiati i dati e la fisica della bomba.
+
+### A1.3.9 Che cosa non entra nella simulazione
+
+| Che cosa | Dove | Perché l'impronta non cambia |
+|---|---|---|
+| Disegno: tela, cockpit, HUD, carte, vista divina, bolle | `grafica/`, `VoloProva::disegna*`, `vista_divina.cpp` | viene dopo i passi e legge lo stato (§A1.3.3) |
+| Immagine: bordi lisci, tubi d'epoca, filtri | `grafica/src/immagine.cpp` | lavora sulla tela finita, prima dello schermo; non tocca nemmeno la tela |
+| Opzioni di grafica e di immagine | `OpzioniGrafica` in `regole.hpp:53–60` | «si vede subito, e il volo resta uguale»; non sono sul nastro |
+| Suono, Morse dell'ARK, rumori | `miscelatore`, `Audio`, `VoloProva::suono_a` | il passo produce solo l'elenco di che cosa suonare; la simulazione non lo legge |
+| Musica e voci della radio | `Audio`, `sintesi_radio.hpp` | scelte dalla scena, suonate dalla piattaforma; l'opzione voci toglie solo il parlato |
+| Ascolto e goniometro | `volo_radio.cpp` | fuori dall'impronta, come tutto l'ascolto |
+| Telemetria, figurine, immagine del registratore | `Missione::telemetria`, `figurine_del_volo` | campioni e fotografie del volo, per il debriefing |
+| Nome del file del replay | `scena_missione.cpp:766–767` | viene dall'orologio del calcolatore, «la simulazione non lo vede» |
+
+Gli eventi del volo (scoperte, lanci, guasti, la radio dei controllori) sono simulazione. Il suono e il disegno che li
+accompagnano no.
+
+## A1.4 Parametri
+
+| Grandezza | Valore | Unità | Dove | Fonte | Confidenza |
+|---|---|---|---|---|---|
+| Passo della simulazione | 1/60 (16.667 µs interi) | s | `orologio.hpp:14`, `main.cpp:690` | visione §15; il dossier 09 §1.3 proponeva 1/30 | STIMA (scelta di progetto) |
+| Tempo reale massimo per fotogramma | 0,25 | s | `orologio.hpp:20` | — | STIMA |
+| Passi massimi per fotogramma | 600 (in pratica 15) | — | `orologio.hpp:14` | — | STIMA |
+| Sotto-passo del volo | 1/120 (2 per passo) | s | `volo.cpp:18` | dossier 09 §1.3, come JSBSim `[JSB-RM]` | [M] |
+| Integratore del volo | RK4, 4 valutazioni per sotto-passo | — | `volo.cpp:702–711` | dossier 09 §1.3 `[SL]` | [A] |
+| Sotto-passo delle armi | 1/240 (4 per passo), Eulero semi-implicito | s | `armi.cpp:19`, `:201` | dossier 09 §1.3; capitoli D1, D2 | [A] metodo |
+| Contrazione FMA | spenta | — | `CMakeLists.txt:23` | dossier 09 §1.3 | [A] |
+| Generatore sequenziale | xoshiro256**, semi da splitmix64, seme di serie 0x765 | — | `casuale.hpp` | — | [A] algoritmo |
+| Seme dello scenario | 1986 | — | `data/scenari/slice_fulda.toml:6` | — | STIMA |
+| Punti di controllo | ogni 600 passi | passi (10 s) | `replay.hpp:17` | — | STIMA |
+| Quantizzazione del brandeggio | 1/4096 campo/s; 1/65536 campo | — | `brandeggio.cpp:64–67` | concept 02 §4.5 | STIMA |
+| Assi analogici sul nastro | `float` a 32 bit | — | `replay.cpp:157`, `:244–258` | — | — |
+| Durata massima di un nastro | 5.184.000 (24 h) | passi | `replay.cpp:22` | — | STIMA |
+| Limiti di un nastro | stato 1 MiB; missione 256 KiB; regole 4096 B; scritte 64 B; 64 punti | — | `replay.cpp:20–24`, `:366` | — | STIMA |
+| Lavoro dell'analisi per passo | 10 | ms | `scena_replay.cpp:248` | — | STIMA |
+| Impronta del pilota di prova | 104F47F961AB2EEA, 26.515 passi | — | `--istantanea-debriefing` | README del motore, nodo 72 | — |
+
+Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
+`replay.cpp` alla versione 0.72.6: nessuno script le genera.
+
+## A1.5 Cosa si sente in gioco
+
+- **Lo stesso volo su ogni macchina.** Un calcolatore più veloce non dà vantaggi: il passo è lo stesso, e una bomba
+  sganciata a 30 o a 144 fotogrammi al secondo cade nello stesso punto.
+- **Quando il gioco arranca, rallenta.** Sotto i 4 fotogrammi al secondo, o con un passo che costa più di 16,7 ms, il
+  volo va al rallentatore invece di saltare avanti. Nessun radar «vi salta addosso» per un fotogramma perso.
+- **Il moto è fluido** a qualunque frequenza dello schermo. Il prezzo è 16,7 ms di ritardo fra comando e immagine,
+  sotto la soglia che si sente con la cloche.
+- **Il replay è il volo**, non un filmato (volume 1, capitolo 15). Si può guardare da dove si vuole perché è ricalcolato.
+  Andare indietro vuol dire rifarlo da capo.
+- **Grafica, filtri d'epoca, suono e musica** si cambiano a volo fermo o in corsa senza toccare nulla: né il volo, né il
+  nastro, né il voto.
+- **Le regole** cambiano il volo: per questo valgono dal decollo dopo, vanno sul nastro e il debriefing le dichiara.
+- **Un nastro di un amico** si rivede uguale con gli stessi dati. Con dati diversi il gioco lo dice (ALTRI DATI) e
+  controlla lo stesso le impronte.
+
+## A1.6 Limiti noti
+
+- **Il passo della finestra non è esattamente 1/60 s (da verificare).** Il ciclo con la finestra passa alle scene
+  `orologio.passo()` = 16.667 µs = 0,016667 s (`main.cpp:743`). Le prove, il pilota di prova senza finestra, la regia e
+  `ScenaReplay` prima del primo passo usano 1/60 = 0,0166666… s (`main.cpp:248–288`, `scena_replay.hpp:117`).
+  Lo scarto relativo è 2·10⁻⁵, ma il dt entra nel RK4 (h = dt/2) e nella torretta. Il nastro non scrive il dt. Un nastro
+  registrato nella finestra e rianalizzato senza finestra (`--istantanea-replay`), o il contrario, potrebbe quindi
+  divergere. Alla 0.72.6 nessuna prova lo controlla.
+- **Funzioni trascendenti dal sistema.** sin, cos, exp, log, atan2, pow vengono dalla libreria matematica di sistema
+  (glibc). Il dossier 09 §1.3 chiedeva «stessa libreria matematica (o funzioni trigonometriche nostre)». La fedeltà di un
+  nastro è provata solo sullo stesso eseguibile e sullo stesso sistema. Fra Linux e Windows, o fra due versioni della
+  libreria, non è garantita. Il caso «due compilatori → stesso stato» del dossier 09 §9 non è provato.
+- **Il flag vale solo per GCC e Clang.** Con altri compilatori il CMakeLists non dice niente sull'FMA.
+- **L'interpolazione è parziale.** Si interpolano solo la posa del Prizrak e la torretta. Gli altri mezzi, le armi in
+  volo, fumo e detriti si disegnano a passo pieno: a 60 Hz quasi non si vede. Il dossier 10 §2.10 proponeva slerp sui
+  quaternioni ed estrapolazione delle particelle. Il codice interpola gli angoli di Eulero: il beccheggio
+  linearmente, prua e rollio per la via breve. Vicino alla verticale (±90° di beccheggio) prua e rollio saltano, e per
+  un fotogramma il disegno può girare dalla parte sbagliata.
+- **La divergenza si vede in ritardo.** I punti di controllo sono ogni 10 s: la scritta DIVERGE dà il primo controllo
+  dopo il momento vero, fino a 10 s dopo.
+- **L'impronta non è tutto lo stato.** Il tempo atmosferico, che è una funzione di ora e seme, i filtri della turbolenza
+  salvo la raffica w, le posizioni dei voli fuori dai radar non ci sono. Una differenza lì si scopre solo quando arriva
+  a una parte contata. L'unione a xor delle parti non è una prova crittografica.
+- **L'impronta dei dati non conta tutto quel che decide il volo.** Mancano `cockpit` (i clic del nastro sono coordinate
+  dello schermo: con un cockpit diverso cadono altrove), `mondo` (ostacoli e traffico), `traffico_aereo`,
+  `addestramento`. Cambiandoli il replay non scrive ALTRI DATI. Le impronte di controllo trovano comunque la
+  divergenza.
+- **La ripresa da un nastro vecchio (da verificare).** Il nastro nuovo che nasce con `R` porta la versione di oggi.
+  Le regole di compatibilità non si scrivono, e `guerra_forzata`, il terreno di allora e l'uscita vecchia non passano.
+  Un nastro ripreso da un nastro di prima della 0.72.6 potrebbe non essere fedele.
+- **Niente compressione del tempo.** L'orologio la prevede (`avanza(dt, compressione)`), il gioco non la usa.
+- **Il volo chiuso col programma non si salva** (volume 1, §15.1).
+- **Discordanze col dossier 09.**
+  - L'intestazione del dossier e la §1.3 propongono un passo di 1/30 s con 4 sotto-passi. Il codice ha 1/60 s con 2:
+    stesso sotto-passo, metà dei sotto-passi per passo.
+  - La §1.3 vuole il carrello a 1/240 s con Eulero semi-implicito. Il codice calcola le gambe dentro `derivate`, nel RK4
+    a 1/120 s (capitolo B1).
+  - La §1.4 propone posizioni ECEF; il codice ha un piano locale (capitolo A2).
+
+## A1.7 Casi di prova
+
+Prove di `engine/test/`, con i numeri dei test.
+
+| File | `TEST_CASE` | Che cosa controlla |
+|---|---|---|
+| `prove_nucleo.cpp` | «orologio: passi interi senza perdite e limite ai passi per fotogramma» | 100 fotogrammi da 10 ms danno 59 o 60 passi; un fotogramma da 10 s ne dà 15 |
+| `prove_nucleo.cpp` | «casuale: stessa sequenza dallo stesso seme» | semi 42 e 42: dieci numeri uguali; seme 43: diverso |
+| `prove_nucleo.cpp` | «torretta: determinismo, stessa impronta dagli stessi comandi» | 1000 passi di brandeggio quantizzato, due volte: stessa impronta |
+| `prove_volo.cpp` | «volo: determinismo bit per bit» | 600 passi con la cloche che oscilla, due volte: stessa `Aereo::impronta` |
+| `prove_grafica.cpp` | «volo: la scena intera è deterministica»; «banco di prova: si disegna senza finestra e resta deterministico» | 300 passi della scena intera |
+| `prove_replay.cpp` | «replay: il file conserva ogni comando, esatto» | 1303 passi, 3 cambi; ogni passo riletto uguale, assi compresi (0,1; −0,7; 1/3; 0,9) |
+| `prove_replay.cpp` | «replay: un file rovinato o malevolo si rifiuta con la causa, mai a metà» | tagliato in ogni byte, magia sbagliata, un byte in più, missione `../../segreti` |
+| `prove_replay.cpp` | «replay: la missione intera rigiocata dal file dà lo stesso volo» | il pilota di prova: controlli = passi/600, nessuna divergenza, stessa impronta, stesso voto, nastro riscritto identico |
+| `prove_replay.cpp` | «replay: ogni decollo è uguale al primo, anche se quello prima ha cambiato l'interfaccia» | stessa impronta e stesso nastro dopo un volo che ha sporcato viste e pagine |
+| `prove_replay.cpp` | «replay: il brandeggio è il comando finale, le regolazioni di chi guarda non contano» | rivisto con fondo scala 7, 3 conteggi, passo 0,5: nessuna divergenza |
+| `prove_replay.cpp` | «replay: salti avanti e indietro, viste e disegni non cambiano il volo» | a 120 s il cursore è 7200; 16 viste disegnate, poi stesse impronte a 120 e 210 s |
+| `prove_replay.cpp` | «replay: R riprende il volo da quell'istante, e il nuovo nastro continua da lì» | il nuovo nastro ha i passi di prima più 301; rigiocato, è fedele |
+| `prove_replay.cpp` | «replay: un nastro alterato o scritto con altri dati si denuncia» | cloche a fondo al cambio 900: divergenza entro 60 s; dati e versione diversi segnalati |
+| `prove_replay.cpp` | «replay: l'impronta dei dati cambia coi dati, non coi comandi» | un file in `radar/` la cambia, uno in `comandi/` no |
+| `prove_replay.cpp` | «regole del volo: di serie quelle vere; cambiano la fisica, vanno sul nastro e il replay le rifà» | consumo 0, spinta 1,5, resistenza 1,5; il testo sul nastro; replay senza divergenza |
+| `prove_struttura.cpp`, `prove_configurazione.cpp` | «struttura: dentro i limiti non succede niente, nemmeno un bit, per sempre»; «configurazione: tutto dentro non cambia niente, nemmeno un bit» | la neutralità: impronta 0 e aereo identico |
+| `prove_struttura.cpp` | «struttura: stesso seme, stesso destino; un altro seme, un altro pezzo» | seme 5 due volte: stesso g di cedimento; seme 6: un altro |
+| `prove_sistemi.cpp` | «sistemi: uno scoppio porta più colpi da vicino, sempre gli stessi a parità di seme, e i pesi contano» | 4 colpi a 10 m, 3 a 25, 2 a 45, 1 a 90; seme 7 due volte: stessa impronta |
+| `prove_prove.cpp` | «prove: le conseguenze sono in ordine di giorni, e stesso seme stessa storia» | due giudizi uguali |
+| `prove_prove.cpp` | «pace: un nastro di prima della 0.55 si rivede in guerra, come è stato volato» | `versione_prima_di_055`: 0.54.0 e 0.9.1 sì; 0.55.0 e 1.0.0 no |
+| `prove_quadro_radar.cpp` | «quadro radar: i nastri di prima si rivedono senza traffico» | la riga `r_traffico_aereo=0` |
+| `prove_awacs.cpp` | «E-3: in crisi l'orbita c'è giorno e notte e il Prizrak di sbieco è in traccia; spento per i nastri di prima» | con `awacs = false` nessun E-3 |
+| `prove_pannelli.cpp` | «cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi (0.72.4)» | con `comandi_cabina = false` le leve non fanno niente |
+| `prove_missione.cpp` | «rilettura (0.72.6): la deriva va dove vuole la sortita, e l'RSBN scelto per il FIX emette; per i nastri di prima com'era» | con `correzioni_072 = false` la deriva va sempre dalla stessa parte |
+| `prove_militari.cpp` | «caccia: gli F-4 d'allarme coi loro radar (0.72.6): …; per i nastri di prima l'APG-63» | il radar di prima per i nastri vecchi |
+| `prove_editor.cpp` | «nastro: porta il file della missione; i nastri di prima si leggono senza» | legge `data/regia/porta_aperta.prz`, formato 6 |
+
+**L'orologio, fatto a mano** (stessi numeri della prima prova). P = 16.667 µs. Cento fotogrammi da 10.000 µs
+accumulano 1.000.000 µs, cioè 59 passi (983.353 µs) col resto di 16.647 µs: in un secondo esatto ne entrano 59, e il
+sessantesimo arriva al fotogramma dopo. Poi un fotogramma da 10 s: si taglia a 250.000 µs, e
+(250.000 + 16.647)/16.667 = 15,998 dà **15 passi**. Restano 16.642 µs, quindi α = 0,9985.
+
+**Fuori dalle prove automatiche.** L'impronta 104F47F961AB2EEA del pilota di prova si controlla a mano con
+`--istantanea-debriefing`. I nastri n54, n67, n70, n70c, «Porta aperta» della regia e quello della 0.72.6 si controllano
+a mano con `--istantanea-replay`.
+
+## A1.8 Fonti
+
+- Visione: §10.4 (replay, codice partita, scambio), §13 (fluidità moderna), §15 (architettura, nucleo deterministico).
+- Dossier 09 §1.3 (integratori, stabilità, ricetta del determinismo), §9 (prova del determinismo).
+- Dossier 10 §2.10 (passo fisso e interpolazione, `[GAF-TS]`, `[JJ-TS]`, `[GD-WRAP]`); tavola 10 in
+  `docs/01_tavole_di_prova.md` e `tools/stile/tavola10_fluidita.py`.
+- Concept 02 §4.5 (brandeggio registrato come comando finale).
+- `engine/README.md`: «Struttura», «Il modello di volo», «Il replay (nodo 8)», e le sezioni dei nodi per le impronte;
+  `docs/07_progetto_armi_e_balistica.md` §2 per i nastri fedeli.
+- Volume 1, capitolo 15 (il replay per chi gioca), capitolo 2 §2.10 (le opzioni e le regole). Capitoli collegati del
+  volume 2: A2 (unità, coordinate, tempo), B1 (dinamica di volo), D1 e D2 (balistica), E6 (replay e statistiche), G
+  (grafica e audio).

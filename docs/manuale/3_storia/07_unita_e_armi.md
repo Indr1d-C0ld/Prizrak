@@ -1,0 +1,277 @@
+# Capitolo 7 — Unità e armi
+
+*Fonti: dossier 29 (armamento del Prizrak), 30 (armi e ingaggio NATO nel 1986), 31 (effetti e contromisure), 32 (difese
+e armi di URSS e RDT nel 1986); per il quadro, dossier 02, 03, 04, 13 e 21, con la confidenza indicata lì. Il programma
+dei nodi 73–80 e il registro delle decisioni sono in `docs/07_progetto_armi_e_balistica.md`. I numeri (masse, portate,
+tempi) stanno nel volume 2; qui si racconta chi c'era, con che cosa e da quando.*
+
+## Come si legge
+
+Il capitolo racconta gli aerei, i radar, i missili e le armi dei due lati che stavano nel teatro di Fulda fra il 1983 e
+il 1989, e dice che fine fanno nel gioco. Ogni voce ha uno stato:
+- ***nel gioco***: il motore alla versione 0.72.6 la ha. A volte solo in parte: un caccia che vola ma non spara, un
+  missile «a esito» che decide il colpo con una probabilità invece di volare. Lo si dice voce per voce;
+- ***in arrivo***: è nel programma delle armi, nodi 73–80 (versioni 0.73–0.80), coi dati già raccolti;
+- ***fuori***: il gioco non la avrà, per una decisione o perché non c'era.
+
+Le date sono quelle dei reparti, non dei prototipi. Dove le fonti non concordano si dice. L'anno di riferimento è il
+1986; quel che cambia nella finestra ha l'anno accanto.
+
+## 7.1 Il Prizrak e le sue armi
+
+### La regola delle date vere
+
+Il Prizrak porta solo armi sovietiche vere, solo nelle baie interne e solo dal giorno in cui entrano in servizio,
+anche se è un prototipo (scelta del 5/11/2026, dossier 21 §10.1). Fino all'aprile 1984 non ha il cannone; prima del
+giugno 1984 non ha l'R-73. La scelta delle armi possibili è il «lotto largo» del dossier 21 §10.1, corretto dal
+dossier 29 e dalle decisioni dell'8/11/2026:
+- **fuori le cassette e i dispensatori**: RBK-250, RBK-500 e i blocchi BKF (scelta dell'utente). La ricerca sui loro
+  tempi d'apertura si era fermata davanti a un filtro di sicurezza, e il gioco non ne ha bisogno;
+- **fuori l'R-27T e l'R-24** dalle baie: il lanciatore a espulsione AKU-470 porta solo l'R-27R, perché non ha il
+  refrigerante che serve al cercatore infrarosso (dossier 29 §1 n. 8, [M]); l'R-24 nasce per una rotaia esterna.
+
+Oggi, nella 0.72.6, il Prizrak porta una sola arma: la KAB-500L. Tutto il resto del lotto arriva coi nodi 73 (balistica),
+75 (carico e baie), 76 (cannone) e 77 (aria-aria).
+
+### Il cannone
+
+**GŠ-30-1 (GSh-301)**, 30 mm, a una canna, il cannone di MiG-29 e Su-27. Nel Prizrak sta dietro uno sportello, con 150
+colpi, dal 14 aprile 1984 (dossier 29 §12, [M]). Sul MiG-29 si sparava a raffiche corte, con pause di qualche secondo
+per non cuocere la canna (dossier 29 §1 n. 13). — *in arrivo*, nodo 76.
+
+### Aria-aria
+
+| Missile | Che cos'è | Dal | Stato |
+|---|---|---|---|
+| **R-13M** | infrarosso, sviluppo dell'R-3S, la copia sovietica del primo Sidewinder; superato dall'R-60M | 1974 | *in arrivo*, nodo 77, per le missioni del 1983 |
+| **R-60M** | infrarosso a cortissimo raggio, piccolo e leggero | in servizio nel 1983 (1977 o 1982, fonti in conflitto) | *in arrivo*, nodo 77 |
+| **R-73** | infrarosso di nuova generazione, si punta anche fuori asse col casco | 22 giugno 1984 | *in arrivo*, nodo 77 |
+| **R-27R** | a guida radar semiattiva: il radar dell'aereo deve illuminare il bersaglio fino all'impatto, e illuminare si sente | reparti dal 1984, adozione formale nel 1987 | *in arrivo*, nodo 77 |
+| R-27T | la versione infrarossa | come la R | *fuori* dalle baie |
+| R-24R, R-24T | i missili del MiG-23 | 6 aprile 1981 | *fuori* dalle baie; li portano i MiG-23 amici (§7.3) |
+
+R-60M e R-73 vanno nelle baie laterali, su un trapezio che li abbassa e li fa agganciare prima del lancio; l'R-27R in
+una baia principale, espulso (dossier 29 §4.3).
+
+### Bombe guidate
+
+- **KAB-500L**, a guida laser, del 1975: la bomba che il Prizrak porta già. La testa a banderuola segue la macchia del
+  laser; il dossier 29 ha corretto la massa (534 kg) e la testata (360 kg) dei documenti di prima (§1 n. 1–3). —
+  ***nel gioco***.
+- **KAB-500Kr**, a guida televisiva, del 1984: si aggancia prima del lancio e poi va da sola, ma vuole luce, quindi di
+  notte no. — *in arrivo*, nodo 75.
+- **KAB-1500L**, laser, nelle versioni -F e -Pr: capacità operativa nel 1987 secondo l'unica fonte trovata ([B]). —
+  *in arrivo*, con la data da decidere. **KAB-1500TK**, televisiva con collegamento: data non trovata; è *da decidere*
+  se entra (dossier 29 §15).
+
+### Missili aria-terra
+
+- **Kh-23 e Kh-23M**, a comando radio: il pilota li guida a vista con una levetta, seguendo un tracciante. Del 1974.
+- **Kh-25ML** a guida laser e **Kh-25MR** a comando radio, dal 1982 secondo la proposta del dossier 29 (le fonti
+  danno 1981 e 1989).
+- **Kh-29L** laser e **Kh-29T** televisivo, del 1980: missili pesanti, contro ponti, ricoveri e navi.
+- **Antiradar**: **Kh-25MP** (1982), **Kh-27PS** (2 settembre 1980), **Kh-58** (1980), che inseguono l'emissione di un
+  radar nemico. La Kh-58, la più lunga, è il motivo per cui le baie del Prizrak sono larghe come sono (capitolo 3).
+
+Kh-23 e Kh-25MR emettono per tutto il volo col loro canale di comando: per un aereo che vuole non farsi sentire è una
+scelta pesante. Kh-29 e Kh-58 si espellono davvero con l'AKU-58; Kh-23, Kh-25 e Kh-27 nascono per una rotaia, e il
+trapezio che li lancia dalla baia è un'invenzione (dossier 29 §5.7, FINZIONE). — Tutti *in arrivo*: il lotto e il
+carico col nodo 75. La **Kh-31P** (1988, rara) e la **Kh-59** (che vuole due persone d'equipaggio) sono *fuori*.
+
+### Bombe
+
+Le bombe a caduta libera sovietiche erano tante e vecchie, e il Prizrak ne può portare quasi tutte (dossier 21 §5,
+29 §6–11):
+- **d'uso generale**: FAB e OFAB da 100 a 1500 kg, nei modelli M-54 e M-62, e le FAB-T per le alte velocità;
+- **frenate**, per sganciare bassi senza farsi colpire dalle proprie schegge: FAB-500Sh e ShN, la FAB-500ShL dal 1986,
+  le OFAB-250ShN e ShL;
+- **antipista**: BetAB-500, e la BetAB-500ShP col razzo che la spinge nel cemento;
+- **incendiarie**: ZAB e ZB;
+- **combustibile-aria**: ODAB-500P;
+- **speciali**: la SAB-250-200 illuminante e la FOTAB-100-80 per la foto notturna.
+
+— *in arrivo*, nodi 73–75. Le cassette RBK e i blocchi BKF sono *fuori*.
+
+### Gli apparati veri dietro il Prizrak
+
+Il Prizrak è inventato, ma i suoi apparati sono modellati su apparati veri (dossier 02; capitolo 3):
+
+| Apparato del Prizrak | Modello vero | Data del modello | Stato |
+|---|---|---|---|
+| Avvisatore radar «Beryoza» | SPO-15LM | fine anni '70 | ***nel gioco*** |
+| Radar che segue il terreno | Relyef del Su-24 | 1974–75 | ***nel gioco*** |
+| Torretta TV e laser | Kaira-24 del Su-24M, Shkval del Su-25T | 1983; prove 1984–90 | ***nel gioco*** |
+| Canale termico | Khod | ordinato nel 1984, mostrato nel 1993: anacronismo dichiarato | ***nel gioco*** |
+| IFF | Parol' | 1977 | ***nel gioco*** (§7.3) |
+| Radar d'attacco | N010 «Žuk» del MiG-29M | in volo dal 1987 | *fuori* per ora |
+| IRST | OLS-27 del Su-27 | 1984–85 | *fuori* per ora |
+
+## 7.2 La NATO davanti a Fulda
+
+*Fonte principale: dossier 30 §2, con le correzioni del §1.2.*
+
+### Radar, centri e occhi
+
+- **AN/TPS-43E**, radar mobile tridimensionale dell'aeronautica americana, in banda S, dal 1982 circa in Germania
+  (dossier 04 §1.2). Nel gioco ce ne sono due, alla Wasserkuppe e a Mehlingen. — ***nel gioco***.
+- **Il CRC di Lauda** e, accanto, il centro di controllo dei missili americano con l'allocatore dei bersagli: Lauda è
+  un centro radar e di comando, non un sito missilistico (dossier 30 §1.2 n. 9). — ***nel gioco***.
+- **I radar fissi** HADR e MPR della rete GEADGE (capitolo 5). — *fuori*: il gioco usa il TPS-43E per tutti.
+- **E-3A Sentry**, l'AWACS, col radar APY-2 della flotta NATO di Geilenkirchen (capitolo 5). — ***nel gioco***,
+  dalla 0.72.0.
+- **RC-135**, il ricognitore elettronico americano, e le stazioni d'ascolto della Wasserkuppe e di Hammelburg: le
+  posizioni sono STIMA. — ***nel gioco***.
+- **I radar civili** di rotta della Neunkirchner Höhe e del Deister, per Francoforte. — ***nel gioco***.
+
+### I caccia
+
+**Chi si alza in pace.** Per il Trattato di Parigi del 1954, fino al 3 ottobre 1990 la polizia dell'aria sopra la
+Germania Ovest spettava alle tre potenze: Stati Uniti, Regno Unito e Francia. La Luftwaffe gestiva radar e centri, ma
+le sue coppie d'allarme potevano solo soccorrere aerei in difficoltà o seguire aerei sospetti nello spazio aereo
+internazionale (dossier 30 §1.2 n. 1, [A]). Sopra l'Assia, nel 1986, contro un intruso decollano americani o britannici,
+mai i tedeschi.
+
+| Reparto, base | Aereo | Armi nel 1986 | Stato |
+|---|---|---|---|
+| 36th TFW, Bitburg; 32nd TFS, Soesterberg | **F-15C** | AIM-7F/M, AIM-9L/M, cannone M61 | ***nel gioco***: allarme, identifica e scorta, **non spara**; armi *in arrivo*, nodo 78 |
+| 19 e 92 Sqn RAF, Wildenrath | **Phantom FGR.2**, la «Battle Flight» | Sky Flash, AIM-9L, cannone in contenitore | ***nel gioco*** come sopra |
+| JG 74 Neuburg, JG 71 Wittmund | **F-4F** | solo AIM-9L di produzione europea, mai l'AIM-7 | ***nel gioco***, ma oggi decolla anche in pace: si corregge col nodo 78 |
+| 86th TFW Ramstein, 50th TFW Hahn | **F-16C** e F-16A | AIM-9; niente AIM-7 in Europa nel 1986 | ***nel gioco*** come traffico; armi *in arrivo* |
+| JaBoG della Luftwaffe, RAF Brüggen e Laarbruch | **Tornado** IDS e GR.1 | AIM-9L di autodifesa, cannoni BK-27 | ***nel gioco*** come traffico |
+| 81st TFW, basi avanzate | **A-10A** | cannone GAU-8 da 30 mm | ***nel gioco*** come traffico |
+| 52nd TFW, Spangdahlem | F-4E e **F-4G** «Wild Weasel» | contro i radar | *fuori* (oltre il bordo ovest) |
+| JaBoG 41, 43, 49 | Alpha Jet | cannone in contenitore | *fuori* |
+
+**I missili dei caccia** (dossier 30 §3). L'**AIM-9L** Sidewinder (1977) fu il primo infrarosso americano che vedeva un
+aereo anche di fronte; l'**AIM-9M**, consegnato dal 1983, resiste meglio ai bengala. L'**AIM-7F** e l'**AIM-7M**
+Sparrow, quest'ultimo dal 1982, sono a guida radar semiattiva, come l'R-27R. Lo **Sky Flash** britannico è uno Sparrow
+con un cercatore nuovo, sui Phantom dal 1978. — Tutti *in arrivo*, nodo 78.
+
+### Gli elicotteri
+
+Gli **AH-1S** dell'11° reggimento di cavalleria corazzata, da Sickels presso Fulda, pattugliavano il confine ogni
+giorno; con loro gli OH-58 da ricognizione, gli UH-1 da trasporto e i PAH-1 tedeschi anticarro. — ***nel gioco***
+come traffico; il cannone dell'AH-1S è *in arrivo*, nodo 78.
+
+### I missili a medio e lungo raggio
+
+- **I-HAWK.** Nel settore le batterie sono **americane e belghe**, non tedesche: i siti di Reiterswiesen, presso Bad
+  Kissingen, e di Wildflecken sono del 1-1 ADA americano, Flechtdorf, nel Waldeck, è dei belgi; la Luftwaffe porta i
+  suoi HAWK in Assia solo nell'agosto 1990 (dossier 30 §1.2 n. 7, [M]). Più a sud, quelli della 69ª brigata a
+  Schweinfurt e Würzburg. — ***nel gioco***, con la catena vera e i missili MIM-23B guidati: la batteria di
+  Reiterswiesen, più Wildflecken, Schweinfurt, Kitzingen e Flechtdorf quando la missione accende gli altri siti.
+- **Nike Hercules.** Il FlaRakBtl 23 della Luftwaffe, coi siti di Lich, Schöneck, Kemel e Obersayn, dal 1962 e in parte
+  fino al 1989; gli americani avevano chiuso l'ultimo battaglione nel febbraio 1985. Un missile grande, guidato a
+  comando da terra, che sale fino a **30,5 km** (non 45, come diceva il dossier 04; dossier 30 §1.2 n. 2) e quasi
+  cieco in basso. — *in arrivo*, nodo 78.
+- **Patriot.** Il primo battaglione americano in Europa arriva nel gennaio 1985 a Giessen; nel 1986 ci sono quello e
+  quello di Hanau, a 80–100 km a sud-ovest di Fulda; a Giebelstadt dal luglio 1987; i Nike tedeschi diventano Patriot
+  dal 1987 (dossier 30 §2.3). — Sulla carta del gioco i siti ci sono, ma non vedono e non sparano: *in arrivo*, nodo 78.
+
+### La difesa a corto raggio
+
+| Sistema | Chi, dove | Dal | Stato |
+|---|---|---|---|
+| **Roland 2** su Marder | reggimento del III Korps a Marburg | Bundeswehr dal 1978 | *in arrivo*, nodo 78 |
+| Roland su autocarro, per le basi americane | Luftwaffe, FlaRakGrp 42 | **dal 1987**: nel 1986 non ancora | *in arrivo*, solo dal 1987 |
+| **Gepard**, due cannoni da 35 mm | FlaRgt 2 a Kassel, FlaRgt 5 a Lorch | FlaRgt 5 dal 27/12/1979 | *in arrivo*, nodo 78 |
+| **Chaparral** e **M163 Vulcan** | 3-61 ADA (3ª corazzata, Büdingen), 1-59 ADA (8ª fanteria, Magonza); forse una batteria dell'11° ACR [B] | Chaparral C dal 1978 | *in arrivo*, nodo 78 |
+| **Stinger** | squadre dei battaglioni americani | 1981 | *in arrivo*, nodo 78 |
+| **Redeye**, «Fliegerfaust 1» | Bundeswehr | 1973–92: i tedeschi nel 1986 hanno il Redeye, non lo Stinger (dossier 30 §1.2 n. 4) | *in arrivo*, nodo 78 |
+| Rh 202 da 20 mm | Bundeswehr e basi della Luftwaffe | anni '70 | *in arrivo*, nodo 78 |
+| **Rapier** | RAF Regiment, sulle basi della RAF Germany | 1974 in Germania | *fuori*: non è nel settore, e la ricerca sul suo motore si è fermata davanti a un filtro di sicurezza (registro dell'8/11/2026) |
+
+Il Sergeant York, il cannone contraereo americano cancellato nel 1985, non c'è mai stato.
+
+### A terra
+
+Le colonne dell'11° reggimento di cavalleria corazzata, della 3ª corazzata e dell'8ª fanteria: carri **M1**, cingolati
+**M2 Bradley** e **M113**, autocarri **M35**. — ***nel gioco***: marciano, guardano e danno l'allarme; non sparano. Le
+loro armi di reparto, dalle mitragliatrici M2 al cannone del Bradley, sono *in arrivo* col nodo 78.
+
+## 7.3 L'URSS e la RDT in Turingia
+
+*Fonte principale: dossier 32, che corregge il catalogo in quattro punti (§0.1).*
+
+### Due reti amiche, e un rischio
+
+Sopra la Sosna e sulla strada per il confine si sovrappongono due difese aeree amiche: quella delle truppe sovietiche
+(l'8ª armata della Guardia, comando a Nohra) e quella della RDT (dossier 32 §1). Per il Prizrak il pericolo non è di
+essere abbattuto per scelta, ma **per errore**: la Sosna sta a 7 km dal Kub di Ohrdruf e a 13 km dall'S-75 della NVA
+di Seebergen, sotto gli occhi di un radar metrico che lo vede meglio di qualsiasi radar NATO (dossier 32 §2.1).
+
+**Chi apre il fuoco.** Per l'accordo del 1964 il sistema di servizio della difesa aerea in RDT era guidato dal
+comandante del GSVG, e in pace il fuoco su chi violava lo spazio aereo lo autorizzava solo un sovietico, dal posto
+comando centrale di **Wünsdorf**; le norme della NVA non prevedevano armi contro aerei civili (dossier 32 §0.1 n. 3,
+[M]). È il meccanismo storico che protegge il Prizrak in pace.
+
+### I caccia
+
+| Reparto, base | Aereo | Armi | Stato |
+|---|---|---|---|
+| 73° IAP della Guardia, Köthen | **MiG-23MLD** | R-24R/T, R-60M, cannone GŠ-23L | ***nel gioco***: coppia di turno, razzi e raffiche a esito; armi vere *in arrivo*, nodo 80 |
+| 85° IAP della Guardia, Merseburg; 35° Zerbst; 31° e 833° | MiG-23M e ML | R-23 o R-24, R-60 | *in arrivo*, nodo 80 |
+| 33° IAP, Wittstock | **MiG-29** | R-27R, R-60M o R-73, GŠ-30-1 | *in arrivo*: il primo reggimento in RDT, dal gennaio 1986 |
+| JG-1 Holzdorf, JG-3 Preschen, JG-7, JG-8 (NVA) | **MiG-21MF e bis** | R-3S, R-13M, R-60, GŠ-23L | ***nel gioco*** (Holzdorf, di turno); armi vere *in arrivo*; JG-3 passa al MiG-29 nel 1988 |
+| 787° IAP, Finow | MiG-25PD | R-40, R-60 | *fuori*: lontano, contro l'SR-71 |
+| — | Su-27 | — | *fuori*: nessuno nel GSVG nella finestra |
+
+### Gli altri aerei e gli elicotteri
+
+I **Su-24** dei reggimenti da bombardamento, i **MiG-27** e i **Su-17** dei caccia-bombardieri, gli elicotteri **Mi-24**
+di Nohra e della NVA, i **Mi-8** e gli **An-26** da trasporto volano nel cielo del gioco come traffico militare, coi loro
+addestramenti (capitolo 4). — ***nel gioco***, coi Mi-24 di Nohra anche di turno; le loro armi vere sono *in arrivo*, nodo 80. Restano *fuori* per ora l'A-50, i Su-25 e i disturbatori Yak-28PP e Mi-8 da guerra elettronica.
+
+### I missili e i cannoni contraerei
+
+| Sistema | Chi, dove nel 1986 | Date | Stato |
+|---|---|---|---|
+| **Buk** (SA-11) | 18ª brigata contraerea, **Gotha**, con battaglioni a Gotha-Trügleben, Bad Langensalza, Meiningen, Mühlhausen | **dal 1985**, prima brigata Buk in Germania; prima aveva il Krug (1974–85). La 53ª di Altenburg lo riceve l'1/11/1986 | *in arrivo*, nodo 80. Oggi il gioco ha ancora un «Krug» a Gotha e uno a Sondershausen: si correggono col nodo 80 |
+| **Kub** (SA-6) | 915° reggimento della 39ª motorizzata, **Ohrdruf**; 901° Naumburg; 1075° Weimar | dotazioni del 1990, ritenute uguali nel 1986 [B] | ***nel gioco*** Ohrdruf e Weimar, a esito; missile vero *in arrivo*, nodo 80 |
+| **Osa** (SA-8) | 286° reggimento della Guardia, Halle; reggimenti della NVA | la NVA ne riceve 41 fra il 1981 e il 1985 | *in arrivo*, nodo 80 |
+| **Krug** (SA-4) | NVA, FRR-3 di Hohenmölsen; brigate di fronte lontane | — | *in arrivo*, nodo 80 |
+| **Strela-10** e **Strela-1** | batterie dei reggimenti carri e motorizzati | — | *in arrivo*, nodo 80 |
+| **Spalleggiabili**: Strela-2M, Strela-3, Igla-1, Igla | plotoni dei battaglioni; la NVA ha anche l'Igla-1 | — | *in arrivo*, nodo 80 |
+| **ZSU-23-4 Shilka**, ZU-23-2 | batterie dei reggimenti; NVA | — | *in arrivo*, nodo 80 |
+| **S-75M Volkhov** (SA-2) | NVA, **FRR-51** «Werner Lamberz» di Sprötau, coi battaglioni FRA-511 Dietersdorf, 512 Blankenburg presso Bad Langensalza, 513 Seebergen, 514 Remda | i nomi 5121–5125 e la 51ª brigata sono dell'1/12/1988 | *in arrivo*, nodo 80 |
+| S-200 e S-75 di Eckolstädt | NVA | **mai operativi**: previsti per l'1/12/1990 | *fuori* |
+| S-125, S-200, S-300 | attorno a Berlino e sulla costa | in Turingia, nel 1986, nessuno | *fuori* |
+
+Lo Shilka della NVA e gli spalleggiabili vecchi non hanno IFF: sono i più pericolosi per un aereo amico (dossier 32 §1).
+
+### I radar
+
+I radar della rete orientale, con le compagnie radar della NVA di Steinheid, Breitungen, Kreuzebra e Lehesten e quella
+sovietica di Alperstedt: il **P-18** metrico, che vede la forma e non il rivestimento, il **P-19** per la bassa quota, il
+**P-37** per la guida dei caccia (dossier 32 §2.4; dossier 13 §5). — ***nel gioco***. I radar di tiro **1S91** del Kub e
+**1S32** del Krug; il **Sapfir-23** del MiG-23 e quello del MiG-21. — ***nel gioco***. Mancano il P-40, il PRV-13, i
+radar dell'S-75, del Buk e dell'Osa (dossier 32 §10). — *in arrivo*, nodo 80.
+
+### L'identificazione
+
+Nel 1986 in RDT convivono due IFF che non si parlano (dossier 32 §7):
+- il **Kremniy-2** e **2M**, il vecchio, con dodici coppie di filtri cambiati a mano ogni poche ore; ce l'hanno i MiG-21
+  e i MiG-23 meno recenti, i radar P-18 della NVA, i Kub, gli Osa e gli Strela-10. In alcuni complessi missilistici
+  una risposta giusta **bloccava il circuito di lancio**;
+- il **Parol'**, nelle forze sovietiche dal 1977, cifrato; nella NVA arriva solo alla fine degli anni '80.
+
+Il Prizrak porta **solo il Parol'** (scelta dell'utente dell'8/11/2026). Quindi la NVA, muta, lo vede come ignoto e
+chiede a Wünsdorf; Wünsdorf, che sa della sortita ma non di che cosa sia, nega il fuoco. Il rischio vero resta nelle armi
+senza IFF e negli errori. Nel gioco oggi c'è la risposta col codice del giorno e il rollio d'ala (volume 1, capitolo
+12, §12.1.1); la catena con Wünsdorf e il blocco del lancio sono *in arrivo* col nodo 80. La spia **IFF PERICOLO** è
+decisa nel principio (chi interroga col Parol' non spara, Wünsdorf avvia il soccorso, ogni risposta si può contare
+dall'altra parte) e arriva anch'essa col nodo 80.
+
+### A terra
+
+Le colonne della 39ª motorizzata della Guardia, della 79ª corazzata della Guardia e della 4ª motorizzata della NVA:
+carri **T-72**, cingolati **BMP**, autocarri **Ural**. — ***nel gioco***, come quelle NATO: marciano e non sparano.
+
+## Che cosa non c'è ancora
+
+- Ogni arma del Prizrak tranne la KAB-500L, e la schermata del carico: nodi 73–77.
+- Le armi vere dei caccia, delle difese a corto raggio e dei SAM della NATO; il Nike e il Patriot: nodo 78.
+- Le contromisure, nostre e loro, bengala, chaff, disturbo: nodo 79.
+- Le armi vere della difesa amica, la catena di Wünsdorf, il blocco del lancio e il Buk al posto del Krug a Gotha: nodo 80.
+- La guida dei missili aria-terra (Kh-23, Kh-25, Kh-29, Kh-58) non ha ancora un nodo suo nel programma.
+- Gli anni diversi dal 1986: il gioco ha un anno solo, e la difesa cambia molto nella finestra (capitolo 5).

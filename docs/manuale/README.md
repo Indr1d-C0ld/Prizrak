@@ -34,5 +34,5 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 
 Volume 1, aggiornato alla versione 0.72.5: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della
 ricognizione, con quel che di esso è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio.
-Ogni capitolo dice in fondo che cosa non c'è ancora. Volume 2: in scrittura (A1–C7, E2–E6 e G; D1–D4 ed E1 coi nodi 73–80 del programma armi). Volume 3: scritti i
-capitoli 1–6, 8 e 9; il 7 aspetta i dossier 29–32. Gli indici dei volumi elencano tutti i capitoli previsti con le loro fonti.
+Ogni capitolo dice in fondo che cosa non c'è ancora. Volume 2: scritti A1–C7, E2–E6 e G, confrontati col codice della 0.72.6; D1–D4 ed E1 arrivano coi nodi 73–80 del
+programma armi. Volume 3: tutti i capitoli scritti. Gli indici dei volumi elencano tutti i capitoli previsti con le loro fonti.

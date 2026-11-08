@@ -36,7 +36,7 @@ Letto nel codice l'8/11/2026, alla 0.72.6 (impronta del pilota `104F47F961AB2EEA
 |---|---|---|
 | Balistica | `nucleo/armi.{hpp,cpp}` (264 righe), `data/armi/FORMATO.md` | Punto materiale con resistenza per Mach, spinta a fasi, guida `sar`/`laser`/`comando`, finestra di sgancio. Due armi: KAB-500L, MIM-23B |
 | Difesa NATO | `app/difesa.*` | Catena di ingaggio dell'I-HAWK coi MIM-23B veri; in pace nessuno lancia |
-| Caccia NATO | `app/caccia.*` | Un missile astratto: portata, `missile_ms`, `p_colpo = 0.4`. Niente AIM-9 o AIM-7 veri, niente cannone |
+| Caccia NATO e SAM dell'est | `app/caccia.*` | I caccia NATO intercettano ma **non sparano**. Il missile astratto (portata, `missile_ms`, `p_colpo = 0.4`) è dei SAM d'armata dell'est (`SitoSam`). Niente AIM-9 o AIM-7 veri, niente cannone *(corretto l'8/11 dopo la rilettura di E4)* |
 | Colonne | `app/colonne.*` | Guardano, non sparano |
 | Danno al mondo | `app/danni_mondo.*`, `data/danni/*.toml` | Corpi con massa e volume, Kingery-Bulmash, crolli, crateri, fuoco a celle, HAS. Niente frammenti, niente cariche cave, niente spolette |
 | Danno al Prizrak | `app/volo_danni.cpp`, `data/danni/prizrak.toml` | Tabelle per distanza di passaggio |
@@ -66,8 +66,9 @@ Ogni nodo è una sottosessione nel suo worktree. I nodi toccano file condivisi (
 | 74 | 0.74.0 | **Effetti e danno unificati**: testate su corpi, mezzi e aerei; frammenti, carica cava, incendiaria, combustibile-aria; danno a componenti progressivo, fuoco, esplosioni secondarie | 73, A3 |
 | 75 | 0.75.0 | **Carico e baie del Prizrak**: lotto per data, masse, ingombri, baricentro, serbatoio di baia, schermata del carico, porte e firma, sgancio ed emergenza, cockpit; **interfaccia configurabile al decollo**, con lo stesso nastro nuovo | 73, A1 |
 | 76 | 0.76.0 | **Cannone GSh-301**: sportello, raffica, acqua e canna, mira | 73, 74, 75 |
-| 77 | 0.77.0 | **Aria-aria del Prizrak**: R-60M, R-13M, R-73, R-24, R-27 con data, cercatori, lancio dalle baie | 75, A1, A3 |
-| 78 | 0.78.0 | **Armi e IA delle unità NATO**: caccia con AIM-9 e AIM-7 veri e cannone, difese a corto raggio, dottrine, regole d'ingaggio, collegamenti | 73, 74, A2 |
+| 77 | 0.77.0 | **Aria-aria del Prizrak**: R-60M, R-13M, R-73, R-27R con data, cercatori, lancio dalle baie | 75, A1, A3 |
+| 77b | — | **Guidate aria-superficie del Prizrak**: Kh-25ML, Kh-29L/T, Kh-58, Kh-25MP, KAB-500Kr, KAB-1500; mancava nel piano. Numero e posto li fissa il progetto A5 | 75, A1, A5 |
+| 78 | 0.78.0 | **Armi e IA delle unità NATO**: caccia con AIM-9 e AIM-7 veri e cannone, Nike e Patriot, difese a corto raggio, dottrine, regole d'ingaggio, collegamenti | 73, 74, A2 |
 | 79 | 0.79.0 | **Contromisure**, nostre e loro: bengala, chaff, disturbo, effetto sui cercatori | 77, 78, A3 |
 | 80 | 0.80.0 | **Difese e armi amiche**: SAM e caccia sovietici e della RDT, dottrina, collegamenti, IFF e rischio di fuoco amico | 73, 74, 78, A4 |
 
@@ -201,6 +202,14 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Finito vuol dire:** `engine/costruisci.sh` tutto verde; impronta del pilota di prova misurata, e se cambia (l'eiettore la cambia) scritta nel README con passi ed esito; nastri n54, n67, n70, n70c e «Porta aperta» fedeli; sezione del nodo nel README del motore; consegna come dice il preambolo. Niente commit, tag o push: li fa l'orchestratore.
 
+### A5 — Progetto di puntamento, aggancio e cannone
+
+Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
+- il dossier `33_puntamento_aggancio_cannone.md`, con i dati;
+- il progetto `docs/08_progetto_puntamento_e_cannone.md`, con le proposte e le decisioni per l'utente.
+
+Il progetto può ridisegnare i nodi 76 e 77. Si approva prima che partano.
+
 ## 6bis. Lavori accanto al programma
 
 Chiesti dall'utente l'8/11/2026, da seguire con la stessa cura:
@@ -236,3 +245,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | IFF PERICOLO: modo d'emergenza; chi interroga col Parol' non spara, Wünsdorf avvia il soccorso, ogni risposta è un'emissione che la NATO può contare | U, G | nodo 80 |
 | 8/11/2026 | Cassette e dispensatori fuori dal lotto (RBK-250, RBK-500, blocchi BKF) | U | 21 §10.1 |
 | 8/11/2026 | R-27T e R-24 fuori dalle baie: l'AKU-470 espelle solo l'R-27R | U, D | 29 §4.3 |
+| 8/11/2026 | Puntamento, aggancio e cannone (uso, munizioni, sportello) da progettare a parte prima dei nodi 76–77 | U | A5, docs/08 |
