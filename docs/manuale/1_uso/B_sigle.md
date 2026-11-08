@@ -1,0 +1,154 @@
+# Appendice B — Sigle sul cockpit
+
+*Stato: scritta alla versione 0.72.5, dalle scritte che il motore disegna: pannelli (`engine/grafica/src/cockpit.cpp`),
+tasti e pagine degli MFD (`engine/app/volo_mfd.cpp`), HUD (`volo_hud.cpp`), SPO-15 e indicatore di firma
+(`volo_prova.cpp`), radar meteo (`volo_radar_meteo.cpp`). Che cosa fa ogni tasto, pagina per pagina, è nell'appendice A;
+qui c'è che cosa vuol dire una scritta, e dove cercarla nel manuale. Le parole intere (CARBURANTE, LUCI, RADIO) non ci
+sono, salvo quando dicono più di quel che sembra.*
+
+Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capitolo 2. Le sigle sovietiche rimaste
+(KPP, GOTOV, IZL, KONTUR, ZEMLIA, SNOS, EKRAN) sono le scritte dei pannelli veri o del radar Groza, traslitterate.
+
+## Dove
+
+| Sigla | Dove si legge |
+|---|---|
+| **pann.** | un pannello del cockpit: `F7` il pannello completo, `F8` la console sinistra, `F9` la console destra |
+| **MFD** | un tasto o una scritta di una pagina dell'MFD sinistro o destro (capitolo 2, §2.3.1) |
+| **HUD** | sul vetro davanti (capitolo 3, §3.5) |
+| **SPO** | l'avvisatore SPO-15 e l'indicatore di firma (capitolo 6, §6.5) |
+
+## Le sigle
+
+| Sigla | Che cosa vuol dire | Dove | Capitolo |
+|---|---|---|---|
+| **×1 … ×16**, **×8** | Il campo della torretta, ingrandimento | MFD TV | 7 |
+| **+**, **−** | Più e meno: zoom delle carte, il valore del campo scelto | MFD | 2, 4 |
+| **ACC**, **ACC.** | Acceso; sulla console sinistra, la pompa d'accensione | pann. `F8` | 3 |
+| **ACCENS.** | La spia del motore che prova ad accendersi | pann. `F8` | 3 |
+| **AER**, **AER.** | Aerofreno | MFD CONF, pann. `F8` | 3 |
+| **AGG** | Aggancio: sullo SPO-15 un illuminatore vi insegue; sulle pagine della torretta l'aggancio su un'area o un punto | SPO, MFD | 6, 7 |
+| **ALI** | Il serbatoio delle ali | pann. `F7` | 2 |
+| **ALT** | Sullo SPO-15, un emettitore di altro tipo | SPO | 6 |
+| **ANN** | Annulla il bersaglio scelto | MFD BERS | 7 |
+| **ANT**, **ORA** | Antiorario e orario: il verso del cerchio | MFD SAU | 3 |
+| **AP** | Autopilota: la spia accesa col SAU inserito, e il pulsante che lo scollega | SPO, pann. | 3 |
+| **APP**, **LAN** | Sulla pagina AVI: gli apparati o le lancette (Pitot, statica, giroscopio, accelerometro, bussola) | MFD STAT | 3 |
+| **APR**, **CHI**, **APE** | Aperte, chiuse, aperto: baie e sportello | pann. `F7` | 9 |
+| **ARK** | Il radiogoniometro automatico sui radiofari | MFD NAV | 4 |
+| **ARM.**, **INSER.** | L'armamento inserito | pann. `F7` | 9 |
+| **ARR**, **MIN**, **MAX**, **PC** | Le posizioni della manetta: arresto, minimo, massimo, postbruciatore | pann. `F8` | 3 |
+| **ASSERV**, **SERV**, **VAI** | Asservimento: la torretta va dove dice la lista | MFD TV, BERS | 7 |
+| **ATT** | Sull'HUD, il modo d'attacco; sul selettore del calcolatore, come NAV (§2.9); sul disturbo, il modo attivo (non collegato) | HUD, pann. `F9` | 3, 4 |
+| **AUT** | Automatico: baie, sportello, sequenza dei serbatoi, registratore | pann. | 2, 9 |
+| **AUTO** | Il laser che si accende da solo a T−12 s | MFD LASER | 7 |
+| **AVI** | La pagina degli apparati dell'avionica | MFD STAT | 3 |
+| **B1**, **B2**, **L**, **L1**, **L2**, **CAN** | Le stazioni: baia 1 e 2, dove stanno le KAB; L e il cannone aspettano il carico (capitolo 9) | pann. `F7` | 9 |
+| **BAIA** | Apre o chiude le baie | MFD ARMA | 9 |
+| **BARIC.** | La spia del baricentro: accesa, il carburante lo tiene dove deve stare | pann. `F7`, `F8` | 2 |
+| **BATT.** | La batteria | pann. `F9` | 2 |
+| **BC**, **NC** | Bianco-caldo e nero-caldo: la polarità del termico | MFD TV | 7 |
+| **BER**, **BERS** | La lista dei bersagli | MFD | 7 |
+| **BL** | Bassa luminosità, il canale della torretta per la notte | MFD TV, pann. | 7, 11 |
+| **BLOC**, **VIA** | Bloccato, strappato: flap e aerofreno | MFD CONF | 3 |
+| **BUS** | La sbarra elettrica: chi la alimenta | MFD AVI | 3 |
+| **C+**, **C-** | Il codice del laser (non si cambia ancora) | MFD LASER | 7 |
+| **CAC**, **LUN**, **MED**, **COR**, **SCO** | Sullo SPO-15 il tipo dell'emettitore: caccia, missili a lunga, media e corta portata, scoperta | SPO | 6 |
+| **CALC** | Il calcolatore di navigazione | MFD AVI | 3, 4 |
+| **CAM** | Il campo da cambiare sulla pagina radio | MFD NAV | 4 |
+| **CAR**, **CARR.**, **CARR. EM.** | Carrello, carrello d'emergenza | MFD CONF, pann. | 3 |
+| **CART** | La carta sull'MFD sinistro | MFD | 2, 4 |
+| **CEL** | Sulla pagina AVI, torna alla cellula | MFD STAT | 3 |
+| **CEN**, **SPO** | Sulle carte: centra o sposta | MFD CART, PIAN | 4 |
+| **CIR**, **IPP** | Il SAU in cerchio o in ippodromo | MFD SAU | 3, 4 |
+| **CONF** | La pagina della configurazione: flap, carrello, aerofreno | MFD | 3 |
+| **CORR** | Apre la pagina NAV | pann. `F9` | 4 |
+| **CW** | Sullo SPO-15, un radar a onda continua | SPO | 6 |
+| **DES** | Designa: il laser acceso | MFD LASER | 7 |
+| **DIR** | Diretto al punto scelto | MFD PIAN | 4 |
+| **DOPP** | Il Doppler | MFD AVI | 4 |
+| **EKRAN** | La striscia dei guasti sulla palpebra | pann. | 2, 3 |
+| **ELE**, **SAG** | La pagina STAT come elenco o come sagoma | MFD STAT | 3 |
+| **EM.** | Emergenza | pann. | 3 |
+| **EMISSIONE** | La spia del radar meteo che emette | pann. `F9` | 2, 5 |
+| **EST1**, **EST2** | Gli estintori | MFD STAT | 3 |
+| **FERMO PC** | Il fermo del postbruciatore | pann. `F8` | 3 |
+| **FIL** | Il filtro della lista: tutti, siti, basi, radar, SAM, colonne, segnati | MFD BERS | 7 |
+| **FIX** | Dice al calcolatore dove siete | MFD NAV, pann. `F9` | 4 |
+| **FL+**, **FL-** | Flap giù, flap su | MFD CONF | 3 |
+| **FOR**, **DEB**, **SPE** | Luci forti, deboli, spente | pann. `F8` | 2 |
+| **FORMAZ.**, **NAVIG.** | Luci di formazione e di navigazione | pann. `F8` | 2 |
+| **FOT** | La foto del bersaglio scelto | MFD BERS | 7 |
+| **FRED**, **CALD** | Freddo e caldo: l'aria sul vetro | pann. `F9` | 3 |
+| **GEN 1**, **GEN 2**, **GEN1**, **GEN2** | I generatori | pann. `F9`, MFD AVI | 2 |
+| **GON** | Il goniometro VHF: `OFF`, `RIL` solo la direzione, `COR` anche la cornice sull'HUD | MFD NAV | 4, 12 |
+| **GOTOV** | Il radar meteo pronto, che non emette | MFD MET | 2 |
+| **H M**, **RV M** | Quota barometrica e quota radar, in metri | pann. | 3 |
+| **IDR1**, **IDR2**, **IDRAUL.** | Gli impianti idraulici | MFD STAT, pann. | 3 |
+| **INCL**, **VEL IMP** | Sulla pagina SAU, inclinazione; col SUO, la velocità impostata | MFD SAU | 3 |
+| **INS** | L'inerziale (pagina AVI); l'inseguimento della torretta (pagina TV) | MFD | 4, 7 |
+| **INT** | L'interruttore dell'apparato scelto | MFD AVI | 3 |
+| **IR** | Il canale termico, e il suo raffreddamento | MFD TV, LASER | 7 |
+| **IRST** | Il cercatore infrarosso: non c'è ancora | pann. `F9` | 2 |
+| **ISOL** | Isola i serbatoi che perdono | MFD STAT | 3 |
+| **IZL** | Il radar meteo emette (излучение) | MFD MET | 2 |
+| **KONTUR**, **ZEMLIA**, **SNOS**, **METEO**, **RID** | I modi del radar meteo: contorno, suolo, deriva, meteo, potenza ridotta | MFD MET | 2, 11 |
+| **KPP** | L'indicatore d'assetto e di comando (командно-пилотажный прибор) | pann. | 3 |
+| **LAS** | Il laser: spia accesa e tasto | SPO, MFD TV | 7 |
+| **LUN**, **RAG**, **VER**, **QUO** | La regola del cerchio: lunghezza, raggio, verso, quota | MFD SAU | 3 |
+| **L+**, **L-**, **R+**, **R-**, **Q+**, **Q-** | Lunghezza, raggio, quota più e meno | MFD SAU | 3 |
+| **MENU** | La pagina dopo, sull'MFD sinistro | MFD | 2 |
+| **MET** | La pagina del radar meteo | MFD | 2 |
+| **MFDS**, **MFDD** | MFD sinistro e destro | MFD AVI | 3 |
+| **MIN** | Le portate delle minacce sulla carta | MFD CART | 4 |
+| **MOD**, **SCA**, **T+**, **T-**, **SET** | Modo, scala, tilt, settore del radar meteo | MFD MET | 2 |
+| **MOR**, **DUR** | Il SUO in regolazione morbida o dura | MFD SAU, HUD | 3 |
+| **MOT 1**, **MOT 2**, **MOT1**, **MOT2** | I motori | pann. `F8`, MFD STAT | 3 |
+| **NAV**, **ATT**, **RIT** | Il modo del calcolatore: al prossimo punto, come NAV, alla base | pann. `F9` | 4 |
+| **NAV**, **RAD** | Sulla pagina NAV: navigazione o radio | MFD NAV | 4 |
+| **O2 ×10 BAR** | La pressione dell'ossigeno | pann. `F9` | 3 |
+| **OVE**, **EST**, **NOR**, **SUD**, **FIN** | Spostando la carta: un quarto a ovest, est, nord, sud; FIN la lascia dov'è | MFD CART, PIAN | 4 |
+| **P1 … P4** | Le pompe dei serbatoi T0–T3 | pann. `F8` | 2 |
+| **PAG** | La pagina dopo | MFD | 2 |
+| **PARAC.** | Il paracadute freno | pann. `F7` | 3 |
+| **PIAN** | La carta del tragitto, coi tempi | MFD | 4 |
+| **POT.RID** | La potenza ridotta del radar meteo | pann. `F9`, MFD MET | 2 |
+| **PPR**, **PPI** | Le cartucce rimaste: chaff e bengala | pann. `F8` | 2 |
+| **PR**, **PR+**, **PR-** | Il punto di rotta; il prossimo e il precedente | pann. `F9` | 4 |
+| **PREC**, **SUCC** | L'apparato prima e dopo | MFD AVI | 3 |
+| **PRMG** | Il sistema d'atterraggio strumentale | HUD | 3 |
+| **PROGR.** | Il programma delle contromisure: non collegato | pann. `F8` | 2 |
+| **PT** | Il punto, nell'elenco degli orari | MFD PIAN | 4 |
+| **RAD** | Sullo SPO-15 la spia del radar che emette; sulla pagina NAV, la radio | SPO, MFD | 2, 4 |
+| **RALT** | Il radioaltimetro | MFD AVI | 3 |
+| **RCS** | La pagina della firma | MFD | 5 |
+| **REG**, **REG.**, **SEGN**, **RIAV** | Il registratore e la sua pagina, il segno, il riavvolgimento (spento) | MFD, pann. `F9` | 2, 7 |
+| **RELY** | Il Relyef, il radar che segue il terreno | MFD AVI | 3 |
+| **RMET** | Il radar meteo | MFD AVI | 3 |
+| **ROT** | Il SAU in rotta | MFD SAU | 4 |
+| **ROSSA** | La luce rossa della carta | pann. `F8` | 2 |
+| **RSBN** | La radionavigazione a corto raggio | MFD NAV, AVI | 4 |
+| **SAL** | Salva (spento) | MFD ARMA | 9 |
+| **SAU**, **SUO** | L'autopilota; il suo modo che segue il suolo | MFD | 3 |
+| **SEG** | Segna sulla carta il punto che la torretta guarda | MFD BERS | 7 |
+| **SEL**, **TOG** | Scegli e togli un punto | MFD PIAN | 4 |
+| **SEQ.** | La sequenza dei serbatoi, AUT o MAN | pann. `F7`, `F8` | 2 |
+| **SETTORE**, **LAR**, **STR** | Il settore del radar meteo, largo o stretto | pann. `F9` | 2 |
+| **SGANCIO** | La finestra dello sgancio | HUD | 9 |
+| **SPORT.** | Lo sportello del cannone | pann. `F7` | 9 |
+| **STAT** | Lo stato del mezzo | MFD | 3 |
+| **STAZ.** | La stazione dell'arma: non collegata | pann. `F7` | 9 |
+| **STRU** | La pagina della struttura | MFD CONF | 3 |
+| **T0 … T3** | I serbatoi di fusoliera | pann. `F7` | 2 |
+| **T GAS ×100** | La temperatura dei gas allo scarico | pann. `F7` | 3 |
+| **TEL** | Il telemetro laser (spento) | MFD LASER | 7 |
+| **TORR** | La torretta | MFD STAT, AVI | 7 |
+| **TV** | La pagina e il canale televisivo della torretta | MFD | 7 |
+| **UV** | L'ultravioletto che fa brillare le scale | pann. `F8` | 2 |
+| **V KM/H**, **VAR** | Velocità indicata e variometro | pann. | 3 |
+
+## Che cosa non c'è
+
+- Le scritte del banco di prova (`F11`) e quelle delle legende di riserva, che il cockpit disegna solo se l'MFD non ha
+  ancora le sue: CONT, MARC, POS, PUL, CONTR. In volo non si vedono.
+- Le righe intere delle pagine e i messaggi dell'HUD e dell'Ekran: sono frasi, non sigle. Li spiegano i capitoli.

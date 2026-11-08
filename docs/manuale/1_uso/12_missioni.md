@@ -22,7 +22,7 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 ## 12.1.1 Gli ordini
 
-*Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Finita una missione, si torna qui. In cima tre bottoni: **PARTITA VELOCE** (§12.5.1), **ADDESTRAMENTO** (capitolo 13, *versione 0.71.0*) ed **EDITOR DELL'ORDINE** (§12.5.2). Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
+*Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Finita una missione, si torna qui. In cima tre bottoni: **PARTITA VELOCE** (capitolo 14, §14.1), **ADDESTRAMENTO** (capitolo 13, *versione 0.71.0*) ed **EDITOR DELL'ORDINE** (capitolo 14, §14.2). Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
 
 | № | Missione | Ora del 17 ottobre | Obiettivo | Teatro |
 |---|---|---|---|---|
@@ -461,7 +461,7 @@ ore»; nel gioco, per ora, è quella vera.
 
   Non ho trovato un manuale sovietico degli anni '80 coi segni di aeroporti, SAM e radar: alcune forme vengono dalle carte topografiche sovietiche del 1958, altre dalla simbologia russa di oggi, altre sono nostre. Il dossier 20 dice quali, segno per segno. Anche la rete è ricostruita: OpenStreetMap di oggi, togliendo ciò che si sa più recente del 1986; il filtro delle autostrade è da verificare e alcune linee possono esserci a torto o mancare. 
 - **La matita.** Il tasto **MATITA** sul cartoncino gira fra spenta, croce, cerchio, triangolo e tratto. Con la matita in mano il clic sulla carta scrive un segno numerato, a matita magenta, e la rotta resta dov'è; il tratto vuole due clic; un tocco su un segno lo cancella. Restano in volo, sulla `F3` e sulle pagine CART e PIAN, e non contano per il volo. Non si può scrivere del testo, e in volo per ora si guardano soltanto. Nel replay non ci sono.
-- **Le colonne.** *Nodo 24.* Otto colonne sono in marcia verso il confine, da una parte e dall'altra: 114 mezzi fra carri, cingolati e camion. Sulla carta c'è una bandierina dove stavano al briefing e una freccia sui primi 15 km di strada, e lì restano, perché è quel che si sapeva; nel mondo intanto vanno. Reparti e città di partenza vengono dal catalogo; destinazioni, composizione e orari sono **proposta di gioco**, e i modelli sono semplici. Colpirne una la ferma ai lati della strada; colpire la nostra è scritto come FUOCO AMICO, senza altre conseguenze per ora. Non sparano ancora; dal nodo 40 guardano il cielo (§12.1.4). L'esito della missione ne tiene conto solo quando una colonna è il bersaglio: «Colonna di Hersfeld», o una partita veloce o un ordine dell'editor su una colonna (§12.5.1–12.5.2).
+- **Le colonne.** *Nodo 24.* Otto colonne sono in marcia verso il confine, da una parte e dall'altra: 114 mezzi fra carri, cingolati e camion. Sulla carta c'è una bandierina dove stavano al briefing e una freccia sui primi 15 km di strada, e lì restano, perché è quel che si sapeva; nel mondo intanto vanno. Reparti e città di partenza vengono dal catalogo; destinazioni, composizione e orari sono **proposta di gioco**, e i modelli sono semplici. Colpirne una la ferma ai lati della strada; colpire la nostra è scritto come FUOCO AMICO, senza altre conseguenze per ora. Non sparano ancora; dal nodo 40 guardano il cielo (§12.1.4). L'esito della missione ne tiene conto solo quando una colonna è il bersaglio: «Colonna di Hersfeld», o una partita veloce o un ordine dell'editor su una colonna (capitolo 14, §14.1–14.2).
 - **La foto di ricognizione** è il sito visto dall'alto e di sbieco, stampato a retino in grigi.
 
 ## 12.3.1 Cambiare il piano di volo
@@ -573,58 +573,10 @@ Nelle missioni di pace tolgono punti anche le prove (§12.1.1); il volo che port
 
 Un sito protetto danneggiato conta anche se non lo hai visto: i contrassegni sui tetti non si leggono da lontano. Una bomba caduta vicino a un sito, senza danni, non costa niente.
 
-## 12.5.1 La partita veloce
+## 12.5.1 Partita veloce, editor e scambio
 
-*Nodo 64, versione 0.69.0.* Dagli ordini: **PARTITA VELOCE**, in alto a sinistra, o il tasto **9**. Scegli:
-
-| Riga | Che cosa |
-|---|---|
-| Bersaglio | Una batteria HAWK fra le cinque del teatro, il radar della Wasserkuppe, il centro di Lauda, una colonna NATO in marcia, un sito militare del catalogo; o a caso |
-| Ora | Alba, giorno, tramonto, notte; o a caso |
-| Situazione | In pace, da negare, o in guerra aperta |
-| Partenza | Dalla Sosna, o già in volo dalla nostra parte del confine |
-| Difese | Tutto il teatro acceso, o solo quella del bersaglio |
-| Seme | Un numero: cambia il punto di passaggio, l'ora precisa, il vento, il bersaglio fra quelli del tipo |
-
-Sotto compare il **codice**, per esempio `R-14PBA-0001J6`. Con gli stessi parametri e lo stesso seme la missione è la stessa: basta scambiarsi il codice. La rotta passa il confine nel punto più vicino al bersaglio, con una corsa d'attacco di 13 km dal PI, e rientra da un altro punto almeno 25 km più in là. I tempi sono a 850 km/h, come nelle missioni del gioco.
-
-**INVIO** la genera e va al briefing; **GENERA E APRI NELL'EDITOR** la apre per cambiarla. Il file va nella cartella `replay/missioni`, accanto ai nastri; il nastro di una partita veloce si rivede anche senza quel file, perché il gioco la rigenera dal codice.
-
-## 12.5.2 L'editor
-
-Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l'ordine scelto. Sulla carta di lavoro:
-
-- **Clic su un punto** lo sceglie, e diventa rosso. **Clic altrove** ce lo porta: i tempi si rifanno a 850 km/h dalla partenza, e la finestra resta lo stesso margine dopo il bersaglio. Il punto **B** è il bersaglio e non si sposta.
-- La **rotella** ingrandisce, il **tasto destro** tenuto sposta la carta.
-- A destra, dall'alto (*versione 0.70.0* per bersaglio, forze, meteo, testo e scambio):
-
-| Riga | Che cosa |
-|---|---|
-| **Bersaglio** | Scorre i bersagli veri del teatro dalla parte della NATO, gli stessi della partita veloce: le batterie HAWK, il radar della Wasserkuppe, il centro di Lauda, le colonne in marcia, i siti militari del catalogo. B va sul bersaglio; se il punto prima è PI, PI va sulla corsa d'attacco, 13 km prima. Se l'ordine ha il punto 2 scritto come quelli del gioco, il compito si riscrive da solo |
-| **Ora** | Di 10 minuti |
-| **Situazione** | In pace, da negare, o in guerra aperta |
-| **Partenza** | Dalla Sosna, o già in volo |
-| **Difese** | Solo quelle del bersaglio, o tutto il teatro acceso |
-| **Tensione** | Quella che c'è nel teatro, o almeno *qualche domanda*, *allerta*, *crisi*, le stesse della scheda degli ordini. Con l'allerta chi guida i caccia decide su una traccia sconosciuta tre volte prima, i caccia d'allarme sono pronti in metà tempo e l'E-3 di crisi è in orbita (capitolo 6, §6.4.1); con la crisi l'ordine di decollo arriva in metà tempo, e radio e autenticazione sono quelle di chi è già sveglio. *Qualche domanda* non cambia i caccia: avvicina soltanto la soglia della guerra. Vale per questo volo: dopo, al teatro resta solo quel che il volo ha aggiunto. Se il volo porta la tensione oltre la soglia, è guerra: quella resta |
-| **Meteo** | Il tempo del teatro a quell'ora, o un regime fisso, a metà della sua vita: sereno ad aria ferma, alta pressione, strato basso, prefrontale, settore caldo, fronte freddo coi temporali, postfrontale coi cumuli. Nubi, pioggia e radar meteo vengono da lì |
-| **Turbolenza** | Col regime fisso, il vento al suolo da cui viene la turbolenza, di mezzo m/s; parte da quello del regime |
-| **Finestra** | Di un minuto |
-
-- **AGGIUNGI** e **TOGLI** un punto: uno nuovo va a metà fra lo scelto e il seguente.
-- **TESTO DELL'ORDINE E NOME** apre il foglio: clic su una riga e si scrive; **Invio** fa una riga nuova, le **frecce** salgono e scendono, **Backspace** cancella, e su una riga vuota la toglie; **Esc** chiude. Fino a 24 righe di 34 caratteri, con le lettere che i caratteri del gioco hanno. I segnaposto si scrivono e si vedono fra `<` e `>`: `<ordine>`, `<data>`, `<ora>`, `<finestra>`, `<codice>` li riempie il gioco. Nel file sono fra graffe, come nelle missioni del gioco. La prima riga è il **nome**: il file prende il nome della missione, quindi un nome nuovo è una missione nuova, e quella di prima resta.
-- La **verifica** dice lunghezza e durata della rotta, una stima del carburante (1,15 kg/s a 850 km/h e 200 m, misurati sul modello, contro 7000 kg di pieno e 800 di riserva), se la rotta passa il confine, se l'ultimo punto è di nuovo dalla nostra parte.
-- **SALVA** scrive in `replay/missioni`: le missioni del gioco non si sovrascrivono mai. **SALVA E PROVA IN VOLO** va al briefing.
-
-Le missioni salvate compaiono fra gli ordini dopo le sei del gioco, fino a dieci in tutto.
-
-### 12.5.3 Scambiarsi missioni e nastri (*versione 0.70.0*)
-
-Una missione è un file solo, `replay/missioni/<nome>.toml`: si manda così com'è.
-
-- **COPIA** (a sinistra della riga degli appunti) mette la missione negli appunti del sistema, come testo: si incolla in un messaggio. **INCOLLA** (a destra) la prende dagli appunti.
-- **Un file trascinato sulla finestra** del gioco, mentre si è fra gli ordini, nella partita veloce, nell'editor o nel briefing: una missione (`.toml`) si apre nell'editor; un nastro (`.prz`) va nella cartella dei replay.
-- Prima di entrare, una missione si controlla: se il gioco non la sa leggere, non entra, e lo dice. Prende il suo nome; se ce n'è già una diversa con quel nome, la nuova prende un numero. I file del gioco non si toccano mai.
-- **Il nastro porta la sua missione.** Dalla 0.70 il nastro di una missione che non è del gioco (dell'editor, una partita veloce, una ricevuta) ne contiene il file: si rivede quella volata, anche se dopo è cambiata o se il nastro arriva da un altro giocatore. Il gioco la scrive in `replay/missioni/dai_nastri`, così non tocca la missione con lo stesso nome che c'è già. I nastri di prima si leggono come prima.
+Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'ordine (§14.2), il file di una missione
+(§14.3) e lo scambio di missioni e nastri (§14.4).
 
 ## 12.6 Che cosa non c'è ancora
 

@@ -1,0 +1,140 @@
+# Capitolo 14 — Editor, seme e scambio
+
+*Stato: nel gioco la partita veloce col suo codice (nodo 64 del motore, versione 0.69.0), l'editor dell'ordine con
+bersaglio, forze, meteo e testo, e lo scambio di missioni e nastri (versione 0.70.0). Fino alla 0.72.4 queste pagine
+stavano nel capitolo 12, §12.5.1–12.5.3. Riferimenti: visione §10.8; il codice in `engine/app/missione_rapida.cpp`,
+`engine/app/scena_editor.cpp` e `engine/app/missione.cpp`.*
+
+Le sei missioni del gioco sono un inizio. Le altre si fanno in tre modi: la **partita veloce** ne genera una da pochi
+parametri e da un numero; l'**editor** cambia una missione che c'è e ne salva una nuova; e un file di testo si può
+scrivere anche a mano. Tutte e tre si scambiano con un altro giocatore, e i loro nastri si rivedono uguali.
+
+## 14.1 La partita veloce
+
+*Nodo 64, versione 0.69.0.* Dagli ordini: **PARTITA VELOCE**, in alto a sinistra, o il tasto **9**. Scegli:
+
+| Riga | Che cosa |
+|---|---|
+| Bersaglio | Una batteria HAWK fra le cinque del teatro, il radar della Wasserkuppe, il centro di Lauda, una colonna NATO in marcia, un sito militare del catalogo; o a caso |
+| Ora | Alba, giorno, tramonto, notte; o a caso |
+| Situazione | In pace, da negare, o in guerra aperta |
+| Partenza | Dalla Sosna, o già in volo dalla nostra parte del confine |
+| Difese | Tutto il teatro acceso, o solo quella del bersaglio |
+| Seme | Un numero: cambia il punto di passaggio, l'ora precisa, il vento, il bersaglio fra quelli del tipo |
+
+Sotto compare il **codice**, per esempio `R-14PBA-0001J6`. Con gli stessi parametri e lo stesso seme la missione è la stessa: basta scambiarsi il codice. La rotta passa il confine nel punto più vicino al bersaglio, con una corsa d'attacco di 13 km dal PI, e rientra da un altro punto almeno 25 km più in là. I tempi sono a 850 km/h, come nelle missioni del gioco.
+
+**Il codice, cifra per cifra.** `R-` e poi cinque segni: il tipo di bersaglio (0 a caso, 1 batteria HAWK, 2 radar, 3
+centro di controllo, 4 colonna in marcia, 5 sito militare), l'ora (0 a caso, 1 alba, 2 giorno, 3 tramonto, 4 notte),
+`P` in pace o `G` in guerra, `B` dalla base o `V` in volo, `A` tutto il teatro acceso o `S` solo il bersaglio. Dopo il
+trattino il seme, in sei cifre in base 36 (da `0` a `9`, poi da `A` a `Z`). `R-14PBA-0001J6` è una batteria HAWK, di
+notte, in pace, dalla Sosna, col teatro acceso, seme 1986. Il codice non si scrive nel gioco: chi lo riceve rimette
+le stesse righe e lo stesso seme, e sotto deve ricomparire lo stesso codice. Il codice va anche nel file, alla riga
+`codice_rapida`, e nel nome del file: è da lì che il replay rigenera la missione se il file manca.
+
+**INVIO** la genera e va al briefing; **GENERA E APRI NELL'EDITOR** la apre per cambiarla. Il file va nella cartella `replay/missioni`, accanto ai nastri; il nastro di una partita veloce si rivede anche senza quel file, perché il gioco la rigenera dal codice.
+
+## 14.2 L'editor
+
+Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l'ordine scelto. Sulla carta di lavoro:
+
+- **Clic su un punto** lo sceglie, e diventa rosso. **Clic altrove** ce lo porta: i tempi si rifanno a 850 km/h dalla partenza, e la finestra resta lo stesso margine dopo il bersaglio. Il punto **B** è il bersaglio e non si sposta.
+- La **rotella** ingrandisce, il **tasto destro** tenuto sposta la carta.
+- A destra, dall'alto (*versione 0.70.0* per bersaglio, forze, meteo, testo e scambio):
+
+| Riga | Che cosa |
+|---|---|
+| **Bersaglio** | Scorre i bersagli veri del teatro dalla parte della NATO, gli stessi della partita veloce: le batterie HAWK, il radar della Wasserkuppe, il centro di Lauda, le colonne in marcia, i siti militari del catalogo. B va sul bersaglio; se il punto prima è PI, PI va sulla corsa d'attacco, 13 km prima. Se l'ordine ha il punto 2 scritto come quelli del gioco, il compito si riscrive da solo |
+| **Ora** | Di 10 minuti |
+| **Situazione** | In pace, da negare, o in guerra aperta |
+| **Partenza** | Dalla Sosna, o già in volo |
+| **Difese** | Solo quelle del bersaglio, o tutto il teatro acceso |
+| **Tensione** | Quella che c'è nel teatro, o almeno *qualche domanda*, *allerta*, *crisi*, le stesse della scheda degli ordini. Con l'allerta chi guida i caccia decide su una traccia sconosciuta tre volte prima, i caccia d'allarme sono pronti in metà tempo e l'E-3 di crisi è in orbita (capitolo 6, §6.4.1); con la crisi l'ordine di decollo arriva in metà tempo, e radio e autenticazione sono quelle di chi è già sveglio. *Qualche domanda* non cambia i caccia: avvicina soltanto la soglia della guerra. Vale per questo volo: dopo, al teatro resta solo quel che il volo ha aggiunto. Se il volo porta la tensione oltre la soglia, è guerra: quella resta |
+| **Meteo** | Il tempo del teatro a quell'ora, o un regime fisso, a metà della sua vita: sereno ad aria ferma, alta pressione, strato basso, prefrontale, settore caldo, fronte freddo coi temporali, postfrontale coi cumuli. Nubi, pioggia e radar meteo vengono da lì |
+| **Turbolenza** | Col regime fisso, il vento al suolo da cui viene la turbolenza, di mezzo m/s; parte da quello del regime |
+| **Finestra** | Di un minuto |
+
+- **AGGIUNGI** e **TOGLI** un punto: uno nuovo va a metà fra lo scelto e il seguente.
+- **TESTO DELL'ORDINE E NOME** apre il foglio: clic su una riga e si scrive; **Invio** fa una riga nuova, le **frecce** salgono e scendono, **Backspace** cancella, e su una riga vuota la toglie; **Esc** chiude. Fino a 24 righe di 34 caratteri, con le lettere che i caratteri del gioco hanno. I segnaposto si scrivono e si vedono fra `<` e `>`: `<ordine>`, `<data>`, `<ora>`, `<finestra>`, `<codice>` li riempie il gioco. Nel file sono fra graffe, come nelle missioni del gioco. La prima riga è il **nome**: il file prende il nome della missione, quindi un nome nuovo è una missione nuova, e quella di prima resta.
+- La **verifica** dice lunghezza e durata della rotta, una stima del carburante (1,15 kg/s a 850 km/h e 200 m, misurati sul modello, contro 7000 kg di pieno e 800 di riserva), se la rotta passa il confine, se l'ultimo punto è di nuovo dalla nostra parte.
+- **SALVA** scrive in `replay/missioni`: le missioni del gioco non si sovrascrivono mai. **SALVA E PROVA IN VOLO** va al briefing.
+
+Le missioni salvate compaiono fra gli ordini dopo le sei del gioco, fino a dieci in tutto.
+
+## 14.3 Il file di una missione
+
+Una missione è un file TOML, lo stesso per le sei del gioco (`data/missioni`), per la partita veloce, per l'editor e
+per gli esercizi (`data/addestramento`, capitolo 13, §13.6). L'editor lo scrive da solo; a mano si può fare tutto
+quello che l'editor non fa, partendo da `data/missioni/porta_aperta.toml`, che lo spiega riga per riga. Il gioco lo
+legge con `engine/app/missione.cpp` e, se qualcosa non va, dice il file e la riga. Posizioni in gradi (lat, lon),
+quote in metri sul terreno, tempi in secondi dalla partenza.
+
+| Chiave | Che cosa |
+|---|---|
+| `nome`, `ordine`, `data` | Il nome della missione, il numero dell'ordine, la data scritta |
+| `ora_partenza` | `[ore, minuti, secondi]` all'inizio del volo |
+| `scenario` | Il file della difesa in `data/scenari`: oggi `slice_fulda` |
+| `altri_siti` | `true`: accese anche le altre batterie del teatro, oltre al sito della missione |
+| `guerra` | `true`: la guerra aperta. In pace pesa quel che resta in mano agli altri (capitolo 12, §12.1.1) |
+| `sommario`, `difficolta`, `carta` | Le righe della scheda degli ordini e il titolo della carta di lavoro |
+| `codice_rapida` | Solo per la partita veloce (§14.1) |
+| `[meteo]` | `regime`: vuoto il tempo del teatro, o uno fisso (`tavola5`, `sereno`, `strato`, `prefrontale`, `settore_caldo`, `fronte_freddo`, `postfrontale`; capitolo 11); `vento_m_s`: il vento al suolo da cui viene la turbolenza |
+| `[forze]` | `tensione`: la tensione minima per questo volo, da 0 a 2,5 (§14.2, riga TENSIONE) |
+| `[partenza]` | `lat`, `lon`, `sul_terreno_m`, `prua`; `decollo = true` parte dalla Sosna, sulla pista, e il punto qui sotto è dove si entra in rotta |
+| `[[rotta]]` | Un blocco per punto, in ordine: `nome`, `lat`, `lon`, `tempo_s`. Almeno uno. `B` è il bersaglio, `PI` il punto iniziale della corsa d'attacco, l'ultimo l'uscita |
+| `[obiettivi]` | Che cosa va distrutto e in quanto tempo: sotto |
+| `[briefing]` | `timbro`, `esemplare`, `protocollo`, `foto`, e `righe`: il testo dell'ordine, al più 32 caratteri per riga, coi segnaposto `{ordine}`, `{data}`, `{ora}`, `{finestra}`, `{codice}` |
+| `[esercizio]` | Solo per gli esercizi: capitolo 13, §13.6 |
+
+**Gli obiettivi.** Uno di questi modi, e il gioco rifiuta il file se non ce n'è nessuno:
+
+| Chiave | Che cosa |
+|---|---|
+| `primari`, `secondari` | I ruoli degli elementi del sito da mettere fuori uso, tutti: `hpi`, `par`, `cwar`, `bcc`, `lanciatore`, `generatore`, `tps43e`, `mcc_antenne`, `mcc_bunker` e gli altri dei file dei siti |
+| `sito`, `posto` | Quale sito: `posto` è il nome di uno dei `[[siti_teatro]]` dello scenario; vuoto, quello della missione |
+| `colonna`, `mezzi` | Una colonna in marcia, col suo nome, e quanti mezzi fermare |
+| `luogo`, `strutture` | Una voce del catalogo dei luoghi e quante sue strutture fuori uso |
+| `[obiettivi.punto]` | `lat`, `lon`, `raggio_m`: una bomba entro il raggio. Con `luogo` serve solo a misurare lo scarto |
+| `nome_primari` | Come si chiamano nel debriefing: «Antenne», «Mezzi» |
+| `finestra_s` | Il tempo dalla partenza entro cui i primari vanno distrutti |
+| `raggio_punto_m`, `raggio_uscita_m` | A che distanza un punto di rotta è passato (2 km nelle missioni del gioco) e a che distanza dall'ultimo la missione finisce col rientro |
+
+Il gioco controlla quel che sa controllare: che il file si legga, che ci siano rotta e obiettivi. Non controlla che il
+bersaglio si possa raggiungere: lo dice la verifica dell'editor (§14.2), e il volo.
+
+## 14.4 Scambiarsi missioni e nastri
+
+*Versione 0.70.0.*
+
+Una missione è un file solo, `replay/missioni/<nome>.toml`: si manda così com'è.
+
+- **COPIA** (a sinistra della riga degli appunti) mette la missione negli appunti del sistema, come testo: si incolla in un messaggio. **INCOLLA** (a destra) la prende dagli appunti.
+- **Un file trascinato sulla finestra** del gioco, mentre si è fra gli ordini, nella partita veloce, nell'editor o nel briefing: una missione (`.toml`) si apre nell'editor; un nastro (`.prz`) va nella cartella dei replay.
+- Prima di entrare, una missione si controlla: se il gioco non la sa leggere, non entra, e lo dice. Prende il suo nome; se ce n'è già una diversa con quel nome, la nuova prende un numero. I file del gioco non si toccano mai.
+- **Il nastro porta la sua missione.** Dalla 0.70 il nastro di una missione che non è del gioco (dell'editor, una partita veloce, una ricevuta) ne contiene il file: si rivede quella volata, anche se dopo è cambiata o se il nastro arriva da un altro giocatore. Il gioco la scrive in `replay/missioni/dai_nastri`, così non tocca la missione con lo stesso nome che c'è già. I nastri di prima si leggono come prima.
+
+## 14.5 Le partite che tornano uguali
+
+Ogni volo è deterministico: stessa missione, stessi comandi, stesso volo, al passo. È quello che fa il replay
+(capitolo 15). Quel che lo lega a una missione è il **nome** del file: per le missioni del gioco basta, per le altre
+il nastro porta con sé il file (§14.4). La partita veloce ha in più il **codice** (§14.1), che è la missione intera in
+quattordici caratteri.
+
+Non va confuso col **codice di missione** del briefing (`{codice}`, quattro cifre): quello è il codice
+d'autenticazione della sortita, da mettere sulle ruote del pannello RADIO (capitolo 12, §12.1.1), e cambia a ogni
+sortita.
+
+## 14.6 Che cosa non c'è ancora
+
+Dalla visione (§10.8), non ancora nel gioco:
+
+- **L'editor a strati**: le forze NATO una per una (radar, SAM, caccia in allerta e in pattuglia, orbite degli E-3,
+  con allerta, dottrina e intelligence vera o sbagliata), le altre ondate sovietiche, i disturbatori. Oggi si sceglie
+  solo quante difese accendere e la tensione.
+- **Condizioni di vittoria e di sconfitta, trigger ed eventi** scritti a mano: l'esito lo decidono gli obiettivi.
+- **Foto e carta del briefing** proprie, e il **carico consigliato**, che aspetta il carico (capitolo 9).
+- **Il codice partita** per una missione fatta a mano: c'è il nastro che porta il file, non un codice da scambiarsi.
+- **I pacchetti**: un solo file con missione, foto, anteprima e controllo d'integrità. Oggi la missione è un file di
+  testo da sola, e si controlla soltanto che il gioco la sappia leggere.
+- **La verifica delle date** di armi e sistemi, e degli altri teatri.
+- **Una libreria di missioni pronte** oltre alle sei del gioco e ai quindici esercizi.

@@ -32,7 +32,7 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 
 ## Stato all'8/11/2026
 
-Volume 1, aggiornato alla versione 0.72.4 (i comandi del cockpit collegati: capitoli 2, 4, 6 e 7): scritti i capitoli 1–7, 9–13, 15 e l'appendice A; il capitolo 8 è il concept della
-ricognizione, con quel che di esso è già nel gioco; il 14 rimanda al capitolo 12 per partita veloce, editor e scambio.
+Volume 1, aggiornato alla versione 0.72.5: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della
+ricognizione, con quel che di esso è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio.
 Ogni capitolo dice in fondo che cosa non c'è ancora. Volume 2: da scrivere. Volume 3: il capitolo 2 (Ufimtsev e la
 stealth). Gli indici dei volumi elencano tutti i capitoli previsti con le loro fonti.

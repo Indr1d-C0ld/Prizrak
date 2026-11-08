@@ -31,7 +31,7 @@ Strati, durate e direzioni sono del dossier 07 §3.3, le visibilità STIMA. Le d
 tornino con ERA5: il riscontro su un anno è al capitolo 12, §12.1.4. Gli altri mesi non sono tarati.
 
 **Il cielo fisso.** «Porta aperta» vola sul cielo della tavola 5: sereno, 45 km di visibilità, turbolenza da 4 m/s di vento, ma
-aria ferma. Nell'editor (capitolo 12, §12.5.2) e nel volo libero (capitolo 13) la riga METEO dà il tempo del teatro o un regime
+aria ferma. Nell'editor (capitolo 14, §14.2) e nel volo libero (capitolo 13) la riga METEO dà il tempo del teatro o un regime
 fisso a metà della sua vita: SERENO, ARIA FERMA è la tavola 5; ALTA PRESSIONE il sereno; poi STRATO BASSO, PREFRONTALE, SETTORE
 CALDO, FRONTE FREDDO, TEMPORALI e POSTFRONTALE, CUMULI.
 

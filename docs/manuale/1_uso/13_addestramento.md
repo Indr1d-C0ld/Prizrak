@@ -124,11 +124,11 @@ L'ultima riga del foglio. A destra si sceglie:
 |---|---|
 | Partenza | Dalla pista della Sosna, o in volo sopra la Sosna, a 1000 m sul suolo e prua 60 |
 | Ora | Alba (7:00), giorno (11:00), tramonto (17:00), notte (22:00) del 17 ottobre |
-| Meteo | Il tempo del teatro a quell'ora, o uno dei regimi fissi (come nell'editor, capitolo 12, §12.5.2) |
+| Meteo | Il tempo del teatro a quell'ora, o uno dei regimi fissi (come nell'editor, capitolo 14, §14.2) |
 
 Si va dove si vuole, quanto si vuole: **E** chiude il volo, e anche fermarsi su una pista. Il debriefing c'è, senza voto.
 Il teatro è in pace e non cambia, come per gli esercizi; e il confine resta il confine. Il file del volo libero si
-scrive a ogni partenza in `replay/addestramento/volo_libero.toml`, e il nastro lo porta con sé (capitolo 12, §12.5.3).
+scrive a ogni partenza in `replay/addestramento/volo_libero.toml`, e il nastro lo porta con sé (capitolo 14, §14.4).
 
 ## 13.6 Scrivere un esercizio
 

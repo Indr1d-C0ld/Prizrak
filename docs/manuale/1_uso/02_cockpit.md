@@ -294,7 +294,7 @@ Sono solo aspetto: nessuna scelta cambia il volo, il voto o i nastri. I bordi li
 
 Valgono **dal decollo dopo**: cambiate in pausa, il volo in corso resta com'è. Stanno sul nastro, quindi il replay rifà il volo con le sue regole, non con quelle di adesso. Il debriefing scrive in rosso REGOLE NON STANDARD, e che cosa è cambiato; il voto si calcola uguale. Con «non ti abbattono» i colpi continuano a rompere, e la batteria continua a spararti.
 
-Non si regolano bombe, guida e sgancio, che aspettano il carico (capitolo 9), né i limiti della torretta e le prestazioni dei radar. I tasti del gioco valgono per tutti i voli. Una difficoltà a parte non c'è: la partita veloce sceglie situazione e difese (capitolo 12, §12.5.1).
+Non si regolano bombe, guida e sgancio, che aspettano il carico (capitolo 9), né i limiti della torretta e le prestazioni dei radar. I tasti del gioco valgono per tutti i voli. Una difficoltà a parte non c'è: la partita veloce sceglie situazione e difese (capitolo 14, §14.1).
 
 **Torretta.** Verso e sensibilità del mouse a sfera, mouse a leva, velocità massima, tasto lento, zona morta, curva, tocco e rampa del tasto. A destra la **prova del comando**: una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro, e sotto c'è la curva dell'asse. I limiti della torretta restano quelli veri.
 
