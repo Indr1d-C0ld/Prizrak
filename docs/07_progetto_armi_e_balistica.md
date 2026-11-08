@@ -99,7 +99,7 @@ Da mettere in testa a ogni sottosessione, di ricerca o di codice:
 > **Determinismo (per chi scrive codice):**
 > - passo fisso 1/60 s, RK4 a sotto-passi di 1/120 s; compilazione con `-ffp-contract=off`, da non toccare;
 > - stessi ingressi, stesso risultato bit per bit: casuale solo da `nucleo/casuale.hpp` col seme; niente orologio di sistema, thread o ordine di contenitori non ordinati nella simulazione; il disegno non tocca lo stato;
-> - l'**impronta del pilota di prova** (dalla 0.73.0 `E31E14DB4DDD1603`, 26.521 passi, esito «Porta aperta»; fino alla 0.72.7 `104F47F961AB2EEA`) è un contratto: se cambia, dillo, misura e scrivi perché nel README;
+> - l'**impronta del pilota di prova** (dalla 0.75.0 `44FBA7ECE91E8C71`, 33.203 passi, PARZIALE 3, col carico vero e danni = 1; prima `CFDB6DAE5E08FE1B` alla 0.74, `E31E14DB4DDD1603` alla 0.73, `104F47F961AB2EEA` fino alla 0.72.7) è un contratto: se cambia, dillo, misura e scrivi perché nel README;
 > - ogni comportamento nuovo dietro una regola di `RegoleVolo` (`app/regole.hpp`), spenta per i nastri di prima e fuori dal nastro; i nastri di `prova_a_mano/nastri_riferimento/` (vedi il `LEGGIMI.txt`) e «Porta aperta» della regia restano fedeli;
 > - `engine/costruisci.sh` deve passare tutto; prove nuove in `engine/test/`; dopo, niente processi lasciati accesi.
 >
@@ -304,3 +304,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Istruzioni dei nodi 74 e 75; i due nodi possono andare in parallelo in due worktree, unione 74 poi 75 | G | §6 |
 | 8/11/2026 | Dal nodo 74 il pilota di prova vola con danni = 1 («non ti abbattono»), così l'impronta copre tutta la missione; col danno nuovo il MIM-23B a 11 m lo abbatterebbe, e quel caso diventa una prova a parte | U | nodo 74 |
 | 8/11/2026 | Nodo 75: col carico vero, dopo lo sgancio l'aereo è più leggero e il pilota di prova non richiamava in tempo. Si ritocca la legge del pilota di prova (non la fisica), così l'impronta copre ancora tutta la missione | G | nodo 75 |
+| 8/11/2026 | Nodi 74 (5139b5e, v0.74.0) e 75 (eb6a69b, v0.75.0) uniti e verificati: 530 prove, impronta 44FBA7ECE91E8C71, nastri di riferimento fedeli | — | README |
