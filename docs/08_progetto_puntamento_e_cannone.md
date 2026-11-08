@@ -479,7 +479,7 @@ riferisce**, come dice il 07 §2.
 
 ## 10. Decisioni per l'utente
 
-**Decise l'8/11/2026:** ordine A; raccomandazioni 2–14 accettate tutte; in più la Kh-25ML resta fuori dalle baie (niente trapezio inventato) e la KAB-1500TK fuori. Il registro è nel 07 §7.
+**Decise l'8/11/2026:** ordine A; raccomandazioni 2–14 accettate tutte; in più la Kh-25ML resta fuori dalle baie (niente trapezio inventato) e la KAB-1500TK fuori. Il registro è nel 07 §7. Più tardi, lo stesso giorno: fuori anche Kh-25MR, Kh-25MP, Kh-27PS e Kh-23 (rotaia APU-68), quindi la decisione 14 decade e il nodo 77 non ha armi a comando; fra le antiradar resta la Kh-58.
 
 | # | Decisione | Opzioni | Raccomandazione |
 |---|---|---|---|

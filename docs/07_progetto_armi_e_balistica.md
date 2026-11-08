@@ -247,3 +247,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Progetto 08 e dossier 33 accettati; ordine dei nodi A (76–84) | U | 08 §8 |
 | 8/11/2026 | Raccomandazioni 2–14 del progetto 08 accettate tutte: raffica di 15, automatico a 3/4 con pause, quattro nastri, sportello al primo scatto, bossoli trattenuti, radar sul modello dell'N010 dichiarato, casco con anello spostabile, gas senza effetto, tasti del §5.5, cannone anche a terra, laser invisibile alla NATO, porte aperte prima dell'aggancio, armi a comando nel 77 | U | 08 §10 |
 | 8/11/2026 | Kh-25ML fuori dalle baie (nessun trapezio inventato); KAB-1500TK fuori | U | 08 §3.7, 29 §15 |
+| 8/11/2026 | Fuori anche Kh-25MR, Kh-25MP, Kh-27PS e Kh-23 (rotaia APU-68, servirebbe un trapezio inventato): niente armi a comando; fra le antiradar resta la Kh-58 | U | 29 §5.7, 08 §3.7 |
