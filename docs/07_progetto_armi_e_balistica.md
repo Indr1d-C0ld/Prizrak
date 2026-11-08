@@ -99,8 +99,8 @@ Da mettere in testa a ogni sottosessione, di ricerca o di codice:
 > **Determinismo (per chi scrive codice):**
 > - passo fisso 1/60 s, RK4 a sotto-passi di 1/120 s; compilazione con `-ffp-contract=off`, da non toccare;
 > - stessi ingressi, stesso risultato bit per bit: casuale solo da `nucleo/casuale.hpp` col seme; niente orologio di sistema, thread o ordine di contenitori non ordinati nella simulazione; il disegno non tocca lo stato;
-> - l'**impronta del pilota di prova** (oggi `104F47F961AB2EEA`, 26.515 passi, esito «Porta aperta») è un contratto: se cambia, dillo, misura e scrivi perché nel README;
-> - ogni comportamento nuovo dietro una regola di `RegoleVolo` (`app/regole.hpp`), spenta per i nastri di prima e fuori dal nastro; i nastri n54, n67, n70, n70c e «Porta aperta» della regia restano fedeli;
+> - l'**impronta del pilota di prova** (dalla 0.73.0 `E31E14DB4DDD1603`, 26.521 passi, esito «Porta aperta»; fino alla 0.72.7 `104F47F961AB2EEA`) è un contratto: se cambia, dillo, misura e scrivi perché nel README;
+> - ogni comportamento nuovo dietro una regola di `RegoleVolo` (`app/regole.hpp`), spenta per i nastri di prima e fuori dal nastro; i nastri di `prova_a_mano/nastri_riferimento/` (vedi il `LEGGIMI.txt`) e «Porta aperta» della regia restano fedeli;
 > - `engine/costruisci.sh` deve passare tutto; prove nuove in `engine/test/`; dopo, niente processi lasciati accesi.
 >
 > **Consegna:** riassunto di che cosa hai fatto, file toccati, impronta prima e dopo, prove, numeri nuovi con la loro natura (dato storico, STIMA, PROPOSTA DI GIOCO). Non fare commit né tag e non fare push: li fa l'orchestratore dopo i controlli.
@@ -214,7 +214,7 @@ Chiesti dall'utente l'8/11/2026, da seguire con la stessa cura:
 - Indice e glossario li aggiorna l'orchestratore, con i termini segnalati dalle sessioni.
 - **IFF PERICOLO**: da decidere dopo il dossier 32 (Kremniy-2, Parol, fuoco amico).
 - **Interfaccia configurabile al decollo**: richiede un formato di nastro nuovo, come il carico. Deciso: entra nel nodo 75, con un solo cambio di formato per carico e interfaccia.
-- **Correzione 0.72.8**, dopo l'unione della 0.72.7: i difetti trovati rileggendo il volume 2. Già verificati: l'esercizio 14 senza celle (`meteo.cpp:296`), le nubi sempre nello stesso verso (`meteo.cpp:119`), la base della previsione presa dal primo strato (`meteo.cpp:310`), l'impronta dei dati senza `data/mondo` e `data/carta`. Da verificare prima: l'alone dell'HUD di notte, il radar distrutto che vede, le batterie NATO liberate anche da una bomba nella RDT.
+- **Correzione 0.73.1** (approvata come «0.72.8»; dopo il nodo 73 la regola delle versioni la chiama 0.73.1): i difetti trovati rileggendo il volume 2. Già verificati: l'esercizio 14 senza celle (`meteo.cpp:296`), le nubi sempre nello stesso verso (`meteo.cpp:119`), la base della previsione presa dal primo strato (`meteo.cpp:310`), l'impronta dei dati senza `data/mondo` e `data/carta`. Da verificare prima: l'alone dell'HUD di notte, il radar distrutto che vede, le batterie NATO liberate anche da una bomba nella RDT.
 - **Post per X**: la sottosessione `post-x` (`local_69ac0c4e…`) scrive un post a ogni nodo chiuso e a ogni stadio, su avviso dell'orchestratore.
 
 ## 7. Registro delle decisioni
@@ -248,3 +248,6 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Raccomandazioni 2–14 del progetto 08 accettate tutte: raffica di 15, automatico a 3/4 con pause, quattro nastri, sportello al primo scatto, bossoli trattenuti, radar sul modello dell'N010 dichiarato, casco con anello spostabile, gas senza effetto, tasti del §5.5, cannone anche a terra, laser invisibile alla NATO, porte aperte prima dell'aggancio, armi a comando nel 77 | U | 08 §10 |
 | 8/11/2026 | Kh-25ML fuori dalle baie (nessun trapezio inventato); KAB-1500TK fuori | U | 08 §3.7, 29 §15 |
 | 8/11/2026 | Fuori anche Kh-25MR, Kh-25MP, Kh-27PS e Kh-23 (rotaia APU-68, servirebbe un trapezio inventato): niente armi a comando; fra le antiradar resta la Kh-58 | U | 29 §5.7, 08 §3.7 |
+| 8/11/2026 | Correzione 0.72.7 unita e verificata (42abc9d, v0.72.7): 484 prove, impronta invariata, nastri fedeli | — | README |
+| 8/11/2026 | Nodo 73 unito e verificato (9c1a61c, v0.73.0): prove verdi, impronta nuova E31E14DB4DDD1603 per l'eiettore, stesso esito, tutti i nastri di riferimento fedeli | — | README |
+| 8/11/2026 | **Da decidere**: il consenso allo sgancio non conosce il vento; servirebbe il vento misurato da Doppler e inerziale dato alla simulazione dello sgancio (README del nodo 73). È il punto fermato il 5/11 | — | — |
