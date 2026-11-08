@@ -170,8 +170,11 @@ void ScenaMissione::prepara_missione() {
         xp = p.x, yp = p.y;
     }
     if (!dm_.rotta.empty() && dm_.rotta.back().tempo_s > 0.0) volo_->imposta_velocita_piano(lung / dm_.rotta.back().tempo_s);
+    if (!decollo_da_nastro_) carico_consigliato_di_serie();
     nuova();
 }
+
+double ScenaMissione::carburante_al_decollo() const { return da_base_ ? CARBURANTE_DECOLLO : 4650.0; }
 
 void ScenaMissione::uscita_dei_nastri_vecchi() {
     if (dm_.uscita_vecchia[0] == 0.0 || dm_.rotta.empty()) return;
@@ -361,7 +364,7 @@ void ScenaMissione::disegna_pausa(Tela& t) {
 const char* ScenaMissione::brano() const {
     switch (fase_) {
         case Fase::scelta: case Fase::opzioni: case Fase::rapida: case Fase::editor: case Fase::addestramento: return "tema";
-        case Fase::briefing: return "briefing";
+        case Fase::briefing: case Fase::carico: return "briefing";
         case Fase::replay: return nullptr;
         case Fase::debriefing: {
             if (!missione_) return "tema";
@@ -716,7 +719,7 @@ void ScenaMissione::decolla() {
 
 bool ScenaMissione::ingrandita() const {
     if (fase_ == Fase::opzioni || fase_ == Fase::volo) return true;   // Esc torna indietro o apre la pausa; si esce dalla pausa
-    if (fase_ == Fase::rapida || fase_ == Fase::editor || fase_ == Fase::addestramento) return true;   // Esc torna agli ordini, come dicono quei fogli (0.71: prima usciva dal gioco)
+    if (fase_ == Fase::rapida || fase_ == Fase::editor || fase_ == Fase::addestramento || fase_ == Fase::carico) return true;   // Esc torna agli ordini, come dicono quei fogli (0.71: prima usciva dal gioco)
     if (fase_ == Fase::replay) return !replay_->ripreso() || replay_->ingrandita();
     return fase_ == Fase::volo && volo_->ingrandita();
 }
@@ -787,8 +790,9 @@ void ScenaMissione::nuova() {
     impatti_visti_ = 0;
     // le regole del volo valgono da qui: cambiate in pausa, aspettano il decollo dopo
     volo_->imposta_regole(opzioni_.regole);
+    volo_->imposta_carico(carico_);   // prima della partenza, che rimonta l'aereo con questo (regola carico_075)
     volo_->imposta_altri_siti(dm_.altri_siti || opzioni_.regole.altri_siti);
-    volo_->azzera_interfaccia();
+    volo_->azzera_interfaccia(opzioni_.regole.carico_075 ? interfaccia_ : InterfacciaDecollo{});
     vista_briefing_ = vista_iniziale(CARTA_BRIEFING);
     if (da_base_) volo_->imposta_partenza_a_terra(dm_.partenza[0], dm_.partenza[1], dm_.partenza[3], CARBURANTE_DECOLLO);
     else volo_->imposta_partenza(dm_.partenza[0], dm_.partenza[1], dm_.partenza[2], dm_.partenza[3]);
@@ -856,6 +860,9 @@ void ScenaMissione::nuova() {
         }
     }
     registro_.testa.regole = opzioni_.regole.standard() ? std::string{} : opzioni_.regole.in_testo();
+    // 0.75: col carico e l'interfaccia di questo decollo il nastro si rivede uguale anche se domani i consigliati cambiano
+    registro_.testa.carico = opzioni_.regole.carico_075 ? carico_.in_testo() : std::string{};
+    registro_.testa.interfaccia = opzioni_.regole.carico_075 ? interfaccia_.in_testo() : std::string{};
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
@@ -917,6 +924,13 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
     if (c.aiuti) cambia_aiuti();
     switch (fase_) {
         case Fase::briefing:
+            // la schermata del carico (0.75): il bottone sul tavolo, o il tasto 0
+            if (c.mfd_tasto == 9 || (c.clic.tipo == ClicSchermo::Tipo::sinistro && !foto_grande_ && !legenda_aperta_ && c.clic.x >= BOTTONE_CARICO.x && c.clic.x < BOTTONE_CARICO.x + BOTTONE_CARICO.w &&
+                                     c.clic.y >= BOTTONE_CARICO.y && c.clic.y < BOTTONE_CARICO.y + BOTTONE_CARICO.h)) {
+                fase_ = Fase::carico;
+                dir_carico_ = c.volo.dir_x * 3 + c.volo.dir_y;
+                break;
+            }
             comandi_briefing(c);
             if (c.conferma) {
                 // si riparte pulito col piano scelto: quel che si è fatto sul tavolo non resta nel registro del volo
@@ -965,6 +979,9 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             break;
         case Fase::addestramento:
             passo_addestramento(c);
+            break;
+        case Fase::carico:
+            passo_carico(c);
             break;
         case Fase::scelta:
             if (c.mfd_tasto >= 0 && c.mfd_tasto < static_cast<int>(ordini_.size())) ordine_scelto_ = c.mfd_tasto;
@@ -1046,6 +1063,7 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     else if (fase_ == Fase::rapida) disegna_rapida(t);
     else if (fase_ == Fase::editor) disegna_editor(t);
     else if (fase_ == Fase::addestramento) disegna_addestramento(t);
+    else if (fase_ == Fase::carico) disegna_carico(t);
     else if (fase_ == Fase::opzioni) disegna_opzioni(t);
     else disegna_debriefing(t);
     if (avviso_aiuti_ > 0) {
@@ -1461,6 +1479,12 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     b7_.disegna(t, rc.x + rc.w, rc.y + rc.h + 6, volo_->testo_cielo(), tinta::S_NERO, Allinea::destra);
     b7_.disegna(t, rc.x, rc.y + rc.h + 6, std::string("RETICOLO ") + (vista_briefing_.scala() > 400.0 ? "50" : "10") + " KM · CURVE " + std::to_string(static_cast<int>(curve_lavoro_m(vista_briefing_))) + " M · ×" + std::to_string(1 << vista_briefing_.livello()), tinta::S_NERO);
 
+    // il cartellino del carico (0.75), sul tavolo sopra l'ordine
+    {
+        const Rettangolo& r = BOTTONE_CARICO;
+        ombra_e_foglio(t, r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
+        b7_.disegna(t, r.x + r.w / 2, r.y + 3, "CARICO E INTERFACCIA: TASTO 0", tinta::MATITA_ROSSA, Allinea::centro);
+    }
     // l'ordine dattiloscritto col timbro
     const int ox = 6, oy = 18, ol = 312, oa = 456;
     ombra_e_foglio(t, ox, oy, ol, oa, tinta::FOGLIO + 12);

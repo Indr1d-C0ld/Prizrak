@@ -1,7 +1,10 @@
 # Capitolo 9 — Le armi
 
 *Stato: nel gioco la KAB-500L col laser della torretta, le baie e i danni al sito I-HAWK (nodo 5 del motore,
-3/11/2026); il resto del carico è concept. Riferimenti:*
+3/11/2026); dalla 0.75 il carico di missione scelto prima del decollo, con masse e baricentro veri, il serbatoio di baia e il
+getto d'emergenza (§9.9); lo sgancio armato delle altre armi arriva col nodo 76. Riferimenti:*
+- *dossier 29 §12–§14 e 21 §10, il lotto, le date, le baie, il serbatoio, i comandi in cabina; i dati in
+  `data/aerei/prizrak/baie.toml`;*
 - *dossier 03 §2.8 e §8.1, la KAB-500L e il suo cercatore;*
 - *dossier 16 §2 e §9.4, scoppio, schegge e danni a una batteria HAWK; dossier 31 §2, §4 e §5, schegge contro materiali, fuoco e componenti (dalla 0.74);*
 - *dossier 17 §8.5, sganci in volo livellato e in cabrata;*
@@ -10,10 +13,13 @@
 
 ## 9.1 Che cosa portate
 
-Nella slice di Fulda (missione «Porta aperta») le baie contengono **due KAB-500L**: bombe da 500 kg a guida laser
-semiattiva. Le guida la macchia del laser della torretta (capitolo 7): voi illuminate il bersaglio, la bomba ci cade
-sopra. Le altre armi del catalogo (bombe libere, KAB-500Kr a guida TV, Kh-29, missili aria-aria, cannone) arriveranno
-più avanti: lo sportello del cannone si apre (`U`, capitolo 6), ma il cannone non spara. Chaff e bengala si lanciano e
+Il carico **consigliato** di ogni missione, quello con cui si decolla se non lo cambiate, è **una KAB-500L in ognuna delle due
+baie principali, un R-73 in ognuna delle due laterali e 150 colpi** nel cannone: la configurazione con cui sono misurate le
+prestazioni dell'aereo (volume 2, capitolo B1). Le KAB-500L sono bombe da 534 kg a guida laser semiattiva. Le guida la macchia del
+laser della torretta (capitolo 7): voi illuminate il bersaglio, la bomba ci cade sopra. Prima del decollo il carico si cambia
+nella schermata del carico (§9.9), fra le armi in servizio alla data della missione. **Fino al nodo 76 si sgancia armata solo la
+KAB-500L**: le altre armi pesano, spostano il baricentro e cadono col getto d'emergenza, ma non si lanciano; lo sportello del
+cannone si apre (`U`, capitolo 6), ma il cannone non spara. Chaff e bengala si lanciano e
 le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9).
 
 ## 9.2 Le baie
@@ -32,6 +38,23 @@ le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9).
   prima di aprire, o da più in basso.
 - **Sgancio automatico.** Se premete lo sgancio con le baie chiuse, le baie si aprono, la bomba parte appena sono
   aperte e un secondo dopo si richiudono da sole. Le baie aperte a mano restano aperte finché non premete `B`.
+
+### 9.2.1 Il getto d'emergenza
+
+| Comando | Tasto | Cabina |
+|---|---|---|
+| Getto d'emergenza dei carichi | `Alt+B`, **due volte entro 2 secondi** | pulsante a strisce sotto coperchio, pannello basso (F7): due clic |
+
+Serve ad alleggerire l'aereo quando conta solo tornare: prima di un atterraggio sulla pancia, con un motore perso, con la
+struttura che scricchiola. La prima pressione alza il coperchio («GETTO: COPERCHIO ALZATO»), la seconda entro 2 secondi lo
+avvia. Le baie si aprono (2,5 s), le armi di tutte e quattro le baie partono **una ogni 0,15 secondi**, a coppie una per lato
+perché l'aereo resti in equilibrio, e un secondo dopo l'ultima le baie si richiudono. Il getto è sempre **«на невзрыв», non
+armato**: le spolette non si armano e le armi arrivano a terra inerti (nel registro: «A TERRA, INERTE»). Non serve l'armamento
+inserito. Il serbatoio di baia non si sgancia e resta a bordo. Con le ruote a terra il getto è negato, come i circuiti d'arma col
+carrello compresso dei caccia sovietici.
+
+Le baie aperte costano firma come in ogni sgancio. E un'arma sovietica caduta intatta in un campo dell'Assia è una prova: il
+mondo non la cerca ancora, ma il manuale non vi promette che resti così.
 
 ## 9.3 Il laser
 
@@ -221,7 +244,54 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
   così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
 - Bombe libere, frenate, altre bombe guidate, missili e il tiro del cannone **in cabina**: dalla 0.73 il motore li fa volare e
-  i loro dati ci sono (volume 2, capitoli D1 e D2), ma si caricano solo con la schermata del carico e le baie (nodo 75) e il
-  cannone col nodo 76. L'effetto di chaff e bengala sui missili.
+  i loro dati ci sono (volume 2, capitoli D1 e D2); dalla 0.75 si caricano (§9.9), ma lo sgancio armato, con la mira e il
+  consenso, arriva col nodo 76, e il cannone col nodo 79. Il selettore delle stazioni, la serie e ВЗРЫВ–НЕВЗРЫВ. L'effetto di chaff e bengala sui missili.
 - Il rimbalzo delle bombe sganciate basse; che cosa fa al bersaglio una bomba scoppiata dentro un edificio o sotto terra
   (nodo 74): oggi lo scoppio vale come in superficie, nel punto dove avviene.
+
+## 9.9 Il carico: la schermata prima del decollo
+
+Dal briefing, il cartellino **CARICO E INTERFACCIA** sul tavolo, sopra l'ordine, o il tasto `0`, aprono il foglio del carico.
+`Invio` (o DECOLLO) decolla con quel carico; `Esc` (o TORNA AL BRIEFING) torna all'ordine e il carico resta quello scelto.
+Le frecce su e giù scelgono la riga, a sinistra e a destra la cambiano; col mouse, un clic a sinistra della metà di una riga
+torna indietro, a destra va avanti. CARICO CONSIGLIATO rimette quello della missione e l'interfaccia di serie.
+
+**Le armi e le date.** Si vedono solo le armi del lotto (dossier 21 §10.1) **in servizio il giorno della missione**: dove si sa
+solo l'anno, dal primo gennaio. Il 17 ottobre 1986 c'è quasi tutto; manca la KAB-1500L, dal 1987. In una missione del 1983 non ci
+sono R-73, KAB-500Kr, R-27R, FAB-500ShL né il cannone, che è del 14 aprile 1984. Fuori dal lotto per scelta: cassette e
+dispensatori, R-27T, R-24, le armi della rotaia APU-68 (Kh-25M, Kh-27PS, Kh-23), la KAB-1500TK.
+
+**Le baie.** Solo interne, niente piloni:
+
+| Baia | Dove | Regge | Che cosa ci va |
+|---|---|---|---|
+| B1, B2 principali | sotto la fusoliera, 0,32 m dietro il baricentro, a 0,85 m dall'asse | 1600 kg | bombe, bombe guidate, Kh-29, Kh-58, R-27R; oppure il serbatoio di baia |
+| L1, L2 laterali | 3,8 m davanti al baricentro, a 1,4 m dall'asse | 200 kg | un R-73 o un R-13M, due R-60M, sul trapezio |
+
+Per ogni baia tre righe: **l'arma** (o VUOTA, o il SERBATOIO), **quante** (la riga dice anche quanto pesa la baia contro quanto
+regge: una baia piena di OFAB-100-120 ne prende 11, non 12, per il peso), e **la scelta** dell'arma: il **codice laser** K1–K5 per
+le armi a guida laser (di serie K2, quello della pagina LASER), la **banda della testa** (A, A', B, C) per la Kh-58. Codici e
+teste sono solo dati fino al nodo 77: oggi la KAB-500L vede la macchia comunque. Nel peso di una baia contano gli adattatori: 120
+kg per ogni missile su eiettore, 34 kg per il trapezio di una laterale, 60 kg per la trave multipla oltre tre bombe. Restano a
+bordo quando le armi se ne vanno.
+
+**Il cannone.** I colpi (0, 50, 100 o 150; 0,832 kg ciascuno) e il nastro: MISTO (OFZ, OFZ, BR, di serie, senza traccianti), ALTO
+ESPLOSIVO, PERFORANTE, CON TRACCIANTI. Il nastro serve al nodo 79; i colpi pesano già.
+
+**Il serbatoio di baia.** Prende il posto del carico di una baia principale: 1600 kg col guscio, 1450 kg di carburante. Si
+**consuma per primo**: finché ha carburante, i serbatoi dell'aereo non scendono (la pagina ARMA dice SB e i chili rimasti). Non si
+sgancia, non apre le porte, non aggiunge firma. Un serbatoio solo **sbilancia di lato**: pieno, sposta il baricentro di circa 5 cm
+verso la sua baia e l'aereo tende a rollare da quella parte, finché il comando di volo lo compensa.
+
+**I totali.** In fondo al foglio il carico in kg, la massa al decollo e **lo spostamento del baricentro** rispetto al carico
+consigliato, in percentuale della corda media (+ è avanti) e in centimetri di lato (+ è a destra). Col consigliato è zero: è il
+carico su cui sono tarati il modello di volo e il comando. Una KAB-500L sganciata dalla B1 sposta il baricentro di 2 cm a destra
+e lascia un piccolo rollio da compensare; per questo le KAB partono dalla B1 e poi dalla B2, e il getto va a coppie.
+
+**L'interfaccia al decollo.** Le ultime sette righe dicono da che cosa parte la cabina: le pagine dei due MFD, quale MFD è attivo,
+la scala della carta (10, 20, 40, 80 km), le minacce sulla carta, il goniometro, la vista. Di serie CART e TV, il destro attivo,
+40 km, minacce e cornice accese, vista frontale. Valgono a ogni decollo finché non le cambiate.
+
+**Sul nastro.** Carico e interfaccia vanno sul nastro del volo (capitolo 15): un volo si rivede col carico con cui è stato volato,
+anche se cambiano i consigliati. I nastri di prima della 0.75 si rivedono come allora: col carico fisso di 1391 kg, due KAB-500L,
+e l'interfaccia di serie.

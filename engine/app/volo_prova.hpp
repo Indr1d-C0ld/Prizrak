@@ -34,6 +34,7 @@
 #include "grafica/palette.hpp"
 #include "grafica/resa_terreno.hpp"
 #include "avionica.hpp"
+#include "carico.hpp"
 #include "awacs.hpp"
 #include "colonne.hpp"
 #include "danni_mondo.hpp"
@@ -629,7 +630,23 @@ public:
     const ComandoBrandeggio& ultimo_brandeggio() const { return ultimo_brandeggio_; }   // quello usato nell'ultimo passo
     // vista, pagine, MFD attivo, scala della carta, ingrandimento come all'inizio: una missione nuova non eredita
     // l'interfaccia di quella prima (i clic del nastro valgono solo a parità di interfaccia)
-    void azzera_interfaccia();
+    void azzera_interfaccia(const InterfacciaDecollo& i = {});   // di serie quella di sempre; dalla 0.75 quella scelta al decollo
+
+    // --- il carico di missione (nodo 75; app/carico.hpp, data/aerei/prizrak/baie.toml) ---
+    // Vale dal prossimo riparti(), con la regola carico_075; senza, il carico fisso di aereo.toml e due KAB-500L come fino alla 0.74
+    void imposta_carico(const CaricoMissione& c) { carico_montato_ = c; }
+    const CaricoMissione& carico_montato() const { return carico_montato_; }
+    const Armeria& armeria() const { return armeria_; }
+    const DatiBaie& dati_baie() const { return baie_; }
+    int armi_in_baia(int i) const { return vive_[static_cast<std::size_t>(i)]; }
+    double serbatoio_baia(int i) const { return serbatoi_baia_[static_cast<std::size_t>(i)]; }
+    MasseCarico masse_a_bordo() const;               // del carico di adesso
+    const MasseCarico& carico_riferimento() const { return riferimento_; }   // quello delle tabelle d'inerzia
+    std::array<double, 2> baricentro_carico() const { return {dx_cg_carico_, dy_cg_carico_}; }   // m: avanti e a destra, rispetto al carico di riferimento
+    bool getto_in_corso() const { return getto_in_corso_; }
+    const std::vector<Ordigno>& gettati() const { return gettati_; }   // quel che il getto ha lasciato e sta cadendo
+    int gettati_a_terra() const { return gettati_a_terra_; }
+    static constexpr double GETTO_INTERVALLO_S = 0.15;   // un'arma ogni tanto: la serie dello Yak-38 (29 §14.1 [M]), PROPOSTA DI GIOCO per il getto
     // disegna questa vista al posto di quella del pilota, senza toccare il suo stato: chi rivede il volo può guardare
     // altrove, e i clic del nastro continuano a valere nella vista in cui sono stati fatti
     void disegna_osservando(Tela& t, double alfa, const Diagnostica& d, const std::string& vista, int inquadratura);
@@ -1366,6 +1383,25 @@ private:
     };
     mutable Consenso consenso_;
     int kab_rimaste_ = 2, bombe_lanciate_ = 0;
+    // il carico (nodo 75): quello montato a terra, le armi rimaste per baia, il carburante dei serbatoi di baia
+    Armeria armeria_;
+    DatiBaie baie_;
+    bool baie_dati_ = false;            // c'è baie.toml: senza, la regola non ha niente da fare
+    CaricoMissione carico_montato_;
+    MasseCarico riferimento_;           // il carico delle tabelle d'inerzia (baie.toml, [consigliato] pieno)
+    std::array<int, 4> vive_{};
+    std::array<double, 4> serbatoi_baia_{};
+    double dx_cg_carico_ = 0.0, dy_cg_carico_ = 0.0;
+    std::map<std::string, std::unique_ptr<DatiArma>> inerti_;   // le armi come le lascia il getto: «на невзрыв», niente motore, niente freno, niente guida
+    std::vector<Ordigno> gettati_;
+    std::vector<std::pair<int, int>> da_gettare_;   // baia e quante, in ordine
+    bool getto_in_corso_ = false;
+    double getto_armato_s_ = -10.0, getto_prossimo_s_ = 0.0;
+    int gettati_a_terra_ = 0;
+    void applica_carico();              // masse e baricentro all'aereo, dal carico di adesso
+    int kab_in_carico() const;          // le KAB-500L ancora nelle baie: le sole che si sganciano armate fino al nodo 76
+    void carico_carburante();           // i serbatoi di baia danno per primi: rimettono quel che i motori hanno bruciato
+    void getto_passo(const ComandiBanco& c, double dt, const std::array<double, 3>& vel, const std::array<double, 3>& giu);
     bool armamento_ = true;                         // la levetta sotto il coperchio rosso: disinserita, lo sgancio è negato
     std::vector<Ordigno> bombe_;
     bool baie_aperte_ = false;           // comandate

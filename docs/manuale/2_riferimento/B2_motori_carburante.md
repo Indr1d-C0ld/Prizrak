@@ -1,8 +1,8 @@
 # B2 — Motori, carburante, baricentro
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026. Fonti: dossier 09 §4–5; codice in
-`engine/nucleo/src/volo.cpp`, `engine/app/sistemi.cpp`, `engine/app/volo_comandi.cpp`; dati in
-`data/aerei/prizrak/aereo.toml` e `data/danni/prizrak.toml`. Nel volume 1: capitolo 3, §3.6 e §3.9; capitolo 2, §2.4.*
+*Volume 2, riferimento tecnico. Versione del gioco 0.72.6, 8/11/2026; masse e baricentro del carico (§B2.3.7–B2.3.9) alla 0.75.0. Fonti: dossier 09 §4–5,
+29 §13, 21 §10.2; codice in `engine/nucleo/src/volo.cpp`, `engine/app/sistemi.cpp`, `engine/app/volo_comandi.cpp`, `engine/app/carico.cpp`,
+`engine/app/volo_prova.cpp`; dati in `data/aerei/prizrak/aereo.toml`, `baie.toml` e `data/danni/prizrak.toml`. Nel volume 1: capitolo 3, §3.6 e §3.9; capitolo 2, §2.4.*
 
 ## B2.1 Cosa simula
 
@@ -176,13 +176,21 @@ e ripartiti come il consumo. Si ferma da solo a 800 kg e non si apre col postbru
 
 ### B2.3.7 Massa e inerzie
 
-A ogni sotto-passo (`volo.cpp:734–735`):
+A ogni sotto-passo (`Aereo::aggiorna_masse`, `volo.cpp`):
 
     m = m_vuoto + m_pilota + m_carico + carburante + zavorra − massa persa
     Ixx, Iyy, Izz, Ixz = interpolazione lineare in m, fra 17 500, 21 650 e 26 300 kg
 
-- m_carico = 1391 kg: la configurazione di prova (2 KAB-500L, 2 R-73, 150 colpi). Il carico vero e lo sgancio sono dei
-  capitoli D1–D2.
+- Fino alla 0.74, e per i nastri di prima (regola `carico_075` spenta), m_carico = 1391 kg fisso: la configurazione di prova
+  (2 KAB-500L, 2 R-73, 150 colpi), che non cala nemmeno quando le bombe partono.
+- **Dalla 0.75** m_carico è il carico vero (§B2.3.9), che cala a ogni arma che parte e col serbatoio di baia che si vuota. Le
+  tabelle d'inerzia sono quelle dell'aereo col **carico di riferimento** (il consigliato pieno: 2 KAB-500L, 2 R-73 coi trapezi,
+  150 cartucce, 1470,8 kg; dossier 09 §7.1). Si leggono alla massa che l'aereo avrebbe con quello, e il carico diverso vi
+  aggiunge le sue differenze come masse puntiformi nelle baie:
+
+      I = I_tabella(m − m_carico + m_riferimento) + Σ_carico m·r² − Σ_riferimento m·r²
+
+  con r la distanza dal baricentro di progetto: per Ixx y² + z², per Iyy x² + z², per Izz x² + y², per Ixz x·z.
 - La «massa persa» (`ContributoAero::dm`) è quella dei pezzi di struttura che se ne vanno (capitolo E1).
 - Fuori dall'intervallo le inerzie restano quelle dell'estremo: sotto i 17 500 kg, cioè con meno di 709 kg a bordo,
   restano quelle dei 17 500.
@@ -210,8 +218,48 @@ Lo spostamento entra nel momento di beccheggio (`forze_aereo`, `volo.cpp:289`):
 Un baricentro che arretra (dx < 0) rende l'aereo più instabile; il comando di volo lo tiene lo stesso (capitolo B3), con
 più equilibratore. Si somma allo spostamento dei pezzi di struttura persi (`Struttura::aggiungi_a`, capitolo E1).
 
+**Il carico (0.75).** Al dx del carburante si somma quello del carico, e c'è anche uno spostamento di lato (`VoloProva::applica_carico`):
+
+    dx_carico = (S_x − S_x,riferimento) / m        dy_carico = (S_y − S_y,riferimento) / m
+
+con S i momenti statici del carico rispetto al baricentro di progetto (x avanti, y a destra). Col carico di riferimento valgono
+zero esatto. dx entra come sopra; dy entra nel rollio (`forze_aereo`):
+
+    ΔCl = CL · dy / b       (b = 14 m)
+
+Il baricentro spostato a destra lascia la portanza a sinistra di sé: l'aereo rolla a destra, e il comando di rollio lo
+compensa. Una KAB-500L sganciata dalla B1 (y = −0,85 m) dà dy ≈ +2,1 cm a 21 650 kg, 4,4 kN·m di rollio (dossier 29 §13.6);
+un serbatoio di baia pieno da solo circa 5 cm verso la sua baia. La spia BARIC guarda ancora solo il dx del carburante.
+
 **La spia BARIC.** È verde e accesa quando |dx| < 0,15 m (`volo_comandi.cpp:20`, `:106`). Oltre si spegne. La soglia è
 STIMA. Il clic sulla spia dice dx in cm e la sequenza.
+
+### B2.3.9 Il carico di missione e il serbatoio di baia
+
+Il carico (`engine/app/carico.cpp`, regola `carico_075`) è scelto prima del decollo (volume 1, capitolo 9, §9.9) e vive nella scena:
+le armi rimaste per baia, il carburante dei serbatoi di baia, i colpi. La massa di una baia è
+
+    m_baia = m_arma · armi_rimaste + adattatori                 (serbatoio: guscio + carburante rimasto)
+
+Gli adattatori sono del carico montato a terra e restano a bordo: 120 kg per missile su eiettore, 34 kg per il trapezio di una
+laterale, 60 kg di trave multipla oltre tre bombe (STIMA, dossier 29 §13.1). Le cartucce stanno nella cassetta a 9,5 m dal muso,
+0,5 m a sinistra (STIMA). Le baie:
+
+| Baia | x dal muso | y | z sotto il baricentro | Regge |
+|---|---|---|---|---|
+| B1, B2 | 12,6 m | ∓0,85 m | 0,6 m (STIMA) | 1600 kg |
+| L1, L2 | 8,5 m | ∓1,4 m | 0,4 m (STIMA) | 200 kg |
+
+**Il serbatoio di baia** (dossier 21 §10.2): 1600 kg, di cui 150 di guscio (STIMA) e 1450 di carburante. Non è uno dei cinque
+serbatoi dei sistemi: dopo il passo dei motori e prima di quello dei sistemi (`VoloProva::carico_carburante`), rimette
+nell'aereo quel che i motori hanno preso dai serbatoi aperti, finché ne ha. Così si consuma per primo e la massa totale non
+cambia nel passaggio. Le perdite e lo scarico tolgono dai serbatoi dell'aereo e lì non si rimette niente. Con due serbatoi, si
+prende da tutti e due in proporzione. La pagina ARMA scrive SB e i chili rimasti.
+
+**Il getto d'emergenza** (volume 1, §9.2.1) e lo sgancio delle KAB-500L tolgono le armi dalle loro baie e richiamano
+`applica_carico`: massa, inerzie e baricentro cambiano nel passo stesso. Le armi gettate volano con la balistica della 0.73
+(capitolo D1) con una copia dei loro dati senza motore, freno né guida, e la spoletta che non si arma: toccano inerti
+(capitolo D2).
 
 ## B2.4 Parametri
 
@@ -355,7 +403,7 @@ segnaposto del file, tenuto perché dà la tangenza della §7.1.
 - Le inerzie seguono la massa totale, non dove sta la massa: un serbatoio vuoto davanti o dietro non le cambia.
 - `dx_baricentro` divide per 21 650 kg fissi; con l'aereo pieno lo spostamento è sovrastimato di circa il 20%, quasi
   vuoto sottostimato di circa il 25%.
-- Il baricentro non entra nel momento d'inerzia né nel carico delle gambe del carrello.
+- Il baricentro non entra nel carico delle gambe del carrello. Dalla 0.75 il carico entra nelle inerzie come masse puntiformi (§B2.3.7), il carburante no.
 
 **Che cosa non c'è** (dossier 09 §4.2): limite di temperatura davanti alla turbina (1665 K) e regolatore che riduce il
 carburante; sovraregime oltre il 103%; contatore d'usura per la manutenzione; pompaggio di un motore sano per

@@ -26,6 +26,7 @@ struct PuntoRotta {
 
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
+    std::string carico;   // [carico]: il carico consigliato di questa missione, nel testo di CaricoMissione; vuoto: quello di serie di baie.toml (nodo 75)
     bool guerra = false;       // guerra aperta: «se salta tutto». Le prove ci sono, ma nessuno chiede conto. Dal foglio, o dal mondo se ci si è arrivati
     bool guerra_nel_foglio = false;
     int codice_missione = 0;   // unico per sortita: dalla carta del giorno (dossier 26)

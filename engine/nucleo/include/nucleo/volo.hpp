@@ -135,6 +135,15 @@ struct ContattoSuolo {
 // Le ruote in questo passo, da quel che dicono carrello e pilota. v_kmh: sul suolo. freno 0–1; oltre un quarto di pedaliera, il freno di quel lato scarica l'altro (dossier 25 §P3)
 ContattoSuolo contatto_ruote(const Configurazione& conf, double suolo_z, double v_kmh, double pedaliera, double freno, bool pista, bool idraulica);
 
+// Il carico di missione (nodo 75): la sua massa al posto di `carico` dei dati, e le inerzie in più come masse puntiformi. Le tabelle
+// d'inerzia sono dell'aereo col carico di riferimento (dossier 09 §7.1): si leggono alla massa che l'aereo avrebbe con quello, e ci si
+// sommano le differenze. Spento: `carico` fisso, come fino alla 0.74. Il baricentro spostato passa per ContributoAero (dx_cg, dy_cg)
+struct CaricoAereo {
+    bool attivo = false;
+    double massa = 0.0, riferimento = 0.0;             // kg: adesso, e quello delle tabelle
+    double dixx = 0.0, diyy = 0.0, dizz = 0.0, dixz = 0.0;   // kg·m²: adesso meno il riferimento
+};
+
 class Aereo {
 public:
     Aereo(DatiAereo dati, LeggiVolo leggi);
@@ -219,6 +228,8 @@ public:
     void impianti_idraulici(int n) { impianti_ = n; }   // 2 tutto bene, 1 attuatori a metà velocità, 0 comandi fermi
     int impianti_idraulici() const { return impianti_; }
     void contributo(const ContributoAero& c) { contributo_ = c; }   // flap, aerofreno e carrello (nodo 56)
+    void carico_missione(const CaricoAereo& c) { missione_ = c; aggiorna_masse(); }   // resta anche dopo inizia()
+    const CaricoAereo& carico_missione() const { return missione_; }
     void aggiungi_resistenza(double cd) { cd_extra_ += cd; }   // i fori e quanto sporge
     double resistenza_extra() const { return cd_extra_; }
     void perdi_carburante(double kg) { carburante_ = std::max(0.0, carburante_ - kg); }
@@ -251,6 +262,7 @@ private:
     }
     void aggiorna_motore(const ComandiVolo& c, double dt);
     void calcola_uscite();
+    void aggiorna_masse();   // massa e inerzie, dal carburante e dal carico
 
     DatiAereo d_;
     LeggiVolo l_;
@@ -271,6 +283,7 @@ private:
     int impianti_ = 2;
     double cd_extra_ = 0.0;
     ContributoAero contributo_;
+    CaricoAereo missione_;
     ContattoSuolo contatto_;
     bool a_terra_ = false, scafo_terra_ = false;
     std::array<double, 3> carico_{0.0, 0.0, 0.0};

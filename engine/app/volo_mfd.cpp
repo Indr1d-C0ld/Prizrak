@@ -765,10 +765,29 @@ void VoloProva::pagina_arma() {
         scrivi(64, 40, "NESSUNA ARMA", 6, Allinea::centro);
         return;
     }
-    scrivi(4, 3, "KAB-500L", 7);
-    // la prima parte dalla baia 1
-    scrivi(100, 3, "B1", kab_rimaste_ >= 2 ? 7 : 2, Allinea::destra);
-    scrivi(124, 3, "B2", kab_rimaste_ >= 1 ? 7 : 2, Allinea::destra);
+    if (regole_.carico_075 && baie_dati_) {
+        // dalla 0.75 il carico vero: le principali accese se hanno qualcosa, il serbatoio come SB; sotto le laterali e il carburante di baia
+        scrivi(4, 3, kab_rimaste_ > 0 ? "KAB-500L X" + std::to_string(kab_rimaste_) : "KAB-500L: NO", 7);
+        for (int i = 0; i < 2; ++i) {
+            const CaricoBaia& b = carico_montato_.baie[static_cast<std::size_t>(i)];
+            scrivi(100 + 24 * i, 3, b.serbatoio ? "SB" : baie_.baie[static_cast<std::size_t>(i)].nome, b.serbatoio || vive_[static_cast<std::size_t>(i)] > 0 ? 7 : 2, Allinea::destra);
+        }
+        std::string sotto;
+        for (int i = 2; i < 4; ++i) {
+            const CaricoBaia& b = carico_montato_.baie[static_cast<std::size_t>(i)];
+            const Armeria::Voce* v = b.arma.empty() ? nullptr : armeria_.trova(b.arma);
+            sotto += baie_.baie[static_cast<std::size_t>(i)].nome + (v && vive_[static_cast<std::size_t>(i)] > 0 ? " " + v->d.nome : " -") + " ";
+        }
+        double sb = 0.0;
+        for (const double k : serbatoi_baia_) sb += k;
+        if (carico_montato_.baie[0].serbatoio || carico_montato_.baie[1].serbatoio) sotto += "SB " + numero(sb, 0);
+        scrivi(4, 84, sotto, 5);
+    } else {
+        scrivi(4, 3, "KAB-500L", 7);
+        // la prima parte dalla baia 1
+        scrivi(100, 3, "B1", kab_rimaste_ >= 2 ? 7 : 2, Allinea::destra);
+        scrivi(124, 3, "B2", kab_rimaste_ >= 1 ? 7 : 2, Allinea::destra);
+    }
     const auto& s = aereo_.stato();
     // la zona di lancio: la tabella della finestra, una stima in volo diritto e livellato, sulla rotta; decide «SGANCIO» nell'HUD, che simula lo sgancio di adesso.
     // Col laser in raffreddamento, solo la caduta libera. E la distanza dal bersaglio designato

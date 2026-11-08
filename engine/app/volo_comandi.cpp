@@ -340,6 +340,7 @@ void VoloProva::struttura_passo(double dt) {
     ContributoAero c = conf_.contributo();
     struttura_.aggiungi_a(c);
     c.dx_cg += sistemi_.dx_baricentro();   // il carburante che non è dove doveva
+    if (regole_.carico_075) c.dx_cg += dx_cg_carico_, c.dy_cg += dy_cg_carico_;   // il carico che non è quello di riferimento (0.75)
     // vicino al suolo l'ala porta di più: dossier 09 §1.7, 1,12 a ruote sulla pista. STIMA come cala
     if (regole_.ruote) {
         const auto& st = aereo_.stato();
@@ -503,7 +504,8 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     }
     if (id == "staz") non_collegato("STAZIONE");
     if (id == "parac") c.paracadute = true;
-    if (id == "getto") non_collegato("GETTO");
+    if (id == "getto" && regole_.carico_075 && baie_dati_) c.getto = true;   // sotto coperchio: due clic in 2 s
+    else if (id == "getto") non_collegato("GETTO");
     // motori e carburante
     if (id == "mot1" || id == "mot2") sistemi_.interruttore_motore(id == "mot1" ? 0 : 1, aereo_);
     if (id == "est1" || id == "est2") sistemi_.scarica_estintore(id == "est1" ? 0 : 1, aereo_);
@@ -793,7 +795,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
     static const std::map<std::string, std::string, std::less<>> AIUTI = {
         {"inserito", "ARMAMENTO: DISINSERITO, LO SGANCIO È NEGATO. A MISSIONE IN CORSO PARTE INSERITO"},
         {"baie", "BAIE: APRE O CHIUDE, COME B. APERTE, LA FIRMA SALE"},
-        {"staz", "STAZIONE:" + std::string(NON_COLLEGATO) + "LA SEQUENZA DELLE ARMI È AUTOMATICA FINCHÉ IL CARICO NON C'È"},
+        {"staz", "STAZIONE:" + std::string(NON_COLLEGATO) + "LE KAB-500L PARTONO DALLA B1, POI DALLA B2. IL SELETTORE ARRIVA COL NODO 76"},
         {"carrello", "CARRELLO: OTTO SECONDI PER ANDARE, SU O GIÙ. LIMITI: 550 KM/H FUORI, 500 PER RIENTRARE. FUORI, LA FIRMA SALE. TASTO C"},
         {"aut_1", "AUTENTICAZIONE, PRIMA CIFRA DEL GRUPPO: LA CARTA È SUL BLOCCO, TASTO V"},
         {"aut_2", "AUTENTICAZIONE, SECONDA CIFRA DEL GRUPPO"},
@@ -803,7 +805,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"carr_em", "CARRELLO D'EMERGENZA: LA BOMBOLA. TRA 280 E 450 KM/H; NON RIENTRA PIÙ. TRE TENTATIVI, CON G ALTERNI VA MEGLIO"},
         {"flap", "FLAP: SU, 10° MANOVRA, 20° DECOLLO, 30° ATTERRAGGIO. SOPRA I LIMITI L'ARIA LI SPINGE SU. TASTI X E Y, PAGINA CONF"},
         {"parac", "PARACADUTE FRENO, SOTTO I 320 KM/H, UNA VOLTA. MANUALE 3.13"},
-        {"getto", "GETTO D'EMERGENZA:" + std::string(NON_COLLEGATO) + "VERRÀ COL CARICO"},
+        {"getto", "GETTO D'EMERGENZA DEI CARICHI, SOTTO COPERCHIO: DUE VOLTE IN 2 SECONDI, O ALT+B. LE ARMI DELLE BAIE CADONO NON ARMATE; IL SERBATOIO DI BAIA RESTA. NEGATO A TERRA"},
         {"mot1", "MOTORE 1: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},
         {"mot2", "MOTORE 2: ACCESO LO SPEGNE, SPENTO PROVA A RIACCENDERLO, COME SULLA PAGINA STAT"},
         {"est1", "FUOCO 1: PREMUTA, SCARICA L'ESTINTORE DI QUEL MOTORE. UNA SCARICA SOLA: PRIMA SPEGNETELO"},

@@ -108,7 +108,7 @@ Sotto la fila principale:
 - **Armamento**: l'interruttore *armamento inserito* sotto coperchio rosso, il selettore delle stazioni, il modo delle
   baie (automatico, aperte, chiuse).
 - **Carrello**: la leva, una spia verde e una rossa per gamba (capitolo 3, §3.8), il paracadute freno, il **getto d'emergenza** a strisce gialle e
-  nere.
+  nere, sotto coperchio: due clic in 2 secondi lasciano cadere non armate le armi delle baie (capitolo 9, §9.2.1).
 - **Motori**: giri e temperatura dei gas su strumenti a due lancette, numerate 1 e 2 come sui bimotori sovietici;
   idraulica.
 - **Carburante**: cinque serbatoi (9300 kg in tutto) e la **sequenza**. Con la leva **SEQ.** su AUT il sequenziatore prende
@@ -260,7 +260,7 @@ che cambiano a ogni fotogramma.
 
 | Comandi | Che cosa manca |
 |---|---|
-| STAZ., GETTO | Il carico e lo sgancio (capitolo 9): la sequenza delle armi è automatica |
+| STAZ. | Il selettore delle stazioni (nodo 76): le KAB-500L partono dalla B1, poi dalla B2. Il GETTO è collegato dalla 0.75 (capitolo 9, §9.2.1) |
 | PROGR., DISTURBO, LOCALIZZ. | Contromisure e guerra elettronica |
 | IFF PERICOLO | Il codice d'emergenza, non ancora |
 | IRST | Non c'è ancora |

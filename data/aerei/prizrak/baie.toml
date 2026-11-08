@@ -1,0 +1,79 @@
+# Prizrak: le baie e il carico di missione (nodo 75; dossier 29 §13, dossier 21 §10.1–10.3). Letto da engine/app/carico.cpp.
+# Solo baie interne (scelta dell'utente del 5/11/2026). Le armi stanno in data/armi: chi può andare in quale baia lo dicono le loro
+# chiavi `per_baia` (B2: due per baia principale; L1: una per baia laterale) e `lanciatore`; la data di servizio decide il lotto.
+# Posizioni in metri dal muso (x) e dall'asse (y, positivo a destra); z in basso dal baricentro. Masse in kg.
+
+baricentro_x_m = 12.28        # lo stesso di configurazione.toml (dossier 09 §5.3): le tabelle d'inerzia di aereo.toml sono attorno a questo
+
+# Le quattro baie (dossier 29 §13.1). B1 e L1 a sinistra, B2 e L2 a destra
+[[baia]]
+nome = "B1"
+principale = true
+x_m = 12.6                    # 0,32 m dietro il baricentro
+y_m = -0.85
+z_m = 0.6                     # STIMA [B]: il centro della baia, alta 0,95 m, sotto il baricentro
+misure_m = [5.0, 1.6, 0.95]   # lunghezza, larghezza, altezza utili: STIMA [B] (03 §8.2, 09 §5.3)
+massimo_kg = 1600.0           # STIMA [B] (03 §8.2)
+
+[[baia]]
+nome = "B2"
+principale = true
+x_m = 12.6
+y_m = 0.85
+z_m = 0.6
+misure_m = [5.0, 1.6, 0.95]
+massimo_kg = 1600.0
+
+[[baia]]
+nome = "L1"
+principale = false
+x_m = 8.5                     # 3,78 m davanti al baricentro
+y_m = -1.4
+z_m = 0.4                     # STIMA [B]
+misure_m = [3.1, 0.6, 0.6]    # PROPOSTA DI GIOCO (29 §13.1)
+massimo_kg = 200.0            # PROPOSTA DI GIOCO: 2 R-60M con l'APU-60-2, o 1 R-73 col trapezio
+
+[[baia]]
+nome = "L2"
+principale = false
+x_m = 8.5
+y_m = 1.4
+z_m = 0.4
+misure_m = [3.1, 0.6, 0.6]
+massimo_kg = 200.0
+
+# Che cosa pesa oltre l'arma (29 §13.1): travi ed eiettori fissi delle principali sono già nella massa a vuoto (400 kg a x 13,2 m)
+[adattatori]
+eiettore_missili_kg = 120.0   # per missile, sul modello dell'AKU-58 (185 kg [M]): STIMA [B]
+trave_multipla_kg = 60.0      # per baia, per le bombe piccole: STIMA [B]
+trave_oltre = 3               # oltre tre armi per baia serve la trave multipla (29 §13.2): PROPOSTA DI GIOCO
+trapezio_kg = 34.0            # per baia laterale: l'APU-60-2 è 34 kg [M]; per la P-72 e l'APU-13MT la massa non è trovata, STIMA uguale
+
+# Il serbatoio di baia (scelta del 6/11/2026; 21 §10.2, 29 §13.7): al posto del carico di una baia principale, montato a terra, non si sgancia
+# e non apre le porte. Si consuma per primo
+[serbatoio]
+guscio_kg = 150.0             # STIMA [B]
+carburante_kg = 1450.0        # CALCOLO: 1835 l a 0,79 kg/l
+
+# Il cannone GSh-301 (21 §10.3, 29 §3): l'arma è nella massa a vuoto; le cartucce no. Il tiro arriva col nodo 79
+[cannone]
+colpi = [0, 50, 100, 150]     # le scelte al decollo (08 §4.3)
+cartuccia_kg = 0.832          # 30 × 165 col bossolo (29 §3.1, CALCOLO del 21 §1.3)
+cassetta_m = [9.5, -0.5, 0.0] # x dal muso, y, z: davanti, sulla spalla sinistra accanto all'arma (baricentro a 8,5 m). STIMA [B] (08 §4.3)
+data_servizio = "1984-04-14"  # del GSh-301 (29 §3.1 [M]): prima di allora, niente colpi
+nastri = ["misto", "alto_esplosivo", "perforante", "traccianti"]   # 08 §4.3: di serie MISTO, senza traccianti
+
+# Le scelte per i nodi dopo, solo come dati
+[scelte]
+codici_laser = 5              # le cinque cadenze della Kaira (33 §2.4 [M]); di serie lo stesso codice per tutte (08 §3.7.2)
+teste_kh58 = ["A", "A'", "B", "C"]   # le bande del PRGS-58 (29 §5.5 [M]): una per arma, scelta a terra. PROPOSTA DI GIOCO (08 §3.7.3)
+
+# Il carico di riferimento: quello delle masse e delle inerzie di aereo.toml (dossier 09 §7.1: «2 KAB-500L e 2 R-73 interni»), e il
+# carico consigliato di serie di ogni missione che non ne dice uno suo. Un'arma non ancora in servizio alla data della missione resta fuori
+[consigliato]
+B1 = "kab500l"
+B2 = "kab500l"
+L1 = "r73"
+L2 = "r73"
+colpi = 150
+nastro = "misto"

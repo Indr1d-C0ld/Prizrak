@@ -287,7 +287,8 @@ Forze forze_aereo(const DatiAereo& d, const StatoVolo& s, double de, double da, 
     const double t_sup = std::clamp((f.mach - 0.9) / 0.2, 0.0, 1.0);
     const double cma = d.cm_alfa + (d.cm_alfa_super - d.cm_alfa) * t_sup;
     const double cm = d.cm0 + cma * f.alfa + d.cm_q * qh + d.cm_de * de_r * ca_.coda + ca_.dcm - cl * ca_.dx_cg / d.corda;
-    const double cll = d.cl_beta(ad) * f.beta + d.cl_p * ph * ca_.f_clp + d.cl_r * rh + d.cl_da * da_r * ca_.f_clda + d.cl_dr * dr_r + ca_.dcll;
+    double cll = d.cl_beta(ad) * f.beta + d.cl_p * ph * ca_.f_clp + d.cl_r * rh + d.cl_da * da_r * ca_.f_clda + d.cl_dr * dr_r + ca_.dcll;
+    if (ca_.dy_cg != 0.0) cll += cl * ca_.dy_cg / d.apertura;   // la portanza passa a sinistra del baricentro spostato a destra: rolla a destra
     const double cn = d.cn_beta(ad) * f.beta * ca_.f_cnb + d.cn_p * ph + d.cn_r * rh * ca_.f_cnr + d.cn_da * da_r + d.cn_dr * dr_r * ca_.f_cndr;
 
     const double ca = std::cos(f.alfa), sa = std::sin(f.alfa);
@@ -439,8 +440,7 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
     contatto_ = {};
     a_terra_ = scafo_terra_ = false;
     carburante_ = std::clamp(carburante_kg, 0.0, d_.carburante_massimo);
-    massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_ + zavorra_ + contributo_.dm;
-    ixx_ = d_.ixx(massa_); iyy_ = d_.iyy(massa_); izz_ = d_.izz(massa_); ixz_ = d_.ixz(massa_);
+    aggiorna_masse();
     const Aria aria = isa(z);
     const double qbar = 0.5 * aria.rho * velocita * velocita;
     const double cl_voluto = massa_ * G0 / (qbar * d_.superficie);
@@ -731,8 +731,7 @@ void Aereo::passo(const ComandiVolo& c, double dt) {
         }
         const double nq = std::sqrt(s_.q[0] * s_.q[0] + s_.q[1] * s_.q[1] + s_.q[2] * s_.q[2] + s_.q[3] * s_.q[3]);
         for (auto& e : s_.q) e /= nq;
-        massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_ + zavorra_ + contributo_.dm;
-        ixx_ = d_.ixx(massa_); iyy_ = d_.iyy(massa_); izz_ = d_.izz(massa_); ixz_ = d_.ixz(massa_);
+        aggiorna_masse();
         calcola_uscite();
     }
 }
@@ -775,6 +774,17 @@ std::array<double, 3> Aereo::verso_corpo(const std::array<double, 3>& w) const {
     const double n = w[1], e = w[0], d = -w[2];
     return {c.m[0][0] * n + c.m[0][1] * e + c.m[0][2] * d, c.m[1][0] * n + c.m[1][1] * e + c.m[1][2] * d,
             c.m[2][0] * n + c.m[2][1] * e + c.m[2][2] * d};
+}
+
+void Aereo::aggiorna_masse() {
+    if (!missione_.attivo) {
+        massa_ = d_.vuoto + d_.pilota + d_.carico + carburante_ + zavorra_ + contributo_.dm;
+        ixx_ = d_.ixx(massa_); iyy_ = d_.iyy(massa_); izz_ = d_.izz(massa_); ixz_ = d_.ixz(massa_);
+        return;
+    }
+    massa_ = d_.vuoto + d_.pilota + missione_.massa + carburante_ + zavorra_ + contributo_.dm;
+    const double m = massa_ - missione_.massa + missione_.riferimento;
+    ixx_ = d_.ixx(m) + missione_.dixx; iyy_ = d_.iyy(m) + missione_.diyy; izz_ = d_.izz(m) + missione_.dizz; ixz_ = d_.ixz(m) + missione_.dixz;
 }
 
 std::uint64_t Aereo::impronta() const {

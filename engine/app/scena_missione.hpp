@@ -27,7 +27,7 @@ class ScenaReplay;
 
 class ScenaMissione : public Scena {
 public:
-    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor, addestramento };
+    enum class Fase : std::uint8_t { briefing, volo, debriefing, replay, scelta, opzioni, rapida, editor, addestramento, carico };
 
     // cartella dei dati e file della missione; lancia std::runtime_error se mancano
     ScenaMissione(const std::string& dati, const std::string& missione, RegolazioniBrandeggio r = {});
@@ -71,6 +71,26 @@ public:
     void decolla();
     // Il piano di volo con cui decollare, invece di quello della missione (dal nastro)
     void imposta_piano(std::vector<VoloProva::Punto> piano) { piano_da_nastro_ = true, piano_ = std::move(piano); }
+    // Il carico e l'interfaccia del nastro (0.75): si decolla con quelli, non coi consigliati
+    void imposta_decollo(const CaricoMissione& c, const InterfacciaDecollo& i) { decollo_da_nastro_ = true, carico_ = c, interfaccia_ = i; }
+    // La schermata del carico (nodo 75): dal briefing, col bottone o col tasto 0 (mfd_tasto_10). Invio decolla, Esc torna al briefing
+    const CaricoMissione& carico() const { return carico_; }
+    CaricoMissione& carico_scelto() { return carico_; }
+    const InterfacciaDecollo& interfaccia() const { return interfaccia_; }
+    InterfacciaDecollo& interfaccia_scelta() { return interfaccia_; }
+    Data data_missione() const { return data_da_testo(dm_.data); }
+    double carburante_al_decollo() const;   // dalla base o già in volo
+    void carico_consigliato_di_serie();   // quello della missione, o di baie.toml; con quel che alla data non c'è tolto
+    struct RigaCarico {
+        std::string sezione, nome, valore;
+        bool attiva = true;   // si può cambiare
+    };
+    std::vector<RigaCarico> righe_carico() const;
+    void cambia_riga_carico(int riga, int verso);
+    int riga_carico() const { return riga_carico_; }
+    static constexpr Rettangolo BOTTONE_CARICO{12, 3, 210, 13};   // sul tavolo, sopra l'ordine
+    static constexpr Rettangolo BOTTONE_CONSIGLIATO{64, 448, 150, 16}, BOTTONE_DECOLLA{426, 448, 150, 16}, BOTTONE_BRIEFING{245, 448, 150, 16};
+    static Rettangolo riga_scheda(int i) { return {64, 62 + i * 15, 512, 14}; }   // un clic a sinistra della metà toglie, a destra aggiunge
     // sul briefing: la carta di lavoro in cui si cambia il piano
     static constexpr Rettangolo CARTA_BRIEFING{334, 30, 296, 262};
     // i filtri della carta di lavoro: si accendono e si spengono sulla legenda
@@ -247,6 +267,12 @@ private:
     RegolazioniBrandeggio regolazioni_;
     RegistroComandi registro_;
     std::vector<VoloProva::Punto> piano_;   // la rotta del prossimo decollo: quella della missione, cambiata nel briefing
+    CaricoMissione carico_;                 // il carico del prossimo decollo: il consigliato, cambiato nella schermata del carico
+    InterfacciaDecollo interfaccia_;
+    bool decollo_da_nastro_ = false;
+    int riga_carico_ = 0, dir_carico_ = 0;
+    void passo_carico(const ComandiBanco& c);
+    void disegna_carico(Tela& t);
     bool data_del_foglio_ = false;           // si vola il giorno della `data` del file (gli esercizi, dalla 0.73.1)
     std::uint64_t impronta_dati_0730_ = 0;   // prima di impronta_dati_, che la riempie: come la calcolava la 0.73.0, per i nastri di prima
     std::uint64_t impronta_dati_ = 0;

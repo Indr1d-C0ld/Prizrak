@@ -12,7 +12,8 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '7'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '8'};
+constexpr char MAGIA_7[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '7'};   // i nastri fino alla 0.74: uguali, senza carico e interfaccia
 constexpr char MAGIA_6[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '6'};   // i nastri fino alla 0.69: uguali, senza il file della missione
 constexpr char MAGIA_5[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '5'};   // i nastri fino al nodo 52: uguali, senza i militari
 constexpr char MAGIA_4[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '4'};   // i nastri fino al nodo 48: uguali, volati senza traffico nei radar
@@ -37,7 +38,9 @@ enum Bit : std::uint64_t {
     B_CARRELLO = 1ull << 40, B_FLAP_GIU = 1ull << 41, B_FLAP_SU = 1ull << 42, B_AEROFRENO = 1ull << 43, B_CARR_EM = 1ull << 44,
     B_AUTENTICA = 1ull << 45, B_BLOCCO = 1ull << 46, B_FRENI = 1ull << 47, B_FERMO = 1ull << 48,
     B_PARAC = 1ull << 49, B_GUIDA = 1ull << 50, B_SCARICO = 1ull << 51, B_EIEZIONE = 1ull << 52,
-    B_TUTTI = 0x1FFFFFFFFFFFFFull
+    // 53–58 sono dei nodi 76–81 (docs/08_progetto_puntamento_e_cannone.md §7)
+    B_GETTO = 1ull << 59,
+    B_TUTTI = 0x1FFFFFFFFFFFFFull | B_GETTO
 };
 
 struct Scrittura {
@@ -144,6 +147,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(c.carrello, B_CARRELLO), se(c.flap_giu, B_FLAP_GIU), se(c.flap_su, B_FLAP_SU), se(c.aerofreno, B_AEROFRENO), se(c.carrello_emergenza, B_CARR_EM);
     se(c.autentica, B_AUTENTICA), se(c.blocco_appunti, B_BLOCCO), se(c.freni, B_FRENI), se(c.freno_fermo, B_FERMO), se(c.paracadute, B_PARAC), se(c.guida_atterraggio, B_GUIDA), se(c.scarico, B_SCARICO), se(c.eiezione, B_EIEZIONE);
     se(c.sau_fuori, B_SAU_FUORI);
+    se(c.getto, B_GETTO);
     w.varint(f);
     if (f & B_DIREZIONI)
         w.u8(static_cast<std::uint8_t>((v.dir_x + 1) | ((v.dir_y + 1) << 2) | ((v.pedale + 1) << 4) | ((v.manetta_dir + 1) << 6)));
@@ -192,6 +196,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.carrello = f & B_CARRELLO, c.flap_giu = f & B_FLAP_GIU, c.flap_su = f & B_FLAP_SU, c.aerofreno = f & B_AEROFRENO, c.carrello_emergenza = f & B_CARR_EM;
     c.autentica = f & B_AUTENTICA, c.blocco_appunti = f & B_BLOCCO, c.freni = f & B_FRENI, c.freno_fermo = f & B_FERMO, c.paracadute = f & B_PARAC, c.guida_atterraggio = f & B_GUIDA, c.scarico = f & B_SCARICO, c.eiezione = f & B_EIEZIONE;
     c.sau_fuori = f & B_SAU_FUORI;
+    c.getto = f & B_GETTO;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
     if (f & B_DIREZIONI) {
@@ -303,6 +308,10 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     w.b.insert(w.b.end(), testa.regole.begin(), testa.regole.end());
     w.varint(testa.testo_missione.size());
     w.b.insert(w.b.end(), testa.testo_missione.begin(), testa.testo_missione.end());
+    w.varint(testa.carico.size());
+    w.b.insert(w.b.end(), testa.carico.begin(), testa.carico.end());
+    w.varint(testa.interfaccia.size());
+    w.b.insert(w.b.end(), testa.interfaccia.begin(), testa.interfaccia.end());
     w.varint(controlli_.size());
     for (const std::uint64_t h : controlli_) w.fisso(h, 8);
     w.varint(cambi_.size());
@@ -325,7 +334,8 @@ void RegistroComandi::salva(const std::string& percorso) const {
 RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) {
     Lettura r{byte};
     r.serve(sizeof MAGIA);
-    const bool settimo = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool ottavo = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool settimo = ottavo || std::equal(std::begin(MAGIA_7), std::end(MAGIA_7), byte.begin());
     const bool sesto = settimo || std::equal(std::begin(MAGIA_6), std::end(MAGIA_6), byte.begin());
     const bool nuovo = sesto || std::equal(std::begin(MAGIA_5), std::end(MAGIA_5), byte.begin());
     const bool con_regole = nuovo || std::equal(std::begin(MAGIA_4), std::end(MAGIA_4), byte.begin());
@@ -374,6 +384,16 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
         r.serve(nm);
         o.testa.testo_missione.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + nm));
         r.p += nm;
+    }
+    if (ottavo) {
+        // il carico e l'interfaccia al decollo (0.75), in testo: si controllano dopo, contro le armi e le baie
+        for (std::string* q : {&o.testa.carico, &o.testa.interfaccia}) {
+            const std::uint64_t n = r.varint();
+            if (n > 4096) throw std::runtime_error("replay: il carico o l'interfaccia sono troppo lunghi, il file è rovinato");
+            r.serve(n);
+            q->assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + n));
+            r.p += n;
+        }
     }
     if (!nuovo) o.testa.regole += "r_traffico_aereo=0\n";
     if (!sesto) o.testa.regole += "r_traffico_militare=0\nr_caccia=0\n";
@@ -432,13 +452,14 @@ std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fin
 }
 
 // Il file (tutti i numeri in little endian; varint a 7 bit per byte, zigzag per quelli con segno):
-//   «PRZRPLY7» (dopo lo stato le regole, varint + byte, e il file della missione, varint + byte, vuoto per quelle del gioco; i «6» non hanno il file; i «3» non hanno le regole;
+//   «PRZRPLY8» (dopo lo stato le regole, varint + byte, il file della missione, varint + byte, vuoto per quelle del gioco, poi il carico e l'interfaccia al decollo,
+//   varint + byte ciascuno, in righe chiave=valore; i «7» non hanno carico e interfaccia: si rivedono col carico fisso e l'interfaccia di serie; i «6» non hanno il file; i «3» non hanno le regole;
 //   i «3» e i «4» si rivedono senza traffico, i «5» senza i militari: l'hanno volato così) · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)
 //   n punti (varint) · per ogni punto del piano al decollo: nome (varint + byte), x, y, tempo (double), id (varint)
 //   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
 //   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:
 //     direzioni (u8, 2 bit a testa: x, y, pedale, manetta + 1) · brandeggio (4 zigzag a 1/4096 e 1/65536) · assi (float)
-//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double) · carta trascinata (2 zigzag)
+//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double) · carta trascinata (2 zigzag). Il bit 59 è il getto (0.75)
 // Un cambio vale fino al successivo.
 
 }  // namespace prizrak

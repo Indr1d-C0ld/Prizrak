@@ -258,6 +258,7 @@ quella. Quando cambia, il README del motore dice perché.
 | 0.72.0–0.72.7 | `104F47F961AB2EEA` | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
 | 0.73.0–0.73.1 | `E31E14DB4DDD1603` | 26.521 | la balistica comune: eiettore a 4 m/s, KAB di 534 kg, RK4 e aria del giorno. Sgancio con scarto +240 m invece di +175, bomba a 0 m dal punto invece di 1, rientro oltre U 6 passi dopo |
 | 0.74.0 | **`CFDB6DAE5E08FE1B`** | 30.544 | effetti e danno unificati (capitolo E1): il MIM-23B a 11 m incendia il motore 1, che esplode; il pilota vola con «non ti abbattono» e rientra su un motore. Coi danni veri il volo finisce FALLITO (prova a parte) |
+| 0.75.0 (nodo 75, senza il 74) | **`CE3089332D5A7A26`** | 14.822 | il carico vero (1470,8 kg invece di 1391) e l'aereo 534 kg più leggero dopo lo sgancio; il pilota ritoccato (in picchiata dopo lo sgancio al più 20° d'inclinazione) non si schianta più, ma senza il `danni = 1` del nodo 74 il secondo MIM-23B lo abbatte: FALLITA, voto 1. Col `danni = 1`: rientro, PARZIALE 3, 28.678 passi, `BB17BA562A73B0E3`. Da rimisurare dopo l'unione col 74 |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
 `v0.72.6_finestra.prz` della §A1.3.8.

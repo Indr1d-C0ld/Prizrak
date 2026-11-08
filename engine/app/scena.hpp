@@ -70,6 +70,7 @@ struct ComandiBanco {
     bool freni = false, freno_fermo = false;   // tenuto; fronte
     bool paracadute = false, guida_atterraggio = false;   // nodo 60
     bool scarico = false, eiezione = false;               // nodo 61
+    bool getto = false;                                   // nodo 75: il getto d'emergenza dei carichi, due volte in 2 s
     bool blocco_appunti = false;  // apre e chiude il blocco in cabina. Sul nastro: i clic lì sopra sono suoi
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
     bool aiuti = false;           // l'opzione dei cartellini di aiuto, accesi o spenti. Neanche lei va sul nastro

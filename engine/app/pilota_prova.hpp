@@ -65,7 +65,12 @@ public:
         else if (k < static_cast<int>(rotta.size())) tx = rotta[static_cast<std::size_t>(k)].x, ty = rotta[static_cast<std::size_t>(k)].y;
         const double voluta = std::atan2(tx - s.x, ty - s.y) / G;
         const double errore = std::remainder(voluta - v.aereo().prua(), 360.0);
-        const double sbandamento = std::clamp(errore * 2.0, -50.0, 50.0);
+        // 0.75: dopo lo sgancio, in picchiata oltre 10°, non più di 20° d'inclinazione, così la richiamata tira su invece di girare. Col carico
+        // vero l'aereo è 534 kg più leggero dopo la KAB e torna dai 4 km più veloce: coi 50° la richiamata non bastava più (schianto a 247,7 s).
+        // È un cambio del pilota di prova, non della fisica
+        const double picchiata = -std::asin(std::clamp(v.aereo().velocita_verticale() / std::max(v.aereo().velocita(), 1.0), -1.0, 1.0)) / G;
+        const double inclinazione = dopo_ >= 0 && picchiata > 10.0 ? 20.0 : 50.0;
+        const double sbandamento = std::clamp(errore * 2.0, -inclinazione, inclinazione);
         c.volo.cloche_analogica = true;
         c.volo.cloche_x = std::clamp((sbandamento - v.aereo().rollio()) / 40.0, -1.0, 1.0);
         // quota sul terreno più alto dei prossimi 3 km

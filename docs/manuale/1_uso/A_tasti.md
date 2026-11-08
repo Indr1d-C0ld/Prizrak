@@ -84,9 +84,10 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 
 | Tasto | Nel file | Che cosa fa |
 |---|---|---|
-| `Invio` (`Return`) | `conferma` | decollo dal briefing; nuova missione dal debriefing |
-| Frecce a sinistra e a destra | `dir_x` | nel debriefing: la pagina |
-| Frecce su e giù | `dir_y` | nel debriefing: l'evento |
+| `Invio` (`Return`) | `conferma` | decollo dal briefing e dalla schermata del carico; nuova missione dal debriefing |
+| `0` | `mfd_tasto_10` | nel briefing: la schermata del carico e dell'interfaccia al decollo (capitolo 9, §9.9); `Esc` torna al briefing |
+| Frecce a sinistra e a destra | `dir_x` | nel debriefing: la pagina. Nella schermata del carico: cambia la riga scelta |
+| Frecce su e giù | `dir_y` | nel debriefing: l'evento. Nella schermata del carico: la riga |
 | `E` | `fine_missione` | chiude il volo e va al debriefing |
 | `S` | `pagina_stato` | l'MFD destro sullo stato del mezzo: danni, motori, estintori (capitolo 3) |
 | `C` | `carrello` | il carrello, su o giù (anche col clic sulla leva sul pannello ARMAMENTO) |
@@ -101,6 +102,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `;` | `guida_atterraggio` | la guida d'atterraggio sull'HUD: la Sosna, le tre piste più vicine, spenta. Su un'altra pista chiede via radio (§3.13) |
 | `'` | `scarico` | apre e chiude lo scarico del carburante: 600 kg al minuto, si ferma a 800 kg (§3.14) |
 | `Right Ctrl` | `eiezione` | l'eiezione: **due volte in 2 secondi** (§3.14) |
+| `Alt+B` | `getto` | il getto d'emergenza dei carichi: **due volte in 2 secondi**; le armi delle baie cadono non armate, il serbatoio di baia resta. Negato con le ruote a terra (anche coi due clic sul pulsante GETTO, pannello `F7`; capitolo 9, §9.2.1) |
 | `End` | `freno_fermo` | il freno di stazionamento: tirato o via. Sulla pista parti con questo tirato |
 | `V` | `blocco_appunti` | il blocco in cabina con la carta del giorno: si apre e si chiude in qualunque vista |
 | `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |

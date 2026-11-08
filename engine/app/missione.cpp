@@ -53,6 +53,12 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.nome = t["nome"].value_or(std::string{"?"});
     d.ordine = t["ordine"].value_or(1);
     d.data = t["data"].value_or(std::string{});
+    // il carico consigliato (nodo 75): B1 = "kab500l*1", L2 = "", colpi = 150, nastro = "misto". Lo controlla la scena, contro armi e baie
+    if (const auto* c = t["carico"].as_table())
+        for (const auto& [k, v] : *c) {
+            if (const auto s = v.value<std::string>()) d.carico += std::string(k.str()) + "=" + *s + "\n";
+            else if (const auto n = v.value<std::int64_t>()) d.carico += std::string(k.str()) + "=" + std::to_string(*n) + "\n";
+        }
     {
         // «1 luglio 1986»: il giorno dell'anno del 1986, che non è bisestile. Fino alla 0.73.0 la data era solo testo, e si volava il 17 ottobre
         static const char* MESI[] = {"gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"};
@@ -165,6 +171,13 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
         d.timbro = (*b)["timbro"].value_or(std::string{});
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
         d.protocollo = (*b)["protocollo"].value_or(std::string{});
+        // 0.75: la data in fondo al protocollo («… 17.10.86») viene dal campo `data`, se si legge, come fa quando() per le sortite di guerra
+        int g = 0;
+        if (d.giorno_foglio > 0 && d.protocollo.size() >= 8 && d.protocollo.ends_with(".86") && std::sscanf(d.data.c_str(), "%d", &g) == 1) {
+            char breve[16];
+            std::snprintf(breve, sizeof breve, "%02d.%02d.86", g, d.mese_foglio);
+            d.protocollo.replace(d.protocollo.size() - 8, 8, breve);
+        }
         d.foto = (*b)["foto"].value_or(std::string{});
         d.righe_modello = stringhe(b->get("righe"));
     }

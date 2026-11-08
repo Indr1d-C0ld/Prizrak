@@ -115,6 +115,7 @@ pixel_fondo_scala = 80.0     # mouse a leva
 ";" = "guida_atterraggio"
 "'" = "scarico"
 "Right Ctrl" = "eiezione"
+"Alt+B" = "getto"
 "F11" = "vista_banco"
 "B" = "baie"
 "L" = "laser"

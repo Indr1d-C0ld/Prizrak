@@ -37,6 +37,7 @@ enum class Azione {
     visiera, freni, freno_fermo,              // nodo 59
     paracadute, guida_atterraggio,            // nodo 60
     scarico, eiezione,                        // nodo 61
+    getto,                                    // il getto d'emergenza dei carichi (nodo 75)
     aiuti,                                    // i cartellini di aiuto, accesi o spenti (nodo 44)
     opzioni,                                  // la pagina delle opzioni (nodo 45)
     pausa, autopilota_fuori,                  // pausa e SAU scollegato (nodo 46)

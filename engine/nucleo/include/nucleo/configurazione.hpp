@@ -20,6 +20,7 @@ struct ContributoAero {
     // la struttura (nodo 58): fattori di stabilità e di comando, massa persa, baricentro. Di serie non cambiano niente
     double f_cnb = 1.0, f_cnr = 1.0, f_cndr = 1.0, f_clda = 1.0, f_clp = 1.0;
     double dm = 0.0, dx_cg = 0.0;                          // kg in meno; metri, positivo in avanti
+    double dy_cg = 0.0;                                    // il carico di una baia sola (nodo 75): metri, positivo a destra
 };
 
 struct DatiConfigurazione {

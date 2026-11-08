@@ -26,6 +26,7 @@ public:
         std::vector<PuntoPiano> piano;       // la rotta al decollo, come l'ha lasciata il briefing
         std::string regole;                  // le regole del volo, in testo; vuoto: quelle vere
         std::string stato;                   // lo stato del teatro al decollo, in testo; vuoto: un teatro intatto
+        std::string carico, interfaccia;     // dalla 0.75 (PRZRPLY8): il carico di missione e l'interfaccia al decollo, in testo; vuoti nei nastri di prima
         std::string testo_missione;          // il file della missione, se non è una del gioco (editor, partita veloce, ricevuta): il nastro si rivede anche altrove
     };
     Intestazione testa;

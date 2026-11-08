@@ -66,7 +66,7 @@ misure = [
 [briefing]
 timbro = "PER SERVIZIO"
 esemplare = "Esemplare № 1"
-protocollo = "Tabella dei voli   17.10.86"
+protocollo = "Tabella dei voli   01.07.86"   # dalla 0.75 la data in fondo la scrive il gioco dal campo `data`
 foto = "La zona"
 righe = [
   "ESERCIZIO № {ordine}",

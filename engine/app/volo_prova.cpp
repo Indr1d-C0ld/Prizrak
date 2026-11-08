@@ -243,6 +243,31 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         kab_ = kab_073_.get();
         kab_prudente_ = prudente_073_.get();
     }
+    // il carico di missione (nodo 75): le armi che possono stare nelle baie, le baie, il carico consigliato di serie
+    if (const std::string f = d + "/aerei/prizrak/baie.toml"; std::filesystem::exists(f)) {
+        baie_ = DatiBaie::carica(f);
+        armeria_ = Armeria::carica(d + "/armi");
+        baie_dati_ = true;
+        // il riferimento delle tabelle d'inerzia: il consigliato pieno, con le armi che ha (dossier 09 §7.1), senza guardare la data
+        CaricoMissione rif;
+        std::array<int, 4> pieni{};
+        for (std::size_t i = 0; i < 4; ++i)
+            if (const Armeria::Voce* v = armeria_.trova(baie_.consigliato[i])) rif.baie[i].arma = v->id, rif.baie[i].quante = pieni[i] = 1;
+        riferimento_ = masse_carico(rif, pieni, {}, baie_.consigliati_colpi, armeria_, baie_);
+        carico_montato_ = carico_consigliato(armeria_, baie_, Data{});
+        for (const auto& v : armeria_.armi) {
+            auto q = std::make_unique<DatiArma>(v.d);
+            q->tipo = TipoArma::bomba;
+            q->guida = TipoGuida::nessuna;
+            q->fasi.clear();
+            q->ritardo_accensione = 0.0;
+            q->frenata.presente = false;
+            q->finezza_max = 0.0;
+            q->sp.armamento_s = q->sp.armamento_m = 1e9;   // la spoletta non si arma mai: tocca inerte
+            q->sp.autodistruzione = 0.0;
+            inerti_[v.id] = std::move(q);
+        }
+    }
     // i modelli per la vista esterna (nodo 6)
     auto modello = [&](const char* nome) -> std::unique_ptr<Modello> {
         const std::string f = d + "/modelli/" + nome + ".toml";
@@ -1655,9 +1680,24 @@ void VoloProva::riparti() {
         terreno_.metri(partenza_[0], partenza_[1], x, y);
         prua = partenza_[3];
     }
+    // il carico montato a terra (0.75): prima di inizia(), che cerca l'equilibrio con la massa vera
+    if (regole_.carico_075 && baie_dati_) {
+        for (std::size_t i = 0; i < 4; ++i) {
+            const CaricoBaia& b = carico_montato_.baie[i];
+            vive_[i] = b.serbatoio || b.arma.empty() ? 0 : b.quante;
+            serbatoi_baia_[i] = b.serbatoio ? baie_.carburante : 0.0;
+        }
+        applica_carico();
+    } else if (aereo_.carico_missione().attivo) {
+        vive_ = {}, serbatoi_baia_ = {}, dx_cg_carico_ = dy_cg_carico_ = 0.0;
+        aereo_.carico_missione({});
+    }
+    gettati_.clear(), da_gettare_.clear();
+    getto_in_corso_ = false, getto_armato_s_ = -10.0, getto_prossimo_s_ = 0.0, gettati_a_terra_ = 0;
     if (parte_a_terra_) aereo_.inizia_a_terra(x, y, suolo_ruote(x, y), prua, carburante_terra_, gamba_m() - 0.25);
     else aereo_.inizia(x, y, terreno_.quota(x, y) + partenza_[2], prua, 236.0, 4650.0);
     partenza_xy_[0] = x, partenza_xy_[1] = y;
+    if (regole_.carico_075 && baie_dati_) applica_carico();   // il baricentro con la massa dell'aereo appena partito
     selezionato_ = -1;
     sistemi_.azzera(aereo_);
     // Il seme dell'avionica: da dove si parte, a che ora, quale sortita e quale macchina. Fino alla 0.72.5 era fisso, e la deriva andava sempre dalla stessa parte
@@ -1730,8 +1770,8 @@ void VoloProva::riparti() {
         aereo_.contributo(conf_.contributo());
     }
     scia_.clear();
-    // armi: due KAB-500L nelle baie (missione «Porta aperta»), laser freddo
-    kab_rimaste_ = kab_ ? 2 : 0;
+    // armi: due KAB-500L nelle baie (missione «Porta aperta»), laser freddo. Dalla 0.75 quelle del carico montato
+    kab_rimaste_ = !kab_ ? 0 : regole_.carico_075 && baie_dati_ ? kab_in_carico() : 2;
     bombe_.clear();
     baie_aperte_ = sgancio_chiesto_ = laser_ = raffredda_ = false;
     baie_moto_ = calore_s_ = 0.0;
@@ -1905,7 +1945,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
 
     // sgancio: serve un'arma, la quota minima della KAB e le baie aperte (se chiuse si aprono e lo sgancio aspetta)
     if (c.sgancio && kab_) {
-        if (kab_rimaste_ <= 0) annota("NESSUNA ARMA");
+        if (kab_rimaste_ <= 0) annota(regole_.carico_075 && std::any_of(vive_.begin(), vive_.end(), [](int n) { return n > 0; }) ? "SGANCIO: SOLO LA KAB-500L, LE ALTRE ARMI NON SONO COLLEGATE" : "NESSUNA ARMA");
         else if (!armamento_) annota("SGANCIO NEGATO: ARMAMENTO DISINSERITO");
         else if (sul_terreno < kab_->quota_min) annota("SGANCIO NEGATO: QUOTA SOTTO " + numero(kab_->quota_min, 0) + " M");
         else if (sul_terreno > kab_->quota_max) annota("SGANCIO NEGATO: QUOTA SOPRA " + numero(kab_->quota_max, 0) + " M");
@@ -1933,6 +1973,14 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         b.vz = vel[2] + giu[2] * eiettore_m_s();
         bombe_.push_back(b);
         --kab_rimaste_;
+        // dalla 0.75 parte dalla prima baia che ne ha una, B1 poi B2, e l'aereo si alleggerisce da quel lato
+        if (regole_.carico_075 && baie_dati_)
+            for (std::size_t i = 0; i < 4; ++i)
+                if (carico_montato_.baie[i].arma == "kab500l" && vive_[i] > 0) {
+                    --vive_[i];
+                    applica_carico();
+                    break;
+                }
         if (chiudi_baie_tra_ >= 0.0) chiudi_baie_tra_ = 1.0;
         const auto sc = scarto_sgancio();
         annota("SGANCIO KAB-500L N. " + std::to_string(b.id) + " · QUOTA " + numero(sul_terreno, 0) + " M" +
@@ -1995,6 +2043,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         }
     }
     std::erase_if(bombe_, [](const Ordigno& b) { return b.esito != EsitoOrdigno::in_volo; });
+    if (regole_.carico_075 && baie_dati_) getto_passo(c, dt, vel, giu);
 
     // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida, con l'eiettore: senza, il cerchio sta 100–130 m oltre la bomba vera
     // (10 volte al secondo, a ogni passo quando si sgancia: in cabrata cambia in fretta)
@@ -2354,6 +2403,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
+    if (regole_.carico_075 && baie_dati_) carico_carburante();   // prima dei sistemi, che contano quel che i motori hanno bruciato
     // i sistemi: fuoco, perdite, riaccensioni; quel che succede va nel registro e sull'Ekran
     if (sistemi_.passo(aereo_, dt) && regole_.danni == 0) {
         abbattuto_ = schianto_ = true;
@@ -2415,8 +2465,8 @@ BersaglioRadar VoloProva::bersaglio() const {
     return b;
 }
 
-void VoloProva::azzera_interfaccia() {
-    gon_modo_ = 2;
+void VoloProva::azzera_interfaccia(const InterfacciaDecollo& in) {
+    gon_modo_ = in.goniometro;
     // quel che si è toccato in un volo non resta in quello dopo: un nastro riparte sempre dallo stesso banco
     canale_ = Canale::tv;
     sportello_modo_ = 0;
@@ -2436,15 +2486,15 @@ void VoloProva::azzera_interfaccia() {
     ark_khz_ = 614;
     rsbn_canale_ = 17;
     ark_primo_.reset();
-    vista_ = "frontale";
+    vista_ = in.vista;
     inquadratura_ = 0;
-    pagina_[0] = CART;
-    pagina_[1] = TV;
-    mfd_attivo_ = 1;
+    pagina_[0] = in.pagina_s;
+    pagina_[1] = in.pagina_d;
+    mfd_attivo_ = in.mfd_attivo;
     cerchio_regola_ = CERCHIO_RAGGIO;
     stat_sagoma_ = true;
-    carta_km_ = 40.0;
-    carta_minacce_ = true;
+    carta_km_ = in.carta_km;
+    carta_minacce_ = in.minacce;
     piano_elenco_ = false;
     piano_zoom_ = 0;
     carta_ = VistaCarta(terreno_.ovest(), terreno_.sud(), terreno_.est(), terreno_.nord(), cockpit_.zona("carta", "carta"));
@@ -2486,7 +2536,124 @@ std::uint64_t VoloProva::impronta() const {
     h ^= conf_.impronta();
     h ^= auth_.impronta();
     h ^= struttura_.impronta();
+    if (regole_.carico_075 && baie_dati_) {
+        for (std::size_t i = 0; i < 4; ++i) h = (h ^ static_cast<std::uint64_t>(vive_[i]) ^ std::bit_cast<std::uint64_t>(serbatoi_baia_[i])) * 1099511628211ull;
+        for (const auto& b : gettati_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
+    }
     return h ^ (static_cast<std::uint64_t>(kab_rimaste_) << 48) ^ (static_cast<std::uint64_t>(danni_) << 52);
+}
+
+// --- il carico di missione (nodo 75) ---
+
+MasseCarico VoloProva::masse_a_bordo() const { return masse_carico(carico_montato_, vive_, serbatoi_baia_, carico_montato_.colpi, armeria_, baie_); }
+
+int VoloProva::kab_in_carico() const {
+    int n = 0;
+    for (std::size_t i = 0; i < 4; ++i)
+        if (carico_montato_.baie[i].arma == "kab500l") n += vive_[i];
+    return n;
+}
+
+void VoloProva::applica_carico() {
+    const MasseCarico m = masse_a_bordo();
+    CaricoAereo a;
+    a.attivo = true;
+    a.massa = m.massa, a.riferimento = riferimento_.massa;
+    a.dixx = m.ixx - riferimento_.ixx, a.diyy = m.iyy - riferimento_.iyy, a.dizz = m.izz - riferimento_.izz, a.dixz = m.ixz - riferimento_.ixz;
+    aereo_.carico_missione(a);
+    // il baricentro si sposta di quanto il carico è diverso da quello di riferimento: col consigliato pieno, niente
+    dx_cg_carico_ = (m.sx - riferimento_.sx) / aereo_.massa();
+    dy_cg_carico_ = (m.sy - riferimento_.sy) / aereo_.massa();
+}
+
+void VoloProva::carico_carburante() {
+    double nei = 0.0;
+    for (const double k : serbatoi_baia_) nei += k;
+    if (nei <= 0.0) return;
+    // il serbatoio di baia si consuma per primo (21 §10.2): quel che i motori hanno preso dai serbatoi aperti lo rimette, finché ne ha.
+    // Con due serbatoi, da tutti e due in proporzione. Le perdite e lo scarico tolgono dai serbatoi dell'aereo: lì non si rimette niente
+    double aperti = 0.0;
+    for (int i = 0; i < 5; ++i)
+        if (!sistemi_.serbatoio_isolato(i)) aperti += sistemi_.serbatoio_kg(i);
+    const double manca = std::min(aperti - aereo_.carburante(), nei);
+    if (manca <= 0.0) return;
+    for (double& k : serbatoi_baia_) {
+        const double dato = manca * k / nei;
+        k = std::max(0.0, k - dato);
+        aereo_.riprendi_carburante(dato);
+    }
+    applica_carico();
+}
+
+void VoloProva::getto_passo(const ComandiBanco& c, double dt, const std::array<double, 3>& vel, const std::array<double, 3>& giu) {
+    const double t = static_cast<double>(passi_) / 60.0;
+    // il getto d'emergenza a strisce, sotto coperchio (29 §14.2): due volte in 2 s, come l'eiezione. Sempre «на невзрыв»: le porte si aprono,
+    // le armi delle baie partono una alla volta senza spoletta armata, le porte si chiudono. Il serbatoio di baia resta, non si sgancia
+    if (c.getto && !getto_in_corso_ && !schianto_) {
+        const bool qualcosa = std::any_of(vive_.begin(), vive_.end(), [](int n) { return n > 0; });
+        if (!qualcosa) annota("GETTO: BAIE VUOTE");
+        else if (aereo_.a_terra()) annota("GETTO NEGATO: RUOTE A TERRA");   // come i circuiti d'arma col carrello compresso (29 §14.1)
+        else if (t - getto_armato_s_ > 2.0) {
+            getto_armato_s_ = t;
+            annota("GETTO: COPERCHIO ALZATO, ANCORA UNA VOLTA ENTRO 2 S");
+        } else {
+            getto_armato_s_ = -10.0;
+            getto_in_corso_ = true;
+            sgancio_chiesto_ = false;
+            // a coppie, una per lato: prima le principali, poi le laterali, perché l'aereo resti in equilibrio
+            da_gettare_.clear();
+            int n = 0;
+            for (const auto& [a, b] : {std::pair{0, 1}, std::pair{2, 3}})
+                for (int k = 0; k < std::max(vive_[static_cast<std::size_t>(a)], vive_[static_cast<std::size_t>(b)]); ++k) {
+                    if (k < vive_[static_cast<std::size_t>(a)]) da_gettare_.push_back({a, 1}), ++n;
+                    if (k < vive_[static_cast<std::size_t>(b)]) da_gettare_.push_back({b, 1}), ++n;
+                }
+            if (!baie_aperte_) {
+                baie_aperte_ = true;
+                baie_moto_ = BAIE_S;
+            }
+            chiudi_baie_tra_ = -1.0;
+            getto_prossimo_s_ = 0.0;
+            annota("GETTO D'EMERGENZA: " + std::to_string(n) + (n == 1 ? " ARMA" : " ARMI") + ", NON ARMATE");
+            segna("GETTO");
+        }
+    }
+    if (getto_in_corso_ && baie_aperte() && !schianto_) {
+        getto_prossimo_s_ -= dt;
+        while (getto_prossimo_s_ <= 0.0 && !da_gettare_.empty()) {
+            const auto i = static_cast<std::size_t>(da_gettare_.front().first);
+            da_gettare_.erase(da_gettare_.begin());
+            if (vive_[i] <= 0) continue;
+            --vive_[i];
+            const std::string& id = carico_montato_.baie[i].arma;
+            if (id == "kab500l" && kab_rimaste_ > 0) --kab_rimaste_;
+            Ordigno b;
+            b.d = inerti_.at(id).get();
+            b.id = 1000 + static_cast<int>(gettati_.size()) + gettati_a_terra_;
+            b.seme = static_cast<std::uint64_t>(b.id);
+            b.massa = b.d->massa;
+            const auto& s = aereo_.stato();
+            b.x = s.x + giu[0] * BAIA_M, b.y = s.y + giu[1] * BAIA_M, b.z = s.z + giu[2] * BAIA_M;
+            b.vx = vel[0] + giu[0] * eiettore_m_s(), b.vy = vel[1] + giu[1] * eiettore_m_s(), b.vz = vel[2] + giu[2] * eiettore_m_s();
+            gettati_.push_back(b);
+            getto_prossimo_s_ += GETTO_INTERVALLO_S;
+            annota("GETTATA " + b.d->nome + " DALLA " + baie_.baie[i].nome);
+            applica_carico();
+        }
+        if (da_gettare_.empty()) {
+            getto_in_corso_ = false;
+            chiudi_baie_tra_ = 1.0;   // come lo sgancio automatico: un secondo dopo l'ultima
+        }
+    }
+    const Riferimento nessuno;
+    for (auto& b : gettati_) {
+        Balistica::avanza(b, dt, nessuno, nessuno, ambito_armi(true, true));
+        if (b.esito != EsitoOrdigno::in_volo) {
+            ++gettati_a_terra_;
+            annota("A TERRA, INERTE: " + b.d->nome + (b.superficie == Superficie::acqua ? " IN ACQUA" : ""));
+        }
+    }
+    std::erase_if(gettati_, [](const Ordigno& b) { return b.esito != EsitoOrdigno::in_volo; });
 }
 
 Camera VoloProva::camera_corpo(const Posa& a, const Rettangolo& r, double destra, double giu) const {

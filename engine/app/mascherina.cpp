@@ -143,7 +143,7 @@ Mascherina Mascherina::crea(const Comandi& c, bool italiana, const std::string& 
         const double xp = MARGINE + u * 18.5;
         for (const auto& t : TASTIERINO) disegna_tasto(f, c, italiana, t.sc, xp + t.x * u, y0 + u * (1.3 + t.y), t.w * u, t.h * u, pn, pa);
         f.testi.push_back({MARGINE, y + 8.0, 8.0, "I TASTI SONO PER POSIZIONE FISICA: LA SCRITTA È QUELLA DI UNA TASTIERA " + std::string(italiana ? "ITALIANA" : "AMERICANA") + ". SI RIFÀ DA SOLA QUANDO CAMBI UN TASTO NELLE OPZIONI.", -1, false});
-        f.testi.push_back({MARGINE, y + 12.0, 8.0, "ESC È FISSO: TORNA INDIETRO, E IN VOLO APRE LA PAUSA. ALT+M: MUSICA ACCESA O SPENTA.", -1, false});
+        f.testi.push_back({MARGINE, y + 12.0, 8.0, "ESC È FISSO: TORNA INDIETRO, E IN VOLO APRE LA PAUSA. ALT+M: MUSICA ACCESA O SPENTA. ALT+B: GETTO D'EMERGENZA DEI CARICHI, DUE VOLTE IN 2 SECONDI.", -1, false});
         m.fogli.push_back(std::move(f));
     }
     // --- foglio 2: a grandezza vera, da ritagliare ---

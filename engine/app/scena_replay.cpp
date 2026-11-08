@@ -99,11 +99,18 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 73) live_->opzioni_gioco().regole.balistica_073 = false;
         if (letti >= 2 && a == 0 && (b < 73 || (b == 73 && k < 1))) live_->opzioni_gioco().regole.correzioni_0731 = false;
         if (letti >= 2 && a == 0 && b < 74) live_->opzioni_gioco().regole.effetti_074 = false;
+        if (letti >= 2 && a == 0 && b < 75) live_->opzioni_gioco().regole.carico_075 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }
     if (!nastro_.testa.stato.empty()) live_->imposta_stato(StatoTeatro::da_testo(nastro_.testa.stato));
     if (!nastro_.testa.piano.empty()) live_->imposta_piano(nastro_.testa.piano);
+    // 0.75: il carico e l'interfaccia di quel decollo. Il carico si controlla contro armi e baie, non contro la data: si rivede com'è stato volato
+    if (!nastro_.testa.carico.empty()) {
+        const CaricoMissione c = CaricoMissione::da_testo(nastro_.testa.carico);
+        if (const std::string e = verifica(c, live_->volo().armeria(), live_->volo().dati_baie(), std::nullopt); !e.empty()) throw std::runtime_error("replay: il carico non è valido: " + e);
+        live_->imposta_decollo(c, InterfacciaDecollo::da_testo(nastro_.testa.interfaccia));
+    }
     live_->decolla();
     obiettivo_ = nastro_.passi();
 }
