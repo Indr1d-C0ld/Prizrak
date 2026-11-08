@@ -1,0 +1,182 @@
+# Capitolo 6 — I teatri
+
+*Fonti: dossier 08 §3–4 (terreno e bersagli), dossier 05 §1.4–1.6 e §7 (forze e scenari sovietici), dossier 04 §5
+(difese NATO per teatro), con la confidenza indicata lì; visione del progetto §11. Come si vola nel teatro che c'è:
+volume 1, capitoli 4 e 12.*
+
+## Tre fronti, uno nel gioco
+
+La visione del progetto sceglie tre teatri (visione §11, §17), tutti in Europa e ai suoi margini, tutti nella Guerra
+fredda del 1983–89:
+
+| Teatro | Che cosa comprende | Stato |
+|---|---|---|
+| **Europa centrale** | Germania Ovest, il varco di Fulda, il Reno | **nel gioco**: il teatro di Fulda, 360 × 367 km, al 17 ottobre 1986 |
+| **Fianco nord e Baltico** | Norvegia settentrionale, il Kola, la Danimarca e gli stretti | *concept*: studiato nel dossier 08 §3.2, senza terreno né catalogo |
+| **Fianco sud e Iran** | Turchia orientale, gli Stretti, l'Iran nord-occidentale, il Golfo | *concept*: studiato nel dossier 08 §3.3, senza terreno né catalogo |
+
+Restano fuori, per scelta, l'Estremo Oriente, il confine cinese e l'Afghanistan: il gioco non mette in scena guerre
+vere, e quella dell'Afghanistan lo era (visione §2).
+
+L'omaggio agli originali si vede anche qui. *F-19 Stealth Fighter* aveva quattro teatri: Libia, Golfo Persico, Capo Nord
+ed Europa centrale (capitolo 1). Tre di loro, visti dall'altra parte, sono i nostri; la Libia no, perché per un pilota
+sovietico non sarebbe stata un nemico.
+
+## Europa centrale
+
+### Perché lì
+
+Per quarant'anni la NATO ha pensato che, se una guerra in Europa fosse cominciata, sarebbe cominciata in Germania. Il
+confine interno tedesco separava due eserciti schierati a pochi chilometri, e il terreno decideva le strade. Il **varco
+di Fulda** è una di quelle strade: dalla Turingia, fra il Vogelsberg e la Rhön, le valli della Werra, della Fulda e
+della Kinzig portano a Francoforte, la città dei comandi americani e dell'aeroporto dei rinforzi. Dal confine sono
+poco più di cento chilometri (dossier 08 §3.1, CALCOLO: Point Alpha–Francoforte 112 km).
+
+Che quella fosse la via principale verso Francoforte lo scrivevano già negli anni '60 (dossier 08 §4.5, [M]). Dal
+1972 alla fine della Guerra fredda il varco era affidato all'**11° reggimento di cavalleria corazzata** americano, con
+il comando a Fulda e un posto d'osservazione sul Rasdorfer Berg, **Point Alpha**, a ridosso del confine (dossier 08
+§4.5, [A]). Dietro stava il V Corpo, coi comandi a Francoforte.
+
+Ogni anno, dal 1969, l'esercitazione **REFORGER** portava dall'America alla Germania divisioni intere coi loro mezzi,
+per provare il rinforzo in caso di crisi: nel 1986 si chiamava «Certain Sentinel», nel 1988 «Certain Challenge», la
+più grande, con circa 125 000 uomini; nel 1989 non si tenne (riscontro dell'8/11/2026:
+https://en.wikipedia.org/wiki/Exercise_Reforger). Per il Patto era uno dei bersagli preferiti della ricognizione
+(dossier 18 §6).
+
+Le altre porte erano il corridoio di Hof, verso Norimberga e i siti dei Pershing II nel Württemberg, e il varco di
+Gottinga e Kassel, verso la Ruhr (dossier 08 §3.1).
+
+### Il terreno
+
+La Rhön (Wasserkuppe, 950 m) e il Thüringer Wald (Großer Beerberg, 982 m) stanno a cavallo del confine; il Vogelsberg
+a ovest; più in là Spessart, Taunus e Hunsrück. Fra le alture, le valli basse dei fiumi: i corridoi del volo radente,
+per chi attacca e per chi difende (dossier 08 §3.1, [M]).
+
+Dal lato della RDT il confine era una zona proibita di 5 km, una fascia di 500 m con recinzioni, fossi anticarro e
+torri, valichi illuminati di notte (dossier 08 §4.7, [A]). Per un pilota che esce a bassa quota è un riferimento che
+non si sbaglia.
+
+### Che cosa c'era da colpire
+
+Le priorità erano quelle dell'operazione aerea (capitolo 4), e il teatro le aveva tutte (dossier 08 §3.1):
+- **le armi nucleari a raggio intermedio**: i Pershing II di Mutlangen, Heilbronn e Neu-Ulm, schierati dal novembre
+  1983, e i missili da crociera di Wüschheim, nell'Hunsrück, operativi dal 1986 circa;
+- **le basi aeree**: Ramstein, Hahn, Spangdahlem, Bitburg, Zweibrücken e le basi tedesche, con gli aerei negli hangar
+  rinforzati;
+- **i radar e i centri** della difesa aerea (capitolo 5): la Wasserkuppe, Lauda, l'Erbeskopf;
+- **i ponti** sul Reno, da Bonn a Karlsruhe, e i grandi svincoli autostradali, per fermare i rinforzi;
+- **i depositi** di carburante e di munizioni.
+
+### I piani veri
+
+Il piano generale del Patto di Varsavia fino ai primi anni '80 prevedeva una breve difesa e poi una controffensiva
+profonda nell'Europa occidentale, con largo uso di armi nucleari di teatro (esercitazione «Sojuz-75»). L'esercitazione
+del 1979 nota come «Sette giorni al Reno», resa pubblica dalla Polonia nel 2005, immaginava una NATO che colpisce per
+prima e un Patto che risponde con armi nucleari su Germania Ovest, Benelux, Danimarca e Italia nord-orientale (dossier
+05 §7.1, [M]). Poi, dal 1987, la svolta difensiva (capitolo 4).
+
+Il gioco non mette in scena nessuna di queste guerre. In guerra fredda la posta è non farsi vedere; la guerra aperta,
+quando c'è, è la prima ora di un conflitto convenzionale che nessuno ha voluto (volume 1, capitolo 1).
+
+### Che cosa c'è nel gioco
+
+Il **teatro di Fulda**: 360 × 367 km, da 48,95° a 52,25° N e da 7,35° a 12,45° E, fra Assia, Baviera, Turingia e Sassonia,
+col confine in mezzo (volume 1, capitolo 12, §12.1.5). Il rilievo viene da Copernicus GLO-90, la copertura del suolo
+da CORINE 1990; strade, ferrovie e fiumi del 1986 da OpenStreetMap, corretti con le date d'apertura (nel 1986, per
+esempio, l'autostrada A66 non arrivava a Fulda). Città, aeroporti, centrali, basi, radar e batterie vengono da un
+catalogo con la fonte e la confidenza di ogni voce.
+
+La data è il **17 ottobre 1986**, con l'eclissi di Luna di quella sera, e i giorni dopo. La base del Prizrak, la Sosna,
+è a Ohrdruf, a 48 km dal confine (capitolo 3).
+
+Il teatro arriva più in là del varco. Nell'angolo ovest passa il Reno fra Magonza e Coblenza; nel catalogo ci sono il
+sito dei Pershing II di Waldheide, i missili da crociera di Wüschheim, le basi di Ramstein, Sembach e Zweibrücken.
+Restano fuori, oltre i bordi, Mutlangen e Neu-Ulm a sud, Hahn, Büchel, Spangdahlem e Bitburg a ovest.
+
+## Fianco nord e Baltico
+
+*Concept: niente di questa sezione è nel gioco.*
+
+### Perché lì
+
+All'estremo nord la penisola di **Kola** ospitava le basi della Flotta del Nord sovietica, a poche centinaia di
+chilometri dalla Norvegia. Per la NATO il fianco nord voleva dire tenere aperto il Mare di Norvegia ai rinforzi
+dall'America; per l'URSS, proteggere i sottomarini del Kola. Una presa rapida delle coste norvegesi settentrionali era
+compatibile con lo schieramento sovietico (dossier 05 §7.2, [M]); la Norvegia, da parte sua, prevedeva di distruggere le
+infrastrutture del Finnmark e di ripiegare sulla linea di Lyngen ([M]).
+
+Più a sud, il **Baltico** e gli stretti danesi: l'uscita della flotta sovietica del Baltico verso il Mare del Nord.
+
+### Il terreno
+
+Due mondi opposti (dossier 08 §3.2). Il nord è aspro: le Alpi di Lyngen oltre i 1800 m, fiordi profondi, valli
+incassate, d'inverno poche ore di luce. La Danimarca e lo Schleswig-Holstein sono piatti, sotto i 200 m: lì la
+copertura la dà la curvatura della Terra, non il terreno.
+
+### I neutrali
+
+La rotta diretta dal Kola a Troms passa sopra la **Finlandia** e la **Svezia**, neutrali. Le alternative sono la costa
+del Finnmark, lunga e sorvegliata, o la violazione: in una guerra fredda, una questione politica prima che militare
+(dossier 08 §3.2). È uno dei motivi per studiare questo teatro: le regole d'ingaggio diventano geografia.
+
+### Forze
+
+Sul Kola l'aviazione del fronte sovietica era scarsa e nel 1984 non vi si contavano Su-24 (dossier 05 §1.5, [A]): un
+aereo segreto rischierato lassù si giustificherebbe proprio così. Dall'altra parte (dossier 04 §5.2): i radar NADGE
+norvegesi degli anni '60, i Nike attorno a Oslo fino al 1991, gli HAWK norvegesi adattati (NOAH) su sei basi dal
+1987–89, gli F-16 di Bodø, gli E-3 a Ørland dal novembre 1983; in Danimarca i Nike chiusi nel 1983, otto squadriglie
+I-HAWK, il radar di Bornholm.
+
+### I riquadri proposti
+
+Due, perché Kola, Troms e Danimarca sono troppo lontani fra loro (dossier 08 §3.2, PROPOSTA): «Nordkalotten», circa
+390 × 400 km attorno a Bodø, Narvik e Tromsø; «Stretti danesi», circa 380 × 405 km dallo Jutland a Bornholm.
+
+## Fianco sud e Iran
+
+*Concept: niente di questa sezione è nel gioco.*
+
+### Perché lì
+
+A sud l'URSS confinava con la Turchia, membro della NATO, e con l'Iran, che dopo la rivoluzione del 1979 non era più
+alleato di nessuno ed era in guerra con l'Iraq dal 1980. Il timore americano, dopo l'invasione dell'Afghanistan, era
+una spinta sovietica verso il petrolio del Golfo. Nel 1980 un'esercitazione sovietica che simulava l'invasione
+dell'Iran preoccupò Washington (dossier 05 §7.3, [M]); gli Stati Uniti crearono una forza di rapido intervento, dal 1983
+il comando CENTCOM, e ancora nel 1989 un loro piano prevedeva un attacco sovietico attraverso l'Iran (dossier 04 §5.4,
+[M]).
+
+La CIA, nel dicembre 1983, stimava che l'URSS avesse forze sufficienti per invadere tutto l'Iran senza toccare quelle
+schierate contro la NATO e la Cina: 25 divisioni e circa 700 aerei tattici. L'opzione più facile era l'Azerbaigian
+iraniano; arrivare al Golfo chiedeva almeno un mese di preparazione, e il raggio degli aerei tattici limitava il
+sostegno finché non si fossero presi aeroporti iraniani (dossier 05 §7.3, [A]).
+
+### Il terreno
+
+L'Anatolia orientale è un altopiano oltre i 1500 m, attraversato dalla strada e dalla ferrovia Kars–Sarıkamış–Erzurum;
+l'Azerbaigian iraniano ha i vulcani Sahand e Sabalan, fino a 4800 m, e un lago di Urmia molto più grande di oggi; il
+Khuzestan è una pianura sotto gli Zagros (dossier 08 §3.3). Le quote alte cambiano le prestazioni dei motori: un
+dettaglio che il modello di volo dovrà sentire.
+
+### Forze
+
+In Turchia (dossier 04 §5.3): i Nike attorno a Istanbul, gli E-3 a Konya dall'ottobre 1983, gli F-4E e gli F-104, i
+primi F-16 dal 1987; dei radar e degli HAWK turchi degli anni '80 le fonti trovate dicono poco. In Iran (dossier 04
+§5.4) una difesa irregolare: pochi F-14 efficienti con pochi missili Phoenix, HAWK in stato incerto, molti cannoni, i
+missili cinesi HQ-2 dal 1986–87.
+
+Nel Golfo la presenza americana del 1987–88 è quella vera (visione §17): gli E-3 americani e sauditi, la scorta alle
+petroliere dell'operazione **Earnest Will** dal luglio 1987, l'operazione **Praying Mantis** del 18 aprile 1988. Questi
+sono fatti di contesto; il gioco non ricostruisce quegli scontri (capitolo 9).
+
+### I riquadri proposti
+
+Da quattro a cinque (dossier 08 §3.3, PROPOSTA): Anatolia orientale, Stretti turchi, Azerbaigian iraniano, Khuzestan
+con Kharg, e facoltativo Hormuz. Il Golfo sta oltre il raggio senza rifornimento in volo da qualunque base sovietica:
+1250 km da Kyurdamir a Kharg (CALCOLO). Il rifornimento in volo, per ora, non è nel gioco.
+
+## Che cosa non c'è ancora
+
+- Il fianco nord e il fianco sud: niente terreno, niente catalogo, niente missioni.
+- Oltre i bordi del teatro di Fulda: Mutlangen e Neu-Ulm, le basi dell'Eifel e dell'Hunsrück, il Reno a valle di
+  Coblenza.
+- Gli anni diversi dal 1986: la difesa cambia molto fra il 1983 e il 1989 (capitolo 5), ma il gioco oggi ne ha uno.

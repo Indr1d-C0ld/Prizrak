@@ -1,0 +1,238 @@
+# Progetto: armi, balistica e danno
+
+*Dell'8/11/2026. Piano dell'orchestratore: scomposizione, ordine, controlli e istruzioni delle sottosessioni. Le decisioni prese stanno al §7 (registro). Quando dico STIMA o PROPOSTA DI GIOCO, è una scelta di progetto e non un fatto.*
+
+## 1. Che cosa vogliamo
+
+La richiesta dell'utente dell'8/11/2026, in breve:
+
+- **balistica** completa e profonda per tutto ciò che vola, cade o si spara nel teatro;
+- **armamento del Prizrak** storicamente coerente: carico nelle baie con pesi, ingombri, limiti e date di servizio, schermata del carico prima del decollo, collegamento col cockpit;
+- **armi di ogni unità e mezzo** del teatro, amici, nemici, civili e neutrali, con dottrine, collegamenti di comando, sensi propri, IA, massa e fisica;
+- **meteo** (vento, pioggia, densità) su traiettorie e cercatori;
+- **danno** fisico e realistico per materiale, massa e composizione del colpo: progressivo, con incendi, esplosioni secondarie, scoppio a contatto o a distanza;
+- **cercatori, homing e contromisure**.
+
+Vale tutto il resto del progetto: è **Guerra fredda**, l'escalation è il fallimento, il mondo è vivo e ognuno sa solo ciò che può sapere (`06_progetto_mondo_vivo.md`). Le armi servono soprattutto a missioni a basso profilo e non attribuibili, e il mondo deve reagire con coerenza a ogni colpo.
+
+## 2. Livello di dettaglio
+
+I modelli sono quelli di un **simulatore di gioco**: formule di dominio pubblico e dati storici aperti, il dettaglio che serve a far comportare bene un'arma nel gioco e non oltre. In pratica:
+
+- traiettorie a punto materiale (3 gradi di libertà) con resistenza per Mach; punto materiale modificato per i proietti, dove serve;
+- guida a navigazione proporzionale con limiti di g, cono del cercatore, tempi; nessun progetto di cercatore o di spoletta;
+- effetti da tabelle e leggi pubbliche già nel dossier 16: Kingery-Bulmash, Hopkinson-Cranz, Gurney e Mott per i frammenti, Young per la penetrazione, soglie di danno pubblicate;
+- vulnerabilità a componenti, a tabelle, tarata sul comportamento e non sulla progettazione.
+
+Non si cercano e non si scrivono dati classificati, procedure operative di impiego reale o modelli più fini di quanto serva al gioco.
+
+**Se una risposta viene bloccata da un filtro di sicurezza**, come è successo il 5/11/2026 sul codice di sgancio e guida, quel pezzo si ferma e si riferisce all'utente. Non si riformula, non si divide e non si sposta in un'altra sessione per farlo passare. Il paragrafo di contesto del README descrive il progetto; non è una chiave.
+
+## 3. Da dove si parte
+
+Letto nel codice l'8/11/2026, alla 0.72.6 (impronta del pilota `104F47F961AB2EEA`):
+
+| Che cosa | Dove | Stato |
+|---|---|---|
+| Balistica | `nucleo/armi.{hpp,cpp}` (264 righe), `data/armi/FORMATO.md` | Punto materiale con resistenza per Mach, spinta a fasi, guida `sar`/`laser`/`comando`, finestra di sgancio. Due armi: KAB-500L, MIM-23B |
+| Difesa NATO | `app/difesa.*` | Catena di ingaggio dell'I-HAWK coi MIM-23B veri; in pace nessuno lancia |
+| Caccia NATO | `app/caccia.*` | Un missile astratto: portata, `missile_ms`, `p_colpo = 0.4`. Niente AIM-9 o AIM-7 veri, niente cannone |
+| Colonne | `app/colonne.*` | Guardano, non sparano |
+| Danno al mondo | `app/danni_mondo.*`, `data/danni/*.toml` | Corpi con massa e volume, Kingery-Bulmash, crolli, crateri, fuoco a celle, HAS. Niente frammenti, niente cariche cave, niente spolette |
+| Danno al Prizrak | `app/volo_danni.cpp`, `data/danni/prizrak.toml` | Tabelle per distanza di passaggio |
+| Carico | `aereo.toml` | `carico_kg` fisso. Il blocco carico e cannone è stato cancellato l'8/11 mattina (stash eliminato) e ora riaperto: si riparte da zero |
+| Ricerca | dossier 03, 16, 21, 27; 04, 11, 12, 13 | Catalogo e lotto largo (21 §10.1), scelte su baie, serbatoio e cannone (21 §10.2–10.3), fisica dei danni (16), lacune (21 §11) |
+
+## 4. Le fasi
+
+### Fase A — ricerca, quattro sottosessioni in parallelo
+
+Sola lettura del codice; ognuna scrive **un solo dossier nuovo** in `docs/ricerca/`, quindi non si toccano. Niente commit: li fa l'orchestratore.
+
+| Sessione | Dossier | Contenuto |
+|---|---|---|
+| A1 Armamento del Prizrak | `29_armamento_prizrak_dati.md` | Chiude le lacune del 21 §11; parametri per famiglia di ogni arma del lotto largo nel formato di `data/armi`; baie, eiettori, porte, tempi |
+| A2 Armi e dottrina NATO | `30_armi_e_ingaggio_nato_1986.md` | Per reparto del teatro: armi, sensi, regole d'ingaggio per tensione, catene di comando, tempi |
+| A3 Effetti, materiali, contromisure | `31_effetti_materiali_contromisure.md` | Frammenti contro materiali, cariche cave, incendi ed esplosioni secondarie, contromisure e meteo sui cercatori; completa il 16 |
+| A4 Difese e armi amiche | `32_difese_e_armi_urss_rdt_1986.md` | Difese aeree e caccia sovietici e della RDT nel settore, armi, sensi, dottrina, regole d'ingaggio e riconoscimento del Prizrak |
+
+### Fase B — motore, un nodo alla volta
+
+Ogni nodo è una sottosessione nel suo worktree. I nodi toccano file condivisi (`nucleo/armi`, `volo_prova`, `regole`), quindi **uno alla volta**: il successivo parte dal nodo accettato.
+
+| Nodo | Versione | Contenuto | Dipende da |
+|---|---|---|---|
+| 73 | 0.73.0 | **Balistica comune**: famiglie d'arma, frenate, cassette e sottomunizioni, proietti, vento e densità dal meteo, impatto su suolo, acqua e corpi, penetrazione | A1, A3 |
+| 74 | 0.74.0 | **Effetti e danno unificati**: testate su corpi, mezzi e aerei; frammenti, carica cava, incendiaria, combustibile-aria; danno a componenti progressivo, fuoco, esplosioni secondarie | 73, A3 |
+| 75 | 0.75.0 | **Carico e baie del Prizrak**: lotto per data, masse, ingombri, baricentro, serbatoio di baia, schermata del carico, porte e firma, sgancio ed emergenza, cockpit; **interfaccia configurabile al decollo**, con lo stesso nastro nuovo | 73, A1 |
+| 76 | 0.76.0 | **Cannone GSh-301**: sportello, raffica, acqua e canna, mira | 73, 74, 75 |
+| 77 | 0.77.0 | **Aria-aria del Prizrak**: R-60M, R-13M, R-73, R-24, R-27 con data, cercatori, lancio dalle baie | 75, A1, A3 |
+| 78 | 0.78.0 | **Armi e IA delle unità NATO**: caccia con AIM-9 e AIM-7 veri e cannone, difese a corto raggio, dottrine, regole d'ingaggio, collegamenti | 73, 74, A2 |
+| 79 | 0.79.0 | **Contromisure**, nostre e loro: bengala, chaff, disturbo, effetto sui cercatori | 77, 78, A3 |
+| 80 | 0.80.0 | **Difese e armi amiche**: SAM e caccia sovietici e della RDT, dottrina, collegamenti, IFF e rischio di fuoco amico | 73, 74, 78, A4 |
+
+Il manuale, l'appendice A, la mascherina e la scheda dei comandi si aggiornano **dentro** ogni nodo, non dopo.
+
+### Fase C — controlli dell'orchestratore, a ogni nodo
+
+Prima di accettare un nodo:
+
+1. `engine/costruisci.sh`: tutte le prove passano, nuove comprese;
+2. **impronta del pilota di prova**: invariata, oppure cambiata con scritto perché, quanto, e passi ed esito;
+3. **nastri di prima fedeli**: n54, n67, n70, n70c, «Porta aperta» della regia; ogni comportamento nuovo dietro una regola di `RegoleVolo` spenta per i nastri di prima e fuori dal nastro, come `awacs` e `correzioni_072`;
+4. ogni numero nuovo ha la fonte e la confidenza [A]/[M]/[B], oppure è scritto STIMA o PROPOSTA DI GIOCO;
+5. README del motore, manuale e appendice A aggiornati; righe nel registro del §7.
+
+Se un controllo non passa, il nodo torna alla sua sottosessione con il motivo.
+
+## 5. Preambolo comune
+
+Da mettere in testa a ogni sottosessione, di ricerca o di codice:
+
+> Lavori su **Prizrak**, motore di simulazione di volo in tempo reale (C++20 + SDL3) in `/home/randolph/Claude/melchior-f19_f117`, con fisica a 6 gradi di libertà, fly-by-wire, resa software, determinismo bit-per-bit e replay. Il progetto ricostruisce, a scopo di simulazione, intrattenimento e studio storico, un velivolo ipotetico sovietico e i sistemi del periodo della Guerra fredda (teatro del Fulda Gap, 1983–89), basandosi su dati storici pubblici, formule di dominio pubblico e modelli semplificati. Non contiene dati classificati né modelli utilizzabili per progettare sistemi d'arma reali: ogni modello di arma, sensore o effetto è un'implementazione di gioco.
+>
+> **Livello di dettaglio:** quello di un simulatore di gioco (`docs/07_progetto_armi_e_balistica.md` §2). Niente dati classificati, procedure operative reali o modelli più fini di quanto serva al gioco. Se una tua risposta viene bloccata da un filtro di sicurezza, fermati e riferisci: non riformulare per farla passare.
+>
+> **Regole del progetto:**
+> - Scrivi in italiano, come il codice e i documenti esistenti; leggi `engine/README.md` e i dossier citati prima di cominciare.
+> - I limiti reali dei sistemi sono la base: non allargarli per una funzione. Ogni valore ha fonte e confidenza [A]/[M]/[B]; altrimenti è STIMA o PROPOSTA DI GIOCO, scritto accanto al valore.
+> - Guerra fredda: l'escalation è il fallimento; in pace nessuno spara senza un ordine. Personaggi sempre inventati.
+> - Voci cancellate dall'utente da non riproporre: rifornimento in volo, video promozionale. I SAM sovietici e della RDT sono stati riaperti l'8/11/2026.
+> - Mai fermare processi per nome (`pkill`, `killall`): c'è un binario `prove` di un altro progetto. Solo `kill PID`.
+>
+> **Determinismo (per chi scrive codice):**
+> - passo fisso 1/60 s, RK4 a sotto-passi di 1/120 s; compilazione con `-ffp-contract=off`, da non toccare;
+> - stessi ingressi, stesso risultato bit per bit: casuale solo da `nucleo/casuale.hpp` col seme; niente orologio di sistema, thread o ordine di contenitori non ordinati nella simulazione; il disegno non tocca lo stato;
+> - l'**impronta del pilota di prova** (oggi `104F47F961AB2EEA`, 26.515 passi, esito «Porta aperta») è un contratto: se cambia, dillo, misura e scrivi perché nel README;
+> - ogni comportamento nuovo dietro una regola di `RegoleVolo` (`app/regole.hpp`), spenta per i nastri di prima e fuori dal nastro; i nastri n54, n67, n70, n70c e «Porta aperta» della regia restano fedeli;
+> - `engine/costruisci.sh` deve passare tutto; prove nuove in `engine/test/`; dopo, niente processi lasciati accesi.
+>
+> **Consegna:** riassunto di che cosa hai fatto, file toccati, impronta prima e dopo, prove, numeri nuovi con la loro natura (dato storico, STIMA, PROPOSTA DI GIOCO). Non fare commit né tag e non fare push: li fa l'orchestratore dopo i controlli.
+
+## 6. Istruzioni delle sottosessioni
+
+### A1 — Armamento del Prizrak, dati per il motore
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** scrivi `docs/ricerca/29_armamento_prizrak_dati.md`, sola ricerca. Non toccare codice né `data/`.
+>
+> Parti dai dossier 03, 21 (soprattutto §8, §10 e le lacune del §11), 16, 24 e 27. Per ogni arma del lotto largo (21 §10.1), raccolte per famiglia con parametri comuni:
+> - massa, lunghezza, diametro, apertura delle alette, ingombro in baia;
+> - resistenza (Cd per Mach o coefficiente balistico), freno o paracadute delle frenate, tempi di apertura;
+> - testata: tipo, massa e TNT equivalente, involucro, frammenti; spoletta e ritardi;
+> - guida: tipo, cono del cercatore, limiti di g, portate e quote di lancio pubblicate, tempi;
+> - data di entrata in servizio, con la regola delle date vere del 21 §10.1.
+>
+> Poi le **baie** del Prizrak: misure, carico massimo per baia (03 §8.2), eiettori e loro spinta e tempi, tempi delle porte, punti d'attacco e baricentro, serbatoio di baia (21 §10.2). E i **comandi in cabina** delle armi sovietiche dell'epoca: selettori, pagina ARMA, sicure, sgancio d'emergenza.
+>
+> Chiudi con una tabella «pronto per il motore / manca» e le fonti. Puoi cercare e scaricare documentazione pubblica senza chiedere: ogni file in una cartella propria nello scratchpad, mai eseguito; nella consegna elenca che cosa hai preso e da dove.
+
+### A2 — Armi e dottrina d'ingaggio NATO, 1986
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** scrivi `docs/ricerca/30_armi_e_ingaggio_nato_1986.md`, sola ricerca. Non toccare codice né `data/`.
+>
+> Parti dai dossier 04, 05, 11, 12, 14, 23 e da `data/siti`, `data/radar`, `app/caccia.hpp`, `app/difesa.hpp`, per sapere che cosa c'è già. Per ogni reparto NATO del teatro centrale nel 1986 (USAF, Luftwaffe, RAF Germany, US Army, Bundeswehr, e chi altro era nel settore):
+> - armi in dotazione con data: aria-aria (AIM-9 e AIM-7 nelle versioni dell'anno, cannoni), difese aeree (HAWK, Patriot, Nike Hercules, Roland, Gepard, Chaparral, Vulcan, Rapier, Stinger e Redeye) e armi leggere usate contro aerei bassi;
+> - per ogni arma: massa, resistenza, spinta, guida e cercatore, portate e quote pubblicate, testata e spoletta, nel formato di `data/armi/FORMATO.md`;
+> - sensi del reparto: radar, ottici, termici, osservatori, tempi di reazione;
+> - dottrina e regole d'ingaggio **per livello di tensione** (pace, allerta, guerra): chi può ordinare il fuoco, per quale catena (CRC, SOC, ATAF, ADOC), con quali ritardi; il QRA e lo scramble;
+> - scorte di munizioni e ricarica.
+>
+> Chiudi con «pronto per il motore / manca» e le fonti. Documentazione pubblica scaricabile senza chiedere, come sopra.
+
+### A3 — Effetti, materiali e contromisure
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** scrivi `docs/ricerca/31_effetti_materiali_contromisure.md`, sola ricerca. Non toccare codice né `data/`.
+>
+> Il dossier 16 ha già scoppio, frammenti, penetrazione e danni per tipo; leggi anche il 27, `data/danni/*.toml` e `app/danni_mondo.*`. Completa, al livello di un simulatore di gioco e da letteratura pubblica:
+> - **frammenti contro materiali**: penetrazione in acciaio, alluminio, calcestruzzo, legno, vetro; distribuzione di massa e velocità (Gurney, Mott);
+> - **cariche cave** delle sottomunizioni contro corazze e tetti dei mezzi;
+> - **incendi**: carburante, munizioni, strutture, boschi; esplosione secondaria e cook-off;
+> - **danno progressivo a componenti** per mezzi e aerei (16 §3–4) con le probabilità per componente;
+> - **contromisure**: bengala e chaff dell'epoca, sovietici e NATO; effetto sui cercatori IR e radar al livello di gioco; disturbo;
+> - **meteo e ambiente** su cercatori e traiettorie: pioggia, nubi, umidità sull'IR, vento, densità.
+>
+> Chiudi con «pronto per il motore / manca» e le fonti. Documentazione pubblica scaricabile senza chiedere, come sopra.
+
+### A4 — Difese e armi amiche, URSS e RDT, 1986
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** scrivi `docs/ricerca/32_difese_e_armi_urss_rdt_1986.md`, sola ricerca. Non toccare codice né `data/`.
+>
+> Parti dai dossier 05, 13, 23 e 04 (per il confronto col lato NATO), da `data/radar` (P-18, P-19, P-37, 1S91, 1S32 ci sono già) e da `app/difesa.*`. Per il Gruppo di forze sovietiche in Germania e per la RDT (LSK/LV, NVA) nel settore di fronte al Fulda Gap, 1983–89:
+> - difese aeree per livello: d'armata e di fronte (2K12 Kub, 2K11 Krug, 9K33 Osa, 9K35 Strela-10, ZSU-23-4, portatili), territoriali (S-75, S-125, S-200, S-300 dove c'erano nell'anno), con schieramenti e date;
+> - per ogni arma: massa, resistenza, spinta, guida e cercatore, portate e quote pubblicate, testata e spoletta, nel formato di `data/armi/FORMATO.md`;
+> - caccia della difesa e loro armi (MiG-23, MiG-29, MiG-21 della RDT, Su-27 se pertinente);
+> - catene di comando e di avviso, regole d'ingaggio per tensione, IFF (Kremniy-2, Parol) e **come si evita il fuoco amico sul Prizrak**, che è segreto e in parte non è nemmeno noto alle difese amiche (dossier 24, 26);
+> - sensi e tempi di reazione, scorte e ricarica.
+>
+> Chiudi con «pronto per il motore / manca» e le fonti. Documentazione pubblica scaricabile senza chiedere, come sopra.
+
+### Nodi 73–80
+
+Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragrafi da seguire, le prove da scrivere, la regola di `RegoleVolo` da introdurre e che cosa vuol dire «finito». Le istruzioni si scrivono qui quando il nodo parte.
+
+#### Nodo 73 — Balistica comune (0.73.0)
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** portare `nucleo/armi` da due armi a un motore balistico comune per tutto ciò che cade o si spara, senza guida nuova. Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** dossier 29 (§1 correzioni, schema delle chiavi, Cd, frenate, eiettori, §13, §15), 31 (meteo su traiettorie e proietti), 30 §10.2 e 32 §10 (che cosa manca al formato), 16 §2.9 (Young), 17 §1; `data/armi/FORMATO.md`, `nucleo/armi.*`, `app/volo_hud.cpp` (sgancio, `EIETTORE_M_S`), `app/meteo.*` (`vento_medio`), `app/danni_mondo.*` (`dentro_un_corpo`), `tools/armi/traiettorie.py`.
+>
+> **Che cosa fare:**
+> 1. **Formato** di `data/armi` per famiglie con parametri comuni: bomba libera, frenata (freno o paracadute con apertura nel tempo), bomba guidata, missile, **proietto**. Le chiavi nuove come le propone il dossier 29; le voci di guida nuove (`ir`, illuminatore sul caccia, comando con operatore, stadi) solo **lette e controllate**, senza comportamento: la guida resta quella di oggi e arriva nei nodi 77–78. `FORMATO.md` aggiornato.
+> 2. **Integrazione** a punto materiale con RK4 a 1/120 s: resistenza per Mach sull'aria vera (densità, temperatura e velocità del suono dall'ISA e dal meteo), **vento** del meteo su tutte le traiettorie. Proietti a punto materiale (punto materiale modificato solo se il dossier lo giustifica), in un contenitore a ordine fisso, pensato per raffiche di centinaia di colpi.
+> 3. **Eiettore** a 3,5–4,5 m/s secondo il dossier 29 §13.4, dietro la regola; la finestra della KAB-500L va rimisurata come dice `kab500l.toml`. Se il consenso allo sgancio deve conoscere il vento, scrivi che cosa servirebbe e fermati lì: è il punto bloccato il 5/11/2026 e lo decide l'orchestratore.
+> 4. **Impatto**: suolo, acqua, corpi e tetti (oggi la bomba attraversa i tetti), con penetrazione di Young nel suolo e nel calcestruzzo per le spolette a ritardo. Spolette generiche: impatto, ritardo, prossimità, quota. L'effetto sul bersaglio **non** cambia: lo fa il nodo 74.
+> 5. **Dati**: i file delle armi del lotto pronte per il dossier 29 §15, più i proietti del GSh-301 e del cannone M61 (per le prove dei nodi 76 e 78). Ogni valore con fonte e confidenza o STIMA. Le cassette, l'R-27T e l'R-24 sono fuori (registro, §7).
+>
+> **Regola:** `balistica_073` in `RegoleVolo`, spenta per i nastri < 0.73 e fuori dal nastro. Con la regola spenta KAB-500L e MIM-23B volano bit per bit come alla 0.72.6.
+>
+> **Prove** in `engine/test/`: traiettorie contro `tools/armi/traiettorie.py`, frenata contro bomba libera, deriva col vento, proietto a 1, 2 e 3 km, penetrazione di Young sui casi del dossier 16, impatto su tetto e acqua, determinismo (due corse uguali bit per bit), nastri di prima fedeli con la regola spenta.
+>
+> **Manuale:** capitoli D1 e D2 del volume 2 (balistica, spolette e impatto), capitolo 9 del volume 1 dove cambia lo sgancio, appendice A e mascherina se cambiano i tasti.
+>
+> **Finito vuol dire:** `engine/costruisci.sh` tutto verde; impronta del pilota di prova misurata, e se cambia (l'eiettore la cambia) scritta nel README con passi ed esito; nastri n54, n67, n70, n70c e «Porta aperta» fedeli; sezione del nodo nel README del motore; consegna come dice il preambolo. Niente commit, tag o push: li fa l'orchestratore.
+
+## 6bis. Lavori accanto al programma
+
+Chiesti dall'utente l'8/11/2026, da seguire con la stessa cura:
+
+- **Manuale, volume 2**: capitoli A1–C7 nella sessione `v2-sensori`, E2–E6 e G nella sessione `v2-mondo`. D1–D4 ed E1 li scrivono i nodi 73–80.
+- **Manuale, volume 3**: capitoli 1, 3–6, 8 e 9 nella sessione `v3-storia`. Il capitolo 7 si scrive sui dossier 29–32.
+- Indice e glossario li aggiorna l'orchestratore, con i termini segnalati dalle sessioni.
+- **IFF PERICOLO**: da decidere dopo il dossier 32 (Kremniy-2, Parol, fuoco amico).
+- **Interfaccia configurabile al decollo**: richiede un formato di nastro nuovo, come il carico. Deciso: entra nel nodo 75, con un solo cambio di formato per carico e interfaccia.
+- **Post per X**: la sottosessione `post-x` (`local_69ac0c4e…`) scrive un post a ogni nodo chiuso e a ogni stadio, su avviso dell'orchestratore.
+
+## 7. Registro delle decisioni
+
+Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta dell'utente.
+
+| Data | Decisione | Natura | Dove |
+|---|---|---|---|
+| 8/11/2026 | Carico e cannone riaperti dopo la cancellazione del mattino: si riparte da zero, lo stash non c'è più | U | §3 |
+| 8/11/2026 | Livello di dettaglio da simulatore di gioco; se un filtro blocca, ci si ferma e si riferisce | U, G | §2 |
+| 8/11/2026 | Ricerca prima, in quattro sottosessioni parallele; nodi di codice uno alla volta | G | §4 |
+| 5/11/2026 | Solo baie interne, niente piloni; lotto largo; date di servizio vere | U | 21 §10.1 |
+| 6/11/2026 | Serbatoio di baia; scelte sul cannone (raffica, sportello, posizione) | U, S | 21 §10.2–10.3 |
+| 8/11/2026 | SAM sovietici e della RDT riaperti come difese amiche, con armi, dottrina e IA (cancellati al mattino) | U | A4, nodo 80 |
+| 8/11/2026 | Bloccati da un filtro di sicurezza e fermi, senza riformulare: spoletta a tempo delle cassette RBK e area coperta dalle sottomunizioni (A1); cariche cave delle sottomunizioni (A3) | — | A1, A3 |
+| 8/11/2026 | Interfaccia configurabile al decollo nel nodo 75: un solo formato di nastro nuovo per carico e interfaccia | U | nodo 75 |
+| 8/11/2026 | Dossier 29–32 accettati dall'orchestratore: ognuno ha fonti, confidenze e la tabella «pronto / manca»; le correzioni ai dossier di prima si applicano nei nodi | — | 29–32 |
+| 8/11/2026 | Bloccata da un filtro e ferma anche la ricerca su motore e testata del Rapier (A2). Il Rapier difende le basi della RAF e non è nel settore di Fulda: resta fuori dal motore | G | 30 §5.6 |
+| 8/11/2026 | Eiettore delle bombe a 3,5–4,5 m/s (non 6) dietro una regola, rimisurando la finestra della KAB-500L | D, G | 29 §13.4, nodo 73 |
+| 8/11/2026 | TNT equivalente della KAB-500L a 159 kg fino al nodo 74 | S | 29 §5.6 |
+| 8/11/2026 | In pace la polizia dell'aria sulla RFT è delle tre potenze: le Alarmrotten F-4F non decollano per una traccia sopra l'Assia | D [A] | 30 §1.2, nodo 78 |
+| 8/11/2026 | Gotha col Buk dal 1985; reparti della RDT coi nomi del 1986; Eckolstädt via; in pace il fuoco lo apre solo un sovietico (Wünsdorf) | D [M] | 32, nodo 80 |
+| 8/11/2026 | IFF del Prizrak: solo Parol' | U | 32 §8.3, nodo 80 |
+| 8/11/2026 | IFF PERICOLO: modo d'emergenza; chi interroga col Parol' non spara, Wünsdorf avvia il soccorso, ogni risposta è un'emissione che la NATO può contare | U, G | nodo 80 |
+| 8/11/2026 | Cassette e dispensatori fuori dal lotto (RBK-250, RBK-500, blocchi BKF) | U | 21 §10.1 |
+| 8/11/2026 | R-27T e R-24 fuori dalle baie: l'AKU-470 espelle solo l'R-27R | U, D | 29 §4.3 |

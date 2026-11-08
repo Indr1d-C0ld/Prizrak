@@ -71,3 +71,25 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **RIT** | Il modo «ritorno» del calcolatore: HUD, pagine e SAU in ROTTA guidano alla Sosna (capitolo 4, §4.8) |
 | **Sequenza dei serbatoi** | L'ordine in cui il carburante si prende dai serbatoi: AUT tiene il baricentro, MAN lo sposta (capitolo 2, §2.4) |
 | **ZGS** | Il posto comando centrale della difesa aerea della RDT, a Fürstenwalde: il centro dell'est nel quadro (capitolo 10) |
+| **VVS** | (ВВС) Forze aeree sovietiche, a cui appartiene il Prizrak (volume 3, capitolo 4) |
+| **PVO** | (ПВО) Difesa aerea sovietica: quella del territorio e quella delle truppe (volume 3) |
+| **GSVG** | (ГСВГ) Gruppo di forze sovietiche in Germania, comando a Wünsdorf (volume 3) |
+| **RDT, RFT** | Repubblica democratica tedesca, a est; Repubblica federale di Germania, a ovest |
+| **ICAO** | Organizzazione dell'aviazione civile internazionale: codici degli aeroporti e regole del traffico civile |
+| **CENTCOM** | Comando americano per il Medio Oriente e il Golfo, dal 1983 (volume 3, capitolo 6) |
+| **Izdeliye** | (изделие, «prodotto») Il numero di fabbrica con cui l'industria sovietica chiamava un aereo: per il Prizrak T-6S (volume 3, capitolo 3) |
+| **MFI, I-90** | Il programma sovietico del caccia di quinta generazione degli anni '80, da cui nasce il MiG 1.44 (volume 3, capitolo 3) |
+| **ASCC** | Comitato di coordinamento interalleato che dava i nomi in codice NATO agli aerei sovietici, come «Fathom» (volume 3, capitolo 3) |
+| **БАП, АПИБ, ОШАП, ОРАП, ИАП** | Reggimenti sovietici: bombardieri, cacciabombardieri, assalto (autonomo), ricognizione (autonomo), caccia (volume 3, capitolo 4) |
+| **ВВАУЛ** | Scuola superiore militare di volo per piloti, dove si formavano gli ufficiali piloti sovietici (volume 3, capitolo 4) |
+| **NADGE, GEADGE** | La rete radar e di comando della difesa aerea NATO in Europa; GEADGE è la sua parte tedesca (volume 3, capitolo 5) |
+| **SOC** | Sector Operations Centre: il centro che conduce la difesa aerea di un settore NATO e assegna caccia e missili (volume 3, capitolo 5) |
+| **2ATAF, 4ATAF, AAFCE** | Le due forze aeree tattiche alleate dell'Europa centrale, a nord e a sud, e il comando che le riunisce (volume 3, capitolo 5) |
+| **SACEUR** | Il comandante supremo alleato in Europa |
+| **AFNORTH, AFCENT, AFSOUTH** | I comandi NATO del nord, del centro e del sud Europa (volume 3, capitolo 6) |
+| **MEZ, FEZ** | Zona d'ingaggio dei missili e zona d'ingaggio dei caccia: dove spara la difesa a terra e dove intercettano gli aerei (volume 3, capitolo 5) |
+| **Weapons hold, tight, free** | Stati delle armi della difesa aerea: si spara solo per difendersi; solo a ciò che è identificato ostile; a tutto ciò che non è identificato amico (volume 3, capitolo 5) |
+| **Mode 4** | Il modo cifrato dell'IFF NATO: la risposta giusta dice «amico» e non si imita (volume 3, capitolo 5) |
+| **PIP** | Product Improvement Program: i miglioramenti successivi degli HAWK, PIP I e PIP II (volume 3, capitolo 5) |
+| **NOAH** | Norwegian Adapted HAWK: gli HAWK norvegesi su basi aeree, dagli anni '80 (volume 3, capitolo 6) |
+| **REFORGER** | L'esercitazione annuale americana che portava truppe in Germania per rinforzare la NATO, fino al 1993 (volume 3, capitoli 5 e 9) |
