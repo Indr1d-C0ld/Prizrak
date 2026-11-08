@@ -65,12 +65,7 @@ Ogni nodo è una sottosessione nel suo worktree. I nodi toccano file condivisi (
 | 73 | 0.73.0 | **Balistica comune**: famiglie d'arma, frenate, cassette e sottomunizioni, proietti, vento e densità dal meteo, impatto su suolo, acqua e corpi, penetrazione | A1, A3 |
 | 74 | 0.74.0 | **Effetti e danno unificati**: testate su corpi, mezzi e aerei; frammenti, carica cava, incendiaria, combustibile-aria; danno a componenti progressivo, fuoco, esplosioni secondarie | 73, A3 |
 | 75 | 0.75.0 | **Carico e baie del Prizrak**: lotto per data, masse, ingombri, baricentro, serbatoio di baia, schermata del carico, porte e firma, sgancio ed emergenza, cockpit; **interfaccia configurabile al decollo**, con lo stesso nastro nuovo | 73, A1 |
-| 76 | 0.76.0 | **Cannone GSh-301**: sportello, raffica, acqua e canna, mira | 73, 74, 75 |
-| 77 | 0.77.0 | **Aria-aria del Prizrak**: R-60M, R-13M, R-73, R-27R con data, cercatori, lancio dalle baie | 75, A1, A3 |
-| 77b | — | **Guidate aria-superficie del Prizrak**: Kh-25ML, Kh-29L/T, Kh-58, Kh-25MP, KAB-500Kr, KAB-1500; mancava nel piano. Numero e posto li fissa il progetto A5 | 75, A1, A5 |
-| 78 | 0.78.0 | **Armi e IA delle unità NATO**: caccia con AIM-9 e AIM-7 veri e cannone, Nike e Patriot, difese a corto raggio, dottrine, regole d'ingaggio, collegamenti | 73, 74, A2 |
-| 79 | 0.79.0 | **Contromisure**, nostre e loro: bengala, chaff, disturbo, effetto sui cercatori | 77, 78, A3 |
-| 80 | 0.80.0 | **Difese e armi amiche**: SAM e caccia sovietici e della RDT, dottrina, collegamenti, IFF e rischio di fuoco amico | 73, 74, 78, A4 |
+| 76–84 | 0.76.0–0.84.0 | **Rifatti dal progetto `docs/08_progetto_puntamento_e_cannone.md` §8**, ordine A scelto dall'utente l'8/11/2026: 76 aggancio e puntamento, 77 guidate aria-superficie, 78 IRST e casco, 79 cannone GSh-301, 80 radar aria-aria, 81 missili aria-aria, 82 armi e IA NATO (con Nike e Patriot), 83 contromisure, 84 difese e armi amiche | 73–75, A1–A5 |
 
 Il manuale, l'appendice A, la mascherina e la scheda dei comandi si aggiornano **dentro** ogni nodo, non dopo.
 
@@ -249,3 +244,6 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Puntamento, aggancio e cannone (uso, munizioni, sportello) da progettare a parte prima dei nodi 76–77 | U | A5, docs/08 |
 | 8/11/2026 | Nastri di riferimento fissi in `prova_a_mano/nastri_riferimento/`, fuori da git: i vecchi n54–n70c erano andati persi con gli scratchpad | G | §4 fase C |
 | 8/11/2026 | Correzione 0.72.8 per i difetti del volume 2, dopo la 0.72.7 | U | §6bis |
+| 8/11/2026 | Progetto 08 e dossier 33 accettati; ordine dei nodi A (76–84) | U | 08 §8 |
+| 8/11/2026 | Raccomandazioni 2–14 del progetto 08 accettate tutte: raffica di 15, automatico a 3/4 con pause, quattro nastri, sportello al primo scatto, bossoli trattenuti, radar sul modello dell'N010 dichiarato, casco con anello spostabile, gas senza effetto, tasti del §5.5, cannone anche a terra, laser invisibile alla NATO, porte aperte prima dell'aggancio, armi a comando nel 77 | U | 08 §10 |
+| 8/11/2026 | Kh-25ML fuori dalle baie (nessun trapezio inventato); KAB-1500TK fuori | U | 08 §3.7, 29 §15 |
