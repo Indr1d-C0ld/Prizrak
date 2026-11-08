@@ -302,3 +302,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Una bomba libera le armi NATO solo se scoppia a ovest del confine o colpisce un elemento NATO; vicino al confine al più l'allerta | U, G | 0.73.1 |
 | 8/11/2026 | Correzione 0.73.1 unita e verificata (2096469, v0.73.1): 503 prove, impronta invariata, nastri fedeli | — | README |
 | 8/11/2026 | Istruzioni dei nodi 74 e 75; i due nodi possono andare in parallelo in due worktree, unione 74 poi 75 | G | §6 |
+| 8/11/2026 | Dal nodo 74 il pilota di prova vola con danni = 1 («non ti abbattono»), così l'impronta copre tutta la missione; col danno nuovo il MIM-23B a 11 m lo abbatterebbe, e quel caso diventa una prova a parte | U | nodo 74 |
+| 8/11/2026 | Nodo 75: col carico vero, dopo lo sgancio l'aereo è più leggero e il pilota di prova non richiamava in tempo. Si ritocca la legge del pilota di prova (non la fisica), così l'impronta copre ancora tutta la missione | G | nodo 75 |
