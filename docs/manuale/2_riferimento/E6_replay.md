@@ -29,7 +29,7 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | Statistiche cumulative personali e globali, «come in 688» | *concept* | visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
-Stato all'8/11/2026, versione 0.72.6.
+Stato all'8/11/2026, versione 0.72.7.
 
 ## E6.3 Il modello
 
@@ -167,16 +167,20 @@ dipendenza dall'orologio della macchina) sono nel capitolo A1 e nel dossier 09 �
 | < 0.72 | senza l'E-3 col suo radar |
 | < 0.72.4 | comandi del cockpit scollegati |
 | < 0.72.6 | senza le correzioni della 0.72.6 (luci viste dai civili, radar degli F-4, deriva dal seme della sortita, RSBN che emette) |
+| < 0.72.7 | la firma sui bordi delle configurazioni come allora (`correzioni_0727`, C3); il passo lo sceglie l'analisi (`passo_esatto`, punto 6) |
 
 4. **Estrazioni che non dipendono dall'ordine.** I numeri casuali sono funzioni pure di seme e chiavi (E5, §E5.3.2):
    aggiungere un sottosistema non sposta le estrazioni degli altri.
 5. **Fuori dall'impronta** quel che è solo per chi guarda o ascolta: disegno e bolle della vista divina, suoni, voci,
    radio in cuffia, il registro delle prove, la telemetria del debriefing, la striscia del compito degli esercizi.
-6. **Lo stesso passo `dt`.** Il nastro non scrive il `dt`: il volo rifatto usa quello che gli passa chi lo guarda. In
-   finestra è `Orologio::passo()` = 16 667 µs = 0,016667 s (`orologio.hpp:15`, `main.cpp:743`); senza finestra
-   (istantanee, prove, regia) è 1/60 s = 0,0166667 s. Misurato l'8/11/2026 con un piccolo programma sulle librerie del
-   gioco, 70 s di «Porta aperta» col pilota di prova: registrato e rivisto con lo stesso passo, fedele; con passi
-   diversi, **DIVERGE a 10 s**, al primo controllo. Vedi §E6.6.
+6. **Lo stesso passo `dt`.** Il nastro non scrive il `dt`, perché lo dice la versione. Dalla 0.72.7 ogni strada,
+   finestra, istantanee, prove e regia, dà alla simulazione 1/60 s esatto (`Orologio::passo()`, `orologio.hpp:34`;
+   l'orologio conta ancora in 16 667 µs interi). Fino alla 0.72.6 la finestra dava 16 667 µs = 0,016667 s, e un nastro
+   registrato giocando tornava solo in finestra: misurato l'8/11/2026, 70 s di «Porta aperta» rivisti con l'altro passo
+   **divergevano a 10 s**, al primo controllo. Per un nastro di prima della 0.72.7 l'analisi lo prova a 1/60 e, se un
+   controllo o l'impronta finale non torna, lo rilegge da capo a 16 667 µs (regola `passo_esatto` spenta,
+   `ScenaReplay::riprova_passo`); se non torna nessuno dei due, lo rivede a 1/60 e lo dice divergente. Chi guarda vede
+   solo la barra dell'analisi, che non torna indietro. Il meccanismo è nel capitolo A1, §A1.3.8.
 
 ### E6.3.5 L'impronta della scena e il controllo
 
@@ -320,7 +324,7 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
 |---|---|---|---|---|
-| Passo della simulazione | 1/60 (senza finestra); 0,016667 (in finestra) | s | A1; `orologio.hpp:15`, `main.cpp:743` | scelta di progetto |
+| Passo della simulazione | 1/60 esatto in ogni strada (fino alla 0.72.6: 0,016667 in finestra) | s | A1; `orologio.hpp:34`, `main.cpp:743` | scelta di progetto |
 | Controllo dell'impronta ogni | 600 (10 s) | passi | `replay.hpp:17` | PROPOSTA DI GIOCO |
 | Quantizzazione del brandeggio | 1/4096 (velocità), 1/65 536 (passo) | campo/s, campo | `brandeggio.cpp:64–66`; concept 02 §4.5 | scelta di progetto |
 | Assi analogici | `float` IEEE 754, 32 bit | — | `replay.cpp:157`, `244–257` | scelta di progetto |
@@ -358,13 +362,9 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 
 ## E6.6 Limiti noti
 
-- **Il passo della finestra non è quello delle prove.** In finestra la simulazione avanza di 16 667 µs a passo
-  (l'orologio conta in microsecondi interi), senza finestra di 1/60 s esatto, e il nastro non scrive quale. Un nastro
-  registrato in finestra e rivisto con `--istantanea-replay` (o un nastro della regia, delle prove o di
-  `--salva-replay` rivisto in finestra) **diverge al primo controllo**: misurato l'8/11/2026 su 70 s di «Porta aperta».
-  Fra finestra e finestra, o fra strumenti senza finestra, i nastri tornano. Il volume 1 (capitolo 15, §15.6) e il
-  README dicono fedeli i nastri «della regia» e di prova, verificati senza finestra; in finestra non è stato provato.
-  Da decidere nel motore (un passo solo, o il passo scritto nel nastro); qui si registra soltanto.
+- **Il passo dei nastri di prima si indovina.** Un nastro di prima della 0.72.7 non dice con che passo è stato
+  registrato: l'analisi lo trova dai controlli, al costo di una seconda lettura. Un nastro di prima che diverge per
+  un'altra ragione si legge tre volte prima di dirlo.
 - **Fra piattaforme diverse non è garantito.** Il nastro dipende dalla libreria matematica (seno, esponenziale…), dal
   compilatore e da `std::hash` per il codice di missione (capitolo E5, §E5.6); la ricetta del dossier 09 §1.3 chiede
   «stessa libreria matematica (o funzioni trigonometriche nostre)», e oggi è la libreria del sistema. Provato solo su
@@ -436,15 +436,23 @@ In `engine/test/prove_replay.cpp`, salvo dove detto.
 - **Configurazione**: `prove_configurazione.cpp`, «configurazione: un volo con carrello, flap e aerofreno si rivede
   dal nastro uguale, fino all'impronta».
 - **Orologio**: `prove_nucleo.cpp`, «orologio: passi interi senza perdite e limite ai passi per fotogramma»: 100 volte
-  0,01 s danno 59 o 60 passi (16 667 µs l'uno); un fotogramma di 10 s si taglia a 0,25 s.
+  0,01 s danno 59 o 60 passi (contati in 16 667 µs); un fotogramma di 10 s si taglia a 0,25 s; il passo che la scena
+  riceve è 1/60 esatto (0.72.7).
+- **Il passo**: «replay: in finestra e in regia il passo è lo stesso, 1/60 esatto (0.72.7)»; «replay: un nastro
+  registrato come in finestra torna fedele per tutte e due le strade, con una lettura sola»; «replay: i nastri di prima
+  della 0.72.7 tornano col passo di allora, che si riconosce dai controlli» (a 16 667 µs due letture, a 1/60 una; sotto i
+  10 s lo decide l'impronta finale); «replay: un nastro di prima che non torna con nessuno dei due passi diverge, come
+  prima» (tre letture, rivisto a 1/60).
 
 *Esempio svolto dell'8/11/2026.* `--istantanea-debriefing … --salva-replay pilota.prz`: 26 515 passi della scena,
 impronta 104F47F961AB2EEA; il nastro ha 26 514 passi (441,9 s), 26 492 cambi, ⌊26 514 / 600⌋ = 44 controlli,
 358 287 byte; magia `PRZRPLY7`, versione 0.72.6, impronta dei dati 696C78F51308D154, seme 1986, fine 1 (rientro),
 esito 2 (parziale), voto 3, stato, regole e missione vuoti. `--istantanea-replay … pilota.prz 120`: 45 eventi,
-«fedele». Lo stesso per il nastro della regia (0.67.0, formato 6): 39 eventi, «fedele».
+«fedele». Lo stesso per il nastro della regia (0.67.0, formato 6): 39 eventi, «fedele». Dalla 0.72.7 la stessa riga
+dice anche il passo: «passo 1/60 (1 letture)» per questi due, «passo 16 667 µs (2 letture)» per il nastro della finestra
+della 0.72.6 (`prova_a_mano/nastri_riferimento/v0.72.6_finestra.prz`, impronta 49B27DFDB89A8891).
 
-Senza prova automatica: il passo diverso fra finestra e strumenti (§E6.6), il salvataggio a fine missione dal gioco in
+Senza prova automatica: il salvataggio a fine missione dal gioco in
 finestra, il trascinamento di un `.prz` fino alla riproduzione, le pagine del debriefing nei loro numeri (solo
 disegnate).
 

@@ -383,7 +383,7 @@ Da `engine/app/sole.hpp`, `data/scenari/luce.toml`, `engine/nucleo/src/terreno.c
 | Luna e lux | `prove_missione.cpp`, «notte: Sole e Luna veri; il 17 ottobre 1986 c'è l'eclissi; di giorno la scena è quella di sempre» | `posizione_luna(290, 20,3, 50,5, 10)`: fase sotto 3° (0,4°), altezza sopra 15° (28,7°); giorno 297, stessa ora: fase oltre 60°. `lux_sole(−6)` = 3,41; `lux_sole(−12)` = 0,00806; `lux_luna(60, 0)` = 0,22 ± 5% (0,223); `lux_luna(30, 90)` = 0,0097 ± 10% (0,00966); `lux_luna(−5, 0)` = 0 |
 | Eclissi | stessa prova | alle 23:30 del giorno 290: notte, 0,18 lux ± 30%, «LUNA PIENA»; alle 20:18: meno di un centesimo, «LUNA IN ECLISSE»; il giorno 291 alle 21:00 non c'è eclissi |
 | Il piano locale | `prove_terreno.cpp`, «terreno di Fulda: quote e georeferenziazione» | `metri(50,6, 9,9)` = (0, 0); Wasserkuppe (50,4977; 9,9376) a 940 m ± 6%; Brocken (51,7991; 10,6156) a 1141 m ± 3%; Großer Feldberg (50,2319; 8,4575) a 880 m ± 3%; cella 90 m; bordi oltre ±179 km |
-| Il passo | `prove_nucleo.cpp`, «orologio: passi interi senza perdite e limite ai passi per fotogramma» | il passo è di 16 667 µs interi: in un secondo ne entrano 59 o 60; un fotogramma lungo conta al massimo 0,25 s, 15 passi |
+| Il passo | `prove_nucleo.cpp`, «orologio: passi interi senza perdite e limite ai passi per fotogramma» | i passi si contano in 16 667 µs interi: in un secondo ne entrano 59 o 60; la simulazione riceve 1/60 esatto (0.72.7); un fotogramma lungo conta al massimo 0,25 s, 15 passi |
 
 **Esempio svolto a mano** (CALCOLO, con le formule del §A2.3.6 in uno script Python che ricopia `sole.hpp`): il 17
 ottobre (N = 290) l'equazione del tempo è +14,8 minuti e la declinazione −8,9°. Alla Sosna (λ = 10,84°) il Sole

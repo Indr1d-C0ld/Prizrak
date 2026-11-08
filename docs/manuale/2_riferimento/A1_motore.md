@@ -1,6 +1,6 @@
 # A1 — Il motore: passo fisso, determinismo, interpolazione
 
-*Versione 0.72.6, 8/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
+*Versione 0.72.7, 8/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
 (`tools/stile/tavola10_fluidita.py`, descritta in `docs/01_tavole_di_prova.md`). Codice: `engine/nucleo/`,
 `engine/app/main.cpp`, `engine/app/replay.*`, `engine/app/regole.*`, `engine/app/scena_replay.cpp`.*
 
@@ -20,7 +20,8 @@ fra gli ultimi due scatti, così il moto è fluido anche se il calcolo procede a
 | Nastro dei comandi, punti di controllo dell'impronta, file `.prz` | nel gioco | nodo 8, versione 0.8.0 (4/11/2026) |
 | Assi del nastro in singola precisione, uguali in volo e nel replay | nel gioco | nodo 8 |
 | Regole del volo sul nastro (`RegoleVolo`) | nel gioco | nodo 47, versione 0.47.0 |
-| Regole di compatibilità per i nastri vecchi | nel gioco | dalla 0.49 (traffico) alla 0.72.6 (`correzioni_072`) |
+| Regole di compatibilità per i nastri vecchi | nel gioco | dalla 0.49 (traffico) alla 0.72.7 (`correzioni_0727`, `passo_esatto`) |
+| Passo esatto di 1/60 s in tutte le strade; nastri di prima riletti col passo di allora | nel gioco | correzione 0.72.7 |
 | Colpi ai sistemi estratti con `hash01` | nel gioco | correzione 0.58.1 |
 | Funzioni matematiche proprie, nastri garantiti fra sistemi operativi diversi | concept | dossier 09 §1.3; non deciso |
 
@@ -37,10 +38,12 @@ principale (`engine/app/main.cpp:690` e `:742–744`) fa, a ogni fotogramma:
     n ← ⌊A / P⌋
     se n > N_max:  n ← N_max,  A ← 0                        (il tempo in più si perde)
     altrimenti:    A ← A − n·P
-    esegui n passi;  poi disegna con α = A / P
+    esegui n passi, ciascuno di 1/60 s esatto;  poi disegna con α = A / P
 
 - **A**: l'accumulatore, il tempo reale non ancora simulato, in µs.
-- **P**: il passo, round(10⁶/60) = **16.667 µs**.
+- **P**: il passo contato, round(10⁶/60) = **16.667 µs** interi. Serve solo a contare: la simulazione riceve il passo
+  esatto, 1/60 s, quello dato al costruttore (`Orologio::passo()`, `orologio.hpp:34`). Fino alla 0.72.6 `passo()`
+  restituiva P, cioè 0,016667 s, e la finestra dava quello alla simulazione (§A1.3.8).
 - **Δt_reale**: il tempo trascorso dal fotogramma prima, letto dall'orologio del sistema.
 - **c**: la compressione del tempo. Nel gioco vale sempre 1: la compressione non c'è.
 - **N_max**: 600 passi.
@@ -226,7 +229,7 @@ confronta l'impronta finale (riga 123).
 
 **L'impronta del pilota di prova.** Il pilota di prova (`engine/app/pilota_prova.hpp`) vola «Porta aperta» da solo:
 segue la rotta, attacca, sgancia, rientra. `prizrak --istantanea-debriefing <file.bmp>` lo fa volare senza finestra e
-stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Alla 0.72.6:
+stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Alla 0.72.7, come alla 0.72.6:
 
 > **104F47F961AB2EEA**, 26.515 passi (7 min 21,9 s), esito parziale, voto 3.
 
@@ -248,7 +251,10 @@ quella. Quando cambia, il README del motore dice perché.
 | 0.49 / 0.50 / 0.51 / 0.52 | `254FA3ED5B1DB2E4` / `57150A3D8045AE5F` / `F5ACF45433836DBB` / `242DC677BDC6BAD8` | 25.479 | tracce dei voli civili e militari nella difesa, quadri, controllori |
 | 0.53–0.69 | `544F89B58F72AB35` | 25.479 | — |
 | 0.70–0.71 | `9627A97E61C7E08A` | 26.515 | l'ultimo punto, U, spostato 6 km dentro il confine: rotta più lunga |
-| 0.72.0–0.72.6 | **`104F47F961AB2EEA`** | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
+| 0.72.0–0.72.7 | **`104F47F961AB2EEA`** | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
+
+Lo stesso volo col passo che la finestra dava fino alla 0.72.6, 16.667 µs, finisce con `49B27DFDB89A8891`: è il nastro
+`v0.72.6_finestra.prz` della §A1.3.8.
 
 Fra il nodo 8 e la 0.12, e dove la tabella ha un trattino, il README non dà il valore. Il nastro di «Porta aperta» della
 regia (`data/regia/porta_aperta.prz`) è proprio quel volo alla 0.67.0: impronta finale 544F89B58F72AB35, 25.478 passi
@@ -315,7 +321,7 @@ Le righe aggiunte le scrive il lettore (`replay.cpp:378–379`), perché quei vo
 | l'impronta dei dati (`impronta_dati`), non i dati | `Invio`, la ripartenza, la pausa e i passi in pausa, che non esistono |
 | il seme, il piano, lo stato del teatro, le regole non standard | la lampada della cabina, la visiera, gli aiuti, la pagina delle opzioni |
 | il file della missione, se non è del gioco | le opzioni di grafica, immagine, suono, musica e voci |
-| un'impronta ogni 600 passi e quella finale | il passo dt: si dà per inteso 1/60 s (§A1.6) |
+| un'impronta ogni 600 passi e quella finale | il passo dt: 1/60 s per tutti dalla 0.72.7; per un nastro di prima lo sceglie l'analisi (§A1.3.8) |
 
 `impronta_dati` (`replay.cpp:405–429`) è un FNV-1a sui nomi e sui byte di tutti i file di `aerei`, `armi`, `danni`,
 `missioni`, `modelli`, `radar`, `scenari`, `sensori`, `siti`, `terreno`, `luoghi`, in ordine alfabetico. Se differisce,
@@ -373,6 +379,18 @@ la versione del nastro basta a deciderle.
 | `awacs` | < 0.72 | l'E-3 col suo radar |
 | `comandi_cabina` | < 0.72.4 | POT.RID, REG., il modo del calcolatore e la sequenza dei serbatoi collegati |
 | `correzioni_072` | < 0.72.6 | luci di navigazione viste dai civili, radar veri degli F-4 (in `militari.toml` resta `radar_fino_alla_0_72_5`), deriva dal seme della sortita, RSBN che emette |
+| `correzioni_0727` | < 0.72.7 | per ogni configurazione della firma vale la prima riga che contiene la direzione (capitolo C3) |
+| `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
+
+**Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre
+prove, regia e pilota di prova davano 1/60: un nastro registrato giocando tornava solo in finestra, uno del pilota solo
+senza. Il nastro non scrive il passo, perché dalla 0.72.7 lo dice la versione: 1/60 per tutti. Per un nastro di prima
+(`nastro_vecchio_`, `scena_replay.cpp:93`) l'analisi lo rigioca a 1/60; se un punto di controllo o l'impronta finale non
+torna, spegne `passo_esatto` (`ScenaMissione::passo`, `scena_missione.cpp:925`) e ricomincia da capo
+(`ScenaReplay::riprova_passo`, `scena_replay.cpp:119`). Se non torna nessuno dei due passi, lo rivede a 1/60 e lo
+dichiara divergente, come prima: tre letture in tutto. Chi guarda vede solo la barra dell'analisi, che non torna
+indietro (`letto_`). `--istantanea-replay` stampa il passo scelto e le letture: «passo 1/60 (1 letture)» o «passo
+16 667 µs (2 letture)» (`main.cpp:374`).
 
 Lo stesso schema vale per tre cose che non sono in `RegoleVolo`:
 - **`guerra_forzata`**: i nastri < 0.55 si rivedono in guerra, perché allora tutte le missioni lo erano.
@@ -386,9 +404,14 @@ fedeli questi nastri di riferimento:
 
 | Nastro | Dov'è | Come si controlla |
 |---|---|---|
-| n54, n67, n70, n70c | non sono nel repository: li tiene chi lavora al motore | a mano: `prizrak --istantanea-replay <img> <nastro> [s]` stampa `fedele` o `DIVERGE` (`main.cpp:361–375`) |
-| «Porta aperta» della regia | `data/regia/porta_aperta.prz` (0.67.0, formato 6) | allo stesso modo; la prova `prove_editor.cpp` ne legge solo il formato |
-| uno della 0.72.6 | come i primi | allo stesso modo |
+| «Porta aperta» della regia | `data/regia/porta_aperta.prz` (0.67.0, formato 6), copiato in `prova_a_mano/nastri_riferimento/v0.67.0_regia_porta_aperta.prz` | a mano: `prizrak --istantanea-replay <img> <nastro> 90` stampa `fedele` o `DIVERGE`, il passo e le letture (`main.cpp:361–375`); la prova `prove_editor.cpp` ne legge solo il formato |
+| il pilota di prova coi binari della 0.66.0 e della 0.69.0 | `prova_a_mano/nastri_riferimento/v0.66.0_pilota.prz`, `v0.69.0_pilota.prz` (fatti coi binari di `prova_a_mano/v0.66.0`…`v0.69.0`) | allo stesso modo |
+| il pilota di prova della 0.72.6, a 1/60 | `…/v0.72.6_pilota.prz` | fedele in una lettura |
+| il pilota di prova col passo della finestra della 0.72.6 | `…/v0.72.6_finestra.prz` (26.514 passi, impronta 49B27DFDB89A8891) | fedele con «passo 16 667 µs (2 letture)» |
+| tre voli di pace della 0.72.6, 15 minuti ciascuno | `…/v0.72.6_pace_lauda.prz`, `v0.72.6_pace_colonna_hersfeld.prz`, `v0.72.6_pace_occhio_spento.prz` | allo stesso modo |
+| il pilota di prova della 0.72.7 | registrato con `--istantanea-debriefing … --salva-replay` | fedele in una lettura |
+
+L'elenco con la provenienza di ogni nastro è in `prova_a_mano/nastri_riferimento/LEGGIMI.txt`.
 
 I nastri fatti col traffico dalla 0.48 alla 0.51 non sono fedeli, perché i voli vicini ora reagiscono, e lo dice il
 volume 1, §15.6. Lo stesso vale per i nastri di prima della 0.15, perché sono cambiati i dati e la fisica della bomba.
@@ -413,7 +436,7 @@ accompagnano no.
 
 | Grandezza | Valore | Unità | Dove | Fonte | Confidenza |
 |---|---|---|---|---|---|
-| Passo della simulazione | 1/60 (16.667 µs interi) | s | `orologio.hpp:14`, `main.cpp:690` | visione §15; il dossier 09 §1.3 proponeva 1/30 | STIMA (scelta di progetto) |
+| Passo della simulazione | 1/60 esatto; i passi si contano in 16.667 µs interi | s | `orologio.hpp:16`, `:34`, `main.cpp:690` | visione §15; il dossier 09 §1.3 proponeva 1/30 | STIMA (scelta di progetto) |
 | Tempo reale massimo per fotogramma | 0,25 | s | `orologio.hpp:20` | — | STIMA |
 | Passi massimi per fotogramma | 600 (in pratica 15) | — | `orologio.hpp:14` | — | STIMA |
 | Sotto-passo del volo | 1/120 (2 per passo) | s | `volo.cpp:18` | dossier 09 §1.3, come JSBSim `[JSB-RM]` | [M] |
@@ -431,7 +454,7 @@ accompagnano no.
 | Impronta del pilota di prova | 104F47F961AB2EEA, 26.515 passi | — | `--istantanea-debriefing` | README del motore, nodo 72 | — |
 
 Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
-`replay.cpp` alla versione 0.72.6: nessuno script le genera.
+`replay.cpp` alla versione 0.72.7: nessuno script le genera.
 
 ## A1.5 Cosa si sente in gioco
 
@@ -451,12 +474,6 @@ Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.h
 
 ## A1.6 Limiti noti
 
-- **Il passo della finestra non è esattamente 1/60 s (da verificare).** Il ciclo con la finestra passa alle scene
-  `orologio.passo()` = 16.667 µs = 0,016667 s (`main.cpp:743`). Le prove, il pilota di prova senza finestra, la regia e
-  `ScenaReplay` prima del primo passo usano 1/60 = 0,0166666… s (`main.cpp:248–288`, `scena_replay.hpp:117`).
-  Lo scarto relativo è 2·10⁻⁵, ma il dt entra nel RK4 (h = dt/2) e nella torretta. Il nastro non scrive il dt. Un nastro
-  registrato nella finestra e rianalizzato senza finestra (`--istantanea-replay`), o il contrario, potrebbe quindi
-  divergere. Alla 0.72.6 nessuna prova lo controlla.
 - **Funzioni trascendenti dal sistema.** sin, cos, exp, log, atan2, pow vengono dalla libreria matematica di sistema
   (glibc). Il dossier 09 §1.3 chiedeva «stessa libreria matematica (o funzioni trigonometriche nostre)». La fedeltà di un
   nastro è provata solo sullo stesso eseguibile e sullo stesso sistema. Fra Linux e Windows, o fra due versioni della
@@ -478,7 +495,8 @@ Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.h
   divergenza.
 - **La ripresa da un nastro vecchio (da verificare).** Il nastro nuovo che nasce con `R` porta la versione di oggi.
   Le regole di compatibilità non si scrivono, e `guerra_forzata`, il terreno di allora e l'uscita vecchia non passano.
-  Un nastro ripreso da un nastro di prima della 0.72.6 potrebbe non essere fedele.
+  Nemmeno il passo: ripreso un nastro della finestra di prima della 0.72.7, il volo continua a 16.667 µs, ma il nastro
+  nuovo dice 0.72.7 e si rilegge a 1/60. Un nastro ripreso da un nastro di prima della 0.72.7 potrebbe non essere fedele.
 - **Niente compressione del tempo.** L'orologio la prevede (`avanza(dt, compressione)`), il gioco non la usa.
 - **Il volo chiuso col programma non si salva** (volume 1, §15.1).
 - **Discordanze col dossier 09.**
@@ -494,7 +512,11 @@ Prove di `engine/test/`, con i numeri dei test.
 
 | File | `TEST_CASE` | Che cosa controlla |
 |---|---|---|
-| `prove_nucleo.cpp` | «orologio: passi interi senza perdite e limite ai passi per fotogramma» | 100 fotogrammi da 10 ms danno 59 o 60 passi; un fotogramma da 10 s ne dà 15 |
+| `prove_nucleo.cpp` | «orologio: passi interi senza perdite e limite ai passi per fotogramma» | 100 fotogrammi da 10 ms danno 59 o 60 passi; un fotogramma da 10 s ne dà 15; `passo()` è 1/60 esatto (0.72.7) |
+| `prove_replay.cpp` | «replay: in finestra e in regia il passo è lo stesso, 1/60 esatto (0.72.7)» | 25 s di volo col passo della finestra e con quello della regia: stesso nastro byte per byte, stessa impronta |
+| `prove_replay.cpp` | «replay: un nastro registrato come in finestra torna fedele per tutte e due le strade, con una lettura sola» | 2 controlli; in finestra e senza: fedele, passo 1/60, una lettura |
+| `prove_replay.cpp` | «replay: i nastri di prima della 0.72.7 tornano col passo di allora, che si riconosce dai controlli» | un nastro «0.72.6» a 16.667 µs: fedele in 2 letture; uno a 1/60: in una; uno di 5 s, senza controlli, lo decide l'impronta finale; uno nuovo che non torna non si rilegge |
+| `prove_replay.cpp` | «replay: un nastro di prima che non torna con nessuno dei due passi diverge, come prima» | impronta finale alterata: divergenza alla fine, 3 letture, rivisto a 1/60 |
 | `prove_nucleo.cpp` | «casuale: stessa sequenza dallo stesso seme» | semi 42 e 42: dieci numeri uguali; seme 43: diverso |
 | `prove_nucleo.cpp` | «torretta: determinismo, stessa impronta dagli stessi comandi» | 1000 passi di brandeggio quantizzato, due volte: stessa impronta |
 | `prove_volo.cpp` | «volo: determinismo bit per bit» | 600 passi con la cloche che oscilla, due volte: stessa `Aereo::impronta` |
@@ -521,14 +543,14 @@ Prove di `engine/test/`, con i numeri dei test.
 | `prove_militari.cpp` | «caccia: gli F-4 d'allarme coi loro radar (0.72.6): …; per i nastri di prima l'APG-63» | il radar di prima per i nastri vecchi |
 | `prove_editor.cpp` | «nastro: porta il file della missione; i nastri di prima si leggono senza» | legge `data/regia/porta_aperta.prz`, formato 6 |
 
-**L'orologio, fatto a mano** (stessi numeri della prima prova). P = 16.667 µs. Cento fotogrammi da 10.000 µs
+**L'orologio, fatto a mano** (stessi numeri della prima prova). P = 16.667 µs per contare; ogni passo vale 1/60 s. Cento fotogrammi da 10.000 µs
 accumulano 1.000.000 µs, cioè 59 passi (983.353 µs) col resto di 16.647 µs: in un secondo esatto ne entrano 59, e il
 sessantesimo arriva al fotogramma dopo. Poi un fotogramma da 10 s: si taglia a 250.000 µs, e
 (250.000 + 16.647)/16.667 = 15,998 dà **15 passi**. Restano 16.642 µs, quindi α = 0,9985.
 
 **Fuori dalle prove automatiche.** L'impronta 104F47F961AB2EEA del pilota di prova si controlla a mano con
-`--istantanea-debriefing`. I nastri n54, n67, n70, n70c, «Porta aperta» della regia e quello della 0.72.6 si controllano
-a mano con `--istantanea-replay`.
+`--istantanea-debriefing`. I nastri di riferimento di `prova_a_mano/nastri_riferimento/` (§A1.3.8) si controllano a mano
+con `--istantanea-replay`.
 
 ## A1.8 Fonti
 

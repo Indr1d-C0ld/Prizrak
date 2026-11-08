@@ -161,7 +161,8 @@ pannello completo F7); nelle viste alta, sensore e carta ne resta il riassunto n
   - La minaccia principale ha l'**alone**.
   - La precisione è di ±10° davanti, ±20° di lato e ±45° dietro.
 - **Tipo dell'emettitore**, con sigle nostre al posto delle lettere cirilliche: CAC (caccia), LUN, MED, COR (missili a
-  lunga, media e corta portata), SCO (scoperta), ALT. L'HPI dell'HAWK accende **MED**, il CWAR **SCO**.
+  lunga, media e corta portata), SCO (scoperta), ALT. L'HPI dell'HAWK accende **MED**, il CWAR **SCO**. Il radar di un
+  caccia accende **SCO** anche quando vi sta inseguendo; quelli di tiro del Kub e del Krug accendono **MED** (0.72.7).
 - **Scala di potenza:** 10 spie a passi di 3 dB, le ultime tre rosse. Più spie accese vogliono dire più vicino, o più
   dritti nel suo fascio.
 - **AGG: aggancio.** Un illuminatore vi sta inseguendo: lampeggia.

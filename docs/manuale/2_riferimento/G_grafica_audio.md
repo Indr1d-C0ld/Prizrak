@@ -747,7 +747,7 @@ I parametri dei sottomodelli più lunghi sono nelle tabelle di §G.3 (blocchi de
 | Trasmissione del tettuccio | 0,75 | — | `luce.toml [canopy]` | STIMA [B] |
 | Soglia dei colori «diversi» (bordi lisci) | 18 | somma RGB | `immagine.cpp:22` | STIMA |
 | Ingrandimento dell'immagine | 2–4 | × | `finestra.cpp:83` | STIMA |
-| Passo della simulazione | 1/60 (16 667 µs) | s | `orologio.hpp:14` | scelta di progetto |
+| Passo della simulazione | 1/60 esatto, contato in 16 667 µs interi | s | `orologio.hpp:14`, `:34` | scelta di progetto |
 | Tempo reale massimo per fotogramma; passi massimi | 0,25 s; 600 | — | `orologio.hpp:14, 20` | STIMA |
 | Effetti: frequenza, canali | 44 100; 2 | Hz; — | `miscelatore.hpp:28` | qualità SB16 (dossier 10 §6.1 [A]) |
 | Radio e Morse: frequenza, canali | 22 050; 1 | Hz; — | `sintesi_radio.hpp:28` | STIMA |

@@ -140,7 +140,14 @@ I nastri fino alla 0.54 si rivedono in guerra aperta, com'erano stati volati (§
 Allo stesso modo, quel che è cambiato dopo si spegne per i nastri di prima, e non si scrive sul nastro: il carrello lungo
 (prima della 0.70), l'E-3 col suo radar (prima della 0.72), i comandi del cockpit collegati (prima della 0.72.4), e le
 correzioni della 0.72.6: le luci di navigazione viste dai civili, i radar veri degli F-4, la deriva che cambia con la
-sortita, l'RSBN che emette. Così i nastri vecchi restano fedeli.
+sortita, l'RSBN che emette; e della 0.72.7 la firma sul bordo fra due settori di una configurazione (capitolo 5). Così i
+nastri vecchi restano fedeli.
+
+**Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 il gioco in finestra calcolava ogni passo con 0,016667 s
+invece di 1/60 esatto, come facevano le prove e il pilota di prova: un nastro registrato giocando tornava solo in
+finestra. Dalla 0.72.7 tutti vanno a 1/60. Il nastro non dice con che passo è nato, e allora l'analisi prova prima
+1/60 e, se le impronte non tornano, rilegge il nastro col passo di allora: ve ne accorgete solo perché l'analisi dura il
+doppio. Se non torna con nessuno dei due, il nastro diverge come prima (volume 2, capitolo A1, §A1.3.8).
 
 **Nastri fatti col traffico prima della 0.52.** I nastri delle versioni dalla 0.48 alla 0.51 si aprono, ma possono risultare non fedeli: ora i voli vicini reagiscono e seguono altre rotte a terra, quindi il mondo non è più lo stesso di quando sono stati registrati.
 

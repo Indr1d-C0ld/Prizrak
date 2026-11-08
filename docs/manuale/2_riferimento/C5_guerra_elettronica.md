@@ -1,7 +1,7 @@
 # C5 — Guerra elettronica
 
 *Volume 2, riferimento tecnico. Corrisponde al volume 1, capitolo 6 (§6.5 la Beryoza) e capitolo 5 (§5.6 le emissioni,
-§5.7 chi ascolta). Fonti: dossier 06 §6, dossier 02 §4. Codice e dati della versione 0.72.6.*
+§5.7 chi ascolta). Fonti: dossier 06 §6, dossier 02 §4. Codice e dati della versione 0.72.7.*
 
 ## C5.1 Cosa simula
 
@@ -13,7 +13,7 @@ difesa. Il disturbo, cioè trasmettere apposta per accecare o ingannare un radar
 
 ## C5.2 Stato
 
-*All'8/11/2026, versione 0.72.6.*
+*All'8/11/2026, versione 0.72.7.*
 
 | Parte | Stato | Da quando |
 |---|---|---|
@@ -26,6 +26,7 @@ difesa. Il disturbo, cioè trasmettere apposta per accecare o ingannare un radar
 | Ascolto di radioaltimetro, Doppler, RSBN | *nel gioco* | nodi 30 e 31 (0.30.0, 0.31.0) |
 | Ascolto del radar meteo, col fascio che spazza | *nel gioco* | nodo 39 (0.39.0); POT.RID dalla 0.72.4 |
 | Che cosa ha sentito la stazione (`Ascoltatore::cosa`) | *nel gioco* | 0.72.6 |
+| MED o SCO anche per i radar che si muovono: caccia, SAM, E-3 (`Contatto::genere`) | *nel gioco* | 0.72.7 |
 | Disturbo (interruttore DISTURBO) | *in arrivo*: nodo 79, versione 0.79.0, del programma armi (`docs/07_progetto_armi_e_balistica.md`) | — |
 | Localizzatore antiradar (interruttore LOCALIZZ.) | *concept* | — |
 | Chaff e bengala | si lanciano e calano; l'effetto sui radar e sui cercatori è del capitolo D4, in rifacimento | — |
@@ -112,7 +113,11 @@ spie accese = ⌊livello / 3 dB⌋ + 1        (al più 10)
 Un contatto appena sopra la soglia ne accende una; 27 dB o più le accendono tutte.
 
 **Tipo.** Il pannello ha sei sigle: CAC, LUN, MED, COR, SCO, ALT. Il codice ne accende due sole: **MED** se la minaccia
-principale è un radar d'inseguimento (l'HPI), **SCO** per tutti gli altri (`volo_prova.cpp:3493` e `:3951`).
+principale è un radar d'inseguimento (l'HPI, i radar di tiro del Kub e del Krug), **SCO** per tutti gli altri, compresi i
+radar dei caccia, che sono a settore (`volo_prova.cpp:3492` e `:3950`). Il tipo viene dal contatto stesso
+(`Contatto::genere`, `difesa.cpp:752`), che lo prende dai dati del radar anche per quelli che si muovono e non stanno in
+`radar()`. Fino alla 0.72.6 si leggeva da `radar()`, e un caccia come minaccia principale leggeva `radar()[−1]`, fuori
+dal vettore; la 0.72.7 l'ha corretto. È solo disegno e suono: non cambia il volo.
 Internamente il contatto ha la lettera `X` se il radar è a onda continua, altrimenti nessuna (`difesa.cpp:751`); la usa
 solo la prova automatica.
 
@@ -394,10 +399,6 @@ L'ascolto dell'RSBN da parte delle stazioni c'è dal nodo 31 e non dipende da `c
 | Toni | 900/1200 Hz e trillo 1500/1800 Hz ogni 0,5 s, «i toni veri non si sono trovati» | 400 Hz in ricerca, 800 Hz in inseguimento, 800 Hz intermittente ogni 0,25 s (dossier 02 §4.1 [M]; anche in `spo15.toml`) |
 | Spie d'elevazione «В»/«Н» | assenti | presenti, poco sensibili (dossier 02 §4.1 [M]) |
 
-**Difetto sospetto.** Un contatto che viene da un radar mobile (caccia, SAM del Patto) ha `radar == -1`. Se diventa la
-minaccia principale, `disegna_spo15` (`volo_prova.cpp:3492`) e `strumenti` (`:3951`) leggono
-`difesa_->radar()[-1]`, fuori dal vettore. Le prove non lo toccano perché non disegnano con un caccia sulla Beryoza.
-Segnalato nelle note: va controllato nel codice.
 
 ## C5.7 Casi di prova
 
@@ -410,7 +411,13 @@ Svolto a mano: il CWAR si sente dal lobo principale entro 34 km, quindi al passa
 entro 56 km, ma solo da quando illumina. Dai lobi laterali il CWAR si sente solo sotto 1,1 km.
 
 **La Beryoza sente i caccia.** `prove_militari.cpp`, «militari: in volo. Un Prizrak visibile fa decollare i caccia veri,
-si sente la guida e la Beryoza li sente»: con la firma per mille, i caccia salgono e almeno un contatto ha `radar == -1`.
+si sente la guida e la Beryoza li sente, anche come minaccia principale»: con la firma per mille, i caccia salgono, almeno
+un contatto ha `radar == -1` e il tipo dei radar a settore; quando un caccia è la minaccia principale, gli strumenti
+scrivono SCO e sul pannello la spia SCO è accesa e la MED spenta (0.72.7).
+
+**Il tipo del caccia.** `prove_grafica.cpp`, «difesa: la Beryoza sente il radar di un caccia, e ne sa il tipo anche se non
+è dei siti (0.72.7)»: i contatti dei siti hanno il tipo del loro radar; quello dell'APQ-120 è a settore, senza la lettera
+dell'onda continua; a 3 km il caccia è più forte della batteria a 30 ed è lui la minaccia principale.
 
 **La striscia segue il valore.** `prove_cockpit.cpp`, «cockpit: gli strumenti seguono i valori», voce «SPO-15 nella
 striscia»: col rilevamento a −80° il disegno cambia nella zona della striscia della vista sensore.

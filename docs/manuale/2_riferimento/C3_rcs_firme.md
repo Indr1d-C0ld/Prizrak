@@ -14,7 +14,7 @@ aerei del gioco hanno una firma fissa per tipo.
 
 ## C3.2 Stato
 
-*Nel gioco*, versione 0.72.6 (8/11/2026).
+*Nel gioco*, versione 0.72.7 (8/11/2026).
 
 | Che cosa | Nodo, versione |
 |---|---|
@@ -25,10 +25,13 @@ aerei del gioco hanno una firma fissa per tipo.
 | Regola FIRMA delle opzioni | nodo 47, 0.47.0 |
 | Firme fisse per tipo degli altri aerei | nodo 49, 0.49.0 |
 | Carrello, flap e aerofreno nella firma | nodo 56, 0.56.0 |
+| Sul bordo fra due righe di una configurazione vale la prima | correzione 0.72.7 |
 
 Regole: `RegoleVolo::firma` (`engine/app/regole.hpp:34`) moltiplica la σ del Prizrak, da 0,01 a 100; si cambia da
-OPZIONI, Volo e Mondo (volume 1, capitolo 2, §2.10), va sul nastro e il debriefing scrive «FIRMA X…». Non ci sono regole di
-compatibilità sulla firma: `firma.toml` è lo stesso per tutti i nastri dal nodo 56.
+OPZIONI, Volo e Mondo (volume 1, capitolo 2, §2.10), va sul nastro e il debriefing scrive «FIRMA X…». `firma.toml` è lo
+stesso per tutti i nastri dal nodo 56. Una regola di compatibilità: `correzioni_0727` (`regole.hpp:28`, fuori dal
+nastro), spenta per i nastri < 0.72.7, rimette il calcolo dei bordi di prima (`FirmaRadar::prima_riga`,
+`volo_comandi.cpp:113`; capitolo A1, §A1.3.8).
 
 Non ci sono (*in arrivo* o lacune del formato, §C3.6): la firma asimmetrica (una baia laterale da un lato solo), i piloni
 e il carico esterno, la sonda, il rivestimento danneggiato zona per zona, la firma infrarossa (C4).
@@ -93,8 +96,9 @@ e si ferma con un errore se non tornano.
 
    `az_k` = 48°, 90°, 132°; `w_k` = 1,7° (gaussiana a −3 dB a ±2°, la «larghezza ±2°» della tabella); `w_el` = 15° per i
    bordi d'attacco e d'uscita, 10° per i fianchi (STIMA [B]).
-4. **Configurazioni**: per ogni configurazione attiva e per ogni sua riga che contiene (az, el), estremi compresi,
-   `σ ×= 10^(db/10)`. Più configurazioni si moltiplicano.
+4. **Configurazioni**: per ogni configurazione attiva vale la **prima** sua riga che contiene (az, el), estremi
+   compresi: `σ ×= 10^(db/10)` (`radar.cpp:249–255`). Più configurazioni si moltiplicano. Fino alla 0.72.6 valevano
+   tutte le righe che contenevano la direzione: sul bordo fra due righe se ne applicavano due (§C3.6).
 5. **Frequenza**: si calcola σ nelle due bande vicine `f_k`, `f_k+1` e si interpola in dB e in log f:
 
        t = log10(f / f_k) / log10(f_k+1 / f_k)
@@ -164,7 +168,7 @@ Servono ai radar per il quadro e per la cella (C1, §C1.3.7), e ai caccia del Pa
 
 ### C3.4.1 La firma del Prizrak, riassunta
 
-*Da `data/aerei/prizrak/firma.toml` (generato da `tools/radar/genera_firma.py` dal dossier 01 §7.9), versione 0.72.6,
+*Da `data/aerei/prizrak/firma.toml` (generato da `tools/radar/genera_firma.py` dal dossier 01 §7.9), versione 0.72.7,
 scritta a mano.* Valori in m², configurazione pulita, CALCOLO con `tools/radar/modello.py`, che il motore riproduce. Tutto
 **PROPOSTA DI GIOCO [B]**.
 
@@ -200,7 +204,7 @@ Confronto con il dossier 01 §7.9 (medie geometriche): frontale X 0,032 (0,02–
 
 ### C3.4.3 Le configurazioni
 
-*Da `firma.toml`, versione 0.72.6, scritta a mano.* Settori in (|az|, el). **Frontale** = 0–30°, −10…+10°; **laterale** =
+*Da `firma.toml`, versione 0.72.7, scritta a mano.* Settori in (|az|, el). **Frontale** = 0–30°, −10…+10°; **laterale** =
 30–180°, −10…+10° (coda compresa); **da sotto** = −90…−10°. Fattori uguali in tutte le bande, salvo dove si dice.
 
 | Configurazione | Settore | Fattore | Fonte | Conf. |
@@ -227,7 +231,7 @@ aperto di fronte 0,32 e da sopra 5,5 m².
 
 ### C3.4.4 Le firme degli altri velivoli
 
-*Da `data/traffico_aereo/rete.toml` e `militari.toml`, chiave `sigma_m2`, versione 0.72.6, scritta a mano.* Fisse, in m².
+*Da `data/traffico_aereo/rete.toml` e `militari.toml`, chiave `sigma_m2`, versione 0.72.7, scritta a mano.* Fisse, in m².
 I civili: «il punto medio del dossier 23 §6.6, STIMA [B]» (commento di `rete.toml`); i militari: STIMA.
 
 | Civili | σ | Militari NATO | σ | Militari del Patto | σ |
@@ -275,13 +279,14 @@ F-117A 0,001–0,003; il Prizrak, proposta, 0,02–0,05.
 - **Mancano**, lacune del formato (commento in fondo a `firma.toml`): la baia laterale aperta da un lato solo (il formato è
   simmetrico), i piloni e il carico esterno, la sonda (addendi in m²), la vernice danneggiata per zona. Il commento elenca
   ancora «portello del cannone» fra i non modellati, ma lo sportello c'è dalla 0.36.1: il commento è rimasto indietro.
-- **Configurazioni ai bordi dei settori.** Il motore applica **tutte** le righe di una configurazione che contengono
-  (az, el), estremi compresi (`radar.cpp:249–251`); `tools/radar/README.md`, il commento di `firma.toml` e `modello.py`
-  applicano solo la **prima**, e dicono che è lo stesso. Lo è dentro i settori, non sui bordi condivisi: a az = 30°
-  esatti, fra −10° e +10°, le baie aperte valgono ×10 · ×55 = ×550; a az = 120° esatti fra −10° e +10° l'aerofreno conta
-  due righe. In volo un angolo esatto non capita quasi mai; ma la rosa della pagina RCS e dell'indicatore campiona proprio
-  az = 30°, 60°, …, a el −5° (`volo_prova.cpp:3530`, `volo_mfd.cpp:1460`): con le baie aperte i settori a ±30° mostrano
-  17 m² invece degli 0,32 della prima riga (CALCOLO), e la rosa li colora di rosso invece che di giallo. *Discordanza fra codice e documentazione di `tools/radar/`.*
+- **Configurazioni ai bordi dei settori, fino alla 0.72.6.** Il motore applicava **tutte** le righe di una
+  configurazione che contenevano (az, el), mentre `tools/radar/README.md`, il commento di `firma.toml` e `modello.py`
+  applicano solo la prima. Sui bordi condivisi non era lo stesso: a az = 30° esatti, fra −10° e +10°, le baie aperte
+  valevano ×10 · ×55 = ×550, e a az = 120° esatti fra −10° e +10° l'aerofreno contava due righe. Si vedeva sulla rosa
+  della pagina RCS e dell'indicatore, che campiona proprio az = 30°, 60°, …, a el −5° (`volo_prova.cpp:3530`,
+  `volo_mfd.cpp:1460`): con le baie aperte i settori a ±30° mostravano 17 m² in rosso invece di 0,32 in giallo. Dalla
+  0.72.7 vale la prima riga, come negli strumenti: ×10 a 30°, la riga da 40° a 120° per l'aerofreno a 120°. Nessuna
+  direzione resta scoperta, nemmeno a 180° e a ±90°. I nastri di prima lo rifanno come allora (`correzioni_0727`).
 - **I salti ai bordi dei settori.** Le configurazioni cambiano di colpo ai bordi (a 30°, a ±10° d'elevazione): il commento
   di `firma.toml` dice che il motore «può raccordarlo di qualche grado», ma non lo fa.
 - **Le altre firme sono sfere.** Nessun aspetto, nessuna banda: un 747 vale 90 m² di fronte e di lato, in VHF e in banda X.
@@ -302,8 +307,13 @@ F-117A 0,001–0,003; il Prizrak, proposta, 0,02–0,05.
 ×54,8, torretta ×5 da sotto e ×1,5 di lato. E le portate del PAR con le configurazioni: baie aperte di fronte 93,6 km,
 carrello 143,2 km, torretta fuori a 75° 99,7 km (`R ∝ σ^¼`).
 
-**`engine/test/prove_radar.cpp`**, «firma: costante, simmetria e interpolazione»: una firma costante di 2 m² vale 2 m² a
-30°; −30° e 30°, 330° e 30° danno lo stesso valore.
+**`engine/test/prove_radar.cpp`**
+- «firma: costante, simmetria e interpolazione»: una firma costante di 2 m² vale 2 m² a 30°; −30° e 30°, 330° e 30° danno
+  lo stesso valore.
+- «firma: sul bordo fra due righe di una configurazione ne vale una sola, la prima (0.72.7)»: baie aperte in banda X,
+  +10 dB a 30°, −30° e 330° con el 0°, a 20° e a 30° con el −10°; +17,386 dB a 30° con el −50°, a 30,1°, a 180° e a el
+  −90°; nessun effetto sopra i 10°. Su tutta la griglia a passi di 5° il fattore è sempre uno dei due, mai la somma. Con
+  `prima_riga(false)`, come i nastri di prima, a 30° torna +27,386 dB (×550).
 
 **`engine/test/prove_configurazione.cpp`**
 - «firma: sale coi gradini dell'aerofreno, di fronte e da sopra; da sotto niente»: in banda X, di fronte, i tre gradini
