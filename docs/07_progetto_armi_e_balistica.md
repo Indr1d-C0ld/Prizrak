@@ -197,6 +197,53 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Finito vuol dire:** `engine/costruisci.sh` tutto verde; impronta del pilota di prova misurata, e se cambia (l'eiettore la cambia) scritta nel README con passi ed esito; nastri n54, n67, n70, n70c e «Porta aperta» fedeli; sezione del nodo nel README del motore; consegna come dice il preambolo. Niente commit, tag o push: li fa l'orchestratore.
 
+#### Nodo 74 — Effetti e danno unificati (0.74.0)
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** un solo modello degli effetti delle testate sui corpi del mondo, sui mezzi e sugli aerei, col danno progressivo, il fuoco e le esplosioni secondarie. Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** dossier 16 (tutto), 27, 31 (THOR, Mott per quantili, materiali, incendi, Rothermel, cook-off, componenti), 29 §5.6 (TNT della KAB-500L); `app/danni_mondo.*`, `data/danni/*.toml`, `app/volo_danni.cpp`, `DifesaAerea::colpo`, la testata in `nucleo/armi.*` e il README del nodo 73.
+>
+> **Che cosa fare:**
+> 1. **Testate** per tipo: scoppio (Kingery-Bulmash, c'è), frammentazione (velocità di Gurney, masse di Mott per quantili senza numeri casuali, perforazione THOR per metallo e spessore equivalente per gli altri materiali, con la correzione del 16 §2.7 indicata dal 31), penetrante (Young del nodo 73, poi lo scoppio dentro), incendiaria, combustibile-aria (16 §2.11). Le cariche cave restano fuori, come le cassette.
+> 2. **Danno a componenti, progressivo**, per mezzi (`data/danni/mezzi.toml`), aerei a terra e in volo (Prizrak compreso) e strutture (`corpi.toml`): stati per componente, probabilità dalle tabelle del 31 (STIMA dichiarate), estrazioni solo dal seme.
+> 3. **Fuoco**: innesco da serbatoio forato e da incendiaria, propagazione a celle che c'è, boschi e campi con Rothermel; **esplosioni secondarie e cook-off** con un solo processo deterministico.
+> 4. **Effetti grafici** distinti per evento (dossier 16, catalogo §2c), solo disegno.
+> 5. **TNT della KAB-500L**: rivedi i 159 kg col dossier 29 §5.6 e scrivi la scelta.
+>
+> **Regola:** `effetti_074`, spenta per i nastri < 0.74 e fuori dal nastro.
+>
+> **Prove:** per tipo di testata contro i casi del 16 e del 31; componenti e stati; fuoco e secondarie deterministici (due corse uguali); nastri di riferimento fedeli con la regola spenta; impronta misurata.
+>
+> **Manuale:** volume 2, capitolo E1 (danni); volume 1, i capitoli sui danni (3 §STAT e dove si parla di effetti).
+>
+> **Finito vuol dire:** `engine/costruisci.sh` verde, impronta misurata e scritta, nastri di `prova_a_mano/nastri_riferimento/` fedeli, sezione del nodo nel README, consegna. Niente commit, tag o push.
+
+#### Nodo 75 — Carico, baie e interfaccia al decollo (0.75.0)
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** il carico di missione scelto prima del decollo, con i suoi effetti fisici, e l'interfaccia configurabile al decollo, con un solo formato di nastro nuovo. Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** dossier 21 §10 (lotto, date, serbatoio di baia, cannone), 29 (baie, eiettori, porte, comandi in cabina, §15), 24 e 25; `docs/08_progetto_puntamento_e_cannone.md` §4.3 e §7 (nastri del cannone, codici laser, teste antiradar, che cosa va sul nastro); `data/aerei/prizrak/aereo.toml` (`carico_kg` fisso), `configurazione.toml`, `firma.toml`; la scena della missione (briefing e decollo), `app/replay.*`, `app/opzioni.*`; il registro del §7 (armi fuori dal lotto).
+>
+> **Che cosa fare:**
+> 1. **Lotto per data**: solo le armi in `data/armi` del lotto, disponibili dalla loro data di servizio rispetto alla data della missione.
+> 2. **Baie**: principali e laterali, con carico massimo, ingombri, punti d'attacco, eiettori; masse, baricentro e inerzie che entrano nel modello di volo; serbatoio di baia (21 §10.2) col consumo e lo sbilanciamento.
+> 3. **Schermata del carico** prima del decollo, nello stile del gioco (640×480, 256 colori, mouse e tastiera): il carico consigliato della missione di serie, i limiti che si vedono, e le scelte che servono ai nodi dopo (nastri del cannone, codici laser, testa degli antiradar), solo come dati.
+> 4. **Interfaccia configurabile al decollo** (pagine degli MFD e quanto la memoria chiama «interfaccia di serie»).
+> 5. **Nastro nuovo** (oggi `PRZRPLY7`) che porta carico e interfaccia; i nastri di prima si rivedono col carico e l'interfaccia di allora.
+> 6. **Sgancio a peso morto** delle armi di baia in emergenza (richiesta dell'utente del 6/11, prima dell'atterraggio sulla pancia). Lo sgancio armato delle armi nuove, con mira e consenso, **non** è qui: arriva col nodo 76.
+>
+> **Regola:** `carico_075`, spenta per i nastri < 0.75 e fuori dal nastro. Il pilota di prova vola col carico consigliato di «Porta aperta», uguale a quello di oggi, quindi l'impronta dovrebbe restare: misurala.
+>
+> **Prove:** lotto per data; masse e baricentro; limiti delle baie; serbatoio; nastro nuovo e nastri di prima; sgancio a peso morto; determinismo.
+>
+> **Manuale:** volume 1, capitolo 9 (il carico) e capitolo 2 (cockpit), appendice A, mascherina e scheda dei comandi delle opzioni se cambiano i tasti; volume 2, B2 (masse).
+>
+> **Finito vuol dire:** `engine/costruisci.sh` verde, impronta misurata, nastri di riferimento fedeli, sezione del nodo nel README, consegna. Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -254,3 +301,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Esercizio 14 «Fra i temporali» spostato d'estate, in un giorno coi temporali della stagione (niente celle inventate) | U | 0.73.1 |
 | 8/11/2026 | Una bomba libera le armi NATO solo se scoppia a ovest del confine o colpisce un elemento NATO; vicino al confine al più l'allerta | U, G | 0.73.1 |
 | 8/11/2026 | Correzione 0.73.1 unita e verificata (2096469, v0.73.1): 503 prove, impronta invariata, nastri fedeli | — | README |
+| 8/11/2026 | Istruzioni dei nodi 74 e 75; i due nodi possono andare in parallelo in due worktree, unione 74 poi 75 | G | §6 |
