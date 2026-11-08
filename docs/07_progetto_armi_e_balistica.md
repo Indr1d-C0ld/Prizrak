@@ -244,6 +244,49 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Finito vuol dire:** `engine/costruisci.sh` verde, impronta misurata, nastri di riferimento fedeli, sezione del nodo nel README, consegna. Niente commit, tag o push.
 
+#### Nodo 76 — Aggancio e puntamento (0.76.0)
+
+> *Preambolo comune*, poi:
+>
+> **Compito:** la catena d'aggancio comune e il puntamento del Prizrak, come la descrive `docs/08_progetto_puntamento_e_cannone.md` (§3, §5, §6, §7 e la riga 76 del §8), con le decisioni del §10. Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** il progetto 08 per intero, il dossier 33, il 29 (comandi in cabina, pagina ARMA), il README dei nodi 73–75; `app/volo_bersagli.cpp`, `volo_hud.cpp`, `volo_mfd.cpp`, `volo_comandi.cpp`, `nucleo/torretta.hpp`, `app/replay.*`, `data/comandi`.
+>
+> **Che cosa fare:**
+> 1. **Catena d'aggancio** (`app/aggancio.{hpp,cpp}`): `Traccia` e bersaglio designato, stati comuni (cerca, insegue, agganciato, perso), qualità, passaggi fra sensori. La torretta entra nella catena **senza cambiare comportamento**.
+> 2. **In cabina**:
+>    - HUD ATT-ZEM col cursore, rombi filtrati, aggancio dall'HUD, FOTO;
+>    - pagina ARMA vera; selettori e sicure (ВПУ, ВОЗД.–ЗЕМЛЯ, armamento inserito), grilletto a due scatti e pulsante di lancio, ПР e ОТВ;
+>    - la voce.
+>
+>    Tasti del §5.5 del progetto 08.
+> 3. **Sgancio armato delle armi di baia nuove** (bombe libere e frenate del lotto, oltre alla KAB-500L): indice di sgancio e consenso costruiti facendo volare l'ordigno del gioco, come oggi per la KAB-500L.
+>    - **Il consenso conosce il vento come lo misurano Doppler e inerziale di bordo**, col loro errore, non il vento vero (decisione dell'utente dell'8/11).
+>    - Il livello di dettaglio è quello del §2: una marca sull'HUD e una finestra misurata col motore del gioco.
+>    - **È il punto su cui il 5/11 un filtro aveva bloccato una risposta: se succede di nuovo, fermati e riferisci, senza riformulare.**
+>
+> **Regola:** `aggancio_076`, spenta per i nastri < 0.76 e fuori dal nastro; con la regola spenta la KAB-500L e la torretta si comportano bit per bit come alla 0.75. Il vento nel consenso sta dietro la stessa regola. Togli `vento_medio = false` da «Porta aperta» solo se il consenso col vento lo permette, e scrivi l'effetto sull'impronta.
+>
+> **Prove:**
+> - traccia e passaggi coerenti e no; aggancio dall'HUD con la torretta fuori e dentro;
+> - sgancio delle armi nuove nel consenso, e col vento misurato;
+> - la KAB-500L uguale bit per bit con la regola spenta;
+> - nastri di riferimento fedeli; impronta misurata.
+>
+> **Manuale:**
+> - volume 1, capitoli 2, 7 e 9, appendice A, mascherina e scheda comandi;
+> - volume 2, D1 e D2 dove cambia lo sgancio;
+> - glossario per i termini nuovi.
+>
+> **Finito vuol dire:**
+> - `engine/costruisci.sh` verde;
+> - impronta misurata e scritta;
+> - nastri fedeli;
+> - sezione del nodo nel README;
+> - consegna in `nodo_76_consegna.md`.
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -305,3 +348,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Dal nodo 74 il pilota di prova vola con danni = 1 («non ti abbattono»), così l'impronta copre tutta la missione; col danno nuovo il MIM-23B a 11 m lo abbatterebbe, e quel caso diventa una prova a parte | U | nodo 74 |
 | 8/11/2026 | Nodo 75: col carico vero, dopo lo sgancio l'aereo è più leggero e il pilota di prova non richiamava in tempo. Si ritocca la legge del pilota di prova (non la fisica), così l'impronta copre ancora tutta la missione | G | nodo 75 |
 | 8/11/2026 | Nodi 74 (5139b5e, v0.74.0) e 75 (eb6a69b, v0.75.0) uniti e verificati: 530 prove, impronta 44FBA7ECE91E8C71, nastri di riferimento fedeli | — | README |
+| 8/11/2026 | Il consenso allo sgancio usa il vento misurato da Doppler e inerziale, col loro errore, nel nodo 76; se il filtro blocca, ci si ferma | U | nodo 76 |
