@@ -93,6 +93,7 @@ TEST_CASE("missione: briefing, volo, interruzione, debriefing e di nuovo briefin
 
 TEST_CASE("missione: «Porta aperta» intera col pilota di prova, una KAB sull'HPI della sezione A") {
     ScenaMissione m(DATI, FILE_MISSIONE);
+    PilotaProva::regole(m.opzioni_gioco().regole);   // dal nodo 74: non ti abbattono
     ComandiBanco c;
     c.conferma = true;
     m.passo(c, 1.0 / 60.0);
@@ -1168,6 +1169,10 @@ TEST_CASE("notte: la scheda dà ordini di notte e l'ora è sul foglio; il nastro
 
 TEST_CASE("notte, nodo 35: il cielo va avanti in volo, anche sul nastro") {
     VoloProva v(DATI);
+    // dieci minuti di volo diritto passano sopra la batteria: dal nodo 74 le schegge del MIM-23B lo fermerebbero, e qui si prova il cielo
+    RegoleVolo r0;
+    r0.danni = 2;
+    v.imposta_regole(r0);
     // al tramonto del 17 ottobre: dieci minuti di volo si vedono
     v.imposta_sole(290, 17.5, 50.5, 10.0);
     const double prima = v.sole_gradi();
@@ -2160,8 +2165,13 @@ TEST_CASE("limiti del danno: il fuoco si allarga nei campi asciutti, non con la 
 }
 
 TEST_CASE("limiti del danno: d'estate il bosco fa un fronte, in autunno brucia a chiazze, con la pioggia non si allarga") {
+    // il fronte della 0.73 (5 m/min nelle conifere). Dal nodo 74 vale Rothermel, e la lettiera chiusa di conifere fa 0,5 m/min
+    // (dossier 31 §4.6, modello 8 di Anderson): in un quarto d'ora non esce dalla sua cella. La prova nuova è in prove_effetti.cpp
     const auto brucia = [](int giorno, double pioggia) {
         VoloProva v(DATI);
+        RegoleVolo r;
+        r.effetti_074 = false;
+        v.imposta_regole(r);
         v.imposta_sole(giorno, 12.0, 50.5, 9.7);
         StatoMeteo m;
         m.vento_medio = false;
@@ -2423,6 +2433,7 @@ TEST_CASE("briefing: la legenda è quella di F3, e un clic sulla foto la ingrand
 
 TEST_CASE("registratore: con la bomba in volo prende l'immagine della torretta anche se sullo schermo non c'è (0.72.2)") {
     ScenaMissione m(DATI, FILE_MISSIONE);
+    PilotaProva::regole(m.opzioni_gioco().regole);   // dal nodo 74: non ti abbattono
     ComandiBanco c;
     c.conferma = true;
     m.passo(c, 1.0 / 60.0);

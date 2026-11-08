@@ -1,0 +1,373 @@
+# Le sagome del danno a componenti (nodo 74, regola effetti_074): che cosa sta dietro la pelle di un bersaglio e come si perde. app/danno_componenti.*.
+# Fonti: dossier 31 §2 (THOR, spessori equivalenti), §4.2 (innesco), §5.2 (mezzi), §5.3 (aerei); dossier 16 §2.6, §3.1, §3.2, §4.2; dossier 27 §3.
+# Tutto STIMA [B] salvo dove è scritto: le tabelle di vulnerabilità vere non sono pubbliche (16 §11, lacuna 8). Gli unici P(k|h) pubblici sono
+# quelli dell'A-20 (motore 0,3, attuatore 0,35, idraulica 0,5 [M] `[NOVAK]`); i mezzi sono tarati sulla prova del 1979 (31 §4.2, §5.2).
+#
+# Chiavi di una sagoma: nome; pelle (acciaio, acciaio_duro, alluminio, titanio, magnesio, cementato) e pelle_mm; area_m2 (0: dal volume del corpo,
+# come fino alla 0.73); estensione_m (l'ingombro, per quanto della fascia di schegge lo prende; 0: la radice dell'area); efficacia (taratura, solo
+# l'aereo in volo). Di ogni componente: parte (dell'area esposta), protezione_mm (dopo la pelle, in acciaio dolce equivalente), p_kh, esterno
+# (fuori dalla pelle), effetto (mobilita, armi, sensori, equipaggio: fuori uso; struttura, pilota: distrutto; munizioni; carburante; sistema; niente),
+# combustibile (gasolio, benzina, jp4, jp8, cherosene), sistema (per l'aereo in volo, il nome in SistemiAereo).
+
+# Carro (T-62/72, M60, Leopard): corazza da 40 mm in su; le schegge contano solo sui pezzi di fuori (31 §2.2: «immune salvo cingoli, ottiche, antenne»)
+[[sagoma]]
+nome = "carro"
+pelle = "acciaio_duro"
+pelle_mm = 80.0             # il fianco dello scafo, 40–200 mm (31 §2.2): STIMA
+[[sagoma.componente]]
+nome = "equipaggio"
+parte = 0.15
+p_kh = 0.55                  # 0,4–0,7 per persona attraversata (31 §5.2)
+effetto = "equipaggio"
+[[sagoma.componente]]
+nome = "munizioni"
+parte = 0.10
+p_kh = 0.20                  # colpite 0,15–0,25 per perforazione (31 §5.2)
+effetto = "munizioni"
+[[sagoma.componente]]
+nome = "serbatoi"
+parte = 0.15
+p_kh = 1.0
+effetto = "carburante"
+combustibile = "gasolio"
+[[sagoma.componente]]
+nome = "motore"
+parte = 0.20
+p_kh = 0.40                  # 0,3–0,5 (31 §5.2)
+effetto = "mobilita"
+[[sagoma.componente]]
+nome = "torretta"
+parte = 0.15
+p_kh = 0.30                  # 0,2–0,4
+effetto = "armi"
+[[sagoma.componente]]
+nome = "cingoli"
+parte = 0.15
+p_kh = 0.20                  # 0,1–0,3 per impatto pesante
+esterno = true
+protezione_mm = 15.0         # la maglia del cingolo
+effetto = "mobilita"
+[[sagoma.componente]]
+nome = "ottiche"
+parte = 0.03
+p_kh = 0.30
+esterno = true
+effetto = "sensori"
+
+# Cingolato leggero (BMP, M113, Marder): alluminio o acciaio sottile, 30–40 mm d'alluminio come l'M113 (31 §2.2)
+[[sagoma]]
+nome = "cingolato"
+pelle = "alluminio"
+pelle_mm = 35.0
+[[sagoma.componente]]
+nome = "truppa"
+parte = 0.30
+p_kh = 0.65                  # 0,5–0,8
+effetto = "equipaggio"
+[[sagoma.componente]]
+nome = "munizioni"
+parte = 0.05
+p_kh = 0.30                  # 0,2–0,4 coi missili e le granate
+effetto = "munizioni"
+[[sagoma.componente]]
+nome = "serbatoi"
+parte = 0.10
+p_kh = 1.0
+effetto = "carburante"
+combustibile = "gasolio"
+[[sagoma.componente]]
+nome = "motore"
+parte = 0.15
+p_kh = 0.50                  # 0,4–0,6
+effetto = "mobilita"
+[[sagoma.componente]]
+nome = "armi"
+parte = 0.10
+p_kh = 0.40                  # 0,3–0,5
+effetto = "armi"
+[[sagoma.componente]]
+nome = "cingoli"
+parte = 0.15
+p_kh = 0.20
+esterno = true
+protezione_mm = 10.0
+effetto = "mobilita"
+
+# Camion, auto: lamiera da 1–2 mm, «trasparente alle schegge da 2 g fino a centinaia di metri» (31 §2.2); 10 m² del 16 §2.7 li dà il volume
+[[sagoma]]
+nome = "camion"
+pelle = "acciaio"
+pelle_mm = 1.5
+[[sagoma.componente]]
+nome = "autista"
+parte = 0.08
+p_kh = 0.50                  # 31 §5.2
+effetto = "equipaggio"
+[[sagoma.componente]]
+nome = "motore"
+parte = 0.15
+p_kh = 0.40                  # 0,3–0,5
+protezione_mm = 3.0          # il blocco e il cofano, STIMA
+effetto = "mobilita"
+[[sagoma.componente]]
+nome = "serbatoio"
+parte = 0.04
+p_kh = 1.0
+effetto = "carburante"
+combustibile = "gasolio"
+[[sagoma.componente]]
+nome = "gomme"
+parte = 0.10
+p_kh = 0.10                  # 0,1 per foro: si continua piano
+esterno = true
+effetto = "niente"
+[[sagoma.componente]]
+nome = "carico"
+parte = 0.50
+p_kh = 0.10
+effetto = "niente"
+
+# Antenne radar e illuminatori (PAR, CWAR, HPI, TPS-43E, MCC): 0,2–0,5 per scheggia nell'elettronica (16 §5.4, 31 §5.2), riflettori e guide d'onda fuori
+[[sagoma]]
+nome = "antenna"
+pelle = "alluminio"
+pelle_mm = 2.0
+[[sagoma.componente]]
+nome = "riflettore"
+parte = 0.50
+p_kh = 0.30
+esterno = true
+effetto = "sensori"
+[[sagoma.componente]]
+nome = "elettronica"
+parte = 0.25
+p_kh = 0.35
+effetto = "sensori"
+[[sagoma.componente]]
+nome = "carrello"
+parte = 0.20
+p_kh = 0.05
+protezione_mm = 4.0
+effetto = "niente"
+
+# Shelter elettronici (BCC, posti comando): cabina d'alluminio (16 §2.6)
+[[sagoma]]
+nome = "shelter"
+pelle = "alluminio"
+pelle_mm = 2.0
+[[sagoma.componente]]
+nome = "elettronica"
+parte = 0.45
+p_kh = 0.35
+effetto = "sensori"
+[[sagoma.componente]]
+nome = "operatori"
+parte = 0.15
+p_kh = 0.50
+effetto = "equipaggio"
+[[sagoma.componente]]
+nome = "condizionatore"
+parte = 0.15
+p_kh = 0.30
+effetto = "niente"
+
+# Generatori diesel su rimorchio: il gasolio fa la colonna nera del 16 §9.4
+[[sagoma]]
+nome = "generatore"
+pelle = "acciaio"
+pelle_mm = 2.0
+[[sagoma.componente]]
+nome = "motore"
+parte = 0.45
+p_kh = 0.40
+protezione_mm = 3.0
+effetto = "mobilita"     # qui vuol dire: non dà corrente
+[[sagoma.componente]]
+nome = "serbatoio"
+parte = 0.10
+p_kh = 1.0
+effetto = "carburante"
+combustibile = "gasolio"
+[[sagoma.componente]]
+nome = "alternatore"
+parte = 0.20
+p_kh = 0.35
+effetto = "mobilita"
+
+# Lanciatori con missili sulla rampa (M192 dell'HAWK): una scheggia nel motore di un missile lo fa bruciare sul posto (16 §3.2)
+[[sagoma]]
+nome = "lanciatore"
+pelle = "acciaio"
+pelle_mm = 3.0
+[[sagoma.componente]]
+nome = "missili"
+parte = 0.40
+p_kh = 0.30
+esterno = true
+effetto = "munizioni"
+[[sagoma.componente]]
+nome = "meccanismo"
+parte = 0.30
+p_kh = 0.35
+effetto = "armi"
+[[sagoma.componente]]
+nome = "cavi"
+parte = 0.10
+p_kh = 0.40
+esterno = true
+effetto = "armi"
+
+# Aerei a terra, all'aperto: rivestimento d'alluminio di 1–2 mm che non ferma niente (31 §2.2); F-34 nelle basi NATO dal 1978 (31 §4.1 [M])
+[[sagoma]]
+nome = "aereo_a_terra"
+pelle = "alluminio"
+pelle_mm = 1.5
+[[sagoma.componente]]
+nome = "motori"
+parte = 0.15
+p_kh = 0.30                  # [M] `[NOVAK]`
+effetto = "mobilita"
+[[sagoma.componente]]
+nome = "serbatoi"
+parte = 0.35
+p_kh = 1.0
+effetto = "carburante"
+combustibile = "jp8"
+[[sagoma.componente]]
+nome = "avionica"
+parte = 0.10
+p_kh = 0.35
+effetto = "sensori"
+[[sagoma.componente]]
+nome = "idraulica"
+parte = 0.05
+p_kh = 0.50                  # [M] `[NOVAK]`
+effetto = "mobilita"
+[[sagoma.componente]]
+nome = "struttura"
+parte = 0.30
+p_kh = 0.03
+effetto = "struttura"
+
+# Tralicci, torri, antenne a rete: si tagliano gli stralli e i cavi (16 §5.4)
+[[sagoma]]
+nome = "traliccio"
+pelle = "acciaio"
+pelle_mm = 0.0
+[[sagoma.componente]]
+nome = "cavi"
+parte = 0.30
+p_kh = 0.30
+esterno = true
+effetto = "sensori"
+[[sagoma.componente]]
+nome = "aste"
+parte = 0.50
+p_kh = 0.02
+esterno = true
+protezione_mm = 6.0
+effetto = "struttura"
+
+# Il Prizrak in volo. Pelle: RAM su compositi e alluminio, come 2 mm d'alluminio (STIMA). Area media esposta: un quarto della superficie, circa 45 m²
+# (STIMA da una pianta di 80–90 m²); ingombro 20 m. I componenti sono i sistemi di SistemiAereo con le parti della 0.73 (pesi di prizrak.toml)
+# ridotte per far posto a pilota e struttura; ogni colpo su un sistema è un colpo di SistemiAereo, che fa da sé la progressione.
+# efficacia: con Gurney e Mott la testata del MIM-23B (36 + 38 kg, parete 9 mm, STIMA) dà circa 6400 schegge da 6 g, e a 15 m nella fascia circa 90 colpi
+# che passano la pelle. Il motore della 0.73 ne dava 4 a quella distanza (prizrak.toml, colpi_numero), e il dossier 06 §7.5 vuole r_50 = 10–15 m [B].
+# TARATURA, PROPOSTA DI GIOCO: l'efficacia dice che parte dei colpi raggiunge qualcosa che conta; la prova del nodo 74 (prove_effetti.cpp) la tiene
+# sui 4 sistemi colpiti a 15 m nella fascia. A 1, la fisica sola, il MIM-23B abbatterebbe quasi sempre fino a 30–40 m: da decidere (README, nodo 74).
+[[sagoma]]
+nome = "prizrak"
+pelle = "alluminio"
+pelle_mm = 2.0
+area_m2 = 45.0
+estensione_m = 20.0
+efficacia = 0.047
+[[sagoma.componente]]
+nome = "motore 1"
+parte = 0.12
+p_kh = 1.0
+effetto = "sistema"
+sistema = "motore1"
+[[sagoma.componente]]
+nome = "motore 2"
+parte = 0.12
+p_kh = 1.0
+effetto = "sistema"
+sistema = "motore2"
+[[sagoma.componente]]
+nome = "idraulica 1"
+parte = 0.085
+p_kh = 1.0
+effetto = "sistema"
+sistema = "idraulica1"
+[[sagoma.componente]]
+nome = "idraulica 2"
+parte = 0.085
+p_kh = 1.0
+effetto = "sistema"
+sistema = "idraulica2"
+[[sagoma.componente]]
+nome = "serbatoi"
+parte = 0.19
+p_kh = 1.0
+effetto = "sistema"
+sistema = "carburante"
+[[sagoma.componente]]
+nome = "rivestimento"
+parte = 0.17
+p_kh = 1.0
+esterno = true
+effetto = "sistema"
+sistema = "rivestimento"
+[[sagoma.componente]]
+nome = "torretta"
+parte = 0.04
+p_kh = 1.0
+effetto = "sistema"
+sistema = "torretta"
+[[sagoma.componente]]
+nome = "baia"
+parte = 0.04
+p_kh = 1.0
+effetto = "sistema"
+sistema = "baia"
+[[sagoma.componente]]
+nome = "pilota"
+parte = 0.02
+p_kh = 0.70                  # 0,5 (2 g) – 0,9 (10 g), 31 §5.3
+protezione_mm = 2.0          # cruscotto, seggiolino: STIMA
+effetto = "pilota"
+[[sagoma.componente]]
+nome = "struttura"
+parte = 0.06
+p_kh = 1.0                   # 31 §5.3: un longherone non «uccide» subito; il colpo va alla struttura del nodo 58, che decide lei
+effetto = "sistema"
+sistema = "struttura"
+
+# Chi è che cosa: i ruoli dei siti (data/danni/sito_ihawk.toml), delle colonne (data/danni/mezzi.toml) e le classi di data/danni/corpi.toml
+[ruoli]
+par = "antenna"
+cwar = "antenna"
+hpi = "antenna"
+tps43e = "antenna"
+mcc_antenne = "antenna"
+bcc = "shelter"
+generatore = "generatore"
+lanciatore = "lanciatore"
+camion = "camion"
+carro = "carro"
+cingolato = "cingolato"
+aereo = "aereo_a_terra"
+mezzo = "camion"
+corazzato = "carro"
+cabina = "shelter"
+snello = "traliccio"
+
+# L'innesco di un serbatoio forato (31 §4.2, STIMA [B] tarata sulla prova del 1979 [M]), per perforazione che attraversa il compartimento.
+# Il gasolio è quello freddo; il cherosene sovietico (TS-1, circa 28 °C) come il JP-8
+[innesco]
+v_veloce_m_s = 1000.0
+combustibili = ["gasolio", "jp8", "cherosene", "jp4", "benzina"]
+lenta =        [0.02, 0.04, 0.04, 0.15, 0.15]
+veloce =       [0.05, 0.10, 0.10, 0.30, 0.30]
+incendiaria =  [0.60, 0.70, 0.70, 0.90, 0.90]

@@ -275,6 +275,7 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
                         const std::string& salva_nastro) {
     ScenaMissione m(dati, dati + "/missioni/" + missione_scelta + ".toml");
     PilotaProva pilota;
+    PilotaProva::regole(m.opzioni_gioco().regole);
     if (secondi != 0.0) {
         ComandiBanco c;
         c.conferma = true;

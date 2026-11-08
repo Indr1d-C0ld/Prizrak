@@ -9,8 +9,7 @@ codice in `engine/nucleo/src/armi.cpp` (`sottopasso`, `contatto`, `young_percors
 
 Dove e quando un'arma scoppia: in aria vicino al bersaglio, a una quota sopra il suolo, al primo contatto o dopo un ritardo, quando è
 entrata nel suolo, nell'acqua o in un edificio. Il motore trova il primo contatto lungo la traiettoria, sul suolo, sull'acqua, su un
-tetto o su una parete, e decide secondo la spoletta. Non decide che cosa succede al bersaglio: quello resta al danno della 0.72 fino
-al nodo 74.
+tetto o su una parete, e decide secondo la spoletta. Non decide che cosa succede al bersaglio: dalla 0.74 lo dice il capitolo E1.
 
 ## D2.2 Stato
 
@@ -19,7 +18,7 @@ al nodo 74.
 | Spoletta di prossimità (punto di massimo avvicinamento nel sotto-passo), impatto sul terreno | *nel gioco* | nodo 5, 0.5.0 |
 | La bomba che entra in un corpo scoppia dove è entrata | *nel gioco*, regola spenta | nodo 37, 0.37.0 |
 | Primo contatto sul segmento: suolo, acqua, tetto, parete; spolette a impatto, ritardo, prossimità e quota; armamento; autodistruzione; Young | *nel gioco* | nodo 73, 0.73.0 |
-| Crateri, camouflet e danno secondo la profondità dello scoppio | *in arrivo*: il nodo 74 legge `profondita` e `dentro` | — |
+| Crateri, camouflet e danno secondo la profondità dello scoppio | *nel gioco*: il nodo 74 legge `profondita` e `dentro` (capitolo E1) | nodo 74, 0.74.0 |
 | Rimbalzo delle bombe sul terreno duro a bassa quota | *concept* (dossier 16 §2.9, 29 §7): non c'è | — |
 | Scatti prematuri delle spolette di prossimità in pioggia e nube | *concept* (dossier 31 §7.4, PROPOSTA): non c'è | — |
 

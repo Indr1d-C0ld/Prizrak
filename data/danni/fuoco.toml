@@ -1,0 +1,56 @@
+# Il fuoco nei campi e nei boschi col modello di Rothermel (nodo 74, regola effetti_074; dossier 31 §4.6, app/volo_danni.cpp).
+# Per ogni tipo di suolo che brucia, un modello di combustibile di Anderson (1982): la velocità all'8% d'umidità del morto e col vento di 8 km/h a
+# mezza fiamma è quella del dossier 31 §4.6 [A] (CALCOLO del dossier sulle tabelle); l'umidità d'estinzione è di Anderson [A].
+# σ (rapporto superficie/volume del combustibile fine, ft⁻¹), carico morto (lb/ft²) e altezza del letto (ft) sono di Anderson 1982, tab. 1, non riletti in
+# questa sessione [M] n.v.; servono a β/β_op e al pendio. Unità della fonte: 1 t/acro = 0,0459 lb/ft².
+#
+# Il vento a mezza fiamma è quello a 10 m per un fattore: 0,4 all'aperto, 0,15 sotto le chiome (fattori di riduzione di Albini e Baughman, [M] n.v.).
+# L'umidità del combustibile morto viene dalla stagione e dalla pioggia: PROPOSTA DI GIOCO [B] (31 §4.6, «Europa centrale»):
+# umidità = minima + (massima − minima)·(1 − secco), con secco la stagione secca della 0.73 (1 a metà luglio, 0,2 da settembre a marzo); con la
+# pioggia, quella della pioggia: sopra ogni umidità d'estinzione, quindi il fronte non avanza.
+
+umidita_minima = 0.05
+umidita_massima = 0.25
+umidita_pioggia = 0.40
+riduzione_aperto = 0.4
+riduzione_bosco = 0.15
+
+[[modello]]
+suolo = "prati"
+numero = 1                 # erba corta
+velocita_m_min = 26.0
+estinzione = 0.12
+sigma_ft = 3500.0
+carico_lb_ft2 = 0.034      # 0,74 t/acro
+altezza_ft = 1.0
+bosco = false
+
+[[modello]]
+suolo = "campi"
+numero = 1                 # stoppie: come l'erba corta (31 §4.6, «prati, stoppie d'estate»)
+velocita_m_min = 26.0
+estinzione = 0.12
+sigma_ft = 3500.0
+carico_lb_ft2 = 0.034
+altezza_ft = 1.0
+bosco = false
+
+[[modello]]
+suolo = "conifere"
+numero = 8                 # lettiera chiusa di conifere: abetaie e pinete fitte
+velocita_m_min = 0.5
+estinzione = 0.30
+sigma_ft = 2000.0
+carico_lb_ft2 = 0.230      # 1,5 + 1,0 + 2,5 t/acro
+altezza_ft = 0.2
+bosco = true
+
+[[modello]]
+suolo = "latifoglie"
+numero = 9                 # lettiera di latifoglie: faggete d'autunno
+velocita_m_min = 2.5
+estinzione = 0.25
+sigma_ft = 2500.0
+carico_lb_ft2 = 0.160      # 2,92 + 0,41 + 0,15 t/acro
+altezza_ft = 0.2
+bosco = true

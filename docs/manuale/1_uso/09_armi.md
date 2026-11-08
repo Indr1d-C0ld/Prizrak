@@ -3,7 +3,7 @@
 *Stato: nel gioco la KAB-500L col laser della torretta, le baie e i danni al sito I-HAWK (nodo 5 del motore,
 3/11/2026); il resto del carico è concept. Riferimenti:*
 - *dossier 03 §2.8 e §8.1, la KAB-500L e il suo cercatore;*
-- *dossier 16 §2 e §9.4, scoppio, schegge e danni a una batteria HAWK;*
+- *dossier 16 §2 e §9.4, scoppio, schegge e danni a una batteria HAWK; dossier 31 §2, §4 e §5, schegge contro materiali, fuoco e componenti (dalla 0.74);*
 - *dossier 17 §8.5, sganci in volo livellato e in cabrata;*
 - *`docs/02_concept_torretta_ottica.md` §2 e §5, baie, laser e sequenza d'attacco;*
 - *i dati in `data/armi/kab500l.toml` e `data/danni/sito_ihawk.toml`, controllati da `tools/armi/traiettorie.py`.*
@@ -54,7 +54,7 @@ le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9).
 
 | Dato | Valore |
 |---|---|
-| Massa | 534 kg (dalla 0.73; prima 525), testata di 360 kg, 159 kg di TNT equivalente nello scoppio |
+| Massa | 534 kg (dalla 0.73; prima 525), testata di 360 kg, 145 kg di TNT equivalente nello scoppio (dalla 0.74; prima 159) |
 | Cercatore | laser semiattivo, vede la macchia entro 30° dalla sua direzione di volo |
 | Guida | navigazione proporzionale, al più 4 g, finezza massima 2 (STIMA, §9.5): la portanza costa velocità, quindi non plana |
 | Sgancio | da 200 m a 5000 m sul terreno; sotto o sopra lo sgancio è negato («SGANCIO NEGATO: QUOTA…») |
@@ -175,6 +175,14 @@ scelta è presa (4/11/2026): i limiti restano realistici, e la tattica è questa
 
 ## 9.6 Che cosa fa una KAB a una batteria HAWK
 
+*Dalla 0.74 (nodo 74) il danno è quello del volume 2, capitolo E1: le schegge vere della testata e i pezzi dentro ogni elemento.* La
+bomba ha 180 kg d'esplosivo in 180 kg d'acciaio: circa 24 000 schegge che partono a 2200 m/s in un anello attorno alla bomba, più
+fitte di lato. Ogni elemento della batteria ha una pelle e dei pezzi dietro: un radar ha il riflettore e l'elettronica, un generatore
+il motore e il gasolio, un lanciatore i missili. Una scheggia che passa la pelle e arriva al pezzo con abbastanza energia lo può
+rompere; un pezzo rotto mette fuori uso l'elemento, il gasolio forato può prendere fuoco. Con la KAB del pilota di prova sull'HPI della
+sezione A vanno fuori uso l'HPI, il generatore a 23 m e il PAR a 53 m; il CWAR e tre lanciatori restano danneggiati. La tabella e il
+paragrafo qui sotto valgono per la 0.73 e per i nastri di prima.
+
 La bomba scoppia sul primo oggetto che incontra o al suolo. *Dal nodo 43* ogni elemento della batteria è un corpo con la sua massa e il suo volume, come il resto del mondo (dossier 16): il soffio rompe ciò che è molto vicino, le schegge (circa 6500 oltre i 10 g) arrivano fino a 200 m e, poche, a 400. Dietro un terrapieno o un altro corpo più alto della linea di tiro la pressione è la metà e le schegge un decimo. L'esito di ogni elemento si estrae una volta per colpo.
 
 | Elemento | Metà probabilità di fuori uso, allo scoperto, con una KAB-500L, a | Che cosa succede se è fuori uso |
@@ -210,7 +218,8 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Tremolio della macchia, codici del laser, telemetro, fumo che ferma il laser. Nubi e foschia fitta lo fermano già
   (capitolo 12, §12.1.4).
 - Autopilota d'attacco, salva di due bombe.
-- Effetti sugli elementi del sito danneggiati ma non distrutti. I danni al Prizrak contano già (capitolo 3, §3.6.1).
+- Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
+  così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
 - Bombe libere, frenate, altre bombe guidate, missili e il tiro del cannone **in cabina**: dalla 0.73 il motore li fa volare e
   i loro dati ci sono (volume 2, capitoli D1 e D2), ma si caricano solo con la schermata del carico e le baie (nodo 75) e il
   cannone col nodo 76. L'effetto di chaff e bengala sui missili.

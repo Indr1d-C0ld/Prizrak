@@ -300,6 +300,7 @@ void VoloProva::suoni(StatoSuoni& s) {
 void VoloProva::struttura_regole() {
     // Il preset e la regolazione fine. L'indulgente non toglie la fisica: allarga i margini
     sistemi_.usa_stadi(regole_.motori_stadi);
+    sistemi_.esplosione_una_volta(regole_.effetti_074);
     RegoleStruttura r;
     r.attiva = regole_.struttura != 2 && regole_.danni != 2;
     r.u = regole_.resistenza_struttura * (regole_.struttura == 1 ? 1.85 / 1.60 : 1.0);

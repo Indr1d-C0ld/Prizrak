@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(prizrak VERSION 0.73.1 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
+project(prizrak VERSION 0.74.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
 
 # Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
 #   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
@@ -35,7 +35,8 @@ add_library(nucleo STATIC
   nucleo/src/configurazione.cpp
   nucleo/src/struttura.cpp
   nucleo/src/radar.cpp
-  nucleo/src/armi.cpp)
+  nucleo/src/armi.cpp
+  nucleo/src/testate.cpp)
 target_include_directories(nucleo PUBLIC nucleo/include)
 target_include_directories(nucleo SYSTEM PRIVATE terzi/tomlplusplus)   # data/aerei/<aereo>/*.toml
 target_compile_definitions(nucleo PRIVATE "TOML_ASSERT=(void)sizeof")
@@ -57,7 +58,7 @@ find_package(Threads REQUIRED)
 target_link_libraries(grafica PUBLIC nucleo Threads::Threads)
 
 # la scena di prova si disegna anche senza finestra (istantanee per le verifiche)
-add_library(scene STATIC app/banco_prova.cpp app/colonne.cpp app/danni_mondo.cpp app/volo_tempo.cpp app/volo_danni.cpp app/volo_comandi.cpp app/traffico_aereo.cpp app/quadro_radar.cpp app/controllore.cpp app/radio.cpp app/volo_radio.cpp app/voli_vivi.cpp app/caccia.cpp app/prove.cpp
+add_library(scene STATIC app/banco_prova.cpp app/colonne.cpp app/danni_mondo.cpp app/danno_componenti.cpp app/volo_tempo.cpp app/volo_danni.cpp app/volo_effetti.cpp app/volo_comandi.cpp app/traffico_aereo.cpp app/quadro_radar.cpp app/controllore.cpp app/radio.cpp app/volo_radio.cpp app/voli_vivi.cpp app/caccia.cpp app/prove.cpp
   app/autenticazione.cpp app/opzioni.cpp app/regole.cpp app/comandi_dati.cpp app/mascherina.cpp app/volo_radar_meteo.cpp app/foglio_carta.cpp app/meteo.cpp app/luoghi.cpp app/stato_teatro.cpp app/avionica.cpp app/volo_bersagli.cpp app/volo_prova.cpp app/volo_mfd.cpp app/volo_rotta.cpp app/volo_hud.cpp app/sistemi.cpp app/difesa.cpp app/missione.cpp app/scena_missione.cpp app/scena_debriefing.cpp app/replay.cpp
   app/scena_replay.cpp app/vista_divina.cpp app/regia.cpp app/missione_rapida.cpp app/scena_editor.cpp app/esercizio.cpp app/scena_addestramento.cpp app/volo_awacs.cpp)
 target_include_directories(scene PUBLIC app)
@@ -81,7 +82,7 @@ endif()
 
 enable_testing()
 add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp test/prove_cockpit.cpp test/prove_armi.cpp
-  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp test/prove_pannelli.cpp test/prove_traffico_aereo.cpp test/prove_quadro_radar.cpp test/prove_controllore.cpp test/prove_fasi_volo.cpp test/prove_radio.cpp test/prove_voli_vivi.cpp test/prove_militari.cpp test/prove_prove.cpp test/prove_suolo.cpp test/prove_corpo.cpp test/prove_configurazione.cpp test/prove_autenticazione.cpp test/prove_struttura.cpp test/prove_danno.cpp test/prove_carta.cpp test/prove_immagine.cpp test/prove_regia.cpp test/prove_editor.cpp test/prove_addestramento.cpp test/prove_awacs.cpp test/prove_balistica.cpp)
+  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp test/prove_pannelli.cpp test/prove_traffico_aereo.cpp test/prove_quadro_radar.cpp test/prove_controllore.cpp test/prove_fasi_volo.cpp test/prove_radio.cpp test/prove_voli_vivi.cpp test/prove_militari.cpp test/prove_prove.cpp test/prove_suolo.cpp test/prove_corpo.cpp test/prove_configurazione.cpp test/prove_autenticazione.cpp test/prove_struttura.cpp test/prove_danno.cpp test/prove_carta.cpp test/prove_immagine.cpp test/prove_regia.cpp test/prove_editor.cpp test/prove_addestramento.cpp test/prove_awacs.cpp test/prove_balistica.cpp test/prove_effetti.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

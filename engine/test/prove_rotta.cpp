@@ -318,6 +318,7 @@ TEST_CASE("computer di bordo: il piano del briefing si cambia sulla carta, vola,
 
 TEST_CASE("computer di bordo: un volo col piano dell'ordine non cambia il volo del pilota di prova") {
     ScenaMissione m(DATI, FILE_MISSIONE);
+    PilotaProva::regole(m.opzioni_gioco().regole);   // dal nodo 74: non ti abbattono
     m.passo(invio(), DT);
     PilotaProva pilota;
     for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), DT);
@@ -627,6 +628,10 @@ namespace {
 struct VoloSau {
     VoloProva v{DATI};
     VoloSau() {
+        // la rotta passa sopra la batteria I-HAWK: dal nodo 74 le schegge del MIM-23B fermano il volo, e qui si prova il SAU
+        RegoleVolo r;
+        r.danni = 2;
+        v.imposta_regole(r);
         v.imposta_partenza(50.53, 9.55, 2500.0, 90.0);
         const auto& s = v.aereo().stato();
         v.imposta_rotta({{"1", s.x + 15000.0, s.y + 4000.0, 60.0, 1},

@@ -116,6 +116,13 @@ velocita_m_s = 222.0             # al suolo, quella della misura: più piano la 
 `massa_esplosivo_kg` è il TNT equivalente per lo scoppio (dossier 16 §2.2), quello che usa il danno; le masse vere vanno nelle chiavi
 `massa_testata_kg`, `esplosivo_kg` e `involucro_kg` per il nodo 74. L'effetto sul bersaglio non lo decide il motore balistico.
 
+Dal nodo 74 (regola `effetti_074`, `nucleo/testate.hpp`, volume 2 capitolo E1) le schegge vengono da `esplosivo_kg` e `involucro_kg` (Gurney e
+Mott). Tre chiavi facoltative: `re`, la RE dell'esplosivo (se c'è, il TNT dello scoppio è esplosivo·RE·Fisher e `massa_esplosivo_kg` resta per i
+nastri di prima; se manca, la RE si ricava da `massa_esplosivo_kg`, che non cambia); `gurney_km_s`, il √(2E) di Gurney (di serie 2,44, il TNT; da
+2,6 in su Mott usa il B della Composizione B); `parete_mm`, lo spessore dell'involucro (di serie il 4% del diametro, l'8% per le penetranti, il
+15% per i proietti: STIMA). Per le incendiarie conta `massa_testata_kg` (il riempimento), per il combustibile-aria `esplosivo_kg` (il combustibile,
+che fa la nube).
+
 ```toml
 [testata]
 tipo = "frammentazione"          # frammentazione, scoppio, penetrante, barre, carica_cava, incendiaria, combustibile_aria, illuminante,
@@ -124,6 +131,9 @@ massa_esplosivo_kg = 30.0        # TNT equivalente
 massa_testata_kg = 74.0          # facoltativo
 esplosivo_kg = 36.0              # facoltativo: l'esplosivo vero
 involucro_kg = 38.0              # facoltativo
+re = 1.1                         # facoltativo, dal nodo 74
+gurney_km_s = 2.70               # facoltativo, dal nodo 74
+parete_mm = 9.0                  # facoltativo, dal nodo 74
 spoletta = "prossimita"          # della 0.72: vale se manca [spoletta]
 raggio_spoletta_m = 15.0         # della 0.72
 

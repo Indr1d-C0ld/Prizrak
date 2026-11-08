@@ -82,6 +82,8 @@ struct ElementoSito {
     int sezione = -1;          // lanciatori: l'elemento HPI della loro sezione (il più vicino)
     int missili = 0;           // lanciatori: missili sulle rotaie
     bool distrutto = false, danneggiato = false;
+    std::vector<StatoComponente> componenti;   // dal nodo 74: lo stato di ogni componente della sua sagoma
+    bool munizioni = false;    // dal nodo 74: colpite (un missile che brucia sulla rampa)
 };
 
 // Un MIM-23B in volo, con l'HPI che lo guida
@@ -148,6 +150,8 @@ public:
     void colpo(double x, double y, double z, const std::string& testata, const LatoColpo& lato = {});
     // Con la carica e le classi: pressione, schegge, schermi, massa e volume, come tutto il mondo. Chi non ha una tabella (i terrapieni) non si rompe
     void colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi, const LatoColpo& lato = {});
+    // Dal nodo 74 (regola effetti_074): la testata intera, con le schegge sulla sagoma a componenti del ruolo (data/danni/sagome.toml)
+    void colpo(const ScoppioSchegge& s, const DanniCorpi& classi, const std::vector<Schermo>& schermi, const LatoColpo& lato = {});
     void segna_distrutto(const std::string& nome);   // fuori uso da una sortita di prima
     // dov'erano i siti nel catalogo: una batteria che si sposta non lascia lì i suoi modelli. Il posto: la chiave degli spostamenti; quella della missione è «missione»
     const std::vector<std::array<double, 2>>& centri_catalogo() const { return centri_catalogo_; }
@@ -170,6 +174,10 @@ public:
     void balistica(std::optional<Ambito> a) { ambito_ = a; }      // dalla 0.73 i missili volano col motore comune; senza, come alla 0.72
     // dalla 0.73.1 un radar fuori uso non riporta più al centro né alla catena le tracce che aveva quando si è rotto; spento, come fino alla 0.73.0
     void correzioni_0731(bool si) { correzioni_0731_ = si; }
+    // dal nodo 74 le sagome a componenti: gli elementi colpiti e il Prizrak preso dalle schegge del MIM-23B. nullptr: le tabelle per distanza, come alla 0.73
+    void effetti_074(const Sagome* s) { sagome_ = s; }
+    // i colpi del Prizrak per ogni scoppio che l'ha preso (evento «danneggiato» con l'indice qui in `elemento`)
+    const std::vector<EsitoComponenti>& colpi_prizrak() const { return colpi_prizrak_; }
     void falsi_radar(bool si) { for (auto& r : radar_) r->falsi(si); }
     void allerta_da_fuori(double t) {   // una chiamata da un altro centro: si sta all'erta, senza sapere dove. Dossier 23 §1.8, AMIS
         if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
@@ -245,6 +253,9 @@ private:
     double allerta_da_ = 1e18, allerta_fino_ = -1e18;
     void dopo_colpo(const LatoColpo& lato, bool nato_colpita);
     bool armi_ferme_ = false, correzioni_0731_ = true;
+    const Sagome* sagome_ = nullptr;
+    std::vector<StatoComponente> stati_prizrak_;
+    std::vector<EsitoComponenti> colpi_prizrak_;
     double colpita_da_ = 1e18;
     double allerta_ritardo_s_ = 20.0, allerta_durata_s_ = 180.0, allerta_valutazione_s_ = 5.0, allerta_lancio_s_ = 3.0;
 };

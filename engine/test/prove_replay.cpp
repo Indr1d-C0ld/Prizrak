@@ -37,6 +37,7 @@ struct VoloRegistrato {
 const VoloRegistrato& volo_registrato() {
     static const VoloRegistrato v = [] {
         ScenaMissione m(DATI, FILE_MISSIONE);
+        PilotaProva::regole(m.opzioni_gioco().regole);   // dal nodo 74: non ti abbattono
         m.passo(invio(), DT);
         PilotaProva pilota;
         for (int i = 0; i < 60 * 900 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), DT);
@@ -891,9 +892,11 @@ namespace {
 // (16 667 µs) e il nastro scritto da quella versione, senza le regole della 0.72.7
 RegistroComandi volo_breve(int passi, double dt, bool come_prima, const std::string& versione = PRIZRAK_VERSIONE) {
     ScenaMissione m(DATI, FILE_MISSIONE);
+    PilotaProva::regole(m.opzioni_gioco().regole);   // dal nodo 74: non ti abbattono
     m.opzioni_gioco().regole.passo_esatto = !come_prima;
     m.opzioni_gioco().regole.correzioni_0727 = versione == PRIZRAK_VERSIONE;
     m.opzioni_gioco().regole.correzioni_0731 = versione == PRIZRAK_VERSIONE;
+    m.opzioni_gioco().regole.effetti_074 = versione == PRIZRAK_VERSIONE;
     m.passo(invio(), dt);
     PilotaProva pilota;
     for (int i = 0; i < passi && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), dt);

@@ -67,6 +67,9 @@ public:
     // Uno scoppio che non abbatte, a quella distanza: tanti colpi, ognuno a un sistema estratto
     void scoppio(double distanza, Aereo& a);
     void usa_stadi(bool si) { d_.stadi = si; }
+    // dal nodo 74: un motore o un serbatoio esploso resta esploso, spento e senza fuoco. Fino alla 0.73 esplodeva a ogni passo, che si
+    // vedeva solo con «non ti abbattono» (il pilota di prova dal nodo 74)
+    void esplosione_una_volta(bool si) { una_volta_ = si; }
     void ingerisci(int motore);   // un pezzo nella presa: la catena del dossier 16
     void fora_idraulica(int i);   // un impianto comincia a perdere: il carrello spinto troppo, per esempio
     void colpisci(Sistema s, Aereo& a);       // un colpo a quel sistema
@@ -120,6 +123,7 @@ private:
     void fuoco_a_idraulica(int i);
 
     Dati d_;
+    bool una_volta_ = false;
     std::uint64_t seme_, contatore_ = 0;
     Motore motori_[2];
     double hash01(int a, int b, int c) const;

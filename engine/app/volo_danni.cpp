@@ -244,6 +244,14 @@ void VoloProva::passo_fuoco_campi() {
             const int nc = f.c + DC[d], nr = f.r + DR[d];
             if (nc < 0 || nr < 0 || nc >= terreno_.colonne() || nr >= terreno_.righe()) continue;
             const Suolo su = terreno_.suolo_cella(nc, nr);
+            if (regole_.effetti_074) {
+                // dal nodo 74 Rothermel (31 §4.6, data/danni/fuoco.toml): la velocità del fronte verso quella cella, col vento, il pendio e l'umidità;
+                // in trenta secondi il fronte fa v/2 metri, e la probabilità di passare è quella parte del lato della cella
+                const double vf = velocita_fronte(f.c, f.r, nc, nr, secco);
+                const std::uint64_t id = static_cast<std::uint64_t>(nc) << 32 | (static_cast<std::uint64_t>(nr) << 8) | static_cast<std::uint64_t>(d);
+                if (vf > 0.0 && uniforme_danni(id, giri_fuoco_) < vf * 0.5 / terreno_.lato()) accendi_cella(nc, nr);
+                continue;
+            }
             const double rate = su == Suolo::conifere ? 5.0 : su == Suolo::latifoglie ? 2.0 : su == Suolo::prati || su == Suolo::campi ? 6.0 : 0.0;
             if (rate <= 0.0) continue;
             // sottovento: il verso della cella sul vento. x cresce con la colonna, y cala con la riga
@@ -305,7 +313,13 @@ void VoloProva::passo_danni(double) {
         if (secondari_[k].t > ora) continue;
         const Secondario q = secondari_[k];
         --secondari_[k].rimasti;
-        secondari_[k].t = ora + q.ritmo * (0.4 + 1.2 * uniforme_danni(static_cast<std::uint64_t>(passi_), k + 71u));
+        if (q.processo) {
+            // dal nodo 74: il prossimo dal processo unico, dal tempo di questo evento e non dal passo in cui lo si vede
+            ++secondari_[k].p.n;
+            secondari_[k].t = secondari_[k].p.prossimo(q.t, seme_danni());
+        } else {
+            secondari_[k].t = ora + q.ritmo * (0.4 + 1.2 * uniforme_danni(static_cast<std::uint64_t>(passi_), k + 71u));
+        }
         effetti_.esplosione(q.x, q.y, q.z, std::clamp(std::cbrt(q.kg) * 2.0, 4.0, 18.0), true);
         suono_a("esplosione", q.x, q.y, q.z, 1500.0, 0.8);
         lampo(q.x, q.y, q.z + 10.0, 1500.0, 16.0, 0.3);

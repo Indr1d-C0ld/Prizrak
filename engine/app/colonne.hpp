@@ -33,10 +33,12 @@ public:
         int colonna = 0, posto = 0;
         double dimensione_m = 0, vx = 0, vy = 0;
         bool distrutto = false, danneggiato = false;
+        std::vector<StatoComponente> componenti;   // dal nodo 74
     };
     struct Esito {
         int mezzo;
         bool distrutto;
+        bool fuoco = false, munizioni = false;   // dal nodo 74: il carburante acceso, le munizioni colpite
     };
 
     // Senza il file non ci sono colonne. Lancia std::runtime_error se c'è ed è sbagliato
@@ -56,6 +58,8 @@ public:
     std::vector<Esito> colpo(double x, double y, double z, const std::string& testata);
     // Con la carica e le classi, come tutto il mondo
     std::vector<Esito> colpo(double x, double y, double z, const std::string& testata, double W_kg, const DanniCorpi& classi, const std::vector<Schermo>& schermi);
+    // Dal nodo 74 (regola effetti_074): la testata intera, con le schegge sulla sagoma a componenti del ruolo
+    std::vector<Esito> colpo(const ScoppioSchegge& s, const DanniCorpi& classi, const std::vector<Schermo>& schermi, const Sagome& sagome);
     // Macerie o un cratere su una strada: chi non è ancora passato si ferma lì, se la strada è la sua, entro quei metri
     void interrompi(double x, double y, double metri);
     const std::vector<Colonna>& colonne() const { return colonne_; }

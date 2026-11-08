@@ -325,6 +325,7 @@ bool SistemiAereo::passo(Aereo& a, double dt) {
             } else if (fuoco_serbatoio_s_ >= d_.serbatoio_esplode_s) {
                 messaggi_.push_back("IL SERBATOIO È ESPLOSO");
                 esploso = true;
+                if (una_volta_) fuoco_serbatoio_ = -1;
             }
         }
         for (int i = 0; i < 2; ++i) {
@@ -375,6 +376,10 @@ bool SistemiAereo::passo(Aereo& a, double dt) {
             if (m.fuoco_s >= d_.fuoco_esplosione_s) {
                 messaggi_.push_back("IL MOTORE " + std::to_string(i + 1) + " È ESPLOSO");
                 esploso = true;
+                if (una_volta_) {
+                    m.fuoco = false, m.bruciato = m.danneggiato = true;
+                    a.motore_acceso(i, false);
+                }
             }
         }
         if (m.riaccensione_s >= 0.0 && (m.riaccensione_s -= dt) < 0.0) {

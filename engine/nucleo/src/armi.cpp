@@ -216,6 +216,10 @@ DatiArma DatiArma::carica(const std::string& p, bool prima_della_073) {
         d.massa_testata = non_negativo((*w)["massa_testata_kg"], 0.0, p, "testata.massa_testata_kg");
         d.esplosivo_vero = non_negativo((*w)["esplosivo_kg"], 0.0, p, "testata.esplosivo_kg");
         d.involucro = non_negativo((*w)["involucro_kg"], 0.0, p, "testata.involucro_kg");
+        d.re = non_negativo((*w)["re"], 0.0, p, "testata.re");
+        d.gurney_km_s = non_negativo((*w)["gurney_km_s"], 0.0, p, "testata.gurney_km_s");
+        d.parete_mm = non_negativo((*w)["parete_mm"], 0.0, p, "testata.parete_mm");
+        if (d.re > 3.0 || d.gurney_km_s > 4.0) errore(p, "«testata.re» fino a 3 e «testata.gurney_km_s» fino a 4");
     }
     // la spoletta: dalla sua sezione; senza, quella della 0.72 in [testata], armata col ritardo della guida
     d.sp.tipo = spoletta_da(d.spoletta);

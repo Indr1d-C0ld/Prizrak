@@ -78,8 +78,16 @@ balistico_m = 50.0               # senza laser non si corregge niente: STIMA [B]
 # scoppio vale il TNT equivalente W_aria del dossier 16 §2.2: C 200 kg, involucro 250 kg, RE 1,1, correzione di Fisher
 # → 159 kg [B]. È l'estremo basso del campo 159–324 kg: la slice è tarata su questo (dossier 16 §9.4 e §9.5 caso 4).
 tipo = "scoppio"
-massa_esplosivo_kg = 159.0       # registro del 07 §7: si tiene fino al nodo 74 (dossier 29 §5.6 dà 117–145 kg con la testata di 360)
+massa_esplosivo_kg = 159.0       # fino alla 0.73 (registro del 07 §7); dal nodo 74 vale il calcolo qui sotto
 massa_testata_kg = 360.0         # dossier 29 §1 correzione 2 [A]; l'esplosivo non è pubblicato
+# Dal nodo 74 (regola effetti_074) il TNT si calcola da qui, e massa_esplosivo_kg resta per i nastri di prima. Revisione col dossier 29 §5.6: con la
+# testata di 360 kg, una bomba d'uso generale ha M/C fra 1 e 1,5 (16 §2.2); STIMA [B] M/C = 1, l'estremo che si scosta meno dalla 0.73:
+# C 180 kg, involucro 180 kg, RE 1,1 (Composizione B, 16 §2.2) → Fisher 0,733 → W_aria 145 kg (29 §5.6: 117–145), W_cratere 198 kg
+esplosivo_kg = 180.0
+involucro_kg = 180.0
+re = 1.1
+gurney_km_s = 2.70               # Composizione B [A] per √(2E) (16 §2.7); il riempimento è STIMA, come la RE
+parete_mm = 15.0                 # dossier 16 §2.7, la riga di Mott della KAB-500L (STIMA [B])
 spoletta = "impatto"             # istantanea sui bersagli molli della batteria (dossier 16 §9.4) [B]
 raggio_spoletta_m = 0.0
 

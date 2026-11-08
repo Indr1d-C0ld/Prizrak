@@ -21,7 +21,7 @@ STIME, limiti noti, casi di prova.
 | D2 | Bombe a caduta libera ed effetti sul bersaglio | dossier 03 §2, §6 | da scrivere |
 | D3 | Aria-aria | dossier 03 §3 | da scrivere |
 | D4 | Contromisure | dossier 03 §5, 06 §6 | da scrivere |
-| E1 | Danni | dossier 09 §8 | da scrivere |
+| E1 | [Danni: testate, schegge, componenti, fuoco](E1_danni.md) | dossier 16, 27, 29 §5.6, 31 | scritto, 0.74.0 |
 | E2 | [Meteo e termico](E2_meteo.md) | dossier 07 | scritto, 0.72.6 |
 | E3 | [Terreno e dati geografici](E3_terreno.md) | dossier 08, `docs/01_tavole_di_prova.md` | scritto, 0.72.6 |
 | E4 | [Difesa aerea NATO e IA](E4_difesa_aerea.md) | dossier 04, 05 | scritto, 0.72.6 |

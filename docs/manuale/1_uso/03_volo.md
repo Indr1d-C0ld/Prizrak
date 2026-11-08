@@ -185,6 +185,14 @@ dati aperti.*
 I due motori sono due: ognuno ha i suoi giri, la sua spinta, il suo stato. Una scheggia che non vi abbatte colpisce un sistema preciso, e da lì il danno va avanti nel tempo finché non fate
 qualcosa. Più vicino lo scoppio, più colpi: 4 entro 15 m, 1 oltre 50 m.
 
+*Dalla 0.74 (nodo 74; volume 2, capitolo E1)* i colpi non si contano più per gradini: vengono dalle schegge vere del MIM-23B, circa
+6400 da 6 g, che escono in un anello attorno al missile, piegato in avanti dalla sua velocità. Se lo scoppio vi prende nell'anello, a
+15 m arrivano in media 4 colpi ai sistemi, a 11 m 7–8; se il missile vi scoppia davanti al muso molti meno. Ogni colpo va al sistema
+dietro il punto che prende, in proporzione alla sua parte dell'aereo; uno su cinquanta può prendere voi (ferito o, più di rado,
+fuori combattimento: l'aereo è perso). Il resto, fuoco, perdite e giri, va come qui sotto. *Attenzione:* un motore in fiamme
+esplode dopo un minuto, se non lo spegnete e non scaricate l'estintore. Con la regola «non ti abbattono» l'aereo non cade, e il
+motore esploso resta spento: si torna su quello che resta.
+
 Si guarda tutto sulla pagina **STAT** dell'MFD destro: `S`, o il tasto STAT dalla pagina TV, o PAG. A sinistra la **sagoma** dell'aereo dall'alto: tenue dov'è sano, a retino dov'è danneggiato, piena dov'è perso, e lampeggia se brucia. Il fosforo è uno solo: gli MFD sono monocromatici, come dice il dossier 02. Le zone sono i motori, l'impianto idraulico 1 sulle superfici di sinistra e il 2 su quelle di destra, i serbatoi, le baie, la torretta e il rivestimento: condotti, serbatoi e impianti sono una PROPOSTA di disegno, il modello ha solo la forma esterna. A destra una riga per sistema. Con **ELE** si passa all'elenco coi valori. L'avionica ha la sua pagina, **AVI** (qui sotto). L'**Ekran** dice la cosa più grave, le spie **PERICOLO** e **ATTENZIONE** si accendono, l'HUD fa lampeggiare il
 fuoco, e il tasto STAT brilla quando c'è qualcosa.
 

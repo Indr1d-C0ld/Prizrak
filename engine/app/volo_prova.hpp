@@ -85,6 +85,15 @@ inline std::array<double, 3> verso_torretta(double az, double el) {
     return {std::cos(az * G) * std::cos(el * G), std::sin(az * G), -std::cos(az * G) * std::sin(el * G)};
 }
 
+// Uno scoppio per il modello del nodo 74 (regola effetti_074): la testata con le sue schegge, e dove è scoppiata rispetto a ciò che ha toccato
+struct Scoppio074 {
+    ScoppioSchegge schegge;
+    double profondita = 0.0;   // m sotto la superficie (Young, nodo 73)
+    bool dentro = false;       // ha passato un tetto o una parete
+    Superficie superficie = Superficie::suolo;
+    double vx = 0.0, vy = 0.0; // il verso in pianta, per la striscia delle incendiarie
+};
+
 struct Annotazione {
     enum class Genere { croce, cerchio, triangolo, tratto, punto };   // punto: segnato in volo
     Genere genere = Genere::croce;
@@ -114,6 +123,11 @@ public:
     const Luoghi& luoghi() const { return *luoghi_; }
     // Lo scoppio sul mondo: abitati, oggetti, basi. W in kg di TNT. Quel che crolla si vede, non si urta più e resta fino alla fine della guerra
     void colpo_mondo(double x, double y, double z, double W_kg);
+    // dal nodo 74: con la testata intera (schegge sulle sagome, nube, incendiaria, cratere dalla profondità). W è la sua W_aria
+    void colpo_mondo(double x, double y, double z, double W_kg, const Scoppio074* s);
+    // il modello del nodo 74 per un'arma arrivata: soffio e schegge su siti, colonne e mondo, il fuoco, gli effetti dell'evento (volo_effetti.cpp)
+    void scoppio_ordigno(const Ordigno& b);
+    const Sagome& sagome() const { return sagome_; }
     struct ConteggioMondo {
         int crollati = 0, gravi = 0, lievi = 0, civili = 0, protetti = 0;   // civili e protetti: crollati o gravi
         double massa_kg = 0.0;   // quella venuta giù
@@ -1126,7 +1140,19 @@ private:
     struct Secondario {
         double t = 0, x = 0, y = 0, z = 0, kg = 0, ritmo = 10;
         int rimasti = 0;
+        bool processo = false;     // dal nodo 74: il tempo lo dà il processo unico, non il ritmo
+        ProcessoSecondario p;
     };
+    // Il nodo 74 (volo_effetti.cpp): sagome, fuoco dei campi, stato dei componenti dei corpi del mondo colpiti
+    Sagome sagome_;
+    DatiFuoco dati_fuoco_;
+    std::map<std::uint64_t, std::vector<StatoComponente>> componenti_mondo_;
+    std::uint64_t seme_danni() const;
+    void aggiungi_secondario(GenereSecondario genere, std::uint64_t id, double x, double y, double z, double kg, int scoppi, double tasso_min);
+    void effetto_scoppio(const Testata& te, double x, double y, double z, Superficie su, bool in_aria);   // solo disegno
+    void colpo_incendiario(double x, double y, double z, double kg, double vx, double vy);
+    double velocita_fronte(int c, int r, int nc, int nr, double secco) const;   // Rothermel fra due celle, m/min
+    void colpi_prizrak(const EsitoComponenti& e);   // le schegge del nodo 74 sui sistemi del Prizrak
     struct Soccorso {
         double x = 0, y = 0, z = 0, arrivo_s = 0;
         bool arrivato = false;

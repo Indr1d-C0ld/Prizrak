@@ -54,6 +54,9 @@ tempo_volo_max_s = 80.0
 # (dossier 16 §2.3): la letalità contro il Prizrak sta in data/danni/prizrak.toml, non in questa massa.
 tipo = "frammentazione"
 massa_esplosivo_kg = 30.0
+esplosivo_kg = 36.0              # le ipotesi [B] qui sopra, scritte come chiavi per il nodo 74 (schegge di Gurney e Mott); RE ricavata: 1,14
+involucro_kg = 38.0
+parete_mm = 9.0                  # 38 kg d'acciaio su un cilindro di circa 0,33 × 0,5 m: CALCOLO su ipotesi [B]. Senza, il 4% del diametro delle bombe
 spoletta = "prossimita"          # di prossimità radar e a impatto [M]
 raggio_spoletta_m = 15.0         # dossier 06 §7.5: 10–20 m per SAM medi, STIMA [B]
 

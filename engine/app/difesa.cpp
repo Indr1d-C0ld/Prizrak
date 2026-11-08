@@ -1,5 +1,7 @@
 #include "difesa.hpp"
 
+#include "nucleo/testate.hpp"
+
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -377,6 +379,41 @@ void DifesaAerea::colpo(double x, double y, double z, const std::string& testata
     dopo_colpo(lato, nato);
 }
 
+void DifesaAerea::colpo(const ScoppioSchegge& s, const DanniCorpi& classi, const std::vector<Schermo>& schermi, const LatoColpo& lato) {
+    ++colpi_;
+    bool nato = false;
+    for (std::size_t k = 0; k < elementi_.size(); ++k) {
+        ElementoSito& e = elementi_[k];
+        const Sagoma* g = sagome_ ? sagome_->di_ruolo(e.ruolo) : nullptr;
+        if (e.distrutto || !g) continue;   // i terrapieni non hanno sagoma: non si rompono
+        const Istanza& ist = istanze_[e.istanza];
+        if (!ist.modello) continue;
+        const CorpoFisico f = corpo_del_modello(*ist.modello);
+        const ClasseCorpo* cl = classi.classe(f);
+        if (!cl) continue;
+        const double d = std::sqrt((ist.x - s.x) * (ist.x - s.x) + (ist.y - s.y) * (ist.y - s.y) + (ist.z - s.z) * (ist.z - s.z));
+        const double u = 0.5 * (scarto(seme_, 5000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
+        const bool riparo = schermato(schermi, s.x, s.y, s.z, ist.x, ist.y, ist.z + 1.5);
+        const EsitoColpo es = DanniCorpi::valuta(s, *cl, f, ist.x, ist.y, ist.z + 1.5, (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0), riparo, *sagome_, g, e.componenti, seme_, 0xE1E0000ull + k,
+                                                 static_cast<std::uint64_t>(colpi_));
+        e.munizioni = e.munizioni || es.componenti.munizioni;
+        if (es.fuori_uso()) {
+            nato = true;
+            metti_fuori_uso(e);
+            eventi_.push_back({TipoEvento::distrutto_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+            if (allerta_fino_ < t_) allerta_da_ = t_ + allerta_ritardo_s_;
+            allerta_fino_ = t_ + allerta_ritardo_s_ + allerta_durata_s_;
+        } else if (es.toccato()) {
+            nato = true;
+            if (!e.danneggiato) {
+                e.danneggiato = true;
+                eventi_.push_back({TipoEvento::danneggiato_elemento, ist.x, ist.y, ist.z, d, static_cast<int>(k)});
+            }
+        }
+    }
+    dopo_colpo(lato, nato);
+}
+
 void DifesaAerea::cambia(Batteria& b, StatoBatteria s) {
     b.stato = s;
     b.t_stato = t_;
@@ -695,7 +732,25 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
             // esito sul Prizrak (data/danni/prizrak.toml), con un'estrazione deterministica per missile
             const double d = m.o.distanza_minima;
             eventi_.push_back({TipoEvento::scoppio, m.o.ex, m.o.ey, m.o.ez, d, -1});
-            if (const Vulnerabilita* v = danni_prizrak_.contro("", m.o.d->testata)) {
+            if (const Sagoma* g = sagome_ ? sagome_->trova("prizrak") : nullptr) {
+                // dal nodo 74: le schegge della testata sulla sagoma del Prizrak, con la fascia piegata dalla velocità relativa
+                ScoppioSchegge s;
+                s.x = m.o.ex, s.y = m.o.ey, s.z = m.o.ez;
+                s.asse = {m.o.vx - p.vx, m.o.vy - p.vy, m.o.vz - p.vz};
+                s.v_asse = std::sqrt(s.asse[0] * s.asse[0] + s.asse[1] * s.asse[1] + s.asse[2] * s.asse[2]);
+                s.rho = isa(m.o.ez).rho;
+                s.testata = Testata::di(*m.o.d);
+                const ColpiSchegge c = schegge_su(s, *g, p.x, p.y, p.z, g->area_m2, false);
+                EsitoComponenti es = sagome_->applica(*g, c, stati_prizrak_, seme_, 9000 + static_cast<std::uint64_t>(m.o.id), 1);
+                // le barre continue tagliano la struttura dentro il loro anello (16 §2.12): STIMA, 0,8
+                if (s.testata.raggio_barre_m > 0.0 && d <= s.testata.raggio_barre_m && 0.5 * (scarto(seme_, 9000 + static_cast<std::uint64_t>(m.o.id), 2) + 1.0) < 0.8) es.distrutto = true;
+                if (es.distrutto) {
+                    eventi_.push_back({TipoEvento::abbattuto, p.x, p.y, p.z, d, -1});
+                } else if (es.totale > 0) {
+                    colpi_prizrak_.push_back(es);
+                    eventi_.push_back({TipoEvento::danneggiato, p.x, p.y, p.z, d, static_cast<int>(colpi_prizrak_.size()) - 1});
+                }
+            } else if (const Vulnerabilita* v = danni_prizrak_.contro("", m.o.d->testata)) {
                 const double u = 0.5 * (scarto(seme_, 9000 + static_cast<std::uint64_t>(m.o.id), 1) + 1.0);
                 if (u < v->p_distruzione(d)) eventi_.push_back({TipoEvento::abbattuto, p.x, p.y, p.z, d, -1});
                 else if (u < v->p_danno(d)) eventi_.push_back({TipoEvento::danneggiato, p.x, p.y, p.z, d, -1});

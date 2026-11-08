@@ -232,9 +232,10 @@ confronta l'impronta finale (riga 123).
 
 **L'impronta del pilota di prova.** Il pilota di prova (`engine/app/pilota_prova.hpp`) vola «Porta aperta» da solo:
 segue la rotta, attacca, sgancia, rientra. `prizrak --istantanea-debriefing <file.bmp>` lo fa volare senza finestra e
-stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Alla 0.73.0:
+stampa i passi e l'impronta della scena a fine missione (`main.cpp:89`). Dalla 0.74.0 vola con «non ti abbattono»
+(`PilotaProva::regole`, decisione dell'utente dell'8/11/2026):
 
-> **E31E14DB4DDD1603**, 26.521 passi (7 min 22,0 s), esito parziale, voto 3.
+> **CFDB6DAE5E08FE1B**, 30.544 passi (8 min 29,0 s), esito parziale, voto 3.
 
 È il campanello della simulazione: ogni lavoro che non deve cambiare il volo si chiude controllando che sia rimasta
 quella. Quando cambia, il README del motore dice perché.
@@ -255,7 +256,8 @@ quella. Quando cambia, il README del motore dice perché.
 | 0.53–0.69 | `544F89B58F72AB35` | 25.479 | — |
 | 0.70–0.71 | `9627A97E61C7E08A` | 26.515 | l'ultimo punto, U, spostato 6 km dentro il confine: rotta più lunga |
 | 0.72.0–0.72.7 | `104F47F961AB2EEA` | 26.515 | «Porta aperta» è di guerra, e i due E-3 di guerra lo tengono in traccia |
-| 0.73.0 | **`E31E14DB4DDD1603`** | 26.521 | la balistica comune: eiettore a 4 m/s, KAB di 534 kg, RK4 e aria del giorno. Sgancio con scarto +240 m invece di +175, bomba a 0 m dal punto invece di 1, rientro oltre U 6 passi dopo |
+| 0.73.0–0.73.1 | `E31E14DB4DDD1603` | 26.521 | la balistica comune: eiettore a 4 m/s, KAB di 534 kg, RK4 e aria del giorno. Sgancio con scarto +240 m invece di +175, bomba a 0 m dal punto invece di 1, rientro oltre U 6 passi dopo |
+| 0.74.0 | **`CFDB6DAE5E08FE1B`** | 30.544 | effetti e danno unificati (capitolo E1): il MIM-23B a 11 m incendia il motore 1, che esplode; il pilota vola con «non ti abbattono» e rientra su un motore. Coi danni veri il volo finisce FALLITO (prova a parte) |
 
 Alla 0.72.6, lo stesso volo col passo che la finestra dava allora, 16.667 µs, finiva con `49B27DFDB89A8891`: è il nastro
 `v0.72.6_finestra.prz` della §A1.3.8.
@@ -264,7 +266,7 @@ Fra il nodo 8 e la 0.12, e dove la tabella ha un trattino, il README non dà il 
 regia (`data/regia/porta_aperta.prz`) è proprio quel volo alla 0.67.0: impronta finale 544F89B58F72AB35, 25.478 passi
 di nastro. Sono uno meno della scena, perché il passo col tasto `Invio` del briefing non è un passo di volo.
 
-**Quale prova la controlla.** Nessuna prova automatica contiene il valore E31E14DB4DDD1603: si controlla a mano con
+**Quale prova la controlla.** Nessuna prova automatica contiene il valore CFDB6DAE5E08FE1B: si controlla a mano con
 `--istantanea-debriefing`. Le prove automatiche controllano la cosa più generale: il volo del pilota, registrato e
 rigiocato, dà la stessa impronta, lo stesso voto e lo stesso nastro byte per byte (`prove_replay.cpp`, «la missione
 intera rigiocata dal file dà lo stesso volo»).

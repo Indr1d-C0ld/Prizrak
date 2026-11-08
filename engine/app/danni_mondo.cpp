@@ -145,4 +145,42 @@ EsitoCorpo DanniCorpi::esito(const ClasseCorpo& k, const CorpoFisico& c, double 
     return e;
 }
 
+double DanniCorpi::diametro_cratere_profondo(double W, double h, double f) {
+    if (W <= 0.0) return 0.0;
+    const double r = std::cbrt(W), l = std::max(h, 0.0) / r;
+    double k = 0.8;
+    if (l > 1.0) return 0.0;
+    if (l <= 0.45) k = 0.8 + 0.55 * (l / 0.45);
+    else k = 1.35 * (1.0 - ((l - 0.45) / 0.55) * ((l - 0.45) / 0.55));
+    return k * r * f;
+}
+
+EsitoCorpo DanniCorpi::esito_pressione(const ClasseCorpo& k, double p, double var) {
+    EsitoCorpo e;
+    if (p < k.lieve * var) return e;
+    e.stato = StatoCorpo::lieve;
+    if (p >= k.grave * var) e.stato = StatoCorpo::grave;
+    if (p >= k.crollo * var) e.stato = StatoCorpo::crollato, e.parte = 1.0;
+    return e;
+}
+
+EsitoColpo DanniCorpi::valuta(const ScoppioSchegge& s, const ClasseCorpo& k, const CorpoFisico& c, double bx, double by, double bz, double var, bool riparo,
+                              const Sagome& sagome, const Sagoma* g, std::vector<StatoComponente>& stati, std::uint64_t seme, std::uint64_t oggetto, std::uint64_t evento) {
+    EsitoColpo e;
+    const double d = std::sqrt((bx - s.x) * (bx - s.x) + (by - s.y) * (by - s.y) + (bz - s.z) * (bz - s.z));
+    const Testata& t = s.testata;
+    if (t.tipo == TipoTestata::combustibile_aria) {
+        // la nube copre il corpo: conta la pressione al suo bordo vicino (16 §2.11)
+        const double p = pressione_combustibile_kpa(t.w_aria, nube_combustibile(t.esplosivo_kg), std::max(d - c.largo_m, 0.0));
+        e.soffio = esito_pressione(k, riparo ? 0.5 * p : p, var);
+    } else if (t.tipo != TipoTestata::incendiaria) {
+        e.soffio = esito(k, c, t.w_aria, d, var);
+    }
+    if (g && t.schegge()) {
+        const ColpiSchegge cs = schegge_su(s, *g, bx, by, bz, g->area_m2 > 0.0 ? g->area_m2 : sagoma_di(c), riparo);
+        e.componenti = sagome.applica(*g, cs, stati, seme, oggetto, evento);
+    }
+    return e;
+}
+
 }  // namespace prizrak

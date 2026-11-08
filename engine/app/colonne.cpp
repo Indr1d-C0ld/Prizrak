@@ -199,6 +199,38 @@ std::vector<Colonne::Esito> Colonne::colpo(double x, double y, double z, const s
     return esiti;
 }
 
+std::vector<Colonne::Esito> Colonne::colpo(const ScoppioSchegge& s, const DanniCorpi& classi, const std::vector<Schermo>& schermi, const Sagome& sagome) {
+    std::vector<Esito> esiti;
+    ++colpi_;
+    std::vector<int> da_fermare;
+    for (std::size_t k = 0; k < mezzi_.size(); ++k) {
+        Mezzo& m = mezzi_[k];
+        Istanza& ist = istanze_[k];
+        const double d = std::sqrt((ist.x - s.x) * (ist.x - s.x) + (ist.y - s.y) * (ist.y - s.y) + (ist.z - s.z) * (ist.z - s.z));
+        if (d < RAGGIO_ALLARME_M) da_fermare.push_back(m.colonna);
+        const Sagoma* g = sagome.di_ruolo(m.ruolo);
+        if (m.distrutto || !ist.modello || !g || d > 3000.0) continue;
+        const CorpoFisico f = corpo_del_modello(*ist.modello);
+        const ClasseCorpo* cl = classi.classe(f);
+        if (!cl) continue;
+        const double u = 0.5 * (scarto(seme_, 7000 + static_cast<std::uint64_t>(colpi_), k) + 1.0);
+        const bool riparo = schermato(schermi, s.x, s.y, s.z, ist.x, ist.y, ist.z + 1.0);
+        const EsitoColpo es = DanniCorpi::valuta(s, *cl, f, ist.x, ist.y, ist.z + 1.0, (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0), riparo, sagome, g, m.componenti, seme_,
+                                                 0xC010000ull + k, static_cast<std::uint64_t>(colpi_));
+        if (es.fuori_uso()) {
+            m.distrutto = m.danneggiato = true;
+            m.vx = m.vy = 0.0;
+            ist.relitto = true;
+            esiti.push_back({static_cast<int>(k), true, es.componenti.fuoco, es.componenti.munizioni});
+        } else if (es.toccato() && !m.danneggiato) {
+            m.danneggiato = true;
+            esiti.push_back({static_cast<int>(k), false});
+        }
+    }
+    for (const int i : da_fermare) ferma(i);
+    return esiti;
+}
+
 std::vector<Colonne::Esito> Colonne::colpo(double x, double y, double z, const std::string& testata) {
     std::vector<Esito> esiti;
     ++colpi_;

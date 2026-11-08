@@ -77,6 +77,8 @@ struct DatiArma {
     std::string testata = "frammentazione", spoletta = "prossimita";
     double esplosivo = 30.0, raggio_spoletta = 15.0;   // esplosivo: TNT equivalente per lo scoppio (dossier 16 §2.2)
     double massa_testata = 0.0, esplosivo_vero = 0.0, involucro = 0.0;   // kg, per il nodo 74; 0: non detto
+    // dal nodo 74 (nucleo/testate.hpp): RE dell'esplosivo, √(2E) di Gurney in km/s, parete dell'involucro in mm. 0: dalla regola del nodo
+    double re = 0.0, gurney_km_s = 0.0, parete_mm = 0.0;
     // la spoletta del motore comune: dalla sezione [spoletta], o dalla vecchia [testata] se manca
     struct Spoletta {
         TipoSpoletta tipo = TipoSpoletta::impatto;

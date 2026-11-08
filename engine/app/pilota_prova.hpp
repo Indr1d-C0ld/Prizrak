@@ -21,6 +21,11 @@ public:
     explicit PilotaProva(std::string bersaglio = "HPI della sezione A", double quota_m = 200.0, double quota_attacco_m = 120.0)
         : bersaglio_(std::move(bersaglio)), quota_(quota_m), quota_attacco_(quota_attacco_m) {}
 
+    // Le regole con cui vola il pilota di prova. Dal nodo 74 «non ti abbattono» (danni = 1, decisione dell'utente dell'8/11/2026): coi danni veri
+    // il primo MIM-23B, a 11 m, gli incendia un motore che esplode un minuto dopo, e il riferimento deve coprire tutta la missione. I colpi
+    // ai sistemi restano; il volo coi danni veri è una prova a parte (prove_effetti.cpp). I nastri di prima tengono le loro regole
+    static void regole(RegoleVolo& r) { r.danni = 1; }
+
     ComandiBanco comandi(VoloProva& v) {
         constexpr double G = std::numbers::pi / 180.0;
         ComandiBanco c;

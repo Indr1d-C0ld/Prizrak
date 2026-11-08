@@ -194,6 +194,8 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     }
     if (const std::string f = d + "/danni/strutture.toml"; std::filesystem::exists(f)) danni_strutture_ = TabelleDanni::carica(f);
     danni_corpi_ = DanniCorpi::carica(d + "/danni/corpi.toml");
+    sagome_ = Sagome::carica(d + "/danni/sagome.toml");
+    dati_fuoco_ = DatiFuoco::carica(d + "/danni/fuoco.toml");
     if (const std::string f = d + "/danni/mezzi.toml"; std::filesystem::exists(f)) danni_mezzi_ = TabelleDanni::carica(f);
     if (const std::string f = d + "/modelli/m35_camion.toml"; std::filesystem::exists(f)) modello_squadra_ = std::make_unique<Modello>(Modello::carica(f));
     if (const std::string f = d + "/danni/riparazioni.toml"; std::filesystem::exists(f)) {
@@ -1453,7 +1455,9 @@ void VoloProva::segna_corpo(std::uint32_t blocco, std::uint32_t indice, int stat
         if (const Ostacolo* o = luoghi_->urta(c.x, c.y, static_cast<double>(terreno_.quota(c.x, c.y)) + c.alto * 0.5); o && std::find(abbattuti_.begin(), abbattuti_.end(), o) == abbattuti_.end()) abbattuti_.push_back(o);
 }
 
-void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
+void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) { colpo_mondo(x, y, z, W_kg, nullptr); }
+
+void VoloProva::colpo_mondo(double x, double y, double z, double W_kg, const Scoppio074* s) {
     if (!mondo_ || danni_corpi_.vuoto() || W_kg <= 0.0) return;
     ++colpi_mondo_;
     {
@@ -1465,7 +1469,9 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
             effetti_.esplosione(x, y, z, 10.0, false);
         } else if (a_terra) {
             const double fterr = su == Suolo::roccia ? 0.5 : meteo_ora_.pioggia_mm_h > 0.0 ? 1.2 : 1.0;
-            aggiungi_cratere(x, y, DanniCorpi::diametro_cratere(W_kg, fterr));
+            // dal nodo 74 dal W del cratere e dalla profondità dello scoppio (16 §6.1): oltre la profondità del camouflet niente conca
+            const double dc = s ? DanniCorpi::diametro_cratere_profondo(s->schegge.testata.w_cratere, s->profondita, fterr) : DanniCorpi::diametro_cratere(W_kg, fterr);
+            if (dc > 0.0) aggiungi_cratere(x, y, dc);
             // nel bosco e nei campi secchi può partire un fronte di fuoco (dossier 16 §5.9)
             if ((su == Suolo::latifoglie || su == Suolo::conifere || su == Suolo::prati || su == Suolo::campi) && meteo_ora_.pioggia_mm_h <= 0.0 &&
                 uniforme_danni(static_cast<std::uint64_t>(colpi_mondo_), 91u) < (su == Suolo::conifere ? 0.5 : 0.25))
@@ -1497,10 +1503,29 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
         const double dist_c = std::sqrt((c.x - x) * (c.x - x) + (c.y - y) * (c.y - y) + (c.z - z) * (c.z - z));
         // dietro un muro la pressione è la metà, e le schegge passano solo per sbaglio (dossier 16 §2.5)
         const bool riparo = schermato(schermi_, x, y, z + 1.0, c.x, c.y, c.z + std::min(c.alto * 0.5f, 3.0f));
-        EsitoCorpo e = DanniCorpi::esito(*k, f, W_kg, dist_c, (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0));
-        // le schegge arrivano più lontano del soffio, e bastano a chi è leggero
-        if (k->schegge && e.stato != StatoCorpo::crollato && e.stato != StatoCorpo::grave && uniforme_danni(id, static_cast<std::uint64_t>(colpi_mondo_) + 7u) < DanniCorpi::p_schegge(W_kg, dist_c, sagoma_di(f)) * (riparo ? 0.1 : 1.0)) e.stato = StatoCorpo::grave;
-        if (k->nome == "rinforzato") danno_hangar(c, W_kg, dist_c);
+        EsitoCorpo e;
+        bool fuoco_componenti = false;
+        if (s) {
+            // Dal nodo 74: soffio e schegge della testata sulla sagoma della classe. Scoppiata dentro un corpo (Young l'ha fatta passare), lo scoppio è
+            // confinato: le soglie di quel corpo valgono un terzo (STIMA [B], 16 §3.4: «pressione e impulso molto più alti»), e agli altri le schegge non escono
+            const bool qui_dentro = s->dentro && dist_c <= c.largo + 1.0;
+            const double var = (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0) * (qui_dentro ? 0.3 : 1.0);
+            std::vector<StatoComponente> stati;
+            if (const auto it = componenti_mondo_.find(id); it != componenti_mondo_.end()) stati = it->second;
+            const EsitoColpo ec = DanniCorpi::valuta(s->schegge, *k, f, c.x, c.y, c.z + std::min(c.alto * 0.5f, 3.0f), var, riparo || (s->dentro && !qui_dentro), sagome_,
+                                                     k->schegge ? sagome_.di_ruolo(k->nome) : nullptr, stati, seme_danni(), id, static_cast<std::uint64_t>(colpi_mondo_));
+            e = ec.soffio;
+            if ((ec.componenti.distrutto || ec.componenti.fuori_uso) && e.stato != StatoCorpo::crollato) e.stato = StatoCorpo::grave;
+            else if (ec.componenti.danneggiato && e.stato == StatoCorpo::integro) e.stato = StatoCorpo::lieve;
+            fuoco_componenti = ec.componenti.fuoco;
+            if (std::any_of(stati.begin(), stati.end(), [](StatoComponente q) { return q != StatoComponente::sano; })) componenti_mondo_[id] = stati;
+        } else {
+            e = DanniCorpi::esito(*k, f, W_kg, dist_c, (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0));
+            // le schegge arrivano più lontano del soffio, e bastano a chi è leggero
+            if (k->schegge && e.stato != StatoCorpo::crollato && e.stato != StatoCorpo::grave && uniforme_danni(id, static_cast<std::uint64_t>(colpi_mondo_) + 7u) < DanniCorpi::p_schegge(W_kg, dist_c, sagoma_di(f)) * (riparo ? 0.1 : 1.0)) e.stato = StatoCorpo::grave;
+        }
+        // un penetrante passato dentro l'hangar scoppia dentro (16 §5.2), qualunque sia la carica
+        if (k->nome == "rinforzato") danno_hangar(c, s && s->dentro && dist_c <= c.largo + 1.0 ? std::max(W_kg, 90.0) : W_kg, dist_c);
         if (e.stato == StatoCorpo::integro) continue;
         const int prima = [&] {
             const auto ib = danni_mondo_.find(c.blocco);
@@ -1528,9 +1553,13 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
             ++gravi;
         }
         // chi prende fuoco, e chi ha dentro qualcosa che scoppia
-        if (k->brucia && (stato == 3 || uniforme_danni(id, 31u) < 0.3)) accendi_corpo(c, 180.0 + 240.0 * uniforme_danni(id, 32u));
-        if (const CotturaCorpo* cott = danni_corpi_.cottura(c.modello->nome); cott && cott->scoppi > 0 && secondari_.size() < 40)
-            secondari_.push_back({static_cast<double>(passi_) / 60.0 + 2.0 + 8.0 * uniforme_danni(id, 33u), c.x, c.y, c.z, cott->kg, cott->ritmo_s, cott->scoppi});
+        if ((k->brucia && (stato == 3 || uniforme_danni(id, 31u) < 0.3)) || fuoco_componenti) accendi_corpo(c, 180.0 + 240.0 * uniforme_danni(id, 32u));
+        if (const CotturaCorpo* cott = danni_corpi_.cottura(c.modello->nome); cott && cott->scoppi > 0 && secondari_.size() < 40) {
+            // dal nodo 74 il processo unico: un deposito di munizioni scoppia «a rosario» al 12% al minuto (16 §5.9: 5–20%), un serbatoio dopo
+            // 10 min di mediana e poi al 10% al minuto (STIMA [B]). Il genere lo dice la carica di ogni scoppio della cottura: dai 100 kg in su, munizioni
+            if (s) aggiungi_secondario(cott->kg >= 100.0 ? GenereSecondario::deposito : GenereSecondario::serbatoio, id, c.x, c.y, c.z, cott->kg, cott->scoppi, cott->kg >= 100.0 ? 0.12 : 0.1);
+            else secondari_.push_back({static_cast<double>(passi_) / 60.0 + 2.0 + 8.0 * uniforme_danni(id, 33u), c.x, c.y, c.z, cott->kg, cott->ritmo_s, cott->scoppi});
+        }
         if (prima < 2) {
             const bool civile = !corpo_militare(*c.file), protetto = corpo_protetto(c.modello->nome);
             civili += civile;
@@ -1545,7 +1574,14 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg) {
         const ClasseCorpo* k = danni_corpi_.classe(f);
         if (!k) continue;
         const EsitoCorpo e = DanniCorpi::esito(*k, f, W_kg, std::sqrt((q.x - x) * (q.x - x) + (q.y - y) * (q.y - y) + (q.z - z) * (q.z - z)), 1.0);
-        if (e.stato != StatoCorpo::grave && e.stato != StatoCorpo::crollato) continue;
+        bool fuori = e.stato == StatoCorpo::grave || e.stato == StatoCorpo::crollato;
+        if (s && !fuori && k->schegge)
+            if (const Sagoma* g = sagome_.di_ruolo(k->nome)) {
+                // dal nodo 74 anche le schegge: chi passa non resta, i suoi componenti non si tengono
+                std::vector<StatoComponente> st;
+                fuori = DanniCorpi::valuta(s->schegge, *k, f, q.x, q.y, q.z + 1.0, 1.0, false, sagome_, g, st, seme_danni(), q.id ^ 0x7AF0000000000000ull, static_cast<std::uint64_t>(colpi_mondo_)).fuori_uso();
+            }
+        if (!fuori) continue;
         morti_traffico_.insert(q.id);
         impronta_strutture_ = (impronta_strutture_ ^ q.id) * 0x9E3779B97F4A7C15ull;
         Istanza i;
@@ -1922,7 +1958,9 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         }
         if (b.guidato && std::find(guidate_.begin(), guidate_.end(), b.id) == guidate_.end()) guidate_.push_back(b.id);
         if (b.esito == EsitoOrdigno::inerte) annota("IMPATTO KAB N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");   // dalla 0.73: ha toccato prima di armarsi
-        if (b.esito == EsitoOrdigno::esploso_impatto) {
+        if (b.esito == EsitoOrdigno::esploso_impatto && regole_.effetti_074) {
+            scoppio_ordigno(b);   // dal nodo 74 (volo_effetti.cpp)
+        } else if (b.esito == EsitoOrdigno::esploso_impatto) {
             effetti_.esplosione(b.ex, b.ey, b.ez, 18.0, true);
             suono_a("esplosione_grande", b.ex, b.ey, b.ez, 2500.0, 1.0);
             lampo(b.ex, b.ey, b.ez, 2500.0, 20.0, 0.4);
@@ -2023,7 +2061,10 @@ void VoloProva::esiti_difesa() {
                 ++danni_;
                 {
                     const int prima = sistemi_.colpi();
-                    sistemi_.scoppio(e.distanza, aereo_);
+                    if (difesa_ && e.elemento >= 0 && static_cast<std::size_t>(e.elemento) < difesa_->colpi_prizrak().size())
+                        colpi_prizrak(difesa_->colpi_prizrak()[static_cast<std::size_t>(e.elemento)]);   // dal nodo 74: i colpi per componente
+                    else
+                        sistemi_.scoppio(e.distanza, aereo_);
                     if (regole_.guasti_avionica) avionica_.colpi(sistemi_.colpi() - prima);
                     if (regole_.guasti_avionica) radio_colpi(sistemi_.colpi() - prima);
                     if (regole_.guasti_avionica) configurazione_colpi(sistemi_.colpi() - prima);
@@ -2301,6 +2342,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->armi_ferme(armi_ferme_);
     if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
     if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
+    if (difesa_) difesa_->effetti_074(regole_.effetti_074 && !sagome_.vuoto() ? &sagome_ : nullptr);
     if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
     if (nel_cielo) {
         quadri_passo(static_cast<double>(passi_) / 60.0, dt);
