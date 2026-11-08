@@ -274,9 +274,9 @@ Prizrak non esiste: chi vi ha visto ha un problema (capitolo 12, §12.1.5).
   sì.
 - **La firma asimmetrica**: una baia laterale aperta da un lato solo, i danni al rivestimento zona per zona.
 - **Gli emettitori a tratti**: un apparato a tratti emette come uno sano quando risponde, e tace quando non risponde.
-- **Chi ascolta fuori dalla slice**: le tre stazioni sono quelle; l'E-3 e i caccia NATO non ascoltano. L'indizio di una
-  stazione dice sempre «ha sentito il Relyef», qualunque apparato abbia sentito.
+- **Chi ascolta fuori dalla slice**: le tre stazioni sono quelle; l'E-3 e i caccia NATO non ascoltano. Dalla *versione
+  0.72.6* l'indizio di una stazione dice che cosa ha sentito: il radar meteo, il Relyef, il radioaltimetro, il Doppler o
+  l'RSBN.
 - **Il laser rilevato** da chi lo riceve, e il disturbo, che è ancora previsto (capitolo 6).
-- **Il pilota civile e le luci di navigazione**: di notte conta solo se avete accese quelle di formazione.
 - **Gli effetti del ghiaccio** sul rivestimento: non si conoscono, e la firma non cambia (capitolo 12, §12.1.4).
 - **Le prove dagli occhi delle batterie**: una batteria che vi vede va in allerta, ma non lascia un indizio.

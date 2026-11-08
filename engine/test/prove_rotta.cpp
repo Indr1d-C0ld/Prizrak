@@ -1451,6 +1451,7 @@ TEST_CASE("Relyef: il lobo davanti si sente, spento o di coda no, e l'identifica
     MESSAGE("Wasserkuppe ", w.sentito_s, " s; RC-135 ", v.difesa()->ascoltatori()[1].sentito_s, " s");
     CHECK(w.sentito_s > 5.0);
     CHECK(w.identificato);
+    CHECK(w.cosa == "il Relyef");   // le prove dicono che cosa ha sentito (0.72.6)
     // l'allerta arriva col ritardo
     CHECK_FALSE(v.difesa()->in_allerta());
     for (int i = 0; i < 60 * 25; ++i) v.passo({}, DT);

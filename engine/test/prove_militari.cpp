@@ -591,3 +591,28 @@ TEST_CASE("militari: è dei nostri: il caccia del Patto che lo stava raggiungend
     for (const auto& f : q.fatti) CHECK((f.tipo != FattoCaccia::Tipo::razzi && f.tipo != FattoCaccia::Tipo::fuoco));
     (void)t0;
 }
+
+TEST_CASE("caccia: gli F-4 d'allarme coi loro radar (0.72.6): APQ-120 senza vista in basso per la Luftwaffe, AWG-12 Doppler per la RAF; per i nastri di prima l'APG-63") {
+    const CalendarioAereo c = calendario(290, 0.0);
+    const auto radar_di = [](const ReazioneAerea& r, const std::string& id) {
+        for (const auto& s : r.siti())
+            if (s.id == id) return s.radar;
+        return std::string{"?"};
+    };
+    const ReazioneAerea veri = ReazioneAerea::carica(DATI + "/traffico_aereo/militari.toml", DATI + "/radar", terreno(), c, 1986);
+    CHECK(radar_di(veri, "NEUBURG") == "apq120");
+    CHECK(radar_di(veri, "WITTMUND") == "apq120");
+    CHECK(radar_di(veri, "WILDENRATH") == "awg12");
+    CHECK(radar_di(veri, "BITBURG") == "apg63");
+    const ReazioneAerea prima = ReazioneAerea::carica(DATI + "/traffico_aereo/militari.toml", DATI + "/radar", terreno(), c, 1986, false);
+    CHECK(radar_di(prima, "NEUBURG") == "apg63");
+    CHECK(radar_di(prima, "WILDENRATH") == "apg63");
+    // l'APQ-120 non è Doppler e non guarda in basso; l'AWG-12 sì
+    const DatiRadar q = DatiRadar::carica(DATI + "/radar/apq120.toml");
+    const DatiRadar w = DatiRadar::carica(DATI + "/radar/awg12.toml");
+    CHECK(q.el_min > -5.0);
+    CHECK(q.elaborazione == Elaborazione::nessuna);
+    CHECK(w.el_min <= -30.0);
+    CHECK(w.elaborazione == Elaborazione::pd);
+    CHECK(q.r_rif_km < w.r_rif_km);
+}

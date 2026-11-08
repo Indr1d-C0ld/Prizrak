@@ -174,7 +174,7 @@ Le `cosa` delle misure: `quota`, `altezza` (sul suolo), `sulla_pista`, `velocita
 `tempo` (con `valore = -1` il tempo previsto del punto). Dal nodo 72:
 
 - **secondi accumulati** nella fase, dopo `dopo_s`: `traccia_awacs` (in traccia di un E-3), `in_traccia` (di un radar della
-  difesa o di un E-3), `emissioni` (radioaltimetro, Doppler, Relyef, radar meteo), `fuori_sau` (il SAU non nel modo
+  difesa o di un E-3), `emissioni` (radioaltimetro, Doppler, Relyef, radar meteo, e dalla 0.72.6 l'RSBN scelto per il FIX), `fuori_sau` (il SAU non nel modo
   `valore`), `fuori_corridoio`, `configurazione` (baie aperte o torretta fuori);
 - `aspetto_awacs`: l'angolo fra la prua e la linea verso l'E-3 più vicino, da 0 (di fronte o di coda) a 90 (al traverso);
 - `dbz`: la pioggia del radar meteo dove si vola;

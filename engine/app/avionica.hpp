@@ -39,6 +39,7 @@ public:
     explicit Avionica(DatiAvionica d = {}, std::uint64_t seme = 1986) : d_(d), seme_(seme) {}
 
     void azzera();
+    void semina(std::uint64_t seme) { seme_ = seme; }   // prima di azzera: la sortita (0.72.6)
     void colpi(int quanti);            // quanti colpi di scheggia sono arrivati: alcuni prendono un apparato
     void colpisci(Apparato a);         // un colpo a quell'apparato: sano → a tratti → spento; un generatore si ferma subito
     void passo(const Aereo& aereo, double dt);

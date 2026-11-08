@@ -37,7 +37,7 @@ std::string a_tre(double gradi) {
 }
 }  // namespace
 
-ReazioneAerea ReazioneAerea::carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme) {
+ReazioneAerea ReazioneAerea::carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme, bool radar_veri) {
     toml::table radice;
     try {
         radice = toml::parse_file(file);
@@ -56,6 +56,8 @@ ReazioneAerea ReazioneAerea::carica(const std::string& file, const std::string& 
             s.id = t["id"].value_or(std::string{});
             s.nominativo = t["nominativo"].value_or(std::string{});
             s.radar = t["radar"].value_or(std::string{});
+            s.radar_prima = t["radar_fino_alla_0_72_5"].value_or(std::string{});
+            if (!radar_veri && !s.radar_prima.empty()) s.radar = s.radar_prima;
             s.base = calendario.indice_base(t["base"].value_or(std::string{}));
             s.tipo = calendario.indice_tipo(t["tipo"].value_or(std::string{}));
             s.patto = t["patto"].value_or(false);

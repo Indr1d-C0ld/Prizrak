@@ -20,6 +20,7 @@ class Terreno;
 
 struct SitoAllarme {
     std::string id, nominativo, radar;
+    std::string radar_prima;   // quello che aveva fino alla 0.72.5: per i nastri di prima
     int base = -1, tipo = -1;
     bool patto = false, lento = false;
     double pronto_s = 300.0, pronto_notte_s = 300.0, separazione_s = 15.0, autonomia_s = 5400.0;
@@ -70,7 +71,7 @@ public:
         std::unique_ptr<Radar> radar;
     };
 
-    static ReazioneAerea carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme);
+    static ReazioneAerea carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme, bool radar_veri = true);   // radar_veri falso: i radar di prima della 0.72.6, per i nastri di allora
 
     // Una volta al secondo: che cosa c'è sui quadri delle due parti
     void sospetti(double t, const std::vector<Sospetto>& ovest, const std::vector<Sospetto>& est, bool notte);

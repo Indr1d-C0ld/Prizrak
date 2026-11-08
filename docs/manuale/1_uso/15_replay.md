@@ -137,6 +137,11 @@ I nastri fino alla versione 0.48 si rivedono senza traffico nei radar: è come e
 
 I nastri fino alla 0.54 si rivedono in guerra aperta, com'erano stati volati (§12.1.1).
 
+Allo stesso modo, quel che è cambiato dopo si spegne per i nastri di prima, e non si scrive sul nastro: il carrello lungo
+(prima della 0.70), l'E-3 col suo radar (prima della 0.72), i comandi del cockpit collegati (prima della 0.72.4), e le
+correzioni della 0.72.6: le luci di navigazione viste dai civili, i radar veri degli F-4, la deriva che cambia con la
+sortita, l'RSBN che emette. Così i nastri vecchi restano fedeli.
+
 **Nastri fatti col traffico prima della 0.52.** I nastri delle versioni dalla 0.48 alla 0.51 si aprono, ma possono risultare non fedeli: ora i voli vicini reagiscono e seguono altre rotte a terra, quindi il mondo non è più lo stesso di quando sono stati registrati.
 
 ## 15.7 Quanto pesa

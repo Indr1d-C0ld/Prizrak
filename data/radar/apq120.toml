@@ -1,0 +1,28 @@
+# AN/APQ-120 nella versione semplificata dell'F-4F della Luftwaffe (0.72.6). A impulsi, non Doppler: verso il basso è quasi cieco, come
+# l'RP-21 del MiG-21 (dossier 04 §3.3, dossier 11: «APQ-120 non Doppler, quasi cieco verso il basso»; F-4F senza illuminatore per lo Sparrow).
+# Portata STIMA [B]: fonti solo secondarie (dati del gioco Harpoon, 26–35 NM su caccia; una prova «Have Doughnut» riportata in un forum, 20 NM
+# di fronte su un MiG-21). Banda X e potenza STIMA: nessuna fonte primaria trovata. Fino alla 0.72.5 questi caccia avevano l'APG-63 dell'F-15
+nome = "APQ-120"
+banda = "X"
+f_ghz = 9.0
+r_rif_km = 50.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "settore"
+giri_min = 12.0
+settore_deg = 120.0
+el_min_deg = -2.0
+el_max_deg = 30.0
+fascio_az_deg = 3.5
+elaborazione = "nessuna"
+v_min_ms = 0.0
+h_antenna_m = 0.0
+m_di_n = [2, 3]
+risoluzione_m = 300.0
+ssr_km = 60.0
+potenza_picco_kw = 150.0
+guadagno_dbi = 32.0
+falsi_per_ora = 0.0
+fonti = ["dossier 04 §3.3", "dossier 11, F-4F", "https://en.wikipedia.org/wiki/AN/APQ-120_radar_family", "https://www.secretprojects.co.uk/threads/apq-50-72-100-109-120-detection-range.8938/"]

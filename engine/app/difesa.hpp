@@ -49,6 +49,7 @@ struct Ascoltatore {
     double x = 0, y = 0, z = 0, s_min_dbm = -60.0, guadagno_dbi = 10.0, identifica_s = 5.0;
     double sentito_s = 0.0, ultimo_t = -1e9;
     bool sente = false, identificato = false;
+    std::string cosa;   // che cosa ha sentito quando ha identificato: «il Relyef», «il radar meteo»… (0.72.6)
 };
 
 // Una minaccia come la mostra la Beryoza in questo passo

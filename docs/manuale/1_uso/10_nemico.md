@@ -95,6 +95,11 @@ Persa la traccia per 5 minuti, la pratica si chiude: chi è in aria torna, chi n
 
 Le basi e i tempi sono in `data/traffico_aereo/militari.toml`: Bitburg e Soesterberg (F-15), Wildenrath, Neuburg e Wittmund
 (F-4), Köthen (MiG-23), Holzdorf (MiG-21), Nohra (Mi-24). I tempi di Bitburg e della NVA sono testimonianze; gli altri STIMA.
+**I radar di bordo** (*versione 0.72.6*): gli F-15 l'APG-63, Doppler a impulsi, che vede anche verso il basso; i Phantom FGR.2
+della RAF a Wildenrath l'AWG-12, anche lui Doppler; gli F-4F della Luftwaffe a Neuburg e Wittmund l'APQ-120 semplificato, a
+impulsi, che **verso il basso è quasi cieco** e vede meno lontano (dossier 04 §3.3 e 11). Bassi sotto un F-4F, il suo radar non
+vi trova: restano gli occhi. Le portate dell'APQ-120 e dell'AWG-12 sono STIMA, da fonti secondarie. Fino alla 0.72.5 tutti
+avevano l'APG-63.
 Da Bitburg a Fulda sono circa 16 minuti di volo: dal primo contatto una mezz'ora.
 
 **Li guida la traccia, non voi.** Il controllore li manda dov'era la traccia, più dove andava. Se l'ha persa o sbagliata, arrivano
@@ -234,8 +239,9 @@ quel che conta per non farsi vedere.
 - **Ogni volo ha un piano e un orario.** Sopra Fulda circa 160 in un giorno feriale; di notte, fra le 2 e le 5, quasi nessuno.
 - **Vicino a voi volano davvero** (`voli_vivi.cpp`): sotto i 40 km inseguono il piano, sotto gli 8 km col modello di volo. Chi vi vede
   scansa e lo dice al controllore: è un testimone.
-- **Chi vi vede**, se vi avvicinate: di giorno entro 1500 m, sette volte su dieci; di notte con le luci di formazione entro 1500 m,
-  una su due; a luci spente entro 300 m, una su dieci (STIMA).
+- **Chi vi vede**, se vi avvicinate: di giorno entro 1500 m, sette volte su dieci; di notte, entro 1500 m, sette su dieci
+  con le luci di navigazione forti, una su due con quelle deboli o con le luci di formazione; a luci spente entro 300 m,
+  una su dieci (STIMA). Fino alla 0.72.5 contavano solo le luci di formazione.
 - **Urto e scia.** L'urto chiude tutto e non si nega più niente; sotto un aereo di linea la scia vi fa rollare (capitolo 12, §12.1.5).
 - **Nascondersi fra loro** è possibile e difficile: stessa cella, stessa velocità verso il radar per il CWAR, stessa quota per il TPS-43E.
 

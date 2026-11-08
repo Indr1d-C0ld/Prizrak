@@ -1610,6 +1610,20 @@ void VoloProva::riparti() {
     partenza_xy_[0] = x, partenza_xy_[1] = y;
     selezionato_ = -1;
     sistemi_.azzera(aereo_);
+    // Il seme dell'avionica: da dove si parte, a che ora, quale sortita e quale macchina. Fino alla 0.72.5 era fisso, e la deriva andava sempre dalla stessa parte
+    if (regole_.correzioni_072) {
+        std::uint64_t z = (difesa_ ? difesa_->seme() : 1986u) ^ 0xA71C'0726ull;
+        const auto mischia = [&z](std::uint64_t v) { z = (z ^ v) * 0x9E3779B97F4A7C15ull, z ^= z >> 29; };
+        mischia(static_cast<std::uint64_t>(std::llround(partenza_[0] * 1e5)));
+        mischia(static_cast<std::uint64_t>(std::llround(partenza_[1] * 1e5)));
+        mischia(static_cast<std::uint64_t>(std::llround(ora_partenza_)));
+        mischia(static_cast<std::uint64_t>(stato_.sortite));
+        const int m = stato_.macchina_pronta();
+        mischia(static_cast<std::uint64_t>(m >= 0 ? stato_.flotta[static_cast<std::size_t>(m)].numero : 0));
+        avionica_.semina(z);
+    } else {
+        avionica_.semina(1986);
+    }
     avionica_.azzera();
     passi_ = 0;   // il tempo del volo (registro, difesa) riparte da zero
     if (cielo_giorno_ >= 0) aggiorna_cielo(cielo_ora0_);
@@ -2615,7 +2629,7 @@ void VoloProva::prove_passo(double t) {
             prove_.aggiungi(3, c->est ? ParteProva::patto : ParteProva::nato, t, std::string(c->est ? "est_" : "") + "traccia:nastro", c->quadro.nome() + ": traccia ignota sul nastro");
     if (difesa_) {
         for (const auto& a : difesa_->ascoltatori())
-            if (a.identificato) prove_.aggiungi(4, ParteProva::nato, t, "elint:" + a.nome, a.nome + " ha sentito il Relyef");
+            if (a.identificato) prove_.aggiungi(4, ParteProva::nato, t, "elint:" + a.nome, a.nome + " ha sentito " + (a.cosa.empty() ? std::string("il Relyef") : a.cosa));
     }
 }
 
@@ -2670,7 +2684,7 @@ void VoloProva::reazione_sospetti(double t) {
     if (!reazione_provata_) {
         reazione_provata_ = true;
         if (const std::string f = dati_ + "/traffico_aereo/militari.toml"; std::filesystem::exists(f))
-            reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme()));
+            reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme(), regole_.correzioni_072));
         if (reazione_) reazione_->tensione(stato_.tensione);
     }
     if (!reazione_) return;
@@ -2879,11 +2893,13 @@ void VoloProva::cielo_incontri(double) {
             fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, "Vicino", "a " + std::to_string(static_cast<int>(std::hypot(oriz, su))) + " m da " + v.nominativo, 1});
         // Chi vola può vederti: di giorno da lontano, di notte a luci spente da pochissimo, e solo se ti stai avvicinando. Allora scansa, dopo il tempo di capire, e lo dice al controllore. Dossier 23 §6.8, §6.10, STIMA
         {
-            const bool si_vede = sole_el_ > 0.0 || luci_formazione_;
+            // Le luci di navigazione si vedono più di quelle di formazione, fioche: forti come di giorno, deboli come la formazione (STIMA). Fino alla 0.72.5 contava solo la formazione
+            const bool nav = regole_.correzioni_072 && luci_nav_ > 0;
+            const bool si_vede = sole_el_ > 0.0 || luci_formazione_ || nav;
             const double pr = p.prua * G, avanti_x = std::sin(pr), avanti_y = std::cos(pr);
             const double rx = s.x - p.x, ry = s.y - p.y, chiude = rx * (avanti_x * p.velocita - s.u * avanti[0]) + ry * (avanti_y * p.velocita - s.u * avanti[1]);
             if (std::hypot(oriz, su) < (si_vede ? VISTA_GIORNO_M : VISTA_NOTTE_M) && chiude > 0.0 && avvistati_.insert(v.coda).second) {
-                const double vede = sole_el_ > 0.0 ? 0.7 : luci_formazione_ ? 0.5 : 0.1;
+                const double vede = sole_el_ > 0.0 || (nav && luci_nav_ == 2) ? 0.7 : luci_formazione_ || nav ? 0.5 : 0.1;
                 const std::uint64_t z = (difesa_->seme() ^ (static_cast<std::uint64_t>(v.coda) << 16)) * 0x9E3779B97F4A7C15ull;
                 if (static_cast<double>((z ^ (z >> 29)) >> 40) * 0x1.0p-24 < vede) {
                     const double capisce = 5.0 + 7.0 * static_cast<double>((z ^ (z >> 13)) & 0xFFFF) / 65536.0;   // FAA, AC 90-48: fino a 12,5 s
@@ -2893,7 +2909,7 @@ void VoloProva::cielo_incontri(double) {
                         if (!c->quadro.nome().empty() && c->est == calendario_->a_est(p.x, p.y) && &c != &centri_.front()) {
                             c->controllore.rapporto(t, v.nominativo, 1);
                             etere_prepara();
-                            if (etere_) etere_->rapporto(v.nominativo, t_s, s.x - p.x, s.y - p.y, s.z - p.z, sole_el_ <= 0.0 && !luci_formazione_);
+                            if (etere_) etere_->rapporto(v.nominativo, t_s, s.x - p.x, s.y - p.y, s.z - p.z, sole_el_ <= 0.0 && !luci_formazione_ && !nav);
                             break;
                         }
                 }
@@ -4341,7 +4357,9 @@ VoloProva::Fermo VoloProva::fermo() const {
 }
 
 bool VoloProva::emette() const {
-    return avionica_.funziona(Avionica::radioaltimetro) || avionica_.funziona(Avionica::doppler) || suolo_attivo_ || radar_meteo_emette();
+    // anche l'RSBN, finché è la fonte scelta: interroga il faro (fino alla 0.72.5 non contava)
+    const bool rsbn = regole_.correzioni_072 && avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN;
+    return avionica_.funziona(Avionica::radioaltimetro) || avionica_.funziona(Avionica::doppler) || suolo_attivo_ || radar_meteo_emette() || rsbn;
 }
 
 void VoloProva::guasto_esercizio(const std::string& quale) {

@@ -52,8 +52,8 @@ L'errore nasce solo quando qualcosa non va:
 | Inerziale a tratti, o senza allineamento, senza Doppler | 3 m/s | 180 m |
 | Inerziale fuori uso o spento: a stima, con Doppler e bussola (§4.3) | 5 m/s | 300 m |
 
-L'errore cresce sempre nella stessa direzione: oggi è la stessa in ogni volo, perché il seme dell'avionica non cambia con
-la missione. Dopo un'ora a 3 m/s siete a quasi 11 km da dove credete (CALCOLO).
+L'errore cresce sempre nella stessa direzione, per tutto il volo. Quale direzione dipende dalla sortita: dal punto e
+dall'ora di partenza, dal numero della sortita e dalla macchina (*versione 0.72.6*; prima era la stessa in ogni volo). Dopo un'ora a 3 m/s siete a quasi 11 km da dove credete (CALCOLO).
 
 **L'allineamento.** La piattaforma perde l'allineamento in due modi: se resta **5 secondi senza corrente** (generatori
 persi, capitolo 3, §3.6.1), o se la **spegnete e riaccendete** dalla pagina AVI. Da lì deriva come una a tratti, e
@@ -258,7 +258,7 @@ azzera. Tutti i tempi e le derive sono STIME [B], in `data/danni/prizrak.toml`.
 ## 4.11 Che cosa non c'è ancora
 
 - **La deriva di un inerziale sano col Doppler**: è zero. Senza un guasto, un allineamento perso o il Doppler spento,
-  l'errore non nasce. E la direzione della deriva è la stessa in ogni volo.
+  l'errore non nasce.
 - **Alcune viste non sentono ancora l'errore**: sulla pagina PIAN l'aereo sta dove è davvero; la prima riga del pannello
   NAVIGAZIONE (`F9`) e il tempo per arrivare della pagina NAV contano la distanza vera; CIR e IPP girano sul punto vero;
   l'asservimento della torretta alla lista va dove la lista dice, senza passare dall'inerziale.

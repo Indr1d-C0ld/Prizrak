@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <numbers>
 #include <utility>
 #include <string>
 #include <vector>
@@ -1853,6 +1854,37 @@ TEST_CASE("meteo: scendendo freddo in aria umida il vetro si appanna, e poi si s
     CHECK(v.appannato() > 0.5);
     for (int i = 0; i < 40000 && v.appannato() > 0.0; ++i) v.passo(c, 1.0 / 60.0);
     CHECK(v.appannato() == 0.0);
+}
+
+TEST_CASE("rilettura (0.72.6): la deriva va dove vuole la sortita, e l'RSBN scelto per il FIX emette; per i nastri di prima com'era") {
+    // senza Doppler l'inerziale deriva: da due partenze diverse, in due direzioni diverse. Coi nastri di prima, sempre nella stessa
+    const auto direzione = [](double lat, bool corrette) {
+        VoloProva v(DATI);
+        RegoleVolo r;
+        r.correzioni_072 = corrette;
+        v.imposta_regole(r);
+        v.imposta_partenza(lat, 10.4, 2000.0, 90.0);
+        v.guasto_esercizio("doppler");
+        ComandiBanco q;
+        q.volo.quota = true;
+        v.passo(q, 1.0 / 60.0);
+        for (int i = 0; i < 60 * 60; ++i) v.passo({}, 1.0 / 60.0);
+        REQUIRE(v.avionica().errore_nav_m() > 5.0);
+        return std::atan2(v.avionica().errore_nav_x(), v.avionica().errore_nav_y());
+    };
+    const double a = direzione(50.50, true), b = direzione(50.62, true);
+    CHECK(std::abs(std::remainder(a - b, 2.0 * std::numbers::pi)) > 0.05);
+    CHECK(direzione(50.50, false) == doctest::Approx(direzione(50.62, false)).epsilon(1e-9));
+    // l'RSBN interroga il faro: emette finché è la fonte scelta
+    VoloProva v(DATI);
+    for (const auto ap : {Avionica::radioaltimetro, Avionica::doppler})
+        if (v.avionica().inserito(ap)) v.avionica_prova().interruttore(ap);
+    v.passo({}, 1.0 / 60.0);
+    CHECK_FALSE(v.emette());
+    v.prova_fonte_fix(1);   // RSBN
+    v.passo({}, 1.0 / 60.0);
+    CHECK(v.emette() == v.avionica().funziona(Avionica::rsbn));
+    CHECK(v.avionica().funziona(Avionica::rsbn));
 }
 
 TEST_CASE("manopole: UV, navigazione e formazione girano, e le luci di notte si vedono") {

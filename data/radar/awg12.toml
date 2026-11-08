@@ -1,0 +1,27 @@
+# AN/AWG-12 del Phantom FGR.2 della RAF (0.72.6). Doppler a impulsi, vede verso il basso, a differenza dell'APQ-120 (dossier 11: «AWG-12 Doppler
+# a impulsi»; modi Doppler, a impulsi e mappa). Portata e potenza STIMA [B]: nessuna fonte primaria; la famiglia AWG-10/APG-59 è data a circa
+# 40 NM in quota (forum). Fino alla 0.72.5 questi caccia avevano l'APG-63 dell'F-15
+nome = "AWG-12"
+banda = "X"
+f_ghz = 9.5
+r_rif_km = 75.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "settore"
+giri_min = 12.0
+settore_deg = 120.0
+el_min_deg = -30.0
+el_max_deg = 30.0
+fascio_az_deg = 3.0
+elaborazione = "pd"
+v_min_ms = 25.0
+h_antenna_m = 0.0
+m_di_n = [2, 3]
+risoluzione_m = 150.0
+ssr_km = 100.0
+potenza_picco_kw = 150.0
+guadagno_dbi = 33.0
+falsi_per_ora = 0.0
+fonti = ["dossier 11, Phantom FGR.2", "https://david-gledhill.co.uk/the-phantom/the-radar"]

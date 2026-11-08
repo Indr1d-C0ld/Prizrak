@@ -244,6 +244,30 @@ TEST_CASE("voli vivi: in volo. Di giorno, chi ti vede arrivare scansa e lo dice 
     CHECK(sentiti > 0);
 }
 
+TEST_CASE("voli vivi: di notte le luci di navigazione forti ti fanno vedere come di giorno; spente quasi mai (0.72.6)") {
+    // lo stesso incontro, con le luci forti e senza: chi ti vede lo dice al controllore. Fino alla 0.72.5 contava solo la formazione
+    const auto visti = [](bool luci) {
+        int n = 0;
+        for (const double ora : {21.0, 21.5, 22.0, 22.5, 23.0, 2.0}) {
+            std::string nome;
+            int i = -1;
+            auto v = davanti(nome, i, 6000.0, ora);
+            if (!v) continue;
+            if (luci) v->comando_manopola("navig"), v->comando_manopola("navig");
+            REQUIRE(v->luci_nav() == (luci ? 2 : 0));
+            for (int k = 0; k < 60 * 40; ++k) v->passo({}, 1.0 / 60.0);
+            bool rapporto = false;
+            for (const auto& f : v->fatti_cielo()) rapporto = rapporto || (f.tipo == FattoCielo::Tipo::rapporto && f.testo.find(nome) != std::string::npos);
+            n += rapporto ? 1 : 0;
+        }
+        return n;
+    };
+    const int con = visti(true), senza = visti(false);
+    MESSAGE("di notte, visti con le luci di navigazione " << con << ", senza " << senza);
+    CHECK(con > senza);
+    CHECK(con > 0);
+}
+
 TEST_CASE("voli vivi: colpito in volo, cade, arriva al suolo e il mondo lo sente. Lo chiamano e non risponde") {
     std::string nome;
     int i = -1;

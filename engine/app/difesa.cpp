@@ -395,13 +395,19 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
                               20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
             return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
         };
-        a.sente = sente_meteo() || (relyef_acceso_ && sente(relyef_)) || (radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)) || (doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)) ||
-                  (rsbn_acceso_ && rsbn_.f_ghz > 0.0 && sente(rsbn_));
+        // che cosa: il primo che si sente, nell'ordine di sempre (le prove lo scrivono)
+        const char* che = sente_meteo() ? "il radar meteo"
+                          : relyef_acceso_ && sente(relyef_)                                ? "il Relyef"
+                          : radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)   ? "il radioaltimetro"
+                          : doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)      ? "il Doppler"
+                          : rsbn_acceso_ && rsbn_.f_ghz > 0.0 && sente(rsbn_)               ? "l'RSBN"
+                                                                                            : nullptr;
+        a.sente = che != nullptr;
         if (a.sente) {
             ++sentono;
             a.sentito_s += 1.0;
             a.ultimo_t = t;
-            if (a.sentito_s >= a.identifica_s && !a.identificato) a.identificato = true;
+            if (a.sentito_s >= a.identifica_s && !a.identificato) a.identificato = true, a.cosa = che;
             if (a.identificato) {
                 if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
                 allerta_fino_ = t + allerta_ritardo_s_ + allerta_durata_s_;
