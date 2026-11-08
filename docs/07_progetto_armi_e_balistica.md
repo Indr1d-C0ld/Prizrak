@@ -251,3 +251,6 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Correzione 0.72.7 unita e verificata (42abc9d, v0.72.7): 484 prove, impronta invariata, nastri fedeli | — | README |
 | 8/11/2026 | Nodo 73 unito e verificato (9c1a61c, v0.73.0): prove verdi, impronta nuova E31E14DB4DDD1603 per l'eiettore, stesso esito, tutti i nastri di riferimento fedeli | — | README |
 | 8/11/2026 | **Da decidere**: il consenso allo sgancio non conosce il vento; servirebbe il vento misurato da Doppler e inerziale dato alla simulazione dello sgancio (README del nodo 73). È il punto fermato il 5/11 | — | — |
+| 8/11/2026 | Esercizio 14 «Fra i temporali» spostato d'estate, in un giorno coi temporali della stagione (niente celle inventate) | U | 0.73.1 |
+| 8/11/2026 | Una bomba libera le armi NATO solo se scoppia a ovest del confine o colpisce un elemento NATO; vicino al confine al più l'allerta | U, G | 0.73.1 |
+| 8/11/2026 | Correzione 0.73.1 unita e verificata (2096469, v0.73.1): 503 prove, impronta invariata, nastri fedeli | — | README |
