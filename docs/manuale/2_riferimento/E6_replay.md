@@ -29,13 +29,13 @@ stanno nel capitolo A1; qui si tratta del nastro, del suo controllo e di quel ch
 | Statistiche cumulative personali e globali, «come in 688» | *concept* | visione §10.3 |
 | Codice partita nell'intestazione | *concept* | visione §10.4, §10.8 (capitolo E5, §E5.3.9) |
 
-Stato all'8/11/2026, versione 0.73.0.
+Stato all'8/11/2026, versione 0.73.1.
 
 ## E6.3 Il modello
 
 ### E6.3.1 Che cosa si registra
 
-A ogni passo della fase di volo `ScenaMissione::passo` (`scena_missione.cpp:935–945`) fa, in quest'ordine:
+A ogni passo della fase di volo `ScenaMissione::passo` (`scena_missione.cpp:939–949`) fa, in quest'ordine:
 
 ```
 cv = puliti(comandi del passo)
@@ -62,7 +62,7 @@ fermi.
 
 ### E6.3.2 Il file `.prz`
 
-Formato in fondo a `replay.cpp:431–439`, scritto da `in_byte` (`:280`) e letto da `da_byte` (`:325`). Tutti i numeri
+Formato in fondo a `replay.cpp:434–442`, scritto da `in_byte` (`:280`) e letto da `da_byte` (`:325`). Tutti i numeri
 interi in little endian (byte meno significativo prima); **varint**: 7 bit per byte, il bit alto dice «continua»;
 **zigzag** per gli interi con segno, `(v << 1) ⊕ (v >> 63)`, così i piccoli negativi restano corti; testi come
 varint della lunghezza + byte UTF-8.
@@ -72,7 +72,7 @@ varint della lunghezza + byte UTF-8.
 | Magia | 8 byte `PRZRPLY7` | si leggono anche `3`–`6` (sotto) |
 | Versione del motore | testo | `0.NODO.CORREZIONE`, ≤ 64 byte |
 | Missione | testo | nome del file senza estensione; solo `A–Z a–z 0–9 _ -`, ≤ 64 byte |
-| Impronta dei dati | u64 | capitolo E5, §E5.3.9 |
+| Impronta dei dati | u64 | capitolo E5, §E5.3.9: 14 cartelle dalla 0.73.1, 11 prima |
 | Seme della difesa | u64 | quello dello scenario, 1986 |
 | Impronta finale | u64 | della scena alla fine; 0 se il volo non è finito |
 | Fine, esito, voto | 3 × u8 | `FineMissione`, `EsitoMissione`, 0–5 |
@@ -149,12 +149,12 @@ dipendenza dall'orologio della macchina) sono nel capitolo A1 e nel dossier 09 �
    decollo senza ricaricare i dati: `nuova()` rimette partenza, regole, interfaccia (`azzera_interfaccia`: vista dal
    muso, pagine CART e TV, carta a 40 km, frequenze di serie), rotta, carta del giorno, ora, meteo, Sole, turbolenza.
    Il replay rimette prima le regole del nastro, lo stato del teatro e il piano di volo al decollo
-   (`ScenaReplay::ScenaReplay`, `scena_replay.cpp:41–99`).
+   (`ScenaReplay::ScenaReplay`, `scena_replay.cpp:41–107`).
 2. **La stessa missione.** Si cerca `data/missioni/<nome>.toml`, poi `replay/missioni/<nome>.toml`; se il nastro
    porta il file (formato 7), si scrive in `replay/missioni/dai_nastri/<nome>.toml` e si usa quello; se manca tutto e il
    nome è `rapida_<codice>`, la missione si rigenera dal codice. Se non c'è niente, il replay non si apre.
 3. **Le stesse regole del mondo di allora.** Quel che è cambiato dopo si spegne secondo la versione scritta nel
-   nastro, senza scriverlo sul nastro (`scena_replay.cpp:66–95`):
+   nastro, senza scriverlo sul nastro (`scena_replay.cpp:66–103`):
 
 | Versione del nastro | Come si rivede |
 |---|---|
@@ -170,6 +170,7 @@ dipendenza dall'orologio della macchina) sono nel capitolo A1 e nel dossier 09 �
 | < 0.72.6 | senza le correzioni della 0.72.6 (luci viste dai civili, radar degli F-4, deriva dal seme della sortita, RSBN che emette) |
 | < 0.72.7 | la firma sui bordi delle configurazioni come allora (`correzioni_0727`, C3); il passo lo sceglie l'analisi (`passo_esatto`, punto 6) |
 | < 0.73 | la balistica della 0.72: Eulero semi-implicito senza meteo, eiettore a 6 m/s, la KAB di prima (`balistica_073`, D1 e D2) |
+| < 0.73.1 | senza le correzioni della 0.73.1 (`correzioni_0731`): cielo fisso fermo e senza celle, nubi a tre volte il vento al suolo verso ovest, radar distrutti che informano centro e catena, ogni bomba che libera le armi NATO, esercizi al 17 ottobre (E2, E4, E5) |
 
 4. **Estrazioni che non dipendono dall'ordine.** I numeri casuali sono funzioni pure di seme e chiavi (E5, §E5.3.2):
    aggiungere un sottosistema non sposta le estrazioni degli altri.
@@ -186,7 +187,7 @@ dipendenza dall'orologio della macchina) sono nel capitolo A1 e nel dossier 09 �
 
 ### E6.3.5 L'impronta della scena e il controllo
 
-**L'impronta** (`ScenaMissione::impronta`, `scena_missione.cpp:901`):
+**L'impronta** (`ScenaMissione::impronta`, `scena_missione.cpp:904`):
 
 ```
 I_scena = I_volo ⊕ (fase << 56) ⊕ fine
@@ -194,7 +195,7 @@ I_volo  = I_aereo ⊕ I_torretta ⊕ passi ⊕ I_difesa ⊕ I_colonne ⊕ I_stru
           → poi, per ogni bomba in volo, ogni punto di rotta, il punto prossimo, ogni radar civile,
             ogni centro (quadro ⊕ controllore << 1):   h ← (h ⊕ valore) · 1099511628211
           ⊕ I_sistemi ⊕ I_configurazione ⊕ I_autenticazione ⊕ I_struttura
-          ⊕ (KAB rimaste << 48) ⊕ (danni << 52)                              (volo_prova.cpp:2393)
+          ⊕ (KAB rimaste << 48) ⊕ (danni << 52)                              (volo_prova.cpp:2436)
 I_aereo = FNV-1a a parole di 64 bit sui bit di x, y, z, u, v, w, q₀–q₃, p, q, r, carburante, giri, deflessione
           (+ w della turbolenza se attiva)                                    (volo.cpp:780)
 ```
@@ -207,7 +208,7 @@ nuovo che resta a riposo non cambia l'impronta dei voli in cui non interviene.
 salvataggio, scrive `impronta finale`, fine, esito e voto. Il numero dei controlli deve essere ⌊passi/600⌋: l'ultimo
 spezzone sotto i 10 s è coperto solo dall'impronta finale.
 
-**L'analisi.** All'apertura `ScenaReplay` rifà tutto il nastro senza disegnarlo (`avanza_fino`, `scena_replay.cpp:114`):
+**L'analisi.** All'apertura `ScenaReplay` rifà tutto il nastro senza disegnarlo (`avanza_fino`, `scena_replay.cpp:139`):
 a ogni passo multiplo di 600 confronta la sua impronta con quella scritta; la prima differenza fissa `divergenza` al
 tempo di quel controllo; alla fine confronta l'impronta finale (se non è 0) e, se non torna, la divergenza è la durata
 (`fine_analisi`, `:122`). Poi ricava eventi e strisce, e riparte da capo per la riproduzione. Il controllo si fa solo
@@ -216,12 +217,15 @@ in analisi: la scritta in alto vale per tutto il nastro.
 | Condizione, nell'ordine | Scritta |
 |---|---|
 | `divergenza` | DIVERGE A hh:mm:ss (l'ora della missione al controllo che non torna) |
-| impronta dei dati del nastro ≠ quella dei dati di chi guarda | ALTRI DATI, STESSO VOLO |
+| impronta dei dati del nastro ≠ quella dei dati di chi guarda (per un nastro < 0.73.1, quella calcolata come allora) | ALTRI DATI, STESSO VOLO |
 | versione del nastro ≠ versione del gioco | ALTRA VERSIONE, STESSO VOLO |
 | vista diversa dalla divina | F4 VISTA DIVINA · G IL PILOTA |
 | altrimenti | NASTRO FEDELE |
 
-(`vista_divina.cpp:560–564`.) «Stesso volo» vuol dire che tutte le impronte sono tornate pur con dati o versione
+(`vista_divina.cpp:560–564`.) Dalla 0.73.1 l'impronta dei dati conta anche `mondo`, `carta` e `traffico_aereo`: per un nastro
+di versione < 0.73.1 `ScenaReplay` (`scena_replay.cpp:78–83`) la confronta con `impronta_dati_0730`, quella delle undici
+cartelle di allora, calcolata nella stessa lettura; così un nastro di prima sugli stessi dati non scrive ALTRI DATI.
+L'impronta dei dati non entra nell'impronta della scena: controlli e fedeltà non cambiano. «Stesso volo» vuol dire che tutte le impronte sono tornate pur con dati o versione
 diversi.
 
 **Che cosa garantisce.** Con 44 controlli su 442,0 s, un nastro alterato viene scoperto entro 10 s di volo dal punto
@@ -234,7 +238,7 @@ quello del nastro, non che il nastro sia autentico: non c'è firma.
 `ScenaReplay` ha quattro stati (`scena_replay.hpp`): **analisi**, **riproduzione**, **ricerca**, **ripreso**.
 
 - **Analisi e ricerca a pezzi**: a ogni passo della finestra si rifanno passi del nastro per al più 10 ms
-  (`BUDGET_MS`, `scena_replay.cpp:249`), controllando l'orologio ogni 32 passi: la finestra resta viva e la barra
+  (`BUDGET_MS`, `scena_replay.cpp:279`), controllando l'orologio ogni 32 passi: la finestra resta viva e la barra
   avanza. `completa()` finisce tutto in una volta (lo usano prove e istantanee).
 - **Riproduzione**: `accumulo += velocità` a ogni passo della finestra, e si rifà un passo del nastro per ogni unità
   intera: a ×¼ un passo ogni quattro, a ×16 sedici per passo. L'interpolazione del disegno tiene conto della velocità:
@@ -246,14 +250,14 @@ quello del nastro, non che il nastro sia autentico: non c'è firma.
   comandi di chi gioca alla missione viva, che li aggiunge al **suo** registro: il registro conteneva già i passi del
   nastro rifatti fin lì, quindi il nastro nuovo è il volo vecchio fino a quel passo e quello nuovo dopo, con controlli
   e impronta finale propri. Il file d'origine non si tocca.
-- **Dal debriefing**, `R` apre un `ScenaReplay` sul registro in memoria (`scena_missione.cpp:1018`): non rilegge il
+- **Dal debriefing**, `R` apre un `ScenaReplay` sul registro in memoria (`scena_missione.cpp:1022`): non rilegge il
   file.
 
 ### E6.3.7 Vista divina e linea del tempo (per quel che serve al modello)
 
 Il disegno non tocca lo stato: le prove lo verificano disegnando tutte le viste e ritrovando le stesse impronte (§E6.7).
 
-- **La bolla di scoperta** di un radar è `Radar::bolla` (`radar.cpp:388`) con 72 raggi, uno ogni 5°
+- **La bolla di scoperta** di un radar è `Radar::bolla` (`radar.cpp:393`) con 72 raggi, uno ogni 5°
   (`vista_divina.cpp:132`): per ogni direzione il primo tratto di distanze in cui un bersaglio come il Prizrak adesso
   (quota, assetto, velocità, baie) avrebbe Pd ≥ 0,5 a un passaggio. Usa `Radar::stima`, cioè la stessa fisica del
   passaggio vero senza l'estrazione: SNR richiesta per Pd 0,5 e la Pfa del radar, distanza trovata raddoppiando da 2 km
@@ -266,7 +270,7 @@ Il disegno non tocca lo stato: le prove lo verificano disegnando tutte le viste 
   centro a 10^1,6 ≈ 40 m² sul bordo (`vista_divina.cpp:226`), con σ nella banda e dall'elevazione del radar scelto
   (capitolo C3).
 - **Le strisce dei radar** sulla linea del tempo: 576 colonne su tutta la durata; per colonna il livello più alto fra
-  i passaggi che vi cadono: 1 valutato, 2 Pd ≥ 0,05, 3 ≥ 0,25, 4 ≥ 0,5, 5 ≥ 0,75, 6 scoperto (`scena_replay.cpp:127–138`).
+  i passaggi che vi cadono: 1 valutato, 2 Pd ≥ 0,05, 3 ≥ 0,25, 4 ≥ 0,5, 5 ≥ 0,75, 6 scoperto (`scena_replay.cpp:155–166`).
 - **Le tacche** sono gli eventi della cronologia della missione rifatta, classificati da `classifica_evento`
   (`eventi_volo.hpp:28`): una regola di testo dà genere, gravità (da 15 a 100) e figurina; l'altezza della tacca è
   piena da 70, ⅔ da 50, ⅓ da 30, un punto sotto. È la stessa regola del debriefing. La gravità non entra nel voto ed è
@@ -274,12 +278,12 @@ Il disegno non tocca lo stato: le prove lo verificano disegnando tutte le viste 
 
 ### E6.3.8 Statistiche e debriefing
 
-Tutto quel che il debriefing mostra viene da `Missione` mentre vola (`missione.cpp:206–380`), quindi anche dal replay,
+Tutto quel che il debriefing mostra viene da `Missione` mentre vola (`missione.cpp:216–390`), quindi anche dal replay,
 che rifà la missione: è il senso della visione §10.4, «statistiche e debriefing nascono dalla stessa traccia del
 replay». Niente di questo entra nell'impronta.
 
 **La telemetria**: un `CampioneVolo` al secondo, al primo passo di ogni secondo (`passi mod 60 = 1`,
-`missione.cpp:212`), con posizione, quota del suolo, velocità indicata, Mach, variometro, fattore di carico,
+`missione.cpp:222`), con posizione, quota del suolo, velocità indicata, Mach, variometro, fattore di carico,
 incidenza, rollio, beccheggio, prua, giri, postbruciatore, carburante (in `float`) e tre contatori: radar con la
 traccia (più gli E-3), illuminatori agganciati, contatti della Beryoza. Anche la scia della rotta (`traccia`) è al
 secondo.
@@ -300,7 +304,7 @@ bombe                  = impatti, e per ognuno la distanza dal primario più vic
 **L'esposizione** (pagina RADAR): per radar i secondi con la traccia (`Σ dt` a ogni passo), il primo istante, i
 passaggi, le scoperte, la distanza minima; gli E-3 in coda, uno per nome. **La cronologia** è l'unione, ordinata in modo
 stabile per tempo, degli eventi della missione (punti, scoperte, perdite di traccia, illuminazioni, fasi, fine) e del
-registro della scena (sganci, impatti, danni, lanci, radio…) (`cronologia`, `missione.cpp:548`).
+registro della scena (sganci, impatti, danni, lanci, radio…) (`cronologia`, `missione.cpp:558`).
 
 **Le prove** (pagina PROVE) vengono dal registro delle prove del volo, giudicato a fine volo (capitolo E4); **il
 voto** e l'esito sono quelli di E5, §E5.3.8.
@@ -335,15 +339,15 @@ Il nome di un nastro salvato a fine missione è `<missione>_<AAAAMMGG>_<hhmmss>.
 | Punti del piano, al più | 64 | — | `replay.cpp:24` | STIMA |
 | Stato del teatro, regole, file della missione, al più | 1 MiB; 4096; 256 KiB | byte | `replay.cpp:20–21`, `366` | STIMA |
 | Bit di comando | 53 (0–52) | — | `replay.cpp:27–41` | CALCOLO |
-| Tempo di analisi per passo della finestra | 10 | ms | `scena_replay.cpp:249` | scelta di progetto |
+| Tempo di analisi per passo della finestra | 10 | ms | `scena_replay.cpp:279` | scelta di progetto |
 | Velocità del replay | ¼, ½, 1, 2, 4, 8, 16 | × | `scena_replay.hpp` | PROPOSTA DI GIOCO |
 | Anticipo dei salti agli eventi | 2 | s | `scena_replay.cpp:37` | PROPOSTA DI GIOCO |
 | Raggi della bolla, raggi a fotogramma | 72 (5°); 16 | — | `vista_divina.cpp:132`, `151` | scelta di progetto |
-| Soglia della bolla | Pd ≥ 0,5 | — | `radar.hpp:166` | PROPOSTA DI GIOCO |
+| Soglia della bolla | Pd ≥ 0,5 | — | `radar.hpp:170` | PROPOSTA DI GIOCO |
 | Lobi: scala | log₁₀ σ da −2 a +1,6 su 34 px | m² | `vista_divina.cpp:213`, `226` | scelta di progetto |
-| Colonne delle strisce; soglie dei livelli | 576; 0,05, 0,25, 0,5, 0,75 | — | `scena_replay.cpp:127–136` | PROPOSTA DI GIOCO |
+| Colonne delle strisce; soglie dei livelli | 576; 0,05, 0,25, 0,5, 0,75 | — | `scena_replay.cpp:155–164` | PROPOSTA DI GIOCO |
 | Soglie delle tacche | 70, 50, 30 | gravità | `eventi_volo.hpp` | PROPOSTA DI GIOCO (aspetto) |
-| Telemetria | 1 | Hz | `missione.cpp:212` | scelta di progetto |
+| Telemetria | 1 | Hz | `missione.cpp:222` | scelta di progetto |
 | Righe del sommario sulla quota | 150, 300 (grafico fino a 1500) | m | `scena_debriefing.cpp:280`, `451` | PROPOSTA DI GIOCO (dossier 05 §3.4) |
 | Peso misurato del nastro del pilota di prova | 358 381 (13,5 per cambio), alla 0.73.0 | byte | misura dell'8/11/2026 | CALCOLO (misura) |
 
@@ -424,7 +428,11 @@ In `engine/test/prove_replay.cpp`, salvo dove detto.
   cambia i comandi quasi a ogni passo: verso i 15 s), la divergenza è segnalata prima di 60 s; con l'impronta dei dati cambiata di un bit e versione «0.1.0»,
   `dati_diversi` e `versione_diversa`; con una missione che non esiste, errore col suo nome.
 - **«…l'impronta dei dati cambia coi dati, non coi comandi»**: cambiare `comandi/c.toml` non la cambia, cambiare
-  `radar/a.toml` sì.
+  `radar/a.toml` sì. Dalla 0.73.1: senza `mondo`, `carta` e `traffico_aereo` l'impronta e quella di allora coincidono;
+  cambiare un file in una di quelle tre cartelle cambia l'impronta e lascia uguale quella di allora.
+- **«…un nastro alterato o scritto con altri dati si denuncia»**, parte della 0.73.1: sui dati del gioco l'impronta nuova
+  e quella di allora differiscono; un nastro «0.73.0» con quella di allora non è ALTRI DATI, lo stesso nastro con la
+  versione del gioco sì, e un nastro «0.73.0» con l'impronta nuova sì.
 - **Bolle**: «radar: la stima è il passaggio vero, senza estrazioni; la bolla ha lobi, notch e terreno», «radar: la
   bolla rispetta i limiti di elevazione…», «replay: sul volo vero la bolla dice le stesse cose della stima…»: i numeri
   sono nel capitolo C1. «replay: la vista divina disegna fasci, bolle, lobi e linea temporale».

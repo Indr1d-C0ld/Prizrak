@@ -5,7 +5,7 @@ la pioggia sui radar. Codice: `engine/app/meteo.hpp`, `meteo.cpp`, `volo_tempo.c
 `termico.hpp`, `volo_prova.cpp` (`aggiorna_cielo`, `livello_per_lux`, `nube_fra`, `passo_notte`), `engine/nucleo/src/radar.cpp`
 (`gamma_pioggia_db_km`, `CampoPioggia`), `engine/nucleo/src/volo.cpp` (`Turbolenza`), `engine/grafica/src/resa_terreno.cpp`
 (`StratoNube::densita`). Dati: `data/scenari/meteo.toml`, `data/scenari/luce.toml`, `data/sensori/radar_meteo.toml`. Versione
-del codice: 0.72.6.*
+del codice: 0.73.1.*
 
 *L'uso in volo è al volume 1, capitolo 11 e capitolo 12, §12.1.3–§12.1.4: qui non si ripete. Questo capitolo tratta il mezzo:
 l'atmosfera, la luce e le temperature di fondo. Come la luce e la visibilità decidono se un occhio o un sensore scopre il
@@ -22,7 +22,7 @@ cerca.
 
 ## E2.2 Stato
 
-*Nel gioco* all'8/11/2026, versione 0.72.6. I sottomodelli sono entrati così:
+*Nel gioco* all'8/11/2026, versione 0.73.1. I sottomodelli sono entrati così:
 
 | Sottomodello | Nodo, versione | Stato |
 |---|---|---|
@@ -34,6 +34,7 @@ cerca.
 | Grandine, appannamento, ghiaccio su spinta e anemometro, eco della pioggia | nodo 40, 0.40.0 | nel gioco |
 | Nebbia per aeroporto (minimi e ATIS) | 0.52.0 (limiti del nodo 51) | nel gioco |
 | Forma visibile delle nubi (cumuli, strati, cirri, cumulonembi, pioggia) | 0.70.0 | nel gioco, solo resa |
+| Cielo fisso col tempo che passa e con le celle; nubi col vento a metà strato; previsione con la base più bassa | correzione 0.73.1 | nel gioco |
 | Geografia dei fronti, neve, profilo T(z) col regime, persistenza delle scie | — | concept (dossier 07 §3.2, §4.4) |
 
 ## E2.3 Il modello
@@ -54,7 +55,7 @@ seguito_k = estratto fra i «dopo» del regime con i loro «pesi», da u(seme, k
   media.
 - La successione non dipende dall'anno: il giorno è il giorno dell'anno, e ogni anno ha lo stesso tempo.
 
-**Lo stato a un'ora.** `Meteo::a(giorno, ora)` (`meteo.cpp:135`) calcola `h = (giorno − 1) · 24 + ora`, trova il tratto che
+**Lo stato a un'ora.** `Meteo::a(giorno, ora)` (`meteo.cpp:141`) calcola `h = (giorno − 1) · 24 + ora`, trova il tratto che
 lo contiene e la frazione di vita del regime
 
 ```
@@ -79,9 +80,16 @@ Il 17 è sereno dalle 04:46: l'eclissi della sera si vede (volume 1, §12.1.4). 
 in sereno, 20% in strato, 19% in prefrontale, 19% in settore caldo, 6% in fronte freddo, 22% in postfrontale; i fronti
 freddi sono 83 in 370 giorni, **un ciclo ogni 4,5 giorni circa** (CALCOLO; vedi E2.6).
 
-**Il cielo fisso.** `Meteo::fisso(nome)` (`meteo.cpp:296`) dà il regime a metà vita, `f = 0,5`, alle 12:00 e al tempo 0: è
-il cielo delle missioni che fissano il regime (editor, volo libero, «Porta aperta» col regime `tavola5`). Sempre uguale,
-quindi senza nebbia notturna, senza celle e con nubi e chiazze di pioggia ferme (E2.6).
+**Il cielo fisso.** È il cielo delle missioni che fissano il regime (editor, volo libero, esercizi, «Porta aperta» col
+regime `tavola5`). Dalla 0.73.1 `Meteo::fisso(nome, giorno, ora)` (`meteo.cpp:308`) dà il regime a metà vita, `f = 0,5`, con
+i valori delle 12:00 (quindi senza nebbia notturna), ma **col tempo che passa**: `t` è l'ora dell'anno, `(giorno − 1) · 24 +
+ora`, come nel tempo del teatro. Così le nubi e le chiazze di pioggia vanno col vento (E2.3.2, E2.3.3), e `aggiungi_celle`
+dà le celle del regime a metà vita con la stagione della data (E2.3.8): un FRONTE FREDDO, TEMPORALI fissato il 17 ottobre ha
+il 12% delle nascite di luglio, circa 1,8 l'ora in tutto il teatro. Per questo l'esercizio 14 «Fra i temporali» vola il
+**1° luglio 1986** (`data/addestramento/es14_temporali.toml`; gli esercizi leggono la data del file dalla 0.73.1, E5): è il
+primo giorno di luglio con almeno una cella viva entro 45 km dalla zona per tutti i sei minuti delle fasi, dalle 15:00 alle
+15:06 (decisione dell'utente dell'8/11/2026). Fino alla 0.73.0 `fisso(nome)` (`meteo.cpp:302`, ancora usato per i nastri di
+prima, regola `correzioni_0731`, ed E6) fermava il tempo a 0: nubi e chiazze ferme e nessuna cella.
 
 ### E2.3.2 Le nubi
 
@@ -101,7 +109,7 @@ N = 1 − Π (1 − N_i)          N_i copertura dello strato i, da 0 a 1
 quantile del rumore pari alla copertura, preso da 10 000 campioni ordinati una volta (`soglia_nube`, riga 82):
 
 ```
-densità(x, y) = clamp((soglia(N) − r((x − scarto)/scala, y/scala)) / 0,03, 0, 1)
+densità(x, y) = clamp((soglia(N) − r((x − scarto_x)/scala, (y − scarto_y)/scala)) / 0,03, 0, 1)
 copre(x, y)   = densità > 0           N ≥ 0,995: copre ovunque; N = 0: mai
 ```
 
@@ -109,11 +117,21 @@ Così la frazione di piano coperta è la copertura (lo controlla la prova di E2.
 campo; dalla 0.70 la resa ne fa cumuli, strati o cirri (`genere_di`: cirro se la base supera 5500 m; cumulo se spesso
 800–6000 m e coperto al più 6/8), ma per la simulazione una nube copre o non copre.
 
-**Il moto.** Lo strato scorre di `scarto = −3 · v₀ · t · 3600` metri lungo x, con `v₀` il vento al suolo del regime e `t` il
-tempo in ore dall'inizio dell'anno (`meteo.cpp:119`): tre volte il vento al suolo (STIMA), ricalcolato a ogni aggiornamento
-del cielo, cioè ogni 10 s di volo. Sul verso vedi E2.6.
+**Il moto** (*correzione 0.73.1*, `Meteo::stato`, `meteo.cpp:118–122`). Ogni strato va col vento che c'è a metà della sua
+altezza sul suolo, verso dove soffia:
 
-**Una nube sulla linea di vista** (`VoloProva::nube_fra`, `volo_prova.cpp:573`), usata da torretta, laser e occhi a terra:
+```
+(vₑ, vₙ) = vento_a((base + cima) / 2)          m/s, verso est e verso nord (E2.3.6)
+scarto_x = vₑ · t · 3600        scarto_y = vₙ · t · 3600          metri
+```
+
+con `base` e `cima` sopra il suolo medio e `t` il tempo in ore dall'inizio dell'anno. Il campo si ricalcola a ogni
+aggiornamento del cielo, cioè ogni 10 s di volo, e chi simula e chi disegna leggono lo stesso scarto. Con `vento_medio =
+false` (la tavola 5) `vento_a` è zero e le nubi stanno ferme come l'aria; la nebbia delle valli resta ferma. *Fino alla
+0.73.0*, e per i nastri di prima (regola `correzioni_0731` spenta): `scarto_x = −3 · v₀ · t · 3600`, `scarto_y = 0`, con `v₀`
+il vento al suolo: tre volte quello (STIMA) e sempre verso ovest, qualunque fosse la direzione.
+
+**Una nube sulla linea di vista** (`VoloProva::nube_fra`, `volo_prova.cpp:587`), usata da torretta, laser e occhi a terra:
 
 1. per ogni strato che la linea da A a B tocca in quota, nei punti dove la linea **attraversa** il piano della base e quello
    della cima si guarda `copre(x, y)`;
@@ -125,7 +143,7 @@ Una sola risposta sì basta. La torretta lo controlla ogni 6 passi (0,1 s): il p
 
 ### E2.3.3 Pioggia, riflettività e attenuazione
 
-**La pioggia di uno strato** (`StatoMeteo::pioggia_a`, `meteo.cpp:199`). Il regime dà l'intensità media `R₀` (mm/h).
+**La pioggia di uno strato** (`StatoMeteo::pioggia_a`, `meteo.cpp:205`). Il regime dà l'intensità media `R₀` (mm/h).
 Nel punto:
 
 ```
@@ -138,7 +156,7 @@ la media resta quella del regime. Nel settore caldo la pioviggine è «a tratti�
 piove solo se `u(seme, ora, 7) ≤ 0,3` (`meteo.cpp:106`). Nel prefrontale la coppia `[−1,5; 1,5]` mm/h fa cominciare la
 pioggia a metà regime.
 
-**Riflettività**, legge di Marshall e Palmer (`meteo.cpp:195–196`, dossier 22 §4 [M]):
+**Riflettività**, legge di Marshall e Palmer (`meteo.cpp:201–202`, dossier 22 §4 [M]):
 
 ```
 Z = 200 · R^1,6          dBZ = 10 · log10(Z)          R = (10^(dBZ/10) / 200)^(1/1,6)
@@ -148,7 +166,7 @@ Z = 200 · R^1,6          dBZ = 10 · log10(Z)          R = (10^(dBZ/10) / 200)^
 |---|---|---|---|---|---|---|---|---|
 | R (mm/h), CALCOLO | 0,65 | 2,7 | 11,5 | 23,7 | 48,6 | 75 | 100 | 205 |
 
-La pioggia dello strato vale fino alla cima dello strato più alto; sopra, −30 dBZ (`dbz_a`, `meteo.cpp:216`). Le celle si
+La pioggia dello strato vale fino alla cima dello strato più alto; sopra, −30 dBZ (`dbz_a`, `meteo.cpp:222`). Le celle si
 sommano col massimo (E2.3.8).
 
 **Attenuazione**, ITU-R P.838-3 (Unione internazionale delle telecomunicazioni, raccomandazione per l'attenuazione da pioggia;
@@ -183,7 +201,7 @@ nel rapporto segnale/rumore, e l'eco della pioggia (η = 7·10⁻¹² f⁴ R^1,6
 
 ### E2.3.4 La nebbia
 
-**Nel cielo** (`meteo.cpp:123–131`). Solo nel regime con `nebbia_notte` (il sereno), fra le 01:00 e le 09:30 dell'ora
+**Nel cielo** (`meteo.cpp:129–137`). Solo nel regime con `nebbia_notte` (il sereno), fra le 01:00 e le 09:30 dell'ora
 locale (dossier 07 §3.4 [M]: dopo mezzanotte nelle notti serene, fino a metà mattina). Lo stato riceve uno strato in più:
 
 | Voce | Valore |
@@ -197,7 +215,7 @@ locale (dossier 07 §3.4 [M]: dopo mezzanotte nelle notti serene, fino a metà m
 Il piano della cima è orizzontale: il rilievo sopra i 470 m resta fuori, e la nebbia sta nelle valli. Dentro un banco la
 linea di vista è coperta (E2.3.2), quindi «dentro, zero».
 
-**Per gli aeroporti** (`nebbia_locale`, `meteo.cpp:323`), dalla 0.52, solo per i minimi del traffico e per l'ATIS
+**Per gli aeroporti** (`nebbia_locale`, `meteo.cpp:344`), dalla 0.52, solo per i minimi del traffico e per l'ATIS
 (Automatic Terminal Information Service): se il regime ha la nebbia, un aeroporto alla quota `z` ce l'ha se
 
 ```
@@ -214,13 +232,13 @@ categoria I; dossier 23 §1.2). Nessun regime del file ha una visibilità così 
 
 | Chi | Quale visibilità | Dove |
 |---|---|---|
-| Occhi a terra (batterie, colonne) | del regime, `exp(−2,996 r / V)` nel modello di Andrews | `difesa.cpp:458`, C4 |
+| Occhi a terra (batterie, colonne) | del regime, `exp(−2,996 r / V)` nel modello di Andrews | `difesa.cpp:479`, C4 |
 | Caccia nemici a vista | del regime, senza nubi fra loro e voi | `caccia.cpp:455`, E4 |
-| Laser (andata e ritorno) | del regime | `volo_prova.cpp:682` |
+| Laser (andata e ritorno) | del regime | `volo_prova.cpp:696` |
 | Torretta TV e BL | `min(VISIBILITA_MAX_M, V)` | `volo_bersagli.cpp:316`, C6 |
-| Foschia disegnata (`il_.visibilita`) | la minore fra quella della luce e quella del regime, ma quella del regime solo sotto la cima dello strato più alto; in una cella 600 m | `volo_prova.cpp:536–538` |
+| Foschia disegnata (`il_.visibilita`) | la minore fra quella della luce e quella del regime, ma quella del regime solo sotto la cima dello strato più alto; in una cella 600 m | `volo_prova.cpp:541–543` |
 
-**La foschia della luce** (`aggiorna_cielo`, `volo_prova.cpp:461`): di giorno 45 km (tavola 5); nel crepuscolo
+**La foschia della luce** (`aggiorna_cielo`, `volo_prova.cpp:466`): di giorno 45 km (tavola 5); nel crepuscolo
 `16 000 + 29 000 · (el + 6)/12` m, con `el` l'altezza del Sole in gradi; di notte
 
 ```
@@ -229,7 +247,7 @@ V_notte = 6000 + 10 000 · clamp((log10 E − (−3,7)) / (−0,6 − (−3,7)),
 
 con `E` i lux al suolo: 6 km sotto 0,0002 lux, 16 km da 0,25 lux in su (`[livelli]` di `luce.toml`, STIMA).
 
-**Il laser a 1,06 µm**, legge di Kruse modificata da Kim (`estinzione_laser_km`, `meteo.cpp:281`; dossier 07 §7.1 [M]):
+**Il laser a 1,06 µm**, legge di Kruse modificata da Kim (`estinzione_laser_km`, `meteo.cpp:287`; dossier 07 §7.1 [M]):
 
 ```
 β(λ) = (3,912 / V) · (λ / 0,55 µm)^(−q)         1/km, V in km
@@ -249,7 +267,7 @@ caso.
 
 ### E2.3.6 Vento in quota
 
-`StatoMeteo::vento_a(h)` (`meteo.cpp:175`), con `h` l'altezza sul suolo sotto l'aereo, `v₀` il vento a 6 m del regime e
+`StatoMeteo::vento_a(h)` (`meteo.cpp:181`), con `h` l'altezza sul suolo sotto l'aereo, `v₀` il vento a 6 m del regime e
 `a = max(h, 6 m)`:
 
 ```
@@ -271,7 +289,7 @@ NOAA; dossier 07 §2.6 [A]); la scala con `v₀/4` e la potenza 0,143 sono STIMA
 | 5,0 (settore caldo) | 5,0 | 6,8 | 8,7 | 10,4 | 14,8 | 21,4 | 31,2 |
 | 8,0 (fronte freddo) | 8,0 | 10,8 | 14,0 | 16,6 | 21,5 | 28,9 | 40,0 |
 
-Il vento sposta l'aereo (aggiornato una volta al secondo, `volo_tempo.cpp:56–61`); il fumo va col vento a 50 m; nubi e
+Il vento sposta l'aereo (aggiornato una volta al secondo, `volo_tempo.cpp:77–82`); il fumo va col vento a 50 m; nubi e
 chiazze di pioggia col vento a 3000 m. Il regime `tavola5` ha `vento_medio = false`: vento nullo a ogni quota, ma la
 turbolenza resta. Le bombe non lo sentono (volume 1, §12.1.4; D2).
 
@@ -294,13 +312,13 @@ forma del dossier, con costante `τ = max(L/V, 8 dt)`, `V` la velocità vera (al
 stesso seme, stessa sequenza.
 
 **Da dove viene `W20`.** All'inizio della missione: il vento al suolo del regime del teatro, o il vento scritto nella missione
-se il regime è fisso (`scena_missione.cpp:826`). Il moltiplicatore TURBOLENZA delle opzioni (0–2) lo scala. Dentro una cella
+se il regime è fisso (`scena_missione.cpp:829`). Il moltiplicatore TURBOLENZA delle opzioni (0–2) lo scala. Dentro una cella
 `W20 = max(W20, 23 m/s)`, il livello «forte» della norma (45 nodi). Il Relyef alza la quota minima dell'inseguimento del
 terreno di 100 m con `W20 ≥ 15` e di 200 m con `W20 ≥ 23` (`volo_rotta.cpp:632`).
 
 ### E2.3.8 Celle temporalesche e lampi
 
-**Nascita** (`Meteo::aggiungi_celle`, `meteo.cpp:147`). Per ogni ora intera, l'ora corrente e quella prima:
+**Nascita** (`Meteo::aggiungi_celle`, `meteo.cpp:153`). Per ogni ora intera, l'ora corrente e quella prima:
 
 ```
 stagione = 0,12 + 0,88 · max(c, 0)²        c = cos(2π (giorno − 196) / 365)
@@ -334,18 +352,18 @@ dBZ_cella(d, z) = dBZ_max − 20 · (1 − φ) − 12 · d² − (10 se z > 0,66
 Giovane o morente rende 20 dB meno; sopra i due terzi della cima, ghiaccio, 10 dB meno (STIME [B]). La pioggia al suolo è
 la stessa formula senza il termine di quota, tradotta in mm/h.
 
-**Dentro la cella** (`cella_a`, `meteo.cpp:238`): `φ > 0,1`, quota fra metà della base e la cima, distanza dal centro sotto
+**Dentro la cella** (`cella_a`, `meteo.cpp:244`): `φ > 0,1`, quota fra metà della base e la cima, distanza dal centro sotto
 `r_c · (0,5 + 0,5·φ)`. Effetti: turbolenza almeno forte, foschia disegnata a 600 m (STIMA [B]), nube per ogni linea di vista,
 ghiaccio con 1 g/m³, grandine (E2.3.9), «DENTRO LA CELLA» nel registro. Il cumulonembo disegnato ha raggio e base della cella
 e cima `cima · (0,75 + 0,25·φ)`, con l'incudine nel verso del vento alla cima (`volo_tempo.cpp:37–42`).
 
-**Lampi** (`volo_tempo.cpp:83–95`). Ogni `3 + 17·u` secondi si sceglie una cella a caso fra quelle dello stato; se `φ > 0,3`
+**Lampi** (`volo_tempo.cpp:105–117`). Ogni `3 + 17·u` secondi si sceglie una cella a caso fra quelle dello stato; se `φ > 0,3`
 e il centro è entro 40 km, c'è un lampo a metà della cima (luce di raggio 15 km, livello 18, 0,2 s; solo col Sole sotto 6°)
 e il tuono, che arriva col ritardo della distanza. Il lampo toglie adattamento all'occhio e lascia il segno sul BL (C6).
 
 ### E2.3.9 Ghiaccio, grandine, appannamento
 
-Ogni 6 passi (0,1 s; `volo_tempo.cpp:97–125`), con `T_a` la temperatura dell'aria alla quota (E2.3.10) e `V` la velocità:
+Ogni 6 passi (0,1 s; `volo_tempo.cpp:119–147`), con `T_a` la temperatura dell'aria alla quota (E2.3.10) e `V` la velocità:
 
 **Temperatura della superficie** (riscaldamento cinetico, dossier 07 §3.6 [A]):
 
@@ -373,7 +391,7 @@ assorbenti non si conosce (dossier 07 §10.1, lacuna 17).
 5400 m. A 400 km/h il ghiaccio vuole `T_a < −5,2 °C`, cioè sopra i 3000 m circa; a 600 km/h `T_a < −11,8 °C`, sopra i
 4100 m; a 850 km/h servirebbe `T_a < −23,6 °C`, sotto il limite di −20: mai.
 
-**Grandine** (`volo_tempo.cpp:128–136`). Una volta al secondo, dentro una cella con `dBZ_max ≥ 53` e sotto i due terzi della
+**Grandine** (`volo_tempo.cpp:150–158`). Una volta al secondo, dentro una cella con `dBZ_max ≥ 53` e sotto i due terzi della
 cima: probabilità 1/30 di colpire il rivestimento («GRANDINE: RIVESTIMENTO DANNEGGIATO»; il danno e la firma sono in E1 e
 C3). Ritmo STIMA [B]; 53 dBZ sono circa 75 mm/h.
 
@@ -388,11 +406,11 @@ rugiada  T_d = T_a − 15 · (1 − U)
 Se `T_pelle < T_d` il vetro si bagna di `Δt/20 · k_b` al secondo, se no si asciuga di `Δt/15 · k_a`, fra 0 e 1; `k_b` e
 `k_a` dipendono dalla manopola TEMPERATURA (posizioni 0–3: 1,3/1,0/0,6/0,2 e 0,7/1,0/1,5/2,5). Il vetro appannato toglie
 alla TV e al BL una frazione `0,8 · appannato` della luce (al minimo ne resta il 5%; `fattore_canale_a`,
-`volo_prova.cpp:601`).
+`volo_prova.cpp:615`).
 
 ### E2.3.10 Temperatura in quota e scie
 
-**Il profilo** (`temperatura_aria`, `meteo.cpp:247`): la tabella di Meiningen del dossier 07 §2.6 [A] per gennaio e luglio,
+**Il profilo** (`temperatura_aria`, `meteo.cpp:253`): la tabella di Meiningen del dossier 07 §2.6 [A] per gennaio e luglio,
 lineare fra i livelli, e fra i due mesi col peso `e = 0,5 + 0,5 · cos(2π (giorno − 196)/365)`. Al suolo −1 e 17 °C (STIMA).
 Non dipende dal regime né dall'ora.
 
@@ -402,7 +420,7 @@ Non dipende dal regime né dall'ora.
 | luglio (°C) | 17,0 | 9,5 | 1,0 | −14,3 | −41,2 | −49,3 | −52,8 |
 | 17 ottobre (°C), CALCOLO | 7,6 | 2,6 | −5,2 | −20,7 | −46,4 | −53,4 | −56,4 |
 
-**Criterio di Schmidt e Appleman** (`scia_si_forma`, `meteo.cpp:261`; dossier 07 §4.1 [A]), una volta al secondo:
+**Criterio di Schmidt e Appleman** (`scia_si_forma`, `meteo.cpp:267`; dossier 07 §4.1 [A]), una volta al secondo:
 
 ```
 p    = 101 325 · (1 − 2,25577·10⁻⁵ · z)^5,25588        Pa, atmosfera standard (sopra 11 km: 22 632 · exp(−(z − 11 000)/6341,6))
@@ -461,7 +479,7 @@ da 50 dBZ fa buco fino a 126 km, una da 45 fino a 71 km (dossier 22 §6).
 **ZEMLIA e SNOS**: ventaglio di ±15° attorno al tilt; acqua nera, campi e prati 1, boschi e roccia 2, abitati e industrie 3.
 SNOS scrive l'angolo di deriva fra prua e rotta sul suolo.
 
-**Chi lo sente** (`difesa.cpp:385–395`; C5): potenza 9 kW (3 kW in RID o con la leva POT.RID), guadagno 30 dBi nel lobo di
+**Chi lo sente** (`difesa.cpp:406–416`; C5): potenza 9 kW (3 kW in RID o con la leva POT.RID), guadagno 30 dBi nel lobo di
 2,5° di semiampiezza attorno all'asse orizzontale che spazza, 9 dBi sui lobi laterali (−21 dB) davanti, −10 dBi dietro,
 3 dB di perdite, propagazione nello spazio libero e linea di vista. In GOTOV non emette.
 
@@ -500,7 +518,7 @@ X = 1 / (sin h + 0,50572 · (h + 6,07995)^(−1,6364))                          
 
 CALCOLO: piena a 60° 0,22 lux, a 30° 0,11, a 10° 0,016; quarto (90°) a 30° 0,0097; gibbosa (45°) a 40° 0,051.
 
-**Eclissi del 17 ottobre 1986** (`volo_prova.cpp:484–490`; `[eclissi]` di `luce.toml`, Espenak [A]). Solo il giorno 290, con
+**Eclissi del 17 ottobre 1986** (`volo_prova.cpp:489–495`; `[eclissi]` di `luce.toml`, Espenak [A]). Solo il giorno 290, con
 `Δt = |ora − 1 − 19,3|` in ore:
 
 ```
@@ -513,7 +531,7 @@ non fa ombre.
 
 ### E2.3.13 La luce al suolo e la legge di Ward
 
-**Quanta luce** (`aggiorna_cielo`, `volo_prova.cpp:461`), ricalcolata ogni 10 s di volo:
+**Quanta luce** (`aggiorna_cielo`, `volo_prova.cpp:466`), ricalcolata ogni 10 s di volo:
 
 ```
 P   = 1 − 0,75 · N^3,4                                          quanto passa sotto il coperto N (Kasten e Czeplak, dossier 07 §6.2 [A])
@@ -523,7 +541,7 @@ E   = E_sole(el) · P + E_luna · eclissi · P + 0,0002 · (1 − 0,5 · N)     
 Il termine delle stelle vale 0,0002 lux a cielo sereno e 0,0001 col coperto pieno (dossier 07 §8.2 [A]). CALCOLO di P: 2/8
 0,99; 4/8 0,93; 6/8 0,72; 7/8 0,52; 8/8 0,25. Il giorno ha il Sole sopra 6°, il crepuscolo fra +6° e −6°, la notte sotto −6°.
 
-**Dal lux al livello dello schermo**, Ward (1994) (`livello_per_lux`, `volo_prova.cpp:434`; dossier 07 §5.3 [B], la formula
+**Dal lux al livello dello schermo**, Ward (1994) (`livello_per_lux`, `volo_prova.cpp:439`; dossier 07 §5.3 [B], la formula
 viene da un'implementazione che cita il capitolo):
 
 ```
@@ -536,7 +554,7 @@ Il livello di luce (0–31) è quello in cui la luminanza misurata del terreno s
 terreno, sRGB linearizzato) vale `Y`, con `Y₀` il nero dello schermo; fra due livelli si interpola. CALCOLO di `m · L_w`:
 0,25 lux → 0,0059; 3,41 lux → 0,046; 759 lux → 0,50; 10 000 lux → 0,71. La tabella lux–livello è al volume 1, §12.1.3.
 
-**Sorgenti locali.** Un bengala (M485, 1 000 000 cd) aggiunge nel punto `I · cos θ / d²` (`lux_a`, `volo_prova.cpp:619`):
+**Sorgenti locali.** Un bengala (M485, 1 000 000 cd) aggiunge nel punto `I · cos θ / d²` (`lux_a`, `volo_prova.cpp:633`):
 2,8 lux sotto, a 600 m; 1,3 lux a 500 m di lato. Sull'aereo, per gli occhi a terra, `I / d²` senza coseno. Quando e quanti
 ne tirano: volume 1, §11.11 (PROPOSTA DI GIOCO). Il tettuccio (trasmissione 0,75, STIMA) e la lampada rossa riguardano solo
 la vista dalla cabina (volume 1, §11.8).
@@ -567,7 +585,7 @@ T_a(ora) = (T_min + T_max)/2 + (T_max − T_min)/2 · (1 − 0,62 N) · cos(2π 
 [M]); il vento è quello al suolo del regime del teatro, o quello del mese col regime fisso; `N` la copertura del regime. Il
 **crossover non è scritto**: viene dalle curve.
 
-**In volo** (`volo_prova.cpp:553–565`): le classi del suolo prendono campi `(erba + secco)/2`, prati erba, boschi
+**In volo** (`volo_prova.cpp:558–570`): le classi del suolo prendono campi `(erba + secco)/2`, prati erba, boschi
 `(erba + aria)/2`, acqua, abitati cemento + 2 K, industria asfalto, roccia suolo secco; il cielo vale `T_a · ε_a^(1/4)`. Con
 la pioggia ogni superficie va verso l'aria di `min(R/2, 0,9)` e l'attenuazione del percorso cresce di
 `min(0,3 + 0,1 R, 1)` per km. Mezzi, parti calde e contrasto sull'immagine: C4 e C6.
@@ -588,10 +606,13 @@ entro 1 K. Col coperto l'escursione della corazza scende da 28 a 6 K.
 
 ### E2.3.15 La previsione del briefing
 
-`Meteo::previsione` (`meteo.cpp:302`), dossier 07 §3.8 [B] a 6 ore. Dallo stato vero, con estrazioni dal giorno e dall'ora:
+`Meteo::previsione` (`meteo.cpp:320`), dossier 07 §3.8 [B] a 6 ore. Dallo stato vero, con estrazioni dal giorno e dall'ora:
 
-- **copertura** `N · 8`, arrotondata; **base** quella del primo strato del regime, meno 350 m: con probabilità 0,2 moltiplicata
-  per 0,6 o 1,5, poi arrotondata a 50 m;
+- **copertura** `N · 8` degli strati di nubi, arrotondata; **base** quella dello strato più basso (НГО, il limite inferiore
+  delle nubi, dossier 07 §3.8; dalla 0.73.1), meno 350 m: con probabilità 0,2 moltiplicata per 0,6 o 1,5, poi arrotondata
+  a 50 m. La nebbia delle valli non è una nube: non entra né nella base né negli ottavi, e con la sola nebbia la previsione
+  dice «sereno, … nebbia nelle valli». Fino alla 0.73.0 la base era quella del primo strato del file, nel prefrontale
+  quello alto. È solo testo del briefing, fuori dalla regola `correzioni_0731`;
 - **visibilità** in km: con probabilità 0,25 moltiplicata per 0,6 o 1,6, almeno 1 km;
 - «pioggia» se piove ora, «nebbia nelle valli» se c'è, e il vento al suolo.
 
@@ -600,7 +621,7 @@ pressione), e la visibilità del regime.
 
 ## E2.4 Parametri
 
-*Tabella scritta a mano da `data/scenari/meteo.toml` (0.72.6).* Basi e cime sopra il suolo medio (350 m); `[a, b]` va
+*Tabella scritta a mano da `data/scenari/meteo.toml` (0.73.1, uguale alla 0.72.6).* Basi e cime sopra il suolo medio (350 m); `[a, b]` va
 dall'inizio alla fine del regime. Strati e direzioni: dossier 07 §3.3 [M]; visibilità, vento, umidità in quota, celle: STIMA
 [B]; durate tarate su ERA5 (E2.7).
 
@@ -620,38 +641,38 @@ dall'inizio alla fine del regime. Strati e direzioni: dossier 07 §3.3 [M]; visi
 | suolo medio del teatro | 350 | m | `meteo.toml:5` | STIMA |
 | visibilità sopra i banchi di nebbia | 6000 | m | `meteo.toml:6` | STIMA |
 | cima dei banchi sul suolo medio | 120 | m | `meteo.toml:7` | STIMA |
-| copertura, base e scala dei banchi | 0,55; −600 m; 4000 m | — | `meteo.cpp:125–127` | STIMA |
-| ore della nebbia | 01:00–09:30 | h | `meteo.cpp:123`; 07 §3.4 | [M] fenomeno, STIMA ore |
+| copertura, base e scala dei banchi | 0,55; −600 m; 4000 m | — | `meteo.cpp:131–133` | STIMA |
+| ore della nebbia | 01:00–09:30 | h | `meteo.cpp:129`; 07 §3.4 | [M] fenomeno, STIMA ore |
 | vento del getto | 25 | m/s | `meteo.toml:11`; 07 §2.6 | [A] |
 | quota del getto | 10 500 | m | `meteo.toml:12`; 07 §2.6 | [A] |
 | rotazione del vento fino al getto | 30 | ° | `meteo.toml:13` | STIMA [B] |
-| esponente di Hellmann | 0,143 | — | `meteo.cpp:177` | STIMA [B] |
+| esponente di Hellmann | 0,143 | — | `meteo.cpp:183` | STIMA [B] |
 | moto delle nubi | 3 × vento al suolo | — | `meteo.cpp:119` | STIMA |
-| maglia delle chiazze di pioggia | 30 | km | `meteo.cpp:204` | STIMA |
-| stagione delle celle, inverno | 0,12 | — | `meteo.cpp:149`; 07 §2.2 | STIMA [B] |
-| attenuazione di cella giovane o morente | 20 | dB | `meteo.cpp:211` | STIMA [B] |
-| calo di riflettività sopra 2/3 della cima | 10 | dB | `meteo.cpp:232` | STIMA [B] |
+| maglia delle chiazze di pioggia | 30 | km | `meteo.cpp:210` | STIMA |
+| stagione delle celle, inverno | 0,12 | — | `meteo.cpp:155`; 07 §2.2 | STIMA [B] |
+| attenuazione di cella giovane o morente | 20 | dB | `meteo.cpp:217` | STIMA [B] |
+| calo di riflettività sopra 2/3 della cima | 10 | dB | `meteo.cpp:238` | STIMA [B] |
 | `W20` in cella | 23 | m/s | `volo_tempo.cpp:12`; 07 §3.5 | [A] livello, STIMA uso |
-| visibilità nel nucleo | 600 | m | `volo_prova.cpp:538` | STIMA [B] |
-| intervallo dei lampi | 3–20 | s | `volo_tempo.cpp:88` | STIMA |
-| raggio dei lampi visti | 40 | km | `volo_tempo.cpp:92` | STIMA |
+| visibilità nel nucleo | 600 | m | `volo_prova.cpp:543` | STIMA [B] |
+| intervallo dei lampi | 3–20 | s | `volo_tempo.cpp:110` | STIMA |
+| raggio dei lampi visti | 40 | km | `volo_tempo.cpp:114` | STIMA |
 | efficienza di cattura | 0,5 | — | `volo_tempo.cpp:14`; 07 §3.6 | [A] campo, STIMA valore |
-| acqua in nube / in cella | 0,3 / 1,0 | g/m³ | `volo_tempo.cpp:102,105`; 07 §3.6 | [M] classi |
-| recupero cinetico r | 0,85 | — | `volo_tempo.cpp:100`; 07 §3.6 | [A] |
+| acqua in nube / in cella | 0,3 / 1,0 | g/m³ | `volo_tempo.cpp:124,127`; 07 §3.6 | [M] classi |
+| recupero cinetico r | 0,85 | — | `volo_tempo.cpp:122`; 07 §3.6 | [A] |
 | fusione | 0,05 | mm/s | `volo_tempo.cpp:15` | STIMA [B] |
 | resistenza del ghiaccio | 0,0025 per mm, max 0,03 | — | `volo_tempo.cpp:16` | STIMA [B] |
-| perdita di spinta | 1,2% per mm, max 15% | — | `volo_tempo.cpp:112` | STIMA [B] |
-| Pitot ghiacciato | 1,5 | mm | `volo_tempo.cpp:113` | STIMA [B] |
-| grandine | dBZ ≥ 53, 1/30 al s | — | `volo_tempo.cpp:129–132` | STIMA [B] |
-| costante della pelle | 90 | s | `volo_tempo.cpp:117` | STIMA [B] |
-| η a secco / col postbruciatore | 0,25 / 0,10 | — | `volo_tempo.cpp:69`; 07 §4.2 | [B] |
+| perdita di spinta | 1,2% per mm, max 15% | — | `volo_tempo.cpp:134` | STIMA [B] |
+| Pitot ghiacciato | 1,5 | mm | `volo_tempo.cpp:135` | STIMA [B] |
+| grandine | dBZ ≥ 53, 1/30 al s | — | `volo_tempo.cpp:151–154` | STIMA [B] |
+| costante della pelle | 90 | s | `volo_tempo.cpp:139` | STIMA [B] |
+| η a secco / col postbruciatore | 0,25 / 0,10 | — | `volo_tempo.cpp:91`; 07 §4.2 | [B] |
 | area della scia vista | 300 000 | m² | `volo_tempo.cpp:17`; 07 §4.5 | [B] |
 | luce minima per vedere la scia | 0,01 | lux | `volo_tempo.cpp:18`; 07 §4.5 | [B] |
 | coefficienti ITU-R P.838 | tabella di E2.3.3 | — | `radar.cpp:67`; 06 §2.5 | [A] |
-| soglia del laser | 2% | — | `volo_prova.cpp:682` | STIMA [B] |
+| soglia del laser | 2% | — | `volo_prova.cpp:696` | STIMA [B] |
 | estinzione della massa d'aria lunare k | 0,25 | mag | `sole.hpp:70`; 07 §8.3 | [M] |
 
-*Tabella scritta a mano da `data/scenari/luce.toml` (0.72.6)*, solo le voci di questo capitolo; i canali della torretta e
+*Tabella scritta a mano da `data/scenari/luce.toml` (0.73.1, uguale alla 0.72.6)*, solo le voci di questo capitolo; i canali della torretta e
 del termico sono in C6.
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
@@ -668,7 +689,7 @@ del termico sono in C6.
 | bengala: ritardo, ritmo, raggio, quanti | 45 s; 60 s; 5000 m; 6 | — | `luce.toml:69–72` | PROPOSTA DI GIOCO |
 | beta del percorso termico | 0,2 | 1/km | `luce.toml:56`; 06 §5.2 | [M] |
 
-*Tabella scritta a mano da `data/scenari/luce.toml` (0.72.6)*, `[termico] clima`: T_min, T_max (°C), umidità, vento (m/s)
+*Tabella scritta a mano da `data/scenari/luce.toml` (0.73.1, uguale alla 0.72.6)*, `[termico] clima`: T_min, T_max (°C), umidità, vento (m/s)
 per mese, Fulda, ERA5 1981–1990 (dossier 07 §2.2 [M]).
 
 | Mese | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
@@ -678,7 +699,7 @@ per mese, Fulda, ERA5 1981–1990 (dossier 07 §2.2 [M]).
 | UR | 0,90 | 0,84 | 0,80 | 0,74 | 0,73 | 0,76 | 0,73 | 0,75 | 0,81 | 0,86 | 0,88 | 0,90 |
 | vento | 3,8 | 3,5 | 3,6 | 3,1 | 2,8 | 2,9 | 2,8 | 2,7 | 3,0 | 3,4 | 3,4 | 3,5 |
 
-*Tabella scritta a mano da `data/sensori/radar_meteo.toml` (0.72.6)*, più le costanti di `volo_radar_meteo.cpp:17–22`.
+*Tabella scritta a mano da `data/sensori/radar_meteo.toml` (0.73.1, uguale alla 0.72.6)*, più le costanti di `volo_radar_meteo.cpp:17–22`.
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
 |---|---|---|---|---|
@@ -722,52 +743,50 @@ per mese, Fulda, ERA5 1981–1990 (dossier 07 §2.2 [M]).
 
 - **Ciclo dei regimi.** Dossier 07 §3.1: durate gamma, ciclo di 5–6 giorni, passo di 1 h con anomalie AR(1). Codice: durate
   uniformi fra 0,5 e 1,5 volte la media, nessuna anomalia, valori lineari dentro il regime e salto al cambio
-  (`meteo.cpp:87`, `meteo.cpp:140`); il ciclo medio è di 4,6 giorni (CALCOLO; 83 fronti freddi in 370 giorni), anche se il
+  (`meteo.cpp:87`, `meteo.cpp:146`); il ciclo medio è di 4,6 giorni (CALCOLO; 83 fronti freddi in 370 giorni), anche se il
   commento di `meteo.toml:3` dice 5–6.
 - **Profilo di temperatura.** Dossier 07 §3.2: profilo del mese e dell'ora più l'anomalia del regime. Codice: solo la media
-  climatologica fra gennaio e luglio, uguale per tutti i regimi e tutte le ore (`meteo.cpp:247`).
+  climatologica fra gennaio e luglio, uguale per tutti i regimi e tutte le ore (`meteo.cpp:253`).
 - **Struttura dei fronti.** Dossier 07 §3.2: un fronte è una linea che si muove a 8–15 m/s. Codice: lo stato vale per tutto
   il teatro.
 - **Ghiaccio, intervallo.** Dossier 07 §3.2 e §3.6: ghiaccio significativo fra 0 e −12/−15 °C, raro sotto −15. Codice: fra 0
-  e −20 °C (`volo_tempo.cpp:107`).
+  e −20 °C (`volo_tempo.cpp:129`).
 - **Ghiaccio, effetti.** Dossier 07 §7.5: anche perdita di portanza. Codice: solo resistenza, spinta e Pitot
-  (`volo_tempo.cpp:110–113`).
+  (`volo_tempo.cpp:132–135`).
 - **Turbolenza sopra 600 m.** Dossier 07 §3.5: tabella quota–probabilità di superamento. Codice: le σ di 300 m
   (`volo.cpp:810–815`). Turbolenza convettiva, in aria chiara e orografica (§3.5) non ci sono.
 - **Visibilità in quota.** Dossier 07 §5.1: β cala con la quota (scala 1–1,5 km). Codice: il laser e gli occhi a terra usano
-  la visibilità del regime a ogni quota (`volo_prova.cpp:682`, `:692`); solo la foschia disegnata si toglie sopra le nubi.
-- **Nebbia.** Dossier 07 §3.4: si scioglie 1–3 h dopo l'alba. Codice: alle 09:30 in ogni stagione (`meteo.cpp:123`).
+  la visibilità del regime a ogni quota (`volo_prova.cpp:696`, `:706`); solo la foschia disegnata si toglie sopra le nubi.
+- **Nebbia.** Dossier 07 §3.4: si scioglie 1–3 h dopo l'alba. Codice: alle 09:30 in ogni stagione (`meteo.cpp:129`).
 - **Luna.** Dossier 07 §8.3: Meeus cap. 47 ridotto. Codice: termini maggiori dell'Astronomical Almanac, senza parallasse
   (fino a circa 1° di altezza; `sole.hpp:36`); stesso ordine di errore.
 - **Coperto di notte.** Dossier 07 §8.2: il progetto gemello toglie fino all'85% di Luna e stelle. Codice: Luna × 0,25 a 8/8
-  (Kasten e Czeplak), stelle × 0,5 (`volo_prova.cpp:491–494`).
+  (Kasten e Czeplak), stelle × 0,5 (`volo_prova.cpp:496–499`).
 - **Termico sotto il coperto basso.** Dossier 07 §6.2 e §6.5: `L↓ ≈ σ T_base⁴`, e la nebbia porta le superfici all'aria.
   Codice: fattore di Bolz limitato a 1; la nebbia non entra nel bilancio (`termico.hpp:40`). La pioggia porta le superfici
-  verso l'aria, non verso il bulbo umido (`volo_prova.cpp:563`).
+  verso l'aria, non verso il bulbo umido (`volo_prova.cpp:568`).
 - **Aria nel giorno.** Dossier 07 §3.4: minimo all'alba. Codice: minimo alle 02:30 e massimo alle 14:30 in ogni stagione
   (`termico.hpp:85`, STIMA).
 - **Crossover di luglio.** Dossier 07 §6.6: 06:20. Codice: fra le 06:30 e le 06:40 (prova di E2.7, tolleranza 5,8–7,2 h).
 - **Scie.** Dossier 07 §4.4–§4.5: persistenza con la sovrassaturazione sul ghiaccio, scia illuminata in quota al crepuscolo.
-  Codice: solo la formazione, area fissa, luce al suolo (`volo_tempo.cpp:69–70`).
+  Codice: solo la formazione, area fissa, luce al suolo (`volo_tempo.cpp:91–92`).
 - **Previsione.** Dossier 07 §3.8: «±1 classe», errori che crescono con l'orizzonte. Codice: fattori 0,6/1,5 e 0,6/1,6,
-  sempre a 6 ore (`meteo.cpp:312`, `:316`).
+  sempre a 6 ore (`meteo.cpp:333`, `:337`).
 - **Radar meteo.** Dossier 22 §6: avvio di 3 min, persistenza di due cicli, avviso ОБХОД 15 КМ. Codice: pronto subito,
   ogni raggio riscritto a ogni passata, nessun avviso (`volo_radar_meteo.cpp`).
 
 **Altri limiti del modello:**
 
-- **Il cielo fisso non ha celle.** `Meteo::fisso` non chiama `aggiungi_celle` (`meteo.cpp:298`): FRONTE FREDDO, TEMPORALI
-  nell'editor e l'esercizio 14, che fissano `fronte_freddo`, hanno la pioggia dello strato (fino a 12 mm/h, 40 dBZ) ma
-  nessuna cella. Il cielo fisso non ha nemmeno nebbia notturna, e nubi e chiazze restano ferme.
-- **Moto delle nubi.** Lo scarto `−3 · v₀ · t` sposta il rumore verso ovest, sempre lungo x, qualunque sia la direzione del
-  vento; il commento dice «verso est» (`meteo.cpp:118–119`). Si aggiorna ogni 10 s, a scatti di `30 · v₀` metri.
+- **Il cielo fisso** resta a metà vita e a mezzogiorno: niente nebbia notturna, e i valori non vanno dall'inizio alla fine
+  del regime. Il 17 ottobre un fronte freddo fissato ha poche celle (circa 1,8 l'ora in tutto il teatro): per questo
+  l'esercizio 14 vola a luglio, e di solito un'altra missione d'ottobre non incontra temporali.
+- **Moto delle nubi.** Si aggiorna ogni 10 s, a scatti di 10 s di vento (`10 · v` metri). I filamenti dei cirri restano stirati
+  lungo x, non lungo il vento (solo disegno, `resa_terreno.cpp:541`).
 - **Linea di vista negli strati.** `nube_fra` guarda solo dove la linea taglia base e cima e gli estremi: una linea che corre
-  dentro uno strato fra due buchi non è coperta (`volo_prova.cpp:575–585`).
+  dentro uno strato fra due buchi non è coperta (`volo_prova.cpp:589–599`).
 - **Due campi di pioggia.** Radar meteo, resa e fuoco leggono le chiazze; i radar NATO una pioggia uniforme più dischi a
   intensità costante (`volo_tempo.cpp:22`, `:35`). Nello stesso punto le due piogge possono differire.
 - **Attenuazione.** Interpolazione fra le righe della tabella, non la regressione ITU-R; solo polarizzazione orizzontale.
-- **Base della previsione.** È quella del primo strato del file, non del più basso: nel prefrontale la previsione dà la base
-  dello strato alto (da 8000 a 3000 m) anche quando sotto c'è lo strato basso (`meteo.cpp:310`).
 - **Turbolenza fissata al decollo.** `W20` non cambia col regime durante il volo; cambia solo entrando e uscendo da una cella.
 - **Ora legale.** Sole e Luna usano MEZ tutto l'anno; nell'estate del 1986 in Germania valeva l'ora legale.
 - **Nessuna neve**, nessun riflesso delle città sulle nubi, nessuna aurora; gli altri mesi non sono tarati come ottobre.
@@ -775,7 +794,8 @@ per mese, Fulda, ERA5 1981–1990 (dossier 07 §2.2 [M]).
 
 ## E2.7 Casi di prova
 
-Tutti in `engine/test/`; i numeri sono quelli che le prove controllano o stampano alla 0.72.6.
+Tutti in `engine/test/`; i numeri sono quelli che le prove controllano o stampano alla 0.72.6, salvo i due casi della
+0.73.1; alla 0.73.1 le prove passano tutte.
 
 - **`prove_missione.cpp`, "meteo, nodo 36: le frequenze dell'anno tornano con ERA5 a Fulda in ottobre, e lo stesso giorno
   è lo stesso cielo".** Su 360 giorni × 24 ore: nubi basse (base sotto 2350 m) ≥ 5/8 il 50,2% delle ore (ERA5 47%,
@@ -788,6 +808,20 @@ Tutti in `engine/test/`; i numeri sono quelli che le prove controllano o stampan
   corazza 14,7 K (dossier 14, tolleranza 50%), dell'aria 4,94 K (5, tolleranza 10%; `(25 − 12)·0,38 = 4,94`).
 - **`prove_missione.cpp`, "meteo: il vento cresce con la quota e viene dal regime".** v₀ = 4 m/s da 270°, senza rotazione: a
   6 m (4, 0); a 1000 m più del doppio (CALCOLO 8,3); a 10 500 m 25 m/s; con `vento_medio = false` zero.
+- **`prove_missione.cpp`, "meteo, 0.73.1: col regime fisso il tempo passa e i temporali ci sono; le nubi vanno col vento in
+  quota, nella sua direzione".** Fronte freddo il 15 luglio (giorno 196): `fisso(nome)` non ha celle; `fisso(nome, 196, h +
+  0,5)` ne ha almeno 5 l'ora sommate sulle 24 ore. Per ogni regime, `fisso(nome, 290, 4:00)` ha vento, visibilità e copertura
+  di `fisso(nome)` e niente nebbia. Strato, prefrontale e fronte freddo dalle 12 alle 13: lo scarto cresce di `vento_a(metà
+  strato) · 3600` m in x e in y (a 10⁻⁹), e la densità in `(x + dx, y + dy)` è quella di un'ora prima in `(x, y)` su una
+  griglia di 9 × 9 punti da −30 a +30 km. Lo strato, che viene da est, va verso ovest; il fronte freddo verso est. Con la
+  regola spenta, `scarto_y = 0` e `scarto_x = −3 · v₀ · t · 3600`, salvo la nebbia, che sta ferma.
+- **`prove_missione.cpp`, "meteo, 0.73.1: la previsione dà la base più bassa, e la nebbia delle valli non è una nube".**
+  Prefrontale a metà vita, strato alto a 5500 m e basso a 1000 m: in 60 giorni la base è sempre 1000, 600 o 1500 m, e almeno
+  36 volte 1000 m (il 20% d'errore). Uno stato con la sola nebbia: la previsione comincia con «sereno,» e dice «nebbia nelle
+  valli».
+- **`prove_addestramento.cpp`, "addestramento, 0.73.1: l'esercizio 14 vola d'estate, e nella sua zona c'è almeno una cella
+  viva per tutte le fasi".** Il file dice giorno 182, mese 7; con la regola spenta il volo è il giorno 290. Dalle 15:00 per
+  360 s, ogni 10 s, `fisso("fronte_freddo", 182, ora)` ha almeno una cella con vita > 0,1 entro il raggio della zona.
 - **`prove_missione.cpp`, "meteo: scie, foschia e pioggia secondo le tabelle dei dossier".** A 9160 m, η = 0,25: scia a
   −51 °C in aria secca, non a −49 (soglia −50,2); a −42 in aria satura, non a −39 (−40,6); a −50,5 in aria secca sì con
   η = 0,25 e no con 0,10. Kim: β(10 km) = 0,17 e β(5 km) = 0,37 (±3%). ITU: 1,66 dB/km a 10 GHz e 50 mm/h; un nucleo di

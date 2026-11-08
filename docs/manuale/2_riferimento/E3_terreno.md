@@ -23,7 +23,7 @@ e le bombe scavano crateri che restano da una sortita all'altra.
 
 ## E3.2 Stato
 
-*Nel gioco*, all'8/11/2026 (versione 0.72.6). Le tappe:
+*Nel gioco*, all'8/11/2026 (versione 0.73.1; terreno e mondo sono quelli della 0.72.6). Le tappe:
 
 | Che cosa | Nodo, versione | Data |
 |---|---|---|
@@ -155,7 +155,7 @@ s = d / 64          z = z_b + (z_oltre − z_b) · s² · (3 − 2s)          (d
 
 e ha classe *campi*. Oltre il margine la quota resta bloccata all'ultimo giro, cioè al piano. Il limite della zona è
 **5 km** oltre il bordo dei dati, l'avviso 10 km prima, e un punto di rotta deve stare 7 km dentro quel limite
-(`volo_prova.hpp:448`): l'aereo esce di missione prima di finire oltre la rampa.
+(`volo_prova.hpp:452`): l'aereo esce di missione prima di finire oltre la rampa.
 
 **Gli estremi** (`calcola_estremi`, dopo il margine e le spianate): nel teatro da **−28,9 m** (la cella più bassa è a
 52,14° N 11,00° E, nelle miniere di lignite a cielo aperto presso Helmstedt, che il GLO-90 vede com'erano nel 2011–2015)
@@ -190,16 +190,16 @@ per classe del suolo (C2).
 
 | Chi | Che cosa fa con la classe | Dove | Capitolo |
 |---|---|---|---|
-| Schianto a terra | a più di 60 km/h al suolo, fuori da piste e strade, bosco (2, 3), abitato (5) e acqua (4, se l'ammaraggio non vale) sono uno schianto; campi, prati, industria e roccia no | `volo_prova.cpp:4305` | volume 1, §3.7 |
-| Pancia | attrito μ: 0,22 su cemento e strade, 0,35 sui prati, 0,55 altrove; 1,8 in acqua con l'ammaraggio | `volo_prova.cpp:4232` | volume 1, §3.14 |
-| Ruote fuori pista | sui prati la gamba cede con ritmo 0,05/s sopra 150 km/h, +0,3/s sopra 260 km/h; su ogni altra classe 0,5/s sopra 100 km/h; la soglia è casuale, 1 la prima volta, poi 0,3 − ln *u* | `volo_prova.cpp:4290` | volume 1, §3.13 |
-| Cratere | in acqua niente cratere ma una colonna d'acqua; sulla roccia diametro ×0,5, con la pioggia ×1,2 | `volo_prova.cpp:1449` | D2 |
-| Fuoco | una bomba accende il bosco o il campo (conifere 50%, altro 25%, senza pioggia); il fronte passa alle celle vicine con peso conifere 5, latifoglie 2, prati e campi 6, il resto 0 | `volo_prova.cpp:1456`, `volo_danni.cpp:247` | E1 |
-| Termico | temperatura dello sfondo per classe: campi media di erba e suolo secco, prati erba, boschi media di erba e aria, acqua, abitato cemento + 2 K, industria asfalto, roccia suolo secco | `volo_prova.cpp:561` | E2 |
+| Schianto a terra | a più di 60 km/h al suolo, fuori da piste e strade, bosco (2, 3), abitato (5) e acqua (4, se l'ammaraggio non vale) sono uno schianto; campi, prati, industria e roccia no | `volo_prova.cpp:4347` | volume 1, §3.7 |
+| Pancia | attrito μ: 0,22 su cemento e strade, 0,35 sui prati, 0,55 altrove; 1,8 in acqua con l'ammaraggio | `volo_prova.cpp:4274` | volume 1, §3.14 |
+| Ruote fuori pista | sui prati la gamba cede con ritmo 0,05/s sopra 150 km/h, +0,3/s sopra 260 km/h; su ogni altra classe 0,5/s sopra 100 km/h; la soglia è casuale, 1 la prima volta, poi 0,3 − ln *u* | `volo_prova.cpp:4332` | volume 1, §3.13 |
+| Cratere | in acqua niente cratere ma una colonna d'acqua; sulla roccia diametro ×0,5, con la pioggia ×1,2 | `volo_prova.cpp:1463` | D2 |
+| Fuoco | una bomba accende il bosco o il campo (conifere 50%, altro 25%, senza pioggia); il fronte passa alle celle vicine con peso conifere 5, latifoglie 2, prati e campi 6, il resto 0 | `volo_prova.cpp:1470`, `volo_danni.cpp:247` | E1 |
+| Termico | temperatura dello sfondo per classe: campi media di erba e suolo secco, prati erba, boschi media di erba e aria, acqua, abitato cemento + 2 K, industria asfalto, roccia suolo secco | `volo_prova.cpp:566` | E2 |
 | Torretta | contrasto dello sfondo (STIMA): campi 0,5, prati 0,6, latifoglie 0,3, conifere 0,25, abitato e industria 0,25, acqua 0,7, roccia 0,4; la «trama» conta le classi su 5 × 5 punti | `volo_bersagli.cpp:442`, `:454` | C6 |
 | Radar meteo, modo ZEMLIA | ritorno del suolo: acqua 0, campi e prati 1, boschi e roccia 2, abitato e industria 3 | `volo_radar_meteo.cpp:76` | E2 |
-| Ricerca del pilota | frazione di bosco e di abitato (×4) su 13 × 13 punti a 500 m attorno | `volo_prova.cpp:4596` | E1 |
-| Sirena | in guerra aperta, sopra l'abitato: volume 1 − *h*/1500 m | `volo_comandi.cpp:228` | — |
+| Ricerca del pilota | frazione di bosco e di abitato (×4) su 13 × 13 punti a 500 m attorno | `volo_prova.cpp:4638` | E1 |
+| Sirena | in guerra aperta, sopra l'abitato: volume 1 − *h*/1500 m | `volo_comandi.cpp:233` | — |
 | Mondo | le celle 5 e 6 diventano celle abitate (E3.3.9) | `tools/mondo/genera.py` | — |
 | Carta e CART | tinte del fondo (E3.3.12) | `foglio_carta.cpp`, `volo_mfd.cpp:1071` | C7 |
 | Resa | la tinta del suolo, letta con uno scarto di mezza cella perché i bordi non siano quadrati | `resa_terreno.cpp:917` | G |
@@ -229,7 +229,7 @@ Le 42 piste diverse dalla Sosna hanno `dal = 66`: i nastri di prima le ignorano.
 (*n* = round(*pista_m*/300)); fuori da una spianata ogni tratto sta alla quota più alta di sei punti sotto di lui
 (±140 m lungo l'asse, ±20 m di traverso); su una spianata, a quota − 0,9 m. `suolo_pista` (`luoghi.cpp:410`) vale entro
 26 m dall'asse e fino a 60 m oltre le testate, e interpola fra le cime dei tratti (quota del tratto + 1 m): le ruote
-toccano `max(z_pista, quota)` (`suolo_ruote`, `volo_prova.cpp:4341`). Accanto alle piste dei luoghi di rango 1 e 2, a
+toccano `max(z_pista, quota)` (`suolo_ruote`, `volo_prova.cpp:4383`). Accanto alle piste dei luoghi di rango 1 e 2, a
 destra del verso della pista, la torre a 350 m dall'asse e tre hangar a 455 m (STIMA). Sulle spianate ci sono anche le
 righe di vernice: mezzeria ogni 60 m, soglie di 8 strisce.
 
@@ -251,7 +251,7 @@ più fondo fra quelli sommati (dossier 16 §6.6 punto 6, STIMA).
 
 Il **diametro** viene dal danno: *D* = 0,8 · ∛(1,25·*W*) · *f* (`danni_mondo.hpp:62`, dossier 16 §6.1), con *W* i kg di
 TNT (tritolo equivalente) della testata e *f* il fattore del terreno di E3.3.4; il cratere nasce solo se la bomba scoppia a
-meno di 3 m dal suolo (`volo_prova.cpp:1450`). Per la KAB-500L (159 kg di TNT) su un campo asciutto *D* = 4,67 m,
+meno di 3 m dal suolo (`volo_prova.cpp:1464`). Per la KAB-500L (159 kg di TNT) su un campo asciutto *D* = 4,67 m,
 profondo 1,17 m (CALCOLO). I dettagli dello scoppio sono in D2.
 
 **Chi lo sente.** Ogni lettore di `quota()`: urto, ruote, bombe, Relyef, radioaltimetro, mezzi. Luoghi e mondo no: gli
@@ -262,7 +262,7 @@ di bosco o campo. Una buca a meno di 5 m da una strada la interrompe per 8 ore (
 
 ### E3.3.7 La linea di vista generica
 
-Una sola funzione, `Radar::linea_di_vista` (`radar.cpp:331`), dice se due punti si vedono sopra il terreno. La usano i
+Una sola funzione, `Radar::linea_di_vista` (`radar.cpp:336`), dice se due punti si vedono sopra il terreno. La usano i
 radar NATO (C2), gli ascoltatori di emissioni e il Beryoza (C5), gli osservatori a vista e i caccia (C4, E4), l'RSBN (C7).
 La radio VHF ha un suo modello con la diffrazione sui crinali (`radio.cpp`, volume 1 §12.1.5).
 
@@ -401,7 +401,7 @@ In tutto **46 425 ostacoli** (misurato dalla prova del catalogo, E3.7). Nel file
 alto è di 331 m sul suolo.
 
 `urta(x, y, z)` (`luoghi.cpp:425`) cerca nel riquadro da 1 km che contiene il punto e restituisce il primo cilindro con
-distanza orizzontale < raggio e *z* < cima: è lo schianto (`volo_prova.cpp:2187`). `cima(x, y, m)` dà la cima più alta
+distanza orizzontale < raggio e *z* < cima: è lo schianto (`volo_prova.cpp:2228`). `cima(x, y, m)` dà la cima più alta
 fra gli ostacoli il cui quadrato di lato raggio + *m* contiene il punto: il Relyef la legge con *m* = 200 m
 (`volo_rotta.cpp:696`, B3). Un ostacolo crollato non si urta più, ma il Relyef lo vede ancora.
 
@@ -448,7 +448,8 @@ una volta su un foglio largo 48 pixel in più per lato e poi fatto scorrere. La 
 `Terreno::procedurale` (`terreno.cpp:172`): sei ottave di rumore di valore su un reticolo 66 × 66, con frequenza ×2,03 a
 ottava, *z* = 250 + 650 · clamp(somma/1,9, 0, 1)^1,6 m; suolo prati sopra 760 m, acqua sotto 262 m, latifoglie,
 conifere, abitato o campi da un secondo rumore. Seme 1986, 513 celle per lato di default. Serve alle prove e se mancano
-i file di Fulda. `Terreno::piatto`: tutto alla stessa quota, prati.
+i file di Fulda. `Terreno::piatto` (`terreno.hpp:28`): tutto alla stessa quota, prati di serie; dal nodo 73 la classe si
+sceglie, per le prove dell'acqua (D2).
 
 ## E3.4 Parametri
 
@@ -466,7 +467,7 @@ i file di Fulda. `Terreno::piatto`: tutto alla stessa quota, prati.
 | Codifica delle quote | scala 0,1, offset −100 | m | `quote.ter`, byte 36–43 | — |
 | Margine attorno ai dati | 64 | celle | `terreno.hpp:24` | STIMA |
 | Quota del piano oltre il bordo | 271,3 | m | media del perimetro | CALCOLO |
-| Limite della zona oltre il bordo | 5000 | m | `volo_prova.hpp:448` | STIMA |
+| Limite della zona oltre il bordo | 5000 | m | `volo_prova.hpp:452` | STIMA |
 | Errore est-ovest ai bordi sud e nord | −3,3 / +3,7 | % | `tools/terreno/README.md` | CALCOLO |
 | Quote nel teatro | −28,9 / 1138,1 | m | `terreno.toml` | [A] fonte |
 | Soglia del bacino per un fiume | 50 | km² | `terreno.toml` | STIMA |
@@ -498,8 +499,8 @@ i file di Fulda. `Terreno::piatto`: tutto alla stessa quota, prati.
 | Crateri per volo | 400 | — | `volo_danni.cpp:14` | — |
 | Ore per riaprire una strada | 8 | h | `volo_danni.cpp:17`; dossier 16 §5.5 | STIMA [B] |
 | Raggio efficace della Terra | 4/3 · 6 371 000 | m | dossier 06 §2.1 | [A] |
-| Passo della linea di vista | 0,75 · 90 = 67,5 | m | `radar.cpp:333` | — |
-| Passo sui crateri | *D*/16 | m | `radar.cpp:348` | — |
+| Passo della linea di vista | 0,75 · 90 = 67,5 | m | `radar.cpp:338` | — |
+| Passo sui crateri | *D*/16 | m | `radar.cpp:353` | — |
 
 **Mondo e ostacoli**
 
@@ -567,9 +568,9 @@ nel file.
   si scavano.
 - **Il mondo**: 4–5 edifici per ettaro contro gli 8–20 veri; lato RDT stessi modelli di case; le secondarie, le statali e
   quasi tutti gli oggetti OSM sono di oggi, ripuliti solo per regola ([B]); i ponti hanno lunghezza fissa.
-- **L'impronta dei dati** (`impronta_dati`, `replay.cpp:407`) comprende `terreno` e `luoghi`, non `mondo` e `carta`:
-  eppure `ostacoli.bin` decide gli urti, `mondo.bin` i tetti e le strade interrotte, `rete.toml` le strade come piste. Un
-  nastro rifatto su un mondo rigenerato non lo dice.
+- **L'impronta dei dati** (`impronta_dati`, `replay.cpp:405`) comprende `terreno` e `luoghi` e, dalla 0.73.1, anche
+  `mondo` e `carta`, perché `ostacoli.bin` decide gli urti, `mondo.bin` i tetti e le strade interrotte, `rete.toml` le
+  strade come piste (E5, §E5.3.9). Fino alla 0.73.0 un nastro rifatto su un mondo rigenerato non lo diceva.
 - **Il commento in testa a `popolamento.hpp`** dice che niente del mondo entra nella simulazione: non è più vero dal nodo
   38 (danni, tetti, strade), anche se il mondo resta deterministico.
 
@@ -584,18 +585,18 @@ nel file.
 - Margine: il dossier 08 §5.2 propone di ritagliare 10 km di dati veri oltre il riquadro; il codice aggiunge una rampa
   sintetica di 5,76 km (`terreno.cpp:143`).
 - Visibilità radar: il dossier 08 §5.4 propone una maschera precalcolata per ogni radar fisso; il codice calcola la linea di
-  vista a ogni chiamata (`radar.cpp:331`).
+  vista a ogni chiamata (`radar.cpp:336`).
 - Quote: il dossier 08 §4.2 dà 105–986 m e mediana 353 m nel riquadro di partenza; la costruzione dà 108,2–985,3 m e
   353 m lì, e −28,9–1138,1 m nel teatro (`terreno.toml`).
 - Tralicci: il dossier 15 §17.7 vuole le posizioni esatte da OSM (`power=tower`) e una campata di circa 400 m; il codice li
   mette a passo fisso di 380 m lungo il tracciato (`genera.py:34`).
 - Crateri: il dossier 16 §6.6 vuole centri e quote a interi in cm e un profilo tabellato; il codice arrotonda il centro a
   10 cm e calcola il profilo in virgola mobile, in ordine fisso (`terreno.cpp:281`). Il dossier 16 §6.1 dà *k* secondo
-  quota e profondità di scoppio; il codice ha solo il contatto (*k* = 0,8, entro 3 m dal suolo; `volo_prova.cpp:1450`).
+  quota e profondità di scoppio; il codice ha solo il contatto (*k* = 0,8, entro 3 m dal suolo; `volo_prova.cpp:1464`).
 - Fattore del terreno: il dossier 16 §6.1 lo dà per tipo di suolo (sabbia 0,8, argilla bagnata 1,2–1,4, gelato 0,6…);
-  il codice ha roccia 0,5, pioggia 1,2, altrimenti 1 (`volo_prova.cpp:1453`).
-- Equidistanza delle curve: sotto 120 m per pixel la `F3` usa 50 m (`volo_prova.cpp:3581`) e la carta di lavoro 40 m
-  (`scena_missione.cpp:1085`), come i fogli sovietici 1:200 000 (dossier 08 §5.5).
+  il codice ha roccia 0,5, pioggia 1,2, altrimenti 1 (`volo_prova.cpp:1467`).
+- Equidistanza delle curve: sotto 120 m per pixel la `F3` usa 50 m (`volo_prova.cpp:3623`) e la carta di lavoro 40 m
+  (`scena_missione.cpp:1089`), come i fogli sovietici 1:200 000 (dossier 08 §5.5).
 
 **Documentazione da riallineare** (non è codice): `tools/terreno/README.md`, tabella del formato, dà ancora x₀ = −59 985,
 y₀ = 61 155 e 3 628 524 byte (la slice), la griglia idrografica «60 km a est» e i risultati della slice del 3/11;

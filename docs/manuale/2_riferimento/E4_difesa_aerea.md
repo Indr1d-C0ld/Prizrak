@@ -24,7 +24,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 
 ## E4.2 Stato
 
-*Nel gioco, versione 0.72.6, all'8/11/2026.* I pezzi sono entrati in quest'ordine:
+*Nel gioco, versione 0.73.1, all'8/11/2026.* I pezzi sono entrati in quest'ordine:
 
 | Nodo | Versione | Che cosa |
 |---|---|---|
@@ -36,6 +36,7 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 | 57 | 0.57.0 | Autenticazione con i nostri, corridoi e vie sicure, Parol' |
 | 72 | 0.72.0 | E-3 col suo radar, orbite di crisi e di guerra |
 | — | 0.72.6 | Radar veri degli F-4 d'allarme (APQ-120, AWG-12), luci di navigazione viste dai civili, l'ascoltatore scrive che cosa ha sentito |
+| — | 0.73.1 | Un radar distrutto non informa più centro e catena; una bomba nella RDT non libera le armi NATO, entro 10 km dal confine accende l'allerta (regola `correzioni_0731`) |
 
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
@@ -108,7 +109,7 @@ ritardo proprio = 0 con probabilità 0,92;  U · 45 min con probabilità 0,08 (U
 chi non ha il posto aspetta al punto d'attesa o in pila. Ai grandi la pila dura 0 minuti col 70%, 5–10 col 25%, 15–30
 col 5%.
 
-**Gli imprevisti** (`genera_giorno`, `traffico_aereo.cpp:944–1031`). Ognuno si estrae una volta per volo, moltiplicato
+**Gli imprevisti** (`genera_giorno`, `traffico_aereo.cpp:994–1081`). Ognuno si estrae una volta per volo, moltiplicato
 per la regola IMPREVISTI DEI VOLI (x); un volo ne ha al massimo uno in volo, nell'ordine di gravità:
 
 | Imprevisto | Probabilità | Effetto |
@@ -135,7 +136,7 @@ ha il transponder guasto e l'ha annunciato (`transponder_guasto`): non risponde,
 
 ### E4.3.2 I voli militari in pace
 
-`genera_militari` (`traffico_aereo.cpp:1305`) legge le missioni di `militari.toml`: quattro generi (`area`, `confine`,
+`genera_militari` (`traffico_aereo.cpp:1355`) legge le missioni di `militari.toml`: quattro generi (`area`, `confine`,
 `orbita`, `trasferta`), con basi, tipi, ore, giorni e quantità.
 
 ```
@@ -149,9 +150,9 @@ parte dopo le 13:30. Il gregario vola lo stesso piano, `scarto_s` dopo e `lato_m
 7500–7577; il Patto un codice suo, che risponde solo agli interrogatori sovietici (§E4.3.4).
 
 **Il guasto in volo** (`abort_militare`): 2% delle sortite, per la regola IMPREVISTI (`P_ABORT`,
-`traffico_aereo.cpp:1359`), fra il 30% e il 70% del volo: risale, va dritto alla sua base col gregario dietro, 7700. Se
+`traffico_aereo.cpp:1409`), fra il 30% e il 70% del volo: risale, va dritto alla sua base col gregario dietro, 7700. Se
 il guasto di un militare NATO comincia a meno di 150 km dal Prizrak, la difesa va in **allerta da fuori**
-(`volo_prova.cpp:2676`, §E4.3.13).
+(`volo_prova.cpp:2719`, §E4.3.13).
 
 *Tabella scritta a mano da `data/traffico_aereo/militari.toml` (0.72.6), missioni.*
 
@@ -187,7 +188,7 @@ Vicino al Prizrak un volo smette di essere una funzione dell'ora (`VoliVivi`, `v
 massimo quattro alla volta, è **pieno**, coi 6 gradi di libertà del modello di volo di B1 scalato per massa e apertura.
 Esce oltre 50 km e 12 km, e torna sul piano solo quando gli è a meno di 500 m. Per la difesa conta questo:
 
-**Chi vola vi vede** (`VoloProva::cielo_incontri`, `volo_prova.cpp:2894–2916`). Una sola estrazione per ogni coda in
+**Chi vola vi vede** (`VoloProva::cielo_incontri`, `volo_prova.cpp:2937–2959`). Una sola estrazione per ogni coda in
 tutto il volo, la prima volta che il Prizrak gli si avvicina (velocità di chiusura positiva) entro la distanza di vista:
 
 | Condizione | Distanza | Probabilità di vedervi |
@@ -207,7 +208,7 @@ debriefing; se le sagome si toccano (semiaperture sommate, 10 m in quota) è l'u
 quando non ne prende nessuno su 3; dà l'ultima battuta con un errore di un quarto di cella e la velocità dalle battute.
 Chi ha il transponder risponde entro `ssr_km`, con Pd almeno 0,98; gli interrogatori sovietici sentono solo i tipi
 dell'est e il Parol' (§E4.3.15). Il codice arriva con la battuta a **ogni** radar che vede l'eco, anche a quelli senza
-interrogatore come il CWAR (`Radar::valuta`, `radar.cpp:515`). Per chi non risponde, un'eco più forte nella stessa
+interrogatore come il CWAR (`Radar::valuta`, `radar.cpp:520`). Per chi non risponde, un'eco più forte nella stessa
 cella copre la sua, salvo il 7,5% dei passaggi; la cella del CWAR, a onda continua, non ha distanza ma solo direzione e
 velocità radiale (entro 10 m/s). Con il traffico davanti, ogni radar rotante genera da sé `falsi_per_ora` echi falsi
 l'ora (4, l'E-3 2), che vivono 30–180 s a 15–50 m/s e fanno traccia come gli altri, senza codice.
@@ -237,7 +238,7 @@ le fonde:
    non è un problema di chi guarda. Ripassa il confine e torna sconosciuta.
 
 **I centri.** Ogni centro ha un quadro e un controllore (§E4.3.5). I centri nascono al primo passo del volo
-(`quadri_passo`, `volo_prova.cpp:2787–2809`):
+(`quadri_passo`, `volo_prova.cpp:2830–2852`):
 
 | Centro | Militare | Parte | Radar | Che cosa ne fa il gioco |
 |---|---|---|---|---|
@@ -322,7 +323,7 @@ Quando ci fa caso:
 a meno di 300 m di quota e 18 km di distanza, che chiudono in meno di 2 minuti: il secondo vira di 30° per 2 minuti. Una
 volta per coppia.
 
-*Parametri del controllore (`controllore.cpp:12–22`, `volo_prova.cpp:2815`)*
+*Parametri del controllore (`controllore.cpp:12–22`, `volo_prova.cpp:2858`)*
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
 |---|---|---|---|---|
@@ -378,7 +379,7 @@ radar di bordo e i tempi (tabella in §E4.4).
 
 **1. I sospetti.** Una volta al secondo arrivano le tracce **sconosciute** dei due quadri militari: Lauda per la NATO, ZGS
 per il Patto. Il Prizrak esce dalla lista dell'est se i nostri non l'hanno respinto (§E4.3.15), salvo in una missione di
-guerra (`volo_prova.cpp:2700`). Una traccia diventa una **pratica** se tutte queste valgono:
+guerra (`volo_prova.cpp:2743`). Una traccia diventa una **pratica** se tutte queste valgono:
 
 ```
 v = |(v_x, v_y)| ≥ 25 m/s                          sotto, nuvola o uccello (dossier 23 §3.9)
@@ -468,7 +469,7 @@ velocità `v_bersaglio + (avanti allo slot)/8`, fra 90 m/s e 1,3 · TAS. Se il c
   ```
 
   Un colpo non ha balistica: arriva al Prizrak come uno scoppio equivalente a 50 m (`SCOPPIO_EQUIVALENTE_M`, STIMA,
-  `volo_prova.cpp:2754`), che dà i danni delle schegge di E1. Razzi e raffica si vedono come un lampo 250 m davanti.
+  `volo_prova.cpp:2797`), che dà i danni delle schegge di E1. Razzi e raffica si vedono come un lampo 250 m davanti.
 
 **8. «È dei nostri».** Se l'autenticazione riesce o un caccia del Patto riconosce il rollio d'ala (§E4.3.15), ogni
 pratica aperta del Patto sul Prizrak si chiude e i caccia rientrano («RIENTRATE, È DEI NOSTRI. NESSUN RAPPORTO»). Con
@@ -542,7 +543,7 @@ Tempo di volo massimo (CALCOLO): Kub 25 km / 600 m/s = 42 s; Krug 50 km / 800 m/
 
 ### E4.3.9 Il centro di Lauda (MCC)
 
-`DifesaAerea::aggiorna_centro` (`difesa.cpp:516–560`), a ogni passo. Il centro di controllo missili (MCC, bunker
+`DifesaAerea::aggiorna_centro` (`difesa.cpp:537–581`), a ogni passo. Il centro di controllo missili (MCC, bunker
 «Gustav», dossier 04 §4.1 [M]) sta sopra le batterie I-HAWK accese.
 
 **Che cosa sa.** Il centro «vede» se:
@@ -564,9 +565,9 @@ finché la batteria resta a tiro; se no ne sceglie un'altra.
 
 **Dove mira.** La traccia dell'ordine è la senza risposta più vicina al primo radar di scoperta che ne ha una: può essere
 un eco falso, e allora il centro manda la batteria dov'è quell'eco. Altrimenti è il Prizrak, **nella sua posizione vera**
-(`dove_mira`, `difesa.cpp:505`; vedi §E4.6).
+(`dove_mira`, `difesa.cpp:526`; vedi §E4.6).
 
-**Le altre batterie** (`catena`, `difesa.cpp:581–592`): data l'assegnazione a una, le altre tornano a riposo e non
+**Le altre batterie** (`catena`, `difesa.cpp:602–613`): data l'assegnazione a una, le altre tornano a riposo e non
 sprecano missili, salvo l'**autodifesa** (il bersaglio entro 15 km dal loro HPI) o un loro missile ancora in volo da
 guidare.
 
@@ -576,7 +577,7 @@ le tracce.
 
 ### E4.3.10 Le batterie I-HAWK: la catena
 
-`DifesaAerea::catena` (`difesa.cpp:562–650`), ogni passo, per ogni batteria. La batteria (sito con gli illuminatori, la
+`DifesaAerea::catena` (`difesa.cpp:583–671`), ogni passo, per ogni batteria. La batteria (sito con gli illuminatori, la
 `batteria_ihawk` di `data/siti/`) ha un PAR, un CWAR, due HPI con le loro sezioni di lanciatori e un BCC. Gli stati sono
 quelli del volume 1, capitolo 6, §6.3; qui le transizioni.
 
@@ -611,10 +612,10 @@ Con l'allerta (§E4.3.13) la valutazione dura `min(15, 5)` = 5 s e il lancio vie
 **Un eco falso** si valuta come il Prizrak e si acquisisce, ma l'HPI insegue un bersaglio che non c'è: non aggancia mai.
 Ritenta ogni 15 s finché l'eco vive e resta il più vicino, e intanto quell'illuminatore è occupato.
 
-**Il tiro** (`difesa.cpp:648–649`). In Pronta al lancio parte un MIM-23B se
+**Il tiro** (`difesa.cpp:669–670`). In Pronta al lancio parte un MIM-23B se
 
 ```
-le armi sono libere  (missione di guerra, oppure in pace 20 s dopo la prima bomba esplosa: §E4.3.14)
+le armi sono libere  (missione di guerra, oppure in pace 20 s dopo la prima bomba che le libera: §E4.3.14)
 e nessun missile della batteria è in volo
 e sono passati 5 s (intervallo_lanci_s) dalla fine del missile precedente
 e il lanciatore ha la sua zona di lancio (data/armi/mim23b.toml; D1)
@@ -654,7 +655,7 @@ Tre ascoltatori NATO (gli ESM, i ricevitori che ascoltano le emissioni altrui), 
 stazione della Wasserkuppe, la stazione mobile di Hammelburg e un RC-135 fisso a 10 km di quota a ovest del teatro;
 posizioni e numeri STIMA, perché gli ESM terrestri NATO sono una lacuna del dossier 06 §8.1. Che cosa sentono (radar
 meteo, Relyef, radioaltimetro, Doppler, RSBN quando è la fonte del FIX), con quale equazione e con quale tabella è in
-C5, §C5.3.6–§C5.3.7. Per la difesa contano tre regole (`DifesaAerea::ascolta`, `difesa.cpp:368–418`), una volta al
+C5, §C5.3.6–§C5.3.7. Per la difesa contano tre regole (`DifesaAerea::ascolta`, `difesa.cpp:389–439`), una volta al
 secondo:
 
 ```
@@ -671,12 +672,12 @@ senza centro, alla batteria della missione (§E4.3.9, §E4.3.10).
 Il modello di Andrews, la soglia di contrasto, l'area apparente, la scia e le luci sono in C4 (§C4.3.2–§C4.3.4, con
 le tabelle e i casi svolti). Qui le regole di chi guarda.
 
-- **Le batterie** (`DifesaAerea::osserva`, `difesa.cpp:435–475`) guardano una volta al secondo dal loro primo elemento
+- **Le batterie** (`DifesaAerea::osserva`, `difesa.cpp:456–496`) guardano una volta al secondo dal loro primo elemento
   integro, a 2 m dal suolo, se il Prizrak è entro 60 km, in linea di vista e senza nubi in mezzo. Il tasso si accumula,
   e il Prizrak è visto quando supera una soglia `S = −ln U`: con S esponenziale di media 1 la probabilità d'essere visti
   in un'esposizione vale `1 − exp(−Λ)`, con Λ il tasso accumulato. In allerta β passa da 50 000 a 140 000. Un
   avvistamento vale «visto ora» per 30 s: dà il punto al centro, e se nessuno vi aveva visto da 30 s accende l'allerta.
-- **Le colonne NATO** (`osserva_colonne`, `difesa.cpp:477–503`) guardano dalla testa di ogni colonna il cui primo mezzo
+- **Le colonne NATO** (`osserva_colonne`, `difesa.cpp:498–524`) guardano dalla testa di ogni colonna il cui primo mezzo
   è integro, ferma o in marcia, entro 30 km, con un terzo di β e senza il β d'allerta (STIMA [B]: guardano la strada).
   Danno solo l'allerta, con 60 s in più di ritardo: niente punto, e non sparano. Le colonne del Patto non guardano. Delle
   otto colonne di `data/scenari/colonne_fulda.toml` cinque sono NATO.
@@ -693,12 +694,13 @@ ritardo = 20 s (· la regola ALLERTA), 80 s per le colonne;   durata = 180 s
 
 | Causa | Dove |
 |---|---|
-| Un ascoltatore che ha identificato, a ogni secondo in cui sente | `difesa.cpp:411–414` |
-| Una batteria che vede a occhio, se nessuna l'ha visto negli ultimi 30 s | `difesa.cpp:463–467` |
-| Una colonna NATO che vede (ritardo + 60 s) | `difesa.cpp:499–500` |
-| Un elemento di un sito distrutto | `difesa.cpp:321`, `:350` |
-| La chiamata di un controllore civile dell'ovest | `allerta_da_fuori`, `volo_prova.cpp:2839` |
-| Un militare NATO col guasto entro 150 km dal Prizrak | `volo_prova.cpp:2680` |
+| Un ascoltatore che ha identificato, a ogni secondo in cui sente | `difesa.cpp:432–435` |
+| Una batteria che vede a occhio, se nessuna l'ha visto negli ultimi 30 s | `difesa.cpp:484–488` |
+| Una colonna NATO che vede (ritardo + 60 s) | `difesa.cpp:520–521` |
+| Un elemento di un sito distrutto | `difesa.cpp:333`, `:367` |
+| Una bomba nella RDT entro 10 km dal confine, che non colpisce niente della NATO (0.73.1) | `dopo_colpo`, `difesa.cpp:306–315` |
+| La chiamata di un controllore civile dell'ovest | `allerta_da_fuori`, `volo_prova.cpp:2882` |
+| Un militare NATO col guasto entro 150 km dal Prizrak | `volo_prova.cpp:2723` |
 
 **Che cosa cambia.** Valutazione da 15 a 5 s, lancio dopo l'aggancio da 6 a 3 s (`[allerta_esm]`), β degli occhi da
 50 000 a 140 000; il punto di ascoltatori e occhi vale solo dentro l'allerta. Dall'altra parte l'allerta NATO rende i
@@ -715,8 +717,29 @@ nostri più sospettosi (§E4.3.15). L'allerta **non** tocca i caccia: quelli seg
 | SAM dell'est | dopo che il caccia ha sparato | appena agganciano | — |
 | Voto | le prove tolgono punti (§E4.3.16) | no | no |
 
-**Armi ferme** (`DifesaAerea::armi_ferme`, `armi_libere`): la catena lavora e aggancia, ma `lancia` non parte finché
-`t < colpita_da`; `colpita_da` è l'ora della prima bomba esplosa nel volo più 20 s (il ritardo dell'allerta).
+**Armi ferme** (`DifesaAerea::armi_ferme`, `armi_libere`, `difesa.hpp:168`): la catena lavora e aggancia, ma `lancia` non
+parte finché `t < colpita_da`; `colpita_da` è l'ora della prima bomba che libera le armi più 20 s (il ritardo dell'allerta).
+
+**Quale bomba libera le armi** (*correzione 0.73.1*, decisione dell'utente dell'8/11/2026; `DifesaAerea::colpo` e
+`dopo_colpo`, `difesa.cpp:306–315`). A ogni scoppio `VoloProva::lato_colpo` (`volo_prova.cpp:574`) dice da che parte del
+confine interno è caduta la bomba e a quanti metri dalla linea (`LatoColpo`, `difesa.hpp:95`). Il confine è la `[confine]
+linea` di `data/traffico_aereo/rete.toml`, chiusa verso est come in `CalendarioAereo::a_est`: `ConfineInterno`
+(`traffico_aereo.cpp:251–300`) la legge da sola al primo scoppio, perché il calendario non c'è in guerra aperta né col
+traffico spento. Poi:
+
+```
+se la bomba è a ovest, oppure distrugge o danneggia un elemento NATO (anche già danneggiato):
+    colpita_da = min(colpita_da, t + 20 s)                                   le armi si liberano
+altrimenti, se è a est e a non più di 10 km dalla linea (SENTITA_DAL_CONFINE_M):
+    l'allerta, come per un ascoltatore (§E4.3.13), e niente armi
+altrimenti:
+    niente
+```
+
+I 10 km sono PROPOSTA DI GIOCO (`difesa.hpp:147`): gli osservatori del confine, come gli OP dell'11° ACR (reggimento di
+cavalleria corazzata), sentono uno scoppio da 500 kg e di notte lo vedono, senza sapere di chi è. Senza il file del confine
+ogni bomba conta come a ovest. *Fino alla 0.73.0*, e per i nastri di prima (regola `correzioni_0731` spenta), bastava una
+bomba qualunque, anche nella RDT, dove la NATO non vede e non sente.
 
 **La guerra** (`StatoTeatro::guerra_aperta`). O la missione è di guerra (oggi solo «Porta aperta»), o alla fine della
 sortita la tensione arriva a 4 (`TENSIONE_GUERRA`, `prove.hpp:66`): il teatro resta in guerra e la campagna è fallita
@@ -724,7 +747,7 @@ sortita la tensione arriva a 4 (`TENSIONE_GUERRA`, `prove.hpp:66`): il teatro re
 
 ### E4.3.15 I nostri: autenticazione e Parol'
 
-**Il Parol'.** Acceso col codice del giorno (`IFF_GIUSTO` = 017 in ottale; `CODICE_PAROL` = 3000, `volo_prova.hpp:1081`),
+**Il Parol'.** Acceso col codice del giorno (`IFF_GIUSTO` = 017 in ottale; `CODICE_PAROL` = 3000, `volo_prova.hpp:1087`),
 il Prizrak risponde agli interrogatori sovietici e deposita un piano «PROPRIO» noto all'est: ZGS correla la sua traccia
 (§E4.3.4) e non è più ignota. Con un altro codice risponde, ma nessun piano lo aspetta: resta sconosciuto. La NATO non lo
 sente.
@@ -770,7 +793,7 @@ capitolo 12, §12.1.1, dice come si usa.
 | Giorni d'esercitazione | 1 su 8 | — | `volo_radio.cpp:308` | STIMA |
 | Codice cambiato in volo | 0,2; fra 120 e 420 s | — | `volo_radio.cpp:302` | STIMA |
 | Rollio: angolo, finestra, distanza, capisce | 15°; 20 s; 3000 m; 0,7 | — | `autenticazione.cpp:45`, `:49`; `volo_radio.cpp:351` | STIMA |
-| Corridoio: larghezza, fino a | 15 000 m; fine prevista + 1800 s | — | `volo_prova.hpp:1001`; `scena_missione.cpp:810` | STIMA |
+| Corridoio: larghezza, fino a | 15 000 m; fine prevista + 1800 s | — | `volo_prova.hpp:1007`; `scena_missione.cpp:813` | STIMA |
 | Lampo sentito dalla NATO entro | 150 000 | m dal confine | `volo_radio.cpp:382` | STIMA |
 
 ### E4.3.16 Le prove e la tensione
@@ -918,7 +941,8 @@ Il volume 1, capitolo 10, §10.9, elenca i punti deboli. Qui i numeri che li fan
   coda, cinque raffiche, `1 − 0,8⁵` = 67% di almeno un colpo (CALCOLO). Il primo colpo libera anche i SAM dell'est.
 - **Il Kub manca chi gli sfugge.** Il colpo si decide all'arrivo e vale solo se il radar di tiro vi ha ancora in
   traccia: rompere l'aggancio durante i 40 s di volo annulla il colpo.
-- **Ogni bomba libera le batterie.** In pace le armi si liberano 20 s dopo la prima bomba esplosa, dovunque cada.
+- **Una bomba a ovest libera le batterie.** In pace le armi si liberano 20 s dopo la prima bomba a ovest del confine o su un
+  pezzo NATO; una bomba nella RDT entro 10 km dalla linea mette solo in allerta, più lontano non la sente nessuno.
 - **La tensione dura.** Un caccia NATO che vi identifica lascia attribuito 0,71 (`1 − 0,65 · 0,45`) e tensione +0,6 o
   +1,1; dopo dieci giorni ne resta metà.
 
@@ -931,14 +955,14 @@ Il volume 1, capitolo 10, §10.9, elenca i punti deboli. Qui i numeri che li fan
 - L'MCC di Lauda è insieme il CRC del settore: un solo quadro NATO per caccia e batterie, che continua a lavorare anche
   col centro distrutto.
 - Il centro manda la batteria sulla posizione **vera** del Prizrak, senza l'errore della battuta (`dove_mira`,
-  `difesa.cpp:505–514`); solo un eco falso ha la posizione del radar.
+  `difesa.cpp:526–535`); solo un eco falso ha la posizione del radar.
 - L'identificazione non sbaglia mai: ogni radar conosce il codice di chi vede, anche senza interrogatore (CWAR, HPI,
   radar di bordo e di tiro), e nessuna risposta si perde salvo il guasto annunciato. Il dossier 04 §4.5 dice che l'IFF
   delle batterie funzionava spesso male [B].
-- *Possibile difetto, non provato in volo:* un radar distrutto si spegne ma tiene le tracce che aveva
-  (`Radar::passo` esce subito da spento), e la catena della batteria e il centro leggono `traccia_senza_risposta` senza
-  guardare se il radar è acceso (`difesa.cpp:521–526`, `:567–573`). Un PAR rotto mentre vi tracciava potrebbe quindi
-  continuare a «vedervi» per la catena e per il centro. Il quadro invece legge solo i radar accesi.
+- Un radar distrutto si spegne e tiene le tracce che aveva (`Radar::passo` esce subito da spento): dalla 0.73.1 centro,
+  catena e `dove_mira` non le leggono più (`difesa.cpp:544`, `:591`), come già quadri e Beryoza. Per i nastri di prima
+  (regola `correzioni_0731` spenta) un PAR, un CWAR o un TPS-43E distrutto mentre vi tracciava teneva il centro
+  «informato» e la batteria «scoperta» per sempre.
 - Una batteria ingaggia un bersaglio alla volta, con un HPI solo; il secondo HPI serve solo se il primo è perso.
 - Un illuminatore non si aggancia mai all'aereo sbagliato; un missile non può colpire un civile.
 - Le batterie sono sempre pronte: niente prontezza di pace «a 20 minuti».
@@ -954,27 +978,27 @@ Il volume 1, capitolo 10, §10.9, elenca i punti deboli. Qui i numeri che li fan
 - Le colonne e il traffico stradale non sparano; il traffico stradale non guarda il cielo.
 - Il corridoio concordato per i caccia del Patto (`ReazioneAerea::corridoio`) c'è, ma nessuna missione lo usa.
 - I punti sulla carta (`serie`) si contano su tutto il teatro, non per settore come dice il volume 1, capitolo 10, §10.6.
-- Ogni bomba esplosa nel volo, anche oltre il confine e lontano dai siti, libera le armi delle batterie dopo 20 s
-  (`difesa.cpp:332`, `volo_prova.cpp:1914`).
+- Il confine che decide il lato di una bomba è una linea sola, senza la fascia di sicurezza: una bomba a 9 km nella RDT e
+  una a 100 m danno la stessa allerta, e gli osservatori non dipendono dalla luce né dal vento.
 - L'ora dei militari in sala è l'ora del gioco, non l'ora Zulu del dossier; il tramonto, senza la mezz'ora dopo.
 
 **Differenze fra codice e dossier** (vale il codice).
 
 | Che cosa | Dossier | Codice |
 |---|---|---|
-| Missili HAWK per volta | 1 ogni 3 s, 2 bersagli per batteria (04 §2.13, §6.4) | 1 alla volta per batteria, il successivo 5 s dopo la fine del precedente; 1 bersaglio (`difesa.cpp:648–649`; `slice_fulda.toml:24`) |
+| Missili HAWK per volta | 1 ogni 3 s, 2 bersagli per batteria (04 §2.13, §6.4) | 1 alla volta per batteria, il successivo 5 s dopo la fine del precedente; 1 bersaglio (`difesa.cpp:669–670`; `slice_fulda.toml:24`) |
 | Ritardi del centro | 10–30 s e 15–60 s (04 §6.4) | 20 e 30 s fissi, i valori medi (`slice_fulda.toml:31–32`) |
 | Prontezza HAWK in pace | «20 minuti», pronta in 8 (04 §4.6, §6.4) | sempre pronta |
-| Weapons hold | non sparare salvo autodifesa (04 §4.4) | in pace nessun lancio, neanche in autodifesa, finché non esplode una bomba (`difesa.hpp:157`, `difesa.cpp:649`); l'autodifesa vale solo contro l'assegnazione del centro (`difesa.cpp:583`) |
+| Weapons hold | non sparare salvo autodifesa (04 §4.4) | in pace nessun lancio, neanche in autodifesa, finché non esplode una bomba a ovest o su un pezzo NATO (`difesa.hpp:168`, `difesa.cpp:670`); l'autodifesa vale solo contro l'assegnazione del centro (`difesa.cpp:604`) |
 | QRA di Bitburg | 4 aerei, 2 coppie (23 §3.8) | 1 coppia per sito (`caccia.cpp:169–172`, `:187`) |
 | Turno di Köthen | zveno di 4 (23 §3.13) | coppia (`caccia.cpp:187`) |
-| Guasti del Patto | ×2–3 rispetto alla NATO, STIMA (23 §3.14) | lo stesso 2% (`traffico_aereo.cpp:1358–1359`) |
-| Militari in sala | 06:45Z–SS+30 (23 §1.8) | 06:45 dell'ora del gioco – tramonto (`volo_prova.cpp:2815`) |
+| Guasti del Patto | ×2–3 rispetto alla NATO, STIMA (23 §3.14) | lo stesso 2% (`traffico_aereo.cpp:1408–1409`) |
+| Militari in sala | 06:45Z–SS+30 (23 §1.8) | 06:45 dell'ora del gioco – tramonto (`volo_prova.cpp:2858`) |
 | Armi dei caccia NATO nel piano armi | «un missile astratto: portata, `missile_ms`, `p_colpo` = 0,4» (`docs/07_progetto_armi_e_balistica.md` §3) | i caccia NATO non sparano; quei campi sono dei SAM dell'est (`caccia.hpp:40`); il colpo del Patto ha `P_COLPO` = 0,2 (`caccia.cpp:26`) |
 
 ## E4.7 Casi di prova
 
-Dai test automatici in `engine/test/`. Fra parentesi i numeri che la prova stampa alla 0.72.6; i casi svolti sono nel
+Dai test automatici in `engine/test/`, che passano alla 0.73.1. Fra parentesi i numeri che la prova stampa alla 0.72.6; i casi svolti sono nel
 §E4.5 e nelle righe qui sotto.
 
 | File, caso | Che cosa controlla, coi numeri |
@@ -1011,6 +1035,8 @@ Dai test automatici in `engine/test/`. Fra parentesi i numeri che la prova stamp
 | `prove_armi_scena.cpp`, "difesa: via le antenne di Lauda il centro tace, e ogni batteria fa da sé" | Un colpo a 500 m non basta; al centro delle antenne sì |
 | `prove_armi_scena.cpp`, "difesa: gli altri siti del teatro si accendono a richiesta, ogni batteria per sé" | Flechtdorf, oltre l'ingaggio, non illumina |
 | `prove_prove.cpp`, "pace: la batteria segue e aggancia, ma non lancia prima del primo colpo" | Armi ferme; 25 s dopo una bomba, libere |
+| `prove_prove.cpp`, "pace, 0.73.1: una bomba nella RDT non libera le armi NATO, vicino al confine accende l'allerta; a ovest o su un pezzo NATO le libera" | Sul confine di `rete.toml`: Erfurt 55,6 km a est, niente dopo 25 s; Geisa 4,6 km dalla linea, allerta e armi ferme; Fulda 17 km a ovest, armi libere; su un HPI col lato dell'est, libere; Erfurt con la regola spenta, libere come fino alla 0.73.0 |
+| `prove_armi_scena.cpp`, "difesa, 0.73.1: un radar di scoperta distrutto non dice più al centro le tracce che aveva quando si è rotto" | Terreno piatto; il Prizrak a 1200 m, 28 km a ovest dell'HPI di Wildflecken, a 150 m/s finché il centro lo sa (entro 150 s); si distruggono PAR, CWAR e TPS-43E mentre lo tracciano e lo si porta a 500 km: dopo 60 s con la regola il centro non sa più, senza la regola sa ancora |
 | `prove_rotta.cpp`, "Relyef: il lobo davanti si sente…" e "Relyef: due ascoltatori fanno il punto…"; `prove_missione.cpp`, "vista, nodo 36…" e "manopole: UV…" | Svolti in C5 e C4. Qui contano: la Wasserkuppe identifica dopo 8 s; l'allerta non c'è subito, c'è 25 s dopo |
 | `prove_autenticazione.cpp`, "autenticazione: nel corridoio e se nessuno ti vede non si chiede; prima il codice di missione, poi l'emergenza, poi respinto" | Sbagliato il primo, si chiede il secondo; senza risposta per 61 s, respinto; dopo 5 min di nuovo il secondo, e quello giusto dà mezz'ora |
 | `prove_autenticazione.cpp`, "autenticazione: il rigore. Si aspetta prima di chiedere, e con quanto tempo" | Distratti: richiesta a 181 s, 135 s per rispondere; svegli: a 16 s, 63 s; persa la traccia si riparte |
