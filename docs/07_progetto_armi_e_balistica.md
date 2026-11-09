@@ -170,7 +170,9 @@ Da mettere in testa a ogni sottosessione, di ricerca o di codice:
 >
 > Chiudi con «pronto per il motore / manca» e le fonti. Documentazione pubblica scaricabile senza chiedere, come sopra.
 
-### Nodi 73–80
+### Nodi 73–84
+
+**Impronta di partenza:** quella del preambolo (§5) è della 0.75.0. Dalla 0.76.0 è `B11DD66B7D36DB3C`, 28.776 passi, PARZIALE 3; le istruzioni di ogni nodo dicono la sua. Il catalogo dei lavori aperti e la procedura di ogni nodo sono in `docs/09_catalogo_e_percorso.md`.
 
 Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragrafi da seguire, le prove da scrivere, la regola di `RegoleVolo` da introdurre e che cosa vuol dire «finito». Le istruzioni si scrivono qui quando il nodo parte.
 

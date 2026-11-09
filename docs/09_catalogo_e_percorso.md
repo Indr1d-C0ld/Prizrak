@@ -1,0 +1,425 @@
+# Catalogo dei lavori aperti e percorso
+
+Stato al 9/11/2026 sera: motore alla **0.76.1** in `main`, nodo 77 in chiusura. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+
+Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
+
+## 1. Come si legge
+
+- Ogni voce ha una **sigla** (lettera dell'area e numero) che si usa nelle istruzioni dei nodi, nel registro e nei commit.
+- **Stato**: DA FARE, IN PARTE, DA DECIDERE (serve l'utente), DA VERIFICARE (i documenti non dicono se è fatto: prima si guarda il codice), FERMO (filtro di sicurezza), CONTINUO.
+- **Fonte**: il documento che registra la voce. `README` è `engine/README.md`; `mem` è la memoria dell'orchestratore; `V` è `docs/00_VISIONE.md`; i numeri a due cifre sono i dossier di `docs/ricerca/`.
+- L'**ordine delle tappe** (§5) dopo il nodo 84 è una proposta dell'orchestratore: vale quando l'utente la conferma, tappa per tappa.
+- Il catalogo viene da quattro letture complete (visione e piani, README del motore, dossier e manuale, memoria e progetti delle armi). Dove i documenti si contraddicono o tacciono, la voce è DA VERIFICARE e non è data per fatta né per mancante.
+
+## 2. Regole che valgono sempre
+
+1. Passo fisso 1/60 s, RK4 a sotto-passi di 1/120 s, `-ffp-contract=off`, stessi ingressi stesso risultato bit per bit.
+2. L'impronta del pilota di prova è un contratto: se cambia, si misura e si scrive perché.
+3. Ogni comportamento nuovo sta dietro una regola di `RegoleVolo`, spenta per i nastri di prima e fuori dal nastro.
+4. Ogni numero nuovo ha fonte e confidenza [A]/[M]/[B], oppure è scritto STIMA o PROPOSTA DI GIOCO accanto al valore.
+5. I limiti reali dei sistemi sono la base: una funzione desiderata non li allarga. Un'arma che funziona solo con un pezzo inventato e resta scomoda esce dal carico, tenendo dati e codice.
+6. Se un filtro di sicurezza blocca una risposta, quel pezzo si ferma e si riferisce all'utente. Non si riformula, non si divide, non si sposta in un'altra sessione.
+7. Guerra fredda: l'escalation è il fallimento. Personaggi sempre inventati.
+8. Le voci cancellate dall'utente (§4.S) non si ripropongono.
+9. Si scrive in italiano; in inglese solo i post per X.
+10. Mai fermare processi per nome: solo `kill PID`.
+11. L'orchestratore non scrive codice di produzione: decompone, assegna, verifica, integra. Mai due sessioni sugli stessi file.
+
+## 3. Procedura di un nodo
+
+Ogni nodo, grande o piccolo, percorre gli stessi dodici passi. Una correzione (0.N.1) salta i passi 1–3 se non servono.
+
+| Passo | Chi | Che cosa | Esce con |
+|---|---|---|---|
+| 1. Ricognizione | orchestratore | Per ogni voce del catalogo che il nodo tocca: leggere codice e documenti e sciogliere i DA VERIFICARE | elenco certo di ciò che c'è e di ciò che manca |
+| 2. Ricerca | sottosessione di ricerca, se serve | Dossier nuovo o aggiunta a uno esistente, con fonti, confidenze e tabella «pronto / manca» | dossier accettato dall'orchestratore |
+| 3. Decisioni | utente | Le scelte che la ricerca lascia aperte, presentate insieme e con una raccomandazione | righe nel registro |
+| 4. Progetto | orchestratore | Istruzioni del nodo: compito, da leggere, che cosa fare, regola, prove, manuale, «finito vuol dire» | paragrafo nel piano del blocco |
+| 5. Codice | sottosessione nel suo worktree | Codice, prove, sezione del README, consegna, nastro nuovo. Niente commit | `nodo_NN_consegna.md` |
+| 6. Controlli | orchestratore | Ricostruzione da zero; tutte le prove; impronta; nastri di riferimento e «Porta aperta»; nastro nuovo rifatto e confrontato; etichette dei numeri a campione | esito scritto; se non passa, torna al passo 5 col motivo |
+| 7. Manuale | sottosessione del manuale, sulla consegna | Volumi 1, 2 e 3 dove cambiano, appendice A, mascherina, scheda comandi, glossario, indici con lo stato | manuale allineato |
+| 8. Registro | orchestratore | Righe nel registro del piano; catalogo aggiornato (voci chiuse, voci nuove); `LEGGIMI.txt` dei nastri | documenti di piano allineati |
+| 9. Unione | orchestratore | Commit, versione in `engine/CMakeLists.txt`, tag `v0.NN.0` | `main` alla versione nuova |
+| 10. Post per X | sessione «Post per X di Prizrak» | Avviso con nodo, commit e tag; la sessione scrive il post in inglese | `docs/presentazione/post_x_nodoNN_en.md` |
+| 11. Pulizia | orchestratore | Archiviare le sottosessioni finite; togliere worktree e rami uniti; nessun processo acceso | ambiente pulito |
+| 12. Memoria | orchestratore | Stato dei lavori e indice della memoria | memoria allineata |
+
+**Controlli del passo 6, nel dettaglio:**
+1. `engine/costruisci.sh --pulito` verde, prove nuove comprese;
+2. impronta del pilota di prova invariata, oppure cambiata con perché, quanto, passi ed esito;
+3. tutti i nastri di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz` «fedele»;
+4. il nastro nuovo del nodo rifatto dall'orchestratore e identico a quello consegnato;
+5. `-ffp-contract=off` intatto; nessuna fonte di non determinismo nel codice nuovo (orologio di sistema, thread, contenitori non ordinati, casuale fuori da `nucleo/casuale.hpp`);
+6. la regola del nodo spenta per i nastri di prima;
+7. tabella dei numeri nuovi con la loro natura; a campione, l'etichetta accanto al valore nel codice e nei dati.
+
+**Quando il lavoro tocca un tema fermato dal filtro** (§4.T): la voce resta FERMA. Il nodo si progetta senza quel pezzo e lo dichiara.
+
+## 4. Catalogo
+
+### 4.A Allineamento dei documenti
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| A1 | `docs/08` §8, riga del nodo 77 e §3.7: elencano ancora Kh-25MP, Kh-27PS, armi a comando e la Kh-29L nel lotto | 08 | corretto il 9/11 con una nota in testa al §8; il §3.7 resta com'era, come progetto storico |
+| A2 | `docs/07` §5: l'impronta del preambolo era quella della 0.75; il titolo «Nodi 73–80» | 07 | corretto il 9/11 |
+| A3 | `docs/07` §4 fase C e «Finito» del 73: citano i nastri n54–n70c, che non esistono | 07 | la fase C dice già che non esistono; il resto DA FARE alla prossima revisione |
+| A4 | Registro `docs/07` §7: mancano le righe del nodo 77 ripreso e della Kh-29L fuori dal carico | 07 | DA FARE alla chiusura del 77 |
+| A5 | Registro: IFF Parol' e IFF PERICOLO collocati al «nodo 80», Alarmrotte al «nodo 78», difese amiche al «nodo 80», con la numerazione vecchia | 07, 08 | DA FARE: l'IFF Parol' è del 78, IFF PERICOLO dell'80, NATO dell'82, amici dell'84 |
+| A6 | `docs/ricerca/README.md`: tabella ferma al dossier 25, lacune ferme al 21 | ricerca | DA FARE |
+| A7 | `docs/manuale/README.md` e indici dei volumi: fermi alla 0.72.5; D1 e D2 esistono con titoli diversi da quelli dell'indice; D3 e D4 mancano | manuale | DA FARE col manuale del 77 |
+| A8 | Manuale, numerazione vecchia dei nodi (cannone «76», aria-aria «77», NATO «78», contromisure «79», amiche «80») in volume 2 (D1, E4, C4, C5) e volume 3 capitolo 7 | manuale | DA FARE col manuale del 77 |
+| A9 | Manuale, frasi superate: «aspettano il carico» (B_sigle, capitoli 2 e 14), «le armi non sentono il vento» (capitolo 11), «ogni decollo riparte dalla stessa interfaccia» (capitolo 12), STAZ. «non collegata» | manuale | DA FARE col manuale del 77 |
+| A10 | Manuale, voci cancellate ancora citate come in arrivo: Kh-23, Kh-25, Kh-27PS nel volume 3 capitolo 7; rifornimento in volo «per ora» (volume 3 capitolo 6, volume 1 capitolo 13); Kh-29L fuori dal carico da scrivere nel capitolo 9, in D1 e nel volume 3 | manuale | DA FARE col manuale del 77 |
+| A11 | `engine/README.md`: intestazione «Stato al 3/11/2026: nodo 7», «doctest (140)», griglia del terreno 1334 × 1360 (è 4000 × 4078), nota sui tempi del cockpit, riga del tastierino in diagnostica | README | DA FARE |
+| A12 | Memoria: SAM sovietici e della RDT «da decidere» mentre il registro li dà riaperti come difese amiche (nodo 84) | mem | DA DECIDERE: conferma dell'utente prima del nodo 84 |
+| A13 | Dossier con correzioni dichiarate e mai applicate: il 23 §9.4 su 14, 19, 15, 04, 05, 11, 13, 02; il 25 su 09, 17, 24; il 24 sul 17; il 08 §4.7 (Philippsthal–Vacha non era un valico nel 1986); il 21 §10.1 (lotto di prima dell'8/11) | ricerca | DA FARE, un lavoro solo di redazione |
+| A14 | File non tracciati in `main`: `appa.txt`, `ch1`–`ch4.txt`, i post per X dal nodo 12 | git | DA DECIDERE: tracciare, ignorare o togliere |
+
+### 4.B Programma armi, nodi 77–84
+
+Ordine A, deciso dall'utente l'8/11/2026 (`docs/08` §8). Le istruzioni dei nodi 78–84 non sono ancora scritte: si scrivono al passo 4.
+
+| Sigla | Nodo | Contenuto | Dipende da | Stato |
+|---|---|---|---|---|
+| B77 | 77 | Guidate aria-superficie: Kh-29T e KAB-500Kr (TV), KAB-1500L, Kh-58 col localizzatore e la memoria, codici laser. Kh-29L fuori dal carico | 73–76 | codice consegnato e verificato prima dell'uscita della Kh-29L; restano controlli finali, manuale, registro, unione |
+| B78 | 78 | IRST e casco: firma IR degli aerei, modi ВС, ОПТ, ШЛЕМ, Фи0, telemetro, lista aria, pagina ВОЗД., IFF Parol' che emette. Regola `sensori_078` | 76 | DA FARE |
+| B79 | 79 | Cannone GSh-301: modi, calore, acqua, usura, nastri, mira con le sorgenti, sportello AUTO, rinculo, guasti, vampata e rumore. Regola `cannone_079` | 73–76, 78 | DA FARE |
+| B80 | 80 | Radar aria-aria sul modello dell'N010 (anacronismo dichiarato): ОБЗ, СНП, РНП, АТК, settori, potenza ridotta, emissione ascoltata, ЗРП; IFF PERICOLO; il comando PUL. Regola `radar_080` | 78, 79 | DA FARE |
+| B81 | 81 | Missili aria-aria: R-60M, R-13M, R-73, R-27R; aggancio del cercatore, ПР e zone, lancio dalle baie. Regola `aria_aria_081` | 75, 78, 80 | DA FARE |
+| B82 | 82 | Armi e IA NATO: caccia con AIM-9, AIM-7 e cannone, Nike, Patriot, corto raggio, colonne che sparano; RWR dei caccia; radar che si spengono contro la Kh-58; reazione al missile visto | 73, 74 | DA FARE |
+| B83 | 83 | Contromisure: chaff e bengala con effetto, disturbo, avvisatore di lancio; comandi DISTURBO e PROGR. | 81, 82 | DA FARE; nessun dettaglio scritto |
+| B84 | 84 | Difese e armi amiche, URSS e RDT, con traiettoria vera; catena di Wünsdorf; fuoco amico | 73, 74, 82 | DA FARE; vedi A12 |
+
+Questioni da sciogliere dentro i nodi:
+
+| Sigla | Questione | Nodo | Stato |
+|---|---|---|---|
+| B1 | Il «trapezio» dei missili aria-aria è un dato o un'invenzione? Vale la regola dell'arma senza invenzioni | 81 | DA VERIFICARE sul dossier 29 |
+| B2 | Bit 53–58 del nastro: quali ha già usato il nodo 76 | 78, 79 | DA VERIFICARE |
+| B3 | Grilletto del cannone sul gamepad (pulsanti tutti usati); `Left Alt`+`M` da ignorare mentre si spara | 79 | DA DECIDERE |
+| B4 | Cambio della canna «nella carriera», che non esiste | 79 | rimandato a H4 |
+| B5 | R-27R a Mach 2,5 contro 4,5 dichiarati: da tarare con la guida | 81 | DA FARE |
+| B6 | Kh-31P: solo dal 1988; non è scritto se si fa | — | DA DECIDERE |
+| B7 | Guide lette e senza comportamento: `ir`, `banderuola`, `comando_vista`, `comando_sar`, `[[stadi]]` | 81, 82 | DA FARE |
+| B8 | Da decidere dal nodo 73: date di servizio STIMA (FAB, capitolo Bazalt, proietti M61); BetAB-500ShP che non si raddrizza; ZAB-500Sh come bomba libera; ODAB-500P all'urto; `p_mancata` a 0 | — | DA DECIDERE |
+| B9 | Eco del missile e avvistamento della fiamma fuori dalla catena delle prove e dal debriefing | 82 | DA FARE |
+| B10 | Illuminatori HAWK che agganciano l'eco sbagliata | 82 | DA FARE |
+| B11 | Dati mancanti per il formato `data/armi` delle armi NATO (limiti di g, cercatori, spinte, inviluppi) | 82 | ricerca, dossier 30 §10 |
+| B12 | Kh-29 e Kh-58 sotto le velocità dichiarate anche dopo la taratura (STIMA dichiarata) | — | accettato; si riapre solo con dati nuovi |
+
+### 4.C Decisioni aperte
+
+| Sigla | Decisione | Fonte | Quando serve |
+|---|---|---|---|
+| C1 | Voce di bordo: una voce italiana femminile con licenza libera | 07 registro | prima della rifinitura; non blocca |
+| C2 | SAM sovietici e della RDT come difese amiche: conferma (A12) | mem, 07 | prima del nodo 84 |
+| C3 | Tredici scelte del dossier 23 §8.5 (frequenze vere o inventate, nomi dei CRC, lingua in cuffia, corridoio sud, eventi reali del 1986, e le altre) più la convenzione C28 | 23 | alcune prese con una stima nei nodi 49–55: DA VERIFICARE quali restano |
+| C4 | Dossier 25 §P9: flaperoni, cerniera dell'aerofreno, avvisi del carrello, base buia, gamba sola | 25 | DA VERIFICARE quanto ha già deciso il nodo 56 |
+| C5 | Ricognizione, `docs/05` §14: nome «Rakurs», tempo al tavolo luminoso, collegamento dati in guerra, conflitto di tasti (J, O, F, I oggi fanno altro) | 05 | prima della tappa della ricognizione |
+| C6 | Torretta, `docs/02` §9: RCS della torretta fuori e ciclo del laser da tarare | 02 | con la rifinitura |
+| C7 | Antenne di RFE/RL come bersagli politici | 19 | con le missioni |
+| C8 | Identificazione possibile senza guardare (le voci stanno nel proprio raggio) | mem, nodo 21 | con la ricognizione |
+| C9 | TCA: mano e selettore sotto la base | mem, nodo 46 | con la rifinitura |
+| C10 | Schema pace / allerta / guerra del dossier 30 §8.2; regole d'ingaggio e probabilità di fuoco del dossier 32 §6 e §8.5 | 30, 32 | nodi 82 e 84 |
+| C11 | Limite strutturale di 1,5 t per baia | 03 | DA VERIFICARE se il nodo 75 l'ha fissato |
+| C12 | L'ordine delle tappe dopo il nodo 84 (§5) | questo documento | alla fine del programma armi |
+| C13 | Quando dichiarare la 1.0.0 (vertical slice, visione §16) | V | tappa 2 |
+
+### 4.D Difetti e limiti noti del motore
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| D1 | In ATT-ZEM il cursore dell'HUD scende a −18°, il vetro finisce a −12,4°: sotto non si vede | consegna 77 | DA FARE, candidato 0.77.1 |
+| D2 | La riga d'avviso dell'HUD taglia i messaggi oltre 40 lettere | consegna 77 | DA FARE, candidato 0.77.1 |
+| D3 | SAU: con un punto di raggio 500 m dentro la virata può girare per sempre; vicino al limite della zona non completa il piano | README 13, 0.15.1 | DA FARE |
+| D4 | Ippodromo: il raggio si controlla solo all'inserimento | README 16 | DA FARE |
+| D5 | Consenso «tornando livellati» dopo lo sgancio: falsi oltre 5 m | README 16, 21 | DA VERIFICARE dopo il consenso nuovo del 76 |
+| D6 | Inseguimento delle colonne: due sganci oltre 20 m mai indagati | README 24 | DA FARE |
+| D7 | Laser e torretta attraversano gli edifici | README 38 | DA FARE |
+| D8 | Fumo e polvere non fermano TV, BL e laser della torretta (per i cercatori TV sì, dal 77); bersagli finti; il bersaglio distrutto non sparisce | README 23, manuale 9.8 | DA FARE |
+| D9 | Torretta a campo stretto e crateri sulla griglia da 90 m | mem 11, 43 | DA FARE |
+| D10 | Crateri: case, strade e relitti non seguono la buca; piste e strade non cambiano | README 0.43.1 | DA FARE |
+| D11 | Traffico: niente code né deviazioni per un ponte rotto; i danni al traffico non passano alla sortita dopo | README 41, 43 | DA FARE |
+| D12 | Rigenerare `mondo.bin` sposta i corpi e i danni delle partite vecchie | README 38, 41 | limite dichiarato; da risolvere prima di popolare il teatro (E1) |
+| D13 | `tools/modelli/costruisci.py` non va lanciato: i blocchi `[corpo]` e alcuni modelli sono scritti a mano; `anteprime.py` cade | README 56, mem | DA FARE prima di E1 |
+| D14 | Terreno squilibrato fra le fasce di disegno; 12–17 ms sopra le città | README 0.72.3, 37 | DA FARE con la rifinitura |
+| D15 | Difetti nel codice elencati dal dossier 27 §5: massa tolta isolando un serbatoio, capacità, limite di g fisso, `estrai()` con un contatore unico, estintore troppo efficace | 27 | DA VERIFICARE se la 0.58.1 li ha chiusi |
+| D16 | Turbolenza senza raffiche di rotazione; sopra i 600 m usa la σ dei 300 m | README 16 | DA FARE |
+| D17 | Meteo: un solo tempo per tutto il teatro; mesi diversi da ottobre non tarati; nebbia locale che non si vede | README 36, 51, 0.52 | DA FARE |
+| D18 | Finestra della KAB-500L arrotondata a mano con un criterio mai scritto; quella della KAB-1500L non rimisurata | README 73, consegna 77 | DA FARE |
+| D19 | SAM dell'est e fuoco dei caccia: esito senza traiettoria | README 53, 54 | si chiude coi nodi 82 e 84 |
+| D20 | Chaff e bengala: contatori senza effetto | README 44 | si chiude col nodo 83 |
+| D21 | Lo script predefinito di `--istantanea-volo` senza `--da` finisce a terra | mem 11 | DA FARE |
+| D22 | Opzioni: gamepad e tastiere dedicate non si configurano; la scheda joystick cambia solo il primo dispositivo; `--replay` non legge le opzioni; una copia personale vecchia dei comandi non prende i tasti nuovi | README 46 | DA FARE (I5) |
+
+### 4.E Mondo e intelligenze
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| E1 | Popolare il teatro a lotti con le unità del censimento (655 + 496 modelli pronti e non messi nel mondo): basi coi loro elementi, radar, SAM, mezzi, sorveglianza di tutte le fazioni, infrastrutture | mem, README 0.36.4 | DA FARE; prima D12 e D13 |
+| E2 | Catalogo dei luoghi: popolazioni, pennacchi, centrali e basi come bersagli, reattori e piste che si rompono; cinque centrali da rivedere | README 18, 27 | DA FARE |
+| E3 | Lacune di posizione: Nike tedeschi, radar e batterie sovietiche, Patriot, anno 1986 incerto per alcune batterie | README 19, 21 | ricerca |
+| E4 | Missioni distribuite su tutto il teatro; accendere le batterie vicine con una missione pensata per un teatro difeso | mem | DA FARE, dopo 82 |
+| E5 | Aereo civile colpito per errore come esito del sistema | 06 §3.3 | DA FARE, dopo 82 e 84 |
+| E6 | Operazione aerea di fronte: altre ondate, disturbatori, A-50, diversivi, corridoi, fuoco amico al rientro | V §4.1 | DA FARE, dopo 84 |
+| E7 | Missioni di caccia: AWACS, rifornitori, RC-135, TR-1, intercettazioni, scorta | V §8.1 | DA FARE, dopo 80–82 |
+| E8 | Controllori: uno per centro, senza settori né stanchezza; a est la chiamata è «un fatto»; niente radar sul Baltico e oltre il bordo est | README 50 | DA FARE |
+| E9 | Rispondere alla radio a parole (emettere e identificarsi) | 06 §4 | DA FARE |
+| E10 | SPO-15 che sente il radar meteo dei civili | 06 §5, README 51 | DA FARE |
+| E11 | Contenitore inventato di disturbo delle radio civili (dichiarato tale) | 06 §8.4 | DA FARE, col nodo 83 o dopo |
+| E12 | Colonne che cercano un'altra strada, altre difese mobili, rete a 110 kV e limite di potenza, legenda degli elettrodotti | mem 28 | DA FARE |
+| E13 | Mondo per stagione e calendario; evacuazioni; aerei NATO sulle autostrade dopo una base colpita; piste d'emergenza sulle autostrade; sirene | 04 §2b, §7 | DA VERIFICARE, poi DA FARE |
+| E14 | Altri aerei che cadono nei modi del catalogo; ricarica dei lanciatori | 04 §2c, §2d | DA VERIFICARE |
+| E15 | Elicottero della ricerca fuori dai radar; missione di comando sul proprio rottame | README 66, 06 | DA FARE |
+| E16 | Missioni contro bersagli di comando con figure inventate: posti comando, convogli, elicotteri | mem | IN PARTE (Lauda) |
+| E17 | Traffico nautico, porti, treni | 04, 06 nodo 62 | DA FARE, con i teatri |
+
+### 4.F Aereo e sistemi
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| F1 | Avionica come sistema simulato completo, coi suoi danni e la pagina di stato rifatta | mem | IN PARTE (nodi 29–33): DA VERIFICARE che cosa manca |
+| F2 | Motore di danno a stadi progressivi (carico, fatica, temperatura, colpi, età del pezzo), dal seme | mem, nodo 58 | IN PARTE: DA VERIFICARE |
+| F3 | Motore fisico regolabile con preset e regolazione fine | mem, nodo 58 | DA VERIFICARE |
+| F4 | Liste di controllo d'atterraggio e d'emergenza, conseguenze di una voce saltata; frenata differenziale | 06 §6.1 | DA VERIFICARE |
+| F5 | Atterraggi fuori base, anche su piste improvvisate, con autorizzazione via radio | mem, 26 | DA FARE |
+| F6 | Getto del carico prima della pancia; la bomba intatta come prova | 06 §6 | DA VERIFICARE dopo il GETTO del nodo 75 |
+| F7 | Guasto della sequenza dei serbatoi come emergenza | V §3 | DA VERIFICARE |
+| F8 | Torretta: guasti per sortita, torretta bloccata fuori, bruciature del vidicon | 02 | DA VERIFICARE |
+| F9 | Salva di due bombe; autopilota d'attacco e di ripresa (`Ctrl+A`) | 02 §4, 05 §4.4 | DA FARE |
+| F10 | Relyef: voto per il Relyef ascoltato, Relyef che si guasta | mem | DA FARE |
+| F11 | Canopy: che cosa è realistico (rivestimento, luce, riflessi di notte); il dato del Prizrak come STIMA | mem | ricerca, poi nodo |
+| F12 | Montante della calotta più bello | mem 15 | DA FARE |
+| F13 | Firma acustica: il passaggio basso sentito da terra | V §6 | DA VERIFICARE |
+| F14 | Tasti degli MFD ancora tenui: TEL, SAL, RIAV, ORA, INS, CON | README 7, appendice A | DA VERIFICARE uno per uno |
+
+### 4.G Ricognizione
+
+Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto ancora da fare». Nessun nodo assegnato.
+
+| Sigla | Voce | Stato |
+|---|---|---|
+| G1 | Fotoregistratore FKP della torretta: scatto, contatore, 300 fotogrammi | DA FARE |
+| G2 | Nastro della torretta rivisto in volo; registratore che conserva il filmato | IN PARTE |
+| G3 | Contenitore di baia (nome provvisorio «Rakurs»): panoramica, obliqua, IR a righe, ELINT; firma delle finestrelle | DA FARE |
+| G4 | Fisica dell'immagine: risoluzione al suolo, mosso, foschia, grado di leggibilità, resa della pellicola | DA FARE |
+| G5 | Pagina RIC, strisce di copertura sulla carta, ellissi ELINT | DA FARE |
+| G6 | Fascicolo del bersaglio, sfogliabile nel briefing e in volo (pagina FASC), con gli errori dal seme | DA FARE |
+| G7 | Confronto, criteri, dichiarazione; identificazione positiva per livello di tensione | DA FARE |
+| G8 | Rientro: rapporto rapido, sviluppo, tavolo luminoso | DA FARE |
+| G9 | Valore dell'informazione e suo ingresso nella campagna | DA FARE |
+| G10 | Dieci tipi di missione di ricognizione; «Occhio della Rhön» | DA FARE (DA VERIFICARE il rapporto con `occhio_spento`) |
+| G11 | Simmetria: ricognitori NATO, satelliti sulla base, maskirovka, SOXMIS | DA FARE |
+| G12 | Raccolta ELINT come obiettivo; libreria degli emettitori con errori e lacune | IN PARTE (localizzatore del 77) |
+
+### 4.H Missioni, carriera, campagna, modalità
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| H1 | Missioni della vertical slice ancora assenti: «Nodo di Kirchheim», «Cavalleria a terra», «Fumo su Eichhof», «Occhio della Rhön» | V §16, 08 | DA FARE |
+| H2 | Nessuna missione usa `[carico]`; esercizi 1, 2 e 5 senza vento; nessuna missione notturna o col tempo vero volata per intero | README 75, 76, 35, 36 | DA FARE |
+| H3 | Voto che misuri esposizione, emissioni e precisione; pianificatore consapevole della firma | V §10.2–10.3 | DA FARE |
+| H4 | Carriera: gradi, classi, decorazioni, statistiche, pilota dopo un abbattimento | V §10.6 | DA FARE; ricerca sulle ore per classe |
+| H5 | Campagna dinamica: risorse, vittoria, serie di operazioni | V §10.7 | IN PARTE (teatro che persiste dal nodo 28) |
+| H6 | Missione procedurale dal seme con salvataggio e scambio; libreria di missioni | V §10.8 | IN PARTE |
+| H7 | Editor a strati: forze una per una, condizioni di vittoria, eventi; pacchetti di più missioni; codice partita per le missioni a mano; verifica delle date | V §10.8, README 0.72.5 | DA FARE |
+| H8 | Eventi in Lua isolato | V §15 | DA DECIDERE se serve ancora |
+| H9 | Difficoltà e regole di partita | README 45, 47 | DA VERIFICARE |
+| H10 | Enciclopedia interna, libretto di riconoscimento in volo, museo | mem, 04 §3.4 | DA FARE; licenze delle immagini storiche |
+| H11 | Achievement e statistiche cumulative | V §2.9 | DA FARE; dossier da scrivere |
+| H12 | Addestramento: direttore dei voli che parla | 06 nodo 71 | DA FARE |
+
+### 4.I Interfaccia, cockpit, carta
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| I1 | Comandi del cockpit ancora scollegati: PROGR., DISTURBO, IFF PERICOLO, IRST, modo vicino, IFF | README 0.72.4, 76 | si chiudono coi nodi 78, 80, 83 |
+| I2 | Carta: testo delle annotazioni, annotare in volo, legenda e filtri salvati, annotazioni nel replay, nomi del catalogo su PIAN e CART | README 22, 18 | DA FARE |
+| I3 | Simbologia della carta: molti segni sovietici sono STIMA; ferrovie dismesse; autostrade non controllate tratto per tratto | 20 | ricerca |
+| I4 | Cartellini sul mondo, sull'HUD, sulla carta e dentro gli schermi | README 44 | DA FARE |
+| I5 | Sezione nutrita per configurare e tarare joystick, pad e tastiera (D22) | mem | IN PARTE (nodi 45–47) |
+| I6 | Mascherina del tastierino: riconoscere il dispositivo dedicato; mini pad con stick | 02 §4.5, mem | DA VERIFICARE |
+| I7 | Ridisegno dei pulsanti del TCA | mem | alla fine, scelta dell'utente |
+| I8 | Vista F4; tavole col vecchio arco della calotta | 03 §7 | DA VERIFICARE |
+| I9 | Distanza passiva senza laser; i simboli dell'ILS-31 non applicati | README 12 | DA FARE |
+
+### 4.L Grafica
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| L1 | Illuminazione dinamica: missili, razzi, bruciatori | mem | DA FARE |
+| L2 | Incendi che si propagano, di notte | V §9, §16 | DA VERIFICARE |
+| L3 | Città: 4–5 edifici per ettaro contro 8–20 veri; lato RDT con gli stessi modelli; ponti a lunghezza fissa | README 37 | DA FARE |
+| L4 | Scie di condensazione, ghiaccio, pioggia sui radar, foschia sul laser; valichi illuminati; traffico stradale di notte | mem 36 | IN PARTE: DA VERIFICARE voce per voce |
+| L5 | Cirri stirati; bordi lisci vicino ai 45° | README 0.73.1, 65 | DA FARE con la rifinitura |
+| L6 | Modelli di tutte le armi e sagome della tavola 1b; FOTAB-250 e AGITAB senza modello | 04 §7, README 0.36.3 | IN PARTE |
+| L7 | Texture, color cycling (volume 2, capitolo G) | manuale | DA VERIFICARE |
+
+### 4.M Audio
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| M1 | Taratura a orecchio dei volumi | mem | serve l'ascolto dell'utente |
+| M2 | Voce di bordo (C1) | 07 | DA DECIDERE |
+| M3 | Suoni del mondo più largo: treni, porti, il resto; fari e radio del 1986 | 06 nodo 62, mem 33 | DA FARE |
+| M4 | Il russo delle voci radio da far rileggere | 06 nodo 63 | DA FARE |
+| M5 | Voci Piper fuori dal repository | README 63 | limite dichiarato |
+
+### 4.N Replay e strumenti
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| N1 | Replay: camera libera, camere sui mezzi, segnalibri, statistiche dal nastro; il volo interrotto chiudendo non si salva | README 8, manuale 15.8 | DA FARE |
+| N2 | Pagina REG: riavvolgi e riascolto; REG nel replay | 02 §4.3, manuale | DA FARE |
+| N3 | Il pilota di riferimento è una sola estrazione: un eco falso può cambiare l'esito | README 50 | limite dichiarato |
+| N4 | Collaudo del modello di volo sui casi pubblici della NASA | V §9 | DA VERIFICARE |
+| N5 | Studio degli originali in DOSBox | V §16 fase 2 | rimandato: servono gli eseguibili dall'utente |
+
+### 4.O Teatri e lingua
+
+| Sigla | Voce | Fonte | Stato |
+|---|---|---|---|
+| O1 | Fianco nord e Baltico; neutrali Svezia e Finlandia come spazio aereo | V §11 | DA FARE |
+| O2 | Fianco sud, Iran, Golfo 1987–88; marine | V §11, 04 | DA FARE |
+| O3 | Catalogo dei mezzi per quei teatri | 04 | DA FARE |
+| O4 | Inglese selezionabile; tabelle di traduzione | V §12 | a progetto finito; DA VERIFICARE lo stato delle tabelle |
+
+### 4.P Manuale
+
+| Sigla | Voce | Stato |
+|---|---|---|
+| P1 | Nodo 77: volume 1 capitoli 2, 3, 7, 9; volume 2 schede delle armi, D1, D2; glossario; con A7–A10 | DA FARE ora |
+| P2 | Volume 2: D3 (aria-aria) col nodo 81, D4 (contromisure) col nodo 83 | DA FARE nei nodi |
+| P3 | Volume 3, capitolo 7: fermo alla 0.72.6 | DA FARE (A8, A10) |
+| P4 | Rilettura dei tre volumi contro il motore, come quella che ha prodotto la 0.73.1 | DA FARE alla fine del programma armi |
+| P5 | Volume 1, capitolo 8: da riscrivere quando arriva la ricognizione | con la tappa G |
+
+### 4.Q Lacune di ricerca
+
+Ogni dossier ha il suo elenco di lacune (sezione finale o tabella «pronto / manca»). Non si colmano tutte: si riprendono quando un nodo ne ha bisogno, al passo 2. Le più pesanti per i nodi vicini:
+
+| Sigla | Lacuna | Dossier | Serve a |
+|---|---|---|---|
+| Q1 | Tempi d'aggancio, settori dell'N010, falsi bersagli dell'IRST, designazione dal casco, durata del refrigerante | 33 §6 | 78, 80 |
+| Q2 | Resistenza dello sportello, gas nei motori, dispersione della raffica, salita alla cadenza | 33 §6 | 79 |
+| Q3 | Spinte e resistenze dei missili, volo guidato dell'R-73, AKU-470 | 29 §15 | 81 |
+| Q4 | Limiti di g, cercatori, inviluppi delle armi NATO; ricariche; autorizzazione al fuoco in pace | 30 §10 | 82 |
+| Q5 | Chaff, bengala, disturbatori (ALQ, Gardeniya, Sorbtsiya); sensibilità della Beryoza | 02, 06, 31 | 83 |
+| Q6 | Ripartizione Kub/Osa, interrogatori Parol' dei SAM, tempi di ricarica, posizioni | 32 §10 | 84 |
+| Q7 | Manuali d'interpretazione, macchine fotografiche, forma del fascicolo | 18 | G |
+| Q8 | Ore di volo per classe, tempi nei gradi | 05 | H4 |
+| Q9 | Un manuale di volo vero di riferimento | 29, 33, 25 | tutti |
+
+Dossier ancora da scrivere: audio reale; achievement e statistiche; canopy (F11).
+
+### 4.R Verifiche a mano
+
+L'utente ha chiesto il 5/11 di non riproporle a ogni nodo. Restano annotate come non verificate; si raccolgono in una sola sessione di prova quando l'utente lo decide.
+
+- Notte: taratura da giudicare su uno schermo vero; nessuna missione notturna volata per intero.
+- Tempo vero: nessuna missione volata per intero.
+- Versioni 0.59.1–0.62 (fisiologia, atterraggio, eiezione, suono): non volate né ascoltate.
+- Musica, voci, intro e video: non ascoltati né visti in movimento.
+- Esercizi dell'addestramento: non volati a mano.
+- Carta da stampare: non stampata.
+- TCA: provato solo il profilo.
+- Guidate del nodo 77: provate solo dalle prove automatiche.
+
+### 4.S Voci chiuse dall'utente, da non riproporre
+
+Rifornimento in volo. Video promozionale. Terzo display. Sguardo libero. Cassette e dispensatori (RBK-250, RBK-500, BKF). Kh-25ML, Kh-25MR, Kh-25MP, Kh-27PS, Kh-23, Kh-23M e ogni arma a comando. KAB-1500TK. R-27T e R-24. Kh-29L fuori dal carico (dati e codice tenuti; si riapre solo se un giorno designa qualcun altro). Rapier fuori dal motore.
+
+### 4.T Fermati da un filtro di sicurezza
+
+Restano fermi. Non si riformulano e non si spostano.
+
+| Data | Pezzo | Conseguenza |
+|---|---|---|
+| 5/11/2026 | Codice di sgancio e guida del vecchio nodo 29 | superato: carico e sgancio rifatti da zero nei nodi 73–76 |
+| 8/11/2026 | Spoletta a tempo e area coperta delle cassette RBK | cassette fuori dal lotto |
+| 8/11/2026 | Cariche cave delle sottomunizioni | fuori, come le cassette |
+| 8/11/2026 | Motore e testata del Rapier | Rapier fuori dal motore |
+| 9/11/2026 | Nodo 77 a metà taratura delle prove dei cercatori TV | ripreso dall'utente la sera dal ramo parcheggiato; completato senza altri blocchi |
+
+## 5. Percorso
+
+### Tappa 0 — Chiudere il nodo 77 e allineare (ora)
+
+1. Controlli finali sul nodo 77 dopo l'uscita della Kh-29L (passo 6).
+2. Sessione del manuale: P1 con A7–A10.
+3. Registro (A4, A5), `LEGGIMI.txt`, commit, tag `v0.77.0`, post per X.
+4. Correzione 0.77.1: D1 e D2.
+5. Redazione: A3, A6, A11, A13; decisione su A14.
+
+### Tappa 1 — Programma armi, nodi 78–84
+
+Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ricerca indicata.
+
+| Nodo | Prima del codice | Voci del catalogo che chiude |
+|---|---|---|
+| 78 | Q1; verificare B2 | B78, I1 (IRST, IFF) |
+| 79 | Q2; decidere B3 | B79 |
+| 80 | Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
+| 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
+| 82 | Q4; decidere C10 | B82, B7, B9, B10, D19 in parte |
+| 83 | Q5; scrivere il progetto, che oggi non esiste | B83, D20, I1, E11, P2 (D4) |
+| 84 | Q6; conferma C2 | B84, D19 |
+
+Alla fine della tappa: rilettura del manuale contro il motore (P4), con la correzione che ne esce.
+
+### Tappa 2 — Vertical slice e versione 1.0.0
+
+1. Ricognizione: che cosa manca alla slice della visione §16 dopo il nodo 84.
+2. Le missioni mancanti (H1), ognuna col suo carico (H2).
+3. Accendere il teatro difeso in una missione pensata per esso (E4).
+4. Una sessione di verifiche a mano con l'utente (§4.R).
+5. Decisione C13: dichiarare la 1.0.0.
+
+### Tappa 3 — Ricognizione
+
+Decisioni C5 e C8, ricerca Q7, poi tre o quattro nodi: fotoregistratore e fisica dell'immagine (G1, G2, G4); contenitore di baia e pagina RIC (G3, G5, G12); fascicolo e identificazione (G6, G7); rientro, tavolo luminoso e valore dell'informazione (G8, G9); missioni e simmetria (G10, G11). Manuale: P5.
+
+### Tappa 4 — Mondo popolato
+
+Prima gli strumenti (D12, D13), poi il teatro a lotti (E1, E2, E3), poi ciò che ci vive sopra: E5, E6, E7, E8, E12, E13, E14, E15, E16, con D10 e D11.
+
+### Tappa 5 — Aereo, danno e fisica
+
+Una ricognizione scioglie i DA VERIFICARE di F1–F8 e D15, poi i nodi: avionica e danno (F1, F2, F3), emergenze e atterraggi (F4, F5, F6, F7), torretta e autopiloti (F8, F9, D7, D8, D9), Relyef (F10), volo (D3, D4, D16).
+
+### Tappa 6 — Interfaccia e carta
+
+I2, I3, I4, I5 con D22, I6, I8, I9; replay (N1, N2).
+
+### Tappa 7 — Carriera, campagna, modalità
+
+Ricerca Q8, decisione H8, poi H3, H4, H5, H6, H7, H9, H10, H11, H12.
+
+### Tappa 8 — Luce, grafica, audio
+
+F11 e F12 (ricerca sul canopy), L1–L7, D14, D17, M1–M4, C1.
+
+### Tappa 9 — Altri teatri
+
+O1, O2, O3, E17. Ogni teatro è un programma a sé, con la sua ricerca.
+
+### Tappa 10 — Rifinitura e inglese
+
+O4, I7, C6, C9, N4, N5 se l'utente porta gli eseguibili, l'ultima rilettura del manuale.
+
+## 6. Che cosa serve dall'utente, in ordine
+
+1. Adesso: A14 (i file non tracciati).
+2. Prima del nodo 79: B3.
+3. Prima del nodo 82: C10 (parte NATO).
+4. Prima del nodo 84: C2 e C10 (parte amica).
+5. Alla fine del programma armi: C12 (l'ordine delle tappe 2–10) e una sessione di verifiche a mano.
+6. Quando capita: C1 (la voce), M1 (l'ascolto dei volumi), B6, B8.
+
+## 7. Come si tiene aggiornato
+
+- A ogni nodo chiuso (passo 8): le voci chiuse passano in fondo alla loro tabella con la versione che le ha chiuse; le voci nuove trovate dalla consegna entrano con una sigla nuova.
+- Un DA VERIFICARE diventa DA FARE, IN PARTE o chiuso solo dopo aver guardato il codice, e si scrive dove.
+- Le decisioni dell'utente vanno nel registro del piano del blocco (`docs/07` §7 per le armi) e qui cambia solo lo stato.

@@ -454,6 +454,8 @@ che c'è già e sono le armi delle missioni a basso profilo. Proposta raccomanda
 aria-superficie, poi i sensori passivi, il cannone, il radar e i missili aria-aria**. I nodi NATO, contromisure e amici scalano di
 quattro; la 77b diventa il nodo 77.
 
+**Nota del 9/11/2026.** La riga 77 qui sotto e il §3.7 sono il progetto com'era prima delle decisioni dell'8 e del 9/11. Il lotto del nodo 77 è: Kh-29T, KAB-500Kr, KAB-1500L, Kh-58. Fuori: Kh-25MP, Kh-27PS, Kh-25MR, Kh-23 e Kh-23M (niente armi a comando), e la Kh-29L, tolta dal carico il 9/11 perché dalla baia aperta il suo cercatore non vede la macchia del laser della torretta. Valgono le istruzioni di `docs/07` §6 e il suo registro; lo stato di ogni voce è in `docs/09_catalogo_e_percorso.md`.
+
 | Nodo | Versione | Contenuto | File | Prove | Dipende da |
 |---|---|---|---|---|---|
 | **76** | 0.76.0 | **Aggancio e puntamento.** `Traccia` e bersaglio designato; stati comuni; la torretta portata dentro senza cambiarne il comportamento; HUD ATT-ZEM col cursore, rombi filtrati, aggancio dall'HUD, FOTO; pagina ARMA vera; ВПУ, ВОЗД.–ЗЕМЛЯ, armamento inserito collegato; grilletto a due scatti e pulsante di lancio; ПР e ОТВ; voce | `app/aggancio.{hpp,cpp}` (nuovo), `volo_bersagli.cpp`, `volo_hud.cpp`, `volo_mfd.cpp`, `volo_comandi.cpp`, `replay.cpp`, `regole.*`, `data/comandi` | traccia e passaggi coerenti e no; aggancio dall'HUD con torretta fuori e dentro; la KAB-500L uguale bit per bit; nastri di prima fedeli; impronta | 75 |
