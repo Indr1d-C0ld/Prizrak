@@ -194,6 +194,10 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Le scritte dell'HUD che si coprivano (correzione 0.76.1)
+
+Solo disegno (`app/volo_hud.cpp`): in ATT-ZEM «ATT-ZEM KAB-500L ×1» copriva i numeri della prua. Le scritte fisse si scrivono prima e ne resta il rettangolo (`scritte_hud`); la fascia della prua (`fascia_prue_hud`, 109 × 30 punti, ±15° per parte, prima a sinistra 20°) è vietata, e le colonne in alto a sinistra e a destra si scrivono per ultime, ogni riga dieci punti più giù finché non urta niente; alla fine il fondo dietro le scritte si pulisce, così le linee della scala di beccheggio non le attraversano, e i numeri della scala saltano dove coprirebbero una scritta (il «-10» su VY). Spostate: la guida d'atterraggio a sinistra di dieci punti più su (la terza riga copriva M), la sorgente della distanza (Л, В, С) sopra VY invece che sulla sua riga, la richiesta d'autenticazione sotto la fascia. La prova disegna l'HUD in ogni modo, coi nomi d'arma più lunghi, a quattro prue e a regola accesa e spenta (385 HUD): nessuna scritta nella fascia né in un'altra. Impronta del pilota invariata (B11DD66B7D36DB3C).
+
 ### Aggancio e puntamento (nodo 76, 0.76.0)
 
 Piano in `docs/07_progetto_armi_e_balistica.md` §6 «Nodo 76» e `docs/08_progetto_puntamento_e_cannone.md` §3, §5, §7 e la riga 76 del §8, con le decisioni del §10. Volume 1, capitolo 7 (§7.8), capitolo 9 (§9.10–§9.12), capitolo 2, appendice A; volume 2, D1.3.5, D1.6 e D2.3.2; glossario.

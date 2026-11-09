@@ -429,9 +429,9 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
         const int quarti = colpi * 4 / 150;
         std::string q;
         for (int i = 0; i < 4; ++i) q += i < quarti ? "■" : "□";
-        a14_.disegna(t, cx, r.y + 42, "ВПУ", chiaro, Allinea::centro);
-        fosforo_.disegna(t, cx, r.y + 58, std::string(MODI[std::clamp(modo_cannone_, 0, 2)]) + " " + std::to_string(colpi), verde, Allinea::centro);
-        fosforo_.disegna(t, cx, r.y + 68, std::string(sportello_modo_ == 0 ? "CH" : sportello_modo_ == 1 ? "AUT" : "APR") + (vpu_pronto() ? "" : vpu_ ? " VPU " + numero(VPU_S - vpu_s_, 0) : " VPU SPENTO"), verde, Allinea::centro);
+        scritta_hud(t, a14_, cx, r.y + 42, "ВПУ", chiaro, Allinea::centro);
+        scritta_hud(t, fosforo_, cx, r.y + 58, std::string(MODI[std::clamp(modo_cannone_, 0, 2)]) + " " + std::to_string(colpi), verde, Allinea::centro);
+        scritta_hud(t, fosforo_, cx, r.y + 68, std::string(sportello_modo_ == 0 ? "CH" : sportello_modo_ == 1 ? "AUT" : "APR") + (vpu_pronto() ? "" : vpu_ ? " VPU " + numero(VPU_S - vpu_s_, 0) : " VPU SPENTO"), verde, Allinea::centro);
         for (int i = 0; i < 4; ++i) {
             const int x = cx - 14 + i * 8;
             if (i < quarti) t.rettangolo_pieno(x, r.y + 78, 6, 4, verde);
@@ -469,25 +469,26 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
                     t.linea(ix + (bx - ix) * k / 12, iy + (by - iy) * k / 12, ix + (bx - ix) * (k + 1) / 12, iy + (by - iy) * (k + 1) / 12, verde);
         }
         const int rx = r.x + r.w / 2 + 6;
-        fosforo_.disegna(t, rx, r.y + r.h - 34, di->nome + " " + numero(caduta_s_, 1) + " S", verde, Allinea::centro);
+        scritta_hud(t, fosforo_, rx, r.y + r.h - 34, di->nome + " " + numero(caduta_s_, 1) + " S", verde, Allinea::centro);
         if (des.valido) {
             const double dl = std::hypot((*impatto_)[0] - des.x, (*impatto_)[1] - des.y);
-            fosforo_.disegna(t, rx, r.y + r.h - 24, "SCARTO " + numero(dl, 0) + " M", verde, Allinea::centro);
+            scritta_hud(t, fosforo_, rx, r.y + r.h - 24, "SCARTO " + numero(dl, 0) + " M", verde, Allinea::centro);
         } else {
-            fosforo_.disegna(t, rx, r.y + r.h - 24, "NESSUN DESIGNATO", verde, Allinea::centro);
+            scritta_hud(t, fosforo_, rx, r.y + r.h - 24, "NESSUN DESIGNATO", verde, Allinea::centro);
         }
-        if (!armamento_) fosforo_.disegna(t, rx, r.y + r.h - 14, "ARMAMENTO DISINSERITO", verde, Allinea::centro);
+        if (!armamento_) scritta_hud(t, fosforo_, rx, r.y + r.h - 14, "ARMAMENTO DISINSERITO", verde, Allinea::centro);
     }
-    // ПР lampeggia, ОТВ fisso; a destra del centro, sopra l'indice. La sorgente della distanza sotto il nastro della quota
-    if (pr_ && (passi_ / 10) % 2 == 0) a14_.disegna(t, cx + 30, r.y + 56, "ПP", chiaro, Allinea::centro);
-    if (otv_) a14_.disegna(t, cx - 30, r.y + 56, "OTB", chiaro, Allinea::centro);
+    // ПР lampeggia, ОТВ fisso; a destra del centro, sopra l'indice. La sorgente della distanza sotto il nastro della quota, sopra VY
+    // (fino alla 0.76.0 a r.y + r.h − 44, sulla riga di VY)
+    if (pr_ && (passi_ / 10) % 2 == 0) scritta_hud(t, a14_, cx + 30, r.y + 56, "ПP", chiaro, Allinea::centro);
+    if (otv_) scritta_hud(t, a14_, cx - 30, r.y + 56, "OTB", chiaro, Allinea::centro);
     if (m == ModoHud::att_zem && (des.valido || libera || o.obiettivo)) {
         const char* sorgente = macchia_ ? "Л" : avionica_.funziona(Avionica::radioaltimetro) ? "В" : "С";
-        fosforo_.disegna(t, r.x + r.w - 4, r.y + r.h - 44, sorgente, verde, Allinea::destra);
+        scritta_hud(t, fosforo_, r.x + r.w - 4, r.y + r.h - 54, sorgente, verde, Allinea::destra);
     }
     // la frase della voce di bordo, finché si dice
     if (voce_.adesso() >= 0 && static_cast<double>(passi_) / 60.0 < voce_.fino())
-        fosforo_.disegna(t, cx, r.y + r.h - 96, testo_frase(static_cast<Frase>(voce_.adesso())), chiaro, Allinea::centro);
+        scritta_hud(t, fosforo_, cx, r.y + r.h - 96, testo_frase(static_cast<Frase>(voce_.adesso())), chiaro, Allinea::centro);
     t.togli_ritaglio();
 }
 

@@ -396,7 +396,8 @@ void VoloProva::disegna_autenticazione(Tela& t, const Rettangolo& r) const {
     const int resta = std::max(0, static_cast<int>(auth_.scade_fra(static_cast<double>(passi_) / 60.0)));
     if (auth_.chiede_secondo()) std::snprintf(b, sizeof b, "AUT? EMERGENZA, SFIDA %d  %d:%02d", auth_.sfida(), resta / 60, resta % 60);
     else std::snprintf(b, sizeof b, "AUT? CODICE DI MISSIONE  %d:%02d", resta / 60, resta % 60);
-    fosforo_.disegna(t, r.x + r.w / 2, r.y + 28, b, chiaro, Allinea::centro);
+    // sotto la fascia della prua (fino alla 0.76.0 a r.y + 28, dentro)
+    scritta_hud(t, fosforo_, r.x + r.w / 2, r.y + 34, b, chiaro, Allinea::centro);
 }
 
 namespace {

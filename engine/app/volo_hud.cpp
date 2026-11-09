@@ -53,6 +53,23 @@ void scala_nastro(Tela& t, const Carattere& f, int x, int yc, double v, int fuor
 
 }  // namespace
 
+Rettangolo VoloProva::rettangolo_scritta(const Carattere& f, int x, int y, const std::string& s, Allinea al) {
+    const int w = f.misura(s);
+    return {al == Allinea::sinistra ? x : al == Allinea::centro ? x - w / 2 : x - w, y, w, f.altezza()};
+}
+
+bool VoloProva::scritta_libera(const Rettangolo& q) const {
+    // libera se non entra nella fascia della prua né in un'altra scritta: toccarsi va bene, sovrapporsi no
+    auto urta = [&q](const Rettangolo& o) { return q.x < o.x + o.w && o.x < q.x + q.w && q.y < o.y + o.h && o.y < q.y + q.h; };
+    if (urta(fascia_prue_)) return false;
+    return std::none_of(scritte_hud_.begin(), scritte_hud_.end(), [&](const ScrittaHud& o) { return urta(o.r); });
+}
+
+void VoloProva::scritta_hud(Tela& t, const Carattere& f, int x, int y, const std::string& s, std::uint8_t c, Allinea al) const {
+    scritte_hud_.push_back({rettangolo_scritta(f, x, y, s, al), s, &f, x, y, c, al});
+    f.disegna(t, x, y, s, c, al);
+}
+
 std::optional<double> VoloProva::scarto_laterale() const {
     // impatto previsto meno bersaglio, di traverso alla rotta al suolo: positivo = la bomba cadrebbe a destra del bersaglio
     if (!impatto_ || !punto_ || !torretta_fuori()) return std::nullopt;
@@ -272,7 +289,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
     const bool in_volo = !bombe_.empty() && t_impatto_;
     if (in_volo) {
         const bool guidata = std::any_of(bombe_.begin(), bombe_.end(), [](const Ordigno& b) { return b.guidato; });
-        fosforo_.disegna(t, cx, riga_fine, "KAB T−" + numero(*t_impatto_, 0) + (guidata ? " G" : ""), verde, Allinea::centro);
+        scritta_hud(t, fosforo_, cx, riga_fine, "KAB T−" + numero(*t_impatto_, 0) + (guidata ? " G" : ""), verde, Allinea::centro);
     }
     const bool acceso = o.attacco || baie_aperte_ || baie_moto_ > 0.0 || sistemi_.torretta_guasta();
     if (!acceso || !kab_ || kab_rimaste_ <= 0 || !impatto_) {
@@ -300,9 +317,9 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             const int qx = ix + (bx - ix) * (k + 1) / 12, qy = iy + (by - iy) * (k + 1) / 12;
             t.linea(ax, ay, qx, qy, verde);
         }
-    fosforo_.disegna(t, cx, r.y + r.h - 34, "CADUTA " + numero(caduta_s_, 1) + " S", verde, Allinea::centro);
+    scritta_hud(t, fosforo_, cx, r.y + r.h - 34, "CADUTA " + numero(caduta_s_, 1) + " S", verde, Allinea::centro);
     if (o.sgancio != Sgancio::niente)
-        fosforo_.disegna(t, cx, r.y + r.h - 24, "LUN " + scarto_testo(o.scarto_m) + " LAT " + scarto_testo(o.laterale_m), verde, Allinea::centro);
+        scritta_hud(t, fosforo_, cx, r.y + r.h - 24, "LUN " + scarto_testo(o.scarto_m) + " LAT " + scarto_testo(o.laterale_m), verde, Allinea::centro);
     if (!in_volo) {
         std::string riga;
         switch (o.sgancio) {
@@ -316,9 +333,9 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             case Sgancio::torretta: riga = "TORRETTA NON TIENE: CABRA"; break;
             default: break;
         }
-        if (!riga.empty()) fosforo_.disegna(t, cx, riga_fine, riga, verde, Allinea::centro);
+        if (!riga.empty()) scritta_hud(t, fosforo_, cx, riga_fine, riga, verde, Allinea::centro);
     }
-    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) a14_.disegna(t, r.x + r.w / 2, r.y + 56, "SGANCIO", verde, Allinea::centro);
+    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) scritta_hud(t, a14_, r.x + r.w / 2, r.y + 56, "SGANCIO", verde, Allinea::centro);
     t.togli_ritaglio();
 }
 
@@ -387,11 +404,11 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
         }
     std::string id = testo_identificazione().substr(0, 12);
     for (auto& ch : id) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
-    if (!id.empty()) fosforo_.disegna(t, rx + 3, ry + 2, id, identificazione_.stato == Identificazione::Stato::identificato ? chiaro : verde, Allinea::sinistra);
-    fosforo_.disegna(t, rx + 3, ry + 11, o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : "D --", verde, Allinea::sinistra);
-    fosforo_.disegna(t, rx + 3, ry + 20, o.sorvolo_s >= 0.0 ? "T " + minuti_secondi(o.sorvolo_s) : "T --:--", verde, Allinea::sinistra);
-    fosforo_.disegna(t, rx + 3, ry + 29, "A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true), verde, Allinea::sinistra);
-    fosforo_.disegna(t, rx + 3, ry + 39, stato_torretta(), punto_ ? chiaro : verde, Allinea::sinistra);
+    if (!id.empty()) scritta_hud(t, fosforo_, rx + 3, ry + 2, id, identificazione_.stato == Identificazione::Stato::identificato ? chiaro : verde, Allinea::sinistra);
+    scritta_hud(t, fosforo_, rx + 3, ry + 11, o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : "D --", verde, Allinea::sinistra);
+    scritta_hud(t, fosforo_, rx + 3, ry + 20, o.sorvolo_s >= 0.0 ? "T " + minuti_secondi(o.sorvolo_s) : "T --:--", verde, Allinea::sinistra);
+    scritta_hud(t, fosforo_, rx + 3, ry + 29, "A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true), verde, Allinea::sinistra);
+    scritta_hud(t, fosforo_, rx + 3, ry + 39, stato_torretta(), punto_ ? chiaro : verde, Allinea::sinistra);
     t.togli_ritaglio();
 }
 
@@ -401,10 +418,15 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.imposta_ritaglio(r);
     t.rettangolo_pieno(r.x, r.y, r.w, r.h, 0);
     t.togli_ritaglio();
+    scritte_hud_.clear();
+    numeri_prue_.clear();
+    fascia_prue_ = {};
     if (!avionica_.funziona(Avionica::hud)) return;   // il vetro resta vuoto
     // i simboli proiettati, poi i nastri di velocità a sinistra e di quota a destra con i riquadri (unità sovietiche), la prua in alto con
     // il punto di rotta e l'obiettivo; in alto a sinistra il modo e lo stato dei sistemi, in alto a destra il punto di rotta, in basso i
-    // valori e al centro avvisi e sgancio (tavola 3)
+    // valori e al centro avvisi e sgancio (tavola 3). Dalla 0.76.1 le scritte fisse si scrivono prima, e le colonne degli angoli per
+    // ultime: ogni riga scende di dieci punti finché non urta la fascia della prua o un'altra scritta. I numeri della scala di beccheggio,
+    // che si muovono col mondo, saltano dove coprirebbero una scritta
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6);
     const SituazioneAttacco o = situazione_attacco();
     t.imposta_ritaglio(r);
@@ -419,7 +441,13 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         const double e = elev_deg * G, p = prua_deg * G;
         return proietta_dir({std::sin(p) * std::cos(e), std::cos(p) * std::cos(e), std::sin(e)}, sx, sy);
     };
-    // scala di beccheggio: l'orizzonte lungo, poi ogni 5° (tratteggiate sotto l'orizzonte), numeri ogni 10°
+    // scala di beccheggio: l'orizzonte lungo, poi ogni 5° (tratteggiate sotto l'orizzonte), numeri ogni 10° (scritti alla fine)
+    struct NumeroScala {
+        int x, y;
+        std::string s;
+        Allinea al;
+    };
+    std::vector<NumeroScala> numeri_becc;
     const int base = static_cast<int>(std::floor(a.becc / 5.0)) * 5;
     for (int pe = base - 15; pe <= base + 20; pe += 5) {
         if (pe < -85 || pe > 85) continue;
@@ -437,8 +465,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
                 t.linea(x0, y0, x1, y1, verde);
             }
             if (pe != 0) t.linea_verticale(x1, std::min(y1, y1 + (pe > 0 ? 3 : -3)), std::max(y1, y1 + (pe > 0 ? 3 : -3)), verde);
-            if (pe != 0 && pe % 10 == 0) fosforo_.disegna(t, x1 + (lato > 0 ? 4 : -4), y1 - 3, std::to_string(pe), verde,
-                                                     lato > 0 ? Allinea::sinistra : Allinea::destra);
+            if (pe != 0 && pe % 10 == 0) numeri_becc.push_back({x1 + (lato > 0 ? 4 : -4), y1 - 3, std::to_string(pe), lato > 0 ? Allinea::sinistra : Allinea::destra});
         }
     }
     // asse dell'aereo e vettore velocità
@@ -474,13 +501,18 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             }
         }
     }
-    // prua in alto, con le tacche ogni 5°
+    // prua in alto, con le tacche ogni 5°, 15° per parte (fino alla 0.76.0 a sinistra si arrivava a 20°). La fascia tiene i numeri, le
+    // tacche e, sotto, i segni fermi al bordo a 17°: le scritte non ci entrano
     const int py = r.y + 4, centro = r.x + r.w / 2;
     const double prua = std::fmod(a.prua + 360.0, 360.0);
-    for (int g = static_cast<int>(std::floor(prua / 5.0)) * 5 - 15; g <= prua + 15; g += 5) {
+    fascia_prue_ = {centro - 54, py, 109, 30};
+    for (int g = static_cast<int>(std::ceil((prua - 15.0) / 5.0)) * 5; g <= prua + 15; g += 5) {
         const int x = centro + static_cast<int>(std::lround((g - prua) * 3.0));
         t.linea_verticale(x, py + 10, py + (g % 10 == 0 ? 14 : 12), verde);
-        if (g % 10 == 0) fosforo_.disegna(t, x, py, numero(std::fmod(g / 10.0 + 36.0, 36.0), 0), verde, Allinea::centro);
+        if (g % 10 != 0) continue;
+        const std::string n = numero(std::fmod(g / 10.0 + 36.0, 36.0), 0);
+        numeri_prue_.push_back({rettangolo_scritta(fosforo_, x, py, n, Allinea::centro), n});
+        fosforo_.disegna(t, x, py, n, verde, Allinea::centro);
     }
     t.linea_verticale(centro, py + 16, py + 19, verde);
     auto sul_nastro = [&](double ril) {
@@ -510,6 +542,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     }
     // il prossimo punto di rotta: un cappelletto sul nastro, un triangolo sul terreno se è nel campo; in alto a destra la sigla, la distanza
     // in km, il tempo a questa velocità e il ritardo sul piano
+    std::vector<std::string> a_destra;   // la colonna in alto a destra, scritta alla fine
     if (const auto guida = punto_guida()) {   // in RIT la base
         Punto pr = *guida;
         pr.x -= avionica_.errore_nav_x(), pr.y -= avionica_.errore_nav_y();   // l'HUD lo mette dove lo crede l'inerziale
@@ -526,13 +559,13 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             t.linea(sx + 4, sy - 6, sx, sy, verde);
         }
         const double dist = std::hypot(pr.x - a.x, pr.y - a.y);
-        fosforo_.disegna(t, r.x + r.w - 4, py, "PR " + pr.nome + " " + numero(dist / 1000.0, 1), verde, Allinea::destra);
+        a_destra.push_back("PR " + pr.nome + " " + numero(dist / 1000.0, 1));
         const double chiude = dist > 1.0 ? (vel[0] * (pr.x - a.x) + vel[1] * (pr.y - a.y)) / dist : 0.0;
         if (chiude > 5.0) {
             const double arrivo = dist / chiude;
             std::string riga = minuti_secondi(arrivo);
             if (pr.tempo_s >= 0.0) riga += " " + ritardo_testo(tempo() + arrivo - pr.tempo_s);
-            fosforo_.disegna(t, r.x + r.w - 4, py + 10, riga, verde, Allinea::destra);
+            a_destra.push_back(riga);
         }
     }
     // La guida d'atterraggio (dossier 25 §P6): dove andare, e sul finale le barre. Niente distanza misurata: quella che si legge è dell'inerziale
@@ -545,10 +578,11 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         const F fa = guida_.fase();
         const char* TESTO = fa == F::virata1 ? "VIR 1 600 M 600 KM/H CARR SU" : fa == F::virata2 ? "VIR 2 600 M 600 KM/H" : fa == F::virata3 ? "VIR 3 CARRELLO 500 KM/H" : fa == F::virata4 ? "VIR 4 FLAP 450 KM/H" : "FINALE";
         std::snprintf(b, sizeof b, "%s %.1f", guida_.pista().prmg ? "PRMG" : "VISTA", std::hypot(gl.lungo, gl.lato) / 1000.0);
-        fosforo_.disegna(t, r.x + 4, r.y + r.h - 44, b, verde);
-        fosforo_.disegna(t, r.x + 4, r.y + r.h - 34, TESTO, verde);
+        // sopra Mach e G (fino alla 0.76.0 la terza riga ci entrava)
+        scritta_hud(t, fosforo_, r.x + 4, r.y + r.h - 54, b, verde);
+        scritta_hud(t, fosforo_, r.x + 4, r.y + r.h - 44, TESTO, verde);
         std::snprintf(b, sizeof b, "V %.0f %.0f %.0f", vv[0], vv[1], vv[2]);
-        fosforo_.disegna(t, r.x + 4, r.y + r.h - 24, b, verde);
+        scritta_hud(t, fosforo_, r.x + 4, r.y + r.h - 34, b, verde);
         // il segno di dove andare
         const auto q = guida_.punto_mondo(fa == F::finale ? F::finale : fa);
         const double brg = std::atan2(q[0] - a.x, q[1] - a.y) / G;
@@ -559,14 +593,14 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         }
         if (guida_.agganciata()) {
             // gli indici K e G dicono che c'è il segnale. Le barre: comando, vai verso la barra. ±2,5° e ±0,7° a fondo scala: oltre resta inchiodata e lampeggia
-            fosforo_.disegna(t, gx - 62, gy - 44, "K", verde);
-            fosforo_.disegna(t, gx + 56, gy - 44, "G", verde);
+            scritta_hud(t, fosforo_, gx - 62, gy - 44, "K", verde);
+            scritta_hud(t, fosforo_, gx + 56, gy - 44, "G", verde);
             const double ck = std::clamp(gl.course / 2.5, -1.0, 1.0), sk = std::clamp(gl.sentiero / 0.7, -1.0, 1.0);
             const bool lampeggia = passi_ % 30 < 15;
             if (std::abs(ck) < 1.0 || lampeggia) t.linea(gx - static_cast<int>(ck * 50.0), gy - 40, gx - static_cast<int>(ck * 50.0), gy + 40, verde);
             if (std::abs(sk) < 1.0 || lampeggia) t.linea(gx - 40, gy + static_cast<int>(sk * 40.0), gx + 40, gy + static_cast<int>(sk * 40.0), verde);
             t.cornice(gx - 3, gy - 3, 7, 7, verde);
-            if (marker_ != 0) fosforo_.disegna(t, gx, gy + 48, marker_ == 1 ? "ESTERNO" : "INTERNO", verde, Allinea::centro);
+            if (marker_ != 0) scritta_hud(t, fosforo_, gx, gy + 48, marker_ == 1 ? "ESTERNO" : "INTERNO", verde, Allinea::centro);
         }
     }
     // con un filtro scelto, i sei più vicini di quel tipo davanti a sé: un segno piccolo, dove la lista dice che stanno. Senza filtro sarebbero troppi
@@ -603,10 +637,10 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
                     t.linea(sx, sy + oy * 8, sx + ox * 3, sy + oy * 5, verde);
                 }
         }
-        fosforo_.disegna(t, r.x + r.w - 4, py + 20, "BER " + numero(dist / 1000.0, 1), verde, Allinea::destra);
+        a_destra.push_back("BER " + numero(dist / 1000.0, 1));
         std::string nome = b.nome.substr(0, 16);
         for (auto& ch : nome) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
-        fosforo_.disegna(t, r.x + r.w - 4, py + 30, nome, verde, Allinea::destra);
+        a_destra.push_back(nome);
     }
     // velocità indicata (km/h) e quota (m), nastri e riquadri
     const int ym = r.y + r.h / 2 - 6, yc = ym + 5;
@@ -620,6 +654,8 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     b10_.disegna(t, r.x + 6, ym, v, verde, Allinea::sinistra);
     t.cornice(r.x + r.w - 10 - b10_.misura(h), ym - 3, b10_.misura(h) + 8, 16, verde);
     b10_.disegna(t, r.x + r.w - 6, ym, h, verde, Allinea::destra);
+    scritte_hud_.push_back({{r.x + 2, ym - 3, b10_.misura(v) + 8, 16}, v});   // i riquadri, con la cornice
+    scritte_hud_.push_back({{r.x + r.w - 10 - b10_.misura(h), ym - 3, b10_.misura(h) + 8, 16}, h});
     // la quota impostata del SAU: la marca sul nastro e il numero in cima
     const ModoSau sau = aereo_.modo_sau();
     if (sau == ModoSau::quota || sau == ModoSau::circuito || sau == ModoSau::rotta) {
@@ -628,14 +664,11 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         t.linea(nh - 5, y - 3, nh - 1, y, verde);
         t.linea(nh - 5, y + 3, nh - 1, y, verde);
         t.linea_verticale(nh - 5, y - 3, y + 3, verde);
-        fosforo_.disegna(t, nh, yc - NASTRO_PX - 10, numero(q, 0), verde, Allinea::centro);
+        scritta_hud(t, fosforo_, nh, yc - NASTRO_PX - 10, numero(q, 0), verde, Allinea::centro);
     }
     // in alto a sinistra: il modo e le armi, l'autopilota, le baie aperte (la firma sale), la torretta guasta, il laser, il radar che ci insegue
-    int ys = py;
-    auto riga_stato = [&](const std::string& testo) {
-        fosforo_.disegna(t, r.x + 4, ys, testo, verde, Allinea::sinistra);
-        ys += 10;
-    };
+    std::vector<std::string> a_sinistra;   // scritta alla fine
+    auto riga_stato = [&](const std::string& testo) { a_sinistra.push_back(testo); };
     if (regole_.aggancio_076) {
         // 0.76: il modo del sistema d'arma e l'arma della stazione scelta, con quante ne restano lì
         static constexpr const char* MODI[] = {"NAV", "ATT", "ATT-ZEM", "ATT-VOZ", "VPU", "СЕТКА"};
@@ -671,13 +704,13 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     }
     // in basso: a sinistra Mach e fattore di carico, a destra la velocità verticale, il carburante, l'altezza sul suolo e la manetta
     const int yb = r.y + r.h - 12;
-    fosforo_.disegna(t, r.x + 4, yb - 10, "M " + numero(avionica_.mach_letto(aereo_.mach(), aereo_.velocita_indicata()), 2), verde, Allinea::sinistra);
-    fosforo_.disegna(t, r.x + 4, yb, "G " + numero(avionica_.g_letti(aereo_.nz()), 1), verde, Allinea::sinistra);
+    scritta_hud(t, fosforo_, r.x + 4, yb - 10, "M " + numero(avionica_.mach_letto(aereo_.mach(), aereo_.velocita_indicata()), 2), verde, Allinea::sinistra);
+    scritta_hud(t, fosforo_, r.x + 4, yb, "G " + numero(avionica_.g_letti(aereo_.nz()), 1), verde, Allinea::sinistra);
     const double suolo = a.z - terreno_.quota(a.x, a.y);
-    fosforo_.disegna(t, r.x + r.w - 4, yb - 30, "VY " + numero(avionica_.variometro_letto(aereo_.velocita_verticale()), 0, true), verde, Allinea::destra);
-    fosforo_.disegna(t, r.x + r.w - 4, yb - 20, "C " + numero(aereo_.carburante(), 0), verde, Allinea::destra);
-    fosforo_.disegna(t, r.x + r.w - 4, yb - 10, avionica_.funziona(Avionica::radioaltimetro) ? "R " + numero(suolo, 0) : std::string("R --"), verde, Allinea::destra);
-    fosforo_.disegna(t, r.x + r.w - 4, yb, manetta_testo(aereo_), verde, Allinea::destra);
+    scritta_hud(t, fosforo_, r.x + r.w - 4, yb - 30, "VY " + numero(avionica_.variometro_letto(aereo_.velocita_verticale()), 0, true), verde, Allinea::destra);
+    scritta_hud(t, fosforo_, r.x + r.w - 4, yb - 20, "C " + numero(aereo_.carburante(), 0), verde, Allinea::destra);
+    scritta_hud(t, fosforo_, r.x + r.w - 4, yb - 10, avionica_.funziona(Avionica::radioaltimetro) ? "R " + numero(suolo, 0) : std::string("R --"), verde, Allinea::destra);
+    scritta_hud(t, fosforo_, r.x + r.w - 4, yb, manetta_testo(aereo_), verde, Allinea::destra);
     // avvisi; «TERRA» lampeggia, e così la bomba che cade negli ultimi secondi senza una macchia da seguire
     std::string avviso;
     if (!bombe_.empty() && t_impatto_ && *t_impatto_ <= LASER_AUTO_S && !macchia_ && (passi_ / 10) % 2 == 0) avviso = "KAB SENZA LASER";
@@ -689,7 +722,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (avviso.empty() && limite_vicino_ && (passi_ / 30) % 2 == 0) avviso = "LIMITE ZONA";
     if (sistemi_.fuoco() && (passi_ / 20) % 2 == 0) avviso = ekran_;   // il fuoco lampeggia sopra tutto
     if (suolo < 150.0 && aereo_.velocita_verticale() < -5.0 && (passi_ / 15) % 2 == 0) avviso = "TERRA";
-    if (!avviso.empty()) fosforo_.disegna(t, centro, r.y + r.h - 86, avviso, verde, Allinea::centro);
+    if (!avviso.empty()) scritta_hud(t, fosforo_, centro, r.y + r.h - 86, avviso, verde, Allinea::centro);
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
     t.imposta_ritaglio(r);
@@ -698,6 +731,26 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.togli_ritaglio();
     disegna_indice_sgancio(t, cam, r, o);
     if (regole_.aggancio_076) disegna_puntamento(t, cam, r, a, o);
+    // le colonne degli angoli, nel loro ordine: una riga che urterebbe scende di dieci punti, e le altre la seguono
+    t.imposta_ritaglio(r);
+    auto colonna = [&](const std::vector<std::string>& righe, int x, Allinea al) {
+        int y = py;
+        for (const std::string& testo : righe) {
+            while (y + fosforo_.altezza() < r.y + r.h && !scritta_libera(rettangolo_scritta(fosforo_, x, y, testo, al))) y += 10;
+            scritta_hud(t, fosforo_, x, y, testo, verde, al);
+            y += 10;
+        }
+    };
+    colonna(a_sinistra, r.x + 4, Allinea::sinistra);
+    colonna(a_destra, r.x + r.w - 4, Allinea::destra);
+    for (const NumeroScala& n : numeri_becc)
+        if (scritta_libera(rettangolo_scritta(fosforo_, n.x, n.y, n.s, n.al))) fosforo_.disegna(t, n.x, n.y, n.s, verde, n.al);
+    // le scritte sopra tutto: dietro, con un punto di margine, le linee che le attraversano si tolgono
+    for (const ScrittaHud& q : scritte_hud_)
+        if (q.f) t.rettangolo_pieno(q.r.x - 1, q.r.y - 1, q.r.w + 2, q.r.h + 2, 0);
+    for (const ScrittaHud& q : scritte_hud_)
+        if (q.f) q.f->disegna(t, q.x, q.y, q.testo, q.colore, q.al);
+    t.togli_ritaglio();
     // il bordo: attorno a ogni tratto il mondo si scurisce verso un verde cupo, di più accanto, di meno in diagonale, uguale su tutto l'HUD
     if (!alone_pronto_ || !(alone_palette_ == pal_)) {
         // per ogni colore, il più vicino della palette alla sua mescolanza col verde. Si rifà quando la palette cambia: giorno, crepuscolo, notte e le mescolanze fra loro. Solo disegno

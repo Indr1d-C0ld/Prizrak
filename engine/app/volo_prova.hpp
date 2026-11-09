@@ -347,6 +347,19 @@ public:
     void disegna_pagina_arma_prova() { regole_.aggancio_076 ? pagina_arma_076() : pagina_arma(); }
     int righe_fuori_pagina() const { return fuori_pagina_; }
     void azzera_righe_fuori_pagina() { fuori_pagina_ = 0; }
+    // per le prove (0.76.1): i rettangoli delle scritte fisse dell'HUD dell'ultimo disegno, la fascia della scala delle prue e i suoi numeri.
+    // Solo disegno: le righe degli angoli scendono finché non urtano niente
+    struct ScrittaHud {
+        Rettangolo r;
+        std::string testo;
+        const Carattere* f = nullptr;   // per riscriverla pulita alla fine; nessuno per i riquadri dei nastri
+        int x = 0, y = 0;
+        std::uint8_t colore = 0;
+        Allinea al = Allinea::sinistra;
+    };
+    const std::vector<ScrittaHud>& scritte_hud() const { return scritte_hud_; }
+    const std::vector<ScrittaHud>& numeri_prue_hud() const { return numeri_prue_; }
+    const Rettangolo& fascia_prue_hud() const { return fascia_prue_; }
     // per le prove: la pagina dell'MFD destro su quella pagina, poi quel tasto (di serie quello di c.mfd_tasto)
     void premi_tasto_mfd_prova(int mfd, int pagina, ComandiBanco& c, int tasto = -1) {
         pagina_[mfd == 0 ? 0 : 1] = pagina;
@@ -1479,6 +1492,13 @@ private:
     std::array<EtichettaMfd, 10> etichette_arma_076() const;
     int fuori_pagina_ = 0;   // solo disegno: le righe della pagina ARMA che non ci stavano (0.76)
     void conta_fuori_pagina(int x, int y, const std::string& s, Allinea al);
+    // le scritte fisse dell'HUD (0.76.1, solo disegno): il rettangolo, se è libero dalla fascia delle prue e dalle altre, e la scritta che lo tiene
+    mutable std::vector<ScrittaHud> scritte_hud_;
+    std::vector<ScrittaHud> numeri_prue_;
+    Rettangolo fascia_prue_;
+    static Rettangolo rettangolo_scritta(const Carattere& f, int x, int y, const std::string& s, Allinea al);
+    bool scritta_libera(const Rettangolo& q) const;
+    void scritta_hud(Tela& t, const Carattere& f, int x, int y, const std::string& s, std::uint8_t c, Allinea al = Allinea::sinistra) const;
     // il carico (nodo 75): quello montato a terra, le armi rimaste per baia, il carburante dei serbatoi di baia
     Armeria armeria_;
     DatiBaie baie_;

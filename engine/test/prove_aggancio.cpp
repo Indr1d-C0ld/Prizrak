@@ -587,3 +587,111 @@ TEST_CASE("aggancio: la pagina ARMA sta tutta nell'MFD con ogni carico pieno, in
     }
     MESSAGE("pagine ARMA controllate: ", disegni);
 }
+
+namespace {
+bool urta(const Rettangolo& a, const Rettangolo& b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+bool dentro(const Rettangolo& a, const Rettangolo& b) { return a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h; }
+// disegna l'HUD e conta le scritte fisse che entrano nella fascia della prua o in un'altra, e i numeri della prua fuori dalla fascia
+int urti_hud(VoloProva& v, Tela& t) {
+    v.disegna(t, 1.0, {});
+    const auto& s = v.scritte_hud();
+    const Rettangolo f = v.fascia_prue_hud();
+    REQUIRE_FALSE(s.empty());
+    REQUIRE_FALSE(v.numeri_prue_hud().empty());
+    int urti = 0;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (urta(s[i].r, f)) {
+            ++urti;
+            MESSAGE("nella fascia della prua: ", s[i].testo);
+        }
+        for (std::size_t j = i + 1; j < s.size(); ++j)
+            if (urta(s[i].r, s[j].r)) {
+            ++urti;
+            MESSAGE("si sovrappongono: «", s[i].testo, "» e «", s[j].testo, "»");
+        }
+    }
+    for (const auto& n : v.numeri_prue_hud())
+        if (!dentro(n.r, f)) {
+            ++urti;
+            MESSAGE("numero della prua fuori dalla fascia: ", n.testo);
+        }
+    return urti;
+}
+bool scritta_con(const VoloProva& v, const std::string& s) {
+    return std::any_of(v.scritte_hud().begin(), v.scritte_hud().end(), [&s](const auto& q) { return q.testo.find(s) != std::string::npos; });
+}
+}  // namespace
+
+TEST_CASE("aggancio: sull'HUD le scritte fisse non entrano nella scala della prua né l'una nell'altra, in ogni modo e coi nomi più lunghi") {
+    // il difetto della 0.76.0: «ATT-ZEM KAB-500L ×1» in alto a sinistra copriva i numeri della prua. Solo disegno, come la pagina ARMA
+    const Armeria armi = Armeria::carica(DATI + "/armi");
+    const DatiBaie baie = DatiBaie::carica(DATI + "/aerei/prizrak/baie.toml");
+    const Armeria::Voce* principale = nullptr;
+    const Armeria::Voce* laterale = nullptr;
+    const Armeria::Voce* aria = nullptr;   // la laterale aria-aria dal nome più lungo: ATT-VOZ
+    for (const auto& a : armi.armi) {
+        const auto& q = a.principale ? principale : laterale;
+        if (!q || a.d.nome.size() > q->d.nome.size()) (a.principale ? principale : laterale) = &a;
+        const bool aa = a.d.tipo == TipoArma::missile && (a.d.guida == TipoGuida::ir || a.d.guida == TipoGuida::sar);
+        if (!a.principale && aa && (!aria || a.d.nome.size() > aria->d.nome.size())) aria = &a;
+    }
+    REQUIRE(principale);
+    REQUIRE(laterale);
+    REQUIRE(aria);
+    VoloProva v(DATI);
+    Tela t;
+    int disegni = 0;
+    for (const Armeria::Voce* l : {laterale, aria}) {
+        CaricoMissione c;
+        for (int b = 0; b < 2; ++b) c.baie[static_cast<std::size_t>(b)] = baia(principale->id.c_str(), massimo_in_baia(*principale, baie.baie[static_cast<std::size_t>(b)], baie));
+        for (int b = 2; b < 4; ++b) c.baie[static_cast<std::size_t>(b)] = baia(l->id.c_str(), massimo_in_baia(*l, baie.baie[static_cast<std::size_t>(b)], baie));
+        c.colpi = 150;
+        CAPTURE(principale->id);
+        CAPTURE(l->id);
+        REQUIRE(verifica(c, armi, baie, std::nullopt).empty());
+        // le prue: i numeri al centro, a ±10° e a ±15°, dove arrivano sotto la riga del modo
+        for (const double prua : {90.0, 85.0, 95.0, 274.0}) {
+            v.imposta_carico(c);
+            const double lat = 50.18 + 56.6 / 111320.0, lon = 10.10 + (-28.3 - 9000.0) / (111320.0 * std::cos(50.18 * G));
+            v.imposta_partenza(lat, lon, 1200.0, prua);
+            torretta_sull_hpi(v);   // SAU in quota, torretta fuori sull'HPI: il riquadro dell'obiettivo e le righe più lunghe
+            for (const bool regola : {true, false}) {
+                RegoleVolo r;
+                r.aggancio_076 = regola;
+                v.imposta_regole(r);
+                for (int st = 0; st < 4; ++st) {
+                    ComandiBanco k0;
+                    for (const bool vicino : {false, true}) {
+                        CAPTURE(prua);
+                        CAPTURE(regola);
+                        CAPTURE(st);
+                        CAPTURE(vicino);
+                        CHECK(urti_hud(v, t) == 0);
+                        ++disegni;
+                        if (regola && st == 0 && !vicino && prua == 90.0) CHECK(scritta_con(v, "ATT-ZEM " + principale->d.nome));
+                        // il primo scatto (ВПУ) e la griglia (СЕТКА), poi di nuovo spenta
+                        ComandiBanco p;
+                        p.primo_scatto = true;
+                        v.passo(p, DT);
+                        CHECK(urti_hud(v, t) == 0);
+                        ComandiBanco g;
+                        g.griglia = true;
+                        v.passo(g, DT);
+                        if (regola) CHECK(v.modo_hud() == VoloProva::ModoHud::setka);
+                        CHECK(urti_hud(v, t) == 0);
+                        v.passo(g, DT);
+                        disegni += 2;
+                        if (regola) v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k0, 8);   // ВОЗД.–ЗЕМЛЯ: col cannone, ATT-VOZ
+                    }
+                    if (regola) v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k0, 0);   // la stazione dopo
+                }
+            }
+        }
+    }
+    // senza carico e con la torretta dentro: NAV
+    v.imposta_carico(CaricoMissione{});
+    v.imposta_partenza(50.52, 10.45, 600.0, 95.0);
+    CHECK(urti_hud(v, t) == 0);
+    CHECK(v.modo_hud() == VoloProva::ModoHud::nav);
+    MESSAGE("HUD controllati: ", disegni + 1);
+}
