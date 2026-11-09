@@ -1,0 +1,589 @@
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include <string>
+
+#include "aggancio.hpp"
+#include "carico.hpp"
+#include "difesa.hpp"
+#include "doctest.h"
+#include "replay.hpp"
+#include "volo_prova.hpp"
+
+using namespace prizrak;
+
+// Aggancio e puntamento (nodo 76, regola aggancio_076): la catena d'aggancio e i suoi passaggi, il cursore e l'aggancio dall'HUD con la
+// torretta fuori e dentro, lo sgancio armato delle bombe libere e frenate nel consenso, col vento misurato da Doppler e inerziale, la serie,
+// lo sportello in AUTO, il nastro coi bit nuovi; e la KAB-500L e il carico di prima con la regola spenta.
+namespace {
+const std::string DATI = PRIZRAK_DATI;
+constexpr double DT = 1.0 / 60.0;
+constexpr double G = std::numbers::pi / 180.0;
+
+int elemento(const DifesaAerea& d, const std::string& nome) {
+    for (std::size_t k = 0; k < d.elementi().size(); ++k)
+        if (d.elementi()[k].nome == nome) return static_cast<int>(k);
+    return -1;
+}
+bool nel_registro(const VoloProva& v, const std::string& s) {
+    return std::any_of(v.registro().begin(), v.registro().end(), [&s](const auto& r) { return r.testo.find(s) != std::string::npos; });
+}
+CaricoBaia baia(const char* arma, int quante) {
+    CaricoBaia b;
+    b.arma = arma, b.quante = quante;
+    return b;
+}
+// a ovest dell'HPI della sezione A, a quella distanza e quota sul terreno, prua est (come la prova della KAB-500L di prove_armi_scena.cpp)
+void davanti_all_hpi(VoloProva& v, double a_ovest_m, double quota_m) {
+    const double lat = 50.18 + 56.6 / 111320.0, lon = 10.10 + (-28.3 - a_ovest_m) / (111320.0 * std::cos(50.18 * G));
+    v.imposta_partenza(lat, lon, quota_m, 90.0);
+}
+const Istanza& hpi(const VoloProva& v) {
+    return v.difesa()->istanze()[v.difesa()->elementi()[static_cast<std::size_t>(elemento(*v.difesa(), "HPI della sezione A"))].istanza];
+}
+// SAU in quota, torretta fuori, stabilizzata sull'HPI
+void torretta_sull_hpi(VoloProva& v) {
+    ComandiBanco c;
+    c.volo.quota = true;
+    c.torretta = true;
+    v.passo(c, DT);
+    const Istanza& h = hpi(v);
+    v.punta_torretta_su(h.x, h.y, h.z);
+    c = {};
+    for (int i = 0; i < 4 * 60 + 2; ++i) v.passo(c, DT);
+}
+// Sgancia quando l'HUD dà ПР; poi lascia cadere tutto. Restituisce la distanza dell'impatto più vicino all'HPI (−1 se niente è partito).
+// Come un pilota, tiene la marca sulla linea del designato con la pedaliera (prua est: la marca a nord vuol dire a sinistra)
+double sgancia_al_consenso(VoloProva& v, int passi_max = 60 * 40) {
+    ComandiBanco c;
+    bool partita = false;
+    for (int i = 0; i < passi_max && !partita; ++i) {
+        c = {};
+        if (v.impatto_previsto() && v.designato().valido) {
+            c.volo.pedaliera_analogica = true;
+            c.volo.pedaliera = std::clamp(0.02 * ((*v.impatto_previsto())[1] - v.designato().y), -0.3, 0.3);
+        }
+        c.sgancio = v.lancio_consentito();
+        v.passo(c, DT);
+        partita = !v.bombe().empty();
+    }
+    if (!partita) return -1.0;
+    c = {};
+    for (int i = 0; i < 60 * 60 && !v.bombe().empty(); ++i) v.passo(c, DT);
+    const Istanza& h = hpi(v);
+    double meglio = 1e9;
+    for (const auto& p : v.impatti()) meglio = std::min(meglio, std::hypot(p[0] - h.x, p[1] - h.y));
+    return meglio;
+}
+StatoMeteo con_vento(double m_s, double da_gradi) {
+    StatoMeteo m;
+    m.regime = "prova";
+    m.vento_m_s = m_s;
+    m.vento_da_gradi = da_gradi;
+    m.getto_m_s = m_s;   // niente getto: vento quasi uguale in quota
+    return m;
+}
+}  // namespace
+
+TEST_CASE("aggancio: la torretta letta dalla catena, nei suoi stati, senza toccarla") {
+    LetturaTorretta l;
+    CHECK(traccia_torretta(l).stato == StatoTraccia::perso);   // dentro
+    l.fuori = true;
+    CHECK(traccia_torretta(l).stato == StatoTraccia::cerca);   // libera
+    l.asservita = true, l.errore_m = 120.0;
+    CHECK(traccia_torretta(l).stato == StatoTraccia::cerca);
+    CHECK(traccia_torretta(l).errore_m == 120.0);
+    l.punto = true;
+    Traccia t = traccia_torretta(l);
+    CHECK(t.stato == StatoTraccia::agganciato);
+    CHECK(t.distanza == Distanza::stimata);
+    CHECK(t.qualita == doctest::Approx(0.7));
+    l.su_oggetto = true, l.laser = true;
+    t = traccia_torretta(l);
+    CHECK(t.distanza == Distanza::misurata);
+    CHECK(t.qualita == doctest::Approx(1.0));
+    CHECK(t.oggetto);
+    l.memoria_s = 4.0;
+    t = traccia_torretta(l);
+    CHECK(t.stato == StatoTraccia::memoria);
+    CHECK(t.eta_s == 4.0);
+    l.guasta = true;
+    CHECK(traccia_torretta(l).stato == StatoTraccia::perso);
+}
+
+TEST_CASE("aggancio: i passaggi coerenti si fanno, gli altri no, con la loro causa") {
+    // coerenti: dall'HUD alla torretta per un bersaglio di terra
+    CHECK(passaggio(Sorgente::hud, Sorgente::torretta, Genere::terra).possibile);
+    CHECK(passaggio(Sorgente::lista, Sorgente::torretta, Genere::terra).possibile);
+    // non coerenti, limiti veri del dossier 33 §3.4: la torretta non va in aria, il radar e il casco non vanno a terra
+    const PassaggioSensori a = passaggio(Sorgente::hud, Sorgente::torretta, Genere::aria);
+    CHECK_FALSE(a.possibile);
+    CHECK(a.motivo == "TORRETTA: NON VEDE IN ARIA");
+    CHECK_FALSE(passaggio(Sorgente::casco, Sorgente::radar, Genere::terra).possibile);
+    CHECK_FALSE(passaggio(Sorgente::torretta, Sorgente::radar, Genere::terra).possibile);
+    // coerenti, ma il sensore arriva dopo: IRST e radar nel nodo 78 e 80
+    const PassaggioSensori b = passaggio(Sorgente::hud, Sorgente::irst, Genere::aria);
+    CHECK_FALSE(b.possibile);
+    CHECK(b.motivo == "IRST: NON COLLEGATO");
+    CHECK(genere_di(Sorgente::localizzatore, Genere::emettitore));
+    CHECK_FALSE(genere_di(Sorgente::torretta, Genere::emettitore));
+}
+
+TEST_CASE("aggancio: la voce sotto il cursore è la più vicina entro 2°, e a pari angolo la più vicina all'aereo") {
+    CursoreHud c;
+    c.az = 1.0, c.el = -4.0;
+    std::vector<VoceHud> v{{7, 3.5, -4.0, 5000.0, Genere::terra}, {8, 1.5, -4.5, 9000.0, Genere::terra}, {9, 1.5, -3.5, 6000.0, Genere::terra}};
+    CHECK(voce_sotto_cursore(v, c) == 9);   // 8 e 9 a pari angolo: la più vicina
+    c.az = 6.0;
+    CHECK(voce_sotto_cursore(v, c) == -1);
+    // il cursore resta nel campo dell'HUD
+    ComandoBrandeggio k;
+    k.vel_x = 100.0;
+    c.muovi(k, 1.0);
+    CHECK(c.az == CursoreHud::AZ_MAX);
+    k = {};
+    k.passo_y = -10.0;
+    c.muovi(k, DT);
+    CHECK(c.el == CursoreHud::EL_MIN);
+}
+
+TEST_CASE("aggancio: il vento misurato da Doppler e inerziale sbaglia di poco, sempre uguale per sortita; senza Doppler non si sa") {
+    VentoMisurato m;
+    m.semina(1234);
+    const std::array<double, 2> vero{6.0, -3.0}, aria{0.0, 250.0};
+    for (int i = 0; i < 120; ++i) m.misura(vero, aria, true, true, 1.0);
+    REQUIRE(m.noto());
+    const double err = std::hypot(m.vento()[0] - vero[0], m.vento()[1] - vero[1]);
+    CHECK(err > 0.0);
+    // a 250 m/s: l'anemometro allo 0,5% fa 1,25 m/s, il Doppler allo 0,3% 0,75, deriva e prua 0,65 e 0,44 (STIMA)
+    CHECK(err < 3.2);
+    VentoMisurato n;
+    n.semina(1234);
+    for (int i = 0; i < 120; ++i) n.misura(vero, aria, true, true, 1.0);
+    CHECK(n.vento() == m.vento());
+    VentoMisurato o;
+    o.semina(98765);
+    for (int i = 0; i < 120; ++i) o.misura(vero, aria, true, true, 1.0);
+    CHECK(o.vento() != m.vento());
+    // senza l'inerziale la prua viene dalla bussola: l'errore cresce
+    VentoMisurato b;
+    b.semina(1234);
+    for (int i = 0; i < 120; ++i) b.misura(vero, aria, true, false, 1.0);
+    CHECK(std::hypot(b.vento()[0] - vero[0], b.vento()[1] - vero[1]) > err * 0.5);
+    m.misura(vero, aria, false, true, 1.0);
+    CHECK_FALSE(m.noto());
+    CHECK(m.vento()[0] == 0.0);
+}
+
+TEST_CASE("aggancio: la voce di bordo, in coda per priorità, senza ripetersi") {
+    VoceBordo v;
+    v.chiedi(Frase::aggancio_perso, 0.0);
+    v.chiedi(Frase::lancio_consentito, 0.0);
+    v.chiedi(Frase::lancio_consentito, 0.1);   // già in coda
+    CHECK(v.in_coda() == 2);
+    v.passo(0.0);
+    CHECK(v.adesso() == static_cast<int>(Frase::lancio_consentito));   // prima la più importante
+    v.passo(VoceBordo::DURATA_S + VoceBordo::PAUSA_S + 0.01);
+    CHECK(v.adesso() == static_cast<int>(Frase::aggancio_perso));
+    v.chiedi(Frase::lancio_consentito, 3.0);   // detta da poco: non si ripete
+    CHECK(v.in_coda() == 0);
+    v.chiedi(Frase::lancio_consentito, 7.0);
+    CHECK(v.in_coda() == 1);
+    CHECK(v.detta() == 2);
+    // ОТВ: la quota di sicurezza della FAB-500 M-62 (140 kg di TNT) torna sui 570 m del dossier 29 §6.3
+    CHECK(quota_sicurezza_m(140.0) == doctest::Approx(570.0).epsilon(0.01));
+}
+
+TEST_CASE("aggancio: la KAB-500L con la regola spenta è quella della 0.75; con la regola accesa si sgancia allo stesso consenso") {
+    // la stessa corsa della prova di prove_armi_scena.cpp, una volta per regola: col cielo fermo il vento misurato è solo l'errore degli apparati
+    const auto corsa = [](bool regola, std::uint64_t& impronta, int& passo_sgancio) {
+        VoloProva v(DATI);
+        RegoleVolo r;
+        r.aggancio_076 = regola;
+        v.imposta_regole(r);
+        davanti_all_hpi(v, 5500.0, 1000.0);
+        torretta_sull_hpi(v);
+        ComandiBanco c;
+        c.laser = true;
+        c.baie = true;
+        v.passo(c, DT);
+        c = {};
+        passo_sgancio = -1;
+        for (int i = 0; i < 60 * 30 && passo_sgancio < 0; ++i) {
+            c.sgancio = v.baie_aperte() && v.situazione_attacco().sgancio == VoloProva::SituazioneAttacco::Sgancio::pronto;
+            v.passo(c, DT);
+            if (!v.bombe().empty()) passo_sgancio = static_cast<int>(v.passi());
+        }
+        c = {};
+        for (int i = 0; i < 60 * 40 && !v.bombe().empty(); ++i) v.passo(c, DT);
+        impronta = v.impronta();
+        const Istanza& h = hpi(v);
+        return v.impatti().empty() ? 1e9 : std::hypot(v.impatti().front()[0] - h.x, v.impatti().front()[1] - h.y);
+    };
+    std::uint64_t i0 = 0, i0b = 0, i1 = 0;
+    int p0 = 0, p0b = 0, p1 = 0;
+    const double d0 = corsa(false, i0, p0);
+    CHECK(corsa(false, i0b, p0b) == d0);
+    CHECK(i0 == i0b);   // deterministica
+    CHECK(p0 > 0);
+    CHECK(d0 < 12.0);
+    const double d1 = corsa(true, i1, p1);
+    CHECK(p1 > 0);
+    CHECK(d1 < 12.0);
+    MESSAGE("KAB-500L: spenta ", d0, " m al passo ", p0, "; accesa ", d1, " m al passo ", p1);
+}
+
+TEST_CASE("aggancio: con la regola spenta un carico senza KAB-500L non sgancia, come alla 0.75") {
+    VoloProva v(DATI);
+    RegoleVolo r;
+    r.aggancio_076 = false;
+    v.imposta_regole(r);
+    CaricoMissione c;
+    c.baie[0] = baia("fab500m62", 3);
+    v.imposta_carico(c);
+    v.imposta_partenza(50.52, 10.45, 600.0, 215.0);
+    ComandiBanco s;
+    s.sgancio = true;
+    v.passo(s, DT);
+    CHECK(nel_registro(v, "SOLO LA KAB-500L"));
+    CHECK(v.modo_hud() == VoloProva::ModoHud::nav);
+}
+
+TEST_CASE("aggancio: una FAB-500 M-62 si sgancia al ПР e cade sul designato; senza designato niente ПР") {
+    VoloProva v(DATI);
+    CaricoMissione c;
+    c.baie[0] = baia("fab500m62", 3);
+    c.baie[1] = baia("kab500l", 1);
+    v.imposta_carico(c);
+    davanti_all_hpi(v, 7000.0, 1000.0);
+    // la stazione B1 è di serie: l'arma è la FAB
+    REQUIRE(v.arma_scelta().v);
+    CHECK(v.arma_scelta().v->id == "fab500m62");
+    CHECK_FALSE(v.kab_scelta());
+    CHECK(v.modo_hud() == VoloProva::ModoHud::att_zem);
+    // senza designato: niente ПР
+    ComandiBanco k;
+    k.volo.quota = true;
+    v.passo(k, DT);
+    k = {};
+    for (int i = 0; i < 120; ++i) v.passo(k, DT);
+    CHECK_FALSE(v.designato().valido);
+    CHECK_FALSE(v.lancio_consentito());
+    torretta_sull_hpi(v);
+    REQUIRE(v.designato().valido);
+    CHECK(v.designato().da == Sorgente::torretta);
+    const double d = sgancia_al_consenso(v);
+    REQUIRE(d >= 0.0);
+    MESSAGE("FAB-500 M-62 da 1000 m, cielo fermo: ", d, " m dall'HPI");
+    // l'errore del vento misurato (1–2 m/s su 15 s di caduta) più la tolleranza del consenso
+    CHECK(d < 45.0);
+    CHECK(v.armi_in_baia(0) == 2);
+    CHECK(nel_registro(v, "SGANCIO FAB-500 M-62 N. 1 · B1"));
+    CHECK(nel_registro(v, "IMPATTO FAB-500 M-62"));
+    CHECK(v.kab_rimaste() == 1);   // la KAB resta
+}
+
+TEST_CASE("aggancio: col vento in coda il consenso lo conosce come lo misura il Doppler, e la bomba cade lo stesso sul designato") {
+    VoloProva v(DATI);
+    CaricoMissione c;
+    c.baie[0] = baia("fab500m62", 3);
+    v.imposta_carico(c);
+    davanti_all_hpi(v, 7500.0, 1000.0);
+    v.imposta_meteo(con_vento(12.0, 270.0));   // da ovest: spinge verso est, in coda
+    torretta_sull_hpi(v);
+    REQUIRE(v.vento_misurato().noto());
+    const auto vero = v.aereo().vento(), misurato = v.vento_misurato().vento();
+    CHECK(std::hypot(vero[0], vero[1]) > 8.0);
+    CHECK(std::hypot(misurato[0] - vero[0], misurato[1] - vero[1]) < 3.2);
+    const double d = sgancia_al_consenso(v);
+    REQUIRE(d >= 0.0);
+    MESSAGE("FAB-500 M-62 da 1000 m, 12 m/s in coda: ", d, " m dall'HPI");
+    CHECK(d < 50.0);
+}
+
+TEST_CASE("aggancio: la serie di quattro lascia le tre della baia una ogni 0,1 s; НЕВЗРЫВ cadono inerti") {
+    VoloProva v(DATI);
+    CaricoMissione c;
+    c.baie[0] = baia("fab500m62", 3);
+    v.imposta_carico(c);
+    v.imposta_partenza(50.52, 10.45, 1200.0, 215.0);
+    ComandiBanco k;
+    k.volo.quota = true;
+    v.passo(k, DT);
+    // la pagina ARMA: MODO due volte (quattro), ВЗРЫВ–НЕВЗРЫВ
+    k = {};
+    k.mfd_tasto = 2;
+    v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k);
+    v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k);
+    CHECK(v.modo_sgancio() == 2);
+    v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k, 5);
+    CHECK(v.inerte());
+    k = {};
+    k.sgancio = true;
+    v.passo(k, DT);
+    k = {};
+    int uscite = 0, primo = -1, ultimo = -1;
+    for (int i = 0; i < 60 * 5; ++i) {
+        const std::size_t prima = v.bombe().size();
+        v.passo(k, DT);
+        if (v.bombe().size() > prima) {
+            ++uscite;
+            if (primo < 0) primo = i;
+            ultimo = i;
+        }
+    }
+    CHECK(uscite == 3);
+    CHECK(ultimo - primo == 12);   // 0,1 s fra una e l'altra: 6 passi, due volte
+    CHECK(v.armi_in_baia(0) == 0);
+    for (int i = 0; i < 60 * 40 && !v.bombe().empty(); ++i) v.passo(k, DT);
+    CHECK(v.impatti().empty());   // inerti
+}
+
+TEST_CASE("aggancio: una FAB-500ShN frenata da 200 m cade sul designato") {
+    VoloProva v(DATI);
+    CaricoMissione c;
+    c.baie[0] = baia("fab500shn", 3);
+    v.imposta_carico(c);
+    davanti_all_hpi(v, 5000.0, 200.0);
+    torretta_sull_hpi(v);
+    CHECK(v.modo_hud() == VoloProva::ModoHud::att_zem);
+    const double d = sgancia_al_consenso(v);
+    REQUIRE(d >= 0.0);
+    MESSAGE("FAB-500ShN frenata da 200 m: ", d, " m dall'HPI");
+    CHECK(d < 40.0);
+    CHECK_FALSE(v.allontanati());   // frenata: niente ОТВ
+}
+
+TEST_CASE("aggancio: due corse con la stessa bomba libera sono uguali bit per bit") {
+    const auto corsa = [] {
+        VoloProva v(DATI);
+        CaricoMissione c;
+        c.baie[0] = baia("fab250m62", 6);
+        v.imposta_carico(c);
+        davanti_all_hpi(v, 6000.0, 800.0);
+        v.imposta_meteo(con_vento(8.0, 300.0));
+        torretta_sull_hpi(v);
+        sgancia_al_consenso(v);
+        return v.impronta();
+    };
+    CHECK(corsa() == corsa());
+}
+
+TEST_CASE("aggancio: dall'HUD, col cursore sul rombo, la torretta fuori si asserve e aggancia; dentro la voce diventa il designato") {
+    const auto prepara = [](VoloProva& v, bool fuori) {
+        davanti_all_hpi(v, 12000.0, 1000.0);
+        ComandiBanco c;
+        c.volo.quota = true;
+        c.torretta = fuori;
+        v.passo(c, DT);
+        c = {};
+        for (int i = 0; i < 4 * 60 + 2; ++i) v.passo(c, DT);
+        v.cambia_filtro();   // SAM: i rombi sull'HUD
+        v.scegli_pagina(1, VoloProva::BERS);   // con l'immagine TV davanti il comando resterebbe alla torretta fuori
+        REQUIRE(v.cursore_attivo());
+        // il cursore sul rombo più vicino all'asse, coi tasti del brandeggio
+        for (int i = 0; i < 60 * 8 && v.voce_cursore() < 0; ++i) {
+            const auto voci = v.voci_hud();
+            REQUIRE_FALSE(voci.empty());
+            const auto& q = *std::min_element(voci.begin(), voci.end(), [](const VoceHud& a, const VoceHud& b) { return std::hypot(a.az, a.el) < std::hypot(b.az, b.el); });
+            ComandiBanco k;
+            k.brandeggio.dir_x = q.az > v.cursore_hud().az + 0.5 ? 1 : q.az < v.cursore_hud().az - 0.5 ? -1 : 0;
+            k.brandeggio.dir_y = q.el > v.cursore_hud().el + 0.5 ? 1 : q.el < v.cursore_hud().el - 0.5 ? -1 : 0;
+            k.brandeggio.lento = true;
+            v.passo(k, DT);
+            CHECK(v.brandeggio_al_cursore() == (k.brandeggio.dir_x != 0 || k.brandeggio.dir_y != 0));
+        }
+        if (v.voce_cursore() < 0) {
+            for (const auto& q : v.voci_hud()) MESSAGE("voce ", q.voce, " az ", q.az, " el ", q.el, " a ", q.distanza_m);
+            MESSAGE("cursore az ", v.cursore_hud().az, " el ", v.cursore_hud().el);
+        }
+        REQUIRE(v.voce_cursore() >= 0);
+    };
+    {
+        VoloProva v(DATI);
+        prepara(v, true);
+        const double az = v.torretta().az(), el = v.torretta().el();
+        // il brandeggio è andato al cursore: la torretta non si è mossa da dov'era
+        CHECK(az == doctest::Approx(0.0).epsilon(1e-9));
+        CHECK(el == doctest::Approx(v.torretta().limiti().el_riposo));
+        ComandiBanco a;
+        a.aggancio = true;
+        v.passo(a, DT);
+        CHECK(v.torretta_asservita());
+        ComandiBanco c;
+        for (int i = 0; i < 60 * 6 && v.traccia_torretta_ora().stato != StatoTraccia::agganciato; ++i) v.passo(c, DT);
+        CHECK(v.traccia_torretta_ora().stato == StatoTraccia::agganciato);
+        CHECK(v.designato().da == Sorgente::torretta);
+        CHECK(v.bersaglio_scelto() >= 0);
+    }
+    {
+        VoloProva v(DATI);
+        prepara(v, false);
+        const int voce = v.voce_cursore();
+        ComandiBanco a;
+        a.aggancio = true;
+        v.passo(a, DT);
+        CHECK(nel_registro(v, "TORRETTA DENTRO: DESIGNATO"));
+        REQUIRE(v.designato().valido);
+        CHECK(v.designato().da == Sorgente::lista);
+        CHECK(v.designato().voce == voce);
+        CHECK(v.designato().errore_m > 0.0);   // l'errore della lista resta
+        CHECK(v.pagina(1) == VoloProva::FOTO);  // la FOTO della voce sotto il cursore
+    }
+}
+
+TEST_CASE("aggancio: il mouse muove la torretta anche in ATT-ZEM; fuori dal cockpit frontale i tasti tornano alla torretta") {
+    VoloProva v(DATI);
+    davanti_all_hpi(v, 9000.0, 1000.0);
+    ComandiBanco c;
+    c.torretta = true;
+    v.passo(c, DT);
+    c = {};
+    for (int i = 0; i < 4 * 60 + 2; ++i) v.passo(c, DT);
+    ComandiBanco m;
+    m.brandeggio.mouse_x = 40.0;
+    v.passo(m, DT);
+    CHECK_FALSE(v.brandeggio_al_cursore());
+    ComandiBanco s;
+    s.vista = "sensore";
+    v.passo(s, DT);
+    ComandiBanco k;
+    k.brandeggio.dir_x = 1;
+    for (int i = 0; i < 30; ++i) v.passo(k, DT);
+    CHECK_FALSE(v.brandeggio_al_cursore());
+    CHECK(v.torretta().az() > 0.5);
+    CHECK(v.cursore_hud().az == CursoreHud::AZ_RIPOSO);
+}
+
+TEST_CASE("aggancio: lo sportello in AUTO si apre al primo scatto e si richiude 2 s dopo; il grilletto dice perché non spara") {
+    VoloProva v(DATI);
+    v.imposta_partenza(50.52, 10.45, 600.0, 215.0);
+    ComandiBanco u;
+    u.sportello = true;   // CHIUSO → AUTO
+    v.passo(u, DT);
+    REQUIRE(v.sportello_modo() == 1);
+    ComandiBanco p;
+    p.primo_scatto = true;
+    for (int i = 0; i < 30; ++i) v.passo(p, DT);
+    CHECK(v.sportello_aperto() == doctest::Approx(1.0));
+    CHECK(v.modo_hud() == VoloProva::ModoHud::vpu);
+    ComandiBanco n;
+    for (int i = 0; i < 60; ++i) v.passo(n, DT);
+    CHECK(v.sportello_aperto() == doctest::Approx(1.0));   // dopo 1 s ancora aperto
+    for (int i = 0; i < 60 + 30; ++i) v.passo(n, DT);
+    CHECK(v.sportello_aperto() == doctest::Approx(0.0));
+    ComandiBanco g;
+    g.grilletto = true;
+    v.passo(g, DT);
+    CHECK(nel_registro(v, "CANNONE: VPU SPENTO"));
+    // la regola spenta: AUTO resta chiuso, come alla 0.75
+    VoloProva w(DATI);
+    RegoleVolo r;
+    r.aggancio_076 = false;
+    w.imposta_regole(r);
+    w.imposta_partenza(50.52, 10.45, 600.0, 215.0);
+    w.passo(u, DT);
+    for (int i = 0; i < 30; ++i) w.passo(p, DT);
+    CHECK(w.sportello_aperto() == 0.0);
+}
+
+TEST_CASE("aggancio: i bit nuovi del nastro tornano uguali, e un nastro col brandeggio al cursore si rivede uguale") {
+    RegistroComandi r;
+    r.testa.missione = "porta_aperta";
+    ComandiBanco c;
+    c.grilletto = true, c.primo_scatto = true, c.cursore_hud = true, c.modo_vicino = true, c.griglia = true, c.iff = true;
+    r.aggiungi(c, {});
+    ComandiBanco d;
+    r.aggiungi(d, {});
+    const RegistroComandi q = RegistroComandi::da_byte(r.in_byte());
+    REQUIRE(q.passi() == 2);
+    CHECK(q.al_passo(0).grilletto);
+    CHECK(q.al_passo(0).primo_scatto);
+    CHECK(q.al_passo(0).cursore_hud);
+    CHECK(q.al_passo(0).modo_vicino);
+    CHECK(q.al_passo(0).griglia);
+    CHECK(q.al_passo(0).iff);
+    CHECK_FALSE(q.al_passo(1).grilletto);
+    // dal vivo, poi dal nastro: il cursore va dove era andato, e la scena è la stessa
+    const auto volo = [](bool dal_nastro, const std::vector<ComandiBanco>& nastro, std::vector<ComandiBanco>* registra) {
+        VoloProva v(DATI);
+        davanti_all_hpi(v, 8000.0, 1000.0);
+        for (std::size_t i = 0; i < 600; ++i) {
+            ComandiBanco k;
+            if (dal_nastro) {
+                k = nastro[i];
+            } else {
+                k.brandeggio.dir_x = i < 200 ? 1 : 0;
+                k.brandeggio.dir_y = i < 100 ? -1 : 0;
+                k.primo_scatto = i > 300 && i < 360;
+            }
+            v.passo(k, DT);
+            if (registra) {
+                ComandiBanco n = k;
+                n.brandeggio = {};
+                n.brandeggio_finale = v.ultimo_brandeggio();
+                n.cursore_hud = v.brandeggio_al_cursore();
+                registra->push_back(n);
+            }
+        }
+        return std::make_pair(v.impronta(), std::array<double, 2>{v.cursore_hud().az, v.cursore_hud().el});
+    };
+    std::vector<ComandiBanco> nastro;
+    const auto a = volo(false, {}, &nastro);
+    const auto b = volo(true, nastro, nullptr);
+    CHECK(a.first == b.first);
+    CHECK(a.second == b.second);
+    CHECK(a.second[0] > 1.0);   // il cursore si è mosso
+}
+
+TEST_CASE("aggancio: la pagina ARMA sta tutta nell'MFD con ogni carico pieno, in ogni stazione e in ogni scelta; anche quella della 0.75") {
+    // il difetto della 0.75.0: la riga delle laterali a y 84 usciva sotto il bordo dei 90 punti, tagliata a metà
+    const Armeria armi = Armeria::carica(DATI + "/armi");
+    const DatiBaie baie = DatiBaie::carica(DATI + "/aerei/prizrak/baie.toml");
+    std::vector<const Armeria::Voce*> principali, laterali;
+    for (const auto& a : armi.armi) (a.principale ? principali : laterali).push_back(&a);
+    REQUIRE(principali.size() > 10);
+    REQUIRE_FALSE(laterali.empty());
+    VoloProva v(DATI);
+    int disegni = 0;
+    for (std::size_t k = 0; k < principali.size(); ++k) {
+        const Armeria::Voce& p = *principali[k];
+        const Armeria::Voce& l = *laterali[k % laterali.size()];
+        CaricoMissione c;
+        for (int b = 0; b < 2; ++b) c.baie[static_cast<std::size_t>(b)] = baia(p.id.c_str(), massimo_in_baia(p, baie.baie[static_cast<std::size_t>(b)], baie));
+        for (int b = 2; b < 4; ++b) c.baie[static_cast<std::size_t>(b)] = baia(l.id.c_str(), massimo_in_baia(l, baie.baie[static_cast<std::size_t>(b)], baie));
+        for (auto& q : c.baie)
+            if (q.arma == "kh58") q.testa = baie.teste_kh58.front();   // l'antiradar vuole la sua banda
+        c.colpi = 150;
+        c.nastro = "alto_esplosivo";   // il nastro col nome più lungo
+        CAPTURE(p.id);
+        CAPTURE(l.id);
+        REQUIRE(verifica(c, armi, baie, std::nullopt).empty());
+        v.imposta_carico(c);
+        davanti_all_hpi(v, 9000.0, 1200.0);
+        torretta_sull_hpi(v);   // il designato e il vento misurato ci sono: le righe più lunghe
+        for (const bool regola : {true, false}) {
+            RegoleVolo r;
+            r.aggancio_076 = regola;
+            v.imposta_regole(r);
+            for (int st = 0; st < 4; ++st) {
+                ComandiBanco k0;
+                v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k0, -1);   // solo la pagina: il tasto −1 non fa niente
+                for (int giro = 0; giro < 4; ++giro) {
+                    CAPTURE(regola);
+                    CAPTURE(st);
+                    CAPTURE(giro);
+                    v.azzera_righe_fuori_pagina();
+                    v.disegna_pagina_arma_prova();
+                    CHECK(v.righe_fuori_pagina() == 0);
+                    ++disegni;
+                    // le scelte della pagina: la serie, la spoletta, ВЗРЫВ, il modo del cannone, ВПУ, ВОЗД.–ЗЕМЛЯ
+                    if (regola)
+                        for (const int t : {2, 3, 5, 6, 7, 8}) v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k0, t);
+                }
+                if (regola) v.premi_tasto_mfd_prova(1, VoloProva::ARMA, k0, 0);   // la stazione dopo
+            }
+        }
+    }
+    MESSAGE("pagine ARMA controllate: ", disegni);
+}

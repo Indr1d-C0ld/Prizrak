@@ -258,6 +258,21 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         case ARMA:
             if (tasto == 1) c.baie = true;
             if (tasto == 4) pagina_[1] = TV;
+            if (regole_.aggancio_076) {
+                // 0.76: la stazione dopo (come il selettore STAZ.), il modo di sgancio, la spoletta, ВЗРЫВ–НЕВЗРЫВ, il modo del cannone, ВПУ, ВОЗД.–ЗЕМЛЯ
+                const ArmaScelta a = arma_scelta();
+                const bool libera = a.v && (a.v->d.tipo == TipoArma::bomba || a.v->d.tipo == TipoArma::frenata);
+                if (tasto == 0) posizioni_["staz"] = (stazione() + 1) % 4;
+                if (tasto == 2 && libera) modo_sgancio_ = (modo_sgancio_ + 1) % 4;
+                if (tasto == 3 && libera && std::find(a.v->d.sp.modi.begin(), a.v->d.sp.modi.end(), "ritardata") != a.v->d.sp.modi.end()) ritardata_ = !ritardata_;
+                if (tasto == 5 && libera) inerte_ = !inerte_;
+                if (tasto == 6) modo_cannone_ = (modo_cannone_ + 1) % 3;
+                if (tasto == 7) {
+                    vpu_ = !vpu_;
+                    annota(vpu_ ? "ВПУ INSERITO: CANNONE PRONTO TRA 10 S" : "ВПУ DISINSERITO");
+                }
+                if (tasto == 8) aria_ = !aria_;
+            }
             break;
         case LASER:
             if (tasto == 2) {
@@ -468,6 +483,18 @@ std::string VoloProva::aiuto(int mfd, int tasto) const {
     } else {
         switch (pagina_[1]) {
             case ARMA:
+                if (regole_.aggancio_076) {
+                    if (tasto == 0) cosa = "LA STAZIONE DOPO: B1, B2, LATERALI, CANNONE (COME IL SELETTORE STAZ.)";
+                    else if (tasto == 1) cosa = "APRE O CHIUDE LE BAIE (2,5 S); APERTE, AUMENTANO LA FIRMA";
+                    else if (tasto == 2) cosa = "BOMBE LIBERE E FRENATE: UNA, DUE, QUATTRO O TUTTE, UNA OGNI 0,1 S";
+                    else if (tasto == 3) cosa = "SPOLETTA: ISTANTANEA (МГН) O RITARDATA (ЗАМ), SE LA BOMBA LA HA";
+                    else if (tasto == 4) cosa = "TORNA ALLA PAGINA TV";
+                    else if (tasto == 5) cosa = "ВЗРЫВ: ARMATE; НЕВЗРЫВ: CADONO INERTI";
+                    else if (tasto == 6) cosa = "MODO DEL CANNONE: ОТСЕЧКА 15 COLPI, АВТ FINO A 3/4, УЧЕБ. 7";
+                    else if (tasto == 7) cosa = "ВПУ: IL CANNONE ALIMENTATO, PRONTO 10 S DOPO";
+                    else if (tasto == 8) cosa = "ВОЗД.–ЗЕМЛЯ: LA MIRA DEL CANNONE IN ARIA O A TERRA";
+                    break;
+                }
                 if (tasto == 0) cosa = "SIETE SU QUESTA PAGINA: L'ARMA SCELTA E LA ZONA DI LANCIO";
                 else if (tasto == 1) cosa = "APRE O CHIUDE LE BAIE (2,5 S); APERTE, AUMENTANO LA FIRMA";
                 else if (tasto == 2) futuro("LA SALVA DI BOMBE");
@@ -673,6 +700,7 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
     const bool baie = baie_aperte_ || baie_moto_ > 0.0;
     switch (pagina_[1]) {
         case ARMA:
+            if (regole_.aggancio_076) return etichette_arma_076();
             e[0] = {"ARMA", 2, ""};
             e[1] = {"BAIA", baie ? 2 : 1, ""};
             e[2] = {"SAL", 0, "SALVA"};
@@ -758,6 +786,7 @@ void VoloProva::pagina_arma() {
     Tela& t = pagina_tela_;
     const int C = blocco::AMBRA;
     auto scrivi = [&](int x, int y, const std::string& s, int g, Allinea al = Allinea::sinistra) {
+        conta_fuori_pagina(x, y, s, al);
         fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al);
     };
     t.riempi(static_cast<std::uint8_t>(C));
@@ -781,7 +810,7 @@ void VoloProva::pagina_arma() {
         double sb = 0.0;
         for (const double k : serbatoi_baia_) sb += k;
         if (carico_montato_.baie[0].serbatoio || carico_montato_.baie[1].serbatoio) sotto += "SB " + numero(sb, 0);
-        scrivi(4, 84, sotto, 5);
+        scrivi(4, 83, sotto, 5);   // 0.76: a 84 la riga usciva di un pixel sotto il bordo della pagina, tagliata (difetto della 0.75.0)
     } else {
         scrivi(4, 3, "KAB-500L", 7);
         // la prima parte dalla baia 1
@@ -1583,7 +1612,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         else if (pagina_[0] == MET) pagina_radar_meteo();
         else pagina_rcs(a);
     } else {
-        if (pagina_[1] == ARMA) pagina_arma();
+        if (pagina_[1] == ARMA) regole_.aggancio_076 ? pagina_arma_076() : pagina_arma();
         else if (pagina_[1] == LASER) pagina_laser();
         else if (pagina_[1] == REG) pagina_reg();
         else if (pagina_[1] == BERS) pagina_bersagli();

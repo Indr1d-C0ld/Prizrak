@@ -74,6 +74,7 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.guerra = d.guerra_nel_foglio = t["guerra"].value_or(d.guerra);
     d.vento_m_s = t["meteo"]["vento_m_s"].value_or(d.vento_m_s);
     d.regime = t["meteo"]["regime"].value_or(std::string{});
+    d.vento_076 = t["meteo"]["vento_dal_076"].value_or(false);
     d.tensione_minima = std::clamp(t["forze"]["tensione"].value_or(0.0), 0.0, 2.5);
     if (const auto* o = t["ora_partenza"].as_array())
         for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);

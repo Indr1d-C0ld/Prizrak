@@ -33,6 +33,7 @@ struct DatiMissione {
     bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza
     std::string regime;       // [meteo]: il tempo fissato dalla missione; vuoto, quello del teatro a quell'ora
+    bool vento_076 = false;   // [meteo] vento_dal_076: dalla 0.76 (regola aggancio_076) col regime fissato l'aria si sposta, anche se il regime dice di no
     double tensione_minima = 0.0;   // [forze]: la tensione con cui si parte, se il teatro ne ha meno. Vale per il volo; dopo resta quel che il volo ha aggiunto
     int ordine = 1;
     int ora[3] = {11, 0, 0};

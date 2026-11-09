@@ -566,7 +566,7 @@ TEST_CASE("volo: l'aiuto dei tasti degli MFD, col puntatore fermo") {
             }
         }
     CHECK(nel_gioco > 20);
-    CHECK(non_ancora > 4);
+    CHECK(non_ancora >= 4);   // dalla 0.76 la pagina ARMA non ne ha più: restano C−, C+ e TEL del LASER, RIAV del REG
     v.scegli_pagina(0, VoloProva::CART);
     v.scegli_pagina(1, VoloProva::TV);
     // l'MFD attivo è il destro: il tasto dell'altro va preso dopo M

@@ -93,6 +93,7 @@ private:
     std::array<bool, N_AZIONI> premute_{};
     // chi tiene che cosa: (dispositivo, tasto o pulsante) → azione, per il rilascio
     std::map<std::pair<std::uint64_t, int>, Azione> pressioni_;
+    std::uint64_t grilletto_da_ = 0;   // quando si è premuto il grilletto: tenuto da tanto, Alt+tasto non vale (0.76)
     double mouse_x_ = 0.0, mouse_y_ = 0.0;    // conteggi del mouse a sfera
     Rettangolo area_sfera_{16, 36, 416, 312};
     bool sfera_ = false, leva_ = false;

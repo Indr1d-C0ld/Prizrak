@@ -828,7 +828,7 @@ void ScenaMissione::nuova() {
     }
     volo_->armi_ferme(!dm_.guerra);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
-    volo_->usa_meteo(dm_.regime);
+    volo_->usa_meteo(dm_.regime, dm_.vento_076);
     volo_->imposta_sole(giorno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
     volo_->turbolenza(dm_.regime.empty() ? volo_->meteo().vento_m_s : dm_.vento_m_s);
     missione_ = std::make_unique<Missione>(dm_);
@@ -958,7 +958,9 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             if (const std::string g = missione_->prendi_guasto(); !g.empty()) volo_->guasto_esercizio(g);   // l'istruttore (nodo 72): dal passo dopo
             chiudi_volo_ = false;
             figurine_del_volo();   // solo disegno: non tocca la simulazione
-            registro_.aggiungi(cv, volo_->ultimo_brandeggio());
+            ComandiBanco nastro = cv;
+            nastro.cursore_hud = volo_->brandeggio_al_cursore();   // dove è andato il brandeggio (0.76): il nastro non sa più se veniva dai tasti o dal mouse
+            registro_.aggiungi(nastro, volo_->ultimo_brandeggio());
             if (missione_->finita()) fine_volo();
             if (registro_.passi() % RegistroComandi::PASSI_CONTROLLO == 0) registro_.controllo(impronta());
             break;

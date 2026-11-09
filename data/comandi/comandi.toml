@@ -116,6 +116,13 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "'" = "scarico"
 "Right Ctrl" = "eiezione"
 "Alt+B" = "getto"
+# nodo 76 (docs/08 §5.5): il grilletto del cannone a due scatti, tenuto (il primo istante è il primo scatto); il primo scatto da solo; il combattimento
+# vicino, la griglia dell'HUD, l'interrogazione IFF. Con Alt+M e Alt+B premuti in fretta il grilletto non conta; a grilletto tenuto la combinazione non vale
+"Left Alt" = "grilletto"
+"Left Ctrl" = "primo_scatto"
+"`" = "modo_vicino"
+"\\" = "griglia"
+"/" = "iff"
 "F11" = "vista_banco"
 "B" = "baie"
 "L" = "laser"

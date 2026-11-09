@@ -2,7 +2,8 @@
 
 *Stato: nel gioco la KAB-500L col laser della torretta, le baie e i danni al sito I-HAWK (nodo 5 del motore,
 3/11/2026); dalla 0.75 il carico di missione scelto prima del decollo, con masse e baricentro veri, il serbatoio di baia e il
-getto d'emergenza (§9.9); lo sgancio armato delle altre armi arriva col nodo 76. Riferimenti:*
+getto d'emergenza (§9.9); dalla 0.76 la stazione scelta, lo sgancio armato delle bombe libere e frenate col vento misurato,
+ПР e ОТВ, il grilletto a due scatti e lo sportello in AUTO (§9.10–§9.12). Riferimenti:*
 - *dossier 29 §12–§14 e 21 §10, il lotto, le date, le baie, il serbatoio, i comandi in cabina; i dati in
   `data/aerei/prizrak/baie.toml`;*
 - *dossier 03 §2.8 e §8.1, la KAB-500L e il suo cercatore;*
@@ -17,9 +18,10 @@ Il carico **consigliato** di ogni missione, quello con cui si decolla se non lo 
 baie principali, un R-73 in ognuna delle due laterali e 150 colpi** nel cannone: la configurazione con cui sono misurate le
 prestazioni dell'aereo (volume 2, capitolo B1). Le KAB-500L sono bombe da 534 kg a guida laser semiattiva. Le guida la macchia del
 laser della torretta (capitolo 7): voi illuminate il bersaglio, la bomba ci cade sopra. Prima del decollo il carico si cambia
-nella schermata del carico (§9.9), fra le armi in servizio alla data della missione. **Fino al nodo 76 si sgancia armata solo la
-KAB-500L**: le altre armi pesano, spostano il baricentro e cadono col getto d'emergenza, ma non si lanciano; lo sportello del
-cannone si apre (`U`, capitolo 6), ma il cannone non spara. Chaff e bengala si lanciano e
+nella schermata del carico (§9.9), fra le armi in servizio alla data della missione. **Dalla 0.76 si sganciano armate la
+KAB-500L e le bombe libere e frenate** (§9.10); le bombe guidate TV e i missili pesano, spostano il baricentro e cadono col getto
+d'emergenza, ma si lanciano coi nodi 77 e 81; lo sportello del cannone si apre (`U`, e in AUTO col primo scatto, §9.12), ma il
+cannone spara col nodo 79. Chaff e bengala si lanciano e
 le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9).
 
 ## 9.2 Le baie
@@ -243,9 +245,9 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Autopilota d'attacco, salva di due bombe.
 - Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
   così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
-- Bombe libere, frenate, altre bombe guidate, missili e il tiro del cannone **in cabina**: dalla 0.73 il motore li fa volare e
-  i loro dati ci sono (volume 2, capitoli D1 e D2); dalla 0.75 si caricano (§9.9), ma lo sgancio armato, con la mira e il
-  consenso, arriva col nodo 76, e il cannone col nodo 79. Il selettore delle stazioni, la serie e ВЗРЫВ–НЕВЗРЫВ. L'effetto di chaff e bengala sui missili.
+- Altre bombe guidate e missili **in cabina** (KAB-500Kr, KAB-1500L, Kh-29, Kh-58 col nodo 77; aria-aria col nodo 81) e il tiro del
+  cannone (nodo 79): il motore li fa volare e si caricano, ma non si lanciano. L'effetto di chaff e bengala sui missili.
+- La voce di bordo parlata: le frasi ci sono, in coda e sull'HUD, ma i suoni no (§9.11).
 - Il rimbalzo delle bombe sganciate basse; che cosa fa al bersaglio una bomba scoppiata dentro un edificio o sotto terra
   (nodo 74): oggi lo scoppio vale come in superficie, nel punto dove avviene.
 
@@ -295,3 +297,88 @@ la scala della carta (10, 20, 40, 80 km), le minacce sulla carta, il goniometro,
 **Sul nastro.** Carico e interfaccia vanno sul nastro del volo (capitolo 15): un volo si rivede col carico con cui è stato volato,
 anche se cambiano i consigliati. I nastri di prima della 0.75 si rivedono come allora: col carico fisso di 1391 kg, due KAB-500L,
 e l'interfaccia di serie.
+
+## 9.10 La stazione scelta e le bombe libere e frenate
+
+*Dalla 0.76 (nodo 76, regola `aggancio_076`; `docs/08_progetto_puntamento_e_cannone.md` §5). I numeri senza fonte sono PROPOSTA DI
+GIOCO o STIMA, come scritto.*
+
+**La stazione.** Il selettore **STAZ.** del pannello ARMAMENTO (F7), che prima non era collegato, e il tasto **ARMA** della
+pagina ARMA scelgono la stazione: **B1**, **B2**, **L** (le due laterali insieme) o **CAN** (il cannone). L'arma è quella della
+stazione; se la stazione è vuota, la prossima che ha qualcosa, B1, B2, poi le laterali. Così, con due KAB-500L, dopo la prima
+tocca alla seconda come prima. L'HUD scrive in alto a sinistra il modo e l'arma: «ATT-ZEM FAB-500 M-62 ×3».
+
+**Il modo dell'HUD** lo decide l'arma (08 §5.1, come sul MiG-29):
+
+| Modo | Quando |
+|---|---|
+| **NAV** | nessuna arma, torretta dentro |
+| **ATT-ZEM** | un'arma aria-terra, o il cannone con ВОЗД.–ЗЕМЛЯ su ЗЕМЛЯ: il cursore dell'HUD (capitolo 7, §7.8), l'indice, ПР e ОТВ |
+| **ATT-VOZ** | un missile aria-aria (R-73, R-60M, R-27R), o il cannone su ВОЗД.: per ora solo il nome, i sensori arrivano col nodo 78 |
+| **ВПУ** | il primo scatto del grilletto tenuto (§9.12) |
+| **СЕТКА** | la griglia (`\`): in millesimi, centrata sull'asse, al posto del resto |
+
+**Lo sgancio.** `Spazio`, come per la KAB-500L. Con le baie chiuse le apre e lo sgancio aspetta i 2,5 s. Le bombe libere e
+frenate partono dall'eiettore della loro baia con la velocità al suolo dell'aereo. Sulla pagina ARMA:
+
+| Tasto | Che cosa sceglie |
+|---|---|
+| **М1, М2, М4, МTUT** | quante a ogni pressione: una, due, quattro o tutte quelle della stazione, **una ogni 0,1 s** (PROPOSTA DI GIOCO). Fra le laterali, da quella che ne ha di più |
+| **МГН / ЗАМ** | la spoletta: istantanea, o ritardata di 0,08 s (STIMA [B], dossier 29 §6.3: 0,05–0,1 s), se la bomba ha i due modi |
+| **ВЗР / НЕВ** | ВЗРЫВ: armate; НЕВЗРЫВ («на невзрыв»): cadono inerti, come col getto (§9.2.1) |
+
+Lo sgancio è negato con l'armamento disinserito e **a carrello compresso**. Sotto la quota di sicurezza non è negato: c'è ОТВ.
+
+**L'indice.** Il cerchio è dove cadrebbe adesso la bomba scelta, fatta volare dal calcolatore con lo stesso modello che la fa cadere
+davvero (volume 2, D1.3.5). La linea tratteggiata va al **designato**: la torretta agganciata o asservita, oppure la voce o il punto
+che avete scelto dall'HUD a torretta dentro (§7.8). Sotto: il nome e la caduta in secondi, lo scarto dal designato in metri.
+
+**ПР** (пуск разрешён, «lancio consentito») lampeggia a destra del centro quando lo sgancio di adesso — dritti finché le baie si aprono,
+poi la caduta — passa sul designato **entro 15 m lungo la rotta** e **non più di 30 m di lato** (PROPOSTA DI GIOCO). Il calcolatore dà il
+momento; tenere la marca sulla linea tocca a voi. La voce dice «LANCIO CONSENTITO». Senza designato ПР non c'è.
+
+**ОТВ** (отворот, «allontanati») resta acceso quando la bomba libera, sganciata adesso o già in caduta, scoppierebbe sotto di voi più vicino
+della **quota di sicurezza dalle sue schegge**: 110 m per la radice cubica dei kg di TNT, STIMA tarata sui 570 m [M] della FAB-500 M-62
+(dossier 29 §6.3). Fa 570 m per una FAB-500, 450 per una FAB-250, 340 per una FAB-100. Le frenate non lo accendono: il paracadute vi dà
+il tempo di andare via. Lo sgancio non è negato: è un avviso.
+
+**Il vento che il calcolatore conosce** (decisione dell'utente dell'8/11/2026). Indice e consenso non sanno il vento vero: sanno quello
+che misurano il **Doppler** (la velocità al suolo) e l'**inerziale** con l'anemometro (la velocità nell'aria), uno meno l'altro,
+all'altezza dell'aereo, e lo tengono uguale fino al suolo. Gli errori di questi apparati sono fissati per sortita (STIMA: Doppler 0,3% e
+0,15° di deriva, anemometro 0,5%, prua 0,1°, liscio in 10 s): a 900 km/h l'errore sul vento è di 1–3 m/s. Sulla caduta di 15 s da 1000 m
+sono **20–40 m sul terreno**: misurato nelle prove, 40 m da 1000 m a cielo fermo, 19 m con 12 m/s di vento in coda, una FAB-500ShN frenata
+da 200 m a 10 m. Senza Doppler il calcolatore non sa il vento (pagina ARMA: «VENTO --»), e lo tiene a zero. Senza inerziale la prua viene
+dalla bussola, e sbaglia di più. Il vento che cambia sotto di voi non lo sa nessuno: è l'errore che resta.
+
+**La KAB-500L** fa come prima (§9.4, §9.5), con una differenza: dalla 0.76 la sua previsione conosce anche lei il vento misurato, e la
+bomba parte con la velocità al suolo (fino alla 0.75 con quella nell'aria: col vento le mancava il vento). A cielo fermo il consenso
+arriva allo stesso istante di prima. Dalla 0.76 «Porta aperta» vola col suo vento, 4 m/s da ovest (volume 2, E2): il consenso lo conosce
+misurato, e il pilota di prova colpisce lo stesso a 0 m.
+
+## 9.11 La voce di bordo
+
+Una voce sola per le frasi che non leggete già sull'HUD (08 §5.6, dossier 02 §5.5): una coda per priorità, al più 16 frasi, ognuna
+ripetuta non prima di 6 s (PROPOSTA DI GIOCO). Dalla 0.76 si dicono **LANCIO CONSENTITO** (al primo ПР) e **AGGANCIO PERSO** (quando la
+memoria della torretta finisce senza che abbiate toccato niente, capitolo 7). Le frasi del cannone (PAUSA, CALDO, SPORTELLO BLOCCATO,
+ACQUA FINITA, MUNIZIONI: UN QUARTO) arrivano col nodo 79. La frase si legge sull'HUD, sopra gli avvisi, con un tocco di cicalino. **Le
+registrazioni non ci sono ancora**: serve una voce, in italiano e femminile come quella vera, con una licenza libera; il gioco suona
+`data/suoni/voce_<frase>.wav` se c'è.
+
+## 9.12 Il grilletto, ВПУ e lo sportello
+
+| Comando | Tasto | Che cosa fa |
+|---|---|---|
+| Grilletto del cannone, tenuto | `Alt` sinistro | il primo istante è il primo scatto; il tiro col nodo 79 |
+| Primo scatto, tenuto | `Ctrl` sinistro | modo ВПУ sull'HUD; lo sportello in AUTO si apre |
+| ВПУ (cannone alimentato) | pagina ARMA, `8` | pronto **10 s** dopo (PROPOSTA DI GIOCO; sul MiG-21 1–2 minuti [B]) |
+| Modo del cannone | pagina ARMA, `7` | ОТСЕЧКА (15 colpi), АВТ (fino a 3/4), УЧЕБ. (7): si sceglie già, conta col nodo 79 |
+| ВОЗД.–ЗЕМЛЯ | pagina ARMA, `9` | la mira del cannone in aria o a terra; decide ATT-VOZ o ATT-ZEM con la stazione CAN |
+
+**Lo sportello in AUTO** (decisione 5 del progetto 08) si apre al primo scatto, in 0,4 s, e si richiude **2 s** dopo che lo lasciate;
+CHIUSO non si apre per nessun motivo; APERTO resta aperto. Aperto, la firma sale di fronte e da sopra come prima. Col grilletto l'Ekran
+dice perché il cannone non spara: armamento disinserito, carrello compresso, ВПУ spento o non ancora pronto, sportello chiuso; se tutto è
+a posto, «TIRO DEL CANNONE: NON COLLEGATO».
+
+**Alt sinistro è anche quello di `Alt+M` e `Alt+B`.** Premuti in fretta (il grilletto tenuto da meno di 0,3 s), vince la combinazione e
+il grilletto si lascia; a grilletto tenuto da più, la combinazione non vale. Il getto d'emergenza resta `Alt+B` due volte in 2 s.
+

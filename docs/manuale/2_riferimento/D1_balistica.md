@@ -102,7 +102,22 @@ a cartucce del 1985, sul modello dei BRU-46/47 (4,4–4,9 m/s a 227 kg, 3,1–4,
 missili leggeri.
 
 L'indice di sgancio dell'HUD e il conto all'impatto (KAB T−18, il laser AUTO a T−12) volano la bomba senza guida con lo stesso
-integratore e la stessa aria, ma **senza vento**: il calcolatore non lo conosce (§D1.6).
+integratore e la stessa aria. Fino alla 0.75 **senza vento**. **Dalla 0.76** (regola `aggancio_076`) l'indice e il consenso volano
+nell'aria del calcolatore (`VoloProva::ambiente_misurato`, `ambito_misurato`): la temperatura del giorno e il **vento misurato**
+(`VentoMisurato`, `app/aggancio.*`), cioè la velocità al suolo del Doppler meno quella nell'aria dell'anemometro girata con la prua
+dell'inerziale, all'altezza dell'aereo, liscia in 10 s, misurata una volta al secondo e **uguale a ogni altezza**. Gli errori sono
+fissati per sortita dal seme dell'avionica: un coefficiente fra −1 e 1 per apparato, per Doppler 0,3% della velocità al suolo e
+0,15° di deriva, anemometro 0,5%, prua 0,1° (1° a stima, dalla bussola), tutto STIMA [B]. Lungo la rotta l'errore è
+`V·(ε_dop − ε_anem)`, di traverso `V·(δ_der + δ_prua)`: a 250 m/s 1–3 m/s. Senza Doppler il vento non si sa e vale zero.
+La previsione della KAB-500L passa all'integratore della 0.73 (RK4 a 1/60 s) su quest'aria; l'aereo, nella previsione,
+si sposta anche col vento misurato, e la bomba parte con la velocità al suolo che il calcolatore crede. La bomba vera parte con
+la velocità al suolo vera (`aereo_.vento()` sommato: fino alla 0.75 partiva con quella nell'aria, e col vento le mancava il vento).
+
+**Il consenso delle bombe libere e frenate** (`calcola_consenso_libera`): lo sgancio di adesso, dritti alla velocità al suolo
+creduta finché le baie si aprono, poi `impatto_balistico` nell'aria del calcolatore. ПР se la caduta prevista è entro
+`CONSENSO_LIBERA_M` = 15 m dal designato lungo la rotta ed entro `CONSENSO_LATERALE_M` = 30 m di lato (PROPOSTA DI GIOCO); dieci
+volte al secondo, a ogni passo quando mancano meno di 300 m. Misurato (`prove_aggancio.cpp`): FAB-500 M-62 da 1000 m a 250 m/s,
+40 m dall'HPI a cielo fermo e 19 m con 12 m/s in coda; FAB-500ShN da 200 m, 10 m. L'errore è quello del vento misurato.
 
 ### D1.3.6 I proietti
 
@@ -147,10 +162,9 @@ I valori di ogni arma sono nei file di `data/armi`, ognuno con la fonte e la con
   della baia (dossier 17 §1.3).
 - La pressione è quella dell'ISA: il meteo cambia solo la temperatura; niente umidità (dossier 31 §7.3: meno del 2%).
 - Il vento è quello medio: le raffiche e la turbolenza non spostano le armi. Le celle temporalesche non hanno vento proprio.
-- **Il consenso allo sgancio non conosce il vento** e vola ancora la previsione della 0.72 (Eulero a 1/60 s con l'ISA), con
-  l'eiettore nuovo. Per conoscerlo gli servirebbe il vento alla quota di sgancio come lo misurano il Doppler e l'inerziale
-  (dossier 07 §7.4: il calcolatore sbaglia della differenza fra il vento medio lungo la caduta e quello che conosce), dato
-  all'indice di sgancio e alla simulazione dello sgancio. È un lavoro sul consenso, che decide l'orchestratore: non è fatto.
+- Il consenso conosce il vento solo come lo misurano Doppler e inerziale all'altezza dell'aereo (dalla 0.76, §D1.3.5): come cambia
+  sotto non lo sa (dossier 07 §7.4), e l'errore che resta è proprio quello. Coi nastri di prima della 0.76 vola ancora la previsione
+  della 0.72, senza vento.
 - I Cd dei missili sono la forma comune del dossier 29 §2, non tarati sulle velocità e le portate pubblicate: va fatto con la guida
   (nodi 77–78).
 - Le guide nuove non guidano: un R-73 o un Kh-29T lanciati oggi volerebbero dritti.

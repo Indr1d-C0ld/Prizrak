@@ -87,11 +87,14 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
     const double vh = std::max(std::hypot(vel[0], vel[1]), 1.0), ex = vel[0] / vh, ey = vel[1] / vh, salita0 = std::atan2(vel[2], vh);
     double x = s.x - ex * arretra_m, y = s.y - ey * arretra_m, z = s.z, velocita = std::max(std::sqrt(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]), 30.0), salita = salita0;
     const bool su_suolo = suolo_automatico() && !suolo_cabrata_;
+    // dalla 0.76 il vento che il calcolatore conosce, misurato da Doppler e inerziale: sposta l'aereo e la bomba (aggancio_076)
+    const std::array<double, 2> w = regole_.aggancio_076 ? vento_mis_.vento() : std::array<double, 2>{0.0, 0.0};
+    const Ambito misurato{&terreno_, &ambiente_misurato_, nullptr, SOTTOPASSO_PREVISIONE};
     SuoloPrevisto suolo{};
     double tra_suolo = 0.0;
     const auto vola = [&](double dt) {
         const double o = velocita * std::cos(salita);
-        x += ex * o * dt, y += ey * o * dt, z += velocita * std::sin(salita) * dt;
+        x += (ex * o + w[0]) * dt, y += (ey * o + w[1]) * dt, z += velocita * std::sin(salita) * dt;
         if (su_suolo) {
             if ((tra_suolo -= dt) <= 0.0) {
                 tra_suolo = 0.5;
@@ -111,7 +114,7 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
     b.d = kab_prudente_;
     b.massa = kab_prudente_->massa;
     b.x = x + giu[0] * BAIA_M, b.y = y + giu[1] * BAIA_M, b.z = z + giu[2] * BAIA_M;
-    b.vx = ex * vs + giu[0] * eiettore_m_s(), b.vy = ey * vs + giu[1] * eiettore_m_s(), b.vz = vz + giu[2] * eiettore_m_s();
+    b.vx = ex * vs + w[0] + giu[0] * eiettore_m_s(), b.vy = ey * vs + w[1] + giu[1] * eiettore_m_s(), b.vz = vz + giu[2] * eiettore_m_s();
     // a T−12 un po' più tardi del vero: una macchia che il cercatore vede appena non si promette. Il calore: il laser si spegne da solo dopo 40 s in tutto
     constexpr double T12_PRUDENTE_S = 0.25;
     const double laser_da = a_t12 ? std::max(caduta_s_ - LASER_AUTO_S + T12_PRUDENTE_S, 1.0) : 0.0;   // subito è il caso peggiore per il calore: si spegne prima
@@ -144,7 +147,8 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
             }
             if (!perso && !coperta) rif = macchia;
         }
-        Balistica::avanza(b, DT, rif, nessuno, terreno_, SOTTOPASSO_PREVISIONE);
+        if (regole_.aggancio_076) Balistica::avanza(b, DT, rif, nessuno, misurato);
+        else Balistica::avanza(b, DT, rif, nessuno, terreno_, SOTTOPASSO_PREVISIONE);
         if (b.esito != EsitoOrdigno::in_volo) break;
         vola(DT);
     }
@@ -154,6 +158,7 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
 void VoloProva::calcola_consenso() const {
     consenso_ = {true, false, false};
     if (!kab_ || kab_rimaste_ <= 0 || !punto_ || !impatto_ || raffredda_ || !torretta_fuori() || sistemi_.torretta_guasta()) return;
+    if (regole_.aggancio_076 && !kab_scelta()) return;   // 0.76: la stazione scelta non è la KAB
     const auto sc = scarto_sgancio();
     const auto lat = scarto_laterale();
     // lontano dalla finestra non vale la pena di contare
@@ -196,7 +201,7 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
     }
     const auto sc = scarto_sgancio();
     const auto lat = scarto_laterale();
-    if (!kab_ || kab_rimaste_ <= 0 || !sc || !lat) return o;
+    if (!kab_ || kab_rimaste_ <= 0 || !sc || !lat || (regole_.aggancio_076 && !kab_scelta())) return o;
     o.scarto_m = *sc;
     o.laterale_m = *lat;
     const double sul_terreno = s.z - terreno_.quota(s.x, s.y);
@@ -631,7 +636,19 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         fosforo_.disegna(t, r.x + 4, ys, testo, verde, Allinea::sinistra);
         ys += 10;
     };
-    riga_stato(std::string(o.attacco ? "ATT" : "NAV") + (kab_ && kab_rimaste_ > 0 ? " KAB ×" + std::to_string(kab_rimaste_) : ""));
+    if (regole_.aggancio_076) {
+        // 0.76: il modo del sistema d'arma e l'arma della stazione scelta, con quante ne restano lì
+        static constexpr const char* MODI[] = {"NAV", "ATT", "ATT-ZEM", "ATT-VOZ", "VPU", "СЕТКА"};
+        const ArmaScelta as = arma_scelta();
+        std::string arma;
+        if (as.cannone) arma = " CANN " + std::to_string(baie_dati_ ? carico_montato_.colpi : 0);
+        else if (as.v) arma = " " + as.v->d.nome + " ×" + std::to_string(in_stazione(as));
+        else if (kab_ && kab_rimaste_ > 0) arma = " KAB ×" + std::to_string(kab_rimaste_);
+        riga_stato(MODI[static_cast<int>(modo_hud())] + arma);
+        if (vpu_) riga_stato(vpu_pronto() ? "VPU" : "VPU " + numero(VPU_S - vpu_s_, 0));
+    } else {
+        riga_stato(std::string(o.attacco ? "ATT" : "NAV") + (kab_ && kab_rimaste_ > 0 ? " KAB ×" + std::to_string(kab_rimaste_) : ""));
+    }
     if (sau == ModoSau::orizzonte) riga_stato("SAU ORIZZ");
     if (sau == ModoSau::quota) riga_stato("SAU QUOTA");
     if (ippodromo_.attivo) riga_stato("SAU IPPODROMO");
@@ -680,6 +697,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     disegna_autenticazione(t, r);
     t.togli_ritaglio();
     disegna_indice_sgancio(t, cam, r, o);
+    if (regole_.aggancio_076) disegna_puntamento(t, cam, r, a, o);
     // il bordo: attorno a ogni tratto il mondo si scurisce verso un verde cupo, di più accanto, di meno in diagonale, uguale su tutto l'HUD
     if (!alone_pronto_ || !(alone_palette_ == pal_)) {
         // per ogni colore, il più vicino della palette alla sua mescolanza col verde. Si rifà quando la palette cambia: giorno, crepuscolo, notte e le mescolanze fra loro. Solo disegno

@@ -501,6 +501,7 @@ void VoloProva::aggiorna_cielo(double ore) {
     if (meteo_imposto_) {}   // le prove e le istantanee: quel tempo resta
     else if (regime_fisso_.empty()) meteo_ora_ = meteo_dati_.a(giorno_anno, ore, regole_.correzioni_0731);
     else if (meteo_dati_.ha_regime(regime_fisso_)) meteo_ora_ = regole_.correzioni_0731 ? meteo_dati_.fisso(regime_fisso_, giorno_anno, ore) : meteo_dati_.fisso(regime_fisso_);   // 0.73.1: col regime fisso il tempo passa, e i temporali ci sono
+    if (!meteo_imposto_ && vento_076_ && regole_.aggancio_076 && !regime_fisso_.empty()) meteo_ora_.vento_medio = true;   // 0.76: «Porta aperta» col vento, che il consenso conosce misurato
     const double coperto = meteo_ora_.copertura(), passa = 1.0 - 0.75 * std::pow(coperto, 3.4);   // Kasten e Czeplak (dossier 07 §6.2)
     if (regime_termico_ != meteo_ora_.regime || regime_termico_.empty()) {
         regime_termico_ = meteo_ora_.regime.empty() ? "?" : meteo_ora_.regime;
@@ -1711,9 +1712,12 @@ void VoloProva::riparti() {
         const int m = stato_.macchina_pronta();
         mischia(static_cast<std::uint64_t>(m >= 0 ? stato_.flotta[static_cast<std::size_t>(m)].numero : 0));
         avionica_.semina(z);
+        seme_sortita_ = z;
     } else {
         avionica_.semina(1986);
+        seme_sortita_ = 1986;
     }
+    vento_mis_.semina(seme_sortita_ ^ 0x0760'A66Cull);   // l'errore di Doppler e inerziale di questa sortita (0.76)
     avionica_.azzera();
     passi_ = 0;   // il tempo del volo (registro, difesa) riparte da zero
     if (cielo_giorno_ >= 0) aggiorna_cielo(cielo_ora0_);
@@ -1779,6 +1783,23 @@ void VoloProva::riparti() {
     macchia_.reset();
     impatto_.reset();
     consenso_ = {};
+    // aggancio e puntamento (0.76)
+    cursore_.centra();
+    al_cursore_ = false;
+    voce_cursore_ = -1;
+    designato_hud_.reset();
+    aggancio_hud_ = 0;
+    vpu_ = aria_ = griglia_ = grilletto_ = primo_scatto_ = false;
+    vpu_s_ = sportello_auto_s_ = 0.0;
+    modo_cannone_ = modo_sgancio_ = 0;
+    ritardata_ = inerte_ = false;
+    pr_ = otv_ = consenso_libera_ = false;
+    voce_.azzera();
+    voce_sentita_ = 0;
+    stato_torretta_prima_ = StatoTraccia::perso;
+    serie_ = {};
+    sgancio_libero_chiesto_ = false;
+    ambiente_misurato_ = {};
     effetti_.svuota();
     relitti_.clear();
     abbattuto_ = false;
@@ -1944,9 +1965,20 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     if (laser_ && !mascherata() && !nube_mira_ && !foschia_laser_) macchia_ = punto_guardato();
 
     // sgancio: serve un'arma, la quota minima della KAB e le baie aperte (se chiuse si aprono e lo sgancio aspetta)
-    if (c.sgancio && kab_) {
+    // 0.76: decide la stazione scelta. La KAB-500L come prima; le bombe libere e frenate con la loro serie; le altre arrivano coi nodi 77 e 81
+    bool sgancio_kab = c.sgancio && kab_;
+    if (c.sgancio && regole_.aggancio_076 && regole_.carico_075 && baie_dati_ && !kab_scelta()) {
+        sgancio_kab = false;
+        const ArmaScelta a = arma_scelta();
+        if (a.cannone) annota("SGANCIO: LA STAZIONE SCELTA È IL CANNONE");
+        else if (!a.v) annota("NESSUNA ARMA");
+        else if (a.v->d.tipo == TipoArma::bomba || a.v->d.tipo == TipoArma::frenata) sgancio_libero(a);
+        else annota("SGANCIO: " + a.v->d.nome + " NON ANCORA COLLEGATA");
+    }
+    if (sgancio_kab) {
         if (kab_rimaste_ <= 0) annota(regole_.carico_075 && std::any_of(vive_.begin(), vive_.end(), [](int n) { return n > 0; }) ? "SGANCIO: SOLO LA KAB-500L, LE ALTRE ARMI NON SONO COLLEGATE" : "NESSUNA ARMA");
         else if (!armamento_) annota("SGANCIO NEGATO: ARMAMENTO DISINSERITO");
+        else if (regole_.aggancio_076 && aereo_.a_terra()) annota("SGANCIO NEGATO: CARRELLO COMPRESSO");
         else if (sul_terreno < kab_->quota_min) annota("SGANCIO NEGATO: QUOTA SOTTO " + numero(kab_->quota_min, 0) + " M");
         else if (sul_terreno > kab_->quota_max) annota("SGANCIO NEGATO: QUOTA SOPRA " + numero(kab_->quota_max, 0) + " M");
         else {
@@ -1971,6 +2003,8 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         b.vx = vel[0] + giu[0] * eiettore_m_s();
         b.vy = vel[1] + giu[1] * eiettore_m_s();
         b.vz = vel[2] + giu[2] * eiettore_m_s();
+        // dalla 0.76 la bomba parte con la velocità al suolo dell'aereo: fino alla 0.75 quella nell'aria, e col vento le mancava il vento
+        if (regole_.aggancio_076) b.vx += aereo_.vento()[0], b.vy += aereo_.vento()[1];
         bombe_.push_back(b);
         --kab_rimaste_;
         // dalla 0.75 parte dalla prima baia che ne ha una, B1 poi B2, e l'aereo si alleggerisce da quel lato
@@ -2005,7 +2039,8 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             }
         }
         if (b.guidato && std::find(guidate_.begin(), guidate_.end(), b.id) == guidate_.end()) guidate_.push_back(b.id);
-        if (b.esito == EsitoOrdigno::inerte) annota("IMPATTO KAB N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");   // dalla 0.73: ha toccato prima di armarsi
+        if (b.esito == EsitoOrdigno::inerte && regole_.aggancio_076 && b.d != kab_) annota("IMPATTO " + b.d->nome + " N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");
+        else if (b.esito == EsitoOrdigno::inerte) annota("IMPATTO KAB N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");   // dalla 0.73: ha toccato prima di armarsi
         if (b.esito == EsitoOrdigno::esploso_impatto && regole_.effetti_074) {
             scoppio_ordigno(b);   // dal nodo 74 (volo_effetti.cpp)
         } else if (b.esito == EsitoOrdigno::esploso_impatto) {
@@ -2044,20 +2079,51 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     }
     std::erase_if(bombe_, [](const Ordigno& b) { return b.esito != EsitoOrdigno::in_volo; });
     if (regole_.carico_075 && baie_dati_) getto_passo(c, dt, vel, giu);
+    if (regole_.aggancio_076 && regole_.carico_075 && baie_dati_) serie_passo({vel[0] + aereo_.vento()[0], vel[1] + aereo_.vento()[1], vel[2]}, giu);
 
     // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida, con l'eiettore: senza, il cerchio sta 100–130 m oltre la bomba vera
     // (10 volte al secondo, a ogni passo quando si sgancia: in cabrata cambia in fretta)
     if (!avionica_.funziona(Avionica::calcolatore)) {
         impatto_.reset();   // senza calcolatore niente indice di sgancio: la bomba cade lo stesso
-    } else if (kab_ && kab_rimaste_ > 0 && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
+    } else if (const DatiArma* di = arma_indice(); di && !schianto_ && (passi_ % 6 == 0 || baie_aperte_ || baie_moto_ > 0.0)) {   // con le baie aperte a ogni passo
         const std::array<double, 3> p0{s.x + giu[0] * BAIA_M, s.y + giu[1] * BAIA_M, s.z + giu[2] * BAIA_M};
-        const std::array<double, 3> v0{vel[0] + giu[0] * eiettore_m_s(), vel[1] + giu[1] * eiettore_m_s(), vel[2] + giu[2] * eiettore_m_s()};
-        impatto_ = regole_.balistica_073 ? Balistica::impatto_balistico(*kab_, p0, v0, ambito_armi(false, false), &caduta_s_)
-                                         : Balistica::impatto_balistico(*kab_, p0, v0, terreno_, &caduta_s_);
-    } else if (kab_rimaste_ <= 0) {
+        std::array<double, 3> v0{vel[0] + giu[0] * eiettore_m_s(), vel[1] + giu[1] * eiettore_m_s(), vel[2] + giu[2] * eiettore_m_s()};
+        if (regole_.aggancio_076) {
+            // 0.76: la bomba scelta, nell'aria del calcolatore: col vento che misurano Doppler e inerziale, sulla velocità al suolo che crede
+            const auto w = vento_mis_.vento();
+            v0[0] += w[0], v0[1] += w[1];
+            impatto_ = Balistica::impatto_balistico(*di, p0, v0, ambito_misurato(), &caduta_s_);
+        } else {
+            impatto_ = regole_.balistica_073 ? Balistica::impatto_balistico(*kab_, p0, v0, ambito_armi(false, false), &caduta_s_)
+                                             : Balistica::impatto_balistico(*kab_, p0, v0, terreno_, &caduta_s_);
+        }
+    } else if (!arma_indice()) {
         impatto_.reset();
     }
     if (passi_ % 6 == 0 || !consenso_.valido) calcola_consenso();
+    if (regole_.aggancio_076) {
+        // ПР: il consenso della KAB, o quello della bomba libera; ОТВ: sotto la quota di sicurezza dalle schegge della propria bomba
+        if (passi_ % 6 == 0 || std::abs(lungo_libera_) < 300.0) calcola_consenso_libera();   // vicino al momento a ogni passo: a 250 m/s sono 4 m
+        const bool prima = pr_;
+        pr_ = armamento_ && !aereo_.a_terra() && (kab_scelta() ? situazione_attacco().sgancio == SituazioneAttacco::Sgancio::pronto : consenso_libera_);
+        if (pr_ && !prima) voce_.chiedi(Frase::lancio_consentito, static_cast<double>(passi_) / 60.0);
+        otv_ = false;
+        const DatiArma* di = arma_indice();
+        double tnt = 0.0;
+        for (const auto& b : bombe_)
+            if (b.d->tipo == TipoArma::bomba) tnt = std::max(tnt, b.d->esplosivo);
+        if (di && di->tipo == TipoArma::bomba && impatto_) {
+            // prima dello sgancio: si cadrebbe sotto la quota di sicurezza sul punto d'impatto
+            const double h = s.z - (*impatto_)[2];
+            otv_ = h < quota_sicurezza_m(di->esplosivo) && std::hypot((*impatto_)[0] - s.x, (*impatto_)[1] - s.y) < 4000.0;
+        }
+        for (const auto& b : bombe_)
+            if (b.d->tipo == TipoArma::bomba && !otv_) {
+                // dopo: la bomba cade e l'aereo è basso e vicino al punto
+                const double h = s.z - terreno_.quota(b.x, b.y);
+                otv_ = h < quota_sicurezza_m(tnt) && std::hypot(b.x - s.x, b.y - s.y) < quota_sicurezza_m(tnt) * 1.5;
+            }
+    }
 }
 
 // Un tetto o una parete sul segmento del sotto-passo (0.73): le scatole del mondo, come per dentro_un_corpo. Gli strati sono STIMA [B] per una casa
@@ -2329,7 +2395,10 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.canale) cambia_canale();
     if (c.sportello) sportello_modo_ = (sportello_modo_ + 1) % 3;
     // senza corrente lo sportello resta dov'è
-    if (avionica_.bus()) sportello_ = std::clamp(sportello_ + (sportello_modo_ == 2 ? dt : -dt) / SPORTELLO_S, 0.0, 1.0);
+    if (regole_.aggancio_076) passo_puntamento(c, dt);
+    // dalla 0.76 l'AUTO si apre al primo scatto del grilletto e si richiude 2 s dopo (decisione 5 del progetto 08); prima restava chiuso
+    const bool sportello_aperto = sportello_modo_ == 2 || (regole_.aggancio_076 && sportello_modo_ == 1 && sportello_auto_s_ > 0.0);
+    if (avionica_.bus()) sportello_ = std::clamp(sportello_ + (sportello_aperto ? dt : -dt) / SPORTELLO_S, 0.0, 1.0);
     passo_notte(dt);
     // quel che brucia fa fumo per un pezzo: si vede da lontano, ma non nasconde niente alla torretta
     if (passi_ % 120 == 0 && !fuochi_.empty()) {
@@ -2349,13 +2418,29 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (c.campo_largo) torretta_.campo_largo();
     if (c.campo_ciclo) torretta_.campo_ciclo();
     if (c.asservire) metti_avanti();
-    if (c.aggancio) comando_aggancio();
+    if (regole_.aggancio_076) {
+        // la voce sotto il cursore dell'HUD: la FOTO va sull'MFD destro, senza togliere la TV se la torretta è agganciata (08 §5.1)
+        const int prima = voce_cursore_;
+        voce_cursore_ = cursore_attivo() ? voce_sotto_cursore(voci_hud(), cursore_) : -1;
+        if (voce_cursore_ >= 0 && voce_cursore_ != prima) {
+            bersaglio_scelto_ = voce_cursore_;
+            if (!(pagina_[1] == TV && punto_)) pagina_[1] = FOTO;
+        }
+    }
+    if (c.aggancio) {
+        if (regole_.aggancio_076 && cursore_attivo()) comando_aggancio_hud();
+        else comando_aggancio();
+    }
     if (c.bersaglio != 0) scorri_lista(c.bersaglio);
     if (c.bersaglio_vai) asservi_a_scelto();
     if (c.segna_punto) segna_punto();
     if (passi_ % 30 == 0) aggiorna_identificazione();
-    const ComandoBrandeggio cb = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
-    ultimo_brandeggio_ = cb;
+    const ComandoBrandeggio cq = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
+    ultimo_brandeggio_ = cq;
+    // 0.76: in ATT-ZEM nel cockpit frontale i tasti, il cappello e la levetta muovono il cursore dell'HUD, il mouse la torretta. Dal nastro lo dice il bit 55
+    al_cursore_ = regole_.aggancio_076 && (c.brandeggio_finale ? c.cursore_hud : cursore_attivo() && da_tasti_brandeggio(c.brandeggio));
+    if (al_cursore_) cursore_.muovi(cq, dt);
+    const ComandoBrandeggio cb = al_cursore_ ? ComandoBrandeggio{} : cq;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
     if (comando) guarda_avanti_ = false;
     // inseguendo, il comando non sposta la torretta: corregge il punto inseguito, a un quarto della velocità (concept 02 §4.5)
@@ -4173,6 +4258,13 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     s.armi_rimaste[1] = kab_rimaste_ >= 1 ? 1 : 0;
     s.arma_scelta = kab_rimaste_ >= 2 ? 0 : 1;
     s.arma_nome = kab_ ? "KAB-500L" : "";
+    if (regole_.aggancio_076 && regole_.carico_075 && baie_dati_) {
+        // 0.76: le armi rimaste per baia e quella della stazione scelta, per le strisce e il pannello
+        for (std::size_t i = 0; i < 4; ++i) s.armi_rimaste[i] = vive_[i];
+        const ArmaScelta as = arma_scelta();
+        s.arma_scelta = as.baia >= 0 ? as.baia : 0;
+        s.arma_nome = as.cannone ? "GSH-301" : as.v ? as.v->d.nome : "";
+    }
     s.armamento_inserito = armamento_;
     s.baie_modo = baie_aperte_ && chiudi_baie_tra_ < 0.0 ? 1 : baie_chi_ && !baie_aperte_ ? 2 : 0;
     s.ekran = ekran_;

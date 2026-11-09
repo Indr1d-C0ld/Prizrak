@@ -291,7 +291,8 @@ NOAA; dossier 07 §2.6 [A]); la scala con `v₀/4` e la potenza 0,143 sono STIMA
 
 Il vento sposta l'aereo (aggiornato una volta al secondo, `volo_tempo.cpp:77–82`); il fumo va col vento a 50 m; nubi e
 chiazze di pioggia col vento a 3000 m. Il regime `tavola5` ha `vento_medio = false`: vento nullo a ogni quota, ma la
-turbolenza resta. Le bombe non lo sentono (volume 1, §12.1.4; D2).
+turbolenza resta. Dalla 0.76 «Porta aperta» lo accende (`vento_dal_076` della missione, regola `aggancio_076`): il consenso allo sgancio
+conosce il vento come lo misurano Doppler e inerziale (D1.3.5). Gli esercizi 1, 2 e 5 restano fermi.
 
 ### E2.3.7 Turbolenza
 

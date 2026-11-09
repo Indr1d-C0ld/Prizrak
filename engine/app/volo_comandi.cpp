@@ -295,6 +295,17 @@ void VoloProva::suoni(StatoSuoni& s) {
     } else {
         spo_uditi_.clear();
     }
+    // la voce di bordo (0.76): un tocco di cicalino e la frase, se c'è il suo suono in data/suoni (voce_<frase>.wav; per ora nessuno: la frase si
+    // legge sull'HUD). Un suono che manca il miscelatore lo salta
+    if (voce_.detta() != voce_sentita_) {
+        voce_sentita_ = voce_.detta();
+        static constexpr const char* SUONI[] = {"voce_lancio_consentito", "voce_aggancio_perso", "voce_cannone_pausa", "voce_cannone_caldo", "voce_sportello_bloccato", "voce_acqua_finita", "voce_munizioni_quarto"};
+        const int f = voce_.adesso();
+        if (f >= 0 && !schianto_) {
+            s.eventi.push_back({"cicalino", 0.35});
+            s.eventi.push_back({std::string(SUONI[f]), 0.8});
+        }
+    }
 }
 
 void VoloProva::struttura_regole() {
@@ -502,7 +513,7 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         const int verso_flap = verso > 0 ? 1 : -1;
         if (verso_flap > 0) c.flap_giu = true; else c.flap_su = true;
     }
-    if (id == "staz") non_collegato("STAZIONE");
+    if (id == "staz" && !regole_.aggancio_076) non_collegato("STAZIONE");   // dalla 0.76 sceglie la stazione: B1, B2, laterali, cannone
     if (id == "parac") c.paracadute = true;
     if (id == "getto" && regole_.carico_075 && baie_dati_) c.getto = true;   // sotto coperchio: due clic in 2 s
     else if (id == "getto") non_collegato("GETTO");

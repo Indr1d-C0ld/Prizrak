@@ -58,7 +58,12 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 |---|---|---|
 | `B` | `baie` | baie aperte o chiuse (2,5 s) |
 | `L`, `Keypad Enter` | `laser` | laser acceso o spento: 40 s di calore, poi 60 s per smaltirlo |
-| `Spazio` (`Space`) | `sgancio` | sgancia; con le baie chiuse le apre e poi le richiude |
+| `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude |
+| `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; il tiro col nodo 79 (§9.12). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
+| `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
+| ``` ` ``` | `modo_vicino` | il combattimento vicino (ВС, ОПТ, ШЛЕМ, Фи0): non collegato fino al nodo 78 |
+| `\\` | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta |
+| `/` | `iff` | l'interrogazione IFF, che emette: non collegata fino al nodo 78 |
 
 ### Viste
 
@@ -177,7 +182,8 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 | **TV** | TV, BL o IR: il canale in ciclo | campo; col canale IR, BC o NC: la polarità | SERV: mira a riposo | LAS: laser | ARMI: pagina ARMA | REG: pagina REG | BER: la lista dei bersagli | INS: area, punto; due tocchi la sganciano | STAT: pagina STAT | PAG: pagina dopo |
 | **BERS** | FIL: il tipo | SU | GIU | VAI: asserve la torretta allo scelto | TV: pagina TV | ANN: nessuno scelto | FOT: foto dello scelto | SEG: segna dove guarda | | PAG: pagina TV |
 | **FOTO** | | SU | GIU | VAI: asserve | BER: la lista | | | | | PAG: pagina TV |
-| **ARMA** | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
+| **ARMA** (dalla 0.76) | ARMA: la stazione dopo (B1, B2, L, CAN), come STAZ. | BAIA: baie | М1, М2, М4, МTUT: quante a ogni pressione | МГН o ЗАМ: la spoletta | TV: pagina TV | ВЗР o НЕВ: armate o inerti | ОТС, АВТ, УЧБ: il modo del cannone | ВПУ: il cannone alimentato | ЗЕМ o ВОЗ: la mira del cannone | PAG |
+| **ARMA** (nastri < 0.76) | ARMA: questa pagina | BAIA: baie | SAL *(non ancora)* | AGG *(non ancora)* | TV: pagina TV | | | | | PAG |
 | **LASER** | C- *(non ancora)* | C+ *(non ancora)* | AUTO: laser da solo a T−12 s | TEL *(non ancora)* | DES: laser | IR: raffreddamento del termico acceso o spento | | | | PAG |
 | **REG** | REG: nastro acceso o fermo | SEGN: un segno | RIAV *(non ancora)* | | | | | | | PAG |
 | **STAT** | MOT1: spegne o riaccende | MOT2: spegne o riaccende | EST1: estintore | EST2: estintore | ISOL: isola i serbatoi che perdono | TV: pagina TV | ELE: passa all'elenco coi valori (dall'elenco, SAG: torna alla sagoma) | AVI: corrente e apparati (da lì, CEL: torna alla cellula) | CONF: pagina CONF | PAG |

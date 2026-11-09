@@ -74,6 +74,7 @@ void Ingressi::chiudi_dispositivo(std::uint32_t id) {
 void Ingressi::premi(Azione a, const std::string& da, EventiFotogramma& ev) {
     if (a == Azione::nessuna) return;
     const auto i = static_cast<std::size_t>(a);
+    if (a == Azione::grilletto && tenute_[i] == 0) grilletto_da_ = SDL_GetTicksNS();
     ++tenute_[i];
     premute_[i] = true;
     ultimo_comando_ = nome_maiuscolo(a) + " · DA " + da;
@@ -144,7 +145,18 @@ EventiFotogramma Ingressi::raccogli() {
                 const char* grezzo = SDL_GetKeyboardNameForID(e.key.which);
                 const std::string nome = maiuscolo(grezzo);
                 Azione a = Azione::nessuna;
-                if (SDL_GetModState() & SDL_KMOD_ALT) a = comandi_.azione_tasto(grezzo ? grezzo : "", sc | ALT_PIU);
+                if (SDL_GetModState() & SDL_KMOD_ALT) {
+                    // Alt è anche il grilletto del cannone (0.76): mentre si spara la combinazione non vale; premuta in fretta vince lei, e il grilletto si lascia
+                    const bool spara = tenute_[static_cast<std::size_t>(Azione::grilletto)] > 0 && SDL_GetTicksNS() - grilletto_da_ > 300'000'000ull;
+                    if (!spara) a = comandi_.azione_tasto(grezzo ? grezzo : "", sc | ALT_PIU);
+                    if (a != Azione::nessuna)
+                        for (auto& [chiave, azione] : pressioni_)
+                            if (azione == Azione::grilletto && (chiave.second == SDL_SCANCODE_LALT || chiave.second == SDL_SCANCODE_RALT)) {
+                                rilascia(azione);
+                                premute_[static_cast<std::size_t>(Azione::grilletto)] = false;
+                                azione = Azione::nessuna;
+                            }
+                }
                 if (a == Azione::nessuna) a = comandi_.azione_tasto(grezzo ? grezzo : "", sc);
                 pressioni_[{TASTIERA | e.key.which, sc}] = a;
                 premi(a, nome.empty() ? "TASTIERA" : nome, ev);
@@ -418,6 +430,11 @@ ComandiBanco Ingressi::comandi_passo() {
     c.scarico = fronte(Azione::scarico);
     c.eiezione = fronte(Azione::eiezione);
     c.getto = fronte(Azione::getto);
+    c.grilletto = attiva(Azione::grilletto);
+    c.primo_scatto = attiva(Azione::primo_scatto);
+    c.modo_vicino = fronte(Azione::modo_vicino);
+    c.griglia = fronte(Azione::griglia);
+    c.iff = fronte(Azione::iff);
     c.luce_cabina = fronte(Azione::luce_cabina);
     c.aiuti = fronte(Azione::aiuti);
     c.opzioni = fronte(Azione::opzioni);

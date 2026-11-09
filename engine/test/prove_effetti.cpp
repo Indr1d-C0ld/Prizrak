@@ -401,6 +401,7 @@ TEST_CASE("nodo 74, scena: «Porta aperta» col pilota di prova e i danni veri. 
     // l'ingaggio fissato: col carico fisso di 1391 kg della 0.74 (regola carico_075 spenta) il volo fino al MIM-23B è quello del nodo 74, e il
     // missile scoppia a 11 m. Col carico vero della 0.75 il volo è un altro e lo stesso missile scoppia a 13 m, senza toccare il motore 2
     m.opzioni_gioco().regole.carico_075 = false;
+    m.opzioni_gioco().regole.aggancio_076 = false;   // e senza il vento che «Porta aperta» ha dalla 0.76: col vento la sezione B non lancia
     ComandiBanco c;
     c.conferma = true;
     m.passo(c, 1.0 / 60.0);

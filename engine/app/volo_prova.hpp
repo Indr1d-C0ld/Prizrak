@@ -35,6 +35,7 @@
 #include "grafica/resa_terreno.hpp"
 #include "avionica.hpp"
 #include "carico.hpp"
+#include "aggancio.hpp"
 #include "awacs.hpp"
 #include "colonne.hpp"
 #include "danni_mondo.hpp"
@@ -302,6 +303,57 @@ public:
     const std::vector<std::array<double, 3>>& impatti() const { return impatti_; }   // dove sono esplose le bombe
     double tempo() const { return static_cast<double>(passi_) / 60.0; }   // dalla partenza (o da R)
 
+    // --- aggancio e puntamento (nodo 76, regola aggancio_076; app/aggancio.*, volo_puntamento.cpp) ---
+    // I modi dell'HUD: NAV e ATT fino alla 0.75; dalla 0.76 decide l'arma scelta col selettore ВОЗД.–ЗЕМЛЯ, il primo scatto e la griglia (08 §5.1)
+    enum class ModoHud : std::uint8_t { nav, att, att_zem, att_voz, vpu, setka };
+    ModoHud modo_hud() const;
+    LetturaTorretta lettura_torretta() const;
+    Traccia traccia_torretta_ora() const { return traccia_torretta(lettura_torretta()); }
+    Designato designato() const;                  // il bersaglio designato: la torretta agganciata, asservita, o la voce scelta dall'HUD
+    const CursoreHud& cursore_hud() const { return cursore_; }
+    bool cursore_attivo() const;                  // il brandeggio va al cursore dell'HUD: vista frontale in ATT-ZEM
+    bool brandeggio_al_cursore() const { return al_cursore_; }   // in quest'ultimo passo: va sul nastro (bit 55)
+    std::vector<VoceHud> voci_hud() const;        // i rombi che l'HUD mostra, con gli angoli dall'asse
+    int voce_cursore() const { return voce_cursore_; }
+    // la stazione scelta (selettore STAZ. del pannello e ARMA della pagina): 0 B1, 1 B2, 2 L, 3 CAN; e l'arma che ne viene, con la sua baia
+    int stazione() const { return pannello("staz", 0); }
+    struct ArmaScelta {
+        int baia = -1;
+        const Armeria::Voce* v = nullptr;
+        bool cannone = false;
+    };
+    ArmaScelta arma_scelta() const;
+    int in_stazione(const ArmaScelta& a) const;   // quante ne restano di quell'arma nella sua stazione (le laterali insieme)
+    bool kab_scelta() const;                      // la KAB-500L di sempre: indice, consenso e guida della 0.75
+    const DatiArma* arma_indice() const;          // l'arma dell'indice di sgancio
+    bool lancio_consentito() const { return pr_; }   // ПР
+    double lungo_libera() const { return lungo_libera_; }   // la caduta prevista della bomba libera allo sgancio di adesso, lungo la rotta dal designato
+    bool allontanati() const { return otv_; }        // ОТВ
+    bool vpu() const { return vpu_; }
+    bool vpu_pronto() const { return vpu_ && vpu_s_ >= VPU_S; }
+    bool aria() const { return aria_; }           // ВОЗД.–ЗЕМЛЯ: vero in aria
+    int modo_cannone() const { return modo_cannone_; }   // 0 ОТСЕЧКА, 1 АВТ, 2 УЧЕБ.
+    bool griglia() const { return griglia_; }
+    bool primo_scatto() const { return primo_scatto_; }
+    int modo_sgancio() const { return modo_sgancio_; }   // 0 una, 1 due, 2 quattro, 3 tutte
+    bool spoletta_ritardata() const { return ritardata_; }
+    bool inerte() const { return inerte_; }       // НЕВЗРЫВ
+    const VentoMisurato& vento_misurato() const { return vento_mis_; }
+    const VoceBordo& voce_bordo() const { return voce_; }
+    const Ambiente& ambiente_misurato() const { return ambiente_misurato_; }
+    static constexpr double VPU_S = 10.0, SPORTELLO_AUTO_S = 2.0, INTERVALLO_SERIE_S = 0.1;   // PROPOSTA DI GIOCO (08 §5.4, §4.5)
+    int pagina(int mfd) const { return pagina_[mfd == 0 ? 0 : 1]; }
+    // per le prove: la pagina ARMA disegnata da sola, e quante righe di testo sono uscite dai 128 × 90 della pagina dall'ultimo azzeramento
+    void disegna_pagina_arma_prova() { regole_.aggancio_076 ? pagina_arma_076() : pagina_arma(); }
+    int righe_fuori_pagina() const { return fuori_pagina_; }
+    void azzera_righe_fuori_pagina() { fuori_pagina_ = 0; }
+    // per le prove: la pagina dell'MFD destro su quella pagina, poi quel tasto (di serie quello di c.mfd_tasto)
+    void premi_tasto_mfd_prova(int mfd, int pagina, ComandiBanco& c, int tasto = -1) {
+        pagina_[mfd == 0 ? 0 : 1] = pagina;
+        premi_tasto_mfd(mfd, tasto >= 0 ? tasto : c.mfd_tasto, c);
+    }
+    static constexpr double RITARDATA_S = 0.08;   // la spoletta «ritardata» delle bombe: 0,05–0,1 s, STIMA [B] (dossier 29 §6.3)
+
     // --- navigazione (nodo 6): i punti di rotta della missione, sull'HUD, sulla pagina CART e sulla carta ---
     using Punto = PuntoPiano;
     void imposta_rotta(std::vector<Punto> rotta, double raggio_m);
@@ -327,7 +379,8 @@ public:
     double ora_cielo() const { return cielo_ora_; }
     const ModelloTermico& modello_termico() const { return termico_; }
     // il meteo (nodo 36): vuoto, il generatore; un nome, quel regime fisso. Prima di imposta_sole
-    void usa_meteo(const std::string& regime) { regime_fisso_ = regime; }
+    // `vento_076`: dalla 0.76 il vento medio di quel regime c'è anche se il regime lo ferma («Porta aperta»: il consenso lo conosce, misurato)
+    void usa_meteo(const std::string& regime, bool vento_076 = false) { regime_fisso_ = regime, vento_076_ = vento_076; }
     const StatoMeteo& meteo() const { return meteo_ora_; }
     const Meteo& meteo_dati() const { return meteo_dati_; }
     bool radar_meteo_emette() const;
@@ -896,6 +949,7 @@ private:
     void tasto_radar_meteo(int tasto);
     void prepara_tempo();              // dopo un cambio di cielo: pioggia sui radar e celle da disegnare
     std::string regime_fisso_ = "tavola5", regime_termico_;
+    bool vento_076_ = false;
     bool nube_mira_ = false, ir_nero_caldo_ = false;
     int punto_preso_ = -1;
     bool punto_mosso_ = false;
@@ -1383,6 +1437,48 @@ private:
     };
     mutable Consenso consenso_;
     int kab_rimaste_ = 2, bombe_lanciate_ = 0;
+    // aggancio e puntamento (nodo 76)
+    CursoreHud cursore_;
+    bool al_cursore_ = false;
+    int voce_cursore_ = -1;
+    std::optional<Designato> designato_hud_;   // la voce (o il punto) scelta dall'HUD con la torretta dentro: l'errore della lista resta
+    int aggancio_hud_ = 0;                     // l'aggancio dall'HUD in corso: 1 la torretta ci va, 2 area fatta, aspetta il punto
+    double aggancio_hud_s_ = 0.0;
+    bool vpu_ = false, aria_ = false, griglia_ = false;
+    double vpu_s_ = 0.0;
+    int modo_cannone_ = 0, modo_sgancio_ = 0;
+    bool ritardata_ = false, inerte_ = false;
+    bool grilletto_ = false, primo_scatto_ = false;
+    double sportello_auto_s_ = 0.0;            // AUTO: quanto resta aperto dopo il primo scatto lasciato
+    bool pr_ = false, otv_ = false, consenso_libera_ = false;
+    double lungo_libera_ = 1e9;                // lungo la rotta, quanto manca alla caduta prevista sul designato: vicino si conta a ogni passo
+    std::uint64_t seme_sortita_ = 1986;
+    VentoMisurato vento_mis_;
+    Ambiente ambiente_misurato_;               // l'aria del calcolatore: la temperatura del giorno e il vento misurato, uguale a ogni altezza
+    VoceBordo voce_;
+    std::uint64_t voce_sentita_ = 0;           // l'ultima frase mandata all'audio
+    StatoTraccia stato_torretta_prima_ = StatoTraccia::perso;
+    std::map<std::string, std::unique_ptr<DatiArma>> ritardate_;   // le bombe con la spoletta ritardata scelta in cabina
+    struct Serie {
+        bool attiva = false;
+        int baia = -1, restano = 0;
+        double prossimo_s = 0.0;
+        std::string arma;
+    };
+    Serie serie_;
+    bool sgancio_libero_chiesto_ = false;
+    void passo_puntamento(const ComandiBanco& c, double dt);   // selettori, grilletto, cursore, aggancio dall'HUD, vento, ПР e ОТВ, voce
+    void comando_aggancio_hud();
+    void sgancio_libero(const ArmaScelta& a);
+    void serie_passo(const std::array<double, 3>& vel, const std::array<double, 3>& giu);
+    void calcola_consenso_libera();
+    Ambito ambito_misurato() const { return {&terreno_, &ambiente_misurato_, nullptr, 1.0 / 120.0}; }
+    bool voce_in_vista(const VoceLista& b, double& az, double& el, double& dist) const;
+    void disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a, const SituazioneAttacco& o);
+    void pagina_arma_076();
+    std::array<EtichettaMfd, 10> etichette_arma_076() const;
+    int fuori_pagina_ = 0;   // solo disegno: le righe della pagina ARMA che non ci stavano (0.76)
+    void conta_fuori_pagina(int x, int y, const std::string& s, Allinea al);
     // il carico (nodo 75): quello montato a terra, le armi rimaste per baia, il carburante dei serbatoi di baia
     Armeria armeria_;
     DatiBaie baie_;

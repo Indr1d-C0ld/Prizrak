@@ -264,6 +264,47 @@ L'assistenza «immagine pulita», segnata nel debriefing, non c'è ancora.
 - **Vibrazioni**: oltre i 4 g e in turbolenza l'immagine tremerà. Non c'è ancora.
 - **Termico esaurito o guasto**: si torna alla bassa luminosità e alla Luna.
 
+## 7.8 La catena d'aggancio e il cursore dell'HUD
+
+*Dalla 0.76 (nodo 76, regola `aggancio_076`; `docs/08_progetto_puntamento_e_cannone.md` §3 e §5.1).* Un solo gesto per tutti i
+sensori: marca sul bersaglio, AGGANCIO, distanza dalla sorgente migliore, **ПР** quando si può. Oggi i sensori sono la torretta e la
+lista; IRST, casco e radar useranno lo stesso gesto (nodi 78 e 80).
+
+**La traccia.** Ogni sensore dà una traccia con una sorgente, un errore e un'età, in uno di cinque stati. Per la torretta, che non
+cambia di una virgola:
+
+| Stato | Torretta |
+|---|---|
+| **CERCA** | LIBERA, o ASSERV.: guarda dove le si dice, senza aggancio |
+| **AGGANCIATO** | AREA o PUNTO (§7.3.2) |
+| **MEMORIA** | vista persa: 8 s, poi torna ASSERV. («AGGANCIO PERSO», capitolo 9, §9.11) |
+| **PERSO** | dentro o guasta |
+
+**La lista non è una traccia**: una voce ha l'errore di chi l'ha compilata e non ha età. Serve ad asservire un sensore. **Il bersaglio
+designato** è uno solo, e ogni arma prende da lì: la torretta agganciata o asservita, oppure una voce o un punto scelto dall'HUD.
+
+**I passaggi** si fanno solo fra sensori dello stesso genere, terra, aria o emettitori («coerente»): dall'HUD alla torretta sì, per un
+bersaglio di terra; la torretta in aria no, il radar e il casco a terra no. Sono i limiti veri del dossier 33 §3.4, e restano. Un passaggio
+che non si può fare lo dice l'Ekran («TORRETTA: NON VEDE IN ARIA», «IRST: NON COLLEGATO»).
+
+**Il cursore dell'HUD.** In ATT-ZEM (un'arma aria-terra nella stazione scelta, capitolo 9, §9.10), con la vista **frontale** (`F1`), il
+tastierino, il cappello e la levetta **muovono il cursore** dell'HUD, un quadrato aperto, invece della torretta: «il comando va dove si
+guarda» (concept 02 §4.5). Si guarda l'HUD, salvo quando l'MFD destro mostra l'**immagine TV della torretta fuori**: lì si guarda la
+torretta, e i tasti restano suoi, come prima (PROPOSTA DI GIOCO). Per designare dall'HUD a torretta fuori si mette l'MFD destro su
+un'altra pagina, per esempio BERS; dopo l'aggancio dall'HUD la pagina torna TV e si rifinisce lì. Il **mouse** sull'immagine della
+torretta muove sempre la torretta. Nelle altre viste i tasti tornano alla torretta. Il cursore sta nel campo dell'HUD, ±12° di lato e da +6° a −18° (PROPOSTA DI GIOCO); un campo del brandeggio sono 10°.
+Quando è su un rombo della lista filtrata (o sul bersaglio scelto), entro 2°, si schiarisce; la **FOTO** di quella voce va sull'MFD
+destro, ma non toglie la pagina TV se la torretta è agganciata.
+
+**AGGANCIO col cursore su un rombo** (`Keypad 5`, `F4`):
+1. **torretta fuori**, il punto nel brandeggio: la torretta si asserve alla voce, con l'errore della lista, ci va alla sua velocità e prova
+   l'aggancio, area e poi punto, con le regole di sempre (contrasto, memoria). Se il punto è fuori dal brandeggio, l'Ekran lo dice;
+2. **torretta dentro** (o guasta): la voce diventa il designato, con l'errore della lista: «TORRETTA DENTRO: DESIGNATO …». Le bombe libere
+   la usano (capitolo 9, §9.10); quando uscirà, la torretta prende il suo posto;
+3. senza rombo sotto il cursore, AGGANCIO resta quello della torretta (due tocchi la liberano); a torretta dentro designa il punto del
+   terreno sotto il cursore, con un errore di 10 m più l'1% della distanza (STIMA);
+4. un bersaglio d'aria andrà all'IRST e al radar, col nodo 78.
+
 ## Il canale: TV o bassa luminosità
 
 *Nodo 34, versione 0.34.0.* Il primo tasto della pagina TV passa dalla **TV** al canale **BL**, un intensificatore d'immagine sul modello del Merkuriy (concept 02). Il nome del canale è in alto sull'immagine, con quel che gli manca.

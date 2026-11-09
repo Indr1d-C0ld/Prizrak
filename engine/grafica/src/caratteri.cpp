@@ -61,8 +61,20 @@ Carattere Carattere::carica(const std::string& percorso) {
     return c;
 }
 
+// le lettere cirilliche che hanno una sorella latina uguale: dove il carattere non le ha si scrivono con quella (0.76, le sigle russe della cabina)
+static char32_t latina_uguale(char32_t c) {
+    switch (c) {
+        case U'А': return U'A'; case U'В': return U'B'; case U'Е': return U'E'; case U'К': return U'K'; case U'М': return U'M';
+        case U'Н': return U'H'; case U'О': return U'O'; case U'Р': return U'P'; case U'С': return U'C'; case U'Т': return U'T';
+        case U'У': return U'Y'; case U'Х': return U'X';
+        default: return 0;
+    }
+}
+
 const Carattere::Glifo* Carattere::glifo(char32_t c) const {
     if (const auto it = glifi_.find(c); it != glifi_.end()) return &it->second;
+    if (const char32_t l = latina_uguale(c))
+        if (const auto it = glifi_.find(l); it != glifi_.end()) return &it->second;
     if (const auto it = glifi_.find(U'?'); it != glifi_.end()) return &it->second;
     return nullptr;
 }

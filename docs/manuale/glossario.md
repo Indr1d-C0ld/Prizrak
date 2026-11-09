@@ -4,6 +4,21 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 
 | Sigla | Significato |
 |---|---|
+| **ATT-ZEM, ATT-VOZ** | I modi d'attacco dell'HUD, a terra e in aria; li decide l'arma della stazione scelta (capitolo 9, §9.10) |
+| **Catena d'aggancio** | Il gesto unico per tutti i sensori: traccia, bersaglio designato, passaggi fra sensori dello stesso genere (capitolo 7, §7.8) |
+| **Cursore dell'HUD** | Il quadrato aperto di designazione in ATT-ZEM: i tasti del brandeggio lo muovono nella vista frontale (capitolo 7, §7.8) |
+| **Designato** | Il bersaglio designato, uno solo per volta (la «метка цели»): ogni arma prende da lì (capitolo 7, §7.8) |
+| **МГН, ЗАМ** | Spoletta istantanea (мгновенное) e ritardata (замедленное) delle bombe, sulla pagina ARMA (capitolo 9, §9.10) |
+| **ОТВ** | (отворот, «allontanati») Sotto la quota di sicurezza dalle schegge della propria bomba (capitolo 9, §9.10) |
+| **ПР** | (пуск разрешён, «lancio consentito») Il consenso dell'arma scelta, sull'HUD e sulla pagina ARMA (capitolo 9, §9.10) |
+| **Primo scatto** | La prima posizione del grilletto del cannone: modo ВПУ, sportello in AUTO aperto (capitolo 9, §9.12) |
+| **СЕТКА** | La griglia dell'HUD, in millesimi (capitolo 9, §9.10) |
+| **Stazione** | B1, B2, le laterali o il cannone, scelta col selettore STAZ. o sulla pagina ARMA (capitolo 9, §9.10) |
+| **Traccia** | Ciò che un sensore sa di un bersaglio: sorgente, errore, età e stato (CERCA, INSEGUE, AGGANCIATO, MEMORIA, PERSO); la lista non è una traccia (capitolo 7, §7.8) |
+| **Vento misurato** | Il vento che il calcolatore conosce: Doppler meno anemometro e prua, col loro errore, uguale a ogni altezza (capitolo 9, §9.10; volume 2, D1.3.5) |
+| **ВЗРЫВ, НЕВЗРЫВ** | Bombe sganciate armate o inerti («на невзрыв») (capitolo 9, §9.10) |
+| **ВОЗД.–ЗЕМЛЯ** | Il selettore della mira del cannone: in aria o a terra (capitolo 9, §9.12) |
+| **ВПУ** | Il cannone alimentato (pronto 10 s dopo); e il modo dell'HUD al primo scatto (capitolo 9, §9.12) |
 | **AWACS** | Aereo radar di scoperta e controllo; per la NATO l'E-3, con radar in banda S |
 | **BCC, ICC** | Posto comando della batteria HAWK e centro d'informazione e coordinamento che ci sta dentro: valutano i bersagli e li assegnano alle sezioni |
 | **BL** | Bassa luminosità: canale TV a intensificazione d'immagine della torretta |

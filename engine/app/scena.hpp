@@ -71,6 +71,10 @@ struct ComandiBanco {
     bool paracadute = false, guida_atterraggio = false;   // nodo 60
     bool scarico = false, eiezione = false;               // nodo 61
     bool getto = false;                                   // nodo 75: il getto d'emergenza dei carichi, due volte in 2 s
+    // nodo 76 (docs/08 §5.5 e §7): il grilletto del cannone e il primo scatto, tenuti; il brandeggio che va al cursore dell'HUD (lo decide il
+    // volo dalla vista e dal dispositivo, e il nastro lo tiene); il modo di combattimento vicino, la griglia e l'interrogazione IFF, al fronte
+    bool grilletto = false, primo_scatto = false, cursore_hud = false;
+    bool modo_vicino = false, griglia = false, iff = false;
     bool blocco_appunti = false;  // apre e chiude il blocco in cabina. Sul nastro: i clic lì sopra sono suoi
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene
     bool aiuti = false;           // l'opzione dei cartellini di aiuto, accesi o spenti. Neanche lei va sul nastro

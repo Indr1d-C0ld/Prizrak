@@ -105,8 +105,10 @@ della tastiera: laser, baie, campo, asservimento.
 ## 2.4 Il pannello completo (F7)
 
 Sotto la fila principale:
-- **Armamento**: l'interruttore *armamento inserito* sotto coperchio rosso, il selettore delle stazioni, il modo delle
-  baie (automatico, aperte, chiuse).
+- **Armamento**: l'interruttore *armamento inserito* sotto coperchio rosso (dalla 0.76 a carrello compresso non si sgancia né si spara),
+  il selettore delle stazioni **STAZ.** (B1, B2, laterali, cannone: dalla 0.76 sceglie l'arma, capitolo 9, §9.10), il modo delle
+  baie (automatico, aperte, chiuse), lo sportello del cannone. ВПУ, il modo del cannone e ВОЗД.–ЗЕМЛЯ stanno sulla pagina ARMA: sul pannello
+  non c'è posto.
 - **Carrello**: la leva, una spia verde e una rossa per gamba (capitolo 3, §3.8), il paracadute freno, il **getto d'emergenza** a strisce gialle e
   nere, sotto coperchio: due clic in 2 secondi lasciano cadere non armate le armi delle baie (capitolo 9, §9.2.1).
 - **Motori**: giri e temperatura dei gas su strumenti a due lancette, numerate 1 e 2 come sui bimotori sovietici;
@@ -119,7 +121,7 @@ Sotto la fila principale:
   lo dice. Il selettore SEQ. sulle pompe, in `F8`, è lo stesso comando. *La sequenza non si guasta da sola.*
 - **Strumenti di riserva**: orizzonte, velocità, quota, orologio di bordo, bussola.
 
-In basso, la **cloche** con sette tasti: grilletto (lo sgancio; il cannone non c'è ancora), aggancio a due scatti, cappello del cursore,
+In basso, la **cloche** con sette tasti: grilletto (lo sgancio; il grilletto del cannone a due scatti è `Alt` e `Ctrl` sinistri, capitolo 9, §9.12), aggancio a due scatti, cappello del cursore,
 cappello del compensatore (che non serve: i comandi elettrici compensano da soli), autopilota fuori, **ritorno all'orizzonte** (riporta l'aereo livellato: usatelo quando vi
 perdete), laser.
 

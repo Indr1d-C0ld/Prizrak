@@ -430,6 +430,10 @@ TEST_CASE("ingressi: ogni sorgente del brandeggio muove la linea di mira nel ver
     Finestra f("prove", 2);
     Ingressi in(f, Comandi::predefiniti());
     VoloProva v(DATI);
+    // dalla 0.76, a torretta dentro nel cockpit frontale, tasti e levette muovono il cursore dell'HUD (prove_aggancio.cpp): qui la torretta come prima
+    RegoleVolo r;
+    r.aggancio_076 = false;
+    v.imposta_regole(r);
     constexpr double DT = 1.0 / 60.0;
     constexpr float IMM_X = 800.0f, IMM_Y = 792.0f;   // l'immagine della torretta nell'MFD destro
     struct Scarto {

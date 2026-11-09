@@ -16,7 +16,7 @@ giro_gradi = 30.0
 [[regime]]
 nome = "tavola5"
 vento_da_gradi = 270.0
-vento_medio = false     # il cielo di riferimento di «Porta aperta»: turbolenza sì, ma aria ferma. Su quest'aria è tarato il consenso allo sgancio, che il vento non lo sa ancora
+vento_medio = false     # il cielo di riferimento di «Porta aperta» fino alla 0.75, e degli esercizi 1, 2 e 5: turbolenza sì, ma aria ferma. Dalla 0.76 «Porta aperta» vola col vento (vento_dal_076 della missione): il consenso lo conosce, misurato da Doppler e inerziale
 umidita_quota = 0.3
 generato = false
 visibilita_km = 45.0

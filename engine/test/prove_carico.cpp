@@ -190,6 +190,9 @@ TEST_CASE("carico: col consigliato pieno il baricentro è quello delle tabelle; 
 
 TEST_CASE("carico: un carico senza KAB-500L non sgancia; un carico diverso pesa quel che pesa") {
     VoloProva v(DATI);
+    RegoleVolo r;
+    r.aggancio_076 = false;   // dalla 0.76 le bombe libere si sganciano (prove_aggancio.cpp)
+    v.imposta_regole(r);
     CaricoMissione c;
     c.baie[0] = baia("fab500m62", 3);
     c.baie[1] = baia("fab500m62", 3);

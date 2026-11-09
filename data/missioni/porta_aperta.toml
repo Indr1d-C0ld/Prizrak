@@ -17,6 +17,7 @@ guerra = true   # lo scenario «se salta tutto»: dopo questa, il teatro è in g
 [meteo]
 regime = "tavola5"                  # il cielo sereno della tavola 5, fissato: è la prima missione, e il volo di prova del pilota
 vento_m_s = 4.0                     # il vento a 6 m del punto 6 del briefing: da qui la turbolenza
+vento_dal_076 = true                # dalla 0.76 l'aria si sposta: 4 m/s a 6 m, da ovest, come dice il briefing. Il consenso allo sgancio lo conosce misurato. I nastri di prima volano fermi
 
 # partenza: sopra la Turingia, a nord-est del confine, bassi verso sud-ovest
 [partenza]

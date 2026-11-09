@@ -59,7 +59,9 @@ cella è d'acqua (capitolo E3).
   KAB-500L): una KAB sganciata così bassa da toccare prima di un secondo non scoppia.
 - **Autodistruzione**: armata e ancora in volo dopo `autodistruzione_s`, scoppia in aria (`autodistrutto`), come la R-60M a 25 s.
 - **Modi**: `modi` dice quali sceglierà il pilota in cabina (istantanea, ritardata, ritardo d'assalto, sopra il suolo). Si leggono
-  e si controllano; la scelta in cabina arriva col nodo 75.
+  e si controllano. Dalla 0.76 per le bombe libere e frenate si sceglie sulla pagina ARMA МГН (istantanea, la spoletta del file) o
+  ЗАМ (ritardata): una copia dei dati con `ritardo` e `RITARDATA_S` = 0,08 s (STIMA [B]: 0,05–0,1 s nel dossier 29 §6.3), se fra i
+  `modi` c'è «ritardata». НЕВЗРЫВ lascia cadere la copia «на невзрыв» del getto: la spoletta non si arma.
 - **Tempo massimo**: oltre `tempo_volo_max_s` un ordigno ancora in volo è perso, come alla 0.72.
 
 ### D2.3.3 Dove arriva una spoletta a ritardo
