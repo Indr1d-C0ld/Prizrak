@@ -413,3 +413,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 9/11/2026 | Localizzatore: FINZIONE dichiarata; sottobande A, A', B, C coi confini PROPOSTA DI GIOCO; radar sotto il vetro dell'HUD presi sul bordo a −11,5° (PROPOSTA DI GIOCO) | G | nodo 77 |
 | 9/11/2026 | Catalogo dei lavori aperti, procedura dei nodi e percorso in `docs/09_catalogo_e_percorso.md`; l'ordine delle tappe dopo il nodo 84 è una proposta da confermare | G | docs/09 |
 | 9/11/2026 | Numerazione giusta delle voci di prima: IFF Parol' al nodo 78, IFF PERICOLO all'80, Alarmrotte e armi NATO all'82, difese amiche (Gotha, RDT, Wünsdorf) all'84 | — | 08 §8 |
+| 10/11/2026 | Nodo 77 unito e verificato (b4531b6, v0.77.0): 564 prove, impronta B11DD66B7D36DB3C invariata, 15 nastri di riferimento e «Porta aperta» fedeli, nastro nuovo `v0.77.0_pilota.prz` rifatto identico; manuale nei tre volumi | — | README |
