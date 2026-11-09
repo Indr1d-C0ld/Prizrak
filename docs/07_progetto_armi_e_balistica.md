@@ -403,3 +403,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 9/11/2026 | Correzione 0.76.1 unita e verificata (aab8214, v0.76.1): le scritte fisse dell'HUD non coprono più la scala delle prue né fra loro; solo disegno, impronta invariata, nastri fedeli | — | README |
 | 9/11/2026 | Istruzioni del nodo 77 (guidate aria-superficie): Kh-29T, KAB-500Kr, KAB-1500L, Kh-29L, Kh-58; niente armi a comando | — | §6 |
 | 9/11/2026 | La KAB-1500L resta dal 1987, l'unica data trovata, come STIMA dichiarata (decisione dell'orchestratore) | S | 29 §12, nodo 77 |
+| 9/11/2026 | Nodo 77 fermato da un filtro di sicurezza a metà lavoro: per la regola del §2 il pezzo si ferma, senza riformulare né spostarlo. Il lavoro incompleto, non verificato, è parcheggiato sul ramo `parcheggio/nodo-77-fermato` (8120134); come procedere lo decide l'utente | — | nodo 77 |
