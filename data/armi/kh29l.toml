@@ -9,6 +9,11 @@ data_servizio = "1980"           # [A] dossier 29 §5.4 e §12
 apertura_m = 1.10                # ali 1100 mm fisse [A]
 ripiegabile = false
 lanciatore = "eiettore_missili"  # AKU-58 / AKU-58-1, eiettore [A] (dossier 29 §5.4 e §13.4)
+# FUORI DAL CARICO DEL PRIZRAK: decisione dell'utente del 9/11/2026 (nodo 77). Il cercatore deve vedere la macchia prima del lancio, dalla baia
+# aperta, entro 30° dall'asse [A]; ma a baie aperte le porte coprono la torretta del laser in avanti (±20°, fino a −35°). Le due zone non si
+# toccano: col proprio laser il Prizrak non la aggancia. Per farle toccare servirebbe un eiettore abbassato inventato, e resterebbe una finestra
+# di 1–2 s col bersaglio 20–24° di lato (misure nel README del nodo 77). I dati e la guida restano, per quando designerà qualcun altro
+fuori_dal_carico = "il cercatore non vede la macchia del laser del Prizrak dalla baia"
 per_baia = "B1"                  # 2 a X stanno in larghezza ma non in altezza con l'eiettore: da verificare in CAD (dossier 29 §13.2)
 massa_kg = 660.0                 # 657–660 kg [A]
 massa_vuota_kg = 593.0           # propellente 65–70 kg, STIMA [B] del dossier 29 §5.4: 67 kg
@@ -21,6 +26,7 @@ lunghezza_m = 3.90
 # engine/test/prove_guidate.cpp
 cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
 cd = [0.21, 0.24, 0.45, 0.60, 0.51, 0.42, 0.33, 0.27]
+cd_prima_della_077 = [0.42, 0.48, 0.90, 1.20, 1.02, 0.84, 0.66, 0.54]   # la tabella fino alla 0.76: la usa il getto dei nastri di prima (regola guidate_077 spenta)
 
 # Si accende quando il missile, staccandosi, libera la spina d'accensione dell'AKU [M]: 0,2–0,4 s dopo l'espulsione, STIMA [B]
 ritardo_accensione_s = 0.3

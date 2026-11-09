@@ -53,7 +53,8 @@ struct DatiBaie {
     static DatiBaie carica(const std::string& percorso);   // lancia std::runtime_error
 };
 
-// Le armi che possono stare in una baia: quelle di data/armi con `per_baia`, in ordine di nome del file
+// Le armi che possono stare in una baia: quelle di data/armi con `per_baia`, in ordine di nome del file. Quelle con `fuori_dal_carico` restano
+// nell'armeria (dati, modelli, nastri di prima) ma `armi_per_baia` non le offre
 struct Armeria {
     struct Voce {
         std::string id;          // il nome del file senza estensione: kab500l

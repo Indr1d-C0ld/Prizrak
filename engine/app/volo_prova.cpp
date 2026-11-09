@@ -265,6 +265,12 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
             q->finezza_max = 0.0;
             q->sp.armamento_s = q->sp.armamento_m = 1e9;   // la spoletta non si arma mai: tocca inerte
             q->sp.autodistruzione = 0.0;
+            // dove il nodo 77 ha tarato la resistenza (Kh-29, Kh-58), la copia con quella della 0.76: un nastro di prima che le getta le vede cadere come allora
+            if (!v.d.cd_076.x.empty()) {
+                auto q76 = std::make_unique<DatiArma>(*q);
+                q76->cd = v.d.cd_076;
+                inerti_076_[v.id] = std::move(q76);
+            }
             inerti_[v.id] = std::move(q);
         }
         // la KAB-1500L per il consenso, col cono più stretto come la KAB-500L (0.77)
@@ -1824,6 +1830,7 @@ void VoloProva::riparti() {
     guide_.clear();
     sgancio_laser_ = nullptr;
     lancio_chiesto_ = {};
+    cielo_di_missili_ = false;
     localizzatore_.imposta(dati_loc_, seme_sortita_ ^ 0x0770'10CAull);   // l'errore di direzione di ogni radar per questa sortita
     sgancio_libero_chiesto_ = false;
     ambiente_misurato_ = {};
@@ -1875,7 +1882,7 @@ void VoloProva::annota(const std::string& riga) {
     else if (ha("SCHEGGE") || ha("COLPITI")) suono("colpo_metallo", 0.9);
     else if (ha("IMPATTO") || ha("SCOPPIO")) suono("esplosione", 0.8);
     else if (ha("AUTENTIC") || ha("DAL COMANDO")) suono("squelch", 0.5);
-    else if (ha("LANCIO")) suono("lancio", 0.3);
+    else if (ha("LANCIO") && !ha("LANCIO NEGATO")) suono("lancio", 0.3);   // un lancio negato non fa rumore (0.77)
     avviso_ = riga;
     avviso_s_ = 4.0;
 }
@@ -2080,7 +2087,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         }
         if (b.guidato && std::find(guidate_.begin(), guidate_.end(), b.id) == guidate_.end()) guidate_.push_back(b.id);
         if (b.esito == EsitoOrdigno::esploso_prossimita && regole_.guidate_077) b.esito = EsitoOrdigno::esploso_impatto;   // la Kh-58: la prossimità scoppia come l'urto
-        if (b.esito == EsitoOrdigno::perso && regole_.guidate_077) annota(b.d->nome + " N. " + std::to_string(b.id) + ": FINITA LA BATTERIA, PERSA");
+        if (b.esito == EsitoOrdigno::perso && regole_.guidate_077) annota(b.d->nome + " N. " + std::to_string(b.id) + ": BATTERIA FINITA, SI PERDE");
         if (b.esito == EsitoOrdigno::inerte && regole_.aggancio_076 && b.d != kab_) annota("IMPATTO " + b.d->nome + " N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");
         else if (b.esito == EsitoOrdigno::inerte) annota("IMPATTO KAB N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");   // dalla 0.73: ha toccato prima di armarsi
         if (b.esito == EsitoOrdigno::esploso_impatto && regole_.effetti_074) {
@@ -2522,7 +2529,17 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
     if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
     if (difesa_) difesa_->effetti_074(regole_.effetti_074 && !sagome_.vuoto() ? &sagome_ : nullptr);
-    if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo ? &bersagli_cielo_ : nullptr);
+    // 0.77: senza il cielo del calendario (guerra aperta, traffico spento) un missile del Prizrak in volo è lo stesso un'eco per i radar della difesa
+    const bool con_missili = !nel_cielo && regole_.guidate_077 && std::any_of(bombe_.begin(), bombe_.end(), [](const Ordigno& b) { return b.d->tipo == TipoArma::missile; });
+    if (con_missili) {
+        bersagli_cielo_.clear();
+        bersagli_cielo_.push_back(bersaglio());
+        missili_nel_cielo();
+    } else if (cielo_di_missili_ && !nel_cielo) {
+        bersagli_cielo_.clear();   // finiti i missili, non resta niente da disegnare
+    }
+    cielo_di_missili_ = con_missili;
+    if (difesa_) difesa_->passo(static_cast<double>(passi_) / 60.0, dt, bersaglio(), firma_, aereo_.prua(), aereo_.rollio(), nel_cielo || con_missili ? &bersagli_cielo_ : nullptr);
     if (nel_cielo) {
         quadri_passo(static_cast<double>(passi_) / 60.0, dt);
         reazione_passo(static_cast<double>(passi_) / 60.0, dt);
@@ -2759,6 +2776,7 @@ void VoloProva::getto_passo(const ComandiBanco& c, double dt, const std::array<d
             if (id == "kab500l" && kab_rimaste_ > 0) --kab_rimaste_;
             Ordigno b;
             b.d = inerti_.at(id).get();
+            if (const auto it = inerti_076_.find(id); !regole_.guidate_077 && it != inerti_076_.end()) b.d = it->second.get();
             b.id = 1000 + static_cast<int>(gettati_.size()) + gettati_a_terra_;
             b.seme = static_cast<std::uint64_t>(b.id);
             b.massa = b.d->massa;

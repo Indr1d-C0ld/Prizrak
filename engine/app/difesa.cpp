@@ -551,6 +551,7 @@ void DifesaAerea::osserva_missile(double t, double dt, double x, double y, doubl
         if (!qui) continue;
         const auto k = static_cast<std::size_t>(b);
         const double dx = x - qui->x, dy = y - qui->y, dz = z - qui->z - 2.0, r = std::sqrt(dx * dx + dy * dy + dz * dz);
+        // oltre 60 km non si guarda (STIMA: a quella distanza Andrews dà già una probabilità trascurabile per 30 m²)
         if (r > 60000.0 || !Radar::linea_di_vista(terreno_, qui->x, qui->y, qui->z + 2.0, x, y, z) || nube(qui->x, qui->y, qui->z + 2.0, x, y, z)) continue;
         accumulo_missile_[k] += vista_beta_ * 0.02 / soglia_c * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;
         if (soglia_missile_[k] < 0.0) soglia_missile_[k] = -std::log(std::max(0.5 * (scarto(seme_, 7700 + static_cast<std::uint64_t>(b), static_cast<std::uint64_t>(missili_visti_)) + 1.0), 1e-6));

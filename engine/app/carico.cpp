@@ -168,8 +168,9 @@ bool cannone_in_servizio(const DatiBaie& d, Data quando) {
 std::vector<std::string> armi_per_baia(const Armeria& a, const DatiBaie& d, int baia, Data quando) {
     std::vector<std::string> o;
     if (baia < 0 || baia >= static_cast<int>(d.baie.size())) return o;
+    // un'arma `fuori_dal_carico` non si offre (0.77: la Kh-29L). `verifica` la accetta ancora: i nastri 0.75–0.76 che la portano si rivedono
     for (const auto& v : a.armi)
-        if (in_servizio(v, quando) && massimo_in_baia(v, d.baie[static_cast<std::size_t>(baia)], d) > 0) o.push_back(v.id);
+        if (v.d.fuori_dal_carico.empty() && in_servizio(v, quando) && massimo_in_baia(v, d.baie[static_cast<std::size_t>(baia)], d) > 0) o.push_back(v.id);
     return o;
 }
 
@@ -210,9 +211,9 @@ std::string verifica(const CaricoMissione& c, const Armeria& a, const DatiBaie& 
     if (!c.localizzatore.empty()) {
         // due sottobande diverse fra quelle delle teste (le stesse del cercatore della Kh-58)
         const auto virgola = c.localizzatore.find(',');
-        const std::string a = c.localizzatore.substr(0, virgola), b = virgola == std::string::npos ? std::string{} : c.localizzatore.substr(virgola + 1);
+        const std::string prima = c.localizzatore.substr(0, virgola), seconda = virgola == std::string::npos ? std::string{} : c.localizzatore.substr(virgola + 1);
         const auto c_e = [&d](const std::string& n) { return std::find(d.teste_kh58.begin(), d.teste_kh58.end(), n) != d.teste_kh58.end(); };
-        if (!c_e(a) || !c_e(b) || a == b) return "sottobande del localizzatore sconosciute";
+        if (!c_e(prima) || !c_e(seconda) || prima == seconda) return "sottobande del localizzatore sconosciute";
     }
     return {};
 }

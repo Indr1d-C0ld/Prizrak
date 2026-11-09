@@ -194,7 +194,7 @@ void VoloProva::comando_aggancio_hud() {
         }
         emettitore_ = voce_cursore_;
         const Emettitore* e = localizzatore_.trova(emettitore_);
-        annota("ПРГ: AGGANCIATO UN RADAR IN BANDA " + (e ? e->banda : std::string("?")) + (e && e->tipo == 'X' ? ", ONDA CONTINUA" : ""));
+        annota("ПРГ: AGGANCIATO, BANDA " + (e ? e->banda : std::string("?")) + (e && e->tipo == 'X' ? ", ONDA CONTINUA" : ""));   // corta: sull'HUD stanno 40 lettere
         return;
     }
     if (voce_cursore_ < 0) {

@@ -411,6 +411,10 @@ public:
     void prova_emettitore(int radar) { emettitore_ = radar; }                                 // come il cursore sul rombo e AGGANCIO
     void prova_fumo(double x, double y, double z) { effetti_.esplosione(x, y, z, 18.0, true); }   // polvere e fumo d'uno scoppio a terra
     DifesaAerea* difesa_prova() { return difesa_.get(); }                                     // per accendere e spegnere i suoi radar
+    // il lancio dell'arma scelta senza l'aggancio del cercatore, per provare la guida dopo il lancio dove il gioco non arriva (la Kh-29L: README del nodo 77)
+    void prova_lancio_guidata() {
+        if (const ArmaScelta a = arma_scelta(); a.v) lancio_chiesto_ = {true, a.baia, a.v->id};
+    }
 
     // --- navigazione (nodo 6): i punti di rotta della missione, sull'HUD, sulla pagina CART e sulla carta ---
     using Punto = PuntoPiano;
@@ -1524,6 +1528,7 @@ private:
         int baia = -1;
         std::string arma;
     } lancio_chiesto_;
+    bool cielo_di_missili_ = false;                // senza il cielo del calendario, `bersagli_cielo_` tiene solo il Prizrak e i suoi missili in volo
     const DatiArma* bomba_laser() const;           // la bomba laser della stazione: la KAB-500L di sempre o la KAB-1500L (0.77)
     const DatiArma* bomba_laser_prudente() const;
     int laser_rimaste() const;
@@ -1587,6 +1592,7 @@ private:
     std::array<int, 4> vive_{};
     std::array<double, 4> serbatoi_baia_{};
     double dx_cg_carico_ = 0.0, dy_cg_carico_ = 0.0;
+    std::map<std::string, std::unique_ptr<DatiArma>> inerti_076_;   // le stesse con la resistenza della 0.76, per le armi tarate al nodo 77 (regola guidate_077 spenta)
     std::map<std::string, std::unique_ptr<DatiArma>> inerti_;   // le armi come le lascia il getto: «на невзрыв», niente motore, niente freno, niente guida
     std::vector<Ordigno> gettati_;
     std::vector<std::pair<int, int>> da_gettare_;   // baia e quante, in ordine

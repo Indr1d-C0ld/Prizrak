@@ -101,6 +101,17 @@ TEST_CASE("carico: quante armi stanno in una baia, per ingombro e per peso; quel
     CHECK(max("r73", B) == 0);
     CHECK(max("r60m", L) == 2);
     CHECK(max("kh29l", B) == 1);
+    // la Kh-29L ci starebbe, ma dalla 0.77 non si offre (decisione del 9/11/2026: dalla baia non vede la macchia del laser del Prizrak); la T sì.
+    // Un carico che la porta resta valido: i nastri 0.75–0.76 che la gettano si rivedono
+    {
+        const auto scelte = armi_per_baia(armeria(), baie(), 0, {1986, 10, 17});
+        CHECK(std::find(scelte.begin(), scelte.end(), "kh29l") == scelte.end());
+        CHECK(std::find(scelte.begin(), scelte.end(), "kh29t") != scelte.end());
+        CHECK_FALSE(armeria().trova("kh29l")->d.fuori_dal_carico.empty());
+        CaricoMissione con;
+        con.baie[0] = baia("kh29l", 1);
+        CHECK(verifica(con, armeria(), baie(), Data{1986, 10, 17}).empty());
+    }
     CHECK(max("r27r", B) == 2);
     CHECK(max("fab250m54", B) == 5);
     CHECK(max("ofab100120", B) == 11);   // 12 per ingombro, ma 12 × 133 + la trave passano i 1600 kg
@@ -298,7 +309,11 @@ TEST_CASE("carico: la schermata dal briefing, coi limiti, l'interfaccia, il deco
     zero.mfd_tasto = 9;
     m.passo(zero, DT);
     REQUIRE(m.fase() == ScenaMissione::Fase::carico);
-    CHECK(m.righe_carico().size() == 21);
+    // dalla 0.77 la riga in fondo: le sottobande del localizzatore, quelle di serie finché non si cambiano
+    REQUIRE(m.righe_carico().size() == 22);
+    CHECK(m.righe_carico().back().sezione == "LOCALIZZATORE");
+    CHECK(m.righe_carico().back().valore == "1: A · 2: C");
+    CHECK(m.righe_carico().back().attiva);
     ComandiBanco esc;
     esc.indietro = true;
     m.passo(esc, DT);

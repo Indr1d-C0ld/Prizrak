@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <numbers>
 #include <string>
 
@@ -22,6 +23,14 @@ const std::string DATI = PRIZRAK_DATI;
 constexpr double DT = 1.0 / 60.0;
 constexpr double G = std::numbers::pi / 180.0;
 
+// PRIZRAK_FOTO_GUIDATE=cartella: le istantanee della consegna (la pagina TV del cercatore, il modo ПРГ) si salvano, per guardarle
+void foto(VoloProva& v, const std::string& nome) {
+    const char* c = std::getenv("PRIZRAK_FOTO_GUIDATE");
+    if (!c) return;
+    Tela t;
+    v.disegna(t, 1.0, {});
+    t.salva_bmp(std::string(c) + "/" + nome + ".bmp", v.palette());
+}
 bool nel_registro(const VoloProva& v, const std::string& s) {
     return std::any_of(v.registro().begin(), v.registro().end(), [&s](const auto& r) { return r.testo.find(s) != std::string::npos; });
 }
@@ -231,6 +240,14 @@ TEST_CASE("guidate: la Kh-29T aggancia dopo AGG. ARMA solo con la baia aperta, d
     REQUIRE(v.cercatore().stato == VoloProva::CercatoreArma::Stato::agganciato);
     CHECK(nel_registro(v, "CERCATORE Kh-29T: AGGANCIATO"));
     CHECK(v.lancio_consentito());   // ПР: agganciato, dentro le portate e la quota
+    v.scegli_pagina(1, VoloProva::TV);
+    foto(v, "tv_cercatore_kh29t");
+    v.ingrandisci("mfd_d", 400, 396);
+    foto(v, "tv_cercatore_kh29t_2x");
+    ComandiBanco esc;
+    esc.indietro = true;
+    v.passo(esc, DT);
+    REQUIRE_FALSE(v.ingrandita());
     v.passo(s, DT);
     REQUIRE(v.bombe().size() == 1);
     CHECK(nel_registro(v, "LANCIO Kh-29T N. 1 · B1"));
@@ -283,22 +300,22 @@ TEST_CASE("guidate: dopo il lancio il fumo sul bersaglio fa perdere la Kh-29T, c
         v.passo(s, DT);
         REQUIRE(v.bombe().size() == 1);
         if (std::string(arma) == "kh29t") {
-            for (int i = 0; i < 90; ++i) {
-                v.passo(k, DT);
-                if (i % 15 == 0 && !v.bombe().empty()) { const auto& b = v.bombe().front(); MESSAGE("DBG t=", b.t, " d=", std::sqrt((b.x-p[0])*(b.x-p[0])+(b.y-p[1])*(b.y-p[1])+(b.z-p[2])*(b.z-p[2])), " g=", b.guidato, " vz=", b.vz); }
-            }
+            for (int i = 0; i < 90; ++i) v.passo(k, DT);
+            REQUIRE_FALSE(v.guide().empty());
+            CHECK_FALSE(v.guide().front().persa);   // un secondo e mezzo dopo il lancio lo vede ancora
             // tre scoppi sul punto: polvere e fumo oltre il 40% del campo
             for (int n = 0; n < 3; ++n) v.prova_fumo(p[0] + 5.0 * n, p[1], p[2]);
+            // la guida dell'arma c'è finché l'arma vola: lo stato si legge in volo, non dopo l'impatto
+            bool persa = false;
             for (int i = 0; i < 30 * 60 && !v.bombe().empty(); ++i) {
                 v.passo(k, DT);
-                if (i % 30 == 0 && !v.bombe().empty()) { const auto& b = v.bombe().front(); MESSAGE("DBG2 t=", b.t, " d=", std::sqrt((b.x-p[0])*(b.x-p[0])+(b.y-p[1])*(b.y-p[1])+(b.z-p[2])*(b.z-p[2])), " g=", b.guidato, " z=", b.z); }
+                if (!v.guide().empty() && v.guide().front().persa) persa = true;
             }
-            for (const auto& r : v.registro())
-                if (r.testo.find("Kh-29T") != std::string::npos) MESSAGE(r.t, " ", r.testo);
+            CHECK(persa);
+            CHECK(v.guide().empty());   // caduta l'arma, la sua guida non resta
             CHECK(nel_registro(v, "Kh-29T N. 1: BERSAGLIO PERSO (FUMO), VA DRITTA"));
-            REQUIRE_FALSE(v.guide().empty());
-            CHECK(v.guide().front().persa);
-            const double d = lascia_cadere(v, p);
+            double d = -1.0;
+            for (const auto& q : v.impatti()) d = std::hypot(q[0] - p[0], q[1] - p[1]);
             MESSAGE("Kh-29T persa nel fumo: ", d, " m dal punto");
             CHECK(d > 10.0);
         } else {
@@ -325,7 +342,8 @@ TEST_CASE("guidate: dopo il lancio il fumo sul bersaglio fa perdere la Kh-29T, c
 
 TEST_CASE("guidate: la Kh-29L non vede la macchia col codice sbagliato; con la baia aperta la torretta è mascherata dove guarda il cercatore") {
     // Il limite vero del Prizrak: a baie aperte la torretta non vede in avanti fino a −35° entro ±20° (concept 02 §2), e il cercatore della Kh-29L
-    // vede la macchia solo entro 30° dall'asse [A] e, dalla baia, da 23° in giù. Le due zone non si toccano: col suo laser il Prizrak non la aggancia
+    // vede la macchia solo entro 30° dall'asse [A] e, dalla baia, da 23° in giù. Le due zone non si toccano: col suo laser il Prizrak non la aggancia.
+    // Per questo dalla 0.77 la Kh-29L è fuori dal carico (decisione dell'utente del 9/11/2026): qui la monta la prova, a mano
     VoloProva v(DATI);
     v.imposta_regole(senza_danni());
     CaricoMissione c;
@@ -484,6 +502,8 @@ namespace {
 struct Corsa58 {
     double distanza = -1.0;
     bool memoria = false, ripreso = false, finita = false, lanciata = false, pr = false;
+    bool eco = false;          // un radar della difesa ha aperto una traccia sul missile
+    double eco_quota = 0.0;    // quanto era sopra la quota di lancio quando l'ha aperta
     std::uint64_t impronta = 0;
 };
 Corsa58 corsa_kh58(const char* testa, double spegni_da, double spegni_a, bool prima = false) {
@@ -515,19 +535,27 @@ Corsa58 corsa_kh58(const char* testa, double spegni_da, double spegni_a, bool pr
         return o;
     }
     o.pr = v.lancio_consentito();
+    if (spegni_da < 0.0 && std::string(testa) == "C") {
+        v.scegli_pagina(1, VoloProva::ARMA);
+        foto(v, "prg_kh58");
+    }
     ComandiBanco s;
     s.sgancio = true;
     v.passo(s, DT);
     for (int i = 0; i < 60 * 4 && v.bombe().empty(); ++i) v.passo(q, DT);   // le baie si aprono
     o.lanciata = !v.bombe().empty();
     if (!o.lanciata) return o;
-    const double t0 = v.tempo();
+    const double t0 = v.tempo(), z_lancio = v.bombe().front().z;
     const auto& r = *v.difesa()->radar()[static_cast<std::size_t>(cwar)];
     const std::array<double, 3> p{r.x(), r.y(), r.z()};
     for (int i = 0; i < 60 * 200 && !v.bombe().empty(); ++i) {
         const double t = v.tempo() - t0;
         if (spegni_da >= 0.0) v.difesa_prova()->accendi_radar(cwar, !(t >= spegni_da && t < spegni_a));
         v.passo(q, DT);
+        // il missile è il n. 1: nel cielo dei radar ha l'identità 901
+        if (!o.eco && !v.bombe().empty())
+            for (const auto& rd : v.difesa()->radar())
+                if (rd->traccia(901)) o.eco = true, o.eco_quota = v.bombe().front().z - z_lancio;
     }
     o.memoria = nel_registro(v, "Kh-58 N. 1: IL RADAR TACE, MEMORIA");
     o.ripreso = nel_registro(v, "Kh-58 N. 1: IL RADAR È TORNATO, LO RIPRENDE");
@@ -546,6 +574,10 @@ TEST_CASE("guidate: la Kh-58 sul CWAR acceso; spento entro la memoria e oltre; r
     CHECK(acceso.distanza >= 0.0);
     CHECK(acceso.distanza < 10.0);   // la spoletta di prossimità scoppia entro 5 m
     CHECK_FALSE(acceso.memoria);
+    // in salita è un'eco nuova per i radar che la illuminano (08 §3.7.3, §6.1)
+    MESSAGE("Kh-58: traccia aperta da un radar della difesa ", acceso.eco_quota, " m sopra la quota di lancio");
+    CHECK(acceso.eco);
+    CHECK(acceso.eco_quota > 0.0);
     // spento 10 s, a metà volo: la memoria tiene, e lo riprende
     const Corsa58 breve = corsa_kh58("C", 20.0, 30.0);
     MESSAGE("Kh-58, CWAR spento 10 s: ", breve.distanza, " m");
@@ -573,6 +605,64 @@ TEST_CASE("guidate: la Kh-58 sul CWAR acceso; spento entro la memoria e oltre; r
     CHECK(corsa_kh58("C", 20.0, 30.0).impronta == breve.impronta);
 }
 
+TEST_CASE("guidate: in ПРГ il cursore dell'HUD va sul rombo del radar e AGGANCIO lo prende; senza rombo lo lascia") {
+    VoloProva v(DATI);
+    v.imposta_regole(senza_danni());
+    CaricoMissione c;
+    c.baie[0] = baia("kh58", 1, CODICE_DI_SERIE, "C");
+    v.imposta_carico(c);
+    davanti_all_hpi(v, 30000.0, 5000.0);
+    v.prova_pannello("localizz", 2);   // la seconda sottobanda di serie: C
+    const int cwar = radar_di(v, "CWAR");
+    REQUIRE(cwar >= 0);
+    ComandiBanco q;
+    q.volo.quota = true;
+    v.passo(q, DT);
+    q = {};
+    for (int i = 0; i < 60 * 3; ++i) v.passo(q, DT);
+    REQUIRE(v.modo_hud() == VoloProva::ModoHud::prg);
+    REQUIRE(v.cursore_attivo());
+    REQUIRE(v.localizzatore().trova(cwar));
+    // il rombo sta dove lo disegna l'HUD: dentro il campo del cursore e sopra il bordo del vetro, anche se il radar è più in basso
+    const auto rombo = [&]() {
+        for (const VoceHud& h : v.voci_hud())
+            if (h.voce == cwar) return h;
+        return VoceHud{};
+    };
+    REQUIRE(rombo().voce == cwar);
+    CHECK(rombo().el >= PRG_EL_MIN_DEG);
+    CHECK(std::abs(rombo().az) <= CursoreHud::AZ_MAX);
+    for (int i = 0; i < 60 * 8 && v.voce_cursore() != cwar; ++i) {
+        const VoceHud h = rombo();
+        ComandiBanco k;
+        k.brandeggio.dir_x = h.az > v.cursore_hud().az + 0.5 ? 1 : h.az < v.cursore_hud().az - 0.5 ? -1 : 0;
+        k.brandeggio.dir_y = h.el > v.cursore_hud().el + 0.5 ? 1 : h.el < v.cursore_hud().el - 0.5 ? -1 : 0;
+        k.brandeggio.lento = true;
+        v.passo(k, DT);
+    }
+    CAPTURE(v.cursore_hud().az);
+    CAPTURE(v.cursore_hud().el);
+    REQUIRE(v.voce_cursore() == cwar);
+    CHECK(v.emettitore_scelto() < 0);
+    ComandiBanco a;
+    a.aggancio = true;
+    v.passo(a, DT);
+    CHECK(v.emettitore_scelto() == cwar);
+    CHECK(nel_registro(v, "ПРГ: AGGANCIATO, BANDA C, ONDA CONTINUA"));
+    CHECK(v.bersaglio_scelto() < 0);   // un radar sentito non è una voce della lista: la scelta della lista non cambia
+    foto(v, "prg_cursore_sul_rombo");
+    // il cursore via dal rombo, e AGGANCIO di nuovo: lascia
+    for (int i = 0; i < 60 * 4 && v.voce_cursore() >= 0; ++i) {
+        ComandiBanco k;
+        k.brandeggio.dir_y = 1;
+        v.passo(k, DT);
+    }
+    REQUIRE(v.voce_cursore() < 0);
+    v.passo(a, DT);
+    CHECK(v.emettitore_scelto() < 0);
+    CHECK(nel_registro(v, "ПРГ: AGGANCIO LASCIATO"));
+}
+
 TEST_CASE("guidate: con la regola spenta la Kh-29L non è collegata, come alla 0.76; la pagina LASER non cambia codice") {
     VoloProva v(DATI);
     RegoleVolo r = senza_danni();
@@ -590,6 +680,24 @@ TEST_CASE("guidate: con la regola spenta la Kh-29L non è collegata, come alla 0
     v.premi_tasto_mfd_prova(1, VoloProva::LASER, k, 1);
     CHECK(v.codice_laser() == CODICE_DI_SERIE);
     CHECK(v.modo_hud() == VoloProva::ModoHud::att_zem);
+    // C− e C+ restano tenui, «non ancora», come alla 0.76
+    v.scegli_pagina(1, VoloProva::LASER);
+    CHECK(v.strumenti().tasti_mfd[1][0].stato == 0);
+    CHECK(v.strumenti().tasti_mfd[1][1].stato == 0);
+    // il localizzatore non è collegato, e con la Kh-58 l'HUD non passa in ПРГ
+    VoloProva w(DATI);
+    w.imposta_regole(r);
+    CaricoMissione k58;
+    k58.baie[0] = baia("kh58", 1, CODICE_DI_SERIE, "C");
+    w.imposta_carico(k58);
+    davanti_all_hpi(w, 30000.0, 5000.0);
+    w.prova_pannello("localizz", 3);
+    for (int i = 0; i < 30; ++i) w.passo(k, DT);
+    CHECK(w.localizzatore_acceso() == 0);
+    CHECK(w.localizzatore().sentiti().empty());
+    CHECK(w.modo_hud() != VoloProva::ModoHud::prg);
+    w.passo(s, DT);
+    CHECK(nel_registro(w, "SGANCIO: Kh-58 NON ANCORA COLLEGATA"));
 }
 
 TEST_CASE("guidate: la pagina LASER e la pagina TV del cercatore stanno nell'MFD; sull'HUD le scritte del ПРГ e del cercatore non si coprono") {
@@ -662,4 +770,231 @@ TEST_CASE("guidate: la pagina LASER e la pagina TV del cercatore stanno nell'MFD
     CHECK(w.pagina_cercatore());
     w.disegna(t, 1.0, {});
     CHECK(urti(w, t) == 0);
+}
+
+namespace {
+StatoMeteo cielo_fermo() {
+    StatoMeteo m;
+    m.regime = "prova";
+    m.vento_medio = false;
+    return m;
+}
+// la Kh-29T o la KAB-500Kr agganciata dalla baia aperta e lanciata davanti all'HPI, da 2000 m; `nube_dopo_s`: quando uno strato pieno si mette fra
+// l'arma e il bersaglio (−1 mai)
+struct CorsaTv {
+    bool lanciata = false, persa_per_nube = false;
+    double distanza = -1.0;
+    std::uint64_t impronta = 0;
+};
+CorsaTv corsa_tv(const char* arma, double nube_dopo_s) {
+    CorsaTv o;
+    const bool kh29 = std::string(arma) == "kh29t";
+    VoloProva v(DATI);
+    v.imposta_regole(senza_danni());
+    CaricoMissione c;
+    c.baie[kh29 ? 0 : 1] = baia(arma, kh29 ? 1 : 2);
+    v.imposta_carico(c);
+    davanti_all_hpi(v, 12000.0, 2000.0);
+    v.imposta_meteo(cielo_fermo());
+    prepara(v);
+    apri_baie(v);
+    const auto p = punta_davanti(v, kh29 ? 24.5 : 20.0);
+    premi_agg_arma(v);
+    ComandiBanco k, s;
+    for (int i = 0; i < 360 && v.cercatore().stato != VoloProva::CercatoreArma::Stato::agganciato; ++i) v.passo(k, DT);
+    if (v.cercatore().stato != VoloProva::CercatoreArma::Stato::agganciato) return o;
+    s.sgancio = true;
+    v.passo(s, DT);
+    o.lanciata = v.bombe().size() == 1;
+    if (!o.lanciata) return o;
+    const double t0 = v.tempo();
+    bool messa = false;
+    for (int i = 0; i < 60 * 60 && !v.bombe().empty(); ++i) {
+        if (nube_dopo_s >= 0.0 && !messa && v.tempo() - t0 >= nube_dopo_s) {
+            // uno strato pieno a metà strada fra l'arma e il suolo del bersaglio
+            StatoMeteo m = cielo_fermo();
+            StratoNube n;
+            const double sopra = v.bombe().front().z - p[2];
+            n.base = p[2] + 0.35 * sopra, n.cima = p[2] + 0.65 * sopra, n.copertura = 1.0;
+            m.strati.push_back(n);
+            v.imposta_meteo(m);
+            messa = true;
+        }
+        v.passo(k, DT);
+    }
+    o.persa_per_nube = nel_registro(v, std::string(kh29 ? "Kh-29T" : "KAB-500Kr") + " N. 1: BERSAGLIO PERSO (NUBE), VA DRITTA");
+    for (const auto& q : v.impatti()) o.distanza = std::hypot(q[0] - p[0], q[1] - p[1]);
+    o.impronta = v.impronta();
+    return o;
+}
+}  // namespace
+
+TEST_CASE("guidate: una nube fra l'arma e il bersaglio dopo il lancio fa perdere il cercatore TV; due corse uguali bit per bit") {
+    for (const char* arma : {"kh29t", "kab500kr"}) {
+        CAPTURE(arma);
+        const CorsaTv libera = corsa_tv(arma, -1.0);
+        REQUIRE(libera.lanciata);
+        CHECK_FALSE(libera.persa_per_nube);
+        CHECK(libera.distanza >= 0.0);
+        CHECK(libera.distanza < 15.0);
+        const CorsaTv nube = corsa_tv(arma, 2.0);
+        REQUIRE(nube.lanciata);
+        MESSAGE(arma, ": senza nube ", libera.distanza, " m dal punto, con la nube a 2 s ", nube.distanza, " m");
+        CHECK(nube.persa_per_nube);
+        CHECK(nube.distanza > 2.0 * libera.distanza + 10.0);   // senza correzioni cade lontano
+        // il determinismo: la stessa corsa, la stessa impronta
+        CHECK(corsa_tv(arma, 2.0).impronta == nube.impronta);
+        CHECK(corsa_tv(arma, -1.0).impronta == libera.impronta);
+    }
+}
+
+TEST_CASE("guidate: la Kh-29L dopo il lancio segue la macchia col codice giusto; col codice sbagliato o col laser spento prima dell'impatto va dritta") {
+    // In gioco il cercatore della Kh-29L non arriva all'aggancio col laser del Prizrak, e l'arma è fuori dal carico (la prova più su e il README del
+    // nodo 77): la guida resta per quando designerà qualcun altro. Qui la prova la monta a mano e forza il lancio, per provare la guida dopo il lancio. Il punto è 25° sotto l'asse, dentro il cono del cercatore: a baie aperte la torretta lì è
+    // mascherata, quindi il pilota le chiude subito dopo il lancio e la macchia torna. 0: laser acceso fino all'impatto, K2; 1: il laser in K4;
+    // 2: il laser spento 7 s dopo il lancio
+    double colpita = -1.0;
+    for (const int caso : {0, 1, 2}) {
+        CAPTURE(caso);
+        VoloProva v(DATI);
+        v.imposta_regole(senza_danni());
+        CaricoMissione c;
+        c.baie[0] = baia("kh29l", 1);
+        v.imposta_carico(c);
+        davanti_all_hpi(v, 12000.0, 2000.0);
+        prepara(v);
+        if (caso == 1) v.prova_codice_laser(4);
+        const auto p = punta_davanti(v, 25.0);
+        ComandiBanco las, k, baie;
+        las.laser = true;
+        baie.baie = true;
+        v.passo(las, DT);
+        REQUIRE(v.laser_acceso());
+        apri_baie(v);
+        v.prova_lancio_guidata();
+        v.passo(k, DT);
+        REQUIRE(v.bombe().size() == 1);
+        v.passo(baie, DT);   // partita, le baie si richiudono
+        CHECK(nel_registro(v, "LANCIO Kh-29L N. 1 · B1"));
+        const double t0 = v.tempo();
+        bool guidata_tardi = false, spento = false;
+        double macchia_da = -1.0;
+        std::array<double, 3> dove = p;   // dove la torretta tiene davvero la macchia: una decina di metri dal punto chiesto
+        for (int i = 0; i < 60 * 45 && !v.bombe().empty(); ++i) {
+            v.punta_torretta_su(p[0], p[1], p[2]);
+            const bool ora = caso == 2 && !spento && v.tempo() - t0 >= 7.0;
+            if (ora) spento = true;
+            v.passo(ora ? las : k, DT);
+            if (macchia_da < 0.0 && v.macchia()) macchia_da = v.tempo() - t0;
+            if (v.macchia()) dove = *v.macchia();
+            if (!v.bombe().empty() && v.bombe().front().guidato && v.tempo() - t0 > 8.0) guidata_tardi = true;
+        }
+        if (caso == 2) CHECK_FALSE(v.laser_acceso());
+        double d = -1.0;
+        for (const auto& q : v.impatti()) d = std::hypot(q[0] - dove[0], q[1] - dove[1]);
+        MESSAGE("Kh-29L, caso ", caso, ": la macchia torna ", macchia_da, " s dopo il lancio; ", d, " m dalla macchia");
+        REQUIRE(d >= 0.0);
+        CHECK(macchia_da > 0.0);
+        if (caso == 0) {
+            CHECK(guidata_tardi);
+            CHECK(d < 10.0);
+            colpita = d;
+        } else {
+            CHECK_FALSE(guidata_tardi);   // senza la macchia col suo codice non ha un riferimento
+            CHECK(d > colpita + 20.0);
+        }
+    }
+}
+
+TEST_CASE("guidate: firma ed emissioni: la baia aperta per l'aggancio alza la firma, il localizzatore non emette, fiamma e fumo del missile si vedono") {
+    // la baia aperta per tutto l'aggancio (08 §6.1): la configurazione che vedono i radar ha le baie aperte finché il cercatore cerca e aggancia
+    VoloProva v(DATI);
+    v.imposta_regole(senza_danni());
+    CaricoMissione c;
+    c.baie[0] = baia("kh29t", 1);
+    c.baie[1] = baia("kh58", 1, CODICE_DI_SERIE, "C");
+    v.imposta_carico(c);
+    davanti_all_hpi(v, 12000.0, 2000.0);
+    prepara(v);
+    const int kb = v.firma().indice_configurazione("baie_aperte");
+    REQUIRE(kb >= 0);
+    const unsigned bit = 1u << kb;
+    CHECK((v.bersaglio().configurazioni & bit) == 0u);
+    const bool emetteva = v.emette();
+    apri_baie(v);
+    punta_davanti(v, 24.5);
+    premi_agg_arma(v);
+    ComandiBanco k;
+    int passi = 0, con_baia = 0;
+    for (int i = 0; i < 360 && v.cercatore().stato != VoloProva::CercatoreArma::Stato::agganciato; ++i) {
+        v.passo(k, DT);
+        ++passi;
+        if (v.bersaglio().configurazioni & bit) ++con_baia;
+    }
+    REQUIRE(v.cercatore().stato == VoloProva::CercatoreArma::Stato::agganciato);
+    CHECK(passi >= static_cast<int>(AGGANCIO_TV_S * 60.0) - 1);
+    CHECK(con_baia == passi);
+    // chiuse le baie il cercatore non vede più: l'aggancio non sopravvive alla baia chiusa
+    ComandiBanco chiudi;
+    chiudi.baie = true;
+    v.passo(chiudi, DT);
+    for (int i = 0; i < 240; ++i) v.passo(k, DT);
+    CHECK_FALSE(v.baie_aperte());
+    CHECK(v.cercatore().stato != VoloProva::CercatoreArma::Stato::agganciato);
+    CHECK(v.cercatore().motivo == "BAIA CHIUSA");
+    CHECK((v.bersaglio().configurazioni & bit) == 0u);
+    // il localizzatore è passivo: acceso su tutte e due le sottobande, il Prizrak emette quanto prima
+    v.prova_pannello("localizz", 3);
+    for (int i = 0; i < 30; ++i) v.passo(k, DT);
+    CHECK(v.localizzatore_acceso() == 3);
+    CHECK(v.emette() == emetteva);
+
+    // la fiamma e il fumo del missile, visti da chi sta nella batteria (Andrews, come per il Prizrak): un missile a 1,7 km dall'HPI
+    const auto visti = [](bool fiamma, double lux, bool notte, bool dietro_una_nube, double lontano_m) {
+        VoloProva w(DATI);
+        w.imposta_regole(senza_danni());
+        davanti_all_hpi(w, 12000.0, 2000.0);
+        DifesaAerea* d = w.difesa_prova();
+        int hpi = -1;
+        for (std::size_t e = 0; e < d->elementi().size(); ++e)
+            if (d->elementi()[e].nome == "HPI della sezione A") hpi = static_cast<int>(e);
+        REQUIRE(hpi >= 0);
+        const Istanza& h = d->istanze()[d->elementi()[static_cast<std::size_t>(hpi)].istanza];
+        for (int t = 0; t < 60; ++t)
+            d->osserva_missile(100.0 + t, 1.0, h.x - lontano_m, h.y, h.z + 800.0, fiamma, lux, 20000.0, notte, [dietro_una_nube](double, double, double, double, double, double) { return dietro_una_nube; });
+        return d->missili_visti();
+    };
+    CHECK(visti(true, 20000.0, false, false, 1500.0) > 0);    // di giorno: la scia
+    CHECK(visti(false, 20000.0, false, false, 1500.0) > 0);   // anche a motore spento, finché c'è il fumo
+    CHECK(visti(true, 0.01, true, false, 1500.0) > 0);        // di notte: la fiamma
+    CHECK(visti(false, 0.01, true, false, 1500.0) == 0);      // di notte a motore spento non si vede niente
+    CHECK(visti(true, 20000.0, false, true, 1500.0) == 0);    // dietro una nube
+    CHECK(visti(true, 20000.0, false, false, 59000.0) == 0);  // troppo lontano per un minuto di sguardi
+}
+
+TEST_CASE("guidate: le sottobande del localizzatore nel formato del carico, coi codici e le teste; quelle di serie non si scrivono") {
+    const Armeria armi = Armeria::carica(DATI + "/armi");
+    const DatiBaie baie = DatiBaie::carica(DATI + "/aerei/prizrak/baie.toml");
+    CaricoMissione c;
+    c.baie[0] = baia("kh58", 1, CODICE_DI_SERIE, "B");
+    c.baie[1] = baia("kh29l", 1, 4);
+    const Data d{1986, 10, 17};
+    CHECK(verifica(c, armi, baie, d).empty());
+    // di serie il testo è quello della 0.75: nessuna riga in più, e i nastri di prima si rileggono uguali
+    CHECK(c.in_testo().find("localizzatore") == std::string::npos);
+    CHECK(CaricoMissione::da_testo(c.in_testo()) == c);
+    CHECK(CaricoMissione::da_testo(c.in_testo()).baie[0].testa == "B");
+    CHECK(CaricoMissione::da_testo(c.in_testo()).baie[1].codice == 4);
+    c.localizzatore = "A',B";
+    CHECK(verifica(c, armi, baie, d).empty());
+    CHECK(c.in_testo().find("localizzatore=A',B\n") != std::string::npos);
+    CHECK(CaricoMissione::da_testo(c.in_testo()) == c);
+    VoloProva v(DATI);
+    CHECK(v.sottobande_localizzatore(c) == std::array<std::string, 2>{"A'", "B"});
+    CHECK(v.sottobande_localizzatore(CaricoMissione{}) == std::array<std::string, 2>{"A", "C"});
+    for (const char* sbagliato : {"A,A", "A", "A,Z", "C,"}) {
+        c.localizzatore = sbagliato;
+        CAPTURE(sbagliato);
+        CHECK(verifica(c, armi, baie, d) == "sottobande del localizzatore sconosciute");
+    }
 }

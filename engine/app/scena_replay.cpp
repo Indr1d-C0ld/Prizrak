@@ -29,6 +29,8 @@ ScenaReplay::TipoEvento tipo_di(const std::string& s) {
     const auto inizia = [&s](const char* p) { return s.rfind(p, 0) == 0; };
     if (inizia("visto dal") || inizia("perso dal") || inizia("illuminato")) return T::scoperta;
     if (inizia("SGANCIO") || inizia("IMPATTO") || inizia("LASER") || inizia("BOMBA") || inizia("KAB")) return T::arma;
+    // i lanci del Prizrak (0.77: «LANCIO Kh-58 N. 1 · …», «LANCIO NEGATO: …») sono armi sue, non minacce come «LANCIO MIM-23B DA …»
+    if (inizia("LANCIO NEGATO") || (inizia("LANCIO") && s.find(" N. ") != std::string::npos)) return T::arma;
     if (inizia("LANCIO") || inizia("SCOPPIO") || inizia("ABBATTUTO") || inizia("COLPITO")) return T::minaccia;
     if (inizia("DANNEGGIATO") || inizia("FUORI USO")) return T::danno;
     return T::rotta;

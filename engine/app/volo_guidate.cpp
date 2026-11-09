@@ -92,7 +92,8 @@ double VoloProva::contrasto_cercatore(double x, double y, double dist, bool su_s
 
 double VoloProva::coperto_da_fumo(const std::array<double, 3>& da, const std::array<double, 3>& a, double campo_deg) const {
     // Quanto del campo del cercatore coprono fumo, fuoco e polvere fra lui e il punto: ogni particella vicina alla linea copre il suo disco, col suo
-    // retino, sul campo alla sua distanza. Solo le particelle dei 300 m prima del punto: è lì che stanno la polvere e il fumo dell'attacco
+    // retino, sul campo alla sua distanza. Solo le particelle dei 300 m prima del punto e dei 30 dopo (STIMA): è lì che stanno la polvere e il fumo
+    // dell'attacco
     const double lx = a[0] - da[0], ly = a[1] - da[1], lz = a[2] - da[2], l = std::max(std::sqrt(lx * lx + ly * ly + lz * lz), 1.0);
     double coperto = 0.0;
     for (const Particella& p : effetti_.particelle()) {
@@ -136,7 +137,7 @@ void VoloProva::comando_agg_arma() {
     if (!regole_.guidate_077) return;
     const ArmaScelta a = arma_scelta();
     if (!a.v || famiglia(a.v->d) != Famiglia::tv) {
-        annota(a.v && famiglia(a.v->d) == Famiglia::laser_prima ? "AGG. ARMA: IL CERCATORE LASER CERCA DA SÉ LA MACCHIA" : "AGG. ARMA: L'ARMA SCELTA NON HA UN CERCATORE TV");
+        annota(a.v && famiglia(a.v->d) == Famiglia::laser_prima ? "AGG. ARMA: CERCATORE LASER, FA DA SÉ" : "AGG. ARMA: L'ARMA NON HA CERCATORE TV");
         return;
     }
     if (cercatore_.stato != CercatoreArma::Stato::spento) {
@@ -145,7 +146,7 @@ void VoloProva::comando_agg_arma() {
         return;
     }
     if (!punto_) {
-        annota("AGG. ARMA: LA TORRETTA NON TIENE UN PUNTO");
+        annota("AGG. ARMA: LA TORRETTA NON HA UN PUNTO");
         return;
     }
     cercatore_ = {};
@@ -153,7 +154,7 @@ void VoloProva::comando_agg_arma() {
     cercatore_.arma = a.v->id, cercatore_.baia = a.baia;
     cercatore_.x = (*punto_)[0], cercatore_.y = (*punto_)[1], cercatore_.z = (*punto_)[2];
     cercatore_.mezzo = insegue_ == Insegue::punto && oggetto_ ? oggetto_->mezzo : -1;
-    annota("AGG. ARMA: IL PUNTO PASSA AL CERCATORE DELLA " + a.v->d.nome);
+    annota("AGG. ARMA: PUNTO AL CERCATORE " + a.v->d.nome);
 }
 
 void VoloProva::passo_cercatore(double dt) {
@@ -389,7 +390,7 @@ Riferimento VoloProva::riferimento_guida(const Ordigno& b, Riferimento& bersagli
             q.fuori_asse_deg = angolo(v, l);
             q.nube = (!meteo_ora_.strati.empty() || !meteo_ora_.celle.empty()) && nube_fra(b.x, b.y, b.z, p[0], p[1], p[2]);
             q.coperto = coperto_da_fumo({b.x, b.y, b.z}, p, campo_cercatore_deg(d)[0]);
-            q.contrasto = 1.0;   // da vicino il contrasto non manca più: lo si è già agganciato
+            q.contrasto = 1.0;   // PROPOSTA DI GIOCO: dopo l'aggancio il contrasto non si rifà (avvicinandosi cresce); contano fumo, nube, luce e cardano
             if (const EsitoCercatore e = vede_tv(d, q, false); !e.vede) {
                 g.persa = true;
                 annota(d.nome + " N. " + std::to_string(b.id) + ": BERSAGLIO PERSO (" + e.motivo + "), VA DRITTA");
@@ -460,7 +461,9 @@ void VoloProva::missili_nel_cielo() {
 
 std::vector<VoceHud> VoloProva::emettitori_hud() const {
     std::vector<VoceHud> r;
-    for (const Emettitore& e : localizzatore_.sentiti()) r.push_back({e.indice, e.az, e.el, e.distanza_m > 0.0 ? e.distanza_m : 1e9, Genere::emettitore});
+    // dove li disegna l'HUD: un radar fuori dal vetro sta sul bordo, e il cursore lo prende lì (PROPOSTA DI GIOCO)
+    for (const Emettitore& e : localizzatore_.sentiti())
+        r.push_back({e.indice, std::clamp(e.az, -CursoreHud::AZ_MAX, CursoreHud::AZ_MAX), std::clamp(e.el, PRG_EL_MIN_DEG, CursoreHud::EL_MAX), e.distanza_m > 0.0 ? e.distanza_m : 1e9, Genere::emettitore});
     return r;
 }
 
@@ -485,7 +488,9 @@ void VoloProva::disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r) {
     if (acceso == 0) scritta_hud(t, fosforo_, r.x + r.w / 2, r.y + r.h - 44, "LOCALIZZ. SPENTO", verde, Allinea::centro);
     for (const Emettitore& e : localizzatore_.sentiti()) {
         int x = 0, y = 0;
-        if (!proietta_corpo(std::clamp(e.az, -CursoreHud::AZ_MAX, CursoreHud::AZ_MAX), std::clamp(e.el, CursoreHud::EL_MIN, CursoreHud::EL_MAX), x, y)) continue;
+        if (!proietta_corpo(std::clamp(e.az, -CursoreHud::AZ_MAX, CursoreHud::AZ_MAX), std::clamp(e.el, PRG_EL_MIN_DEG, CursoreHud::EL_MAX), x, y)) continue;
+        // un radar ai bordi del campo del cursore resta tutto dentro il vetro: il rombo e il suo quadrato non si tagliano a metà
+        x = std::clamp(x, r.x + 9, r.x + r.w - 10), y = std::clamp(y, r.y + 9, r.y + r.h - 10);
         const std::uint8_t c = e.indice == emettitore_ ? chiaro : verde;
         t.linea(x - 4, y, x, y - 4, c);
         t.linea(x, y - 4, x + 4, y, c);
@@ -504,9 +509,11 @@ void VoloProva::disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r) {
                 t.linea_verticale(sx + ox * 7, std::min(sy + oy * 7, sy + oy * 3), std::max(sy + oy * 7, sy + oy * 3), col);
             }
     }
-    // la scala della distanza: 0–80 km, la massima di lancio come una tacca lunga, la distanza stimata come un triangolo
-    const int x0 = r.x + r.w - 30, y0 = r.y + 60, h = 80;
+    // la scala della distanza: 0–80 km, la massima di lancio come una tacca lunga, la distanza stimata come un triangolo. Sta fra la scala di
+    // beccheggio e il nastro della quota (che è a r.w − 45), sotto ПР: più a destra copriva la quota
+    const int x0 = r.x + r.w - 61, y0 = r.y + 78, h = 80;
     const double km_max = 80.0;
+    scritte_hud_.push_back({{x0 - 6, y0 - 3, 13, h + 7}, "scala ПРГ"});   // il suo rettangolo: le scritte e i numeri della scala di beccheggio la evitano
     t.linea_verticale(x0, y0, y0 + h, verde);
     for (int k = 0; k <= 80; k += 20) t.linea_orizzontale(x0 - 2, x0, y0 + h - static_cast<int>(std::lround(k / km_max * h)), verde);
     const int ym = y0 + h - static_cast<int>(std::lround(std::min(massima_lancio() / 1000.0, km_max) / km_max * h));

@@ -34,12 +34,14 @@ struct DatiArma {
     TipoArma tipo = TipoArma::missile;
     // identità e ingombro (dossier 29 §2): letti e controllati; li usano il carico e le baie (nodo 75)
     std::string famiglia, data_servizio, lanciatore, per_baia;
+    std::string fuori_dal_carico;   // non vuoto: l'arma c'è nei dati ma la schermata del carico non la offre; dentro, il perché (0.77: la Kh-29L)
     int anno_servizio = 0;     // dalla data, per la regola delle date vere; 0: non detta
     double apertura = 0.0;     // m, alette o ali
     bool ripiegabile = false;
     int attacchi_mm = 0;
     double massa = 600.0, massa_vuota = 450.0, diametro = 0.37, lunghezza = 5.0;
     Tabella1D cd;   // per Mach
+    Tabella1D cd_076;   // il Cd fino alla 0.76 (`cd_prima_della_077`), se il nodo 77 lo ha tarato: vuota se non è cambiato. Per il getto dei nastri di prima
     double cd_motore_acceso = 0.0;   // si somma al Cd finché il motore spinge (di solito negativo: niente scia di fondo)
     struct Fase {
         double durata = 0.0, spinta = 0.0;

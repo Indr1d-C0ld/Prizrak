@@ -21,6 +21,7 @@ lunghezza_m = 3.90
 # engine/test/prove_guidate.cpp
 cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
 cd = [0.21, 0.24, 0.45, 0.60, 0.51, 0.42, 0.33, 0.27]
+cd_prima_della_077 = [0.42, 0.48, 0.90, 1.20, 1.02, 0.84, 0.66, 0.54]   # la tabella fino alla 0.76: la usa il getto dei nastri di prima (regola guidate_077 spenta)
 
 ritardo_accensione_s = 0.3       # 0,2–0,4 s dopo l'espulsione, STIMA [B] del dossier 29 §5.4
 # PRD-280, come la Kh-29L [M]. Fase STIMA [B] del dossier 29 §5.4
