@@ -101,6 +101,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 74) live_->opzioni_gioco().regole.effetti_074 = false;
         if (letti >= 2 && a == 0 && b < 75) live_->opzioni_gioco().regole.carico_075 = false;
         if (letti >= 2 && a == 0 && b < 76) live_->opzioni_gioco().regole.aggancio_076 = false;
+        if (letti >= 2 && a == 0 && b < 77) live_->opzioni_gioco().regole.guidate_077 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

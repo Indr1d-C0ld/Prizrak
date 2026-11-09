@@ -36,6 +36,8 @@
 #include "avionica.hpp"
 #include "carico.hpp"
 #include "aggancio.hpp"
+#include "guidate.hpp"
+#include "localizzatore.hpp"
 #include "awacs.hpp"
 #include "colonne.hpp"
 #include "danni_mondo.hpp"
@@ -305,7 +307,7 @@ public:
 
     // --- aggancio e puntamento (nodo 76, regola aggancio_076; app/aggancio.*, volo_puntamento.cpp) ---
     // I modi dell'HUD: NAV e ATT fino alla 0.75; dalla 0.76 decide l'arma scelta col selettore ВОЗД.–ЗЕМЛЯ, il primo scatto e la griglia (08 §5.1)
-    enum class ModoHud : std::uint8_t { nav, att, att_zem, att_voz, vpu, setka };
+    enum class ModoHud : std::uint8_t { nav, att, att_zem, att_voz, vpu, setka, prg };   // ПРГ dalla 0.77: l'antiradar scelta
     ModoHud modo_hud() const;
     LetturaTorretta lettura_torretta() const;
     Traccia traccia_torretta_ora() const { return traccia_torretta(lettura_torretta()); }
@@ -366,6 +368,49 @@ public:
         premi_tasto_mfd(mfd, tasto >= 0 ? tasto : c.mfd_tasto, c);
     }
     static constexpr double RITARDATA_S = 0.08;   // la spoletta «ritardata» delle bombe: 0,05–0,1 s, STIMA [B] (dossier 29 §6.3)
+
+    // --- guidate aria-superficie (nodo 77, regola guidate_077; app/guidate.*, app/localizzatore.*, volo_guidate.cpp) ---
+    // Il cercatore dell'arma scelta prima del lancio: TV (AGG. ARMA passa il punto della torretta) o laser dei missili (vede la macchia). Uno per arma
+    struct CercatoreArma {
+        enum class Stato : std::uint8_t { spento, cerca, aggancia, agganciato };
+        Stato stato = Stato::spento;
+        std::string arma;                 // l'id dell'arma di cui è il cercatore
+        int baia = -1;
+        double x = 0, y = 0, z = 0;       // il punto che tiene
+        int mezzo = -1;                   // il mezzo delle colonne, se il punto è su un mezzo in marcia
+        double aggancia_s = 0.0;
+        std::string motivo;               // perché non vede: BAIA CHIUSA, LUCE, CONTRASTO…
+    };
+    const CercatoreArma& cercatore() const { return cercatore_; }
+    Famiglia famiglia_scelta() const;             // la famiglia dell'arma della stazione scelta (con la regola), o nessuna
+    bool pagina_cercatore() const;                // la pagina TV mostra l'immagine del cercatore dell'arma, non quella della torretta
+    void comando_agg_arma();                      // AGG. ARMA della pagina ARMA: passa il punto, o spegne il cercatore
+    int codice_laser() const { return codice_laser_; }   // il codice del laser della torretta, K1–K5 (pagina LASER, C− e C+)
+    int codice_baia(int baia) const;              // quello dell'arma laser di quella baia, scelto al carico (K2 di serie)
+    std::string testa_baia(int baia) const;       // la banda della testa dell'antiradar di quella baia
+    const Localizzatore& localizzatore() const { return localizzatore_; }
+    int localizzatore_acceso() const;             // il selettore LOCALIZZ.: 0 spento, 1 la prima sottobanda, 2 la seconda, 3 tutte e due
+    std::array<std::string, 2> sottobande_localizzatore(const CaricoMissione& c) const;   // quelle del carico, o le due di serie
+    int emettitore_scelto() const { return emettitore_; }   // il radar agganciato in ПРГ (indice della difesa), −1 nessuno
+    double massima_lancio() const;                // la massima di lancio dell'antiradar a questa quota; 0 senza antiradar
+    const DatiLocalizzatore& dati_localizzatore() const { return dati_loc_; }
+    struct GuidaOrdigno {                         // che cosa guida un'arma in volo, oltre al motore balistico (stato del passo)
+        int id = 0;
+        Famiglia f = Famiglia::nessuna;
+        int codice = CODICE_DI_SERIE;
+        double x = 0, y = 0, z = 0;               // TV: il punto agganciato; antiradar: l'ultima posizione del radar
+        int mezzo = -1, radar = -1;
+        std::string testa;
+        bool persa = false, tuffo = false;
+        double buio_s = 0.0, volato_buio_m = 0.0, segno = 1.0;
+    };
+    const std::vector<GuidaOrdigno>& guide() const { return guide_; }
+    bool lancio_guidata_consentito() const { return pr_guidata_; }
+    // per le prove: il codice del laser e il cercatore come se il pilota li avesse scelti
+    void prova_codice_laser(int k) { codice_laser_ = std::clamp(k, 1, 5); }
+    void prova_emettitore(int radar) { emettitore_ = radar; }                                 // come il cursore sul rombo e AGGANCIO
+    void prova_fumo(double x, double y, double z) { effetti_.esplosione(x, y, z, 18.0, true); }   // polvere e fumo d'uno scoppio a terra
+    DifesaAerea* difesa_prova() { return difesa_.get(); }                                     // per accendere e spegnere i suoi radar
 
     // --- navigazione (nodo 6): i punti di rotta della missione, sull'HUD, sulla pagina CART e sulla carta ---
     using Punto = PuntoPiano;
@@ -1464,6 +1509,40 @@ private:
     bool grilletto_ = false, primo_scatto_ = false;
     double sportello_auto_s_ = 0.0;            // AUTO: quanto resta aperto dopo il primo scatto lasciato
     bool pr_ = false, otv_ = false, consenso_libera_ = false;
+    // nodo 77
+    CercatoreArma cercatore_;
+    int codice_laser_ = CODICE_DI_SERIE;
+    DatiLocalizzatore dati_loc_;
+    Localizzatore localizzatore_;
+    int emettitore_ = -1;
+    bool pr_guidata_ = false;
+    std::vector<GuidaOrdigno> guide_;
+    std::unique_ptr<DatiArma> kab1500_prudente_;   // la KAB-1500L col cono più stretto, per il consenso come la KAB-500L
+    const DatiArma* sgancio_laser_ = nullptr;      // la bomba laser chiesta, che aspetta le baie
+    struct LancioChiesto {
+        bool attivo = false;
+        int baia = -1;
+        std::string arma;
+    } lancio_chiesto_;
+    const DatiArma* bomba_laser() const;           // la bomba laser della stazione: la KAB-500L di sempre o la KAB-1500L (0.77)
+    const DatiArma* bomba_laser_prudente() const;
+    int laser_rimaste() const;
+    void passo_guidate(double dt);
+    void passo_cercatore(double dt);
+    void passo_localizzatore();
+    void lancio_guidata(const ArmaScelta& a);
+    void lancio_passo(const std::array<double, 3>& vel, const std::array<double, 3>& giu);
+    Riferimento riferimento_guida(const Ordigno& b, Riferimento& bersaglio, double dt);
+    double coperto_da_fumo(const std::array<double, 3>& da, const std::array<double, 3>& a, double campo_deg) const;
+    double contrasto_cercatore(double x, double y, double dist, bool su_strada) const;
+    VistaTv vista_tv(const DatiArma& d, int baia, const std::array<double, 3>& p) const;
+    std::array<double, 3> punto_mezzo(int mezzo, const std::array<double, 3>& se_no) const;
+    void calcola_pr_guidata();
+    void disegna_cercatore(Tela& t, const Rettangolo& r, const Posa& a);
+    void disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r);
+    void pagina_laser_077();
+    void missili_nel_cielo();
+    std::vector<VoceHud> emettitori_hud() const;
     double lungo_libera_ = 1e9;                // lungo la rotta, quanto manca alla caduta prevista sul designato: vicino si conta a ogni passo
     std::uint64_t seme_sortita_ = 1986;
     VentoMisurato vento_mis_;
@@ -1607,6 +1686,7 @@ private:
     void aggiorna_inseguimento(double dt);
     void corregge_punto();
     double contrasto_a(double x, double y, double dist, bool su_strada) const;
+    double contrasto_fondo(double x, double y, bool su_strada) const;   // il fondo, senza luce né foschia (0.77: anche il cercatore TV)
     double trama_a(double x, double y, double raggio) const;
     double finestra_m(double dist) const;
     std::vector<std::uint8_t> foto_pix_;   // la foto della voce scelta, già nella rampa ambra

@@ -128,8 +128,9 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
     for (double t = attesa_baie(); t > 0.0; t -= DT) vola(std::min(t, DT));
     const double vs = velocita * std::cos(salita), vz = velocita * std::sin(salita);
     Ordigno b;
-    b.d = kab_prudente_;
-    b.massa = kab_prudente_->massa;
+    const DatiArma* kp = bomba_laser_prudente();   // la KAB-500L, o dalla 0.77 la KAB-1500L
+    b.d = kp;
+    b.massa = kp->massa;
     b.x = x + giu[0] * BAIA_M, b.y = y + giu[1] * BAIA_M, b.z = z + giu[2] * BAIA_M;
     b.vx = ex * vs + w[0] + giu[0] * eiettore_m_s(), b.vy = ey * vs + w[1] + giu[1] * eiettore_m_s(), b.vz = vz + giu[2] * eiettore_m_s();
     // a T−12 un po' più tardi del vero: una macchia che il cercatore vede appena non si promette. Il calore: il laser si spegne da solo dopo 40 s in tutto
@@ -144,7 +145,7 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
     double az0 = 0.0, el0 = 0.0, tra_terreno = 0.0;
     bool primo = true;
     perso = false;
-    for (double t = 0.0; t < kab_prudente_->tempo_max; t += DT) {
+    for (double t = 0.0; t < kp->tempo_max; t += DT) {
         Riferimento rif;
         p[0] += p_vx * DT, p[1] += p_vy * DT;
         if (t >= laser_da && t < laser_fino && !perso) {
@@ -174,7 +175,7 @@ double VoloProva::simula_sgancio(bool a_t12, bool& perso, double arretra_m) cons
 
 void VoloProva::calcola_consenso() const {
     consenso_ = {true, false, false};
-    if (!kab_ || kab_rimaste_ <= 0 || !punto_ || !impatto_ || raffredda_ || !torretta_fuori() || sistemi_.torretta_guasta()) return;
+    if (!bomba_laser() || laser_rimaste() <= 0 || !punto_ || !impatto_ || raffredda_ || !torretta_fuori() || sistemi_.torretta_guasta()) return;
     if (regole_.aggancio_076 && !kab_scelta()) return;   // 0.76: la stazione scelta non è la KAB
     const auto sc = scarto_sgancio();
     const auto lat = scarto_laterale();
@@ -218,18 +219,19 @@ VoloProva::SituazioneAttacco VoloProva::situazione_attacco() const {
     }
     const auto sc = scarto_sgancio();
     const auto lat = scarto_laterale();
-    if (!kab_ || kab_rimaste_ <= 0 || !sc || !lat || (regole_.aggancio_076 && !kab_scelta())) return o;
+    const DatiArma* kab = bomba_laser();   // la KAB-500L, o dalla 0.77 la KAB-1500L della stazione
+    if (!kab || laser_rimaste() <= 0 || !sc || !lat || (regole_.aggancio_076 && !kab_scelta())) return o;
     o.scarto_m = *sc;
     o.laterale_m = *lat;
     const double sul_terreno = s.z - terreno_.quota(s.x, s.y);
     if (!armamento_) {
         o.sgancio = Sgancio::disinserito;
-    } else if (sul_terreno < kab_->quota_min) {
+    } else if (sul_terreno < kab->quota_min) {
         o.sgancio = Sgancio::quota_bassa;
-    } else if (sul_terreno > kab_->quota_max) {
+    } else if (sul_terreno > kab->quota_max) {
         o.sgancio = Sgancio::quota_alta;
     } else {
-        const DatiArma::Finestra& f = kab_->finestra;
+        const DatiArma::Finestra& f = kab->finestra;
         const double vh = std::hypot(v[0], v[1]);
         if (raffredda_) {
             // senza laser non si corregge niente: solo la caduta libera, attorno al cerchio
@@ -292,7 +294,7 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
         scritta_hud(t, fosforo_, cx, riga_fine, "KAB T−" + numero(*t_impatto_, 0) + (guidata ? " G" : ""), verde, Allinea::centro);
     }
     const bool acceso = o.attacco || baie_aperte_ || baie_moto_ > 0.0 || sistemi_.torretta_guasta();
-    if (!acceso || !kab_ || kab_rimaste_ <= 0 || !impatto_) {
+    if (!acceso || !bomba_laser() || laser_rimaste() <= 0 || !impatto_) {
         t.togli_ritaglio();
         return;
     }
@@ -327,8 +329,8 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             case Sgancio::vira_sinistra: riga = "VIRA A SINISTRA"; break;
             case Sgancio::vira_destra: riga = "VIRA A DESTRA"; break;
             case Sgancio::oltre: riga = "OLTRE"; break;
-            case Sgancio::quota_bassa: riga = "SOTTO " + numero(kab_->quota_min, 0) + " M"; break;
-            case Sgancio::quota_alta: riga = "SOPRA " + numero(kab_->quota_max, 0) + " M"; break;
+            case Sgancio::quota_bassa: riga = "SOTTO " + numero(bomba_laser()->quota_min, 0) + " M"; break;
+            case Sgancio::quota_alta: riga = "SOPRA " + numero(bomba_laser()->quota_max, 0) + " M"; break;
             case Sgancio::disinserito: riga = "ARMAMENTO DISINSERITO"; break;
             case Sgancio::torretta: riga = "TORRETTA NON TIENE: CABRA"; break;
             default: break;
@@ -671,7 +673,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     auto riga_stato = [&](const std::string& testo) { a_sinistra.push_back(testo); };
     if (regole_.aggancio_076) {
         // 0.76: il modo del sistema d'arma e l'arma della stazione scelta, con quante ne restano lì
-        static constexpr const char* MODI[] = {"NAV", "ATT", "ATT-ZEM", "ATT-VOZ", "VPU", "СЕТКА"};
+        static constexpr const char* MODI[] = {"NAV", "ATT", "ATT-ZEM", "ATT-VOZ", "VPU", "СЕТКА", "ПРГ"};
         const ArmaScelta as = arma_scelta();
         std::string arma;
         if (as.cannone) arma = " CANN " + std::to_string(baie_dati_ ? carico_montato_.colpi : 0);
@@ -679,6 +681,15 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         else if (kab_ && kab_rimaste_ > 0) arma = " KAB ×" + std::to_string(kab_rimaste_);
         riga_stato(MODI[static_cast<int>(modo_hud())] + arma);
         if (vpu_) riga_stato(vpu_pronto() ? "VPU" : "VPU " + numero(VPU_S - vpu_s_, 0));
+        // 0.77: il cercatore dell'arma scelta, o il localizzatore in ПРГ con le sue sottobande
+        const Famiglia f = famiglia_scelta();
+        if ((f == Famiglia::tv || f == Famiglia::laser_prima) && cercatore_.stato != CercatoreArma::Stato::spento)
+            riga_stato(cercatore_.stato == CercatoreArma::Stato::agganciato ? "CERC AGG" : "CERC " + (cercatore_.motivo.empty() ? std::string("...") : cercatore_.motivo));
+        if (f == Famiglia::antiradar) {
+            const auto sb = sottobande_localizzatore(carico_montato_);
+            const int acceso = localizzatore_acceso();
+            riga_stato(acceso == 0 ? "LOC SPENTO" : "LOC " + (acceso == 3 ? sb[0] + "+" + sb[1] : sb[static_cast<std::size_t>(acceso - 1)]));
+        }
     } else {
         riga_stato(std::string(o.attacco ? "ATT" : "NAV") + (kab_ && kab_rimaste_ > 0 ? " KAB ×" + std::to_string(kab_rimaste_) : ""));
     }

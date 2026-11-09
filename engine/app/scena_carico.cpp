@@ -15,7 +15,7 @@ namespace {
 
 bool dentro(const ClicSchermo& c, const Rettangolo& r) { return c.x >= r.x && c.y >= r.y && c.x < r.x + r.w && c.y < r.y + r.h; }
 
-constexpr int RIGHE_CARICO = 21;   // tre per baia, colpi e nastro, sette per l'interfaccia
+constexpr int RIGHE_CARICO = 22;   // tre per baia, colpi e nastro, sette per l'interfaccia, le sottobande del localizzatore (0.77)
 
 std::string in_maiuscolo(std::string s) {
     for (auto& c : s)
@@ -84,6 +84,9 @@ std::vector<ScenaMissione::RigaCarico> ScenaMissione::righe_carico() const {
     o.push_back({"INTERFACCIA", "MINACCE SULLA CARTA", interfaccia_.minacce ? "SÌ" : "NO", true});
     o.push_back({"INTERFACCIA", "GONIOMETRO", GON[std::clamp(interfaccia_.goniometro, 0, 2)], true});
     o.push_back({"INTERFACCIA", "VISTA AL DECOLLO", in_maiuscolo(interfaccia_.vista), true});
+    // le due sottobande del localizzatore, montate a terra (nodo 77): servono alla Kh-58
+    const auto sb = v.sottobande_localizzatore(carico_);
+    o.push_back({"LOCALIZZATORE", "SOTTOBANDE", "1: " + sb[0] + " · 2: " + sb[1], v.regole().guidate_077});
     return o;
 }
 
@@ -142,6 +145,17 @@ void ScenaMissione::cambia_riga_carico(int riga, int verso) {
         }
         case 18: interfaccia_.minacce = !interfaccia_.minacce; break;
         case 19: interfaccia_.goniometro = gira(interfaccia_.goniometro, verso, 3); break;
+        case 21: {
+            // le coppie ordinate di sottobande diverse, in giro
+            std::vector<std::string> coppie;
+            for (const auto& a : db.teste_kh58)
+                for (const auto& b : db.teste_kh58)
+                    if (a != b) coppie.push_back(a + "," + b);
+            const auto sb = v.sottobande_localizzatore(carico_);
+            const auto it = std::find(coppie.begin(), coppie.end(), sb[0] + "," + sb[1]);
+            if (!coppie.empty()) carico_.localizzatore = coppie[static_cast<std::size_t>(gira(it == coppie.end() ? 0 : static_cast<int>(it - coppie.begin()), verso, coppie.size()))];
+            break;
+        }
         default: {
             const auto it = std::find_if(VISTE_DECOLLO.begin(), VISTE_DECOLLO.end(), [this](const char* q) { return interfaccia_.vista == q; });
             interfaccia_.vista = VISTE_DECOLLO[static_cast<std::size_t>(gira(it == VISTE_DECOLLO.end() ? 0 : static_cast<int>(it - VISTE_DECOLLO.begin()), verso, VISTE_DECOLLO.size()))];
@@ -227,7 +241,7 @@ void ScenaMissione::disegna_carico(Tela& t) {
     b10_.disegna(t, 64, yt, "CARICO " + numero(m.massa, 0) + " KG · AL DECOLLO " + numero(totale, 0) + " KG", tinta::S_NERO);
     b7_.disegna(t, 64, yt + 16, "BARICENTRO " + numero(dx / a.corda * 100.0, 2, true) + "% DI C̄ (+ AVANTI) · " + numero(dy * 100.0, 1, true) + " CM (+ A DESTRA)", tinta::S_NERO);
     const std::string err = verifica(carico_, v.armeria(), db, d);
-    b7_.disegna(t, 64, yt + 28, err.empty() ? "FRECCE: RIGA E VALORE · CLIC A SINISTRA O A DESTRA DI UNA RIGA · LO SGANCIO ARMATO: SOLO LA KAB-500L" : in_maiuscolo(err), err.empty() ? tinta::GRAFITE : tinta::MATITA_ROSSA);
+    b7_.disegna(t, 64, yt + 28, err.empty() ? "FRECCE: RIGA E VALORE · CLIC A SINISTRA O A DESTRA DI UNA RIGA" : in_maiuscolo(err), err.empty() ? tinta::GRAFITE : tinta::MATITA_ROSSA);
     const auto bottone = [&](const Rettangolo& r, const std::string& s, std::uint8_t colore) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
         t.cornice(r.x, r.y, r.w, r.h, colore);

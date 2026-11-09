@@ -81,6 +81,8 @@ struct CaricoMissione {
     std::array<CaricoBaia, 4> baie{};
     int colpi = 0;
     std::string nastro = "misto";
+    // le due sottobande del localizzatore montate a terra (nodo 77), «A,C»; vuoto: quelle di serie di data/sensori/localizzatore.toml
+    std::string localizzatore;
     bool operator==(const CaricoMissione&) const = default;
     std::string in_testo() const;
     // quel che non si capisce resta di serie (baie vuote, niente colpi): poi lo controlla `verifica`

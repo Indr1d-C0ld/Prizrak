@@ -264,6 +264,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
                 const bool libera = a.v && (a.v->d.tipo == TipoArma::bomba || a.v->d.tipo == TipoArma::frenata);
                 if (tasto == 0) posizioni_["staz"] = (stazione() + 1) % 4;
                 if (tasto == 2 && libera) modo_sgancio_ = (modo_sgancio_ + 1) % 4;
+                if (tasto == 2 && regole_.guidate_077 && a.v && famiglia(a.v->d) == Famiglia::tv) comando_agg_arma();   // 0.77: AGG. ARMA
                 if (tasto == 3 && libera && std::find(a.v->d.sp.modi.begin(), a.v->d.sp.modi.end(), "ritardata") != a.v->d.sp.modi.end()) ritardata_ = !ritardata_;
                 if (tasto == 5 && libera) inerte_ = !inerte_;
                 if (tasto == 6) modo_cannone_ = (modo_cannone_ + 1) % 3;
@@ -275,6 +276,11 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
             }
             break;
         case LASER:
+            // 0.77: C− e C+ cambiano il codice del laser, K1–K5
+            if (regole_.guidate_077 && (tasto == 0 || tasto == 1)) {
+                codice_laser_ = (codice_laser_ - 1 + (tasto == 0 ? 4 : 1)) % 5 + 1;
+                annota("CODICE LASER K" + std::to_string(codice_laser_));
+            }
             if (tasto == 2) {
                 laser_auto_ = !laser_auto_;
                 if (!laser_auto_ && laser_da_auto_) c.laser = true;   // disinserito mentre l'aveva acceso lui: si spegne
@@ -708,8 +714,8 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[4] = {"TV", 1, ""};
             break;
         case LASER:
-            e[0] = {"C-", 0, "CODICE −"};
-            e[1] = {"C+", 0, "CODICE +"};
+            e[0] = {"C-", regole_.guidate_077 ? 1 : 0, "CODICE −"};
+            e[1] = {"C+", regole_.guidate_077 ? 1 : 0, "CODICE +"};
             e[2] = {"AUTO", laser_auto_ ? 2 : 1, ""};
             e[3] = {"TEL", 0, "TELEMETRO"};
             e[4] = {"DES", laser_ ? 2 : 1, "DESIGNA"};
@@ -878,7 +884,7 @@ void VoloProva::pagina_laser() {
     const double disp = raffredda_ ? 0.0 : LASER_MAX_S - calore_s_;
     const double serve = t_impatto_ ? *t_impatto_ : caduta_s_;
     const bool soluzione = t_impatto_ || (impatto_ && kab_rimaste_ > 0);
-    scrivi(4, 54, "SERVE " + (soluzione ? numero(serve, 0) : std::string("--")) + " S  DISP " + numero(disp, 0) + " S",
+    scrivi(4, 54, "SERVE " + (soluzione ? numero(serve, 0) : std::string("--")) + " DISP " + numero(disp, 0) + " S",
            soluzione && serve > disp ? 7 : 6);
     scrivi(4, 66, std::string("AUTO ") + (laser_auto_ ? "T-12 INSERITO" : "DISINSERITO"), laser_auto_ ? 7 : 5);
     {
@@ -1613,7 +1619,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         else pagina_rcs(a);
     } else {
         if (pagina_[1] == ARMA) regole_.aggancio_076 ? pagina_arma_076() : pagina_arma();
-        else if (pagina_[1] == LASER) pagina_laser();
+        else if (pagina_[1] == LASER) regole_.guidate_077 ? pagina_laser_077() : pagina_laser();   // 0.77: coi codici
         else if (pagina_[1] == REG) pagina_reg();
         else if (pagina_[1] == BERS) pagina_bersagli();
         else if (pagina_[1] == FOTO) pagina_foto();

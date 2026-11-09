@@ -899,6 +899,7 @@ RegistroComandi volo_breve(int passi, double dt, bool come_prima, const std::str
     m.opzioni_gioco().regole.effetti_074 = versione == PRIZRAK_VERSIONE;
     m.opzioni_gioco().regole.carico_075 = versione == PRIZRAK_VERSIONE;
     m.opzioni_gioco().regole.aggancio_076 = versione == PRIZRAK_VERSIONE;
+    m.opzioni_gioco().regole.guidate_077 = versione == PRIZRAK_VERSIONE;
     m.passo(invio(), dt);
     PilotaProva pilota;
     for (int i = 0; i < passi && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo(pilota.comandi(m.volo()), dt);

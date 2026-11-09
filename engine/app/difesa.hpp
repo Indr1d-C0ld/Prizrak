@@ -136,6 +136,13 @@ public:
     };
     void osserva_colonne(double t, double dt, const std::vector<OcchiColonna>& chi, const BersaglioRadar& p, double lux, double visibilita_m, bool postbruciatore, bool notte, const std::function<bool(double, double, double, double, double, double)>& nube);
     void osserva(double t, double dt, const BersaglioRadar& p, double lux, double visibilita_m, bool postbruciatore, bool notte, const std::function<bool(double, double, double, double, double, double)>& nube);
+    // Il missile del Prizrak in volo (0.77, 08 §6.1): la fiamma del motore e il fumo della scia si vedono come il Prizrak, con Andrews, da chi sta nelle
+    // batterie. Chi lo vede lo dice alla batteria: allerta. Una volta al secondo per missile; `fiamma`: il motore spinge
+    void osserva_missile(double t, double dt, double x, double y, double z, bool fiamma, double lux, double visibilita_m, bool notte, const std::function<bool(double, double, double, double, double, double)>& nube);
+    int missili_visti() const { return missili_visti_; }
+    // Il gancio per l'IA (0.77; l'IA che decide è del nodo 82): accende e spegne un radar del sito. Spento non emette, non traccia e il localizzatore
+    // e la memoria delle antiradar non lo sentono più. Un radar fuori uso resta spento
+    void accendi_radar(int indice, bool si);
     bool avvistato() const { return avvistato_; }
     const std::string& chi_ha_visto() const { return chi_ha_visto_; }
     bool colonna_ha_visto() const { return colonna_ha_visto_; }
@@ -248,6 +255,8 @@ private:
     };
     std::vector<Occhi> occhi_;
     bool avvistato_ = false;
+    std::vector<double> accumulo_missile_, soglia_missile_;
+    int missili_visti_ = 0;
     std::string chi_ha_visto_;
     double vista_beta_ = 50000.0, vista_beta_allerta_ = 140000.0, vista_frontale_m2_ = 12.0, vista_pianta_m2_ = 70.0, vista_postbruciatore_m2_ = 2000.0, vista_tiene_s_ = 30.0;
     double allerta_da_ = 1e18, allerta_fino_ = -1e18;

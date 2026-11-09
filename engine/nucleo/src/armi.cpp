@@ -564,7 +564,7 @@ struct Forze {
         }
         Stato6 k{s.vx, s.vy, s.vz, (f - resistenza) * rx / vr / m, (f - resistenza) * ry / vr / m, (f - resistenza) * rz / vr / m - G0};
         // guida: la stessa legge della 0.72, sulla velocità rispetto al suolo
-        if (guida_attiva(d.guida) && t >= d.ritardo && rif && rif->valido) {
+        if ((guida_attiva(d.guida) || guida_cercatore(d.guida)) && t >= d.ritardo && rif && rif->valido) {
             const double v = std::max(std::sqrt(s.vx * s.vx + s.vy * s.vy + s.vz * s.vz), 1.0);
             const double lx = rif->x - s.x, ly = rif->y - s.y, lz = rif->z - s.z;
             const double r = std::max(std::sqrt(lx * lx + ly * ly + lz * lz), 1.0);

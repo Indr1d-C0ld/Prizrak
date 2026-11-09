@@ -31,6 +31,7 @@ VoloProva::ModoHud VoloProva::modo_hud() const {
     if (primo_scatto_) return ModoHud::vpu;
     const ArmaScelta a = arma_scelta();
     if (a.cannone) return aria_ ? ModoHud::att_voz : ModoHud::att_zem;
+    if (a.v && regole_.guidate_077 && famiglia(a.v->d) == Famiglia::antiradar) return ModoHud::prg;   // 0.77: il localizzatore sull'HUD
     if (a.v) return aria_aria(a.v->d) ? ModoHud::att_voz : ModoHud::att_zem;
     if (!baie_dati_ && kab_ && kab_rimaste_ > 0) return ModoHud::att_zem;
     return att ? ModoHud::att_zem : ModoHud::nav;
@@ -73,11 +74,24 @@ int VoloProva::in_stazione(const ArmaScelta& a) const {
 bool VoloProva::kab_scelta() const {
     if (!regole_.aggancio_076 || !regole_.carico_075 || !baie_dati_) return true;
     const ArmaScelta a = arma_scelta();
-    return a.v && a.v->id == "kab500l";
+    // dalla 0.77 anche la KAB-1500L: la stessa guida, con la sua finestra (08 §3.7.2)
+    return a.v && (a.v->id == "kab500l" || (regole_.guidate_077 && a.v->id == "kab1500l"));
 }
 
+const DatiArma* VoloProva::bomba_laser() const {
+    if (regole_.guidate_077 && regole_.aggancio_076 && regole_.carico_075 && baie_dati_ && kab1500_prudente_) {
+        const ArmaScelta a = arma_scelta();
+        if (a.v && a.v->id == "kab1500l") return &a.v->d;
+    }
+    return kab_;
+}
+
+const DatiArma* VoloProva::bomba_laser_prudente() const { return bomba_laser() == kab_ ? kab_prudente_ : kab1500_prudente_.get(); }
+
+int VoloProva::laser_rimaste() const { return bomba_laser() == kab_ ? kab_rimaste_ : in_stazione(arma_scelta()); }
+
 const DatiArma* VoloProva::arma_indice() const {
-    if (!regole_.aggancio_076 || kab_scelta()) return kab_ && kab_rimaste_ > 0 ? kab_ : nullptr;
+    if (!regole_.aggancio_076 || kab_scelta()) return bomba_laser() && laser_rimaste() > 0 ? bomba_laser() : nullptr;
     const ArmaScelta a = arma_scelta();
     return a.v && non_guidata(a.v->d) ? &a.v->d : nullptr;
 }
@@ -122,7 +136,9 @@ bool VoloProva::cursore_attivo() const {
     // «il comando va dove si guarda» (08 §5.1, concept 02 §4.5): nel cockpit frontale in ATT-ZEM si guarda l'HUD, salvo che l'MFD destro mostri
     // l'immagine della torretta fuori: allora si guarda lei, e il comando resta suo (PROPOSTA DI GIOCO). Dopo l'aggancio dall'HUD la pagina torna TV
     const bool guarda_la_tv = torretta_fuori() && pagina_[1] == TV && avionica_.funziona(Avionica::mfd_destro);
-    return regole_.aggancio_076 && vista_ == "frontale" && modo_hud() == ModoHud::att_zem && avionica_.funziona(Avionica::hud) && !guarda_la_tv;
+    // in ПРГ (0.77) il cursore sceglie il radar: lì la TV non conta
+    const ModoHud m = modo_hud();
+    return regole_.aggancio_076 && vista_ == "frontale" && avionica_.funziona(Avionica::hud) && ((m == ModoHud::att_zem && !guarda_la_tv) || m == ModoHud::prg);
 }
 
 bool VoloProva::voce_in_vista(const VoceLista& b, double& az, double& el, double& dist) const {
@@ -139,7 +155,8 @@ bool VoloProva::voce_in_vista(const VoceLista& b, double& az, double& el, double
 }
 
 std::vector<VoceHud> VoloProva::voci_hud() const {
-    // gli stessi rombi che disegna l'HUD (volo_hud.cpp): con un filtro, i sei più vicini di quel tipo entro 40 km; e lo scelto
+    // gli stessi rombi che disegna l'HUD (volo_hud.cpp): con un filtro, i sei più vicini di quel tipo entro 40 km; e lo scelto. In ПРГ i radar sentiti
+    if (modo_hud() == ModoHud::prg) return emettitori_hud();
     std::vector<VoceHud> r;
     const auto& s = aereo_.stato();
     const auto& lista = lista_bersagli();
@@ -167,6 +184,19 @@ void VoloProva::comando_aggancio_hud() {
     // regole di oggi. Torretta dentro: la voce diventa il designato, con l'errore della lista. Senza rombo sotto il cursore il tasto resta
     // quello della torretta (due tocchi la liberano); a torretta dentro designa il punto del terreno sotto il cursore
     const auto& s = aereo_.stato();
+    if (modo_hud() == ModoHud::prg) {
+        // ПРГ (08 §3.7.3): il radar sotto il cursore diventa quello agganciato; senza, si lascia quello di prima
+        if (voce_cursore_ < 0) {
+            if (emettitore_ >= 0) annota("ПРГ: AGGANCIO LASCIATO");
+            else annota("ПРГ: NESSUN RADAR SOTTO IL CURSORE");
+            emettitore_ = -1;
+            return;
+        }
+        emettitore_ = voce_cursore_;
+        const Emettitore* e = localizzatore_.trova(emettitore_);
+        annota("ПРГ: AGGANCIATO UN RADAR IN BANDA " + (e ? e->banda : std::string("?")) + (e && e->tipo == 'X' ? ", ONDA CONTINUA" : ""));
+        return;
+    }
     if (voce_cursore_ < 0) {
         if (torretta_fuori()) {
             comando_aggancio();
@@ -490,6 +520,7 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
     if (voce_.adesso() >= 0 && static_cast<double>(passi_) / 60.0 < voce_.fino())
         scritta_hud(t, fosforo_, cx, r.y + r.h - 96, testo_frase(static_cast<Frase>(voce_.adesso())), chiaro, Allinea::centro);
     t.togli_ritaglio();
+    if (m == ModoHud::prg && avionica_.funziona(Avionica::hud)) disegna_prg(t, cam, r);   // 0.77: i radar che sente il localizzatore
 }
 
 }  // namespace prizrak
@@ -507,6 +538,9 @@ std::array<EtichettaMfd, 10> VoloProva::etichette_arma_076() const {
     e[0] = {"ARMA", 1, "STAZIONE"};
     e[1] = {"BAIA", baie ? 2 : 1, ""};
     e[2] = {std::string("М") + QUANTE[std::clamp(modo_sgancio_, 0, 3)], libera ? 1 : 0, "MODO"};
+    // 0.77: per le TV il tasto è AGG. ARMA (acceso col cercatore); per i missili laser dice se il cercatore ha la macchia
+    if (regole_.guidate_077 && a.v && (famiglia(a.v->d) == Famiglia::tv || famiglia(a.v->d) == Famiglia::laser_prima))
+        e[2] = {"AGG", cercatore_.stato == CercatoreArma::Stato::agganciato ? 2 : famiglia(a.v->d) == Famiglia::tv ? 1 : 0, "AGG. ARMA"};
     e[3] = {ritardata_ ? "ЗАМ" : "МГН", libera && ha_ritardata(a.v->d) ? (ritardata_ ? 2 : 1) : 0, "SPOLETTA"};
     e[4] = {"TV", 1, ""};
     e[5] = {inerte_ ? "НЕВ" : "ВЗР", libera ? (inerte_ ? 2 : 1) : 0, "ВЗРЫВ"};
@@ -572,6 +606,33 @@ void VoloProva::pagina_arma_076() {
     scrivi(4, 17, d.nome + " ×" + std::to_string(in_stazione(a)), 7);
     const bool libera = d.tipo == TipoArma::bomba || d.tipo == TipoArma::frenata;
     const bool kab = kab_scelta();
+    if (!libera && !kab && regole_.guidate_077 && famiglia(d) != Famiglia::nessuna) {
+        // 0.77: le guidate. Il cercatore e perché non vede, la baia, la distanza contro le portate, la quota
+        const Famiglia f = famiglia(d);
+        const auto& s = aereo_.stato();
+        const double h = s.z - terreno_.quota(s.x, s.y);
+        static constexpr const char* STATI[4] = {"SPENTO", "CERCA", "AGGANCIA", "AGGANCIATO"};
+        if (f == Famiglia::antiradar) {
+            const auto sb = sottobande_localizzatore(carico_montato_);
+            const int acceso = localizzatore_acceso();
+            scrivi(4, 27, "TESTA " + testa_baia(a.baia) + " · LOC " + (acceso == 0 ? std::string("SP") : acceso == 3 ? sb[0] + "+" + sb[1] : sb[static_cast<std::size_t>(acceso - 1)]), 6);
+            const Emettitore* e = emettitore_ >= 0 ? localizzatore_.trova(emettitore_) : nullptr;
+            if (!e) scrivi(4, 37, "NESSUN RADAR", 3);
+            else scrivi(4, 37, "RADAR BANDA " + e->banda + (copre(dati_loc_.bande, testa_baia(a.baia), e->f_ghz) ? "" : " NO"), copre(dati_loc_.bande, testa_baia(a.baia), e->f_ghz) ? 7 : 3);
+            scrivi(4, 47, "D " + (e && e->distanza_m > 0.0 ? numero(e->distanza_m / 1000.0, 0) : std::string("--")) + " / MAX " + numero(massima_kh58_m(h) / 1000.0, 0) + " KM", 6);
+        } else {
+            std::string riga = std::string("CERC ") + STATI[static_cast<int>(cercatore_.stato)];
+            if (f == Famiglia::laser_prima) riga += " K" + std::to_string(codice_baia(a.baia));
+            scrivi(4, 27, riga, cercatore_.stato == CercatoreArma::Stato::agganciato ? 7 : 6);
+            scrivi(4, 37, cercatore_.motivo.empty() ? std::string(baie_aperte() ? "BAIA APERTA" : "BAIA CHIUSA") : cercatore_.motivo, cercatore_.motivo.empty() ? 6 : 3);
+            const double dist = cercatore_.stato == CercatoreArma::Stato::spento ? -1.0 : std::sqrt((cercatore_.x - s.x) * (cercatore_.x - s.x) + (cercatore_.y - s.y) * (cercatore_.y - s.y) + (cercatore_.z - s.z) * (cercatore_.z - s.z));
+            scrivi(4, 47, "D " + (dist >= 0.0 ? numero(dist / 1000.0, 1) : std::string("--")) + " / " + numero(d.portata_min / 1000.0, 0) + "-" + numero(d.portata_max / 1000.0, 0) + " KM", 6);
+        }
+        scrivi(4, 57, "QUOTA " + numero(h, 0) + " M", h >= d.quota_min && h <= d.quota_max ? 6 : 3);
+        if (f == Famiglia::laser_prima) scrivi(4, 67, "LASER K" + std::to_string(codice_laser_) + (laser_ ? " ACCESO" : " SPENTO"), laser_ ? 6 : 3);
+        if (pr_) scrivi(124, 67, "ПР", 7, Allinea::destra);
+        return;
+    }
     if (!libera && !kab) {
         scrivi(4, 30, "NON ANCORA COLLEGATA", 3);
         return;

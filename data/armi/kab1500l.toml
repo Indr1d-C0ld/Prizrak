@@ -6,8 +6,8 @@
 nome = "KAB-1500L"
 tipo = "bomba_guidata"
 famiglia = "kab"
-# DATA DA DECIDERE DALL'ORCHESTRATORE (dossier 29 §12 e §15, decisione 3): data formale non trovata; nell'armamento del Su-24M,
-# adottato il 22/6/1983 [M]; capacità operativa 1987 per `[APA]` [B]. Qui «1987», l'unica data, come proposta del dossier
+# Data formale non trovata (dossier 29 §12 e §15): nell'armamento del Su-24M, adottato il 22/6/1983 [M]; capacità operativa 1987 per `[APA]` [B].
+# «1987», l'unica data trovata, come STIMA dichiarata: decisione dell'orchestratore del 9/11/2026 (registro del piano 07 §7). Prima non si carica
 data_servizio = "1987"
 apertura_m = 1.30                # 4600 × 580 × 1300 mm, ripiegabili davanti e dietro [M]/[A]
 ripiegabile = true
@@ -37,7 +37,19 @@ portata_max_m = 8000.0           # STIMA [B], come la KAB-500L
 quota_min_m = 1000.0             # 1–8 km e 550–1100 km/h, dato della LG moderna [B]
 quota_max_m = 8000.0
 tempo_volo_max_s = 60.0          # STIMA [B]
-# [finestra] da misurare col motore come per la KAB-500L
+
+# La finestra di sgancio, misurata al nodo 77 col motore e lo stesso criterio della KAB-500L: sganci veri in volo diritto a 800 km/h da 9 quote (1000, 1500, 2000,
+# 2520, 3000, 3600, 4200, 4800, 6000 m), bersaglio spostato lungo la rotta ogni 125 m e di lato ogni 100 m, laser dallo sgancio o solo a T−12 (40 s al più),
+# tenuti gli scarti che cadono entro 5 m nei due modi. Per tempo di caduta senza guida, in metri dell'indice: corto (si allunga), lungo (si accorcia), di lato.
+# Con la massa tripla e 3 g (STIMA) si allunga meno della KAB-500L (2125–2625 m contro 2625–3000 alla stessa misura) e si sposta di lato un po' di più.
+# Da 8000 m (43 s di caduta) nessuno sgancio va: il laser dura 40 s. La misura è nel README del nodo 77
+[finestra]
+caduta_s =   [14.1, 17.4, 20.2, 22.9, 25.1, 27.6, 30.0, 32.2, 36.3]
+corto_m =    [-2125.0, -2125.0, -2250.0, -2375.0, -2625.0, -2625.0, -2375.0, -2000.0, -1125.0]
+lungo_m =    [1125.0, 1125.0, 1125.0, 1125.0, 1125.0, 1250.0, 1250.0, 1375.0, 1500.0]
+laterale_m = [1200.0, 1300.0, 1500.0, 1600.0, 1700.0, 1800.0, 1900.0, 1900.0, 2100.0]
+velocita_m_s = 222.0             # 800 km/h al suolo, quella della misura (come la KAB-500L)
+balistico_m = 50.0               # senza laser non si corregge niente: come la KAB-500L, STIMA [B]
 
 [testata]
 # 1180 kg per la L [M]. Esplosivo non pubblicato: STIMA [B] 440 kg, quello della -F da KTRV moderno (dossier 29 §5.1). TNT equivalente,

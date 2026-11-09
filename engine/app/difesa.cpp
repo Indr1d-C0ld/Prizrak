@@ -532,6 +532,46 @@ void DifesaAerea::osserva(double t, double dt, const BersaglioRadar& p, double l
     avvistato_ = visto_ora;
 }
 
+void DifesaAerea::osserva_missile(double t, double dt, double x, double y, double z, bool fiamma, double lux, double visibilita_m, bool notte,
+                                  const std::function<bool(double, double, double, double, double, double)>& nube) {
+    // Andrews come per il Prizrak (dossier 07 §5.3). L'area: di giorno il fumo della scia, 30 m² (STIMA [B]: una scia bianca di qualche metro di
+    // diametro, in vista di traverso); col motore acceso di notte la fiamma, come il postbruciatore (non chiede contrasto)
+    accumulo_missile_.resize(batterie_.size(), 0.0);
+    soglia_missile_.resize(batterie_.size(), -1.0);
+    const double soglia_c = lux >= 400.0 ? 0.02 : 0.02 * std::pow(std::max(lux, 1e-5) / 400.0, -0.215);
+    const double area = (fiamma && notte ? vista_postbruciatore_m2_ : 0.0) + (lux >= 1.0 ? 30.0 : 0.0);
+    if (area <= 0.0) return;
+    for (int b = 0; b < static_cast<int>(batterie_.size()); ++b) {
+        const Istanza* qui = nullptr;
+        for (const auto& e : elementi_)
+            if (e.batteria == b && !e.distrutto) {
+                qui = &istanze_[e.istanza];
+                break;
+            }
+        if (!qui) continue;
+        const auto k = static_cast<std::size_t>(b);
+        const double dx = x - qui->x, dy = y - qui->y, dz = z - qui->z - 2.0, r = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (r > 60000.0 || !Radar::linea_di_vista(terreno_, qui->x, qui->y, qui->z + 2.0, x, y, z) || nube(qui->x, qui->y, qui->z + 2.0, x, y, z)) continue;
+        accumulo_missile_[k] += vista_beta_ * 0.02 / soglia_c * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;
+        if (soglia_missile_[k] < 0.0) soglia_missile_[k] = -std::log(std::max(0.5 * (scarto(seme_, 7700 + static_cast<std::uint64_t>(b), static_cast<std::uint64_t>(missili_visti_)) + 1.0), 1e-6));
+        if (accumulo_missile_[k] > soglia_missile_[k]) {
+            ++missili_visti_;
+            accumulo_missile_[k] = 0.0;
+            soglia_missile_[k] = -1.0;
+            if (!avvistato_) chi_ha_visto_ = nome_batteria(b);
+            if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
+            allerta_fino_ = t + allerta_ritardo_s_ + allerta_durata_s_;
+        }
+    }
+}
+
+void DifesaAerea::accendi_radar(int indice, bool si) {
+    if (indice < 0 || indice >= static_cast<int>(radar_.size())) return;
+    for (const auto& e : elementi_)
+        if (e.radar == indice && e.distrutto) return;   // fuori uso resta spento
+    radar_[static_cast<std::size_t>(indice)]->accendi(si);
+}
+
 void DifesaAerea::osserva_colonne(double t, double dt, const std::vector<OcchiColonna>& chi, const BersaglioRadar& p, double lux, double visibilita_m, bool postbruciatore, bool notte,
                                   const std::function<bool(double, double, double, double, double, double)>& nube) {
     // Andrews come per le batterie. Una colonna guarda la strada e ha meno occhi al cielo: un terzo del β (STIMA [B]); e il messaggio passa dal comando: 60 s in più

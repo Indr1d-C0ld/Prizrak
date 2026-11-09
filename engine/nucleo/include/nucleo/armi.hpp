@@ -3,8 +3,8 @@
 // (dossier 06 §7, 29 §2; data/armi, formato in data/armi/FORMATO.md; formule in tools/armi/README.md). Cinque tipi con
 // parametri comuni: bomba libera, frenata (paracadute o freno che si apre nel tempo), bomba guidata, missile, proietto.
 // Resistenza dal Cd per Mach sull'aria vera, spinta a fasi, guida in navigazione proporzionale con limite di g: semiattiva
-// (serve l'illuminatore sul bersaglio), laser (serve la macchia nel cono del cercatore) o a comando. Le guide nuove (ir,
-// tv, antiradar, …) si leggono e si controllano, ma non guidano: arrivano coi nodi 77–78.
+// (serve l'illuminatore sul bersaglio), laser (serve la macchia nel cono del cercatore) o a comando; tv e antiradar dal nodo 77,
+// col riferimento del cercatore. Le altre (ir, …) si leggono e si controllano, ma non guidano: arrivano coi nodi 78–81.
 // Due integrazioni: quella della 0.72 (Eulero semi-implicito a 1/240 s, ISA, niente vento, impatto col solo terreno),
 // tenuta bit per bit per i nastri di prima; quella della 0.73 (RK4 a 1/120 s, aria e vento del meteo, impatto su suolo,
 // acqua, tetti e pareti, penetrazione di Young, spolette a impatto, ritardo, prossimità e quota). Vulnerabilità a tabelle
@@ -22,9 +22,11 @@ namespace prizrak {
 class Terreno;
 
 enum class TipoArma : std::uint8_t { missile, bomba_guidata, bomba, frenata, proietto };
-// sar, laser e comando guidano; le altre si leggono soltanto (nodi 77–78)
+// sar, laser e comando guidano; dal nodo 77 anche tv e antiradar, col riferimento che dà chi le lancia (il punto agganciato dal cercatore
+// TV, il radar sentito o la sua memoria). Le altre si leggono soltanto (nodi 78–81)
 enum class TipoGuida : std::uint8_t { nessuna, sar, laser, comando, ir, tv, antiradar, banderuola, comando_vista, comando_sar };
 inline bool guida_attiva(TipoGuida g) { return g == TipoGuida::sar || g == TipoGuida::laser || g == TipoGuida::comando; }
+inline bool guida_cercatore(TipoGuida g) { return g == TipoGuida::tv || g == TipoGuida::antiradar; }   // nodo 77: guidano solo col riferimento
 enum class TipoSpoletta : std::uint8_t { impatto, ritardo, prossimita, quota };
 
 struct DatiArma {
