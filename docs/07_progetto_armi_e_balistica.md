@@ -349,3 +349,10 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 8/11/2026 | Nodo 75: col carico vero, dopo lo sgancio l'aereo è più leggero e il pilota di prova non richiamava in tempo. Si ritocca la legge del pilota di prova (non la fisica), così l'impronta copre ancora tutta la missione | G | nodo 75 |
 | 8/11/2026 | Nodi 74 (5139b5e, v0.74.0) e 75 (eb6a69b, v0.75.0) uniti e verificati: 530 prove, impronta 44FBA7ECE91E8C71, nastri di riferimento fedeli | — | README |
 | 8/11/2026 | Il consenso allo sgancio usa il vento misurato da Doppler e inerziale, col loro errore, nel nodo 76; se il filtro blocca, ci si ferma | U | nodo 76 |
+| 9/11/2026 | Nodo 76: la torretta letta dalla catena d'aggancio senza cambiare comportamento; la KAB-500L uguale a regola spenta | — | nodo 76 |
+| 9/11/2026 | In F1 e ATT-ZEM il brandeggio va al cursore dell'HUD, salvo con la TV della torretta fuori sull'MFD destro | G | nodo 76 |
+| 9/11/2026 | Consenso delle bombe libere: 15 m lungo la rotta e 30 m di lato, nell'aria col vento misurato | G, S | nodo 76 |
+| 9/11/2026 | «Porta aperta» col vento dalla 0.76 (`vento_dal_076`): impronta nuova B11DD66B7D36DB3C, 28 776 passi, stesso esito (rientro, PARZIALE, voto 3) | G | nodo 76 |
+| 9/11/2026 | La pagina ARMA tagliata della 0.75 corretta (riga delle laterali); una prova controlla 1120 pagine col carico più lungo | — | nodo 76 |
+| 9/11/2026 | La voce di bordo per ora senza registrazioni (frasi sull'HUD e cicalino): serve una voce italiana femminile con licenza libera | da decidere | nodo 76 |
+| 9/11/2026 | Nodo 76 unito e verificato (19ac243, v0.76.0): 547 prove, impronta B11DD66B7D36DB3C, 15 nastri di riferimento fedeli | — | README |
