@@ -287,6 +287,50 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > Niente commit, tag o push.
 
+#### Nodo 77 — Guidate aria-superficie (0.77.0)
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi, dalla 0.76.0; la 0.76.1 non l'ha cambiata), poi:
+>
+> **Compito:** le guidate aria-superficie del lotto nella catena d'aggancio del nodo 76, come le descrive `docs/08_progetto_puntamento_e_cannone.md` §3.7, §5.2, §6.1, §7 e la riga 77 del §8, con le decisioni del §10 e del registro (§7 qui sotto). Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Il lotto, dopo le decisioni dell'8/11:** Kh-29T e KAB-500Kr (TV), KAB-1500L (laser, bomba), Kh-29L (laser, missile), Kh-58 (antiradar). **Fuori, da non fare:** Kh-25ML, Kh-25MR, Kh-25MP, Kh-27PS, Kh-23 e Kh-23M, KAB-1500TK; quindi **niente armi a comando** (il §3.7.4 decade) e la decisione 14 non vale più. La Kh-31P è del 1988 e il teatro la ammette solo con la sua data.
+>
+> **Da leggere:** il progetto 08 (§3.7 per intero), il dossier 29 (§5.1, §5.4, §5.5, §12, §13, §15), il 33 (§2.1–§2.6, §6), il concept 02 §6–§7; la consegna e la sezione del README dei nodi 73–76 (anche «Da tarare con la guida» della 73); `app/aggancio.*`, `app/volo_puntamento.cpp`, `volo_mfd.cpp`, `volo_hud.cpp`, `nucleo/armi.*`, `nucleo/torretta.hpp`, `difesa.*`, `data/armi/{kh29t,kh29l,kab500kr,kab1500l,kh58}.toml`.
+>
+> **Che cosa fare:**
+> 1. **TV, aggancio prima del lancio** (Kh-29T, KAB-500Kr): **AGG. ARMA** sulla pagina ARMA passa il punto della torretta al cercatore; la pagina TV mostra l'immagine del cercatore col suo campo e la sua marca. Aggancia solo con luce, contrasto, cardano, portata e linea libera da nubi come il §3.7.1; **la baia va aperta prima** e il cercatore vede solo nel cono dell'apertura (decisione 13), misurato sulla geometria della baia. Dopo il lancio va da solo: perde il bersaglio con fumo, polvere, nubi o poca luce; la Kr cieca negli ultimi 100 m; la salita programmata della Kh-29T. Di notte non agganciano, senza scorciatoie.
+> 2. **Laser**: la KAB-1500L con la guida della KAB-500L, la sua finestra misurata e una per baia principale; la Kh-29L con l'**aggancio prima del lancio, laser acceso**, ПР quando il cercatore ha la macchia, e il laser che resta acceso fino all'impatto dentro i limiti della torretta. **Codici laser** (cinque cadenze): scelti per arma al carico e per il laser in volo dalla pagina LASER (C− e C+); codice sbagliato, niente macchia.
+> 3. **Antiradar** (Kh-58): il **localizzatore** (`app/localizzatore.*`, nuovo, FINZIONE dichiarata già prevista) acceso dal comando LOCALIZZ. del pannello, ±30°, due sottobande scelte a terra, errore di direzione; modo **ПРГ** sull'HUD coi rombi dei radar sentiti e il tipo dalla libreria della Beryoza; aggancio col cursore HUD, massima di lancio sulla scala, ПР. La **testa** della Kh-58 si sceglie al carico (bande del PRGS-58): senza la banda, niente ПР. La **memoria** (15 s) se il radar tace dopo il lancio; prima del lancio un radar che tace fa perdere l'aggancio; niente lancio su coordinate. Il gancio per l'IA: `DifesaAerea` accende e spegne i suoi radar e il localizzatore e la memoria lo leggono (l'IA che decide di spegnere è del nodo 82).
+> 4. **Velocità dei missili**: la 0.73 ha lasciato Kh-29 e Kh-58 sotto le velocità dichiarate (Mach 1,27 e 1,65). Tarali sulle velocità pubbliche del dossier 29, al livello del §2, e scrivi i numeri nuovi con la loro natura.
+> 5. **Firma ed emissioni** come il §6.1 del progetto 08: baia aperta per tutto l'aggancio, fiamma e fumo del missile visti da `osserva`, la Kh-58 in salita come eco nuova per i radar che la illuminano. Il localizzatore non emette.
+>
+> **Regola:** `guidate_077`, spenta per i nastri < 0.77 e fuori dal nastro. Codici laser e teste delle antiradar nel formato del carico del nodo 75 (§7 del progetto 08). Il pilota di prova usa la KAB-500L: l'impronta non dovrebbe cambiare; se cambia, misura e scrivi perché.
+>
+> **Data della KAB-1500L:** resta **1987** (l'unica data trovata, dossier 29 §12), come STIMA dichiarata: decisione dell'orchestratore del 9/11/2026, scritta nel registro. Nelle missioni prima del 1987 non si carica.
+>
+> **Filtro:** livello di gioco, §2. Cercatori, guida e memoria sono soglie e tempi del dossier, non modelli di sistemi veri. **Se una risposta viene bloccata, quel pezzo si ferma e si riferisce, senza riformulare né spostarlo.**
+>
+> **Prove:**
+> - aggancio TV con e senza luce, contrasto, dentro e fuori dal cardano, con baia aperta e chiusa; perdita dopo il lancio per fumo o nube; la Kr cieca negli ultimi 100 m;
+> - Kh-29L e KAB-1500L con codice giusto e sbagliato; il laser che si spegne prima dell'impatto;
+> - Kh-58 col radar acceso, spento entro la memoria e oltre, riacceso entro la memoria; testa senza la banda (niente ПР); radar che tace prima del lancio;
+> - velocità tarate dei missili dentro i valori dichiarati;
+> - determinismo; nastri di riferimento fedeli; impronta misurata; la pagina ARMA, TV e LASER dentro l'MFD e le scritte dell'HUD (ПРГ compreso) senza sovrapposizioni, come le prove della 0.76 e della 0.76.1.
+>
+> **Manuale:**
+> - volume 1, capitolo 9 (guidate, localizzatore, codici), capitolo 7 (AGG. ARMA, pagina TV del cercatore), capitolo 2 e 3 dove cambiano cabina e HUD, appendice A, mascherina e scheda comandi;
+> - volume 2, le schede delle cinque armi e dove cambiano D1 e D2;
+> - glossario per i termini nuovi.
+>
+> **Finito vuol dire:**
+> - `engine/costruisci.sh` verde;
+> - impronta misurata e scritta;
+> - nastri fedeli; un nastro nuovo `v0.77.0_pilota.prz` nell'insieme di riferimento, con la riga nel `LEGGIMI.txt`;
+> - sezione del nodo nel README;
+> - consegna in `nodo_77_consegna.md`, con le istantanee della pagina TV del cercatore e del modo ПРГ.
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -357,3 +401,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 9/11/2026 | La voce di bordo per ora senza registrazioni (frasi sull'HUD e cicalino): serve una voce italiana femminile con licenza libera | da decidere | nodo 76 |
 | 9/11/2026 | Nodo 76 unito e verificato (19ac243, v0.76.0): 547 prove, impronta B11DD66B7D36DB3C, 15 nastri di riferimento fedeli | — | README |
 | 9/11/2026 | Correzione 0.76.1 unita e verificata (aab8214, v0.76.1): le scritte fisse dell'HUD non coprono più la scala delle prue né fra loro; solo disegno, impronta invariata, nastri fedeli | — | README |
+| 9/11/2026 | Istruzioni del nodo 77 (guidate aria-superficie): Kh-29T, KAB-500Kr, KAB-1500L, Kh-29L, Kh-58; niente armi a comando | — | §6 |
+| 9/11/2026 | La KAB-1500L resta dal 1987, l'unica data trovata, come STIMA dichiarata (decisione dell'orchestratore) | S | 29 §12, nodo 77 |
