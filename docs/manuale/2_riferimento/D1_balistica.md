@@ -1,15 +1,19 @@
 # D1 — Balistica: tutto ciò che cade o si spara
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.73.0, 8/11/2026. Fonti: dossier 29 §2–§13, 31 §7.3, 16 §2.9, 17 §1 e
-§8.5, 07 §7.4; codice in `engine/nucleo/src/armi.cpp`, `engine/app/volo_prova.cpp` (`passo_armi`), `engine/app/volo_tempo.cpp`
-(`prepara_ambiente_armi`), `engine/app/difesa.cpp`; dati in `data/armi/*.toml`, formato in `data/armi/FORMATO.md`; controllo in
+*Volume 2, riferimento tecnico. Scritto alla 0.73.0 (8/11/2026), aggiornato alla 0.76.0 per l'indice e alla **0.77.0** (10/11/2026)
+per le guidate aria-superficie (§D1.3.7, §D1.3.8). Fonti: dossier 29 §2–§13, 31 §7.3, 16 §2.9, 17 §1 e
+§8.5, 07 §7.4; per le guidate 29 §5, 33 §2 e §6, 03 §8.3, 02 §7, 06 §4; codice in `engine/nucleo/src/armi.cpp`, `engine/app/volo_prova.cpp` (`passo_armi`), `engine/app/volo_tempo.cpp`
+(`prepara_ambiente_armi`), `engine/app/difesa.cpp`, `engine/app/guidate.{hpp,cpp}`, `engine/app/volo_guidate.cpp`,
+`engine/app/localizzatore.{hpp,cpp}`; dati in `data/armi/*.toml` e `data/sensori/localizzatore.toml`, formato in `data/armi/FORMATO.md`; controllo in
 `tools/armi/traiettorie.py`. Spolette, contatti e penetrazione sono nel capitolo D2. Nel volume 1: capitolo 9.*
 
 ## D1.1 Cosa simula
 
 Il volo di ogni bomba, missile e proietto del teatro, da quando lascia l'aereo, il lanciatore o la canna a quando tocca
 qualcosa. È un punto materiale con la sua massa, la sua resistenza per Mach, il suo freno se è una frenata, il suo motore se è un
-missile e la sua guida se ne ha una. Vola nell'aria del giorno, con la temperatura del meteo, e il vento medio lo sposta.
+missile e la sua guida se ne ha una. Vola nell'aria del giorno, con la temperatura del meteo, e il vento medio lo sposta. Dalla
+0.77 simula anche i cercatori delle guidate aria-superficie del Prizrak (televisivo, laser coi codici, antiradar con la memoria) e
+il localizzatore che designa la Kh-58, come soglie e tempi dei dossier.
 
 ## D1.2 Stato
 
@@ -18,14 +22,22 @@ missile e la sua guida se ne ha una. Vola nell'aria del giorno, con la temperatu
 | Punto materiale con Cd per Mach, spinta a fasi, navigazione proporzionale (semiattiva, laser) | *nel gioco* | nodo 5, 0.5.0 (3/11/2026) |
 | Finezza massima della KAB, finestra di sgancio misurata | *nel gioco* | nodo 15, 0.15.0 (4/11/2026) |
 | **Motore comune** per famiglie: bomba, frenata, bomba guidata, missile, proietto; RK4 a 1/120 s; aria e vento del meteo; eiettore a 4 m/s; proietti in raffica | *nel gioco* | nodo 73, 0.73.0 (8/11/2026) |
-| File del lotto del Prizrak (dossier 29 §15) e proietti di GSh-301 e M61 | *nel gioco come dati*: li sgancia solo il nodo 75 (carico e baie) e li spara il nodo 76 (cannone) | 0.73.0 |
-| Guide `ir`, `tv`, `antiradar`, `banderuola`, `comando_vista`, `comando_sar`; illuminatore sul caccia; operatore; stadi | *in arrivo*: si leggono e si controllano, ma non guidano (nodi 77–78) | — |
-| Cassette e sottomunizioni, R-27T, R-24, KAB-1500TK; Kh-25ML, MR e MP, Kh-27PS, Kh-23 (la rotaia APU-68 vorrebbe un trapezio inventato) | fuori dal lotto (registro del 07 §7; le ultime tolte dall'utente l'8/11) | — |
+| File del lotto del Prizrak (dossier 29 §15) e proietti di GSh-301 e M61 | *nel gioco*: si caricano dal nodo 75 (carico e baie), le bombe libere e frenate si sganciano armate dal nodo 76; i proietti li sparerà il cannone del nodo 79 | 0.73.0 |
+| Indice e consenso col vento misurato; ПР delle bombe libere e frenate | *nel gioco* | nodo 76, 0.76.0 |
+| Guide `tv` e `antiradar` con comportamento: cercatori di Kh-29T e KAB-500Kr, Kh-58 col localizzatore e la memoria; codici del laser; KAB-1500L; resistenza tarata di Kh-29 e Kh-58 | *nel gioco* | nodo 77, 0.77.0 (9/11/2026) |
+| Guide `ir`, `banderuola`, `comando_vista`, `comando_sar`; illuminatore sul caccia; operatore; `[[stadi]]` | *in arrivo*: si leggono e si controllano, ma non guidano (nodi 81 e 82) | — |
+| Kh-29L | *fuori dal carico* dalla 0.77 (chiave `fuori_dal_carico`, §D1.3.7): dati, modello e guida restano, la schermata del carico non la offre | nodo 77 |
+| Cassette e sottomunizioni, R-27T, R-24, KAB-1500TK; Kh-25ML, MR e MP, Kh-27PS, Kh-23 e ogni arma a comando (la rotaia APU-68 vorrebbe un trapezio inventato) | fuori dal lotto (registro del 07 §7; le ultime tolte dall'utente l'8/11) | — |
 
 **La regola** `balistica_073` (`RegoleVolo`, `engine/app/regole.hpp`). Accesa di serie. Spenta per i nastri di prima della 0.73
 (`engine/app/scena_replay.cpp`) e non scritta sul nastro: spenta, la KAB-500L e il MIM-23B volano bit per bit come alla 0.72.6
 (Eulero semi-implicito a 1/240 s, ISA, niente vento, eiettore a 6 m/s, KAB di 525 kg, la bomba che entra in un corpo scoppia dove
 è entrata).
+
+**La regola** `guidate_077`. Accesa di serie, spenta per i nastri di prima della 0.77 e fuori dal nastro. Spenta, tutto è come
+alla 0.76: missili e TV «NON ANCORA COLLEGATA», la KAB-1500L pure, i tasti C− e C+ tenui e fermi, LOCALIZZ. non collegato, niente
+ПРГ, nessun missile nel cielo né guardato; e una Kh-29 o una Kh-58 gettata inerte cade con la resistenza di allora
+(`cd_prima_della_077`, §D1.3.7).
 
 ## D1.3 Il modello
 
@@ -60,8 +72,10 @@ centimetri e costa 0,38 ms per una caduta di 26 s, contro gli 0,81 dell'Eulero d
 - k(t) è il freno: 0 prima di `apertura_s`, poi cresce in modo lineare fino a 1 in `piena_s` (STIMA del motore: la calotta che si
   gonfia). A_f e Cd_f sono area e coefficiente della calotta o delle alette.
 - a_guida è la navigazione proporzionale della 0.72, uguale: `N'·Vc·(ω × r̂) + g₀·ẑ`, solo la parte perpendicolare alla
-  velocità, limitata a `g_max`; la portanza costa resistenza indotta con la finezza massima. Guida solo per `sar`, `laser` e
-  `comando`, se il punto da inseguire è dentro il cono del cercatore (capitolo D3 per la guida, quando arriverà).
+  velocità, limitata a `g_max`; la portanza costa resistenza indotta con la finezza massima. Guida per `sar`, `laser` e
+  `comando`, se il punto da inseguire è dentro il cono del cercatore; dalla 0.77 anche per `tv` e `antiradar`
+  (`guida_cercatore`), con la stessa legge e col punto da inseguire che dà chi lancia (§D1.3.7). Le guide degli aria-aria sono
+  del capitolo D3, quando arriverà.
 
 ### D1.3.3 L'aria e il vento
 
@@ -124,8 +138,123 @@ volte al secondo, a ogni passo quando mancano meno di 300 m. Misurato (`prove_ag
 I colpi di cannone stanno in un contenitore a ordine fisso (`Proietti`, `armi.hpp`): un vettore compatto, in ordine di sparo, da cui
 i colpi arrivati escono senza cambiare l'ordine degli altri. Ogni colpo è un punto materiale con sola resistenza e gravità, sullo
 stesso RK4 e sulla stessa aria; quando tocca, va nell'elenco degli arrivati con il punto, la superficie, la velocità e il tempo dello
-scoppio (capitolo D2). Basta per raffiche di centinaia di colpi: è il contenitore del cannone del nodo 76 e delle armi dei nodi 78 e
-80.
+scoppio (capitolo D2). Basta per raffiche di centinaia di colpi: è il contenitore del cannone del nodo 79 e delle armi dei nodi 82 e
+84.
+
+### D1.3.7 Le guidate aria-superficie
+
+*Dalla 0.77 (nodo 77). Nel volume 1: capitolo 9, §9.13, e capitolo 7, §7.9.* Il motore del nucleo non cambia: `guida_cercatore`
+(`nucleo/armi`) guida le armi `tv` e `antiradar` con la navigazione proporzionale del §D1.3.2 verso un **riferimento** che gli dà
+chi lancia, uno per arma, finché l'arma vola (`riferimento_guida`, `app/volo_guidate.cpp`). Tutto ciò che è cercatore sta
+nell'applicazione, in regole senza stato che si provano da sole (`app/guidate.{hpp,cpp}`), valutate a ogni passo prima che le armi
+avanzino (`passo_guidate` dentro `passo_armi`).
+
+**Le famiglie di guida** (`famiglia(DatiArma)`): televisiva (Kh-29T, KAB-500Kr); laser dopo lo sgancio (KAB-500L, KAB-1500L);
+laser prima del lancio (Kh-29L, da `aggancio = "prima"`); antiradar (Kh-58).
+
+**Il cercatore televisivo** (`vede_tv(arma, VistaTv, prima_del_lancio)`). Vede, o dà un motivo, il primo che trova in
+quest'ordine: BAIA CHIUSA, SERVE IL PUNTO, FUORI DALLA BAIA, CARDANO, LUCE, PORTATA, NUBE, FUMO, CONTRASTO. Le soglie:
+
+    luce ≥ luce_min_lux (50 lux)              contrasto ≥ 0,2 (Kh-29T), 0,15 (KAB-500Kr)
+    angolo dall'asse ≤ cercatore_cono_deg     30° la Kh-29T, 40° la KAB-500Kr
+    distanza ≤ R_agg · min(1, V/10 km)        R_agg: 12 km la Kh-29T, 16 km la KAB-500Kr; V la visibilità
+    fumo e polvere ≤ 40% del campo            nessuna nube sulla linea di vista
+
+Lo stato (`passo_cercatore`) va da CERCA ad AGGANCIA ad AGGANCIATO dopo 1,5 s di fila in cui vede; se una condizione cade torna a
+CERCA. Finché cerca prende il punto dalla torretta, che lo deve tenere in PUNTO (per la KAB-500Kr anche in AREA), o dalla sua
+memoria di 8 s; agganciato lo tiene da sé e segue un mezzo in marcia.
+
+**La vista dalla baia** (`vista_dalla_baia`; decisione 13 del progetto 08). La linea dalla testa dell'arma al bersaglio deve uscire
+dall'apertura della baia. Con la baia di `baie.toml` (5,0 × 1,6 × 0,95 m), l'asse dell'arma a metà dell'altezza e l'arma a poppa,
+la Kh-29 (3,9 m) vede in avanti da 23,4° sotto l'asse in giù, la KAB-500Kr (3,05 m) da 13,7°, di lato da 30,7°.
+
+**Il consenso** (`calcola_pr_guidata`): ПР se il cercatore è agganciato (o, per la Kh-58, c'è un radar agganciato nella banda
+della testa con una distanza stimata), la distanza è fra `portata_min_m` e la massima, la quota fra `quota_min_m` e
+`quota_max_m`, l'inclinazione non supera 30° e il Mach 1,2.
+
+**Dopo il lancio.** L'arma parte dall'eiettore a 4 m/s con la velocità al suolo dell'aereo. La TV insegue il suo punto e lo perde
+(e allora va dritta) per fumo, nube, luce sotto la soglia o punto fuori dal cardano; il contrasto non si ricontrolla. La KAB-500Kr
+a meno di 100 m dal punto non corregge più. La Kh-29T da `ritardo_guida_s` = 0,8 s punta per 1,5 s un punto più alto dell'8%
+della distanza (la salita programmata).
+
+**Il laser e i codici** (`vede_codice`). La KAB-1500L è una `bomba_laser()` come la KAB-500L: stessa previsione, stesso consenso
+con `simula_sgancio` e il cono più stretto, stesso AUTO a T−12, con la sua `[finestra]` e la sua quota. Ogni arma laser ha un
+codice K1–K5 (`CaricoBaia::codice`), il laser il suo (`codice_laser_`, K2 alla partenza): l'arma riceve la macchia solo se i due
+sono uguali, se no cade balistica. La macchia si vede fino a 10 km.
+
+**La Kh-58.** Il riferimento è il radar agganciato dal localizzatore (§D1.3.8).
+
+    R_max(h) = 40 km + 30 km · (h − 200 m)/(4800 m)    per 200 m ≤ h ≤ 5000 m;   70 km sopra      (`massima_kh58_m`)
+
+Profilo: salita a 20°, poi picchiata quando il radar è 27° sotto la rotta. Il missile sente il suo radar se è acceso, nella banda
+della testa ed entro 50° dalla rotta. Se tace, **memoria**: vola sull'ultima posizione; se torna entro `memoria_s` = 15 s lo
+riprende; oltre va sull'ultimo punto con un errore di 2,5° più l'1% del volato al buio (`punto_al_buio`), e non riprende più. La
+spoletta di prossimità scoppia come all'urto (capitolo D2).
+
+**La resistenza tarata.** Fino alla 0.76 le Kh-29 e la Kh-58 avevano la tabella comune ai missili del dossier 29 §2 (per 1,2 le
+Kh-29, per il muso a bottiglia). Al nodo 77 sono tarate, e la misura è in `engine/test/prove_guidate.cpp`:
+
+| Arma | Taratura | Misura col motore | Dichiarato |
+|---|---|---|---|
+| Kh-29T (e Kh-29L) | il Cd di prima dimezzato | lanciata a 250 m/s da 1000 m: picco 438 m/s la T, 442 la L (Mach 1,3) | 450 m/s la T [B]; 600–720 m/s di massima [B] |
+| Kh-58 | il Cd di prima per 0,45 | 40 km da 200 m in 107 s, 70 km da 5 km in 173 s; picco 590 m/s da 200 m, 699 da 5 km, 780 da 10 km | portate [M]; massimo 1195 m/s [M]; 100 km da 10 km [M] |
+
+Sono **STIMA tarate**: non dati, ma valori scelti perché col motore delle fonti il missile del gioco faccia le portate pubblicate.
+Le velocità dichiarate non si raggiungono: il PRD-280 [M] delle Kh-29 (22,8 kN per 6,2 s) dà circa 220 m/s di Δv, e per i
+600–720 m/s ne servirebbero più di 350; il motore [A] della Kh-58 dà al più 2300·ln(650/495) = 627 m/s. I 100 km da 10 km la
+Kh-58 del gioco non li fa: la batteria di 200 s finisce prima.
+
+**Le chiavi nuove del formato** (`data/armi/FORMATO.md`).
+- `cd_prima_della_077`, accanto a `cd` e sugli stessi `cd_mach`: la resistenza con cui l'arma cadeva fino alla 0.76
+  (`DatiArma::cd_076`). Fino alla 0.76 Kh-29 e Kh-58 si potevano solo gettare inerti, e una copia inerte cade con la resistenza
+  dell'arma: a regola `guidate_077` spenta il getto usa quella tabella, e i nastri 0.75–0.76 tornano uguali.
+- `fuori_dal_carico = "perché"`: l'arma resta nei dati ma `armi_per_baia` non la offre, e la schermata del carico non la propone.
+  `verifica` accetta ancora un carico che la porta, così i nastri di prima si rivedono e le prove la montano a mano. Oggi la ha
+  solo `kh29l.toml`.
+
+**Perché la Kh-29L è fuori dal carico** (decisione dell'utente del 9/11/2026). Il suo cercatore aggancia la macchia prima del
+lancio, dalla baia aperta, entro 30° dall'asse [A] e, dalla baia, da 23,4° in giù. Ma a baie aperte la torretta è mascherata in
+avanti fino a −35° entro ±20° d'azimut (concept 02 §2, `mascherata()`). Le due zone si sfiorano solo nell'angolo, appena fuori dai 20° di lato.
+Misurato per altezza dell'asse dell'arma sopra le porte, su una griglia di 0,25°:
+
+| Asse dell'arma sopra le porte | Il cercatore vede in avanti da | Fascia in cui il laser illumina e il cercatore vede |
+|---|---|---|
+| 0,54 m (l'eiettore AKU-58, alto 0,22 m, al soffitto) | 26,1° | nessuna |
+| 0,475 m (il modello di oggi: metà baia, STIMA) | 23,4° | 0,25 gradi quadri |
+| 0,43 m | 21,4° | 4 gradi quadri |
+| 0,39 m (il più basso che ci sta con le ali di 1,10 m a X) | 19,5° | 10 gradi quadri: 20–24° di lato, 18–22,5° sotto l'asse |
+| 0,30 m (non ci sta) | 15,3° | 33 gradi quadri |
+
+A 0,39 m, in volo, ПР dura 2,2 s da 2000 m e 1,0 s da 1000 m, solo sulla traccia giusta. Servirebbe un eiettore abbassato di
+15 cm, inventato: l'arma è stata tolta, e la baia e la Kh-29T restano come sono.
+
+**Che cosa mostra un missile in volo.** Per i radar ogni missile del Prizrak è un'eco nuova di 0,1 m² (`missili_nel_cielo`,
+identità 900 più il numero): entra nel cielo del calendario, e dove il cielo non c'è (guerra aperta, traffico spento) passa lo
+stesso alla difesa. Una volta al secondo `DifesaAerea::osserva_missile` lo fa guardare da chi sta nelle batterie con la legge
+di Andrews che vale per il Prizrak (capitolo C4): di giorno 30 m² di fumo finché il motore spinge e per 10 s dopo, di notte la fiamma come il
+postbruciatore; entro 60 km, a linea di vista e senza nubi in mezzo. Chi lo vede mette la batteria in allerta.
+
+### D1.3.8 Il localizzatore
+
+*Dalla 0.77. `app/localizzatore.{hpp,cpp}`, `data/sensori/localizzatore.toml`.* **FINZIONE dichiarata** sul modello della
+Fantasmagoriya del Su-24M (dossier 03 §8.3, 02 §7, 29 §5.5): un ricevitore passivo interno, direzionale, che **non emette**
+(`VoloProva::emette()` e gli ascoltatori del capitolo C5 non lo conoscono). Dieci volte al secondo guarda i radar accesi della
+difesa e sente quelli che stanno:
+- davanti, entro ±30° di lato e da +10° a −47° in elevazione;
+- a linea di vista;
+- in una sottobanda accesa (il selettore LOCALIZZ.: nessuna, la prima, la seconda, tutte e due quelle montate a terra);
+- con una potenza ricevuta sopra la sensibilità. La potenza è quella dell'equazione della Beryoza (capitolo C5): il lobo
+  principale per i radar che girano e per l'illuminatore che guarda il Prizrak, se no i lobi laterali.
+
+Di ogni radar sentito dà la **direzione**, con un errore fisso per radar e per sortita, estratto dal seme
+(`seme_sortita_ ^ 0x077010CA`); il **tipo** dalla libreria della Beryoza (riconosce l'onda continua dell'HAWK, «Х»; il resto
+«?»); la **distanza** non la misura: prende quella della voce della lista dei bersagli entro 300 m dal radar, con l'errore della
+lista, oppure la stima dopo 10 s, quando il rilievo è cambiato di almeno 3°, con un errore del 15%. Un radar che tace sparisce
+subito. Sull'HUD in ПРГ un radar più in basso del vetro (che finisce a −12,4°) è disegnato e preso sul bordo, a −11,5°
+(`PRG_EL_MIN_DEG`).
+
+**Il gancio per l'IA**: `DifesaAerea::accendi_radar(indice, si)`; un radar fuori uso resta spento. Chi decide di spegnere un radar
+contro una Kh-58 è il nodo 82: oggi nessuno lo fa.
 
 ## D1.4 Parametri
 
@@ -139,11 +268,70 @@ scoppio (capitolo D2). Basta per raffiche di centinaia di colpi: è il contenito
 | Temperatura dell'aria | media del giorno per quota | dossier 07 §2.6 |
 | Vento delle armi | medio del meteo, 16 altezze da 0 a 15 km | capitolo E2 |
 | Cd delle bombe d'uso generale | forme M-62, M-54, M-46 | dossier 29 §6.2, STIMA [B] |
-| Cd dei missili del lotto | forma comune da tarare | dossier 29 §2, STIMA [B] |
+| Cd dei missili del lotto | forma comune; tarata per Kh-29 e Kh-58 (§D1.3.7), da tarare per gli aria-aria | dossier 29 §2, STIMA [B] |
 | Cd dell'OFZ-30-GSh | 0,20 a M 0,8, 0,40 a M 1, 0,26 a M 3 | dossier 29 §3.2, STIMA [M] dalle velocità residue |
 | Freno della FAB-500ShN | calotta di 6 m², Cd 0,62 | dossier 29 §7, CALCOLO dalla discesa a 47 m/s |
 
 I valori di ogni arma sono nei file di `data/armi`, ognuno con la fonte e la confidenza accanto.
+
+### D1.4.1 Le quattro guidate della 0.77
+
+Dai file `kh29t.toml`, `kab500kr.toml`, `kab1500l.toml`, `kh58.toml`.
+
+| Dato | Kh-29T | KAB-500Kr | KAB-1500L | Kh-58 |
+|---|---|---|---|---|
+| Tipo e guida | missile, `tv` | bomba guidata, `tv` | bomba guidata, `laser` | missile, `antiradar` |
+| In servizio | 1980 [A] | 1984 [A] | 1987, STIMA dichiarata (l'unica data trovata, [B]) | 1980 |
+| Massa | 680 kg [A] | 520 kg [M] | 1560 kg [M] | 650 kg [A] |
+| Lunghezza, diametro | 3,90 m, 0,38 m | 3,05 m, 0,35 m [A] | 4,60 m, 0,58 m | 4,80 m, 0,38 m [A] |
+| Motore | PRD-280 [M]: 22,8 kN per 6,2 s (fase STIMA [B]) | — | — | 58,8 kN per 3,6 s, poi 9,8 kN per 15 s [A] |
+| Testata, esplosivo | 317 kg, 116 kg [A] | 380 kg, 100 kg [M] | 1180 kg [M], 440 kg (STIMA [B]) | 149 kg, 58,5 kg [M] |
+| TNT equivalente (CALCOLO, dossier 16 §2.2) | 88 kg | 73 kg | 335 kg | 45 kg |
+| Spoletta | impatto, armata dopo 1,0 s (STIMA [B]) | impatto, 1,5 s (STIMA [B]) | impatto, 1,5 s (STIMA [B]) | prossimità entro 5 m, più impatto [A]; 1,0 s (STIMA [B]) |
+| Aggancio | prima del lancio [A]/[M] | prima dello sgancio [A] | dopo lo sgancio [M] | radar dato prima del lancio dal localizzatore [M] |
+| Cono del cercatore | 30° (STIMA [B]) | 40° [M] | 30° (STIMA [B]) | ±30° prima del lancio [M]; 50° dalla rotta in volo (STIMA) |
+| N' e g massimi | 4; 10 g (STIMA [B]) | 3; 4 g; finezza 2 (STIMA [B]) | 3; 3 g; finezza 2 (STIMA [B]) | 4; 10 g (STIMA [B]) |
+| Distanza di lancio | 3–12 km [A]/[M] | 1,5–9 km (STIMA [B]) | la `[finestra]` misurata | 10 km (STIMA [B]) – 40 km da 200 m, 70 km da 5 km [M] |
+| Quota di lancio | 200–10 000 m [A]/[M] | 500–5000 m [A] | 1000–8000 m [B] | 200–10 000 m [M] |
+| Tempo di volo massimo | 40 s, la batteria [A] | 60 s (STIMA [B]) | 60 s (STIMA [B]) | 200 s, la batteria [A] |
+
+### D1.4.2 I numeri del nodo 77 e la loro natura
+
+| Parametro | Valore | Natura |
+|---|---|---|
+| Luce minima dei cercatori TV | 50 lux | dato [A]/[M], dossier 29 §5.1 e §5.4 |
+| Contrasto minimo | 0,2 la Kh-29T, 0,15 la KAB-500Kr | dato [M] |
+| Campo dell'immagine | 2,8° × 2,1° la T; 3,2° in diagonale la Kr | dato [A]/[M]; [M] |
+| Aggancio della KAB-500Kr | 16 km con 10 km di visibilità; cieca negli ultimi 100 m | dato [M] |
+| Aggancio TV | 1,5 s di fila | STIMA (dossier 33 §6) |
+| Portata d'aggancio sotto i 10 km di visibilità | in proporzione | STIMA |
+| Fumo e polvere | oltre il 40% del campo | dato [M] per la Kr; lo stesso per la T, STIMA |
+| Salita programmata della Kh-29T | da 0,8 s [A]/[M]; per 1,5 s, l'8% della distanza | il tempo è un dato; durata e altezza STIMA |
+| Dopo l'aggancio il contrasto non si rifà | — | PROPOSTA DI GIOCO |
+| Baia | 5,0 × 1,6 × 0,95 m | STIMA [B] |
+| Arma nella baia | a metà altezza; a poppa | STIMA; PROPOSTA DI GIOCO |
+| Vista dalla baia | 23,4° la Kh-29, 13,7° la Kr, 30,7° di lato | misura sulla geometria |
+| Codici del laser | K1–K5, di serie K2 | dato [M], dossier 33 §2.4 |
+| Portata del cercatore laser | 10 km | STIMA |
+| Limiti di sgancio dalla baia | 30° d'inclinazione, Mach 1,2 | dossier 29 §13.5 |
+| Eiettore dei missili | 4 m/s | STIMA (la spinta dell'AKU-58 non è pubblicata) |
+| Localizzatore, campo | ±30° di lato [B]; da +10° a −47° [M] | dato |
+| Localizzatore, errore di direzione | 2,5° | STIMA (dossier 02 §7: 2–3°) |
+| Localizzatore, sensibilità, antenna, perdite, portata | −65 dBm, 10 dBi, 3 dB, 150 km | STIMA [B] |
+| Localizzatore, distanza stimata | dopo 10 s e 3° di rilievo, errore 15%; voce della lista entro 300 m | STIMA |
+| Sottobande | A 1,2–3,5, A' 3,5–6, B 6–8,5, C 8,5–11 GHz | i nomi [M]; i confini PROPOSTA DI GIOCO |
+| Kh-58, memoria | 15 s | dato [M]/[A] |
+| Kh-58, massima | 40 km da 200 m, 70 km da 5 km | dato [M] |
+| Kh-58, massima sopra i 5 km | 70 km | STIMA |
+| Kh-58, minima | 10 km | STIMA [B] |
+| Kh-58, profilo | salita a 20°, picchiata a 27°; cono di 50° dopo il lancio | il profilo [A]; gli angoli STIMA |
+| Kh-58, errore oltre la memoria | 2,5° più l'1% del volato al buio | STIMA (08 §3.7.3) |
+| Radar sotto il vetro dell'HUD | presi sul bordo a −11,5° (il vetro finisce a −12,4°, misurato) | PROPOSTA DI GIOCO |
+| Cd di Kh-29T e L | la metà di prima | STIMA tarata, misurata |
+| Cd della Kh-58 | 0,45 di prima | STIMA tarata, misurata |
+| Finestra della KAB-1500L | nove quote, in `kab1500l.toml` | misura col motore |
+| Eco del missile | 0,1 m² | STIMA [B], dossier 06 §4 |
+| Fumo del missile | 30 m², visibile 10 s dopo il motore, entro 60 km | STIMA |
 
 ## D1.5 Cosa si sente in gioco
 
@@ -154,7 +342,11 @@ I valori di ogni arma sono nei file di `data/armi`, ognuno con la fonte e la con
   traverso cade 18 m sottovento (§D1.7), una KAB senza laser 25 m. La KAB guidata lo corregge finché ha il laser e il margine di manovra.
 - **Una frenata cade dietro l'aereo** e lo lascia lontano dalle schegge: da 150 m a 950 km/h l'aereo è a più di un chilometro quando
   scoppia, senza paracadute a qualche decina di metri.
-- Le armi del lotto diverse dalla KAB-500L **non si caricano ancora**: arrivano con la schermata del carico (nodo 75).
+- Le armi del lotto **si caricano** dalla 0.75 e le bombe libere e frenate si sganciano armate dalla 0.76 (volume 1, capitolo 9).
+- **Dalla 0.77 una guidata TV va agganciata prima del lancio e poi va da sola**, ma il fumo, una nube o la notte la fermano; una
+  bomba laser col codice sbagliato cade come una bomba libera; una Kh-58 arriva sul radar anche se tace per qualche secondo, e lo
+  manca se tace per sempre (di 182 m nella prova).
+- **La Kh-29T si lancia da vicino e dall'alto**: dalla baia il suo cercatore vede solo fra 23,4° e 30° sotto l'asse.
 
 ## D1.6 Limiti noti
 
@@ -165,9 +357,15 @@ I valori di ogni arma sono nei file di `data/armi`, ognuno con la fonte e la con
 - Il consenso conosce il vento solo come lo misurano Doppler e inerziale all'altezza dell'aereo (dalla 0.76, §D1.3.5): come cambia
   sotto non lo sa (dossier 07 §7.4), e l'errore che resta è proprio quello. Coi nastri di prima della 0.76 vola ancora la previsione
   della 0.72, senza vento.
-- I Cd dei missili sono la forma comune del dossier 29 §2, non tarati sulle velocità e le portate pubblicate: va fatto con la guida
-  (nodi 77–78).
-- Le guide nuove non guidano: un R-73 o un Kh-29T lanciati oggi volerebbero dritti.
+- I Cd degli aria-aria sono la forma comune del dossier 29 §2, non tarati sulle velocità e le portate pubblicate: va fatto con la
+  guida (nodo 81). Quelli di Kh-29 e Kh-58 sono tarati sulle portate, e restano sotto le velocità dichiarate (§D1.3.7).
+- Le guide `ir`, `banderuola`, `comando_vista` e `comando_sar` non guidano: un R-73 lanciato oggi volerebbe dritto.
+- I cercatori sono soglie, non immagini: il contrasto viene dal suolo, dalla distanza e dalla luce, il fumo da quanto campo copre.
+- La finestra della KAB-1500L è misurata una volta sola e non rimisurata; quella della KAB-500Kr non è misurata: per lei vale il
+  ПР del §D1.3.7.
+- Nessuna IA reagisce al missile oltre l'allerta, e nessun radar si spegne per una Kh-58 (nodo 82); l'eco e l'avvistamento del
+  missile non entrano nella catena delle prove né nel debriefing.
+- Il tipo sul rombo del ПРГ è quello della Beryoza di oggi: «Х» o «?».
 - La temperatura non cambia la combustione dei motori a razzo (dossier 31 §7.3 la propone).
 
 ## D1.7 Casi di prova
@@ -192,8 +390,31 @@ Gli stessi di `engine/test/prove_balistica.cpp`, sul suolo piatto a quota 0 e in
 | Raffica di 300 colpi in picchiata | arrivano tutti, nell'ordine di sparo | — |
 | Due corse con vento, freni guasti dal seme, casa e raffica | uguali bit per bit | determinismo |
 
+Le guidate, da `engine/test/prove_guidate.cpp` (16 casi):
+
+| Caso | Motore |
+|---|---|
+| Kh-29T da AGG. ARMA all'impatto: baia chiusa, lancio negato, aggancio, ПР | a 0 m dal punto |
+| Kh-29T di notte | niente aggancio |
+| Kh-29T, fumo sul bersaglio dopo il lancio | persa dopo 3 s, cade a 1442 m |
+| KAB-500Kr, cieca negli ultimi 100 m | a 1,2 m |
+| Una nube dopo il lancio | la Kh-29T a 2063 m, la KAB-500Kr a 844 m |
+| Le TV, due corse, con e senza nube | uguali bit per bit |
+| Kh-29T e L lanciate a 250 m/s da 1000 m | picco 438 e 442 m/s |
+| KAB-1500L: codice giusto; sbagliato; laser spento un secondo dopo l'accensione | 0 m; 1396 m; 1302 m |
+| Kh-29L (lancio forzato): sulla macchia; col laser in K4; col laser spento a 7 s | 0 m; 2721 m; 98 m |
+| Kh-58 sul CWAR acceso | a 4 m; il CWAR apre la traccia sul missile 357 m sopra la quota di lancio |
+| Kh-58, radar spento 10 s e ripreso | a 4 m |
+| Kh-58, radar spento per sempre | memoria finita, a 182 m |
+| Kh-58 con la testa B, che non copre la banda del radar | niente ПР, niente lancio |
+| Kh-58: 40 km da 200 m; 70 km da 5 km | in 107 s, a 4 m dal punto; in 173 s |
+| Il cursore sul rombo del CWAR in ПРГ, AGGANCIO due volte | lo prende, poi lo lascia |
+| `osserva_missile` di giorno, di notte, dietro una nube, lontano; il localizzatore | visto o no come atteso; il localizzatore non emette |
+| Regola `guidate_077` spenta | come la 0.76 |
+
 ## D1.8 Fonti
 
-Dossier 29 (lo schema delle chiavi §2, le armi §3–§11, le date §12, le baie e gli eiettori §13), 31 §7.3 (vento e densità sulle
+Dossier 29 (lo schema delle chiavi §2, le armi §3–§11 con le guidate al §5, le date §12, le baie e gli eiettori §13), 33 §2 e §6
+(codici, localizzatori, tempo d'aggancio), 03 §8.3 e 02 §7 (il localizzatore del Prizrak), 06 §4 (l'eco di un missile), 31 §7.3 (vento e densità sulle
 traiettorie), 07 §7.4 (le bombe col vento), 17 §1 e §8.5 (sgancio e casi della KAB), 16 §2.9 (Young, nel capitolo D2), 04 §2.13
 (MIM-23B). Il formato è in `data/armi/FORMATO.md`, le formule dello strumento in `tools/armi/README.md`.

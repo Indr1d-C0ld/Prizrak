@@ -27,8 +27,8 @@ difesa. Il disturbo, cioè trasmettere apposta per accecare o ingannare un radar
 | Ascolto del radar meteo, col fascio che spazza | *nel gioco* | nodo 39 (0.39.0); POT.RID dalla 0.72.4 |
 | Che cosa ha sentito la stazione (`Ascoltatore::cosa`) | *nel gioco* | 0.72.6 |
 | MED o SCO anche per i radar che si muovono: caccia, SAM, E-3 (`Contatto::genere`) | *nel gioco* | 0.72.7 |
-| Disturbo (interruttore DISTURBO) | *in arrivo*: nodo 79, versione 0.79.0, del programma armi (`docs/07_progetto_armi_e_balistica.md`) | — |
-| Localizzatore antiradar (interruttore LOCALIZZ.) | *concept* | — |
+| Disturbo (interruttore DISTURBO) | *in arrivo*: nodo 83, versione 0.83.0, del programma armi (`docs/07_progetto_armi_e_balistica.md`) | — |
+| Localizzatore antiradar (selettore LOCALIZZ.) | *nel gioco*: ricevitore passivo che designa la Kh-58, descritto nel capitolo D1, §D1.3.8 | nodo 77 (0.77.0) |
 | Chaff e bengala | si lanciano e calano; l'effetto sui radar e sui cercatori è del capitolo D4, in rifacimento | — |
 
 ## C5.3 Il modello
@@ -218,10 +218,10 @@ ogni stazione che vi ha identificato è un indizio (volume 1, §5.11, §12.5).
 
 **Nel gioco oggi:** l'interruttore **DISTURBO** sul pannello GUERRA EL. (`F9`) c'è ma **non è collegato**: toccato,
 il registro scrive «DISTURBO: NON COLLEGATO», e il cartellino dice che verrà con la guerra elettronica
-(`volo_comandi.cpp:553`, `:841`). Lo stesso per **LOCALIZZ.**, il localizzatore antiradar. Il disturbo entrerà col nodo
-79 del programma armi, insieme a chaff e bengala.
+(`volo_comandi.cpp:553`, `:841`; i numeri di riga sono della 0.72.6). **LOCALIZZ.**, il localizzatore antiradar, è collegato
+dalla 0.77 (capitolo D1, §D1.3.8). Il disturbo entrerà col nodo 83 del programma armi, insieme a chaff e bengala.
 
-**Che cosa dice il dossier** (06 §6.2–§6.5; 02 §4.2, §4.5, §7). È la base del nodo 79, non un impegno sui numeri.
+**Che cosa dice il dossier** (06 §6.2–§6.5; 02 §4.2, §4.5, §7). È la base del nodo 83, non un impegno sui numeri.
 - **Dotazione proposta del Prizrak** (dossier 02 §7, FINZIONE): un ripetitore interno, solo d'inganno, sul modello della
   Gardeniya, spento di serie. Rompe l'aggancio dei radar di tiro, non nasconde l'aereo, e accende i ricevitori
   d'allarme NATO a 50–100 km. Il disturbo di rumore lo fanno aerei di scorta dedicati (Yak-28PP, Su-24MP, Mi-8PPA).
@@ -249,8 +249,9 @@ R_bt = √( P_av·T_d·G_r·σ·B_j / (4π·P_j·G_j·L_s·SNR_req) )
 
 ### C5.3.9 Contromisure e localizzatore
 
-Chaff e bengala: capitolo D4. Il localizzatore antiradar (dossier 02 §4.3, sul modello Fantasmagoriya) e la libreria
-degli emettitori dal briefing (visione §5.2) sono *concept*; l'ELINT del contenitore «Rakurs» è nel volume 1, capitolo 8.
+Chaff e bengala: capitolo D4. Il localizzatore antiradar (dossier 02 §4.3, sul modello Fantasmagoriya) è *nel gioco* dalla 0.77:
+il modello è nel capitolo D1, §D1.3.8; non emette, quindi gli ascoltatori di questo capitolo non lo sentono. La libreria
+degli emettitori dal briefing (visione §5.2) è *concept*; l'ELINT del contenitore «Rakurs» è nel volume 1, capitolo 8.
 
 ## C5.4 Parametri
 
@@ -386,7 +387,8 @@ L'ascolto dell'RSBN da parte delle stazioni c'è dal nodo 31 e non dipende da `c
   non per apparato; `cosa` dice solo il primo apparato sentito nel secondo dell'identificazione.
 - **Una sola stazione sente tutto**: non c'è distinzione di banda fra gli ascoltatori. Le posizioni sono STIME: gli ESM
   NATO a terra sono una lacuna del dossier 06 §8.1.
-- **Il disturbo e il localizzatore** non ci sono (§C5.3.8). Il laser non lo sente nessuno.
+- **Il disturbo** non c'è (§C5.3.8); il localizzatore c'è dalla 0.77 e non emette (capitolo D1, §D1.3.8). Il laser non lo sente
+  nessuno.
 
 **Discordanze fra codice e dossier** (vale il codice).
 
@@ -456,7 +458,7 @@ soglia −60 dBm.
 - Dossier 02 §4.1 (SPO-15LM), §4.2 (disturbatori), §4.3 (localizzatori), §4.5 (implicazioni per il gioco), §7
   (dotazione proposta), §3.7 (le emissioni proprie si sentono).
 - Dossier 22 (radar meteo Groza), dossier 04 §6.3 (che cosa sente la Beryoza nella slice).
-- Visione §5.2 (`docs/00_VISIONE.md`); programma armi, nodo 79 (`docs/07_progetto_armi_e_balistica.md`).
+- Visione §5.2 (`docs/00_VISIONE.md`); programma armi, nodo 83 (`docs/07_progetto_armi_e_balistica.md`).
 - Dati: `data/sensori/spo15.toml`, `relyef.toml`, `radioaltimetro.toml`, `doppler.toml`, `rsbn.toml`, `radar_meteo.toml`;
   `data/scenari/slice_fulda.toml` (`[[ascolto]]`, `[allerta_esm]`); `data/radar/`.
 - Codice: `engine/app/difesa.hpp`, `difesa.cpp` (`DatiBeryoza`, `DatiRelyef`, `Ascoltatore`, `DifesaAerea::ascolta`,

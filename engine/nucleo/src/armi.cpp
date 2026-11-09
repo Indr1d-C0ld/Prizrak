@@ -128,6 +128,7 @@ DatiArma DatiArma::carica(const std::string& p, bool prima_della_073) {
     d.ripiegabile = t["ripiegabile"].value_or(false);
     d.lanciatore = una_di(t["lanciatore"], {"eiettore_bombe", "eiettore_missili", "trapezio_rotaia", "fisso", "cannone"}, p, "lanciatore");
     d.per_baia = t["per_baia"].value_or(std::string{});
+    d.fuori_dal_carico = t["fuori_dal_carico"].value_or(std::string{});
     if (!d.per_baia.empty() && (d.per_baia.size() < 2 || (d.per_baia[0] != 'B' && d.per_baia[0] != 'L') ||
                                 !std::all_of(d.per_baia.begin() + 1, d.per_baia.end(), [](char c) { return c >= '0' && c <= '9'; })))
         errore(p, "«per_baia» = «" + d.per_baia + "»: si scrive B2 (baia principale, due armi) o L1 (laterale, una)");
@@ -139,6 +140,7 @@ DatiArma DatiArma::carica(const std::string& p, bool prima_della_073) {
     d.diametro = t["diametro_m"].value_or(d.diametro);
     d.lunghezza = t["lunghezza_m"].value_or(d.lunghezza);
     d.cd = tabella(t.get("cd_mach"), t.get("cd"), p, "cd");
+    if (t.get("cd_prima_della_077")) d.cd_076 = tabella(t.get("cd_mach"), t.get("cd_prima_della_077"), p, "cd_prima_della_077");   // la 0.76, per i nastri di prima
     d.cd_motore_acceso = t["cd_motore_acceso"].value_or(0.0);
     if (const auto* fs = t["fasi"].as_array())
         for (const auto& n : *fs)
@@ -564,7 +566,7 @@ struct Forze {
         }
         Stato6 k{s.vx, s.vy, s.vz, (f - resistenza) * rx / vr / m, (f - resistenza) * ry / vr / m, (f - resistenza) * rz / vr / m - G0};
         // guida: la stessa legge della 0.72, sulla velocità rispetto al suolo
-        if (guida_attiva(d.guida) && t >= d.ritardo && rif && rif->valido) {
+        if ((guida_attiva(d.guida) || guida_cercatore(d.guida)) && t >= d.ritardo && rif && rif->valido) {
             const double v = std::max(std::sqrt(s.vx * s.vx + s.vy * s.vy + s.vz * s.vz), 1.0);
             const double lx = rif->x - s.x, ly = rif->y - s.y, lz = rif->z - s.z;
             const double r = std::max(std::sqrt(lx * lx + ly * ly + lz * lz), 1.0);

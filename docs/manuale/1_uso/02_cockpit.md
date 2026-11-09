@@ -86,8 +86,8 @@ della tastiera: laser, baie, campo, asservimento.
 | Pagina | In alto | In basso |
 |---|---|---|
 | **TV** | TV o BL (canale, capitolo 7) · campo · SERV (riporta la mira avanti) · LAS · ARMI (va alla pagina ARMA) | REG (va alla pagina REG) · BER (la lista dei bersagli) · INS (aggancia o sgancia la torretta) · STAT (va alla pagina dello stato, anche con `S`: capitolo 3, §3.6.1) · PAG |
-| **ARMA** | ARMA · BAIA (baie aperte o chiuse) · SAL · AGG · TV (torna alla pagina TV) | PAG |
-| **LASER** | C- · C+ · AUTO · TEL · DES (laser acceso o spento) · IR (raffreddamento del termico) | PAG |
+| **ARMA** | ARMA (la stazione dopo) · BAIA (baie aperte o chiuse) · М1–МTUT (la serie), oppure **AGG** con una Kh-29T o una KAB-500Kr sulla stazione (AGG. ARMA, dalla 0.77: capitolo 7, §7.9) · МГН o ЗАМ (la spoletta) · TV (torna alla pagina TV) | ВЗР o НЕВ · il modo del cannone · ВПУ · ЗЕМ o ВОЗ (capitolo 9, §9.10 e §9.12) · PAG |
+| **LASER** | C- · C+ (il codice del laser, da K1 a K5: vivi dalla 0.77, capitolo 7, §7.9) · AUTO · TEL · DES (laser acceso o spento) · IR (raffreddamento del termico) | PAG |
 | **REG** | REG (nastro acceso o fermo) · SEGN (un segno a mano) · RIAV | PAG |
 | **BERS** | FIL (il tipo) · SU · GIU · VAI (asserve la torretta) · TV | ANN · PAG |
 | **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · ELE o SAG · AVI o CEL (corrente e apparati, capitolo 3) · PAG |
@@ -132,7 +132,7 @@ perdete), laser.
 sequenza; contromisure (programma, salva, cartucce rimaste); luci, da tenere spente in missione; la radio R-862.
 
 **Console destra (F9)**: navigazione (punto di rotta, deriva dell'inerziale, FIX); radar (modo, settore, potenza
-ridotta, inseguimento del terreno); guerra elettronica (disturbo, banda del localizzatore, volume e prova dell'SPO-15);
+ridotta, inseguimento del terreno); guerra elettronica (disturbo, sottobande del localizzatore, volume e prova dell'SPO-15);
 IFF; alimentazione della torretta, del canale termico e dell'IRST; elettrico; ossigeno; registratore.
 
 ## 2.6 Ogni emissione si paga
@@ -251,6 +251,8 @@ che cambiano a ogni fotogramma.
 | `F7`, MOTORI, e `F8`, POMPE | **SEQ.** | La sequenza dei serbatoi, AUT o MAN: §2.4. La leva e il selettore si muovono insieme |
 | `F9`, RADAR | **MODO**, **SETTORE**, **TERRENO**, **POT.RID** | Il radar meteo: spento, attesa, meteo, RID, KONTUR, ZEMLIA, SNOS; settore largo o stretto; il Relyef, sotto il coperchio rosso; la potenza ridotta in ogni modo (§2.4). La spia EMISSIONE è vera |
 | `F9`, GUERRA EL. | **TEST**, **volume SPO-15** | Dice se l'SPO-15 risponde; il volume in cuffia, da 0 a MAX, parte a metà (capitolo 6, §6.5) |
+| GUERRA EL. | **LOCALIZZ.** | Dalla 0.77 il localizzatore che designa la Kh-58: **SP** (spento, di serie), **1**, **2**, **1+2**, cioè la prima, la seconda o tutte e due le sottobande montate a terra (capitolo 9, §9.13.4). Non emette. Fino alla 0.76 aveva le posizioni B1–B4 e non era collegato |
+| `F7`, ARMAMENTO | **STAZ.** | Dalla 0.76 sceglie la stazione, e con lei l'arma e il modo dell'HUD: B1, B2, L, CAN (capitolo 9, §9.10). Con la Kh-58 sulla stazione l'HUD passa in ПРГ (dalla 0.77) |
 | `F9`, SENSORI | **TORRETTA**, **TERMICO** | Torretta fuori o dentro; canale fra TV e termico (il BL si sceglie sulla pagina TV). Le spie dicono lo stato vero, e quanto calore ha il laser |
 | `F9`, ELETTRICO | **GEN 1**, **GEN 2**, **BATT.** | Senza generatori si va a batteria, a 24 V. **Senza generatori e senza batteria i comandi sono morti: l'aereo è a comandi elettrici.** |
 | `F9`, OSSIGENO | **APERTO/CHIUSO**, **PRESSUR.**, quadrante O2, **FLUSSO** | L'ossigeno e la pressione in cabina: §3.12. Di serie aperti |
@@ -262,10 +264,12 @@ che cambiano a ogni fotogramma.
 
 | Comandi | Che cosa manca |
 |---|---|
-| STAZ. | Il selettore delle stazioni (nodo 76): le KAB-500L partono dalla B1, poi dalla B2. Il GETTO è collegato dalla 0.75 (capitolo 9, §9.2.1) |
-| PROGR., DISTURBO, LOCALIZZ. | Contromisure e guerra elettronica |
-| IFF PERICOLO | Il codice d'emergenza, non ancora |
-| IRST | Non c'è ancora |
+| PROGR., DISTURBO | Contromisure e disturbo: nodo 83 |
+| IFF PERICOLO | Il codice d'emergenza, non ancora: nodo 80 |
+| IRST | Non c'è ancora: nodo 78 |
+
+STAZ. è collegato dalla 0.76, il GETTO dalla 0.75 (capitolo 9, §9.2.1), LOCALIZZ. dalla 0.77: sono nella tabella sopra. Nei nastri
+di prima restano scollegati come allora.
 
 Il **compensatore** della cloche risponde, ma dice soltanto che non serve. Nei nastri di prima della 0.72.4 POT.RID, REG., il modo del calcolatore e la sequenza restano scollegati come allora, perché il replay torni uguale (capitolo 15).
 
@@ -296,7 +300,7 @@ Sono solo aspetto: nessuna scelta cambia il volo, il voto o i nastri. I bordi li
 
 Valgono **dal decollo dopo**: cambiate in pausa, il volo in corso resta com'è. Stanno sul nastro, quindi il replay rifà il volo con le sue regole, non con quelle di adesso. Il debriefing scrive in rosso REGOLE NON STANDARD, e che cosa è cambiato; il voto si calcola uguale. Con «non ti abbattono» i colpi continuano a rompere, e la batteria continua a spararti.
 
-Non si regolano bombe, guida e sgancio, che aspettano il carico (capitolo 9), né i limiti della torretta e le prestazioni dei radar. I tasti del gioco valgono per tutti i voli. Una difficoltà a parte non c'è: la partita veloce sceglie situazione e difese (capitolo 14, §14.1).
+Non si regolano bombe, guida e sgancio, né i limiti della torretta e le prestazioni dei radar: il carico si sceglie prima del decollo, nel foglio del carico (capitolo 9, §9.9), e non è un'opzione. I tasti del gioco valgono per tutti i voli. Una difficoltà a parte non c'è: la partita veloce sceglie situazione e difese (capitolo 14, §14.1).
 
 **Torretta.** Verso e sensibilità del mouse a sfera, mouse a leva, velocità massima, tasto lento, zona morta, curva, tocco e rampa del tasto. A destra la **prova del comando**: una mira si muove con la stessa legge della torretta, col tastierino, con lo stick o col mouse tenuto dentro il riquadro, e sotto c'è la curva dell'asse. I limiti della torretta restano quelli veri.
 

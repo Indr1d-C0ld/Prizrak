@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato al 9/11/2026 sera: motore alla **0.76.1** in `main`, nodo 77 in chiusura. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato al 10/11/2026: motore alla **0.77.0** in `main`, nodo 77 chiuso. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -65,13 +65,13 @@ Ogni nodo, grande o piccolo, percorre gli stessi dodici passi. Una correzione (0
 | A1 | `docs/08` §8, riga del nodo 77 e §3.7: elencano ancora Kh-25MP, Kh-27PS, armi a comando e la Kh-29L nel lotto | 08 | corretto il 9/11 con una nota in testa al §8; il §3.7 resta com'era, come progetto storico |
 | A2 | `docs/07` §5: l'impronta del preambolo era quella della 0.75; il titolo «Nodi 73–80» | 07 | corretto il 9/11 |
 | A3 | `docs/07` §4 fase C e «Finito» del 73: citano i nastri n54–n70c, che non esistono | 07 | la fase C dice già che non esistono; il resto DA FARE alla prossima revisione |
-| A4 | Registro `docs/07` §7: mancano le righe del nodo 77 ripreso e della Kh-29L fuori dal carico | 07 | DA FARE alla chiusura del 77 |
-| A5 | Registro: IFF Parol' e IFF PERICOLO collocati al «nodo 80», Alarmrotte al «nodo 78», difese amiche al «nodo 80», con la numerazione vecchia | 07, 08 | DA FARE: l'IFF Parol' è del 78, IFF PERICOLO dell'80, NATO dell'82, amici dell'84 |
+| A4 | Registro `docs/07` §7: mancano le righe del nodo 77 ripreso e della Kh-29L fuori dal carico | 07 | chiuso con la 0.77.0 |
+| A5 | Registro: IFF Parol' e IFF PERICOLO collocati al «nodo 80», Alarmrotte al «nodo 78», difese amiche al «nodo 80», con la numerazione vecchia | 07, 08 | chiuso con la 0.77.0 (riga nel registro) |
 | A6 | `docs/ricerca/README.md`: tabella ferma al dossier 25, lacune ferme al 21 | ricerca | DA FARE |
-| A7 | `docs/manuale/README.md` e indici dei volumi: fermi alla 0.72.5; D1 e D2 esistono con titoli diversi da quelli dell'indice; D3 e D4 mancano | manuale | DA FARE col manuale del 77 |
-| A8 | Manuale, numerazione vecchia dei nodi (cannone «76», aria-aria «77», NATO «78», contromisure «79», amiche «80») in volume 2 (D1, E4, C4, C5) e volume 3 capitolo 7 | manuale | DA FARE col manuale del 77 |
-| A9 | Manuale, frasi superate: «aspettano il carico» (B_sigle, capitoli 2 e 14), «le armi non sentono il vento» (capitolo 11), «ogni decollo riparte dalla stessa interfaccia» (capitolo 12), STAZ. «non collegata» | manuale | DA FARE col manuale del 77 |
-| A10 | Manuale, voci cancellate ancora citate come in arrivo: Kh-23, Kh-25, Kh-27PS nel volume 3 capitolo 7; rifornimento in volo «per ora» (volume 3 capitolo 6, volume 1 capitolo 13); Kh-29L fuori dal carico da scrivere nel capitolo 9, in D1 e nel volume 3 | manuale | DA FARE col manuale del 77 |
+| A7 | `docs/manuale/README.md` e indici dei volumi: fermi alla 0.72.5; D1 e D2 esistono con titoli diversi da quelli dell'indice; D3 e D4 mancano | manuale | chiuso con la 0.77.0 |
+| A8 | Manuale, numerazione vecchia dei nodi (cannone «76», aria-aria «77», NATO «78», contromisure «79», amiche «80») in volume 2 (D1, E4, C4, C5) e volume 3 capitolo 7 | manuale | chiuso con la 0.77.0 |
+| A9 | Manuale, frasi superate: «aspettano il carico» (B_sigle, capitoli 2 e 14), «le armi non sentono il vento» (capitolo 11), «ogni decollo riparte dalla stessa interfaccia» (capitolo 12), STAZ. «non collegata» | manuale | chiuso con la 0.77.0 |
+| A10 | Manuale, voci cancellate ancora citate come in arrivo: Kh-23, Kh-25, Kh-27PS nel volume 3 capitolo 7; rifornimento in volo «per ora» (volume 3 capitolo 6, volume 1 capitolo 13); Kh-29L fuori dal carico da scrivere nel capitolo 9, in D1 e nel volume 3 | manuale | chiuso con la 0.77.0 |
 | A11 | `engine/README.md`: intestazione «Stato al 3/11/2026: nodo 7», «doctest (140)», griglia del terreno 1334 × 1360 (è 4000 × 4078), nota sui tempi del cockpit, riga del tastierino in diagnostica | README | DA FARE |
 | A12 | Memoria: SAM sovietici e della RDT «da decidere» mentre il registro li dà riaperti come difese amiche (nodo 84) | mem | DA DECIDERE: conferma dell'utente prima del nodo 84 |
 | A13 | Dossier con correzioni dichiarate e mai applicate: il 23 §9.4 su 14, 19, 15, 04, 05, 11, 13, 02; il 25 su 09, 17, 24; il 24 sul 17; il 08 §4.7 (Philippsthal–Vacha non era un valico nel 1986); il 21 §10.1 (lotto di prima dell'8/11) | ricerca | DA FARE, un lavoro solo di redazione |
@@ -83,7 +83,7 @@ Ordine A, deciso dall'utente l'8/11/2026 (`docs/08` §8). Le istruzioni dei nodi
 
 | Sigla | Nodo | Contenuto | Dipende da | Stato |
 |---|---|---|---|---|
-| B77 | 77 | Guidate aria-superficie: Kh-29T e KAB-500Kr (TV), KAB-1500L, Kh-58 col localizzatore e la memoria, codici laser. Kh-29L fuori dal carico | 73–76 | codice consegnato e verificato prima dell'uscita della Kh-29L; restano controlli finali, manuale, registro, unione |
+| B77 | 77 | Guidate aria-superficie: Kh-29T e KAB-500Kr (TV), KAB-1500L, Kh-58 col localizzatore e la memoria, codici laser. Kh-29L fuori dal carico | 73–76 | **chiuso, v0.77.0**: 564 prove, impronta invariata, nastri fedeli |
 | B78 | 78 | IRST e casco: firma IR degli aerei, modi ВС, ОПТ, ШЛЕМ, Фи0, telemetro, lista aria, pagina ВОЗД., IFF Parol' che emette. Regola `sensori_078` | 76 | DA FARE |
 | B79 | 79 | Cannone GSh-301: modi, calore, acqua, usura, nastri, mira con le sorgenti, sportello AUTO, rinculo, guasti, vampata e rumore. Regola `cannone_079` | 73–76, 78 | DA FARE |
 | B80 | 80 | Radar aria-aria sul modello dell'N010 (anacronismo dichiarato): ОБЗ, СНП, РНП, АТК, settori, potenza ridotta, emissione ascoltata, ЗРП; IFF PERICOLO; il comando PUL. Regola `radar_080` | 78, 79 | DA FARE |
@@ -152,6 +152,9 @@ Questioni da sciogliere dentro i nodi:
 | D19 | SAM dell'est e fuoco dei caccia: esito senza traiettoria | README 53, 54 | si chiude coi nodi 82 e 84 |
 | D20 | Chaff e bengala: contatori senza effetto | README 44 | si chiude col nodo 83 |
 | D21 | Lo script predefinito di `--istantanea-volo` senza `--da` finisce a terra | mem 11 | DA FARE |
+| D23 | Pannello di LOCALIZZ.: la consegna dice `F7`, il manuale mette GUERRA EL. su `F9`; il manuale non dice il tasto | consegna e nota del manuale 77 | DA VERIFICARE nel gioco, 0.77.1 |
+| D24 | Commenti dei file d'arma che non coincidono con le misure delle prove: Kh-58 670 contro 699 m/s, Kh-29 437/443 contro 438/442 | nota del manuale 77 | DA FARE, 0.77.1 |
+| D25 | Non scritto da nessuna parte: quante KAB-500Kr per baia e la sua finestra; se la spoletta МГН/ЗАМ si sceglie per le guidate; quando esce «ПРГ: AGGANCIO LASCIATO» e quando «NESSUN RADAR SOTTO IL CURSORE» | nota del manuale 77 | DA VERIFICARE, 0.77.1 |
 | D22 | Opzioni: gamepad e tastiere dedicate non si configurano; la scheda joystick cambia solo il primo dispositivo; `--replay` non legge le opzioni; una copia personale vecchia dei comandi non prende i tasti nuovi | README 46 | DA FARE (I5) |
 
 ### 4.E Mondo e intelligenze
@@ -290,7 +293,8 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 
 | Sigla | Voce | Stato |
 |---|---|---|
-| P1 | Nodo 77: volume 1 capitoli 2, 3, 7, 9; volume 2 schede delle armi, D1, D2; glossario; con A7–A10 | DA FARE ora |
+| P1 | Nodo 77: volume 1 capitoli 2, 3, 7, 9; volume 2 schede delle armi, D1, D2; glossario; con A7–A10 | chiuso con la 0.77.0 |
+| P6 | Visto dalla sessione del manuale e non toccato: `E1_danni.md` riga 28 (incendiarie «non si sganciano ancora»); `A1_motore.md` riga 465 (impronta del nodo 75); intestazione di `A_tasti.md` ferma alla 0.72.0, righe di `Spazio` e AGGANCIO senza guidate e ПРГ; `15_replay.md` (i lanci del Prizrak ora sono armi) | DA FARE con la 0.77.1 |
 | P2 | Volume 2: D3 (aria-aria) col nodo 81, D4 (contromisure) col nodo 83 | DA FARE nei nodi |
 | P3 | Volume 3, capitolo 7: fermo alla 0.72.6 | DA FARE (A8, A10) |
 | P4 | Rilettura dei tre volumi contro il motore, come quella che ha prodotto la 0.73.1 | DA FARE alla fine del programma armi |
@@ -345,13 +349,11 @@ Restano fermi. Non si riformulano e non si spostano.
 
 ## 5. Percorso
 
-### Tappa 0 — Chiudere il nodo 77 e allineare (ora)
+### Tappa 0 — Chiudere il nodo 77 e allineare
 
-1. Controlli finali sul nodo 77 dopo l'uscita della Kh-29L (passo 6).
-2. Sessione del manuale: P1 con A7–A10.
-3. Registro (A4, A5), `LEGGIMI.txt`, commit, tag `v0.77.0`, post per X.
-4. Correzione 0.77.1: D1 e D2.
-5. Redazione: A3, A6, A11, A13; decisione su A14.
+1. Nodo 77 chiuso il 10/11/2026 (v0.77.0), col manuale e gli allineamenti A4, A5, A7–A10.
+2. Correzione 0.77.1: D1, D2, D23, D24, D25, P6.
+3. Redazione: A3, A6, A11, A13; decisione su A14.
 
 ### Tappa 1 — Programma armi, nodi 78–84
 

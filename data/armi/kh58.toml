@@ -17,9 +17,14 @@ massa_vuota_kg = 495.0           # propellente circa 155 kg, STIMA del dossier 2
 diametro_m = 0.38                # 4,8 m × 380 mm [A]
 lunghezza_m = 4.80
 
-# Resistenza: la tabella STIMA d'inizio comune ai missili del dossier 29 §2 [B]. DA TARARE su 1195 m/s [M] e sulle portate qui sotto
+# Resistenza: fino al nodo 76 la tabella STIMA d'inizio comune ai missili del dossier 29 §2 [B]; tarata al nodo 77 (STIMA) per 0,45 sulle portate [M]
+# qui sotto, col profilo di salita del gioco (salita a 20°, picchiata quando il radar è 27° sotto la rotta): 40 km da 200 m in 107 s, 70 km da 5 km in
+# 173 s. Picco 590 m/s da 200 m, 670 da 5 km, 780 da 10 km (Mach 1,7–2,6), dentro i 1195 m/s [M]. Quel massimo non si raggiunge: col motore [A] il Δv
+# è al più 2300·ln(650/495) = 627 m/s, e servirebbe un lancio già a 570 m/s. I 100 km da 10 km [M] nemmeno: la batteria di 200 s finisce prima.
+# Misura in engine/test/prove_guidate.cpp
 cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
-cd = [0.35, 0.40, 0.75, 1.00, 0.85, 0.70, 0.55, 0.45]
+cd = [0.16, 0.18, 0.34, 0.45, 0.38, 0.32, 0.25, 0.20]
+cd_prima_della_077 = [0.35, 0.40, 0.75, 1.00, 0.85, 0.70, 0.55, 0.45]   # la tabella fino alla 0.76: la usa il getto dei nastri di prima (regola guidate_077 spenta)
 
 ritardo_accensione_s = 0.3       # dopo l'espulsione: 0,2–0,5 s, STIMA [B] del dossier 29 §13.4
 # Solido a due regimi: 6000 kgf per 3,6 s, poi 1000 kgf per 15 s [A]

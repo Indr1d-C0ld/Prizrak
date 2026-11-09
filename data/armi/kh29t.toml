@@ -15,10 +15,13 @@ massa_vuota_kg = 613.0           # propellente 67 kg, STIMA [B] del dossier 29 �
 diametro_m = 0.38
 lunghezza_m = 3.90
 
-# Resistenza: come la Kh-29L, la tabella STIMA comune del dossier 29 §2 per 1,2 (muso a bottiglia, fattore STIMA [B]). DA TARARE
-# (velocità della T 450 m/s [B])
+# Resistenza: la tabella STIMA comune ai missili del dossier 29 §2 per 1,2 (muso a bottiglia) fino al nodo 76; tarata al nodo 77 (STIMA) per la metà:
+# con il PRD-280 [M] (22,8 kN per 6,2 s, circa 220 m/s di Δv) lanciata a 250 m/s da 1000 m arriva a 437 m/s (T) e 443 (L), Mach 1,3, contro i 450 m/s
+# della T [B] (dossier 29 §5.4). I 600–720 m/s [B] di massima non si raggiungono con quel motore: servirebbero più di 350 m/s di Δv. Misura in
+# engine/test/prove_guidate.cpp
 cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
-cd = [0.42, 0.48, 0.90, 1.20, 1.02, 0.84, 0.66, 0.54]
+cd = [0.21, 0.24, 0.45, 0.60, 0.51, 0.42, 0.33, 0.27]
+cd_prima_della_077 = [0.42, 0.48, 0.90, 1.20, 1.02, 0.84, 0.66, 0.54]   # la tabella fino alla 0.76: la usa il getto dei nastri di prima (regola guidate_077 spenta)
 
 ritardo_accensione_s = 0.3       # 0,2–0,4 s dopo l'espulsione, STIMA [B] del dossier 29 §5.4
 # PRD-280, come la Kh-29L [M]. Fase STIMA [B] del dossier 29 §5.4

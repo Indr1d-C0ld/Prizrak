@@ -27,7 +27,7 @@ simulata: in questo capitolo c'è il modello del dossier, separato da ciò che i
 | Persistenza della scia (scia breve e scia che resta per ore) | *concept* | — | dossier 07 §4.4 |
 | Firma IR del Prizrak (ugelli, pennacchio, pelle scaldata) | *concept* | — | dossier 06 §5.1, visione §6 |
 | IRST, il cercatore infrarosso di bordo | *concept*; il comando c'è ma non è collegato | — | `volo_comandi.cpp:605` e `:684` |
-| Cercatori IR nemici (AIM-9, Stinger, Chaparral, Redeye) | *in arrivo* col programma armi, nodi 78–79 | — | `docs/07_progetto_armi_e_balistica.md` §4; capitoli D3 e D4 |
+| Cercatori IR nemici (AIM-9, Stinger, Chaparral, Redeye) | *in arrivo* col programma armi, nodi 82 (armi NATO) e 83 (contromisure) | — | `docs/07_progetto_armi_e_balistica.md` §4; capitoli D3 e D4 |
 | Il suono come scoperta (chi sente passare l'aereo basso) | *concept* | — | visione §6 («Acustica»); oggi il suono è solo per voi |
 
 ## C4.3 Il modello

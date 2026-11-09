@@ -1,0 +1,56 @@
+# Localizzatore del Prizrak (nodo 77): ricevitore interno passivo che designa la Kh-58, sul modello della Fantasmagoriya del Su-24M (contenitori
+# L-080/L-081, ognuno in una di due sottobande [M] `[AW-SU24M]`). Nel Prizrak è una FINZIONE dichiarata (dossier 03 §8.3, 29 §5.5): non ci sono
+# piloni per il contenitore, quindi sta dentro, e il motore lo tratta come un ricevitore direzionale davanti. Letto da engine/app/localizzatore.cpp.
+# Fonti: dossier 02 §4.3 e §7 (tabella del Prizrak: «ricevitore interno direzionale, due sottobande scelte a terra, errore 2–3°»), 29 §5.5, 33 §2.3
+# e §2.6. Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico. Non emette.
+
+nome = "Localizzatore (FINZIONE sul modello della Fantasmagoriya)"
+fonti = ["dossier 02 §4.3", "dossier 02 §7", "dossier 03 §8.3", "dossier 29 §5.5", "dossier 33 §2.3", "dossier 33 §2.6", "[AW-SU24M]", "[RUW-KH58]"]
+
+# Davanti, dentro ±30° dall'asse [B] (DCS, coerente col cercatore della Kh-58 [M]); in beccheggio come il PRGS-58, da +10° a −47° [M]
+campo_az_deg = 30.0
+el_min_deg = -47.0
+el_max_deg = 10.0
+errore_deg = 2.5                 # 2–3°, STIMA (dossier 02 §7): uno per radar, fisso per la sortita
+
+# Sensibilità e antenna: non trovate (02 §4.3: «prestazioni del pod non trovate»). STIMA [B]: un ricevitore direzionale più sensibile dell'SPO-15
+# (−45 dBm): −65 dBm e 10 dBi. Basta a sentire sui lobi laterali un radar di scoperta o un HPI a qualche decina di km
+sensibilita_dbm = -65.0
+guadagno_dbi = 10.0
+perdite_db = 3.0
+portata_max_m = 150000.0         # oltre non si conta: STIMA
+
+# Le due sottobande montate a terra di serie (si cambiano al carico, insieme alle teste delle Kh-58). Il selettore LOCALIZZ. del pannello: spento,
+# la prima, la seconda, tutte e due
+di_serie = ["A", "C"]
+
+# Le quattro bande del cercatore PRGS-58, A, A', B, C [M] (dossier 03 §2.5, 29 §5.5): il cercatore copre 1,2–11 GHz con quattro varianti, una per
+# sottobanda [M] `[RUW-KH58]`. Dove stanno i confini non è pubblicato: PROPOSTA DI GIOCO, quattro fette di 1,2–11 GHz. Con questi confini nel
+# teatro del 1986: A prende i radar di scoperta in banda S e L (TPS-43E, AVIA-B, P-37, GRS-3100); A' e B i radar in banda C e i radar di tiro
+# sovietici (1S32, 1S91: amici); C la banda X, l'HAWK (CWAR e HPI) e i radar dei caccia. Il PAR dell'HAWK (0,5–1 GHz) è fuori da tutte
+[[sottobanda]]
+nome = "A"
+f_min_ghz = 1.2
+f_max_ghz = 3.5
+
+[[sottobanda]]
+nome = "A'"
+f_min_ghz = 3.5
+f_max_ghz = 6.0
+
+[[sottobanda]]
+nome = "B"
+f_min_ghz = 6.0
+f_max_ghz = 8.5
+
+[[sottobanda]]
+nome = "C"
+f_min_ghz = 8.5
+f_max_ghz = 11.0
+
+# La distanza non si misura: dopo 10 s che lo si sente, se il rilievo è cambiato di almeno 3°, la si stima dal triangolo con un errore del 15%
+# (STIMA, 08 §3.7.3). Se il radar è una voce della lista dei bersagli, vale quella, con l'errore della lista
+[stima_distanza]
+dopo_s = 10.0
+rilievo_deg = 3.0
+errore = 0.15

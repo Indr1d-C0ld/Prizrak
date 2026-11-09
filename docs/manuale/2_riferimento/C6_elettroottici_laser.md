@@ -306,7 +306,8 @@ niente macchia se  exp(−β · 2R) < 0,02          (soglia del cercatore STIMA 
 ```
 
 La macchia è un punto, senza grandezza. La guida delle bombe sulla macchia (cono del cercatore, codice) è del
-capitolo D1. Il **codice** è K2 per tutti e non si cambia.
+capitolo D1. Fino alla 0.76 il **codice** era K2 per tutti e non si cambiava; dalla 0.77 il laser ha il suo, da K1 a K5 (K2 alla
+partenza, C− e C+ sulla pagina LASER), e un'arma riceve la macchia solo se il suo codice è lo stesso (capitolo D1, §D1.3.7).
 
 **Il telemetro non c'è.** La `D` in alto a destra sulla pagina TV è la distanza geometrica dal punto agganciato, scritta
 anche col laser spento.

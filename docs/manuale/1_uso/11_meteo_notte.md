@@ -247,7 +247,8 @@ postbruciatore il motore rende meno e la scia è un po' meno probabile (dossier 
 
 - I fronti non hanno una geografia: il tempo è uno per tutto il teatro, e un cambio di regime avviene di colpo.
 - La nebbia degli aeroporti non si vede dalla cabina; niente neve.
-- Le armi non sentono il vento (capitolo 12, §12.1.4).
+- Le armi sentono il vento medio dalla 0.73, e dalla 0.76 indice e consenso conoscono il vento misurato (capitolo 9, §9.4 e
+  §9.10). Non sentono le raffiche e la turbolenza, e il calcolatore non sa come il vento cambia sotto l'aereo.
 - Il QNH dell'ATIS è una stima: il modello del tempo non ha la pressione.
 - I caccia nemici guardano con la visibilità del regime, senza le nubi fra loro e voi.
 - La Luna e il tettuccio visti dagli altri; le ombre del terreno oltre la griglia; luci di città su quote e strade reali.

@@ -14,13 +14,13 @@ STIME, limiti noti, casi di prova.
 | C2 | [Propagazione, terreno, clutter, Doppler](C2_propagazione_clutter.md) | dossier 06 §2–3 | scritto, 0.72.6 |
 | C3 | [RCS e firme](C3_rcs_firme.md) | dossier 01 §7.9, 06 §4 | scritto, 0.72.6 |
 | C4 | [Firma IR, scoperta visiva, scie](C4_ir_visiva_scie.md) | dossier 06 §5, 07 §3–4 | scritto, 0.72.6 |
-| C5 | [Guerra elettronica](C5_guerra_elettronica.md) | dossier 06 §6, 02 §4 | scritto, 0.72.6 |
+| C5 | [Guerra elettronica](C5_guerra_elettronica.md) | dossier 06 §6, 02 §4 | scritto, 0.72.6; il localizzatore della 0.77 è in D1 |
 | C6 | [Sensori elettro-ottici e laser](C6_elettroottici_laser.md) | dossier 02 §1, concept della torretta | scritto, 0.72.6 |
 | C7 | [Navigazione](C7_navigazione.md) | dossier 02 §6 | scritto, 0.72.6 |
-| D1 | Armi guidate | dossier 03 §1, 06 §7 | da scrivere |
-| D2 | Bombe a caduta libera ed effetti sul bersaglio | dossier 03 §2, §6 | da scrivere |
-| D3 | Aria-aria | dossier 03 §3 | da scrivere |
-| D4 | Contromisure | dossier 03 §5, 06 §6 | da scrivere |
+| D1 | [Balistica: tutto ciò che cade o si spara](D1_balistica.md) | dossier 29, 31 §7.3, 17, 33 | scritto alla 0.73.0, aggiornato alla 0.77.0: balistica comune, indice col vento misurato, guidate aria-superficie e localizzatore |
+| D2 | [Spolette, impatto e penetrazione](D2_spolette_impatto.md) | dossier 16 §2.9, 29 §6–§8, 31 §7.4 | scritto alla 0.73.0, riletto alla 0.77.0 |
+| D3 | Aria-aria | dossier 03 §3, 29 §4 | da scrivere col nodo 81 |
+| D4 | Contromisure | dossier 03 §5, 06 §6 | da scrivere col nodo 83 |
 | E1 | [Danni: testate, schegge, componenti, fuoco](E1_danni.md) | dossier 16, 27, 29 §5.6, 31 | scritto, 0.74.0 |
 | E2 | [Meteo e termico](E2_meteo.md) | dossier 07 | scritto, 0.72.6 |
 | E3 | [Terreno e dati geografici](E3_terreno.md) | dossier 08, `docs/01_tavole_di_prova.md` | scritto, 0.72.6 |

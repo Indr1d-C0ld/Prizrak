@@ -168,8 +168,9 @@ bool cannone_in_servizio(const DatiBaie& d, Data quando) {
 std::vector<std::string> armi_per_baia(const Armeria& a, const DatiBaie& d, int baia, Data quando) {
     std::vector<std::string> o;
     if (baia < 0 || baia >= static_cast<int>(d.baie.size())) return o;
+    // un'arma `fuori_dal_carico` non si offre (0.77: la Kh-29L). `verifica` la accetta ancora: i nastri 0.75–0.76 che la portano si rivedono
     for (const auto& v : a.armi)
-        if (in_servizio(v, quando) && massimo_in_baia(v, d.baie[static_cast<std::size_t>(baia)], d) > 0) o.push_back(v.id);
+        if (v.d.fuori_dal_carico.empty() && in_servizio(v, quando) && massimo_in_baia(v, d.baie[static_cast<std::size_t>(baia)], d) > 0) o.push_back(v.id);
     return o;
 }
 
@@ -207,6 +208,13 @@ std::string verifica(const CaricoMissione& c, const Armeria& a, const DatiBaie& 
     if (std::find(d.colpi.begin(), d.colpi.end(), c.colpi) == d.colpi.end()) return "colpi del cannone fuori campo";
     if (quando && c.colpi > 0 && !cannone_in_servizio(d, *quando)) return "il GSh-301 non è ancora in servizio";
     if (std::find(d.nastri.begin(), d.nastri.end(), c.nastro) == d.nastri.end()) return "nastro del cannone sconosciuto";
+    if (!c.localizzatore.empty()) {
+        // due sottobande diverse fra quelle delle teste (le stesse del cercatore della Kh-58)
+        const auto virgola = c.localizzatore.find(',');
+        const std::string prima = c.localizzatore.substr(0, virgola), seconda = virgola == std::string::npos ? std::string{} : c.localizzatore.substr(virgola + 1);
+        const auto c_e = [&d](const std::string& n) { return std::find(d.teste_kh58.begin(), d.teste_kh58.end(), n) != d.teste_kh58.end(); };
+        if (!c_e(prima) || !c_e(seconda) || prima == seconda) return "sottobande del localizzatore sconosciute";
+    }
     return {};
 }
 
@@ -260,6 +268,7 @@ std::string CaricoMissione::in_testo() const {
         t += '\n';
     }
     t += "colpi=" + std::to_string(colpi) + "\nnastro=" + nastro + "\n";
+    if (!localizzatore.empty()) t += "localizzatore=" + localizzatore + "\n";   // dalla 0.77, solo se non è quello di serie: i nastri di prima restano uguali
     return t;
 }
 
@@ -273,6 +282,7 @@ CaricoMissione CaricoMissione::da_testo(const std::string& testo) {
         const std::string k = r.substr(0, u), v = r.substr(u + 1);
         if (k == "colpi") c.colpi = intero(v, -1);
         else if (k == "nastro") c.nastro = v;
+        else if (k == "localizzatore") c.localizzatore = v;
         for (std::size_t i = 0; i < 4; ++i) {
             if (k != NOMI[i]) continue;
             CaricoBaia& b = c.baie[i];

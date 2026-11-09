@@ -1,13 +1,15 @@
 # Appendice B — Sigle sul cockpit
 
-*Stato: scritta alla versione 0.72.5, dalle scritte che il motore disegna: pannelli (`engine/grafica/src/cockpit.cpp`),
+*Stato: scritta alla versione 0.72.5 e aggiornata alla 0.77.0 per le sigle delle armi (stazioni, ПР, ПРГ, cercatori,
+codici del laser, localizzatore), dalle scritte che il motore disegna: pannelli (`engine/grafica/src/cockpit.cpp`),
 tasti e pagine degli MFD (`engine/app/volo_mfd.cpp`), HUD (`volo_hud.cpp`), SPO-15 e indicatore di firma
 (`volo_prova.cpp`), radar meteo (`volo_radar_meteo.cpp`). Che cosa fa ogni tasto, pagina per pagina, è nell'appendice A;
 qui c'è che cosa vuol dire una scritta, e dove cercarla nel manuale. Le parole intere (CARBURANTE, LUCI, RADIO) non ci
 sono, salvo quando dicono più di quel che sembra.*
 
 Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capitolo 2. Le sigle sovietiche rimaste
-(KPP, GOTOV, IZL, KONTUR, ZEMLIA, SNOS, EKRAN) sono le scritte dei pannelli veri o del radar Groza, traslitterate.
+(KPP, GOTOV, IZL, KONTUR, ZEMLIA, SNOS, EKRAN) sono le scritte dei pannelli veri o del radar Groza, traslitterate. Dalla 0.76 il
+sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, ЗАМ, ВЗР, НЕВ, ПРГ): le altre sono nel glossario e nel capitolo 9.
 
 ## Dove
 
@@ -27,7 +29,7 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **ACC**, **ACC.** | Acceso; sulla console sinistra, la pompa d'accensione | pann. `F8` | 3 |
 | **ACCENS.** | La spia del motore che prova ad accendersi | pann. `F8` | 3 |
 | **AER**, **AER.** | Aerofreno | MFD CONF, pann. `F8` | 3 |
-| **AGG** | Aggancio: sullo SPO-15 un illuminatore vi insegue; sulle pagine della torretta l'aggancio su un'area o un punto | SPO, MFD | 6, 7 |
+| **AGG** | Aggancio: sullo SPO-15 un illuminatore vi insegue; sulle pagine della torretta l'aggancio su un'area o un punto; sulla pagina ARMA, con una Kh-29T o una KAB-500Kr, **AGG. ARMA**: il punto della torretta al cercatore dell'arma (dalla 0.77) | SPO, MFD | 6, 7, 9 |
 | **ALI** | Il serbatoio delle ali | pann. `F7` | 2 |
 | **ALT** | Sullo SPO-15, un emettitore di altro tipo | SPO | 6 |
 | **ANN** | Annulla il bersaglio scelto | MFD BERS | 7 |
@@ -43,7 +45,7 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **AUT** | Automatico: baie, sportello, sequenza dei serbatoi, registratore | pann. | 2, 9 |
 | **AUTO** | Il laser che si accende da solo a T−12 s | MFD LASER | 7 |
 | **AVI** | La pagina degli apparati dell'avionica | MFD STAT | 3 |
-| **B1**, **B2**, **L**, **L1**, **L2**, **CAN** | Le stazioni: baia 1 e 2, dove stanno le KAB; L e il cannone aspettano il carico (capitolo 9) | pann. `F7` | 9 |
+| **B1**, **B2**, **L**, **L1**, **L2**, **CAN** | Le stazioni: le baie principali 1 e 2, le due laterali (L, cioè L1 e L2 insieme) e il cannone. Dalla 0.76 il selettore sceglie l'arma; i missili delle laterali si lanciano col nodo 81, il cannone spara col nodo 79 | pann. `F7`, MFD ARMA | 9 |
 | **BAIA** | Apre o chiude le baie | MFD ARMA | 9 |
 | **BARIC.** | La spia del baricentro: accesa, il carburante lo tiene dove deve stare | pann. `F7`, `F8` | 2 |
 | **BATT.** | La batteria | pann. `F9` | 2 |
@@ -52,7 +54,8 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **BL** | Bassa luminosità, il canale della torretta per la notte | MFD TV, pann. | 7, 11 |
 | **BLOC**, **VIA** | Bloccato, strappato: flap e aerofreno | MFD CONF | 3 |
 | **BUS** | La sbarra elettrica: chi la alimenta | MFD AVI | 3 |
-| **C+**, **C-** | Il codice del laser (non si cambia ancora) | MFD LASER | 7 |
+| **C+**, **C-** | Cambiano il codice del laser, da K1 a K5 (dalla 0.77) | MFD LASER | 7, 9 |
+| **CERC** | Il cercatore dell'arma TV: `CERC ...` mentre aggancia, `CERC AGG` agganciato, `CERC` col motivo se non vede; sulla pagina ARMA `CERC SPENTO`, `CERCA`, `AGGANCIA`, `AGGANCIATO` | HUD, MFD ARMA | 9 |
 | **CAC**, **LUN**, **MED**, **COR**, **SCO** | Sullo SPO-15 il tipo dell'emettitore: caccia, missili a lunga, media e corta portata, scoperta | SPO | 6 |
 | **CALC** | Il calcolatore di navigazione | MFD AVI | 3, 4 |
 | **CAM** | Il campo da cambiare sulla pagina radio | MFD NAV | 4 |
@@ -64,6 +67,7 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **CONF** | La pagina della configurazione: flap, carrello, aerofreno | MFD | 3 |
 | **CORR** | Apre la pagina NAV | pann. `F9` | 4 |
 | **CW** | Sullo SPO-15, un radar a onda continua | SPO | 6 |
+| **D** | La distanza in km: dall'obiettivo nel riquadro dell'HUD; dal punto del cercatore, o dal radar agganciato, contro i limiti di lancio (`D 4.8 / 3-12 KM`, `D 30 / MAX 70 KM`) | HUD, MFD ARMA, TV | 3, 9 |
 | **DES** | Designa: il laser acceso | MFD LASER | 7 |
 | **DIR** | Diretto al punto scelto | MFD PIAN | 4 |
 | **DOPP** | Il Doppler | MFD AVI | 4 |
@@ -92,9 +96,11 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **IRST** | Il cercatore infrarosso: non c'è ancora | pann. `F9` | 2 |
 | **ISOL** | Isola i serbatoi che perdono | MFD STAT | 3 |
 | **IZL** | Il radar meteo emette (излучение) | MFD MET | 2 |
+| **K1 … K5** | I codici del laser e delle armi a guida laser; di serie K2. Un'arma vede la macchia solo col suo codice | MFD LASER, ARMA, carico | 9 |
 | **KONTUR**, **ZEMLIA**, **SNOS**, **METEO**, **RID** | I modi del radar meteo: contorno, suolo, deriva, meteo, potenza ridotta | MFD MET | 2, 11 |
 | **KPP** | L'indicatore d'assetto e di comando (командно-пилотажный прибор) | pann. | 3 |
 | **LAS** | Il laser: spia accesa e tasto | SPO, MFD TV | 7 |
+| **LOC**, **LOCALIZZ.** | Il localizzatore che designa la Kh-58: sull'HUD `LOC SPENTO`, `LOC A`, `LOC A+C`; sul pannello il selettore | HUD, MFD ARMA, pann. | 9 |
 | **LUN**, **RAG**, **VER**, **QUO** | La regola del cerchio: lunghezza, raggio, verso, quota | MFD SAU | 3 |
 | **L+**, **L-**, **R+**, **R-**, **Q+**, **Q-** | Lunghezza, raggio, quota più e meno | MFD SAU | 3 |
 | **MENU** | La pagina dopo, sull'MFD sinistro | MFD | 2 |
@@ -107,6 +113,7 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **NAV**, **ATT**, **RIT** | Il modo del calcolatore: al prossimo punto, come NAV, alla base | pann. `F9` | 4 |
 | **NAV**, **RAD** | Sulla pagina NAV: navigazione o radio | MFD NAV | 4 |
 | **O2 ×10 BAR** | La pressione dell'ossigeno | pann. `F9` | 3 |
+| **OK**, **NO** | Sulla pagina LASER: il codice dell'arma è, o non è, quello del laser. Sulla pagina ARMA, `NO` accanto alla banda: la testa della Kh-58 non la copre | MFD LASER, ARMA | 7, 9 |
 | **OVE**, **EST**, **NOR**, **SUD**, **FIN** | Spostando la carta: un quarto a ovest, est, nord, sud; FIN la lascia dov'è | MFD CART, PIAN | 4 |
 | **P1 … P4** | Le pompe dei serbatoi T0–T3 | pann. `F8` | 2 |
 | **PAG** | La pagina dopo | MFD | 2 |
@@ -130,6 +137,7 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **RSBN** | La radionavigazione a corto raggio | MFD NAV, AVI | 4 |
 | **SAL** | Salva (spento) | MFD ARMA | 9 |
 | **SAU**, **SUO** | L'autopilota; il suo modo che segue il suolo | MFD | 3 |
+| **SP**, **1**, **2**, **1+2** | Le posizioni del selettore LOCALIZZ.: spento, la prima sottobanda montata, la seconda, tutte e due | pann. | 9 |
 | **SEG** | Segna sulla carta il punto che la torretta guarda | MFD BERS | 7 |
 | **SEL**, **TOG** | Scegli e togli un punto | MFD PIAN | 4 |
 | **SEQ.** | La sequenza dei serbatoi, AUT o MAN | pann. `F7`, `F8` | 2 |
@@ -137,15 +145,19 @@ Sigle nostre, in italiano, al posto di quelle cirilliche: la scelta è del capit
 | **SGANCIO** | La finestra dello sgancio | HUD | 9 |
 | **SPORT.** | Lo sportello del cannone | pann. `F7` | 9 |
 | **STAT** | Lo stato del mezzo | MFD | 3 |
-| **STAZ.** | La stazione dell'arma: non collegata | pann. `F7` | 9 |
+| **STAZ.** | Il selettore della stazione: B1, B2, L, CAN. Collegato dalla 0.76: sceglie l'arma e il modo dell'HUD | pann. `F7` | 9 |
 | **STRU** | La pagina della struttura | MFD CONF | 3 |
 | **T0 … T3** | I serbatoi di fusoliera | pann. `F7` | 2 |
 | **T GAS ×100** | La temperatura dei gas allo scarico | pann. `F7` | 3 |
 | **TEL** | Il telemetro laser (spento) | MFD LASER | 7 |
+| **TESTA** | La banda della testa di una Kh-58: A, A', B o C, scelta al carico | MFD ARMA, carico | 9 |
 | **TORR** | La torretta | MFD STAT, AVI | 7 |
 | **TV** | La pagina e il canale televisivo della torretta | MFD | 7 |
 | **UV** | L'ultravioletto che fa brillare le scale | pann. `F8` | 2 |
 | **V KM/H**, **VAR** | Velocità indicata e variometro | pann. | 3 |
+| **ПР** | (пуск разрешён) Lancio consentito: il consenso dell'arma scelta | HUD, MFD ARMA, TV | 9 |
+| **ПРГ** | Il modo dell'HUD con la Kh-58 sulla stazione: i radar sentiti dal localizzatore | HUD | 9 |
+| **Х**, **?** | In ПРГ, sul rombo di un radar: onda continua (l'HAWK), o tipo non riconosciuto | HUD | 9 |
 
 ## Che cosa non c'è
 

@@ -53,7 +53,8 @@ struct DatiBaie {
     static DatiBaie carica(const std::string& percorso);   // lancia std::runtime_error
 };
 
-// Le armi che possono stare in una baia: quelle di data/armi con `per_baia`, in ordine di nome del file
+// Le armi che possono stare in una baia: quelle di data/armi con `per_baia`, in ordine di nome del file. Quelle con `fuori_dal_carico` restano
+// nell'armeria (dati, modelli, nastri di prima) ma `armi_per_baia` non le offre
 struct Armeria {
     struct Voce {
         std::string id;          // il nome del file senza estensione: kab500l
@@ -81,6 +82,8 @@ struct CaricoMissione {
     std::array<CaricoBaia, 4> baie{};
     int colpi = 0;
     std::string nastro = "misto";
+    // le due sottobande del localizzatore montate a terra (nodo 77), «A,C»; vuoto: quelle di serie di data/sensori/localizzatore.toml
+    std::string localizzatore;
     bool operator==(const CaricoMissione&) const = default;
     std::string in_testo() const;
     // quel che non si capisce resta di serie (baie vuote, niente colpi): poi lo controlla `verifica`

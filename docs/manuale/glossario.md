@@ -4,6 +4,20 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 
 | Sigla | Significato |
 |---|---|
+| **AGG. ARMA** | Il tasto AGG della pagina ARMA con una guidata TV sulla stazione: passa il punto della torretta al cercatore dell'arma, o lo spegne (volume 1, capitolo 7, §7.9) |
+| **Antiradar** | Un missile che insegue l'emissione di un radar: nel gioco la Kh-58 (volume 1, capitolo 9, §9.13.4) |
+| **Cercatore** | La testa di un'arma guidata, che vede il bersaglio: televisivo (Kh-29T, KAB-500Kr), laser (le KAB-L), antiradar (Kh-58). Per le TV ha gli stati CERCA, AGGANCIA, AGGANCIATO, e un motivo quando non vede (volume 1, capitolo 9, §9.13.2) |
+| **Codice laser** | Da K1 a K5: il codice del laser della torretta (pagina LASER, C− e C+) e quello di ogni arma a guida laser (al carico). L'arma vede la macchia solo col suo codice; di serie K2 (volume 1, capitolo 9, §9.13.3) |
+| **Fantasmagoriya** | (Фантасмагория) Il contenitore del Su-24M che designa i missili antiradar: il modello del localizzatore del Prizrak |
+| **Fuori dal carico** | Un'arma che resta nei dati e nel motore ma che la schermata del carico non offre: la Kh-29L, dalla 0.77 (volume 1, capitolo 9, §9.13.5; volume 2, D1.3.7) |
+| **Guidate** | Le armi aria-superficie con un cercatore: Kh-29T, KAB-500Kr, KAB-500L, KAB-1500L, Kh-58 (volume 1, capitolo 9, §9.13) |
+| **Kh** | (Х) La sigla dei missili aria-superficie sovietici: Kh-29T televisivo, Kh-29L laser (fuori dal carico), Kh-58 antiradar |
+| **Localizzatore** | Il ricevitore passivo interno del Prizrak che sente i radar accesi davanti e designa la Kh-58: FINZIONE dichiarata sul modello della Fantasmagoriya; non emette (volume 1, capitolo 9, §9.13.4). Non è il localizzatore del PRMG, che è il fascio di direzione della pista |
+| **Memoria** | Per quanto un sensore tiene un bersaglio che non vede più: 8 s la torretta (volume 1, capitolo 7, §7.3.2), 15 s la Kh-58 su un radar che tace (capitolo 9, §9.13.4) |
+| **PRGS-58** | Il cercatore della Kh-58, in quattro teste per quattro sottobande |
+| **ПРГ** | Il modo dell'HUD con la Kh-58 sulla stazione: rombi sui radar sentiti dal localizzatore, cursore, scala della distanza (volume 1, capitolo 9, §9.13.4) |
+| **Sottobanda** | Una delle quattro bande del cercatore della Kh-58: A, A', B, C. Il localizzatore ne porta due, montate a terra; i confini in GHz sono una PROPOSTA DI GIOCO (volume 1, capitolo 9, §9.13.4) |
+| **Testa** | Per la Kh-58, la variante del cercatore: una sottobanda per missile, scelta al carico |
 | **ATT-ZEM, ATT-VOZ** | I modi d'attacco dell'HUD, a terra e in aria; li decide l'arma della stazione scelta (capitolo 9, §9.10) |
 | **Catena d'aggancio** | Il gesto unico per tutti i sensori: traccia, bersaglio designato, passaggi fra sensori dello stesso genere (capitolo 7, §7.8) |
 | **Cursore dell'HUD** | Il quadrato aperto di designazione in ATT-ZEM: i tasti del brandeggio lo muovono nella vista frontale (capitolo 7, §7.8) |
@@ -46,7 +60,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **IFF** | Identificazione amico o nemico; sul Prizrak il sistema Parol' |
 | **IR** | Infrarosso; nella torretta, il canale termico sperimentale (anacronismo dichiarato) |
 | **IRST** | Sensore infrarosso passivo di ricerca e inseguimento (tipo OLS-27) |
-| **KAB** | Bomba guidata sovietica (корректируемая авиабомба): -L laser, -Kr TV |
+| **KAB** | Bomba guidata sovietica (корректируемая авиабомба): -L laser (KAB-500L, KAB-1500L), -Kr TV (KAB-500Kr) |
 | **KPP** | Orizzonte artificiale con indicatore di comando (командно-пилотажный прибор) |
 | **M192** | Lanciatore trainato della batteria HAWK, con tre missili sulle rotaie |
 | **MFD** | Display multifunzione a pagine, con i tasti attorno |
@@ -64,6 +78,8 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **SOXMIS** | Missione militare sovietica di collegamento in RFT: fotografava da terra, fonte del materiale di riferimento |
 | **SPO-15** | Avvisatore radar sovietico «Beryoza»: settori, tipo, potenza, aggancio |
 | **STIMA** | Valore scelto per il gioco dove le fonti tacciono |
+| **PROPOSTA DI GIOCO** | Una regola o un valore scelto perché il gioco funzioni, che non pretende di descrivere l'apparato vero |
+| **FINZIONE** | Un apparato o un pezzo che il Prizrak ha e che nella realtà non esisteva in quella forma, dichiarato tale (per esempio il localizzatore interno) |
 | **TV** | Canale televisivo diurno della torretta |
 | **ARK** | (АРК) Radiocompasso automatico: l'ago punta il radiofaro sintonizzato; col Morse si sente chi è (capitolo 4) |
 | **CAP** | Pattuglia aerea di combattimento: caccia in orbita su un settore. Nel gioco non c'è ancora (capitolo 10) |

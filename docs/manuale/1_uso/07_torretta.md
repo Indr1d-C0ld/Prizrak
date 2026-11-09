@@ -1,7 +1,8 @@
 # Capitolo 7 — La torretta ottica e laser
 
 *Stato: concept (30/10/2026); nel gioco il brandeggio, il laser, le pagine dell'MFD di §7.5 (nodi 5 e 7), la lista dei
-bersagli (nodo 20), l'inseguimento d'area e di punto (nodo 23) e i canali BL e IR (nodi 34 e 35).
+bersagli (nodo 20), l'inseguimento d'area e di punto (nodo 23), i canali BL e IR (nodi 34 e 35), la catena d'aggancio (nodo 76,
+§7.8) e, dalla 0.77, AGG. ARMA, la pagina TV del cercatore e i codici del laser (nodo 77, §7.9).
 Riferimento: `docs/02_concept_torretta_ottica.md`; figure in `tavole/concept/`.*
 
 ## 7.1 Cosa avete (e cosa no)
@@ -15,7 +16,8 @@ con:
 | **BL**, bassa luminosità | di notte, con la Luna | 7,3°×5,5°, zoom elettronico ×2 | granulosa; i lampi e le luci la abbagliano |
 | **IR**, termico sperimentale | di notte e col fumo, quando serve davvero | 3°×2° | grezza, a strisce; vede il caldo, non la luce |
 
-Più un **laser** che misura la distanza e illumina il bersaglio per le bombe e i missili a guida laser.
+Più un **laser** che illumina il bersaglio per le bombe a guida laser, KAB-500L e KAB-1500L (la misura della distanza non c'è
+ancora; il missile a guida laser, la Kh-29L, è fuori dal carico: capitolo 9, §9.13.5).
 
 Il termico è un **anacronismo dichiarato**: nel 1987 nessun aereo d'attacco sovietico ne aveva uno, e il Prizrak lo
 ha come apparato sperimentale. Va trattato con cura:
@@ -85,7 +87,8 @@ Preso il punto, la linea di mira sta sull'oggetto, non su dove l'avevate messa: 
 
 **I mezzi in marcia.** *Nodo 24.* Il punto insegue anche un mezzo che si muove: il rombo gli resta addosso, e l'area no, perché tiene il terreno mentre lui se ne va. Bisogna quindi passare in fretta dall'area al punto, o il mezzo esce dalla finestra. Il contrasto di un mezzo su strada vale 10 km circa, stima. Il nome è quello del mezzo. Il consenso allo sgancio ne prevede il cammino, come se tirasse dritto, e qui si accontenta di 15 m invece di 5. Misurati, 60 sganci veri su mezzi di sei colonne, da 1500 a 3500 m e da 7 a 12 km: 58 fuori uso, entro 5 m; 2 più lontani, fino a 47 m. Una svolta dopo lo sgancio può far mancare il mezzo.
 
-Il contrasto minimo viene dal dossier 02; finestra, righe, contrasto per tipo di suolo e deriva sono **STIME**. Il contrasto si calcola dal suolo, dalla distanza e dalla luce, non dall'immagine. Una nube sulla linea di mira lo azzera, e la pagina scrive NUBE (capitolo 12, §12.1.4); il fumo si vede, ma non nasconde ancora niente.
+Il contrasto minimo viene dal dossier 02; finestra, righe, contrasto per tipo di suolo e deriva sono **STIME**. Il contrasto si calcola dal suolo, dalla distanza e dalla luce, non dall'immagine. Una nube sulla linea di mira lo azzera, e la pagina scrive NUBE (capitolo 12, §12.1.4); il fumo si vede, ma alla torretta non nasconde ancora niente (ai cercatori TV
+delle armi sì, dalla 0.77: capitolo 9, §9.13.2).
 
 Conseguenze pratiche:
 - sganciate le bombe a guida laser in cabrata (o in volo livellato da almeno 500 m) e illuminatele fino all'impatto
@@ -198,16 +201,19 @@ le statistiche la segneranno. Non c'è ancora per il giocatore: oggi la usa solo
 **Che cosa c'è oggi nel gioco** (nodo 7, 3/11/2026; i tasti sono nel capitolo 2, §2.3.1):
 - **TV**: l'immagine e i suoi simboli, in più **T-n**, i secondi all'impatto della bomba più vicina a terra (una stima
   balistica, che la guida può correggere di poco). Dal nodo 23 l'inseguimento d'area e di punto, col contrasto (§7.3.2);
-  dai nodi 34 e 35 i canali BL e IR (più avanti).
+  dai nodi 34 e 35 i canali BL e IR (più avanti). Dalla 0.77, dopo AGG. ARMA, l'immagine del cercatore dell'arma (§7.9).
 - **ARMA**: la KAB-500L e le baie che ne hanno ancora una. La **zona di lancio** è una barra con le distanze dal bersaglio buone per
   sganciare adesso, sulla rotta: una stima in volo diritto e livellato (capitolo 9, §9.5), e una linea alla distanza dal
   bersaglio designato: da 2000 m, circa da 3,4 a 7,2 km. Più piano di 800 km/h al suolo la barra si stringe con la finestra. Col laser in raffreddamento si stringe a ±50 m attorno
   alla portata balistica. La barra non guarda lo scarto di lato né la torretta: quelli li dice l'HUD, e quando non coincidono vale l'HUD. Sotto, quota (OK dentro i limiti dell'arma), velocità, chi accende il laser, caduta o impatto.
-  **BAIA** apre e chiude le baie.
+  **BAIA** apre e chiude le baie. Dalla 0.76 la pagina sceglie anche la stazione, la serie e la spoletta (capitolo 9, §9.10);
+  dalla 0.77 la KAB-1500L ha la stessa pagina della KAB-500L, e con una guidata TV o una Kh-58 sulla stazione le righe sono
+  quelle del cercatore o del radar agganciato, col tasto **AGG** per le TV (§7.9; capitolo 9, §9.13).
 - **LASER**: **PRONTO**, **ACCESO** o **RAFFR**; la barra del **ciclo**, piena da freddo, che si svuota designando; **SERVE
   / DISP**, cioè i secondi di designazione che servono (all'impatto, o la caduta prima dello sgancio) contro quelli che
   restano, brillante se non bastano. **AUTO** accende il laser da solo a T−12 s e lo spegne quando le bombe sono cadute;
-  spegnere il laser a mano disinserisce AUTO. Il codice è K2 per tutti e non si cambia ancora. Dal nodo 35 il tasto
+  spegnere il laser a mano disinserisce AUTO. Dalla 0.77 il codice del laser si cambia con **C−** e **C+**, da K1 a K5, e la
+  pagina dice per ogni baia se il codice dell'arma è quello (§7.9); fino alla 0.76 era K2 per tutti. Dal nodo 35 il tasto
   **IR** accende il raffreddamento del termico (più avanti, «Il termico, come funziona oggi»).
 - **STAT**: lo stato del mezzo (capitolo 3, §3.6.1): la sagoma e i sistemi, o con **ELE** l'elenco coi valori. Se è guasta, la torretta qui lo dice, e l'immagine sparisce.
 - **REG**: il nastro da 20 minuti, che parte con la missione, con la barra e le tacche dei segni, più gli ultimi sei
@@ -228,7 +234,7 @@ Tutte si possono ingrandire a 2× e a pieno schermo (capitolo 2, §2.2): a pieno
 ## 7.6 Un attacco, passo per passo
 
 Di notte, mezza Luna, due KAB-500L su una batteria HAWK (`tavole/concept/c3_sequenza.png`). È la sequenza del concept:
-oggi la misura col laser, l'autopilota d'attacco e il cambio di codice non ci sono, e al punto 2 la posizione si
+oggi la misura col laser e l'autopilota d'attacco non ci sono (il cambio di codice c'è dalla 0.77, §7.9), e al punto 2 la posizione si
 corregge col FIX della torretta su una voce della lista (capitolo 3, §3.6.1).
 
 1. **Sei minuti prima**: torretta pronta ma dentro, asservita al bersaglio. Accendete la bassa luminosità perché si
@@ -254,8 +260,9 @@ L'assistenza «immagine pulita», segnata nel debriefing, non c'è ancora.
 
 
 - **Nubi, foschia, pioggia** fra voi e il bersaglio: niente immagine e niente laser (capitolo 12, §12.1.4).
-- **Fumo e polvere** delle esplosioni precedenti: la seconda bomba potrà non vedere il punto. Non ancora: oggi il fumo
-  si vede, ma non copre niente.
+- **Fumo e polvere** delle esplosioni precedenti: la seconda bomba potrà non vedere il punto. Per la torretta e il suo laser
+  non ancora: oggi il fumo si vede, ma non copre niente. Per i cercatori TV delle armi sì, dalla 0.77: oltre il 40% del campo
+  non agganciano, e in volo perdono il punto (capitolo 9, §9.13.2).
 - **Poco contrasto**: un radar spento di notte si confonde col terreno, l'inseguimento sul punto non tiene.
 - **Troppa luce**: un lampo abbaglia la bassa luminosità, e sopra i 100 lux il BL è accecato (`SOLE`). Il Sole basso
   che chiude l'otturatore della TV non c'è ancora.
@@ -268,7 +275,8 @@ L'assistenza «immagine pulita», segnata nel debriefing, non c'è ancora.
 
 *Dalla 0.76 (nodo 76, regola `aggancio_076`; `docs/08_progetto_puntamento_e_cannone.md` §3 e §5.1).* Un solo gesto per tutti i
 sensori: marca sul bersaglio, AGGANCIO, distanza dalla sorgente migliore, **ПР** quando si può. Oggi i sensori sono la torretta e la
-lista; IRST, casco e radar useranno lo stesso gesto (nodi 78 e 80).
+lista e, dalla 0.77, il localizzatore per i radar che emettono (modo ПРГ, capitolo 9, §9.13.4); IRST, casco e radar useranno lo
+stesso gesto (nodi 78 e 80).
 
 **La traccia.** Ogni sensore dà una traccia con una sorgente, un errore e un'età, in uno di cinque stati. Per la torretta, che non
 cambia di una virgola:
@@ -292,7 +300,8 @@ tastierino, il cappello e la levetta **muovono il cursore** dell'HUD, un quadrat
 guarda» (concept 02 §4.5). Si guarda l'HUD, salvo quando l'MFD destro mostra l'**immagine TV della torretta fuori**: lì si guarda la
 torretta, e i tasti restano suoi, come prima (PROPOSTA DI GIOCO). Per designare dall'HUD a torretta fuori si mette l'MFD destro su
 un'altra pagina, per esempio BERS; dopo l'aggancio dall'HUD la pagina torna TV e si rifinisce lì. Il **mouse** sull'immagine della
-torretta muove sempre la torretta. Nelle altre viste i tasti tornano alla torretta. Il cursore sta nel campo dell'HUD, ±12° di lato e da +6° a −18° (PROPOSTA DI GIOCO); un campo del brandeggio sono 10°.
+torretta muove sempre la torretta. Nelle altre viste i tasti tornano alla torretta. Il cursore sta nel campo dell'HUD, ±12° di lato e da +6° a −18° (PROPOSTA DI GIOCO); un campo del brandeggio sono 10°. Difetto noto: il vetro dell'HUD finisce 12,4° sotto l'asse, e fra −12,4° e −18° il cursore c'è ma non si vede.
+In ПРГ (dalla 0.77) il brandeggio muove il cursore anche quando l'MFD destro mostra la pagina TV.
 Quando è su un rombo della lista filtrata (o sul bersaglio scelto), entro 2°, si schiarisce; la **FOTO** di quella voce va sull'MFD
 destro, ma non toglie la pagina TV se la torretta è agganciata.
 
@@ -303,7 +312,47 @@ destro, ma non toglie la pagina TV se la torretta è agganciata.
    la usano (capitolo 9, §9.10); quando uscirà, la torretta prende il suo posto;
 3. senza rombo sotto il cursore, AGGANCIO resta quello della torretta (due tocchi la liberano); a torretta dentro designa il punto del
    terreno sotto il cursore, con un errore di 10 m più l'1% della distanza (STIMA);
-4. un bersaglio d'aria andrà all'IRST e al radar, col nodo 78.
+4. un bersaglio d'aria andrà all'IRST e al radar, col nodo 78;
+5. in **ПРГ**, col cursore su un rombo del localizzatore, AGGANCIO aggancia quel radar; senza rombo sotto il cursore lascia
+   l'aggancio (capitolo 9, §9.13.4).
+
+## 7.9 AGG. ARMA, la pagina TV del cercatore e i codici del laser
+
+*Dalla 0.77 (nodo 77, regola `guidate_077`). Come si usano le armi è nel capitolo 9, §9.13; qui c'è ciò che cambia sulle pagine
+della torretta.*
+
+**AGG. ARMA.** Con una Kh-29T o una KAB-500Kr sulla stazione, il terzo tasto della pagina ARMA è **AGG** (l'aiuto dice «AGG.
+ARMA») al posto della serie М1–МTUT. **Passa il punto della torretta al cercatore dell'arma**; premuto di nuovo, lo spegne; è
+acceso quando il cercatore è agganciato. La torretta deve tenere il punto in PUNTO (per la KAB-500Kr anche in AREA, §7.3.2): se
+no il registro scrive «AGG. ARMA: LA TORRETTA NON HA UN PUNTO». Finché cerca, il cercatore prende il punto dalla torretta; una
+volta agganciato lo tiene da sé, e segue anche un mezzo in marcia. **A baie aperte la torretta in avanti è mascherata**: il
+cercatore prende il punto dalla memoria degli 8 s (§7.3.2). L'ordine è quindi: torretta in PUNTO, AGG, baie aperte.
+
+**La pagina TV del cercatore.** Dopo AGG. ARMA la pagina TV dell'MFD destro mostra **l'immagine del cercatore dell'arma** invece
+di quella della torretta, finché non lo si spegne o l'arma parte:
+
+| Dove | Che cosa |
+|---|---|
+| In alto | il nome dell'arma e il campo: «Kh-29T 2.8°×2.1°» |
+| Al centro | la croce aperta, e il **quadrato**: lampeggia mentre aggancia, resta fermo quando è agganciato |
+| In basso a sinistra | lo stato: CERCA, AGGANCIA, AGGANCIATO |
+| In basso a destra | il motivo per cui non vede, in negativo (capitolo 9, §9.13.2) |
+| | `D` in km, la distanza dal punto, e `ПР` |
+
+A baia chiusa lo schermo è scuro; sotto i 50 lux è nero: è ciò che vede il cercatore, non la torretta. Il campo è quello
+dell'arma: 2,8° × 2,1° la Kh-29T [A]/[M], 3,2° in diagonale la KAB-500Kr [M].
+
+**La pagina LASER, coi codici.** I primi due tasti, **C−** e **C+**, cambiano il codice del laser fra K1 e K5; alla partenza è
+K2. La pagina si legge dall'alto:
+
+| Riga | Che cosa |
+|---|---|
+| `CODICE LASER K2` | il codice con cui il laser illumina adesso |
+| `B1 KAB-1500L K2 OK` | una riga per ogni baia con un'arma laser: l'arma, il suo codice (scelto al carico), e **OK** se è quello del laser, **NO** se è diverso |
+| `NESSUNA ARMA LASER` | se nelle baie non ce n'è |
+| stato, CICLO, `SERVE … DISP … S`, AUTO, IR | come prima (§7.5) |
+
+Con **NO** l'arma non vede la macchia, e cade senza guida (capitolo 9, §9.13.3).
 
 ## Il canale: TV o bassa luminosità
 

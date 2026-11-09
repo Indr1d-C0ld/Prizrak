@@ -44,13 +44,13 @@ raffica è una probabilità, senza proietti né balistica (§E4.3.7). I SAM dell
 di volo e una probabilità (§E4.3.8). Solo il MIM-23B delle batterie I-HAWK vola davvero, con la balistica e la guida di
 D1.
 
-*In arrivo.* Il **nodo 78** del programma armi (versione 0.78.0, `docs/07_progetto_armi_e_balistica.md` §4, fase B)
+*In arrivo.* Il **nodo 82** del programma armi (versione 0.82.0; l'ordine dei nodi è in `docs/08_progetto_puntamento_e_cannone.md` §8)
 **sostituirà il missile astratto dei caccia e porterà armi e dottrine vere** (il piano armi, §3, attribuisce il missile
 astratto con `p_colpo` = 0,4 ai caccia NATO, ma nel codice quei campi sono dei SAM dell'est, `caccia.hpp:40`, e i caccia
 NATO oggi non sparano affatto): caccia NATO con AIM-9 e AIM-7 veri e
 cannone, difese a corto raggio, dottrine, regole d'ingaggio per livello di tensione, collegamenti di comando. Dipende
 dai nodi 73 (balistica comune) e 74 (effetti e danno) e dal dossier di ricerca A2 sulle armi e la dottrina NATO del 1986.
-Dopo di lui il nodo 79 porterà le contromisure e il nodo 80 le armi vere dell'altra parte: SAM e caccia sovietici e
+Dopo di lui il nodo 83 porterà le contromisure e il nodo 84 le armi vere dell'altra parte: SAM e caccia sovietici e
 della RDT, IFF e rischio di fuoco amico. Fino ad allora vale quel che è scritto qui.
 
 *Concept* (`docs/06_progetto_mondo_vivo.md` §3.3): controllori con settori e stanchezza; un illuminatore che si aggancia
@@ -458,7 +458,7 @@ velocità `v_bersaglio + (avanti allo slot)/8`, fra 90 m/s e 1,3 · TAS. Se il c
 
 - **NATO**: non spara mai, in pace e in guerra (*weapons hold* per i caccia; dossier 04 §4.6, dossier 23 §3.15).
 - **Patto, a casa sua, solo contro il Prizrak** (le regole della NVA escludono l'arma contro i civili, dossier 23
-  §3.13). È il **colpo astratto** che il nodo 78 e il nodo 80 sostituiranno:
+  §3.13). È il **colpo astratto** che il nodo 82 e il nodo 84 sostituiranno:
 
   ```
   il capo arriva entro 2500 m:        chiede il permesso;  t_permesso = t + 60 + 120 U  s

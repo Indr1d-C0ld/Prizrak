@@ -569,7 +569,12 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         }
     }
     if (id == "man_campo") c.campo_ciclo = true;
-    if (id == "progr" || id == "disturbo" || id == "localizz") non_collegato(id == "progr" ? "PROGRAMMA" : id == "disturbo" ? "DISTURBO" : "LOCALIZZATORE");
+    if (id == "localizz" && regole_.guidate_077) {
+        // 0.77: il localizzatore, spento o su una o tutte e due le sottobande montate a terra
+        const auto sb = sottobande_localizzatore(carico_montato_);
+        const int k = localizzatore_acceso();
+        annota(k == 0 ? std::string("LOCALIZZATORE: SPENTO") : "LOCALIZZATORE: " + (k == 3 ? "SOTTOBANDE " + sb[0] + " E " + sb[1] : "SOTTOBANDA " + sb[static_cast<std::size_t>(k - 1)]));
+    } else if (id == "progr" || id == "disturbo" || id == "localizz") non_collegato(id == "progr" ? "PROGRAMMA" : id == "disturbo" ? "DISTURBO" : "LOCALIZZATORE");
     if (id == "spo_vol") {
         static constexpr const char* VOLUME[3] = {"SPO-15: VOLUME A ZERO, IN CUFFIA NON SI SENTE", "SPO-15: VOLUME A METÀ", "SPO-15: VOLUME AL MASSIMO"};
         annota(regole_.comandi_cabina ? VOLUME[std::clamp(pannello("spo_vol", 1), 0, 2)] : "VOLUME SPO-15: NON COLLEGATO");
@@ -858,7 +863,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"pot_rid", "POTENZA RIDOTTA: SU, IL RADAR METEO EMETTE 3 KW INVECE DI 9 IN OGNI MODO, COME IN RID: VEDE MENO LONTANO, E LO SI SENTE MENO"},
         {"terreno", "RELYEF: IL RADAR CHE SEGUE IL TERRENO. COL COPERCHIO CHIUSO È STACCATO, COME SULLA PAGINA AVI"},
         {"disturbo", "DISTURBO:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
-        {"localizz", "LOCALIZZATORE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
+        {"localizz", "LOCALIZZATORE: SPENTO, LA PRIMA, LA SECONDA O TUTTE E DUE LE SOTTOBANDE MONTATE A TERRA. SENTE I RADAR ACCESI DAVANTI, ±30°, PER LA KH-58: MODO ПРГ SULL'HUD. NON EMETTE"},
         {"spo_vol", "VOLUME DELL'SPO-15 IN CUFFIA: DUE NOTE PER OGNI RADAR NUOVO, UN TRILLO MENTRE SI È AGGANCIATI. A 0 TACE"},
         {"test", "PROVA DELL'SPO-15: DICE SE RISPONDE"},
         {"iff_modo", "IFF PAROL': ACCESO RISPONDE AGLI INTERROGATORI DEI NOSTRI: COL CODICE DEL GIORNO SEI UN PROPRIO. GLI ALTRI NON LO SENTONO"},

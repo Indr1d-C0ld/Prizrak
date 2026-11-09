@@ -30,9 +30,21 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 - **Omaggio, non copia**: del manuale di F-19 e F-117A si può parlare e si possono citare frasi brevissime; non se ne
   copiano testi, figure o tabelle.
 
-## Stato all'8/11/2026
+## Stato al 10/11/2026
 
-Volume 1, aggiornato alla versione 0.72.5: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della
-ricognizione, con quel che di esso è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio.
-Ogni capitolo dice in fondo che cosa non c'è ancora. Volume 2: scritti A1–C7, E2–E6 e G, confrontati col codice della 0.72.6; D1–D4 ed E1 arrivano coi nodi 73–80 del
-programma armi. Volume 3: tutti i capitoli scritti. Gli indici dei volumi elencano tutti i capitoli previsti con le loro fonti.
+Il gioco è alla versione **0.77.0** (nodo 77, guidate aria-superficie).
+
+Volume 1: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della ricognizione, con quel che di esso
+è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio. Aggiornati alla 0.77.0 i capitoli delle armi
+e della torretta (9 e 7), la cabina e l'HUD (2 e 3, §3.5), le appendici e il glossario; gli altri sono alla 0.72, con le frasi
+superate dai nodi 73–77 corrette. Ogni capitolo dice in fondo che cosa non c'è ancora, e l'indice del volume dice a che versione è.
+
+Volume 2: scritti A1–C7, E2–E6 e G, confrontati col codice della 0.72.6; **D1** (balistica, con le guidate della 0.77) e **D2**
+(spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0. **D3** (aria-aria) e **D4** (contromisure) sono da
+scrivere, coi nodi 81 e 83.
+
+Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.77.0.
+
+Il programma delle armi continua coi nodi 78 (IRST e casco), 79 (cannone), 80 (radar aria-aria), 81 (missili aria-aria), 82 (armi
+e IA NATO), 83 (contromisure), 84 (difese e armi amiche). Gli indici dei volumi elencano tutti i capitoli previsti con le loro
+fonti.

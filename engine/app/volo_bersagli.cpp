@@ -435,7 +435,12 @@ double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) c
         const auto& q = aereo_.stato();
         if (nube_fra(q.x, q.y, q.z - 2.0, x, y, qz)) return 0.0;
     }
-    if (su_strada) return 0.5 * fc * std::exp(-3.912 * dist / vista);
+    return contrasto_fondo(x, y, su_strada) * fc * std::exp(-3.912 * dist / vista);
+}
+
+double VoloProva::contrasto_fondo(double x, double y, bool su_strada) const {
+    // il contrasto di un oggetto sul suo fondo, senza luce né foschia (STIMA): sulla strada la strada, altrimenti il suolo della cella
+    if (su_strada) return 0.5;
     const double lato = terreno_.lato(), xo = terreno_.x(0) - lato / 2.0, yn = terreno_.y(0) + lato / 2.0;
     const int c = std::clamp(static_cast<int>((x - xo) / lato), 0, terreno_.colonne() - 1), r = std::clamp(static_cast<int>((yn - y) / lato), 0, terreno_.righe() - 1);
     double c0 = 0.5;
@@ -448,7 +453,7 @@ double VoloProva::contrasto_a(double x, double y, double dist, bool su_strada) c
         case Suolo::roccia: c0 = 0.4; break;
         default: break;
     }
-    return c0 * fc * std::exp(-3.912 * dist / vista);
+    return c0;
 }
 
 double VoloProva::trama_a(double x, double y, double raggio) const {

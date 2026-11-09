@@ -31,6 +31,7 @@ ripiegabile = false
 lanciatore = "eiettore_bombe"    # eiettore_bombe, eiettore_missili, trapezio_rotaia, fisso, cannone
 attacchi_mm = 500                # 250 o 500
 per_baia = "B2"                  # B (principale) o L (laterale) e quante: B2, B3, L1
+fuori_dal_carico = "perché"      # facoltativo: l'arma resta nei dati ma la schermata del carico non la offre (la Kh-29L, dal nodo 77)
 ```
 
 ## Massa, misure, resistenza, spinta
@@ -184,6 +185,12 @@ il motore non la legge in nessuna delle due posizioni.
 
 `[prima_della_073]` tiene i valori con cui l'arma volava fino alla 0.72 (`massa_kg`, `massa_vuota_kg`, la tabella `[prima_della_073.finestra]`).
 Li usa il motore quando la regola `balistica_073` è spenta, cioè per i nastri di prima.
+
+## Valori della 0.76
+
+`cd_prima_della_077 = […]`, accanto a `cd` e sugli stessi `cd_mach`, tiene la resistenza con cui l'arma cadeva fino alla 0.76, dove il nodo 77
+l'ha tarata (Kh-29T, Kh-29L, Kh-58). Fino alla 0.76 quelle armi si potevano solo gettare inerti: la tabella serve al getto d'emergenza quando la
+regola `guidate_077` è spenta, cioè per i nastri di prima.
 
 ## Vulnerabilità (`data/danni/<nome>.toml`)
 

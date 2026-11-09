@@ -164,7 +164,8 @@ TEST_CASE("mfd: un tasto che agisce sui sistemi è un comando come il suo tasto"
     CHECK(s.mfd_attivo == 1);
     CHECK(s.tasti_mfd[1][4].testo == "DES");
     CHECK(s.tasti_mfd[1][4].stato == 2);
-    CHECK(s.tasti_mfd[1][0].stato == 0);
+    CHECK(s.tasti_mfd[1][0].stato == 1);   // C−: dalla 0.77 cambia il codice del laser
+    CHECK(s.tasti_mfd[1][3].stato == 0);   // TEL: non ancora
     CHECK(s.tasti_mfd[1][9].testo == "PAG");
     CHECK(s.tasti_mfd[0][0].stato == 2);
     CHECK(s.tasti_mfd[0][4].stato == 1);

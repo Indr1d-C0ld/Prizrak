@@ -135,7 +135,7 @@ Un punto troppo stretto per la virata, cioè dentro il cerchio che l'aereo può 
 L'HUD sta nella sua zona del cockpit frontale (F1) e della vista alta (F2), al centro del vetro. È **collimato**: la
 scala di beccheggio, l'asse, il vettore velocità, il punto di rotta e l'obiettivo sono proiettati sul mondo e lo coprono esattamente.
 
-Ha due modi, scritti in alto a sinistra, che decide il sistema d'arma: **NAV**, e **ATT** quando la torretta è fuori e sana.
+Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 0.75 erano due: **NAV**, e **ATT** quando la torretta è fuori e sana. Dalla 0.76 lo decide l'arma della stazione scelta: NAV, **ATT-ZEM**, **ATT-VOZ**, **ВПУ** e la griglia **СЕТКА** (capitolo 9, §9.10). Dalla 0.77, con la Kh-58 sulla stazione, c'è il modo **ПРГ** (capitolo 9, §9.13.4).
 
 | Dove | Che cosa |
 |---|---|
@@ -151,6 +151,9 @@ Ha due modi, scritti in alto a sinistra, che decide il sistema d'arma: **NAV**, 
 | Sopra il centro basso | gli avvisi, uno alla volta: gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER** |
 | Con la torretta fuori | il **quadrato** sull'obiettivo, o la **freccia** se è fuori campo, e il **riquadro dei dati** (qui sotto) |
 | Con una bomba a bordo, in ATT o a baie aperte | l'indice di sgancio (capitolo 9, §9.5): il cerchio, la caduta, gli scarti, quanto manca, «SGANCIO» |
+| Con una Kh-29T o una KAB-500Kr sulla stazione (dalla 0.77) | la riga **CERC**: `CERC ...` mentre il cercatore dell'arma aggancia, `CERC AGG` agganciato, `CERC` col motivo se non vede (BAIA CHIUSA, SERVE IL PUNTO, FUORI DALLA BAIA, CARDANO, LUCE, PORTATA, NUBE, FUMO, CONTRASTO: capitolo 9, §9.13.2) |
+| Con la Kh-58 sulla stazione (dalla 0.77) | il modo **ПРГ**: «ПРГ Kh-58 ×1» e `LOC SPENTO`, `LOC A`, `LOC C` o `LOC A+C` in alto a sinistra; un rombo per ogni radar sentito dal localizzatore, con **Х** (onda continua) o **?**; il cursore; un quadrato sul radar agganciato; fra la scala di beccheggio e il nastro della quota la scala della distanza da 0 a 80 km, con la tacca lunga della massima di lancio e il triangolo della distanza stimata; `LOCALIZZ. SPENTO` in basso se è spento (capitolo 9, §9.13.4) |
+| Con un'arma scelta (dalla 0.76) | **ПР** a destra del centro, il consenso dell'arma; **ОТВ**, l'avviso delle schegge (capitolo 9, §9.10) |
 
 **L'obiettivo designato.** Il **quadrato** sta sul punto dove la torretta è stabilizzata. Il quadratino che lampeggia al centro è il laser che segna il punto. Se la torretta non è stabilizzata su niente, per esempio appena uscita, guarda avanti e in basso, e del quadrato restano solo gli angoli. L'HUD è stretto, poco più di 26° per 24°, mentre il bersaglio sta spesso molto sotto il muso: allora al posto del quadrato c'è una **freccia** dal centro verso la linea di mira, coi gradi dall'asse dell'aereo.
 

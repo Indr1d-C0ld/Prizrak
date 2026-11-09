@@ -29,6 +29,8 @@ ScenaReplay::TipoEvento tipo_di(const std::string& s) {
     const auto inizia = [&s](const char* p) { return s.rfind(p, 0) == 0; };
     if (inizia("visto dal") || inizia("perso dal") || inizia("illuminato")) return T::scoperta;
     if (inizia("SGANCIO") || inizia("IMPATTO") || inizia("LASER") || inizia("BOMBA") || inizia("KAB")) return T::arma;
+    // i lanci del Prizrak (0.77: «LANCIO Kh-58 N. 1 · …», «LANCIO NEGATO: …») sono armi sue, non minacce come «LANCIO MIM-23B DA …»
+    if (inizia("LANCIO NEGATO") || (inizia("LANCIO") && s.find(" N. ") != std::string::npos)) return T::arma;
     if (inizia("LANCIO") || inizia("SCOPPIO") || inizia("ABBATTUTO") || inizia("COLPITO")) return T::minaccia;
     if (inizia("DANNEGGIATO") || inizia("FUORI USO")) return T::danno;
     return T::rotta;
@@ -101,6 +103,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 74) live_->opzioni_gioco().regole.effetti_074 = false;
         if (letti >= 2 && a == 0 && b < 75) live_->opzioni_gioco().regole.carico_075 = false;
         if (letti >= 2 && a == 0 && b < 76) live_->opzioni_gioco().regole.aggancio_076 = false;
+        if (letti >= 2 && a == 0 && b < 77) live_->opzioni_gioco().regole.guidate_077 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

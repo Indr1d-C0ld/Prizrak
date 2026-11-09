@@ -189,4 +189,5 @@ del foglio, con la fase e la misura.
 
 - La carriera: i voti non vanno ancora in un libretto di volo, le classi non si conquistano e non sbloccano niente.
 - Il direttore dei voli che parla: il compito è scritto, non detto alla radio.
-- Il rifornimento in volo e il volo in coppia: nessun esercizio.
+- Il volo in coppia: nessun esercizio. Il rifornimento in volo è fuori dal progetto (decisione dell'utente dell'8/11/2026): non
+  ci sarà.

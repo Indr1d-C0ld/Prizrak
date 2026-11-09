@@ -132,7 +132,8 @@ Dalla visione (§10.8), non ancora nel gioco:
   con allerta, dottrina e intelligence vera o sbagliata), le altre ondate sovietiche, i disturbatori. Oggi si sceglie
   solo quante difese accendere e la tensione.
 - **Condizioni di vittoria e di sconfitta, trigger ed eventi** scritti a mano: l'esito lo decidono gli obiettivi.
-- **Foto e carta del briefing** proprie, e il **carico consigliato**, che aspetta il carico (capitolo 9).
+- **Foto e carta del briefing** proprie. Il **carico consigliato** di una missione, dalla 0.75, si può scrivere nel suo file
+  (`[carico]`, valido se le armi ci sono alla data: capitolo 9, §9.9).
 - **Il codice partita** per una missione fatta a mano: c'è il nastro che porta il file, non un codice da scambiarsi.
 - **I pacchetti**: un solo file con missione, foto, anteprima e controllo d'integrità. Oggi la missione è un file di
   testo da sola, e si controlla soltanto che il gioco la sappia leggere.

@@ -953,7 +953,7 @@ void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettan
             pannello(p, x, y, w, h, true);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "GUERRA ELETTRONICA", TURCHESE + 2);
             selettore(p, x + 34, y + 50, 10, {"SPE", "ATT", "ING"}, s.posizione("disturbo"), "DISTURBO", -60, 60);
-            selettore(p, x + 90, y + 50, 10, {"B1", "B2", "B3", "B4"}, s.posizione("localizz"), "LOCALIZZ.");
+            selettore(p, x + 90, y + 50, 10, {"SP", "1", "2", "1+2"}, s.posizione("localizz"), "LOCALIZZ.");   // 0.77: spento, le sottobande montate a terra
             selettore(p, x + 144, y + 50, 8, {"0", "", "MAX"}, s.posizione("spo_vol"), "SPO-15", -90, 90);
             pulsante(p, x + 122, y + 74, 40, 12, "TEST");
         } else if (id == "iff") {
@@ -1408,7 +1408,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"radar_pannello", "terreno", 150, 30, 20, 40, T::leva},
         {"radar_pannello", "emissione", 60, 74, 66, 14},
         {"guerra_elettronica", "disturbo", 14, 30, 40, 40, T::rotante, 3, 0},
-        {"guerra_elettronica", "localizz", 70, 30, 40, 40, T::rotante, 4, 1},
+        {"guerra_elettronica", "localizz", 70, 30, 40, 40, T::rotante, 4, 0},   // 0.77: di serie spento
         {"guerra_elettronica", "spo_vol", 128, 30, 32, 38, T::rotante, 3, 1},
         {"guerra_elettronica", "test", 122, 74, 40, 12, T::pulsante},
         {"iff", "iff_modo", 16, 30, 40, 40, T::rotante, 3, 0},

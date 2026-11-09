@@ -1,6 +1,7 @@
 # D2 — Spolette, impatto e penetrazione
 
-*Volume 2, riferimento tecnico. Versione del gioco 0.73.0, 8/11/2026. Fonti: dossier 16 §2.9, 29 §2, §6.3, §7 e §8, 31 §7.4;
+*Volume 2, riferimento tecnico. Scritto alla 0.73.0 (8/11/2026), riletto alla 0.77.0 (10/11/2026): cambiano solo gli esempi
+della spoletta di prossimità e un limite superato. Fonti: dossier 16 §2.9, 29 §2, §6.3, §7 e §8, 31 §7.4;
 codice in `engine/nucleo/src/armi.cpp` (`sottopasso`, `contatto`, `young_percorso`, `s_young_suolo`), `engine/grafica/src/popolamento.cpp`
 (`urto_corpo`), `engine/app/volo_prova.cpp` (`OstacoliMondo::primo`). Il volo è nel capitolo D1; che cosa fa lo scoppio al bersaglio
 è del capitolo E1 (nodo 74). Nel volume 1: capitolo 9.*
@@ -51,7 +52,7 @@ cella è d'acqua (capitolo E3).
 |---|---|---|
 | `impatto` | scoppia al primo contatto, sul tetto, sulla parete, sul suolo o sull'acqua | KAB-500L, FAB d'uso generale nel modo istantaneo |
 | `ritardo` | entra e scoppia `ritardo_s` dopo il primo contatto (§D2.3.3) | proietti OFZ, BetAB-500ShP, FAB nel modo ritardato |
-| `prossimita` | scoppia vicino al bersaglio (§D2.3.1); a contatto, come a impatto | MIM-23B, aria-aria |
+| `prossimita` | scoppia vicino al bersaglio (§D2.3.1); a contatto, come a impatto | MIM-23B, aria-aria; dalla 0.77 la Kh-58 (entro 5 m [A], più l'impatto) |
 | `quota` | scoppia a quella quota sul suolo, o al leader | FAB-500ShL, SAB |
 
 - **Armamento**: prima di `armamento_s` secondi dallo sgancio, o di `armamento_m` metri di volo per i proietti, la spoletta non è
@@ -133,7 +134,8 @@ Le equazioni di Young (1997) in unità SI, dossier 16 §2.9 [A]:
   sono scatole: niente tetti a falda, finestre, piani.
 - Il percorso nel suolo è una retta con la profondità ridotta, non una curva; il suolo è omogeneo per cella, senza strati.
 - La profondità dell'acqua è una sola per tutto il teatro.
-- Il danno al bersaglio non legge ancora profondità, faccia e `dentro`: scoppia come alla 0.72 nel punto dello scoppio.
+- Dalla 0.74 il danno al bersaglio legge profondità e `dentro` (capitolo E1); coi nastri di prima scoppia come alla 0.72 nel
+  punto dello scoppio.
 - Le spolette di prossimità non sentono pioggia, nubi e suolo (dossier 31 §7.4).
 
 ## D2.7 Casi di prova

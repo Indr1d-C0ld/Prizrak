@@ -172,7 +172,8 @@ sono fatti di contesto; il gioco non ricostruisce quegli scontri (capitolo 9).
 
 Da quattro a cinque (dossier 08 §3.3, PROPOSTA): Anatolia orientale, Stretti turchi, Azerbaigian iraniano, Khuzestan
 con Kharg, e facoltativo Hormuz. Il Golfo sta oltre il raggio senza rifornimento in volo da qualunque base sovietica:
-1250 km da Kyurdamir a Kharg (CALCOLO). Il rifornimento in volo, per ora, non è nel gioco.
+1250 km da Kyurdamir a Kharg (CALCOLO). Il rifornimento in volo non è nel gioco e non ci sarà: è fuori dal progetto (decisione
+dell'utente dell'8/11/2026).
 
 ## Che cosa non c'è ancora
 
