@@ -356,3 +356,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 9/11/2026 | La pagina ARMA tagliata della 0.75 corretta (riga delle laterali); una prova controlla 1120 pagine col carico più lungo | — | nodo 76 |
 | 9/11/2026 | La voce di bordo per ora senza registrazioni (frasi sull'HUD e cicalino): serve una voce italiana femminile con licenza libera | da decidere | nodo 76 |
 | 9/11/2026 | Nodo 76 unito e verificato (19ac243, v0.76.0): 547 prove, impronta B11DD66B7D36DB3C, 15 nastri di riferimento fedeli | — | README |
+| 9/11/2026 | Correzione 0.76.1 unita e verificata (aab8214, v0.76.1): le scritte fisse dell'HUD non coprono più la scala delle prue né fra loro; solo disegno, impronta invariata, nastri fedeli | — | README |
