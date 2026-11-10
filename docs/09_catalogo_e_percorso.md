@@ -375,7 +375,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 | Nodo | Prima del codice | Voci del catalogo che chiude |
 |---|---|---|
 | 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, confermata dall'utente | B78, I1 (IRST, IFF), D27, D30, P7 |
-| 79 | Q2; B3 deciso (un grilletto solo); il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
+| 79 | istruzioni scritte il 10/11 (`docs/07` §6); Q2; B3 deciso (un grilletto solo); il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
 | 80 | Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
 | 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
 | 82 | Q4; decidere C10 | B82, B7, B9, B10, D19 in parte |

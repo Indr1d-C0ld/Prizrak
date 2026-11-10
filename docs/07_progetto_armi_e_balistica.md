@@ -391,6 +391,63 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > Niente commit, tag o push.
 
+#### Nodo 79 — Cannone GSh-301 (0.79.0)
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi, dalla 0.76.0; invariata fino alla 0.78.1), poi:
+>
+> **Compito:** il cannone del Prizrak, tutto il §4 di `docs/08_progetto_puntamento_e_cannone.md` (modi, calore, acqua, usura, munizioni e nastri, mira, sportello, guasti, proietti nel mondo), con §5.1 (modo ВПУ dell'HUD), §5.2 (pagina ARMA), §5.4–§5.6, §6 (vampata, rumore, prove), §7 e la riga 79 del §8, le decisioni 2–6, 9–11 del §10 e il registro (§7 qui sotto). Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** il progetto 08 per intero; il dossier 33 §5 e §6, il 29 §3 (GSh-301, munizioni), il 27 (struttura e danno, per autoaccensione e sportello), il 31 §4.4, il 16 (schegge), il 21 §10.3; la consegna e la sezione del README dei nodi 73 (proietti a punto materiale, contenitore a ordine fisso), 74 (effetti), 75 (riga del cannone nel carico, nastro nel formato), 76 (grilletto a due scatti, ВПУ, sportello in AUTO, modo ВПУ dell'HUD, pagina ARMA), 78 (IRST col telemetro; `designato_aria()` accanto a `designato()`) e della 0.78.1 (il vetro dell'HUD); `app/volo_puntamento.cpp` (dove oggi il grilletto finisce in «NON COLLEGATO: TIRO DEL CANNONE»), `volo_hud.cpp`, `volo_mfd.cpp`, `volo_sensori.cpp`, `irst.*`, `aggancio.*`, `carico.*`, `difesa.*` (`osserva`, `osserva_colonne`, `Ascoltatore`), `prove.*`, `nucleo/armi.*`, `data/armi/{ofz30gsh,ofzt30gsh,br30gsh,bt30gsh}.toml`, `data/comandi/comandi.toml`, `app/comandi_dati.cpp`.
+>
+> **Già deciso, da non rifare:**
+> - **Modi** (decisioni 2 e 3): ОТСЕЧКА 15 colpi e almeno 3 s fra due raffiche; АВТ fino a 3/4 della dotazione con le pause automatiche; УЧЕБ. 7 colpi.
+> - **Nastri** (decisione 4): MISTO di serie senza traccianti, ALTO ESPLOSIVO, PERFORANTE, CON TRACCIANTI; colpi 0, 50, 100, 150. Si scelgono al decollo nella schermata del carico.
+> - **Sportello** (decisione 5): CHIUSO non spara; AUTO si apre al primo scatto, fuoco solo a sportello aperto (0,4 s), si richiude 2 s dopo; APERTO.
+> - **Bossoli e maglie trattenuti** (decisione 6); **nessun effetto dei gas sul motore**, salvo sportello danneggiato (decisione 9); **contro terra come in aria**, il limite è il calore (decisione 11).
+> - **Grilletto (B3, deciso il 10/11):** su joystick e gamepad **un grilletto solo per l'arma scelta**, come sulla cloche del MiG-29: un'azione nuova dei comandi che vale `grilletto` se il ВПУ è inserito e altrimenti `sgancio`, risolta **prima** del nastro (il nastro tiene i bit 53, 54 e quello dello sgancio di oggi, nessun bit nuovo). Sul TCA va sul pulsante che oggi sgancia (il grilletto davanti), sul gamepad sul clic della levetta destra; sulla tastiera restano `Left Alt`, `Left Ctrl` e `Spazio`. Tutto rimappabile; mascherina, scheda comandi e appendice A aggiornate. La combinazione `Alt+M` a grilletto tenuto è già sistemata dal nodo 76.
+> - **Radar**: non c'è fino al nodo 80. La riga «radar» fra le sorgenti di distanza resta prevista e spenta.
+>
+> **Che cosa fare:**
+> 1. **Il cannone** (`app/cannone.*`, nuovo; `data/armi/gsh301.toml`): cadenza con la sua salita, i tre modi, il conto dei colpi e del nastro colpo per colpo, la massa che scende e il baricentro; indice della canna, acqua, pausa automatica («ПАУЗА»), autoaccensione, usura, vibrazioni sull'avionica (§4.2); i guasti del §4.6. Le estrazioni da un generatore a contatore col seme della sortita, mai dall'orologio.
+> 2. **I proietti** col motore del nodo 73, nel contenitore a ordine fisso; dispersione dal seme; urto contro corpi del mondo, mezzi e aerei con gli effetti del nodo 74; traccianti come luce; inesplosi e frammenti che restano nello stato del teatro come prove (§4.7).
+> 3. **La mira** (§4.4), al livello del §2: una marca sull'HUD costruita **facendo volare il proietto del gioco**, come l'indice di sgancio fa con la bomba. Sorgenti di distanza scelte da sole e scritte sull'HUD: laser dell'IRST (in aria, e contro il suolo: `max_terra_m` è nei dati e va collegato), laser della torretta, quota e beccheggio, base del bersaglio, griglia. Croce mobile con la scala della distanza; дорожка senza traccia; marca contro terra con ПР e ОТВ; griglia. **Il disegno non tocca lo stato**: croce, дорожка e marca si calcolano nel disegno; ПР e la pausa sono stato e si calcolano nel passo. Tutto dentro il vetro dell'HUD della 0.78.1 e senza coprire le scale.
+> 4. **Il designato d'aria**: il cannone è il primo che lo usa. Unisci `designato_aria()` e `designato()` solo se il consenso e l'indice delle bombe restano bit per bit quelli di oggi; altrimenti lasciali accanto e dillo.
+> 5. **Sportello, resistenza, rinculo** (§4.5): la resistenza dello sportello aperto, il rinculo coi suoi momenti che il fly-by-wire compensa in ritardo, i guasti dello sportello, il ghiaccio. Il rinculo si misura in una prova.
+> 6. **Firma e prove** (§6): la vampata come luce per `osserva` e `osserva_colonne`, il rumore in un canale «udito» per siti e colonne, i traccianti; colpi, dove, chi ha visto o sentito nel debriefing; una raffica sentita o un proietto da 30×165 a terra entrano nella catena delle prove e dell'escalation.
+> 7. **In cabina**: HUD in modo ВПУ con la mira, i colpi in quarti e in numero, «ПАУЗА», lo sportello; pagina ARMA col cannone completo (colpi, nastro, modo, sportello, indice della canna, acqua); la voce («CANNONE: PAUSA», «CANNONE CALDO», «SPORTELLO BLOCCATO», «ACQUA FINITA», «MUNIZIONI: UN QUARTO»); il suono della raffica.
+>
+> **Regola:** `cannone_079`, spenta per i nastri < 0.79 e fuori dal nastro: con la regola spenta il grilletto fa quello che fa alla 0.78 (apre lo sportello e dice «NON COLLEGATO»). I nastri di prima non premono il grilletto o lo premono senza fuoco: devono restare fedeli. Il pilota di prova non spara: l'impronta non dovrebbe cambiare; se cambia, misura e scrivi perché.
+>
+> **Ricerca (voce Q2 del catalogo):** resistenza dello sportello, dispersione della raffica, salita alla cadenza: puoi cercare documentazione pubblica, dicendolo; quello che non si trova resta STIMA dichiarata.
+>
+> **Filtro:** è il nodo su cui il progetto 08 §9 avverte di più. Il livello è quello di gioco del §2: una marca fatta volando il proietto del gioco, soglie e tempi dei dossier, nessuna legge di tiro più fine. **Se una risposta viene bloccata, quel pezzo si ferma e si riferisce, senza riformulare, dividere né spostarlo**; il resto del nodo va avanti solo se non dipende da quel pezzo, e la consegna dice che cosa manca.
+>
+> **Prove:**
+> - raffiche nei tre modi, i 3 s, i 3/4, le pause; calore, acqua finita, autoaccensione e usura a seme fisso;
+> - colpi e nastro colpo per colpo, massa e baricentro;
+> - sportello CHIUSO, AUTO e APERTO, il ritardo di 0,4 s, la firma, la resistenza; bloccato e lento;
+> - rinculo misurato (decelerazione e imbardata) e compensato;
+> - marca contro terra su un bersaglio fermo: lo scarto dei colpi dentro la dispersione; croce mobile contro un bersaglio che vira; ogni sorgente di distanza e il passaggio dall'una all'altra; ПР e ОТВ;
+> - urto su un corpo del mondo, un mezzo e un aereo, con l'effetto giusto per OFZ e BR;
+> - vampata vista di notte, raffica sentita, proietti a terra fra le prove, debriefing;
+> - il grilletto unico: col ВПУ inserito spara il cannone, senza sgancia; il nastro lo rifà uguale;
+> - le scritte dell'HUD in ВПУ dentro il vetro e senza sovrapposizioni, avvisi compresi (scritta su scritta e scritta su scala); la pagina ARMA dentro l'MFD;
+> - determinismo (due corse uguali bit per bit con raffiche); nastri di riferimento fedeli; impronta misurata.
+>
+> **Manuale:**
+> - volume 1: capitolo 9 (il cannone: uso, modi, mira, limiti, che cosa costa in firma e in prove), capitolo 2 e 3 (cabina, HUD in ВПУ), capitolo del carico (nastri), appendice A, mascherina e scheda comandi (il grilletto unico);
+> - volume 2: la scheda del GSh-301 e dei proietti, D1 e D2 dove cambiano, E1 per i danni, `A1_motore.md` (tabella delle regole alla 0.79.0);
+> - volume 3 capitolo 7 dove parla del cannone; indici e glossario.
+>
+> **Finito vuol dire:**
+> - `engine/costruisci.sh` verde;
+> - impronta misurata e scritta;
+> - nastri fedeli; un nastro nuovo `v0.79.0_pilota.prz` con la riga per il `LEGGIMI.txt`;
+> - sezione del nodo nel README;
+> - consegna in `nodo_79_consegna.md`, con le istantanee dell'HUD in ВПУ (croce mobile, дорожка, marca contro terra, griglia, «ПАУЗА») e della pagina ARMA, i numeri nuovi con la loro natura, le ricerche fatte e le voci «visto e non toccato».
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -485,3 +542,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 10/11/2026 | Chi ha il Parol' fra i sovietici, tipo per tipo: STIMA («comune a tutte le forze sovietiche» [M]); i MiG-21 della NVA e i civili non rispondono e restano ignoti | S | 32 §7, `iff_parol.toml` |
 | 10/11/2026 | B3, grilletto del cannone su joystick e gamepad: un grilletto solo per l'arma scelta, come sulla cloche del MiG-29 (cannone se il ВПУ è inserito, altrimenti lancio o sgancio); tastiera con i due tasti separati; i bit del nastro non cambiano. Scelta lasciata dall'utente all'orchestratore | G | nodo 79, docs/09 B3 |
 | 10/11/2026 | Correzione 0.78.1 unita e verificata (v0.78.1): il vetro dell'HUD disegnato, una lastra col telaio fuori dal campo e i bracci fino all'unità di proiezione; forma e misure PROPOSTA DI GIOCO (del combinatore dell'ILS-31 non si è trovato niente); la marca della guida d'atterraggio scende quando c'è un avviso. Solo disegno, circa 0,15 ms a fotogramma; 588 prove, impronta B11DD66B7D36DB3C invariata, 18 nastri e «Porta aperta» fedeli | G | README |
+| 10/11/2026 | Istruzioni del nodo 79 (cannone GSh-301): tutto il §4 del progetto 08; regola `cannone_079`; grilletto unico (B3); il designato d'aria unito a quello di terra solo se le bombe restano bit per bit | — | §6 |
