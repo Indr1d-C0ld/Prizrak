@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato al 10/11/2026: motore alla **0.78.0** in `main`, nodo 78 chiuso; il prossimo è la correzione 0.78.1 (vetro dell'HUD, I10), poi il nodo 79. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato al 10/11/2026: motore alla **0.78.1** in `main`, nodo 78 chiuso e vetro dell'HUD disegnato; il prossimo è il nodo 79 (cannone). Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -163,7 +163,7 @@ Questioni da sciogliere dentro i nodi:
 | D30 | In ATT-ZEM un avviso largo quanto il vetro attraversa la linea del nastro della quota (e sfiora quello della velocità): la prova della 0.77.1 controlla scritta su scritta, non scritta su scala. Si legge lo stesso | sessione dei post, istantanea `avviso_att_zem.png` | chiuso con la 0.78.0: l'avviso sta fra i due nastri (24 lettere per cinque righe), la prova controlla anche scritta su scala |
 | D31 | `difesa.cpp`: l'`else rsbn_.f_ghz = 0.0` sta sotto la riga del radar meteo; senza quel file si azzererebbe l'RSBN (coi dati del gioco non succede) | consegna 78 | DA FARE |
 | D32 | Eventi d'ascolto: «Relyef identificato» e «Il Relyef è stato ascoltato per … s» escono per qualunque apparato; `ascolta` dà un solo nome se due apparati sono sentiti insieme | consegna 78 | DA FARE con una regola (cambia il testo degli eventi dei nastri) |
-| D33 | HUD: la marca della guida d'atterraggio a un punto dalla riga d'avviso; un avviso lungo interrompe la fascia di ВС e il cerchio di ОПТ, e passa sopra la linea dell'orizzonte | consegna 78 | limite dichiarato; da rivedere col vetro (I10) |
+| D33 | HUD: la marca della guida d'atterraggio a un punto dalla riga d'avviso; un avviso lungo interrompe la fascia di ВС e il cerchio di ОПТ, e passa sopra la linea dell'orizzonte | consegna 78 | IN PARTE con la 0.78.1: la marca della guida non si sovrappone più all'avviso. Orizzonte, fascia di ВС e cerchio di ОПТ sotto un avviso lungo restano: l'alternativa (fascia e cerchio a tratti ai lati dell'avviso) cambia un simbolo e la decide l'utente |
 | D34 | IRST senza guasti né danni (non è un apparato dell'avionica, nessun raffreddamento); col brandeggio dei tasti l'anello del casco non arriva ai 20°/s | consegna 78 | DA FARE (F1) |
 
 ### 4.E Mondo e intelligenze
@@ -257,7 +257,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | I7 | Ridisegno dei pulsanti del TCA | mem | alla fine, scelta dell'utente |
 | I8 | Vista F4; tavole col vecchio arco della calotta | 03 §7 | DA VERIFICARE |
 | I9 | Distanza passiva senza laser; i simboli dell'ILS-31 non applicati | README 12 | DA FARE |
-| I10 | **Il vetro dell'HUD disegnato**: il combinatore inclinato con cornice e supporti, sul modello dell'ILS-31, che coincide col campo dell'HUD di oggi (240 × 226 punti; il cursore si ferma al suo bordo dalla 0.77.1). Tinta appena percettibile, tutto leggibile come adesso; solo disegno, nessuna regola. L'HUD nel casco è stato scartato (§4.S) | utente, 10/11 | DA FARE: correzione 0.78.1, dopo il nodo 78 e prima del cannone |
+| I10 | **Il vetro dell'HUD disegnato**: il combinatore inclinato con cornice e supporti, sul modello dell'ILS-31, che coincide col campo dell'HUD di oggi (240 × 226 punti; il cursore si ferma al suo bordo dalla 0.77.1). Tinta appena percettibile, tutto leggibile come adesso; solo disegno, nessuna regola. L'HUD nel casco è stato scartato (§4.S) | utente, 10/11 | chiuso con la 0.78.1; forma PROPOSTA DI GIOCO. Restano: le tavole di `tools/stile/tavola3_cockpit.py` coi vecchi fili dell'unità; il modello esterno senza HUD; i numeri della scala di beccheggio tagliati al bordo della lastra |
 
 ### 4.L Grafica
 
@@ -382,7 +382,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 | 83 | Q5; scrivere il progetto, che oggi non esiste | B83, D20, I1, E11, P2 (D4) |
 | 84 | Q6; conferma C2 | B84, D19 |
 
-Dopo il nodo 78 e prima del 79: correzione 0.78.1 col vetro dell'HUD (I10).
+Dopo il nodo 78 e prima del 79: correzione 0.78.1 col vetro dell'HUD (I10). **Fatta il 10/11/2026.**
 
 Alla fine della tappa: rilettura del manuale contro il motore (P4), con la correzione che ne esce.
 
