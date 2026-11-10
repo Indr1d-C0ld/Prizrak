@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato al 10/11/2026: motore alla **0.77.1** in `main`, nodo 77 chiuso e corretto; il prossimo è il nodo 78 (istruzioni in `docs/07` §6). Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato al 10/11/2026: motore alla **0.78.0** in `main`, nodo 78 chiuso; il prossimo è la correzione 0.78.1 (vetro dell'HUD, I10), poi il nodo 79. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -84,7 +84,7 @@ Ordine A, deciso dall'utente l'8/11/2026 (`docs/08` §8). Le istruzioni dei nodi
 | Sigla | Nodo | Contenuto | Dipende da | Stato |
 |---|---|---|---|---|
 | B77 | 77 | Guidate aria-superficie: Kh-29T e KAB-500Kr (TV), KAB-1500L, Kh-58 col localizzatore e la memoria, codici laser. Kh-29L fuori dal carico | 73–76 | **chiuso, v0.77.0**: 564 prove, impronta invariata, nastri fedeli |
-| B78 | 78 | IRST e casco: firma IR degli aerei, modi ВС, ОПТ, ШЛЕМ, Фи0, telemetro, lista aria, pagina ВОЗД., IFF Parol' che emette. Regola `sensori_078` | 76 | DA FARE |
+| B78 | 78 | IRST e casco: firma IR degli aerei, modi ВС, ОПТ, ШЛЕМ, Фи0, telemetro, lista aria, pagina ВОЗД., IFF Parol' che emette. Regola `sensori_078` | 76 | **chiuso, v0.78.0**: 584 prove, impronta invariata, nastri fedeli |
 | B79 | 79 | Cannone GSh-301: modi, calore, acqua, usura, nastri, mira con le sorgenti, sportello AUTO, rinculo, guasti, vampata e rumore. Regola `cannone_079` | 73–76, 78 | DA FARE |
 | B80 | 80 | Radar aria-aria sul modello dell'N010 (anacronismo dichiarato): ОБЗ, СНП, РНП, АТК, settori, potenza ridotta, emissione ascoltata, ЗРП; IFF PERICOLO; il comando PUL. Regola `radar_080` | 78, 79 | DA FARE |
 | B81 | 81 | Missili aria-aria: R-60M, R-13M, R-73, R-27R; aggancio del cercatore, ПР e zone, lancio dalle baie. Regola `aria_aria_081` | 75, 78, 80 | DA FARE |
@@ -157,10 +157,14 @@ Questioni da sciogliere dentro i nodi:
 | D25 | Non scritto da nessuna parte: quante KAB-500Kr per baia e la sua finestra; se la spoletta МГН/ЗАМ si sceglie per le guidate; quando esce «ПРГ: AGGANCIO LASCIATO» e quando «NESSUN RADAR SOTTO IL CURSORE» | nota del manuale 77 | chiuso con la 0.77.1: scritto nel manuale (9.13, D1) |
 | D22 | Opzioni: gamepad e tastiere dedicate non si configurano; la scheda joystick cambia solo il primo dispositivo; `--replay` non legge le opzioni; una copia personale vecchia dei comandi non prende i tasti nuovi | README 46 | DA FARE (I5) |
 | D26 | L'editor non scrive `[carico]` e lo toglie a una missione che lo aveva (`DatiMissione::in_toml`) | consegna 0.77.1 | DA FARE |
-| D27 | L'aiuto del selettore STAZ. dice ancora «NON COLLEGATO … ARRIVA COL NODO 76» (`volo_comandi.cpp`) | consegna 0.77.1 | DA FARE col nodo 78 |
+| D27 | L'aiuto del selettore STAZ. dice ancora «NON COLLEGATO … ARRIVA COL NODO 76» (`volo_comandi.cpp`) | consegna 0.77.1 | chiuso con la 0.78.0 |
 | D28 | KAB-500Kr: la finestra di sgancio non è misurata (vale il ПР); la spoletta ritardata è nel file ma dalla cabina non si sceglie per le guidate | consegna 0.77.1 | DA DECIDERE: collegare il tasto o togliere il modo dal file |
 | D29 | Negli angoli bassi dell'HUD il cursore sta sopra le scritte fisse (M, G, manetta), che lo coprono in parte | consegna 0.77.1 | limite dichiarato |
-| D30 | In ATT-ZEM un avviso largo quanto il vetro attraversa la linea del nastro della quota (e sfiora quello della velocità): la prova della 0.77.1 controlla scritta su scritta, non scritta su scala. Si legge lo stesso | sessione dei post, istantanea `avviso_att_zem.png` | DA FARE col nodo 78 (scelta dell'utente del 10/11) |
+| D30 | In ATT-ZEM un avviso largo quanto il vetro attraversa la linea del nastro della quota (e sfiora quello della velocità): la prova della 0.77.1 controlla scritta su scritta, non scritta su scala. Si legge lo stesso | sessione dei post, istantanea `avviso_att_zem.png` | chiuso con la 0.78.0: l'avviso sta fra i due nastri (24 lettere per cinque righe), la prova controlla anche scritta su scala |
+| D31 | `difesa.cpp`: l'`else rsbn_.f_ghz = 0.0` sta sotto la riga del radar meteo; senza quel file si azzererebbe l'RSBN (coi dati del gioco non succede) | consegna 78 | DA FARE |
+| D32 | Eventi d'ascolto: «Relyef identificato» e «Il Relyef è stato ascoltato per … s» escono per qualunque apparato; `ascolta` dà un solo nome se due apparati sono sentiti insieme | consegna 78 | DA FARE con una regola (cambia il testo degli eventi dei nastri) |
+| D33 | HUD: la marca della guida d'atterraggio a un punto dalla riga d'avviso; un avviso lungo interrompe la fascia di ВС e il cerchio di ОПТ, e passa sopra la linea dell'orizzonte | consegna 78 | limite dichiarato; da rivedere col vetro (I10) |
+| D34 | IRST senza guasti né danni (non è un apparato dell'avionica, nessun raffreddamento); col brandeggio dei tasti l'anello del casco non arriva ai 20°/s | consegna 78 | DA FARE (F1) |
 
 ### 4.E Mondo e intelligenze
 
@@ -244,7 +248,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| I1 | Comandi del cockpit ancora scollegati: PROGR., DISTURBO, IFF PERICOLO, IRST, modo vicino, IFF | README 0.72.4, 76 | si chiudono coi nodi 78, 80, 83 |
+| I1 | Comandi del cockpit ancora scollegati: PROGR., DISTURBO, IFF PERICOLO (IRST, modo vicino e IFF collegati con la 0.78.0) | README 0.72.4, 76 | si chiudono coi nodi 78, 80, 83 |
 | I2 | Carta: testo delle annotazioni, annotare in volo, legenda e filtri salvati, annotazioni nel replay, nomi del catalogo su PIAN e CART | README 22, 18 | DA FARE |
 | I3 | Simbologia della carta: molti segni sovietici sono STIMA; ferrovie dismesse; autostrade non controllate tratto per tratto | 20 | ricerca |
 | I4 | Cartellini sul mondo, sull'HUD, sulla carta e dentro gli schermi | README 44 | DA FARE |
@@ -302,7 +306,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 |---|---|---|
 | P1 | Nodo 77: volume 1 capitoli 2, 3, 7, 9; volume 2 schede delle armi, D1, D2; glossario; con A7–A10 | chiuso con la 0.77.0 |
 | P6 | Visto dalla sessione del manuale e non toccato: `E1_danni.md` riga 28 (incendiarie «non si sganciano ancora»); `A1_motore.md` riga 465 (impronta del nodo 75); intestazione di `A_tasti.md` ferma alla 0.72.0, righe di `Spazio` e AGGANCIO senza guidate e ПРГ; `15_replay.md` (i lanci del Prizrak ora sono armi) | chiuso con la 0.77.1 |
-| P7 | `A1_motore.md` §A1.3.7–§A1.3.8: tabelle delle regole ferme alla 0.73.0; indici del manuale fermi alla 0.77.0 | DA FARE col nodo 78 |
+| P7 | `A1_motore.md` §A1.3.7–§A1.3.8: tabelle delle regole ferme alla 0.73.0; indici del manuale fermi alla 0.77.0 | chiuso con la 0.78.0 |
 | P2 | Volume 2: D3 (aria-aria) col nodo 81, D4 (contromisure) col nodo 83 | DA FARE nei nodi |
 | P3 | Volume 3, capitolo 7: fermo alla 0.72.6 | DA FARE (A8, A10) |
 | P4 | Rilettura dei tre volumi contro il motore, come quella che ha prodotto la 0.73.1 | DA FARE alla fine del programma armi |
@@ -371,7 +375,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 | Nodo | Prima del codice | Voci del catalogo che chiude |
 |---|---|---|
 | 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, confermata dall'utente | B78, I1 (IRST, IFF), D27, D30, P7 |
-| 79 | Q2; decidere B3 | B79 |
+| 79 | Q2; decidere B3; il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
 | 80 | Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
 | 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
 | 82 | Q4; decidere C10 | B82, B7, B9, B10, D19 in parte |
