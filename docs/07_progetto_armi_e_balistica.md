@@ -448,6 +448,63 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > Niente commit, tag o push.
 
+#### Nodo 80 — Radar aria-aria (0.80.0)
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi, dalla 0.76.0; invariata fino alla 0.79.0), poi:
+>
+> **Compito:** il radar aria-aria del Prizrak sul modello dell'N010 (decisione 7 del progetto 08: per tutto il periodo, anacronismo dichiarato), cioè la riga 80 del §8 di `docs/08_progetto_puntamento_e_cannone.md` con §3.1–§3.6 (il radar nella catena d'aggancio: stati, qualità, passaggi fra sensori, lista aria), §4.4 (la sorgente «Р» della mira del cannone), §5.1, §5.2, §5.4–§5.6 (HUD, pagine, selettori, tasti, voce), §6.1 (emissioni) e §7. Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** il progetto 08 per intero; il dossier 33 §3 (radar, modi, settori, tempi) e §6, il 02 §3 e §6.3 (radar di bordo, Lazur'/Biryuza), il 06 §5; la consegna e la sezione del README dei nodi 76 (catena d'aggancio, HUD, pagina ARMA), 78 (IRST, modi vicini, casco, lista aria, pagina ВОЗД., IFF Parol', `designato_aria()`) e 79 (cannone: `calcola_mira_cannone`, sorgenti di distanza, `designato_cannone()`), e della 0.78.1 (vetro dell'HUD); `nucleo/radar.*` (il radar che c'è già per i siti: equazione, lobi, `Radar::chi_copre`, notch se c'è), `app/aggancio.*`, `irst.*`, `volo_sensori.cpp`, `volo_cannone.cpp`, `volo_hud.cpp`, `volo_mfd.cpp`, `volo_comandi.cpp` (i comandi ancora «NON COLLEGATO»: IFF PERICOLO, PUL), `difesa.*` (`Ascoltatore`, `DatiRelyef`, l'IFF ascoltato del nodo 78), `caccia.*` (la Beryoza e la reazione), `avionica.*` (POT.RID del 0.72.4), `data/sensori/`, `data/radar/`.
+>
+> **Già deciso, da non rifare:**
+> - **Modello N010**, antenna a fessure, per tutto il periodo; i numeri dal dossier 33 §3 e dal 02 §3, con la loro natura ([M], [B], STIMA). I limiti veri restano: non si allarga il settore né la portata perché farebbe comodo.
+> - **Modi**: ОБЗ (scoperta), СНП (inseguimento durante la scansione, fino a 10 tracce), РНП (inseguimento continuo di una), АТК; ЗРП. Gli stati comuni sono quelli del §3.3 (CERCA, INSEGUE, AGGANCIATO, MEMORIA, PERSO).
+> - **Passaggi** (§3.5): IRST → radar per avere la distanza lontano (0,5 s; da lì si emette); radar → IRST per smettere di emettere (0,5–1 s, se l'IRST lo vede); casco → radar. **Radar → terra non si passa**: nessun modo aria-superficie del radar.
+> - **Il radar parte spento** e in silenzio, come la leva dell'IRST: accenderlo è una scelta del pilota e ha un prezzo. Le missioni sono a basso profilo: ogni emissione è ascoltata e scritta nel debriefing, ed entra nella catena delle prove e dell'escalation come le altre.
+> - **Il designato d'aria resta accanto a quello di terra** (catalogo D36): si uniscono col nodo 81. Il radar scrive in `designato_aria()` come l'IRST.
+> - **Nessun missile**: i missili aria-aria sono il nodo 81. Qui il radar scopre, insegue, aggancia, misura, dà la distanza al cannone e illumina solo come emissione ascoltata. Le zone di lancio e il trapezio non si fanno.
+> - **I caccia NATO non hanno ancora RWR né armi vere** (nodo 82): qui serve solo il gancio (chi è agganciato lo «sa», come dato che il nodo 82 leggerà).
+>
+> **Che cosa fare:**
+> 1. **Il radar** (`app/radar_bordo.*`, nuovo; `data/radar/prizrak_radar.toml`): scansione a barre nel settore scelto, tempo di quadro, portata di scoperta e d'aggancio per firma e aspetto (in avvicinamento e in allontanamento), guardando in alto e in basso col clutter del suolo, la tacca Doppler (notch) per chi vola al traverso, la linea di vista col terreno. Riusa `nucleo/radar.*` dove serve invece di una seconda equazione. Estrazioni solo dal generatore a contatore col seme della sortita.
+> 2. **Modi e tracce**: ОБЗ, СНП fino a 10 tracce con la loro qualità, РНП su una, АТК, ЗРП; tempi d'aggancio dal dossier; memoria e perdita. Le tracce entrano nella lista aria e nella pagina ВОЗД. del nodo 78, distinte per sorgente; con l'IFF Parol' restano amico, ignoto, e la classe (mai il tipo, come l'IRST, salvo ciò che il radar vero dà).
+> 3. **Settori e potenza ridotta**: la scelta del settore in azimut e in elevazione e del numero di barre; la potenza ridotta (POT.RID c'è dal 0.72.4: collegala al radar) che accorcia la portata e la distanza a cui si è ascoltati.
+> 4. **Emissione**: il radar acceso è sentito dagli ascoltatori NATO come il Relyef (lobo principale e lobi laterali, distanza per potenza), in scoperta e in aggancio; la Beryoza dei caccia amici e dei «nostri» lo sente; chi è agganciato riceve il segnale d'aggancio. Tutto nel debriefing («il radar è stato ascoltato per … s da …») e nelle prove.
+> 5. **La mira del cannone dal radar**: la sorgente «Р» del nodo 79, oggi prevista e spenta, si accende col radar agganciato (±10 m, §4.4), col suo posto nell'ordine delle sorgenti.
+> 6. **In cabina**: il comando **PUL** (va trovato un posto nel cockpit: oggi non l'ha) e l'**IFF PERICOLO** (voce I1 del catalogo); il selettore del modo e del settore; HUD in ATT-VOZ con le tracce del radar, il settore, l'emissione accesa ben visibile; pagina ВОЗД. col quadro del radar (distanza–azimut, tracce, settore, modo); pagina RCS con «radar in emissione»; la voce. Tutto dentro il vetro dell'HUD e senza sovrapposizioni: l'HUD in ATT-VOZ e in ВПУ è già affollato (catalogo D33 e D39), quindi **aggiungi il minimo** e segnala che cosa resta stretto; il riordino d'insieme è la correzione 0.80.1, non tua.
+> 7. **Guasti e danni**: il radar è un apparato dell'avionica (alimentazione, raffreddamento, guasto, danno al muso), a differenza dell'IRST di oggi (D34: se è poco lavoro, porta anche l'IRST fra gli apparati, dietro la regola nuova; se no lascialo e dillo).
+>
+> **Regola:** `radar_080`, spenta per i nastri < 0.80 e fuori dal nastro: con la regola spenta PUL e IFF PERICOLO dicono «NON COLLEGATO» come alla 0.79. Tasti e bit: usa i bit liberi 60–63 solo se servono comandi nuovi in volo, e dichiarali; i nastri di prima devono restare fedeli. Il pilota di prova non accende il radar: l'impronta non dovrebbe cambiare; se cambia, misura e scrivi perché.
+>
+> **Ricerca (voce Q1 del catalogo):** settori, barre, tempi di quadro e d'aggancio dell'N010 e dell'N019: puoi cercare documentazione pubblica, dicendolo; quello che non si trova resta STIMA dichiarata.
+>
+> **Filtro:** il livello è quello di gioco del §2 del progetto 08: equazione radar semplice, portate e tempi dei dossier, niente tecniche di elaborazione del segnale né contromisure (nodo 83). **Se una risposta viene bloccata da un filtro di sicurezza, quel pezzo si ferma e si riferisce. Non si riformula, non si divide e non si sposta in un'altra sessione per farlo passare.** Il resto del nodo va avanti solo se non dipende da quel pezzo, e la consegna dice che cosa manca.
+>
+> **Prove:**
+> - portata di scoperta e d'aggancio contro le tabelle dei dossier, per firma e aspetto; guardando in basso; il notch; il terreno che copre;
+> - scansione, settori e barre, tempo di quadro; СНП con più di 10 bersagli; РНП, memoria, perdita; ЗРП;
+> - passaggi IRST → radar e radar → IRST coi loro tempi; casco → radar; radar → terra rifiutato;
+> - potenza ridotta: portata e distanza d'ascolto;
+> - emissione ascoltata in scoperta e in aggancio, lobi, debriefing e prove; il radar spento non è sentito da nessuno;
+> - la sorgente «Р» nella mira del cannone e il passaggio dall'una all'altra;
+> - PUL e IFF PERICOLO collegati; guasto e danno del radar;
+> - le scritte dell'HUD e la pagina ВОЗД. dentro vetro e MFD, senza sovrapposizioni (scritta su scritta e scritta su scala), avvisi compresi;
+> - determinismo (due corse uguali bit per bit col radar acceso); regola spenta; nastri di riferimento fedeli; impronta misurata.
+>
+> **Manuale:**
+> - volume 1: il radar nei capitoli di cabina, HUD, sensori e armi (uso, modi, settori, che cosa costa accenderlo), appendice A, sigle, mascherina e scheda comandi;
+> - volume 2: la scheda del radar, le portate misurate nel gioco, le emissioni, `A1_motore.md` (tabella delle regole alla 0.80.0);
+> - volume 3 dove parla del radar e dell'anacronismo dichiarato; indici e glossario.
+>
+> **Finito vuol dire:**
+> - `engine/costruisci.sh` verde;
+> - impronta misurata e scritta;
+> - nastri fedeli (i 19 di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz`); un nastro nuovo `v0.80.0_pilota.prz` con la riga per il `LEGGIMI.txt`;
+> - sezione del nodo nel README;
+> - consegna in `nodo_80_consegna.md`, con le istantanee (HUD col radar in ОБЗ, СНП e РНП, pagina ВОЗД. col quadro, pagina RCS con l'emissione, mira del cannone con «Р»), i numeri nuovi con la loro natura, le ricerche fatte, le scelte tue da guardare e le voci «visto e non toccato».
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -547,3 +604,6 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 10/11/2026 | Cannone, numeri: [M] cadenza 1500 colpi/min, 0,7 l d'acqua, 3 s fra le raffiche, 3/4, 7 colpi in УЧЕБ., croce sotto 1200 m; il resto (calore e soglie, dispersione 5 mrad, guasti, volata, sportello 0,03 m², vampata 2000 m², rumore 4 km, danni agli aerei) STIMA dichiarata in `gsh301.toml`. Q2 cercata in rete senza esito | D, S | nodo 79, `data/armi/gsh301.toml` |
 | 10/11/2026 | Scelte del sottoagente accettate: `gsh301.toml` in `data/armi/` con `tipo = "cannone"`, saltato dall'armeria; nel nucleo `Aereo::forza_esterna` (spenta non entra nei conti), `Proietti::togli` e `svuota`; un proietto in un campo non libera le armi NATO (solo entro 60 m da un elemento di un sito), la raffica sentita mette in allerta; i proietti a terra sono una prova solo se qualcuno ha motivo di cercare; il grilletto unico risolto prima del volo e del nastro | G | nodo 79 |
 | 10/11/2026 | Lasciate all'utente: l'autoaccensione solo a calcolatore spento o guasto (D35) e il disegno dell'HUD in ВПУ (D39). Rimandati: l'unione dei designati al nodo 81 (D36), l'M-kill dei carri (D37), strutture, cassetta, usura fra le sortite (D38), il suono vero del colpo (D40) | — | docs/09 D35–D40 |
+| 10/11/2026 | D35, autoaccensione del cannone: resta com'è (pause, 3 s e 3/4 nel calcolatore; l'autoaccensione solo a calcolatore spento o guasto). Consiglio dell'orchestratore accettato dall'utente | U | docs/09 D35 |
+| 10/11/2026 | Ordine dei lavori accettato dall'utente: nodo 80 subito in un sottoagente; il riordino dell'HUD (D33, D39) in una correzione 0.80.1 dopo il radar; D37 (carro relitto per colpi da 30 mm) col nodo 82; il dossier 34 del rifornimento in volo in parallelo, sola ricerca | U | docs/09 |
+| 10/11/2026 | Istruzioni del nodo 80 (radar aria-aria sul modello dell'N010): regola `radar_080`; il radar parte spento; nessun missile né modo aria-superficie; designati ancora accanto; PUL e IFF PERICOLO collegati; sorgente «Р» del cannone | — | §6 |
