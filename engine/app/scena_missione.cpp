@@ -950,7 +950,8 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 break;
             }
             // in missione R non riparte: la missione finisce da sola 4 s dopo lo schianto o l'abbattimento
-            const ComandiBanco cv = RegistroComandi::puliti(c);
+            ComandiBanco cv = RegistroComandi::puliti(c);
+            RegistroComandi::risolvi_grilletto_arma(cv, volo_->vpu(), grilletto_arma_tenuto_);   // 0.79, B3: prima del volo e del nastro
             if (c.visiera) volo_->cambia_visiera();   // come la lampada: non è sul nastro
             if (c.luce_cabina) volo_->cambia_luce_cabina();   // non è sul nastro: non tocca la simulazione
             volo_->passo(cv, dt);

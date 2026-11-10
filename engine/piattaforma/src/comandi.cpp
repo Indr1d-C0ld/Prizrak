@@ -98,7 +98,7 @@ Comandi Comandi::predefiniti() {
     tca.nome = "T.A320";
     tca.asse_pedaliera = 2, tca.asse_manetta = 3, tca.inverti_manetta = true, tca.cappello = 0;
     tca.zona_cloche = 0.02, tca.curva_cloche = 1.5, tca.zona_pedaliera = 0.06, tca.curva_pedaliera = 1.5;
-    tca.pulsanti = {{0, Azione::sgancio}, {3, Azione::autopilota_fuori}, {2, Azione::aggancio}, {1, Azione::laser}, {10, Azione::baie}, {11, Azione::torretta}, {12, Azione::asservire}, {15, Azione::campo_ciclo},
+    tca.pulsanti = {{0, Azione::grilletto_arma}, {3, Azione::autopilota_fuori}, {2, Azione::aggancio}, {1, Azione::laser}, {10, Azione::baie}, {11, Azione::torretta}, {12, Azione::asservire}, {15, Azione::campo_ciclo},
                     {14, Azione::canale}, {13, Azione::lento}, {6, Azione::postbruciatore}, {5, Azione::orizzonte}, {4, Azione::quota}, {7, Azione::mfd_attivo}, {8, Azione::bersaglio_dopo}, {9, Azione::pausa}};
     c.joystick.push_back(std::move(tca));
     c.joystick.push_back({});
@@ -121,7 +121,7 @@ Comandi Comandi::predefiniti() {
                           {SDL_GAMEPAD_BUTTON_EAST, Azione::laser},
                           {SDL_GAMEPAD_BUTTON_WEST, Azione::scatto},
                           {SDL_GAMEPAD_BUTTON_LEFT_STICK, Azione::baie},
-                          {SDL_GAMEPAD_BUTTON_RIGHT_STICK, Azione::sgancio}};
+                          {SDL_GAMEPAD_BUTTON_RIGHT_STICK, Azione::grilletto_arma}};
     return c;
 }
 

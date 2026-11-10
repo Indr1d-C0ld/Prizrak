@@ -74,6 +74,9 @@ struct ComandiBanco {
     // nodo 76 (docs/08 §5.5 e §7): il grilletto del cannone e il primo scatto, tenuti; il brandeggio che va al cursore dell'HUD (lo decide il
     // volo dalla vista e dal dispositivo, e il nastro lo tiene); il modo di combattimento vicino, la griglia e l'interrogazione IFF, al fronte
     bool grilletto = false, primo_scatto = false, cursore_hud = false;
+    // nodo 79 (B3): il grilletto unico di joystick e gamepad, tenuto. Non va sul nastro: prima del volo diventa `grilletto` se il ВПУ è inserito,
+    // se no `sgancio` al fronte (risolvi_grilletto_arma, replay.hpp)
+    bool grilletto_arma = false;
     bool modo_vicino = false, griglia = false, iff = false;
     bool blocco_appunti = false;  // apre e chiude il blocco in cabina. Sul nastro: i clic lì sopra sono suoi
     bool luce_cabina = false;     // la lampada rossa. Non tocca la simulazione: il nastro non la tiene

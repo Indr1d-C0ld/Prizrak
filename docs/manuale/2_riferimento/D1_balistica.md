@@ -22,7 +22,7 @@ il localizzatore che designa la Kh-58, come soglie e tempi dei dossier.
 | Punto materiale con Cd per Mach, spinta a fasi, navigazione proporzionale (semiattiva, laser) | *nel gioco* | nodo 5, 0.5.0 (3/11/2026) |
 | Finezza massima della KAB, finestra di sgancio misurata | *nel gioco* | nodo 15, 0.15.0 (4/11/2026) |
 | **Motore comune** per famiglie: bomba, frenata, bomba guidata, missile, proietto; RK4 a 1/120 s; aria e vento del meteo; eiettore a 4 m/s; proietti in raffica | *nel gioco* | nodo 73, 0.73.0 (8/11/2026) |
-| File del lotto del Prizrak (dossier 29 §15) e proietti di GSh-301 e M61 | *nel gioco*: si caricano dal nodo 75 (carico e baie), le bombe libere e frenate si sganciano armate dal nodo 76; i proietti li sparerà il cannone del nodo 79 | 0.73.0 |
+| File del lotto del Prizrak (dossier 29 §15) e proietti di GSh-301 e M61 | *nel gioco*: si caricano dal nodo 75 (carico e baie), le bombe libere e frenate si sganciano armate dal nodo 76; dalla 0.79 i proietti del GSh-301 li spara il cannone (§D1.3.9) | 0.73.0, 0.79.0 |
 | Indice e consenso col vento misurato; ПР delle bombe libere e frenate | *nel gioco* | nodo 76, 0.76.0 |
 | Guide `tv` e `antiradar` con comportamento: cercatori di Kh-29T e KAB-500Kr, Kh-58 col localizzatore e la memoria; codici del laser; KAB-1500L; resistenza tarata di Kh-29 e Kh-58 | *nel gioco* | nodo 77, 0.77.0 (9/11/2026) |
 | Guide `ir`, `banderuola`, `comando_vista`, `comando_sar`; illuminatore sul caccia; operatore; `[[stadi]]` | *in arrivo*: si leggono e si controllano, ma non guidano (nodi 81 e 82) | — |
@@ -138,8 +138,9 @@ volte al secondo, a ogni passo quando mancano meno di 300 m. Misurato (`prove_ag
 I colpi di cannone stanno in un contenitore a ordine fisso (`Proietti`, `armi.hpp`): un vettore compatto, in ordine di sparo, da cui
 i colpi arrivati escono senza cambiare l'ordine degli altri. Ogni colpo è un punto materiale con sola resistenza e gravità, sullo
 stesso RK4 e sulla stessa aria; quando tocca, va nell'elenco degli arrivati con il punto, la superficie, la velocità e il tempo dello
-scoppio (capitolo D2). Basta per raffiche di centinaia di colpi: è il contenitore del cannone del nodo 79 e delle armi dei nodi 82 e
-84.
+scoppio (capitolo D2). Basta per raffiche di centinaia di colpi: è il contenitore del cannone (dalla 0.79, §D1.3.9) e delle armi dei nodi 82 e
+84. Dalla 0.79 `Proietti::togli` leva un colpo che ha toccato qualcosa che il contenitore non conosce (un mezzo, un aereo), senza
+cambiare l'ordine degli altri.
 
 ### D1.3.7 Le guidate aria-superficie
 
@@ -272,6 +273,72 @@ AGGANCIATO, BANDA …»), anche se prima ce n'era un altro. Senza un rombo sotto
 
 **Il gancio per l'IA**: `DifesaAerea::accendi_radar(indice, si)`; un radar fuori uso resta spento. Chi decide di spegnere un radar
 contro una Kh-58 è il nodo 82: oggi nessuno lo fa.
+
+### D1.3.9 Il cannone GSh-301 e i suoi proietti
+
+*Dalla 0.79.0 (regola `cannone_079`). Codice: `app/cannone.{hpp,cpp}` (l'arma, senza volo e senza disegno), `app/volo_cannone.cpp` (nel
+volo); dati `data/armi/gsh301.toml`, `ofz30gsh`, `ofzt30gsh`, `br30gsh`, `bt30gsh`. Uso: volume 1, §9.15.*
+
+**La scheda.**
+
+| Voce | Valore | Natura |
+|---|---|---|
+| Cadenza | 1500 colpi/min, uno ogni 0,04 s; il primo dopo 0,05 s | [M]; il primo colpo STIMA |
+| Proietti | OFZ 390 g (49 g di A-IX-2, TNT equivalente 38 g), OFZT 387 g, BR 390 g (14,6 g), BT 403 g senza carica | [A]/[M], dossier 29 §3.2 |
+| Alla bocca | 870 m/s (BT 860) più la velocità dell'aereo al suolo | PROPOSTA del dossier [B] |
+| Resistenza | Cd per Mach del dossier 29 §3.2 su 7,07 cm² | STIMA da velocità residue pubblicate |
+| Spoletta | OFZ e BR a ritardo (0,5 e 1 ms), armate dopo 150 m; BT a impatto, senza carica | [M] l'armamento; i ritardi STIMA |
+| Fine corsa | 12 s di volo | STIMA |
+| Massa che esce a ogni colpo | il proietto più 0,117 kg di carica; bossolo e maglia (0,832 kg la cartuccia intera) restano nella cassetta | CALCOLO e PROPOSTA DI GIOCO |
+| Volata | 4,78 m avanti al baricentro, 1,1 m a sinistra, 0,5 m sopra; asse parallelo a quello dell'aereo | STIMA |
+
+**Il passo** (`VoloProva::passo_cannone`, dopo lo sportello). `Cannone::passo` riceve il grilletto, se si può sparare (armamento, in
+volo, ВПУ pronto, sportello tutto aperto, corrente) e se la logica del sistema di tiro c'è (il calcolatore funziona). Parte al più un
+colpo per passo: a 0,04 s fra i colpi e 1/60 s di passo l'intervallo si conta con un resto, senza deriva. L'indice della canna, l'acqua,
+la pausa, l'usura e l'autoaccensione sono nel volume 1, §9.15.5; le soglie in `gsh301.toml`.
+
+**Le estrazioni** vengono da un generatore a contatore, `mescola(seme ⊕ canale·K₁ + n·K₂)` (splitmix64), col seme della sortita e un
+contatore per canale: dispersione (due canali), mancata accensione, nastro, pausa, autoaccensione (probabilità, tempo, motore), scosse
+(se e quale apparato), sportello (se e quale guasto), ghiaccio, colpo a segno. Così una mancata accensione in più non sposta la
+dispersione dei colpi dopo. Con la regola dei guasti spenta le probabilità dei guasti a caso sono zero.
+
+**La dispersione**: due scarti normali uguali (Box-Muller) sui due assi della canna, con σ = D₈₀ / (2 · 1,794), dove D₈₀ è il diametro
+del cerchio che tiene l'80% dei colpi (per una Rayleigh, 1 − exp(−r²/2σ²) = 0,8 a r = 1,794 σ). Con D₈₀ = 5 mrad σ è 1,39 mrad. La
+turbolenza non allarga σ: muove l'aereo, e la canna con lui.
+
+**Il rinculo.** A ogni colpo l'impulso J = m·v₀ + β·m_c·v₀ (β = 1,5 per il gas, regola dei manuali di balistica interna) è dato
+all'aereo come una forza J/dt per un passo lungo −x, col momento del suo braccio: M = −z_v·F a cabrare, N = y_v·F a muso a sinistra
+(`Aereo::forza_esterna`, sommata in `Aereo::derivate` solo quando è accesa: da spenta il volo è bit per bit quello di prima). Con
+l'OFZ sono 492 N·s a colpo, 12,3 kN di media in raffica. Il fly-by-wire non lo sa prima: lo riprende coi suoi giroscopi.
+
+**I proietti nel mondo.** `Proietti::avanza` li porta col RK4 a 1/120 s, nell'aria e nel vento veri, e ferma quelli che toccano il
+suolo, l'acqua o un corpo del mondo (tetti e pareti, §D1.3.5). Mezzi delle colonne, elementi dei siti e aerei il contenitore non li
+conosce: per ogni proietto si prova il segmento del passo contro una sfera per bersaglio (mezzo: metà della sua lunghezza, almeno
+1,5 m; elemento: 2,5 m; aereo: 0,2 aperture, almeno 2,5 m, nel riferimento dell'aereo che si muove), in ordine di sparo, e vale il
+primo toccato. Un OFZ o un BR armato scoppia lì con la sua testata nel motore degli effetti (capitolo E1); prima dei 150 m e per il
+BT conta solo l'urto.
+
+**La mira** (`vola_proietto`): il proietto che sta in camera è fatto volare dalla volata con lo stesso `Proietti::avanza`, nell'aria
+che il calcolatore conosce (vento misurato, niente corpi), fino a una di tre fini: una distanza, il suolo vero, un piano orizzontale.
+
+- *Croce mobile e дорожка*: la fine è la distanza **dall'aereo**, che intanto è estrapolato con la sua velocità al suolo e le sue
+  velocità angolari tenute costanti (rotazione di Rodrigues a ogni passo di 1/60 s); il punto si esprime negli assi dell'aereo a
+  quell'istante e l'HUD lo disegna a quegli angoli. Per un bersaglio che resta fermo rispetto all'aereo (in coda, nella stessa virata)
+  è il punto giusto; il moto proprio del bersaglio non entra.
+- *Marca contro terra*: senza estrapolare l'aereo. Col laser dell'IRST la fine è il suolo vero (da 300 m a `max_terra_m` = 5 km,
+  dentro il campo del sensore); col laser della torretta la distanza del suo punto; con quota e beccheggio il piano alla quota del
+  terreno sotto l'aereo; senza niente, 600 m.
+
+ПР, ОТВ e la sorgente sono stato (`calcola_mira_cannone`, ogni 6 passi e a ogni passo col grilletto tenuto); croce, дорожка e marca
+si rifanno nel disegno, che non tocca niente.
+
+**Casi di prova** (`test/prove_cannone.cpp`): i tre modi, i 3 s, i 3/4, le pause e la loro durata dal seme; calore e acqua;
+autoaccensione e usura senza la logica; i quattro nastri colpo per colpo; guasti a seme fisso; dispersione nel cerchio dichiarato;
+massa che scende di 15 × (0,39 + 0,117) kg per raffica; sportello nelle tre posizioni e nei tre guasti, ghiaccio, resistenza;
+rinculo (0,37 m/s persi per raffica contro un volo uguale che non spara, imbardata a sinistra ripresa in 3 s); marca contro terra
+(13 colpi su 15 entro 12 millesimi lungo il radente, tirando da 1800 m); sorgenti di distanza e passaggi; ПР e ОТВ; croce mobile
+dritti (almeno 8 su 15 a 700 m) e in virata (14 su 15 a 500 m e 6,8°/s; nessuno sulla croce di chi andasse dritto); urti su corpo,
+mezzo e sito; vampata, rumore, prove e stato del teatro; grilletto unico e nastro; HUD e pagina ARMA; determinismo.
 
 ## D1.4 Parametri
 

@@ -98,6 +98,10 @@ struct DatiArma {
     static DatiArma carica(const std::string& percorso, bool prima_della_073 = false);   // lancia std::runtime_error
 };
 
+// Un file di data/armi che descrive un cannone (`tipo = "cannone"`, nodo 79: gsh301.toml) e non un'arma del formato comune: chi scorre la
+// cartella lo salta. Lancia std::runtime_error se il file non si legge
+bool file_di_cannone(const std::string& percorso);
+
 // La sovrappressione incidente di uno scoppio emisferico al suolo, in kPa, a R metri da W kg di TNT: Kingery-Bulmash nella forma di Swisdak (dossier 16 §2.4). Vicino resta al valore di Z = 0,2
 double sovrappressione_kpa(double W_kg, double R_m);
 
@@ -217,6 +221,9 @@ public:
     // avanza tutti di dt; i colpi arrivati (o autodistrutti, o persi) vanno in `arrivati`, nell'ordine del contenitore
     void avanza(double dt, const Ambito& ambito, std::vector<ColpoProietto>& arrivati);
     std::size_t in_volo() const { return colpi_.size(); }
+    // toglie quel colpo (ha toccato qualcosa che il contenitore non conosce: un mezzo, un aereo); gli altri restano in ordine. Falso se non c'è
+    bool togli(int id);
+    void svuota() { colpi_.clear(); }
     struct Colpo {
         double x, y, z, vx, vy, vz, t, percorso;
         int id;

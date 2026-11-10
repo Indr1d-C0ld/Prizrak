@@ -26,7 +26,7 @@ nella schermata del carico (§9.9), fra le armi in servizio alla data della miss
 KAB-500L e le bombe libere e frenate** (§9.10). **Dalla 0.77 si lanciano le guidate aria-superficie** (§9.13): la Kh-29T e la
 KAB-500Kr a guida TV, la KAB-1500L a guida laser (dal 1987), la Kh-58 antiradar. I missili aria-aria pesano, spostano il
 baricentro e cadono col getto d'emergenza, ma si lanciano col nodo 81; lo sportello del cannone si apre (`U`, e in AUTO col primo
-scatto, §9.12), ma il cannone spara col nodo 79. Chaff e bengala si lanciano e
+scatto, §9.12), e dalla 0.79 il cannone spara (§9.15). Chaff e bengala si lanciano e
 le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9): l'effetto arriva col nodo 83.
 
 ## 9.2 Le baie
@@ -251,7 +251,7 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Autopilota d'attacco, salva di due bombe.
 - Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
   così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
-- I missili aria-aria **in cabina** (nodo 81) e il tiro del cannone (nodo 79): si caricano, ma non si lanciano e non si spara.
+- I missili aria-aria **in cabina** (nodo 81): si caricano, ma non si lanciano. Il cannone spara dalla 0.79 (§9.15).
   Dalla 0.78 l'IRST e il casco trovano e agganciano un aereo (§9.14), ma non c'è niente da lanciargli; il radar è del nodo 80. L'effetto di chaff e bengala sui missili (nodo 83).
 - Per le guidate (§9.13): nessuno reagisce al missile oltre a mettere la batteria in allerta, e i radar non si spengono contro
   la Kh-58 (nodo 82); l'eco del missile e l'avvistamento della sua fiamma non entrano nelle prove né nel debriefing; non esiste il
@@ -290,7 +290,7 @@ kg per ogni missile su eiettore, 34 kg per il trapezio di una laterale, 60 kg pe
 bordo quando le armi se ne vanno.
 
 **Il cannone.** I colpi (0, 50, 100 o 150; 0,832 kg ciascuno) e il nastro: MISTO (OFZ, OFZ, BR, di serie, senza traccianti), ALTO
-ESPLOSIVO, PERFORANTE, CON TRACCIANTI. Il nastro serve al nodo 79; i colpi pesano già.
+ESPLOSIVO, PERFORANTE, CON TRACCIANTI. Dalla 0.79 il nastro decide che colpo parte, uno dopo l'altro (§9.15.4); a ogni colpo escono il proietto e la carica, e bossolo e maglia restano a bordo.
 
 **Il serbatoio di baia.** Prende il posto del carico di una baia principale: 1600 kg col guscio, 1450 kg di carburante. Si
 **consuma per primo**: finché ha carburante, i serbatoi dell'aereo non scendono (la pagina ARMA dice SB e i chili rimasti). Non si
@@ -379,8 +379,8 @@ misurato, e il pilota di prova colpisce lo stesso a 0 m.
 Una voce sola per le frasi che non leggete già sull'HUD (08 §5.6, dossier 02 §5.5): una coda per priorità, al più 16 frasi, ognuna
 ripetuta non prima di 6 s (PROPOSTA DI GIOCO). Dalla 0.76 si dicono **LANCIO CONSENTITO** (al primo ПР) e **AGGANCIO PERSO** (quando la
 memoria della torretta finisce senza che abbiate toccato niente, capitolo 7). Dalla 0.77 LANCIO CONSENTITO si dice anche al ПР
-delle guidate, e AGGANCIO PERSO anche quando cade il cercatore dell'arma o tace il radar agganciato (§9.13). Le frasi del cannone (PAUSA, CALDO, SPORTELLO BLOCCATO,
-ACQUA FINITA, MUNIZIONI: UN QUARTO) arrivano col nodo 79. La frase si legge sull'HUD, sopra gli avvisi, con un tocco di cicalino. **Le
+delle guidate, e AGGANCIO PERSO anche quando cade il cercatore dell'arma o tace il radar agganciato (§9.13). Dalla 0.79 le frasi del cannone: **CANNONE: PAUSA**,
+**CANNONE CALDO**, **SPORTELLO BLOCCATO**, **ACQUA FINITA**, **MUNIZIONI: UN QUARTO** (§9.15). La frase si legge sull'HUD, sopra gli avvisi, con un tocco di cicalino. **Le
 registrazioni non ci sono ancora**: serve una voce, in italiano e femminile come quella vera, con una licenza libera; il gioco suona
 `data/suoni/voce_<frase>.wav` se c'è.
 
@@ -388,16 +388,17 @@ registrazioni non ci sono ancora**: serve una voce, in italiano e femminile come
 
 | Comando | Tasto | Che cosa fa |
 |---|---|---|
-| Grilletto del cannone, tenuto | `Alt` sinistro | il primo istante è il primo scatto; il tiro col nodo 79 |
+| Grilletto del cannone, tenuto | `Alt` sinistro | il primo istante è il primo scatto; dalla 0.79 spara (§9.15) |
+| Grilletto unico della cloche, tenuto | joystick e gamepad (`grilletto_arma`) | dalla 0.79: il cannone se il ВПУ è inserito, se no lancio o sgancio (§9.15.2) |
 | Primo scatto, tenuto | `Ctrl` sinistro | modo ВПУ sull'HUD; lo sportello in AUTO si apre |
 | ВПУ (cannone alimentato) | pagina ARMA, `8` | pronto **10 s** dopo (PROPOSTA DI GIOCO; sul MiG-21 1–2 minuti [B]) |
-| Modo del cannone | pagina ARMA, `7` | ОТСЕЧКА (15 colpi), АВТ (fino a 3/4), УЧЕБ. (7): si sceglie già, conta col nodo 79 |
+| Modo del cannone | pagina ARMA, `7` | ОТСЕЧКА (15 colpi), АВТ (fino a 3/4), УЧЕБ. (7): §9.15.3 |
 | ВОЗД.–ЗЕМЛЯ | pagina ARMA, `9` | la mira del cannone in aria o a terra; decide ATT-VOZ o ATT-ZEM con la stazione CAN |
 
 **Lo sportello in AUTO** (decisione 5 del progetto 08) si apre al primo scatto, in 0,4 s, e si richiude **2 s** dopo che lo lasciate;
 CHIUSO non si apre per nessun motivo; APERTO resta aperto. Aperto, la firma sale di fronte e da sopra come prima. Col grilletto l'Ekran
-dice perché il cannone non spara: armamento disinserito, carrello compresso, ВПУ spento o non ancora pronto, sportello chiuso; se tutto è
-a posto, «TIRO DEL CANNONE: NON COLLEGATO».
+dice perché il cannone non spara: armamento disinserito, carrello compresso, ВПУ spento o non ancora pronto, sportello chiuso; dalla 0.79 anche nessun colpo, cannone fermo, pausa, e i secondi che mancano
+alla prossima raffica. Fino alla 0.78, se tutto era a posto, «TIRO DEL CANNONE: NON COLLEGATO»: lo dicono ancora i nastri di allora.
 
 **Alt sinistro è anche quello di `Alt+M` e `Alt+B`.** Premuti in fretta (il grilletto tenuto da meno di 0,3 s), vince la combinazione e
 il grilletto si lascia; a grilletto tenuto da più, la combinazione non vale. Il getto d'emergenza resta `Alt+B` due volte in 2 s.
@@ -845,3 +846,166 @@ si è trovato: è una STIMA. Il debriefing conta le interrogazioni e dice se qua
 | Parol': interrogazione a 1,532 GHz; nella NVA solo alla fine degli anni '80; Su-24 col Parol' | dato [M]/[A], dossier 32 §7 |
 | Parol' su MiG-23, MiG-27, Su-17, Mi-24, Mi-8, An-26 sovietici | STIMA: «comune a tutte le forze armate sovietiche» [M], tipo per tipo non trovato |
 | Interrogatore: 500 W, 6 dBi, lobo di 60°; un secondo per pressione; 80 km | STIMA |
+
+## 9.15 Il cannone GSh-301
+
+*Dalla 0.79.0 (nodo 79, regola `cannone_079`). Progetto 08 §4; dati in `data/armi/gsh301.toml`, ognuno con la sua fonte o con la
+scritta STIMA. È un modello di gioco: cadenza, modi, un indice di calore, una marca di mira fatta volando il proietto del gioco.*
+
+Il GSh-301 è l'ultima risorsa, non l'arma del Prizrak: 150 colpi da 30 mm, dieci raffiche. Ogni raffica apre lo sportello (firma),
+fa una vampata che di notte si vede e un rumore che a terra si sente, e lascia sul terreno proietti di un calibro che la NATO non ha.
+Usatelo sapendo che cosa costa (§9.15.9).
+
+### 9.15.1 Prima di sparare
+
+1. **Colpi e nastro** si scelgono a terra, nella schermata del carico (§9.9): 0, 50, 100 o 150 colpi, e uno dei quattro nastri (§9.15.4).
+2. **Armamento inserito**, in volo (col carrello compresso non si spara).
+3. **ВПУ** sulla pagina ARMA (`8`): il cannone è pronto 10 s dopo.
+4. **Sportello** in AUTO o APERTO (`U`). CHIUSO è la sicura: non spara.
+5. **ВОЗД.–ЗЕМЛЯ** (`9` sulla pagina ARMA): la mira per un bersaglio in aria o a terra.
+6. La stazione **CAN** (selettore STAZ. o tasto ARMA) porta la mira sull'HUD senza toccare il grilletto; col primo scatto (`Ctrl`
+   sinistro) c'è comunque, nel modo ВПУ.
+
+### 9.15.2 Il grilletto
+
+Sulla tastiera restano i due tasti: `Alt` sinistro è il grilletto del cannone (tenuto), `Ctrl` sinistro il primo scatto, `Spazio` il
+lancio e lo sgancio. Su joystick e gamepad c'è **un grilletto solo per l'arma scelta**, come sulla cloche del MiG-29 (decisione B3 del
+10/11/2026): l'azione `grilletto_arma`. Se il ВПУ è inserito è il grilletto del cannone, e spara finché lo tenete; se è spento è il
+pulsante di lancio e sgancio, una volta per pressione. Di serie sta sul grilletto del TCA (quello che prima sganciava) e sul clic della
+levetta destra del gamepad; si rimappa dalle opzioni come ogni altro comando, e chi preferisce due pulsanti separati assegna `sgancio`
+e `grilletto`. Il nastro non cambia: registra il grilletto del cannone e lo sgancio, come prima.
+
+In AUTO lo sportello si apre alla pressione e **il fuoco parte solo a sportello aperto, 0,4 s dopo**: col primo scatto tenuto prima,
+il ritardo non c'è.
+
+### 9.15.3 I tre modi
+
+| Modo | Che cosa fa | Natura |
+|---|---|---|
+| **ОТСЕЧКА**, di serie | 15 colpi a pressione, in 0,6 s; per la prossima serve lasciare il grilletto e aspettare **3 s** | 15: scelta dell'utente; il MiG-29 tagliava a 25 [M]; i 3 s [M] |
+| **АВТ** | spara finché tenete, fino a **3/4 della dotazione** (112 colpi su 150); per il resto si ripreme. Quando la canna è calda il sistema di tiro **sospende il fuoco da sé** | 3/4 e le pause [M]; soglia e durata STIMA |
+| **УЧЕБ.** | 7 colpi | [M] |
+
+La cadenza è di 1500 colpi al minuto [M]: uno ogni 0,04 s, il primo 0,05 s dopo il grilletto (STIMA: il colpo è già in camera e non
+c'è un rotore da avviare).
+
+### 9.15.4 I nastri
+
+| Nastro | Sequenza | Per che cosa |
+|---|---|---|
+| **MISTO**, di serie | OFZ, OFZ, BR | tutto; nessun tracciante |
+| **ALTO ESPLOSIVO** | OFZ | aerei, mezzi leggeri, antenne |
+| **PERFORANTE** | BR, BT | mezzi protetti, strutture |
+| **CON TRACCIANTI** | OFZ, OFZT, BR | vedere la raffica, e farla vedere |
+
+OFZ è l'esplosivo incendiario (49 g di esplosivo, spoletta che si arma a 150 m); BR il perforante con una piccola carica; BT il
+perforante tracciante senza carica; OFZT l'esplosivo tracciante. Il tracciante brucia da 1,5 a 4 s [A]: di notte lo vedete voi e lo
+vede chi sta a terra. La pagina ARMA dice che colpo c'è in camera. Le sequenze sono PROPOSTA DI GIOCO sul modello di nastri veri.
+
+### 9.15.5 Calore, acqua, pausa
+
+La pagina ARMA mostra l'**indice della canna** (CANNA) e l'**acqua** rimasta (ACQUA, 0,70 l alla partenza [M]).
+
+- Ogni colpo alza l'indice di uno; scende di 4 al secondo finché c'è acqua, di 1 senza.
+- L'acqua evapora solo sopra 15: con le raffiche di 15 distanziate di 3 s non si tocca, e basta per tutta la dotazione. Tenendo
+  premuto in АВТ fino in fondo finisce: **ACQUA FINITA**.
+- Oltre 30 la voce dice **CANNONE CALDO**. Oltre **40** il sistema di tiro sospende il fuoco per 2–4 s, anche col grilletto tenuto:
+  sull'HUD lampeggia **ПАУЗА**, la voce dice **CANNONE: PAUSA**, ПР si spegne.
+- Sopra 35 ogni colpo **consuma la canna**: la dispersione cresce, fino al doppio con la canna deformata («DEF.» sulla pagina).
+- I 3 s, i 3/4 e la pausa li fa il **calcolatore**. Se è spento o guasto, in АВТ il cannone spara finché tenete: la canna passa i 60
+  e il colpo rimasto in camera **può esplodere da solo** nei 40 s seguenti, anche a tiro finito (è successo davvero a un MiG-29 nel
+  giugno 1986 [M]). Si perdono il cannone e lo sportello, la radice dell'ala sinistra prende un colpo, a volte anche il motore sinistro.
+
+Tutte le soglie sono STIMA; vero è il principio.
+
+### 9.15.6 La mira
+
+La distanza la sceglie il sistema da sé, e la lettera sull'HUD dice da dove viene:
+
+| Lettera | Sorgente | Quando |
+|---|---|---|
+| **Л** | laser dell'IRST | in aria con un aereo agganciato dall'IRST entro 3 km; contro terra con l'IRST acceso, da 0,3 a 5 km lungo la linea di tiro |
+| **Л** | laser della torretta | contro terra, torretta fuori col laser sul punto (la pagina ARMA scrive quale dei due) |
+| **В** | quota e beccheggio | contro terra, col radioaltimetro acceso (che emette): il terreno come un piano. Sbaglia dove il terreno non è piano |
+| **Б** | base del bersaglio | in aria senza traccia: 20 m d'apertura alare |
+| **С** | nessuna | la marca a 600 m, senza ПР; o la griglia |
+| Р | radar | dal nodo 80 |
+
+- **In aria con la traccia**, sotto i 1200 m: la **croce mobile**, con attorno l'arco della distanza (pieno a 1200 m, tacche ogni
+  300). La croce è dove saranno i proietti sparati adesso quando avranno fatto quella distanza, vista dall'aereo che intanto continua
+  la sua virata. Portate la croce sul bersaglio e sparate. Non conosce il moto del bersaglio: è giusta su un aereo che vira con voi, in
+  coda; su uno che taglia dovete anticipare a occhio. **ПР** fra 200 e 1200 m, **ОТВ** sotto i 200.
+- **In aria senza traccia**: la **дорожка**, due linee lungo la traiettoria prevista, larghe a ogni distanza quanto un aereo di 20 m
+  d'apertura. Sparate quando le estremità alari toccano le linee. Vale solo in coda. Niente ПР.
+- **Contro terra**: la **marca** (un cerchio col punto) è dove cadrebbero adesso i proietti. **ПР** fra 1800 m e la minima; **ОТВ**
+  sotto i 400 m (di più se scendete ripidi): richiamate. I sovietici sconsigliavano il GSh-301 contro terra, per il calore [M]: qui è
+  permesso, e il limite è la canna.
+- **Griglia** (`\`): in millesimi, sempre disponibile, e l'unica senza calcolatore.
+
+La dispersione è di 5 millesimi di diametro per l'80% dei colpi (STIMA): a 800 m sono 4 m.
+
+### 9.15.7 Lo sportello
+
+Aperto costa firma (di fronte e da sopra, come prima) e un poco di resistenza (STIMA: 0,03 m², circa 1 kN a 250 m/s al livello del
+mare). Può guastarsi: **bloccato chiuso** (niente fuoco), **bloccato aperto** (firma e resistenza fino al rientro), **lento** (1,5 s
+invece di 0,4). Succede di rado per usura (STIMA, una sortita su duecento), per una scheggia nella radice dell'ala sinistra, o per
+un'autoaccensione. Col **ghiaccio** sopra i 2 mm può non aprirsi alla prima: riprova da sé un secondo dopo. Con lo sportello
+danneggiato i gas di sparo possono far pompare il motore sinistro; altrimenti mai.
+
+### 9.15.8 Il rinculo e i guasti
+
+Mentre spara, il cannone frena l'aereo (una raffica di 15 toglie circa 0,35 m/s) e spinge il muso a sinistra e un poco in su; il
+fly-by-wire lo riprende in un paio di secondi. In una raffica lunga le scosse possono mettere a tratti un apparato dell'avionica
+(vero per i primi MiG-29 [M]; 1% per raffica oltre i 25 colpi, STIMA).
+
+| Guasto | Che cosa succede |
+|---|---|
+| Mancata accensione | il colpo è perso con un decimo di secondo; alla terza il cannone si ferma |
+| Nastro inceppato | fermo fino al rientro (raro) |
+| Acqua finita, canna deformata, autoaccensione | §9.15.5 |
+
+### 9.15.9 Che cosa costa: firma e prove
+
+- **Lo sportello aperto** alza la firma radar per tutto il tempo, e il debriefing scrive quanti secondi.
+- **La vampata** di notte è una luce: chi vi guarda da una batteria o da una colonna NATO vi vede molto più facilmente finché
+  sparate, e coi traccianti finché bruciano. Di giorno non conta.
+- **Il rumore**: batterie e colonne NATO entro 4 km (STIMA) sentono la raffica e si mettono in allerta.
+- **I proietti** volano col loro peso e la loro resistenza, cadono, e scoppiano su quel che trovano: terreno, edifici, mezzi, antenne,
+  aerei. Dopo 12 s di volo si perdono. Quelli a terra **restano** nello stato del teatro, come i crateri. Se qualcuno ha motivo di
+  cercare (ha sentito, ha visto, o è stato colpito) sono una prova di grado alto: un calibro 30 × 165 lo ha solo il Patto.
+- Bossoli e maglie restano a bordo (PROPOSTA DI GIOCO): non cadono, e pesano.
+- Il **debriefing** dice i colpi, le raffiche, quanti a terra e quanti a ovest del confine, a segno, chi ha visto e chi ha sentito.
+
+### 9.15.10 I messaggi del registro
+
+«CANNONE: RAFFICA DI 15 · RESTANO 135 · CANNA 12», «CANNONE: PAUSA AUTOMATICA DI 2,7 S», «CANNONE: ACQUA FINITA», «CANNONE: MANCATA
+ACCENSIONE, RIARMATO», «CANNONE: NASTRO INCEPPATO», «CANNONE: COLPO ESPLOSO IN CAMERA», «SPORTELLO BLOCCATO CHIUSO», «SPORTELLO BLOCCATO
+APERTO», «SPORTELLO: GHIACCIO», «CANNONE: A SEGNO SU UN AEREO», «DANNEGGIATO: … · CANNONE», «FUORI USO: … · CANNONE», «ABBATTUTO A
+CANNONATE: …».
+
+### 9.15.11 Che cosa non c'è ancora
+
+- La mira col radar (nodo 80) e l'anticipo calcolato sul moto del bersaglio: la croce conosce solo il vostro.
+- Il suono vero della raffica: per ora un campione provvisorio. La voce parlata (§9.11).
+- I caccia della reazione colpiti si contano ma non cadono (il loro danno è del nodo 82); un volo del calendario sì.
+- L'usura della canna non passa da una sortita all'altra: a ogni decollo la canna è nuova e l'acqua piena.
+- Il colpo nemico nella cassetta delle munizioni.
+
+### 9.15.12 I numeri e la loro natura
+
+| Valore | Natura |
+|---|---|
+| 1500 colpi/min; 0,7 l d'acqua; 3 s fra le raffiche; 3/4 in automatico; 7 colpi d'addestramento; masse e cariche dei proietti; armamento a 150 m; tracciante 1,5–4 s; gittata utile 1200–1800 m a terra; croce sotto i 1200 m | dato [M]/[A], dossier 29 §3 e 33 §5 |
+| 15 colpi in ОТСЕЧКА; i quattro nastri; bossoli trattenuti; sportello al primo scatto, 2 s; ВПУ pronto in 10 s; la marca a 600 m senza distanza | scelta dell'utente o PROPOSTA DI GIOCO (progetto 08 §10) |
+| 870 m/s alla bocca | PROPOSTA del dossier 29 [B] |
+| Primo colpo dopo 0,05 s | STIMA; cercata in rete il 10/11/2026 senza esito (si trova solo che non c'è un rotore da avviare) |
+| Indice della canna: +1 a colpo, −4/s con l'acqua e −1/s senza; soglie 15, 30, 35, 40, 60; pausa 2–4 s; 0,006 l per punto; autoaccensione 1% per punto oltre 60, fino al 50%, fra 5 e 40 s; canna deformata dopo 75 colpi a caldo | STIMA |
+| Dispersione: 5 millesimi di diametro all'80%, doppia a canna deformata | STIMA; cercata in rete il 10/11/2026 senza esito |
+| Sportello: 0,03 m² di resistenza; 1,5 s da lento; 0,5% di guasto per sortita; ghiaccio oltre 2 mm, una volta su due | STIMA; la resistenza cercata in rete il 10/11/2026 senza esito |
+| Rinculo: 492 N·s a colpo (proietto più una volta e mezza la carica), braccio 1,1 m a sinistra e 0,5 m sopra | CALCOLO del dossier 33 §5.4, bracci STIMA |
+| Mancata accensione 0,2% a colpo; nastro inceppato 0,2% a raffica; scosse 1% a raffica lunga | STIMA |
+| Vampata come 2000 m² di notte; traccianti 100 m²; rumore fino a 4 km | STIMA |
+| ОТВ a 400 m contro terra, a 200 m in aria; ПР in aria da 200 m | STIMA; 200 m [B] |
+| Aerei: un OFZ a segno abbatte una volta su tre un aereo piccolo, una su otto uno grande; perforanti la metà; bersaglio largo 0,2 aperture | STIMA di gioco |
+| BT: 20 mm a 700 m/s, esponente 1,43; corazze per ruolo 3, 12 e 100 mm; fuori uso 3 volte su 10 | [M] per i 20 mm a 700 m del proietto terrestre; il resto STIMA |
+| Un OFZ nell'erba secca accende 2 volte su 100 | STIMA |

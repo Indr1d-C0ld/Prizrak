@@ -34,6 +34,10 @@ public:
     // I comandi che la simulazione usa davvero: assi analogici in singola precisione (il file li conserva esatti),
     // niente Invio né ripartenza, che in volo non contano
     static ComandiBanco puliti(const ComandiBanco& c);
+    // Il grilletto unico di joystick e gamepad (nodo 79, B3), risolto prima del volo e del nastro: col ВПУ inserito è il grilletto del cannone
+    // (tenuto), se no il pulsante di lancio e sgancio (al fronte). `tenuto`: lo stato del passo prima, di chi chiama. Il nastro non lo conosce:
+    // tiene i bit 53 e dello sgancio, come sempre
+    static void risolvi_grilletto_arma(ComandiBanco& c, bool vpu, bool& tenuto);
     // Un passo: i comandi puliti e il brandeggio finale che la scena ha usato
     void aggiungi(ComandiBanco c, const ComandoBrandeggio& finale);
     void controllo(std::uint64_t impronta) { controlli_.push_back(impronta); }

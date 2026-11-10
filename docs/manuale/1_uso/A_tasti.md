@@ -60,8 +60,9 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `B` | `baie` | baie aperte o chiuse (2,5 s) |
 | `L`, `Keypad Enter` | `laser` | laser acceso o spento: 40 s di calore, poi 60 s per smaltirlo |
 | `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude. Dalla 0.77 lancia anche le guidate: Kh-29T e KAB-500Kr col cercatore agganciato e le baie già aperte da voi, la KAB-1500L come la KAB-500L, la Kh-58 col radar agganciato in ПРГ, che apre e richiude le baie da sé (capitolo 9, §9.13) |
-| `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; il tiro col nodo 79 (§9.12). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
+| `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; dalla 0.79 spara finché è tenuto, secondo il modo (§9.15). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
 | `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
+| — (joystick e gamepad), tenuto | `grilletto_arma` | dalla 0.79 il grilletto unico della cloche: col ВПУ inserito è il grilletto del cannone, se no il pulsante di lancio e sgancio, una volta per pressione. Di serie sul grilletto del TCA e sul clic della levetta destra del gamepad; sulla tastiera non ha un tasto (ci sono `Alt` sinistro e `Spazio`), ma gli si può dare (§9.15.2) |
 | ``` ` ``` | `modo_vicino` | il combattimento vicino, in ciclo: ВС (la fascia verticale, aggancio da solo), ОПТ (il cerchio), ШЛЕМ (l'anello del casco), Фи0 (non ha un cercatore fino al nodo 81), niente. Porta l'HUD in ATT-VOZ; vuole l'IRST acceso (leva su `F9`). Capitolo 9, §9.14.4. Nei nastri di prima della 0.78: non collegato |
 | `\\` | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta |
 | `/` | `iff` | l'interrogazione IFF Parol', con l'IFF acceso: risponde solo chi ha il Parol', chi non risponde resta ignoto. **Emette** per un secondo a ogni pressione (capitolo 9, §9.14.6). Nei nastri di prima della 0.78: non collegata |
@@ -111,7 +112,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Alt+B` | `getto` | il getto d'emergenza dei carichi: **due volte in 2 secondi**; le armi delle baie cadono non armate, il serbatoio di baia resta. Negato con le ruote a terra (anche coi due clic sul pulsante GETTO, pannello `F7`; capitolo 9, §9.2.1) |
 | `End` | `freno_fermo` | il freno di stazionamento: tirato o via. Sulla pista parti con questo tirato |
 | `V` | `blocco_appunti` | il blocco in cabina con la carta del giorno: si apre e si chiude in qualunque vista |
-| `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra. Il cannone ancora non spara |
+| `U` | `sportello` | lo sportello del cannone, in ciclo CHIUSO, AUTO, APERTO (anche col clic sul pannello ARMAMENTO). Aperto, la firma sale di fronte e da sopra e c'è un poco di resistenza. Dalla 0.79 il cannone spara solo a sportello aperto: CHIUSO è la sicura (§9.15.7) |
 | `J` | `luce_cabina` | la manopola ROSSA della cabina, in ciclo 0, 1, 2, 3 (anche col clic sulla console sinistra, `F8`): di notte si legge la carta `F3`, e fuori si vede meno, anche per due minuti dopo averla spenta |
 | `I` | `aiuti` | i cartellini di aiuto accesi o spenti, in qualunque momento. La scelta resta per la partita dopo |
 | `O` | `opzioni` | sulla scheda degli ordini e nella pausa, apre la pagina delle opzioni (capitolo 2, §2.10) |
@@ -121,7 +122,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Esc` (`Escape`) | `esci` | indietro di un livello d'ingrandimento; con niente di ingrandito, esce dal programma |
 | tasti che scrivono, `Invio`, frecce su e giù, `Backspace`, `Esc` | | sul foglio TESTO DELL'ORDINE dell'editor: scrivono, fanno una riga nuova, salgono e scendono, cancellano (su una riga vuota la tolgono), chiudono. Lì gli altri tasti non fanno niente e non si cambiano (capitolo 14, §14.2) |
 
-Questa tabella dice i tasti di serie: dalle opzioni si cambiano tutti, tranne `Esc`, e la mascherina da stampare segue quelli di adesso (capitolo 2, §2.10 e §2.13). Il TCA Sidestick Airbus ha il suo profilo (§2.12).
+Questa tabella dice i tasti di serie: dalle opzioni si cambiano tutti, tranne `Esc`, e la mascherina da stampare segue quelli di adesso (capitolo 2, §2.10 e §2.13). Il TCA Sidestick Airbus ha il suo profilo (§2.12): dalla 0.79 il suo grilletto è il grilletto unico, `grilletto_arma` (capitolo 9, §9.15.2).
 
 ## Il mouse
 
@@ -243,7 +244,7 @@ Il gamepad (anche i mini pad a una mano): levetta sinistra cloche, levetta destr
 | Y | `asservire` | mira a riposo |
 | B | `laser` | laser |
 | pressione della levetta sinistra | `baie` | baie |
-| pressione della levetta destra | `sgancio` | sgancio |
+| pressione della levetta destra | `grilletto_arma` | il grilletto unico (dalla 0.79): il cannone, tenuto, se il ВПУ è inserito; se no lancio o sgancio |
 | A, X | `aggancio`, `scatto` | A: aggancia e sgancia la torretta; X non fa ancora niente |
 
 Il joystick ha cloche sugli assi 0 e 1 e mira sul cappello; manetta, pedaliera e mini-stick si assegnano nel file, leggendo gli indici

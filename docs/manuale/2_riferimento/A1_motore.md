@@ -1,6 +1,6 @@
 # A1 — Il motore: passo fisso, determinismo, interpolazione
 
-*Versione 0.73.0, 8/11/2026; le tabelle del nastro e delle regole (§A1.3.7, §A1.3.8) alla 0.78.0, 10/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
+*Versione 0.73.0, 8/11/2026; le tabelle del nastro e delle regole (§A1.3.7, §A1.3.8) alla 0.79.0, 10/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
 (`tools/stile/tavola10_fluidita.py`, descritta in `docs/01_tavole_di_prova.md`). Codice: `engine/nucleo/`,
 `engine/app/main.cpp`, `engine/app/replay.*`, `engine/app/regole.*`, `engine/app/scena_replay.cpp`.*
 
@@ -302,7 +302,7 @@ quelli con segno in zigzag):
 | Regole | testo `r_chiave=valore`, fino a 4096 byte; vuoto se sono quelle vere |
 | File della missione | testo, fino a 256 KiB; solo per le missioni che non sono del gioco |
 | Controlli | n impronte u64, una ogni 600 passi: il loro numero deve essere esattamente passi/600 |
-| Cambi | per ogni cambio: passi dal precedente; 60 bit di tasti e di «che cosa segue» (0–52 fino alla 0.74; 59 il getto, dalla 0.75; 53–58 dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF; liberi 60–63). Dalla 0.78 il bit 55 vale anche per il brandeggio che va all'anello del casco: a chi va lo dice il modo; poi le parti segnate: direzioni (1 byte), brandeggio (4 zigzag), assi (`float`), clic, tasto dell'MFD, vista, punta, carta |
+| Cambi | per ogni cambio: passi dal precedente; 60 bit di tasti e di «che cosa segue» (0–52 fino alla 0.74; 59 il getto, dalla 0.75; 53–58 dalla 0.76 (dalla 0.79 il grilletto unico di joystick e gamepad si risolve prima del nastro in grilletto, bit 53, o sgancio: nessun bit nuovo, liberi 60–63): grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF; liberi 60–63). Dalla 0.78 il bit 55 vale anche per il brandeggio che va all'anello del casco: a chi va lo dice il modo; poi le parti segnate: direzioni (1 byte), brandeggio (4 zigzag), assi (`float`), clic, tasto dell'MFD, vista, punta, carta |
 
 Il caricamento controlla ogni campo e rifiuta con la causa, mai a metà: file tagliato, bit sconosciuti, missione con un
 nome che uscirebbe da `data/missioni`, più di 24 ore di passi, byte in più in fondo.
@@ -396,6 +396,7 @@ la versione del nastro basta a deciderle.
 | `guidate_077` | < 0.77 | le guidate aria-superficie: Kh-29T, KAB-500Kr, KAB-1500L, Kh-58, codici laser, localizzatore e modo ПРГ, le resistenze tarate (spenta, `cd_prima_della_077` dei file delle armi) |
 | `correzioni_0771` | < 0.77.1 | il cursore dell'HUD si ferma a −11,5°, dentro il vetro, invece che a −18° |
 | `sensori_078` | < 0.78 | i sensori passivi aria-aria: firma infrarossa degli aerei, IRST, modi ВС, ОПТ, ШЛЕМ e Фи0, anello del casco, lista aria e pagina ВОЗД., interrogazione IFF che emette; spenta, `` ` `` e `/` dicono «NON COLLEGATO» e la leva IRST pure (capitolo C4, §C4.3.9) |
+| `cannone_079` | < 0.79 | il cannone GSh-301: raffiche nei tre modi, calore, acqua, pausa, autoaccensione e usura, proietti nel mondo coi loro effetti, mira fatta volando il proietto del gioco, sportello con resistenza e guasti, rinculo (`Aereo::forza_esterna`), vampata e rumore, prove; spenta, il grilletto apre lo sportello e dice «NON COLLEGATO» (volume 1, §9.15; §D1.3.9) |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre

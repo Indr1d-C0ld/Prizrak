@@ -36,6 +36,7 @@
 #include "avionica.hpp"
 #include "carico.hpp"
 #include "aggancio.hpp"
+#include "cannone.hpp"
 #include "guidate.hpp"
 #include "localizzatore.hpp"
 #include "irst.hpp"
@@ -97,6 +98,7 @@ struct Scoppio074 {
     bool dentro = false;       // ha passato un tetto o una parete
     Superficie superficie = Superficie::suolo;
     double vx = 0.0, vy = 0.0; // il verso in pianta, per la striscia delle incendiarie
+    bool proietto = false;     // un proietto del cannone (0.79): niente cratere e niente strada interrotta
 };
 
 struct Annotazione {
@@ -389,6 +391,80 @@ public:
         premi_tasto_mfd(mfd, tasto >= 0 ? tasto : c.mfd_tasto, c);
     }
     static constexpr double RITARDATA_S = 0.08;   // la spoletta «ritardata» delle bombe: 0,05–0,1 s, STIMA [B] (dossier 29 §6.3)
+
+    // --- il cannone GSh-301 (nodo 79, regola cannone_079; app/cannone.*, volo_cannone.cpp; docs/08 §4, §5.1, §5.2, §6) ---
+    // Il cannone spara: la raffica nei tre modi, i proietti del nodo 73 nel mondo con gli effetti del nodo 74, la mira fatta volando il proietto
+    // del gioco, lo sportello con la sua resistenza e i suoi guasti, il rinculo, la vampata e il rumore per chi guarda e ascolta, le prove
+    bool cannone_attivo() const { return regole_.cannone_079 && regole_.aggancio_076 && regole_.carico_075 && cannone_dati_ && baie_dati_; }
+    const Cannone& cannone() const { return cannone_; }
+    Cannone& cannone_prova() { return cannone_; }   // per le prove: calore, acqua, probabilità
+    const Proietti& proietti() const { return proietti_; }
+    int colpi_cannone() const { return cannone_attivo() ? cannone_.colpi() : baie_dati_ ? carico_montato_.colpi : 0; }
+    // Da dove viene la distanza della mira (08 §4.4), scelta da sé: il laser dell'IRST, il laser della torretta, quota e beccheggio, la base del
+    // bersaglio, nessuna (griglia). Il radar arriva col nodo 80: la riga è prevista e spenta
+    enum class SorgenteDistanza : std::uint8_t { radar, laser_irst, laser_torretta, quota, base, fissa };
+    static const char* lettera_sorgente(SorgenteDistanza s);   // Р, Л, Л, В, Б, С
+    static const char* nome_sorgente_distanza(SorgenteDistanza s);
+    struct MiraCannone {
+        bool attiva = false;         // il cannone è l'arma che si sta puntando: ВПУ inserito e primo scatto, o la stazione CAN
+        bool aria = false;           // ВОЗД.–ЗЕМЛЯ
+        SorgenteDistanza sorgente = SorgenteDistanza::fissa;
+        double distanza_m = 0.0;     // quella della sorgente
+        bool croce = false;          // aria: la croce mobile (distanza misurata entro 1200 m); se no la дорожка
+        bool marca = false;          // terra: la marca ha un punto
+        std::array<double, 3> punto{};   // terra: dove cadrebbero adesso i proietti, secondo la sorgente
+        double tempo_s = 0.0;
+        bool pr = false, otv = false;
+    };
+    const MiraCannone& mira_cannone() const { return mira_; }
+    // Il proietto del gioco fatto volare da adesso, nell'aria che il calcolatore conosce: dove sarebbe dopo aver percorso quella distanza, visto
+    // dall'aereo che intanto continua il suo moto (angoli dall'asse, in gradi: azimut a destra, elevazione in su). Solo lettura
+    struct PuntoMira {
+        bool valido = false;
+        double az = 0.0, el = 0.0, tempo_s = 0.0, distanza_m = 0.0;
+        std::array<double, 3> mondo{};
+    };
+    PuntoMira previsione_cannone(double distanza_m, bool moto_proprio = true) const;
+    // Il designato per il cannone: quello d'aria (IRST) con ВОЗД., quello di terra con ЗЕМЛЯ. I due restano accanto (docs/07 §6, nodo 79, punto 4)
+    Designato designato_cannone() const { return aria_ ? designato_aria() : designato(); }
+    enum class GuastoSportello : std::uint8_t { nessuno, bloccato_chiuso, bloccato_aperto, lento };
+    GuastoSportello guasto_sportello() const { return guasto_sportello_; }
+    void prova_guasto_sportello(GuastoSportello g, bool danneggiato = false) { guasto_sportello_ = g, sportello_danneggiato_ = danneggiato; }
+    void prova_ghiaccio(double mm) { ghiaccio_mm_ = mm; }
+    // per le prove: il ВПУ inserito e già pronto, il selettore ВОЗД.–ЗЕМЛЯ, il modo del cannone, lo sportello
+    void prova_vpu() { vpu_ = true, vpu_s_ = VPU_S; }
+    void prova_aria(bool aria) { aria_ = aria; }
+    void prova_modo_cannone(int m) { modo_cannone_ = m; }
+    void prova_sportello(int modo) { sportello_modo_ = modo; }
+    void prova_notte(bool si, double lux) { notte_ = si, lux_ = lux; }
+    void disegna_pagina_cannone_prova() { pagina_arma_cannone(); }
+    void scegli_pagina_prova(int mfd, int pagina) { pagina_[mfd == 0 ? 0 : 1] = pagina; }
+    // per le prove: il corpo del mondo più grande entro quel raggio (x, y, la base); niente se non ce ne sono
+    std::optional<std::array<double, 3>> prova_corpo_del_mondo(double x, double y, double raggio);
+    // Che cosa ha fatto il cannone in questo volo: per il debriefing e per le prove
+    struct RapportoCannone {
+        int colpi = 0, raffiche = 0;
+        int a_terra = 0, in_acqua = 0, su_corpi = 0, su_mezzi = 0, su_siti = 0, su_aerei = 0, inesplosi = 0, persi = 0;
+        int a_ovest = 0;                  // i proietti caduti a ovest del confine
+        int mezzi_fuori_uso = 0, aerei_abbattuti = 0;
+        int raffiche_viste = 0, raffiche_sentite = 0;
+        std::vector<std::string> visto, sentito;   // chi, una volta sola
+        double sportello_aperto_s = 0.0;
+        double rinculo_n_s = 0.0;         // l'impulso totale
+    };
+    const RapportoCannone& rapporto_cannone() const { return rapporto_; }
+    struct ColpoArrivato {
+        int numero = 0;
+        TipoColpo tipo = TipoColpo::ofz;
+        double x = 0, y = 0, z = 0;
+        char su = 't';   // t terra, a acqua, c corpo del mondo, m mezzo, s sito, v velivolo, p perso in aria
+        bool esploso = false;
+    };
+    const std::vector<ColpoArrivato>& colpi_arrivati() const { return colpi_arrivati_; }   // gli ultimi 600
+    int colpi_su_aereo(int id) const;   // quanti proietti ha preso quell'aereo (l'id della sorgente)
+    const std::vector<std::array<float, 3>>& proietti_a_terra() const { return proietti_a_terra_; }   // x, y, quanti: per lo stato del teatro
+    std::array<double, 3> volata() const;   // dov'è la bocca del cannone, nel mondo
+    std::uint64_t impronta_cannone() const;
 
     // --- sensori passivi aria-aria (nodo 78, regola sensori_078; app/irst.*, volo_sensori.cpp) ---
     // L'IRST sul modello dell'OLS-27, i modi di combattimento vicino ВС, ОПТ, ШЛЕМ, Фи0, l'anello del casco, la lista aria con le tracce ricevute
@@ -1674,6 +1750,54 @@ private:
     std::uint64_t seme_sortita_ = 1986;
     VentoMisurato vento_mis_;
     Ambiente ambiente_misurato_;               // l'aria del calcolatore: la temperatura del giorno e il vento misurato, uguale a ogni altezza
+    // --- il cannone (nodo 79, volo_cannone.cpp) ---
+    DatiCannone dati_cannone_;
+    bool cannone_dati_ = false;
+    std::array<std::unique_ptr<DatiArma>, 4> dati_colpi_;   // OFZ, OFZT, BR, BT
+    Cannone cannone_;
+    Proietti proietti_;
+    std::array<int, 4> tipo_proietto_{};
+    MiraCannone mira_;
+    GuastoSportello guasto_sportello_ = GuastoSportello::nessuno;
+    bool sportello_danneggiato_ = false;       // da una scheggia o da un'autoaccensione: i gas possono entrare nel motore (08 §4.5, decisione 9)
+    double cd_sportello_ = 0.0;                // la resistenza dello sportello già data all'aereo
+    double sportello_ghiaccio_s_ = 0.0;        // un tentativo fallito per il ghiaccio: si riprova dopo
+    bool sportello_fermo_prima_ = true, sportello_detto_ = false;
+    double massa_uscita_kg_ = 0.0;             // proietti e cariche che hanno lasciato l'aereo
+    bool grilletto_arma_tenuto_ = false;       // il grilletto unico al passo prima, quando il volo è la scena stessa
+    int colpi_consumati_ = 0;                  // sparati, mancati o esplosi: non sono più cartucce intere nella cassetta
+    double vampata_fino_s_ = -1e9;
+    bool raffica_vista_ = false, raffica_sentita_ = false;
+    int traccianti_in_volo_ = 0;
+    RapportoCannone rapporto_;
+    std::vector<ColpoArrivato> colpi_arrivati_;
+    std::vector<std::array<float, 3>> proietti_a_terra_;
+    std::map<int, int> colpi_aerei_;           // per id della sorgente
+    std::vector<SorgenteIR> bersagli_aria_;    // gli aerei del mondo, per l'urto dei proietti
+    struct ProiettoPrima {
+        int id = 0;
+        double x = 0, y = 0, z = 0, percorso = 0;
+    };
+    std::vector<ProiettoPrima> proietti_prima_;   // dov'erano prima dell'avanzamento: per i segmenti d'urto
+    std::map<int, std::pair<int, TipoColpo>> colpi_in_volo_;   // dal numero nel contenitore al numero del colpo e al suo tipo
+    void prepara_cannone();                    // a ogni partenza: il cannone col seme della sortita, i colpi e il nastro del carico
+    void passo_cannone(const ComandiBanco& c, double dt);
+    void passo_sportello(bool vuole, double dt);
+    void passo_proietti(double dt);
+    void calcola_mira_cannone();
+    void colpo_partito(const Cannone::Esito& e);
+    void scoppio_proietto(TipoColpo tipo, double x, double y, double z, const std::array<double, 3>& vel, Superficie su, double profondita, bool dentro, bool sito);
+    void registra_colpo(int numero, TipoColpo tipo, double x, double y, double z, char su, bool esploso);
+    void urti_proietti(double dt);
+    void autoaccensione_cannone();
+    void sportello_colpito();                  // una scheggia nella zona dello sportello (dossier 27)
+    void firma_cannone();
+    void disegna_mira_cannone(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a);
+    void pagina_arma_cannone();
+    // il proietto del gioco in volo dalla volata, nell'aria del calcolatore: si ferma alla distanza, al suolo vero, o a un piano (quota e beccheggio)
+    enum class FineVolo : std::uint8_t { distanza, suolo, piano };
+    PuntoMira vola_proietto(FineVolo fine, double valore, bool moto_proprio) const;
+
     VoceBordo voce_;
     std::uint64_t voce_sentita_ = 0;           // l'ultima frase mandata all'audio
     StatoTraccia stato_torretta_prima_ = StatoTraccia::perso;

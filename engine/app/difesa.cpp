@@ -514,6 +514,7 @@ void DifesaAerea::osserva(double t, double dt, const BersaglioRadar& p, double l
             double area = vista_frontale_m2_ * std::sqrt(std::max(1.0 - seno * seno, 0.0)) + vista_pianta_m2_ * seno;
             area += vista_scia_m2_;
             if (notte) area += vista_luci_m2_;
+            if (notte && vista_vampata_m2_ > 0.0) area += vista_vampata_m2_;   // la vampata del cannone e i traccianti (0.79)
             if (postbruciatore && notte) area += vista_postbruciatore_m2_;   // la fiamma non chiede contrasto: si vede a decine di km (dossier 07 §5.3)
             const double beta = (t >= allerta_da_ && t < allerta_fino_ ? vista_beta_allerta_ : vista_beta_) * 0.02 / soglia_c;
             o.accumulato += beta * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;
@@ -521,6 +522,8 @@ void DifesaAerea::osserva(double t, double dt, const BersaglioRadar& p, double l
         if (o.soglia < 0.0) o.soglia = -std::log(std::max(0.5 * (scarto(seme_, 7000 + static_cast<std::uint64_t>(b), o.volte) + 1.0), 1e-6));
         if (vista_libera && o.accumulato > o.soglia) {
             o.t_visto = t;
+            if (notte && vista_vampata_m2_ > 0.0)
+                if (const std::string chi = nome_batteria(b); std::find(chi_vampata_.begin(), chi_vampata_.end(), chi) == chi_vampata_.end()) chi_vampata_.push_back(chi);
             if (!avvistato_) {
                 chi_ha_visto_ = nome_batteria(b);
                 if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
@@ -589,6 +592,7 @@ void DifesaAerea::osserva_colonne(double t, double dt, const std::vector<OcchiCo
         const double seno = std::abs(dz) / std::max(r, 1.0);
         double area = vista_frontale_m2_ * std::sqrt(std::max(1.0 - seno * seno, 0.0)) + vista_pianta_m2_ * seno + vista_scia_m2_;
         if (notte) area += vista_luci_m2_;
+        if (notte && vista_vampata_m2_ > 0.0) area += vista_vampata_m2_;   // la vampata del cannone e i traccianti (0.79)
         if (postbruciatore && notte) area += vista_postbruciatore_m2_;
         accumulo_colonne_[k] += vista_beta_ / 3.0 * 0.02 / soglia_c * area / std::max(r * r, 100.0) * std::exp(-2.996 * r / std::max(visibilita_m, 100.0)) * dt;
         if (soglia_colonne_[k] < 0.0) soglia_colonne_[k] = -std::log(std::max(0.5 * (scarto(seme_, 9000 + k, static_cast<std::uint64_t>(visti_colonne_)) + 1.0), 1e-6));
@@ -597,11 +601,45 @@ void DifesaAerea::osserva_colonne(double t, double dt, const std::vector<OcchiCo
             accumulo_colonne_[k] = 0.0;
             soglia_colonne_[k] = -1.0;
             colonna_ha_visto_ = true;
+            if (notte && vista_vampata_m2_ > 0.0 && std::find(chi_vampata_.begin(), chi_vampata_.end(), c.nome) == chi_vampata_.end()) chi_vampata_.push_back(c.nome);
             if (!avvistato_) chi_ha_visto_ = c.nome;
             if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_ + 60.0;
             allerta_fino_ = t + allerta_ritardo_s_ + 60.0 + allerta_durata_s_;
         }
     }
+}
+
+int DifesaAerea::senti_raffica(double t, double x, double y, double z, double portata_m, const std::vector<OcchiColonna>& colonne) {
+    // 08 §6.1: il rumore a 3–5 km (STIMA) per siti e colonne. Niente Andrews: entro la portata si sente, oltre no; le colline non contano (STIMA).
+    // La batteria si mette in allerta coi suoi tempi; la colonna passa dal comando, 60 s in più, come per la vista
+    int quanti = 0;
+    const auto nota = [this](const std::string& chi) {
+        if (std::find(chi_sentito_.begin(), chi_sentito_.end(), chi) == chi_sentito_.end()) chi_sentito_.push_back(chi);
+    };
+    for (int b = 0; b < static_cast<int>(batterie_.size()); ++b) {
+        const Istanza* qui = nullptr;
+        for (const auto& e : elementi_)
+            if (e.batteria == b && !e.distrutto) {
+                qui = &istanze_[e.istanza];
+                break;
+            }
+        if (!qui) continue;
+        const double dx = x - qui->x, dy = y - qui->y, dz = z - qui->z;
+        if (dx * dx + dy * dy + dz * dz > portata_m * portata_m) continue;
+        ++quanti;
+        nota(nome_batteria(b));
+        if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_;
+        allerta_fino_ = t + allerta_ritardo_s_ + allerta_durata_s_;
+    }
+    for (const auto& c : colonne) {
+        const double dx = x - c.x, dy = y - c.y, dz = z - c.z;
+        if (dx * dx + dy * dy + dz * dz > portata_m * portata_m) continue;
+        ++quanti;
+        nota(c.nome);
+        if (allerta_fino_ < t) allerta_da_ = t + allerta_ritardo_s_ + 60.0;
+        allerta_fino_ = t + allerta_ritardo_s_ + 60.0 + allerta_durata_s_;
+    }
+    return quanti;
 }
 
 BersaglioRadar DifesaAerea::dove_mira(int id, const BersaglioRadar& p) const {

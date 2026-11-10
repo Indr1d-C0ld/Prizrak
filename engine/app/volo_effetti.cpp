@@ -31,6 +31,8 @@ void VoloProva::colpi_prizrak(const EsitoComponenti& e) {
             for (int j = 0; j < n; ++j) {
                 const std::uint64_t z = (seme_danni() ^ (static_cast<std::uint64_t>(++struttura_schegge_) << 36)) * 0xC2B2AE3D27D4EB4Full;
                 struttura_.colpo(static_cast<ZonaStruttura>((z >> 8) % N_ZONE_STRUTTURA), static_cast<double>((z >> 16) & 0xFFFFFF) * 0x1.0p-24);
+                // 0.79: una scheggia su quattro nella radice dell'ala sinistra prende lo sportello del cannone (STIMA; dossier 27)
+                if (cannone_attivo() && static_cast<ZonaStruttura>((z >> 8) % N_ZONE_STRUTTURA) == ZonaStruttura::ala_int_s && ((z >> 44) & 3u) == 0) sportello_colpito();
             }
             continue;
         }

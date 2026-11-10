@@ -128,6 +128,10 @@ std::string StatoTeatro::in_testo() const {
         std::snprintf(b, sizeof b, "I|%.1f|%.1f|%.3f\n", static_cast<double>(q[0]), static_cast<double>(q[1]), static_cast<double>(q[2]));
         o << b;
     }
+    for (const auto& q : proietti) {
+        std::snprintf(b, sizeof b, "X30|%.1f|%.1f|%.0f\n", static_cast<double>(q[0]), static_cast<double>(q[1]), static_cast<double>(q[2]));
+        o << b;
+    }
     for (const auto& q : crateri) {
         std::snprintf(b, sizeof b, "K|%.1f|%.1f|%.2f\n", static_cast<double>(q[0]), static_cast<double>(q[1]), static_cast<double>(q[2]));
         o << b;
@@ -159,6 +163,7 @@ StatoTeatro StatoTeatro::da_testo(const std::string& testo) {
         if (c[0] == "A" && c.size() >= 6 && c.size() <= 8) s.flotta.push_back({std::atoi(c[1].c_str()), c[2] == "1", std::atof(c[3].c_str()), std::atof(c[4].c_str()), std::atof(c[5].c_str()), c.size() >= 7 ? std::atof(c[6].c_str()) : 0.0, c.size() == 8 ? c[7] : std::string{}});
         if (c[0] == "R" && c.size() == 3) s.ritardi_h[c[1]] = std::atof(c[2].c_str());
         if (c[0] == "I" && c.size() == 4) s.strade_interrotte.push_back({static_cast<float>(std::atof(c[1].c_str())), static_cast<float>(std::atof(c[2].c_str())), static_cast<float>(std::atof(c[3].c_str()))});
+        if (c[0] == "X30" && c.size() == 4) s.proietti.push_back({static_cast<float>(std::atof(c[1].c_str())), static_cast<float>(std::atof(c[2].c_str())), static_cast<float>(std::atof(c[3].c_str()))});
         if (c[0] == "K" && c.size() == 4) s.crateri.push_back({static_cast<float>(std::atof(c[1].c_str())), static_cast<float>(std::atof(c[2].c_str())), static_cast<float>(std::atof(c[3].c_str()))});
         if (c[0] == "M" && c.size() == 3) s.corpi[std::strtoull(c[1].c_str(), nullptr, 10)] = std::atoi(c[2].c_str());
         if (c[0] == "P" && c.size() == 9) {

@@ -156,6 +156,8 @@ private:
     bool relyef_identificato_ = false;
     int iff_interrogazioni_ = 0;      // le interrogazioni IFF del Prizrak (0.78): emettono
     std::string iff_ascoltato_;       // chi le ha identificate
+    int raffiche_ = 0, raffiche_viste_ = 0, raffiche_sentite_ = 0;   // il cannone (0.79)
+    std::string cannone_riga_;
     double relyef_sentito_s_ = 0.0;
     std::vector<double> passaggi_;
     std::map<int, double> passati_id_;

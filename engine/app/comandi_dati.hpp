@@ -38,7 +38,7 @@ enum class Azione {
     paracadute, guida_atterraggio,            // nodo 60
     scarico, eiezione,                        // nodo 61
     getto,                                    // il getto d'emergenza dei carichi (nodo 75)
-    grilletto, primo_scatto, modo_vicino, griglia, iff,   // nodo 76: il grilletto a due scatti, il combattimento vicino, la griglia, l'IFF (docs/08 §5.5)
+    grilletto, primo_scatto, modo_vicino, griglia, iff, grilletto_arma,   // nodo 79: il grilletto unico della cloche (cannone col ВПУ inserito, se no sgancio); nodo 76: il grilletto a due scatti, il combattimento vicino, la griglia, l'IFF (docs/08 §5.5)
     aiuti,                                    // i cartellini di aiuto, accesi o spenti (nodo 44)
     opzioni,                                  // la pagina delle opzioni (nodo 45)
     pausa, autopilota_fuori,                  // pausa e SAU scollegato (nodo 46)

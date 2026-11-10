@@ -124,7 +124,7 @@ DatiArma carica_in(const std::string& testo) {
 TEST_CASE("balistica: i file del lotto si leggono, con le chiavi del dossier 29 controllate") {
     std::vector<std::string> nomi;
     for (const auto& e : std::filesystem::directory_iterator(std::string(PRIZRAK_DATI) + "/armi"))
-        if (e.path().extension() == ".toml") nomi.push_back(e.path().filename().string());
+        if (e.path().extension() == ".toml" && !file_di_cannone(e.path().string())) nomi.push_back(e.path().filename().string());   // gsh301.toml è il cannone (nodo 79)
     std::sort(nomi.begin(), nomi.end());
     CHECK(nomi.size() >= 40);
     int proietti = 0, frenate = 0;

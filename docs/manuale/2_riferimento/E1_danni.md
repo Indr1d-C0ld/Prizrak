@@ -30,7 +30,7 @@ si rivede uguale.
 | Esplosioni secondarie e cotture col processo unico | *nel gioco* | nodo 74 |
 | Effetto grafico per evento (suolo, aria, acqua, nube, incendiaria) | *nel gioco*, solo disegno | nodo 74 |
 | Cariche cave delle sottomunizioni, cassette | *fuori* (registro di `docs/07` §7, decisione dell'utente dell'8/11/2026) | — |
-| Proietti del cannone sul bersaglio (perforanti, esplosivi incendiari) | *in arrivo*: le leggi ci sono (THOR), l'uso col nodo 79 | — |
+| Proietti del cannone sul bersaglio (perforanti, esplosivi incendiari) | *nel gioco* dalla 0.79: OFZ e BR con la loro testata nel motore delle schegge e del soffio; BT e aerei con regole di gioco dichiarate (sotto) | 0.79.0 |
 | Anelli di barre degli aria-aria contro gli aerei | *nel gioco* nella difesa, ma nessun aria-aria spara ancora (nodo 81) | nodo 74 |
 
 La regola è `effetti_074` in `RegoleVolo`: accesa di serie, spenta per i nastri di prima della 0.74 (`ScenaReplay`), non scritta sul
@@ -238,7 +238,20 @@ il motore esploso resta spento e il pilota rientra su un motore: PARZIALE, voto 
 - Il soffio non ha impulso né riflessioni, e non cambia con la quota (Sachs c'è nella libreria, non nel danno).
 - Le sagome non hanno geometria: ogni componente è una parte dell'area da tutte le direzioni.
 - Nessuna carica cava, nessuna cassetta (decisione dell'utente).
-- Il cannone e i suoi proietti contro i bersagli arrivano col nodo 79; le leggi (THOR) ci sono.
+- **I proietti del cannone (0.79.0).** Un OFZ o un BR armato che tocca il suolo, un corpo del mondo, un mezzo o un elemento di un sito
+  scoppia lì con la sua testata (38 g e 11 g di TNT equivalente, le schegge di Gurney e Mott dal suo involucro) e passa per lo stesso
+  motore delle bombe: soffio per classe, schegge sulle sagome a componenti, munizioni e carburante. Tre differenze, tutte dichiarate:
+  niente cratere e niente strada interrotta; l'erba e il bosco secchi si accendono 2 volte su 100 (STIMA: l'OFZ è anche incendiario);
+  la difesa di un sito è toccata solo se il colpo cade entro 60 m da un suo elemento (un proietto in un campo non libera le armi di
+  nessuno; la raffica sentita mette in allerta). Dove il motore non arriva valgono regole di gioco, STIMA: il **BT** senza carica mette
+  fuori uso un mezzo 3 volte su 10 se fora la sua corazza (20 mm a 700 m/s, con la velocità alla 1,43; corazza 3 mm per camion e
+  cisterne, 12 per i cingolati leggeri, 100 per i carri); un **aereo** preso da un OFZ armato cade una volta su tre se è piccolo, una su
+  otto se è grande, la metà con un perforante o un colpo non armato. Limite noto: per il motore un mezzo «fuori uso» è un relitto,
+  quindi anche un carro può esserlo dopo colpi da 30 mm alle sue parti esterne (ottiche, cingoli); i caccia della reazione colpiti si
+  contano e non cadono (nodo 82).
+- **Sul Prizrak (0.79.0).** L'autoaccensione del colpo in camera dà un colpo alla radice dell'ala sinistra, blocca lo sportello e 3
+  volte su 10 colpisce il motore sinistro; una scheggia su quattro di quelle che prendono la radice dell'ala sinistra guasta lo
+  sportello (STIMA).
 - Le colonne non hanno ancora il fuoco delle incendiarie, solo quello delle loro schegge.
 - Rothermel è il fuoco di superficie: niente fuoco di chioma. Nelle abetaie (modello 8, 0,5 m/min) un fronte non esce dalla sua cella
   in un quarto d'ora nemmeno d'estate; alla 0.73 ci andava a 5 m/min.

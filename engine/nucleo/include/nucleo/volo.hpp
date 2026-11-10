@@ -231,6 +231,14 @@ public:
     void carico_missione(const CaricoAereo& c) { missione_ = c; aggiorna_masse(); }   // resta anche dopo inizia()
     const CaricoAereo& carico_missione() const { return missione_; }
     void aggiungi_resistenza(double cd) { cd_extra_ += cd; }   // i fori e quanto sporge
+    // Una forza e un momento in più negli assi del corpo, per il prossimo passo e finché non si cambiano (nodo 79: il rinculo del cannone).
+    // Spenta non entra nei conti: il volo resta bit per bit quello di prima
+    struct ForzaEsterna {
+        bool attiva = false;
+        double fx = 0.0, fy = 0.0, fz = 0.0, l = 0.0, m = 0.0, n = 0.0;   // N e N·m
+    };
+    void forza_esterna(const ForzaEsterna& f) { esterna_ = f; }
+    const ForzaEsterna& forza_esterna() const { return esterna_; }
     double resistenza_extra() const { return cd_extra_; }
     void perdi_carburante(double kg) { carburante_ = std::max(0.0, carburante_ - kg); }
     void riprendi_carburante(double kg) { carburante_ += kg; }   // la pompa di un serbatoio riaccesa
@@ -282,6 +290,7 @@ private:
     double spinta_ = 0.0, imbardata_motori_ = 0.0;   // N e N·m
     int impianti_ = 2;
     double cd_extra_ = 0.0;
+    ForzaEsterna esterna_;
     ContributoAero contributo_;
     CaricoAereo missione_;
     ContattoSuolo contatto_;

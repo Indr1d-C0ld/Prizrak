@@ -130,6 +130,16 @@ public:
     // Chi lo vede lo dice alla batteria: allerta e punto, come i due ascoltatori. Il pilota non lo sa: lo legge nel debriefing
     void scia(double area_m2) { vista_scia_m2_ = area_m2; }   // la scia del Prizrak, vista da chi guarda: dossier 07 §4.5
     void luci_bordo(double area_m2) { vista_luci_m2_ = area_m2; }   // di notte, le luci accese: come la fiamma, non chiedono contrasto
+    // La vampata del cannone e i traccianti (0.79, 08 §6.1): di notte una luce in più per chi guarda, come le luci di bordo, finché dura. Zero: niente,
+    // e il conto resta bit per bit quello di prima. Chi vede il Prizrak mentre c'è la vampata ha visto la raffica: resta scritto
+    void vampata(double area_m2) { vista_vampata_m2_ = area_m2; }
+    int vampate_viste() const { return static_cast<int>(chi_vampata_.size()); }
+    const std::vector<std::string>& chi_ha_visto_la_vampata() const { return chi_vampata_; }
+    // Il rumore della raffica (0.79, 08 §6.1): un canale «udito» per le batterie e per le colonne NATO. Chi sta entro la portata dal punto dello
+    // sparo la sente e lo dice: allerta, come per chi vede. Restituisce quanti l'hanno sentita adesso; i nomi restano, una volta sola
+    struct OcchiColonna;
+    int senti_raffica(double t, double x, double y, double z, double portata_m, const std::vector<OcchiColonna>& colonne);
+    const std::vector<std::string>& chi_ha_sentito() const { return chi_sentito_; }
     // Le colonne NATO guardano anch'esse (dossier 07 §5.2): dalla testa, con meno occhi di una batteria; il messaggio ci mette di più. Il posto è la testa, il nome la colonna
     struct OcchiColonna {
         std::string nome;
@@ -244,6 +254,8 @@ private:
     double meteo_az_ = 0.0;
     double vista_scia_m2_ = 0.0;
     double vista_luci_m2_ = 0.0;
+    double vista_vampata_m2_ = 0.0;
+    std::vector<std::string> chi_vampata_, chi_sentito_;
     std::vector<double> accumulo_colonne_, soglia_colonne_;
     int visti_colonne_ = 0;
     bool colonna_ha_visto_ = false;

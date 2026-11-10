@@ -208,3 +208,9 @@ p_danno = [1.0, 1.0, 0.95, 0.8, 0.5, 0.15]   # danno che non abbatte (per ora: f
 
 Per i modelli del sito, la vulnerabilità sta in `data/danni/sito_ihawk.toml` con una sezione per ruolo
 (`[ruoli.hpi]`, `[ruoli.par]`, …) e le stesse tabelle.
+
+## Il cannone (0.79)
+
+`gsh301.toml` non è un file d'arma di questo formato: ha `tipo = "cannone"` e descrive il GSh-301 (cadenza, modi, calore, dispersione, guasti,
+montaggio, mira, sportello, firma, effetti di gioco). Lo legge `app/cannone.cpp` (`DatiCannone::carica`); chi scorre la cartella lo salta con
+`file_di_cannone` (`nucleo/armi.hpp`). I suoi proietti sono i quattro file `ofz30gsh`, `ofzt30gsh`, `br30gsh`, `bt30gsh`, che restano del formato comune.

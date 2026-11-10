@@ -162,3 +162,10 @@ Gli stessi di `engine/test/prove_balistica.cpp`.
 
 Dossier 16 §2.9 (Young, coefficienti, S dei suoli e del calcestruzzo, J-hook), 29 §6.3 (spolette d'uso generale), §7 (frenate:
 tempi, leader, ritardo d'assalto), §8 (BetAB), §3.2 (spolette dei proietti da 30 mm), 31 §7.4 (spolette e tempo).
+
+### Nota della 0.79.0: i proietti del cannone
+
+Dalla 0.79 le spolette dei proietti da 30 × 165 lavorano davvero (volume 1, §9.15; §D1.3.9): l'OFZ e il BR, a ritardo, si armano dopo
+150 m di percorso e scoppiano dove si fermano, sul suolo, in acqua o dopo aver passato un tetto o una parete; prima dei 150 m arrivano
+inerti. Il BT non ha carica. Un proietto che scoppia non scava un cratere e non interrompe una strada (49 g non bastano): l'effetto è
+solo quello della sua testata sui corpi vicini (capitolo E1). Gli inesplosi restano a terra e si contano fra le prove.

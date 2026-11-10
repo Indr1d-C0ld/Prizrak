@@ -1,0 +1,100 @@
+# GSh-301 (GSh-30-1, indice 9-A-4071K), il cannone del Prizrak: una canna da 30 × 165 mm a corto rinculo, raffreddata dall'acqua che evapora.
+# Un modello di gioco (docs/07 §2): cadenza, modi del sistema di tiro, un indice di calore, soglie e tempi. Non è un file d'arma di FORMATO.md
+# (quelli sono i proietti: ofz30gsh, ofzt30gsh, br30gsh, bt30gsh): lo legge app/cannone.cpp, che non lo cerca fra le armi delle baie.
+# Fonti: dossier 29 §3 e 33 §5, docs/08_progetto_puntamento_e_cannone.md §4; ricerca in rete del 10/11/2026 (nodo 79, voce Q2) senza esito su
+# dispersione, resistenza dello sportello e salita alla cadenza. Confidenza [A]/[M]/[B]; STIMA e PROPOSTA DI GIOCO = scelte di progetto, non dati.
+
+nome = "GSh-301"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano (file_di_cannone)
+massa_kg = 46.0                  # 43,5–46 kg nelle fonti coi progettisti [B] (29 §3.1): è già nella massa a vuoto dell'aereo, qui solo per memoria
+
+[raffica]
+cadenza_colpi_min = 1500.0       # 1500–1800, «di solito 1500» per risparmiare la canna [M] (29 §3.1; en.wikipedia riletta il 10/11/2026)
+primo_colpo_s = 0.05             # STIMA [B] (29 §3.1): il colpo è già in camera [M] e non c'è un rotore da avviare (canna singola a corto rinculo);
+                                 # la cadenza è piena dal secondo colpo. Cercata in rete il 10/11/2026: nessun dato
+otsechka_colpi = 15              # ОТСЕЧКА: scelta dell'utente (08 §10, decisione 2); il MiG-29 tagliava a 25 [M]
+ucheb_colpi = 7                  # УЧЕБ.: addestramento, 7 colpi [M] (33 §5.3)
+avt_frazione = 0.75              # АВТ: fino a 3/4 della dotazione a pressione [M] (33 §5.3; decisione 3)
+fra_raffiche_s = 3.0             # almeno 3 s fra due raffiche [M] (33 §5.3)
+
+[calore]
+# L'indice della canna del 08 §4.2 e del 29 §3.3: tutto STIMA dove non è scritto altro
+per_colpo = 1.0                  # STIMA: l'indice è in «colpi»
+raffredda_acqua_s = 4.0          # STIMA (29 §3.3: 3–5 colpi al secondo smaltiti con l'acqua)
+raffredda_secco_s = 1.0          # STIMA: senza acqua il calore resta quattro volte di più (08 §4.6)
+soglia_acqua = 15.0              # STIMA: l'acqua evapora solo sopra; una raffica di 15 ogni 3 s non la tocca
+acqua_l = 0.7                    # 0,7 l nel manicotto [M] (29 §3.1)
+acqua_per_indice_l = 0.006       # STIMA: 0,7 l smaltiscono circa 117 «colpi» sopra la soglia. Col tiro normale basta per tutta la dotazione,
+                                 # come dicono i progettisti [M]; finisce solo tenendo premuto in АВТ fino in fondo
+soglia_pausa = 40.0              # STIMA: oltre, il sistema di tiro sospende il fuoco (vero il principio [M], 33 §5.1)
+pausa_min_s = 2.0                # STIMA: «qualche secondo» [M]
+pausa_max_s = 4.0                # STIMA
+soglia_caldo = 30.0              # PROPOSTA DI GIOCO: la voce «CANNONE CALDO»
+soglia_autoaccensione = 60.0     # STIMA (29 §3.3: oltre 60–70). Con la pausa automatica non ci si arriva: ci si arriva col calcolatore spento o guasto
+autoaccensione_per_indice = 0.01 # STIMA: la probabilità cresce dell'1% per ogni punto di indice oltre la soglia
+autoaccensione_p_max = 0.5       # STIMA
+autoaccensione_min_s = 5.0       # STIMA: «anche a tiro finito» [M], entro 40 s (08 §4.2)
+autoaccensione_max_s = 40.0      # STIMA
+soglia_usura = 35.0              # STIMA: i colpi tirati sopra questo indice consumano la canna
+colpi_canna_deformata = 75       # STIMA: tanti colpi a canna calda la deformano. Una raffica di 100 «distrugge la canna» [B] (weaponsystems.net,
+                                 # riletta il 10/11/2026); una dotazione intera d'un fiato la deforma [M] (33 §5.1)
+
+[dispersione]
+cerchio_80_mrad = 5.0            # STIMA (08 §4.4: 4–6 millesimi per la canna nuova): il diametro del cerchio con l'80% dei colpi. Cercata in
+                                 # rete il 10/11/2026, in russo e in inglese: solo «buona precisione», nessun numero
+canna_deformata = 2.0            # dispersione doppia con la canna deformata (08 §4.6; vero il fatto [M], il fattore è STIMA)
+
+[guasti]
+p_mancata = 0.002                # STIMA: mancata accensione, per colpo. La cartuccia pirotecnica 9-EM-623 riarma [A]
+mancata_s = 0.1                  # STIMA (08 §4.6)
+mancate_max = 3                  # STIMA: alla terza nella stessa sortita il cannone si ferma (le cartucce di riarmo sono poche)
+p_inceppato = 0.002              # STIMA, rara: il nastro inceppato, per raffica; fermo fino al rientro
+p_vibrazioni = 0.01              # STIMA (08 §4.2): una raffica lunga mette a tratti un apparato; vero il fatto nei primi MiG-29 [M]
+raffica_vibrazioni = 25          # oltre tanti colpi la raffica è «lunga» (08 §4.2)
+
+[montaggio]
+# Spalla sinistra, volata a 7,5 m dal muso, sopra e dietro il bordo della presa (21 §10.3, STIMA [B] di progetto). Dal baricentro (12,28 m dal
+# muso): 4,78 m avanti, 1,1 m a sinistra (33 §5.4: 1–1,2 m dall'asse, STIMA), 0,5 m sopra (STIMA). L'asse della canna è parallelo a quello
+# dell'aereo (STIMA: nessun dato sull'armonizzazione)
+volata_m = [4.78, -1.1, -0.5]
+carica_kg = 0.117                # la carica di lancio, STIMA dal 33 §5.4 (0,12 kg): col proietto è la massa che lascia l'aereo a ogni colpo;
+                                 # bossolo e maglia restano a bordo (PROPOSTA DI GIOCO, decisione 6)
+beta_gas = 1.5                   # il gas nel rinculo: m·v0 + β·m_carica·v0, regola dei manuali di balistica interna (33 §5.4, STIMA)
+
+[mira]
+croce_max_m = 1200.0             # la croce mobile compare sotto i 1200 m [M] (33 §5.5); la scala circolare va da 0 a 1200
+tiro_terra_min_m = 1200.0        # contro terra la gittata utile è 1200–1800 m [M] (29 §3.1): ПР dentro la massima
+tiro_terra_max_m = 1800.0
+otv_m = 400.0                    # ОТВ: STIMA (08 §4.4), oltre il raggio delle schegge del proprio colpo
+base_m = 20.0                    # la base della дорожка: l'apertura alare del bersaglio, 20 m di serie [B] (DCS, 33 §5.5)
+aria_min_m = 200.0               # in aria il tiro mirato va da 200 a 1220 m [B] (DCS, 33 §5.5): sotto, ОТВ
+senza_distanza_m = 600.0         # PROPOSTA DI GIOCO: senza una distanza la marca è calcolata a 600 m, in mezzo al tiro efficace 200–800 m [M]
+
+[sportello]
+cda_m2 = 0.03                    # STIMA (08 §4.5): il foro di circa 0,2 × 0,3 m con lo sportello di traverso. Cercata in rete il 10/11/2026:
+                                 # niente per nessun aereo (per l'F-22 si trova solo che lo sportello si apre prima del tiro)
+lento_s = 1.5                    # STIMA: lo sportello «lento» (08 §4.5); quello sano 0,4 s
+p_usura = 0.005                  # STIMA: un guasto dello sportello per usura, per sortita
+ghiaccio_mm = 2.0                # STIMA: sopra, lo sportello può non aprirsi alla prima
+p_ghiaccio = 0.5                 # STIMA: a ogni tentativo
+
+[firma]
+vampata_m2 = 2000.0              # STIMA: la vampata come luce per chi guarda di notte, senza contrasto: quanto la fiamma del postbruciatore
+                                 # (2000 m² nel modello di Andrews della difesa), ma solo per il tempo della raffica. Di giorno non conta
+vampata_s = 1.0                  # STIMA: quanto resta negli occhi di chi guarda dopo l'ultimo colpo (chi guarda lo fa una volta al secondo)
+rumore_m = 4000.0                # STIMA (08 §6.1: 3–5 km): fin dove si sente la raffica da terra
+tracciante_m2 = 100.0            # STIMA: i traccianti in volo, di notte, finché bruciano (1,5–4 s [A])
+
+[effetti]
+# I proietti sugli aerei e sui mezzi: regole di gioco, tutte STIMA. Sui corpi del mondo, sui mezzi e sui siti l'OFZ e il BR passano per il
+# motore degli effetti del nodo 74 con la loro testata; questi numeri servono dove quel motore non arriva
+p_ofz_caccia = 0.35              # STIMA: un OFZ armato a segno abbatte un aereo piccolo una volta su tre (con tre colpi, 7 su 10)
+p_ofz_grandi = 0.12              # STIMA: un aereo grande ne regge di più
+fattore_perforante = 0.5         # STIMA: BR, BT e un OFZ non ancora armato (sotto i 150 m) fanno la metà
+raggio_aereo = 0.2               # STIMA: il bersaglio è una sfera di raggio 0,2 volte l'apertura alare (il corpo, non le estremità), almeno 2,5 m
+p_fuoco_ofz = 0.02               # STIMA: un OFZ nell'erba o nel bosco secchi accende un fuoco due volte su cento
+p_gas_motore = 0.05              # STIMA: con lo sportello danneggiato, per raffica, i gas fanno pompare il motore sinistro (decisione 9: se no, mai)
+bt_mm_a_700 = 20.0               # il BT fora 20 mm d'acciaio a 60° a 700 m [M] (29 §3.2, del 3UBR6 terrestre); qui a 700 m/s d'impatto, STIMA
+p_bt_mezzo = 0.3                 # STIMA: un BT che fora mette fuori uso un mezzo tre volte su dieci
+
+fonti = ["dossier 29 §3", "dossier 33 §5", "dossier 21 §10.3", "docs/08 §4", "[AW-GSH301]", "[AW-MIG29]", "[ENW-GSH301]"]

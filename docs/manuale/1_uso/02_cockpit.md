@@ -112,6 +112,8 @@ della tastiera: laser, baie, campo, asservimento.
 | **BERS** | FIL (il tipo) · SU · GIU · VAI (asserve la torretta) · TV | ANN · PAG |
 | **STAT** | MOT1 · MOT2 (spegne o riaccende) · EST1 · EST2 (estintori) · ISOL (isola i serbatoi) | TV · ELE o SAG · AVI o CEL (corrente e apparati, capitolo 3) · PAG |
 
+Dalla 0.79, con la stazione **CAN** la pagina ARMA mostra il cannone completo: colpi rimasti e dotazione, nastro e colpo in camera, modo e stato (ПАУЗА, ATTESA, FERMO, INCEPP., ESPLOSO), sportello coi suoi guasti, ВПУ, la mira con la sorgente e la distanza (ВОЗД. o ЗЕМЛЯ), ПР o ОТВ, l'indice della canna e l'acqua (capitolo 9, §9.15).
+
 **MFD sinistro, verde.** I tasti in alto scelgono la pagina; quelli in basso cambiano con la pagina: CART ha MIN, ORA, + e −; PIAN ha +, −, SEL, TOG e DIR; SAU ha ROT, CIR, QUO, Q+ e Q-.
 
 | Pagina | Che cosa mostra |
@@ -142,7 +144,7 @@ Sotto la fila principale:
   lo dice. Il selettore SEQ. sulle pompe, in `F8`, è lo stesso comando. *La sequenza non si guasta da sola.*
 - **Strumenti di riserva**: orizzonte, velocità, quota, orologio di bordo, bussola.
 
-In basso, la **cloche** con sette tasti: grilletto (lo sgancio; il grilletto del cannone a due scatti è `Alt` e `Ctrl` sinistri, capitolo 9, §9.12), aggancio a due scatti, cappello del cursore,
+In basso, la **cloche** con sette tasti: grilletto (uno solo per l'arma scelta: dalla 0.79 col ВПУ inserito è del cannone, se no lancia o sgancia; sulla tastiera `Alt` e `Ctrl` sinistri per il cannone e `Spazio` per lo sgancio, capitolo 9, §9.12 e §9.15.2), aggancio a due scatti, cappello del cursore,
 cappello del compensatore (che non serve: i comandi elettrici compensano da soli), autopilota fuori, **ritorno all'orizzonte** (riporta l'aereo livellato: usatelo quando vi
 perdete), laser.
 
@@ -257,7 +259,7 @@ che cambiano a ogni fotogramma.
 | `F7`, ARMAMENTO | **CARRELLO**, **PARAC.** | La leva del carrello, come `C` (capitolo 3, §3.8); il paracadute freno, come `Home` (§3.13) |
 | `F7`, MOTORI | **FUOCO 1**, **FUOCO 2** | La spia è anche il pulsante: una scarica dell'estintore di quel motore |
 | `F7`, RISERVA | **orologio** | Il cronometro: parte, si ferma, si azzera |
-| `F7`, cloche | **tasti**, anche dalla legenda | Grilletto come `Spazio`; aggancio; il cappello del cursore scorre la lista dei bersagli; autopilota fuori; ritorno all'orizzonte; laser |
+| `F7`, cloche | **tasti**, anche dalla legenda | Grilletto come `Spazio` (il clic sgancia; il cannone si spara dai comandi, §9.15.2); aggancio; il cappello del cursore scorre la lista dei bersagli; autopilota fuori; ritorno all'orizzonte; laser |
 | `F8`, AVVIAMENTO | **MOT 1**, **MOT 2** | Acceso lo spegne, spento prova a riaccenderlo |
 | `F8`, AVVIAMENTO | **POMPA ACC.**, **AVVIO** | AVVIO prova a riaccendere il motore fermo, se la pompa è accesa. La spia ACCENS. dice quando sta provando |
 | `F8`, POMPE | **P1**–**P4** | La pompa di T0–T3. Spenta, quel che c'è dentro non arriva ai motori; riaccesa, torna. Chi perde resta chiuso |
@@ -348,7 +350,7 @@ Il gamepad e le tastiere dedicate si cambiano ancora solo nel file.
 | Torsione | la pedaliera |
 | Leva sulla base | le manette |
 | Cappello, al centro della testa | la mira della torretta |
-| Davanti, grilletto in basso (1) | sgancio |
+| Davanti, grilletto in basso (1) | il grilletto unico (`grilletto_arma`, dalla 0.79): il cannone se il ВПУ è inserito, se no lancio o sgancio |
 | Davanti, pulsante nero sopra il grilletto (2) | laser: si designa col dito che poi sgancia |
 | Sulla testa, pulsante nero a sinistra (3) | aggancio |
 | Sulla testa, pulsante rosso a destra (4) | scollega il SAU, come sull'Airbus |

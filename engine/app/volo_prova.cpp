@@ -10,6 +10,7 @@
 #include <numbers>
 
 #include "grafica/tela.hpp"
+#include "replay.hpp"
 #include "testo.hpp"
 #include "toml.hpp"
 
@@ -288,6 +289,16 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         firme_ir_ = FirmeIR::carica(g);
         dati_iff_ = DatiIff::carica(h);
         sensori_dati_ = true;
+    }
+    // il cannone GSh-301 (0.79) e i suoi quattro proietti
+    if (const std::string f = d + "/armi/gsh301.toml"; std::filesystem::exists(f)) {
+        bool tutti = true;
+        for (int i = 0; i < 4; ++i) tutti = tutti && std::filesystem::exists(d + "/armi/" + file_colpo(static_cast<TipoColpo>(i)) + ".toml");
+        if (tutti) {
+            dati_cannone_ = DatiCannone::carica(f);
+            for (int i = 0; i < 4; ++i) dati_colpi_[static_cast<std::size_t>(i)] = std::make_unique<DatiArma>(DatiArma::carica(d + "/armi/" + file_colpo(static_cast<TipoColpo>(i)) + ".toml"));
+            cannone_dati_ = true;
+        }
     }
     // i modelli per la vista esterna (nodo 6)
     auto modello = [&](const char* nome) -> std::unique_ptr<Modello> {
@@ -1183,6 +1194,8 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
         for (const auto& e : difesa_->elementi())
             if (e.distrutto) metti(G::elemento, e.nome, e.posto, e.ruolo, e.ruolo);
     s.crateri = crateri_;
+    // 0.79: i proietti del cannone rimasti a terra in questo volo si aggiungono a quelli di prima
+    for (const auto& q : proietti_a_terra_) s.proietti.push_back(q);
     for (const auto& [chiave, x] : celle_arse_) {
         (void)x;
         const int co = static_cast<int>(chiave >> 16), ro = static_cast<int>(chiave & 0xFFFFu);
@@ -1524,7 +1537,12 @@ void VoloProva::colpo_mondo(double x, double y, double z, double W_kg, const Sco
         const int co = static_cast<int>((x - terreno_.x(0)) / terreno_.lato() + 0.5), ro = static_cast<int>((terreno_.y(0) - y) / terreno_.lato() + 0.5);
         const Suolo su = co >= 0 && ro >= 0 && co < terreno_.colonne() && ro < terreno_.righe() ? terreno_.suolo_cella(co, ro) : Suolo::campi;
         const bool a_terra = z - terreno_.quota(x, y) < 3.0;   // scoppiata su un tetto non scava
-        if (su == Suolo::acqua) {
+        if (s && s->proietto) {
+            // un proietto da 30 mm (0.79): non scava e non interrompe strade. L'OFZ è anche incendiario: di rado accende l'erba secca (STIMA)
+            if (a_terra && (su == Suolo::latifoglie || su == Suolo::conifere || su == Suolo::prati || su == Suolo::campi) && meteo_ora_.pioggia_mm_h <= 0.0 &&
+                uniforme_danni(static_cast<std::uint64_t>(colpi_mondo_), 93u) < cannone_.dati().p_fuoco_ofz)
+                accendi_cella(co, ro);
+        } else if (su == Suolo::acqua) {
             effetti_.esplosione(x, y, z, 10.0, false);
         } else if (a_terra) {
             const double fterr = su == Suolo::roccia ? 0.5 : meteo_ora_.pioggia_mm_h > 0.0 ? 1.2 : 1.0;
@@ -1715,6 +1733,7 @@ void VoloProva::riparti() {
         prua = partenza_[3];
     }
     // il carico montato a terra (0.75): prima di inizia(), che cerca l'equilibrio con la massa vera
+    massa_uscita_kg_ = 0.0, colpi_consumati_ = 0;   // il cannone riparte con la cassetta intera (0.79)
     if (regole_.carico_075 && baie_dati_) {
         for (std::size_t i = 0; i < 4; ++i) {
             const CaricoBaia& b = carico_montato_.baie[i];
@@ -1841,6 +1860,7 @@ void VoloProva::riparti() {
     lancio_chiesto_ = {};
     cielo_di_missili_ = false;
     localizzatore_.imposta(dati_loc_, seme_sortita_ ^ 0x0770'10CAull);   // l'errore di direzione di ogni radar per questa sortita
+    prepara_cannone();   // 0.79: il cannone col seme della sortita, i colpi e il nastro del carico
     // sensori passivi aria-aria (0.78)
     irst_.imposta(dati_irst_, firme_ir_, seme_sortita_ ^ 0x0780'1257ull);   // i falsi bersagli e l'errore d'angolo di questa sortita
     anello_ = {};
@@ -2197,6 +2217,8 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
                 const double h = s.z - terreno_.quota(b.x, b.y);
                 otv_ = h < quota_sicurezza_m(tnt) && std::hypot(b.x - s.x, b.y - s.y) < quota_sicurezza_m(tnt) * 1.5;
             }
+        // 0.79: quando si punta il cannone, ПР e ОТВ sono i suoi (calcola_mira_cannone)
+        if (cannone_attivo() && mira_.attiva) pr_ = mira_.pr, otv_ = mira_.otv;
     }
 }
 
@@ -2374,6 +2396,9 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     ++passi_;
     // clic e tasti degli MFD: un tasto può diventare un comando (laser, baie, campo)
     ComandiBanco c = ingresso;
+    // 0.79 (B3): il grilletto unico di joystick e gamepad arriva qui solo quando il volo è la scena stessa (il volo di prova, senza nastro):
+    // in missione lo ha già risolto ScenaMissione, prima del nastro, e qui il segno è spento
+    if (c.grilletto_arma || grilletto_arma_tenuto_) RegistroComandi::risolvi_grilletto_arma(c, vpu_, grilletto_arma_tenuto_);
     detriti_passo(dt);   // quel che si è staccato fa la sua strada, comunque vada all'aereo
     comandi_interfaccia(c);
     eiezione_passo(c, dt);
@@ -2472,7 +2497,13 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (regole_.aggancio_076) passo_puntamento(c, dt);
     // dalla 0.76 l'AUTO si apre al primo scatto del grilletto e si richiude 2 s dopo (decisione 5 del progetto 08); prima restava chiuso
     const bool sportello_aperto = sportello_modo_ == 2 || (regole_.aggancio_076 && sportello_modo_ == 1 && sportello_auto_s_ > 0.0);
-    if (avionica_.bus()) sportello_ = std::clamp(sportello_ + (sportello_aperto ? dt : -dt) / SPORTELLO_S, 0.0, 1.0);
+    if (cannone_attivo()) {
+        // 0.79: lo sportello coi suoi guasti, il ghiaccio e la resistenza; poi il cannone, che spara solo a sportello aperto
+        passo_sportello(sportello_aperto, dt);
+        passo_cannone(c, dt);
+    } else if (avionica_.bus()) {
+        sportello_ = std::clamp(sportello_ + (sportello_aperto ? dt : -dt) / SPORTELLO_S, 0.0, 1.0);
+    }
     passo_notte(dt);
     // quel che brucia fa fumo per un pezzo: si vede da lontano, ma non nasconde niente alla torretta
     if (passi_ % 120 == 0 && !fuochi_.empty()) {
@@ -2726,7 +2757,12 @@ std::uint64_t VoloProva::impronta() const {
 
 // --- il carico di missione (nodo 75) ---
 
-MasseCarico VoloProva::masse_a_bordo() const { return masse_carico(carico_montato_, vive_, serbatoi_baia_, carico_montato_.colpi, armeria_, baie_); }
+MasseCarico VoloProva::masse_a_bordo() const {
+    // 0.79: le cartucce rimaste, più i bossoli e le maglie di quelle sparate, che restano a bordo (decisione 6); è uscito il proietto con la carica
+    if (colpi_consumati_ > 0)
+        return masse_carico(carico_montato_, vive_, serbatoi_baia_, carico_montato_.colpi - colpi_consumati_, armeria_, baie_, colpi_consumati_ * baie_.cartuccia - massa_uscita_kg_);
+    return masse_carico(carico_montato_, vive_, serbatoi_baia_, carico_montato_.colpi, armeria_, baie_);
+}
 
 int VoloProva::kab_in_carico() const {
     int n = 0;

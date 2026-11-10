@@ -32,7 +32,7 @@ constexpr std::array<const char*, static_cast<std::size_t>(Azione::quante)> NOMI
     "paracadute", "guida_atterraggio",
     "scarico", "eiezione",
     "getto",
-    "grilletto", "primo_scatto", "modo_vicino", "griglia", "iff",
+    "grilletto", "primo_scatto", "modo_vicino", "griglia", "iff", "grilletto_arma",
     "aiuti",
     "opzioni",
     "pausa", "autopilota_fuori",
@@ -57,7 +57,7 @@ const char* nome_azione(Azione a) { return NOMI[static_cast<std::size_t>(a)]; }
 
 bool azione_tenuta(Azione a) {
     return (a >= Azione::brandeggio_su && a <= Azione::brandeggio_giu_destra) || a == Azione::lento ||
-           (a >= Azione::cloche_avanti && a <= Azione::manetta_meno) || a == Azione::grilletto || a == Azione::primo_scatto;
+           (a >= Azione::cloche_avanti && a <= Azione::manetta_meno) || a == Azione::grilletto || a == Azione::primo_scatto || a == Azione::grilletto_arma;
 }
 
 Azione Comandi::azione_tasto(const std::string& nome_tastiera, int scancode) const {
@@ -103,6 +103,7 @@ const std::vector<VoceAzione>& catalogo_azioni() {
         {A::primo_scatto, "PRIMO SCATTO, TENUTO: MODO VPU, SPORTELLO IN AUTO APERTO", "1° SCATTO", "ARMI"},
         {A::modo_vicino, "COMBATTIMENTO VICINO: VS, OPT, SHLEM, FI0 IN CICLO", "VICINO", "ARMI"}, {A::griglia, "GRIGLIA DELL'HUD", "GRIGLIA", "ARMI"},
         {A::iff, "INTERROGAZIONE IFF: EMETTE", "IFF", "ARMI"},
+        {A::grilletto_arma, "GRILLETTO DELLA CLOCHE, TENUTO: IL CANNONE SE IL VPU È INSERITO, SE NO LANCIO O SGANCIO", "GRILL. ARMA", "ARMI"},
         {A::baie, "BAIE APERTE O CHIUSE", "BAIE", "ARMI"}, {A::sgancio, "SGANCIO", "SGANCIO", "ARMI"}, {A::laser, "LASER", "LASER", "ARMI"},
         {A::sportello, "SPORTELLO DEL CANNONE", "SPORTELLO", "ARMI"},
         {A::torretta, "TORRETTA FUORI O DENTRO", "TORRETTA", "TORRETTA"},

@@ -249,6 +249,15 @@ ComandiBanco leggi_passo(Lettura& r) {
 
 }  // namespace
 
+void RegistroComandi::risolvi_grilletto_arma(ComandiBanco& c, bool vpu, bool& tenuto) {
+    if (c.grilletto_arma) {
+        if (vpu) c.grilletto = true;
+        else if (!tenuto) c.sgancio = true;
+    }
+    tenuto = c.grilletto_arma;
+    c.grilletto_arma = false;
+}
+
 ComandiBanco RegistroComandi::puliti(const ComandiBanco& c) {
     ComandiBanco o = c;
     o.conferma = false;

@@ -124,6 +124,7 @@ Armeria Armeria::carica(const std::string& cartella) {
     std::sort(file.begin(), file.end());
     Armeria a;
     for (const auto& p : file) {
+        if (file_di_cannone(p.string())) continue;   // gsh301.toml (nodo 79): il cannone, non un'arma delle baie
         DatiArma d = DatiArma::carica(p.string());
         // «B2»: due per baia principale; «L1»: una per laterale (dossier 29 §13.2)
         if (d.per_baia.size() < 2 || (d.per_baia[0] != 'B' && d.per_baia[0] != 'L')) continue;
@@ -236,7 +237,7 @@ CaricoMissione carico_consigliato(const Armeria& a, const DatiBaie& d, Data quan
 }
 
 MasseCarico masse_carico(const CaricoMissione& montato, const std::array<int, 4>& vive, const std::array<double, 4>& serbatoi, int colpi,
-                         const Armeria& a, const DatiBaie& d) {
+                         const Armeria& a, const DatiBaie& d, double trattenuto_kg) {
     MasseCarico o;
     const auto punto = [&o](double m, double x, double y, double z) {
         o.massa += m;
@@ -248,6 +249,7 @@ MasseCarico masse_carico(const CaricoMissione& montato, const std::array<int, 4>
         if (m > 0.0) punto(m, d.baricentro_x - d.baie[i].x, d.baie[i].y, d.baie[i].z);
     }
     if (colpi > 0) punto(colpi * d.cartuccia, d.baricentro_x - d.cassetta[0], d.cassetta[1], d.cassetta[2]);
+    if (trattenuto_kg > 0.0) punto(trattenuto_kg, d.baricentro_x - d.cassetta[0], d.cassetta[1], d.cassetta[2]);
     return o;
 }
 

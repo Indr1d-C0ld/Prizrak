@@ -40,14 +40,22 @@ La regola che ne viene: un'arma che funzionerebbe solo con un pezzo inventato, e
 
 Oggi, nella 0.78.0, il carico si sceglie prima del decollo fra le armi in servizio alla data della missione (dalla 0.75), e il
 Prizrak **usa**: la KAB-500L, le bombe libere e frenate (dalla 0.76), la KAB-500Kr, la KAB-1500L, la Kh-29T e la Kh-58 (dalla
-0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. **Porta ma non lancia ancora** i missili aria-aria (nodo 81); ha lo sportello del cannone e i colpi, ma il cannone spara
-col nodo 79. Come si usano è nel volume 1, capitolo 9.
+0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. **Porta ma non lancia ancora** i missili aria-aria (nodo 81); ha lo sportello del cannone e i colpi, e dalla 0.79 **il cannone spara**.
+Come si usano è nel volume 1, capitolo 9.
 
 ### Il cannone
 
 **GŠ-30-1 (GSh-301)**, 30 mm, a una canna, il cannone di MiG-29 e Su-27. Nel Prizrak sta dietro uno sportello, con 150
 colpi, dal 14 aprile 1984 (dossier 29 §12, [M]). Sul MiG-29 si sparava a raffiche corte, con pause di qualche secondo
-per non cuocere la canna (dossier 29 §1 n. 13). — I colpi si caricano e lo sportello si apre; il tiro è *in arrivo*, nodo 79.
+per non cuocere la canna (dossier 29 §1 n. 13). Pesa 46 kg, la metà di un cannone della stessa classe: lo pagava con la canna, che
+durava 2000 colpi solo a raffiche corte, e col calore. L'acqua nel manicotto, 0,7 litri, evapora; se si insiste il sistema di tiro
+sospende il fuoco da sé per qualche secondo, e nel giugno 1986 un colpo rimasto in una camera troppo calda esplose a tiro finito,
+danneggiando un'ala e un motore di un MiG-29 (dossier 33 §5.1, [M]). Il sistema di tiro del MiG-29 aveva tre modi: automatico fino a
+tre quarti della dotazione, raffica interrotta, addestramento a sette colpi; la mira prendeva la distanza dal telemetro laser del KOLS,
+e senza quella restavano una traiettoria prevista disegnata sul vetro e la griglia fissa (dossier 33 §5.3 e §5.5). I sovietici lo
+sconsigliavano contro terra, proprio per il calore. — ***Nel gioco*** dalla 0.79: spara, coi suoi tre modi, i suoi limiti e la sua
+mira (volume 1, §9.15). La raffica interrotta è di 15 colpi invece di 25, per scelta; lo sportello, i bossoli trattenuti e i quattro
+nastri sono del Prizrak, non del MiG-29.
 
 ### Aria-aria
 
@@ -292,7 +300,7 @@ carri **T-72**, cingolati **BMP**, autocarri **Ural**. — ***nel gioco***, come
 
 ## Che cosa non c'è ancora
 
-- Il tiro del cannone: nodo 79. Il radar aria-aria: nodo 80. Il lancio dei missili aria-aria:
+- Il radar aria-aria: nodo 80. Il lancio dei missili aria-aria:
   nodo 81.
 - Le armi vere dei caccia, delle difese a corto raggio e dei SAM della NATO; il Nike e il Patriot; i radar che si spengono
   contro la Kh-58: nodo 82.

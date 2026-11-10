@@ -266,7 +266,12 @@ void VoloProva::passo_puntamento(const ComandiBanco& c, double dt) {
         else if (!vpu_) annota("CANNONE: VPU SPENTO");
         else if (!vpu_pronto()) annota("CANNONE: VPU NON ANCORA PRONTO");
         else if (sportello_modo_ == 0) annota("CANNONE: SPORTELLO CHIUSO");
-        else non_collegato("TIRO DEL CANNONE");
+        else if (!cannone_attivo()) non_collegato("TIRO DEL CANNONE");
+        else if (cannone_.esploso()) annota("CANNONE: FUORI USO");
+        else if (cannone_.fermo()) annota("CANNONE: FERMO FINO AL RIENTRO");
+        else if (cannone_.colpi() <= 0) annota("CANNONE: NESSUN COLPO");
+        else if (cannone_.in_pausa()) annota("CANNONE: PAUSA, CANNA CALDA");
+        else if (cannone_.blocco_s() > 0.0 && avionica_.funziona(Avionica::calcolatore)) annota("CANNONE: " + numero(cannone_.blocco_s(), 1) + " S ALLA PROSSIMA RAFFICA");
     }
     if (vpu_ && avionica_.bus()) vpu_s_ = std::min(vpu_s_ + dt, VPU_S);
     if (!vpu_ || !avionica_.bus()) vpu_s_ = 0.0;
@@ -461,7 +466,7 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
     if (m == ModoHud::vpu) {
         // il primo scatto: il modo del cannone, i colpi in quarti e in numero, lo sportello. La mira arriva col nodo 79
         static constexpr const char* MODI[3] = {"ОТСЕЧКА", "АВТ", "УЧЕБ."};
-        const int colpi = baie_dati_ ? carico_montato_.colpi : 0;
+        const int colpi = colpi_cannone();
         const int quarti = colpi * 4 / 150;
         std::string q;
         for (int i = 0; i < 4; ++i) q += i < quarti ? "■" : "□";
@@ -519,12 +524,16 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
     }
     // ПР lampeggia, ОТВ fisso; a destra del centro, sopra l'indice. La sorgente della distanza sotto il nastro della quota, sopra VY
     // (fino alla 0.76.0 a r.y + r.h − 44, sulla riga di VY)
-    if (pr_ && (passi_ / 10) % 2 == 0) scritta_hud(t, a14_, cx + 30, r.y + 56, "ПP", chiaro, Allinea::centro);
-    if (otv_) scritta_hud(t, a14_, cx - 30, r.y + 56, "OTB", chiaro, Allinea::centro);
+    // in ВПУ col cannone vero (0.79) stanno ai lati del riquadro, che ha righe larghe («ОТСЕЧКА 150»)
+    const int dx_pr = m == ModoHud::vpu && cannone_attivo() ? 58 : 30;
+    if (pr_ && (passi_ / 10) % 2 == 0) scritta_hud(t, a14_, cx + dx_pr, r.y + 56, "ПP", chiaro, Allinea::centro);
+    if (otv_) scritta_hud(t, a14_, cx - dx_pr, r.y + 56, "OTB", chiaro, Allinea::centro);
     if (m == ModoHud::att_zem && (des.valido || libera || o.obiettivo)) {
         const char* sorgente = macchia_ ? "Л" : avionica_.funziona(Avionica::radioaltimetro) ? "В" : "С";
         scritta_hud(t, fosforo_, r.x + r.w - 4, r.y + r.h - 54, sorgente, verde, Allinea::destra);
     }
+    // 0.79: la mira del cannone, quando è lui che si punta
+    if (cannone_attivo() && mira_.attiva && avionica_.funziona(Avionica::hud)) disegna_mira_cannone(t, cam, r, a);
     // la frase della voce di bordo, finché si dice
     if (voce_.adesso() >= 0 && static_cast<double>(passi_) / 60.0 < voce_.fino())
         scritta_hud(t, fosforo_, cx, avviso_alto_y_ > 0 ? std::min(r.y + r.h - 96, avviso_alto_y_ - 10) : r.y + r.h - 96, testo_frase(static_cast<Frase>(voce_.adesso())), chiaro, Allinea::centro);   // sopra l'avviso, se c'è
@@ -585,7 +594,7 @@ void VoloProva::pagina_arma_076() {
         int n = 0;
         if (i < 2 && baie_dati_) n = vive_[static_cast<std::size_t>(i)];
         else if (i == 2 && baie_dati_) n = vive_[2] + vive_[3];
-        else if (i == 3) n = baie_dati_ ? carico_montato_.colpi : 0;
+        else if (i == 3) n = colpi_cannone();
         else if (!baie_dati_) n = i == 0 ? (kab_rimaste_ >= 2) : (kab_rimaste_ >= 1);
         const bool scelta = i == st;
         const bool pronta = scelta && pr_ && (passi_ / 10) % 2 == 0;
@@ -593,6 +602,10 @@ void VoloProva::pagina_arma_076() {
         else t.cornice(x, 4, 6, 6, static_cast<std::uint8_t>(C + 3));
         scrivi(x + 8, 3, STAZ[i], scelta ? 7 : 4);
         if (scelta) t.linea_orizzontale(x, x + 26, 12, static_cast<std::uint8_t>(C + 6));
+    }
+    if (a.cannone && cannone_attivo()) {
+        pagina_arma_cannone();   // 0.79: il cannone completo
+        return;
     }
     if (a.cannone) {
         static constexpr const char* MODI[3] = {"ОТСЕЧКА 15", "АВТ 3/4", "УЧЕБ. 7"};

@@ -110,8 +110,9 @@ struct MasseCarico {
     double ixx = 0.0, iyy = 0.0, izz = 0.0, ixz = 0.0;   // come masse puntiformi, kg·m²
 };
 // `vive`: le armi rimaste per baia; `serbatoi`: il carburante dei serbatoi di baia
+// `trattenuto_kg` (0.79): bossoli e maglie dei colpi sparati, che restano nella cassetta
 MasseCarico masse_carico(const CaricoMissione& montato, const std::array<int, 4>& vive, const std::array<double, 4>& serbatoi, int colpi,
-                         const Armeria& a, const DatiBaie& d);
+                         const Armeria& a, const DatiBaie& d, double trattenuto_kg = 0.0);
 
 // L'interfaccia al decollo (concept 02, manuale capitolo 2): da che cosa parte la cabina. Di serie quella di sempre
 struct InterfacciaDecollo {

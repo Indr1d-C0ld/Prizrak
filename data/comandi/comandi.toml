@@ -169,7 +169,8 @@ zona_pedaliera = 0.06   # la torsione è a potenziometro
 curva_pedaliera = 1.5
 [joystick.pulsanti]
 # I numeri sono letti dal dispositivo dell'utente, premendo i pulsanti in ordine (6/11/2026). Il selettore sotto la base può scambiare i due gruppi.
-"0" = "sgancio"          # davanti, il grilletto in basso: come il grilletto della cloche del Prizrak
+"0" = "grilletto_arma"   # davanti, il grilletto in basso: un grilletto solo per l'arma scelta, come sulla cloche del MiG-29 (nodo 79): il cannone
+                         # se il ВПУ è inserito, se no lancio o sgancio. Chi vuole i due pulsanti separati mette qui "sgancio" e altrove "grilletto"
 "1" = "laser"            # davanti, il pulsante nero sopra il grilletto: si designa col dito che poi sgancia
 "2" = "aggancio"         # sulla testa, il pulsante nero a sinistra del cappello
 "3" = "autopilota_fuori" # sulla testa, il pulsante rosso a destra del cappello: sull'Airbus è proprio lui che scollega
@@ -226,4 +227,4 @@ inverti_y = true
 "b" = "laser"
 "x" = "scatto"
 "leftstick" = "baie"
-"rightstick" = "sgancio"
+"rightstick" = "grilletto_arma"   # il clic della levetta destra: il grilletto unico (nodo 79), cannone col ВПУ inserito, se no sgancio

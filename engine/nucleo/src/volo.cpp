@@ -407,6 +407,7 @@ void Aereo::inizia_a_terra(double x, double y, double z_suolo, double prua_deg, 
 Aereo::Derivate Aereo::derivate(const StatoVolo& s) const {
     Forze f = forze_aereo(d_, in_aria(s), de_, da_, dr_, spinta_, contributo_, imbardata_motori_, cd_extra_ + cd_regola_);
     if (contatto_.attivo) ruote(s, f.fx, f.fy, f.fz, f.l, f.m, f.n);
+    if (esterna_.attiva) f.fx += esterna_.fx, f.fy += esterna_.fy, f.fz += esterna_.fz, f.l += esterna_.l, f.m += esterna_.m, f.n += esterna_.n;   // il rinculo (nodo 79)
     const Dcm c(s.q);
     const double m = massa_;
     const double gx = G0 * c.m[0][2], gy = G0 * c.m[1][2], gz = G0 * c.m[2][2];
@@ -467,6 +468,7 @@ void Aereo::inizia(double x, double y, double z, double prua_deg, double velocit
     for (Motore& mo : motori_) mo = {};
     impianti_ = 2;
     cd_extra_ = imbardata_motori_ = 0.0;
+    esterna_ = {};
     fattore_spinta_ = 1.0;
     spinta_ = 0.0;
     const Forze f = forze_aereo(d_, s_, de_, 0.0, 0.0, 0.0, contributo_);

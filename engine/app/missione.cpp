@@ -270,6 +270,30 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         if (noto != passati_id_.end()) passaggi_[i] = noto->second;
     }
 
+    // il cannone (0.79, 08 §6.1): colpi, dove, chi ha visto o sentito
+    if (const auto& rc = v.rapporto_cannone(); rc.colpi > 0) {
+        if (rc.raffiche > raffiche_) {
+            raffiche_ = rc.raffiche;
+            evento("Raffica di cannone n. " + std::to_string(raffiche_) + ": " + std::to_string(rc.colpi) + " colpi finora");
+        }
+        if (rc.raffiche_sentite > raffiche_sentite_) {
+            raffiche_sentite_ = rc.raffiche_sentite;
+            evento("La raffica è stata sentita da " + rc.sentito.back());
+        }
+        if (rc.raffiche_viste > raffiche_viste_) {
+            raffiche_viste_ = rc.raffiche_viste;
+            evento("La vampata del cannone è stata vista da " + rc.visto.back());
+        }
+        std::string r = "Cannone: " + std::to_string(rc.colpi) + " colpi in " + std::to_string(rc.raffiche) + (rc.raffiche == 1 ? " raffica" : " raffiche");
+        const int a_terra = rc.a_terra + rc.su_corpi + rc.su_mezzi + rc.su_siti;
+        if (a_terra > 0) r += "; a terra " + std::to_string(a_terra) + (rc.a_ovest > 0 ? " (" + std::to_string(rc.a_ovest) + " a ovest del confine)" : "");
+        if (rc.su_corpi + rc.su_mezzi + rc.su_siti > 0) r += "; a segno " + std::to_string(rc.su_corpi + rc.su_mezzi + rc.su_siti);
+        if (rc.su_aerei > 0) r += "; su aerei " + std::to_string(rc.su_aerei);
+        if (!rc.sentito.empty()) r += "; sentito da " + rc.sentito.front();
+        if (!rc.visto.empty()) r += "; visto da " + rc.visto.front();
+        if (rc.sentito.empty() && rc.visto.empty()) r += "; nessuno ha visto o sentito";
+        cannone_riga_ = r + ". Sportello aperto " + std::to_string(static_cast<int>(rc.sportello_aperto_s + 0.5)) + " s.";
+    }
     if (v.interrogazioni_iff() > iff_interrogazioni_) {
         iff_interrogazioni_ = v.interrogazioni_iff();
         evento("Interrogazione IFF n. " + std::to_string(iff_interrogazioni_) + ": emette");
@@ -556,6 +580,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (radio_sentite_ > 0) o.push_back("In cuffia: " + std::to_string(radio_sentite_) + " trasmissioni" + (radio_soccorso_ > 0 ? ", " + std::to_string(radio_soccorso_) + " sul soccorso." : "."));
     if (echi_notati_ > 0) o.push_back("Echi notati dai centri: " + std::to_string(echi_notati_) + ", falsi " + std::to_string(echi_falsi_) + ".");
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
+    if (!cannone_riga_.empty()) o.push_back(cannone_riga_);
     if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)

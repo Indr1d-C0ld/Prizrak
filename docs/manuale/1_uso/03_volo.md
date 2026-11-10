@@ -152,6 +152,8 @@ Con l'HUD spento o guasto la lastra resta vuota: si vola con gli strumenti della
 
 Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 0.75 erano due: **NAV**, e **ATT** quando la torretta è fuori e sana. Dalla 0.76 lo decide l'arma della stazione scelta: NAV, **ATT-ZEM**, **ATT-VOZ**, **ВПУ** e la griglia **СЕТКА** (capitolo 9, §9.10). Dalla 0.77, con la Kh-58 sulla stazione, c'è il modo **ПРГ** (capitolo 9, §9.13.4). Dalla 0.78 **ATT-VOZ** ha i sensori d'aria: ci si entra anche con un modo di combattimento vicino, tasto `` ` `` (capitolo 9, §9.14).
 
+Dalla 0.79 in **ВПУ**, e con la stazione CAN e il ВПУ inserito anche in ATT-ZEM e ATT-VOZ, l'HUD porta la **mira del cannone**: la croce mobile con l'arco della distanza, la дорожка o la marca contro terra, la lettera della sorgente con la distanza, i colpi in quarti e in numero, lo sportello (CH, AUT, APR), **ПАУЗА** quando il sistema di tiro sospende il fuoco, ПР e ОТВ ai lati del riquadro (capitolo 9, §9.15.6).
+
 | Dove | Che cosa |
 |---|---|
 | In alto | la prua su un nastro, a decine di gradi (24 = 240°), con una tacca ogni 5°. Sotto, il **cappelletto** verso il prossimo punto di rotta e il **rombo** verso l'obiettivo; arrivati al bordo si fermano lì |

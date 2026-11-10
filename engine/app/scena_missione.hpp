@@ -286,6 +286,7 @@ private:
     Comandi comandi_;
     // La pausa: il volo non fa passi, quindi il nastro e la missione non vedono niente
     bool in_pausa_ = false, chiede_uscita_ = false, chiudi_volo_ = false;
+    bool grilletto_arma_tenuto_ = false;   // il grilletto unico al passo prima (0.79)
     int riga_pausa_ = 0, dir_pausa_ = 0;
     Fase torna_da_opzioni_ = Fase::scelta;
     void comandi_pausa(const ComandiBanco& c);

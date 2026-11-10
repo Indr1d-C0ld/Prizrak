@@ -111,6 +111,8 @@ DatiArma::Finestra::Limiti DatiArma::Finestra::limiti(double caduta, double v_su
     return {corto(caduta) * k * k * k, lungo(caduta) * k * k, laterale(caduta) * k};
 }
 
+bool file_di_cannone(const std::string& p) { return leggi(p)["tipo"].value_or(std::string{}) == "cannone"; }
+
 DatiArma DatiArma::carica(const std::string& p, bool prima_della_073) {
     const toml::table t = leggi(p);
     DatiArma d;
@@ -806,6 +808,13 @@ void Proietti::avanza(double dt, const Ambito& amb, std::vector<ColpoProietto>& 
         arrivati.push_back(a);
     }
     colpi_.resize(tenuti);
+}
+
+bool Proietti::togli(int id) {
+    const auto it = std::find_if(colpi_.begin(), colpi_.end(), [id](const Colpo& c) { return c.id == id; });
+    if (it == colpi_.end()) return false;
+    colpi_.erase(it);
+    return true;
 }
 
 double sovrappressione_kpa(double W_kg, double R_m) {

@@ -159,6 +159,11 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **UV** | L'ultravioletto che fa brillare le scale | pann. `F8` | 2 |
 | **V KM/H**, **VAR** | Velocità indicata e variometro | pann. | 3 |
 | **ПР** | (пуск разрешён) Lancio consentito: il consenso dell'arma scelta | HUD, MFD ARMA, TV | 9 |
+| **ПАУЗА** | Il sistema di tiro ha sospeso il fuoco del cannone per 2–4 s: canna calda (dalla 0.79) | HUD, MFD ARMA | 9, §9.15.5 |
+| **Л, В, Б, С** (accanto a una distanza) | Da dove viene la distanza della mira del cannone: laser (IRST o torretta), quota e beccheggio, base del bersaglio, nessuna (dalla 0.79; Р, il radar, dal nodo 80) | HUD, MFD ARMA | 9, §9.15.6 |
+| **CANNA**, **ACQUA**, **DEF.** | L'indice di calore della canna, i litri d'acqua rimasti, la canna deformata (dalla 0.79) | MFD ARMA | 9, §9.15.5 |
+| **ATTESA**, **FERMO**, **INCEPP.**, **ESPLOSO** | Lo stato del cannone: i 3 s fra due raffiche, fermo per le mancate accensioni, nastro inceppato, colpo esploso in camera (dalla 0.79) | MFD ARMA | 9, §9.15 |
+| **OFZ, OFZT, BR, BT** | Il colpo in camera: esplosivo incendiario, lo stesso tracciante, perforante con carica, perforante tracciante (dalla 0.79) | MFD ARMA | 9, §9.15.4 |
 | **ВОЗД.**, **ВОЗ** | (воздух, aria) La pagina della lista aria, sotto il tasto RCS dopo MET; ВОЗ sulla pagina ARMA è il cannone su aria | MFD | 9 |
 | **ВС**, **ОПТ**, **ШЛЕМ**, **ФИ0** | I modi di combattimento vicino: scansione verticale, cerchio, casco, solo il cercatore del missile (che non c'è fino al nodo 81) | HUD | 9 |
 | **Л**, **З** | Accanto a una distanza: misurata dal laser (лазер), stimata da terra (земля); sull'HUD in ATT-ZEM Л, В e С sono laser, quota e griglia | HUD, MFD ВОЗД. | 9 |

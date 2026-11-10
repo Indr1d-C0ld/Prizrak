@@ -30,8 +30,15 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Cursore dell'HUD** | Il quadrato aperto di designazione in ATT-ZEM: i tasti del brandeggio lo muovono nella vista frontale (capitolo 7, §7.8) |
 | **Designato** | Il bersaglio designato, uno solo per volta (la «метка цели»): ogni arma prende da lì (capitolo 7, §7.8) |
 | **МГН, ЗАМ** | Spoletta istantanea (мгновенное) e ritardata (замедленное) delle bombe, sulla pagina ARMA (capitolo 9, §9.10) |
-| **ОТВ** | (отворот, «allontanati») Sotto la quota di sicurezza dalle schegge della propria bomba (capitolo 9, §9.10) |
+| **ОТВ** | (отворот, «allontanati») Sotto la quota di sicurezza dalle schegge della propria bomba (capitolo 9, §9.10); col cannone, sotto la distanza minima di tiro (§9.15.6) |
 | **ПР** | (пуск разрешён, «lancio consentito») Il consenso dell'arma scelta, sull'HUD e sulla pagina ARMA (capitolo 9, §9.10) |
+| **Croce mobile** | La mira del cannone in aria con la distanza del telemetro, sotto i 1200 m: dove saranno i proietti sparati adesso, vista dall'aereo che continua la sua virata (dalla 0.79; capitolo 9, §9.15.6) |
+| **Дорожка** | (прогноз-дорожка) La mira del cannone in aria senza distanza: due linee lungo la traiettoria prevista, larghe quanto la base del bersaglio (capitolo 9, §9.15.6) |
+| **Grilletto unico** | Su joystick e gamepad, un grilletto solo per l'arma scelta (`grilletto_arma`, dalla 0.79): il cannone se il ВПУ è inserito, se no lancio o sgancio (capitolo 9, §9.15.2) |
+| **Indice della canna** | Il calore del cannone, in colpi: sale di uno a colpo e scende con l'acqua; oltre 40 il sistema di tiro mette la pausa (capitolo 9, §9.15.5) |
+| **Marca di mira** | Contro terra, il cerchio dove cadrebbero adesso i proietti del cannone (capitolo 9, §9.15.6) |
+| **ОТСЕЧКА, АВТ, УЧЕБ.** | I tre modi del cannone: raffica interrotta di 15 colpi, automatico fino a 3/4 della dotazione, addestramento a 7 (capitolo 9, §9.15.3) |
+| **ПАУЗА** | Il sistema di tiro sospende il fuoco per 2–4 s perché la canna è calda (capitolo 9, §9.15.5) |
 | **Primo scatto** | La prima posizione del grilletto del cannone: modo ВПУ, sportello in AUTO aperto (capitolo 9, §9.12) |
 | **СЕТКА** | La griglia dell'HUD, in millesimi (capitolo 9, §9.10) |
 | **Stazione** | B1, B2, le laterali o il cannone, scelta col selettore STAZ. o sulla pagina ARMA (capitolo 9, §9.10) |

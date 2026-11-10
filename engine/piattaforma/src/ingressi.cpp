@@ -432,6 +432,7 @@ ComandiBanco Ingressi::comandi_passo() {
     c.getto = fronte(Azione::getto);
     c.grilletto = attiva(Azione::grilletto);
     c.primo_scatto = attiva(Azione::primo_scatto);
+    c.grilletto_arma = attiva(Azione::grilletto_arma);
     c.modo_vicino = fronte(Azione::modo_vicino);
     c.griglia = fronte(Azione::griglia);
     c.iff = fronte(Azione::iff);

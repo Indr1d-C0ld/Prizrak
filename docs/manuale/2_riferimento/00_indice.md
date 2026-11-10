@@ -5,7 +5,7 @@ STIME, limiti noti, casi di prova.
 
 | Cap. | Titolo | Fonti | Stato |
 |---|---|---|---|
-| A1 | [Il motore: passo fisso, determinismo, interpolazione](A1_motore.md) | visione §15, dossier 09 §1, tavola 10 | scritto, 0.72.6; le tabelle del nastro e delle regole alla 0.78.0 |
+| A1 | [Il motore: passo fisso, determinismo, interpolazione](A1_motore.md) | visione §15, dossier 09 §1, tavola 10 | scritto, 0.72.6; le tabelle del nastro e delle regole alla 0.79.0 |
 | A2 | [Unità, coordinate, tempo, astronomia](A2_unita_coordinate_tempo.md) | dossier 07 §8, 08 §5 | scritto, 0.72.6 |
 | B1 | [Dinamica di volo a 6 gradi di libertà](B1_dinamica_volo.md) | dossier 09 | scritto, 0.72.6 |
 | B2 | [Motori, carburante, baricentro](B2_motori_carburante.md) | dossier 09 §4–5 | scritto, 0.72.6 |
@@ -17,7 +17,7 @@ STIME, limiti noti, casi di prova.
 | C5 | [Guerra elettronica](C5_guerra_elettronica.md) | dossier 06 §6, 02 §4 | scritto, 0.72.6; il localizzatore della 0.77 è in D1; dalla 0.78.0 l'interrogazione IFF che emette (§C5.3.6) |
 | C6 | [Sensori elettro-ottici e laser](C6_elettroottici_laser.md) | dossier 02 §1, concept della torretta | scritto, 0.72.6 |
 | C7 | [Navigazione](C7_navigazione.md) | dossier 02 §6 | scritto, 0.72.6; dalla 0.78.1 la marca della guida d'atterraggio sull'HUD (§C7.3) |
-| D1 | [Balistica: tutto ciò che cade o si spara](D1_balistica.md) | dossier 29, 31 §7.3, 17, 33 | scritto alla 0.73.0, aggiornato alla 0.77.0: balistica comune, indice col vento misurato, guidate aria-superficie e localizzatore |
+| D1 | [Balistica: tutto ciò che cade o si spara](D1_balistica.md) | dossier 29, 31 §7.3, 17, 33 | scritto alla 0.73.0, aggiornato alla 0.79.0: balistica comune, indice col vento misurato, guidate aria-superficie, localizzatore, cannone GSh-301 e i suoi proietti (§D1.3.9) |
 | D2 | [Spolette, impatto e penetrazione](D2_spolette_impatto.md) | dossier 16 §2.9, 29 §6–§8, 31 §7.4 | scritto alla 0.73.0, riletto alla 0.77.0 |
 | D3 | Aria-aria | dossier 03 §3, 29 §4 | da scrivere col nodo 81 |
 | D4 | Contromisure | dossier 03 §5, 06 §6 | da scrivere col nodo 83 |
