@@ -291,6 +291,7 @@ quota z_p, prua ψ, lunghezza L. Con u = (sin ψ, cos ψ) e la soglia Σ = centr
 | Aggancio del PRMG (ПРМГ) | solo piste del Patto; in finale, 300 m < lungo ≤ 35 km, \|lato\| ≤ 1,5 km, quota ≤ 1130 m, prua entro ±60° |
 | Sgancio | lungo < −200 m, prua oltre ±90°, o \|course\| > 12° |
 | Barre sull'HUD | fondo scala ±2,5° in direzione, ±0,7° in sentiero |
+| Marca sull'HUD («ESTERNO», «INTERNO») | 48 punti sotto il centro delle barre (`VoloProva::MARCA_GUIDA_DY`); dalla 0.78.1 si scrive per ultima e scende di 10 punti alla volta, fino a quattro volte, finché non urta una scritta, una scala o il quadrato del cursore: prima stava un punto sotto l'ultima riga d'avviso e le due si coprivano. Solo disegno |
 | Korobochka (Коробочка) | quattro punti: 5 km oltre la testata (virata 1), poi 7 km a sinistra (2), 12 km prima della soglia a 7 km a sinistra (3), 12 km sull'asse (4), finale; si passa al successivo entro 2 km |
 | Passato oltre la pista in volo | si torna alla virata 1 e si sgancia |
 

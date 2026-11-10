@@ -145,6 +145,22 @@ public:
         }
     }
 
+    // La stessa tinta su un rettangolo, riga per riga senza passare dal poligono: per il vetro dell'HUD, che è a ogni fotogramma (0.78.1)
+    void tinta_rettangolo(const Rettangolo& v, const Colormap& luce, int livello, int cielo, int soglia, int asse, const Rettangolo& r) {
+        const int x0 = std::max({v.x, r.x, 0}), x1 = std::min({v.x + v.w, r.x + r.w, t_.larghezza()});
+        const int y0 = std::max({v.y, r.y, 0}), y1 = std::min({v.y + v.h, r.y + r.h, t_.altezza()});
+        for (int yy = y0; yy < y1; ++yy) {
+            std::uint8_t* riga = t_.riga(yy);
+            const auto& bayer = BAYER4[yy & 3];
+            for (int xx = x0; xx < x1; ++xx) {
+                const int mx = xx < asse ? asse - 1 - xx : xx - asse;
+                if (bayer[mx & 3] >= soglia) continue;
+                const std::uint8_t q = riga[xx];
+                riga[xx] = q >= blocco::CIELO && q < blocco::CIELO + 16 ? u8(std::max<int>(q - cielo, blocco::CIELO)) : luce(livello, q);
+            }
+        }
+    }
+
     void poligono(const Punti& p, int c) {
         double ymin = p[0].second, ymax = p[0].second;
         for (const auto& q : p) ymin = std::min(ymin, q.second), ymax = std::max(ymax, q.second);
@@ -522,14 +538,46 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
     }
 }
 
-// L'unità dell'HUD e il vetro combinatore, sul bordo basso del fuori. `dy`: spostamento verticale (lo sguardo in basso di F7)
-void unita_hud(Pennello& p, int base, int dy) {
+// L'unità dell'HUD sul bordo basso del fuori e, dalla 0.78.1 (catalogo I10), il vetro combinatore disegnato: una lastra inclinata verso il
+// pilota, sul modello degli HUD sovietici dell'epoca (ILS-31). Forma e misure del vetro vero non si sono trovate in fonte pubblica: PROPOSTA DI
+// GIOCO. `v` è il campo dell'HUD in questa vista (Cockpit::vetro_hud): la luce della cornice è quel rettangolo, punto per punto, e niente di
+// quel che si disegna qui ci entra, così la simbologia resta dov'era e nessuna scritta finisce sotto il telaio. Dall'occhio si vedono:
+//   - il bordo alto della lastra, libero: un filo chiaro e, sopra, lo spessore del vetro visto di taglio, con gli angoli smussati di un punto;
+//   - i due montanti ai lati, un filo per tutta l'altezza e doppi nei due terzi bassi, dove reggono la lastra;
+//   - la traversa sotto il campo e i due bracci che scendono all'unità di proiezione sulla palpebra.
+// Montanti e bordo alto coprono due righe e due colonne per parte di mondo; traversa e bracci stanno davanti al muso, che è già scuro.
+// Fino alla 0.78.0 c'erano solo due fili dall'unità, che nel frontale cadevano dentro il campo e non si vedevano.
+// `dy`: spostamento verticale dell'unità (lo sguardo in basso di F7)
+constexpr int VETRO_MONTANTE = 2, VETRO_BORDO_ALTO = 2, VETRO_TRAVERSA = 2;   // punti di telaio fuori dal campo, per parte (PROPOSTA DI GIOCO)
+constexpr int VETRO_HUD_LUCE = 22, VETRO_HUD_CIELO = 1, VETRO_HUD_RETINO = 6;   // la tinta: livello di luce, gradini di cielo, punti su 16 (come il parabrezza)
+constexpr int FUORI_BASSO_RIGA = 118;                                           // la prima riga del frontale che si vede guardando in basso (F7)
+void unita_hud(Pennello& p, int base, int dy, const Rettangolo& v) {
     const auto Y = [dy](double y) { return y + dy; };
     const double b = base;
     p.poligono({{244, Y(b)}, {252, Y(b - 34)}, {388, Y(b - 34)}, {396, Y(b)}}, NERI + 1);
     p.linea(252, Y(b - 34), 388, Y(b - 34), NERI + 3);
-    p.linea(258, Y(b - 34), 248, Y(b - 88), NERI + 2);
-    p.linea(382, Y(b - 34), 392, Y(b - 88), NERI + 2);
+    if (v.w <= 0) return;
+    const int x0 = v.x, x1 = v.x + v.w - 1, y0 = v.y, y1 = v.y + v.h - 1;
+    // il bordo alto: il filo chiaro della lastra e il suo spessore; gli angoli restano smussati, perché i montanti cominciano una riga sotto
+    p.linea(x0, y0 - 1, x1, y0 - 1, SUKHOI + 5);
+    p.linea(x0 + 1, y0 - 2, x1 - 1, y0 - 2, NERI + 2);
+    // i montanti
+    const int doppio = y0 + v.h / 3;
+    for (const int lato : {-1, 1}) {
+        const int dentro = lato < 0 ? x0 - 1 : x1 + 1;
+        p.linea(dentro, y0, dentro, y1, NERI + 3);
+        p.linea(dentro + lato, doppio, dentro + lato, y1, NERI + 1);
+    }
+    // la traversa e i bracci fino all'unità
+    p.riempi(x0 - VETRO_MONTANTE, y1 + 1, v.w + 2 * VETRO_MONTANTE, VETRO_TRAVERSA, NERI + 1);
+    p.linea(x0 - VETRO_MONTANTE, y1 + 1, x1 + VETRO_MONTANTE, y1 + 1, NERI + 3);
+    const double ya = y1 + 1 + VETRO_TRAVERSA, yu = Y(b - 34);
+    if (yu > ya) {
+        p.poligono({{x0 - 2.0, ya}, {x0 + 4.0, ya}, {258, yu}, {252, yu}}, NERI + 1);
+        p.poligono({{x1 + 3.0, ya}, {x1 - 3.0, ya}, {382, yu}, {388, yu}}, NERI + 1);
+        p.linea(x0 - 2, ya, 252, yu, NERI + 3);
+        p.linea(x1 + 2, ya, 387, yu, NERI + 3);
+    }
 }
 
 // --- piano alto del pannello frontale (tavola3_cockpit.py, pannello) ---
@@ -1274,7 +1322,28 @@ void Cockpit::disegna_vetro(Tela& t, std::string_view vista_id, const Colormap* 
     p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
     const Sguardo g = sguardo(vista_id);
     disegna_calotta(p, calotta_, m, g.destra, g.giu, luce);
+    // 0.78.1: la tinta del combinatore, appena percettibile. Gli stessi punti del retino del parabrezza, che dentro la lastra scendono di un
+    // altro gradino di luce: nessuna trama nuova dietro le scritte, e il campo si distingue dal vetro attorno. Senza tabella di luce, niente
+    if (const Rettangolo v = vetro_hud(vista_id); luce && v.w > 0) {
+        p.tinta_rettangolo(v, *luce, VETRO_HUD_LUCE, VETRO_HUD_CIELO, VETRO_HUD_RETINO, m.x + m.w / 2, m);
+    }
     p.senza_ritaglio();
+}
+
+Rettangolo Cockpit::vetro_hud(std::string_view vista_id) const {
+    if (const Rettangolo h = zona(vista_id, "hud"); h.w > 0) return h;
+    if (vista_id == "basso") {
+        // guardando in basso si vedono le righe di mezzo del frontale: il vetro è quello, spostato con loro
+        const Rettangolo h = zona("frontale", "hud"), m = zona(vista_id, "mondo");
+        if (h.w > 0 && m.w > 0) return {h.x, h.y + m.y - FUORI_BASSO_RIGA, h.w, h.h};
+    }
+    return {};
+}
+
+Rettangolo Cockpit::telaio_vetro_hud(std::string_view vista_id) const {
+    const Rettangolo v = vetro_hud(vista_id);
+    if (v.w <= 0) return {};
+    return {v.x - VETRO_MONTANTE, v.y - VETRO_BORDO_ALTO, v.w + 2 * VETRO_MONTANTE, v.h + VETRO_BORDO_ALTO + VETRO_TRAVERSA};
 }
 
 Cockpit::Sguardo Cockpit::sguardo(std::string_view vista_id) const {
@@ -1535,13 +1604,13 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
     if (vista_id == "frontale") {
         const Rettangolo m = Z("mondo");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, m.y + m.h, 0);
+        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id));
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
     } else if (vista_id == "alta") {
         const Rettangolo m = Z("mondo");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, m.y + m.h, 0);
+        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id));
         p.senza_ritaglio();
         striscia_alta(p, Z("striscia"), s);
     } else if (vista_id == "fianco_s" || vista_id == "fianco_d") {
@@ -1552,11 +1621,12 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
     } else if (vista_id == "carta") {
         striscia_carta(p, Z("striscia"), s);
     } else if (vista_id == "basso") {
-        // lo sguardo in basso: in alto le righe 118–180 del fuori del frontale, poi il piano alto com'è nel frontale
+        // lo sguardo in basso: in alto le righe 118–180 del fuori del frontale (FUORI_BASSO_RIGA), coi montanti del vetro dell'HUD che le
+        // attraversano; poi il piano alto com'è nel frontale
         const Rettangolo m = Z("mondo");
         p.riempi(0, m.y + m.h, 640, 480 - m.y - m.h, NERI + 1);
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, 300, m.y - 118);
+        unita_hud(p, 300, m.y - FUORI_BASSO_RIGA, vetro_hud(vista_id));
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
         pannello_armi(p, Z("armi"), s);

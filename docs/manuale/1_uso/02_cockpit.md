@@ -53,6 +53,26 @@ e a 50 metri dal suolo pochi secondi bastano.
 La **palpebra** è la striscia in alto: l'Ekran coi guasti, il **quadrante del punto** (il prossimo punto di rotta e lo scarto sul piano, capitolo 12, §12.4),
 le spie PERICOLO e ATTENZIONE, carburante e cartucce. Il quadrante è una scelta di gioco, non la copia di uno strumento documentato.
 
+**Il vetro dell'HUD** (*correzione 0.78.1*). Sopra la palpebra, al centro, sta l'unità di proiezione dell'HUD, e su di essa il
+**vetro combinatore**: una lastra inclinata verso di voi, su cui il collimatore fa comparire la simbologia sopra il mondo. Fino
+alla 0.78.0 il vetro non si vedeva: la simbologia finiva a un bordo che non c'era. Ora è disegnato, sul modello degli HUD
+sovietici dell'epoca (ILS-31). Di esso vedete:
+
+- il **bordo alto** della lastra, libero, con gli angoli appena smussati;
+- i due **montanti** ai lati, un filo per tutta l'altezza, doppi nei due terzi bassi dove reggono la lastra;
+- la **traversa** sotto, e i due **bracci** che scendono all'unità di proiezione;
+- una **tinta** appena percettibile: dentro la lastra il fuori è un filo più scuro che attorno.
+
+La lastra **coincide col campo dell'HUD**: 240 punti per 226, cioè 26,4° per 24,9°, lo stesso rettangolo di prima. Nessun simbolo
+si è spostato; il telaio sta tutto fuori dal campo, due punti per parte, e non copre scritte né scale. Bracci e traversa stanno
+davanti al muso, che è già scuro. Niente riflessi sulla lastra: le scritte si leggono come prima, col loro bordo scuro (capitolo 3,
+§3.5). Con l'HUD **spento o guasto** il vetro resta lì, vuoto. Si vede anche dalla **vista alta** (`F2`), dove i bracci sono più
+lunghi perché il pannello è abbassato, e guardando in basso (`F7`), dove nella striscia di mondo passano i due montanti. Dalle
+viste di fianco (`[`, `]`) e dalle console (`F8`, `F9`) non si vede: la lastra sta entro 14° dall'asse, e quelle viste guardano
+a 90° e a 75° con 32° di campo per parte. Nella vista esterna (`F5`) non c'è: il modello dell'aereo non ha l'HUD.
+Forma e misure del vetro vero non le ho trovate in una fonte pubblica: telaio, smussi e tinta sono PROPOSTA DI GIOCO, e il campo
+del gioco non è stato allargato né ristretto per farli tornare.
+
 Da sinistra a destra, sotto la palpebra:
 
 1. **Strumenti di volo.** In alto l'orizzonte **KPP** con la convenzione sovietica: il beccheggio si legge su un nastro

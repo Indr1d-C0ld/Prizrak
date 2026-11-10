@@ -153,6 +153,14 @@ public:
     // anche la tinta dei pannelli di vetro; senza, solo il telaio
     void disegna_vetro(Tela& t, std::string_view vista, const Colormap* luce = nullptr) const;
 
+    // --- il vetro combinatore dell'HUD (0.78.1, catalogo I10) ---
+    // La lastra vista dall'occhio: coincide col campo dell'HUD, cioè con la zona «hud» della vista; guardando in basso (F7) è quella del
+    // frontale, spostata con le righe del fuori. Vuoto nelle viste da cui non si vede (fianchi, console, carta, sensore). disegna() le mette
+    // attorno bordo alto, montanti, traversa e bracci, tutti fuori da questo rettangolo; disegna_vetro() la tinta, a retino, dentro
+    Rettangolo vetro_hud(std::string_view vista) const;
+    // Il rettangolo che racchiude bordo alto, montanti e traversa (i bracci verso l'unità scendono più giù)
+    Rettangolo telaio_vetro_hud(std::string_view vista) const;
+
     // --- comandi dei pannelli che rispondono al mouse (nodo 13) ---
     // Dal nodo 44 ogni parte del cockpit è qui: chi si legge e chi si muove. Il tipo: strumento, pulsante, leva (due posizioni), rotante (più posizioni)
     enum class TipoElemento : std::uint8_t { strumento, pulsante, leva, rotante };

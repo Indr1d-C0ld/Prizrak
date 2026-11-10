@@ -374,6 +374,10 @@ public:
     static constexpr std::size_t AVVISO_LETTERE = 24, AVVISO_RIGHE = 5, AVVISO_LETTERE_PRG = 20, AVVISO_RIGHE_PRG = 6;
     static constexpr int NASTRO_VEL_X = 40, NASTRO_QUOTA_DA_DESTRA = 45;   // dove stanno le linee dei due nastri, dai bordi del vetro
     static constexpr int PRG_SCALA_DA_DESTRA = 61;
+    // la marca della guida d'atterraggio («ESTERNO», «INTERNO»): tanti punti sotto il centro delle barre. Dalla 0.78.1 (D33) con un avviso o col
+    // cursore lì sotto scende di dieci punti alla volta (volo_hud.cpp)
+    static constexpr int MARCA_GUIDA_DY = 48;
+    int marca_guida() const { return marker_; }   // 0 niente, 1 esterno, 2 interno
     std::vector<std::string> righe_avviso_hud(const std::string& s) const;   // come le scrive l'HUD nel modo di adesso
     // per le prove: un avviso sulla riga dell'HUD senza passare dal registro; il vetro e il quadrato del cursore dell'ultimo disegno (vuoto se non c'è)
     void prova_avviso(const std::string& s) { avviso_ = s, avviso_s_ = 4.0; }

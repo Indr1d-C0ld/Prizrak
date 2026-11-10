@@ -48,6 +48,7 @@ dei voli e i nastri non dipendono da loro.
 | Nubi in volume, torri, pioggia (solo resa) | 0.70.0 | |
 | Disegno più svelto (squadra di thread, istanze a blocchi) | 0.72.3 | immagine identica al pixel |
 | Alone dell'HUD rifatto al cambio di palette; nubi portate dal vento anche verso nord | 0.73.1 | correzione |
+| Vetro combinatore dell'HUD disegnato: telaio fuori dal campo, tinta a retino dentro (§G.3, sotto l'ordine di disegno) | 0.78.1 | correzione; forma PROPOSTA DI GIOCO |
 
 *In arrivo* o *concept*: vedi §G.6 (texture leggere, voce d'allarme, opzione «Sound Blaster 1989», color cycling del
 fuoco).
@@ -247,6 +248,23 @@ hanno un campo proporzionale alla larghezza (64° · w/640, `volo_prova.cpp:2467
 6. particelle di fuoco e fumo (leggono la profondità, dal lontano al vicino);
 7. calotta e vetro, poi `Cockpit::disegna` (pannelli, strumenti, cornici) fuori dalle zone dinamiche;
 8. le zone dinamiche: HUD, interni degli MFD, SPO-15 e firma, immagine del sensore, carta.
+
+**Il vetro combinatore dell'HUD** (*correzione 0.78.1*, `cockpit.cpp`: `unita_hud`, `Cockpit::vetro_hud`,
+`Cockpit::telaio_vetro_hud`, `Pennello::tinta_rettangolo`). Sta nei passi 7 e 8, senza un passo nuovo e senza toccare lo stato:
+
+| Parte | Dove si disegna | Punti | Natura |
+|---|---|---|---|
+| Lastra | è la zona `hud` della vista (`data/cockpit/prizrak.toml`): 240 × 226, a (200, 36) nel frontale e (200, 60) nella vista alta; in F7 quella del frontale spostata di −118 righe | con f = 512: ±13,2° di lato, ±12,4° in altezza | il campo dell'HUD, invariato |
+| Tinta | `disegna_vetro`, dentro la lastra, dopo la calotta | i 6 punti su 16 del retino del parabrezza (gli stessi, specchiati sull'asse) scendono al livello di luce 22 un'altra volta; il cielo sale di un gradino verso lo zenit | PROPOSTA DI GIOCO |
+| Bordo alto | `Cockpit::disegna`, fuori dalla lastra | 2 righe: il filo della lastra (SUKHOI + 5) e sopra lo spessore (NERI + 2), un punto più corto per parte: gli angoli restano smussati | PROPOSTA DI GIOCO |
+| Montanti | idem | 1 colonna per tutta l'altezza (NERI + 3), una seconda nei due terzi bassi (NERI + 1) | PROPOSTA DI GIOCO |
+| Traversa e bracci | idem, sotto la lastra | 2 righe di traversa, poi due bracci fino agli angoli alti dell'unità di proiezione | PROPOSTA DI GIOCO |
+
+`Cockpit::disegna` salva e rimette le zone dinamiche, quindi niente del telaio entra nella lastra; la simbologia si
+disegna dopo, ritagliata sulla lastra, e il suo alone non esce. Con l'HUD spento `disegna_hud` torna subito e resta il
+vetro vuoto. Forma e misure del combinatore dell'ILS-31 non si sono trovate in fonte pubblica (cercate il 10/11/2026):
+tutto il disegno è PROPOSTA DI GIOCO. Costo misurato: il cockpit frontale (calotta, vetro e pannelli) passa da 1,58 a
+1,72 ms, su un fotogramma che ne dura più di venti. Prove in `prove_aggancio.cpp` («vetro dell'HUD: …»).
 
 **Visibilità.** Uno z-buffer a virgola mobile di 640×480 tiene 1/w = 1/q_z (`resa_terreno.hpp:171`): un pixel si scrive
 se il suo 1/w è maggiore. È lo schema ibrido del dossier 10 §2.4: terreno e oggetti nello z-buffer, trasparenze a retino

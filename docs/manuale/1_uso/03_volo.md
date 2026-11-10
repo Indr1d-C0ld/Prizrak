@@ -135,6 +135,21 @@ Un punto troppo stretto per la virata, cioè dentro il cerchio che l'aereo può 
 L'HUD sta nella sua zona del cockpit frontale (F1) e della vista alta (F2), al centro del vetro. È **collimato**: la
 scala di beccheggio, l'asse, il vettore velocità, il punto di rotta e l'obiettivo sono proiettati sul mondo e lo coprono esattamente.
 
+**Dove finisce il campo** (*correzione 0.78.1*). L'HUD esiste solo dentro il suo **vetro combinatore**, che dalla 0.78.1 è
+disegnato (capitolo 2, §2.3): la lastra col bordo alto, i due montanti e la traversa è il campo, punto per punto. Dall'asse
+dell'aereo il campo arriva a 13,2° per parte di lato e a 12,4° sopra e sotto. Un collimatore non può mostrare niente fuori dalla
+sua lastra, e così è qui:
+
+- i simboli che si muovono col mondo (la scala di beccheggio coi suoi numeri, il vettore velocità, il triangolo del punto, i
+  segni dei bersagli) al bordo vengono **tagliati**: un numero della scala può comparire a metà;
+- le scritte fisse, i nastri e i riquadri stanno tutti dentro, e il telaio non ne copre nessuno;
+- il **cursore** si muove entro ±12° di lato e da +6° a **−11,5°**: in basso si ferma un grado prima del bordo, perché il suo
+  quadrato resti tutto dentro la lastra (capitolo 7, §7.8). Negli angoli bassi il quadrato viene tenuto dentro anche di lato;
+- quel che sta più in basso del vetro, un radar in ПРГ o un bersaglio sotto il muso, è disegnato **sul bordo basso** (i rombi del
+  ПРГ, a −11,5°) o indicato dalla **freccia** con i gradi dall'asse (più sotto).
+
+Con l'HUD spento o guasto la lastra resta vuota: si vola con gli strumenti della fila principale.
+
 Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 0.75 erano due: **NAV**, e **ATT** quando la torretta è fuori e sana. Dalla 0.76 lo decide l'arma della stazione scelta: NAV, **ATT-ZEM**, **ATT-VOZ**, **ВПУ** e la griglia **СЕТКА** (capitolo 9, §9.10). Dalla 0.77, con la Kh-58 sulla stazione, c'è il modo **ПРГ** (capitolo 9, §9.13.4). Dalla 0.78 **ATT-VOZ** ha i sensori d'aria: ci si entra anche con un modo di combattimento vicino, tasto `` ` `` (capitolo 9, §9.14).
 
 | Dove | Che cosa |
@@ -505,7 +520,7 @@ Quel che vedi cambia solo il disegno; svenire e le mani lente sono simulazione, 
 
 Se arrivi già sull'asse, la guida salta le prime virate. Se sorvoli la pista in aria si riparte dalla VIR 1: è la riattaccata.
 
-**Il finale.** Il PRMG si aggancia fra 8,3 e 35 km, entro 1,5 km di lato, sotto i 1130 m, con la prua entro 60° dalla pista. Compaiono K e G e le due barre: **vai verso la barra**, con il quadratino al centro. Oltre ±2,5° e ±0,7° la barra lampeggia. Il sentiero è di 2°40′: 201 m a 4 km, 64 m a 1 km. Il segnale suona e scrive ESTERNO a 4000 m e INTERNO a 1050 m. Solo la Sosna e le basi del Patto hanno il PRMG; altrove si fa a vista.
+**Il finale.** Il PRMG si aggancia fra 8,3 e 35 km, entro 1,5 km di lato, sotto i 1130 m, con la prua entro 60° dalla pista. Compaiono K e G e le due barre: **vai verso la barra**, con il quadratino al centro. Oltre ±2,5° e ±0,7° la barra lampeggia. Il sentiero è di 2°40′: 201 m a 4 km, 64 m a 1 km. Il segnale suona e scrive ESTERNO a 4000 m e INTERNO a 1050 m, sotto le barre; dalla 0.78.1, se in quel momento c'è un avviso o lì sotto sta il cursore, la scritta scende di una riga o più invece di coprirli. Solo la Sosna e le basi del Patto hanno il PRMG; altrove si fa a vista.
 
 **Il contatto.** Scendi a circa 4,3 m/s con 20 t. Il comando di volo ora vuole carico, non superfici: l'aerofreno aperto (`W`) tiene alto il motore e ti rende più pronto. A 10 m tira piano e togli manetta. Fino a 1,5 m/s è buono, fino a 3 duro, oltre i 4,5 cedono le gambe; sopra le 22 t si toglie 0,3 m/s ogni 1000 kg. L'effetto suolo ti tiene su: se resti alto, finisci lungo.
 

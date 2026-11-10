@@ -589,6 +589,8 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         }
     }
     // La guida d'atterraggio (dossier 25 §P6): dove andare, e sul finale le barre. Niente distanza misurata: quella che si legge è dell'inerziale
+    std::string marca_guida;   // «ESTERNO», «INTERNO»: scritta alla fine
+    int marca_x = 0, marca_y = 0;
     if (guida_.accesa()) {
         const LetturaGuida gl = guida_.leggi(a.x, a.y, a.z);
         const auto vv = velocita_atterraggio(aereo_.massa(), aereo_.dati().superficie);
@@ -620,7 +622,8 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             if (std::abs(ck) < 1.0 || lampeggia) t.linea(gx - static_cast<int>(ck * 50.0), gy - 40, gx - static_cast<int>(ck * 50.0), gy + 40, verde);
             if (std::abs(sk) < 1.0 || lampeggia) t.linea(gx - 40, gy + static_cast<int>(sk * 40.0), gx + 40, gy + static_cast<int>(sk * 40.0), verde);
             t.cornice(gx - 3, gy - 3, 7, 7, verde);
-            if (marker_ != 0) scritta_hud(t, fosforo_, gx, gy + 48, marker_ == 1 ? "ESTERNO" : "INTERNO", verde, Allinea::centro);
+            // 0.78.1 (D33): la marca si scrive alla fine, con le colonne, quando l'avviso e il cursore ci sono già (sotto)
+            if (marker_ != 0) marca_guida = marker_ == 1 ? "ESTERNO" : "INTERNO", marca_x = gx, marca_y = gy + MARCA_GUIDA_DY;
         }
     }
     // con un filtro scelto, i sei più vicini di quel tipo davanti a sé: un segno piccolo, dove la lista dice che stanno. Senza filtro sarebbero troppi
@@ -800,6 +803,17 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             y += 10;
         }
     };
+    // 0.78.1 (D33): la marca della guida d'atterraggio sta dov'è sempre stata, sotto le barre, finché il posto è libero. Fino alla 0.78.0 ci
+    // restava anche con un avviso, la cui ultima riga è un punto più su: le due scritte si coprivano. Ora scende di dieci punti finché non urta
+    // né una scritta né il quadrato del cursore, come le colonne. Solo disegno
+    if (!marca_guida.empty()) {
+        const auto libera = [&](const Rettangolo& q) {
+            const Rettangolo& c = quadrato_cursore_;
+            return scritta_libera(q) && !(c.w > 0 && q.x < c.x + c.w && c.x < q.x + q.w && q.y < c.y + c.h && c.y < q.y + q.h);
+        };
+        for (int k = 0; k < 4 && !libera(rettangolo_scritta(fosforo_, marca_x, marca_y, marca_guida, Allinea::centro)); ++k) marca_y += 10;
+        scritta_hud(t, fosforo_, marca_x, marca_y, marca_guida, verde, Allinea::centro);
+    }
     colonna(a_sinistra, r.x + 4, Allinea::sinistra);
     colonna(a_destra, r.x + r.w - 4, Allinea::destra);
     for (const NumeroScala& n : numeri_becc)

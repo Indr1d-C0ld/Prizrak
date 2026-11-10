@@ -32,15 +32,15 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 
 ## Stato al 10/11/2026
 
-Il gioco è alla versione **0.78.0** (nodo 78, sensori passivi aria-aria: IRST sul modello dell'OLS-27, modi di combattimento vicino, casco, lista aria, interrogazione IFF; gli avvisi dell'HUD fra i due nastri).
+Il gioco è alla versione **0.78.1** (nodo 78, sensori passivi aria-aria: IRST sul modello dell'OLS-27, modi di combattimento vicino, casco, lista aria, interrogazione IFF; gli avvisi dell'HUD fra i due nastri; con la correzione 0.78.1 il vetro dell'HUD disegnato).
 
 Volume 1: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della ricognizione, con quel che di esso
 è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio. Aggiornati alla 0.77.0 i capitoli delle armi
-e della torretta (9 e 7), e alla 0.78.0 il capitolo delle armi coi sensori d'aria (§9.14), la cabina e l'HUD (2 e 3, §3.5), le appendici e il glossario; gli altri sono alla 0.72, con le frasi
+e della torretta (9 e 7), e alla 0.78.0 il capitolo delle armi coi sensori d'aria (§9.14), le appendici e il glossario, e alla 0.78.1 la cabina e l'HUD col vetro disegnato (2, §2.3, e 3, §3.5) e le due voci del glossario; gli altri sono alla 0.72, con le frasi
 superate dai nodi 73–77 corrette. Ogni capitolo dice in fondo che cosa non c'è ancora, e l'indice del volume dice a che versione è.
 
 Volume 2: scritti A1–C7, E2–E6 e G, confrontati col codice della 0.72.6; **D1** (balistica, con le guidate della 0.77) e **D2**
-(spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0; in **C4** e **C5** la firma infrarossa degli aerei, l'IRST, il casco e l'IFF che emette (0.78.0); in **A1** le tabelle del nastro e delle regole alla 0.78.0. **D3** (aria-aria) e **D4** (contromisure) sono da
+(spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0; in **C4** e **C5** la firma infrarossa degli aerei, l'IRST, il casco e l'IFF che emette (0.78.0); in **A1** le tabelle del nastro e delle regole alla 0.78.0; in **G** il vetro dell'HUD e in **C7** la marca della guida d'atterraggio (0.78.1). **D3** (aria-aria) e **D4** (contromisure) sono da
 scrivere, coi nodi 81 e 83.
 
 Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.78.0.

@@ -16,7 +16,7 @@ STIME, limiti noti, casi di prova.
 | C4 | [Firma IR, scoperta visiva, scie](C4_ir_visiva_scie.md) | dossier 06 §5, 07 §3–4, 33 §3, 02 §2 | scritto, 0.72.6; dalla 0.78.0 la firma infrarossa degli aerei, l'IRST e il casco (§C4.3.9, §C4.4.4) |
 | C5 | [Guerra elettronica](C5_guerra_elettronica.md) | dossier 06 §6, 02 §4 | scritto, 0.72.6; il localizzatore della 0.77 è in D1; dalla 0.78.0 l'interrogazione IFF che emette (§C5.3.6) |
 | C6 | [Sensori elettro-ottici e laser](C6_elettroottici_laser.md) | dossier 02 §1, concept della torretta | scritto, 0.72.6 |
-| C7 | [Navigazione](C7_navigazione.md) | dossier 02 §6 | scritto, 0.72.6 |
+| C7 | [Navigazione](C7_navigazione.md) | dossier 02 §6 | scritto, 0.72.6; dalla 0.78.1 la marca della guida d'atterraggio sull'HUD (§C7.3) |
 | D1 | [Balistica: tutto ciò che cade o si spara](D1_balistica.md) | dossier 29, 31 §7.3, 17, 33 | scritto alla 0.73.0, aggiornato alla 0.77.0: balistica comune, indice col vento misurato, guidate aria-superficie e localizzatore |
 | D2 | [Spolette, impatto e penetrazione](D2_spolette_impatto.md) | dossier 16 §2.9, 29 §6–§8, 31 §7.4 | scritto alla 0.73.0, riletto alla 0.77.0 |
 | D3 | Aria-aria | dossier 03 §3, 29 §4 | da scrivere col nodo 81 |
@@ -27,6 +27,6 @@ STIME, limiti noti, casi di prova.
 | E4 | [Difesa aerea NATO e IA](E4_difesa_aerea.md) | dossier 04, 05 | scritto, 0.72.6 |
 | E5 | [Missioni, seme, codici, pacchetti](E5_missioni.md) | visione §10.8 | scritto, 0.72.6 |
 | E6 | [Replay e statistiche](E6_replay.md) | visione §10.4 | scritto, 0.72.6 |
-| G | [Grafica e audio d'epoca](G_grafica_audio.md) | dossier 10, guida di stile | scritto, 0.72.6 |
+| G | [Grafica e audio d'epoca](G_grafica_audio.md) | dossier 10, guida di stile | scritto, 0.72.6; dalla 0.78.1 il vetro combinatore dell'HUD (§G.3) |
 
 

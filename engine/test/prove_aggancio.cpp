@@ -4,6 +4,7 @@
 #include <numbers>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -992,4 +993,345 @@ TEST_CASE("aggancio: sull'HUD un avviso lungo va a capo, resta nel vetro fra i d
         }
     }
     MESSAGE("avvisi: ", avvisi.size(), ", di cui veri ", lunghi.size(), "; HUD controllati: ", disegni);
+}
+
+// --- correzione 0.78.1: il vetro dell'HUD disegnato (catalogo I10), la marca della guida d'atterraggio e l'avviso (D33) ---
+
+namespace {
+// PRIZRAK_FOTO_0781=cartella: le istantanee della consegna
+void foto_0781(VoloProva& v, const std::string& nome) {
+    const char* c = std::getenv("PRIZRAK_FOTO_0781");
+    if (!c) return;
+    Tela t;
+    v.disegna(t, 1.0, {});
+    t.salva_bmp(std::string(c) + "/" + nome + ".bmp", v.palette());
+}
+// i due verdi della simbologia (blocco::HUD + 6 e + 7): i gradini bassi della rampa li usa anche il riflesso notturno della cabina sul vetro
+bool fosforo(std::uint8_t c) { return c == blocco::HUD + 6 || c == blocco::HUD + 7; }
+// Il telaio del vetro in quella vista: i punti che Cockpit::disegna tocca nella zona del mondo, su una tela tutta di un colore che il cockpit non usa
+constexpr std::uint8_t NIENTE = 255;
+Tela telaio_vetro(const Cockpit& c, const std::string& vista) {
+    Tela t;
+    t.riempi(NIENTE);
+    c.disegna(t, vista, StrumentiVolo{});
+    return t;
+}
+// Disegna il volo nel cockpit frontale e controlla il vetro: coincide col campo che l'HUD riceve; ogni scritta, scala, numero e il quadrato del
+// cursore stanno dentro la lastra; il telaio è intatto (niente dell'HUD gli passa sopra) e fuori dalla lastra non c'è fosforo. Restituisce i difetti
+int difetti_vetro(VoloProva& v, Tela& t, const Tela& telaio, bool fosforo_fuori = false) {
+    v.disegna(t, 1.0, {});
+    const Rettangolo g = v.cockpit().vetro_hud("frontale"), m = v.cockpit().zona("frontale", "mondo");
+    int difetti = 0;
+    const auto fuori = [&](const Rettangolo& q, const std::string& che) {
+        if (dentro(q, g)) return;
+        ++difetti;
+        MESSAGE("fuori dal vetro: ", che);
+    };
+    if (v.vetro_hud().x != g.x || v.vetro_hud().y != g.y || v.vetro_hud().w != g.w || v.vetro_hud().h != g.h) {
+        ++difetti;
+        MESSAGE("il vetro non è il campo dell'HUD");
+    }
+    for (const auto& q : v.scritte_hud()) fuori(q.r, "«" + q.testo + "»");
+    for (const auto& q : v.scale_hud()) fuori(q.r, q.nome);
+    for (const auto& q : v.numeri_prue_hud()) fuori(q.r, "prua " + q.testo);
+    // i numeri della scala di beccheggio si muovono col mondo: al bordo la lastra li taglia (il ritaglio), come ogni simbolo collimato; li conta il fosforo fuori
+    if (v.quadrato_cursore_hud().w > 0) fuori(v.quadrato_cursore_hud(), "il quadrato del cursore");
+    int coperti = 0, verdi_fuori = 0;
+    for (int y = m.y; y < m.y + m.h; ++y)
+        for (int x = m.x; x < m.x + m.w; ++x) {
+            const bool nel_vetro = x >= g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h;
+            if (!nel_vetro && telaio.at(x, y) != NIENTE && y < g.y + g.h + 2 && t.at(x, y) != telaio.at(x, y)) ++coperti;
+            if (!nel_vetro && fosforo(t.at(x, y))) ++verdi_fuori;
+        }
+    if (coperti > 0) {
+        difetti += coperti;
+        MESSAGE("punti del telaio coperti: ", coperti);
+    }
+    if (verdi_fuori > 0 && !fosforo_fuori) {   // in ШЛЕМ l'anello del casco sta nel mondo, non nel vetro
+        difetti += verdi_fuori;
+        MESSAGE("punti di fosforo fuori dal vetro: ", verdi_fuori);
+    }
+    return difetti;
+}
+}  // namespace
+
+TEST_CASE("vetro dell'HUD: la cornice racchiude il campo punto per punto, non ci entra e copre due punti di mondo per parte; di fianco non si vede") {
+    const Cockpit c(DATI);
+    for (const std::string vista : {"frontale", "alta", "basso"}) {
+        CAPTURE(vista);
+        const Rettangolo g = c.vetro_hud(vista), m = c.zona(vista, "mondo"), q = c.telaio_vetro_hud(vista);
+        REQUIRE(g.w == 240);
+        REQUIRE(g.h == 226);
+        if (vista != "basso") CHECK(g.y == c.zona(vista, "hud").y);   // il vetro è la zona «hud», dove la scena disegna la simbologia
+        else CHECK(g.y + 118 == c.zona("frontale", "hud").y);         // guardando in basso: le righe di mezzo del frontale
+        const Tela t = telaio_vetro(c, vista);
+        const auto visibile = [&](int x, int y) { return x >= m.x && x < m.x + m.w && y >= m.y && y < m.y + m.h; };
+        int mancano = 0, dentro_il_campo = 0, mondo_coperto = 0;
+        for (int x = g.x; x < g.x + g.w; ++x) {
+            if (visibile(x, g.y - 1)) mancano += t.at(x, g.y - 1) == NIENTE;        // il bordo alto
+            if (visibile(x, g.y + g.h)) mancano += t.at(x, g.y + g.h) == NIENTE;    // la traversa
+        }
+        for (int y = g.y; y < g.y + g.h; ++y)
+            for (const int x : {g.x - 1, g.x + g.w})
+                if (visibile(x, y)) mancano += t.at(x, y) == NIENTE;                // i montanti
+        for (int y = m.y; y < m.y + m.h; ++y)
+            for (int x = m.x; x < m.x + m.w; ++x) {
+                if (t.at(x, y) == NIENTE) continue;
+                const bool nel_campo = x >= g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h;
+                const bool nel_telaio = x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h;
+                dentro_il_campo += nel_campo;
+                // sopra la traversa, il mondo lo copre solo il telaio; sotto ci sono i bracci e l'unità, davanti al muso
+                if (!nel_telaio && y < g.y + g.h) ++mondo_coperto;
+            }
+        CHECK(mancano == 0);
+        CHECK(dentro_il_campo == 0);
+        CHECK(mondo_coperto == 0);
+        CHECK(q.x == g.x - 2);
+        CHECK(q.w == g.w + 4);
+        CHECK(q.y == g.y - 2);
+    }
+    for (const std::string vista : {"fianco_s", "fianco_d", "console_s", "console_d", "carta", "sensore"}) {
+        CAPTURE(vista);
+        CHECK(c.vetro_hud(vista).w == 0);
+        CHECK(c.telaio_vetro_hud(vista).w == 0);
+    }
+    // di fianco la lastra è fuori dal campo della vista: sta entro 14° dall'asse, e la vista guarda a 90° con 32° per parte
+    const double mezzo_campo = Cockpit::CAMPO_MUSO / 2.0;
+    const Rettangolo g = c.vetro_hud("frontale");
+    const double mezzo_vetro = std::atan((g.w / 2.0 + 2.0) / (320.0 / std::tan(mezzo_campo * G))) / G;
+    CHECK(mezzo_vetro < 14.0);
+    for (const std::string vista : {"fianco_s", "fianco_d", "console_s", "console_d"}) CHECK(std::abs(c.sguardo(vista).destra) - mezzo_campo > mezzo_vetro);
+    // la tinta: dentro la lastra gli stessi punti del retino del parabrezza scendono di un altro gradino, e nessun altro punto cambia
+    const Colormap luce = Colormap::carica(DATI + "/stile/luce.cmap", LIVELLI_LUCE);
+    const auto prato = static_cast<std::uint8_t>(blocco::PRATO + 8);
+    Tela senza, con;
+    senza.riempi(prato), con.riempi(prato);
+    c.disegna_vetro(senza, "frontale");
+    c.disegna_vetro(con, "frontale", &luce);
+    const std::uint8_t una = luce(22, prato), due = luce(22, una);
+    REQUIRE(una != prato);
+    int tinti = 0, scuri = 0, altro = 0, campo = 0;
+    for (int y = g.y; y < g.y + g.h; ++y)
+        for (int x = g.x; x < g.x + g.w; ++x) {
+            if (senza.at(x, y) != prato) continue;   // la giunzione del parabrezza, il muso
+            ++campo;
+            const std::uint8_t p = con.at(x, y);
+            if (p == prato) continue;
+            ++tinti;
+            if (p == due) ++scuri;
+            else if (p != una) ++altro;
+        }
+    REQUIRE(campo > 30000);
+    CHECK(altro * 100 < campo);   // agli angoli alti passano i pannelli laterali del parabrezza, con la loro tinta
+    CHECK(tinti * 16 <= campo * 6 + 16 * 240);   // sei punti su sedici, non di più: gli altri dieci sono il mondo com'è
+    if (due != una) CHECK(scuri * 16 >= campo * 5);
+    MESSAGE("tinta del vetro: ", tinti, " punti su ", campo, " (", scuri, " al secondo gradino)");
+}
+
+TEST_CASE("vetro dell'HUD: scritte, scale, numeri e cursore stanno nella lastra e il telaio resta intatto, in NAV, ATT-ZEM, ВПУ, СЕТКА, ПРГ e ATT-VOZ") {
+    const Cockpit cabina(DATI);
+    const Tela telaio = telaio_vetro(cabina, "frontale");
+    Tela t;
+    int disegni = 0;
+    const std::string lungo = "SGANCIO FAB-1500 M-54 N. 12 · B2 · QUOTA 10000 M · НЕВЗРЫВ · SCARTO −1234 M";
+    const auto guarda = [&](VoloProva& v, bool fosforo_fuori = false) {
+        CHECK(difetti_vetro(v, t, telaio, fosforo_fuori) == 0);
+        v.prova_avviso(lungo);
+        CHECK(difetti_vetro(v, t, telaio, fosforo_fuori) == 0);
+        v.prova_avviso("");
+        disegni += 2;
+    };
+    // NAV, di giorno contro il terreno e, cabrando, contro il cielo; poi le altre viste di cabina
+    {
+        VoloProva v(DATI);
+        v.imposta_carico(CaricoMissione{});
+        v.imposta_partenza(50.52, 10.45, 600.0, 95.0);
+        REQUIRE(v.modo_hud() == VoloProva::ModoHud::nav);
+        guarda(v);
+        ComandiBanco giu;
+        giu.volo.cloche_analogica = true, giu.volo.cloche_y = -0.5;
+        for (int i = 0; i < 150; ++i) v.passo(giu, DT);
+        guarda(v);
+        foto_0781(v, "frontale_giorno_terreno");
+        v.scegli_vista("alta");
+        foto_0781(v, "alta_giorno");
+        v.scegli_vista("basso");
+        foto_0781(v, "basso_giorno");
+        v.scegli_vista("fianco_s");
+        foto_0781(v, "fianco_sinistro");
+    }
+    // lo stesso cabrando: tutta la lastra contro il cielo
+    {
+        VoloProva v(DATI);
+        v.imposta_carico(CaricoMissione{});
+        v.imposta_partenza(50.52, 10.45, 600.0, 95.0);
+        ComandiBanco su;
+        su.volo.cloche_analogica = true, su.volo.cloche_y = 0.5;
+        for (int i = 0; i < 240; ++i) v.passo(su, DT);
+        guarda(v);
+        foto_0781(v, "frontale_giorno_cielo");
+    }
+    // ATT-ZEM con la torretta sull'HPI, poi ВПУ e СЕТКА
+    {
+        VoloProva v(DATI);
+        davanti_all_hpi(v, 9000.0, 1200.0);
+        torretta_sull_hpi(v);
+        REQUIRE(v.modo_hud() == VoloProva::ModoHud::att_zem);
+        guarda(v);
+        v.prova_avviso(lungo);
+        foto_0781(v, "frontale_att_zem_avviso");
+        v.prova_avviso("");
+        ComandiBanco p;
+        p.primo_scatto = true;
+        v.passo(p, DT);
+        guarda(v);
+        ComandiBanco g;
+        g.griglia = true;
+        v.passo(g, DT);
+        REQUIRE(v.modo_hud() == VoloProva::ModoHud::setka);
+        guarda(v);
+    }
+    // ATT-ZEM e ПРГ col cursore nei quattro angoli e in basso al centro
+    for (const bool antiradar : {false, true}) {
+        VoloProva v(DATI);
+        pronto_al_cursore(v, antiradar);
+        if (antiradar) v.prova_pannello("localizz", 3);
+        for (const auto& [dx, dy] : {std::pair{0, -1}, std::pair{-1, -1}, std::pair{1, -1}, std::pair{-1, 1}, std::pair{1, 1}}) {
+            CAPTURE(antiradar);
+            CAPTURE(dx);
+            CAPTURE(dy);
+            cursore_in_fondo(v, dx, dy);
+            guarda(v);
+            REQUIRE(v.quadrato_cursore_hud().w > 0);
+        }
+        if (antiradar) foto_0781(v, "frontale_prg_cursore_angolo");
+    }
+    // ATT-VOZ coi quattro modi vicini; in ШЛЕМ l'anello del casco è nel mondo
+    {
+        VoloProva v(DATI);
+        davanti_all_hpi(v, 30000.0, 5000.0);
+        ComandiBanco q;
+        q.volo.quota = true;
+        v.passo(q, DT);
+        v.prova_pannello("irst", 1);
+        for (int m = 0; m < 4; ++m) {
+            ComandiBanco k;
+            k.modo_vicino = true;
+            v.passo(k, DT);
+            REQUIRE(v.modo_hud() == VoloProva::ModoHud::att_voz);
+            CAPTURE(m);
+            guarda(v, m == 2);
+            if (m == 0) foto_0781(v, "frontale_att_voz");
+        }
+    }
+    MESSAGE("HUD controllati nel vetro: ", disegni);
+}
+
+TEST_CASE("vetro dell'HUD: con l'HUD spento o guasto la lastra resta vuota, col suo telaio, di giorno, al crepuscolo e di notte") {
+    const Cockpit cabina(DATI);
+    const Tela telaio = telaio_vetro(cabina, "frontale");
+    const Rettangolo g = cabina.vetro_hud("frontale");
+    // il 17 ottobre a 50°N: di giorno (la luce di serie), al crepuscolo (17:36 MEZ, il Sole appena sotto l'orizzonte) e di notte
+    constexpr double ORA_CREPUSCOLO = 17.6;
+    for (const auto& [luce, ore] : {std::pair<std::string, double>{"giorno", -1.0}, {"crepuscolo", ORA_CREPUSCOLO}, {"notte", 23.0}}) {
+        CAPTURE(luce);
+        VoloProva v(DATI);
+        const double lat = 50.18 + 56.6 / 111320.0, lon = 10.10 + (-28.3 - 9000.0) / (111320.0 * std::cos(50.18 * G));
+        v.imposta_partenza(lat, lon, 1200.0, 90.0);
+        if (ore >= 0.0) v.imposta_sole(290, ore, lat, lon);
+        ComandiBanco q;
+        q.volo.quota = true;
+        v.passo(q, DT);
+        Tela acceso, spento;
+        CHECK(difetti_vetro(v, acceso, telaio) == 0);
+        int verdi = 0;
+        for (int y = g.y; y < g.y + g.h; ++y)
+            for (int x = g.x; x < g.x + g.w; ++x) verdi += fosforo(acceso.at(x, y));
+        CHECK(verdi > 1000);
+        foto_0781(v, "frontale_" + luce);
+        v.avionica_prova().colpisci(Avionica::hud);
+        v.avionica_prova().colpisci(Avionica::hud);
+        REQUIRE_FALSE(v.avionica().funziona(Avionica::hud));
+        CHECK(difetti_vetro(v, spento, telaio) == 0);   // il telaio c'è ancora, tutto
+        CHECK(v.scritte_hud().empty());
+        verdi = 0;
+        int uguali = 0, telaio_n = 0;
+        for (int y = g.y - 2; y < g.y + g.h + 2; ++y)
+            for (int x = g.x - 2; x < g.x + g.w + 2; ++x) {
+                const bool nel_campo = x >= g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h;
+                if (nel_campo) verdi += fosforo(spento.at(x, y));
+                else if (telaio.at(x, y) != NIENTE) ++telaio_n, uguali += spento.at(x, y) == acceso.at(x, y);
+            }
+        CHECK(verdi == 0);              // niente simbologia
+        CHECK(telaio_n > 2 * 240 + 2 * 226);
+        CHECK(uguali == telaio_n);      // la sagoma è la stessa, accesa o spenta
+        foto_0781(v, "frontale_" + luce + "_hud_spento");
+    }
+}
+
+TEST_CASE("HUD: la marca della guida d'atterraggio e un avviso insieme non si sovrappongono (D33)") {
+    // fino alla 0.78.0 «ESTERNO» e «INTERNO» stavano una riga di punti sotto l'ultima riga d'avviso: le due scritte si coprivano
+    const Cockpit cabina(DATI);
+    const Tela telaio = telaio_vetro(cabina, "frontale");
+    std::vector<std::string> avvisi = {"TERRA", "ANGOLO CRITICO", "TORRE: LAMPADA VERDE, PISTA LIBERA. RADIO MUTA", "CARRELLO: LA LEVA NON VA, C'È PESO SULLE RUOTE",
+                                       "GAMBA ANTERIORE: TROPPO VELOCI PER ESTRARLA, INCASTRATA", "SGANCIO FAB-1500 M-54 N. 12 · B2 · QUOTA 10000 M · НЕВЗРЫВ · SCARTO −1234 M"};
+    for (int n = 1; n <= 130; ++n) {
+        std::string s;
+        for (int i = 0; i < n; ++i) s += i % 9 == 8 ? " " : "M";
+        avvisi.push_back(s);
+    }
+    Tela t;
+    int disegni = 0;
+    for (const auto& [dalla_soglia, marca, nome] : {std::tuple{4000.0, 1, "ESTERNO"}, std::tuple{1050.0, 2, "INTERNO"}}) {
+        CAPTURE(nome);
+        VoloProva v(DATI);
+        v.imposta_partenza(50.8048, 10.8259, 300.0, 60.0);
+        v.guida_su("Sosna");
+        const PistaGuida p = v.guida().pista();
+        const double ux = std::sin(p.prua * G), uy = std::cos(p.prua * G);
+        const double sx = p.x - ux * p.lunghezza / 2.0, sy = p.y - uy * p.lunghezza / 2.0;
+        double lat = 0.0, lon = 0.0;
+        v.terreno().gradi(sx - ux * dalla_soglia, sy - uy * dalla_soglia, lat, lon);
+        v.imposta_partenza_quota(lat, lon, p.z + 15.0 + dalla_soglia * std::tan(GuidaAtterraggio::SENTIERO * G), p.prua, 320.0, 3000.0);
+        v.guida_su("Sosna");
+        v.passo({}, DT);
+        REQUIRE(v.guida().agganciata());
+        REQUIRE(v.marca_guida() == marca);
+        CHECK(urti_hud(v, t) == 0);
+        CHECK(scritta_con(v, nome));
+        const Rettangolo campo = v.vetro_hud();
+        const auto riga_marca = [&] {
+            for (const auto& q : v.scritte_hud())
+                if (q.testo == nome) return q.r;
+            return Rettangolo{};
+        };
+        // senza avviso la marca sta dov'è sempre stata: 48 punti sotto il centro delle barre, che è 20 punti sopra il centro del vetro
+        // (fin qui sulla riga c'era «GUIDA: …», che il registro ha appena scritto)
+        v.prova_avviso("");
+        CHECK(urti_hud(v, t) == 0);
+        CHECK(riga_marca().y == campo.y + campo.h / 2 - 20 + VoloProva::MARCA_GUIDA_DY);
+        for (const std::string& s : avvisi) {
+            CAPTURE(s);
+            v.prova_avviso(s);
+            CHECK(urti_hud(v, t) == 0);
+            CHECK(scritta_con(v, nome));
+            CHECK_FALSE(urta(riga_marca(), v.quadrato_cursore_hud()));   // né sopra il quadrato del cursore
+            CHECK(difetti_vetro(v, t, telaio) == 0);
+            ++disegni;
+        }
+        // la marca sta sotto l'ultima riga d'avviso, staccata
+        v.prova_avviso(avvisi[2]);
+        v.disegna(t, 1.0, {});
+        const auto righe = v.righe_avviso_hud(avvisi[2]);
+        int y_marca = -1, y_avviso = -1;
+        for (const auto& q : v.scritte_hud()) {
+            if (q.testo == nome) y_marca = q.r.y;
+            if (q.testo == righe.back()) y_avviso = q.r.y + q.r.h;
+        }
+        REQUIRE(y_marca > 0);
+        REQUIRE(y_avviso > 0);
+        CHECK(y_marca >= y_avviso + 2);
+        if (marca == 1) foto_0781(v, "frontale_guida_marca_avviso");
+    }
+    MESSAGE("HUD controllati con la marca della guida: ", disegni);
 }

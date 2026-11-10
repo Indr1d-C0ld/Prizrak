@@ -62,6 +62,8 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **GRD** | Risoluzione al suolo: la dimensione più piccola leggibile su un'immagine |
 | **HPI** | Illuminatore della batteria HAWK: illumina il bersaglio, e il missile ne insegue l'eco |
 | **HUD** | Visore a testa alta collimato all'infinito |
+| **Combinatore** | Il vetro dell'HUD: la lastra inclinata che lascia passare il mondo e riflette verso il pilota la simbologia del collimatore, così le due cose si vedono insieme. Sul Prizrak è disegnato dalla 0.78.1, sul modello dell'ILS-31 (forma e misure PROPOSTA DI GIOCO) |
+| **Vetro dell'HUD** | Il combinatore visto dal pilota: bordo alto, due montanti, traversa e bracci verso l'unità di proiezione. Coincide col campo dell'HUD (26,4° per 24,9°, 12,4° sotto l'asse): fuori non c'è simbologia, e il cursore si ferma a −11,5° (volume 1, §2.3 e §3.5) |
 | **Indice di sgancio** | Sull'HUD, il cerchio dove cadrebbe ora la bomba e lo scarto dal bersaglio; dice quando sganciare |
 | **IADS** | Difesa aerea integrata: radar, comandi, missili e caccia in rete |
 | **IFF** | Identificazione amico o nemico; sul Prizrak il sistema Parol' |
