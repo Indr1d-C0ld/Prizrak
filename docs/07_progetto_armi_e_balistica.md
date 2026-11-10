@@ -505,6 +505,30 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > Niente commit, tag o push.
 
+#### Correzione 0.80.1 — Riordino dell'HUD e prove del radar
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi, invariata fino alla 0.80.0), poi:
+>
+> **Compito:** una correzione di **disegno e di prove**, senza comportamento nuovo. Chiude le voci D33, D39, D42 e D44 di `docs/09_catalogo_e_percorso.md` e le voci «HUD stretto» della consegna del nodo 80.
+>
+> **Da leggere:** le voci D33, D39, D41–D44 del catalogo; le consegne dei nodi 78, 79 e 80 e della 0.78.1 in `prova_a_mano/consegne/` (le parti sull'HUD e il «non verificato da una prova»), con le loro istantanee; `volo_hud.cpp`, `volo_puntamento.cpp` (riquadro del ВПУ, ПР e ОТВ), `volo_sensori.cpp`, `volo_radar_bordo.cpp`, `volo_cannone.cpp` (`disegna_mira_cannone`), `volo_mfd.cpp` (pagina RCS), `testo.hpp`, `cockpit.cpp` (`vetro_hud`); le prove dell'HUD che ci sono (scritta su scritta, scritta su scala) in `prove_hud.cpp`, `prove_aggancio.cpp`, `prove_sensori.cpp`, `prove_cannone.cpp`, `prove_radar_bordo.cpp`.
+>
+> **Che cosa fare:**
+> 1. **Un disegno d'insieme dell'HUD**, uguale in tutti i modi (NAV, ATT-ZEM, ATT-VOZ, ВПУ, ПРГ): zone fisse e dichiarate per (a) le righe di stato dei sensori e dell'arma, (b) gli avvisi e la voce, (c) la simbologia di mira al centro, (d) le scale. **Il centro resta libero**: niente scritte sopra la croce di mira, la marca, il cerchio di ОПТ, la fascia di ВС, la linea dell'orizzonte e la scala di beccheggio. In particolare: il riquadro del ВПУ del nodo 76 via da sopra la scala di beccheggio (D39); gli avvisi lunghi non attraversano più fascia, cerchio né orizzonte (D33); «RADAR: EMISSIONE» e «RADAR: AGGANCIATO» via dal centro; IRST e radar agganciati insieme leggibili (due righe di stato, e una marca per ciascuno o una sola con la sorgente scritta: scegli e dillo); il settore del radar disegnato e non solo scritto, se ci sta senza affollare. L'emissione accesa deve restare **ben visibile**. Abbrevia le scritte dove serve, tenendole comprensibili e aggiornando appendice B e manuale.
+> 2. **Pagina RCS (D44)**: le colonne KM e M² non si toccano mai, con firme fino a cinque cifre. **Verifica la firma** dell'istantanea `pagina_rcs_emissione.png` del nodo 80 (284,9 m² con le baie aperte, 2436 per il PAR): dimmi da dove viene (baie, incendio del motore, aspetto, scena di prova) e se è il valore che il modello dà anche alla 0.79; **non correggerla**, riferisci.
+> 3. **Prove mancanti del radar (D42)**, senza cambiare il codice se passano: l'emissione ascoltata in aggancio da un ascoltatore di terra (grado 6); il guasto per tempo d'emissione in un volo; la pioggia sulla portata; il radar col cielo vero del calendario; l'aggancio di una traccia del radar dal cursore dell'HUD; le righe del debriefing per agganciati e avvisatori e l'evento del PERICOLO; **registrazione e rigioco di un nastro col radar acceso** (fedele). Se una prova scopre un difetto vero, **non correggerlo in silenzio**: se la correzione cambia lo stato va dietro la regola `correzioni_0801` (spenta per i nastri < 0.80.1), e lo scrivi nella consegna.
+> 4. **Prove del disegno**: per ogni modo dell'HUD e per le combinazioni peggiori (IRST e radar agganciati, cannone in ВПУ con radar e avviso lungo e voce, ПРГ con avviso, atterraggio con la guida e un avviso), nessuna scritta su scritta, nessuna scritta su scala, nessuna scritta sulla simbologia centrale, tutto dentro il vetro.
+>
+> **Vincoli:** il disegno non tocca lo stato; nessun tasto né bit nuovo; i limiti e i comportamenti dei nodi 76–80 non cambiano (le scelte D41 restano come sono); l'impronta non deve cambiare e i nastri devono restare fedeli.
+>
+> **Filtro:** se una risposta viene bloccata da un filtro di sicurezza, quel pezzo si ferma e si riferisce. Non si riformula, non si divide e non si sposta in un'altra sessione per farlo passare.
+>
+> **Manuale:** capitoli dell'HUD e della cabina del volume 1, §9.14–§9.16 dove mostrano o descrivono la posizione delle scritte, appendice B (sigle), `A1_motore.md` (versione e, se serve, la regola).
+>
+> **Finito vuol dire:** `engine/costruisci.sh` verde; impronta misurata; i 20 nastri di riferimento e `data/regia/porta_aperta.prz` fedeli; nastro nuovo `v0.80.1_pilota.prz` con la riga per il `LEGGIMI.txt`; versione 0.80.1; sezione nel README; consegna `correzione_0801_consegna.md` con le **istantanee prima e dopo affiancate** per ogni modo e combinazione (cartella `correzione_0801_istantanee/`, PNG), lo schema delle zone dell'HUD, l'esito di ogni prova di D42, la risposta sulla firma, le scelte tue e il «visto e non toccato».
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -614,3 +638,4 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 10/11/2026 | Nodo 80 unito e verificato (v0.80.0): il radar aria-aria con la regola `radar_080`; 632 prove (17 nuove), impronta B11DD66B7D36DB3C invariata, 19 nastri di riferimento e «Porta aperta» fedeli, nastro nuovo `v0.80.0_pilota.prz` rifatto identico; nessun bit nuovo sul nastro (liberi 60–63); nucleo non toccato (riusa `DatiRadar` e l'equazione che c'è); nessun blocco del filtro; manuale nei tre volumi (§9.16, §C1.3.11). Fatto da un sottoagente in un worktree isolato | — | README |
 | 10/11/2026 | Radar, numeri: dove l'N010 non ha un dato pubblico vale quello dell'N019, dichiarato nel file (coda 0,5, sguardo in basso 0,6, aggancio a 0,7, quattro barre, settore di 50°); σ di riferimento 3 m²; tutto [B] o STIMA. Q1 cercata in rete con poco esito | D, S | nodo 80, `data/radar/prizrak_radar.toml` |
 | 10/11/2026 | Scelte del sottoagente accettate: PUL come pulsante a tre stati (СП, ГОТ, ИЗЛ) nel pannello RADAR; in ГОТ emissione solo per un aggancio chiesto; passaggio automatico IRST → radar in ОПТ e ШЛЕМ; radar → IRST rimette ГОТ; la salute del radar in `VoloProva` e non in `Avionica` (per non cambiare le estrazioni); gradi delle prove 5, 6, 2, 3; АТК stato letto, ЗРП gancio vuoto fino al nodo 81; D34 non fatto | G | nodo 80, docs/09 D41 |
+| 10/11/2026 | Istruzioni della correzione 0.80.1: riordino dell'HUD a zone fisse col centro libero (D33, D39, voci strette del radar), colonne della pagina RCS (D44), prove mancanti del radar (D42); solo disegno e prove, eventuali correzioni di stato dietro `correzioni_0801` | — | §6 |
