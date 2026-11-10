@@ -98,7 +98,7 @@ Questioni da sciogliere dentro i nodi:
 |---|---|---|---|
 | B1 | Il «trapezio» dei missili aria-aria è un dato o un'invenzione? Vale la regola dell'arma senza invenzioni | 81 | DA VERIFICARE sul dossier 29 |
 | B2 | Bit 53–58 del nastro: quali ha già usato il nodo 76 | 78, 79 | verificato il 10/11: tutti (grilletto 53, primo scatto 54, cursore 55, modo vicino 56, griglia 57, IFF 58), il 59 è il getto; liberi 60–63 |
-| B3 | Grilletto del cannone sul gamepad (pulsanti tutti usati); `Left Alt`+`M` da ignorare mentre si spara | 79 | DA DECIDERE |
+| B3 | Grilletto del cannone sul gamepad (pulsanti tutti usati); `Left Alt`+`M` da ignorare mentre si spara | 79 | deciso il 10/11 (l'utente ha lasciato la scelta all'orchestratore): **un grilletto solo su joystick e gamepad**, come sulla cloche del MiG-29. Azione nuova «grilletto dell'arma scelta»: col cannone alimentato (ВПУ) è il grilletto del cannone, altrimenti il pulsante di lancio. Sul TCA resta il grilletto (pulsante 1 della scatola), sul gamepad il clic della levetta destra; sulla tastiera restano `Left Alt` e `Spazio` separati. Si risolve prima del nastro, che tiene i due bit di oggi. `Alt+M` a grilletto tenuto è già sistemato dal nodo 76. PROPOSTA DI GIOCO, rimappabile |
 | B4 | Cambio della canna «nella carriera», che non esiste | 79 | rimandato a H4 |
 | B5 | R-27R a Mach 2,5 contro 4,5 dichiarati: da tarare con la guida | 81 | DA FARE |
 | B6 | Kh-31P: solo dal 1988; non è scritto se si fa | — | DA DECIDERE |
@@ -375,7 +375,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 | Nodo | Prima del codice | Voci del catalogo che chiude |
 |---|---|---|
 | 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, confermata dall'utente | B78, I1 (IRST, IFF), D27, D30, P7 |
-| 79 | Q2; decidere B3; il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
+| 79 | Q2; B3 deciso (un grilletto solo); il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
 | 80 | Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
 | 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
 | 82 | Q4; decidere C10 | B82, B7, B9, B10, D19 in parte |
@@ -437,7 +437,7 @@ O4, I7, C6, C9, N4, N5 se l'utente porta gli eseguibili, l'ultima rilettura del 
 ## 6. Che cosa serve dall'utente, in ordine
 
 1. Adesso: A14 (i file non tracciati); D28.
-2. Prima del nodo 79: B3.
+2. Prima del nodo 79: niente (B3 deciso il 10/11).
 3. Prima del nodo 82: C10 (parte NATO).
 4. Prima del nodo 84: C2 e C10 (parte amica).
 5. Alla fine del programma armi: C12 (l'ordine delle tappe 2–10) e una sessione di verifiche a mano.
