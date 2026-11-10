@@ -202,6 +202,7 @@ Questioni da sciogliere dentro i nodi:
 | F12 | Montante della calotta più bello | mem 15 | DA FARE |
 | F13 | Firma acustica: il passaggio basso sentito da terra | V §6 | DA VERIFICARE |
 | F14 | Tasti degli MFD ancora tenui: TEL, SAL, RIAV, ORA, INS, CON | README 7, appendice A | DA VERIFICARE uno per uno |
+| F15 | **Rifornimento in volo** (riaperto dall'utente il 10/11/2026, era cancellato dall'8/11): missioni d'addestramento di giorno e di notte, a basso profilo (lontano dal confine, silenzio radio, luci minime), in una zona al margine orientale del teatro di oggi, senza terreno nuovo. Cisterne: Il-78 e Su-24M con pod UPAZ, se la ricerca li conferma per il 1986. Sonda e cestello; luci a semaforo del pod. Sul Prizrak: sonda retrattile dietro uno sportello (firma più alta quando è fuori), linea del carburante, massa e baricentro che cambiano; disegni e modello aggiornati. Poi fisica del cestello nella scia, IA della cisterna, HUD, radio, animazioni, missioni, manuale | utente, 10/11 | DA FARE dopo tutto il programma armi (tappa 1 bis): prima il dossier (Q7), poi il progetto, poi almeno due nodi |
 
 ### 4.G Ricognizione
 
@@ -252,6 +253,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | I7 | Ridisegno dei pulsanti del TCA | mem | alla fine, scelta dell'utente |
 | I8 | Vista F4; tavole col vecchio arco della calotta | 03 §7 | DA VERIFICARE |
 | I9 | Distanza passiva senza laser; i simboli dell'ILS-31 non applicati | README 12 | DA FARE |
+| I10 | **Il vetro dell'HUD disegnato**: il combinatore inclinato con cornice e supporti, sul modello dell'ILS-31, che coincide col campo dell'HUD di oggi (240 × 226 punti; il cursore si ferma al suo bordo dalla 0.77.1). Tinta appena percettibile, tutto leggibile come adesso; solo disegno, nessuna regola. L'HUD nel casco è stato scartato (§4.S) | utente, 10/11 | DA FARE: correzione 0.78.1, dopo il nodo 78 e prima del cannone |
 
 ### 4.L Grafica
 
@@ -318,6 +320,7 @@ Ogni dossier ha il suo elenco di lacune (sezione finale o tabella «pronto / man
 | Q4 | Limiti di g, cercatori, inviluppi delle armi NATO; ricariche; autorizzazione al fuoco in pace | 30 §10 | 82 |
 | Q5 | Chaff, bengala, disturbatori (ALQ, Gardeniya, Sorbtsiya); sensibilità della Beryoza | 02, 06, 31 | 83 |
 | Q6 | Ripartizione Kub/Osa, interrogatori Parol' dei SAM, tempi di ricarica, posizioni | 32 §10 | 84 |
+| Q7 | Rifornimento in volo sovietico a metà anni '80: Il-78 (date di servizio, reparti), Su-24M come cisterna, pod UPAZ (portata, luci, tubo e cestello), quote e velocità, procedura d'avvicinamento e segnali senza radio, di notte; sonde retrattili; zone d'addestramento plausibili al margine orientale del teatro e che cosa ne vedono i radar NATO | — | F15, dossier 34 |
 | Q7 | Manuali d'interpretazione, macchine fotografiche, forma del fascicolo | 18 | G |
 | Q8 | Ore di volo per classe, tempi nei gradi | 05 | H4 |
 | Q9 | Un manuale di volo vero di riferimento | 29, 33, 25 | tutti |
@@ -339,7 +342,7 @@ L'utente ha chiesto il 5/11 di non riproporle a ogni nodo. Restano annotate come
 
 ### 4.S Voci chiuse dall'utente, da non riproporre
 
-Rifornimento in volo. Video promozionale. Terzo display. Sguardo libero. Cassette e dispensatori (RBK-250, RBK-500, BKF). Kh-25ML, Kh-25MR, Kh-25MP, Kh-27PS, Kh-23, Kh-23M e ogni arma a comando. KAB-1500TK. R-27T e R-24. Kh-29L fuori dal carico (dati e codice tenuti; si riapre solo se un giorno designa qualcun altro). Rapier fuori dal motore.
+Video promozionale. Terzo display. Sguardo libero. HUD nel casco (scartato il 10/11/2026: nel 1986 il casco sovietico mostra solo l'anello). Il rifornimento in volo è stato riaperto il 10/11/2026 (F15). Cassette e dispensatori (RBK-250, RBK-500, BKF). Kh-25ML, Kh-25MR, Kh-25MP, Kh-27PS, Kh-23, Kh-23M e ogni arma a comando. KAB-1500TK. R-27T e R-24. Kh-29L fuori dal carico (dati e codice tenuti; si riapre solo se un giorno designa qualcun altro). Rapier fuori dal motore.
 
 ### 4.T Fermati da un filtro di sicurezza
 
@@ -375,7 +378,17 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 | 83 | Q5; scrivere il progetto, che oggi non esiste | B83, D20, I1, E11, P2 (D4) |
 | 84 | Q6; conferma C2 | B84, D19 |
 
+Dopo il nodo 78 e prima del 79: correzione 0.78.1 col vetro dell'HUD (I10).
+
 Alla fine della tappa: rilettura del manuale contro il motore (P4), con la correzione che ne esce.
+
+### Tappa 1 bis — Rifornimento in volo
+
+Dopo tutto il programma armi (scelta dell'utente del 10/11/2026). Voce F15.
+
+1. Ricerca: dossier 34 (Q7). Se Il-78 o Su-24M cisterna non reggono per il 1986, si dice e decide l'utente.
+2. Progetto (`docs/10`): la zona al margine orientale, la sonda e la linea del carburante sul Prizrak coi disegni, la fisica del cestello, l'IA della cisterna, HUD, luci del pod, radio, missioni; decisioni per l'utente.
+3. Almeno due nodi (numeri dopo l'84): il Prizrak e la cisterna con l'aggancio; poi missioni di giorno e di notte, radio, manuale.
 
 ### Tappa 2 — Vertical slice e versione 1.0.0
 

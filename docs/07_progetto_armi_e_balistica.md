@@ -93,7 +93,7 @@ Da mettere in testa a ogni sottosessione, di ricerca o di codice:
 > - Scrivi in italiano, come il codice e i documenti esistenti; leggi `engine/README.md` e i dossier citati prima di cominciare.
 > - I limiti reali dei sistemi sono la base: non allargarli per una funzione. Ogni valore ha fonte e confidenza [A]/[M]/[B]; altrimenti è STIMA o PROPOSTA DI GIOCO, scritto accanto al valore.
 > - Guerra fredda: l'escalation è il fallimento; in pace nessuno spara senza un ordine. Personaggi sempre inventati.
-> - Voci cancellate dall'utente da non riproporre: rifornimento in volo, video promozionale. I SAM sovietici e della RDT sono stati riaperti l'8/11/2026.
+> - Voci cancellate dall'utente da non riproporre: video promozionale, terzo display, sguardo libero, HUD nel casco. Il rifornimento in volo è stato riaperto il 10/11/2026 e viene dopo il programma armi (`docs/09`, F15): non anticiparlo. I SAM sovietici e della RDT sono stati riaperti l'8/11/2026.
 > - Mai fermare processi per nome (`pkill`, `killall`): c'è un binario `prove` di un altro progetto. Solo `kill PID`.
 >
 > **Determinismo (per chi scrive codice):**
@@ -477,3 +477,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 10/11/2026 | Istruzioni del nodo 78 (IRST e casco). Bit 53–58 del nastro già del nodo 76, liberi 60–63; IFF del Prizrak solo Parol' (la riga dell'8/11 diceva «nodo 80»: è il 78; l'IFF PERICOLO resta all'80) | — | §6 |
 | 10/11/2026 | Base dell'IRST: OLS-27 (50 km in coda, 15 di fronte, telemetro 0,3–3 km in aria [M]), un sistema solo coi suoi limiti; proposta dell'orchestratore, confermata dall'utente il 10/11 (l'alternativa era il KOLS, 15 km in coda) | D, U | 33 §3.2, nodo 78 |
 | 10/11/2026 | D30 (l'avviso dell'HUD sopra il nastro della quota, visto dalla sessione dei post) si corregge dentro il nodo 78, non con una 0.77.2: scelta dell'utente | U | nodo 78, docs/09 |
+| 10/11/2026 | Il vetro dell'HUD si disegna (combinatore con cornice, sul modello dell'ILS-31), tutto leggibile come adesso; correzione 0.78.1 dopo il nodo 78. L'HUD nel casco è scartato: nel 1986 il casco mostra solo l'anello | U | docs/09 I10, §4.S |
+| 10/11/2026 | Rifornimento in volo riaperto (era cancellato dall'8/11): addestramento di giorno e di notte al margine orientale del teatro, senza terreno nuovo; Il-78 e Su-24M con pod UPAZ se la ricerca li conferma; sonda retrattile, linea del carburante, massa e baricentro sul Prizrak. Dopo tutto il programma armi, a partire da un dossier | U | docs/09 F15, Q7, tappa 1 bis |
