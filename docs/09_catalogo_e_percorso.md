@@ -160,7 +160,7 @@ Questioni da sciogliere dentro i nodi:
 | D27 | L'aiuto del selettore STAZ. dice ancora «NON COLLEGATO … ARRIVA COL NODO 76» (`volo_comandi.cpp`) | consegna 0.77.1 | DA FARE col nodo 78 |
 | D28 | KAB-500Kr: la finestra di sgancio non è misurata (vale il ПР); la spoletta ritardata è nel file ma dalla cabina non si sceglie per le guidate | consegna 0.77.1 | DA DECIDERE: collegare il tasto o togliere il modo dal file |
 | D29 | Negli angoli bassi dell'HUD il cursore sta sopra le scritte fisse (M, G, manetta), che lo coprono in parte | consegna 0.77.1 | limite dichiarato |
-| D30 | In ATT-ZEM un avviso largo quanto il vetro attraversa la linea del nastro della quota (e sfiora quello della velocità): la prova della 0.77.1 controlla scritta su scritta, non scritta su scala. Si legge lo stesso | sessione dei post, istantanea `avviso_att_zem.png` | DA FARE, candidato 0.77.2 o col nodo 78 |
+| D30 | In ATT-ZEM un avviso largo quanto il vetro attraversa la linea del nastro della quota (e sfiora quello della velocità): la prova della 0.77.1 controlla scritta su scritta, non scritta su scala. Si legge lo stesso | sessione dei post, istantanea `avviso_att_zem.png` | DA FARE col nodo 78 (scelta dell'utente del 10/11) |
 
 ### 4.E Mondo e intelligenze
 
@@ -367,7 +367,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 
 | Nodo | Prima del codice | Voci del catalogo che chiude |
 |---|---|---|
-| 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, da confermare | B78, I1 (IRST, IFF), D27, P7 |
+| 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, confermata dall'utente | B78, I1 (IRST, IFF), D27, D30, P7 |
 | 79 | Q2; decidere B3 | B79 |
 | 80 | Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
 | 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
@@ -419,7 +419,7 @@ O4, I7, C6, C9, N4, N5 se l'utente porta gli eseguibili, l'ultima rilettura del 
 
 ## 6. Che cosa serve dall'utente, in ordine
 
-1. Adesso: A14 (i file non tracciati); la base dell'IRST del nodo 78 (OLS-27 proposto, in alternativa il KOLS: 15 km in coda invece di 50); D28.
+1. Adesso: A14 (i file non tracciati); D28.
 2. Prima del nodo 79: B3.
 3. Prima del nodo 82: C10 (parte NATO).
 4. Prima del nodo 84: C2 e C10 (parte amica).

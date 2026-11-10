@@ -346,7 +346,7 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 > - **IFF del Prizrak: solo Parol'** (scelta dell'utente dell'8/11, dossier 32 §8.3). L'IFF PERICOLO è del nodo 80: non farlo qui.
 > - **Casco senza sguardo libero** (decisione 8): l'anello al centro della vista fissa, spostato col comando di brandeggio entro ±60° e −15…+60°, a 20°/s. Non designa a terra.
 > - **Tasti** (decisione 10): `` ` `` modo vicino in ciclo, `/` interrogazione IFF, `\` griglia (c'è già).
-> - **Base dell'IRST: l'OLS-27** (decisione dell'orchestratore del 10/11, da confermare dall'utente): il §3.1 del progetto 08 ne usa già il telemetro (0,3–3 km contro aerei, 0,3–5 km contro il suolo) e il dossier 06 §5.3 ne usa la portata per la calibrazione (50 km in coda, 15 km di fronte [M]). Un sistema solo, coi suoi limiti: non mescolare i numeri migliori di KOLS e OLS-27.
+> - **Base dell'IRST: l'OLS-27** (proposta dell'orchestratore, confermata dall'utente il 10/11): il §3.1 del progetto 08 ne usa già il telemetro (0,3–3 km contro aerei, 0,3–5 km contro il suolo) e il dossier 06 §5.3 ne usa la portata per la calibrazione (50 km in coda, 15 km di fronte [M]). Un sistema solo, coi suoi limiti: non mescolare i numeri migliori di KOLS e OLS-27.
 >
 > **Che cosa fare:**
 > 1. **Firma IR degli aerei del mondo** (traffico, caccia NATO e del Patto, voli vivi, AWACS, elicotteri): una tabella per classe di aereo con aspetto (coda, fianco, fronte), regime (ridotto, militare, postbruciatore) e velocità, al livello del dossier 06 §5.1 e del capitolo C4: ordini di grandezza in W/sr, ognuno con la sua natura. In `data/`, non nel codice.
@@ -379,6 +379,8 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 > - gli indici dei tre volumi con la versione giusta; glossario per i termini nuovi.
 >
 > **Da sistemare passando** (visti dalla 0.77.1, voci D27 e P7 del catalogo): l'aiuto del selettore STAZ. (`volo_comandi.cpp`, «NON COLLEGATO … ARRIVA COL NODO 76») che è collegato dalla 0.76; gli indici del manuale fermi alla 0.77.0.
+>
+> **D30, da correggere qui** (solo disegno): in ATT-ZEM un avviso largo quanto il vetro attraversa la linea del nastro della quota e sfiora quello della velocità (istantanea `prova_a_mano/consegne/correzione_0771/correzione_0771_istantanee/avviso_att_zem.png`). L'avviso deve stare fra i due nastri, o comunque non sopra una scala, in ogni modo dell'HUD, ATT-VOZ compreso; il testo intero resta nel registro. La prova degli avvisi della 0.77.1 (`prove_aggancio.cpp`) controlla scritta su scritta: estendila a **scritta su scala** (nastri di velocità e quota, scala di beccheggio, scala del ПРГ, le scale nuove di questo nodo). Vale anche per i nastri di prima: è disegno, nessuna regola.
 >
 > **Finito vuol dire:**
 > - `engine/costruisci.sh` verde;
@@ -473,4 +475,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 10/11/2026 | Correzione 0.77.1 unita e verificata (v0.77.1): il cursore dell'HUD si ferma al bordo del vetro, a −11,5° (regola `correzioni_0771`, PROPOSTA DI GIOCO); gli avvisi lunghi vanno a capo e in ПРГ non coprono la scala; «·» e «…» nel carattere a fosforo; commenti e manuale allineati alle misure. Nessun dato d'arma cambiato; 567 prove, impronta B11DD66B7D36DB3C invariata, 15 nastri e «Porta aperta» fedeli, nastro nuovo `v0.77.1_pilota.prz` rifatto identico | G | README |
 | 10/11/2026 | Kh-58: le due misure di velocità coi loro nomi. Col profilo di volo del gioco picco 590 m/s (40 km da 200 m), 669 (70 km da 5 km), 735 (70 km da 10 km); in volo livellato senza profilo 566, 699, 772. Corregge la riga del 9/11 («699 da 5 km» era la livellata) e il 780 dei documenti. STIMA tarata, misurata | S | 0.77.1, `kh58.toml` |
 | 10/11/2026 | Istruzioni del nodo 78 (IRST e casco). Bit 53–58 del nastro già del nodo 76, liberi 60–63; IFF del Prizrak solo Parol' (la riga dell'8/11 diceva «nodo 80»: è il 78; l'IFF PERICOLO resta all'80) | — | §6 |
-| 10/11/2026 | Base dell'IRST: OLS-27 (50 km in coda, 15 di fronte, telemetro 0,3–3 km in aria [M]), un sistema solo coi suoi limiti; decisione dell'orchestratore, da confermare dall'utente (l'alternativa è il KOLS, 15 km in coda) | D, G | 33 §3.2, nodo 78 |
+| 10/11/2026 | Base dell'IRST: OLS-27 (50 km in coda, 15 di fronte, telemetro 0,3–3 km in aria [M]), un sistema solo coi suoi limiti; proposta dell'orchestratore, confermata dall'utente il 10/11 (l'alternativa era il KOLS, 15 km in coda) | D, U | 33 §3.2, nodo 78 |
+| 10/11/2026 | D30 (l'avviso dell'HUD sopra il nastro della quota, visto dalla sessione dei post) si corregge dentro il nodo 78, non con una 0.77.2: scelta dell'utente | U | nodo 78, docs/09 |
