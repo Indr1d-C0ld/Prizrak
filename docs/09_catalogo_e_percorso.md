@@ -214,6 +214,7 @@ Questioni da sciogliere dentro i nodi:
 | F13 | Firma acustica: il passaggio basso sentito da terra | V §6 | DA VERIFICARE |
 | F14 | Tasti degli MFD ancora tenui: TEL, SAL, RIAV, ORA, INS, CON | README 7, appendice A | DA VERIFICARE uno per uno |
 | F15 | **Rifornimento in volo** (riaperto dall'utente il 10/11/2026, era cancellato dall'8/11): missioni d'addestramento di giorno e di notte, a basso profilo (lontano dal confine, silenzio radio, luci minime), in una zona al margine orientale del teatro di oggi, senza terreno nuovo. Cisterne: Il-78 e Su-24M con pod UPAZ, se la ricerca li conferma per il 1986. Sonda e cestello; luci a semaforo del pod. Sul Prizrak: sonda retrattile dietro uno sportello (firma più alta quando è fuori), linea del carburante, massa e baricentro che cambiano; disegni e modello aggiornati. Poi fisica del cestello nella scia, IA della cisterna, HUD, radio, animazioni, missioni, manuale | utente, 10/11 | DA FARE dopo tutto il programma armi (tappa 1 bis): prima il dossier (Q7), poi il progetto, poi almeno due nodi |
+| F16 | **Missioni «esotiche» e sperimentali** (idea dell'utente, 10/11/2026): una serie di missioni più pericolose e meno ortodosse, dal carattere tecnico e spionistico, costruite su precedenti storici poco raccontati della Guerra fredda e rese con la coerenza del progetto (limiti reali, negabilità, l'escalation è il fallimento). Prima una ricerca (Q8, dossier 35), poi la scelta delle missioni con l'utente | utente | DA FARE: dossier 35, poi progetto; le missioni dopo i sistemi che usano |
 
 ### 4.G Ricognizione
 
@@ -332,6 +333,7 @@ Ogni dossier ha il suo elenco di lacune (sezione finale o tabella «pronto / man
 | Q5 | Chaff, bengala, disturbatori (ALQ, Gardeniya, Sorbtsiya); sensibilità della Beryoza | 02, 06, 31 | 83 |
 | Q6 | Ripartizione Kub/Osa, interrogatori Parol' dei SAM, tempi di ricarica, posizioni | 32 §10 | 84 |
 | Q7 | Rifornimento in volo sovietico a metà anni '80: Il-78 (date di servizio, reparti), Su-24M come cisterna, pod UPAZ (portata, luci, tubo e cestello), quote e velocità, procedura d'avvicinamento e segnali senza radio, di notte; sonde retrattili; zone d'addestramento plausibili al margine orientale del teatro e che cosa ne vedono i radar NATO | — | F15, dossier 34. **Dossier 34 scritto il 10/11/2026**; restano 13 domande aperte (dossier 34 §9) |
+| Q8 | Missioni aeree poco note della Guerra fredda come precedenti per F16: ricognizione elettronica che provoca i radar per registrarli, sorvoli e voli periferici, prove di una bassa firma contro radar veri, campionamento dell'aria, recupero o fotografia di materiale caduto, missioni di collegamento e d'inserimento, incidenti nei corridoi; per ciascuna che cosa è documentato, che cosa è voce, e che cosa ne potrebbe fare il Prizrak coi sistemi che ha | — | F16, dossier 35 |
 | Q7 | Manuali d'interpretazione, macchine fotografiche, forma del fascicolo | 18 | G |
 | Q8 | Ore di volo per classe, tempi nei gradi | 05 | H4 |
 | Q9 | Un manuale di volo vero di riferimento | 29, 33, 25 | tutti |
