@@ -126,6 +126,7 @@ Questioni da sciogliere dentro i nodi:
 | C11 | Limite strutturale di 1,5 t per baia | 03 | DA VERIFICARE se il nodo 75 l'ha fissato |
 | C12 | L'ordine delle tappe dopo il nodo 84 (§5) | questo documento | alla fine del programma armi |
 | C13 | Quando dichiarare la 1.0.0 (vertical slice, visione §16) | V | tappa 2 |
+| C14 | Rifornimento in volo, dopo il dossier 34: (a) cisterna: Su-24M con UPAZ come principale (coerente col 1986, con riserva) e Il-78 solo come evento raro dichiarato, oppure fuori (nel 1986 era in conversione a Uzin, operativo dal 1987, mai documentato sulla RDT); (b) quota: il minimo provato è 2000 m, il «basso profilo» diventa silenzio radio e luci minime a 4000–5000 m; (c) HUD: nessuna simbologia documentata, solo la spia «СЦЕПКА»; una marca di guida sarebbe un aiuto inventato e disattivabile; (d) il rosso delle luci del pod è una scelta di gioco | dossier 34 §8 | DA DECIDERE prima del progetto `docs/10` (dopo il nodo 84) |
 
 ### 4.D Difetti e limiti noti del motore
 
@@ -330,7 +331,7 @@ Ogni dossier ha il suo elenco di lacune (sezione finale o tabella «pronto / man
 | Q4 | Limiti di g, cercatori, inviluppi delle armi NATO; ricariche; autorizzazione al fuoco in pace | 30 §10 | 82 |
 | Q5 | Chaff, bengala, disturbatori (ALQ, Gardeniya, Sorbtsiya); sensibilità della Beryoza | 02, 06, 31 | 83 |
 | Q6 | Ripartizione Kub/Osa, interrogatori Parol' dei SAM, tempi di ricarica, posizioni | 32 §10 | 84 |
-| Q7 | Rifornimento in volo sovietico a metà anni '80: Il-78 (date di servizio, reparti), Su-24M come cisterna, pod UPAZ (portata, luci, tubo e cestello), quote e velocità, procedura d'avvicinamento e segnali senza radio, di notte; sonde retrattili; zone d'addestramento plausibili al margine orientale del teatro e che cosa ne vedono i radar NATO | — | F15, dossier 34 |
+| Q7 | Rifornimento in volo sovietico a metà anni '80: Il-78 (date di servizio, reparti), Su-24M come cisterna, pod UPAZ (portata, luci, tubo e cestello), quote e velocità, procedura d'avvicinamento e segnali senza radio, di notte; sonde retrattili; zone d'addestramento plausibili al margine orientale del teatro e che cosa ne vedono i radar NATO | — | F15, dossier 34. **Dossier 34 scritto il 10/11/2026**; restano 13 domande aperte (dossier 34 §9) |
 | Q7 | Manuali d'interpretazione, macchine fotografiche, forma del fascicolo | 18 | G |
 | Q8 | Ore di volo per classe, tempi nei gradi | 05 | H4 |
 | Q9 | Un manuale di volo vero di riferimento | 29, 33, 25 | tutti |
