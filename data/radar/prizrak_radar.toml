@@ -1,0 +1,116 @@
+# Il radar aria-aria del Prizrak (nodo 80, regola radar_080), sul modello dell'N010 «Zhuk» del MiG-29M per tutto il periodo: ANACRONISMO DICHIARATO
+# (decisione 7 del progetto 08: l'N010 vola su un MiG-29 di prova dal 12/1/1987 [M]; un'antenna parabolica nel muso non sta su un aereo a bassa firma).
+# Le prime righe sono nel formato comune dei radar (FORMATO.md): le legge DatiRadar::carica, e l'equazione è la stessa dei radar del mondo
+# (nucleo/radar). Le sezioni le legge engine/app/radar_bordo.cpp. Fonti: dossier 02 §3.4–§3.8, 33 §3.1 e §3.3, 06 §3.4 e §6.1, 08 §3.3–§3.5 e §4.4;
+# ricerca in rete del 10/11/2026 (voce Q1), annotata accanto ai valori come [B] con la fonte.
+# Confidenza tra parentesi quadre; STIMA = valore di gioco, non dato storico; PROPOSTA DI GIOCO = scelta d'interfaccia. Al livello del piano 07 §2:
+# portate, settori e tempi; nessuna elaborazione del segnale. Nessun modo aria-superficie: il radar non passa niente verso terra.
+
+nome = "Radar di bordo (sul modello dell'N010)"
+banda = "X"
+f_ghz = 9.5                      # 3 cm [M] (02 §3.1); la frequenza esatta non è pubblica: STIMA dentro la banda
+r_rif_km = 80.0                  # un caccia a 80 km [M] (02 §3.6), di fronte e contro il cielo
+sigma_rif_m2 = 3.0               # «portata di specifica su 3 m² come taratura» (02 §3.8): STIMA [B]; una fonte dà 90 km su 5 m² [B] (en.wikipedia, Zhuk)
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "settore"
+settore_deg = 180.0              # ±90° [M] (02 §3.6)
+el_min_deg = -40.0               # +56°/−40° [B]: è il dato dello Zhuk-M (military-history.fandom, Zhuk radar); per l'N010 base non trovato
+el_max_deg = 56.0
+fascio_az_deg = 3.5
+elaborazione = "pd"              # Doppler a impulsi [M]
+v_min_ms = 25.0                  # la mezza larghezza della tacca Doppler: non pubblicata; STIMA [B] 10–30 m/s (06 §3.4), come l'APG-63 del gioco
+h_antenna_m = 0.0
+m_di_n = [2, 3]
+risoluzione_m = 150.0            # STIMA
+ssr_km = 0.0                     # l'interrogatore è il Parol' (data/sensori/iff_parol.toml), a parte
+falsi_per_ora = 0.0
+potenza_picco_kw = 5.0           # STIMA: non trovata per l'N010 (l'N001 ha 1 kW medi [B], l'APG-63 5,2 kW di picco [M])
+guadagno_dbi = 33.0              # STIMA, da un'antenna di circa 0,7 m a 3 cm
+lobi_laterali_db = -25.0         # STIMA (06 §6.1): un'antenna a fessure dell'epoca
+fonti = ["dossier 02 §3.4", "dossier 02 §3.6", "dossier 02 §3.8", "dossier 33 §3.1", "dossier 33 §3.3", "dossier 06 §3.4", "dossier 06 §6.1", "[AW-MIG29M]", "[AW-MIG29]"]
+
+# I limiti dell'antenna. ±90° in azimut [M]; in elevazione [B] (vedi sopra). Il fascio: STIMA dal diametro
+[antenna]
+az_max_deg = 90.0
+el_min_deg = -40.0
+el_max_deg = 56.0
+fascio_deg = 3.5
+
+# La scansione a barre. Per l'N010 settori e barre non si sono trovati (33 §6; ricerca del 10/11/2026). Per l'N019: quattro barre e un settore
+# costante di 50° che il pilota sposta [B] (toad-design.com/migalley, N019 Radar). Qui: il 50° di serie, uno stretto e uno largo come STIMA.
+# Il settore si sposta col centro della finestra di ricerca, lo stesso dell'IRST (PROPOSTA DI GIOCO). La velocità del fascio è STIMA: con 60°/s
+# le quattro barre sui 50° fanno un quadro di circa 3,9 s
+[scansione]
+settori_nomi = ["STRETTO", "MEDIO", "LARGO"]
+settori_deg = [20.0, 50.0, 120.0]    # 50° [B]; 20° e 120° STIMA
+settore_di_serie = 1
+barre = [1, 2, 4]                    # 4 [B]; 1 e 2 STIMA
+barre_di_serie = 2                   # l'indice: quattro barre
+passo_barra_deg = 2.5                # fra una barra e l'altra: STIMA
+velocita_deg_s = 60.0                # STIMA
+inversione_s = 0.15                  # a ogni fine corsa: STIMA
+
+# Le portate, come frazione di quella di riferimento. In coda la metà: 80 e 40 km per l'N010 non trovati; N019 circa 70 km incontro e 35 km
+# all'inseguimento [B] (stessa fonte), N001 100 e 40 km [A] (02 §3.5). Guardando in basso: N019 40 km sul fondo contro 60–70 [M], cioè circa 0,6;
+# per l'N010 non trovato: STIMA uguale. L'aggancio: N019 a 40–50 km contro 60–70 di scoperta [M], cioè circa 0,7; per l'N010 STIMA uguale
+[portata]
+coda = 0.5                           # [B] dall'N019
+basso = 0.6                          # [M] dall'N019
+basso_da_deg = 0.0                   # la linea di vista sotto l'orizzonte comincia ad avere il terreno dietro; a basso_a_deg lo ha tutto: STIMA
+basso_a_deg = -2.0
+aggancio_frazione = 0.7              # [M] dall'N019
+potenza_ridotta = 0.3333333333333333 # la leva POT.RID: un terzo della potenza, come sul radar meteo (0.72.4). PROPOSTA DI GIOCO: sull'N010 non trovata
+
+# Le tracce. Dieci in СНП [M] (33 §3.1); la traccia si apre con due battute su tre (STIMA, come i radar del mondo). Memoria 2–4 s (08 §3.3, STIMA).
+# In РНП la distanza a ±10 m (08 §4.4, STIMA); gli angoli e la cella della scoperta sono STIMA
+[tracce]
+tracce_max = 10                      # [M]
+echi_max = 24                        # quanti echi tiene il quadro oltre le tracce: PROPOSTA DI GIOCO
+apre_m = 2
+apre_n = 3
+memoria_s = 3.0                      # STIMA
+velocita_deg_s = 60.0                # quanto in fretta l'antenna segue un bersaglio agganciato: STIMA
+precisione_m = 10.0                  # STIMA (08 §4.4)
+precisione_ang_deg = 0.25            # STIMA
+scansione_m = 150.0                  # STIMA
+scansione_ang_deg = 1.0              # STIMA
+classe_s = 2.0                       # agganciato da tanto, il radar dà la classe (grande, caccia, elicottero) dall'eco e dalla velocità: PROPOSTA DI GIOCO
+
+# I tempi. D'aggancio non trovati (33 §6; ricerca del 10/11/2026): STIMA. I passaggi fra sensori sono quelli del progetto 08 §3.5
+[tempi]
+aggancio_s = 1.5                     # su una direzione (ОПТ, cursore, un'eco della scoperta): STIMA
+aggancio_traccia_s = 1.0             # su una traccia di СНП: STIMA
+da_irst_s = 0.5                      # IRST → radar (08 §3.5, STIMA)
+a_irst_s = 0.75                      # radar → IRST, 0,5–1 s (08 §3.5, STIMA)
+da_casco_s = 0.75                    # casco → radar, 0,5–1 s (08 §3.5, STIMA)
+riscaldamento_s = 30.0               # da spento a pronto: PROPOSTA DI GIOCO (sui radar veri dell'epoca, minuti)
+
+# Il combattimento vicino col radar (33 §3.3, numeri di DCS [B]): la fascia verticale di ВС e il cerchio di ОПТ sono quelli dell'IRST
+[vicino]
+vs_larghezza_deg = 3.0               # [B]
+vs_el_min_deg = -10.0                # [B]
+vs_el_max_deg = 50.0                 # [B]
+vs_aggancio_min_s = 1.0              # 1–3 s [B]
+vs_aggancio_max_s = 3.0
+vs_ciclo_s = 2.5                     # il ciclo della scansione verticale dell'N019 [B] (stessa fonte): qui solo scritto, la legge è quella dei 1–3 s
+opt_raggio_deg = 2.5                 # [B]
+
+# L'emissione (06 §6.1, la formula a una via degli ascoltatori): il lobo principale dove il fascio guarda, i lobi laterali nel resto del semispazio
+# davanti, quasi niente dietro. Nessuna forma d'onda a bassa probabilità d'intercettazione sui radar sovietici dell'epoca [M] (02 §3.7).
+# Gli avvisatori degli aerei dei nostri che lo sentono (SPO-15 «Beryoza» e SPO-10): tipo per tipo non si è trovato, STIMA
+[emissione]
+dietro_db = -40.0                    # STIMA
+perdite_db = 3.0                     # STIMA
+beryoza_tipi = ["MIG21", "MIG23", "MIG27", "SU17", "SU24", "MI24"]
+
+# Guasti e danni: il radar è un apparato (alimentazione dai generatori, guasto, schegge nel muso). Numeri STIMA
+[guasti]
+mtbf_h = 50.0                        # ore di emissione fra due guasti: STIMA (l'N019 dei primi anni era poco affidabile [B])
+p_scheggia = 0.05                    # ogni colpo di scheggia sull'aereo ha questa probabilità di prendere il radar nel muso: STIMA
+portata_a_tratti = 0.7               # a tratti: vede a tanto della sua portata: STIMA
+
+# Il quadro della pagina ВОЗД.: le scale in distanza. PROPOSTA DI GIOCO
+[quadro]
+scale_km = [20.0, 40.0, 80.0]

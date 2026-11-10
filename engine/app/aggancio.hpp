@@ -58,9 +58,10 @@ struct PassaggioSensori {
     double tempo_s = 0.0;
     std::string motivo;   // se non si può: perché, come lo dice l'Ekran
 };
-bool sensore_presente(Sorgente s, bool sensori_078 = false);   // nel nodo 76: torretta, lista e HUD; col nodo 78 (regola sensori_078) anche IRST e casco
+bool sensore_presente(Sorgente s, bool sensori_078 = false, bool radar_080 = false);   // nel nodo 76: torretta, lista e HUD; col nodo 78 (regola sensori_078) anche IRST e casco
 bool genere_di(Sorgente s, Genere g);   // il sensore lavora su quel genere?
-PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g, bool sensori_078 = false);
+// col nodo 80 (regola radar_080) anche il radar: IRST → radar 0,5 s, radar → IRST e casco → radar 0,75 s. Verso terra il radar non passa mai
+PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g, bool sensori_078 = false, bool radar_080 = false);
 
 // Il bersaglio designato (la «метка цели»): uno solo; ogni arma prende da qui
 struct Designato {
@@ -137,7 +138,7 @@ double quota_sicurezza_m(double tnt_kg);
 inline constexpr double CONSENSO_LIBERA_M = 15.0, CONSENSO_LATERALE_M = 30.0;
 
 // La voce di bordo (08 §5.6, dossier 02 §5.5): coda di priorità, al più 16 messaggi, ognuno ripetuto non prima del suo intervallo
-enum class Frase : std::uint8_t { lancio_consentito, aggancio_perso, cannone_pausa, cannone_caldo, sportello_bloccato, acqua_finita, munizioni_quarto, N };
+enum class Frase : std::uint8_t { lancio_consentito, aggancio_perso, cannone_pausa, cannone_caldo, sportello_bloccato, acqua_finita, munizioni_quarto, radar_emette, N };
 const char* testo_frase(Frase f);
 class VoceBordo {
 public:

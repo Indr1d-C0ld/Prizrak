@@ -397,6 +397,7 @@ la versione del nastro basta a deciderle.
 | `correzioni_0771` | < 0.77.1 | il cursore dell'HUD si ferma a −11,5°, dentro il vetro, invece che a −18° |
 | `sensori_078` | < 0.78 | i sensori passivi aria-aria: firma infrarossa degli aerei, IRST, modi ВС, ОПТ, ШЛЕМ e Фи0, anello del casco, lista aria e pagina ВОЗД., interrogazione IFF che emette; spenta, `` ` `` e `/` dicono «NON COLLEGATO» e la leva IRST pure (capitolo C4, §C4.3.9) |
 | `cannone_079` | < 0.79 | il cannone GSh-301: raffiche nei tre modi, calore, acqua, pausa, autoaccensione e usura, proietti nel mondo coi loro effetti, mira fatta volando il proietto del gioco, sportello con resistenza e guasti, rinculo (`Aereo::forza_esterna`), vampata e rumore, prove; spenta, il grilletto apre lo sportello e dice «NON COLLEGATO» (volume 1, §9.15; §D1.3.9) |
+| `radar_080` | < 0.80 | il radar aria-aria sul modello dell'N010: scoperta a barre ОБЗ e СНП, РНП, АТК, settori e potenza ridotta, l'emissione ascoltata da terra e dagli avvisatori degli aerei, la sorgente «Р» della mira del cannone, i passaggi IRST ↔ radar e casco → radar, il comando PUL, l'IFF PERICOLO, il radar come apparato | PUL e IFF PERICOLO dicono «NON COLLEGATO», come la 0.79; nessun radar, nessun menu del radar sulla pagina ВОЗД. |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre

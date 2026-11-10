@@ -294,6 +294,13 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         if (rc.sentito.empty() && rc.visto.empty()) r += "; nessuno ha visto o sentito";
         cannone_riga_ = r + ". Sportello aperto " + std::to_string(static_cast<int>(rc.sportello_aperto_s + 0.5)) + " s.";
     }
+    // 0.80: il radar aria-aria: quando comincia a emettere, quanto ha emesso e agganciato, chi dei nostri l'ha sentito, il PERICOLO dell'IFF
+    if (v.radar_emesso_s() > 0.0 && radar_emesso_s_ <= 0.0) evento("Radar di bordo: emette");
+    if (v.radar_aggancio_s() > 0.0 && radar_aggancio_s_ <= 0.0) evento("Radar di bordo: aggancio");
+    radar_emesso_s_ = v.radar_emesso_s(), radar_aggancio_s_ = v.radar_aggancio_s();
+    radar_agganciati_ = static_cast<int>(v.agganciati_dal_radar().size()), radar_avvisatori_ = static_cast<int>(v.avvisatori_amici().size());
+    if (v.iff_pericolo_s() > 0.0 && iff_pericolo_s_ <= 0.0) evento("IFF: segnale di PERICOLO");
+    iff_pericolo_s_ = v.iff_pericolo_s();
     if (v.interrogazioni_iff() > iff_interrogazioni_) {
         iff_interrogazioni_ = v.interrogazioni_iff();
         evento("Interrogazione IFF n. " + std::to_string(iff_interrogazioni_) + ": emette");
@@ -303,8 +310,17 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         const auto& radar = d->radar();
         for (const auto& a : d->ascoltatori()) {
             relyef_sentito_s_ = std::max(relyef_sentito_s_, a.sentito_s);
+            // 0.80: il radar aria-aria ha il suo conto e il suo evento
+            if (a.radar_s > 0.0) {
+                radar_ascoltato_s_ = std::max(radar_ascoltato_s_, a.radar_s);
+                if (a.radar_identificato && radar_ascoltato_da_.find(a.nome) == std::string::npos) {
+                    radar_ascoltato_da_ += (radar_ascoltato_da_.empty() ? "" : ", ") + a.nome;
+                    evento("Radar di bordo ascoltato: " + a.nome);
+                }
+            }
             // 0.78: chi ha identificato l'interrogatore IFF ha il suo evento; il resto come sempre
-            if (a.identificato && a.cosa == "l'interrogatore IFF") {
+            if (a.identificato && a.cosa == "il radar di bordo") {
+            } else if (a.identificato && a.cosa == "l'interrogatore IFF") {
                 if (iff_ascoltato_.empty()) iff_ascoltato_ = a.nome, evento("Interrogazione IFF ascoltata: " + a.nome);
             } else if (a.identificato && !relyef_identificato_) {
                 relyef_identificato_ = true;
@@ -582,6 +598,14 @@ std::vector<std::string> Missione::osservazioni() const {
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
     if (!cannone_riga_.empty()) o.push_back(cannone_riga_);
     if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
+    if (radar_emesso_s_ > 0.0) {
+        std::string r = !radar_ascoltato_da_.empty() ? "Il radar è stato ascoltato per " + std::to_string(static_cast<int>(radar_ascoltato_s_)) + " s da " + radar_ascoltato_da_ + "."
+                                                     : "Radar acceso per " + std::to_string(static_cast<int>(radar_emesso_s_ + 0.5)) + " s" + (radar_ascoltato_s_ > 0.0 ? ": sentito per " + std::to_string(static_cast<int>(radar_ascoltato_s_)) + " s, non identificato." : ": nessuno l'ha sentito.");
+        if (radar_agganciati_ > 0) r += " Agganciati: " + std::to_string(radar_agganciati_) + ", per " + std::to_string(static_cast<int>(radar_aggancio_s_ + 0.5)) + " s.";
+        if (radar_avvisatori_ > 0) r += " Avvisatori dei nostri: " + std::to_string(radar_avvisatori_) + ".";
+        o.push_back(r);
+    }
+    if (iff_pericolo_s_ > 0.0) o.push_back("IFF: segnale di PERICOLO per " + std::to_string(static_cast<int>(iff_pericolo_s_ + 0.5)) + " s. A est sanno che c'era un aereo.");
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)

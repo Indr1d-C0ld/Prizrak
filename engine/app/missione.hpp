@@ -156,6 +156,10 @@ private:
     bool relyef_identificato_ = false;
     int iff_interrogazioni_ = 0;      // le interrogazioni IFF del Prizrak (0.78): emettono
     std::string iff_ascoltato_;       // chi le ha identificate
+    // 0.80: il radar aria-aria: quanto ha emesso e agganciato, chi l'ha ascoltato e per quanto, quanti agganciati, quanti avvisatori dei nostri
+    double radar_emesso_s_ = 0.0, radar_aggancio_s_ = 0.0, radar_ascoltato_s_ = 0.0, iff_pericolo_s_ = 0.0;
+    std::string radar_ascoltato_da_;
+    int radar_agganciati_ = 0, radar_avvisatori_ = 0;
     int raffiche_ = 0, raffiche_viste_ = 0, raffiche_sentite_ = 0;   // il cannone (0.79)
     std::string cannone_riga_;
     double relyef_sentito_s_ = 0.0;

@@ -455,8 +455,23 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
                               20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
             return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
         };
+        // 0.80: il radar aria-aria, se emette. Senza, il conto è quello di sempre
+        const auto sente_radar = [&] {
+            if (!radar_bordo_ || !radar_bordo_->guadagno_dbi) return false;
+            const double dx = a.x - p.x, dy = a.y - p.y, dz = a.z - p.z, r = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+            const double lambda = 0.299792458 / radar_bordo_->f_ghz;
+            const double pr = 10.0 * std::log10(radar_bordo_->potenza_w * 1000.0) + radar_bordo_->guadagno_dbi(a.x, a.y, a.z) + a.guadagno_dbi - radar_bordo_->perdite_db -
+                              20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
+            return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
+        };
+        const bool radar = sente_radar();
+        if (radar) {
+            a.radar_s += 1.0;
+            if (radar_bordo_->aggancio) a.radar_aggancio_s += 1.0;
+            if (a.radar_s >= a.identifica_s) a.radar_identificato = true;
+        }
         // che cosa: il primo che si sente, nell'ordine di sempre (le prove lo scrivono)
-        const char* che = sente_meteo() ? "il radar meteo"
+        const char* che = radar ? "il radar di bordo" : sente_meteo() ? "il radar meteo"
                           : relyef_acceso_ && sente(relyef_)                                ? "il Relyef"
                           : radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)   ? "il radioaltimetro"
                           : doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)      ? "il Doppler"

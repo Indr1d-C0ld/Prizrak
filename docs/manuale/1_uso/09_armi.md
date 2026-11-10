@@ -985,7 +985,7 @@ CANNONATE: …».
 
 ### 9.15.11 Che cosa non c'è ancora
 
-- La mira col radar (nodo 80) e l'anticipo calcolato sul moto del bersaglio: la croce conosce solo il vostro.
+- L'anticipo calcolato sul moto del bersaglio: la croce conosce solo il vostro. (La distanza dal radar, «Р», c'è dalla 0.80: §9.16.5.)
 - Il suono vero della raffica: per ora un campione provvisorio. La voce parlata (§9.11).
 - I caccia della reazione colpiti si contano ma non cadono (il loro danno è del nodo 82); un volo del calendario sì.
 - L'usura della canna non passa da una sortita all'altra: a ogni decollo la canna è nuova e l'acqua piena.
@@ -1009,3 +1009,185 @@ CANNONATE: …».
 | Aerei: un OFZ a segno abbatte una volta su tre un aereo piccolo, una su otto uno grande; perforanti la metà; bersaglio largo 0,2 aperture | STIMA di gioco |
 | BT: 20 mm a 700 m/s, esponente 1,43; corazze per ruolo 3, 12 e 100 mm; fuori uso 3 volte su 10 | [M] per i 20 mm a 700 m del proietto terrestre; il resto STIMA |
 | Un OFZ nell'erba secca accende 2 volte su 100 | STIMA |
+
+## 9.16 Il radar aria-aria
+
+*Dalla 0.80.0 (nodo 80, regola `radar_080`). Fonti: dossier 02 §3.4–§3.8, 33 §3.1, §3.3, §4 e §6, 06 §3.4 e §6.1;
+`docs/08_progetto_puntamento_e_cannone.md` §3, §4.4, §5, §6.1. I dati stanno in `data/radar/prizrak_radar.toml`, ognuno con la sua fonte o
+con la scritta STIMA; il modello è nel volume 2, capitolo C1 (§C1.3.11) e C5 (§C5.3.6). È sul modello dell'**N010 «Žuk»** del MiG-29M, che
+volò solo dal 1987: nel gioco c'è per tutto il periodo, ed è un **anacronismo dichiarato**, come il canale termico (volume 3, capitolo 7).
+In questa versione il radar **scopre, insegue, aggancia, misura e dà la distanza al cannone**: non guida nessun missile (nodo 81) e non
+ha modi contro terra.*
+
+Il radar è il contrario del Prizrak. Vede lontano, di giorno e di notte, dentro le nubi, e dà la distanza dove l'IRST dà solo una
+direzione. Ma **emette**, e chi ascolta lo sente da molto più lontano di quanto lui veda. Parte spento. Accenderlo è una scelta, e ha un
+prezzo che si legge nel debriefing (§9.16.7).
+
+### 9.16.1 Accenderlo: PUL
+
+Sul pannello RADAR della console destra (`F9`), in basso a destra, il pulsante **PUL** gira fra tre stati:
+
+| Stato | Che cosa fa |
+|---|---|
+| **PUL SP** | Spento. È così alla partenza |
+| **PUL GOT** (ГОТ) | Acceso, caldo e **zitto**. Non cerca. Emette solo quando gli chiedete un aggancio (§9.16.4), e finito l'aggancio tace di nuovo |
+| **PUL IZL** (ИЗЛ) | Cerca nel suo settore ed **emette** di continuo |
+
+Da spento ci mette **30 secondi** a scaldarsi: in quel tempo non fa niente, e l'HUD conta i secondi. Vuole la corrente dei generatori:
+a batteria si spegne e perde il caldo. A terra si scalda ma non emette. Quando comincia a emettere la voce dice «RADAR: EMISSIONE», la spia
+EMISSIONE del pannello si accende e l'HUD scrive **РЛС ИЗЛ** nella colonna di sinistra.
+
+### 9.16.2 I modi
+
+| Modo | Che cosa fa |
+|---|---|
+| **ОБЗ** (scoperta), di serie | Il fascio spazza il settore. Ogni aereo visto è un'**eco**: una distanza e un azimut, che durano un quadro. Nessuna traccia |
+| **СНП** (inseguimento durante la scansione) | Come ОБЗ, ma chi viene visto due volte su tre diventa una **traccia**, con la velocità e la qualità. Ne tiene **dieci**, le più pericolose (chi arriva prima). Gli altri restano echi. Una traccia non rivista va in memoria e poi si perde |
+| **РНП** (inseguimento continuo) | Dopo l'AGGANCIO: il radar guarda **un bersaglio solo** e perde tutti gli altri. Misura la distanza a ±10 m e la velocità d'avvicinamento. Chi è agganciato, se ha un avvisatore, lo sa |
+| **АТК** (attacco) | È РНП con l'armamento inserito e il cannone su ВОЗД.: la distanza va alla mira (§9.16.5) |
+
+**ЗРП**, la zona dei lanci consentiti, in questa versione **non c'è**: non ci sono missili aria-aria da lanciare (nodo 81).
+
+Il modo si sceglie sulla pagina ВОЗД. dell'MFD sinistro (§9.14.2): il tasto **MEN** gira fra tre menu, la lista, la finestra di ricerca
+e il radar. Nel menu del radar la pagina mostra il **quadro** (§9.16.3) e i tasti sono:
+
+| Tasto | Che cosa fa |
+|---|---|
+| **MOD** | ОБЗ o СНП |
+| **SEC** | Il settore in azimut: STRETTO 20°, MEDIO 50° (di serie), LARGO 120° |
+| **BAR** | Le barre: 1, 2 o 4 (di serie). Ogni barra è una passata del fascio a una quota diversa: quattro barre coprono 11° in elevazione, una sola 3,5° |
+| **PAS** | Il passaggio fra i sensori (§9.16.4) |
+| **MEN** | Torna alla lista |
+
+Più largo il settore e più barre, più cielo guardate e più lento il quadro: 50° con quattro barre sono circa **4 secondi**, 120° con
+quattro barre 8,6, 20° con una barra mezzo secondo. Il settore **si sposta** col centro della finestra di ricerca (menu della finestra,
+AZ−, AZ+, EL+, EL−): è lo stesso centro dell'IRST, e si ferma dove si ferma il suo, a ±60° di lato e da −15° a +60° in elevazione. Col
+settore medio il radar arriva così a ±85°, col largo a ±90°. I limiti dell'antenna, **±90°** di lato e da **−40° a +56°** in elevazione,
+valgono per intero quando insegue un bersaglio agganciato.
+
+### 9.16.3 Che cosa vede, e che cosa no
+
+| Bersaglio (un caccia di 3 m²) | Scoperta | Aggancio |
+|---|---|---|
+| Viene incontro, contro il cielo | **80 km** | 56 km |
+| Si allontana (in coda) | **40 km** | 28 km |
+| Viene incontro, e lo guardate dall'alto (il terreno dietro) | **48 km** | 34 km |
+| Si allontana, dall'alto | 24 km | 17 km |
+
+Sono le distanze a cui lo vede una volta su due per passata: più vicino quasi sempre, più lontano ogni tanto. Un aereo grande si vede
+più lontano (un F-15, 25 m², a 136 km incontro), uno piccolo meno. La pioggia fra voi e lui accorcia.
+
+- **Chi vola al traverso sparisce.** Il radar distingue gli aerei dal terreno per la velocità con cui si avvicinano o si allontanano. Chi
+  vola di traverso alla vostra linea di vista (entro circa 6° dal traverso, a 250 m/s) per il radar ha la velocità del terreno, e il
+  filtro lo toglie. È la «tacca Doppler». Un bersaglio agganciato che vira al traverso va in **memoria**; se entro 3 secondi non torna,
+  l'aggancio è perso.
+- **Il terreno copre.** Dietro un rilievo o sotto l'orizzonte non c'è eco.
+- **La potenza ridotta.** La leva **POT.RID** del pannello RADAR, che già riduce il radar meteo, toglie due terzi della potenza anche a
+  questo: vede a tre quarti della distanza (61 km invece di 80), ma chi ascolta lo sente a poco più di metà.
+- **Mai il tipo.** Il radar dà distanza, direzione, velocità. Agganciato da due secondi dà la classe (caccia, grande, elicottero). Chi è,
+  lo dice solo l'IFF, e solo per i nostri (§9.14.6).
+
+**Il quadro** della pagina ВОЗД. ha la distanza in su e l'azimut di lato, da −90° a +90°. Le due linee punteggiate sono il settore, il
+trattino che corre in basso è il fascio. Un punto è un'eco, un quadretto una traccia (col trattino in giù se si avvicina, in su se si
+allontana), il quadrato pieno l'agganciato. In alto il modo e lo stato (SP, ГОТ, ИЗЛ; «1/3» con la potenza ridotta), sotto il settore,
+le barre, il centro e la scala (20, 40 o 80 km, scelta da sé). In basso le tracce sul totale degli echi e, in aggancio, **D** la distanza
+in km e **V** la velocità d'avvicinamento in m/s. Nella lista (menu LISTA) le tracce del radar hanno la lettera **Р**.
+
+**Sull'HUD** in ATT-VOZ un'eco è un trattino, una traccia un quadretto aperto in alto, l'agganciato il cerchio con le quattro tacche; in
+basso a destra **D … Р**, la distanza del radar. La colonna di sinistra dice sempre che cosa fa il radar: **РЛС ГОТ**, **РЛС ИЗЛ ОБЗ 50/4**
+(modo, settore, barre), **РЛС ИЗЛ РНП**, **РЛС ИЗЛ АТК**. Il radar che emette porta l'HUD in ATT-VOZ, salvo con la torretta fuori.
+
+### 9.16.4 AGGANCIO e i passaggi fra i sensori
+
+Il gesto è quello di sempre (§9.14): marca sul bersaglio, **AGGANCIO**. Chi risponde:
+
+- **La traccia del radar sotto il cursore** dell'HUD, o scelta nella lista con SEL e AGG: il radar. Su una traccia di СНП un secondo, su
+  un'eco un secondo e mezzo.
+- **In ОПТ e in ШЛЕМ, prima il sensore zitto.** Se l'IRST è acceso prova lui. Se non vede niente lì, e il radar è pronto (ГОТ o ИЗЛ), il
+  registro scrive «IRST: NON LO VEDE · AL RADAR» e il radar prova lui: **da quel momento emettete**.
+- **Con l'IRST spento**, il cerchio di ОПТ, l'anello del casco (0,75 s) e la fascia di ВС (solo in ИЗЛ) vanno al radar.
+- AGGANCIO con un bersaglio agganciato lo lascia: prima quello del radar, poi quello dell'IRST.
+
+**PAS**, nel menu del radar, passa il bersaglio da un sensore all'altro:
+
+| Da | A | Perché | Tempo |
+|---|---|---|---|
+| IRST | radar | Per avere la distanza oltre i 3 km del laser. **Da lì si emette** | 0,5 s |
+| radar | IRST | Per smettere di emettere. Riesce solo se l'IRST lo vede; allora il radar lo lascia e il **PUL torna su ГОТ** | 0,75 s |
+| casco | radar | Con AGGANCIO in ШЛЕМ | 0,75 s |
+
+**Verso terra il radar non passa niente**: non ha modi aria-superficie, non designa alla torretta e non dà la distanza al cannone su ЗЕМЛЯ.
+
+### 9.16.5 La distanza al cannone: Р
+
+Col radar agganciato e il cannone su ВОЗД., la mira del cannone (§9.15.6) prende la distanza dal radar: sull'HUD la sorgente è **Р**,
+a ±10 m, e sotto i 1200 m c'è la croce mobile. Il radar viene prima del laser dell'IRST nell'ordine delle sorgenti: Р, Л, poi la base.
+
+### 9.16.6 Guasti
+
+Il radar è un apparato come gli altri. Una scheggia nel muso lo mette **a tratti** (vede a 0,7 della sua portata; sul quadro un «!»
+accanto a ИЗЛ), una seconda **fuori uso**. Può guastarsi da solo mentre emette, di rado. Il registro lo dice: «RADAR COLPITO: A TRATTI»,
+«RADAR: GUASTO, FUORI USO».
+
+### 9.16.7 Che cosa costa
+
+- **Chi ascolta a terra lo sente** come sente il Relyef, e molto di più: nel fascio da oltre cento chilometri, se c'è la linea di vista;
+  sui lobi laterali, cioè di lato al settore, a una ventina di chilometri; di dietro quasi mai. Dopo qualche secondo l'ha identificato.
+- Un radar da caccia in banda X, di tipo sovietico, sopra la Germania Ovest è **una prova per conto suo**, più pesante del Relyef, e più
+  ancora se ha agganciato.
+- **Chi è agganciato** resta scritto: i caccia della NATO non hanno ancora un avvisatore nel gioco (nodo 82), ma quando l'avranno lo
+  sapranno.
+- **I nostri vi sentono.** L'avvisatore di un MiG o di un Su sovietico o tedesco orientale sente il vostro radar come sentirebbe quello
+  di un nemico. A est qualcuno saprà che c'era un radar che nessuno aveva in volo.
+- Il debriefing scrive: «Il radar è stato ascoltato per … s da …», quanti aerei avete agganciato e per quanto, quanti avvisatori dei
+  nostri vi hanno sentito. Se nessuno l'ha sentito, lo dice.
+
+La pagina RCS scrive **РЛС IN EMISSIONE**, lampeggiante, in testa ai radar noti.
+
+**PERICOLO dell'IFF.** La leva PERICOLO del pannello IFF (`F9`), sotto il suo coperchio, col Parol' acceso fa rispondere il vostro
+risponditore come **aereo in emergenza**: gli interrogatori dei nostri vi riconoscono qualunque codice abbiate. Serve se state rientrando
+danneggiati e non volete essere presi per un intruso. Il prezzo: a est sanno che c'era un aereo, e resta scritto.
+
+### 9.16.8 I messaggi del registro
+
+| Messaggio | Che cosa vuol dire |
+|---|---|
+| PUL: ГОТ… / PUL: ИЗЛ… / PUL: RADAR SPENTO | Il pulsante PUL |
+| RADAR: EMETTE | Ha cominciato a emettere (anche in ГОТ, per un aggancio) |
+| RADAR: AGGANCIATO · РНП | Un bersaglio agganciato |
+| RADAR: NESSUN BERSAGLIO LÌ | Niente abbastanza forte dove avete chiesto: troppo lontano per l'aggancio, al traverso, coperto |
+| RADAR: AGGANCIO PERSO / LASCIATO | Finita la memoria, o lasciato da voi |
+| IRST: NON LO VEDE · AL RADAR | L'IRST non ha trovato niente e il radar prova lui: emettete |
+| IRST → RADAR: EMETTE / RADAR → IRST / RADAR → IRST: IL RADAR TACE / L'IRST NON LO VEDE | I passaggi di PAS |
+| RADAR COLPITO… / RADAR: GUASTO… | §9.16.6 |
+| IFF: PERICOLO… | La leva PERICOLO |
+
+Con la regola spenta (i nastri di prima della 0.80) PUL e IFF PERICOLO dicono «NON COLLEGATO».
+
+### 9.16.9 Che cosa non c'è ancora
+
+- I missili aria-aria, le zone di lancio (ЗРП) e l'illuminazione per i semiattivi: nodo 81.
+- Gli avvisatori dei caccia NATO e la loro reazione a un aggancio: nodo 82. Disturbo e contromisure: nodo 83.
+- Echi falsi, e due aerei vicini che fanno un'eco sola: il radar di bordo non li ha.
+- L'HUD in ATT-VOZ è affollato: il riordino è una correzione a parte.
+- L'IRST non è ancora un apparato che si guasta.
+
+### 9.16.10 I numeri e la loro natura
+
+| Valore | Natura |
+|---|---|
+| 80 km su un caccia; ±90° in azimut; banda X; Doppler a impulsi; in volo dal 1987 | dato [M], dossier 02 §3.6 |
+| Riferito a 3 m² | STIMA [B] (02 §3.8); una fonte in rete dà 90 km su 5 m² |
+| +56°/−40° in elevazione | [B]: è il dato dello Žuk-M; per l'N010 non trovato (ricerca del 10/11/2026) |
+| Dieci tracce in СНП | dato [M] |
+| In coda la metà; guardando in basso 0,6; aggancio a 0,7 della scoperta | dall'N019 del MiG-29 ([B] 70 e 35 km; [M] 40 su 60–70; [M] 40–50 su 60–70): per l'N010 non trovati |
+| Quattro barre, settore di 50° che il pilota sposta | [B], dall'N019; i settori di 20° e 120° e le barre 1 e 2 sono STIMA |
+| Fascio 3,5°; 2,5° fra le barre; 60°/s; 0,15 s a ogni inversione | STIMA |
+| Tacca Doppler ±25 m/s | STIMA [B] dentro i 10–30 m/s del dossier 06 §3.4 |
+| Aggancio in 1,5 s e 1 s; memoria 3 s; antenna a 60°/s; ±10 m e ¼ di grado in РНП; 150 m e 1° nella scoperta | STIMA; i tempi d'aggancio cercati in rete il 10/11/2026 senza esito |
+| IRST → radar 0,5 s; radar → IRST e casco → radar 0,75 s | STIMA del progetto 08 §3.5 |
+| ВС: 3°, da −10° a +50°, 1–3 s; ОПТ 2,5° | [B] (DCS), come per l'IRST |
+| 30 s per scaldarsi; ГОТ che emette solo per l'aggancio; a terra non emette; POT.RID a un terzo; la classe dopo 2 s; il PUL che torna su ГОТ | PROPOSTA DI GIOCO |
+| 5 kW di picco; 33 dBi; lobi laterali −25 dB, dietro −40 dB | STIMA |
+| Guasto ogni 50 ore d'emissione; una scheggia su venti; a tratti 0,7 | STIMA |
+| PERICOLO che vale con qualunque codice | PROPOSTA DI GIOCO; il segnale esiste [M] (02 §6.2) |

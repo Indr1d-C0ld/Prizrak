@@ -101,6 +101,7 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         if (tasto == RCS && (pagina_[0] == RCS || pagina_[0] == MET || pagina_[0] == VOZD)) {
             pagina_[0] = pagina_[0] == RCS ? MET : pagina_[0] == MET && aria ? VOZD : RCS;
             irst_sposta_ = false;
+            vozd_menu_ = 0;
             return;
         }
         if (tasto <= SAU) {
@@ -651,19 +652,28 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
         if (pagina_[0] == VOZD) {
             // la lista aria (0.78): il filtro, la finestra dell'IRST, la traccia dopo, l'aggancio; FIN sposta la finestra coi primi quattro
             e[RCS] = {"ВОЗ", 2, "ВОЗД.: LISTA ARIA"};
+            const bool rb = radar_c_e();   // 0.80: tre menu, MEN gira
+            if (rb && vozd_menu_ == 2) {
+                e[5] = {"MOD", rb_modo_ == ModoRadar::snp ? 2 : 1, "MODO DEL RADAR: ОБЗ, СНП"};
+                e[6] = {"SEC", 1, "SETTORE"};
+                e[7] = {"BAR", 1, "BARRE"};
+                e[8] = {"PAS", 1, "PASSAGGIO IRST ↔ RADAR"};
+                e[9] = {"MEN", 2, "MENU: LISTA"};
+                return e;
+            }
             if (irst_sposta_) {
                 e[5] = {"AZ-", 1, "FINESTRA A SINISTRA"};
                 e[6] = {"AZ+", 1, "FINESTRA A DESTRA"};
                 e[7] = {"EL+", 1, "FINESTRA SU"};
                 e[8] = {"EL-", 1, "FINESTRA GIÙ"};
-                e[9] = {"FIN", 2, "FINE"};
+                e[9] = rb ? EtichettaMfd{"MEN", 2, "MENU: RADAR"} : EtichettaMfd{"FIN", 2, "FINE"};
                 return e;
             }
             e[5] = {"FIL", filtro_aria_ != ARIA_TUTTI ? 2 : 1, "FILTRO"};
             e[6] = {"SET", 1, "FINESTRA DELL'IRST"};
             e[7] = {"SEL", 1, "SCEGLI"};
-            e[8] = {"AGG", irst_.agganciata() ? 2 : 1, "AGGANCIO"};
-            e[9] = {"FIN", 1, "SPOSTA LA FINESTRA"};
+            e[8] = {"AGG", irst_.agganciata() || (rb && radar_bordo_.agganciata()) ? 2 : 1, "AGGANCIO"};
+            e[9] = rb ? EtichettaMfd{"MEN", 1, "MENU: FINESTRA DI RICERCA, RADAR"} : EtichettaMfd{"FIN", 1, "SPOSTA LA FINESTRA"};
             return e;
         }
         if (pagina_[0] == MET) {
@@ -1567,15 +1577,18 @@ void VoloProva::pagina_rcs(const Posa& a) {
             righe.push_back({dist, firma_.sigma(rd.dati().f_ghz, std::remainder(ril, 360.0), el - a.becc, conf) * sistemi_.moltiplica_sigma(), sigla_radar(rd.dati().nome)});
         }
     std::sort(righe.begin(), righe.end(), [](const Riga& p, const Riga& q) { return p.dist < q.dist; });
+    // 0.80: il proprio radar in emissione, in testa: è la cosa che si sente di più
+    const bool izl = radar_bordo_emette();
+    if (izl) scrivi(4, 52, std::string("РЛС IN EMISSIONE") + (radar_bordo_ridotto() ? " 1/3" : ""), (passi_ / 20) % 2 == 0 ? 7 : 5);
     if (righe.empty()) {
-        scrivi(4, 61, "NESSUN RADAR NOTO", 4);
+        scrivi(4, izl ? 70 : 61, "NESSUN RADAR NOTO", 4);
     } else {
         fosforo_.disegna(t, 88, 41, "KM", static_cast<std::uint8_t>(C + 4), Allinea::destra);
         fosforo_.disegna(t, 124, 41, "M²", static_cast<std::uint8_t>(C + 4), Allinea::destra);
     }
-    for (std::size_t i = 0; i < std::min<std::size_t>(righe.size(), 4); ++i) {
+    for (std::size_t i = 0; i < std::min<std::size_t>(righe.size(), izl ? 3 : 4); ++i) {
         const auto& r = righe[i];
-        const int y = 52 + static_cast<int>(i) * 9;
+        const int y = (izl ? 61 : 52) + static_cast<int>(i) * 9;
         scrivi(4, y, r.nome, 6);
         fosforo_.disegna(t, 88, y, numero(r.dist / 1000.0, 0), static_cast<std::uint8_t>(C + 5), Allinea::destra);
         fosforo_.disegna(t, 124, y, numero(r.sigma, r.sigma < 1.0 ? 2 : 1), static_cast<std::uint8_t>(C + (r.sigma < 0.1 ? 5 : 7)), Allinea::destra);

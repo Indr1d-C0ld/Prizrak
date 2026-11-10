@@ -69,13 +69,16 @@ AmbienteIrst VoloProva::ambiente_irst() const {
     return a;
 }
 
-void VoloProva::aggiungi_aereo_prova(const SorgenteIR& s, const std::string& tipo, const std::string& base) {
-    AereoProva a{s, tipo, base};
+void VoloProva::aggiungi_aereo_prova(const SorgenteIR& s, const std::string& tipo, const std::string& base, double sigma_m2) {
+    AereoProva a{s, tipo, base, sigma_m2};
     if (sensori_dati_) a.s.classe = firme_ir_.classe_di(tipo);
     aerei_prova_.push_back(std::move(a));
 }
 
-void VoloProva::sorgente_ir(const BersaglioRadar& b, const std::string& tipo, double apertura_m, const std::string& base, double regime) {
+void VoloProva::sorgente_ir(const BersaglioRadar& b, const std::string& tipo, double apertura_m, const std::string& base, double regime, double sigma_m2) {
+    // 0.80: per il radar di bordo, la sezione radar del tipo; e se è un aereo dei nostri con l'avvisatore
+    sorgenti_sigma_.push_back(sigma_m2);
+    sorgenti_beryoza_.push_back(!base.empty() && std::find(dati_rb_.beryoza_tipi.begin(), dati_rb_.beryoza_tipi.end(), tipo) != dati_rb_.beryoza_tipi.end() ? 1 : 0);
     SorgenteIR s;
     s.id = b.id;
     s.x = b.x, s.y = b.y, s.z = b.z, s.vx = b.vx, s.vy = b.vy, s.vz = b.vz;
@@ -92,6 +95,8 @@ void VoloProva::sorgenti_ir_aggiorna() {
     // radar (cielo_passo), con la classe del loro tipo e il regime ricavato dal volo
     sorgenti_ir_.clear();
     sorgenti_parol_.clear();
+    sorgenti_sigma_.clear();
+    sorgenti_beryoza_.clear();
     const RegimiIR& rg = firme_ir_.regimi;
     if (cielo_c_e_ && calendario_) {
         const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
@@ -111,7 +116,7 @@ void VoloProva::sorgenti_ir_aggiorna() {
             b.vx = std::sin(pr) * vo, b.vy = std::cos(pr) * vo, b.vz = p.vz;
             b.avanti = {std::sin(pr), std::cos(pr), 0.0};
             const std::string base = v.patto && v.base >= 0 && v.base < static_cast<int>(basi.size()) ? basi[static_cast<std::size_t>(v.base)].id : std::string();
-            sorgente_ir(b, tipo.id, tipo.apertura_m, base, p.vz > 1.5 ? rg.salita : p.vz < -1.5 ? rg.discesa : rg.crociera);
+            sorgente_ir(b, tipo.id, tipo.apertura_m, base, p.vz > 1.5 ? rg.salita : p.vz < -1.5 ? rg.discesa : rg.crociera, tipo.sigma_m2);
         }
         if (reazione_)
             for (const auto& c : reazione_->caccia()) {
@@ -127,7 +132,7 @@ void VoloProva::sorgenti_ir_aggiorna() {
                 if (c->patto && c->sito >= 0 && c->sito < static_cast<int>(reazione_->siti().size()))
                     if (const int q = reazione_->siti()[static_cast<std::size_t>(c->sito)].base; q >= 0 && q < static_cast<int>(basi.size())) base = basi[static_cast<std::size_t>(q)].id;
                 const double regime = c->fase == ReazioneAerea::Fase::decollo ? rg.caccia_decollo : c->fase == ReazioneAerea::Fase::vettore ? rg.caccia_vettore : rg.caccia_scorta;
-                sorgente_ir(b, tipo.id, tipo.apertura_m, base, regime);
+                sorgente_ir(b, tipo.id, tipo.apertura_m, base, regime, tipo.sigma_m2);
             }
     }
     // gli E-3 delle orbite di awacs.toml (quelli del calendario sono già fra i voli)
@@ -140,11 +145,13 @@ void VoloProva::sorgenti_ir_aggiorna() {
         const double pr = w.prua * G;
         b.vx = std::sin(pr) * 170.0, b.vy = std::cos(pr) * 170.0;
         b.avanti = {std::sin(pr), std::cos(pr), 0.0};
-        sorgente_ir(b, "E3", 44.4, "", rg.crociera);
+        sorgente_ir(b, "E3", 44.4, "", rg.crociera, 100.0);   // la sezione radar dell'E-3 di data/traffico_aereo/militari.toml
     }
     for (const AereoProva& a : aerei_prova_) {
         sorgenti_ir_.push_back(a.s);
         sorgenti_parol_.push_back(dati_iff_.ha_parol(a.tipo, a.base) ? 1 : 0);
+        sorgenti_sigma_.push_back(a.sigma_m2);
+        sorgenti_beryoza_.push_back(!a.base.empty() && std::find(dati_rb_.beryoza_tipi.begin(), dati_rb_.beryoza_tipi.end(), a.tipo) != dati_rb_.beryoza_tipi.end() ? 1 : 0);
     }
 }
 
@@ -207,12 +214,26 @@ void VoloProva::comando_iff() {
         if (std::acos(std::clamp(t.dir[0] * p.avanti[0] + t.dir[1] * p.avanti[1] + t.dir[2] * p.avanti[2], -1.0, 1.0)) / G <= dati_iff_.campo_deg) segna_traccia(t.numero, t.vero);
     for (const TracciaTerra& g : tracce_terra_)
         if (nel_cono(g.x, g.y, g.ha_quota ? g.z : p.pos[2])) segna_traccia(g.numero, g.id_vero);
+    if (radar_c_e())   // 0.80: anche le tracce del radar hanno la loro marca
+        for (const TracciaBordo& t : radar_bordo_.tracce())
+            if (nel_cono(t.x, t.y, t.z)) segna_traccia(t.numero, t.vero);
     iff_risposte_ += marche;
     annota("IFF: INTERROGAZIONE " + std::to_string(iff_interrogazioni_) + " · TRACCE " + std::to_string(interrogate) + " · RISPOSTE " + std::to_string(marche) + " · EMETTE");
 }
 
 std::vector<VoceHud> VoloProva::tracce_hud() const {
     std::vector<VoceHud> r;
+    if (radar_c_e())   // 0.80: le tracce e gli echi del radar
+        for (const TracciaBordo& t : radar_bordo_.tracce()) {
+            const auto c = aereo_.verso_corpo(t.dir);
+            if (c[0] < 0.1) continue;
+            VoceHud v;
+            v.voce = t.numero;
+            v.az = std::atan2(c[1], c[0]) / G, v.el = std::asin(std::clamp(-c[2], -1.0, 1.0)) / G;
+            v.distanza_m = t.distanza_m;
+            v.genere = Genere::aria;
+            if (std::abs(v.az) <= CursoreHud::AZ_MAX + SOTTO_CURSORE_DEG && v.el >= CursoreHud::EL_MIN && v.el <= CursoreHud::EL_MAX + SOTTO_CURSORE_DEG) r.push_back(v);
+        }
     if (!irst_acceso()) return r;
     for (const TracciaIrst& t : irst_.tracce()) {
         const auto c = aereo_.verso_corpo(t.dir);
@@ -230,6 +251,7 @@ std::vector<VoceHud> VoloProva::tracce_hud() const {
 void VoloProva::comando_aggancio_aria() {
     // AGGANCIO in ATT-VOZ (08 §5.1 punto 3, §5.3): secondo il modo, il cerchio di ОПТ, l'anello del casco o la traccia sotto il cursore dell'HUD
     // vanno all'IRST. Con un bersaglio già agganciato, o un aggancio in corso, il tasto lo lascia. Mai verso terra: l'IRST e il casco non designano a terra
+    if (comando_aggancio_radar()) return;   // 0.80: il radar, quando tocca a lui
     if (irst_.agganciata() || irst_.in_aggancio()) {
         irst_.lascia();
         annota("IRST: AGGANCIO LASCIATO");
@@ -276,7 +298,7 @@ void VoloProva::passo_sensori(const ComandiBanco& c, double dt) {
     // gli aerei di prova vanno dritti
     for (AereoProva& a : aerei_prova_) a.s.x += a.s.vx * dt, a.s.y += a.s.vy * dt, a.s.z += a.s.vz * dt;
     const bool acceso = irst_acceso();
-    if (acceso || c.iff) sorgenti_ir_aggiorna();
+    if (acceso || c.iff || pul() > 0) sorgenti_ir_aggiorna();   // 0.80: anche per il radar
     else if (!sorgenti_ir_.empty()) sorgenti_ir_.clear(), sorgenti_parol_.clear();
     if (c.modo_vicino) comando_modo_vicino();
     // l'anello del casco torna al centro quando si cambia vista: non c'è lo sguardo libero (decisione 8)
@@ -312,8 +334,14 @@ void VoloProva::passo_sensori(const ComandiBanco& c, double dt) {
         case EsitoIrst::agganciato:
             annota(std::string("IRST: AGGANCIATO") + (modo_vicino_ != ModoVicino::nessuno ? std::string(" · ") + nome_modo_vicino(modo_vicino_) : std::string()));
             if (const TracciaIrst* t = irst_.agganciata()) aria_scelta_ = t->numero;
+            rb_dopo_irst_ = {};
             break;
-        case EsitoIrst::nessun_bersaglio: annota("IRST: NESSUN BERSAGLIO LÌ"); break;
+        case EsitoIrst::nessun_bersaglio:
+            // 0.80: prima il sensore zitto; se non vede, il radar (se c'è ed è pronto): da lì si emette
+            if (rb_dopo_irst_.attivo && rb_passa_a_irst_s_ < 0.0 && radar_usabile() && radar_bordo_.chiedi_aggancio(rb_dopo_irst_.az, rb_dopo_irst_.el, rb_dopo_irst_.raggio, rb_dopo_irst_.tra_s)) annota("IRST: NON LO VEDE · AL RADAR");
+            else annota("IRST: NESSUN BERSAGLIO LÌ");
+            rb_dopo_irst_ = {};
+            break;
         case EsitoIrst::perso:
             annota("IRST: AGGANCIO PERSO");
             voce_.chiedi(Frase::aggancio_perso, tempo());
@@ -322,6 +350,7 @@ void VoloProva::passo_sensori(const ComandiBanco& c, double dt) {
     }
     // quel che si sa di una traccia vive con lei
     std::erase_if(note_aria_, [this](const auto& n) {
+        if (n.first > 5000 && n.first < NUMERO_TERRA) return std::none_of(radar_bordo_.tracce().begin(), radar_bordo_.tracce().end(), [&n](const TracciaBordo& t) { return t.numero == n.first; });   // 0.80: del radar
         if (n.first >= NUMERO_TERRA) return std::none_of(tracce_terra_.begin(), tracce_terra_.end(), [&n](const TracciaTerra& g) { return g.numero == n.first; });
         return std::none_of(irst_.tracce().begin(), irst_.tracce().end(), [&n](const TracciaIrst& t) { return t.numero == n.first; });
     });
@@ -344,6 +373,7 @@ void VoloProva::passo_sensori(const ComandiBanco& c, double dt) {
             note_aria_[t.numero].classe = classe;
         }
     }
+    passo_radar_bordo(dt);   // 0.80: il radar aria-aria, sugli stessi aerei
 }
 
 std::vector<VoloProva::VoceAria> VoloProva::lista_aria(int filtro) const {
@@ -399,6 +429,19 @@ std::vector<VoloProva::VoceAria> VoloProva::lista_aria(int filtro) const {
         nota(v, g.numero);
         r.push_back(v);
     }
+    // 0.80: le tracce e gli echi del radar, distinte per sorgente: hanno la distanza e la velocità d'avvicinamento
+    if (radar_c_e())
+        for (const TracciaBordo& t : radar_bordo_.tracce()) {
+            VoceAria v;
+            v.numero = t.numero;
+            v.radar = true;
+            v.stato = t.stato;
+            angoli(t.dir, v);
+            v.distanza_m = t.distanza_m, v.distanza = Distanza::misurata;
+            v.chiusura_m_s = t.chiusura_m_s, v.qualita = t.qualita;
+            nota(v, t.numero);
+            r.push_back(v);
+        }
     if (filtro != ARIA_TUTTI)
         std::erase_if(r, [filtro](const VoceAria& v) {
             switch (filtro) {
@@ -413,6 +456,20 @@ std::vector<VoloProva::VoceAria> VoloProva::lista_aria(int filtro) const {
 }
 
 std::optional<Traccia> VoloProva::traccia_aria() const {
+    // 0.80: il radar agganciato viene prima (08 §4.4): ha la distanza anche lontano
+    if (const TracciaBordo* b = radar_c_e() ? radar_bordo_.agganciata() : nullptr) {
+        Traccia t;
+        t.sorgente = Sorgente::radar;
+        t.genere = Genere::aria;
+        t.stato = b->stato;
+        t.x = b->x, t.y = b->y, t.z = b->z, t.vx = b->vx, t.vy = b->vy;
+        t.distanza = Distanza::misurata;
+        t.errore_m = dati_rb_.precisione_m;
+        t.qualita = b->qualita;
+        t.eta_s = b->eta_s;
+        t.oggetto = true;
+        return t;
+    }
     const TracciaIrst* a = irst_.agganciata();
     if (!a) return std::nullopt;
     const auto& s = aereo_.stato();
@@ -435,7 +492,7 @@ Designato VoloProva::designato_aria() const {
     const auto t = traccia_aria();
     if (!t) return d;
     d.valido = true;
-    d.da = Sorgente::irst;
+    d.da = t->sorgente;   // IRST, o dal nodo 80 il radar
     d.genere = Genere::aria;
     d.x = t->x, d.y = t->y, d.z = t->z;
     d.errore_m = t->distanza == Distanza::misurata ? t->errore_m : -1.0;   // −1: la direzione sola
@@ -446,11 +503,23 @@ void VoloProva::tasto_aria(int tasto) {
     // I tasti in basso della pagina ВОЗД.: FIL il filtro, SET la finestra dell'IRST, SEL la traccia dopo, AGG aggancia la scelta o lascia, FIN
     // sposta la finestra (allora i primi quattro sono sinistra, destra, su, giù)
     const DatiIrst& d = dati_irst_;
+    // 0.80: MEN gira fra i tre menu (lista, finestra di ricerca, radar); il centro della ricerca è comune ai due sensori, dentro i limiti dell'IRST
+    const bool rb = radar_c_e();
+    if (rb && tasto == 9) {
+        vozd_menu_ = (vozd_menu_ + 1) % 3;
+        irst_sposta_ = vozd_menu_ == 1;
+        return;
+    }
+    if (rb && vozd_menu_ == 2) {
+        tasto_radar_bordo(tasto);
+        return;
+    }
+    const double az_max = d.az_max_deg, el_min = d.el_min_deg;
     if (irst_sposta_) {
-        if (tasto == 5) irst_centro_az_ = std::max(irst_centro_az_ - d.passo_az_deg, -d.az_max_deg);
-        if (tasto == 6) irst_centro_az_ = std::min(irst_centro_az_ + d.passo_az_deg, d.az_max_deg);
+        if (tasto == 5) irst_centro_az_ = std::max(irst_centro_az_ - d.passo_az_deg, -az_max);
+        if (tasto == 6) irst_centro_az_ = std::min(irst_centro_az_ + d.passo_az_deg, az_max);
         if (tasto == 7) irst_centro_el_ = std::min(irst_centro_el_ + d.passo_el_deg, d.el_max_deg);
-        if (tasto == 8) irst_centro_el_ = std::max(irst_centro_el_ - d.passo_el_deg, d.el_min_deg);
+        if (tasto == 8) irst_centro_el_ = std::max(irst_centro_el_ - d.passo_el_deg, el_min);
         if (tasto == 9) irst_sposta_ = false;
         return;
     }
@@ -467,17 +536,27 @@ void VoloProva::tasto_aria(int tasto) {
         }
     }
     if (tasto == 8) {
+        if (rb && (radar_bordo_.agganciata() || radar_bordo_.in_aggancio())) {
+            radar_bordo_.lascia();
+            rb_passa_a_irst_s_ = -1.0;
+            annota("RADAR: AGGANCIO LASCIATO");
+            return;
+        }
         if (irst_.agganciata() || irst_.in_aggancio()) {
             irst_.lascia();
             annota("IRST: AGGANCIO LASCIATO");
+            return;
+        }
+        const auto lista = lista_aria(ARIA_TUTTI);
+        const auto it = std::find_if(lista.begin(), lista.end(), [this](const VoceAria& v) { return v.numero == aria_scelta_; });
+        if (rb && it != lista.end() && it->radar) {   // 0.80: una traccia del radar si aggancia col radar
+            if (!radar_bordo_.chiedi_aggancio_traccia(it->numero, posa_irst())) annota("AGGANCIO: RADAR NON PRONTO");
             return;
         }
         if (!irst_acceso()) {
             annota("AGGANCIO: IRST SPENTO");
             return;
         }
-        const auto lista = lista_aria(ARIA_TUTTI);
-        const auto it = std::find_if(lista.begin(), lista.end(), [this](const VoceAria& v) { return v.numero == aria_scelta_; });
         if (it == lista.end()) {
             annota("AGGANCIO: NESSUNA TRACCIA SCELTA");
         } else if (it->irst) {
@@ -502,6 +581,10 @@ void VoloProva::pagina_aria() {
         conta_fuori_pagina(x, y, s, al);
         fosforo_.disegna(t, x, y, s, static_cast<std::uint8_t>(C + g), al);
     };
+    if (radar_c_e() && vozd_menu_ == 2) {   // 0.80: nel menu del radar la pagina mostra il suo quadro
+        pagina_quadro_radar();
+        return;
+    }
     t.riempi(static_cast<std::uint8_t>(C));
     static constexpr const char* FILTRI[ARIA_FILTRI] = {"TUTTI", "CACCIA", "GRANDI", "ELICOTT.", "SCONOSC."};
     const bool acceso = irst_acceso();
@@ -530,7 +613,7 @@ void VoloProva::pagina_aria() {
         if (da + k == scelta) t.rettangolo_pieno(2, y - 1, 124, 9, static_cast<std::uint8_t>(C + 2));
         const int g = v.stato == StatoTraccia::agganciato ? 7 : v.stato == StatoTraccia::memoria ? 3 : 5;
         scrivi(3, y, std::to_string(v.numero % 100 / 10) + std::to_string(v.numero % 10), g);
-        scrivi(17, y, v.irst && v.terra ? "И" : v.irst ? "I" : "З", g);
+        scrivi(17, y, v.radar ? "Р" : v.irst && v.terra ? "И" : v.irst ? "I" : "З", g);
         scrivi(26, y, std::string(1, v.identita), v.identita == 'N' ? 7 : g);
         scrivi(35, y, sigla_classe(v.classe), g);
         scrivi(59, y, v.davanti ? segno2(v.az) : std::string("<->"), g);
@@ -540,7 +623,9 @@ void VoloProva::pagina_aria() {
         else scrivi(125, y, "--", 3, Allinea::destra);
     }
     // in fondo: quante tracce, e l'IFF
-    scrivi(3, 81, "TR " + std::to_string(lista.size()), 5);
+    // 0.80: col radar acceso, accanto al conto, il suo stato: ГОТ zitto, ИЗЛ emette
+    if (pul() > 0) scrivi(3, 81, "T" + std::to_string(lista.size()) + " Р:" + (radar_bordo_.emette() ? "ИЗЛ" : radar_bordo_.caldo() ? "ГОТ" : "..."), radar_bordo_.emette() ? 7 : 5);
+    else scrivi(3, 81, "TR " + std::to_string(lista.size()), 5);
     scrivi(125, 81, "IFF " + std::to_string(iff_interrogazioni_) + "/" + std::to_string(iff_risposte_) + (iff_emette() ? " EM" : ""), iff_emette() ? 7 : 5, Allinea::destra);
 }
 
@@ -643,7 +728,7 @@ void VoloProva::disegna_aria(Tela& t, const Camera& cam, const Rettangolo& r, co
         }
     }
     // la distanza e la sua sorgente, dove ATT-ZEM scrive la sua: sotto il nastro della quota, sopra VY
-    if (agg) {
+    if (agg && !(radar_c_e() && radar_bordo_.agganciata())) {
         std::string riga = "D --";
         if (agg->distanza_m > 0.0) riga = "D " + numero(agg->distanza_m / 1000.0, 2) + " Л";
         else
@@ -651,6 +736,7 @@ void VoloProva::disegna_aria(Tela& t, const Camera& cam, const Rettangolo& r, co
                 if (v.numero == agg->numero && v.distanza == Distanza::stimata) riga = "D " + numero(v.distanza_m / 1000.0, 0) + " З";
         scritta_hud(t, fosforo_, r.x + r.w - 4, r.y + r.h - 54, riga, chiaro, Allinea::destra);
     }
+    disegna_radar_hud(t, cam, r, a);   // 0.80
     t.togli_ritaglio();
 }
 

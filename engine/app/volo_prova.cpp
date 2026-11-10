@@ -290,6 +290,12 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         dati_iff_ = DatiIff::carica(h);
         sensori_dati_ = true;
     }
+    // il radar aria-aria (0.80), sul modello dell'N010; l'avvisatore degli aerei dei nostri è lo stesso SPO-15
+    if (const std::string f = d + "/radar/prizrak_radar.toml"; std::filesystem::exists(f)) {
+        dati_rb_ = DatiRadarBordo::carica(f);
+        if (const std::string g = d + "/sensori/spo15.toml"; std::filesystem::exists(g)) spo_amici_ = DatiBeryoza::carica(g);
+        radar_dati_ = true;
+    }
     // il cannone GSh-301 (0.79) e i suoi quattro proietti
     if (const std::string f = d + "/armi/gsh301.toml"; std::filesystem::exists(f)) {
         bool tutti = true;
@@ -1863,6 +1869,13 @@ void VoloProva::riparti() {
     prepara_cannone();   // 0.79: il cannone col seme della sortita, i colpi e il nastro del carico
     // sensori passivi aria-aria (0.78)
     irst_.imposta(dati_irst_, firme_ir_, seme_sortita_ ^ 0x0780'1257ull);   // i falsi bersagli e l'errore d'angolo di questa sortita
+    // radar aria-aria (0.80): spento, col seme della sortita
+    if (radar_dati_) radar_bordo_.imposta(dati_rb_, seme_sortita_ ^ 0x0800'5CA2ull);
+    rb_modo_ = ModoRadar::obz, rb_settore_ = dati_rb_.settore_di_serie, rb_barre_ = dati_rb_.barre_di_serie, vozd_menu_ = 0;
+    rb_salute_ = SaluteRadar::sano, rb_schegge_ = rb_minuti_ = 0;
+    rb_emesso_s_ = rb_aggancio_s_ = rb_minuto_s_ = pericolo_s_ = 0.0;
+    rb_agganciati_.clear(), rb_beryoza_.clear(), rb_bersagli_.clear();
+    rb_emetteva_ = false, rb_dopo_irst_ = {}, rb_passa_a_irst_s_ = -1.0, rb_classe_s_ = 0.0;
     anello_ = {};
     modo_vicino_ = ModoVicino::nessuno;
     vista_casco_.clear();
@@ -2278,6 +2291,7 @@ void VoloProva::esiti_difesa() {
                         sistemi_.scoppio(e.distanza, aereo_);
                     if (regole_.guasti_avionica) avionica_.colpi(sistemi_.colpi() - prima);
                     if (regole_.guasti_avionica) radio_colpi(sistemi_.colpi() - prima);
+                    if (regole_.guasti_avionica && radar_c_e()) radar_colpi(sistemi_.colpi() - prima);   // 0.80: il radar nel muso, con la sua estrazione
                     if (regole_.guasti_avionica) configurazione_colpi(sistemi_.colpi() - prima);
                     struttura_colpi(sistemi_.colpi() - prima);
                 }
@@ -2590,6 +2604,20 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     cielo_c_e_ = nel_cielo;
     if (regole_.sensori_078 && sensori_dati_) passo_sensori(c, dt);
     if (difesa_) difesa_->iff(regole_.sensori_078 && iff_emette());
+    // 0.80: il radar di bordo in emissione, col lobo dove guarda: chi ascolta lo sente come il Relyef, e di più
+    if (difesa_) {
+        if (radar_bordo_emette()) {
+            const PosaIrst pr = posa_irst();
+            EmissioneBordo e;
+            e.f_ghz = dati_rb_.eq.f_ghz, e.potenza_w = dati_rb_.eq.potenza_picco_kw * 1000.0 * (radar_bordo_ridotto() ? dati_rb_.potenza_ridotta : 1.0), e.perdite_db = dati_rb_.perdite_db;
+            e.aggancio = radar_bordo_.stato() == StatoRadar::rnp;
+            e.guadagno_dbi = [this, pr](double x, double y, double z) { return radar_bordo_.guadagno_verso(pr, x, y, z); };
+            difesa_->radar_bordo(std::move(e));
+        } else {
+            difesa_->radar_bordo(std::nullopt);
+        }
+    }
+    if (iff_pericolo()) pericolo_s_ += dt;
     if (difesa_) difesa_->armi_ferme(armi_ferme_);
     if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
     if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
@@ -2673,7 +2701,8 @@ BersaglioRadar VoloProva::bersaglio() const {
     if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
     b.moltiplica_sigma = sistemi_.moltiplica_sigma() * regole_.firma;
     // il Parol': acceso, risponde agli interrogatori dei nostri. Agli altri no. Dossier 13 §8.2, §8.5
-    b.codice_est = iff_acceso() ? CODICE_PAROL + iff_codice_ : -1;
+    // 0.80: col PERICOLO risponde come aereo in emergenza, qualunque codice abbia (02 §6.2; che valga senza il codice del giorno è PROPOSTA DI GIOCO)
+    b.codice_est = iff_acceso() ? CODICE_PAROL + (iff_pericolo() ? IFF_GIUSTO : iff_codice_) : -1;
     return b;
 }
 
@@ -3014,7 +3043,7 @@ bool VoloProva::cielo_passo() {
     piani_cielo_.clear();
     bersagli_cielo_.push_back(bersaglio());
     // col codice del giorno è un «proprio»: dossier 13 §8.5, 4a. Con quello sbagliato, resta un bersaglio
-    if (iff_acceso() && iff_codice_ == IFF_GIUSTO) piani_cielo_.push_back({CODICE_PAROL + IFF_GIUSTO, &nome_proprio_, aereo_.stato().x, aereo_.stato().y, false, true});
+    if (iff_acceso() && (iff_codice_ == IFF_GIUSTO || iff_pericolo())) piani_cielo_.push_back({CODICE_PAROL + IFF_GIUSTO, &nome_proprio_, aereo_.stato().x, aereo_.stato().y, false, true});
     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
     // chi è vicino vola da sé: virate vere, e può reagire. Se poi il calendario si rifà, si riparte da capo
     if (!voli_vivi_) voli_vivi_ = std::make_unique<VoliVivi>(*calendario_, DatiAereo::carica(dati_ + "/aerei/prizrak/aereo.toml"), LeggiVolo::carica(dati_ + "/aerei/prizrak/comandi_volo.toml"));
@@ -3101,6 +3130,14 @@ void VoloProva::prove_passo(double t) {
     if (difesa_) {
         for (const auto& a : difesa_->ascoltatori())
             if (a.identificato) prove_.aggiungi(4, ParteProva::nato, t, "elint:" + a.nome, a.nome + " ha sentito " + (a.cosa.empty() ? std::string("il Relyef") : a.cosa));
+        // 0.80: un radar da caccia in banda X, di tipo sovietico o sconosciuto, sopra la RFT è una prova per conto suo (33 §4.2); di più se ha agganciato
+        for (const auto& a : difesa_->ascoltatori())
+            if (a.radar_identificato) prove_.aggiungi(a.radar_aggancio_s >= a.identifica_s ? 6 : 5, ParteProva::nato, t, "elint_radar:" + a.nome, a.nome + " ha sentito un radar da caccia in banda X" + (a.radar_aggancio_s >= a.identifica_s ? ", in aggancio" : ""));
+    }
+    // 0.80: gli avvisatori degli aerei dei nostri che hanno sentito il radar, e il segnale di PERICOLO dell'IFF: a est qualcuno sa che c'era un aereo
+    if (!rb_beryoza_.empty()) prove_.aggiungi(2, ParteProva::patto, t, "est_elint:avvisatore", "un avvisatore dei nostri ha sentito un radar che nessuno aveva in volo");
+    if (pericolo_s_ > 0.0) {
+        prove_.aggiungi(3, ParteProva::patto, t, "est_iff:pericolo", "un segnale di PERICOLO da un aereo che nessun reparto aveva in volo");
     }
 }
 
@@ -3227,6 +3264,7 @@ void VoloProva::reazione_passo(double t, double dt) {
             if (regole_.guasti_avionica) {
                 avionica_.colpi(sistemi_.colpi() - prima);
                 radio_colpi(sistemi_.colpi() - prima);
+                if (radar_c_e()) radar_colpi(sistemi_.colpi() - prima);
                 configurazione_colpi(sistemi_.colpi() - prima);
             }
             struttura_colpi(sistemi_.colpi() - prima);
@@ -4842,7 +4880,7 @@ bool VoloProva::emette() const {
     // anche l'RSBN, finché è la fonte scelta: interroga il faro (fino alla 0.72.5 non contava)
     const bool rsbn = regole_.correzioni_072 && avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN;
     // 0.78: l'interrogazione IFF finché dura (08 §6.1). IRST e casco no; il telemetro laser dell'IRST nel 1986 non lo sente nessuno
-    return avionica_.funziona(Avionica::radioaltimetro) || avionica_.funziona(Avionica::doppler) || suolo_attivo_ || radar_meteo_emette() || rsbn || (regole_.sensori_078 && iff_emette());
+    return avionica_.funziona(Avionica::radioaltimetro) || avionica_.funziona(Avionica::doppler) || suolo_attivo_ || radar_meteo_emette() || rsbn || (regole_.sensori_078 && iff_emette()) || radar_bordo_emette();   // 0.80: il radar di bordo
 }
 
 void VoloProva::guasto_esercizio(const std::string& quale) {

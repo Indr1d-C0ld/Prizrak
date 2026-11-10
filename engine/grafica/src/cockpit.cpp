@@ -996,6 +996,11 @@ void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettan
             leva(p, x + 124, y + 52, s.posizione("pot_rid") != 0, "POT.RID");
             leva(p, x + 160, y + 52, s.relyef, "", "TERRENO", s.relyef ? Coperchio::aperto : Coperchio::chiuso);
             spia_tonda(p, x + 120, y + 80, ROSSO, s.radar_emette);
+            {
+                static constexpr std::string_view PUL[3] = {"PUL SP", "PUL GOT", "PUL IZL"};
+                const int q = std::clamp(s.posizione("pul"), 0, 2);
+                pulsante(p, x + 130, y + 76, 42, 12, PUL[q], q != 0, q == 2 ? ROSSO : GIALLO);
+            }
             scritta(p, x + 110, y + 77, "EMISSIONE", Allinea::destra);
         } else if (id == "guerra_elettronica") {
             pannello(p, x, y, w, h, true);
@@ -1476,6 +1481,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"radar_pannello", "pot_rid", 114, 30, 20, 36, T::leva, 2, 0},
         {"radar_pannello", "terreno", 150, 30, 20, 40, T::leva},
         {"radar_pannello", "emissione", 60, 74, 66, 14},
+        {"radar_pannello", "pul", 130, 76, 42, 12, T::pulsante},   // 0.80: il radar aria-aria. Tre stati a giro: li tiene il volo
         {"guerra_elettronica", "disturbo", 14, 30, 40, 40, T::rotante, 3, 0},
         {"guerra_elettronica", "localizz", 70, 30, 40, 40, T::rotante, 4, 0},   // 0.77: di serie spento
         {"guerra_elettronica", "spo_vol", 128, 30, 32, 38, T::rotante, 3, 1},

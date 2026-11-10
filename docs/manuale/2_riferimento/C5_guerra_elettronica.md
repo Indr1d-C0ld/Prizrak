@@ -196,6 +196,34 @@ nessuno li sente), l'IRST, il casco, il localizzatore, l'ARK, il goniometro, la
 Beryoza. Il lampo d'autenticazione e il tasto della radio hanno regole loro, fuori da `ascolta` (volume 1, §5.7, e
 capitolo E4).
 
+**Dalla 0.80.0 (regola `radar_080`): il radar aria-aria.** Quando emette (ИЗЛ in scoperta; in ГОТ solo durante un aggancio chiesto e
+in РНП), `VoloProva` passa a `DifesaAerea::radar_bordo` la sua emissione (`EmissioneBordo`): 9,5 GHz, 5 kW di picco (un terzo con POT.RID),
+3 dB di perdite, e una funzione che dà il guadagno dell'antenna verso un punto. Chi ascolta usa la formula a una via di sempre.
+
+| Dove sta chi ascolta | Guadagno |
+|---|---|
+| Nel settore spazzato (più mezzo fascio), in scoperta; entro un fascio dal bersaglio, in РНП; attorno al punto chiesto, durante l'aggancio | 33 dBi (lobo principale) |
+| Altrove, davanti | 33 − 25 = 8 dBi (lobi laterali) |
+| Dietro | 33 − 40 = −7 dBi |
+
+Con l'ascoltatore della slice (−60 dBm, 10 dBi) il lobo principale si sente fin dove c'è la linea di vista; i lobi laterali fino a circa
+32 km a piena potenza e 18 km a potenza ridotta (la distanza va con la radice della potenza: 0,58). Nelle prove: a 24 km sui lobi
+laterali, 10 secondi su 10 a piena potenza e 0 a potenza ridotta. Nel fascio che spazza l'ascoltatore conta un secondo per ogni secondo,
+anche se il fascio gli passa sopra una volta per quadro: è una semplificazione.
+
+Ogni `Ascoltatore` tiene per il radar un conto a parte (`radar_s`, `radar_aggancio_s`, `radar_identificato`), perché il radar è una
+prova per conto suo: `elint_radar:<nome>`, grado 5, e grado 6 se l'ha sentito in aggancio per il tempo d'identificazione (STIMA di
+gioco). Il radar entra anche nel conto comune (`sentito_s`, allerta, punto dei due ascoltatori), in testa all'ordine: «il radar di bordo».
+
+**Gli avvisatori degli aerei.** Una volta al secondo, per ogni aereo dei nostri (di una base del Patto, di un tipo della lista
+`beryoza_tipi`), la stessa formula con la soglia dell'SPO-15 (`data/sensori/spo15.toml`): se sente, conta (`avvisatori_amici`), ed è
+un indizio a est (`est_elint:avvisatore`, grado 2). Chi è agganciato dal radar resta in `agganciati_dal_radar` coi suoi secondi: è il
+dato che leggeranno gli avvisatori dei caccia NATO del nodo 82; oggi non produce indizi.
+
+**Il PERICOLO dell'IFF** (0.80): col Parol' acceso e la leva su, il risponditore dà agli interrogatori sovietici il codice del giorno
+qualunque sia quello impostato, e la traccia è un «proprio». Ogni secondo così è contato, ed è un indizio a est (`est_iff:pericolo`,
+grado 3).
+
 ### C5.3.7 Chi ascolta: identificazione, allerta, punto
 
 `DifesaAerea::ascolta` (`difesa.cpp:368`) gira **una volta al secondo**, al cambio del secondo intero. Per ogni

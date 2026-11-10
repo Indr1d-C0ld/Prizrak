@@ -32,7 +32,7 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 
 ## Stato al 10/11/2026
 
-Il gioco è alla versione **0.79.0** (nodo 79, il cannone GSh-301: raffiche nei tre modi, calore e pause, mira, sportello, rinculo, firma e prove; prima il nodo 78, sensori passivi aria-aria: IRST sul modello dell'OLS-27, modi di combattimento vicino, casco, lista aria, interrogazione IFF; gli avvisi dell'HUD fra i due nastri; con la correzione 0.78.1 il vetro dell'HUD disegnato).
+Il gioco è alla versione **0.80.0** (nodo 80, il radar aria-aria sul modello dell'N010: PUL, ОБЗ, СНП, РНП, settori e potenza ridotta, emissione ascoltata, distanza al cannone, IFF PERICOLO: capitolo 9, §9.16, volume 2 §C1.3.11 e §C5.3.6, volume 3 capitolo 7; prima il nodo 79, il cannone GSh-301: raffiche nei tre modi, calore e pause, mira, sportello, rinculo, firma e prove; prima il nodo 78, sensori passivi aria-aria: IRST sul modello dell'OLS-27, modi di combattimento vicino, casco, lista aria, interrogazione IFF; gli avvisi dell'HUD fra i due nastri; con la correzione 0.78.1 il vetro dell'HUD disegnato).
 
 Volume 1: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della ricognizione, con quel che di esso
 è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio. Aggiornati alla 0.77.0 i capitoli delle armi

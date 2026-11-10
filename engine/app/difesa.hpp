@@ -51,6 +51,16 @@ struct Ascoltatore {
     double sentito_s = 0.0, ultimo_t = -1e9;
     bool sente = false, identificato = false;
     std::string cosa;   // che cosa ha sentito quando ha identificato: «il Relyef», «il radar meteo»… (0.72.6)
+    // 0.80: il radar aria-aria del Prizrak ha il suo conto, perché è una prova per conto suo: quanti secondi, quanti in aggancio
+    double radar_s = 0.0, radar_aggancio_s = 0.0;
+    bool radar_identificato = false;
+};
+// Il radar aria-aria del Prizrak in emissione (0.80, 08 §6.1): la potenza di picco, e il guadagno verso un punto del mondo (il lobo principale dove
+// il fascio guarda, i laterali altrove). Lo dà il Prizrak prima del passo; chi ascolta usa la stessa formula a una via degli altri emettitori
+struct EmissioneBordo {
+    double f_ghz = 9.5, potenza_w = 5000.0, perdite_db = 3.0;
+    bool aggancio = false;
+    std::function<double(double, double, double)> guadagno_dbi;
 };
 
 // Una minaccia come la mostra la Beryoza in questo passo
@@ -125,6 +135,7 @@ public:
     void radar_meteo(bool acceso, double az_gradi, bool ridotta) { meteo_acceso_ = acceso, meteo_az_ = az_gradi, meteo_ridotta_ = ridotta; }   // il fascio spazza: az rispetto alla prua
     void rsbn(bool acceso) { rsbn_acceso_ = acceso; }
     void iff(bool interroga) { iff_acceso_ = interroga; }   // l'interrogazione Parol' in corso (0.78): un emettitore in più per chi ascolta
+    void radar_bordo(std::optional<EmissioneBordo> e) { radar_bordo_ = std::move(e); }   // il radar aria-aria in emissione (0.80); niente: spento o zitto
     const std::vector<Ascoltatore>& ascoltatori() const { return ascolto_; }
     // La vista (dossier 07 §5.2, modello di Andrews): chi sta in una batteria guarda il cielo. Una volta al secondo, con la luce sul Prizrak, la visibilità e chi copre la linea.
     // Chi lo vede lo dice alla batteria: allerta e punto, come i due ascoltatori. Il pilota non lo sa: lo legge nel debriefing
@@ -250,6 +261,7 @@ private:
     double t_ = 0.0;
     double valutazione_s_ = 15.0, acquisizione_max_s_ = 15.0, lancio_dopo_s_ = 6.0, perdita_s_ = 10.0;
     DatiRelyef relyef_, radioalt_, doppler_, rsbn_, radar_meteo_, iff_;
+    std::optional<EmissioneBordo> radar_bordo_;
     bool meteo_acceso_ = false, meteo_ridotta_ = false;
     double meteo_az_ = 0.0;
     double vista_scia_m2_ = 0.0;

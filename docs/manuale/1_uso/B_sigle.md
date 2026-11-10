@@ -171,6 +171,15 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **?**, **N**, **P** | Sulla lista aria, chi è: ignoto, ha risposto al Parol' (nostro), ha un piano di volo noto a terra | MFD ВОЗД. | 9 |
 | **CAC**, **GRA**, **ELI**, **ALT**, **---** | Sulla lista aria, la classe riconosciuta: caccia, grandi, elicotteri, altri, nessuna. Il tipo non c'è mai | MFD ВОЗД. | 9 |
 | **TR**, **D** | Quante tracce nella lista; sull'HUD in ATT-VOZ la distanza del bersaglio agganciato | MFD ВОЗД., HUD | 9 |
+| **РЛС** | Il radar aria-aria (радиолокационная станция), dalla 0.80 | HUD, MFD ВОЗД., RCS | 9, §9.16 |
+| **PUL SP**, **PUL GOT**, **PUL IZL** | Il pulsante del radar: spento, caldo e zitto, in emissione | pannello RADAR | 9, §9.16.1 |
+| **ГОТ**, **ИЗЛ** | (готов, излучение) Il radar pronto e zitto; il radar che emette. «ИЗЛ 1/3» con la potenza ridotta, «!» se è a tratti | HUD, MFD ВОЗД. | 9, §9.16.1 |
+| **ОБЗ**, **СНП**, **РНП**, **АТК** | I modi del radar: scoperta, inseguimento durante la scansione (dieci tracce), inseguimento continuo di un bersaglio, attacco | HUD, MFD ВОЗД. | 9, §9.16.2 |
+| **ПАМ** | (память) L'agganciato del radar è in memoria: i secondi che restano | MFD ВОЗД. | 9, §9.16.3 |
+| **Р** | Sulla lista aria, una traccia del radar; sull'HUD dopo la distanza, e nella mira del cannone, la distanza viene dal radar | MFD ВОЗД., HUD | 9, §9.16.3, §9.16.5 |
+| **MEN**, **MOD**, **SEC**, **BAR**, **PAS** | Sulla pagina ВОЗД.: il menu (lista, finestra, radar); modo, settore, barre e passaggio fra i sensori | MFD ВОЗД. | 9, §9.16.2 |
+| **Б**, **V** | Sul quadro del radar: le barre («4Б»); in aggancio la velocità d'avvicinamento in m/s | MFD ВОЗД. | 9, §9.16.3 |
+| **T3 Р:ИЗЛ** | In fondo alla lista aria col radar acceso: quante tracce, e lo stato del radar | MFD ВОЗД. | 9, §9.16.3 |
 | **Х**, **?** | In ПРГ, sul rombo di un radar: onda continua (l'HAWK), o tipo non riconosciuto | HUD | 9 |
 
 ## Che cosa non c'è

@@ -232,6 +232,63 @@ Il motore non conosce i radar per nome: chi li usa dice quale file caricare.
 
 Che cosa ciascuno fa della traccia (catene d'ingaggio, centro di Lauda, quadri, scramble) è nell'E4.
 
+### C1.3.11 Il radar di bordo del Prizrak
+
+*Dalla 0.80.0 (regola `radar_080`). Codice: `app/radar_bordo.{hpp,cpp}` (il radar, senza volo e senza disegno), `app/volo_radar_bordo.cpp`
+(nel volo: comandi, pagina, HUD, emissione). Dati: `data/radar/prizrak_radar.toml`. Prove: `engine/test/prove_radar_bordo.cpp`.*
+
+Il radar aria-aria del Prizrak, sul modello dell'N010, usa **la stessa equazione calibrata** dei radar del mondo (§C1.3.1, §C1.3.2): il
+suo file ha in testa le righe del formato comune e lo legge anche `DatiRadar::carica`. `K_r` viene da 80 km su 3 m² a Pd 0,5 con Pfa
+10⁻⁶; la probabilità per passata è quella di Swerling 1; la linea di vista è `Radar::linea_di_vista`; la pioggia è `gamma_pioggia_db_km`
+sulla linea, andata e ritorno. Sopra l'equazione ci sono quattro fattori sulla SNR, tutti alla quarta potenza del fattore di portata:
+
+    SNR = K_r · σ / R⁴ · f_coda⁴ · f_basso⁴ · f_guasto⁴ · f_potenza
+
+| Fattore | Vale | Quando |
+|---|---|---|
+| `f_coda` | 0,5 | il bersaglio si allontana lungo la linea di vista (velocità radiale rispetto al terreno positiva) |
+| `f_basso` | da 1 a 0,6 | la linea di vista scende sotto l'orizzonte: 1 a 0°, 0,6 da −2° in giù, in linea retta fra i due |
+| `f_guasto` | 0,7 | il radar è «a tratti» |
+| `f_potenza` | 1/3 (sulla SNR, non alla quarta) | leva POT.RID |
+
+**La tacca Doppler** è quella del §C2 e del dossier 06 §3.4: se la velocità del bersaglio lungo la linea di vista, rispetto al terreno, è
+sotto `v_min_ms` (25 m/s) non c'è eco, a nessuna distanza. A 250 m/s sono ±5,7° attorno al traverso.
+
+**La scansione.** Il settore è largo quanto scelto (20°, 50°, 120°) e alto `(barre − 1) · 2,5° + 3,5°`, attorno al centro della ricerca,
+stretto dentro i limiti dell'antenna (±90°, −40°…+56°). Il fascio fa una barra per corsa, avanti e indietro, dal basso in alto, a 60°/s
+con 0,15 s a ogni inversione: il quadro dura `barre · (settore / 60 + 0,15)` secondi. Un bersaglio si valuta **quando il fascio gli passa
+sopra**: la fase del quadro in cui tocca a lui è `(barra + posizione nella corsa) / barre`. Lì si estrae un numero dal generatore a
+contatore (seme della sortita, id del bersaglio, numero del quadro): se è sotto Pd c'è la battuta. Il risultato non dipende dall'ordine
+in cui si guardano i bersagli.
+
+**Echi e tracce.** In ОБЗ una battuta è un'eco (`StatoTraccia::cerca`) che vive fino alla fine del quadro dopo. In СНП chi ha due battute
+negli ultimi tre quadri apre una traccia (`insegue`); ce ne stanno dieci, e quando sono piene entra solo chi è più pericoloso della meno
+pericolosa (il tempo che manca, distanza su velocità d'avvicinamento; chi non si avvicina, per distanza). Una traccia non rivista va in
+`memoria`, e con tre quadri vuoti si toglie. La velocità di una traccia viene da due battute. L'errore di misura è fisso per traccia
+(150 m e 1° nella scoperta, 10 m e ¼ di grado in РНП), dal seme.
+
+**L'aggancio.** Una richiesta ha una direzione, un raggio e un tempo. Allo scadere prende il bersaglio più vicino alla direzione fra
+quelli con SNR almeno `1 / 0,7⁴` volte quella di scoperta (cioè dentro il 70% della portata). Poi, a ogni passo, il bersaglio si tiene se
+si vede (SNR di scoperta), se non è nella tacca, se la linea di mira non corre oltre 60°/s. Se no, memoria per 3 s, e poi perso. Dalla
+memoria si riprende solo entro un fascio da dove lo si teneva.
+
+**Le portate misurate nel gioco** (dalle prove, su 3 m², a 5000 m):
+
+| Caso | Scoperta | Aggancio |
+|---|---|---|
+| Incontro, contro il cielo | 80,0 km | 56,0 km |
+| In coda | 40,0 km | 28,0 km |
+| Incontro, 3° sotto l'orizzonte | 48,0 km | 33,6 km |
+| Incontro, potenza ridotta | 60,8 km | 42,6 km |
+| Incontro, a tratti | 56,0 km | 39,2 km |
+| F-15 (25 m²), incontro | 135,9 km | 95,1 km |
+
+**L'emissione** è nel capitolo C5, §C5.3.6.
+
+**Limiti.** Niente echi falsi; niente cella di risoluzione (due aerei vicini fanno due echi); la tacca vale anche guardando in alto; il
+passaggio fra «incontro» e «coda» è un gradino, nascosto dentro la tacca; un F-15 a 136 km è oltre ogni scala del quadro, che arriva a
+80 km: l'eco c'è ma sta sul bordo. L'N010 vero aveva modi contro terra che qui non ci sono.
+
 ## C1.4 Parametri
 
 ### C1.4.1 Le costanti del modello

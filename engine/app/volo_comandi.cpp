@@ -80,7 +80,7 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     static constexpr const char* NOMI_RADAR[7] = {"SPE", "GOT", "MET", "RID", "KON", "ZEM", "SNO"};
     s.radar_nome = NOMI_RADAR[std::clamp(s.radar_modo, 0, 6)];
     s.radar_stretto = rm_stretto_ ? 1 : 0;
-    s.radar_emette = radar_meteo_emette();
+    s.radar_emette = radar_meteo_emette() || radar_bordo_emette();   // 0.80: la spia è anche del radar aria-aria
     s.termico = canale_ir();
     s.sensore_caldo = laser_ || calore_s_ > 0.0;
     s.sensore_raffr = laser_ ? "LASER " + numero(LASER_MAX_S - calore_s_, 0) : calore_s_ > 0.0 ? "RAFFR. " + numero(calore_s_, 0) : "FREDDO";
@@ -299,7 +299,7 @@ void VoloProva::suoni(StatoSuoni& s) {
     // legge sull'HUD). Un suono che manca il miscelatore lo salta
     if (voce_.detta() != voce_sentita_) {
         voce_sentita_ = voce_.detta();
-        static constexpr const char* SUONI[] = {"voce_lancio_consentito", "voce_aggancio_perso", "voce_cannone_pausa", "voce_cannone_caldo", "voce_sportello_bloccato", "voce_acqua_finita", "voce_munizioni_quarto"};
+        static constexpr const char* SUONI[] = {"voce_lancio_consentito", "voce_aggancio_perso", "voce_cannone_pausa", "voce_cannone_caldo", "voce_sportello_bloccato", "voce_acqua_finita", "voce_munizioni_quarto", "voce_radar_emette"};
         const int f = voce_.adesso();
         if (f >= 0 && !schianto_) {
             s.eventi.push_back({"cicalino", 0.35});
@@ -615,10 +615,13 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         for (auto& r : rm_eco_) r.fill(0);
     }
     if (id == "terreno") avionica_.interruttore(Avionica::relyef);
-    if (id == "pot_rid") non_collegato("POTENZA RIDOTTA");
+    if (id == "pot_rid" && radar_c_e()) annota(pannello("pot_rid") != 0 ? "POTENZA RIDOTTA: RADAR E RADAR METEO A UN TERZO" : "POTENZA PIENA");   // 0.80
+    else if (id == "pot_rid") non_collegato("POTENZA RIDOTTA");
+    if (id == "pul") comando_pul();   // 0.80: il radar aria-aria
     if (id == "test") annota(avionica_.funziona(Avionica::spo15) ? "SPO-15: PROVA, SANO" : "SPO-15: PROVA, NON RISPONDE");
     // IFF e radio
-    if (id == "iff_pericolo") non_collegato("IFF PERICOLO");
+    if (id == "iff_pericolo" && regole_.radar_080) comando_iff_pericolo();   // 0.80
+    else if (id == "iff_pericolo") non_collegato("IFF PERICOLO");
     if (id == "iff_codice") iff_codice_ = (iff_codice_ + 1) % 64;
     // i sensori
     if (id == "torretta") c.torretta = true;
@@ -861,7 +864,8 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"corr", "CORR: APRE LA PAGINA NAV, DOVE SI SCEGLIE CON CHE COSA CORREGGERE"},
         {"radar_modo", "RADAR METEO: SPENTO, IN ATTESA, METEO, RID, KONTUR, ZEMLIA, SNOS. COME IL TASTO MOD SULLA PAGINA MET"},
         {"settore", "SETTORE DEL RADAR METEO: LARGO O STRETTO"},
-        {"pot_rid", "POTENZA RIDOTTA: SU, IL RADAR METEO EMETTE 3 KW INVECE DI 9 IN OGNI MODO, COME IN RID: VEDE MENO LONTANO, E LO SI SENTE MENO"},
+        {"pot_rid", "POTENZA RIDOTTA: SU, IL RADAR METEO EMETTE 3 KW INVECE DI 9 IN OGNI MODO, COME IN RID, E IL RADAR ARIA-ARIA UN TERZO DELLA POTENZA: VEDONO MENO LONTANO, E LI SI SENTE MENO"},
+        {"pul", "PUL, IL RADAR ARIA-ARIA: SPENTO, GOT (CALDO E ZITTO: EMETTE SOLO PER UN AGGANCIO CHIESTO DA IRST, CASCO O ОПТ), IZL (CERCA ED EMETTE). CHI ASCOLTA LO SENTE DA LONTANO. MODO, SETTORE E BARRE SULLA PAGINA ВОЗД. (MEN). MANUALE 9.16"},
         {"terreno", "RELYEF: IL RADAR CHE SEGUE IL TERRENO. COL COPERCHIO CHIUSO È STACCATO, COME SULLA PAGINA AVI"},
         {"disturbo", "DISTURBO:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
         {"localizz", "LOCALIZZATORE: SPENTO, LA PRIMA, LA SECONDA O TUTTE E DUE LE SOTTOBANDE MONTATE A TERRA. SENTE I RADAR ACCESI DAVANTI, ±30°, PER LA KH-58: MODO ПРГ SULL'HUD. NON EMETTE"},
@@ -869,7 +873,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"test", "PROVA DELL'SPO-15: DICE SE RISPONDE"},
         {"iff_modo", "IFF PAROL': ACCESO RISPONDE AGLI INTERROGATORI DEI NOSTRI: COL CODICE DEL GIORNO SEI UN PROPRIO. GLI ALTRI NON LO SENTONO"},
         {"iff_codice", "CODICE DELL'IFF: IL CLIC LO CAMBIA. NON COLLEGATO"},
-        {"iff_pericolo", "PERICOLO DELL'IFF:" + std::string(NON_COLLEGATO) + "IL CODICE D'EMERGENZA NON C'È ANCORA"},
+        {"iff_pericolo", "PERICOLO DELL'IFF: COL PAROL' ACCESO RISPONDE AGLI INTERROGATORI DEI NOSTRI COME AEREO IN EMERGENZA, QUALUNQUE CODICE ABBIA. A EST SAPRANNO CHE C'ERA UN AEREO"},
         {"torretta", "TORRETTA: FUORI O DENTRO, QUATTRO SECONDI. FUORI, LA FIRMA SALE"},
         {"termico", "TERMICO: IL CANALE DELLA TORRETTA FRA TV E TERMICO. IL BL SI SCEGLIE SULLA PAGINA TV"},
         {"irst", "IRST: IL CERCATORE A INFRAROSSI DEGLI AEREI. NON EMETTE. LE NUBI LO ACCECANO, IL SOLE E LE NUBI ILLUMINATE GLI DANNO FALSI BERSAGLI. LE TRACCE SULLA PAGINA ВОЗД. (RCS, MET, ВОЗД.) E SULL'HUD IN ATT-VOZ. MANUALE 9.14"},

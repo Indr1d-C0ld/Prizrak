@@ -40,6 +40,7 @@
 #include "guidate.hpp"
 #include "localizzatore.hpp"
 #include "irst.hpp"
+#include "radar_bordo.hpp"
 #include "awacs.hpp"
 #include "colonne.hpp"
 #include "danni_mondo.hpp"
@@ -482,8 +483,10 @@ public:
     std::array<double, 2> centro_irst() const { return {irst_centro_az_, irst_centro_el_}; }
     // Una voce della lista aria (08 §3.6): una traccia dell'IRST o una ricevuta da terra. Il tipo è ignoto finché non si identifica
     struct VoceAria {
-        int numero = 0;                  // dell'IRST; da 10000 in su quelle di terra
+        int numero = 0;                  // dell'IRST; da 5001 quelle del radar (0.80); da 10000 in su quelle di terra
         bool irst = false, terra = false;
+        bool radar = false;              // 0.80: una traccia o un'eco del radar di bordo
+        double chiusura_m_s = 0.0, qualita = 0.0;   // del radar: la velocità d'avvicinamento, la qualità della traccia
         StatoTraccia stato = StatoTraccia::insegue;
         double az = 0, el = 0;           // dall'asse dell'aereo, adesso (gradi)
         bool davanti = true;
@@ -504,12 +507,53 @@ public:
     int risposte_iff() const { return iff_risposte_; }
     bool iff_emette() const { return passi_ < iff_fino_; }   // l'interrogazione in corso: emette
     // per le prove: un aereo nel cielo senza calendario, che va dritto con la sua velocità; col tipo e la base per il Parol'
-    void aggiungi_aereo_prova(const SorgenteIR& s, const std::string& tipo = "F15", const std::string& base = "");
+    void aggiungi_aereo_prova(const SorgenteIR& s, const std::string& tipo = "F15", const std::string& base = "", double sigma_m2 = 5.0);
     void togli_aerei_prova() { aerei_prova_.clear(); }
     std::vector<SorgenteIR> sorgenti_ir() const { return sorgenti_ir_; }
     void disegna_pagina_aria_prova() { pagina_aria(); }
     const std::vector<ScalaHud>& scale_hud() const { return scale_hud_; }
     const std::vector<ScrittaHud>& numeri_beccheggio_hud() const { return numeri_becc_; }
+
+    // --- radar aria-aria (nodo 80, regola radar_080; app/radar_bordo.*, volo_radar_bordo.cpp) ---
+    // Sul modello dell'N010, anacronismo dichiarato. Il comando PUL della console destra: spento, ГОТ (caldo e zitto: emette solo per un aggancio
+    // chiesto da IRST, casco o ОПТ), ИЗЛ (cerca ed emette). Scopre a barre (ОБЗ, СНП), aggancia un bersaglio (РНП, АТК), dà la distanza al cannone
+    // (Р). Nessun missile (nodo 81), nessun modo aria-superficie. Ogni emissione è ascoltata e va nel debriefing
+    enum class SaluteRadar : std::uint8_t { sano, a_tratti, fuori_uso };
+    const RadarBordo& radar_bordo() const { return radar_bordo_; }
+    const DatiRadarBordo& dati_radar_bordo() const { return dati_rb_; }
+    bool radar_c_e() const { return regole_.radar_080 && radar_dati_ && sensori_dati_ && regole_.sensori_078; }
+    int pul() const;                               // 0 spento, 1 ГОТ, 2 ИЗЛ
+    bool radar_bordo_emette() const { return radar_c_e() && radar_bordo_.emette(); }
+    bool radar_bordo_ridotto() const;              // la leva POT.RID: un terzo della potenza
+    bool radar_atk() const;                        // АТК: agganciato, con l'armamento inserito e il cannone su ВОЗД.
+    ModoRadar modo_radar() const { return rb_modo_; }
+    int settore_radar() const { return rb_settore_; }
+    int barre_radar() const { return rb_barre_; }
+    SaluteRadar salute_radar() const { return rb_salute_; }
+    double radar_emesso_s() const { return rb_emesso_s_; }
+    double radar_aggancio_s() const { return rb_aggancio_s_; }
+    // chi è stato agganciato dal radar, e per quanti secondi: lo «sa». Il gancio per gli RWR dei caccia NATO del nodo 82
+    const std::map<int, double>& agganciati_dal_radar() const { return rb_agganciati_; }
+    // gli aerei dei nostri il cui avvisatore ha sentito il radar, e per quanti secondi
+    const std::map<int, double>& avvisatori_amici() const { return rb_beryoza_; }
+    bool iff_pericolo() const;                     // la leva PERICOLO dell'IFF, con l'IFF acceso: risponde come aereo in emergenza
+    double iff_pericolo_s() const { return pericolo_s_; }
+    // ЗРП, la zona dei lanci consentiti: senza missili aria-aria (nodo 81) non c'è zona. Il gancio resta qui
+    std::optional<std::array<double, 3>> zona_lancio() const { return std::nullopt; }
+    int menu_aria() const { return vozd_menu_; }
+    void comando_passaggio_sensori();              // ПЕР: IRST → radar (per la distanza), radar → IRST (per tacere)
+    void comando_pul();
+    ComandoRadar comando_radar() const;
+    std::vector<BersaglioAria> bersagli_radar() const { return rb_bersagli_; }
+    // per le prove: il modo, il settore e le barre come dai tasti della pagina; la salute; le schegge
+    void prova_radar(ModoRadar m, int settore, int barre) { rb_modo_ = m, rb_settore_ = settore, rb_barre_ = barre; }
+    void prova_salute_radar(SaluteRadar s) { rb_salute_ = s; }
+    void prova_schegge_radar(int quante) { radar_colpi(quante); }
+    void prova_menu_aria(int m) { vozd_menu_ = m, irst_sposta_ = m == 1; }
+    void prova_tasto_aria(int tasto) { tasto_aria(tasto); }
+    void prova_centro_ricerca(double az, double el) { irst_centro_az_ = az, irst_centro_el_ = el; }
+    void prova_cursore(double az, double el) { cursore_.az = az, cursore_.el = el; }
+    void irst_prova_lascia() { irst_.lascia(); }
 
     // --- guidate aria-superficie (nodo 77, regola guidate_077; app/guidate.*, app/localizzatore.*, volo_guidate.cpp) ---
     // Il cercatore dell'arma scelta prima del lancio: TV (AGG. ARMA passa il punto della torretta) o laser dei missili (vede la macchia). Uno per arma
@@ -1707,6 +1751,7 @@ private:
     struct AereoProva {
         SorgenteIR s;
         std::string tipo, base;
+        double sigma_m2 = 5.0;
     };
     std::vector<AereoProva> aerei_prova_;
     std::vector<SorgenteIR> sorgenti_ir_;
@@ -1730,7 +1775,37 @@ private:
     double sole_az_ = 180.0;
     void passo_sensori(const ComandiBanco& c, double dt);
     void sorgenti_ir_aggiorna();
-    void sorgente_ir(const BersaglioRadar& b, const std::string& tipo, double apertura_m, const std::string& base, double regime);
+    void sorgente_ir(const BersaglioRadar& b, const std::string& tipo, double apertura_m, const std::string& base, double regime, double sigma_m2 = 5.0);
+    // radar aria-aria (nodo 80)
+    DatiRadarBordo dati_rb_;
+    bool radar_dati_ = false;
+    RadarBordo radar_bordo_;
+    DatiBeryoza spo_amici_;                        // l'avvisatore degli aerei dei nostri: lo stesso SPO-15
+    ModoRadar rb_modo_ = ModoRadar::obz;
+    int rb_settore_ = 1, rb_barre_ = 2;
+    int vozd_menu_ = 0;                            // la pagina ВОЗД. con la regola: 0 la lista, 1 la finestra di ricerca, 2 il radar col suo quadro
+    SaluteRadar rb_salute_ = SaluteRadar::sano;
+    std::uint64_t rb_schegge_ = 0, rb_minuti_ = 0;
+    double rb_emesso_s_ = 0.0, rb_aggancio_s_ = 0.0, rb_minuto_s_ = 0.0, pericolo_s_ = 0.0;
+    std::map<int, double> rb_agganciati_, rb_beryoza_;
+    std::vector<BersaglioAria> rb_bersagli_;
+    std::vector<double> sorgenti_sigma_;           // per sorgente: la sezione radar del tipo
+    std::vector<char> sorgenti_beryoza_;           // per sorgente: un aereo dei nostri con l'avvisatore
+    bool rb_emetteva_ = false;
+    struct DopoIrst {                              // un aggancio chiesto all'IRST che, se l'IRST non vede, passa al radar
+        bool attivo = false;
+        double az = 0, el = 0, raggio = 0, tra_s = 0;
+    } rb_dopo_irst_;
+    double rb_passa_a_irst_s_ = -1.0;              // il passaggio radar → IRST in corso: da quanto
+    double rb_classe_s_ = 0.0;
+    void passo_radar_bordo(double dt);
+    bool comando_aggancio_radar();                 // vero se il tasto è stato del radar
+    void radar_colpi(int quanti);
+    void pagina_quadro_radar();
+    void disegna_radar_hud(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a);
+    void tasto_radar_bordo(int tasto);
+    void comando_iff_pericolo();
+    bool radar_usabile() const;                    // caldo, alimentato, in volo, col PUL non spento
     PosaIrst posa_irst() const;
     AmbienteIrst ambiente_irst() const;
     void comando_modo_vicino();

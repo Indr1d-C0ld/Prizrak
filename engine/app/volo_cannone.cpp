@@ -640,7 +640,7 @@ void VoloProva::calcola_mira_cannone() {
         // in aria: la traccia agganciata dall'IRST col suo telemetro laser (0,3–3 km); il radar dal nodo 80. Senza distanza, la дорожка sulla base
         const Designato des = designato_aria();
         if (calcolatore && des.valido && des.errore_m >= 0.0) {
-            mira_.sorgente = SorgenteDistanza::laser_irst;
+            mira_.sorgente = des.da == Sorgente::radar ? SorgenteDistanza::radar : SorgenteDistanza::laser_irst;   // 0.80: Р, il radar agganciato
             mira_.distanza_m = std::sqrt((des.x - s.x) * (des.x - s.x) + (des.y - s.y) * (des.y - s.y) + (des.z - s.z) * (des.z - s.z));
             mira_.croce = mira_.distanza_m <= d.croce_max_m;
             mira_.pr = pronto && mira_.croce && mira_.distanza_m >= d.aria_min_m;
@@ -710,7 +710,8 @@ void VoloProva::disegna_mira_cannone(Tela& t, const Camera& cam, const Rettangol
     };
     const DatiCannone& d = cannone_.dati();
     std::string riga = lettera_sorgente(mira_.sorgente);
-    if (mira_.aria && mira_.sorgente == SorgenteDistanza::laser_irst && mira_.croce) {
+    const bool misurata = mira_.sorgente == SorgenteDistanza::laser_irst || mira_.sorgente == SorgenteDistanza::radar;   // in aria: il laser dell'IRST o il radar
+    if (mira_.aria && misurata && mira_.croce) {
         const PuntoMira p = previsione_cannone(mira_.distanza_m);
         int sx = 0, sy = 0;
         if (p.valido && dal_corpo(p.az, p.el, sx, sy)) {
@@ -731,7 +732,7 @@ void VoloProva::disegna_mira_cannone(Tela& t, const Camera& cam, const Rettangol
             }
         }
         riga += " " + numero(mira_.distanza_m, 0);
-    } else if (mira_.aria && mira_.sorgente == SorgenteDistanza::laser_irst) {
+    } else if (mira_.aria && misurata) {
         riga += " " + numero(mira_.distanza_m / 1000.0, 1) + " KM";   // agganciato, ma ancora oltre i 1200 m: la croce non c'è
     } else if (mira_.aria && mira_.sorgente == SorgenteDistanza::base) {
         // прогноз-дорожка: due linee lungo la traiettoria prevista dei proietti, larghe a ogni distanza quanto la base del bersaglio

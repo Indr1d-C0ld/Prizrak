@@ -33,6 +33,8 @@ VoloProva::ModoHud VoloProva::modo_hud() const {
     const ArmaScelta a = arma_scelta();
     if (a.cannone) return aria_ ? ModoHud::att_voz : ModoHud::att_zem;
     if (a.v && regole_.guidate_077 && famiglia(a.v->d) == Famiglia::antiradar) return ModoHud::prg;   // 0.77: il localizzatore sull'HUD
+    // 0.80: il radar che emette porta l'HUD in ATT-VOZ, salvo con la torretta fuori: l'attacco a terra in corso viene prima (PROPOSTA DI GIOCO)
+    if (radar_bordo_emette() && !att) return ModoHud::att_voz;
     if (a.v) return aria_aria(a.v->d) ? ModoHud::att_voz : ModoHud::att_zem;
     if (!baie_dati_ && kab_ && kab_rimaste_ > 0) return ModoHud::att_zem;
     return att ? ModoHud::att_zem : ModoHud::nav;

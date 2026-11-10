@@ -122,7 +122,7 @@ Dalla 0.79, con la stazione **CAN** la pagina ARMA mostra il cannone completo: c
 | **NAV** | Prua e velocità al suolo; il prossimo punto col suo rilevamento e la distanza; quanto manca, l'arrivo stimato alla velocità di adesso, l'ora prevista e lo scarto (brillante oltre i 30 s) |
 | **PIAN** | La carta di tutto il tragitto, che si cambia (capitolo 12, §12.4), col percorso del SAU a tratti in cerchio e in ippodromo. Senza un punto scelto, il tasto che toglie il punto è **SPO** e **CEN**, come su CART; anche il destro tenuto la sposta, a ogni scala, dentro il teatro. Di nuovo PIAN: l'elenco, per ogni punto l'ora prevista e quella in cui l'avete passato; `>` segna il prossimo |
 | **SAU** | L'autopilota: il modo, la quota, la rotta o il cerchio (capitolo 3, §3.4.1) |
-| **ВОЗД.** | Dalla 0.78, **premendo ancora RCS dalla pagina MET** (RCS, MET, ВОЗД., e di nuovo RCS; il tasto diventa ВОЗ): la lista aria, cioè le tracce dell'IRST e quelle ricevute da terra, col filtro, lo stato dell'IRST e le interrogazioni IFF. In basso FIL, SET, SEL, AGG e FIN; con FIN i primi quattro spostano la finestra dell'IRST (AZ−, AZ+, EL+, EL−). Capitolo 9, §9.14.2 |
+| **ВОЗД.** | Dalla 0.78, **premendo ancora RCS dalla pagina MET** (RCS, MET, ВОЗД., e di nuovo RCS; il tasto diventa ВОЗ): la lista aria, cioè le tracce dell'IRST e quelle ricevute da terra, col filtro, lo stato dell'IRST e le interrogazioni IFF. In basso FIL, SET, SEL, AGG e FIN; con FIN i primi quattro spostano la finestra dell'IRST (AZ−, AZ+, EL+, EL−). Capitolo 9, §9.14.2 Dalla 0.80 il tasto **MEN** gira fra la lista, la finestra di ricerca e il **radar**, che mostra il suo quadro distanza–azimut coi tasti MOD, SEC, BAR, PAS (capitolo 9, §9.16.2) |
 | **RCS** | La firma per settore in banda X con le configurazioni di adesso (baie, torretta), e per i quattro radar accesi più vicini la distanza e la σ che gli mostrate adesso |
 
 ## 2.4 Il pannello completo (F7)
@@ -173,7 +173,8 @@ Il Prizrak è invisibile solo finché tace. Questi interruttori **emettono**, e 
 | Radio | console sinistra | in trasmissione |
 
 L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, bassa luminosità, IRST, casco, ricevitori)
-è passivo. Il telemetro laser dell'IRST emette come quello della torretta, ma nel 1986 nessuno lo sente.
+è passivo. Il telemetro laser dell'IRST emette come quello della torretta, ma nel 1986 nessuno lo sente. Dalla 0.80 c'è
+anche il **radar aria-aria** (pulsante PUL, capitolo 9, §9.16): parte spento, e quando emette è la cosa che si sente da più lontano.
 
 ## 2.7 Di notte
 
@@ -274,6 +275,8 @@ che cambiano a ogni fotogramma.
 | `F9`, NAVIGAZIONE | **NAV / ATT / RIT** | Il modo del calcolatore (0.72.4). NAV e ATT guidano al prossimo punto; RIT alla Sosna: HUD, righe del pannello, pagine NAV e SAU e SAU in ROTTA, che sopra la base ci gira attorno a 3 km. Il piano resta dov'era. ATT è come NAV: l'attacco sull'HUD lo decide il sistema d'arma. Capitolo 4, §4.8 |
 | `F7`, MOTORI, e `F8`, POMPE | **SEQ.** | La sequenza dei serbatoi, AUT o MAN: §2.4. La leva e il selettore si muovono insieme |
 | `F9`, RADAR | **MODO**, **SETTORE**, **TERRENO**, **POT.RID** | Il radar meteo: spento, attesa, meteo, RID, KONTUR, ZEMLIA, SNOS; settore largo o stretto; il Relyef, sotto il coperchio rosso; la potenza ridotta in ogni modo (§2.4). La spia EMISSIONE è vera |
+| `F9`, RADAR | **PUL** | Dalla 0.80 il radar aria-aria: il pulsante gira fra SP (spento, così alla partenza), GOT (caldo e zitto: emette solo per un aggancio) e IZL (cerca ed emette). Giallo in GOT, rosso in IZL. Dalla 0.80 **POT.RID** riduce a un terzo anche la sua potenza, e la spia **EMISSIONE** si accende anche per lui (capitolo 9, §9.16) |
+| `F9`, IFF | **PERICOLO** | Dalla 0.80, sotto il coperchio: col Parol' acceso risponde agli interrogatori dei nostri come aereo in emergenza, con qualunque codice. A est sapranno che c'era un aereo (capitolo 9, §9.16.7) |
 | `F9`, GUERRA EL. | **TEST**, **volume SPO-15** | Dice se l'SPO-15 risponde; il volume in cuffia, da 0 a MAX, parte a metà (capitolo 6, §6.5) |
 | `F9`, GUERRA EL. | **LOCALIZZ.** | Dalla 0.77 il localizzatore che designa la Kh-58: **SP** (spento, di serie), **1**, **2**, **1+2**, cioè la prima, la seconda o tutte e due le sottobande montate a terra (capitolo 9, §9.13.4). Non emette. Fino alla 0.76 aveva le posizioni B1–B4 e non era collegato |
 | `F7`, ARMAMENTO | **STAZ.** | Dalla 0.76 sceglie la stazione, e con lei l'arma e il modo dell'HUD: B1, B2, L, CAN (capitolo 9, §9.10). Con la Kh-58 sulla stazione l'HUD passa in ПРГ (dalla 0.77) |
@@ -290,9 +293,8 @@ che cambiano a ogni fotogramma.
 | Comandi | Che cosa manca |
 |---|---|
 | PROGR., DISTURBO | Contromisure e disturbo: nodo 83 |
-| IFF PERICOLO | Il codice d'emergenza, non ancora: nodo 80 |
 
-STAZ. è collegato dalla 0.76, il GETTO dalla 0.75 (capitolo 9, §9.2.1), LOCALIZZ. dalla 0.77, IRST dalla 0.78: sono nella tabella sopra. Nei nastri
+STAZ. è collegato dalla 0.76, il GETTO dalla 0.75 (capitolo 9, §9.2.1), LOCALIZZ. dalla 0.77, IRST dalla 0.78, PUL e IFF PERICOLO dalla 0.80: sono nella tabella sopra. Nei nastri
 di prima restano scollegati come allora.
 
 Il **compensatore** della cloche risponde, ma dice soltanto che non serve. Nei nastri di prima della 0.72.4 POT.RID, REG., il modo del calcolatore e la sequenza restano scollegati come allora, perché il replay torni uguale (capitolo 15).

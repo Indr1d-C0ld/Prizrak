@@ -40,7 +40,7 @@ La regola che ne viene: un'arma che funzionerebbe solo con un pezzo inventato, e
 
 Oggi, nella 0.78.0, il carico si sceglie prima del decollo fra le armi in servizio alla data della missione (dalla 0.75), e il
 Prizrak **usa**: la KAB-500L, le bombe libere e frenate (dalla 0.76), la KAB-500Kr, la KAB-1500L, la Kh-29T e la Kh-58 (dalla
-0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. **Porta ma non lancia ancora** i missili aria-aria (nodo 81); ha lo sportello del cannone e i colpi, e dalla 0.79 **il cannone spara**.
+0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. Dalla 0.80 ha il **radar aria-aria** (sul modello dell'N010, anacronismo dichiarato): parte spento, e ogni sua emissione è ascoltata. **Porta ma non lancia ancora** i missili aria-aria (nodo 81); ha lo sportello del cannone e i colpi, e dalla 0.79 **il cannone spara**.
 Come si usano è nel volume 1, capitolo 9.
 
 ### Il cannone
@@ -134,8 +134,16 @@ Il Prizrak è inventato, ma i suoi apparati sono modellati su apparati veri (dos
 | Canale termico | Khod | ordinato nel 1984, mostrato nel 1993: anacronismo dichiarato | ***nel gioco*** |
 | IFF | Parol' | 1977 | ***nel gioco*** (§7.3) |
 | Localizzatore antiradar | Fantasmagoriya del Su-24M, in contenitore | col Su-24M | ***nel gioco*** dalla 0.77; interno, FINZIONE dichiarata |
-| Radar aria-aria | N010 «Žuk» del MiG-29M | in volo dal 1987: anacronismo dichiarato | *in arrivo*, nodo 80 |
+| Radar aria-aria | N010 «Žuk» del MiG-29M | in volo su un MiG-29 di prova dal 12/1/1987: **anacronismo dichiarato**, come il canale termico | ***nel gioco*** dalla 0.80: 80 km su un caccia che viene incontro, la metà in coda, ±90°, dieci tracce; nessun modo contro terra, nessun missile ancora. Dove per l'N010 non si è trovato il dato (coda, sguardo in basso, aggancio, barre) vale quello dell'N019 del MiG-29 |
 | IRST e casco | OLS-27 del Su-27; casco «Щель-3УМ» | 1984–85 | ***nel gioco*** dalla 0.78: un sistema solo, coi limiti dell'OLS-27 (50 km in coda, 15 di fronte, laser fino a 3 km); il casco senza sguardo libero (volume 1, capitolo 9, §9.14) |
+
+**Perché l'N010, e perché è un anacronismo.** Il radar dei MiG-29 del 1986 era l'N019 «Rubin», con un'antenna parabolica a doppio
+specchio: nel muso di un aereo a bassa firma sarebbe uno specchio puntato in avanti. L'N010, con l'antenna piana a fessure, pesava il 60%
+in meno e guardava fino a ±90°, ma volò su un MiG-29 di prova solo dal gennaio 1987 e non entrò in servizio in quegli anni. Nel gioco il
+Prizrak lo ha per tutto il periodo: è una scelta dichiarata, presa una volta per tutte, come per il canale termico. I suoi limiti
+restano quelli veri: nessuna forma d'onda difficile da intercettare (nessun radar sovietico dell'epoca ne aveva), quindi chi ascolta lo
+sente da molto più lontano di quanto lui veda. E la NATO conosceva bene il suo predecessore: il progettista Adolf Tolkačëv ne aveva
+passato i dati alla CIA, e fu giustiziato nel 1986.
 
 ## 7.2 La NATO davanti a Fulda
 

@@ -135,6 +135,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Puntatore fermo su un tasto d'MFD, mezzo secondo | l'aiuto: che cosa fa quel tasto e come si preme da tastiera |
 | Sinistro su un tasto d'MFD | preme il tasto |
 | Clic su un comando dei pannelli | ogni leva, selettore e pulsante di `F1`, `F7`, `F8`, `F9` risponde: a destra del centro di un selettore avanti, a sinistra indietro. Quali fanno qualcosa e quali non sono ancora collegati: capitolo 2, §2.9 |
+| Clic su **PUL**, pannello RADAR di `F9` | dalla 0.80 il radar aria-aria, a giro: spento, ГОТ (zitto), ИЗЛ (emette). **Non ha un tasto**: come la leva IRST, si usa col mouse. Modo, settore, barre e passaggio fra i sensori sono i tasti MOD, SEC, BAR, PAS della pagina ВОЗД. (MEN). L'aggancio è `Keypad 5` o `F4`, come per l'IRST (capitolo 9, §9.16) |
 | Clic su uno strumento | il valore esatto per qualche secondo, come lo segna lui; dalle spie e dalla striscia EKRAN si va alla pagina STAT |
 | Sinistro tenuto sulla guida delle manette | le manette seguono il mouse |
 | Puntatore fermo su un comando, un quadrante o un pannello | il cartellino: a che cosa serve, che cosa segna, dove sta nel manuale. Si spengono con `I`, e l'attesa si regola nelle opzioni |
@@ -254,3 +255,5 @@ nella diagnostica del banco (`F11`).
 
 Si scrive in `data/comandi/comandi.toml`, nella sezione `[tastiera]`: `"Nome del tasto" = "nome_dell_azione"`. Un tasto o un'azione
 sbagliati fermano il programma con l'errore e la riga. Si può dare una mappa a parte a un tastierino USB dedicato (capitolo 3 §3.2 e capitolo 7 §7.4).
+
+*0.80.0: il radar aria-aria non aggiunge tasti né pulsanti del joystick. La mascherina e la scheda dei comandi delle opzioni restano quelle della 0.79.*

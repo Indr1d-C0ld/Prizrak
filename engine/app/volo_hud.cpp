@@ -732,6 +732,22 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             riga_stato("IRST SPENTO");
         }
     }
+    if (radar_c_e() && pul() > 0) {
+        // 0.80: il radar. Quando emette si legge: ИЗЛ, col modo, il settore e le barre; in ГОТ è zitto
+        const DatiRadarBordo& rd = dati_rb_;
+        const TracciaBordo* ag = radar_bordo_.agganciata();
+        const StatoRadar st = radar_bordo_.stato();
+        if (rb_salute_ == SaluteRadar::fuori_uso) riga_stato("РЛС FUORI USO");
+        else if (ag && ag->stato == StatoTraccia::memoria) riga_stato("РЛС ИЗЛ MEM " + numero(std::max(rd.memoria_s - ag->eta_s, 0.0), 0));
+        else if (ag) riga_stato(std::string("РЛС ИЗЛ ") + (radar_atk() ? "АТК" : "РНП"));
+        else if (st == StatoRadar::aggancia) riga_stato("РЛС ИЗЛ ...");
+        else if (st == StatoRadar::scoperta && comando_radar().vs) riga_stato("РЛС ИЗЛ ВС");
+        else if (st == StatoRadar::scoperta)
+            riga_stato(std::string("РЛС ИЗЛ ") + nome_modo_radar(rb_modo_) + " " + numero(rd.settori[static_cast<std::size_t>(std::clamp(rb_settore_, 0, static_cast<int>(rd.settori.size()) - 1))].az_deg, 0) + "/" + std::to_string(rd.quante_barre(rb_barre_)));
+        else if (st == StatoRadar::pronto) riga_stato("РЛС ГОТ");
+        else if (st == StatoRadar::riscalda) riga_stato("РЛС " + numero(std::max(rd.riscaldamento_s - radar_bordo_.caldo_s(), 0.0), 0) + " S");
+        else riga_stato("РЛС SENZA CORR.");
+    }
     if (sau == ModoSau::orizzonte) riga_stato("SAU ORIZZ");
     if (sau == ModoSau::quota) riga_stato("SAU QUOTA");
     if (ippodromo_.attivo) riga_stato("SAU IPPODROMO");

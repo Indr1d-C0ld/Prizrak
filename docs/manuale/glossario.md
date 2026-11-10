@@ -39,6 +39,16 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Marca di mira** | Contro terra, il cerchio dove cadrebbero adesso i proietti del cannone (capitolo 9, §9.15.6) |
 | **ОТСЕЧКА, АВТ, УЧЕБ.** | I tre modi del cannone: raffica interrotta di 15 colpi, automatico fino a 3/4 della dotazione, addestramento a 7 (capitolo 9, §9.15.3) |
 | **ПАУЗА** | Il sistema di tiro sospende il fuoco per 2–4 s perché la canna è calda (capitolo 9, §9.15.5) |
+| **РЛС** | Il radar aria-aria del Prizrak, sul modello dell'N010 (dalla 0.80; capitolo 9, §9.16). Parte spento; ogni emissione è ascoltata |
+| **PUL** | Il pulsante del radar aria-aria sul pannello RADAR: SP spento, GOT (ГОТ) caldo e zitto, IZL (ИЗЛ) in emissione (capitolo 9, §9.16.1) |
+| **ОБЗ, СНП, РНП, АТК** | I modi del radar: scoperta (echi), inseguimento durante la scansione (dieci tracce), inseguimento continuo di un bersaglio, attacco (capitolo 9, §9.16.2) |
+| **ЗРП** | (зона разрешённых пусков) La zona dei lanci consentiti: arriva coi missili aria-aria del nodo 81; alla 0.80 non c'è |
+| **Barra** | Una passata del fascio del radar a una data elevazione: più barre, più cielo e un quadro più lento (capitolo 9, §9.16.2) |
+| **Eco** | Quel che il radar vede in una passata, prima che diventi una traccia: una distanza e un azimut (capitolo 9, §9.16.2) |
+| **Quadro** | Un giro intero del fascio sul settore; e l'immagine distanza–azimut del radar sulla pagina ВОЗД. (capitolo 9, §9.16.3) |
+| **Tacca Doppler** | Chi vola al traverso della linea di vista ha per il radar la velocità del terreno, e sparisce (capitolo 9, §9.16.3; volume 2, C1) |
+| **Lobo principale, lobi laterali** | Dove l'antenna manda quasi tutta la potenza, e il poco che va altrove: nel primo vi sentono da oltre cento km, nei secondi a una ventina (capitolo 9, §9.16.7) |
+| **PERICOLO (IFF)** | La leva che fa rispondere il Parol' come aereo in emergenza, con qualunque codice (dalla 0.80; capitolo 9, §9.16.7) |
 | **Primo scatto** | La prima posizione del grilletto del cannone: modo ВПУ, sportello in AUTO aperto (capitolo 9, §9.12) |
 | **СЕТКА** | La griglia dell'HUD, in millesimi (capitolo 9, §9.10) |
 | **Stazione** | B1, B2, le laterali o il cannone, scelta col selettore STAZ. o sulla pagina ARMA (capitolo 9, §9.10) |

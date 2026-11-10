@@ -72,8 +72,8 @@ Traccia traccia_torretta(const LetturaTorretta& l) {
     return t;
 }
 
-bool sensore_presente(Sorgente s, bool sensori_078) {
-    return s == Sorgente::torretta || s == Sorgente::lista || s == Sorgente::hud || (sensori_078 && (s == Sorgente::irst || s == Sorgente::casco));
+bool sensore_presente(Sorgente s, bool sensori_078, bool radar_080) {
+    return s == Sorgente::torretta || s == Sorgente::lista || s == Sorgente::hud || (sensori_078 && (s == Sorgente::irst || s == Sorgente::casco)) || (radar_080 && s == Sorgente::radar);
 }
 
 bool genere_di(Sorgente s, Genere g) {
@@ -90,20 +90,21 @@ bool genere_di(Sorgente s, Genere g) {
     return false;
 }
 
-PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g, bool sensori_078) {
+PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g, bool sensori_078, bool radar_080) {
     PassaggioSensori p;
     if (!genere_di(da, g) || !genere_di(a, g)) {
         // i limiti veri del dossier 33 §3.4: la torretta non va in aria, il casco e il radar non vanno a terra
         p.motivo = std::string(nome_sorgente(a)) + (g == Genere::terra ? ": NON VEDE A TERRA" : g == Genere::aria ? ": NON VEDE IN ARIA" : ": NON SENTE GLI EMETTITORI");
         return p;
     }
-    if (!sensore_presente(a, sensori_078)) {
+    if (!sensore_presente(a, sensori_078, radar_080)) {
         p.motivo = std::string(nome_sorgente(a)) + ": NON COLLEGATO";
         return p;
     }
     p.possibile = true;
     // i tempi del 08 §3.5, STIMA: l'IRST e il radar fra loro 0,5–1 s; la torretta ci va alla sua velocità (lo fa il servo, qui 0)
-    if ((da == Sorgente::irst && a == Sorgente::radar) || (da == Sorgente::radar && a == Sorgente::irst)) p.tempo_s = 0.75;
+    if (da == Sorgente::irst && a == Sorgente::radar) p.tempo_s = radar_080 ? 0.5 : 0.75;   // 0.80: per avere la distanza lontano, 0,5 s; da lì si emette
+    else if (da == Sorgente::radar && a == Sorgente::irst) p.tempo_s = 0.75;
     else if (da == Sorgente::casco && (a == Sorgente::irst || a == Sorgente::radar)) p.tempo_s = 0.75;
     return p;
 }
@@ -176,6 +177,7 @@ const char* testo_frase(Frase f) {
         case Frase::sportello_bloccato: return "SPORTELLO BLOCCATO";
         case Frase::acqua_finita: return "ACQUA FINITA";
         case Frase::munizioni_quarto: return "MUNIZIONI: UN QUARTO";
+        case Frase::radar_emette: return "RADAR: EMISSIONE";
         case Frase::N: break;
     }
     return "";
