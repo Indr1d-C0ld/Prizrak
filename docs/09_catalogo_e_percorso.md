@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato al 10/11/2026: motore alla **0.77.0** in `main`, nodo 77 chiuso. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato al 10/11/2026: motore alla **0.77.1** in `main`, nodo 77 chiuso e corretto; il prossimo è il nodo 78 (istruzioni in `docs/07` §6). Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -97,7 +97,7 @@ Questioni da sciogliere dentro i nodi:
 | Sigla | Questione | Nodo | Stato |
 |---|---|---|---|
 | B1 | Il «trapezio» dei missili aria-aria è un dato o un'invenzione? Vale la regola dell'arma senza invenzioni | 81 | DA VERIFICARE sul dossier 29 |
-| B2 | Bit 53–58 del nastro: quali ha già usato il nodo 76 | 78, 79 | DA VERIFICARE |
+| B2 | Bit 53–58 del nastro: quali ha già usato il nodo 76 | 78, 79 | verificato il 10/11: tutti (grilletto 53, primo scatto 54, cursore 55, modo vicino 56, griglia 57, IFF 58), il 59 è il getto; liberi 60–63 |
 | B3 | Grilletto del cannone sul gamepad (pulsanti tutti usati); `Left Alt`+`M` da ignorare mentre si spara | 79 | DA DECIDERE |
 | B4 | Cambio della canna «nella carriera», che non esiste | 79 | rimandato a H4 |
 | B5 | R-27R a Mach 2,5 contro 4,5 dichiarati: da tarare con la guida | 81 | DA FARE |
@@ -131,8 +131,8 @@ Questioni da sciogliere dentro i nodi:
 
 | Sigla | Voce | Fonte | Stato |
 |---|---|---|---|
-| D1 | In ATT-ZEM il cursore dell'HUD scende a −18°, il vetro finisce a −12,4°: sotto non si vede | consegna 77 | DA FARE, candidato 0.77.1 |
-| D2 | La riga d'avviso dell'HUD taglia i messaggi oltre 40 lettere | consegna 77 | DA FARE, candidato 0.77.1 |
+| D1 | In ATT-ZEM il cursore dell'HUD scende a −18°, il vetro finisce a −12,4°: sotto non si vede | consegna 77 | chiuso con la 0.77.1: si ferma a −11,5° (regola `correzioni_0771`) |
+| D2 | La riga d'avviso dell'HUD taglia i messaggi oltre 40 lettere | consegna 77 | chiuso con la 0.77.1: va a capo, fino a tre righe (quattro da 28 lettere in ПРГ); aggiunti «·» e «…» al carattere a fosforo |
 | D3 | SAU: con un punto di raggio 500 m dentro la virata può girare per sempre; vicino al limite della zona non completa il piano | README 13, 0.15.1 | DA FARE |
 | D4 | Ippodromo: il raggio si controlla solo all'inserimento | README 16 | DA FARE |
 | D5 | Consenso «tornando livellati» dopo lo sgancio: falsi oltre 5 m | README 16, 21 | DA VERIFICARE dopo il consenso nuovo del 76 |
@@ -152,10 +152,14 @@ Questioni da sciogliere dentro i nodi:
 | D19 | SAM dell'est e fuoco dei caccia: esito senza traiettoria | README 53, 54 | si chiude coi nodi 82 e 84 |
 | D20 | Chaff e bengala: contatori senza effetto | README 44 | si chiude col nodo 83 |
 | D21 | Lo script predefinito di `--istantanea-volo` senza `--da` finisce a terra | mem 11 | DA FARE |
-| D23 | Pannello di LOCALIZZ.: la consegna dice `F7`, il manuale mette GUERRA EL. su `F9`; il manuale non dice il tasto | consegna e nota del manuale 77 | DA VERIFICARE nel gioco, 0.77.1 |
-| D24 | Commenti dei file d'arma che non coincidono con le misure delle prove: Kh-58 670 contro 699 m/s, Kh-29 437/443 contro 438/442 | nota del manuale 77 | DA FARE, 0.77.1 |
-| D25 | Non scritto da nessuna parte: quante KAB-500Kr per baia e la sua finestra; se la spoletta МГН/ЗАМ si sceglie per le guidate; quando esce «ПРГ: AGGANCIO LASCIATO» e quando «NESSUN RADAR SOTTO IL CURSORE» | nota del manuale 77 | DA VERIFICARE, 0.77.1 |
+| D23 | Pannello di LOCALIZZ.: la consegna dice `F7`, il manuale mette GUERRA EL. su `F9`; il manuale non dice il tasto | consegna e nota del manuale 77 | chiuso con la 0.77.1: è `F9`; sbagliava la consegna |
+| D24 | Commenti dei file d'arma che non coincidono con le misure delle prove: Kh-58 670 contro 699 m/s, Kh-29 437/443 contro 438/442 | nota del manuale 77 | chiuso con la 0.77.1: erano due misure diverse (col profilo 669 m/s, livellata 699); il 780 da 10 km era sbagliato (735 e 772) |
+| D25 | Non scritto da nessuna parte: quante KAB-500Kr per baia e la sua finestra; se la spoletta МГН/ЗАМ si sceglie per le guidate; quando esce «ПРГ: AGGANCIO LASCIATO» e quando «NESSUN RADAR SOTTO IL CURSORE» | nota del manuale 77 | chiuso con la 0.77.1: scritto nel manuale (9.13, D1) |
 | D22 | Opzioni: gamepad e tastiere dedicate non si configurano; la scheda joystick cambia solo il primo dispositivo; `--replay` non legge le opzioni; una copia personale vecchia dei comandi non prende i tasti nuovi | README 46 | DA FARE (I5) |
+| D26 | L'editor non scrive `[carico]` e lo toglie a una missione che lo aveva (`DatiMissione::in_toml`) | consegna 0.77.1 | DA FARE |
+| D27 | L'aiuto del selettore STAZ. dice ancora «NON COLLEGATO … ARRIVA COL NODO 76» (`volo_comandi.cpp`) | consegna 0.77.1 | DA FARE col nodo 78 |
+| D28 | KAB-500Kr: la finestra di sgancio non è misurata (vale il ПР); la spoletta ritardata è nel file ma dalla cabina non si sceglie per le guidate | consegna 0.77.1 | DA DECIDERE: collegare il tasto o togliere il modo dal file |
+| D29 | Negli angoli bassi dell'HUD il cursore sta sopra le scritte fisse (M, G, manetta), che lo coprono in parte | consegna 0.77.1 | limite dichiarato |
 
 ### 4.E Mondo e intelligenze
 
@@ -294,7 +298,8 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | Sigla | Voce | Stato |
 |---|---|---|
 | P1 | Nodo 77: volume 1 capitoli 2, 3, 7, 9; volume 2 schede delle armi, D1, D2; glossario; con A7–A10 | chiuso con la 0.77.0 |
-| P6 | Visto dalla sessione del manuale e non toccato: `E1_danni.md` riga 28 (incendiarie «non si sganciano ancora»); `A1_motore.md` riga 465 (impronta del nodo 75); intestazione di `A_tasti.md` ferma alla 0.72.0, righe di `Spazio` e AGGANCIO senza guidate e ПРГ; `15_replay.md` (i lanci del Prizrak ora sono armi) | DA FARE con la 0.77.1 |
+| P6 | Visto dalla sessione del manuale e non toccato: `E1_danni.md` riga 28 (incendiarie «non si sganciano ancora»); `A1_motore.md` riga 465 (impronta del nodo 75); intestazione di `A_tasti.md` ferma alla 0.72.0, righe di `Spazio` e AGGANCIO senza guidate e ПРГ; `15_replay.md` (i lanci del Prizrak ora sono armi) | chiuso con la 0.77.1 |
+| P7 | `A1_motore.md` §A1.3.7–§A1.3.8: tabelle delle regole ferme alla 0.73.0; indici del manuale fermi alla 0.77.0 | DA FARE col nodo 78 |
 | P2 | Volume 2: D3 (aria-aria) col nodo 81, D4 (contromisure) col nodo 83 | DA FARE nei nodi |
 | P3 | Volume 3, capitolo 7: fermo alla 0.72.6 | DA FARE (A8, A10) |
 | P4 | Rilettura dei tre volumi contro il motore, come quella che ha prodotto la 0.73.1 | DA FARE alla fine del programma armi |
@@ -352,7 +357,7 @@ Restano fermi. Non si riformulano e non si spostano.
 ### Tappa 0 — Chiudere il nodo 77 e allineare
 
 1. Nodo 77 chiuso il 10/11/2026 (v0.77.0), col manuale e gli allineamenti A4, A5, A7–A10.
-2. Correzione 0.77.1: D1, D2, D23, D24, D25, P6.
+2. Correzione 0.77.1: D1, D2, D23, D24, D25, P6. **Fatta il 10/11/2026** (v0.77.1).
 3. Redazione: A3, A6, A11, A13; decisione su A14.
 
 ### Tappa 1 — Programma armi, nodi 78–84
@@ -361,7 +366,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 
 | Nodo | Prima del codice | Voci del catalogo che chiude |
 |---|---|---|
-| 78 | Q1; verificare B2 | B78, I1 (IRST, IFF) |
+| 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, da confermare | B78, I1 (IRST, IFF), D27, P7 |
 | 79 | Q2; decidere B3 | B79 |
 | 80 | Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
 | 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
@@ -413,7 +418,7 @@ O4, I7, C6, C9, N4, N5 se l'utente porta gli eseguibili, l'ultima rilettura del 
 
 ## 6. Che cosa serve dall'utente, in ordine
 
-1. Adesso: A14 (i file non tracciati).
+1. Adesso: A14 (i file non tracciati); la base dell'IRST del nodo 78 (OLS-27 proposto, in alternativa il KOLS: 15 km in coda invece di 50); D28.
 2. Prima del nodo 79: B3.
 3. Prima del nodo 82: C10 (parte NATO).
 4. Prima del nodo 84: C2 e C10 (parte amica).

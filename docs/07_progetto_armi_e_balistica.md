@@ -333,6 +333,62 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > Niente commit, tag o push.
 
+#### Nodo 78 — IRST e casco (0.78.0)
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi, dalla 0.76.0; la 0.77.0 e la 0.77.1 non l'hanno cambiata), poi:
+>
+> **Compito:** i sensori passivi aria-aria del Prizrak nella catena d'aggancio del nodo 76, come li descrive `docs/08_progetto_puntamento_e_cannone.md` §3 (sensori, traccia, stati, qualità, passaggi, lista aria), §5.1 (ATT-VOZ), §5.2 (pagina ВОЗД.), §5.3 (casco), §5.5, §6.1, §7 e la riga 78 del §8, con le decisioni del §10 e del registro (§7 qui sotto). Lavori nel tuo worktree, sul ramo del nodo. **In questo nodo non ci sono armi nuove**: i sensori trovano, designano e misurano; i missili aria-aria sono del nodo 81, il cannone del 79, il radar dell'80.
+>
+> **Da leggere:** il progetto 08 per intero; il dossier 33 (§3.2–§3.4, §3.6, §4, §6), il 02 (§2 IRST e casco, §6.3 tracce ricevute da terra), il 06 §5 (firma IR, trasmittanza, portata), il 28 (casco e visiera), il 32 §7 (Kremniy e Parol'), il capitolo C4 del volume 2 del manuale; la consegna e la sezione del README dei nodi 76, 77 e della 0.77.1; `app/aggancio.*` (`Sorgente::irst`, `Sorgente::casco`, i passaggi già scritti), `volo_puntamento.cpp` (righe del «non collegato» per modo vicino e IFF), `volo_hud.cpp`, `volo_mfd.cpp`, `volo_guidate.cpp` (il modo ПРГ come esempio di modo dell'HUD con lista, cursore e scala), `localizzatore.*` (come esempio di sensore passivo con errore), `caccia.*`, `voli_vivi.*`, `difesa.*` (`Ascoltatore`), `meteo.*`, `data/cockpit/prizrak.toml`, `data/comandi/comandi.toml`.
+>
+> **Già deciso o già verificato, da non rifare:**
+> - **Nastro (voce B2 del catalogo, verificata il 10/11):** i bit 53–58 li ha già messi il nodo 76 (`replay.cpp`: `B_GRILLETTO` 53, `B_PRIMO_SCATTO` 54, `B_CURSORE` 55, `B_VICINO` 56, `B_GRIGLIA` 57, `B_IFF` 58); il 59 è il getto. I comandi `modo_vicino` e `iff` arrivano già a `VoloProva` e oggi scrivono «NON COLLEGATO»: qui si collegano. **Liberi restano 60–63**: se ne serve uno (per esempio IRST acceso/spento, se non passa da un clic del pannello), dillo nella consegna. Il comando del casco passa per il brandeggio che c'è.
+> - **IFF del Prizrak: solo Parol'** (scelta dell'utente dell'8/11, dossier 32 §8.3). L'IFF PERICOLO è del nodo 80: non farlo qui.
+> - **Casco senza sguardo libero** (decisione 8): l'anello al centro della vista fissa, spostato col comando di brandeggio entro ±60° e −15…+60°, a 20°/s. Non designa a terra.
+> - **Tasti** (decisione 10): `` ` `` modo vicino in ciclo, `/` interrogazione IFF, `\` griglia (c'è già).
+> - **Base dell'IRST: l'OLS-27** (decisione dell'orchestratore del 10/11, da confermare dall'utente): il §3.1 del progetto 08 ne usa già il telemetro (0,3–3 km contro aerei, 0,3–5 km contro il suolo) e il dossier 06 §5.3 ne usa la portata per la calibrazione (50 km in coda, 15 km di fronte [M]). Un sistema solo, coi suoi limiti: non mescolare i numeri migliori di KOLS e OLS-27.
+>
+> **Che cosa fare:**
+> 1. **Firma IR degli aerei del mondo** (traffico, caccia NATO e del Patto, voli vivi, AWACS, elicotteri): una tabella per classe di aereo con aspetto (coda, fianco, fronte), regime (ridotto, militare, postbruciatore) e velocità, al livello del dossier 06 §5.1 e del capitolo C4: ordini di grandezza in W/sr, ognuno con la sua natura. In `data/`, non nel codice.
+> 2. **IRST** (`app/irst.*`, nuovo; `data/sensori/irst.toml`): acceso dal comando IRST della cabina (oggi scollegato, voce I1 del catalogo). Scoperta per contrasto come il 06 §5.3, calibrata sulle portate del 33 §3.2; campo e finestre di ricerca col loro tempo di ciclo; trasmittanza dal meteo della missione; **le nubi sulla linea di vista lo accecano**, pioggia e foschia lo accorciano; Sole e nubi illuminate nel campo danno falsi bersagli (i numeri mancano, 33 §6: STIMA dichiarata, estratti dal generatore col seme). Inseguimento entro la sua velocità angolare; memoria 2–4 s (STIMA); il **telemetro laser** dà la distanza solo dentro la sua portata, altrimenti la traccia ha la direzione sola. Mascheramento: quello che la cellula copre, misurato sulla geometria.
+> 3. **Modi di combattimento vicino** (`` ` `` in ciclo): **ВС** (fascia verticale di 3°, da −10° a +50°, aggancio in 1–3 s), **ОПТ** (cerchio di 2,5° sull'asse o sul cursore), **ШЛЕМ** (l'anello del casco), **Фи0** (solo il cercatore del missile: senza missili aria-aria fino al nodo 81 il modo c'è nel ciclo e dice che non c'è un cercatore). I numeri sono del 33 §3.3 [B]. In questo nodo designano e misurano: nessun lancio.
+> 4. **HUD ATT-VOZ** (§5.1): la marca del bersaglio designato, il cerchio di ОПТ o la fascia di ВС, la distanza quando c'è e la sua sorgente; niente scala delle zone di lancio (nodo 81). L'aggancio dall'HUD di una voce d'aria (§5.1, punto 3) va all'IRST.
+> 5. **Lista aria e pagina ВОЗД.** (MFD sinistro, §5.2, §3.6): le tracce dell'IRST e quelle ricevute da terra (02 §6.3), coi filtri TUTTI, CACCIA, GRANDI, ELICOTTERI, SCONOSCIUTI; stato dell'IRST (settore, scansione, aggancio, laser). **Il tipo è «ignoto» finché non si identifica** (IFF, IRST da vicino, occhio); l'oggetto vero non si mostra mai.
+> 6. **IFF Parol', interrogazione** (`/`): risponde solo chi ha il Parol' (dossier 32 §7.3: nel 1986 i MiG-29 e i mezzi sovietici che lo hanno; i MiG-21 della NVA e i civili no; la NATO mai). Chi non risponde resta «ignoto»: **non diventa «nemico»**. L'interrogazione **emette** (§6.1): entra in `emette()` e la sentono gli ascoltatori di `DifesaAerea` come un emettitore in più (che cosa ne sentisse la NATO non si è trovato: STIMA dichiarata), e va nel debriefing.
+> 7. **Firma ed emissioni**: IRST e casco non emettono e non li sente nessuno; il telemetro laser nel 1986 non lo sente nessuno (33 §4.1); l'IFF sì.
+>
+> **Regola:** `sensori_078`, spenta per i nastri < 0.78 e fuori dal nastro; con la regola spenta `` ` `` e `/` scrivono «NON COLLEGATO» come alla 0.77. Il pilota di prova non usa IRST, casco né IFF: l'impronta non dovrebbe cambiare; se cambia (per esempio perché l'HUD legge una traccia), misura e scrivi perché.
+>
+> **Ricerca (voce Q1 del catalogo):** per falsi bersagli dell'IRST e tempo di designazione dal casco puoi cercare documentazione pubblica, dicendolo nella consegna; quello che non si trova resta STIMA dichiarata. Settori dell'N010 e refrigerante dei cercatori sono dei nodi 80 e 81.
+>
+> **Filtro:** livello di gioco, §2: soglie, campi e tempi presi dai dossier, non modelli di sistemi veri. **Se una risposta viene bloccata, quel pezzo si ferma e si riferisce, senza riformulare né spostarlo.**
+>
+> **Prove:**
+> - portata dell'IRST in coda e di fronte contro la tabella del 33 §3.2, con aria limpida e fosca; una nube sulla linea di vista; il Sole nel campo;
+> - telemetro dentro e fuori portata (traccia con e senza distanza); inseguimento oltre la velocità angolare; memoria e perdita;
+> - ВС, ОПТ, ШЛЕМ: aggancio dentro e fuori dalla fascia, dal cerchio, dall'anello; il casco ai suoi limiti e alla sua velocità; nessun passaggio verso terra;
+> - IFF: risponde chi ha il Parol', non risponde chi non lo ha, resta «ignoto»; l'interrogazione ascoltata e nel debriefing; IRST e casco non ascoltati;
+> - lista aria coi filtri; il tipo che resta ignoto;
+> - la pagina ВОЗД. dentro l'MFD e le scritte dell'HUD in ATT-VOZ senza sovrapposizioni, avvisi compresi, come le prove della 0.76.1 e della 0.77.1;
+> - determinismo; nastri di riferimento fedeli; impronta misurata.
+>
+> **Manuale:**
+> - volume 1: capitolo 2 (comando IRST, pagina ВОЗД.), capitolo 3 (ATT-VOZ, modi vicini), il capitolo dei sensori o un paragrafo nuovo per IRST, casco e IFF, appendice A, mascherina e scheda comandi;
+> - volume 2: C4 (firma IR degli aerei), la scheda dell'IRST e del casco, C5 per l'IFF che emette, B_sigle;
+> - `A1_motore.md` §A1.3.7–§A1.3.8: le tabelle delle regole sono ferme alla 0.73.0; portale alla 0.78.0 (`effetti_074`, `carico_075`, `aggancio_076`, `guidate_077`, `correzioni_0771`, `sensori_078`);
+> - gli indici dei tre volumi con la versione giusta; glossario per i termini nuovi.
+>
+> **Da sistemare passando** (visti dalla 0.77.1, voci D27 e P7 del catalogo): l'aiuto del selettore STAZ. (`volo_comandi.cpp`, «NON COLLEGATO … ARRIVA COL NODO 76») che è collegato dalla 0.76; gli indici del manuale fermi alla 0.77.0.
+>
+> **Finito vuol dire:**
+> - `engine/costruisci.sh` verde;
+> - impronta misurata e scritta;
+> - nastri fedeli; un nastro nuovo `v0.78.0_pilota.prz` con la riga per il `LEGGIMI.txt`;
+> - sezione del nodo nel README;
+> - consegna in `nodo_78_consegna.md`, con le istantanee dell'HUD in ATT-VOZ (ВС, ОПТ, ШЛЕМ) e della pagina ВОЗД., i numeri nuovi con la loro natura e le voci «visto e non toccato».
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -414,3 +470,7 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 9/11/2026 | Catalogo dei lavori aperti, procedura dei nodi e percorso in `docs/09_catalogo_e_percorso.md`; l'ordine delle tappe dopo il nodo 84 è una proposta da confermare | G | docs/09 |
 | 9/11/2026 | Numerazione giusta delle voci di prima: IFF Parol' al nodo 78, IFF PERICOLO all'80, Alarmrotte e armi NATO all'82, difese amiche (Gotha, RDT, Wünsdorf) all'84 | — | 08 §8 |
 | 10/11/2026 | Nodo 77 unito e verificato (b4531b6, v0.77.0): 564 prove, impronta B11DD66B7D36DB3C invariata, 15 nastri di riferimento e «Porta aperta» fedeli, nastro nuovo `v0.77.0_pilota.prz` rifatto identico; manuale nei tre volumi | — | README |
+| 10/11/2026 | Correzione 0.77.1 unita e verificata (v0.77.1): il cursore dell'HUD si ferma al bordo del vetro, a −11,5° (regola `correzioni_0771`, PROPOSTA DI GIOCO); gli avvisi lunghi vanno a capo e in ПРГ non coprono la scala; «·» e «…» nel carattere a fosforo; commenti e manuale allineati alle misure. Nessun dato d'arma cambiato; 567 prove, impronta B11DD66B7D36DB3C invariata, 15 nastri e «Porta aperta» fedeli, nastro nuovo `v0.77.1_pilota.prz` rifatto identico | G | README |
+| 10/11/2026 | Kh-58: le due misure di velocità coi loro nomi. Col profilo di volo del gioco picco 590 m/s (40 km da 200 m), 669 (70 km da 5 km), 735 (70 km da 10 km); in volo livellato senza profilo 566, 699, 772. Corregge la riga del 9/11 («699 da 5 km» era la livellata) e il 780 dei documenti. STIMA tarata, misurata | S | 0.77.1, `kh58.toml` |
+| 10/11/2026 | Istruzioni del nodo 78 (IRST e casco). Bit 53–58 del nastro già del nodo 76, liberi 60–63; IFF del Prizrak solo Parol' (la riga dell'8/11 diceva «nodo 80»: è il 78; l'IFF PERICOLO resta all'80) | — | §6 |
+| 10/11/2026 | Base dell'IRST: OLS-27 (50 km in coda, 15 di fronte, telemetro 0,3–3 km in aria [M]), un sistema solo coi suoi limiti; decisione dell'orchestratore, da confermare dall'utente (l'alternativa è il KOLS, 15 km in coda) | D, G | 33 §3.2, nodo 78 |
