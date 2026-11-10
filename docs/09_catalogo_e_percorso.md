@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato al 10/11/2026: motore alla **0.78.1** in `main`, nodo 78 chiuso e vetro dell'HUD disegnato; il prossimo è il nodo 79 (cannone). Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato al 10/11/2026: motore alla **0.79.0** in `main`, nodo 79 chiuso (cannone GSh-301); il prossimo è il nodo 80 (radar aria-aria). Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -85,7 +85,7 @@ Ordine A, deciso dall'utente l'8/11/2026 (`docs/08` §8). Le istruzioni dei nodi
 |---|---|---|---|---|
 | B77 | 77 | Guidate aria-superficie: Kh-29T e KAB-500Kr (TV), KAB-1500L, Kh-58 col localizzatore e la memoria, codici laser. Kh-29L fuori dal carico | 73–76 | **chiuso, v0.77.0**: 564 prove, impronta invariata, nastri fedeli |
 | B78 | 78 | IRST e casco: firma IR degli aerei, modi ВС, ОПТ, ШЛЕМ, Фи0, telemetro, lista aria, pagina ВОЗД., IFF Parol' che emette. Regola `sensori_078` | 76 | **chiuso, v0.78.0**: 584 prove, impronta invariata, nastri fedeli |
-| B79 | 79 | Cannone GSh-301: modi, calore, acqua, usura, nastri, mira con le sorgenti, sportello AUTO, rinculo, guasti, vampata e rumore. Regola `cannone_079` | 73–76, 78 | DA FARE |
+| B79 | 79 | Cannone GSh-301: modi, calore, acqua, usura, nastri, mira con le sorgenti, sportello AUTO, rinculo, guasti, vampata e rumore. Regola `cannone_079` | 73–76, 78 | FATTO con la 0.79.0 (10/11/2026): 615 prove, nessun bit nuovo sul nastro; restano D35–D40 |
 | B80 | 80 | Radar aria-aria sul modello dell'N010 (anacronismo dichiarato): ОБЗ, СНП, РНП, АТК, settori, potenza ridotta, emissione ascoltata, ЗРП; IFF PERICOLO; il comando PUL. Regola `radar_080` | 78, 79 | DA FARE |
 | B81 | 81 | Missili aria-aria: R-60M, R-13M, R-73, R-27R; aggancio del cercatore, ПР e zone, lancio dalle baie. Regola `aria_aria_081` | 75, 78, 80 | DA FARE |
 | B82 | 82 | Armi e IA NATO: caccia con AIM-9, AIM-7 e cannone, Nike, Patriot, corto raggio, colonne che sparano; RWR dei caccia; radar che si spengono contro la Kh-58; reazione al missile visto | 73, 74 | DA FARE |
@@ -165,6 +165,12 @@ Questioni da sciogliere dentro i nodi:
 | D32 | Eventi d'ascolto: «Relyef identificato» e «Il Relyef è stato ascoltato per … s» escono per qualunque apparato; `ascolta` dà un solo nome se due apparati sono sentiti insieme | consegna 78 | DA FARE con una regola (cambia il testo degli eventi dei nastri) |
 | D33 | HUD: la marca della guida d'atterraggio a un punto dalla riga d'avviso; un avviso lungo interrompe la fascia di ВС e il cerchio di ОПТ, e passa sopra la linea dell'orizzonte | consegna 78 | IN PARTE con la 0.78.1: la marca della guida non si sovrappone più all'avviso. Orizzonte, fascia di ВС e cerchio di ОПТ sotto un avviso lungo restano: l'alternativa (fascia e cerchio a tratti ai lati dell'avviso) cambia un simbolo e la decide l'utente |
 | D34 | IRST senza guasti né danni (non è un apparato dell'avionica, nessun raffreddamento); col brandeggio dei tasti l'anello del casco non arriva ai 20°/s | consegna 78 | DA FARE (F1) |
+| D35 | Cannone: pause, 3 s fra le raffiche e limite dei 3/4 stanno nel calcolatore di bordo; con la pausa a 40 la canna non arriva a 60, quindi l'autoaccensione succede solo a calcolatore spento o guasto, in АВТ. Alternative: soglia di pausa più alta, o una probabilità anche sotto i 60 | consegna 79 | DA DECIDERE (utente): tenere così o cambiare |
+| D36 | Il designato d'aria e quello di terra restano accanto (`designato_cannone()` sceglie con ВОЗД.–ЗЕМЛЯ): unirli cambierebbe `designato()`, che indice e consenso delle bombe leggono. La croce mobile non anticipa il moto del bersaglio | consegna 79 | DA FARE col nodo 81, dietro la sua regola |
+| D37 | Il motore del nodo 74 dà «fuori uso» a un carro anche per colpi da 30 mm alle parti esterne (ottiche, cingoli), e per `Colonne` fuori uso vuol dire relitto: in una prova un M1 preso da un OFZ è finito così | consegna 79 | DA FARE: distinguere l'immobilizzato dal relitto (con una regola) |
+| D38 | Proietti da 30 mm: `colpo_strutture` non è chiamato (le tabelle sono per testata); il colpo nemico nella cassetta non c'è (manca la sagoma); usura e acqua non passano da una sortita all'altra; oltre 12 s di volo i colpi si perdono in aria (da 500 m in volo livellato non toccano terra) | consegna 79 | DA FARE; l'usura con la carriera |
+| D39 | HUD in ВПУ affollato: il riquadro del nodo 76 sta sopra la scala di beccheggio; ПР e ОТВ spostati ai lati (±58 punti). `osservazioni()` del debriefing tiene al più due note, e la riga del cannone può restare fuori | consegna 79 | DA DECIDERE con l'utente (il disegno d'insieme), insieme a D33 |
+| D40 | Il suono del colpo del cannone è provvisorio (`colpo_metallo`, un colpo sì e uno no): manca una registrazione vera. Non provati con una prova loro: la configurazione di firma `sportello_cannone`, l'abbattimento di un volo del calendario, il fuoco da OFZ nell'erba | consegna 79 | DA FARE (audio: M1) |
 
 ### 4.E Mondo e intelligenze
 
@@ -319,7 +325,7 @@ Ogni dossier ha il suo elenco di lacune (sezione finale o tabella «pronto / man
 | Sigla | Lacuna | Dossier | Serve a |
 |---|---|---|---|
 | Q1 | Tempi d'aggancio, settori dell'N010, falsi bersagli dell'IRST, designazione dal casco, durata del refrigerante | 33 §6 | 78, 80 |
-| Q2 | Resistenza dello sportello, gas nei motori, dispersione della raffica, salita alla cadenza | 33 §6 | 79 |
+| Q2 | Resistenza dello sportello, gas nei motori, dispersione della raffica, salita alla cadenza | 33 §6 | 79: cercato in rete il 10/11/2026 senza trovare numeri, restano STIMA dichiarata |
 | Q3 | Spinte e resistenze dei missili, volo guidato dell'R-73, AKU-470 | 29 §15 | 81 |
 | Q4 | Limiti di g, cercatori, inviluppi delle armi NATO; ricariche; autorizzazione al fuoco in pace | 30 §10 | 82 |
 | Q5 | Chaff, bengala, disturbatori (ALQ, Gardeniya, Sorbtsiya); sensibilità della Beryoza | 02, 06, 31 | 83 |
@@ -375,7 +381,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 | Nodo | Prima del codice | Voci del catalogo che chiude |
 |---|---|---|
 | 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, confermata dall'utente | B78, I1 (IRST, IFF), D27, D30, P7 |
-| 79 | istruzioni scritte il 10/11 (`docs/07` §6); Q2; B3 deciso (un grilletto solo); il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
+| 79 | **fatto il 10/11/2026 (v0.79.0)**; istruzioni scritte il 10/11 (`docs/07` §6); Q2; B3 deciso (un grilletto solo); il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
 | 80 | Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
 | 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
 | 82 | Q4; decidere C10 | B82, B7, B9, B10, D19 in parte |
@@ -437,7 +443,7 @@ O4, I7, C6, C9, N4, N5 se l'utente porta gli eseguibili, l'ultima rilettura del 
 ## 6. Che cosa serve dall'utente, in ordine
 
 1. Adesso: A14 (i file non tracciati); D28.
-2. Prima del nodo 79: niente (B3 deciso il 10/11).
+2. Prima del nodo 80: niente di obbligato; D35 (l'autoaccensione del cannone) e D39 (l'HUD in ВПУ) quando si vuole.
 3. Prima del nodo 82: C10 (parte NATO).
 4. Prima del nodo 84: C2 e C10 (parte amica).
 5. Alla fine del programma armi: C12 (l'ordine delle tappe 2–10) e una sessione di verifiche a mano.
