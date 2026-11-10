@@ -585,6 +585,61 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > Niente commit, tag o push.
 
+#### Nodo 82 — Armi e reazione NATO (0.82.0)
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi, dalla 0.76.0; invariata fino alla 0.81.0), poi:
+>
+> **Compito:** dare alla NATO armi vere e una reazione coerente: i caccia con missili e cannone e con un avvisatore radar, le difese terra-aria che oggi mancano, il corto raggio e le colonne che sparano, tutto con traiettoria vera nel motore balistico del nodo 73 e con gli effetti del nodo 74, sotto le regole d'ingaggio del dossier 30 §8. Chiude per la parte NATO la voce D19 (fuoco dei caccia: esito senza traiettoria). Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** dossier 30 per intero (§2 reparti, §3 aria-aria, §4 medio e lungo raggio, §5–§6 corto raggio e armi leggere, §7 sensi e tempi, **§8 dottrina e schema**, §9 scorte, §10), 23 §3 (polizia dell'aria, QRA, identificazione a vista) e §8.1 (i quattro valori), 31 (effetti sul Prizrak), 04 §2 e §4 (HAWK, rete), 06 §3 (escalation, civili); le consegne e le sezioni del README dei nodi 73, 74, 77 (Kh-58 e radar bersaglio), 79 (cannone, proietti, colpi sugli aerei), 80 (emissioni di bordo, «chi è agganciato lo sa»), 81 (missili aria-aria: `aria_aria.*`, esito sull'aereo, `CalendarioAereo::danneggiato`, il gancio lasciato per questo nodo); `data/armi/` (`mim23b.toml`, `FORMATO.md`), `app/difesa.*`, `caccia.*`, `colonne.*`, `voli_vivi.*`, `traffico_aereo.*`, `prove.*`, `danni_mondo.*`, `nucleo/armi.*`; `docs/09` alle voci B82, B7, B9, B10, B11, D19, D37, D43, D49, D50, D51, C10.
+>
+> **Già deciso, da non rifare:**
+> - **Lo schema pace / allerta / guerra è quello del dossier 30 §8.2**, coi suoi ritardi, come PROPOSTA DI GIOCO dichiarata (voce C10, parte NATO: accettata dall'orchestratore il 10/11/2026 perché coincide con la natura delle missioni; l'utente può cambiarla). Il gioco sta quasi sempre nella colonna «pace»: i SAM inseguono e non sparano, i caccia identificano e scortano e **non sparano mai**, il corto raggio è in caserma, **l'autodifesa c'è sempre** (chi è attaccato risponde subito), l'autorizzazione al fuoco dei caccia non arriva entro la missione. Le colonne «allerta» e «guerra» si raggiungono con l'escalation che c'è già (06 §3) e coi ritardi della tabella. «Lo si segue e non si spara»: in WEAPONS TIGHT un aereo basso e non identificato si riferisce alla rete, non si ingaggia.
+> - **Il Prizrak deve uscirne meglio per i sensori, non per un `p_colpo`** (30 §10.1): radar, cercatori e occhi lo vedono secondo la sua firma coi modelli che ci sono; niente probabilità di colpire scontata a mano. I limiti veri delle armi restano: nessuna si allarga né si stringe perché farebbe comodo.
+> - **Niente contromisure** (chaff, bengala, disturbo: nodo 83) e **niente difese del Patto** (nodo 84). Qui serve solo il gancio: ogni missile dice che guida ha e che cosa lo ingannerebbe, come dato per il nodo 83.
+> - **Il Rapier è fuori**: fuori settore, e la sua ricerca si fermò su un filtro (30 §10.3). Non lo cerchi e non lo fai.
+> - **Il traffico civile colpito per errore** (E5, F18) non è di questo nodo: non impedirlo nel codice (un'arma colpisce ciò che incontra), ma regole, conseguenze e identificazione arrivano dopo il nodo 84.
+>
+> **Che cosa fare, in quest'ordine di priorità** (se non arrivi in fondo, fermati a un punto intero e dillo: meglio tre parti finite che cinque a metà):
+> 1. **Formato e dati** (B11, B7): le armi NATO in `data/armi` con le chiavi che mancano secondo il 30 §10.2, al livello che serve al comportamento: guida `ir` (già viva dal nodo 81), `sar` con l'illuminatore del caccia che deve tenere l'aggancio, `comando_vista` e `comando_sar` per le armi a linea di vista (il missile si perde se chi punta perde il bersaglio), `[[stadi]]` o lancio con velocità iniziale per il Nike, i cannoni col formato del nodo 79. Ogni valore con fonte e confidenza del dossier o STIMA dichiarata. Lotto: AIM-9L/M, AIM-7F/M, Sky Flash solo se il FGR.2 è nel teatro del gioco; M61 e gli altri cannoni d'aereo; Nike Hercules, Patriot; Roland 2, Chaparral, Stinger, Redeye, Gepard, Vulcan; armi leggere di reparto.
+> 2. **I caccia** (`caccia.*`): armi vere al posto dell'esito senza traiettoria; scelta dell'arma per distanza e aspetto; il radar di bordo che illumina per l'AIM-7; il cannone; scorte del 30 §9. **RWR dei caccia**: chi è agganciato o illuminato dal Prizrak lo sa (il gancio dei nodi 80 e 81, D43) e reagisce secondo lo stato: in pace riferisce e manovra per difendersi, non spara salvo autodifesa dopo un lancio contro di lui. **Reazione al missile visto** (fumo, fiamma, avviso del gregario): manovra evasiva al livello di gioco. **D49**: caccia della reazione ed E-3 colpiti cadono o rientrano danneggiati secondo l'esito del nodo 81; un volo del calendario danneggiato devia e atterra al campo più vicino invece di continuare il suo piano.
+> 3. **SAM a medio e lungo raggio** (`difesa.*`): Nike Hercules e Patriot accanto all'HAWK, coi sensori, i tempi del 30 §7, i bersagli contemporanei e le scorte e ricariche del §9; **i radar che si spengono contro la Kh-58** (chi vede il lancio antiradar, con che ritardo, per quanto resta spento: STIMA dichiarata); **B10**: l'illuminatore dell'HAWK che può agganciare l'eco sbagliata fra due vicine.
+> 4. **Corto raggio e colonne**: Roland, Chaparral, Gepard, Vulcan, squadre Stinger e Redeye coi loro sensi (radar proprio, FAAR via radio, occhi), l'identificazione a vista, i tempi e le scorte; le colonne e i reparti che rispondono con le armi di reparto **solo se attaccati o su ordine**. In pace sono in caserma: nel teatro compaiono in posizione solo in allerta e in guerra, coi ritardi della tabella.
+> 5. **D37**: un carro colpito alle parti esterne da proietti leggeri è **immobilizzato**, non relitto; `Colonne` distingue i due stati (dietro la regola).
+> 6. **B9**: l'eco del missile del Prizrak e l'avvistamento della fiamma entrano nella catena delle prove e nel debriefing (in parte fatto dal nodo 81: completa e prova quello che manca, D50).
+> 7. **Esiti sul Prizrak**: colpi e schegge delle armi nuove coi danni per componenti del nodo 74 e del 31; avvisi in cabina che ci sono (SPO-15 per i radar che illuminano; **nessun avvisatore di lancio nuovo**: è del nodo 83); debriefing che dice chi ha sparato, con che cosa, da dove e perché gli era permesso.
+>
+> **Regola:** `nato_082`, spenta per i nastri < 0.82 e fuori dal nastro: con la regola spenta caccia, difese e colonne fanno quello che fanno alla 0.81.0. Nessun bit nuovo sul nastro (non ci sono comandi nuovi del pilota). **Il pilota di prova sgancia una bomba**: con l'autodifesa e i tempi nuovi l'impronta **può cambiare**. Misurala; se cambia, scrivi passi, esito, voto e perché, e controlla che con la regola spenta resti `B11DD66B7D36DB3C`.
+>
+> **Ricerca (voce Q4 del catalogo):** limiti di carico, campi dei cercatori, inviluppi, tempi di ricarica: puoi cercare documentazione pubblica, dicendolo; quello che non si trova resta STIMA dichiarata e tarata sul comportamento (velocità e tempi pubblicati, percentuali di colpi storiche del 30 §10.1 contro bersagli normali).
+>
+> **Filtro:** nodo esposto come il 77 e l'81. Il livello è quello di gioco del piano §2 e del progetto 08 §2: punto materiale con spinta e resistenza, la navigazione proporzionale che c'è, guida a comando come linea di vista semplice, soglie e tempi dei dossier; **nessuna legge di guida più fine, nessun dettaglio di cercatori, spolette o testate oltre ciò che serve al comportamento in gioco**. **Se una risposta viene bloccata da un filtro di sicurezza, quel pezzo si ferma e si riferisce. Non si riformula, non si divide e non si sposta in un'altra sessione per farlo passare.** Il resto del nodo va avanti solo se non dipende da quel pezzo, e la consegna dice che cosa manca.
+>
+> **Prove:**
+> - ogni arma nuova: velocità, portata e tempo di volo contro i numeri del dossier; perdita della guida quando chi illumina o punta perde il bersaglio; autodistruzione; scorte e ricarica;
+> - lo schema: in pace nessuno spara a un Prizrak che non attacca, per quanto visto (SAM che inseguono, caccia che scortano); il sito attaccato risponde subito; gli altri passano a TIGHT coi ritardi; allerta e guerra coi loro stati; «lo si segue e non si spara»;
+> - i caccia: scelta dell'arma, illuminazione tenuta e persa, cannone, RWR (agganciato dal Prizrak: lo sa e reagisce), reazione al missile visto, scorte finite; un caccia e un E-3 colpiti (D49), un volo del calendario danneggiato che devia e atterra;
+> - Nike e Patriot: tempi, bersagli contemporanei; radar spento contro la Kh-58 e riacceso; B10;
+> - corto raggio: ognuno col suo senso (radar, radio, occhi), di giorno e di notte, con nubi; le colonne che rispondono solo se attaccate;
+> - D37: carro immobilizzato e carro relitto;
+> - il Prizrak a bassa firma contro lo stesso profilo volato da un bersaglio di firma normale: la differenza viene dai sensori (distanze di scoperta e d'aggancio), non da una probabilità;
+> - danni sul Prizrak per ogni famiglia d'arma; debriefing;
+> - determinismo (due corse uguali bit per bit con fuoco NATO); **un nastro registrato con un ingaggio e rigiocato fedele**; regola spenta bit per bit; nastri di riferimento fedeli; impronta misurata.
+>
+> **Manuale:**
+> - volume 1: il capitolo delle minacce e della difesa aerea (che cosa spara, quando, e come si evita che succeda), il capitolo della firma dove cambia, debriefing; appendici se serve; mascherina e scheda comandi invariate (nessun tasto nuovo: dillo);
+> - volume 2: le schede delle armi NATO e lo schema d'ingaggio con la PROPOSTA DI GIOCO dichiarata, `A1_motore.md`, danni;
+> - volume 3: reparti e armi NATO del 1986, regole d'ingaggio in pace coi casi storici del dossier; indici dei tre volumi e glossario.
+>
+> **Finito vuol dire:**
+> - `engine/costruisci.sh` verde;
+> - impronta misurata e scritta (con la regola accesa e spenta);
+> - nastri fedeli (i 22 di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz`); un nastro nuovo `v0.82.0_pilota.prz` con la riga per il `LEGGIMI.txt`;
+> - versione 0.82.0 e sezione del nodo nel README;
+> - consegna in `nodo_82_consegna.md`, con le istantanee (un caccia che lancia visto da fuori, un SAM nuovo in volo, un pezzo a corto raggio che spara, SPO-15 e cabina sotto illuminazione, debriefing con chi ha sparato), la tabella delle armi misurate nel gioco contro i dossier, lo schema com'è nel codice, i numeri nuovi con la loro natura, le ricerche fatte, che cosa della lista di priorità è finito e che cosa no, le scelte tue da guardare e il «visto e non toccato».
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -706,3 +761,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 10/11/2026 | Nodo 81 unito e verificato (v0.81.0): missili aria-aria R-27R (eiettore), R-73 e R-60M (trapezio laterale, finzione dichiarata), R-13M fuori dal carico; cercatore che aggancia prima del lancio, zone misurate col missile del gioco, esito sull'aereo, rottami e resti fra le prove; designato unico (D36) e radar stabilizzato (D45). Build da zero dell'orchestratore: 668 prove, impronta `B11DD66B7D36DB3C` invariata, 23 nastri fedeli su 23, nastro nuovo identico. Nessun bit nuovo sul nastro. Nessun blocco del filtro | D | 0.81.0, `prova_a_mano/consegne/nodo_81/` |
 | 10/11/2026 | Regola `aria_aria_081`, spenta per i nastri < 0.81. Due prove di prima toccate per il D45, senza cambiare soglie (`prove_radar_d42.cpp`: tolto il centro abbassato a mano; `prove_radar_bordo.cpp`: centro alzato di 5°). Una riga nel nucleo: `guida_cercatore` comprende `ir` | D | `regole.hpp`, `nucleo/armi.hpp` |
 | 10/11/2026 | Visto col nodo 81 e rimandato: scelte da guardare (D47), zone generose di fronte e in basso (D48), aerei colpiti che non cadono (D49, col nodo 82), cose non provate (D50), difetti visti e non toccati (D51) | — | docs/09 D47–D51 |
+| 10/11/2026 | C10, parte NATO: lo schema pace / allerta / guerra del dossier 30 §8.2 coi suoi ritardi è la base del nodo 82, come PROPOSTA DI GIOCO dichiarata; accettato dall'orchestratore perché coincide con la natura delle missioni (in pace nessuno spara salvo autodifesa), l'utente può cambiarlo | — | 30 §8.2, docs/09 C10 |
+| 10/11/2026 | Istruzioni del nodo 82 (armi e reazione NATO): regola `nato_082`; ordine di priorità caccia, SAM, corto raggio e colonne; dentro anche D37, D49, B9, B10, i radar che si spengono contro la Kh-58; fuori contromisure (83), difese del Patto (84), Rapier, regole sul civile colpito (F18). L'impronta può cambiare con la regola accesa: va misurata | — | §6 |

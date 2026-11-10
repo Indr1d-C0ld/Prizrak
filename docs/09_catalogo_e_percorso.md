@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato al 10/11/2026: motore alla **0.81.0** in `main`, nodo 81 chiuso (missili aria-aria, designato unico, radar stabilizzato); il prossimo è il nodo 82 (armi e ingaggio NATO). Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato al 10/11/2026: motore alla **0.81.0** in `main`, nodo 81 chiuso (missili aria-aria, designato unico, radar stabilizzato); il nodo 82 (armi e reazione NATO) è avviato, istruzioni in `docs/07` §6. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -122,7 +122,7 @@ Questioni da sciogliere dentro i nodi:
 | C7 | Antenne di RFE/RL come bersagli politici | 19 | con le missioni |
 | C8 | Identificazione possibile senza guardare (le voci stanno nel proprio raggio) | mem, nodo 21 | con la ricognizione |
 | C9 | TCA: mano e selettore sotto la base | mem, nodo 46 | con la rifinitura |
-| C10 | Schema pace / allerta / guerra del dossier 30 §8.2; regole d'ingaggio e probabilità di fuoco del dossier 32 §6 e §8.5 | 30, 32 | nodi 82 e 84 |
+| C10 | Schema pace / allerta / guerra del dossier 30 §8.2; regole d'ingaggio e probabilità di fuoco del dossier 32 §6 e §8.5 | 30, 32 | parte NATO: accettata com'è per il nodo 82 (10/11/2026), l'utente può cambiarla; parte del Patto: prima del nodo 84 |
 | C11 | Limite strutturale di 1,5 t per baia | 03 | DA VERIFICARE se il nodo 75 l'ha fissato |
 | C12 | L'ordine delle tappe dopo il nodo 84 (§5) | questo documento | alla fine del programma armi |
 | C13 | Quando dichiarare la 1.0.0 (vertical slice, visione §16) | V | tappa 2 |
