@@ -437,6 +437,9 @@ Riferimento VoloProva::riferimento_guida(const Ordigno& b, Riferimento& bersagli
             const double lh = std::max(std::hypot(l[0], l[1]), 1.0);
             return {true, b.x + l[0] / lh * 10000.0, b.y + l[1] / lh * 10000.0, b.z + 10000.0 * std::tan(SALITA_KH58_DEG * G), 0.0, 0.0, 0.0};
         }
+        // 0.81: i missili aria-aria (volo_aria_aria.cpp)
+        case Famiglia::aria_ir:
+        case Famiglia::aria_sar: return riferimento_aria(b, g, bersaglio, dt);
         default: return macchia;
     }
 }

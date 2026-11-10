@@ -31,7 +31,7 @@ si rivede uguale.
 | Effetto grafico per evento (suolo, aria, acqua, nube, incendiaria) | *nel gioco*, solo disegno | nodo 74 |
 | Cariche cave delle sottomunizioni, cassette | *fuori* (registro di `docs/07` §7, decisione dell'utente dell'8/11/2026) | — |
 | Proietti del cannone sul bersaglio (perforanti, esplosivi incendiari) | *nel gioco* dalla 0.79: OFZ e BR con la loro testata nel motore delle schegge e del soffio; BT e aerei con regole di gioco dichiarate (sotto) | 0.79.0 |
-| Anelli di barre degli aria-aria contro gli aerei | *nel gioco* nella difesa, ma nessun aria-aria spara ancora (nodo 81) | nodo 74 |
+| Anelli di barre degli aria-aria contro gli aerei | *nel gioco* nella difesa; dalla 0.81 i missili aria-aria del Prizrak decidono l'esito sull'aereo con una probabilità sulla distanza dello scoppio, non con le schegge sulle sagome (capitolo D3, §D3.3.6) | nodi 74 e 81 |
 
 La regola è `effetti_074` in `RegoleVolo`: accesa di serie, spenta per i nastri di prima della 0.74 (`ScenaReplay`), non scritta sul
 nastro. Spenta, ogni cosa va come alla 0.73: tabelle per distanza, `p_schegge`, TNT della KAB a 159 kg.

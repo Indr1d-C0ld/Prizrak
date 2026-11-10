@@ -17,7 +17,7 @@ namespace prizrak {
 
 // Come si aggancia un'arma (08 §3.7): TV prima del lancio sull'immagine del cercatore; laser durante la caduta (le KAB) o prima del lancio col
 // laser acceso (i missili); antiradar prima del lancio dal localizzatore. Le altre non sono di questo nodo
-enum class Famiglia : std::uint8_t { nessuna, tv, laser_dopo, laser_prima, antiradar };
+enum class Famiglia : std::uint8_t { nessuna, tv, laser_dopo, laser_prima, antiradar, aria_ir, aria_sar };   // le ultime due dal nodo 81 (app/aria_aria.*): `famiglia()` non le dà mai
 Famiglia famiglia(const DatiArma& d);
 bool e_missile(const DatiArma& d);   // ha un motore: si lancia dall'eiettore AKU-58 (Kh-29, Kh-58)
 

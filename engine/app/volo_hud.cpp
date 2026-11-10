@@ -839,7 +839,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (regole_.sensori_078 && sensori_dati_) {
         // 0.78: il modo di combattimento vicino e l'IRST, quando è acceso: la finestra in cui cerca, l'aggancio, la memoria che resta
         if (modo_vicino_ == ModoVicino::shlem) stato("ШЛЕМ " + numero(anello_.az, 0, true) + " " + numero(anello_.el, 0, true));
-        else if (modo_vicino_ == ModoVicino::fi0) stato("ФИ0 SENZA CERC.");
+        else if (modo_vicino_ == ModoVicino::fi0) stato(famiglia_aa_scelta() == FamigliaAA::ir ? "ФИ0" : "ФИ0 SENZA CERC.");
         else if (modo_vicino_ != ModoVicino::nessuno) stato(nome_modo_vicino(modo_vicino_));
         if (irst_acceso()) {
             const TracciaIrst* ag = irst_.agganciata();

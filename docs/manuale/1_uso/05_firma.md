@@ -65,6 +65,7 @@ altrove, uguali in tutte le bande salvo l'aerofreno. **Frontale** vuol dire entr
 |---|---|---|---|---|---|---|
 | **Baie aperte** (anche mentre si muovono, 2,5 s) | `B` | ×10 | ×55 | ×55 | — | al traverso 774 m² invece di 14 |
 | **Torretta fuori** (anche mentre esce, 4 s) | `T` | ×1,3 | ×1,5 | ×5 | — | da sotto 0,87 m² invece di 0,17 |
+| **Porta laterale aperta** (dalla 0.81: il trapezio d'un R-73 o d'un R-60M, circa 3,5 s per un lancio) | `Spazio`, con la stazione L | ×2 | ×7 | ×7 | — | vale per i due lati insieme: il formato della firma è simmetrico (capitolo 9, §9.17.8) |
 | **Carrello fuori** | `C` | ×55 | — | ×55 | — | di fronte 1,7 m² invece di 0,03 |
 | **Flap** oltre 5° | `X`, `Y` | ×2,5 | ×2,5 fino a 60°, ×2 da 120° alla coda | ×2,5 davanti, ×2 dietro | — | di fronte 0,08 m² |
 | **Aerofreno**, oltre 5°, 20°, 35° | `W` | fino a ×10 | fino a ×2 di lato, ×3,2 dietro | — | fino a ×32, davanti | tutto aperto: di fronte 0,32 m², da sopra 5,5 (2,3 a 20°) |

@@ -297,7 +297,25 @@ az_deg = [0.0, 60.0]
 el_deg = [-10.0, 90.0]
 db = [6.021, 6.021, 6.021, 6.021, 6.021, 6.021, 6.021]
 
+# Porta d'una baia laterale aperta, col trapezio a rotaia e il missile nel flusso (nodo 81; il trapezio è FINZIONE dichiarata). Il dossier 01 §7.9
+# dà ×5–10 sul solo lato interessato: qui ×7 (+8,45 dB) di lato e da sotto. Il formato è simmetrico destra-sinistra, quindi vale per tutti e due i
+# lati anche se la porta aperta è una sola (STIMA [B], prudente). Di fronte ×2 (+3 dB), STIMA: la porta è piccola e il missile è sottile.
+[[configurazioni]]
+nome = "porta_laterale"
+az_deg = [0.0, 30.0]
+el_deg = [-10.0, 10.0]
+db = [3.010, 3.010, 3.010, 3.010, 3.010, 3.010, 3.010]
+[[configurazioni]]
+nome = "porta_laterale"
+az_deg = [30.0, 180.0]
+el_deg = [-90.0, 10.0]
+db = [8.451, 8.451, 8.451, 8.451, 8.451, 8.451, 8.451]
+[[configurazioni]]
+nome = "porta_laterale"
+az_deg = [0.0, 30.0]
+el_deg = [-90.0, -10.0]
+db = [8.451, 8.451, 8.451, 8.451, 8.451, 8.451, 8.451]
+
 # Non modellati (dossier 01 §7.9), lacune del formato o dei dati:
-# - baia laterale aperta (×5–10 sul solo lato interessato): il formato è simmetrico destra-sinistra;
 # - piloni esterni, sonda, portello del cannone: addendi in m², il formato ha solo fattori;
 # - vernice danneggiata per zona (−5/−10 dB di RAM): dipende dal modello dei danni.

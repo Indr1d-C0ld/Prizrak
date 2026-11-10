@@ -4,7 +4,7 @@
 // parametri comuni: bomba libera, frenata (paracadute o freno che si apre nel tempo), bomba guidata, missile, proietto.
 // Resistenza dal Cd per Mach sull'aria vera, spinta a fasi, guida in navigazione proporzionale con limite di g: semiattiva
 // (serve l'illuminatore sul bersaglio), laser (serve la macchia nel cono del cercatore) o a comando; tv e antiradar dal nodo 77,
-// col riferimento del cercatore. Le altre (ir, …) si leggono e si controllano, ma non guidano: arrivano coi nodi 78–81.
+// col riferimento del cercatore; dal nodo 81 anche ir, allo stesso modo. Le altre si leggono e si controllano, ma non guidano.
 // Due integrazioni: quella della 0.72 (Eulero semi-implicito a 1/240 s, ISA, niente vento, impatto col solo terreno),
 // tenuta bit per bit per i nastri di prima; quella della 0.73 (RK4 a 1/120 s, aria e vento del meteo, impatto su suolo,
 // acqua, tetti e pareti, penetrazione di Young, spolette a impatto, ritardo, prossimità e quota). Vulnerabilità a tabelle
@@ -26,7 +26,9 @@ enum class TipoArma : std::uint8_t { missile, bomba_guidata, bomba, frenata, pro
 // TV, il radar sentito o la sua memoria). Le altre si leggono soltanto (nodi 78–81)
 enum class TipoGuida : std::uint8_t { nessuna, sar, laser, comando, ir, tv, antiradar, banderuola, comando_vista, comando_sar };
 inline bool guida_attiva(TipoGuida g) { return g == TipoGuida::sar || g == TipoGuida::laser || g == TipoGuida::comando; }
-inline bool guida_cercatore(TipoGuida g) { return g == TipoGuida::tv || g == TipoGuida::antiradar; }   // nodo 77: guidano solo col riferimento
+// nodo 77: guidano solo col riferimento. Dal nodo 81 anche `ir`: il riferimento è il bersaglio che il cercatore tiene, e lo dà chi lancia
+// (app/aria_aria.*); senza, il missile va dritto. Restano solo lette, senza comportamento: banderuola, comando_vista, comando_sar, [[stadi]]
+inline bool guida_cercatore(TipoGuida g) { return g == TipoGuida::tv || g == TipoGuida::antiradar || g == TipoGuida::ir; }
 enum class TipoSpoletta : std::uint8_t { impatto, ritardo, prossimita, quota };
 
 struct DatiArma {

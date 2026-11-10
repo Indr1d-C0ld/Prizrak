@@ -289,6 +289,15 @@ memoria si riprende solo entro un fascio da dove lo si teneva.
 passaggio fra «incontro» e «coda» è un gradino, nascosto dentro la tacca; un F-15 a 136 km è oltre ogni scala del quadro, che arriva a
 80 km: l'eco c'è ma sta sul bordo. L'N010 vero aveva modi contro terra che qui non ci sono.
 
+**Dalla 0.81.0 (catalogo D45, regola `aria_aria_081`) la scansione è stabilizzata.** Fino alla 0.80.1 il settore di ricerca era riferito
+all'asse dell'aereo: a 10 000 m, col muso 6–7° sopra l'orizzonte, un aereo alla stessa quota stava sotto le quattro barre (±5,5°) e si
+perdeva avvicinandosi, e il centro andava abbassato a mano. Ora l'azimut del settore si misura dalla prua, in pianta, e l'elevazione
+dall'orizzonte (`angoli_scansione` in `radar_bordo.cpp`): il centro che il pilota comanda è un angolo sopra o sotto l'orizzonte e resta
+lì col muso su e in virata. I limiti meccanici dell'antenna restano dall'asse (±90°, −40°…+56°, in `RadarBordo::vede`): quel che esce
+da lì non si vede comunque. ВС (la fascia verticale) e l'aggancio restano riferiti all'asse. Col muso quasi verticale la prua non è
+definita, e si torna agli angoli dall'asse. Caso di prova: «il radar stabilizzato (D45)» in `prove_aria_aria.cpp`, e la prova del cielo
+vero in `prove_radar_d42.cpp`, che non abbassa più il centro.
+
 ## C1.4 Parametri
 
 ### C1.4.1 Le costanti del modello

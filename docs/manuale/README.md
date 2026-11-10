@@ -32,7 +32,7 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 
 ## Stato al 10/11/2026
 
-Il gioco è alla versione **0.80.1** (correzione 0.80.1: l'HUD riordinato in zone fisse, col centro libero, capitolo 3, §3.5; i comandi sull'unità dell'HUD, capitolo 2, §2.3; le colonne della pagina RCS; prima il nodo 80, il radar aria-aria sul modello dell'N010: PUL, ОБЗ, СНП, РНП, settori e potenza ridotta, emissione ascoltata, distanza al cannone, IFF PERICOLO: capitolo 9, §9.16, volume 2 §C1.3.11 e §C5.3.6, volume 3 capitolo 7; prima il nodo 79, il cannone GSh-301: raffiche nei tre modi, calore e pause, mira, sportello, rinculo, firma e prove; prima il nodo 78, sensori passivi aria-aria: IRST sul modello dell'OLS-27, modi di combattimento vicino, casco, lista aria, interrogazione IFF; gli avvisi dell'HUD fra i due nastri; con la correzione 0.78.1 il vetro dell'HUD disegnato).
+Il gioco è alla versione **0.81.0** (nodo 81, i missili aria-aria: R-27R dall'eiettore AKU-470, R-73 e R-60M dal trapezio a rotaia delle baie laterali, che è finzione dichiarata; il cercatore che aggancia prima del lancio da IRST, radar, casco e asse; le zone di lancio misurate col missile del gioco, ПР e ОТВ; l'aereo colpito che cade o resta danneggiato; il designato unico e il radar stabilizzato; l'R-13M fuori dal carico: capitolo 9, §9.17, volume 2 capitolo D3, volume 3 capitolo 7; prima la correzione 0.80.1: l'HUD riordinato in zone fisse, col centro libero, capitolo 3, §3.5; i comandi sull'unità dell'HUD, capitolo 2, §2.3; le colonne della pagina RCS; prima il nodo 80, il radar aria-aria sul modello dell'N010: PUL, ОБЗ, СНП, РНП, settori e potenza ridotta, emissione ascoltata, distanza al cannone, IFF PERICOLO: capitolo 9, §9.16, volume 2 §C1.3.11 e §C5.3.6, volume 3 capitolo 7; prima il nodo 79, il cannone GSh-301: raffiche nei tre modi, calore e pause, mira, sportello, rinculo, firma e prove; prima il nodo 78, sensori passivi aria-aria: IRST sul modello dell'OLS-27, modi di combattimento vicino, casco, lista aria, interrogazione IFF; gli avvisi dell'HUD fra i due nastri; con la correzione 0.78.1 il vetro dell'HUD disegnato).
 
 Volume 1: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della ricognizione, con quel che di esso
 è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio. Aggiornati alla 0.77.0 i capitoli delle armi
@@ -40,11 +40,10 @@ e della torretta (9 e 7), e alla 0.78.0 il capitolo delle armi coi sensori d'ari
 superate dai nodi 73–77 corrette. Ogni capitolo dice in fondo che cosa non c'è ancora, e l'indice del volume dice a che versione è.
 
 Volume 2: scritti A1–C7, E2–E6 e G, confrontati col codice della 0.72.6; **D1** (balistica, con le guidate della 0.77) e **D2**
-(spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0; in **C4** e **C5** la firma infrarossa degli aerei, l'IRST, il casco e l'IFF che emette (0.78.0); in **A1** le tabelle del nastro e delle regole alla 0.79.0; in **D1** il cannone e i suoi proietti (§D1.3.9) e in **E1** i loro effetti (0.79.0); in **G** il vetro dell'HUD e in **C7** la marca della guida d'atterraggio (0.78.1). **D3** (aria-aria) e **D4** (contromisure) sono da
-scrivere, coi nodi 81 e 83.
+(spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0; in **C4** e **C5** la firma infrarossa degli aerei, l'IRST, il casco e l'IFF che emette (0.78.0); in **A1** le tabelle del nastro e delle regole alla 0.79.0; in **D1** il cannone e i suoi proietti (§D1.3.9) e in **E1** i loro effetti (0.79.0); in **G** il vetro dell'HUD e in **C7** la marca della guida d'atterraggio (0.78.1). **D3** (aria-aria) è scritto alla 0.81.0; **D4** (contromisure) è da
+scrivere, col nodo 83.
 
-Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.79.0.
+Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.81.0.
 
-Il programma delle armi continua coi nodi 79 (cannone), 80 (radar aria-aria), 81 (missili aria-aria), 82 (armi
-e IA NATO), 83 (contromisure), 84 (difese e armi amiche). Gli indici dei volumi elencano tutti i capitoli previsti con le loro
+Il programma delle armi continua coi nodi 82 (armi e IA NATO), 83 (contromisure), 84 (difese e armi amiche). Gli indici dei volumi elencano tutti i capitoli previsti con le loro
 fonti.

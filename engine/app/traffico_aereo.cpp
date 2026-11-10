@@ -851,6 +851,15 @@ void CalendarioAereo::colpito(const std::string& nominativo, double t, const Vol
         }
 }
 
+void CalendarioAereo::danneggiato(const std::string& nominativo, double t) {
+    for (VoloCalendario& v : voli_)
+        if (v.attivo(t) && v.nominativo == nominativo && !v.colpito) {
+            v.imprevisto = Imprevisto::motore;
+            v.t_imprevisto = t;
+            break;
+        }
+}
+
 void CalendarioAereo::separa_livelli() {
     // In crociera ognuno ha la sua aerovia e il suo livello, ma due possono incrociarsi. Un controllore li avrebbe separati prima: 5 NM o 1000 ft (2000 sopra FL290). Dossier 23 §1.2
     constexpr double PASSO_S = 30.0, VEDE_M = 12000.0, FL290 = 8839.0, MILLE = 304.8;

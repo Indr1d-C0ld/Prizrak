@@ -1,6 +1,6 @@
 # A1 — Il motore: passo fisso, determinismo, interpolazione
 
-*Versione 0.73.0, 8/11/2026; le tabelle del nastro e delle regole (§A1.3.7, §A1.3.8) alla 0.79.0, 10/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
+*Versione 0.73.0, 8/11/2026; le tabelle del nastro e delle regole (§A1.3.7, §A1.3.8) alla 0.81.0, 10/11/2026 (alla 0.81 nessun bit nuovo sul nastro: liberi 60–63; la regola `aria_aria_081`). Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
 (`tools/stile/tavola10_fluidita.py`, descritta in `docs/01_tavole_di_prova.md`). Codice: `engine/nucleo/`,
 `engine/app/main.cpp`, `engine/app/replay.*`, `engine/app/regole.*`, `engine/app/scena_replay.cpp`.*
 
@@ -399,6 +399,7 @@ la versione del nastro basta a deciderle.
 | `cannone_079` | < 0.79 | il cannone GSh-301: raffiche nei tre modi, calore, acqua, pausa, autoaccensione e usura, proietti nel mondo coi loro effetti, mira fatta volando il proietto del gioco, sportello con resistenza e guasti, rinculo (`Aereo::forza_esterna`), vampata e rumore, prove; spenta, il grilletto apre lo sportello e dice «NON COLLEGATO» (volume 1, §9.15; §D1.3.9) |
 | `radar_080` | < 0.80 | il radar aria-aria sul modello dell'N010: scoperta a barre ОБЗ e СНП, РНП, АТК, settori e potenza ridotta, l'emissione ascoltata da terra e dagli avvisatori degli aerei, la sorgente «Р» della mira del cannone, i passaggi IRST ↔ radar e casco → radar, il comando PUL, l'IFF PERICOLO, il radar come apparato | PUL e IFF PERICOLO dicono «NON COLLEGATO», come la 0.79; nessun radar, nessun menu del radar sulla pagina ВОЗД. |
 | `correzioni_0801` | < 0.80.1 | la prova dell'ascoltatore che ha sentito il radar di bordo sale al grado 6 quando i secondi in aggancio bastano (prima restava al 5: una chiave vale una volta sola); i comandi sull'unità dell'HUD rispondono al clic (prima lì non c'era niente). Il riordino dell'HUD e la pagina RCS sono solo disegno, senza regola |
+| `aria_aria_081` | < 0.81 | i missili aria-aria (capitolo D3): R-27R dall'eiettore AKU-470, R-73 e R-60M dal trapezio a rotaia (finzione dichiarata), il cercatore che aggancia prima del lancio, le zone di lancio misurate col missile del gioco, ПР e ОТВ, l'illuminazione, l'esito sull'aereo, rottami e missile fra le prove; il bersaglio designato unico (`designato()`); la scansione del radar riferita all'orizzonte (`ComandoRadar::stabilizzato`). Spenta: i missili dicono «NON ANCORA COLLEGATA», `designato()` è quello di terra, il radar segue l'asse, come alla 0.80 |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre
@@ -476,7 +477,7 @@ accompagnano no.
 | Durata massima di un nastro | 5.184.000 (24 h) | passi | `replay.cpp:22` | — | STIMA |
 | Limiti di un nastro | stato 1 MiB; missione 256 KiB; regole 4096 B; scritte 64 B; 64 punti | — | `replay.cpp:20–24`, `:366` | — | STIMA |
 | Lavoro dell'analisi per passo | 10 | ms | `scena_replay.cpp:248` | — | STIMA |
-| Impronta del pilota di prova | B11DD66B7D36DB3C, 28.776 passi | — | `--istantanea-debriefing` | README del motore, nodo 76 (invariata fino alla 0.80.1) | — |
+| Impronta del pilota di prova | B11DD66B7D36DB3C, 28.776 passi | — | `--istantanea-debriefing` | README del motore, nodo 76 (invariata fino alla 0.81.0) | — |
 
 Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
 `replay.cpp` alla versione 0.78.0: nessuno script le genera.

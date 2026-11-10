@@ -59,11 +59,11 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 |---|---|---|
 | `B` | `baie` | baie aperte o chiuse (2,5 s) |
 | `L`, `Keypad Enter` | `laser` | laser acceso o spento: 40 s di calore, poi 60 s per smaltirlo |
-| `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude. Dalla 0.77 lancia anche le guidate: Kh-29T e KAB-500Kr col cercatore agganciato e le baie già aperte da voi, la KAB-1500L come la KAB-500L, la Kh-58 col radar agganciato in ПРГ, che apre e richiude le baie da sé (capitolo 9, §9.13) |
+| `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude. Dalla 0.77 lancia anche le guidate: Kh-29T e KAB-500Kr col cercatore agganciato e le baie già aperte da voi, la KAB-1500L come la KAB-500L, la Kh-58 col radar agganciato in ПРГ, che apre e richiude le baie da sé (capitolo 9, §9.13) Dalla 0.81 i missili aria-aria: con R-73 e R-60M la prima pressione porta fuori il trapezio e la seconda, col cercatore agganciato, lancia; con l'R-27R, radar in РНП, apre le baie e lancia (§9.17.2) |
 | `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; dalla 0.79 spara finché è tenuto, secondo il modo (§9.15). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
 | `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
 | — (joystick e gamepad), tenuto | `grilletto_arma` | dalla 0.79 il grilletto unico della cloche: col ВПУ inserito è il grilletto del cannone, se no il pulsante di lancio e sgancio, una volta per pressione. Di serie sul grilletto del TCA e sul clic della levetta destra del gamepad; sulla tastiera non ha un tasto (ci sono `Alt` sinistro e `Spazio`), ma gli si può dare (§9.15.2) |
-| ``` ` ``` | `modo_vicino` | il combattimento vicino, in ciclo: ВС (la fascia verticale, aggancio da solo), ОПТ (il cerchio), ШЛЕМ (l'anello del casco), Фи0 (non ha un cercatore fino al nodo 81), niente. Porta l'HUD in ATT-VOZ; vuole l'IRST acceso (leva su `F9`). Capitolo 9, §9.14.4. Nei nastri di prima della 0.78: non collegato |
+| ``` ` ``` | `modo_vicino` | il combattimento vicino, in ciclo: ВС (la fascia verticale, aggancio da solo), ОПТ (il cerchio), ШЛЕМ (l'anello del casco), Фи0 (dalla 0.81 il cercatore dell'R-73 o dell'R-60M scelto guarda sull'asse; senza, non ha un cercatore), niente. Porta l'HUD in ATT-VOZ; vuole l'IRST acceso (leva su `F9`). Capitolo 9, §9.14.4. Nei nastri di prima della 0.78: non collegato |
 | `\\` | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta. Dalla 0.80.1 anche col mouse, sulla levetta **СЕТ** dell'unità dell'HUD (capitolo 2, §2.3): nessun tasto nuovo |
 | `/` | `iff` | l'interrogazione IFF Parol', con l'IFF acceso: risponde solo chi ha il Parol', chi non risponde resta ignoto. **Emette** per un secondo a ogni pressione (capitolo 9, §9.14.6). Nei nastri di prima della 0.78: non collegata |
 
@@ -257,3 +257,7 @@ Si scrive in `data/comandi/comandi.toml`, nella sezione `[tastiera]`: `"Nome del
 sbagliati fermano il programma con l'errore e la riga. Si può dare una mappa a parte a un tastierino USB dedicato (capitolo 3 §3.2 e capitolo 7 §7.4).
 
 *0.80.0: il radar aria-aria non aggiunge tasti né pulsanti del joystick. La mascherina e la scheda dei comandi delle opzioni restano quelle della 0.79.*
+
+*0.81.0: i missili aria-aria non aggiungono tasti. Il pulsante di lancio di sempre (`Spazio`, `sgancio`; sulla cloche `grilletto_arma`) con un
+R-73 o un R-60M sulla stazione scelta fa due cose: la prima pressione porta fuori il trapezio, la seconda, col cercatore agganciato, lancia; con
+l'R-27R e il radar in РНП apre le baie e lancia (capitolo 9, §9.17.2). La mascherina e la scheda dei comandi delle opzioni restano quelle della 0.79.*

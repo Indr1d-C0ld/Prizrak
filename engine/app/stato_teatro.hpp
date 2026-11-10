@@ -49,6 +49,8 @@ struct StatoTeatro {
     // i proietti del cannone rimasti a terra (0.79, 08 §4.7): x, y e quanti in quel gruppo di cento metri. Frammenti e inesplosi da 30 × 165: restano
     // dove sono caduti, come i crateri, e chi li trova ha una prova
     std::vector<std::array<float, 3>> proietti;
+    // i rottami degli aerei abbattuti e i resti dei missili aria-aria (0.81, 08 §6.2): x, y. Restano dove sono caduti; chi li trova ha una prova
+    std::vector<std::array<float, 2>> rottami, missili;
     std::vector<std::array<float, 3>> strade_interrotte;   // x, y, l'ora della guerra in cui è successo: il genio le libera in qualche ora (dossier 16 §5.5)
     std::map<std::string, double> ritardi_h;   // le ore che ogni colonna ha perso: ferma per un attacco, o senza carburante
 

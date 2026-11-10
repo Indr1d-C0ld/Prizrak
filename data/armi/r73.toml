@@ -26,9 +26,10 @@ durata_s = 6.8
 spinta_n = 8800.0
 
 [guida]
-tipo = "ir"                      # solo letto dal motore 0.73
+tipo = "ir"                      # dal nodo 81 guida sul bersaglio che il cercatore tiene (data/sensori/aria_aria.toml)
 aggancio = "prima"               # aggancio sulla rotaia [M] dossier 29 §4.1
 navigazione = 4.0                # STIMA [B]
+finezza_max = 5.0                # la portanza costa resistenza indotta: STIMA (nodo 81)
 g_max = 40.0                     # 40 g [M]
 cercatore_cono_deg = 45.0        # designazione fuori asse ±45°, giroscopio ±75° [A]
 inseguimento_deg_s = 60.0        # [M]

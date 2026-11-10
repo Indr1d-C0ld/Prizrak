@@ -71,6 +71,8 @@ std::vector<ScenaMissione::RigaCarico> ScenaMissione::righe_carico() const {
         else o.push_back({sez, "QUANTE", b.serbatoio ? numero(kg, 0) + " DI " + numero(baia.massimo, 0) + " KG" : "—", false});
         if (a && a->d.guida == TipoGuida::laser) o.push_back({sez, "CODICE LASER", "K" + std::to_string(b.codice), true});
         else if (a && b.arma == "kh58") o.push_back({sez, "TESTA", "BANDA " + b.testa, true});
+        // 0.81: i missili aria-aria dicono da dove partono. Il trapezio delle laterali è parte dell'aereo inventato; l'AKU-470 è vero
+        else if (a && a->d.famiglia == "aria_aria") o.push_back({sez, "LANCIATORE", a->d.lanciatore == "trapezio_rotaia" ? "TRAPEZIO A ROTAIA" : "EIETTORE AKU-470", false});
         else o.push_back({sez, "SCELTA", "—", false});
     }
     const bool cannone = cannone_in_servizio(db, quando);

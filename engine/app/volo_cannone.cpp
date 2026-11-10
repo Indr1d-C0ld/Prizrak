@@ -542,9 +542,15 @@ void VoloProva::firma_cannone() {
     if (!difesa_) return;
     const double ora = static_cast<double>(passi_) / 60.0;
     const DatiCannone& d = cannone_.dati();
-    difesa_->vampata((ora < vampata_fino_s_ ? d.vampata_m2 : 0.0) + (traccianti_in_volo_ > 0 ? d.tracciante_m2 : 0.0));
-    if (difesa_->vampate_viste() > static_cast<int>(rapporto_.visto.size())) {
-        rapporto_.visto = difesa_->chi_ha_visto_la_vampata();
+    // 0.81: la fiamma d'un missile aria-aria appena lanciato è una luce in più, e chi la vede ha visto il lancio, non una raffica (volo_aria_aria.cpp)
+    const double cannone_m2 = (ora < vampata_fino_s_ ? d.vampata_m2 : 0.0) + (traccianti_in_volo_ > 0 ? d.tracciante_m2 : 0.0);
+    const bool missile = regole_.aria_aria_081 && ora < aa_vampata_fino_s_;
+    difesa_->vampata(cannone_m2 + (missile ? 30.0 : 0.0));
+    if (missile && cannone_m2 <= 0.0) return;
+    if (difesa_->vampate_viste() > static_cast<int>(rapporto_.visto.size() + rapporto_aa_.visto.size())) {
+        rapporto_.visto.clear();
+        for (const std::string& chi : difesa_->chi_ha_visto_la_vampata())
+            if (std::find(rapporto_aa_.visto.begin(), rapporto_aa_.visto.end(), chi) == rapporto_aa_.visto.end()) rapporto_.visto.push_back(chi);
         ++rapporto_.raffiche_viste;
         prove_.aggiungi(2, ParteProva::nato, ora, "occhi:vampata", "la vampata di un cannone nel cielo di notte, vista da " + rapporto_.visto.back());
     }

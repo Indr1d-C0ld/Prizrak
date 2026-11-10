@@ -45,7 +45,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **AUT** | Automatico: baie, sportello, sequenza dei serbatoi, registratore | pann. | 2, 9 |
 | **AUTO** | Il laser che si accende da solo a T−12 s | MFD LASER | 7 |
 | **AVI** | La pagina degli apparati dell'avionica | MFD STAT | 3 |
-| **B1**, **B2**, **L**, **L1**, **L2**, **CAN** | Le stazioni: le baie principali 1 e 2, le due laterali (L, cioè L1 e L2 insieme) e il cannone. Dalla 0.76 il selettore sceglie l'arma; i missili delle laterali si lanciano col nodo 81, il cannone spara col nodo 79 | pann. `F7`, MFD ARMA | 9 |
+| **B1**, **B2**, **L**, **L1**, **L2**, **CAN** | Le stazioni: le baie principali 1 e 2, le due laterali (L, cioè L1 e L2 insieme) e il cannone. Dalla 0.76 il selettore sceglie l'arma; i missili delle laterali si lanciano dalla 0.81 (§9.17), il cannone spara dalla 0.79 | pann. `F7`, MFD ARMA | 9 |
 | **BAIA** | Apre o chiude le baie | MFD ARMA | 9 |
 | **BARIC.** | La spia del baricentro: accesa, il carburante lo tiene dove deve stare | pann. `F7`, `F8` | 2 |
 | **BATT.** | La batteria | pann. `F9` | 2 |
@@ -167,7 +167,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **ATTESA**, **FERMO**, **INCEPP.**, **ESPLOSO** | Lo stato del cannone: i 3 s fra due raffiche, fermo per le mancate accensioni, nastro inceppato, colpo esploso in camera (dalla 0.79) | MFD ARMA | 9, §9.15 |
 | **OFZ, OFZT, BR, BT** | Il colpo in camera: esplosivo incendiario, lo stesso tracciante, perforante con carica, perforante tracciante (dalla 0.79) | MFD ARMA | 9, §9.15.4 |
 | **ВОЗД.**, **ВОЗ** | (воздух, aria) La pagina della lista aria, sotto il tasto RCS dopo MET; ВОЗ sulla pagina ARMA è il cannone su aria | MFD | 9 |
-| **ВС**, **ОПТ**, **ШЛЕМ**, **ФИ0** | I modi di combattimento vicino: scansione verticale, cerchio, casco, solo il cercatore del missile (che non c'è fino al nodo 81) | HUD | 9 |
+| **ВС**, **ОПТ**, **ШЛЕМ**, **ФИ0** | I modi di combattimento vicino: scansione verticale, cerchio, casco, solo il cercatore del missile (dalla 0.81, con un R-73 o un R-60M sulla stazione scelta) | HUD | 9 |
 | **Л**, **З** | Accanto a una distanza: misurata dal laser (лазер), stimata da terra (земля); sull'HUD in ATT-ZEM Л, В e С sono laser, quota e griglia | HUD, MFD ВОЗД. | 9 |
 | **ПРГ** | Il modo dell'HUD con la Kh-58 sulla stazione: i radar sentiti dal localizzatore | HUD | 9 |
 | **?**, **N**, **P** | Sulla lista aria, chi è: ignoto, ha risposto al Parol' (nostro), ha un piano di volo noto a terra | MFD ВОЗД. | 9 |
@@ -218,3 +218,20 @@ dieci dell'angolo, e una è nuova.
 | «VIR 1 600 M 600 KM/H CARR SU», una riga | due righe: «VIR 1 600 M», «600 KM/H CARR SU» | tiro |
 | «AUT? CODICE DI MISSIONE 1:23», una riga | due righe: «AUT? CODICE DI», «MISSIONE  1:23» | stato |
 | sulla pagina RCS «284,9», «2436,2» | da cento metri quadri in su senza decimali: «285», «2436» | MFD RCS |
+
+## Dalla 0.81.0: i missili aria-aria
+
+| Sigla | Che cosa vuol dire | Dove | Cap. |
+|---|---|---|---|
+| **ЗРП** | La zona dei lanci consentiti: nelle righe del tiro «ЗРП 0,3-7,8», minima e massima in km | HUD, MFD ARMA | 9 (§9.17.6) |
+| scala della distanza | A destra sull'HUD: tacca lunga Dр макс, tacca corta Dр2 макс, tacca lunga col punto Dр мин, il triangolo la distanza di adesso | HUD | 9 (§9.17.6) |
+| **Dр макс**, **Dр2 макс**, **Dр мин** | La massima di lancio, la massima contro un bersaglio che manovra, la minima | HUD, MFD ARMA («D2») | 9 (§9.17.6) |
+| **CERC AGG Л / Р / Ш / Ф** | Il cercatore del missile è agganciato; la lettera dice chi lo ha designato: IRST, radar, casco, asse (Фи0) | HUD | 9 (§9.17.3) |
+| **CERC …** | Il cercatore cerca; al posto dei puntini, perché non vede: NUBE, SOLE, DEBOLE, FUORI CAMPO, NIENTE LÌ, NO DESIGNAZIONE, TRAPEZIO DENTRO | HUD, MFD ARMA | 9 (§9.17.4) |
+| **TRAP.**, **TRAP** | Il trapezio a rotaia delle baie laterali: PORTA, ESCE, FUORI, RIENTRA, CHIUDE, DENTRO; LEN lento, BLC bloccato | HUD, MFD ARMA | 9 (§9.17.1) |
+| **AKU-470** | L'eiettore dell'R-27R nella baia principale | MFD ARMA | 9 (§9.17.1) |
+| **ИЛЛ**, **NO ILL** | Accanto al missile in volo («R-27R 12 S ИЛЛ»): il radar lo illumina, o no | HUD | 9 (§9.17.5) |
+| **SERVE РНП**, **FUORI ASSE** | Per l'R-27R: il radar non tiene il bersaglio in РНП, o il bersaglio è oltre 50° dall'asse | HUD, MFD ARMA | 9 (§9.17.5) |
+| **D -- SENZA ЗРП** | Il cercatore è agganciato ma la distanza non si sa: non c'è zona, ПР vuol dire solo «il cercatore vede» | HUD | 9 (§9.17.3) |
+| **LANCIATORE** | Nella schermata del carico: TRAPEZIO A ROTAIA (R-73, R-60M) o EIETTORE AKU-470 (R-27R) | carico | 9 (§9.17.7) |
+

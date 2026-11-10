@@ -174,7 +174,8 @@ void VoloProva::comando_modo_vicino() {
             annota(std::string("ШЛЕМ: ANELLO DEL CASCO") + (spento ? " · IRST SPENTO" : ""));
             break;
         }
-        case ModoVicino::fi0: annota("ФИ0: NESSUN CERCATORE"); break;   // i missili aria-aria sono del nodo 81
+        // 0.81: con un missile infrarosso sulla stazione scelta il suo cercatore guarda sull'asse; senza, come alla 0.80
+        case ModoVicino::fi0: annota(famiglia_aa_scelta() == FamigliaAA::ir ? "ФИ0: IL CERCATORE GUARDA SULL'ASSE" : "ФИ0: NESSUN CERCATORE"); break;
     }
 }
 
@@ -258,7 +259,7 @@ void VoloProva::comando_aggancio_aria() {
         return;
     }
     if (modo_vicino_ == ModoVicino::fi0) {
-        annota("ФИ0: NESSUN CERCATORE");
+        annota(famiglia_aa_scelta() == FamigliaAA::ir ? "ФИ0: IL CERCATORE AGGANCIA DA SÉ, COL TRAPEZIO FUORI" : "ФИ0: NESSUN CERCATORE");
         return;
     }
     if (!irst_acceso()) {
@@ -488,15 +489,8 @@ std::optional<Traccia> VoloProva::traccia_aria() const {
 }
 
 Designato VoloProva::designato_aria() const {
-    Designato d;
-    const auto t = traccia_aria();
-    if (!t) return d;
-    d.valido = true;
-    d.da = t->sorgente;   // IRST, o dal nodo 80 il radar
-    d.genere = Genere::aria;
-    d.x = t->x, d.y = t->y, d.z = t->z;
-    d.errore_m = t->distanza == Distanza::misurata ? t->errore_m : -1.0;   // −1: la direzione sola
-    return d;
+    // 0.81 (D36): la stessa cosa di `designato()`, vista da chi vuole un bersaglio d'aria (volo_puntamento.cpp, `designato_unico`)
+    return designato_unico(true);
 }
 
 void VoloProva::tasto_aria(int tasto) {
@@ -728,6 +722,8 @@ void VoloProva::disegna_aria(Tela& t, const Camera& cam, const Rettangolo& r, co
         }
     }
     disegna_radar_hud(t, cam, r, a);   // 0.80
+    disegna_zona_hud(t, cam, r, a);    // 0.81: la scala della distanza con la zona di lancio, il trapezio e il cercatore
+    t.imposta_ritaglio(r);
     // la distanza e la sua sorgente: una riga della zona del tiro, in basso a sinistra, dopo quella del radar se c'è (0.80.1: con IRST e radar
     // agganciati insieme si leggono tutte e due; fino alla 0.80.0 quella dell'IRST spariva). Con la mira del cannone la distanza è già nella sua riga
     const bool col_radar = radar_c_e() && radar_bordo_.agganciata();

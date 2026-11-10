@@ -1,0 +1,99 @@
+# Missili aria-aria del Prizrak (nodo 81, regola aria_aria_081): i cercatori nella catena d'aggancio, il trapezio delle baie laterali, l'eiettore
+# della baia principale, i limiti di lancio, le zone di lancio e gli esiti sugli aerei. Letto da engine/app/aria_aria.cpp. I missili (massa,
+# spinta, resistenza, guida, testata, spoletta) stanno in data/armi/{r27r,r73,r60m}.toml. Fonti: dossier 29 §4, §13.4, §13.5; 33 §3.3–§3.6;
+# 17 §1.2; 06 §5; 16 §2.12. Confidenza fra parentesi quadre; STIMA = valore di gioco, non dato storico; PROPOSTA DI GIOCO = scelta d'interfaccia.
+# Al livello del piano 07 §2: soglie, campi e tempi, non modelli degli apparati. È un videogioco: niente di qui descrive un sistema vero
+# meglio di quanto serva a farlo comportare nel gioco.
+
+nome = "Missili aria-aria (cercatori, trapezio, eiettore)"
+fonti = ["dossier 29 §4.1", "dossier 29 §13.4", "dossier 29 §13.5", "dossier 33 §3.3", "dossier 33 §3.5", "dossier 33 §3.6", "dossier 17 §1.2", "dossier 06 §5", "dossier 16 §2.12"]
+
+# I limiti di lancio dalle baie (29 §13.5, 17 §1.5): gli stessi delle guidate aria-superficie
+[baia]
+rollio_max_deg = 30.0            # ≤ 30° d'inclinazione [B]
+mach_max = 1.2                   # M ≤ 1,2 [B]
+
+# Il trapezio a rotaia delle baie laterali: FINZIONE dichiarata, parte dell'aereo inventato (precedente reale: le baie laterali dell'F-22,
+# LAU-141/A; decisione dell'utente del 10/11/2026, catalogo B1). Tempi STIMA [B] del dossier 17 §1.2 e 29 §13.5
+[trapezio]
+porta_s = 0.5                    # la porta laterale si apre: 0,5–1,0 s, STIMA [B]
+uscita_s = 0.7                   # il trapezio porta il missile nel flusso libero: 0,5–0,8 s, STIMA [B]
+rientro_s = 0.9                  # rientro del trapezio: 0,8–1,0 s insieme alla chiusura, STIMA [B]
+chiusura_s = 0.5                 # la porta si richiude, STIMA [B]
+dopo_lancio_s = 0.3              # il trapezio rientra 0,3 s dopo che il missile ha lasciato la rotaia, STIMA [B] (17 §1.2)
+attesa_s = 12.0                  # fuori senza lanciare rientra da sé dopo tanto: PROPOSTA DI GIOCO (la firma a porta aperta si paga)
+lento = 3.0                      # guasto «lento»: i tempi per tanto, STIMA
+p_guasto = 0.005                 # probabilità d'un guasto a ogni uscita, dal seme della sortita: STIMA (come lo sportello del cannone, 08 §4.5)
+rotaia_m_s = 0.0                 # il missile lascia la rotaia con la sola spinta: nessuna velocità in più
+
+# L'eiettore AKU-470 della baia principale (vero [M], 29 §4.1). Corsa e velocità non trovate (29 §15; ricerca in rete del 10/11/2026 senza
+# esito): STIMA [B] dentro i 5–7 m/s del 29 §13.4, sul modello dell'AKU-58AE (fino a 5 m/s [B]) e del LAU-142 (7,6–8,2 m/s [A]/[M])
+[eiettore]
+velocita_m_s = 6.0               # STIMA [B]
+p_mancata_accensione = 0.0       # il motore che non si accende e il missile che cade come una bomba (17 §1.2): previsto, spento. PROPOSTA DI GIOCO
+
+# Le zone di lancio (33 §3.6): Dр макс, Dр2 макс, Dр мин si misurano facendo volare il missile del gioco contro il bersaglio designato
+[zona]
+ogni_passi = 60                  # una zona al secondo, un volo di previsione per passo (la zona esce dopo 20–40 passi): PROPOSTA DI GIOCO
+passo_s = 0.016666666666666666   # il passo del volo di previsione
+manovra_g = 6.0                  # Dр2 макс: il bersaglio vira via a tanto, in orizzontale, dal momento del lancio: STIMA
+margine = 0.97                   # la zona promessa è un poco dentro quella misurata: PROPOSTA DI GIOCO
+
+# Che cosa succede a un aereo quando la testata scoppia a quella distanza: al livello che c'è (caduta, danno, mancato), STIMA di gioco.
+# Entro `letale_m` del missile cade; fra quello e `danno_per_raggio` volte il raggio della spoletta la probabilità di caduta scende a zero, e chi
+# non cade è danneggiato; oltre è mancato. Sui «grandi» (trasporti, E-3, rifornitori) una testata piccola fa meno: il fattore del missile
+[esito]
+danno_per_raggio = 1.2           # STIMA
+
+# --- i missili ---
+
+[[missile]]
+id = "r73"
+# Cercatore «Mayak»: tutti gli aspetti, aggancio sulla rotaia [M]; designazione fuori asse ±45° (cercatore_cono_deg del file dell'arma) [A],
+# giroscopio ±75° [A], inseguimento 60°/s [M]. La portata d'aggancio non è pubblicata: STIMA, tarata sulla firma del caccia di firma_ir.toml
+portata_coda_km = 20.0           # aggancio in coda su un caccia a regime militare, quota media e tempo buono: STIMA
+campo_deg = 2.5                  # il campo istantaneo: quanto vicino alla direzione designata deve stare il bersaglio. STIMA (2° in Фи0 [B])
+giroscopio_deg = 75.0            # [A]: in volo il cercatore segue fin lì dall'asse del missile
+aggancio_s = 0.3                 # dal casco «subito» (33 §3.3 [B]); dagli altri sensori STIMA
+sole_deg = 5.0                   # entro tanto dal Sole il cercatore prende il Sole: STIMA
+fondo_terra = 2.0                # contro il terreno caldo serve più segnale: quante volte, STIMA (06 §5.3)
+tieni_casco = false              # l'R-73 agganciato dal casco non chiede di tenerlo nell'anello [B]
+g_lancio_max = 8.0               # carico dell'aereo al lancio: non trovato per l'R-73, STIMA (R-60M 7 g, R-27 5 g [M])
+rollio_max_deg_s = 0.0           # 0: nessun limite dichiarato
+letale_m = 3.5                   # [M]/[A] (16 §2.12)
+fattore_grandi = 0.6             # STIMA
+scala_km = 20.0                  # il fondo scala della distanza sull'HUD: PROPOSTA DI GIOCO
+
+[[missile]]
+id = "r60m"
+# Cercatore «Komar-M» raffreddato ad azoto [A]; designazione ±17° [B], inseguimento 35°/s [M] (dato dell'R-60 base). Giroscopio non trovato
+portata_coda_km = 10.0           # STIMA: la portata del missile è 10 km [M]
+campo_deg = 2.0                  # STIMA (2° in Фи0 [B])
+giroscopio_deg = 35.0            # non trovato: STIMA
+aggancio_s = 0.3                 # STIMA
+sole_deg = 6.0                   # STIMA
+fondo_terra = 2.5                # STIMA
+tieni_casco = true               # col casco il bersaglio va tenuto nell'anello fino al lancio [B] (33 §3.3)
+g_lancio_max = 7.0               # [M]
+rollio_max_deg_s = 0.0
+letale_m = 2.5                   # non pubblicato: STIMA, in proporzione alla testata (3,5 kg contro i 7,4 dell'R-73)
+fattore_grandi = 0.4             # STIMA
+scala_km = 10.0
+
+[[missile]]
+id = "r27r"
+# Semiattivo (testa 9B-1101K): inerziale con correzione radio, poi semiattivo [M]. Nel gioco vuole il radar di bordo in РНП sul bersaglio dal
+# lancio all'impatto: se l'illuminazione manca (radar spento, bersaglio nella tacca Doppler, fuori dai limiti dell'antenna) il missile va dritto
+portata_coda_km = 0.0            # non è un cercatore infrarosso
+campo_deg = 0.0
+giroscopio_deg = 50.0            # designazione fuori asse ±50° [M]; in volo lo stesso cono, STIMA
+aggancio_s = 0.0
+sole_deg = 0.0
+fondo_terra = 1.0
+tieni_casco = false
+g_lancio_max = 5.0               # [M]
+rollio_max_deg_s = 50.0          # [M]
+letale_m = 10.0                  # non trovato: STIMA, come i 10 m dell'R-24 [A] con una testata simile
+fattore_grandi = 0.9             # STIMA
+scala_km = 60.0
+memoria_s = 2.0                  # senza illuminazione per tanto il missile riprende se torna; oltre va dritto e non riaggancia: STIMA

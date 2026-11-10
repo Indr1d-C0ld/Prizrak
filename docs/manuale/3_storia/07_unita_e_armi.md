@@ -10,10 +10,10 @@ tempi) stanno nel volume 2; qui si racconta chi c'era, con che cosa e da quando.
 
 Il capitolo racconta gli aerei, i radar, i missili e le armi dei due lati che stavano nel teatro di Fulda fra il 1983 e
 il 1989, e dice che fine fanno nel gioco. Ogni voce ha uno stato:
-- ***nel gioco***: il motore alla versione 0.78.0 la ha. A volte solo in parte: un caccia che vola ma non spara, un
+- ***nel gioco***: il motore alla versione 0.81.0 la ha. A volte solo in parte: un caccia che vola ma non spara, un
   missile «a esito» che decide il colpo con una probabilità invece di volare. Lo si dice voce per voce;
-- ***in arrivo***: è nel programma delle armi, nodi 79–84 (versioni 0.79–0.84), coi dati già raccolti: 79
-  cannone, 80 radar aria-aria, 81 missili aria-aria, 82 armi e IA NATO, 83 contromisure, 84 difese e armi amiche;
+- ***in arrivo***: è nel programma delle armi, nodi 82–84 (versioni 0.82–0.84), coi dati già raccolti: 82 armi e IA NATO,
+  83 contromisure, 84 difese e armi amiche (fatti: 79 cannone, 80 radar aria-aria, 81 missili aria-aria);
 - ***fuori***: il gioco non la avrà, per una decisione o perché non c'era. Un'arma ***fuori dal carico*** resta nei dati del
   gioco, ma il Prizrak non la porta.
 
@@ -40,7 +40,7 @@ La regola che ne viene: un'arma che funzionerebbe solo con un pezzo inventato, e
 
 Oggi, nella 0.78.0, il carico si sceglie prima del decollo fra le armi in servizio alla data della missione (dalla 0.75), e il
 Prizrak **usa**: la KAB-500L, le bombe libere e frenate (dalla 0.76), la KAB-500Kr, la KAB-1500L, la Kh-29T e la Kh-58 (dalla
-0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. Dalla 0.80 ha il **radar aria-aria** (sul modello dell'N010, anacronismo dichiarato): parte spento, e ogni sua emissione è ascoltata. **Porta ma non lancia ancora** i missili aria-aria (nodo 81); ha lo sportello del cannone e i colpi, e dalla 0.79 **il cannone spara**.
+0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. Dalla 0.80 ha il **radar aria-aria** (sul modello dell'N010, anacronismo dichiarato): parte spento, e ogni sua emissione è ascoltata. Dalla 0.81 **lancia i missili aria-aria** (R-27R, R-73, R-60M); ha lo sportello del cannone e i colpi, e dalla 0.79 **il cannone spara**.
 Come si usano è nel volume 1, capitolo 9.
 
 ### Il cannone
@@ -61,15 +61,30 @@ nastri sono del Prizrak, non del MiG-29.
 
 | Missile | Che cos'è | Dal | Stato |
 |---|---|---|---|
-| **R-13M** | infrarosso, sviluppo dell'R-3S, la copia sovietica del primo Sidewinder; superato dall'R-60M | 1974 | si carica; il lancio *in arrivo*, nodo 81; per le missioni del 1983 |
-| **R-60M** | infrarosso a cortissimo raggio, piccolo e leggero | in servizio nel 1983 (1977 o 1982, fonti in conflitto) | si carica; il lancio *in arrivo*, nodo 81 |
-| **R-73** | infrarosso di nuova generazione, si punta anche fuori asse col casco | 22 giugno 1984 | si carica (è nel carico consigliato); il lancio *in arrivo*, nodo 81 |
-| **R-27R** | a guida radar semiattiva: il radar dell'aereo deve illuminare il bersaglio fino all'impatto, e illuminare si sente | reparti dal 1984, adozione formale nel 1987 | si carica; il lancio *in arrivo*, nodo 81, col radar del nodo 80 |
+| **R-13M** | infrarosso, sviluppo dell'R-3S, la copia sovietica del primo Sidewinder; superato dall'R-60M | 1974 | ***fuori dal carico*** dalla 0.81: il suo cercatore vuole il freon dal lanciatore, e sul trapezio del Prizrak sarebbe un'invenzione in più. Resta nei dati |
+| **R-60M** | infrarosso a cortissimo raggio, piccolo e leggero | in servizio nel 1983 (1977 o 1982, fonti in conflitto) | ***nel gioco*** dalla 0.81: due per baia laterale, sul trapezio; ±17° fuori asse, 0,2–10 km |
+| **R-73** | infrarosso di nuova generazione, si punta anche fuori asse col casco | 22 giugno 1984 | ***nel gioco*** dalla 0.81 (è nel carico consigliato): uno per baia laterale, sul trapezio; ±45° fuori asse anche col casco, 0,3–30 km |
+| **R-27R** | a guida radar semiattiva: il radar dell'aereo deve illuminare il bersaglio fino all'impatto, e illuminare si sente | reparti dal 1984, adozione formale nel 1987 | ***nel gioco*** dalla 0.81: due per baia principale, espulso dall'AKU-470; vuole il radar in РНП fino all'impatto; 2–42,5 km |
 | R-27T | la versione infrarossa | come la R | *fuori* dalle baie |
 | R-24R, R-24T | i missili del MiG-23 | 6 aprile 1981 | *fuori* dalle baie; li portano i MiG-23 amici (§7.3) |
 
 R-60M e R-73 vanno nelle baie laterali, su un trapezio che li abbassa e li fa agganciare prima del lancio; l'R-27R in
 una baia principale, espulso (dossier 29 §4.3).
+
+**Che cosa è vero e che cosa è inventato nel lancio.** L'**AKU-470** è vero: era il lanciatore a espulsione dei missili medi del Su-27,
+ed è il motivo per cui l'R-27R è il solo medio che il Prizrak porta (l'R-27T e l'R-24 nascono per la rotaia). Il **trapezio a rotaia**
+delle baie laterali invece **non è mai esistito** su un aereo sovietico: è parte dell'aereo inventato, dichiarato come finzione nei dati
+e nel manuale. Il precedente vero è occidentale e più tardo: le baie laterali dell'F-22, da cui un braccio porta fuori l'AIM-9 perché il
+cercatore veda prima del lancio. È la stessa necessità: un cercatore infrarosso dell'epoca aggancia **prima** di partire, e dentro una
+baia chiusa non vede niente. Per questo l'**R-13M** è uscito dal carico alla 0.81: oltre al trapezio chiederebbe il freon che la sua
+rotaia APU-13MT dava al cercatore, e sarebbe una seconda invenzione per un missile già superato dall'R-60M (decisione del 10/11/2026).
+
+**Il casco e il fuori asse.** L'R-73 del 1984 fu il primo missile corto che si poteva puntare lontano dal muso, fino a 45°, col
+casco «Щель-3УМ»: in Occidente una cosa simile arrivò anni dopo. Nel gioco l'R-73 col casco aggancia fino a 45°, l'R-60M solo entro 17°
+e tenendo il bersaglio nell'anello.
+
+**Che cosa costa.** In pace un lancio è la cosa più grave che il pilota possa fare: i rottami d'un aereo con le barre di una testata
+sovietica, o un missile caduto intero, sono prove che nessuno può negare (volume 1, §9.17.8).
 
 ### Bombe guidate
 
@@ -308,8 +323,7 @@ carri **T-72**, cingolati **BMP**, autocarri **Ural**. — ***nel gioco***, come
 
 ## Che cosa non c'è ancora
 
-- Il radar aria-aria: nodo 80. Il lancio dei missili aria-aria:
-  nodo 81.
+- Gli avvisatori dei caccia NATO, la loro reazione a un aggancio o a un lancio, il danno ai caccia: nodo 82.
 - Le armi vere dei caccia, delle difese a corto raggio e dei SAM della NATO; il Nike e il Patriot; i radar che si spengono
   contro la Kh-58: nodo 82.
 - Le contromisure, nostre e loro, bengala, chaff, disturbo: nodo 83.

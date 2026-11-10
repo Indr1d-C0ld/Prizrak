@@ -135,6 +135,8 @@ public:
     int indice_tipo(const std::string& id) const;
     void chiudi_su(VoloCalendario& v, double t, int aeroporto) const;   // da lì va dritto a quell'aeroporto, e atterra
     void colpito(const std::string& nominativo, double t, const VoloCalendario::Suolo& suolo);   // cade; i voli dopo di quell'aereo non ci sono più
+    // 0.81: preso dalle schegge ma non abbattuto. Al livello che c'è: da lì dichiara l'emergenza (7700, come un guasto al motore) e continua il suo piano
+    void danneggiato(const std::string& nominativo, double t);
     bool sotto_minimi(int aeroporto, double t) const { return sotto_minimi_ && sotto_minimi_(aeroporto, t); }
     // Il piazzale: tratti di cemento, nell'asse della pista. STIMA: la fila delle piazzole e il raccordo, non le piante vere
     struct TrattoPiazzale {

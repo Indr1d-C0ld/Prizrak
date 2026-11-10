@@ -41,6 +41,18 @@ void angoli(const PosaIrst& p, const std::array<double, 3>& d, double& az, doubl
     az = std::atan2(b, a) / G;
     el = std::asin(std::clamp(-c, -1.0, 1.0)) / G;
 }
+// 0.81 (D45): gli angoli della scansione stabilizzata: l'azimut dalla prua, in pianta, e l'elevazione dall'orizzonte. Col muso quasi verticale
+// la prua non c'è: allora quelli dall'asse
+void angoli_scansione(const PosaIrst& p, const std::array<double, 3>& d, bool stabilizzato, double& az, double& el) {
+    const double no = std::hypot(p.avanti[0], p.avanti[1]);
+    if (!stabilizzato || no < 0.2) {
+        angoli(p, d, az, el);
+        return;
+    }
+    const double prua = std::atan2(p.avanti[0], p.avanti[1]), verso_lui = std::atan2(d[0], d[1]);
+    az = std::remainder(verso_lui - prua, 2.0 * std::numbers::pi) / G;
+    el = std::asin(std::clamp(d[2], -1.0, 1.0)) / G;
+}
 bool verso(const PosaIrst& p, double x, double y, double z, std::array<double, 3>& d, double& r) {
     const double dx = x - p.pos[0], dy = y - p.pos[1], dz = z - p.pos[2];
     r = std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -503,13 +515,14 @@ void RadarBordo::passo(double dt, const PosaIrst& p, const std::array<double, 3>
     const std::array<double, 4> f{caz - mezza, caz + mezza, cel - alto / 2.0, cel + alto / 2.0};
     if (f != settore_ora_ && settore_ora_ != std::array<double, 4>{}) fase_ = 0.0;   // settore cambiato: il quadro ricomincia
     settore_ora_ = f;
+    stab_ = c.stabilizzato;
     const double dopo = fase_ + dt / d_.quadro_s(c.settore, c.barre);
     const auto giro = [&](double da, double a_fase) {
         for (const auto& b : bersagli) {
             std::array<double, 3> d{};
             double r = 0, az = 0, el = 0;
             if (!verso(p, b.x, b.y, b.z, d, r)) continue;
-            angoli(p, d, az, el);
+            angoli_scansione(p, d, c.stabilizzato, az, el);   // 0.81: dall'orizzonte e dalla prua, se stabilizzato
             if (az < f[0] || az > f[1] || el < f[2] || el > f[3]) continue;
             // il fascio va avanti e indietro, una barra per corsa, dal basso in alto
             const int k = std::clamp(static_cast<int>((el - f[2]) / alto * nb), 0, nb - 1);
@@ -546,6 +559,7 @@ double RadarBordo::guadagno_verso(const PosaIrst& p, double x, double y, double 
         lobo = fra(richiesta_.az, richiesta_.el, az, el) <= richiesta_.raggio + d_.fascio_deg;
     } else if (stato_ == StatoRadar::scoperta) {
         const double m = d_.fascio_deg / 2.0;
+        if (stab_) angoli_scansione(p, d, true, az, el);
         lobo = az >= settore_ora_[0] - m && az <= settore_ora_[1] + m && el >= settore_ora_[2] - m && el <= settore_ora_[3] + m;
     }
     return lobo ? g : g + d_.eq.lobi_laterali_db;

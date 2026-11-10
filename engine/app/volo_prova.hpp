@@ -41,6 +41,7 @@
 #include "localizzatore.hpp"
 #include "irst.hpp"
 #include "radar_bordo.hpp"
+#include "aria_aria.hpp"
 #include "awacs.hpp"
 #include "colonne.hpp"
 #include "danni_mondo.hpp"
@@ -315,7 +316,9 @@ public:
     ModoHud modo_hud() const;
     LetturaTorretta lettura_torretta() const;
     Traccia traccia_torretta_ora() const { return traccia_torretta(lettura_torretta()); }
-    Designato designato() const;                  // il bersaglio designato: la torretta agganciata, asservita, o la voce scelta dall'HUD
+    // il bersaglio designato, uno solo (08 §3.5). Fino alla 0.80 quello di terra: la torretta agganciata, asservita, o la voce scelta dall'HUD.
+    // Dalla 0.81 (D36, regola aria_aria_081) di terra o d'aria, secondo l'arma che si punta; `designato_terra()` è quello di prima
+    Designato designato() const;
     const CursoreHud& cursore_hud() const { return cursore_; }
     bool cursore_attivo() const;                  // il brandeggio va al cursore dell'HUD: vista frontale in ATT-ZEM
     bool brandeggio_al_cursore() const { return al_cursore_; }   // in quest'ultimo passo: va sul nastro (bit 55)
@@ -446,7 +449,9 @@ public:
     };
     PuntoMira previsione_cannone(double distanza_m, bool moto_proprio = true) const;
     // Il designato per il cannone: quello d'aria (IRST) con ВОЗД., quello di terra con ЗЕМЛЯ. I due restano accanto (docs/07 §6, nodo 79, punto 4)
-    Designato designato_cannone() const { return aria_ ? designato_aria() : designato(); }
+    // 0.81 (D36): una cosa sola con `designato()`, del genere del selettore (volo_puntamento.cpp)
+    Designato designato_cannone() const;
+    Designato designato_unico(bool vuole_aria) const;   // il designato unico, visto da chi vuole quel genere: mai dell'altro
     enum class GuastoSportello : std::uint8_t { nessuno, bloccato_chiuso, bloccato_aperto, lento };
     GuastoSportello guasto_sportello() const { return guasto_sportello_; }
     void prova_guasto_sportello(GuastoSportello g, bool danneggiato = false) { guasto_sportello_ = g, sportello_danneggiato_ = danneggiato; }
@@ -528,6 +533,11 @@ public:
     // per le prove: un aereo nel cielo senza calendario, che va dritto con la sua velocità; col tipo e la base per il Parol'
     void aggiungi_aereo_prova(const SorgenteIR& s, const std::string& tipo = "F15", const std::string& base = "", double sigma_m2 = 5.0);
     void togli_aerei_prova() { aerei_prova_.clear(); }
+    std::vector<SorgenteIR> aerei_prova() const {   // dove sono adesso (0.81, per le prove)
+        std::vector<SorgenteIR> r;
+        for (const AereoProva& a : aerei_prova_) r.push_back(a.s);
+        return r;
+    }
     std::vector<SorgenteIR> sorgenti_ir() const { return sorgenti_ir_; }
     void disegna_pagina_aria_prova() { pagina_aria(); }
     const std::vector<ScalaHud>& scale_hud() const { return scale_hud_; }
@@ -558,8 +568,9 @@ public:
     const std::map<int, double>& avvisatori_amici() const { return rb_beryoza_; }
     bool iff_pericolo() const;                     // la leva PERICOLO dell'IFF, con l'IFF acceso: risponde come aereo in emergenza
     double iff_pericolo_s() const { return pericolo_s_; }
-    // ЗРП, la zona dei lanci consentiti: senza missili aria-aria (nodo 81) non c'è zona. Il gancio resta qui
-    std::optional<std::array<double, 3>> zona_lancio() const { return std::nullopt; }
+    // ЗРП, la zona dei lanci consentiti (0.81): Dр макс, Dр2 макс, Dр мин in metri, misurate facendo volare il missile del gioco contro il
+    // bersaglio designato. Niente se non c'è un missile aria-aria scelto, o se del bersaglio non si sa la distanza
+    std::optional<std::array<double, 3>> zona_lancio() const;
     int menu_aria() const { return vozd_menu_; }
     void comando_passaggio_sensori();              // ПЕР: IRST → radar (per la distanza), radar → IRST (per tacere)
     void comando_pul();
@@ -574,6 +585,65 @@ public:
     void prova_centro_ricerca(double az, double el) { irst_centro_az_ = az, irst_centro_el_ = el; }
     void prova_cursore(double az, double el) { cursore_.az = az, cursore_.el = el; }
     void irst_prova_lascia() { irst_.lascia(); }
+
+    // --- missili aria-aria (nodo 81, regola aria_aria_081; app/aria_aria.*, volo_aria_aria.cpp) ---
+    // R-27R dalla baia principale con l'eiettore AKU-470; R-73 e R-60M dalle laterali sul trapezio a rotaia (FINZIONE dichiarata). Il cercatore
+    // aggancia prima del lancio: l'infrarosso sulla rotaia, col trapezio fuori, dove gli dicono IRST, radar, casco o l'asse (Фи0); l'R-27R vuole il
+    // radar in РНП, che illumina fino all'impatto. Il pulsante di lancio porta fuori il trapezio; premuto di nuovo col cercatore agganciato, lancia
+    bool aria_aria_c_e() const { return regole_.aria_aria_081 && aa_dati_ && sensori_dati_ && regole_.sensori_078 && regole_.guidate_077 && regole_.aggancio_076 && regole_.carico_075 && baie_dati_; }
+    const DatiAriaAria& dati_aria_aria() const { return dati_aa_; }
+    FamigliaAA famiglia_aa_scelta() const;         // del missile della stazione scelta (con la regola), o nessuna
+    struct CercatoreAA {
+        enum class Stato : std::uint8_t { spento, cerca, aggancia, agganciato };
+        Stato stato = Stato::spento;
+        std::string arma;                 // l'id del missile di cui è il cercatore
+        int baia = -1;
+        int vero = 0;                     // l'id dell'aereo che tiene. Mai mostrato al pilota
+        Sorgente da = Sorgente::hud;      // chi gli ha detto dove guardare: irst, radar, casco; hud vuol dire l'asse (Фи0)
+        bool designato = false;           // qualcuno gli dice dove guardare
+        double aggancia_s = 0.0;
+        std::array<double, 3> dir{0, 1, 0};   // dove guarda, nel mondo
+        std::array<double, 3> prima{};        // la linea di mira del passo prima, negli assi dell'aereo
+        bool ha_prima = false;
+        std::string motivo;               // perché non vede: TRAPEZIO DENTRO, NESSUNA DESIGNAZIONE, FUORI CAMPO, SOLE, NUBE, DEBOLE…
+    };
+    const CercatoreAA& cercatore_aa() const { return cerc_aa_; }
+    const Trapezio& trapezio(int lato) const { return trapezi_[lato == 0 ? 0 : 1]; }   // 0 L1 (sinistra), 1 L2 (destra)
+    bool trapezio_aperto() const { return !trapezi_[0].chiuso() || !trapezi_[1].chiuso(); }
+    const ZonaLancio& zona_aa() const { return zona_aa_; }
+    double distanza_designato_aria() const;        // la distanza misurata del designato d'aria; negativa se non si sa
+    std::string limite_lancio_aria() const;        // perché adesso non si può lanciare il missile scelto; vuoto se si può
+    int tono_cercatore() const;                    // in cuffia: 0 niente, 1 il cercatore cerca, 2 agganciato
+    struct LancioAria {
+        int numero = 0;
+        std::string arma, baia;
+        double t = 0.0, distanza_m = -1.0;         // al lancio; −1: non si sapeva
+        int bersaglio = 0;
+        std::string chi;                           // il nominativo, se era un volo del calendario
+        char esito = 'v';                          // v in volo, a abbattuto, d danneggiato, m mancato (autodistrutto o perso), t a terra, i a terra inerte
+        double scarto_m = -1.0;                    // la distanza minima dal bersaglio
+        double x = 0, y = 0, z = 0;                // dov'è finito
+        double v_max = 0.0, durata_s = 0.0;
+    };
+    struct RapportoAria {
+        std::vector<LancioAria> lanci;
+        int abbattuti = 0, danneggiati = 0, a_terra = 0, a_ovest = 0;
+        double trapezio_aperto_s = 0.0, illuminazione_s = 0.0;
+        std::vector<std::string> visto;            // chi ha visto la fiamma d'un lancio, di notte
+    };
+    const RapportoAria& rapporto_aria() const { return rapporto_aa_; }
+    // chi è stato illuminato dal radar con un R-27R in volo, e per quanti secondi: lo «sa». Il gancio per gli RWR del nodo 82
+    const std::map<int, double>& illuminati_dal_radar() const { return aa_illuminati_; }
+    // rottami d'aereo e missili finiti a terra in questo volo (x, y): vanno nello stato del teatro
+    const std::vector<std::array<float, 2>>& rottami_aerei() const { return rottami_aerei_; }
+    const std::vector<std::array<float, 2>>& missili_a_terra() const { return missili_a_terra_; }
+    Designato designato_terra() const;             // la torretta agganciata, asservita, o la voce scelta dall'HUD: quel che `designato()` era fino alla 0.80
+    std::uint64_t impronta_aria() const;
+    // per le prove: il guasto d'un trapezio; il lancio senza i controlli del cercatore e della zona (la guida dopo il lancio dove il gioco non arriva)
+    void prova_guasto_trapezio(int lato, Trapezio::Guasto g) { trapezi_[lato == 0 ? 0 : 1].imposta_guasto(g); }
+    void prova_lancio_aria(int bersaglio);
+    void prova_modo_vicino(ModoVicino m) { modo_vicino_ = m; }
+    void prova_vista(const std::string& v) { vista_ = v; }
 
     // --- guidate aria-superficie (nodo 77, regola guidate_077; app/guidate.*, app/localizzatore.*, volo_guidate.cpp) ---
     // Il cercatore dell'arma scelta prima del lancio: TV (AGG. ARMA passa il punto della torretta) o laser dei missili (vede la macchia). Uno per arma
@@ -609,6 +679,10 @@ public:
         std::string testa;
         bool persa = false, tuffo = false;
         double buio_s = 0.0, volato_buio_m = 0.0, segno = 1.0;
+        // 0.81, i missili aria-aria: l'aereo che il cercatore tiene, la linea di mira del passo prima, se il radar lo illumina in questo passo
+        int bersaglio = 0;
+        std::array<double, 3> los{};
+        bool ha_los = false, illuminato = false;
     };
     const std::vector<GuidaOrdigno>& guide() const { return guide_; }
     bool lancio_guidata_consentito() const { return pr_guidata_; }
@@ -1818,6 +1892,52 @@ private:
     } rb_dopo_irst_;
     double rb_passa_a_irst_s_ = -1.0;              // il passaggio radar → IRST in corso: da quanto
     double rb_classe_s_ = 0.0;
+    // missili aria-aria (nodo 81)
+    DatiAriaAria dati_aa_;
+    bool aa_dati_ = false;
+    std::map<std::string, std::unique_ptr<DatiArma>> aa_volo_;   // il missile in volo: col cono del giroscopio al posto di quello di designazione
+    std::array<Trapezio, 2> trapezi_;
+    std::array<double, 2> trapezio_rientra_tra_{-1.0, -1.0};      // dopo il lancio
+    std::uint64_t trapezio_usi_ = 0;
+    CercatoreAA cerc_aa_;
+    ZonaLancio zona_aa_;
+    SolutoreZona zona_solutore_;                                  // la zona in corso: un volo di previsione per passo
+    std::string zona_arma_;                                       // di che missile è la zona
+    bool zona_c_e_ = false;                                       // la zona è stata misurata (anche se non c'è: il missile non arriva)
+    std::array<double, 3> des_prima_{};                           // il designato d'aria un secondo fa, per stimarne la velocità
+    std::array<double, 3> des_vel_{};
+    bool des_ha_prima_ = false, des_ha_vel_ = false;
+    bool pr_aa_ = false, otv_aa_ = false;
+    struct LancioAaChiesto {
+        bool attivo = false;
+        int baia = -1, bersaglio = 0;
+        std::string arma;
+        double distanza_m = -1.0;
+        bool chiudi = false;   // le baie le ha aperte il lancio: le richiude un secondo dopo
+    } lancio_aa_chiesto_;
+    RapportoAria rapporto_aa_;
+    std::map<int, double> aa_illuminati_;
+    std::vector<std::array<float, 2>> rottami_aerei_, missili_a_terra_;
+    std::vector<SorgenteIR> aerei_aa_;                            // gli aerei del mondo in questo passo, per cercatori e spolette
+    double aa_vampata_fino_s_ = -1e9;
+    std::uint64_t aa_tono_passo_ = 0;
+    const DatiArma& missile_in_volo(const Armeria::Voce& v) const;
+    void aerei_aa_aggiorna();
+    const SorgenteIR* aereo_aa(int id) const;
+    bool aereo_grande(const SorgenteIR& s) const;
+    int baia_trapezio(const ArmaScelta& a) const;                 // la laterale da cui parte il prossimo: 2 o 3
+    std::array<double, 3> posto_rotaia(int baia) const;           // dov'è il missile col trapezio fuori, nel mondo
+    std::optional<std::array<double, 3>> direzione_designata(Sorgente& da) const;   // dove guardare, nel mondo, e chi lo dice
+    void azzera_aria_aria();
+    void passo_aria_aria(double dt, const std::array<double, 3>& vel, const std::array<double, 3>& giu);
+    void passo_cercatore_aa(double dt, const ArmaScelta& a);
+    void passo_zona_aa(const ArmaScelta& a, const std::array<double, 3>& vel, const std::array<double, 3>& giu);
+    void lancio_aria(const ArmaScelta& a);
+    void parte_missile_aria(const Armeria::Voce& v, int baia, int bersaglio, double distanza_m, const std::array<double, 3>& pos, const std::array<double, 3>& vel);
+    Riferimento riferimento_aria(const Ordigno& b, GuidaOrdigno& g, Riferimento& bersaglio, double dt);
+    bool fine_missile_aria(Ordigno& b);                           // vero se era un missile aria-aria e l'esito è già scritto: niente scoppio a terra
+    void disegna_zona_hud(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a);
+    void pagina_arma_aria(const ArmaScelta& a);
     void passo_radar_bordo(double dt);
     bool comando_aggancio_radar();                 // vero se il tasto è stato del radar
     void radar_colpi(int quanti);

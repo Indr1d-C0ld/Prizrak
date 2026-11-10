@@ -42,7 +42,14 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **РЛС** | Il radar aria-aria del Prizrak, sul modello dell'N010 (dalla 0.80; capitolo 9, §9.16). Parte spento; ogni emissione è ascoltata |
 | **PUL** | Il pulsante del radar aria-aria sul pannello RADAR: SP spento, GOT (ГОТ) caldo e zitto, IZL (ИЗЛ) in emissione (capitolo 9, §9.16.1) |
 | **ОБЗ, СНП, РНП, АТК** | I modi del radar: scoperta (echi), inseguimento durante la scansione (dieci tracce), inseguimento continuo di un bersaglio, attacco (capitolo 9, §9.16.2) |
-| **ЗРП** | (зона разрешённых пусков) La zona dei lanci consentiti: arriva coi missili aria-aria del nodo 81; alla 0.80 non c'è |
+| **ЗРП** | (зона разрешённых пусков) La zona dei lanci consentiti: dalla 0.81, con un missile aria-aria sulla stazione scelta, fra Dр мин e Dр макс; si misura facendo volare il missile del gioco (capitolo 9, §9.17.6; volume 2, D3) |
+| **Dр макс, Dр2 макс, Dр мин** | (дальность разрешённая) La distanza massima di lancio, la massima contro un bersaglio che manovra, la minima: le tre tacche della scala della distanza sull'HUD (capitolo 9, §9.17.6) |
+| **Trapezio a rotaia** | Il braccio che porta fuori dalla baia laterale l'R-73 o l'R-60M perché il cercatore veda prima del lancio. **Finzione dichiarata**: parte dell'aereo inventato, sul precedente delle baie laterali dell'F-22 (capitolo 9, §9.17.1) |
+| **AKU-470** | (авиационное катапультное устройство) Il lanciatore a espulsione dell'R-27R, vero: nel gioco lo spinge fuori dalla baia principale (capitolo 9, §9.17.1) |
+| **Cercatore infrarosso** | La testa dell'R-73 e dell'R-60M, che vede il calore dell'aereo. Nel gioco aggancia sempre **prima** del lancio, e solo col trapezio fuori (capitolo 9, §9.17.3 e §9.17.4) |
+| **Illuminazione** | Il radar dell'aereo che tiene il bersaglio in РНП per tutto il volo di un missile semiattivo come l'R-27R (capitolo 9, §9.17.5). È un'emissione, e si sente |
+| **Designato unico** | Dalla 0.81 il bersaglio designato è una cosa sola: d'aria per i missili aria-aria e il cannone su ВОЗД., di terra per le bombe e il cannone su ЗЕМЛЯ, mai dell'altro genere (capitolo 9, §9.17.11) |
+| **Scansione stabilizzata** | Dalla 0.81 il settore del radar aria-aria è riferito all'orizzonte e alla prua, non al muso (capitolo 9, §9.17.11) |
 | **Barra** | Una passata del fascio del radar a una data elevazione: più barre, più cielo e un quadro più lento (capitolo 9, §9.16.2) |
 | **Eco** | Quel che il radar vede in una passata, prima che diventi una traccia: una distanza e un azimut (capitolo 9, §9.16.2) |
 | **Quadro** | Un giro intero del fascio sul settore; e l'immagine distanza–azimut del radar sulla pagina ВОЗД. (capitolo 9, §9.16.3) |

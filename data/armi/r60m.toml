@@ -32,10 +32,11 @@ durata_s = 2.0
 spinta_n = 6750.0
 
 [guida]
-# IR raffreddato, solo letto dal motore 0.73 (vola senza guida fino ai nodi 77–78)
+# IR raffreddato: dal nodo 81 guida sul bersaglio che il cercatore tiene (data/sensori/aria_aria.toml)
 tipo = "ir"
 aggancio = "prima"               # aggancio sulla rotaia prima del lancio (dossier 29 §4.3; 17 §1.2)
 navigazione = 4.0                # STIMA [B]
+finezza_max = 5.0                # la portanza costa resistenza indotta: STIMA (nodo 81)
 g_max = 45.0                     # carico del missile 42–47 g [M] dossier 29 §4.1
 cercatore_cono_deg = 17.0        # designazione fuori asse ±17° (±20° per altre fonti) [B]
 inseguimento_deg_s = 35.0        # 35°/s, dato dell'R-60 base [M]

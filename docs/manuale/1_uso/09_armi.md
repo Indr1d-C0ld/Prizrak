@@ -5,7 +5,9 @@
 getto d'emergenza (§9.9); dalla 0.76 la stazione scelta, lo sgancio armato delle bombe libere e frenate col vento misurato,
 ПР e ОТВ, il grilletto a due scatti e lo sportello in AUTO (§9.10–§9.12); dalla 0.77 le guidate aria-superficie: Kh-29T,
 KAB-500Kr, KAB-1500L e Kh-58, coi codici del laser e il localizzatore (§9.13); dalla 0.78 i sensori d'aria: IRST, modi di
-combattimento vicino, casco e interrogazione IFF, che designano e misurano senza lanciare niente (§9.14). Riferimenti:*
+combattimento vicino, casco e interrogazione IFF (§9.14); dalla 0.79 il cannone (§9.15); dalla 0.80 il radar aria-aria (§9.16);
+dalla 0.81 i missili aria-aria R-27R, R-73 e R-60M, col trapezio delle baie laterali, le zone di lancio, il designato unico e il radar
+stabilizzato (§9.17). Riferimenti:*
 - *dossier 29 §12–§14 e 21 §10, il lotto, le date, le baie, il serbatoio, i comandi in cabina; i dati in
   `data/aerei/prizrak/baie.toml`;*
 - *dossier 29 §5 e 33, cercatori, codici e antiradar; `docs/08_progetto_puntamento_e_cannone.md` §3.7; i dati in
@@ -25,7 +27,7 @@ laser della torretta (capitolo 7): voi illuminate il bersaglio, la bomba ci cade
 nella schermata del carico (§9.9), fra le armi in servizio alla data della missione. **Dalla 0.76 si sganciano armate la
 KAB-500L e le bombe libere e frenate** (§9.10). **Dalla 0.77 si lanciano le guidate aria-superficie** (§9.13): la Kh-29T e la
 KAB-500Kr a guida TV, la KAB-1500L a guida laser (dal 1987), la Kh-58 antiradar. I missili aria-aria pesano, spostano il
-baricentro e cadono col getto d'emergenza, ma si lanciano col nodo 81; lo sportello del cannone si apre (`U`, e in AUTO col primo
+baricentro, cadono col getto d'emergenza e **dalla 0.81 si lanciano** (§9.17); lo sportello del cannone si apre (`U`, e in AUTO col primo
 scatto, §9.12), e dalla 0.79 il cannone spara (§9.15). Chaff e bengala si lanciano e
 le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9): l'effetto arriva col nodo 83.
 
@@ -251,7 +253,7 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Autopilota d'attacco, salva di due bombe.
 - Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
   così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
-- I missili aria-aria **in cabina** (nodo 81): si caricano, ma non si lanciano. Il cannone spara dalla 0.79 (§9.15).
+- I missili aria-aria si lanciano dalla 0.81 (§9.17). Il cannone spara dalla 0.79 (§9.15).
   Dalla 0.78 l'IRST e il casco trovano e agganciano un aereo (§9.14), ma non c'è niente da lanciargli; il radar è del nodo 80. L'effetto di chaff e bengala sui missili (nodo 83).
 - Per le guidate (§9.13): nessuno reagisce al missile oltre a mettere la batteria in allerta, e i radar non si spengono contro
   la Kh-58 (nodo 82); l'eco del missile e l'avvistamento della sua fiamma non entrano nelle prove né nel debriefing; non esiste il
@@ -279,7 +281,7 @@ anche la **Kh-29L** non è più fra le scelte delle baie (§9.13.5).
 | Baia | Dove | Regge | Che cosa ci va |
 |---|---|---|---|
 | B1, B2 principali | sotto la fusoliera, 0,32 m dietro il baricentro, a 0,85 m dall'asse | 1600 kg | bombe, bombe guidate, Kh-29, Kh-58, R-27R; oppure il serbatoio di baia |
-| L1, L2 laterali | 3,8 m davanti al baricentro, a 1,4 m dall'asse | 200 kg | un R-73 o un R-13M, due R-60M, sul trapezio |
+| L1, L2 laterali | 3,8 m davanti al baricentro, a 1,4 m dall'asse | 200 kg | un R-73 o due R-60M, sul trapezio (l'R-13M è fuori dal carico dalla 0.81, §9.17.9) |
 
 Per ogni baia tre righe: **l'arma** (o VUOTA, o il SERBATOIO), **quante** (la riga dice anche quanto pesa la baia contro quanto
 regge: una baia piena di OFAB-100-120 ne prende 11, non 12, per il peso), e **la scelta** dell'arma: il **codice laser** K1–K5 per
@@ -701,8 +703,8 @@ raggiungono (volume 2, D1.3.7).
 
 *Versione 0.78.0 (nodo 78). Fonti: dossier 33 §3.2–§3.4, §4 e §6; 02 §2 e §6.2–§6.3; 06 §5; 32 §7; `docs/08_progetto_puntamento_e_cannone.md`
 §3, §5.1–§5.3, §6.1. I dati stanno in `data/sensori/irst.toml`, `firma_ir.toml` e `iff_parol.toml`; il modello è nel volume 2, capitolo
-C4 (§C4.3.9). In questa versione i sensori **trovano, designano e misurano**: non si lancia e non si spara niente contro un aereo (i missili
-aria-aria sono del nodo 81, il cannone del 79, il radar dell'80).*
+C4 (§C4.3.9). I sensori **trovano, designano e misurano**; a che cosa designano è nei paragrafi dopo: il cannone (§9.15, dalla 0.79), il
+radar (§9.16, dalla 0.80), i missili aria-aria (§9.17, dalla 0.81).*
 
 ### 9.14.1 L'IRST
 
@@ -779,7 +781,7 @@ L'HUD passa in **ATT-VOZ** con un modo di combattimento vicino, col cannone su �
 Dalla 0.80.1 gli avvisi non passano più sopra la fascia di ВС né sopra il cerchio di ОПТ: stanno nella loro zona, in basso a sinistra, e
 fra le due colonne basse resta un canale libero dove la fascia arriva fino in fondo.
 
-Non c'è la scala delle zone di lancio: arriva coi missili (nodo 81). In ATT-VOZ `AGGANCIO` **non va mai alla torretta**: non si passa da
+La scala della distanza con le zone di lancio c'è dalla 0.81, con un missile aria-aria sulla stazione scelta (§9.17.6). In ATT-VOZ `AGGANCIO` **non va mai alla torretta**: non si passa da
 un bersaglio d'aria a uno di terra. Con un bersaglio agganciato, `AGGANCIO` lo lascia.
 
 ### 9.14.4 I modi di combattimento vicino
@@ -791,7 +793,7 @@ Il tasto `` ` `` li gira: **ВС**, **ОПТ**, **ШЛЕМ**, **Фи0**, niente.
 | **ВС** (scansione verticale) | una **fascia verticale** davanti all'aereo, disegnata sull'HUD: ci mettete il bersaglio col muso, e l'aggancio viene da solo | larga 3°, da −10° a +50°; aggancio in 1–3 s [B] |
 | **ОПТ** | un **cerchio** sull'asse, che il brandeggio sposta: bersaglio nel cerchio e `AGGANCIO` | 2,5° [B]; 0,3 s (STIMA); aggancia un po' più lontano che in ВС |
 | **ШЛЕМ** (casco) | l'**anello del casco**: bersaglio nell'anello e `AGGANCIO`; il passaggio all'IRST prende 0,75 s (STIMA) | §9.14.5 |
-| **Фи0** | solo il cercatore del missile, senza i sensori dell'aereo | non c'è un missile aria-aria che si lanci: «ФИ0: NESSUN CERCATORE» (nodo 81) |
+| **Фи0** | solo il cercatore del missile, senza i sensori dell'aereo | dalla 0.81, con un R-73 o un R-60M sulla stazione scelta: «ФИ0: IL CERCATORE GUARDA SULL'ASSE», e aggancia da sé col trapezio fuori (§9.17.3). Senza: «ФИ0: NESSUN CERCATORE» |
 
 ### 9.14.5 Il casco
 
@@ -818,7 +820,7 @@ si è trovato: è una STIMA. Il debriefing conta le interrogazioni e dice se qua
 |---|---|
 | «IRST ACCESO: CERCA, NON EMETTE», «IRST SPENTO» | la leva |
 | «ВС: FASCIA VERTICALE», «ОПТ: CERCHIO SULL'ASSE», «ШЛЕМ: ANELLO DEL CASCO» (con «· IRST SPENTO» se lo è), «COMBATTIMENTO VICINO: SPENTO» | il tasto `` ` `` |
-| «ФИ0: NESSUN CERCATORE» | entrando in Фи0 e a ogni `AGGANCIO` |
+| «ФИ0: NESSUN CERCATORE» | entrando in Фи0 e a ogni `AGGANCIO`, senza un missile infrarosso sulla stazione scelta (con: §9.17.12) |
 | «IRST: AGGANCIATO» (col modo), «IRST: AGGANCIO LASCIATO» | l'aggancio preso e lasciato |
 | «IRST: NESSUN BERSAGLIO LÌ» | niente nel cerchio, nell'anello o sulla traccia, o troppo debole per l'aggancio |
 | «IRST: AGGANCIO PERSO» | finita la memoria; la voce dice «AGGANCIO PERSO» |
@@ -1024,8 +1026,8 @@ CANNONATE: …».
 `docs/08_progetto_puntamento_e_cannone.md` §3, §4.4, §5, §6.1. I dati stanno in `data/radar/prizrak_radar.toml`, ognuno con la sua fonte o
 con la scritta STIMA; il modello è nel volume 2, capitolo C1 (§C1.3.11) e C5 (§C5.3.6). È sul modello dell'**N010 «Žuk»** del MiG-29M, che
 volò solo dal 1987: nel gioco c'è per tutto il periodo, ed è un **anacronismo dichiarato**, come il canale termico (volume 3, capitolo 7).
-In questa versione il radar **scopre, insegue, aggancia, misura e dà la distanza al cannone**: non guida nessun missile (nodo 81) e non
-ha modi contro terra.*
+Il radar **scopre, insegue, aggancia, misura, dà la distanza al cannone** e, dalla 0.81, **illumina per l'R-27R** e dà la zona di
+lancio (§9.17); la sua scansione è riferita all'orizzonte (§9.17.11). Non ha modi contro terra.*
 
 Il radar è il contrario del Prizrak. Vede lontano, di giorno e di notte, dentro le nubi, e dà la distanza dove l'IRST dà solo una
 direzione. Ma **emette**, e chi ascolta lo sente da molto più lontano di quanto lui veda. Parte spento. Accenderlo è una scelta, e ha un
@@ -1055,7 +1057,7 @@ voce sta nell'ultima riga a destra (dalla 0.80.1: prima tutte e due passavano al
 | **РНП** (inseguimento continuo) | Dopo l'AGGANCIO: il radar guarda **un bersaglio solo** e perde tutti gli altri. Misura la distanza a ±10 m e la velocità d'avvicinamento. Chi è agganciato, se ha un avvisatore, lo sa |
 | **АТК** (attacco) | È РНП con l'armamento inserito e il cannone su ВОЗД.: la distanza va alla mira (§9.16.5) |
 
-**ЗРП**, la zona dei lanci consentiti, in questa versione **non c'è**: non ci sono missili aria-aria da lanciare (nodo 81).
+**ЗРП**, la zona dei lanci consentiti, c'è dalla 0.81 con un missile aria-aria sulla stazione scelta: §9.17.6.
 
 Il modo si sceglie sulla pagina ВОЗД. dell'MFD sinistro (§9.14.2): il tasto **MEN** gira fra tre menu, la lista, la finestra di ricerca
 e il radar. Nel menu del radar la pagina mostra il **quadro** (§9.16.3) e i tasti sono:
@@ -1184,7 +1186,7 @@ Con la regola spenta (i nastri di prima della 0.80) PUL e IFF PERICOLO dicono «
 
 ### 9.16.9 Che cosa non c'è ancora
 
-- I missili aria-aria, le zone di lancio (ЗРП) e l'illuminazione per i semiattivi: nodo 81.
+- I missili aria-aria, le zone di lancio (ЗРП) e l'illuminazione per l'R-27R ci sono dalla 0.81: §9.17.
 - Gli avvisatori dei caccia NATO e la loro reazione a un aggancio: nodo 82. Disturbo e contromisure: nodo 83.
 - Echi falsi, e due aerei vicini che fanno un'eco sola: il radar di bordo non li ha.
 - L'HUD in ATT-VOZ è affollato: il riordino è una correzione a parte.
@@ -1209,3 +1211,227 @@ Con la regola spenta (i nastri di prima della 0.80) PUL e IFF PERICOLO dicono «
 | 5 kW di picco; 33 dBi; lobi laterali −25 dB, dietro −40 dB | STIMA |
 | Guasto ogni 50 ore d'emissione; una scheggia su venti; a tratti 0,7 | STIMA |
 | PERICOLO che vale con qualunque codice | PROPOSTA DI GIOCO; il segnale esiste [M] (02 §6.2) |
+
+## 9.17 I missili aria-aria
+
+*Dalla 0.81.0 (nodo 81, regola `aria_aria_081`). Fonti: dossier 29 §4, §12, §13 e §15, 33 §3.3–§3.6, 17 §1.2;
+`docs/08_progetto_puntamento_e_cannone.md` §3.1–§3.6, §5.1–§5.6, §6, §7. I dati stanno in `data/armi/{r27r,r73,r60m}.toml` e in
+`data/sensori/aria_aria.toml`, ognuno con la sua fonte o con la scritta STIMA; il modello è nel volume 2, capitolo D3. È un gioco: i
+missili sono oggetti del gioco, un punto che vola con spinta e resistenza e insegue quel che il suo cercatore tiene.*
+
+Il Prizrak porta tre missili aria-aria. Non è un caccia: li ha per difendersi e per le poche missioni in cui un aereo solo deve
+sparire dal cielo. **Abbattere un aereo in pace è l'escalation, cioè il fallimento** (§9.17.8): il gioco lo permette e lo fa pagare.
+
+| Missile | Guida | Dove sta | Quanti | Portata dichiarata | Dal |
+|---|---|---|---|---|---|
+| **R-27R** | radar semiattiva: il vostro radar deve illuminare il bersaglio fino all'impatto | baie principali, eiettore AKU-470 | 2 per baia | 2–42,5 km | 1984 |
+| **R-73** | infrarosso, tutti gli aspetti, fino a 45° fuori asse | baie laterali, trapezio | 1 per baia | 0,3–30 km | 22/6/1984 |
+| **R-60M** | infrarosso, fino a 17° fuori asse | baie laterali, trapezio | 2 per baia | 0,2–10 km | 1982 |
+
+L'**R-13M** non si carica più (§9.17.9).
+
+### 9.17.1 Il trapezio e l'eiettore
+
+L'**R-27R** sta in una baia principale ed esce come una bomba: le baie si aprono (2,5 s), l'eiettore **AKU-470** lo spinge sotto
+l'aereo, il motore si accende 0,3 s dopo, le baie si richiudono. L'AKU-470 è vero: era il lanciatore a espulsione del Su-27.
+
+**R-73** e **R-60M** stanno nelle baie laterali su un **trapezio a rotaia**: la porta laterale si apre (0,5 s), il trapezio porta
+il missile fuori, nel flusso (0,7 s), e solo lì il cercatore vede. Il motore si accende sulla rotaia. Dopo il lancio il trapezio rientra
+(0,9 s) e la porta si chiude (0,5 s). **Il trapezio è una finzione dichiarata**: nessun aereo sovietico ne aveva uno, è parte dell'aereo
+inventato, sul precedente vero delle baie laterali dell'F-22 (volume 3, capitolo 7).
+
+### 9.17.2 Il gesto: due volte il pulsante di lancio
+
+Scegliete la stazione (`STAZ.` sul pannello `F7`, o `ARMA` sulla pagina ARMA): **L** per i missili delle laterali, **B1** o **B2** per
+l'R-27R. L'HUD passa in **ATT-VOZ**.
+
+**R-73 e R-60M:**
+1. designate il bersaglio: con l'IRST, col radar, col casco o sull'asse (§9.17.3);
+2. **`Spazio`**: esce il trapezio. L'Ekran scrive «TRAPEZIO L1: FUORI, IL CERCATORE GUARDA»;
+3. dopo 1,2 s il missile è fuori e il cercatore cerca dove gli avete detto: in cuffia un **tono basso e rado**. Quando aggancia (0,3 s),
+   il tono diventa **alto e fitto**, l'HUD scrive **CERC AGG** e, se siete dentro la zona, lampeggia **ПР**;
+4. **`Spazio`** di nuovo: lancio. Il trapezio rientra da sé.
+
+In tutto la porta laterale resta aperta circa **tre secondi e mezzo**. Se portate fuori il trapezio e non lanciate, dopo **12 secondi
+rientra da solo**. Cambiare stazione lo fa rientrare subito.
+
+**R-27R:**
+1. radar in **РНП** sul bersaglio (§9.16.4): è lui il «cercatore». L'HUD mostra la zona e **ПР**;
+2. **`Spazio`**: le baie si aprono, il missile parte 2,5 s dopo;
+3. **tenete il radar agganciato fino all'impatto.** L'HUD scrive «R-27R 12 S ИЛЛ» finché il radar illumina.
+
+Non si lancia senza aggancio: «LANCIO NEGATO: CERCATORE NON AGGANCIATO», «LANCIO NEGATO: SERVE РНП». Nel 1986 un missile che si aggancia
+da solo dopo il lancio non c'era.
+
+### 9.17.3 Chi dice al cercatore dove guardare
+
+| Sorgente | Come | Distanza e zona | Sull'HUD |
+|---|---|---|---|
+| **IRST** agganciato | `AGGANCIO` con l'IRST (§9.14) | sì entro 3 km (telemetro laser); oltre no | CERC AGG **Л** |
+| **Radar** in РНП | `AGGANCIO` col radar (§9.16.4) | sì, sempre; ma emette | CERC AGG **Р** |
+| **Casco** (ШЛЕМ) | l'anello sul bersaglio; il cercatore va lì **qualunque cosa abbiano agganciato IRST e radar** | no | CERC AGG **Ш** |
+| **Asse** (Фи0) | il bersaglio sotto l'asse dell'aereo, entro 2,5° | no | CERC AGG **Ф** |
+
+Col casco l'**R-73** aggancia fino a 45° dall'asse. L'**R-60M** solo entro 17°, e col casco **il bersaglio va tenuto nell'anello fino al
+lancio**. Senza designazione il cercatore non sa dove guardare: «NO DESIGNAZIONE».
+
+**Senza distanza non c'è zona** (casco, Фи0, IRST oltre i 3 km). Allora **ПР vuol dire solo «il cercatore vede»**, e la distanza la
+stimate a occhio: l'HUD scrive «D -- SENZA ЗРП».
+
+### 9.17.4 Che cosa vede il cercatore infrarosso, e quando perde
+
+- **In coda vede lontano, di fronte poco.** Un caccia a regime militare: l'R-73 lo aggancia a 20 km da dietro e a 4 km di fronte;
+  l'R-60M a 10 e a 2 km. Col postbruciatore di più, col motore al minimo di meno.
+- **Guardando in basso** il terreno caldo sta dietro al bersaglio, e serve il doppio del segnale: si aggancia più vicino.
+- **Una nube** sulla linea lo acceca. **La pioggia** accorcia.
+- **Il Sole**: entro 5° (R-73) o 6° (R-60M) dal Sole il cercatore prende il Sole.
+- **Troppo veloce**: se la linea di mira corre più di 60°/s (R-73) o 35°/s (R-60M) il cercatore non le sta dietro.
+
+Quando perde, l'Ekran dice perché («CERCATORE R-73: PERSO (NUBE)») e la voce dice «AGGANCIO PERSO». Dopo il lancio vale lo stesso: un
+missile che perde il bersaglio per più di mezzo secondo **va dritto** e non riaggancia.
+
+### 9.17.5 L'R-27R e l'illuminazione
+
+L'R-27R segue il riflesso del vostro radar. Finché il radar è in РНП su quell'aereo, il missile guida. Lo perdete, e il missile va
+dritto, se:
+- **spegnete il radar** o lo mettete in ГОТ;
+- il bersaglio **vira al traverso** e cade nella tacca Doppler (§9.16.3);
+- il terreno lo copre, o esce dai **limiti dell'antenna** (virando via voi, per esempio);
+- agganciate **un altro** bersaglio.
+
+Se l'illuminazione torna entro **2 secondi** il missile riprende. Oltre, è perso: «R-27R N. 1: BERSAGLIO PERSO (SENZA ILLUMINAZIONE), VA
+DRITTO». Non si lancia col bersaglio oltre 50° dall'asse («FUORI ASSE»).
+
+Vuol dire fino a un minuto di radar agganciato, in volo verso il bersaglio. È il contrario di come vive il Prizrak.
+
+### 9.17.6 La zona di lancio sull'HUD
+
+A destra, fra la scala di beccheggio e il nastro della quota, c'è la **scala della distanza**. Il fondo scala dipende dal missile:
+10 km per l'R-60M, 20 km per l'R-73, 60 km per l'R-27R.
+
+| Segno | Che cos'è |
+|---|---|
+| tacca lunga in alto | **Dр макс**: da più lontano il missile non arriva, anche se il bersaglio va dritto |
+| tacca corta | **Dр2 макс**: da qui arriva anche se il bersaglio vira via a 6 g |
+| tacca lunga col punto, in basso | **Dр мин**: da più vicino la spoletta non fa in tempo ad armarsi |
+| linea verticale accanto alla scala | la zona, fra Dр мин e Dр макс |
+| triangolo | la distanza di adesso |
+
+Nelle righe del tiro, in basso a sinistra: «ЗРП 0,3-7,8» (minima e massima in km) e la distanza con la sua sorgente. Sulla pagina ARMA
+c'è anche Dр2 макс.
+
+La zona **non è una tabella**: il calcolatore fa volare il missile del gioco contro il bersaglio designato, come fa con la bomba per
+l'indice di sgancio, e la rifà ogni secondo. Cambia con la vostra quota e velocità e con la rotta del bersaglio:
+
+| Missile | In coda, in basso | In coda, in quota | Di fronte, in quota |
+|---|---|---|---|
+| R-60M | 3,6 km a 500 m | 9,6 km a 12 km | 10 km (ma il cercatore di fronte vede a 2) |
+| R-73 | 4,6 km a 1 km | 11,6 km a 10 km | 30 km (ma il cercatore di fronte vede a 4) |
+| R-27R | 7,8 km a 1 km | 19,6 km a 10 km | 42,5 km |
+
+- **ПР** lampeggia quando il cercatore è agganciato, siete dentro la zona e nessun limite di lancio è superato. La voce dice «LANCIO
+  CONSENTITO».
+- **ОТВ** quando siete sotto Dр мин: troppo vicini, allontanatevi.
+- Fuori zona ma col cercatore agganciato potete lanciare lo stesso: l'Ekran scrive «LANCIO FUORI ZONA».
+
+**I limiti di lancio**: inclinazione entro 30°, Mach entro 1,2 (sono quelli delle baie); carico entro 7 g per l'R-60M, 8 g per l'R-73,
+5 g per l'R-27R, che non vuole nemmeno un rollio oltre 50°/s. Se uno è superato, è scritto fra le righe del tiro e sulla pagina ARMA, e
+il lancio è negato.
+
+### 9.17.7 La pagina ARMA e il carico
+
+Sulla **pagina ARMA**, con un missile aria-aria sulla stazione: il lanciatore («TRAP L1 FUORI», «AKU-470 BAIE CHIUSE»), il cercatore
+(«CERC AGGANCIATO Л», o perché non vede), la distanza con la zona, Dр2 макс, il limite di lancio superato, ПР o ОТВ.
+
+Nella **schermata del carico** i missili dicono da dove partono («LANCIATORE: TRAPEZIO A ROTAIA», «EIETTORE AKU-470»). Ogni R-73 pesa
+105 kg più 34 kg di trapezio; due R-60M 88 kg più il trapezio; ogni R-27R 253 kg più 120 kg di eiettore. Lanciato un missile da una
+parte sola, l'aereo resta sbilanciato e il SAU compensa.
+
+### 9.17.8 Che cosa costa
+
+- **La porta laterale aperta** alza la firma radar: sette volte di lato e da sotto, due di fronte, per i tre secondi e mezzo del lancio.
+  Il pannello della firma scrive «PORTA LATERALE» al posto di «BAIE CHIUSE», e la pagina RCS «PORTA LAT.».
+  Un trapezio guasto che resta fuori la tiene alta fino all'atterraggio.
+- **Il radar acceso** per l'R-27R è sentito da ogni ascoltatore (§9.16.7), in aggancio, per tutto il volo del missile.
+- **La fiamma del lancio** di notte si vede: chi vi stava guardando ha visto partire un missile.
+- **I resti del missile** arrivano sempre a terra, con le marche sovietiche: una prova di grado 7. Un missile caduto intero, senza
+  scoppiare, di grado 8.
+- **Un aereo abbattuto** lascia i rottami con le barre della testata: grado 8, la negabilità se ne va e la tensione sale. Un aereo
+  **danneggiato** rientra con le schegge dentro (grado 7) e dichiara l'emergenza.
+
+Il debriefing scrive ogni lancio con la distanza, ogni esito, quanti secondi d'illuminazione, quanto è stato fuori il trapezio e chi ha
+visto.
+
+Che cosa succede all'aereo dipende da dove scoppia la testata: dentro il raggio letale (3,5 m per l'R-73, 2,5 m per l'R-60M, 10 m per
+l'R-27R) cade; poco oltre può cadere o restare danneggiato. Gli aerei grandi reggono meglio, soprattutto contro l'R-60M.
+
+### 9.17.9 L'R-13M
+
+L'R-13M è nei dati del gioco ma **non si carica**. Il suo cercatore vuole il freon dal lanciatore: sul trapezio del Prizrak, che è già
+un'invenzione, sarebbe un'invenzione in più (decisione del 10/11/2026). Un nastro di prima che lo portava si rivede lo stesso.
+
+### 9.17.10 I guasti
+
+A ogni uscita il trapezio può guastarsi (raro): **lento** (tre volte il tempo), **bloccato dentro** («TRAPEZIO L1: BLOCCATO, NON
+ESCE»: quel missile non si lancia), **bloccato fuori** (dopo il lancio non rientra, e la firma resta alta). L'HUD scrive «TRAP.
+BLOCCATO».
+
+### 9.17.11 Il designato unico e il radar stabilizzato
+
+Due cose cambiano insieme ai missili (regola `aria_aria_081`):
+
+- **Un solo bersaglio designato.** È d'aria se state puntando un missile aria-aria o il cannone su ВОЗД., di terra con le bombe, le
+  guidate aria-superficie e il cannone su ЗЕМЛЯ. Un bersaglio d'aria non passa mai a un'arma di terra, né il contrario. Per le bombe
+  non cambia niente.
+- **Il radar guarda l'orizzonte.** Fino alla 0.80.1 il settore di ricerca seguiva il muso: a diecimila metri, col muso sei gradi su, un
+  aereo alla vostra quota usciva dal settore e bisognava abbassare a mano il centro. Ora la scansione è riferita all'orizzonte e alla
+  prua: il centro che mettete è un angolo sopra o sotto l'orizzonte, e resta lì anche in virata. I limiti dell'antenna restano quelli,
+  dal muso (±90°, da −40° a +56°): tirando molto su, quel che sta sotto esce lo stesso.
+
+### 9.17.12 I messaggi del registro
+
+| Messaggio | Quando |
+|---|---|
+| «TRAPEZIO L1: FUORI, IL CERCATORE GUARDA» | al primo `Spazio` |
+| «TRAPEZIO L1: RIENTRA, NESSUN LANCIO» | dopo 12 s fuori senza lanciare |
+| «TRAPEZIO L1: BLOCCATO, NON ESCE», «…: BLOCCATO FUORI» | guasto |
+| «CERCATORE R-73: AGGANCIATO · IRST» (o RADAR, CASCO, ФИ0) | il cercatore ha preso il bersaglio |
+| «CERCATORE R-73: PERSO (NUBE)» (o SOLE, DEBOLE, FUORI CAMPO, TERRENO, TROPPO VELOCE, FUORI ANELLO, SPARITO) | lo ha perso |
+| «R-27R: SENZA ILLUMINAZIONE (RADAR SPENTO)» (o SERVE РНП, RADAR IN MEMORIA, FUORI ASSE) | il radar non tiene più il bersaglio |
+| «LANCIO R-73 N. 1 · L1 · QUOTA 5000 M · D 2,5 KM» | lancio; «D --» se la distanza non si sapeva |
+| «LANCIO R-27R N. 2 · B1 · … · IL RADAR ILLUMINA» | lancio dell'R-27R |
+| «LANCIO NEGATO: …» | cercatore non agganciato, serve РНП, o un limite di lancio |
+| «LANCIO FUORI ZONA» | lanciato col cercatore agganciato ma fuori dalla zona |
+| «R-73 N. 1: BERSAGLIO PERSO (…), VA DRITTO» | in volo |
+| «R-73 N. 1: ABBATTUTO LUFTHANSA 963 · A 1,2 M» | l'aereo cade |
+| «R-73 N. 1: A SEGNO, DANNEGGIATO … · A 4,1 M» | colpito, non cade |
+| «R-60M N. 1: AUTODISTRUZIONE · MANCATO DI 340 M» | fine del volo |
+| «R-27R N. 1: A TERRA», «…: A TERRA NON ARMATO, INTERO» | il missile è arrivato al suolo |
+
+### 9.17.13 Che cosa non c'è ancora
+
+- Le **contromisure**: bengala e disturbo non ingannano ancora nessun cercatore (nodo 83).
+- I **caccia NATO** non sparano, non manovrano contro il missile e non sanno di essere agganciati o illuminati: il bersaglio vola il suo
+  piano (nodo 82). I caccia della reazione e gli E-3 in orbita, colpiti, restano «danneggiati» e non cadono: non hanno ancora un loro
+  danno. I voli del calendario sì.
+- Le **porte laterali e il trapezio** non sono nel modello dell'aereo: dalla vista esterna si vedono la fiamma e la scia.
+- Il **rumore** del lancio non lo sente nessuno a terra; la fiamma si vede solo di notte.
+- Il motore dell'R-27R che non si accende dopo l'espulsione.
+
+### 9.17.14 I numeri e la loro natura
+
+| Valore | Natura |
+|---|---|
+| Masse, misure, portate dichiarate, date, 40 g dell'R-73, 42–47 g dell'R-60M, 7 g e 5 g al lancio, rollio < 50°/s, autodistruzione dell'R-60M a 25 s, volo dell'R-27R 60 s | dati [A] e [M], dossier 29 §4.1 |
+| Fuori asse ±45° (R-73) [A], ±17° (R-60M) [B], ±50° (R-27R) [M]; inseguimento 60°/s [M] e 35°/s [M]; giroscopio ±75° (R-73) [A] | dossier 29 §4.1, 33 §3.5 |
+| Raggio letale dell'R-73: 3,5 m | [M]/[A], dossier 16 §2.12 |
+| Spinte e durate dei motori; resistenza; costante di navigazione 4; carico dell'R-27R 25 g; finezza 5 | STIMA. L'R-27R tarato alla 0.81: 6 s e 70 kg di propellente [B] (un forum, dalla ricerca in rete) |
+| Portata d'aggancio dei cercatori (20 e 10 km in coda); campo istantaneo 2,5° e 2°; aggancio in 0,3 s; Sole 5° e 6°; fondo ×2 e ×2,5 | STIMA |
+| Giroscopio dell'R-60M 35°; volo e autodistruzione dell'R-73 40 s; raggi delle spolette (12, 5, 5 m); raggi letali di R-27R (10 m) e R-60M (2,5 m); carico al lancio dell'R-73 (8 g) | STIMA: non trovati |
+| Trapezio: 0,5 s, 0,7 s, 0,9 s, 0,5 s; rientro 0,3 s dopo il lancio | STIMA [B], dossier 17 §1.2 e 29 §13.5. Il trapezio è FINZIONE dichiarata |
+| AKU-470: 6 m/s | STIMA [B] dentro i 5–7 m/s del dossier 29 §13.4: corsa e velocità vere non trovate |
+| Porta laterale: firma ×7 di lato e da sotto | [B], dentro il ×5–10 del dossier 01 §7.9; ×2 di fronte è STIMA |
+| Due pressioni del pulsante; rientro da solo dopo 12 s; una zona al secondo; fondo scala 10, 20, 60 km; il tono in cuffia | PROPOSTA DI GIOCO |
+| Bersaglio che manovra a 6 g per Dр2 макс; margine del 3% sulla zona; memoria 2 s e 0,5 s | STIMA |
+| Esito: probabilità lineare fra il raggio letale e 1,2 volte il raggio della spoletta; fattori sui grandi 0,9, 0,6, 0,4 | STIMA di gioco |
+| Gradi delle prove: 8 rottami e missile intero, 7 resti e schegge, 3 la fiamma vista | scelta di gioco, sulla scala del dossier 23 §4.8 |

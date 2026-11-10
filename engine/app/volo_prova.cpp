@@ -296,6 +296,17 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         if (const std::string g = d + "/sensori/spo15.toml"; std::filesystem::exists(g)) spo_amici_ = DatiBeryoza::carica(g);
         radar_dati_ = true;
     }
+    // i missili aria-aria (0.81): cercatori, trapezio, eiettore. Il missile in volo ha il cono del giroscopio, non quello di designazione
+    if (const std::string f = d + "/sensori/aria_aria.toml"; std::filesystem::exists(f)) {
+        dati_aa_ = DatiAriaAria::carica(f);
+        aa_dati_ = true;
+        for (const Armeria::Voce& v : armeria_.armi)
+            if (const DatiMissileAA* m = dati_aa_.trova(v.id); m && famiglia_aa(v.d) != FamigliaAA::nessuna) {
+                auto q = std::make_unique<DatiArma>(v.d);
+                q->cono = m->giroscopio_deg;
+                aa_volo_[v.id] = std::move(q);
+            }
+    }
     // il cannone GSh-301 (0.79) e i suoi quattro proietti
     if (const std::string f = d + "/armi/gsh301.toml"; std::filesystem::exists(f)) {
         bool tutti = true;
@@ -1202,6 +1213,9 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
     s.crateri = crateri_;
     // 0.79: i proietti del cannone rimasti a terra in questo volo si aggiungono a quelli di prima
     for (const auto& q : proietti_a_terra_) s.proietti.push_back(q);
+    // 0.81: i rottami degli aerei abbattuti e i resti dei missili restano dove sono caduti, e chi li trova ha una prova
+    for (const auto& q : rottami_aerei_) s.rottami.push_back(q);
+    for (const auto& q : missili_a_terra_) s.missili.push_back(q);
     for (const auto& [chiave, x] : celle_arse_) {
         (void)x;
         const int co = static_cast<int>(chiave >> 16), ro = static_cast<int>(chiave & 0xFFFFu);
@@ -1876,6 +1890,7 @@ void VoloProva::riparti() {
     rb_emesso_s_ = rb_aggancio_s_ = rb_minuto_s_ = pericolo_s_ = 0.0;
     rb_agganciati_.clear(), rb_beryoza_.clear(), rb_bersagli_.clear();
     rb_emetteva_ = false, rb_dopo_irst_ = {}, rb_passa_a_irst_s_ = -1.0, rb_classe_s_ = 0.0;
+    azzera_aria_aria();   // 0.81
     anello_ = {};
     modo_vicino_ = ModoVicino::nessuno;
     vista_casco_.clear();
@@ -2063,6 +2078,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
         else if (!a.v) annota("NESSUNA ARMA");
         else if (a.v->d.tipo == TipoArma::bomba || a.v->d.tipo == TipoArma::frenata) sgancio_libero(a);
         else if (regole_.guidate_077 && famiglia(a.v->d) != Famiglia::nessuna) lancio_guidata(a);   // 0.77: TV, laser coi missili, antiradar
+        else if (aria_aria_c_e() && dati_aa_.trova(a.v->id) && famiglia_aa(a.v->d) != FamigliaAA::nessuna) lancio_aria(a);   // 0.81: i missili aria-aria
         else annota("SGANCIO: " + a.v->d.nome + " NON ANCORA COLLEGATA");
     }
     if (sgancio_kab) {
@@ -2125,6 +2141,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     if (macchia_) rif = {true, (*macchia_)[0], (*macchia_)[1], (*macchia_)[2], 0.0, 0.0, 0.0};
     const Riferimento nessuno;
     if (regole_.guidate_077) passo_guidate(dt);   // 0.77: cercatori, localizzatore, ПР delle guidate
+    if (regole_.aria_aria_081) aerei_aa_aggiorna();   // 0.81: gli aerei del mondo per i cercatori e le spolette dei missili aria-aria
     for (auto& b : bombe_) {
         if (regole_.balistica_073) {
             // dalla 0.73 il contatto lo trova la balistica, sul segmento del sotto-passo: il tetto o la parete, il suolo, l'acqua
@@ -2141,6 +2158,8 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             }
         }
         if (b.guidato && std::find(guidate_.begin(), guidate_.end(), b.id) == guidate_.end()) guidate_.push_back(b.id);
+        // 0.81: un missile aria-aria arrivato in fondo scrive da sé il suo esito (l'aereo, i resti a terra); solo lo scoppio al suolo passa oltre
+        if (b.esito != EsitoOrdigno::in_volo && aria_aria_c_e() && fine_missile_aria(b)) continue;
         if (b.esito == EsitoOrdigno::esploso_prossimita && regole_.guidate_077) b.esito = EsitoOrdigno::esploso_impatto;   // la Kh-58: la prossimità scoppia come l'urto
         if (b.esito == EsitoOrdigno::perso && regole_.guidate_077) annota(b.d->nome + " N. " + std::to_string(b.id) + ": BATTERIA FINITA, SI PERDE");
         if (b.esito == EsitoOrdigno::inerte && regole_.aggancio_076 && b.d != kab_) annota("IMPATTO " + b.d->nome + " N. " + std::to_string(b.id) + " INERTE: SPOLETTA NON ARMATA");
@@ -2186,6 +2205,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
     if (regole_.carico_075 && baie_dati_) getto_passo(c, dt, vel, giu);
     if (regole_.aggancio_076 && regole_.carico_075 && baie_dati_) serie_passo({vel[0] + aereo_.vento()[0], vel[1] + aereo_.vento()[1], vel[2]}, giu);
     if (regole_.guidate_077 && regole_.carico_075 && baie_dati_) lancio_passo({vel[0] + aereo_.vento()[0], vel[1] + aereo_.vento()[1], vel[2]}, giu);
+    if (aria_aria_c_e()) passo_aria_aria(dt, {vel[0] + aereo_.vento()[0], vel[1] + aereo_.vento()[1], vel[2]}, giu);   // 0.81
 
     // indice di sgancio: dove cadrebbe ora una KAB lasciata senza guida, con l'eiettore: senza, il cerchio sta 100–130 m oltre la bomba vera
     // (10 volte al secondo, a ogni passo quando si sgancia: in cabrata cambia in fretta)
@@ -2232,6 +2252,11 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             }
         // 0.79: quando si punta il cannone, ПР e ОТВ sono i suoi (calcola_mira_cannone)
         if (cannone_attivo() && mira_.attiva) pr_ = mira_.pr, otv_ = mira_.otv;
+        // 0.81: col missile aria-aria scelto, ПР e ОТВ sono i suoi (passo_aria_aria)
+        else if (famiglia_aa_scelta() != FamigliaAA::nessuna) {
+            pr_ = pr_aa_, otv_ = otv_aa_;
+            if (pr_ && !prima) voce_.chiedi(Frase::lancio_consentito, static_cast<double>(passi_) / 60.0);
+        }
     }
 }
 
@@ -2699,6 +2724,8 @@ BersaglioRadar VoloProva::bersaglio() const {
     b.configurazioni |= firma_configurazione();
     const int kb = firma_.indice_configurazione("baie_aperte");
     if (kb >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) b.configurazioni |= 1u << kb;
+    // 0.81: la porta d'una baia laterale aperta, col trapezio e il missile nel flusso
+    if (const int kl = firma_.indice_configurazione("porta_laterale"); kl >= 0 && regole_.aria_aria_081 && trapezio_aperto()) b.configurazioni |= 1u << kl;
     b.moltiplica_sigma = sistemi_.moltiplica_sigma() * regole_.firma;
     // il Parol': acceso, risponde agli interrogatori dei nostri. Agli altri no. Dossier 13 §8.2, §8.5
     // 0.80: col PERICOLO risponde come aereo in emergenza, qualunque codice abbia (02 §6.2; che valga senza il codice del giorno è PROPOSTA DI GIOCO)
@@ -4045,6 +4072,7 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
     unsigned conf = 0;
     if (const int k = firma_.indice_configurazione("torretta_fuori"); k >= 0 && (torretta_fuori_ || torretta_moto_ > 0.0)) conf |= 1u << k;
     if (const int k = firma_.indice_configurazione("baie_aperte"); k >= 0 && (baie_aperte_ || baie_moto_ > 0.0)) conf |= 1u << k;
+    if (const int k = firma_.indice_configurazione("porta_laterale"); k >= 0 && regole_.aria_aria_081 && trapezio_aperto()) conf |= 1u << k;
     for (int i = 0; i < 12; ++i) {
         const double val = firma_.sigma(10.0, i * 30.0 > 180.0 ? i * 30.0 - 360.0 : i * 30.0, -5.0, conf) * sistemi_.moltiplica_sigma() * regole_.firma;
         const double lung = std::clamp((std::log10(std::max(val, 1e-3)) + 2.0) / 3.6, 0.05, 1.0) * (raggio - 3);
@@ -4082,8 +4110,10 @@ void VoloProva::disegna_firma(Tela& t, const Rettangolo& r, const Posa& a) {
     if (sigma >= 0.0)
         fosforo_.disegna(t, r.x + 74, r.y + 16, numero(sigma, sigma < 1.0 ? 2 : 1) + " M²",
                          spia(sigma < 0.1 ? VERDE : sigma < 2.0 ? GIALLO : ROSSO, 2));
-    b7_.disegna(t, r.x + 74, r.y + 28, baie_moto_ > 0.0 ? "BAIE IN MOTO" : baie_aperte_ ? "BAIE APERTE" : "BAIE CHIUSE",
-                baie_aperte_ || baie_moto_ > 0.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
+    // 0.81: con le baie principali chiuse, la porta laterale aperta dal trapezio si legge qui (solo disegno)
+    const bool porta_lat = regole_.aria_aria_081 && trapezio_aperto() && !baie_aperte_ && baie_moto_ <= 0.0;
+    b7_.disegna(t, r.x + 74, r.y + 28, porta_lat ? "PORTA LATERALE" : baie_moto_ > 0.0 ? "BAIE IN MOTO" : baie_aperte_ ? "BAIE APERTE" : "BAIE CHIUSE",
+                baie_aperte_ || baie_moto_ > 0.0 || porta_lat ? spia(GIALLO, 2) : blocco::NERI + 6);
     b7_.disegna(t, r.x + 74, r.y + 38, torretta_fuori_ || torretta_moto_ > 0.0 ? "TORRETTA FUORI" : conf_.carrello_fuori() ? "CARRELLO FUORI" : conf_.aerofreno() > 5.0 ? "AEROFRENO APERTO" : "CARRELLO SU",
                 torretta_fuori_ || torretta_moto_ > 0.0 || conf_.carrello_fuori() || conf_.aerofreno() > 5.0 ? spia(GIALLO, 2) : blocco::NERI + 6);
     const bool spie[3] = {radar_meteo_emette(), laser_, aereo_.modo_sau() != ModoSau::spento};

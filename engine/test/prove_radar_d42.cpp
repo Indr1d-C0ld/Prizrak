@@ -359,10 +359,11 @@ TEST_CASE("radar D42: col cielo vero del calendario il radar scopre un aereo del
     v.passo(q, DT);
     v.prova_pannello("pul", 2);
     v.prova_radar(ModoRadar::snp, 1, 2);
-    // A diecimila metri e 850 km/h il muso sta sei o sette gradi sopra l'orizzonte, e il settore del radar è riferito all'aereo, non all'orizzonte:
-    // con quattro barre copre ±5,5° dall'asse, e un aereo alla stessa quota resta sotto. Il pilota abbassa il centro della ricerca: qui di 6°.
-    // (Visto con questa prova: senza, la traccia nasce a 60 km col muso ancora basso e si perde a 55, mentre l'aereo viene incontro. Vedi la consegna)
-    v.prova_centro_ricerca(0.0, -6.0);
+    // A diecimila metri e 850 km/h il muso sta sei o sette gradi sopra l'orizzonte. Fino alla 0.80.1 il settore del radar era riferito all'aereo, non
+    // all'orizzonte: con quattro barre copriva ±5,5° dall'asse, un aereo alla stessa quota restava sotto, e qui il centro della ricerca andava
+    // abbassato a mano di 6° (senza, la traccia nasceva a 60 km col muso ancora basso e si perdeva a 55). Dalla 0.81 (D45, regola aria_aria_081) la
+    // scansione è riferita all'orizzonte: il centro resta a zero, e l'aereo alla stessa quota sta nel settore. Per questo la riga che lo abbassava
+    // è stata tolta dal nodo 81: con la scansione stabilizzata −6° vorrebbe dire guardare sei gradi sotto l'orizzonte
     MESSAGE("aerei del calendario nel cielo: ", cielo0.size(), "; l'aereo ", id, " a ", lui->z, " m, ", vl, " m/s");
     // il radar si scalda in 30 s, poi cerca: la traccia arriva, e sta nella lista aria come traccia del radar
     int numero = 0;

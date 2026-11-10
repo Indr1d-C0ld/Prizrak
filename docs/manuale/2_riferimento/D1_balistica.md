@@ -25,7 +25,8 @@ il localizzatore che designa la Kh-58, come soglie e tempi dei dossier.
 | File del lotto del Prizrak (dossier 29 §15) e proietti di GSh-301 e M61 | *nel gioco*: si caricano dal nodo 75 (carico e baie), le bombe libere e frenate si sganciano armate dal nodo 76; dalla 0.79 i proietti del GSh-301 li spara il cannone (§D1.3.9) | 0.73.0, 0.79.0 |
 | Indice e consenso col vento misurato; ПР delle bombe libere e frenate | *nel gioco* | nodo 76, 0.76.0 |
 | Guide `tv` e `antiradar` con comportamento: cercatori di Kh-29T e KAB-500Kr, Kh-58 col localizzatore e la memoria; codici del laser; KAB-1500L; resistenza tarata di Kh-29 e Kh-58 | *nel gioco* | nodo 77, 0.77.0 (9/11/2026) |
-| Guide `ir`, `banderuola`, `comando_vista`, `comando_sar`; illuminatore sul caccia; operatore; `[[stadi]]` | *in arrivo*: si leggono e si controllano, ma non guidano (nodi 81 e 82) | — |
+| Guida `ir`; illuminatore sul caccia | *nel gioco* dalla 0.81: guida sul riferimento che dà il volo, come `tv` e `antiradar` (capitolo D3) | nodo 81 |
+| Guide `banderuola`, `comando_vista`, `comando_sar`; operatore; `[[stadi]]` | *in arrivo*: si leggono e si controllano, ma non guidano (nodo 82) | — |
 | Kh-29L | *fuori dal carico* dalla 0.77 (chiave `fuori_dal_carico`, §D1.3.7): dati, modello e guida restano, la schermata del carico non la offre | nodo 77 |
 | Cassette e sottomunizioni, R-27T, R-24, KAB-1500TK; Kh-25ML, MR e MP, Kh-27PS, Kh-23 e ogni arma a comando (la rotaia APU-68 vorrebbe un trapezio inventato) | fuori dal lotto (registro del 07 §7; le ultime tolte dall'utente l'8/11) | — |
 
@@ -443,9 +444,9 @@ Dai file `kh29t.toml`, `kab500kr.toml`, `kab1500l.toml`, `kh58.toml`.
 - Il consenso conosce il vento solo come lo misurano Doppler e inerziale all'altezza dell'aereo (dalla 0.76, §D1.3.5): come cambia
   sotto non lo sa (dossier 07 §7.4), e l'errore che resta è proprio quello. Coi nastri di prima della 0.76 vola ancora la previsione
   della 0.72, senza vento.
-- I Cd degli aria-aria sono la forma comune del dossier 29 §2, non tarati sulle velocità e le portate pubblicate: va fatto con la
-  guida (nodo 81). Quelli di Kh-29 e Kh-58 sono tarati sulle portate, e restano sotto le velocità dichiarate (§D1.3.7).
-- Le guide `ir`, `banderuola`, `comando_vista` e `comando_sar` non guidano: un R-73 lanciato oggi volerebbe dritto.
+- I Cd degli aria-aria restano la forma comune del dossier 29 §2; alla 0.81 è stato tarato il motore dell'R-27R e misurate velocità e
+  portate dei tre missili contro le tabelle (capitolo D3, §D3.4). Quelli di Kh-29 e Kh-58 sono tarati sulle portate, e restano sotto le velocità dichiarate (§D1.3.7).
+- Le guide `banderuola`, `comando_vista` e `comando_sar` non guidano. La `ir` guida dalla 0.81, sul bersaglio che il cercatore tiene (capitolo D3).
 - I cercatori sono soglie, non immagini: il contrasto viene dal suolo, dalla distanza e dalla luce, il fumo da quanto campo copre.
 - La finestra della KAB-1500L è misurata una volta sola e non rimisurata; quella della KAB-500Kr non è misurata: per lei vale il
   ПР del §D1.3.7.

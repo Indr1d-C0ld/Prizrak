@@ -162,6 +162,9 @@ private:
     int radar_agganciati_ = 0, radar_avvisatori_ = 0;
     int raffiche_ = 0, raffiche_viste_ = 0, raffiche_sentite_ = 0;   // il cannone (0.79)
     std::string cannone_riga_;
+    int aa_lanci_ = 0, aa_chiusi_ = 0;   // i missili aria-aria (0.81): lanci ed esiti già scritti
+    std::size_t aa_visti_ = 0;
+    std::string aria_riga_;
     double relyef_sentito_s_ = 0.0;
     std::vector<double> passaggi_;
     std::map<int, double> passati_id_;

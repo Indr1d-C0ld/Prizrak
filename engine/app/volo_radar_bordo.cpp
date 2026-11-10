@@ -65,6 +65,7 @@ ComandoRadar VoloProva::comando_radar() const {
     k.centro_az = irst_centro_az_, k.centro_el = irst_centro_el_;
     k.ridotta = radar_bordo_ridotto();
     k.vs = modo_vicino_ == ModoVicino::vs && !irst_acceso();   // ВС col radar solo se l'IRST è spento: prima il sensore zitto
+    k.stabilizzato = regole_.aria_aria_081;                    // 0.81 (D45): la scansione riferita all'orizzonte
     return k;
 }
 

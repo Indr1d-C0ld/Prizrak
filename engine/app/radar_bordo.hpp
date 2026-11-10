@@ -79,6 +79,9 @@ struct ComandoRadar {
     double centro_az = 0.0, centro_el = 0.0;
     bool ridotta = false;      // POT.RID
     bool vs = false;           // ВС: la fascia verticale
+    // 0.81 (D45, regola aria_aria_081): la scansione è riferita all'orizzonte e alla prua, non all'asse dell'aereo: col muso su o in virata il
+    // settore resta dove il pilota lo ha messo. I limiti meccanici dell'antenna restano quelli, dall'asse (`vede`)
+    bool stabilizzato = false;
 };
 
 enum class MotivoRadar : std::uint8_t { vede, fuori_campo, terreno, notch, debole };
@@ -159,6 +162,7 @@ private:
     StatoRadar stato_ = StatoRadar::spento;
     EsitoRadar esito_ = EsitoRadar::niente;
     double snr_rif_ = 1.0, k_r_ = 0.0;
+    bool stab_ = false;        // l'ultimo comando: per `guadagno_verso`
 };
 
 }  // namespace prizrak

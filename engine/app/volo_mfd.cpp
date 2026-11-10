@@ -1568,7 +1568,11 @@ void VoloProva::pagina_rcs(const Posa& a) {
                 static_cast<std::uint8_t>(C + 4));
     }
     scrivi(56, 3, "FIRMA  X", 6);
-    scrivi(56, 15, baie_aperte_ || baie_moto_ > 0.0 ? "BAIE APERTE" : "BAIE CHIUSE", baie_aperte_ || baie_moto_ > 0.0 ? 7 : 5);
+    {
+        // 0.81: la porta laterale aperta dal trapezio, a baie principali chiuse (solo disegno)
+        const bool porta_lat = regole_.aria_aria_081 && trapezio_aperto() && !baie_aperte_ && baie_moto_ <= 0.0;
+        scrivi(56, 15, porta_lat ? "PORTA LAT." : baie_aperte_ || baie_moto_ > 0.0 ? "BAIE APERTE" : "BAIE CHIUSE", baie_aperte_ || baie_moto_ > 0.0 || porta_lat ? 7 : 5);
+    }
     scrivi(56, 27, torretta_fuori_ || torretta_moto_ > 0.0 ? "TORR FUORI" : "TORR DENTRO", torretta_fuori_ || torretta_moto_ > 0.0 ? 7 : 5);
     // la σ che mostriamo ora ai radar accesi, i più vicini per primi
     struct Riga {

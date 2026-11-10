@@ -11,6 +11,9 @@ ripiegabile = false
 # Rotaia APU-13MT, che dà il freon al cercatore: il trapezio laterale deve portarlo, FINZIONE [B] (dossier 29 §4.3 e §13.2)
 lanciatore = "trapezio_rotaia"
 per_baia = "L1"                  # solo a X (dossier 29 §13.2)
+# Fuori dal carico dal nodo 81 (decisione dell'utente del 10/11/2026, catalogo B1): oltre al trapezio a rotaia, che è già finzione, chiederebbe il
+# freon dal trapezio, un'invenzione in più. Il file resta e si legge; la schermata del carico non lo offre
+fuori_dal_carico = "il cercatore vuole il freon dal lanciatore APU-13MT: sul trapezio del Prizrak sarebbe un'invenzione in più"
 massa_kg = 88.0                  # 87,7–90 kg [M] (dossier 29 §1 correzione 6: i 75 kg sono della R-3S)
 massa_vuota_kg = 67.0            # circa 67 kg, STIMA [B] del dossier 29 §4.2 (17–23 kg di propellente)
 diametro_m = 0.127               # 2875 × 127 mm [M]

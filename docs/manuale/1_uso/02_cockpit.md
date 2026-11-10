@@ -130,6 +130,8 @@ della tastiera: laser, baie, campo, asservimento.
 
 Dalla 0.79, con la stazione **CAN** la pagina ARMA mostra il cannone completo: colpi rimasti e dotazione, nastro e colpo in camera, modo e stato (ПАУЗА, ATTESA, FERMO, INCEPP., ESPLOSO), sportello coi suoi guasti, ВПУ, la mira con la sorgente e la distanza (ВОЗД. o ЗЕМЛЯ), ПР o ОТВ, l'indice della canna e l'acqua (capitolo 9, §9.15).
 
+Dalla 0.81, con un missile aria-aria sulla stazione (**L** per R-73 e R-60M, **B1** o **B2** per l'R-27R) la pagina ARMA mostra il lanciatore (il trapezio col suo stato, o l'AKU-470 con le baie), il cercatore e chi lo ha designato o perché non vede, la distanza con la zona di lancio (ЗРП) e Dр2 макс, il limite di lancio superato, ПР o ОТВ (capitolo 9, §9.17.7). Nessun tasto nuovo sulla pagina.
+
 **MFD sinistro, verde.** I tasti in alto scelgono la pagina; quelli in basso cambiano con la pagina: CART ha MIN, ORA, + e −; PIAN ha +, −, SEL, TOG e DIR; SAU ha ROT, CIR, QUO, Q+ e Q-.
 
 | Pagina | Che cosa mostra |

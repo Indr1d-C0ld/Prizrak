@@ -294,6 +294,34 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         if (rc.sentito.empty() && rc.visto.empty()) r += "; nessuno ha visto o sentito";
         cannone_riga_ = r + ". Sportello aperto " + std::to_string(static_cast<int>(rc.sportello_aperto_s + 0.5)) + " s.";
     }
+    // 0.81: i missili aria-aria: ogni lancio con la sua distanza, ogni esito, chi ha visto la fiamma; abbattere un aereo è la cosa più grave che c'è
+    if (const auto& ra = v.rapporto_aria(); !ra.lanci.empty()) {
+        for (; aa_lanci_ < static_cast<int>(ra.lanci.size()); ++aa_lanci_) {
+            const auto& l = ra.lanci[static_cast<std::size_t>(aa_lanci_)];
+            evento("Lancio " + l.arma + " n. " + std::to_string(l.numero) + " da " + l.baia + (l.distanza_m >= 0.0 ? ", a " + std::to_string(static_cast<int>(l.distanza_m / 1000.0)) + "," + std::to_string(static_cast<int>(l.distanza_m / 100.0) % 10) + " km" : ", senza distanza") +
+                   (l.chi.empty() ? std::string() : " su " + l.chi));
+        }
+        int chiusi = 0;
+        for (const auto& l : ra.lanci) chiusi += l.esito != 'v';
+        if (chiusi > aa_chiusi_) {
+            aa_chiusi_ = chiusi;
+            for (const auto& l : ra.lanci) {
+                if (l.esito == 'v') continue;
+                const std::string chi = l.chi.empty() ? std::string("un aereo") : l.chi;
+                const std::string testo = l.esito == 'a' ? "abbattuto " + chi : l.esito == 'd' ? "danneggiato " + chi : l.esito == 't' ? "a terra, scoppiato" : l.esito == 'i' ? "a terra, intero" : "mancato";
+                const std::string riga = l.arma + " n. " + std::to_string(l.numero) + ": " + testo;
+                if (std::none_of(eventi_.begin(), eventi_.end(), [&riga](const auto& e) { return e.testo == riga; })) evento(riga);
+            }
+        }
+        for (; aa_visti_ < ra.visto.size(); ++aa_visti_) evento("La fiamma del lancio è stata vista da " + ra.visto[aa_visti_]);
+        std::string r = "Missili aria-aria: " + std::to_string(ra.lanci.size()) + (ra.lanci.size() == 1 ? " lancio" : " lanci");
+        if (ra.abbattuti > 0) r += "; abbattuti " + std::to_string(ra.abbattuti);
+        if (ra.danneggiati > 0) r += "; danneggiati " + std::to_string(ra.danneggiati);
+        if (ra.a_terra > 0) r += "; resti a terra " + std::to_string(ra.a_terra) + (ra.a_ovest > 0 ? " (" + std::to_string(ra.a_ovest) + " a ovest del confine)" : "");
+        if (ra.illuminazione_s > 0.0) r += "; illuminazione " + std::to_string(static_cast<int>(ra.illuminazione_s + 0.5)) + " s";
+        if (!ra.visto.empty()) r += "; visto da " + ra.visto.front();
+        aria_riga_ = r + ". Trapezio fuori " + std::to_string(static_cast<int>(ra.trapezio_aperto_s + 0.5)) + " s.";
+    }
     // 0.80: il radar aria-aria: quando comincia a emettere, quanto ha emesso e agganciato, chi dei nostri l'ha sentito, il PERICOLO dell'IFF
     if (v.radar_emesso_s() > 0.0 && radar_emesso_s_ <= 0.0) evento("Radar di bordo: emette");
     if (v.radar_aggancio_s() > 0.0 && radar_aggancio_s_ <= 0.0) evento("Radar di bordo: aggancio");
@@ -597,6 +625,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (echi_notati_ > 0) o.push_back("Echi notati dai centri: " + std::to_string(echi_notati_) + ", falsi " + std::to_string(echi_falsi_) + ".");
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
     if (!cannone_riga_.empty()) o.push_back(cannone_riga_);
+    if (!aria_riga_.empty()) o.push_back(aria_riga_);
     if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
     if (radar_emesso_s_ > 0.0) {
         std::string r = !radar_ascoltato_da_.empty() ? "Il radar è stato ascoltato per " + std::to_string(static_cast<int>(radar_ascoltato_s_)) + " s da " + radar_ascoltato_da_ + "."

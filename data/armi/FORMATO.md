@@ -69,12 +69,15 @@ p_mancata = 0.0                  # facoltativo: probabilità che non si apra, da
 
 ## Guida
 
-Guidano davvero solo `sar`, `laser` e `comando`, con la navigazione proporzionale di oggi. Gli altri tipi e le voci nuove si **leggono e
-si controllano, senza comportamento**: un'arma con `ir` per ora vola senza guida. La guida vera arriva coi nodi 77–78.
+Guidano `sar`, `laser` e `comando`, con la navigazione proporzionale di oggi; dal nodo 77 `tv` e `antiradar`, e dal nodo 81 `ir`, **solo col
+riferimento** che dà chi le lancia (il punto del cercatore TV, il radar sentito, il bersaglio che il cercatore infrarosso tiene: `app/guidate.*`,
+`app/aria_aria.*`); senza riferimento vanno dritte. Restano **lette e controllate, senza comportamento**: `banderuola`, `comando_vista`,
+`comando_sar` e `[[stadi]]` (nodo 82). I cercatori dei missili aria-aria, il trapezio e l'eiettore hanno i loro numeri in
+`data/sensori/aria_aria.toml`.
 
 ```toml
 [guida]
-tipo = "sar"                     # sar, laser, comando; solo letti: ir, tv, antiradar, banderuola, comando_vista, comando_sar
+tipo = "sar"                     # sar, laser, comando; col riferimento: tv, antiradar, ir; solo letti: banderuola, comando_vista, comando_sar
 navigazione = 4.0                # costante N' della navigazione proporzionale
 g_max = 20.0                     # fattore di carico massimo di manovra
 finezza_max = 2.0                # facoltativo: portanza su resistenza massima, la portanza costa resistenza indotta

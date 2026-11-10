@@ -837,6 +837,9 @@ TEST_CASE("radar nel volo: l'avvisatore di un aereo dei nostri sente il radar; u
     // un MiG-23 sovietico di Köthen nel settore a 30 km, un F-16 a 25 km
     v.aggiungi_aereo_prova(davanti(v, 30000.0, 8.0, 0.0, 7001, true), "MIG23", "KOETHEN", 6.0);
     v.aggiungi_aereo_prova(davanti(v, 25000.0, -5.0, 0.0, 7002, true), "F16", "", 5.0);
+    // 0.81 (D45): la scansione è riferita all'orizzonte, e questi due stanno sull'asse dell'aereo, cioè qualche grado sopra l'orizzonte, e venendo
+    // incontro salgono ancora: il centro della ricerca va alzato, come fa un pilota (fino alla 0.80.1 il settore seguiva l'asse e non serviva)
+    v.prova_centro_ricerca(0.0, 5.0);
     passi(v, 45.0);
     CHECK(v.avvisatori_amici().count(7001) == 1);
     CHECK(v.avvisatori_amici().count(7002) == 0);

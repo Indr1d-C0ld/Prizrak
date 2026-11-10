@@ -121,6 +121,35 @@ LetturaTorretta VoloProva::lettura_torretta() const {
 }
 
 Designato VoloProva::designato() const {
+    // 0.81 (D36): un solo bersaglio designato, di terra o d'aria, e ogni arma prende da qui. Il genere è quello che serve all'arma che si sta
+    // puntando: un missile aria-aria, o il cannone su ВОЗД., l'aria; le bombe, le guidate aria-superficie e il cannone su ЗЕМЛЯ, la terra. Mai
+    // dell'altro genere: un bersaglio d'aria non passa a un'arma di terra, né il contrario (08 §3.5: sono limiti veri). A regola spenta, e sempre
+    // quando il designato è di terra, è quello di prima
+    if (!regole_.aria_aria_081) return designato_terra();
+    const ArmaScelta a = arma_scelta();
+    const bool cannone = a.cannone || primo_scatto_;
+    return designato_unico(cannone ? aria_ : a.v && aria_aria(a.v->d));
+}
+
+Designato VoloProva::designato_unico(bool vuole_aria) const {
+    if (!vuole_aria) return designato_terra();
+    Designato aria;
+    if (const auto t = traccia_aria()) {
+        aria.valido = true;
+        aria.da = t->sorgente;   // IRST, o dal nodo 80 il radar
+        aria.genere = Genere::aria;
+        aria.x = t->x, aria.y = t->y, aria.z = t->z;
+        aria.errore_m = t->distanza == Distanza::misurata ? t->errore_m : -1.0;   // −1: la direzione sola
+    }
+    return aria;
+}
+
+Designato VoloProva::designato_cannone() const {
+    // il cannone prende il designato del genere del suo selettore ВОЗД.–ЗЕМЛЯ
+    return designato_unico(aria_);
+}
+
+Designato VoloProva::designato_terra() const {
     Designato d;
     if (torretta_fuori() && !sistemi_.torretta_guasta() && (punto_ || asservito_)) {
         const Traccia t = traccia_torretta_ora();
@@ -390,7 +419,7 @@ void VoloProva::serie_passo(const std::array<double, 3>& vel, const std::array<d
     --vive_[i];
     applica_carico();
     const double sul_terreno = s.z - terreno_.quota(s.x, s.y);
-    const Designato des = designato();
+    const Designato des = designato_terra();   // 0.81: le bombe guardano il designato di terra, quello di sempre
     std::string dove;
     if (des.valido && impatto_) dove = " · SCARTO " + numero(std::hypot((*impatto_)[0] - des.x, (*impatto_)[1] - des.y), 0) + " M";
     annota("SGANCIO " + v->d.nome + " N. " + std::to_string(b.id) + " · " + baie_.baie[i].nome + " · QUOTA " + numero(sul_terreno, 0) + " M" + (inerte_ ? " · НЕВЗРЫВ" : "") + dove);
@@ -406,7 +435,7 @@ void VoloProva::calcola_consenso_libera() {
     consenso_libera_ = false;
     lungo_libera_ = 1e9;
     const DatiArma* d = arma_indice();
-    const Designato des = designato();
+    const Designato des = designato_terra();
     if (!d || !des.valido || !avionica_.funziona(Avionica::calcolatore) || schianto_) return;
     const auto& s = aereo_.stato();
     const auto vel = aereo_.verso_mondo({s.u, s.v, s.w}), giu = aereo_.verso_mondo({0, 0, 1});
@@ -489,7 +518,7 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
         }
     }
     // la marca della bomba libera: dove cadrebbe adesso, col vento che il calcolatore conosce; la linea al designato
-    const Designato des = designato();
+    const Designato des = designato_terra();
     const DatiArma* di = arma_indice();
     const bool libera = di && !kab_scelta() && impatto_;
     if (libera) {
@@ -646,6 +675,10 @@ void VoloProva::pagina_arma_076() {
         if (pr_) scrivi(124, 67, "ПР", 7, Allinea::destra);
         return;
     }
+    if (!libera && !kab && aria_aria_c_e() && dati_aa_.trova(a.v->id) && famiglia_aa(d) != FamigliaAA::nessuna) {
+        pagina_arma_aria(a);   // 0.81: i missili aria-aria
+        return;
+    }
     if (!libera && !kab) {
         scrivi(4, 30, "NON ANCORA COLLEGATA", 3);
         return;
@@ -659,7 +692,7 @@ void VoloProva::pagina_arma_076() {
         scrivi(4, 37, "UNA PER VOLTA", 6);
     }
     const auto& s = aereo_.stato();
-    const Designato des = designato();
+    const Designato des = designato_terra();
     if (des.valido) scrivi(4, 47, "BER " + std::string(nome_sorgente(des.da)).substr(0, 3) + " " + numero(std::hypot(des.x - s.x, des.y - s.y) / 1000.0, 1) + " KM", 6);
     else scrivi(4, 47, "NESSUN DESIGNATO", 3);
     const double sul_terreno = s.z - terreno_.quota(s.x, s.y);
