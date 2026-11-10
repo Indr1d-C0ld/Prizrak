@@ -270,6 +270,7 @@ Concept in `docs/05`, dossier 18. Il capitolo 8 del manuale dice «quasi tutto a
 | I8 | Vista F4; tavole col vecchio arco della calotta | 03 §7 | DA VERIFICARE |
 | I9 | Distanza passiva senza laser; i simboli dell'ILS-31 non applicati | README 12 | DA FARE |
 | I10 | **Il vetro dell'HUD disegnato**: il combinatore inclinato con cornice e supporti, sul modello dell'ILS-31, che coincide col campo dell'HUD di oggi (240 × 226 punti; il cursore si ferma al suo bordo dalla 0.77.1). Tinta appena percettibile, tutto leggibile come adesso; solo disegno, nessuna regola. L'HUD nel casco è stato scartato (§4.S) | utente, 10/11 | chiuso con la 0.78.1; forma PROPOSTA DI GIOCO. Restano: le tavole di `tools/stile/tavola3_cockpit.py` coi vecchi fili dell'unità; il modello esterno senza HUD; i numeri della scala di beccheggio tagliati al bordo della lastra |
+| I11 | **Comandi sull'unità di proiezione dell'HUD** (idea dell'utente, 10/11/2026): il trapezio scuro sotto il vetro oggi è vuoto; sul modello dell'ILS-31 porta la manopola della luminosità, l'interruttore della griglia (СЕТКА, il comando che c'è), il filtro giorno/notte, obiettivo e spia del fotoregistratore. Cliccabili, coi cartellini; solo funzioni che ci sono o puro disegno; niente tastiera all'occidentale | utente | IN CORSO nella correzione 0.80.1 |
 
 ### 4.L Grafica
 
