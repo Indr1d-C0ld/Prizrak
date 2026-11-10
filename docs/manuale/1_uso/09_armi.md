@@ -4,7 +4,8 @@
 3/11/2026); dalla 0.75 il carico di missione scelto prima del decollo, con masse e baricentro veri, il serbatoio di baia e il
 getto d'emergenza (§9.9); dalla 0.76 la stazione scelta, lo sgancio armato delle bombe libere e frenate col vento misurato,
 ПР e ОТВ, il grilletto a due scatti e lo sportello in AUTO (§9.10–§9.12); dalla 0.77 le guidate aria-superficie: Kh-29T,
-KAB-500Kr, KAB-1500L e Kh-58, coi codici del laser e il localizzatore (§9.13). Riferimenti:*
+KAB-500Kr, KAB-1500L e Kh-58, coi codici del laser e il localizzatore (§9.13); dalla 0.78 i sensori d'aria: IRST, modi di
+combattimento vicino, casco e interrogazione IFF, che designano e misurano senza lanciare niente (§9.14). Riferimenti:*
 - *dossier 29 §12–§14 e 21 §10, il lotto, le date, le baie, il serbatoio, i comandi in cabina; i dati in
   `data/aerei/prizrak/baie.toml`;*
 - *dossier 29 §5 e 33, cercatori, codici e antiradar; `docs/08_progetto_puntamento_e_cannone.md` §3.7; i dati in
@@ -250,8 +251,8 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Autopilota d'attacco, salva di due bombe.
 - Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
   così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
-- I missili aria-aria **in cabina** (nodo 81, coi sensori dei nodi 78 e 80) e il tiro del cannone (nodo 79): si caricano, ma non
-  si lanciano e non si spara. L'effetto di chaff e bengala sui missili (nodo 83).
+- I missili aria-aria **in cabina** (nodo 81) e il tiro del cannone (nodo 79): si caricano, ma non si lanciano e non si spara.
+  Dalla 0.78 l'IRST e il casco trovano e agganciano un aereo (§9.14), ma non c'è niente da lanciargli; il radar è del nodo 80. L'effetto di chaff e bengala sui missili (nodo 83).
 - Per le guidate (§9.13): nessuno reagisce al missile oltre a mettere la batteria in allerta, e i radar non si spengono contro
   la Kh-58 (nodo 82); l'eco del missile e l'avvistamento della sua fiamma non entrano nelle prove né nel debriefing; non esiste il
   lancio su coordinate, senza cercatore agganciato. La Kh-29L resta fuori dal carico (§9.13.5).
@@ -331,7 +332,7 @@ tocca alla seconda come prima. L'HUD scrive in alto a sinistra il modo e l'arma:
 |---|---|
 | **NAV** | nessuna arma, torretta dentro |
 | **ATT-ZEM** | un'arma aria-terra, o il cannone con ВОЗД.–ЗЕМЛЯ su ЗЕМЛЯ: il cursore dell'HUD (capitolo 7, §7.8), l'indice, ПР e ОТВ |
-| **ATT-VOZ** | un missile aria-aria (R-73, R-60M, R-27R), o il cannone su ВОЗД.: per ora solo il nome, i sensori arrivano col nodo 78 |
+| **ATT-VOZ** | un modo di combattimento vicino (`` ` ``), un missile aria-aria (R-73, R-60M, R-27R) o il cannone su ВОЗД.: le tracce dell'IRST, il cursore, il bersaglio agganciato e la sua distanza (§9.14.3) |
 | **ПРГ** | dalla 0.77, la Kh-58 sulla stazione: i radar sentiti dal localizzatore, il cursore, la scala della distanza (§9.13.4) |
 | **ВПУ** | il primo scatto del grilletto tenuto (§9.12) |
 | **СЕТКА** | la griglia (`\`): in millesimi, centrata sull'asse, al posto del resto |
@@ -694,3 +695,153 @@ della distanza, con 28 lettere per riga e fino a quattro righe. Oltre finisce co
 
 Le Kh-29 e la Kh-58 restano sotto le velocità dichiarate anche dopo la taratura: coi motori delle fonti quelle velocità non si
 raggiungono (volume 2, D1.3.7).
+
+## 9.14 I sensori d'aria: IRST, casco e IFF
+
+*Versione 0.78.0 (nodo 78). Fonti: dossier 33 §3.2–§3.4, §4 e §6; 02 §2 e §6.2–§6.3; 06 §5; 32 §7; `docs/08_progetto_puntamento_e_cannone.md`
+§3, §5.1–§5.3, §6.1. I dati stanno in `data/sensori/irst.toml`, `firma_ir.toml` e `iff_parol.toml`; il modello è nel volume 2, capitolo
+C4 (§C4.3.9). In questa versione i sensori **trovano, designano e misurano**: non si lancia e non si spara niente contro un aereo (i missili
+aria-aria sono del nodo 81, il cannone del 79, il radar dell'80).*
+
+### 9.14.1 L'IRST
+
+È il cercatore a infrarossi degli aerei, sul modello dell'**OLS-27** del Su-27: un sistema solo, coi suoi limiti. Vede il calore dei motori
+e della pelle degli altri aerei, **non emette niente** e nessuno sa che state guardando. Si accende con la leva **IRST** della console destra
+(`F9`, pannello SENSORI); alla partenza è spenta.
+
+| Che cosa | Quanto | Natura |
+|---|---|---|
+| Campo | ±60° di lato, da −15° a +60° in alto | dato [M]; l'elevazione [B] |
+| Che cosa copre il muso | sull'asse sotto −12,7°; da 11° di lato in poi niente | misura sul modello dell'aereo (posizione del sensore: STIMA) |
+| Scoperta di un caccia | **50 km in coda, 15 km di fronte**, a quota media e con l'aria limpida | dato [M] |
+| Aggancio | al 70% della portata di scoperta, in una finestra di 3° × 3° | dato [M] |
+| Inseguimento | fino a 25°/s | dato [M] |
+| Memoria | 3 s | STIMA |
+| Telemetro laser | da 0,3 a 3 km contro aerei, 10 m di precisione | dato [M] |
+| Precisione d'angolo | 5 primi | dato [M] |
+
+**Quanto lontano vede dipende dall'aria più che dal bersaglio.** In coda un caccia si scopre a 50 km a 5000 m con l'aria limpida, ma a 500 m
+con 5 km di visibilità a 20 km, e sotto la pioggia a meno della metà. **Una nube sulla linea di vista lo acceca**, a qualunque distanza.
+Di fronte un aereo mostra poco (i motori sono dietro): 15 km, a meno che non abbia il postbruciatore acceso. Contro il terreno caldo serve più
+segnale che contro il cielo freddo: un aereo più basso di voi si scopre più vicino.
+
+**I falsi bersagli.** Col Sole dentro la finestra di ricerca, o appena fuori, c'è una traccia falsa dove sta lui, e attorno al Sole (4°) non si
+vede niente. Di giorno le nubi illuminate ne danno altre, qua e là, che durano un giro di scansione e poi non ci sono più: un bersaglio vero
+resta. Un falso non si aggancia («IRST: NESSUN BERSAGLIO LÌ»). Quanti siano nel vero non si è trovato: i numeri sono STIMA.
+
+**Le finestre di ricerca.** Tre, col tasto **SET** della pagina ВОЗД.: **LARGA** (tutto il campo, un giro in 18 s), **MEDIA** (60° × 10°, 1,5 s),
+**STRETTA** (20° × 5°, 1 s). Le dimensioni sono un dato [M], i tempi STIMA. Una traccia si rinfresca a ogni giro: con la finestra larga la sua
+direzione è vecchia fino a 18 s. Il centro delle finestre media e stretta si sposta con **FIN** e poi **AZ−**, **AZ+**, **EL+**, **EL−** (10° e
+5° per tocco).
+
+**La distanza.** Nella scansione una traccia ha **la direzione sola**. Agganciata, il telemetro laser dà la distanza solo fra 300 m e 3 km:
+oltre, niente distanza. Il laser emette, ma nel 1986 nessun aereo della NATO ha un ricevitore che lo senta.
+
+### 9.14.2 La pagina ВОЗД. e la lista aria
+
+Sull'MFD sinistro, **premendo RCS tre volte**: RCS è la firma, di nuovo è il radar meteo (MET), di nuovo è ВОЗД. (il tasto diventa **ВОЗ**); ancora, e torna la firma. In alto il filtro e lo stato dell'IRST
+(**SP** spento, **CER** cerca, **ВС**, **...** sta agganciando, **AGG** agganciato, **MEM** in memoria); sotto la finestra col suo centro e la
+distanza del laser (**Л**); una barra che scorre è la scansione. Poi la lista, sei righe per volta:
+
+| Colonna | Che cosa dice |
+|---|---|
+| numero | della traccia |
+| sorgente | **I** l'IRST, **З** ricevuta da terra, **И** tutte e due |
+| identità | **?** ignoto, **N** ha risposto al Parol', **P** a terra ha un piano di volo noto |
+| classe | **CAC** caccia, **GRA** grandi, **ELI** elicotteri, **ALT** altri, **---** non riconosciuta |
+| azimut, elevazione | in gradi dall'asse dell'aereo |
+| distanza | in km: misurata dal laser, oppure stimata da terra (con la **З**), oppure **--** |
+
+In fondo **TR**, quante tracce, e **IFF** con le interrogazioni fatte e le risposte avute (**EM** mentre emette).
+
+**Il tipo non c'è mai.** Una traccia è **ignota** finché non la identificate, e anche allora sapete la **classe**, non il tipo: l'IRST agganciato
+dentro i 3 km la riconosce in due secondi; di giorno la riconoscete a occhio entro 200 volte la sua apertura alare (un caccia a 2–3 km, un
+aereo di linea a 8–10). È una PROPOSTA DI GIOCO coi numeri STIMA.
+
+**Le tracce da terra.** I centri di guida dell'est vi mandano le loro tracce ogni 10 s (STIMA), in sola ricezione: non emettete per averle.
+Hanno posizione e distanza, ma l'errore dei radar di terra; se una sta nella stessa direzione di una traccia dell'IRST (3°) diventano una
+riga sola.
+
+**I tasti.** **FIL** gira il filtro (TUTTI, CACCIA, GRANDI, ELICOTTERI, SCONOSCIUTI), **SET** la finestra, **SEL** sceglie la traccia dopo,
+**AGG** aggancia la scelta (una traccia di terra asserve l'IRST in quella direzione) o lascia l'aggancio, **FIN** sposta la finestra.
+
+### 9.14.3 L'HUD in ATT-VOZ
+
+L'HUD passa in **ATT-VOZ** con un modo di combattimento vicino, col cannone su ВОЗД. o con un missile aria-aria sulla stazione. Mostra:
+- le tracce dell'IRST come **segni piccoli**, dove le ha viste;
+- il **cursore** (il quadrato aperto di ATT-ZEM), mosso dal brandeggio dei tasti: su una traccia, `Keypad 5` o `F4` la aggancia;
+- il bersaglio agganciato: un **cerchio con quattro tacche**, col punto al centro quando il laser misura; lampeggia in memoria; fuori dal
+  vetro una freccia;
+- in basso a destra **D** con la distanza e la sua sorgente: **Л** il laser, **З** stimata da terra, **--** nessuna;
+- in alto a sinistra il modo vicino e l'IRST: «IRST LARGA», «IRST ...», «IRST AGG», «IRST MEM 2».
+
+Non c'è la scala delle zone di lancio: arriva coi missili (nodo 81). In ATT-VOZ `AGGANCIO` **non va mai alla torretta**: non si passa da
+un bersaglio d'aria a uno di terra. Con un bersaglio agganciato, `AGGANCIO` lo lascia.
+
+### 9.14.4 I modi di combattimento vicino
+
+Il tasto `` ` `` li gira: **ВС**, **ОПТ**, **ШЛЕМ**, **Фи0**, niente. Vogliono l'IRST acceso (altrimenti lo dicono).
+
+| Modo | Che cosa fa | Numeri |
+|---|---|---|
+| **ВС** (scansione verticale) | una **fascia verticale** davanti all'aereo, disegnata sull'HUD: ci mettete il bersaglio col muso, e l'aggancio viene da solo | larga 3°, da −10° a +50°; aggancio in 1–3 s [B] |
+| **ОПТ** | un **cerchio** sull'asse, che il brandeggio sposta: bersaglio nel cerchio e `AGGANCIO` | 2,5° [B]; 0,3 s (STIMA); aggancia un po' più lontano che in ВС |
+| **ШЛЕМ** (casco) | l'**anello del casco**: bersaglio nell'anello e `AGGANCIO`; il passaggio all'IRST prende 0,75 s (STIMA) | §9.14.5 |
+| **Фи0** | solo il cercatore del missile, senza i sensori dell'aereo | non c'è un missile aria-aria che si lanci: «ФИ0: NESSUN CERCATORE» (nodo 81) |
+
+### 9.14.5 Il casco
+
+Il sistema di designazione sul casco («Щель-3УМ») mostra un **anello** luminoso davanti all'occhio destro. Nel gioco **non c'è lo sguardo
+libero**: in ШЛЕМ l'anello parte dal **centro della vista** in cui siete (`F1`, `F2`, `[`, `]`) e lo sposta il **comando di brandeggio**
+(tastierino, cappello, levetta), dentro quella vista. I limiti sono quelli veri: **±60°** di lato, da **−15° a +60°** in alto, e la linea
+di mira non va oltre i **20°/s** [M]. Nelle viste di fianco, che guardano a 90°, l'anello sta sul limite dei 60°. Cambiando vista torna al
+centro. Si vede solo nelle viste di cabina, e **non designa bersagli a terra**. Il casco non emette.
+
+### 9.14.6 L'interrogazione IFF
+
+Il tasto `/` interroga col **Parol'** (il selettore IFF di `F9` dev'essere acceso). È un treno d'impulsi in avanti, entro 60° dall'asse e
+80 km (STIMA). **Risponde solo chi ha il Parol'**: nel 1986 i reparti sovietici coi tipi che lo montano. Non rispondono i MiG-21 della NVA
+(hanno il Kremniy), i civili, e mai la NATO. Chi risponde prende la **N** sulla lista. **Chi non risponde resta ignoto: non diventa un
+nemico**, e in pace nessuno spara a un ignoto.
+
+**Interrogare emette.** Ogni pressione è un secondo di emissione a 1,5 GHz, che i posti d'ascolto della NATO sentono come il Relyef o il
+radar meteo: dopo cinque secondi d'ascolto la identificano, e la batteria va in allerta. Che cosa la NATO ascoltasse davvero del Parol' non
+si è trovato: è una STIMA. Il debriefing conta le interrogazioni e dice se qualcuno le ha ascoltate.
+
+### 9.14.7 I messaggi del registro
+
+| Messaggio | Quando |
+|---|---|
+| «IRST ACCESO: CERCA, NON EMETTE», «IRST SPENTO» | la leva |
+| «ВС: FASCIA VERTICALE», «ОПТ: CERCHIO SULL'ASSE», «ШЛЕМ: ANELLO DEL CASCO» (con «· IRST SPENTO» se lo è), «COMBATTIMENTO VICINO: SPENTO» | il tasto `` ` `` |
+| «ФИ0: NESSUN CERCATORE» | entrando in Фи0 e a ogni `AGGANCIO` |
+| «IRST: AGGANCIATO» (col modo), «IRST: AGGANCIO LASCIATO» | l'aggancio preso e lasciato |
+| «IRST: NESSUN BERSAGLIO LÌ» | niente nel cerchio, nell'anello o sulla traccia, o troppo debole per l'aggancio |
+| «IRST: AGGANCIO PERSO» | finita la memoria; la voce dice «AGGANCIO PERSO» |
+| «AGGANCIO: IRST SPENTO», «AGGANCIO: NESSUNA TRACCIA SOTTO IL CURSORE», «AGGANCIO: NESSUNA TRACCIA SCELTA», «AGGANCIO: LA TRACCIA È FUORI DAL CAMPO DELL'IRST» | `AGGANCIO` che non può |
+| «ВС: AGGANCIA DA SOLO NELLA FASCIA» | `AGGANCIO` in ВС senza bersaglio |
+| «ШЛЕМ: SOLO NELLE VISTE DI CABINA» | `AGGANCIO` col casco fuori dalle viste di cabina |
+| «IFF: INTERROGAZIONE n · TRACCE t · RISPOSTE r · EMETTE» | il tasto `/` |
+| «IFF SPENTO: NESSUNA INTERROGAZIONE», «IFF: SENZA CORRENTE» | il tasto `/` che non può |
+
+### 9.14.8 I numeri e la loro natura
+
+| Valore | Natura |
+|---|---|
+| Campo 120° × 75°; finestre 60° × 10° e 20° × 5°, aggancio 3° × 3°; 50 km in coda e 15 di fronte; aggancio al 70%; oltre 25°/s; laser 0,3–3 km, 10 m; 5' | dato [M], dossier 33 §3.2 e 02 §2.1–§2.2 |
+| Elevazione da −15° a +60° | [B] |
+| Tempi di ciclo 18, 1,5 e 1 s | STIMA, dalla velocità di scansione del KOLS |
+| Condizioni di riferimento della portata: 5000 m, 30 km di visibilità | STIMA |
+| Firma infrarossa per classe (W/sr) | STIMA d'ordine di grandezza; le due del caccia a regime militare, in coda e di fronte, tarate sulle portate dell'OLS-27 |
+| Estinzione dell'aria: 0,08/km al suolo che cala con 3000 m di scala, più 0,01; foschia da Kruse a 4 µm; pioggia da 0,3 a 1/km | STIMA dentro gli ordini di grandezza del dossier 06 §5.2; Kruse [M] |
+| Terreno caldo dietro il bersaglio: soglia per 2,5 | STIMA |
+| Memoria 3 s; dieci tracce nella scansione | STIMA |
+| Falsi: 4° ciechi attorno al Sole, traccia falsa col Sole entro 8° dalla finestra, 1,5 falsi per giro sul campo intero a cielo coperto, durata un giro | STIMA: nessun numero trovato (ricerca del 10/11/2026) |
+| Muso che copre sotto −12,7° sull'asse | misura sul modello; la posizione del sensore è STIMA |
+| ВС 3°, −10…+50°, 1–3 s; ОПТ 2,5°; casco ±60°, −15…+60°, 20°/s | [B] DCS per i modi; [M] per il casco |
+| ОПТ in 0,3 s; ВС con soglia per 1,2; anello di 2,5°; passaggio dal casco in 0,75 s | STIMA: il tempo di designazione dal casco non si è trovato (ricerca del 10/11/2026) |
+| L'anello entro ±24° e ±14° dal centro della vista; classe riconosciuta dall'IRST entro 3 km in 2 s e a occhio entro 200 aperture; tracce di terra entro 3 km dalla propria posizione non mostrate | PROPOSTA DI GIOCO |
+| Tracce da terra ogni 10 s | STIMA |
+| Parol': interrogazione a 1,532 GHz; nella NVA solo alla fine degli anni '80; Su-24 col Parol' | dato [M]/[A], dossier 32 §7 |
+| Parol' su MiG-23, MiG-27, Su-17, Mi-24, Mi-8, An-26 sovietici | STIMA: «comune a tutte le forze armate sovietiche» [M], tipo per tipo non trovato |
+| Interrogatore: 500 W, 6 dBi, lobo di 60°; un secondo per pressione; 80 km | STIMA |

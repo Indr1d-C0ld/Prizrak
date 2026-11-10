@@ -29,6 +29,7 @@ VoloProva::ModoHud VoloProva::modo_hud() const {
     if (!regole_.aggancio_076) return att ? ModoHud::att : ModoHud::nav;
     if (griglia_) return ModoHud::setka;
     if (primo_scatto_) return ModoHud::vpu;
+    if (regole_.sensori_078 && sensori_dati_ && modo_vicino_ != ModoVicino::nessuno) return ModoHud::att_voz;   // 0.78: un modo di combattimento vicino porta l'HUD in ATT-VOZ
     const ArmaScelta a = arma_scelta();
     if (a.cannone) return aria_ ? ModoHud::att_voz : ModoHud::att_zem;
     if (a.v && regole_.guidate_077 && famiglia(a.v->d) == Famiglia::antiradar) return ModoHud::prg;   // 0.77: il localizzatore sull'HUD
@@ -138,7 +139,9 @@ bool VoloProva::cursore_attivo() const {
     const bool guarda_la_tv = torretta_fuori() && pagina_[1] == TV && avionica_.funziona(Avionica::mfd_destro);
     // in ПРГ (0.77) il cursore sceglie il radar: lì la TV non conta
     const ModoHud m = modo_hud();
-    return regole_.aggancio_076 && vista_ == "frontale" && avionica_.funziona(Avionica::hud) && ((m == ModoHud::att_zem && !guarda_la_tv) || m == ModoHud::prg);
+    // in ATT-VOZ (0.78) il cursore sceglie la traccia d'aria o porta il cerchio di ОПТ; in ШЛЕМ il brandeggio è dell'anello del casco
+    const bool aria = m == ModoHud::att_voz && regole_.sensori_078 && sensori_dati_ && modo_vicino_ != ModoVicino::shlem;
+    return regole_.aggancio_076 && vista_ == "frontale" && avionica_.funziona(Avionica::hud) && ((m == ModoHud::att_zem && !guarda_la_tv) || m == ModoHud::prg || aria);
 }
 
 bool VoloProva::voce_in_vista(const VoceLista& b, double& az, double& el, double& dist) const {
@@ -157,6 +160,7 @@ bool VoloProva::voce_in_vista(const VoceLista& b, double& az, double& el, double
 std::vector<VoceHud> VoloProva::voci_hud() const {
     // gli stessi rombi che disegna l'HUD (volo_hud.cpp): con un filtro, i sei più vicini di quel tipo entro 40 km; e lo scelto. In ПРГ i radar sentiti
     if (modo_hud() == ModoHud::prg) return emettitori_hud();
+    if (modo_hud() == ModoHud::att_voz && regole_.sensori_078 && sensori_dati_) return tracce_hud();   // 0.78: le tracce dell'IRST
     std::vector<VoceHud> r;
     const auto& s = aereo_.stato();
     const auto& lista = lista_bersagli();
@@ -249,8 +253,10 @@ void VoloProva::passo_puntamento(const ComandiBanco& c, double dt) {
     const double ora = static_cast<double>(passi_) / 60.0;
     // i selettori al fronte; il grilletto e il primo scatto tenuti: il primo istante del grilletto è il primo scatto (08 §5.5)
     if (c.griglia) griglia_ = !griglia_;
-    if (c.modo_vicino) non_collegato("COMBATTIMENTO VICINO");   // ВС, ОПТ, ШЛЕМ, Фи0 col nodo 78: servono IRST e casco
-    if (c.iff) non_collegato("INTERROGAZIONE IFF");             // nodo 78: interroga ed emette
+    // ВС, ОПТ, ШЛЕМ, Фи0 e l'interrogazione IFF sono del nodo 78 (passo_sensori): a regola spenta, come alla 0.77
+    const bool sensori = regole_.sensori_078 && sensori_dati_;
+    if (c.modo_vicino && !sensori) non_collegato("COMBATTIMENTO VICINO");
+    if (c.iff && !sensori) non_collegato("INTERROGAZIONE IFF");
     const bool premuto = c.grilletto && !grilletto_;
     grilletto_ = c.grilletto;
     primo_scatto_ = (c.primo_scatto || c.grilletto) && avionica_.bus();
@@ -521,9 +527,10 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
     }
     // la frase della voce di bordo, finché si dice
     if (voce_.adesso() >= 0 && static_cast<double>(passi_) / 60.0 < voce_.fino())
-        scritta_hud(t, fosforo_, cx, r.y + r.h - 96, testo_frase(static_cast<Frase>(voce_.adesso())), chiaro, Allinea::centro);
+        scritta_hud(t, fosforo_, cx, avviso_alto_y_ > 0 ? std::min(r.y + r.h - 96, avviso_alto_y_ - 10) : r.y + r.h - 96, testo_frase(static_cast<Frase>(voce_.adesso())), chiaro, Allinea::centro);   // sopra l'avviso, se c'è
     t.togli_ritaglio();
     if (m == ModoHud::prg && avionica_.funziona(Avionica::hud)) disegna_prg(t, cam, r);   // 0.77: i radar che sente il localizzatore
+    if (m == ModoHud::att_voz && regole_.sensori_078 && sensori_dati_ && avionica_.funziona(Avionica::hud)) disegna_aria(t, cam, r, a);   // 0.78: IRST e modi vicini
 }
 
 }  // namespace prizrak

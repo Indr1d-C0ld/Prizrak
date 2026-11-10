@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.77.1 (10/11/2026); dalla 0.72.0 nessun tasto nuovo sulla tastiera, cambia che cosa fanno `Spazio`, AGGANCIO e il brandeggio (0.76 e 0.77). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.78.0 (10/11/2026); dalla 0.76.0 nessun tasto nuovo sulla tastiera: alla 0.78 sono collegati `` ` `` e `/`, e cambia che cosa fanno AGGANCIO e il brandeggio in ATT-VOZ; sull'MFD sinistro c'è la pagina ВОЗД. (RCS, di nuovo MET, di nuovo ВОЗД.). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -44,8 +44,9 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Keypad 9` | `brandeggio_su_destra` | diagonale |
 | `Keypad 1` | `brandeggio_giu_sinistra` | diagonale |
 | `Keypad 3` | `brandeggio_giu_destra` | diagonale |
+| i tasti del brandeggio, in ATT-VOZ | | dalla 0.78: nel cockpit frontale muovono il cursore dell'HUD (in ОПТ il cerchio); in ШЛЕМ, in ogni vista di cabina (`F1`, `F2`, `[`, `]`), l'anello del casco, a non più di 20°/s e dentro la vista (capitolo 9, §9.14.5) |
 | `Left Shift`, `Right Shift`, `Keypad 0` | `lento` | tenuto: la mira va a un quarto della velocità |
-| `Keypad 5` | `aggancio` | inseguimento: il primo tocco area, il secondo punto, il terzo torna in area; due tocchi in fretta la lasciano libera, ferma dov'è. Dalla 0.76, nel cockpit frontale in ATT-ZEM col cursore dell'HUD su un rombo: asserve la torretta a quella voce e aggancia, o a torretta dentro la designa (capitolo 7, §7.8). Dalla 0.77, in ПРГ: aggancia il radar sotto il cursore; senza un rombo sotto il cursore lascia quello agganciato (capitolo 9, §9.13.4) |
+| `Keypad 5` | `aggancio` | inseguimento: il primo tocco area, il secondo punto, il terzo torna in area; due tocchi in fretta la lasciano libera, ferma dov'è. Dalla 0.76, nel cockpit frontale in ATT-ZEM col cursore dell'HUD su un rombo: asserve la torretta a quella voce e aggancia, o a torretta dentro la designa (capitolo 7, §7.8). Dalla 0.77, in ПРГ: aggancia il radar sotto il cursore; senza un rombo sotto il cursore lascia quello agganciato (capitolo 9, §9.13.4). Dalla 0.78, in ATT-VOZ: è dei sensori d'aria e non va mai alla torretta. Aggancia con l'IRST la traccia sotto il cursore, quel che sta nel cerchio di ОПТ o nell'anello del casco; con un bersaglio agganciato lo lascia (capitolo 9, §9.14.3) |
 | `PageDown`, `PageUp` | `bersaglio_dopo`, `bersaglio_prima` | scorre la lista dei bersagli, senza guardare giù |
 | `Insert` | `bersaglio_vai` | asserve la torretta allo scelto |
 | `N` | `segna_punto` | segna dove guarda la torretta: sulle carte e nella lista |
@@ -61,9 +62,9 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude. Dalla 0.77 lancia anche le guidate: Kh-29T e KAB-500Kr col cercatore agganciato e le baie già aperte da voi, la KAB-1500L come la KAB-500L, la Kh-58 col radar agganciato in ПРГ, che apre e richiude le baie da sé (capitolo 9, §9.13) |
 | `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; il tiro col nodo 79 (§9.12). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
 | `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
-| ``` ` ``` | `modo_vicino` | il combattimento vicino (ВС, ОПТ, ШЛЕМ, Фи0): non collegato fino al nodo 78 |
+| ``` ` ``` | `modo_vicino` | il combattimento vicino, in ciclo: ВС (la fascia verticale, aggancio da solo), ОПТ (il cerchio), ШЛЕМ (l'anello del casco), Фи0 (non ha un cercatore fino al nodo 81), niente. Porta l'HUD in ATT-VOZ; vuole l'IRST acceso (leva su `F9`). Capitolo 9, §9.14.4. Nei nastri di prima della 0.78: non collegato |
 | `\\` | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta |
-| `/` | `iff` | l'interrogazione IFF, che emette: non collegata fino al nodo 78 |
+| `/` | `iff` | l'interrogazione IFF Parol', con l'IFF acceso: risponde solo chi ha il Parol', chi non risponde resta ignoto. **Emette** per un secondo a ogni pressione (capitolo 9, §9.14.6). Nei nastri di prima della 0.78: non collegata |
 
 ### Viste
 
@@ -194,7 +195,7 @@ cornice accesa. Una legenda tenue è un tasto che non fa ancora niente, o che or
 
 | `1` | `2` | `3` | `4` | `5` |
 |---|---|---|---|---|
-| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma; di nuovo: MET, il radar meteo | SAU: autopilota; di nuovo, SUO: segue il suolo o direttore, gira fra MOR, DUR e spento (capitolo 3, §3.4.1) |
+| CART: carta | NAV: navigazione | PIAN: carta del tragitto; di nuovo: elenco degli orari | RCS: firma; di nuovo: MET, il radar meteo; di nuovo, dalla 0.78: ВОЗ, la pagina ВОЗД. con la lista aria; di nuovo: RCS | SAU: autopilota; di nuovo, SUO: segue il suolo o direttore, gira fra MOR, DUR e spento (capitolo 3, §3.4.1) |
 
 In basso, secondo la pagina.
 
@@ -202,6 +203,8 @@ In basso, secondo la pagina.
 |---|---|---|---|---|---|
 | **CART** | MIN: portate dei radar | SPO: i tasti in basso spostano la carta; spostata, CEN la riporta sull'aereo | +: avvicina, fino a 10 km | −: allontana, fino a 80 km | MENU: pagina dopo |
 | **PIAN** | +: avvicina la carta | −: allontana, fino a tutto il tragitto | SEL: sceglie il punto dopo | TOG: toglie il punto scelto; senza punto scelto SPO, sposta la carta, o CEN, la riporta sul tragitto | DIR: diretti al punto scelto |
+| **ВОЗД.** (dalla 0.78) | FIL: il filtro della lista aria (tutti, caccia, grandi, elicotteri, sconosciuti) | SET: la finestra dell'IRST (larga, media, stretta) | SEL: la traccia dopo | AGG: aggancia la traccia scelta con l'IRST; con un aggancio, lo lascia | FIN: i tasti spostano la finestra |
+| **ВОЗД., spostando la finestra** | AZ-: 10° a sinistra | AZ+: a destra | EL+: 5° in su | EL-: in giù | FIN: fine |
 | **CART, PIAN, spostando** | OVE: un quarto di carta a ovest | EST: a est | NOR: a nord | SUD: a sud | FIN: fine, la carta resta dov'è |
 | **SAU** | ROT: segue i punti del piano | CIR: gira attorno a un punto; un altro tocco, IPP: ippodromo sullo stesso punto; un altro, spento | QUO: tiene la quota (in cerchio e in ippodromo, sceglie che cosa regolano i due tasti accanto: RAG, QUO, VER e, in ippodromo, LUN) | Q+: quota +100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R+ raggio +500 m, Q+ quota +100 m, ORA verso orario, L+ gambe +1 km) | Q-: quota −100 m, o altezza sul suolo con SUO (in cerchio e in ippodromo: R- raggio −500 m, Q- quota −100 m, ANT verso antiorario, L- gambe −1 km) |
 | **NAV** | FIX: dice al calcolatore dove sei, dalla fonte scelta | RAD: le radio | | | MENU |

@@ -124,6 +124,7 @@ public:
     void doppler(bool acceso) { doppler_acceso_ = acceso; }
     void radar_meteo(bool acceso, double az_gradi, bool ridotta) { meteo_acceso_ = acceso, meteo_az_ = az_gradi, meteo_ridotta_ = ridotta; }   // il fascio spazza: az rispetto alla prua
     void rsbn(bool acceso) { rsbn_acceso_ = acceso; }
+    void iff(bool interroga) { iff_acceso_ = interroga; }   // l'interrogazione Parol' in corso (0.78): un emettitore in più per chi ascolta
     const std::vector<Ascoltatore>& ascoltatori() const { return ascolto_; }
     // La vista (dossier 07 §5.2, modello di Andrews): chi sta in una batteria guarda il cielo. Una volta al secondo, con la luce sul Prizrak, la visibilità e chi copre la linea.
     // Chi lo vede lo dice alla batteria: allerta e punto, come i due ascoltatori. Il pilota non lo sa: lo legge nel debriefing
@@ -238,7 +239,7 @@ private:
     std::uint64_t seme_ = 1986;
     double t_ = 0.0;
     double valutazione_s_ = 15.0, acquisizione_max_s_ = 15.0, lancio_dopo_s_ = 6.0, perdita_s_ = 10.0;
-    DatiRelyef relyef_, radioalt_, doppler_, rsbn_, radar_meteo_;
+    DatiRelyef relyef_, radioalt_, doppler_, rsbn_, radar_meteo_, iff_;
     bool meteo_acceso_ = false, meteo_ridotta_ = false;
     double meteo_az_ = 0.0;
     double vista_scia_m2_ = 0.0;
@@ -247,7 +248,7 @@ private:
     int visti_colonne_ = 0;
     bool colonna_ha_visto_ = false;
     std::vector<Ascoltatore> ascolto_;
-    bool relyef_acceso_ = false, radioalt_acceso_ = false, doppler_acceso_ = false, rsbn_acceso_ = false, punto_esm_ = false;
+    bool relyef_acceso_ = false, radioalt_acceso_ = false, doppler_acceso_ = false, rsbn_acceso_ = false, iff_acceso_ = false, punto_esm_ = false;
     int ascolto_secondo_ = -1;
     struct Occhi {
         double accumulato = 0.0, soglia = -1.0, t_visto = -1e18;

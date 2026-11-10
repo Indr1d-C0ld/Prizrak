@@ -154,6 +154,8 @@ private:
     double scia_s_ = 0.0;
     bool b_passato_ = false;
     bool relyef_identificato_ = false;
+    int iff_interrogazioni_ = 0;      // le interrogazioni IFF del Prizrak (0.78): emettono
+    std::string iff_ascoltato_;       // chi le ha identificate
     double relyef_sentito_s_ = 0.0;
     std::vector<double> passaggi_;
     std::map<int, double> passati_id_;

@@ -270,12 +270,19 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         if (noto != passati_id_.end()) passaggi_[i] = noto->second;
     }
 
+    if (v.interrogazioni_iff() > iff_interrogazioni_) {
+        iff_interrogazioni_ = v.interrogazioni_iff();
+        evento("Interrogazione IFF n. " + std::to_string(iff_interrogazioni_) + ": emette");
+    }
     // esposizione: per ogni radar i secondi in cui ha la traccia del Prizrak; gli agganci degli illuminatori
     if (const DifesaAerea* d = v.difesa()) {
         const auto& radar = d->radar();
         for (const auto& a : d->ascoltatori()) {
             relyef_sentito_s_ = std::max(relyef_sentito_s_, a.sentito_s);
-            if (a.identificato && !relyef_identificato_) {
+            // 0.78: chi ha identificato l'interrogatore IFF ha il suo evento; il resto come sempre
+            if (a.identificato && a.cosa == "l'interrogatore IFF") {
+                if (iff_ascoltato_.empty()) iff_ascoltato_ = a.nome, evento("Interrogazione IFF ascoltata: " + a.nome);
+            } else if (a.identificato && !relyef_identificato_) {
                 relyef_identificato_ = true;
                 evento("Relyef identificato: " + a.nome);
             }
@@ -549,6 +556,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (radio_sentite_ > 0) o.push_back("In cuffia: " + std::to_string(radio_sentite_) + " trasmissioni" + (radio_soccorso_ > 0 ? ", " + std::to_string(radio_soccorso_) + " sul soccorso." : "."));
     if (echi_notati_ > 0) o.push_back("Echi notati dai centri: " + std::to_string(echi_notati_) + ", falsi " + std::to_string(echi_falsi_) + ".");
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
+    if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
     if (relyef_identificato_) o.push_back("Il Relyef è stato ascoltato per " + std::to_string(static_cast<int>(relyef_sentito_s_)) + " s: la NATO l'ha in libreria.");
     for (const auto& e : esposizione_)
         if (o.size() < 2 && e.radar.rfind("HPI", 0) == 0 && e.secondi > 15.0)

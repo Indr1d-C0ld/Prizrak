@@ -281,6 +281,14 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
     }
     // il localizzatore (0.77): FINZIONE sul modello della Fantasmagoriya
     if (const std::string f = d + "/sensori/localizzatore.toml"; std::filesystem::exists(f)) dati_loc_ = DatiLocalizzatore::carica(f);
+    // i sensori passivi aria-aria (0.78): l'IRST sul modello dell'OLS-27, la firma infrarossa degli aerei del mondo, chi risponde al Parol'
+    if (const std::string f = d + "/sensori/irst.toml", g = d + "/sensori/firma_ir.toml", h = d + "/sensori/iff_parol.toml";
+        std::filesystem::exists(f) && std::filesystem::exists(g) && std::filesystem::exists(h)) {
+        dati_irst_ = DatiIrst::carica(f);
+        firme_ir_ = FirmeIR::carica(g);
+        dati_iff_ = DatiIff::carica(h);
+        sensori_dati_ = true;
+    }
     // i modelli per la vista esterna (nodo 6)
     auto modello = [&](const char* nome) -> std::unique_ptr<Modello> {
         const std::string f = d + "/modelli/" + nome + ".toml";
@@ -510,6 +518,7 @@ void VoloProva::aggiorna_cielo(double ore) {
     const PosizioneSole p = posizione_sole(giorno_anno, ore, lat, lon);
     luna_ = posizione_luna(giorno_anno, ore, lat, lon);
     sole_el_ = p.el_gradi;
+    sole_az_ = p.az_gradi;
     // il tempo: da qui vengono le nubi, la luce che passa, la visibilità e le temperature. Il bilancio termico si rifà quando cambia il regime
     if (meteo_imposto_) {}   // le prove e le istantanee: quel tempo resta
     else if (regime_fisso_.empty()) meteo_ora_ = meteo_dati_.a(giorno_anno, ore, regole_.correzioni_0731);
@@ -1832,6 +1841,19 @@ void VoloProva::riparti() {
     lancio_chiesto_ = {};
     cielo_di_missili_ = false;
     localizzatore_.imposta(dati_loc_, seme_sortita_ ^ 0x0770'10CAull);   // l'errore di direzione di ogni radar per questa sortita
+    // sensori passivi aria-aria (0.78)
+    irst_.imposta(dati_irst_, firme_ir_, seme_sortita_ ^ 0x0780'1257ull);   // i falsi bersagli e l'errore d'angolo di questa sortita
+    anello_ = {};
+    modo_vicino_ = ModoVicino::nessuno;
+    vista_casco_.clear();
+    al_casco_ = irst_sposta_ = false;
+    irst_finestra_ = 0;
+    irst_centro_az_ = irst_centro_el_ = 0.0;
+    filtro_aria_ = ARIA_TUTTI, aria_scelta_ = 0;
+    sorgenti_ir_.clear(), sorgenti_parol_.clear(), note_aria_.clear(), tracce_terra_.clear();
+    terra_tra_s_ = 0.0;
+    iff_interrogazioni_ = iff_risposte_ = 0, iff_fino_ = 0;
+    cielo_c_e_ = false;
     sgancio_libero_chiesto_ = false;
     ambiente_misurato_ = {};
     effetti_.svuota();
@@ -2474,13 +2496,15 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         // la voce sotto il cursore dell'HUD: la FOTO va sull'MFD destro, senza togliere la TV se la torretta è agganciata (08 §5.1)
         const int prima = voce_cursore_;
         voce_cursore_ = cursore_attivo() ? voce_sotto_cursore(voci_hud(), cursore_) : -1;
-        if (voce_cursore_ >= 0 && voce_cursore_ != prima && modo_hud() != ModoHud::prg) {   // in ПРГ la voce è un radar, non una voce della lista
+        if (voce_cursore_ >= 0 && voce_cursore_ != prima && modo_hud() != ModoHud::prg && modo_hud() != ModoHud::att_voz) {   // in ПРГ la voce è un radar, in ATT-VOZ una traccia d'aria: non una voce della lista
             bersaglio_scelto_ = voce_cursore_;
             if (!(pagina_[1] == TV && punto_)) pagina_[1] = FOTO;
         }
     }
     if (c.aggancio) {
-        if (regole_.aggancio_076 && cursore_attivo()) comando_aggancio_hud();
+        // 0.78: in ATT-VOZ il tasto è dei sensori d'aria (IRST, casco), mai della torretta: non si passa da aria a terra (08 §3.5)
+        if (regole_.sensori_078 && sensori_dati_ && regole_.aggancio_076 && modo_hud() == ModoHud::att_voz) comando_aggancio_aria();
+        else if (regole_.aggancio_076 && cursore_attivo()) comando_aggancio_hud();
         else comando_aggancio();
     }
     if (c.bersaglio != 0) scorri_lista(c.bersaglio);
@@ -2490,8 +2514,14 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     const ComandoBrandeggio cq = c.brandeggio_finale ? *c.brandeggio_finale : Brandeggio::quantizza(brandeggio_.aggiorna(c.brandeggio, dt));
     ultimo_brandeggio_ = cq;
     // 0.76: in ATT-ZEM nel cockpit frontale i tasti, il cappello e la levetta muovono il cursore dell'HUD, il mouse la torretta. Dal nastro lo dice il bit 55
-    al_cursore_ = regole_.aggancio_076 && (c.brandeggio_finale ? c.cursore_hud : cursore_attivo() && da_tasti_brandeggio(c.brandeggio));
-    if (al_cursore_) cursore_.muovi(cq, dt, regole_.correzioni_0771 ? CursoreHud::EL_MIN_VETRO : CursoreHud::EL_MIN);   // 0.77.1: non scende sotto il vetro
+    al_cursore_ = regole_.aggancio_076 && (c.brandeggio_finale ? c.cursore_hud : (cursore_attivo() || casco_attivo()) && da_tasti_brandeggio(c.brandeggio));
+    // 0.78: in ШЛЕМ il brandeggio dei tasti muove l'anello del casco dentro la vista fissa, a 20°/s e nei limiti veri. Dal nastro è lo stesso bit 55:
+    // a chi va lo dice il modo, che il nastro rifà
+    al_casco_ = al_cursore_ && casco_attivo();
+    if (al_casco_) {
+        const auto q = centro_vista_casco();
+        anello_.muovi(cq, dt, q[0], q[1], dati_irst_);
+    } else if (al_cursore_) cursore_.muovi(cq, dt, regole_.correzioni_0771 ? CursoreHud::EL_MIN_VETRO : CursoreHud::EL_MIN);   // 0.77.1: non scende sotto il vetro
     const ComandoBrandeggio cb = al_cursore_ ? ComandoBrandeggio{} : cq;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
     if (comando) guarda_avanti_ = false;
@@ -2525,6 +2555,10 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->rsbn(avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN);
     const bool nel_cielo = cielo_passo();
     awacs_passo(static_cast<double>(passi_) / 60.0, dt, nel_cielo);
+    // 0.78: i sensori passivi aria-aria guardano il cielo di questo passo; l'interrogazione IFF in corso è un'emissione per chi ascolta
+    cielo_c_e_ = nel_cielo;
+    if (regole_.sensori_078 && sensori_dati_) passo_sensori(c, dt);
+    if (difesa_) difesa_->iff(regole_.sensori_078 && iff_emette());
     if (difesa_) difesa_->armi_ferme(armi_ferme_);
     if (difesa_) difesa_->balistica(regole_.balistica_073 ? std::optional<Ambito>(ambito_armi(true, false)) : std::nullopt);
     if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
@@ -4771,7 +4805,8 @@ VoloProva::Fermo VoloProva::fermo() const {
 bool VoloProva::emette() const {
     // anche l'RSBN, finché è la fonte scelta: interroga il faro (fino alla 0.72.5 non contava)
     const bool rsbn = regole_.correzioni_072 && avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN;
-    return avionica_.funziona(Avionica::radioaltimetro) || avionica_.funziona(Avionica::doppler) || suolo_attivo_ || radar_meteo_emette() || rsbn;
+    // 0.78: l'interrogazione IFF finché dura (08 §6.1). IRST e casco no; il telemetro laser dell'IRST nel 1986 non lo sente nessuno
+    return avionica_.funziona(Avionica::radioaltimetro) || avionica_.funziona(Avionica::doppler) || suolo_attivo_ || radar_meteo_emette() || rsbn || (regole_.sensori_078 && iff_emette());
 }
 
 void VoloProva::guasto_esercizio(const std::string& quale) {
@@ -5355,6 +5390,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
             if (notte_) carta_al_buio(t, {z.r.x, z.r.y, LARGHEZZA_TELA - z.r.x, z.r.h});
         }
     }
+    if (mondo.w > 0 && cam) disegna_anello_casco(t, *cam, mondo, a);   // 0.78: l'anello del casco, nelle viste di cabina in ШЛЕМ
     if (mondo.w > 0 && grafica_.bordo_casco) bordo_casco(t, mondo);
     disegna_evidenza(t);
     if (ingr_.livello == 2) disegna_ingrandimento(t);

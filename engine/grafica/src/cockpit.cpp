@@ -1417,7 +1417,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"iff", "iff_emette", 60, 56, 80, 12},
         {"sensori_alimentazione", "torretta", 20, 30, 20, 36, T::leva},
         {"sensori_alimentazione", "termico", 74, 30, 20, 36, T::leva},
-        {"sensori_alimentazione", "irst", 128, 30, 20, 36, T::leva, 2, 1},
+        {"sensori_alimentazione", "irst", 128, 30, 20, 36, T::leva, 2, 0},   // 0.78: collegata, parte spenta (fino alla 0.77 non la leggeva nessuno)
         {"sensori_alimentazione", "pronta", 10, 68, 42, 18},
         {"sensori_alimentazione", "raffr", 60, 68, 50, 18},
         {"sensori_alimentazione", "pronto_irst", 116, 68, 44, 18},

@@ -38,6 +38,7 @@
 #include "aggancio.hpp"
 #include "guidate.hpp"
 #include "localizzatore.hpp"
+#include "irst.hpp"
 #include "awacs.hpp"
 #include "colonne.hpp"
 #include "danni_mondo.hpp"
@@ -359,12 +360,19 @@ public:
         std::uint8_t colore = 0;
         Allinea al = Allinea::sinistra;
     };
+    struct ScalaHud {                              // le scale fisse dell'HUD dell'ultimo disegno (0.78, D30): le scritte non ci stanno sopra
+        Rettangolo r;
+        std::string nome;
+    };
     const std::vector<ScrittaHud>& scritte_hud() const { return scritte_hud_; }
     const std::vector<ScrittaHud>& numeri_prue_hud() const { return numeri_prue_; }
     const Rettangolo& fascia_prue_hud() const { return fascia_prue_; }
     // la riga d'avviso dell'HUD (0.77.1, solo disegno): 40 lettere per riga, e un avviso più lungo va a capo, fino a tre righe (testo.hpp, righe_avviso).
     // In ПРГ sta a sinistra della scala della distanza, che è a 61 punti dal bordo destro: 28 lettere per riga, fino a quattro righe
-    static constexpr std::size_t AVVISO_LETTERE = 40, AVVISO_RIGHE = 3, AVVISO_LETTERE_PRG = 28, AVVISO_RIGHE_PRG = 4;
+    // Dalla 0.78 (D30) l'avviso sta fra i due nastri di velocità e quota, che prima attraversava: 24 lettere per riga, fino a cinque righe; in ПРГ
+    // fra il nastro della velocità e la scala della distanza, 20 lettere e sei righe
+    static constexpr std::size_t AVVISO_LETTERE = 24, AVVISO_RIGHE = 5, AVVISO_LETTERE_PRG = 20, AVVISO_RIGHE_PRG = 6;
+    static constexpr int NASTRO_VEL_X = 40, NASTRO_QUOTA_DA_DESTRA = 45;   // dove stanno le linee dei due nastri, dai bordi del vetro
     static constexpr int PRG_SCALA_DA_DESTRA = 61;
     std::vector<std::string> righe_avviso_hud(const std::string& s) const;   // come le scrive l'HUD nel modo di adesso
     // per le prove: un avviso sulla riga dell'HUD senza passare dal registro; il vetro e il quadrato del cursore dell'ultimo disegno (vuoto se non c'è)
@@ -377,6 +385,51 @@ public:
         premi_tasto_mfd(mfd, tasto >= 0 ? tasto : c.mfd_tasto, c);
     }
     static constexpr double RITARDATA_S = 0.08;   // la spoletta «ritardata» delle bombe: 0,05–0,1 s, STIMA [B] (dossier 29 §6.3)
+
+    // --- sensori passivi aria-aria (nodo 78, regola sensori_078; app/irst.*, volo_sensori.cpp) ---
+    // L'IRST sul modello dell'OLS-27, i modi di combattimento vicino ВС, ОПТ, ШЛЕМ, Фи0, l'anello del casco, la lista aria con le tracce ricevute
+    // da terra, l'interrogazione IFF Parol'. Designano e misurano: nessun lancio (i missili aria-aria sono del nodo 81)
+    bool irst_acceso() const;                      // la leva IRST della console destra, col bus
+    const Irst& irst() const { return irst_; }
+    const DatiIrst& dati_irst() const { return dati_irst_; }
+    const FirmeIR& firme_ir() const { return firme_ir_; }
+    const DatiIff& dati_iff() const { return dati_iff_; }
+    ModoVicino modo_vicino() const { return modo_vicino_; }
+    const AnelloCasco& anello_casco() const { return anello_; }
+    bool casco_attivo() const;                     // il brandeggio va all'anello del casco: ШЛЕМ in una vista di cabina
+    bool brandeggio_al_casco() const { return al_casco_; }
+    int finestra_irst() const { return irst_finestra_; }
+    std::array<double, 2> centro_irst() const { return {irst_centro_az_, irst_centro_el_}; }
+    // Una voce della lista aria (08 §3.6): una traccia dell'IRST o una ricevuta da terra. Il tipo è ignoto finché non si identifica
+    struct VoceAria {
+        int numero = 0;                  // dell'IRST; da 10000 in su quelle di terra
+        bool irst = false, terra = false;
+        StatoTraccia stato = StatoTraccia::insegue;
+        double az = 0, el = 0;           // dall'asse dell'aereo, adesso (gradi)
+        bool davanti = true;
+        double distanza_m = -1.0;
+        Distanza distanza = Distanza::assente;   // misurata dal laser, stimata dalla traccia di terra, assente
+        char identita = '?';             // '?' ignoto, 'N' ha risposto al Parol', 'P' ha un piano noto a terra
+        bool interrogato = false;        // interrogato senza risposta: resta ignoto
+        std::string classe;              // «caccia», «grandi», «elicotteri», «altri»; vuota finché non si è riconosciuta
+    };
+    enum FiltroAria { ARIA_TUTTI, ARIA_CACCIA, ARIA_GRANDI, ARIA_ELICOTTERI, ARIA_SCONOSCIUTI, ARIA_FILTRI };
+    std::vector<VoceAria> lista_aria(int filtro) const;
+    std::vector<VoceAria> lista_aria() const { return lista_aria(filtro_aria_); }
+    int filtro_aria() const { return filtro_aria_; }
+    int aria_scelta() const { return aria_scelta_; }
+    std::optional<Traccia> traccia_aria() const;   // la traccia agganciata dall'IRST nella catena d'aggancio (08 §3.2)
+    Designato designato_aria() const;              // il bersaglio d'aria designato: l'agganciato dell'IRST
+    int interrogazioni_iff() const { return iff_interrogazioni_; }
+    int risposte_iff() const { return iff_risposte_; }
+    bool iff_emette() const { return passi_ < iff_fino_; }   // l'interrogazione in corso: emette
+    // per le prove: un aereo nel cielo senza calendario, che va dritto con la sua velocità; col tipo e la base per il Parol'
+    void aggiungi_aereo_prova(const SorgenteIR& s, const std::string& tipo = "F15", const std::string& base = "");
+    void togli_aerei_prova() { aerei_prova_.clear(); }
+    std::vector<SorgenteIR> sorgenti_ir() const { return sorgenti_ir_; }
+    void disegna_pagina_aria_prova() { pagina_aria(); }
+    const std::vector<ScalaHud>& scale_hud() const { return scale_hud_; }
+    const std::vector<ScrittaHud>& numeri_beccheggio_hud() const { return numeri_becc_; }
 
     // --- guidate aria-superficie (nodo 77, regola guidate_077; app/guidate.*, app/localizzatore.*, volo_guidate.cpp) ---
     // Il cercatore dell'arma scelta prima del lancio: TV (AGG. ARMA passa il punto della torretta) o laser dei missili (vede la macchia). Uno per arma
@@ -679,7 +732,7 @@ public:
     const Fotogramma& registrazione() const { return registrazione_; }
 
     // --- pagine degli MFD (nodo 7; le pagine in volo_mfd.cpp) ---
-    enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU, MET };
+    enum PaginaSinistra { CART, NAV, PIAN, RCS, SAU, MET, VOZD };   // ВОЗД. dalla 0.78: RCS, di nuovo MET, di nuovo ВОЗД.
     enum PaginaDestra { TV, ARMA, LASER, REG, STAT, BERS, FOTO, CONF };
     static constexpr double NASTRO_MAX_S = 20.0 * 60.0, LASER_AUTO_S = 12.0;
     int pagina_mfd(int mfd) const { return pagina_[mfd]; }   // 0 sinistro, 1 destro
@@ -1557,6 +1610,62 @@ private:
     void pagina_laser_077();
     void missili_nel_cielo();
     std::vector<VoceHud> emettitori_hud() const;
+    // sensori passivi aria-aria (nodo 78)
+    DatiIrst dati_irst_;
+    FirmeIR firme_ir_;
+    DatiIff dati_iff_;
+    bool sensori_dati_ = false;                    // i tre file ci sono: senza, la regola non ha niente da fare
+    Irst irst_;
+    AnelloCasco anello_;
+    ModoVicino modo_vicino_ = ModoVicino::nessuno;
+    std::string vista_casco_;                      // la vista in cui l'anello è stato centrato
+    bool al_casco_ = false;
+    int irst_finestra_ = 0;
+    double irst_centro_az_ = 0.0, irst_centro_el_ = 0.0;
+    bool irst_sposta_ = false;                     // i tasti in basso della pagina ВОЗД. spostano la finestra
+    int filtro_aria_ = ARIA_TUTTI, aria_scelta_ = 0;
+    struct AereoProva {
+        SorgenteIR s;
+        std::string tipo, base;
+    };
+    std::vector<AereoProva> aerei_prova_;
+    std::vector<SorgenteIR> sorgenti_ir_;
+    std::vector<char> sorgenti_parol_;             // per sorgente: ha il Parol'
+    struct NotaAria {                              // quel che si sa di una traccia, finché vive
+        bool nostro = false, interrogato = false;
+        std::string classe;
+        double vicino_s = 0.0;
+    };
+    std::map<int, NotaAria> note_aria_;            // per numero di traccia
+    struct TracciaTerra {
+        int numero = 0, id_vero = 0;
+        double x = 0, y = 0, z = 0, t = 0;
+        bool ha_quota = false, nota = false;
+    };
+    std::vector<TracciaTerra> tracce_terra_;
+    double terra_tra_s_ = 0.0;
+    int iff_interrogazioni_ = 0, iff_risposte_ = 0;
+    std::uint64_t iff_fino_ = 0;                   // il passo a cui finisce l'emissione dell'interrogazione
+    bool cielo_c_e_ = false;                       // in questo passo il cielo del calendario c'è
+    double sole_az_ = 180.0;
+    void passo_sensori(const ComandiBanco& c, double dt);
+    void sorgenti_ir_aggiorna();
+    void sorgente_ir(const BersaglioRadar& b, const std::string& tipo, double apertura_m, const std::string& base, double regime);
+    PosaIrst posa_irst() const;
+    AmbienteIrst ambiente_irst() const;
+    void comando_modo_vicino();
+    void comando_iff();
+    void comando_aggancio_aria();
+    void tasto_aria(int tasto);
+    std::array<double, 2> centro_vista_casco() const;   // dove guarda la vista di cabina, dall'asse: azimut ed elevazione
+    bool vista_di_cabina() const;
+    std::vector<VoceHud> tracce_hud() const;       // le tracce dell'IRST dentro il campo dell'HUD, per il cursore
+    void disegna_aria(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a);
+    void disegna_anello_casco(Tela& t, const Camera& cam, const Rettangolo& mondo, const Posa& a);
+    void pagina_aria();
+    std::vector<ScalaHud> scale_hud_;
+    std::vector<ScrittaHud> numeri_becc_;
+    mutable int avviso_alto_y_ = 0;                // solo disegno: dove comincia il blocco dell'avviso, perché la frase della voce gli stia sopra
     double lungo_libera_ = 1e9;                // lungo la rotta, quanto manca alla caduta prevista sul designato: vicino si conta a ogni passo
     std::uint64_t seme_sortita_ = 1986;
     VentoMisurato vento_mis_;
@@ -1593,6 +1702,7 @@ private:
     static Rettangolo rettangolo_scritta(const Carattere& f, int x, int y, const std::string& s, Allinea al);
     bool scritta_libera(const Rettangolo& q) const;
     void scritta_hud(Tela& t, const Carattere& f, int x, int y, const std::string& s, std::uint8_t c, Allinea al = Allinea::sinistra) const;
+
     // il carico (nodo 75): quello montato a terra, le armi rimaste per baia, il carburante dei serbatoi di baia
     Armeria armeria_;
     DatiBaie baie_;

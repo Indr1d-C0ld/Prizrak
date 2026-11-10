@@ -626,7 +626,8 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         cambia_canale();
         if (!canale_ir() && canale_ == Canale::bl) cambia_canale();   // la leva è fra il termico e la TV: il canale BL dai tasti dell'MFD
     }
-    if (id == "irst") non_collegato("IRST");
+    if (id == "irst" && regole_.sensori_078 && sensori_dati_) annota(pannello("irst", 0) != 0 ? "IRST ACCESO: CERCA, NON EMETTE" : "IRST SPENTO");   // 0.78
+    else if (id == "irst") non_collegato("IRST");
     // l'elettrico
     if (id == "gen1") avionica_.interruttore(Avionica::gen1);
     if (id == "gen2") avionica_.interruttore(Avionica::gen2);
@@ -705,7 +706,7 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "iff_emette") return "IL PAROL' ACCESO RISPONDE A CHI INTERROGA DEI NOSTRI: RISPONDENDO EMETTE";
     if (id == "pronta") return s.torretta_fuori ? "TORRETTA FUORI" : "TORRETTA DENTRO";
     if (id == "raffr") return "LASER E SENSORE: " + s.sensore_raffr;
-    if (id == "pronto_irst") return "IRST: NON COLLEGATO, NON C'È ANCORA";
+    if (id == "pronto_irst") return !regole_.sensori_078 || !sensori_dati_ ? "IRST: NON COLLEGATO" : !irst_acceso() ? "IRST SPENTO" : irst_.agganciata() ? "IRST: UN BERSAGLIO AGGANCIATO" : "IRST: CERCA, " + std::to_string(irst_.tracce().size()) + " TRACCE";
     if (id == "volt") return "TENSIONE " + s.volt + (avionica_.su_batteria() ? ": A BATTERIA, RESTANO " + numeri(avionica_.batteria_s() / 60.0) + " MIN" : "");
     if (id == "o2") return "OSSIGENO: " + std::to_string(std::lround(s.o2_bar)) + " BAR RESTANO";
     if (id == "flusso") return o2_passa() ? "FLUSSO DELL'OSSIGENO: REGOLARE" : "FLUSSO DELL'OSSIGENO: NIENTE";
@@ -811,7 +812,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
     static const std::map<std::string, std::string, std::less<>> AIUTI = {
         {"inserito", "ARMAMENTO: DISINSERITO, LO SGANCIO È NEGATO. A MISSIONE IN CORSO PARTE INSERITO"},
         {"baie", "BAIE: APRE O CHIUDE, COME B. APERTE, LA FIRMA SALE"},
-        {"staz", "STAZIONE:" + std::string(NON_COLLEGATO) + "LE KAB-500L PARTONO DALLA B1, POI DALLA B2. IL SELETTORE ARRIVA COL NODO 76"},
+        {"staz", "STAZIONE: B1, B2, LE LATERALI O IL CANNONE. È L'ARMA CHE PARTE COL PULSANTE DI LANCIO, E DECIDE IL MODO DELL'HUD. COME ARMA SULLA PAGINA ARMA. UNA STAZIONE VUOTA PASSA ALLA PROSSIMA CHE HA QUALCOSA"},
         {"carrello", "CARRELLO: OTTO SECONDI PER ANDARE, SU O GIÙ. LIMITI: 550 KM/H FUORI, 500 PER RIENTRARE. FUORI, LA FIRMA SALE. TASTO C"},
         {"aut_1", "AUTENTICAZIONE, PRIMA CIFRA DEL GRUPPO: LA CARTA È SUL BLOCCO, TASTO V"},
         {"aut_2", "AUTENTICAZIONE, SECONDA CIFRA DEL GRUPPO"},
@@ -871,7 +872,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"iff_pericolo", "PERICOLO DELL'IFF:" + std::string(NON_COLLEGATO) + "IL CODICE D'EMERGENZA NON C'È ANCORA"},
         {"torretta", "TORRETTA: FUORI O DENTRO, QUATTRO SECONDI. FUORI, LA FIRMA SALE"},
         {"termico", "TERMICO: IL CANALE DELLA TORRETTA FRA TV E TERMICO. IL BL SI SCEGLIE SULLA PAGINA TV"},
-        {"irst", "IRST:" + std::string(NON_COLLEGATO) + "NON C'È ANCORA"},
+        {"irst", "IRST: IL CERCATORE A INFRAROSSI DEGLI AEREI. NON EMETTE. LE NUBI LO ACCECANO, IL SOLE E LE NUBI ILLUMINATE GLI DANNO FALSI BERSAGLI. LE TRACCE SULLA PAGINA ВОЗД. (RCS, MET, ВОЗД.) E SULL'HUD IN ATT-VOZ. MANUALE 9.14"},
         {"gen1", "GENERATORE 1: STACCATI TUTTI E DUE, SI VA A BATTERIA, E A OGNI COSA ELETTRICA RESTA UN PO' DI TEMPO"},
         {"gen2", "GENERATORE 2: STACCATI TUTTI E DUE, SI VA A BATTERIA, E A OGNI COSA ELETTRICA RESTA UN PO' DI TEMPO"},
         {"batt", "BATTERIA: SENZA GENERATORI E SENZA DI LEI I COMANDI SONO MORTI, E L'AEREO È A COMANDI ELETTRICI"},

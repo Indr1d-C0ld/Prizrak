@@ -135,7 +135,7 @@ Un punto troppo stretto per la virata, cioè dentro il cerchio che l'aereo può 
 L'HUD sta nella sua zona del cockpit frontale (F1) e della vista alta (F2), al centro del vetro. È **collimato**: la
 scala di beccheggio, l'asse, il vettore velocità, il punto di rotta e l'obiettivo sono proiettati sul mondo e lo coprono esattamente.
 
-Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 0.75 erano due: **NAV**, e **ATT** quando la torretta è fuori e sana. Dalla 0.76 lo decide l'arma della stazione scelta: NAV, **ATT-ZEM**, **ATT-VOZ**, **ВПУ** e la griglia **СЕТКА** (capitolo 9, §9.10). Dalla 0.77, con la Kh-58 sulla stazione, c'è il modo **ПРГ** (capitolo 9, §9.13.4).
+Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 0.75 erano due: **NAV**, e **ATT** quando la torretta è fuori e sana. Dalla 0.76 lo decide l'arma della stazione scelta: NAV, **ATT-ZEM**, **ATT-VOZ**, **ВПУ** e la griglia **СЕТКА** (capitolo 9, §9.10). Dalla 0.77, con la Kh-58 sulla stazione, c'è il modo **ПРГ** (capitolo 9, §9.13.4). Dalla 0.78 **ATT-VOZ** ha i sensori d'aria: ci si entra anche con un modo di combattimento vicino, tasto `` ` `` (capitolo 9, §9.14).
 
 | Dove | Che cosa |
 |---|---|
@@ -148,11 +148,12 @@ Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 
 | A destra | quota barometrica in metri: nastro e riquadro. In un modo del SAU che tiene la quota, la **marca** sul nastro e il numero in cima sono la quota impostata |
 | In basso a sinistra | numero di Mach (**M**) e fattore di carico (**G**) |
 | In basso a destra | velocità verticale in m/s (**VY**), carburante in kg (**C**), altezza sul terreno dal radioaltimetro (**R**), manetta in percentuale, con **PB** quando il postbruciatore è acceso |
-| Sopra il centro basso | gli avvisi, uno alla volta (dalla 0.77.1 uno più lungo di 40 lettere va a capo, fino a tre righe; in ПРГ sta a sinistra della scala della distanza): gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER** |
+| Sopra il centro basso, fra i due nastri | gli avvisi, uno alla volta. Dalla 0.78 stanno **fra il nastro della velocità e quello della quota**, senza toccarli: 24 lettere per riga, e un avviso più lungo va a capo fino a cinque righe, che salgono dalla riga di sempre (in ПРГ fra il nastro della velocità e la scala della distanza: 20 lettere, sei righe). Fino alla 0.77.1 una riga di 40 lettere attraversava il nastro della quota. Nessuna scritta sta sopra una scala; il testo intero è nel registro: gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER** |
 | Con la torretta fuori | il **quadrato** sull'obiettivo, o la **freccia** se è fuori campo, e il **riquadro dei dati** (qui sotto) |
 | Con una bomba a bordo, in ATT o a baie aperte | l'indice di sgancio (capitolo 9, §9.5): il cerchio, la caduta, gli scarti, quanto manca, «SGANCIO» |
 | Con una Kh-29T o una KAB-500Kr sulla stazione (dalla 0.77) | la riga **CERC**: `CERC ...` mentre il cercatore dell'arma aggancia, `CERC AGG` agganciato, `CERC` col motivo se non vede (BAIA CHIUSA, SERVE IL PUNTO, FUORI DALLA BAIA, CARDANO, LUCE, PORTATA, NUBE, FUMO, CONTRASTO: capitolo 9, §9.13.2) |
 | Con la Kh-58 sulla stazione (dalla 0.77) | il modo **ПРГ**: «ПРГ Kh-58 ×1» e `LOC SPENTO`, `LOC A`, `LOC C` o `LOC A+C` in alto a sinistra; un rombo per ogni radar sentito dal localizzatore, con **Х** (onda continua) o **?**; il cursore; un quadrato sul radar agganciato; fra la scala di beccheggio e il nastro della quota la scala della distanza da 0 a 80 km, con la tacca lunga della massima di lancio e il triangolo della distanza stimata; `LOCALIZZ. SPENTO` in basso se è spento (capitolo 9, §9.13.4) |
+| In ATT-VOZ (dalla 0.78) | le tracce dell'IRST come segni piccoli, il cursore, il cerchio con quattro tacche sul bersaglio agganciato (o la freccia), **D** con la distanza e la sorgente (**Л** laser, **З** da terra) sotto il nastro della quota; la fascia di **ВС** o il cerchio di **ОПТ**; in alto a sinistra il modo vicino e lo stato dell'IRST (capitolo 9, §9.14.3) |
 | Con un'arma scelta (dalla 0.76) | **ПР** a destra del centro, il consenso dell'arma; **ОТВ**, l'avviso delle schegge (capitolo 9, §9.10) |
 
 **L'obiettivo designato.** Il **quadrato** sta sul punto dove la torretta è stabilizzata. Il quadratino che lampeggia al centro è il laser che segna il punto. Se la torretta non è stabilizzata su niente, per esempio appena uscita, guarda avanti e in basso, e del quadrato restano solo gli angoli. L'HUD è stretto, poco più di 26° per 24°, mentre il bersaglio sta spesso molto sotto il muso: allora al posto del quadrato c'è una **freccia** dal centro verso la linea di mira, coi gradi dall'asse dell'aereo.
@@ -442,6 +443,8 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 **La visiera** (`F`). Filtro marrone, uno solo, leva a mano. Tutto si scurisce e vira al marrone: il mondo fuori, ma anche HUD e strumenti, perché li guardi attraverso. Il vero filtro toglie più dell'80%; sullo schermo toglie circa metà, come fa l'occhio che si adatta. Di notte non conviene: ti restano meno di tre decimi e il buio non ha niente da restituire. Sale e scende in 0,4 secondi e non è sul nastro: il replay si vede a visiera su.
 
 **Il Sole.** Quando guardi entro 35° dal Sole tutto si vela, HUD compreso: dipende da dove guardi, da quanto è alto e dalle nubi. Con la visiera giù ne resta un quarto. Vale in ogni vista di cabina, non in quella esterna.
+
+**L'anello del casco** (dalla 0.78). Nel modo ШЛЕМ un anello luminoso segna dove mira il sistema di designazione sul casco: parte dal centro della vista e lo sposta il brandeggio (capitolo 9, §9.14.5). Non c'è lo sguardo libero.
 
 **Il casco.** Il bordo è il retino scuro agli angoli alti del vetro; lo spegni in OPZIONI, GRAFICA, BORDO DEL CASCO. Nella maschera senti il tuo respiro, che sale e accelera con i g.
 

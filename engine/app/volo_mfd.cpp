@@ -96,13 +96,20 @@ void VoloProva::premi_tasto_mfd(int mfd, int tasto, ComandiBanco& c) {
         // MFD sinistro: i tasti in alto scelgono la pagina; in basso la carta ha le sue regolazioni, MENU va avanti
         if (tasto == PIAN && pagina_[0] == PIAN) piano_elenco_ = !piano_elenco_;   // di nuovo PIAN: carta o elenco
         if (tasto == SAU && pagina_[0] == SAU) comando_suolo();                    // di nuovo SAU, che qui si chiama SUO: l'inseguimento del terreno
-        if (tasto == RCS && (pagina_[0] == RCS || pagina_[0] == MET)) {   // di nuovo RCS: il radar meteo; e di nuovo, si torna
-            pagina_[0] = pagina_[0] == RCS ? MET : RCS;
+        // di nuovo RCS: il radar meteo; e di nuovo, si torna. Dalla 0.78 fra i due c'è la pagina ВОЗД., la lista aria: RCS, MET, ВОЗД., RCS
+        const bool aria = regole_.sensori_078 && sensori_dati_;
+        if (tasto == RCS && (pagina_[0] == RCS || pagina_[0] == MET || pagina_[0] == VOZD)) {
+            pagina_[0] = pagina_[0] == RCS ? MET : pagina_[0] == MET && aria ? VOZD : RCS;
+            irst_sposta_ = false;
             return;
         }
         if (tasto <= SAU) {
             pagina_[0] = tasto;
             carta_sposta_ = false;
+            return;
+        }
+        if (pagina_[0] == VOZD) {
+            tasto_aria(tasto);
             return;
         }
         // spostando la carta i tasti in basso sono le quattro direzioni
@@ -639,6 +646,24 @@ std::array<EtichettaMfd, 10> VoloProva::tasti_mfd(int mfd) const {
             e[7] = {"NOR", 1, "NORD"};
             e[8] = {"SUD", 1, ""};
             e[9] = {"FIN", 2, "FINE"};
+            return e;
+        }
+        if (pagina_[0] == VOZD) {
+            // la lista aria (0.78): il filtro, la finestra dell'IRST, la traccia dopo, l'aggancio; FIN sposta la finestra coi primi quattro
+            e[RCS] = {"ВОЗ", 2, "ВОЗД.: LISTA ARIA"};
+            if (irst_sposta_) {
+                e[5] = {"AZ-", 1, "FINESTRA A SINISTRA"};
+                e[6] = {"AZ+", 1, "FINESTRA A DESTRA"};
+                e[7] = {"EL+", 1, "FINESTRA SU"};
+                e[8] = {"EL-", 1, "FINESTRA GIÙ"};
+                e[9] = {"FIN", 2, "FINE"};
+                return e;
+            }
+            e[5] = {"FIL", filtro_aria_ != ARIA_TUTTI ? 2 : 1, "FILTRO"};
+            e[6] = {"SET", 1, "FINESTRA DELL'IRST"};
+            e[7] = {"SEL", 1, "SCEGLI"};
+            e[8] = {"AGG", irst_.agganciata() ? 2 : 1, "AGGANCIO"};
+            e[9] = {"FIN", 1, "SPOSTA LA FINESTRA"};
             return e;
         }
         if (pagina_[0] == MET) {
@@ -1616,6 +1641,7 @@ void VoloProva::disegna_pagina(Tela& t, const Rettangolo& r, int mfd, const Posa
         else if (pagina_[0] == PIAN) pagina_piano();
         else if (pagina_[0] == SAU) pagina_sau(a);
         else if (pagina_[0] == MET) pagina_radar_meteo();
+        else if (pagina_[0] == VOZD) pagina_aria();   // 0.78
         else pagina_rcs(a);
     } else {
         if (pagina_[1] == ARMA) regole_.aggancio_076 ? pagina_arma_076() : pagina_arma();

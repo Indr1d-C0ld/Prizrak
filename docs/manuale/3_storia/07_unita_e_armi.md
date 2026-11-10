@@ -10,9 +10,9 @@ tempi) stanno nel volume 2; qui si racconta chi c'era, con che cosa e da quando.
 
 Il capitolo racconta gli aerei, i radar, i missili e le armi dei due lati che stavano nel teatro di Fulda fra il 1983 e
 il 1989, e dice che fine fanno nel gioco. Ogni voce ha uno stato:
-- ***nel gioco***: il motore alla versione 0.77.0 la ha. A volte solo in parte: un caccia che vola ma non spara, un
+- ***nel gioco***: il motore alla versione 0.78.0 la ha. A volte solo in parte: un caccia che vola ma non spara, un
   missile «a esito» che decide il colpo con una probabilità invece di volare. Lo si dice voce per voce;
-- ***in arrivo***: è nel programma delle armi, nodi 78–84 (versioni 0.78–0.84), coi dati già raccolti: 78 IRST e casco, 79
+- ***in arrivo***: è nel programma delle armi, nodi 79–84 (versioni 0.79–0.84), coi dati già raccolti: 79
   cannone, 80 radar aria-aria, 81 missili aria-aria, 82 armi e IA NATO, 83 contromisure, 84 difese e armi amiche;
 - ***fuori***: il gioco non la avrà, per una decisione o perché non c'era. Un'arma ***fuori dal carico*** resta nei dati del
   gioco, ma il Prizrak non la porta.
@@ -38,9 +38,9 @@ dossier 29 e dalle decisioni dell'8/11/2026:
 
 La regola che ne viene: un'arma che funzionerebbe solo con un pezzo inventato, e resterebbe scomoda, si toglie.
 
-Oggi, nella 0.77.0, il carico si sceglie prima del decollo fra le armi in servizio alla data della missione (dalla 0.75), e il
+Oggi, nella 0.78.0, il carico si sceglie prima del decollo fra le armi in servizio alla data della missione (dalla 0.75), e il
 Prizrak **usa**: la KAB-500L, le bombe libere e frenate (dalla 0.76), la KAB-500Kr, la KAB-1500L, la Kh-29T e la Kh-58 (dalla
-0.77). **Porta ma non lancia ancora** i missili aria-aria (nodo 81); ha lo sportello del cannone e i colpi, ma il cannone spara
+0.77). Dalla 0.78 **trova e aggancia** gli aerei con l'IRST e col casco, senza emettere, e interroga col Parol'. **Porta ma non lancia ancora** i missili aria-aria (nodo 81); ha lo sportello del cannone e i colpi, ma il cannone spara
 col nodo 79. Come si usano è nel volume 1, capitolo 9.
 
 ### Il cannone
@@ -127,7 +127,7 @@ Il Prizrak è inventato, ma i suoi apparati sono modellati su apparati veri (dos
 | IFF | Parol' | 1977 | ***nel gioco*** (§7.3) |
 | Localizzatore antiradar | Fantasmagoriya del Su-24M, in contenitore | col Su-24M | ***nel gioco*** dalla 0.77; interno, FINZIONE dichiarata |
 | Radar aria-aria | N010 «Žuk» del MiG-29M | in volo dal 1987: anacronismo dichiarato | *in arrivo*, nodo 80 |
-| IRST e casco | OLS-27 del Su-27 | 1984–85 | *in arrivo*, nodo 78 |
+| IRST e casco | OLS-27 del Su-27; casco «Щель-3УМ» | 1984–85 | ***nel gioco*** dalla 0.78: un sistema solo, coi limiti dell'OLS-27 (50 km in coda, 15 di fronte, laser fino a 3 km); il casco senza sguardo libero (volume 1, capitolo 9, §9.14) |
 
 ## 7.2 La NATO davanti a Fulda
 
@@ -281,7 +281,7 @@ Nel 1986 in RDT convivono due IFF che non si parlano (dossier 32 §7):
 Il Prizrak porta **solo il Parol'** (scelta dell'utente dell'8/11/2026). Quindi la NVA, muta, lo vede come ignoto e
 chiede a Wünsdorf; Wünsdorf, che sa della sortita ma non di che cosa sia, nega il fuoco. Il rischio vero resta nelle armi
 senza IFF e negli errori. Nel gioco oggi c'è la risposta col codice del giorno e il rollio d'ala (volume 1, capitolo
-12, §12.1.1); l'interrogazione che emette arriva col nodo 78; la catena con Wünsdorf e il blocco del lancio sono *in arrivo*
+12, §12.1.1) e, dalla 0.78, l'interrogazione col tasto `/`, che emette e a cui risponde solo chi ha il Parol' (volume 1, capitolo 9, §9.14.6); la catena con Wünsdorf e il blocco del lancio sono *in arrivo*
 col nodo 84. La spia **IFF PERICOLO** è decisa nel principio (chi interroga col Parol' non spara, Wünsdorf avvia il soccorso,
 ogni risposta si può contare dall'altra parte) e arriva col nodo 80.
 
@@ -292,7 +292,7 @@ carri **T-72**, cingolati **BMP**, autocarri **Ural**. — ***nel gioco***, come
 
 ## Che cosa non c'è ancora
 
-- L'IRST e il casco: nodo 78. Il tiro del cannone: nodo 79. Il radar aria-aria: nodo 80. Il lancio dei missili aria-aria:
+- Il tiro del cannone: nodo 79. Il radar aria-aria: nodo 80. Il lancio dei missili aria-aria:
   nodo 81.
 - Le armi vere dei caccia, delle difese a corto raggio e dei SAM della NATO; il Nike e il Patriot; i radar che si spengono
   contro la Kh-58: nodo 82.

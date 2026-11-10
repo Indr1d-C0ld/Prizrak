@@ -515,7 +515,8 @@ void VoloProva::disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r) {
     // beccheggio e il nastro della quota (che è a r.w − 45), sotto ПР: più a destra copriva la quota
     const int x0 = r.x + r.w - PRG_SCALA_DA_DESTRA, y0 = r.y + 78, h = 80;
     const double km_max = 80.0;
-    scritte_hud_.push_back({{x0 - 6, y0 - 3, 13, h + 7}, "scala ПРГ"});   // il suo rettangolo: le scritte e i numeri della scala di beccheggio la evitano
+    scritte_hud_.push_back({{x0 - 6, y0 - 3, 13, h + 7}, "scala ПРГ"});
+    scale_hud_.push_back({{x0 - 6, y0 - 3, 13, h + 7}, "scala del ПРГ"});   // il suo rettangolo: le scritte e i numeri della scala di beccheggio la evitano
     t.linea_verticale(x0, y0, y0 + h, verde);
     for (int k = 0; k <= 80; k += 20) t.linea_orizzontale(x0 - 2, x0, y0 + h - static_cast<int>(std::lround(k / km_max * h)), verde);
     const int ym = y0 + h - static_cast<int>(std::lround(std::min(massima_lancio() / 1000.0, km_max) / km_max * h));

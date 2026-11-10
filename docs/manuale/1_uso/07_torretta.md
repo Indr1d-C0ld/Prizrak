@@ -275,8 +275,8 @@ L'assistenza «immagine pulita», segnata nel debriefing, non c'è ancora.
 
 *Dalla 0.76 (nodo 76, regola `aggancio_076`; `docs/08_progetto_puntamento_e_cannone.md` §3 e §5.1).* Un solo gesto per tutti i
 sensori: marca sul bersaglio, AGGANCIO, distanza dalla sorgente migliore, **ПР** quando si può. Oggi i sensori sono la torretta e la
-lista e, dalla 0.77, il localizzatore per i radar che emettono (modo ПРГ, capitolo 9, §9.13.4); IRST, casco e radar useranno lo
-stesso gesto (nodi 78 e 80).
+lista e, dalla 0.77, il localizzatore per i radar che emettono (modo ПРГ, capitolo 9, §9.13.4); dalla 0.78 l'IRST e il casco per
+gli aerei, con lo stesso gesto (capitolo 9, §9.14). Il radar lo userà col nodo 80.
 
 **La traccia.** Ogni sensore dà una traccia con una sorgente, un errore e un'età, in uno di cinque stati. Per la torretta, che non
 cambia di una virgola:
@@ -293,7 +293,7 @@ designato** è uno solo, e ogni arma prende da lì: la torretta agganciata o ass
 
 **I passaggi** si fanno solo fra sensori dello stesso genere, terra, aria o emettitori («coerente»): dall'HUD alla torretta sì, per un
 bersaglio di terra; la torretta in aria no, il radar e il casco a terra no. Sono i limiti veri del dossier 33 §3.4, e restano. Un passaggio
-che non si può fare lo dice l'Ekran («TORRETTA: NON VEDE IN ARIA», «IRST: NON COLLEGATO»).
+che non si può fare lo dice l'Ekran («TORRETTA: NON VEDE IN ARIA», «IRST: NON VEDE A TERRA», «RADAR: NON COLLEGATO»).
 
 **Il cursore dell'HUD.** In ATT-ZEM (un'arma aria-terra nella stazione scelta, capitolo 9, §9.10), con la vista **frontale** (`F1`), il
 tastierino, il cappello e la levetta **muovono il cursore** dell'HUD, un quadrato aperto, invece della torretta: «il comando va dove si
@@ -312,7 +312,8 @@ destro, ma non toglie la pagina TV se la torretta è agganciata.
    la usano (capitolo 9, §9.10); quando uscirà, la torretta prende il suo posto;
 3. senza rombo sotto il cursore, AGGANCIO resta quello della torretta (due tocchi la liberano); a torretta dentro designa il punto del
    terreno sotto il cursore, con un errore di 10 m più l'1% della distanza (STIMA);
-4. un bersaglio d'aria andrà all'IRST e al radar, col nodo 78;
+4. un bersaglio d'aria va all'IRST, dalla 0.78: in ATT-VOZ il cursore sta sulle tracce dell'IRST e AGGANCIO le aggancia (capitolo 9,
+   §9.14.3); al radar col nodo 80;
 5. in **ПРГ**, col cursore su un rombo del localizzatore, AGGANCIO aggancia quel radar; senza rombo sotto il cursore lascia
    l'aggancio (capitolo 9, §9.13.4).
 

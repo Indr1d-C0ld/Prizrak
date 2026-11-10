@@ -1,0 +1,29 @@
+# L'interrogatore IFF «Parol'» del Prizrak (nodo 78; scelta dell'utente dell'8/11/2026: solo Parol'). Stesso formato del Relyef per l'emissione
+# (engine/app/difesa.cpp, gli ascoltatori), più chi risponde (engine/app/irst.cpp, DatiIff). Fonti: dossier 32 §7.2 (interrogazione a 1,532 GHz,
+# risposte a 1,458 e 1,470 GHz [M]; dal 1977 nelle forze sovietiche; nella NVA solo alla fine degli anni '80 [M]), 32 §7.3, 02 §6.2 (il tasto
+# «запрос»; l'amico compare con una marca, l'assenza della marca non dice chi è), 33 §4.1 (emette; che cosa la NATO ne ascoltasse non si è trovato [B]).
+# STIMA = valore di gioco. Chi non risponde resta «ignoto»: non diventa «nemico».
+
+nome = "IFF Parol', interrogazione"
+f_ghz = 1.532               # [M]
+potenza_w = 500.0           # di picco: STIMA, non trovato
+guadagno_dbi = 6.0          # STIMA: antenna piccola, in avanti
+lobo_mezzo_deg = 60.0       # STIMA
+asse_giu_deg = 0.0
+lobi_laterali_db = -10.0    # STIMA
+dietro_db = -15.0           # STIMA
+perdite_db = 3.0
+
+# L'interrogazione: quanto dura l'emissione di una pressione, fin dove e in che cono arriva. Tutto STIMA
+[interrogazione]
+durata_s = 1.0              # un treno d'impulsi: per gli ascoltatori vale un secondo d'ascolto
+portata_m = 80000.0
+campo_deg = 60.0            # dall'asse dell'aereo
+
+# Chi ha il Parol' nel 1986 (32 §7.3): i reparti sovietici coi tipi che lo hanno. La NVA, i civili e la NATO no.
+# Le basi sovietiche di data/traffico_aereo/militari.toml (Holzdorf è della NVA: non c'è)
+[risponde]
+basi = ["NOHRA", "HASSLEBEN", "KOETHEN", "ALTENBURG", "ZERBST", "MERSEBURG", "ALLSTEDT", "GROSSENHAIN", "SPERENBERG"]
+# Su-24: Parol' dalle serie 21–22 [A] (02 §6.2). Gli altri: «comune a tutte le forze armate sovietiche» dal 1977 [M], ma tipo per tipo non si è
+# trovato: STIMA. Il MiG-21 resta al Kremniy (SRZO-2 [M]) e non c'è
+tipi = ["SU24", "MIG23", "MIG27", "SU17", "MI24", "MI8", "AN26"]

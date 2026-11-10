@@ -1,6 +1,6 @@
 # A1 — Il motore: passo fisso, determinismo, interpolazione
 
-*Versione 0.73.0, 8/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
+*Versione 0.73.0, 8/11/2026; le tabelle del nastro e delle regole (§A1.3.7, §A1.3.8) alla 0.78.0, 10/11/2026. Riferimenti: visione §10.4 e §15, dossier 09 §1.3, dossier 10 §2.10, tavola 10
 (`tools/stile/tavola10_fluidita.py`, descritta in `docs/01_tavole_di_prova.md`). Codice: `engine/nucleo/`,
 `engine/app/main.cpp`, `engine/app/replay.*`, `engine/app/regole.*`, `engine/app/scena_replay.cpp`.*
 
@@ -302,7 +302,7 @@ quelli con segno in zigzag):
 | Regole | testo `r_chiave=valore`, fino a 4096 byte; vuoto se sono quelle vere |
 | File della missione | testo, fino a 256 KiB; solo per le missioni che non sono del gioco |
 | Controlli | n impronte u64, una ogni 600 passi: il loro numero deve essere esattamente passi/600 |
-| Cambi | per ogni cambio: passi dal precedente; 53 bit di tasti e di «che cosa segue»; poi le parti segnate: direzioni (1 byte), brandeggio (4 zigzag), assi (`float`), clic, tasto dell'MFD, vista, punta, carta |
+| Cambi | per ogni cambio: passi dal precedente; 60 bit di tasti e di «che cosa segue» (0–52 fino alla 0.74; 59 il getto, dalla 0.75; 53–58 dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF; liberi 60–63). Dalla 0.78 il bit 55 vale anche per il brandeggio che va all'anello del casco: a chi va lo dice il modo; poi le parti segnate: direzioni (1 byte), brandeggio (4 zigzag), assi (`float`), clic, tasto dell'MFD, vista, punta, carta |
 
 Il caricamento controlla ogni campo e rifiuta con la causa, mai a metà: file tagliato, bit sconosciuti, missione con un
 nome che uscirebbe da `data/missioni`, più di 24 ore di passi, byte in più in fondo.
@@ -316,7 +316,8 @@ nome che uscirebbe da `data/missioni`, più di 24 ore di passi, byte in più in 
 | `PRZRPLY4` | nodo 47 | le regole | più `r_traffico_aereo=0`, `r_traffico_militare=0`, `r_caccia=0` |
 | `PRZRPLY5` | nodo 49 | — (il traffico entra nei radar) | più `r_traffico_militare=0`, `r_caccia=0` |
 | `PRZRPLY6` | nodo 53 | — (i militari in pace) | com'è |
-| `PRZRPLY7` | 0.70 | il file della missione | com'è |
+| `PRZRPLY7` | 0.70 | il file della missione | com'è, col carico fisso di allora e l'interfaccia di serie |
+| `PRZRPLY8` | nodo 75 (0.75) | il carico di missione e l'interfaccia scelti al decollo, in testo | com'è |
 
 Le righe aggiunte le scrive il lettore (`replay.cpp:378–379`), perché quei voli sono stati volati così.
 
@@ -344,7 +345,7 @@ valore che il lettore non capisce, o fuori dal campo, resta di serie.
 
 Accanto ci sono le **regole di compatibilità**. Ogni comportamento nuovo che cambierebbe un volo vecchio si mette
 dietro una regola. Il volo nuovo l'ha accesa; il replay la spegne se il nastro viene da una versione di prima
-(`ScenaReplay::ScenaReplay`, `scena_replay.cpp:64–95`). Le sei regole più recenti non si scrivono sul nastro:
+(`ScenaReplay::ScenaReplay`, `scena_replay.cpp`). Le regole dalla 0.59 in poi non si scrivono sul nastro:
 la versione del nastro basta a deciderle.
 
 **Le regole sul nastro** (chiave `r_…`; tra parentesi il campo ammesso):
@@ -389,6 +390,12 @@ la versione del nastro basta a deciderle.
 | `correzioni_072` | < 0.72.6 | luci di navigazione viste dai civili, radar veri degli F-4 (in `militari.toml` resta `radar_fino_alla_0_72_5`), deriva dal seme della sortita, RSBN che emette |
 | `correzioni_0727` | < 0.72.7 | per ogni configurazione della firma vale la prima riga che contiene la direzione (capitolo C3) |
 | `balistica_073` | < 0.73 | il motore balistico comune: RK4 a 1/120 s, aria e vento del meteo, eiettore delle bombe a 4 m/s invece di 6, tetti, acqua, spolette, KAB di 534 kg (capitoli D1 e D2); spenta, la balistica della 0.72 (`regole.hpp:30`, `scena_replay.cpp:94`) |
+| `effetti_074` | < 0.74 | effetti e danno unificati: schegge sulle sagome a componenti, nube del combustibile-aria, incendiarie, fuoco, secondarie, KAB di 145 kg di TNT (capitoli D2 ed E1) |
+| `carico_075` | < 0.75 | il carico di missione: masse, baricentro e inerzie delle baie, serbatoio di baia, cartucce, getto d'emergenza, interfaccia al decollo; spenta, il carico fisso di 1391 kg con due KAB-500L |
+| `aggancio_076` | < 0.76 | la catena d'aggancio, il cursore e l'aggancio dall'HUD, la pagina ARMA, ВПУ, ВОЗД.–ЗЕМЛЯ, il grilletto a due scatti e lo sportello in AUTO, ПР e ОТВ, la voce, lo sgancio armato delle bombe libere e frenate, il vento misurato nel consenso; col vento in «Porta aperta» (`vento_dal_076` della missione) |
+| `guidate_077` | < 0.77 | le guidate aria-superficie: Kh-29T, KAB-500Kr, KAB-1500L, Kh-58, codici laser, localizzatore e modo ПРГ, le resistenze tarate (spenta, `cd_prima_della_077` dei file delle armi) |
+| `correzioni_0771` | < 0.77.1 | il cursore dell'HUD si ferma a −11,5°, dentro il vetro, invece che a −18° |
+| `sensori_078` | < 0.78 | i sensori passivi aria-aria: firma infrarossa degli aerei, IRST, modi ВС, ОПТ, ШЛЕМ e Фи0, anello del casco, lista aria e pagina ВОЗД., interrogazione IFF che emette; spenta, `` ` `` e `/` dicono «NON COLLEGATO» e la leva IRST pure (capitolo C4, §C4.3.9) |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre
@@ -419,8 +426,11 @@ fedeli questi nastri di riferimento:
 | il pilota di prova col passo della finestra della 0.72.6 | `…/v0.72.6_finestra.prz` (26.514 passi, impronta 49B27DFDB89A8891) | fedele con «passo 16 667 µs (2 letture)» |
 | tre voli di pace della 0.72.6, 15 minuti ciascuno | `…/v0.72.6_pace_lauda.prz`, `v0.72.6_pace_colonna_hersfeld.prz`, `v0.72.6_pace_occhio_spento.prz` | allo stesso modo |
 | il pilota di prova della 0.73.0 | `…/v0.73.0_pilota.prz` (26.520 passi, impronta E31E14DB4DDD1603) | fedele in una lettura |
+| il pilota e due voli di pace della 0.73.1 | `…/v0.73.1_pilota.prz`, `v0.73.1_pace_lauda.prz`, `v0.73.1_pace_colonna_hersfeld.prz` | allo stesso modo |
+| il pilota di prova della 0.75.0, col carico vero e danni = 1 | `…/v0.75.0_pilota.prz` (33.203 passi, impronta 44FBA7ECE91E8C71) | allo stesso modo |
+| il pilota di prova dalla 0.76.0 alla 0.78.0 | `…/v0.76.0_pilota.prz`, `v0.77.0_pilota.prz`, `v0.77.1_pilota.prz`, `v0.78.0_pilota.prz` (28.776 passi, impronta B11DD66B7D36DB3C) | allo stesso modo |
 
-Rigiocati l'8/11/2026 col binario della 0.73.0 di `main`: tutti fedeli, a 1/60 in una lettura, e quello della finestra a
+Rigiocati il 10/11/2026 col binario della 0.78.0: tutti fedeli, a 1/60 in una lettura, e quello della finestra a
 16.667 µs in due.
 
 L'elenco con la provenienza di ogni nastro è in `prova_a_mano/nastri_riferimento/LEGGIMI.txt`.
@@ -463,10 +473,10 @@ accompagnano no.
 | Durata massima di un nastro | 5.184.000 (24 h) | passi | `replay.cpp:22` | — | STIMA |
 | Limiti di un nastro | stato 1 MiB; missione 256 KiB; regole 4096 B; scritte 64 B; 64 punti | — | `replay.cpp:20–24`, `:366` | — | STIMA |
 | Lavoro dell'analisi per passo | 10 | ms | `scena_replay.cpp:248` | — | STIMA |
-| Impronta del pilota di prova | B11DD66B7D36DB3C, 28.776 passi | — | `--istantanea-debriefing` | README del motore, nodo 76 (invariata fino alla 0.77.1) | — |
+| Impronta del pilota di prova | B11DD66B7D36DB3C, 28.776 passi | — | `--istantanea-debriefing` | README del motore, nodo 76 (invariata fino alla 0.78.0) | — |
 
 Le tabelle delle §A1.3.7 e §A1.3.8 sono scritte a mano da `engine/app/regole.hpp`, `regole.cpp`, `scena_replay.cpp` e
-`replay.cpp` alla versione 0.73.0: nessuno script le genera.
+`replay.cpp` alla versione 0.78.0: nessuno script le genera.
 
 ## A1.5 Cosa si sente in gioco
 

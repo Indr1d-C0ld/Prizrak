@@ -46,9 +46,15 @@ void scala_nastro(Tela& t, const Carattere& f, int x, int yc, double v, int fuor
         if (y < yc - NASTRO_PX || y > yc + NASTRO_PX) continue;
         const int fine = x + fuori * (u % 100 == 0 ? 5 : 3);
         t.linea_orizzontale(std::min(x, fine), std::max(x, fine), y, verde);
-        if (u % 100 == 0 && std::abs(y - yc) > 12)
+        if (u % 100 == 0 && std::abs(y - yc) > 12 && std::abs(y - yc) <= NASTRO_PX - 6)   // 0.78: non oltre i capi del nastro, così il nastro finisce dove finisce la sua linea
             f.disegna(t, x + fuori * 7, y - 3, std::to_string(u), verde, fuori < 0 ? Allinea::destra : Allinea::sinistra);
     }
+}
+
+// il rettangolo di un nastro: la linea, le tacche e i numeri, fino a cinque cifre (0.78, D30: le scritte non ci stanno sopra)
+Rettangolo rettangolo_nastro(const Carattere& f, int x, int yc, int fuori) {
+    const int largo = 7 + f.misura("00000");
+    return {fuori < 0 ? x - largo : x, yc - NASTRO_PX, largo + 1, 2 * NASTRO_PX + 1};
 }
 
 }  // namespace
@@ -62,6 +68,8 @@ bool VoloProva::scritta_libera(const Rettangolo& q) const {
     // libera se non entra nella fascia della prua né in un'altra scritta: toccarsi va bene, sovrapporsi no
     auto urta = [&q](const Rettangolo& o) { return q.x < o.x + o.w && o.x < q.x + q.w && q.y < o.y + o.h && o.y < q.y + q.h; };
     if (urta(fascia_prue_)) return false;
+    // né sopra una scala (0.78, D30): i nastri di velocità e quota, la scala del ПРГ
+    if (std::any_of(scale_hud_.begin(), scale_hud_.end(), [&](const ScalaHud& o) { return urta(o.r); })) return false;
     return std::none_of(scritte_hud_.begin(), scritte_hud_.end(), [&](const ScrittaHud& o) { return urta(o.r); });
 }
 
@@ -401,7 +409,8 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
     }
     // il riquadro: distanza inclinata in km, tempo al sorvolo alla velocità di adesso, gli angoli della torretta (limiti ±35°, 0…−160°),
     // lo stato della linea di mira. Le stesse sigle della pagina TV, dove si ragiona col dettaglio
-    const int rx = r.x + 2, ry = r.y + r.h - 12 - 62, rw = 78, rh = 50;
+    // 0.78 (D30): quattro punti più giù e due più basso, perché la prima riga stava sopra la fine del nastro della velocità
+    const int rx = r.x + 2, ry = r.y + r.h - 12 - 58, rw = 78, rh = 48;
     // agli angoli, non un riquadro chiuso: pesa meno sul mondo
     for (const int ox : {0, 1})
         for (const int oy : {0, 1}) {
@@ -415,7 +424,7 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
     scritta_hud(t, fosforo_, rx + 3, ry + 11, o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : "D --", verde, Allinea::sinistra);
     scritta_hud(t, fosforo_, rx + 3, ry + 20, o.sorvolo_s >= 0.0 ? "T " + minuti_secondi(o.sorvolo_s) : "T --:--", verde, Allinea::sinistra);
     scritta_hud(t, fosforo_, rx + 3, ry + 29, "A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true), verde, Allinea::sinistra);
-    scritta_hud(t, fosforo_, rx + 3, ry + 39, stato_torretta(), punto_ ? chiaro : verde, Allinea::sinistra);
+    scritta_hud(t, fosforo_, rx + 3, ry + 38, stato_torretta(), punto_ ? chiaro : verde, Allinea::sinistra);
     t.togli_ritaglio();
 }
 
@@ -427,6 +436,9 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.togli_ritaglio();
     scritte_hud_.clear();
     numeri_prue_.clear();
+    numeri_becc_.clear();
+    scale_hud_.clear();
+    avviso_alto_y_ = 0;
     fascia_prue_ = {};
     vetro_hud_ = r, quadrato_cursore_ = {};
     if (!avionica_.funziona(Avionica::hud)) return;   // il vetro resta vuoto
@@ -655,9 +667,11 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     // le stesse prese delle lancette
     const double kmh = avionica_.velocita_letta(aereo_.velocita_indicata()) * 3.6, h_letta = avionica_.quota_letta(a.z);
     const std::string v = numero(kmh, 0), h = numero(h_letta, 0);
-    const int nv = r.x + 40, nh = r.x + r.w - 45;
+    const int nv = r.x + NASTRO_VEL_X, nh = r.x + r.w - NASTRO_QUOTA_DA_DESTRA;
     scala_nastro(t, fosforo_, nv, yc, kmh, -1, verde);
     scala_nastro(t, fosforo_, nh, yc, h_letta, 1, verde);
+    scale_hud_.push_back({rettangolo_nastro(fosforo_, nv, yc, -1), "nastro della velocità"});
+    scale_hud_.push_back({rettangolo_nastro(fosforo_, nh, yc, 1), "nastro della quota"});
     t.cornice(r.x + 2, ym - 3, b10_.misura(v) + 8, 16, verde);
     b10_.disegna(t, r.x + 6, ym, v, verde, Allinea::sinistra);
     t.cornice(r.x + r.w - 10 - b10_.misura(h), ym - 3, b10_.misura(h) + 8, 16, verde);
@@ -699,6 +713,22 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     } else {
         riga_stato(std::string(o.attacco ? "ATT" : "NAV") + (kab_ && kab_rimaste_ > 0 ? " KAB ×" + std::to_string(kab_rimaste_) : ""));
     }
+    if (regole_.sensori_078 && sensori_dati_) {
+        // 0.78: il modo di combattimento vicino e l'IRST, quando è acceso: la finestra in cui cerca, l'aggancio, la memoria che resta
+        if (modo_vicino_ == ModoVicino::shlem) riga_stato("ШЛЕМ " + numero(anello_.az, 0, true) + " " + numero(anello_.el, 0, true));
+        else if (modo_vicino_ == ModoVicino::fi0) riga_stato("ФИ0 SENZA CERCATORE");
+        else if (modo_vicino_ != ModoVicino::nessuno) riga_stato(nome_modo_vicino(modo_vicino_));
+        if (irst_acceso()) {
+            const TracciaIrst* ag = irst_.agganciata();
+            if (ag && ag->stato == StatoTraccia::memoria) riga_stato("IRST MEM " + numero(std::max(dati_irst_.memoria_s - ag->eta_s, 0.0), 0));
+            else if (ag) riga_stato("IRST AGG");
+            else if (irst_.in_aggancio()) riga_stato("IRST ...");
+            else if (modo_vicino_ != ModoVicino::vs) riga_stato("IRST " + dati_irst_.finestre[static_cast<std::size_t>(std::clamp(irst_finestra_, 0, static_cast<int>(dati_irst_.finestre.size()) - 1))].nome);
+            else riga_stato("IRST");
+        } else if (modo_vicino_ != ModoVicino::nessuno && modo_vicino_ != ModoVicino::fi0) {
+            riga_stato("IRST SPENTO");
+        }
+    }
     if (sau == ModoSau::orizzonte) riga_stato("SAU ORIZZ");
     if (sau == ModoSau::quota) riga_stato("SAU QUOTA");
     if (ippodromo_.attivo) riga_stato("SAU IPPODROMO");
@@ -739,14 +769,17 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (avviso.empty() && limite_vicino_ && (passi_ / 30) % 2 == 0) avviso = "LIMITE ZONA";
     if (sistemi_.fuoco() && (passi_ / 20) % 2 == 0) avviso = ekran_;   // il fuoco lampeggia sopra tutto
     if (suolo < 150.0 && aereo_.velocita_verticale() < -5.0 && (passi_ / 15) % 2 == 0) avviso = "TERRA";
-    // 0.77.1: una riga tiene 40 lettere; un avviso più lungo va a capo invece di uscire dai lati del vetro. Due righe salgono di una, e
-    // l'ultima resta dov'era; tre scendono anche di una (più su ci sono i riquadri di velocità e quota). Solo disegno: il registro ha il testo intero
+    // 0.77.1: un avviso lungo va a capo invece di uscire dai lati del vetro. 0.78 (D30): largo quanto il vetro attraversava la linea del
+    // nastro della quota e sfiorava quello della velocità. Ora sta fra i due nastri, 24 lettere per riga e fino a cinque righe: l'ultima resta
+    // dov'era la riga di sempre e le altre salgono. In ПРГ fra il nastro della velocità e la scala della distanza, 20 lettere e sei righe.
+    // Solo disegno, anche per i nastri di prima: il registro ha il testo intero
     if (!avviso.empty()) {
         const std::vector<std::string> righe = righe_avviso_hud(avviso);
-        // in ПРГ fra il bordo sinistro e la scala della distanza (col suo margine di 9 punti): fino alla 0.77.0 un avviso oltre le 19 lettere la copriva
         const bool prg = modo_hud() == ModoHud::prg;
-        const int xa = prg ? r.x + (r.w - PRG_SCALA_DA_DESTRA - 9 + 2) / 2 : centro;
-        int y = r.y + r.h - 86 - (righe.size() > 1 ? 10 : 0);
+        const int da = nv + 3, fino = prg ? r.x + r.w - PRG_SCALA_DA_DESTRA - 9 : nh - 3;
+        const int xa = (da + fino) / 2;
+        int y = r.y + r.h - 86 - 10 * (static_cast<int>(righe.size()) - 1);
+        avviso_alto_y_ = y;
         for (const std::string& q : righe) scritta_hud(t, fosforo_, xa, y, q, verde, Allinea::centro), y += 10;
     }
     t.togli_ritaglio();
@@ -770,7 +803,10 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     colonna(a_sinistra, r.x + 4, Allinea::sinistra);
     colonna(a_destra, r.x + r.w - 4, Allinea::destra);
     for (const NumeroScala& n : numeri_becc)
-        if (scritta_libera(rettangolo_scritta(fosforo_, n.x, n.y, n.s, n.al))) fosforo_.disegna(t, n.x, n.y, n.s, verde, n.al);
+        if (const Rettangolo q = rettangolo_scritta(fosforo_, n.x, n.y, n.s, n.al); scritta_libera(q)) {
+            fosforo_.disegna(t, n.x, n.y, n.s, verde, n.al);
+            numeri_becc_.push_back({q, n.s});
+        }
     // le scritte sopra tutto: dietro, con un punto di margine, le linee che le attraversano si tolgono
     for (const ScrittaHud& q : scritte_hud_)
         if (q.f) t.rettangolo_pieno(q.r.x - 1, q.r.y - 1, q.r.w + 2, q.r.h + 2, 0);

@@ -230,7 +230,8 @@ Il rilievo e le nubi coprono. Sotto un bengala siete più visibili che al buio (
 ## 5.10 Il termico
 
 La firma infrarossa del Prizrak **non è simulata**: nel gioco nessuno vi cerca all'infrarosso, né un IRST né un missile.
-Il dossier 06 §5 ha il modello per farlo (scarico, pelle, trasmittanza dell'aria): arriverà con chi lo usa. Il modello
+Dalla 0.78 c'è quella **degli altri aerei**, per classe, aspetto, regime e velocità, perché la guarda il vostro IRST (capitolo 9,
+§9.14; volume 2, C4): la vostra arriverà con chi la cerca. Il modello
 termico che c'è (`termico.hpp`, dossier 07 §6) calcola le temperature del suolo e dei materiali a terra per il canale IR
 della vostra torretta (capitolo 7). Del calore del Prizrak, oggi, conta solo la fiamma del postbruciatore di notte, ed è
 una cosa per gli occhi (§5.9).

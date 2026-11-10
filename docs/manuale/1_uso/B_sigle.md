@@ -1,7 +1,7 @@
 # Appendice B — Sigle sul cockpit
 
 *Stato: scritta alla versione 0.72.5 e aggiornata alla 0.77.0 per le sigle delle armi (stazioni, ПР, ПРГ, cercatori,
-codici del laser, localizzatore), dalle scritte che il motore disegna: pannelli (`engine/grafica/src/cockpit.cpp`),
+codici del laser, localizzatore) e alla 0.78.0 per quelle dei sensori d'aria (IRST, ВОЗД., ВС, ОПТ, ШЛЕМ, Фи0, la lista aria), dalle scritte che il motore disegna: pannelli (`engine/grafica/src/cockpit.cpp`),
 tasti e pagine degli MFD (`engine/app/volo_mfd.cpp`), HUD (`volo_hud.cpp`), SPO-15 e indicatore di firma
 (`volo_prova.cpp`), radar meteo (`volo_radar_meteo.cpp`). Che cosa fa ogni tasto, pagina per pagina, è nell'appendice A;
 qui c'è che cosa vuol dire una scritta, e dove cercarla nel manuale. Le parole intere (CARBURANTE, LUCI, RADIO) non ci
@@ -77,6 +77,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **EMISSIONE** | La spia del radar meteo che emette | pann. `F9` | 2, 5 |
 | **EST1**, **EST2** | Gli estintori | MFD STAT | 3 |
 | **FERMO PC** | Il fermo del postbruciatore | pann. `F8` | 3 |
+| **FIL**, **SET**, **SEL**, **AGG**, **FIN**, **AZ-**, **AZ+**, **EL+**, **EL-** | Sulla pagina ВОЗД.: il filtro della lista aria, la finestra dell'IRST, la traccia dopo, l'aggancio, lo spostamento della finestra | MFD ВОЗД. | 9 |
 | **FIL** | Il filtro della lista: tutti, siti, basi, radar, SAM, colonne, segnati | MFD BERS | 7 |
 | **FIX** | Dice al calcolatore dove siete | MFD NAV, pann. `F9` | 4 |
 | **FL+**, **FL-** | Flap giù, flap su | MFD CONF | 3 |
@@ -93,7 +94,9 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **INS** | L'inerziale (pagina AVI); l'inseguimento della torretta (pagina TV) | MFD | 4, 7 |
 | **INT** | L'interruttore dell'apparato scelto | MFD AVI | 3 |
 | **IR** | Il canale termico, e il suo raffreddamento | MFD TV, LASER | 7 |
-| **IRST** | Il cercatore infrarosso: non c'è ancora | pann. `F9` | 2 |
+| **I**, **З**, **И** | Sulla lista aria, da dove viene una traccia: dall'IRST, da terra, da tutti e due | MFD ВОЗД. | 9 |
+| **IFF n/m**, **EM** | Le interrogazioni IFF fatte e le risposte avute; EM mentre l'interrogazione emette | MFD ВОЗД. | 9 |
+| **IRST** | Il cercatore a infrarossi degli aerei, dalla 0.78: la leva che lo accende; sull'HUD e sulla pagina ВОЗД. il suo stato: **SP** spento, **CER** cerca, **LARGA**, **MEDIA**, **STRETTA** la finestra, **...** sta agganciando, **AGG** agganciato, **MEM** in memoria coi secondi che restano | pann. `F9`, HUD, MFD ВОЗД. | 9 |
 | **ISOL** | Isola i serbatoi che perdono | MFD STAT | 3 |
 | **IZL** | Il radar meteo emette (излучение) | MFD MET | 2 |
 | **K1 … K5** | I codici del laser e delle armi a guida laser; di serie K2. Un'arma vede la macchia solo col suo codice | MFD LASER, ARMA, carico | 9 |
@@ -156,7 +159,13 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **UV** | L'ultravioletto che fa brillare le scale | pann. `F8` | 2 |
 | **V KM/H**, **VAR** | Velocità indicata e variometro | pann. | 3 |
 | **ПР** | (пуск разрешён) Lancio consentito: il consenso dell'arma scelta | HUD, MFD ARMA, TV | 9 |
+| **ВОЗД.**, **ВОЗ** | (воздух, aria) La pagina della lista aria, sotto il tasto RCS dopo MET; ВОЗ sulla pagina ARMA è il cannone su aria | MFD | 9 |
+| **ВС**, **ОПТ**, **ШЛЕМ**, **ФИ0** | I modi di combattimento vicino: scansione verticale, cerchio, casco, solo il cercatore del missile (che non c'è fino al nodo 81) | HUD | 9 |
+| **Л**, **З** | Accanto a una distanza: misurata dal laser (лазер), stimata da terra (земля); sull'HUD in ATT-ZEM Л, В e С sono laser, quota e griglia | HUD, MFD ВОЗД. | 9 |
 | **ПРГ** | Il modo dell'HUD con la Kh-58 sulla stazione: i radar sentiti dal localizzatore | HUD | 9 |
+| **?**, **N**, **P** | Sulla lista aria, chi è: ignoto, ha risposto al Parol' (nostro), ha un piano di volo noto a terra | MFD ВОЗД. | 9 |
+| **CAC**, **GRA**, **ELI**, **ALT**, **---** | Sulla lista aria, la classe riconosciuta: caccia, grandi, elicotteri, altri, nessuna. Il tipo non c'è mai | MFD ВОЗД. | 9 |
+| **TR**, **D** | Quante tracce nella lista; sull'HUD in ATT-VOZ la distanza del bersaglio agganciato | MFD ВОЗД., HUD | 9 |
 | **Х**, **?** | In ПРГ, sul rombo di un radar: onda continua (l'HAWK), o tipo non riconosciuto | HUD | 9 |
 
 ## Che cosa non c'è

@@ -623,6 +623,22 @@ int urti_hud(VoloProva& v, Tela& t) {
             ++urti;
             MESSAGE("numero della prua fuori dalla fascia: ", n.testo);
         }
+    // 0.78 (D30): scritta su scala. Nessuna scritta sta sopra i nastri di velocità e quota o la scala del ПРГ (i riquadri dei valori, senza
+    // carattere, sono dei nastri stessi), né sopra un numero della scala di beccheggio che si è scritto
+    REQUIRE(v.scale_hud().size() >= 2);
+    for (const auto& q : s) {
+        if (!q.f) continue;
+        for (const auto& sc : v.scale_hud())
+            if (urta(q.r, sc.r)) {
+                ++urti;
+                MESSAGE("sopra una scala: «", q.testo, "» su ", sc.nome);
+            }
+        for (const auto& n : v.numeri_beccheggio_hud())
+            if (urta(q.r, n.r)) {
+                ++urti;
+                MESSAGE("sopra la scala di beccheggio: «", q.testo, "» su ", n.testo);
+            }
+    }
     return urti;
 }
 bool scritta_con(const VoloProva& v, const std::string& s) {
@@ -802,7 +818,7 @@ TEST_CASE("testo: una scritta lunga va a capo fra le parole, senza «·» appesi
         }
 }
 
-TEST_CASE("aggancio: sull'HUD un avviso oltre le 40 lettere va a capo, resta nel vetro e non copre le altre scritte, in ogni modo") {
+TEST_CASE("aggancio: sull'HUD un avviso lungo va a capo, resta nel vetro fra i due nastri e non copre le altre scritte né le scale, in ogni modo") {
     // il difetto della 0.76.0 (catalogo D2): la riga d'avviso tagliava ai lati i messaggi lunghi. Qui ci sono tutti quelli del registro che
     // possono passare le 40 lettere, coi valori più lunghi che prendono, e una scritta per ogni lunghezza fino a 130. Solo disegno
     const std::vector<std::string> lunghi = {
@@ -848,6 +864,13 @@ TEST_CASE("aggancio: sull'HUD un avviso oltre le 40 lettere va a capo, resta nel
         "FIX ARK: I DUE FARI SI INCROCIANO TROPPO POCO",
         "FIX ARK SU Merseburg E Cochstedt: CORRETTA DI 12345 M",
         "CALCOLATORE: RIT, NESSUNA BASE NOSTRA NEL TEATRO",
+        // sensori d'aria (0.78)
+        "IFF: INTERROGAZIONE 123 · TRACCE 12 · RISPOSTE 12 · EMETTE",
+        "AGGANCIO: LA TRACCIA È FUORI DAL CAMPO DELL'IRST",
+        "AGGANCIO: NESSUNA TRACCIA SOTTO IL CURSORE",
+        "ШЛЕМ: ANELLO DEL CASCO · IRST SPENTO",
+        "ВС: AGGANCIA DA SOLO NELLA FASCIA",
+        "IRST ACCESO: CERCA, NON EMETTE",
         // aereo, cabina, pilota
         "CONTROMISURE: PPR 30, PPI 30. I MISSILI NON LE SENTONO ANCORA",
         "CARRELLO: LA LEVA NON VA, C'È PESO SULLE RUOTE",
@@ -951,6 +974,22 @@ TEST_CASE("aggancio: sull'HUD un avviso oltre le 40 lettere va a capo, resta nel
         v.imposta_partenza(50.52, 10.45, 600.0, 95.0);
         REQUIRE(v.modo_hud() == VoloProva::ModoHud::nav);
         controlla(v);
+    }
+    // ATT-VOZ (0.78): l'IRST acceso e i modi di combattimento vicino, ВС, ОПТ, ШЛЕМ e Фи0, con la fascia, il cerchio e le righe dell'IRST
+    {
+        VoloProva v(DATI);
+        davanti_all_hpi(v, 30000.0, 5000.0);
+        ComandiBanco q;
+        q.volo.quota = true;
+        v.passo(q, DT);
+        v.prova_pannello("irst", 1);
+        for (int m = 0; m < 4; ++m) {
+            ComandiBanco k;
+            k.modo_vicino = true;
+            v.passo(k, DT);
+            REQUIRE(v.modo_hud() == VoloProva::ModoHud::att_voz);
+            controlla(v);
+        }
     }
     MESSAGE("avvisi: ", avvisi.size(), ", di cui veri ", lunghi.size(), "; HUD controllati: ", disegni);
 }

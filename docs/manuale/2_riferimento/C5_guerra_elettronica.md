@@ -183,7 +183,16 @@ sta quasi alla vostra quota (entro 2,5° sotto l'orizzonte dell'aereo). Altrimen
 **POT.RID** (`VoloProva::radar_meteo_ridotto`, `volo_radar_meteo.cpp:35`): nel modo RID, o con la leva POT.RID alzata,
 la potenza è un terzo, 3 kW invece di 9, sia per l'eco sia per chi ascolta (−4,8 dB, portata × 0,58).
 
-**Non emettono**, nel gioco: TV, BL e termico della torretta, il laser (nessuno lo sente), l'ARK, il goniometro, la
+**L'interrogazione IFF** (0.78, regola `sensori_078`): il tasto `/` interroga col Parol'. Per un secondo (`durata_s` di
+`data/sensori/iff_parol.toml`) `VoloProva::iff_emette` è vero, `emette()` lo conta e `DifesaAerea::iff` lo passa a chi ascolta:
+è un emettitore in più, col formato del Relyef (1,532 GHz [M]; 500 W, 6 dBi, lobo di 60° in avanti, STIMA). Un secondo di
+interrogazione cade sempre su un ascolto, che gira una volta al secondo: ogni pressione vale un secondo d'ascolto, e alla quinta
+l'ascoltatore identifica «l'interrogatore IFF». Nell'ordine di `ascolta` viene per ultimo: se si sente anche un altro apparato,
+l'identificazione porta il suo nome. Che cosa la NATO ascoltasse davvero del Parol' non si è trovato (dossier 33 §4.1): STIMA.
+Chi risponde è nel capitolo C4 (§C4.3.9) e nel volume 1 (§9.14.6).
+
+**Non emettono**, nel gioco: TV, BL e termico della torretta, il laser della torretta e il telemetro dell'IRST (nel 1986
+nessuno li sente), l'IRST, il casco, il localizzatore, l'ARK, il goniometro, la
 Beryoza. Il lampo d'autenticazione e il tasto della radio hanno regole loro, fuori da `ascolta` (volume 1, §5.7, e
 capitolo E4).
 
@@ -309,6 +318,7 @@ apparati sono STIMA [B], salvo banda e potenza del radar meteo (Groza-40, dossie
 | Radioaltimetro | 4,3 | 2 W | 8 | 60° | 90° (in giù) | −15 dB | −30 dB |
 | Doppler | 13,3 | 2 W | 25 | 30° | 70° | −25 dB | −40 dB |
 | RSBN | 0,8 | 300 W | 3 | 90° | 0° | −5 dB | −5 dB |
+| Interrogatore IFF Parol' (0.78) | 1,532 [M] | 500 W | 6 | 60° | 0° | −10 dB | −15 dB |
 | Radar meteo | 9,37 | 9 kW (3 kW in RID o POT.RID) | 30 | 2,5° | 0°, girato di `az` | −21 dB | −40 dB |
 
 | Ascoltatore | Dove | S_min (dBm) | G_a (dBi) | Identifica in | Conf. |

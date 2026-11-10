@@ -58,9 +58,9 @@ struct PassaggioSensori {
     double tempo_s = 0.0;
     std::string motivo;   // se non si può: perché, come lo dice l'Ekran
 };
-bool sensore_presente(Sorgente s);   // nel nodo 76: torretta, lista e HUD
+bool sensore_presente(Sorgente s, bool sensori_078 = false);   // nel nodo 76: torretta, lista e HUD; col nodo 78 (regola sensori_078) anche IRST e casco
 bool genere_di(Sorgente s, Genere g);   // il sensore lavora su quel genere?
-PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g);
+PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g, bool sensori_078 = false);
 
 // Il bersaglio designato (la «метка цели»): uno solo; ogni arma prende da qui
 struct Designato {

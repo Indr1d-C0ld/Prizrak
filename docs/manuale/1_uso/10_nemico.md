@@ -214,6 +214,8 @@ rigore sono al capitolo 12, §12.1.1. Due cose da ricordare qui:
 
 **Il Parol'.** Il selettore IFF su `F9`, acceso col codice del giorno, vi fa rispondere agli interrogatori dei nostri: per ZGS siete
 un «proprio» e la traccia non resta ignota. La NATO non lo sente. La lista del blocco (`V`) chiede IFF SPENTO al decollo.
+Dalla 0.78 potete anche **interrogare** voi, col tasto `/`: risponde chi ha il Parol', e chi non risponde resta ignoto. Ma
+l'interrogazione emette, e i posti d'ascolto la sentono (capitolo 9, §9.14.6).
 
 **I SAM dell'est** (*nodo 54*). Kub a Ohrdruf e Weimar, Krug a Gotha e Sondershausen, posizioni STIMA. Accendono il radar di tiro
 quando c'è un numero di combattimento sul Prizrak a portata, e la Beryoza li sente come aggancio. Lanciano 6 s dopo l'aggancio, uno

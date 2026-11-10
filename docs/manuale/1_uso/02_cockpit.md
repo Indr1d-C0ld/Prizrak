@@ -100,6 +100,7 @@ della tastiera: laser, baie, campo, asservimento.
 | **NAV** | Prua e velocità al suolo; il prossimo punto col suo rilevamento e la distanza; quanto manca, l'arrivo stimato alla velocità di adesso, l'ora prevista e lo scarto (brillante oltre i 30 s) |
 | **PIAN** | La carta di tutto il tragitto, che si cambia (capitolo 12, §12.4), col percorso del SAU a tratti in cerchio e in ippodromo. Senza un punto scelto, il tasto che toglie il punto è **SPO** e **CEN**, come su CART; anche il destro tenuto la sposta, a ogni scala, dentro il teatro. Di nuovo PIAN: l'elenco, per ogni punto l'ora prevista e quella in cui l'avete passato; `>` segna il prossimo |
 | **SAU** | L'autopilota: il modo, la quota, la rotta o il cerchio (capitolo 3, §3.4.1) |
+| **ВОЗД.** | Dalla 0.78, **premendo ancora RCS dalla pagina MET** (RCS, MET, ВОЗД., e di nuovo RCS; il tasto diventa ВОЗ): la lista aria, cioè le tracce dell'IRST e quelle ricevute da terra, col filtro, lo stato dell'IRST e le interrogazioni IFF. In basso FIL, SET, SEL, AGG e FIN; con FIN i primi quattro spostano la finestra dell'IRST (AZ−, AZ+, EL+, EL−). Capitolo 9, §9.14.2 |
 | **RCS** | La firma per settore in banda X con le configurazioni di adesso (baie, torretta), e per i quattro radar accesi più vicini la distanza e la σ che gli mostrate adesso |
 
 ## 2.4 Il pannello completo (F7)
@@ -145,11 +146,12 @@ Il Prizrak è invisibile solo finché tace. Questi interruttori **emettono**, e 
 | Inseguimento del terreno | console destra, sotto coperchio | il radar dedicato, sempre in avanti |
 | Radioaltimetro | strumenti di volo | verso il basso |
 | IFF | console destra | quando risponde a un'interrogazione |
+| Interrogazione IFF | tasto `/` | dalla 0.78: un secondo a ogni pressione, in avanti (capitolo 9, §9.14.6) |
 | Disturbo | console destra | il ripetitore d'inganno |
 | Radio | console sinistra | in trasmissione |
 
-L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, bassa luminosità, IRST, ricevitori)
-è passivo.
+L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, bassa luminosità, IRST, casco, ricevitori)
+è passivo. Il telemetro laser dell'IRST emette come quello della torretta, ma nel 1986 nessuno lo sente.
 
 ## 2.7 Di notte
 
@@ -253,6 +255,7 @@ che cambiano a ogni fotogramma.
 | `F9`, GUERRA EL. | **TEST**, **volume SPO-15** | Dice se l'SPO-15 risponde; il volume in cuffia, da 0 a MAX, parte a metà (capitolo 6, §6.5) |
 | `F9`, GUERRA EL. | **LOCALIZZ.** | Dalla 0.77 il localizzatore che designa la Kh-58: **SP** (spento, di serie), **1**, **2**, **1+2**, cioè la prima, la seconda o tutte e due le sottobande montate a terra (capitolo 9, §9.13.4). Non emette. Fino alla 0.76 aveva le posizioni B1–B4 e non era collegato |
 | `F7`, ARMAMENTO | **STAZ.** | Dalla 0.76 sceglie la stazione, e con lei l'arma e il modo dell'HUD: B1, B2, L, CAN (capitolo 9, §9.10). Con la Kh-58 sulla stazione l'HUD passa in ПРГ (dalla 0.77) |
+| `F9`, SENSORI | **IRST** | Dalla 0.78 accende il cercatore a infrarossi degli aerei (capitolo 9, §9.14.1); parte spento. La spia PRONTO è accesa con lui; l'aiuto sulla spia dice se cerca, quante tracce ha, se ha agganciato |
 | `F9`, SENSORI | **TORRETTA**, **TERMICO** | Torretta fuori o dentro; canale fra TV e termico (il BL si sceglie sulla pagina TV). Le spie dicono lo stato vero, e quanto calore ha il laser |
 | `F9`, ELETTRICO | **GEN 1**, **GEN 2**, **BATT.** | Senza generatori si va a batteria, a 24 V. **Senza generatori e senza batteria i comandi sono morti: l'aereo è a comandi elettrici.** |
 | `F9`, OSSIGENO | **APERTO/CHIUSO**, **PRESSUR.**, quadrante O2, **FLUSSO** | L'ossigeno e la pressione in cabina: §3.12. Di serie aperti |
@@ -266,9 +269,8 @@ che cambiano a ogni fotogramma.
 |---|---|
 | PROGR., DISTURBO | Contromisure e disturbo: nodo 83 |
 | IFF PERICOLO | Il codice d'emergenza, non ancora: nodo 80 |
-| IRST | Non c'è ancora: nodo 78 |
 
-STAZ. è collegato dalla 0.76, il GETTO dalla 0.75 (capitolo 9, §9.2.1), LOCALIZZ. dalla 0.77: sono nella tabella sopra. Nei nastri
+STAZ. è collegato dalla 0.76, il GETTO dalla 0.75 (capitolo 9, §9.2.1), LOCALIZZ. dalla 0.77, IRST dalla 0.78: sono nella tabella sopra. Nei nastri
 di prima restano scollegati come allora.
 
 Il **compensatore** della cloche risponde, ma dice soltanto che non serve. Nei nastri di prima della 0.72.4 POT.RID, REG., il modo del calcolatore e la sequenza restano scollegati come allora, perché il replay torni uguale (capitolo 15).

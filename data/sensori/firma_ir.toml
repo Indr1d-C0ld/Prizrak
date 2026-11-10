@@ -1,0 +1,79 @@
+# Firma infrarossa degli aerei del mondo (nodo 78), per l'IRST del Prizrak. Letto da engine/app/irst.cpp. Al livello di gioco del piano 07 §2:
+# ordini di grandezza in W/sr nella banda del sensore (3–5 µm), per classe di aereo, non per tipo. Fonti: dossier 06 §5.1 (ugello caldo visto da
+# dietro 590–1910 W/sr fra 700 e 900 K, CALCOLO [B]; col postbruciatore il pennacchio domina in ogni aspetto [A]; di fronte l'ugello è nascosto [A];
+# pelle scaldata dall'aria, T_w = T_a·(1 + 0,17·M²) [A]), dossier 06 §5.3 (taratura dell'OLS-27), manuale volume 2, capitolo C4.
+# Natura dei numeri: sono tutti STIMA, tranne i due del caccia a regime militare (coda e fronte), che sono TARATI sulle portate dichiarate
+# dell'OLS-27 [M] (50 km in coda, 15 km di fronte: dossier 33 §3.2) nelle condizioni di riferimento di irst.toml. Nessun valore è un dato misurato
+# di un aereo vero.
+#
+# Come si legge:
+#   motore = tre righe, per aspetto: coda, fianco, fronte; in ogni riga tre regimi: ridotto, militare, postbruciatore (chi non lo ha ripete il militare)
+#   pelle  = coda, fianco, fronte: la parte che viene dal riscaldamento dell'aria, a Mach 0,9. Cresce con la velocità come
+#            ((1 + 0,17·M²)⁴ − 1), cioè la legge del corpo nero sulla temperatura di parete, riferita a Mach 0,9 (STIMA di gioco)
+#   filtro = la voce della lista aria: "caccia", "grandi", "elicotteri", "altri"
+#   tipi   = gli id di data/traffico_aereo/*.toml che appartengono alla classe
+# L'aspetto: 0° chi guarda è davanti al muso (fronte), 90° di fianco, 180° dietro (coda); fra i tre si va in linea retta sull'angolo.
+
+fonti = ["dossier 06 §5.1", "dossier 06 §5.3", "dossier 33 §3.2", "manuale volume 2, C4"]
+di_serie = "trasporto_getto"     # un tipo che non è in nessuna classe: STIMA
+
+# Il regime si ricava dal volo, perché il mondo non ha manette (STIMA): 0 ridotto, 1 militare, 2 postbruciatore
+[regime]
+crociera = 0.6                   # volo livellato
+salita = 1.0                     # oltre +1,5 m/s
+discesa = 0.0                    # oltre −1,5 m/s
+caccia_decollo = 2.0             # la coppia d'allarme che decolla: postbruciatore
+caccia_vettore = 1.0             # verso la traccia, guidata da terra
+caccia_scorta = 0.6              # accanto alla traccia, e al rientro
+
+[[classe]]
+id = "caccia"
+nome = "caccia e cacciabombardieri a getto"
+filtro = "caccia"
+tipi = ["F15", "F16", "F4", "TORNADO", "MIG21", "MIG23", "MIG27", "SU17", "SU24"]
+motore = [
+  [300.0, 980.0, 8000.0],        # coda: 980 + 20 di pelle = 1000 W/sr, TARATO sui 50 km dell'OLS-27 [M]; ridotto e postbruciatore STIMA
+  [90.0, 280.0, 3500.0],         # fianco: STIMA
+  [6.0, 12.0, 700.0],            # fronte: 12 + 25 di pelle = 37 W/sr, TARATO sui 15 km di fronte [M]; il postbruciatore si vede anche di fronte [A]
+]
+pelle = [20.0, 60.0, 25.0]       # STIMA
+
+[[classe]]
+id = "attacco_lento"
+nome = "attacco subsonico con turbofan ad alto rapporto di diluizione"
+filtro = "caccia"
+tipi = ["A10"]
+motore = [[80.0, 250.0, 250.0], [40.0, 100.0, 100.0], [4.0, 8.0, 8.0]]   # STIMA: scarichi freddi, niente postbruciatore
+pelle = [10.0, 30.0, 10.0]       # STIMA
+
+[[classe]]
+id = "trasporto_getto"
+nome = "grandi aerei a getto: linea, cargo, ricognitori, E-3"
+filtro = "grandi"
+tipi = ["A300", "A310", "B727", "B732", "B733", "B742", "DC93", "MD82", "DC10", "L101", "F28", "BA11", "T134", "T154", "IL62", "DC8F", "E3", "RC135"]
+motore = [[600.0, 2500.0, 2500.0], [300.0, 900.0, 900.0], [20.0, 60.0, 60.0]]   # STIMA: più motori e più grandi, senza postbruciatore
+pelle = [150.0, 500.0, 120.0]    # STIMA: tanta pelle
+
+[[classe]]
+id = "turboelica"
+nome = "trasporti a turboelica"
+filtro = "grandi"
+tipi = ["C130", "C160", "F27", "IL18", "AN26"]
+motore = [[100.0, 350.0, 350.0], [60.0, 200.0, 200.0], [8.0, 20.0, 20.0]]   # STIMA
+pelle = [50.0, 150.0, 40.0]      # STIMA
+
+[[classe]]
+id = "elicottero"
+nome = "elicotteri"
+filtro = "elicotteri"
+tipi = ["AH1", "OH58", "PAH1", "UH1", "MI24", "MI8"]
+motore = [[40.0, 120.0, 120.0], [30.0, 90.0, 90.0], [5.0, 12.0, 12.0]]   # STIMA: turbine piccole, scarichi di lato o in alto
+pelle = [3.0, 10.0, 3.0]         # STIMA: lenti, la pelle non si scalda
+
+[[classe]]
+id = "leggero"
+nome = "aviazione generale a pistoni"
+filtro = "altri"
+tipi = ["C172"]
+motore = [[3.0, 8.0, 8.0], [3.0, 8.0, 8.0], [1.0, 3.0, 3.0]]   # STIMA
+pelle = [1.0, 3.0, 1.0]          # STIMA

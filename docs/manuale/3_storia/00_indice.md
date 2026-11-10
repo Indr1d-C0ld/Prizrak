@@ -8,6 +8,6 @@
 | 4 | [L'aviazione del fronte](04_aviazione_del_fronte.md) | Organizzazione, operazione aerea, reggimenti, addestramento, vita di reparto | dossier 05 | scritto |
 | 5 | [La difesa aerea NATO negli anni '80](05_difesa_aerea_nato.md) | NADGE, fasce di HAWK e Nike, Patriot, AWACS, caccia | dossier 04 | scritto |
 | 6 | [I teatri](06_teatri.md) | Europa centrale, fianco nord e Baltico, fianco sud e Iran nel 1983–89 | dossier 08 | scritto |
-| 7 | [Unità e armi](07_unita_e_armi.md) | Schede di ogni aereo, radar, SAM e arma dei due lati | dossier 02, 03, 04, 29, 30, 32 | scritto, aggiornato alla 0.77.0 |
+| 7 | [Unità e armi](07_unita_e_armi.md) | Schede di ogni aereo, radar, SAM e arma dei due lati | dossier 02, 03, 04, 29, 30, 32 | scritto, aggiornato alla 0.78.0 |
 | 8 | [Gradi, classi, decorazioni](08_gradi_classi_decorazioni.md) | VVS 1983–89 | dossier 05 §4–5 | scritto |
 | 9 | [Incidenti della Guerra fredda](09_incidenti.md) | Gli episodi reali da cui nascono le missioni, raccontati senza ricostruirli | dossier 05 §6 | scritto |

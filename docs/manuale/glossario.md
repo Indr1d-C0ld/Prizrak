@@ -7,14 +7,21 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **AGG. ARMA** | Il tasto AGG della pagina ARMA con una guidata TV sulla stazione: passa il punto della torretta al cercatore dell'arma, o lo spegne (volume 1, capitolo 7, §7.9) |
 | **Antiradar** | Un missile che insegue l'emissione di un radar: nel gioco la Kh-58 (volume 1, capitolo 9, §9.13.4) |
 | **Cercatore** | La testa di un'arma guidata, che vede il bersaglio: televisivo (Kh-29T, KAB-500Kr), laser (le KAB-L), antiradar (Kh-58). Per le TV ha gli stati CERCA, AGGANCIA, AGGANCIATO, e un motivo quando non vede (volume 1, capitolo 9, §9.13.2) |
+| **Casco (Щель-3УМ)** | Il sistema di designazione sul casco: un anello luminoso davanti all'occhio destro, ±60° e −15…+60°, 20°/s. Nel gioco senza sguardo libero: l'anello parte dal centro della vista e lo sposta il brandeggio (volume 1, capitolo 9, §9.14.5) |
+| **Classe** | Quel che si riesce a riconoscere di una traccia d'aria: caccia, grandi, elicotteri, altri. Il tipo non si sa mai (volume 1, capitolo 9, §9.14.2) |
 | **Codice laser** | Da K1 a K5: il codice del laser della torretta (pagina LASER, C− e C+) e quello di ogni arma a guida laser (al carico). L'arma vede la macchia solo col suo codice; di serie K2 (volume 1, capitolo 9, §9.13.3) |
+| **Falso bersaglio** | Una traccia dell'IRST dove non c'è un aereo: il Sole nel campo, una nube illuminata. Dura un giro di scansione e non si aggancia (STIMA; volume 2, C4.3.9) |
 | **Fantasmagoriya** | (Фантасмагория) Il contenitore del Su-24M che designa i missili antiradar: il modello del localizzatore del Prizrak |
+| **Firma infrarossa** | Quanto un aereo irradia verso chi lo guarda, in W/sr: dipende da classe, aspetto (coda, fianco, fronte), regime dei motori e velocità. Dalla 0.78 quella degli altri aerei, per l'IRST; quella del Prizrak non è simulata (volume 2, C4.3.9) |
 | **Fuori dal carico** | Un'arma che resta nei dati e nel motore ma che la schermata del carico non offre: la Kh-29L, dalla 0.77 (volume 1, capitolo 9, §9.13.5; volume 2, D1.3.7) |
 | **Guidate** | Le armi aria-superficie con un cercatore: Kh-29T, KAB-500Kr, KAB-500L, KAB-1500L, Kh-58 (volume 1, capitolo 9, §9.13) |
 | **Kh** | (Х) La sigla dei missili aria-superficie sovietici: Kh-29T televisivo, Kh-29L laser (fuori dal carico), Kh-58 antiradar |
+| **Lista aria** | Le tracce dell'IRST e quelle ricevute da terra, sulla pagina ВОЗД., coi filtri TUTTI, CACCIA, GRANDI, ELICOTTERI, SCONOSCIUTI (volume 1, capitolo 9, §9.14.2) |
 | **Localizzatore** | Il ricevitore passivo interno del Prizrak che sente i radar accesi davanti e designa la Kh-58: FINZIONE dichiarata sul modello della Fantasmagoriya; non emette (volume 1, capitolo 9, §9.13.4). Non è il localizzatore del PRMG, che è il fascio di direzione della pista |
 | **Memoria** | Per quanto un sensore tiene un bersaglio che non vede più: 8 s la torretta (volume 1, capitolo 7, §7.3.2), 15 s la Kh-58 su un radar che tace (capitolo 9, §9.13.4) |
 | **PRGS-58** | Il cercatore della Kh-58, in quattro teste per quattro sottobande |
+| **ВОЗД.** | (воздух, aria) La pagina dell'MFD sinistro con la lista aria, dalla 0.78: RCS, di nuovo MET, di nuovo ВОЗД. (volume 1, capitolo 9, §9.14.2) |
+| **ВС**, **ОПТ**, **ШЛЕМ**, **Фи0** | I modi di combattimento vicino, col tasto `` ` ``: scansione verticale (aggancio da solo nella fascia), cerchio sull'asse o sul cursore, anello del casco, solo il cercatore del missile (volume 1, capitolo 9, §9.14.4) |
 | **ПРГ** | Il modo dell'HUD con la Kh-58 sulla stazione: rombi sui radar sentiti dal localizzatore, cursore, scala della distanza (volume 1, capitolo 9, §9.13.4) |
 | **Sottobanda** | Una delle quattro bande del cercatore della Kh-58: A, A', B, C. Il localizzatore ne porta due, montate a terra; i confini in GHz sono una PROPOSTA DI GIOCO (volume 1, capitolo 9, §9.13.4) |
 | **Testa** | Per la Kh-58, la variante del cercatore: una sottobanda per missile, scelta al carico |
@@ -59,7 +66,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **IADS** | Difesa aerea integrata: radar, comandi, missili e caccia in rete |
 | **IFF** | Identificazione amico o nemico; sul Prizrak il sistema Parol' |
 | **IR** | Infrarosso; nella torretta, il canale termico sperimentale (anacronismo dichiarato) |
-| **IRST** | Sensore infrarosso passivo di ricerca e inseguimento (tipo OLS-27) |
+| **IRST** | Sensore infrarosso passivo di ricerca e inseguimento. Sul Prizrak, dalla 0.78, sul modello dell'OLS-27: 50 km in coda e 15 di fronte con l'aria limpida, le nubi lo accecano, il Sole e le nubi illuminate gli danno falsi bersagli; non emette (volume 1, capitolo 9, §9.14; volume 2, C4.3.9) |
 | **KAB** | Bomba guidata sovietica (корректируемая авиабомба): -L laser (KAB-500L, KAB-1500L), -Kr TV (KAB-500Kr) |
 | **KPP** | Orizzonte artificiale con indicatore di comando (командно-пилотажный прибор) |
 | **M192** | Lanciatore trainato della batteria HAWK, con tre missili sulle rotaie |
@@ -90,7 +97,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Lampo** | L'autenticazione coi nostri: il codice della carta del giorno, messo sulle quattro ruote e trasmesso in un lampo (tasto `D`; capitolo 12, §12.1.1) |
 | **MCC** | Centro di controllo dei missili della NATO: nel gioco quello di Lauda, che smista le tracce alle batterie HAWK (capitolo 10) |
 | **NVA** | Nationale Volksarmee, l'esercito della RDT |
-| **Parol'** | (Пароль) L'IFF sovietico: risponde agli interrogatori dei nostri col codice del giorno; gli altri non lo sentono |
+| **Parol'** | (Пароль) L'IFF sovietico: risponde agli interrogatori dei nostri col codice del giorno; gli altri non lo sentono. Dalla 0.78 il Prizrak può anche interrogare (tasto `/`): risponde solo chi lo ha, chi non risponde resta ignoto, e l'interrogazione emette |
 | **PRMG** | (ПРМГ) Il sistema sovietico d'atterraggio strumentale: localizzatore e sentiero, le barre sull'HUD (capitolo 3, §3.13) |
 | **QRA** | Allarme di reazione rapida: coppie di caccia pronte a decollare per una traccia sconosciuta (capitolo 10) |
 | **SAU, SUO** | (САУ) L'autopilota; il SUO è il suo modo che segue il suolo col Relyef (capitolo 3, §3.4) |
@@ -235,3 +242,5 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **ADA, ACR** | Artiglieria contraerei dell'esercito americano (i battaglioni come «1-1 ADA»); reggimento di cavalleria corazzata (volume 3, capitolo 7) |
 | **TFW, TFS** | Stormo e squadriglia da caccia tattici dell'aviazione americana (volume 3, capitolo 7) |
 | **JG, JaBoG** | Stormo da caccia (della Luftwaffe e della NVA) e stormo da cacciabombardieri della Luftwaffe (volume 3, capitolo 7) |
+| **Telemetro laser** | Quello dell'IRST: dà la distanza di un aereo agganciato fra 0,3 e 3 km, entro 10 m. Oltre, la traccia ha la direzione sola |
+| **Traccia da terra** | Una traccia dei centri di guida dell'est, ricevuta senza emettere (Lazur', Biryuza): ha posizione e distanza, con l'errore dei radar di terra |

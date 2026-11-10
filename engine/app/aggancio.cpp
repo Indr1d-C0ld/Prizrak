@@ -72,7 +72,9 @@ Traccia traccia_torretta(const LetturaTorretta& l) {
     return t;
 }
 
-bool sensore_presente(Sorgente s) { return s == Sorgente::torretta || s == Sorgente::lista || s == Sorgente::hud; }
+bool sensore_presente(Sorgente s, bool sensori_078) {
+    return s == Sorgente::torretta || s == Sorgente::lista || s == Sorgente::hud || (sensori_078 && (s == Sorgente::irst || s == Sorgente::casco));
+}
 
 bool genere_di(Sorgente s, Genere g) {
     switch (s) {
@@ -88,14 +90,14 @@ bool genere_di(Sorgente s, Genere g) {
     return false;
 }
 
-PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g) {
+PassaggioSensori passaggio(Sorgente da, Sorgente a, Genere g, bool sensori_078) {
     PassaggioSensori p;
     if (!genere_di(da, g) || !genere_di(a, g)) {
         // i limiti veri del dossier 33 §3.4: la torretta non va in aria, il casco e il radar non vanno a terra
         p.motivo = std::string(nome_sorgente(a)) + (g == Genere::terra ? ": NON VEDE A TERRA" : g == Genere::aria ? ": NON VEDE IN ARIA" : ": NON SENTE GLI EMETTITORI");
         return p;
     }
-    if (!sensore_presente(a)) {
+    if (!sensore_presente(a, sensori_078)) {
         p.motivo = std::string(nome_sorgente(a)) + ": NON COLLEGATO";
         return p;
     }

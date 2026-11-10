@@ -134,6 +134,8 @@ DifesaAerea::DifesaAerea(const std::string& dati, const std::string& scenario, c
     if (const std::string f = dati + "/sensori/rsbn.toml"; std::filesystem::exists(f)) rsbn_ = DatiRelyef::carica(f);
     if (const std::string f = dati + "/sensori/radar_meteo.toml"; std::filesystem::exists(f)) radar_meteo_ = DatiRelyef::carica(f);
     else rsbn_.f_ghz = 0.0;
+    if (const std::string f = dati + "/sensori/iff_parol.toml"; std::filesystem::exists(f)) iff_ = DatiRelyef::carica(f);   // l'interrogatore Parol' (0.78)
+    else iff_.f_ghz = 0.0;
     if (const auto* c = sc["centro"].as_table()) {
         centro_.attivo = true;
         centro_.nome = (*c)["nome"].value_or(std::string{"centro"});
@@ -459,6 +461,7 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
                           : radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)   ? "il radioaltimetro"
                           : doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)      ? "il Doppler"
                           : rsbn_acceso_ && rsbn_.f_ghz > 0.0 && sente(rsbn_)               ? "l'RSBN"
+                          : iff_acceso_ && iff_.f_ghz > 0.0 && sente(iff_)                  ? "l'interrogatore IFF"
                                                                                             : nullptr;
         a.sente = che != nullptr;
         if (a.sente) {

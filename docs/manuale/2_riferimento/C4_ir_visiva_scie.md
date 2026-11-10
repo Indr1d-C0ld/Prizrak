@@ -10,7 +10,8 @@ Chi non ha un radar vi può ancora **vedere**: i serventi delle batterie, le col
 e gli equipaggi degli aerei che vi passano vicino. Conta quanto sembrate grandi, la distanza, la foschia, la luce del
 giorno, del crepuscolo e della Luna, e le luci che tenete accese. Sopra una certa quota lasciate una **scia di
 condensazione**, che da terra si vede da decine di chilometri. La **firma infrarossa** del Prizrak, invece, non è ancora
-simulata: in questo capitolo c'è il modello del dossier, separato da ciò che il gioco fa.
+simulata: in questo capitolo c'è il modello del dossier, separato da ciò che il gioco fa. Dalla 0.78 è simulata quella **degli
+altri aerei**, per l'IRST del Prizrak (§C4.3.9).
 
 ## C4.2 Stato
 
@@ -26,7 +27,9 @@ simulata: in questo capitolo c'è il modello del dossier, separato da ciò che i
 | Luci di navigazione viste dagli equipaggi in volo | *nel gioco* | correzione 0.72.6 | `cielo_incontri`, regola `correzioni_072` |
 | Persistenza della scia (scia breve e scia che resta per ore) | *concept* | — | dossier 07 §4.4 |
 | Firma IR del Prizrak (ugelli, pennacchio, pelle scaldata) | *concept* | — | dossier 06 §5.1, visione §6 |
-| IRST, il cercatore infrarosso di bordo | *concept*; il comando c'è ma non è collegato | — | `volo_comandi.cpp:605` e `:684` |
+| Firma IR degli aerei del mondo, per classe, aspetto, regime e velocità | *nel gioco* | nodo 78, 0.78.0 | `FirmeIR` in `engine/app/irst.cpp`; `data/sensori/firma_ir.toml` |
+| IRST sul modello dell'OLS-27: scoperta per contrasto, nubi, Sole, falsi bersagli, telemetro laser, memoria | *nel gioco* | nodo 78, 0.78.0 | `Irst` in `irst.cpp`; `VoloProva::passo_sensori` in `volo_sensori.cpp`; regola `sensori_078` |
+| Anello del casco, modi ВС, ОПТ, ШЛЕМ, Фи0, lista aria | *nel gioco* | nodo 78, 0.78.0 | `AnelloCasco`, `volo_sensori.cpp` |
 | Cercatori IR nemici (AIM-9, Stinger, Chaparral, Redeye) | *in arrivo* col programma armi, nodi 82 (armi NATO) e 83 (contromisure) | — | `docs/07_progetto_armi_e_balistica.md` §4; capitoli D3 e D4 |
 | Il suono come scoperta (chi sente passare l'aereo basso) | *concept* | — | visione §6 («Acustica»); oggi il suono è solo per voi |
 
@@ -214,10 +217,9 @@ mai, e il debriefing segna il volo come non standard («NIENTE SCIE», `regole.c
 
 ### C4.3.7 La firma infrarossa: concept
 
-**Nel gioco oggi non c'è.** Nessuno vi cerca all'infrarosso: né un IRST (sensore infrarosso di ricerca e inseguimento) né
+**Quella del Prizrak nel gioco oggi non c'è** (quella degli altri aerei sì, dalla 0.78: §C4.3.9). Nessuno vi cerca all'infrarosso: né un IRST (sensore infrarosso di ricerca e inseguimento) né
 un cercatore di missile. L'unico calore del Prizrak che conta è la **fiamma del postbruciatore di notte**, ed è un termine
-del modello visivo (`A_pb`, §C4.3.2). L'IRST ha il suo comando sul pannello `F9` e la sua spia, che dicono «NON COLLEGATO,
-NON C'È ANCORA» (`volo_comandi.cpp:605`, `:684`, `:850`).
+del modello visivo (`A_pb`, §C4.3.2). L'IRST del Prizrak, sul pannello `F9`, è collegato dalla 0.78 e guarda gli altri.
 
 **Che cos'è termico nel gioco**, e non è la firma del Prizrak:
 - `ModelloTermico` (`engine/app/termico.hpp`): il bilancio termico del suolo e dei materiali a terra (erba, suolo,
@@ -259,6 +261,68 @@ I cercatori IR dei missili, le loro bande e le contromisure sono dei capitoli D3
 `VoloProva::mondo_che_si_sente` (`volo_comandi.cpp:206`) calcola, una volta al secondo, quanto sono vicini a voi jet,
 elicotteri, colonne e sirene: serve **solo all'audio** di cabina. Nessuno, nel gioco, vi scopre perché vi sente passare.
 La visione (§6) prevede che il passaggio basso si senta dagli osservatori a terra: *concept*.
+
+### C4.3.9 La firma infrarossa degli altri aerei, l'IRST e il casco (0.78)
+
+*Nodo 78, regola `sensori_078`. Codice: `engine/app/irst.{hpp,cpp}` (firma, sensore, anello del casco, chi ha il Parol') e
+`volo_sensori.cpp` (nel volo). Dati: `data/sensori/firma_ir.toml`, `irst.toml`, `iff_parol.toml`. Fonti: dossier 06 §5, 33 §3.2–§3.4,
+02 §2. È un modello di gioco: soglie, campi e tempi dei dossier, non un modello dell'apparato.*
+
+**La firma.** Ogni aereo del mondo (voli del calendario, caccia decollati, E-3 in orbita) ha una **classe**: caccia, attacco lento,
+grandi a getto, turboelica, elicotteri, leggeri. Per classe una tabella dà l'intensità in W/sr nella banda del sensore (3–5 µm):
+
+    I = motore(aspetto, regime) + pelle(aspetto) · g(M),      g(M) = ((1 + 0,17·M²)⁴ − 1) / ((1 + 0,17·0,9²)⁴ − 1)
+
+- **aspetto**: l'angolo fra il muso del bersaglio e la linea verso chi guarda; 0° fronte, 90° fianco, 180° coda, in linea retta fra i tre;
+- **regime**: 0 ridotto, 1 militare, 2 postbruciatore. Il mondo non ha manette: si ricava dal volo (0,6 in crociera, 1 in salita, 0 in
+  discesa; i caccia d'allarme 2 al decollo, 1 verso la traccia, 0,6 in scorta);
+- **pelle**: il riscaldamento dell'aria, come corpo nero alla temperatura di parete del dossier 06 §5.1, riferito a Mach 0,9.
+
+Tutti i numeri sono STIMA d'ordine di grandezza, tranne due **tarati**: il caccia a regime militare vale 1000 W/sr in coda e 37 di fronte
+a Mach 0,9, perché con la soglia del sensore diano le portate dichiarate dell'OLS-27.
+
+**L'aria.** L'estinzione in 1/km è la somma di tre termini (06 §5.2):
+
+    β = 0,08·exp(−h/3000) + 0,01  +  (3,912/V)·(0,55/4)^q·exp(−h/1500)  +  pioggia
+
+col secondo termine di Kruse (q = 1,6 oltre 50 km di visibilità, 1,3 fra 6 e 50, 0,585·V^⅓ sotto) e la pioggia 0,3 + 0,07·R, fino a
+1/km, sotto la base delle nubi. Lungo la linea di vista si prende la media di Simpson su tre punti. I coefficienti molecolari sono STIMA,
+dentro gli ordini di grandezza del dossier.
+
+**La scoperta** è per contrasto (06 §5.3): `E = I·exp(−β·R)/R²` contro una soglia `E₀`, fissata dalla portata dichiarata: 50 km in coda
+su 1000 W/sr a 5000 m con 30 km di visibilità (β = 0,0255/km, quindi E₀ = 0,112 W/sr/km²). Sotto l'orizzonte il fondo è il terreno
+caldo: la soglia sale fino a 2,5 volte quando la linea di vista scende di 3° (STIMA). L'**aggancio** vuole il segnale del 70% della
+portata, cioè 1/0,7² = 2,04 volte la soglia; in ВС 1,2 volte tanto. Misurato: coda 50,0 km, fronte 15,0 km; a 500 m con 5 km di
+visibilità 20,0 e 9,0 km.
+
+**Che cosa lo ferma**, nell'ordine in cui `Irst::vede` lo controlla: il campo (±60°, −15…+60°), la cellula (il muso copre sotto −12,7°
+sull'asse, misurato sul modello dell'aereo con la testa del sensore a x 7,3 m), il terreno (`Radar::linea_di_vista`), una nube sulla
+linea (`VoloProva::nube_fra`, la stessa della torretta), il Sole entro 4° dalla linea, il segnale sotto la soglia.
+
+**La scansione.** La finestra (larga, media, stretta) si percorre da sinistra a destra una volta per ciclo; ogni sorgente si guarda
+quando la barra le passa sopra. Vista, è una **traccia** (`TracciaIrst`: numero, direzione con l'errore di 5', stato, età; al più dieci).
+Chi non si rivede nel giro va in MEMORIA, e dopo 3 s sparisce. **Aggancio**: una direzione e un raggio (il cerchio di ОПТ, l'anello
+del casco, la finestra 3° × 3° attorno a una traccia), dopo il suo tempo; si prende la sorgente più vicina alla direzione fra quelle
+abbastanza forti. Agganciata, le altre tracce si perdono; la traccia si misura a ogni passo, e il **telemetro laser** dà la distanza
+solo fra 300 m e 3 km (±10 m). Oltre i 25°/s rispetto all'aereo, dietro una nube o fuori campo va in MEMORIA; entro 3 s si riprende se è
+entro 3° da dov'era, poi «AGGANCIO PERSO».
+
+**I falsi.** A ogni fine giro, col Sole sopra l'orizzonte: una traccia falsa dove sta il Sole, se è dentro la finestra allargata di 8°
+e una nube non lo copre; e `⌊λ + u⌋` falsi dalle nubi illuminate, con λ = 1,5 · copertura · (area della finestra / area del campo) e u
+dal generatore, ognuno in una direzione estratta e tenuto solo se quella linea incontra davvero una nube entro 60 km. Un falso dura un
+giro. Il generatore è `Casuale` col seme della sortita (`seme_sortita_ ^ 0x07801257`): due voli uguali hanno gli stessi falsi. I numeri
+sono STIMA: non se ne sono trovati.
+
+**Il casco** (`AnelloCasco`): un azimut e un'elevazione dall'asse dell'aereo. Parte dal centro della vista fissa, il comando di
+brandeggio lo sposta di 10° per campo ma non oltre 20°/s, dentro ±60° e −15…+60° e dentro ±24° e ±14° dal centro della vista
+(PROPOSTA DI GIOCO). `AGGANCIO` passa la direzione all'IRST in 0,75 s (STIMA). Sul nastro il brandeggio che va al casco usa lo stesso
+bit 55 del cursore dell'HUD: a chi va lo dice il modo, che il nastro rifà.
+
+**La lista aria** (`VoloProva::lista_aria`): le tracce dell'IRST e quelle dei quadri militari dell'est, copiate ogni 10 s (le «tracce da
+terra» in ricezione, dossier 02 §6.3), senza quella entro 3 km dalla propria posizione. Una traccia di terra entro 3° da una dell'IRST
+è la stessa: le dà una distanza stimata e il piano noto. Di una traccia si sa quel che si è guadagnato (`NotaAria`): la risposta al
+Parol', la classe riconosciuta (IRST agganciato entro 3 km per 2 s; occhio di giorno entro 200 aperture alari). L'oggetto vero resta
+dentro il motore e non arriva né alla pagina né all'HUD.
 
 ## C4.4 Parametri
 
@@ -347,6 +411,39 @@ L'umidità in quota dei regimi, da `data/scenari/meteo.toml` (versione 0.72.6, s
 | Estinzione media su 10–20 km al suolo | 0,05–0,15 inverno secco; 0,15–0,3 estate umida | 1/km | 06 §5.2 | STIMA [B] |
 | OLS-27 (ОЛС-27), scoperta in coda | 50 | km su 1000 W/sr | 06 §5.3, 02 §2.1 | [B] |
 | OLS-27, scoperta di fronte | 15 | km | 02 §2.2 | [M] |
+
+### C4.4.4 La firma degli aerei e l'IRST (0.78)
+
+Da `data/sensori/firma_ir.toml` (W/sr; coda, fianco, fronte; per ognuno ridotto, militare, postbruciatore; poi la pelle a Mach 0,9):
+
+| Classe | Motore in coda | Motore di fianco | Motore di fronte | Pelle | Natura |
+|---|---|---|---|---|---|
+| caccia | 300 / 980 / 8000 | 90 / 280 / 3500 | 6 / 12 / 700 | 20 / 60 / 25 | STIMA; militare in coda e di fronte TARATI sull'OLS-27 |
+| attacco lento (A-10) | 80 / 250 / 250 | 40 / 100 / 100 | 4 / 8 / 8 | 10 / 30 / 10 | STIMA |
+| grandi a getto | 600 / 2500 / 2500 | 300 / 900 / 900 | 20 / 60 / 60 | 150 / 500 / 120 | STIMA |
+| turboelica | 100 / 350 / 350 | 60 / 200 / 200 | 8 / 20 / 20 | 50 / 150 / 40 | STIMA |
+| elicotteri | 40 / 120 / 120 | 30 / 90 / 90 | 5 / 12 / 12 | 3 / 10 / 3 | STIMA |
+| leggeri | 3 / 8 / 8 | 3 / 8 / 8 | 1 / 3 / 3 | 1 / 3 / 1 | STIMA |
+
+Da `data/sensori/irst.toml`:
+
+| Grandezza | Valore | Fonte | Conf. |
+|---|---|---|---|
+| Campo | ±60°, −15…+60° | 33 §3.2, 02 §2.1 | [M]; elevazione [B] |
+| Finestre e tempo di ciclo | 120° × 75° in 18 s; 60° × 10° in 1,5 s; 20° × 5° in 1 s | 33 §3.2; tempi dal KOLS (500 gradi quadri al secondo) | [M]; tempi STIMA |
+| Portata di scoperta | 50 km in coda, 15 km di fronte | 33 §3.2 | [M] |
+| Riferimento della taratura | 1000 W/sr, 5000 m, 30 km di visibilità | — | STIMA |
+| Aggancio | 70% della portata, 3° × 3° | 02 §2.2 | [M] |
+| Velocità d'inseguimento | 25°/s | 33 §3.2 («> 25°/s») | [M] |
+| Memoria | 3 s | 08 §3.3 | STIMA |
+| Telemetro laser | 0,3–3 km in aria (0,3–5 km a terra, non usato), 10 m | 33 §3.2 | [M] |
+| Precisione d'angolo | 5' | 02 §2.2 | [M] |
+| Fondo di terreno | soglia × 2,5 da 0° a −3° | — | STIMA |
+| Falsi | 4°, 8°, 1,5 per giro, un giro | 33 §6: non trovati | STIMA |
+| Maschera del muso | −12,7° sull'asse, −14,0° a 5,5°, −15° da 11° | misura sul modello (`tools/stile/prizrak_modello.py`) | misura; sensore a x 7,3 m STIMA |
+| ВС | 3°, −10…+50°, 1–3 s | 33 §3.3 (DCS) | [B] |
+| ОПТ, anello | 2,5°; 0,3 s | 33 §3.3; tempo e anello | [B]; STIMA |
+| Casco | ±60°, −15…+60°, 20°/s; passaggio 0,75 s | 33 §3.4; 08 §3.5 | [M]; STIMA |
 
 ## C4.5 Cosa si sente in gioco
 
@@ -453,6 +550,12 @@ scansa e lo dice; un controllore su due chiama i militari. Di notte, a luci spen
 
 | Prova | File, `TEST_CASE` | Che cosa controlla |
 |---|---|---|
+| Firma IR | `prove_sensori.cpp`, «sensori: la firma infrarossa per classe, aspetto, regime e velocità, dai dati» | 1000, 340 e 37 W/sr del caccia; regime, velocità, classi |
+| Portata dell'IRST | `prove_sensori.cpp`, «sensori: la portata dell'IRST in coda e di fronte è quella dell'OLS-27…» e «sensori: l'IRST vede in coda fino a 50 km…» | 50,0 e 15,0 km con l'aria limpida; 20,0 e 9,0 km con l'aria fosca; pioggia, nube, Sole, terreno, muso, campo |
+| Scansione, aggancio, laser | `prove_sensori.cpp`, «sensori: la scansione fa le tracce…» | due tracce nella finestra media, tre nella larga; 2000 m ±10; niente distanza a 5 km e sotto i 300 m |
+| Velocità e memoria | `prove_sensori.cpp`, «sensori: oltre i 25°/s l'IRST non tiene…» | 20°/s tiene, 30°/s memoria e poi perso a 3 s; una nube di 2 s si supera |
+| Falsi bersagli | `prove_sensori.cpp`, «sensori: il Sole nel campo e le nubi illuminate danno falsi bersagli, dal seme…» | il Sole davanti, le nubi (3 in 100 giri della finestra media), stesso seme stessi falsi, un falso non si aggancia |
+| Casco | `prove_sensori.cpp`, «sensori: l'anello del casco sta nei limiti veri…» e «sensori: ШЛЕМ…» | ±60°, −15…+60°, 20°/s; il passaggio in 0,75 s; le viste |
 | Vista delle batterie | `prove_missione.cpp`, «vista, nodo 36: di giorno da vicino si è visti, di notte senza Luna no, e un bengala cambia le cose» | 4 casi, sotto |
 | Scie | `prove_missione.cpp`, «meteo: scie, foschia e pioggia secondo le tabelle dei dossier» | soglie a 9160 m, sotto |
 | Luci viste dalle colonne | `prove_missione.cpp`, «manopole: UV, navigazione e formazione girano, e le luci di notte si vedono» | 8 km, sotto |
