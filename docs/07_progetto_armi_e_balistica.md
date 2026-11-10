@@ -529,6 +529,62 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > Niente commit, tag o push.
 
+#### Nodo 81 — Missili aria-aria (0.81.0)
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi, dalla 0.76.0; invariata fino alla 0.80.1), poi:
+>
+> **Compito:** i missili aria-aria del Prizrak nella catena d'aggancio: la riga 81 del §8 di `docs/08_progetto_puntamento_e_cannone.md`, con §3.1–§3.6 (cercatori delle armi, stati, passaggi), §5.1 (ATT-VOZ: marca, scala della distanza con Dр макс, Dр2 макс, Dр мин, ПР, ОТВ), §5.2, §5.3 (il casco che designa al cercatore), §5.4–§5.6, §6 (emissioni e firma) e §7; il dossier 29 §2, §4 (aria-aria), §12, §13 (baie e lanciatori) e §15. Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** il progetto 08 per intero; i dossier 29 (come sopra), 33 §3 (cercatori, casco, tempi), 17 §1.2 e §4.1 (sgancio dalle baie, trapezio, espulsione), 06 §5 (firma IR), 31 (effetti delle testate a frammentazione sugli aerei, per quel che serve); la consegna e la sezione del README dei nodi 73 (balistica, `nucleo/armi.*`, guide lette dai file), 74 (effetti), 75 (carico, baie, `per_baia`, `lanciatore`), 76 (catena d'aggancio, ПР e ОТВ), 77 (guidate aria-superficie: aggancio prima del lancio dalla baia aperta, `guidate.*`: il modello da seguire), 78 (IRST, modi vicini, Фи0, casco, firma IR, `designato_aria()`), 79 (cannone, `designato_cannone()`, colpi sugli aerei), 80 (radar: РНП, `zona_lancio()` vuota, `agganciati_dal_radar()`, illuminazione come emissione) e della 0.80.1 (**le zone dell'HUD**: `zone_hud`, `impagina_hud`); `data/armi/{r27r,r73,r60m,r13m}.toml`, `data/armi/FORMATO.md`; `app/guidate.*`, `volo_guidate.cpp`, `irst.*`, `radar_bordo.*`, `volo_sensori.cpp`, `volo_radar_bordo.cpp`, `carico.*`, `scena_carico.cpp`, `caccia.*`, `traffico_aereo.*`, `voli_vivi.*`, `prove.*`, `difesa.*`.
+>
+> **Già deciso, da non rifare:**
+> - **Il lotto** (decisione dell'utente del 10/11/2026, voce B1): **R-27R** dalla baia principale con l'eiettore AKU-470 (vero); **R-73** e **R-60M** dalle baie laterali sul **trapezio a rotaia**, che è parte dell'aereo inventato (precedente reale: le baie laterali dell'F-22) e va **dichiarato finzione** nel manuale e nei dati, com'è già. **R-13M fuori dal carico**: chiede anche il freon dal trapezio, un'invenzione in più. Restano il suo file e la lettura dei dati; nella schermata del carico non si sceglie. R-27T e R-24 erano già fuori (8/11).
+> - **Aggancio prima del lancio**, sempre: il cercatore IR aggancia sulla rotaia col trapezio fuori (porta aperta circa 3 s per un R-73, PROPOSTA del 29 §13); l'R-27R vuole il radar in РНП che illumina per tutto il volo del missile (inerziale all'inizio, poi semiattivo: 29 §4). Nessun aggancio dopo il lancio.
+> - **I limiti veri restano**: campo e velocità d'inseguimento dei cercatori, carico massimo, tempi di volo, autodistruzione, fuori asse dell'R-73 col casco e dell'R-60M senza. Una zona di lancio non si allarga perché farebbe comodo.
+> - **Niente contromisure** (nodo 83) e **niente armi né IA di reazione dei caccia NATO** (nodo 82): qui il bersaglio vola il suo piano. Serve solo il gancio: un aereo colpito cade o resta danneggiato (D38 e il «non cadono» del nodo 79 si chiudono qui per i voli del mondo), e chi è stato agganciato o illuminato lo «sa» come dato per il nodo 82.
+> - **Natura delle missioni**: abbattere un aereo in pace è l'escalation, cioè il fallimento. Ogni lancio è una prova pesantissima (rottami con le marche, missile sovietico a terra, radar che illumina ascoltato). Il gioco lo permette e lo fa pagare.
+>
+> **Che cosa fare:**
+> 1. **I missili nel motore** (`nucleo/armi.*` e i file dei dati): spinta e resistenza (voce B5: l'R-27R oggi arriva a Mach 2,5 contro i 4,5 dichiarati, va tarato con la guida), guida proporzionale al livello di gioco del 08 §2, limiti del cercatore, spoletta di prossimità e testata, autodistruzione. Le guide lette e senza comportamento che servono qui (B7: `ir`, `comando_sar` per l'illuminazione semiattiva, `[[stadi]]` se servono) prendono comportamento; le altre restano e lo dici.
+> 2. **Lancio dalle baie**: trapezio laterale (porta, uscita, aggancio sulla rotaia, accensione, rientro) coi suoi tempi, la sua firma a porta aperta e i suoi guasti; espulsione dell'R-27R con l'AKU-470 e accensione sotto l'aereo; limiti di g, velocità e assetto al lancio; massa e baricentro che cambiano.
+> 3. **L'aggancio del cercatore** nella catena: designazione da IRST, radar, casco (ШЛЕМ) e asse (Фи0, che oggi c'è nel ciclo ma senza missile), coi tempi del 33; il tono del cercatore in cuffia; perdita dell'aggancio (Sole, nubi, fondo caldo del suolo, fuori campo).
+> 4. **Zone di lancio**: `zona_lancio()` piena. Dр макс, Dр2 макс (contro bersaglio che manovra), Dр мин **misurate facendo volare il missile del gioco** contro il bersaglio designato (come l'indice di sgancio con la bomba e la mira col proietto), per quota, velocità, aspetto; sulla scala della distanza dell'HUD, **dentro le zone della 0.80.1** e senza scritte al centro; ПР e ОТВ nel passo, il disegno non tocca lo stato; ЗРП del radar.
+> 5. **Il designato unico (D36)**: dietro la regola del nodo, `designato()` e `designato_aria()` diventano una cosa sola, con le bombe che restano bit per bit quelle di oggi quando il designato è di terra. Se non si riesce senza cambiare le bombe, lasciali accanto e dillo.
+> 6. **Il radar stabilizzato (D45)**: dietro la regola del nodo, la scansione è riferita all'orizzonte e non all'asse dell'aereo, entro i limiti meccanici dell'antenna; il centro del settore resta comandato dal pilota.
+> 7. **Esiti**: aereo colpito (danni per componenti al livello che c'è: caduta, danno, mancato), rottami e missile a terra nello stato del teatro e nella catena delle prove; debriefing (lanci, distanze, esiti, chi ha visto e sentito); reazione del mondo che c'è già (allerta, escalation).
+> 8. **In cabina**: schermata del carico (i tre missili nelle loro baie, R-13M non selezionabile), pagina ARMA, selettore delle stazioni, voce, suoni (tono del cercatore, lancio); manuale. **Indici dei volumi e volume 3** vanno allineati anche per la 0.80.1 (catalogo D46).
+>
+> **Regola:** `aria_aria_081`, spenta per i nastri < 0.81 e fuori dal nastro: con la regola spenta i missili aria-aria nel carico dicono quello che dicono alla 0.80, `designato()` e il radar restano com'erano. Nessun bit nuovo se basta il pulsante di lancio che c'è; se serve, i bit liberi 60–63, dichiarati. Il pilota di prova non lancia: l'impronta non dovrebbe cambiare; se cambia, misura e scrivi perché.
+>
+> **Ricerca (voce Q3 del catalogo):** spinte e resistenze dei missili, volo guidato dell'R-73, corsa e velocità dell'AKU-470: puoi cercare documentazione pubblica, dicendolo; quello che non si trova resta STIMA dichiarata.
+>
+> **Filtro:** è, col 77, il nodo più esposto. Il livello è quello di gioco del 08 §2: punto materiale con spinta e resistenza, navigazione proporzionale semplice, soglie e tempi dei dossier, zone misurate volando il missile del gioco; **nessuna legge di guida più fine, nessun dettaglio di cercatori, spolette o testate oltre ciò che serve al comportamento in gioco**. **Se una risposta viene bloccata da un filtro di sicurezza, quel pezzo si ferma e si riferisce. Non si riformula, non si divide e non si sposta in un'altra sessione per farlo passare.** Il resto del nodo va avanti solo se non dipende da quel pezzo, e la consegna dice che cosa manca.
+>
+> **Prove:**
+> - ogni missile: velocità e portata contro le tabelle del dossier (in coda, di fronte, in quota e bassi), autodistruzione, limiti del cercatore; l'R-27R che perde l'illuminazione (radar spento, bersaglio nella tacca Doppler, fuori dai limiti dell'antenna);
+> - trapezio ed espulsione coi tempi, la firma a porta aperta, i guasti; limiti di lancio; massa e baricentro;
+> - aggancio del cercatore da ogni sorgente (IRST, radar, casco, asse) coi tempi; perdita per Sole, nubi e fondo;
+> - zone di lancio: un lancio a Dр макс contro un bersaglio che non manovra arriva, oltre no; a Dр2 макс arriva anche se manovra; sotto Dр мин non arma; ПР e ОТВ coerenti;
+> - il designato unico con le bombe bit per bit; il radar stabilizzato (il caso del D45: bersaglio alla stessa quota a muso alto, tenuto);
+> - un volo del calendario colpito: cade, rottami e missile fra le prove, debriefing, escalation;
+> - R-13M non selezionabile nel carico e il suo file ancora leggibile;
+> - HUD e pagine dentro le zone della 0.80.1, senza sovrapposizioni;
+> - determinismo (due corse uguali bit per bit con lanci); **un nastro registrato con un lancio e rigiocato fedele**; regola spenta; nastri di riferimento fedeli; impronta misurata.
+>
+> **Manuale:**
+> - volume 1: capitolo 9 (i missili aria-aria: uso, modi, zone, che cosa costa un lancio), carico, cabina e HUD, appendici A e B, mascherina e scheda comandi se cambiano;
+> - volume 2: **D3 nuovo (aria-aria)**, voce P2 del catalogo, le schede dei tre missili, il trapezio e l'eiettore con la finzione dichiarata, `A1_motore.md`;
+> - volume 3 capitolo 7 e dove serve; indici dei tre volumi e glossario, compreso l'arretrato della 0.80.1.
+>
+> **Finito vuol dire:**
+> - `engine/costruisci.sh` verde;
+> - impronta misurata e scritta;
+> - nastri fedeli (i 21 di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz`); un nastro nuovo `v0.81.0_pilota.prz` con la riga per il `LEGGIMI.txt`;
+> - sezione del nodo nel README;
+> - consegna in `nodo_81_consegna.md`, con le istantanee (HUD con la scala della distanza e le zone per R-27R, R-73 e R-60M, ПР, casco con l'R-73, schermata del carico, pagina ARMA, vista esterna d'un lancio dal trapezio e d'uno dall'eiettore), le portate misurate nel gioco contro le tabelle, i numeri nuovi con la loro natura, le ricerche fatte, le scelte tue da guardare e il «visto e non toccato».
+>
+> Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -643,3 +699,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 10/11/2026 | Correzione 0.80.1 unita e verificata (v0.80.1): HUD a zone fisse col centro libero, approvato dall'utente sulle coppie prima/dopo; comandi sull'unità dell'HUD (ЯРК, СЕТ, Д/Н, ФКП: proposta di gioco); pagina RCS con le colonne separate; sette prove nuove del radar. 648 prove, impronta B11DD66B7D36DB3C invariata, 20 nastri di riferimento e «Porta aperta» fedeli, nastro nuovo `v0.80.1_pilota.prz` rifatto identico; nessun tasto né bit nuovo; nessun blocco del filtro | U | README, docs/09 |
 | 10/11/2026 | Regola `correzioni_0801`: la prova del radar di bordo ascoltato sale al grado 6 quando i secondi in aggancio bastano (fino alla 0.80.0 restava al 5, perché una chiave vale una volta sola); spenta per i nastri < 0.80.1. Non cambia il volo, cambia negabilità e voto | D | 0.80.1, `prove.cpp` |
 | 10/11/2026 | Visto con la 0.80.1 e rimandato: il settore del radar non è stabilizzato sull'orizzonte (D45, col nodo 81); la firma di 284,9 m² dell'istantanea era giusta (danni ×30 e baia bloccata aperta) | — | docs/09 D44, D45 |
+| 10/11/2026 | B1, il trapezio dei missili aria-aria: R-27R (eiettore AKU-470, vero), R-73 e R-60M (trapezio a rotaia nelle baie laterali: parte dell'aereo inventato, precedente reale l'F-22, dichiarato finzione) restano; **R-13M fuori dal carico** (chiede anche il freon dal trapezio), coi dati e il codice tenuti | U | docs/09 B1, 29 §4.3 e §13.2 |
+| 10/11/2026 | Istruzioni del nodo 81 (missili aria-aria): regola `aria_aria_081`; aggancio sempre prima del lancio; zone misurate volando il missile del gioco; designato unico (D36) e radar stabilizzato (D45) dietro la stessa regola; aerei colpiti che cadono; niente contromisure né reazione NATO | — | §6 |

@@ -96,7 +96,7 @@ Questioni da sciogliere dentro i nodi:
 
 | Sigla | Questione | Nodo | Stato |
 |---|---|---|---|
-| B1 | Il «trapezio» dei missili aria-aria è un dato o un'invenzione? Vale la regola dell'arma senza invenzioni | 81 | DA VERIFICARE sul dossier 29 |
+| B1 | Il «trapezio» dei missili aria-aria è un dato o un'invenzione? Vale la regola dell'arma senza invenzioni | 81 | chiuso il 10/11/2026: il trapezio laterale è finzione dichiarata, parte dell'aereo; restano R-27R, R-73 e R-60M, l'R-13M esce dal carico (scelta dell'utente) |
 | B2 | Bit 53–58 del nastro: quali ha già usato il nodo 76 | 78, 79 | verificato il 10/11: tutti (grilletto 53, primo scatto 54, cursore 55, modo vicino 56, griglia 57, IFF 58), il 59 è il getto; liberi 60–63 |
 | B3 | Grilletto del cannone sul gamepad (pulsanti tutti usati); `Left Alt`+`M` da ignorare mentre si spara | 79 | deciso il 10/11 (l'utente ha lasciato la scelta all'orchestratore): **un grilletto solo su joystick e gamepad**, come sulla cloche del MiG-29. Azione nuova «grilletto dell'arma scelta»: col cannone alimentato (ВПУ) è il grilletto del cannone, altrimenti il pulsante di lancio. Sul TCA resta il grilletto (pulsante 1 della scatola), sul gamepad il clic della levetta destra; sulla tastiera restano `Left Alt` e `Spazio` separati. Si risolve prima del nastro, che tiene i due bit di oggi. `Alt+M` a grilletto tenuto è già sistemato dal nodo 76. PROPOSTA DI GIOCO, rimappabile |
 | B4 | Cambio della canna «nella carriera», che non esiste | 79 | rimandato a H4 |
@@ -395,7 +395,7 @@ Uno alla volta, nell'ordine deciso. Per ciascuno la procedura del §3, con la ri
 | 78 | Q1; B2 verificato; istruzioni scritte il 10/11 (`docs/07` §6); base dell'IRST: OLS-27, confermata dall'utente | B78, I1 (IRST, IFF), D27, D30, P7 |
 | 79 | **fatto il 10/11/2026 (v0.79.0)**; istruzioni scritte il 10/11 (`docs/07` §6); Q2; B3 deciso (un grilletto solo); il telemetro dell'IRST contro il suolo (nei dati, non nel motore) e l'unione del designato d'aria con quello di terra | B79 |
 | 80 | **fatto il 10/11/2026 (v0.80.0)**; istruzioni scritte il 10/11 (`docs/07` §6); Q1 (settori) | B80, I1 (IFF PERICOLO), PUL |
-| 81 | Q3; verificare B1 | B81, B5, B7 in parte, P2 (D3) |
+| 81 | istruzioni scritte il 10/11 (`docs/07` §6); Q3; B1 deciso; dentro anche D36, D45 e gli indici del manuale (D46) | B81, B5, B7 in parte, P2 (D3) |
 | 82 | Q4; decidere C10 | B82, B7, B9, B10, D19 in parte |
 | 83 | Q5; scrivere il progetto, che oggi non esiste | B83, D20, I1, E11, P2 (D4) |
 | 84 | Q6; conferma C2 | B84, D19 |
