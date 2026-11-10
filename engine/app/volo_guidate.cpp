@@ -502,6 +502,8 @@ void VoloProva::disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r) {
     // il cursore, come in ATT-ZEM
     int sx = 0, sy = 0;
     if (proietta_corpo(cursore_.az, cursore_.el, sx, sy)) {
+        if (regole_.correzioni_0771) sx = std::clamp(sx, r.x + 7, r.x + r.w - 8), sy = std::clamp(sy, r.y + 7, r.y + r.h - 8);   // tutto nel vetro, come i rombi
+        quadrato_cursore_ = {sx - 7, sy - 7, 15, 15};
         const std::uint8_t col = voce_cursore_ >= 0 ? chiaro : verde;
         for (const int ox : {-1, 1})
             for (const int oy : {-1, 1}) {
@@ -511,7 +513,7 @@ void VoloProva::disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r) {
     }
     // la scala della distanza: 0–80 km, la massima di lancio come una tacca lunga, la distanza stimata come un triangolo. Sta fra la scala di
     // beccheggio e il nastro della quota (che è a r.w − 45), sotto ПР: più a destra copriva la quota
-    const int x0 = r.x + r.w - 61, y0 = r.y + 78, h = 80;
+    const int x0 = r.x + r.w - PRG_SCALA_DA_DESTRA, y0 = r.y + 78, h = 80;
     const double km_max = 80.0;
     scritte_hud_.push_back({{x0 - 6, y0 - 3, 13, h + 7}, "scala ПРГ"});   // il suo rettangolo: le scritte e i numeri della scala di beccheggio la evitano
     t.linea_verticale(x0, y0, y0 + h, verde);

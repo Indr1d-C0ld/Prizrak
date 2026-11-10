@@ -32,7 +32,7 @@ Accanto c'è il glossario delle sigle (`glossario.md`), comune ai tre volumi.
 
 ## Stato al 10/11/2026
 
-Il gioco è alla versione **0.77.0** (nodo 77, guidate aria-superficie).
+Il gioco è alla versione **0.77.1** (nodo 77, guidate aria-superficie, e la sua correzione: il cursore dell'HUD dentro il vetro, gli avvisi lunghi a capo, i punti che i documenti del nodo non chiarivano).
 
 Volume 1: scritti i capitoli 1–7, 9–15 e le appendici A e B; il capitolo 8 è il concept della ricognizione, con quel che di esso
 è già nel gioco; il 14 raccoglie partita veloce, editor, file di missione e scambio. Aggiornati alla 0.77.0 i capitoli delle armi

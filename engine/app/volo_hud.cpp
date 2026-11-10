@@ -70,6 +70,11 @@ void VoloProva::scritta_hud(Tela& t, const Carattere& f, int x, int y, const std
     f.disegna(t, x, y, s, c, al);
 }
 
+std::vector<std::string> VoloProva::righe_avviso_hud(const std::string& s) const {
+    const bool prg = modo_hud() == ModoHud::prg;
+    return righe_avviso(s, prg ? AVVISO_LETTERE_PRG : AVVISO_LETTERE, prg ? AVVISO_RIGHE_PRG : AVVISO_RIGHE);
+}
+
 std::optional<double> VoloProva::scarto_laterale() const {
     // impatto previsto meno bersaglio, di traverso alla rotta al suolo: positivo = la bomba cadrebbe a destra del bersaglio
     if (!impatto_ || !punto_ || !torretta_fuori()) return std::nullopt;
@@ -423,6 +428,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     scritte_hud_.clear();
     numeri_prue_.clear();
     fascia_prue_ = {};
+    vetro_hud_ = r, quadrato_cursore_ = {};
     if (!avionica_.funziona(Avionica::hud)) return;   // il vetro resta vuoto
     // i simboli proiettati, poi i nastri di velocità a sinistra e di quota a destra con i riquadri (unità sovietiche), la prua in alto con
     // il punto di rotta e l'obiettivo; in alto a sinistra il modo e lo stato dei sistemi, in alto a destra il punto di rotta, in basso i
@@ -733,7 +739,16 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (avviso.empty() && limite_vicino_ && (passi_ / 30) % 2 == 0) avviso = "LIMITE ZONA";
     if (sistemi_.fuoco() && (passi_ / 20) % 2 == 0) avviso = ekran_;   // il fuoco lampeggia sopra tutto
     if (suolo < 150.0 && aereo_.velocita_verticale() < -5.0 && (passi_ / 15) % 2 == 0) avviso = "TERRA";
-    if (!avviso.empty()) scritta_hud(t, fosforo_, centro, r.y + r.h - 86, avviso, verde, Allinea::centro);
+    // 0.77.1: una riga tiene 40 lettere; un avviso più lungo va a capo invece di uscire dai lati del vetro. Due righe salgono di una, e
+    // l'ultima resta dov'era; tre scendono anche di una (più su ci sono i riquadri di velocità e quota). Solo disegno: il registro ha il testo intero
+    if (!avviso.empty()) {
+        const std::vector<std::string> righe = righe_avviso_hud(avviso);
+        // in ПРГ fra il bordo sinistro e la scala della distanza (col suo margine di 9 punti): fino alla 0.77.0 un avviso oltre le 19 lettere la copriva
+        const bool prg = modo_hud() == ModoHud::prg;
+        const int xa = prg ? r.x + (r.w - PRG_SCALA_DA_DESTRA - 9 + 2) / 2 : centro;
+        int y = r.y + r.h - 86 - (righe.size() > 1 ? 10 : 0);
+        for (const std::string& q : righe) scritta_hud(t, fosforo_, xa, y, q, verde, Allinea::centro), y += 10;
+    }
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
     t.imposta_ritaglio(r);

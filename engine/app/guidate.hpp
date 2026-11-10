@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "aggancio.hpp"
 #include "carico.hpp"
 #include "nucleo/armi.hpp"
 
@@ -82,8 +83,9 @@ inline constexpr double MEMORIA_ERRORE_DEG = 2.5, MEMORIA_ERRORE_FRAZ = 0.01;   
 // il profilo; gli angoli STIMA, tarati al nodo 77 sulle portate [M]). Il tuffo resta dentro il cono di 30° del cercatore
 inline constexpr double SALITA_KH58_DEG = 20.0, TUFFO_KH58_DEG = 27.0;
 // il modo ПРГ dell'HUD: il localizzatore sente fino a −47°, il vetro dell'HUD finisce 12,4° sotto l'asse (misura sulla cabina). Un radar più in basso
-// si disegna sul bordo, a −11,5°, col suo quadrato tutto dentro, e lì lo prende il cursore (PROPOSTA DI GIOCO)
-inline constexpr double PRG_EL_MIN_DEG = -11.5;
+// si disegna sul bordo, a −11,5°, col suo quadrato tutto dentro, e lì lo prende il cursore (PROPOSTA DI GIOCO). Dalla 0.77.1 è anche il limite
+// basso del cursore in ogni modo (CursoreHud::EL_MIN_VETRO): un numero solo
+inline constexpr double PRG_EL_MIN_DEG = CursoreHud::EL_MIN_VETRO;
 // dove punta un'antiradar al buio, oltre la memoria: l'ultimo punto spostato di lato di un errore che cresce (`segno`: −1 o 1 dal seme dell'arma)
 std::array<double, 3> punto_al_buio(const std::array<double, 3>& ultimo, const std::array<double, 3>& da, double volato_al_buio_m, double segno);
 

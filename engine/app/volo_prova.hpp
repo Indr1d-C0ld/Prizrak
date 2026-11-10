@@ -362,6 +362,15 @@ public:
     const std::vector<ScrittaHud>& scritte_hud() const { return scritte_hud_; }
     const std::vector<ScrittaHud>& numeri_prue_hud() const { return numeri_prue_; }
     const Rettangolo& fascia_prue_hud() const { return fascia_prue_; }
+    // la riga d'avviso dell'HUD (0.77.1, solo disegno): 40 lettere per riga, e un avviso più lungo va a capo, fino a tre righe (testo.hpp, righe_avviso).
+    // In ПРГ sta a sinistra della scala della distanza, che è a 61 punti dal bordo destro: 28 lettere per riga, fino a quattro righe
+    static constexpr std::size_t AVVISO_LETTERE = 40, AVVISO_RIGHE = 3, AVVISO_LETTERE_PRG = 28, AVVISO_RIGHE_PRG = 4;
+    static constexpr int PRG_SCALA_DA_DESTRA = 61;
+    std::vector<std::string> righe_avviso_hud(const std::string& s) const;   // come le scrive l'HUD nel modo di adesso
+    // per le prove: un avviso sulla riga dell'HUD senza passare dal registro; il vetro e il quadrato del cursore dell'ultimo disegno (vuoto se non c'è)
+    void prova_avviso(const std::string& s) { avviso_ = s, avviso_s_ = 4.0; }
+    const Rettangolo& vetro_hud() const { return vetro_hud_; }
+    const Rettangolo& quadrato_cursore_hud() const { return quadrato_cursore_; }
     // per le prove: la pagina dell'MFD destro su quella pagina, poi quel tasto (di serie quello di c.mfd_tasto)
     void premi_tasto_mfd_prova(int mfd, int pagina, ComandiBanco& c, int tasto = -1) {
         pagina_[mfd == 0 ? 0 : 1] = pagina;
@@ -1580,6 +1589,7 @@ private:
     mutable std::vector<ScrittaHud> scritte_hud_;
     std::vector<ScrittaHud> numeri_prue_;
     Rettangolo fascia_prue_;
+    Rettangolo vetro_hud_, quadrato_cursore_;   // solo disegno, per le prove (0.77.1)
     static Rettangolo rettangolo_scritta(const Carattere& f, int x, int y, const std::string& s, Allinea al);
     bool scritta_libera(const Rettangolo& q) const;
     void scritta_hud(Tela& t, const Carattere& f, int x, int y, const std::string& s, std::uint8_t c, Allinea al = Allinea::sinistra) const;

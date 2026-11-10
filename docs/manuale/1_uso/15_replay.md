@@ -78,7 +78,7 @@ La barra è una probabilità, le scoperte sono ciò che è successo davvero con 
 In basso, da sinistra a destra tutto il volo. La riga bianca è dove siete, sopra c'è l'ultimo evento accaduto.
 
 - **Le tacche in alto** sono gli eventi: **più alte quanto più sono gravi**, e per colore come nel debriefing (§12.5). Bianco i punti di rotta, ambra scoperte e perdite di traccia, verde le armi
-  del Prizrak, rosso i missili nemici, giallo i danni, turchese caccia e radio.
+  del Prizrak (sganci, impatti, laser e, dalla 0.77, i suoi lanci: «LANCIO Kh-58 N. 1 · …» e i «LANCIO NEGATO»; fino alla 0.76 ogni riga che cominciava per «LANCIO» contava come minaccia), rosso i missili nemici («LANCIO MIM-23B DA …», gli scoppi), giallo i danni, turchese caccia e radio.
 - **Le strisce** sono una per radar: scure dove il fascio è passato senza speranza, ambra sempre più chiara al crescere della
   Pd, **rosse dove vi ha scoperti**. Si vede a colpo d'occhio chi vi ha visti e quando.
 - **La figurina**: quando passa un evento grave, in basso a sinistra sulla carta compare per sei secondi la sua scena o la sua icona, col nome.

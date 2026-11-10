@@ -180,7 +180,19 @@ della distanza (la salita programmata).
 **Il laser e i codici** (`vede_codice`). La KAB-1500L è una `bomba_laser()` come la KAB-500L: stessa previsione, stesso consenso
 con `simula_sgancio` e il cono più stretto, stesso AUTO a T−12, con la sua `[finestra]` e la sua quota. Ogni arma laser ha un
 codice K1–K5 (`CaricoBaia::codice`), il laser il suo (`codice_laser_`, K2 alla partenza): l'arma riceve la macchia solo se i due
-sono uguali, se no cade balistica. La macchia si vede fino a 10 km.
+sono uguali, se no cade balistica. La macchia si vede fino a 10 km. Sulla pagina LASER **C−** scende di un codice e **C+** sale,
+in tondo: `codice = (codice − 1 + 4) mod 5 + 1` per C−, `(codice − 1 + 1) mod 5 + 1` per C+ (`volo_mfd.cpp`); da K1 con C− si va a
+K5, da K5 con C+ a K1.
+
+**Che cosa non si sceglie** (letto nel codice alla 0.77.1). **La spoletta**: МГН/ЗАМ e ВЗРЫВ/НЕВЗРЫВ valgono solo per `bomba` e
+`frenata` (`volo_mfd.cpp`, `libera`); `lancio_guidata` non legge `ritardata_` né `inerte_`, quindi una guidata parte sempre armata
+con la spoletta del suo file, anche la KAB-500Kr che nel file ha il modo `ritardata`. **La serie**: ogni `Spazio` lascia una
+guidata sola. **ПР non blocca**: `lancio_guidata` nega il lancio per armamento, carrello, quota e cercatore o radar non agganciato
+o testa sbagliata; distanza, inclinazione e Mach tolgono solo il ПР (`calcola_pr_guidata`).
+
+**La KAB-500Kr** non ha una `[finestra]`: il suo ПР è cercatore agganciato, distanza dal punto in linea d'aria fra `portata_min_m`
+e `portata_max_m` (1,5–9 km, STIMA [B]), quota sul terreno fra 500 e 5000 m [A], inclinazione ≤ 30° e M ≤ 1,2. Due per baia
+principale (`per_baia = "B2"`: 1040 kg dei 1600 della baia, dossier 29 §13.2; `massimo_in_baia`); Kh-29T, KAB-1500L e Kh-58 una.
 
 **La Kh-58.** Il riferimento è il radar agganciato dal localizzatore (§D1.3.8).
 
@@ -197,7 +209,7 @@ Kh-29, per il muso a bottiglia). Al nodo 77 sono tarate, e la misura è in `engi
 | Arma | Taratura | Misura col motore | Dichiarato |
 |---|---|---|---|
 | Kh-29T (e Kh-29L) | il Cd di prima dimezzato | lanciata a 250 m/s da 1000 m: picco 438 m/s la T, 442 la L (Mach 1,3) | 450 m/s la T [B]; 600–720 m/s di massima [B] |
-| Kh-58 | il Cd di prima per 0,45 | 40 km da 200 m in 107 s, 70 km da 5 km in 173 s; picco 590 m/s da 200 m, 699 da 5 km, 780 da 10 km | portate [M]; massimo 1195 m/s [M]; 100 km da 10 km [M] |
+| Kh-58 | il Cd di prima per 0,45 | col profilo del gioco: 40 km da 200 m in 107 s, picco 590 m/s; 70 km da 5 km in 173 s, picco 669 m/s; 70 km da 10 km in 134 s, picco 735 m/s. In volo livellato senza profilo (la misura di controllo): picco 566 m/s da 200 m, 699 da 5 km, 772 da 10 km | portate [M]; massimo 1195 m/s [M]; 100 km da 10 km [M] |
 
 Sono **STIMA tarate**: non dati, ma valori scelti perché col motore delle fonti il missile del gioco faccia le portate pubblicate.
 Le velocità dichiarate non si raggiungono: il PRD-280 [M] delle Kh-29 (22,8 kN per 6,2 s) dà circa 220 m/s di Δv, e per i
@@ -251,7 +263,12 @@ Di ogni radar sentito dà la **direzione**, con un errore fisso per radar e per 
 «?»); la **distanza** non la misura: prende quella della voce della lista dei bersagli entro 300 m dal radar, con l'errore della
 lista, oppure la stima dopo 10 s, quando il rilievo è cambiato di almeno 3°, con un errore del 15%. Un radar che tace sparisce
 subito. Sull'HUD in ПРГ un radar più in basso del vetro (che finisce a −12,4°) è disegnato e preso sul bordo, a −11,5°
-(`PRG_EL_MIN_DEG`).
+(`PRG_EL_MIN_DEG`). Dalla 0.77.1 è lo stesso numero del limite basso del cursore (`CursoreHud::EL_MIN_VETRO`, regola
+`correzioni_0771`: nei nastri di prima il cursore scende ancora a −18°).
+
+**AGGANCIO in ПРГ** (`comando_aggancio_hud`): con un rombo entro 2° dal cursore quel radar diventa l'agganciato («ПРГ:
+AGGANCIATO, BANDA …»), anche se prima ce n'era un altro. Senza un rombo sotto il cursore: se un radar era agganciato lo lascia
+(«ПРГ: AGGANCIO LASCIATO»), se no il registro scrive «ПРГ: NESSUN RADAR SOTTO IL CURSORE» e non cambia niente.
 
 **Il gancio per l'IA**: `DifesaAerea::accendi_radar(indice, si)`; un radar fuori uso resta spento. Chi decide di spegnere un radar
 contro una Kh-58 è il nodo 82: oggi nessuno lo fa.
@@ -294,6 +311,8 @@ Dai file `kh29t.toml`, `kab500kr.toml`, `kab1500l.toml`, `kh58.toml`.
 | Distanza di lancio | 3–12 km [A]/[M] | 1,5–9 km (STIMA [B]) | la `[finestra]` misurata | 10 km (STIMA [B]) – 40 km da 200 m, 70 km da 5 km [M] |
 | Quota di lancio | 200–10 000 m [A]/[M] | 500–5000 m [A] | 1000–8000 m [B] | 200–10 000 m [M] |
 | Tempo di volo massimo | 40 s, la batteria [A] | 60 s (STIMA [B]) | 60 s (STIMA [B]) | 200 s, la batteria [A] |
+| Per baia principale | 1 | 2 (1040 kg, CALCOLO del dossier 29 §13.2) | 1 | 1 |
+| Spoletta scelta dalla cabina | no | no (il file ha anche la ritardata) | no | no |
 
 ### D1.4.2 I numeri del nodo 77 e la loro natura
 
@@ -401,6 +420,8 @@ Le guidate, da `engine/test/prove_guidate.cpp` (16 casi):
 | Una nube dopo il lancio | la Kh-29T a 2063 m, la KAB-500Kr a 844 m |
 | Le TV, due corse, con e senza nube | uguali bit per bit |
 | Kh-29T e L lanciate a 250 m/s da 1000 m | picco 438 e 442 m/s |
+| Kh-58 col profilo: 40 km da 200 m; 70 km da 5 km; 70 km da 10 km | 107 s, picco 590 m/s; 173 s, picco 669 m/s; 134 s, picco 735 m/s |
+| Kh-58 in volo livellato, senza profilo, da 200 m, 5 km, 10 km | picco 566, 699, 772 m/s |
 | KAB-1500L: codice giusto; sbagliato; laser spento un secondo dopo l'accensione | 0 m; 1396 m; 1302 m |
 | Kh-29L (lancio forzato): sulla macchia; col laser in K4; col laser spento a 7 s | 0 m; 2721 m; 98 m |
 | Kh-58 sul CWAR acceso | a 4 m; il CWAR apre la traccia sul missile 357 m sopra la quota di lancio |

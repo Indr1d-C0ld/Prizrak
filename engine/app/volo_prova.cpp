@@ -2491,7 +2491,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     ultimo_brandeggio_ = cq;
     // 0.76: in ATT-ZEM nel cockpit frontale i tasti, il cappello e la levetta muovono il cursore dell'HUD, il mouse la torretta. Dal nastro lo dice il bit 55
     al_cursore_ = regole_.aggancio_076 && (c.brandeggio_finale ? c.cursore_hud : cursore_attivo() && da_tasti_brandeggio(c.brandeggio));
-    if (al_cursore_) cursore_.muovi(cq, dt);
+    if (al_cursore_) cursore_.muovi(cq, dt, regole_.correzioni_0771 ? CursoreHud::EL_MIN_VETRO : CursoreHud::EL_MIN);   // 0.77.1: non scende sotto il vetro
     const ComandoBrandeggio cb = al_cursore_ ? ComandoBrandeggio{} : cq;
     const bool comando = cb.vel_x != 0.0 || cb.vel_y != 0.0 || cb.passo_x != 0.0 || cb.passo_y != 0.0;
     if (comando) guarda_avanti_ = false;

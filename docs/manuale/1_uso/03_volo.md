@@ -148,7 +148,7 @@ Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 
 | A destra | quota barometrica in metri: nastro e riquadro. In un modo del SAU che tiene la quota, la **marca** sul nastro e il numero in cima sono la quota impostata |
 | In basso a sinistra | numero di Mach (**M**) e fattore di carico (**G**) |
 | In basso a destra | velocità verticale in m/s (**VY**), carburante in kg (**C**), altezza sul terreno dal radioaltimetro (**R**), manetta in percentuale, con **PB** quando il postbruciatore è acceso |
-| Sopra il centro basso | gli avvisi, uno alla volta: gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER** |
+| Sopra il centro basso | gli avvisi, uno alla volta (dalla 0.77.1 uno più lungo di 40 lettere va a capo, fino a tre righe; in ПРГ sta a sinistra della scala della distanza): gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER** |
 | Con la torretta fuori | il **quadrato** sull'obiettivo, o la **freccia** se è fuori campo, e il **riquadro dei dati** (qui sotto) |
 | Con una bomba a bordo, in ATT o a baie aperte | l'indice di sgancio (capitolo 9, §9.5): il cerchio, la caduta, gli scarti, quanto manca, «SGANCIO» |
 | Con una Kh-29T o una KAB-500Kr sulla stazione (dalla 0.77) | la riga **CERC**: `CERC ...` mentre il cercatore dell'arma aggancia, `CERC AGG` agganciato, `CERC` col motivo se non vede (BAIA CHIUSA, SERVE IL PUNTO, FUORI DALLA BAIA, CARDANO, LUCE, PORTATA, NUBE, FUMO, CONTRASTO: capitolo 9, §9.13.2) |

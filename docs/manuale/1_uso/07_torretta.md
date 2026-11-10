@@ -300,7 +300,7 @@ tastierino, il cappello e la levetta **muovono il cursore** dell'HUD, un quadrat
 guarda» (concept 02 §4.5). Si guarda l'HUD, salvo quando l'MFD destro mostra l'**immagine TV della torretta fuori**: lì si guarda la
 torretta, e i tasti restano suoi, come prima (PROPOSTA DI GIOCO). Per designare dall'HUD a torretta fuori si mette l'MFD destro su
 un'altra pagina, per esempio BERS; dopo l'aggancio dall'HUD la pagina torna TV e si rifinisce lì. Il **mouse** sull'immagine della
-torretta muove sempre la torretta. Nelle altre viste i tasti tornano alla torretta. Il cursore sta nel campo dell'HUD, ±12° di lato e da +6° a −18° (PROPOSTA DI GIOCO); un campo del brandeggio sono 10°. Difetto noto: il vetro dell'HUD finisce 12,4° sotto l'asse, e fra −12,4° e −18° il cursore c'è ma non si vede.
+torretta muove sempre la torretta. Nelle altre viste i tasti tornano alla torretta. Il cursore sta nel campo dell'HUD, ±12° di lato e da +6° a −11,5° (PROPOSTA DI GIOCO); un campo del brandeggio sono 10°. Il vetro dell'HUD finisce 12,4° sotto l'asse: dalla 0.77.1 il cursore si ferma a −11,5°, col suo quadrato tutto dentro il vetro, dove stanno anche i rombi del ПРГ (capitolo 9, §9.13.4). Fino alla 0.77.0 scendeva a −18°, e sotto il vetro non si vedeva più: nei nastri di prima è ancora così (regola `correzioni_0771`). Negli angoli bassi il quadrato finisce sopra le scritte fisse (M e G a sinistra, la manetta a destra), che lo coprono in parte.
 In ПРГ (dalla 0.77) il brandeggio muove il cursore anche quando l'MFD destro mostra la pagina TV.
 Quando è su un rombo della lista filtrata (o sul bersaglio scelto), entro 2°, si schiarisce; la **FOTO** di quella voce va sull'MFD
 destro, ma non toglie la pagina TV se la torretta è agganciata.
@@ -342,8 +342,8 @@ di quella della torretta, finché non lo si spegne o l'arma parte:
 A baia chiusa lo schermo è scuro; sotto i 50 lux è nero: è ciò che vede il cercatore, non la torretta. Il campo è quello
 dell'arma: 2,8° × 2,1° la Kh-29T [A]/[M], 3,2° in diagonale la KAB-500Kr [M].
 
-**La pagina LASER, coi codici.** I primi due tasti, **C−** e **C+**, cambiano il codice del laser fra K1 e K5; alla partenza è
-K2. La pagina si legge dall'alto:
+**La pagina LASER, coi codici.** I primi due tasti, **C−** e **C+**, cambiano il codice del laser fra K1 e K5: C− scende di uno,
+C+ sale, e girano in tondo (da K1 a K5 con C−, da K5 a K1 con C+); alla partenza è K2. La pagina si legge dall'alto:
 
 | Riga | Che cosa |
 |---|---|

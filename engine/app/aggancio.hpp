@@ -76,10 +76,13 @@ struct Designato {
 // ATT-ZEM. Angoli in gradi dall'asse dell'aereo: azimut a destra, elevazione in su. Il campo e la velocità sono PROPOSTA DI GIOCO
 struct CursoreHud {
     static constexpr double AZ_MAX = 12.0, EL_MIN = -18.0, EL_MAX = 6.0;   // dentro il campo dell'HUD, ±12° e −18…+6° (PROPOSTA)
+    // il vetro dell'HUD finisce 12,4° sotto l'asse (misura sulla cabina): dalla 0.77.1 il cursore si ferma a −11,5°, col suo quadrato tutto dentro,
+    // dove il nodo 77 mette i rombi del ПРГ (PROPOSTA DI GIOCO). Fino a −18° scendeva sotto il vetro e non si vedeva più (regola correzioni_0771)
+    static constexpr double EL_MIN_VETRO = -11.5;
     static constexpr double GRADI_PER_CAMPO = 10.0;                           // un campo del brandeggio sono 10° dell'HUD (PROPOSTA)
     static constexpr double AZ_RIPOSO = 0.0, EL_RIPOSO = -5.0;
     double az = AZ_RIPOSO, el = EL_RIPOSO;
-    void muovi(const ComandoBrandeggio& c, double dt);
+    void muovi(const ComandoBrandeggio& c, double dt, double el_min = EL_MIN_VETRO);
     void centra() { az = AZ_RIPOSO, el = EL_RIPOSO; }
 };
 

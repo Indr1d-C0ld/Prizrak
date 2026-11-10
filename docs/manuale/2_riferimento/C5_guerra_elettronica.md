@@ -218,7 +218,7 @@ ogni stazione che vi ha identificato è un indizio (volume 1, §5.11, §12.5).
 
 **Nel gioco oggi:** l'interruttore **DISTURBO** sul pannello GUERRA EL. (`F9`) c'è ma **non è collegato**: toccato,
 il registro scrive «DISTURBO: NON COLLEGATO», e il cartellino dice che verrà con la guerra elettronica
-(`volo_comandi.cpp:553`, `:841`; i numeri di riga sono della 0.72.6). **LOCALIZZ.**, il localizzatore antiradar, è collegato
+(`volo_comandi.cpp:553`, `:841`; i numeri di riga sono della 0.72.6). **LOCALIZZ.**, il localizzatore antiradar, sullo stesso pannello (`F9`), è collegato
 dalla 0.77 (capitolo D1, §D1.3.8). Il disturbo entrerà col nodo 83 del programma armi, insieme a chaff e bengala.
 
 **Che cosa dice il dossier** (06 §6.2–§6.5; 02 §4.2, §4.5, §7). È la base del nodo 83, non un impegno sui numeri.

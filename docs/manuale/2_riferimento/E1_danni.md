@@ -25,7 +25,7 @@ si rivede uguale.
 | Testata intera dai dati dell'arma: Fisher, Gurney, Mott per quantili, THOR, spessore equivalente | *nel gioco* | nodo 74, 0.74.0 |
 | Sagome a componenti per siti, colonne, corpi del mondo con schegge, traffico e Prizrak in volo | *nel gioco* | nodo 74 |
 | Cratere dalla profondità dello scoppio, camouflet, scoppio confinato dentro un corpo, hangar perforato | *nel gioco* | nodo 74 |
-| Nube del combustibile-aria; striscia delle incendiarie | *nel gioco*, ma nessuna di queste armi si sgancia ancora (nodi 76–77) | nodo 74 |
+| Nube del combustibile-aria; striscia delle incendiarie | *nel gioco*; dalla 0.76.0 l'ODAB-500P e le incendiarie (ZB, ZAB, FZAB) si sganciano armate come bombe libere e frenate (volume 1, capitolo 9, §9.10) | nodo 74; sgancio dal nodo 76 |
 | Fuoco dei prati e dei boschi con Rothermel e i modelli di Anderson | *nel gioco* | nodo 74 |
 | Esplosioni secondarie e cotture col processo unico | *nel gioco* | nodo 74 |
 | Effetto grafico per evento (suolo, aria, acqua, nube, incendiaria) | *nel gioco*, solo disegno | nodo 74 |

@@ -110,10 +110,10 @@ bool da_tasti_brandeggio(const IngressoBrandeggio& b) {
     return (b.dir_x != 0 || b.dir_y != 0 || b.asse_x != 0.0 || b.asse_y != 0.0) && b.mouse_x == 0.0 && b.mouse_y == 0.0 && !b.leva;
 }
 
-void CursoreHud::muovi(const ComandoBrandeggio& c, double dt) {
+void CursoreHud::muovi(const ComandoBrandeggio& c, double dt, double el_min) {
     // in su il brandeggio è positivo: come la torretta (Torretta::aggiorna)
     az = std::clamp(az + (c.vel_x * dt + c.passo_x) * GRADI_PER_CAMPO, -AZ_MAX, AZ_MAX);
-    el = std::clamp(el + (c.vel_y * dt + c.passo_y) * GRADI_PER_CAMPO, EL_MIN, EL_MAX);
+    el = std::clamp(el + (c.vel_y * dt + c.passo_y) * GRADI_PER_CAMPO, el_min, EL_MAX);
 }
 
 int voce_sotto_cursore(const std::vector<VoceHud>& voci, const CursoreHud& c, double soglia_deg) {

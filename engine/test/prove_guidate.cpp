@@ -138,28 +138,49 @@ TEST_CASE("guidate: le famiglie del lotto e le velocità tarate dentro i valori 
         CHECK(v > 420.0);   // la T dichiara 450 m/s [B]; col motore [M] il Δv è 220 m/s
         CHECK(v < 720.0);   // la massima dichiarata [B]
     }
-    const double v58 = picco(armi.trova("kh58")->d, 5000.0);
+    // la Kh-58 in volo livellato, senza profilo: il picco per quota di lancio (i numeri del commento di kh58.toml e del README)
+    const DatiArma& kh58 = armi.trova("kh58")->d;
+    for (const double h : {200.0, 10000.0}) MESSAGE("Kh-58 da ", h, " m: picco ", picco(kh58, h), " m/s");
+    const double v58 = picco(kh58, 5000.0);
     MESSAGE("Kh-58 da 5000 m: picco ", v58, " m/s");
     CHECK(v58 > 600.0);
     CHECK(v58 < 1195.0);   // [M]
-    // la portata con il profilo di salita: 40 km da 200 m [M], dentro i 200 s della batteria
-    const DatiArma& kh58 = armi.trova("kh58")->d;
-    Ordigno o;
-    o.d = &kh58, o.massa = kh58.massa, o.z = 200.0, o.vx = 250.0;
-    bool tuffo = false;
-    const Riferimento nessuno;
-    for (int i = 0; i < 60 * 250 && o.esito == EsitoOrdigno::in_volo; ++i) {
-        const std::array<double, 3> l{40000.0 - o.x, -o.y, -o.z}, vv{o.vx, o.vy, o.vz};
-        const double c = (l[0] * vv[0] + l[1] * vv[1] + l[2] * vv[2]) / (std::sqrt(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]) * std::sqrt(vv[0] * vv[0] + vv[1] * vv[1] + vv[2] * vv[2]));
-        if (o.t > 1.0 && std::acos(std::min(c, 1.0)) / G >= TUFFO_KH58_DEG) tuffo = true;
-        const double lh = std::max(std::hypot(l[0], l[1]), 1.0);
-        const Riferimento r = tuffo ? Riferimento{true, 40000.0, 0.0, 0.0, 0, 0, 0}
-                                    : Riferimento{true, o.x + l[0] / lh * 1e4, o.y + l[1] / lh * 1e4, o.z + 1e4 * std::tan(SALITA_KH58_DEG * G), 0, 0, 0};
-        Balistica::avanza(o, DT, r, Riferimento{true, 40000.0, 0.0, 0.0, 0, 0, 0}, a);
-    }
-    MESSAGE("Kh-58 a 40 km da 200 m: ", o.t, " s, a ", std::hypot(o.ex - 40000.0, o.ey), " m");
-    CHECK(o.esito == EsitoOrdigno::esploso_prossimita);
-    CHECK(o.t < kh58.tempo_max);
+    // la portata con il profilo di salita: 40 km da 200 m e 70 km da 5 km [M], dentro i 200 s della batteria
+    struct Corsa {
+        double t = 0.0, scarto = 0.0, picco = 0.0;
+        EsitoOrdigno esito = EsitoOrdigno::in_volo;
+    };
+    const auto profilo = [&](double h, double d) {
+        Ordigno o;
+        o.d = &kh58, o.massa = kh58.massa, o.z = h, o.vx = 250.0;
+        bool tuffo = false;
+        Corsa q;
+        for (int i = 0; i < 60 * 250 && o.esito == EsitoOrdigno::in_volo; ++i) {
+            const std::array<double, 3> l{d - o.x, -o.y, -o.z}, vv{o.vx, o.vy, o.vz};
+            const double c = (l[0] * vv[0] + l[1] * vv[1] + l[2] * vv[2]) / (std::sqrt(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]) * std::sqrt(vv[0] * vv[0] + vv[1] * vv[1] + vv[2] * vv[2]));
+            if (o.t > 1.0 && std::acos(std::min(c, 1.0)) / G >= TUFFO_KH58_DEG) tuffo = true;
+            const double lh = std::max(std::hypot(l[0], l[1]), 1.0);
+            const Riferimento r = tuffo ? Riferimento{true, d, 0.0, 0.0, 0, 0, 0}
+                                        : Riferimento{true, o.x + l[0] / lh * 1e4, o.y + l[1] / lh * 1e4, o.z + 1e4 * std::tan(SALITA_KH58_DEG * G), 0, 0, 0};
+            Balistica::avanza(o, DT, r, Riferimento{true, d, 0.0, 0.0, 0, 0, 0}, a);
+            q.picco = std::max(q.picco, std::sqrt(o.vx * o.vx + o.vy * o.vy + o.vz * o.vz));
+        }
+        q.t = o.t, q.scarto = std::hypot(o.ex - d, o.ey), q.esito = o.esito;
+        return q;
+    };
+    const Corsa c40 = profilo(200.0, 40000.0);
+    MESSAGE("Kh-58 a 40 km da 200 m: ", c40.t, " s, a ", c40.scarto, " m, picco ", c40.picco, " m/s");
+    CHECK(c40.esito == EsitoOrdigno::esploso_prossimita);
+    CHECK(c40.t < kh58.tempo_max);
+    const Corsa c70 = profilo(5000.0, 70000.0);
+    MESSAGE("Kh-58 a 70 km da 5000 m: ", c70.t, " s, a ", c70.scarto, " m, picco ", c70.picco, " m/s");
+    CHECK(c70.esito == EsitoOrdigno::esploso_prossimita);
+    CHECK(c70.t < kh58.tempo_max);
+    // i picchi col profilo sono quelli scritti in kh58.toml, nel README e nel manuale (0.77.1: un numero solo per misura)
+    CHECK(c40.picco == doctest::Approx(590.0).epsilon(0.005));
+    CHECK(c70.picco == doctest::Approx(669.0).epsilon(0.005));
+    const Corsa c10 = profilo(10000.0, 70000.0);
+    MESSAGE("Kh-58 a 70 km da 10000 m: ", c10.t, " s, a ", c10.scarto, " m, picco ", c10.picco, " m/s");
 }
 
 TEST_CASE("guidate: il cercatore TV vede solo con la baia aperta, nella sua apertura, con luce, contrasto, cardano e portata") {

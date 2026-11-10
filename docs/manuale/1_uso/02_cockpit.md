@@ -251,7 +251,7 @@ che cambiano a ogni fotogramma.
 | `F7`, MOTORI, e `F8`, POMPE | **SEQ.** | La sequenza dei serbatoi, AUT o MAN: §2.4. La leva e il selettore si muovono insieme |
 | `F9`, RADAR | **MODO**, **SETTORE**, **TERRENO**, **POT.RID** | Il radar meteo: spento, attesa, meteo, RID, KONTUR, ZEMLIA, SNOS; settore largo o stretto; il Relyef, sotto il coperchio rosso; la potenza ridotta in ogni modo (§2.4). La spia EMISSIONE è vera |
 | `F9`, GUERRA EL. | **TEST**, **volume SPO-15** | Dice se l'SPO-15 risponde; il volume in cuffia, da 0 a MAX, parte a metà (capitolo 6, §6.5) |
-| GUERRA EL. | **LOCALIZZ.** | Dalla 0.77 il localizzatore che designa la Kh-58: **SP** (spento, di serie), **1**, **2**, **1+2**, cioè la prima, la seconda o tutte e due le sottobande montate a terra (capitolo 9, §9.13.4). Non emette. Fino alla 0.76 aveva le posizioni B1–B4 e non era collegato |
+| `F9`, GUERRA EL. | **LOCALIZZ.** | Dalla 0.77 il localizzatore che designa la Kh-58: **SP** (spento, di serie), **1**, **2**, **1+2**, cioè la prima, la seconda o tutte e due le sottobande montate a terra (capitolo 9, §9.13.4). Non emette. Fino alla 0.76 aveva le posizioni B1–B4 e non era collegato |
 | `F7`, ARMAMENTO | **STAZ.** | Dalla 0.76 sceglie la stazione, e con lei l'arma e il modo dell'HUD: B1, B2, L, CAN (capitolo 9, §9.10). Con la Kh-58 sulla stazione l'HUD passa in ПРГ (dalla 0.77) |
 | `F9`, SENSORI | **TORRETTA**, **TERMICO** | Torretta fuori o dentro; canale fra TV e termico (il BL si sceglie sulla pagina TV). Le spie dicono lo stato vero, e quanto calore ha il laser |
 | `F9`, ELETTRICO | **GEN 1**, **GEN 2**, **BATT.** | Senza generatori si va a batteria, a 24 V. **Senza generatori e senza batteria i comandi sono morti: l'aereo è a comandi elettrici.** |

@@ -255,9 +255,6 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Per le guidate (§9.13): nessuno reagisce al missile oltre a mettere la batteria in allerta, e i radar non si spengono contro
   la Kh-58 (nodo 82); l'eco del missile e l'avvistamento della sua fiamma non entrano nelle prove né nel debriefing; non esiste il
   lancio su coordinate, senza cercatore agganciato. La Kh-29L resta fuori dal carico (§9.13.5).
-- Due difetti noti dell'HUD: il cursore in ATT-ZEM scende fino a −18°, ma il vetro finisce a −12,4°, e sotto non lo si vede;
-  la riga d'avviso taglia ai lati i messaggi oltre le 40 lettere, fra cui i «LANCIO …» più lunghi. Per intero si leggono nel
-  registro.
 - La voce di bordo parlata: le frasi ci sono, in coda e sull'HUD, ma i suoni no (§9.11).
 - Il rimbalzo delle bombe sganciate basse; che cosa fa al bersaglio una bomba scoppiata dentro un edificio o sotto terra
   (nodo 74): oggi lo scoppio vale come in superficie, nel punto dove avviene.
@@ -424,6 +421,13 @@ Si lanciano con **`Spazio`**, come le bombe, con la stazione sull'arma (§9.10).
 il ventre come le bombe (la spinta dell'eiettore AKU-58 non è pubblicata: STIMA), con la velocità al suolo dell'aereo; i missili
 accendono il motore sotto l'aereo.
 
+**Quante.** Nelle baie principali, B1 e B2: **una** Kh-29T, **una** KAB-1500L, **una** Kh-58, oppure **due** KAB-500Kr per baia
+(1040 kg dei 1600 della baia). Ogni `Spazio` ne lascia una: la serie М1–МTUT della pagina ARMA vale solo per le bombe libere e frenate.
+
+**La spoletta non si sceglie.** МГН/ЗАМ e ВЗРЫВ/НЕВЗРЫВ (§9.10) sono solo delle bombe libere e frenate: con una guidata sulla
+stazione i due tasti sono spenti, e l'arma parte sempre armata con la spoletta del suo file, a impatto (la Kh-58 anche di
+prossimità, entro 5 m). La KAB-500Kr nel suo file ha anche la ritardata, ma dalla cabina oggi non si può chiedere.
+
 **Le baie.** Per le TV le aprite e le chiudete voi (`B`), prima del lancio: il cercatore deve guardare fuori. Per la Kh-58 si
 aprono da sole al lancio e si richiudono. La KAB-1500L fa come la KAB-500L (§9.2).
 
@@ -433,6 +437,8 @@ dell'arma, col cercatore non agganciato, senza un radar agganciato o con una tes
 
 **Il consenso è ПР** (§9.10), a destra del centro dell'HUD e sulla pagina ARMA, con la voce «LANCIO CONSENTITO». Per tutte vuole
 anche i limiti di sgancio dalla baia: **inclinazione non oltre 30°** e **non oltre Mach 1,2** (dossier 29 §13.5).
+**ПР è un consenso, non un blocco**: fuori dalla distanza, oltre i 30° o oltre Mach 1,2 ПР non c'è, ma `Spazio` lancia lo stesso,
+se non vale uno dei motivi del lancio negato qui sopra. Fuori dalle sue distanze l'arma può non arrivare.
 
 ### 9.13.2 Le TV: Kh-29T e KAB-500Kr
 
@@ -456,6 +462,12 @@ le misure della baia (5,0 × 1,6 × 0,95 m, STIMA [B]), l'arma a metà dell'alte
 lunga 3,9 m, vede in avanti solo da 23,4° sotto l'asse in giù; la KAB-500Kr, lunga 3,05 m, da 13,7°; di lato da 30,7°. Il cardano
 della Kh-29T arriva a 30°: le resta la fascia **fra 23,4° e 30° sotto l'asse**. Si lancia quindi **da vicino e dall'alto**: da
 2000 m, a 4,8 km dal bersaglio. La KAB-500Kr ha una fascia più larga.
+
+**I limiti di sgancio della KAB-500Kr.** Non ha una finestra misurata col motore come le KAB a laser: per lei vale ПР. Vuole il
+cercatore agganciato; la **distanza dal punto fra 1,5 e 9 km** (STIMA [B], in linea d'aria e non lungo il suolo); la **quota sul
+terreno fra 500 e 5000 m** [A], fuori dalla quale lo sgancio è negato; inclinazione e Mach nei limiti della baia. Dentro questi
+limiti nessuna misura dice che arrivi sempre: plana poco (finezza 2, 4 g: STIMA [B]) e vola al più 60 s (STIMA [B]), e la sua
+finestra è ancora da misurare.
 
 **Il gesto.**
 
@@ -522,8 +534,8 @@ Con la massa tripla si allunga meno della KAB-500L. **Da 8000 m nessuno sgancio 
 quella della KAB-500L, sono misure del motore e non dati storici. Non è stata rimisurata dopo la prima volta.
 
 **I codici.** Ogni arma a guida laser ha un codice, da **K1** a **K5** [M], scelto al carico (§9.9); di serie K2. Anche il laser
-della torretta ne ha uno: parte in K2 e si cambia in volo con **C−** e **C+** sulla pagina LASER (capitolo 7, §7.9); il registro
-scrive «CODICE LASER K3». **Un'arma vede la macchia solo col suo codice**: con un codice diverso non la vede e cade senza guida.
+della torretta ne ha uno: parte in K2 e si cambia in volo con **C−** e **C+** sulla pagina LASER (capitolo 7, §7.9): **C− scende**
+di un codice e **C+ sale**, e girano in tondo (da K1 con C− si va a K5, da K5 con C+ a K1); il registro scrive «CODICE LASER K3». **Un'arma vede la macchia solo col suo codice**: con un codice diverso non la vede e cade senza guida.
 La pagina LASER scrive il codice del laser e, per ogni baia con un'arma laser, il suo, con **OK** o **NO**: guardatela prima di
 sganciare. Il cercatore laser vede la macchia fino a 10 km (STIMA). Misurato con la KAB-1500L: col codice giusto a 0 m dal punto,
 col codice sbagliato a 1396 m, col laser spento un secondo dopo averlo acceso a 1302 m.
@@ -560,7 +572,7 @@ Il PAR dell'HAWK (0,5–1 GHz) è fuori da tutte: non si sente e non si attacca.
 (§9.9: di serie A e C); ogni Kh-58 ha **una testa**, scelta al carico. Contro una batteria HAWK servono la C sul localizzatore e
 la testa C.
 
-**Il selettore LOCALIZZ.**, sul pannello GUERRA ELETTRONICA, ha quattro posizioni: **SP** (spento, di serie), **1**, **2**,
+**Il selettore LOCALIZZ.**, sul pannello GUERRA ELETTRONICA della console destra (`F9`), ha quattro posizioni: **SP** (spento, di serie), **1**, **2**,
 **1+2**: la prima sottobanda montata, la seconda, tutte e due. Il registro scrive «LOCALIZZATORE: SOTTOBANDA C» o «LOCALIZZATORE:
 SOTTOBANDE A E C».
 
@@ -576,9 +588,12 @@ SOTTOBANDE A E C».
 | In basso | `LOCALIZZ. SPENTO`, se lo è |
 | A destra del centro | **ПР** |
 
-Si porta il cursore sul rombo e si preme **AGGANCIO** (`Keypad 5`, `F4`): «ПРГ: AGGANCIATO, BANDA C, ONDA CONTINUA». AGGANCIO senza
-un rombo sotto il cursore lascia l'aggancio. **Un radar più in basso del vetro**, che finisce 12,4° sotto l'asse, sta sul bordo
+Si porta il cursore sul rombo (entro 2°) e si preme **AGGANCIO** (`Keypad 5`, `F4`): «ПРГ: AGGANCIATO, BANDA C, ONDA CONTINUA».
+AGGANCIO **senza un rombo sotto il cursore** fa due cose diverse: se un radar era agganciato lo lascia, «ПРГ: AGGANCIO LASCIATO»;
+se non ce n'era nessuno non succede niente, e il registro lo dice, «ПРГ: NESSUN RADAR SOTTO IL CURSORE». Per passare da un radar
+a un altro basta AGGANCIO sul rombo nuovo. **Un radar più in basso del vetro**, che finisce 12,4° sotto l'asse, sta sul bordo
 basso, a −11,5° (PROPOSTA DI GIOCO), e lo si prende lì: da 5000 m è così per tutto ciò che sta entro una ventina di chilometri.
+Dalla 0.77.1 anche il cursore si ferma a −11,5° (capitolo 7, §7.8).
 Se il radar agganciato tace prima del lancio: «ПРГ: IL RADAR TACE, AGGANCIO PERSO».
 
 **ПР** vuole la testa che copre la banda del radar, una distanza stimata, e che questa stia fra la minima (10 km, STIMA) e la
@@ -625,7 +640,9 @@ Per ora finisce lì: nessuno reagisce al missile oltre l'allerta, e l'eco e l'av
 
 ### 9.13.7 I messaggi del registro
 
-Compaiono sull'Ekran e nel registro della missione; sull'HUD la riga d'avviso taglia quelli oltre le 40 lettere (§9.8).
+Compaiono sull'Ekran e nel registro della missione, e per quattro secondi sulla riga d'avviso dell'HUD. La riga tiene 40 lettere: dalla
+0.77.1 un messaggio più lungo **va a capo**, fino a tre righe, invece di uscire dai lati del vetro; in ПРГ sta a sinistra della scala
+della distanza, con 28 lettere per riga e fino a quattro righe. Oltre finisce con «…»: per intero si legge nel registro.
 
 | Messaggio | Quando |
 |---|---|
@@ -638,7 +655,8 @@ Compaiono sull'Ekran e nel registro della missione; sull'HUD la riga d'avviso ta
 | `CODICE LASER K<n>` | C− o C+ sulla pagina LASER |
 | `LOCALIZZATORE: SPENTO` · `SOTTOBANDA <x>` · `SOTTOBANDE <x> E <y>` | il selettore LOCALIZZ. |
 | `ПРГ: AGGANCIATO, BANDA <x>` (con `, ONDA CONTINUA`) | AGGANCIO col cursore su un rombo |
-| `ПРГ: AGGANCIO LASCIATO` · `ПРГ: NESSUN RADAR SOTTO IL CURSORE` | AGGANCIO senza un rombo sotto il cursore |
+| `ПРГ: AGGANCIO LASCIATO` | AGGANCIO senza un rombo sotto il cursore, quando un radar era agganciato: lo lascia |
+| `ПРГ: NESSUN RADAR SOTTO IL CURSORE` | AGGANCIO senza un rombo sotto il cursore, quando non era agganciato nessun radar |
 | `ПРГ: IL RADAR TACE, AGGANCIO PERSO` | il radar agganciato si è spento prima del lancio |
 | `LANCIO <arma> N. <n> · <baia> · QUOTA <q> M` (con ` · TESTA <x>`) | il lancio |
 | `SGANCIO KAB-1500L N. <n> · QUOTA … · SCARTO …` | lo sgancio, come per la KAB-500L |
@@ -665,11 +683,12 @@ Compaiono sull'Ekran e nel registro della missione; sull'HUD la riga d'avviso ta
 | Sottobande A 1,2–3,5, A' 3,5–6, B 6–8,5, C 8,5–11 GHz | i nomi sono un dato [M]; i confini PROPOSTA DI GIOCO |
 | Kh-58: memoria 15 s; massima 40 km da 200 m e 70 km da 5 km | dato [M]/[A]; [M] |
 | Kh-58: sopra i 5 km la massima resta 70 km; minima 10 km; salita a 20°, picchiata a 27°, cono di 50° dopo il lancio; errore oltre la memoria 2,5° più l'1% | STIMA |
-| Radar sotto il vetro dell'HUD presi sul bordo a −11,5° (il vetro finisce a −12,4°, misurato) | PROPOSTA DI GIOCO |
+| Radar sotto il vetro dell'HUD presi sul bordo a −11,5° (il vetro finisce a −12,4°, misurato); dalla 0.77.1 è anche il limite basso del cursore | PROPOSTA DI GIOCO |
 | Kh-29T: picco di 438 m/s lanciata a 250 m/s da 1000 m (dichiarati 450 [B]) | STIMA tarata, misurata |
-| Kh-58: 40 km da 200 m in 107 s; picco di 699 m/s da 5 km (massimo dichiarato 1195 [M], che con quel motore non si raggiunge) | STIMA tarata, misurata |
+| Kh-58: 40 km da 200 m in 107 s, con un picco di 590 m/s; 70 km da 5 km in 173 s, con un picco di 669 m/s (massimo dichiarato 1195 [M], che con quel motore non si raggiunge) | STIMA tarata, misurata col profilo di volo del gioco |
 | Finestra della KAB-1500L (nove quote) | misura col motore |
 | KAB-1500L dal 1987 | STIMA dichiarata |
+| KAB-500Kr: sgancio fra 1,5 e 9 km dal punto; due per baia principale | STIMA [B]; calcolo sulle masse (dossier 29 §13.2) |
 | Eco del missile 0,1 m² | STIMA [B], dossier 06 §4 |
 | Fumo del missile 30 m², visibile 10 s dopo il motore, entro 60 km | STIMA |
 

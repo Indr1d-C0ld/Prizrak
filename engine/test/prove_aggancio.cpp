@@ -1,13 +1,18 @@
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <numbers>
 #include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include "aggancio.hpp"
 #include "carico.hpp"
 #include "difesa.hpp"
 #include "doctest.h"
 #include "replay.hpp"
+#include "testo.hpp"
 #include "volo_prova.hpp"
 
 using namespace prizrak;
@@ -144,6 +149,9 @@ TEST_CASE("aggancio: la voce sotto il cursore è la più vicina entro 2°, e a p
     k = {};
     k.passo_y = -10.0;
     c.muovi(k, DT);
+    CHECK(c.el == CursoreHud::EL_MIN_VETRO);   // 0.77.1: si ferma al bordo del vetro, dove stanno i rombi del ПРГ
+    CHECK(CursoreHud::EL_MIN_VETRO == PRG_EL_MIN_DEG);
+    c.muovi(k, DT, CursoreHud::EL_MIN);        // i nastri di prima: fino a −18°, sotto il vetro
     CHECK(c.el == CursoreHud::EL_MIN);
 }
 
@@ -694,4 +702,255 @@ TEST_CASE("aggancio: sull'HUD le scritte fisse non entrano nella scala della pru
     CHECK(urti_hud(v, t) == 0);
     CHECK(v.modo_hud() == VoloProva::ModoHud::nav);
     MESSAGE("HUD controllati: ", disegni + 1);
+}
+
+// --- correzione 0.77.1: il cursore dentro il vetro, gli avvisi lunghi a capo ---
+
+namespace {
+// SAU in quota, torretta dentro, cockpit frontale: il brandeggio dei tasti va al cursore. Con la Kh-58 l'HUD è in ПРГ, se no in ATT-ZEM
+void pronto_al_cursore(VoloProva& v, bool antiradar) {
+    if (antiradar) {
+        CaricoMissione c;
+        c.baie[0] = baia("kh58", 1);
+        c.baie[0].testa = "C";
+        v.imposta_carico(c);
+    }
+    davanti_all_hpi(v, 30000.0, 5000.0);
+    ComandiBanco c;
+    c.volo.quota = true;
+    v.passo(c, DT);
+    c = {};
+    for (int i = 0; i < 3 * 60; ++i) v.passo(c, DT);
+    REQUIRE(v.modo_hud() == (antiradar ? VoloProva::ModoHud::prg : VoloProva::ModoHud::att_zem));
+    REQUIRE(v.cursore_attivo());
+}
+// PRIZRAK_FOTO_0771=cartella: le istantanee della consegna (il cursore sul bordo del vetro, un avviso lungo in ATT-ZEM e in ПРГ) si salvano
+void foto_0771(VoloProva& v, const std::string& nome) {
+    const char* c = std::getenv("PRIZRAK_FOTO_0771");
+    if (!c) return;
+    Tela t;
+    v.disegna(t, 1.0, {});
+    t.salva_bmp(std::string(c) + "/" + nome + ".bmp", v.palette());
+}
+// il cursore spinto in quell'angolo coi tasti, per cinque secondi: più dei 30° del campo
+void cursore_in_fondo(VoloProva& v, int dx, int dy) {
+    ComandiBanco k;
+    k.brandeggio.dir_x = dx, k.brandeggio.dir_y = dy;
+    for (int i = 0; i < 5 * 60; ++i) v.passo(k, DT);
+}
+}  // namespace
+
+TEST_CASE("aggancio: il cursore dell'HUD resta tutto nel vetro, in ATT-ZEM e in ПРГ; coi nastri di prima della 0.77.1 scende sotto") {
+    // il difetto della 0.76.0 (catalogo D1): il cursore scendeva a −18°, il vetro finisce a −12,4°. Dalla 0.77.1 si ferma a −11,5°, dove il
+    // nodo 77 mette i rombi del ПРГ. La posizione del cursore entra nella simulazione (aggancio dall'HUD): regola correzioni_0771
+    Tela t;
+    for (const bool antiradar : {false, true})
+        for (const bool regola : {true, false}) {
+            VoloProva v(DATI);
+            RegoleVolo r;
+            r.danni = 2;
+            r.correzioni_0771 = regola;
+            v.imposta_regole(r);
+            pronto_al_cursore(v, antiradar);
+            for (const auto& [dx, dy] : {std::pair{0, -1}, std::pair{-1, -1}, std::pair{1, -1}, std::pair{-1, 1}, std::pair{1, 1}}) {
+                CAPTURE(antiradar);
+                CAPTURE(regola);
+                CAPTURE(dx);
+                CAPTURE(dy);
+                cursore_in_fondo(v, dx, dy);
+                v.disegna(t, 1.0, {});
+                const Rettangolo q = v.quadrato_cursore_hud();
+                REQUIRE(q.w > 0);
+                if (dy < 0) CHECK(v.cursore_hud().el == (regola ? CursoreHud::EL_MIN_VETRO : CursoreHud::EL_MIN));
+                else CHECK(v.cursore_hud().el == CursoreHud::EL_MAX);
+                if (regola || dy > 0) CHECK(dentro(q, v.vetro_hud()));
+                else CHECK(q.y + q.h > v.vetro_hud().y + v.vetro_hud().h);   // come prima: il quadrato esce sotto il vetro
+                if (dy == -1) foto_0771(v, std::string("cursore_") + (antiradar ? "prg" : "att_zem") + (regola ? "_0771" : "_prima") + (dx < 0 ? "_sinistra" : dx > 0 ? "_destra" : "_centro"));
+            }
+        }
+}
+
+TEST_CASE("testo: una scritta lunga va a capo fra le parole, senza «·» appesi, e oltre le righe finisce con «…»") {
+    CHECK(conta_lettere("ПРГ: È GIÙ · −5°") == 16);
+    CHECK(righe_avviso("TERRA", 40, 3) == std::vector<std::string>{"TERRA"});
+    CHECK(righe_avviso("", 40, 3).empty());
+    const std::string quaranta(40, 'A');
+    CHECK(righe_avviso(quaranta, 40, 3) == std::vector<std::string>{quaranta});
+    CHECK(righe_avviso("LANCIO Kh-58 N. 1 · B1 · QUOTA 5000 M · TESTA C", 40, 3) == std::vector<std::string>{"LANCIO Kh-58 N. 1 · B1 · QUOTA 5000 M", "TESTA C"});
+    CHECK(righe_avviso("SGANCIO: SOLO LA KAB-500L, LE ALTRE ARMI NON SONO COLLEGATE", 40, 3) ==
+          std::vector<std::string>{"SGANCIO: SOLO LA KAB-500L, LE ALTRE ARMI", "NON SONO COLLEGATE"});
+    // una parola più lunga della riga si spezza; oltre le tre righe l'ultima dice che c'è dell'altro
+    CHECK(righe_avviso(std::string(45, 'B'), 40, 3) == std::vector<std::string>{std::string(40, 'B'), std::string(5, 'B')});
+    const auto tre = righe_avviso(quaranta + " " + quaranta + " " + quaranta + " ANCORA", 40, 3);
+    REQUIRE(tre.size() == 3);
+    CHECK(tre[2] == std::string(39, 'A') + "…");
+    // ogni lunghezza, con parole di ogni misura e lettere di più byte: mai una riga oltre il limite, e fino a tre righe non si perde niente
+    for (int parola = 1; parola <= 45; ++parola)
+        for (int n = 1; n <= 150; ++n) {
+            std::string s;
+            for (int i = 0; i < n; ++i) s += (i % (parola + 1) == parola) ? " " : (i % 7 == 3 ? "È" : i % 11 == 5 ? "·" : "M");
+            const auto righe = righe_avviso(s, 40, 3);
+            std::size_t tot = 0;
+            for (const auto& q : righe) {
+                CHECK(conta_lettere(q) <= 40);
+                CHECK_FALSE(q.empty());
+                tot += conta_lettere(q);
+            }
+            CHECK(righe.size() <= 3);
+            if (n <= 40 && s.find(' ') == std::string::npos) CHECK(righe == std::vector<std::string>{s});
+            CHECK(tot <= conta_lettere(s));
+        }
+}
+
+TEST_CASE("aggancio: sull'HUD un avviso oltre le 40 lettere va a capo, resta nel vetro e non copre le altre scritte, in ogni modo") {
+    // il difetto della 0.76.0 (catalogo D2): la riga d'avviso tagliava ai lati i messaggi lunghi. Qui ci sono tutti quelli del registro che
+    // possono passare le 40 lettere, coi valori più lunghi che prendono, e una scritta per ogni lunghezza fino a 130. Solo disegno
+    const std::vector<std::string> lunghi = {
+        // armi: sganci, lanci, impatti (i nomi d'arma e di baia più lunghi, i numeri più lunghi)
+        "SGANCIO: SOLO LA KAB-500L, LE ALTRE ARMI NON SONO COLLEGATE",   // solo coi nastri della 0.75 (regola aggancio_076 spenta)
+        "SGANCIO: LA STAZIONE SCELTA È IL CANNONE",
+        "SGANCIO: FAB-1500 M-54 NON ANCORA COLLEGATA",
+        "SGANCIO NEGATO: ARMAMENTO DISINSERITO",
+        "SGANCIO KAB-1500L N. 12 · QUOTA 8000 M · SCARTO −1234 M",
+        "SGANCIO FAB-1500 M-54 N. 12 · B2 · QUOTA 10000 M · НЕВЗРЫВ · SCARTO −1234 M",
+        "LANCIO Kh-58 N. 12 · B2 · QUOTA 10000 M · TESTA A'",
+        "LANCIO Kh-29L N. 12 · B2 · QUOTA 10000 M · K5",
+        "LANCIO NEGATO: ARMAMENTO DISINSERITO",
+        "LANCIO NEGATO: CERCATORE NON AGGANCIATO (FUORI DALLA BAIA)",
+        "LANCIO NEGATO: CERCATORE NON AGGANCIATO (MACCHIA COPERTA)",
+        "LANCIO NEGATO: LA TESTA A' NON COPRE LA BANDA DEL RADAR",
+        "CERCATORE KAB-500Kr: PERSO (FUORI DALLA BAIA)",
+        "KAB-500Kr N. 12: BERSAGLIO PERSO (CONTRASTO), VA DRITTA",
+        "Kh-58 N. 12: IL RADAR È TORNATO, LO RIPRENDE",
+        "Kh-58 N. 12: MEMORIA FINITA, VA SULL'ULTIMO PUNTO",
+        "IMPATTO FAB-1500 M-54 N. 12 BALISTICA · A 12345 M DAL PUNTO",
+        "IMPATTO FAB-1500 M-54 N. 12 INERTE: SPOLETTA NON ARMATA",
+        "IMPATTO KAB N. 12 INERTE: SPOLETTA NON ARMATA",
+        "INCENDIARIA: STRISCIA DI 1200 M, 12 IN FIAMME",
+        "HANGAR: SCOPPIO INTERNO, PERSO IL CONTENUTO",
+        "NEL MONDO: 12 CROLLATI, 12 GRAVI, 12 CIVILI, 12 SITI PROTETTI",
+        "DANNEGGIATO: M35 2 (rifornimento missili e servizi) · FUOCO AMICO",
+        "FUORI USO: generatore della sezione A (1234 M)",
+        "GETTO: COPERCHIO ALZATO, ANCORA UNA VOLTA ENTRO 2 S",
+        "GETTO D'EMERGENZA: 12 ARMI, NON ARMATE",
+        "A TERRA, INERTE: FAB-1500 M-54 IN ACQUA",
+        "ВПУ INSERITO: CANNONE PRONTO TRA 10 S",
+        // torretta, puntamento, navigazione
+        "AGGANCIO: LA LINEA DI MIRA NON TOCCA TERRA",
+        "AGGANCIO: HPI della sezione A FUORI DAL BRANDEGGIO",
+        "TORRETTA GUASTA: DESIGNATO HPI della sezione A",
+        "DESIGNAZIONE: IL CURSORE NON TOCCA TERRA",
+        "ПРГ: AGGANCIATO, BANDA A', ONDA CONTINUA",
+        "ROTTA: TROPPO VICINO AL LIMITE DELLA ZONA",
+        "ROTTA: OBIETTIVO TROPPO VICINO AL LIMITE: SAU IN QUOTA",
+        "CABRATA FINITA: SAU IN QUOTA, RELYEF SPENTO",
+        "FIX ARK: PRIMO RILEVAMENTO, WASSERKUPPE. ORA UN ALTRO FARO",
+        "FIX ARK: I DUE FARI SI INCROCIANO TROPPO POCO",
+        "FIX ARK SU Merseburg E Cochstedt: CORRETTA DI 12345 M",
+        "CALCOLATORE: RIT, NESSUNA BASE NOSTRA NEL TEATRO",
+        // aereo, cabina, pilota
+        "CONTROMISURE: PPR 30, PPI 30. I MISSILI NON LE SENTONO ANCORA",
+        "CARRELLO: LA LEVA NON VA, C'È PESO SULLE RUOTE",
+        "IDRAULICA 1: IL CARRELLO L'HA ROTTA, PERDE",
+        "COMPENSATORE: I COMANDI ELETTRICI COMPENSANO DA SOLI",
+        "RADIO: SILENZIO INSERITO, IL TASTO NON EMETTE",
+        "REGISTRATORE SPENTO: NASTRO FERMO, NIENTE IMMAGINI",
+        "REG: LA LEVA REG. È GIÙ, IL REGISTRATORE È SPENTO",
+        "IL TAPPO HA CEDUTO: GOMMA A TERRA, PRINCIPALE SINISTRA",
+        "GOMMA SCOPPIATA: TROPPO VELOCE, PRINCIPALE SINISTRA",
+        "TORRE: LAMPADA VERDE, PISTA LIBERA. RADIO MUTA",
+        "IL PILOTA HA PERSO CONOSCENZA: MANCA L'OSSIGENO",
+        "DAL COMANDO: CODICE NUOVO 6689, IL VECCHIO NON VALE",
+        "AUTENTICAZIONE RESPINTA: PER I NOSTRI SEI IGNOTO",
+        "AUTENTICAZIONE: CODICE D'EMERGENZA, SFIDA 6",
+        "REGISTRATORE: IL NASTRO VA SEMPRE: NON COLLEGATO",
+        "SPO-15: VOLUME A ZERO, IN CUFFIA NON SI SENTE",
+        // sistemi e struttura
+        "GAMBA ANTERIORE: TROPPO VELOCI PER ESTRARLA, INCASTRATA",
+        "SEQUENZA DEI SERBATOI: MANUALE, UNO ALLA VOLTA",
+        "IL FUOCO AL SERBATOIO SI È SPENTO: NON C'È PIÙ NIENTE",
+        "MOTORE 2: I CUSCINETTI HANNO CEDUTO, GRIPPATO",
+        "ESTINTORE SCARICO, IL MOTORE 2 BRUCIA ANCORA",
+        "ALA SINISTRA, ESTERNA: COLPITA, UNA CRICCA",
+    };
+    std::vector<std::string> avvisi = lunghi;
+    for (int n = 1; n <= 130; ++n) {
+        std::string s;
+        for (int i = 0; i < n; ++i) s += i % 9 == 8 ? " " : "M";
+        avvisi.push_back(s);
+    }
+    const auto vero = [&lunghi](const std::string& s) { return std::find(lunghi.begin(), lunghi.end(), s) != lunghi.end(); };
+    // ogni lettera dei messaggi c'è nel carattere a fosforo dell'HUD: fino alla 0.77.0 mancava il «·», e i «SGANCIO … · QUOTA …» si leggevano coi «?»
+    const Carattere fosforo = Carattere::carica(DATI + "/stile/caratteri/fosforo_5x7.fnt");
+    CHECK(fosforo.ha(U'·'));
+    CHECK(fosforo.ha(U'…'));
+    for (const auto& s : lunghi)
+        for (const char32_t c : decodifica_utf8(s)) {
+            CAPTURE(s);
+            CHECK((c == U' ' || fosforo.ha(c) || std::u32string_view(U"АВЕКМНОРСТУХ").find(c) != std::u32string_view::npos));
+        }
+    Tela t;
+    int disegni = 0;
+    const auto controlla = [&](VoloProva& v) {
+        for (const std::string& s : avvisi) {
+            CAPTURE(s);
+            v.prova_avviso(s);
+            const int urti = urti_hud(v, t);
+            CHECK(urti == 0);
+            const auto righe = v.righe_avviso_hud(s);
+            const bool prg = v.modo_hud() == VoloProva::ModoHud::prg;
+            const std::size_t larga = prg ? VoloProva::AVVISO_LETTERE_PRG : VoloProva::AVVISO_LETTERE, alte = prg ? VoloProva::AVVISO_RIGHE_PRG : VoloProva::AVVISO_RIGHE;
+            CHECK(righe.size() <= alte);
+            if (vero(s)) CHECK(righe == righe_avviso(s, larga, 0));   // i veri ci stanno interi, senza «…»
+            int trovate = 0;
+            for (const auto& q : v.scritte_hud()) {
+                if (std::find(righe.begin(), righe.end(), q.testo) == righe.end()) continue;
+                ++trovate;
+                CHECK(dentro(q.r, v.vetro_hud()));
+                CHECK(conta_lettere(q.testo) <= larga);
+            }
+            CHECK(trovate >= static_cast<int>(righe.size()));
+            ++disegni;
+        }
+    };
+    // ATT-ZEM con la torretta sull'HPI (il riquadro dell'obiettivo e le righe più lunghe), poi ВПУ e СЕТКА
+    {
+        VoloProva v(DATI);
+        davanti_all_hpi(v, 9000.0, 1200.0);
+        torretta_sull_hpi(v);
+        REQUIRE(v.modo_hud() == VoloProva::ModoHud::att_zem);
+        controlla(v);
+        v.prova_avviso(lunghi[5]);
+        foto_0771(v, "avviso_att_zem");
+        ComandiBanco p;
+        p.primo_scatto = true;
+        v.passo(p, DT);
+        controlla(v);
+        ComandiBanco g;
+        g.griglia = true;
+        v.passo(g, DT);
+        REQUIRE(v.modo_hud() == VoloProva::ModoHud::setka);
+        controlla(v);
+    }
+    // ПРГ, col localizzatore spento («LOCALIZZ. SPENTO» in basso) e acceso
+    {
+        VoloProva v(DATI);
+        pronto_al_cursore(v, true);
+        controlla(v);
+        v.prova_avviso(lunghi[6]);
+        foto_0771(v, "avviso_prg");
+        v.prova_pannello("localizz", 3);
+        ComandiBanco q;
+        for (int i = 0; i < 12; ++i) v.passo(q, DT);
+        controlla(v);
+    }
+    // NAV: senza carico, torretta dentro
+    {
+        VoloProva v(DATI);
+        v.imposta_carico(CaricoMissione{});
+        v.imposta_partenza(50.52, 10.45, 600.0, 95.0);
+        REQUIRE(v.modo_hud() == VoloProva::ModoHud::nav);
+        controlla(v);
+    }
+    MESSAGE("avvisi: ", avvisi.size(), ", di cui veri ", lunghi.size(), "; HUD controllati: ", disegni);
 }

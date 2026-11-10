@@ -472,6 +472,9 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
         // il cursore di designazione: un quadrato aperto; più chiaro se c'è una voce sotto
         int sx = cx, sy = cy;
         if (dal_corpo(cursore_.az, cursore_.el, sx, sy)) {
+            // 0.77.1: negli angoli bassi del campo la proiezione porta il quadrato un punto sotto il vetro: resta tutto dentro, come i rombi del ПРГ
+            if (regole_.correzioni_0771) sx = std::clamp(sx, r.x + 7, r.x + r.w - 8), sy = std::clamp(sy, r.y + 7, r.y + r.h - 8);
+            quadrato_cursore_ = {sx - 7, sy - 7, 15, 15};
             const std::uint8_t col = voce_cursore_ >= 0 ? chiaro : verde;
             for (const int ox : {-1, 1})
                 for (const int oy : {-1, 1}) {

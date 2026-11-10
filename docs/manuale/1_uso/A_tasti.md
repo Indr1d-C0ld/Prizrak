@@ -1,6 +1,6 @@
 # Appendice A — Tutti i tasti
 
-*Stato: i comandi nel gioco alla versione 0.72.0 (8/11/2026). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
+*Stato: i comandi nel gioco alla versione 0.77.1 (10/11/2026); dalla 0.72.0 nessun tasto nuovo sulla tastiera, cambia che cosa fanno `Spazio`, AGGANCIO e il brandeggio (0.76 e 0.77). È il documento di riferimento dei tasti e si aggiorna a ogni modifica: una
 prova (`prove_comandi.cpp`) fallisce se un tasto di `data/comandi/comandi.toml` non è qui. Le colonne «Nel file» sono i nomi da
 usare in quel file per cambiare un tasto. I comandi previsti dai concept e non ancora nel gioco sono nei capitoli 7, 8 e 9.*
 
@@ -45,7 +45,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Keypad 1` | `brandeggio_giu_sinistra` | diagonale |
 | `Keypad 3` | `brandeggio_giu_destra` | diagonale |
 | `Left Shift`, `Right Shift`, `Keypad 0` | `lento` | tenuto: la mira va a un quarto della velocità |
-| `Keypad 5` | `aggancio` | inseguimento: il primo tocco area, il secondo punto, il terzo torna in area; due tocchi in fretta la lasciano libera, ferma dov'è |
+| `Keypad 5` | `aggancio` | inseguimento: il primo tocco area, il secondo punto, il terzo torna in area; due tocchi in fretta la lasciano libera, ferma dov'è. Dalla 0.76, nel cockpit frontale in ATT-ZEM col cursore dell'HUD su un rombo: asserve la torretta a quella voce e aggancia, o a torretta dentro la designa (capitolo 7, §7.8). Dalla 0.77, in ПРГ: aggancia il radar sotto il cursore; senza un rombo sotto il cursore lascia quello agganciato (capitolo 9, §9.13.4) |
 | `PageDown`, `PageUp` | `bersaglio_dopo`, `bersaglio_prima` | scorre la lista dei bersagli, senza guardare giù |
 | `Insert` | `bersaglio_vai` | asserve la torretta allo scelto |
 | `N` | `segna_punto` | segna dove guarda la torretta: sulle carte e nella lista |
@@ -58,7 +58,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 |---|---|---|
 | `B` | `baie` | baie aperte o chiuse (2,5 s) |
 | `L`, `Keypad Enter` | `laser` | laser acceso o spento: 40 s di calore, poi 60 s per smaltirlo |
-| `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude |
+| `Spazio` (`Space`) | `sgancio` | sgancia l'arma della stazione scelta (dalla 0.76 anche le bombe libere e frenate, capitolo 9, §9.10); con le baie chiuse le apre e poi le richiude. Dalla 0.77 lancia anche le guidate: Kh-29T e KAB-500Kr col cercatore agganciato e le baie già aperte da voi, la KAB-1500L come la KAB-500L, la Kh-58 col radar agganciato in ПРГ, che apre e richiude le baie da sé (capitolo 9, §9.13) |
 | `Alt` sinistro (`Left Alt`), tenuto | `grilletto` | il grilletto del cannone: il primo istante è il primo scatto; il tiro col nodo 79 (§9.12). Con `Alt+M` e `Alt+B` premuti in fretta vince la combinazione; a grilletto tenuto oltre 0,3 s la combinazione non vale |
 | `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
 | ``` ` ``` | `modo_vicino` | il combattimento vicino (ВС, ОПТ, ШЛЕМ, Фи0): non collegato fino al nodo 78 |
@@ -79,7 +79,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `F9` | `vista_console_destra` | console destra |
 | `[` | `vista_fianco_sinistro` | vista fissa a sinistra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `è` |
 | `]` | `vista_fianco_destro` | vista fissa a destra, sopra la strumentazione; di nuovo: si torna alla frontale. Su una tastiera italiana è il tasto `+` |
-| `F4` | `vista_divina` | in volo: l'inseguimento della torretta, come `Keypad 5`; nel replay: vista divina |
+| `F4` | `vista_divina` | in volo: l'inseguimento della torretta, come `Keypad 5` (anche l'aggancio dall'HUD e in ПРГ); nel replay: vista divina |
 | `F11` | `vista_banco` | banco di prova della torretta; un tasto di vista torna alla missione |
 | `F10` | `uscita_schermo` | uscita nitida a multipli interi o sharp bilinear |
 | `Alt+M` | `musica` | musica accesa o spenta, in ogni momento; resta per la prossima volta |

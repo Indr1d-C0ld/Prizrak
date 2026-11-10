@@ -16,7 +16,7 @@ diametro_m = 0.38
 lunghezza_m = 3.90
 
 # Resistenza: la tabella STIMA comune ai missili del dossier 29 §2 per 1,2 (muso a bottiglia) fino al nodo 76; tarata al nodo 77 (STIMA) per la metà:
-# con il PRD-280 [M] (22,8 kN per 6,2 s, circa 220 m/s di Δv) lanciata a 250 m/s da 1000 m arriva a 437 m/s (T) e 443 (L), Mach 1,3, contro i 450 m/s
+# con il PRD-280 [M] (22,8 kN per 6,2 s, circa 220 m/s di Δv) lanciata a 250 m/s da 1000 m arriva a 438 m/s (T) e 442 (L), Mach 1,3, contro i 450 m/s
 # della T [B] (dossier 29 §5.4). I 600–720 m/s [B] di massima non si raggiungono con quel motore: servirebbero più di 350 m/s di Δv. Misura in
 # engine/test/prove_guidate.cpp
 cd_mach = [0.0, 0.8, 1.0, 1.15, 1.5, 2.0, 3.0, 4.0]
