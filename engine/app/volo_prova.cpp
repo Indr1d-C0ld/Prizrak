@@ -3133,6 +3133,12 @@ void VoloProva::prove_passo(double t) {
         // 0.80: un radar da caccia in banda X, di tipo sovietico o sconosciuto, sopra la RFT è una prova per conto suo (33 §4.2); di più se ha agganciato
         for (const auto& a : difesa_->ascoltatori())
             if (a.radar_identificato) prove_.aggiungi(a.radar_aggancio_s >= a.identifica_s ? 6 : 5, ParteProva::nato, t, "elint_radar:" + a.nome, a.nome + " ha sentito un radar da caccia in banda X" + (a.radar_aggancio_s >= a.identifica_s ? ", in aggancio" : ""));
+        // 0.80.1 (D42, regola correzioni_0801): la prova c'è dal momento in cui l'ascoltatore identifica, e una chiave vale una volta sola. Così il grado 6
+        // non arrivava quasi mai: i secondi in aggancio sono sempre meno di quelli d'ascolto (c'è la presa, e spesso la scoperta prima). Ora la stessa
+        // prova sale di grado quando i secondi in aggancio bastano
+        if (regole_.correzioni_0801)
+            for (const auto& a : difesa_->ascoltatori())
+                if (a.radar_identificato && a.radar_aggancio_s >= a.identifica_s) prove_.alza("elint_radar:" + a.nome, 6, a.nome + " ha sentito un radar da caccia in banda X, in aggancio");
     }
     // 0.80: gli avvisatori degli aerei dei nostri che hanno sentito il radar, e il segnale di PERICOLO dell'IFF: a est qualcuno sa che c'era un aereo
     if (!rb_beryoza_.empty()) prove_.aggiungi(2, ParteProva::patto, t, "est_elint:avvisatore", "un avvisatore dei nostri ha sentito un radar che nessuno aveva in volo");
@@ -4394,6 +4400,7 @@ void VoloProva::disegna_mfd_carta(Tela& t, const Rettangolo& r, const Posa& vera
 
 StrumentiVolo VoloProva::strumenti(const Posa& a) const {
     StrumentiVolo s;
+    s.hud_griglia = griglia_, s.hud_registra = registratore_acceso() && nastro_acceso_;   // 0.80.1: i comandi sull'unità dell'HUD li leggono
     s.velocita_kmh = avionica_.velocita_letta(aereo_.velocita_indicata()) * 3.6;
     s.mach = avionica_.mach_letto(aereo_.mach(), aereo_.velocita_indicata());
     s.quota_m = avionica_.quota_letta(a.z);

@@ -406,7 +406,8 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     punto_in_sorgente(sx, sy);
     if (ingr_.livello != 3)
         if (const StrumentiVolo sv = strumenti(); true)
-            if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy, &sv); !cp.id.empty()) {
+            // 0.80.1: i comandi sull'unità dell'HUD (`hud_…`) non c'erano: coi nastri di prima lì il clic passa oltre, come allora (correzioni_0801)
+            if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy, &sv); !cp.id.empty() && (regole_.correzioni_0801 || cp.id.rfind("hud_", 0) != 0)) {
                 lettura_x_ = x, lettura_y_ = y;
                 usa_comando_pannello(cp, c);
                 return;
@@ -1532,6 +1533,13 @@ void VoloProva::pagina_sau(const Posa&) {
     }
 }
 
+std::string VoloProva::testo_firma(double sigma_m2) {
+    // la firma sulla pagina RCS, al più cinque lettere: due decimali sotto il metro quadro, uno fino a cento, poi interi, fino a 99999
+    if (sigma_m2 < 1.0) return numero(sigma_m2, 2);
+    if (sigma_m2 < 99.95) return numero(sigma_m2, 1);
+    return numero(std::min(sigma_m2, 99999.0), 0);
+}
+
 void VoloProva::pagina_rcs(const Posa& a) {
     Tela& t = pagina_tela_;
     const int C = blocco::HUD;
@@ -1583,15 +1591,17 @@ void VoloProva::pagina_rcs(const Posa& a) {
     if (righe.empty()) {
         scrivi(4, izl ? 70 : 61, "NESSUN RADAR NOTO", 4);
     } else {
-        fosforo_.disegna(t, 88, 41, "KM", static_cast<std::uint8_t>(C + 4), Allinea::destra);
-        fosforo_.disegna(t, 124, 41, "M²", static_cast<std::uint8_t>(C + 4), Allinea::destra);
+        // 0.80.1 (D44): la colonna KM sei punti più a sinistra e la firma con al più cinque lettere (`testo_firma`): fra le due resta sempre
+        // almeno una lettera vuota. Fino alla 0.80.0 «2436,2» arrivava a toccare i chilometri («PAR 102436,2»)
+        fosforo_.disegna(t, RCS_COLONNA_KM, 41, "KM", static_cast<std::uint8_t>(C + 4), Allinea::destra);
+        fosforo_.disegna(t, RCS_COLONNA_M2, 41, "M²", static_cast<std::uint8_t>(C + 4), Allinea::destra);
     }
     for (std::size_t i = 0; i < std::min<std::size_t>(righe.size(), izl ? 3 : 4); ++i) {
         const auto& r = righe[i];
         const int y = (izl ? 61 : 52) + static_cast<int>(i) * 9;
         scrivi(4, y, r.nome, 6);
-        fosforo_.disegna(t, 88, y, numero(r.dist / 1000.0, 0), static_cast<std::uint8_t>(C + 5), Allinea::destra);
-        fosforo_.disegna(t, 124, y, numero(r.sigma, r.sigma < 1.0 ? 2 : 1), static_cast<std::uint8_t>(C + (r.sigma < 0.1 ? 5 : 7)), Allinea::destra);
+        fosforo_.disegna(t, RCS_COLONNA_KM, y, numero(r.dist / 1000.0, 0), static_cast<std::uint8_t>(C + 5), Allinea::destra);
+        fosforo_.disegna(t, RCS_COLONNA_M2, y, testo_firma(r.sigma), static_cast<std::uint8_t>(C + (r.sigma < 0.1 ? 5 : 7)), Allinea::destra);
     }
 }
 

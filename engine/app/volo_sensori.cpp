@@ -727,16 +727,18 @@ void VoloProva::disegna_aria(Tela& t, const Camera& cam, const Rettangolo& r, co
             t.linea(x1, y1, x1 - static_cast<int>(std::lround(fx * 5.0 + fy * 4.0)), y1 - static_cast<int>(std::lround(fy * 5.0 - fx * 4.0)), chiaro);
         }
     }
-    // la distanza e la sua sorgente, dove ATT-ZEM scrive la sua: sotto il nastro della quota, sopra VY
-    if (agg && !(radar_c_e() && radar_bordo_.agganciata())) {
-        std::string riga = "D --";
+    disegna_radar_hud(t, cam, r, a);   // 0.80
+    // la distanza e la sua sorgente: una riga della zona del tiro, in basso a sinistra, dopo quella del radar se c'è (0.80.1: con IRST e radar
+    // agganciati insieme si leggono tutte e due; fino alla 0.80.0 quella dell'IRST spariva). Con la mira del cannone la distanza è già nella sua riga
+    const bool col_radar = radar_c_e() && radar_bordo_.agganciata();
+    if (agg && !(cannone_attivo() && mira_.attiva)) {
+        std::string riga = col_radar ? "" : "D --";
         if (agg->distanza_m > 0.0) riga = "D " + numero(agg->distanza_m / 1000.0, 2) + " Л";
         else
             for (const VoceAria& v : lista_aria(ARIA_TUTTI))
                 if (v.numero == agg->numero && v.distanza == Distanza::stimata) riga = "D " + numero(v.distanza_m / 1000.0, 0) + " З";
-        scritta_hud(t, fosforo_, r.x + r.w - 4, r.y + r.h - 54, riga, chiaro, Allinea::destra);
+        if (!riga.empty()) riga_tiro(riga, chiaro);
     }
-    disegna_radar_hud(t, cam, r, a);   // 0.80
     t.togli_ritaglio();
 }
 

@@ -60,6 +60,8 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **CALC** | Il calcolatore di navigazione | MFD AVI | 3, 4 |
 | **CAM** | Il campo da cambiare sulla pagina radio | MFD NAV | 4 |
 | **CAR**, **CARR.**, **CARR. EM.** | Carrello, carrello d'emergenza | MFD CONF, pann. | 3 |
+| **CABRATA AUTOM.** | Cabrata automatica del Relyef (fino alla 0.80.0 «CABRATA AUTOMATICA») | HUD | 3 |
+| **CANN** | Il cannone come arma della stazione, coi colpi: «CANN 150» e quattro barrette, i colpi in quarti | HUD | 3, §3.5; 9 |
 | **CART** | La carta sull'MFD sinistro | MFD | 2, 4 |
 | **CEL** | Sulla pagina AVI, torna alla cellula | MFD STAT | 3 |
 | **CEN**, **SPO** | Sulle carte: centra o sposta | MFD CART, PIAN | 4 |
@@ -172,6 +174,10 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **CAC**, **GRA**, **ELI**, **ALT**, **---** | Sulla lista aria, la classe riconosciuta: caccia, grandi, elicotteri, altri, nessuna. Il tipo non c'è mai | MFD ВОЗД. | 9 |
 | **TR**, **D** | Quante tracce nella lista; sull'HUD in ATT-VOZ la distanza del bersaglio agganciato | MFD ВОЗД., HUD | 9 |
 | **РЛС** | Il radar aria-aria (радиолокационная станция), dalla 0.80 | HUD, MFD ВОЗД., RCS | 9, §9.16 |
+| **ЯРК** | (яркость) La manopola della luminosità dell'HUD, sull'unità di proiezione (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
+| **СЕТ** | (сетка) La levetta della griglia sull'unità dell'HUD (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3; 9, §9.10 |
+| **Д/Н** | (день/ночь) Il filtro dell'HUD, giorno o notte (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
+| **ФКП** | (фотоконтрольный прибор) Il fotoregistratore dell'HUD: obiettivo e spia (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
 | **PUL SP**, **PUL GOT**, **PUL IZL** | Il pulsante del radar: spento, caldo e zitto, in emissione | pannello RADAR | 9, §9.16.1 |
 | **ГОТ**, **ИЗЛ** | (готов, излучение) Il radar pronto e zitto; il radar che emette. «ИЗЛ 1/3» con la potenza ridotta, «!» se è a tratti | HUD, MFD ВОЗД. | 9, §9.16.1 |
 | **ОБЗ**, **СНП**, **РНП**, **АТК** | I modi del radar: scoperta, inseguimento durante la scansione (dieci tracce), inseguimento continuo di un bersaglio, attacco | HUD, MFD ВОЗД. | 9, §9.16.2 |
@@ -187,3 +193,28 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 - Le scritte del banco di prova (`F11`) e quelle delle legende di riserva, che il cockpit disegna solo se l'MFD non ha
   ancora le sue: CONT, MARC, POS, PUL, CONTR. In volo non si vedono.
 - Le righe intere delle pagine e i messaggi dell'HUD e dell'Ekran: sono frasi, non sigle. Li spiegano i capitoli.
+
+## Sigle dell'HUD cambiate con la 0.80.1
+
+Col riordino dell'HUD (capitolo 3, §3.5) alcune scritte si sono accorciate, per stare nelle sedici lettere delle colonne basse o nelle
+dieci dell'angolo, e una è nuova.
+
+| Prima (0.80.0) | Adesso (0.80.1) | Dove |
+|---|---|---|
+| «ATT-ZEM KAB-500L ×2», una riga | «ATT-ZEM» e sotto «KAB-500L×2» (senza lo spazio prima di ×) | in alto a sinistra |
+| «VPU CANN 150» e il riquadro «ВПУ / ОТСЕЧКА 150 / CH» coi quarti | «VPU», «CANN 150» con quattro barrette; «ВПУ ОТСЕЧКА 150» e «SPORT. CH» (o AUT, APR; «VPU 7» o «VPU SP» accanto se il ВПУ non è pronto) | in alto a sinistra; stato |
+| «РЛС ИЗЛ ОБЗ 50/4» | «РЛС ИЗЛ ОБЗ» col settore disegnato accanto | stato, prima riga |
+| «SGANCIO TRA 00:37» | «SGANCIO TRA 0:37» | tiro |
+| «TORRETTA NON TIENE: CABRA» | «TORRETTA: CABRA» | tiro |
+| «ARMAMENTO DISINSERITO» (sull'HUD) | «ARM. DISINSERITO» | tiro |
+| «LUN −4,5K LAT +1,2K» | «LU−4,5K LA+1,2K», solo quando non sta in sedici lettere | tiro |
+| «FAB-500 M-62 15,6 S» | «CADUTA 15,6 S» (l'arma è scritta in alto a sinistra o nello stato) | tiro |
+| il riquadro dell'obiettivo: nome, «D 4,33», «T 00:52», «A+12 E−35», «MASCHERATA» | nome, «D 4,33 T 00:52», «A+12 E−35 MASCH» (lo stato in cinque lettere) | stato |
+| la lettera della sorgente da sola («В») | «DIST. В» | stato |
+| «SUOLO 100 DIRETTORE MOR» | «SUOLO 100 DIR. MOR» | stato |
+| «CABRATA AUTOMATICA» | «CABRATA AUTOM.» | stato |
+| «ФИ0 SENZA CERCATORE» | «ФИ0 SENZA CERC.» | stato |
+| «K» e «G» ai lati delle barre | «PRMG 4,0 K G» | tiro |
+| «VIR 1 600 M 600 KM/H CARR SU», una riga | due righe: «VIR 1 600 M», «600 KM/H CARR SU» | tiro |
+| «AUT? CODICE DI MISSIONE 1:23», una riga | due righe: «AUT? CODICE DI», «MISSIONE  1:23» | stato |
+| sulla pagina RCS «284,9», «2436,2» | da cento metri quadri in su senza decimali: «285», «2436» | MFD RCS |

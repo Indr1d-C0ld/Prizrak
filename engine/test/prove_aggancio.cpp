@@ -693,7 +693,11 @@ TEST_CASE("aggancio: sull'HUD le scritte fisse non entrano nella scala della pru
                         CAPTURE(vicino);
                         CHECK(urti_hud(v, t) == 0);
                         ++disegni;
-                        if (regola && st == 0 && !vicino && prua == 90.0) CHECK(scritta_con(v, "ATT-ZEM " + principale->d.nome));
+                        // 0.80.1: il modo in alto a sinistra e l'arma sulla sua riga (fino alla 0.80.0 una riga sola, «ATT-ZEM FAB-1500 M-54 ×2»)
+                        if (regola && st == 0 && !vicino && prua == 90.0) {
+                            CHECK(scritta_con(v, "ATT-ZEM"));
+                            CHECK(scritta_con(v, principale->d.nome + "×"));
+                        }
                         // il primo scatto (ВПУ) e la griglia (СЕТКА), poi di nuovo spenta
                         ComandiBanco p;
                         p.primo_scatto = true;
@@ -1305,32 +1309,34 @@ TEST_CASE("HUD: la marca della guida d'atterraggio e un avviso insieme non si so
                 if (q.testo == nome) return q.r;
             return Rettangolo{};
         };
-        // senza avviso la marca sta dov'è sempre stata: 48 punti sotto il centro delle barre, che è 20 punti sopra il centro del vetro
-        // (fin qui sulla riga c'era «GUIDA: …», che il registro ha appena scritto)
+        // 0.80.1: la marca è una riga della zona di stato, in basso a destra, con o senza avviso (fino alla 0.80.0 stava 48 punti sotto il centro
+        // delle barre e scendeva quando c'era un avviso)
+        const VoloProva::ZoneHud zone = VoloProva::zone_hud(campo);
         v.prova_avviso("");
         CHECK(urti_hud(v, t) == 0);
-        CHECK(riga_marca().y == campo.y + campo.h / 2 - 20 + VoloProva::MARCA_GUIDA_DY);
+        CHECK(dentro(riga_marca(), zone.stato));
+        const int y_senza = riga_marca().y;
         for (const std::string& s : avvisi) {
             CAPTURE(s);
             v.prova_avviso(s);
             CHECK(urti_hud(v, t) == 0);
             CHECK(scritta_con(v, nome));
-            CHECK_FALSE(urta(riga_marca(), v.quadrato_cursore_hud()));   // né sopra il quadrato del cursore
+            CHECK(riga_marca().y == y_senza);   // non si sposta più
+            CHECK(dentro(riga_marca(), zone.stato));
             CHECK(difetti_vetro(v, t, telaio) == 0);
             ++disegni;
         }
-        // la marca sta sotto l'ultima riga d'avviso, staccata
+        // l'avviso sta nella sua zona, dall'altra parte del vetro
         v.prova_avviso(avvisi[2]);
         v.disegna(t, 1.0, {});
         const auto righe = v.righe_avviso_hud(avvisi[2]);
-        int y_marca = -1, y_avviso = -1;
-        for (const auto& q : v.scritte_hud()) {
-            if (q.testo == nome) y_marca = q.r.y;
-            if (q.testo == righe.back()) y_avviso = q.r.y + q.r.h;
-        }
-        REQUIRE(y_marca > 0);
-        REQUIRE(y_avviso > 0);
-        CHECK(y_marca >= y_avviso + 2);
+        int trovate = 0;
+        for (const auto& q : v.scritte_hud())
+            if (std::find(righe.begin(), righe.end(), q.testo) != righe.end()) {
+                CHECK(dentro(q.r, zone.avvisi));
+                ++trovate;
+            }
+        CHECK(trovate == static_cast<int>(righe.size()));
         if (marca == 1) foto_0781(v, "frontale_guida_marca_avviso");
     }
     MESSAGE("HUD controllati con la marca della guida: ", disegni);

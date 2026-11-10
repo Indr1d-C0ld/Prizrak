@@ -64,7 +64,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `Ctrl` sinistro (`Left Ctrl`), tenuto | `primo_scatto` | il primo scatto da solo: modo ВПУ sull'HUD, lo sportello in AUTO si apre e si richiude 2 s dopo |
 | — (joystick e gamepad), tenuto | `grilletto_arma` | dalla 0.79 il grilletto unico della cloche: col ВПУ inserito è il grilletto del cannone, se no il pulsante di lancio e sgancio, una volta per pressione. Di serie sul grilletto del TCA e sul clic della levetta destra del gamepad; sulla tastiera non ha un tasto (ci sono `Alt` sinistro e `Spazio`), ma gli si può dare (§9.15.2) |
 | ``` ` ``` | `modo_vicino` | il combattimento vicino, in ciclo: ВС (la fascia verticale, aggancio da solo), ОПТ (il cerchio), ШЛЕМ (l'anello del casco), Фи0 (non ha un cercatore fino al nodo 81), niente. Porta l'HUD in ATT-VOZ; vuole l'IRST acceso (leva su `F9`). Capitolo 9, §9.14.4. Nei nastri di prima della 0.78: non collegato |
-| `\\` | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta |
+| `\\` | `griglia` | la griglia dell'HUD (СЕТКА), accesa o spenta. Dalla 0.80.1 anche col mouse, sulla levetta **СЕТ** dell'unità dell'HUD (capitolo 2, §2.3): nessun tasto nuovo |
 | `/` | `iff` | l'interrogazione IFF Parol', con l'IFF acceso: risponde solo chi ha il Parol', chi non risponde resta ignoto. **Emette** per un secondo a ogni pressione (capitolo 9, §9.14.6). Nei nastri di prima della 0.78: non collegata |
 
 ### Viste

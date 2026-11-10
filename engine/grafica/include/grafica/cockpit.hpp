@@ -33,6 +33,7 @@ struct EtichettaMfd {
 
 // Lo stato degli strumenti in un fotogramma (unità sovietiche: km/h, metri)
 struct StrumentiVolo {
+    bool hud_griglia = false, hud_registra = false;   // 0.80.1, i comandi sull'unità dell'HUD: la griglia inserita, il registratore che prende immagini
     double o2_bar = 120.0;      // la bombola dell'ossigeno
     bool o2_flusso = true;      // la spia, al ritmo del respiro
     double velocita_kmh = 0.0, mach = 0.0, quota_m = 0.0, quota_radar_m = 0.0, variometro_ms = 0.0;

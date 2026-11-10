@@ -51,6 +51,7 @@ struct EsitoProve {
 class RegistroProve {
 public:
     bool aggiungi(int grado, ParteProva chi, double t, const std::string& chiave, const std::string& testo);   // falso se c'era già
+    bool alza(const std::string& chiave, int grado, const std::string& testo);   // 0.80.1: la stessa prova, diventata più pesante; falso se non c'è o lo era già
     const std::vector<Indizio>& indizi() const { return indizi_; }
     bool ha(int grado, ParteProva chi) const;
     bool ha_chiave(const std::string& prefisso) const;

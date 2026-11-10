@@ -81,6 +81,8 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **HUD** | Visore a testa alta collimato all'infinito |
 | **Combinatore** | Il vetro dell'HUD: la lastra inclinata che lascia passare il mondo e riflette verso il pilota la simbologia del collimatore, così le due cose si vedono insieme. Sul Prizrak è disegnato dalla 0.78.1, sul modello dell'ILS-31 (forma e misure PROPOSTA DI GIOCO) |
 | **Vetro dell'HUD** | Il combinatore visto dal pilota: bordo alto, due montanti, traversa e bracci verso l'unità di proiezione. Coincide col campo dell'HUD (26,4° per 24,9°, 12,4° sotto l'asse): fuori non c'è simbologia, e il cursore si ferma a −11,5° (volume 1, §2.3 e §3.5) |
+| **Zone dell'HUD** | Dalla 0.80.1 le scritte dell'HUD hanno posti fissi, uguali in ogni modo: modo e arma in alto a sinistra, rotta in alto a destra, i valori del volo sopra i nastri, tiro e avvisi in basso a sinistra, stato e voce in basso a destra. Il centro è solo dei simboli (volume 1, §3.5) |
+| **Unità di proiezione dell'HUD** | La scatola sulla palpebra da cui salgono i bracci del vetro. Dalla 0.80.1 la sua faccia porta i comandi dell'HUD, da usare col mouse: luminosità (ЯРК), griglia (СЕТ), filtro di giorno e di notte (Д/Н), fotoregistratore (ФКП). Scelta e disposizione sono PROPOSTA DI GIOCO (volume 1, §2.3) |
 | **Indice di sgancio** | Sull'HUD, il cerchio dove cadrebbe ora la bomba e lo scarto dal bersaglio; dice quando sganciare |
 | **IADS** | Difesa aerea integrata: radar, comandi, missili e caccia in rete |
 | **IFF** | Identificazione amico o nemico; sul Prizrak il sistema Parol' |

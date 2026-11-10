@@ -695,7 +695,6 @@ void VoloProva::disegna_mira_cannone(Tela& t, const Camera& cam, const Rettangol
     // Solo disegno. La croce mobile con la scala circolare della distanza (aria, con la traccia), la дорожка (aria, senza), la marca contro terra;
     // la sorgente e la distanza; «ПАУЗА». Ogni punto è il proietto del gioco fatto volare da adesso
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
-    const int cx = r.x + r.w / 2;
     const auto proietta = [&](const std::array<double, 3>& p, int& sx, int& sy) {
         const V3 q = cam.in_camera({p[0], p[1], p[2]});
         if (q.z < 1.0) return false;
@@ -766,15 +765,11 @@ void VoloProva::disegna_mira_cannone(Tela& t, const Camera& cam, const Rettangol
         }
         if (mira_.sorgente != SorgenteDistanza::fissa) riga += " " + numero(mira_.distanza_m, 0);
     }
-    // la sorgente e la distanza, poi «ПАУЗА»: sotto il riquadro del ВПУ, nella prima riga libera
-    const auto libera = [&](const Carattere& f, const std::string& s, int y) {
-        for (int k = 0; k < 6; ++k, y += 10)
-            if (scritta_libera(rettangolo_scritta(f, cx, y, s, Allinea::centro))) return y;
-        return -1;
-    };
-    if (const int y = libera(fosforo_, riga, r.y + 88); y >= 0) scritta_hud(t, fosforo_, cx, y, riga, verde, Allinea::centro);
-    if (cannone_.in_pausa() && (passi_ / 10) % 2 == 0)
-        if (const int y = libera(fosforo_, "ПАУЗА", r.y + 98); y >= 0) scritta_hud(t, fosforo_, cx, y, "ПАУЗА", chiaro, Allinea::centro);
+    // la sorgente e la distanza, poi «ПАУЗА»: le prime righe della zona del tiro, in basso a sinistra (0.80.1; fino alla 0.80.0 al centro, sotto
+    // il riquadro del ВПУ)
+    (void)r;
+    riga_tiro(riga, verde);
+    if (cannone_.in_pausa() && (passi_ / 10) % 2 == 0) riga_tiro("ПАУЗА", chiaro);
 }
 
 void VoloProva::pagina_arma_cannone() {

@@ -351,7 +351,9 @@ void VoloProva::pagina_quadro_radar() {
 
 void VoloProva::disegna_radar_hud(Tela& t, const Camera& cam, const Rettangolo& r, const Posa& a) {
     // ATT-VOZ col radar, solo disegno e il minimo (08 §5.1): gli echi come trattini, le tracce di СНП come quadretti aperti, la marca
-    // dell'agganciato se non c'è già quella dell'IRST, la distanza con la lettera Р. Il settore, il modo e l'emissione stanno nella colonna di stato
+    // dell'agganciato, la distanza con la lettera Р. Il settore, il modo e l'emissione stanno nella riga di stato del radar.
+    // 0.80.1: una marca per sensore. Quella del radar è un quadrato, quella dell'IRST un cerchio: agganciati tutti e due sullo stesso bersaglio
+    // si vede il cerchio nel quadrato (fino alla 0.80.0 la marca del radar, uguale all'altra, non si disegnava se c'era quella dell'IRST)
     if (!radar_c_e()) return;
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
     const int cx = r.x + r.w / 2, cy = r.y + r.h / 2;
@@ -378,19 +380,14 @@ void VoloProva::disegna_radar_hud(Tela& t, const Camera& cam, const Rettangolo& 
         }
     }
     if (!agg) return;
-    if (!irst_.agganciata() && (agg->stato != StatoTraccia::memoria || (passi_ / 8) % 2 == 0)) {
+    if (agg->stato != StatoTraccia::memoria || (passi_ / 8) % 2 == 0) {
         int sx = cx, sy = cy;
         const bool davanti = proietta(agg->dir, sx, sy);
-        if (davanti && sx >= r.x + 10 && sx < r.x + r.w - 10 && sy >= r.y + 10 && sy < r.y + r.h - 10) {
-            for (int k = 0; k < 28; ++k) {
-                const double an = k * 2.0 * std::numbers::pi / 28.0;
-                t.pixel(sx + static_cast<int>(std::lround(7.0 * std::cos(an))), sy + static_cast<int>(std::lround(7.0 * std::sin(an))), chiaro);
-            }
-            t.linea_orizzontale(sx - 12, sx - 9, sy, chiaro);
-            t.linea_orizzontale(sx + 9, sx + 12, sy, chiaro);
-            t.linea_verticale(sx, sy - 12, sy - 9, chiaro);
-            t.linea_verticale(sx, sy + 9, sy + 12, chiaro);
-            t.rettangolo_pieno(sx - 1, sy - 1, 3, 3, chiaro);   // il radar misura
+        if (davanti && sx >= r.x + 12 && sx < r.x + r.w - 12 && sy >= r.y + 12 && sy < r.y + r.h - 12) {
+            t.cornice(sx - 10, sy - 10, 21, 21, chiaro);
+            if (!irst_.agganciata()) t.rettangolo_pieno(sx - 1, sy - 1, 3, 3, chiaro);   // il radar misura
+        } else if (irst_.agganciata()) {
+            // fuori dal vetro la freccia è già quella dell'IRST
         } else {
             const auto c = aereo_.verso_corpo(agg->dir);
             double fx = c[1], fy = c[2];
@@ -403,8 +400,8 @@ void VoloProva::disegna_radar_hud(Tela& t, const Camera& cam, const Rettangolo& 
             t.linea(x1, y1, x1 - static_cast<int>(std::lround(fx * 5.0 + fy * 4.0)), y1 - static_cast<int>(std::lround(fy * 5.0 - fx * 4.0)), chiaro);
         }
     }
-    // la distanza del radar, dove ATT-VOZ scrive la sua: sotto il nastro della quota, sopra VY
-    if (agg->stato == StatoTraccia::agganciato) scritta_hud(t, fosforo_, r.x + r.w - 4, r.y + r.h - 54, "D " + numero(agg->distanza_m / 1000.0, agg->distanza_m < 10000.0 ? 2 : 1) + " Р", chiaro, Allinea::destra);
+    // la distanza del radar: la prima riga della zona del tiro (con la mira del cannone è già nella sua riga, «Р 905»)
+    if (agg->stato == StatoTraccia::agganciato && !(cannone_attivo() && mira_.attiva)) riga_tiro("D " + numero(agg->distanza_m / 1000.0, agg->distanza_m < 10000.0 ? 2 : 1) + " Р", chiaro);
 }
 
 }  // namespace prizrak

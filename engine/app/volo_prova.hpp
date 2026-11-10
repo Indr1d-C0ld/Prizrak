@@ -362,7 +362,25 @@ public:
         int x = 0, y = 0;
         std::uint8_t colore = 0;
         Allinea al = Allinea::sinistra;
+        char zona = 0;                  // 0.80.1: la zona dell'HUD che la tiene (ZonaHud), 0 per i riquadri e le scritte delle scale
     };
+    // 0.80.1, il disegno d'insieme dell'HUD: le zone fisse, uguali in ogni modo (volo_hud.cpp, `zone_hud`). Solo disegno.
+    //   modo    in alto a sinistra: il modo, l'arma della stazione, e sotto il consenso (ПР, ОТВ, SGANCIO)
+    //   rotta   in alto a destra: il punto di rotta e il bersaglio scelto
+    //   dati_s  sopra il nastro della velocità: manetta, Mach, g          dati_d  sopra il nastro della quota: carburante, variometro, radioaltimetro
+    //   tiro    in basso a sinistra, tre righe: mira, sgancio, guida d'atterraggio
+    //   avvisi  in basso a sinistra, sotto il tiro: cinque righe di sedici lettere
+    //   stato   in basso a destra: le righe di stato dei sensori e dell'arma (prima il radar che emette)
+    //   voce    l'ultima riga a destra: la frase della voce di bordo
+    //   centro  fra i nastri e, sotto, il canale fra le due colonne: la simbologia. Nessuna scritta
+    struct ZoneHud {
+        Rettangolo modo, rotta, dati_s, dati_d, tiro, avvisi, stato, voce, centro, canale;
+    };
+    static ZoneHud zone_hud(const Rettangolo& vetro);
+    int righe_hud_scartate() const { return hud_scartate_; }
+    // la pagina RCS (0.80.1, D44): dove finiscono le colonne KM e M², e come si scrive la firma perché non si tocchino mai
+    static constexpr int RCS_COLONNA_KM = 82, RCS_COLONNA_M2 = 124;
+    static std::string testo_firma(double sigma_m2);   // le righe di stato che nell'ultimo disegno non hanno trovato posto
     struct ScalaHud {                              // le scale fisse dell'HUD dell'ultimo disegno (0.78, D30): le scritte non ci stanno sopra
         Rettangolo r;
         std::string nome;
@@ -374,12 +392,13 @@ public:
     // In ПРГ sta a sinistra della scala della distanza, che è a 61 punti dal bordo destro: 28 lettere per riga, fino a quattro righe
     // Dalla 0.78 (D30) l'avviso sta fra i due nastri di velocità e quota, che prima attraversava: 24 lettere per riga, fino a cinque righe; in ПРГ
     // fra il nastro della velocità e la scala della distanza, 20 lettere e sei righe
-    static constexpr std::size_t AVVISO_LETTERE = 24, AVVISO_RIGHE = 5, AVVISO_LETTERE_PRG = 20, AVVISO_RIGHE_PRG = 6;
+    // Dalla 0.80.1 (D33) l'avviso sta nella sua zona, in basso a sinistra, fuori dal centro e dalla fascia di ВС: 16 lettere per riga, fino a cinque
+    // righe, uguale in ogni modo (le costanti del ПРГ restano, coi valori degli altri modi)
+    static constexpr std::size_t AVVISO_LETTERE = 16, AVVISO_RIGHE = 5, AVVISO_LETTERE_PRG = 16, AVVISO_RIGHE_PRG = 5;
     static constexpr int NASTRO_VEL_X = 40, NASTRO_QUOTA_DA_DESTRA = 45;   // dove stanno le linee dei due nastri, dai bordi del vetro
     static constexpr int PRG_SCALA_DA_DESTRA = 61;
-    // la marca della guida d'atterraggio («ESTERNO», «INTERNO»): tanti punti sotto il centro delle barre. Dalla 0.78.1 (D33) con un avviso o col
-    // cursore lì sotto scende di dieci punti alla volta (volo_hud.cpp)
-    static constexpr int MARCA_GUIDA_DY = 48;
+    // la marca della guida d'atterraggio («ESTERNO», «INTERNO»): dalla 0.80.1 è una riga della zona di stato, in chiaro (fino alla 0.80.0 stava
+    // sotto le barre, al centro)
     int marca_guida() const { return marker_; }   // 0 niente, 1 esterno, 2 interno
     std::vector<std::string> righe_avviso_hud(const std::string& s) const;   // come le scrive l'HUD nel modo di adesso
     // per le prove: un avviso sulla riga dell'HUD senza passare dal registro; il vetro e il quadrato del cursore dell'ultimo disegno (vuoto se non c'è)
@@ -531,6 +550,7 @@ public:
     int barre_radar() const { return rb_barre_; }
     SaluteRadar salute_radar() const { return rb_salute_; }
     double radar_emesso_s() const { return rb_emesso_s_; }
+    std::uint64_t seme_sortita() const { return seme_sortita_; }   // per le prove (0.80.1): da lì vengono le estrazioni del guasto del radar
     double radar_aggancio_s() const { return rb_aggancio_s_; }
     // chi è stato agganciato dal radar, e per quanti secondi: lo «sa». Il gancio per gli RWR dei caccia NATO del nodo 82
     const std::map<int, double>& agganciati_dal_radar() const { return rb_agganciati_; }
@@ -1820,7 +1840,23 @@ private:
     void pagina_aria();
     std::vector<ScalaHud> scale_hud_;
     std::vector<ScrittaHud> numeri_becc_;
-    mutable int avviso_alto_y_ = 0;                // solo disegno: dove comincia il blocco dell'avviso, perché la frase della voce gli stia sopra
+    // 0.80.1, solo disegno: le righe che le parti dell'HUD lasciano per le zone, impaginate alla fine di `disegna_hud`
+    struct RigaHud {
+        std::string testo;
+        std::uint8_t colore = 0;
+        int icona = 0;   // bit 0: il settore del radar accanto alla scritta; bit 1: il segno dell'emissione che lampeggia davanti
+    };
+    mutable std::vector<RigaHud> hud_tiro_, hud_stato_, hud_stato_prima_;
+    mutable std::string hud_voce_;
+    mutable std::vector<std::array<int, 2>> hud_icone_, hud_lampi_;
+    Rettangolo hud_barra_avviso_;
+    mutable bool hud_pr_ = false, hud_otv_ = false, hud_sgancio_ = false;
+    mutable int hud_scartate_ = 0;
+    void riga_tiro(const std::string& s, std::uint8_t c) const { hud_tiro_.push_back({s, c, 0}); }
+    void riga_stato(const std::string& s, std::uint8_t c, int icona = 0) const { hud_stato_.push_back({s, c, icona}); }
+    void impagina_hud(Tela& t, const Rettangolo& r, const std::string& modo, const std::string& arma, int quarti, const std::vector<std::string>& rotta,
+                      const std::vector<std::string>& avviso);
+    void icona_settore_radar(Tela& t, int x, int y) const;
     double lungo_libera_ = 1e9;                // lungo la rotta, quanto manca alla caduta prevista sul designato: vicino si conta a ogni passo
     std::uint64_t seme_sortita_ = 1986;
     VentoMisurato vento_mis_;

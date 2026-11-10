@@ -485,7 +485,7 @@ void VoloProva::disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r) {
     };
     t.imposta_ritaglio(r);
     const int acceso = localizzatore_acceso();
-    if (acceso == 0) scritta_hud(t, fosforo_, r.x + r.w / 2, r.y + r.h - 44, "LOCALIZZ. SPENTO", verde, Allinea::centro);
+    if (acceso == 0) riga_tiro("LOCALIZZ. SPENTO", verde);   // 0.80.1: nella zona del tiro
     for (const Emettitore& e : localizzatore_.sentiti()) {
         int x = 0, y = 0;
         if (!proietta_corpo(std::clamp(e.az, -CursoreHud::AZ_MAX, CursoreHud::AZ_MAX), std::clamp(e.el, PRG_EL_MIN_DEG, CursoreHud::EL_MAX), x, y)) continue;
@@ -513,7 +513,8 @@ void VoloProva::disegna_prg(Tela& t, const Camera& cam, const Rettangolo& r) {
     }
     // la scala della distanza: 0–80 km, la massima di lancio come una tacca lunga, la distanza stimata come un triangolo. Sta fra la scala di
     // beccheggio e il nastro della quota (che è a r.w − 45), sotto ПР: più a destra copriva la quota
-    const int x0 = r.x + r.w - PRG_SCALA_DA_DESTRA, y0 = r.y + 78, h = 80;
+    // 0.80.1: dodici punti più su, perché finisca sopra le righe basse (da r.y + 78)
+    const int x0 = r.x + r.w - PRG_SCALA_DA_DESTRA, y0 = r.y + 66, h = 80;
     const double km_max = 80.0;
     scritte_hud_.push_back({{x0 - 6, y0 - 3, 13, h + 7}, "scala ПРГ"});
     scale_hud_.push_back({{x0 - 6, y0 - 3, 13, h + 7}, "scala del ПРГ"});   // il suo rettangolo: le scritte e i numeri della scala di beccheggio la evitano

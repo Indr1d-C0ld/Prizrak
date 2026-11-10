@@ -551,11 +551,45 @@ void disegna_calotta(Pennello& p, const Cockpit::Calotta& k, Rettangolo m, doubl
 constexpr int VETRO_MONTANTE = 2, VETRO_BORDO_ALTO = 2, VETRO_TRAVERSA = 2;   // punti di telaio fuori dal campo, per parte (PROPOSTA DI GIOCO)
 constexpr int VETRO_HUD_LUCE = 22, VETRO_HUD_CIELO = 1, VETRO_HUD_RETINO = 6;   // la tinta: livello di luce, gradini di cielo, punti su 16 (come il parabrezza)
 constexpr int FUORI_BASSO_RIGA = 118;                                           // la prima riga del frontale che si vede guardando in basso (F7)
-void unita_hud(Pennello& p, int base, int dy, const Rettangolo& v) {
+// 0.80.1: la faccia dell'unità verso il pilota porta i comandi dell'HUD (`f`: dove, Cockpit::zona(vista, "unita_hud"); vuota: non si disegnano).
+// Che cosa portasse davvero il frontale dell'ILS-31 non si è trovato in fonte pubblica (una ricerca in rete, il 10/11/2026): la scelta e la
+// disposizione sono PROPOSTA DI GIOCO. Da sinistra: la manopola della luminosità (ЯРК, quattro posizioni), l'interruttore della griglia (СЕТ),
+// il filtro di giorno e di notte (Д/Н), l'obiettivo del fotoregistratore con la sua spia (ФКП)
+void comandi_unita_hud(Pennello& p, const Rettangolo& f, const StrumentiVolo& s) {
+    if (f.w <= 0) return;
+    const int x = f.x, y = f.y;
+    const auto etichetta = [&](int cx, std::string_view t) { p.scrivi(p.f.fos, cx, y + 1, t, NERI + 5, Allinea::centro); };
+    // la manopola: un disco con l'indice, da −120° a +120°
+    etichetta(x + 16, "ЯРК");
+    p.disco(x + 16, y + 19, 7, NERI + 2);
+    p.cerchio(x + 16, y + 19, 7, NERI + 4);
+    const double an = rad(-120.0 + 80.0 * std::clamp(s.posizione("hud_lum"), 0, 3));
+    p.linea(x + 16, y + 19, x + 16 + 6.0 * std::sin(an), y + 19 - 6.0 * std::cos(an), CREMA);
+    // i due interruttori a levetta: su è inserito (la griglia) e notte (il filtro)
+    const auto levetta = [&](int cx, bool su) {
+        p.riempi(cx - 3, y + 12, 7, 15, NERI);
+        p.cornice(cx - 3, y + 12, 7, 15, NERI + 4);
+        p.riempi(cx - 1, su ? y + 13 : y + 20, 3, 6, CREMA);
+    };
+    etichetta(x + 46, "СЕТ");
+    levetta(x + 46, s.hud_griglia);
+    etichetta(x + 76, "Д/Н");
+    levetta(x + 76, s.posizione("hud_filtro") != 0);
+    // l'obiettivo del fotoregistratore e la spia: rossa accesa quando prende immagini
+    etichetta(x + 110, "ФКП");
+    p.disco(x + 104, y + 19, 6, NERI);
+    p.cerchio(x + 104, y + 19, 6, NERI + 4);
+    p.disco(x + 104, y + 19, 2, SUKHOI + 2);
+    p.punto(x + 102, y + 17, SUKHOI + 5);
+    p.disco(x + 121, y + 19, 2, spia(ROSSO, s.hud_registra ? ACCESO : SPENTO));
+}
+
+void unita_hud(Pennello& p, int base, int dy, const Rettangolo& v, const Rettangolo& faccia = {}, const StrumentiVolo* strumenti = nullptr) {
     const auto Y = [dy](double y) { return y + dy; };
     const double b = base;
     p.poligono({{244, Y(b)}, {252, Y(b - 34)}, {388, Y(b - 34)}, {396, Y(b)}}, NERI + 1);
     p.linea(252, Y(b - 34), 388, Y(b - 34), NERI + 3);
+    if (strumenti) comandi_unita_hud(p, faccia, *strumenti);
     if (v.w <= 0) return;
     const int x0 = v.x, x1 = v.x + v.w - 1, y0 = v.y, y1 = v.y + v.h - 1;
     // il bordo alto: il filo chiaro della lastra e il suo spessore; gli angoli restano smussati, perché i montanti cominciano una riga sotto
@@ -1250,6 +1284,10 @@ Rettangolo Cockpit::zona(std::string_view vista_id, std::string_view zona_id) co
     if (const Vista* v = vista(vista_id))
         for (const auto& z : v->zone)
             if (z.id == zona_id) return z.r;
+    // 0.80.1: la faccia dell'unità dell'HUD coi suoi comandi. Non è nel file delle viste: sta in fondo al «mondo», sotto il vetro, dove l'unità
+    // si vede (frontale e vista alta; guardando in basso, F7, l'unità è sotto il bordo e non si vede)
+    if (zona_id == "unita_hud" && (vista_id == "frontale" || vista_id == "alta"))
+        if (const Rettangolo m = zona(vista_id, "mondo"); m.w > 0) return {254, m.y + m.h - 31, 132, 30};
     return {0, 0, 0, 0};
 }
 
@@ -1508,6 +1546,11 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"ossigeno", "nastro", 344, 36, 110, 14},
         {"ossigeno", "reg", 490, 30, 20, 40, T::leva, 2, 1},
         {"ossigeno", "segna", 530, 40, 44, 16, T::pulsante},
+        // 0.80.1: i comandi sulla faccia dell'unità dell'HUD (frontale e vista alta). PROPOSTA DI GIOCO: vedi comandi_unita_hud
+        {"unita_hud", "hud_lum", 4, 9, 24, 21, T::rotante, 4, 3},     // la luminosità: di serie piena. Solo disegno
+        {"unita_hud", "hud_setka", 36, 9, 20, 21, T::pulsante},       // la griglia: lo stato lo tiene il volo, come il tasto
+        {"unita_hud", "hud_filtro", 66, 9, 20, 21, T::leva, 2, 0},    // il filtro: giorno, notte. Solo disegno
+        {"unita_hud", "hud_fkp", 94, 9, 34, 21},                      // l'obiettivo e la spia del fotoregistratore: si leggono
         // le strisce delle viste che non hanno il pannello
         {"striscia", "striscia", 0, 0, 0, 0},
     };
@@ -1610,13 +1653,13 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
     if (vista_id == "frontale") {
         const Rettangolo m = Z("mondo");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id));
+        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
     } else if (vista_id == "alta") {
         const Rettangolo m = Z("mondo");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
-        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id));
+        unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
         striscia_alta(p, Z("striscia"), s);
     } else if (vista_id == "fianco_s" || vista_id == "fianco_d") {

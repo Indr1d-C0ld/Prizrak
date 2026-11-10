@@ -394,10 +394,12 @@ void VoloProva::disegna_autenticazione(Tela& t, const Rettangolo& r) const {
     const auto chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
     char b[32];
     const int resta = std::max(0, static_cast<int>(auth_.scade_fra(static_cast<double>(passi_) / 60.0)));
-    if (auth_.chiede_secondo()) std::snprintf(b, sizeof b, "AUT? EMERGENZA, SFIDA %d  %d:%02d", auth_.sfida(), resta / 60, resta % 60);
-    else std::snprintf(b, sizeof b, "AUT? CODICE DI MISSIONE  %d:%02d", resta / 60, resta % 60);
-    // sotto la fascia della prua (fino alla 0.76.0 a r.y + 28, dentro)
-    scritta_hud(t, fosforo_, r.x + r.w / 2, r.y + 34, b, chiaro, Allinea::centro);
+    // 0.80.1: due righe di stato, in chiaro, in testa (fino alla 0.80.0 una riga sola sotto la fascia della prua, sopra l'arco dell'inclinazione)
+    (void)t, (void)r;
+    if (auth_.chiede_secondo()) std::snprintf(b, sizeof b, "SFIDA %d  %d:%02d", auth_.sfida(), resta / 60, resta % 60);
+    else std::snprintf(b, sizeof b, "MISSIONE  %d:%02d", resta / 60, resta % 60);
+    hud_stato_prima_.push_back({auth_.chiede_secondo() ? "AUT? EMERGENZA" : "AUT? CODICE DI", chiaro, 0});
+    hud_stato_prima_.push_back({b, chiaro, 0});
 }
 
 namespace {

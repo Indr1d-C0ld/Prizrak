@@ -618,6 +618,9 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     if (id == "pot_rid" && radar_c_e()) annota(pannello("pot_rid") != 0 ? "POTENZA RIDOTTA: RADAR E RADAR METEO A UN TERZO" : "POTENZA PIENA");   // 0.80
     else if (id == "pot_rid") non_collegato("POTENZA RIDOTTA");
     if (id == "pul") comando_pul();   // 0.80: il radar aria-aria
+    // 0.80.1: l'interruttore della griglia sull'unità dell'HUD passa dalla strada del tasto, bit 57. Luminosità e filtro (`hud_lum`, `hud_filtro`)
+    // tengono da soli la loro posizione e li legge solo il disegno dell'HUD. Coi nastri di prima lì non c'era niente da premere: regola correzioni_0801
+    if (id == "hud_setka" && regole_.correzioni_0801) c.griglia = true;
     if (id == "test") annota(avionica_.funziona(Avionica::spo15) ? "SPO-15: PROVA, SANO" : "SPO-15: PROVA, NON RISPONDE");
     // IFF e radio
     if (id == "iff_pericolo" && regole_.radar_080) comando_iff_pericolo();   // 0.80
@@ -714,6 +717,7 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "o2") return "OSSIGENO: " + std::to_string(std::lround(s.o2_bar)) + " BAR RESTANO";
     if (id == "flusso") return o2_passa() ? "FLUSSO DELL'OSSIGENO: REGOLARE" : "FLUSSO DELL'OSSIGENO: NIENTE";
     if (id == "nastro") return s.nastro + ": DALL'INIZIO DEL VOLO. IL REPLAY VIENE DA QUI";
+    if (id == "hud_fkp") return s.hud_registra ? "SPIA ACCESA, PRENDE IMMAGINI" : "SPIA SPENTA, NON REGISTRA";   // 0.80.1
     if (id == "firma") return "FIRMA: QUANTO SEI GRANDE PER IL RADAR PIÙ VICINO, DA DOVE TI GUARDA LUI. SALE CON BAIE, TORRETTA, SPORTELLO E DANNI";
     if (id == "spo15") return s.spo_contatto ? "SPO-15: " + (s.spo_tipo.empty() ? std::string("RADAR") : s.spo_tipo) + " A " + numeri(s.spo_rilevamento_deg) + "°" + (s.spo_aggancio ? ", TI HA AGGANCIATO" : "") : "SPO-15: NESSUN RADAR TI ILLUMINA";
     if (id == "striscia") return "VELOCITÀ " + numeri(s.velocita_kmh) + " KM/H, QUOTA " + numeri(s.quota_m) + " M, CARBURANTE " + numeri(s.carburante_kg) + " KG";
@@ -768,6 +772,7 @@ std::string VoloProva::funzione_strumento(const std::string& id) {
         {"o2", "MANOMETRO DELL'OSSIGENO. MANUALE 3.12"},
         {"flusso", "SPIA DEL FLUSSO DI OSSIGENO. MANUALE 2.9"},
         {"nastro", "REGISTRATORE: IL TEMPO DEL NASTRO. MANUALE 2.9"},
+        {"hud_fkp", "ФКП, IL FOTOREGISTRATORE DELL'HUD: L'OBIETTIVO E LA SPIA. MANUALE 2.9"},
         {"firma", "INDICATORE DI FIRMA, SETTORE PER SETTORE. MANUALE, CAPITOLO 6"},
         {"spo15", "SPO-15, L'AVVISATORE RADAR: DA DOVE TI ILLUMINANO E DI CHE TIPO È IL RADAR. MANUALE, CAPITOLO 6"},
         {"cloche", "CLOCHE. MANUALE 3.2"},
@@ -866,6 +871,9 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"settore", "SETTORE DEL RADAR METEO: LARGO O STRETTO"},
         {"pot_rid", "POTENZA RIDOTTA: SU, IL RADAR METEO EMETTE 3 KW INVECE DI 9 IN OGNI MODO, COME IN RID, E IL RADAR ARIA-ARIA UN TERZO DELLA POTENZA: VEDONO MENO LONTANO, E LI SI SENTE MENO"},
         {"pul", "PUL, IL RADAR ARIA-ARIA: SPENTO, GOT (CALDO E ZITTO: EMETTE SOLO PER UN AGGANCIO CHIESTO DA IRST, CASCO O ОПТ), IZL (CERCA ED EMETTE). CHI ASCOLTA LO SENTE DA LONTANO. MODO, SETTORE E BARRE SULLA PAGINA ВОЗД. (MEN). MANUALE 9.16"},
+        {"hud_lum", "ЯРК, LUMINOSITÀ DELL'HUD: QUATTRO POSIZIONI, A DESTRA PIÙ CHIARO. DI NOTTE SI ABBASSA. CAMBIA SOLO QUEL CHE SI VEDE"},
+        {"hud_setka", "СЕТ, LA GRIGLIA (СЕТКА) AL POSTO DELLA MIRA CALCOLATA, COME IL TASTO DELLA GRIGLIA"},
+        {"hud_filtro", "Д/Н, FILTRO DELL'HUD: GIÙ GIORNO, SU NOTTE (SIMBOLOGIA PIÙ SCURA E SENZA IL BORDO). CAMBIA SOLO QUEL CHE SI VEDE"},
         {"terreno", "RELYEF: IL RADAR CHE SEGUE IL TERRENO. COL COPERCHIO CHIUSO È STACCATO, COME SULLA PAGINA AVI"},
         {"disturbo", "DISTURBO:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
         {"localizz", "LOCALIZZATORE: SPENTO, LA PRIMA, LA SECONDA O TUTTE E DUE LE SOTTOBANDE MONTATE A TERRA. SENTE I RADAR ACCESI DAVANTI, ±30°, PER LA KH-58: MODO ПРГ SULL'HUD. NON EMETTE"},

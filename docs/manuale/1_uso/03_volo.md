@@ -52,7 +52,7 @@ centro quando lo lasciate. Gli assi e i tasti si cambiano dalle opzioni, schede 
   orizzontale. È il pulsante da premere quando non sapete più dov'è il cielo.
 - **Quota barometrica** (`Q`): livella le ali e tiene la quota del momento in cui lo inserite.
 - Se muovete la cloche oltre una piccola soglia, l'autopilota si scollega: comandate voi.
-- L'HUD mostra il modo inserito in alto a sinistra (**SAU ORIZZ**, **SAU QUOTA**, **SAU CERCHIO** col raggio, **SAU IPPODROMO**, **SAU ROTTA**, e sotto **SUOLO** con l'altezza e la regolazione se segue il terreno, o **CABRATA AUTOMATICA**) e la quota impostata sul nastro della quota.
+- L'HUD mostra il modo inserito fra le righe di stato, in basso a destra (**SAU ORIZZ**, **SAU QUOTA**, **SAU CERCHIO** col raggio, **SAU IPPODROMO**, **SAU ROTTA**, e sotto **SUOLO** con l'altezza e la regolazione se segue il terreno, o **CABRATA AUTOM.**) e la quota impostata sul nastro della quota.
 
 ### 3.4.1 La pagina SAU
 
@@ -152,43 +152,78 @@ Con l'HUD spento o guasto la lastra resta vuota: si vola con gli strumenti della
 
 Il modo è scritto in alto a sinistra, e lo decide il sistema d'arma. Fino alla 0.75 erano due: **NAV**, e **ATT** quando la torretta è fuori e sana. Dalla 0.76 lo decide l'arma della stazione scelta: NAV, **ATT-ZEM**, **ATT-VOZ**, **ВПУ** e la griglia **СЕТКА** (capitolo 9, §9.10). Dalla 0.77, con la Kh-58 sulla stazione, c'è il modo **ПРГ** (capitolo 9, §9.13.4). Dalla 0.78 **ATT-VOZ** ha i sensori d'aria: ci si entra anche con un modo di combattimento vicino, tasto `` ` `` (capitolo 9, §9.14).
 
-Dalla 0.79 in **ВПУ**, e con la stazione CAN e il ВПУ inserito anche in ATT-ZEM e ATT-VOZ, l'HUD porta la **mira del cannone**: la croce mobile con l'arco della distanza, la дорожка o la marca contro terra, la lettera della sorgente con la distanza, i colpi in quarti e in numero, lo sportello (CH, AUT, APR), **ПАУЗА** quando il sistema di tiro sospende il fuoco, ПР e ОТВ ai lati del riquadro (capitolo 9, §9.15.6).
+Dalla 0.79 in **ВПУ**, e con la stazione CAN e il ВПУ inserito anche in ATT-ZEM e ATT-VOZ, l'HUD porta la **mira del cannone**: la croce mobile con l'arco della distanza, la дорожка o la marca contro terra, la lettera della sorgente con la distanza, i colpi in quarti e in numero, lo sportello (CH, AUT, APR), **ПАУЗА** quando il sistema di tiro sospende il fuoco, ПР e ОТВ (capitolo 9, §9.15.6). Dalla 0.80.1 le scritte del cannone stanno nelle zone di tutte le altre (qui sotto): non c'è più il riquadro al centro.
 
-| Dove | Che cosa |
+**Le zone del vetro** (*correzione 0.80.1*). Fino alla 0.80.0 ogni modo metteva le sue scritte dove trovava posto, e col cannone, il radar,
+un avviso e la voce insieme il centro si riempiva. Ora il vetro ha **zone fisse, uguali in ogni modo** (NAV, ATT-ZEM, ATT-VOZ, ВПУ, СЕТКА,
+ПРГ): si impara una volta dove guardare. **Al centro non si scrive**: lì stanno solo i simboli.
+
+```
++--------------------------------------------------+
+| MODO        |      prua (nastro)     |     ROTTA |
+| arma ▮▮▮▮   |                        |  punto, km|
+| ПР / ОТВ    |                        |   tempo   |
+|-------------+   arco dell'inclinaz.  +-----------|
+| manetta     |                        |   C  carb.|
+| M  Mach     |                        |  VY  vario|
+| G  carico   |                        |   R  radio|
+|.............|        CENTRO          |...........|
+| nastro      |   solo simboli: asse,  |    nastro |
+| della       |   vettore velocità,    |     della |
+| velocità    |   scala di beccheggio, |     quota |
+|             |   orizzonte, mire      |           |
+|-------------------+       +----------------------|
+| TIRO  (3 righe)   |canale |  STATO   (7 righe)   |
+|-------------------|  dei  |  radar che emette,   |
+| AVVISI (5 righe,  |simboli|  sensori, arma, SAU  |
+|  16 lettere)      |       |                      |
+|                   +-------+----------------------|
+|                          VOCE (la frase, a destra)|
++--------------------------------------------------+
+```
+
+| Zona | Dove | Che cosa |
+|---|---|---|
+| **Prua** | in alto, al centro | la prua su un nastro, a decine di gradi (24 = 240°), con una tacca ogni 5°. Sotto, il **cappelletto** verso il prossimo punto di rotta e il **rombo** verso l'obiettivo; arrivati al bordo si fermano lì. Sotto ancora, l'arco dell'inclinazione |
+| **Modo** | in alto a sinistra | il modo (**NAV**, **ATT-ZEM**, **ATT-VOZ**, **VPU**, **СЕТКА**, **ПРГ**) e, sotto, l'arma della stazione con quante ne restano lì: **KAB-500L×2**, **CANN 150** coi colpi in quarti (quattro barrette). Un nome che non sta in dieci lettere (**FAB-1500 M-54×2**) è la prima riga dello stato. Sotto l'arma, in grande, il **consenso**: **ПР** che lampeggia, **ОТВ** fisso, **SGANCIO** per la bomba guidata (capitolo 9, §9.5 e §9.10) |
+| **Rotta** | in alto a destra | il prossimo punto (**PR B 12,4**: sigla e km) e sotto il tempo per arrivarci; col ritardo (+) o l'anticipo (−) sul piano se la riga sta in dieci lettere, se no il tempo col ritardo (**01:32 +00:12**) è una riga dello stato. **BER** col nome è il bersaglio scelto dalla lista |
+| **Valori**, a sinistra | sopra il nastro della velocità | la manetta in percentuale, con **PB** quando il postbruciatore è acceso; il numero di Mach (**M**); il fattore di carico (**G**) |
+| **Valori**, a destra | sopra il nastro della quota | il carburante in kg (**C**), la velocità verticale in m/s (**VY**), l'altezza sul terreno dal radioaltimetro (**R**). In un modo del SAU che tiene la quota, sotto c'è il numero della quota impostata, e sul nastro la sua **marca** |
+| **Nastri** | ai lati | a sinistra la velocità indicata in km/h, a destra la quota barometrica in metri: nastro e riquadro, una tacca ogni 50, il numero ogni 100. Dalla 0.80.1 sono un poco più corti (74 punti invece di 88), per far posto alle righe basse |
+| **Centro** | fra i nastri, e giù per il canale fra le due colonne basse | il riferimento dell'asse dell'aereo (la «W»), il **vettore velocità** (il cerchietto con le ali: dove sta andando davvero l'aereo), la scala di beccheggio, tratteggiata sotto l'orizzonte, il **triangolo** del punto di rotta, il quadrato dell'obiettivo o la freccia, il cursore, le mire, le marche dei bersagli agganciati, la fascia di **ВС** e il cerchio di **ОПТ**. **Nessuna scritta** |
+| **Tiro** | in basso a sinistra, tre righe | quel che serve per tirare o per atterrare: con la bomba **CADUTA 15,7 S**, gli scarti **LUN** e **LAT** e che cosa fare (**SGANCIO TRA 0:07**, **VIRA A SINISTRA**, **OLTRE**, **ARM. DISINSERITO**, **TORRETTA: CABRA**; capitolo 9, §9.5); col cannone la sorgente con la distanza (**Л 1685**, **Р 890**) e **ПАУЗА**; in ATT-VOZ le distanze dei bersagli agganciati (**D 0,90 Р**, **D 0,92 Л**); in ПРГ **LOCALIZZ. SPENTO**; con la guida d'atterraggio **PRMG 4,0 K G** e la fase |
+| **Avvisi** | in basso a sinistra, sotto il tiro, cinque righe | gli avvisi, uno alla volta, con una **barra chiara** sul bordo che li stacca dal resto: sedici lettere per riga, e un avviso lungo va a capo fino a cinque righe, che salgono dall'ultima riga del vetro. Il testo intero è nel registro: gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER**. Fino alla 0.80.0 stavano fra i due nastri, sopra la croce, l'orizzonte, la fascia di ВС e il cerchio di ОПТ |
+| **Stato** | in basso a destra, sette righe | solo quello che è acceso, dall'alto: il **radar** (**РЛС ИЗЛ …** in chiaro quando emette, sempre per primo; **РЛС ГОТ**), con la torretta fuori i **dati dell'obiettivo** (qui sotto), in ВПУ il cannone (**ВПУ ОТСЕЧКА 150**, **SPORT. APR**), **VPU**, **CERC …** o **LOC …**, il modo vicino (**ВС**, **ОПТ**, **ШЛЕМ +24 +0**), l'**IRST**, il modo del **SAU**, **SUOLO 100 DIR. MOR** o **CABRATA AUTOM.**, **SOVRACCARICO**, **BAIE APERTE** o **IN MOTO** (la firma sale), **SPORTELLO APERTO**, **TV GUASTA**, **LASER 37** coi secondi che restano o **LASER RAFFR 23**, **AGG +30°** se un radar d'inseguimento ci tiene agganciati, **DIST. Л** (da dove viene la distanza del designato: Л laser, В quota, С griglia), le velocità d'atterraggio e **ESTERNO** o **INTERNO**. Se le righe sono più di sette, le altre vanno nelle righe libere del tiro |
+| **Voce** | l'ultima riga, a destra | la frase che la voce di bordo sta dicendo (**RADAR: EMISSIONE**, **CANNONE: PAUSA**), in chiaro |
+
+**Che cosa resta com'era.** Dove una scritta e una linea che si muove col mondo si incontrano (l'orizzonte in cabrata, la scala di beccheggio
+in basso, un simbolo che scende sotto il centro), la scritta sta sopra col suo fondo pulito e la linea continua ai lati, come sempre: ma
+al centro e nel canale questo non succede più, perché lì non c'è niente di scritto. I numeri della scala di beccheggio non si scrivono
+dove coprirebbero una scritta. Le lettere accanto a certi simboli (i gradi della freccia dell'obiettivo, **Х** o **?** accanto ai rombi
+del ПРГ, **С** della griglia, i nomi del goniometro) sono parte del simbolo e si muovono con lui.
+
+| Quando | Che cosa c'è in più |
 |---|---|
-| In alto | la prua su un nastro, a decine di gradi (24 = 240°), con una tacca ogni 5°. Sotto, il **cappelletto** verso il prossimo punto di rotta e il **rombo** verso l'obiettivo; arrivati al bordo si fermano lì |
-| In alto a sinistra | il modo e le bombe (**ATT KAB ×2**), poi solo quello che è acceso: il modo del SAU, **BAIE APERTE** o **IN MOTO** (la firma sale), **TV GUASTA**, **LASER 37** coi secondi che restano o **LASER RAFFR 23**, **AGG +30°** se un radar d'inseguimento ci tiene agganciati, col rilevamento dal muso |
-| In alto a destra | il prossimo punto (**PR B 12,4**: sigla e km), e sotto il tempo per arrivarci a questa velocità e quanto siete in ritardo (+) o in anticipo (−) sul piano: **01:32 +00:12**. Senza avvicinarvi, il tempo sparisce |
-| Dove non c'è posto | dalla 0.76.1 nessuna scritta copre la prua o un'altra scritta: una riga degli angoli troppo lunga per stare accanto al nastro della prua (per esempio **ATT-ZEM FAB-1500 M-54 ×1**, o il tempo **01:32 +00:12**) scende sotto il nastro, e le altre la seguono nello stesso ordine. La scala di beccheggio passa dietro le scritte, e i suoi numeri non si scrivono dove ne coprirebbero una |
-| Al centro | il riferimento dell'asse dell'aereo (la «W»), il **vettore velocità** (il quadratino con le ali: dove sta andando davvero l'aereo) e la scala di beccheggio, tratteggiata sotto l'orizzonte. Un **triangolo** sul terreno segna il punto di rotta, se è nel campo |
-| A sinistra | velocità indicata in km/h: nastro e riquadro, una tacca ogni 50, il numero ogni 100 |
-| A destra | quota barometrica in metri: nastro e riquadro. In un modo del SAU che tiene la quota, la **marca** sul nastro e il numero in cima sono la quota impostata |
-| In basso a sinistra | numero di Mach (**M**) e fattore di carico (**G**) |
-| In basso a destra | velocità verticale in m/s (**VY**), carburante in kg (**C**), altezza sul terreno dal radioaltimetro (**R**), manetta in percentuale, con **PB** quando il postbruciatore è acceso |
-| Sopra il centro basso, fra i due nastri | gli avvisi, uno alla volta. Dalla 0.78 stanno **fra il nastro della velocità e quello della quota**, senza toccarli: 24 lettere per riga, e un avviso più lungo va a capo fino a cinque righe, che salgono dalla riga di sempre (in ПРГ fra il nastro della velocità e la scala della distanza: 20 lettere, sei righe). Fino alla 0.77.1 una riga di 40 lettere attraversava il nastro della quota. Nessuna scritta sta sopra una scala; il testo intero è nel registro: gli esiti delle armi per qualche secondo, ANGOLO CRITICO, SOVRACCARICO; lampeggiano il fuoco a un motore, **TERRA** sotto i 150 m in discesa e **KAB SENZA LASER** |
-| Con la torretta fuori | il **quadrato** sull'obiettivo, o la **freccia** se è fuori campo, e il **riquadro dei dati** (qui sotto) |
-| Con una bomba a bordo, in ATT o a baie aperte | l'indice di sgancio (capitolo 9, §9.5): il cerchio, la caduta, gli scarti, quanto manca, «SGANCIO» |
-| Con una Kh-29T o una KAB-500Kr sulla stazione (dalla 0.77) | la riga **CERC**: `CERC ...` mentre il cercatore dell'arma aggancia, `CERC AGG` agganciato, `CERC` col motivo se non vede (BAIA CHIUSA, SERVE IL PUNTO, FUORI DALLA BAIA, CARDANO, LUCE, PORTATA, NUBE, FUMO, CONTRASTO: capitolo 9, §9.13.2) |
-| Con la Kh-58 sulla stazione (dalla 0.77) | il modo **ПРГ**: «ПРГ Kh-58 ×1» e `LOC SPENTO`, `LOC A`, `LOC C` o `LOC A+C` in alto a sinistra; un rombo per ogni radar sentito dal localizzatore, con **Х** (onda continua) o **?**; il cursore; un quadrato sul radar agganciato; fra la scala di beccheggio e il nastro della quota la scala della distanza da 0 a 80 km, con la tacca lunga della massima di lancio e il triangolo della distanza stimata; `LOCALIZZ. SPENTO` in basso se è spento (capitolo 9, §9.13.4) |
-| In ATT-VOZ (dalla 0.78) | le tracce dell'IRST come segni piccoli, il cursore, il cerchio con quattro tacche sul bersaglio agganciato (o la freccia), **D** con la distanza e la sorgente (**Л** laser, **З** da terra) sotto il nastro della quota; la fascia di **ВС** o il cerchio di **ОПТ**; in alto a sinistra il modo vicino e lo stato dell'IRST (capitolo 9, §9.14.3) |
-| Con un'arma scelta (dalla 0.76) | **ПР** a destra del centro, il consenso dell'arma; **ОТВ**, l'avviso delle schegge (capitolo 9, §9.10) |
+| Con la torretta fuori | il **quadrato** sull'obiettivo, o la **freccia** se è fuori campo, e i **dati dell'obiettivo** nella zona di stato (qui sotto) |
+| Con una bomba a bordo, in ATT o a baie aperte | l'indice di sgancio (capitolo 9, §9.5): il cerchio e la linea al centro; la caduta, gli scarti e quanto manca nel tiro; «SGANCIO» sotto l'arma |
+| Con una Kh-29T o una KAB-500Kr sulla stazione (dalla 0.77) | la riga **CERC** nello stato: `CERC ...` mentre il cercatore dell'arma aggancia, `CERC AGG` agganciato, `CERC` col motivo se non vede (BAIA CHIUSA, SERVE IL PUNTO, FUORI DALLA BAIA, CARDANO, LUCE, PORTATA, NUBE, FUMO, CONTRASTO: capitolo 9, §9.13.2) |
+| Con la Kh-58 sulla stazione (dalla 0.77) | il modo **ПРГ**: «ПРГ» e «Kh-58×1» in alto a sinistra, `LOC SPENTO`, `LOC A`, `LOC C` o `LOC A+C` nello stato; un rombo per ogni radar sentito dal localizzatore, con **Х** (onda continua) o **?**; il cursore; un quadrato sul radar agganciato; fra la scala di beccheggio e il nastro della quota la scala della distanza da 0 a 80 km, con la tacca lunga della massima di lancio e il triangolo della distanza stimata; `LOCALIZZ. SPENTO` nel tiro se è spento (capitolo 9, §9.13.4) |
+| In ATT-VOZ (dalla 0.78) | le tracce dell'IRST come segni piccoli, il cursore, il **cerchio** con quattro tacche sul bersaglio agganciato dall'IRST e il **quadrato** su quello agganciato dal radar (o la freccia), **D** con la distanza e la sorgente (**Л** laser, **З** da terra, **Р** radar) nel tiro; la fascia di **ВС** o il cerchio di **ОПТ**; nello stato il modo vicino, l'IRST e il radar (capitolo 9, §9.14.3 e §9.16) |
 
 **L'obiettivo designato.** Il **quadrato** sta sul punto dove la torretta è stabilizzata. Il quadratino che lampeggia al centro è il laser che segna il punto. Se la torretta non è stabilizzata su niente, per esempio appena uscita, guarda avanti e in basso, e del quadrato restano solo gli angoli. L'HUD è stretto, poco più di 26° per 24°, mentre il bersaglio sta spesso molto sotto il muso: allora al posto del quadrato c'è una **freccia** dal centro verso la linea di mira, coi gradi dall'asse dell'aereo.
 
-**Il riquadro**, in basso a sinistra, si legge dall'alto:
+**I dati dell'obiettivo**, in testa alla zona di stato (fino alla 0.80.0 un riquadro di cinque righe in basso a sinistra), si leggono dall'alto:
 
 | Riga | Che cosa |
 |---|---|
 | il nome | identificato, in chiaro; **NON IDENTIFICATO** o **SOLO TERRENO** se agganciata senza conferma (capitolo 7, §7.3.1) |
-| **D 4,33** | distanza dall'obiettivo in km, in linea d'aria |
-| **T 00:52** | tempo per sorvolarlo a questa velocità; **--:--** se non vi state avvicinando |
-| **A+12 E−35** | azimut ed elevazione della torretta. I limiti sono ±35° e 0…−160°: da qui si vede quanto manca a perderlo |
-| **AREA**, **PUNTO** | inseguendo il terreno o un oggetto, col quadrato e quattro tacche chiare (capitolo 7, §7.3.2). **DERIVA**: l'area scivola su un terreno uniforme. **MEMORIA**: vista persa, tiene a memoria per 8 s. **ASSERV**: guarda dove dice la lista, non è un aggancio (capitolo 7, §7.3.1). **LIBERA**: ferma dove l'avete messa, senza punto. **LIMITE**: è arrivata al limite e non lo tiene più. **MASCHERATA**: le baie aperte coprono la linea di mira. Gli ultimi due spengono la macchia dove serve, e vale la pena accorgersene senza guardare giù |
+| **D 4,33 T 00:52** | la distanza dall'obiettivo in km, in linea d'aria, e il tempo per sorvolarlo a questa velocità; **T --:--** se non vi state avvicinando |
+| **A+12 E−35 PUNTO** | azimut ed elevazione della torretta (i limiti sono ±35° e 0…−160°: da qui si vede quanto manca a perderlo) e lo stato della linea di mira, in cinque lettere: **AREA**, **PUNTO**, inseguendo il terreno o un oggetto, col quadrato e quattro tacche chiare (capitolo 7, §7.3.2); **DERIV**(A), l'area scivola su un terreno uniforme; **MEMOR**(IA), vista persa, tiene a memoria per 8 s; **ASSER**(V), guarda dove dice la lista, non è un aggancio (capitolo 7, §7.3.1); **LIBER**(A), ferma dove l'avete messa, senza punto; **LIMIT**(E), è arrivata al limite e non lo tiene più; **MASCH**(ERATA), le baie aperte coprono la linea di mira; **NUBE**. Gli ultimi tre spengono la macchia dove serve, e vale la pena accorgersene senza guardare giù. La pagina TV li scrive per intero |
 
 Le unità sono quelle sovietiche: km/h e metri. L'incidenza non è più sull'HUD: la mostrano i limitatori (ANGOLO
 CRITICO) e, più avanti, la pagina di volo.
 
-**Il disegno** (0.20.0). I caratteri sono quelli a fosforo della proposta del dossier 10 §4.3. Attorno a ogni tratto il mondo si scurisce verso un verde cupo, uguale su tutto l'HUD, per staccarlo dal fondo: un collimatore vero non lo farebbe, è per leggere. Il cerchio è il vettore velocità, la «W» l'asse dell'aereo, e un arco in alto dice l'inclinazione. In alto a destra, sotto il punto di rotta, **BER** col nome è il bersaglio scelto dalla lista. La forma dei simboli del vero ILS-31 resta una proposta.
+**Il disegno** (0.20.0). I caratteri sono quelli a fosforo della proposta del dossier 10 §4.3. Attorno a ogni tratto il mondo si scurisce verso un verde cupo, uguale su tutto l'HUD, per staccarlo dal fondo: un collimatore vero non lo farebbe, è per leggere. Il cerchio è il vettore velocità, la «W» l'asse dell'aereo, e un arco in alto dice l'inclinazione. La forma dei simboli del vero ILS-31 resta una proposta.
 
 **Limiti di questo HUD.** Il tempo dello sgancio e quello del sorvolo valgono «a questa velocità»: se rallentate sono ottimisti. Il vero ILS-31 traccia 120 simboli, o 60 più un raster (dossier 02 §5.1): con tutto acceso qui ci sono circa 160 caratteri, più scale e marche; la fonte non dice come si contano, e il limite non è ancora applicato. La distanza viene dal punto vero sul terreno anche col laser spento, mentre un sistema dell'epoca, senza telemetro, la stimerebbe da quota e angolo. **AGG** sull'HUD è una scelta di gioco: non ho una fonte che ripeta lo SPO-15 sul vetro.
 
@@ -508,7 +543,7 @@ Quel che vedi cambia solo il disegno; svenire e le mani lente sono simulazione, 
 
 **Le missioni ora finiscono a terra.** Partito dalla Sosna, la missione finisce quando sei **fermo su una pista**, non all'ultimo punto di rotta. Finito il piano l'Ekran dice PIANO FINITO e la guida si accende da sola sulla Sosna. Chi non vuole atterrare: OPZIONI, GENERALE, FINE DELLA MISSIONE: ALL'ULTIMO PUNTO. `E` chiude quando vuoi, ma è un'interruzione.
 
-**La guida** (`;`). Un tasto: la Sosna, poi le tre piste più vicine, poi spenta. Sull'HUD, in basso a sinistra: PRMG o VISTA e la distanza, la fase, le tre velocità per la tua massa (finale, soglia, contatto). Il rombo dice dove andare. La distanza è dell'inerziale: il PRMG è solo ricezione, non emette.
+**La guida** (`;`). Un tasto: la Sosna, poi le tre piste più vicine, poi spenta. Sull'HUD, nel tiro in basso a sinistra: PRMG o VISTA e la distanza, e la fase su due righe (**VIR 1 600 M**, **600 KM/H CARR SU**); nello stato, in basso a destra, le tre velocità per la tua massa (**V** finale, soglia, contatto). Il rombo dice dove andare. La distanza è dell'inerziale: il PRMG è solo ricezione, non emette.
 
 **La korobochka.** Non cercare la pista: vai sul rombo.
 
@@ -522,7 +557,7 @@ Quel che vedi cambia solo il disegno; svenire e le mani lente sono simulazione, 
 
 Se arrivi già sull'asse, la guida salta le prime virate. Se sorvoli la pista in aria si riparte dalla VIR 1: è la riattaccata.
 
-**Il finale.** Il PRMG si aggancia fra 8,3 e 35 km, entro 1,5 km di lato, sotto i 1130 m, con la prua entro 60° dalla pista. Compaiono K e G e le due barre: **vai verso la barra**, con il quadratino al centro. Oltre ±2,5° e ±0,7° la barra lampeggia. Il sentiero è di 2°40′: 201 m a 4 km, 64 m a 1 km. Il segnale suona e scrive ESTERNO a 4000 m e INTERNO a 1050 m, sotto le barre; dalla 0.78.1, se in quel momento c'è un avviso o lì sotto sta il cursore, la scritta scende di una riga o più invece di coprirli. Solo la Sosna e le basi del Patto hanno il PRMG; altrove si fa a vista.
+**Il finale.** Il PRMG si aggancia fra 8,3 e 35 km, entro 1,5 km di lato, sotto i 1130 m, con la prua entro 60° dalla pista. Accanto alla distanza compaiono **K** e **G** (c'è il segnale di rotta e di sentiero), e al centro le due barre: **vai verso la barra**, con il quadratino al centro. Oltre ±2,5° e ±0,7° la barra lampeggia. Il sentiero è di 2°40′: 201 m a 4 km, 64 m a 1 km. Il segnale suona e scrive ESTERNO a 4000 m e INTERNO a 1050 m: dalla 0.80.1 è una riga chiara dello stato, in basso a destra, sempre allo stesso posto (prima stava sotto le barre, e con un avviso scendeva). Solo la Sosna e le basi del Patto hanno il PRMG; altrove si fa a vista.
 
 **Il contatto.** Scendi a circa 4,3 m/s con 20 t. Il comando di volo ora vuole carico, non superfici: l'aerofreno aperto (`W`) tiene alto il motore e ti rende più pronto. A 10 m tira piano e togli manetta. Fino a 1,5 m/s è buono, fino a 3 duro, oltre i 4,5 cedono le gambe; sopra le 22 t si toglie 0,3 m/s ogni 1000 kg. L'effetto suolo ti tiene su: se resti alto, finisci lungo.
 

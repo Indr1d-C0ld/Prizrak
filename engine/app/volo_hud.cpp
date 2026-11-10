@@ -17,7 +17,7 @@ namespace prizrak {
 namespace {
 
 constexpr double G = std::numbers::pi / 180.0;
-constexpr int NASTRO_PX = 44;            // mezza altezza dei nastri
+constexpr int NASTRO_PX = 37;            // mezza altezza dei nastri (44 fino alla 0.80.0: sotto ora cominciano le righe basse, 0.80.1)
 constexpr double NASTRO_SCALA = 0.5;     // pixel per unità: 100 km/h, o 100 m, ogni 50 pixel
 
 // la manetta in percentuale e il postbruciatore, per l'HUD e i valori
@@ -79,8 +79,121 @@ void VoloProva::scritta_hud(Tela& t, const Carattere& f, int x, int y, const std
 }
 
 std::vector<std::string> VoloProva::righe_avviso_hud(const std::string& s) const {
-    const bool prg = modo_hud() == ModoHud::prg;
-    return righe_avviso(s, prg ? AVVISO_LETTERE_PRG : AVVISO_LETTERE, prg ? AVVISO_RIGHE_PRG : AVVISO_RIGHE);
+    return righe_avviso(s, AVVISO_LETTERE, AVVISO_RIGHE);   // 0.80.1: uguale in ogni modo
+}
+
+VoloProva::ZoneHud VoloProva::zone_hud(const Rettangolo& r) {
+    // Le zone fisse dell'HUD (0.80.1), dai bordi del vetro. Le righe basse cominciano a 75 punti dal fondo, un punto sotto la fine dei nastri, e
+    // sono otto, a nove punti l'una dall'altra; le colonne sono larghe sedici lettere e lasciano in mezzo un canale di 40 punti, dove passano la
+    // fascia di ВС (27 punti) e il cursore
+    ZoneHud z;
+    const int y0 = r.y + r.h - 75;
+    z.modo = {r.x + 3, r.y + 3, 62, 33};
+    z.rotta = {r.x + r.w - 65, r.y + 3, 62, 33};
+    z.dati_s = {r.x + 3, r.y + 37, 39, 27};
+    z.dati_d = {r.x + r.w - 47, r.y + 37, 44, 37};   // con la quota impostata del SAU, in cima al nastro
+    z.tiro = {r.x + 1, y0, 100, 27};
+    z.avvisi = {r.x + 1, y0 + 27, 100, 45};
+    z.stato = {r.x + r.w - 101, y0, 98, 63};
+    z.voce = {r.x + 115, y0 + 63, r.w - 118, 9};
+    z.centro = {r.x + 44, r.y + 36, r.w - 91, r.h - 112};
+    z.canale = {r.x + 101, y0 - 1, r.w - 202, 64};
+    return z;
+}
+
+void VoloProva::icona_settore_radar(Tela& t, int x, int y) const {
+    // Il settore del radar disegnato (0.80.1): 25 punti per ±90°. La base, la tacca dell'asse, il settore come un blocco largo quanto l'azimut che
+    // spazza e alto quanto le barre (una, due o quattro), dov'è il centro della ricerca; il fascio, una riga chiara che lo percorre
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
+    const DatiRadarBordo& d = dati_rb_;
+    const auto px = [&](double az) { return x + 12 + static_cast<int>(std::lround(std::clamp(az / d.az_max_deg, -1.0, 1.0) * 12.0)); };
+    t.linea_orizzontale(x, x + 24, y + 6, verde);
+    const auto f = radar_bordo_.settore_ora();
+    const int nb = d.quante_barre(rb_barre_), alto = nb + 1;
+    const int x0 = px(f[0]), x1 = std::max(px(f[1]), x0 + 1);
+    t.cornice(x0, y + 6 - alto, x1 - x0 + 1, alto + 1, verde);
+    const double corsa = radar_bordo_.fase() * nb;
+    const int kb = std::min(static_cast<int>(corsa), nb - 1);
+    double q = corsa - kb;
+    if (kb % 2 == 1) q = 1.0 - q;
+    const int xf = x0 + static_cast<int>(std::lround((x1 - x0) * q));
+    t.linea_verticale(xf, y, y + 6, chiaro);
+}
+
+void VoloProva::impagina_hud(Tela& t, const Rettangolo& r, const std::string& modo, const std::string& arma, int quarti, const std::vector<std::string>& rotta,
+                             const std::vector<std::string>& avviso) {
+    // Solo disegno. Ogni riga nella sua zona; una riga più larga della zona si accorcia dalla fine; le righe di stato che non stanno nelle sette
+    // della loro zona passano nelle righe libere del tiro, e se non c'è posto nemmeno lì si contano (`righe_hud_scartate`) e non si scrivono
+    const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
+    const ZoneHud z = zone_hud(r);
+    constexpr int PASSO = 9, COLONNA = 16 * 6, ANGOLO = 10 * 6, RIGHE_TIRO = 3, RIGHE_STATO = 7;   // sedici e dieci lettere da sei punti
+    const int sx = r.x + 4, dx = r.x + r.w - 4, y0 = z.tiro.y;
+    const auto metti = [&](char zona, const Carattere& f, int x, int y, std::string s, std::uint8_t c, Allinea al, int largo) {
+        while (!s.empty() && f.misura(s) > largo) {
+            // via l'ultimo carattere, senza spezzarne uno di più byte
+            while (!s.empty() && (static_cast<unsigned char>(s.back()) & 0xC0) == 0x80) s.pop_back();
+            if (!s.empty()) s.pop_back();
+        }
+        if (s.empty()) return;
+        scritta_hud(t, f, x, y, s, c, al);
+        scritte_hud_.back().zona = zona;
+    };
+    // in alto a sinistra: il modo, l'arma se ci sta in dieci lettere (se no è la prima riga di stato), i colpi del cannone in quarti; sotto, il consenso
+    metti('m', fosforo_, sx, r.y + 4, modo, verde, Allinea::sinistra, ANGOLO);
+    std::vector<RigaHud> stato;
+    if (!arma.empty() && fosforo_.misura(arma) <= (quarti >= 0 ? ANGOLO - 12 : ANGOLO)) {
+        metti('m', fosforo_, sx, r.y + 4 + PASSO, arma, verde, Allinea::sinistra, ANGOLO);
+        for (int i = 0; i < 4 && quarti >= 0; ++i) {
+            const int x = sx + fosforo_.misura(arma) + 1 + i * 3;
+            if (i < quarti) t.rettangolo_pieno(x, r.y + 4 + PASSO, 2, 7, verde);
+            else t.rettangolo_pieno(x, r.y + 4 + PASSO + 6, 2, 1, verde);
+        }
+    } else if (!arma.empty()) {
+        stato.push_back({arma, verde, 0});
+    }
+    // ПР lampeggia (lo decide chi lo chiede), ОТВ fisso, «SGANCIO» al posto di ПР per la bomba guidata: grandi, sotto l'arma
+    const int yc = r.y + 4 + 2 * PASSO;
+    if (hud_otv_) metti('m', a14_, sx, yc, "OTB", chiaro, Allinea::sinistra, ANGOLO);
+    if (hud_sgancio_ && !hud_otv_) metti('m', a14_.misura("SGANCIO") <= ANGOLO ? a14_ : b10_.misura("SGANCIO") <= ANGOLO ? b10_ : fosforo_, sx, yc, "SGANCIO", verde, Allinea::sinistra, ANGOLO);
+    else if (hud_pr_) metti('m', a14_, r.x + 3 + ANGOLO, yc, "ПP", chiaro, Allinea::destra, hud_otv_ ? ANGOLO - a14_.misura("OTB") - 4 : ANGOLO);
+    // in alto a destra: la rotta, le righe che stanno in dieci lettere; le altre fra le righe di stato
+    stato.insert(stato.end(), hud_stato_prima_.begin(), hud_stato_prima_.end());
+    stato.insert(stato.end(), hud_stato_.begin(), hud_stato_.end());
+    int k = 0;
+    for (const std::string& s : rotta) {
+        if (k < 3 && fosforo_.misura(s) <= ANGOLO) metti('r', fosforo_, dx, r.y + 4 + PASSO * k++, s, verde, Allinea::destra, ANGOLO);
+        else stato.push_back({s, verde, 0});
+    }
+    // in basso a sinistra: il tiro, tre righe
+    int tiro = 0;
+    for (const RigaHud& q : hud_tiro_) {
+        if (tiro < RIGHE_TIRO) metti('t', fosforo_, sx, y0 + PASSO * tiro++, q.testo, q.colore, Allinea::sinistra, COLONNA);
+        else stato.push_back(q);
+    }
+    // in basso a destra: lo stato, sette righe; poi le righe libere del tiro
+    int n = 0;
+    for (const RigaHud& q : stato) {
+        if (n < RIGHE_STATO) {
+            const int y = y0 + PASSO * n++;
+            // la riga più larga, «РЛС ИЗЛ ОБЗ» (11 lettere) col settore accanto e il segno davanti, prende tutti i 98 punti della zona
+            const int a_destra = q.icona & 1 ? 27 : 0, a_sinistra = q.icona & 2 ? 4 : 0;
+            if (q.icona & 1) hud_icone_.push_back({dx - 24, y});
+            metti('s', fosforo_, dx - a_destra, y, q.testo, q.colore, Allinea::destra, z.stato.w - 1 - a_destra - a_sinistra);
+            // l'emissione: un segno pieno davanti alla riga, che lampeggia due volte al secondo. Chi guarda il vetro non può non vederlo
+            if ((q.icona & 2) && (passi_ / 15) % 2 == 0) hud_lampi_.push_back({dx - a_destra - fosforo_.misura(q.testo) - 4, y});
+        } else if (tiro < RIGHE_TIRO) {
+            metti('t', fosforo_, sx, y0 + PASSO * tiro++, q.testo, q.colore, Allinea::sinistra, COLONNA);
+        } else {
+            ++hud_scartate_;
+        }
+    }
+    // gli avvisi: l'ultima riga in fondo, le altre sopra
+    const int na = static_cast<int>(avviso.size());
+    for (int i = 0; i < na; ++i) metti('w', fosforo_, sx, y0 + PASSO * (7 - (na - 1 - i)), avviso[static_cast<std::size_t>(i)], verde, Allinea::sinistra, COLONNA);
+    // una barra chiara sul bordo, alta quanto l'avviso: lo stacca dalle righe del tiro che gli stanno sopra (disegnata alla fine, con le icone)
+    hud_barra_avviso_ = na > 0 ? Rettangolo{r.x + 1, y0 + PASSO * (8 - na), 2, PASSO * na - 2} : Rettangolo{};
+    // la frase della voce di bordo, finché si dice: l'ultima riga a destra, sotto la fine della fascia di ВС
+    if (!hud_voce_.empty()) metti('v', fosforo_, dx, y0 + PASSO * 7, hud_voce_, chiaro, Allinea::destra, z.voce.w - 2);
 }
 
 std::optional<double> VoloProva::scarto_laterale() const {
@@ -297,14 +410,13 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
     // cerchio, per lo sgancio senza guida
     using Sgancio = SituazioneAttacco::Sgancio;
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6);
-    // le righe in basso stanno a destra del riquadro dell'obiettivo
-    const int cx = r.x + r.w / 2 + 6, riga_fine = r.y + r.h - 14;
+    // 0.80.1: le righe (caduta, scarti, che cosa fare) sono della zona del tiro, in basso a sinistra; «SGANCIO» sta sotto l'arma, in alto a sinistra
     t.imposta_ritaglio(r);
     // le bombe in volo: i secondi all'impatto, G se il cercatore vede la macchia
     const bool in_volo = !bombe_.empty() && t_impatto_;
     if (in_volo) {
         const bool guidata = std::any_of(bombe_.begin(), bombe_.end(), [](const Ordigno& b) { return b.guidato; });
-        scritta_hud(t, fosforo_, cx, riga_fine, "KAB T−" + numero(*t_impatto_, 0) + (guidata ? " G" : ""), verde, Allinea::centro);
+        riga_tiro("KAB T−" + numero(*t_impatto_, 0) + (guidata ? " G" : ""), verde);
     }
     const bool acceso = o.attacco || baie_aperte_ || baie_moto_ > 0.0 || sistemi_.torretta_guasta();
     if (!acceso || !bomba_laser() || laser_rimaste() <= 0 || !impatto_) {
@@ -332,25 +444,34 @@ void VoloProva::disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettang
             const int qx = ix + (bx - ix) * (k + 1) / 12, qy = iy + (by - iy) * (k + 1) / 12;
             t.linea(ax, ay, qx, qy, verde);
         }
-    scritta_hud(t, fosforo_, cx, r.y + r.h - 34, "CADUTA " + numero(caduta_s_, 1) + " S", verde, Allinea::centro);
-    if (o.sgancio != Sgancio::niente)
-        scritta_hud(t, fosforo_, cx, r.y + r.h - 24, "LUN " + scarto_testo(o.scarto_m) + " LAT " + scarto_testo(o.laterale_m), verde, Allinea::centro);
+    riga_tiro("CADUTA " + numero(caduta_s_, 1) + " S", verde);
+    if (o.sgancio != Sgancio::niente) {
+        // sedici lettere: coi due scarti oltre il chilometro le sigle si accorciano
+        std::string scarti = "LUN " + scarto_testo(o.scarto_m) + " LAT " + scarto_testo(o.laterale_m);
+        if (conta_lettere(scarti) > AVVISO_LETTERE) scarti = "LU" + scarto_testo(o.scarto_m) + " LA" + scarto_testo(o.laterale_m);
+        riga_tiro(scarti, verde);
+    }
     if (!in_volo) {
         std::string riga;
         switch (o.sgancio) {
-            case Sgancio::attendi: riga = "SGANCIO TRA " + minuti_secondi(o.tra_s); break;
+            case Sgancio::attendi: {
+                // sedici lettere: sotto i dieci minuti «0:37» e non «00:37» (0.80.1)
+                const std::string ms = minuti_secondi(o.tra_s);
+                riga = "SGANCIO TRA " + (ms.size() == 5 && ms[0] == '0' ? ms.substr(1) : ms);
+                break;
+            }
             case Sgancio::vira_sinistra: riga = "VIRA A SINISTRA"; break;
             case Sgancio::vira_destra: riga = "VIRA A DESTRA"; break;
             case Sgancio::oltre: riga = "OLTRE"; break;
             case Sgancio::quota_bassa: riga = "SOTTO " + numero(bomba_laser()->quota_min, 0) + " M"; break;
             case Sgancio::quota_alta: riga = "SOPRA " + numero(bomba_laser()->quota_max, 0) + " M"; break;
-            case Sgancio::disinserito: riga = "ARMAMENTO DISINSERITO"; break;
-            case Sgancio::torretta: riga = "TORRETTA NON TIENE: CABRA"; break;
+            case Sgancio::disinserito: riga = "ARM. DISINSERITO"; break;   // 0.80.1: sedici lettere (era «ARMAMENTO DISINSERITO»)
+            case Sgancio::torretta: riga = "TORRETTA: CABRA"; break;       // era «TORRETTA NON TIENE: CABRA»
             default: break;
         }
-        if (!riga.empty()) scritta_hud(t, fosforo_, cx, riga_fine, riga, verde, Allinea::centro);
+        if (!riga.empty()) riga_tiro(riga, verde);
     }
-    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) scritta_hud(t, a14_, r.x + r.w / 2, r.y + 56, "SGANCIO", verde, Allinea::centro);
+    if (o.sgancio == Sgancio::pronto && (passi_ / 10) % 2 == 0) hud_sgancio_ = true;
     t.togli_ritaglio();
 }
 
@@ -407,24 +528,14 @@ void VoloProva::disegna_obiettivo(Tela& t, const Camera& cam, const Rettangolo& 
         fosforo_.disegna(t, cx + static_cast<int>(std::lround(fx * 58.0)), cy + static_cast<int>(std::lround(fy * 58.0)) - 3, numero(fuori, 0) + "°", verde,
                     Allinea::centro);
     }
-    // il riquadro: distanza inclinata in km, tempo al sorvolo alla velocità di adesso, gli angoli della torretta (limiti ±35°, 0…−160°),
-    // lo stato della linea di mira. Le stesse sigle della pagina TV, dove si ragiona col dettaglio
-    // 0.78 (D30): quattro punti più giù e due più basso, perché la prima riga stava sopra la fine del nastro della velocità
-    const int rx = r.x + 2, ry = r.y + r.h - 12 - 58, rw = 78, rh = 48;
-    // agli angoli, non un riquadro chiuso: pesa meno sul mondo
-    for (const int ox : {0, 1})
-        for (const int oy : {0, 1}) {
-            const int x = rx + ox * (rw - 1), y = ry + oy * (rh - 1), sx2 = ox ? -1 : 1, sy2 = oy ? -1 : 1;
-            t.linea_orizzontale(std::min(x, x + sx2 * 6), std::max(x, x + sx2 * 6), y, verde);
-            t.linea_verticale(x, std::min(y, y + sy2 * 6), std::max(y, y + sy2 * 6), verde);
-        }
-    std::string id = testo_identificazione().substr(0, 12);
+    // i dati dell'obiettivo: il nome, la distanza inclinata in km col tempo al sorvolo alla velocità di adesso, gli angoli della torretta (limiti
+    // ±35°, 0…−160°) con lo stato della linea di mira. Le stesse sigle della pagina TV, dove si ragiona col dettaglio.
+    // 0.80.1: tre righe in testa alla zona di stato, in basso a destra (fino alla 0.80.0 un riquadro di cinque righe in basso a sinistra)
+    std::string id = testo_identificazione().substr(0, 16);
     for (auto& ch : id) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
-    if (!id.empty()) scritta_hud(t, fosforo_, rx + 3, ry + 2, id, identificazione_.stato == Identificazione::Stato::identificato ? chiaro : verde, Allinea::sinistra);
-    scritta_hud(t, fosforo_, rx + 3, ry + 11, o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : "D --", verde, Allinea::sinistra);
-    scritta_hud(t, fosforo_, rx + 3, ry + 20, o.sorvolo_s >= 0.0 ? "T " + minuti_secondi(o.sorvolo_s) : "T --:--", verde, Allinea::sinistra);
-    scritta_hud(t, fosforo_, rx + 3, ry + 29, "A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true), verde, Allinea::sinistra);
-    scritta_hud(t, fosforo_, rx + 3, ry + 38, stato_torretta(), punto_ ? chiaro : verde, Allinea::sinistra);
+    if (!id.empty()) hud_stato_prima_.push_back({id, identificazione_.stato == Identificazione::Stato::identificato ? chiaro : verde, 0});
+    hud_stato_prima_.push_back({(o.obiettivo ? "D " + numero(o.distanza_m / 1000.0, o.distanza_m < 10000.0 ? 2 : 1) : std::string("D --")) + (o.sorvolo_s >= 0.0 ? " T " + minuti_secondi(o.sorvolo_s) : std::string(" T --:--")), verde, 0});
+    hud_stato_prima_.push_back({"A" + numero(torretta_.az(), 0, true) + " E" + numero(torretta_.el(), 0, true) + " " + stato_torretta().substr(0, 5), punto_ ? chiaro : verde, 0});
     t.togli_ritaglio();
 }
 
@@ -438,15 +549,18 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     numeri_prue_.clear();
     numeri_becc_.clear();
     scale_hud_.clear();
-    avviso_alto_y_ = 0;
+    hud_tiro_.clear(), hud_stato_.clear(), hud_stato_prima_.clear(), hud_voce_.clear(), hud_icone_.clear(), hud_lampi_.clear();
+    hud_pr_ = hud_otv_ = hud_sgancio_ = false;
+    hud_scartate_ = 0;
     fascia_prue_ = {};
     vetro_hud_ = r, quadrato_cursore_ = {};
     if (!avionica_.funziona(Avionica::hud)) return;   // il vetro resta vuoto
     // i simboli proiettati, poi i nastri di velocità a sinistra e di quota a destra con i riquadri (unità sovietiche), la prua in alto con
-    // il punto di rotta e l'obiettivo; in alto a sinistra il modo e lo stato dei sistemi, in alto a destra il punto di rotta, in basso i
-    // valori e al centro avvisi e sgancio (tavola 3). Dalla 0.76.1 le scritte fisse si scrivono prima, e le colonne degli angoli per
-    // ultime: ogni riga scende di dieci punti finché non urta la fascia della prua o un'altra scritta. I numeri della scala di beccheggio,
-    // che si muovono col mondo, saltano dove coprirebbero una scritta
+    // il punto di rotta e l'obiettivo (tavola 3). Dalla 0.80.1 le scritte hanno zone fisse, uguali in ogni modo (`zone_hud`, D33 e D39):
+    // in alto a sinistra il modo, l'arma e il consenso; in alto a destra la rotta; sopra i nastri i valori del volo; in basso a sinistra
+    // il tiro e, sotto, gli avvisi; in basso a destra lo stato dei sensori e dell'arma e la frase della voce. Il centro, fra i nastri e
+    // giù per il canale fra le due colonne, è della simbologia: lì non si scrive. Ogni parte dell'HUD lascia le sue righe e `impagina_hud`
+    // le mette al loro posto, alla fine. I numeri della scala di beccheggio, che si muovono col mondo, saltano dove coprirebbero una scritta
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6);
     const SituazioneAttacco o = situazione_attacco();
     t.imposta_ritaglio(r);
@@ -589,8 +703,6 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         }
     }
     // La guida d'atterraggio (dossier 25 §P6): dove andare, e sul finale le barre. Niente distanza misurata: quella che si legge è dell'inerziale
-    std::string marca_guida;   // «ESTERNO», «INTERNO»: scritta alla fine
-    int marca_x = 0, marca_y = 0;
     if (guida_.accesa()) {
         const LetturaGuida gl = guida_.leggi(a.x, a.y, a.z);
         const auto vv = velocita_atterraggio(aereo_.massa(), aereo_.dati().superficie);
@@ -600,11 +712,15 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         const F fa = guida_.fase();
         const char* TESTO = fa == F::virata1 ? "VIR 1 600 M 600 KM/H CARR SU" : fa == F::virata2 ? "VIR 2 600 M 600 KM/H" : fa == F::virata3 ? "VIR 3 CARRELLO 500 KM/H" : fa == F::virata4 ? "VIR 4 FLAP 450 KM/H" : "FINALE";
         std::snprintf(b, sizeof b, "%s %.1f", guida_.pista().prmg ? "PRMG" : "VISTA", std::hypot(gl.lungo, gl.lato) / 1000.0);
-        // sopra Mach e G (fino alla 0.76.0 la terza riga ci entrava)
-        scritta_hud(t, fosforo_, r.x + 4, r.y + r.h - 54, b, verde);
-        scritta_hud(t, fosforo_, r.x + 4, r.y + r.h - 44, TESTO, verde);
+        // 0.80.1: nella zona del tiro, tre righe di sedici lettere (la fase su due); le velocità e la marca fra le righe di stato.
+        // K e G, che dicono che c'è il segnale, stanno sulla prima riga (fino alla 0.80.0 ai lati delle barre, sopra la scala di beccheggio)
+        riga_tiro(std::string(b) + (guida_.agganciata() ? " K G" : ""), verde);
+        const std::string fase = TESTO;
+        const std::size_t taglio = fa == F::virata1 || fa == F::virata2 ? 11 : fa == F::virata3 ? 14 : fa == F::virata4 ? 10 : fase.size();
+        riga_tiro(fase.substr(0, taglio), verde);
+        if (taglio < fase.size()) riga_tiro(fase.substr(taglio + 1), verde);
         std::snprintf(b, sizeof b, "V %.0f %.0f %.0f", vv[0], vv[1], vv[2]);
-        scritta_hud(t, fosforo_, r.x + 4, r.y + r.h - 34, b, verde);
+        riga_stato(b, verde);
         // il segno di dove andare
         const auto q = guida_.punto_mondo(fa == F::finale ? F::finale : fa);
         const double brg = std::atan2(q[0] - a.x, q[1] - a.y) / G;
@@ -614,16 +730,14 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             t.linea(sx - 5, sy, sx, sy - 5, verde), t.linea(sx, sy - 5, sx + 5, sy, verde), t.linea(sx + 5, sy, sx, sy + 5, verde), t.linea(sx, sy + 5, sx - 5, sy, verde);
         }
         if (guida_.agganciata()) {
-            // gli indici K e G dicono che c'è il segnale. Le barre: comando, vai verso la barra. ±2,5° e ±0,7° a fondo scala: oltre resta inchiodata e lampeggia
-            scritta_hud(t, fosforo_, gx - 62, gy - 44, "K", verde);
-            scritta_hud(t, fosforo_, gx + 56, gy - 44, "G", verde);
+            // le barre: comando, vai verso la barra. ±2,5° e ±0,7° a fondo scala: oltre resta inchiodata e lampeggia
             const double ck = std::clamp(gl.course / 2.5, -1.0, 1.0), sk = std::clamp(gl.sentiero / 0.7, -1.0, 1.0);
             const bool lampeggia = passi_ % 30 < 15;
             if (std::abs(ck) < 1.0 || lampeggia) t.linea(gx - static_cast<int>(ck * 50.0), gy - 40, gx - static_cast<int>(ck * 50.0), gy + 40, verde);
             if (std::abs(sk) < 1.0 || lampeggia) t.linea(gx - 40, gy + static_cast<int>(sk * 40.0), gx + 40, gy + static_cast<int>(sk * 40.0), verde);
             t.cornice(gx - 3, gy - 3, 7, 7, verde);
-            // 0.78.1 (D33): la marca si scrive alla fine, con le colonne, quando l'avviso e il cursore ci sono già (sotto)
-            if (marker_ != 0) marca_guida = marker_ == 1 ? "ESTERNO" : "INTERNO", marca_x = gx, marca_y = gy + MARCA_GUIDA_DY;
+            // 0.80.1: la marca è una riga di stato, in chiaro (0.78.1, D33: stava sotto le barre e scendeva se c'era un avviso)
+            if (marker_ != 0) riga_stato(marker_ == 1 ? "ESTERNO" : "INTERNO", static_cast<std::uint8_t>(blocco::HUD + 7));
         }
     }
     // con un filtro scelto, i sei più vicini di quel tipo davanti a sé: un segno piccolo, dove la lista dice che stanno. Senza filtro sarebbero troppi
@@ -689,94 +803,110 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         t.linea(nh - 5, y - 3, nh - 1, y, verde);
         t.linea(nh - 5, y + 3, nh - 1, y, verde);
         t.linea_verticale(nh - 5, y - 3, y + 3, verde);
-        scritta_hud(t, fosforo_, nh, yc - NASTRO_PX - 10, numero(q, 0), verde, Allinea::centro);
+        // 0.80.1: dalla linea del nastro verso destra, sotto i valori del volo (fino alla 0.80.0 centrato sulla linea: entrava nel centro)
+        scritta_hud(t, fosforo_, nh + 2, yc - NASTRO_PX - 9, numero(q, 0), verde, Allinea::sinistra);
+        scritte_hud_.back().zona = 'b';
     }
     // in alto a sinistra: il modo e le armi, l'autopilota, le baie aperte (la firma sale), la torretta guasta, il laser, il radar che ci insegue
-    std::vector<std::string> a_sinistra;   // scritta alla fine
-    auto riga_stato = [&](const std::string& testo) { a_sinistra.push_back(testo); };
+    // 0.80.1: il modo e l'arma in alto a sinistra; il resto sono le righe di stato, in basso a destra, col radar che emette per primo e in chiaro
+    const auto chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
+    std::string modo_testo, arma_testo;
+    int quarti = -1;   // i colpi del cannone in quarti, accanto all'arma
+    auto stato = [&](const std::string& testo) { riga_stato(testo, verde); };
     if (regole_.aggancio_076) {
         // 0.76: il modo del sistema d'arma e l'arma della stazione scelta, con quante ne restano lì
         static constexpr const char* MODI[] = {"NAV", "ATT", "ATT-ZEM", "ATT-VOZ", "VPU", "СЕТКА", "ПРГ"};
         const ArmaScelta as = arma_scelta();
-        std::string arma;
-        if (as.cannone) arma = " CANN " + std::to_string(baie_dati_ ? carico_montato_.colpi : 0);
-        else if (as.v) arma = " " + as.v->d.nome + " ×" + std::to_string(in_stazione(as));
-        else if (kab_ && kab_rimaste_ > 0) arma = " KAB ×" + std::to_string(kab_rimaste_);
-        riga_stato(MODI[static_cast<int>(modo_hud())] + arma);
-        if (vpu_) riga_stato(vpu_pronto() ? "VPU" : "VPU " + numero(VPU_S - vpu_s_, 0));
+        if (as.cannone) arma_testo = "CANN " + std::to_string(baie_dati_ ? carico_montato_.colpi : 0), quarti = std::clamp(colpi_cannone() * 4 / 150, 0, 4);
+        else if (as.v) arma_testo = as.v->d.nome + "×" + std::to_string(in_stazione(as));
+        else if (kab_ && kab_rimaste_ > 0) arma_testo = "KAB×" + std::to_string(kab_rimaste_);
+        modo_testo = MODI[static_cast<int>(modo_hud())];
+        // in ВПУ lo dice già la riga del cannone («ВПУ ОТСЕЧКА 150»), e il conto alla rovescia sta in quella dello sportello
+        if (vpu_ && modo_hud() != ModoHud::vpu) stato(vpu_pronto() ? "VPU" : "VPU " + numero(VPU_S - vpu_s_, 0));
         // 0.77: il cercatore dell'arma scelta, o il localizzatore in ПРГ con le sue sottobande
         const Famiglia f = famiglia_scelta();
         if ((f == Famiglia::tv || f == Famiglia::laser_prima) && cercatore_.stato != CercatoreArma::Stato::spento)
-            riga_stato(cercatore_.stato == CercatoreArma::Stato::agganciato ? "CERC AGG" : "CERC " + (cercatore_.motivo.empty() ? std::string("...") : cercatore_.motivo));
+            stato(cercatore_.stato == CercatoreArma::Stato::agganciato ? "CERC AGG" : "CERC " + (cercatore_.motivo.empty() ? std::string("...") : cercatore_.motivo));
         if (f == Famiglia::antiradar) {
             const auto sb = sottobande_localizzatore(carico_montato_);
             const int acceso = localizzatore_acceso();
-            riga_stato(acceso == 0 ? "LOC SPENTO" : "LOC " + (acceso == 3 ? sb[0] + "+" + sb[1] : sb[static_cast<std::size_t>(acceso - 1)]));
+            stato(acceso == 0 ? "LOC SPENTO" : "LOC " + (acceso == 3 ? sb[0] + "+" + sb[1] : sb[static_cast<std::size_t>(acceso - 1)]));
         }
     } else {
-        riga_stato(std::string(o.attacco ? "ATT" : "NAV") + (kab_ && kab_rimaste_ > 0 ? " KAB ×" + std::to_string(kab_rimaste_) : ""));
+        modo_testo = o.attacco ? "ATT" : "NAV";
+        if (kab_ && kab_rimaste_ > 0) arma_testo = "KAB×" + std::to_string(kab_rimaste_);
     }
     if (regole_.sensori_078 && sensori_dati_) {
         // 0.78: il modo di combattimento vicino e l'IRST, quando è acceso: la finestra in cui cerca, l'aggancio, la memoria che resta
-        if (modo_vicino_ == ModoVicino::shlem) riga_stato("ШЛЕМ " + numero(anello_.az, 0, true) + " " + numero(anello_.el, 0, true));
-        else if (modo_vicino_ == ModoVicino::fi0) riga_stato("ФИ0 SENZA CERCATORE");
-        else if (modo_vicino_ != ModoVicino::nessuno) riga_stato(nome_modo_vicino(modo_vicino_));
+        if (modo_vicino_ == ModoVicino::shlem) stato("ШЛЕМ " + numero(anello_.az, 0, true) + " " + numero(anello_.el, 0, true));
+        else if (modo_vicino_ == ModoVicino::fi0) stato("ФИ0 SENZA CERC.");
+        else if (modo_vicino_ != ModoVicino::nessuno) stato(nome_modo_vicino(modo_vicino_));
         if (irst_acceso()) {
             const TracciaIrst* ag = irst_.agganciata();
-            if (ag && ag->stato == StatoTraccia::memoria) riga_stato("IRST MEM " + numero(std::max(dati_irst_.memoria_s - ag->eta_s, 0.0), 0));
-            else if (ag) riga_stato("IRST AGG");
-            else if (irst_.in_aggancio()) riga_stato("IRST ...");
-            else if (modo_vicino_ != ModoVicino::vs) riga_stato("IRST " + dati_irst_.finestre[static_cast<std::size_t>(std::clamp(irst_finestra_, 0, static_cast<int>(dati_irst_.finestre.size()) - 1))].nome);
-            else riga_stato("IRST");
+            if (ag && ag->stato == StatoTraccia::memoria) stato("IRST MEM " + numero(std::max(dati_irst_.memoria_s - ag->eta_s, 0.0), 0));
+            else if (ag) stato("IRST AGG");
+            else if (irst_.in_aggancio()) stato("IRST ...");
+            else if (modo_vicino_ != ModoVicino::vs) stato("IRST " + dati_irst_.finestre[static_cast<std::size_t>(std::clamp(irst_finestra_, 0, static_cast<int>(dati_irst_.finestre.size()) - 1))].nome);
+            else stato("IRST");
         } else if (modo_vicino_ != ModoVicino::nessuno && modo_vicino_ != ModoVicino::fi0) {
-            riga_stato("IRST SPENTO");
+            stato("IRST SPENTO");
         }
+    }
+    if (sau == ModoSau::orizzonte) stato("SAU ORIZZ");
+    if (sau == ModoSau::quota) stato("SAU QUOTA");
+    if (ippodromo_.attivo) stato("SAU IPPODROMO");
+    else if (sau == ModoSau::circuito) stato("SAU CERCHIO " + numero(aereo_.circuito().raggio / 1000.0, 1));
+    else if (sau == ModoSau::rotta) stato("SAU ROTTA");
+    if (suolo_cabrata_) stato("CABRATA AUTOM.");
+    else if (suolo_attivo_) stato("SUOLO " + numero(suolo_h_, 0) + (suolo_automatico() ? " " : " DIR. ") + (suolo_dura_ ? "DUR" : "MOR"));
+    if (struttura_.sovraccarico()) stato("SOVRACCARICO");
+    if (baie_moto_ > 0.0) stato("BAIE IN MOTO");
+    else if (baie_aperte_) stato("BAIE APERTE");
+    if (sportello_ > 0.0) stato("SPORTELLO APERTO");
+    if (sistemi_.torretta_guasta()) stato("TV GUASTA");
+    if (raffredda_) stato("LASER RAFFR " + numero(calore_s_ * LASER_RAFFREDDA_S / LASER_MAX_S, 0));
+    else if (laser_) stato("LASER " + numero(LASER_MAX_S - calore_s_, 0));
+    if (difesa_) {
+        const Contatto* aggancio = nullptr;
+        for (const auto& c : difesa_->beryoza())
+            if (c.aggancio && (!aggancio || c.livello_db > aggancio->livello_db)) aggancio = &c;
+        if (aggancio) stato("AGG " + numero(aggancio->rilevamento, 0, true) + "°");
     }
     if (radar_c_e() && pul() > 0) {
         // 0.80: il radar. Quando emette si legge: ИЗЛ, col modo, il settore e le barre; in ГОТ è zitto
         const DatiRadarBordo& rd = dati_rb_;
         const TracciaBordo* ag = radar_bordo_.agganciata();
         const StatoRadar st = radar_bordo_.stato();
-        if (rb_salute_ == SaluteRadar::fuori_uso) riga_stato("РЛС FUORI USO");
-        else if (ag && ag->stato == StatoTraccia::memoria) riga_stato("РЛС ИЗЛ MEM " + numero(std::max(rd.memoria_s - ag->eta_s, 0.0), 0));
-        else if (ag) riga_stato(std::string("РЛС ИЗЛ ") + (radar_atk() ? "АТК" : "РНП"));
-        else if (st == StatoRadar::aggancia) riga_stato("РЛС ИЗЛ ...");
-        else if (st == StatoRadar::scoperta && comando_radar().vs) riga_stato("РЛС ИЗЛ ВС");
+        // in testa alle righe di stato; in chiaro quando emette, col settore disegnato accanto quando cerca (0.80.1)
+        const bool emette = radar_bordo_.emette();
+        // icona: 1 il settore accanto; 2 il segno che lampeggia davanti alla riga, finché il radar emette
+        const auto radar_riga = [&](const std::string& testo, int icona = 0) { hud_stato_.insert(hud_stato_.begin(), {testo, emette ? chiaro : verde, icona | (emette ? 2 : 0)}); };
+        if (rb_salute_ == SaluteRadar::fuori_uso) radar_riga("РЛС FUORI USO");
+        else if (ag && ag->stato == StatoTraccia::memoria) radar_riga("РЛС ИЗЛ MEM " + numero(std::max(rd.memoria_s - ag->eta_s, 0.0), 0));
+        else if (ag) radar_riga(std::string("РЛС ИЗЛ ") + (radar_atk() ? "АТК" : "РНП"));
+        else if (st == StatoRadar::aggancia) radar_riga("РЛС ИЗЛ ...");
+        else if (st == StatoRadar::scoperta && comando_radar().vs) radar_riga("РЛС ИЗЛ ВС");
         else if (st == StatoRadar::scoperta)
-            riga_stato(std::string("РЛС ИЗЛ ") + nome_modo_radar(rb_modo_) + " " + numero(rd.settori[static_cast<std::size_t>(std::clamp(rb_settore_, 0, static_cast<int>(rd.settori.size()) - 1))].az_deg, 0) + "/" + std::to_string(rd.quante_barre(rb_barre_)));
-        else if (st == StatoRadar::pronto) riga_stato("РЛС ГОТ");
-        else if (st == StatoRadar::riscalda) riga_stato("РЛС " + numero(std::max(rd.riscaldamento_s - radar_bordo_.caldo_s(), 0.0), 0) + " S");
-        else riga_stato("РЛС SENZA CORR.");
+            radar_riga(std::string("РЛС ИЗЛ ") + nome_modo_radar(rb_modo_), 1);   // settore e barre: disegnati accanto (fino alla 0.80.0 scritti, «50/4»; i numeri sono sulla pagina ВОЗД.)
+        else if (st == StatoRadar::pronto) radar_riga("РЛС ГОТ");
+        else if (st == StatoRadar::riscalda) radar_riga("РЛС " + numero(std::max(rd.riscaldamento_s - radar_bordo_.caldo_s(), 0.0), 0) + " S");
+        else radar_riga("РЛС SENZA CORR.");
     }
-    if (sau == ModoSau::orizzonte) riga_stato("SAU ORIZZ");
-    if (sau == ModoSau::quota) riga_stato("SAU QUOTA");
-    if (ippodromo_.attivo) riga_stato("SAU IPPODROMO");
-    else if (sau == ModoSau::circuito) riga_stato("SAU CERCHIO " + numero(aereo_.circuito().raggio / 1000.0, 1));
-    else if (sau == ModoSau::rotta) riga_stato("SAU ROTTA");
-    if (suolo_cabrata_) riga_stato("CABRATA AUTOMATICA");
-    else if (suolo_attivo_) riga_stato("SUOLO " + numero(suolo_h_, 0) + (suolo_automatico() ? " " : " DIRETTORE ") + (suolo_dura_ ? "DUR" : "MOR"));
-    if (struttura_.sovraccarico()) riga_stato("SOVRACCARICO");
-    if (baie_moto_ > 0.0) riga_stato("BAIE IN MOTO");
-    else if (baie_aperte_) riga_stato("BAIE APERTE");
-    if (sportello_ > 0.0) riga_stato("SPORTELLO APERTO");
-    if (sistemi_.torretta_guasta()) riga_stato("TV GUASTA");
-    if (raffredda_) riga_stato("LASER RAFFR " + numero(calore_s_ * LASER_RAFFREDDA_S / LASER_MAX_S, 0));
-    else if (laser_) riga_stato("LASER " + numero(LASER_MAX_S - calore_s_, 0));
-    if (difesa_) {
-        const Contatto* aggancio = nullptr;
-        for (const auto& c : difesa_->beryoza())
-            if (c.aggancio && (!aggancio || c.livello_db > aggancio->livello_db)) aggancio = &c;
-        if (aggancio) riga_stato("AGG " + numero(aggancio->rilevamento, 0, true) + "°");
-    }
-    // in basso: a sinistra Mach e fattore di carico, a destra la velocità verticale, il carburante, l'altezza sul suolo e la manetta
-    const int yb = r.y + r.h - 12;
-    scritta_hud(t, fosforo_, r.x + 4, yb - 10, "M " + numero(avionica_.mach_letto(aereo_.mach(), aereo_.velocita_indicata()), 2), verde, Allinea::sinistra);
-    scritta_hud(t, fosforo_, r.x + 4, yb, "G " + numero(avionica_.g_letti(aereo_.nz()), 1), verde, Allinea::sinistra);
+    // i valori del volo. 0.80.1: sopra i due nastri, tre righe per parte (fino alla 0.80.0 in fondo al vetro, dove ora stanno gli avvisi e lo
+    // stato): a sinistra la manetta, Mach e il fattore di carico; a destra il carburante, la velocità verticale e l'altezza sul suolo
+    const ZoneHud zone = zone_hud(r);
+    const auto dato = [&](char zona, int x, int y, const std::string& testo, Allinea al) {
+        scritta_hud(t, fosforo_, x, y, testo, verde, al);
+        scritte_hud_.back().zona = zona;
+    };
+    const int yd = zone.dati_s.y + 1;
+    dato('a', r.x + 4, yd, manetta_testo(aereo_), Allinea::sinistra);
+    dato('a', r.x + 4, yd + 9, "M " + numero(avionica_.mach_letto(aereo_.mach(), aereo_.velocita_indicata()), 2), Allinea::sinistra);
+    dato('a', r.x + 4, yd + 18, "G " + numero(avionica_.g_letti(aereo_.nz()), 1), Allinea::sinistra);
     const double suolo = a.z - terreno_.quota(a.x, a.y);
-    scritta_hud(t, fosforo_, r.x + r.w - 4, yb - 30, "VY " + numero(avionica_.variometro_letto(aereo_.velocita_verticale()), 0, true), verde, Allinea::destra);
-    scritta_hud(t, fosforo_, r.x + r.w - 4, yb - 20, "C " + numero(aereo_.carburante(), 0), verde, Allinea::destra);
-    scritta_hud(t, fosforo_, r.x + r.w - 4, yb - 10, avionica_.funziona(Avionica::radioaltimetro) ? "R " + numero(suolo, 0) : std::string("R --"), verde, Allinea::destra);
-    scritta_hud(t, fosforo_, r.x + r.w - 4, yb, manetta_testo(aereo_), verde, Allinea::destra);
+    dato('b', r.x + r.w - 4, yd, "C " + numero(aereo_.carburante(), 0), Allinea::destra);
+    dato('b', r.x + r.w - 4, yd + 9, "VY " + numero(avionica_.variometro_letto(aereo_.velocita_verticale()), 0, true), Allinea::destra);
+    dato('b', r.x + r.w - 4, yd + 18, avionica_.funziona(Avionica::radioaltimetro) ? "R " + numero(suolo, 0) : std::string("R --"), Allinea::destra);
     // avvisi; «TERRA» lampeggia, e così la bomba che cade negli ultimi secondi senza una macchia da seguire
     std::string avviso;
     if (!bombe_.empty() && t_impatto_ && *t_impatto_ <= LASER_AUTO_S && !macchia_ && (passi_ / 10) % 2 == 0) avviso = "KAB SENZA LASER";
@@ -788,19 +918,10 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (avviso.empty() && limite_vicino_ && (passi_ / 30) % 2 == 0) avviso = "LIMITE ZONA";
     if (sistemi_.fuoco() && (passi_ / 20) % 2 == 0) avviso = ekran_;   // il fuoco lampeggia sopra tutto
     if (suolo < 150.0 && aereo_.velocita_verticale() < -5.0 && (passi_ / 15) % 2 == 0) avviso = "TERRA";
-    // 0.77.1: un avviso lungo va a capo invece di uscire dai lati del vetro. 0.78 (D30): largo quanto il vetro attraversava la linea del
-    // nastro della quota e sfiorava quello della velocità. Ora sta fra i due nastri, 24 lettere per riga e fino a cinque righe: l'ultima resta
-    // dov'era la riga di sempre e le altre salgono. In ПРГ fra il nastro della velocità e la scala della distanza, 20 lettere e sei righe.
-    // Solo disegno, anche per i nastri di prima: il registro ha il testo intero
-    if (!avviso.empty()) {
-        const std::vector<std::string> righe = righe_avviso_hud(avviso);
-        const bool prg = modo_hud() == ModoHud::prg;
-        const int da = nv + 3, fino = prg ? r.x + r.w - PRG_SCALA_DA_DESTRA - 9 : nh - 3;
-        const int xa = (da + fino) / 2;
-        int y = r.y + r.h - 86 - 10 * (static_cast<int>(righe.size()) - 1);
-        avviso_alto_y_ = y;
-        for (const std::string& q : righe) scritta_hud(t, fosforo_, xa, y, q, verde, Allinea::centro), y += 10;
-    }
+    // 0.77.1: un avviso lungo va a capo invece di uscire dai lati del vetro. 0.78 (D30): fra i due nastri. 0.80.1 (D33): nella sua zona, in basso
+    // a sinistra, sedici lettere per riga e fino a cinque righe; l'ultima sta sull'ultima riga del vetro e le altre salgono. Lì non c'è la croce,
+    // né il cerchio di ОПТ, né la fascia di ВС. Solo disegno, anche per i nastri di prima: il registro ha il testo intero
+    const std::vector<std::string> righe_dell_avviso = avviso.empty() ? std::vector<std::string>{} : righe_avviso_hud(avviso);
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
     t.imposta_ritaglio(r);
@@ -809,29 +930,9 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     t.togli_ritaglio();
     disegna_indice_sgancio(t, cam, r, o);
     if (regole_.aggancio_076) disegna_puntamento(t, cam, r, a, o);
-    // le colonne degli angoli, nel loro ordine: una riga che urterebbe scende di dieci punti, e le altre la seguono
+    // tutte le righe al loro posto, zona per zona
     t.imposta_ritaglio(r);
-    auto colonna = [&](const std::vector<std::string>& righe, int x, Allinea al) {
-        int y = py;
-        for (const std::string& testo : righe) {
-            while (y + fosforo_.altezza() < r.y + r.h && !scritta_libera(rettangolo_scritta(fosforo_, x, y, testo, al))) y += 10;
-            scritta_hud(t, fosforo_, x, y, testo, verde, al);
-            y += 10;
-        }
-    };
-    // 0.78.1 (D33): la marca della guida d'atterraggio sta dov'è sempre stata, sotto le barre, finché il posto è libero. Fino alla 0.78.0 ci
-    // restava anche con un avviso, la cui ultima riga è un punto più su: le due scritte si coprivano. Ora scende di dieci punti finché non urta
-    // né una scritta né il quadrato del cursore, come le colonne. Solo disegno
-    if (!marca_guida.empty()) {
-        const auto libera = [&](const Rettangolo& q) {
-            const Rettangolo& c = quadrato_cursore_;
-            return scritta_libera(q) && !(c.w > 0 && q.x < c.x + c.w && c.x < q.x + q.w && q.y < c.y + c.h && c.y < q.y + q.h);
-        };
-        for (int k = 0; k < 4 && !libera(rettangolo_scritta(fosforo_, marca_x, marca_y, marca_guida, Allinea::centro)); ++k) marca_y += 10;
-        scritta_hud(t, fosforo_, marca_x, marca_y, marca_guida, verde, Allinea::centro);
-    }
-    colonna(a_sinistra, r.x + 4, Allinea::sinistra);
-    colonna(a_destra, r.x + r.w - 4, Allinea::destra);
+    impagina_hud(t, r, modo_testo, arma_testo, quarti, a_destra, righe_dell_avviso);
     for (const NumeroScala& n : numeri_becc)
         if (const Rettangolo q = rettangolo_scritta(fosforo_, n.x, n.y, n.s, n.al); scritta_libera(q)) {
             fosforo_.disegna(t, n.x, n.y, n.s, verde, n.al);
@@ -842,6 +943,9 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         if (q.f) t.rettangolo_pieno(q.r.x - 1, q.r.y - 1, q.r.w + 2, q.r.h + 2, 0);
     for (const ScrittaHud& q : scritte_hud_)
         if (q.f) q.f->disegna(t, q.x, q.y, q.testo, q.colore, q.al);
+    for (const auto& q : hud_icone_) icona_settore_radar(t, q[0], q[1]);
+    for (const auto& q : hud_lampi_) t.rettangolo_pieno(q[0], q[1], 3, 7, static_cast<std::uint8_t>(blocco::HUD + 7));
+    if (hud_barra_avviso_.w > 0) t.rettangolo_pieno(hud_barra_avviso_.x, hud_barra_avviso_.y, hud_barra_avviso_.w, hud_barra_avviso_.h, static_cast<std::uint8_t>(blocco::HUD + 7));
     t.togli_ritaglio();
     // il bordo: attorno a ogni tratto il mondo si scurisce verso un verde cupo, di più accanto, di meno in diagonale, uguale su tutto l'HUD
     if (!alone_pronto_ || !(alone_palette_ == pal_)) {
@@ -868,6 +972,11 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
             }
         }
     }
+    // 0.80.1: la manopola della luminosità e il filtro di notte sull'unità dell'HUD. Solo disegno: ogni gradino sotto la piena toglie un gradino
+    // al fosforo; col filtro di notte un altro, e niente bordo scuro, che al buio non serve
+    const bool notte = pannello("hud_filtro", 0) != 0;
+    const int meno = (3 - std::clamp(pannello("hud_lum", 3), 0, 3)) + (notte ? 1 : 0);
+    const auto fosforo = [meno](std::uint8_t c) { return meno == 0 ? c : static_cast<std::uint8_t>(std::max<int>(blocco::HUD + 2, c - meno)); };
     const int x1 = r.x + r.w, y1 = r.y + r.h;
     for (int y = r.y; y < y1; ++y) {
         const std::uint8_t* da = t.riga(y);
@@ -876,9 +985,10 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
         std::uint8_t* a_schermo = schermo.riga(y);
         for (int x = r.x; x < x1; ++x) {
             if (da[x]) {
-                a_schermo[x] = da[x];
+                a_schermo[x] = fosforo(da[x]);
                 continue;
             }
+            if (notte) continue;
             const bool sx = x > r.x, dx = x + 1 < x1;
             if ((sx && da[x - 1]) || (dx && da[x + 1]) || (su && su[x]) || (giu && giu[x])) a_schermo[x] = alone_[0][a_schermo[x]];
             else if ((su && ((sx && su[x - 1]) || (dx && su[x + 1]))) || (giu && ((sx && giu[x - 1]) || (dx && giu[x + 1])))) a_schermo[x] = alone_[1][a_schermo[x]];

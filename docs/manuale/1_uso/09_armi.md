@@ -118,13 +118,13 @@ Finché c'è una bomba nelle baie, in modo ATT (torretta fuori) o a baie aperte,
 - un **cerchio** dove cadrebbe ora la bomba senza guida, ricalcolato dieci volte al secondo con lo stesso modello che
   la fa volare;
 - una **linea tratteggiata** dal cerchio al **quadrato** dell'obiettivo (capitolo 3, §3.5), quando si vedono entrambi;
-- sotto, tre righe. «**CADUTA 20,5 S**»: quanto durerebbe la caduta. «**LUN −340 LAT +80**»: gli scarti dell'impatto dal bersaglio, in metri (oltre il chilometro, in km: −9,0K). **LUN** è lungo la rotta: negativo, la bomba cadrebbe corta; positivo, lunga. **LAT** è di lato: positivo, cadrebbe a destra. L'ultima dice che cosa fare:
+- nella zona del **tiro**, in basso a sinistra (dalla 0.80.1; prima in basso al centro), tre righe. «**CADUTA 20,5 S**»: quanto durerebbe la caduta. «**LUN −340 LAT +80**»: gli scarti dell'impatto dal bersaglio, in metri (oltre il chilometro, in km: −9,0K; con tutti e due oltre il chilometro le sigle si accorciano, «LU−4,5K LA+1,2K», per stare in sedici lettere). **LUN** è lungo la rotta: negativo, la bomba cadrebbe corta; positivo, lunga. **LAT** è di lato: positivo, cadrebbe a destra. L'ultima dice che cosa fare:
 
 | Riga | Che cosa vuol dire |
 |---|---|
-| **SGANCIO TRA 00:37** | mancano tanti secondi, in volo diritto a questa velocità |
+| **SGANCIO TRA 0:37** | mancano tanti secondi, in volo diritto a questa velocità (dalla 0.80.1 senza lo zero dei minuti) |
 | **VIRA A DESTRA**, **VIRA A SINISTRA** | senza guida la bomba cadrebbe a lato oltre la finestra: su questa rotta l'HUD non dà il consenso |
-| **TORRETTA NON TIENE: CABRA** | la bomba ci arriverebbe, ma lasciando la cloche da qui la torretta perderebbe la macchia: fuori dal brandeggio, o più veloce dei suoi 15°/s |
+| **TORRETTA: CABRA** (fino alla 0.80.0 «TORRETTA NON TIENE: CABRA») | la bomba ci arriverebbe, ma lasciando la cloche da qui la torretta perderebbe la macchia: fuori dal brandeggio, o più veloce dei suoi 15°/s |
 | **OLTRE** | il punto buono è passato |
 | **SOTTO 200 M**, **SOPRA 5000 M** | l'altezza sul suolo è fuori dai limiti dell'arma: lo sgancio verrebbe negato |
 
@@ -191,7 +191,7 @@ prove del nodo 6 le hanno trovate tutte):
 - **Il sorvolo.** Passando sopra il bersaglio la linea di mira gira di V/h radianti al secondo: a 600 m e 950 km/h
   sono 25°/s, più dei 15°/s del brandeggio. La torretta resta indietro e la macchia corre sul terreno, e la bomba le
   va dietro. La bomba vola più lenta dell'aereo: se dopo lo sgancio andate dritti, sorvolate il bersaglio poco prima
-  dell'impatto. L'HUD lo avverte prima dello sgancio: «TORRETTA NON TIENE: CABRA» (§9.5).
+  dell'impatto. L'HUD lo avverte prima dello sgancio: «TORRETTA: CABRA» (§9.5).
 - **La linea di mira radente.** Bassi e lontani, il raggio sfiora il terreno: la macchia finisce sul primo rilievo
   davanti al bersaglio, anche centinaia di metri prima.
 
@@ -324,7 +324,7 @@ GIOCO o STIMA, come scritto.*
 **La stazione.** Il selettore **STAZ.** del pannello ARMAMENTO (F7), che prima non era collegato, e il tasto **ARMA** della
 pagina ARMA scelgono la stazione: **B1**, **B2**, **L** (le due laterali insieme) o **CAN** (il cannone). L'arma è quella della
 stazione; se la stazione è vuota, la prossima che ha qualcosa, B1, B2, poi le laterali. Così, con due KAB-500L, dopo la prima
-tocca alla seconda come prima. L'HUD scrive in alto a sinistra il modo e l'arma: «ATT-ZEM FAB-500 M-62 ×3».
+tocca alla seconda come prima. L'HUD scrive in alto a sinistra il modo, «ATT-ZEM», e l'arma con quante ne restano: «KAB-500L×2» sotto il modo, oppure, se il nome non sta in dieci lettere, «FAB-500 M-62×3» in testa alle righe di stato in basso a destra (dalla 0.80.1; capitolo 3, §3.5).
 
 **Il modo dell'HUD** lo decide l'arma (08 §5.1, come sul MiG-29):
 
@@ -642,9 +642,9 @@ Per ora finisce lì: nessuno reagisce al missile oltre l'allerta, e l'eco e l'av
 
 ### 9.13.7 I messaggi del registro
 
-Compaiono sull'Ekran e nel registro della missione, e per quattro secondi sulla riga d'avviso dell'HUD. La riga tiene 40 lettere: dalla
-0.77.1 un messaggio più lungo **va a capo**, fino a tre righe, invece di uscire dai lati del vetro; in ПРГ sta a sinistra della scala
-della distanza, con 28 lettere per riga e fino a quattro righe. Oltre finisce con «…»: per intero si legge nel registro.
+Compaiono sull'Ekran e nel registro della missione, e per quattro secondi nella zona degli avvisi dell'HUD, in basso a sinistra (dalla
+0.80.1, uguale in ogni modo: capitolo 3, §3.5): sedici lettere per riga, e un messaggio più lungo **va a capo**, fino a cinque righe.
+Oltre finisce con «…»: per intero si legge nel registro.
 
 | Messaggio | Quando |
 |---|---|
@@ -773,8 +773,11 @@ L'HUD passa in **ATT-VOZ** con un modo di combattimento vicino, col cannone su �
 - il **cursore** (il quadrato aperto di ATT-ZEM), mosso dal brandeggio dei tasti: su una traccia, `Keypad 5` o `F4` la aggancia;
 - il bersaglio agganciato: un **cerchio con quattro tacche**, col punto al centro quando il laser misura; lampeggia in memoria; fuori dal
   vetro una freccia;
-- in basso a destra **D** con la distanza e la sua sorgente: **Л** il laser, **З** stimata da terra, **--** nessuna;
-- in alto a sinistra il modo vicino e l'IRST: «IRST LARGA», «IRST ...», «IRST AGG», «IRST MEM 2».
+- nel tiro, in basso a sinistra, **D** con la distanza e la sua sorgente: **Л** il laser, **З** stimata da terra, **--** nessuna;
+- fra le righe di stato, in basso a destra, il modo vicino e l'IRST: «IRST LARGA», «IRST ...», «IRST AGG», «IRST MEM 2».
+
+Dalla 0.80.1 gli avvisi non passano più sopra la fascia di ВС né sopra il cerchio di ОПТ: stanno nella loro zona, in basso a sinistra, e
+fra le due colonne basse resta un canale libero dove la fascia arriva fino in fondo.
 
 Non c'è la scala delle zone di lancio: arriva coi missili (nodo 81). In ATT-VOZ `AGGANCIO` **non va mai alla torretta**: non si passa da
 un bersaglio d'aria a uno di terra. Con un bersaglio agganciato, `AGGANCIO` lo lascia.
@@ -920,6 +923,11 @@ Tutte le soglie sono STIMA; vero è il principio.
 
 ### 9.15.6 La mira
 
+*Dalla 0.80.1 le scritte del cannone stanno nelle zone dell'HUD (capitolo 3, §3.5): in alto a sinistra «VPU» e «CANN 150» coi colpi in
+quarti (quattro barrette), e sotto ПР o ОТВ; nel tiro, in basso a sinistra, la lettera della sorgente con la distanza e «ПАУЗА»; nello
+stato, in basso a destra, «ВПУ ОТСЕЧКА 150» (il modo coi colpi) e «SPORT. CH», «SPORT. AUT» o «SPORT. APR». Fino alla 0.80.0 erano un
+riquadro al centro, sopra la scala di beccheggio.*
+
 La distanza la sceglie il sistema da sé, e la lettera sull'HUD dice da dove viene:
 
 | Lettera | Sorgente | Quando |
@@ -929,7 +937,7 @@ La distanza la sceglie il sistema da sé, e la lettera sull'HUD dice da dove vie
 | **В** | quota e beccheggio | contro terra, col radioaltimetro acceso (che emette): il terreno come un piano. Sbaglia dove il terreno non è piano |
 | **Б** | base del bersaglio | in aria senza traccia: 20 m d'apertura alare |
 | **С** | nessuna | la marca a 600 m, senza ПР; o la griglia |
-| Р | radar | dal nodo 80 |
+| **Р** | radar | in aria con un aereo agganciato dal radar (dalla 0.80) |
 
 - **In aria con la traccia**, sotto i 1200 m: la **croce mobile**, con attorno l'arco della distanza (pieno a 1200 m, tacche ogni
   300). La croce è dove saranno i proietti sparati adesso quando avranno fatto quella distanza, vista dall'aereo che intanto continua
@@ -1035,7 +1043,8 @@ Sul pannello RADAR della console destra (`F9`), in basso a destra, il pulsante *
 
 Da spento ci mette **30 secondi** a scaldarsi: in quel tempo non fa niente, e l'HUD conta i secondi. Vuole la corrente dei generatori:
 a batteria si spegne e perde il caldo. A terra si scalda ma non emette. Quando comincia a emettere la voce dice «RADAR: EMISSIONE», la spia
-EMISSIONE del pannello si accende e l'HUD scrive **РЛС ИЗЛ** nella colonna di sinistra.
+EMISSIONE del pannello si accende e l'HUD scrive **РЛС ИЗЛ**, in chiaro, nella prima riga dello stato in basso a destra; la frase della
+voce sta nell'ultima riga a destra (dalla 0.80.1: prima tutte e due passavano al centro, sopra la croce e l'orizzonte).
 
 ### 9.16.2 I modi
 
@@ -1093,9 +1102,18 @@ allontana), il quadrato pieno l'agganciato. In alto il modo e lo stato (SP, ГО
 le barre, il centro e la scala (20, 40 o 80 km, scelta da sé). In basso le tracce sul totale degli echi e, in aggancio, **D** la distanza
 in km e **V** la velocità d'avvicinamento in m/s. Nella lista (menu LISTA) le tracce del radar hanno la lettera **Р**.
 
-**Sull'HUD** in ATT-VOZ un'eco è un trattino, una traccia un quadretto aperto in alto, l'agganciato il cerchio con le quattro tacche; in
-basso a destra **D … Р**, la distanza del radar. La colonna di sinistra dice sempre che cosa fa il radar: **РЛС ГОТ**, **РЛС ИЗЛ ОБЗ 50/4**
-(modo, settore, barre), **РЛС ИЗЛ РНП**, **РЛС ИЗЛ АТК**. Il radar che emette porta l'HUD in ATT-VOZ, salvo con la torretta fuori.
+**Sull'HUD** in ATT-VOZ un'eco è un trattino, una traccia un quadretto aperto in alto. Dalla 0.80.1 ogni sensore ha **la sua marca**
+sull'agganciato: il radar un **quadrato**, l'IRST il **cerchio** con le quattro tacche. Agganciati tutti e due sullo stesso bersaglio si
+vede il cerchio nel quadrato, e nel tiro, in basso a sinistra, le due distanze: **D … Р** del radar e **D … Л** del laser dell'IRST.
+La **prima riga dello stato**, in basso a destra, dice sempre che cosa fa il radar, **in chiaro quando emette**: **РЛС ГОТ**,
+**РЛС ИЗЛ ОБЗ** o **РЛС ИЗЛ СНП** col **settore disegnato accanto**, **РЛС ИЗЛ РНП**, **РЛС ИЗЛ АТК**; sotto, **IRST AGG** ha la sua riga.
+Il disegno del settore è una barretta di 25 punti che vale ±90°: il rettangolo è largo quanto l'azimut che il radar spazza (20°, 50° o
+120°), sta dov'è il centro della ricerca ed è alto quanto le barre (una, due o quattro); il tratto chiaro che lo percorre è il fascio.
+I numeri («50/4» fino alla 0.80.0) restano sulla pagina ВОЗД. Il radar che emette porta l'HUD in ATT-VOZ, salvo con la torretta fuori.
+
+**Il settore non è stabilizzato sull'orizzonte**: è riferito all'asse dell'aereo, come la finestra dell'IRST. Con quattro barre copre
+±5,5° dall'asse. In alto e piano il muso sta parecchi gradi sopra l'orizzonte (a diecimila metri e 850 km/h, sei o sette), e un aereo
+alla vostra quota resta **sotto** il settore: abbassate il centro della ricerca dal menu FINESTRA (visto con le prove della 0.80.1).
 
 ### 9.16.4 AGGANCIO e i passaggi fra i sensori
 

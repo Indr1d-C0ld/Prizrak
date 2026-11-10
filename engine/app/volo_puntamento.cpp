@@ -466,20 +466,11 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
         return;
     }
     if (m == ModoHud::vpu) {
-        // il primo scatto: il modo del cannone, i colpi in quarti e in numero, lo sportello. La mira arriva col nodo 79
+        // il primo scatto: il modo del cannone coi colpi, e lo sportello. 0.80.1 (D39): due righe di stato, in basso a destra; i colpi in quarti
+        // stanno accanto all'arma, in alto a sinistra. Fino alla 0.80.0 era un riquadro al centro, sopra la scala di beccheggio
         static constexpr const char* MODI[3] = {"ОТСЕЧКА", "АВТ", "УЧЕБ."};
-        const int colpi = colpi_cannone();
-        const int quarti = colpi * 4 / 150;
-        std::string q;
-        for (int i = 0; i < 4; ++i) q += i < quarti ? "■" : "□";
-        scritta_hud(t, a14_, cx, r.y + 42, "ВПУ", chiaro, Allinea::centro);
-        scritta_hud(t, fosforo_, cx, r.y + 58, std::string(MODI[std::clamp(modo_cannone_, 0, 2)]) + " " + std::to_string(colpi), verde, Allinea::centro);
-        scritta_hud(t, fosforo_, cx, r.y + 68, std::string(sportello_modo_ == 0 ? "CH" : sportello_modo_ == 1 ? "AUT" : "APR") + (vpu_pronto() ? "" : vpu_ ? " VPU " + numero(VPU_S - vpu_s_, 0) : " VPU SPENTO"), verde, Allinea::centro);
-        for (int i = 0; i < 4; ++i) {
-            const int x = cx - 14 + i * 8;
-            if (i < quarti) t.rettangolo_pieno(x, r.y + 78, 6, 4, verde);
-            else t.cornice(x, r.y + 78, 6, 4, verde);
-        }
+        hud_stato_prima_.push_back({std::string("ВПУ ") + MODI[std::clamp(modo_cannone_, 0, 2)] + " " + std::to_string(colpi_cannone()), chiaro, 0});
+        hud_stato_prima_.push_back({std::string("SPORT. ") + (sportello_modo_ == 0 ? "CH" : sportello_modo_ == 1 ? "AUT" : "APR") + (vpu_pronto() ? "" : vpu_ ? " VPU " + numero(VPU_S - vpu_s_, 0) : " VPU SP"), verde, 0});
     }
     if (m == ModoHud::att_zem && avionica_.funziona(Avionica::hud)) {
         // il cursore di designazione: un quadrato aperto; più chiaro se c'è una voce sotto
@@ -514,31 +505,28 @@ void VoloProva::disegna_puntamento(Tela& t, const Camera& cam, const Rettangolo&
                 for (int k = 1; k < 12; k += 2)
                     t.linea(ix + (bx - ix) * k / 12, iy + (by - iy) * k / 12, ix + (bx - ix) * (k + 1) / 12, iy + (by - iy) * (k + 1) / 12, verde);
         }
-        const int rx = r.x + r.w / 2 + 6;
-        scritta_hud(t, fosforo_, rx, r.y + r.h - 34, di->nome + " " + numero(caduta_s_, 1) + " S", verde, Allinea::centro);
+        // 0.80.1: nella zona del tiro. L'arma è scritta in alto a sinistra: qui resta la caduta («FAB-500 M-62 15,6 S» fino alla 0.80.0)
+        riga_tiro("CADUTA " + numero(caduta_s_, 1) + " S", verde);
         if (des.valido) {
             const double dl = std::hypot((*impatto_)[0] - des.x, (*impatto_)[1] - des.y);
-            scritta_hud(t, fosforo_, rx, r.y + r.h - 24, "SCARTO " + numero(dl, 0) + " M", verde, Allinea::centro);
+            riga_tiro("SCARTO " + numero(dl, 0) + " M", verde);
         } else {
-            scritta_hud(t, fosforo_, rx, r.y + r.h - 24, "NESSUN DESIGNATO", verde, Allinea::centro);
+            riga_tiro("NESSUN DESIGNATO", verde);
         }
-        if (!armamento_) scritta_hud(t, fosforo_, rx, r.y + r.h - 14, "ARMAMENTO DISINSERITO", verde, Allinea::centro);
+        if (!armamento_) riga_tiro("ARM. DISINSERITO", verde);
     }
-    // ПР lampeggia, ОТВ fisso; a destra del centro, sopra l'indice. La sorgente della distanza sotto il nastro della quota, sopra VY
-    // (fino alla 0.76.0 a r.y + r.h − 44, sulla riga di VY)
-    // in ВПУ col cannone vero (0.79) stanno ai lati del riquadro, che ha righe larghe («ОТСЕЧКА 150»)
-    const int dx_pr = m == ModoHud::vpu && cannone_attivo() ? 58 : 30;
-    if (pr_ && (passi_ / 10) % 2 == 0) scritta_hud(t, a14_, cx + dx_pr, r.y + 56, "ПP", chiaro, Allinea::centro);
-    if (otv_) scritta_hud(t, a14_, cx - dx_pr, r.y + 56, "OTB", chiaro, Allinea::centro);
+    // ПР lampeggia, ОТВ fisso. 0.80.1: sotto l'arma, in alto a sinistra (fino alla 0.80.0 al centro, sopra la scala di beccheggio). La sorgente
+    // della distanza del designato (Л laser, В quota, С griglia) è una riga di stato
+    if (pr_ && (passi_ / 10) % 2 == 0) hud_pr_ = true;
+    if (otv_) hud_otv_ = true;
     if (m == ModoHud::att_zem && (des.valido || libera || o.obiettivo)) {
         const char* sorgente = macchia_ ? "Л" : avionica_.funziona(Avionica::radioaltimetro) ? "В" : "С";
-        scritta_hud(t, fosforo_, r.x + r.w - 4, r.y + r.h - 54, sorgente, verde, Allinea::destra);
+        riga_stato(std::string("DIST. ") + sorgente, verde);
     }
     // 0.79: la mira del cannone, quando è lui che si punta
     if (cannone_attivo() && mira_.attiva && avionica_.funziona(Avionica::hud)) disegna_mira_cannone(t, cam, r, a);
-    // la frase della voce di bordo, finché si dice
-    if (voce_.adesso() >= 0 && static_cast<double>(passi_) / 60.0 < voce_.fino())
-        scritta_hud(t, fosforo_, cx, avviso_alto_y_ > 0 ? std::min(r.y + r.h - 96, avviso_alto_y_ - 10) : r.y + r.h - 96, testo_frase(static_cast<Frase>(voce_.adesso())), chiaro, Allinea::centro);   // sopra l'avviso, se c'è
+    // la frase della voce di bordo, finché si dice: nella sua riga, l'ultima a destra (0.80.1)
+    if (voce_.adesso() >= 0 && static_cast<double>(passi_) / 60.0 < voce_.fino()) hud_voce_ = testo_frase(static_cast<Frase>(voce_.adesso()));
     t.togli_ritaglio();
     if (m == ModoHud::prg && avionica_.funziona(Avionica::hud)) disegna_prg(t, cam, r);   // 0.77: i radar che sente il localizzatore
     if (m == ModoHud::att_voz && regole_.sensori_078 && sensori_dati_ && avionica_.funziona(Avionica::hud)) disegna_aria(t, cam, r, a);   // 0.78: IRST e modi vicini

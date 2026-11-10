@@ -58,6 +58,16 @@ bool RegistroProve::aggiungi(int grado, ParteProva chi, double t, const std::str
     return true;
 }
 
+bool RegistroProve::alza(const std::string& chiave, int grado, const std::string& testo) {
+    for (Indizio& i : indizi_)
+        if (i.chiave == chiave) {
+            if (i.grado >= grado) return false;
+            i.grado = grado, i.testo = testo;
+            return true;
+        }
+    return false;
+}
+
 bool RegistroProve::ha(int grado, ParteProva chi) const {
     return std::any_of(indizi_.begin(), indizi_.end(), [&](const Indizio& i) { return i.grado == grado && i.chi == chi; });
 }
