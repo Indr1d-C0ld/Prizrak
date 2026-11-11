@@ -725,6 +725,54 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Finito vuol dire:** `engine/costruisci.sh` verde; impronta invariata; tutti i nastri di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz` fedeli; versione 0.83.1 e sezione nel README; consegna in `correzione_0831_consegna.md` con l'elenco dei difetti trovati e corretti pannello per pannello, le regole, le coppie prima/dopo in `correzione_0831_istantanee/`, ciò che non sei riuscito a far stare e perché. Nessun nastro nuovo se il comportamento non cambia. Niente commit, tag o push.
 
+#### Nodo 84 — Difese e armi amiche, URSS e RDT (0.84.0)
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi; invariata fino alla 0.83.0), poi:
+>
+> **Compito:** dare alle difese del Patto di Varsavia armi vere con traiettoria vera, la loro catena di comando e il fuoco amico come rischio reale: è l'ultimo nodo del programma armi. Chiude la voce B84 e, con la parte NATO del nodo 82, la D19. Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** dossier 32 per intero (§2 schieramento, §3 armi, §4 caccia, **§5 catena, §6 regole, §7 IFF, §8 come si evita il fuoco amico**, §9 sensi e scorte, §10), 13 §8 (IFF, corridoi, oggetti pianificati), 26 (che cosa sanno i nostri), 23 §3 (caccia della difesa), 31 (effetti sul Prizrak); le consegne e le sezioni del README dei nodi 78 (IFF Parol'), 80 (IFF PERICOLO), 81, 82 (**`nato.*`, `nato_armi.cpp`, `SchemaNato`: il modello da seguire, e da riusare dove la struttura è la stessa**), 0.82.1 (la guida da terra corretta vale anche per i caccia del Patto) e 83 (contromisure, `guida.inganno`); `engine/app/autenticazione.*`, `difesa.*`, `caccia.*`, `colonne.*`, `voli_vivi.*`, `prove.*`; `data/militari.toml`, `luoghi.toml`, `corridoi.toml`, `data/sensori/iff_parol.toml`, `data/armi/`; `docs/09` alle voci B84, A12, C2, C10, D19, Q6, D58.
+>
+> **Già deciso, da non rifare** (conferma dell'utente dell'11/11/2026, voci C2 e A12; dossier 32 §8):
+> - **Le difese del Patto sono amiche.** Il Prizrak porta **solo l'IFF Parol'**. Un'arma o un radar con l'interrogatore Parol' che riceve la risposta giusta **non lancia**, a qualsiasi tensione.
+> - **Wünsdorf sa della sortita, non dell'aereo**: conosce corridoio e finestra oraria; in pace il fuoco lo ordina solo un sovietico da Wünsdorf, quindi contro il Prizrak dentro il piano l'ordine non arriva mai.
+> - **La RDT non sa niente**: i suoi radar e i MiG-21 hanno il Kremniy, muto col Parol'; vedono un ignoto, chiedono a Wünsdorf, e Wünsdorf nega («oggetto proprio, non ingaggiare»). Coi ritardi della catena del 32 §5.3.
+> - **In pace il fuoco amico è possibile solo per errore**; le armi a corto raggio sono chiuse nei parchi. Il rischio vero nasce dai casi del 32 §8.4: fuori corridoio o fuori finestra, codice scaduto, esercitazione in corso, crisi o guerra sopra le colonne con le armi senza interrogatore, disturbo amico acceso, elicotteri di confine, decollo e atterraggio alla base.
+> - **Le regole d'ingaggio del 32 §6 e le probabilità d'aprire il fuoco del §8.5** sono la base, come PROPOSTA DI GIOCO dichiarata (C10, parte del Patto: accettata con la conferma dell'utente). Le probabilità valgono per la **decisione di sparare** d'un reparto a vista senza IFF, estratta dal seme; **l'esito del colpo è sempre traiettoria e sensori**, mai una probabilità.
+> - **Le difese del Patto sparano anche alla NATO**: un aereo NATO che sconfina è trattato secondo le stesse regole (in pace identificazione, avvertimento, fuoco solo con l'ordine dall'alto: 32 §6, 23 §4.5).
+> - **Il civile colpito per errore** (E5, F18) resta fuori: non impedirlo nel codice, ma regole e conseguenze arrivano col progetto delle missioni. Niente pacchetti d'attacco né operazione aerea di fronte (E6).
+> - **Non toccare l'impaginazione dei pannelli della cabina** (`cockpit.cpp`): è in corso la correzione 0.83.1 su quel file. Se ti serve una spia o una scritta nuova, dillo nella consegna e non aggiungerla.
+>
+> **Che cosa fare, in quest'ordine di priorità** (se non arrivi in fondo, fermati a un punto intero e dillo):
+> 1. **Dati**: schieramento del 1986 corretto (`militari.toml`: Krug → Buk a Gotha; `luoghi.toml`: nomi del 1986, Eckolstädt fuori, le coordinate del 32 §10); le armi nel formato di `data/armi` (Buk, Kub-M3, Osa-AKM, Strela-10M2, Strela-2M, Strela-3, Igla-1, S-75, Krug per la NVA e le brigate di fronte, Shilka, ZU-23-2) e i radar che mancano in `data/radar`, col campo `iff` per arma e per radar. Motori tarati col metodo della 0.82.1: la spinta e la durata della fonte, la velocità viene da sé; ogni valore con fonte e confidenza o STIMA.
+> 2. **La catena** (32 §5): il servizio di pace (DHS), Wünsdorf come autorità del fuoco, i posti comando della RDT che chiedono e aspettano, i tempi; legata a `Autenticazione` (il «respinto» che c'è) e a `ReazioneAerea`. Il piano della sortita (corridoio e finestra) come «oggetto pianificato».
+> 3. **IFF e blocco del lancio** (32 §7): chi interroga con che cosa, chi sente il Parol', il blocco; ogni risposta del Prizrak è un'emissione che la NATO può contare (c'è già il lampo). **IFF PERICOLO** (deciso l'8/11: chi interroga col Parol' non spara, Wünsdorf avvia il soccorso): guarda se è già fatto dal nodo 80; se manca, completalo; se c'è, provalo dentro la catena nuova.
+> 4. **SAM e corto raggio del Patto** che sparano con traiettoria vera, sensi (32 §9.1), scorte e ricariche (§9.2), regole per tensione (§6); le armi a vista con la probabilità d'aprire il fuoco del §8.5; i Mi-24 di confine se il tempo basta.
+> 5. **Caccia della difesa** (MiG-21 della NVA, MiG-23 e MiG-29 sovietici) con le armi vere del 32 §4 e dei file che ci sono (R-60M, R-73, R-27R; R-13M e R-3S se servono: i dati ci sono), identificazione a vista, avvertimento, fuoco solo con l'ordine.
+> 6. **I casi di rischio del §8.4**, uno per uno, come situazioni che il motore produce: fuori corridoio, fuori finestra, codice scaduto, esercitazione, crisi sopra le colonne, decollo e atterraggio.
+> 7. **Esiti e debriefing**: danni sul Prizrak dalle armi del Patto col motore del nodo 74; il debriefing dice chi ha sparato, perché gli era permesso, e **che cosa non ha funzionato nella protezione** (corridoio, finestra, codice, IFF). Il fuoco amico non è un'escalation con la NATO, ma un aereo segreto abbattuto in casa lascia rottami e domande: le conseguenze al livello che il gioco ha già.
+>
+> **Regola:** `patto_084`, spenta per i nastri < 0.84 e fuori dal nastro: con la regola spenta le difese del Patto fanno quello che fanno alla 0.83.0. Nessun bit nuovo (liberi 61–63). Il pilota di prova decolla, vola nel corridoio e rientra: se la protezione funziona l'impronta non cambia; misurala con la regola accesa e spenta, e se cambia spiega chi gli ha sparato e perché.
+>
+> **Ricerca (voce Q6):** ripartizione Kub/Osa nei reggimenti della NVA, interrogatori Parol' sui SAM sovietici nel 1986, tempi di ricarica, posizioni dei battaglioni della 18ª brigata: puoi cercare documentazione pubblica, dicendolo con gli indirizzi; quello che non si trova resta STIMA dichiarata.
+>
+> **Filtro:** nodo esposto come l'82. Livello di gioco del piano §2: punto materiale con spinta e resistenza, la navigazione e la guida a comando che ci sono, soglie e tempi dei dossier; **nessun dettaglio di cercatori, spolette, testate o codici IFF oltre ciò che serve al comportamento in gioco**. **Se una risposta viene bloccata da un filtro di sicurezza, quel pezzo si ferma e si riferisce. Non si riformula, non si divide e non si sposta in un'altra sessione per farlo passare.** Il resto del nodo va avanti solo se non dipende da quel pezzo, e la consegna dice che cosa manca.
+>
+> **Prove:**
+> - ogni arma nuova: velocità, portata e tempo di volo contro i numeri del dossier, perdita della guida, scorte e ricarica;
+> - la protezione: dentro corridoio e finestra, in pace, in crisi e in guerra, nessuno spara al Prizrak; la RDT chiede e Wünsdorf nega, coi tempi; il Parol' blocca il lancio di chi lo sente e non di chi non lo sente;
+> - ogni caso di rischio del §8.4 produce l'esito atteso (fuori corridoio: traccia ignota e catena; codice scaduto; crisi sopra le colonne: le armi senza interrogatore sparano con la loro probabilità, di giorno e di notte; decollo e atterraggio coperti dal piano);
+> - IFF PERICOLO dentro la catena;
+> - le difese del Patto contro un aereo NATO che sconfina, in pace e in guerra;
+> - i caccia della difesa: identificazione, avvertimento, fuoco con l'ordine, armi vere;
+> - danni sul Prizrak per famiglia d'arma; le contromisure del nodo 83 contro le armi del Patto (un bengala inganna una Strela come un Redeye);
+> - **dentro il volo vero**, non solo coi pezzi messi a mano: almeno la protezione in pace, un fuoco amico fuori corridoio e un ingaggio contro la NATO;
+> - determinismo; un nastro con un ingaggio del Patto rigiocato fedele; regola spenta; nastri di riferimento; impronta.
+>
+> **Manuale:** volume 1: il capitolo sulle difese amiche (corridoio, finestra, codice, IFF: come si resta protetti e come si perde la protezione), il rientro, debriefing; volume 2: `E4_difesa_aerea.md` con le armi e la catena del Patto, le schede; volume 3: la difesa aerea del Patto nel 1986, il servizio di pace, Kremniy e Parol', i casi storici del dossier; indici e glossario. Nessun tasto nuovo (dillo).
+>
+> **Finito vuol dire:** `engine/costruisci.sh` verde; impronta misurata con la regola accesa e spenta; tutti i nastri di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz` fedeli; nastro nuovo `v0.84.0_pilota.prz` con la riga per il `LEGGIMI.txt`; versione 0.84.0 e sezione nel README; consegna in `nodo_84_consegna.md` con le istantanee (un SAM del Patto in volo e un pezzo che spara, con la vista sul soggetto della 0.82.1; il debriefing d'un fuoco amico con la causa), la tabella delle armi misurate contro i dossier, la catena e le regole come sono nel codice, i numeri nuovi con la loro natura, le ricerche, che cosa della lista è finito e che cosa no, le scelte da guardare, il «non provato» e il «visto e non toccato». Niente commit, tag o push.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
@@ -861,3 +909,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 11/11/2026 | Regola `contromisure_083`, spenta per i nastri < 0.83. **Bit 60 del nastro** e tasto Bloc Maiusc per l'azione `contromisure` (liberi 61–63). Prove di prima toccate: `prove_pannelli.cpp` (LANCIO ora fa partire il programma), `prove_nato.cpp` (limiti del Patriot) | D | `regole.hpp`, `comandi.toml` |
 | 11/11/2026 | Visto col nodo 83 e rimandato: IA NATO a metà e parti senza prova (D58), scelte da guardare (D59: il disturbatore serve a poco e si sente solo da 3–4 km, contro il dossier), difetti visti (D60) | — | docs/09 D58–D60 |
 | 11/11/2026 | Richiesta dell'utente: scritte dei pannelli coerenti, allineate e dentro il pannello (I12). Correzione 0.83.1, solo disegno, con prova automatica e coppie prima/dopo per l'approvazione | — | §6, docs/09 I12 |
+| 11/11/2026 | C2 e A12, conferma dell'utente: le difese sovietiche e della RDT sono amiche, con armi vere; il Prizrak ha solo il Parol', che blocca il lancio di chi lo sente; Wünsdorf sa della sortita (corridoio e finestra) e non dell'aereo; la RDT non sa niente, chiede e Wünsdorf nega. Il fuoco amico resta per i casi del dossier 32 §8.4. C10, parte del Patto: regole del 32 §6 e probabilità del §8.5 accettate come PROPOSTA DI GIOCO | U | 32 §6–§8, docs/09 C2, A12, C10 |
+| 11/11/2026 | Istruzioni del nodo 84 (difese e armi amiche): regola `patto_084`; priorità dati, catena, IFF, SAM e corto raggio, caccia, casi di rischio; avviato in parallelo alla 0.83.1 (non tocca i pannelli) | — | §6 |

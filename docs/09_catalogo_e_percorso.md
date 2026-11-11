@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato all'11/11/2026: motore alla **0.83.0** in `main`, nodo 83 chiuso (contromisure); in corso la correzione 0.83.1 (scritte dei pannelli); poi il nodo 84 (difese del Patto), che aspetta la conferma C2. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato all'11/11/2026: motore alla **0.83.0** in `main`, nodo 83 chiuso (contromisure); in corso la correzione 0.83.1 (scritte dei pannelli); e avviato il nodo 84 (difese del Patto), istruzioni in `docs/07` §6. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -73,7 +73,7 @@ Ogni nodo, grande o piccolo, percorre gli stessi dodici passi. Una correzione (0
 | A9 | Manuale, frasi superate: «aspettano il carico» (B_sigle, capitoli 2 e 14), «le armi non sentono il vento» (capitolo 11), «ogni decollo riparte dalla stessa interfaccia» (capitolo 12), STAZ. «non collegata» | manuale | chiuso con la 0.77.0 |
 | A10 | Manuale, voci cancellate ancora citate come in arrivo: Kh-23, Kh-25, Kh-27PS nel volume 3 capitolo 7; rifornimento in volo «per ora» (volume 3 capitolo 6, volume 1 capitolo 13); Kh-29L fuori dal carico da scrivere nel capitolo 9, in D1 e nel volume 3 | manuale | chiuso con la 0.77.0 |
 | A11 | `engine/README.md`: intestazione «Stato al 3/11/2026: nodo 7», «doctest (140)», griglia del terreno 1334 × 1360 (è 4000 × 4078), nota sui tempi del cockpit, riga del tastierino in diagnostica | README | DA FARE |
-| A12 | Memoria: SAM sovietici e della RDT «da decidere» mentre il registro li dà riaperti come difese amiche (nodo 84) | mem | DA DECIDERE: conferma dell'utente prima del nodo 84 |
+| A12 | Memoria: SAM sovietici e della RDT «da decidere» mentre il registro li dà riaperti come difese amiche (nodo 84) | mem | chiuso l'11/11/2026: confermato dall'utente, difese amiche con armi vere (vedi C2) |
 | A13 | Dossier con correzioni dichiarate e mai applicate: il 23 §9.4 su 14, 19, 15, 04, 05, 11, 13, 02; il 25 su 09, 17, 24; il 24 sul 17; il 08 §4.7 (Philippsthal–Vacha non era un valico nel 1986); il 21 §10.1 (lotto di prima dell'8/11) | ricerca | DA FARE, un lavoro solo di redazione |
 | A14 | File non tracciati in `main`: `appa.txt`, `ch1`–`ch4.txt`, i post per X dal nodo 12 | git | DA DECIDERE: tracciare, ignorare o togliere |
 
@@ -90,7 +90,7 @@ Ordine A, deciso dall'utente l'8/11/2026 (`docs/08` §8). Le istruzioni dei nodi
 | B81 | 81 | Missili aria-aria: R-60M, R-13M, R-73, R-27R; aggancio del cercatore, ПР e zone, lancio dalle baie. Regola `aria_aria_081` | 75, 78, 80 | FATTO (0.81.0, 10/11/2026): R-27R, R-73, R-60M; R-13M fuori dal carico. 668 prove |
 | B82 | 82 | Armi e IA NATO: caccia con AIM-9, AIM-7 e cannone, Nike, Patriot, corto raggio, colonne che sparano; RWR dei caccia; radar che si spengono contro la Kh-58; reazione al missile visto | 73, 74 | FATTO (0.82.0, 11/11/2026): 696 prove; i caccia provati fuori dal volo, vedi D52 |
 | B83 | 83 | Contromisure: chaff e bengala con effetto, disturbo, avvisatore di lancio; comandi DISTURBO e PROGR. | 81, 82 | FATTO (0.83.0, 11/11/2026): 720 prove; l'IA NATO a metà, vedi D58 |
-| B84 | 84 | Difese e armi amiche, URSS e RDT, con traiettoria vera; catena di Wünsdorf; fuoco amico | 73, 74, 82 | DA FARE; vedi A12 |
+| B84 | 84 | Difese e armi amiche, URSS e RDT, con traiettoria vera; catena di Wünsdorf; fuoco amico | 73, 74, 82 | DA FARE: istruzioni scritte e sottoagente avviato l'11/11/2026 |
 
 Questioni da sciogliere dentro i nodi:
 
@@ -114,7 +114,7 @@ Questioni da sciogliere dentro i nodi:
 | Sigla | Decisione | Fonte | Quando serve |
 |---|---|---|---|
 | C1 | Voce di bordo: una voce italiana femminile con licenza libera | 07 registro | prima della rifinitura; non blocca |
-| C2 | SAM sovietici e della RDT come difese amiche: conferma (A12) | mem, 07 | prima del nodo 84 |
+| C2 | SAM sovietici e della RDT come difese amiche: conferma (A12) | mem, 07 | CONFERMATO dall'utente l'11/11/2026: difese amiche; Parol' che blocca il lancio; Wünsdorf sa della sortita e non dell'aereo; la RDT non sa niente e chiede a Wünsdorf; fuoco amico per i casi del 32 §8.4 |
 | C3 | Tredici scelte del dossier 23 §8.5 (frequenze vere o inventate, nomi dei CRC, lingua in cuffia, corridoio sud, eventi reali del 1986, e le altre) più la convenzione C28 | 23 | alcune prese con una stima nei nodi 49–55: DA VERIFICARE quali restano |
 | C4 | Dossier 25 §P9: flaperoni, cerniera dell'aerofreno, avvisi del carrello, base buia, gamba sola | 25 | DA VERIFICARE quanto ha già deciso il nodo 56 |
 | C5 | Ricognizione, `docs/05` §14: nome «Rakurs», tempo al tavolo luminoso, collegamento dati in guerra, conflitto di tasti (J, O, F, I oggi fanno altro) | 05 | prima della tappa della ricognizione |
@@ -122,7 +122,7 @@ Questioni da sciogliere dentro i nodi:
 | C7 | Antenne di RFE/RL come bersagli politici | 19 | con le missioni |
 | C8 | Identificazione possibile senza guardare (le voci stanno nel proprio raggio) | mem, nodo 21 | con la ricognizione |
 | C9 | TCA: mano e selettore sotto la base | mem, nodo 46 | con la rifinitura |
-| C10 | Schema pace / allerta / guerra del dossier 30 §8.2; regole d'ingaggio e probabilità di fuoco del dossier 32 §6 e §8.5 | 30, 32 | parte NATO: accettata com'è per il nodo 82 (10/11/2026), l'utente può cambiarla; parte del Patto: prima del nodo 84 |
+| C10 | Schema pace / allerta / guerra del dossier 30 §8.2; regole d'ingaggio e probabilità di fuoco del dossier 32 §6 e §8.5 | 30, 32 | parte NATO accettata per il nodo 82 (10/11/2026); parte del Patto accettata per il nodo 84 (11/11/2026); l'utente può cambiarle |
 | C11 | Limite strutturale di 1,5 t per baia | 03 | DA VERIFICARE se il nodo 75 l'ha fissato |
 | C12 | L'ordine delle tappe dopo il nodo 84 (§5) | questo documento | alla fine del programma armi |
 | C13 | Quando dichiarare la 1.0.0 (vertical slice, visione §16) | V | tappa 2 |
