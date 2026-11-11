@@ -121,6 +121,86 @@ errore un Jaguar della RAF con un AIM-9 ([A]). Le batterie HAWK, in pace, si dav
 degli anni '80, una batteria per battaglione era pronta in venti minuti, le altre in sei e in dodici ore. La notte del
 9 novembre 1989 la batteria d'allarme fu pronta al tiro in otto minuti ([M]).
 
+## I reparti e le armi del settore nel 1986
+
+*Fonti: dossier 30 §2–§6 e §9, con la confidenza indicata lì. Le sedi sono del 1986 dove la fonte lo dice, del 1989 dove il
+dossier non ha trovato di meglio.*
+
+**Chi si alzava contro un intruso sopra l'Assia.** Fino al 3 ottobre 1990 la polizia dell'aria sulla Germania Federale era delle
+tre potenze, per il Trattato di Parigi del 1954: americani e britannici (dossier 30 §1.2, [A]). Le *Alarmrotten* della Luftwaffe
+a Wittmund e a Neuburg potevano soccorrere un aereo in difficoltà o pedinare un sospetto in spazio internazionale; contro un
+intruso sopra la RFT decollavano gli **F-15C** di Bitburg (quattro in allarme, due coppie, cinque minuti) o di Soesterberg, e i
+**Phantom FGR.2** della «Battle Flight» di Wildenrath.
+
+**Che cosa portavano.** L'F-15C quattro **AIM-7** Sparrow (F o M), quattro **AIM-9** Sidewinder (L o M) e il cannone **M61A1**
+con 940 colpi ([A]). Il Phantom britannico quattro **Sky Flash**, quattro AIM-9L e un cannone in gondola, il SUU-23/A, con 1200
+colpi ([M]). L'F-4F tedesco quattro AIM-9L di produzione europea e il cannone, mai l'AIM-7 ([M]). Gli F-16 in Europa nel 1986
+solo l'AIM-9 ([B]). L'AIM-7F chiedeva al radar del caccia d'illuminare il bersaglio per tutto il volo; l'M, col cercatore a
+monopulso inverso, vedeva verso il basso e reggeva meglio i disturbi ([A]). L'AIM-9L fu il primo Sidewinder capace di agganciare
+da ogni aspetto: alle Falkland, nel 1982, 26 lanci e 19 abbattimenti ([M]). L'AIM-9M, dal 1983, aveva un motore a fumo ridotto
+e resisteva meglio ai bengala ([A]).
+
+**I missili a medio e lungo raggio.** Oltre agli I-HAWK del 32nd AADCOM americano (il battaglione 1-1 ADA a Wildflecken, con una
+batteria sul sito di Reiterswiesen: [M]) c'erano:
+- il **Nike Hercules** del FlaRakBtl 23 della Luftwaffe, a Lich, Schöneck, Kemel e Obersayn ([M]): un missile a due stadi da
+  quasi cinque tonnellate, guidato a comando da terra con due radar, uno sul bersaglio e uno sul missile; fino a 140 km e 30 km
+  di quota, ma con una zona morta di 9 km attorno al sito e un solo bersaglio per batteria ([M]). L'ultimo battaglione Nike
+  americano in Germania chiuse nel febbraio 1985;
+- il **Patriot** dei battaglioni 2-43 e 4-43 ADA a Hanau e a Giessen, i primi in Europa, ai reparti dal 1985 ([M]): un radar
+  solo a schiera di fase che cerca in un settore di 90°, insegue e guida; otto rampe da quattro missili per batteria ([A]). Le
+  fonti non sono d'accordo sulla velocità del missile: Mach 5 per una, Mach 3–3,5 per le altre ([B]).
+
+**Il corto raggio.** Nell'esercito americano i battaglioni divisionali (il 3-61 ADA a Büdingen per la 3ª corazzata, l'1-59 a
+Wackernheim per l'8ª di fanteria: [M]) avevano 24 **Chaparral**, 27 **Vulcan** e 72 **Stinger** (dato del 1989). Il Chaparral è
+un Sidewinder da terra su un cingolato, puntato a vista e dal 1984 con un visore termico; il Vulcan un cannone rotante da 20 mm
+con la mira ottica e un radar che dà solo la distanza, «solo bel tempo» ([A]); lo Stinger un missile a spalla con la spoletta
+solo a impatto ([A]). L'allarme arrivava da un piccolo radar avanzato, il **FAAR**, e per radio, su una rete a senso unico, con
+le posizioni dette su una griglia a quadrati di un chilometro ([A]). Nella Bundeswehr il III Korps aveva 36 **Roland** su
+scafo Marder a Marburg, guidati sulla linea di vista col radar o con l'ottica, e i reggimenti contraerei delle divisioni 36
+**Gepard** ciascuno, due cannoni da 35 mm col loro radar ([M]). Come missile a spalla la Bundeswehr nel 1986 aveva ancora il
+**Redeye**, il «Fliegerfaust 1», che agganciava solo da dietro: lo Stinger arrivò nel 1992 ([B]). Il **Rapier** britannico
+difendeva le basi della RAF Germany, fuori dal settore: nel gioco non c'è (e la ricerca sui suoi dati si fermò su un filtro
+di sicurezza, come dice il dossier 30).
+
+**Le armi di reparto.** Ogni carro e ogni camion americano aveva una mitragliatrice M2 da 12,7 mm; i Bradley un cannone da
+25 mm; i tedeschi la MG3, con un alzo contraereo pieghevole. I manuali non danno probabilità: dicono di sparare «due campi da
+football davanti» ai jet veloci, e che l'effetto vero è far manovrare il pilota ([A]).
+
+## Le regole d'ingaggio in pace, coi casi
+
+**«The right of self-defense is never denied».** La frase è del manuale americano FM 44-3 del 1981 ([A]), e vale in ogni stato
+delle armi. Per il resto, in pace, i missili terra-aria stavano in *weapons hold* e la decisione di sparare a un intruso non era
+di chi lo vedeva: la procedura che autorizzava le armi in pace non è stata trovata, e nei casi noti non si sparò mai.
+
+**Chi decideva.** Lo stato delle armi lo cambiava il comandante regionale della difesa aerea, di norma al livello del centro
+di controllo (CRC); i comandanti dell'esercito potevano solo renderlo più restrittivo. Per Chaparral e Vulcan i tempi erano di
+secondi, e la decisione era delegata al capo squadra; nella squadra Stinger identificava il capo squadra, e il tiratore non
+sparava senza ordine ([A]). I criteri d'ostilità per le difese di punto erano **visivi**: un aereo che attacca forze amiche, o
+con contrassegni nemici.
+
+**Il caso che conta per il gioco.** Lo stesso manuale fa un esempio: in *weapons tight* un aereo solo, bassissimo, a circa 300
+nodi, che non si riesce a identificare e che non attacca, **non si ingaggia: lo si segue** con l'arma ([A]). È il Prizrak di
+notte.
+
+**Le armi leggere.** Decideva il comandante dell'unità. Se l'aereo attaccava l'unità si rispondeva al fuoco; se non attaccava,
+il comandante poteva preferire non rivelare la posizione ([A], FM 44-18).
+
+**I casi.**
+- Il **Jaguar del 25 maggio 1982**: abbattuto in esercitazione da un Phantom del 92° Squadron che era anche l'aereo d'allarme
+  del giorno. Né l'ufficiale alle operazioni né il controllore sapevano che fosse armato; l'interruttore principale non era
+  bloccato col nastro. Due aviatori ammoniti nel 1983 ([M]). Il momento del fuoco amico è l'esercitazione con gli aerei armati.
+- Il **MiG-23 del 4 luglio 1989**, senza pilota, attraverso l'Olanda e il Belgio: gli F-15 di Soesterberg lo affiancarono e
+  non spararono ([M], dossier 23 §4.6).
+- Le batterie HAWK belghe nel Waldeck avevano due parole: «Blazing Skies» per l'allarme, anche d'esercitazione, e «Battle
+  Stations» per l'assetto di guerra coi cavi ombelicali collegati, **mai data fino al 9 novembre 1989** ([M]). E una terza,
+  «Zombie Warning», per un aereo civile sospettato di ascoltare: allora le batterie non accendevano i radar.
+- Le batterie americane avevano tre stati di prontezza: cinque minuti, tre ore, dodici ore; quella a cinque minuti cadeva
+  spesso per guasti ([M], ricordo di un testimone).
+
+**Che cosa ne fa il gioco.** Uno schema a tre colonne, pace, allerta e guerra, che è una PROPOSTA DI GIOCO: nessuna fonte lega i
+livelli d'allerta della NATO agli stati delle armi. La colonna «pace» è quella dei fatti qui sopra: si insegue, non si spara,
+chi è attaccato risponde. È nel volume 1, §10.11, e nel volume 2, §E4.9.
+
 ## I punti deboli
 
 Il dossier 04 §6.3 li elenca, e sono veri:
@@ -142,6 +222,8 @@ le batterie I-HAWK, tra cui quelle di Reiterswiesen e la belga di Flechtdorf, gl
 Hammelburg e un RC-135, gli E-3 in orbita, i caccia d'allarme di cinque basi NATO. Posizioni e calendari che le fonti
 non danno sono STIMA, voce per voce, nel catalogo.
 
-Non ci sono ancora i Nike né i Patriot: i siti Patriot di Giessen e di Hanau stanno sulla carta del catalogo, ma non
-vedono e non sparano, perché mancano i dati del radar e del missile. Mancano anche i caccia in pattuglia e le difese di
-punto che sparano: Roland, Gepard, Rapier e Stinger sono studiati ma non nel gioco.
+Dalla 0.82 ci sono anche due batterie Nike (Lich e Schöneck) e due Patriot (Giessen e Hanau) che vedono e sparano, le armi
+vere dei caccia, e il corto raggio in posizione dall'allerta in su: una sezione Roland, un plotone Gepard, Chaparral,
+Vulcan, squadre Stinger e Redeye, un cannone da 20 mm, e le armi di reparto sulle colonne. Sono una parte dei reparti veri,
+nelle sedi vere; le posizioni di guerra sono PROPOSTA DI GIOCO. Mancano ancora i caccia in pattuglia, il Rapier (fuori
+settore), le batterie Nike di Kemel e di Obersayn e i belgi del Waldeck come reparti a corto raggio.

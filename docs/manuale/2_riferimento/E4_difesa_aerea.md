@@ -717,6 +717,10 @@ nostri più sospettosi (§E4.3.15). L'allerta **non** tocca i caccia: quelli seg
 | SAM dell'est | dopo che il caccia ha sparato | appena agganciano | — |
 | Voto | le prove tolgono punti (§E4.3.16) | no | no |
 
+*Dalla 0.82 (regola `nato_082`) in una missione di pace le batterie I-HAWK passano dallo schema d'ingaggio del §E4.9.1: la
+batteria attaccata lancia subito, le altre dopo 3–10 minuti; quel che segue vale con la regola spenta, cioè per i nastri di
+prima.*
+
 **Armi ferme** (`DifesaAerea::armi_ferme`, `armi_libere`, `difesa.hpp:168`): la catena lavora e aggancia, ma `lancia` non
 parte finché `t < colpita_da`; `colpita_da` è l'ora della prima bomba che libera le armi più 20 s (il ritardo dell'allerta).
 
@@ -1064,3 +1068,243 @@ col guasto, gli occhi delle colonne di giorno.
 - Dossier 26: autenticazione, corridoi, vie sicure, rigore, rollio d'ala.
 - Progetto `docs/06_progetto_mondo_vivo.md` §3 e §8; piano armi `docs/07_progetto_armi_e_balistica.md` §3–§4 (nodi
   78–80).
+
+## E4.9 Armi e reazione NATO (nodo 82, 0.82.0)
+
+*Regola `nato_082` (A1, §A1.3.8). Riferimenti: dossier 30 per intero, 23 §3 e §8.1, 31, 04 §2 e §4, 06 §3; piano
+`docs/07_progetto_armi_e_balistica.md` §6 «Nodo 82»; catalogo B7, B9, B10, B11, B82, D19 (parte NATO), D37, D43, D49, C10 (parte
+NATO). Codice: `engine/app/nato.hpp`, `nato.cpp` (schema, dati, reparti e sensi), `nato_armi.cpp` (armi in volo, esiti, caccia),
+`volo_nato.cpp` (il collegamento col volo), e i ganci in `difesa.*`, `caccia.*`, `colonne.*`, `traffico_aereo.*`,
+`missione.cpp`. Dati: `data/scenari/nato_fulda.toml`, `data/armi/` (26 file nuovi), `data/radar/` (9 file nuovi),
+`data/sensori/firma_ir.toml` (la classe `prizrak`). Prove: `engine/test/prove_nato*.cpp`.*
+
+*Livello di dettaglio: quello di un gioco (piano 07 §2). I missili sono punti materiali del motore balistico del capitolo D1,
+con la navigazione proporzionale che c'è; qui si decide soltanto se chi li guida vede ancora il bersaglio. Nessuna legge di
+guida più fine, nessun dettaglio di cercatori, spolette o testate oltre ciò che serve al comportamento in gioco. Niente
+contromisure: ogni missile dice soltanto, come dato per il nodo 83, che cosa lo ingannerebbe (`guida.inganno`).*
+
+### E4.9.1 Lo schema d'ingaggio com'è nel codice
+
+`SchemaNato` (`nato.hpp`, `nato.cpp`). È la tabella del dossier 30 §8.2, **PROPOSTA DI GIOCO** (catalogo C10, parte NATO),
+costruita sui fatti del 30 §8.1: gli stati WEAPONS HOLD, TIGHT e FREE dell'ATP-42 come li riportano i FM 44-3 (1981) e
+44-1-2 (1984) [A]; «the right of self-defense is never denied» [A]; l'aereo basso e non identificato che in TIGHT «non si
+ingaggia: lo si segue» [A]. Nessuna fonte lega i livelli d'allerta agli stati delle armi.
+
+**Il livello** lo dà il volo (`VoloProva::livello_nato`): *guerra* se la missione è di guerra o il teatro è in guerra aperta; *allerta* se la tensione del teatro è almeno 1 (da lì `nome_tensione` dice
+«allerta»); altrimenti *pace*. Vale per tutto il volo: la tensione cambia fra una sortita e l'altra, non dentro.
+
+**Lo stato delle armi** (`SchemaNato::stato`), per categoria e per ora:
+
+```
+armi di reparto:  HOLD sempre (sparano solo per autodifesa)
+guerra:           FREE
+allerta:          caccia TIGHT; SAM e corto raggio TIGHT, e FREE da t_free (se c'è stato un attacco)
+pace:             SAM: HOLD, e TIGHT da t_tight (se c'è stato un attacco); corto raggio e caccia: HOLD
+```
+
+**Un attacco** (`SchemaNato::attacco(t, x, y)`) è un colpo del Prizrak a ovest del confine o su cose della NATO: una bomba, un
+missile a terra, una raffica su un sito o su una colonna (`VoloProva::nato_colpo`). Il primo fissa i ritardi, estratti dal seme
+della sortita dentro le coppie del dossier:
+
+| Ritardo | Pace | Allerta | Guerra | Natura |
+|---|---|---|---|---|
+| Autodifesa di chi è attaccato | subito | subito | subito | [A] il principio |
+| Gli altri siti a TIGHT (`t_tight`) | 180–600 s | 60–180 s | — | PROPOSTA DI GIOCO (30 §8.2) |
+| TIGHT → FREE dal RADC (`t_free`) | — | 120–600 s | già FREE | PROPOSTA DI GIOCO |
+| Allarme fino alla squadra a corto raggio (ADCN → EWBN) | — | 60–120 s | 30–90 s | PROPOSTA DI GIOCO (30 §7) |
+| Il SOC autorizza il caccia che ha identificato | mai | 30–60 s | — | STIMA |
+
+**Chi è attaccato** (`attaccato`): ogni reparto entro `autodifesa_m` = 3000 m (STIMA) da un colpo. Per i caccia l'attacco è un
+lancio o una raffica contro uno della coppia (`attacco_a_caccia`).
+
+**Il permesso** (`puo_sparare`) torna sempre un sì o un no **col perché**, che finisce nel debriefing:
+
+```
+attaccato (lui, il suo reparto)                     → sì: «autodifesa: …»
+armi di reparto, non attaccate                      → no
+FREE                                                → sì: «WEAPONS FREE: non è identificato come amico» (caccia: «guerra: non risponde al Mode 4»)
+TIGHT, caccia                                       → sì solo a vista, identificato, dopo il ritardo del SOC
+TIGHT, non ha attaccato e nessuno l'ha identificato → no: «… lo si segue e non si spara»
+TIGHT, corto raggio che non lo vede                 → no: «i criteri d'ostilità sono visivi, e non lo vede»
+TIGHT, ha attaccato (o identificato, in allerta)    → sì: «WEAPONS TIGHT: ostile, ha attaccato forze amiche»
+HOLD                                                → no: «WEAPONS HOLD: in pace si insegue e non si spara»
+```
+
+Chi tiene il Prizrak e non può sparare lo **riferisce** (evento `riferito`, al più una volta al minuto per reparto): è una
+prova in più (grado 3 per un radar, 1 per chi lo vede), e una riga del debriefing.
+
+**L'I-HAWK** passa dallo stesso schema (`DifesaAerea::schema_nato`, `libera`, `perche_libera`): in una missione di pace la
+batteria attaccata lancia subito, le altre da `t_tight`. Alla 0.81 (e con la regola spenta) l'allarme faceva il giro in 20 s
+per tutte (§E4.3.14).
+
+### E4.9.2 I reparti e i loro sensi
+
+`ArmiNato` tiene i **pezzi** (`PezzoNato`): una batteria Nike o Patriot, un Roland, un Gepard, una squadra. In pace il corto
+raggio è `in_caserma` (non c'è: non guarda, non si disegna) e dei SAM c'è solo la batteria con `pronta_in_pace`; in allerta e
+in guerra sono tutti in posizione dall'inizio del volo. Ogni sistema (`[[sistema]]` di `nato_fulda.toml`) dice come scopre
+(`senso`) e chi tiene il bersaglio per sparare (`puntamento`):
+
+| Sistema | Senso | Puntamento | Reazione | Fra due colpi | Pronti + scorta | Ricarica | In volo insieme |
+|---|---|---|---|---|---|---|---|
+| Nike Hercules | radar HIPAR | radar TTR | 34–38 s [M] | 11 s [M] | 9 + 9 (STIMA) | 600 s (STIMA) | 1 [M] |
+| Patriot | AN/MPQ-53, settore 90° | lo stesso radar | 15–25 s (STIMA) | 3 s (STIMA) | 32 + 0 [A] | 900 s (STIMA) | 2 |
+| Roland 2 | radar di ricerca | radar; ottica di riserva di giorno [A] | 8–10 s [M] | 4 s [M] | 2 + 8 [A] | 10 s [A] | 1 |
+| Chaparral | FAAR per radio, occhi | FLIR e cercatore IR | 10–15 s (STIMA) | 5 s | 4 + 8 [A] | 300 s (STIMA) | 1 |
+| Gepard | radar MPDR 12 | radar di tiro | 6–10 s (STIMA) | 1 s | 640 colpi [A] | 900 s (STIMA) | — |
+| M163 Vulcan | FAAR, occhi | ottico, solo di giorno [A] | 5–8 s (STIMA) | 1,5 s | 1200 + 800 [M] | 600 s (STIMA) | — |
+| Stinger | FAAR, occhi | occhi e cercatore IR | 5–8 s [A] | 5 s [B] | 4 + 2 [A] | 10 s [A] | 2 |
+| Redeye | occhi | occhi e cercatore IR, solo di coda [A] | 6–10 s (STIMA) | 8 s | 2 + 2 (STIMA) | 20 s | 1 |
+| Rh 202 da 20 mm | occhi | ottico | 5–8 s (STIMA) | 1,5 s | 200 colpi (STIMA) | 600 s | — |
+| M2, M242, armi individuali | occhi | ottico | 3–8 s (STIMA) | 2–3 s | un nastro | — | — |
+
+**I sensi.**
+- *Radar*: gli stessi oggetti `Radar` del capitolo C1, coi file nuovi di `data/radar/` (portate di riferimento del dossier 04
+  §2, RCS di riferimento e fascio STIMA). Il Prizrak ha la sua firma (C3): è da lì che esce meglio, non da una probabilità.
+- *FAAR*: un `Radar` per reparto che lo ha. Quando apre la traccia, dopo il ritardo d'allarme dello schema i pezzi entro
+  15 km (STIMA) sono `allarmati`: guardano dalla parte giusta (β × 3, STIMA) e il FLIR del Chaparral lo trova da sé entro 8 km.
+- *Occhi*: il modello di Andrews delle batterie (§E4.3.12), una volta al secondo, con β = 30 000 (meno occhi che in una
+  batteria), la luce, la visibilità, le nubi, le luci accese e il postbruciatore di notte. Chi lo ha nel mirino lo tiene finché
+  resta a portata, alla luce e senza niente in mezzo.
+- *Cercatore infrarosso*: `vede_ir` del capitolo D3 (la legge di contrasto dell'IRST), con la classe `prizrak` di
+  `firma_ir.toml` (STIMA: in coda il 70% di un caccia, di fianco la metà, col postbruciatore uguale) e le portate d'aggancio
+  STIMA di `[[cercatore]]`: AIM-9L/M 12 km in coda sul caccia di riferimento, Chaparral 8, Stinger 6, Redeye 4. Un missile
+  infrarosso parte solo se il cercatore ha agganciato. Il Redeye vuole un aspetto di almeno 110° (STIMA: dal quarto posteriore).
+
+**La catena di un pezzo** (`passo_pezzo`): riposo → allarmato → scoperto → insegue (`tiene`); da quando lo tiene conta il tempo
+di reazione, estratto dal seme nella coppia del sistema; poi chiede il permesso allo schema, controlla l'inviluppo dell'arma
+(portata e quota del file) e spara. Senza permesso riferisce. I cannoni tirano una raffica alla volta: l'errore della soluzione
+di tiro si estrae una volta per raffica (2 mrad col radar, 6 con l'ottica, 10 a mano: STIMA), poi ogni colpo ha la sua
+dispersione; l'anticipo è calcolato facendo volare il proietto del gioco in linea retta.
+
+**I radar contro un'antiradar** (`antiradar_lanciata`, `radar_spenti_per_arm`). Se il lancio di una Kh-58 è **visto** (un radar
+della difesa tiene l'eco del missile, o una batteria ne ha visto la fiamma o il fumo), dopo `radar_spento_dopo_s` = 4 s i radar
+entro `radar_spento_entro_m` = 40 km dal punto del lancio tacciono per `radar_spento_per_s` = 90 s, e poi si riaccendono. Sono
+tre STIMA dichiarate: il dossier 04 §6.4 dice solo che l'HPI «si spegne se rileva un ARM». Vale per i pezzi nuovi e, col
+gancio del nodo 77 (`DifesaAerea::accendi_radar`), per i radar dei siti I-HAWK. Un missile a comando in volo resta senza guida.
+
+### E4.9.3 Le armi: come guidano, e che cosa misurano le prove
+
+| Guida (`guida.tipo`) | Armi | Il riferimento vale finché |
+|---|---|---|
+| `ir` | AIM-9L/M, Chaparral, Stinger, Redeye | il cercatore vede (`vede_ir` dal missile, entro il suo cono) |
+| `sar`, illuminatore `caccia` | AIM-7F/M, Sky Flash | il radar del caccia che ha lanciato è acceso e ha la traccia |
+| `comando_sar`, `comando_vista` | Nike, Patriot, Roland | il pezzo che ha lanciato tiene il bersaglio (radar, o l'ottica del Roland) |
+
+Senza riferimento il missile va dritto. Dopo `memoria_s` senza riferimento (4 s l'AIM-7M, 2 s lo Sky Flash, mezzo secondo gli
+altri: STIMA) è **perso** per sempre, e il registro lo dice. Le spolette a prossimità sono quelle del motore (D2); quelle a
+impatto (Stinger, Redeye) toccano se il missile passa dentro il disco della sagoma del Prizrak (√(45 m²/π) = 3,8 m, STIMA).
+
+**Misurato nel gioco** (`prove_nato.cpp`), contro il dossier 30. Dove la fonte dà un valore tondo o in conflitto è scritto.
+
+| Arma | Dossier 30 | Nel gioco |
+|---|---|---|
+| AIM-9L, AIM-9M | «Mach 2,5+» [A]; 18 km frontali in quota | Mach 2,74 al livello del mare, Mach 3,45 a 9000 m (lancio a Mach 0,9); 8 km di fronte in 7,8 s |
+| AIM-7F, AIM-7M | Mach 4 [A]; 70 km frontali in quota «in condizioni ottimali» [M] | Mach 3,12 da Mach 0,9 a 9000 m; Mach 3,70 da Mach 1,4 a 11 000 m; 30 km in 28,3 s; 70 km di fronte contro un bersaglio a Mach 1,2 in 55 s |
+| Sky Flash | 31 km a 9000 m, 40 s di volo [M] | Mach 3,66; 31 km in 28,9 s |
+| Nike Hercules (secondo stadio) | Mach 3,5–3,6 [A]; 140 km | Mach 3,32 (rampa a 50°); 80 km a 12 000 m in 75 s |
+| Patriot | Mach 3–3,5 o Mach 5 (in conflitto): ~1200 m/s per il gioco | 1237 m/s; 40 km a 6000 m in 52,9 s |
+| Roland 2 | Mach 1,6, 550 m/s [A]; 6,3 km | 507 m/s; 5 km in 8,3 s; 6,3 km in 13,8 s |
+| Chaparral | Mach 1,5 o «circa 2,5» (in conflitto) | Mach 2,16; 4,5 km in 6,8 s |
+| Stinger | Mach 2,2 in 2 s [M]; autodistruzione a 15–19 s [A] | Mach 2,43; autodistruzione a 17,0 s |
+| Redeye | Mach 1,7, 522 m/s [M] | 518 m/s |
+| 35 mm del Gepard | 1175 m/s, utile 3500 m [A]/[M] | 3500 m in 4,8 s |
+| M246 del Vulcan | 1030 m/s, utile 1200 m [M] | 1200 m in 1,55 s |
+| Rh 202 | 1044 m/s, utile 1600 m [M] | 1600 m in 2,0 s |
+
+**Che cosa è tarato.** Il Cd di tutti (forme STIMA [B] del dossier, tarate sulle velocità); la spinta del Patriot (84 kN al
+posto dei 108 kN [B] della fonte, che darebbero Mach 5); la spinta e la massa a vuoto dello Stinger (3,9 kN e 6,2 kg, per avere
+Mach 2,2 in 2 s: coi valori proposti dal dossier non ci si arriva nemmeno senza resistenza); la spinta del Redeye (800 N al
+posto dei 1100 N [M], che darebbero 700 m/s). L'AIM-9 in quota va più di «Mach 2,5»: con la spinta [B] del dossier un Cd che lo
+fermasse lì sarebbe fuori da ogni forma plausibile, e il «+» della fonte lo copre. Il Nike vola come secondo stadio solo, che
+parte a Mach 1,9 (`v_lancio_m_s`) con la rampa a 50° (STIMA di gioco: il Nike vero parte quasi in verticale).
+
+### E4.9.4 I caccia
+
+Le armi dei caccia NATO della reazione stanno in `[[carico]]` (per tipo e, se serve, per sito d'allarme): F-15C di Bitburg 4
+AIM-7M, 4 AIM-9M e 940 colpi; di Soesterberg 4 AIM-7F e 4 AIM-9L (PROPOSTA: per avere nel gioco tutte e due le versioni); Phantom
+FGR.2 di Wildenrath 4 Sky Flash, 4 AIM-9L e 1200 colpi nel SUU-23/A; F-4F 4 AIM-9L e 640 colpi, senza semiattivo.
+
+**La scelta dell'arma** (`ArmiNato::scegli_arma`): il semiattivo se il radar di bordo ha la traccia e il bersaglio è dentro il
+cono, fra la minima e la massima; se no l'infrarosso, se il cercatore lo vede; se no il cannone, entro la portata utile, col
+muso entro 8° e a vista. La massima cala in basso (30 §3.2: 70 km in quota, meno di 30 a bassa quota [B]): un fattore lineare
+con la quota di chi lancia, da 0,4 al suolo a 1 a 9000 m (STIMA). Fra due lanci 3 s (6 dopo un semiattivo, STIMA). Il cannone è
+fisso: l'anticipo lo calcola come i pezzi a terra, con 4 mrad d'errore del pilota per raffica (STIMA).
+
+**L'avvisatore radar** (`ReazioneAerea::evade`, D43). Chi è agganciato dal radar di bordo del Prizrak (РНП) o illuminato per un
+R-27R lo sa (`agganciati_dal_radar`, `illuminati_dal_radar`: i ganci dei nodi 80 e 81). Dopo `rwr_reazione_s` = 2 s lo
+riferisce («SPIKED, UNKNOWN RADAR, DEFENDING»), è una prova (grado 4, `rwr:caccia:<nominativo>`) e vira per mettere il Prizrak al
+traverso, a 6 g. In pace non spara.
+
+**Il missile visto.** Un missile aria-aria del Prizrak in volo contro di lui: di giorno lo vede entro 6 km, di notte finché il
+motore brucia entro 12 km; se è un R-27R glielo dice anche l'avvisatore. Rompe mettendolo al traverso («MISSILE IN THE AIR,
+BREAKING»). Il lancio dà l'autodifesa alla coppia. Tempi e distanze STIMA.
+
+**Colpito (D49).** `ReazioneAerea::colpito`: abbattuto, non c'è più (rottami e prova come per gli altri aerei); danneggiato,
+rientra più piano e più basso, col MAYDAY. Lo stesso per un E-3 in orbita, che lascia l'orbita e spegne il radar. Un volo del
+calendario danneggiato mette 7700, va dritto al campo più vicino dalla sua parte del confine e ci atterra
+(`CalendarioAereo::danneggiato(…, devia)`, con `chiudi_su`); i voli dopo di quell'aereo non ci sono più.
+
+### E4.9.5 Gli esiti sul Prizrak
+
+Gli stessi del MIM-23B (capitolo E1): le schegge della testata sulla sagoma a componenti `prizrak`, con la fascia piegata dalla
+velocità relativa, e i colpi ai sistemi di `SistemiAereo`. In più:
+- **il soffio** delle testate, con la correzione di Sachs in quota: sopra 40 kPa l'aereo è perso, sopra 12 kPa due colpi
+  alla cellula (dossier 16 §2.5: un aereo all'aperto, 10–15 kPa pannelli e tettuccio, 30–50 kPa distrutto; le due soglie sono
+  STIMA dentro quelle fasce). Conta per il Nike (320 kg di TNT: perso entro una trentina di metri) e, da vicino, per tutte;
+- **il colpo che tocca** (un proietto, lo Stinger, il Redeye): la testata, se c'è, scoppia a mezzo metro dal centro della
+  sagoma; il corpo del colpo trova un componente con la probabilità della sua parte d'area;
+- **la nuvola** delle armi individuali (30 §6.2, PROPOSTA DI GIOCO): niente proietti, una probabilità per raffica che cala col
+  quadrato della distanza e con la velocità; una palla che arriva trova qualcosa la metà delle volte (STIMA).
+
+Non c'è nessuna probabilità di colpire: un proietto colpisce se la sua traiettoria passa nel disco della sagoma.
+
+### E4.9.6 B9, B10, D37
+
+- **B9, l'eco del missile e la fiamma.** Una volta al secondo: se un radar della difesa ha la traccia dell'eco di un missile del
+  Prizrak (identità 900 + numero, nodo 77) è una prova di grado 3 (`radar:missile:<radar>:<id>`); se una batteria ne ha visto la
+  fiamma o il fumo, un'altra (`occhi:missile:<n>`). Tutte e due arrivano nel debriefing.
+- **B10, l'eco sbagliata.** L'HPI è a onda continua e non separa in distanza. Quando la batteria gli assegna il Prizrak e c'è un
+  altro aereo a meno di `eco_vicina_m` = 400 m, con probabilità `p_eco_sbagliata` = 0,35 (STIMA, estratta a ogni tentativo
+  d'acquisizione) l'illuminatore prende l'altro. Per la batteria è «agganciato»; il missile segue quello, e la spoletta sente
+  quello: evento `colpito_altro`, e l'aereo cade (entro 8 m, STIMA) o è danneggiato. Regole e conseguenze per un civile colpito
+  arrivano dopo (catalogo E5, F18).
+- **D37, il carro immobilizzato.** In `Colonne::colpo`, un corazzato (carro, cingolato) messo fuori uso **solo nei componenti**
+  (cingoli, ottiche, armi), senza il soffio e senza la perdita del mezzo, da una testata di calibro sotto `calibro_leggero_m` =
+  40 mm, è `immobilizzato`: fermo, intero, non relitto; la colonna si ferma. Alla 0.81 diventava un relitto.
+
+### E4.9.7 Limiti noti
+
+- I pezzi a corto raggio non si muovono durante il volo e non hanno la sagoma a componenti: uno scoppio li mette fuori uso sopra
+  50 kPa (STIMA); non restano nello stato del teatro fra una sortita e l'altra.
+- In guerra il corto raggio è WEAPONS FREE dovunque: le retrovie in TIGHT e i corridoi MRR/LLTR del 30 §8.2 non ci sono.
+- La spoletta di prossimità scatta al punto più vicino, come per il MIM-23B: con la fascia delle schegge piegata in avanti una
+  testata che passa a decine di metri può non mettere una scheggia sul bersaglio. Per le testate grosse resta il soffio. Il
+  MIM-23B non ha il soffio: è rimasto com'era.
+- La sagoma del Prizrak per i colpi diretti è un disco uguale da ogni lato: di fronte e di coda è generosa.
+- La zona di lancio dei caccia è un fattore con la quota, non il volo di previsione del missile (come fa il Prizrak, D3).
+- La Kh-58 e il localizzatore non sentono i radar dei pezzi nuovi (solo quelli dei siti di `DifesaAerea`).
+- I proietti della NATO che mancano il bersaglio cadono senza effetto a terra; la vista dall'alto del replay non disegna i
+  missili nuovi; in volo hanno tutti il modello del MIM-23B.
+- L'errore d'identificazione delle difese di punto contro un aereo NATO basso (30 §8.2, il caso del Jaguar) non c'è.
+- Le Alarmrotten della Luftwaffe (Neuburg, Wittmund) in pace si alzano ancora per una traccia sopra la RFT (30 §1.2 n. 1).
+
+### E4.9.8 Casi di prova
+
+| File, caso | Che cosa controlla |
+|---|---|
+| `prove_nato.cpp`, «le armi nuove si leggono…» | Il formato: aspetto, fumo, inganno, `v_lancio_m_s`, le guide a comando, i cannoni; un file sbagliato ferma il caricamento |
+| `prove_nato.cpp`, «velocità, portata e tempo di volo…» | La tabella del §E4.9.3 |
+| `prove_nato_schema.cpp`, «lo schema del dossier 30 §8.2…» | Pace, allerta, guerra; l'autodifesa; i ritardi dentro le coppie; lo stesso seme, lo stesso ritardo |
+| `prove_nato_schema.cpp`, «in pace una batteria che lo tiene…» | Riferisce e non spara; attaccata, lancia entro un secondo; l'altra solo dopo `t_tight` |
+| `prove_nato_schema.cpp`, «Nike e Patriot…» | Reazione 15–25 s e 34–38 s; 2 e 1 missili in volo insieme; il Nike non lancia vicino e basso |
+| `prove_nato_schema.cpp`, «la guida persa…» | Il Roland col radar spento di notte perde il missile, di giorno continua con l'ottica; il Patriot lo perde |
+| `prove_nato_schema.cpp`, «i radar tacciono…» | 4 s, 90 s, 40 km; chi non ha visto non spegne |
+| `prove_nato_schema.cpp`, «scorte e ricarica…» | Roland: 10 lanci e non uno di più, 10 s di ricarica, «a secco» |
+| `prove_nato_sensi.cpp`, «il corto raggio, ognuno col suo senso…» | Gepard di notte e nelle nubi; Vulcan e Stinger solo di giorno e col cielo libero; lo Stinger di notte con la fiamma; il Chaparral col FLIR; il Redeye dopo il passaggio |
+| `prove_nato_sensi.cpp`, «l'allarme del FAAR…» | Arriva col ritardo, e chi è avvisato vede prima |
+| `prove_nato_sensi.cpp`, «la bassa firma contro la firma normale…» | Gepard 22,9 km contro 7,3; Roland 22,9 contro 11,2; Patriot 149 contro 70; lo Stinger aggancia di coda a 4,1 km, di fronte a 1,4, con la fiamma a 5,2 |
+| `prove_nato_sensi.cpp`, «i danni sul Prizrak per famiglia d'arma…» | Ogni testata a prossimità, la spoletta a impatto, i proietti del Gepard; la regola dei danni a 2 |
+| `prove_nato_sensi.cpp`, «le armi di reparto…» | Solo se attaccate; due corse uguali bit per bit |
+| `prove_nato_volo.cpp`, «nato caccia: …» (quattro casi) | La scelta dell'arma, l'illuminazione tenuta e persa (AIM-7F e M), la pace e l'autodifesa, il cannone, le scorte finite, l'avvisatore, il missile visto, il caccia colpito |
+| `prove_nato_volo.cpp`, «nato D49…», «nato D37…», «nato B10…» | Il volo di linea che devia e atterra; il carro immobilizzato e il relitto; l'eco sbagliata |
+| `prove_nato_nel_volo.cpp` (quattro casi) | Nel volo: il Gepard che spara, il nastro rigiocato fedele; la regola spenta; il Patriot e l'SPO-15; la pace, l'autodifesa dell'I-HAWK e il debriefing |

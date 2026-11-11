@@ -1,0 +1,495 @@
+# Armi e reazione NATO nel settore di Fulda, 1986 (nodo 82, regola nato_082). Letto da engine/app/nato.cpp.
+# Fonti: dossier 30 (§2 reparti, §3–§6 armi, §7 sensi e tempi, §8 dottrina e schema, §9 scorte), 04 §2 (radar e sistemi), 23 §3 e §8.1.
+# Confidenza [A]/[M]/[B] come nei dossier; STIMA = valore calcolato o proposto; PROPOSTA DI GIOCO = scelta di progetto.
+# È un videogioco: niente di qui descrive un sistema vero meglio di quanto serva a farlo comportare nel gioco (docs/07 §2).
+
+nome = "NATO a Fulda, 1986: schema d'ingaggio, sistemi e reparti"
+fonti = ["dossier 30", "dossier 04 §2", "dossier 23 §3", "dossier 23 §8.1", "dossier 06 §3"]
+
+# --- lo schema pace / allerta / guerra (dossier 30 §8.2) ---
+# PROPOSTA DI GIOCO dichiarata (catalogo, voce C10 parte NATO; accettata dall'orchestratore il 10/11/2026, l'utente può cambiarla), costruita sui
+# fatti del 30 §8.1: WEAPONS HOLD, TIGHT, FREE (ATP-42 nei FM 44-3 e 44-1-2 [A]); «the right of self-defense is never denied» [A]; in WEAPONS
+# TIGHT un aereo basso e non identificato che non attacca «non si ingaggia: lo si segue» [A]. Nessuna fonte lega i livelli d'allerta agli stati
+# delle armi: la tabella e tutti i ritardi sono una scelta. Ogni ritardo è una coppia minimo–massimo: dove cade lo dice il seme della sortita.
+#
+#              | pace                         | allerta                               | guerra
+#  SAM         | HOLD: inseguono, non sparano | TIGHT: ostile = attacca o identificato | FREE
+#  corto raggio| in caserma                   | in posizione, TIGHT con criteri visivi | FREE
+#  caccia      | identificano e scortano: mai | solo a vista, identificato, col SOC    | fuoco se non risponde al Mode 4
+#  armi leggere| mai                          | solo se attaccati                      | solo se attaccati
+#  autodifesa  | sempre: chi è attaccato risponde subito
+[schema]
+altri_tight_pace_s = [180.0, 600.0]        # dopo un attacco (bomba caduta) gli altri siti passano a TIGHT: 3–10 min
+altri_tight_allerta_s = [60.0, 180.0]      # in allerta: 1–3 min
+allentamento_s = [120.0, 600.0]            # allerta, dopo un attacco: TIGHT → FREE dal RADC, 2–10 min
+allarme_shorad_allerta_s = [60.0, 120.0]   # l'allarme fino alla squadra (ADCN → EWBN): 1–2 min
+allarme_shorad_guerra_s = [30.0, 90.0]     # 30–90 s
+autorizza_caccia_allerta_s = [30.0, 60.0]  # il SOC autorizza il fuoco a vista: 30–60 s dall'identificazione. STIMA dentro «SOC: ordine» della tabella
+autodifesa_m = 3000.0                      # un colpo più vicino di così a un reparto è un attacco a quel reparto: STIMA
+errore_griglia_m = 1000.0                  # la griglia SHORAD a quadrati di 1 km [A] (30 §7)
+tensione_allerta = 1.0                     # dalla tensione «allerta» del teatro (app/prove.cpp) il livello è allerta; la guerra aperta è guerra
+# I radar contro un'antiradar (Kh-58): chi vede il lancio (un radar che tiene il Prizrak vede l'eco che si stacca; chi guarda vede la fiamma) lo
+# dice, e i radar entro la distanza tacciono. Tutti e tre i numeri sono STIMA dichiarate: nessuna fonte del dossier dà tempi (04 §6.4: l'HPI «si
+# spegne se rileva un ARM», senza cifre)
+radar_spento_dopo_s = 4.0
+radar_spento_per_s = 90.0
+radar_spento_entro_m = 40000.0
+
+# Gli occhi di chi sta ai pezzi (dossier 07 §5.3, modello di Andrews): gli stessi numeri delle batterie I-HAWK (data/scenari/slice_fulda.toml), con
+# meno occhi per pezzo. Chi è stato avvisato per radio guarda dalla parte giusta: tre volte tanto (nel codice). STIMA
+[occhi]
+beta = 30000.0
+frontale_m2 = 12.0
+pianta_m2 = 70.0
+postbruciatore_m2 = 2000.0
+tiene_s = 20.0
+
+# I caccia NATO: l'avvisatore radar e il missile visto. Tempi e manovre STIMA al livello di gioco
+[caccia]
+rwr_reazione_s = 2.0             # da quando l'avvisatore suona a quando il pilota manovra
+evasione_g = 6.0                 # la virata per mettere il missile al traverso
+evasione_s = 12.0                # quanto dura, se non vede più niente
+missile_visto_m = 6000.0         # di giorno si vede il fumo d'un motore «visibile» entro tanto (un motore a fumo ridotto: la metà, nel codice)
+missile_visto_notte_m = 12000.0  # di notte la fiamma, finché il motore brucia
+
+[varie]
+classe_ir_prizrak = "prizrak"    # data/sensori/firma_ir.toml
+radar_faar = "an_mpq49_faar"
+calibro_leggero_m = 0.04         # D37: sotto i 40 mm un proietto sulle parti esterne di un corazzato lo immobilizza, non lo distrugge
+# B10: l'illuminatore dell'I-HAWK è un radar a onda continua, senza cella di distanza: due echi vicine in direzione le può scambiare.
+# Entro questa distanza fra il Prizrak e un altro aereo, all'acquisizione l'HPI prende l'eco più forte con questa probabilità. STIMA
+eco_vicina_m = 400.0
+p_eco_sbagliata = 0.35
+
+# --- i cercatori infrarossi (per la legge di contrasto dell'IRST: app/aria_aria.hpp, vede_ir) ---
+# La portata d'aggancio in coda è contro il caccia di riferimento di firma_ir.toml (1000 W/sr, quota media, tempo buono). Nessuna è pubblicata:
+# tutte STIMA, in ordine di età e di raffreddamento del cercatore. Il Prizrak ne esce come lo dice la sua firma, non con uno sconto.
+[[cercatore]]
+arma = "aim9l"
+portata_coda_km = 12.0
+giroscopio_deg = 40.0
+sole_deg = 5.0
+fondo_terra = 2.0
+
+[[cercatore]]
+arma = "aim9m"
+portata_coda_km = 12.0
+giroscopio_deg = 40.0
+sole_deg = 4.0                   # migliore reiezione dello sfondo [A]: STIMA di quanto
+fondo_terra = 1.6
+
+[[cercatore]]
+arma = "mim72c"
+portata_coda_km = 8.0
+giroscopio_deg = 30.0
+sole_deg = 6.0
+fondo_terra = 2.0
+
+[[cercatore]]
+arma = "fim92a"
+portata_coda_km = 6.0
+giroscopio_deg = 40.0
+sole_deg = 6.0
+fondo_terra = 1.5                # guarda quasi sempre verso il cielo
+
+[[cercatore]]
+arma = "fim43c"
+portata_coda_km = 4.0
+giroscopio_deg = 25.0
+sole_deg = 8.0
+fondo_terra = 2.0
+
+# --- che cosa portano i caccia della reazione (dossier 30 §2.1, §9) ---
+[[carico]]
+tipo = "F15"                     # 36th TFW, Bitburg: 4 AIM-7 + 4 AIM-9 + 940 colpi [A]; la quota di 7M e 9M nel 1986 è [B]
+sar = "aim7m"
+n_sar = 4
+ir = "aim9m"
+n_ir = 4
+cannone = "m61a1"
+colpi = 940
+
+[[carico]]
+tipo = "F15"
+sito = "SOESTERBERG"             # 32nd TFS: come Bitburg [M]; qui le versioni di prima (F e L), PROPOSTA per avere nel gioco tutt'e due
+sar = "aim7f"
+n_sar = 4
+ir = "aim9l"
+n_ir = 4
+cannone = "m61a1"
+colpi = 940
+
+[[carico]]
+tipo = "F4"
+sito = "WILDENRATH"              # Phantom FGR.2 della Battle Flight: 4 Sky Flash + 4 AIM-9L + SUU-23/A da 1200 colpi [M]
+sar = "skyflash"
+n_sar = 4
+ir = "aim9l"
+n_ir = 4
+cannone = "suu23a"
+colpi = 1200
+
+[[carico]]
+tipo = "F4"                      # F-4F della Luftwaffe: 4 AIM-9L europei e il cannone, mai l'AIM-7 [M]
+ir = "aim9l"
+n_ir = 4
+cannone = "m61a1"
+colpi = 640
+
+[[carico]]
+tipo = "F16"                     # 2–4 AIM-9L/M, niente AIM-7 in Europa nel 1986 [B]
+ir = "aim9l"
+n_ir = 4
+cannone = "m61a1"
+colpi = 511
+
+# --- i sistemi ---
+
+[[sistema]]
+id = "nike"
+nome = "batteria Nike Hercules"
+categoria = "sam"
+arma = "mim14b"
+senso = "radar"
+radar_ricerca = "nike_hipar"
+puntamento = "radar"
+radar_tiro = "nike_ttr"
+reazione_s = [34.0, 38.0]        # ~36 s dalla decisione al lancio [M] (30 §4.1), col booster dentro
+tra_colpi_s = 11.0               # il successivo ~11 s dopo la detonazione del precedente [M]
+in_volo_max = 1                  # un missile in volo alla volta, un bersaglio per batteria [M]
+pronti = 9                       # 3 sezioni da 3 rampe [B]
+riserva = 9                      # depositi interrati con gli elevatori: quanti è STIMA
+ricarica_s = 600.0               # STIMA
+el_lancio_min_deg = 50.0         # STIMA di gioco: il Nike vero parte quasi in verticale e poi si inclina a comando; qui la rampa dà già la salita
+modello = "unita/u204_nike_hercules_lanciatore_monorotaia"
+
+[[sistema]]
+id = "patriot"
+nome = "batteria Patriot"
+categoria = "sam"
+arma = "mim104a"
+senso = "radar"
+radar_ricerca = "an_mpq53"
+puntamento = "radar"
+radar_tiro = "an_mpq53_guida"
+settore_deg = 90.0               # una batteria guarda una direzione [M]
+reazione_s = [15.0, 25.0]        # non trovata per un bersaglio aereo: STIMA (30 §7)
+tra_colpi_s = 3.0                # STIMA
+in_volo_max = 2                  # fino a 3 missili per bersaglio [B]: qui due
+pronti = 32                      # 8 rampe M901 × 4 [A]
+riserva = 0                      # scorta della batteria non trovata
+ricarica_s = 900.0               # STIMA 15 min per rampa (30 §9)
+el_lancio_min_deg = 38.0         # il contenitore inclinato: STIMA
+modello = "unita/u208_patriot_lanciatore_m901_ecs_an_msq_104_a"
+
+[[sistema]]
+id = "roland"
+nome = "Roland 2 su Marder"
+categoria = "shorad"
+arma = "roland2"
+senso = "radar"
+radar_ricerca = "roland_ricerca"
+puntamento = "radar"
+radar_tiro = "roland_tiro"
+ottica_di_riserva = true         # modo ottico di giorno se il radar tace [A]
+luce_min_lux = 50.0              # per il modo ottico: STIMA
+reazione_s = [8.0, 10.0]         # primo tiro 8–10 s [M]
+tra_colpi_s = 4.0                # successivi 2–6 s [M]
+in_volo_max = 1
+pronti = 2                       # 2 sui tubi [A]
+riserva = 8                      # 8 dentro [A]
+ricarica_s = 10.0                # automatica in 10 s [A]
+identifica_m = 4000.0            # IFF e ottica: STIMA
+modello = "unita/u209_roland_2_su_marder_roland_su_man_luftwaf"
+
+[[sistema]]
+id = "chaparral"
+nome = "Chaparral M730"
+categoria = "shorad"
+arma = "mim72c"
+senso = "faar"                   # l'allarme arriva dal FAAR per radio; poi gli occhi del tiratore
+puntamento = "flir"              # FLIR dal 1984 [A]: anche di notte, non dietro le nubi
+reazione_s = [10.0, 15.0]        # STIMA col FAAR (30 §5.2)
+tra_colpi_s = 5.0                # STIMA
+in_volo_max = 1
+pronti = 4                       # sulle rotaie [A]
+riserva = 8                      # nel veicolo [A]
+ricarica_s = 300.0               # a mano: STIMA 5 min
+identifica_m = 3000.0            # a vista: STIMA
+con_nubi = false
+modello = "unita/u211_chaparral_m730_faar_an_mpq_49"
+
+[[sistema]]
+id = "gepard"
+nome = "Gepard"
+categoria = "shorad"
+arma = "kda35"
+cannone = true
+senso = "radar"
+radar_ricerca = "gepard_mpdr12"
+puntamento = "radar"
+radar_tiro = "gepard_tiro"
+reazione_s = [6.0, 10.0]         # non trovata: STIMA (30 §5.5)
+tra_colpi_s = 1.0                # STIMA
+errore_mira_mrad = 2.0           # tiro calcolato dal radar: STIMA
+identifica_m = 3000.0            # IFF MSR 400 e ottica: STIMA
+modello = "unita/u212_gepard"
+
+[[sistema]]
+id = "vulcan"
+nome = "M163 Vulcan"
+categoria = "shorad"
+arma = "m168"
+cannone = true
+senso = "faar"
+puntamento = "ottico"            # mira ottica con calcolo dell'anticipo; il radar dà solo la distanza [A]
+di_notte = false                 # solo bel tempo [A]
+luce_min_lux = 50.0              # STIMA
+con_nubi = false
+reazione_s = [5.0, 8.0]          # STIMA (30 §5.7)
+tra_colpi_s = 1.5                # STIMA
+errore_mira_mrad = 6.0           # mira ottica su un bersaglio veloce: STIMA
+identifica_m = 3000.0            # a vista: STIMA
+modello = "unita/u213_m163_vulcan"
+
+[[sistema]]
+id = "stinger"
+nome = "squadra Stinger"
+categoria = "shorad"
+arma = "fim92a"
+senso = "faar"                   # allarme sulla EWBN e sui TADDS [A]; poi gli occhi
+puntamento = "cercatore"         # il tiratore lo vede, e il cercatore deve agganciare
+di_notte = false
+luce_min_lux = 10.0              # a occhio: di notte solo con le luci o la fiamma. STIMA
+con_nubi = false
+reazione_s = [5.0, 8.0]          # avvio 3–6 s [A] più 1,7 s dall'ordine allo sparo [A]
+tra_colpi_s = 5.0                # un missile ogni 3–7 s [B]
+in_volo_max = 2
+pronti = 4                       # 4 armi pronte [A]
+riserva = 2                      # 2 missili di ricambio [A]
+ricarica_s = 10.0                # arma dal contenitore pronta in 10 s [A]
+identifica_m = 2500.0            # il capo squadra, a vista e con l'IFF a toni: STIMA
+v_bersaglio_max_m_s = 400.0      # oltre, a spalla non lo si segue: STIMA
+modello = "unita/u214_squadra_stinger_su_m113_o_jeep"
+
+[[sistema]]
+id = "redeye"
+nome = "squadra Fliegerfaust 1 (Redeye)"
+categoria = "shorad"
+arma = "fim43c"
+senso = "occhi"
+puntamento = "cercatore"         # solo di coda: aggancia quando l'aereo è passato
+di_notte = false
+luce_min_lux = 10.0              # STIMA
+con_nubi = false
+reazione_s = [6.0, 10.0]         # STIMA (30 §7)
+tra_colpi_s = 8.0                # STIMA
+in_volo_max = 1
+pronti = 2                       # STIMA
+riserva = 2                      # STIMA
+ricarica_s = 20.0                # STIMA
+identifica_m = 2500.0            # STIMA
+v_bersaglio_max_m_s = 300.0      # STIMA
+modello = "unita/u2029_postazione_scavata_per_stinger_o_cannone"
+
+[[sistema]]
+id = "fk20"
+nome = "cannone Rh 202 da 20 mm"
+categoria = "shorad"
+arma = "rh202"
+cannone = true
+senso = "occhi"
+puntamento = "ottico"
+di_notte = false
+luce_min_lux = 50.0              # STIMA
+con_nubi = false
+reazione_s = [5.0, 8.0]          # STIMA
+tra_colpi_s = 1.5                # STIMA
+errore_mira_mrad = 6.0           # STIMA
+identifica_m = 2500.0            # STIMA
+modello = "unita/u2029_postazione_scavata_per_stinger_o_cannone"
+
+# Le armi di reparto delle colonne (30 §6.2): le mette il volo sui mezzi delle colonne NATO, e rispondono solo se la colonna è attaccata
+[[sistema]]
+id = "m2"
+nome = "M2 da 12,7 mm"
+categoria = "leggere"
+arma = "m2hb"
+cannone = true
+senso = "occhi"
+puntamento = "ottico"
+di_notte = false
+luce_min_lux = 50.0              # STIMA
+con_nubi = false
+reazione_s = [3.0, 6.0]          # STIMA
+tra_colpi_s = 2.0                # STIMA
+errore_mira_mrad = 10.0          # a mano, senza calcolo dell'anticipo: STIMA
+identifica_m = 1500.0            # STIMA
+
+[[sistema]]
+id = "m242"
+nome = "M242 da 25 mm del Bradley"
+categoria = "leggere"
+arma = "m242"
+cannone = true
+senso = "occhi"
+puntamento = "ottico"
+di_notte = false
+luce_min_lux = 50.0              # STIMA
+con_nubi = false
+reazione_s = [4.0, 8.0]          # STIMA
+tra_colpi_s = 2.0                # STIMA
+errore_mira_mrad = 8.0           # contro elicotteri e aerei lenti, a vista: STIMA
+identifica_m = 2000.0            # STIMA
+v_bersaglio_max_m_s = 250.0      # STIMA: la torretta non segue un aereo veloce che passa vicino
+
+[[sistema]]
+id = "mg3"
+nome = "armi individuali e MG3"
+categoria = "leggere"
+arma = "mg3"
+cannone = true
+senso = "occhi"
+puntamento = "ottico"
+di_notte = false
+luce_min_lux = 50.0              # STIMA
+con_nubi = false
+reazione_s = [3.0, 6.0]          # STIMA
+tra_colpi_s = 3.0                # STIMA
+identifica_m = 800.0             # STIMA
+
+# --- i reparti in posizione ---
+# Le sedi sono del dossier 30 §2 [M]/[B]. Le POSIZIONI DI GUERRA del corto raggio sono PROPOSTA DI GIOCO: verso il confine, davanti alle sedi,
+# in punti scelti sul terreno del gioco. I numeri dei pezzi sono una parte di quelli veri (un plotone o una sezione per reparto), per il conto
+# del passo. In pace il corto raggio è in caserma e non c'è; dei SAM c'è solo la batteria «pronta» del battaglione (pronta_in_pace).
+
+[[reparto]]
+nome = "Nike di Lich (FlaRakBtl 23)"
+sistema = "nike"
+posto = "Lich"
+lat = 50.52                      # [M] la sede; il punto esatto è STIMA
+lon = 8.82
+prua = 70.0
+pronta_in_pace = true            # PROPOSTA: è la batteria pronta del battaglione
+
+[[reparto]]
+nome = "Nike di Schöneck (FlaRakBtl 23)"
+sistema = "nike"
+posto = "Schöneck"
+lat = 50.20
+lon = 8.85
+prua = 70.0
+pronta_in_pace = false           # le altre batterie del battaglione (anche Kemel e Obersayn, più a ovest e non messe) sono a ore
+
+[[reparto]]
+nome = "Patriot della Hohe Warte (4-43 ADA, batteria A)"
+sistema = "patriot"
+posto = "Giessen"
+lat = 50.57                      # ex sito HAWK presso Giessen [B]; il punto è STIMA
+lon = 8.73
+prua = 70.0                      # il settore di 90° guarda verso il confine: STIMA
+pronta_in_pace = true
+
+[[reparto]]
+nome = "Patriot di Hanau (2-43 ADA)"
+sistema = "patriot"
+posto = "Hanau"
+lat = 50.13
+lon = 8.96
+prua = 60.0
+pronta_in_pace = false
+
+[[reparto]]
+nome = "Roland del III Korps"    # reggimento di Marburg, 36 Roland su Marder [M]: qui una sezione davanti a Alsfeld, PROPOSTA
+sistema = "roland"
+posto = "Alsfeld"
+lat = 50.75
+lon = 9.30
+prua = 80.0
+pezzi = 2
+intervallo_m = 400.0
+
+[[reparto]]
+nome = "Gepard del FlaRgt 2"     # Kassel, 36 Gepard [M]: qui un plotone con la brigata di Homberg (Efze), PROPOSTA
+sistema = "gepard"
+posto = "Homberg (Efze)"
+lat = 51.02
+lon = 9.42
+prua = 90.0
+pezzi = 2
+intervallo_m = 300.0
+
+[[reparto]]
+nome = "Redeye della 2. PzGrenDiv"   # Fliegerfaust 1 della Bundeswehr [B]: due squadre con la brigata di Homberg, PROPOSTA
+sistema = "redeye"
+posto = "Homberg (Efze)"
+lat = 51.03
+lon = 9.44
+prua = 90.0
+pezzi = 2
+intervallo_m = 600.0
+
+[[reparto]]
+nome = "FK 20-2 della 2. PzGrenDiv"  # Rh 202 monocanna dell'esercito [M]: due pezzi, PROPOSTA
+sistema = "fk20"
+posto = "Homberg (Efze)"
+lat = 51.025
+lon = 9.43
+prua = 90.0
+pezzi = 2
+intervallo_m = 200.0
+
+[[reparto]]
+nome = "Chaparral del 3-61 ADA"  # Büdingen, batteria D con Chaparral [M]: una sezione davanti alla 3ª corazzata, verso Schlüchtern, PROPOSTA
+sistema = "chaparral"
+posto = "Schlüchtern"
+lat = 50.36
+lon = 9.55
+prua = 60.0
+pezzi = 2
+intervallo_m = 500.0
+faar = true                      # una sezione FAAR col reparto [A] (30 §2.2)
+
+[[reparto]]
+nome = "Vulcan del 3-61 ADA"
+sistema = "vulcan"
+posto = "Schlüchtern"
+lat = 50.355
+lon = 9.56
+prua = 60.0
+pezzi = 2
+intervallo_m = 300.0
+faar = false
+
+[[reparto]]
+nome = "Vulcan dell'11° ACR"     # «una batteria: 9 Vulcan, 12 Stinger» [B] (30 §2.2): qui due Vulcan davanti a Fulda, verso Hünfeld, PROPOSTA
+sistema = "vulcan"
+posto = "Hünfeld"
+lat = 50.67
+lon = 9.78
+prua = 70.0
+pezzi = 2
+intervallo_m = 300.0
+faar = true                      # una sezione FAAR di 3 radar per ogni ACR [M]
+
+[[reparto]]
+nome = "Stinger dell'11° ACR"    # tre squadre lungo la strada del confine, PROPOSTA
+sistema = "stinger"
+posto = "Rasdorf"
+lat = 50.71
+lon = 9.90
+prua = 80.0
+pezzi = 3
+intervallo_m = 1500.0
+faar = false
+
+[[reparto]]
+nome = "Stinger del 3-61 ADA"
+sistema = "stinger"
+posto = "Schlüchtern"
+lat = 50.37
+lon = 9.57
+prua = 60.0
+pezzi = 2
+intervallo_m = 1000.0
+faar = false

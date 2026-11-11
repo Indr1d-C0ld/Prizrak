@@ -1,0 +1,27 @@
+# M61A1 Vulcan, il cannone rotante a 6 canne da 20 × 102 mm dei caccia USA e tedeschi (F-15C, F-16, F-4E/F). Nodo 82.
+# Formato: quello del nodo 79 (data/armi/gsh301.toml), ridotto a ciò che serve a chi spara da un aereo del mondo. Fonti: dossier 30 §3.4.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "M61A1"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "m56a3"
+
+[raffica]
+cadenza_colpi_min = 6000.0       # [M]; sull'F-15 a scelta 4000 o 6000
+raffica_colpi = 60               # il limitatore di raffica [M]: quanti colpi è STIMA (0,6 s)
+avvio_s = 0.4                    # avvio a regime: STIMA
+fra_raffiche_s = 2.0            # STIMA
+
+[dotazione]
+colpi = 940                      # F-15C [A]; F-16 500–511, F-4E/F 640 [M]: la dotazione per aereo sta in data/scenari/nato_fulda.toml
+riserva = 0
+ricarica_s = 1500.0              # a terra: turnaround STIMA 20–30 min (30 §9)
+
+[dispersione]
+cerchio_80_mrad = 8.0            # STIMA: non nel dossier (le schede pubbliche danno 8 mrad per l'80% dei colpi: [B])
+
+[tiro]
+portata_utile_m = 900.0          # tiro utile 300–900 m, massimo pratico ~1200 m: STIMA (30 §3.4)
+canne = 1
+
+fonti = ["dossier 30 §3.4", "dossier 30 §9", "[WP-M61]", "[NOTE-AA]"]

@@ -1,0 +1,60 @@
+# AIM-7M Sparrow: semiattivo a monopulso inverso, vede verso il basso; con l'autopilota l'illuminazione serve a metà corsa e alla
+# fine, e una breve perdita non lo perde. Servizio dal 1982; in USAFE in miscuglio con l'F dal 1983–85 (STIMA, 30 §3.2). Nodo 82.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 30 §3.2, §10.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "AIM-7M"
+tipo = "missile"
+famiglia = "aria_aria"
+data_servizio = "1982"           # [A]
+apertura_m = 1.02
+lanciatore = "eiettore_missili"
+fumo = "visibile"
+massa_kg = 231.0                 # [A]
+massa_vuota_kg = 163.0           # STIMA
+diametro_m = 0.203
+lunghezza_m = 3.66
+ritardo_accensione_s = 0.3       # STIMA
+
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
+cd = [0.40, 0.42, 0.75, 0.65, 0.36, 0.27, 0.23]   # come l'F: STIMA [B] tarata
+
+[[fasi]]                         # Mk 58 [A]; valori [B]
+durata_s = 4.5
+spinta_n = 25600.0
+
+[[fasi]]
+durata_s = 11.0
+spinta_n = 4500.0
+
+[guida]
+tipo = "sar"
+illuminatore = "caccia"
+emette = "illuminazione"
+aggancio = "prima"
+memoria_s = 4.0                  # l'autopilota tiene la rotta senza illuminazione per poco: STIMA di gioco del principio [A] (30 §3.2)
+navigazione = 4.0                # STIMA [B]
+g_max = 25.0                     # STIMA [B]
+cercatore_cono_deg = 45.0        # STIMA [B]
+ritardo_guida_s = 0.8            # STIMA [B]
+portata_min_m = 1500.0           # STIMA
+portata_max_m = 70000.0          # [M]
+quota_min_m = 30.0               # vede in basso: STIMA [B]
+quota_max_m = 25000.0
+tempo_volo_max_s = 60.0          # STIMA [B]
+inganno = ["chaff", "disturbo"]  # dato per il nodo 83: il monopulso resiste meglio [A]
+
+[testata]
+# WDU-27/B a scoppio-frammentazione, 40 kg [A]; esplosivo 14 kg STIMA [B]
+tipo = "frammentazione"
+massa_esplosivo_kg = 14.0
+massa_testata_kg = 40.0
+esplosivo_kg = 12.0
+involucro_kg = 28.0
+
+[spoletta]
+tipo = "prossimita"              # radar attiva [A]
+raggio_m = 12.0                  # STIMA [B]
+armamento_s = 0.8
+autodistruzione_s = 60.0
+
+fonti = ["dossier 30 §3.2", "dossier 30 §10.2", "[DS-M7]", "[AF-AIM7]", "[WP-AIM7]"]

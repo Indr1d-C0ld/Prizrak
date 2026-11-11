@@ -1,0 +1,28 @@
+# AN/MPQ-53 in inseguimento e guida: lo stesso radar del Patriot, che tiene il bersaglio fino all'impatto (settore di 120° [M]).
+# Stesse fonti e stessa natura dei numeri di an_mpq53.toml.
+# Nodo 82 (armi e reazione NATO). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "AN/MPQ-53 (guida)"
+banda = "G"
+f_ghz = 5.5
+r_rif_km = 170.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 30.0
+settore_deg = 120.0
+el_min_deg = 0.0
+el_max_deg = 70.0
+fascio_az_deg = 1.5
+elaborazione = "pd"
+v_min_ms = 20.0
+h_antenna_m = 5.0
+m_di_n = [2, 3]
+risoluzione_m = 150.0
+potenza_picco_kw = 100.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 40.0
+falsi_per_ora = 0.0
+fonti = ["dossier 04 §2.4", "dossier 30 §4.3", "[RT-MPQ53]"]

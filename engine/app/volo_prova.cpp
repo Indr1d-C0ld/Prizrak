@@ -390,6 +390,8 @@ void VoloProva::crea_difesa() {
         calendario_toccato_ = false;
     }
     colonne_.reset();
+    nato_.reset();
+    nato_provato_ = false;
     lista_pronta_ = false;
     errore_difesa_.clear();
     const std::string sc = dati_ + "/scenari/slice_fulda.toml";
@@ -2179,6 +2181,7 @@ void VoloProva::passo_armi(const ComandiBanco& c, double dt) {
             segna("IMPATTO");
             raccogli_schermi(b.ex, b.ey, 40.0 * std::cbrt(b.d->esplosivo));
             if (difesa_) difesa_->colpo(b.ex, b.ey, b.ez, b.d->testata, b.d->esplosivo, danni_corpi_, schermi_, lato_colpo(b.ex, b.ey));
+            if (regole_.nato_082 && difesa_) nato_colpo(b.ex, b.ey, b.ez, b.d->esplosivo);
             allarme_bengala(b.ex, b.ey);
             colpo_strutture(b.ex, b.ey, b.ez, b.d->testata);
             colpo_mondo(b.ex, b.ey, b.ez, b.d->esplosivo);
@@ -2294,6 +2297,7 @@ void VoloProva::esiti_difesa() {
                 suono_a("esplosione", e.x, e.y, e.z, 2000.0, 1.0);
                 lampo(e.x, e.y, e.z, 1500.0, 12.0, 0.25);
                 if (e.distanza < 1000.0) annota("SCOPPIO MIM-23B A " + numero(e.distanza, 0) + " M");
+                if (!nato_fuoco_hawk_.empty() && e.distanza < 1e8) nato_fuoco_hawk_.back().esito = "scoppio a " + numero(e.distanza, 0) + " m";   // 0.82: per il debriefing
                 break;
             case TipoEvento::abbattuto:
                 if (regole_.danni >= 1) {
@@ -2304,10 +2308,12 @@ void VoloProva::esiti_difesa() {
                 ekran_ = "ABBATTUTO";
                 annota("ABBATTUTO DA UN MIM-23B");
                 segna("ABBATTUTO");
+                if (!nato_fuoco_hawk_.empty()) nato_fuoco_hawk_.back().esito = "abbattuto";
                 break;
             case TipoEvento::danneggiato:
                 if (regole_.danni >= 2) break;
                 ++danni_;
+                if (!nato_fuoco_hawk_.empty()) nato_fuoco_hawk_.back().esito += ", schegge sui sistemi", ++nato_fuoco_hawk_.back().a_segno;
                 {
                     const int prima = sistemi_.colpi();
                     if (difesa_ && e.elemento >= 0 && static_cast<std::size_t>(e.elemento) < difesa_->colpi_prizrak().size())
@@ -2333,6 +2339,29 @@ void VoloProva::esiti_difesa() {
             case TipoEvento::danneggiato_elemento:
                 annota("DANNEGGIATO: " + difesa_->elementi()[static_cast<std::size_t>(e.elemento)].nome);
                 break;
+            case TipoEvento::colpito_altro: {
+                // 0.82 (B10): il MIM-23B guidato sull'eco sbagliata è scoppiato vicino a un altro aereo. Un'arma colpisce ciò che incontra; regole,
+                // conseguenze e identificazione degli errori sui civili arrivano dopo (catalogo, E5 e F18): qui il fatto fisico e la riga
+                const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+                std::string chi = "un altro aereo";
+                const bool vicino = e.distanza <= 8.0;   // STIMA: dentro metà del raggio della spoletta cade, se no è danneggiato
+                if (e.elemento >= 1000 && calendario_) {
+                    for (const auto& vc : calendario_->voli())
+                        if (1000 + vc.coda == e.elemento && vc.attivo(t_s)) {
+                            chi = vc.nominativo;
+                            if (vicino) calendario_->colpito(vc.nominativo, t_s, [this](double qx, double qy) { return terreno_.quota(qx, qy); });
+                            else calendario_->danneggiato(vc.nominativo, t_s, true);
+                            calendario_toccato_ = true;
+                            break;
+                        }
+                } else {
+                    bool caduto = false;
+                    nato_aereo_colpito(e.elemento, vicino, chi, caduto);
+                }
+                annota("MIM-23B SULL'ECO SBAGLIATA: " + std::string(vicino ? "ABBATTUTO " : "DANNEGGIATO ") + chi);
+                fatti_cielo_.push_back({FattoCielo::Tipo::incontro, static_cast<double>(passi_) / 60.0, "Batteria I-HAWK", "l'illuminatore ha preso l'eco di " + chi + " al posto della traccia: il missile è scoppiato a " + numero(e.distanza, 0) + " m da lui", 1});
+                break;
+            }
         }
     }
     difesa_->consuma_eventi();
@@ -2665,6 +2694,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
         if (passi_ % 60 == 0) caduti_passo();
         if (passi_ % 12 == 0) radio_ascolta((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0);
     }
+    // 0.82: i reparti e le armi della NATO che il motore non aveva, sotto lo schema d'ingaggio
+    if (regole_.nato_082 && difesa_) passo_nato(dt, nel_cielo || con_missili);
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
@@ -2795,6 +2826,7 @@ std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
 
 std::uint64_t VoloProva::impronta() const {
     std::uint64_t h = aereo_.impronta() ^ torretta_.impronta() ^ passi_ ^ (difesa_ ? difesa_->impronta() : 0u) ^ (colonne_ ? colonne_->impronta() : 0u) ^ impronta_strutture_ ^ avionica_.impronta();
+    h ^= impronta_nato();   // 0.82: zero finché la NATO del nodo 82 non ha sparato
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
     h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
@@ -3245,6 +3277,7 @@ void VoloProva::reazione_sospetti(double t) {
 void VoloProva::reazione_passo(double t, double dt) {
     if (!reazione_) return;
     reazione_->guerra(guerra_aperta_);
+    if (regole_.nato_082) nato_prepara_caccia();   // 0.82: l'avvisatore dei caccia NATO e i missili che vedono arrivare
     reazione_->passo(t, dt, bersagli_cielo_, firma_, meteo_ora_.visibilita_m, sole_el_ <= 0.0, luci_formazione_ || luci_nav_ > 0);
     difesa_->radar_mobili(reazione_->radar_accesi());
     for (const auto& c : reazione_->caccia())
@@ -3615,6 +3648,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     if (!istanze_celle_.empty()) resa_->disegna_istanze(t, cam, istanze_celle_, 0.0);
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
     if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
+    if (nato_ && !nato_->istanze().empty()) resa_->disegna_istanze(t, cam, nato_->istanze(), static_cast<double>(passi_) / 60.0);   // 0.82
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
     if (!luci_ora_.empty()) resa_->disegna_luci(t, cam, luci_ora_);
@@ -4668,6 +4702,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     // il Prizrak e le armi come istanze: l'origine del modello è sotto il ventre al centro dell'ingombro, il baricentro
     // 1,4 m dietro (dossier 09 §5.3) e BARICENTRO_SUL_VENTRE_M sopra
     std::vector<Istanza> ist = difesa_ ? difesa_->istanze() : std::vector<Istanza>{};
+    if (nato_) ist.insert(ist.end(), nato_->istanze().begin(), nato_->istanze().end());   // 0.82: i pezzi in posizione
     if (!schianto_ || abbattuto_) {
         Istanza io;
         io.modello = mod_prizrak_.get();
@@ -4699,6 +4734,8 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     for (const auto& b : bombe_) arma_in_volo(b, mod_kab_.get());
     if (difesa_)
         for (const auto& mi : difesa_->missili()) arma_in_volo(mi.o, mod_mim_.get());
+    if (nato_)   // 0.82: i missili NATO in volo, col modello che c'è (quello del MIM-23B: gli altri non hanno ancora il loro)
+        for (const auto& mi : nato_->missili()) arma_in_volo(mi.o, mod_mim_.get());
     resa_->disegna_istanze(t, cam, ist, static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);

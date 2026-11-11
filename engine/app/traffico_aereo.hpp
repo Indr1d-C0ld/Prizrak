@@ -136,7 +136,9 @@ public:
     void chiudi_su(VoloCalendario& v, double t, int aeroporto) const;   // da lì va dritto a quell'aeroporto, e atterra
     void colpito(const std::string& nominativo, double t, const VoloCalendario::Suolo& suolo);   // cade; i voli dopo di quell'aereo non ci sono più
     // 0.81: preso dalle schegge ma non abbattuto. Al livello che c'è: da lì dichiara l'emergenza (7700, come un guasto al motore) e continua il suo piano
-    void danneggiato(const std::string& nominativo, double t);
+    // 0.82 (D49, regola nato_082), con `devia`: non continua il suo piano. Da lì va dritto al campo più vicino dalla sua parte del confine e atterra;
+    // i voli dopo di quell'aereo non ci sono più. Restituisce l'aeroporto scelto, o −1 se ha solo dichiarato l'emergenza
+    int danneggiato(const std::string& nominativo, double t, bool devia = false);
     bool sotto_minimi(int aeroporto, double t) const { return sotto_minimi_ && sotto_minimi_(aeroporto, t); }
     // Il piazzale: tratti di cemento, nell'asse della pista. STIMA: la fila delle piazzole e il raccordo, non le piante vere
     struct TrattoPiazzale {

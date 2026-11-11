@@ -1,0 +1,56 @@
+# FIM-43C Redeye, il «Fliegerfaust 1» della Bundeswehr (1973–92): infrarosso non raffreddato a sufficienza per vedere di fronte,
+# aggancia SOLO DI CODA. Spoletta a impatto. Nodo 82. Formato: data/armi/FORMATO.md. Fonti: dossier 30 §5.4.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+
+nome = "FIM-43C Redeye"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1973"           # nella Bundeswehr dal 1973 [M]
+lanciatore = "spalla"
+fumo = "visibile"
+massa_kg = 8.3                   # [M]
+massa_vuota_kg = 5.4             # STIMA: ~2,9 kg di propellente
+diametro_m = 0.07                # [A]
+lunghezza_m = 1.20               # [A]
+
+# Resistenza: STIMA [B], TARATA nel gioco su Mach 1,7 (522 m/s) [M]
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.45, 0.50, 0.95, 0.90, 0.75, 0.65]
+
+[[fasi]]                         # M115: espulsore 0,048 s a 3,3 kN; sostegno 5,8 s a 1,1 kN [M]
+durata_s = 0.048
+spinta_n = 3300.0
+
+[[fasi]]
+durata_s = 5.8
+spinta_n = 800.0
+
+[guida]
+tipo = "ir"
+aspetto = "coda"                 # solo di coda: inefficace di fronte [A]
+aggancio = "prima"
+avvio_s = 5.0                    # STIMA, come lo Stinger
+navigazione = 4.0                # STIMA
+g_max = 10.0                     # STIMA [B] (i «3 g» della fonte sono il bersaglio che riesce a seguire)
+cercatore_cono_deg = 25.0        # STIMA [B]
+ritardo_guida_s = 0.4            # STIMA
+portata_min_m = 600.0            # PROPOSTA del 30 §5.4 (fonti in conflitto)
+portata_max_m = 3500.0
+quota_min_m = 20.0               # [M]
+quota_max_m = 2700.0             # [M]
+tempo_volo_max_s = 15.0          # STIMA
+inganno = ["bengala", "sole"]    # dato per il nodo 83
+
+[testata]
+tipo = "frammentazione"          # M222, 1,06 kg a scoppio-frammentazione [A]
+massa_esplosivo_kg = 0.35        # STIMA
+massa_testata_kg = 1.06
+esplosivo_kg = 0.3
+involucro_kg = 0.76
+
+[spoletta]
+tipo = "impatto"                 # XM814 [A]
+armamento_s = 0.5
+autodistruzione_s = 15.0
+
+fonti = ["dossier 30 §5.4", "[DS-M43]", "[DE-REDEYE]", "[DW-FR5]"]

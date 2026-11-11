@@ -1,0 +1,55 @@
+# Sky Flash, il semiattivo dei Phantom FGR.2 della RAF Germany (Wildenrath, 19 e 92 Sqn): un AIM-7E-2 col cercatore a monopulso
+# inverso Marconi. Nodo 82: il FGR.2 è nel teatro del gioco (Battle Flight di Wildenrath, data/traffico_aereo/militari.toml).
+# Formato: data/armi/FORMATO.md. Fonti: dossier 30 §3.3. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "Sky Flash"
+tipo = "missile"
+famiglia = "aria_aria"
+data_servizio = "1978"           # sul Phantom dal 1978 [M]
+apertura_m = 1.02                # [M]
+lanciatore = "eiettore_missili"
+fumo = "visibile"
+massa_kg = 193.0                 # [M]
+massa_vuota_kg = 133.0           # STIMA: ~60 kg di propellente
+diametro_m = 0.203               # [M]
+lunghezza_m = 3.68               # [M]
+ritardo_accensione_s = 0.3       # STIMA
+
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
+cd = [0.40, 0.42, 0.85, 0.80, 0.55, 0.42, 0.36]   # come l'AIM-7F: STIMA [B]
+
+[[fasi]]                         # «spinta e planata, combustione di 3 s» [M]; la spinta è STIMA [B]
+durata_s = 3.0
+spinta_n = 47000.0
+
+[guida]
+tipo = "sar"
+illuminatore = "caccia"          # il radar AWG-12 del Phantom
+emette = "illuminazione"
+aggancio = "prima"
+memoria_s = 2.0                  # STIMA di gioco
+navigazione = 4.0                # STIMA
+g_max = 25.0                     # STIMA
+cercatore_cono_deg = 45.0        # STIMA
+ritardo_guida_s = 0.8            # STIMA
+portata_min_m = 1500.0           # STIMA
+portata_max_m = 31000.0          # a 9000 m; 26 km a 1500 m [M]
+quota_min_m = 75.0               # dall'alto contro un bersaglio a 75 m [M]
+quota_max_m = 21000.0
+tempo_volo_max_s = 40.0          # [M]
+inganno = ["chaff", "disturbo"]  # dato per il nodo 83
+
+[testata]
+tipo = "frammentazione"          # 39,5 kg a frammentazione [M]
+massa_esplosivo_kg = 13.0        # STIMA
+massa_testata_kg = 39.5
+esplosivo_kg = 11.0
+involucro_kg = 28.5
+
+[spoletta]
+tipo = "prossimita"              # radar attiva Thorn-EMI [M]
+raggio_m = 12.0                  # STIMA
+armamento_s = 0.8
+autodistruzione_s = 40.0
+
+fonti = ["dossier 30 §3.3", "[WP-SKYFLASH]"]

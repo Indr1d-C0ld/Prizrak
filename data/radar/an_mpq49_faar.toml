@@ -1,0 +1,28 @@
+# AN/MPQ-49 FAAR, il radar d'allarme avanzato dei battaglioni Chaparral/Vulcan: banda D, Doppler, ~20 km [M]; i dati vanno per radio ai
+# visori TADDS delle squadre. Fuori dalla Beryoza. Fonti: dossier 04 §2.7, 30 §5.2 e §7. RCS di riferimento, giri e fascio STIMA.
+# Nodo 82 (armi e reazione NATO). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "AN/MPQ-49 FAAR"
+banda = "D"
+f_ghz = 1.3
+r_rif_km = 20.0
+sigma_rif_m2 = 2.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "rotante"
+giri_min = 30.0
+settore_deg = 360.0
+el_min_deg = -1.0
+el_max_deg = 30.0
+fascio_az_deg = 4.0
+elaborazione = "pd"
+v_min_ms = 20.0
+h_antenna_m = 6.0
+m_di_n = [2, 3]
+risoluzione_m = 400.0
+potenza_picco_kw = 5.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 24.0
+falsi_per_ora = 0.0
+fonti = ["dossier 04 §2.7", "dossier 30 §5.2", "dossier 30 §7", "[GS-MPQ49]", "[FM44-3]"]

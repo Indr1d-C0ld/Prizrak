@@ -1,0 +1,30 @@
+# TTR, il radar che insegue il bersaglio per la guida a comando del Nike Hercules: banda X (8,5–9,6 GHz), monopulso, 201 kW di picco,
+# guadagno 44 dB, fascio ~1,4° [M]; portata strumentale 183 km. Dentro la Beryoza. Un solo bersaglio per batteria. Fonti: dossier 04 §2.2.
+# La portata di riferimento contro 5 m² è STIMA [B]: la fonte dà solo la strumentale.
+# Nodo 82 (armi e reazione NATO). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "TTR (Nike Hercules)"
+banda = "X"
+f_ghz = 9.0
+r_rif_km = 150.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 30.0
+settore_deg = 10.0
+el_min_deg = 2.0
+el_max_deg = 85.0
+fascio_az_deg = 1.4
+elaborazione = "nessuna"
+v_min_ms = 0.0
+h_antenna_m = 6.0
+m_di_n = [2, 3]
+risoluzione_m = 150.0
+potenza_picco_kw = 201.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 44.0
+falsi_per_ora = 0.0
+# el_min 2°: STIMA di gioco. A elevazioni bassissime un inseguitore a impulsi senza Doppler non tiene (il terreno); è la «fascia bassa» che esclude il Nike (04 §6.2)
+fonti = ["dossier 04 §2.2", "[ET-NIKE]"]

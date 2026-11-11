@@ -128,7 +128,7 @@ DatiArma DatiArma::carica(const std::string& p, bool prima_della_073) {
     d.anno_servizio = anno_da(d.data_servizio, p);
     d.apertura = non_negativo(t["apertura_m"], 0.0, p, "apertura_m");
     d.ripiegabile = t["ripiegabile"].value_or(false);
-    d.lanciatore = una_di(t["lanciatore"], {"eiettore_bombe", "eiettore_missili", "trapezio_rotaia", "fisso", "cannone"}, p, "lanciatore");
+    d.lanciatore = una_di(t["lanciatore"], {"eiettore_bombe", "eiettore_missili", "trapezio_rotaia", "fisso", "cannone", "rotaia", "tubo", "spalla"}, p, "lanciatore");
     d.per_baia = t["per_baia"].value_or(std::string{});
     d.fuori_dal_carico = t["fuori_dal_carico"].value_or(std::string{});
     if (!d.per_baia.empty() && (d.per_baia.size() < 2 || (d.per_baia[0] != 'B' && d.per_baia[0] != 'L') ||
@@ -150,6 +150,8 @@ DatiArma DatiArma::carica(const std::string& p, bool prima_della_073) {
     for (const auto& f : d.fasi)
         if (!(f.durata > 0.0) || !(f.spinta >= 0.0)) errore(p, "[[fasi]]: durata positiva e spinta non negativa");
     d.ritardo_accensione = non_negativo(t["ritardo_accensione_s"], 0.0, p, "ritardo_accensione_s");
+    d.v_lancio = non_negativo(t["v_lancio_m_s"], 0.0, p, "v_lancio_m_s");   // nodo 82
+    d.fumo = una_di(t["fumo"], {"visibile", "ridotto"}, p, "fumo");
     if (const auto* f = t["frenata"].as_table()) {
         d.frenata.presente = true;
         d.frenata.tipo = una_di((*f)["tipo"], {"paracadute", "freno"}, p, "frenata.tipo", "paracadute");
@@ -195,6 +197,15 @@ DatiArma DatiArma::carica(const std::string& p, bool prima_della_073) {
         d.luce_min_lux = non_negativo((*g)["luce_min_lux"], 0.0, p, "guida.luce_min_lux");
         d.inseguimento = non_negativo((*g)["inseguimento_deg_s"], 0.0, p, "guida.inseguimento_deg_s");
         d.memoria = non_negativo((*g)["memoria_s"], 0.0, p, "guida.memoria_s");
+        // nodo 82: aspetto, avvio del cercatore e che cosa lo ingannerebbe (dato per il nodo 83)
+        d.aspetto = una_di((*g)["aspetto"], {"ogni", "coda"}, p, "guida.aspetto");
+        d.avvio = non_negativo((*g)["avvio_s"], 0.0, p, "guida.avvio_s");
+        if (const auto* in = (*g)["inganno"].as_array())
+            for (const auto& e : *in) {
+                const auto v = e.value<std::string>();
+                if (!v || (*v != "bengala" && *v != "chaff" && *v != "disturbo" && *v != "fumo" && *v != "sole")) errore(p, "«guida.inganno»: bengala, chaff, disturbo, fumo, sole");
+                d.inganno.push_back(*v);
+            }
         if ((d.guida == TipoGuida::comando_vista || d.guida == TipoGuida::comando_sar) && d.operatore.empty() && d.illuminatore.empty())
             errore(p, "una guida a comando vuole l'operatore o l'illuminatore");
     }
@@ -568,7 +579,7 @@ struct Forze {
         }
         Stato6 k{s.vx, s.vy, s.vz, (f - resistenza) * rx / vr / m, (f - resistenza) * ry / vr / m, (f - resistenza) * rz / vr / m - G0};
         // guida: la stessa legge della 0.72, sulla velocità rispetto al suolo
-        if ((guida_attiva(d.guida) || guida_cercatore(d.guida)) && t >= d.ritardo && rif && rif->valido) {
+        if ((guida_attiva(d.guida) || guida_cercatore(d.guida) || guida_linea(d.guida)) && t >= d.ritardo && rif && rif->valido) {
             const double v = std::max(std::sqrt(s.vx * s.vx + s.vy * s.vy + s.vz * s.vz), 1.0);
             const double lx = rif->x - s.x, ly = rif->y - s.y, lz = rif->z - s.z;
             const double r = std::max(std::sqrt(lx * lx + ly * ly + lz * lz), 1.0);

@@ -288,3 +288,29 @@ Dossier 16 §2.2 (TNT e Fisher), §2.3 (Sachs), §2.5 (schermi), §2.6 (soglie),
 (incendiarie), §2.11 (combustibile-aria), §2.12 (testate antiaeree), §3 (mezzi), §5.9 (fuoco e secondarie), §6.1 (crateri), §7.6
 (effetti); dossier 27 §3–4 (danno a stadi); 29 §5.6 (TNT della KAB-500L); 31 §2 (quantili di Mott, THOR, spessori equivalenti), §4
 (combustibili, innesco, cotture, Rothermel, processo unico), §5 (componenti).
+
+## Aggiunta della 0.82.0: le armi della NATO sul Prizrak, e il carro immobilizzato
+
+*Nodo 82, regola `nato_082`. Il dettaglio è nel capitolo E4, §E4.9.5 e §E4.9.6; qui quel che riguarda il danno.*
+
+- **Le testate dei missili NATO** (AIM-9, AIM-7, Sky Flash, Nike, Patriot, Roland, Chaparral) fanno sul Prizrak quel che fa il
+  MIM-23B: le schegge di Gurney e Mott sulla sagoma a componenti `prizrak`, con la fascia piegata dalla velocità relativa, e
+  l'anello delle barre continue dove la testata le ha (`ArmiNato::esito_scoppio`, `danno_prizrak`, in `nato_armi.cpp`). Gli stati
+  dei componenti li tiene `ArmiNato` per conto suo, separati da quelli del MIM-23B in `DifesaAerea`: la progressione vera la fa
+  `SistemiAereo`, colpo per colpo.
+- **Il soffio in quota.** In più, per le armi del nodo 82: la sovrappressione di Sachs (§ del soffio in quota) alla distanza
+  dello scoppio. Sopra 40 kPa l'aereo è perso; sopra 12 kPa due colpi alla cellula. Le soglie sono STIMA dentro le fasce del
+  dossier 16 §2.5 per un aereo all'aperto (10–15 kPa pannelli e tettuccio, 30–50 kPa distrutto). Il MIM-23B non ce l'ha: è
+  rimasto com'era.
+- **Il colpo che tocca** (`colpo_diretto`): un proietto di cannone, lo Stinger, il Redeye. La testata, se c'è, scoppia a mezzo
+  metro dal centro della sagoma e manda le sue schegge; il corpo del colpo vale un colpo sulla sagoma, che trova un componente
+  con la probabilità della sua parte d'area. Tocca se la traiettoria passa dentro il disco della sagoma: √(45 m²/π) = 3,8 m
+  (STIMA: un disco uguale da ogni lato).
+- **La palla delle armi individuali** (`colpo_palla`): mezzo colpo sulla sagoma (STIMA).
+- **I pezzi a corto raggio della NATO** non hanno ancora una sagoma: uno scoppio li mette fuori uso sopra 50 kPa
+  (`ArmiNato::colpo_a_terra`, STIMA).
+- **D37, il carro immobilizzato** (`Colonne::colpo`, `calibro_leggero`). Un corazzato messo fuori uso solo nei componenti
+  esterni da una testata sotto i 40 mm resta intero: `Mezzo::immobilizzato`, fermo, con la colonna ferma dietro di lui; il
+  registro dice «IMMOBILIZZATO», il rapporto del cannone conta `mezzi_immobilizzati`. Il soffio di una bomba, o la perdita del
+  mezzo (equipaggio, munizioni), fanno il relitto come prima. Nella prova un M1 sotto 400 colpi da 30 mm sulla scocca resta
+  immobilizzato; alla 0.81 diventava un relitto.

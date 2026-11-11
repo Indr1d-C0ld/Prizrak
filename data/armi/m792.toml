@@ -1,0 +1,33 @@
+# M792 HEI-T da 25 × 137 mm del cannone M242 dei Bradley M2 e M3. Nodo 82: l'arma di reparto delle colonne contro aerei lenti e bassi.
+# Formato: data/armi/FORMATO.md. Fonti: dossier 30 §6.2 per l'arma (cadenza, colpi); il dossier non dà massa e velocità del proietto:
+# sono STIMA [B] (ordine di grandezza dei 25 × 137 esplosivi). Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "M792 HEI-T 25 mm"
+tipo = "proietto"
+famiglia = "cannone"
+data_servizio = "1975"           # la data del proietto non è nel dossier 30, che lo dà in servizio nel 1986: STIMA [B] prudente, come l'M56A3
+lanciatore = "cannone"
+massa_kg = 0.185                 # STIMA [B]: non nel dossier 30
+diametro_m = 0.025
+v0_m_s = 1100.0                 # STIMA [B]: non nel dossier 30
+tracciante_s = 3.0               # STIMA [B]
+tempo_volo_max_s = 6.0
+
+# Resistenza: nessuna fonte. STIMA [B]: la forma dell'OFZ-30-GSh (29 §3.2) riferita al calibro di 25 mm
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# Carica STIMA [B] 30 g; TNT equivalente CALCOLO (16 §2.2) → 21 g
+tipo = "scoppio"
+massa_esplosivo_kg = 0.021
+esplosivo_kg = 0.030
+involucro_kg = 0.155
+
+[spoletta]
+# Impatto con autodistruzione: STIMA [B]
+tipo = "impatto"
+armamento_m = 30.0
+autodistruzione_s = 5.0
+
+fonti = ["dossier 30 §6.2", "dossier 16 §2.2", "[FM3-01.11]", "[WP-BRADLEY]"]

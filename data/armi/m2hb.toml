@@ -1,0 +1,26 @@
+# M2 da 12,7 mm: l'arma del capocarro di M1, M60 e M113 e degli anelli dei camion USA. Contro un aereo conta solo se passa basso, lento e
+# visibile sopra il reparto, di giorno. Nodo 82. Formato del nodo 79 ridotto. Fonti: dossier 30 §6.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "M2 12,7 mm"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "m33"
+
+[raffica]
+cadenza_colpi_min = 500.0        # 450–600 [M]
+raffica_colpi = 15               # STIMA
+avvio_s = 0.0
+fra_raffiche_s = 2.0            # STIMA
+
+[dotazione]
+colpi = 100                      # un nastro: STIMA
+riserva = 0
+ricarica_s = 60.0                # STIMA
+
+[dispersione]
+cerchio_80_mrad = 6.0            # STIMA: a mano, su un bersaglio che corre
+
+[tiro]
+portata_utile_m = 800.0          # utile contro aerei STIMA 600–1000 m
+canne = 1
+
+fonti = ["dossier 30 §6.2", "[WP-M2]", "[FM44-18]"]

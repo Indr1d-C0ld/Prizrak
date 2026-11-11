@@ -68,6 +68,7 @@
 #include "radio.hpp"
 #include "voli_vivi.hpp"
 #include "caccia.hpp"
+#include "nato.hpp"
 #include "autenticazione.hpp"
 #include "prove.hpp"
 #include "traffico_aereo.hpp"
@@ -119,6 +120,7 @@ public:
         int volo = -1, orbita = -1;   // il volo del calendario, o l'orbita di awacs.toml
         double x = 0, y = 0, z = 0, prua = 0;
         bool in_orbita = false;       // in quota, col radar acceso
+        bool fuori = false;           // 0.82 (D49): colpito, ha lasciato l'orbita (o è caduto): non torna
     };
     VoloProva(const std::string& cartella_dati, RegolazioniBrandeggio r = {});
     static void usa_terreno_di_allora(bool si);   // per chi costruisce la scena di un nastro di prima della 0.66
@@ -471,7 +473,7 @@ public:
         int colpi = 0, raffiche = 0;
         int a_terra = 0, in_acqua = 0, su_corpi = 0, su_mezzi = 0, su_siti = 0, su_aerei = 0, inesplosi = 0, persi = 0;
         int a_ovest = 0;                  // i proietti caduti a ovest del confine
-        int mezzi_fuori_uso = 0, aerei_abbattuti = 0;
+        int mezzi_fuori_uso = 0, aerei_abbattuti = 0, mezzi_immobilizzati = 0;
         int raffiche_viste = 0, raffiche_sentite = 0;
         std::vector<std::string> visto, sentito;   // chi, una volta sola
         double sportello_aperto_s = 0.0;
@@ -639,6 +641,21 @@ public:
     const std::vector<std::array<float, 2>>& missili_a_terra() const { return missili_a_terra_; }
     Designato designato_terra() const;             // la torretta agganciata, asservita, o la voce scelta dall'HUD: quel che `designato()` era fino alla 0.80
     std::uint64_t impronta_aria() const;
+    // --- armi e reazione NATO (nodo 82, regola nato_082; app/nato.*, volo_nato.cpp) ---
+    // Lo schema pace / allerta / guerra del dossier 30 §8.2 (PROPOSTA DI GIOCO), i reparti nuovi coi loro sensi, le armi vere dei caccia, gli
+    // esiti sul Prizrak. Niente se la regola è spenta o manca data/scenari/nato_fulda.toml. Si crea al primo passo, quando la missione ha detto
+    // se è pace o guerra
+    const ArmiNato* nato() const { return nato_.get(); }
+    ArmiNato* nato_per_prova() { if (!nato_provato_) crea_nato(); return nato_.get(); }
+    LivelloNato livello_nato() const;
+    // chi ha sparato al Prizrak in questo volo, con che cosa, da dove e perché gli era permesso: i reparti del nodo 82, i caccia e l'I-HAWK
+    std::vector<FuocoNato> fuoco_nato() const;
+    // i fatti che il pilota non vede e che il debriefing racconta: chi lo teneva e non ha sparato, i radar spenti, l'eco del missile
+    const std::vector<std::pair<double, std::string>>& fatti_nato() const { return nato_fatti_; }
+    std::uint64_t impronta_nato() const;
+    // D49: un caccia della reazione o un E-3 in orbita colpito da un'arma del Prizrak cade o rientra danneggiato. Per le prove
+    bool prova_aereo_colpito(int id, bool abbattuto) { std::string chi; bool caduto = false; return nato_aereo_colpito(id, abbattuto, chi, caduto); }
+    void prova_colpo_nato(double x, double y, double z, double W_kg) { nato_colpo(x, y, z, W_kg); }
     // per le prove: il guasto d'un trapezio; il lancio senza i controlli del cercatore e della zona (la guida dopo il lancio dove il gioco non arriva)
     void prova_guasto_trapezio(int lato, Trapezio::Guasto g) { trapezi_[lato == 0 ? 0 : 1].imposta_guasto(g); }
     void prova_lancio_aria(int bersaglio);
@@ -1748,6 +1765,26 @@ private:
     double ms_resa_ = 0.0;
     std::string dati_;
     std::unique_ptr<DifesaAerea> difesa_;
+    // nodo 82
+    std::unique_ptr<ArmiNato> nato_;
+    bool nato_provato_ = false;
+    std::vector<std::pair<int, int>> nato_colonne_;            // (pezzo, mezzo): le armi di reparto sui mezzi delle colonne
+    std::vector<std::pair<double, std::string>> nato_fatti_;
+    std::vector<FuocoNato> nato_fuoco_hawk_;
+    std::vector<int> nato_radar_spenti_, nato_arm_visti_;
+    std::map<int, int> nato_missili_al_lancio_;
+    std::map<int, double> nato_rb_prima_, nato_ill_prima_;
+    int nato_missili_visti_ = 0;
+    double nato_arm_x_ = 0.0, nato_arm_y_ = 0.0;
+    void crea_nato();
+    MondoNato mondo_nato(double dt, bool con_cielo) const;
+    void nato_prepara_caccia();
+    void passo_nato(double dt, bool con_cielo);
+    void esiti_nato();
+    void nato_colpo(double x, double y, double z, double W_kg);
+    bool nato_aereo_colpito(int id, bool abbattuto, std::string& chi, bool& caduto);
+    void nato_radar_mobili();
+    double d_spento_km() const;
     std::string errore_difesa_;
     FirmaRadar firma_ = FirmaRadar::costante(1.0);
     bool firma_vera_ = false;

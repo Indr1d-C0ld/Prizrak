@@ -1,0 +1,26 @@
+# SUU-23/A, il pod sotto la fusoliera dei Phantom FGR.2 della Battle Flight (Wildenrath): un GAU-4/A, cioè un M61 autoalimentato a gas.
+# Nodo 82. Formato del nodo 79 ridotto (vedi m61a1.toml). Fonti: dossier 30 §2.1 e §3.4. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "SUU-23/A"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "m56a3"
+
+[raffica]
+cadenza_colpi_min = 6000.0       # [B]
+raffica_colpi = 60               # STIMA
+avvio_s = 0.4                    # STIMA
+fra_raffiche_s = 2.0            # STIMA
+
+[dotazione]
+colpi = 1200                     # [M]
+riserva = 0
+ricarica_s = 1500.0              # STIMA
+
+[dispersione]
+cerchio_80_mrad = 10.0           # STIMA: un pod vibra più di un cannone interno
+
+[tiro]
+portata_utile_m = 900.0          # come l'M61: STIMA
+canne = 1
+
+fonti = ["dossier 30 §2.1", "dossier 30 §3.4", "[WP-PHUK]"]

@@ -322,6 +322,34 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         if (!ra.visto.empty()) r += "; visto da " + ra.visto.front();
         aria_riga_ = r + ". Trapezio fuori " + std::to_string(static_cast<int>(ra.trapezio_aperto_s + 0.5)) + " s.";
     }
+    // 0.82: la reazione NATO. I fatti che il pilota non vede arrivano qui (chi lo teneva e non ha sparato, e perché; i radar che tacciono; l'eco del
+    // missile). Poi chi ha sparato: una riga per reparto e per arma, con la distanza, il permesso e l'esito
+    for (; nato_fatti_ < v.fatti_nato().size(); ++nato_fatti_) evento(v.fatti_nato()[nato_fatti_].second);
+    if (passi_ % 60 == 1 || fine_ != FineMissione::in_corso) {
+        const std::vector<FuocoNato> fuoco = v.fuoco_nato();
+        if (!fuoco.empty()) {
+            nato_righe_.clear();
+            std::vector<std::string> fatti;
+            for (const FuocoNato& f : fuoco) {
+                const std::string chiave = f.chi + "|" + f.arma;
+                if (std::find(fatti.begin(), fatti.end(), chiave) != fatti.end()) continue;
+                fatti.push_back(chiave);
+                int quanti = 0, colpi = 0, a_segno = 0;
+                std::string esito;
+                for (const FuocoNato& q : fuoco)
+                    if (q.chi == f.chi && q.arma == f.arma) ++quanti, colpi += q.colpi, a_segno += q.a_segno, esito = q.esito;
+                char km[32];
+                std::snprintf(km, sizeof km, "%.1f", f.distanza_m / 1000.0);
+                for (char& ch : km)
+                    if (ch == '.') ch = ',';
+                std::string r = "Ti ha sparato " + f.chi + " con " + f.arma + (colpi > 0 ? " (" + std::to_string(colpi) + " colpi)" : quanti > 1 ? " (" + std::to_string(quanti) + ")" : "") + " da " + km + " km. Permesso: " +
+                                f.perche + ".";
+                if (!esito.empty() && esito != "vedi il registro") r += " Esito: " + esito + (a_segno > 1 && colpi == 0 ? " (" + std::to_string(a_segno) + " a segno)" : "") + ".";
+                if (nato_righe_.size() < 6) nato_righe_.push_back(std::move(r));
+            }
+            if (fatti.size() > 6) nato_righe_.push_back("E altri " + std::to_string(fatti.size() - 6) + " reparti hanno sparato: sono nel registro.");
+        }
+    }
     // 0.80: il radar aria-aria: quando comincia a emettere, quanto ha emesso e agganciato, chi dei nostri l'ha sentito, il PERICOLO dell'IFF
     if (v.radar_emesso_s() > 0.0 && radar_emesso_s_ <= 0.0) evento("Radar di bordo: emette");
     if (v.radar_aggancio_s() > 0.0 && radar_aggancio_s_ <= 0.0) evento("Radar di bordo: aggancio");
@@ -626,6 +654,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
     if (!cannone_riga_.empty()) o.push_back(cannone_riga_);
     if (!aria_riga_.empty()) o.push_back(aria_riga_);
+    for (const std::string& r : nato_righe_) o.push_back(r);   // 0.82
     if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
     if (radar_emesso_s_ > 0.0) {
         std::string r = !radar_ascoltato_da_.empty() ? "Il radar è stato ascoltato per " + std::to_string(static_cast<int>(radar_ascoltato_s_)) + " s da " + radar_ascoltato_da_ + "."

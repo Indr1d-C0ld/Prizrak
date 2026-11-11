@@ -77,3 +77,19 @@ filtro = "altri"
 tipi = ["C172"]
 motore = [[3.0, 8.0, 8.0], [3.0, 8.0, 8.0], [1.0, 3.0, 3.0]]   # STIMA
 pelle = [1.0, 3.0, 1.0]          # STIMA
+
+# Il Prizrak stesso (nodo 82): serve ai cercatori infrarossi della NATO (AIM-9, Chaparral, Stinger, Redeye), che lo vedono con la stessa legge
+# di contrasto dell'IRST. Tutto STIMA: due motori da caccia con la prolunga dorsale che copre gli ugelli tondi dall'alto e di lato (dossier 01
+# §5: il settore posteriore resta il punto debole), quindi in coda un po' meno di un caccia, di fianco e di fronte meno; col postbruciatore il
+# pennacchio domina come per tutti [A] (06 §5.1). Nessun aereo del calendario ha questo tipo: la classe la usa solo app/nato_armi.cpp.
+[[classe]]
+id = "prizrak"
+nome = "il Prizrak"
+filtro = "caccia"
+tipi = ["PRIZRAK"]
+motore = [
+  [220.0, 700.0, 8000.0],        # coda: STIMA, il 70% del caccia a secco; col postbruciatore uguale
+  [45.0, 140.0, 3500.0],         # fianco: STIMA, la metà del caccia a secco (la prolunga copre di lato)
+  [5.0, 10.0, 700.0],            # fronte: STIMA, poco meno del caccia
+]
+pelle = [20.0, 60.0, 25.0]       # come il caccia: la pelle si scalda con l'aria come le altre

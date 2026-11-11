@@ -1,0 +1,67 @@
+# MIM-14B Nike Hercules, il missile a lungo raggio del FlaRakBtl 23 della Luftwaffe (Lich, Schöneck, Kemel, Obersayn) nel 1986.
+# Guida a comando radio: un radar insegue il bersaglio (TTR), un altro il missile, il calcolatore a terra comanda. Un missile in
+# volo alla volta, un bersaglio per batteria. Nodo 82. Formato: data/armi/FORMATO.md. Fonti: dossier 30 §4.1, 04 §2.2.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+#
+# Il booster che si stacca non è modellato come stadio (PROPOSTA del 30 §4.1): qui vola il SECONDO STADIO SOLO, che parte con la
+# velocità che il booster gli ha dato (`v_lancio_m_s`). I 3,4 s del booster sono nel tempo di reazione della batteria.
+
+nome = "MIM-14B Nike Hercules"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1962"           # il battaglione ha il Nike dal 1962 [M]
+apertura_m = 1.88                # [A]
+lanciatore = "rotaia"
+fumo = "visibile"
+v_lancio_m_s = 640.0             # Mach 1,9 a fine booster [A] (3,4 s, quasi verticale): la velocità con cui parte il secondo stadio
+massa_kg = 2505.0                # il secondo stadio [M]; col booster 4860 kg [A]
+massa_vuota_kg = 1950.0          # STIMA: ~550 kg di propellente del sostegno
+diametro_m = 0.53                # [A]
+lunghezza_m = 8.18               # [A]
+
+# Resistenza: forma STIMA [B], TARATA nel gioco su Mach 3,5–3,6 [A] a fine sostegno in salita
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
+cd = [0.30, 0.32, 0.50, 0.42, 0.19, 0.15, 0.13]
+
+[[fasi]]                         # Thiokol M30: 44,4 kN per 29–30 s [A]
+durata_s = 29.5
+spinta_n = 44400.0
+
+[[stadi]]                        # solo letto: il booster M42 (4 × M5E1) [A]; il motore non lo fa volare
+massa_kg = 2345.0
+separa_s = 3.4
+
+[guida]
+tipo = "comando_sar"             # a comando da terra sulla traccia del radar d'inseguimento
+operatore = "radar"
+emette = "comando"
+aggancio = "prima"
+navigazione = 4.0                # STIMA
+g_max = 10.0                     # non trovato: STIMA [B]
+cercatore_cono_deg = 180.0       # non ha un cercatore: guarda il radar a terra
+ritardo_guida_s = 1.0            # STIMA
+portata_min_m = 9000.0           # zona morta di ~9 km di raggio [M]
+portata_max_m = 140000.0         # [M]; efficace ~121 km
+quota_min_m = 1000.0             # STIMA di gioco: la zona morta arriva a ~6 km di quota vicino al sito [M], e in basso il TTR non insegue; il motore
+                                 # controlla in più l'orizzonte del radar
+quota_max_m = 30500.0            # [M] (30 §1.2 n. 2)
+tempo_volo_max_s = 150.0         # STIMA: 140 km a ~1000 m/s medi
+inganno = ["disturbo", "chaff"]  # dato per il nodo 83: il TRR serve alla distanza quando il TTR è disturbato [M]
+
+[testata]
+# T45 a scoppio-frammentazione, 502 kg di cui 272 di HBX-6 [A] → 320 kg di TNT (STIMA, RE ~1,2)
+tipo = "frammentazione"
+massa_esplosivo_kg = 320.0
+massa_testata_kg = 502.0
+esplosivo_kg = 272.0
+involucro_kg = 230.0
+parete_mm = 12.0                 # STIMA: senza, il 4% del diametro darebbe poche schegge enormi (nodo 74: Mott)
+
+[spoletta]
+# A comando da terra [B]: nel gioco una prossimità col raggio dello scoppio comandato. STIMA
+tipo = "prossimita"
+raggio_m = 40.0
+armamento_s = 3.0
+autodistruzione_s = 150.0
+
+fonti = ["dossier 30 §4.1", "dossier 30 §1.2", "dossier 04 §2.2", "[WP-NIKE]", "[ET-MISS]", "[DS-M14]", "[NM-CAP]"]

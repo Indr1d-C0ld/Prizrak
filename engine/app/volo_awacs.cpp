@@ -92,7 +92,7 @@ void VoloProva::awacs_passo(double t, double dt, bool nel_cielo) {
         }
         const OrbitaAwacs::Posa p = o.posa(t_s);
         a->x = p.x, a->y = p.y, a->z = p.z, a->prua = p.prua;
-        a->in_orbita = attiva;
+        a->in_orbita = attiva && !a->fuori;
     }
     // il radar sull'aereo: gira, e valuta chi gli passa davanti. Senza il cielo civile, solo il Prizrak
     std::vector<BersaglioRadar> soli;

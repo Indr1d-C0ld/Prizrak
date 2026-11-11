@@ -5,7 +5,7 @@ STIME, limiti noti, casi di prova.
 
 | Cap. | Titolo | Fonti | Stato |
 |---|---|---|---|
-| A1 | [Il motore: passo fisso, determinismo, interpolazione](A1_motore.md) | visione §15, dossier 09 §1, tavola 10 | scritto, 0.72.6; le tabelle del nastro e delle regole alla 0.79.0 Alla 0.80.0 la regola `radar_080`. Alla 0.80.1 la regola `correzioni_0801`; alla 0.81.0 la regola `aria_aria_081`. |
+| A1 | [Il motore: passo fisso, determinismo, interpolazione](A1_motore.md) | visione §15, dossier 09 §1, tavola 10 | scritto, 0.72.6; le tabelle del nastro e delle regole alla 0.79.0 Alla 0.80.0 la regola `radar_080`. Alla 0.80.1 la regola `correzioni_0801`; alla 0.81.0 la regola `aria_aria_081`; alla 0.82.0 la regola `nato_082`. |
 | A2 | [Unità, coordinate, tempo, astronomia](A2_unita_coordinate_tempo.md) | dossier 07 §8, 08 §5 | scritto, 0.72.6 |
 | B1 | [Dinamica di volo a 6 gradi di libertà](B1_dinamica_volo.md) | dossier 09 | scritto, 0.72.6 |
 | B2 | [Motori, carburante, baricentro](B2_motori_carburante.md) | dossier 09 §4–5 | scritto, 0.72.6 |
@@ -24,7 +24,7 @@ STIME, limiti noti, casi di prova.
 | E1 | [Danni: testate, schegge, componenti, fuoco](E1_danni.md) | dossier 16, 27, 29 §5.6, 31 | scritto, 0.74.0 |
 | E2 | [Meteo e termico](E2_meteo.md) | dossier 07 | scritto, 0.72.6 |
 | E3 | [Terreno e dati geografici](E3_terreno.md) | dossier 08, `docs/01_tavole_di_prova.md` | scritto, 0.72.6 |
-| E4 | [Difesa aerea NATO e IA](E4_difesa_aerea.md) | dossier 04, 05 | scritto, 0.72.6 |
+| E4 | [Difesa aerea NATO e IA](E4_difesa_aerea.md) | dossier 04, 05, 30 | scritto, 0.72.6; alla 0.82.0 il §E4.9: lo schema d'ingaggio (PROPOSTA DI GIOCO dichiarata), i reparti nuovi e i loro sensi, le armi NATO misurate contro il dossier 30, i caccia armati, gli esiti sul Prizrak, B9, B10, D37 |
 | E5 | [Missioni, seme, codici, pacchetti](E5_missioni.md) | visione §10.8 | scritto, 0.72.6 |
 | E6 | [Replay e statistiche](E6_replay.md) | visione §10.4 | scritto, 0.72.6 |
 | G | [Grafica e audio d'epoca](G_grafica_audio.md) | dossier 10, guida di stile | scritto, 0.72.6; dalla 0.78.1 il vetro combinatore dell'HUD (§G.3); dalla 0.80.1 le zone fisse dell'HUD |

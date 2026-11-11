@@ -1,4 +1,5 @@
 #include "difesa.hpp"
+#include "nato.hpp"
 
 #include "nucleo/testate.hpp"
 
@@ -234,7 +235,36 @@ bool DifesaAerea::fuori_uso(int indice, const std::string& ruolo) const {
     return c_e;
 }
 
-void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p) {
+bool DifesaAerea::libera(int batteria) const {
+    if (!schema_) return armi_libere();
+    if (!armi_ferme_) return true;   // la missione è di guerra: WEAPONS FREE
+    const auto c = centro_batteria(batteria);
+    return schema_->puo_sparare(CategoriaNato::sam, t_, c[0], c[1], false).si;
+}
+
+std::string DifesaAerea::perche_libera(int batteria) const {
+    if (!schema_) return armi_libere() ? (armi_ferme_ ? "è caduta una bomba: armi libere" : "armi libere") : "in pace l'ordine di fuoco non arriva";
+    if (!armi_ferme_) return "WEAPONS FREE: non è identificato come amico";
+    const auto c = centro_batteria(batteria);
+    return schema_->puo_sparare(CategoriaNato::sam, t_, c[0], c[1], false).perche;
+}
+
+std::array<double, 2> DifesaAerea::centro_batteria(int batteria) const {
+    double x = 0.0, y = 0.0;
+    int n = 0;
+    for (const auto& e : elementi_)
+        if (e.batteria == batteria) x += istanze_[e.istanza].x, y += istanze_[e.istanza].y, ++n;
+    return n > 0 ? std::array<double, 2>{x / n, y / n} : std::array<double, 2>{0.0, 0.0};
+}
+
+const BersaglioRadar* DifesaAerea::nel_cielo(int id) const {
+    if (cielo_)
+        for (const BersaglioRadar& b : *cielo_)
+            if (b.id == id) return &b;
+    return nullptr;
+}
+
+void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p, int bersaglio) {
     const int hpi = batterie_[static_cast<std::size_t>(indice)].hpi;
     // il primo lanciatore della sezione dell'HPI assegnato con missili e in condizione di tirare
     int scelto = -1;
@@ -275,6 +305,8 @@ void DifesaAerea::lancia(int indice, double t, const BersaglioRadar& p) {
     m.o.vz = 30.0 * std::sin(el);
     m.hpi = hpi;
     m.lanciatore = scelto;
+    m.bersaglio = bersaglio;
+    perche_lancio_ = perche_libera(indice);
     missili_.push_back(m);
     --e.missili;
     batterie_[static_cast<std::size_t>(indice)].t_ultimo_lancio = t;
@@ -729,7 +761,10 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
         if (e.ruolo == "hpi" && hpi_libero < 0 && !e.distrutto) hpi_libero = e.radar;
     }
     // l'illuminatore ha agganciato solo se guarda proprio lui: su un eco falso non si aggancia niente
-    const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->inseguito() == p.id && radar_[static_cast<std::size_t>(b.hpi)]->traccia(p.id);
+    // 0.82 (B10): se all'acquisizione ha preso l'eco d'un altro aereo vicino, per la batteria è «agganciato» lo stesso: non sa di avere sbagliato
+    if (b.sbagliata != 0 && (b.hpi < 0 || !nel_cielo(b.sbagliata))) b.sbagliata = 0;
+    const int mirato = b.sbagliata != 0 ? b.sbagliata : p.id;
+    const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->inseguito() == mirato && radar_[static_cast<std::size_t>(b.hpi)]->traccia(mirato);
     // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar. Vale per la batteria della missione: non c'è ancora chi lo smisti alle altre
     // l'ordine del centro: la batteria sa dov'è senza averlo scoperto, e punta l'HPI di là. Agganciarlo resta affare del radar. Senza centro, il punto dei due ascoltatori va alla batteria della missione
     const bool punto = centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_);
@@ -752,6 +787,7 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     auto rinuncia = [&] {
         if (b.hpi >= 0) radar_[static_cast<std::size_t>(b.hpi)]->insegui(-1);
         b.hpi = -1;
+        b.sbagliata = 0;
         cambia(b, StatoBatteria::riposo);
     };
     // oltre questa distanza non si assegna un illuminatore, e quello assegnato molla: il missile non ci arriverebbe
@@ -777,7 +813,19 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
                 cambia(b, StatoBatteria::valutazione);
             } else if (nello_stato >= valutazione_s && hpi_libero >= 0 && a_tiro(hpi_libero)) {
                 b.hpi = hpi_libero;
-                radar_[static_cast<std::size_t>(b.hpi)]->insegui(scelta);
+                // 0.82 (B10): un altro aereo dentro la stessa direzione, più vicino della soglia: l'onda continua non li separa in distanza
+                b.sbagliata = 0;
+                ++b.tentativi;
+                if (scelta == p.id && p_eco_sbagliata_ > 0.0 && cielo_) {
+                    const BersaglioRadar* altro = nullptr;
+                    double meglio = eco_vicina_m_;
+                    for (const BersaglioRadar& q : *cielo_) {
+                        const double d = std::sqrt((q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y) + (q.z - p.z) * (q.z - p.z));
+                        if (q.id != p.id && q.id > 0 && d <= meglio) meglio = d, altro = &q;
+                    }
+                    if (altro && 0.5 * (scarto(seme_, 0xB100 + static_cast<std::uint64_t>(indice), static_cast<std::uint64_t>(b.tentativi)) + 1.0) < p_eco_sbagliata_) b.sbagliata = altro->id;
+                }
+                radar_[static_cast<std::size_t>(b.hpi)]->insegui(b.sbagliata != 0 ? b.sbagliata : scelta);
                 cambia(b, StatoBatteria::acquisizione);
             }
             break;
@@ -801,12 +849,16 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     }
     // pronta al lancio: un MIM-23B alla volta per batteria, dai lanciatori della sezione, il successivo quando il precedente è finito e passato l'intervallo dello scenario
     const bool in_volo = std::any_of(missili_.begin(), missili_.end(), [&](const MissileHawk& m) { return m.lanciatore >= 0 && elementi_[static_cast<std::size_t>(m.lanciatore)].batteria == indice; });
-    if (hawk_ && armi_libere() && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) lancia(indice, t, p);
+    if (hawk_ && libera(indice) && b.stato == StatoBatteria::lancio && b.hpi >= 0 && !in_volo && t - b.t_ultimo_lancio >= intervallo_lanci_s_) {
+        const BersaglioRadar* altro = b.sbagliata != 0 ? nel_cielo(b.sbagliata) : nullptr;
+        lancia(indice, t, altro ? *altro : p, altro ? b.sbagliata : 0);
+    }
 }
 
 void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const FirmaRadar& firma, double prua_prizrak,
                         double rollio_prizrak, const std::vector<BersaglioRadar>* tutti) {
     t_ = t;
+    cielo_ = tutti;
     if (!ascolto_.empty()) ascolta(t, p);
     if (tutti) {
         for (auto& r : radar_) r->passo(t, dt, *tutti, firma, terreno_, seme_);
@@ -821,6 +873,22 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
     // missili in volo: guidati finché il loro HPI illumina il Prizrak; la spoletta guarda il Prizrak
     Riferimento bersaglio{true, p.x, p.y, p.z, p.vx, p.vy, p.vz};
     for (auto& m : missili_) {
+        if (m.bersaglio != 0) {
+            // 0.82 (B10): guidato sull'eco sbagliata. Segue quell'aereo finché l'HPI lo illumina, e la spoletta sente quello che incontra
+            const BersaglioRadar* q = nel_cielo(m.bersaglio);
+            Riferimento altro{q != nullptr, q ? q->x : 0.0, q ? q->y : 0.0, q ? q->z : 0.0, q ? q->vx : 0.0, q ? q->vy : 0.0, q ? q->vz : 0.0};
+            Riferimento rif = altro;
+            rif.valido = q && m.hpi >= 0 && radar_[static_cast<std::size_t>(m.hpi)]->emette_su(m.bersaglio);
+            if (ambito_) Balistica::avanza(m.o, dt, rif, altro, *ambito_);
+            else Balistica::avanza(m.o, dt, rif, altro, terreno_);
+            if (m.o.esito == EsitoOrdigno::esploso_prossimita) {
+                eventi_.push_back({TipoEvento::scoppio, m.o.ex, m.o.ey, m.o.ez, 1e9, -1});
+                eventi_.push_back({TipoEvento::colpito_altro, m.o.ex, m.o.ey, m.o.ez, m.o.distanza_minima, m.bersaglio});
+            } else if (m.o.esito == EsitoOrdigno::esploso_impatto) {
+                eventi_.push_back({TipoEvento::scoppio, m.o.ex, m.o.ey, m.o.ez, 1e9, -1});
+            }
+            continue;
+        }
         Riferimento rif = bersaglio;
         rif.valido = m.hpi >= 0 && radar_[static_cast<std::size_t>(m.hpi)]->emette_su(p.id);
         if (ambito_) Balistica::avanza(m.o, dt, rif, bersaglio, *ambito_);

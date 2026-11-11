@@ -851,13 +851,38 @@ void CalendarioAereo::colpito(const std::string& nominativo, double t, const Vol
         }
 }
 
-void CalendarioAereo::danneggiato(const std::string& nominativo, double t) {
+int CalendarioAereo::danneggiato(const std::string& nominativo, double t, bool devia) {
     for (VoloCalendario& v : voli_)
         if (v.attivo(t) && v.nominativo == nominativo && !v.colpito) {
             v.imprevisto = Imprevisto::motore;
             v.t_imprevisto = t;
-            break;
+            if (!devia) return -1;
+            // 0.82 (D49): il campo più vicino dalla sua parte, e ci atterra. Chi è già in finale o a terra resta dov'è
+            const PosaVolo p = v.posa(t);
+            if (p.a_terra || (v.atterra && t >= v.t_contatto - 120.0)) return -1;
+            const bool est = a_est(p.x, p.y);
+            int scelto = -1;
+            double meglio = 1e30;
+            for (std::size_t k = 0; k < aeroporti_.size(); ++k) {
+                const AeroportoRete& a = aeroporti_[k];
+                if (a.fissato || a.lontano || a_est(a.x, a.y) != est) continue;
+                const double d = std::hypot(a.x - p.x, a.y - p.y);
+                if (d < meglio) meglio = d, scelto = static_cast<int>(k);
+            }
+            if (scelto < 0) return -1;
+            const int coda = v.coda;
+            const double partiva = v.t_partenza;
+            chiudi_su(v, t, scelto);
+            // quell'aereo è fermo su un altro campo: i voli dopo non ci sono (come per chi è caduto)
+            for (VoloCalendario& w : voli_)
+                if (w.coda == coda && w.t_partenza > partiva && &w != &v) {
+                    w.colpito = true;
+                    w.t_colpito = w.t_partenza;
+                    w.t_arrivo = w.fermo_fino = w.t_partenza;
+                }
+            return scelto;
         }
+    return -1;
 }
 
 void CalendarioAereo::separa_livelli() {

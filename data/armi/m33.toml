@@ -1,0 +1,27 @@
+# M33, palla ordinaria da 12,7 × 99 mm della mitragliatrice M2 (capocarro di M1, M60, M113, anelli dei camion USA). Nodo 82:
+# l'arma di reparto delle colonne. Formato: data/armi/FORMATO.md. Fonti: dossier 30 §6.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "M33 12,7 mm"
+tipo = "proietto"
+famiglia = "cannone"
+data_servizio = "1975"           # la data del proietto non è nel dossier 30, che lo dà in servizio nel 1986: STIMA [B] prudente, come l'M56A3
+lanciatore = "cannone"
+massa_kg = 0.0458                # ~45,8 g [B] (706,7 grani, una sola fonte)
+diametro_m = 0.0127
+v0_m_s = 890.0                  # [M]
+# senza tracciante
+tempo_volo_max_s = 5.0
+
+# Resistenza: nessuna fonte. STIMA [B]: la stessa forma dei proietti del lotto, riferita al calibro
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# Palla piena: nessuna carica
+tipo = "perforante"
+massa_esplosivo_kg = 0.0
+
+[spoletta]
+tipo = "impatto"
+
+fonti = ["dossier 30 §6.2", "[WP-M2]"]

@@ -1,0 +1,61 @@
+# AIM-7F Sparrow, missile aria-aria semiattivo dell'F-15C: vola sull'eco del bersaglio illuminato dal radar del caccia, che deve
+# tenere l'aggancio per tutto il volo. Nodo 82. Formato: data/armi/FORMATO.md. Fonti: dossier 30 §3.2, §10.2. Confidenza [A]/[M]/[B];
+# STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+
+nome = "AIM-7F"
+tipo = "missile"
+famiglia = "aria_aria"
+data_servizio = "1976"           # USAF dal 1976 [A]
+apertura_m = 1.02                # [A]
+lanciatore = "eiettore_missili"
+fumo = "visibile"
+massa_kg = 231.0                 # [A]
+massa_vuota_kg = 163.0           # STIMA: ~68 kg di propellente a Isp 245 s
+diametro_m = 0.203               # [A]
+lunghezza_m = 3.66               # [A]
+ritardo_accensione_s = 0.3       # espulso dalla fusoliera, si accende sotto l'aereo: STIMA
+
+# Resistenza: forma STIMA [B] del dossier, TARATA nel gioco su Mach 4 [A] da un lancio in quota a Mach 0,9
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
+cd = [0.40, 0.42, 0.75, 0.65, 0.36, 0.27, 0.23]
+
+[[fasi]]                         # Mk 58 a doppia spinta [A]; 4,5 s a 25,6 kN e 11 s a 4,5 kN [B] (forum, 30 §3.2)
+durata_s = 4.5
+spinta_n = 25600.0
+
+[[fasi]]
+durata_s = 11.0
+spinta_n = 4500.0
+
+[guida]
+tipo = "sar"
+illuminatore = "caccia"          # il radar del caccia che ha lanciato: perso l'aggancio, il missile è perso
+emette = "illuminazione"
+aggancio = "prima"
+memoria_s = 0.0                  # scansione conica: senza illuminazione non c'è niente da seguire [A]
+navigazione = 4.0                # STIMA [B]
+g_max = 25.0                     # STIMA [B]
+cercatore_cono_deg = 45.0        # STIMA [B]
+ritardo_guida_s = 0.8            # STIMA [B]
+portata_min_m = 1500.0           # [M] per l'AIM-7E; STIMA per l'F
+portata_max_m = 70000.0          # frontale in quota «in condizioni ottimali» [M]; in basso meno di 30 km [B]
+quota_min_m = 75.0               # il bersaglio: l'F vede poco verso il basso, STIMA [B]
+quota_max_m = 25000.0
+tempo_volo_max_s = 60.0          # STIMA [B]
+inganno = ["chaff", "disturbo"]  # dato per il nodo 83
+
+[testata]
+# Mk 71 a barra continua, 39 kg [A]; esplosivo 13 kg STIMA [B]
+tipo = "barre"
+massa_esplosivo_kg = 13.0
+massa_testata_kg = 39.0
+esplosivo_kg = 11.0
+involucro_kg = 28.0
+
+[spoletta]
+tipo = "prossimita"              # dettaglio non trovato
+raggio_m = 12.0                  # STIMA [B]
+armamento_s = 0.8
+autodistruzione_s = 60.0
+
+fonti = ["dossier 30 §3.2", "dossier 30 §10.2", "[DS-M7]", "[AF-AIM7]", "[DCS-MK58]", "[F16NET-AIM7F]"]

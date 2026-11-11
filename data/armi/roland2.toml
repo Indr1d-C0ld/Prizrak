@@ -1,0 +1,60 @@
+# Roland 2 su Marder, del reggimento contraereo del III Korps (Marburg). Guida a comando semiautomatico sulla linea di vista: il
+# puntatore tiene il bersaglio (col radar d'inseguimento, o con l'ottica di giorno), il sistema tiene il missile sulla linea.
+# Se il puntatore perde il bersaglio il missile è perso. Nodo 82. Formato: data/armi/FORMATO.md. Fonti: dossier 30 §5.1.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+
+nome = "Roland 2"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1978"           # Roland II nell'esercito tedesco dal 1978 [M]
+apertura_m = 0.50                # [A]
+lanciatore = "tubo"
+fumo = "visibile"
+massa_kg = 67.0                  # [A]
+massa_vuota_kg = 44.0            # STIMA: ~23 kg di propellente
+diametro_m = 0.16                # [A]
+lunghezza_m = 2.40               # [A]
+
+# Resistenza: STIMA [B], TARATA nel gioco su Mach 1,6 (550 m/s) [A]
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.30, 0.32, 0.48, 0.42, 0.34, 0.30]
+
+[[fasi]]                         # booster «Roubaix» 1,7 s a 15,3 kN; sostegno «Lampyre» 13,2 s a 1,96 kN [A]
+durata_s = 1.7
+spinta_n = 15300.0
+
+[[fasi]]
+durata_s = 13.2
+spinta_n = 1960.0
+
+[guida]
+tipo = "comando_sar"             # di serie col radar d'inseguimento; il sistema del gioco sceglie l'ottica se il radar è spento (data/scenari/nato_fulda.toml)
+operatore = "radar"
+emette = "comando"
+aggancio = "prima"
+navigazione = 4.0                # STIMA
+g_max = 15.0                     # non trovato: STIMA [B]
+cercatore_cono_deg = 180.0       # il riferimento viene dal posto di tiro
+ritardo_guida_s = 0.5            # STIMA
+portata_min_m = 500.0            # [M]
+portata_max_m = 6300.0           # [M] (8 km secondo un'altra fonte)
+quota_min_m = 20.0               # [A]
+quota_max_m = 5500.0             # [A]
+tempo_volo_max_s = 15.0          # STIMA dalla durata del sostegno
+inganno = ["disturbo", "fumo"]   # dato per il nodo 83: il modo ottico vuole vedere
+
+[testata]
+# 6,5 kg preframmentata con 3,5 kg di esplosivo e 65 cariche a proiettile, raggio letale 6 m [M]
+tipo = "frammentazione"
+massa_esplosivo_kg = 3.5
+massa_testata_kg = 6.5
+esplosivo_kg = 3.5
+involucro_kg = 3.0
+
+[spoletta]
+tipo = "prossimita"              # prossimità e impatto [A]
+raggio_m = 5.0                   # STIMA
+armamento_s = 0.5
+autodistruzione_s = 15.0
+
+fonti = ["dossier 30 §5.1", "dossier 04 §2.5", "[DS-M115]", "[WP-ROLAND]"]

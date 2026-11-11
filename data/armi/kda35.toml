@@ -1,0 +1,26 @@
+# I due cannoni Oerlikon KDA da 35 mm del Gepard, col tiro calcolato dal radar d'inseguimento. Nodo 82. Formato del nodo 79 ridotto.
+# Fonti: dossier 30 §5.5. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "Oerlikon KDA 35 mm (Gepard)"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "kda35hei"
+
+[raffica]
+cadenza_colpi_min = 550.0        # per canna [A]: 1100 in tutto
+raffica_colpi = 12               # NORMAL: fino a 12 colpi per arma [M]
+avvio_s = 0.1                    # STIMA
+fra_raffiche_s = 1.0            # STIMA
+
+[dotazione]
+colpi = 640                      # 320 contro aerei per arma [A]
+riserva = 0                      # scorta del reparto non trovata
+ricarica_s = 900.0               # col mezzo di rifornimento: STIMA 15 min
+
+[dispersione]
+cerchio_80_mrad = 3.0            # STIMA: non trovata
+
+[tiro]
+portata_utile_m = 3500.0         # [M]
+canne = 2
+
+fonti = ["dossier 30 §5.5", "dossier 30 §9", "[DE-GEPARD]", "[WP-GDF]"]

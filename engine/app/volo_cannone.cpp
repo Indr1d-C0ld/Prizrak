@@ -357,14 +357,17 @@ void VoloProva::scoppio_proietto(TipoColpo tipo, double x, double y, double z, c
                 }
             }
         if (vicino) difesa_->colpo(sc.schegge, danni_corpi_, schermi_, lato_colpo(x, y));
+        if (vicino && regole_.nato_082) nato_colpo(x, y, z, te.w_aria);   // 0.82: una raffica su un sito è un attacco
     }
     colpo_mondo(x, y, z, te.w_aria, &sc);
     if (!colonne_) return;
     for (const auto& e : colonne_->colpo(sc.schegge, danni_corpi_, schermi_, sagome_)) {
         const auto& m = colonne_->mezzi()[static_cast<std::size_t>(e.mezzo)];
         const auto& col = colonne_->colonne()[static_cast<std::size_t>(m.colonna)];
-        annota(std::string(e.distrutto ? "FUORI USO: " : "DANNEGGIATO: ") + m.nome + (col.fazione == "patto" ? " · FUOCO AMICO" : "") + " · CANNONE");
+        annota(std::string(e.distrutto ? "FUORI USO: " : e.immobilizzato ? "IMMOBILIZZATO: " : "DANNEGGIATO: ") + m.nome + (col.fazione == "patto" ? " · FUOCO AMICO" : "") + " · CANNONE");
         const Istanza& i = colonne_->istanze()[static_cast<std::size_t>(e.mezzo)];
+        if (e.immobilizzato) ++rapporto_.mezzi_immobilizzati;   // 0.82 (D37)
+        if (regole_.nato_082 && difesa_ && col.fazione == "nato") nato_colpo(i.x, i.y, i.z, te.w_aria);   // 0.82: e su una colonna pure
         if (!e.distrutto) {
             accendi_fuoco(i.x, i.y, i.z, 45.0);
             continue;
@@ -464,8 +467,25 @@ void VoloProva::passo_proietti(double dt) {
                 // quanto basta ad abbatterlo: STIMA di gioco, per colpo, dal seme. Un perforante, o un esplosivo non ancora armato, fa meno
                 const bool grande = q.classe >= 0 && q.classe < static_cast<int>(firme_ir_.classi.size()) && firme_ir_.classi[static_cast<std::size_t>(q.classe)].filtro == "grandi";
                 const double p = (grande ? dc.p_ofz_grandi : dc.p_ofz_caccia) * (armato && tipo != TipoColpo::br ? 1.0 : dc.fattore_perforante);
-                if (cannone_.estrai(Cannone::c_colpo_aereo) < p && q.id >= 1000 && calendario_) {
-                    // un volo del calendario: cade (i caccia della reazione non hanno ancora un modello di danno: nodo 82)
+                const bool lo_abbatte = cannone_.estrai(Cannone::c_colpo_aereo) < p;
+                if (regole_.nato_082 && !(q.id >= 1000 && calendario_)) {
+                    // 0.82 (D49): un caccia della reazione o un E-3 in orbita. Il colpo che basterebbe lo fa cadere; il primo che non basta lo
+                    // manda a casa danneggiato. E per lo schema è un attacco contro di lui
+                    std::string chi;
+                    bool caduto = false;
+                    if ((lo_abbatte || presi == 1) && nato_aereo_colpito(q.id, lo_abbatte, chi, caduto)) {
+                        if (caduto) {
+                            ++rapporto_.aerei_abbattuti;
+                            annota("ABBATTUTO A CANNONATE: " + chi);
+                            const bool est = lato_colpo(q.x, q.y).est;
+                            prove_.aggiungi(8, est ? ParteProva::patto : ParteProva::nato, ora, std::string(est ? "est_" : "") + "rottami:cannone:" + chi, "un aereo abbattuto, coi fori da 30 mm");
+                        } else {
+                            annota("CANNONE: DANNEGGIATO " + chi);
+                        }
+                    }
+                }
+                if (lo_abbatte && q.id >= 1000 && calendario_) {
+                    // un volo del calendario: cade
                     const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
                     for (const auto& vc : calendario_->voli())
                         if (1000 + vc.coda == q.id && vc.attivo(t_s)) {

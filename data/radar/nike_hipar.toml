@@ -1,0 +1,28 @@
+# HIPAR, il radar di scoperta ad alta potenza della batteria Nike Hercules: banda L (1350–1450 MHz [M]), fuori dal campo della Beryoza.
+# Fonti: dossier 04 §2.2, 30 §4.1 (320 km su 15 m² [M]). Su torre fino a ~27 m [B]. Giri, fascio ed elevazione STIMA.
+# Nodo 82 (armi e reazione NATO). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "HIPAR (Nike Hercules)"
+banda = "L"
+f_ghz = 1.4
+r_rif_km = 320.0
+sigma_rif_m2 = 15.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "rotante"
+giri_min = 6.6
+settore_deg = 360.0
+el_min_deg = -0.5
+el_max_deg = 45.0
+fascio_az_deg = 1.2
+elaborazione = "mti"
+v_min_ms = 25.0
+h_antenna_m = 20.0
+m_di_n = [2, 3]
+risoluzione_m = 900.0
+potenza_picco_kw = 6000.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 38.0
+falsi_per_ora = 0.0
+fonti = ["dossier 04 §2.2", "dossier 30 §4.1", "[MR-DESC]", "[NM-CAP]", "[ET-SHAW]"]

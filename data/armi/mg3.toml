@@ -1,0 +1,37 @@
+# MG3 da 7,62 mm della Bundeswehr e, per estensione, il «volume di fuoco» delle armi individuali di un reparto contro un aereo basso.
+# PROPOSTA DI GIOCO del dossier 30 §6.2: non proietti veri ma una NUVOLA di colpi con una probabilità per passaggio dentro la portata utile.
+# Il suo effetto vero è far manovrare il pilota [A] `[FM44-18]`. Nodo 82. Fonti: dossier 30 §6.2. STIMA = valore di gioco.
+
+nome = "MG3 e armi individuali"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "nuvola"
+
+[raffica]
+cadenza_colpi_min = 1200.0       # ~1200 [A]
+raffica_colpi = 50               # una raffica lunga: STIMA
+avvio_s = 0.0
+fra_raffiche_s = 3.0            # STIMA
+
+[dotazione]
+colpi = 500                      # STIMA
+riserva = 0
+ricarica_s = 60.0                # STIMA
+
+[dispersione]
+cerchio_80_mrad = 0.0            # non serve: è una nuvola
+
+[tiro]
+portata_utile_m = 500.0          # utile STIMA 400–600 m
+canne = 1
+
+[nuvola]
+# PROPOSTA DI GIOCO: la probabilità che un colpo arrivi sull'aereo in un passaggio dentro la portata utile, a 100 m di distanza di passaggio e
+# 100 m/s, per arma che spara; cala col quadrato della distanza e con la velocità (30 §6.2: nessuna cifra nei manuali). Un colpo da 7,62 mm fa
+# danno solo se trova qualcosa (data/danni/sagome.toml)
+p_colpo_passaggio = 0.03
+velocita_rif_m_s = 100.0
+distanza_rif_m = 100.0
+massa_palla_kg = 0.0095
+v0_m_s = 820.0                   # [A]
+
+fonti = ["dossier 30 §6.2", "[BW-MG3]", "[WP-MG3]", "[FM44-1-2]", "[FM44-18]"]

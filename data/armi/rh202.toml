@@ -1,0 +1,26 @@
+# Rheinmetall Rh 202 da 20 mm: la binata «Zwilling» della Luftwaffe sugli aeroporti, la FK 20-2 dell'esercito, la torretta del Marder.
+# Mira ottica. Nodo 82. Formato del nodo 79 ridotto. Fonti: dossier 30 §6.1. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "Rh 202 20 mm"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "rh202hei"
+
+[raffica]
+cadenza_colpi_min = 950.0        # 880–1030 per arma [A]
+raffica_colpi = 20               # STIMA
+avvio_s = 0.05                   # STIMA
+fra_raffiche_s = 1.5            # STIMA
+
+[dotazione]
+colpi = 200                      # colpi pronti non trovati: STIMA
+riserva = 0
+ricarica_s = 600.0               # STIMA
+
+[dispersione]
+cerchio_80_mrad = 4.0            # STIMA
+
+[tiro]
+portata_utile_m = 1600.0         # contro aerei [M]
+canne = 1
+
+fonti = ["dossier 30 §6.1", "[DEWIKI-RH202]"]

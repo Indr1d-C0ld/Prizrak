@@ -1,0 +1,28 @@
+# MPDR 12, il radar di ricerca del Gepard: banda E (S), Doppler, 60 giri/min, 15–16 km, con IFF MSR 400 [M]. Fuori dalla Beryoza.
+# Fonti: dossier 04 §2.8, 30 §5.5. La RCS di riferimento (2 m²) è STIMA.
+# Nodo 82 (armi e reazione NATO). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "MPDR 12 (Gepard, ricerca)"
+banda = "S"
+f_ghz = 3.0
+r_rif_km = 15.0
+sigma_rif_m2 = 2.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "rotante"
+giri_min = 60.0
+settore_deg = 360.0
+el_min_deg = -1.0
+el_max_deg = 40.0
+fascio_az_deg = 2.5
+elaborazione = "pd"
+v_min_ms = 20.0
+h_antenna_m = 3.0
+m_di_n = [2, 3]
+risoluzione_m = 200.0
+potenza_picco_kw = 10.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 28.0
+falsi_per_ora = 0.0
+fonti = ["dossier 04 §2.8", "dossier 30 §5.5", "[RT-GEPARD]"]

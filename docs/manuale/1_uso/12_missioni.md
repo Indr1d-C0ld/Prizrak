@@ -573,6 +573,13 @@ Nelle missioni di pace tolgono punti anche le prove (§12.1.1); il volo che port
 
 Un sito protetto danneggiato conta anche se non lo hai visto: i contrassegni sui tetti non si leggono da lontano. Una bomba caduta vicino a un sito, senza danni, non costa niente.
 
+**Chi ti ha sparato, e con quale permesso** (*dalla 0.82*). Fra le osservazioni del SOMMARIO c'è una riga per ogni reparto NATO
+che ha sparato: «Ti ha sparato *chi* con *che cosa* da *tot* km. Permesso: *perché poteva*. Esito: *com'è finita*». Il permesso
+è quello dello schema d'ingaggio (capitolo 10, §10.11): «autodifesa: il reparto è stato attaccato», «WEAPONS TIGHT: ostile, ha
+attaccato forze amiche», «WEAPONS FREE: non è identificato come amico». Oltre sei reparti, gli altri sono nel registro. Nella
+cronologia degli EVENTI ci sono anche i fatti che in volo non potevi sapere: chi ti teneva e non ha sparato («… lo tiene a 12
+km e non spara: WEAPONS HOLD…»), i radar che hanno taciuto per la tua Kh-58, l'eco del tuo missile su un radar.
+
 ## 12.5.1 Partita veloce, editor e scambio
 
 Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'ordine (§14.2), il file di una missione

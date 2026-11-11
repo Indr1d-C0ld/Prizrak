@@ -514,16 +514,21 @@ bool VoloProva::fine_missile_aria(Ordigno& b) {
                 } else if (const auto ap = std::find_if(aerei_prova_.begin(), aerei_prova_.end(), [&g](const AereoProva& q) { return q.s.id == g.bersaglio; }); ap != aerei_prova_.end()) {
                     aerei_prova_.erase(ap);
                     caduto = true;
+                } else {
+                    nato_aereo_colpito(g.bersaglio, true, chi, caduto);   // 0.82 (D49): un caccia della reazione o un E-3 in orbita cade
                 }
             } else if (e == EsitoAereo::danneggiato && g.bersaglio >= 1000 && calendario_) {
                 const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
                 for (const auto& vc : calendario_->voli())
                     if (1000 + vc.coda == g.bersaglio && vc.attivo(t_s)) {
                         chi = vc.nominativo;
-                        calendario_->danneggiato(vc.nominativo, t_s);
+                        calendario_->danneggiato(vc.nominativo, t_s, regole_.nato_082);   // 0.82 (D49): devia e atterra al campo più vicino
                         calendario_toccato_ = true;
                         break;
                     }
+            } else if (e == EsitoAereo::danneggiato) {
+                bool giu = false;
+                nato_aereo_colpito(g.bersaglio, false, chi, giu);   // 0.82 (D49): un caccia o un E-3 rientra danneggiato
             }
             const std::string quale = chi.empty() ? std::string("UN AEREO") : chi;
             if (e == EsitoAereo::abbattuto && caduto) {

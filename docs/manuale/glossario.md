@@ -110,6 +110,14 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **RSBN** | Radionavigazione sovietica a corto raggio (azimut e distanza da un faro) |
 | **Relyef** | Radar sovietico d'inseguimento del terreno del Su-24; nel Prizrak dà al SAU il profilo davanti. Emette finché il SUO è acceso, e lo si ascolta (capitolo 5) |
 | **SAM** | Missile superficie-aria |
+| **SHORAD** | La difesa aerea a corto raggio: Roland, Gepard, Chaparral, Vulcan, squadre Stinger e Redeye. Nel gioco in pace è in caserma (volume 1, capitolo 10, §10.11) |
+| **FAAR** | Il piccolo radar d'allarme avanzato dei battaglioni Chaparral/Vulcan (AN/MPQ-49): avvisa le squadre per radio, col suo ritardo |
+| **WEAPONS HOLD / TIGHT / FREE** | Gli stati di controllo delle armi della difesa aerea NATO: HOLD, si spara solo per autodifesa; TIGHT, solo a ciò che è identificato come ostile; FREE, a tutto ciò che non è identificato come amico (volume 1, §10.11; volume 3, capitolo 5) |
+| **Autodifesa** | «The right of self-defense is never denied»: chi è attaccato risponde subito, in ogni stato delle armi. Nel gioco, ogni reparto entro 3 km da un vostro colpo |
+| **Schema d'ingaggio** | La tabella pace / allerta / guerra che dice a ogni reparto NATO se può sparare e perché: una PROPOSTA DI GIOCO (volume 2, §E4.9.1) |
+| **TTR, HIPAR** | I radar del Nike Hercules: l'HIPAR scopre (banda L, la Beryoza non lo sente), il TTR insegue il bersaglio per la guida a comando (banda X, la Beryoza lo sente) |
+| **Guida a comando** | Il missile non vede il bersaglio: lo guida da terra chi lo insegue col radar o con l'ottica (Nike, Patriot, Roland). Se chi punta perde il bersaglio il missile è perso |
+| **Immobilizzato** | Un corazzato fermo o senza armi per un colpo leggero alle parti esterne, ma intero: non è un relitto (dalla 0.82) |
 | **SOXMIS** | Missione militare sovietica di collegamento in RFT: fotografava da terra, fonte del materiale di riferimento |
 | **SPO-15** | Avvisatore radar sovietico «Beryoza»: settori, tipo, potenza, aggancio |
 | **STIMA** | Valore scelto per il gioco dove le fonti tacciono |

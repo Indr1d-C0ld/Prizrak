@@ -526,11 +526,17 @@ struct Corsa58 {
     bool eco = false;          // un radar della difesa ha aperto una traccia sul missile
     double eco_quota = 0.0;    // quanto era sopra la quota di lancio quando l'ha aperta
     std::uint64_t impronta = 0;
+    // 0.82: che cosa ha fatto la difesa da sé
+    double t_tace = -1.0, t_riaccende = -1.0;   // s dal lancio: quando il CWAR ha taciuto, e quando è tornato
+    bool prova_eco = false;                      // l'eco del missile è finita fra le prove
 };
-Corsa58 corsa_kh58(const char* testa, double spegni_da, double spegni_a, bool prima = false) {
+// `nato`: con la regola nato_082 (0.82) la difesa che vede il lancio spegne i radar da sé; senza, il radar fa quel che dice la prova, come alla 0.81
+Corsa58 corsa_kh58(const char* testa, double spegni_da, double spegni_a, bool prima = false, bool nato = false) {
     Corsa58 o;
     VoloProva v(DATI);
-    v.imposta_regole(senza_danni());
+    RegoleVolo regole = senza_danni();
+    regole.nato_082 = nato;
+    v.imposta_regole(regole);
     CaricoMissione c;
     c.baie[0] = baia("kh58", 1, CODICE_DI_SERIE, testa);
     v.imposta_carico(c);
@@ -573,6 +579,8 @@ Corsa58 corsa_kh58(const char* testa, double spegni_da, double spegni_a, bool pr
         const double t = v.tempo() - t0;
         if (spegni_da >= 0.0) v.difesa_prova()->accendi_radar(cwar, !(t >= spegni_da && t < spegni_a));
         v.passo(q, DT);
+        if (o.t_tace < 0.0 && !r.acceso()) o.t_tace = t;
+        if (o.t_tace >= 0.0 && o.t_riaccende < 0.0 && r.acceso()) o.t_riaccende = t;
         // il missile è il n. 1: nel cielo dei radar ha l'identità 901
         if (!o.eco && !v.bombe().empty())
             for (const auto& rd : v.difesa()->radar())
@@ -583,6 +591,12 @@ Corsa58 corsa_kh58(const char* testa, double spegni_da, double spegni_a, bool pr
     o.finita = nel_registro(v, "Kh-58 N. 1: MEMORIA FINITA, VA SULL'ULTIMO PUNTO");
     for (const auto& w : v.impatti()) o.distanza = std::hypot(w[0] - p[0], w[1] - p[1]);
     o.impronta = v.impronta();
+    o.prova_eco = v.prove().ha_chiave("radar:missile:");
+    // finito il missile, il volo va avanti: il radar che taceva torna da sé
+    for (int i = 0; i < 60 * 120 && o.t_tace >= 0.0 && o.t_riaccende < 0.0; ++i) {
+        v.passo(q, DT);
+        if (r.acceso()) o.t_riaccende = v.tempo() - t0;
+    }
     return o;
 }
 }  // namespace
@@ -624,6 +638,24 @@ TEST_CASE("guidate: la Kh-58 sul CWAR acceso; spento entro la memoria e oltre; r
     CHECK_FALSE(p.pr);
     // due corse uguali, bit per bit
     CHECK(corsa_kh58("C", 20.0, 30.0).impronta == breve.impronta);
+}
+
+TEST_CASE("guidate, nodo 82: la difesa vede partire la Kh-58 (l'eco che si stacca), i radar tacciono dopo 4 s e tornano dopo 90; l'eco è una prova (B9)") {
+    const Corsa58 a = corsa_kh58("C", -1.0, -1.0, false, true);
+    MESSAGE("Kh-58 con la regola nato_082: il CWAR tace ", a.t_tace, " s dopo il lancio e torna a ", a.t_riaccende, " s; il missile cade a ", a.distanza, " m; eco fra le prove ", a.prova_eco);
+    REQUIRE(a.lanciata);
+    CHECK(a.eco);
+    CHECK(a.prova_eco);            // B9: l'eco del missile sul radar entra nella catena delle prove
+    REQUIRE(a.t_tace > 0.0);       // nessuno glielo ha detto: l'ha deciso la difesa
+    CHECK(a.t_tace > 4.0);         // 4 s dopo averlo visto, e per vederlo ci vuole la traccia sull'eco
+    CHECK(a.t_tace < 40.0);
+    CHECK(a.memoria);              // il missile resta con la memoria
+    REQUIRE(a.t_riaccende > 0.0);
+    CHECK(a.t_riaccende - a.t_tace == doctest::Approx(90.0).epsilon(0.03));
+    // la memoria della Kh-58 dura 15 s e il radar tace 90: va sull'ultimo punto, e manca (o arriva per poco)
+    CHECK(a.finita);
+    // due corse uguali
+    CHECK(corsa_kh58("C", -1.0, -1.0, false, true).impronta == a.impronta);
 }
 
 TEST_CASE("guidate: in ПРГ il cursore dell'HUD va sul rombo del radar e AGGANCIO lo prende; senza rombo lo lascia") {

@@ -1,0 +1,28 @@
+# Radar di tiro del Gepard: banda J (Ku), monopulso Doppler, 15 km [M]. Sopra il campo della Beryoza. Fonti: dossier 04 §2.8, 30 §5.5.
+# Frequenza e fascio STIMA [B].
+# Nodo 82 (armi e reazione NATO). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "Gepard (tiro)"
+banda = "J"
+f_ghz = 16.0
+r_rif_km = 15.0
+sigma_rif_m2 = 2.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 30.0
+settore_deg = 20.0
+el_min_deg = -1.0
+el_max_deg = 85.0
+fascio_az_deg = 1.5
+elaborazione = "pd"
+v_min_ms = 15.0
+h_antenna_m = 3.0
+m_di_n = [2, 3]
+risoluzione_m = 40.0
+potenza_picco_kw = 20.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 38.0
+falsi_per_ora = 0.0
+fonti = ["dossier 04 §2.8", "dossier 30 §5.5", "[RT-GEPARD]"]

@@ -282,6 +282,105 @@ void ReazioneAerea::muovi(Caccia& c, double hdg, double z_voluta, double v_volut
     c.beccheggio = std::atan2(c.vz, std::max(c.v, 30.0)) / G + 3.0;
 }
 
+// 0.82: l'avvisatore radar e il missile visto. Vero se il caccia sta manovrando per difendersi (e allora in questo passo non fa altro)
+bool ReazioneAerea::evade(Caccia& c, const Pratica& p, double t, double dt, const std::vector<BersaglioRadar>& tutti, bool notte, double v_lavoro) {
+    const auto al_traverso = [&](double x, double y) {
+        // mette la minaccia al traverso, dalla parte che chiede meno virata: è la tacca del Doppler per un radar, ed è la curva più stretta per un missile
+        const double verso = std::atan2(x - c.x, y - c.y) / G;
+        const double a = verso + 90.0, b = verso - 90.0;
+        return std::abs(angolo(a - c.prua)) < std::abs(angolo(b - c.prua)) ? a : b;
+    };
+    // l'avvisatore: agganciato o illuminato dal radar del Prizrak
+    const bool agganciato = std::find(agganciati_.begin(), agganciati_.end(), c.id) != agganciati_.end();
+    if (agganciato && c.t_rwr < 0.0) c.t_rwr = t;
+    if (!agganciato) c.t_rwr = -1.0;
+    if (agganciato && t - c.t_rwr >= rwr_reazione_s_) {
+        const BersaglioRadar* lui = nullptr;
+        for (const BersaglioRadar& q : tutti)
+            if (q.id == 1) lui = &q;
+        if (!c.rwr_detto) {
+            c.rwr_detto = true;
+            fatti_.push_back({FattoCaccia::Tipo::rwr, t, c.nominativo, "avvisatore radar: agganciato da un radar di tiro che non conosce. Lo riferisce e manovra", p.id_vero});
+            FraseCaccia f;
+            f.canale = "GCI_NATO";
+            f.x = c.x, f.y = c.y, f.z = c.z;
+            f.testo = c.nominativo + ", SPIKED, UNKNOWN RADAR, DEFENDING";
+            frasi_.push_back(std::move(f));
+        }
+        if (lui) {
+            c.evade_prua = al_traverso(lui->x, lui->y);
+            c.t_evade_fino = std::max(c.t_evade_fino, t + 2.0);
+        }
+    }
+    // un missile contro di lui: lo vede (la fiamma di notte, il fumo di giorno), o glielo dice l'avvisatore se è un semiattivo che lo illumina
+    for (const MissileVisto& m : missili_) {
+        if (m.bersaglio != c.id) continue;
+        // lo vede lui, o glielo dice il gregario che lo vede (la coppia della stessa pratica)
+        bool visto = false;
+        for (const auto& q : caccia_) {
+            if (q->pratica != c.pratica || q->patto != c.patto || q->fase == Fase::in_attesa) continue;
+            const double d = std::hypot(std::hypot(m.x - q->x, m.y - q->y), m.z - q->z);
+            visto = visto || (notte ? (m.fiamma && d < visto_notte_m_) : d < visto_m_);
+        }
+        if (!visto && !(m.semiattivo && agganciato)) continue;
+        if (!c.missile_detto) {
+            c.missile_detto = true;
+            fatti_.push_back({FattoCaccia::Tipo::missile_visto, t, c.nominativo, visto ? "vede un missile che gli arriva: rompe" : "l'avvisatore dice lancio: rompe", p.id_vero});
+            FraseCaccia f;
+            f.canale = "GCI_NATO";
+            f.x = c.x, f.y = c.y, f.z = c.z;
+            f.testo = c.nominativo + ", MISSILE IN THE AIR, BREAKING";
+            frasi_.push_back(std::move(f));
+        }
+        c.evade_prua = al_traverso(m.x, m.y);
+        c.t_evade_fino = std::max(c.t_evade_fino, t + evasione_s_ * 0.25);   // finché lo vede rinnova; poi tiene la virata ancora un poco
+    }
+    if (t >= c.t_evade_fino) return false;
+    // la virata al carico della manovra: l'inclinazione di una virata livellata a quei g
+    const double inclinazione = std::acos(1.0 / std::max(evasione_g_, 1.05)) / G;
+    muovi(c, c.evade_prua, c.z, v_lavoro, inclinazione, dt);
+    if (c.radar) c.radar->posiziona(c.x, c.y, c.z, c.prua);
+    return true;
+}
+
+const ReazioneAerea::Caccia* ReazioneAerea::trova(int id) const {
+    for (const auto& c : caccia_)
+        if (c->id == id) return c.get();
+    return nullptr;
+}
+
+bool ReazioneAerea::colpito(int id, bool abbattuto, double t) {
+    for (auto it = caccia_.begin(); it != caccia_.end(); ++it) {
+        Caccia& c = **it;
+        if (c.id != id || c.fase == Fase::in_attesa) continue;
+        const int vero = c.pratica >= 0 ? pratiche_[static_cast<std::size_t>(c.pratica)].id_vero : 0;
+        if (abbattuto) {
+            fatti_.push_back({FattoCaccia::Tipo::abbattuto, t, c.nominativo, "colpito: cade", vero});
+            caccia_.erase(it);
+        } else {
+            c.danneggiato = true;
+            c.fase = Fase::rientro;
+            if (c.radar) c.radar->accendi(false);
+            fatti_.push_back({FattoCaccia::Tipo::danneggiato, t, c.nominativo, "colpito: rientra danneggiato", vero});
+            FraseCaccia f;
+            f.canale = "GCI_NATO";
+            f.x = c.x, f.y = c.y, f.z = c.z;
+            f.testo = c.nominativo + ", MAYDAY, MAYDAY, I AM HIT, RETURNING TO BASE";
+            frasi_.push_back(std::move(f));
+        }
+        return true;
+    }
+    return false;
+}
+
+void ReazioneAerea::rientra(int id, double t, const std::string& perche) {
+    for (auto& c : caccia_)
+        if (c->id == id && c->fase != Fase::rientro && c->fase != Fase::in_attesa) {
+            c->fase = Fase::rientro;
+            fatti_.push_back({FattoCaccia::Tipo::scorte, t, c->nominativo, perche, c->pratica >= 0 ? pratiche_[static_cast<std::size_t>(c->pratica)].id_vero : 0});
+        }
+}
+
 void ReazioneAerea::passo_sam(double t, double dt, const std::vector<BersaglioRadar>& tutti, const FirmaRadar& firma) {
     for (RadarSam& q : radar_sam_) {
         const SitoSam& s = sam_[static_cast<std::size_t>(q.sito)];
@@ -388,6 +487,11 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
             ++it;
             continue;
         }
+        // 0.82: chi è agganciato o vede un missile si difende, e intanto non fa altro
+        if (nato_082_ && !c.patto && evade(c, p, t, dt, tutti, notte, v_lavoro)) {
+            ++it;
+            continue;
+        }
         // Il bersaglio vero: serve solo a sapere che cosa si vede quando ci si arriva
         const BersaglioRadar* vero = nullptr;
         for (const BersaglioRadar& q : tutti)
@@ -474,7 +578,7 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
             const double vb = std::hypot(vero->vx, vero->vy), prb = std::atan2(vero->vx, vero->vy);
             const double ax = std::sin(prb), ay = std::cos(prb), dx = std::cos(prb), dy = -std::sin(prb);
             // il capo di fianco, il gregario dietro. Il Patto, se deve sparare, si mette dietro
-            const bool in_coda = c.capo && c.patto && p.avvisi >= 2;
+            const bool in_coda = c.capo && ((c.patto && p.avvisi >= 2) || (!c.patto && nato_082_ && fuoco_nato_ && vero->id == 1));
             const double slot_x = vero->x + (in_coda ? -ax * CODA_M : c.capo ? dx * SCORTA_FIANCO_M : -ax * SCORTA_DIETRO_M), slot_y = vero->y + (in_coda ? -ay * CODA_M : c.capo ? dy * SCORTA_FIANCO_M : -ay * SCORTA_DIETRO_M);
             const double d_slot = std::hypot(slot_x - c.x, slot_y - c.y), d = std::hypot(std::hypot(vero->x - c.x, vero->y - c.y), vero->z - c.z);
             const double avanti = (slot_x - c.x) * std::sin(c.prua * G) + (slot_y - c.y) * std::cos(c.prua * G);
@@ -574,7 +678,9 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
             // Rientro: alla sua base. Arrivato, è finita
             if (c.radar) c.radar->accendi(false);
             const double d = std::hypot(b.x - c.x, b.y - c.y);
-            muovi(c, std::atan2(b.x - c.x, b.y - c.y) / G, d > 30000.0 ? (k.elicottero ? b.z + 150.0 : 6000.0) : b.z + std::max(d * 0.05, 50.0), k.elicottero ? k.tas_ms : std::clamp(d / 100.0, 80.0, k.tas_ms), k.elicottero ? 30.0 : 45.0, dt);
+            // 0.82 (D49): danneggiato torna piano e più basso
+            const double zoppo = c.danneggiato ? 0.7 : 1.0;
+            muovi(c, std::atan2(b.x - c.x, b.y - c.y) / G, d > 30000.0 ? (k.elicottero ? b.z + 150.0 : 6000.0 * (c.danneggiato ? 0.5 : 1.0)) : b.z + std::max(d * 0.05, 50.0), k.elicottero ? k.tas_ms : std::clamp(d / 100.0, 80.0, k.tas_ms * zoppo), k.elicottero ? 30.0 : 45.0, dt);
             if (d < 800.0) {
                 it = caccia_.erase(it);
                 continue;

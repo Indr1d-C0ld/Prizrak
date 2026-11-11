@@ -28,7 +28,7 @@ famiglia = "kab"                 # cannone, aria_aria, kab, kh, uso_generale, fr
 data_servizio = "1975"           # «1975» o «1984-04-14»: dal giorno (o dall'anno) in cui è in servizio; fra 1940 e 1995
 apertura_m = 0.75                # alette o ali
 ripiegabile = false
-lanciatore = "eiettore_bombe"    # eiettore_bombe, eiettore_missili, trapezio_rotaia, fisso, cannone
+lanciatore = "eiettore_bombe"    # eiettore_bombe, eiettore_missili, trapezio_rotaia, fisso, cannone; dal nodo 82 anche rotaia, tubo, spalla
 attacchi_mm = 500                # 250 o 500
 per_baia = "B2"                  # B (principale) o L (laterale) e quante: B2, B3, L1
 fuori_dal_carico = "perché"      # facoltativo: l'arma resta nei dati ma la schermata del carico non la offre (la Kh-29L, dal nodo 77)
@@ -45,6 +45,9 @@ cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]   # Cd per Mach, sull'area di riferimen
 cd = [0.30, 0.32, 0.55, 0.50, 0.38, 0.30]
 cd_motore_acceso = -0.12         # facoltativo: si somma al Cd finché il motore spinge (dossier 29 §2: da −0,10 a −0,15, STIMA)
 ritardo_accensione_s = 0.3       # facoltativo: i missili espulsi si accendono sotto l'aereo; le fasi contano da qui
+v_lancio_m_s = 640.0             # facoltativo, dal nodo 82: la velocità che dà il lanciatore (la rotaia, il tubo, o il booster che si stacca:
+                                 # il Nike Hercules vola col secondo stadio solo, che parte a Mach 1,9). 0: lo decide chi lancia
+fumo = "visibile"                # facoltativo, dal nodo 82: visibile o ridotto. Il motore a fumo ridotto non lascia scia (AIM-9M)
 [[fasi]]                         # spinta a fasi; la massa cala in modo lineare su tutta la combustione
 durata_s = 5.0
 spinta_n = 95000.0
@@ -71,13 +74,16 @@ p_mancata = 0.0                  # facoltativo: probabilità che non si apra, da
 
 Guidano `sar`, `laser` e `comando`, con la navigazione proporzionale di oggi; dal nodo 77 `tv` e `antiradar`, e dal nodo 81 `ir`, **solo col
 riferimento** che dà chi le lancia (il punto del cercatore TV, il radar sentito, il bersaglio che il cercatore infrarosso tiene: `app/guidate.*`,
-`app/aria_aria.*`); senza riferimento vanno dritte. Restano **lette e controllate, senza comportamento**: `banderuola`, `comando_vista`,
-`comando_sar` e `[[stadi]]` (nodo 82). I cercatori dei missili aria-aria, il trapezio e l'eiettore hanno i loro numeri in
-`data/sensori/aria_aria.toml`.
+`app/aria_aria.*`); senza riferimento vanno dritte. Dal nodo 82 guidano allo stesso modo anche `comando_vista` e `comando_sar`, le guide a
+comando sulla linea di vista: il riferimento vale finché chi punta tiene il bersaglio (l'operatore con l'ottica, il radar d'inseguimento), e
+quando lo perde il missile va dritto, cioè è perso (`app/nato.*`). È una linea di vista semplice, al livello di gioco del piano 07 §2: la stessa
+navigazione proporzionale, nessuna legge di guida più fine. Restano **lette e controllate, senza comportamento**: `banderuola` e `[[stadi]]`
+(chi ha un booster che si stacca usa `v_lancio_m_s`). I cercatori dei missili aria-aria del Prizrak, il trapezio e l'eiettore hanno i loro numeri
+in `data/sensori/aria_aria.toml`; i cercatori infrarossi della NATO, i sistemi e i reparti in `data/scenari/nato_fulda.toml`.
 
 ```toml
 [guida]
-tipo = "sar"                     # sar, laser, comando; col riferimento: tv, antiradar, ir; solo letti: banderuola, comando_vista, comando_sar
+tipo = "sar"                     # sar, laser, comando; col riferimento: tv, antiradar, ir, comando_vista, comando_sar; solo letta: banderuola
 navigazione = 4.0                # costante N' della navigazione proporzionale
 g_max = 20.0                     # fattore di carico massimo di manovra
 finezza_max = 2.0                # facoltativo: portanza su resistenza massima, la portanza costa resistenza indotta
@@ -93,12 +99,15 @@ aggancio = "prima"               # prima o dopo il lancio
 distanza_aggancio_m = 6000.0
 luce_min_lux = 50.0              # cercatori televisivi
 inseguimento_deg_s = 60.0        # velocità d'inseguimento del cercatore
-memoria_s = 15.0                 # antiradar: quanto ricorda un radar spento
+memoria_s = 15.0                 # antiradar: quanto ricorda un radar spento; dal nodo 82, semiattivi: quanto regge senza illuminazione (AIM-7M)
+aspetto = "ogni"                 # dal nodo 82, infrarossi: ogni (ogni aspetto) o coda (aggancia solo da dietro: Redeye)
+avvio_s = 5.0                    # dal nodo 82: raffreddamento e giroscopio prima di poter agganciare (Stinger): solo letto, sta nel tempo di reazione
+inganno = ["bengala", "sole"]    # dal nodo 82, solo un DATO per il nodo 83 (contromisure): che cosa lo ingannerebbe. bengala, chaff, disturbo, fumo, sole
 emette = "illuminazione"         # illuminazione, comando, collegamento: entra nella firma (nodo 77)
 illuminatore = "caccia"          # terra, caccia, aereo: chi illumina il bersaglio per la semiattiva
 operatore = "ottico"             # ottico, radar, flir: chi tiene il bersaglio per la guida a comando (obbligatorio per comando_vista e comando_sar,
                                  # oppure illuminatore)
-[[stadi]]                        # solo letti: gli stadi che si staccano (Nike Hercules)
+[[stadi]]                        # solo letti: gli stadi che si staccano (Nike Hercules: il booster, che il motore non fa volare)
 massa_kg = 2000.0
 separa_s = 3.4
 ```
@@ -177,6 +186,35 @@ cd = […]
 tipo = "ritardo"
 ritardo_s = 0.0005
 armamento_m = 150.0
+```
+
+## Cannoni della NATO (nodo 82)
+
+Un file con `tipo = "cannone"` non è un'arma del formato comune (`Armeria` e `DatiArma::carica` lo saltano, come `gsh301.toml`). Quelli della NATO
+hanno il formato del nodo 79 ridotto a ciò che serve a chi spara dal mondo; li legge `app/nato.cpp` (`DatiCannoneNato`).
+
+```toml
+nome = "M61A1"
+tipo = "cannone"
+proietto = "m56a3"               # il file del proietto, del formato comune
+[raffica]
+cadenza_colpi_min = 6000.0
+raffica_colpi = 60               # quanti colpi per raffica (per canna)
+avvio_s = 0.4                    # il rotore che prende i giri
+fra_raffiche_s = 2.0
+[dotazione]
+colpi = 940                      # pronti (per un caccia la dotazione vera sta nel carico di data/scenari/nato_fulda.toml)
+riserva = 0
+ricarica_s = 1500.0
+[dispersione]
+cerchio_80_mrad = 8.0            # il diametro del cerchio con l'80% dei colpi
+[tiro]
+portata_utile_m = 900.0
+canne = 1                        # il Gepard ne ha due
+[nuvola]                         # solo per le armi individuali (mg3.toml): niente proietti, una probabilità per passaggio (30 §6.2, PROPOSTA DI GIOCO)
+p_colpo_passaggio = 0.03
+velocita_rif_m_s = 100.0
+distanza_rif_m = 100.0
 ```
 
 ## Fonti

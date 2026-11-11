@@ -42,10 +42,17 @@ struct SitoSam {
 };
 
 struct FattoCaccia {
-    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta } tipo = Tipo::ordine;
+    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta, rwr, missile_visto, danneggiato, abbattuto, scorte } tipo = Tipo::ordine;
     double t = 0;
     std::string chi, testo;
     int id_vero = 0;
+};
+
+// 0.82: un missile del Prizrak in volo contro un aereo, come lo può vedere chi gli sta davanti: la fiamma finché il motore brucia, il fumo della scia
+struct MissileVisto {
+    int bersaglio = 0;
+    double x = 0, y = 0, z = 0;
+    bool fiamma = false, semiattivo = false;
 };
 
 struct FraseCaccia {
@@ -69,6 +76,9 @@ public:
         double t_vista = -1.0, t_vicino = -1.0, t_perso = -1.0;
         bool contatto_radar = false, identificato = false;
         std::unique_ptr<Radar> radar;
+        // 0.82 (regola nato_082): l'avvisatore radar, la manovra evasiva, il danno
+        double t_rwr = -1.0, t_evade_fino = -1.0, evade_prua = 0.0;
+        bool rwr_detto = false, missile_detto = false, danneggiato = false;
     };
 
     static ReazioneAerea carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme, bool radar_veri = true);   // radar_veri falso: i radar di prima della 0.72.6, per i nastri di allora
@@ -95,6 +105,19 @@ public:
     int pratiche() const { return static_cast<int>(pratiche_.size()); }
     std::vector<const Radar*> radar_accesi() const;
     std::uint64_t impronta() const;
+    // --- 0.82 (regola nato_082; dossier 30 §8.2, docs/09 D43 e D49) ---
+    // I caccia NATO hanno un avvisatore radar: chi è agganciato o illuminato dal radar del Prizrak lo sa, lo riferisce e manovra per difendersi; chi
+    // vede arrivare un missile (la fiamma, il fumo, l'avviso del gregario) rompe la formazione. Le armi e il permesso di usarle stanno in app/nato.*
+    void nato_082(bool si, double rwr_reazione_s = 2.0, double evasione_g = 6.0, double evasione_s = 12.0, double visto_m = 6000.0, double visto_notte_m = 12000.0) {
+        nato_082_ = si, rwr_reazione_s_ = rwr_reazione_s, evasione_g_ = evasione_g, evasione_s_ = evasione_s, visto_m_ = visto_m, visto_notte_m_ = visto_notte_m;
+    }
+    void agganciati(std::vector<int> id) { agganciati_ = std::move(id); }          // dal radar del Prizrak, in questo passo
+    void missili_visti(std::vector<MissileVisto> m) { missili_ = std::move(m); }   // i missili del Prizrak in volo, in questo passo
+    void fuoco_nato(bool si) { fuoco_nato_ = si; }                                 // lo schema permette ai caccia NATO di sparare: il capo si mette in coda
+    // D49: un caccia della reazione colpito cade, o rientra danneggiato. Falso se quell'id non è un caccia in aria
+    bool colpito(int id, bool abbattuto, double t);
+    void rientra(int id, double t, const std::string& perche);                    // scorte finite, o un ordine
+    const Caccia* trova(int id) const;
 
 private:
     struct Pratica {
@@ -134,6 +157,11 @@ private:
     int colpi_ = 0, prossimo_id_ = 700;
     bool corridoio_ = false;
     double tensione_ = 0.0;
+    bool nato_082_ = false, fuoco_nato_ = false;
+    double rwr_reazione_s_ = 2.0, evasione_g_ = 6.0, evasione_s_ = 12.0, visto_m_ = 6000.0, visto_notte_m_ = 12000.0;
+    std::vector<int> agganciati_;
+    std::vector<MissileVisto> missili_;
+    bool evade(Caccia& c, const Pratica& p, double t, double dt, const std::vector<BersaglioRadar>& tutti, bool notte, double v_lavoro);
 };
 
 }  // namespace prizrak

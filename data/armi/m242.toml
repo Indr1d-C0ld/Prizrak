@@ -1,0 +1,26 @@
+# M242 Bushmaster da 25 mm dei Bradley: colpo singolo o 100–200 colpi al minuto, a vista, contro elicotteri e aerei lenti. Nodo 82.
+# Formato del nodo 79 ridotto. Fonti: dossier 30 §6.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "M242 25 mm"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "m792"
+
+[raffica]
+cadenza_colpi_min = 200.0        # 100 o 200 a scelta [A]
+raffica_colpi = 10               # STIMA
+avvio_s = 0.0
+fra_raffiche_s = 2.0            # STIMA
+
+[dotazione]
+colpi = 300                      # M2: 300 pronti [A]
+riserva = 600                    # [A]
+ricarica_s = 300.0               # STIMA
+
+[dispersione]
+cerchio_80_mrad = 2.0            # STIMA: arma stabilizzata
+
+[tiro]
+portata_utile_m = 1500.0         # STIMA (30 §6.2)
+canne = 1
+
+fonti = ["dossier 30 §6.2", "[FM3-01.11]", "[WP-BRADLEY]"]

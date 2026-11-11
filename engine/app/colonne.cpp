@@ -217,7 +217,19 @@ std::vector<Colonne::Esito> Colonne::colpo(const ScoppioSchegge& s, const DanniC
         const bool riparo = schermato(schermi, s.x, s.y, s.z, ist.x, ist.y, ist.z + 1.0);
         const EsitoColpo es = DanniCorpi::valuta(s, *cl, f, ist.x, ist.y, ist.z + 1.0, (0.8 + 0.4 * u) * (riparo ? 2.0 : 1.0), riparo, sagome, g, m.componenti, seme_,
                                                  0xC010000ull + k, static_cast<std::uint64_t>(colpi_));
-        if (es.fuori_uso()) {
+        // 0.82 (D37): un proietto leggero che toglie a un corazzato i cingoli, le ottiche o l'arma lo immobilizza; non ne fa un relitto
+        const bool corazzato = m.ruolo.find("carro") != std::string::npos || m.ruolo.find("cingolato") != std::string::npos;
+        const bool solo_componenti = es.componenti.fuori_uso && !es.componenti.distrutto && es.soffio.stato != StatoCorpo::grave && es.soffio.stato != StatoCorpo::crollato;
+        if (calibro_leggero_m_ > 0.0 && corazzato && solo_componenti && s.testata.diametro_m < calibro_leggero_m_) {
+            if (!m.immobilizzato) {
+                m.immobilizzato = m.danneggiato = true;
+                m.vx = m.vy = 0.0;
+                if (std::find(da_fermare.begin(), da_fermare.end(), m.colonna) == da_fermare.end()) da_fermare.push_back(m.colonna);
+                Esito e{static_cast<int>(k), false, es.componenti.fuoco, es.componenti.munizioni};
+                e.immobilizzato = true;
+                esiti.push_back(e);
+            }
+        } else if (es.fuori_uso()) {
             m.distrutto = m.danneggiato = true;
             m.vx = m.vy = 0.0;
             ist.relitto = true;
@@ -258,10 +270,16 @@ std::vector<Colonne::Esito> Colonne::colpo(double x, double y, double z, const s
     return esiti;
 }
 
+int Colonne::immobilizzati() const {
+    return static_cast<int>(std::count_if(mezzi_.begin(), mezzi_.end(), [](const Mezzo& m) { return m.immobilizzato && !m.distrutto; }));
+}
+
 std::uint64_t Colonne::impronta() const {
     std::uint64_t h = 0;
     for (std::size_t k = 0; k < mezzi_.size(); ++k)
         if (mezzi_[k].distrutto) h = (h ^ (k + 1)) * 0x9E3779B97F4A7C15ull;
+    for (std::size_t k = 0; k < mezzi_.size(); ++k)
+        if (mezzi_[k].immobilizzato && !mezzi_[k].distrutto) h = (h ^ (k + 5001)) * 0x9E3779B97F4A7C15ull;
     for (std::size_t k = 0; k < colonne_.size(); ++k)
         if (colonne_[k].ferma_a_m >= 0.0) h = (h ^ (k + 101)) * 0xC2B2AE3D27D4EB4Full;
     return h;

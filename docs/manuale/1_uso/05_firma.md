@@ -230,9 +230,13 @@ Il rilievo e le nubi coprono. Sotto un bengala siete più visibili che al buio (
 
 ## 5.10 Il termico
 
-La firma infrarossa del Prizrak **non è simulata**: nel gioco nessuno vi cerca all'infrarosso, né un IRST né un missile.
+**Dalla 0.82 la firma infrarossa del Prizrak c'è**, perché c'è chi la cerca: i cercatori dei missili della NATO (AIM-9,
+Chaparral, Stinger, Redeye; capitolo 10, §10.11). È una classe in più della tabella degli altri aerei (`firma_ir.toml`), tutta
+STIMA: in coda il 70% di un caccia a secco, di fianco la metà (la prolunga dorsale copre gli ugelli di lato), di fronte poco
+meno; **col postbruciatore come tutti**, perché il pennacchio domina. In pratica: uno Stinger vi aggancia di coda a 4 km, di
+fronte a 1,4, di fronte col postbruciatore a 5. Non c'è ancora nessun IRST che vi cerchi, né un indicatore in cabina.
 Dalla 0.78 c'è quella **degli altri aerei**, per classe, aspetto, regime e velocità, perché la guarda il vostro IRST (capitolo 9,
-§9.14; volume 2, C4): la vostra arriverà con chi la cerca. Il modello
+§9.14; volume 2, C4). Il modello
 termico che c'è (`termico.hpp`, dossier 07 §6) calcola le temperature del suolo e dei materiali a terra per il canale IR
 della vostra torretta (capitolo 7). Del calore del Prizrak, oggi, conta solo la fiamma del postbruciatore di notte, ed è
 una cosa per gli occhi (§5.9).
@@ -272,7 +276,8 @@ Prizrak non esiste: chi vi ha visto ha un problema (capitolo 12, §12.1.5).
 
 ## 5.12 Che cosa non c'è ancora
 
-- **La firma infrarossa** del Prizrak, e chiunque la cerchi: IRST, cercatori IR, Stinger.
+- **Un IRST nemico** che cerchi la firma infrarossa del Prizrak (i cercatori dei missili NATO ci sono dalla 0.82: §5.10), e un
+  avvisatore di lancio in cabina.
 - **L'indicatore di firma completo**: la rosa sotto l'SPO-15 non conta carrello, flap, aerofreno e sportello. La pagina RCS
   sì.
 - **La firma asimmetrica**: una baia laterale aperta da un lato solo, i danni al rivestimento zona per zona.

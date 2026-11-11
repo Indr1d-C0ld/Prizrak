@@ -1,0 +1,26 @@
+# M168, il Vulcan da 20 mm del semovente M163 (3-61 ADA, 1-59 ADA, 11° ACR): mira ottica con calcolo dell'anticipo e un radar di sola
+# distanza. Solo bel tempo. Nodo 82. Formato del nodo 79 ridotto. Fonti: dossier 30 §5.7. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "M168 (M163 Vulcan)"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "m246"
+
+[raffica]
+cadenza_colpi_min = 3000.0       # contro aerei [M]
+raffica_colpi = 60               # raffiche di 10, 30, 60 o 100 colpi [M]: qui 60
+avvio_s = 0.3                    # STIMA
+fra_raffiche_s = 1.5            # STIMA
+
+[dotazione]
+colpi = 1200                     # pronti [M]
+riserva = 800                    # [M]
+ricarica_s = 600.0               # STIMA 10 min
+
+[dispersione]
+cerchio_80_mrad = 12.0           # STIMA: la dispersione dell'M168 è larga per scelta, non trovata nel dossier
+
+[tiro]
+portata_utile_m = 1200.0         # [M]; l'M246 si autodistrugge a ~1800 m
+canne = 1
+
+fonti = ["dossier 30 §5.7", "dossier 30 §9", "[WP-M163]"]

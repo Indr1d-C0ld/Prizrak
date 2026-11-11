@@ -34,11 +34,13 @@ public:
         double dimensione_m = 0, vx = 0, vy = 0;
         bool distrutto = false, danneggiato = false;
         std::vector<StatoComponente> componenti;   // dal nodo 74
+        bool immobilizzato = false;                // 0.82 (D37): fermo o senza armi per un colpo leggero alle parti esterne, ma intero: non è un relitto
     };
     struct Esito {
         int mezzo;
         bool distrutto;
         bool fuoco = false, munizioni = false;   // dal nodo 74: il carburante acceso, le munizioni colpite
+        bool immobilizzato = false;              // 0.82 (D37)
     };
 
     // Senza il file non ci sono colonne. Lancia std::runtime_error se c'è ed è sbagliato
@@ -66,6 +68,11 @@ public:
     const std::vector<Mezzo>& mezzi() const { return mezzi_; }
     const std::vector<Istanza>& istanze() const { return istanze_; }
     std::uint64_t impronta() const;          // 0 finché nessuna è stata colpita: da sole non cambiano il volo
+    // 0.82 (D37, regola nato_082): un corazzato (carro, cingolato) messo fuori uso solo nei componenti (cingoli, ottiche, armi) da una testata
+    // più piccola di questo calibro è IMMOBILIZZATO, non relitto: resta dov'è, intero, e la sua colonna si ferma. Un colpo più grosso, il soffio
+    // o la perdita del mezzo (equipaggio, munizioni) fanno il relitto come prima. 0: spento, come alla 0.81
+    void calibro_leggero(double m) { calibro_leggero_m_ = m; }
+    int immobilizzati() const;
 
 private:
     const Terreno& terreno_;
@@ -77,6 +84,7 @@ private:
     std::uint64_t seme_ = 0;
     int colpi_ = 0;
     double t_ = 0, ritardo_s_ = 0;
+    double calibro_leggero_m_ = 0.0;
 };
 
 }  // namespace prizrak

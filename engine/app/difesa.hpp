@@ -23,6 +23,7 @@
 namespace prizrak {
 
 class Terreno;
+class SchemaNato;
 
 enum class StatoBatteria : std::uint8_t { riposo, scoperta, valutazione, acquisizione, aggancio, lancio };
 const char* nome_stato(StatoBatteria s);
@@ -74,7 +75,8 @@ struct Contatto {
 };
 
 // Ciò che è successo in un passo, per gli effetti e per la scena
-enum class TipoEvento : std::uint8_t { lancio, scoppio, abbattuto, danneggiato, distrutto_elemento, danneggiato_elemento };
+// colpito_altro (0.82, B10): il missile è scoppiato vicino a un altro aereo, quello che il suo illuminatore teneva per sbaglio: `elemento` è l'id dell'aereo
+enum class TipoEvento : std::uint8_t { lancio, scoppio, abbattuto, danneggiato, distrutto_elemento, danneggiato_elemento, colpito_altro };
 struct EventoDifesa {
     TipoEvento tipo = TipoEvento::lancio;
     double x = 0, y = 0, z = 0;
@@ -101,6 +103,7 @@ struct MissileHawk {
     Ordigno o;
     int hpi = -1;              // indice in radar()
     int lanciatore = -1;       // indice in elementi()
+    int bersaglio = 0;         // 0.82 (B10): l'id di chi l'illuminatore teneva al lancio; 0: il Prizrak, come sempre
 };
 
 // Dove è scoppiata una bomba rispetto al confine interno (0.73.1). Di serie: a ovest, lontano dalla linea, come ogni bomba fino alla 0.73.0
@@ -199,6 +202,17 @@ public:
     // In pace nessuno lancia per una traccia: la catena lavora, l'ordine di fuoco non arriva. Finché non cade una bomba, poi l'allarme fa il giro. Dossier 23 §8.1
     void armi_ferme(bool si) { armi_ferme_ = si; }
     bool armi_libere() const { return !armi_ferme_ || t_ >= colpita_da_; }
+    // 0.82 (regola nato_082): lo schema d'ingaggio del dossier 30 §8.2 al posto dell'allarme che fa il giro in 20 s. Il sito attaccato risponde subito
+    // (autodifesa); gli altri passano a WEAPONS TIGHT col ritardo dello schema. nullptr: come alla 0.81
+    void schema_nato(const SchemaNato* s) { schema_ = s; }
+    bool libera(int batteria) const;                       // quella batteria può lanciare adesso
+    std::string perche_libera(int batteria) const;         // e perché (o perché no): per il debriefing
+    std::array<double, 2> centro_batteria(int batteria) const;
+    const std::string& perche_ultimo_lancio() const { return perche_lancio_; }
+    // 0.82 (B10): l'HPI a onda continua non ha cella di distanza: se all'acquisizione c'è un altro aereo più vicino di `m` al Prizrak, con
+    // probabilità `p` prende quell'eco. 0: mai, come alla 0.81
+    void eco_sbagliata(double m, double p) { eco_vicina_m_ = m, p_eco_sbagliata_ = p; }
+    int eco_presa(int batteria = 0) const { return batterie_[static_cast<std::size_t>(batteria)].sbagliata; }   // l'id dell'altro aereo, o 0
     void fattore_allerta(double f) { allerta_ritardo_s_ *= f; }   // dalle regole del volo
     void balistica(std::optional<Ambito> a) { ambito_ = a; }      // dalla 0.73 i missili volano col motore comune; senza, come alla 0.72
     // dalla 0.73.1 un radar fuori uso non riporta più al centro né alla catena le tracce che aveva quando si è rotto; spento, come fino alla 0.73.0
@@ -220,6 +234,8 @@ private:
         double t_stato = 0.0, t_ultima_traccia = -1e9, t_ultimo_lancio = -1e9;
         int hpi = -1;   // l'HPI assegnato (indice in radar_)
         int valutata = 0;   // la traccia che l'ICC sta valutando: un'altra si rivaluta da capo
+        int sbagliata = 0;  // 0.82 (B10): l'altro aereo che l'HPI ha preso al posto del Prizrak
+        int tentativi = 0;  // quante acquisizioni ha provato: per l'estrazione
     };
     void cambia(Batteria& b, StatoBatteria s);
     void catena(int indice, double t, const BersaglioRadar& p);
@@ -238,7 +254,12 @@ private:
         int mirato = 0;   // quale traccia ha dato l'ordine: 0 il Prizrak di cui si ha il punto
     } centro_;
     void ascolta(double t, const BersaglioRadar& p);
-    void lancia(int indice, double t, const BersaglioRadar& p);
+    void lancia(int indice, double t, const BersaglioRadar& p, int bersaglio = 0);
+    const SchemaNato* schema_ = nullptr;
+    std::string perche_lancio_;
+    double eco_vicina_m_ = 0.0, p_eco_sbagliata_ = 0.0;
+    const std::vector<BersaglioRadar>* cielo_ = nullptr;   // quel che c'è nel cielo in questo passo
+    const BersaglioRadar* nel_cielo(int id) const;
     bool fuori_uso(int indice, const std::string& ruolo) const;   // c'è almeno un elemento di quel ruolo e sono tutti distrutti
 
     const Terreno& terreno_;

@@ -1,0 +1,54 @@
+# MIM-72C Chaparral, dei battaglioni contraerei divisionali USA (3-61 ADA a Büdingen, 1-59 ADA a Wackernheim): un Sidewinder da
+# terra su cingolato M730, infrarosso passivo di ogni aspetto, puntato a vista dal tiratore (dal 1984 anche col FLIR).
+# Nodo 82. Formato: data/armi/FORMATO.md. Fonti: dossier 30 §5.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "MIM-72C Chaparral"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1978"           # MIM-72C dal novembre 1978 [M] (04 §2.7)
+apertura_m = 0.63                # [A]
+lanciatore = "rotaia"
+fumo = "visibile"                # MK 50; il motore senza fumo M121 è dei 72E/F
+massa_kg = 86.0                  # [A]
+massa_vuota_kg = 61.0            # STIMA: ~25 kg di propellente
+diametro_m = 0.127               # [A]
+lunghezza_m = 2.90               # [A]
+
+# Resistenza: STIMA [B]. Velocità in conflitto (Mach 1,5 o «circa 2,5»): TARATA nel gioco su ~Mach 2 da fermo, fra le due
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.45, 0.50, 0.95, 0.90, 0.65, 0.50]
+
+[[fasi]]                         # MK 50: 4,7 s a 12,2 kN [M]
+durata_s = 4.7
+spinta_n = 12200.0
+
+[guida]
+tipo = "ir"
+aspetto = "ogni"                 # AN/DAW-1, ogni aspetto [A]
+aggancio = "prima"
+navigazione = 4.0                # STIMA
+g_max = 15.0                     # non trovato: STIMA [B]
+cercatore_cono_deg = 30.0        # non trovato: STIMA [B]
+ritardo_guida_s = 0.5            # STIMA
+portata_min_m = 500.0            # PROPOSTA del 30 §5.2 (fonti in conflitto: 0,18–9 km)
+portata_max_m = 6000.0
+quota_min_m = 15.0               # [B]
+quota_max_m = 3000.0             # [B]
+tempo_volo_max_s = 25.0          # STIMA
+inganno = ["bengala", "sole"]    # dato per il nodo 83: l'AN/DAW-2 a rosetta arriva a fine anni '80
+
+[testata]
+# M250, 12,6 kg (o 11 kg con 3,0 kg di Octol) [M] → 3,5 kg di TNT
+tipo = "frammentazione"
+massa_esplosivo_kg = 3.5
+massa_testata_kg = 12.6
+esplosivo_kg = 3.0
+involucro_kg = 9.6
+
+[spoletta]
+tipo = "prossimita"              # Doppler direzionale M817 [A]
+raggio_m = 6.0                   # STIMA
+armamento_s = 0.5
+autodistruzione_s = 25.0
+
+fonti = ["dossier 30 §5.2", "dossier 04 §2.7", "[DS-M72]", "[RS-CHAP]", "[FM44-3]"]

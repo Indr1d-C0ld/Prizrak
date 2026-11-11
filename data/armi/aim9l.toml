@@ -1,0 +1,56 @@
+# AIM-9L Sidewinder, missile aria-aria all'infrarosso di ogni aspetto dei caccia NATO del 1986 (F-15C, F-16, F-4F, Phantom FGR.2).
+# Nodo 82 (armi e reazione NATO). Formato: data/armi/FORMATO.md. Fonti: dossier 30 §3.1 e §10.2. Confidenza [A]/[M]/[B];
+# STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2): punto materiale, spinta a fasi, navigazione proporzionale.
+
+nome = "AIM-9L"
+tipo = "missile"
+famiglia = "aria_aria"
+data_servizio = "1977"           # piena produzione 1977 [A] (30 §3.1)
+apertura_m = 0.63                # [A]
+lanciatore = "rotaia"
+fumo = "visibile"                # Mk 36 Mod 8–10: fumo visibile [A]; l'AIM-9M lo riduce (30 §10.2 n. 9)
+massa_kg = 85.5                  # [A]
+massa_vuota_kg = 59.0            # STIMA: ~26,5 kg di propellente a Isp 240 s (30 §3.1)
+diametro_m = 0.127               # [A]
+lunghezza_m = 2.87               # [A]
+
+# Resistenza: nessuna fonte (30 §0). Forma STIMA [B] del dossier, TARATA nel gioco su «Mach 2,5+» [A] a fine spinta da un lancio a Mach 0,9
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.45, 0.50, 1.30, 1.35, 1.05, 0.85]
+
+[[fasi]]                         # Mk 36: 5,0 s a 12,5 kN [B] (30 §3.1: 12,8 kN × 5 s riportati all'Isp di 240 s)
+durata_s = 5.0
+spinta_n = 12500.0
+
+[guida]
+tipo = "ir"
+aspetto = "ogni"                 # InSb raffreddato, ogni aspetto [A]
+aggancio = "prima"
+navigazione = 4.0                # STIMA [B]
+g_max = 30.0                     # STIMA [B]: non trovato
+cercatore_cono_deg = 40.0        # STIMA [B]: non trovato
+inseguimento_deg_s = 25.0        # STIMA di gioco (30 §3.1)
+ritardo_guida_s = 0.5            # STIMA [B]
+portata_min_m = 500.0            # STIMA [B]
+portata_max_m = 18000.0          # frontale in quota [A] ordine di grandezza
+quota_min_m = 0.0
+quota_max_m = 18000.0            # STIMA
+tempo_volo_max_s = 60.0          # STIMA per l'L ([M] per D/G/H)
+inganno = ["bengala", "sole"]    # dato per il nodo 83: nessun IRCCM sull'L [A]
+
+[testata]
+# WDU-17/B anulare a scoppio-frammentazione, 9,4 kg [A]; esplosivo non trovato: 3,5 kg STIMA [B] (30 §3.1)
+tipo = "frammentazione"
+massa_esplosivo_kg = 3.5
+massa_testata_kg = 9.4
+esplosivo_kg = 3.2
+involucro_kg = 6.2
+
+[spoletta]
+# Laser attiva DSU-15/B [A] → prossimità; raggio 7 m STIMA [B]
+tipo = "prossimita"
+raggio_m = 7.0
+armamento_s = 0.5
+autodistruzione_s = 60.0
+
+fonti = ["dossier 30 §3.1", "dossier 30 §10.2", "[DS-M9]", "[AF-AIM9]", "[KOPP-AIM9]", "[TPUB-P825]"]

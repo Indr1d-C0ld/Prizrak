@@ -171,6 +171,7 @@ void VoloProva::scoppio_ordigno(const Ordigno& b) {
     segna("IMPATTO");
     raccogli_schermi(b.ex, b.ey, 40.0 * std::cbrt(std::max(te.w_aria, 1.0)));
     if (difesa_) difesa_->colpo(sc.schegge, danni_corpi_, schermi_, lato_colpo(b.ex, b.ey));
+    if (regole_.nato_082 && difesa_) nato_colpo(b.ex, b.ey, b.ez, te.w_aria);   // 0.82: per lo schema è un attacco
     allarme_bengala(b.ex, b.ey);
     colpo_strutture(b.ex, b.ey, b.ez, b.d->testata);
     colpo_mondo(b.ex, b.ey, b.ez, te.w_aria, &sc);

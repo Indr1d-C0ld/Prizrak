@@ -328,6 +328,7 @@ TEST_CASE("militari: in volo. Un Prizrak visibile fa decollare i caccia veri, si
         RegoleVolo r;
         r.firma = 1000.0;   // cosi' lo vedono tutti: qui si prova la catena
         r.danni = 2;
+        r.nato_082 = false;   // 0.82: con una firma così il Patriot di Giessen lo insegue e diventa lui la minaccia principale dell'SPO-15; qui si provano i caccia
         v->imposta_regole(r);
         v->imposta_ora(11.0 * 3600.0);
         v->imposta_partenza(50.75, 9.2, 3500.0, 180.0);

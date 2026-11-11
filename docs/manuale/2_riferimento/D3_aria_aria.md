@@ -218,3 +218,16 @@ Dossier 29 §4 (tabella comune, spinte), §12 (date), §13 (baie, eiettori, temp
 aggancio dei cercatori, zone); 17 §1.2 (sequenze di lancio); 06 §5 (contrasto infrarosso); 16 §2.12 (testate a barre). Ricerca in rete del
 10/11/2026 (voce Q3 del catalogo): per l'R-27R 6 s di combustione e 70 kg di propellente da un forum [B]; per l'R-73 e per l'AKU-470
 niente di affidabile. Il resto è STIMA dichiarata.
+
+## Aggiunta della 0.82.0: i missili aria-aria degli altri
+
+*Nodo 82, regola `nato_082`. Il dettaglio è nel capitolo E4, §E4.9.3 e §E4.9.4.*
+
+I missili aria-aria dei caccia NATO (AIM-9L, AIM-9M, AIM-7F, AIM-7M, Sky Flash) volano con lo stesso motore di questo capitolo e
+sono guidati allo stesso modo, dal riferimento di chi li lancia: l'infrarosso finché `vede_ir` dal missile dice di sì, con la
+classe `prizrak` della firma infrarossa e la portata d'aggancio del suo `[[cercatore]]` (`data/scenari/nato_fulda.toml`); il
+semiattivo finché il radar del caccia che ha lanciato ha la traccia, con la memoria del suo file (4 s l'AIM-7M, niente l'AIM-7F).
+Non hanno una zona di lancio misurata col volo di previsione, come ha il Prizrak: chi lancia guarda la minima e la massima del
+file, e la massima cala con la quota (un fattore da 0,4 al suolo a 1 a 9000 m, STIMA). Le chiavi nuove del formato (`aspetto`,
+`fumo`, `inganno`, `memoria_s` per i semiattivi, `v_lancio_m_s`) sono in `data/armi/FORMATO.md`. `inganno` è solo un dato per
+il nodo 83: le contromisure non ci sono ancora, da nessuna delle due parti.

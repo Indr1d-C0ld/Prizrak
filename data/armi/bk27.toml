@@ -1,0 +1,26 @@
+# Mauser BK-27, cannone revolver da 27 × 145 mm di Tornado e Alpha Jet. Nodo 82: dato del lotto; nel gioco oggi nessuno lo spara
+# (vedi dm27.toml). Formato del nodo 79 ridotto. Fonti: dossier 30 §3.4. Confidenza [A]/[M]/[B]; STIMA = valore di gioco.
+
+nome = "BK-27"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano. Lo legge app/nato.cpp (nodo 82)
+proietto = "dm27"
+
+[raffica]
+cadenza_colpi_min = 1700.0       # 1000 o 1700 a scelta [M]
+raffica_colpi = 30               # STIMA
+avvio_s = 0.05                   # un revolver non ha rotore da avviare: STIMA
+fra_raffiche_s = 2.0            # STIMA
+
+[dotazione]
+colpi = 180                      # per arma: Tornado 2 × 180, Alpha Jet pod 150 [M]
+riserva = 0
+ricarica_s = 1500.0              # STIMA
+
+[dispersione]
+cerchio_80_mrad = 5.0            # STIMA
+
+[tiro]
+portata_utile_m = 1500.0         # massima contro aerei 2500 m [M]; utile STIMA
+canne = 1
+
+fonti = ["dossier 30 §3.4", "[WP-BK27]", "[WP-TORNADO]", "[WP-ALPHAJET]"]

@@ -29,6 +29,11 @@ inline bool guida_attiva(TipoGuida g) { return g == TipoGuida::sar || g == TipoG
 // nodo 77: guidano solo col riferimento. Dal nodo 81 anche `ir`: il riferimento è il bersaglio che il cercatore tiene, e lo dà chi lancia
 // (app/aria_aria.*); senza, il missile va dritto. Restano solo lette, senza comportamento: banderuola, comando_vista, comando_sar, [[stadi]]
 inline bool guida_cercatore(TipoGuida g) { return g == TipoGuida::tv || g == TipoGuida::antiradar || g == TipoGuida::ir; }
+// nodo 82: le guide a comando sulla linea di vista. Guidano con la stessa navigazione proporzionale, sul riferimento che dà chi punta (l'operatore
+// con l'ottica o il FLIR per `comando_vista`, il radar d'inseguimento per `comando_sar`): se chi punta perde il bersaglio il riferimento non vale
+// più e il missile va dritto, cioè è perso. Una linea di vista semplice, al livello di gioco (docs/07 §2). Resta solo letta la banderuola; gli
+// [[stadi]] restano letti, e chi ha un booster che si stacca parte con `v_lancio_m_s`
+inline bool guida_linea(TipoGuida g) { return g == TipoGuida::comando_vista || g == TipoGuida::comando_sar; }
 enum class TipoSpoletta : std::uint8_t { impatto, ritardo, prossimita, quota };
 
 struct DatiArma {
@@ -63,6 +68,12 @@ struct DatiArma {
     double portata_min = 0.0, portata_max = 40000.0, quota_min = 0.0, quota_max = 20000.0, tempo_max = 80.0;
     // le voci di guida nuove (dossier 29 §2, 30 §10.2, 32 §10): solo lette e controllate
     std::string aggancio, emette, illuminatore, operatore;
+    // nodo 82 (dossier 30 §10.2): l'aspetto da cui il cercatore infrarosso aggancia («ogni» o «coda»), il fumo del motore per chi guarda il
+    // missile arrivare («visibile» o «ridotto»), e che cosa lo ingannerebbe (bengala, chaff, disturbo…): quest'ultimo è solo un dato per il nodo 83
+    std::string aspetto, fumo;
+    std::vector<std::string> inganno;
+    double avvio = 0.0;      // s: il cercatore che si raffredda e il giroscopio che parte, prima di poter agganciare (Stinger)
+    double v_lancio = 0.0;   // m/s che dà il lanciatore: la rotaia, il tubo, o il booster che si stacca (Nike Hercules). 0: lo decide chi lancia
     double distanza_aggancio = 0.0, luce_min_lux = 0.0, inseguimento = 0.0, memoria = 0.0;
     struct Stadio {
         double massa = 0.0, separa = 0.0;

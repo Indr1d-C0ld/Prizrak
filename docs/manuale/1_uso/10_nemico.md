@@ -1,7 +1,8 @@
 # Capitolo 10 — Il nemico
 
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
-controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0. Riferimenti:*
+controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
+NATO (§10.11). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
@@ -153,7 +154,7 @@ luce su di voi. La scia si vede di giorno e con un po' di Luna; di notte contano
 Un bengala sopra di voi vi fa vedere. Se vi vedono: allerta e punto al centro. Il debriefing lo scrive: «visto a occhio».
 
 **Le colonne guardano** (*nodo 40*). Le colonne NATO in marcia guardano dalla testa, entro 30 km, con un terzo degli occhi di una
-batteria (STIMA). Se vi vedono danno solo l'allerta, con un minuto in più: non il punto. Non sparano.
+batteria (STIMA). Se vi vedono danno solo l'allerta, con un minuto in più: non il punto. Non sparano, a meno che non le attacchiate (dalla 0.82, §10.11).
 
 ## 10.5 L'E-3
 
@@ -264,7 +265,7 @@ Quel che il codice concede, detto chiaro.
 4. **Due pratiche per parte.** Con due tracce ignote già in lavoro, la terza aspetta.
 5. **Di notte, a luci spente,** un caccia vi vede solo a 400 m.
 6. **La NATO in pace non spara.** Né i caccia, né le batterie, finché non cade una bomba di qua dal confine o su un pezzo suo (capitolo 12,
-   §12.1.1). Dalla 0.73.1 una bomba nella RDT non libera le armi: la NATO non la vede. Entro 10 km dal confine la sentono gli
+   §12.1.1). Dalla 0.82 risponde subito solo chi è attaccato; gli altri aspettano 3–10 minuti (§10.11). Dalla 0.73.1 una bomba nella RDT non libera le armi: la NATO non la vede. Entro 10 km dal confine la sentono gli
    osservatori e accende l'allerta, nient'altro. Fino alla 0.73.0 bastava una bomba qualunque, dovunque.
 7. **Gli echi falsi** tengono occupato un illuminatore mentre passate (capitolo 12, §12.1.5).
 8. **Lauda.** Senza antenne il centro tace e ogni batteria fa da sé (capitolo 12, §12.1.1).
@@ -277,11 +278,95 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 ## 10.10 Che cosa non c'è ancora
 
 - **CAP:** nessun caccia in pattuglia. La pattuglia di giorno compare solo come notizia, nei giorni dopo una crisi.
-- **I caccia NATO non sparano mai**, neanche in una missione di guerra; in guerra aperta non si alza nessuno, perché il cielo è chiuso.
-- Nessuna azione dei caccia oltre identificare e scortare: niente atterraggio imposto, niente inseguimento, niente scorta fino a terra.
+- **I caccia NATO** dalla 0.82 hanno le armi e le usano secondo lo schema del §10.11; in guerra aperta però non si alza nessuno, perché il cielo è chiuso.
+- Nessuna azione dei caccia oltre identificare, scortare, difendersi e, dove lo schema lo permette, sparare: niente atterraggio imposto, niente scorta fino a terra.
 - Un solo controllore per centro, senza settori né stanchezza; all'est la chiamata di un controllore resta un fatto, senza seguito.
-- Un illuminatore non si aggancia all'aereo sbagliato; non ci sono radar sul Baltico né oltre il bordo est.
+- Dalla 0.82 l'illuminatore dell'I-HAWK può prendere l'eco sbagliata fra due aerei a meno di 400 m (una volta su tre, STIMA), e il missile va su quella; non ci sono radar sul Baltico né oltre il bordo est.
 - Il corridoio concordato per i caccia del Patto c'è nel codice, ma nessuna missione lo usa.
-- Le colonne non sparano: niente Stinger, Gepard, mitragliatrici.
+- Le colonne dalla 0.82 rispondono con le armi di reparto solo se attaccate (§10.11); Stinger e Gepard ci sono, ma fermi nelle loro posizioni.
 - Il TPS-43E e il centro non si spostano; i siti dei SAM dell'est non si colpiscono.
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
+
+## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
+
+*Dalla 0.82.0 (nodo 82, regola `nato_082`). Riferimenti: dossier 30 (armi e ingaggio NATO, 1986); `engine/app/nato.*`,
+`data/scenari/nato_fulda.toml`, `data/armi/`. Volume 2, capitolo E4, §E4.3.18–§E4.3.21; volume 3, capitolo 5. Lo schema qui sotto
+è una **PROPOSTA DI GIOCO** costruita sui manuali pubblici dell'epoca: nessuna fonte lega i livelli d'allerta agli stati delle
+armi. Non c'è nessun tasto nuovo: la mascherina e la scheda dei comandi sono quelle di prima.*
+
+**La regola che conta.** Il gioco sta quasi sempre in pace, e in pace **nessuno vi spara se non attaccate**. Le batterie vi
+inseguono e si preparano; i caccia vi identificano e vi scortano; il corto raggio è in caserma. Ma **chi è attaccato risponde
+subito**: è l'autodifesa, e non la nega nessun ordine.
+
+| | Pace | Allerta (tensione da «allerta» in su) | Guerra |
+|---|---|---|---|
+| SAM (I-HAWK, Patriot, Nike) | WEAPONS HOLD: inseguono, non lanciano | WEAPONS TIGHT: lanciano se avete attaccato, o se un caccia vi ha identificato | WEAPONS FREE |
+| Corto raggio (Roland, Gepard, Chaparral, Vulcan, Stinger, Redeye) | in caserma: non c'è | in posizione; TIGHT, e devono vedervi | FREE |
+| Caccia | identificano e scortano: mai il fuoco | solo a vista, dopo avervi identificato, 30–60 s dopo (il SOC) | fuoco, se non rispondete all'IFF |
+| Armi di reparto delle colonne | mai | solo se attaccate | solo se attaccate |
+| Autodifesa | **sempre** | sempre | sempre |
+
+**Dopo una vostra bomba, in pace.** Il sito colpito (tutto ciò che sta entro 3 km dal colpo) è libero **subito**: se vi teneva
+già, il missile parte nel giro di un secondo. Gli altri siti passano a WEAPONS TIGHT dopo **3–10 minuti** (dove cade lo dice il
+seme della sortita), e da allora siete ostili per tutti. Fino alla 0.81 bastavano 20 secondi, per tutte le batterie insieme.
+In allerta il ritardo è di 1–3 minuti, e dopo 2–10 minuti le armi sono libere. I caccia, in pace, non ricevono mai
+l'autorizzazione dentro la missione: la decisione è politica e chiede ore.
+
+**«Lo si segue e non si spara».** In WEAPONS TIGHT un aereo basso, veloce e non identificato che non attacca è un fatto da
+riferire, non un bersaglio: lo dice il manuale americano del 1981. Il reparto che vi tiene lo dice alla rete, e nel debriefing
+trovate chi era e perché non ha sparato. Per chi indaga è una traccia registrata in più.
+
+**Che cosa c'è, e che cosa serve a ognuno per colpirvi.**
+
+| Arma | Dove | Come vi scopre | Che cosa le serve fino all'impatto | Portata |
+|---|---|---|---|---|
+| Patriot | Giessen (pronta anche in pace), Hanau | il suo radar, in un settore di 90° | il radar che vi insegue: spento quello, il missile è perso | 3–70 km, 60 m–24 km |
+| Nike Hercules | Lich (pronta anche in pace), Schöneck | radar HIPAR | il radar d'inseguimento; un missile alla volta | 9–140 km, sopra i 1000 m |
+| I-HAWK | Reiterswiesen e gli altri siti | PAR, CWAR, il centro | l'illuminatore HPI | capitolo 6 |
+| Roland 2 | Alsfeld | radar proprio | il radar o, di giorno, l'ottica | 0,5–6,3 km |
+| Gepard | Homberg (Efze) | radar proprio | il radar di tiro: di notte e nelle nubi | 3,5 km |
+| Chaparral | Schlüchtern | allarme del FAAR per radio, poi occhi o FLIR | il cercatore infrarosso | 0,5–6 km |
+| Vulcan | Schlüchtern, Hünfeld | allarme del FAAR, poi occhi | l'occhio del tiratore: solo di giorno, col cielo libero | 1,2 km |
+| Stinger | Rasdorf, Schlüchtern | allarme, poi occhi | il cercatore infrarosso; tocca o passa | 0,2–4 km |
+| Redeye | Homberg (Efze) | occhi | il cercatore, **solo da dietro** | 0,6–3,5 km |
+| Caccia: AIM-7 (o Sky Flash) | F-15, Phantom della RAF | radar di bordo | il radar del caccia che vi tiene | fino a 70 km in quota, meno di 30 in basso |
+| Caccia: AIM-9L/M | tutti | — | il cercatore infrarosso | 0,5–18 km |
+| Caccia: cannone | tutti | — | il muso su di voi, e vedervi | 900 m |
+
+Le posizioni di guerra del corto raggio sono PROPOSTA DI GIOCO; le sedi sono quelle del 1986.
+
+**Come si evita.**
+- **Non attaccate vicino a chi vi tiene.** L'autodifesa vale entro 3 km dal colpo. Una bomba sul sito che vi sta illuminando è
+  un missile in volo un secondo dopo.
+- **I sensori, non la fortuna.** Nessuna arma ha una probabilità scontata contro di voi: vi colpisce chi vi vede. Il Gepard apre
+  la traccia su un aereo normale a oltre 20 km, sul Prizrak di fronte a 7; il Roland a 11 invece di 23; il Patriot a 70 invece
+  che a 150 (misure di prova, volume 2 §E4.7). Dentro quelle distanze siete un bersaglio come un altro.
+- **Di fianco al radar, e bassi.** Vale quel che vale per gli altri radar (capitolo 6): il Nike sotto i 1000 m non lancia.
+- **Di notte, a luci spente, senza postbruciatore.** Vulcan, Stinger, Redeye e le armi di reparto vogliono vedervi. La fiamma
+  del postbruciatore vi fa vedere a chilometri, e uno Stinger che di fronte vi aggancia a 1,4 km, con la fiamma lo fa a 5.
+- **Il vostro scarico è il punto debole.** I cercatori infrarossi vi agganciano da dietro quasi come un caccia qualunque (4 km
+  lo Stinger), di fronte tre volte più vicino. Non date la coda a chi vi ha visto.
+- **Le nubi** fermano occhi, ottiche, FLIR e cercatori infrarossi; non fermano i radar.
+- **Non volate dritti dentro la portata di un cannone col radar.** Un Gepard su un bersaglio che non manovra mette a segno
+  decine di colpi in un passaggio.
+- **La Kh-58 fa tacere i radar.** Chi vede il lancio (un radar che tiene l'eco del missile, o chi ne vede la fiamma) lo dice, e
+  dopo 4 secondi i radar entro 40 km tacciono per un minuto e mezzo (STIMA). I missili a comando in volo sono persi; il Roland,
+  di giorno, continua con l'ottica.
+
+**I caccia.** Hanno un **avvisatore radar**: se li agganciate col radar di bordo, o li illuminate per un R-27R, dopo due secondi
+lo sanno, lo dicono al controllore («SPIKED») e virano per mettervi al traverso. Se vedono arrivare un missile (di giorno il
+fumo entro 6 km, di notte la fiamma entro 12) rompono a 6 g. In pace non rispondono al fuoco finché non sparate **a loro**: da
+quel momento la coppia è libera. Colpiti, cadono o rientrano danneggiati; un volo di linea danneggiato dichiara l'emergenza,
+devia e atterra al campo più vicino.
+
+**L'SPO-15** sente i radar nuovi che sono nella sua banda: il Patriot e il radar d'inseguimento del Nike. Non sente il Gepard
+e il Roland (bande troppo alte o troppo basse), né il FAAR. **Non c'è un avvisatore di lancio**: un missile infrarosso non
+avverte nessuno.
+
+**Nel debriefing** ogni reparto che vi ha sparato ha la sua riga: chi, con che cosa, da che distanza, **con quale permesso**
+(«autodifesa: il reparto è stato attaccato», «WEAPONS TIGHT: ostile, ha attaccato forze amiche», «WEAPONS FREE…») e com'è
+finita. Nel registro degli eventi ci sono anche quelli che vi tenevano e non hanno sparato.
+
+**Che cosa non c'è ancora.** Le contromisure (chaff, bengala, disturbo: nodo 83); le difese e le armi del Patto con la
+traiettoria vera (nodo 84); le regole e le conseguenze per un civile colpito per errore; i pezzi del corto raggio non si
+spostano durante il volo e non hanno ancora il danno a componenti; la Kh-58 non sente i radar dei reparti nuovi.

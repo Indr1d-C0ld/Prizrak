@@ -1,0 +1,59 @@
+# MIM-104A Patriot, dei battaglioni 2-43 ADA (Hanau) e 4-43 ADA (Giessen) del 32nd AADCOM, in Europa dal 1985. Guida inerziale con
+# correzioni a comando, poi «via il missile» (TVM): nel gioco è una guida a comando col radar AN/MPQ-53 che deve inseguire il
+# bersaglio fino all'impatto (PROPOSTA DI GIOCO del dossier 30 §4.3). Nodo 82. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 30 §4.3, 04 §2.4. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "MIM-104A Patriot"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1985"           # primo schieramento in Europa fine 1984, ai reparti nel 1985 [M]
+apertura_m = 0.87                # 0,84–0,92 [A]
+lanciatore = "tubo"
+fumo = "visibile"
+v_lancio_m_s = 30.0              # esce dal contenitore: STIMA
+massa_kg = 912.0                 # [A]
+massa_vuota_kg = 375.0           # STIMA: ~540 kg di propellente
+diametro_m = 0.41                # [A]
+lunghezza_m = 5.31               # [A]
+
+# Resistenza: forma STIMA [B] del dossier. La velocità è in conflitto (Mach 5 in una fonte, Mach 3–3,5 nelle altre): TARATA nel gioco
+# su ~1200 m/s di picco (30 §4.3). Con l'impulso dichiarato [B] servono Cd alti: sono un numero di taratura, non un dato
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
+cd = [0.35, 0.38, 0.80, 0.75, 0.55, 0.45, 0.40]
+
+[[fasi]]                         # TX-486-1 monostadio: 11,75 s; la spinta di 108 kN [B] darebbe molto più di Mach 3,5. TARATA sul picco
+durata_s = 11.75
+spinta_n = 84000.0
+
+[guida]
+tipo = "comando_sar"
+operatore = "radar"
+emette = "comando"
+aggancio = "prima"
+navigazione = 4.0                # STIMA
+g_max = 25.0                     # «oltre 25» [B]
+cercatore_cono_deg = 180.0       # il riferimento viene da terra
+ritardo_guida_s = 1.0            # STIMA
+portata_min_m = 3000.0           # [M]
+portata_max_m = 70000.0          # [M]
+quota_min_m = 60.0               # [M]
+quota_max_m = 24000.0            # [M]
+tempo_volo_max_s = 100.0         # STIMA [B]
+inganno = ["disturbo", "chaff"]  # dato per il nodo 83
+
+[testata]
+# M248 a scoppio-frammentazione, 91 kg, frammenti da 2 g [A]; esplosivo 40 kg STIMA [B]
+tipo = "frammentazione"
+massa_esplosivo_kg = 40.0
+massa_testata_kg = 91.0
+esplosivo_kg = 36.0
+involucro_kg = 55.0
+parete_mm = 5.0                  # STIMA: una parete sottile, per avere schegge dell'ordine dei 2 g della fonte [A] (nodo 74: Mott)
+
+[spoletta]
+tipo = "prossimita"              # radar [A]
+raggio_m = 20.0                  # STIMA
+armamento_s = 2.0
+autodistruzione_s = 100.0
+
+fonti = ["dossier 30 §4.3", "dossier 04 §2.4", "[DS-M104]", "[GS-PATS]", "[WP-PATRIOT]", "[MI-PAT]", "[FM3-01.11]"]
