@@ -3259,6 +3259,7 @@ void VoloProva::reazione_sospetti(double t) {
         if (const std::string f = dati_ + "/traffico_aereo/militari.toml"; std::filesystem::exists(f))
             reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme(), regole_.correzioni_072));
         if (reazione_) reazione_->tensione(stato_.tensione);
+        if (reazione_) reazione_->correzioni_0821(regole_.correzioni_0821);
     }
     if (!reazione_) return;
     const auto riempi = [](const QuadroRadar& q, std::vector<Sospetto>& f) {
@@ -4686,6 +4687,18 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
         da = {q[0] - 30.0 * avanti[0], q[1] - 30.0 * avanti[1], std::max(q[2] + 8.0, terreno_.quota(q[0] - 30.0 * avanti[0], q[1] - 30.0 * avanti[1]) + 4.0)};
         nome = eiezione_.a_terra() ? "A TERRA" : "IL PILOTA";
     }
+    if (soggetto_m_ > 0.0) {
+        // 0.82.1, la vista di prova: il soggetto in primo piano, il Prizrak oltre
+        double ux = a.x - soggetto_[0], uy = a.y - soggetto_[1];
+        const double n = std::max(std::hypot(ux, uy), 1.0);
+        ux /= n, uy /= n;
+        verso = soggetto_;
+        da = {soggetto_[0] - ux * soggetto_m_ * 0.8 + uy * soggetto_m_ * 0.45, soggetto_[1] - uy * soggetto_m_ * 0.8 - ux * soggetto_m_ * 0.45, soggetto_[2] + soggetto_m_ * 0.35};
+        nome = "VISTA DI PROVA";
+    } else if (soggetto_m_ < 0.0) {
+        da = camera_prova_, verso = soggetto_;
+        nome = "VISTA DI PROVA";
+    }
     da[2] = std::max(da[2], terreno_.quota(da[0], da[1]) + 2.0);
     const double dx = verso[0] - da[0], dy = verso[1] - da[1], dz = verso[2] - da[2];
     const Camera cam({da[0], da[1], da[2]}, std::atan2(dx, dy) / G, std::atan2(dz, std::hypot(dx, dy)) / G, 0.0, r, 60.0);
@@ -5484,7 +5497,7 @@ void VoloProva::disegna_vista(Tela& t, double alfa, const Diagnostica& d) {
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;
         return;
     }
-    if (vista_ == "esterna") {
+    if (vista_ == "esterna" || soggetto_m_ != 0.0) {
         disegna_esterna(t, a);
         disegna_striscia_radio(t, 4, 16, LARGHEZZA_TELA - 8);
         ms_resa_ += (std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() - ms_resa_) * 0.1;

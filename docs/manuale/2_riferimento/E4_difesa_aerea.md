@@ -1071,7 +1071,7 @@ col guasto, gli occhi delle colonne di giorno.
 
 ## E4.9 Armi e reazione NATO (nodo 82, 0.82.0)
 
-*Regola `nato_082` (A1, §A1.3.8). Riferimenti: dossier 30 per intero, 23 §3 e §8.1, 31, 04 §2 e §4, 06 §3; piano
+*Regola `nato_082` (A1, §A1.3.8); alla 0.82.1 la regola `correzioni_0821` per la guida da terra dei caccia (§E4.9.4) e i dati degli AIM ritarati sulle fonti (§E4.9.3). Riferimenti: dossier 30 per intero, 23 §3 e §8.1, 31, 04 §2 e §4, 06 §3; piano
 `docs/07_progetto_armi_e_balistica.md` §6 «Nodo 82»; catalogo B7, B9, B10, B11, B82, D19 (parte NATO), D37, D43, D49, C10 (parte
 NATO). Codice: `engine/app/nato.hpp`, `nato.cpp` (schema, dati, reparti e sensi), `nato_armi.cpp` (armi in volo, esiti, caccia),
 `volo_nato.cpp` (il collegamento col volo), e i ganci in `difesa.*`, `caccia.*`, `colonne.*`, `traffico_aereo.*`,
@@ -1194,29 +1194,57 @@ Senza riferimento il missile va dritto. Dopo `memoria_s` senza riferimento (4 s 
 altri: STIMA) è **perso** per sempre, e il registro lo dice. Le spolette a prossimità sono quelle del motore (D2); quelle a
 impatto (Stinger, Redeye) toccano se il missile passa dentro il disco della sagoma del Prizrak (√(45 m²/π) = 3,8 m, STIMA).
 
-**Misurato nel gioco** (`prove_nato.cpp`), contro il dossier 30. Dove la fonte dà un valore tondo o in conflitto è scritto.
+**Misurato nel gioco** (`prove_nato.cpp`, e dalla 0.82.1 `prove_nato_aim.cpp`), contro il dossier 30 e, per i missili dei caccia, contro le
+fonti lette in rete alla 0.82.1 (sotto). Dove la fonte dà un valore tondo o in conflitto è scritto.
 
 | Arma | Dossier 30 | Nel gioco |
 |---|---|---|
-| AIM-9L, AIM-9M | «Mach 2,5+» [A]; 18 km frontali in quota | Mach 2,74 al livello del mare, Mach 3,45 a 9000 m (lancio a Mach 0,9); 8 km di fronte in 7,8 s |
-| AIM-7F, AIM-7M | Mach 4 [A]; 70 km frontali in quota «in condizioni ottimali» [M] | Mach 3,12 da Mach 0,9 a 9000 m; Mach 3,70 da Mach 1,4 a 11 000 m; 30 km in 28,3 s; 70 km di fronte contro un bersaglio a Mach 1,2 in 55 s |
-| Sky Flash | 31 km a 9000 m, 40 s di volo [M] | Mach 3,66; 31 km in 28,9 s |
+| AIM-9L, AIM-9M | «Mach 2,5+» [A], valore tondo senza condizioni; «circa Mach 2 sopra la velocità di lancio» [B]; 18 km frontali in quota | da un lancio a Mach 0,9: Mach 2,55 al livello del mare, 2,94 a 5000 m, 3,25 a 9000 m (+1,65, +2,04, +2,35); 8 km di fronte in 8,1 s; 18 km di fronte a 9000 m in 18,1 s |
+| AIM-7F, AIM-7M | Mach 4 [A]: il massimo, da un lancio supersonico in quota; 70 km frontali in quota «in condizioni ottimali» [M] | Mach 2,94 da Mach 0,9 a 9000 m; 3,52 da Mach 1,4 a 11 000 m; **4,07 da Mach 2,0 a 12 000 m**; 30 km in 29,7 s; 70 km di fronte contro un bersaglio a Mach 1,2 in 56–61 s |
+| Sky Flash | Mach 4 [M]: il massimo, dal limite di lancio; 31 km a 9000 m e 26 km a 1500 m, 40 s di volo [M] | Mach 2,71 da Mach 0,9 a 9000 m; **4,03 da Mach 2,2 a 12 000 m**; 31 km a 9000 m in 34,8 s; 26 km a 1500 m in 33,5 s |
 | Nike Hercules (secondo stadio) | Mach 3,5–3,6 [A]; 140 km | Mach 3,32 (rampa a 50°); 80 km a 12 000 m in 75 s |
 | Patriot | Mach 3–3,5 o Mach 5 (in conflitto): ~1200 m/s per il gioco | 1237 m/s; 40 km a 6000 m in 52,9 s |
 | Roland 2 | Mach 1,6, 550 m/s [A]; 6,3 km | 507 m/s; 5 km in 8,3 s; 6,3 km in 13,8 s |
 | Chaparral | Mach 1,5 o «circa 2,5» (in conflitto) | Mach 2,16; 4,5 km in 6,8 s |
 | Stinger | Mach 2,2 in 2 s [M]; autodistruzione a 15–19 s [A] | Mach 2,43; autodistruzione a 17,0 s |
-| Redeye | Mach 1,7, 522 m/s [M] | 518 m/s |
+| Redeye | Mach 1,7 [M] (522 m/s secondo un'altra fonte) | 570 m/s, Mach 1,68 al livello del mare |
 | 35 mm del Gepard | 1175 m/s, utile 3500 m [A]/[M] | 3500 m in 4,8 s |
 | M246 del Vulcan | 1030 m/s, utile 1200 m [M] | 1200 m in 1,55 s |
 | Rh 202 | 1044 m/s, utile 1600 m [M] | 1600 m in 2,0 s |
 
 **Che cosa è tarato.** Il Cd di tutti (forme STIMA [B] del dossier, tarate sulle velocità); la spinta del Patriot (84 kN al
 posto dei 108 kN [B] della fonte, che darebbero Mach 5); la spinta e la massa a vuoto dello Stinger (3,9 kN e 6,2 kg, per avere
-Mach 2,2 in 2 s: coi valori proposti dal dossier non ci si arriva nemmeno senza resistenza); la spinta del Redeye (800 N al
-posto dei 1100 N [M], che darebbero 700 m/s). L'AIM-9 in quota va più di «Mach 2,5»: con la spinta [B] del dossier un Cd che lo
-fermasse lì sarebbe fuori da ogni forma plausibile, e il «+» della fonte lo copre. Il Nike vola come secondo stadio solo, che
-parte a Mach 1,9 (`v_lancio_m_s`) con la rampa a 50° (STIMA di gioco: il Nike vero parte quasi in verticale).
+Mach 2,2 in 2 s: coi valori proposti dal dossier non ci si arriva nemmeno senza resistenza); il Cd del Redeye (dalla 0.82.1 la spinta è
+quella della fonte, 1100 N [M], e la resistenza è tarata su Mach 1,7). Il Nike vola come secondo stadio solo, che parte a
+Mach 1,9 (`v_lancio_m_s`) con la rampa a 50° (STIMA di gioco: il Nike vero parte quasi in verticale).
+
+**I missili dei caccia alla 0.82.1: che cosa vogliono dire le velocità delle schede.** Alla 0.82.0 le prove confrontavano «Mach
+2,5+» e «Mach 4» con la velocità raggiunta da un lancio a Mach 0,9 a 9000 m, e i dati erano stati piegati per avvicinarsi (Cd
+dell'AIM-7 abbassati, spinta dello Sky Flash inventata). La ricerca in rete della 0.82.1 dice un'altra cosa: quelle cifre sono
+**massimi assoluti**, senza condizioni dichiarate; quello che un motore dà è un **incremento sopra la velocità di chi lancia**, e
+il massimo si tocca solo partendo veloci e in alto. Coi motori delle fonti i conti tornano da soli:
+
+| Missile | Motore (fonte) | Impulso, propellente | Incremento ideale | Nel gioco |
+|---|---|---|---|---|
+| AIM-9L, AIM-9M | Mk 36: 2660 lb per 5,0 s [A] | 59,2 kN·s; 26,5 kg STIMA (Isp 228 s) | 820 m/s | +Mach 1,65 al livello del mare, +2,04 a 5000 m, +2,35 a 9000 m |
+| AIM-7F, AIM-7M | Mk 58: 5750 lb per 4,5 s, poi 1018 lb per 11 s [A] | 164,9 kN·s; 68 kg STIMA (Isp 247 s) | 840 m/s | +Mach 2,0–2,1 in quota; Mach 4 da un lancio a Mach 2 |
+| Sky Flash | Mk 38 / Mk 52 dell'AIM-7E-2: 7600 lb per 2,9 s [A] | 98,0 kN·s; 41,5 kg STIMA (Isp 241 s) | 570 m/s | +Mach 1,8 in quota; Mach 4 dal limite di lancio di Mach 2,2 |
+
+Spinte e durate vengono dal *Weapons File* dell'USAF del 1984 (Armament Division, Eglin: dati non classificati) e, per la durata
+del Mk 36, dalle schede di catalogo federale del motore (Mod 8 e Mod 10: 5,00 s nominali). I limiti di lancio (Mach 0,7–2,5 per
+l'AIM-7F/M, 0,7–2,2 per l'E-2) e i 40 s di volo dell'E-2 sono nella stessa fonte. Il peso del propellente resta STIMA: l'unica
+cifra trovata, 40 lb di grano per il Mk 36 Mod 10, con quella spinta e quella durata darebbe un impulso specifico di 333 s, che
+un propellente solido non ha; si sono tenute spinta e durata, che hanno due fonti. Le resistenze sono le forme STIMA [B] del
+dossier 30: per l'AIM-7 e lo Sky Flash senza ritocchi (stessa cellula, stessa tabella), per l'AIM-9 alzate del 12% circa per
+avere Mach 2 d'incremento a quota media. Con quei numeri **le portate delle fonti escono senza altra taratura**: 18 km di
+fronte in quota per l'AIM-9 (arriva a Mach 1,9; al livello del mare alla stessa distanza arriva subsonico), 70 km per l'AIM-7F
+in condizioni ottimali (lancio a Mach 1,6 a 12 000 m, bersaglio a Mach 1,2: 56 s), 31 km a 9000 m e 26 km a 1500 m per lo Sky
+Flash dentro i suoi 40 s. Il tempo di volo dell'AIM-7 è passato da 60 s (STIMA) a 75 s ([B], una scheda di forum che cita le
+*Standard Missile Characteristics* del 1976–77, non lette). Contro un bersaglio che va dritto la navigazione proporzionale
+arriva anche a missile quasi fermo: la portata utile è quella a cui arriva ancora veloce, e le prove guardano il Mach
+d'arrivo. Il Patriot non è stato toccato: i 108 kN [B] della fonte stanno coi 912 kg e danno 1554 m/s, cioè il «Mach 5» di una
+delle due famiglie di fonti; gli 84 kN del gioco stanno con l'altra (Mach 3–3,5). Sono due insiemi coerenti, e scegliere fra i
+due cambia quanto il Patriot è pericoloso: resta com'era, da decidere.
 
 ### E4.9.4 I caccia
 
@@ -1229,6 +1257,27 @@ cono, fra la minima e la massima; se no l'infrarosso, se il cercatore lo vede; s
 muso entro 8° e a vista. La massima cala in basso (30 §3.2: 70 km in quota, meno di 30 a bassa quota [B]): un fattore lineare
 con la quota di chi lancia, da 0,4 al suolo a 1 a 9000 m (STIMA). Fra due lanci 3 s (6 dopo un semiattivo, STIMA). Il cannone è
 fisso: l'anticipo lo calcola come i pezzi a terra, con 4 mrad d'errore del pilota per raffica (STIMA).
+
+**La guida da terra e la traccia che cambia numero** (0.82.1, regola `correzioni_0821`; `ReazioneAerea::guarda`). Il quadro
+radar fonde le battute per vicinanza: quando un aereo passa dalla copertura di un radar a quella di un altro la traccia può
+morire e rinascere lì accanto con un altro numero, e per un istante con una velocità impossibile (due battute a un attimo di
+distanza). Fino alla 0.82.0 la pratica restava legata al numero vecchio: la coppia in aria inseguiva la traccia morta
+estrapolata con quella velocità (decine di km/s, in una direzione qualsiasi), dopo 300 s rientrava, e per il numero nuovo
+decollava un'altra coppia da un'altra base. Era il motivo per cui la coppia di Bitburg non arrivava mai. Ora chi guida fa quello
+che fa un controllore: una traccia sconosciuta **nata quando quella della pratica è sparita** (non più di 5 s prima), ed entro
+8 km da dove la vecchia sarebbe adesso (più 100 m per ogni secondo passato: il quadro ci mette da uno a tre minuti a chiamare
+«sconosciuta» una traccia nuova), **è la stessa**: la pratica prende il numero nuovo senza aspettare i tre minuti delle tracce
+nuove, e una velocità sopra i 1200 m/s non si prende (resta quella di prima). La vecchia dev'essere sparita da almeno 3 s. Tutte
+STIME. La velocità
+impossibile nasce nel quadro radar, che non è stato toccato.
+
+**Nel volo vero** (`prove_nato_caccia.cpp`, 0.82.1). Il Prizrak in cerchio a 3500 m sull'Hunsrück, 75 km a est di Bitburg, con
+la firma ×1000: l'ordine parte a 287 s, la coppia decolla a 587 e 602 s, ha il contatto sul radar di bordo a 80 km, lo vede a
+5 km a 895 s (cinque minuti dal decollo) e lo identifica a 953 s. In pace lo scorta, il capo di fianco, e non parte un colpo.
+Il cannone del Prizrak sul gregario (proietti veri: per la prova il gregario è tenuto sulla croce) lo manda a casa
+danneggiato; il capo si mette in coda e lancia un AIM-9M da 500 m, «autodifesa: gli hanno sparato». In allerta l'E-3 colpito
+lascia l'orbita col radar spento e non torna; dopo un attacco i SAM dello scenario (Nike di Lich e di Schöneck, Patriot di
+Hanau, l'I-HAWK) lanciano a WEAPONS TIGHT da 105 s e a WEAPONS FREE da 191 s, ognuno col suo perché.
 
 **L'avvisatore radar** (`ReazioneAerea::evade`, D43). Chi è agganciato dal radar di bordo del Prizrak (РНП) o illuminato per un
 R-27R lo sa (`agganciati_dal_radar`, `illuminati_dal_radar`: i ganci dei nodi 80 e 81). Dopo `rwr_reazione_s` = 2 s lo

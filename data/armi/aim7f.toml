@@ -9,23 +9,28 @@ data_servizio = "1976"           # USAF dal 1976 [A]
 apertura_m = 1.02                # [A]
 lanciatore = "eiettore_missili"
 fumo = "visibile"
-massa_kg = 231.0                 # [A]
-massa_vuota_kg = 163.0           # STIMA: ~68 kg di propellente a Isp 245 s
+massa_kg = 231.0                 # [A] (510 lb; 514 lb nel Weapons File 1984)
+massa_vuota_kg = 163.0           # STIMA: 68 kg di propellente (Isp 247 s con l'impulso sotto); peso del propellente non trovato
 diametro_m = 0.203               # [A]
 lunghezza_m = 3.66               # [A]
 ritardo_accensione_s = 0.3       # espulso dalla fusoliera, si accende sotto l'aereo: STIMA
 
-# Resistenza: forma STIMA [B] del dossier, TARATA nel gioco su Mach 4 [A] da un lancio in quota a Mach 0,9
+# Motore e velocità (correzione 0.82.1, ricerca in rete: correzione_0821_consegna.md §3). «Mach 4» [A] è il massimo assoluto delle schede: il Mk 58
+# dà circa Mach 2 sopra la velocità di lancio (impulso 165 kN·s su 231 kg: 840 m/s ideali). Nel gioco: Mach 2,94 da Mach 0,9 a 9000 m,
+# 3,52 da Mach 1,4 a 11 000 m, 4,07 da Mach 2,0 a 12 000 m, 4,45 al limite di lancio di Mach 2,5 [A].
+# Resistenza: nessuna fonte. È la forma STIMA [B] del dossier 30 §3.2 senza ritocchi (il nodo 82 l'aveva abbassata per inseguire Mach 4 da un
+# lancio subsonico): coi motori delle fonti dà i 70 km di fronte in quota in condizioni ottimali [M] dentro il tempo di volo
 cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
-cd = [0.40, 0.42, 0.75, 0.65, 0.36, 0.27, 0.23]
+cd = [0.40, 0.42, 0.85, 0.80, 0.55, 0.42, 0.36]
 
-[[fasi]]                         # Mk 58 a doppia spinta [A]; 4,5 s a 25,6 kN e 11 s a 4,5 kN [B] (forum, 30 §3.2)
+[[fasi]]                         # Mk 58 a doppia spinta [A]: 5750 lb per 4,5 s, poi 1018 lb per 11 s [A] (USAF Weapons File 1984;
+                                 # erano [B] da un forum: gli stessi numeri, ora con la fonte)
 durata_s = 4.5
-spinta_n = 25600.0
+spinta_n = 25577.0
 
 [[fasi]]
 durata_s = 11.0
-spinta_n = 4500.0
+spinta_n = 4528.0
 
 [guida]
 tipo = "sar"
@@ -41,7 +46,7 @@ portata_min_m = 1500.0           # [M] per l'AIM-7E; STIMA per l'F
 portata_max_m = 70000.0          # frontale in quota «in condizioni ottimali» [M]; in basso meno di 30 km [B]
 quota_min_m = 75.0               # il bersaglio: l'F vede poco verso il basso, STIMA [B]
 quota_max_m = 25000.0
-tempo_volo_max_s = 60.0          # STIMA [B]
+tempo_volo_max_s = 75.0          # [B]: 75 s di guida (scheda di un forum che cita le Standard Missile Characteristics del 1976–77); era 60 STIMA
 inganno = ["chaff", "disturbo"]  # dato per il nodo 83
 
 [testata]
@@ -56,6 +61,6 @@ involucro_kg = 28.0
 tipo = "prossimita"              # dettaglio non trovato
 raggio_m = 12.0                  # STIMA [B]
 armamento_s = 0.8
-autodistruzione_s = 60.0
+autodistruzione_s = 75.0
 
-fonti = ["dossier 30 §3.2", "dossier 30 §10.2", "[DS-M7]", "[AF-AIM7]", "[DCS-MK58]", "[F16NET-AIM7F]"]
+fonti = ["dossier 30 §3.2", "dossier 30 §10.2", "[DS-M7]", "[AF-AIM7]", "[DCS-MK58]", "[F16NET-AIM7F]", "[WF84]", "correzione 0.82.1"]

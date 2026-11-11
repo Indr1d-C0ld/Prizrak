@@ -10,21 +10,21 @@ apertura_m = 1.02
 lanciatore = "eiettore_missili"
 fumo = "visibile"
 massa_kg = 231.0                 # [A]
-massa_vuota_kg = 163.0           # STIMA
+massa_vuota_kg = 163.0           # STIMA, come l'F
 diametro_m = 0.203
 lunghezza_m = 3.66
 ritardo_accensione_s = 0.3       # STIMA
 
 cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
-cd = [0.40, 0.42, 0.75, 0.65, 0.36, 0.27, 0.23]   # come l'F: STIMA [B] tarata
+cd = [0.40, 0.42, 0.85, 0.80, 0.55, 0.42, 0.36]   # come l'F: STIMA [B] del dossier 30 (0.82.1: vedi aim7f.toml)
 
-[[fasi]]                         # Mk 58 [A]; valori [B]
+[[fasi]]                         # Mk 58 [A]: 5750 lb per 4,5 s, poi 1018 lb per 11 s [A] (USAF Weapons File 1984)
 durata_s = 4.5
-spinta_n = 25600.0
+spinta_n = 25577.0
 
 [[fasi]]
 durata_s = 11.0
-spinta_n = 4500.0
+spinta_n = 4528.0
 
 [guida]
 tipo = "sar"
@@ -40,7 +40,7 @@ portata_min_m = 1500.0           # STIMA
 portata_max_m = 70000.0          # [M]
 quota_min_m = 30.0               # vede in basso: STIMA [B]
 quota_max_m = 25000.0
-tempo_volo_max_s = 60.0          # STIMA [B]
+tempo_volo_max_s = 75.0          # [B]: 75 s di guida (scheda di un forum che cita le Standard Missile Characteristics del 1976–77); era 60 STIMA
 inganno = ["chaff", "disturbo"]  # dato per il nodo 83: il monopulso resiste meglio [A]
 
 [testata]
@@ -55,6 +55,6 @@ involucro_kg = 28.0
 tipo = "prossimita"              # radar attiva [A]
 raggio_m = 12.0                  # STIMA [B]
 armamento_s = 0.8
-autodistruzione_s = 60.0
+autodistruzione_s = 75.0
 
-fonti = ["dossier 30 §3.2", "dossier 30 §10.2", "[DS-M7]", "[AF-AIM7]", "[WP-AIM7]"]
+fonti = ["dossier 30 §3.2", "dossier 30 §10.2", "[DS-M7]", "[AF-AIM7]", "[WP-AIM7]", "[WF84]", "correzione 0.82.1"]

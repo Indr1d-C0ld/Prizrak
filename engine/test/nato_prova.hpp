@@ -108,7 +108,7 @@ inline void gira(ArmiNato& n, MondoNato& m, double secondi, std::vector<EventoNa
 
 // Un missile fatto volare da solo contro un bersaglio che va dritto, col riferimento sempre valido: velocità massima, tempo e distanza minima
 struct Volo {
-    double v_max = 0.0, t = 0.0, d_min = 1e18, percorso = 0.0;
+    double v_max = 0.0, t = 0.0, d_min = 1e18, percorso = 0.0, v_fine = 0.0;   // v_fine: la velocità all'arrivo (0.82.1)
     EsitoOrdigno esito = EsitoOrdigno::in_volo;
 };
 inline Volo vola(const DatiArma& d, std::array<double, 3> pos, std::array<double, 3> vel, std::array<double, 3> pb, std::array<double, 3> vb, bool guidato = true) {
@@ -134,6 +134,7 @@ inline Volo vola(const DatiArma& d, std::array<double, 3> pos, std::array<double
     }
     r.esito = o.esito;
     r.percorso = o.percorso;
+    r.v_fine = std::sqrt(o.vx * o.vx + o.vy * o.vy + o.vz * o.vz);
     if (o.esito == EsitoOrdigno::esploso_prossimita) r.d_min = std::min(r.d_min, o.distanza_minima);
     return r;
 }

@@ -9,18 +9,23 @@ data_servizio = "1977"           # piena produzione 1977 [A] (30 §3.1)
 apertura_m = 0.63                # [A]
 lanciatore = "rotaia"
 fumo = "visibile"                # Mk 36 Mod 8–10: fumo visibile [A]; l'AIM-9M lo riduce (30 §10.2 n. 9)
-massa_kg = 85.5                  # [A]
-massa_vuota_kg = 59.0            # STIMA: ~26,5 kg di propellente a Isp 240 s (30 §3.1)
+massa_kg = 86.6                  # 191 lb [A] (USAF Weapons File 1984, Designation Systems, Kopp); era 85,5
+massa_vuota_kg = 60.1            # STIMA: 26,5 kg di propellente (Isp 228 s con l'impulso sotto). La scheda NSN del Mk 36 Mod 10 dice 40 lb
+                                 # di grano [A], che con 2660 lb × 5 s darebbe un Isp di 333 s: impossibile. Scelte spinta e durata (due fonti)
 diametro_m = 0.127               # [A]
 lunghezza_m = 2.87               # [A]
 
-# Resistenza: nessuna fonte (30 §0). Forma STIMA [B] del dossier, TARATA nel gioco su «Mach 2,5+» [A] a fine spinta da un lancio a Mach 0,9
+# Motore e velocità (correzione 0.82.1, ricerca in rete: correzione_0821_consegna.md §3). «Mach 2,5+» [A] è il valore tondo delle schede, senza
+# condizioni; il manuale d'addestramento della US Navy P-825 dice «circa Mach 2,0 sopra la velocità dell'aereo che lancia» [B: letto solo in estratto]. Il gioco dà
+# +1,65 al livello del mare, +2,04 a 5000 m, +2,35 a 9000 m da un lancio a Mach 0,9 (Mach 2,55, 2,94, 3,25 in tutto).
+# Resistenza: nessuna fonte. Forma STIMA [B] del dossier 30, TARATA sull'incremento di Mach 2,0 a quota media e sui 18 km di fronte in quota
 cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
-cd = [0.45, 0.50, 1.30, 1.35, 1.05, 0.85]
+cd = [0.50, 0.55, 1.45, 1.50, 1.20, 0.98]
 
-[[fasi]]                         # Mk 36: 5,0 s a 12,5 kN [B] (30 §3.1: 12,8 kN × 5 s riportati all'Isp di 240 s)
+[[fasi]]                         # Mk 36 Mod 8–10: 2660 lb di spinta [A] (USAF Weapons File 1984) per 5,00 s nominali [A] (schede NSN del
+                                 # Mk 36 Mod 8 e Mod 10); altre: 2880 lb × 5,0 s [B] (P-825, in estratto), 2660 lb × 5,23 s [B]. Era 12,5 kN [B]
 durata_s = 5.0
-spinta_n = 12500.0
+spinta_n = 11832.0
 
 [guida]
 tipo = "ir"
@@ -35,7 +40,7 @@ portata_min_m = 500.0            # STIMA [B]
 portata_max_m = 18000.0          # frontale in quota [A] ordine di grandezza
 quota_min_m = 0.0
 quota_max_m = 18000.0            # STIMA
-tempo_volo_max_s = 60.0          # STIMA per l'L ([M] per D/G/H)
+tempo_volo_max_s = 60.0          # 60 s di guida [M] (generatore di gas: Kopp per D/G/H; scheda di forum per L/M [B])
 inganno = ["bengala", "sole"]    # dato per il nodo 83: nessun IRCCM sull'L [A]
 
 [testata]
@@ -53,4 +58,4 @@ raggio_m = 7.0
 armamento_s = 0.5
 autodistruzione_s = 60.0
 
-fonti = ["dossier 30 §3.1", "dossier 30 §10.2", "[DS-M9]", "[AF-AIM9]", "[KOPP-AIM9]", "[TPUB-P825]"]
+fonti = ["dossier 30 §3.1", "dossier 30 §10.2", "[DS-M9]", "[AF-AIM9]", "[KOPP-AIM9]", "[TPUB-P825]", "[WF84]", "[NSN-MK36]", "correzione 0.82.1"]

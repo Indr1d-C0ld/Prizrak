@@ -1,6 +1,5 @@
 #include <cstdlib>
 
-#include "caccia.hpp"
 #include "doctest.h"
 #include "grafica/tela.hpp"
 #include "nato_prova.hpp"
@@ -9,8 +8,7 @@
 using namespace prizrak;
 using namespace np;
 
-// Le istantanee della consegna del nodo 82, e la prova lunga dei caccia dentro il volo. Girano solo con PRIZRAK_FOTO_082=cartella (venti
-// minuti di volo simulato per far arrivare la coppia d'allarme): fuori dalla corsa normale delle prove.
+// Le istantanee della consegna del nodo 82, dalla cabina e dalla vista esterna di allora. Girano solo con PRIZRAK_FOTO_082=cartella.
 namespace {
 void foto(VoloProva& v, const std::string& nome, const std::string& vista = {}) {
     const char* c = std::getenv("PRIZRAK_FOTO_082");
@@ -97,61 +95,7 @@ TEST_CASE("nato foto: un pezzo a corto raggio che spara, un SAM nuovo in volo, l
     }
 }
 
-TEST_CASE("nato foto: nel volo la coppia d'allarme scorta in pace e non spara; attaccata, risponde con le armi vere (solo con PRIZRAK_FOTO_082)") {
-    if (!std::getenv("PRIZRAK_FOTO_082")) return;
-    VoloProva v(DATI);
-    RegoleVolo r;
-    r.firma = 1000.0;   // così lo vedono tutti: qui si prova la catena dei caccia
-    r.danni = 2;
-    r.guasti_avionica = false;
-    v.imposta_regole(r);
-    v.armi_ferme(true);   // una missione di pace
-    v.imposta_ora(11.0 * 3600.0);
-    v.imposta_partenza(50.75, 9.2, 3500.0, 180.0);
-    v.imposta_sole(290, 11.0, 50.75, 9.2);
-    int scorta_da = -1, attaccati_a = -1;
-    bool lancio = false;
-    std::size_t fuochi_in_pace = 0;
-    for (int n = 0; n < 60 * 2400 && !v.schiantato(); ++n) {
-        ComandiBanco k;
-        k.volo.quota = n == 0;
-        v.passo(k, DT);
-        if (n == 2) v.comando_circuito();
-        const ReazioneAerea* re = v.reazione();
-        if (!re || !v.nato()) continue;
-        int in_scorta = 0;
-        for (const auto& c : re->caccia()) in_scorta += !c->patto && c->fase == ReazioneAerea::Fase::scorta;
-        if (scorta_da < 0 && in_scorta >= 1) scorta_da = n;
-        // un minuto di scorta in pace: nessuno spara. Poi «gli sparano»: la coppia ha l'autodifesa
-        if (scorta_da >= 0 && attaccati_a < 0 && n == scorta_da + 60 * 60) {
-            fuochi_in_pace = v.fuoco_nato().size();
-            foto(v, "caccia_in_scorta_in_pace", "esterna");
-            for (const auto& c : re->caccia())
-                if (!c->patto) v.nato_per_prova()->schema().attacco_a_caccia(v.tempo(), c->id);
-            attaccati_a = n;
-        }
-        if (attaccati_a >= 0 && !lancio && !v.nato()->missili().empty()) {
-            lancio = true;
-            for (int j = 0; j < 20; ++j) v.passo({}, DT);
-            foto(v, "caccia_che_lancia_visto_da_fuori", "esterna");
-        }
-        if (attaccati_a >= 0 && n > attaccati_a + 60 * 90) break;
-    }
-    std::string elenco;
-    for (const auto& f : v.fuoco_nato()) elenco += f.chi + " con " + f.arma + " (" + f.perche + "): " + f.esito + "; ";
-    std::string storia;
-    for (const auto& f : v.fatti_cielo())
-        if (f.tipo == FattoCielo::Tipo::caccia) storia += f.chi + ": " + f.testo + " (" + std::to_string(static_cast<int>(f.t)) + " s); ";
-    MESSAGE(storia.substr(storia.size() > 1200 ? storia.size() - 1200 : 0) << " schianto " << v.schiantato() << " t " << v.tempo());
-    MESSAGE("in scorta dal passo " << scorta_da << "; in pace " << fuochi_in_pace << " colpi; dopo l'attacco: " << elenco);
-    if (scorta_da < 0) {
-        // 11/11/2026: in 40 minuti la coppia di Bitburg non arriva a vederlo (il Prizrak in cerchio si sposta verso il confine): il caso resta da costruire
-        WARN_MESSAGE(scorta_da >= 0, "la coppia non è arrivata alla scorta: caso non provato");
-        return;
-    }
-    CHECK(fuochi_in_pace == 0);
-    CHECK(lancio);
-    bool autodifesa = false;
-    for (const auto& f : v.fuoco_nato()) autodifesa = autodifesa || f.perche.find("autodifesa") != std::string::npos;
-    CHECK(autodifesa);
-}
+// 0.82.1 (D52): il caso «nel volo la coppia d'allarme scorta in pace e non spara; attaccata, risponde con le armi vere» stava qui, girava solo con
+// PRIZRAK_FOTO_082 e avvisava invece di fallire: la coppia non arrivava (il Prizrak non girava in cerchio, senza un punto il comando non fa niente, e
+// andava dritto a sud per 400 km; e la guida da terra perdeva la coppia quando il quadro cambiava numero alla traccia). Ora è una prova che gira
+// sempre e fallisce: prove_nato_caccia.cpp. Le istantanee con la vista che guarda il soggetto stanno lì (PRIZRAK_FOTO_0821).

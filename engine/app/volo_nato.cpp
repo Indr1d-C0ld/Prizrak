@@ -384,14 +384,18 @@ void VoloProva::esiti_nato() {
     }
     nato_->eventi().clear();
     // i lanci dell'I-HAWK col loro perché: nella stessa lista di chi ha sparato
-    if (difesa_->missili_lanciati() > static_cast<int>(nato_fuoco_hawk_.size())) {
+    // 0.82.1 (D54, regola correzioni_0821): con due lanci nello stesso passo se ne scriveva uno per passo, tutti e due col lanciatore dell'ultimo
+    // missile. Ora uno per lancio, ognuno col suo missile: il k-esimo dalla fine della lista è il k-esimo lancio che manca
+    while (difesa_->missili_lanciati() > static_cast<int>(nato_fuoco_hawk_.size())) {
+        const int mancano = difesa_->missili_lanciati() - static_cast<int>(nato_fuoco_hawk_.size());
+        const std::size_t dalla_fine = regole_.correzioni_0821 ? static_cast<std::size_t>(mancano) : 1u;
         FuocoNato f;
         f.t = t;
         f.arma = "MIM-23B";
         f.perche = difesa_->perche_ultimo_lancio();
-        f.numero = difesa_->missili_lanciati();
-        if (!difesa_->missili().empty()) {
-            const auto& mi = difesa_->missili().back();
+        f.numero = regole_.correzioni_0821 ? static_cast<int>(nato_fuoco_hawk_.size()) + 1 : difesa_->missili_lanciati();
+        if (difesa_->missili().size() >= dalla_fine) {
+            const auto& mi = difesa_->missili()[difesa_->missili().size() - dalla_fine];
             if (mi.lanciatore >= 0) {
                 const auto& el = difesa_->elementi()[static_cast<std::size_t>(mi.lanciatore)];
                 f.chi = (el.posto.empty() ? std::string("batteria I-HAWK della missione") : "batteria I-HAWK di " + el.posto) + ", " + el.nome;
@@ -402,6 +406,7 @@ void VoloProva::esiti_nato() {
         f.esito = "vedi il registro";
         nato_fatti_.push_back({t, f.chi + " lancia un MIM-23B da " + numero(f.distanza_m / 1000.0, 1) + " km: " + f.perche});
         nato_fuoco_hawk_.push_back(std::move(f));
+        if (!regole_.correzioni_0821) break;   // come alla 0.82.0: uno per passo
     }
     // scie e fiamme dei missili in volo; i traccianti dei cannoni (solo effetti: il disegno li legge)
     for (const MissileNato& q : nato_->missili()) {

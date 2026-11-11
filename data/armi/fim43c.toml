@@ -13,9 +13,11 @@ massa_vuota_kg = 5.4             # STIMA: ~2,9 kg di propellente
 diametro_m = 0.07                # [A]
 lunghezza_m = 1.20               # [A]
 
-# Resistenza: STIMA [B], TARATA nel gioco su Mach 1,7 (522 m/s) [M]
+# Resistenza: STIMA [B], TARATA nel gioco su Mach 1,7 [M] (Designation Systems; 522 m/s per de.wikipedia): 570 m/s al livello del mare.
+# Correzione 0.82.1: il sostegno è tornato ai 1100 N della fonte [M] (il nodo 82 l'aveva abbassato a 800 N) e si è tarata la resistenza:
+# l'impulso (6,4 kN·s) sta coi 2,9 kg di propellente a Isp 225 s; i Cd alti sono un numero di taratura (corpo da 70 mm con le alette)
 cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
-cd = [0.45, 0.50, 0.95, 0.90, 0.75, 0.65]
+cd = [0.45, 0.55, 1.40, 1.35, 1.15, 1.00]
 
 [[fasi]]                         # M115: espulsore 0,048 s a 3,3 kN; sostegno 5,8 s a 1,1 kN [M]
 durata_s = 0.048
@@ -23,7 +25,7 @@ spinta_n = 3300.0
 
 [[fasi]]
 durata_s = 5.8
-spinta_n = 800.0
+spinta_n = 1100.0                # [M] (0.82.1: era 800, tarata)
 
 [guida]
 tipo = "ir"

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(prizrak VERSION 0.82.0 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
+project(prizrak VERSION 0.82.1 LANGUAGES C CXX)   # 0.NODO.CORREZIONE; 1.0.0 alla fetta verticale completa (visione §16)
 
 # Motore di «Prizrak» (docs/00_VISIONE.md §16). Struttura ripresa da melchior-688:
 #   nucleo      simulazione deterministica a passo fisso, senza grafica né SDL
@@ -82,7 +82,7 @@ endif()
 
 enable_testing()
 add_executable(prove test/prove.cpp test/prove_nucleo.cpp test/prove_grafica.cpp test/prove_terreno.cpp test/prove_volo.cpp test/prove_radar.cpp test/prove_cockpit.cpp test/prove_armi.cpp
-  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp test/prove_pannelli.cpp test/prove_traffico_aereo.cpp test/prove_quadro_radar.cpp test/prove_controllore.cpp test/prove_fasi_volo.cpp test/prove_radio.cpp test/prove_voli_vivi.cpp test/prove_militari.cpp test/prove_prove.cpp test/prove_suolo.cpp test/prove_corpo.cpp test/prove_configurazione.cpp test/prove_autenticazione.cpp test/prove_struttura.cpp test/prove_danno.cpp test/prove_carta.cpp test/prove_immagine.cpp test/prove_regia.cpp test/prove_editor.cpp test/prove_addestramento.cpp test/prove_awacs.cpp test/prove_balistica.cpp test/prove_effetti.cpp test/prove_carico.cpp test/prove_aggancio.cpp test/prove_guidate.cpp test/prove_sensori.cpp test/prove_cannone.cpp test/prove_radar_bordo.cpp test/prove_hud_zone.cpp test/prove_radar_d42.cpp test/prove_aria_aria.cpp test/prove_nato.cpp test/prove_nato_schema.cpp test/prove_nato_sensi.cpp test/prove_nato_volo.cpp test/prove_nato_nel_volo.cpp test/prove_nato_foto.cpp)
+  test/prove_armi_scena.cpp test/prove_missione.cpp test/prove_mfd.cpp test/prove_replay.cpp test/prove_rotta.cpp test/prove_sistemi.cpp test/prove_hud.cpp test/prove_pannelli.cpp test/prove_traffico_aereo.cpp test/prove_quadro_radar.cpp test/prove_controllore.cpp test/prove_fasi_volo.cpp test/prove_radio.cpp test/prove_voli_vivi.cpp test/prove_militari.cpp test/prove_prove.cpp test/prove_suolo.cpp test/prove_corpo.cpp test/prove_configurazione.cpp test/prove_autenticazione.cpp test/prove_struttura.cpp test/prove_danno.cpp test/prove_carta.cpp test/prove_immagine.cpp test/prove_regia.cpp test/prove_editor.cpp test/prove_addestramento.cpp test/prove_awacs.cpp test/prove_balistica.cpp test/prove_effetti.cpp test/prove_carico.cpp test/prove_aggancio.cpp test/prove_guidate.cpp test/prove_sensori.cpp test/prove_cannone.cpp test/prove_radar_bordo.cpp test/prove_hud_zone.cpp test/prove_radar_d42.cpp test/prove_aria_aria.cpp test/prove_nato.cpp test/prove_nato_schema.cpp test/prove_nato_sensi.cpp test/prove_nato_volo.cpp test/prove_nato_nel_volo.cpp test/prove_nato_foto.cpp test/prove_nato_aim.cpp test/prove_nato_caccia.cpp)
 target_include_directories(prove SYSTEM PRIVATE terzi/doctest)
 target_link_libraries(prove PRIVATE scene)
 target_compile_definitions(prove PRIVATE PRIZRAK_DATI="${PRIZRAK_DATI}")

@@ -67,7 +67,10 @@ void Effetti::fiamma(double x, double y, double z) {
     p.x = x;
     p.y = y;
     p.z = z;
-    p.durata = 1.0 / 60.0;   // un passo: la scena la rimette a ogni passo finché il motore brucia
+    // Un passo e mezzo: la scena la rimette a ogni passo finché il motore brucia. Con un passo giusto (fino alla 0.82.0) moriva nel passo() dello stesso
+    // passo in cui nasceva, prima di qualunque disegno: fiamme dei missili e traccianti non si vedevano mai (0.82.1). Solo disegno: chi legge le
+    // particelle per la simulazione (il fumo davanti al cercatore TV) salta le fiamme
+    p.durata = 1.5 / 60.0;
     p.r0 = p.r1 = 2.0;
     p_.push_back(p);
 }

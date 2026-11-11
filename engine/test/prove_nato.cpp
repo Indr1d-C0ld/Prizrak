@@ -53,12 +53,14 @@ TEST_CASE("nato: le armi nuove si leggono, col formato del nodo 82: aspetto, fum
 
 TEST_CASE("nato: velocità, portata e tempo di volo d'ogni missile contro i numeri del dossier 30") {
     const double a = isa(9000.0).a, a0 = isa(0.0).a;
-    // aria-aria: lanciati a Mach 0,9 a 9000 m contro un bersaglio di fronte
+    // aria-aria: lanciati a Mach 0,9 a 9000 m contro un bersaglio di fronte. Dalla 0.82.1 i limiti di velocità sono quelli che il motore delle
+    // fonti dà da questo lancio subsonico: «Mach 4» dell'AIM-7 e dello Sky Flash è il massimo da un lancio supersonico in quota, non questo
+    // (le fonti, le condizioni e le prove fini: prove_nato_aim.cpp)
     struct Riga {
         const char* id;
         double mach_min, mach_max, km, t_max;
     };
-    for (const Riga& r : {Riga{"aim9l", 2.5, 3.6, 8.0, 25.0}, Riga{"aim9m", 2.5, 3.6, 8.0, 25.0}, Riga{"aim7f", 3.0, 4.3, 30.0, 50.0}, Riga{"aim7m", 3.0, 4.3, 30.0, 50.0}, Riga{"skyflash", 3.0, 4.3, 20.0, 40.0}}) {
+    for (const Riga& r : {Riga{"aim9l", 2.5, 3.6, 8.0, 25.0}, Riga{"aim9m", 2.5, 3.6, 8.0, 25.0}, Riga{"aim7f", 2.6, 3.4, 30.0, 50.0}, Riga{"aim7m", 2.6, 3.4, 30.0, 50.0}, Riga{"skyflash", 2.4, 3.0, 20.0, 40.0}}) {
         const std::string id = r.id;
         CAPTURE(id);
         const DatiArma d = arma(r.id);
@@ -79,8 +81,8 @@ TEST_CASE("nato: velocità, portata e tempo di volo d'ogni missile contro i nume
         const double a11 = isa(11000.0).a;
         const Volo alto = vola(arma("aim7f"), {0, 0, 11000}, {0, 1.4 * a11, 0}, {0, 45000, 11000}, {0, -270, 0});
         MESSAGE("AIM-7F da Mach 1,4 a 11 000 m: Mach massimo " << alto.v_max / a11 << ", a segno a 45 km in " << alto.t << " s");
-        CHECK(alto.v_max / a11 >= 3.6);   // Mach 4 [A], valore tondo
-        CHECK(alto.v_max / a11 <= 4.4);
+        CHECK(alto.v_max / a11 >= 3.3);   // Mach 4 [A] è il massimo: da Mach 1,4 il Mk 58 porta a Mach 3,5 (0.82.1; a Mach 4 da Mach 2: prove_nato_aim.cpp)
+        CHECK(alto.v_max / a11 <= 3.9);
         CHECK(alto.esito == EsitoOrdigno::esploso_prossimita);
         // 70 km frontali in quota «in condizioni ottimali» [M]: il bersaglio viene incontro supersonico
         const Volo lungo = vola(arma("aim7f"), {0, 0, 11000}, {0, 1.4 * a11, 0}, {0, 70000, 11000}, {0, -1.2 * a11, 0});

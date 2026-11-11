@@ -9,17 +9,17 @@ data_servizio = "1983"           # consegne dal 1983 [A]
 apertura_m = 0.63
 lanciatore = "rotaia"
 fumo = "ridotto"                 # Mk 36 Mod 11 a fumo ridotto [A]
-massa_kg = 85.5
-massa_vuota_kg = 59.0            # STIMA
+massa_kg = 86.6                  # 191 lb [A], come l'L (0.82.1)
+massa_vuota_kg = 60.1            # STIMA, come l'L
 diametro_m = 0.127
 lunghezza_m = 2.87
 
 cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
-cd = [0.45, 0.50, 1.30, 1.35, 1.05, 0.85]   # come l'L: STIMA [B] tarata
+cd = [0.50, 0.55, 1.45, 1.50, 1.20, 0.98]   # come l'L: STIMA [B] tarata (0.82.1: vedi aim9l.toml)
 
 [[fasi]]
 durata_s = 5.0
-spinta_n = 12500.0               # [B], come l'L
+spinta_n = 11832.0               # 2660 lb [A] «low smoke» (USAF Weapons File 1984), come l'L
 
 [guida]
 tipo = "ir"
@@ -50,4 +50,4 @@ raggio_m = 7.0                   # STIMA [B]
 armamento_s = 0.5
 autodistruzione_s = 60.0
 
-fonti = ["dossier 30 §3.1", "dossier 30 §10.2", "[DS-M9]", "[AF-AIM9]", "[KOPP-AIM9]"]
+fonti = ["dossier 30 §3.1", "dossier 30 §10.2", "[DS-M9]", "[AF-AIM9]", "[KOPP-AIM9]", "[WF84]", "[NSN-MK36]", "correzione 0.82.1"]

@@ -194,6 +194,32 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Prestazioni degli AIM e i caccia nel volo vero (correzione 0.82.1)
+
+Piano in `docs/07_progetto_armi_e_balistica.md` §6 «Correzione 0.82.1»; catalogo D52, D53, D54, Q4. Manuale: volume 2, §E4.9.3 (la tabella e il paragrafo nuovo sulle velocità) e §E4.9.4 (due paragrafi nuovi), A1 (la regola); volume 3, capitolo 7 (una frase). **Nessun tasto nuovo.** Regola **`correzioni_0821`**, spenta per i nastri < 0.82.1, non scritta sul nastro; nessun bit nuovo.
+
+**I missili dei caccia contro le fonti (Q4).** Ricerca in rete, con gli indirizzi nella consegna. Le velocità delle schede («Mach 2,5+», «Mach 4») sono massimi senza condizioni: il motore dà un incremento sopra la velocità di lancio. Le prove di prima le confrontavano con un lancio a Mach 0,9 a 9000 m; ora provano l'incremento, il massimo al limite di lancio, il motore e le portate (`prove_nato_aim.cpp`, tre casi).
+
+| | Prima (0.82.0) | Ora | Fonte |
+|---|---|---|---|
+| AIM-9L/M, motore | 12,5 kN × 5,0 s [B]; 85,5 kg | **11,83 kN (2660 lb) × 5,0 s; 86,6 kg (191 lb)** | [A] USAF *Weapons File* 1984; durata [A] schede NSN del Mk 36 |
+| AIM-9L/M, velocità da Mach 0,9 | Mach 2,74 al mare, 3,45 a 9000 m | **Mach 2,55 al mare, 2,94 a 5000 m, 3,25 a 9000 m** (+1,65, +2,04, +2,35) | «circa Mach 2 sopra il lancio» [B]; «Mach 2,5+» [A] tondo |
+| AIM-7F/M, motore | 25,6 kN × 4,5 s + 4,5 kN × 11 s [B] | **25,58 kN (5750 lb) × 4,5 s + 4,53 kN (1018 lb) × 11 s** | [A] *Weapons File* 1984: gli stessi numeri, ora con la fonte |
+| AIM-7F/M, velocità | Mach 3,12 da 0,9; 3,70 da 1,4 (Cd abbassati) | **Mach 2,94 da 0,9 a 9000 m; 3,52 da 1,4; 4,07 da Mach 2,0 a 12 000 m** (Cd del dossier) | Mach 4 [A] è il massimo; limite di lancio Mach 2,5 [A] |
+| AIM-7F/M, tempo di volo | 60 s STIMA | **75 s** [B] | scheda di forum che cita le SMC del 1976–77 |
+| Sky Flash, motore | 47 kN × 3,0 s STIMA; 60 kg di propellente | **33,8 kN (7600 lb) × 2,9 s; 41,5 kg** | [A] *Weapons File* 1984 per l'AIM-7E-2 (stessi motori [M]) |
+| Sky Flash, velocità | Mach 3,66 da 0,9 | **Mach 2,71 da 0,9 a 9000 m; 4,03 da Mach 2,2 a 12 000 m** | Mach 4 [M] è il massimo; limite di lancio dell'E-2 Mach 2,2 [A] |
+| Sky Flash, portate | 31 km a 9000 m in 28,9 s | **31 km a 9000 m in 34,8 s; 26 km a 1500 m in 33,5 s** | 17 e 14 miglia [M]; 40 s di volo [A]/[M] |
+| Redeye | 800 N, 518 m/s | **1100 N [M], 570 m/s** (Mach 1,68), Cd tarato | Designation Systems |
+
+Il Patriot è rimasto com'è (84 kN, 1237 m/s): i 108 kN [B] della fonte stanno col «Mach 5» di Designation Systems (1554 m/s nel gioco), gli 84 kN col «Mach 3–3,5» delle altre: da decidere, perché cambia quanto è pericoloso. Il peso del propellente dei tre AIM resta STIMA.
+
+**I caccia dentro il volo (D52).** `prove_nato_caccia.cpp`, quattro casi, tre che girano sempre: la coppia d'allarme arriva, identifica e scorta in pace senza sparare; presa a cannonate dal Prizrak, uno rientra danneggiato e l'altro risponde con un AIM-9M per autodifesa (fallisce se la coppia non arriva in venti minuti); in allerta l'E-3 colpito lascia l'orbita, e dopo un attacco i SAM passano da TIGHT a FREE dentro il volo; un colpo delle armi individuali fa danno ai sistemi (5 corse su 24). Il caso lungo di `prove_nato_foto.cpp`, che avvisava invece di fallire, è stato tolto. **Perché la coppia non arrivava:** nella prova il Prizrak non girava in cerchio (`comando_circuito` senza un punto non fa niente) e volava dritto a sud per 400 km; e la guida da terra perdeva la coppia quando il quadro cambiava numero alla traccia, inseguendo una velocità di traccia di decine di km/s. Il secondo è un difetto, corretto dietro la regola (`ReazioneAerea::guarda`): la pratica passa alla traccia nuova lì vicino e una velocità sopra i 1200 m/s non si prende.
+
+**Altro.** Le fiamme (`Effetti::fiamma`) duravano un passo giusto e morivano prima di qualunque disegno: fiamme dei missili e traccianti non si vedevano mai; ora un passo e mezzo (solo disegno). `VoloProva::prova_vista_soggetto` e `prova_vista_da`: la vista esterna che guarda un punto, per le istantanee (solo disegno). Due lanci dell'I-HAWK nello stesso passo hanno ognuno il suo lanciatore nella lista di chi ha sparato (dietro la regola; non provato da un caso suo).
+
+**Impronta del pilota di prova: `B11DD66B7D36DB3C`, invariata** (28 776 passi, PARZIALE 3, 479,6 s), con la regola accesa: in «Porta aperta» nessun caccia NATO lancia e nessuna pratica cambia traccia. **Nastri fedeli**: i 23 di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz`. **Prove: 702** (696 alla 0.82.0: tre in `prove_nato_aim.cpp`, quattro in `prove_nato_caccia.cpp`, una tolta da `prove_nato_foto.cpp`).
+
 ### Armi e reazione NATO (nodo 82, 0.82.0)
 
 Piano in `docs/07_progetto_armi_e_balistica.md` §6 «Nodo 82»; dossier 30 per intero, 23 §3 e §8.1, 31, 04 §2 e §4, 06 §3; catalogo B82, B7, B9, B10, B11, D19 (parte NATO), D37, D43, D49, C10 (parte NATO), Q4. Manuale: volume 1, capitolo 10 (**§10.11 nuovo**), capitolo 5 (§5.10), capitolo 12 (§12.5); volume 2, capitolo E4 (**§E4.9 nuovo**), A1 (la regola), E1 e D3 (un'aggiunta ciascuno); volume 3, capitolo 5 (due paragrafi nuovi); indici e glossario. **Nessun tasto nuovo**: appendice A, mascherina e scheda dei comandi sono quelle di prima.

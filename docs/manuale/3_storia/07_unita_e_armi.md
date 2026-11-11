@@ -199,7 +199,11 @@ mai i tedeschi.
 **I missili dei caccia** (dossier 30 §3). L'**AIM-9L** Sidewinder (1977) fu il primo infrarosso americano che vedeva un
 aereo anche di fronte; l'**AIM-9M**, consegnato dal 1983, resiste meglio ai bengala. L'**AIM-7F** e l'**AIM-7M**
 Sparrow, quest'ultimo dal 1982, sono a guida radar semiattiva, come l'R-27R. Lo **Sky Flash** britannico è uno Sparrow
-con un cercatore nuovo, sui Phantom dal 1978. — Tutti *in arrivo*, nodo 82.
+con un cercatore nuovo, sui Phantom dal 1978. — Tutti ***nel gioco*** dalla 0.82.
+Le velocità delle schede («Mach 2,5+» per il Sidewinder, «Mach 4» per lo Sparrow) sono massimi senza condizioni: un motore a
+razzo dà un incremento sopra la velocità dell'aereo che lancia, circa Mach 2 per tutti e tre, e a Mach 4 lo Sparrow arriva
+solo lanciato da un caccia supersonico in quota ([A] per le spinte e i limiti di lancio, *Weapons File* dell'USAF, 1984;
+il conto è nel volume 2, §E4.9.3).
 
 ### Gli elicotteri
 

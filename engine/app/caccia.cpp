@@ -17,6 +17,7 @@ constexpr double ORDINE_NATO_S = 60.0, ORDINE_NATO_PIU_S = 60.0, ORDINE_PATTO_S 
 constexpr double V_MINIMA_SOSPETTA = 25.0;    // sotto, è una nuvola o un uccello: §3.9
 constexpr double ETA_MINIMA_S = 180.0;        // un eco falso dura 30–180 s (data/radar): chi resta sul quadro di più è qualcosa. STIMA, §3.9: «spesso barca, eco, meteo»
 constexpr double VIVA_S = 300.0;              // persa tanto, la pratica si chiude: §3.15, Rust
+constexpr double TRACCIA_SPARITA_S = 3.0, STESSA_PRATICA_M = 8000.0, DEVIAZIONE_M_S = 100.0, NATA_PRIMA_S = 5.0, V_MASSIMA_TRACCIA = 1200.0;   // 0.82.1: dopo quanto una traccia è sparita; quanto vicino a dove sarebbe la nuova è la stessa, e quanto si allarga col tempo; quanto prima della sparizione può essere nata; oltre che velocità non è un aereo. STIME
 constexpr double GCI_NATO_S = 20.0, GCI_PATTO_S = 30.0;   // ogni 10–30 s, ogni 10–60 s: §5.8
 constexpr int PRATICHE_MAX = 2;               // per parte, in aria insieme: STIMA
 constexpr double VISTA_GIORNO_M = 5000.0, VISTA_NOTTE_SPENTO_M = 400.0, VISTA_NOTTE_ACCESO_M = 8000.0;   // §3.3: 5–10 s per identificare; §6.8. STIME
@@ -108,7 +109,29 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
     for (const Sospetto& s : lista) {
         // con la tensione alta si guarda prima: i falsi allarmi costano meno di una sorpresa
         const double eta = tensione_ >= 1.0 ? ETA_MINIMA_S / 3.0 : ETA_MINIMA_S;
-        if (std::hypot(s.vx, s.vy) < V_MINIMA_SOSPETTA || t - s.t_prima < eta) continue;
+        bool gia_sua = false;
+        if (correzioni_0821_) {
+            // 0.82.1: il quadro ha perso la traccia e ne ha una nuova lì vicino, con un altro numero. Per chi guida è la stessa: la pratica passa al numero
+            // nuovo, e chi è in aria resta su quella. Senza, la pratica moriva dopo VIVA_S, la coppia rientrava e ne partiva un'altra da un'altra base
+            for (const Pratica& q : pratiche_) gia_sua = gia_sua || (q.patto == patto && q.aperta && q.numero == s.numero);
+            if (!gia_sua)
+                for (Pratica& q : pratiche_) {
+                    if (q.patto != patto || !q.aperta || t - q.t_visto < TRACCIA_SPARITA_S) continue;
+                    bool ancora = false;   // la sua traccia è ancora fra le sconosciute (in fondo alla lista, non ancora letta)? Allora non è sparita
+                    for (const Sospetto& w : lista) ancora = ancora || w.numero == q.numero;
+                    if (ancora) continue;
+                    // nata quando quella è sparita, o dopo: una traccia più vecchia lì vicino è un altro aereo
+                    if (s.t_prima < q.t_visto - NATA_PRIMA_S) continue;
+                    // e vicino a dove la vecchia sarebbe adesso: 8 km, più quel che un aereo può aver deviato (100 m/s) nel tempo passato. Il quadro
+                    // ci mette da uno a tre minuti a dire «sconosciuta» una traccia nuova, e intanto il bersaglio vola
+                    const double buio = t - q.t_visto;
+                    if (std::hypot(s.x - (q.x + q.vx * buio), s.y - (q.y + q.vy * buio)) > STESSA_PRATICA_M + DEVIAZIONE_M_S * buio) continue;
+                    q.numero = s.numero, q.id_vero = s.id_vero;
+                    gia_sua = true;
+                    break;
+                }
+        }
+        if (std::hypot(s.vx, s.vy) < V_MINIMA_SOSPETTA || (t - s.t_prima < eta && !gia_sua)) continue;
         // Pochi km oltre il confine non si alza nessuno: si conta. Nel 1985, in un anno, 6 violazioni e 93 avvicinamenti pericolosi (§3.7)
         {
             bool profondo = true;
@@ -141,7 +164,9 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
             pratiche_.push_back(q);
             p = &pratiche_.back();
         }
-        p->x = s.x, p->y = s.y, p->z = s.z, p->vx = s.vx, p->vy = s.vy, p->ha_quota = s.ha_quota;
+        p->x = s.x, p->y = s.y, p->z = s.z, p->ha_quota = s.ha_quota;
+        // 0.82.1: una traccia appena nata può avere una velocità impossibile (due battute di due radar a un istante di distanza): si tiene quella di prima
+        if (!correzioni_0821_ || std::hypot(s.vx, s.vy) <= V_MASSIMA_TRACCIA) p->vx = s.vx, p->vy = s.vy;
         p->t_visto = t;
     }
     for (Pratica& p : pratiche_) {

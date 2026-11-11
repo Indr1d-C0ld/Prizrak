@@ -661,6 +661,11 @@ public:
     void prova_lancio_aria(int bersaglio);
     void prova_modo_vicino(ModoVicino m) { modo_vicino_ = m; }
     void prova_vista(const std::string& v) { vista_ = v; }
+    // 0.82.1, per le istantanee delle prove: la vista esterna guarda quel punto (un missile, un pezzo che spara, un caccia) da quella distanza,
+    // da dietro e di lato rispetto al Prizrak, che resta sullo sfondo. Solo disegno: non tocca lo stato del volo. Distanza 0: spenta
+    void prova_vista_soggetto(std::array<double, 3> p, double distanza_m) { soggetto_ = p, soggetto_m_ = distanza_m; }
+    // la stessa, da un punto scelto dalla prova verso un altro (da dietro un pezzo che spara, lungo i traccianti). Solo disegno
+    void prova_vista_da(std::array<double, 3> da, std::array<double, 3> verso) { camera_prova_ = da, soggetto_ = verso, soggetto_m_ = -1.0; }
 
     // --- guidate aria-superficie (nodo 77, regola guidate_077; app/guidate.*, app/localizzatore.*, volo_guidate.cpp) ---
     // Il cercatore dell'arma scelta prima del lancio: TV (AGG. ARMA passa il punto della torretta) o laser dei missili (vede la macchia). Uno per arma
@@ -1376,6 +1381,8 @@ private:
     Cockpit cockpit_;
     std::string vista_ = "frontale";
     int inquadratura_ = 0;
+    std::array<double, 3> soggetto_{}, camera_prova_{};   // la vista di prova sul soggetto (0.82.1): solo disegno
+    double soggetto_m_ = 0.0;
     std::unique_ptr<Modello> mod_prizrak_, mod_kab_, mod_mim_;   // data/modelli/, se ci sono
     std::shared_ptr<Terreno> terreno_possesso_;   // la griglia è di tutti, i crateri di questo volo
     const Terreno& terreno_;

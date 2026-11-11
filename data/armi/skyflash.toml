@@ -10,17 +10,21 @@ apertura_m = 1.02                # [M]
 lanciatore = "eiettore_missili"
 fumo = "visibile"
 massa_kg = 193.0                 # [M]
-massa_vuota_kg = 133.0           # STIMA: ~60 kg di propellente
+massa_vuota_kg = 151.5           # STIMA: 41,5 kg di propellente (Isp 241 s con l'impulso sotto); era 133 (60 kg, per una spinta inventata)
 diametro_m = 0.203               # [M]
 lunghezza_m = 3.68               # [M]
 ritardo_accensione_s = 0.3       # STIMA
 
+# Motore e velocità (correzione 0.82.1, ricerca in rete: correzione_0821_consegna.md §3). Lo Sky Flash ha la cellula e i motori dell'AIM-7E-2
+# (Rocketdyne Mk 38 Mod 4, Bristol Aerojet Mk 52 Mod 2 [M]). «Mach 4» [M] è il massimo: il motore dà circa Mach 1,8 sopra il lancio, e a Mach 4
+# si arriva solo dal limite di lancio dell'E-2 (Mach 2,2 [A]). Nel gioco: Mach 2,71 da Mach 0,9 a 9000 m; 4,03 da Mach 2,2 a 12 000 m.
+# Portate [M]: 31 km a 9000 m in 34,8 s e 26 km a 1500 m in 33,5 s, di fronte a un bersaglio a Mach 0,9, dentro i 40 s.
 cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
-cd = [0.40, 0.42, 0.85, 0.80, 0.55, 0.42, 0.36]   # come l'AIM-7F: STIMA [B]
+cd = [0.40, 0.42, 0.85, 0.80, 0.55, 0.42, 0.36]   # come l'AIM-7F (stessa cellula): STIMA [B] del dossier 30
 
-[[fasi]]                         # «spinta e planata, combustione di 3 s» [M]; la spinta è STIMA [B]
-durata_s = 3.0
-spinta_n = 47000.0
+[[fasi]]                         # spinta e planata [M]: 7600 lb per 2,9 s [A] per l'AIM-7E-2 (USAF Weapons File 1984). Era 47 kN × 3 s, STIMA
+durata_s = 2.9
+spinta_n = 33806.0
 
 [guida]
 tipo = "sar"
@@ -36,7 +40,7 @@ portata_min_m = 1500.0           # STIMA
 portata_max_m = 31000.0          # a 9000 m; 26 km a 1500 m [M]
 quota_min_m = 75.0               # dall'alto contro un bersaglio a 75 m [M]
 quota_max_m = 21000.0
-tempo_volo_max_s = 40.0          # [M]
+tempo_volo_max_s = 40.0          # [M] Sky Flash; [A] per l'AIM-7E-2 («MAX TOF 40 SEC», Weapons File 1984)
 inganno = ["chaff", "disturbo"]  # dato per il nodo 83
 
 [testata]
@@ -52,4 +56,4 @@ raggio_m = 12.0                  # STIMA
 armamento_s = 0.8
 autodistruzione_s = 40.0
 
-fonti = ["dossier 30 §3.3", "[WP-SKYFLASH]"]
+fonti = ["dossier 30 §3.3", "[WP-SKYFLASH]", "[WF84]", "correzione 0.82.1"]
