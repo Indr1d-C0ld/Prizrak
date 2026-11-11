@@ -38,6 +38,7 @@ struct DatiAriaAria {
     int zona_ogni_passi = 60;
     double zona_passo_s = 1.0 / 60.0, manovra_g = 6.0, margine = 0.97;
     double danno_per_raggio = 1.2;
+    double v_guida_min_mach = 0.0;   // 0.83 (D56): sotto, a motore spento, il missile non guida più. 0: nessun limite, come alla 0.82.1. Lo dà il volo con la regola
     std::vector<DatiMissileAA> missili;
     const DatiMissileAA* trova(const std::string& id) const;
     static DatiAriaAria carica(const std::string& percorso);   // lancia std::runtime_error
@@ -56,6 +57,10 @@ struct VistaCercatore {
 // contro una soglia tarata sulla portata d'aggancio in coda del missile nelle condizioni di riferimento dell'IRST. Sole, nubi, terreno, fondo caldo
 VistaCercatore vede_ir(const DatiMissileAA& m, const FirmeIR& firme, const DatiIrst& aria, const std::array<double, 3>& pos, const std::array<double, 3>& asse,
                        double limite_deg, const SorgenteIR& s, const AmbienteIrst& a);
+// 0.83: quanto vale per quel cercatore una sorgente che è un punto con la sua intensità (un bengala), in volte la soglia: la stessa legge di
+// contrasto, senza aspetto e senza Sole. Chi chiama guarda da sé campo, terreno e nubi
+double rapporto_ir_punto(const DatiMissileAA& m, const DatiIrst& aria, const std::array<double, 3>& pos, const std::array<double, 3>& punto, double intensita_w_sr,
+                         const AmbienteIrst& a);
 // fin dove aggancia quell'intensità nelle condizioni di riferimento, contro il cielo (per le prove e per il manuale)
 double portata_aggancio_ir_km(const DatiMissileAA& m, const DatiIrst& aria, double intensita_w_sr);
 
@@ -103,7 +108,7 @@ struct EsitoVoloAA {
 // Il missile del gioco fatto volare da quel punto con quella velocità (già con l'espulsione, se c'è) contro un bersaglio che va dritto, o che dal
 // lancio vira via a `manovra_g` in orizzontale finché non lo ha in coda. Il cercatore tiene sempre: è la previsione del calcolatore
 EsitoVoloAA vola_missile(const DatiArma& d, const std::array<double, 3>& pos, const std::array<double, 3>& vel, const std::array<double, 3>& pos_b,
-                         const std::array<double, 3>& vel_b, double manovra_g, const Ambito& amb, double passo_s);
+                         const std::array<double, 3>& vel_b, double manovra_g, const Ambito& amb, double passo_s, double v_guida_min_mach = 0.0);
 struct ZonaLancio {
     bool valida = false;
     double max_m = 0.0, max2_m = 0.0, min_m = 0.0;   // Dр макс, Dр2 макс, Dр мин

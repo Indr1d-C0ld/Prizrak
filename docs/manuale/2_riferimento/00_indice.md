@@ -20,7 +20,7 @@ STIME, limiti noti, casi di prova.
 | D1 | [Balistica: tutto ciò che cade o si spara](D1_balistica.md) | dossier 29, 31 §7.3, 17, 33 | scritto alla 0.73.0, aggiornato alla 0.79.0: balistica comune, indice col vento misurato, guidate aria-superficie, localizzatore, cannone GSh-301 e i suoi proietti (§D1.3.9); dalla 0.81.0 la guida `ir` col riferimento e i missili aria-aria tarati (capitolo D3) |
 | D2 | [Spolette, impatto e penetrazione](D2_spolette_impatto.md) | dossier 16 §2.9, 29 §6–§8, 31 §7.4 | scritto alla 0.73.0, riletto alla 0.77.0 |
 | D3 | [Aria-aria: missili, cercatori, zone di lancio](D3_aria_aria.md) | dossier 29 §4, §13, 33 §3.3–§3.6, 17 §1.2, 06 §5 | scritto alla 0.81.0: R-27R, R-73, R-60M, il trapezio (finzione dichiarata) e l'eiettore, il cercatore infrarosso, l'illuminazione, le zone misurate col missile del gioco, l'esito sull'aereo, le portate misurate contro le tabelle |
-| D4 | Contromisure | dossier 03 §5, 06 §6 | da scrivere col nodo 83 |
+| D4 | [Contromisure](D4_contromisure.md) | dossier 31 §6, 06 §6, 02 §4 e §7, 16 §2.5–§2.6 | scritto alla 0.83.0: bengala e chaff nel mondo, il cercatore sul baricentro e le tre classi, la nube nella cella dei radar, il disturbatore e chi punta il disturbo, l'avvisatore di lancio, chi le vede, la tabella di che cosa funziona contro che cosa; la velocità minima di guida e il soffio con la durata |
 | E1 | [Danni: testate, schegge, componenti, fuoco](E1_danni.md) | dossier 16, 27, 29 §5.6, 31 | scritto, 0.74.0 |
 | E2 | [Meteo e termico](E2_meteo.md) | dossier 07 | scritto, 0.72.6 |
 | E3 | [Terreno e dati geografici](E3_terreno.md) | dossier 08, `docs/01_tavole_di_prova.md` | scritto, 0.72.6 |

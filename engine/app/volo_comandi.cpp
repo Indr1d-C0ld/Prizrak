@@ -59,6 +59,9 @@ void VoloProva::azzera_comandi() {
 void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     s.posizioni = &posizioni_;
     s.ppr = ppr_, s.ppi = ppi_;
+    s.avviso_lancio = avviso_lancio() && passi_ / 15 % 2 == 0;   // 0.83: la spia ПУСК lampeggia
+    s.disturbo_emette = cm_attive() && cm_.emette();
+    s.disturbo_pronto = cm_attive() && (cm_.stato_disturbo() == StatoDisturbo::attesa || cm_.stato_disturbo() == StatoDisturbo::emette);
     s.carrello_giu = carrello_giu_;
     s.o2_bar = o2_bar_;
     s.o2_flusso = o2_passa() && std::fmod(static_cast<double>(passi_) / 60.0, 4.0 - 2.0 * std::clamp((aereo_.nz() - 1.5) / 5.0, 0.0, 1.0)) < 1.2;
@@ -146,6 +149,10 @@ std::optional<VoloProva::Punto> VoloProva::punto_guida() const {
 void VoloProva::lancio_contromisure(bool chaff, bool bengala) {
     static constexpr int SALVE[4] = {1, 2, 4, 8};
     const int n = SALVE[std::clamp(strumenti().posizione("salva"), 0, 3)];
+    if (cm_attive()) {   // 0.83: le cartucce escono davvero (volo_contromisure.cpp)
+        cm_salva(chaff, bengala, n);
+        return;
+    }
     if (chaff) ppr_ = std::max(ppr_ - n, 0);
     if (bengala) ppi_ = std::max(ppi_ - n, 0);
     annota("CONTROMISURE: PPR " + std::to_string(ppr_) + ", PPI " + std::to_string(ppi_) + ". I MISSILI NON LE SENTONO ANCORA");
@@ -299,7 +306,7 @@ void VoloProva::suoni(StatoSuoni& s) {
     // legge sull'HUD). Un suono che manca il miscelatore lo salta
     if (voce_.detta() != voce_sentita_) {
         voce_sentita_ = voce_.detta();
-        static constexpr const char* SUONI[] = {"voce_lancio_consentito", "voce_aggancio_perso", "voce_cannone_pausa", "voce_cannone_caldo", "voce_sportello_bloccato", "voce_acqua_finita", "voce_munizioni_quarto", "voce_radar_emette"};
+        static constexpr const char* SUONI[] = {"voce_lancio_consentito", "voce_aggancio_perso", "voce_cannone_pausa", "voce_cannone_caldo", "voce_sportello_bloccato", "voce_acqua_finita", "voce_munizioni_quarto", "voce_radar_emette", "voce_lancio_visto"};
         const int f = voce_.adesso();
         if (f >= 0 && !schianto_) {
             s.eventi.push_back({"cicalino", 0.35});
@@ -559,7 +566,10 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     }
     if (id == "man_bengala") lancio_contromisure(false, true);
     if (id == "man_chaff") lancio_contromisure(true, false);
-    if (id == "lancio") lancio_contromisure(true, true);
+    if (id == "lancio") {
+        if (cm_attive()) cm_programma();   // 0.83: parte il programma scelto, come col tasto (bit 60)
+        else lancio_contromisure(true, true);
+    }
     if (id == "man_radio") {
         // la leva SILENZIO alzata: il tasto non fa niente
         if (radio_silenzio()) annota("RADIO: SILENZIO INSERITO, IL TASTO NON EMETTE");
@@ -574,6 +584,13 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         const auto sb = sottobande_localizzatore(carico_montato_);
         const int k = localizzatore_acceso();
         annota(k == 0 ? std::string("LOCALIZZATORE: SPENTO") : "LOCALIZZATORE: " + (k == 3 ? "SOTTOBANDE " + sb[0] + " E " + sb[1] : "SOTTOBANDA " + sb[static_cast<std::size_t>(k - 1)]));
+    } else if (cm_attive() && id == "progr") {
+        const DatiProgramma& g = cm_.dati().programmi[static_cast<std::size_t>(programma_cm())];
+        annota("PROGRAMMA " + std::to_string(programma_cm() + 1) + ": " + std::to_string(g.salve) + (g.salve == 1 ? " SALVA" : " SALVE OGNI " + numero(g.intervallo_s, 1) + " S") +
+               (programma_cm() == 3 && cm_.dati().automatico ? ", E I BENGALA DA SÉ ALL'AVVISO DI LANCIO" : ""));
+    } else if (cm_attive() && id == "disturbo") {
+        static constexpr const char* D[3] = {"DISTURBO: SPENTO", "DISTURBO: ATTESA, SI SCALDA E NON EMETTE", "DISTURBO: INGANNO. RIPETE I RADAR DI TIRO IN BANDA: CHI ASCOLTA LO SENTE"};
+        annota(D[std::clamp(pannello("disturbo"), 0, 2)]);
     } else if (id == "progr" || id == "disturbo" || id == "localizz") non_collegato(id == "progr" ? "PROGRAMMA" : id == "disturbo" ? "DISTURBO" : "LOCALIZZATORE");
     if (id == "spo_vol") {
         static constexpr const char* VOLUME[3] = {"SPO-15: VOLUME A ZERO, IN CUFFIA NON SI SENTE", "SPO-15: VOLUME A METÀ", "SPO-15: VOLUME AL MASSIMO"};
@@ -709,6 +726,8 @@ std::string VoloProva::lettura(const std::string& id) const {
     if (id == "nav_riga1") return s.nav_riga[0];
     if (id == "nav_riga2") return s.nav_riga[1] + ". LA DERIVA VERA SI SCOPRE CON UN FIX";
     if (id == "emissione") return s.radar_emette ? "IL RADAR EMETTE: CHI ASCOLTA TI SENTE" : "IL RADAR NON EMETTE";
+    if (id == "pusk") return avviso_lancio() ? "PUSK: UN LANCIO DIETRO DI TE" : "PUSK: NESSUN LANCIO VISTO";
+    if (id == "dist_emette") return s.disturbo_emette ? "IL DISTURBATORE EMETTE: RIPETE UN RADAR CHE TI AGGANCIA" : s.disturbo_pronto ? "IL DISTURBATORE È PRONTO E TACE" : "IL DISTURBATORE È SPENTO, O SI SCALDA";
     if (id == "iff_emette") return "IL PAROL' ACCESO RISPONDE A CHI INTERROGA DEI NOSTRI: RISPONDENDO EMETTE";
     if (id == "pronta") return s.torretta_fuori ? "TORRETTA FUORI" : "TORRETTA DENTRO";
     if (id == "raffr") return "LASER E SENSORE: " + s.sensore_raffr;
@@ -764,6 +783,8 @@ std::string VoloProva::funzione_strumento(const std::string& id) {
         {"nav_riga1", "CALCOLATORE: IL PROSSIMO PUNTO, LA DISTANZA E IL TEMPO. MANUALE 2.9"},
         {"nav_riga2", "CALCOLATORE: CON CHE COSA SA DOVE SEI. MANUALE 2.9"},
         {"emissione", "SPIA DI EMISSIONE DEL RADAR. OGNI EMISSIONE SI PAGA. MANUALE 2.6"},
+        {"pusk", "PUSK, L'AVVISATORE DI LANCIO: VEDE LA FIAMMA D'UN MISSILE DIETRO DI TE. NON VEDE DAVANTI, NÉ UN MISSILE A MOTORE SPENTO. MANUALE 10.12"},
+        {"dist_emette", "SPIA DEL DISTURBATORE: VERDE PRONTO, ROSSA EMETTE. CHI TI AGGANCIA SA DOVE SEI. MANUALE 10.12"},
         {"iff_emette", "IFF. MANUALE 2.9"},
         {"pronta", "SPIA DELLA TORRETTA. MANUALE 2.9"},
         {"raffr", "SPIA DEL CALORE DEL LASER. MANUALE 2.9"},
@@ -796,12 +817,12 @@ std::string VoloProva::aiuto_pannello(const std::string& zona) {
         {"manette", "MANETTE: LE POSIZIONI, IL FERMO DEL POSTBRUCIATORE E SEI TASTI. MANUALE 2.5"},
         {"avviamento", "AVVIAMENTO DEI MOTORI. MANUALE 2.5 E 3.6"},
         {"carburante_pompe", "POMPE E SEQUENZA: QUALI SERBATOI ARRIVANO AI MOTORI. MANUALE 2.5"},
-        {"contromisure", "CONTROMISURE: CHAFF E BENGALA. I MISSILI NON LE SENTONO ANCORA. MANUALE 2.9"},
+        {"contromisure", "CONTROMISURE: CHAFF E BENGALA. SALVANO L'AEREO E SI VEDONO DA LONTANO. MANUALE 2.9 E 10"},
         {"luci", "LUCI: DI NOTTE TI TRADISCONO. DA TENERE SPENTE IN MISSIONE. MANUALE 2.7"},
         {"radio", "RADIO R-862: ASCOLTA I 20 CANALI DELLA SCHEDA E IL SOCCORSO. MANUALE 12.1.5"},
         {"navigazione_pnk", "NAVIGAZIONE: IL PUNTO DI ROTTA E LA CORREZIONE DELL'INERZIALE. MANUALE 2.5"},
         {"radar_pannello", "RADAR: IL RADAR METEO E IL RELYEF. CHI EMETTE SI FA SENTIRE. MANUALE 2.6 E 2.7"},
-        {"guerra_elettronica", "GUERRA ELETTRONICA: L'SPO-15. IL DISTURBO VERRÀ. MANUALE 2.9"},
+        {"guerra_elettronica", "GUERRA ELETTRONICA: L'SPO-15, IL DISTURBATORE, L'AVVISATORE DI LANCIO. MANUALE 2.9 E 10"},
         {"iff", "IFF PAROL': RISPONDE AI NOSTRI, COL CODICE DEL GIORNO SEI UN PROPRIO. MANUALE 12.1.5"},
         {"sensori_alimentazione", "SENSORI: TORRETTA, CANALE TERMICO, CALORE DEL LASER. MANUALE, CAPITOLO 7"},
         {"elettrico", "ELETTRICO: I GENERATORI E LA BATTERIA. L'AEREO È A COMANDI ELETTRICI. MANUALE 2.9"},
@@ -840,8 +861,8 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"manetta", "MANETTE: IL CLIC LE PORTA A QUELLA POSIZIONE. TENUTO, LE TRASCINI"},
         {"man_radar", "TASTO 1, RADAR: METTE IL RADAR METEO A EMETTERE O IN ATTESA. EMETTE: CHI ASCOLTA TI SENTE"},
         {"man_freno", "TASTO 2, AEROFRENO: TENUTO W SI APRE, AL CLIC RESTA APERTO. SOPRA I 1000 KM/H L'ARIA LO CHIUDE. APERTO, LA FIRMA SALE"},
-        {"man_bengala", "TASTO 3, BENGALA: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
-        {"man_chaff", "TASTO 4, CHAFF: UNA SALVA. I MISSILI NON LE SENTONO ANCORA"},
+        {"man_bengala", "TASTO 3, BENGALA: UNA SALVA, SUBITO. DI NOTTE SI VEDE A 30 KM"},
+        {"man_chaff", "TASTO 4, CHAFF: UNA SALVA, SUBITO. INGANNA CHI GUARDA IN DISTANZA, NON CHI FILTRA IN DOPPLER"},
         {"man_radio", "TASTO 5, RADIO: EMETTE SUL CANALE SCELTO, SE LA LEVA SILENZIO È ABBASSATA. CHI ASCOLTA TI SENTE"},
         {"man_campo", "TASTO 6, CAMPO DELLA TORRETTA: IN CICLO, COME SULLA PAGINA TV"},
         {"pompa_acc", "POMPA D'ACCENSIONE: SERVE AL PULSANTE AVVIO"},
@@ -851,9 +872,9 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"p3", "POMPA DI T2: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
         {"p4", "POMPA DI T3: SPENTA, QUEL CHE C'È DENTRO NON ARRIVA AI MOTORI"},
         {"seq_pompe", "SEQUENZA: AUT IN PROPORZIONE, MAN UN SERBATOIO ALLA VOLTA DA T0. È LA STESSA DELLA LEVA SEQ. SUI MOTORI"},
-        {"progr", "PROGRAMMA DELLE CONTROMISURE:" + std::string(NON_COLLEGATO) + "VERRÀ CON LE CONTROMISURE VERE"},
+        {"progr", "PROGRAMMA DEL LANCIO: 1 UNA SALVA, 2 DUE OGNI 2 S, 3 QUATTRO OGNI SECONDO, 4 OTTO OGNI MEZZO SECONDO E I BENGALA DA SÉ ALL'AVVISO DI LANCIO"},
         {"salva", "CARTUCCE PER SALVA: 1, 2, 4 O 8"},
-        {"lancio", "LANCIO: UNA SALVA DI CHAFF E BENGALA. I MISSILI NON LE SENTONO ANCORA"},
+        {"lancio", "LANCIO: PARTE IL PROGRAMMA SCELTO, CHAFF E BENGALA INSIEME. ANCHE COL TASTO BLOC MAIUSC"},
         {"navig", "LUCI DI NAVIGAZIONE: SPENTE, DEBOLI, FORTI. DI NOTTE TI VEDONO DA DECINE DI KM"},
         {"formaz", "LUCI DI FORMAZIONE: PER CHI VOLA CON TE. DA TERRA SI VEDONO POCO, MA SI VEDONO"},
         {"uv", "ULTRAVIOLETTO: FA BRILLARE LE SCALE DEGLI STRUMENTI. SPENTO, DI NOTTE NON LI LEGGI; ALTO, FUORI VEDI UN PO' MENO"},
@@ -875,7 +896,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"hud_setka", "СЕТ, LA GRIGLIA (СЕТКА) AL POSTO DELLA MIRA CALCOLATA, COME IL TASTO DELLA GRIGLIA"},
         {"hud_filtro", "Д/Н, FILTRO DELL'HUD: GIÙ GIORNO, SU NOTTE (SIMBOLOGIA PIÙ SCURA E SENZA IL BORDO). CAMBIA SOLO QUEL CHE SI VEDE"},
         {"terreno", "RELYEF: IL RADAR CHE SEGUE IL TERRENO. COL COPERCHIO CHIUSO È STACCATO, COME SULLA PAGINA AVI"},
-        {"disturbo", "DISTURBO:" + std::string(NON_COLLEGATO) + "VERRÀ CON LA GUERRA ELETTRONICA"},
+        {"disturbo", "DISTURBATORE: SPENTO, ATTESA (SI SCALDA IN UN MINUTO), INGANNO. ROMPE L'AGGANCIO DEI RADAR DI TIRO IN BANDA X, NON NASCONDE; CHI ASCOLTA LO SENTE"},
         {"localizz", "LOCALIZZATORE: SPENTO, LA PRIMA, LA SECONDA O TUTTE E DUE LE SOTTOBANDE MONTATE A TERRA. SENTE I RADAR ACCESI DAVANTI, ±30°, PER LA KH-58: MODO ПРГ SULL'HUD. NON EMETTE"},
         {"spo_vol", "VOLUME DELL'SPO-15 IN CUFFIA: DUE NOTE PER OGNI RADAR NUOVO, UN TRILLO MENTRE SI È AGGANCIATI. A 0 TACE"},
         {"test", "PROVA DELL'SPO-15: DICE SE RISPONDE"},

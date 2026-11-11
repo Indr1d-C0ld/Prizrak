@@ -1043,6 +1043,11 @@ void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettan
             selettore(p, x + 90, y + 50, 10, {"SP", "1", "2", "1+2"}, s.posizione("localizz"), "LOCALIZZ.");   // 0.77: spento, le sottobande montate a terra
             selettore(p, x + 144, y + 50, 8, {"0", "", "MAX"}, s.posizione("spo_vol"), "SPO-15", -90, 90);
             pulsante(p, x + 122, y + 74, 40, 12, "TEST");
+            // 0.83: l'avvisatore di lancio e il disturbatore
+            spia_tonda(p, x + 20, y + 80, ROSSO, s.avviso_lancio);
+            scritta(p, x + 28, y + 77, "PUSK", Allinea::sinistra);
+            spia_tonda(p, x + 66, y + 80, s.disturbo_emette ? ROSSO : VERDE, s.disturbo_emette || s.disturbo_pronto);
+            scritta(p, x + 74, y + 77, "DIST.", Allinea::sinistra);
         } else if (id == "iff") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "IFF PAROL'");
@@ -1524,6 +1529,8 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"guerra_elettronica", "localizz", 70, 30, 40, 40, T::rotante, 4, 0},   // 0.77: di serie spento
         {"guerra_elettronica", "spo_vol", 128, 30, 32, 38, T::rotante, 3, 1},
         {"guerra_elettronica", "test", 122, 74, 40, 12, T::pulsante},
+        {"guerra_elettronica", "pusk", 14, 74, 44, 12},
+        {"guerra_elettronica", "dist_emette", 60, 74, 48, 12},
         {"iff", "iff_modo", 16, 30, 40, 40, T::rotante, 3, 0},
         {"iff", "iff_codice", 72, 36, 50, 14, T::pulsante},
         {"iff", "iff_pericolo", 150, 28, 20, 40, T::leva, 2, 0},

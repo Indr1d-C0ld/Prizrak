@@ -1,4 +1,6 @@
 #include "difesa.hpp"
+
+#include "contromisure.hpp"
 #include "nato.hpp"
 
 #include "nucleo/testate.hpp"
@@ -496,6 +498,19 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
                               20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
             return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
         };
+        // 0.83: il disturbatore che ripete un radar: si sente come ogni altro emettitore, e chi lo sente lo riconosce per quello che è
+        const auto sente_disturbo = [&] {
+            if (!disturbo_) return false;
+            const double dx = a.x - p.x, dy = a.y - p.y, dz = a.z - p.z, r = std::max(std::sqrt(dx * dx + dy * dy + dz * dz), 1.0);
+            const double lambda = 0.299792458 / disturbo_->f_ghz;
+            const double pr = 10.0 * std::log10(disturbo_->potenza_w * 1000.0) + a.guadagno_dbi - disturbo_->perdite_db - 20.0 * std::log10(4.0 * std::numbers::pi * r / lambda);
+            return pr >= a.s_min_dbm && Radar::linea_di_vista(terreno_, a.x, a.y, a.z, p.x, p.y, p.z);
+        };
+        const bool disturbo = sente_disturbo();
+        if (disturbo) {
+            a.disturbo_s += 1.0;
+            if (a.disturbo_s >= a.identifica_s) a.disturbo_identificato = true;
+        }
         const bool radar = sente_radar();
         if (radar) {
             a.radar_s += 1.0;
@@ -503,7 +518,7 @@ void DifesaAerea::ascolta(double t, const BersaglioRadar& p) {
             if (a.radar_s >= a.identifica_s) a.radar_identificato = true;
         }
         // che cosa: il primo che si sente, nell'ordine di sempre (le prove lo scrivono)
-        const char* che = radar ? "il radar di bordo" : sente_meteo() ? "il radar meteo"
+        const char* che = disturbo ? "il disturbatore" : radar ? "il radar di bordo" : sente_meteo() ? "il radar meteo"
                           : relyef_acceso_ && sente(relyef_)                                ? "il Relyef"
                           : radioalt_acceso_ && radioalt_.f_ghz > 0.0 && sente(radioalt_)   ? "il radioaltimetro"
                           : doppler_acceso_ && doppler_.f_ghz > 0.0 && sente(doppler_)      ? "il Doppler"
@@ -764,7 +779,8 @@ void DifesaAerea::catena(int indice, double t, const BersaglioRadar& p) {
     // 0.82 (B10): se all'acquisizione ha preso l'eco d'un altro aereo vicino, per la batteria è «agganciato» lo stesso: non sa di avere sbagliato
     if (b.sbagliata != 0 && (b.hpi < 0 || !nel_cielo(b.sbagliata))) b.sbagliata = 0;
     const int mirato = b.sbagliata != 0 ? b.sbagliata : p.id;
-    const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->inseguito() == mirato && radar_[static_cast<std::size_t>(b.hpi)]->traccia(mirato);
+    const bool hpi_traccia = b.hpi >= 0 && radar_[static_cast<std::size_t>(b.hpi)]->inseguito() == mirato && radar_[static_cast<std::size_t>(b.hpi)]->traccia(mirato) &&
+                             (!cm_ || mirato != p.id || cm_->tiene(radar_[static_cast<std::size_t>(b.hpi)].get(), "mim23b"));
     // due ascoltatori danno il punto: la batteria lo sa anche senza scoperta, e punta l'HPI di là. Agganciarlo resta affare del radar. Vale per la batteria della missione: non c'è ancora chi lo smisti alle altre
     // l'ordine del centro: la batteria sa dov'è senza averlo scoperto, e punta l'HPI di là. Agganciarlo resta affare del radar. Senza centro, il punto dei due ascoltatori va alla batteria della missione
     const bool punto = centro_.attivo ? (centro_.assegnata == indice && t >= centro_.t_ordine) : (indice == 0 && (punto_esm_ || avvistato_) && t >= allerta_da_ && t < allerta_fino_);
@@ -890,7 +906,7 @@ void DifesaAerea::passo(double t, double dt, const BersaglioRadar& p, const Firm
             continue;
         }
         Riferimento rif = bersaglio;
-        rif.valido = m.hpi >= 0 && radar_[static_cast<std::size_t>(m.hpi)]->emette_su(p.id);
+        rif.valido = m.hpi >= 0 && radar_[static_cast<std::size_t>(m.hpi)]->emette_su(p.id) && (!cm_ || cm_->tiene(radar_[static_cast<std::size_t>(m.hpi)].get(), "mim23b"));
         if (ambito_) Balistica::avanza(m.o, dt, rif, bersaglio, *ambito_);
         else Balistica::avanza(m.o, dt, rif, bersaglio, terreno_);
         if (m.o.esito == EsitoOrdigno::esploso_prossimita) {

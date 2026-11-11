@@ -322,6 +322,22 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         if (!ra.visto.empty()) r += "; visto da " + ra.visto.front();
         aria_riga_ = r + ". Trapezio fuori " + std::to_string(static_cast<int>(ra.trapezio_aperto_s + 0.5)) + " s.";
     }
+    // 0.83: le contromisure. Che cosa si è usato, che cosa ha salvato l'aereo e che cosa è costato: usarle brucia la negabilità (31 §6.6)
+    if (const auto& rc = v.rapporto_cm(); v.cm_attive() && (rc.bengala + rc.chaff > 0 || rc.disturbo_s > 0.0 || rc.avvisi + rc.avvisi_falsi > 0 || rc.nato_bengala + rc.nato_chaff > 0)) {
+        std::string r = "Contromisure:";
+        if (rc.bengala + rc.chaff > 0) r += " " + std::to_string(rc.bengala) + " bengala e " + std::to_string(rc.chaff) + " chaff lanciati.";
+        if (rc.sedotti > 0) r += std::string(" ") + (rc.sedotti == 1 ? "Un missile ha" : std::to_string(rc.sedotti) + " missili hanno") + " seguito un bengala: è quello che ha salvato l'aereo.";
+        else if (rc.bengala > 0) r += " Nessun missile ha seguito un bengala.";
+        if (rc.disturbo_s > 0.0) r += " Disturbatore: " + std::to_string(static_cast<int>(rc.disturbo_s + 0.5)) + " s d'emissione, " + std::to_string(rc.agganci_rotti) + (rc.agganci_rotti == 1 ? " aggancio rotto." : " agganci rotti.");
+        if (rc.avvisi + rc.avvisi_falsi > 0)
+            r += " Avvisatore di lancio: " + std::to_string(rc.avvisi) + (rc.avvisi == 1 ? " lancio visto" : " lanci visti") + (rc.avvisi_falsi > 0 ? ", " + std::to_string(rc.avvisi_falsi) + " falsi allarmi (bengala altrui)." : ".");
+        if (rc.incendi > 0) r += std::string(" ") + (rc.incendi == 1 ? "Un bengala ha" : std::to_string(rc.incendi) + " bengala hanno") + " acceso un incendio a terra.";
+        if (!rc.visto.empty()) r += " Il costo: " + rc.visto.front() + (rc.visto.size() > 1 ? ", e altre " + std::to_string(rc.visto.size() - 1) + " volte: sono fra le prove." : ": è fra le prove.");
+        else if (rc.bengala + rc.chaff > 0 || rc.disturbo_s > 0.0) r += " Nessuno le ha viste.";
+        if (rc.nato_bengala + rc.nato_chaff > 0)
+            r += " I caccia: " + std::to_string(rc.nato_bengala) + " bengala e " + std::to_string(rc.nato_chaff) + " chaff contro i tuoi missili" + (rc.nostri_sedotti > 0 ? ", " + std::to_string(rc.nostri_sedotti) + " portati via." : ".");
+        cm_riga_ = r;
+    }
     // 0.82: la reazione NATO. I fatti che il pilota non vede arrivano qui (chi lo teneva e non ha sparato, e perché; i radar che tacciono; l'eco del
     // missile). Poi chi ha sparato: una riga per reparto e per arma, con la distanza, il permesso e l'esito
     for (; nato_fatti_ < v.fatti_nato().size(); ++nato_fatti_) evento(v.fatti_nato()[nato_fatti_].second);
@@ -654,6 +670,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (battute_nascoste_ > 0) o.push_back("Sotto un aereo di linea: " + std::to_string(battute_nascoste_) + " battute.");
     if (!cannone_riga_.empty()) o.push_back(cannone_riga_);
     if (!aria_riga_.empty()) o.push_back(aria_riga_);
+    if (!cm_riga_.empty()) o.push_back(cm_riga_);
     for (const std::string& r : nato_righe_) o.push_back(r);   // 0.82
     if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
     if (radar_emesso_s_ > 0.0) {

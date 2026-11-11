@@ -1203,7 +1203,7 @@ fonti lette in rete alla 0.82.1 (sotto). Dove la fonte dà un valore tondo o in 
 | AIM-7F, AIM-7M | Mach 4 [A]: il massimo, da un lancio supersonico in quota; 70 km frontali in quota «in condizioni ottimali» [M] | Mach 2,94 da Mach 0,9 a 9000 m; 3,52 da Mach 1,4 a 11 000 m; **4,07 da Mach 2,0 a 12 000 m**; 30 km in 29,7 s; 70 km di fronte contro un bersaglio a Mach 1,2 in 56–61 s |
 | Sky Flash | Mach 4 [M]: il massimo, dal limite di lancio; 31 km a 9000 m e 26 km a 1500 m, 40 s di volo [M] | Mach 2,71 da Mach 0,9 a 9000 m; **4,03 da Mach 2,2 a 12 000 m**; 31 km a 9000 m in 34,8 s; 26 km a 1500 m in 33,5 s |
 | Nike Hercules (secondo stadio) | Mach 3,5–3,6 [A]; 140 km | Mach 3,32 (rampa a 50°); 80 km a 12 000 m in 75 s |
-| Patriot | Mach 3–3,5 o Mach 5 (in conflitto): ~1200 m/s per il gioco | 1237 m/s; 40 km a 6000 m in 52,9 s |
+| Patriot | Mach 3–3,5 o Mach 5 (in conflitto); motore 108 kN per 11,75 s [B] | **dalla 0.83.0: 1554 m/s** (circa Mach 5); 40 km a 6000 m in **41,5 s**; 70 km a 10 000 m in 88 s, dove arriva a 243 m/s; 20 km a 300 m in 17,7 s. Fino alla 0.82.1: 1237 m/s, 40 km in 52,9 s |
 | Roland 2 | Mach 1,6, 550 m/s [A]; 6,3 km | 507 m/s; 5 km in 8,3 s; 6,3 km in 13,8 s |
 | Chaparral | Mach 1,5 o «circa 2,5» (in conflitto) | Mach 2,16; 4,5 km in 6,8 s |
 | Stinger | Mach 2,2 in 2 s [M]; autodistruzione a 15–19 s [A] | Mach 2,43; autodistruzione a 17,0 s |
@@ -1212,8 +1212,8 @@ fonti lette in rete alla 0.82.1 (sotto). Dove la fonte dà un valore tondo o in 
 | M246 del Vulcan | 1030 m/s, utile 1200 m [M] | 1200 m in 1,55 s |
 | Rh 202 | 1044 m/s, utile 1600 m [M] | 1600 m in 2,0 s |
 
-**Che cosa è tarato.** Il Cd di tutti (forme STIMA [B] del dossier, tarate sulle velocità); la spinta del Patriot (84 kN al
-posto dei 108 kN [B] della fonte, che darebbero Mach 5); la spinta e la massa a vuoto dello Stinger (3,9 kN e 6,2 kg, per avere
+**Che cosa è tarato.** Il Cd di tutti (forme STIMA [B] del dossier, tarate sulle velocità); la spinta del Patriot fino alla 0.82.1 (84 kN al
+posto dei 108 kN [B] della fonte; dalla 0.83.0 è quella della fonte, e non è più tarata: sotto); la spinta e la massa a vuoto dello Stinger (3,9 kN e 6,2 kg, per avere
 Mach 2,2 in 2 s: coi valori proposti dal dossier non ci si arriva nemmeno senza resistenza); il Cd del Redeye (dalla 0.82.1 la spinta è
 quella della fonte, 1100 N [M], e la resistenza è tarata su Mach 1,7). Il Nike vola come secondo stadio solo, che parte a
 Mach 1,9 (`v_lancio_m_s`) con la rampa a 50° (STIMA di gioco: il Nike vero parte quasi in verticale).
@@ -1242,9 +1242,26 @@ in condizioni ottimali (lancio a Mach 1,6 a 12 000 m, bersaglio a Mach 1,2: 56 s
 Flash dentro i suoi 40 s. Il tempo di volo dell'AIM-7 è passato da 60 s (STIMA) a 75 s ([B], una scheda di forum che cita le
 *Standard Missile Characteristics* del 1976–77, non lette). Contro un bersaglio che va dritto la navigazione proporzionale
 arriva anche a missile quasi fermo: la portata utile è quella a cui arriva ancora veloce, e le prove guardano il Mach
-d'arrivo. Il Patriot non è stato toccato: i 108 kN [B] della fonte stanno coi 912 kg e danno 1554 m/s, cioè il «Mach 5» di una
-delle due famiglie di fonti; gli 84 kN del gioco stanno con l'altra (Mach 3–3,5). Sono due insiemi coerenti, e scegliere fra i
-due cambia quanto il Patriot è pericoloso: resta com'era, da decidere.
+d'arrivo. Alla 0.82.1 il Patriot non era stato toccato: i 108 kN [B] della fonte stanno coi 912 kg e danno 1554 m/s, cioè il «Mach 5» di una
+delle due famiglie di fonti; gli 84 kN stavano con l'altra (Mach 3–3,5).
+
+**Il Patriot alla 0.83.0** (catalogo D55, scelta dell'utente dell'11/11/2026). Stesso metodo degli AIM: il motore della fonte
+e la velocità che viene da sé, senza ritocchi alla resistenza per inseguire un numero.
+
+| | Fino alla 0.82.1 | Dalla 0.83.0 |
+|---|---|---|
+| Spinta, durata | 84 kN (tarata su ~1200 m/s) per 11,75 s | **108 kN per 11,75 s [B]** |
+| Resistenza | la forma STIMA [B] del dossier 30 | la stessa, non toccata |
+| Velocità massima (lancio a 38° verso un bersaglio a 40 km e 6000 m) | 1237 m/s | **1554 m/s**, circa Mach 5 |
+| 40 km a 6000 m, bersaglio incontro a 250 m/s | 52,9 s | **41,5 s** |
+| 70 km a 10 000 m (la portata dichiarata [M]) | non misurata | 88,2 s, arriva a 243 m/s |
+| 20 km a 300 m | non misurata | 17,7 s, arriva a 825 m/s (massima 1495 m/s) |
+
+**La fonte è di confidenza bassa**: i 108 kN vengono da una pagina russa di seconda mano (dossier 30 §4.3), non da un
+documento del costruttore; stanno col «Mach 5» di Designation Systems e non col «Mach 3–3,5» delle altre fonti. A 70 km
+il missile arriva subsonico: con la velocità minima di guida della 0.83 (capitolo D4, §D4.3.9) a quella distanza non
+guiderebbe più, quindi la portata utile nel gioco è più corta di quella dichiarata; quanto, non è stato misurato. La prova
+(`prove_nato.cpp`) chiedeva 1050–1350 m/s e meno di 60 s; ora chiede 1450–1650 m/s e meno di 48 s.
 
 ### E4.9.4 I caccia
 

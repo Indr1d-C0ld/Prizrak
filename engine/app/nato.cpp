@@ -552,7 +552,8 @@ bool ArmiNato::tiene(PezzoNato& p, const DatiSistema& s, const MondoNato& m, boo
     const double v = std::sqrt(b.vx * b.vx + b.vy * b.vy + b.vz * b.vz);
     if (v > s.v_bersaglio_max) return false;
     if (s.puntamento == "radar") {
-        const bool radar = p.tiro && p.tiro->acceso() && p.tiro->traccia(b.id) && p.tiro->emette_su(b.id);
+        // 0.83: se il disturbatore ha rotto l'aggancio del radar di tiro non lo tiene; chi punta la sorgente del disturbo sì, finché quello emette
+        const bool radar = p.tiro && p.tiro->acceso() && p.tiro->traccia(b.id) && p.tiro->emette_su(b.id) && (!m.cm || m.cm->tiene(p.tiro.get(), s.arma));
         if (radar) return true;
         return s.ottica_di_riserva && ottica;   // il Roland passa al modo ottico se il radar tace o è disturbato (30 §5.1)
     }
@@ -570,6 +571,7 @@ bool ArmiNato::tiene(PezzoNato& p, const DatiSistema& s, const MondoNato& m, boo
 void ArmiNato::passo_pezzo(int k, const MondoNato& m) {
     PezzoNato& p = pezzi_[static_cast<std::size_t>(k)];
     if (p.stato != StatoPezzo::in_posizione) return;
+    if (p.tiro) p.tiro->celle_inseguimento(m.cm ? 300 : 0, m.cm ? 399 : -1);   // 0.83: le nubi di chaff nella cella del radar di tiro
     const DatiSistema& s = dati_.sistemi[static_cast<std::size_t>(p.sistema)];
     const BersaglioRadar& b = m.prizrak;
     const double dx = b.x - p.x, dy = b.y - p.y, dz = b.z - p.z - 2.0, dist = std::sqrt(dx * dx + dy * dy + dz * dz);

@@ -74,6 +74,7 @@ struct StrumentiVolo {
     bool armamento_inserito = false;      // coperchio rosso aperto e levetta su
     std::string arma_nome;                // arma della stazione scelta («KAB-500L»), per le strisce
     int ppr = 0, ppi = 0;                 // cartucce di chaff (PPR) e di bengala (PPI)
+    bool avviso_lancio = false, disturbo_emette = false, disturbo_pronto = false;   // 0.83: la spia dell'avvisatore di lancio, il disturbatore che emette, e pronto
     int mfd_acceso[2] = {0, 2};           // tasto in alto acceso negli MFD sinistro e destro (la pagina); −1 nessuno
     int sensore_acceso = 0;               // tasto in alto acceso nella vista sensore (F6)
     std::string campo_torretta = "×3,5";  // etichetta del secondo tasto della vista sensore

@@ -7,6 +7,8 @@
 #include <numbers>
 
 #include "nato.hpp"
+
+#include "contromisure.hpp"
 #include "nucleo/terreno.hpp"
 
 namespace prizrak {
@@ -52,23 +54,26 @@ double tempo_proietto(const DatiArma& d, double v0, double distanza, double quot
 
 // --- i cercatori infrarossi ---
 
-bool ArmiNato::cercatore_vede(const std::string& id, const V3& pos, const V3& asse, const MondoNato& m, double* rapporto) const {
+VistaCercatore ArmiNato::vista_cercatore(const std::string& id, const V3& pos, const V3& asse, const MondoNato& m) const {
     const DatiMissileAA* c = dati_.cercatore(id);
     const DatiArma* d = arma(id);
-    if (rapporto) *rapporto = 0.0;
-    if (!c || !d || !firme_ || !irst_) return false;
+    if (!c || !d || !firme_ || !irst_) return {};
     SorgenteIR s = m.ir;
     if (const int k = firme_->classe(dati_.classe_ir_prizrak); k >= 0) s.classe = k;
-    const VistaCercatore v = vede_ir(*c, *firme_, *irst_, pos, asse, d->cono, s, m.aria);
-    if (rapporto) *rapporto = v.rapporto;
-    if (!v.vede()) return false;
-    if (d->aspetto == "coda") {
+    VistaCercatore v = vede_ir(*c, *firme_, *irst_, pos, asse, d->cono, s, m.aria);
+    if (v.vede() && d->aspetto == "coda") {
         // solo di coda (Redeye): il cercatore deve guardare gli scarichi. Aspetto: 0° davanti al muso, 180° dietro; serve almeno il traverso posteriore
         const V3 verso = versore({s.x - pos[0], s.y - pos[1], s.z - pos[2]});
         const double aspetto = std::acos(std::clamp(-punto(s.avanti, verso), -1.0, 1.0)) / G;
-        if (aspetto < 110.0) return false;   // STIMA: dal quarto posteriore in poi
+        if (aspetto < 110.0) v.motivo = MotivoCercatore::fuori_campo;   // STIMA: dal quarto posteriore in poi
     }
-    return true;
+    return v;
+}
+
+bool ArmiNato::cercatore_vede(const std::string& id, const V3& pos, const V3& asse, const MondoNato& m, double* rapporto) const {
+    const VistaCercatore v = vista_cercatore(id, pos, asse, m);
+    if (rapporto) *rapporto = v.rapporto;
+    return v.vede();
 }
 
 // --- il lancio da terra ---
@@ -130,14 +135,28 @@ bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif)
     switch (d.guida) {
         case TipoGuida::ir: {
             const V3 v = versore({q.o.vx, q.o.vy, q.o.vz});
+            const DatiMissileAA* c = m.cm ? dati_.cercatore(q.arma) : nullptr;
+            if (c && irst_) {
+                // 0.83: il cercatore punta il baricentro d'intensità nel suo campo: il bersaglio e i bengala che ci sono (31 §6.3)
+                const VistaCercatore vista = vista_cercatore(q.arma, {q.o.x, q.o.y, q.o.z}, v, m);
+                const VistaCM cm = m.cm->cercatore(q.arma, *c, *irst_, {q.o.x, q.o.y, q.o.z}, q.cerca, vista, rif, m.aria, static_cast<std::uint64_t>(q.o.id));
+                vede = cm.vede;
+                if (cm.vede) rif = cm.rif;
+                if (cm.sedotto && !q.cerca.detto) {
+                    q.cerca.detto = true;
+                    eventi_.push_back({TipoEventoNato::sedotto, m.t, q.o.x, q.o.y, q.o.z, norma({b.x - q.o.x, b.y - q.o.y, b.z - q.o.z}), q.chi, d.nome, "il cercatore segue un bengala", -1, CategoriaNato::sam});
+                }
+                break;
+            }
             vede = cercatore_vede(q.arma, {q.o.x, q.o.y, q.o.z}, v, m);
             break;
         }
         case TipoGuida::sar:
-            // semiattivo: serve l'eco del bersaglio illuminato. L'illuminatore è il radar del caccia che ha lanciato, che deve tenere la traccia
+            // semiattivo: serve l'eco del bersaglio illuminato. L'illuminatore è il radar del caccia che ha lanciato, che deve tenere la traccia.
+            // 0.83: se il disturbatore gli ha rotto l'aggancio l'eco non c'è; chi punta la sorgente del disturbo continua finché quello emette
             if (m.caccia)
                 for (const CacciaNato& c : *m.caccia)
-                    if (c.id == q.caccia && c.radar && c.radar->acceso() && c.radar->traccia(b.id)) vede = true;
+                    if (c.id == q.caccia && c.radar && c.radar->acceso() && c.radar->traccia(b.id) && (!m.cm || m.cm->tiene(c.radar, q.arma))) vede = true;
             break;
         case TipoGuida::comando_sar:
         case TipoGuida::comando_vista:
@@ -151,6 +170,17 @@ bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif)
         default: break;
     }
     if (m.prova_guida && d.guida != TipoGuida::ir) vede = true;
+    // 0.83 (D56): a motore spento e sotto la velocità minima le alette non danno più il carico: non guida più
+    if (m.regola_083 && m.v_guida_min_mach > 0.0 && !q.perso) {
+        double motore = d.ritardo_accensione;
+        for (const auto& f : d.fasi) motore += f.durata;
+        if (q.o.t > motore && norma({q.o.vx, q.o.vy, q.o.vz}) < m.v_guida_min_mach * isa(q.o.z).a) {
+            q.perso = true;
+            eventi_.push_back({TipoEventoNato::guida_persa, m.t, q.o.x, q.o.y, q.o.z, q.d_min, q.chi, d.nome, "troppo lento per guidare", -1, CategoriaNato::sam});
+            rif.valido = false;
+            return false;
+        }
+    }
     if (vede) {
         q.senza_guida_s = 0.0;
     } else {
@@ -164,6 +194,7 @@ bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif)
     rif.valido = vede;
     return vede;
 }
+// (rif, se il cercatore è stato portato via, è il baricentro dei bengala: la spoletta lavora sempre sull'aereo vero)
 
 void ArmiNato::passo_missili(const MondoNato& m) {
     const BersaglioRadar& b = m.prizrak;
@@ -237,7 +268,10 @@ void ArmiNato::esito_scoppio(MissileNato& q, const MondoNato& m) {
     ColpiSchegge c = schegge_su(s, *g, b.x, b.y, b.z, g->area_m2, false);
     // il soffio: conta solo per le testate grosse (Nike Hercules), che a decine di metri rompono un aereo anche senza schegge. Soglie del dossier 16
     // §2.5 per un aereo all'aperto: 10–15 kPa pannelli e tettuccio, 30–50 kPa distrutto; in quota con la correzione di Sachs (16 §2.3). STIMA: 40 e 12
-    const double soffio = sovrappressione_sachs_kpa(s.testata.w_aria, std::max(q.o.distanza_minima, 1.0), isa(q.o.ez).p / 1000.0);
+    // 0.83 (D56): a pari picco conta la durata (16 §2.5): per una carica piccola la distanza si allunga del fattore di Jarrett (16 §2.6), e
+    // l'AIM-9 a 4 m non «rompe» più l'aereo col soffio: lo fanno, se mai, le sue schegge
+    const double d_soffio = m.regola_083 ? distanza_soffio_jarrett(std::max(q.o.distanza_minima, 1.0), s.testata.w_aria, m.jarrett_kg) : std::max(q.o.distanza_minima, 1.0);
+    const double soffio = sovrappressione_sachs_kpa(s.testata.w_aria, d_soffio, isa(q.o.ez).p / 1000.0);
     if (soffio >= 40.0) {
         if (fu) fu->esito = std::string(testo) + ": il soffio lo rompe";
         eventi_.push_back({TipoEventoNato::abbattuto, m.t, b.x, b.y, b.z, q.o.distanza_minima, q.chi, d.nome, fu ? fu->perche : std::string(), -1, CategoriaNato::sam});
@@ -412,7 +446,7 @@ ArmaCaccia ArmiNato::scegli_arma(const CacciaNato& c, const MondoNato& m) {
     const double quota_f = std::clamp(0.4 + 0.6 * c.z / 9000.0, 0.4, 1.0);
     if (s.sar > 0 && !s.arma_sar.empty()) {
         const DatiArma& d = *armi_.at(s.arma_sar);
-        if (c.radar && c.radar->acceso() && c.radar->traccia(b.id) && dist >= d.portata_min && dist <= d.portata_max * quota_f && sul_terreno >= d.quota_min && fuori <= d.cono) return ArmaCaccia::sar;
+        if (c.radar && c.radar->acceso() && c.radar->traccia(b.id) && (!m.cm || m.cm->tiene(c.radar, s.arma_sar)) && dist >= d.portata_min && dist <= d.portata_max * quota_f && sul_terreno >= d.quota_min && fuori <= d.cono) return ArmaCaccia::sar;
     }
     if (s.ir > 0 && !s.arma_ir.empty()) {
         const DatiArma& d = *armi_.at(s.arma_ir);

@@ -324,6 +324,17 @@ terra» in ricezione, dossier 02 §6.3), senza quella entro 3 km dalla propria p
 Parol', la classe riconosciuta (IRST agganciato entro 3 km per 2 s; occhio di giorno entro 200 aperture alari). L'oggetto vero resta
 dentro il motore e non arriva né alla pagina né all'HUD.
 
+### C4.3.10 I bengala: una sorgente in più, e una luce in più (0.83)
+
+Dalla 0.83 i bengala sono oggetti del mondo con un'intensità nel tempo in 3–5 µm (2,5 kW/sr medi un PPI-26, 12,5 un MJU-7:
+dossier 31 §6.2). Per i cercatori infrarossi pesano con la stessa legge di contrasto delle firme di questo capitolo
+(`E = I·τ/R²` contro la soglia del cercatore), e il cercatore guarda il baricentro di ciò che ha nel campo: il modello, le tre
+classi e i casi di prova sono nel capitolo **D4, §D4.3.2**. L'IRST agganciato si comporta come un cercatore di classe II.
+Per gli occhi il bengala non passa dal modello di Andrews: è una luce, e la regola è una distanza (30 km di notte, 5 km
+di giorno per la scia, PROPOSTA DI GIOCO; D4, §D4.3.7). La firma infrarossa del Prizrak contro i cercatori NATO è la classe
+`prizrak` di `firma_ir.toml` (0.82): a secco di fianco 140 W/sr più la pelle, e un PPI-26 la supera di molto; col
+postbruciatore 3500 W/sr, e non più.
+
 ## C4.4 Parametri
 
 Tabelle scritte a mano dal codice della versione 0.72.6 (`engine/app/difesa.hpp`, `difesa.cpp`, `volo_tempo.cpp`,

@@ -123,6 +123,8 @@ pixel_fondo_scala = 80.0     # mouse a leva
 "`" = "modo_vicino"
 "\\" = "griglia"
 "/" = "iff"
+# nodo 83: il lancio del programma delle contromisure (il pulsante LANCIO del pannello), bit 60 del nastro
+"CapsLock" = "contromisure"
 "F11" = "vista_banco"
 "B" = "baie"
 "L" = "laser"

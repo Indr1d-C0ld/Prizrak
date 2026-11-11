@@ -70,6 +70,7 @@ struct ComandiBanco {
     bool freni = false, freno_fermo = false;   // tenuto; fronte
     bool paracadute = false, guida_atterraggio = false;   // nodo 60
     bool scarico = false, eiezione = false;               // nodo 61
+    bool contromisure = false;                            // nodo 83: lancia il programma delle contromisure, al fronte (bit 60 del nastro)
     bool getto = false;                                   // nodo 75: il getto d'emergenza dei carichi, due volte in 2 s
     // nodo 76 (docs/08 §5.5 e §7): il grilletto del cannone e il primo scatto, tenuti; il brandeggio che va al cursore dell'HUD (lo decide il
     // volo dalla vista e dal dispositivo, e il nastro lo tiene); il modo di combattimento vicino, la griglia e l'interrogazione IFF, al fronte

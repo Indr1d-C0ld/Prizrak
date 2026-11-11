@@ -208,8 +208,13 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Modello di Andrews** | La scoperta a occhio: la probabilità di essere visti cresce col tempo e con l'area apparente, se il contrasto supera la soglia (volume 2, capitolo C4) |
 | **Criterio di Schmidt-Appleman** | Dice se un motore lascia la scia, da temperatura, umidità, pressione e rendimento del motore (volume 2, capitolo C4) |
 | **NEI** | Irradianza equivalente al rumore: il segnale più debole che un sensore infrarosso distingue (volume 2, capitolo C4) |
-| **J/S, burn-through** | Rapporto fra il disturbo e l'eco che arrivano a un radar; la distanza sotto cui l'eco torna a superare il disturbo (volume 2, capitolo C5) |
-| **Home-on-jam** | Il missile che insegue la sorgente del disturbo invece dell'eco (volume 2, capitolo C5) |
+| **J/S, burn-through** | Rapporto fra il disturbo e l'eco che arrivano a un radar; la distanza sotto cui l'eco torna a superare il disturbo (volume 2, capitoli C5 e D4) |
+| **Home-on-jam** | Il missile che insegue la sorgente del disturbo invece dell'eco: nel gioco MIM-23B, AIM-7F e M, Nike, Patriot (volume 2, capitolo D4) |
+| **Chaff, PPR** | Fibre riflettenti che fanno un'eco per i radar; le cartucce sovietiche PPR-26. Inganna chi guarda in distanza, non chi filtra in Doppler (volume 1, §10.12; volume 2, capitolo D4) |
+| **Bengala, PPI** | Cartuccia pirotecnica che attira i cercatori infrarossi; le sovietiche PPI-26. Di notte si vede a decine di chilometri (volume 1, §10.12; volume 2, capitolo D4) |
+| **Classi dei cercatori (I, II, III)** | Come un cercatore infrarosso reagisce al bengala: segue il punto più caldo; segue il baricentro e cede a un bengala 2–3 volte più forte; riconosce il bengala e quasi sempre lo scarta (volume 2, capitolo D4) |
+| **Gardeniya** | (Гардения) Il disturbatore d'autoprotezione del Su-24M, modello di quello del Prizrak: un ripetitore d'inganno (volume 2, capitolo D4; volume 3, capitolo 7) |
+| **Mak-UL, PUSK** | (Мак-УЛ; ПУСК, «lancio») L'avvisatore infrarosso di lancio del Su-24M, modello di quello del Prizrak, e la sua spia (volume 1, §10.12; volume 2, capitolo D4) |
 | **RGPO, VGPO** | Inganni che trascinano via la finestra di distanza o di velocità di un radar d'inseguimento (volume 2, capitolo C5) |
 | **Sova, Kaira** | (Сова, «civetta»; Кайра) La torretta elettro-ottica del Prizrak, nome fittizio, e quella vera del Su-24M su cui è modellata (volume 1, capitolo 7; volume 2, capitolo C6) |
 | **Criteri di Johnson** | Quante coppie di righe dell'immagine servono sul bersaglio per scoprirlo, riconoscerlo, identificarlo (volume 2, capitolo C6) |

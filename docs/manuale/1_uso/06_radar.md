@@ -9,8 +9,7 @@
   `data/danni/prizrak.toml`.*
 
 *Ci sono il radar di scoperta TPS-43E e la batteria I-HAWK della slice di Fulda, che dal nodo 5 lancia i suoi MIM-23B,
-e dal nodo 72 l'E-3 col suo radar (§6.4.1). Il disturbo non c'è ancora: l'interruttore DISTURBO non è collegato. Chaff e
-bengala si lanciano e le cartucce calano, ma i missili non li sentono ancora (*nodo 44*; capitolo 2, §2.9). Il solo radar di
+e dal nodo 72 l'E-3 col suo radar (§6.4.1). Dalla 0.83 il disturbatore, il chaff e i bengala ci sono e fanno effetto: capitolo 10, §10.12. Il solo radar di
 bordo è quello meteo (*nodo 39*; capitolo 2, §2.7), che emette.*
 
 ## 6.1 Come vi vede un radar

@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "aria_aria.hpp"
+#include "contromisure.hpp"
 #include "danno_componenti.hpp"
 #include "grafica/modello.hpp"
 #include "irst.hpp"
@@ -220,9 +221,10 @@ struct MissileNato {
     bool perso = false;
     double d_min = 1e18;           // la distanza minima dal Prizrak, misurata qui (le spolette a impatto non la tengono)
     int fuoco = -1;                // l'indice in fuoco()
+    StatoCercatoreCM cerca;        // 0.83: dove guarda il cercatore infrarosso, fra il bersaglio e i bengala
 };
 
-enum class TipoEventoNato : std::uint8_t { lancio, raffica, scoppio, colpo_proietto, abbattuto, danneggiato, mancato, riferito, radar_spento, radar_acceso, in_posizione, a_secco, guida_persa, fuori_uso };
+enum class TipoEventoNato : std::uint8_t { lancio, raffica, scoppio, colpo_proietto, abbattuto, danneggiato, mancato, riferito, radar_spento, radar_acceso, in_posizione, a_secco, guida_persa, fuori_uso, sedotto };
 struct EventoNato {
     TipoEventoNato tipo = TipoEventoNato::lancio;
     double t = 0, x = 0, y = 0, z = 0, distanza = 0;
@@ -279,6 +281,10 @@ struct MondoNato {
     int danni = 0;                        // la regola dei danni: 2 non lo toccano
     bool prova_guida = false;             // per le prove: chi guida un missile a comando o semiattivo vede sempre
     const std::vector<CacciaNato>* caccia = nullptr;   // i caccia NATO in aria in questo passo: chi illumina per i semiattivi
+    // 0.83 (regola contromisure_083): i bengala, il disturbatore. nullptr: non ci sono, come alla 0.82.1
+    const Contromisure* cm = nullptr;
+    bool regola_083 = false;              // D56: la velocità minima di guida e il soffio con la durata
+    double v_guida_min_mach = 1.0, jarrett_kg = 3175.0;
     bool prizrak_attacca = false;         // ha le baie aperte o ha appena sparato sopra un reparto: per i criteri visivi d'ostilità
 };
 
@@ -311,6 +317,7 @@ public:
     ArmaCaccia scegli_arma(const CacciaNato& c, const MondoNato& m);
     // Il caccia spara, se lo schema glielo permette. Vero se è partito qualcosa
     bool fuoco_caccia(const CacciaNato& c, const MondoNato& m, Permesso* detto = nullptr);
+    VistaCercatore vista_cercatore(const std::string& arma, const std::array<double, 3>& pos, const std::array<double, 3>& asse, const MondoNato& m) const;
     bool cercatore_vede(const std::string& arma, const std::array<double, 3>& pos, const std::array<double, 3>& asse, const MondoNato& m, double* rapporto = nullptr) const;
 
     // --- quel che viene da fuori ---

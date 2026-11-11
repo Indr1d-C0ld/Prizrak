@@ -138,7 +138,7 @@ double quota_sicurezza_m(double tnt_kg);
 inline constexpr double CONSENSO_LIBERA_M = 15.0, CONSENSO_LATERALE_M = 30.0;
 
 // La voce di bordo (08 §5.6, dossier 02 §5.5): coda di priorità, al più 16 messaggi, ognuno ripetuto non prima del suo intervallo
-enum class Frase : std::uint8_t { lancio_consentito, aggancio_perso, cannone_pausa, cannone_caldo, sportello_bloccato, acqua_finita, munizioni_quarto, radar_emette, N };
+enum class Frase : std::uint8_t { lancio_consentito, aggancio_perso, cannone_pausa, cannone_caldo, sportello_bloccato, acqua_finita, munizioni_quarto, radar_emette, lancio_visto, N };
 const char* testo_frase(Frase f);
 class VoceBordo {
 public:

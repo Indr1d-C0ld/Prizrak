@@ -148,6 +148,22 @@ VistaCercatore vede_ir(const DatiMissileAA& m, const FirmeIR& firme, const DatiI
     return v;
 }
 
+double rapporto_ir_punto(const DatiMissileAA& m, const DatiIrst& aria, const std::array<double, 3>& pos, const std::array<double, 3>& punto, double intensita_w_sr,
+                         const AmbienteIrst& a) {
+    // la stessa legge di `vede_ir`, per una sorgente che è un punto con la sua intensità (un bengala): niente aspetto, niente Sole
+    const double dx = punto[0] - pos[0], dy = punto[1] - pos[1], dz = punto[2] - pos[2];
+    const double r = std::sqrt(dx * dx + dy * dy + dz * dz);
+    if (r < 1.0) return 0.0;
+    const auto beta = [&](double f) { return aria.estinzione_km(pos[2] + dz * f, a.visibilita_m, a.pioggia ? a.pioggia(pos[0] + dx * f, pos[1] + dy * f, pos[2] + dz * f) : 0.0); };
+    const double estinzione = (beta(0.0) + 4.0 * beta(0.5) + beta(1.0)) / 6.0;
+    const double r_km = r / 1000.0;
+    const double e = intensita_w_sr * std::exp(-estinzione * r_km) / (r_km * r_km);
+    const double el_mondo = std::asin(std::clamp(dz / r, -1.0, 1.0)) / G;
+    const double sotto = aria.fondo_da_deg > aria.fondo_a_deg ? std::clamp((aria.fondo_da_deg - el_mondo) / (aria.fondo_da_deg - aria.fondo_a_deg), 0.0, 1.0)
+                                                              : (el_mondo < aria.fondo_da_deg ? 1.0 : 0.0);
+    return e / (soglia_ir(m, aria) * (1.0 + (m.fondo_terra - 1.0) * sotto));
+}
+
 double portata_aggancio_ir_km(const DatiMissileAA& m, const DatiIrst& aria, double intensita_w_sr) {
     // I·e^(−βR)/R² = soglia, per bisezione
     const double beta = aria.estinzione_km(aria.quota_rif_m, aria.visibilita_rif_m, 0.0), soglia = soglia_ir(m, aria);
@@ -231,8 +247,11 @@ std::string limite_lancio(const DatiArma& d, const DatiMissileAA& m, const DatiA
 }
 
 EsitoVoloAA vola_missile(const DatiArma& d, const std::array<double, 3>& pos, const std::array<double, 3>& vel, const std::array<double, 3>& pos_b,
-                         const std::array<double, 3>& vel_b, double manovra_g, const Ambito& amb, double passo_s) {
+                         const std::array<double, 3>& vel_b, double manovra_g, const Ambito& amb, double passo_s, double v_guida_min_mach) {
     EsitoVoloAA e;
+    double motore = d.ritardo_accensione;
+    for (const auto& f : d.fasi) motore += f.durata;
+    bool lento = false;
     Ordigno o;
     o.d = &d;
     o.id = 1;
@@ -260,7 +279,11 @@ EsitoVoloAA vola_missile(const DatiArma& d, const std::array<double, 3>& pos, co
         }
         pb[0] += vb[0] * passo_s, pb[1] += vb[1] * passo_s, pb[2] += vb[2] * passo_s;
         const Riferimento r{true, pb[0], pb[1], pb[2], vb[0], vb[1], vb[2]};
-        Balistica::avanza(o, passo_s, r, r, a);
+        // 0.83 (D56): a motore spento e sotto la velocità minima non guida più, e da lì va dritto
+        if (v_guida_min_mach > 0.0 && !lento && o.t > motore && std::sqrt(o.vx * o.vx + o.vy * o.vy + o.vz * o.vz) < v_guida_min_mach * isa(o.z).a) lento = true;
+        Riferimento guida = r;
+        guida.valido = !lento;
+        Balistica::avanza(o, passo_s, guida, r, a);
         e.v_max = std::max(e.v_max, std::sqrt(o.vx * o.vx + o.vy * o.vy + o.vz * o.vz));
         // la distanza minima anche prima che la spoletta sia armata (il motore balistico la conta solo da armata)
         const double dd = std::sqrt((o.x - pb[0]) * (o.x - pb[0]) + (o.y - pb[1]) * (o.y - pb[1]) + (o.z - pb[2]) * (o.z - pb[2]));
@@ -280,7 +303,7 @@ EsitoVoloAA vola_missile(const DatiArma& d, const std::array<double, 3>& pos, co
 double limite_zona(int quale, const DatiArma& d, const DatiAriaAria& da, const std::array<double, 3>& pos, const std::array<double, 3>& vel,
                    const std::array<double, 3>& dir, const std::array<double, 3>& vel_b, const Ambito& amb) {
     const auto arriva = [&](double r, double g) {
-        return vola_missile(d, pos, vel, {pos[0] + dir[0] * r, pos[1] + dir[1] * r, pos[2] + dir[2] * r}, vel_b, g, amb, da.zona_passo_s).colpito;
+        return vola_missile(d, pos, vel, {pos[0] + dir[0] * r, pos[1] + dir[1] * r, pos[2] + dir[2] * r}, vel_b, g, amb, da.zona_passo_s, da.v_guida_min_mach).colpito;
     };
     const double lo = std::max(d.portata_min, 100.0), hi = std::max(d.portata_max, lo);
     if (quale == 2) {
@@ -359,7 +382,7 @@ bool SolutoreZona::passo(const DatiArma& d, const DatiAriaAria& da, const Ambito
     const bool minima = quale_ == 2;
     if (fase_ == 0) r_ = minima ? lo : hi;
     const double g = quale_ == 1 ? da.manovra_g : 0.0;
-    const bool ok = vola_missile(d, pos_, vel_, {pos_[0] + dir_[0] * r_, pos_[1] + dir_[1] * r_, pos_[2] + dir_[2] * r_}, vel_b_, g, amb, da.zona_passo_s).colpito;
+    const bool ok = vola_missile(d, pos_, vel_, {pos_[0] + dir_[0] * r_, pos_[1] + dir_[1] * r_, pos_[2] + dir_[2] * r_}, vel_b_, g, amb, da.zona_passo_s, da.v_guida_min_mach).colpito;
     ++voli_;
     const double k = minima ? 1.4 : 0.75;
     const auto fuori = [&](double r) { return minima ? r > hi : r < lo; };

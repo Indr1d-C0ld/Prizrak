@@ -24,6 +24,7 @@ namespace prizrak {
 
 class Terreno;
 class SchemaNato;
+class Contromisure;
 
 enum class StatoBatteria : std::uint8_t { riposo, scoperta, valutazione, acquisizione, aggancio, lancio };
 const char* nome_stato(StatoBatteria s);
@@ -55,6 +56,9 @@ struct Ascoltatore {
     // 0.80: il radar aria-aria del Prizrak ha il suo conto, perché è una prova per conto suo: quanti secondi, quanti in aggancio
     double radar_s = 0.0, radar_aggancio_s = 0.0;
     bool radar_identificato = false;
+    // 0.83: il disturbatore di bordo, anche lui col suo conto
+    double disturbo_s = 0.0;
+    bool disturbo_identificato = false;
 };
 // Il radar aria-aria del Prizrak in emissione (0.80, 08 §6.1): la potenza di picco, e il guadagno verso un punto del mondo (il lobo principale dove
 // il fascio guarda, i laterali altrove). Lo dà il Prizrak prima del passo; chi ascolta usa la stessa formula a una via degli altri emettitori
@@ -139,6 +143,13 @@ public:
     void rsbn(bool acceso) { rsbn_acceso_ = acceso; }
     void iff(bool interroga) { iff_acceso_ = interroga; }   // l'interrogazione Parol' in corso (0.78): un emettitore in più per chi ascolta
     void radar_bordo(std::optional<EmissioneBordo> e) { radar_bordo_ = std::move(e); }   // il radar aria-aria in emissione (0.80); niente: spento o zitto
+    // 0.83 (regola contromisure_083): il disturbatore che emette è un emettitore in più per chi ascolta (06 §6.4); e se ha rotto l'aggancio
+    // dell'HPI la batteria non lo tiene, salvo puntare la sorgente del disturbo finché emette (home-on-jam, 06 §6.5). nullptr e niente: come prima
+    void disturbo(std::optional<EmissioneBordo> e) { disturbo_ = std::move(e); }
+    void contromisure(const Contromisure* c) {
+        cm_ = c;
+        for (auto& r : radar_) r->celle_inseguimento(c ? 300 : 0, c ? 399 : -1);   // le nubi di chaff nella cella degli illuminatori
+    }
     const std::vector<Ascoltatore>& ascoltatori() const { return ascolto_; }
     // La vista (dossier 07 §5.2, modello di Andrews): chi sta in una batteria guarda il cielo. Una volta al secondo, con la luce sul Prizrak, la visibilità e chi copre la linea.
     // Chi lo vede lo dice alla batteria: allerta e punto, come i due ascoltatori. Il pilota non lo sa: lo legge nel debriefing
@@ -282,7 +293,8 @@ private:
     double t_ = 0.0;
     double valutazione_s_ = 15.0, acquisizione_max_s_ = 15.0, lancio_dopo_s_ = 6.0, perdita_s_ = 10.0;
     DatiRelyef relyef_, radioalt_, doppler_, rsbn_, radar_meteo_, iff_;
-    std::optional<EmissioneBordo> radar_bordo_;
+    std::optional<EmissioneBordo> radar_bordo_, disturbo_;
+    const Contromisure* cm_ = nullptr;
     bool meteo_acceso_ = false, meteo_ridotta_ = false;
     double meteo_az_ = 0.0;
     double vista_scia_m2_ = 0.0;

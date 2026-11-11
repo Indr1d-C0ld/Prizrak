@@ -446,9 +446,14 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
     CHECK_FALSE(v.sistemi().pompa_spenta(0));
     CHECK(v.aereo().carburante() == doctest::Approx(kg0).epsilon(0.005));
     // contromisure: due alla volta di serie, e il tasto sulla manetta è dove sta la manetta
+    // 0.83: LANCIO fa partire il programma (di serie il 2: due salve a 2 s), e le cartucce d'una salva escono a un decimo di secondo
     v.passo(sul(v, "console_s", "contromisure", 144, 68), DT);
+    for (int i = 0; i < 12; ++i) v.passo({}, DT);
     CHECK(v.cartucce_chaff() == 22);
     CHECK(v.cartucce_bengala() == 16);
+    for (int i = 0; i < 150; ++i) v.passo({}, DT);
+    CHECK(v.cartucce_chaff() == 20);
+    CHECK(v.cartucce_bengala() == 14);
     const StrumentiVolo s = [&] {
         StrumentiVolo q;
         q.manetta[0] = q.manetta[1] = 0.5;

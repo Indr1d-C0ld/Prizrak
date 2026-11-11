@@ -215,6 +215,16 @@ FirmaRadar FirmaRadar::costante(double sigma_m2) {
     return f;
 }
 
+FirmaRadar FirmaRadar::per_bande(const std::vector<double>& f_ghz, const std::vector<double>& sigma_m2) {
+    FirmaRadar f;
+    f.bande_ = f_ghz;
+    f.az_ = {0.0, 180.0};
+    f.el_ = {-90.0, 90.0};
+    for (const double s : sigma_m2)
+        for (int i = 0; i < 4; ++i) f.base_.push_back(10.0 * std::log10(s));
+    return f;
+}
+
 int FirmaRadar::indice_configurazione(const std::string& nome) const {
     for (std::size_t i = 0; i < nomi_conf_.size(); ++i)
         if (nomi_conf_[i] == nome) return static_cast<int>(i);
@@ -602,6 +612,14 @@ void Radar::passo(double t, double dt, const std::vector<BersaglioRadar>& bersag
         const double prima = antenna_;
         antenna_ = std::fmod(antenna_ + 360.0 * 4.0 * dt, 360.0);
         if (antenna_ >= prima) return;
+        if (cella_a_ >= cella_da_) {
+            std::vector<BersaglioRadar> cella;
+            for (const auto& b : bersagli)
+                if (b.id == inseguito_ || (b.id >= cella_da_ && b.id <= cella_a_)) cella.push_back(b);
+            for (const auto& b : cella)
+                if (b.id == inseguito_) valuta(t, b, firma, terreno, seme, &cella);
+            return;
+        }
         for (const auto& b : bersagli)
             if (b.id == inseguito_) valuta(t, b, firma, terreno, seme);
         return;

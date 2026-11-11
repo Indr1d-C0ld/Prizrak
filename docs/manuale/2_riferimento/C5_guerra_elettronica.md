@@ -1,7 +1,7 @@
 # C5 — Guerra elettronica
 
 *Volume 2, riferimento tecnico. Corrisponde al volume 1, capitolo 6 (§6.5 la Beryoza) e capitolo 5 (§5.6 le emissioni,
-§5.7 chi ascolta). Fonti: dossier 06 §6, dossier 02 §4. Codice e dati della versione 0.72.7.*
+§5.7 chi ascolta). Fonti: dossier 06 §6, dossier 02 §4. Codice e dati della versione 0.72.7; il disturbatore (§C5.3.8) alla 0.83.0.*
 
 ## C5.1 Cosa simula
 
@@ -9,7 +9,7 @@ La guerra elettronica del gioco ha due versi. **Verso di voi**: l'avvisatore SPO
 i radar nemici che vi illuminano e vi dice da dove, quanto forte, se vi agganciano e se sono a onda continua. **Da voi
 verso gli altri**: tutto ciò che il Prizrak trasmette (Relyef, radar meteo, radioaltimetro, Doppler, RSBN) può essere
 ascoltato dalle stazioni ESM (ricevitori d'ascolto) e ELINT della NATO, che lo identificano e mettono in allerta la
-difesa. Il disturbo, cioè trasmettere apposta per accecare o ingannare un radar, non c'è ancora.
+difesa. Dalla 0.83 c'è anche il disturbatore di bordo, un ripetitore d'inganno: il suo modello è nel capitolo D4, e qui si dice come lo sente chi ascolta.
 
 ## C5.2 Stato
 
@@ -27,9 +27,10 @@ difesa. Il disturbo, cioè trasmettere apposta per accecare o ingannare un radar
 | Ascolto del radar meteo, col fascio che spazza | *nel gioco* | nodo 39 (0.39.0); POT.RID dalla 0.72.4 |
 | Che cosa ha sentito la stazione (`Ascoltatore::cosa`) | *nel gioco* | 0.72.6 |
 | MED o SCO anche per i radar che si muovono: caccia, SAM, E-3 (`Contatto::genere`) | *nel gioco* | 0.72.7 |
-| Disturbo (interruttore DISTURBO) | *in arrivo*: nodo 83, versione 0.83.0, del programma armi (`docs/07_progetto_armi_e_balistica.md`) | — |
+| Disturbo (selettore DISTURBO) | *nel gioco*: ripetitore d'inganno della classe Gardeniya; capitolo D4, §D4.3.4, e qui §C5.3.8 | nodo 83 (0.83.0) |
+| Avvisatore di lancio (spia PUSK) | *nel gioco*: infrarosso, classe Mak-UL; capitolo D4, §D4.3.5 | nodo 83 (0.83.0) |
 | Localizzatore antiradar (selettore LOCALIZZ.) | *nel gioco*: ricevitore passivo che designa la Kh-58, descritto nel capitolo D1, §D1.3.8 | nodo 77 (0.77.0) |
-| Chaff e bengala | si lanciano e calano; l'effetto sui radar e sui cercatori è del capitolo D4, in rifacimento | — |
+| Chaff e bengala | *nel gioco*: capitolo D4 | nodo 83 (0.83.0) |
 
 ## C5.3 Il modello
 
@@ -251,14 +252,26 @@ Agganciarvi resta affare del radar: il punto dice all'HPI dove guardare, non lo 
 non sa niente di tutto questo: lo legge nel debriefing, nella cronologia, nelle osservazioni e nella pagina PROVE, dove
 ogni stazione che vi ha identificato è un indizio (volume 1, §5.11, §12.5).
 
-### C5.3.8 Il disturbo (in arrivo)
+### C5.3.8 Il disturbo (0.83)
 
-**Nel gioco oggi:** l'interruttore **DISTURBO** sul pannello GUERRA EL. (`F9`) c'è ma **non è collegato**: toccato,
-il registro scrive «DISTURBO: NON COLLEGATO», e il cartellino dice che verrà con la guerra elettronica
-(`volo_comandi.cpp:553`, `:841`; i numeri di riga sono della 0.72.6). **LOCALIZZ.**, il localizzatore antiradar, sullo stesso pannello (`F9`), è collegato
-dalla 0.77 (capitolo D1, §D1.3.8). Il disturbo entrerà col nodo 83 del programma armi, insieme a chaff e bengala.
+**Nel gioco** dalla 0.83.0 (regola `contromisure_083`): il selettore **DISTURBO** sul pannello GUERRA EL. (`F9`) comanda un
+ripetitore d'inganno della classe Gardeniya. Il modello (stati, banda, J/S, cattura, aggancio rotto, burn-through, chi punta
+la sorgente del disturbo) è nel capitolo **D4, §D4.3.4**, coi parametri al §D4.4. Con la regola spenta, cioè nei nastri di
+prima, il selettore dice ancora «DISTURBO: NON COLLEGATO». **LOCALIZZ.**, il localizzatore antiradar, sullo stesso pannello,
+è collegato dalla 0.77 (capitolo D1, §D1.3.8).
 
-**Che cosa dice il dossier** (06 §6.2–§6.5; 02 §4.2, §4.5, §7). È la base del nodo 83, non un impegno sui numeri.
+**Chi lo sente.** Il disturbatore emette solo quando ripete un radar in banda che lo aggancia. In quei passi è un
+emettitore in più per gli ascoltatori del §C5.3.7, con la stessa formula a una via: potenza irradiata 200 W (STIMA) a 10 GHz,
+senza lobo (un ripetitore d'autoprotezione irradia attorno). Chi lo sente lo conta a parte (`Ascoltatore::disturbo_s`) e
+dopo il suo tempo d'identificazione lo riconosce: una prova di grado 4, «un ripetitore d'inganno in banda X». Il radar
+ripetuto vede la striscia nella direzione della traccia: un'altra prova di grado 4, una per radar. CALCOLO: con
+l'ascoltatore di serie (−60 dBm, 10 dBi) 200 W a 10 GHz si sentono solo entro 3–4 km (53 dBm + 10 dBi − 123 dB di percorso);
+chi sente il disturbo da lontano è il **radar ripetuto**, che lo riceve col guadagno della sua antenna (il J/N di decine di
+dB a 100 km del dossier 06 §6.4). I «50–100 km» del dossier 02 §7 per gli avvisatori NATO chiedono un ricevitore più
+sensibile di quello delle stazioni del gioco: gli avvisatori dei caccia non sentono ancora il disturbatore.
+
+**Che cosa dice il dossier** (06 §6.2–§6.5; 02 §4.2, §4.5, §7): la base del modello. Di tutto questo nel gioco c'è il
+solo inganno, come una macchina a stati sul radar che aggancia; il rumore, le false tracce e i lobi laterali no.
 - **Dotazione proposta del Prizrak** (dossier 02 §7, FINZIONE): un ripetitore interno, solo d'inganno, sul modello della
   Gardeniya, spento di serie. Rompe l'aggancio dei radar di tiro, non nasconde l'aereo, e accende i ricevitori
   d'allarme NATO a 50–100 km. Il disturbo di rumore lo fanno aerei di scorta dedicati (Yak-28PP, Su-24MP, Mi-8PPA).
@@ -286,7 +299,7 @@ R_bt = √( P_av·T_d·G_r·σ·B_j / (4π·P_j·G_j·L_s·SNR_req) )
 
 ### C5.3.9 Contromisure e localizzatore
 
-Chaff e bengala: capitolo D4. Il localizzatore antiradar (dossier 02 §4.3, sul modello Fantasmagoriya) è *nel gioco* dalla 0.77:
+Chaff, bengala e avvisatore di lancio: capitolo D4 (0.83). Il localizzatore antiradar (dossier 02 §4.3, sul modello Fantasmagoriya) è *nel gioco* dalla 0.77:
 il modello è nel capitolo D1, §D1.3.8; non emette, quindi gli ascoltatori di questo capitolo non lo sentono. La libreria
 degli emettitori dal briefing (visione §5.2) è *concept*; l'ELINT del contenitore «Rakurs» è nel volume 1, capitolo 8.
 

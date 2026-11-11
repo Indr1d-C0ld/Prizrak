@@ -285,6 +285,6 @@ Prizrak non esiste: chi vi ha visto ha un problema (capitolo 12, §12.1.5).
 - **Chi ascolta fuori dalla slice**: le tre stazioni sono quelle; l'E-3 e i caccia NATO non ascoltano. Dalla *versione
   0.72.6* l'indizio di una stazione dice che cosa ha sentito: il radar meteo, il Relyef, il radioaltimetro, il Doppler o
   l'RSBN.
-- **Il laser rilevato** da chi lo riceve, e il disturbo, che è ancora previsto (capitolo 6).
+- **Il laser rilevato** da chi lo riceve. Il disturbo c'è dalla 0.83, e si sente: capitolo 10, §10.12.
 - **Gli effetti del ghiaccio** sul rivestimento: non si conoscono, e la firma non cambia (capitolo 12, §12.1.4).
 - **Le prove dagli occhi delle batterie**: una batteria che vi vede va in allerta, ma non lascia un indizio.

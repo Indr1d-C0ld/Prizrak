@@ -41,7 +41,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **ARM.**, **INSER.** | L'armamento inserito | pann. `F7` | 9 |
 | **ARR**, **MIN**, **MAX**, **PC** | Le posizioni della manetta: arresto, minimo, massimo, postbruciatore | pann. `F8` | 3 |
 | **ASSERV**, **SERV**, **VAI** | Asservimento: la torretta va dove dice la lista | MFD TV, BERS | 7 |
-| **ATT** | Sull'HUD, il modo d'attacco; sul selettore del calcolatore, come NAV (§2.9); sul disturbo, il modo attivo (non collegato) | HUD, pann. `F9` | 3, 4 |
+| **ATT** | Sull'HUD, il modo d'attacco; sul selettore del calcolatore, come NAV (§2.9); sul disturbo, l'attesa: si scalda e non emette (capitolo 10, §10.12) | HUD, pann. `F9` | 3, 4 |
 | **AUT** | Automatico: baie, sportello, sequenza dei serbatoi, registratore | pann. | 2, 9 |
 | **AUTO** | Il laser che si accende da solo a T−12 s | MFD LASER | 7 |
 | **AVI** | La pagina degli apparati dell'avionica | MFD STAT | 3 |
@@ -129,7 +129,8 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **PR**, **PR+**, **PR-** | Il punto di rotta; il prossimo e il precedente | pann. `F9` | 4 |
 | **PREC**, **SUCC** | L'apparato prima e dopo | MFD AVI | 3 |
 | **PRMG** | Il sistema d'atterraggio strumentale | HUD | 3 |
-| **PROGR.** | Il programma delle contromisure: non collegato | pann. `F8` | 2 |
+| **PROGR.** | Il programma delle contromisure: quante salve e ogni quanto | pann. `F8` | 2, 10 |
+| **PUSK** | (ПУСК, «lancio») La spia dell'avvisatore di lancio: la fiamma d'un missile dietro di voi | pann. `F9` | 10 |
 | **PT** | Il punto, nell'elenco degli orari | MFD PIAN | 4 |
 | **RAD** | Sullo SPO-15 la spia del radar che emette; sulla pagina NAV, la radio | SPO, MFD | 2, 4 |
 | **RALT** | Il radioaltimetro | MFD AVI | 3 |

@@ -108,10 +108,21 @@ TEST_CASE("nato: velocità, portata e tempo di volo d'ogni missile contro i nume
         const DatiArma d = arma("mim104a");
         const Volo v = vola(d, {0, 0, 10}, {0, 30 * std::cos(38 * G), 30 * std::sin(38 * G)}, {0, 40000, 6000}, {0, -250, 0});
         MESSAGE("Patriot: velocità massima " << v.v_max << " m/s, a 40 km e 6000 m in " << v.t << " s, scarto " << v.d_min << " m");
-        CHECK(v.v_max >= 1050.0);   // Mach 3–3,5, ~1200 m/s di picco (30 §4.3: taratura sul conflitto delle fonti)
-        CHECK(v.v_max <= 1350.0);
+        // 0.83.0 (D55): il motore della fonte, 108 kN per 11,75 s [B], e la velocità che viene da sé: circa 1550 m/s, il «Mach 5» d'una delle
+        // due famiglie di fonti. Fino alla 0.82.1 qui c'era 1050–1350 m/s (84 kN tarati su ~1200 m/s) e il tempo sotto i 60 s
+        CHECK(v.v_max >= 1450.0);
+        CHECK(v.v_max <= 1650.0);
         CHECK(v.esito == EsitoOrdigno::esploso_prossimita);
-        CHECK(v.t < 60.0);
+        CHECK(v.t < 48.0);
+        // la portata massima dichiarata, 70 km [M], contro un bersaglio in quota che viene incontro: ci arriva, e con che velocità
+        const Volo lungo = vola(d, {0, 0, 10}, {0, 30 * std::cos(45 * G), 30 * std::sin(45 * G)}, {0, 70000, 10000}, {0, -250, 0});
+        MESSAGE("Patriot: a 70 km e 10 000 m in " << lungo.t << " s, arriva a " << lungo.v_fine << " m/s, scarto " << lungo.d_min << " m");
+        CHECK(lungo.esito == EsitoOrdigno::esploso_prossimita);
+        CHECK(lungo.t < d.tempo_max);
+        // in basso: 20 km a 300 m
+        const Volo basso = vola(d, {0, 0, 10}, {0, 30 * std::cos(20 * G), 30 * std::sin(20 * G)}, {0, 20000, 300}, {0, -250, 0});
+        MESSAGE("Patriot: a 20 km e 300 m in " << basso.t << " s, arriva a " << basso.v_fine << " m/s, velocità massima " << basso.v_max << " m/s");
+        CHECK(basso.esito == EsitoOrdigno::esploso_prossimita);
     }
     {
         const DatiArma d = arma("roland2");

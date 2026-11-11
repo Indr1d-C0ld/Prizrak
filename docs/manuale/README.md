@@ -40,10 +40,11 @@ e della torretta (9 e 7), e alla 0.78.0 il capitolo delle armi coi sensori d'ari
 superate dai nodi 73–77 corrette. Ogni capitolo dice in fondo che cosa non c'è ancora, e l'indice del volume dice a che versione è.
 
 Volume 2: scritti A1–C7, E2–E6 e G, confrontati col codice della 0.72.6; **D1** (balistica, con le guidate della 0.77) e **D2**
-(spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0; in **C4** e **C5** la firma infrarossa degli aerei, l'IRST, il casco e l'IFF che emette (0.78.0); in **A1** le tabelle del nastro e delle regole alla 0.79.0; in **D1** il cannone e i suoi proietti (§D1.3.9) e in **E1** i loro effetti (0.79.0); in **G** il vetro dell'HUD e in **C7** la marca della guida d'atterraggio (0.78.1). **D3** (aria-aria) è scritto alla 0.81.0; **D4** (contromisure) è da
-scrivere, col nodo 83.
+(spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0; in **C4** e **C5** la firma infrarossa degli aerei, l'IRST, il casco e l'IFF che emette (0.78.0); in **A1** le tabelle del nastro e delle regole alla 0.79.0; in **D1** il cannone e i suoi proietti (§D1.3.9) e in **E1** i loro effetti (0.79.0); in **G** il vetro dell'HUD e in **C7** la marca della guida d'atterraggio (0.78.1). **D3** (aria-aria) è scritto alla 0.81.0; **D4** (contromisure) alla 0.83.0, col disturbatore in **C5** e i bengala in **C4**; in **E4** il Patriot col motore della fonte (0.83.0).
 
-Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.81.0, il capitolo 5 (la difesa aerea NATO) alla 0.82.0, coi reparti e le armi del 1986 e le regole d'ingaggio in pace.
+Volume 1 alla 0.83.0: il capitolo 10, §10.12 (le contromisure), il tasto nuovo nell'appendice A.
 
-Il programma delle armi continua coi nodi 82 (armi e IA NATO), 83 (contromisure), 84 (difese e armi amiche). Gli indici dei volumi elencano tutti i capitoli previsti con le loro
+Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.83.0 (le contromisure dell'epoca), il capitolo 5 (la difesa aerea NATO) alla 0.82.0, coi reparti e le armi del 1986 e le regole d'ingaggio in pace.
+
+Il programma delle armi continua col nodo 84 (difese e armi amiche). Gli indici dei volumi elencano tutti i capitoli previsti con le loro
 fonti.

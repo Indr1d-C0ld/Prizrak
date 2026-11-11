@@ -2,7 +2,7 @@
 
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
-NATO (§10.11). Riferimenti:*
+NATO (§10.11); dalla 0.83.0 le contromisure (§10.12). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
@@ -367,6 +367,88 @@ avverte nessuno.
 («autodifesa: il reparto è stato attaccato», «WEAPONS TIGHT: ostile, ha attaccato forze amiche», «WEAPONS FREE…») e com'è
 finita. Nel registro degli eventi ci sono anche quelli che vi tenevano e non hanno sparato.
 
-**Che cosa non c'è ancora.** Le contromisure (chaff, bengala, disturbo: nodo 83); le difese e le armi del Patto con la
+**Che cosa non c'è ancora.** Le contromisure ci sono dalla 0.83 (§10.12). Mancano le difese e le armi del Patto con la
 traiettoria vera (nodo 84); le regole e le conseguenze per un civile colpito per errore; i pezzi del corto raggio non si
 spostano durante il volo e non hanno ancora il danno a componenti; la Kh-58 non sente i radar dei reparti nuovi.
+
+## 10.12 Le contromisure: quando servono, come si usano, e perché costano
+
+*Dalla 0.83.0 (nodo 83, regola `contromisure_083`). Riferimenti: dossier 31 §6, 06 §6, 02 §4 e §7; `engine/app/contromisure.*`,
+`data/sensori/contromisure.toml`. Volume 2, capitolo D4; volume 3, capitolo 7. C'è **un tasto nuovo**, `Bloc Maiusc`
+(appendice A): è sulla mascherina e nella scheda dei comandi.*
+
+**La regola che conta.** Ogni contromisura **salva l'aereo e brucia la negabilità**. Un bengala di notte si vede a trenta
+chilometri; una nube di chaff è un'eco dove prima non c'era niente; il disturbatore dice a chi vi aggancia in che direzione
+siete, e una stazione d'ascolto vicina lo riconosce. Tutto finisce fra le prove (§10.6) e il debriefing lo scrive. Si usano quando il missile è
+in volo, non prima.
+
+**Che cosa portate.** Le cartucce del carico (capitolo 9, §9.2): **PPR** di chaff e **PPI** di bengala, nei lanciatori a filo
+del dorso; un **disturbatore** interno della classe Gardeniya, spento di serie; un **avvisatore di lancio** infrarosso sul
+dorso, della classe Mak-UL. Non c'è un disturbatore infrarosso: nel 1986 gli aerei tattici sovietici non lo avevano.
+
+**L'avvisatore di lancio.** Vede la **fiamma d'un motore a razzo** dietro di voi, entro 9 km: la spia **PUSK** sul pannello
+GUERRA EL. (`F9`) lampeggia, si accende PERICOLO, la voce dice «LANCIO» e il registro dice da dove: in coda, a destra, a
+sinistra. **Non vede**: un lancio davanti a voi o sotto la pancia; un missile col motore già spento (un Sidewinder lanciato
+da lontano arriva muto: il motore brucia cinque secondi); un cannone. Si accende anche per il bengala d'un altro aereo: è
+un falso allarme, e il debriefing lo conta a parte. Portata e campo sono STIMA.
+
+**I bengala.** Un cercatore infrarosso guarda il punto più caldo nel suo campo, che è stretto. Il bengala lo porta via se
+**pesa più di voi e si stacca da voi**. Ne viene tutto il resto:
+
+- **di fianco** funziona: il bengala resta indietro, il missile lo segue e voi uscite dal campo;
+- **in coda e di fronte** il bengala resta sulla linea fra il missile e voi: **bisogna virare** mentre lo si lancia;
+- **col postbruciatore acceso** valete più del bengala: prima si toglie il postbruciatore, poi si lancia;
+- **nell'ultimo mezzo secondo** è tardi: il missile non ha più tempo d'andarsene. **Prima che il missile parta** è presto:
+  il bengala brucia tre secondi e mezzo;
+- contro l'**AIM-9M** degli F-15 di Bitburg serve una volta su cinque per bengala: lanciatene tanti. Contro AIM-9L, Stinger,
+  Chaparral e Redeye serve quasi sempre.
+
+Dal dorso, in volo livellato, il bengala sale e si spegne in aria. Lanciato **basso mentre scendete o siete inclinati**
+arriva a terra acceso, e se sotto c'è erba o bosco e non piove è un incendio: un'altra prova.
+
+**Il chaff.** Inganna i radar che guardano **in distanza** e non quelli che filtrano **in Doppler**: la nube si ferma
+nell'aria in tre decimi di secondo, e per un radar Doppler una cosa ferma non c'è. Serve contro il **Nike Hercules** e contro
+il radar degli **F-4F**; non serve contro l'I-HAWK, il Patriot, il Roland, il Gepard, gli F-15. La nube resta in aria per
+minuti e va col vento.
+
+**Il disturbatore.** Selettore **DISTURBO** sul pannello GUERRA EL. (`F9`): SPE, ATT (si scalda in un minuto e non emette),
+ING. In ING **emette solo quando un radar in banda X vi aggancia**, e gli rompe l'aggancio per qualche secondo, a tratti:
+non vi nasconde. La spia **DIST.** è verde quando è pronto, rossa quando emette. Contro chi serve:
+
+- lo **Sky Flash** dei Phantom di Wildenrath: sì, senza l'aggancio il missile non ha più l'eco;
+- il radar degli **F-4F**: sì; quello degli **F-15** resiste di più;
+- l'**I-HAWK**, l'**AIM-7**, il **Nike**: **no**. Puntano la sorgente del disturbo, che è un bersaglio migliore di voi.
+  Spegnerlo mentre l'aggancio è rotto li lascia senza niente per qualche secondo: è l'unico uso contro di loro;
+- **Patriot, Roland, Gepard**: lavorano fuori dalla sua banda, non li sente.
+
+**I programmi.** Sul pannello CONTROMISURE (`F8`): **SALVA** dice quante cartucce per salva (1, 2, 4, 8); **PROGR.** quante
+salve: 1 una; 2 due a due secondi; 3 quattro, una al secondo; 4 otto, due al secondo. **LANCIO**, o `Bloc Maiusc`, fa
+partire il programma con chaff e bengala insieme. I tasti 3 e 4 sulla manetta lanciano una salva di soli bengala o di solo
+chaff, subito. In **PROGR. 4** i bengala partono da sé all'avviso di lancio. A terra i lanciatori sono bloccati.
+
+| Minaccia | Bengala | Chaff | Disturbatore |
+|---|---|---|---|
+| AIM-9L, Stinger, Chaparral | sì di fianco; in coda e di fronte virando; non col postbruciatore | — | — |
+| AIM-9M | una volta su cinque | — | — |
+| Redeye (solo da dietro) | sì | — | — |
+| AIM-7 degli F-15 | — | no | no: punta il disturbo |
+| Sky Flash | — | no | **sì** |
+| I-HAWK | — | no | no: punta il disturbo |
+| Nike Hercules | — | **sì** | no |
+| Patriot, Roland, Gepard | — | no | no: fuori banda |
+
+**I caccia fanno lo stesso.** Un caccia NATO che vede arrivare un vostro missile lancia bengala e chaff: i bengala portano
+via gli R-73 e gli R-60M come i vostri portano via i Sidewinder, e l'IRST agganciato può restare sul bengala. Contro
+l'R-27R e il vostro radar, che è Doppler, il loro chaff non serve.
+
+**Nel debriefing.** Una riga dice quante cartucce avete lanciato, se un missile ha seguito un bengala («è quello che ha
+salvato l'aereo»), quanto ha emesso il disturbatore e quanti agganci ha rotto, gli avvisi di lancio, gli incendi, e **il
+costo**: chi ha visto che cosa. Nel registro degli eventi c'è ogni fatto con la sua ora.
+
+**Dalla 0.82.1, cambiato qui.** Un missile a motore spento che scende sotto Mach 1 non guida più: un Sidewinder lanciato in
+coda da troppo lontano si spegne da solo, e le zone di lancio dei vostri missili ne tengono conto. E lo scoppio d'una
+testata piccola a pochi metri non «rompe» più l'aereo col solo soffio: lo fanno le schegge, quando lo fanno.
+
+**Che cosa non c'è ancora.** Le contromisure delle difese e degli aerei del Patto (nodo 84); un bengala che impedisca
+l'aggancio prima del lancio (lo rompe solo in volo); le batterie che cambiano bersaglio se disturbate; i falsi allarmi
+dell'avvisatore dal Sole e dagli incendi; i caccia che lanciano chaff al solo aggancio.

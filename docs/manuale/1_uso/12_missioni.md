@@ -190,7 +190,7 @@ Sotto il livello 4 il terreno è nero: di notte senza Luna fuori si vedono solo 
 
 **I bengala.** Se di notte una bomba cade entro 5 km da un sito o da una colonna, dopo 45 secondi salgono i bengala: sei al massimo, uno al minuto, sparsi attorno al punto. Sono il proiettile M485 da 155 mm: 1 000 000 di candele, 120 secondi, 5 m/s di discesa, scoppio a 600 m. Sotto c'è qualche lux, e la TV torna a vedere (`POCA LUCE`), entro circa 500 m dal centro. Nel campo della bassa luminosità un bengala fa un disco bianco e toglie il contrasto. Quando e quanti ne tirano è una proposta di gioco. Dal nodo 36 la luce serve anche a chi guarda dal suolo: sotto un bengala, o con la Luna, ti vedono meglio (§12.1.4).
 
-**Che cosa non c'è ancora:** il tettuccio visto dagli altri; le ombre nel terreno oltre la griglia; i bengala nostri, che sono carico; le nostre cartucce; luci di città su quote e strade reali; l'illuminazione dei valichi del confine; una missione notturna volata per intero. Il traffico stradale c'è dal nodo 41 (§12.1.5).
+**Che cosa non c'è ancora:** il tettuccio visto dagli altri; le ombre nel terreno oltre la griglia; i bengala illuminanti nostri, che sono carico (le cartucce di contromisura ci sono dalla 0.83: capitolo 10, §10.12); luci di città su quote e strade reali; l'illuminazione dei valichi del confine; una missione notturna volata per intero. Il traffico stradale c'è dal nodo 41 (§12.1.5).
 
 ## 12.1.4 Il tempo
 

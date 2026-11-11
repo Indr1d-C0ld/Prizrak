@@ -150,6 +150,9 @@ Il Prizrak è inventato, ma i suoi apparati sono modellati su apparati veri (dos
 | IFF | Parol' | 1977 | ***nel gioco*** (§7.3) |
 | Localizzatore antiradar | Fantasmagoriya del Su-24M, in contenitore | col Su-24M | ***nel gioco*** dalla 0.77; interno, FINZIONE dichiarata |
 | Radar aria-aria | N010 «Žuk» del MiG-29M | in volo su un MiG-29 di prova dal 12/1/1987: **anacronismo dichiarato**, come il canale termico | ***nel gioco*** dalla 0.80: 80 km su un caccia che viene incontro, la metà in coda, ±90°, dieci tracce; nessun modo contro terra, nessun missile ancora. Dove per l'N010 non si è trovato il dato (coda, sguardo in basso, aggancio, barre) vale quello dell'N019 del MiG-29 |
+| Disturbatore | «Gardeniya» (L-101/102 sul Su-24M) | ordinato nel 1983, dopo il Libano | ***nel gioco*** dalla 0.83: un ripetitore d'inganno, solo contro i radar di tiro in banda X; potenza e banda sono STIMA |
+| Avvisatore di lancio | «Mak-UL» (L-082) del Su-24M | col Su-24M | ***nel gioco*** dalla 0.83: infrarosso, sul dorso, guarda indietro; portata e campo STIMA (non pubblicati) |
+| Lanciatori di cartucce | BVP-30-26M del MiG-29, con PPI-26 e PPR-26 | dal 1984 | ***nel gioco*** dalla 0.83: 2 × 30 da 26 mm, a filo del dorso |
 | IRST e casco | OLS-27 del Su-27; casco «Щель-3УМ» | 1984–85 | ***nel gioco*** dalla 0.78: un sistema solo, coi limiti dell'OLS-27 (50 km in coda, 15 di fronte, laser fino a 3 km); il casco senza sguardo libero (volume 1, capitolo 9, §9.14) |
 
 **Perché l'N010, e perché è un anacronismo.** Il radar dei MiG-29 del 1986 era l'N019 «Rubin», con un'antenna parabolica a doppio
@@ -159,6 +162,38 @@ Prizrak lo ha per tutto il periodo: è una scelta dichiarata, presa una volta pe
 restano quelli veri: nessuna forma d'onda difficile da intercettare (nessun radar sovietico dell'epoca ne aveva), quindi chi ascolta lo
 sente da molto più lontano di quanto lui veda. E la NATO conosceva bene il suo predecessore: il progettista Adolf Tolkačëv ne aveva
 passato i dati alla CIA, e fu giustiziato nel 1986.
+
+### Le contromisure dell'epoca
+
+Nel 1986 un aereo tattico si difendeva con tre cose (dossier 31 §6, 02 §4, 06 §6; nel gioco dalla 0.83).
+
+**I bengala.** Cartucce pirotecniche di magnesio, teflon e viton, in uso dal 1959: bruciano qualche secondo e nella banda
+dei cercatori valgono più d'un motore visto da dietro. I sovietici avevano i **PPI-26** da 26 mm (84 g, 50 di composizione,
+almeno 3 s: dato della versione serba [A]) e i **PPI-50** da 50 mm; gli americani gli **M206** e gli **MJU-7** nei
+lanciatori ALE-40 (30 celle di chaff o 15 di bengala per lanciatore [M]). Le durate vere dei bengala americani sono
+classificate. Il MiG-29 ebbe i lanciatori solo dal 1984; dopo l'Afghanistan furono montati quasi su tutti i tipi. Contro di
+loro i cercatori cambiarono: quelli a reticolo non raffreddati degli anni '60 (AIM-9B, R-3S, Strela-2, **Redeye**) seguono il
+punto più caldo, Sole compreso; quelli raffreddati degli anni '70 (**AIM-9L**, **R-60**, **R-73**, lo **Stinger** di base)
+vedono da ogni lato ma un bengala più forte li porta via; dal 1982–83 l'**AIM-9M**, e poi lo Stinger-POST (1987) e l'Igla,
+riconoscono il bengala e quasi sempre lo scartano. In Afghanistan le fonti non sono d'accordo su quanto servissero contro lo
+Stinger: riducevano il rischio, non lo annullavano.
+
+**Il chaff.** Fibre di vetro alluminato tagliate a mezza lunghezza d'onda: milioni per cartuccia, cadono a tre decimi di
+metro al secondo. Fanno un'eco grande per i radar che misurano la distanza; i radar Doppler e quelli a onda continua, che
+guardano la velocità, lo scartano perché sta fermo nell'aria. Nel 1986 gran parte della difesa NATO davanti a Fulda
+(I-HAWK, Patriot, Roland, Gepard, il radar dell'F-15) era già Doppler; restavano a impulsi il Nike Hercules e il radar
+dei Phantom tedeschi.
+
+**Il disturbo.** I sovietici avevano ripetitori d'inganno d'autoprotezione, non rumore: la famiglia **Siren'** (SPS-141/142/143,
+circa 20 W [B]) su MiG-23, MiG-27, Su-17 e Su-25; **Geran'** e poi **Gardeniya** sul Su-24M (circa 73 kg, «3 cm»; sul MiG-29
+9-13 chiese la gobba dorsale; fu poco apprezzato [M]); **Sorbtsiya** alle estremità alari del Su-27, a fine decennio. Il
+rumore lo facevano aerei dedicati: Yak-28PP, Su-24MP, Mi-8PPA. Un ripetitore rompe l'aggancio, non nasconde; si sente da
+lontano; e i missili occidentali dell'epoca (I-HAWK migliorato, Patriot, AIM-7F e M) sapevano puntare la sorgente del
+disturbo. Un disturbatore infrarosso attivo c'era solo sugli elicotteri (L-166 «Lipa», ALQ-144), non sugli aerei tattici.
+
+**L'avviso di lancio.** L'SPO-15 dice chi vi illumina, non che un missile è partito. Il **Mak-UL** del Su-24M è un sensore
+infrarosso sul dorso che vede la fiamma d'un motore a razzo: le sue prestazioni non sono pubblicate, e nella ricerca del
+nodo 83 non si è trovato né il campo né la portata.
 
 ## 7.2 La NATO davanti a Fulda
 

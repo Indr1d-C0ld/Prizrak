@@ -230,7 +230,7 @@ rollio d'ala per farsi riconoscere dai nostri vuole le luci accese (capitolo 12,
 fino a sei, uno al minuto, sparsi attorno al punto. Il proiettile M485 da 155 mm: 1 000 000 di candele, 120 s, 5 m/s di discesa,
 scoppio a 600 m. Sotto c'è qualche lux, e la TV torna a vedere entro circa 500 m. **Lavorano anche contro di voi:** gli occhi a terra
 contano la loro luce sul vostro aereo. Quando e quanti è PROPOSTA DI GIOCO. Le vostre cartucce (tasto 3 della manetta) sono
-contromisure, non luce, e i missili non le sentono ancora.
+contromisure, non luce: dalla 0.83 portano via i missili infrarossi, e di notte si vedono a trenta chilometri (capitolo 10, §10.12).
 
 ## 11.12 Le scie
 

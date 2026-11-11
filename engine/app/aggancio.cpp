@@ -178,6 +178,7 @@ const char* testo_frase(Frase f) {
         case Frase::acqua_finita: return "ACQUA FINITA";
         case Frase::munizioni_quarto: return "MUNIZIONI: UN QUARTO";
         case Frase::radar_emette: return "RADAR: EMISSIONE";
+        case Frase::lancio_visto: return "LANCIO";
         case Frase::N: break;
     }
     return "";

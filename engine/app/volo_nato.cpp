@@ -100,6 +100,12 @@ MondoNato VoloProva::mondo_nato(double dt, bool con_cielo) const {
     m.aria.terreno = &terreno_;
     m.ambito = ambito_armi(true, false);
     m.danni = regole_.danni;
+    // 0.83: i bengala e il disturbatore; la velocità minima di guida e il soffio con la durata (D56)
+    if (cm_attive()) {
+        m.cm = &cm_;
+        m.regola_083 = true;
+        m.v_guida_min_mach = cm_.dati().v_guida_min_mach, m.jarrett_kg = cm_.dati().jarrett_kg;
+    }
     return m;
 }
 
@@ -373,6 +379,10 @@ void VoloProva::esiti_nato() {
                         }
                 break;
             case TipoEventoNato::guida_persa: nato_fatti_.push_back({t, e.arma + " di " + e.chi + ": " + e.perche}); break;
+            case TipoEventoNato::sedotto:
+                ++rapporto_cm_.sedotti;
+                nato_fatti_.push_back({t, e.arma + " di " + e.chi + ": " + e.perche + ", a " + numero(e.distanza, 0) + " m dal Prizrak"});
+                break;
             case TipoEventoNato::fuori_uso:
                 relitti_.push_back({e.x, e.y, e.z});
                 effetti_.esplosione(e.x, e.y, e.z, 8.0, true);

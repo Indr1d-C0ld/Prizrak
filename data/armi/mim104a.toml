@@ -16,14 +16,15 @@ massa_vuota_kg = 375.0           # STIMA: ~540 kg di propellente
 diametro_m = 0.41                # [A]
 lunghezza_m = 5.31               # [A]
 
-# Resistenza: forma STIMA [B] del dossier. La velocità è in conflitto (Mach 5 in una fonte, Mach 3–3,5 nelle altre): TARATA nel gioco
-# su ~1200 m/s di picco (30 §4.3). Con l'impulso dichiarato [B] servono Cd alti: sono un numero di taratura, non un dato
+# Resistenza: forma STIMA [B] del dossier 30, senza ritocchi. La velocità delle fonti è in conflitto (Mach 5 in una, Mach 3–3,5 nelle
+# altre): dalla 0.83.0 (D55, scelta dell'utente dell'11/11/2026) non si insegue un numero. Il motore è quello della fonte e la velocità viene
+# da sé, come per gli AIM nella 0.82.1: circa 1550 m/s di picco, cioè il «Mach 5» di Designation Systems
 cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
 cd = [0.35, 0.38, 0.80, 0.75, 0.55, 0.45, 0.40]
 
-[[fasi]]                         # TX-486-1 monostadio: 11,75 s; la spinta di 108 kN [B] darebbe molto più di Mach 3,5. TARATA sul picco
-durata_s = 11.75
-spinta_n = 84000.0
+[[fasi]]                         # TX-486-1 monostadio: 108 kN per 11,75 s [B]. La fonte è di confidenza BASSA: una pagina russa di seconda mano
+durata_s = 11.75                 # (dossier 30 §4.3), non un documento del costruttore. Fino alla 0.82.1 qui c'erano 84 kN, tarati su ~1200 m/s
+spinta_n = 108000.0
 
 [guida]
 tipo = "comando_sar"

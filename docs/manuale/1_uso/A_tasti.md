@@ -109,6 +109,7 @@ Backspace. Il `+` e il `-` italiani non fanno niente; quelli del tastierino sì.
 | `;` | `guida_atterraggio` | la guida d'atterraggio sull'HUD: la Sosna, le tre piste più vicine, spenta. Su un'altra pista chiede via radio (§3.13) |
 | `'` | `scarico` | apre e chiude lo scarico del carburante: 600 kg al minuto, si ferma a 800 kg (§3.14) |
 | `Right Ctrl` | `eiezione` | l'eiezione: **due volte in 2 secondi** (§3.14) |
+| `Bloc Maiusc` (`CapsLock`) | `contromisure` | dalla 0.83: lancia il programma delle contromisure, chaff e bengala insieme, come il pulsante LANCIO del pannello CONTROMISURE (`F8`). Quante salve lo dice PROGR., quante cartucce SALVA. Negato a terra (capitolo 10, §10.12) |
 | `Alt+B` | `getto` | il getto d'emergenza dei carichi: **due volte in 2 secondi**; le armi delle baie cadono non armate, il serbatoio di baia resta. Negato con le ruote a terra (anche coi due clic sul pulsante GETTO, pannello `F7`; capitolo 9, §9.2.1) |
 | `End` | `freno_fermo` | il freno di stazionamento: tirato o via. Sulla pista parti con questo tirato |
 | `V` | `blocco_appunti` | il blocco in cabina con la carta del giorno: si apre e si chiude in qualunque vista |

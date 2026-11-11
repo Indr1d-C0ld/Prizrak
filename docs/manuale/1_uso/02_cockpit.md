@@ -187,7 +187,7 @@ Il Prizrak è invisibile solo finché tace. Questi interruttori **emettono**, e 
 | Radioaltimetro | strumenti di volo | verso il basso |
 | IFF | console destra | quando risponde a un'interrogazione |
 | Interrogazione IFF | tasto `/` | dalla 0.78: un secondo a ogni pressione, in avanti (capitolo 9, §9.14.6) |
-| Disturbo | console destra | il ripetitore d'inganno |
+| Disturbo | console destra | dalla 0.83: il ripetitore d'inganno, solo quando un radar in banda X vi aggancia (capitolo 10, §10.12) |
 | Radio | console sinistra | in trasmissione |
 
 L'indicatore di firma e l'Ekran vi ricordano cosa sta emettendo. Il resto (TV, bassa luminosità, IRST, casco, ricevitori)
@@ -254,7 +254,7 @@ che cambiano a ogni fotogramma.
   sullo schermo), **sotto** (40 m, anche qui col muso in alto: la destra dell'aereo è a sinistra sullo schermo). Se c'è
   un'arma in volo, l'ultima è **dietro l'arma** (la vostra KAB verso il bersaglio designato, o un MIM-23B verso di voi);
   senza armi in volo si salta. Se l'arma finisce mentre la guardate, si passa all'inseguimento. In basso velocità, quota, quota radar e prua; l'Ekran se c'è un guasto. `F1` torna al cockpit.
-- **Contromisure** (PPR 24, PPI 18): si lanciano e i contatori calano, ma i missili non le sentono ancora (§2.9). Le **luci** e la notte ci sono: §2.7.
+- **Contromisure** (PPR e PPI, le cartucce del carico): dalla 0.83 escono davvero e fanno effetto, coi programmi, il disturbatore e l'avvisatore di lancio (capitolo 10, §10.12). Le **luci** e la notte ci sono: §2.7.
 
 ## 2.9 La calotta e i comandi che si usano col mouse
 
@@ -287,7 +287,8 @@ che cambiano a ogni fotogramma.
 | `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 2 tiene aperto l'aerofreno (capitolo 3, §3.8); 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); 6 cambia il campo della torretta |
 | `F9`, IFF | **MODO**, **CODICE** | Il Parol': acceso risponde ai nostri; col codice del giorno sei un proprio (§12.1.5) |
 | `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; anche il 121,5; col silenzio il tasto non emette. Si ascolta soltanto. Il goniometro è sulla pagina NAV, RAD: §12.1.5. Sotto il display le quattro ruote dell'autenticazione, il tasto LAMPO e le due spie: §12.1.1 |
-| `F8`, CONTROMISURE | **SALVA**, **LANCIO** | Quante cartucce per salva: i contatori calano. *I missili non le sentono ancora* |
+| `F8`, CONTROMISURE | **PROGR.**, **SALVA**, **LANCIO** | Dalla 0.83: quante salve e ogni quanto (1 una; 2 due a 2 s; 3 quattro a 1 s; 4 otto a 0,5 s, e i bengala da sé all'avviso di lancio); quante cartucce per salva; LANCIO fa partire il programma, come `Bloc Maiusc` (capitolo 10, §10.12) |
+| `F9`, GUERRA EL. | **DISTURBO**, spie **PUSK** e **DIST.** | Dalla 0.83: il disturbatore, SPE, ATT (si scalda in un minuto), ING; PUSK lampeggia quando l'avvisatore di lancio vede la fiamma d'un missile dietro di voi; DIST. verde pronto, rossa emette (capitolo 10, §10.12) |
 | `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
 | `F9`, NAVIGAZIONE | **PR-**, **PR+**, **FIX**, **CORR** | Sceglie il punto prima o dopo, corregge l'inerziale, apre la pagina NAV. Le due righe dicono il prossimo punto vero e con che cosa il calcolatore sa dove sei |
 | `F9`, NAVIGAZIONE | **NAV / ATT / RIT** | Il modo del calcolatore (0.72.4). NAV e ATT guidano al prossimo punto; RIT alla Sosna: HUD, righe del pannello, pagine NAV e SAU e SAU in ROTTA, che sopra la base ci gira attorno a 3 km. Il piano resta dov'era. ATT è come NAV: l'attacco sull'HUD lo decide il sistema d'arma. Capitolo 4, §4.8 |
@@ -310,7 +311,7 @@ che cambiano a ogni fotogramma.
 
 | Comandi | Che cosa manca |
 |---|---|
-| PROGR., DISTURBO | Contromisure e disturbo: nodo 83 |
+| — | PROGR. e DISTURBO sono collegati dalla 0.83 (riga sopra; capitolo 10, §10.12). Nei nastri di prima dicono ancora NON COLLEGATO |
 
 STAZ. è collegato dalla 0.76, il GETTO dalla 0.75 (capitolo 9, §9.2.1), LOCALIZZ. dalla 0.77, IRST dalla 0.78, PUL e IFF PERICOLO dalla 0.80: sono nella tabella sopra. Nei nastri
 di prima restano scollegati come allora.

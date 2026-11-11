@@ -348,6 +348,25 @@ void ScenaReplay::disegna_divina(Tela& t) {
         a_schermo(b.x, b.y, px, py);
         t.cornice(px - 2, py - 2, 5, 5, BIANCO);
     }
+    // 0.83 (solo disegno): le nubi di chaff, che restano dove sono state lanciate e vanno col vento, e i bengala finché bruciano; e i missili
+    // dei reparti e dei caccia del nodo 82, che qui non si vedevano
+    if (v.cm_attive()) {
+        int scritte = 0;
+        for (const NubeCM& n : v.contromisure().nubi()) {
+            a_schermo(n.x, n.y, px, py);
+            t.cornice(px - 3, py - 3, 7, 7, BOLLA);
+            if (scritte++ % 4 == 0) b7_.disegna(t, px + 6, py - 3, n.di_chi == 1 ? "CHAFF" : "CHAFF NATO", BOLLA, Allinea::sinistra, blocco::NERI);
+        }
+        for (const BengalaCM& b : v.contromisure().bengala()) {
+            a_schermo(b.x, b.y, px, py);
+            t.rettangolo_pieno(px - 1, py - 1, 3, 3, GIALLO);
+        }
+    }
+    if (v.nato())
+        for (const MissileNato& m : v.nato()->missili()) {
+            a_schermo(m.o.x, m.o.y, px, py);
+            t.rettangolo_pieno(px - 1, py - 1, 3, 3, ROSSO);
+        }
     for (const auto& p : v.impatti()) {
         a_schermo(p[0], p[1], px, py);
         t.rettangolo_pieno(px - 1, py - 1, 3, 3, GIALLO);

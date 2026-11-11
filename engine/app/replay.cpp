@@ -41,7 +41,8 @@ enum Bit : std::uint64_t {
     // 53–58 dal nodo 76 (docs/08_progetto_puntamento_e_cannone.md §7): grilletto e primo scatto tenuti, il brandeggio al cursore dell'HUD, il modo vicino, la griglia, l'IFF
     B_GRILLETTO = 1ull << 53, B_PRIMO_SCATTO = 1ull << 54, B_CURSORE = 1ull << 55, B_VICINO = 1ull << 56, B_GRIGLIA = 1ull << 57, B_IFF = 1ull << 58,
     B_GETTO = 1ull << 59,
-    B_TUTTI = 0x1FFFFFFFFFFFFFull | B_GRILLETTO | B_PRIMO_SCATTO | B_CURSORE | B_VICINO | B_GRIGLIA | B_IFF | B_GETTO
+    B_CONTROMISURE = 1ull << 60,   // nodo 83: il lancio del programma delle contromisure
+    B_TUTTI = 0x1FFFFFFFFFFFFFull | B_GRILLETTO | B_PRIMO_SCATTO | B_CURSORE | B_VICINO | B_GRIGLIA | B_IFF | B_GETTO | B_CONTROMISURE
 };
 
 struct Scrittura {
@@ -149,6 +150,7 @@ void scrivi_passo(Scrittura& w, const ComandiBanco& c) {
     se(c.autentica, B_AUTENTICA), se(c.blocco_appunti, B_BLOCCO), se(c.freni, B_FRENI), se(c.freno_fermo, B_FERMO), se(c.paracadute, B_PARAC), se(c.guida_atterraggio, B_GUIDA), se(c.scarico, B_SCARICO), se(c.eiezione, B_EIEZIONE);
     se(c.sau_fuori, B_SAU_FUORI);
     se(c.getto, B_GETTO);
+    se(c.contromisure, B_CONTROMISURE);
     se(c.grilletto, B_GRILLETTO), se(c.primo_scatto, B_PRIMO_SCATTO), se(c.cursore_hud, B_CURSORE), se(c.modo_vicino, B_VICINO), se(c.griglia, B_GRIGLIA), se(c.iff, B_IFF);
     w.varint(f);
     if (f & B_DIREZIONI)
@@ -199,6 +201,7 @@ ComandiBanco leggi_passo(Lettura& r) {
     c.autentica = f & B_AUTENTICA, c.blocco_appunti = f & B_BLOCCO, c.freni = f & B_FRENI, c.freno_fermo = f & B_FERMO, c.paracadute = f & B_PARAC, c.guida_atterraggio = f & B_GUIDA, c.scarico = f & B_SCARICO, c.eiezione = f & B_EIEZIONE;
     c.sau_fuori = f & B_SAU_FUORI;
     c.getto = f & B_GETTO;
+    c.contromisure = f & B_CONTROMISURE;
     c.grilletto = f & B_GRILLETTO, c.primo_scatto = f & B_PRIMO_SCATTO, c.cursore_hud = f & B_CURSORE, c.modo_vicino = f & B_VICINO, c.griglia = f & B_GRIGLIA, c.iff = f & B_IFF;
     v.postbruciatore = f & B_POST, v.orizzonte = f & B_ORIZZONTE, v.quota = f & B_QUOTA;
     v.cloche_analogica = f & B_CLOCHE_AN, v.pedaliera_analogica = f & B_PEDALIERA_AN, v.manetta_analogica = f & B_MANETTA_AN;
@@ -471,7 +474,7 @@ std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fin
 //   n controlli (varint) · n × u64: l'impronta della scena ogni 600 passi
 //   n cambi (varint) · per ogni cambio: passi dal cambio prima (varint) · bit (varint, enum Bit) · le parti indicate dai bit:
 //     direzioni (u8, 2 bit a testa: x, y, pedale, manetta + 1) · brandeggio (4 zigzag a 1/4096 e 1/65536) · assi (float)
-//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double) · carta trascinata (2 zigzag). Il bit 59 è il getto (0.75); 53–58 dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF
+//     clic (tipo u8, x, y zigzag) · tasto dell'MFD (u8) · vista (varint + byte) · punta (3 double) · carta trascinata (2 zigzag). Il bit 59 è il getto (0.75); il 60 il lancio delle contromisure (0.83); 53–58 dalla 0.76: grilletto, primo scatto, brandeggio al cursore dell'HUD, modo vicino, griglia, IFF
 // Un cambio vale fino al successivo.
 
 }  // namespace prizrak

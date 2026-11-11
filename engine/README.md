@@ -194,6 +194,55 @@ dove la vista la mostra (`VoloProva::area_torretta`).
 - **Missioni:** cinque su sei di notte. Il pilota di prova vola «Porta aperta», di giorno: le altre a mano non le ha provate nessuno, e di notte serve il BL, che il pilota non sa scegliere.
 - **Non ancora:** vedi il manuale, §12.1.3.
 
+### Le contromisure (nodo 83, 0.83.0)
+
+Piano in `docs/07_progetto_armi_e_balistica.md` §6 «Nodo 83»; dossier 31 §6 e §4.6, 06 §6, 02 §4 e §7, 16 §2.5–§2.6; catalogo B83, I1, Q5, D56, D55. Manuale: volume 1, capitolo 10 (**§10.12 nuovo**), capitolo 2 (i comandi), appendice A (**un tasto nuovo**), appendice B; volume 2, **capitolo D4 nuovo**, C5 (§C5.3.8), C4 (§C4.3.10), E4 (§E4.9.3: il Patriot), A1 (la regola e il bit); volume 3, capitolo 7 (le contromisure dell'epoca); indici e glossario.
+
+Livello di gioco del piano 07 §2: baricentro d'intensità nel campo del cercatore, RCS della nube nella cella del radar, rapporto fra disturbo e segnale come soglia. Nessuna tecnica di disturbo oltre il nome e l'effetto in gioco, nessun dettaglio di cercatori o di contro-contromisure oltre la classe. Nessun blocco del filtro di sicurezza durante il lavoro.
+
+**Regola `contromisure_083`** (`app/regole.hpp`), spenta per i nastri < 0.83 (`scena_replay.cpp`) e non scritta sul nastro: con la regola spenta chaff e bengala scalano le cartucce e basta, DISTURBO e PROGR. dicono «NON COLLEGATO», come alla 0.82.1. **Un tasto nuovo**, `Bloc Maiusc` (`contromisure`), e **il bit 60 del nastro**: il lancio del programma. Restano liberi 61–63.
+
+- **Il modulo** (`app/contromisure.hpp`, `contromisure.cpp`; dati in `data/sensori/contromisure.toml`), senza stato del volo, perché si provi da solo: i bengala e le nubi come oggetti del mondo, di chiunque li lanci; il cercatore infrarosso; il disturbatore; l'avvisatore. Nel volo: `app/volo_contromisure.cpp`.
+- **Bengala.** Punto materiale: espulsione, resistenza di corpo tozzo con la massa che cala, gravità; intensità in 3–5 µm con la salita, la durata e la quota. PPI-26 per il Prizrak (dal dorso, verso l'alto), MJU-7 e M206 per i caccia NATO. Un bengala che tocca terra acceso accende la cella se c'è un combustibile del nodo 74 e non piove (`accendi_cella`: poi il fronte è quello di Rothermel). Dal dorso in volo livellato il PPI-26, che brucia 3,5 s, non arriva a terra: ci arriva se esce verso il basso o se l'aereo scende.
+- **Il cercatore infrarosso** (`Contromisure::cercatore`): guarda il baricentro di ciò che ha nel campo istantaneo, il bersaglio (con la legge di `vede_ir`) e i bengala (`rapporto_ir_punto`, la stessa legge), col peso dei bengala diviso il vantaggio della classe; la classe III scarta ogni bengala con la sua probabilità (un'estrazione dal seme per missile e per bengala). Portato via quando il bersaglio esce dal campo attorno al baricentro. Vale per i missili NATO (`ArmiNato::riferimento`) e per i nostri R-73 e R-60M (`VoloProva::riferimento_aria`); l'IRST agganciato si comporta come una classe II. Tutto il resto (di fianco sì, in coda solo virando, col postbruciatore no, tardi no, prima del lancio no) esce dalla geometria.
+- **Chaff.** La nube è un'eco nel cielo del passo (`VoloProva::nubi_nel_cielo`, id 300–399), con l'eco per banda (`FirmaRadar::per_bande`), la fioritura, la dispersione, la caduta e il vento. Sui radar non c'è codice nuovo, salvo che dalla 0.83 anche i radar in inseguimento hanno la cella per le nubi (`Radar::celle_inseguimento`): cella, notch e traccia M su N fanno il resto. Inganna i radar a impulsi (TTR del Nike, APQ-120 degli F-4F), non i Doppler né l'onda continua.
+- **Disturbatore** (classe Gardeniya, STIMA dove il dossier 02 non dà numeri): spento, attesa (60 s di riscaldamento), inganno. Emette solo quando un radar in banda 8–12 GHz lo aggancia; macchina a stati per radar con la riuscita logistica in (J/S − soglia), aggancio rotto per il tempo di riacquisizione, burn-through con `R ∝ √σ`. Chi punta la sorgente del disturbo (MIM-23B, AIM-7F e M, Nike, Patriot) tiene lo stesso finché emette. Chi lo ha addosso vede la striscia; gli ascoltatori lo sentono con la formula di sempre (`DifesaAerea::disturbo`), ma con 200 W solo da 3–4 km.
+- **Avvisatore di lancio** (classe Mak-UL, numeri STIMA): la fiamma d'un motore a razzo entro 9 km, entro 100° dalla coda e sopra −20°, con la vista libera; spia PUSK (e PERICOLO), voce «LANCIO», quadrante nel registro. Non vede un missile a motore spento né un lancio davanti. Falso allarme dichiarato: il bengala d'un altro aereo. Nessun altro falso allarme: il dossier non li sostiene.
+- **Comandi** (catalogo I1, chiuso): PROGR. (1 una salva; 2 due a 2 s; 3 quattro a 1 s; 4 otto a 0,5 s e i bengala da sé all'avviso di lancio), SALVA, LANCIO e il tasto, i tasti 3 e 4 della manetta, DISTURBO; le spie PUSK e DIST. sul pannello GUERRA EL.
+- **I caccia NATO**: col missile del Prizrak visto ed entro 8 km lanciano un bengala e un chaff al secondo dalle loro scorte (30 e 60, STIMA).
+- **Chi le vede** (31 §6.6): il bengala da batterie, pezzi in posizione e caccia entro 30 km di notte e 5 km di giorno, con la vista libera (prova di grado 2 e allerta); l'incendio (2); la nube che fa traccia su un radar (3); il disturbo sul radar ripetuto e all'ascoltatore (4). Il debriefing ha una riga: che cosa si è lanciato, che cosa ha salvato l'aereo, il costo.
+- **Dalla 0.82.1 (D56):** a motore spento sotto Mach 1 un missile non guida più (NATO del nodo 82, i nostri aria-aria, e il volo di previsione delle zone di lancio); il soffio si valuta alla distanza moltiplicata per il fattore di Jarrett (16 §2.6), così una testata piccola a pochi metri non «rompe» l'aereo col soffio. Non valgono per il MIM-23B.
+- **Il Patriot col motore della fonte (D55, scelta dell'utente dell'11/11/2026).** `data/armi/mim104a.toml`: 108 kN per 11,75 s [B] al posto degli 84 kN tarati; resistenza non toccata. **È un dato, non sta dietro la regola.**
+
+| Patriot | Fino alla 0.82.1 | Dalla 0.83.0 |
+|---|---|---|
+| Spinta | 84 kN (tarata su ~1200 m/s) | **108 kN [B]**, fonte di confidenza bassa |
+| Velocità massima | 1237 m/s | **1554 m/s**, circa Mach 5 |
+| 40 km a 6000 m | 52,9 s | **41,5 s** |
+| 70 km a 10 000 m | — | 88,2 s, arriva a 243 m/s |
+| 20 km a 300 m | — | 17,7 s, arriva a 825 m/s |
+
+**Che cosa funziona contro che cosa** (misurato: `prove_contromisure.cpp`; la tabella intera è nel volume 2, §D4.5).
+
+| Minaccia | Bengala | Chaff | Disturbatore |
+|---|---|---|---|
+| AIM-9L, Stinger, Chaparral (classe II) | sì di fianco; in coda e di fronte solo virando; col postbruciatore no | — | — |
+| AIM-9M (classe III) | una volta su cinque per bengala | — | — |
+| Redeye (classe I) | sì | — | — |
+| AIM-7F e M (radar Doppler dell'F-15) | — | no | no: punta il disturbo |
+| Sky Flash | — | no | sì |
+| MIM-23B I-HAWK | — | no | no: punta il disturbo |
+| Nike Hercules | — | sì | no |
+| Patriot, Roland, Gepard | — | no | no: fuori banda |
+
+**Impronta del pilota di prova:** **`B11DD66B7D36DB3C`**, 28 776 passi, PARZIALE 3, 479,6 s, **invariata** con la regola accesa e con la regola spenta (il nastro `v0.82.1_pilota.prz`, che la spegne, è fedele). Il pilota di prova non lancia contromisure e non accende il disturbatore; in «Porta aperta» l'I-HAWK gli lancia, ma il MIM-23B non è toccato dalla velocità minima né dal soffio nuovo, e nessun Patriot lancia. L'impronta delle contromisure (`impronta_cm`) è zero finché niente è lanciato e il disturbatore tace.
+
+**Prove:** 720 prove, tutte passate (702 alla 0.82.1) in tutto. Nuove: `prove_contromisure.cpp` (il modulo da solo) e `prove_contromisure_volo.cpp` (nel volo, col nastro). Toccate: `prove_pannelli.cpp` (LANCIO ora fa partire il programma: 22 e 16 dopo la prima salva, 20 e 14 dopo la seconda) e `prove_nato.cpp` (i limiti del Patriot: da 1050–1350 m/s e meno di 60 s a 1450–1650 m/s e meno di 48 s, più due misure nuove).
+
+**Numeri e loro natura:** nel file dei dati, riga per riga, e nel volume 2, §D4.4. In breve: dato storico solo masse, composizione e durata del PPI-26 [A], la caduta del chaff [A], la classificazione dei cercatori [M]; tutto il resto è STIMA o PROPOSTA DI GIOCO dichiarata.
+
+**Non ancora:** vedi il volume 2, §D4.6, e la consegna del nodo.
+
 ### Prestazioni degli AIM e i caccia nel volo vero (correzione 0.82.1)
 
 Piano in `docs/07_progetto_armi_e_balistica.md` §6 «Correzione 0.82.1»; catalogo D52, D53, D54, Q4. Manuale: volume 2, §E4.9.3 (la tabella e il paragrafo nuovo sulle velocità) e §E4.9.4 (due paragrafi nuovi), A1 (la regola); volume 3, capitolo 7 (una frase). **Nessun tasto nuovo.** Regola **`correzioni_0821`**, spenta per i nastri < 0.82.1, non scritta sul nastro; nessun bit nuovo.
@@ -212,7 +261,7 @@ Piano in `docs/07_progetto_armi_e_balistica.md` §6 «Correzione 0.82.1»; catal
 | Sky Flash, portate | 31 km a 9000 m in 28,9 s | **31 km a 9000 m in 34,8 s; 26 km a 1500 m in 33,5 s** | 17 e 14 miglia [M]; 40 s di volo [A]/[M] |
 | Redeye | 800 N, 518 m/s | **1100 N [M], 570 m/s** (Mach 1,68), Cd tarato | Designation Systems |
 
-Il Patriot è rimasto com'è (84 kN, 1237 m/s): i 108 kN [B] della fonte stanno col «Mach 5» di Designation Systems (1554 m/s nel gioco), gli 84 kN col «Mach 3–3,5» delle altre: da decidere, perché cambia quanto è pericoloso. Il peso del propellente dei tre AIM resta STIMA.
+Alla 0.82.1 il Patriot è rimasto com'era (84 kN, 1237 m/s): i 108 kN [B] della fonte stanno col «Mach 5» di Designation Systems (1554 m/s nel gioco), gli 84 kN col «Mach 3–3,5» delle altre. **Deciso alla 0.83.0: 108 kN** (sezione sopra). Il peso del propellente dei tre AIM resta STIMA.
 
 **I caccia dentro il volo (D52).** `prove_nato_caccia.cpp`, quattro casi, tre che girano sempre: la coppia d'allarme arriva, identifica e scorta in pace senza sparare; presa a cannonate dal Prizrak, uno rientra danneggiato e l'altro risponde con un AIM-9M per autodifesa (fallisce se la coppia non arriva in venti minuti); in allerta l'E-3 colpito lascia l'orbita, e dopo un attacco i SAM passano da TIGHT a FREE dentro il volo; un colpo delle armi individuali fa danno ai sistemi (5 corse su 24). Il caso lungo di `prove_nato_foto.cpp`, che avvisava invece di fallire, è stato tolto. **Perché la coppia non arrivava:** nella prova il Prizrak non girava in cerchio (`comando_circuito` senza un punto non fa niente) e volava dritto a sud per 400 km; e la guida da terra perdeva la coppia quando il quadro cambiava numero alla traccia, inseguendo una velocità di traccia di decine di km/s. Il secondo è un difetto, corretto dietro la regola (`ReazioneAerea::guarda`): la pratica passa alla traccia nuova lì vicino e una velocità sopra i 1200 m/s non si prende.
 
@@ -236,7 +285,7 @@ Livello di gioco del piano 07 §2: i missili sono punti materiali del motore bal
 - **Gli esiti sul Prizrak**: schegge sulla sagoma a componenti come per il MIM-23B, più il soffio di Sachs (40 kPa perso, 12 kPa due colpi alla cellula: STIMA dentro le fasce del dossier 16), il colpo diretto di proietti e missili a impatto, la palla della nuvola. L'SPO-15 sente i radar nuovi nella sua banda (Patriot, TTR del Nike). **Debriefing**: una riga per reparto che ha sparato, con l'arma, la distanza, il permesso e l'esito (`VoloProva::fuoco_nato`, `Missione`), e nella cronologia i fatti che il pilota non vede (`fatti_nato`).
 - **Nel volo** (`volo_nato.cpp`): `crea_nato` al primo passo, `nato_prepara_caccia` prima dei caccia, `passo_nato` dopo la difesa e prima delle armi del Prizrak, `nato_colpo` a ogni colpo a ovest del confine, `esiti_nato` per effetti, registro, danni e prove. `VoloProva::impronta` comprende `impronta_nato`, che è zero finché nessuno ha sparato.
 
-**Che cosa è tarato.** Il Cd di tutti i missili (forme STIMA del dossier 30) sulle velocità pubblicate; la spinta del Patriot (84 kN al posto dei 108 kN [B], che darebbero Mach 5); spinta e massa a vuoto dello Stinger (Mach 2,2 in 2 s); la spinta del Redeye. La tabella delle misure è nel volume 2, §E4.9.3, e nella consegna.
+**Che cosa è tarato.** Il Cd di tutti i missili (forme STIMA del dossier 30) sulle velocità pubblicate; la spinta del Patriot (84 kN al posto dei 108 kN [B], che danno Mach 5: dalla 0.83.0 è quella della fonte); spinta e massa a vuoto dello Stinger (Mach 2,2 in 2 s); la spinta del Redeye. La tabella delle misure è nel volume 2, §E4.9.3, e nella consegna.
 
 **Impronta del pilota di prova: `B11DD66B7D36DB3C`, 28 776 passi, PARZIALE 3, 479,6 s, con la regola accesa e spenta.** Il pilota vola «Porta aperta», che è una missione di guerra: lì l'I-HAWK era già libero di lanciare, e lo schema gli dà lo stesso permesso (WEAPONS FREE); i reparti nuovi ci sono, ma nessuno arriva a sparargli in 480 secondi (il corto raggio più vicino è a una quarantina di chilometri, e a 100–500 m dal suolo Patriot e Nike non lo tengono). L'impronta della NATO nuova resta zero. La differenza si vede nel debriefing, che ora dice chi ha lanciato e con quale permesso.
 

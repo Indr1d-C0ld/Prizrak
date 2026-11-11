@@ -55,6 +55,8 @@ public:
 
     // per le prove: una firma costante in tutte le direzioni
     static FirmaRadar costante(double sigma_m2);
+    // 0.83: costante in tutte le direzioni, con un valore per banda (una nube di chaff): fra le bande si interpola come sempre
+    static FirmaRadar per_bande(const std::vector<double>& f_ghz, const std::vector<double>& sigma_m2);
 
 private:
     struct Picco {
@@ -132,6 +134,9 @@ public:
                const Terreno& terreno, std::uint64_t seme);
     // Un illuminatore in inseguimento punta il bersaglio indicato (−1: nessuno) e lo valuta a ogni passo
     void insegui(int id_bersaglio) { inseguito_ = id_bersaglio; }
+    // 0.83: anche un radar in inseguimento ha una cella. Gli echi con l'id in quell'intervallo (le nubi di chaff) che cadono nella cella del
+    // bersaglio puntato e valgono di più lo coprono, come per i radar che girano. Intervallo vuoto (di serie): nessuno, come alla 0.82.1
+    void celle_inseguimento(int id_da, int id_a) { cella_da_ = id_da, cella_a_ = id_a; }
 
     const DatiRadar& dati() const { return d_; }
     int id() const { return id_; }
@@ -207,6 +212,7 @@ private:
     double antenna_ = 0.0, k_r_ = 0.0;
     bool acceso_ = true;
     int inseguito_ = -1;
+    int cella_da_ = 0, cella_a_ = -1;
     std::vector<Stato> stati_;
 };
 

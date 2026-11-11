@@ -68,6 +68,7 @@
 #include "radio.hpp"
 #include "voli_vivi.hpp"
 #include "caccia.hpp"
+#include "contromisure.hpp"
 #include "nato.hpp"
 #include "autenticazione.hpp"
 #include "prove.hpp"
@@ -641,6 +642,30 @@ public:
     const std::vector<std::array<float, 2>>& missili_a_terra() const { return missili_a_terra_; }
     Designato designato_terra() const;             // la torretta agganciata, asservita, o la voce scelta dall'HUD: quel che `designato()` era fino alla 0.80
     std::uint64_t impronta_aria() const;
+    // --- contromisure (nodo 83, regola contromisure_083; app/contromisure.*, volo_contromisure.cpp) ---
+    // Bengala e chaff nel mondo, il disturbatore, l'avvisatore di lancio, i programmi del pannello, le contromisure dei caccia NATO, chi le vede.
+    // Con la regola spenta o senza data/sensori/contromisure.toml: le cartucce scalano e basta, come alla 0.82.1
+    bool cm_attive() const { return regole_.contromisure_083 && cm_dati_; }
+    const Contromisure& contromisure() const { return cm_; }
+    Contromisure& contromisure_prova() { return cm_; }
+    struct RapportoCM {                            // per il debriefing: che cosa si è usato, che cosa ha fatto e chi l'ha visto
+        int bengala = 0, chaff = 0;                // cartucce lanciate dal Prizrak
+        int sedotti = 0;                           // missili che hanno seguito un bengala nostro
+        int agganci_rotti = 0;                     // dal disturbatore
+        double disturbo_s = 0.0;                   // quanto ha emesso
+        int avvisi = 0, avvisi_falsi = 0;          // dell'avvisatore di lancio
+        int incendi = 0;                           // bengala arrivati a terra accesi che hanno acceso qualcosa
+        int nato_bengala = 0, nato_chaff = 0, nostri_sedotti = 0;   // le contromisure dei caccia, e i nostri missili che ci sono cascati
+        std::vector<std::string> visto;            // «il bengala, da …», «la nube di chaff, sul radar …», «il disturbo, da …»
+    };
+    const RapportoCM& rapporto_cm() const { return rapporto_cm_; }
+    bool avviso_lancio() const { return cm_attive() && tempo() < mak_fino_s_; }   // la spia ПУСК accesa
+    double avviso_settore() const { return mak_settore_; }                        // gradi dalla prua, positivo a destra
+    int programma_cm() const;                      // 0–3: la posizione del selettore PROGR.
+    int salve_in_coda() const { return cm_salve_; }
+    std::uint64_t impronta_cm() const;
+    void prova_avvisatore_guasto(bool si) { mak_guasto_ = si; }
+
     // --- armi e reazione NATO (nodo 82, regola nato_082; app/nato.*, volo_nato.cpp) ---
     // Lo schema pace / allerta / guerra del dossier 30 §8.2 (PROPOSTA DI GIOCO), i reparti nuovi coi loro sensi, le armi vere dei caccia, gli
     // esiti sul Prizrak. Niente se la regola è spenta o manca data/scenari/nato_fulda.toml. Si crea al primo passo, quando la missione ha detto
@@ -705,6 +730,7 @@ public:
         int bersaglio = 0;
         std::array<double, 3> los{};
         bool ha_los = false, illuminato = false;
+        StatoCercatoreCM cerca;                   // 0.83: dove guarda il cercatore infrarosso, fra il bersaglio e i bengala
     };
     const std::vector<GuidaOrdigno>& guide() const { return guide_; }
     bool lancio_guidata_consentito() const { return pr_guidata_; }
@@ -1772,6 +1798,33 @@ private:
     double ms_resa_ = 0.0;
     std::string dati_;
     std::unique_ptr<DifesaAerea> difesa_;
+    // nodo 83
+    Contromisure cm_;
+    DatiContromisure cm_dati_valori_;
+    bool cm_dati_ = false, mak_guasto_ = false;
+    RapportoCM rapporto_cm_;
+    int cm_salve_ = 0, cm_cartucce_ = 0, cm_lato_ = 0;        // il programma in corso: salve che restano; cartucce che restano nella salva
+    bool cm_chaff_ = false, cm_bengala_ = false;
+    double cm_prossima_s_ = 0.0, cm_cartuccia_s_ = 0.0;
+    double mak_fino_s_ = -1e9, mak_da_s_ = -1.0, mak_settore_ = 180.0;
+    bool mak_acceso_ = false;
+    int cm_bengala_guardati_ = 0, cm_rotture_dette_ = 0;
+    struct ScortaCM {
+        int bengala = 0, chaff = 0, tipo_b = -1, tipo_c = -1, lato = 0;
+        double t_prossimo = 0.0;
+        bool detto = false;
+    };
+    std::map<int, ScortaCM> cm_caccia_;
+    std::vector<int> cm_disturbo_detto_;
+    void carica_contromisure();
+    void azzera_contromisure();
+    void passo_contromisure(const ComandiBanco& c, double dt);   // prima della difesa: comandi, programmi, oggetti, disturbatore
+    void contromisure_dopo(double dt);                            // dopo le armi: eventi, avvisatore, chi vede, i caccia
+    void cm_salva(bool chaff, bool bengala, int quante);
+    void cm_programma();
+    void cm_cartuccia();
+    void nubi_nel_cielo();
+    void cm_caccia_passo(double dt);
     // nodo 82
     std::unique_ptr<ArmiNato> nato_;
     bool nato_provato_ = false;

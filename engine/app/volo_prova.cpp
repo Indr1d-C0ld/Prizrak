@@ -296,6 +296,7 @@ VoloProva::VoloProva(const std::string& d, RegolazioniBrandeggio r)
         if (const std::string g = d + "/sensori/spo15.toml"; std::filesystem::exists(g)) spo_amici_ = DatiBeryoza::carica(g);
         radar_dati_ = true;
     }
+    carica_contromisure();   // 0.83
     // i missili aria-aria (0.81): cercatori, trapezio, eiettore. Il missile in volo ha il cono del giroscopio, non quello di designazione
     if (const std::string f = d + "/sensori/aria_aria.toml"; std::filesystem::exists(f)) {
         dati_aa_ = DatiAriaAria::carica(f);
@@ -392,6 +393,7 @@ void VoloProva::crea_difesa() {
     colonne_.reset();
     nato_.reset();
     nato_provato_ = false;
+    azzera_contromisure();
     lista_pronta_ = false;
     errore_difesa_.clear();
     const std::string sc = dati_ + "/scenari/slice_fulda.toml";
@@ -938,6 +940,13 @@ void VoloProva::luci_della_scena() {
         for (const auto& m : difesa_->missili())
             if (m.o.t < 25.0) aggiungi(m.o.x, m.o.y, m.o.z, 900.0, 10.0);
     if (volo_.postbruciatore) aggiungi(s.x, s.y, s.z, 500.0, 9.0);
+    // 0.83 (solo disegno): i bengala di contromisura finché bruciano: una luce che illuminano attorno, e un punto che si vede da lontano
+    if (cm_attive())
+        for (const BengalaCM& b : cm_.bengala())
+            if (vicino(b.x, b.y)) {
+                aggiungi(b.x, b.y, b.z, 700.0, 9.0 * std::min(cm_.intensita(b) / 2000.0, 1.5));
+                luci_ora_.push_back({static_cast<float>(b.x), static_cast<float>(b.y), static_cast<float>(b.z), static_cast<std::uint8_t>(blocco::SISTEMA + 15), 3});
+            }
     // i bengala: il livello che dà la legge sotto di loro, che si spegne allontanandosi
     for (const Bengala& b : bengala_) {
         if (!vicino(b.x, b.y)) continue;
@@ -2652,6 +2661,9 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->radioaltimetro(avionica_.funziona(Avionica::radioaltimetro));
     if (difesa_) difesa_->doppler(avionica_.funziona(Avionica::doppler));
     if (difesa_) difesa_->rsbn(avionica_.funziona(Avionica::rsbn) && fonte_fix_ == FIX_RSBN);
+    // 0.83: le contromisure prima che il cielo di questo passo si componga: le nubi di chaff sono echi come gli altri
+    dati_aa_.v_guida_min_mach = cm_attive() ? cm_dati_valori_.v_guida_min_mach : 0.0;   // D56: anche nella zona di lancio promessa
+    if (cm_attive()) passo_contromisure(c, dt);
     const bool nel_cielo = cielo_passo();
     awacs_passo(static_cast<double>(passi_) / 60.0, dt, nel_cielo);
     // 0.78: i sensori passivi aria-aria guardano il cielo di questo passo; l'interrogazione IFF in corso è un'emissione per chi ascolta
@@ -2677,11 +2689,13 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     if (difesa_) difesa_->correzioni_0731(regole_.correzioni_0731);
     if (difesa_) difesa_->effetti_074(regole_.effetti_074 && !sagome_.vuoto() ? &sagome_ : nullptr);
     // 0.77: senza il cielo del calendario (guerra aperta, traffico spento) un missile del Prizrak in volo è lo stesso un'eco per i radar della difesa
-    const bool con_missili = !nel_cielo && regole_.guidate_077 && std::any_of(bombe_.begin(), bombe_.end(), [](const Ordigno& b) { return b.d->tipo == TipoArma::missile; });
+    const bool con_missili = !nel_cielo && ((regole_.guidate_077 && std::any_of(bombe_.begin(), bombe_.end(), [](const Ordigno& b) { return b.d->tipo == TipoArma::missile; })) ||
+                                            (cm_attive() && !cm_.nubi().empty()));
     if (con_missili) {
         bersagli_cielo_.clear();
         bersagli_cielo_.push_back(bersaglio());
-        missili_nel_cielo();
+        if (regole_.guidate_077) missili_nel_cielo();
+        if (cm_attive()) nubi_nel_cielo();
     } else if (cielo_di_missili_ && !nel_cielo) {
         bersagli_cielo_.clear();   // finiti i missili, non resta niente da disegnare
     }
@@ -2699,6 +2713,7 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
+    if (cm_attive()) contromisure_dopo(dt);
     if (regole_.carico_075 && baie_dati_) carico_carburante();   // prima dei sistemi, che contano quel che i motori hanno bruciato
     // i sistemi: fuoco, perdite, riaccensioni; quel che succede va nel registro e sull'Ekran
     if (sistemi_.passo(aereo_, dt) && regole_.danni == 0) {
@@ -2827,6 +2842,7 @@ std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
 std::uint64_t VoloProva::impronta() const {
     std::uint64_t h = aereo_.impronta() ^ torretta_.impronta() ^ passi_ ^ (difesa_ ? difesa_->impronta() : 0u) ^ (colonne_ ? colonne_->impronta() : 0u) ^ impronta_strutture_ ^ avionica_.impronta();
     h ^= impronta_nato();   // 0.82: zero finché la NATO del nodo 82 non ha sparato
+    h ^= impronta_cm();     // 0.83: zero finché nessuno lancia contromisure e il disturbatore tace
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
     h = (h ^ static_cast<std::uint64_t>(prossimo_)) * 1099511628211ull;
@@ -3157,6 +3173,7 @@ bool VoloProva::cielo_passo() {
             piani_cielo_.push_back({codice, &c->nominativo, c->x, c->y, false, c->patto});
         }
     if (regole_.guidate_077) missili_nel_cielo();   // 0.77: i missili in volo, un'eco per i radar
+    if (cm_attive()) nubi_nel_cielo();              // 0.83: le nubi di chaff, un'eco anche loro
     return true;
 }
 
@@ -4543,7 +4560,7 @@ StrumentiVolo VoloProva::strumenti(const Posa& a) const {
             s.spo_tipo = principale->genere == TipoRadar::inseguimento ? "MED" : "SCO";
         }
     }
-    s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || avionica_.grave() || s.spo_aggancio;
+    s.spia_pericolo = abbattuto_ || sistemi_.grave(aereo_) || avionica_.grave() || s.spo_aggancio || avviso_lancio();   // 0.83: anche l'avvisatore di lancio
     s.spia_attenzione = sistemi_.attenzione(aereo_) || avionica_.attenzione() || raffredda_ || aereo_.limite_g() || aereo_.limite_alfa() || mascherata() || limite_vicino_;
     s.punto = indicatore_punto(s.punto_fuori_tempo);
     return s;

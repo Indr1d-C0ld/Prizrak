@@ -28,8 +28,8 @@ nella schermata del carico (§9.9), fra le armi in servizio alla data della miss
 KAB-500L e le bombe libere e frenate** (§9.10). **Dalla 0.77 si lanciano le guidate aria-superficie** (§9.13): la Kh-29T e la
 KAB-500Kr a guida TV, la KAB-1500L a guida laser (dal 1987), la Kh-58 antiradar. I missili aria-aria pesano, spostano il
 baricentro, cadono col getto d'emergenza e **dalla 0.81 si lanciano** (§9.17); lo sportello del cannone si apre (`U`, e in AUTO col primo
-scatto, §9.12), e dalla 0.79 il cannone spara (§9.15). Chaff e bengala si lanciano e
-le cartucce calano, ma i missili non li sentono ancora (capitolo 2, §2.9): l'effetto arriva col nodo 83.
+scatto, §9.12), e dalla 0.79 il cannone spara (§9.15). Chaff e bengala dalla 0.83
+escono davvero e fanno effetto: capitolo 10, §10.12.
 
 ## 9.2 Le baie
 
@@ -254,7 +254,7 @@ Gli effetti usano la rampa del fuoco della palette (tavola 9):
 - Effetti sugli elementi del sito danneggiati ma non distrutti: dalla 0.74 i loro pezzi restano rotti, e un secondo colpo li trova
   così, ma l'elemento funziona finché un pezzo che conta non è perso. I danni al Prizrak contano già (capitolo 3, §3.6.1).
 - I missili aria-aria si lanciano dalla 0.81 (§9.17). Il cannone spara dalla 0.79 (§9.15).
-  Dalla 0.78 l'IRST e il casco trovano e agganciano un aereo (§9.14), ma non c'è niente da lanciargli; il radar è del nodo 80. L'effetto di chaff e bengala sui missili (nodo 83).
+  Dalla 0.78 l'IRST e il casco trovano e agganciano un aereo (§9.14), ma non c'è niente da lanciargli; il radar è del nodo 80. L'effetto di chaff e bengala sui missili c'è dalla 0.83 (capitolo 10, §10.12).
 - Per le guidate (§9.13): nessuno reagisce al missile oltre a mettere la batteria in allerta, e i radar non si spengono contro
   la Kh-58 (nodo 82); l'eco del missile e l'avvistamento della sua fiamma non entrano nelle prove né nel debriefing; non esiste il
   lancio su coordinate, senza cercatore agganciato. La Kh-29L resta fuori dal carico (§9.13.5).
@@ -1187,7 +1187,7 @@ Con la regola spenta (i nastri di prima della 0.80) PUL e IFF PERICOLO dicono «
 ### 9.16.9 Che cosa non c'è ancora
 
 - I missili aria-aria, le zone di lancio (ЗРП) e l'illuminazione per l'R-27R ci sono dalla 0.81: §9.17.
-- Gli avvisatori dei caccia NATO e la loro reazione a un aggancio: nodo 82. Disturbo e contromisure: nodo 83.
+- Gli avvisatori dei caccia NATO e la loro reazione a un aggancio: nodo 82. Disturbo e contromisure: dalla 0.83, capitolo 10, §10.12.
 - Echi falsi, e due aerei vicini che fanno un'eco sola: il radar di bordo non li ha.
 - L'HUD in ATT-VOZ è affollato: il riordino è una correzione a parte.
 - L'IRST non è ancora un apparato che si guasta.
@@ -1410,7 +1410,7 @@ Due cose cambiano insieme ai missili (regola `aria_aria_081`):
 
 ### 9.17.13 Che cosa non c'è ancora
 
-- Le **contromisure**: bengala e disturbo non ingannano ancora nessun cercatore (nodo 83).
+- Le **contromisure**: dalla 0.83 i bengala dei caccia portano via R-73 e R-60M, e l'IRST può restare sul bengala (capitolo 10, §10.12). Dalla 0.83 un missile a motore spento sotto Mach 1 non guida più, e la zona di lancio ne tiene conto.
 - I **caccia NATO** non sparano, non manovrano contro il missile e non sanno di essere agganciati o illuminati: il bersaglio vola il suo
   piano (nodo 82). I caccia della reazione e gli E-3 in orbita, colpiti, restano «danneggiati» e non cadono: non hanno ancora un loro
   danno. I voli del calendario sì.

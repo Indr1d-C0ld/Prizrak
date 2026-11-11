@@ -430,6 +430,16 @@ Riferimento VoloProva::riferimento_aria(const Ordigno& b, GuidaOrdigno& g, Rifer
     bersaglio = {true, s->x, s->y, s->z, s->vx, s->vy, s->vz};
     if (g.persa) return {};
     const DatiArma& d = *b.d;
+    // 0.83 (D56): a motore spento e sotto la velocità minima le alette non danno più il carico: non guida più
+    if (cm_attive() && cm_.dati().v_guida_min_mach > 0.0) {
+        double motore = d.ritardo_accensione;
+        for (const auto& f : d.fasi) motore += f.durata;
+        if (b.t > motore && std::sqrt(b.vx * b.vx + b.vy * b.vy + b.vz * b.vz) < cm_.dati().v_guida_min_mach * isa(b.z).a) {
+            g.persa = true;
+            annota(d.nome + " N. " + std::to_string(b.id) + ": TROPPO LENTO, NON GUIDA PIÙ");
+            return {};
+        }
+    }
     const std::array<double, 3> v{b.vx, b.vy, b.vz}, l{s->x - b.x, s->y - b.y, s->z - b.z};
     const double nv = std::max(std::sqrt(punto3(v, v)), 1.0), nl = std::max(std::sqrt(punto3(l, l)), 1.0);
     const std::array<double, 3> asse{v[0] / nv, v[1] / nv, v[2] / nv}, los{l[0] / nl, l[1] / nl, l[2] / nl};
@@ -446,7 +456,21 @@ Riferimento VoloProva::riferimento_aria(const Ordigno& b, GuidaOrdigno& g, Rifer
         if (m) {
             const VistaCercatore vista = vede_ir(*m, firme_ir_, dati_irst_, {b.x, b.y, b.z}, asse, m->giroscopio_deg, *s, ambiente_irst());
             const double corsa = g.ha_los && dt > 0.0 ? angolo_fra(los, g.los) / dt : 0.0;
-            if (!vista.vede()) motivo = testo_motivo(vista.motivo);
+            if (cm_attive()) {
+                // 0.83: il cercatore punta il baricentro d'intensità nel suo campo, fra l'aereo e i bengala che ha lanciato (31 §6.3)
+                const VistaCM cm = cm_.cercatore(m->id, *m, dati_irst_, {b.x, b.y, b.z}, g.cerca, vista, bersaglio, ambiente_irst(), static_cast<std::uint64_t>(b.id));
+                if (cm.sedotto && !g.cerca.detto) {
+                    g.cerca.detto = true;
+                    ++rapporto_cm_.nostri_sedotti;
+                    annota(d.nome + " N. " + std::to_string(b.id) + ": SEGUE UN BENGALA");
+                }
+                if (cm.vede && !(d.inseguimento > 0.0 && corsa > d.inseguimento)) {
+                    g.los = los, g.ha_los = true;
+                    g.buio_s = 0.0;
+                    return cm.rif;
+                }
+                motivo = !cm.vede ? (g.cerca.sedotto ? "BENGALA" : vista.vede() ? "FUORI CAMPO" : testo_motivo(vista.motivo)) : "TROPPO VELOCE";
+            } else if (!vista.vede()) motivo = testo_motivo(vista.motivo);
             else if (d.inseguimento > 0.0 && corsa > d.inseguimento) motivo = "TROPPO VELOCE";
         }
     }
