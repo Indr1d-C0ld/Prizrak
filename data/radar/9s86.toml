@@ -1,0 +1,32 @@
+# 9S86 «Snap Shot», il telemetro radar dello Strela-10: dice solo quando il bersaglio è in portata; il missile è infrarosso e il
+# puntamento è a vista (data/armi/9m37m.toml). Banda J [B]. Interrogatore 1RL246 (Kremniy-2M) sul veicolo [M] `[DEWIKI-KREM]`.
+# Nel formato è un radar d'inseguimento di portata corta. Frequenza, portata riferita a 5 m² (10 km), fasci, potenza e guadagno STIMA [B].
+# Nodo 84 (difese del Patto di Varsavia). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# `iff` (dossier 32 §7.1 e §7.3): quale interrogatore porta. Il caricatore di oggi (engine/nucleo/src/radar.cpp) non la legge e non la rifiuta.
+
+nome = "9S86"
+banda = "J"
+f_ghz = 15.0
+r_rif_km = 10.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 0.0
+settore_deg = 10.0
+el_min_deg = -1.0
+el_max_deg = 80.0
+fascio_az_deg = 3.0
+elaborazione = "nessuna"
+v_min_ms = 0.0
+h_antenna_m = 3.0
+m_di_n = [2, 3]
+risoluzione_m = 50.0
+interrogatore = "sovietico"
+iff = "kremniy"
+potenza_picco_kw = 10.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 30.0
+falsi_per_ora = 0.0
+fonti = ["dossier 32 §3.4", "dossier 32 §9.1", "dossier 32 §7.1", "dossier 13 §4.2", "[ENWIKI-S10]", "[DEWIKI-KREM]"]

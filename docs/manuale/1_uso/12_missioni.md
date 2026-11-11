@@ -52,6 +52,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 |---|---|
 | Nel corridoio, entro mezz'ora dalla fine prevista del piano | Nessuno chiede niente |
 | Su una **via sicura** (S-1 OVEST, S-2 SUD, S-3 NORD), sotto i 2000 m | Nessuno chiede niente, **a qualunque ora**: è quel che serve a radio muta |
+| Dalla 0.84: nella **zona della base**, entro 12 km dalla Sosna e 3000 m sopra il campo, dentro la finestra | Nessuno chiede niente: è il decollo e l'atterraggio |
 | Fuori, e un centro dell'est ha la tua traccia ignota | Spia rossa sul pannello RADIO, e sull'HUD «AUT? CODICE DI MISSIONE» col tempo: 90 s |
 
 - **Il codice di missione.** Quattro cifre, uniche per ogni sortita: le trovi sull'ordine al briefing e sulla carta del blocco. Si mette sulle quattro ruote del pannello RADIO (`F8`) prima di partire, è la prima voce della lista. A richiesta, `D` o il tasto LAMPO.
@@ -62,6 +63,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 - **Il rigore.** Di norma aspettano un minuto prima di chiedere. In esercitazione, un giorno su otto, sono distratti: tre minuti, e ti danno una volta e mezza il tempo; la carta lo scrive, OGGI ESERCITAZIONE. Con un allarme in corso o la tensione da crisi sono svegli: 15 secondi, e chiedono subito il secondo codice con meno tempo. Successe davvero il contrario di quel che ci si aspetta: nel 1987, durante un'esercitazione, davano stato amico a tutti, e Rust arrivò a Mosca. I giorni e i numeri sono stime.
 - **Il rollio d'ala.** Se hanno alzato un caccia e non puoi rispondere, quando è a meno di 3 km **fai tre inversioni di rollio oltre i 15° in 20 secondi**; di notte, con le luci accese. Sette volte su dieci capisce: sei riconosciuto per mezz'ora, e lui rientra. La risposta buona, anche dopo, richiama i caccia.
 - **Radio muta o spenta.** Non senti e non rispondi. Restano la via sicura e il rollio d'ala.
+- **Dalla 0.84 il piano della sortita è una cosa sola per tutti** (*nodo 84*): un corridoio o la zona della base dentro la finestra oraria, che finisce mezz'ora dopo la fine prevista del piano, oppure una via sicura, a qualunque ora. Dentro, nessuno chiede e nessuno spara, a qualsiasi tensione. Fuori ti chiedono il codice, e le difese dei nostri seguono la loro catena, con le armi vere: è tutto nel capitolo 10, §10.13.
 - **Tempi, distanze, vie e il modo di chiederlo sono invenzione o stima:** per i sovietici non si è trovata la procedura. L'idea del codice viene dal transponder di *Megafortress* (1991), la meccanica è nostra e il codice sta nell'ordine, non in un manuale da consultare.
 
 **Il blocco** (`V`). Sta sopra a tutto e i clic lì sopra sono suoi. Quattro fogli, LISTA, CARTA, DECOLLO (§3.10) e ATTERRA (§3.13), si cambiano col clic in cima. **LISTA:** le voci prima del volo, da spuntare col clic. Spuntare non cambia niente: se spunti il codice e le ruote sono sbagliate, restano sbagliate. **CARTA:** il codice di missione, il gruppo, la griglia. **DECOLLO** e **ATTERRA:** le liste per partire e per tornare. Una carta così nei caccia sovietici non si è trovata: è una forma nostra.
@@ -339,7 +341,7 @@ Le frequenze non sono del 1986: la più recente che si è trovata è del 1975, a
 **Se nessuno sa dire chi sei** (*0.53*). Una traccia che resta sconosciuta sul quadro militare per più di 3 minuti fa partire una catena, e dalle due parti è diversa.
 
 - **La NATO.** Il comando di settore sceglie **il più vicino**, anche di un'altra nazione: Bitburg, Soesterberg, Wildenrath, Neuburg, Wittmund. Fra una e due minuti arriva l'ordine **Alpha**, in 5 minuti (10 da Neuburg e Wittmund) sono in pista, a 15 secondi l'uno dall'altro. Da Bitburg a Fulda sono circa 16 minuti: dal primo contatto una mezz'ora, come nel dossier. Li guida **la traccia, non il vero**: se l'hanno persa o sbagliata, arrivano nel posto sbagliato; se era un eco falso, girano 90 secondi e tornano. Hanno il loro radar, con la fisica degli altri: la tua firma conta. Poi gli occhi: di giorno 5 km, di notte a luci spente **400 m**. Il capo ti si mette di fianco, il gregario un miglio dietro, ti fotografa, ti chiama su 121,5. **Non sparano mai**, né in pace né in guerra: nel gioco spara solo il Patto, a casa sua (qui sotto). Non passano il confine.
-- **Il Patto, a casa sua.** Se sei di là dal confine e i nostri ti hanno respinto (§12.1.1), o in guerra aperta, non sei di nessuno: la difesa sovietica e della RDT sa della sortita, **non che quella traccia sei tu**. Numero di combattimento alla traccia, e poi: lento, basso e di giorno gli elicotteri di Nohra; veloce o alto la coppia di turno di Köthen o Holzdorf. Quando ti sono vicino chiedono che cosa fare, e un sovietico decide in 1–3 minuti. Poi **razzi** davanti a te, una **raffica di sbarramento**, e se non basta si mettono in coda e **sparano**. Non inseguono oltre il confine. Nel corridoio della sortita e sulle vie sicure lasciano passare (§12.1.1, *nodo 57*).
+- **Il Patto, a casa sua.** Se sei di là dal confine e i nostri ti hanno respinto (§12.1.1), o in guerra aperta, non sei di nessuno: la difesa sovietica e della RDT sa della sortita, **non che quella traccia sei tu**. Numero di combattimento alla traccia, e poi: lento, basso e di giorno gli elicotteri di Nohra; veloce o alto la coppia di turno di Köthen o Holzdorf. Quando ti sono vicino chiedono che cosa fare, e un sovietico decide in 1–3 minuti. Poi **razzi** davanti a te, una **raffica di sbarramento**, e se non basta arriva l'**ordine di fuoco**: dalla 0.84 da lì usano le armi vere, missili e cannone (capitolo 10, §10.13; prima si mettevano in coda e il colpo era un esito estratto). Non inseguono oltre il confine. Nel corridoio della sortita e sulle vie sicure lasciano passare (§12.1.1, *nodo 57*).
 - **Quel che senti.** Sul canale 19 STRAWBASKET guida i caccia NATO; sul 20 KRUG quelli sovietici, in metri, a comandi secchi; sul 17 la torre di Nohra. La **Beryoza** sente il radar di un caccia, e si accende sotto i 35–40 km. Dalla cabina vedi il razzo e, se guardi, il caccia.
 - **Quanto succede.** In pace quasi mai: nelle prove, due ore di cielo senza che ti vedano non fanno decollare nessuno. Un elicottero del BGS che sconfina di poco, però, può far alzare una coppia di là: è successo davvero. **CACCIA D'ALLARME** nella scheda MONDO li toglie.
 
@@ -579,6 +581,33 @@ che ha sparato: «Ti ha sparato *chi* con *che cosa* da *tot* km. Permesso: *per
 attaccato forze amiche», «WEAPONS FREE: non è identificato come amico». Oltre sei reparti, gli altri sono nel registro. Nella
 cronologia degli EVENTI ci sono anche i fatti che in volo non potevi sapere: chi ti teneva e non ha sparato («… lo tiene a 12
 km e non spara: WEAPONS HOLD…»), i radar che hanno taciuto per la tua Kh-58, l'eco del tuo missile su un radar.
+
+**Il fuoco amico** (*dalla 0.84*). Se a sparare sono stati i nostri, **in testa** alle osservazioni del SOMMARIO c'è una riga in
+più: «**Fuoco amico:** la protezione non ha funzionato. **Che cosa è mancato:** …». Dopo i due punti c'è quel che mancava quando
+è partito il primo colpo, separato da punti e virgola: «fuori dal corridoio», «fuori dalla finestra oraria», «codice respinto»,
+e sempre una delle due sull'IFF: «IFF spento o col codice sbagliato», oppure «IFF acceso, ma chi spara non sente il Parol'». È
+la riga da leggere per prima: dice che cosa cambiare la prossima volta (capitolo 10, §10.13).
+
+Sotto, **ogni reparto dei nostri che ha sparato ha la sua riga**, nella stessa forma di quelle della NATO: «Ti ha sparato *chi*
+con *che cosa* da *tot* km. Permesso: *perché poteva*. Esito: *com'è finita*». Il perché è quello della catena del Patto:
+
+| Che cosa leggi | Che cosa è successo |
+|---|---|
+| «ordine di Wünsdorf: … non ha obbedito ai segnali dei caccia» | in pace: razzi e raffica ignorati, poi l'ordine; ha lanciato un SAM in servizio |
+| «ordine di Wünsdorf dopo razzi e raffica ignorati: …» | lo stesso, ma ha sparato il caccia |
+| «crisi, ordine della divisione: …» | un SAM sovietico, 1–3 minuti dopo che eri una traccia ignota |
+| «crisi, ordine di Wünsdorf: …» | un reparto della RDT, dopo la risposta di Wünsdorf |
+| «guerra, fuoco sugli ignoti fuori dai corridoi: …» | un SAM, in guerra |
+| «guerra, ordine del posto di guida: …» | un caccia, in guerra |
+| «crisi (o guerra), fuoco a vista senza ordine: nessun interrogatore; …» | un'arma a vista che ti ha preso per nemico e non poteva chiederti chi eri |
+| «… fuoco a vista senza ordine: l'interrogatore non ha avuto risposta; …» | un'arma a vista che ha chiesto, e non ti ha sentito |
+
+Dopo i due punti c'è ogni volta la lista di quel che mancava in quel momento. Nella cronologia degli EVENTI c'è anche quel che in volo
+non potevi sapere: la compagnia della RDT che chiede a Wünsdorf e la risposta («oggetto proprio, non ingaggiare»), chi ti ha
+interrogato e se hai risposto, chi ti teneva e non ha sparato col suo motivo («oggetto pianificato: dentro il corridoio e la
+finestra, non si ingaggia»; «IFF: risposta Parol' giusta, il lancio è bloccato»; «pace: il fuoco lo ordina solo Wünsdorf, e
+l'ordine non c'è»), l'arma a vista che ti ha visto e non ha aperto il fuoco, il soccorso avviato per l'IFF PERICOLO. E, se
+le difese del Patto hanno sparato a un aereo della NATO oltre il confine, chi e com'è finita.
 
 ## 12.5.1 Partita veloce, editor e scambio
 

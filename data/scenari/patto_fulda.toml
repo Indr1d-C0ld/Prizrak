@@ -1,0 +1,569 @@
+# Difese e armi amiche davanti al Fulda Gap, 1986: GSVG e RDT (nodo 84, regola patto_084). Letto da engine/app/nato.cpp (lo stesso motore dei
+# reparti NATO: sistemi, reparti, cercatori, carichi) e da engine/app/patto.cpp (la sezione [catena]).
+# Fonti: dossier 32 (§2 schieramento, §3 armi, §4 caccia, §5 catena, §6 regole, §7 IFF, §8 fuoco amico, §9 sensi e scorte), 13 §8, 26, 23 §3;
+# ricerca Q6 dell'11/11/2026 (rwd-mb3.de, pvo.guns.ru, de.wikipedia: indirizzi nella consegna del nodo).
+# Confidenza [A]/[M]/[B] come nei dossier; STIMA = valore calcolato o proposto; PROPOSTA DI GIOCO = scelta di progetto.
+# È un videogioco: niente di qui descrive un sistema vero meglio di quanto serva a farlo comportare nel gioco (docs/07 §2).
+
+nome = "Patto di Varsavia in Turingia, 1986: catena, sistemi e reparti"
+fonti = ["dossier 32", "dossier 13 §8", "dossier 26", "dossier 23 §3", "ricerca Q6"]
+
+# --- la catena (32 §5, §6, §8): PROPOSTA DI GIOCO dichiarata (catalogo C10, parte del Patto; C2 e A12 confermate dall'utente l'11/11/2026) ---
+# Fatti alla base: in pace il fuoco lo apre solo un sovietico da Wünsdorf (accordo del 1964 [M]); una risposta IFF giusta blocca il lancio [M];
+# il Parol' non parla col Kremniy [M]. Tutti i ritardi sono coppie minimo–massimo: dove cade il valore lo dice il seme della sortita.
+#
+#               | pace                              | crisi (allerta)                         | guerra
+#  dentro il piano (corridoio, finestra, zona della base): nessuno spara, a qualsiasi tensione
+#  chi sente il Parol' giusto: non lancia, a qualsiasi tensione
+#  S-75 della RDT | chiede a Wünsdorf; fuoco solo col suo ordine | idem, ordine più vicino         | fuoco sugli ignoti fuori dal piano
+#  Buk, Kub, Osa  | in caserma (in servizio: come sopra)         | in campo; ordine della divisione | fuoco sugli ignoti dopo l'interrogazione
+#  armi a vista   | chiuse nei parchi                            | probabilità del 32 §8.5 diviso 5 | probabilità del 32 §8.5
+#  caccia         | identificazione, segnali, razzi, raffica; fuoco solo con l'ordine (in guerra l'ordine è del posto di guida)
+[catena]
+rdt_chiede_dopo_s = [20.0, 60.0]        # da quando un radar della RDT tiene la traccia muta a quando la compagnia chiede: STIMA
+wunsdorf_risponde_pace_s = [120.0, 300.0]   # compagnia → GGS-51 → GS-31 → Wünsdorf e ritorno: 2–5 min in pace (32 §5.3, STIMA [B])
+wunsdorf_risponde_crisi_s = [60.0, 150.0]   # in crisi e in guerra la metà: STIMA
+rdt_richiede_ogni_s = 600.0             # dopo un «non ingaggiare» la stessa traccia non si richiede per dieci minuti: STIMA
+ordine_divisione_s = [60.0, 180.0]      # crisi: da traccia ignota fuori dal piano all'ordine di fuoco della divisione, 1–3 min (32 §5.3: confronto col piano, STIMA)
+fattore_esercitazione = 3.0             # un'esercitazione in corso: ogni risposta della catena tarda tre volte (Rust, 1987: [M] il fatto, STIMA il numero)
+divisore_crisi = 5.0                    # 32 §8.5: in crisi le probabilità delle armi a vista si dividono per 5
+incontro_s = 60.0                       # un'arma a vista che lo perde per più di tanto ricomincia un incontro: un'estrazione nuova. STIMA
+zona_base_m = 12000.0                   # decollo e atterraggio: entro tanto dalla base, dentro la finestra, il piano lo copre (32 §8.4). STIMA
+zona_base_quota_m = 3000.0              # e sotto questa quota sul campo. STIMA
+iff_portata_m = 80000.0                 # fin dove un interrogatore interroga: come il Parol' di bordo (data/sensori/iff_parol.toml). STIMA
+iff_ogni_s = 20.0                       # un interrogatore che tiene il bersaglio lo interroga ogni tanto: ogni risposta è un'emissione. STIMA
+base_lat = 50.810                       # la base «Sosna» (dossier 26)
+base_lon = 10.840
+letale_per_raggio = 0.4                 # su un aereo che non è il Prizrak: entro questa parte del raggio della spoletta cade di sicuro (come app/aria_aria). STIMA
+
+[occhi]                                 # gli stessi numeri dello scenario NATO: gli occhi sono occhi
+beta = 30000.0
+frontale_m2 = 12.0
+pianta_m2 = 70.0
+postbruciatore_m2 = 2000.0
+tiene_s = 20.0
+
+[varie]
+classe_ir_prizrak = "prizrak"
+radar_faar = "p40"                      # il P-40 del reggimento: dà l'allarme per radio alle batterie Strela-10 e ai tiratori (32 §5.2 [M])
+
+# --- i cercatori infrarossi: portate d'aggancio in coda contro il caccia di riferimento di firma_ir.toml. Nessuna è pubblicata: tutte STIMA ---
+[[cercatore]]
+arma = "9m32m"                          # PbS non raffreddato: solo le parti caldissime, solo da dietro [M]
+portata_coda_km = 3.5
+giroscopio_deg = 25.0
+sole_deg = 10.0
+fondo_terra = 2.5
+[[cercatore]]
+arma = "9m36"                           # PbS raffreddato [M]
+portata_coda_km = 5.0
+giroscopio_deg = 30.0
+sole_deg = 7.0
+fondo_terra = 2.0
+[[cercatore]]
+arma = "9m313"                          # InSb raffreddato [M]
+portata_coda_km = 6.0
+giroscopio_deg = 40.0
+sole_deg = 6.0
+fondo_terra = 1.5
+[[cercatore]]
+arma = "9m37m"                          # due canali, fotocontrasto e infrarosso [M]
+portata_coda_km = 7.0
+giroscopio_deg = 35.0
+sole_deg = 6.0
+fondo_terra = 2.0
+[[cercatore]]
+arma = "r60m"                           # come data/sensori/aria_aria.toml
+portata_coda_km = 10.0
+giroscopio_deg = 35.0
+sole_deg = 6.0
+fondo_terra = 2.5
+[[cercatore]]
+arma = "r73"
+portata_coda_km = 20.0
+campo_deg = 2.5
+giroscopio_deg = 75.0
+sole_deg = 5.0
+fondo_terra = 2.0
+[[cercatore]]
+arma = "r13m"                           # cercatore raffreddato, solo dal settore posteriore [M] (03 §4): STIMA i numeri
+portata_coda_km = 6.0
+giroscopio_deg = 25.0
+sole_deg = 8.0
+fondo_terra = 2.5
+
+# --- i caccia della difesa (32 §4) ---
+[[carico]]
+tipo = "MIG23"                          # MiG-23MLD di Köthen: 2 R-24 e 2–4 R-60M, GSh-23L da 200 colpi [M]. L'R-24 non è nel lotto del gioco: solo gli R-60M
+ir = "r60m"
+n_ir = 4
+cannone = "gsh23l"
+colpi = 200
+[[carico]]
+tipo = "MIG21"                          # MiG-21MF della NVA: R-3S, R-13M; GSh-23L [M]. Qui due R-13M
+ir = "r13m"
+n_ir = 2
+cannone = "gsh23l"
+colpi = 200
+[[carico]]
+tipo = "MIG29"                          # 9.12: 2 R-27R, R-60M o R-73, GSh-30-1 da 150 colpi [M]. Nessun sito d'allarme del gioco lo ha ancora: il carico è pronto
+sar = "r27r"
+n_sar = 2
+ir = "r73"
+n_ir = 4
+
+# --- i sistemi ---
+[[sistema]]
+id = "s75"
+nome = "S-75M Volkhov"
+categoria = "sam"
+arma = "v759"
+senso = "radar"
+radar_ricerca = "p18"
+puntamento = "radar"
+radar_tiro = "snr75"
+iff = "kremniy"                         # NRS-12 sul P-18 [M] (32 §7.1): muto col Parol'
+reazione_s = [40.0, 60.0]               # dall'inseguimento al lancio, coi missili già sulle rampe a 3 minuti [M]: STIMA
+tra_colpi_s = 6.0                       # STIMA
+in_volo_max = 2                         # fino a tre missili su un bersaglio [M] (conoscenza consolidata): qui due
+pronti = 6                              # 6 sulle rampe [M] (32 §9.2)
+riserva = 6                             # 6 sui trasportatori-caricatori [M]; i 48 del bunker non sono riforniti
+ricarica_s = 180.0                      # 2–4 min dal PR-11, compreso l'arrivo dal riparo [M] (Q6, pvo.guns.ru)
+el_lancio_min_deg = 30.0                # la rampa SM-90: STIMA
+modello = "unita/u396_2k11_krug_2p24"   # in attesa d'un modello suo (solo disegno)
+
+[[sistema]]
+id = "buk"
+nome = "Buk-M1"
+categoria = "sam"
+arma = "9m38m1"
+senso = "radar"
+radar_ricerca = "9s18m1"
+puntamento = "radar"
+radar_tiro = "9s35"
+iff = "parol"                           # [B]: nessuna fonte aperta nomina l'interrogatore del Buk (32 §7.3, Q6). Un sistema del 1980–83: PROPOSTA
+reazione_s = [20.0, 24.0]               # ~22 s [B]
+tra_colpi_s = 3.0                       # STIMA
+in_volo_max = 2                         # STIMA
+pronti = 4                              # [M]
+riserva = 4                             # dal lanciatore-caricatore 9A39 [M]
+ricarica_s = 720.0                      # 12 min dal 9A39 [A] (Q6)
+el_lancio_min_deg = 20.0                # STIMA
+modello = "unita/u396_2k11_krug_2p24"
+
+[[sistema]]
+id = "kub"
+nome = "Kub-M3"
+categoria = "sam"
+arma = "3m9m3"
+senso = "radar"
+radar_ricerca = "p40"
+puntamento = "radar"
+radar_tiro = "1s91"
+iff = "kremniy"                         # 1S51 [M]; il Parol' (1L24) sui sovietici nel 1986: non trovato (Q6) [B]
+reazione_s = [22.0, 28.0]               # [M]
+tra_colpi_s = 5.0                       # STIMA
+in_volo_max = 2                         # STIMA
+pronti = 3                              # [M]
+riserva = 3                             # un trasportatore-caricatore [M]
+ricarica_s = 600.0                      # STIMA 10 min [B]: nessun tempo pubblicato trovato (Q6)
+el_lancio_min_deg = 15.0                # STIMA
+
+[[sistema]]
+id = "osa"
+nome = "Osa-AKM"
+categoria = "sam"
+arma = "9m33m3"
+senso = "radar"
+radar_ricerca = "land_roll_ricerca"
+puntamento = "radar"
+radar_tiro = "land_roll_tiro"
+iff = "kremniy"                         # 1S51 [M]
+reazione_s = [24.0, 28.0]               # ~26 s [M]
+tra_colpi_s = 4.0                       # STIMA
+in_volo_max = 2                         # due missili su frequenze diverse [M]
+pronti = 6                              # [M]
+riserva = 6                             # dal veicolo di rifornimento
+ricarica_s = 300.0                      # 5–6 min [A] (Q6)
+el_lancio_min_deg = 12.0                # STIMA
+
+[[sistema]]
+id = "krug"
+nome = "Krug-M1"
+categoria = "sam"
+arma = "3m8m2"
+senso = "radar"
+radar_ricerca = "p40"
+puntamento = "radar"
+radar_tiro = "1s32"
+iff = "kremniy"                         # [M] (Q6: 1RL225 sul P-40 della NVA)
+reazione_s = [30.0, 45.0]               # STIMA
+tra_colpi_s = 8.0                       # STIMA
+in_volo_max = 2                         # due missili sullo stesso bersaglio [M]
+pronti = 2                              # [M]
+riserva = 2
+ricarica_s = 750.0                      # 10–15 min, con due 2T6 [M] (Q6)
+el_lancio_min_deg = 30.0                # STIMA
+modello = "unita/u396_2k11_krug_2p24"
+
+[[sistema]]
+id = "strela10"
+nome = "Strela-10M2"
+categoria = "shorad"
+arma = "9m37m"
+senso = "faar"                          # l'allarme per radio dalla rete della divisione, poi a occhio [M]
+puntamento = "ottico"
+iff = "kremniy"                         # 1RL246: di fatto interroga «alla Kremniy» [M] (Q6)
+p_fuoco_giorno = 0.25                   # 32 §8.5, PROPOSTA DI GIOCO
+p_fuoco_notte = 0.1
+reazione_s = [6.0, 10.0]                # STIMA
+tra_colpi_s = 5.0                       # STIMA
+in_volo_max = 1
+pronti = 4                              # [M]
+riserva = 4                             # 4 o 8 dentro: fonti in conflitto (Q6); il più basso
+ricarica_s = 180.0                      # a mano, ~3 min [M] (Q6)
+identifica_m = 3000.0                   # STIMA
+con_nubi = false
+
+[[sistema]]
+id = "shilka_sov"
+nome = "ZSU-23-4 Shilka"
+categoria = "shorad"
+arma = "zsu234"
+cannone = true
+senso = "radar"
+radar_ricerca = "rpk2_ricerca"
+puntamento = "radar"
+radar_tiro = "rpk2"
+iff = "kremniy"                         # «Luk» [M]; il Parol' sulla Shilka: non trovato (Q6)
+p_fuoco_giorno = 0.2                    # 32 §8.5
+p_fuoco_notte = 0.2
+reazione_s = [6.0, 9.0]                 # STIMA
+tra_colpi_s = 2.0                       # STIMA
+errore_mira_mrad = 3.0                  # STIMA, come il Gepard meno il calcolatore digitale
+identifica_m = 2500.0
+
+[[sistema]]
+id = "shilka_nva"
+nome = "ZSU-23-4 Shilka (NVA)"
+categoria = "shorad"
+arma = "zsu234"
+cannone = true
+senso = "radar"
+radar_ricerca = "rpk2_ricerca"
+puntamento = "radar"
+radar_tiro = "rpk2"
+iff = "nessuno"                         # l'interrogatore 1RL251 nella NVA non era usato [M]
+p_fuoco_giorno = 0.4                    # 32 §8.5
+p_fuoco_notte = 0.4
+reazione_s = [6.0, 9.0]
+tra_colpi_s = 2.0
+errore_mira_mrad = 3.0
+identifica_m = 2500.0
+
+[[sistema]]
+id = "zu23"
+nome = "ZU-23-2"
+categoria = "shorad"
+arma = "zu232"
+cannone = true
+senso = "occhi"
+puntamento = "ottico"
+iff = "nessuno"
+p_fuoco_giorno = 0.4                    # 32 §8.5
+p_fuoco_notte = 0.1
+reazione_s = [5.0, 8.0]                 # STIMA
+tra_colpi_s = 2.4                       # 400 colpi/min pratici [M]
+errore_mira_mrad = 8.0                  # a mano, col collimatore: STIMA
+di_notte = false
+luce_min_lux = 5.0                      # STIMA
+con_nubi = false
+identifica_m = 2000.0
+
+[[sistema]]
+id = "strela2m"
+nome = "squadra Strela-2M"
+categoria = "shorad"
+arma = "9m32m"
+senso = "occhi"
+puntamento = "cercatore"
+iff = "nessuno"                         # [M]
+p_fuoco_giorno = 0.5                    # 32 §8.5
+p_fuoco_notte = 0.15
+reazione_s = [6.0, 10.0]                # dall'ordine al lancio, arma in spalla [M]
+tra_colpi_s = 13.0                      # un altro tubo dal trasporto: 13 s [M]
+in_volo_max = 1
+pronti = 1                              # [M]
+riserva = 4                             # 4 per veicolo [M]
+ricarica_s = 13.0
+v_bersaglio_max_m_s = 260.0             # in coda [M]
+identifica_m = 2000.0
+con_nubi = false
+
+[[sistema]]
+id = "strela3"
+nome = "squadra Strela-3"
+categoria = "shorad"
+arma = "9m36"
+senso = "occhi"
+puntamento = "cercatore"
+iff = "nessuno"                         # [M]
+p_fuoco_giorno = 0.5
+p_fuoco_notte = 0.15
+reazione_s = [6.0, 10.0]                # STIMA, come lo Strela-2M
+tra_colpi_s = 13.0
+in_volo_max = 1
+pronti = 1
+riserva = 4
+ricarica_s = 13.0
+v_bersaglio_max_m_s = 310.0             # di fronte [M]
+identifica_m = 2000.0
+con_nubi = false
+
+[[sistema]]
+id = "igla1"
+nome = "squadra Igla-1"
+categoria = "shorad"
+arma = "9m313"
+senso = "occhi"
+puntamento = "cercatore"
+iff = "entrambi"                        # 1L14, facoltativo; lavora con Kremniy-2 e Parol' [M] (Q6): la squadra che non lo ha lo dice nel reparto
+p_fuoco_giorno = 0.2                    # 32 §8.5
+p_fuoco_notte = 0.05
+reazione_s = [5.0, 8.0]                 # anticipo e sopraelevazione automatici [M]: STIMA un poco meno dello Strela
+tra_colpi_s = 13.0
+in_volo_max = 1
+pronti = 1
+riserva = 4
+ricarica_s = 13.0
+v_bersaglio_max_m_s = 360.0             # [M]
+identifica_m = 2000.0
+con_nubi = false
+
+# --- i reparti (32 §2). `pronta_in_pace`: è nel servizio di pace (DHS); gli altri in pace sono in caserma ---
+# FRR-51 della NVA: due battaglioni su quattro in servizio ogni giorno [M]; quali, PROPOSTA (i due più vicini alla base)
+[[reparto]]
+nome = "FRA-513 Seebergen"
+sistema = "s75"
+nazione = "rdt"
+posto = "Seebergen"
+lat = 50.925
+lon = 10.786
+pronta_in_pace = true
+[[reparto]]
+nome = "FRA-512 Blankenburg"
+sistema = "s75"
+nazione = "rdt"
+posto = "Blankenburg"
+lat = 51.216
+lon = 10.770
+pronta_in_pace = true
+[[reparto]]
+nome = "FRA-514 Remda"
+sistema = "s75"
+nazione = "rdt"
+posto = "Remda"
+lat = 50.781
+lon = 11.209
+pronta_in_pace = false
+[[reparto]]
+nome = "FRA-511 Dietersdorf"
+sistema = "s75"
+nazione = "rdt"
+posto = "Dietersdorf"
+lat = 51.520
+lon = 11.056
+pronta_in_pace = false
+
+# 18ª brigata contraerea, Buk dal 1985 [M]; posizioni del 1988 [B] (Q6: per il 1986 non trovate)
+[[reparto]]
+nome = "923° btg Buk, Gotha"
+sistema = "buk"
+nazione = "urss"
+posto = "Gotha-Trügleben"
+lat = 50.957
+lon = 10.642
+pezzi = 2
+intervallo_m = 400.0
+pronta_in_pace = false
+[[reparto]]
+nome = "526° btg Buk, Bad Langensalza"
+sistema = "buk"
+nazione = "urss"
+posto = "Bad Langensalza"
+lat = 51.108
+lon = 10.647
+pezzi = 2
+intervallo_m = 400.0
+pronta_in_pace = false
+[[reparto]]
+nome = "519° btg Buk, Meiningen"
+sistema = "buk"
+nazione = "urss"
+posto = "Meiningen"
+lat = 50.568
+lon = 10.415
+pezzi = 2
+intervallo_m = 400.0
+pronta_in_pace = false
+[[reparto]]
+nome = "520° btg Buk, Mühlhausen"
+sistema = "buk"
+nazione = "urss"
+posto = "Mühlhausen"
+lat = 51.209
+lon = 10.458
+pezzi = 2
+intervallo_m = 400.0
+pronta_in_pace = false
+
+# I reggimenti contraerei di divisione dell'8ª armata della Guardia [M] (dotazioni del 1990, per il 1986 [B])
+[[reparto]]
+nome = "915° rgt Kub, Ohrdruf"
+sistema = "kub"
+nazione = "urss"
+posto = "Ohrdruf"
+lat = 50.82
+lon = 10.75
+faar = true
+pronta_in_pace = true                   # una batteria nel servizio di pace: PROPOSTA (è il Kub che il gioco aveva già in pace)
+[[reparto]]
+nome = "915° rgt Kub, Ohrdruf (2ª batteria)"
+sistema = "kub"
+nazione = "urss"
+posto = "Ohrdruf"
+lat = 50.835
+lon = 10.72
+pronta_in_pace = false
+[[reparto]]
+nome = "1075° rgt Kub, Weimar"
+sistema = "kub"
+nazione = "urss"
+posto = "Weimar"
+lat = 51.02
+lon = 11.25
+pezzi = 2
+intervallo_m = 3000.0
+faar = true
+pronta_in_pace = false
+[[reparto]]
+nome = "901° rgt Kub, Naumburg"
+sistema = "kub"
+nazione = "urss"
+posto = "Naumburg"
+lat = 51.15
+lon = 11.81
+pezzi = 2
+intervallo_m = 3000.0
+pronta_in_pace = false
+[[reparto]]
+nome = "286° rgt Osa, Halle"
+sistema = "osa"
+nazione = "urss"
+posto = "Halle"
+lat = 51.48
+lon = 11.97
+pezzi = 2
+intervallo_m = 2000.0
+pronta_in_pace = false
+# Truppenluftabwehr della NVA (Q6 [A]: FRR-4 Erfurt col Kub per tutto il 1986; FRR-3 Hohenmölsen col Krug, due battaglioni)
+[[reparto]]
+nome = "FRR-4 Kub, Erfurt"
+sistema = "kub"
+nazione = "rdt"
+posto = "Erfurt"
+lat = 50.96
+lon = 11.06
+pronta_in_pace = false                  # nel DHS solo d'inverno [M]: qui no
+[[reparto]]
+nome = "FRR-3 Krug, Hohenmölsen"
+sistema = "krug"
+nazione = "rdt"
+posto = "Hohenmölsen"
+lat = 51.157
+lon = 12.10
+pronta_in_pace = false
+
+# Il corto raggio: in pace chiuso nei parchi; in crisi e in guerra in posizione (32 §6). Le posizioni sono PROPOSTA: accanto ai reparti che difendono
+[[reparto]]
+nome = "batteria Strela-10, 39ª div., Ohrdruf"
+sistema = "strela10"
+nazione = "urss"
+posto = "Ohrdruf"
+lat = 50.80
+lon = 10.70
+pezzi = 2
+intervallo_m = 600.0
+[[reparto]]
+nome = "batteria Shilka, 39ª div., Ohrdruf"
+sistema = "shilka_sov"
+nazione = "urss"
+posto = "Ohrdruf"
+lat = 50.81
+lon = 10.71
+pezzi = 2
+intervallo_m = 600.0
+[[reparto]]
+nome = "tiratori Igla-1, 39ª div., Ohrdruf"
+sistema = "igla1"
+nazione = "urss"
+posto = "Ohrdruf"
+lat = 50.79
+lon = 10.73
+pezzi = 2
+intervallo_m = 800.0
+[[reparto]]
+nome = "tiratori Igla-1 senza interrogatore, Ohrdruf"
+sistema = "igla1"
+nazione = "urss"
+iff = "nessuno"                         # l'interrogatore è facoltativo [M]: questa squadra non lo ha
+posto = "Ohrdruf"
+lat = 50.78
+lon = 10.76
+[[reparto]]
+nome = "tiratori Strela-3, Meiningen"
+sistema = "strela3"
+nazione = "urss"
+posto = "Meiningen"
+lat = 50.57
+lon = 10.40
+pezzi = 2
+intervallo_m = 800.0
+[[reparto]]
+nome = "tiratori Strela-2M, Eisenach"
+sistema = "strela2m"
+nazione = "urss"
+posto = "Eisenach"
+lat = 50.98
+lon = 10.32
+pezzi = 2
+intervallo_m = 800.0
+[[reparto]]
+nome = "batteria Shilka della NVA, Erfurt"
+sistema = "shilka_nva"
+nazione = "rdt"
+posto = "Erfurt"
+lat = 50.97
+lon = 11.03
+pezzi = 2
+intervallo_m = 600.0
+[[reparto]]
+nome = "tiratori Strela-2M della NVA, Erfurt"
+sistema = "strela2m"
+nazione = "rdt"
+posto = "Erfurt"
+lat = 50.95
+lon = 11.05
+pezzi = 2
+intervallo_m = 800.0
+# La difesa ravvicinata dei battaglioni S-75: solo in mobilitazione [M] (12 ZU-23-2 e 48 Strela-2 per tutta la brigata)
+[[reparto]]
+nome = "ZU-23-2 del FRA-513, Seebergen"
+sistema = "zu23"
+nazione = "rdt"
+posto = "Seebergen"
+lat = 50.927
+lon = 10.79
+pezzi = 2
+intervallo_m = 300.0
+solo_guerra = true

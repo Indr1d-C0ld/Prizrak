@@ -284,7 +284,9 @@ loro armi di reparto, dalle mitragliatrici M2 al cannone del Bradley, sono *in a
 
 ## 7.3 L'URSS e la RDT in Turingia
 
-*Fonte principale: dossier 32, che corregge il catalogo in quattro punti (§0.1).*
+*Fonte principale: dossier 32, che corregge il catalogo in quattro punti (§0.1). Alla 0.84.0 (nodo 84) le difese amiche
+sono nel gioco con le armi vere e la loro catena: la storia è nel capitolo 5, sezione «Dall'altra parte: la difesa aerea del
+Patto davanti a Fulda nel 1986»; il comportamento nel volume 1, §10.13, e nel volume 2, §E4.10. Qui gli stati sono aggiornati.*
 
 ### Due reti amiche, e un rischio
 
@@ -302,10 +304,10 @@ comando centrale di **Wünsdorf**; le norme della NVA non prevedevano armi contr
 
 | Reparto, base | Aereo | Armi | Stato |
 |---|---|---|---|
-| 73° IAP della Guardia, Köthen | **MiG-23MLD** | R-24R/T, R-60M, cannone GŠ-23L | ***nel gioco***: coppia di turno, razzi e raffiche a esito; armi vere *in arrivo*, nodo 84 |
-| 85° IAP della Guardia, Merseburg; 35° Zerbst; 31° e 833° | MiG-23M e ML | R-23 o R-24, R-60 | *in arrivo*, nodo 84 |
-| 33° IAP, Wittstock | **MiG-29** | R-27R, R-60M o R-73, GŠ-30-1 | *in arrivo*: il primo reggimento in RDT, dal gennaio 1986 |
-| JG-1 Holzdorf, JG-3 Preschen, JG-7, JG-8 (NVA) | **MiG-21MF e bis** | R-3S, R-13M, R-60, GŠ-23L | ***nel gioco*** (Holzdorf, di turno); armi vere *in arrivo*; JG-3 passa al MiG-29 nel 1988 |
+| 73° IAP della Guardia, Köthen | **MiG-23MLD** | R-24R/T, R-60M, cannone GŠ-23L | ***nel gioco***: coppia di turno; dalla 0.84, dopo razzi e raffica e con l'ordine, gli R-60M e il cannone veri. L'R-24 non c'è |
+| 85° IAP della Guardia, Merseburg; 35° Zerbst; 31° e 833° | MiG-23M e ML | R-23 o R-24, R-60 | *fuori* per ora: nessun sito d'allarme del gioco |
+| 33° IAP, Wittstock | **MiG-29** | R-27R, R-60M o R-73, GŠ-30-1 | il carico è nei dati dalla 0.84, ma nessun sito d'allarme del gioco lo ha: *in arrivo*. Il primo reggimento in RDT, dal gennaio 1986 |
+| JG-1 Holzdorf, JG-3 Preschen, JG-7, JG-8 (NVA) | **MiG-21MF e bis** | R-3S, R-13M, R-60, GŠ-23L | ***nel gioco*** (Holzdorf, di turno); dalla 0.84 con gli R-13M e il cannone veri (l'R-3S non c'è); JG-3 passa al MiG-29 nel 1988 |
 | 787° IAP, Finow | MiG-25PD | R-40, R-60 | *fuori*: lontano, contro l'SR-71 |
 | — | Su-27 | — | *fuori*: nessuno nel GSVG nella finestra |
 
@@ -313,20 +315,20 @@ comando centrale di **Wünsdorf**; le norme della NVA non prevedevano armi contr
 
 I **Su-24** dei reggimenti da bombardamento, i **MiG-27** e i **Su-17** dei caccia-bombardieri, gli elicotteri **Mi-24**
 di Nohra e della NVA, i **Mi-8** e gli **An-26** da trasporto volano nel cielo del gioco come traffico militare, coi loro
-addestramenti (capitolo 4). — ***nel gioco***, coi Mi-24 di Nohra anche di turno; le loro armi vere sono *in arrivo*, nodo 84. Restano *fuori* per ora l'A-50, i Su-25 e i disturbatori Yak-28PP e Mi-8 da guerra elettronica.
+addestramenti (capitolo 4). — ***nel gioco***, coi Mi-24 di Nohra anche di turno: identificano, e le loro armi vere non ci sono ancora (alla 0.84 no). Restano *fuori* per ora l'A-50, i Su-25 e i disturbatori Yak-28PP e Mi-8 da guerra elettronica.
 
 ### I missili e i cannoni contraerei
 
 | Sistema | Chi, dove nel 1986 | Date | Stato |
 |---|---|---|---|
-| **Buk** (SA-11) | 18ª brigata contraerea, **Gotha**, con battaglioni a Gotha-Trügleben, Bad Langensalza, Meiningen, Mühlhausen | **dal 1985**, prima brigata Buk in Germania; prima aveva il Krug (1974–85). La 53ª di Altenburg lo riceve l'1/11/1986 | *in arrivo*, nodo 84. Oggi il gioco ha ancora un «Krug» a Gotha e uno a Sondershausen: si correggono col nodo 84 |
-| **Kub** (SA-6) | 915° reggimento della 39ª motorizzata, **Ohrdruf**; 901° Naumburg; 1075° Weimar | dotazioni del 1990, ritenute uguali nel 1986 [B] | ***nel gioco*** Ohrdruf e Weimar, a esito; missile vero *in arrivo*, nodo 84 |
-| **Osa** (SA-8) | 286° reggimento della Guardia, Halle; reggimenti della NVA | la NVA ne riceve 41 fra il 1981 e il 1985 | *in arrivo*, nodo 84 |
-| **Krug** (SA-4) | NVA, FRR-3 di Hohenmölsen; brigate di fronte lontane | — | *in arrivo*, nodo 84 |
-| **Strela-10** e **Strela-1** | batterie dei reggimenti carri e motorizzati | — | *in arrivo*, nodo 84 |
-| **Spalleggiabili**: Strela-2M, Strela-3, Igla-1, Igla | plotoni dei battaglioni; la NVA ha anche l'Igla-1 | — | *in arrivo*, nodo 84 |
-| **ZSU-23-4 Shilka**, ZU-23-2 | batterie dei reggimenti; NVA | — | *in arrivo*, nodo 84 |
-| **S-75M Volkhov** (SA-2) | NVA, **FRR-51** «Werner Lamberz» di Sprötau, coi battaglioni FRA-511 Dietersdorf, 512 Blankenburg presso Bad Langensalza, 513 Seebergen, 514 Remda | i nomi 5121–5125 e la 51ª brigata sono dell'1/12/1988 | *in arrivo*, nodo 84 |
+| **Buk** (SA-11) | 18ª brigata contraerea, **Gotha**, con battaglioni a Gotha-Trügleben, Bad Langensalza, Meiningen, Mühlhausen | **dal 1985**, prima brigata Buk in Germania; prima aveva il Krug (1974–85). La 53ª di Altenburg lo riceve l'1/11/1986 | ***nel gioco*** dalla 0.84: Buk-M1, quattro battaglioni, nelle posizioni del 1988 [B]. I «Krug» di Gotha e di Sondershausen che il gioco aveva restano solo per i nastri di prima |
+| **Kub** (SA-6) | 915° reggimento della 39ª motorizzata, **Ohrdruf**; 901° Naumburg; 1075° Weimar | dotazioni del 1990, ritenute uguali nel 1986 [B] | ***nel gioco*** dalla 0.84 col missile vero (Kub-M3): Ohrdruf, Weimar, Naumburg e, della NVA, il FRR-4 di Erfurt (col Kub per tutto il 1986, [A]) |
+| **Osa** (SA-8) | 286° reggimento della Guardia, Halle; reggimenti della NVA | la NVA ne riceve 41 fra il 1981 e il 1985 | ***nel gioco*** dalla 0.84 (Osa-AKM, Halle) |
+| **Krug** (SA-4) | NVA, FRR-3 di Hohenmölsen, su due battaglioni [A]; brigate di fronte lontane | — | ***nel gioco*** dalla 0.84 (Krug-M1, Hohenmölsen) |
+| **Strela-10** e **Strela-1** | batterie dei reggimenti carri e motorizzati | — | ***nel gioco*** dalla 0.84 lo Strela-10M2; lo Strela-1 no |
+| **Spalleggiabili**: Strela-2M, Strela-3, Igla-1, Igla | plotoni dei battaglioni; la NVA ha anche l'Igla-1 | — | ***nel gioco*** dalla 0.84 Strela-2M, Strela-3 e Igla-1; l'Igla no |
+| **ZSU-23-4 Shilka**, ZU-23-2 | batterie dei reggimenti; NVA | — | ***nel gioco*** dalla 0.84; le ZU-23-2 solo in guerra |
+| **S-75M Volkhov** (SA-2) | NVA, **FRR-51** «Werner Lamberz» di Sprötau, coi battaglioni FRA-511 Dietersdorf, 512 Blankenburg presso Bad Langensalza, 513 Seebergen, 514 Remda | i nomi 5121–5125 e la 51ª brigata sono dell'1/12/1988 | ***nel gioco*** dalla 0.84: quattro battaglioni, due in servizio in pace |
 | S-200 e S-75 di Eckolstädt | NVA | **mai operativi**: previsti per l'1/12/1990 | *fuori* |
 | S-125, S-200, S-300 | attorno a Berlino e sulla costa | in Turingia, nel 1986, nessuno | *fuori* |
 
@@ -337,8 +339,8 @@ Lo Shilka della NVA e gli spalleggiabili vecchi non hanno IFF: sono i più peric
 I radar della rete orientale, con le compagnie radar della NVA di Steinheid, Breitungen, Kreuzebra e Lehesten e quella
 sovietica di Alperstedt: il **P-18** metrico, che vede la forma e non il rivestimento, il **P-19** per la bassa quota, il
 **P-37** per la guida dei caccia (dossier 32 §2.4; dossier 13 §5). — ***nel gioco***. I radar di tiro **1S91** del Kub e
-**1S32** del Krug; il **Sapfir-23** del MiG-23 e quello del MiG-21. — ***nel gioco***. Mancano il P-40, il PRV-13, i
-radar dell'S-75, del Buk e dell'Osa (dossier 32 §10). — *in arrivo*, nodo 84.
+**1S32** del Krug; il **Sapfir-23** del MiG-23 e quello del MiG-21. — ***nel gioco***. Dalla 0.84 anche il P-40, il PRV-13, i
+radar dell'S-75, del Buk, dell'Osa, della Shilka e dello Strela-10 (dossier 32 §9.1). — ***nel gioco***.
 
 ### L'identificazione
 
@@ -351,22 +353,22 @@ Nel 1986 in RDT convivono due IFF che non si parlano (dossier 32 §7):
 Il Prizrak porta **solo il Parol'** (scelta dell'utente dell'8/11/2026). Quindi la NVA, muta, lo vede come ignoto e
 chiede a Wünsdorf; Wünsdorf, che sa della sortita ma non di che cosa sia, nega il fuoco. Il rischio vero resta nelle armi
 senza IFF e negli errori. Nel gioco oggi c'è la risposta col codice del giorno e il rollio d'ala (volume 1, capitolo
-12, §12.1.1) e, dalla 0.78, l'interrogazione col tasto `/`, che emette e a cui risponde solo chi ha il Parol' (volume 1, capitolo 9, §9.14.6); la catena con Wünsdorf e il blocco del lancio sono *in arrivo*
-col nodo 84. La spia **IFF PERICOLO** è decisa nel principio (chi interroga col Parol' non spara, Wünsdorf avvia il soccorso,
-ogni risposta si può contare dall'altra parte) e arriva col nodo 80.
+12, §12.1.1) e, dalla 0.78, l'interrogazione col tasto `/`, che emette e a cui risponde solo chi ha il Parol' (volume 1, capitolo 9, §9.14.6); la catena con Wünsdorf e il blocco del lancio sono ***nel gioco***
+dalla 0.84 (volume 1, §10.13). L'**IFF PERICOLO** c'è dalla 0.80, e dalla 0.84 sta dentro la catena: chi interroga col Parol' non spara, Wünsdorf avvia il soccorso,
+e ogni risposta si può contare dall'altra parte.
 
 ### A terra
 
 Le colonne della 39ª motorizzata della Guardia, della 79ª corazzata della Guardia e della 4ª motorizzata della NVA:
-carri **T-72**, cingolati **BMP**, autocarri **Ural**. — ***nel gioco***, come quelle NATO: marciano e non sparano.
+carri **T-72**, cingolati **BMP**, autocarri **Ural**. — ***nel gioco***. Dalla 0.84, in crisi e in guerra, ogni colonna del Patto porta uno Strela-2M e una Shilka, che fuori dal piano
+della sortita decidono a vista (volume 1, §10.13).
 
 ## Che cosa non c'è ancora
 
-- Gli avvisatori dei caccia NATO, la loro reazione a un aggancio o a un lancio, il danno ai caccia: nodo 82.
-- Le armi vere dei caccia, delle difese a corto raggio e dei SAM della NATO; il Nike e il Patriot; i radar che si spengono
-  contro la Kh-58: nodo 82.
-- Le contromisure, nostre e loro, bengala, chaff, disturbo: nodo 83.
-- Le armi vere della difesa amica, la catena di Wünsdorf, il blocco del lancio e il Buk al posto del Krug a Gotha: nodo 84.
+- Le armi e la reazione della NATO ci sono dalla 0.82 (capitolo 5), le contromisure dalla 0.83 (qui sopra, §7.1). Le difese
+  e gli aerei del Patto non lanciano contromisure loro.
+- Della difesa amica, dopo la 0.84: i Mi-24 di confine armati, i caccia del Patto che sparano a un intruso NATO, un sito
+  d'allarme di MiG-29, gli R-24 e gli R-3S, il disturbo amico.
 - Non ci saranno: Kh-23, Kh-25, Kh-27PS e le armi a comando, la KAB-1500TK, le cassette, l'R-27T e l'R-24 nelle baie, il
   rifornimento in volo. La Kh-29L resta fuori dal carico.
 - Gli anni diversi dal 1986: il gioco ha un anno solo, e la difesa cambia molto nella finestra (capitolo 5).

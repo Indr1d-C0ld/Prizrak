@@ -1,0 +1,63 @@
+# 9M38M1, il missile del 9K37M1 Buk-M1 (SA-11 «Gadfly») della 18ª brigata contraerea del GSVG (dal 1985). Semiattivo: ogni
+# lanciatore-radar 9A310 ha il suo radar di tiro 9S35 «Fire Dome», che insegue e illumina il bersaglio fino all'impatto.
+# Nodo 84. Formato: data/armi/FORMATO.md. Fonti: dossier 32 §3.1, §9.1 e §9.2; dossier 13 §4.2.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+
+nome = "9M38M1"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1983"           # Buk-M1 accettato nel 1983 [M] `[ENWIKI-BUK]`; che la 18ª brigata avesse l'M1 è PROPOSTA DI GIOCO (32 §3.1)
+lanciatore = "rotaia"
+fumo = "visibile"
+massa_kg = 690.0                 # [M] `[ENWIKI-BUK]` (690–715 kg secondo la versione)
+massa_vuota_kg = 400.0           # STIMA [B]: ~290 kg di propellente, frazione 0,42
+diametro_m = 0.40                # [M] conoscenza consolidata (400 mm)
+lunghezza_m = 5.55               # [M] `[ENWIKI-BUK]`
+
+# Resistenza: forma STIMA [B], TARATA nel gioco (nodo 84) su ~Mach 3 [M] e sui 35 km: sono i Cd tarati del MIM-23B (data/armi/mim23b.toml).
+# Il blocco del dossier 32 §3.1 aveva 0,32 / 0,22 / 0,18 da Mach 1,2 in su. Misure (tools/armi/traiettorie.py, lancio da terra, bersaglio
+# incontro a 250 m/s): Mach 2,9 (960 m/s) a fine spinta; 20 km a 5000 m in 27 s; 35 km a 10 000 m in 53 s, arrivo a Mach 1,7
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.30, 0.32, 0.45, 0.30, 0.19, 0.16]
+
+# Motore a doppia spinta, ~15 s in tutto [B]: la ripartizione e le spinte sono STIMA [B]. RITOCCATE al nodo 84 (il dossier 32 §3.1 dava
+# 95 kN e 18 kN, impulso specifico 203 s e Mach 2,4): con 115 kN e 21 kN l'impulso (691 kN·s) sta coi 290 kg di propellente a 243 s
+[[fasi]]
+durata_s = 4.0
+spinta_n = 115000.0              # STIMA [B], ritoccata (era 95 kN)
+
+[[fasi]]
+durata_s = 11.0
+spinta_n = 21000.0               # STIMA [B], ritoccata (era 18 kN)
+
+[guida]
+tipo = "sar"                     # semiattiva, inerziale a metà strada [M] `[ENWIKI-BUK]`
+illuminatore = "terra"           # il 9S35 del lanciatore-radar che ha lanciato (data/radar/9s35.toml)
+emette = "illuminazione"
+aggancio = "prima"
+navigazione = 4.0                # STIMA [B]
+g_max = 19.0                     # STIMA [B]; una fonte cita 24 g, forse per una versione dopo [B] `[ENWIKI-BUK]`
+cercatore_cono_deg = 45.0        # STIMA [B]
+ritardo_guida_s = 1.0            # STIMA [B]
+portata_min_m = 3300.0           # Buk-M1 3,3–35 km [M] (FM 100-2-3: 30 km obliqui per il Buk)
+portata_max_m = 35000.0
+quota_min_m = 15.0               # [M] conoscenza consolidata (15 m–22 km)
+quota_max_m = 22000.0
+tempo_volo_max_s = 60.0          # STIMA [B]
+inganno = ["chaff", "disturbo"]  # un DATO, come per i semiattivi della NATO: che cosa lo ingannerebbe
+
+[testata]
+# 70 kg a frammentazione [M] `[ENWIKI-BUK]`. TNT equivalente, CALCOLO [B] del 32 §3.1: esplosivo C ≈ 30 kg, Fisher, RE 1,1 → 33 kg
+tipo = "frammentazione"
+massa_esplosivo_kg = 33.0
+massa_testata_kg = 70.0
+esplosivo_kg = 30.0              # l'ipotesi [B] del calcolo, scritta come chiave per le schegge (nodo 74)
+involucro_kg = 40.0
+
+[spoletta]
+tipo = "prossimita"              # radar [M] `[ENWIKI-BUK]`
+raggio_m = 17.0                  # STIMA [B] (dossier 06 §7.5: 10–20 m per i SAM medi)
+armamento_s = 1.0                # STIMA: col ritardo della guida
+autodistruzione_s = 60.0         # STIMA [B]: il tempo di volo massimo
+
+fonti = ["dossier 32 §3.1", "dossier 32 §9.1", "dossier 32 §9.2", "dossier 13 §4.2", "dossier 06 §7.5", "dossier 16 §2.2", "[ENWIKI-BUK]", "[FM100-2-3]"]

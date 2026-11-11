@@ -70,6 +70,7 @@
 #include "caccia.hpp"
 #include "contromisure.hpp"
 #include "nato.hpp"
+#include "patto.hpp"
 #include "autenticazione.hpp"
 #include "prove.hpp"
 #include "traffico_aereo.hpp"
@@ -678,6 +679,26 @@ public:
     // i fatti che il pilota non vede e che il debriefing racconta: chi lo teneva e non ha sparato, i radar spenti, l'eco del missile
     const std::vector<std::pair<double, std::string>>& fatti_nato() const { return nato_fatti_; }
     std::uint64_t impronta_nato() const;
+    // --- difese e armi amiche (nodo 84, regola patto_084; app/patto.*, volo_patto.cpp) ---
+    // La catena del Patto (Wünsdorf, la RDT che chiede, l'IFF che blocca il lancio, il piano della sortita) e i reparti con le armi vere. Niente
+    // se la regola è spenta o manca data/scenari/patto_fulda.toml. Si crea al primo passo, come i reparti NATO
+    const DifesaPatto* patto() const { return patto_.get(); }
+    DifesaPatto* patto_per_prova() { if (!patto_provato_) crea_patto(); return patto_.get(); }
+    const DifesaPatto* patto_contro_nato() const { return patto_nato_.get(); }
+    Protezione protezione_patto() const;        // che cosa protegge il Prizrak in questo passo
+    bool nel_piano_patto() const;
+    std::string riga_patto() const;             // per il debriefing: che cosa non ha funzionato, se i nostri hanno sparato
+    std::uint64_t impronta_patto() const;
+    int patto_intruso() const { return patto_intruso_; }
+    int patto_abbattuti() const { return patto_abbattuti_; }
+    void prova_esercitazione(int si) { esercitazione_prova_ = si; }   // per le prove: 1 c'è, 0 non c'è, −1 dal giorno
+    void prova_luci(int nav) { luci_nav_ = nav; }                     // per le prove: le luci di navigazione, 0 spente
+    static constexpr int IFF_CODICE_GIUSTO = 017;
+    // per le prove: un aereo della NATO messo oltre il confine, che vola dritto. Nel gioco oggi nessun aereo NATO sconfina da sé (i caccia
+    // tornano indietro al confine): questo serve a provare le difese del Patto contro la NATO dentro il volo vero, coi radar e il terreno veri
+    void prova_intruso_nato(double lat, double lon, double z, double prua_deg, double v_ms);
+    bool intruso_in_volo() const { return !intrusi_prova_.empty(); }
+    void prova_iff(bool acceso, int codice) { posizioni_["iff_modo"] = acceso ? 1 : 0, iff_codice_ = codice; }
     // D49: un caccia della reazione o un E-3 in orbita colpito da un'arma del Prizrak cade o rientra danneggiato. Per le prove
     bool prova_aereo_colpito(int id, bool abbattuto) { std::string chi; bool caduto = false; return nato_aereo_colpito(id, abbattuto, chi, caduto); }
     void prova_colpo_nato(double x, double y, double z, double W_kg) { nato_colpo(x, y, z, W_kg); }
@@ -1836,6 +1857,28 @@ private:
     std::map<int, double> nato_rb_prima_, nato_ill_prima_;
     int nato_missili_visti_ = 0;
     double nato_arm_x_ = 0.0, nato_arm_y_ = 0.0;
+    // nodo 84
+    std::unique_ptr<DifesaPatto> patto_, patto_nato_;
+    bool patto_provato_ = false;
+    std::vector<std::pair<int, int>> patto_colonne_;
+    int patto_intruso_ = 0, patto_risposte_ = 0, patto_abbattuti_ = 0, esercitazione_prova_ = -1;
+    std::uint64_t patto_esiti_ = 0;
+    double patto_base_x_ = 0.0, patto_base_y_ = 0.0;
+    std::string patto_causa_;
+    std::vector<std::string> patto_riferiti_;
+    struct IntrusoProva {
+        int id = 0;
+        double x = 0, y = 0, z = 0, vx = 0, vy = 0;
+    };
+    std::vector<IntrusoProva> intrusi_prova_;
+    FirmaRadar firma_intruso_ = FirmaRadar::costante(5.0);
+    void crea_patto();
+    void passo_patto(double dt, bool con_cielo);
+    void patto_intruso_passo(double dt, bool con_cielo);
+    void patto_esito_intruso(int id, const EventoNato& e, const DatiArma* d);
+    void esiti_patto(DifesaPatto& dp, int intruso);
+    bool esercitazione_patto() const;
+    bool in_corridoio_geometria(bool solo_vie = false) const;
     void crea_nato();
     MondoNato mondo_nato(double dt, bool con_cielo) const;
     void nato_prepara_caccia();

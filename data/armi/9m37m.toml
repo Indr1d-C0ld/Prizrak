@@ -1,0 +1,53 @@
+# 9M37M, il missile del 9K35 Strela-10M2 (SA-13 «Gopher») delle batterie contraeree di reggimento. Infrarosso passivo a due canali
+# (fotocontrasto e infrarosso), puntato a vista dal tiratore; il telemetro radar 9S86 «Snap Shot» dice solo quando il bersaglio è
+# in portata (data/radar/9s86.toml). Nessuna emissione di guida. Nodo 84. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 32 §3.4, §9.1 e §9.2; dossier 13 §4.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco. Modello di gioco (docs/07 §2).
+
+nome = "9M37M"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1981"           # Strela-10M2 [B] (dossier 13 §4.2); lo Strela-10 è del 1976 e il 9M37M l'ha sostituito presto [M]
+lanciatore = "tubo"              # quattro contenitori sul braccio
+fumo = "visibile"
+massa_kg = 41.0                  # [M] `[ENWIKI-S10]`
+massa_vuota_kg = 28.0            # STIMA [B]
+diametro_m = 0.12                # [M] conoscenza consolidata
+lunghezza_m = 2.19               # [M] `[ENWIKI-S10]`
+
+# Resistenza: forma STIMA [B], TARATA nel gioco (nodo 84) perché a 5 km il missile sia ancora attorno a Mach 1: il blocco del dossier
+# 32 §3.4 aveva 0,60 / 0,50 / 0,38 da Mach 1 in su. Misure (tools/armi/traiettorie.py, lancio da terra): 541–548 m/s a fine spinta
+# (517–550 [M]); 3 km in 7,9 s (arrivo a 423 m/s); 5 km in 12,4–13,4 s, arrivo a Mach 0,97–1,04: la portata massima [M] è dove finisce l'energia
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0]
+cd = [0.40, 0.42, 0.58, 0.44, 0.30]
+
+[[fasi]]
+durata_s = 3.0                   # STIMA [B]
+spinta_n = 6250.0                # STIMA [B], RITOCCATA al nodo 84 sui 517–550 m/s a fine spinta [M] `[ENWIKI-S10]`: coi 9 kN del dossier erano 760 m/s
+
+[guida]
+tipo = "ir"                      # due canali, fotocontrasto e infrarosso [M]
+aspetto = "ogni"                 # il fotocontrasto vede il bersaglio di fronte contro il cielo [M]: nel dato, ogni aspetto
+aggancio = "prima"
+navigazione = 3.5                # STIMA [B]
+g_max = 18.0                     # STIMA [B]
+cercatore_cono_deg = 30.0        # STIMA [B]
+ritardo_guida_s = 0.3            # STIMA [B]
+portata_min_m = 800.0            # [M] `[ENWIKI-S10]`: 0,8–5 km; FM 100-2-3: 6–7 km obliqui [B]
+portata_max_m = 5000.0
+quota_min_m = 10.0               # [M] 10–3500 m
+quota_max_m = 3500.0
+tempo_volo_max_s = 15.0          # STIMA [B]
+inganno = ["bengala", "sole"]    # un DATO, come per gli infrarossi della NATO: che cosa lo ingannerebbe
+
+[testata]
+tipo = "frammentazione"
+massa_esplosivo_kg = 2.0         # CALCOLO [B] del 32 §3.4
+massa_testata_kg = 3.0           # 3 kg (dossier 13), 5 kg in `[ENWIKI-S10]`: fonti in conflitto, qui la più bassa
+
+[spoletta]
+tipo = "prossimita"              # ottica e a contatto [M]
+raggio_m = 3.0                   # STIMA [B]
+armamento_s = 0.3                # STIMA: col ritardo della guida
+autodistruzione_s = 15.0         # STIMA [B]: il tempo di volo massimo
+
+fonti = ["dossier 32 §3.4", "dossier 32 §9.1", "dossier 32 §9.2", "dossier 13 §4.2", "[ENWIKI-S10]", "[FM100-2-3]", "[DEWIKI-KREM]"]

@@ -2,7 +2,8 @@
 
 *Stato: nel gioco dai nodi 4, 5 e 25 (difesa, batterie, centro di Lauda), 36 e 40 (occhi e colonne), 48–55 (cielo, quadri,
 controllori, caccia, prove, pace e guerra), 57 (autenticazione) e 72 (E-3), fino alla versione 0.72.0; dalla 0.82.0 le armi della
-NATO (§10.11); dalla 0.83.0 le contromisure (§10.12). Riferimenti:*
+NATO (§10.11); dalla 0.83.0 le contromisure (§10.12); dalla 0.84.0 le difese amiche con le armi vere e la loro catena
+(§10.13). Riferimenti:*
 - *dossier 04 (radar e difesa aerea NATO), 05 (dottrina), 11 (aviazione NATO), 13 (forze del Patto), 23 (traffico, radio, QRA, prove) e 26 (autenticazione);*
 - *il codice in `engine/app/`: `quadro_radar`, `controllore`, `caccia`, `difesa`, `prove`, `autenticazione`, `traffico_aereo`, `voli_vivi`, `colonne`;*
 - *i dati in `data/scenari/slice_fulda.toml`, `data/traffico_aereo/militari.toml` e `rete.toml`, `data/sensori/awacs.toml`.*
@@ -209,8 +210,8 @@ occidentali non rispondono all'interrogatore, e un piano si riconosce solo per p
 **Quando siete un problema per i vostri.** Se ZGS ha la vostra traccia ignota, a est del confine, e non siete nel corridoio né su
 una via sicura, vi chiedono il codice. Corridoi, vie sicure, codice di missione, codice d'emergenza, lampo (`D`), rollio d'ala e
 rigore sono al capitolo 12, §12.1.1. Due cose da ricordare qui:
-- **respinti, siete un ignoto come un altro:** numero di combattimento, caccia, razzi, raffica, fuoco; e i SAM dell'est, che in pace
-  lanciano solo dopo che il caccia ha già sparato;
+- **respinti, siete un ignoto come un altro:** numero di combattimento, caccia, razzi, raffica, e poi l'ordine di fuoco; e i SAM
+  dell'est, che in pace lanciano solo con quell'ordine (dalla 0.84: §10.13);
 - **il lampo emette:** sotto i 150 km dal confine lo sente anche la NATO, ed è una prova (§10.6).
 
 **Il Parol'.** Il selettore IFF su `F9`, acceso col codice del giorno, vi fa rispondere agli interrogatori dei nostri: per ZGS siete
@@ -218,7 +219,10 @@ un «proprio» e la traccia non resta ignota. La NATO non lo sente. La lista del
 Dalla 0.78 potete anche **interrogare** voi, col tasto `/`: risponde chi ha il Parol', e chi non risponde resta ignoto. Ma
 l'interrogazione emette, e i posti d'ascolto la sentono (capitolo 9, §9.14.6).
 
-**I SAM dell'est** (*nodo 54*). Kub a Ohrdruf e Weimar, Krug a Gotha e Sondershausen, posizioni STIMA. Accendono il radar di tiro
+**I SAM dell'est fino alla 0.83** (*nodo 54*). **Dalla 0.84 non è più così:** le difese amiche hanno i reparti del 1986, le armi
+con la traiettoria vera e una catena di comando, e sono tutte al §10.13. Quel che segue vale solo per i nastri registrati prima
+della 0.84 (regola `patto_084` spenta). Kub a Ohrdruf e Weimar, Krug a Gotha e Sondershausen, posizioni STIMA (per il 1986 a Gotha
+c'era già il Buk, e a Sondershausen niente: dossier 32 §0.1). Accendono il radar di tiro
 quando c'è un numero di combattimento sul Prizrak a portata, e la Beryoza li sente come aggancio. Lanciano 6 s dopo l'aggancio, uno
 alla volta, solo dentro i loro limiti:
 
@@ -231,9 +235,10 @@ alla volta, solo dentro i loro limiti:
 Sono numeri del file (`militari.toml`), STIMA. Il colpo è un esito, senza traiettoria. I siti non si possono colpire.
 
 **Una missione di guerra in un teatro ancora in pace** (la prima «Porta aperta», o una dell'editor con la situazione di guerra) ha
-il cielo aperto, e lì i nostri non vi tolgono più dalla lista: se ZGS vi ha ignoto, i caccia si alzano e i SAM non aspettano. Il
-Parol' e il codice giusto vi salvano dai vostri. Quando il teatro è in guerra il cielo è chiuso (§10.8), e i nostri non vi chiedono
-più niente.
+il cielo aperto, e lì i nostri non vi tolgono più dalla lista: se ZGS vi ha ignoto, i caccia si alzano e i SAM non aspettano.
+Dalla 0.84 vi salva prima di tutto **il piano della sortita**: dentro il corridoio e la finestra oraria, o su una via sicura,
+nessuno spara e nessun caccia si alza, nemmeno in guerra; fuori, il codice accettato vi fa riconoscere, e il Parol' ferma solo chi lo sente (§10.13).
+Quando il teatro è in guerra il cielo è chiuso (§10.8), e i nostri non vi chiedono più niente.
 
 ## 10.8 Il cielo pieno
 
@@ -251,7 +256,10 @@ quel che conta per non farsi vedere.
 - **Nascondersi fra loro** è possibile e difficile: stessa cella, stessa velocità verso il radar per il CWAR, stessa quota per il TPS-43E.
 
 Quando **il teatro è in guerra aperta** il cielo è chiuso: niente civili, niente militari in pace, e con loro niente quadri,
-controllori, caccia d'allarme, SAM dell'est e autenticazione. Restano le batterie, il centro di Lauda, i radar e l'E-3.
+controllori, caccia d'allarme, SAM dell'est (quelli a esito di prima della 0.84) e autenticazione. Restano le batterie, il centro
+di Lauda, i radar e l'E-3. Dalla 0.84 dovrebbero restare anche le difese a terra del Patto con la loro catena (§10.13), e non
+i caccia del Patto: è una **deduzione dal codice** (il passo delle difese del Patto non dipende dal cielo aperto), che nessun
+caso di prova conferma.
 
 ## 10.9 I punti deboli
 
@@ -285,6 +293,9 @@ notato, se un equipaggio vi ha visto. Lo sapete dalle reazioni, dalla radio, e d
 - Il corridoio concordato per i caccia del Patto c'è nel codice, ma nessuna missione lo usa.
 - Le colonne dalla 0.82 rispondono con le armi di reparto solo se attaccate (§10.11); Stinger e Gepard ci sono, ma fermi nelle loro posizioni.
 - Il TPS-43E e il centro non si spostano; i siti dei SAM dell'est non si colpiscono.
+- **Le difese amiche** dalla 0.84 hanno le armi vere e la catena del §10.13. Di loro manca ancora quel che dice il fondo di quel
+  paragrafo: i Mi-24 di confine armati, i caccia del Patto che sparano a un intruso NATO, i MiG-29, il disturbo amico, il
+  livello che cambia durante il volo.
 - Missioni di sola ricognizione e fotografia in pace: ancora no.
 
 ## 10.11 Le armi della NATO: che cosa spara, quando, e come si evita che succeda
@@ -360,15 +371,16 @@ quel momento la coppia è libera. Colpiti, cadono o rientrano danneggiati; un vo
 devia e atterra al campo più vicino.
 
 **L'SPO-15** sente i radar nuovi che sono nella sua banda: il Patriot e il radar d'inseguimento del Nike. Non sente il Gepard
-e il Roland (bande troppo alte o troppo basse), né il FAAR. **Non c'è un avvisatore di lancio**: un missile infrarosso non
+e il Roland (bande troppo alte o troppo basse), né il FAAR. **Fino alla 0.82 non c'era un avvisatore di lancio; dalla 0.83 c'è** (§10.12), e vede la fiamma d'un motore a
+razzo dietro di voi. Dove non vede, un missile infrarosso non
 avverte nessuno.
 
 **Nel debriefing** ogni reparto che vi ha sparato ha la sua riga: chi, con che cosa, da che distanza, **con quale permesso**
 («autodifesa: il reparto è stato attaccato», «WEAPONS TIGHT: ostile, ha attaccato forze amiche», «WEAPONS FREE…») e com'è
 finita. Nel registro degli eventi ci sono anche quelli che vi tenevano e non hanno sparato.
 
-**Che cosa non c'è ancora.** Le contromisure ci sono dalla 0.83 (§10.12). Mancano le difese e le armi del Patto con la
-traiettoria vera (nodo 84); le regole e le conseguenze per un civile colpito per errore; i pezzi del corto raggio non si
+**Che cosa non c'è ancora.** Le contromisure ci sono dalla 0.83 (§10.12), le difese e le armi del Patto con la traiettoria
+vera dalla 0.84 (§10.13). Mancano le regole e le conseguenze per un civile colpito per errore; i pezzi del corto raggio non si
 spostano durante il volo e non hanno ancora il danno a componenti; la Kh-58 non sente i radar dei reparti nuovi.
 
 ## 10.12 Le contromisure: quando servono, come si usano, e perché costano
@@ -449,6 +461,186 @@ costo**: chi ha visto che cosa. Nel registro degli eventi c'è ogni fatto con la
 coda da troppo lontano si spegne da solo, e le zone di lancio dei vostri missili ne tengono conto. E lo scoppio d'una
 testata piccola a pochi metri non «rompe» più l'aereo col solo soffio: lo fanno le schegge, quando lo fanno.
 
-**Che cosa non c'è ancora.** Le contromisure delle difese e degli aerei del Patto (nodo 84); un bengala che impedisca
+**Che cosa non c'è ancora.** Le difese e gli aerei del Patto non lanciano contromisure loro (non è stato fatto nel nodo
+84); un bengala che impedisca
 l'aggancio prima del lancio (lo rompe solo in volo); le batterie che cambiano bersaglio se disturbate; i falsi allarmi
 dell'avvisatore dal Sole e dagli incendi; i caccia che lanciano chaff al solo aggancio.
+
+## 10.13 Le difese amiche: come si resta protetti e come si perde la protezione
+
+*Dalla 0.84.0 (nodo 84, regola `patto_084`). Riferimenti: dossier 32 (difese e armi di URSS e RDT nel 1986), 13 §8, 26;
+`engine/app/patto.*`, `volo_patto.cpp`, `data/scenari/patto_fulda.toml`, `data/armi/`. Volume 2, capitolo E4, §E4.10; volume 3,
+capitolo 5. La catena qui sotto è una **PROPOSTA DI GIOCO** costruita sui fatti del dossier 32: le regole scritte sovietiche
+non sono state trovate. **Non c'è nessun tasto nuovo**: l'appendice A, la mascherina e la scheda dei comandi sono quelle di
+prima. **Non c'è nessuna spia nuova in cabina**: gli avvisi passano per il registro, per la voce e per l'avvisatore di lancio
+che c'è già.*
+
+**La regola che conta.** Le difese dell'est sono amiche, e vi vedono meglio di quelle della NATO: la Sosna sta a 7 km dal Kub
+di Ohrdruf e a 13 km dall'S-75 della RDT di Seebergen, sotto un radar metrico (dossier 32 §2.1). Nessuno di loro vuole
+abbattervi; può succedere **per errore**. Quel che vi protegge non è la bassa firma: è **il piano della sortita**. Dentro il
+piano nessuno spara, in pace, in crisi e in guerra. Fuori dal piano siete una traccia ignota, e che cosa vi succede dipende
+dalla tensione e da chi vi sta guardando.
+
+**Il piano della sortita.** Siete «oggetto pianificato» quando valgono tutte e due le cose:
+
+- **siete nel posto giusto:** dentro un **corridoio** della missione, o su una **via sicura** (S-1 OVEST, S-2 SUD, S-3 NORD,
+  sotto i 2000 m), o nella **zona della base**, cioè entro 12 km dalla Sosna e non più di 3000 m sopra il campo (STIMA): è la
+  zona che copre il decollo e l'atterraggio;
+- **siete nell'ora giusta:** dentro la **finestra oraria**, che finisce mezz'ora dopo la fine prevista del piano di volo. La
+  finestra vale per i corridoi della missione e per la zona della base. **Le vie sicure valgono a qualunque ora**, sotto la
+  loro quota, come dal nodo 57: la difesa le conosce sempre.
+
+Corridoi e vie sicure sono sulle carte, a tratteggio blu (capitolo 12, §12.1.1). **Scaduta la finestra il corridoio e la zona
+della base non valgono più**: chi rientra tardi è fuori dal piano, a meno che non sia su una via sicura.
+
+**Riconosciuti.** Fuori dal piano c'è una seconda protezione: essere **riconosciuti**. Lo siete per mezz'ora dopo che vi hanno
+accettato il **codice** (capitolo 12, §12.1.1), o dopo che un caccia ha capito il vostro **rollio d'ala** (più sotto). Un
+riconosciuto è trattato come un oggetto pianificato: nessuno spara. Con la 0.84 il codice lo chiedono a chi è fuori dal piano;
+prima lo chiedevano a chi era fuori dal corridoio.
+
+**L'IFF: chi sente il Parol' e chi no.** Il Prizrak porta solo il Parol' (`F9`, col codice del giorno). Nel 1986 a est ci sono
+due IFF che non si parlano: il Parol', nuovo, e il Kremniy, vecchio. Chi interroga col Parol' e riceve la risposta giusta **non
+lancia, a qualsiasi tensione**: la risposta blocca il lancio. Chi interroga col Kremniy non vi sente: per lui siete muti, anche
+con l'IFF acceso. Chi non ha un interrogatore non chiede niente.
+
+| | Chi | Che cosa vuol dire per voi |
+|---|---|---|
+| **Sente il Parol'** | i Buk della 18ª brigata; le squadre Igla-1 che hanno l'apparato | con l'IFF acceso e il codice giusto non vi lanciano mai |
+| **Interroga col Kremniy** | gli S-75 della RDT, i Kub, gli Osa, il Krug, gli Strela-10, le Shilka sovietiche, i MiG-23 e i MiG-21 | l'IFF non vi serve: conta solo il piano |
+| **Non interroga** | le Shilka della RDT, le ZU-23-2, gli Strela-2M e gli Strela-3, la squadra Igla-1 senza apparato | decidono a vista |
+
+Che il Buk interroghi col Parol' è una PROPOSTA: nessuna fonte aperta nomina il suo interrogatore. Anche i MiG-29 lo sentono,
+ma nel gioco nessun sito d'allarme li ha ancora.
+
+**L'IFF costa.** Chi vi tiene e ha un interrogatore vi interroga ogni 20 secondi, fino a 80 km (STIMA). Ogni vostra risposta
+è un'emissione: se siete a meno di 150 km dal confine la NATO la conta, ed è una prova (§10.6). Acceso a est vi protegge dai
+Buk; va spento prima del confine, come dice la lista.
+
+**La RDT non sa niente.** I battaglioni S-75 della RDT vedono una traccia che non risponde. Dopo 20–60 secondi la compagnia
+chiede a **Wünsdorf**, il posto comando sovietico, passando per i suoi posti comando (GGS-51 a Sprötau, GS-31). Wünsdorf
+risponde dopo 2–5 minuti in pace, la metà in crisi. Se quel giorno c'è un'esercitazione ogni risposta tarda tre volte tanto.
+Sono tutte STIME. Che cosa risponde:
+
+| Voi siete | Tensione | Wünsdorf risponde |
+|---|---|---|
+| nel piano, o riconosciuti | qualunque | «oggetto proprio, non ingaggiare» |
+| fuori dal piano | pace | «traccia non pianificata, non ingaggiare: l'identificano i caccia» |
+| fuori dal piano | crisi | «traccia ignota, fuoco autorizzato» |
+
+Dopo una risposta la RDT non richiede per dieci minuti. Voi non sentite niente di tutto questo: lo leggete nel debriefing.
+In guerra la RDT non chiede più: spara sugli ignoti fuori dal piano.
+
+**Che cosa cambia con la tensione, fuori dal piano.**
+
+| | Pace | Crisi (tensione da «allerta» in su) | Guerra |
+|---|---|---|---|
+| S-75 della RDT | il fuoco solo con l'ordine di Wünsdorf, che arriva solo dopo i caccia | aspettano l'ordine di Wünsdorf (sopra) | fuoco sugli ignoti |
+| Buk, Kub, Osa, Krug | in caserma, tranne una batteria Kub a Ohrdruf, che fa come gli S-75 | in campo; i sovietici aspettano l'ordine della divisione, 1–3 minuti da quando siete una traccia ignota; quelli della RDT l'ordine di Wünsdorf | fuoco sugli ignoti |
+| Armi a vista (Strela-10, Shilka, spalleggiabili, ZU-23-2) | chiuse nei parchi: non ci sono | in posizione; decidono da sé, una volta su cinque rispetto alla guerra (le ZU-23-2 ci sono solo in guerra) | decidono da sé |
+| Caccia | identificano, segnali, razzi, raffica; poi l'ordine | lo stesso | lo stesso; l'ordine lo dà il posto di guida |
+
+In pace sono in posizione soltanto tre reparti: gli S-75 di Seebergen e di Blankenburg e la batteria Kub di Ohrdruf. Il
+livello vale per tutto il volo: chi è in caserma al decollo ci resta.
+
+**Il caccia mandato a vedere, e il rollio d'ala.** Fuori dal piano e non riconosciuti, per i nostri siete una pratica aperta:
+decolla la coppia di turno, MiG-23 da Köthen o MiG-21 da Holzdorf (capitolo 12, §12.1.5). La guida da terra la porta su di
+voi, vi vede, il capo vi si mette di fianco. Quando è vicino chiede che cosa fare, e la risposta arriva in 1–3 minuti. È il
+tempo che avete.
+
+- **Il rollio d'ala.** Col caccia **entro 3 km**, fate **tre inversioni di rollio oltre i 15° in 20 secondi**. Sette volte su
+  dieci capisce (STIMA): la pratica si chiude, la coppia rientra, e per mezz'ora siete riconosciuti per tutta la catena.
+- **Di notte servono le luci accese.** Con le luci di navigazione accese il caccia vede il dondolio e vi riconosce.
+- **Di notte a luci spente il caccia non vi vede affatto.** Arriva col radar, ma a occhio un aereo spento si vede a poche
+  centinaia di metri: non vede né voi né il dondolio. L'identificazione a vista non comincia, e senza quella non ci sono
+  razzi, raffica e fuoco. Voi però restate una traccia ignota per tutti gli altri.
+- **Se non fate niente:** prima i **razzi** davanti a voi, per farvi atterrare; dopo 30–60 secondi una **raffica di
+  sbarramento**; dopo altri 30–60 secondi l'**ordine di fuoco**. Da lì il caccia usa le **armi vere**: gli R-60M e il cannone
+  GSh-23L il MiG-23, gli R-13M e il cannone il MiG-21. Fino alla 0.83 a questo punto il gioco estraeva un esito; ora ci sono
+  un missile e dei proietti che volano.
+- **Con l'ordine dei caccia, in pace, arriva anche quello dei SAM:** i reparti in servizio che vi tengono possono lanciare.
+  Nel debriefing: «ordine di Wünsdorf: … non ha obbedito ai segnali dei caccia».
+
+Il codice giusto, anche in ritardo, richiama i caccia. I MiG-23 e i MiG-21 interrogano col Kremniy: il Parol' non li ferma.
+
+**Le armi a vista sopra le colonne, in crisi e in guerra.** È il rischio più grosso. Strela-2M, Strela-3, Shilka e ZU-23-2
+non hanno modo di chiedervi chi siete, o chiedono in una lingua che non parlate. Se vi vedono fuori dal piano, **decidono da
+sé se aprire il fuoco**. La decisione è una sola per incontro; chi vi perde per più d'un minuto, al passaggio dopo decide di
+nuovo. Le probabilità sono PROPOSTA DI GIOCO (dossier 32 §8.5):
+
+| Arma | In guerra, di giorno | In guerra, di notte |
+|---|---|---|
+| Strela-2M, Strela-3 | 0,5 | 0,15 |
+| Shilka della RDT (senza interrogatore) | 0,4 | 0,4 |
+| ZU-23-2 | 0,4 | 0,1 |
+| Strela-10 | 0,25 | 0,1 |
+| Shilka sovietica | 0,2 | 0,2 |
+| Igla-1 | 0,2 | 0,05 |
+
+In crisi tutte si dividono per 5. La probabilità riguarda **soltanto la decisione di sparare**. Se poi vi colpiscono lo
+decidono la traiettoria e i sensori, come per le armi della NATO: nessun colpo è estratto a sorte. In crisi e in guerra **ogni
+colonna del Patto** porta uno Strela-2M e una Shilka sul primo mezzo. Quando una di queste armi decide di sparare, il registro
+scrive «A TERRA CI HANNO PRESI PER NEMICI».
+
+**Che cosa c'è, e dove.**
+
+| Arma | Di chi, dove | Come vi scopre e vi tiene |
+|---|---|---|
+| S-75M Volkhov | RDT, FRR-51: Seebergen, Blankenburg, Remda, Dietersdorf | radar metrico P-18, poi il radar di tiro |
+| Buk-M1 | URSS, 18ª brigata: Gotha-Trügleben, Bad Langensalza, Meiningen, Mühlhausen | i suoi radar; il missile è guidato finché il radar di tiro vi tiene |
+| Kub-M3 | URSS: Ohrdruf (due batterie), Weimar, Naumburg; RDT: Erfurt | radar P-40 e radar di tiro; come il Buk |
+| Osa-AKM | URSS, Halle | radar proprio |
+| Krug-M1 | RDT, Hohenmölsen | radar P-40 e radar di tiro |
+| Strela-10M2 | URSS, Ohrdruf | allarme per radio dal radar del reggimento, poi occhi; cercatore infrarosso |
+| Shilka | URSS a Ohrdruf e sulle colonne; RDT a Erfurt | radar proprio: di notte come di giorno |
+| Igla-1, Strela-3, Strela-2M | squadre a Ohrdruf, Meiningen, Eisenach, Erfurt; sulle colonne | occhi, poi il cercatore infrarosso |
+| ZU-23-2 | RDT, accanto agli S-75 di Seebergen; solo in guerra | occhi: solo di giorno |
+
+Le sedi sono quelle del 1986 dove la fonte le dà (per i Buk la disposizione è del 1988, [B]); le posizioni del corto raggio sono
+PROPOSTA DI GIOCO. Le nubi fermano occhi e cercatori infrarossi, non i radar. Velocità e tempi di volo misurati nel gioco sono
+nel volume 2, §E4.10.5.
+
+**Il rientro e l'atterraggio.** Al rientro si arriva tardi e da dove capita: è lì che si esce dal piano senza accorgersene.
+
+- **Rientrate nel corridoio prima di tornare a portata dei nostri.** Oltre il confine, sul bersaglio, siete fuori dal piano,
+  ma lì nessun'arma del Patto arriva. Conta dove siete quando rientrate sotto i loro radar.
+- **Guardate l'orologio.** La finestra finisce mezz'ora dopo la fine prevista del piano. Un giro largo, un'attesa, e il
+  corridoio e la zona della base non vi coprono più.
+- **Se siete in ritardo, rientrate per una via sicura**, sotto i 2000 m: vale a qualunque ora, anche a radio muta.
+- **Se siete in ritardo o fuori rotta, fatevi riconoscere:** rispondete al codice quando lo chiedono (`D`). Accettato il
+  codice avete mezz'ora.
+- **L'ultimo tratto dentro la zona della base:** entro 12 km dalla Sosna e sotto i 3000 m sul campo siete nel piano anche
+  fuori dal corridoio, se la finestra non è scaduta.
+
+**IFF PERICOLO.** La leva PERICOLO (capitolo 9, §9.16.7) fa rispondere il Parol' come aereo in emergenza, con qualunque codice.
+Chi lo sente non spara, e Wünsdorf avvia il soccorso: lo trovate nel registro. Vale per chi sente il Parol': un S-75 della RDT
+o uno Strela-2M non ne sanno niente. E il soccorso avviato è una prova, dalla parte del Patto.
+
+**Se vi sparano lo stesso.** Vale quel che vale contro la NATO (§10.11, §10.12). L'SPO-15 sente i loro radar. L'avvisatore di
+lancio vede anche le fiamme dei missili dei nostri. I bengala ingannano uno Strela-2M come un Redeye. Schegge, soffio e colpi
+diretti fanno gli stessi danni. Sul registro compaiono «LANCIO … DA …», «FUOCO DA …», «COLPITI DAI NOSTRI», e alla fine, se
+va male, «ABBATTUTO DAI NOSTRI».
+
+**Consigli pratici.**
+1. Volate il piano: è quello che vi protegge da tutti, a qualsiasi tensione.
+2. Al decollo e all'atterraggio non allargatevi oltre i 12 km dalla base fuori dal corridoio.
+3. Con la tensione alta non sorvolate le colonne amiche fuori dal corridoio.
+4. Se un caccia vi affianca e non potete rispondere, dondolate le ali subito; di notte accendete prima le luci.
+5. Di notte, a luci spente, non contate sul rollio d'ala: non lo vede nessuno.
+6. L'IFF acceso col codice giusto ferma i Buk e nessun altro dei reparti grossi, e ogni risposta si paga.
+7. Se rientrate tardi, prendete una via sicura sotto i 2000 m, o rispondete al codice: sono le due cose che vi rimettono a
+   posto con tutti.
+
+**Contro la NATO.** Le stesse difese guardano anche un aereo della NATO che passa il confine: in pace lo tengono e nessuno
+spara (la RDT chiede, Wünsdorf nega); in guerra i SAM lo ingaggiano. Nel registro: «DIFESE DEL PATTO: ABBATTUTO …» o
+«COLPITO …». Un aereo della NATO colpito a est è una prova per la NATO.
+
+**Nel debriefing.** Se i nostri hanno sparato, in testa alle osservazioni c'è la riga «**Fuoco amico:** la protezione non ha
+funzionato. **Che cosa è mancato:** …», e poi una riga per ogni reparto che ha sparato, col perché (capitolo 12, §12.5). Chi
+ha sparato su un aereo che non conosceva lascia una prova, dalla parte del Patto; i rottami d'un aereo abbattuto in casa ne
+lasciano una più grave.
+
+**Che cosa non c'è ancora.** I Mi-24 di confine con le armi vere: restano gli elicotteri di prima, che identificano. I caccia
+del Patto contro un intruso NATO: lo identificano e basta, sparano i SAM. Un sito d'allarme di MiG-29. Gli R-24 e gli R-3S. Il
+disturbo amico acceso. Il livello che cambia durante il volo. I modelli dei pezzi nuovi: il Kub e gli spalleggiabili non si
+vedono, Buk e S-75 usano il modello del lanciatore Krug. Le scorte in comune fra le difese che guardano voi e quelle che
+guardano l'intruso. Le regole e le conseguenze per un civile colpito.

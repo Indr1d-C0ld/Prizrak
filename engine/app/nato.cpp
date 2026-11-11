@@ -298,6 +298,10 @@ DatiNato DatiNato::carica(const std::string& p, const Terreno& terreno) {
             s.v_bersaglio_max = v["v_bersaglio_max_m_s"].value_or(1e9);
             s.el_lancio_min_deg = v["el_lancio_min_deg"].value_or(10.0);
             s.ottica_di_riserva = v["ottica_di_riserva"].value_or(false);
+            s.iff = v["iff"].value_or(std::string{"nessuno"});
+            s.p_fuoco_giorno = v["p_fuoco_giorno"].value_or(-1.0);
+            s.p_fuoco_notte = v["p_fuoco_notte"].value_or(-1.0);
+            if (s.iff != "nessuno" && s.iff != "kremniy" && s.iff != "parol" && s.iff != "entrambi") errore(p, s.id + ": «iff» = kremniy, parol, entrambi, nessuno");
             if (s.arma.empty()) errore(p, s.id + ": manca l'«arma»");
             if (s.senso == "radar" && s.radar_ricerca.empty()) errore(p, s.id + ": il senso «radar» vuole «radar_ricerca»");
             if (s.puntamento == "radar" && s.radar_tiro.empty()) errore(p, s.id + ": il puntamento «radar» vuole «radar_tiro»");
@@ -319,6 +323,9 @@ DatiNato DatiNato::carica(const std::string& p, const Terreno& terreno) {
             r.intervallo_m = v["intervallo_m"].value_or(r.intervallo_m);
             r.faar = v["faar"].value_or(false);
             r.pronta_in_pace = v["pronta_in_pace"].value_or(true);
+            r.nazione = v["nazione"].value_or(std::string{});
+            r.iff = v["iff"].value_or(std::string{});
+            r.solo_guerra = v["solo_guerra"].value_or(false);
             d.reparti.push_back(std::move(r));
         }
     if (const auto* lista = t["cercatore"].as_array())
@@ -360,9 +367,10 @@ DatiNato DatiNato::carica(const std::string& p, const Terreno& terreno) {
 
 // --- i reparti ---
 
-ArmiNato::ArmiNato(const std::string& dati, const Terreno& terreno, std::uint64_t seme, LivelloNato livello, const Sagome* sagome, const FirmeIR* firme, const DatiIrst* irst)
+ArmiNato::ArmiNato(const std::string& dati, const Terreno& terreno, std::uint64_t seme, LivelloNato livello, const Sagome* sagome, const FirmeIR* firme, const DatiIrst* irst,
+                   const std::string& scenario)
     : terreno_(terreno), seme_(seme), radice_(dati), sagome_(sagome), firme_(firme), irst_(irst) {
-    const std::string file = dati + "/scenari/nato_fulda.toml";
+    const std::string file = dati + "/scenari/" + scenario;
     dati_ = DatiNato::carica(file, terreno);
     schema_.imposta(dati_.schema, livello, seme);
     // le armi: ogni missile e ogni cannone nominato da un sistema o da un carico
@@ -392,11 +400,13 @@ ArmiNato::ArmiNato(const std::string& dati, const Terreno& terreno, std::uint64_
         const DatiReparto& rep = dati_.reparti[r];
         const DatiSistema& s = *dati_.sistema(rep.sistema);
         // in pace il corto raggio è in caserma, e dei SAM è pronta una batteria per battaglione (30 §8.2)
-        const bool in_caserma = livello == LivelloNato::pace && (s.categoria != CategoriaNato::sam || !rep.pronta_in_pace);
+        const bool in_caserma = (livello == LivelloNato::pace && (s.categoria != CategoriaNato::sam || !rep.pronta_in_pace)) || (rep.solo_guerra && livello != LivelloNato::guerra);
         for (int i = 0; i < rep.pezzi; ++i) {
             const double lato = (i - 0.5 * (rep.pezzi - 1)) * rep.intervallo_m;
             nuovo_pezzo(s, rep.x + std::cos(rep.prua * G) * lato, rep.y - std::sin(rep.prua * G) * lato, rep.prua, rep.nome + (rep.pezzi > 1 ? " " + std::to_string(i + 1) : std::string()),
                         static_cast<int>(r), in_caserma ? StatoPezzo::in_caserma : StatoPezzo::in_posizione);
+            pezzi_.back().nazione = rep.nazione;
+            if (!rep.iff.empty()) pezzi_.back().iff = rep.iff;
         }
         if (rep.faar && !dati_.radar_faar.empty()) {
             faar_.push_back(std::make_unique<Radar>(DatiRadar::carica(radar_file(dati_.radar_faar)), 8900 + static_cast<int>(r), rep.x, rep.y, terreno.quota(rep.x, rep.y)));
@@ -420,6 +430,7 @@ int ArmiNato::nuovo_pezzo(const DatiSistema& s, double x, double y, double prua,
     p.nome = nome;
     p.x = x, p.y = y, p.z = terreno_.quota(x, y), p.prua = prua;
     p.stato = stato;
+    p.iff = s.iff;
     if (s.cannone) {
         const DatiCannoneNato& c = cannoni_.at(s.arma);
         p.colpi = c.colpi, p.colpi_riserva = c.riserva;
@@ -485,6 +496,11 @@ double ArmiNato::caso(std::uint64_t a, std::uint64_t b) const { return uniforme_
 const DatiArma* ArmiNato::arma(const std::string& id) const {
     const auto it = armi_.find(id);
     return it == armi_.end() ? nullptr : it->second.get();
+}
+const DatiArma* ArmiNato::arma_per_nome(const std::string& nome) const {
+    for (const auto& [id, d] : armi_)
+        if (d->nome == nome) return d.get();
+    return nullptr;
 }
 const DatiCannoneNato* ArmiNato::cannone(const std::string& id) const {
     const auto it = cannoni_.find(id);
@@ -672,7 +688,7 @@ void ArmiNato::passo_pezzo(int k, const MondoNato& m) {
     }
     if (!tiene_ora) return;
     // --- il permesso (30 §8.2) ---
-    const Permesso perm = schema_.puo_sparare(s.categoria, m.t, p.x, p.y, a_vista);
+    const Permesso perm = permesso_pezzo_ ? permesso_pezzo_(k, a_vista, m) : schema_.puo_sparare(s.categoria, m.t, p.x, p.y, a_vista);
     p.perche = perm.perche;
     if (!perm.si) {
         // «lo si segue e non si spara»: è un fatto da riferire alla rete, non un bersaglio

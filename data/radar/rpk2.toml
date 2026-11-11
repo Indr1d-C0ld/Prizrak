@@ -1,0 +1,33 @@
+# RPK-2 «Tobol» (1RL33, «Gun Dish»), il radar della ZSU-23-4 Shilka: banda J, scopre a ~20 km, molto disturbato dal suolo [M] `[ENWIKI-ZSU]`.
+# È UNA SOLA ANTENNA che cerca e poi insegue: i due file (rpk2_ricerca.toml e rpk2.toml) sono i suoi due modi, come i due radar del Gepard.
+# IFF: 1RL251 (Kremniy; «Luk» sulla M3) sulle Shilka sovietiche [M]; NELLA NVA NON ERA USATO [M] `[DEWIKI-KREM]`: lì vale «nessuno», lo decide lo scenario.
+# Modo di tiro. Frequenza, portata riferita a 5 m² (15 km), fasci, potenza e guadagno STIMA [B].
+# Nodo 84 (difese del Patto di Varsavia). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# `iff` (dossier 32 §7.1 e §7.3): quale interrogatore porta. Il caricatore di oggi (engine/nucleo/src/radar.cpp) non la legge e non la rifiuta.
+
+nome = "RPK-2 (tiro)"
+banda = "J"
+f_ghz = 15.0
+r_rif_km = 15.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 30.0
+settore_deg = 20.0
+el_min_deg = -1.0
+el_max_deg = 85.0
+fascio_az_deg = 1.5
+elaborazione = "mti"
+v_min_ms = 30.0
+h_antenna_m = 3.0
+m_di_n = [2, 3]
+risoluzione_m = 75.0
+interrogatore = "sovietico"
+iff = "kremniy"
+potenza_picco_kw = 100.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 36.0
+falsi_per_ora = 0.0
+fonti = ["dossier 32 §3.6", "dossier 32 §9.1", "dossier 32 §7.1", "dossier 13 §4.3", "[ENWIKI-ZSU]", "[DEWIKI-KREM]"]

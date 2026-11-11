@@ -247,6 +247,8 @@ void VoloProva::nato_radar_mobili() {
     std::vector<const Radar*> r = reazione_ ? reazione_->radar_accesi() : std::vector<const Radar*>{};
     if (nato_)
         for (const Radar* q : nato_->radar_accesi()) r.push_back(q);
+    if (patto_)   // 0.84: l'SPO-15 sente anche i radar dei nostri
+        for (const Radar* q : patto_->armi().radar_accesi()) r.push_back(q);
     difesa_->radar_mobili(std::move(r));
 }
 
@@ -434,6 +436,7 @@ void VoloProva::esiti_nato() {
 std::vector<FuocoNato> VoloProva::fuoco_nato() const {
     std::vector<FuocoNato> r = nato_fuoco_hawk_;
     if (nato_) r.insert(r.end(), nato_->fuoco().begin(), nato_->fuoco().end());
+    if (patto_) r.insert(r.end(), patto_->armi().fuoco().begin(), patto_->armi().fuoco().end());   // 0.84: anche i nostri, col perché
     std::stable_sort(r.begin(), r.end(), [](const FuocoNato& a, const FuocoNato& b) { return a.t < b.t; });
     return r;
 }

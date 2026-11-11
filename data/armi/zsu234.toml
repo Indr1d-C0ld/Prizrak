@@ -1,0 +1,28 @@
+# I quattro cannoni 2A7 da 23 mm della ZSU-23-4 Shilka, col tiro calcolato dal radar RPK-2 «Gun Dish» (data/radar/rpk2.toml).
+# Quattro per batteria di reggimento. Nodo 84. Formato del nodo 79 ridotto, quello dei cannoni di terra della NATO (kda35.toml, m168.toml):
+# cadenza e raffica sono PER CANNA, il codice le moltiplica per `canne`; i colpi sono in tutto. Fonti: dossier 32 §3.6 e §9.2; dossier 13 §4.3.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "2A7 23 mm (ZSU-23-4 Shilka)"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano
+proietto = "ofzt23"              # il formato ha un proietto solo: l'OFZT (nei nastri veri 3 OFZT e 1 BZT [M])
+
+[raffica]
+cadenza_colpi_min = 925.0        # per canna: 850–1000 [M], 3400–4000 in tutto
+raffica_colpi = 10               # per canna, 40 colpi in tutto in ~0,65 s: STIMA (raffiche corte, per non scaldare le canne)
+avvio_s = 0.1                    # STIMA
+fra_raffiche_s = 1.5             # STIMA
+
+[dotazione]
+colpi = 2000                     # a bordo [M]: 30–35 s di fuoco continuo
+riserva = 0                      # sul camion [M]: quanti non trovato
+ricarica_s = 1200.0              # dal camion: STIMA 20 min
+
+[dispersione]
+cerchio_80_mrad = 6.0            # STIMA: non trovata
+
+[tiro]
+portata_utile_m = 2500.0         # efficace 2,5 km in distanza e 1,5 km in quota contro un bersaglio a 250 m/s [M]
+canne = 4
+
+fonti = ["dossier 32 §3.6", "dossier 32 §9.2", "dossier 13 §4.3", "[ENWIKI-ZSU]", "[DEWIKI-KREM]"]

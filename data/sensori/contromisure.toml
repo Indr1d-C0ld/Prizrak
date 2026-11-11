@@ -102,6 +102,22 @@ classe = 2
 [[cercatore]]
 arma = "r60m"
 classe = 2
+# 0.84: le armi del Patto (32 §3.4–§3.5), con lo stesso metro: un bengala inganna uno Strela-2M come un Redeye
+[[cercatore]]
+arma = "9m32m"                   # Strela-2M: PbS non raffreddato, segue il punto più caldo [M]
+classe = 1
+[[cercatore]]
+arma = "9m36"                    # Strela-3: raffreddato, modulazione in frequenza [M]: STIMA la classe
+classe = 2
+[[cercatore]]
+arma = "9m313"                   # Igla-1 [M]: STIMA la classe (la logica contro i bengala è dell'Igla del 1983, non di questo)
+classe = 2
+[[cercatore]]
+arma = "9m37m"                   # Strela-10M2: due canali [M]: STIMA la classe
+classe = 2
+[[cercatore]]
+arma = "r13m"                    # R-13M dei MiG-21 [M]: STIMA la classe
+classe = 1
 
 # --- il disturbatore di bordo: classe «Gardeniya» (02 §4.2, §7): ripetitore d'inganno contro i radar di tiro. Rompe l'aggancio, non nasconde ---
 [disturbatore]

@@ -364,6 +364,8 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
                 if (nato_righe_.size() < 6) nato_righe_.push_back(std::move(r));
             }
             if (fatti.size() > 6) nato_righe_.push_back("E altri " + std::to_string(fatti.size() - 6) + " reparti hanno sparato: sono nel registro.");
+            // 0.84: se hanno sparato i nostri, che cosa non ha funzionato nella protezione (corridoio, finestra, codice, IFF)
+            if (const std::string rp = v.riga_patto(); !rp.empty()) nato_righe_.insert(nato_righe_.begin(), rp);   // in testa: è la riga che conta
         }
     }
     // 0.80: il radar aria-aria: quando comincia a emettere, quanto ha emesso e agganciato, chi dei nostri l'ha sentito, il PERICOLO dell'IFF

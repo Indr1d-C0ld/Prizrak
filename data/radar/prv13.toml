@@ -1,0 +1,32 @@
+# PRV-13 («Odd Pair»), l'altimetro del FRA S-75 della NVA accanto al P-18: banda E [B], ~240 km [M]. Non cerca: dondola in elevazione
+# sull'azimut che gli dà il radar di scoperta. Nel formato è un radar a settore stretto con la cella in elevazione (3D). Nessun interrogatore.
+# Portata riferita a 5 m², fasci (quelli del PRV-11: 2° e 1,2° [M], dossier 36), scansioni, potenza e guadagno: STIMA [B].
+# Nodo 84 (difese del Patto di Varsavia). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# `iff` (dossier 32 §7.1 e §7.3): quale interrogatore porta. Il caricatore di oggi (engine/nucleo/src/radar.cpp) non la legge e non la rifiuta.
+
+nome = "PRV-13"
+banda = "E"
+f_ghz = 2.6
+r_rif_km = 240.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "settore"
+giri_min = 20.0
+settore_deg = 10.0
+el_min_deg = -1.0
+el_max_deg = 30.0
+fascio_az_deg = 2.0
+fascio_el_deg = 1.2
+elaborazione = "nessuna"
+v_min_ms = 0.0
+h_antenna_m = 6.0
+m_di_n = [2, 3]
+risoluzione_m = 300.0
+iff = "nessuno"
+potenza_picco_kw = 1600.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 38.0
+falsi_per_ora = 0.0
+fonti = ["dossier 32 §9.1", "dossier 32 §3.7", "dossier 13 §5", "dossier 36 (tabella delle celle)", "[FRR51-S75W]"]

@@ -319,18 +319,20 @@ SAM = [
     ("Giessen Annerod", 50.5756, 8.7380, "nato", "Patriot, A/4-43 ADA, ex sito HAWK; date in conflitto", 2, "M", "dossier 08 §4.6; " + F_10, None),
     ("Hanau", 50.150, 8.960, "nato", "Patriot, 2/43 ADA; sito non trovato", 3, "B", "dossier 08 §4.6; posizione: la città", None),
     ("Flechtdorf", 51.300, 8.850, "nato", "HAWK belga in prima linea; spara se la missione accende gli altri siti", 3, "M", "dossier 04 §4.2", "hawk"),
-    ("18ª brigata contraerea", 50.949, 10.701, "patto", "Gotha; un'altra fonte dà battaglioni ad Arnstadt, Meiningen e Saalfeld", 2, "M", F_8G, None),
+    ("18ª brigata contraerea", 50.949, 10.701, "patto", "Gotha; Buk dal 1985 (Krug fino al 1985); battaglioni nel 1988 a Gotha-Trügleben, Bad Langensalza, Meiningen e Mühlhausen", 2, "M", F_8G + "; dossier 32 §2.3 (ww2.dk) [M]", None),
     ("1075° reggimento contraereo", 50.980, 11.329, "patto", "Weimar", 3, "M", F_8G, None),
     ("286° reggimento contraereo della Guardia", 51.483, 11.970, "patto", "Halle", 3, "M", F_8G, None),
     ("915° reggimento contraereo", 50.827, 10.733, "patto", "Ohrdruf", 3, "M", F_8G, None),
     ("901° reggimento contraereo", 51.151, 11.810, "patto", "Naumburg", 3, "M", F_8G, None),
     ("3° reggimento missili contraerei", 51.16, 12.10, "patto", "RDT, Distretto III, Hohenmölsen", 3, "M", F_NVA, None),
-    ("51ª brigata contraerea", 51.12, 11.18, "patto", "RDT, comando a Sprötau", 2, "M", F_LSK, None),
-    ("FRA 5123 Seeberg", 50.9223, 10.7885, "patto", "RDT, S-75 presso Gotha; FRA 193 dal 1974, FRA 513 dal 1980, numero 5123 dal 1988", 2, "M", "waymarking, posizione missilistica di Seeberg [M]; pianta a sei rampe: mil-airfields, Kroppen [B]", "s75"),
-    ("FRA 5121 Dietersdorf", 51.48, 10.87, "patto", "RDT, 51ª brigata; posizione: il paese, ambigua", 3, "B", F_LSK, None),
-    ("FRA 5122 Blankenburg", 50.68, 11.27, "patto", "RDT, 51ª brigata; posizione: il paese, ambigua", 3, "B", F_LSK, None),
-    ("FRA 5124 Remda", 50.76, 11.22, "patto", "RDT, 51ª brigata; posizione: il paese", 3, "B", F_LSK, None),
-    ("FRA 5125 Eckolstädt", 51.03, 11.57, "patto", "RDT, 51ª brigata; posizione: il paese", 3, "B", F_LSK, None),
+    # 0.84 (dossier 32 §2.4): i nomi del 1986. Il reggimento FRR-51 coi battaglioni FRA-511…514; la 51ª brigata e i numeri 5121…5125 sono
+    # dell'1/12/1988. Eckolstädt (FRAG-511 con l'S-200, FRA-5125) non è mai stato operativo: fuori dal 1986. Dietersdorf e Blankenburg alle
+    # coordinate delle carte del reparto (la Blankenburg di prima era Bad Blankenburg). La posizione di Seebergen resta quella della pianta
+    ("FRR-51 «Werner Lamberz»", 51.12, 11.18, "patto", "RDT, reggimento S-75 con comando a Sprötau (GGS-51); 51ª brigata dall'1/12/1988", 2, "M", F_LSK + "; dossier 32 §2.4 (frr-51.de, de.wikipedia) [M]", None),
+    ("FRA-513 Seebergen", 50.9223, 10.7885, "patto", "RDT, S-75 Volkhov presso Gotha; FRA 193 dal 1974, FRA-513 dal 1980, numero 5123 dal 1988", 2, "M", "waymarking, posizione missilistica di Seeberg [M]; pianta a sei rampe: mil-airfields, Kroppen [B]", "s75"),
+    ("FRA-511 Dietersdorf", 51.520, 11.056, "patto", "RDT, FRR-51, S-75 Volkhov; Südharz; numero 5121 dal 1988", 3, "M", "dossier 32 §2.4: de.wikipedia dalle carte del FRR-51 [M]", None),
+    ("FRA-512 Blankenburg", 51.216, 10.770, "patto", "RDT, FRR-51, S-75 Volkhov; presso Bad Langensalza; numero 5122 dal 1988", 3, "M", "dossier 32 §2.4: de.wikipedia dalle carte del FRR-51 [M]", None),
+    ("FRA-514 Remda", 50.781, 11.209, "patto", "RDT, FRR-51, S-75 Volkhov; presso Rudolstadt; numero 5124 dal 1988", 3, "M", "dossier 32 §2.4: carta della 1ª divisione di difesa aerea [M]", None),
 ]
 PIANTE.update({
     "caserma": [("blocco_caserma", -70, 50), ("blocco_caserma", 0, 50), ("blocco_caserma", 70, 50), ("blocco_caserma", -70, -50), ("blocco_caserma", 70, -50)],

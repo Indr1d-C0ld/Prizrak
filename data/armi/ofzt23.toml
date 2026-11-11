@@ -1,0 +1,36 @@
+# OFZT, proietto a scoppio-incendiario tracciante da 23 × 152B dei cannoni 2A7 della ZSU-23-4 Shilka e 2A14 della ZU-23-2.
+# Nei nastri veri sta con un perforante ogni tre o quattro colpi (3 OFZT e 1 BZT [M]): il formato del cannone ha un proietto solo, questo.
+# Nodo 84. Formato: data/armi/FORMATO.md. Fonti: dossier 32 §3.6; dossier 13 §4.3; dossier 16 §2.2.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "OFZT 23 mm"
+tipo = "proietto"
+famiglia = "cannone"
+data_servizio = "1965"           # la ZSU-23-4 è in servizio dal 1965 [M] (dossier 13 §4.3); la data del proietto non è nel dossier
+lanciatore = "cannone"
+massa_kg = 0.188                 # 188 g [M] `[ENWIKI-ZSU]`
+diametro_m = 0.023
+v0_m_s = 980.0                   # [M] `[ENWIKI-ZSU]`
+tracciante_s = 5.0               # traccia 5 s [M]
+tempo_volo_max_s = 12.0          # STIMA [B]: oltre l'autodistruzione non vola
+
+# Resistenza: nessuna fonte. STIMA [B]: la forma dell'OFZ-30-GSh (dossier 29 §3.2) riferita al calibro di 23 mm, come i proietti della NATO
+cd_mach = [0.0, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0]
+cd = [0.20, 0.20, 0.40, 0.42, 0.38, 0.33, 0.29, 0.26]
+
+[testata]
+# 13 g di carica [M]. TNT equivalente, CALCOLO col metodo del dossier 16 §2.2: involucro 175 g, Fisher 0,614, RE 1,25 (STIMA, come
+# l'OFZT-30-GSh) → 10 g
+tipo = "scoppio"
+massa_esplosivo_kg = 0.010
+esplosivo_kg = 0.013
+involucro_kg = 0.175
+
+[spoletta]
+# Spoletta di naso a impatto con autodistruzione [M]; il tempo dell'autodistruzione non è stato trovato: STIMA 11 s [B] (32 §3.6).
+# Armamento STIMA [B], come i proietti della NATO
+tipo = "impatto"
+armamento_m = 30.0
+autodistruzione_s = 11.0
+
+fonti = ["dossier 32 §3.6", "dossier 13 §4.3", "dossier 29 §3.2", "dossier 16 §2.2", "[ENWIKI-ZSU]", "[ENWIKI-ZU23]"]

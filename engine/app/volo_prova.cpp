@@ -393,6 +393,7 @@ void VoloProva::crea_difesa() {
     colonne_.reset();
     nato_.reset();
     nato_provato_ = false;
+    patto_provato_ = false;
     azzera_contromisure();
     lista_pronta_ = false;
     errore_difesa_.clear();
@@ -2710,6 +2711,8 @@ void VoloProva::passo(const ComandiBanco& ingresso, double dt) {
     }
     // 0.82: i reparti e le armi della NATO che il motore non aveva, sotto lo schema d'ingaggio
     if (regole_.nato_082 && difesa_) passo_nato(dt, nel_cielo || con_missili);
+    // 0.84: le difese del Patto con le armi vere, sotto la loro catena
+    if (regole_.patto_084 && regole_.nato_082 && difesa_) passo_patto(dt, nel_cielo || con_missili);
     // armi del Prizrak (i colpi sul sito si aggiungono agli eventi della difesa), poi gli esiti e gli effetti
     passo_armi(c, dt);
     esiti_difesa();
@@ -2842,6 +2845,7 @@ std::optional<std::array<double, 3>> VoloProva::punto_guardato() const {
 std::uint64_t VoloProva::impronta() const {
     std::uint64_t h = aereo_.impronta() ^ torretta_.impronta() ^ passi_ ^ (difesa_ ? difesa_->impronta() : 0u) ^ (colonne_ ? colonne_->impronta() : 0u) ^ impronta_strutture_ ^ avionica_.impronta();
     h ^= impronta_nato();   // 0.82: zero finché la NATO del nodo 82 non ha sparato
+    h ^= impronta_patto();  // 0.84: zero finché le difese del Patto non hanno sparato né ricevuto un ordine
     h ^= impronta_cm();     // 0.83: zero finché nessuno lancia contromisure e il disturbatore tace
     for (const auto& b : bombe_) h = (h ^ std::bit_cast<std::uint64_t>(b.x + b.y + b.z)) * 1099511628211ull;
     for (const auto& p : rotta_) h = (h ^ std::bit_cast<std::uint64_t>(p.x + p.y)) * 1099511628211ull;   // il piano cambiato si vede
@@ -3172,6 +3176,18 @@ bool VoloProva::cielo_passo() {
             bersagli_cielo_.push_back(b);
             piani_cielo_.push_back({codice, &c->nominativo, c->x, c->y, false, c->patto});
         }
+    // 0.84: gli aerei NATO messi dalle prove oltre il confine (niente, nel gioco)
+    for (const IntrusoProva& q : intrusi_prova_) {
+        BersaglioRadar b;
+        b.id = q.id;
+        b.x = q.x, b.y = q.y, b.z = q.z, b.vx = q.vx, b.vy = q.vy;
+        const double vq = std::max(std::hypot(q.vx, q.vy), 1.0);
+        b.avanti = {q.vx / vq, q.vy / vq, 0.0};
+        b.destra = {q.vy / vq, -q.vx / vq, 0.0};
+        b.firma = &firma_intruso_;
+        b.con_storia = false;
+        bersagli_cielo_.push_back(b);
+    }
     if (regole_.guidate_077) missili_nel_cielo();   // 0.77: i missili in volo, un'eco per i radar
     if (cm_attive()) nubi_nel_cielo();              // 0.83: le nubi di chaff, un'eco anche loro
     return true;
@@ -3288,13 +3304,15 @@ void VoloProva::reazione_sospetti(double t) {
     for (auto& c : centri_)
         if (c->est && c->quadro.militare()) riempi(c->quadro, est);
     // I nostri sanno che c'è una sortita: per loro è un problema solo se non risponde (dossier 26). Oppure se la missione ha già fatto saltare tutto
-    if (!auth_.respinto() && !guerra_aperta_) est.erase(std::remove_if(est.begin(), est.end(), [](const Sospetto& q) { return q.id_vero == 1; }), est.end());
+    // 0.84: e dentro il piano della sortita, o riconosciuto, non lo è nemmeno in guerra (32 §8.2): i caccia non si alzano per un oggetto pianificato
+    if ((!auth_.respinto() && !guerra_aperta_) || (patto_ && protezione_patto().protetto())) est.erase(std::remove_if(est.begin(), est.end(), [](const Sospetto& q) { return q.id_vero == 1; }), est.end());
     reazione_->sospetti(t, ovest, est, sole_el_ <= 0.0);
 }
 
 void VoloProva::reazione_passo(double t, double dt) {
     if (!reazione_) return;
     reazione_->guerra(guerra_aperta_);
+    reazione_->patto_084(patto_ != nullptr);   // 0.84: i SAM astratti tacciono e i caccia hanno armi vere, se le difese del Patto ci sono
     if (regole_.nato_082) nato_prepara_caccia();   // 0.82: l'avvisatore dei caccia NATO e i missili che vedono arrivare
     reazione_->passo(t, dt, bersagli_cielo_, firma_, meteo_ora_.visibilita_m, sole_el_ <= 0.0, luci_formazione_ || luci_nav_ > 0);
     difesa_->radar_mobili(reazione_->radar_accesi());
@@ -3619,7 +3637,7 @@ void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
         if (p.faro) luce(raggio, 0.0, -1.0, BIANCO, d < 15000.0 ? 2 : 1);
     }
     // i SAM d'armata, sul posto
-    if (reazione_) {
+    if (reazione_ && !patto_) {   // 0.84: con le difese del Patto vere i pezzi li disegna chi li ha (i Krug di Gotha, per il 1986, non ci sono più)
         for (const SitoSam& s : reazione_->sam()) {
             if (norma(V3{s.x, s.y, s.z} - occhio) > il_.visibilita) continue;
             double scosta = 0.0;
@@ -3667,6 +3685,7 @@ void VoloProva::disegna_mondo(Tela& t, const Camera& cam) {
     if (difesa_) resa_->disegna_istanze(t, cam, difesa_->istanze(), static_cast<double>(passi_) / 60.0);
     if (colonne_) resa_->disegna_istanze(t, cam, colonne_->istanze(), static_cast<double>(passi_) / 60.0);
     if (nato_ && !nato_->istanze().empty()) resa_->disegna_istanze(t, cam, nato_->istanze(), static_cast<double>(passi_) / 60.0);   // 0.82
+    if (patto_ && !patto_->armi().istanze().empty()) resa_->disegna_istanze(t, cam, patto_->armi().istanze(), static_cast<double>(passi_) / 60.0);   // 0.84
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);
     if (!luci_ora_.empty()) resa_->disegna_luci(t, cam, luci_ora_);
@@ -4733,6 +4752,7 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
     // 1,4 m dietro (dossier 09 §5.3) e BARICENTRO_SUL_VENTRE_M sopra
     std::vector<Istanza> ist = difesa_ ? difesa_->istanze() : std::vector<Istanza>{};
     if (nato_) ist.insert(ist.end(), nato_->istanze().begin(), nato_->istanze().end());   // 0.82: i pezzi in posizione
+    if (patto_) ist.insert(ist.end(), patto_->armi().istanze().begin(), patto_->armi().istanze().end());   // 0.84
     if (!schianto_ || abbattuto_) {
         Istanza io;
         io.modello = mod_prizrak_.get();
@@ -4766,6 +4786,10 @@ void VoloProva::disegna_esterna(Tela& t, const Posa& a) {
         for (const auto& mi : difesa_->missili()) arma_in_volo(mi.o, mod_mim_.get());
     if (nato_)   // 0.82: i missili NATO in volo, col modello che c'è (quello del MIM-23B: gli altri non hanno ancora il loro)
         for (const auto& mi : nato_->missili()) arma_in_volo(mi.o, mod_mim_.get());
+    if (patto_)   // 0.84: e quelli del Patto, con lo stesso modello in attesa dei loro
+        for (const auto& mi : patto_->armi().missili()) arma_in_volo(mi.o, mod_mim_.get());
+    if (patto_nato_)
+        for (const auto& mi : patto_nato_->armi().missili()) arma_in_volo(mi.o, mod_mim_.get());
     resa_->disegna_istanze(t, cam, ist, static_cast<double>(passi_) / 60.0);
     resa_->disegna_istanze(t, cam, istanze_luoghi(), static_cast<double>(passi_) / 60.0);
     if (!squadre_vive_.empty()) resa_->disegna_istanze(t, cam, squadre_vive_, static_cast<double>(passi_) / 60.0);

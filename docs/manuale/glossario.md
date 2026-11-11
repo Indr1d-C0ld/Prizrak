@@ -133,7 +133,7 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **Lampo** | L'autenticazione coi nostri: il codice della carta del giorno, messo sulle quattro ruote e trasmesso in un lampo (tasto `D`; capitolo 12, §12.1.1) |
 | **MCC** | Centro di controllo dei missili della NATO: nel gioco quello di Lauda, che smista le tracce alle batterie HAWK (capitolo 10) |
 | **NVA** | Nationale Volksarmee, l'esercito della RDT |
-| **Parol'** | (Пароль) L'IFF sovietico: risponde agli interrogatori dei nostri col codice del giorno; gli altri non lo sentono. Dalla 0.78 il Prizrak può anche interrogare (tasto `/`): risponde solo chi lo ha, chi non risponde resta ignoto, e l'interrogazione emette |
+| **Parol'** | (Пароль, «parola d'ordine») L'IFF sovietico: risponde agli interrogatori dei nostri col codice del giorno; gli altri non lo sentono. Dalla 0.78 il Prizrak può anche interrogare (tasto `/`): risponde solo chi lo ha, chi non risponde resta ignoto, e l'interrogazione emette |
 | **PRMG** | (ПРМГ) Il sistema sovietico d'atterraggio strumentale: localizzatore e sentiero, le barre sull'HUD (capitolo 3, §3.13) |
 | **QRA** | Allarme di reazione rapida: coppie di caccia pronte a decollare per una traccia sconosciuta (capitolo 10) |
 | **SAU, SUO** | (САУ) L'autopilota; il SUO è il suo modo che segue il suolo col Relyef (capitolo 3, §3.4) |
@@ -245,12 +245,12 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **OAT** | Traffico aereo operativo: i voli militari, coi loro codici di transponder (volume 2, capitolo E4) |
 | **Modo 3/A, modo C** | Le risposte del transponder: il codice a quattro cifre e la quota (volume 2, capitolo E4) |
 | **Link 11** | Il collegamento dati NATO con cui l'E-3 passa le tracce al CRC (volume 2, capitolo E4) |
-| **DHS** | (Diensthabendes System) Il turno d'allarme della difesa aerea dell'est: coppie di caccia pronte (volume 2, capitolo E4) |
+| **DHS** | (Diensthabendes System, «sistema di servizio») Il servizio di pace della difesa aerea dell'est: coppie di caccia, elicotteri e battaglioni di missili pronti ogni giorno. Dal 1964 lo guida il comandante del GSVG, e in pace il fuoco lo autorizza solo un sovietico (volume 2, capitolo E4; volume 3, capitolo 5) |
 | **Pratica** | Nel gioco: una traccia ignota per cui la catena dei caccia d'allarme si è aperta (volume 2, capitolo E4) |
 | **Alpha, Tango** | Nella fraseologia NATO, lo scramble vero e quello d'esercizio (volume 2, capitolo E4) |
 | **Flush** | Un reggimento sovietico tutto in aria in pochi minuti (volume 2, capitolo E4) |
 | **Zveno** | (Звено) La sezione sovietica di quattro aerei (volume 2, capitolo E4) |
-| **Krug, KRUG** | (Круг) Il sistema missilistico SA-4 del Patto; e, maiuscolo, il nominativo della guida caccia del Patto nel gioco, come STRAWBASKET per la NATO (volume 2, capitolo E4; volume 3, capitolo 7) |
+| **Krug, KRUG** | (Круг, «cerchio») Il sistema missilistico SA-4 del Patto, a medio raggio, guidato da terra: nel gioco dalla 0.84 il Krug-M1 della NVA a Hohenmölsen (la 18ª brigata di Gotha lo aveva lasciato nel 1985 per il Buk); e, maiuscolo, il nominativo della guida caccia del Patto nel gioco, come STRAWBASKET per la NATO (volume 2, capitolo E4, §E4.10; volume 3, capitoli 5 e 7) |
 | **BRASS MONKEY** | L'avviso radio a un aereo occidentale che punta verso est, verso il confine (volume 2, capitolo E4) |
 | **Seme** | Il numero da cui vengono, con funzioni deterministiche, tutte le scelte «a caso» di una missione o di un volo (volume 2, capitoli A1 ed E5) |
 | **xoshiro256\*\*, splitmix64** | I due generatori di numeri pseudo-casuali del gioco: il primo a sequenza, il secondo per le estrazioni senza stato, che dipendono solo dal seme e dalle chiavi (volume 2, capitoli A1 ed E5) |
@@ -276,12 +276,31 @@ Comune ai tre volumi. Un termine nuovo si aggiunge qui prima di usarlo.
 | **SDL3** | La libreria della finestra, degli ingressi e dell'audio del gioco (volume 2, capitolo G) |
 | **Lotto largo** | L'elenco delle armi che il Prizrak potrebbe portare, del dossier 21 §10.1, da cui il gioco sceglie (volume 3, capitolo 7) |
 | **AKU-470, AKU-58** | (АКУ) I lanciatori a espulsione dei missili nelle baie: aria-aria il primo, aria-superficie il secondo (volume 3, capitolo 7) |
-| **Kremniy-2, 2M** | (Кремний) Il vecchio IFF sovietico, coi filtri cambiati a mano: nel 1986 non parla col Parol' (volume 3, capitolo 7) |
+| **Kremniy-2, 2M** | (Кремний, «silicio») Il vecchio IFF sovietico, coi filtri cambiati a mano: nel 1986 non parla col Parol'. Nel gioco, dalla 0.84, chi interroga col Kremniy (gli S-75 della RDT, Kub, Osa, Krug, Strela-10, le Shilka sovietiche, i MiG-23 e i MiG-21) non sente il Prizrak: per lui conta solo il piano della sortita (volume 1, capitolo 10, §10.13; volume 3, capitoli 5 e 7) |
 | **A esito** | Un'arma che nel gioco non vola: decide il colpo con una probabilità (volume 3, capitolo 7) |
 | **FRR, FRA** | Reggimento e battaglione missilistico contraerei della NVA (Fla-Raketenregiment, -abteilung) (volume 3, capitolo 7) |
+| **FRR-51** | Il reggimento S-75 «Werner Lamberz» della NVA, comando a Sprötau: nel 1986 tutta la difesa territoriale della RDT davanti a Fulda, coi battaglioni FRA-511 Dietersdorf, 512 Blankenburg, 513 Seebergen, 514 Remda. Due su quattro in servizio ogni giorno. La 51ª brigata e i numeri 5121…5125 sono del 1988 (volume 3, capitolo 5; volume 2, §E4.10.4) |
 | **FlaRakBtl** | Battaglione missilistico contraereo della Luftwaffe (Flugabwehrraketenbataillon) (volume 3, capitolo 7) |
 | **ADA, ACR** | Artiglieria contraerei dell'esercito americano (i battaglioni come «1-1 ADA»); reggimento di cavalleria corazzata (volume 3, capitolo 7) |
 | **TFW, TFS** | Stormo e squadriglia da caccia tattici dell'aviazione americana (volume 3, capitolo 7) |
 | **JG, JaBoG** | Stormo da caccia (della Luftwaffe e della NVA) e stormo da cacciabombardieri della Luftwaffe (volume 3, capitolo 7) |
 | **Telemetro laser** | Quello dell'IRST: dà la distanza di un aereo agganciato fra 0,3 e 3 km, entro 10 m. Oltre, la traccia ha la direzione sola |
 | **Traccia da terra** | Una traccia dei centri di guida dell'est, ricevuta senza emettere (Lazur', Biryuza): ha posizione e distanza, con l'errore dei radar di terra |
+| **Wünsdorf** | La sede del comando del GSVG e del posto comando centrale della difesa aerea sovietica in RDT. In pace è il solo che può ordinare il fuoco; nel gioco sa che c'è una sortita, col corridoio e la finestra, non che cosa sia, e a chi chiede risponde «oggetto proprio, non ingaggiare» (volume 1, capitolo 10, §10.13; volume 3, capitolo 5) |
+| **GGS-51, GS-31** | Il posto comando comune di Sprötau (il reggimento S-75 e il battaglione radar della NVA) e, sopra, quello della 1ª divisione di difesa aerea a Kolkwitz: la strada per cui una compagnia della RDT chiede a Wünsdorf (volume 2, §E4.10.1; volume 3, capitolo 5) |
+| **Oggetto pianificato** | Un volo noto al sistema della difesa aerea, che non si ingaggia; l'opposto di «bersaglio aereo». Il termine è d'un piano polacco-sovietico del 1969. Nel gioco il Prizrak lo è quando è dentro il piano della sortita (volume 1, capitolo 10, §10.13) |
+| **Piano della sortita** | Quel che protegge il Prizrak dalle difese amiche, a qualsiasi tensione: essere in un corridoio della missione o nella zona della base dentro la finestra oraria, oppure su una via sicura, a qualunque ora (volume 1, capitolo 10, §10.13; volume 2, §E4.10.3) |
+| **Finestra oraria** | L'orario dentro cui il piano della sortita vale: finisce mezz'ora dopo la fine prevista del piano di volo. Vale per i corridoi della missione e per la zona della base: scaduta, non proteggono più. Le vie sicure valgono a qualunque ora (volume 1, capitolo 10, §10.13) |
+| **Zona della base** | Entro 12 km dalla Sosna e 3000 m sopra il campo (STIMA): la parte del piano della sortita che copre decollo e atterraggio (volume 1, capitolo 10, §10.13) |
+| **Fuoco amico** | Essere colpiti dai propri. Nel gioco, dalla 0.84, le difese sovietiche e della RDT possono sparare al Prizrak se è fuori dal piano della sortita e non è riconosciuto; il debriefing dice che cosa è mancato (volume 1, capitolo 10, §10.13, e capitolo 12, §12.5) |
+| **Rollio d'ala** | Il segnale a vista per un caccia dei nostri: tre inversioni di rollio oltre i 15° in 20 secondi, col caccia entro 3 km; di notte con le luci accese. Capito (sette volte su dieci, STIMA), si è riconosciuti per mezz'ora (volume 1, capitolo 12, §12.1.1, e capitolo 10, §10.13) |
+| **Armi a vista** | Nel gioco: le armi contraeree del Patto che decidono da sé se sparare a ciò che vedono (Strela-10, Shilka, ZU-23-2, missili a spalla). In pace sono chiuse nei parchi; in crisi e in guerra, fuori dal piano della sortita, aprono il fuoco con una probabilità che è PROPOSTA DI GIOCO (volume 1, capitolo 10, §10.13) |
+| **Buk** | (Бук, «faggio») Il sistema missilistico SA-11 del Patto, a medio raggio, a guida semiattiva: ogni lanciatore ha il suo radar di tiro. Dal 1985 alla 18ª brigata contraerea di Gotha, prima in Germania. Nel gioco, dalla 0.84, il Buk-M1 in quattro battaglioni; è il solo SAM che sente il Parol' (PROPOSTA) (volume 2, §E4.10; volume 3, capitolo 5) |
+| **Kub** | (Куб, «cubo») Il sistema missilistico SA-6 dei reggimenti contraerei di divisione, a guida semiattiva. Nel gioco, dalla 0.84, il Kub-M3 a Ohrdruf, Weimar, Naumburg e, della NVA, a Erfurt (volume 2, §E4.10; volume 3, capitolo 5) |
+| **Osa** | (Оса, «vespa») Il sistema missilistico SA-8, a corto raggio, tutto su un veicolo coi suoi radar. Nel gioco, dalla 0.84, l'Osa-AKM del reggimento di Halle (volume 2, §E4.10) |
+| **S-75** | Il sistema missilistico SA-2, a medio raggio e in postazione fissa, guidato da terra: nel gioco, dalla 0.84, l'S-75M Volkhov dei quattro battaglioni del FRR-51 della NVA (volume 2, §E4.10; volume 3, capitolo 5) |
+| **Strela-10** | (Стрела, «freccia») Il sistema SA-13: quattro missili a ricerca infrarossa su un cingolato, puntati a vista dopo l'allarme per radio. Nel gioco, dalla 0.84, lo Strela-10M2 (volume 2, §E4.10) |
+| **Strela-2M, Strela-3** | I missili a spalla SA-7 e SA-14, a ricerca infrarossa, senza interrogatore IFF: nel gioco, dalla 0.84, squadre a terra e sulle colonne del Patto, che decidono a vista. I bengala ingannano lo Strela-2M come il Redeye (volume 1, capitolo 10, §10.13) |
+| **Igla-1** | (Игла, «ago») Il missile a spalla SA-16: può avere un interrogatore che lavora con Kremniy e Parol' e blocca il lancio. Nel gioco, dalla 0.84, una squadra lo ha e una no (volume 2, §E4.10.2) |
+| **Shilka** | (Шилка, un fiume) Il semovente contraereo ZSU-23-4: quattro canne da 23 mm e un radar, di notte come di giorno. La sovietica interroga col Kremniy; quella della NVA non interroga (volume 1, capitolo 10, §10.13) |
+| **ZU-23-2** | Il cannone contraereo binato da 23 mm, trainato, puntato a mano: solo di giorno. Nel gioco, dalla 0.84, la difesa ravvicinata d'un battaglione S-75, solo in guerra (volume 2, §E4.10.4) |

@@ -1,0 +1,64 @@
+# 3M8M2, il missile del 2K11 Krug-M1 (SA-4 «Ganef») della NVA e delle brigate di fronte. Guida a comando radio con autoguida
+# semiattiva finale: il 1S32 «Pat Hand» (data/radar/1s32.toml) insegue il bersaglio e guida fino a due missili sullo stesso bersaglio.
+# Nessun radar sul lanciatore. Nodo 84. Formato: data/armi/FORMATO.md. Fonti: dossier 32 §3.9, §9.1 e §9.2; dossier 13 §4.2.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+#
+# I quattro propulsori che si staccano non sono nel formato: qui la prima fase è la loro spinta (con lo statoreattore già acceso), la
+# seconda lo statoreattore da solo, e la massa cala lineare dal lancio al corpo vuoto (32 §3: «la massa vuota è quella dello stadio che resta»).
+
+nome = "3M8M2"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1974"           # Krug-M1 [M] `[16VA-KRUG]`
+lanciatore = "rotaia"            # due missili sul lanciatore cingolato 2P24
+fumo = "visibile"
+massa_kg = 2453.0                # [M] `[ENWIKI-KRUG]`
+massa_vuota_kg = 1450.0          # STIMA [B]: senza i quattro propulsori e senza il cherosene
+diametro_m = 0.86                # [M] conoscenza consolidata (corpo dello statoreattore)
+lunghezza_m = 8.30               # [M] `[16VA-KRUG]` (muso corto)
+
+# Resistenza: forma STIMA [B], TARATA nel gioco (nodo 84) su ~Mach 4 [M] in quota: il blocco del dossier 32 §3.9 aveva 0,36 / 0,24 /
+# 0,20 / 0,18 da Mach 1,2 in su e dava Mach 2,5. I Cd bassi sono un numero di taratura, sull'area d'un corpo da 0,86 m che è una presa d'aria.
+# Misure (tools/armi/traiettorie.py, lancio da terra, bersaglio incontro a 250 m/s): massimo Mach 3,9 (1140 m/s) verso i 15 000 m, Mach
+# 3,2 a 5000 m, Mach 2,6 a 500 m (la spinta costante in basso non basta: lo statoreattore vero spinge di più nell'aria densa); 30 km a
+# 10 000 m in 49 s; 50 km a 15 000 m in 68 s, arrivo a Mach 3,4; 50 km a 5000 m in 69 s, arrivo a Mach 2,4
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0, 4.0]
+cd = [0.28, 0.30, 0.45, 0.34, 0.20, 0.14, 0.11]
+
+# LO STATOREATTORE NEL FORMATO È UNA FASE DI SPINTA COSTANTE: la spinta vera dipende da velocità e quota, qui no (modello di gioco)
+[[fasi]]                         # i quattro propulsori a propellente solido
+durata_s = 15.0                  # [M] `[16VA-KRUG]` (stacco dopo ~15 s); altre fonti danno meno [B]
+spinta_n = 110000.0              # STIMA [B]
+
+[[fasi]]                         # lo statoreattore a cherosene, come spinta costante
+durata_s = 40.0                  # STIMA [B]
+spinta_n = 50000.0               # STIMA [B], RITOCCATA al nodo 84 (il dossier dava 35 kN) per il ~Mach 4 [M]
+
+[guida]
+tipo = "comando_sar"             # comando, poi semiattiva negli ultimi secondi [M]: chi punta da terra (il 1S32) deve tenere il bersaglio fino all'impatto
+operatore = "radar"
+emette = "comando"
+aggancio = "prima"
+navigazione = 3.5                # STIMA [B]
+g_max = 10.0                     # STIMA [B]
+cercatore_cono_deg = 180.0       # il riferimento viene dal radar a terra, come il Nike e il Roland (il dossier dava 30° per l'autoguida finale, che il motore non distingue)
+ritardo_guida_s = 2.0            # STIMA [B]
+portata_min_m = 6000.0           # [M]
+portata_max_m = 50000.0          # [M]; gli 80–100 km obliqui di FM 100-2-3 sono un valore alto e isolato [B]
+quota_min_m = 150.0              # Krug-M1 [M]
+quota_max_m = 24500.0            # [M]
+tempo_volo_max_s = 90.0          # STIMA [B]
+inganno = ["disturbo", "chaff"]  # un DATO, come per le guide a comando della NATO: che cosa ingannerebbe il radar che punta
+
+[testata]
+tipo = "frammentazione"
+massa_esplosivo_kg = 85.0        # CALCOLO [B] del 32 §3.9
+massa_testata_kg = 135.0         # 135–150 kg [M]
+
+[spoletta]
+tipo = "prossimita"              # di prossimità [M]
+raggio_m = 25.0                  # STIMA [B]
+armamento_s = 2.0                # STIMA: col ritardo della guida
+autodistruzione_s = 90.0         # STIMA [B]: il tempo di volo massimo
+
+fonti = ["dossier 32 §3.9", "dossier 32 §9.1", "dossier 32 §9.2", "dossier 13 §4.2", "[16VA-KRUG]", "[ENWIKI-KRUG]", "[FM100-2-3]"]

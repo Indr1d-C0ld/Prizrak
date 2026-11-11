@@ -1,0 +1,63 @@
+# 9M32M, il missile del 9K32M Strela-2M (SA-7b «Grail»), lo spalleggiabile più diffuso del Patto nel 1986. Cercatore al solfuro di
+# piombo NON raffreddato: vede solo le parti caldissime, quindi aggancia SOLO DI CODA, come il Redeye (data/armi/fim43c.toml).
+# Nessun IFF. Colpisce l'ugello e spesso non abbatte un caccia. Nodo 84. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 32 §3.5 (tabella; il blocco è quello dell'Igla-1 coi numeri della tabella), §9.2; dossier 13 §4.3.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+
+nome = "9M32M (Strela-2M)"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1970"           # [M] `[ENWIKI-S2]`
+lanciatore = "spalla"
+fumo = "visibile"
+massa_kg = 9.8                   # [M] `[ENWIKI-S2]` (15 kg il sistema)
+massa_vuota_kg = 5.9             # STIMA [B]: la stessa frazione del blocco dell'Igla-1 (32 §3.5)
+diametro_m = 0.072               # [M] conoscenza consolidata (72 mm)
+lunghezza_m = 1.44               # [M] conoscenza consolidata
+
+# Resistenza: forma STIMA [B] del blocco dell'Igla-1 (32 §3.5), senza ritocchi
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0]
+cd = [0.45, 0.47, 0.65, 0.55, 0.42]
+
+# Spinta forte e poi mantenimento. Durate e spinte STIMA [B], RITOCCATE al nodo 84: il blocco del dossier 32 §3.5 aveva una fase sola
+# di 2 s («espulsione e spinta, poi mantenimento breve») e dopo 2 km il missile era subsonico. Qui il mantenimento (6 s, STIMA) tiene la
+# velocità della fonte fino a ~3,5 km. La resistenza è quella del blocco, non toccata.
+# Misure (tools/armi/traiettorie.py, lancio da terra): 491–498 m/s di massimo (430–580 [M]); 3 km in 7,3 s; 4,2 km in
+# 9,6–10,3 s, arrivo a 400–425 m/s (Mach 1,2), contro un bersaglio che s'allontana a 250 m/s
+[[fasi]]
+durata_s = 2.0                   # STIMA [B], come il blocco dell'Igla-1
+spinta_n = 2250.0                # STIMA [B]
+
+[[fasi]]
+durata_s = 6.0                   # STIMA [B]: aggiunta al nodo 84
+spinta_n = 320.0                 # STIMA [B]: quanto basta a tenere la velocità
+
+[guida]
+tipo = "ir"
+aspetto = "coda"                 # solo dalla coda [M] `[ENWIKI-S2]`: bersaglio in coda fino a 260 m/s
+aggancio = "prima"
+navigazione = 3.5                # STIMA [B]
+g_max = 10.0                     # STIMA [B], come il Redeye
+cercatore_cono_deg = 25.0        # STIMA [B]: campo stretto, la sua unica difesa contro i bengala [M]
+ritardo_guida_s = 0.2            # STIMA [B]
+portata_min_m = 800.0            # non nel dossier 32: STIMA [B] (il tiro in coda vuole distanza)
+portata_max_m = 4200.0           # [M] (FM 100-2-3: 5,5 km obliqui [B])
+quota_min_m = 15.0               # non nel dossier 32: STIMA [B]
+quota_max_m = 2300.0             # [M] (FM 100-2-3: 4,5 km [B])
+tempo_volo_max_s = 15.0          # autodistruzione dopo 14–17 s [M] `[ENWIKI-S2]`
+inganno = ["bengala", "sole"]    # un DATO, come per il Redeye: che cosa lo ingannerebbe
+
+[testata]
+# 1,15–1,17 kg a scoppio diretto in involucro preframmentato, con 370 g di TNT [M] (32 §3.5): TNT equivalente 0,37 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 0.37
+massa_testata_kg = 1.15
+esplosivo_kg = 0.37
+involucro_kg = 0.78
+
+[spoletta]
+tipo = "impatto"                 # a contatto e di sfioramento [M]: nel dato a impatto, come il Redeye
+armamento_s = 0.5                # STIMA
+autodistruzione_s = 15.0         # 14–17 s [M]
+
+fonti = ["dossier 32 §3.5", "dossier 32 §9.2", "dossier 13 §4.3", "[ENWIKI-S2]", "[FM100-2-3]"]

@@ -38,6 +38,10 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 | — | 0.72.6 | Radar veri degli F-4 d'allarme (APQ-120, AWG-12), luci di navigazione viste dai civili, l'ascoltatore scrive che cosa ha sentito |
 | — | 0.73.1 | Un radar distrutto non informa più centro e catena; una bomba nella RDT non libera le armi NATO, entro 10 km dal confine accende l'allerta (regola `correzioni_0731`) |
 
+**Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
+della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
+§E4.10.
+
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
 raffica è una probabilità, senza proietti né balistica (§E4.3.7). I SAM dell'est hanno un **missile astratto**: un tempo
@@ -506,6 +510,10 @@ CACCIA D'ALLARME spento non nasce nessuna pratica; in guerra aperta la catena no
 | Posizione in coda | 500 | m | `caccia.cpp:27` | STIMA |
 
 ### E4.3.8 I SAM dell'est
+
+**Dalla 0.84.0 questo paragrafo vale solo con la regola `patto_084` spenta** (i nastri di prima): con la regola accesa
+`passo_sam` non fa niente, e i SAM del Patto sono i reparti del §E4.10, con la traiettoria vera e la catena. Per il 1986 i due
+«Krug» qui sotto erano sbagliati (a Gotha c'era il Buk, a Sondershausen nessun reparto: dossier 32 §0.1 e §2.3).
 
 `ReazioneAerea::passo_sam`. Quattro siti, ognuno con un radar di tiro vero (`1s91` del Kub, `1s32` del Krug: un
 illuminatore in inseguimento con la fisica di C1) e un **missile astratto**.
@@ -1374,3 +1382,462 @@ Non c'è nessuna probabilità di colpire: un proietto colpisce se la sua traiett
 | `prove_nato_volo.cpp`, «nato caccia: …» (quattro casi) | La scelta dell'arma, l'illuminazione tenuta e persa (AIM-7F e M), la pace e l'autodifesa, il cannone, le scorte finite, l'avvisatore, il missile visto, il caccia colpito |
 | `prove_nato_volo.cpp`, «nato D49…», «nato D37…», «nato B10…» | Il volo di linea che devia e atterra; il carro immobilizzato e il relitto; l'eco sbagliata |
 | `prove_nato_nel_volo.cpp` (quattro casi) | Nel volo: il Gepard che spara, il nastro rigiocato fedele; la regola spenta; il Patriot e l'SPO-15; la pace, l'autodifesa dell'I-HAWK e il debriefing |
+
+## E4.10 Le difese del Patto (nodo 84, regola patto_084)
+
+*Nel gioco dalla 0.84.0, 11/11/2026. Regola `patto_084` (A1, §A1.3.8). Riferimenti: dossier 32 per intero, 13 §8, 26, 23 §3, 31;
+ricerca Q6 dell'11/11/2026 (rwd-mb3.de, pvo.guns.ru, de.wikipedia); piano `docs/07_progetto_armi_e_balistica.md` §6 «Nodo 84»;
+catalogo B84, A12, C2, C10 (parte del Patto), D19, Q6, D58. Codice: `engine/app/patto.hpp`, `patto.cpp` (la catena e i
+reparti), `volo_patto.cpp` (il collegamento col volo), il motore dei reparti di `nato.*` (§E4.9), e i ganci in `caccia.*`,
+`volo_radio.cpp`, `missione.cpp`. Dati: `data/scenari/patto_fulda.toml`, `data/armi/` (14 file nuovi), `data/radar/` (10 file
+nuovi). Prove: `engine/test/prove_patto.cpp`, `prove_patto_volo.cpp`.*
+
+*Livello di dettaglio: quello di un gioco (piano 07 §2), lo stesso del §E4.9. I missili sono punti materiali del motore
+balistico del capitolo D1, con la navigazione che c'è; il codice decide soltanto se chi li guida vede ancora il bersaglio e
+se chi spara ha il permesso. Nessun dettaglio di cercatori, spolette, testate o codici IFF oltre ciò che serve al
+comportamento in gioco.*
+
+**Cosa simula.** Le difese aeree sovietiche e della RDT in Turingia nel 1986, che per il giocatore sono amiche: chi può
+aprire il fuoco e perché, con le armi che volano davvero. Il Prizrak ne è protetto dal piano della sortita, dal
+riconoscimento e, per chi lo sente, dall'IFF; quando la protezione manca, il fuoco amico è un rischio vero.
+
+**Con la regola spenta** (nastri di prima della 0.84) le difese del Patto fanno quello che facevano alla 0.83: i quattro SAM
+d'armata di `militari.toml` con un tempo e un esito (§E4.3.8), e il caccia che dopo razzi e raffica estrae un colpo
+(§E4.3.7). La regola vuole accesa anche `nato_082`: il motore dei reparti è quello.
+
+### E4.10.1 La catena com'è nel codice
+
+`CatenaPatto` (`patto.hpp`, `patto.cpp`); i numeri in `[catena]` di `patto_fulda.toml`. È una **PROPOSTA DI GIOCO** dichiarata
+(catalogo C10, parte del Patto), perché le regole scritte sovietiche non sono state trovate (dossier 32 §6). Sta su tre fatti
+del dossier: in pace il fuoco lo apre solo un sovietico da Wünsdorf (accordo del 1964, [M], 32 §5.1); in alcuni interrogatori
+una risposta IFF giusta blocca il circuito di lancio ([M], 32 §7.1), e il gioco lo estende a tutti per semplicità; il Parol'
+non parla col Kremniy ([M], 32 §7.2).
+
+**Il livello** è lo stesso del §E4.9.1 (`VoloProva::livello_nato`): pace, crisi (per la NATO «allerta»: tensione del teatro
+almeno 1) o guerra, e vale per tutto il volo.
+
+**Che cosa protegge il bersaglio** lo dice il volo a ogni passo, nella struttura `Protezione`:
+
+```
+nel_piano = corridoio e finestra, e non è un aereo NATO
+protetto  = nel_piano, oppure riconosciuto (e non è un aereo NATO)
+```
+
+**Il permesso** (`CatenaPatto::permesso`, per ogni pezzo che ha finito il suo tempo di reazione) torna un sì o un no **col
+perché**, che finisce nel debriefing. I controlli, nell'ordine del codice:
+
+```
+1. il pezzo sente il Parol' e il Parol' risponde giusto → no: «IFF: risposta Parol' giusta, il lancio è bloccato»
+                                                           (in PERICOLO: «IFF PERICOLO: è dei nostri e chiede aiuto…»)
+2. nel piano                                            → no: «oggetto pianificato: dentro il corridoio e la finestra, non si ingaggia»
+   riconosciuto                                         → no: «riconosciuto come dei nostri: non si ingaggia»
+3. pace:    non c'è l'ordine dei caccia, o non è un SAM → no: «pace: il fuoco lo ordina solo Wünsdorf, e l'ordine non c'è»
+            SAM, e l'ordine dei caccia c'è              → sì: «ordine di Wünsdorf: …; non ha obbedito ai segnali dei caccia»
+4. arma a vista (crisi o guerra): una decisione per incontro, estratta dal seme
+            sì: «crisi | guerra, fuoco a vista senza ordine: nessun interrogatore | l'interrogatore non ha avuto risposta; …»
+            no: «a vista: non lo riconosce come nemico e non apre il fuoco»
+5. guerra, SAM                                          → sì: «guerra, fuoco sugli ignoti fuori dai corridoi: …»
+6. crisi, SAM: della RDT senza l'ordine di Wünsdorf     → no: «crisi: la RDT aspetta l'ordine di Wünsdorf»
+               sovietico prima dell'ordine della divisione → no: «crisi: aspetta l'ordine della divisione»
+               con l'ordine                             → sì: «crisi, ordine di Wünsdorf | della divisione: …»
+```
+
+I puntini sono `CatenaPatto::causa`: che cosa mancava, in una riga (§E4.10.8). I controlli 1 e 2 vengono prima della
+tensione: valgono in pace, in crisi e in guerra. Un'«arma a vista» è un sistema che nello scenario ha `p_fuoco_giorno`.
+
+| | Pace | Crisi | Guerra |
+|---|---|---|---|
+| Dentro il piano, o riconosciuto | nessuno spara | nessuno spara | nessuno spara |
+| Chi sente il Parol' giusto | non lancia | non lancia | non lancia |
+| S-75 della RDT | chiede a Wünsdorf; fuoco solo col suo ordine, dopo i caccia | fuoco con l'ordine di Wünsdorf | fuoco sugli ignoti fuori dal piano |
+| Buk, Kub, Osa sovietici | in caserma (il Kub in servizio: come l'S-75) | in campo; fuoco con l'ordine della divisione | fuoco sugli ignoti fuori dal piano |
+| Kub e Krug della RDT | in caserma | fuoco con l'ordine di Wünsdorf | fuoco sugli ignoti fuori dal piano |
+| Armi a vista | chiuse nei parchi | probabilità del 32 §8.5 divisa per 5 | probabilità del 32 §8.5 |
+| Caccia | identificazione, segnali, razzi, raffica; fuoco solo con l'ordine | lo stesso | lo stesso; l'ordine è del posto di guida |
+
+**I tempi** (`CatenaPatto::passo`, una volta per passo, prima dei reparti). Ogni ritardo è una coppia minimo–massimo: dove
+cade lo dice il seme della sortita.
+
+| Chiave di `[catena]` | Valore | Che cosa è | Natura |
+|---|---|---|---|
+| `rdt_chiede_dopo_s` | 20–60 s | da quando un pezzo della RDT tiene la traccia muta a quando la compagnia chiede | STIMA |
+| `wunsdorf_risponde_pace_s` | 120–300 s | compagnia → GGS-51 → GS-31 → Wünsdorf e ritorno, in pace | STIMA [B] (32 §5.3) |
+| `wunsdorf_risponde_crisi_s` | 60–150 s | lo stesso, in crisi: la metà | STIMA |
+| `rdt_richiede_ogni_s` | 600 s | dopo una risposta, la stessa traccia non si richiede per dieci minuti | STIMA |
+| `ordine_divisione_s` | 60–180 s | crisi: da traccia ignota fuori dal piano all'ordine di fuoco della divisione | STIMA (32 §5.3: il confronto col piano) |
+| `fattore_esercitazione` | 3 | un'esercitazione in corso: la risposta di Wünsdorf e l'ordine della divisione tardano tre volte | [M] il fatto (Rust, 1987), STIMA il numero |
+| `divisore_crisi` | 5 | in crisi le probabilità delle armi a vista si dividono | PROPOSTA DI GIOCO (32 §8.5) |
+| `incontro_s` | 60 s | un'arma a vista che perde il bersaglio per più di tanto ricomincia un incontro: un'estrazione nuova | STIMA |
+| `zona_base_m`, `zona_base_quota_m` | 12 000 m, 3000 m | la zona della base, che il piano copre | STIMA (32 §8.4) |
+| `iff_portata_m` | 80 000 m | fin dove un interrogatore interroga: come il Parol' di bordo | STIMA |
+| `iff_ogni_s` | 20 s | ogni quanto interroga chi tiene il bersaglio | STIMA |
+| `letale_per_raggio` | 0,4 | su un aereo che non è il Prizrak: entro questa parte del raggio di scoppio cade di sicuro | STIMA |
+| `base_lat`, `base_lon` | 50,810 N, 10,840 E | la base «Sosna» | dossier 26 (invenzione di progetto) |
+
+**La RDT chiede.** Il primo pezzo della RDT che ha il bersaglio (scoperto, in inseguimento o in fuoco) fa partire la
+richiesta, se il livello non è guerra: dopo `rdt_chiede_dopo_s` il fatto «… traccia senza risposta, chiede a Wünsdorf per
+GGS-51 e GS-31», e dopo il tempo di Wünsdorf la risposta, decisa **com'è il bersaglio in quel momento**:
+
+```
+protetto                → «oggetto proprio, non ingaggiare»                                   (negata)
+fuori, in pace          → «traccia non pianificata, non ingaggiare: l'identificano i caccia»  (negata)
+fuori, in crisi         → «traccia ignota, fuoco autorizzato (…)»                             (ordine_rdt = vero)
+```
+
+**Fuori dal piano.** Quando qualcuno dei nostri ha il bersaglio e questo non è protetto, la catena segna l'ora e scrive
+«traccia ignota fuori dal piano della sortita: …»; in crisi da lì corre l'ordine della divisione. Quando torna protetto
+scrive «di nuovo dentro il piano: oggetto pianificato» o «riconosciuto: è dei nostri», e gli ordini dati decadono.
+
+**Le armi a vista.** `p = (p_fuoco_notte se è notte, se no p_fuoco_giorno) / (1 in guerra, divisore_crisi in crisi)`. Una
+sola estrazione per incontro e per pezzo, dal seme; chi non vede il bersaglio per più di `incontro_s` ne apre uno nuovo. La
+probabilità è sulla **decisione** d'aprire il fuoco: l'esito del colpo è sempre traiettoria e sensori. È notte quando la
+missione è notturna o il Sole è sotto l'orizzonte.
+
+**Determinismo.** Tutte le estrazioni sono hash del seme della sortita. L'impronta della catena resta zero finché la catena
+non ha cambiato niente nel mondo (un ordine di Wünsdorf, un ordine della divisione, un soccorso): chi chiede, aspetta e si
+sente dire di no non tocca il volo.
+
+### E4.10.2 L'IFF per sistema
+
+Ogni sistema e ogni radar ha il campo `iff`: `kremniy`, `parol`, `entrambi`, `nessuno` (dossier 32 §7.3); un reparto può
+cambiarlo per sé. Sente il Parol' chi ha `parol` o `entrambi` (`CatenaPatto::sente_parol`). Il Prizrak porta solo il Parol'
+(scelta dell'utente dell'8/11/2026, dossier 32 §8.3 opzione A).
+
+| Sistema | `iff` | Interrogatore, e natura del dato |
+|---|---|---|
+| S-75M (P-18) | `kremniy` | NRS-12 sul P-18 [M] (32 §7.1): muto col Parol' |
+| Buk-M1 | `parol` | **PROPOSTA** [B]: nessuna fonte aperta nomina l'interrogatore del Buk (32 §7.3; Q6: non trovato). Un sistema del 1980–83 |
+| Kub-M3 | `kremniy` | 1S51 [M]; il Parol' sui Kub sovietici nel 1986: non trovato (Q6) [B] |
+| Osa-AKM | `kremniy` | 1S51 [M] |
+| Krug-M1 | `kremniy` | [M] (Q6: sul P-40 della NVA) |
+| Strela-10M2 | `kremniy` | 1RL246: di fatto interroga «alla Kremniy» [M] (Q6) |
+| Shilka sovietica | `kremniy` | [M]; il Parol' sulla Shilka: non trovato (Q6) |
+| Shilka della NVA | `nessuno` | l'interrogatore 1RL251 nella NVA non era usato [M] (32 §7.1) |
+| ZU-23-2, Strela-2M, Strela-3 | `nessuno` | [M] |
+| Igla-1 | `entrambi` | 1L14, facoltativo; lavora con Kremniy-2 e Parol' [M] (Q6). Nello scenario una squadra di Ohrdruf non lo ha (`nessuno`) |
+| MiG-29 | `parol` | Parol' dalla nascita [M] (32 §4): `CatenaPatto::iff_caccia` |
+| MiG-23, MiG-21 | `kremniy` | SRO-2M, SRZO-2 [M] (32 §4); per il MiG-23MLD «SRO-2M o Parol'» [B]: nel gioco Kremniy |
+
+Dalla ricerca Q6: gli interrogatori Parol' di terra arrivano dal 1977–79 sui radar delle truppe radiotecniche e «da metà
+anni '80» su P-19 e S-75, e interrogano anche i transponder Kremniy; nel gioco l'S-75 della RDT resta col Kremniy (nella NVA
+il Parol' arriva alla fine degli anni '80, [M], 32 §7.2). L'Igla-1 col 1L14 blocca il lancio, e il tiratore può escludere il
+blocco [M]: nel gioco non lo esclude.
+
+**L'interrogazione** (`CatenaPatto::passo`). Ogni pezzo in posizione che ha il bersaglio, ha un interrogatore ed è entro
+`iff_portata_m` interroga ogni `iff_ogni_s`. Il Parol' del Prizrak risponde giusto quando è acceso col codice del giorno, o
+quando è in PERICOLO (`Protezione::iff_parol`). Se chi interroga sente il Parol' e il Parol' risponde, è una **risposta**: un
+contatore (`risposte_iff`), e la prima volta un fatto («… interroga col Parol': risposta giusta, è dei nostri»). Se no, una
+volta per pezzo: «… interroga col Parol': nessuna risposta», oppure «… interroga col Kremniy: nessuna risposta (il Parol' non
+gli parla)».
+
+**Ogni risposta è un'emissione** (32 §7.3 punto 5). Quando il contatore sale e c'è territorio a ovest del confine entro
+150 km dal Prizrak (STIMA, come per il lampo), è una prova di grado 3 dalla parte della NATO: `elint:parol`, «risposte d'un
+transponder Parol', da oltre il confine».
+
+**IFF PERICOLO** (nodo 80, C5 §C5.3.6). Chi sente il Parol' non lancia (controllo 1), e alla prima risposta Wünsdorf avvia il
+soccorso: un fatto, una prova di grado 4 dalla parte del Patto (`est_catena:soccorso`), e l'impronta della catena cambia. Chi
+non sente il Parol' non ne sa niente.
+
+### E4.10.3 Il piano della sortita
+
+`VoloProva::protezione_patto` (`volo_patto.cpp`) riempie `Protezione` a ogni passo:
+
+| Campo | Quando è vero |
+|---|---|
+| `corridoio` | su una via sicura sotto la sua quota (`in_corridoio_geometria(true)`), o dentro un corridoio della missione (`in_corridoio_geometria`: la sola geometria, senza l'orario), oppure nella zona della base: entro `zona_base_m` dalla Sosna e non più di `zona_base_quota_m` sopra il campo |
+| `finestra` | su una via sicura sempre: le vie sicure valgono a qualunque ora, come dal nodo 57. Se no, il tempo di volo non ha passato la fine della finestra (`corridoio_fino_s_`): la fine prevista del piano più 1800 s. La finestra vale dunque per i corridoi della missione e per la zona della base |
+| `codice_respinto` | l'autenticazione è stata respinta (`Autenticazione::respinto`): codice sbagliato, scaduto, o nessuna risposta |
+| `riconosciuto` | codice accettato, o rollio d'ala capito da un caccia: vale mezz'ora (`Autenticazione::riconosciuto`) |
+| `iff_parol` | IFF acceso, e col codice giusto o in PERICOLO |
+| `iff_pericolo` | la leva PERICOLO |
+| `esercitazione` | oggi a est c'è un'esercitazione (lo stesso giorno su otto del rigore, §E4.3.15) |
+| `notte` | missione notturna, o Sole sotto l'orizzonte |
+| `ordine_caccia` | un caccia del Patto in scorta sul Prizrak ha avuto l'ordine di fuoco (§E4.10.6) |
+
+**Che cosa cambia nell'autenticazione** (§E4.3.15). Con la regola accesa «atteso» vuol dire `nel_piano`: il codice lo si
+chiede a chi è fuori dal piano. Prima si chiedeva a chi era fuori dal corridoio; di nuovo c'è la zona della base. Le vie
+sicure valgono a qualunque ora, come prima. I caccia non si alzano per un oggetto protetto nemmeno in una missione di guerra
+(`volo_prova.cpp`: la traccia del Prizrak esce dalla lista dei sospetti dell'est).
+
+### E4.10.4 I reparti e i loro sensi
+
+`DifesaPatto` tiene un `ArmiNato` (§E4.9.2) con lo scenario `patto_fulda.toml`, e al posto dello schema NATO chiede il
+permesso alla catena (`ArmiNato::permessi`). La catena d'un pezzo è quella del §E4.9.2: riposo, allarmato, scoperto, insegue,
+tempo di reazione, permesso, inviluppo dell'arma, fuoco; senza permesso riferisce. In pace sono in posizione solo i reparti
+con `pronta_in_pace`; il corto raggio è `in_caserma`; in crisi e in guerra sono tutti in posizione dall'inizio del volo. Le
+ZU-23-2 hanno `solo_guerra`.
+
+*Tabella scritta a mano da `data/scenari/patto_fulda.toml` (0.84.0), `[[sistema]]`.*
+
+| Sistema | Senso | Puntamento | Reazione | Fra due colpi | Pronti + scorta | Ricarica | In volo insieme |
+|---|---|---|---|---|---|---|---|
+| S-75M Volkhov | radar P-18 | radar SNR-75 | 40–60 s (STIMA) | 6 s (STIMA) | 6 + 6 [M] | 180 s: 2–4 min [M] (Q6) | 2 (fino a tre [M]: qui due) |
+| Buk-M1 | radar 9S18M1 | radar 9S35 | 20–24 s [B] | 3 s (STIMA) | 4 + 4 [M] | 720 s: 12 min dal 9A39 [A] (Q6) | 2 (STIMA) |
+| Kub-M3 | radar P-40 | radar 1S91 | 22–28 s [M] | 5 s (STIMA) | 3 + 3 [M] | 600 s (STIMA [B]: nessun tempo trovato, Q6) | 2 (STIMA) |
+| Osa-AKM | radar «Land Roll» di ricerca | lo stesso complesso, radar di tiro | 24–28 s [M] | 4 s (STIMA) | 6 + 6 [M] | 300 s: 5–6 min [A] (Q6) | 2 [M] |
+| Krug-M1 | radar P-40 | radar 1S32 | 30–45 s (STIMA) | 8 s (STIMA) | 2 + 2 [M] | 750 s: 10–15 min con due 2T6 [M] (Q6) | 2 [M] |
+| Strela-10M2 | allarme per radio, poi occhi | ottico | 6–10 s (STIMA) | 5 s (STIMA) | 4 + 4 [M] (4 o 8 dentro: fonti in conflitto, il più basso) | 180 s: a mano, ~3 min [M] (Q6) | 1 |
+| ZSU-23-4 Shilka | radar RPK-2 | radar RPK-2 | 6–9 s (STIMA) | 2 s (STIMA) | — | — | — |
+| ZU-23-2 | occhi | ottico | 5–8 s (STIMA) | 2,4 s (400 colpi/min pratici [M]) | — | — | — |
+| Strela-2M | occhi | cercatore | 6–10 s [M] | 13 s [M] | 1 + 4 [M] | 13 s | 1 |
+| Strela-3 | occhi | cercatore | 6–10 s (STIMA) | 13 s | 1 + 4 | 13 s | 1 |
+| Igla-1 | occhi | cercatore | 5–8 s (STIMA) | 13 s | 1 + 4 | 13 s | 1 |
+
+**Le armi a vista** hanno in più la probabilità d'aprire il fuoco (PROPOSTA DI GIOCO, 32 §8.5) e la distanza a cui
+riconoscono (`identifica_m`, STIMA):
+
+| Sistema | `p_fuoco_giorno` | `p_fuoco_notte` | Riconosce entro | Altro |
+|---|---|---|---|---|
+| Strela-10M2 | 0,25 | 0,1 | 3000 m | non con le nubi in mezzo |
+| Shilka sovietica | 0,2 | 0,2 | 2500 m | errore di mira 3 mrad (STIMA) |
+| Shilka della NVA | 0,4 | 0,4 | 2500 m | errore di mira 3 mrad (STIMA) |
+| ZU-23-2 | 0,4 | 0,1 | 2000 m | solo di giorno, sopra 5 lux (STIMA); non con le nubi; 8 mrad (STIMA) |
+| Strela-2M | 0,5 | 0,15 | 2000 m | bersaglio in coda non oltre 260 m/s [M]; non con le nubi |
+| Strela-3 | 0,5 | 0,15 | 2000 m | bersaglio non oltre 310 m/s [M]; non con le nubi |
+| Igla-1 | 0,2 | 0,05 | 2000 m | bersaglio non oltre 360 m/s [M]; non con le nubi |
+
+**I sensi** sono quelli del §E4.9.2, con gli stessi numeri per gli occhi (`[occhi]`: β = 30 000, e il resto: «gli occhi sono
+occhi»). In più:
+- *i radar nuovi* di `data/radar/`: P-40, PRV-13, SNR-75, 9S18M1, 9S35, i due del «Land Roll», i due dell'RPK-2, 9S86; bande
+  e portate dal dossier 32 §9.1 [M], le portate riferite a una sezione STIMA come per gli altri radar del motore. Il Prizrak ha
+  la sua firma (C3): il P-18 metrico lo vede meglio dei radar NATO (dossier 13 §5);
+- *l'allarme per radio*: il P-40 del reggimento (`radar_faar = "p40"`, sui reparti con `faar`: i Kub di Ohrdruf e di Weimar)
+  avvisa le batterie Strela-10 e i tiratori, come il FAAR per la NATO (32 §5.2 [M]);
+- *i cercatori infrarossi* (`[[cercatore]]`): portate d'aggancio in coda contro il caccia di riferimento, tutte STIMA perché
+  nessuna è pubblicata: Strela-2M 3,5 km, Strela-3 5 km, Igla-1 6 km, Strela-10 7 km; R-60M 10 km, R-13M 6 km, R-73 20 km.
+
+*Tabella scritta a mano da `patto_fulda.toml`, `[[reparto]]`.*
+
+| Reparto | Sistema | Di chi | Posto | In pace | Pezzi |
+|---|---|---|---|---|---|
+| FRA-513 Seebergen | S-75 | RDT | 50,925 N, 10,786 E | **in servizio** | 1 |
+| FRA-512 Blankenburg | S-75 | RDT | 51,216 N, 10,770 E | **in servizio** | 1 |
+| FRA-514 Remda | S-75 | RDT | 50,781 N, 11,209 E | in caserma | 1 |
+| FRA-511 Dietersdorf | S-75 | RDT | 51,520 N, 11,056 E | in caserma | 1 |
+| 923° btg Buk, Gotha-Trügleben | Buk | URSS | 50,957 N, 10,642 E | in caserma | 2 |
+| 526° btg Buk, Bad Langensalza | Buk | URSS | 51,108 N, 10,647 E | in caserma | 2 |
+| 519° btg Buk, Meiningen | Buk | URSS | 50,568 N, 10,415 E | in caserma | 2 |
+| 520° btg Buk, Mühlhausen | Buk | URSS | 51,209 N, 10,458 E | in caserma | 2 |
+| 915° rgt Kub, Ohrdruf | Kub | URSS | 50,82 N, 10,75 E | **in servizio** (PROPOSTA) | 1 |
+| 915° rgt Kub, Ohrdruf, 2ª batteria | Kub | URSS | 50,835 N, 10,72 E | in caserma | 1 |
+| 1075° rgt Kub, Weimar | Kub | URSS | 51,02 N, 11,25 E | in caserma | 2 |
+| 901° rgt Kub, Naumburg | Kub | URSS | 51,15 N, 11,81 E | in caserma | 2 |
+| 286° rgt Osa, Halle | Osa | URSS | 51,48 N, 11,97 E | in caserma | 2 |
+| FRR-4 Kub, Erfurt | Kub | RDT | 50,96 N, 11,06 E | in caserma | 1 |
+| FRR-3 Krug, Hohenmölsen | Krug | RDT | 51,157 N, 12,10 E | in caserma | 1 |
+| batteria Strela-10, 39ª div., Ohrdruf | Strela-10 | URSS | 50,80 N, 10,70 E | nei parchi | 2 |
+| batteria Shilka, 39ª div., Ohrdruf | Shilka | URSS | 50,81 N, 10,71 E | nei parchi | 2 |
+| tiratori Igla-1, 39ª div., Ohrdruf | Igla-1 | URSS | 50,79 N, 10,73 E | nei parchi | 2 |
+| tiratori Igla-1 senza interrogatore, Ohrdruf | Igla-1 (`iff` = `nessuno`) | URSS | 50,78 N, 10,76 E | nei parchi | 1 |
+| tiratori Strela-3, Meiningen | Strela-3 | URSS | 50,57 N, 10,40 E | nei parchi | 2 |
+| tiratori Strela-2M, Eisenach | Strela-2M | URSS | 50,98 N, 10,32 E | nei parchi | 2 |
+| batteria Shilka della NVA, Erfurt | Shilka (NVA) | RDT | 50,97 N, 11,03 E | nei parchi | 2 |
+| tiratori Strela-2M della NVA, Erfurt | Strela-2M | RDT | 50,95 N, 11,05 E | nei parchi | 2 |
+| ZU-23-2 del FRA-513, Seebergen | ZU-23-2 | RDT | 50,927 N, 10,79 E | **solo in guerra** | 2 |
+
+**La natura delle posizioni.**
+- *FRR-51*: sedi e coordinate [M] (32 §2.4); due battaglioni su quattro in servizio ogni giorno [M] (32 §5.1); quali due,
+  PROPOSTA (i più vicini alla base).
+- *18ª brigata*: Buk dal 1985 [M]; le posizioni sono quelle del **1988** [B]: per il 1985–86 la ricerca Q6 non le ha trovate.
+  Sostituiscono i «Krug» di Gotha e di Sondershausen che il gioco aveva, sbagliati per il 1986 (32 §0.1).
+- *Reggimenti di divisione dell'8ª armata della Guardia*: sedi [M]; sistemi dagli inventari del 1990, per il 1986 [B] (32
+  §2.2). Una batteria Kub nel servizio di pace è PROPOSTA: è il Kub che il gioco aveva già in pace.
+- *NVA*: FRR-4 di Erfurt col Kub per tutto il 1986, e FRR-3 di Hohenmölsen col Krug su due battaglioni: [A] (Q6: rwd-mb3.de,
+  de.wikipedia; il dossier 32 §2.5 li dava [B]). Dalla stessa ricerca, fuori dallo scenario: FRR-7 col Kub, FRR-11 col Kub
+  nel 1986 e l'Osa dal 1987. Il FRR-4 era nel servizio di pace solo d'inverno [M]: nel gioco no.
+- *Corto raggio*: accanto ai reparti che difende, PROPOSTA; in pace chiuso nei parchi (32 §6).
+- *ZU-23-2*: la difesa ravvicinata dei battaglioni S-75, solo in mobilitazione [M].
+
+**Sulle colonne** (`VoloProva::crea_patto`). Se il livello non è pace, ogni colonna del Patto ha sul primo mezzo uno
+Strela-2M e una Shilka sovietica (32 §2.2: ogni battaglione ha i suoi tiratori, ogni reggimento le sue Shilka). Si muovono
+col mezzo, una volta al secondo; se il mezzo è distrutto il pezzo è fuori uso.
+
+`militari.toml` tiene ancora le quattro voci `[[sam]]` del §E4.3.8, con una nota: servono ai nastri di prima.
+
+### E4.10.5 Le armi: come guidano, e che cosa misurano le prove
+
+| Guida (`guida.tipo`) | Armi | Il riferimento vale finché |
+|---|---|---|
+| `sar`, illuminatore `terra` | Buk (9M38M1), Kub (3M9M3) | il radar di tiro del pezzo che ha lanciato tiene il bersaglio |
+| `comando_sar` | S-75M (V-759), Krug (3M8M2), Osa (9M33M3) | il pezzo che ha lanciato tiene il bersaglio col radar |
+| `ir` | Strela-10 (9M37M), Strela-2M (9M32M), Strela-3 (9M36), Igla-1 (9M313); R-60M e R-13M dei caccia | il cercatore vede (§E4.9.3) |
+
+Il semiattivo lanciato da terra è l'apertura nuova del motore dei reparti; il resto è come al §E4.9.3. Shilka e ZU-23-2
+sparano il proietto OFZT da 23 mm (980 m/s alla bocca [M]); i MiG il GSh-23L.
+
+**Inviluppi** (dai file di `data/armi`; la natura è quella scritta nel file):
+
+| Arma | Distanza | Quota sul pezzo | Natura |
+|---|---|---|---|
+| 9M38M1 Buk-M1 | 3,3–35 km | 15–22 000 m | [M] |
+| 3M9M3 Kub-M3 | 4–25 km | 20–8000 m | [M] |
+| 9M33M3 Osa-AKM | 1,5–10 km | 25–5000 m | [M]; una fonte dà 15 km [B]: fra le fonti in conflitto vale il più basso, PROPOSTA DI GIOCO (32 §3.3) |
+| 3M8M2 Krug-M1 | 6–50 km | 150–24 500 m | [M] |
+| V-759 (S-75M) | 6–56 km | 100–30 000 m | [M]; la scheda del FRR-51 dà 7–43 km |
+| 9M37M Strela-10M2 | 0,8–5 km | 10–3500 m | [M] |
+| 9M32M Strela-2M | 0,8–4,2 km | 15–2300 m | massimi [M]; minimi STIMA [B] |
+| 9M36 Strela-3 | 0,5–4,1 km | 15–3000 m | massimi [M]; minimi STIMA [B] |
+| 9M313 Igla-1 | 0,5–5 km | 10–3500 m | [M]; distanza minima STIMA [B] |
+| 23 mm di Shilka e ZU-23-2 | utile 2,5 km | — | [M] |
+| GSh-23L dei MiG | utile 800 m | — | STIMA |
+
+**Misurato nel gioco** (`prove_patto.cpp`) contro il dossier 32 §3. Il bersaglio è fermo per le armi a guida radar, in
+allontanamento a 150 m/s per quelle infrarosse.
+
+| Arma | Dossier 32 | Nel gioco |
+|---|---|---|
+| 9M38M1 Buk-M1 | ~Mach 3; 35 km | Mach 3,01 (965 m/s); 25 km a 5000 m in 33,9 s |
+| 3M9M3 Kub-M3 | Mach 2,8; 25 km; volo fino a 70 s | Mach 2,83 (931 m/s); 18 km a 3000 m in 26,3 s |
+| 9M33M3 Osa-AKM | Mach 2,4 medio; 10 km | Mach 2,44 di punta (811 m/s); 8 km in 12,7 s (media Mach 1,9) |
+| 9M37M Strela-10M2 | 517–550 m/s; 5 km | 543 m/s |
+| 9M32M Strela-2M | 430–580 m/s; 4,2 km | 497 m/s |
+| 9M36 Strela-3 | 470 m/s; 4,1 km | 470 m/s |
+| 9M313 Igla-1 | 570 m/s; 5 km | 575 m/s |
+| V-759 (S-75M) | ~Mach 3; 43–56 km | Mach 3,16 (947 m/s); 30 km a 10 000 m in 43,2 s |
+| 3M8M2 Krug-M1 | ~Mach 4; 50 km | Mach 3,73 (1102 m/s) a 12 000 m; 35 km in 54,1 s |
+
+**Che cosa è tarato.** Il metodo è quello della 0.82.1 (§E4.9.3): le durate dei motori della fonte dove ci sono, la
+velocità viene da sé, e si ritocca la resistenza; dove la spinta è STIMA è dichiarato nel file dell'arma. Le velocità del
+dossier sono [M] (per il Buk e l'S-75 «circa»); le ripartizioni delle spinte fra le fasi sono STIMA [B] (32 §3.1–§3.3). Per
+l'Osa la fonte dà Mach 2,4 **medio**: il gioco ha Mach 2,44 **di punta** e una media di Mach 1,9 su 8 km, cioè resta sotto la
+fonte; il Krug arriva a Mach 3,73 contro «circa Mach 4».
+
+### E4.10.6 I caccia
+
+La sequenza del nodo 53 resta com'è (§E4.3.7): guida da terra, radar di bordo, vista, di fianco, identificazione, permesso
+(60 s più fino a 120 s, STIMA), razzi, raffica di sbarramento (30–60 s fra un passo e l'altro, STIMA). Al terzo passo, con
+la regola accesa, **non si estrae più un esito**: la pratica segna `fuoco_ordinato`, la guida dice «DISTRUGGA», e il fatto è
+«ordine di fuoco: non ha risposto ai segnali, ai razzi né alla raffica». Da lì:
+
+- `ReazioneAerea::ordinati_patto` dà i caccia in scorta sul Prizrak con l'ordine; `Protezione::ordine_caccia` diventa vero,
+  e in pace questo dà il permesso anche ai SAM in posizione (controllo 3);
+- il volo chiama `ArmiNato::fuoco_caccia` per ogni caccia ordinato: la scelta dell'arma è quella del §E4.9.4, col carico di
+  `[[carico]]`;
+- prima chiede il permesso a `CatenaPatto::permesso_caccia`: no se il caccia sente il Parol' e il Parol' risponde, no se il
+  bersaglio è protetto, no senza l'ordine; se no sì, «ordine di Wünsdorf dopo razzi e raffica ignorati: …» o, in guerra,
+  «guerra, ordine del posto di guida: …».
+
+| Tipo | Carico nel gioco | Dato del dossier 32 §4 | IFF |
+|---|---|---|---|
+| MiG-23MLD (Köthen) | 4 R-60M; GSh-23L, 200 colpi | 2 R-24 e 2–4 R-60M, GSh-23L da 200 colpi [M]. L'R-24 non è nel gioco | Kremniy |
+| MiG-21MF (NVA, Holzdorf) | 2 R-13M; GSh-23L, 200 colpi | R-3S, R-13M; GSh-23L [M] | Kremniy |
+| MiG-29 (9.12) | 2 R-27R, 4 R-73 | 2 R-27R, R-60M o R-73, GSh-30-1 da 150 colpi [M] | Parol' |
+
+Il carico del MiG-29 è pronto, ma nessun sito d'allarme del gioco lo ha.
+
+**Il rollio d'ala** (nodo 57, §E4.3.15) vale come prima: tre inversioni oltre i 15° in 20 s col caccia entro 3 km, di notte
+con le luci accese, capito sette volte su dieci (STIMA). Capito, la pratica si chiude, la coppia rientra, e `riconosciuto`
+resta vero per mezz'ora: per quel tempo tutta la catena tratta il Prizrak da protetto. Di notte a luci spente il caccia
+arriva col radar ma non vede il Prizrak (la vista di notte su un aereo spento è di poche centinaia di metri, §E4.3.7):
+l'identificazione a vista non comincia, e non ci sono né rollio capito, né razzi, né raffica, né ordine. È il comportamento
+del nodo 53, non cambiato.
+
+### E4.10.7 Contro la NATO
+
+`VoloProva::patto_intruso_passo`. Una volta al secondo si cerca un aereo della NATO a est del confine: un caccia NATO della
+reazione, un volo militare NATO del calendario, un aereo di prova. Per quello c'è un **secondo motore** con gli stessi
+reparti (`patto_nato_`), che lo guarda al posto del Prizrak (`MondoNato::altro`: nessun danno al Prizrak). La sua protezione
+è `nato = vero`, fuori da tutto: in pace i reparti lo tengono e nessuno spara, la RDT chiede e Wünsdorf nega; in crisi e in
+guerra vale la catena. Il motivo scritto: «aereo della NATO oltre il confine: nessuna risposta agli interrogatori».
+
+**L'esito** (`patto_esito_intruso`) è per distanza di scoppio, come per gli aerei del nodo 81 (D3): entro `letale_per_raggio`
+del raggio di scoppio dell'arma cade di sicuro; da lì al raggio cade con probabilità che cala linearmente fino a zero, se no
+è danneggiato; oltre il raggio niente. Un volo del calendario abbattuto cade, danneggiato devia (§E4.9.4). Per la NATO è una
+prova: grado 8 se è abbattuto, 6 se è colpito. Le scorte dei due motori **non sono in comune**.
+
+### E4.10.8 Esiti e debriefing
+
+**Sul Prizrak** gli esiti sono quelli del §E4.9.5 (schegge, soffio e colpi diretti col motore del capitolo E1), e valgono le
+contromisure del capitolo D4: uno Strela-2M è di classe I come il Redeye; l'avvisatore di lancio vede anche le fiamme dei
+nostri; l'SPO-15 sente i loro radar.
+
+**`CatenaPatto::causa`**, la riga di che cosa mancava, messa in fila coi punti e virgola:
+
+```
+«fuori dal corridoio»            se corridoio è falso
+«fuori dalla finestra oraria»    se finestra è falsa
+«codice respinto»                se l'autenticazione è stata respinta
+e sempre:  «IFF acceso, ma chi spara non sente il Parol'»   oppure   «IFF spento o col codice sbagliato»
+```
+
+**Il debriefing** (`VoloProva::riga_patto`, `missione.cpp`). Se un reparto del Patto ha sparato, in testa alle osservazioni:
+«Fuoco amico: la protezione non ha funzionato. Che cosa è mancato: *causa*.» La causa è quella del momento del primo lancio
+o della prima raffica. Poi una riga per reparto, nella forma del §E4.9.1, col perché della catena.
+
+**Le prove** (§E4.3.16), dalla parte del Patto salvo dove è detto:
+
+| Fatto | Grado | Chiave |
+|---|---|---|
+| Un reparto lo tiene e non spara | 3 un radar, 1 chi lo vede | `est_radar:…`, `est_occhi:…` |
+| La RDT ha chiesto a Wünsdorf | 2 | `est_catena:rdt:…` |
+| Traccia ignota fuori dal piano | 3 | `est_catena:ignota` |
+| Wünsdorf ha avviato il soccorso | 4 | `est_catena:soccorso` |
+| Un reparto ha lanciato o aperto il fuoco | 6 | `spari:patto:…` |
+| I rottami del Prizrak abbattuto in casa | 7 | `rottami:patto` |
+| Risposte del Parol' sentite da ovest | 3, dalla parte della NATO | `elint:parol` |
+| Un aereo NATO colpito o abbattuto a est | 6 o 8, dalla parte della NATO | `patto:nato:…` |
+
+**Il registro in volo**: «LANCIO *arma* DA *chi*», «FUOCO DA *chi* · *arma*», «SCOPPIO *arma* A *n* M» (sotto 1000 m), «A
+TERRA CI HANNO PRESI PER NEMICI» (un'arma a vista ha deciso di sparare), «COLPITI DAI NOSTRI: …», «ABBATTUTO DAI NOSTRI: …»
+(con la regola dei danni a 1 o più: «TI AVREBBERO ABBATTUTO»), «DIFESE DEL PATTO: ABBATTUTO | COLPITO *chi*».
+
+**Cosa si sente in gioco.** Dentro il piano, niente: i reparti inseguono, la Beryoza può sentire i loro radar, e nel
+debriefing si legge chi teneva il Prizrak e perché non ha sparato. L'impronta del pilota di prova è invariata con la regola
+accesa e spenta (`B11DD66B7D36DB3C`, 28 776 passi): vola «Porta aperta», una missione di guerra; parte dentro il corridoio, i
+Buk di Meiningen lo tengono a 8–10 km e non sparano («oggetto pianificato»); sul bersaglio, a ovest del confine, è fuori dal
+piano, ma lì nessun'arma del Patto arriva; rientra nel piano prima di tornare a portata.
+
+### E4.10.9 Limiti noti
+
+- I Mi-24 di confine non hanno armi vere: restano gli elicotteri del nodo 53, che identificano.
+- I caccia del Patto contro un intruso NATO lo identificano e basta: sparano i SAM.
+- Nessun sito d'allarme ha i MiG-29 (il carico c'è, il sito no). R-24 e R-3S non ci sono.
+- Il disturbo amico acceso (32 §8.4) non c'è come caso.
+- Il livello non cambia durante il volo: i reparti in caserma al decollo ci restano, come per la NATO.
+- I modelli 3D dei pezzi nuovi mancano: il Kub e gli spalleggiabili non si vedono; Buk e S-75 usano il modello del
+  lanciatore Krug.
+- Le scorte non sono in comune fra il motore che guarda il Prizrak e quello che guarda l'intruso.
+- Regole e conseguenze per un civile colpito non ci sono.
+- Il blocco del lancio per risposta IFF è esteso a tutti gli interrogatori; nella fonte vale per alcuni (32 §7.3). Il
+  tiratore dell'Igla-1 non esclude il blocco.
+- Di notte a luci spente l'identificazione a vista dei caccia non comincia (§E4.10.6).
+- Le posizioni dei battaglioni Buk sono quelle del 1988; quali battaglioni S-75 sono in servizio è una scelta fissa.
+- La Kh-58 e il localizzatore non sentono i radar dei pezzi nuovi, come per la NATO (§E4.9.7).
+
+### E4.10.10 Casi di prova
+
+Sedici casi in `prove_patto.cpp` (il modulo da solo) e nove in `prove_patto_volo.cpp` (dentro il volo vero; uno gira solo con
+`PRIZRAK_FOTO_084`).
+
+| File, caso | Che cosa controlla |
+|---|---|
+| `prove_patto.cpp`, «patto, le armi: velocità, tempo di volo e portata contro i numeri del dossier 32 §3» | La tabella del §E4.10.5 |
+| `prove_patto.cpp`, «patto, la protezione: dentro corridoio e finestra nessuno spara, in pace, in crisi e in guerra; fuori, in guerra, sì» | Kub, Shilka della NVA e Strela-2M lo tengono e riferiscono, senza un lancio né una raffica; fuori, in guerra, il Kub lancia, e il perché dice «fuori dal corridoio» e «IFF spento» |
+| `prove_patto.cpp`, «patto, fuori finestra: lo stesso corridoio a orario scaduto non protegge più» | Il Kub lancia; il perché dice «fuori dalla finestra oraria»; un solo fatto «fuori dal piano» |
+| `prove_patto.cpp`, «patto, l'IFF: il Parol' giusto blocca il lancio di chi lo sente (Buk) e non di chi non lo sente (Kub col Kremniy), a qualsiasi tensione» | Il controllo 1; col Parol' spento anche il Buk lancia |
+| `prove_patto.cpp`, «patto, IFF PERICOLO dentro la catena: chi interroga col Parol' non spara e Wünsdorf avvia il soccorso» | Il soccorso |
+| `prove_patto.cpp`, «patto, la RDT chiede e Wünsdorf nega, coi tempi; in esercitazione la risposta tarda tre volte» | I ritardi dentro le coppie; `fattore_esercitazione` |
+| `prove_patto.cpp`, «patto, in pace fuori dal piano: senza l'ordine di Wünsdorf nessuno lancia; con l'ordine (i caccia hanno esaurito i segnali) il SAM lancia» | Il controllo 3 |
+| `prove_patto.cpp`, «patto, crisi: i SAM sovietici aspettano l'ordine della divisione, la RDT quello di Wünsdorf» | Il controllo 6; un solo ordine della divisione |
+| `prove_patto.cpp`, «patto, crisi e guerra sopra le colonne: le armi a vista senza interrogatore aprono il fuoco con la probabilità del 32 §8.5, di giorno e di notte» | Su molti semi lo Strela-2M apre il fuoco 0,5 delle volte di giorno in guerra, 0,15 di notte, un quinto in crisi; in pace mai, dentro il piano mai |
+| `prove_patto.cpp`, «patto, una Shilka della NVA in guerra fuori dal piano: spara proietti veri e fa danno al Prizrak; debriefing con la causa» | Proietti veri, danno, la causa |
+| `prove_patto.cpp`, «patto, danni sul Prizrak per famiglia d'arma: un SAM a guida radar, un infrarosso a spalla, il cannone» | Un Kub su un bersaglio di firma normale; un Igla-1 senza interrogatore su un bersaglio che s'allontana |
+| `prove_patto.cpp`, «patto, le contromisure del nodo 83 contro le armi del Patto: un bengala inganna uno Strela-2M come un Redeye» | La classe del cercatore |
+| `prove_patto.cpp`, «patto, scorte e ricarica: il Kub lancia i suoi tre, ricarica dal trasportatore e resta a secco» | Sei lanci in tutto; fra il terzo e il quarto la ricarica di 600 s |
+| `prove_patto.cpp`, «patto, perdita della guida: il radar di tiro spento lascia il missile senza illuminazione» | Il semiattivo da terra |
+| `prove_patto.cpp`, «patto, contro un aereo della NATO che sconfina: in pace lo si tiene e non si spara, in guerra il SAM lancia e lo scoppio è vicino» | §E4.10.7 |
+| `prove_patto.cpp`, «patto, lo scenario: schieramento del 1986, IFF per sistema, in pace solo il servizio di pace è in posizione; determinismo» | A Gotha il Buk e non il Krug; Eckolstädt non c'è; in pace due S-75 su quattro e una batteria Kub; due corse uguali bit per bit, con fuoco |
+| `prove_patto_volo.cpp`, «patto nel volo: la regola spenta non crea niente» | Nessun oggetto, impronta zero |
+| `prove_patto_volo.cpp`, «patto nel volo, la protezione in pace: attorno alla base, con la firma vera e l'IFF spento, la RDT chiede, Wünsdorf nega e nessuno spara» | Nove minuti in cerchio sulla Sosna: sempre nel piano, tre reparti in posizione, «oggetto proprio, non ingaggiare», impronta zero, nessun caccia |
+| `prove_patto_volo.cpp`, «patto nel volo, fuoco amico: in guerra fuori corridoio un SAM dei nostri lancia, e il debriefing dice che cosa è mancato; lo stesso volo dentro il piano passa» | A est di Erfurt verso ovest a 1500 m, a portata dei Kub di Weimar e di Erfurt |
+| `prove_patto_volo.cpp`, «patto nel volo, contro la NATO: un aereo NATO oltre il confine in pace è seguito e nessuno spara; in guerra un SAM lo ingaggia» | §E4.10.7 nel volo |
+| `prove_patto_volo.cpp`, «patto nel volo, il rollio d'ala di giorno: il caccia arriva, il Prizrak dondola le ali, il caccia lo riconosce e rientra senza sparare» | Nessun ordine, nessun colpo |
+| `prove_patto_volo.cpp`, «patto nel volo, senza rollio d'ala di giorno: razzi davanti, raffica di sbarramento, poi l'ordine e le armi vere» | Il perché dice «razzi e raffica ignorati»; la riga del debriefing dice «fuori dal corridoio» e «codice respinto» |
+| `prove_patto_volo.cpp`, «patto nel volo, il rollio d'ala di notte: con le luci accese il caccia lo riconosce e rientra; a luci spente non lo vede affatto, né lui né il suo dondolio» | A luci spente: né riconoscimento, né razzi, né ordine, né fuoco |
+| `prove_patto_volo.cpp`, «patto nel volo: due voli uguali con un fuoco amico danno la stessa impronta; un nastro con un ingaggio del Patto si rigioca fedele; regola spenta, niente» | Determinismo e replay |
+| `prove_patto_volo.cpp`, «patto foto: un pezzo che spara visto da fuori e il debriefing d'un fuoco amico con la causa (solo con PRIZRAK_FOTO_084)» | Le istantanee: gira solo con la variabile d'ambiente |
+
+**Fonti.** Dossier 32: §0.1 (i quattro fatti nuovi), §2 (schieramento), §3 (armi), §4 (caccia), §5 (catene e tempi), §6
+(regole per tensione), §7 (IFF), §8 (fuoco amico, probabilità delle armi a vista), §9 (sensi, scorte, ricarica). Dossier 13
+§8 (IFF e fuoco amico, oggetti pianificati). Dossier 26 (base, autenticazione, rollio d'ala). Dossier 23 §3 (caccia della
+difesa). Ricerca Q6 dell'11/11/2026.

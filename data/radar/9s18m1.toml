@@ -1,0 +1,34 @@
+# 9S18M1 «Snow Drift», la scoperta del Buk-M1: 85 km; un aereo a 100 m da 35 km [M] `[ENWIKI-BUK]` (lo dà l'orizzonte, con l'antenna a ~7 m).
+# Tridimensionale. La banda non è nei dossier: STIMA [B]. IFF: per il Buk sovietico del 1985 il dossier 32 §7.3 dà il Parol' [B].
+# Portata riferita a 5 m² (gli 85 km della fonte, senza sezione), giri, fasci, potenza e guadagno STIMA [B].
+# Nodo 84 (difese del Patto di Varsavia). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# `iff` (dossier 32 §7.1 e §7.3): quale interrogatore porta. Il caricatore di oggi (engine/nucleo/src/radar.cpp) non la legge e non la rifiuta.
+
+nome = "9S18M1"
+banda = "F"
+f_ghz = 3.5
+r_rif_km = 85.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "rotante"
+giri_min = 10.0
+settore_deg = 360.0
+el_min_deg = -1.0
+el_max_deg = 40.0
+fascio_az_deg = 1.5
+fascio_el_deg = 3.0
+elaborazione = "mti"
+v_min_ms = 20.0
+h_antenna_m = 7.0
+m_di_n = [2, 3]
+risoluzione_m = 300.0
+ssr_km = 85.0
+interrogatore = "sovietico"
+iff = "parol"
+potenza_picco_kw = 700.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 36.0
+falsi_per_ora = 0.0
+fonti = ["dossier 32 §3.1", "dossier 32 §9.1", "dossier 32 §7.3", "dossier 13 §4.2", "[ENWIKI-BUK]"]

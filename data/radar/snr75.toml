@@ -1,0 +1,31 @@
+# SNR-75 «Fan Song», il radar di tiro dell'S-75M Volkhov: insegue il bersaglio e il missile e manda i comandi (data/armi/v759.toml).
+# Banda E/G secondo la versione [M]: qui la G (6 cm) del Volkhov, [B]. Un bersaglio per complesso. Nessun interrogatore suo: l'IFF è del P-18.
+# «Inefficace in basso» [M]: el_min 1° è STIMA di gioco, come i 2° del TTR del Nike. Portata riferita a 5 m², fasci, potenza e guadagno STIMA [B].
+# Nodo 84 (difese del Patto di Varsavia). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# `iff` (dossier 32 §7.1 e §7.3): quale interrogatore porta. Il caricatore di oggi (engine/nucleo/src/radar.cpp) non la legge e non la rifiuta.
+
+nome = "SNR-75"
+banda = "G"
+f_ghz = 5.0
+r_rif_km = 100.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 0.0
+settore_deg = 360.0
+el_min_deg = 1.0
+el_max_deg = 80.0
+fascio_az_deg = 1.5
+elaborazione = "nessuna"
+v_min_ms = 0.0
+h_antenna_m = 6.0
+m_di_n = [2, 3]
+risoluzione_m = 150.0
+iff = "nessuno"
+potenza_picco_kw = 1000.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 40.0
+falsi_per_ora = 0.0
+fonti = ["dossier 32 §3.7", "dossier 32 §9.1", "dossier 13 §4.2", "[ENWIKI-S75]", "[FM100-2-3]"]

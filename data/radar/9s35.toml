@@ -1,0 +1,33 @@
+# 9S35 «Fire Dome», il radar di tiro di ogni lanciatore-radar 9A310 del Buk-M1: insegue e illumina per il 9M38M1 (data/armi/9m38m1.toml),
+# e può lavorare da solo. Bande H/I [M] `[ENWIKI-BUK]`. IFF: Parol' [B] (dossier 32 §7.3).
+# Frequenza, portata riferita a 5 m², fasci, potenza e guadagno STIMA [B].
+# Nodo 84 (difese del Patto di Varsavia). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# `iff` (dossier 32 §7.1 e §7.3): quale interrogatore porta. Il caricatore di oggi (engine/nucleo/src/radar.cpp) non la legge e non la rifiuta.
+
+nome = "9S35"
+banda = "H/I"
+f_ghz = 8.5
+r_rif_km = 70.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 0.0
+settore_deg = 360.0
+el_min_deg = -1.0
+el_max_deg = 70.0
+fascio_az_deg = 1.5
+elaborazione = "mti"
+v_min_ms = 20.0
+h_antenna_m = 4.0
+m_di_n = [2, 3]
+risoluzione_m = 150.0
+ssr_km = 60.0
+interrogatore = "sovietico"
+iff = "parol"
+potenza_picco_kw = 400.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 36.0
+falsi_per_ora = 0.0
+fonti = ["dossier 32 §3.1", "dossier 32 §9.1", "dossier 32 §7.3", "[ENWIKI-BUK]"]

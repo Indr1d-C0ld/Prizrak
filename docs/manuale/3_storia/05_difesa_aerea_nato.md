@@ -2,7 +2,8 @@
 
 *Fonti: dossier 04, con la confidenza indicata lì; per la dottrina sovietica che la doveva sfondare, dossier 05 §2.5.
 Le schede di ogni radar, missile e aereo sono nel capitolo 7; come si comportano nel gioco, nel volume 1, capitoli 6 e
-10.*
+10. Dalla 0.84.0 l'ultima sezione, «Dall'altra parte: la difesa aerea del Patto davanti a Fulda nel 1986», racconta la
+difesa aerea sovietica e della RDT nello stesso settore (dossier 32, 13 §8 e 26).*
 
 ## Il problema
 
@@ -227,3 +228,212 @@ vere dei caccia, e il corto raggio in posizione dall'allerta in su: una sezione 
 Vulcan, squadre Stinger e Redeye, un cannone da 20 mm, e le armi di reparto sulle colonne. Sono una parte dei reparti veri,
 nelle sedi vere; le posizioni di guerra sono PROPOSTA DI GIOCO. Mancano ancora i caccia in pattuglia, il Rapier (fuori
 settore), le batterie Nike di Kemel e di Obersayn e i belgi del Waldeck come reparti a corto raggio.
+
+## Dall'altra parte: la difesa aerea del Patto davanti a Fulda nel 1986
+
+*Fonti: dossier 32 (difese e armi di URSS e RDT, 1983–89), con la confidenza indicata lì; dossier 13 §8 (IFF e fuoco amico) e
+dossier 26 (la base e l'autenticazione); la ricerca Q6 dell'11/11/2026 per i reggimenti della NVA, gli interrogatori e i
+tempi di ricarica. Questo capitolo è della difesa NATO; la sezione sta qui perché è lo stesso mestiere visto dall'altro lato
+del confine, ed è quello che nel gioco protegge il Prizrak o lo abbatte per errore. Le schede delle armi sono nel capitolo 7,
+§7.3; come si comportano nel gioco, nel volume 1, capitolo 10, §10.13, e nel volume 2, §E4.10.*
+
+### Due reti, una sopra l'altra
+
+Sopra la Turingia, nel 1986, non c'è una difesa aerea: ce ne sono due, amiche fra loro, che si sovrappongono (dossier 32 §1,
+[M]).
+
+**La rete sovietica.** Ha due parti. La prima è la difesa aerea delle truppe (ПВО СВ), cioè quella che l'esercito si porta
+dietro: nell'8ª armata della Guardia, col comando a Nohra, la 18ª brigata contraerea, quattro reggimenti contraerei di
+divisione e le batterie dei reggimenti carri e motorizzati, con Buk, Kub, Osa, Strela-10, Shilka e missili a spalla. La
+seconda è la difesa aerea sovietica in RDT: i caccia della 16ª armata aerea, coi MiG-23 e, dal 1986, i primi MiG-29, e i
+radar dei reggimenti radiotecnici. Sopra tutto sta il **posto comando centrale della difesa aerea sovietica in RDT, a
+Wünsdorf**.
+
+**La rete della RDT.** Anche questa ha due parti. Le LSK/LV, l'aviazione e la difesa aerea della NVA, hanno nel sud la 1ª
+divisione di difesa aerea di Cottbus, col posto comando GS-31 a Kolkwitz: missili S-75, radar, e i MiG-21 degli stormi da
+caccia. Il loro posto comando centrale è lo ZGS-14 di Fürstenwalde. Poi c'è la *Truppenluftabwehr*, la contraerea
+dell'esercito della RDT, che nel Distretto militare III di Lipsia ha i reggimenti di Hohenmölsen, Erfurt, Zeithain e
+Weißenfels.
+
+Il dossier stima che un'armata sovietica in Germania con quattro divisioni schierasse da 200 a 300 armi contraeree su un
+fronte di 50–80 km ([B]). A confronto con la NATO davanti al V Corpo, il lato sovietico è più fitto in basso, più automatico
+(Osa e Buk vedono e sparano da soli) e ha più armi senza identificazione: i missili a spalla vecchi, le Shilka della NVA. Ma
+in pace è anche più accentrato: nessuno spara senza Wünsdorf.
+
+### Il servizio di pace, e chi può aprire il fuoco
+
+Il turno d'allarme della difesa aerea dell'est si chiama **DHS**, *Diensthabendes System*, «sistema di servizio». Dal 1964,
+per un accordo di quell'anno, il DHS della RDT è guidato dal comandante del GSVG, il Gruppo di forze sovietiche in Germania,
+e attraverso di lui dal capo delle LSK/LV (dossier 32 §5.1, [M]). Ne viene il fatto che conta più di tutti: **in pace
+l'autorità di aprire il fuoco su chi viola lo spazio aereo è dei rappresentanti sovietici**. Le norme della NVA non prevedono
+l'uso delle armi contro aerei civili. Nel 1987 il Consiglio di difesa della RDT trovò le regole contro i violatori «non
+chiare» e ordinò di riscriverle; la riforma non fu completata ([M]).
+
+La catena, dall'alto: Wünsdorf, coi corpi caccia, le brigate e i reggimenti contraerei e le truppe radiotecniche sovietiche;
+accanto, lo ZGS-14 di Fürstenwalde, e sotto di lui la 1ª divisione col GS-31, poi il posto comando comune di Sprötau (GGS-51),
+e da lì i battaglioni di missili e le compagnie radar.
+
+**Che cosa c'era pronto ogni giorno** ([M], dossier 32 §5.1):
+- del reggimento S-75 di Sprötau, **due battaglioni su quattro**, con l'80% del personale, pronti all'azione immediata; per
+  ognuno sei missili sulle rampe a tre minuti. Il turno durava 24 ore, dalle 7 alle 7; alle 8, mezz'ora d'addestramento. Quali
+  battaglioni, lo decideva il comando delle LSK/LV;
+- in tutta la RDT, **26 caccia** (12 della NVA) e **20 elicotteri da combattimento** (7 della NVA), con partenza in 8–10
+  minuti; i battaglioni missilistici pronti al fuoco in 4–8 minuti;
+- sul confine i radar coprivano fino a 100–200 m di quota; più in basso guardavano gli osservatori, anche le guardie di
+  confine, e dall'avvistamento all'avviso alla compagnia radar passavano 3–4 minuti.
+
+Il compito del DHS, nell'ordine 90/85 del capo delle LSK/LV che il sito del reparto riporta, comprendeva l'avviso per chi
+passava verso la RDT una linea che scendeva dal Baltico per Schleswig, Wetzlar, Francoforte e Pilsen, il controllo dei voli
+pianificati sul confine e nella fascia vietata, e l'impedire le fughe in aereo ([M]). Ne segue che **ogni volo nella fascia
+di confine doveva essere pianificato**: un aereo che ci entrava senza piano era un caso del DHS.
+
+**Le truppe sovietiche** avevano la loro catena ([M], con parti ricostruite [B]: dossier 32 §5.2): il capo della difesa aerea
+dell'armata, la brigata e i reggimenti di divisione, le batterie; l'avviso dal reggimento radiotecnico d'armata (per l'8ª il
+194° di Weimar) e dai radar P-40 dei reggimenti. Le batterie Strela ricevevano l'allarme per radio, sulla rete d'avviso della
+divisione, e poi cercavano a occhio; i tiratori coi missili a spalla lavoravano a vista, col comandante di plotone. In pace
+il corto raggio stava nei parchi.
+
+**Le regole d'ingaggio scritte sovietiche non sono state trovate** (dossier 32 §6). Quel che il gioco fa per tensione è una
+PROPOSTA DI GIOCO costruita su questi fatti, e lo dice.
+
+### Gli elicotteri di confine
+
+Contro chi sconfinava basso e lento c'erano gli elicotteri. La NVA teneva dei **Mi-24D** del suo reparto KHG-3 presso le
+compagnie radar: a Steinheid da aprile a ottobre, a **Breitungen** tutto l'anno (dal campo delle
+guardie di confine di Meiningen), e un Mi-8 a Kreuzebra. Partivano su ordine del GS-31 o, in certi casi, del capo turno della
+compagnia radar; le macchine si cambiavano il lunedì ([M], dossier 32 §5.1). I sovietici avevano i Mi-24 del 336° reggimento
+di Nohra. Il loro lavoro, dice il dossier, era la ricognizione e la costrizione all'atterraggio, con razzi e raffiche
+d'avvertimento, come nei casi del 1983–85 (dossier 32 §6; dossier 23 §4.5). Breitungen è a 37 km dalla Sosna.
+
+### Kremniy e Parol'
+
+Nel 1986 in RDT convivono due sistemi d'identificazione amico o nemico, e **non si parlano** (dossier 32 §7; dossier 13 §8,
+[M]).
+
+Il **Kremniy-2**, con la versione 2M, è il vecchio, della fine degli anni '50. I codici sono filtri a innesto, dodici
+coppie, cambiati a mano ogni poche ore secondo un piano, anche in volo; quattro sono riservati alla guerra. Non è cifrato, e
+dopo il MiG-25 di Belenko, atterrato in Giappone nel 1976 e smontato col suo apparato, «non fu più un segreto»; gli americani
+avevano sugli F-4 un apparato, Combat Tree, che faceva rispondere i transponder Kremniy. Il 2M rimpicciolì gli
+interrogatori fino a metterli sui missili a spalla più recenti. E in alcuni interrogatori dei complessi missilistici **una
+risposta giusta bloccava il circuito di lancio**, proprio per non colpire i propri aerei.
+
+Il **Parol'** è il nuovo: nelle forze sovietiche dal 1977, sul MiG-29 dalla nascita. Nella NVA e negli altri eserciti del
+Patto arriva **solo alla fine degli anni '80**. Un'analisi russa del 2007 gli riconosce i suoi difetti: la distribuzione dei
+codici era lenta e laboriosa, e le tabelle si perdevano o venivano rubate.
+
+Fra il 1977 e la fine degli anni '80, dunque, a est volano e guardano apparati dell'uno, dell'altro e di tutti e due. Davanti
+a Fulda, nel 1986 (dossier 32 §7.3):
+
+| Chi interroga | Con che cosa | Sente un aereo che ha solo il Parol'? |
+|---|---|---|
+| Il radar P-18 dei battaglioni S-75 della NVA | Kremniy | no |
+| I MiG-21 della NVA | Kremniy | no |
+| Kub, Osa, Strela-10 sovietici | Kremniy-2M; il Parol' è incerto [B] | solo se hanno il Parol' |
+| Il Buk sovietico, del 1985 | Parol' [B] | sì |
+| Le Shilka della NVA | niente: l'interrogatore c'era e non era usato | — |
+| Strela-2M, Strela-3 | niente | — |
+| I MiG-29 e i radar P-37 sovietici | Parol' | sì |
+
+La ricerca dell'11/11/2026 ha aggiunto qualcosa. Gli interrogatori Parol' di terra arrivano dal 1977–79 sui radar delle truppe
+radiotecniche e «da metà anni '80» sui radar P-19 e sugli S-75, e interrogano anche i transponder Kremniy. Lo Strela-10
+interroga di fatto «alla Kremniy». L'interrogatore dell'Igla-1 lavora con tutti e due i sistemi e blocca il lancio, ma il
+tiratore può escludere il blocco ([M]). Per il Buk e per la Shilka sovietica **nessuna fonte aperta nomina l'interrogatore**:
+che il Buk interroghi col Parol' resta una deduzione.
+
+### Lo schieramento
+
+**La 18ª brigata contraerea** dell'8ª armata della Guardia, a Gotha, aveva avuto il Krug dal 1974 al 1985; dal **1985** ha il
+**Buk**, prima brigata in Germania, e in quell'anno nasce il suo 923° battaglione ([M], una sola fonte: dossier 32 §2.3).
+Dei battaglioni si conosce la disposizione del 1988: Meiningen, Mühlhausen, Bad Langensalza, Gotha-Trügleben. Per il 1985–86
+la ricerca non l'ha trovata, e il gioco usa quella del 1988 ([B]). Le altre brigate d'armata del GSVG nel 1986 hanno ancora
+il Krug: la 53ª di Altenburg passa al Buk il 1° novembre 1986, le altre fra il 1987 e il 1988.
+
+**I reggimenti contraerei delle divisioni** (dossier 32 §2.2): il 915° a Ohrdruf, con la 39ª motorizzata della Guardia, il
+901° a Naumburg e il 1075° a Weimar col **Kub**; il 286° della Guardia a Halle con l'**Osa**. I sistemi vengono dagli
+inventari del trattato del 1990: che nel 1986 fossero gli stessi è una deduzione ([B]). Un reggimento Kub aveva venti
+lanciatori in cinque batterie, ogni batteria col suo radar di tiro e due trasportatori-caricatori, e al reggimento un radar
+di scoperta P-40; un reggimento Osa venti veicoli, ognuno coi suoi radar a bordo ([M]). Ogni reggimento carri o motorizzato
+aveva una batteria con quattro Strela-1 o Strela-10 e quattro Shilka; ogni battaglione motorizzato un plotone di nove
+tiratori coi missili a spalla ([M]).
+
+**Il FRR-51 «Werner Lamberz»** di Sprötau è, davanti a Fulda, tutta la difesa territoriale della RDT: un reggimento di
+**S-75 Volkhov** con quattro battaglioni, FRA-511 a Dietersdorf, 512 a Blankenburg presso Bad Langensalza, 513 a Seebergen
+presso Gotha, 514 a Remda ([M], dossier 32 §2.4). La 51ª brigata e i numeri 5121…5125, che si leggono spesso, sono del 1°
+dicembre 1988. Ogni battaglione aveva sei missili sulle rampe, sei sui trasportatori e altri 48 nel bunker, montati ma non
+riforniti.
+
+**Che cosa non c'era.** Gli S-200 e l'S-75 di Eckolstädt non furono **mai operativi**: dovevano entrare nel servizio il 1°
+dicembre 1990. Gli altri S-75, gli S-125 e gli S-200 della RDT stavano attorno a Berlino, sulla costa e in Lusazia, tutti a
+più di 150 km. **In Turingia, nel 1986, non c'è un S-125, un S-200 o un S-300.**
+
+**La contraerea dell'esercito della RDT.** Il dossier dava per incerti i sistemi dei suoi reggimenti; la ricerca
+dell'11/11/2026 li ha chiariti con due fonti ([A]): il **FRR-4** di Erfurt col Kub per tutto il 1986; il **FRR-7** col Kub; il
+**FRR-11** col Kub nel 1986 e con l'Osa dal 1987; il **FRR-3** di Hohenmölsen, d'armata, col Krug su due battaglioni. Il
+FRR-4 entrava nel servizio di pace solo d'inverno ([M]).
+
+**Quanto ci voleva a ricaricare** (ricerca dell'11/11/2026): un lanciatore Buk dodici minuti dal suo veicolo caricatore
+([A]); un Osa cinque o sei ([A]); un Krug dieci-quindici, con due veicoli ([M]); una rampa S-75 da due a quattro ([M]); uno
+Strela-10, a mano, circa tre ([M]). Per il Kub non si è trovato un tempo.
+
+### Quattro casi
+
+Il dossier li cita per la lezione che danno, e qui si raccontano solo come li racconta lui. Il KAL 007 e il Cessna di Rust
+sono anche nel capitolo 9, con le loro fonti.
+
+- **Safronov, 1° maggio 1960.** Durante l'abbattimento dell'U-2 di Powers vicino a Sverdlovsk, una salva di S-75 colpisce
+  anche il MiG-19 del tenente Safronov, che inseguiva più in basso; il pilota muore, il gregario si salva ([A], dossier 13
+  §8.4). Il dossier 26 aggiunge il perché: i transponder erano ancora sul codice di aprile, non su quello di maggio ([A/M]).
+  Lì il cambio era mensile; il cambio a mezzanotte del gioco è una scelta nostra.
+- **KAL 007, 1° settembre 1983.** Per il gioco conta la **sequenza dei segnali** prima del fuoco, come la riporta il dossier
+  26: traccianti, rollio d'ala, luci, poi fuoco ([M]). Il dossier 32 la prende a modello anche per un aereo amico che non
+  risponde. Dopo il 1983 la decisione d'aprire il fuoco in pace fu portata molto in alto ([M], dossier 13 §8.3).
+- **Rust, 28 maggio 1987.** Il Cessna non risponde all'identificazione ed è registrato come bersaglio numero 8255. Presso
+  Pskov un reggimento è in esercitazione, coi piloti inesperti che dimenticano le impostazioni: i controllori segnano come
+  amico tutto il traffico della zona, Rust compreso. Più avanti è scambiato per un elicottero del soccorso e riceve due volte
+  un falso riconoscimento amico. Tre battaglioni di missili lo inseguono senza permesso di sparare, e a un pilota di MiG-23 è
+  negato l'attacco ([M], dossier 13 §8.4). È il rovescio del fuoco amico: il **falso amico**.
+- **Gli elicotteri di confine, 1983–85.** Razzi e raffiche d'avvertimento contro chi sconfina, poi la costrizione
+  all'atterraggio: sono i casi che il dossier 32 §6 richiama dal dossier 23 §4.5 per la riga degli elicotteri.
+
+Il dossier 13 dichiara anche una lacuna: non ha trovato casi documentati di fuoco amico sovietico in Afghanistan, nelle
+esercitazioni del Patto o sulle flotte nel 1983–89. Il gioco non ne inventa come fatti storici.
+
+### Come un aereo amico e segreto passa in mezzo
+
+Il Prizrak è un'invenzione, ma il problema è vero: un aereo che i suoi non conoscono, visto meglio dagli amici che dai
+nemici. Il radar metrico della NVA a 13 km dalla base lo vede; il Kub di Ohrdruf è a 7 km. Il dossier 32 §8.2 elenca le
+difese **storiche** che lo proteggerebbero:
+
+1. in pace il fuoco lo apre un sovietico, e Wünsdorf è il posto naturale dove una sortita è un «**oggetto pianificato**»: il
+   termine viene da un piano di coordinamento polacco-sovietico del 1969, che divideva ciò che vola in «bersagli aerei» e
+   «oggetti pianificati», i voli noti al sistema ([M], dossier 13 §8.3, letto solo in riassunto);
+2. il piano dei voli e la fascia di confine, dove ogni volo va pianificato;
+3. l'identificazione col blocco del lancio;
+4. il riconoscimento a vista, col dondolio delle ali ([B]: una pratica generale dell'epoca, non letta in un regolamento
+   sovietico);
+5. le armi a corto raggio chiuse nei parchi, in pace.
+
+E dice dove il rischio resta (§8.4): fuori dal corridoio o dall'orario; col codice scaduto; durante un'esercitazione; in
+crisi e in guerra sopra le colonne, dove i missili a spalla vecchi e le Shilka della NVA sparano a vista; col disturbo amico
+acceso; cogli elicotteri di confine; e al decollo e all'atterraggio, sotto gli occhi di Seebergen e di Ohrdruf.
+
+### Che cosa c'è nel gioco
+
+Dalla 0.84 (volume 1, capitolo 10, §10.13; volume 2, §E4.10): i quattro battaglioni S-75 del FRR-51, due in servizio in
+pace; i quattro battaglioni Buk della 18ª brigata, al posto dei due «Krug» di Gotha e di Sondershausen che il gioco aveva e
+che per il 1986 erano sbagliati; i Kub di Ohrdruf, Weimar, Naumburg e, della NVA, di Erfurt; l'Osa di Halle; il Krug della
+NVA a Hohenmölsen; batterie Strela-10 e Shilka, tiratori Igla-1, Strela-3 e Strela-2M, le ZU-23-2 di mobilitazione; e sulle
+colonne del Patto uno Strela-2M e una Shilka per colonna. Ogni arma vola con la sua traiettoria. Sopra c'è la catena: chi
+sente il Parol' giusto non lancia; dentro il piano della sortita nessuno spara; in pace il fuoco lo ordina solo Wünsdorf; la
+RDT, che non sa niente, chiede e si sente dire «oggetto proprio, non ingaggiare».
+
+Sono **storia**: lo schieramento, l'accordo del 1964, i due IFF che non si parlano, il blocco del lancio (in alcuni
+interrogatori), i due battaglioni su quattro in servizio. Sono **PROPOSTA DI GIOCO**: la tabella di che cosa fa ognuno in
+pace, in crisi e in guerra; il blocco del lancio esteso a tutti gli interrogatori; il Buk che interroga col Parol'; che
+Wünsdorf sappia della sortita e la RDT no; le probabilità con cui un'arma a vista decide di sparare; quali battaglioni sono
+in servizio; le posizioni del corto raggio. Sono **STIMA** tutti i tempi della catena.
+
+Mancano ancora: i Mi-24 di confine con le armi vere (ci sono come elicotteri che identificano); i caccia del Patto che
+sparano a un intruso della NATO; un sito d'allarme coi MiG-29; i missili R-24 e R-3S; il disturbo amico; i reggimenti di
+Zeithain e di Weißenfels, i reparti S-75 di mobilitazione e le brigate di fronte, che sono fuori dal settore o dallo
+scenario.

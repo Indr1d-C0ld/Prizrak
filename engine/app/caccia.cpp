@@ -407,6 +407,7 @@ void ReazioneAerea::rientra(int id, double t, const std::string& perche) {
 }
 
 void ReazioneAerea::passo_sam(double t, double dt, const std::vector<BersaglioRadar>& tutti, const FirmaRadar& firma) {
+    if (patto_084_) return;   // 0.84: i SAM del Patto, con la traiettoria vera e la catena, stanno in app/patto
     for (RadarSam& q : radar_sam_) {
         const SitoSam& s = sam_[static_cast<std::size_t>(q.sito)];
         // chi deve guardare: un numero di combattimento a portata di quel che gli dice il KP
@@ -686,6 +687,16 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                         frasi_.push_back(f);
                         ++p.avvisi;
                         p.t_avviso = t + AVVISO_S + AVVISO_PIU_S * caso(static_cast<std::uint64_t>(p.numero), n);
+                    } else if (patto_084_) {
+                        // 0.84: niente esito estratto. Segnali, razzi e raffica sono stati ignorati: arriva l'ordine, e da qui il caccia usa le
+                        // armi vere (app/patto), se la catena glielo lascia fare. Una volta sola
+                        if (!p.fuoco_ordinato) {
+                            p.fuoco_ordinato = true;
+                            ++p.avvisi;
+                            f.testo = c.nominativo + ", DISTRUGGA";
+                            frasi_.push_back(f);
+                            fatti_.push_back({FattoCaccia::Tipo::fuoco, t, c.nominativo, "ordine di fuoco: non ha risposto ai segnali, ai razzi né alla raffica", p.id_vero});
+                        }
                     } else if (dietro) {
                         ++p.avvisi;
                         p.t_avviso = t + RAFFICA_S;
@@ -713,6 +724,16 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
         }
         ++it;
     }
+}
+
+std::vector<int> ReazioneAerea::ordinati_patto() const {
+    std::vector<int> r;
+    for (const auto& c : caccia_) {
+        if (!c->patto || c->pratica < 0 || c->fase != Fase::scorta) continue;
+        const Pratica& p = pratiche_[static_cast<std::size_t>(c->pratica)];
+        if (p.aperta && p.id_vero == 1 && p.fuoco_ordinato) r.push_back(c->id);
+    }
+    return r;
 }
 
 bool ReazioneAerea::del_patto(const std::string& chi) const {

@@ -1,0 +1,62 @@
+# 9M36, il missile del 9K34 Strela-3 (SA-14 «Gremlin»), spalleggiabile dal 1974: cercatore al solfuro di piombo raffreddato ad
+# azoto, a modulazione di frequenza, che aggancia anche di fronte. Nessun IFF. Nodo 84. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 32 §3.5 (tabella; il blocco è quello dell'Igla-1 coi numeri della tabella), §9.2; dossier 13 §4.3.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+
+nome = "9M36 (Strela-3)"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1974"           # [M] `[ENWIKI-S3]`
+lanciatore = "spalla"
+fumo = "visibile"
+massa_kg = 10.3                  # [M] `[ENWIKI-S3]` (16 kg il sistema)
+massa_vuota_kg = 6.2             # STIMA [B]: la stessa frazione del blocco dell'Igla-1 (32 §3.5)
+diametro_m = 0.072               # [M] conoscenza consolidata (72 mm)
+lunghezza_m = 1.47               # [M] conoscenza consolidata
+
+# Resistenza: forma STIMA [B] del blocco dell'Igla-1 (32 §3.5), senza ritocchi
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0]
+cd = [0.45, 0.47, 0.65, 0.55, 0.42]
+
+# Spinta forte e poi mantenimento. Durate e spinte STIMA [B], RITOCCATE al nodo 84: il blocco del dossier 32 §3.5 aveva una fase sola
+# di 2 s («espulsione e spinta, poi mantenimento breve») e dopo 2 km il missile era subsonico. Qui il mantenimento (6 s, STIMA) tiene la
+# velocità della fonte fino a ~3,5 km. La resistenza è quella del blocco, non toccata.
+# Misure (tools/armi/traiettorie.py, lancio da terra): 459–472 m/s di massimo (470 [M]); 3 km in 7,8 s; 4,1 km in 10,0–10,8 s,
+# arrivo a 367–395 m/s (Mach 1,1–1,2)
+[[fasi]]
+durata_s = 2.0                   # STIMA [B], come il blocco dell'Igla-1
+spinta_n = 2200.0                # STIMA [B]
+
+[[fasi]]
+durata_s = 6.0                   # STIMA [B]: aggiunta al nodo 84
+spinta_n = 300.0                 # STIMA [B]: quanto basta a tenere la velocità
+
+[guida]
+tipo = "ir"
+aspetto = "ogni"                 # anche di fronte [M] `[ENWIKI-S3]`: bersaglio in coda fino a 260 m/s, di fronte fino a 310 m/s
+aggancio = "prima"
+navigazione = 3.5                # STIMA [B]
+g_max = 14.0                     # STIMA [B], fra lo Strela-2M e l'Igla-1
+cercatore_cono_deg = 30.0        # STIMA [B]
+ritardo_guida_s = 0.2            # STIMA [B]
+portata_min_m = 500.0            # STIMA [B], come il blocco dell'Igla-1
+portata_max_m = 4100.0           # [M]
+quota_min_m = 15.0               # non nel dossier 32: STIMA [B]
+quota_max_m = 3000.0             # [M]
+tempo_volo_max_s = 15.0          # STIMA [B] sull'autodistruzione dello Strela-2M (14–17 s [M])
+inganno = ["bengala", "sole"]    # un DATO, come per gli infrarossi della NATO: che cosa lo ingannerebbe
+
+[testata]
+# 1,15–1,17 kg a scoppio diretto in involucro preframmentato, con 370 g di TNT [M] (32 §3.5): TNT equivalente 0,37 kg
+tipo = "scoppio"
+massa_esplosivo_kg = 0.37
+massa_testata_kg = 1.17
+esplosivo_kg = 0.37
+involucro_kg = 0.80
+
+[spoletta]
+tipo = "impatto"                 # a contatto e di sfioramento [M]: nel dato a impatto
+armamento_s = 0.5                # STIMA
+autodistruzione_s = 15.0         # STIMA [B] sullo Strela-2M
+
+fonti = ["dossier 32 §3.5", "dossier 32 §9.2", "dossier 13 §4.3", "[ENWIKI-S3]", "[FM100-2-3]"]

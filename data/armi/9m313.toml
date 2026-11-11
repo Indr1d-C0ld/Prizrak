@@ -1,0 +1,61 @@
+# 9M313, il missile del 9K310 Igla-1 (SA-16 «Gimlet»), spalleggiabile dal 1981: infrarosso raffreddato, ogni aspetto, anticipo e
+# sopraelevazione automatici. Interrogatore IFF facoltativo: una squadra può non averlo. Nodo 84. Formato: data/armi/FORMATO.md.
+# Fonti: dossier 32 §3.5 (tabella e blocco), §9.2; dossier 13 §4.3. Confidenza [A]/[M]/[B]; STIMA = valore di gioco. Modello di gioco (docs/07 §2).
+
+nome = "9M313 (Igla-1)"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1981-03-11"     # [M] `[ENWIKI-IGLA]`
+lanciatore = "spalla"
+fumo = "visibile"
+massa_kg = 10.8                  # [M] `[ENWIKI-IGLA]`
+massa_vuota_kg = 6.5             # STIMA [B]
+diametro_m = 0.072               # [M] conoscenza consolidata (72 mm)
+lunghezza_m = 1.68               # [M] conoscenza consolidata
+
+# Resistenza: forma STIMA [B] del dossier 32 §3.5, senza ritocchi
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0]
+cd = [0.45, 0.47, 0.65, 0.55, 0.42]
+
+# Spinta forte e poi mantenimento. Durate e spinte STIMA [B], RITOCCATE al nodo 84: il blocco del dossier 32 §3.5 aveva una fase sola
+# di 2 s («espulsione e spinta, poi mantenimento breve») e dopo 2 km il missile era subsonico. Qui il mantenimento (6 s, STIMA) tiene la
+# velocità della fonte fino a ~3,5 km. La resistenza è quella del blocco, non toccata.
+# Misure (tools/armi/traiettorie.py, lancio da terra): 558 m/s a fine spinta forte, 575 m/s di massimo (570 [M]); 3 km in 6,6 s;
+# 5 km in 10,0–10,5 s, arrivo a 460–475 m/s (Mach 1,4)
+[[fasi]]
+durata_s = 2.0                   # STIMA [B], come il blocco dell'Igla-1
+spinta_n = 2850.0                # STIMA [B]
+
+[[fasi]]
+durata_s = 6.0                   # STIMA [B]: aggiunta al nodo 84
+spinta_n = 400.0                 # STIMA [B]: quanto basta a tenere la velocità
+
+[guida]
+tipo = "ir"
+aspetto = "ogni"                 # InSb raffreddato, anche di fronte: bersaglio in coda fino a 360 m/s, di fronte fino a 320 m/s [M]
+aggancio = "prima"
+navigazione = 3.5                # STIMA [B]
+g_max = 16.0                     # STIMA [B]
+cercatore_cono_deg = 35.0        # STIMA [B]
+ritardo_guida_s = 0.2            # STIMA [B]
+portata_min_m = 500.0            # STIMA [B]
+portata_max_m = 5000.0           # [M]
+quota_min_m = 10.0               # [M]
+quota_max_m = 3500.0             # [M]
+tempo_volo_max_s = 15.0          # STIMA [B] sull'autodistruzione degli Strela (14–17 s)
+inganno = ["bengala", "sole"]    # un DATO: probabilità del costruttore 0,30–0,48, 0,24 con bengala e disturbo [M]
+
+[testata]
+# 1,15–1,17 kg a scoppio diretto in involucro preframmentato, con 390 g di HMX [M]. TNT equivalente, CALCOLO [B] del 32 §3.5: × RE 1,7
+tipo = "scoppio"
+massa_esplosivo_kg = 0.66
+massa_testata_kg = 1.17
+esplosivo_kg = 0.39
+involucro_kg = 0.78
+
+[spoletta]
+tipo = "impatto"                 # a contatto, ritardata, e di sfioramento [M]: nel dato a impatto, come lo Stinger
+armamento_s = 0.5                # STIMA
+autodistruzione_s = 15.0         # STIMA [B] sugli Strela (14–17 s [M])
+
+fonti = ["dossier 32 §3.5", "dossier 32 §9.2", "dossier 13 §4.3", "[ENWIKI-IGLA]", "[DEWIKI-KREM]", "[FM100-2-3]"]

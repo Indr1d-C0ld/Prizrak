@@ -263,6 +263,26 @@ bool VoloProva::in_corridoio() const {
     return false;
 }
 
+// 0.84: la sola geometria, senza l'orario: la finestra la guarda a parte la catena del Patto. `solo_vie`: le sole vie sicure, che valgono a
+// qualunque ora (nodo 57); se no, anche i corridoi della missione
+bool VoloProva::in_corridoio_geometria(bool solo_vie) const {
+    const auto& s = aereo_.stato();
+    const auto dentro = [&](const std::vector<std::array<double, 2>>& linea, double largo) {
+        for (std::size_t i = 0; i + 1 < linea.size(); ++i) {
+            const double ax = linea[i][0], ay = linea[i][1], dx = linea[i + 1][0] - ax, dy = linea[i + 1][1] - ay, l2 = dx * dx + dy * dy;
+            const double u = l2 > 0.0 ? std::clamp(((s.x - ax) * dx + (s.y - ay) * dy) / l2, 0.0, 1.0) : 0.0;
+            if (std::hypot(s.x - ax - u * dx, s.y - ay - u * dy) < largo) return true;
+        }
+        return false;
+    };
+    for (const ViaSicura& v : vie_sicure_)
+        if (s.z < v.quota_max && dentro(v.punti, v.largo)) return true;
+    if (solo_vie) return false;
+    for (const auto& linea : corridoi_)
+        if (dentro(linea, corridoio_largo_m_)) return true;
+    return false;
+}
+
 void VoloProva::carica_vie_sicure() {
     vie_sicure_.clear();
     const std::string f = dati_ + "/aerei/prizrak/corridoi.toml";
@@ -364,7 +384,8 @@ void VoloProva::auth_passo(double t) {
         for (const TracciaQuadro& k : c->quadro.tracce())
             if (k.id_vero == 1 && k.stato == Correlazione::sconosciuta) visto = true;
     }
-    auth_.passo(t, visto, in_corridoio(), stato_.tensione >= 2.0 || (difesa_ && difesa_->in_allerta()));
+    // 0.84: con la catena del Patto «atteso» vuol dire dentro il piano della sortita: corridoio o zona della base, e dentro la finestra oraria
+    auth_.passo(t, visto, patto_ ? nel_piano_patto() : in_corridoio(), stato_.tensione >= 2.0 || (difesa_ && difesa_->in_allerta()));
     if (auth_.fatti().empty()) return;
     for (const std::string& f : auth_.fatti()) auth_scrivi(f);
     auth_.fatti().clear();

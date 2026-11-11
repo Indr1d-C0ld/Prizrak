@@ -1,0 +1,32 @@
+# «Land Roll», radar di tiro dell'Osa-AKM: banda J, 20–25 km [M] `[FM100-2-3]`; insegue il bersaglio per la guida a comando del 9M33M3
+# (data/armi/9m33m3.toml; le due antenne di comando in banda I non sono un radar del formato). Interrogatore 1S51 (Kremniy-2M) [M].
+# Frequenza, portata riferita a 5 m² (22 km), fasci, potenza e guadagno STIMA [B].
+# Nodo 84 (difese del Patto di Varsavia). Formato: data/radar/FORMATO.md. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+# `iff` (dossier 32 §7.1 e §7.3): quale interrogatore porta. Il caricatore di oggi (engine/nucleo/src/radar.cpp) non la legge e non la rifiuta.
+
+nome = "Land Roll (tiro)"
+banda = "J"
+f_ghz = 14.5
+r_rif_km = 22.0
+sigma_rif_m2 = 5.0
+pd_rif = 0.5
+pfa = 1.0e-6
+swerling_rif = 1
+tipo = "inseguimento"
+giri_min = 30.0
+settore_deg = 20.0
+el_min_deg = -1.0
+el_max_deg = 80.0
+fascio_az_deg = 1.0
+elaborazione = "mti"
+v_min_ms = 20.0
+h_antenna_m = 4.0
+m_di_n = [2, 3]
+risoluzione_m = 75.0
+interrogatore = "sovietico"
+iff = "kremniy"
+potenza_picco_kw = 200.0
+lobi_laterali_db = -30.0
+guadagno_dbi = 38.0
+falsi_per_ora = 0.0
+fonti = ["dossier 32 §3.3", "dossier 32 §9.1", "dossier 32 §7.1", "dossier 13 §4.2", "[FM100-2-3]", "[DEWIKI-KREM]"]

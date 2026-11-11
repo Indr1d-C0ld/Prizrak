@@ -1,0 +1,29 @@
+# I due cannoni 2A14 da 23 mm della ZU-23-2, la binata trainata: mira ottica, nessun radar. Difende gli S-75 della NVA solo in
+# mobilitazione (12 pezzi per tutta la brigata [M]). Nodo 84. Formato del nodo 79 ridotto, quello dei cannoni di terra della NATO
+# (kda35.toml, rh202.toml): cadenza e raffica sono PER CANNA, il codice le moltiplica per `canne`; i colpi sono in tutto.
+# Fonti: dossier 32 §3.6 e §9.2. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "2A14 23 mm (ZU-23-2)"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano
+proietto = "ofzt23"              # la stessa munizione della Shilka [M]
+
+# La cadenza pratica è 400 colpi/min in tutto [M]: qui viene dalle raffiche (20 colpi in 0,6 s, poi 2,4 s di pausa: 20 colpi ogni 3 s)
+[raffica]
+cadenza_colpi_min = 1000.0       # per canna, 2000 in tutto [M] `[ENWIKI-ZU23]` (il dossier 32 §3.6 scrive «2000/min ciascuno»: letto come il totale, [B])
+raffica_colpi = 10               # per canna: STIMA
+avvio_s = 0.05                   # STIMA
+fra_raffiche_s = 2.4             # STIMA, per la cadenza pratica di 400 colpi/min [M]
+
+[dotazione]
+colpi = 100                      # due casse da 50 [M]
+riserva = 200                    # casse di scorta: quante è STIMA
+ricarica_s = 20.0                # cambio delle casse a mano: STIMA (la canna si cambia dopo 100 colpi [M])
+
+[dispersione]
+cerchio_80_mrad = 5.0            # STIMA: non trovata
+
+[tiro]
+portata_utile_m = 2500.0         # efficace 2,5 km [M]
+canne = 2
+
+fonti = ["dossier 32 §3.6", "dossier 32 §9.2", "[ENWIKI-ZU23]", "[FRR51-DIFESA]"]

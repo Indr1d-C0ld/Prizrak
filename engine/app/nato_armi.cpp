@@ -59,7 +59,7 @@ VistaCercatore ArmiNato::vista_cercatore(const std::string& id, const V3& pos, c
     const DatiArma* d = arma(id);
     if (!c || !d || !firme_ || !irst_) return {};
     SorgenteIR s = m.ir;
-    if (const int k = firme_->classe(dati_.classe_ir_prizrak); k >= 0) s.classe = k;
+    if (const int k = firme_->classe(dati_.classe_ir_prizrak); k >= 0 && !m.altro) s.classe = k;
     VistaCercatore v = vede_ir(*c, *firme_, *irst_, pos, asse, d->cono, s, m.aria);
     if (v.vede() && d->aspetto == "coda") {
         // solo di coda (Redeye): il cercatore deve guardare gli scarichi. Aspetto: 0° davanti al muso, 180° dietro; serve almeno il traverso posteriore
@@ -157,6 +157,12 @@ bool ArmiNato::riferimento(MissileNato& q, const MondoNato& m, Riferimento& rif)
             if (m.caccia)
                 for (const CacciaNato& c : *m.caccia)
                     if (c.id == q.caccia && c.radar && c.radar->acceso() && c.radar->traccia(b.id) && (!m.cm || m.cm->tiene(c.radar, q.arma))) vede = true;
+            // 0.84: un semiattivo lanciato da terra (Buk, Kub): illumina il radar di tiro del pezzo, che deve tenere il bersaglio. Nessun pezzo NATO
+            // di questo motore lancia un semiattivo (l'I-HAWK sta in difesa.cpp)
+            if (q.pezzo >= 0) {
+                const PezzoNato& p = pezzi_[static_cast<std::size_t>(q.pezzo)];
+                vede = p.stato == StatoPezzo::in_posizione && p.tiene_ora;
+            }
             break;
         case TipoGuida::comando_sar:
         case TipoGuida::comando_vista:
@@ -252,7 +258,7 @@ void ArmiNato::esito_scoppio(MissileNato& q, const MondoNato& m) {
     char testo[96];
     std::snprintf(testo, sizeof testo, "scoppio a %.0f m", q.o.distanza_minima);
     if (fu) fu->esito = testo;
-    if (m.danni >= 2) return;
+    if (m.danni >= 2 || m.altro) return;   // 0.84: su un altro aereo l'esito lo decide chi legge l'evento di scoppio
     if (!g) {
         // senza le sagome del nodo 74: un danno generico, come il colpo dei caccia di prima
         eventi_.push_back({TipoEventoNato::danneggiato, m.t, b.x, b.y, b.z, q.o.distanza_minima, q.chi, d.nome, fu ? fu->perche : std::string(), -1, CategoriaNato::sam});
@@ -287,7 +293,7 @@ void ArmiNato::esito_scoppio(MissileNato& q, const MondoNato& m) {
 
 // Un colpo che ha toccato l'aereo: la testata (se c'è) scoppia sulla pelle, e il corpo del colpo entra
 void ArmiNato::colpo_diretto(const DatiArma& d, const V3& h, const V3& vel, const MondoNato& m, int fuoco, std::uint64_t n) {
-    if (m.danni >= 2) return;
+    if (m.danni >= 2 || m.altro) return;
     const BersaglioRadar& b = m.prizrak;
     const Sagoma* g = sagome_ ? sagome_->trova("prizrak") : nullptr;
     FuocoNato* fu = fuoco >= 0 ? &fuoco_[static_cast<std::size_t>(fuoco)] : nullptr;
@@ -480,7 +486,7 @@ bool ArmiNato::fuoco_caccia(const CacciaNato& c, const MondoNato& m, Permesso* d
         if (s.colpi_raffica == 0 || s.colpi == 0) s.colpi_raffica = 0, s.t_prossimo = m.t + cn.fra_raffiche_s;
         return n > 0;
     }
-    const Permesso perm = schema_.puo_sparare(CategoriaNato::caccia, m.t, c.x, c.y, c.vede && c.identificato, c.id);
+    const Permesso perm = permesso_caccia_ ? permesso_caccia_(c, m) : schema_.puo_sparare(CategoriaNato::caccia, m.t, c.x, c.y, c.vede && c.identificato, c.id);
     if (detto) *detto = perm;
     if (!perm.si || m.t < s.t_prossimo) return false;
     const ArmaCaccia arma_scelta = scegli_arma(c, m);

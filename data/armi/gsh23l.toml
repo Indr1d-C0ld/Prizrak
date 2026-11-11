@@ -1,0 +1,28 @@
+# GSh-23L, il cannone a due canne da 23 × 115 mm dei MiG-21bis e dei MiG-23 (nella NVA e nella 16ª armata aerea). Nodo 84.
+# Formato: quello dei cannoni d'aereo della NATO (m61a1.toml), cioè il formato del nodo 79 ridotto a ciò che serve a chi spara da un
+# aereo del mondo: per gli aerei il codice NON moltiplica per `canne`, la cadenza è quella di tutta l'arma. Fonti: dossier 03 (tabella
+# dei cannoni), 21 §1.1 e §1.3, 13 §3. Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico.
+
+nome = "GSh-23L"
+tipo = "cannone"                 # non è un'arma del formato comune: Armeria e DatiArma::carica lo saltano
+proietto = "ofz23am"
+
+[raffica]
+cadenza_colpi_min = 3200.0       # 3000–3400 [M] `[AW-GSH23]`, le due canne insieme
+raffica_colpi = 30               # STIMA: ~0,55 s
+avvio_s = 0.05                   # STIMA: è un'arma a gas, parte subito
+fra_raffiche_s = 2.0             # STIMA
+
+[dotazione]
+colpi = 200                      # MiG-21bis e MiG-23 [M]
+riserva = 0
+ricarica_s = 1200.0              # a terra: STIMA 20 min
+
+[dispersione]
+cerchio_80_mrad = 6.0            # STIMA: non trovata
+
+[tiro]
+portata_utile_m = 800.0          # STIMA: più corta dell'M61 (900 m), la velocità iniziale è più bassa (715 contro 1030 m/s)
+canne = 1                        # le due canne stanno nella cadenza: per gli aerei il codice non usa questa chiave
+
+fonti = ["dossier 03 §5", "dossier 21 §1.1", "dossier 21 §1.3", "dossier 13 §3", "[AW-GSH23]", "[RUW-23]"]

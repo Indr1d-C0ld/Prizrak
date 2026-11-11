@@ -1,0 +1,65 @@
+# 3M9M3, il missile del 2K12 Kub-M3 (SA-6 «Gainful») dei reggimenti contraerei divisionali (915°, 901°, 1075°). Semiattivo:
+# il 1S91 «Straight Flush» scopre, insegue e illumina a onda continua fino all'impatto (data/radar/1s91.toml).
+# Nodo 84. Formato: data/armi/FORMATO.md. Fonti: dossier 32 §3.2, §9.1 e §9.2; dossier 13 §4.2.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+
+nome = "3M9M3"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1976"           # Kub-M3 [M] `[ENWIKI-KUB]`
+lanciatore = "rotaia"
+fumo = "visibile"
+massa_kg = 599.0                 # [A] `[ENWIKI-KUB]` (599 kg; 630 kg nella tabella delle versioni)
+massa_vuota_kg = 360.0           # STIMA [B]: carica di spinta e generatore di gas dello statoreattore ~240 kg
+diametro_m = 0.335               # [M] conoscenza consolidata
+lunghezza_m = 5.80               # [A] `[ENWIKI-KUB]`
+
+# Resistenza: forma STIMA [B], TARATA nel gioco (nodo 84) su Mach 2,8 [M] con le spinte del dossier: il blocco del 32 §3.2 aveva
+# 0,50 / 0,38 / 0,26 / 0,22 da Mach 1 in su e dava Mach 3,1–3,3. I Cd alti sono un numero di taratura: tengono lo statoreattore a spinta
+# costante sulla sua velocità. Misure (tools/armi/traiettorie.py, lancio da terra, bersaglio incontro a 250 m/s): massimo Mach 2,6–2,9
+# (895–940 m/s) secondo la quota; 15 km a 3000 m in 23 s; 25 km a 6000 m in 36 s, arrivo a Mach 2,0; 25 km a 1000 m in 37 s, arrivo a Mach 1,6
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.32, 0.34, 0.55, 0.48, 0.40, 0.38]
+
+# Spinta forte a propellente solido nella camera, poi statoreattore nella stessa camera (9D16K) [M] `[ENWIKI-KUB]`.
+# LO STATOREATTORE NEL FORMATO È UNA FASE DI SPINTA COSTANTE: la spinta vera dipende da velocità e quota, qui no (modello di gioco).
+# Durate: STIMA [B] (3–6 s di spinta forte e ~20 s di statoreattore sono i valori comuni). Spinte STIMA [B]
+[[fasi]]
+durata_s = 4.0
+spinta_n = 80000.0               # STIMA [B]
+
+[[fasi]]
+durata_s = 20.0
+spinta_n = 20000.0               # STIMA [B]: lo statoreattore, come spinta costante
+
+[guida]
+tipo = "sar"                     # semiattiva, illuminatore a onda continua del 1S91 [M] `[FM100-2-3]`
+illuminatore = "terra"
+emette = "illuminazione"
+aggancio = "prima"
+navigazione = 4.0                # STIMA [B]
+g_max = 18.0                     # STIMA [B]
+cercatore_cono_deg = 40.0        # STIMA [B]
+ritardo_guida_s = 1.0            # STIMA [B]
+portata_min_m = 4000.0           # Kub-M3: 4–25 km, 20–8000 m [M] `[ENWIKI-KUB]`
+portata_max_m = 25000.0
+quota_min_m = 20.0
+quota_max_m = 8000.0
+tempo_volo_max_s = 70.0          # «tempo di volo fino a 70 s» [M] `[ENWIKI-KUB]`
+inganno = ["chaff", "disturbo"]  # un DATO, come per i semiattivi della NATO: che cosa lo ingannerebbe
+
+[testata]
+# 56–59 kg a frammentazione [M] `[ENWIKI-KUB]`. TNT equivalente, CALCOLO [B] del 32 §3.2: C ≈ 20 kg, RE 1,1 → 22 kg
+tipo = "frammentazione"
+massa_esplosivo_kg = 22.0
+massa_testata_kg = 57.0
+esplosivo_kg = 20.0              # l'ipotesi [B] del calcolo, scritta come chiave per le schegge (nodo 74)
+involucro_kg = 37.0
+
+[spoletta]
+tipo = "prossimita"              # a contatto e di prossimità [M]
+raggio_m = 10.0                  # STIMA [B]
+armamento_s = 1.0                # STIMA: col ritardo della guida
+autodistruzione_s = 70.0         # il tempo di volo [M]
+
+fonti = ["dossier 32 §3.2", "dossier 32 §9.1", "dossier 32 §9.2", "dossier 13 §4.2", "dossier 16 §2.2", "[ENWIKI-KUB]", "[FM100-2-3]", "[DEWIKI-KREM]"]

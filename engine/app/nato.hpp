@@ -133,6 +133,10 @@ struct DatiSistema {
     double v_bersaglio_max = 1e9; // oltre, il sistema non riesce a tenerlo (armi a mano)
     double el_lancio_min_deg = 10.0;   // la rampa: il Nike parte quasi in verticale, il Patriot dal contenitore inclinato. STIMA
     bool ottica_di_riserva = false;    // il Roland: col radar spento o accecato punta con l'ottica, di giorno
+    // 0.84 (difese del Patto, app/patto.*): l'interrogatore IFF del sistema («kremniy», «parol», «entrambi», «nessuno»: dossier 32 §7) e la
+    // probabilità d'aprire il fuoco a vista in un incontro, di giorno e di notte (32 §8.5, PROPOSTA DI GIOCO). Lo scenario NATO non li usa
+    std::string iff = "nessuno";
+    double p_fuoco_giorno = -1.0, p_fuoco_notte = -1.0;   // < 0: non è un'arma «a vista», decide la catena
 };
 
 struct DatiCercatoreNato {   // i cercatori infrarossi NATO, nella forma di DatiMissileAA: STIMA tarate sulla firma del caccia di firma_ir.toml
@@ -154,6 +158,9 @@ struct DatiReparto {
     double intervallo_m = 150.0;
     bool faar = false;               // il reparto ha un radar d'allarme avanzato che avvisa le squadre per radio
     bool pronta_in_pace = true;      // SAM: in pace una batteria per battaglione è pronta in 5–20 min, le altre in ore (30 §8.2): queste non ci sono
+    std::string nazione;             // 0.84: «urss» o «rdt» (app/patto.*); vuota per la NATO
+    std::string iff;                 // 0.84: se non è vuoto vale al posto di quello del sistema (la squadra Igla-1 senza interrogatore)
+    bool solo_guerra = false;        // 0.84: i reparti di mobilitazione: ci sono solo in guerra
 };
 
 struct DatiNato {
@@ -206,6 +213,7 @@ struct PezzoNato {
     double reazione = 0.0;         // il tempo di reazione estratto per questo ingaggio
     bool a_secco_detto = false;
     int fuoco = -1;                // la raffica in corso: l'indice in fuoco()
+    std::string iff = "nessuno", nazione;   // 0.84: dal sistema e dal reparto
 };
 
 // Un missile NATO in volo, con chi lo guida
@@ -286,12 +294,23 @@ struct MondoNato {
     bool regola_083 = false;              // D56: la velocità minima di guida e il soffio con la durata
     double v_guida_min_mach = 1.0, jarrett_kg = 3175.0;
     bool prizrak_attacca = false;         // ha le baie aperte o ha appena sparato sopra un reparto: per i criteri visivi d'ostilità
+    // 0.84: il bersaglio di questo motore non è il Prizrak (le difese del Patto contro un aereo NATO che sconfina): `prizrak` e `ir` sono quell'aereo,
+    // nessun danno va al Prizrak, e l'esito lo decide chi legge gli eventi di scoppio. La classe infrarossa è quella che `ir` porta già
+    bool altro = false;
 };
 
 class ArmiNato {
 public:
     // Senza il file dello scenario non c'è niente: lancia std::runtime_error se il file c'è ed è sbagliato
-    ArmiNato(const std::string& dati, const Terreno& terreno, std::uint64_t seme, LivelloNato livello, const Sagome* sagome, const FirmeIR* firme, const DatiIrst* irst);
+    // `scenario`: il file di data/scenari. Dalla 0.84 lo stesso motore serve le difese del Patto (app/patto.*) con `patto_fulda.toml`
+    ArmiNato(const std::string& dati, const Terreno& terreno, std::uint64_t seme, LivelloNato livello, const Sagome* sagome, const FirmeIR* firme, const DatiIrst* irst,
+             const std::string& scenario = "nato_fulda.toml");
+    // 0.84: chi dà il permesso di sparare al posto dello schema NATO (la catena del Patto). Vuote: lo schema del 30 §8.2, come sempre
+    using PermessoPezzo = std::function<Permesso(int pezzo, bool a_vista, const MondoNato& m)>;
+    using PermessoCaccia = std::function<Permesso(const CacciaNato& c, const MondoNato& m)>;
+    void permessi(PermessoPezzo p, PermessoCaccia c) { permesso_pezzo_ = std::move(p), permesso_caccia_ = std::move(c); }
+    const DatiArma* arma_per_nome(const std::string& nome) const;   // dal nome scritto negli eventi
+    void abbandona() { missili_.clear(), proietti_.svuota(), di_chi_.clear(); }   // 0.84: il bersaglio non c'è più: ciò che è in volo si autodistrugge
 
     void passo(const MondoNato& m);
     SchemaNato& schema() { return schema_; }
@@ -390,6 +409,8 @@ private:
     std::uint64_t colpi_ = 0;
     double t_ = 0.0, t_spegni_ = 1e18, t_riaccendi_ = -1e18, arm_x_ = 0.0, arm_y_ = 0.0;
     int secondo_ = -1;
+    PermessoPezzo permesso_pezzo_;
+    PermessoCaccia permesso_caccia_;
 };
 
 double uniforme_nato(std::uint64_t seme, std::uint64_t a, std::uint64_t b);   // 0..1 da tre interi

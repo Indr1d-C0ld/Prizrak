@@ -1,6 +1,6 @@
 # 1S91 «Straight Flush», radar di tiro del 2K12 Kub. Dossier 13 §4.2: 4–25 km, quota 0,02–8 km. Portata di aggancio riferita a 5 m²: STIMA
 nome = "1S91"
-banda = "G"
+banda = "H"                      # nodo 84: era «G». Nelle lettere NATO 8 GHz è banda H/I (G = 4–6 GHz); la fonte dice «G/H» (dossier 32 §3.2). Solo il nome: f_ghz non si tocca
 f_ghz = 8.0
 r_rif_km = 60.0
 sigma_rif_m2 = 5.0
@@ -20,6 +20,7 @@ m_di_n = [2, 3]
 risoluzione_m = 150.0
 ssr_km = 60.0
 interrogatore = "sovietico"
+iff = "kremniy"                  # nodo 84: interrogatore 1S51 (Kremniy-2M) [M] (dossier 32 §7.1). Il caricatore di oggi non la legge
 potenza_picco_kw = 600.0
 guadagno_dbi = 35.0
 falsi_per_ora = 0.0

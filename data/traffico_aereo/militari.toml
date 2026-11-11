@@ -892,6 +892,10 @@ lento = true
 # --- I SAM d'armata e di divisione: chi accende il radar di tiro quando c'è un numero di combattimento a portata. Dossier 13 §4.2, §8.5; posizioni STIMA: le vere del 1986 non si sono trovate ---
 # In pace: fuoco solo con ordine dall'alto (§8.5, 4b): tracciano e la Beryoza li sente, ma lanciano solo dopo che il caccia ha già sparato, o in guerra.
 # L'esito è un esito: nessuna traiettoria (vincolo su guida e balistica). Tempo di volo e probabilità: STIMA
+# 0.84 (nodo 84, regola patto_084): queste quattro voci sono i SAM d'armata «un tempo e un esito» delle versioni fino alla 0.83, e servono solo ai
+# nastri di prima (per questo non si toccano: «Krug, Gotha» e «Krug, Sondershausen» per il 1986 sono sbagliati, dossier 32 §0.1 e §2.3). Dalla
+# 0.84 lo schieramento del 1986 (Buk a Gotha-Trügleben, Bad Langensalza, Meiningen e Mühlhausen; Kub a Ohrdruf, Weimar, Naumburg; Osa a Halle;
+# S-75 della RDT; il corto raggio), con le armi vere, sta in data/scenari/patto_fulda.toml, e con la regola accesa queste voci non sparano
 [[sam]]
 id = "KUB_OHRDRUF"
 nome = "Kub, Ohrdruf"

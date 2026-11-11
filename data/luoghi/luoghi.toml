@@ -5258,9 +5258,9 @@ lat = 50.949
 lon = 10.701
 rango = 2
 fazione = "patto"
-uso = "Gotha; un'altra fonte dà battaglioni ad Arnstadt, Meiningen e Saalfeld"
+uso = "Gotha; Buk dal 1985 (Krug fino al 1985); battaglioni nel 1988 a Gotha-Trügleben, Bad Langensalza, Meiningen e Mühlhausen"
 conf = "M"
-fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]"
+fonte = "en.wikipedia, 8th Guards Combined Arms Army, ordine di battaglia del 1988; la pagina avverte che altre fonti russe differiscono [M]; dossier 32 §2.3 (ww2.dk) [M]"
 segno = "sam_comando"
 
 [[luogo]]
@@ -5324,76 +5324,64 @@ fonte = "de.wikipedia, Landstreitkräfte der NVA, Distretto militare III: repart
 segno = "sam_comando"
 
 [[luogo]]
-nome = "51ª brigata contraerea"
+nome = "FRR-51 «Werner Lamberz»"
 tipo = "sam"
 lat = 51.12
 lon = 11.18
 rango = 2
 fazione = "patto"
-uso = "RDT, comando a Sprötau"
+uso = "RDT, reggimento S-75 con comando a Sprötau (GGS-51); 51ª brigata dall'1/12/1988"
 conf = "M"
-fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]; dossier 32 §2.4 (frr-51.de, de.wikipedia) [M]"
 segno = "sam_comando"
 
 [[luogo]]
-nome = "FRA 5123 Seeberg"
+nome = "FRA-513 Seebergen"
 tipo = "sam"
 lat = 50.9223
 lon = 10.7885
 rango = 2
 fazione = "patto"
-uso = "RDT, S-75 presso Gotha; FRA 193 dal 1974, FRA 513 dal 1980, numero 5123 dal 1988"
+uso = "RDT, S-75 Volkhov presso Gotha; FRA 193 dal 1974, FRA-513 dal 1980, numero 5123 dal 1988"
 conf = "M"
 fonte = "waymarking, posizione missilistica di Seeberg [M]; pianta a sei rampe: mil-airfields, Kroppen [B]"
 pianta = "s75"
 segno = "sam"
 
 [[luogo]]
-nome = "FRA 5121 Dietersdorf"
+nome = "FRA-511 Dietersdorf"
 tipo = "sam"
-lat = 51.48
-lon = 10.87
+lat = 51.52
+lon = 11.056
 rango = 3
 fazione = "patto"
-uso = "RDT, 51ª brigata; posizione: il paese, ambigua"
-conf = "B"
-fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+uso = "RDT, FRR-51, S-75 Volkhov; Südharz; numero 5121 dal 1988"
+conf = "M"
+fonte = "dossier 32 §2.4: de.wikipedia dalle carte del FRR-51 [M]"
 segno = "sam"
 
 [[luogo]]
-nome = "FRA 5122 Blankenburg"
+nome = "FRA-512 Blankenburg"
 tipo = "sam"
-lat = 50.68
-lon = 11.27
+lat = 51.216
+lon = 10.77
 rango = 3
 fazione = "patto"
-uso = "RDT, 51ª brigata; posizione: il paese, ambigua"
-conf = "B"
-fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+uso = "RDT, FRR-51, S-75 Volkhov; presso Bad Langensalza; numero 5122 dal 1988"
+conf = "M"
+fonte = "dossier 32 §2.4: de.wikipedia dalle carte del FRR-51 [M]"
 segno = "sam"
 
 [[luogo]]
-nome = "FRA 5124 Remda"
+nome = "FRA-514 Remda"
 tipo = "sam"
-lat = 50.76
-lon = 11.22
+lat = 50.781
+lon = 11.209
 rango = 3
 fazione = "patto"
-uso = "RDT, 51ª brigata; posizione: il paese"
-conf = "B"
-fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
-segno = "sam"
-
-[[luogo]]
-nome = "FRA 5125 Eckolstädt"
-tipo = "sam"
-lat = 51.03
-lon = 11.57
-rango = 3
-fazione = "patto"
-uso = "RDT, 51ª brigata; posizione: il paese"
-conf = "B"
-fonte = "en.wikipedia, Air Forces of the National People's Army: reparto e città [M]"
+uso = "RDT, FRR-51, S-75 Volkhov; presso Rudolstadt; numero 5124 dal 1988"
+conf = "M"
+fonte = "dossier 32 §2.4: carta della 1ª divisione di difesa aerea [M]"
 segno = "sam"
 
 [[toponimo]]

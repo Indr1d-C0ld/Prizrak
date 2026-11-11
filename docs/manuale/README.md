@@ -46,5 +46,7 @@ Volume 1 alla 0.83.0: il capitolo 10, §10.12 (le contromisure), il tasto nuovo 
 
 Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.83.0 (le contromisure dell'epoca), il capitolo 5 (la difesa aerea NATO) alla 0.82.0, coi reparti e le armi del 1986 e le regole d'ingaggio in pace.
 
-Il programma delle armi continua col nodo 84 (difese e armi amiche). Gli indici dei volumi elencano tutti i capitoli previsti con le loro
+**Alla 0.84.0, 11/11/2026** (nodo 84, difese e armi amiche: i reparti sovietici e della RDT del 1986 con le armi a traiettoria vera, la catena del servizio di pace con Wünsdorf, che è una PROPOSTA DI GIOCO dichiarata, il piano della sortita che protegge il Prizrak e il fuoco amico come rischio; nessun tasto nuovo e nessuna spia nuova): volume 1, capitolo 10, **§10.13** (nuovo) con §10.7, §10.8 e §10.10 aggiornati, e capitolo 12, §12.1.1 e §12.5 (la riga del fuoco amico nel debriefing); volume 2, capitolo E4, **§E4.10** (nuovo) con note nei §E4.2 e §E4.3.8, e A1, §A1.3.8 (la regola `patto_084`); volume 3, capitolo 5, sezione nuova «Dall'altra parte: la difesa aerea del Patto davanti a Fulda nel 1986», e capitolo 7, §7.3 (gli stati); il glossario e i tre indici.
+
+Gli indici dei volumi elencano tutti i capitoli previsti con le loro
 fonti.

@@ -1,0 +1,67 @@
+# V-759, il missile più recente dell'S-75M «Volkhov» (SA-2 «Guideline») del FRR-51 della NVA. Guida a comando radio: il radar di tiro
+# SNR-75 «Fan Song» (data/radar/snr75.toml) insegue bersaglio e missile e manda i comandi. Sotto i 100 m non ingaggia.
+# Nodo 84. Formato: data/armi/FORMATO.md. Fonti: dossier 32 §3.7, §9.1 e §9.2; dossier 13 §4.2.
+# Confidenza [A]/[M]/[B]; STIMA = valore di gioco, non dato storico. Modello di gioco (docs/07 §2).
+#
+# Lo stadio di spinta che si stacca non è nel formato: qui le due fasi sono lo stadio di spinta e il motore a liquido, e la massa cala
+# lineare dal lancio al secondo stadio vuoto (32 §3: «la massa vuota è quella dello stadio che resta»).
+
+nome = "V-759"
+tipo = "missile"
+famiglia = "superficie_aria"
+data_servizio = "1975"           # «negli anni '70» [M] dossier 13 §4.2: l'anno è STIMA [B]
+lanciatore = "rotaia"            # rampa SM-90 a un missile [M]
+fumo = "visibile"
+massa_kg = 2406.0                # [M] `[ENWIKI-S75]`
+massa_vuota_kg = 900.0           # STIMA [B]: il secondo stadio vuoto con la testata; lo stadio di spinta cade a ~4,5 s
+diametro_m = 0.50                # [M]; per la resistenza del primo tratto conterebbe 0,654 (STIMA: si trascura)
+lunghezza_m = 10.81              # [M]
+
+# Resistenza: forma STIMA [B] del dossier 32 §3.7, SENZA RITOCCHI: con le spinte del dossier dà già ~Mach 3 [M]. Misure (tools/armi/
+# traiettorie.py, lancio da terra, bersaglio incontro a 250 m/s): massimo Mach 3,0 (950 m/s) a fine motore; 30 km a 10 000 m in 43 s;
+# 43 km a 15 000 m in 64 s, arrivo a Mach 2,0; 56 km a 20 000 m in 90 s, arrivo a Mach 1,6
+cd_mach = [0.0, 0.8, 1.0, 1.2, 2.0, 3.0]
+cd = [0.30, 0.32, 0.48, 0.38, 0.26, 0.22]
+
+[[fasi]]                         # lo stadio di spinta a propellente solido
+durata_s = 4.5                   # [M] 4–5 s `[ENWIKI-S75]`
+spinta_n = 300000.0              # STIMA [B]
+
+[[fasi]]                         # il motore a liquido
+durata_s = 22.0                  # [M] ~22 s `[ENWIKI-S75]`
+spinta_n = 40000.0               # STIMA [B]
+
+[guida]
+# `comando_sar` come il Nike Hercules: nel codice (engine/app/nato_armi.cpp, `riferimento`) vuol dire che CHI PUNTA DA TERRA DEVE TENERE
+# IL BERSAGLIO per tutto il volo; con `operatore = "radar"` chi punta è il radar d'inseguimento. Non c'è autoguida finale: il nome della
+# chiave è quello del formato. Il dossier scriveva «comando»
+tipo = "comando_sar"
+operatore = "radar"              # l'SNR-75 [A]
+emette = "comando"
+aggancio = "prima"
+navigazione = 3.0                # per il comando: guadagno della legge di gioco, STIMA
+g_max = 12.0                     # STIMA [B]: molto meno in quota
+cercatore_cono_deg = 180.0       # non ha un cercatore: il riferimento viene dal radar a terra (come il Nike)
+ritardo_guida_s = 3.0            # STIMA [B]: la guida comincia verso lo stacco del primo stadio
+portata_min_m = 6000.0           # [M]
+portata_max_m = 56000.0          # [M] V-759: 6–56 km; la scheda del FRR-51 dà 7–43 km
+quota_min_m = 100.0              # [M]
+quota_max_m = 30000.0            # [M]
+tempo_volo_max_s = 95.0          # STIMA [B], RITOCCATA al nodo 84 (il dossier dava 70 s): i 56 km [M] vogliono 90 s; in 70 s arriva a 45 km
+inganno = ["disturbo", "chaff"]  # un DATO: «inefficace contro il disturbo e in basso» [M] `[FM100-2-3]`
+
+[testata]
+# 197–201 kg a frammentazione [M] `[ENWIKI-S75]`. TNT equivalente, CALCOLO [B] del 32 §3.7: esplosivo ~110 kg, RE 1,1 → 120 kg
+tipo = "frammentazione"
+massa_esplosivo_kg = 120.0
+massa_testata_kg = 197.0
+esplosivo_kg = 110.0             # l'ipotesi [B] del calcolo, scritta come chiave per le schegge (nodo 74)
+involucro_kg = 87.0
+
+[spoletta]
+tipo = "prossimita"              # di prossimità, a contatto e a comando [M]
+raggio_m = 40.0                  # STIMA [B]; il raggio letale di ~65 m a bassa quota [M] va nella tabella di danno
+armamento_s = 3.0                # STIMA: col ritardo della guida
+autodistruzione_s = 95.0         # STIMA [B]: il tempo di volo massimo
+
+fonti = ["dossier 32 §3.7", "dossier 32 §9.1", "dossier 32 §9.2", "dossier 13 §4.2", "dossier 16 §2.2", "[ENWIKI-S75]", "[FRR51-S75W]", "[FM100-2-3]"]

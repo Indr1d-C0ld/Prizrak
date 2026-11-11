@@ -231,6 +231,9 @@ void VoloProva::contromisure_dopo(double dt) {
         if (nato_)
             for (const MissileNato& q : nato_->missili())
                 if (brucia(q.o)) fiamma({q.o.x, q.o.y, q.o.z}, vero, settore);
+        if (patto_)   // 0.84: anche la fiamma d'un missile dei nostri
+            for (const MissileNato& q : patto_->armi().missili())
+                if (brucia(q.o)) fiamma({q.o.x, q.o.y, q.o.z}, vero, settore);
         if (difesa_)
             for (const MissileHawk& q : difesa_->missili())
                 if (brucia(q.o)) fiamma({q.o.x, q.o.y, q.o.z}, vero, settore);
