@@ -173,6 +173,9 @@ public:
         int posizioni = 0, iniziale = 0;
     };
     static const std::vector<ElementoPannello>& elementi();
+    // 0.83.1: la tabella com'era fino alla 0.83.0, prima che le scritte dei pannelli fossero rimesse in ordine e alcuni comandi spostati. I clic
+    // stanno sul nastro come punti dello schermo: i nastri di prima si rigiocano con questa (regola pannelli_0831), e ogni clic cade sul comando d'allora
+    static const std::vector<ElementoPannello>& elementi_0830();
     // Il comando sotto il punto; id vuoto se non ce n'è. La «manetta» ha nel valore la posizione, 0–1; un rotante ha −1 o +1: da quale parte del centro è il clic.
     // Per i tasti sulle impugnature, che si muovono con loro, serve sapere dove sono le manette
     struct ComandoPannello {
@@ -181,7 +184,35 @@ public:
         TipoElemento tipo = TipoElemento::strumento;
         Rettangolo r{};
     };
-    ComandoPannello comando_sotto(std::string_view vista, int x, int y, const StrumentiVolo* s = nullptr) const;
+    // `tabella_0830`: con la tabella e le manette d'allora (elementi_0830), per i nastri di prima della 0.83.1
+    ComandoPannello comando_sotto(std::string_view vista, int x, int y, const StrumentiVolo* s = nullptr, bool tabella_0830 = false) const;
+
+    // --- l'impaginazione delle scritte dei pannelli (0.83.1, catalogo I12) ---
+    // Ogni scritta che disegna() mette su un pannello passa da un solo punto, che ne calcola il riquadro; impagina() rifà lo stesso percorso senza
+    // disegnare e restituisce i riquadri, perché una prova possa dire che nessuna scritta esce dal suo gruppo o ne tocca un'altra
+    // (test/prove_pannelli_scritte.cpp). Le regole stanno in testa a grafica/src/cockpit.cpp
+    struct RiquadroPannello {
+        // gruppo: la cornice bianca di un gruppo; titolo: il suo nome, nell'interruzione della linea; didascalia: il nome di un comando, sopra o
+        // sotto; posizione: una posizione di un selettore rotante, sull'arco; scritta: ogni altra scritta sul fondo del pannello; lettura: una
+        // scritta dentro un comando (il testo di un pulsante, di un display, di una lampada); interna: le cifre delle scale dentro uno strumento;
+        // comando: un selettore, o un comando che contiene una scritta
+        enum class Genere : std::uint8_t { gruppo, titolo, didascalia, posizione, scritta, lettura, interna, comando };
+        Genere genere = Genere::scritta;
+        std::string pannello;   // la zona del telaio
+        std::string testo;      // la scritta; per un comando che cos'è («selettore», «pulsante», «display», «lampada»)
+        Rettangolo r;           // per una scritta tutto l'inchiostro, con l'ombra se c'è
+        int gruppo = -1;        // l'indice del riquadro del suo gruppo; −1: sta direttamente sul pannello
+        int dentro = -1;        // per una lettura: l'indice del comando che la contiene
+        int selettore = -1;     // per una posizione: l'indice del suo selettore
+        int riga = 0;           // per una didascalia: +1 sotto il comando, −1 sopra
+        // per un selettore: centro, raggio della manopola, raggio dell'arco delle posizioni e angolo della tacca (gradi, 0 in alto, positivo a
+        // destra); per una posizione: l'àncora sull'arco e il suo angolo
+        int cx = 0, cy = 0, raggio = 0, arco = 0;
+        double angolo = 0.0;
+    };
+    // I riquadri delle scritte e dei comandi della vista in questo stato. Con `nuda`, lì si disegna la vista senza nessuna scritta: sotto il
+    // riquadro di una scritta ci dev'essere solo il fondo
+    std::vector<RiquadroPannello> impagina(std::string_view vista, const StrumentiVolo& s, Tela* nuda = nullptr) const;
     // Il pannello sotto il punto, per l'aiuto: vuoto sul mondo, sull'HUD, sulla carta e sugli schermi, dove un cartellino starebbe davanti a quel che si guarda
     std::string pannello_sotto(std::string_view vista, int x, int y) const;
 
@@ -202,6 +233,7 @@ private:
         Sguardo sguardo;
     };
     const Vista* vista(std::string_view id) const;
+    void disegna_vista(Tela& t, std::string_view vista, const StrumentiVolo& s, std::vector<RiquadroPannello>* riquadri, bool senza_scritte) const;
 
     std::vector<Vista> viste_;
     Calotta calotta_;

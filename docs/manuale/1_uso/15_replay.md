@@ -102,7 +102,7 @@ di secondi); andare avanti è più rapido.
 ## 15.4 Il cockpit nel replay
 
 Con `F1`, `F2`, `F3`, `F5`–`F9` guardate il volo da quella vista, con tutti gli strumenti, gli MFD e le pagine come li teneva il
-pilota. La carta `F3` però mostra sempre tutto il teatro. Guardare altrove non cambia il volo: i clic sul nastro valgono nella vista in cui il pilota li ha fatti. Con `G` seguite
+pilota. La carta `F3` però mostra sempre tutto il teatro. Guardare altrove non cambia il volo: i clic sul nastro valgono nella vista in cui il pilota li ha fatti, e sul comando che stava lì quando il nastro è stato registrato (alla 0.83.1 alcuni comandi dei pannelli hanno cambiato posto: capitolo 2, §2.9.1). Con `G` seguite
 proprio la vista del pilota, con i suoi cambi e i suoi ingrandimenti.
 
 ## 15.5 Riprendere da un istante

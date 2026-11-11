@@ -199,13 +199,13 @@ TEST_CASE("cockpit: gli strumenti seguono i valori") {
         {"Ekran", "frontale", [](StrumentiVolo& s) { s.ekran = "GENERATORE 1"; }, {4, 302, 250, 9}},
         {"spia pericolo", "frontale", [](StrumentiVolo& s) { s.spia_pericolo = true; }, {262, 302, 56, 9}},
         {"pagina dell'MFD", "frontale", [](StrumentiVolo& s) { s.mfd_acceso[0] = 3; }, {176, 340, 128, 11}},
-        {"giri", "basso", [](StrumentiVolo& s) { s.giri[1] = 40; }, {166, 270, 62, 62}},
-        {"temperatura", "basso", [](StrumentiVolo& s) { s.temperatura_gas[0] = 450; }, {228, 270, 62, 62}},
-        {"carrello", "basso", [](StrumentiVolo& s) { s.carrello_giu = true; }, {6, 338, 148, 48}},
+        {"giri", "basso", [](StrumentiVolo& s) { s.giri[1] = 40; }, {166, 266, 62, 62}},   // 0.83.1: i due quadranti quattro punti più su
+        {"temperatura", "basso", [](StrumentiVolo& s) { s.temperatura_gas[0] = 450; }, {228, 266, 62, 62}},
+        {"carrello", "basso", [](StrumentiVolo& s) { s.carrello_giu = true; }, {6, 344, 148, 43}},   // 0.83.1: il gruppo CARRELLO è sei punti più giù
         {"orologio", "basso", [](StrumentiVolo& s) { s.ore = 9; s.minuti = 5; }, {497, 329, 47, 47}},
         {"bussola", "basso", [](StrumentiVolo& s) { s.bussola_deg = 92; }, {561, 339, 62, 24}},
-        {"baie", "basso", [](StrumentiVolo& s) { s.baie_modo = 1; }, {85, 272, 34, 46}},
-        {"sportello", "basso", [](StrumentiVolo& s) { s.sportello_modo = 2; }, {123, 266, 32, 46}},
+        {"baie", "basso", [](StrumentiVolo& s) { s.baie_modo = 1; }, {100, 278, 21, 21}},   // 0.83.1: la manopola a 110, 46
+        {"sportello", "basso", [](StrumentiVolo& s) { s.sportello_modo = 2; }, {44, 311, 104, 11}},   // 0.83.1: le tre spie in riga
         {"manette", "console_s", [](StrumentiVolo& s) { s.manetta[0] = 0.2; }, {40, 140, 150, 300}},
         {"postbruciatore", "console_s", [](StrumentiVolo& s) { s.postbruciatore[1] = true; }, {40, 140, 150, 300}},
         {"cartucce", "console_s", [](StrumentiVolo& s) { s.ppr = 6; }, {318, 276, 72, 12}},

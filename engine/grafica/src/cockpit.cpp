@@ -191,20 +191,93 @@ public:
     }
     void ritaglia(int x0, int y0, int x1, int y1) { t_.imposta_ritaglio({x0, y0, x1 - x0, y1 - y0}); }
     void senza_ritaglio() { t_.togli_ritaglio(); }
-    void scrivi(const Carattere& c, int x, int y, std::string_view s, int col, Allinea a = Allinea::sinistra,
-                int ombra = -1) {
+    // --- l'impaginazione delle scritte (0.83.1): ogni scritta dei pannelli passa di qui ---
+    using Riquadro = Cockpit::RiquadroPannello;
+    using Genere = Riquadro::Genere;
+    std::vector<Riquadro>* riquadri = nullptr;   // dove lasciare i riquadri (Cockpit::impagina); nullptr: si disegna e basta
+    bool senza_scritte = false;                  // le scritte si misurano ma non si disegnano
+    int interne = 0;                             // > 0: si sta disegnando l'interno di uno strumento, e le sue cifre sono «interne»
+
+    void apri_pannello(std::string_view zona) {
+        pannello_ = zona;
+        gruppo_ = -1;
+    }
+    // Un riquadro che non è una scritta: un gruppo, un selettore, un comando che contiene una scritta. L'indice, o −1 se non si registra
+    int registra(Genere g, const Rettangolo& r, std::string_view che) {
+        if (!riquadri) return -1;
+        Riquadro q;
+        q.genere = g, q.pannello = pannello_, q.testo = che, q.r = r, q.gruppo = g == Genere::gruppo ? -1 : gruppo_;
+        riquadri->push_back(std::move(q));
+        if (g == Genere::gruppo) gruppo_ = static_cast<int>(riquadri->size()) - 1;
+        return static_cast<int>(riquadri->size()) - 1;
+    }
+    Riquadro* riquadro(int i) { return riquadri && i >= 0 ? &(*riquadri)[static_cast<std::size_t>(i)] : nullptr; }
+    // Il rettangolo dell'inchiostro di una scritta messa in (x, y) con quell'allineamento, più un punto a destra e in basso se ha l'ombra
+    static Rettangolo riquadro_scritta(const Carattere& c, int x, int y, std::string_view s, Allinea a, bool ombra) {
+        if (a == Allinea::destra) x -= c.misura(s);
+        else if (a == Allinea::centro) x -= c.misura(s) / 2;
+        const Carattere::Ingombro i = c.ingombro(s);
+        if (i.w <= 0) return {x, y, 0, 0};
+        return {x + i.dx, y + i.dy, i.w + (ombra ? 1 : 0), i.h + (ombra ? 1 : 0)};
+    }
+    // Scrive e registra. `dentro`: il comando che contiene la scritta (allora è una lettura). Restituisce l'indice del riquadro, o −1
+    int scrivi(const Carattere& c, int x, int y, std::string_view s, int col, Allinea a = Allinea::sinistra, int ombra = -1,
+               Genere g = Genere::scritta, int dentro = -1) {
+        int indice = -1;
+        if (riquadri && !s.empty()) {
+            Riquadro q;
+            q.genere = interne > 0 ? Genere::interna : dentro >= 0 ? Genere::lettura : g;
+            q.pannello = pannello_, q.testo = s, q.r = riquadro_scritta(c, x, y, s, a, ombra >= 0), q.gruppo = gruppo_, q.dentro = dentro;
+            if (q.r.w > 0) {
+                riquadri->push_back(std::move(q));
+                indice = static_cast<int>(riquadri->size()) - 1;
+            }
+        }
+        if (senza_scritte) return indice;
         if (ombra >= 0) c.disegna(t_, x, y, s, u8(col), a, u8(ombra));
         else c.disegna(t_, x, y, s, u8(col), a);
+        return indice;
     }
 
 private:
     Tela& t_;
+    std::string pannello_;
+    int gruppo_ = -1;
 
 public:
     const Fonti& f;
 };
 
 // --- comandi di pannello (pannelli.py) ---
+//
+// LE REGOLE DELLE SCRITTE DEI PANNELLI (correzione 0.83.1, catalogo I12). Valgono per ogni pannello di ogni vista, anche per quelli che verranno;
+// le controlla test/prove_pannelli_scritte.cpp sui riquadri di Cockpit::impagina, in ogni posizione dei selettori e con ogni spia accesa.
+//   1. Una scritta sta dentro la cornice del suo gruppo (o del pannello, se non ha gruppo) con almeno MARGINE_GRUPPO punti liberi dalla linea.
+//   2. Una scritta non tocca niente: fra il suo inchiostro (ombra compresa) e un'altra scritta, un comando, una spia, una linea o il titolo
+//      resta almeno DISTACCO punto libero. Una scritta dentro un comando (pulsante, display, lampada) sta tutta dentro, a un punto dal bordo.
+//   3. Le posizioni di un selettore rotante stanno su un arco attorno alla manopola, tutte allo stesso raggio (ARCO_SELETTORE punti oltre il
+//      bordo: tre di tacca, due liberi, e al sesto comincia la scritta), ancorate dal lato giusto: a destra della manopola cominciano sull'arco, a sinistra ci finiscono, in
+//      cima sono centrate; la tacca della manopola punta la posizione scritta (selettore()).
+//   4. Le didascalie dei comandi d'una riga stanno sulla stessa linea: ogni pannello dichiara le sue righe (Riga) e i comandi ci si mettono.
+//      Il nome d'una leva sta sopra, quello d'un selettore, d'uno strumento o d'una spia sotto.
+//   5. Una parola ha una sola abbreviazione in tutta la cabina, la stessa dell'appendice B del manuale; dove c'è posto si scrive intera.
+//   6. Una scritta che non ci sta non si rimpicciolisce e non si tronca: si sposta o si allarga il comando o il gruppo, o si abbrevia (regola 5).
+//   7. Una scritta non cambia posto con lo stato del comando (il coperchio d'una leva protetta si apre sotto la didascalia, non sopra).
+// Chi aggiunge un pannello scrive con scritta(), didascalia(), selettore(), leva(), pulsante(), display(), spia_*(): passano tutte da
+// Pennello::scrivi, che registra il riquadro. Se si spostano dei comandi, la tabella di Cockpit::elementi() segue il disegno; quella d'allora
+// resta in elementi_0830() per i nastri di prima.
+constexpr int MARGINE_GRUPPO = 2, DISTACCO = 1, ARCO_SELETTORE = 6;
+constexpr int R_SELETTORE = 8, R_SELETTORE_GRANDE = 11;   // le due misure di manopola
+
+using Genere = Cockpit::RiquadroPannello::Genere;
+
+// Una riga di comandi: la quota dei comandi e le due linee delle didascalie (la sommità delle maiuscole), sopra e sotto
+struct Riga {
+    int y, sopra, sotto;
+};
+// La riga di serie attorno a leve e selettori: didascalia sopra a 21 punti dal centro (a 29 se nella riga c'è una leva col coperchio, che si
+// apre fra la leva e la scritta), sotto a 14; `giu`: di quanto scende la linea di sotto (le manopole grandi)
+constexpr Riga riga(int y, bool coperchio = false, int giu = 0) { return {y, y - (coperchio ? 29 : 21), y + 14 + giu}; }
 
 void pannello(Pennello& p, int x, int y, int w, int h, bool turchese = false) {
     const int base = turchese ? TURCHESE : SUKHOI;
@@ -216,26 +289,36 @@ void pannello(Pennello& p, int x, int y, int w, int h, bool turchese = false) {
 // Gruppo contornato di bianco col titolo nell'interruzione della linea; `fondo` è quello del pannello
 void gruppo(Pennello& p, int x, int y, int w, int h, std::string_view titolo, int fondo = SUKHOI + 2) {
     p.cornice(x, y, w, h, LINEA_GRUPPO);
-    p.riempi(x + 6, y - 1, p.f.b7.misura(titolo) + 6, 3, fondo);
-    p.scrivi(p.f.b7, x + 9, y - 3, titolo, CREMA, Allinea::sinistra, OMBRA);
+    p.riempi(x + 6, y - 1, p.f.b7.misura(titolo) + 7, 3, fondo);
+    p.registra(Genere::gruppo, {x, y, w, h}, titolo);
+    p.scrivi(p.f.b7, x + 9, y - 3, titolo, CREMA, Allinea::sinistra, OMBRA, Genere::titolo);
 }
 
-void scritta(Pennello& p, int x, int y, std::string_view testo, Allinea a = Allinea::centro) {
-    p.scrivi(p.f.b7, x, y, testo, CREMA, a, OMBRA);
+int scritta(Pennello& p, int x, int y, std::string_view testo, Allinea a = Allinea::centro) {
+    return p.scrivi(p.f.b7, x, y, testo, CREMA, a, OMBRA);
 }
+
+// La didascalia di un comando, centrata sulla sua x: `verso` −1 sopra, +1 sotto
+void didascalia(Pennello& p, int x, int y, std::string_view testo, int verso) {
+    if (auto* q = p.riquadro(p.scrivi(p.f.b7, x, y, testo, CREMA, Allinea::centro, OMBRA, Genere::didascalia))) q->riga = verso;
+}
+void sopra(Pennello& p, int x, const Riga& r, std::string_view testo) { didascalia(p, x, r.sopra, testo, -1); }
+void sotto(Pennello& p, int x, const Riga& r, std::string_view testo) { didascalia(p, x, r.sotto, testo, +1); }
 
 enum class Coperchio { nessuno, aperto, chiuso };
 
-// Levetta vista da davanti: base tonda e leva verso l'alto o il basso; coperchio rosso se protetta
-void leva(Pennello& p, int x, int y, bool su, std::string_view alto = "", std::string_view basso = "",
+// Levetta vista da davanti: base tonda e leva verso l'alto o il basso; coperchio rosso se protetta. Aperto, il coperchio sta ribaltato sopra la
+// leva, sotto la didascalia: la scritta resta dov'è
+void leva(Pennello& p, int x, const Riga& r, bool su, std::string_view alto = "", std::string_view basso = "",
           Coperchio protetto = Coperchio::nessuno) {
+    const int y = r.y;
     if (protetto == Coperchio::chiuso) {
         p.riempi(x - 6, y - 11, 13, 22, ROSSI + 2);
         p.cornice(x - 6, y - 11, 13, 22, ROSSI + 3);
         p.linea(x - 4, y - 9, x + 4, y - 9, ROSSI + 3);
     } else if (protetto == Coperchio::aperto) {
-        p.riempi(x - 6, y - 25, 13, 11, ROSSI + 2);
-        p.cornice(x - 6, y - 25, 13, 11, ROSSI + 3);
+        p.riempi(x - 6, y - 19, 13, 6, ROSSI + 2);
+        p.cornice(x - 6, y - 19, 13, 6, ROSSI + 3);
     }
     if (protetto != Coperchio::chiuso) {
         p.disco(x, y, 4, NERI + 1);
@@ -244,32 +327,43 @@ void leva(Pennello& p, int x, int y, bool su, std::string_view alto = "", std::s
         p.riempi(x - 1, std::min(y, y + d * 9), 3, 10, NERI + 5);
         p.disco(x, y + d * 9, 2, NERI + 7);
     }
-    if (!alto.empty()) scritta(p, x, protetto != Coperchio::aperto ? y - 21 : y - 34, alto);
-    if (!basso.empty()) scritta(p, x, y + 14, basso);
+    if (!alto.empty()) sopra(p, x, r, alto);
+    if (!basso.empty()) sotto(p, x, r, basso);
 }
 
-// Selettore rotante a barra con le posizioni scritte attorno
-void selettore(Pennello& p, int x, int y, int r, const std::vector<std::string_view>& posizioni, int scelto,
+// Selettore rotante a barra con le posizioni scritte attorno, sull'arco a ARCO_SELETTORE punti dal bordo. L'àncora di una posizione è il punto
+// dell'arco al suo angolo: la scritta ci comincia se sta a destra, ci finisce se sta a sinistra, ci sta centrata sopra se è in cima (entro 15°
+// dalla verticale), e in altezza scivola con l'angolo, tutta sopra l'àncora in cima e centrata ai fianchi. Il titolo va sulla linea di sotto
+void selettore(Pennello& p, int x, const Riga& rg, int r, const std::vector<std::string_view>& posizioni, int scelto,
                std::string_view titolo = "", double a0 = -120, double a1 = 120) {
-    const int n = static_cast<int>(posizioni.size());
-    const auto angolo = [&](int i) { return rad(a0 + (a1 - a0) * i / std::max(n - 1, 1)); };
+    const int y = rg.y, n = static_cast<int>(posizioni.size()), arco = r + ARCO_SELETTORE;
+    const auto gradi = [&](int i) { return a0 + (a1 - a0) * i / std::max(n - 1, 1); };
+    const int k = std::clamp(scelto, 0, n - 1);
+    const int io = p.registra(Genere::comando, {x - r, y - r, 2 * r + 1, 2 * r + 1}, "selettore");
+    if (auto* q = p.riquadro(io)) q->cx = x, q->cy = y, q->raggio = r, q->arco = arco, q->angolo = gradi(k);
     for (int i = 0; i < n; ++i) {
-        const double a = angolo(i);
-        p.linea(x + std::sin(a) * (r + 1), y - std::cos(a) * (r + 1), x + std::sin(a) * (r + 3),
-                y - std::cos(a) * (r + 3), CREMA);
-        const double tx = x + std::sin(a) * (r + 9), ty = y - std::cos(a) * (r + 9) - 3;
-        p.scrivi(p.f.b7, arr(tx), arr(ty), posizioni[static_cast<std::size_t>(i)], CREMA, Allinea::centro);
+        const double a = rad(gradi(i)), sa = std::sin(a), ca = std::cos(a);
+        p.linea(x + sa * (r + 1), y - ca * (r + 1), x + sa * (r + 3), y - ca * (r + 3), CREMA);
+        const std::string_view testo = posizioni[static_cast<std::size_t>(i)];
+        if (testo.empty()) continue;
+        const int ax = arr(x + sa * arco), ay = arr(y - ca * arco);
+        const Carattere::Ingombro ink = p.f.b7.ingombro(testo);
+        // l'inchiostro, non l'avanzamento: la prima colonna accesa sull'àncora a destra, l'ultima a sinistra
+        const int tx = std::abs(sa) < 0.26 ? ax - (ink.w - 1) / 2 - ink.dx : sa > 0 ? ax - ink.dx : ax - ink.w + 1 - ink.dx;
+        const int ty = arr(ay - p.f.b7.altezza() / 2.0 - ca * p.f.b7.altezza() / 2.0);
+        if (auto* q = p.riquadro(p.scrivi(p.f.b7, tx, ty, testo, CREMA, Allinea::sinistra, -1, Genere::posizione)))
+            q->selettore = io, q->cx = ax, q->cy = ay, q->angolo = gradi(i);
     }
     p.disco(x, y, r, NERI + 1);
     p.cerchio(x, y, r, NERI + 3);
-    const double a = angolo(std::clamp(scelto, 0, n - 1));
+    const double a = rad(gradi(k));
     for (int o = -1; o <= 1; ++o) {
         const double ox = std::cos(a) * o, oy = std::sin(a) * o;
         p.linea(x - std::sin(a) * (r - 2) + ox, y + std::cos(a) * (r - 2) + oy, x + std::sin(a) * (r - 2) + ox,
                 y - std::cos(a) * (r - 2) + oy, NERI + 4);
     }
     p.linea(x, y, x + std::sin(a) * (r - 1), y - std::cos(a) * (r - 1), NERI + 7);
-    if (!titolo.empty()) scritta(p, x, y + r + 6, titolo);
+    if (!titolo.empty()) sotto(p, x, rg, titolo);
 }
 
 void pulsante(Pennello& p, int x, int y, int w, int h, std::string_view testo, bool acceso = false,
@@ -285,22 +379,36 @@ void pulsante(Pennello& p, int x, int y, int w, int h, std::string_view testo, b
     } else {
         p.smusso(x, y, w, h, NERI + 4, NERI, acceso ? spia(colore, ACCESO) : NERI + 2);
     }
-    p.scrivi(p.f.b7, x + w / 2, y + h / 2 - 3, testo, acceso ? NERI : CREMA, Allinea::centro);
+    if (testo.empty()) return;
+    const int io = p.registra(Genere::comando, {x, y, w, h}, "pulsante");
+    p.scrivi(p.f.b7, x + w / 2, y + h / 2 - 3, testo, acceso ? NERI : CREMA, Allinea::centro, -1, Genere::lettura, io);
 }
 
-void spia_tonda(Pennello& p, int x, int y, int colore, bool acceso, std::string_view testo = "", bool sotto = true) {
+void spia_tonda(Pennello& p, int x, int y, int colore, bool acceso) {
     if (acceso) p.disco(x, y, 4, spia(colore, ALONE));
     p.disco(x, y, 3, spia(colore, acceso ? ACCESO : SPENTO));
     p.cerchio(x, y, 3, NERI + 1);
-    if (!testo.empty()) scritta(p, x, sotto ? y + 6 : y - 13, testo);
+}
+// Una spia col nome sotto, sulla linea delle didascalie della riga
+void spia_sotto(Pennello& p, int x, const Riga& r, int colore, bool acceso, std::string_view testo) {
+    spia_tonda(p, x, r.y, colore, acceso);
+    sotto(p, x, r, testo);
+}
+// Una spia con la scritta a destra, sulla stessa riga: la scritta comincia a 8 punti dal centro. `y` è il centro della spia
+void spia_scritta(Pennello& p, int x, int y, int colore, bool acceso, std::string_view testo) {
+    spia_tonda(p, x, y, colore, acceso);
+    scritta(p, x + 8, y - 3, testo, Allinea::sinistra);
 }
 
-void display(Pennello& p, int x, int y, int w, int h, std::string_view testo, int col = AMBRA) {
+// Restituisce l'indice del suo riquadro, per chi ci scrive altre righe
+int display(Pennello& p, int x, int y, int w, int h, std::string_view testo, int col = AMBRA) {
     p.riempi(x, y, w, h, NERI);
     p.cornice(x - 1, y - 1, w + 2, h + 2, NERI + 3);
+    const int io = p.registra(Genere::comando, {x, y, w, h}, "display");
     p.ritaglia(x, y, x + w, y + h);
-    p.scrivi(p.f.fos, x + 3, y + (h - 7) / 2, testo, col + 6);
+    p.scrivi(p.f.fos, x + 3, y + (h - 7) / 2, testo, col + 6, Allinea::sinistra, -1, Genere::lettura, io);
     p.senza_ritaglio();
+    return io;
 }
 
 // --- strumenti a quadrante (tavola3_cockpit.py) ---
@@ -327,11 +435,13 @@ void quadrante(Pennello& p, int cx, int cy, int r, double val, double vmin, doub
         p.linea(cx + std::sin(a) * (r - 1), cy - std::cos(a) * (r - 1), cx + std::sin(a) * (r - 1 - lung),
                 cy - std::cos(a) * (r - 1 - lung), bianco);
     }
+    ++p.interne;
     for (const auto& e : etichette) {
         const double a = ang(e.valore);
         const double tx = cx + std::sin(a) * (r - 10), ty = cy - std::cos(a) * (r - 10);
         p.scrivi(p.f.cifre5, arr(tx), arr(ty) - 2, e.testo, bianco, Allinea::centro);
     }
+    --p.interne;
     if (!std::isnan(corta)) {
         const double a = rad(a0 + corta * (a1 - a0));
         p.linea(cx, cy, cx + std::sin(a) * (r - 10), cy - std::cos(a) * (r - 10), NERI + 5);
@@ -360,7 +470,9 @@ void kpp(Pennello& p, int cx, int cy, int r, double beccheggio, double rollio) {
         if (y < cy - r - 4 || y > cy + r + 4) continue;
         const int col = g > 0 ? NERI : SUKHOI + 7;
         p.linea(cx - 8, y, cx + 8, y, col);
+        ++p.interne;
         p.scrivi(p.f.cifre5, cx + 11, y - 2, std::to_string(std::abs(g)), col);
+        --p.interne;
     }
     p.linea(cx - r, arr(yo), cx + r, arr(yo), NERI + 4);
     p.senza_ritaglio();
@@ -382,19 +494,21 @@ void kpp(Pennello& p, int cx, int cy, int r, double beccheggio, double rollio) {
     p.disco(arr(cx - std::sin(a) * (r - 3)), arr(cy + std::cos(a) * (r - 3)), 1, ARANCIO);
 }
 
-// Due lancette numerate 1 e 2, come gli strumenti dei bimotori sovietici
+// Due lancette numerate 1 e 2, come gli strumenti dei bimotori sovietici. Il titolo va sotto, alla quota `y_titolo`
 void quadrante_doppio(Pennello& p, int cx, int cy, int r, double v1, double v2, double vmin, double vmax,
-                      double maggiori, double minori, const std::vector<Etichetta>& etichette, std::string_view titolo) {
+                      double maggiori, double minori, const std::vector<Etichetta>& etichette, std::string_view titolo, int y_titolo) {
     v1 = std::clamp(v1, vmin, vmax);
     v2 = std::clamp(v2, vmin, vmax);
     quadrante(p, cx, cy, r, v1, vmin, vmax, -135, 135, maggiori, minori, etichette);
     const auto ang = [&](double v) { return rad(-135 + (v - vmin) / (vmax - vmin) * 270); };
     p.linea(cx, cy, cx + std::sin(ang(v2)) * (r - 6), cy - std::cos(ang(v2)) * (r - 6), ARANCIO);
+    ++p.interne;
     for (const auto& [v, n, col] : {std::tuple{v1, "1", NERI + 7}, std::tuple{v2, "2", ARANCIO}}) {
         const double a = ang(v);
         p.scrivi(p.f.cifre5, arr(cx + std::sin(a) * (r - 4)) + 2, arr(cy - std::cos(a) * (r - 4)) - 6, n, col);
     }
-    scritta(p, cx, cy + r + 6, titolo);
+    --p.interne;
+    didascalia(p, cx, y_titolo, titolo, +1);
 }
 
 // Orologio di bordo con il piccolo quadrante del cronometro di volo
@@ -406,7 +520,9 @@ void orologio(Pennello& p, int cx, int cy, int r, double ore, double minuti) {
         p.linea(cx + std::sin(a) * (r - 1), cy - std::cos(a) * (r - 1), cx + std::sin(a) * (r - 4),
                 cy - std::cos(a) * (r - 4), CREMA);
     }
+    ++p.interne;
     p.scrivi(p.f.cifre5, cx, cy - r + 6, "12", CREMA, Allinea::centro);
+    --p.interne;
     p.cerchio(cx, cy + r / 2 - 1, r / 4, NERI + 4);
     const double am = rad(minuti * 6), ah = rad(std::fmod(ore, 12.0) * 30 + minuti * 0.5);
     p.linea(cx, cy, cx + std::sin(am) * (r - 3), cy - std::cos(am) * (r - 3), CREMA);
@@ -623,26 +739,30 @@ void palpebra(Pennello& p, int y0, const StrumentiVolo& s) {
     p.riempi(0, y0, 640, 12, NERI + 1);
     p.linea(0, y0, 639, y0, NERI + 3);
     p.riempi(4, y0 + 2, 186, 9, NERI);
+    const int ie = p.registra(Genere::comando, {4, y0 + 2, 186, 9}, "display");
     p.ritaglia(4, y0 + 2, 190, y0 + 11);
-    p.scrivi(p.f.fos, 6, y0 + 3, "EKRAN", AMBRA + 3);
-    p.scrivi(p.f.fos, 46, y0 + 3, testo_ekran(s), AMBRA + (s.ekran.empty() ? 6 : 7));
+    p.scrivi(p.f.fos, 6, y0 + 3, "EKRAN", AMBRA + 3, Allinea::sinistra, -1, Genere::lettura, ie);
+    p.scrivi(p.f.fos, 46, y0 + 3, testo_ekran(s), AMBRA + (s.ekran.empty() ? 6 : 7), Allinea::sinistra, -1, Genere::lettura, ie);
     p.senza_ritaglio();
     // il quadrante del punto di rotta (nodo 14): il prossimo punto e quanto si è in ritardo o in anticipo sul piano
     const Rettangolo q = Cockpit::QUADRANTE_PUNTO;
     p.riempi(q.x, y0 + q.y, q.w, q.h, NERI);
+    const int iq = p.registra(Genere::comando, {q.x, y0 + q.y, q.w, q.h}, "display");
     p.ritaglia(q.x, y0 + q.y, q.x + q.w, y0 + q.y + q.h);
-    p.scrivi(p.f.fos, q.x + 2, y0 + 3, s.punto, AMBRA + (s.punto_fuori_tempo ? 7 : 6));
+    p.scrivi(p.f.fos, q.x + 2, y0 + 3, s.punto, AMBRA + (s.punto_fuori_tempo ? 7 : 6), Allinea::sinistra, -1, Genere::lettura, iq);
     p.senza_ritaglio();
     const auto lampada = [&](int x, int w, int colore, bool acceso, std::string_view testo) {
         p.riempi(x, y0 + 2, w, 9, spia(colore, acceso ? ACCESO : SPENTO));
-        p.scrivi(p.f.b7, x + w / 2, y0 + 3, testo, acceso ? NERI : NERI + 4, Allinea::centro);
+        const int il = p.registra(Genere::comando, {x, y0 + 2, w, 9}, "lampada");
+        p.scrivi(p.f.b7, x + w / 2, y0 + 3, testo, acceso ? NERI : NERI + 4, Allinea::centro, -1, Genere::lettura, il);
     };
     lampada(262, 56, ROSSO, s.spia_pericolo, "PERICOLO");
     lampada(322, 62, GIALLO, s.spia_attenzione, "ATTENZIONE");
     p.riempi(390, y0 + 2, 246, 9, NERI);
+    const int ic = p.registra(Genere::comando, {390, y0 + 2, 246, 9}, "display");
     p.scrivi(p.f.fos, 392, y0 + 3,
              "CARB " + intero(s.carburante_kg) + " KG  PPR " + std::to_string(s.ppr) + "  PPI " + std::to_string(s.ppi),
-             AMBRA + 6);
+             AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ic);
 }
 
 // Colonna 1: KPP, velocità, quota, quota radar; Mach, accelerometro e variometro ai lati del KPP
@@ -654,12 +774,12 @@ void colonna_volo(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     kpp(p, x0 + 80, y + 44, 34, s.kpp_becc_deg, s.kpp_rollio_deg);
     scritta(p, x0 + 130, y + 6, "KPP", Allinea::sinistra);
     // Mach e accelerometro a sinistra, variometro a destra
-    scritta(p, x0 + 20, y + 6, "M");
+    didascalia(p, x0 + 20, y + 6, "M", -1);
     display(p, x0 + 5, y + 16, 30, 9, numero(s.mach, 2), HUD);
     quadrante(p, x0 + 20, y + 52, 12, s.nz, -3, 9, -135, 135, 3, 1, {});
-    scritta(p, x0 + 20, y + 70, "G");
+    didascalia(p, x0 + 20, y + 70, "G", +1);
     quadrante(p, x0 + 140, y + 52, 12, s.variometro_ms, -150, 150, -250, 70, 50, 25, {});
-    scritta(p, x0 + 140, y + 70, "VAR");
+    didascalia(p, x0 + 140, y + 70, "VAR", +1);
     const double h = std::max(0.0, s.quota_m);
     const int dy = y + 124;
     quadrante(p, x0 + 28, dy, 21, s.velocita_kmh, 0, 1600, -135, 135, 400, 100,
@@ -668,9 +788,9 @@ void colonna_volo(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
               {{0, "0"}, {200, "2"}, {400, "4"}, {600, "6"}, {800, "8"}}, std::fmod(h, 10000.0) / 10000.0);
     quadrante(p, x0 + 132, dy, 21, s.quota_radar_m, 0, 600, -135, 135, 200, 100,
               {{0, "0"}, {200, "2"}, {400, "4"}, {600, "6"}});
-    scritta(p, x0 + 28, y + 153, "V KM/H");
-    scritta(p, x0 + 80, y + 153, "H M");
-    scritta(p, x0 + 132, y + 153, "RV M");
+    didascalia(p, x0 + 28, y + 153, "V KM/H", +1);
+    didascalia(p, x0 + 80, y + 153, "H M", +1);
+    didascalia(p, x0 + 132, y + 153, "RV M", +1);
 }
 
 // MFD: cornice, dieci tasti, etichette sullo schermo; l'immagine tra le etichette la disegna la scena
@@ -681,6 +801,7 @@ void mfd(Pennello& p, Rettangolo z, bool sinistro, const StrumentiVolo& s) {
     const int col = sinistro ? HUD : AMBRA;
     p.riempi(sx, sy, 128, 11, NERI);
     p.riempi(sx, sy + 101, 128, 11, NERI);
+    const int isu = p.registra(Genere::comando, {sx, sy, 128, 11}, "display"), igiu = p.registra(Genere::comando, {sx, sy + 101, 128, 11}, "display");
     p.cornice(sx - 1, sy - 1, 130, 114, s.mfd_attivo == n ? col + 5 : NERI + 1);
     static constexpr std::string_view SU[2][5] = {{"TV", "BL", "LAS", "AGG", "ARMI"}, {"CART", "NAV", "PIAN", "RCS", "PUL"}};
     static constexpr std::string_view GIU[2][5] = {{"×8", "CONT", "INS", "MARC", "PAG"}, {"MIN", "ORA", "+", "−", "MENU"}};
@@ -692,11 +813,11 @@ void mfd(Pennello& p, Rettangolo z, bool sinistro, const StrumentiVolo& s) {
         if (s.tasti_mfd_validi) {
             const auto& su = s.tasti_mfd[n][static_cast<std::size_t>(i)];
             const auto& giu = s.tasti_mfd[n][static_cast<std::size_t>(i + 5)];
-            p.scrivi(p.f.b7, bx + 9, sy + 2, su.testo, col + TINTA[su.stato], Allinea::centro);
-            p.scrivi(p.f.b7, bx + 9, sy + 103, giu.testo, col + TINTA[giu.stato], Allinea::centro);
+            p.scrivi(p.f.b7, bx + 9, sy + 2, su.testo, col + TINTA[su.stato], Allinea::centro, -1, Genere::lettura, isu);
+            p.scrivi(p.f.b7, bx + 9, sy + 103, giu.testo, col + TINTA[giu.stato], Allinea::centro, -1, Genere::lettura, igiu);
         } else {
-            p.scrivi(p.f.b7, bx + 9, sy + 2, SU[sinistro][i], col + (i == s.mfd_acceso[n] ? 7 : 4), Allinea::centro);
-            p.scrivi(p.f.b7, bx + 9, sy + 103, GIU[sinistro][i], col + 4, Allinea::centro);
+            p.scrivi(p.f.b7, bx + 9, sy + 2, SU[sinistro][i], col + (i == s.mfd_acceso[n] ? 7 : 4), Allinea::centro, -1, Genere::lettura, isu);
+            p.scrivi(p.f.b7, bx + 9, sy + 103, GIU[sinistro][i], col + 4, Allinea::centro, -1, Genere::lettura, igiu);
         }
     }
 }
@@ -710,11 +831,16 @@ void colonna_minacce(Pennello& p, Rettangolo z) {
 
 void piano_alto(Pennello& p, Rettangolo zpalpebra, Rettangolo zvolo, Rettangolo zs, Rettangolo zd, Rettangolo zm,
                 const StrumentiVolo& s) {
+    p.apri_pannello("palpebra");
     palpebra(p, zpalpebra.y, s);
     p.riempi(0, zvolo.y, 640, 168, SUKHOI + 2);
+    p.apri_pannello("volo");
     colonna_volo(p, zvolo, s);
+    p.apri_pannello("mfd_s");
     mfd(p, zs, true, s);
+    p.apri_pannello("mfd_d");
     mfd(p, zd, false, s);
+    p.apri_pannello("minacce");
     colonna_minacce(p, zm);
 }
 
@@ -725,60 +851,60 @@ int stazione_selettore(int arma) { return std::clamp(arma, 0, 3) >= 2 ? 2 : std:
 void pannello_armi(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     const int x = z.x, y = z.y, w = z.w, h = z.h;
     pannello(p, x, y, w, h);
-    gruppo(p, x + 6, y + 10, w - 12, 76, "ARMAMENTO");
-    if (s.armamento_inserito) leva(p, x + 26, y + 50, true, "INSER.", "ARM.", Coperchio::aperto);
-    else leva(p, x + 26, y + 50, false, "INSER.", "ARM.", Coperchio::chiuso);
-    selettore(p, x + 64, y + 48, 8, {"B1", "B2", "L", "CAN"}, s.posizioni ? s.posizione("staz") : stazione_selettore(s.arma_scelta), "STAZ.");
-    selettore(p, x + 102, y + 48, 8, {"AUT", "APR", "CHI"}, s.baie_modo, "BAIE", -60, 60);
-    // lo sportello del cannone: tre posizioni in colonna, con la spia su quella di adesso
-    static constexpr std::string_view SPORTELLO[3] = {"CHI", "AUT", "APE"};
-    for (int i = 0; i < 3; ++i) {
-        const int qy = y + 52 - i * 12;
-        spia_tonda(p, x + 130, qy + 3, s.sportello_modo == 2 ? ROSSO : VERDE, s.sportello_modo == i);
-        scritta(p, x + 137, qy, SPORTELLO[i], Allinea::sinistra);
-    }
-    scritta(p, x + 138, y + 64, "SPORT.");
+    gruppo(p, x + 6, y + 10, w - 12, 84, "ARMAMENTO");
+    // la riga dei comandi: la leva protetta e i due selettori
+    const Riga r = riga(y + 46, true);
+    leva(p, x + 26, r, s.armamento_inserito, "INSER.", "ARM.", s.armamento_inserito ? Coperchio::aperto : Coperchio::chiuso);
+    selettore(p, x + 66, r, R_SELETTORE, {"B1", "B2", "L", "CAN"}, s.posizioni ? s.posizione("staz") : stazione_selettore(s.arma_scelta), "STAZ.");
+    selettore(p, x + 110, r, R_SELETTORE, {"AUT", "APR", "CHI"}, s.baie_modo, "BAIE", -45, 45);
+    // lo sportello del cannone: tre posizioni in riga, con la spia su quella di adesso (0.83.1: erano in colonna, strette contro il bordo)
+    static constexpr std::string_view SPORTELLO[3] = {"CHI", "AUT", "APR"};
+    scritta(p, x + 11, y + 71, "SPORT.", Allinea::sinistra);
+    for (int i = 0; i < 3; ++i) spia_scritta(p, x + 52 + i * 34, y + 74, s.sportello_modo == 2 ? ROSSO : VERDE, s.sportello_modo == i, SPORTELLO[i]);
     // armi rimaste per stazione; la stazione con la baia aperta è segnata
     static constexpr std::string_view NOMI[4] = {"B1", "B2", "L1", "L2"};
-    std::string riga;
+    std::string rimaste;
     for (int i = 0; i < 4; ++i) {
         const bool aperta = i < 2 && s.baie_aperte[i];
-        riga += std::string(NOMI[i]) + (aperta ? "*" : " ") + std::to_string(s.armi_rimaste[i]) + (i < 3 ? " " : "");
+        rimaste += std::string(NOMI[i]) + (aperta ? "*" : " ") + std::to_string(s.armi_rimaste[i]) + (i < 3 ? " " : "");
     }
-    display(p, x + 11, y + 74, w - 22, 9, riga);
-    gruppo(p, x + 6, y + 96, w - 12, 48, "CARRELLO");
+    display(p, x + 11, y + 82, w - 22, 9, rimaste);
+    gruppo(p, x + 6, y + 102, w - 12, 43, "CARRELLO");
+    const Riga rc{y + 120, y + 120, y + 134};
     // leva del carrello col pomello a ruota: su in alto, giù in basso
-    const int ly = s.carrello_giu ? y + 132 : y + 124;
-    p.riempi(x + 25, s.carrello_giu ? ly - 14 : y + 110, 3, 14, NERI + 5);
+    const int ly = s.carrello_giu ? y + 129 : y + 121;
+    p.riempi(x + 25, ly - 12, 3, 12, NERI + 5);
     p.disco(x + 26, ly, 6, ROSSI + 2);
     p.cerchio(x + 26, ly, 6, ROSSI + 3);
     for (int i = 0; i < 3; ++i) {
-        spia_tonda(p, x + 46 + i * 10, y + 116, VERDE, s.gamba_verde[i]);
-        spia_tonda(p, x + 46 + i * 10, y + 130, ROSSO, s.gamba_rossa[i]);
+        spia_tonda(p, x + 46 + i * 10, y + 115, VERDE, s.gamba_verde[i]);
+        spia_tonda(p, x + 46 + i * 10, y + 125, ROSSO, s.gamba_rossa[i]);
     }
-    scritta(p, x + 56, y + 135, s.carrello_giu ? "GIÙ" : "SU");
+    sotto(p, x + 56, rc, s.carrello_giu ? "GIÙ" : "SU");
     // la maniglia del paracadute: tirata, viene in fuori
     const int tirata = s.posizione("parac") ? 3 : 0;
-    p.riempi(x + 90, y + 112 - tirata, 16, 5, ROSSI + 2);
-    p.riempi(x + 96, y + 116 - tirata, 4, 12 + tirata, ROSSI + 2);
-    scritta(p, x + 98, y + 131, "PARAC.");
-    pulsante(p, x + 120, y + 108, 28, 22, "", false, VERDE, true);
-    scritta(p, x + 134, y + 133, "GETTO");
+    p.riempi(x + 90, y + 113 - tirata, 16, 5, ROSSI + 2);
+    p.riempi(x + 96, y + 117 - tirata, 4, 12 + tirata, ROSSI + 2);
+    sotto(p, x + 98, rc, "PARAC.");
+    pulsante(p, x + 120, y + 109, 28, 21, "", false, VERDE, true);
+    sotto(p, x + 134, rc, "GETTO");
 }
 
 void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     const int x = z.x, y = z.y, w = z.w, h = z.h;
     pannello(p, x, y, w, h);
     gruppo(p, x + 6, y + 10, 124, 134, "MOTORI");
-    quadrante_doppio(p, x + 36, y + 58, 24, s.giri[0], s.giri[1], 0, 110, 20, 10,
-                     {{0, "0"}, {40, "4"}, {80, "8"}, {100, "10"}}, "GIRI %");
-    quadrante_doppio(p, x + 98, y + 58, 24, s.temperatura_gas[0], s.temperatura_gas[1], 300, 900, 100, 50,
-                     {{300, "3"}, {500, "5"}, {700, "7"}, {900, "9"}}, "T GAS ×100");
-    quadrante_doppio(p, x + 67, y + 116, 16, s.idraulica_bar[0], s.idraulica_bar[1], 0, 300, 100, 50,
-                     {{0, "0"}, {100, "1"}, {200, "2"}, {300, "3"}}, "IDRAUL.");
+    // due righe di strumenti, ognuna con le sue didascalie su una linea: giri e gas a y+84; idraulica e spie del fuoco a y+133
+    quadrante_doppio(p, x + 36, y + 54, 24, s.giri[0], s.giri[1], 0, 110, 20, 10,
+                     {{0, "0"}, {40, "4"}, {80, "8"}, {100, "10"}}, "GIRI %", y + 84);
+    quadrante_doppio(p, x + 98, y + 54, 24, s.temperatura_gas[0], s.temperatura_gas[1], 300, 900, 100, 50,
+                     {{300, "3"}, {500, "5"}, {700, "7"}, {900, "9"}}, "T GAS ×100", y + 84);
+    quadrante_doppio(p, x + 67, y + 112, 16, s.idraulica_bar[0], s.idraulica_bar[1], 0, 300, 100, 50,
+                     {{0, "0"}, {100, "1"}, {200, "2"}, {300, "3"}}, "IDRAUL.", y + 133);
     if (s.tasti_mfd_validi) {
-        spia_tonda(p, x + 22, y + 116, ROSSO, s.fuoco_motore[0], "FUOCO 1");
-        spia_tonda(p, x + 112, y + 116, ROSSO, s.fuoco_motore[1], "FUOCO 2");
+        const Riga rf{y + 120, y + 120, y + 133};
+        spia_sotto(p, x + 27, rf, ROSSO, s.fuoco_motore[0], "FUOCO 1");
+        spia_sotto(p, x + 107, rf, ROSSO, s.fuoco_motore[1], "FUOCO 2");
     }
     gruppo(p, x + 138, y + 10, 176, 134, "CARBURANTE");
     // capacità: 9300 kg in tutto (dossier 09 §5)
@@ -795,11 +921,12 @@ void pannello_motori(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
         p.riempi(bx + 1, y + 24 + 69 - hh, 12, hh, AMBRA + 5);
         p.scrivi(p.f.cifre5, bx + 7, y + 98, std::to_string(static_cast<int>(std::max(0.0, kg)) / 100), CREMA,
                  Allinea::centro);
-        scritta(p, bx + 7, y + 106, NOMI[i]);
+        didascalia(p, bx + 7, y + 106, NOMI[i], +1);
     }
     display(p, x + 150, y + 120, 112, 12, "TOT " + intero(s.carburante_kg) + " KG");
-    leva(p, x + 288, y + 52, s.posizione("seq_aut") != 0, "SEQ.", s.posizione("seq_aut") != 0 ? "AUT" : "MAN");
-    spia_tonda(p, x + 288, y + 92, VERDE, s.baricentro_ok, "BARIC.");
+    const bool seq = s.posizione("seq_aut") != 0;
+    leva(p, x + 288, riga(y + 52), seq, "SEQ.", seq ? "AUT" : "MAN");
+    spia_sotto(p, x + 288, Riga{y + 92, y + 92, y + 98}, VERDE, s.baricentro_ok, "BARIC.");
 }
 
 // Bussola a tamburo: le decine di gradi scorrono sotto la linea di fede rossa
@@ -810,6 +937,7 @@ void bussola(Pennello& p, int x, int y, double prua) {
     constexpr double PX_GRADO = 3.0;
     prua = std::fmod(std::fmod(prua, 360.0) + 360.0, 360.0);
     p.ritaglia(x, y, x + 60, y + 22);
+    ++p.interne;
     const int d0 = static_cast<int>(std::floor(prua / 10.0));
     for (int d = d0 - 2; d <= d0 + 3; ++d) {
         const int px = arr(cx + (d * 10 - prua) * PX_GRADO);
@@ -818,6 +946,7 @@ void bussola(Pennello& p, int x, int y, double prua) {
         p.scrivi(p.f.b10, px, y + 6, b, CREMA, Allinea::centro);
         p.riempi(arr(cx + (d * 10 + 5 - prua) * PX_GRADO), y + 10, 2, 2, CREMA);
     }
+    --p.interne;
     p.senza_ritaglio();
     p.linea(cx, y, cx, y + 5, spia(ROSSO, ACCESO));
 }
@@ -830,16 +959,18 @@ void pannello_riserva(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     quadrante(p, x + 84, y + 44, 15, s.velocita_kmh, 0, 1600, -135, 135, 400, 200, {{0, "0"}, {800, "8"}});
     quadrante(p, x + 126, y + 44, 15, std::fmod(std::max(0.0, s.quota_m), 1000.0), 0, 1000, 0, 360, 200, 100,
               {{0, "0"}, {500, "5"}});
-    scritta(p, x + 84, y + 64, "V");
-    scritta(p, x + 126, y + 64, "H");
+    didascalia(p, x + 84, y + 64, "V", +1);
+    didascalia(p, x + 126, y + 64, "H", +1);
     orologio(p, x + 40, y + 110, 20, s.ore, s.minuti);
     bussola(p, x + 82, y + 98, s.bussola_deg);
-    scritta(p, x + 112, y + 126, "BUSSOLA");
+    didascalia(p, x + 112, y + 126, "BUSSOLA", +1);
 }
 
 // La cloche, con i tasti numerati e la legenda sul pavimento
 void cloche(Pennello& p, Rettangolo z) {
     const int x = z.x, y = z.y, cx = x + z.w / 2;
+    // la legenda sta sul pavimento, a tutta larghezza: il suo «gruppo» è la fascia sotto i pannelli, senza cornice
+    p.registra(Genere::gruppo, {-3, y - 3, 646, 480 - y + 6}, "");
     p.poligono({{cx - 26, 480}, {cx - 16, y + 60}, {cx + 16, y + 60}, {cx + 26, 480}}, NERI + 2);
     p.poligono({{cx - 14, y + 66}, {cx - 11, y + 18}, {cx + 11, y + 18}, {cx + 14, y + 66}}, NERI + 3);
     p.poligono({{cx - 18, y + 22}, {cx - 16, y + 4}, {cx + 16, y + 4}, {cx + 18, y + 22}}, NERI + 2);
@@ -857,18 +988,18 @@ void cloche(Pennello& p, Rettangolo z) {
                             {cx - 13, y + 18, "RITORNO ALL'ORIZZONTE", ARANCIO},
                             {cx + 4, y + 13, "LASER", NERI + 6}};
     // i richiami vanno dalla parte del tasto, in ordine dall'alto: le linee non si incrociano
-    int riga[7];
+    int riga_y[7];
     for (const bool sinistra : {true, false}) {
         std::vector<std::pair<int, int>> voci;   // (y, indice)
         for (int i = 0; i < 7; ++i)
             if ((tasti[i].x <= cx) == sinistra) voci.emplace_back(tasti[i].y, i);
         std::sort(voci.begin(), voci.end());
-        for (std::size_t k = 0; k < voci.size(); ++k) riga[voci[k].second] = 398 + static_cast<int>(k) * 18;
+        for (std::size_t k = 0; k < voci.size(); ++k) riga_y[voci[k].second] = 398 + static_cast<int>(k) * 18;
     }
     for (int i = 0; i < 7; ++i) p.disco(tasti[i].x, tasti[i].y, 2, tasti[i].colore);
     for (int i = 0; i < 7; ++i) {
         const bool sinistra = tasti[i].x <= cx;
-        const int ly = riga[i], lx = sinistra ? 236 : 404;
+        const int ly = riga_y[i], lx = sinistra ? 236 : 404;
         const Allinea a = sinistra ? Allinea::destra : Allinea::sinistra;
         p.linea(tasti[i].x, tasti[i].y, lx, ly + 3, NERI + 4);
         p.scrivi(p.f.cifre5, lx + (sinistra ? -4 : 4), ly + 1, std::to_string(i + 1), CREMA, a);
@@ -891,105 +1022,114 @@ void manette(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     pannello(p, x, y, w, h);
     gruppo(p, x + 6, y + 12, w - 12, h - 22, "MANETTE");
     for (const int lx : {x + 56, x + 100}) p.riempi(lx - 2, y + 34, 5, 172, NERI);
+    // la scala a sinistra delle guide: i nomi centrati in una colonna, le linee fino alle guide
     for (const auto& [nome, dy] : std::initializer_list<std::pair<std::string_view, int>>{
              {"PC", 40}, {"MAX", 92}, {"", 140}, {"MIN", 176}, {"ARR", 200}}) {
-        p.linea(x + 40, y + dy, x + 116, y + dy, nome.empty() ? NERI + 4 : CREMA);
-        if (!nome.empty()) scritta(p, x + 26, y + dy - 3, nome);
+        p.linea(x + 40, y + dy, x + 113, y + dy, nome.empty() ? NERI + 4 : CREMA);
+        if (!nome.empty()) scritta(p, x + 24, y + dy - 3, nome);
     }
-    p.riempi(x + 44, y + 64, 68, 4, ROSSI + 2);   // fermo del postbruciatore
+    // il fermo del postbruciatore: la barra rossa, col suo nome nella colonna della scala (0.83.1: stava scritto sopra le guide)
+    p.riempi(x + 44, y + 64, 66, 4, ROSSI + 2);
+    scritta(p, x + 24, y + 59, "FERMO");
+    scritta(p, x + 24, y + 68, "PC");
     // i flap, accanto alle manette: quattro tacche e la leva. La barretta: dove sono davvero
     static constexpr std::string_view TACCHE[4] = {"SU", "10", "20", "30"};
-    p.riempi(x + 124, y + 34, 3, 62, NERI);
+    p.riempi(x + 121, y + 34, 3, 62, NERI);
     for (int i = 0; i < 4; ++i) {
-        p.linea(x + 120, y + 40 + i * 17, x + 131, y + 40 + i * 17, CREMA);
-        scritta(p, x + 134, y + 37 + i * 17, TACCHE[i], Allinea::sinistra);
+        p.linea(x + 117, y + 40 + i * 17, x + 127, y + 40 + i * 17, CREMA);
+        scritta(p, x + 129, y + 37 + i * 17, TACCHE[i], Allinea::sinistra);
     }
     const int ly_flap = y + 40 + std::clamp(s.flap_tacca, 0, 3) * 17;
-    p.riempi(x + 119, ly_flap - 3, 13, 6, NERI + 6);
-    scritta(p, x + 125, y + 26, "FLAP");
-    p.riempi(x + 120, y + 100, 13, 3, NERI + 2);
-    p.riempi(x + 120, y + 100, static_cast<int>(13.0 * std::clamp(s.flap_gradi / 30.0, 0.0, 1.0)), 3, HUD + 6);
+    p.riempi(x + 116, ly_flap - 3, 12, 6, NERI + 6);
+    didascalia(p, x + 122, y + 24, "FLAP", -1);
+    p.riempi(x + 116, y + 100, 13, 3, NERI + 2);
+    p.riempi(x + 116, y + 100, static_cast<int>(13.0 * std::clamp(s.flap_gradi / 30.0, 0.0, 1.0)), 3, HUD + 6);
     // l'aerofreno: una lampada
-    spia_tonda(p, x + 126, y + 116, GIALLO, s.aerofreno_aperto);
-    scritta(p, x + 126, y + 122, "AER.");
+    spia_sotto(p, x + 127, Riga{y + 116, y + 116, y + 122}, GIALLO, s.aerofreno_aperto, "AER.");
     // il carrello d'emergenza: la maniglia rossa
     const int em = s.posizione("carr_em") ? 3 : 0;
-    p.riempi(x + 119, y + 150 - em, 14, 5, ROSSI + 2);
-    p.riempi(x + 124, y + 154 - em, 4, 10 + em, ROSSI + 2);
-    scritta(p, x + 128, y + 168, "CARR.");
-    scritta(p, x + 128, y + 176, "EM.");
-    scritta(p, x + 78, y + 70, "FERMO PC");
+    p.riempi(x + 120, y + 150 - em, 14, 5, ROSSI + 2);
+    p.riempi(x + 125, y + 154 - em, 4, 10 + em, ROSSI + 2);
+    scritta(p, x + 127, y + 168, "CARR.");
+    scritta(p, x + 127, y + 177, "EM.");
     // impugnature: la sommità a y+100 con la manetta all'86 %, a y+38 sul postbruciatore
     int gy[2];
     for (int i = 0; i < 2; ++i)
         gy[i] = s.postbruciatore[i] ? y + 38 : y + 160 - arr(70 * std::clamp(s.manetta[i], 0.0, 1.0));
     const int lxs[2] = {x + 56, x + 100};
     for (int i = 0; i < 2; ++i) {
-        p.riempi(lxs[i] - 14, gy[i], 28, 46, NERI + 2);
-        p.smusso(lxs[i] - 14, gy[i], 28, 46, NERI + 4, NERI);
+        p.riempi(lxs[i] - 13, gy[i], 26, 46, NERI + 2);
+        p.smusso(lxs[i] - 13, gy[i], 26, 46, NERI + 4, NERI);
     }
     struct Tasto {
         int x, dy, manetta;
         std::string_view testo;
     };
-    const Tasto tasti[6] = {{x + 48, 8, 0, "RADAR EMISS."}, {x + 64, 8, 0, "FRENO AER."}, {x + 48, 24, 0, "BENGALA"},
-                            {x + 64, 24, 0, "CHAFF"},       {x + 92, 8, 1, "RADIO"},      {x + 108, 8, 1, "CAMPO TORR."}};
+    const Tasto tasti[6] = {{x + 48, 8, 0, "RADAR EMISSIONE"}, {x + 64, 8, 0, "FRENO AER."}, {x + 48, 24, 0, "BENGALA"},
+                            {x + 64, 24, 0, "CHAFF"},          {x + 92, 8, 1, "RADIO"},      {x + 108, 8, 1, "CAMPO TORRETTA"}};
+    ++p.interne;   // i numeri stanno sulle impugnature, e si muovono con loro
     for (int i = 0; i < 6; ++i) {
         const int by = gy[tasti[i].manetta] + tasti[i].dy;
         p.disco(tasti[i].x, by, 3, i == 0 ? ROSSI + 2 : NERI + 6);
         p.scrivi(p.f.cifre5, tasti[i].x, by + 5, std::to_string(i + 1), CREMA, Allinea::centro);
     }
-    for (int i = 0; i < 6; ++i)
-        p.scrivi(p.f.b7, x + 14, y + 206 + (i + 1) * 11, std::to_string(i + 1) + " " + std::string(tasti[i].testo), CREMA,
-                 Allinea::sinistra, OMBRA);
+    --p.interne;
+    for (int i = 0; i < 6; ++i) scritta(p, x + 14, y + 206 + (i + 1) * 11, std::to_string(i + 1) + " " + std::string(tasti[i].testo), Allinea::sinistra);
 }
 
 void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rettangolo>>& zone,
                       const StrumentiVolo& s) {
     for (const auto& [id, z] : zone) {
         const int x = z.x, y = z.y, w = z.w, h = z.h;
+        p.apri_pannello(id);
         if (id == "manette") {
             manette(p, z, s);
         } else if (id == "avviamento") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "AVVIAMENTO");
-            leva(p, x + 30, y + 50, !s.motore_fermo[0], "MOT 1", "ACC");
-            leva(p, x + 66, y + 50, !s.motore_fermo[1], "MOT 2", "ACC");
-            leva(p, x + 102, y + 50, s.posizione("pompa_acc") != 0, "POMPA", "ACC.");
-            pulsante(p, x + 128, y + 38, 44, 18, "AVVIO");
-            spia_tonda(p, x + 150, y + 68, VERDE, s.accensione, "ACCENS.");
+            const Riga r = riga(y + 50);
+            leva(p, x + 30, r, !s.motore_fermo[0], "MOT 1", "ACC");
+            leva(p, x + 66, r, !s.motore_fermo[1], "MOT 2", "ACC");
+            leva(p, x + 102, r, s.posizione("pompa_acc") != 0, "POMPA", "ACC");
+            pulsante(p, x + 128, y + 41, 44, 18, "AVVIO");
+            spia_scritta(p, x + 136, r.sotto + 3, VERDE, s.accensione, "ACCENS.");
         } else if (id == "carburante_pompe") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "POMPE E SEQUENZA");
-            for (int i = 0; i < 4; ++i) leva(p, x + 24 + i * 28, y + 50, !s.pompa_spenta[i], "P" + std::to_string(i + 1));
-            selettore(p, x + 160, y + 48, 9, {"AUT", "MAN"}, s.posizione("seq_pompe"), "SEQ.", -50, 50);
-            spia_tonda(p, x + 24, y + 76, VERDE, s.baricentro_ok);
-            scritta(p, x + 34, y + 73, "BARICENTRO IN LIMITE", Allinea::sinistra);
+            const Riga r = riga(y + 50);
+            for (int i = 0; i < 4; ++i) leva(p, x + 24 + i * 28, r, !s.pompa_spenta[i], "P" + std::to_string(i + 1));
+            selettore(p, x + 163, r, R_SELETTORE, {"AUT", "MAN"}, s.posizione("seq_pompe"), "SEQ.", -45, 45);
+            spia_scritta(p, x + 16, r.sotto + 3, VERDE, s.baricentro_ok, "BARICENTRO IN LIMITE");
         } else if (id == "contromisure") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "CONTROMISURE");
-            selettore(p, x + 32, y + 46, 9, {"1", "2", "3", "4"}, s.posizione("progr"), "PROGR.");
-            selettore(p, x + 80, y + 46, 9, {"1", "2", "4", "8"}, s.posizione("salva"), "SALVA");
+            const Riga r = riga(y + 46);
+            selettore(p, x + 32, r, R_SELETTORE, {"1", "2", "3", "4"}, s.posizione("progr"), "PROGR.");
+            selettore(p, x + 80, r, R_SELETTORE, {"1", "2", "4", "8"}, s.posizione("salva"), "SALVA");
             display(p, x + 108, y + 26, 72, 12, "PPR " + std::to_string(s.ppr));
             display(p, x + 108, y + 42, 72, 12, "PPI " + std::to_string(s.ppi));
             pulsante(p, x + 108, y + 60, 72, 16, "LANCIO");
         } else if (id == "luci") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "LUCI");
-            selettore(p, x + 30, y + 46, 9, {"SPE", "DEB", "FOR"}, s.luci_nav, "NAVIG.", -90, 90);
-            selettore(p, x + 76, y + 46, 9, {"SPE", "ACC"}, s.luci_formazione ? 1 : 0, "FORMAZ.", -45, 45);
-            selettore(p, x + 122, y + 46, 9, {"0", "1", "2", "3"}, s.uv, "UV");
-            selettore(p, x + 166, y + 46, 9, {"0", "1", "2", "3"}, s.luce_rossa, "ROSSA");
+            const Riga r = riga(y + 46);
+            selettore(p, x + 35, r, R_SELETTORE, {"SPE", "DEB", "FOR"}, s.luci_nav, "NAVIG.", -45, 45);
+            selettore(p, x + 93, r, R_SELETTORE, {"SPE", "ACC"}, s.luci_formazione ? 1 : 0, "FORMAZ.", -45, 45);
+            selettore(p, x + 139, r, R_SELETTORE, {"0", "1", "2", "3"}, s.uv, "UV");
+            selettore(p, x + 173, r, R_SELETTORE, {"0", "1", "2", "3"}, s.luce_rossa, "ROSSA");
         } else if (id == "radio") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "RADIO R-862");
+            // una riga sola per manopole e leve: SILENZIO ha il coperchio, e le manopole grandi vogliono la linea di sotto due punti più giù
+            const Riga r = riga(y + 50, true, 2);
             display(p, x + 20, y + 28, 150, 14, s.radio_riga);
-            selettore(p, x + 212, y + 48, 11, {"1", "", "", "", "5", "", "", "", "", "10", "", "", "", "", "15", "", "", "", "", "20"}, s.posizione("canale"), "CANALE");
-            selettore(p, x + 268, y + 48, 11, {"0", "", "", "MAX"}, s.posizione("volume"), "VOLUME");
-            leva(p, x + 324, y + 50, s.posizione("soccorso") != 0, "SOCCORSO", "ASCOLTO");
-            leva(p, x + 372, y + 50, s.posizione("silenzio") != 0, "SILENZIO", "RADIO", s.posizione("silenzio") != 0 ? Coperchio::aperto : Coperchio::chiuso);
+            selettore(p, x + 212, r, R_SELETTORE_GRANDE, {"1", "", "", "", "5", "", "", "", "", "10", "", "", "", "", "15", "", "", "", "", "20"}, s.posizione("canale"), "CANALE");
+            selettore(p, x + 268, r, R_SELETTORE_GRANDE, {"0", "", "", "MAX"}, s.posizione("volume"), "VOLUME");
+            leva(p, x + 324, r, s.posizione("soccorso") != 0, "SOCCORSO", "ASCOLTO");
+            leva(p, x + 372, r, s.posizione("silenzio") != 0, "SILENZIO", "RADIO", s.posizione("silenzio") != 0 ? Coperchio::aperto : Coperchio::chiuso);
             // l'autenticazione: quattro ruote, il lampo, e due spie. Il codice lo dà la carta del giorno
             scritta(p, x + 20, y + 49, "AUT.", Allinea::sinistra);
+            ++p.interne;
             for (int i = 0; i < 4; ++i) {
                 const std::string nome = "aut_" + std::to_string(i + 1);
                 const int qx = x + 42 + i * 15;
@@ -999,13 +1139,11 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
                 p.linea(qx + 1, y + 57, qx + 11, y + 57, NERI + 2);
                 p.scrivi(p.f.cifre5, qx + 7, y + 50, std::to_string(s.posizione(nome)), CREMA, Allinea::centro);
             }
-            p.riempi(x + 106, y + 45, 34, 15, NERI + 2);
-            p.smusso(x + 106, y + 45, 34, 15, NERI + 4, NERI);
-            scritta(p, x + 123, y + 49, "LAMPO");
+            --p.interne;
+            pulsante(p, x + 106, y + 45, 34, 15, "LAMPO");
             spia_tonda(p, x + 150, y + 52, ROSSO, s.aut_richiesta);
             spia_tonda(p, x + 164, y + 52, VERDE, s.aut_ok);
-            spia_tonda(p, x + 30, y + 72, ROSSO, s.trasmette);
-            scritta(p, x + 40, y + 69, "TRASMISSIONE: EMETTE", Allinea::sinistra);
+            spia_scritta(p, x + 24, y + 76, ROSSO, s.trasmette, "TRASMISSIONE: EMETTE");
         }
     }
 }
@@ -1013,78 +1151,83 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
 void console_destra(Pennello& p, const std::vector<std::pair<std::string, Rettangolo>>& zone, const StrumentiVolo& s) {
     for (const auto& [id, z] : zone) {
         const int x = z.x, y = z.y, w = z.w, h = z.h;
+        p.apri_pannello(id);
         if (id == "navigazione_pnk") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "NAVIGAZIONE");
             display(p, x + 16, y + 24, 168, 12, s.nav_riga[0]);
             display(p, x + 16, y + 40, 168, 12, s.nav_riga[1]);
-            selettore(p, x + 32, y + 74, 8, {"NAV", "ATT", "RIT"}, s.posizione("nav_modo"), "", -90, 90);
+            selettore(p, x + 36, riga(y + 75), R_SELETTORE, {"NAV", "ATT", "RIT"}, s.posizione("nav_modo"), "", -45, 45);
             const std::string_view tasti[4] = {"PR-", "PR+", "FIX", "CORR"};
-            for (int i = 0; i < 4; ++i) pulsante(p, x + 58 + i * 32, y + 64, 28, 16, tasti[i], i == 2, GIALLO);
+            for (int i = 0; i < 4; ++i) pulsante(p, x + 62 + i * 32, y + 67, 28, 16, tasti[i], i == 2, GIALLO);
         } else if (id == "radar_pannello") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "RADAR");
+            const Riga r = riga(y + 50, true);
             // sette posizioni non ci stanno scritte: il nome di quella scelta sta sotto
-            selettore(p, x + 34, y + 50, 10, {"", "", "", "", "", "", ""}, s.radar_modo, "MODO " + s.radar_nome);
-            selettore(p, x + 86, y + 50, 10, {"LAR", "STR"}, s.radar_stretto, "SETTORE", -60, 60);
-            leva(p, x + 124, y + 52, s.posizione("pot_rid") != 0, "POT.RID");
-            leva(p, x + 160, y + 52, s.relyef, "", "TERRENO", s.relyef ? Coperchio::aperto : Coperchio::chiuso);
-            spia_tonda(p, x + 120, y + 80, ROSSO, s.radar_emette);
+            selettore(p, x + 32, r, R_SELETTORE, {"", "", "", "", "", "", ""}, s.radar_modo, "MODO " + s.radar_nome);
+            selettore(p, x + 80, r, R_SELETTORE, {"LAR", "STR"}, s.radar_stretto, "SETTORE", -45, 45);
+            leva(p, x + 113, r, s.posizione("pot_rid") != 0, "POT.RID");
+            leva(p, x + 151, r, s.relyef, "TERRENO", "", s.relyef ? Coperchio::aperto : Coperchio::chiuso);
+            spia_scritta(p, x + 16, y + 80, ROSSO, s.radar_emette, "EMISSIONE");
             {
-                static constexpr std::string_view PUL[3] = {"PUL SP", "PUL GOT", "PUL IZL"};
+                static constexpr std::string_view PUL[3] = {"PUL SPE", "PUL GOT", "PUL IZL"};
                 const int q = std::clamp(s.posizione("pul"), 0, 2);
-                pulsante(p, x + 130, y + 76, 42, 12, PUL[q], q != 0, q == 2 ? ROSSO : GIALLO);
+                pulsante(p, x + 126, y + 74, 42, 12, PUL[q], q != 0, q == 2 ? ROSSO : GIALLO);
             }
-            scritta(p, x + 110, y + 77, "EMISSIONE", Allinea::destra);
         } else if (id == "guerra_elettronica") {
             pannello(p, x, y, w, h, true);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "GUERRA ELETTRONICA", TURCHESE + 2);
-            selettore(p, x + 34, y + 50, 10, {"SPE", "ATT", "ING"}, s.posizione("disturbo"), "DISTURBO", -60, 60);
-            selettore(p, x + 90, y + 50, 10, {"SP", "1", "2", "1+2"}, s.posizione("localizz"), "LOCALIZZ.");   // 0.77: spento, le sottobande montate a terra
-            selettore(p, x + 144, y + 50, 8, {"0", "", "MAX"}, s.posizione("spo_vol"), "SPO-15", -90, 90);
-            pulsante(p, x + 122, y + 74, 40, 12, "TEST");
+            const Riga r = riga(y + 50);
+            selettore(p, x + 34, r, R_SELETTORE, {"SPE", "ATT", "ING"}, s.posizione("disturbo"), "DISTURBO", -45, 45);
+            selettore(p, x + 90, r, R_SELETTORE, {"SPE", "1", "2", "1+2"}, s.posizione("localizz"), "LOCALIZZ.");   // 0.77: spento, le sottobande montate a terra
+            selettore(p, x + 144, r, R_SELETTORE, {"0", "", "MAX"}, s.posizione("spo_vol"), "SPO-15", -40, 40);
             // 0.83: l'avvisatore di lancio e il disturbatore
-            spia_tonda(p, x + 20, y + 80, ROSSO, s.avviso_lancio);
-            scritta(p, x + 28, y + 77, "PUSK", Allinea::sinistra);
-            spia_tonda(p, x + 66, y + 80, s.disturbo_emette ? ROSSO : VERDE, s.disturbo_emette || s.disturbo_pronto);
-            scritta(p, x + 74, y + 77, "DIST.", Allinea::sinistra);
+            spia_scritta(p, x + 16, y + 80, ROSSO, s.avviso_lancio, "PUSK");
+            spia_scritta(p, x + 58, y + 80, s.disturbo_emette ? ROSSO : VERDE, s.disturbo_emette || s.disturbo_pronto, "DIST.");
+            pulsante(p, x + 126, y + 74, 42, 12, "TEST");
         } else if (id == "iff") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "IFF PAROL'");
-            selettore(p, x + 36, y + 50, 10, {"SPE", "1", "2"}, s.posizione("iff_modo"), "MODO", -60, 60);
-            display(p, x + 72, y + 36, 50, 14, s.iff_riga);
-            leva(p, x + 160, y + 52, s.posizione("iff_pericolo") != 0, "PERICOLO", "", s.posizione("iff_pericolo") != 0 ? Coperchio::aperto : Coperchio::chiuso);
-            scritta(p, x + 96, y + 60, "RISPONDE: EMETTE");
+            const Riga r = riga(y + 48, true);
+            selettore(p, x + 36, r, R_SELETTORE, {"SPE", "1", "2"}, s.posizione("iff_modo"), "MODO", -45, 45);
+            display(p, x + 72, y + 41, 50, 14, s.iff_riga);
+            leva(p, x + 160, r, s.posizione("iff_pericolo") != 0, "PERICOLO", "", s.posizione("iff_pericolo") != 0 ? Coperchio::aperto : Coperchio::chiuso);
+            scritta(p, x + 97, r.sotto, "RISPONDE: EMETTE");
         } else if (id == "sensori_alimentazione") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "SENSORI");
-            leva(p, x + 30, y + 52, s.torretta_fuori, "TORRETTA");
-            leva(p, x + 84, y + 52, s.termico, "TERMICO");
-            leva(p, x + 138, y + 52, s.posizione("irst") != 0, "IRST");
-            spia_tonda(p, x + 30, y + 74, VERDE, s.torretta_fuori, "PRONTA");
-            spia_tonda(p, x + 84, y + 74, GIALLO, s.sensore_caldo, s.sensore_raffr);
-            spia_tonda(p, x + 138, y + 74, VERDE, s.posizione("irst") != 0, "PRONTO");
+            // due righe: le leve col nome sopra, e sotto ognuna la sua spia col nome sotto
+            const Riga r = riga(y + 41), rs{y + 60, y + 60, y + 67};
+            leva(p, x + 32, r, s.torretta_fuori, "TORRETTA");
+            leva(p, x + 88, r, s.termico, "TERMICO");
+            leva(p, x + 144, r, s.posizione("irst") != 0, "IRST");
+            spia_sotto(p, x + 32, rs, VERDE, s.torretta_fuori, "PRONTA");
+            spia_sotto(p, x + 88, rs, GIALLO, s.sensore_caldo, s.sensore_raffr);
+            spia_sotto(p, x + 144, rs, VERDE, s.posizione("irst") != 0, "PRONTO");
         } else if (id == "elettrico") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "ELETTRICO");
-            leva(p, x + 30, y + 52, s.generatore[0], "GEN 1");
-            leva(p, x + 70, y + 52, s.generatore[1], "GEN 2");
-            leva(p, x + 110, y + 52, s.batteria, "BATT.");
-            display(p, x + 132, y + 44, 38, 14, s.volt);
+            const Riga r = riga(y + 50);
+            leva(p, x + 30, r, s.generatore[0], "GEN 1");
+            leva(p, x + 70, r, s.generatore[1], "GEN 2");
+            leva(p, x + 110, r, s.batteria, "BATT.");
+            display(p, x + 132, y + 43, 38, 14, s.volt);
         } else if (id == "ossigeno") {
             pannello(p, x, y, w, h);
             gruppo(p, x + 6, y + 12, w - 12, h - 20, "OSSIGENO E CONDIZIONAMENTO");
-            quadrante(p, x + 40, y + 52, 18, s.o2_bar, 0, 150, -135, 135, 50, 25,
+            const Riga r = riga(y + 50);
+            quadrante(p, x + 40, y + 40, 18, s.o2_bar, 0, 150, -135, 135, 50, 25,
                       {{0, "0"}, {50, "5"}, {100, "10"}, {150, "15"}});
-            scritta(p, x + 40, y + 74, "O2 ×10 BAR");
-            spia_tonda(p, x + 100, y + 48, VERDE, s.o2_flusso, "FLUSSO");
-            leva(p, x + 150, y + 52, s.posizione("misto") != 0, "APERTO", "CHIUSO");
-            selettore(p, x + 220, y + 50, 10, {"FRED", "", "", "CALD"}, s.posizione("temp"), "TEMPERATURA");
-            leva(p, x + 290, y + 52, s.posizione("pressur") != 0, "PRESSUR.");
+            sotto(p, x + 40, r, "O2 ×10 BAR");
+            spia_sotto(p, x + 100, r, VERDE, s.o2_flusso, "FLUSSO");
+            leva(p, x + 150, r, s.posizione("misto") != 0, "APERTO", "CHIUSO");
+            selettore(p, x + 220, r, R_SELETTORE, {"FREDDO", "", "", "CALDO"}, s.posizione("temp"), "TEMPERATURA", -90, 90);
+            leva(p, x + 290, r, s.posizione("pressur") != 0, "PRESSUR.");
             gruppo(p, x + 330, y + 22, w - 346, 56, "REGISTRATORE");
-            display(p, x + 344, y + 36, 110, 14, s.nastro);
-            leva(p, x + 500, y + 52, s.posizione("reg") != 0, "REG.", "AUT");
-            pulsante(p, x + 530, y + 40, 44, 16, "SEGNA");
+            display(p, x + 344, y + 43, 110, 14, s.nastro);
+            leva(p, x + 500, r, s.posizione("reg") != 0, "REG.", "AUT");
+            pulsante(p, x + 530, y + 42, 44, 16, "SEGNA");
         }
     }
 }
@@ -1101,8 +1244,8 @@ std::string arma_scelta(const StrumentiVolo& s) {
 
 // SPO-15 in breve (tavola C4): otto spie d'azimut (sinistra 90°, 50°, 30°, 10°, poi destra) e il riquadro col tipo e
 // il settore, rosso se c'è l'aggancio
-void spo15_breve(Pennello& p, int x, int y, const StrumentiVolo& s) {
-    p.scrivi(p.f.b7, x, y, "SPO-15", NERI + 6);
+void spo15_breve(Pennello& p, int x, int y, const StrumentiVolo& s, int dentro) {
+    p.scrivi(p.f.b7, x, y, "SPO-15", NERI + 6, Allinea::sinistra, -1, Genere::lettura, dentro);
     int acceso = -1, settore = 0;
     if (s.spo_contatto) {
         const double r = std::remainder(s.spo_rilevamento_deg, 360.0), a = std::abs(r);
@@ -1114,9 +1257,10 @@ void spo15_breve(Pennello& p, int x, int y, const StrumentiVolo& s) {
     for (int k = 0; k < 8; ++k) p.disco(x + k * 12, y + 12, 3, spia(ROSSO, k == acceso ? ACCESO : SPENTO));
     const int colore = s.spo_aggancio ? ROSSO : GIALLO;
     p.riempi(x + 100, y + 4, 64, 14, spia(colore, s.spo_contatto ? ACCESO : SPENTO));
+    const int il = p.registra(Genere::comando, {x + 100, y + 4, 64, 14}, "lampada");
     if (s.spo_contatto)
         p.scrivi(p.f.b7, x + 132, y + 7, (s.spo_tipo.empty() ? "" : s.spo_tipo + " ") + std::to_string(settore) + "°",
-                 NERI, Allinea::centro);
+                 NERI, Allinea::centro, -1, Genere::lettura, il);
 }
 
 std::string riga_volo(const StrumentiVolo& s, bool carburante) {
@@ -1129,19 +1273,21 @@ std::string riga_volo(const StrumentiVolo& s, bool carburante) {
 // Vista sensore (F6): la striscia della tavola C4
 void striscia_sensore(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     p.riempi(z.x, z.y, z.w, z.h, NERI);
-    p.scrivi(p.f.fos, 6, z.y + 4, "EKRAN  " + testo_ekran(s), AMBRA + 6);
-    p.scrivi(p.f.fos, 6, z.y + 16, riga_volo(s, true), HUD + 6);
-    spo15_breve(p, 470, z.y + 2, s);
+    const int io = p.registra(Genere::comando, z, "display");
+    p.scrivi(p.f.fos, 6, z.y + 4, "EKRAN  " + testo_ekran(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    p.scrivi(p.f.fos, 6, z.y + 16, riga_volo(s, true), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    spo15_breve(p, 470, z.y + 2, s, io);
 }
 
 // Carta (F3): come la striscia del sensore, con l'arma e il Mach
 void striscia_carta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     p.riempi(z.x, z.y, z.w, z.h, NERI);
     p.linea(z.x, z.y, z.x + z.w - 1, z.y, NERI + 3);
-    p.scrivi(p.f.fos, 6, z.y + 5, "EKRAN  " + testo_ekran(s), AMBRA + 6);
-    p.scrivi(p.f.fos, 6, z.y + 16, riga_volo(s, false), HUD + 6);
-    p.scrivi(p.f.fos, 6, z.y + 27, "CARB " + intero(s.carburante_kg) + "  " + arma_scelta(s), HUD + 6);
-    spo15_breve(p, 470, z.y + 8, s);
+    const int io = p.registra(Genere::comando, z, "display");
+    p.scrivi(p.f.fos, 6, z.y + 5, "EKRAN  " + testo_ekran(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    p.scrivi(p.f.fos, 6, z.y + 16, riga_volo(s, false), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    p.scrivi(p.f.fos, 6, z.y + 27, "CARB " + intero(s.carburante_kg) + "  " + arma_scelta(s), HUD + 6, Allinea::sinistra, -1, Genere::lettura, io);
+    spo15_breve(p, 470, z.y + 8, s, io);
 }
 
 // Vista alta (F2): la palpebra del frontale e sotto il bordo del pannello abbassato, con i display sempre visibili
@@ -1150,35 +1296,42 @@ void striscia_alta(Pennello& p, Rettangolo z, const StrumentiVolo& s) {
     const int y = z.y + 12;
     p.smusso(0, y, 640, z.h - 12, SUKHOI + 4, SUKHOI, SUKHOI + 2);
     for (const int vx : {3, 634}) p.vite(vx, y + 3, SUKHOI + 5, SUKHOI, SUKHOI + 1);
-    display(p, 12, y + 8, 200, 32, "", HUD);
-    p.scrivi(p.f.fos, 15, y + 12, riga_volo(s, false), HUD + 6);
-    p.scrivi(p.f.fos, 15, y + 23, "G " + numero(s.nz, 1) + "  PRUA " + intero(s.prua_deg), HUD + 6);
-    display(p, 224, y + 8, 200, 32, "", AMBRA);
-    p.scrivi(p.f.fos, 227, y + 12, arma_scelta(s), AMBRA + 6);
+    const int iv = display(p, 12, y + 8, 200, 32, "", HUD);
+    p.scrivi(p.f.fos, 15, y + 12, riga_volo(s, false), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
+    p.scrivi(p.f.fos, 15, y + 23, "G " + numero(s.nz, 1) + "  PRUA " + intero(s.prua_deg), HUD + 6, Allinea::sinistra, -1, Genere::lettura, iv);
+    const int ia = display(p, 224, y + 8, 200, 32, "", AMBRA);
+    p.scrivi(p.f.fos, 227, y + 12, arma_scelta(s), AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
     std::string stato = s.baie_aperte[0] || s.baie_aperte[1] ? "BAIE APERTE" : "BAIE CHIUSE";
     stato += s.carrello_giu ? "  CARR. GIÙ" : "  CARR. SU";
     if (s.flap_tacca > 0) stato += "  FLAP";
-    p.scrivi(p.f.fos, 227, y + 23, stato, AMBRA + 6);
+    p.scrivi(p.f.fos, 227, y + 23, stato, AMBRA + 6, Allinea::sinistra, -1, Genere::lettura, ia);
     p.riempi(450, y + 6, 184, 36, NERI + 1);
     p.cornice(449, y + 5, 186, 38, NERI + 3);
-    spo15_breve(p, 458, y + 10, s);
+    spo15_breve(p, 458, y + 10, s, p.registra(Genere::comando, {450, y + 6, 184, 36}, "display"));
 }
 
-// I tasti di un MFD sopra e sotto l'immagine, ingranditi (vista sensore, pagine a pieno schermo)
+// I tasti di un MFD sopra e sotto l'immagine, ingranditi (vista sensore, pagine a pieno schermo). Larghi TASTO_GRANDE nelle loro colonne da 128
+// (erano 80 fino alla 0.83.0); il clic vale su tutta la colonna (Cockpit::tasto_fascia)
+constexpr int TASTO_GRANDE = 112;
 void fasce_tasti(Pennello& p, Rettangolo su, Rettangolo giu, const std::array<EtichettaMfd, 10>& tasti, int col) {
     p.riempi(su.x, su.y, su.w, su.h, NERI);
     p.riempi(giu.x, giu.y, giu.w, giu.h, NERI);
     static constexpr int TINTA[3] = {3, 5, 7};   // per lo stato dell'etichetta
+    // 0.83.1: il nome lungo si scrive se sta nel tasto con tre punti per parte; se no la sigla del tasto piccolo, la stessa dell'MFD (prima il
+    // nome usciva dal tasto e finiva sopra i vicini)
     auto testo = [&](int k) -> const std::string& {
         const auto& e = tasti[static_cast<std::size_t>(k)];
-        return e.lungo.empty() ? e.testo : e.lungo;
+        return e.lungo.empty() || p.f.b10.misura(e.lungo) > TASTO_GRANDE - 8 ? e.testo : e.lungo;
     };
     for (int i = 0; i < 5; ++i) {
         const int x = su.x + 64 + i * 128;
-        p.smusso(x - 40, su.y + 4, 80, 30, NERI + 4, NERI, NERI + 2);
-        p.scrivi(p.f.b10, x, su.y + 14, testo(i), col + TINTA[tasti[static_cast<std::size_t>(i)].stato], Allinea::centro);
-        p.smusso(x - 40, giu.y + 4, 80, 30, NERI + 4, NERI, NERI + 2);
-        p.scrivi(p.f.b10, x, giu.y + 14, testo(i + 5), col + TINTA[tasti[static_cast<std::size_t>(i + 5)].stato], Allinea::centro);
+        const int tx = x - TASTO_GRANDE / 2;
+        p.smusso(tx, su.y + 4, TASTO_GRANDE, 30, NERI + 4, NERI, NERI + 2);
+        p.scrivi(p.f.b10, x, su.y + 14, testo(i), col + TINTA[tasti[static_cast<std::size_t>(i)].stato], Allinea::centro, -1, Genere::lettura,
+                 p.registra(Genere::comando, {tx, su.y + 4, TASTO_GRANDE, 30}, "pulsante"));
+        p.smusso(tx, giu.y + 4, TASTO_GRANDE, 30, NERI + 4, NERI, NERI + 2);
+        p.scrivi(p.f.b10, x, giu.y + 14, testo(i + 5), col + TINTA[tasti[static_cast<std::size_t>(i + 5)].stato], Allinea::centro, -1, Genere::lettura,
+                 p.registra(Genere::comando, {tx, giu.y + 4, TASTO_GRANDE, 30}, "pulsante"));
     }
 }
 
@@ -1406,6 +1559,169 @@ Cockpit::Sguardo Cockpit::sguardo(std::string_view vista_id) const {
 
 const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
     // I rettangoli sono quelli che pannello_armi, pannello_motori, manette, le console e gli altri disegnano, relativi alla loro zona; larghi 0: tutta la zona. Vale il primo che combacia.
+    // Con le posizioni, è il cockpit che tiene dove sta il comando; senza, lo dice lo stato del simulatore.
+    // 0.83.1: i comandi spostati per far posto alle scritte hanno qui il rettangolo nuovo; un selettore rotante ha il centro della manopola al centro
+    // del suo rettangolo, perché il clic a sinistra giri da una parte e a destra dall'altra. Gli id sono quelli di elementi_0830(), uno per uno
+    using T = TipoElemento;
+    static const std::vector<ElementoPannello> RIGHE = {
+        // sempre davanti: la palpebra e gli strumenti di volo
+        {"palpebra", "ekran", 4, 2, 186, 9},
+        {"palpebra", "punto", 196, 2, 58, 9},
+        {"palpebra", "pericolo", 262, 2, 56, 9},
+        {"palpebra", "attenzione", 322, 2, 62, 9},
+        {"palpebra", "carb_striscia", 390, 2, 246, 9},
+        {"volo", "kpp", 46, 10, 68, 68},
+        {"volo", "mach", 5, 4, 30, 22},
+        {"volo", "g", 8, 40, 24, 36},
+        {"volo", "var", 128, 40, 24, 36},
+        {"volo", "vel", 7, 103, 42, 56},
+        {"volo", "quota", 59, 103, 42, 56},
+        {"volo", "rv", 111, 103, 42, 56},
+        // F7: armamento e carrello
+        {"armi", "inserito", 14, 16, 26, 42, T::leva},
+        {"armi", "staz", 48, 28, 36, 36, T::rotante, 4, 0},
+        {"armi", "baie", 92, 28, 36, 36, T::rotante},
+        {"armi", "sportello", 44, 69, 104, 11, T::rotante},
+        {"armi", "armi_display", 11, 82, 138, 9},
+        {"armi", "carrello", 16, 108, 22, 30, T::leva},
+        {"armi", "carrello_spie", 40, 110, 32, 21},
+        {"armi", "parac", 88, 108, 22, 24, T::leva, 2, 0},
+        {"armi", "getto", 118, 107, 32, 25, T::pulsante},
+        // F7: motori e carburante
+        {"motori", "est1", 17, 111, 20, 18, T::pulsante},
+        {"motori", "est2", 97, 111, 20, 18, T::pulsante},
+        {"motori", "giri", 9, 27, 55, 65},
+        {"motori", "tgas", 71, 27, 55, 65},
+        {"motori", "idraulica", 48, 93, 39, 48},
+        {"motori", "t0", 150, 24, 14, 90},
+        {"motori", "t1", 174, 24, 14, 90},
+        {"motori", "t2", 198, 24, 14, 90},
+        {"motori", "t3", 222, 24, 14, 90},
+        {"motori", "t4", 246, 24, 14, 90},
+        {"motori", "carb_tot", 150, 120, 112, 12},
+        {"motori", "seq_aut", 278, 30, 20, 42, T::leva, 2, 1},
+        {"motori", "baricentro", 278, 84, 20, 18},
+        // F7: riserva
+        {"riserva", "kpp_r", 16, 28, 36, 36},
+        {"riserva", "vel_r", 69, 29, 30, 40},
+        {"riserva", "quota_r", 111, 29, 30, 40},
+        {"riserva", "orologio", 20, 90, 40, 40, T::pulsante},
+        {"riserva", "bussola", 82, 98, 60, 32},
+        // F7: la cloche e la sua legenda: la zona comincia a x 260, y 392
+        {"cloche", "cl_cursore", 46, 5, 8, 8, T::pulsante},
+        {"cloche", "cl_aggancio", 52, 9, 8, 8, T::pulsante},
+        {"cloche", "cl_orizzonte", 43, 14, 8, 8, T::pulsante},
+        {"cloche", "cl_grilletto", 56, 36, 8, 8, T::pulsante},
+        {"cloche", "cl_compensa", 65, 5, 8, 8, T::pulsante},
+        {"cloche", "cl_laser", 60, 9, 8, 8, T::pulsante},
+        {"cloche", "cl_ap", 69, 14, 8, 8, T::pulsante},
+        {"cloche", "cl_cursore", -200, 6, 176, 11, T::pulsante},
+        {"cloche", "cl_aggancio", -200, 24, 176, 11, T::pulsante},
+        {"cloche", "cl_orizzonte", -200, 42, 176, 11, T::pulsante},
+        {"cloche", "cl_grilletto", -200, 60, 176, 11, T::pulsante},
+        {"cloche", "cl_compensa", 144, 6, 176, 11, T::pulsante},
+        {"cloche", "cl_laser", 144, 24, 176, 11, T::pulsante},
+        {"cloche", "cl_ap", 144, 42, 176, 11, T::pulsante},
+        {"cloche", "cloche", 34, 4, 52, 84},
+        // F8: i tasti sulle impugnature stanno in comando_sotto; qui la legenda
+        {"manette", "man_radar", 14, 217, 110, 11, T::pulsante},
+        {"manette", "man_freno", 14, 228, 110, 11, T::pulsante},
+        {"manette", "man_bengala", 14, 239, 110, 11, T::pulsante},
+        {"manette", "man_chaff", 14, 250, 110, 11, T::pulsante},
+        {"manette", "man_radio", 14, 261, 110, 11, T::pulsante},
+        {"manette", "man_campo", 14, 272, 110, 11, T::pulsante},
+        {"manette", "flap", 114, 22, 27, 84, T::rotante, 4, 0},
+        {"manette", "carr_em", 114, 146, 27, 40, T::leva, 2, 0},
+        {"manette", "fermo_pc", 44, 58, 68, 20, T::pulsante},
+        {"manette", "manetta", 40, 34, 74, 172, T::pulsante},
+        {"avviamento", "mot1", 18, 28, 26, 44, T::leva},
+        {"avviamento", "mot2", 54, 28, 26, 44, T::leva},
+        {"avviamento", "pompa_acc", 90, 28, 26, 44, T::leva, 2, 0},
+        {"avviamento", "avvio", 128, 41, 44, 18, T::pulsante},
+        {"avviamento", "accens", 130, 62, 52, 11},
+        {"carburante_pompe", "p1", 13, 28, 22, 34, T::leva},
+        {"carburante_pompe", "p2", 41, 28, 22, 34, T::leva},
+        {"carburante_pompe", "p3", 69, 28, 22, 34, T::leva},
+        {"carburante_pompe", "p4", 97, 28, 22, 34, T::leva},
+        {"carburante_pompe", "seq_pompe", 145, 32, 36, 36, T::rotante, 2, 0},
+        {"carburante_pompe", "baricentro", 10, 63, 112, 10},
+        {"contromisure", "progr", 14, 28, 36, 36, T::rotante, 4, 1},
+        {"contromisure", "salva", 62, 28, 36, 36, T::rotante, 4, 1},
+        {"contromisure", "ppr", 108, 26, 72, 12},
+        {"contromisure", "ppi", 108, 42, 72, 12},
+        {"contromisure", "lancio", 108, 60, 72, 16, T::pulsante},
+        {"luci", "navig", 17, 28, 36, 36, T::rotante},
+        {"luci", "formaz", 75, 28, 36, 36, T::rotante},
+        {"luci", "uv", 122, 28, 34, 36, T::rotante},
+        {"luci", "rossa", 156, 28, 34, 36, T::rotante},
+        {"radio", "radio_display", 20, 28, 150, 14},
+        {"radio", "trasm", 18, 71, 116, 11},
+        {"radio", "aut_1", 42, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_2", 57, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_3", 72, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_4", 87, 45, 13, 15, T::rotante, 10, 0},
+        {"radio", "aut_invia", 106, 45, 34, 15, T::pulsante},
+        {"radio", "aut_spie", 144, 46, 28, 12},
+        {"radio", "canale", 190, 28, 44, 44, T::rotante, 20, 0},
+        {"radio", "volume", 246, 28, 44, 44, T::rotante, 4, 1},
+        {"radio", "soccorso", 308, 24, 32, 44, T::leva, 2, 1},
+        {"radio", "silenzio", 356, 14, 32, 54, T::leva, 2, 1},
+        // F9
+        {"navigazione_pnk", "nav_riga1", 16, 24, 168, 12},
+        {"navigazione_pnk", "nav_riga2", 16, 40, 168, 12},
+        {"navigazione_pnk", "nav_modo", 18, 57, 36, 30, T::rotante, 3, 0},
+        {"navigazione_pnk", "pr_meno", 62, 67, 28, 16, T::pulsante},
+        {"navigazione_pnk", "pr_piu", 94, 67, 28, 16, T::pulsante},
+        {"navigazione_pnk", "fix", 126, 67, 28, 16, T::pulsante},
+        {"navigazione_pnk", "corr", 158, 67, 28, 16, T::pulsante},
+        {"radar_pannello", "radar_modo", 14, 32, 36, 36, T::rotante},
+        {"radar_pannello", "settore", 62, 32, 36, 36, T::rotante},
+        {"radar_pannello", "pot_rid", 103, 28, 20, 36, T::leva, 2, 0},
+        {"radar_pannello", "terreno", 141, 20, 20, 44, T::leva},
+        {"radar_pannello", "emissione", 10, 74, 60, 13},
+        {"radar_pannello", "pul", 126, 74, 42, 12, T::pulsante},   // 0.80: il radar aria-aria. Tre stati a giro: li tiene il volo
+        {"guerra_elettronica", "disturbo", 16, 32, 36, 36, T::rotante, 3, 0},
+        {"guerra_elettronica", "localizz", 72, 32, 36, 36, T::rotante, 4, 0},   // 0.77: di serie spento
+        {"guerra_elettronica", "spo_vol", 128, 32, 32, 36, T::rotante, 3, 1},
+        {"guerra_elettronica", "test", 126, 74, 42, 12, T::pulsante},
+        {"guerra_elettronica", "pusk", 10, 74, 40, 13},
+        {"guerra_elettronica", "dist_emette", 52, 74, 38, 13},
+        {"iff", "iff_modo", 18, 30, 36, 36, T::rotante, 3, 0},
+        {"iff", "iff_codice", 72, 41, 50, 14, T::pulsante},
+        {"iff", "iff_pericolo", 150, 18, 20, 42, T::leva, 2, 0},
+        {"iff", "iff_emette", 56, 61, 82, 10},
+        {"sensori_alimentazione", "torretta", 22, 19, 20, 36, T::leva},
+        {"sensori_alimentazione", "termico", 78, 19, 20, 36, T::leva},
+        {"sensori_alimentazione", "irst", 134, 19, 20, 36, T::leva, 2, 0},   // 0.78: collegata, parte spenta (fino alla 0.77 non la leggeva nessuno)
+        {"sensori_alimentazione", "pronta", 11, 55, 43, 21},
+        {"sensori_alimentazione", "raffr", 64, 55, 48, 21},
+        {"sensori_alimentazione", "pronto_irst", 123, 55, 43, 21},
+        {"elettrico", "gen1", 20, 28, 20, 36, T::leva},
+        {"elettrico", "gen2", 60, 28, 20, 36, T::leva},
+        {"elettrico", "batt", 100, 28, 20, 36, T::leva},
+        {"elettrico", "volt", 132, 43, 38, 14},
+        {"ossigeno", "o2", 19, 19, 42, 54},
+        {"ossigeno", "flusso", 90, 42, 20, 30},
+        {"ossigeno", "misto", 140, 26, 20, 48, T::leva, 2, 1},
+        {"ossigeno", "temp", 202, 32, 36, 36, T::rotante, 4, 1},
+        {"ossigeno", "pressur", 280, 28, 20, 36, T::leva, 2, 1},
+        {"ossigeno", "nastro", 344, 43, 110, 14},
+        {"ossigeno", "reg", 490, 26, 20, 48, T::leva, 2, 1},
+        {"ossigeno", "segna", 530, 42, 44, 16, T::pulsante},
+        // 0.80.1: i comandi sulla faccia dell'unità dell'HUD (frontale e vista alta). PROPOSTA DI GIOCO: vedi comandi_unita_hud
+        {"unita_hud", "hud_lum", 4, 9, 24, 21, T::rotante, 4, 3},     // la luminosità: di serie piena. Solo disegno
+        {"unita_hud", "hud_setka", 36, 9, 20, 21, T::pulsante},       // la griglia: lo stato lo tiene il volo, come il tasto
+        {"unita_hud", "hud_filtro", 66, 9, 20, 21, T::leva, 2, 0},    // il filtro: giorno, notte. Solo disegno
+        {"unita_hud", "hud_fkp", 94, 9, 34, 21},                      // l'obiettivo e la spia del fotoregistratore: si leggono
+        // le strisce delle viste che non hanno il pannello
+        {"striscia", "striscia", 0, 0, 0, 0},
+    };
+    return RIGHE;
+}
+
+const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi_0830() {
+    // La tabella com'era fino alla 0.83.0 (i nastri di prima della 0.83.1 cliccano qui): NON SI TOCCA.
+    // I rettangoli sono quelli che pannello_armi, pannello_motori, manette, le console e gli altri disegnano, relativi alla loro zona; larghi 0: tutta la zona. Vale il primo che combacia.
     // Con le posizioni, è il cockpit che tiene dove sta il comando; senza, lo dice lo stato del simulatore
     using T = TipoElemento;
     static const std::vector<ElementoPannello> RIGHE = {
@@ -1572,7 +1888,7 @@ int StrumentiVolo::posizione(std::string_view id) const {
     return 0;
 }
 
-Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x, int y, const StrumentiVolo* s) const {
+Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x, int y, const StrumentiVolo* s, bool tabella_0830) const {
     const auto dentro = [&](const Rettangolo& r) { return x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h; };
     // i tasti sulle impugnature, che stanno sopra la guida: dove li mette manette()
     if (const Rettangolo z = zona(vista_id, "manette"); z.w > 0 && s) {
@@ -1587,7 +1903,7 @@ Cockpit::ComandoPannello Cockpit::comando_sotto(std::string_view vista_id, int x
             if (dentro(r)) return {std::string(k.id), 0.0, TipoElemento::pulsante, r};
         }
     }
-    for (const auto& e : elementi()) {
+    for (const auto& e : tabella_0830 ? elementi_0830() : elementi()) {
         const Rettangolo z = zona(vista_id, e.zona);
         if (z.w <= 0) continue;
         const Rettangolo r = e.w > 0 ? Rettangolo{z.x + e.x, z.y + e.y, e.w, e.h} : z;
@@ -1636,7 +1952,16 @@ std::string Cockpit::zona_ingrandibile(std::string_view vista_id, int x, int y) 
     return {};
 }
 
-void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s) const {
+void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s) const { disegna_vista(t, vista_id, s, nullptr, false); }
+
+std::vector<Cockpit::RiquadroPannello> Cockpit::impagina(std::string_view vista_id, const StrumentiVolo& s, Tela* nuda) const {
+    std::vector<RiquadroPannello> riquadri;
+    Tela mia;
+    disegna_vista(nuda ? *nuda : mia, vista_id, s, &riquadri, true);
+    return riquadri;
+}
+
+void Cockpit::disegna_vista(Tela& t, std::string_view vista_id, const StrumentiVolo& s, std::vector<RiquadroPannello>* riquadri, bool senza_scritte) const {
     const Vista* v = vista(vista_id);
     if (!v) return;
     // le zone dinamiche restano come le ha lasciate la scena: si salvano e si rimettono dopo il disegno
@@ -1652,6 +1977,7 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
 
     const Fonti f{b7_, b10_, cifre5_, fosforo_};
     Pennello p(t, f);
+    p.riquadri = riquadri, p.senza_scritte = senza_scritte;
     t.togli_ritaglio();
     const auto Z = [&](std::string_view id) { return zona(vista_id, id); };
     std::vector<std::pair<std::string, Rettangolo>> zone;
@@ -1659,22 +1985,29 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
 
     if (vista_id == "frontale") {
         const Rettangolo m = Z("mondo");
+        p.apri_pannello("unita_hud");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
         unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
     } else if (vista_id == "alta") {
         const Rettangolo m = Z("mondo");
+        p.apri_pannello("unita_hud");
         p.ritaglia(m.x, m.y, m.x + m.w, m.y + m.h);
         unita_hud(p, m.y + m.h, 0, vetro_hud(vista_id), Z("unita_hud"), &s);
         p.senza_ritaglio();
+        p.apri_pannello("striscia");
         striscia_alta(p, Z("striscia"), s);
     } else if (vista_id == "fianco_s" || vista_id == "fianco_d") {
+        p.apri_pannello("striscia");
         striscia_alta(p, Z("striscia"), s);
     } else if (vista_id == "sensore") {
+        p.apri_pannello("tasti_su");
         tasti_sensore(p, Z("tasti_su"), Z("tasti_giu"), s);
+        p.apri_pannello("striscia");
         striscia_sensore(p, Z("striscia"), s);
     } else if (vista_id == "carta") {
+        p.apri_pannello("striscia");
         striscia_carta(p, Z("striscia"), s);
     } else if (vista_id == "basso") {
         // lo sguardo in basso: in alto le righe 118–180 del fuori del frontale (FUORI_BASSO_RIGA), coi montanti del vetro dell'HUD che le
@@ -1685,9 +2018,13 @@ void Cockpit::disegna(Tela& t, std::string_view vista_id, const StrumentiVolo& s
         unita_hud(p, 300, m.y - FUORI_BASSO_RIGA, vetro_hud(vista_id));
         p.senza_ritaglio();
         piano_alto(p, Z("palpebra"), Z("volo"), Z("mfd_s"), Z("mfd_d"), Z("minacce"), s);
+        p.apri_pannello("armi");
         pannello_armi(p, Z("armi"), s);
+        p.apri_pannello("motori");
         pannello_motori(p, Z("motori"), s);
+        p.apri_pannello("riserva");
         pannello_riserva(p, Z("riserva"), s);
+        p.apri_pannello("cloche");
         cloche(p, Z("cloche"));
     } else if (vista_id == "console_s") {
         davanzale(p, Z("mondo"));

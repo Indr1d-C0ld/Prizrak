@@ -2,7 +2,8 @@
 
 *Stato: nel gioco le sette viste, gli strumenti mossi dal modello di volo, HUD, SPO-15 e firma (nodo 5 del motore,
 3/11/2026, §2.8), l'ingrandimento delle zone (§2.2) e le pagine degli MFD coi tasti (nodo 7, stesso giorno, §2.3.1);
-la notte dal nodo 34 (§2.7), i comandi delle console col mouse dal nodo 44 (§2.9). Le figure sono le tavole della guida di stile.*
+la notte dal nodo 34 (§2.7), i comandi delle console col mouse dal nodo 44 (§2.9); le scritte dei pannelli rimesse in ordine alla
+0.83.1 (§2.9.1). Le figure sono le tavole della guida di stile.*
 
 Il Prizrak è un **monoposto**: fate da soli il lavoro che sul Su-24 si dividono pilota e navigatore. Il cockpit è
 pensato per questo: le cose che servono in attacco stanno sempre davanti agli occhi o sotto le dita, il resto sta
@@ -148,8 +149,8 @@ Dalla 0.81, con un missile aria-aria sulla stazione (**L** per R-73 e R-60M, **B
 Sotto la fila principale:
 - **Armamento**: l'interruttore *armamento inserito* sotto coperchio rosso (dalla 0.76 a carrello compresso non si sgancia né si spara),
   il selettore delle stazioni **STAZ.** (B1, B2, laterali, cannone: dalla 0.76 sceglie l'arma, capitolo 9, §9.10), il modo delle
-  baie (automatico, aperte, chiuse), lo sportello del cannone. ВПУ, il modo del cannone e ВОЗД.–ЗЕМЛЯ stanno sulla pagina ARMA: sul pannello
-  non c'è posto.
+  baie (automatico, aperte, chiuse), lo sportello del cannone (**SPORT.**: tre spie in riga, CHI, AUT, APR, accesa quella di adesso).
+  ВПУ, il modo del cannone e ВОЗД.–ЗЕМЛЯ stanno sulla pagina ARMA: sul pannello non c'è posto.
 - **Carrello**: la leva, una spia verde e una rossa per gamba (capitolo 3, §3.8), il paracadute freno, il **getto d'emergenza** a strisce gialle e
   nere, sotto coperchio: due clic in 2 secondi lasciano cadere non armate le armi delle baie (capitolo 9, §9.2.1).
 - **Motori**: giri e temperatura dei gas su strumenti a due lancette, numerate 1 e 2 come sui bimotori sovietici;
@@ -280,7 +281,7 @@ che cambiano a ogni fotogramma.
 | `F7`, RISERVA | **orologio** | Il cronometro: parte, si ferma, si azzera |
 | `F7`, cloche | **tasti**, anche dalla legenda | Grilletto come `Spazio` (il clic sgancia; il cannone si spara dai comandi, §9.15.2); aggancio; il cappello del cursore scorre la lista dei bersagli; autopilota fuori; ritorno all'orizzonte; laser |
 | `F8`, AVVIAMENTO | **MOT 1**, **MOT 2** | Acceso lo spegne, spento prova a riaccenderlo |
-| `F8`, AVVIAMENTO | **POMPA ACC.**, **AVVIO** | AVVIO prova a riaccendere il motore fermo, se la pompa è accesa. La spia ACCENS. dice quando sta provando |
+| `F8`, AVVIAMENTO | **POMPA**, **AVVIO** | AVVIO prova a riaccendere il motore fermo, se la pompa d'accensione (la leva POMPA) è accesa: su, ACC, come le leve dei motori. La spia ACCENS. dice quando sta provando |
 | `F8`, POMPE | **P1**–**P4** | La pompa di T0–T3. Spenta, quel che c'è dentro non arriva ai motori; riaccesa, torna. Chi perde resta chiuso |
 | `F8`, MANETTE | la guida, **FERMO PC** | Le manette vanno lì, anche trascinando; il fermo accende o spegne il postbruciatore |
 | `F8`, MANETTE | **FLAP**, **CARR. EM.** | I flap, una tacca per clic, come `X` e `Y`; la maniglia del carrello d'emergenza (capitolo 3, §3.8) |
@@ -294,16 +295,16 @@ che cambiano a ogni fotogramma.
 | `F9`, NAVIGAZIONE | **NAV / ATT / RIT** | Il modo del calcolatore (0.72.4). NAV e ATT guidano al prossimo punto; RIT alla Sosna: HUD, righe del pannello, pagine NAV e SAU e SAU in ROTTA, che sopra la base ci gira attorno a 3 km. Il piano resta dov'era. ATT è come NAV: l'attacco sull'HUD lo decide il sistema d'arma. Capitolo 4, §4.8 |
 | `F7`, MOTORI, e `F8`, POMPE | **SEQ.** | La sequenza dei serbatoi, AUT o MAN: §2.4. La leva e il selettore si muovono insieme |
 | `F9`, RADAR | **MODO**, **SETTORE**, **TERRENO**, **POT.RID** | Il radar meteo: spento, attesa, meteo, RID, KONTUR, ZEMLIA, SNOS; settore largo o stretto; il Relyef, sotto il coperchio rosso; la potenza ridotta in ogni modo (§2.4). La spia EMISSIONE è vera |
-| `F9`, RADAR | **PUL** | Dalla 0.80 il radar aria-aria: il pulsante gira fra SP (spento, così alla partenza), GOT (caldo e zitto: emette solo per un aggancio) e IZL (cerca ed emette). Giallo in GOT, rosso in IZL. Dalla 0.80 **POT.RID** riduce a un terzo anche la sua potenza, e la spia **EMISSIONE** si accende anche per lui (capitolo 9, §9.16) |
+| `F9`, RADAR | **PUL** | Dalla 0.80 il radar aria-aria: il pulsante gira fra SPE (spento, così alla partenza; fino alla 0.83.0 era scritto SP), GOT (caldo e zitto: emette solo per un aggancio) e IZL (cerca ed emette). Giallo in GOT, rosso in IZL. Dalla 0.80 **POT.RID** riduce a un terzo anche la sua potenza, e la spia **EMISSIONE** si accende anche per lui (capitolo 9, §9.16) |
 | `F9`, IFF | **PERICOLO** | Dalla 0.80, sotto il coperchio: col Parol' acceso risponde agli interrogatori dei nostri come aereo in emergenza, con qualunque codice. A est sapranno che c'era un aereo (capitolo 9, §9.16.7) |
 | `F9`, GUERRA EL. | **TEST**, **volume SPO-15** | Dice se l'SPO-15 risponde; il volume in cuffia, da 0 a MAX, parte a metà (capitolo 6, §6.5) |
-| `F9`, GUERRA EL. | **LOCALIZZ.** | Dalla 0.77 il localizzatore che designa la Kh-58: **SP** (spento, di serie), **1**, **2**, **1+2**, cioè la prima, la seconda o tutte e due le sottobande montate a terra (capitolo 9, §9.13.4). Non emette. Fino alla 0.76 aveva le posizioni B1–B4 e non era collegato |
+| `F9`, GUERRA EL. | **LOCALIZZ.** | Dalla 0.77 il localizzatore che designa la Kh-58: **SPE** (spento, di serie; fino alla 0.83.0 era scritto SP), **1**, **2**, **1+2**, cioè la prima, la seconda o tutte e due le sottobande montate a terra (capitolo 9, §9.13.4). Non emette. Fino alla 0.76 aveva le posizioni B1–B4 e non era collegato |
 | `F7`, ARMAMENTO | **STAZ.** | Dalla 0.76 sceglie la stazione, e con lei l'arma e il modo dell'HUD: B1, B2, L, CAN (capitolo 9, §9.10). Con la Kh-58 sulla stazione l'HUD passa in ПРГ (dalla 0.77) |
 | `F9`, SENSORI | **IRST** | Dalla 0.78 accende il cercatore a infrarossi degli aerei (capitolo 9, §9.14.1); parte spento. La spia PRONTO è accesa con lui; l'aiuto sulla spia dice se cerca, quante tracce ha, se ha agganciato |
 | `F9`, SENSORI | **TORRETTA**, **TERMICO** | Torretta fuori o dentro; canale fra TV e termico (il BL si sceglie sulla pagina TV). Le spie dicono lo stato vero, e quanto calore ha il laser |
 | `F9`, ELETTRICO | **GEN 1**, **GEN 2**, **BATT.** | Senza generatori si va a batteria, a 24 V. **Senza generatori e senza batteria i comandi sono morti: l'aereo è a comandi elettrici.** |
 | `F9`, OSSIGENO | **APERTO/CHIUSO**, **PRESSUR.**, quadrante O2, **FLUSSO** | L'ossigeno e la pressione in cabina: §3.12. Di serie aperti |
-| `F9`, OSSIGENO | **TEMPERATURA** | L'aria calda sul vetro: più calda, si appanna meno e si asciuga prima. Stima |
+| `F9`, OSSIGENO | **TEMPERATURA** | L'aria calda sul vetro, da FREDDO a CALDO: più calda, si appanna meno e si asciuga prima. Stima |
 | `F9`, REGISTRATORE | **REG.**, **SEGNA** | REG. su (AUT) il nastro gira; giù il registratore è spento: nastro fermo, niente segni, e nel debriefing niente immagine della torretta. Rialzata, il nastro riparte se non è finito; il tasto REG della pagina REG non lo riaccende finché è giù. SEGNA mette un segno sul nastro, come SEGN. Il display è il tempo vero del nastro |
 | `F1` e `F7`, sotto la firma | **RAD**, **LAS**, **AP** | Il radar meteo, il laser, il SAU scollegato |
 
@@ -319,6 +320,47 @@ di prima restano scollegati come allora.
 Il **compensatore** della cloche risponde, ma dice soltanto che non serve. Nei nastri di prima della 0.72.4 POT.RID, REG., il modo del calcolatore e la sequenza restano scollegati come allora, perché il replay torni uguale (capitolo 15).
 
 Fuori da tutto questo restano l'HUD e il mondo, che sono viste e non comandi: l'HUD si spegne dalla pagina AVI.
+
+### 2.9.1 Come si leggono le scritte dei pannelli
+
+*Correzione 0.83.1.* Le scritte di tutti i pannelli seguono le stesse regole, e una prova del motore le controlla a ogni
+compilazione, con ogni selettore in ogni posizione e ogni spia accesa:
+
+- **Il nome d'una leva sta sopra la leva; quello d'un selettore, d'uno strumento o d'una spia sta sotto.** I nomi dei comandi
+  d'una stessa riga stanno sulla stessa linea. Sotto una leva, quando c'è, sta la seconda parola del nome (INSER. sopra e ARM.
+  sotto, SILENZIO e RADIO) o la posizione (APERTO sopra e CHIUSO sotto; AUT o MAN sotto SEQ.).
+- **Le posizioni d'un selettore rotante stanno su un arco attorno alla manopola**, tutte alla stessa distanza: quelle a destra
+  cominciano sull'arco, quelle a sinistra ci finiscono, quella in cima è centrata. **La tacca chiara della manopola punta la
+  posizione scritta.** Il selettore MODO del radar ha sette posizioni, troppe per scriverle: ha solo le tacche, e il nome della
+  posizione scelta sta sotto (MODO GOT). Lo stesso CANALE della radio, che ne scrive una ogni cinque.
+- **Una leva protetta ha il coperchio rosso.** Chiuso, copre la leva; aperto, sta ribaltato sopra la leva e sotto il nome,
+  che non si sposta.
+- **Una spia col nome accanto** lo ha a destra, sulla stessa riga: PUSK, DIST., EMISSIONE, ACCENS., BARICENTRO IN LIMITE,
+  TRASMISSIONE: EMETTE, e le tre dello sportello.
+- **Nessuna scritta esce dalla cornice del suo gruppo, ne tocca un'altra o sta sopra un comando.** Una parola ha una sola
+  abbreviazione in tutta la cabina (appendice B); dove c'è posto è scritta intera.
+
+**Che cosa è cambiato di posto alla 0.83.1.** Nessun comando nuovo e nessuno tolto: gli stessi, messi in ordine.
+
+| Pannello | Che cosa |
+|---|---|
+| `F7`, ARMAMENTO | Lo sportello del cannone non è più una colonna di tre spie a destra, stretta contro il bordo: è una riga sotto i selettori, **SPORT.** e le spie CHI, AUT, APR (prima l'ultima era APE). Il selettore BAIE ha le posizioni su un arco. Il gruppo è più alto e CARRELLO comincia sei punti più giù |
+| `F7`, CARRELLO | SU o GIÙ, PARAC. e GETTO sulla stessa linea, dentro la cornice |
+| `F7`, MOTORI | Le spie FUOCO 1 e FUOCO 2 e il quadrante dell'idraulica hanno i nomi su una linea, dentro la cornice; i due quadranti grandi sono quattro punti più su |
+| `F8`, MANETTE | **FERMO PC** sta nella colonna della scala, a sinistra della barra rossa, e non più scritto sopra le guide; le tacche dei flap e CARR. EM. stanno dentro la cornice; nella legenda RADAR EMISSIONE e CAMPO TORRETTA sono scritti interi |
+| `F8`, AVVIAMENTO | La leva della pompa d'accensione è **POMPA**, e sotto ha ACC come le leve dei motori (prima ACC.); la spia **ACCENS.** ha il nome accanto, sotto AVVIO |
+| `F8`, POMPE | Le posizioni AUT e MAN del selettore SEQ. sull'arco; la spia del baricentro sulla linea dei nomi |
+| `F8`, LUCI | Le quattro manopole più larghe fra loro: SPE, DEB, FOR e SPE, ACC non si accavallano più |
+| `F8`, RADIO | SILENZIO resta dentro la cornice anche col coperchio aperto; CANALE, VOLUME, ASCOLTO e RADIO su una linea |
+| `F9`, NAVIGAZIONE | NAV, ATT, RIT sull'arco, staccati dalla manopola; i quattro tasti quattro punti più a destra |
+| `F9`, RADAR | LAR e STR sull'arco; POT.RID e TERRENO sopra le loro leve, sulla stessa linea; la spia EMISSIONE a sinistra col nome accanto; il pulsante scrive **PUL SPE** (prima PUL SP) |
+| `F9`, GUERRA ELETTRONICA | SPE, ATT, ING e SPE, 1, 2, 1+2 sull'arco (prima SP); 0 e MAX del volume dell'SPO-15 dentro la cornice; PUSK e DIST. staccati dai nomi di sopra |
+| `F9`, IFF | SPE, 1, 2 sull'arco; PERICOLO dentro la cornice anche col coperchio aperto |
+| `F9`, SENSORI | PRONTA, il calore del sensore e PRONTO dentro la cornice, sotto le loro spie |
+| `F9`, OSSIGENO | **FREDDO** e **CALDO** scritti interi ai due lati della manopola (prima FRED e CALD, sotto la manopola); il nome del quadrante dentro la cornice |
+
+**I nastri di prima.** Un clic sta sul nastro come punto dello schermo. Rivedendo un volo registrato fino alla 0.83.0, ogni
+clic cade sul comando che stava lì allora, anche se il pannello è disegnato com'è adesso: il volo torna uguale (capitolo 15).
 
 Funzionano anche dentro la finestra a 2×. Il clic è sul nastro, quindi il replay li rifà uguali.
 

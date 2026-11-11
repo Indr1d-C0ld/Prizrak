@@ -24,6 +24,12 @@ public:
     int disegna(Tela& t, int x, int y, std::string_view testo, std::uint8_t colore, Allinea a = Allinea::sinistra,
                 std::optional<std::uint8_t> ombra = std::nullopt) const;
     int misura(std::string_view testo) const;
+    // L'inchiostro di una riga scritta con la x a sinistra e la y data (0.83.1): scostamento dall'origine e misure del rettangolo che contiene tutti
+    // i punti accesi, accenti e discendenti compresi. Vuoto ({0, 0, 0, 0}) se la riga non accende niente
+    struct Ingombro {
+        int dx = 0, dy = 0, w = 0, h = 0;
+    };
+    Ingombro ingombro(std::string_view testo) const;
     int altezza() const { return altezza_; }
     int interlinea() const { return interlinea_; }
     bool ha(char32_t c) const { return glifi_.contains(c); }

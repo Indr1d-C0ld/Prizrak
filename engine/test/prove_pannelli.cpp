@@ -421,13 +421,13 @@ TEST_CASE("cockpit col mouse: generatori, batteria, pompe, radar, carrello, cont
     // il selettore del radar: spento, poi i modi
     CHECK_FALSE(v.radar_meteo_emette());
     const Rettangolo rz = v.cockpit().zona("console_d", "radar_pannello");
-    v.passo(clic(rz.x + 50, rz.y + 50), DT);
+    v.passo(clic(rz.x + 46, rz.y + 50), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK(v.radar_meteo_emette());
     v.passo(clic(rz.x + 16, rz.y + 50), DT);
     CHECK_FALSE(v.radar_meteo_emette());
     v.passo(clic(rz.x + 16, rz.y + 50), DT);
     CHECK_FALSE(v.avionica().inserito(Avionica::radar_meteo));
-    v.passo(clic(rz.x + 50, rz.y + 50), DT);
+    v.passo(clic(rz.x + 46, rz.y + 50), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK(v.avionica().inserito(Avionica::radar_meteo));
     // il Relyef sotto il coperchio
     v.passo(clic(rz.x + 160, rz.y + 50), DT);
@@ -515,9 +515,9 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     v.passo(vista("console_d"), DT);
     CHECK(v.posizione_comando("pot_rid") == 0);
     CHECK_FALSE(v.radar_meteo_ridotto());
-    v.passo(sul(v, "console_d", "radar_pannello", 124, 48), DT);
+    v.passo(sul(v, "console_d", "radar_pannello", 113, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK(v.radar_meteo_ridotto());
-    v.passo(sul(v, "console_d", "radar_pannello", 124, 48), DT);
+    v.passo(sul(v, "console_d", "radar_pannello", 113, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK_FALSE(v.radar_meteo_ridotto());
     // REG.: giù, il nastro si ferma e il tasto della pagina REG non lo riaccende; su, riparte
     REQUIRE(v.nastro_acceso());
@@ -538,7 +538,7 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     REQUIRE(v.punto_guida());
     CHECK(v.punto_guida()->x == base.x);
     CHECK(v.punto_guida()->y == base.y);
-    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", 15, 74), DT);
+    for (int i = 0; i < 2; ++i) v.passo(sul(v, "console_d", "navigazione_pnk", 22, 74), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK(v.posizione_comando("nav_modo") == 0);
     CHECK(v.punto_guida()->nome == "1");
     // la sequenza: la leva sui motori e il selettore sulle pompe sono la stessa cosa. MAN vuota T0 per primo, e il baricentro arretra
@@ -556,7 +556,7 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     CHECK(v.strumenti().baricentro_ok);   // un minuto non basta a spegnere la spia BARIC.
     CHECK(v.lettura("baricentro").find("SEQUENZA MANUALE") != std::string::npos);
     v.passo(vista("console_s"), DT);
-    v.passo(sul(v, "console_s", "carburante_pompe", 143, 48), DT);
+    v.passo(sul(v, "console_s", "carburante_pompe", 150, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK(v.posizione_comando("seq_pompe") == 0);
     CHECK(v.posizione_comando("seq_aut") == 1);
     CHECK_FALSE(v.sistemi().sequenza_manuale());
@@ -566,7 +566,7 @@ TEST_CASE("cockpit col mouse: POT.RID, REG., il modo del calcolatore e la sequen
     r.comandi_cabina = false;
     g.v.imposta_regole(r);
     g.v.passo(vista("console_d"), DT);
-    g.v.passo(sul(g.v, "console_d", "radar_pannello", 124, 48), DT);
+    g.v.passo(sul(g.v, "console_d", "radar_pannello", 113, 48), DT);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK_FALSE(g.v.radar_meteo_ridotto());
     g.v.passo(sul(g.v, "console_d", "ossigeno", 500, 50), DT);
     CHECK(g.v.nastro_acceso());

@@ -504,7 +504,7 @@ Estrarlo sopra i 650 km/h ha un prezzo in più: come nella prova del T-38, l'imp
 
 **I graffi.** Il vetro ha i suoi segni. Di solito non li vedi; col Sole vicino allo sguardo si accendono, sempre gli stessi.
 
-**La visiera si appanna.** Giù, col freddo fuori e la manopola TEMPERATURA (`F9`) su FRED o poco sopra, il respiro la bagna dal basso, in un paio di minuti. Più aria calda la tiene pulita; alzata si asciuga in dieci secondi. Nessun dato vero: stima.
+**La visiera si appanna.** Giù, col freddo fuori e la manopola TEMPERATURA (`F9`) su FREDDO o poco sopra, il respiro la bagna dal basso, in un paio di minuti. Più aria calda la tiene pulita; alzata si asciuga in dieci secondi. Nessun dato vero: stima.
 
 ## 3.12 Il corpo del pilota
 

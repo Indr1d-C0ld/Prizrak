@@ -1437,7 +1437,7 @@ TEST_CASE("nodo 36: la manopola rossa dalla console, la polarità del termico e 
     Cockpit c(DATI);
     const Rettangolo z = c.zona("console_s", "luci");
     REQUIRE(z.w > 0);
-    const auto q = c.comando_sotto("console_s", z.x + 166, z.y + 46);
+    const auto q = c.comando_sotto("console_s", z.x + 180, z.y + 46);   // 0.83.1: il comando si è spostato col riordino delle scritte
     CHECK(q.id == "rossa");
     for (int i = 1; i <= 4; ++i) v.cambia_luce_cabina();
     CHECK(v.luce_rossa() == 0);
@@ -1509,7 +1509,7 @@ TEST_CASE("nodo 36: il clic sulla manopola arriva alla lampada; col tempo del ge
     const Rettangolo z = c.zona("console_s", "luci");
     ComandiBanco clic;
     clic.clic.tipo = ClicSchermo::Tipo::sinistro;
-    clic.clic.x = z.x + 166, clic.clic.y = z.y + 46;
+    clic.clic.x = z.x + 180, clic.clic.y = z.y + 46;   // 0.83.1: il comando si è spostato col riordino delle scritte
     v.passo(clic, 1.0 / 60.0);
     CHECK(v.luce_rossa() == 1);
     Tela t;
@@ -1563,10 +1563,10 @@ TEST_CASE("sportello del cannone: si apre solo su APERTO, in poco tempo, e di fr
     Cockpit c(DATI);
     const Rettangolo z = c.zona("basso", "armi");
     REQUIRE(z.w > 0);
-    CHECK(c.comando_sotto("basso", z.x + 138, z.y + 40).id == "sportello");
+    CHECK(c.comando_sotto("basso", z.x + 96, z.y + 74).id == "sportello");   // 0.83.1: il comando si è spostato col riordino delle scritte
     ComandiBanco clic;
     clic.clic.tipo = ClicSchermo::Tipo::sinistro;
-    clic.clic.x = z.x + 138, clic.clic.y = z.y + 40;
+    clic.clic.x = z.x + 96, clic.clic.y = z.y + 74;
     v.passo(clic, 1.0 / 60.0);
     CHECK(v.sportello_modo() == 1);
     Tela t;

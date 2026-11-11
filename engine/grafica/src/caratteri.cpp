@@ -1,5 +1,6 @@
 #include "grafica/caratteri.hpp"
 
+#include <algorithm>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -90,6 +91,26 @@ int Carattere::misura(std::string_view testo) const {
     int w = 0;
     for (const char32_t c : decodifica_utf8(testo)) w += avanzamento(c);
     return testo.empty() || monospazio_ ? w : w - spaziatura_;
+}
+
+Carattere::Ingombro Carattere::ingombro(std::string_view testo) const {
+    int x = 0, x0 = 0, x1 = -1, y0 = 0, y1 = -1;
+    for (const char32_t c : decodifica_utf8(testo)) {
+        if (c != U' ')
+            if (const Glifo* g = glifo(c)) {
+                const int dx = monospazio_ ? (monospazio_ - g->w) / 2 : 0;
+                for (int yy = 0; yy < g->h; ++yy)
+                    for (int xx = 0; xx < g->w; ++xx)
+                        if (g->acceso(xx, yy)) {
+                            const int px = x + dx + xx, py = g->riga + yy;
+                            if (x1 < x0) x0 = x1 = px, y0 = y1 = py;
+                            x0 = std::min(x0, px), x1 = std::max(x1, px), y0 = std::min(y0, py), y1 = std::max(y1, py);
+                        }
+            }
+        x += avanzamento(c);
+    }
+    if (x1 < x0) return {};
+    return {x0, y0, x1 - x0 + 1, y1 - y0 + 1};
 }
 
 int Carattere::disegna(Tela& t, int x, int y, std::string_view testo, std::uint8_t colore, Allinea a,

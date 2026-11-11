@@ -407,7 +407,8 @@ void VoloProva::comandi_interfaccia(ComandiBanco& c) {
     if (ingr_.livello != 3)
         if (const StrumentiVolo sv = strumenti(); true)
             // 0.80.1: i comandi sull'unità dell'HUD (`hud_…`) non c'erano: coi nastri di prima lì il clic passa oltre, come allora (correzioni_0801)
-            if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy, &sv); !cp.id.empty() && (regole_.correzioni_0801 || cp.id.rfind("hud_", 0) != 0)) {
+            // 0.83.1: coi nastri di prima il clic cade sul comando che stava lì allora (pannelli_0831)
+            if (const auto cp = cockpit_.comando_sotto(vista_, sx, sy, &sv, !regole_.pannelli_0831); !cp.id.empty() && (regole_.correzioni_0801 || cp.id.rfind("hud_", 0) != 0)) {
                 lettura_x_ = x, lettura_y_ = y;
                 usa_comando_pannello(cp, c);
                 return;

@@ -113,6 +113,7 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && (b < 80 || (b == 80 && k < 1))) live_->opzioni_gioco().regole.correzioni_0801 = false;
         if (letti >= 2 && a == 0 && (b < 82 || (b == 82 && k < 1))) live_->opzioni_gioco().regole.correzioni_0821 = false;
         if (letti >= 2 && a == 0 && b < 83) live_->opzioni_gioco().regole.contromisure_083 = false;
+        if (letti >= 2 && a == 0 && (b < 83 || (b == 83 && k < 1))) live_->opzioni_gioco().regole.pannelli_0831 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

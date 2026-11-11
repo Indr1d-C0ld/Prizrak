@@ -576,7 +576,7 @@ Il PAR dell'HAWK (0,5–1 GHz) è fuori da tutte: non si sente e non si attacca.
 (§9.9: di serie A e C); ogni Kh-58 ha **una testa**, scelta al carico. Contro una batteria HAWK servono la C sul localizzatore e
 la testa C.
 
-**Il selettore LOCALIZZ.**, sul pannello GUERRA ELETTRONICA della console destra (`F9`), ha quattro posizioni: **SP** (spento, di serie), **1**, **2**,
+**Il selettore LOCALIZZ.**, sul pannello GUERRA ELETTRONICA della console destra (`F9`), ha quattro posizioni: **SPE** (spento, di serie), **1**, **2**,
 **1+2**: la prima sottobanda montata, la seconda, tutte e due. Il registro scrive «LOCALIZZATORE: SOTTOBANDA C» o «LOCALIZZATORE:
 SOTTOBANDE A E C».
 
@@ -1039,7 +1039,7 @@ Sul pannello RADAR della console destra (`F9`), in basso a destra, il pulsante *
 
 | Stato | Che cosa fa |
 |---|---|
-| **PUL SP** | Spento. È così alla partenza |
+| **PUL SPE** | Spento. È così alla partenza |
 | **PUL GOT** (ГОТ) | Acceso, caldo e **zitto**. Non cerca. Emette solo quando gli chiedete un aggancio (§9.16.4), e finito l'aggancio tace di nuovo |
 | **PUL IZL** (ИЗЛ) | Cerca nel suo settore ed **emette** di continuo |
 

@@ -26,7 +26,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 |---|---|---|---|
 | **×1 … ×16**, **×8** | Il campo della torretta, ingrandimento | MFD TV | 7 |
 | **+**, **−** | Più e meno: zoom delle carte, il valore del campo scelto | MFD | 2, 4 |
-| **ACC**, **ACC.** | Acceso; sulla console sinistra, la pompa d'accensione | pann. `F8` | 3 |
+| **ACC** | Acceso: le leve dei motori e della pompa d'accensione (POMPA), le luci di formazione. Fino alla 0.83.0 la pompa aveva ACC. col punto | pann. `F8` | 3 |
 | **ACCENS.** | La spia del motore che prova ad accendersi | pann. `F8` | 3 |
 | **AER**, **AER.** | Aerofreno | MFD CONF, pann. `F8` | 3 |
 | **AGG** | Aggancio: sullo SPO-15 un illuminatore vi insegue; sulle pagine della torretta l'aggancio su un'area o un punto; sulla pagina ARMA, con una Kh-29T o una KAB-500Kr, **AGG. ARMA**: il punto della torretta al cercatore dell'arma (dalla 0.77) | SPO, MFD | 6, 7, 9 |
@@ -36,7 +36,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **ANT**, **ORA** | Antiorario e orario: il verso del cerchio | MFD SAU | 3 |
 | **AP** | Autopilota: la spia accesa col SAU inserito, e il pulsante che lo scollega | SPO, pann. | 3 |
 | **APP**, **LAN** | Sulla pagina AVI: gli apparati o le lancette (Pitot, statica, giroscopio, accelerometro, bussola) | MFD STAT | 3 |
-| **APR**, **CHI**, **APE** | Aperte, chiuse, aperto: baie e sportello | pann. `F7` | 9 |
+| **APR**, **CHI** | Aperto e chiuso: baie e sportello. Fino alla 0.83.0 lo sportello aveva APE | pann. `F7` | 9 |
 | **ARK** | Il radiogoniometro automatico sui radiofari | MFD NAV | 4 |
 | **ARM.**, **INSER.** | L'armamento inserito | pann. `F7` | 9 |
 | **ARR**, **MIN**, **MAX**, **PC** | Le posizioni della manetta: arresto, minimo, massimo, postbruciatore | pann. `F8` | 3 |
@@ -86,7 +86,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **FOR**, **DEB**, **SPE** | Luci forti, deboli, spente | pann. `F8` | 2 |
 | **FORMAZ.**, **NAVIG.** | Luci di formazione e di navigazione | pann. `F8` | 2 |
 | **FOT** | La foto del bersaglio scelto | MFD BERS | 7 |
-| **FRED**, **CALD** | Freddo e caldo: l'aria sul vetro | pann. `F9` | 3 |
+| **FREDDO**, **CALDO** | L'aria sul vetro: i due estremi della manopola TEMPERATURA. Fino alla 0.83.0 FRED e CALD | pann. `F9` | 3 |
 | **GEN 1**, **GEN 2**, **GEN1**, **GEN2** | I generatori | pann. `F9`, MFD AVI | 2 |
 | **GON** | Il goniometro VHF: `OFF`, `RIL` solo la direzione, `COR` anche la cornice sull'HUD | MFD NAV | 4, 12 |
 | **GOTOV** | Il radar meteo pronto, che non emette | MFD MET | 2 |
@@ -143,7 +143,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **RSBN** | La radionavigazione a corto raggio | MFD NAV, AVI | 4 |
 | **SAL** | Salva (spento) | MFD ARMA | 9 |
 | **SAU**, **SUO** | L'autopilota; il suo modo che segue il suolo | MFD | 3 |
-| **SP**, **1**, **2**, **1+2** | Le posizioni del selettore LOCALIZZ.: spento, la prima sottobanda montata, la seconda, tutte e due | pann. | 9 |
+| **SPE**, **1**, **2**, **1+2** | Le posizioni del selettore LOCALIZZ.: spento, la prima sottobanda montata, la seconda, tutte e due. Fino alla 0.83.0 SP | pann. | 9 |
 | **SEG** | Segna sulla carta il punto che la torretta guarda | MFD BERS | 7 |
 | **SEL**, **TOG** | Scegli e togli un punto | MFD PIAN | 4 |
 | **SEQ.** | La sequenza dei serbatoi, AUT o MAN | pann. `F7`, `F8` | 2 |
@@ -179,7 +179,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **СЕТ** | (сетка) La levetta della griglia sull'unità dell'HUD (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3; 9, §9.10 |
 | **Д/Н** | (день/ночь) Il filtro dell'HUD, giorno o notte (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
 | **ФКП** | (фотоконтрольный прибор) Il fotoregistratore dell'HUD: obiettivo e spia (dalla 0.80.1) | cockpit `F1`, `F2` | 2, §2.3 |
-| **PUL SP**, **PUL GOT**, **PUL IZL** | Il pulsante del radar: spento, caldo e zitto, in emissione | pannello RADAR | 9, §9.16.1 |
+| **PUL SPE**, **PUL GOT**, **PUL IZL** | Il pulsante del radar: spento, caldo e zitto, in emissione. Fino alla 0.83.0 PUL SP | pannello RADAR | 9, §9.16.1 |
 | **ГОТ**, **ИЗЛ** | (готов, излучение) Il radar pronto e zitto; il radar che emette. «ИЗЛ 1/3» con la potenza ridotta, «!» se è a tratti | HUD, MFD ВОЗД. | 9, §9.16.1 |
 | **ОБЗ**, **СНП**, **РНП**, **АТК** | I modi del radar: scoperta, inseguimento durante la scansione (dieci tracce), inseguimento continuo di un bersaglio, attacco | HUD, MFD ВОЗД. | 9, §9.16.2 |
 | **ПАМ** | (память) L'agganciato del radar è in memoria: i secondi che restano | MFD ВОЗД. | 9, §9.16.3 |
@@ -236,3 +236,19 @@ dieci dell'angolo, e una è nuova.
 | **D -- SENZA ЗРП** | Il cercatore è agganciato ma la distanza non si sa: non c'è zona, ПР vuol dire solo «il cercatore vede» | HUD | 9 (§9.17.3) |
 | **LANCIATORE** | Nella schermata del carico: TRAPEZIO A ROTAIA (R-73, R-60M) o EIETTORE AKU-470 (R-27R) | carico | 9 (§9.17.7) |
 
+## Sigle dei pannelli cambiate con la 0.83.1
+
+Col riordino delle scritte dei pannelli (capitolo 2, §2.9.1) una parola ha una sola abbreviazione in tutta la cabina, e dove c'è posto è
+scritta intera. Le sigle dell'HUD e degli MFD non sono cambiate: lì «spento» resta SP (IRST SP, VPU SP) e «chiuso» CH.
+
+| Prima (0.83.0) | Adesso (0.83.1) | Dove |
+|---|---|---|
+| **SP** (spento) sul selettore LOCALIZZ. e sul pulsante «PUL SP» | **SPE**, come su LUCI, IFF e DISTURBO; «PUL SPE» | `F9`, GUERRA ELETTRONICA e RADAR |
+| **APE** (aperto) per lo sportello del cannone | **APR**, come le baie e come l'HUD | `F7`, ARMAMENTO |
+| **FRED**, **CALD** | **FREDDO**, **CALDO** | `F9`, OSSIGENO |
+| **ACC.** sotto la leva POMPA | **ACC**, come le leve dei motori: la leva è la pompa d'accensione, e su è accesa | `F8`, AVVIAMENTO |
+| «RADAR EMISS.», «CAMPO TORR.» nella legenda delle manette | «RADAR EMISSIONE», «CAMPO TORRETTA» | `F8`, MANETTE |
+
+Restano due sigle che si somigliano e dicono cose diverse: **AUT** (automatico: baie, sportello, sequenza, registratore) e **AUT.**
+col punto (l'autenticazione, accanto alle quattro ruote della radio); **NAV** (il modo del calcolatore e la pagina dell'MFD) e
+**NAVIG.** (le luci di navigazione). **ATT** è l'attesa sul selettore DISTURBO e l'attacco sul selettore del calcolatore.

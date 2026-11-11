@@ -42,7 +42,7 @@ superate dai nodi 73–77 corrette. Ogni capitolo dice in fondo che cosa non c'�
 Volume 2: scritti A1–C7, E2–E6 e G, confrontati col codice della 0.72.6; **D1** (balistica, con le guidate della 0.77) e **D2**
 (spolette, impatto e penetrazione) dalla 0.73.0; **E1** (danni) dalla 0.74.0; in **C4** e **C5** la firma infrarossa degli aerei, l'IRST, il casco e l'IFF che emette (0.78.0); in **A1** le tabelle del nastro e delle regole alla 0.79.0; in **D1** il cannone e i suoi proietti (§D1.3.9) e in **E1** i loro effetti (0.79.0); in **G** il vetro dell'HUD e in **C7** la marca della guida d'atterraggio (0.78.1). **D3** (aria-aria) è scritto alla 0.81.0; **D4** (contromisure) alla 0.83.0, col disturbatore in **C5** e i bengala in **C4**; in **E4** il Patriot col motore della fonte (0.83.0).
 
-Volume 1 alla 0.83.0: il capitolo 10, §10.12 (le contromisure), il tasto nuovo nell'appendice A.
+Volume 1 alla 0.83.0: il capitolo 10, §10.12 (le contromisure), il tasto nuovo nell'appendice A. Alla 0.83.1: il capitolo 2, §2.9.1 (come si leggono le scritte dei pannelli, che cosa è cambiato di posto) e l'appendice B (le sigle dei pannelli cambiate, in fondo); nel volume 2, **A1**, la regola `pannelli_0831`.
 
 Volume 3: tutti i capitoli scritti; il capitolo 7 (unità e armi) è aggiornato alla 0.83.0 (le contromisure dell'epoca), il capitolo 5 (la difesa aerea NATO) alla 0.82.0, coi reparti e le armi del 1986 e le regole d'ingaggio in pace.
 
