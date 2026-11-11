@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato all'11/11/2026: motore alla **0.82.0** in `main`, nodo 82 chiuso (armi e reazione NATO); il prossimo è il nodo 83 (contromisure). Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato all'11/11/2026: motore alla **0.82.0** in `main`, nodo 82 chiuso (armi e reazione NATO); in corso la correzione 0.82.1 (prestazioni degli AIM, prove mancanti); poi il nodo 83 (contromisure), istruzioni in `docs/07` §6. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
@@ -89,7 +89,7 @@ Ordine A, deciso dall'utente l'8/11/2026 (`docs/08` §8). Le istruzioni dei nodi
 | B80 | 80 | Radar aria-aria sul modello dell'N010 (anacronismo dichiarato): ОБЗ, СНП, РНП, АТК, settori, potenza ridotta, emissione ascoltata, ЗРП; IFF PERICOLO; il comando PUL. Regola `radar_080` | 78, 79 | FATTO con la 0.80.0 (10/11/2026): 632 prove, nessun bit nuovo, nucleo non toccato. АТК è solo uno stato letto e ЗРП un gancio vuoto fino al nodo 81; restano D41–D43 |
 | B81 | 81 | Missili aria-aria: R-60M, R-13M, R-73, R-27R; aggancio del cercatore, ПР e zone, lancio dalle baie. Regola `aria_aria_081` | 75, 78, 80 | FATTO (0.81.0, 10/11/2026): R-27R, R-73, R-60M; R-13M fuori dal carico. 668 prove |
 | B82 | 82 | Armi e IA NATO: caccia con AIM-9, AIM-7 e cannone, Nike, Patriot, corto raggio, colonne che sparano; RWR dei caccia; radar che si spengono contro la Kh-58; reazione al missile visto | 73, 74 | FATTO (0.82.0, 11/11/2026): 696 prove; i caccia provati fuori dal volo, vedi D52 |
-| B83 | 83 | Contromisure: chaff e bengala con effetto, disturbo, avvisatore di lancio; comandi DISTURBO e PROGR. | 81, 82 | DA FARE; nessun dettaglio scritto |
+| B83 | 83 | Contromisure: chaff e bengala con effetto, disturbo, avvisatore di lancio; comandi DISTURBO e PROGR. | 81, 82 | DA FARE: istruzioni scritte l'11/11/2026, parte dopo la 0.82.1 |
 | B84 | 84 | Difese e armi amiche, URSS e RDT, con traiettoria vera; catena di Wünsdorf; fuoco amico | 73, 74, 82 | DA FARE; vedi A12 |
 
 Questioni da sciogliere dentro i nodi:
