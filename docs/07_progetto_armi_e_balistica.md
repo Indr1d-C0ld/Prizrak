@@ -665,7 +665,7 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 
 #### Nodo 83 — Contromisure (0.83.0)
 
-> *Preambolo comune* (impronta di partenza: quella misurata alla 0.82.1), poi:
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi; invariata fino alla 0.82.1), poi:
 >
 > **Compito:** le contromisure del Prizrak con un effetto vero sui sensori e sui missili del gioco, e il loro prezzo: chaff (PPR) e bengala (PPI), il disturbatore di bordo, l'avvisatore di lancio, i comandi DISTURBO e PROGR. del cockpit che oggi sono scollegati (voce I1 del catalogo). Chiude la voce B83. Lavori nel tuo worktree, sul ramo del nodo.
 >
@@ -687,6 +687,8 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 > 5. **Comandi**: DISTURBO e PROGR. collegati; i programmi di lancio (quante cartucce, che ritmo, quale tipo) scelti dal pannello, con l'automatico legato alla direzione della minaccia solo se il dossier 02 lo dà per un aereo dell'epoca; i tasti che ci sono per chaff e bengala restano. Se serve un tasto o un bit nuovo: i bit liberi 60–63, dichiarati.
 > 6. **IA NATO**: i caccia lanciano le loro contromisure al missile visto o all'aggancio, con le scorte; le batterie cambiano modo o bersaglio se disturbate, al livello di gioco.
 > 7. **Prove e debriefing**: ogni uso registrato con chi l'ha visto; il debriefing dice che cosa ha salvato l'aereo e che cosa è costato.
+>
+> **Dalla 0.82.1, da chiudere qui** (catalogo D56): una velocità minima sotto la quale un missile non guida più; il soffio che oggi «rompe» il Prizrak anche con una testata piccola a 4 m, da riportare a ciò che dice il dossier 31; dietro la regola del nodo.
 >
 > **Regola:** `contromisure_083`, spenta per i nastri < 0.83 e fuori dal nastro: con la regola spenta chaff e bengala fanno quello che fanno alla 0.82.1. Il pilota di prova lancia contromisure? Guardalo: se sì l'impronta può cambiare; misurala con la regola accesa e spenta e spiega.
 >
@@ -829,3 +831,5 @@ Natura: **D** dato storico, **S** STIMA, **G** PROPOSTA DI GIOCO, **U** scelta d
 | 11/11/2026 | Correzione 0.82.1 chiesta dall'utente prima del nodo 83: prestazioni degli AIM contro le fonti (con ricerca in rete, Q4), i caccia provati dentro il volo vero, le prove e le istantanee mancanti (D52). Regola `correzioni_0821`. Il nodo 83 parte dopo, perché tocca gli stessi file | — | §6, docs/09 D52–D54 |
 | 11/11/2026 | Istruzioni del nodo 83 (contromisure) scritte; parte dopo la 0.82.1. Regola `contromisure_083`; ogni contromisura è anche un segnale e una prova; disturbatore come ripetitore d'inganno, nessun disturbo infrarosso; avvisatore di lancio Mak-UL; contromisure anche per i caccia NATO; E11 fuori | — | §6 |
 | 11/11/2026 | F18, scelta dell'utente sul dossier 36: le consigliate. Dentro T1–T6 e T8–T13; T7 solo possibilità del sistema; T14 scartata; voli civili anonimi; civile colpito molto raro; niente disastri veri con nomi e date; E11 resta com'è. Progetto e codice dopo il nodo 84 | — | docs/09 F18, docs/ricerca/36 §8 |
+| 11/11/2026 | Correzione 0.82.1 unita e verificata (v0.82.1): AIM-9L/M, AIM-7F/M e Sky Flash coi motori del *Weapons File* USAF del 1984; le velocità massime dichiarate valgono al limite di lancio, quindi adeguate le prove e non i missili; Redeye alla spinta della fonte; Patriot non toccato (D55). Difetto vero trovato e corretto: la guida da terra perdeva la coppia quando il quadro cambiava numero alla traccia. Fiamme e traccianti ora visibili. Build da zero dell'orchestratore: 702 prove, impronta `B11DD66B7D36DB3C` invariata, 25 nastri fedeli su 25, nastro nuovo identico. Nessun blocco del filtro | D | 0.82.1, `prova_a_mano/consegne/correzione_0821/` |
+| 11/11/2026 | Regola `correzioni_0821`, spenta per i nastri < 0.82.1. Prove di prima toccate: i limiti di Mach in `prove_nato.cpp` (AIM-7 da Mach 0,9: 2,6–3,4; Sky Flash 2,4–3,0; AIM-7F da Mach 1,4: 3,3–3,9); tolto il caso lungo dei caccia che avvisava invece di fallire | D | `regole.hpp`, `prove_nato.cpp` |
