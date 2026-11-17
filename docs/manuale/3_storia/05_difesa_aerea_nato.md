@@ -386,7 +386,9 @@ sono anche nel capitolo 9, con le loro fonti.
   Lì il cambio era mensile; il cambio a mezzanotte del gioco è una scelta nostra.
 - **KAL 007, 1° settembre 1983.** Per il gioco conta la **sequenza dei segnali** prima del fuoco, come la riporta il dossier
   26: traccianti, rollio d'ala, luci, poi fuoco ([M]). Il dossier 32 la prende a modello anche per un aereo amico che non
-  risponde. Dopo il 1983 la decisione d'aprire il fuoco in pace fu portata molto in alto ([M], dossier 13 §8.3).
+  risponde. Il dossier 37, che ha guardato i segnali uno per uno, dice di più e in parte diversamente: un lampeggio di luci di pochi
+  secondi, raffiche senza traccianti, nessuna chiamata radio, e niente che dalla cabina del Boeing si potesse vedere (capitolo 9,
+  «I segnali d'intercettazione»). Dopo il 1983 la decisione d'aprire il fuoco in pace fu portata molto in alto ([M], dossier 13 §8.3).
 - **Rust, 28 maggio 1987.** Il Cessna non risponde all'identificazione ed è registrato come bersaglio numero 8255. Presso
   Pskov un reggimento è in esercitazione, coi piloti inesperti che dimenticano le impostazioni: i controllori segnano come
   amico tutto il traffico della zona, Rust compreso. Più avanti è scambiato per un elicottero del soccorso e riceve due volte
@@ -410,7 +412,8 @@ difese **storiche** che lo proteggerebbero:
 2. il piano dei voli e la fascia di confine, dove ogni volo va pianificato;
 3. l'identificazione col blocco del lancio;
 4. il riconoscimento a vista, col dondolio delle ali ([B]: una pratica generale dell'epoca, non letta in un regolamento
-   sovietico);
+   sovietico). *Il dossier 37 ha poi cercato quella pratica e non l'ha trovata: il dondolio è un gesto dentro lo scambio fra
+   intercettore e intercettato, non un segno di riconoscimento. Dalla 0.84.1 il gioco lo tratta così (capitolo 9);*
 5. le armi a corto raggio chiuse nei parchi, in pace.
 
 E dice dove il rischio resta (§8.4): fuori dal corridoio o dall'orario; col codice scaduto; durante un'esercitazione; in

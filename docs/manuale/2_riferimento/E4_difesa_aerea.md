@@ -40,7 +40,8 @@ un cursore sul Prizrak: ognuno decide su quel che il suo sensore gli ha dato, co
 
 **Dopo la 0.73.1.** Quel che segue in questo paragrafo descrive il gioco alla 0.73.1. Dalla 0.82.0 le armi e la reazione
 della NATO sono al §E4.9; dalla 0.84.0 le difese del Patto, con le armi vere, la catena di Wünsdorf e il fuoco amico, sono al
-§E4.10.
+§E4.10; dalla 0.84.1 la fase di scorta dei caccia e il rollio d'ala sono sostituiti dallo scambio dei segnali
+d'intercettazione, al §E4.11.
 
 **Le armi di chi vi intercetta sono astratte.** Nessun caccia ha oggi un'arma vera. I caccia NATO non sparano mai, né
 in pace né in guerra (*weapons hold*, `caccia.cpp:532`). I caccia del Patto sparano con un **colpo astratto**: una
@@ -475,7 +476,7 @@ velocità `v_bersaglio + (avanti allo slot)/8`, fra 90 m/s e 1,3 · TAS. Se il c
   Un colpo non ha balistica: arriva al Prizrak come uno scoppio equivalente a 50 m (`SCOPPIO_EQUIVALENTE_M`, STIMA,
   `volo_prova.cpp:2797`), che dà i danni delle schegge di E1. Razzi e raffica si vedono come un lampo 250 m davanti.
 
-**8. «È dei nostri».** Se l'autenticazione riesce o un caccia del Patto riconosce il rollio d'ala (§E4.3.15), ogni
+**8. «È dei nostri».** Se l'autenticazione riesce, o (dalla 0.84.1, §E4.11) la terra trova chi sa della sortita mentre il Prizrak segue il caccia, o (fino alla 0.84.0) un caccia del Patto riconosce il rollio d'ala (§E4.3.15), ogni
 pratica aperta del Patto sul Prizrak si chiude e i caccia rientrano («RIENTRATE, È DEI NOSTRI. NESSUN RAPPORTO»). Con
 CACCIA D'ALLARME spento non nasce nessuna pratica; in guerra aperta la catena non c'è (§E4.3.14).
 
@@ -794,6 +795,8 @@ lo sa. Ogni **lampo** emette: se il Prizrak è a ovest o entro 150 km dal confin
 
 **Il rollio d'ala** (`Autenticazione::rollio`): tre cambi di segno del rollio oltre ±15° in 20 s, col caccia del Patto
 più vicino entro 3 km e, di notte, con le luci accese; poi il caccia capisce col 70%: riconosciuto per 30 minuti.
+**Dalla 0.84.1 vale solo con la regola `segnali_0841` spenta** (i nastri di prima): con la regola accesa `auth_rollio` non
+fa niente, e il dondolio è la risposta alla serie 1 del §E4.11.
 
 **Respinto** il Prizrak torna nella lista dell'est, e i caccia del Patto lo trattano come un ignoto (§E4.3.7). Volume 1,
 capitolo 12, §12.1.1, dice come si usa.
@@ -1725,7 +1728,10 @@ la regola accesa, **non si estrae più un esito**: la pratica segna `fuoco_ordin
 
 Il carico del MiG-29 è pronto, ma nessun sito d'allarme del gioco lo ha.
 
-**Il rollio d'ala** (nodo 57, §E4.3.15) vale come prima: tre inversioni oltre i 15° in 20 s col caccia entro 3 km, di notte
+**Dalla 0.84.1 questo capoverso e la sequenza qui sopra valgono solo con la regola `segnali_0841` spenta**; con la regola
+accesa la fase di scorta è quella del §E4.11 (le armi, il permesso e la tabella dei carichi restano questi).
+
+**Il rollio d'ala** (nodo 57, §E4.3.15) valeva come prima: tre inversioni oltre i 15° in 20 s col caccia entro 3 km, di notte
 con le luci accese, capito sette volte su dieci (STIMA). Capito, la pratica si chiude, la coppia rientra, e `riconosciuto`
 resta vero per mezz'ora: per quel tempo tutta la catena tratta il Prizrak da protetto. Di notte a luci spente il caccia
 arriva col radar ma non vede il Prizrak (la vista di notte su un aereo spento è di poche centinaia di metri, §E4.3.7):
@@ -1790,7 +1796,7 @@ piano, ma lì nessun'arma del Patto arriva; rientra nel piano prima di tornare a
 ### E4.10.9 Limiti noti
 
 - I Mi-24 di confine non hanno armi vere: restano gli elicotteri del nodo 53, che identificano.
-- I caccia del Patto contro un intruso NATO lo identificano e basta: sparano i SAM.
+- I caccia del Patto contro un intruso NATO lo identificano e basta: sparano i SAM. *Dalla 0.84.1 fanno la sequenza intera (§E4.11.6).*
 - Nessun sito d'allarme ha i MiG-29 (il carico c'è, il sito no). R-24 e R-3S non ci sono.
 - Il disturbo amico acceso (32 §8.4) non c'è come caso.
 - Il livello non cambia durante il volo: i reparti in caserma al decollo ci restano, come per la NATO.
@@ -1800,7 +1806,7 @@ piano, ma lì nessun'arma del Patto arriva; rientra nel piano prima di tornare a
 - Regole e conseguenze per un civile colpito non ci sono.
 - Il blocco del lancio per risposta IFF è esteso a tutti gli interrogatori; nella fonte vale per alcuni (32 §7.3). Il
   tiratore dell'Igla-1 non esclude il blocco.
-- Di notte a luci spente l'identificazione a vista dei caccia non comincia (§E4.10.6).
+- Di notte a luci spente l'identificazione a vista dei caccia non comincia (§E4.10.6). *Dalla 0.84.1 comincia: il caccia col solo contatto radar si avvicina in coda con un faro (§E4.11.5).*
 - Le posizioni dei battaglioni Buk sono quelle del 1988; quali battaglioni S-75 sono in servizio è una scelta fissa.
 - La Kh-58 e il localizzatore non sentono i radar dei pezzi nuovi, come per la NATO (§E4.9.7).
 
@@ -1841,3 +1847,199 @@ Sedici casi in `prove_patto.cpp` (il modulo da solo) e nove in `prove_patto_volo
 (regole per tensione), §7 (IFF), §8 (fuoco amico, probabilità delle armi a vista), §9 (sensi, scorte, ricarica). Dossier 13
 §8 (IFF e fuoco amico, oggetti pianificati). Dossier 26 (base, autenticazione, rollio d'ala). Dossier 23 §3 (caccia della
 difesa). Ricerca Q6 dell'11/11/2026.
+
+## E4.11 I segnali d'intercettazione (correzione 0.84.1, regola segnali_0841)
+
+*Nel gioco dalla 0.84.1, 12/11/2026. Regola `segnali_0841` (A1, §A1.3.8), spenta per i nastri < 0.84.1 e fuori dal nastro; vuole
+`patto_084`. Riferimenti: dossier 37 per intero (§2 la tavola del 1986 e le tre fasi, §4 la pratica del Patto, §7 il Prizrak
+intercettato, §8 le proposte S1–S11); catalogo F20, D61, D63. Codice: `engine/app/segnali.hpp`, `segnali.cpp` (i gesti del
+pilota, il visto e capito, la riga del verbale), `caccia_segnali.cpp` (la fase di scorta con la regola accesa),
+`volo_segnali.cpp` (il collegamento al volo, il caso inverso, la torre), `caccia.cpp` (il contatto radar di notte, lo stacco),
+`scena_debriefing.cpp` (la pagina VERBALE). Volume 1: capitolo 12, §12.1.1 «Se vi intercettano», e appendice C.*
+
+**Tutti i numeri di questo paragrafo sono STIMA.** La tavola dell'ICAO non ne dà nessuno (dossier 37 §2.2: né gradi, né
+quante volte, né in quanti secondi); i testimoni stanno fra 30 e 500 m, e la raccomandazione mette il capo «a non meno di
+300 m». Le soglie con cui il programma riconosce un gesto sono una necessità del programma, non un dato. **Sono PROPOSTA DI
+GIOCO**, dichiarate nel volume 1: la serie 1 fatta da un caccia della NATO a un aereo militare del Patto (nessun caso
+trovato, 37 §3.1) e il passaggio sulla pista di casa dondolando le ali come segnale di radio in avaria (37 §5, un racconto).
+
+### E4.11.1 I gesti del pilota (`GestiPilota`, `segnali.cpp`)
+
+Riconosciuti a ogni passo dai comandi che ci sono: nessun tasto e nessun bit nuovo. Un gesto riconosciuto esce una volta.
+
+| Gesto | Come lo riconosce il programma | Costante |
+|---|---|---|
+| Dondolio | L'ala oltre ±15° da una parte e poi dall'altra, dentro 10 s: due inversioni (alla 0.84.0 erano tre in 20 s) | `DONDOLIO_GRADI`, `DONDOLIO_INVERSIONI`, `DONDOLIO_ENTRO_S` |
+| Luci a ritmo regolare (serie 5) | Almeno quattro cicli acceso-spento (otto cambi, sette intervalli) delle luci di navigazione o di formazione, senza pause oltre 5 s; l'intervallo più lungo non oltre 1,6 volte il più corto | `LUCI_CICLI`, `LUCI_PAUSA_S`, `LUCI_REGOLARE` |
+| Luci a ritmo irregolare (serie 6) | Lo stesso, col più lungo almeno 2,5 volte il più corto | `LUCI_IRREGOLARE` |
+| Luci confuse | Fra 1,6 e 2,5: chi guarda vede lampeggiare e non capisce | — |
+| Carrello giù, carrello su | Il cambio di `Configurazione::carrello_fuori` | — |
+
+### E4.11.2 Visto e capito (`leggi_gesto`, S4)
+
+Ogni segnale passa per due domande. La geometria decide quasi sempre; il seme entra in due punti soli.
+
+| Chi guarda | Condizione | Esito |
+|---|---|---|
+| il pilota d'un caccia | di notte, l'altro a luci spente | non visto |
+| | il carrello, di notte | non visto: servirebbero i fari d'atterraggio, e il Prizrak non li ha |
+| | l'altro dentro 10° dalla sua coda (non per il carrello: chi gira sul campo vira apposta) | non visto |
+| | un gesto fatto con l'aereo oltre 1000 m di giorno, 1500 m di notte | non visto |
+| | un lampeggio di luci oltre 400 m di giorno, 5000 m di notte | non visto |
+| | il carrello oltre 4000 m di giorno | non visto |
+| | oltre la visibilità del meteo | non visto |
+| | oltre l'80% della distanza massima | visto una volta su due (dal seme) |
+| | di notte, visto | capito tre volte su quattro (dal seme); di giorno sempre |
+| | le luci «confuse» | visto, non capito |
+| il pilota del Prizrak | il caccia oltre 135° dal muso | non visibile: dietro le spalle |
+| | sotto il muso (oltre 15° in basso, entro ±25°), sotto la guancia (oltre 30°, entro ±70°), sotto la pancia (oltre 50°) | non visibile |
+| | entro 2,5° da un montante del parabrezza (31° a destra e a sinistra), fra −5° e +30° | non visibile |
+| | oltre 1500 m di giorno, 4000 m di notte | non visibile |
+
+Per il giocatore non c'è nessun dado: se il segnale era geometricamente visibile la striscia lo dice, se no tace, e il verbale
+scrive perché. La serie 1 conta come vista se lo è stata in un qualsiasi istante degli otto secondi del dondolio.
+
+### E4.11.3 La sequenza, per le due parti (`ReazioneAerea::scorta_0841`)
+
+Gli elicotteri (siti `lento`) restano com'erano alla 0.84.0: affiancano e tirano i razzi. Per gli altri, il capo ha un «atto»:
+
+| Atto | Dove sta rispetto al bersaglio (avanti, a destra, sopra) | Finché |
+|---|---|---|
+| `arrivo` | −500 m, −100 m, 0 (la NATO −100 m: da dietro e dal basso) | a 150 m dal posto, o 90 s |
+| `fase1` | +50, −300, +30: a sinistra, sopra e davanti, a non meno di 300 m | 10 s sul posto |
+| `fase2` | +20, −120, 0 (la NATO di notte −300, e accende un faro); si avvicina a non più di 8 m/s | 15 s sul posto: identificato |
+| `sotto` (NATO, giorno) | 0, 0, −60 | 10 s: fotografa il ventre |
+| `altro_lato` (NATO, giorno) | +20, +120, 0 | 12 s |
+| `davanti` | +150, −40, +15: 15° a sinistra del muso, dentro il parabrezza di chi segue e fuori dal montante, dove chi guida lo vede voltandosi | sul posto |
+| `dondola` | lo stesso; il rollio disegnato oscilla di ±35° con periodo 2 s; di notte le luci a scatti irregolari | 8 s |
+| `attesa` | lo stesso | 20 s, o la risposta; il Patto ripete la serie 1 una volta, la NATO no |
+| `guida` | vola per conto suo verso il campo, a non più di 20° d'inclinazione; regola la velocità per tenersi 150 m davanti a chi lo segue; scende a non più di 15 m/s | a 8 km dal campo |
+| `circuito` | si allinea alla pista, carrello giù (di notte il faro), la sorvola a 450 m sul campo; poi gira a 1,8 km dal centro | l'atterraggio, o 420 s |
+| `avvisi` (Patto) | +50, −120, 0; dopo la seconda raffica in coda a 500 m | l'ordine |
+| `fianco` | il posto della fase I | il confine |
+
+Il gregario sta sempre a −600, +150, +150: sopra e dietro, dall'altra parte. Da vicino (entro 300 m dal posto) il caccia è
+tenuto in formazione per cinematica, con la velocità relativa limitata e l'inclinazione della virata dell'altro; da lontano
+vola col suo modello di sempre (`muovi`). Finché il capo lo vede, la pratica vive dei suoi occhi (`t_visto` rinnovato a ogni
+passo): alla 0.84.0 la sequenza durava meno dei 300 s dopo i quali una traccia persa sul quadro chiude la pratica.
+
+**Seguire.** In `guida`: entro 1500 m e con la rotta entro 50° da quella del caccia; in `circuito`: entro 12 km dal campo.
+Dopo 20 s il Patto riferisce («RISPONDE AI SEGNALI, MI SEGUE», o «NON HA RISPOSTO MA MI SEGUE»). Non seguire per 40 s è un
+rifiuto; aver cambiato strada di oltre 60° rispetto al momento del segnale, con la rotta a più di 100° da quella del caccia e
+oltre 1500 m, è una fuga dopo 12 s; una virata di oltre 60° durante il dondolio o l'attesa è una fuga subito. Chi aveva
+dondolato e non segue ha dato una **risposta falsa**. Persa la vista mentre lo guidava, per il Patto è una fuga.
+
+**La terra** (solo il Patto, `intercettato(.., terra_sa)`). Riferito «mi segue», dopo 60 s più fino a 120 s (dal seme, come il
+permesso) decide: se il Prizrak è **dentro la finestra oraria della sortita**, in pace (livello pace, tensione sotto 2), senza
+esercitazione e senza aver segnalato emergenza, «RIENTRATE, È DEI NOSTRI»: il capo fa la serie 2, la pratica si chiude e
+`Autenticazione::riconosciuto_a_vista` vale mezz'ora. Se no, «PORTALO A TERRA A …». Non c'è nessuna estrazione: il «sette su
+dieci» della 0.84.0 è tolto.
+
+**Gli avvisi** (solo il Patto, S5). Dieci secondi dopo il rifiuto la raffica davanti al muso; dopo 30–60 s la seconda; dopo
+altri 30–60 s l'ordine, una volta sola, e da lì `ordinati_patto` e le armi vere del §E4.10.6. Il perché del permesso dice
+«ordine di Wünsdorf dopo segnali e raffiche ignorati». Di notte, con probabilità 1/3 (dal seme della pratica:
+`p_senza_traccianti`, STIMA sul solo caso del 1983), il reparto non ha i traccianti: il fatto ha `visibile = falso`, in cabina
+non compare niente e il caccia dice «HO SPARATO DAVANTI, NON REAGISCE». Un dondolio visto dopo la prima raffica riporta alla
+serie 1, una volta.
+
+**Le risposte del Prizrak** (`gesto_visto`), se viste e capite:
+
+| Gesto | Il Patto | La NATO |
+|---|---|---|
+| dondolio durante la serie 1 o l'attesa | `risposto`: «capito, eseguo»; vale se poi segue | lo stesso |
+| dondolio fuori dallo scambio | riferito com'è: non vuol dire niente (37 §5) | annotato |
+| luci regolari (serie 5) | riferito; i tempi si allungano di 90 s, una volta | smette di chiedere: `fianco`, scorta |
+| luci irregolari (serie 6) | riferito; lo si accompagna al campo più vicino, con pazienza tripla; la terra non richiama | `fianco`: scortato, non costretto |
+| carrello giù in circuito | «capito, atterro» | lo stesso |
+| carrello su sopra la pista (entro 2,5 km dal centro, 200–800 m sul campo), dopo il sorvolo: serie 4. Di notte, lì, un qualsiasi lampeggio di luci | un altro campo e la serie 1 di nuovo, una volta; la seconda è un rifiuto | lo stesso |
+| fermo a terra | la pratica si chiude; il verbale va nel fascicolo (prova di grado 4) | «l'aereo è consegnato» (le prove di grado 8 e 9 sono quelle di sempre) |
+
+**I campi** (`Campo`, `piste_vere`). Di partenza sono le basi del calendario militare; il volo ci mette sopra le piste
+militari vere dei luoghi (posizione e orientamento), salvo la Sosna. Il Patto porta alla base della coppia; la NATO al campo
+vero più vicino; «un altro campo» e «il campo più vicino» sono i più vicini fra i veri dello stesso lato.
+
+### E4.11.4 Lo stacco (serie 2)
+
+`ReazioneAerea::stacca`: per 8 s il caccia vira di 100° dalla parte dove sta, lontano dalla rotta dell'altro, salendo di
+600 m; poi rientra. Lo fa il capo quando la terra richiama, quando il codice è accettato mentre gli è accanto
+(`richiama_prizrak`) e, per la NATO, quando il Prizrak passa il confine.
+
+### E4.11.5 Di notte col solo radar (D63)
+
+In `vettore`, di notte, il capo che ha una traccia sul suo radar a meno di 3 km punta dritto sul contatto, regola la velocità
+su quella della traccia di terra più la distanza (finisce 500 m in coda), accende il faro e lo riferisce. Nel fascio (entro
+30° dal muso e 900 m) vede anche un aereo spento, e passa alla scorta. Il gregario, di notte, sta col capo che vede. In scorta
+la vista su un aereo spento si perde oltre i 600 m, come prima.
+
+### E4.11.6 I caccia del Patto contro un intruso della NATO (D61)
+
+Il volo dice ai caccia quali aerei in cielo sono militari della NATO (`militari_nato`). Contro uno di loro oltre il confine
+il capo del Patto fa la stessa sequenza: identificazione («un aereo militare della NATO: lo riferisce»), permesso, serie 1
+due volte, guida, e, visto che non lo segue, le due raffiche. Poi **in pace** la terra dice «FUOCO NON AUTORIZZATO,
+ACCOMPAGNALO AL CONFINE» e il capo torna al fianco; **in guerra** arriva l'ordine, `ordinati_patto_contro` dà i caccia al
+secondo motore del Patto (`patto_nato_`) e quello li fa sparare con `fuoco_caccia`.
+
+### E4.11.7 Il caso inverso, la torre, il verbale
+
+- **Il caso inverso** (`VoloProva::osserva_passo`, S9), una volta al secondo: per ogni aereo in cielo entro 5 km di giorno e
+  8 km di notte, se la cabina lo lascia vedere (stessa geometria del §E4.11.2): di giorno il tipo sotto i 500 m e le marche
+  sotto i 100 m; di notte il tipo sotto i 300 m, solo se ha le luci, e le marche mai. Chi lo sta intercettando non conta.
+- **La torre** (S11): un dondolio riconosciuto a meno di 2,5 km dalla pista della Sosna e sotto i 700 m sul campo, di notte
+  solo a luci accese, accende le luci di pista come se si fosse chiesta la guida.
+- **Il verbale** (`RigaVerbale`, S10): una riga per gesto (chi, che cosa, visto, capito, perché, che cosa ne è seguito) e
+  una per nota (che cosa si è riferito e deciso). `VoloProva::verbale_segnali` le dà in ordine di tempo; la missione le mette
+  fra gli eventi («Verbale. …») e conta nel sommario i segnali non passati; `ScenaMissione::pagina_verbale` è la settima
+  pagina del debriefing.
+- **Solo disegno**: il rollio del dondolio (`rollio_gesto`), le luci e il faro dei caccia, il carrello abbassato
+  (`data/modelli/carrello_caccia.toml`, generico, uguale per tutti i tipi).
+
+### E4.11.8 Limiti noti
+
+- Il giocatore non può rispondere per radio (WILCO, CAN NOT, MAYDAY): non c'è un comando per trasmettere una frase.
+- Il transponder su 7700 non c'è.
+- La nota 2 della tavola (i circuiti a ippodromo attorno a un intercettato lento) non c'è: il caccia in formazione stretta
+  tiene il passo di chiunque, anche sotto la sua velocità minima.
+- La nota 1 (a destra, se il tempo o il terreno lo impongono) non c'è: sempre a sinistra.
+- Il caccia non «si fa notare» col postbruciatore, e la NATO non insiste in nessun modo.
+- Gli elicotteri non fanno i segnali: affiancano e tirano i razzi, come alla 0.84.0.
+- Nessun sito d'allarme ha i MiG-29: Wittstock, dove stavano nel 1986, è fuori dal teatro, e nel calendario il tipo non c'è.
+- In guerra i caccia del Patto contro un intruso hanno l'ordine e le armi vere, ma nel volo vero non è provato: lì i SAM
+  arrivano prima.
+- Il carrello dei caccia è un disegno generico; i caccia non rallentano davvero alla velocità d'atterraggio.
+- La scelta fra «è dei nostri» e «portalo a terra» guarda la finestra oraria, la pace e l'esercitazione: non il corridoio.
+
+### E4.11.9 Casi di prova
+
+Cinque casi in `prove_segnali.cpp` (i gesti e il visto e capito, senza il volo) e quindici in `prove_segnali_volo.cpp` (dentro
+il volo vero, col pilota della prova che usa cloche, luci e carrello); uno in più in `prove_patto_volo.cpp`, rimasto dal
+nodo 84: «patto nel volo, il Parol' e l'IFF PERICOLO (0.84.1)», in guerra fuori dal piano a nord di Mühlhausen (a IFF spento
+i Buk lanciano; col Parol' giusto e in PERICOLO nessun Buk lancia, e Wünsdorf avvia il soccorso; chi ha il Kremniy lancia lo
+stesso). Le quattro prove del rollio d'ala del nodo 84
+(`prove_patto_volo.cpp`) girano con la regola spenta e passano com'erano.
+
+| File, caso | Che cosa controlla |
+|---|---|
+| `prove_segnali.cpp`, «segnali, il dondolio: …» | Due inversioni oltre 15° in 10 s; un'ala sola, piano o poco: no |
+| `prove_segnali.cpp`, «segnali, le luci: …» | Regolare, irregolare, confuso; tre cicli non bastano; una pausa spezza la serie |
+| `prove_segnali.cpp`, «segnali, il carrello: …» | Due gesti, una volta per cambio |
+| `prove_segnali.cpp`, «segnali, visto e capito (S4): …» | Lo stesso gesto visto e non visto per lato, distanza, notte, luci, nebbia; la cabina col lato cieco e i montanti |
+| `prove_segnali.cpp`, «segnali, il verbale: …» | Il testo d'una riga, coi perché |
+| `prove_segnali_volo.cpp`, «…Patto, di giorno: le tre fasi, la serie 1, il dondolio e il seguire; la terra trova chi sa, serie 2, nessun colpo. Il nastro si rigioca fedele» | Le posizioni di capo e gregario in fase I; visto dalla cabina; riferito; richiamo dopo 60–180 s; nessuna raffica; il nastro passato per i byte e rigiocato: stessi controlli, stessa impronta, stesso verbale |
+| «…dondola ma non segue: riferito come risposta falsa, due raffiche davanti al muso, l'ordine e le armi vere; il verbale nel debriefing» | Dentro una missione di pace: l'ordine dei passi coi tempi; niente razzi; il perché del permesso; la pagina VERBALE e il sommario |
+| «…la serie 1 ignorata virando via è letta come fuga» | S4, la manovra letta come fuga |
+| «…fuori dalla finestra della sortita: …serie 3 col carrello sopra la pista di Köthen, e si atterra» | «La terra non trova chi sa»; la serie 3; il carrello visto; fermo su una pista dei nostri; le prove |
+| «…la serie 4 sopra la pista…» | «Campo inadatto», e la serie 1 rifatta verso un altro campo |
+| «…le luci a ritmo regolare sono «non posso eseguire»…» | Riferito; la prima raffica almeno 90 s più tardi; la prova delle luci |
+| «…il lampeggio irregolare è «emergenza»…» | Il campo più vicino; nessun richiamo; la serie 3 |
+| «…di notte a luci accese…» | La serie 1 con le luci; il dondolio letto dalle luci (capito o no, secondo il seme, col perché) |
+| «…di notte a luci spente: il caccia col solo contatto radar accende il faro…» | D63; il dondolio non visto; la raffica senza traccianti non vista in cabina e a verbale |
+| «…NATO, di giorno: …» | Da dietro e dal basso; le posizioni; sotto e l'altro lato; la serie 1 e le frasi in cuffia; rifiutata, la scorta fino al confine e la serie 2; le prove |
+| «…NATO, di notte a luci spente…» | Non stringe; il faro; solo una sagoma; niente fotografia |
+| «…NATO: seguire il caccia fino a una base occidentale…» | DESCEND e YOU LAND; fermo su una pista dall'altra parte; «l'aereo è consegnato»; le prove di grado 8 e 9 |
+| «…il caso inverso (S9)…» | Di giorno il tipo fra 300 e 500 m e poi le marche; di notte solo il tipo sotto i 300 m |
+| «…senza radio sopra casa (S11)…» | Di giorno sì; di notte solo a luci accese |
+| «…i caccia del Patto contro un intruso della NATO in pace (D61)…» | Identificazione, serie 1, due raffiche, «fuoco non autorizzato»; nessuno spara |
+
+**Fonti.** Dossier 37: §2.2 (la tavola com'era nel 1986), §2.4 (le tre fasi), §2.5 (le frasi), §3.1 e §3.2 (la pratica della
+NATO), §4.1 (la legge della RDT del 1982), §4.2 e §4.3 (i casi e le otto cause), §4.4 (la sequenza del Patto), §5 (il
+dondolio fra amici), §6 (il caso inverso), §7 (il Prizrak intercettato), §8 (S1–S11), §9 (ciò che i dati non sostengono).

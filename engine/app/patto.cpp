@@ -234,7 +234,7 @@ Permesso CatenaPatto::permesso_caccia(const std::string& tipo, bool ordinato, do
         return r;
     }
     r.si = true, r.stato = pr_.livello == LivelloNato::guerra ? StatoArmi::free : StatoArmi::tight;
-    r.perche = std::string(pr_.livello == LivelloNato::guerra ? "guerra, ordine del posto di guida: " : "ordine di Wünsdorf dopo razzi e raffica ignorati: ") + causa();
+    r.perche = std::string(pr_.livello == LivelloNato::guerra ? "guerra, ordine del posto di guida: " : pr_.segnali ? "ordine di Wünsdorf dopo segnali e raffiche ignorati: " : "ordine di Wünsdorf dopo razzi e raffica ignorati: ") + causa();
     return r;
 }
 

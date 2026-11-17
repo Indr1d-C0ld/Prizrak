@@ -12,6 +12,7 @@
 #include "nucleo/radar.hpp"
 #include "quadro_radar.hpp"
 #include "radio.hpp"
+#include "segnali.hpp"
 #include "traffico_aereo.hpp"
 
 namespace prizrak {
@@ -42,10 +43,12 @@ struct SitoSam {
 };
 
 struct FattoCaccia {
-    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta, rwr, missile_visto, danneggiato, abbattuto, scorte } tipo = Tipo::ordine;
+    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta, rwr, missile_visto, danneggiato, abbattuto, scorte, segnale, richiamo, tipo_notte, foto_sotto, risposta_luci, a_terra } tipo = Tipo::ordine;   // dalla 0.84.1: segnale e seguenti
     double t = 0;
     std::string chi, testo;
     int id_vero = 0;
+    bool visibile = true;   // 0.84.1: dalla cabina del Prizrak si vede (una raffica di notte senza traccianti no)
+    std::string cabina;     // 0.84.1: che cosa annota il pilota, se lo vede
 };
 
 // 0.82: un missile del Prizrak in volo contro un aereo, come lo può vedere chi gli sta davanti: la fiamma finché il motore brucia, il fumo della scia
@@ -53,6 +56,14 @@ struct MissileVisto {
     int bersaglio = 0;
     double x = 0, y = 0, z = 0;
     bool fiamma = false, semiattivo = false;
+};
+
+// 0.84.1: un campo dove un intercettore può portare l'intercettato. Di partenza sono le basi del calendario militare; chi ha i luoghi veri del
+// teatro (VoloProva) ci mette sopra le piste vere, con la loro posizione e il loro orientamento
+struct Campo {
+    std::string nome;
+    double x = 0, y = 0, z = 0, pista_deg = 0;
+    bool patto = false, vera = false;   // vera: una pista disegnata nel mondo, su cui si può atterrare davvero
 };
 
 struct FraseCaccia {
@@ -79,6 +90,35 @@ public:
         // 0.82 (regola nato_082): l'avvisatore radar, la manovra evasiva, il danno
         double t_rwr = -1.0, t_evade_fino = -1.0, evade_prua = 0.0;
         bool rwr_detto = false, missile_detto = false, danneggiato = false;
+        // 0.84.1 (regola segnali_0841; dossier 37): il posto e il gesto di adesso. arrivo da dietro; fase I a sinistra, sopra e davanti a non meno
+        // di 300 m; fase II stretta alla stessa quota; (NATO di giorno: sotto, poi l'altro lato); davanti a sinistra per la serie 1; il dondolio;
+        // l'attesa della risposta; la guida verso il campo; il circuito e la serie 3; gli avvisi (solo il Patto); il fianco e basta
+        enum class Atto : std::uint8_t { arrivo, fase1, fase2, sotto, altro_lato, davanti, dondola, attesa, guida, circuito, avvisi, fianco };
+        Atto atto = Atto::arrivo;
+        double t_atto = -1.0, rollio_gesto = 0.0, prb_prima = 1e9, t_stacco = -1.0, stacco_prua = 0.0, t_radar_vicino = -1.0, prua_segnale = 0.0;
+        int serie1 = 0;
+        bool luci = false, faro = false, carrello = false, sul_posto = false, radar_vicino_detto = false, sorvolo = false;
+    };
+    // 0.84.1: tutti i numeri dei segnali sono STIMA (il dossier 37 non ne dà: testimoni fra 30 e 500 m, capo a non meno di 300 m)
+    struct NumeriSegnali {
+        double fase1_lato_m = 300.0, fase1_avanti_m = 50.0, fase1_su_m = 30.0, fase1_s = 10.0;   // 37 §2.4: «a sinistra, leggermente sopra e davanti, a non meno di 300 m». Avanti, su e secondi: STIMA
+        double fase2_lato_m = 120.0, fase2_avanti_m = 20.0, fase2_notte_nato_m = 300.0;            // stretta alla stessa quota; di notte la NATO non stringe (AIM 1986: «solo il tipo»). STIMA
+        double gregario_dietro_m = 600.0, gregario_su_m = 150.0, gregario_lato_m = 150.0;          // «ben discosto, sopra e dietro». STIMA
+        double arrivo_dietro_m = 500.0, arrivo_sotto_nato_m = 100.0;                               // da dietro; la NATO da dietro e dal basso (37 §3.1). STIMA
+        double sotto_m = 60.0, sotto_s = 10.0, altro_lato_s = 12.0;                                // la NATO di giorno: sotto la pancia a fotografare, poi l'altro lato. STIMA
+        double davanti_m = 150.0, davanti_lato_m = 40.0, davanti_su_m = 15.0;                      // serie 1: davanti e a sinistra, 15° a sinistra del muso: dentro il parabrezza di chi segue (nella vista avanti della cabina), fuori dal montante, e dove chi guida lo vede voltandosi. STIMA
+        double dondolio_s = 8.0, dondolio_periodo_s = 2.0, dondolio_gradi = 35.0;                  // il dondolio del caccia. STIMA
+        double attesa_s = 20.0;                                                                    // quanto aspetta la risposta. STIMA
+        int serie1_patto = 2, serie1_nato = 1;                                                     // quante volte la serie 1 (la NATO una: proposta di gioco). STIMA
+        double guida_gradi = 20.0;                                                                 // «virata lenta in piano». STIMA
+        double segue_m = 1500.0, segue_gradi = 50.0, segue_s = 20.0, non_segue_s = 40.0;           // seguire: entro tanto e con quella rotta; dopo quanto si riferisce. STIMA
+        double fuga_gradi = 100.0, fuga_s = 12.0, fuga_segnale_gradi = 60.0;                       // la manovra letta come fuga: mentre lo si guida, o una virata durante il segnale. STIMA
+        double non_posso_s = 90.0;                                                                 // quanto allunga i tempi un «non posso». STIMA
+        double circuito_m = 8000.0, circuito_quota_m = 450.0, circuito_raggio_m = 1800.0, circuito_s = 420.0, via_dal_campo_m = 12000.0;   // la serie 3. STIMA
+        double pista_m = 2500.0, serie4_min_m = 200.0, serie4_max_m = 800.0;                       // serie 4: la tavola dice fra 300 e 600 m sopra il campo; qui con un margine. STIMA
+        double p_senza_traccianti = 1.0 / 3.0;                                                     // di notte, il reparto senza traccianti: una volta su tre (37 §8, S5: STIMA sul solo caso del 1983)
+        double vista_faro_m = 900.0, faro_gradi = 30.0, radar_vicino_m = 3000.0, radar_coda_m = 500.0;   // D63: col solo contatto radar si avvicina in coda e accende un faro. STIMA
+        double stacco_s = 8.0, stacco_gradi = 100.0, stacco_su_m = 600.0;                          // serie 2: «stacco brusco, virata in salita di 90° o più». STIMA
     };
 
     static ReazioneAerea carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme, bool radar_veri = true);   // radar_veri falso: i radar di prima della 0.72.6, per i nastri di allora
@@ -127,6 +167,24 @@ public:
     // resta quella del nodo 53: avvicinamento, identificazione a vista, permesso, razzi, raffica, e solo dopo il fuoco
     void patto_084(bool si) { patto_084_ = si; }
     std::vector<int> ordinati_patto() const;   // i caccia del Patto la cui pratica sul Prizrak è arrivata all'ordine di fuoco, e sono lì
+    // --- 0.84.1 (regola segnali_0841; dossier 37 §8, S1–S11) ---
+    // Lo scambio dei segnali fra intercettore e intercettato, per le due parti: le tre fasi (arrivo da dietro; capo a sinistra, sopra e davanti;
+    // gregario sopra e dietro), la serie 1 «seguimi», la guida verso il campo, la serie 3 sopra la pista, la serie 2 quando si lascia; le
+    // risposte del Prizrak lette da chi lo guarda, se le vede (S4); il Patto avvisa col cannone davanti al muso (S5) e solo se non lo si segue;
+    // la NATO guarda, fotografa, chiama e fa la serie 1 una volta (PROPOSTA DI GIOCO: nessun caso trovato), poi scorta fino al confine
+    void segnali_0841(bool si) { segnali_ = si; }
+    bool segnali() const { return segnali_; }
+    void gesto(Gesto g) { gesto_ = g; }   // il gesto del Prizrak riconosciuto in questo passo
+    // lo stato dell'intercettato in questo passo: fermo a terra; e se la terra del Patto, cercando, trova chi sa della sortita (dentro la finestra
+    // oraria del piano, senza un'esercitazione né la crisi)
+    void intercettato(bool fermo_a_terra, bool terra_sa) { a_terra_ = fermo_a_terra, terra_sa_ = terra_sa; }
+    void piste_vere(const std::vector<Campo>& piste);   // le piste del teatro: sostituiscono la base vicina dello stesso lato, o si aggiungono
+    const std::vector<Campo>& campi() const { return campi_; }
+    NumeriSegnali& numeri_segnali_prova() { return ns_; }   // per le prove: forzare un numero (i traccianti)
+    void militari_nato(std::vector<int> id) { militari_nato_ = std::move(id); }   // gli aerei militari della NATO in cielo: per i caccia del Patto sono intrusi
+    std::vector<int> ordinati_patto_contro(int id) const;   // come ordinati_patto, contro un intruso della NATO
+    const std::vector<RigaVerbale>& verbale() const { return verbale_; }   // il verbale: resta, non si consuma
+    const NumeriSegnali& numeri_segnali() const { return ns_; }
 
 private:
     struct Pratica {
@@ -137,6 +195,10 @@ private:
         bool ha_quota = false;
         int avvisi = 0;
         bool fuoco_ordinato = false;   // 0.84
+        // 0.84.1: lo scambio dei segnali
+        bool risposto = false, riferito_segue = false, rifiuto = false, non_posso = false, emergenza = false, senza_traccianti = false, chiusa_a_terra = false, negato = false;
+        double t_non_segue = -1.0, t_segue = -1.0, t_terra = -1.0, t_serie3 = -1.0, pazienza_s = 0.0, t_dondolio = -1e9;
+        int campo = -1, inadatti = 0, decisione = 0, estrazioni = 0, ripensamenti = 0;   // campo: dove lo si porta, indice di campi_; decisione: 1 è dei nostri, 2 a terra
     };
     void guarda(bool patto, double t, const std::vector<Sospetto>& lista, bool notte);
     void scegli_sito(Pratica& p, double t, bool notte);
@@ -172,6 +234,28 @@ private:
     std::vector<int> agganciati_;
     std::vector<MissileVisto> missili_;
     bool evade(Caccia& c, const Pratica& p, double t, double dt, const std::vector<BersaglioRadar>& tutti, bool notte, double v_lavoro);
+    // 0.84.1
+    bool segnali_ = false, a_terra_ = false, terra_sa_ = true;
+    Gesto gesto_ = Gesto::nessuno;
+    std::vector<int> militari_nato_;
+    std::vector<RigaVerbale> verbale_;
+    NumeriSegnali ns_;
+    struct Occhi {
+        bool notte = false, acceso = false;
+        double visibilita_m = 30000.0;
+    };
+    // la fase di scorta con la regola accesa. Vero se il caccia è stato tolto di mezzo (non succede: resta per simmetria)
+    void scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& vero, double t, double dt, const Occhi& o);
+    double in_posto(Caccia& c, const BersaglioRadar& b, double avanti, double destra, double su, double v_rel_max, double dt);
+    Lettura dalla_cabina(const Caccia& c, const BersaglioRadar& b, const Occhi& o) const;
+    void riga_caccia(const Caccia& c, const Pratica& p, const BersaglioRadar& b, double t, const Occhi& o, const std::string& gesto, const std::string& cabina, const std::string& seguito = {});
+    void nota_verbale(const Caccia& c, const Pratica& p, double t, const std::string& testo);
+    void gesto_visto(Caccia& c, Pratica& p, const BersaglioRadar& b, double t, const Occhi& o);
+    void stacca(Caccia& c, const Pratica& p, const BersaglioRadar& b, double t, const Occhi& o, const std::string& perche);
+    void rifiuta(Caccia& c, Pratica& p, double t, const std::string& fatto, const std::string& frase_patto);
+    int altro_campo(const Caccia& c, const Pratica& p, bool piu_vicino) const;
+    int campo_di(const Caccia& c, const Pratica& p) const { return p.campo >= 0 ? p.campo : siti_[static_cast<std::size_t>(c.sito)].base; }
+    std::vector<Campo> campi_;   // i primi sono le basi del calendario, con lo stesso indice
 };
 
 }  // namespace prizrak

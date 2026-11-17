@@ -88,6 +88,7 @@ Protezione VoloProva::protezione_patto() const {
     p.esercitazione = esercitazione_patto();
     p.notte = notte_ || sole_el_ <= 0.0;
     p.ordine_caccia = reazione_ && !reazione_->ordinati_patto().empty();
+    p.segnali = segnali_attivi();
     return p;
 }
 
@@ -196,7 +197,32 @@ void VoloProva::patto_intruso_passo(double dt, bool con_cielo) {
     pr.nato = true, pr.corridoio = false, pr.finestra = false;
     pr.notte = notte_ || sole_el_ <= 0.0;
     pr.esercitazione = esercitazione_patto();
-    patto_nato_->passo(m, pr);
+    // 0.84.1 (D61): i caccia del Patto contro un intruso della NATO. La stessa sequenza (identificazione, segnali, raffiche), e il fuoco solo con
+    // l'ordine: in pace non arriva (lo accompagnano al confine), in guerra sì, e allora sparano con le armi vere come contro chiunque
+    std::vector<CacciaNato> caccia;
+    if (segnali_attivi()) {
+        pr.segnali = true;
+        const std::vector<int> ordinati = reazione_->ordinati_patto_contro(patto_intruso_);
+        patto_nato_->caccia_ordinati(ordinati);
+        for (const auto& c : reazione_->caccia()) {
+            if (std::find(ordinati.begin(), ordinati.end(), c->id) == ordinati.end()) continue;
+            CacciaNato q;
+            q.id = c->id, q.nominativo = c->nominativo;
+            q.tipo = calendario_->tipi()[static_cast<std::size_t>(c->tipo)].id;
+            q.sito = c->sito >= 0 ? reazione_->siti()[static_cast<std::size_t>(c->sito)].id : std::string();
+            q.x = c->x, q.y = c->y, q.z = c->z, q.prua = c->prua;
+            q.vx = std::sin(c->prua * G) * c->v, q.vy = std::cos(c->prua * G) * c->v, q.vz = c->vz;
+            q.radar = c->radar.get();
+            q.vede = true, q.identificato = c->identificato;
+            caccia.push_back(std::move(q));
+        }
+        m.caccia = &caccia;
+        patto_nato_->catena().passo(m.t, pr, patto_nato_->armi().pezzi(), m.prizrak.x, m.prizrak.y);
+        for (const CacciaNato& c : caccia) patto_nato_->armi().fuoco_caccia(c, m);
+        patto_nato_->armi().passo(m);
+    } else {
+        patto_nato_->passo(m, pr);
+    }
     esiti_patto(*patto_nato_, patto_intruso_);
 }
 

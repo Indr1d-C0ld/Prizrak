@@ -94,7 +94,24 @@ ReazioneAerea ReazioneAerea::carica(const std::string& file, const std::string& 
             r.radar_sam_.push_back(std::move(rs));
             r.sam_.push_back(std::move(s));
         }
+    for (const BaseMilitare& b : calendario.basi()) r.campi_.push_back({b.nome, b.x, b.y, b.z, b.pista_deg, b.patto, false});
     return r;
+}
+
+void ReazioneAerea::piste_vere(const std::vector<Campo>& piste) {
+    for (const Campo& q : piste) {
+        Campo* vicino = nullptr;
+        for (std::size_t i = 0; i < calendario_->basi().size() && i < campi_.size(); ++i)
+            if (campi_[i].patto == q.patto && std::hypot(campi_[i].x - q.x, campi_[i].y - q.y) < 6000.0) vicino = &campi_[i];
+        if (vicino) {
+            const std::string nome = vicino->nome;
+            *vicino = q;
+            vicino->nome = nome, vicino->vera = true;
+        } else {
+            campi_.push_back(q);
+            campi_.back().vera = true;
+        }
+    }
 }
 
 double ReazioneAerea::caso(std::uint64_t a, std::uint64_t b) const {
@@ -256,7 +273,19 @@ void ReazioneAerea::richiama_prizrak(double t) {
         if (!p.patto || !p.aperta || p.id_vero != 1) continue;
         p.aperta = false;
         for (auto& c : caccia_)
-            if (c->pratica >= 0 && &pratiche_[static_cast<std::size_t>(c->pratica)] == &p && c->fase != Fase::rientro) c->fase = Fase::rientro;
+            if (c->pratica >= 0 && &pratiche_[static_cast<std::size_t>(c->pratica)] == &p && c->fase != Fase::rientro) {
+                // 0.84.1: il capo che gli sta accanto lo lascia con la serie 2, lo stacco brusco in salita (a sinistra: è da quella parte che sta)
+                if (segnali_ && c->capo && c->fase == Fase::scorta) {
+                    c->t_stacco = t, c->stacco_prua = c->prua - ns_.stacco_gradi, c->carrello = false, c->rollio_gesto = 0.0, c->faro = false;
+                    RigaVerbale r;
+                    r.t = t, r.patto = true, r.chi = c->nominativo, r.gesto = "serie 2: stacco brusco in salita, «puoi proseguire»", r.seguito = "Da terra: «è dei nostri»";
+                    verbale_.push_back(std::move(r));
+                    FattoCaccia q{FattoCaccia::Tipo::segnale, t, c->nominativo, "serie 2: si stacca in salita, «puoi proseguire»", p.id_vero};
+                    q.cabina = "IL CACCIA SI STACCA IN SALITA";
+                    fatti_.push_back(std::move(q));
+                }
+                c->fase = Fase::rientro;
+            }
         FraseCaccia f;
         f.canale = "GCI_PATTO";
         f.da_terra = true;
@@ -526,6 +555,8 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
             if (p.aperta && p.t_visto + VIVA_S > t) {
                 // la guida è sulla traccia: dov'era, più dove andava. L'errore del quadro è quello che è
                 double mira_x = p.x + p.vx * (t - p.t_visto), mira_y = p.y + p.vy * (t - p.t_visto), mira_z = p.ha_quota ? p.z : (k.elicottero ? 200.0 : 3000.0);
+                bool radar_vicino = false;
+                double v_va = v_lavoro;
                 const double d0 = std::hypot(mira_x - c.x, mira_y - c.y);
                 // il suo radar, se c'è e se serve: la fisica del radar a terra, col naso dell'aereo. Se ha una traccia che non risponde lì vicino, si fida di quella
                 if (c.radar) {
@@ -542,6 +573,8 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                             if (q.codice < 0 && std::hypot(q.x - mira_x, q.y - mira_y) < dm) dm = std::hypot(q.x - mira_x, q.y - mira_y), meglio = &q;
                         if (meglio) {
                             mira_x = meglio->x, mira_y = meglio->y, mira_z = meglio->z;
+                            // 0.84.1 (D63): di notte, col solo contatto radar, il capo non gli passa accanto senza vederlo: si mette in coda alla traccia
+                            if (segnali_ && notte && c.capo && !k.elicottero && std::hypot(meglio->x - c.x, meglio->y - c.y) < ns_.radar_vicino_m) radar_vicino = true;
                             if (!c.contatto_radar && c.capo) {
                                 c.contatto_radar = true;
                                 fatti_.push_back({FattoCaccia::Tipo::radar, t, c.nominativo, "contatto sul radar di bordo a " + std::to_string(static_cast<int>(std::lround(std::hypot(meglio->x - c.x, meglio->y - c.y) / 1000.0))) + " km", p.id_vero});
@@ -563,8 +596,25 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                 const double z_v = k.elicottero ? mira_z : d > 60000.0 ? std::max(mira_z, 6000.0) : mira_z;
                 // Non si passa il confine: si resta di qua e si aspetta
                 const double avanti_x = c.x + std::sin(hdg * G) * c.v * 40.0, avanti_y = c.y + std::cos(hdg * G) * c.v * 40.0;
+                if (radar_vicino) {
+                    // 0.84.1 (D63; dossier 37 §3.1, §4.2): ha il contatto radar e non la vista. Punta dritto sul contatto e regola la velocità sulla
+                    // distanza (quella del bersaglio la sa da terra): finisce in coda a mezzo chilometro. Accende un faro e lo riferisce: da lì, se il
+                    // bersaglio gli sta nel fascio, lo vede
+                    hdg = std::atan2(mira_x - c.x, mira_y - c.y) / G;
+                    v_va = std::clamp(std::hypot(p.vx, p.vy) + (std::hypot(mira_x - c.x, mira_y - c.y) - ns_.radar_coda_m) / 8.0, v_min, k.tas_ms * 1.3);
+                    if (!c.radar_vicino_detto) {
+                        c.radar_vicino_detto = true, c.faro = true;
+                        fatti_.push_back({FattoCaccia::Tipo::radar, t, c.nominativo, "ha il contatto radar e non lo vede: accende il faro, si avvicina in coda e lo riferisce", p.id_vero});
+                        FraseCaccia f;
+                        f.canale = c.patto ? "GCI_PATTO" : "GCI_NATO";
+                        f.x = c.x, f.y = c.y, f.z = c.z;
+                        f.testo = c.nominativo + (c.patto ? ", CONTATTO RADAR, NON LO VEDO, MI AVVICINO COL FARO" : ", RADAR CONTACT, NO VISUAL, CLOSING");
+                        frasi_.push_back(std::move(f));
+                        if (p.id_vero == 1) nota_verbale(c, p, t, "di notte ha il contatto radar e non la vista: accende il faro e si avvicina in coda");
+                    }
+                }
                 if (!dalla_mia_parte(avanti_x, avanti_y) || !dalla_mia_parte(c.x, c.y)) hdg = std::atan2(b.x - c.x, b.y - c.y) / G;
-                muovi(c, hdg, z_v, v_lavoro, k.elicottero ? 30.0 : 60.0, dt);
+                muovi(c, hdg, z_v, v_va, k.elicottero ? 30.0 : 60.0, dt);
                 // arrivato e non c'è niente: un eco falso, o se n'è andato
                 if (!vero) {
                     if (d < 5000.0 && c.t_vicino < 0.0) c.t_vicino = t;
@@ -581,10 +631,16 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
             if (vero) {
                 const double dx = vero->x - c.x, dy = vero->y - c.y, dz = vero->z - c.z, d = std::sqrt(dx * dx + dy * dy + dz * dz);
                 const bool e_lui = vero->id == 1;
-                const double luce = !notte ? VISTA_GIORNO_M : (e_lui && !bersaglio_acceso ? VISTA_NOTTE_SPENTO_M : VISTA_NOTTE_ACCESO_M);
-                if (d < std::min(luce, visibilita_m) && std::abs(angolo(std::atan2(dx, dy) / G - c.prua)) < 80.0 && Radar::linea_di_vista(*terreno_, c.x, c.y, c.z, vero->x, vero->y, vero->z)) {
+                double luce = !notte ? VISTA_GIORNO_M : (e_lui && !bersaglio_acceso ? VISTA_NOTTE_SPENTO_M : VISTA_NOTTE_ACCESO_M);
+                // 0.84.1 (D63): nel fascio del faro lo si vede anche spento. E il gregario, di notte, sta col capo che lo vede
+                if (segnali_ && notte && c.faro && std::abs(angolo(std::atan2(dx, dy) / G - c.prua)) < ns_.faro_gradi) luce = std::max(luce, ns_.vista_faro_m);
+                bool col_capo = false;
+                if (segnali_ && notte && !c.capo)
+                    for (const auto& q : caccia_) col_capo = col_capo || (q->capo && q->pratica == c.pratica && q->patto == c.patto && q->fase == Fase::scorta && d < 3000.0);
+                if (col_capo || (d < std::min(luce, visibilita_m) && std::abs(angolo(std::atan2(dx, dy) / G - c.prua)) < 80.0 && Radar::linea_di_vista(*terreno_, c.x, c.y, c.z, vero->x, vero->y, vero->z))) {
                     c.fase = Fase::scorta;
                     c.t_vista = t;
+                    if (segnali_) c.atto = p.rifiuto ? Caccia::Atto::avvisi : Caccia::Atto::arrivo, c.t_atto = t, c.sul_posto = false;
                     if (c.capo) {
                         fatti_.push_back({FattoCaccia::Tipo::in_vista, t, c.nominativo, "lo vede a " + std::to_string(static_cast<int>(std::lround(d))) + " m", p.id_vero});
                         FraseCaccia f;
@@ -598,6 +654,12 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
         } else if (c.fase == Fase::scorta) {
             if (!vero) {
                 c.fase = Fase::vettore;
+                ++it;
+                continue;
+            }
+            if (segnali_ && !k.elicottero) {
+                // 0.84.1: le tre fasi e lo scambio dei segnali (dossier 37). Gli elicotteri restano com'erano: affiancano e tirano i razzi
+                scorta_0841(c, p, *vero, t, dt, {notte, bersaglio_acceso, visibilita_m});
                 ++it;
                 continue;
             }
@@ -713,6 +775,13 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
         } else {
             // Rientro: alla sua base. Arrivato, è finita
             if (c.radar) c.radar->accendi(false);
+            if (segnali_) c.luci = c.faro = c.carrello = false, c.rollio_gesto = 0.0;
+            if (segnali_ && c.t_stacco >= 0.0 && t - c.t_stacco < ns_.stacco_s) {
+                // 0.84.1, serie 2: lo stacco brusco, una virata in salita di 90° o più, dalla parte che non taglia la rotta dell'altro
+                muovi(c, c.stacco_prua, c.z + ns_.stacco_su_m, std::max(c.v, v_min), 75.0, dt);
+                ++it;
+                continue;
+            }
             const double d = std::hypot(b.x - c.x, b.y - c.y);
             // 0.82 (D49): danneggiato torna piano e più basso
             const double zoppo = c.danneggiato ? 0.7 : 1.0;
@@ -732,6 +801,16 @@ std::vector<int> ReazioneAerea::ordinati_patto() const {
         if (!c->patto || c->pratica < 0 || c->fase != Fase::scorta) continue;
         const Pratica& p = pratiche_[static_cast<std::size_t>(c->pratica)];
         if (p.aperta && p.id_vero == 1 && p.fuoco_ordinato) r.push_back(c->id);
+    }
+    return r;
+}
+
+std::vector<int> ReazioneAerea::ordinati_patto_contro(int id) const {
+    std::vector<int> r;
+    for (const auto& c : caccia_) {
+        if (!c->patto || c->pratica < 0 || c->fase != Fase::scorta) continue;
+        const Pratica& p = pratiche_[static_cast<std::size_t>(c->pratica)];
+        if (p.aperta && p.id_vero == id && id != 1 && p.fuoco_ordinato) r.push_back(c->id);
     }
     return r;
 }

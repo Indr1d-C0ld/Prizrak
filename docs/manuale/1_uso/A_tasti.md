@@ -262,3 +262,8 @@ sbagliati fermano il programma con l'errore e la riga. Si può dare una mappa a 
 *0.81.0: i missili aria-aria non aggiungono tasti. Il pulsante di lancio di sempre (`Spazio`, `sgancio`; sulla cloche `grilletto_arma`) con un
 R-73 o un R-60M sulla stazione scelta fa due cose: la prima pressione porta fuori il trapezio, la seconda, col cercatore agganciato, lancia; con
 l'R-27R e il radar in РНП apre le baie e lancia (capitolo 9, §9.17.2). La mascherina e la scheda dei comandi delle opzioni restano quelle della 0.79.*
+
+*0.84.1: i segnali d'intercettazione non aggiungono tasti, pulsanti né bit sul nastro. Si risponde coi comandi di sempre: la cloche per
+dondolare le ali, le manopole NAVIG. e FORMAZ. del pannello LUCI (`F8`, col mouse) per «non posso» ed «emergenza», `C` per il carrello
+(capitolo 12, §12.1.1, «Se vi intercettano»; la scheda è l'appendice C). La mascherina e la scheda dei comandi delle opzioni restano quelle
+della 0.83.0.*

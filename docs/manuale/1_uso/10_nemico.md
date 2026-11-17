@@ -90,8 +90,9 @@ Persa la traccia per 5 minuti, la pratica si chiude: chi è in aria torna, chi n
 | **Guida da terra** | STRAWBASKET, canale 19, ogni 20 s: rilevamento, miglia, quota se c'è | KRUG, canale 20, ogni 30 s: rotta, quota in metri, km |
 | **Radar di bordo** | Acceso sotto i 150 km dalla traccia | Lo stesso |
 | **Occhi** | Di giorno 5 km; di notte 8 km se avete le luci, **400 m** se spente; mai oltre la visibilità | Lo stesso |
-| **Da vicino** | Il capo vi si mette di fianco, il gregario un miglio dietro. Dopo 15 s entro 600 m vi fotografa e vi chiama su 121,5 | Chiede che cosa fare; un sovietico decide in 1–3 minuti |
-| **Poi** | Vi scorta. **Non spara** | Razzi davanti a voi, poi una raffica di sbarramento, poi in coda spara (§12.1.5) |
+| **Da vicino** (dalla 0.84.1) | Arriva da dietro e dal basso; il capo a sinistra, un po' sopra e davanti, a 300 m; il gregario sopra e dietro. Stringe a 120 m, in 15 s vi identifica, vi fotografa e vi chiama su 121,5; di giorno vi passa sotto e cambia lato; di notte resta a 300 m e accende un faro | Arriva da dietro; capo e gregario negli stessi posti. Stringe, vi identifica, chiede che cosa fare; un sovietico decide in 1–3 minuti |
+| **Poi** (dalla 0.84.1) | La serie 1 una volta, con «FOLLOW, FOLLOW». Se non lo seguite vi scorta. **Non spara** | La serie 1 fino a due volte; se lo seguite, la terra cerca chi sa; se no una raffica davanti al muso, una seconda, e l'ordine di fuoco (capitolo 12, §12.1.1, «Se vi intercettano») |
+| **Fino alla 0.84.0** | Il capo di fianco a destra, il gregario un miglio dietro; la fotografia e la chiamata | Razzi davanti a voi, poi una raffica di sbarramento, poi in coda spara. Gli **elicotteri** fanno ancora così |
 | **Il confine** | Non lo passa: quando ci arrivate, rientra | Lo stesso |
 | **Autonomia** | 90 minuti gli F-15, 70 gli F-4 | 35–40 minuti i MiG, 60 i Mi-24 |
 
@@ -116,6 +117,18 @@ salvo i MIM-23B delle batterie HAWK (capitolo 6, §6.3.1).
 
 **Che cosa sentite.** Sul canale 19 e 20 le frasi della guida, se siete abbastanza alti da riceverle (capitolo 12, §12.1.5). Un
 «TALLY ONE» o «BERSAGLIO IN VISTA» vuol dire che vi hanno visto. Su 121,5 la chiamata a un aereo non identificato.
+Dalla 0.84.1 il caccia della NATO dice su 121,5 le frasi della tavola dell'ICAO, ognuna due volte: «CALL SIGN, CALL SIGN»
+quando vi ha identificato, «FOLLOW, FOLLOW» con la serie 1, «DESCEND, DESCEND» e «YOU LAND, YOU LAND» se lo seguite fino a
+una base, «PROCEED, PROCEED» quando vi lascia. Il caccia del Patto su 121,5 non parla: nessun caso vero in cui l'abbia
+fatto. Parla col suo posto di guida, sul canale 20, e lì lo sentite riferire i gesti che fa e quelli che vede: «RISPONDE AI
+SEGNALI, MI SEGUE», «SEGNALA CHE NON PUÒ ESEGUIRE», «HO SPARATO DAVANTI, NON REAGISCE».
+
+**Di notte, col solo radar** (*dalla 0.84.1*). Fino alla 0.84.0 un caccia che di notte aveva il contatto radar su un aereo a
+luci spente gli passava accanto senza vederlo, e non faceva niente. Ora, a meno di 3 km dal contatto, punta dritto, regola la
+velocità sulla vostra, **accende un faro**, lo riferisce («CONTATTO RADAR, NON LO VEDO, MI AVVICINO COL FARO») e vi si mette
+in coda a mezzo chilometro: nel fascio del faro, entro 900 m e 30° dal suo muso, vi vede anche spenti. Da lì comincia tutto
+il resto. Di notte spegnere le luci non basta più a non farsi trovare da chi ha un radar; basta ancora a non farsi **leggere**:
+a luci spente i vostri gesti non li vede nessuno, e oltre i 600 m vi perde di vista.
 
 ## 10.4 La difesa a terra
 
@@ -208,9 +221,9 @@ minuto: i radar metrici come il P-18 vedono il Prizrak molto meglio di quelli NA
 occidentali non rispondono all'interrogatore, e un piano si riconosce solo per posizione, entro 15 km.
 
 **Quando siete un problema per i vostri.** Se ZGS ha la vostra traccia ignota, a est del confine, e non siete nel corridoio né su
-una via sicura, vi chiedono il codice. Corridoi, vie sicure, codice di missione, codice d'emergenza, lampo (`D`), rollio d'ala e
-rigore sono al capitolo 12, §12.1.1. Due cose da ricordare qui:
-- **respinti, siete un ignoto come un altro:** numero di combattimento, caccia, razzi, raffica, e poi l'ordine di fuoco; e i SAM
+una via sicura, vi chiedono il codice. Corridoi, vie sicure, codice di missione, codice d'emergenza, lampo (`D`), i segnali
+d'intercettazione e il rigore sono al capitolo 12, §12.1.1. Due cose da ricordare qui:
+- **respinti, siete un ignoto come un altro:** numero di combattimento, caccia, i segnali, due raffiche davanti al muso, e poi l'ordine di fuoco (fino alla 0.84.0: razzi, raffica, fuoco); e i SAM
   dell'est, che in pace lanciano solo con quell'ordine (dalla 0.84: §10.13);
 - **il lampo emette:** sotto i 150 km dal confine lo sente anche la NATO, ed è una prova (§10.6).
 
@@ -494,7 +507,7 @@ Corridoi e vie sicure sono sulle carte, a tratteggio blu (capitolo 12, §12.1.1)
 della base non valgono più**: chi rientra tardi è fuori dal piano, a meno che non sia su una via sicura.
 
 **Riconosciuti.** Fuori dal piano c'è una seconda protezione: essere **riconosciuti**. Lo siete per mezz'ora dopo che vi hanno
-accettato il **codice** (capitolo 12, §12.1.1), o dopo che un caccia ha capito il vostro **rollio d'ala** (più sotto). Un
+accettato il **codice** (capitolo 12, §12.1.1), o dopo che la terra, vedendovi rispondere ai segnali e seguire il caccia, ha trovato chi sa della sortita (più sotto; fino alla 0.84.0 bastava che un caccia capisse il vostro rollio d'ala). Un
 riconosciuto è trattato come un oggetto pianificato: nessuno spara. Con la 0.84 il codice lo chiedono a chi è fuori dal piano;
 prima lo chiedevano a chi era fuori dal corridoio.
 
@@ -542,21 +555,26 @@ In guerra la RDT non chiede più: spara sugli ignoti fuori dal piano.
 In pace sono in posizione soltanto tre reparti: gli S-75 di Seebergen e di Blankenburg e la batteria Kub di Ohrdruf. Il
 livello vale per tutto il volo: chi è in caserma al decollo ci resta.
 
-**Il caccia mandato a vedere, e il rollio d'ala.** Fuori dal piano e non riconosciuti, per i nostri siete una pratica aperta:
-decolla la coppia di turno, MiG-23 da Köthen o MiG-21 da Holzdorf (capitolo 12, §12.1.5). La guida da terra la porta su di
-voi, vi vede, il capo vi si mette di fianco. Quando è vicino chiede che cosa fare, e la risposta arriva in 1–3 minuti. È il
-tempo che avete.
+**Il caccia mandato a vedere, e i segnali** (*dalla 0.84.1; fino alla 0.84.0 c'era il «rollio d'ala»*). Fuori dal piano e non
+riconosciuti, per i nostri siete una pratica aperta: decolla la coppia di turno, MiG-23 da Köthen o MiG-21 da Holzdorf
+(capitolo 12, §12.1.5). La guida da terra la porta su di voi. Quello che succede da lì in poi, gesto per gesto, è al capitolo
+12, §12.1.1, «Se vi intercettano», e sulla scheda dell'appendice C. In breve:
 
-- **Il rollio d'ala.** Col caccia **entro 3 km**, fate **tre inversioni di rollio oltre i 15° in 20 secondi**. Sette volte su
-  dieci capisce (STIMA): la pratica si chiude, la coppia rientra, e per mezz'ora siete riconosciuti per tutta la catena.
-- **Di notte servono le luci accese.** Con le luci di navigazione accese il caccia vede il dondolio e vi riconosce.
-- **Di notte a luci spente il caccia non vi vede affatto.** Arriva col radar, ma a occhio un aereo spento si vede a poche
-  centinaia di metri: non vede né voi né il dondolio. L'identificazione a vista non comincia, e senza quella non ci sono
-  razzi, raffica e fuoco. Voi però restate una traccia ignota per tutti gli altri.
-- **Se non fate niente:** prima i **razzi** davanti a voi, per farvi atterrare; dopo 30–60 secondi una **raffica di
-  sbarramento**; dopo altri 30–60 secondi l'**ordine di fuoco**. Da lì il caccia usa le **armi vere**: gli R-60M e il cannone
-  GSh-23L il MiG-23, gli R-13M e il cannone il MiG-21. Fino alla 0.83 a questo punto il gioco estraeva un esito; ora ci sono
-  un missile e dei proietti che volano.
+- **Arriva da dietro**, il capo si mette a sinistra, un po' sopra e davanti, a 300 m; il gregario sopra e dietro. Stringe, vi
+  identifica, chiede a terra che cosa fare: la risposta arriva in 1–3 minuti.
+- **Poi vi fa la serie 1**: davanti a sinistra, dondola le ali, di notte con le luci. **Dondolate le ali e seguitelo.** Finché
+  lo seguite nessuno spara, e la terra cerca chi sa: dentro la finestra della sortita, in pace, in 1–3 minuti lo trova, il
+  caccia si stacca in salita (serie 2, «puoi proseguire») e per mezz'ora siete riconosciuti per tutta la catena.
+- **Il dondolio da solo non vale più niente.** Non vuol dire «sono dei vostri»: vuol dire «capito, eseguo», e chi non esegue
+  ha dato una risposta falsa. Non c'è più il «sette volte su dieci», né i 3 km: il caccia deve **vedervi**, di giorno entro un
+  chilometro, di notte solo se avete le luci accese.
+- **Fuori dalla finestra, in esercitazione o in crisi** la terra non trova nessuno, e l'ordine è portarvi a terra: vi guida
+  a Köthen o a Holzdorf e sopra la pista abbassa il carrello (serie 3).
+- **Se non lo seguite:** una **raffica di cannone davanti al muso**; dopo 30–60 secondi una **seconda**; dopo altri 30–60
+  secondi l'**ordine di fuoco**. Da lì il caccia usa le **armi vere**: gli R-60M e il cannone GSh-23L il MiG-23, gli R-13M e
+  il cannone il MiG-21. I razzi sono rimasti agli elicotteri.
+- **Di notte a luci spente** il caccia vi trova lo stesso col radar e col faro (§10.3), ma i vostri gesti non li vede; e una
+  volta su tre la sua raffica non ha traccianti, e non la vedete voi.
 - **Con l'ordine dei caccia, in pace, arriva anche quello dei SAM:** i reparti in servizio che vi tengono possono lanciare.
   Nel debriefing: «ordine di Wünsdorf: … non ha obbedito ai segnali dei caccia».
 
@@ -624,8 +642,9 @@ va male, «ABBATTUTO DAI NOSTRI».
 1. Volate il piano: è quello che vi protegge da tutti, a qualsiasi tensione.
 2. Al decollo e all'atterraggio non allargatevi oltre i 12 km dalla base fuori dal corridoio.
 3. Con la tensione alta non sorvolate le colonne amiche fuori dal corridoio.
-4. Se un caccia vi affianca e non potete rispondere, dondolate le ali subito; di notte accendete prima le luci.
-5. Di notte, a luci spente, non contate sul rollio d'ala: non lo vede nessuno.
+4. Se un caccia dei nostri vi si mette davanti a sinistra e dondola le ali, dondolate le vostre **e seguitelo**: è il tempo
+   che serve alla terra per trovare chi sa. Di notte accendete prima le luci.
+5. Di notte, a luci spente, i vostri gesti non li vede nessuno; e non virate via mentre vi fa il segnale: lo legge come una fuga.
 6. L'IFF acceso col codice giusto ferma i Buk e nessun altro dei reparti grossi, e ogni risposta si paga.
 7. Se rientrate tardi, prendete una via sicura sotto i 2000 m, o rispondete al codice: sono le due cose che vi rimettono a
    posto con tutti.

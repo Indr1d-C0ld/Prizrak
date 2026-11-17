@@ -51,7 +51,7 @@ public:
     Fase fase() const { return fase_; }
     const VistaCarta& vista_editor() const { return vista_editor_; }
     const DatiMissione& missione_editor() const { return ed_; }
-    static constexpr int PAGINE_DEBRIEFING = 6;
+    static constexpr int PAGINE_DEBRIEFING = 7;   // 0.84.1: la settima è il verbale dell'intercettazione
     int pagina_debriefing() const { return pagina_d_; }
     void pagina_debriefing(int p) { pagina_d_ = p; }
     int evento_debriefing() const { return evento_d_; }
@@ -183,6 +183,7 @@ private:
     void pagina_telemetria(Tela& t);
     void pagina_radar(Tela& t);
     void pagina_prove(Tela& t);
+    void pagina_verbale(Tela& t);   // 0.84.1 (S10): il verbale dell'intercettazione, riga per riga, coi perché
     void disegna_linea_tempo(Tela& t);
     void disegna_figurina(Tela& t, int x, int y, int evento);
     // La scena di un evento si scatta quando succede: nel debriefing il mondo sarebbe già quello di fine volo
@@ -206,7 +207,7 @@ private:
         ClasseEvento classe;
     };
     std::vector<EventoAnalisi> eventi_d_;
-    int pagina_d_ = 0, evento_d_ = 0, prima_riga_d_ = 0, dir_x_d_ = 0, dir_y_d_ = 0;
+    int pagina_d_ = 0, evento_d_ = 0, prima_riga_d_ = 0, dir_x_d_ = 0, dir_y_d_ = 0, verbale_riga_d_ = 0;
     // la carta di lavoro nel rettangolo r: suolo e curve, rotta, minacce; nel debriefing anche il volo e le scoperte
     void disegna_carta(Tela& t, const VistaCarta& v, bool debriefing);
     void disegna_legenda(Tela& t);

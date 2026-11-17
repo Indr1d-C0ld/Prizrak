@@ -23,9 +23,10 @@ namespace {
 
 enum { PACE, CRISI, GUERRA };
 
-std::unique_ptr<VoloProva> in_volo(double lat, double lon, double sul_terreno, double prua, int livello, int danni, double firma, double ora_h = 11.0) {
+std::unique_ptr<VoloProva> in_volo(double lat, double lon, double sul_terreno, double prua, int livello, int danni, double firma, double ora_h = 11.0, bool segnali = true) {
     auto v = std::make_unique<VoloProva>(DATI);
     RegoleVolo r = v->regole();
+    r.segnali_0841 = segnali;
     r.firma = firma;
     r.danni = danni;
     r.guasti_avionica = false;
@@ -198,6 +199,8 @@ TEST_CASE("patto nel volo, contro la NATO: un aereo NATO oltre il confine in pac
     }
 }
 
+// 0.84.1: queste quattro prove sono il rollio d'ala com'era alla 0.84.0, e girano con la regola segnali_0841 SPENTA (come i nastri di prima):
+// devono passare com'erano. Lo scambio dei segnali che l'ha sostituito (dossier 37) è provato in prove_segnali_volo.cpp.
 // L'identificazione a vista (nodo 57) dentro la catena nuova. Fuori corridoio, in pace, senza rispondere all'autenticazione: i nostri aprono la
 // pratica, la coppia di Köthen decolla, la guida da terra la porta sul Prizrak, lo vede e gli si mette di fianco. Col rollio d'ala (tre
 // inversioni oltre i 15° in 20 s, col caccia entro 3 km; di notte con le luci accese) il caccia capisce, sette volte su dieci, e rientra senza
@@ -209,7 +212,7 @@ struct Intercetto {
 };
 Intercetto intercetto(bool rollio, double ora_h, int luci) {
     Intercetto r;
-    auto vp = in_volo(51.42, 11.70, 3000.0, 0.0, PACE, 1, 1000.0, ora_h);
+    auto vp = in_volo(51.42, 11.70, 3000.0, 0.0, PACE, 1, 1000.0, ora_h, false);
     VoloProva& v = *vp;
     v.prova_luci(luci);
     in_cerchio(v, 8000.0);
@@ -239,6 +242,9 @@ Intercetto intercetto(bool rollio, double ora_h, int luci) {
     r.rientrati = true;
     for (const auto* c : coppia_patto(v)) r.rientrati = r.rientrati && c->fase == ReazioneAerea::Fase::rientro;
     r.storia = storia(v), r.fatti = fatti(v);
+    // con la regola spenta non c'è scambio di segnali, e nessun verbale
+    CHECK_FALSE(v.segnali_attivi());
+    CHECK(v.verbale_segnali().empty());
     if (r.sparato) {
         const FuocoNato& f = v.patto()->armi().fuoco().front();
         CHECK(f.perche.find("razzi e raffica ignorati") != std::string::npos);
@@ -288,6 +294,44 @@ TEST_CASE("patto nel volo, il rollio d'ala di notte: con le luci accese il cacci
     CHECK_FALSE(spento.razzi);
     CHECK_FALSE(spento.ordine);
     CHECK_FALSE(spento.sparato);
+}
+
+// Correzione 0.84.1 (D61): le prove dentro il volo rimaste dal nodo 84. Il blocco del Parol' e l'IFF PERICOLO coi reparti, i radar e il terreno
+// veri: in guerra, fuori dal piano, a nord di Mühlhausen verso sud, dentro la portata dei Buk di Mühlhausen, Bad Langensalza e Gotha (che hanno
+// l'interrogatore Parol') e dei Kub (che hanno il Kremniy, muto col Parol')
+TEST_CASE("patto nel volo, il Parol' e l'IFF PERICOLO (0.84.1): in guerra fuori dal piano i Buk lanciano a IFF spento; col Parol' giusto non lanciano; in PERICOLO nemmeno, e Wünsdorf avvia il soccorso") {
+    for (int caso = 0; caso < 3; ++caso) {
+        // 0: IFF spento; 1: Parol' acceso col codice giusto; 2: IFF PERICOLO
+        auto vp = in_volo(51.42, 10.52, 3000.0, 170.0, GUERRA, 1, 1000.0);
+        VoloProva& v = *vp;
+        if (caso >= 1) v.prova_iff(true, VoloProva::IFF_CODICE_GIUSTO);
+        if (caso == 2) v.prova_pannello("iff_pericolo", 1);
+        bool fuori_dal_piano = false;
+        for (int n = 0; n < 60 * 200 && !v.schiantato(); ++n) {
+            v.passo({}, DT);
+            if (n == 600) fuori_dal_piano = !v.nel_piano_patto();
+        }
+        INFO("caso " << caso << "; i fatti:" << fatti(v));
+        REQUIRE(v.patto());
+        CHECK(fuori_dal_piano);
+        int dai_buk = 0, dagli_altri = 0;
+        for (const FuocoNato& f : v.patto()->armi().fuoco()) (f.chi.find("Buk") != std::string::npos ? dai_buk : dagli_altri) += 1;
+        std::printf("  Parol' nel volo, caso %d: %d lanci dei Buk, %d degli altri\n", caso, dai_buk, dagli_altri);
+        if (caso == 0) {
+            CHECK(dai_buk >= 1);
+            CHECK(v.riga_patto().find("IFF spento") != std::string::npos);
+        } else {
+            // chi sente il Parol' e riceve la risposta giusta non lancia, a qualsiasi tensione
+            CHECK(dai_buk == 0);
+            CHECK(fra_i_fatti(v, "interroga col Parol': risposta giusta"));
+            CHECK(v.protezione_patto().iff_parol);
+        }
+        if (caso == 2) {
+            CHECK(v.iff_pericolo());
+            CHECK(v.protezione_patto().iff_pericolo);
+            CHECK(v.prove().ha_chiave("est_catena:soccorso"));
+        }
+    }
 }
 
 TEST_CASE("patto nel volo: due voli uguali con un fuoco amico danno la stessa impronta; un nastro con un ingaggio del Patto si rigioca fedele; regola spenta, niente") {

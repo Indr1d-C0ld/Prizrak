@@ -140,8 +140,11 @@ il caccia è guidato sulla traccia (fase di vettore), vi vede se tutte queste co
 - In scorta vi perde se state oltre **1,5 · min(D_luce, R)** per più di **20 s** (`caccia.cpp:484–495`), e torna a
   farsi guidare dal quadro.
 
-Il caccia vede anche il **rollio d'ala** con cui vi fate riconoscere dai nostri (volume 1, capitolo 12, §12.1.1, e capitolo 10, §10.7): tre
-inversioni oltre 15° in 20 s, col caccia entro 3 km; di notte solo con le luci accese (`autenticazione.cpp:49`).
+Fino alla 0.84.0 il caccia vedeva anche il **rollio d'ala** con cui ci si faceva riconoscere dai nostri: tre
+inversioni oltre 15° in 20 s, col caccia entro 3 km; di notte solo con le luci accese (`autenticazione.cpp:49`). **Dalla 0.84.1** (regola
+`segnali_0841`) al suo posto c'è lo scambio dei segnali d'intercettazione, con la regola del visto e capito nei due sensi: capitolo E4,
+§E4.11.2 (un dondolio si legge entro 1000 m di giorno e 1500 m di notte a luci accese; un lampeggio di luci entro 400 m e 5000 m; il
+carrello entro 4000 m e solo di giorno; la cabina del Prizrak ha un lato cieco e due montanti). Tutte STIMA.
 
 ### C4.3.5 Chi vola sul calendario
 
@@ -500,8 +503,8 @@ passa sotto 0,01 lux); con la Luna, quasi sempre. Un quarto di Luna a 30° dà 0
 soglia, e la scia non conta (svolto a mano, dossier 07 §9.5 caso 9).
 
 **I caccia.** Di giorno vi trovano a 5 km, se il quadro li porta lì e guardano dalla vostra parte; di notte a luci spente
-solo a 400 m, e a 8 km se le tenete accese. Ma il rollio d'ala, di notte, vuole le luci: per farvi riconoscere dai nostri
-dovete accenderle quando il caccia è entro 3 km.
+solo a 400 m, e a 8 km se le tenete accese. Dalla 0.84.1 un caccia col contatto radar vi trova anche spenti: vi si mette in coda
+e vi vede nel fascio d'un faro, entro 900 m (capitolo E4, §E4.11.5). Ma i vostri gesti, di notte, si leggono solo dalle luci accese.
 
 **Gli aerei di linea.** Non passate davanti a un aereo di linea di giorno: sette volte su dieci vi vede entro 1500 m,
 scansa e lo dice; un controllore su due chiama i militari. Di notte, a luci spente, solo entro 300 m e una volta su dieci.

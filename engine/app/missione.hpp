@@ -165,6 +165,8 @@ private:
     int aa_lanci_ = 0, aa_chiusi_ = 0;   // i missili aria-aria (0.81): lanci ed esiti già scritti
     std::size_t aa_visti_ = 0;
     std::string aria_riga_;
+    std::string segnali_riga_;   // 0.84.1: l'intercettazione, quanti segnali non visti o non capiti e perché
+    std::size_t verbale_letti_ = 0;
     std::string cm_riga_;   // 0.83: le contromisure: che cosa hanno salvato e che cosa sono costate
     // 0.82: chi ha sparato al Prizrak, con che cosa, da dove e perché gli era permesso; e i fatti della NATO che il pilota non ha visto
     std::size_t nato_fatti_ = 0, nato_fuochi_ = 0;

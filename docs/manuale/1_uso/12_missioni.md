@@ -16,7 +16,7 @@ Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tav
    - **abbattuti**, **a terra** o **in acqua**: quattro secondi dopo, per vedere com'è andata; **col sedile**, quando il pilota tocca terra (§3.14);
    - **fuori zona** (§12.4.1);
    - **interruzione**: `E` chiude la missione dove siete.
-4. **Debriefing**, sul tavolo: com'è andata e il voto, su sei pagine (§12.5). `Invio` prepara la missione da capo.
+4. **Debriefing**, sul tavolo: com'è andata e il voto, su sette pagine (§12.5). `Invio` prepara la missione da capo.
 
 In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice il debriefing.
 
@@ -61,8 +61,71 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 - **Il lampo emette.** Un breve impulso. Sotto i 150 km dal confine lo sente anche la NATO, e resta un indizio (§12.5, pagina PROVE). Se non ti è stato chiesto è sprecato: l'ha sentito lo stesso. Rispondere presto ti salva dai tuoi e tradisce dove sei.
 - **Il codice può cambiare in volo.** Una sortita su cinque, fra 2 e 7 minuti dal via, sulla striscia compare «DAL COMANDO: CODICE NUOVO», e il vecchio non vale più. La carta si aggiorna da sola; rimetti le ruote. A radio spenta o muta non lo sai: col vecchio ti rifiutano, e ti resta il codice d'emergenza.
 - **Il rigore.** Di norma aspettano un minuto prima di chiedere. In esercitazione, un giorno su otto, sono distratti: tre minuti, e ti danno una volta e mezza il tempo; la carta lo scrive, OGGI ESERCITAZIONE. Con un allarme in corso o la tensione da crisi sono svegli: 15 secondi, e chiedono subito il secondo codice con meno tempo. Successe davvero il contrario di quel che ci si aspetta: nel 1987, durante un'esercitazione, davano stato amico a tutti, e Rust arrivò a Mosca. I giorni e i numeri sono stime.
-- **Il rollio d'ala.** Se hanno alzato un caccia e non puoi rispondere, quando è a meno di 3 km **fai tre inversioni di rollio oltre i 15° in 20 secondi**; di notte, con le luci accese. Sette volte su dieci capisce: sei riconosciuto per mezz'ora, e lui rientra. La risposta buona, anche dopo, richiama i caccia.
-- **Radio muta o spenta.** Non senti e non rispondi. Restano la via sicura e il rollio d'ala.
+- **Se vi intercettano** (*dalla 0.84.1*). Il «rollio d'ala» per farsi riconoscere non c'è più: non aveva una fonte, e in nessun caso vero un pilota ha deciso da sé chi aveva davanti. Al suo posto c'è lo scambio dei segnali fra intercettore e intercettato, quello vero del 1986. È qui sotto, e la scheda da tenere accanto è l'[appendice C](C_segnali.md).
+- **Radio muta o spenta.** Non senti e non rispondi. Restano la via sicura e i segnali a vista: quelli non hanno bisogno della radio.
+
+### Se vi intercettano
+
+*Dalla 0.84.1 (regola `segnali_0841`; dossier 37). Vale per i caccia delle due parti. Nessun tasto nuovo: si risponde con la cloche, con le manopole delle luci e con la leva del carrello. Tutti i numeri di questo paragrafo sono STIMA: la carta non ne dà.*
+
+**La carta.** Nel 1986 la tavola dei segnali è una sola, ed è la stessa dalle due parti del confine: l'Annesso 2 dell'ICAO, che la RDT ha stampato tale e quale nella sua legge del 1982. È scritta per gli aerei civili. A voi non dà nessun diritto: vi dà delle **parole**, le uniche che avete in comune con chi vi vola accanto.
+
+**Come arriva.** Sempre nello stesso modo, chiunque sia:
+1. **da dietro**; il caccia della NATO da dietro e dal basso;
+2. il capo si mette **alla vostra sinistra, un po' sopra e un po' davanti, a 300 metri**, dove lo vedete; il gregario resta **sopra e dietro**, 600 m dietro e 150 sopra, e lì rimane per tutto il tempo;
+3. poi il capo **stringe piano, alla vostra quota**, fino a 120 m, per guardarvi: quindici secondi e vi ha identificato. Di giorno vede le stelle rosse e un tipo che non è in nessun libro, e vi fotografa. Di notte vede luci e una sagoma, cioè poco; il caccia della NATO di notte non stringe, resta a 300 m e vi punta addosso un faro.
+
+Il caccia della NATO, di giorno, fa anche quello che facevano davvero sopra il mare coi Bear: **vi passa sotto** a fotografare il ventre, poi **cambia lato** e fotografa l'altro fianco. E vi chiama sul canale di soccorso: «CALL SIGN, CALL SIGN».
+
+**La tavola.** I primi tre segnali li fa lui, gli altri tre voi.
+
+| Serie | Chi lo fa | Il gesto | Vuol dire | Che cosa rispondere |
+|---|---|---|---|---|
+| **1** | il caccia | Si porta **davanti a voi, a sinistra**, e **dondola le ali**; di notte lampeggia anche le luci, a scatti irregolari. Poi comincia una virata lenta | «Sei intercettato. **Seguimi**» | **Dondolare le ali e seguirlo** |
+| **2** | il caccia | **Si stacca di colpo**, in salita, virando via | «**Puoi proseguire**» | Niente: è finita |
+| **3** | il caccia | Sopra una pista **abbassa il carrello** e la sorvola nel senso d'atterraggio; di notte coi fari accesi | «**Atterra qui**» | Abbassare il carrello, seguirlo, atterrare |
+| **4** | voi | Passando **sopra la pista**, fra 300 e 600 m sul campo, **rialzate il carrello**; di notte lampeggiate le luci | «Questo **campo non va**» | Lui rialza il suo e vi porta a un altro campo |
+| **5** | voi | Accendete e spegnete **le luci a ritmo regolare** | «**Non posso eseguire**» | Dipende da chi è: più sotto |
+| **6** | voi | Lampeggiate le luci **a ritmo irregolare** | «Sono **in emergenza**» | Dipende da chi è: più sotto |
+
+**Come si fanno, coi comandi che avete.**
+- **Dondolare le ali:** la cloche a sinistra e a destra, deciso. Il gioco lo riconosce quando l'ala passa i **15° da una parte e poi dall'altra entro dieci secondi**. È una necessità del programma, non un dato: la carta dice solo «dondolare le ali». Una virata sola non è un dondolio; una correzione brusca da una parte e dall'altra, a chi vi guarda, può sembrarlo.
+- **Le luci:** le manopole NAVIG. o FORMAZ. del pannello LUCI (`F8`, col mouse: capitolo 2, §2.8). La più comoda è FORMAZ., che ha due sole posizioni. Servono **quattro cicli** acceso e spento, cioè otto cambi, senza pause oltre i cinque secondi. Se li fate tutti uguali (un clic al secondo, per esempio) è «non posso»; se li fate molto diversi fra loro (due tocchi rapidi, una pausa lunga) è «emergenza». Se non sono né l'uno né l'altro, chi guarda vede lampeggiare e non capisce.
+- **Il carrello:** `C`, come sempre. Sotto i 500 km/h.
+- **Di notte un gesto fatto con l'aereo si vede solo dalle luci.** A luci spente potete dondolare quanto volete: non vi vede nessuno. E il carrello, di notte, non si vede affatto: la carta vorrebbe i fari d'atterraggio, e il Prizrak non li ha.
+
+**Vi deve vedere, e deve capire.** Ogni segnale, nei due sensi, passa per due domande: è stato **visto**? è stato **letto giusto**? Dipende da dove siete, dalla distanza, dalla luce.
+- Il vostro dondolio si legge di giorno entro circa **1 km**, e solo se il caccia vi ha in vista; di notte entro 1,5 km e solo a luci accese. Al limite della distanza, una volta su due non lo nota. Di notte, visto, tre volte su quattro lo capisce.
+- Un lampeggio di luci di giorno si nota solo da vicino, entro 400 m; di notte da chilometri.
+- Il pilota d'un caccia non vede dritto dietro la propria coda.
+- **Vale anche per voi.** La vostra cabina ha un lato cieco e due montanti: un caccia dietro le vostre spalle, sotto il muso o sotto la pancia può dondolare senza che lo vediate. Se il segnale si vedeva, sulla striscia compare una riga («IL CACCIA DAVANTI A SINISTRA DONDOLA LE ALI»); se non si vedeva, non compare niente, e lo saprete solo dal debriefing.
+- **La manovra innocente letta come fuga.** È la causa più frequente dei disastri veri (1978, 1983). Se virate di oltre 60° mentre vi fa il segnale, o prendete un'altra strada mentre vi guida, per lui state scappando.
+
+**Se è un caccia dei nostri** (fuori dal piano e respinti all'autenticazione, come prima: capitolo 10, §10.13).
+- Avuto il permesso da terra, in 1–3 minuti, vi fa la **serie 1**, fino a due volte, e aspetta venti secondi la risposta.
+- **Dondolate e seguitelo.** È la risposta giusta per la carta, e compra tempo: finché lo seguite nessuno spara. Lui riferisce a terra «risponde ai segnali, mi segue», e la terra cerca chi sa della sortita. **Se siete dentro la finestra oraria del piano**, in pace e senza un'esercitazione in corso, in 1–3 minuti lo trova: «è dei nostri», il caccia vi lascia con la **serie 2** e per mezz'ora siete riconosciuti da tutta la catena. Non c'è più il «sette volte su dieci»: decide la terra, non il pilota.
+- **Se la terra non trova chi sa** (finestra scaduta, esercitazione, crisi), l'ordine è portarvi a terra: il caccia vi guida al suo campo, Köthen o Holzdorf, e sopra la pista fa la **serie 3**. Atterrare lì salva l'aereo e vi mette su un campo dove nessuno doveva vedervi: è una prova in mano ai nostri, e il verbale va nel fascicolo.
+- **Se dondolate e poi non lo seguite**, avete detto «eseguo» e non eseguite: lo riferisce come **risposta falsa**. Se non rispondete e non lo seguite, è un rifiuto. In tutti e due i casi vengono gli avvisi.
+- **Gli avvisi d'un caccia sono col cannone**, non coi razzi (i razzi restano agli elicotteri): una **raffica davanti al muso**, dopo 30–60 secondi una seconda, dopo altri 30–60 secondi l'**ordine di fuoco**, e da lì le armi vere, come dalla 0.84. Se dopo la prima raffica dondolate le ali, torna davanti e rifà la serie 1: una volta sola.
+- **Di notte la raffica può non vedersi.** Una volta su tre il reparto non ha i traccianti (è successo nel 1983): i colpi passano davanti al muso e voi non vedete niente. Sulla striscia non compare nessuna riga; il debriefing lo dice.
+- **«Non posso»** (serie 5) non ferma niente: la legge della RDT dice che la vostra sicurezza «non è garantita». Viene riferito a terra come tale, e allunga i tempi di un minuto e mezzo, una volta.
+- **«Emergenza»** (serie 6): la terra non può sapere se è vero, e vi fa accompagnare **al campo più vicino**, con pazienza tripla. Ma non vi lascia: si atterra, e si guarda dopo.
+- **«Campo inadatto»** (serie 4): vi porta a un altro campo, una volta. La seconda volta è un rifiuto: nel 1958 la riattaccata d'un pilota belga fu presa così.
+- **Il lampo col codice giusto** (`D`) resta la via vera: toglie il dubbio a chi decide, e il caccia vi lascia con la serie 2. Costa un'emissione.
+
+**Se è un caccia della NATO**, sopra la RFT.
+- **Il danno è già fatto quando vi si mette accanto.** Di giorno ha la fotografia del tipo e quella del ventre: sono prove alte (capitolo 10, §10.6). Di notte a luci spente ha una sagoma, ed è poco.
+- Fa la **serie 1 una volta sola**, e la dice anche per radio sul canale di soccorso: «FOLLOW, FOLLOW». **Questo è una proposta del gioco**: non si è trovato un solo caso in cui un caccia della NATO abbia fatto i segnali della tavola a un aereo militare del Patto. Lo fa perché è l'unico linguaggio che ha.
+- **Seguirlo vuol dire consegnare l'aereo.** Vi porta alla base più vicina, dice «DESCEND, DESCEND», sopra la pista abbassa il carrello e dice «YOU LAND, YOU LAND». Se atterrate, l'aereo che non esiste è a terra dalla loro parte, intero, col pilota: è il livello massimo di prova, e la missione finisce nel modo peggiore. Nel 1976 il MiG-25 di Belenko fu reso in casse.
+- **Non rispondere e virare a est** è ciò che i fatti documentano: vi scorta, guarda, riferisce, e **al confine si ferma**, lasciandovi con la serie 2 e un «PROCEED, PROCEED». In pace non spara mai (capitolo 10, §10.11).
+- **«Non posso» ed «emergenza»** li capisce e smette di insistere: vi scorta e basta. Ma per farli avete acceso le luci, e le luci viste sono una prova in più. Nel 1987 un SR-71 in avaria fu scortato così sopra la Svezia, non costretto.
+
+**Quando siete voi ad andare a vedere** (il caso inverso). Avvicinandovi a un altro aereo il gioco vi dà ciò che si vede a quella distanza e con quella luce, se sta dove la cabina lo lascia vedere: di giorno il **tipo sotto i 500 m** e le **marche sotto i 100 m**; di notte solo il tipo, sotto i 300 m, e solo se ha le luci. Compare sulla striscia («A VISTA: …») e finisce nel verbale. **Non potete pretendere niente**: fuori dallo spazio del Patto un «seguimi» fatto da un aereo che non esiste non è un ordine, è una confessione. E chi è guardato guarda: l'equipaggio d'un aereo di linea vi vede e lo dice (§12.1.5).
+
+**Senza radio sopra casa** (*proposta del gioco, su una fonte debole*). Passare sulla pista della Sosna dondolando le ali, sotto i 700 m e a meno di 2,5 km, di notte con le luci accese, vuol dire «ho la radio in avaria»: la torre vi ha visti e accende le luci di pista. È l'unico uso fra amici del dondolio che abbia una traccia, e viene da un racconto, non da un regolamento.
+
+**Il verbale.** Ogni passo dell'intercettazione, con l'ora, è nella pagina VERBALE del debriefing (§12.5): il gesto, se è stato visto, come è stato letto, che cosa è stato riferito a terra e che cosa ha deciso la terra. In rosso ciò che non è passato, col perché.
+
 - **Dalla 0.84 il piano della sortita è una cosa sola per tutti** (*nodo 84*): un corridoio o la zona della base dentro la finestra oraria, che finisce mezz'ora dopo la fine prevista del piano, oppure una via sicura, a qualunque ora. Dentro, nessuno chiede e nessuno spara, a qualsiasi tensione. Fuori ti chiedono il codice, e le difese dei nostri seguono la loro catena, con le armi vere: è tutto nel capitolo 10, §10.13.
 - **Tempi, distanze, vie e il modo di chiederlo sono invenzione o stima:** per i sovietici non si è trovata la procedura. L'idea del codice viene dal transponder di *Megafortress* (1991), la meccanica è nostra e il codice sta nell'ordine, non in un manuale da consultare.
 
@@ -528,7 +591,7 @@ ha un bordo del mondo.
 
 *Dalla versione 0.54.0. L'idea delle tacche e delle figurine viene dal nostro progetto 688; le strisce dei radar restano nostre.*
 
-Sei pagine: le frecce a sinistra e a destra le sfogliano, o un clic sulla linguetta. Le frecce su e giù scelgono l'evento, su tutte le pagine; si comincia dal più grave.
+Sette pagine (sei fino alla 0.84.0): le frecce a sinistra e a destra le sfogliano, o un clic sulla linguetta. Le frecce su e giù scelgono l'evento, su tutte le pagine salvo l'ultima, dove scorrono le righe del verbale; si comincia dal più grave.
 
 **La linea del tempo** sta sotto ogni pagina. Ogni evento è una tacca: **più alta quanto più è grave**, con il colore del suo genere. Rosso il pericolo, verde le armi, ambra le scoperte, giallo i danni, turchese caccia e radio, bianco la rotta. Sotto, una striscia dice quando ti avevano: ambra in traccia, rossa illuminato. Un clic sulla linea sceglie l'evento più vicino. La gravità serve solo a farsi leggere (PROPOSTA DI GIOCO): non entra nel voto.
 
@@ -540,10 +603,13 @@ Sei pagine: le frecce a sinistra e a destra le sfogliano, o un clic sulla lingue
 | **TELEMETRIA** | Carico, incidenza, rollio, beccheggio, variometro, Mach, giri e postbruciatore, carburante: un campione al secondo, col minimo e il massimo |
 | **RADAR** | Per ogni radar la probabilità di scoperta nel tempo, in rosso quando ti ha scoperto, i secondi in traccia, i passaggi, la distanza minima. Sotto, che cosa ne sapevano i centri, e la Beryoza |
 | **PROVE** | I quattro valori, chi ha che cosa, e quel che succede nei giorni dopo (§12.1.5) |
+| **VERBALE** (*dalla 0.84.1*) | Il verbale dell'intercettazione, se c'è stata: una riga per passo, con l'ora. Il gesto fatto; se è stato visto; come è stato letto; che cosa è stato riferito a terra e che cosa ha deciso la terra. **In rosso** ciò che non è stato visto o non è stato capito, **col perché** («era dietro le spalle del pilota», «di notte, a luci spente, non si vede», «di notte, senza traccianti, i colpi non si vedono»). In grigio le note: che cosa si è detto per radio fra il caccia e la terra, e ciò che avete identificato a vista voi |
 
 La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era allora, col fumo e gli aerei di quel momento. Sempre con la luce del giorno, per poterla leggere.
 
 **Nel replay** la linea del tempo ha le stesse tacche, sopra le strisce dei radar. Quando passa un evento grave, in basso a sinistra sulla carta compare per sei secondi la sua figurina (§15.3).
+
+**L'intercettazione nel sommario** (*dalla 0.84.1*). Fra le osservazioni c'è una riga: quanti segnali sono a verbale, quanti non sono stati visti o capiti, e il perché del primo. Le righe del verbale stanno anche nella cronologia della pagina EVENTI, abbreviate. Fra le prove (pagina PROVE) entrano: la fotografia del ventre fatta da un caccia della NATO, grado 6; la sagoma vista di notte, grado 3; le luci che avete acceso per rispondere, grado 4 se le ha viste la NATO e 2 se le hanno viste i nostri; il verbale nel fascicolo dei nostri, grado 4, se siete atterrati su un loro campo.
 
 **L'esito e il voto**, sulla pagina SOMMARIO:
 

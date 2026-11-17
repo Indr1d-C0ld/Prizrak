@@ -48,6 +48,7 @@ struct Protezione {
     bool notte = false;
     bool ordine_caccia = false;   // la sequenza dei caccia è arrivata all'ordine di fuoco (segnali, razzi e raffica ignorati)
     bool nato = false;            // il bersaglio è un aereo NATO oltre il confine
+    bool segnali = false;         // 0.84.1: la sequenza dei caccia è quella dei segnali (serie 1, raffiche davanti al muso), non razzi e raffica
     bool nel_piano() const { return corridoio && finestra && !nato; }
     bool protetto() const { return nel_piano() || (riconosciuto && !nato); }
 };

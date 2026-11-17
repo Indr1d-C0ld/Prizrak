@@ -17,7 +17,7 @@ namespace {
 
 constexpr int Y_TEMPO = 438, H_TEMPO = 28, X_TEMPO = 62, W_TEMPO = 516;
 constexpr int FIG_W = 304, FIG_H = 168;
-constexpr const char* NOMI_PAGINE[ScenaMissione::PAGINE_DEBRIEFING] = {"SOMMARIO", "EVENTI", "PROFILO", "TELEMETRIA", "RADAR", "PROVE"};
+constexpr const char* NOMI_PAGINE[ScenaMissione::PAGINE_DEBRIEFING] = {"SOMMARIO", "EVENTI", "PROFILO", "TELEMETRIA", "RADAR", "PROVE", "VERBALE"};
 
 std::string maiuscolo_it(std::string s) {
     for (std::size_t i = 0; i < s.size(); ++i) {
@@ -59,7 +59,7 @@ std::string due_cifre(double v, int decimali = 0) { return numero(v, decimali); 
 }  // namespace
 
 void ScenaMissione::debriefing_prepara() {
-    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = 0;
+    pagina_d_ = evento_d_ = prima_riga_d_ = dir_x_d_ = dir_y_d_ = verbale_riga_d_ = 0;
     eventi_d_.clear();
     for (const auto& e : missione_->cronologia(*volo_)) eventi_d_.push_back({e.t, e.testo, classifica_evento(e.testo)});
     // si comincia dall'evento più grave: è quello di cui si vuole sapere
@@ -72,7 +72,9 @@ void ScenaMissione::debriefing_comandi(const ComandiBanco& c) {
     const int n = static_cast<int>(eventi_d_.size());
     // Sinistra e destra: la pagina. Su e giù: l'evento
     if (c.volo.dir_x != dir_x_d_ && c.volo.dir_x != 0) pagina_d_ = (pagina_d_ + PAGINE_DEBRIEFING + c.volo.dir_x) % PAGINE_DEBRIEFING;
-    if (c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0 && n > 0) evento_d_ = std::clamp(evento_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0, n - 1);
+    // 0.84.1: sulla pagina del verbale su e giù scorrono le righe
+    if (pagina_d_ == 6 && c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0) verbale_riga_d_ = std::max(verbale_riga_d_ + (c.volo.dir_y > 0 ? -3 : 3), 0);
+    else if (c.volo.dir_y != dir_y_d_ && c.volo.dir_y != 0 && n > 0) evento_d_ = std::clamp(evento_d_ + (c.volo.dir_y > 0 ? -1 : 1), 0, n - 1);
     dir_x_d_ = c.volo.dir_x, dir_y_d_ = c.volo.dir_y;
     if (c.clic.tipo != ClicSchermo::Tipo::sinistro) return;
     // le linguette
@@ -216,6 +218,7 @@ void ScenaMissione::disegna_debriefing(Tela& t) {
         case 3: pagina_telemetria(t); break;
         case 4: pagina_radar(t); break;
         case 5: pagina_prove(t); break;
+        case 6: pagina_verbale(t); break;
         default: pagina_sommario(t); break;
     }
     disegna_linea_tempo(t);
@@ -629,6 +632,29 @@ void ScenaMissione::pagina_prove(Tela& t) {
         b7_.disegna(t, 40, y, testo, tinta::S_NERO);
         y += 11;
     }
+}
+
+// 0.84.1 (dossier 37 §8, S10): il verbale dell'intercettazione. Una riga per passo, con l'ora: il gesto fatto, se è stato visto, come è stato
+// letto, che cosa è stato riferito a terra e che cosa ha deciso la terra. In rosso ciò che non è stato visto o capito, col perché
+void ScenaMissione::pagina_verbale(Tela& t) {
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    const std::vector<RigaVerbale> v = volo_->verbale_segnali();
+    scrivi(t, 12, 26, v.empty() ? "IL VERBALE: nessuna intercettazione in questo volo" : "IL VERBALE DELL'INTERCETTAZIONE: " + std::to_string(v.size()) + (v.size() == 1 ? " riga" : " righe"), 10);
+    b7_.disegna(t, 12, 44, "IL GESTO, SE È STATO VISTO, COME È STATO LETTO, CHE COSA SI È RIFERITO E DECISO. IN ROSSO CIÒ CHE NON È PASSATO, E PERCHÉ", tinta::S_GRIGIO);
+    t.linea_orizzontale(12, 626, 54, tinta::FOGLIO + 8);
+    const int n = static_cast<int>(v.size());
+    verbale_riga_d_ = std::clamp(verbale_riga_d_, 0, std::max(n - 1, 0));
+    int y = 60, i = verbale_riga_d_;
+    for (; i < n; ++i) {
+        const RigaVerbale& r = v[static_cast<std::size_t>(i)];
+        const std::vector<std::string> righe = a_capo(maiuscolo_it(r.testo()), 108, 0);
+        if (y + static_cast<int>(righe.size()) * 10 > 420) break;
+        const bool perso = !r.nota && (!r.visto || !r.capito);
+        b7_.disegna(t, 12, y, dm_.orologio(r.t), tinta::S_GRIGIO);
+        for (const std::string& riga : righe) b7_.disegna(t, 66, y, riga, perso ? tinta::MATITA_ROSSA + 1 : r.nota ? tinta::S_GRIGIO : tinta::S_NERO), y += 10;
+        y += 3;
+    }
+    if (verbale_riga_d_ > 0 || i < n) b7_.disegna(t, 12, 424, "SU E GIÙ: LE ALTRE RIGHE (" + std::to_string(verbale_riga_d_ + 1) + "-" + std::to_string(i) + " DI " + std::to_string(n) + ")", tinta::S_GRIGIO);
 }
 
 }  // namespace prizrak

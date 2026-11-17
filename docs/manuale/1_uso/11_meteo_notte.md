@@ -224,7 +224,7 @@ Di notte li riconoscete dalle luci; i militari bassi volano spenti.
 | NAVIG. forti | come il postbruciatore | a 8 km | entro 1500 m, sette su dieci |
 
 Gli occhi a terra sono quelli del capitolo 10, §10.4; i valori sono STIMA. Il postbruciatore di notte si vede da decine di km. Il
-rollio d'ala per farsi riconoscere dai nostri vuole le luci accese (capitolo 12, §12.1.1).
+dondolio delle ali con cui si risponde a un caccia che vi intercetta si legge solo dalle luci accese, e il carrello di notte non si vede affatto (capitolo 12, §12.1.1, «Se vi intercettano»; dalla 0.84.1 un caccia col radar vi trova anche spenti, con un faro: capitolo 10, §10.3).
 
 **I bengala.** Di notte, col Sole sotto −3°, una bomba che cade entro 5 km da un sito o da una colonna fa salire i bengala dopo 45 s:
 fino a sei, uno al minuto, sparsi attorno al punto. Il proiettile M485 da 155 mm: 1 000 000 di candele, 120 s, 5 m/s di discesa,

@@ -364,6 +364,9 @@ void VoloProva::auth_messaggio(double t) {
 
 void VoloProva::auth_rollio(double t) {
     if (!reazione_) return;
+    // 0.84.1: il dondolio non è più «sono dei vostri» (dossier 37 §5: non ha fonte). È la risposta alla serie 1, la legge il caccia che la vede e
+    // decide la terra: app/caccia_segnali.cpp. Il «sette su dieci» resta solo per i nastri di prima
+    if (segnali_attivi()) return;
     const auto& s = aereo_.stato();
     if (!auth_.rollio(t, aereo_.rollio(), reazione_->caccia_patto_vicino(s.x, s.y, s.z), sole_el_ <= 0.0, luci_nav_ > 0 || luci_formazione_)) return;
     // Non sempre capisce: quel tipo d'aereo non l'ha mai visto. Sette volte su dieci, STIMA

@@ -116,6 +116,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && (b < 83 || (b == 83 && k < 1))) live_->opzioni_gioco().regole.pannelli_0831 = false;
         // le difese del Patto con le armi vere e la catena sono della 0.84: prima i SAM d'armata e i caccia dell'est davano un tempo e un esito
         if (letti >= 2 && a == 0 && b < 84) live_->opzioni_gioco().regole.patto_084 = false;
+        // lo scambio dei segnali d'intercettazione è della 0.84.1: prima il caccia si affiancava a destra e il rollio d'ala valeva da solo
+        if (letti >= 2 && a == 0 && (b < 84 || (b == 84 && k < 1))) live_->opzioni_gioco().regole.segnali_0841 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

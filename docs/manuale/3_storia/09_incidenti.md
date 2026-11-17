@@ -130,8 +130,9 @@ pattugliatore P-3B norvegese e ne tocca un'elica con la deriva. Il P-3B atterra 
 e l'URSS si scusa (dossier 05 §6.2, [A]).
 
 **Che cosa ne prende il gioco.** L'intercettazione in pace è un incontro ravvicinato con regole non scritte: si guarda,
-si scorta, si fa il rollio d'ala, e l'incidente è sempre possibile. I caccia del gioco vengono a vedere e scortano;
-non sparano (volume 1, capitolo 10, §10.3).
+si scorta, e l'incidente è sempre possibile. I caccia del gioco vengono a vedere e scortano;
+quelli della NATO non sparano (volume 1, capitolo 10, §10.3). Dalla 0.84.1 l'accostamento e i segnali sono quelli della
+sezione «I segnali d'intercettazione», più sotto.
 
 ## 1988
 
@@ -180,6 +181,105 @@ Alcuni episodi fuori dal 1983–89 hanno insegnato al gioco quanto quelli dentro
 
 Da qui vengono il codice di missione e quello d'emergenza del Prizrak, il fuoco amico come posta, e la regola che un
 aereo intatto oltre confine vale più di uno bruciato.
+
+## I segnali d'intercettazione: la carta e i fatti
+
+*Dalla 0.84.1. Tutto viene dal dossier 37, che dice per ogni cosa se è norma letta, testimonianza, ipotesi o voce. Qui ne
+resta il riassunto. Le fonti sono state lette in gran parte attraverso riassunti: date, numeri e parole vanno ricontrollati
+sugli originali prima di citarli altrove. Il testo dell'Annesso 2 nell'edizione in vigore nel 1986 non è stato trovato: la
+tavola di quell'anno è ricostruita da due testimoni indipendenti e concordi, il manuale americano per i piloti del 1986 e la
+legge della RDT del 1982.*
+
+### La carta
+
+I segnali a vista fra un intercettore e un aereo intercettato stanno nell'Annesso 2 dell'ICAO dal 1975. Nell'ottobre 1986,
+quando vola il Prizrak, vale la settima edizione; un testo nuovo è già adottato e diventa applicabile il 20 novembre, ma
+per chi vola non cambia un gesto: cambia il rango delle regole, che da raccomandazioni diventano norme (intercettare solo
+come ultima risorsa, solo per identificare, mai per esercizio). L'articolo 3 bis della Convenzione di Chicago, che dice che
+gli Stati si astengono dall'usare le armi contro gli aerei civili in volo, è del 10 maggio 1984 ma entra in vigore solo nel
+1998: nel 1986 non vincola nessuno.
+
+Le serie sono sei. Tre dell'intercettore: *seguimi* (da davanti e, di norma, a sinistra, dondola le ali; avuta la risposta
+vira piano), *puoi proseguire* (uno stacco brusco in salita), *atterra qui* (il carrello giù sopra la pista). Tre
+dell'intercettato: *aerodromo inadatto* (il carrello su passando sulla pista), *non posso eseguire* (tutte le luci accese e
+spente a ritmo regolare), *emergenza* (lampeggio irregolare). Di notte ogni gesto si doppia con le luci. Tre cose della
+tavola contano per il gioco: **non c'è un numero**, né di gradi né di volte né di secondi; le serie 5 e 6 **esistono solo
+con le luci**, e di giorno un «non posso» a gesti non c'è; la tavola è scritta per un aereo di linea in buona fede, e a un
+«non posso» fa rispondere sempre «capito». Che cosa succeda se l'intercettore non ci crede sta scritto nelle leggi di
+ciascuno.
+
+Accanto alla tavola c'è una raccomandazione su come accostarsi, in tre fasi: da dietro; il capo a sinistra, leggermente
+sopra e davanti, dentro il campo visivo del pilota, in principio a non meno di 300 metri, col gregario discosto, sopra e
+dietro; poi stringere dolcemente alla stessa quota, non più di quanto serve; infine staccarsi. Il manuale americano del 1986
+aggiunge che di notte o in nube si identifica solo il tipo. E c'è una piccola tavola di frasi per quando la radio c'è e la
+lingua no, da dire due volte: CALL SIGN, FOLLOW, DESCEND, YOU LAND, PROCEED.
+
+**La tavola vale per gli aerei civili.** Un aereo militare straniero non ha nessuna tavola che lo protegga. Però è l'unico
+linguaggio che le due parti avevano in comune, ed è quello che fu usato davvero anche coi militari.
+
+### Dalle due parti del confine
+
+**La RDT** è la fonte migliore. La legge sul confine del 25 marzo 1982 dice che la sicurezza di chi viola lo spazio aereo
+«non è garantita», che i trasgressori possono essere invitati ad atterrare con segnali, e che nel caso estremo si può usare
+la forza. L'ordinanza dello stesso giorno ha in allegato i segnali: è la tavola dell'ICAO, serie per serie, tradotta. **Non
+contiene né razzi né raffiche.** Il fuoco, nel turno d'allarme, lo autorizza un sovietico.
+
+**Per l'URSS** la tavola d'epoca non si è trovata; l'ipotesi è che fosse la stessa. Un testimone dice che nel 1978 le
+istruzioni vietavano di aprire il fuoco sui civili. Nel 1983 nessuno chiamò il Boeing coreano, su nessuna frequenza; nel
+1978 fu il comandante coreano a chiamare sull'emergenza, e non rispose nessuno.
+
+**I razzi e le raffiche d'avvertimento non sono nella tavola di nessuno.** Sono pratica, documentata dal lato del Patto dal
+1958 al 1985: il cannone per i caccia, i razzi per gli elicotteri e gli addestratori.
+
+**Dal lato della NATO**, sopra il mare, coi Bear e i Badger, il linguaggio vero non era quello dell'ICAO: ci si accostava da
+dietro e dal basso, si leggeva il numero sul portello del carrello, si fotografava di fianco e di sotto, si cambiava lato,
+ci si salutava; di notte capitava un faro negli occhi. **Non si è trovato un solo caso** in cui un caccia della NATO abbia
+fatto a un aereo militare del Patto i segnali della tavola. Sopra la RFT la polizia dell'aria era delle Tre Potenze fino al
+1990, e di come una coppia della NATO si accostasse a un aereo del Patto sopra la terra tedesca non c'è un testimone, perché
+quasi non accadeva. Le regole d'ingaggio di pace non sono pubbliche.
+
+### I casi
+
+| Quando | Che cosa fu fatto | Fu capito? |
+|---|---|---|
+| 28 maggio 1958, giorno: un RF-84F belga nella RDT | Un MiG-17 affianca, un secondo dietro; il capo dondola le ali. Sul campo il belga riattacca, e il MiG spara alcune raffiche | Sì, tutto. Ma la riattaccata fu letta come un rifiuto |
+| 1° luglio 1960: un RB-47 sul Mare di Barents | Il MiG-19 dondola le ali | No: gli equipaggi avevano l'ordine di non seguire |
+| 10 marzo 1964: un RB-66 nella RDT | Invito ad atterrare, colpi d'avvertimento; l'americano abbassa i flap e rallenta di colpo | No: la frenata fu letta come una manovra |
+| 11 settembre 1970: un C-47 greco | Un Su-15 affianca e dondola le ali | Sì: segue e atterra, nessun colpo |
+| 20 aprile 1978, notte: il volo KAL 902 | Per il pilota sovietico, due passaggi a sinistra dondolando; per il comandante coreano, un caccia a destra visto per pochi minuti e nessun segnale | A metà. Il lato, la notte, nessuna frequenza in comune; la virata letta come fuga |
+| 1° settembre 1983, notte: il volo KAL 007 | Un lampeggio di luci di pochi secondi; raffiche di cannone senza traccianti; nessuna chiamata radio | No: mai visto. Il caccia era dietro e sotto; i colpi non si vedevano; una salita di routine letta come evasione |
+| 1983, RDT: un Piper e un Fuji | Elicotteri: razzi, raffiche d'avvertimento | Il Fuji, che si era perso, atterra; il Piper, clandestino, capisce e rifiuta |
+| 28 maggio 1987, giorno: il Cessna di Rust | Il MiG-23 lo raggiunge, lo vede, chiede il permesso: negato | Nessun segnale fatto |
+| 29 giugno 1987: un SR-71 in avaria sopra la Svezia | I Viggen lo affiancano per minuti a poche decine di metri | Nessun gesto: la scorta è il messaggio |
+| 4 luglio 1989: il MiG-23 senza pilota | Due F-15 da dietro; il capo di fianco vede che non c'è nessuno | Nessun segnale possibile. Non fu sparato |
+
+**Dove la procedura fu fatta per intero e di giorno, fu capita.** Dove fallì, fallì per cause che si ripetono: il **lato**
+sbagliato (la tavola dice sinistra perché a sinistra siede il comandante); la **notte**; il segnale di **pochi secondi**; i
+**colpi che non si vedono**, senza traccianti; **nessuna frequenza** in comune; la **differenza di velocità** con un aereo
+lento; l'ordine, o la volontà, di **non seguire**; e soprattutto **la manovra innocente letta come fuga**: la virata, la
+salita, i flap, la riattaccata. In nessun caso letto un pilota ha deciso da sé chi aveva davanti: riferiva, e decideva la
+terra.
+
+### Il dondolio fra amici
+
+La domanda era se il «rollio d'ala» fosse una convenzione per farsi riconoscere fra aerei dello stesso lato. Per gli anni
+'80 non si è trovata nessuna fonte, né sovietica né della NVA. Il dondolio, in ogni fonte, è un gesto dentro uno scambio: chi
+sta davanti lo fa per dire *seguimi*, chi sta dietro per dire *ho capito*. Una sola traccia, debole, d'un uso fra amici: un
+aereo sovietico con la radio in avaria che rientra passa sulla pista dondolando le ali, di notte lampeggiando le luci. È un
+racconto, non un regolamento.
+
+### Che cosa ne prende il gioco
+
+Dalla 0.84.1 i caccia delle due parti si accostano nelle tre fasi della raccomandazione, e lo scambio è quello della tavola
+(volume 1, capitolo 12, §12.1.1, e appendice C; volume 2, capitolo E4, §E4.11). Il dondolio del Prizrak non è più «sono dei
+vostri»: è la risposta al *seguimi*, e vale se poi si segue. Decide la terra, non il pilota. Il primo avviso d'un caccia del
+Patto è il cannone, e di notte può non vedersi. Ogni segnale deve essere visto e letto giusto, e le otto cause qui sopra
+sono le ragioni per cui nel gioco non passa.
+
+**Che cosa nel gioco non è storia, e lo diciamo.** Un caccia della NATO che fa il *seguimi* a un aereo militare del Patto:
+nessun caso; il gioco lo fa una volta sola, perché è l'unico linguaggio che c'è. Il passaggio sulla pista di casa dondolando
+le ali: una fonte debole. Le serie 4 e 5 usate davvero: nessun caso in quarant'anni, esistono sulla carta. E tutti i numeri:
+la carta non ne dà, e le distanze, i tempi e le soglie del gioco sono stime nostre.
 
 ## Che cosa non c'è ancora
 

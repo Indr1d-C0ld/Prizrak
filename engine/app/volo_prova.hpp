@@ -68,6 +68,7 @@
 #include "radio.hpp"
 #include "voli_vivi.hpp"
 #include "caccia.hpp"
+#include "segnali.hpp"
 #include "contromisure.hpp"
 #include "nato.hpp"
 #include "patto.hpp"
@@ -692,6 +693,21 @@ public:
     int patto_intruso() const { return patto_intruso_; }
     int patto_abbattuti() const { return patto_abbattuti_; }
     void prova_esercitazione(int si) { esercitazione_prova_ = si; }   // per le prove: 1 c'è, 0 non c'è, −1 dal giorno
+    // --- i segnali d'intercettazione (0.84.1, regola segnali_0841; dossier 37; app/segnali.*, caccia_segnali.cpp, volo_segnali.cpp) ---
+    bool segnali_attivi() const;                          // la regola è accesa e le difese del Patto ci sono
+    std::vector<RigaVerbale> verbale_segnali() const;     // il verbale dell'intercettazione, in ordine di tempo (S10)
+    std::string riga_segnali() const;                     // per il sommario del debriefing: quanti segnali, quanti non visti o non capiti, e perché
+    struct Osservato {
+        int id = 0, livello = 0;   // 1 una sagoma o delle luci, 2 il tipo, 3 le marche
+        double t = 0.0, distanza_m = 0.0;
+        std::string che_cosa;
+    };
+    const std::vector<Osservato>& osservati() const { return osservati_; }   // S9: che cosa il pilota ha identificato a vista
+    bool torre_ha_visto() const { return torre_vista_; }                     // S11: il passaggio sulla pista di casa dondolando le ali
+    const GestiPilota& gesti() const { return gesti_; }                      // i gesti del pilota riconosciuti dai comandi
+    void prova_luci_formazione(bool si) { luci_formazione_ = si; }           // per le prove
+    const CalendarioAereo* calendario_cielo() const { return calendario_.get(); }   // per le prove: le basi, il confine
+    ReazioneAerea* reazione_per_prova() { return reazione_.get(); }                // per le prove: i numeri dei segnali
     void prova_luci(int nav) { luci_nav_ = nav; }                     // per le prove: le luci di navigazione, 0 spente
     static constexpr int IFF_CODICE_GIUSTO = 017;
     // per le prove: un aereo della NATO messo oltre il confine, che vola dritto. Nel gioco oggi nessun aereo NATO sconfina da sé (i caccia
@@ -1443,6 +1459,7 @@ private:
     LatoColpo lato_colpo(double x, double y);
     std::string regime_calendario_;   // il regime fissato con cui è stato fatto il calendario
     std::vector<std::unique_ptr<Modello>> modelli_voli_;   // uno per tipo, al primo che si vede
+    std::unique_ptr<Modello> modello_carrello_;            // 0.84.1: il carrello abbassato d'un caccia, per la serie 3 (solo disegno)
     std::vector<Istanza> voli_istanze_;
     std::vector<PuntinoMondo> voli_puntini_;
     std::vector<LucePunto> voli_luci_;
@@ -1512,6 +1529,13 @@ private:
     void auth_rigore();
     void auth_messaggio(double t);
     void auth_rollio(double t);
+    // 0.84.1
+    GestiPilota gesti_;
+    std::vector<RigaVerbale> verbale_note_;
+    std::vector<Osservato> osservati_;
+    bool torre_vista_ = false, terra_sa_ = true, terra_sa_fatto_ = false, piste_date_ = false;
+    void segnali_passo(double t);
+    void osserva_passo(double t);
     void auth_scrivi(const std::string& testo);
     bool in_corridoio() const;
     double ora_del_giorno() const { return cielo_ora0_ + static_cast<double>(passi_) / 216000.0; }

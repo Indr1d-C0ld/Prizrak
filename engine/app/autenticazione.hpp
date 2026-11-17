@@ -28,7 +28,9 @@ public:
     void rigore(double ritardo_s, double fattore) { ritardo_s_ = ritardo_s, fattore_ = fattore; }
     void cambia_codice(int nuovo) { carta_.codice_missione = nuovo; }   // da chi manda il messaggio: il vecchio non vale più
     void riconosciuto_a_vista(double t);                                // chi ti è venuto a vedere ha capito
-    // Il rollio d'ala: tre inversioni oltre i 15° in 20 s, col caccia a meno di 3 km e di notte con le luci. Vero se è il momento di estrarre se ha capito. Segnale vero fra caccia e intercettato; i numeri STIMA
+    // Il rollio d'ala: tre inversioni oltre i 15° in 20 s, col caccia a meno di 3 km e di notte con le luci. Vero se è il momento di estrarre se ha capito. I numeri STIMA.
+    // Dalla 0.84.1 vale solo con la regola segnali_0841 spenta (i nastri di prima): come segno di riconoscimento non ha una fonte (dossier 37 §5), e al suo
+    // posto c'è lo scambio dei segnali d'intercettazione (app/segnali.*, app/caccia_segnali.cpp), dove il dondolio è la risposta alla serie 1
     bool rollio(double t, double rollio_gradi, double distanza_caccia_m, bool buio, bool luci);
     const CartaDelGiorno& carta() const { return carta_; }
     // visto: un centro dell'est ha la traccia ignota. Una volta per giro di chi guarda

@@ -376,7 +376,7 @@ void VoloProva::crea_difesa() {
     caccia_s_ = 0.0;
     voli_vivi_.reset();
     reazione_.reset();
-    reazione_provata_ = false;
+    reazione_provata_ = false, piste_date_ = false;
     avvistati_.clear();
     caduti_visti_.clear();
     voli_piazzali_.clear();
@@ -964,7 +964,8 @@ void VoloProva::luci_della_scena() {
         if (std::hypot(g.x - s.x, g.y - s.y) > LONTANO_M + g.raggio) continue;
         if (g.sosna) {
             // Si accende per chi la chiede con la guida, da vicino, e per chi deve partire. Anche in guerra: è casa nostra
-            if (!(guida_.accesa() && std::hypot(g.x - s.x, g.y - s.y) < 40000.0) && decollato_) continue;
+            // 0.84.1 (S11): e per chi è passato sulla pista dondolando le ali, senza radio
+            if (!((guida_.accesa() || torre_vista_) && std::hypot(g.x - s.x, g.y - s.y) < 40000.0) && decollato_) continue;
         } else if (g.militare && in_guerra) {
             continue;
         }
@@ -1000,6 +1001,25 @@ void VoloProva::luci_della_scena() {
         }
         if (luci_formazione_) punto(-2.0, 0.0, 1.0, static_cast<std::uint8_t>(blocco::SPIE + 9), 1);
     }
+    // 0.84.1 (solo disegno): i caccia che ti stanno accanto di notte hanno le luci di navigazione, che nella serie 1 lampeggiano a intervalli
+    // irregolari; e un faro, quando ti cercano col solo radar o ti indicano la pista
+    if (reazione_ && reazione_->segnali())
+        for (const auto& c : reazione_->caccia()) {
+            if ((!c->luci && !c->faro) || !vicino(c->x, c->y)) continue;
+            const double pr = c->prua * G, ax = std::sin(pr), ay = std::cos(pr), dx = std::cos(pr), dy = -std::sin(pr);
+            const double inclinato = (c->rollio + c->rollio_gesto) * G;
+            const double mezza = calendario_ ? calendario_->tipi()[static_cast<std::size_t>(c->tipo)].apertura_m * 0.4 : 5.0;
+            const double ala = mezza * std::cos(inclinato), su = std::sin(inclinato) * mezza;   // l'ala che scende e quella che sale: è da qui che di notte si legge il dondolio
+            const auto punto = [&](double avanti, double destra, double alto, std::uint8_t colore, std::uint8_t lato) {
+                luci_ora_.push_back({static_cast<float>(c->x + ax * avanti + dx * destra), static_cast<float>(c->y + ay * avanti + dy * destra), static_cast<float>(c->z + alto), colore, lato});
+            };
+            if (c->luci) {
+                punto(-2.0, -ala, su, static_cast<std::uint8_t>(blocco::SPIE + 2), 2);
+                punto(-2.0, ala, -su, static_cast<std::uint8_t>(blocco::SPIE + 10), 2);
+                punto(-7.0, 0.0, 1.5, static_cast<std::uint8_t>(blocco::SPIE + 14), 2);
+            }
+            if (c->faro) punto(5.0, 0.0, -1.0, static_cast<std::uint8_t>(blocco::SISTEMA + 15), 4);
+        }
     // i mezzi in marcia: le luci da colonna, due punti rossi fiochi a ogni mezzo
     if (colonne_)
         for (std::size_t k = 0; k < colonne_->mezzi().size(); ++k) {
@@ -1754,6 +1774,8 @@ void VoloProva::riparti() {
     in_scia_ = foschia_laser_ = dentro_cella_ = tempo_pronto_ = false;
     appannato_ = 0.0, pelle_c_ = 1e9;
     luci_nav_ = 0, luci_formazione_ = false, uv_ = 2;
+    gesti_.azzera(), verbale_note_.clear(), osservati_.clear();
+    torre_vista_ = false, terra_sa_ = true, terra_sa_fatto_ = false, piste_date_ = false;
     prossimo_lampo_s_ = 0.0;
     rm_modo_ = RmModo::gotov, rm_scala_ = 1, rm_verso_ = 1, rm_tilt_ = 2.0, rm_az_ = 0.0, rm_stretto_ = false;
     for (auto& r : rm_eco_) r.fill(0);
@@ -3313,6 +3335,7 @@ void VoloProva::reazione_passo(double t, double dt) {
     if (!reazione_) return;
     reazione_->guerra(guerra_aperta_);
     reazione_->patto_084(patto_ != nullptr);   // 0.84: i SAM astratti tacciono e i caccia hanno armi vere, se le difese del Patto ci sono
+    segnali_passo(t);                          // 0.84.1: i gesti del pilota, e che cosa sa la terra
     if (regole_.nato_082) nato_prepara_caccia();   // 0.82: l'avvisatore dei caccia NATO e i missili che vedono arrivare
     reazione_->passo(t, dt, bersagli_cielo_, firma_, meteo_ora_.visibilita_m, sole_el_ <= 0.0, luci_formazione_ || luci_nav_ > 0);
     difesa_->radar_mobili(reazione_->radar_accesi());
@@ -3338,13 +3361,23 @@ void VoloProva::reazione_passo(double t, double dt) {
                     prove_.aggiungi(6, ParteProva::patto, f.t, "spari:gun camera", "il film di chi ha sparato");
                     break;
                 case FattoCaccia::Tipo::sam_radar: prove_.aggiungi(3, ParteProva::patto, f.t, "est_caccia:sam", f.chi + " " + f.testo); break;
+                // 0.84.1 (S10): di notte solo una sagoma, ed è poco; la fotografia del ventre; le luci accese per rispondere; il verbale nel fascicolo
+                case FattoCaccia::Tipo::tipo_notte: prove_.aggiungi(3, chi, f.t, pre + "occhi:caccia:notte", f.chi + ": di notte, una sagoma e delle luci"); break;
+                case FattoCaccia::Tipo::foto_sotto: prove_.aggiungi(6, chi, f.t, pre + "foto:caccia:ventre", f.chi + " " + f.testo); break;
+                case FattoCaccia::Tipo::risposta_luci: prove_.aggiungi(patto ? 2 : 4, chi, f.t, pre + "segnali:luci", f.chi + " " + f.testo); break;
+                case FattoCaccia::Tipo::a_terra:
+                    if (patto) prove_.aggiungi(4, ParteProva::patto, f.t, "est_segnali:verbale", "il verbale dell'intercettazione nel fascicolo: chi ha visto che cosa, e su quale campo");
+                    break;
                 default: break;
             }
         }
         // quel che si vede dalla cabina
         const auto& s = aereo_.stato();
         const auto avanti = aereo_.verso_mondo({1, 0, 0});
-        if (f.tipo == FattoCaccia::Tipo::razzi || f.tipo == FattoCaccia::Tipo::raffica) {
+        // 0.84.1: quel che dalla cabina non si vede non si annota (un caccia nel lato cieco; una raffica di notte senza traccianti)
+        if (f.tipo == FattoCaccia::Tipo::segnale && f.visibile && !f.cabina.empty()) annota(f.cabina);
+        if (f.tipo == FattoCaccia::Tipo::richiamo) auth_.riconosciuto_a_vista(t);   // la terra ha trovato chi sa: per mezz'ora è dei nostri, anche per i SAM
+        if ((f.tipo == FattoCaccia::Tipo::razzi || f.tipo == FattoCaccia::Tipo::raffica) && f.visibile) {
             annota(f.tipo == FattoCaccia::Tipo::razzi ? "RAZZI DAVANTI A NOI" : "TRACCIANTI DAVANTI A NOI");
             effetti_.esplosione(s.x + avanti[0] * 250.0, s.y + avanti[1] * 250.0, s.z + avanti[2] * 250.0, 1.5, false);
         }
@@ -3663,9 +3696,16 @@ void VoloProva::voli_nel_cielo(const Camera& cam, double temperatura) {
             Istanza i;
             i.modello = m.get();
             i.x = c->x, i.y = c->y, i.z = c->z;
-            i.prua = c->prua, i.beccheggio = c->beccheggio, i.rollio = c->rollio;
+            i.prua = c->prua, i.beccheggio = c->beccheggio, i.rollio = c->rollio + c->rollio_gesto;   // 0.84.1: il dondolio della serie 1 (solo disegno)
             if (termica) i.temperatura = temperatura - 0.0065 * c->z, i.caldo = 60.0;
             voli_istanze_.push_back(std::move(i));
+            if (c->carrello) {
+                // 0.84.1, serie 3: il carrello giù. I modelli degli aerei del mondo non l'hanno: tre gambe con le ruote, uguali per tutti (solo disegno)
+                if (!modello_carrello_) modello_carrello_ = std::make_unique<Modello>(Modello::carica(dati_ + "/modelli/carrello_caccia.toml"));
+                Istanza g = voli_istanze_.back();
+                g.modello = modello_carrello_.get();
+                voli_istanze_.push_back(std::move(g));
+            }
         }
 }
 

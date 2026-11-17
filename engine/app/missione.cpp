@@ -341,6 +341,12 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     // 0.82: la reazione NATO. I fatti che il pilota non vede arrivano qui (chi lo teneva e non ha sparato, e perché; i radar che tacciono; l'eco del
     // missile). Poi chi ha sparato: una riga per reparto e per arma, con la distanza, il permesso e l'esito
     for (; nato_fatti_ < v.fatti_nato().size(); ++nato_fatti_) evento(v.fatti_nato()[nato_fatti_].second);
+    // 0.84.1 (S10): il verbale dell'intercettazione, una riga per passo: il gesto, se è stato visto, come è stato letto, che cosa si è riferito e deciso
+    if (v.segnali_attivi() && (passi_ % 60 == 2 || fine_ != FineMissione::in_corso)) {
+        const std::vector<RigaVerbale> verbale = v.verbale_segnali();
+        for (; verbale_letti_ < verbale.size(); ++verbale_letti_) evento("Verbale. " + verbale[verbale_letti_].testo());
+        segnali_riga_ = v.riga_segnali();
+    }
     if (passi_ % 60 == 1 || fine_ != FineMissione::in_corso) {
         const std::vector<FuocoNato> fuoco = v.fuoco_nato();
         if (!fuoco.empty()) {
@@ -673,6 +679,7 @@ std::vector<std::string> Missione::osservazioni() const {
     if (!cannone_riga_.empty()) o.push_back(cannone_riga_);
     if (!aria_riga_.empty()) o.push_back(aria_riga_);
     if (!cm_riga_.empty()) o.push_back(cm_riga_);
+    if (!segnali_riga_.empty()) o.push_back(segnali_riga_);   // 0.84.1
     for (const std::string& r : nato_righe_) o.push_back(r);   // 0.82
     if (iff_interrogazioni_ > 0) o.push_back("IFF: " + std::to_string(iff_interrogazioni_) + (iff_interrogazioni_ == 1 ? " interrogazione" : " interrogazioni") + (iff_ascoltato_.empty() ? ", ognuna un'emissione." : ", ascoltate da " + iff_ascoltato_ + "."));
     if (radar_emesso_s_ > 0.0) {

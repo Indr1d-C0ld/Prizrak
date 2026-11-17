@@ -352,7 +352,7 @@ Nel 1986 in RDT convivono due IFF che non si parlano (dossier 32 §7):
 
 Il Prizrak porta **solo il Parol'** (scelta dell'utente dell'8/11/2026). Quindi la NVA, muta, lo vede come ignoto e
 chiede a Wünsdorf; Wünsdorf, che sa della sortita ma non di che cosa sia, nega il fuoco. Il rischio vero resta nelle armi
-senza IFF e negli errori. Nel gioco oggi c'è la risposta col codice del giorno e il rollio d'ala (volume 1, capitolo
+senza IFF e negli errori. Nel gioco oggi c'è la risposta col codice del giorno e, dalla 0.84.1, lo scambio dei segnali d'intercettazione al posto del rollio d'ala (volume 1, capitolo
 12, §12.1.1) e, dalla 0.78, l'interrogazione col tasto `/`, che emette e a cui risponde solo chi ha il Parol' (volume 1, capitolo 9, §9.14.6); la catena con Wünsdorf e il blocco del lancio sono ***nel gioco***
 dalla 0.84 (volume 1, §10.13). L'**IFF PERICOLO** c'è dalla 0.80, e dalla 0.84 sta dentro la catena: chi interroga col Parol' non spara, Wünsdorf avvia il soccorso,
 e ogni risposta si può contare dall'altra parte.
