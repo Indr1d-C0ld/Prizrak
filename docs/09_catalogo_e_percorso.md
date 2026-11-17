@@ -1,6 +1,6 @@
 # Catalogo dei lavori aperti e percorso
 
-Stato al 12/11/2026: motore alla **0.84.1** in `main`: **il programma armi (nodi 73–84) è chiuso**; correzione 0.84.1 unita (segnali d'intercettazione); da avviare la 0.84.2 (vedi F20); poi il documento di progetto unico per F16, F18 e F19 e la rilettura del manuale. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
+Stato al 12/11/2026: motore alla **0.84.1** in `main`: **il programma armi (nodi 73–84) è chiuso**; correzione 0.84.1 unita (segnali d'intercettazione); in corso la 0.84.2 (vedi F20), istruzioni in `docs/07` §6; poi il documento di progetto unico per F16, F18 e F19 e la rilettura del manuale. Questo documento raccoglie tutto ciò che resta da fare, da decidere o da verificare, e stabilisce in che ordine e con quale procedura affrontarlo. È lo strumento dell'orchestratore: si aggiorna a ogni nodo chiuso.
 
 Prizrak è un simulatore da computer, di gioco e di studio storico: i modelli di armi, sensori ed effetti sono implementazioni software semplificate, da dati pubblici, al livello di dettaglio di `docs/07` §2.
 
