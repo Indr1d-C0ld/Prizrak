@@ -92,6 +92,7 @@ struct StrumentiVolo {
     // Dove stanno le leve e i selettori che non hanno dietro uno stato del simulatore; senza: la posizione iniziale di Cockpit::elementi()
     const std::map<std::string, int, std::less<>>* posizioni = nullptr;
     int posizione(std::string_view id) const;
+    bool soccorso_due = false;   // la leva SOCCORSO a due posizioni, com'era fino alla 0.84.2 (per i nastri di prima: regola radio_0843 spenta)
     // Quel che leggono e dove stanno i comandi che hanno dietro un sistema
     std::string nav_riga[2] = {"PR 3  12,4 KM  02:47", "NAV INERZIALE"}, radio_riga = "CAN 05  122,500", iff_riga = "COD 17", nastro = "NASTRO 00:00", volt = "27 V";
     std::string sensore_raffr = "PRONTO", radar_nome = "GOT";
@@ -164,7 +165,7 @@ public:
     Rettangolo telaio_vetro_hud(std::string_view vista) const;
 
     // --- comandi dei pannelli che rispondono al mouse (nodo 13) ---
-    // Dal nodo 44 ogni parte del cockpit è qui: chi si legge e chi si muove. Il tipo: strumento, pulsante, leva (due posizioni), rotante (più posizioni)
+    // Dal nodo 44 ogni parte del cockpit è qui: chi si legge e chi si muove. Il tipo: strumento, pulsante, leva (due posizioni; tre la leva SOCCORSO dalla 0.84.3: un clic gira fra tutte), rotante (più posizioni)
     enum class TipoElemento : std::uint8_t { strumento, pulsante, leva, rotante };
     struct ElementoPannello {
         std::string_view zona, id;

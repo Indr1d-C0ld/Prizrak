@@ -40,6 +40,7 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
 | **ARK** | Il radiogoniometro automatico sui radiofari | MFD NAV | 4 |
 | **ARM.**, **INSER.** | L'armamento inserito | pann. `F7` | 9 |
 | **ARR**, **MIN**, **MAX**, **PC** | Le posizioni della manetta: arresto, minimo, massimo, postbruciatore | pann. `F8` | 3 |
+| **ASC**, **TRASM**, **GUARDIA** | Dalla 0.84.3, le posizioni della leva SOCCORSO: ascolto del 121,5, e ascolto e trasmissione (la terza è SPE, spento). GUARDIA, sotto la leva, è l'ascolto di guardia sulla frequenza d'emergenza. Fino alla 0.84.2 sotto la leva c'era ASCOLTO | pann. `F8` | 2, 12 |
 | **ASSERV**, **SERV**, **VAI** | Asservimento: la torretta va dove dice la lista | MFD TV, BERS | 7 |
 | **ATT** | Sull'HUD, il modo d'attacco; sul selettore del calcolatore, come NAV (§2.9); sul disturbo, l'attesa: si scalda e non emette (capitolo 10, §10.12) | HUD, pann. `F9` | 3, 4 |
 | **AUT** | Automatico: baie, sportello, sequenza dei serbatoi, registratore | pann. | 2, 9 |

@@ -233,7 +233,7 @@ un aereo che non vede non si mette a meno di 150 m. Ha **due minuti** per trovar
 secondi; se intanto il radar vi perde, o il tempo scade, spegne, lo riferisce e riprova dopo un minuto e mezzo, **tre volte
 al più**. Il contatto radar dipende dalla vostra firma e da come vi vede (di fronte molto meno che da dietro), non da una
 distanza fissa. Per rispondere ai segnali ora potete lampeggiare le luci di formazione anche con quelle di navigazione
-accese; e una frase per radio su 121,5 arriva al caccia della NATO anche a luci spente, al prezzo d'una voce registrata
+accese; e una frase per radio su 121,5 (dalla 0.84.3 con la leva SOCCORSO su TRASM) arriva al caccia della NATO anche a luci spente, al prezzo d'una voce registrata
 (capitolo 12, §12.1.1).
 
 **I bengala.** Di notte, col Sole sotto −3°, una bomba che cade entro 5 km da un sito o da una colonna fa salire i bengala dopo 45 s:

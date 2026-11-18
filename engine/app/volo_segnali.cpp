@@ -50,10 +50,18 @@ void VoloProva::segnali_passo(double t) {
     reazione_->gesto(g);
     if (nuovo) {
         // la cabina dice al pilota che cosa il gioco ha riconosciuto: una riga, come ogni altro avviso (nessuna scritta nuova sui pannelli)
-        if (const char* riga = nome_segnale_cabina(g); *riga) annota(riga);
+        // (0.84.3: sul vetro su due righe corte; il registro tiene la frase intera)
+        if (const char* riga = nome_segnale_cabina(g); *riga) annota(riga, righe_segnale_cabina(g));
         if (g == Gesto::luci_regolari) segnale_dato_ = 2;
         if (g == Gesto::luci_irregolari) segnale_dato_ = 3;
-        if (!reazione_->intercettore_accanto()) segnale_dato_ = 0, radio_dette_ = 0;   // finita l'intercettazione, si ricomincia da capo
+        if (regole_.radio_0843) {
+            // 0.84.3: MAYDAY si può dire anche da soli, e detto una volta è detto: le frasi dette si possono ridire quando la situazione
+            // cambia, cioè quando un intercettore arriva o se ne va
+            const bool accanto = reazione_->intercettore_accanto();
+            if (!accanto) segnale_dato_ = 0;
+            if (accanto != accanto_prima_) radio_dette_ = 0;
+            accanto_prima_ = accanto;
+        } else if (!reazione_->intercettore_accanto()) segnale_dato_ = 0, radio_dette_ = 0;   // finita l'intercettazione, si ricomincia da capo
         reazione_->radio_soccorso(radio_soccorso_);
         radio_soccorso_ = 0;
         if (g == Gesto::dondolio && !aereo_.a_terra()) serie1_del_prizrak(t);
@@ -165,26 +173,58 @@ double caso_s1(std::uint64_t seme, std::uint64_t a, std::uint64_t b) {
 // NATO la prende come il gesto; quello del Patto non ascolta quella frequenza. Nessun tasto nuovo: è il tasto 5 delle manette, che senza un
 // intercettore accanto (o senza una frase da dire) fa quello che faceva. Vero se ha parlato sul canale di soccorso
 bool VoloProva::risposta_soccorso(double t_s, double t) {
-    if (!regole_.segnali_0842 || !segnali_attivi() || !etere_ || !radio_accesa() || !radio_guardia() || !reazione_->intercettore_accanto()) return false;
-    const int frase = segnale_dato_ == 3 ? 3 : segnale_dato_ == 2 ? 2 : reazione_->prizrak_segue(bersaglio()) ? 1 : 0;
+    // 0.84.3 (regola radio_0843): lo decide la leva SOCCORSO, e nient'altro. Su trasmissione, con la radio accesa, il tasto parla su 121,5
+    // sempre, che ci sia o no un intercettore accanto: la frase è quella di prima, e in ogni altro caso MAYDAY, che si può dire da soli.
+    // Su ascolto o spenta il tasto parla sul canale scelto, sempre
+    const bool leva = regole_.radio_0843;
+    if (leva && (radio_leva_soccorso() != 2 || !etere_ || !radio_accesa())) return false;
+    if (!leva && (!regole_.segnali_0842 || !segnali_attivi() || !etere_ || !radio_accesa() || !radio_guardia() || !reazione_->intercettore_accanto())) return false;
+    const int frase = leva ? frase_soccorso() : segnale_dato_ == 3 ? 3 : segnale_dato_ == 2 ? 2 : reazione_->prizrak_segue(bersaglio()) ? 1 : 0;
     if (frase == 0) return false;
     static constexpr const char* TESTO[4] = {"", "WILCO, WILCO", "CAN NOT, CAN NOT", "MAYDAY, MAYDAY"};
+    static constexpr const char* CORTO[4] = {"", "WILCO", "CAN NOT", "MAYDAY"};
     if ((radio_dette_ & (1 << frase)) != 0) {
-        annota(std::string("RADIO 121,5: «") + TESTO[frase] + "» GIÀ DETTO");
+        annota(std::string("RADIO 121,5: «") + TESTO[frase] + "» GIÀ DETTO", {std::string("121,5: ") + CORTO[frase], "GIÀ DETTO"});
         return true;
     }
     radio_dette_ |= 1 << frase;
     radio_soccorso_ = frase;
     const auto& st = aereo_.stato();
     etere_->parla("SOCCORSO", false, t_s, st.x, st.y, st.z, TESTO[frase], EventoRadio::intercetta);
-    annota(std::string("RADIO 121,5: ") + TESTO[frase]);
+    annota(std::string("RADIO 121,5: ") + TESTO[frase], {"DETTO SU 121,5:", TESTO[frase]});
+    // da soli: nessuno a cui rispondere. Resta una voce su 121,5, e una riga nel verbale
+    const bool da_solo = leva && !(segnali_attivi() && reazione_->intercettore_accanto());
+    if (da_solo) {
+        RigaVerbale r;
+        r.t = t, r.nota = true, r.chi = "Prizrak";
+        r.gesto = std::string("chiama su 121,5: «") + TESTO[frase] + "», senza un intercettore accanto. La sente chi ascolta quella frequenza";
+        verbale_note_.push_back(std::move(r));
+    }
     // chi ascolta da terra: le stazioni della frequenza d'emergenza, se il raggio arriva. Una voce registrata è una prova (PROPOSTA DI GIOCO: grado 4,
     // come le luci accese per rispondere)
     const CanaleRadio& guardia = etere_->canali()[static_cast<std::size_t>(etere_->canale_soccorso())];
     bool sentito = false;
     for (const AntennaRadio& a : guardia.antenne) sentito = sentito || EtereRadio::collegamento(terreno_, a.x, a.y, a.z, st.x, st.y, st.z, guardia.khz).stato != Ricezione::Stato::niente;
-    if (sentito) prove_.aggiungi(4, ParteProva::nato, t, "radio:soccorso", guardia.stazione + ": una voce su 121,5 che risponde a un'intercettazione, «" + TESTO[frase] + "», registrata");
+    if (sentito) prove_.aggiungi(4, ParteProva::nato, t, "radio:soccorso", guardia.stazione + (da_solo ? ": una voce su 121,5, «" : ": una voce su 121,5 che risponde a un'intercettazione, «") + TESTO[frase] + "», registrata");
     return true;
+}
+
+// 0.84.3: la frase che il tasto direbbe adesso. La sceglie il gioco: MAYDAY se si è dato «emergenza» con le luci, CAN NOT se si è dato «non
+// posso», WILCO se un caccia ha fatto la serie 1 e gli si sta dietro; in ogni altro caso MAYDAY, la frase che si può dire da soli
+int VoloProva::frase_soccorso() const {
+    if (segnale_dato_ == 3) return 3;
+    if (segnale_dato_ == 2) return 2;
+    return segnali_attivi() && regole_.segnali_0842 && reazione_->prizrak_segue(bersaglio()) ? 1 : 3;
+}
+
+// La cabina dice prima che cosa si dirà: con la leva SOCCORSO su trasmissione, una riga in fondo alla zona degli avvisi dell'HUD. Con la leva
+// SILENZIO alzata dice perché il tasto non parlerebbe; a radio spenta niente. Solo lettura: la chiama il disegno
+std::string VoloProva::frase_pronta_hud() const {
+    if (!regole_.radio_0843 || radio_leva_soccorso() != 2 || !etere_ || !radio_accesa()) return {};
+    if (radio_silenzio()) return "121,5: SILENZIO";
+    static constexpr const char* CORTO[4] = {"", "WILCO", "CAN NOT", "MAYDAY"};
+    const int frase = frase_soccorso();
+    return (radio_dette_ & (1 << frase)) != 0 ? std::string("121,5: GIÀ DETTO") : std::string("121,5: ") + CORTO[frase];
 }
 
 // Il Prizrak fa lui la serie 1 a un altro aereo: gli si è messo davanti, di norma a sinistra, e ha dondolato le ali (di notte servono le luci
@@ -237,7 +277,7 @@ void VoloProva::serie1_del_prizrak(double t) {
     r.gesto = "fa lui la serie 1 a " + q.chi + (q.tipo.empty() || q.tipo == q.chi ? std::string() : " (" + q.tipo + ")") + ": davanti" + (s_destra <= 0.0 ? " a sinistra" : " a destra") + ", dondola le ali" + (buio ? (luci ? ", a luci accese" : ", a luci spente") : "") + ", «seguimi»";
     r.visto = l.visto, r.capito = l.capito, r.perche = l.perche;
     verbale_note_.push_back(std::move(r));
-    annota("SEGNALE: «SEGUIMI» (SERIE 1) A " + (q.tipo.empty() ? std::string("UN AEREO MILITARE") : q.tipo));
+    annota("SEGNALE: «SEGUIMI» (SERIE 1) A " + (q.tipo.empty() ? std::string("UN AEREO MILITARE") : q.tipo), {"SEGNALE: SEGUIMI", "A " + (q.tipo.empty() ? std::string("UN MILITARE") : q.tipo)});
     serie1_date_.push_back(std::move(q));
 }
 

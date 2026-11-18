@@ -285,9 +285,9 @@ che cambiano a ogni fotogramma.
 | `F8`, POMPE | **P1**–**P4** | La pompa di T0–T3. Spenta, quel che c'è dentro non arriva ai motori; riaccesa, torna. Chi perde resta chiuso |
 | `F8`, MANETTE | la guida, **FERMO PC** | Le manette vanno lì, anche trascinando; il fermo accende o spegne il postbruciatore |
 | `F8`, MANETTE | **FLAP**, **CARR. EM.** | I flap, una tacca per clic, come `X` e `Y`; la maniglia del carrello d'emergenza (capitolo 3, §3.8) |
-| `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 2 tiene aperto l'aerofreno (capitolo 3, §3.8); 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); 6 cambia il campo della torretta |
+| `F8`, MANETTE | **tasti** sulle impugnature, anche dalla legenda | 1 mette il radar meteo a emettere o in attesa; 2 tiene aperto l'aerofreno (capitolo 3, §3.8); 3 e 4 una salva di bengala o chaff; 5 emette sul canale della radio, se la leva SILENZIO è abbassata (§12.1.5); dalla 0.84.3, con la leva SOCCORSO su TRASM, parla su 121,5 (§12.1.1); 6 cambia il campo della torretta |
 | `F9`, IFF | **MODO**, **CODICE** | Il Parol': acceso risponde ai nostri; col codice del giorno sei un proprio (§12.1.5) |
-| `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; anche il 121,5; col silenzio il tasto non emette. Si ascolta soltanto. Il goniometro è sulla pagina NAV, RAD: §12.1.5. Sotto il display le quattro ruote dell'autenticazione, il tasto LAMPO e le due spie: §12.1.1 |
+| `F8`, RADIO | **CANALE**, **VOLUME**, **SOCCORSO**, **SILENZIO** | I 20 canali della scheda; a volume zero è spenta; **SOCCORSO** è il 121,5, che non è fra i venti canali, e dalla 0.84.3 ha **tre posizioni**, scritte accanto alla leva: **SPE** spento, **ASC** ascolto insieme al canale scelto (com'è di serie), **TRASM** ascolto e trasmissione: il tasto 5 delle manette parla lì. Un clic gira fra le tre: ASC, TRASM, SPE, e di nuovo ASC; a ogni clic una riga dice dov'è. Col silenzio il tasto non emette. Sui canali della scheda si ascolta soltanto; su 121,5 si può dire una frase (§12.1.1). Il goniometro è sulla pagina NAV, RAD: §12.1.5. Sotto il display le quattro ruote dell'autenticazione, il tasto LAMPO e le due spie: §12.1.1 |
 | `F8`, CONTROMISURE | **PROGR.**, **SALVA**, **LANCIO** | Dalla 0.83: quante salve e ogni quanto (1 una; 2 due a 2 s; 3 quattro a 1 s; 4 otto a 0,5 s, e i bengala da sé all'avviso di lancio); quante cartucce per salva; LANCIO fa partire il programma, come `Bloc Maiusc` (capitolo 10, §10.12) |
 | `F9`, GUERRA EL. | **DISTURBO**, spie **PUSK** e **DIST.** | Dalla 0.83: il disturbatore, SPE, ATT (si scalda in un minuto), ING; PUSK lampeggia quando l'avvisatore di lancio vede la fiamma d'un missile dietro di voi; DIST. verde pronto, rossa emette (capitolo 10, §10.12) |
 | `F8`, LUCI | **NAVIG.**, **FORMAZ.**, **UV**, **ROSSA** | Come in §2.8 |
@@ -328,7 +328,9 @@ compilazione, con ogni selettore in ogni posizione e ogni spia accesa:
 
 - **Il nome d'una leva sta sopra la leva; quello d'un selettore, d'uno strumento o d'una spia sta sotto.** I nomi dei comandi
   d'una stessa riga stanno sulla stessa linea. Sotto una leva, quando c'è, sta la seconda parola del nome (INSER. sopra e ARM.
-  sotto, SILENZIO e RADIO) o la posizione (APERTO sopra e CHIUSO sotto; AUT o MAN sotto SEQ.).
+  sotto, SILENZIO e RADIO) o la posizione (APERTO sopra e CHIUSO sotto; AUT o MAN sotto SEQ.). La leva SOCCORSO, che dalla
+  0.84.3 ha tre posizioni, le ha scritte a destra, una per quota (TRASM, ASC, SPE), con una tacca ciascuna: la leva punta quella
+  scelta, e al centro si vede solo il pomello. Sotto ha GUARDIA, sulla linea di CANALE, VOLUME e RADIO.
 - **Le posizioni d'un selettore rotante stanno su un arco attorno alla manopola**, tutte alla stessa distanza: quelle a destra
   cominciano sull'arco, quelle a sinistra ci finiscono, quella in cima è centrata. **La tacca chiara della manopola punta la
   posizione scritta.** Il selettore MODO del radar ha sette posizioni, troppe per scriverle: ha solo le tacche, e il nome della

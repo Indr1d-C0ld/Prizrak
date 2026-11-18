@@ -118,6 +118,16 @@ Gesto GestiPilota::passo(double t, double rollio_gradi, double prua_gradi, unsig
     return g;
 }
 
+std::vector<std::string> righe_segnale_cabina(Gesto g) {
+    switch (g) {
+        case Gesto::dondolio: return {"SEGNALE DATO:", "DONDOLIO ALI"};
+        case Gesto::luci_regolari: return {"SEGNALE DATO:", "NON POSSO"};
+        case Gesto::luci_irregolari: return {"SEGNALE DATO:", "EMERGENZA"};
+        case Gesto::luci_confuse: return {"SEGNALE LUCI:", "NON CHIARO"};
+        default: return {};
+    }
+}
+
 const char* nome_segnale_cabina(Gesto g) {
     switch (g) {
         case Gesto::dondolio: return "SEGNALE: DONDOLIO DELLE ALI";

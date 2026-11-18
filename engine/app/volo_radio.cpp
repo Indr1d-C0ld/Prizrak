@@ -45,6 +45,11 @@ bool VoloProva::radio_guardia() const {
     return it == posizioni_.end() || it->second != 0;
 }
 
+int VoloProva::radio_leva_soccorso() const {
+    const auto it = posizioni_.find("soccorso");
+    return std::clamp(it == posizioni_.end() ? 1 : it->second, 0, regole_.radio_0843 ? 2 : 1);
+}
+
 bool VoloProva::radio_silenzio() const {
     const auto it = posizioni_.find("silenzio");
     return it == posizioni_.end() || it->second != 0;

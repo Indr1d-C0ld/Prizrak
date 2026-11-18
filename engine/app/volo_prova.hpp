@@ -410,7 +410,12 @@ public:
     int marca_guida() const { return marker_; }   // 0 niente, 1 esterno, 2 interno
     std::vector<std::string> righe_avviso_hud(const std::string& s) const;   // come le scrive l'HUD nel modo di adesso
     // per le prove: un avviso sulla riga dell'HUD senza passare dal registro; il vetro e il quadrato del cursore dell'ultimo disegno (vuoto se non c'è)
-    void prova_avviso(const std::string& s) { avviso_ = s, avviso_s_ = 4.0; }
+    void prova_avviso(const std::string& s) { avviso_ = s, avviso_s_ = 4.0, avviso_breve_.clear(); }
+    // 0.84.3 (regola radio_0843): la riga della frase pronta sul canale di soccorso, come la scrive l'HUD («121,5: WILCO»); vuota se la leva
+    // SOCCORSO non è su trasmissione o la radio è spenta. E le righe corte dell'avviso di adesso (vuote se l'avviso va a capo da sé)
+    std::string frase_pronta_hud() const;
+    const std::vector<std::string>& avviso_breve() const { return avviso_breve_; }
+    int radio_leva_soccorso() const;   // 0 spento, 1 ascolto, 2 ascolto e trasmissione (a regola spenta 0 o 1)
     const Rettangolo& vetro_hud() const { return vetro_hud_; }
     const Rettangolo& quadrato_cursore_hud() const { return quadrato_cursore_; }
     // per le prove: la pagina dell'MFD destro su quella pagina, poi quel tasto (di serie quello di c.mfd_tasto)
@@ -1293,6 +1298,8 @@ private:
     void passo_armi(const ComandiBanco& c, double dt);
     void esiti_difesa();
     void annota(const std::string& riga);
+    // 0.84.3: lo stesso, con le righe corte per l'HUD (una o due, di sedici lettere): il registro tiene la frase intera
+    void annota(const std::string& riga, std::vector<std::string> breve);
     void disegna_indice_sgancio(Tela& t, const Camera& cam, const Rettangolo& r, const SituazioneAttacco& o);
     double attesa_baie() const;                     // quanto passa, premendo adesso, prima che la bomba parta
     struct SuoloPrevisto {
@@ -1555,6 +1562,10 @@ private:
     // 0.84.2 (regola segnali_0842): l'ultimo segnale dato con le luci a chi sta intercettando (2 «non posso», 3 «emergenza»); la frase per
     // radio da passare ai caccia in questo passo e quelle già dette; le serie 1 fatte dal Prizrak ad altri aerei
     int segnale_dato_ = 0, radio_soccorso_ = 0, radio_dette_ = 0;
+    // 0.84.3 (regola radio_0843): la frase che il tasto 5 direbbe adesso su 121,5 (1 WILCO, 2 CAN NOT, 3 MAYDAY: mai 0, MAYDAY si può dire da
+    // soli); se al passo prima c'era un intercettore accanto (quando arriva o se ne va, le frasi dette si possono ridire)
+    int frase_soccorso() const;
+    bool accanto_prima_ = false;
     double visibilita_prova_m_ = -1.0;   // per le prove: la visibilità con cui guardano i caccia
     std::vector<Serie1Data> serie1_date_;
     bool risposta_soccorso(double t_s, double t);
@@ -1827,6 +1838,7 @@ public:
     int sentite_soccorso() const { return sentite_soccorso_; }
     void radio_sintonia(int preimpostato) { posizioni_["canale"] = std::clamp(preimpostato, 0, 19); }   // per le prove
     void radio_leve(bool guardia, bool silenzio, int volume) { posizioni_["soccorso"] = guardia ? 1 : 0, posizioni_["silenzio"] = silenzio ? 1 : 0, posizioni_["volume"] = volume; }
+    void prova_leva_soccorso(int posizione) { posizioni_["soccorso"] = posizione; }   // per le prove (0.84.3): 0 spento, 1 ascolto, 2 ascolto e trasmissione
     const QuadroRadar* quadro_militare() const { return centri_.empty() ? nullptr : &centri_.front()->quadro; }
     const QuadroRadar* quadro_civile() const { return centri_.size() < 2 ? nullptr : &centri_[1]->quadro; }
     int quanti_centri() const { return static_cast<int>(centri_.size()); }
@@ -2164,7 +2176,7 @@ private:
     void riga_tiro(const std::string& s, std::uint8_t c) const { hud_tiro_.push_back({s, c, 0}); }
     void riga_stato(const std::string& s, std::uint8_t c, int icona = 0) const { hud_stato_.push_back({s, c, icona}); }
     void impagina_hud(Tela& t, const Rettangolo& r, const std::string& modo, const std::string& arma, int quarti, const std::vector<std::string>& rotta,
-                      const std::vector<std::string>& avviso);
+                      const std::vector<std::string>& avviso, const std::string& pronta = {});
     void icona_settore_radar(Tela& t, int x, int y) const;
     double lungo_libera_ = 1e9;                // lungo la rotta, quanto manca alla caduta prevista sul designato: vicino si conta a ogni passo
     std::uint64_t seme_sortita_ = 1986;
@@ -2287,6 +2299,7 @@ private:
     bool abbattuto_ = false;
     int danni_ = 0;
     std::string ekran_, avviso_;
+    std::vector<std::string> avviso_breve_;   // 0.84.3: l'avviso di adesso su una o due righe corte, per l'HUD. Solo disegno
     double avviso_s_ = 0.0;
     std::vector<VoceRegistro> registro_;
     std::vector<std::array<double, 3>> impatti_;

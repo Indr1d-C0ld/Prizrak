@@ -2078,6 +2078,29 @@ vista); quello del Patto non la sente. Se il raggio arriva alle antenne della fr
 Feldberg), prova di grado 4 alla NATO (`radio:soccorso`); dal caccia della NATO che l'ha sentita, un'altra di grado 4
 (`segnali:radio`). I gradi sono PROPOSTA DI GIOCO. **Il 7700 non c'è**: nel gioco il Prizrak non ha un transponder civile.
 
+**La radio dalla 0.84.3** (regola `radio_0843`; `VoloProva::risposta_soccorso`, `frase_soccorso`, `frase_pronta_hud`,
+`radio_leva_soccorso`). La condizione nascosta qui sopra («un capo in scorta sul Prizrak») non c'è più: decide la leva
+SOCCORSO, che nella tabella di `Cockpit::elementi()` ha tre posizioni (0 spento, 1 ascolto, 2 ascolto e trasmissione;
+iniziale 1) nello stesso rettangolo di prima; `elementi_0830()` resta a due. Un clic su una leva con più di due posizioni
+gira fra tutte, `(v + 1) mod 3`; a regola spenta alterna 0 e 1 com'era, e il pannello la disegna a due (`StrumentiVolo::soccorso_due`).
+L'ascolto di guardia vale nelle posizioni 1 e 2. Il tasto `man_radio`, con SILENZIO abbassata: leva su 2 e radio accesa,
+parla sul canale di soccorso, sempre; altrimenti `radio_tasto` sul canale scelto, sempre. La frase (`frase_soccorso`):
+3 MAYDAY se l'ultimo gesto di luci era «emergenza», 2 CAN NOT se era «non posso», 1 WILCO se `prizrak_segue`, e **3 in ogni
+altro caso**; mai 0. Una volta per frase: i bit delle frasi dette si azzerano quando `intercettore_accanto` cambia (arriva o
+se ne va), non più a ogni passo senza intercettore. Chi la sente e che cosa ne segue non cambiano: `radio_sentita` per il
+capo della NATO in scorta, niente per il Patto, `radio:soccorso` di grado 4 se il raggio arriva alle antenne. Da soli
+la frase è una riga nel verbale («chiama su 121,5 … senza un intercettore accanto») e, se ricevuta, la stessa prova con un
+altro testo; nessuna conseguenza nuova (PROPOSTA DI GIOCO il grado, come prima).
+
+**La cabina dalla 0.84.3** (solo disegno; `volo_hud.cpp`, `impagina_hud`). `annota(riga, breve)` dà all'HUD una o due righe
+di sedici lettere al più per i segnali riconosciuti (`righe_segnale_cabina`), per la leva e per la frase detta; il registro
+tiene la riga intera. Con la leva su 2 e la radio accesa l'ottava riga della colonna di sinistra, l'ultima della zona
+degli avvisi (`zone_hud`, 0.80.1), è la frase pronta (`frase_pronta_hud`), in chiaro; l'avviso le sta sopra e ha quattro
+righe invece di cinque. A regola spenta il vetro è quello della 0.84.2. Casi di prova: `prove_radio_0843.cpp` (5: la leva,
+il tasto da soli, la cabina, la frase pronta, il nastro coi clic sulla leva a due posizioni) e tre in
+`prove_segnali_volo.cpp` (MAYDAY con la NATO e il tasto due volte; la leva su ascolto col caccia accanto; WILCO con la
+NATO dentro una missione, fino alla pagina VERBALE).
+
 **La serie 1 fatta dal Prizrak** (`serie1_del_prizrak`, `serie1_risposte`; dossier 37 §6). Un dondolio riconosciuto, in
 volo, col Prizrak fra 30 e 700 m davanti a un altro aereo, entro 400 m di lato e 200 di quota, con la rotta entro 45°: è
 una serie 1 fatta a quello (non a chi lo sta intercettando). Lo vede e lo capisce secondo `leggi_gesto`, dal suo posto. Un

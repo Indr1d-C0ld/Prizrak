@@ -273,3 +273,11 @@ delle manette (`F8`, MANETTE, col mouse o dalla legenda), che emette sul canale 
 SOCCORSO inserito e un intercettore accanto, dice su 121,5 la frase che la situazione chiede («WILCO, WILCO», «CAN NOT, CAN NOT», «MAYDAY,
 MAYDAY»), una volta ciascuna; in ogni altro caso fa quello che ha sempre fatto sul canale scelto (capitolo 12, §12.1.1; appendice C). La
 mascherina e la scheda dei comandi delle opzioni restano quelle della 0.83.0.*
+
+*0.84.3: nessun tasto, pulsante o bit nuovo, e nessun comando spostato. **Due comandi che c'erano cambiano:** la **leva SOCCORSO** del
+pannello RADIO (`F8`, col mouse) ha tre posizioni invece di due, SPE, ASC e TRASM, e un clic gira fra le tre (ASC, TRASM, SPE); sta dov'era
+ed è grande com'era. Il **tasto 5 delle manette** (`F8`, MANETTE, col mouse o dalla legenda) parla su 121,5 **solo e sempre** con la leva su
+TRASM (la radio accesa, la leva SILENZIO abbassata), con la frase che sceglie il gioco («WILCO, WILCO», «CAN NOT, CAN NOT», e in ogni altro
+caso «MAYDAY, MAYDAY»), una volta ciascuna; con la leva su ASC o su SPE emette sul canale scelto, sempre. La condizione della 0.84.2 («solo
+con un intercettore accanto») non c'è più (capitolo 12, §12.1.1; appendice C). I nastri di prima si rivedono con la leva a due posizioni e
+il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nominano né la leva né il tasto 5: restano quelle della 0.83.0.*

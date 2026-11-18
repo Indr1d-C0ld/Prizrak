@@ -1,6 +1,6 @@
 # Appendice C — Scheda dei segnali d'intercettazione
 
-*Dalla 0.84.1 (regola `segnali_0841`; dossier 37), rivista alla 0.84.2 (regola `segnali_0842`). Una pagina da tenere accanto. Il
+*Dalla 0.84.1 (regola `segnali_0841`; dossier 37), rivista alla 0.84.2 (regola `segnali_0842`) e alla 0.84.3 (regola `radio_0843`: la radio di soccorso sul pannello). Una pagina da tenere accanto. Il
 capitolo è il 12, §12.1.1, «Se vi intercettano». La tavola è quella dell'ICAO com'era nel 1986 (Annesso 2, Appendice A), la
 stessa della legge della RDT del 25 marzo 1982. Le soglie con cui il gioco riconosce un gesto, le distanze e i tempi sono
 STIMA: la carta non dà numeri.*
@@ -25,10 +25,17 @@ STIMA: la carta non dà numeri.*
 | **5** | **Luci a ritmo regolare**: FORMAZ. o NAVIG. (`F8`), quattro volte accese e spente, **un clic al secondo** | «Non posso eseguire» | Non ferma niente: allunga i tempi d'un minuto e mezzo | Smette di chiedere e vi scorta |
 | **6** | **Luci a ritmo irregolare**: quattro volte, **un tocco breve e una pausa lunga, alternati** | «Emergenza» | Vi accompagna al campo più vicino, con pazienza | Vi scorta, non vi costringe |
 
-**La cabina vi dice che cosa ha riconosciuto** (0.84.2), con una riga come gli altri avvisi: «SEGNALE: DONDOLIO DELLE ALI»,
-«SEGNALE: NON POSSO ESEGUIRE (LUCI A RITMO REGOLARE)», «SEGNALE: EMERGENZA (LUCI A RITMO IRREGOLARE)», oppure «SEGNALE LUCI:
-RITMO NON CHIARO, RIFARE DOPO UNA PAUSA». Dice che cosa avete fatto voi, non se l'altro l'ha visto: quello lo dice il
-debriefing.
+**La cabina vi dice che cosa ha riconosciuto** (0.84.2; dalla 0.84.3 su due righe corte), in basso a sinistra sull'HUD:
+
+| Sul vetro | Nel registro |
+|---|---|
+| SEGNALE DATO: / DONDOLIO ALI | SEGNALE: DONDOLIO DELLE ALI |
+| SEGNALE DATO: / NON POSSO | SEGNALE: NON POSSO ESEGUIRE (LUCI A RITMO REGOLARE) |
+| SEGNALE DATO: / EMERGENZA | SEGNALE: EMERGENZA (LUCI A RITMO IRREGOLARE) |
+| SEGNALE LUCI: / NON CHIARO | SEGNALE LUCI: RITMO NON CHIARO, RIFARE DOPO UNA PAUSA |
+| SEGNALE: SEGUIMI / A … | SEGNALE: «SEGUIMI» (SERIE 1) A … (quando la serie 1 la fate voi) |
+
+Dice che cosa avete fatto voi, non se l'altro l'ha visto: quello lo dice il debriefing.
 
 ## Per radio, sul canale di soccorso (121,5 MHz; ogni frase due volte)
 
@@ -40,18 +47,31 @@ debriefing.
 | YOU LAND | Atterrate su questo aerodromo |
 | PROCEED | Potete proseguire |
 
-| Rispondete voi (0.84.2) | Quando il tasto la dice | Vuol dire | Vale come |
+| Dite voi (0.84.3) | Quando il tasto la dice | Vuol dire | Vale come |
 |---|---|---|---|
-| WILCO | vi ha fatto la serie 1 e gli state dietro | Capito, eseguo | il dondolio |
+| WILCO | un caccia vi ha fatto la serie 1 e gli state dietro | Capito, eseguo | il dondolio |
 | CAN NOT | avete dato «non posso» con le luci | Non posso eseguire | la serie 5 |
-| MAYDAY | avete dato «emergenza» con le luci | Sono in pericolo | la serie 6 |
+| MAYDAY | avete dato «emergenza» con le luci, **e in ogni altro caso**, anche da soli | Sono in pericolo | la serie 6 |
 
-**Come si risponde:** nessun tasto nuovo. È il **tasto 5 delle manette** (`F8`, MANETTE, col mouse; capitolo 2, §2.8), quello
-che emette sul canale della radio. Con la leva **SILENZIO abbassata**, la leva **SOCCORSO sull'ascolto** (l'ascolto di guardia, com'è
-di serie) e **un intercettore accanto**, il tasto dice su 121,5 la frase che la situazione chiede, una volta sola; la riga in
-cabina è «RADIO 121,5: WILCO, WILCO». Senza un intercettore accanto, o senza una frase da dire, il tasto fa quello che ha
-sempre fatto sul canale scelto.
+**Come si dice** (0.84.3): nessun tasto nuovo. Sul pannello RADIO (`F8`) la leva **SOCCORSO** ha tre posizioni, scritte accanto:
+**SPE** spento, **ASC** ascolto (com'è di serie), **TRASM** ascolto e trasmissione; un clic gira fra le tre. Con la leva su
+**TRASM**, la radio accesa e la leva **SILENZIO abbassata**, il **tasto 5 delle manette** (`F8`, MANETTE, col mouse; capitolo 2,
+§2.8) parla su 121,5, sempre, con o senza un intercettore accanto. Con la leva su ASC o su SPE il tasto parla sul canale
+scelto, sempre.
 
+**La cabina dice prima che cosa direte:** con la leva su TRASM l'ultima riga in basso a sinistra dell'HUD è la frase pronta.
+
+| Sul vetro | Vuol dire |
+|---|---|
+| 121,5: WILCO, 121,5: CAN NOT, 121,5: MAYDAY | La frase che il tasto direbbe adesso |
+| 121,5: SILENZIO | La leva SILENZIO è alzata: il tasto non parlerebbe |
+| 121,5: GIÀ DETTO | Quella frase l'avete già detta: si ridice quando un intercettore arriva o se ne va |
+
+Detta la frase, il vetro dice «DETTO SU 121,5: WILCO, WILCO» e il registro «RADIO 121,5: WILCO, WILCO».
+
+- **Da soli si può dire solo MAYDAY.** È una voce su 121,5: chi ascolta quella frequenza la sente, le stazioni a ovest la
+  registrano se il raggio arriva (grado 4, come le altre), e resta nel verbale. Nel gioco non muove soccorsi e non devia
+  nessuno.
 - **Il caccia della NATO la sente**, e per lui vale come il gesto: serve quando il gesto non l'ha visto (di notte a luci
   spente, dal lato sbagliato).
 - **Il caccia del Patto no**: non ascolta 121,5, parla solo col suo posto di guida. Con lui la radio non sostituisce niente.

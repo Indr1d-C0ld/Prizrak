@@ -121,7 +121,7 @@ void VoloProva::icona_settore_radar(Tela& t, int x, int y) const {
 }
 
 void VoloProva::impagina_hud(Tela& t, const Rettangolo& r, const std::string& modo, const std::string& arma, int quarti, const std::vector<std::string>& rotta,
-                             const std::vector<std::string>& avviso) {
+                             const std::vector<std::string>& avviso, const std::string& pronta) {
     // Solo disegno. Ogni riga nella sua zona; una riga più larga della zona si accorcia dalla fine; le righe di stato che non stanno nelle sette
     // della loro zona passano nelle righe libere del tiro, e se non c'è posto nemmeno lì si contano (`righe_hud_scartate`) e non si scrivono
     const auto verde = static_cast<std::uint8_t>(blocco::HUD + 6), chiaro = static_cast<std::uint8_t>(blocco::HUD + 7);
@@ -188,10 +188,12 @@ void VoloProva::impagina_hud(Tela& t, const Rettangolo& r, const std::string& mo
         }
     }
     // gli avvisi: l'ultima riga in fondo, le altre sopra
-    const int na = static_cast<int>(avviso.size());
-    for (int i = 0; i < na; ++i) metti('w', fosforo_, sx, y0 + PASSO * (7 - (na - 1 - i)), avviso[static_cast<std::size_t>(i)], verde, Allinea::sinistra, COLONNA);
+    // (0.84.3: se c'è la frase pronta della radio di soccorso l'ultima riga è sua, e l'avviso sale d'una)
+    const int na = static_cast<int>(avviso.size()), fondo = pronta.empty() ? 7 : 6;
+    for (int i = 0; i < na; ++i) metti('w', fosforo_, sx, y0 + PASSO * (fondo - (na - 1 - i)), avviso[static_cast<std::size_t>(i)], verde, Allinea::sinistra, COLONNA);
+    if (!pronta.empty()) metti('w', fosforo_, sx, y0 + PASSO * 7, pronta, chiaro, Allinea::sinistra, COLONNA);
     // una barra chiara sul bordo, alta quanto l'avviso: lo stacca dalle righe del tiro che gli stanno sopra (disegnata alla fine, con le icone)
-    hud_barra_avviso_ = na > 0 ? Rettangolo{r.x + 1, y0 + PASSO * (8 - na), 2, PASSO * na - 2} : Rettangolo{};
+    hud_barra_avviso_ = na > 0 ? Rettangolo{r.x + 1, y0 + PASSO * (fondo + 1 - na), 2, PASSO * na - 2} : Rettangolo{};
     // la frase della voce di bordo, finché si dice: l'ultima riga a destra, sotto la fine della fascia di ВС
     if (!hud_voce_.empty()) metti('v', fosforo_, dx, y0 + PASSO * 7, hud_voce_, chiaro, Allinea::destra, z.voce.w - 2);
 }
@@ -921,7 +923,12 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     // 0.77.1: un avviso lungo va a capo invece di uscire dai lati del vetro. 0.78 (D30): fra i due nastri. 0.80.1 (D33): nella sua zona, in basso
     // a sinistra, sedici lettere per riga e fino a cinque righe; l'ultima sta sull'ultima riga del vetro e le altre salgono. Lì non c'è la croce,
     // né il cerchio di ОПТ, né la fascia di ВС. Solo disegno, anche per i nastri di prima: il registro ha il testo intero
-    const std::vector<std::string> righe_dell_avviso = avviso.empty() ? std::vector<std::string>{} : righe_avviso_hud(avviso);
+    // 0.84.3 (regola radio_0843): chi annota può dare le sue righe corte, una o due (i segnali riconosciuti, la radio di soccorso), invece
+    // dell'a capo automatico che ne faceva quattro; e con la leva SOCCORSO su trasmissione l'ultima riga della zona è la frase pronta
+    // («121,5: WILCO»): l'avviso le sta sopra, in quattro righe al più
+    const std::string pronta = frase_pronta_hud();
+    const bool corte = regole_.radio_0843 && avviso_s_ > 0.0 && avviso == avviso_ && !avviso_breve_.empty();
+    const std::vector<std::string> righe_dell_avviso = avviso.empty() ? std::vector<std::string>{} : corte ? avviso_breve_ : pronta.empty() ? righe_avviso_hud(avviso) : righe_avviso(avviso, AVVISO_LETTERE, AVVISO_RIGHE - 1);
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
     t.imposta_ritaglio(r);
@@ -932,7 +939,7 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     if (regole_.aggancio_076) disegna_puntamento(t, cam, r, a, o);
     // tutte le righe al loro posto, zona per zona
     t.imposta_ritaglio(r);
-    impagina_hud(t, r, modo_testo, arma_testo, quarti, a_destra, righe_dell_avviso);
+    impagina_hud(t, r, modo_testo, arma_testo, quarti, a_destra, righe_dell_avviso, pronta);
     for (const NumeroScala& n : numeri_becc)
         if (const Rettangolo q = rettangolo_scritta(fosforo_, n.x, n.y, n.s, n.al); scritta_libera(q)) {
             fosforo_.disegna(t, n.x, n.y, n.s, verde, n.al);

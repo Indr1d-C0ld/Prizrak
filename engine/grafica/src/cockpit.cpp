@@ -331,6 +331,29 @@ void leva(Pennello& p, int x, const Riga& r, bool su, std::string_view alto = ""
     if (!basso.empty()) sotto(p, x, r, basso);
 }
 
+// Levetta a tre posizioni (0.84.3, la leva SOCCORSO): giù, al centro, su. La base e la corsa sono quelle della leva a due; i nomi delle tre
+// posizioni stanno a destra, uno per quota, e la leva punta quello scelto (al centro si vede solo il pomello). Il nome sta sopra, come per ogni
+// leva; sotto, che cosa comanda
+void leva_tre(Pennello& p, int x, const Riga& r, int posizione, const std::array<std::string_view, 3>& nomi, std::string_view alto = "", std::string_view basso = "") {
+    const int y = r.y, k = std::clamp(posizione, 0, 2);
+    p.disco(x, y, 4, NERI + 1);
+    p.cerchio(x, y, 4, NERI + 4);
+    if (k != 1) {
+        const int d = k == 2 ? -1 : 1;
+        p.riempi(x - 1, std::min(y, y + d * 9), 3, 10, NERI + 5);
+        p.disco(x, y + d * 9, 2, NERI + 7);
+    } else {
+        p.disco(x, y, 2, NERI + 7);
+    }
+    for (int i = 0; i < 3; ++i) {
+        const int qy = y + (1 - i) * 9;
+        p.linea(x + 6, qy, x + 7, qy, CREMA);   // la tacca
+        scritta(p, x + 10, qy - 3, nomi[static_cast<std::size_t>(i)], Allinea::sinistra);
+    }
+    if (!alto.empty()) sopra(p, x, r, alto);
+    if (!basso.empty()) sotto(p, x, r, basso);
+}
+
 // Selettore rotante a barra con le posizioni scritte attorno, sull'arco a ARCO_SELETTORE punti dal bordo. L'àncora di una posizione è il punto
 // dell'arco al suo angolo: la scritta ci comincia se sta a destra, ci finisce se sta a sinistra, ci sta centrata sopra se è in cima (entro 15°
 // dalla verticale), e in altezza scivola con l'angolo, tutta sopra l'àncora in cima e centrata ai fianchi. Il titolo va sulla linea di sotto
@@ -1125,7 +1148,10 @@ void console_sinistra(Pennello& p, const std::vector<std::pair<std::string, Rett
             display(p, x + 20, y + 28, 150, 14, s.radio_riga);
             selettore(p, x + 212, r, R_SELETTORE_GRANDE, {"1", "", "", "", "5", "", "", "", "", "10", "", "", "", "", "15", "", "", "", "", "20"}, s.posizione("canale"), "CANALE");
             selettore(p, x + 268, r, R_SELETTORE_GRANDE, {"0", "", "", "MAX"}, s.posizione("volume"), "VOLUME");
-            leva(p, x + 324, r, s.posizione("soccorso") != 0, "SOCCORSO", "ASCOLTO");
+            // 0.84.3: la leva SOCCORSO ha tre posizioni, spento, ascolto, ascolto e trasmissione (121,5 non è fra i venti canali: si sceglie qui).
+            // Per i nastri di prima resta la leva a due com'era
+            if (s.soccorso_due) leva(p, x + 324, r, s.posizione("soccorso") != 0, "SOCCORSO", "ASCOLTO");
+            else leva_tre(p, x + 324, r, s.posizione("soccorso"), {"SPE", "ASC", "TRASM"}, "SOCCORSO", "GUARDIA");
             leva(p, x + 372, r, s.posizione("silenzio") != 0, "SILENZIO", "RADIO", s.posizione("silenzio") != 0 ? Coperchio::aperto : Coperchio::chiuso);
             // l'autenticazione: quattro ruote, il lampo, e due spie. Il codice lo dà la carta del giorno
             scritta(p, x + 20, y + 49, "AUT.", Allinea::sinistra);
@@ -1664,7 +1690,7 @@ const std::vector<Cockpit::ElementoPannello>& Cockpit::elementi() {
         {"radio", "aut_spie", 144, 46, 28, 12},
         {"radio", "canale", 190, 28, 44, 44, T::rotante, 20, 0},
         {"radio", "volume", 246, 28, 44, 44, T::rotante, 4, 1},
-        {"radio", "soccorso", 308, 24, 32, 44, T::leva, 2, 1},
+        {"radio", "soccorso", 308, 24, 32, 44, T::leva, 3, 1},   // 0.84.3: spento, ascolto, ascolto e trasmissione; lo stesso rettangolo
         {"radio", "silenzio", 356, 14, 32, 54, T::leva, 2, 1},
         // F9
         {"navigazione_pnk", "nav_riga1", 16, 24, 168, 12},

@@ -347,7 +347,9 @@ TEST_CASE("pannelli scritte: la tabella dei comandi segue il disegno, e quella d
         CHECK(ora[i].id == allora[i].id);
         CHECK(ora[i].zona == allora[i].zona);
         CHECK(ora[i].tipo == allora[i].tipo);
-        CHECK(ora[i].posizioni == allora[i].posizioni);
+        // (0.84.3: la leva SOCCORSO ha una posizione in più, nello stesso rettangolo; per i nastri di prima resta a due)
+        if (ora[i].id == "soccorso") CHECK((ora[i].posizioni == 3 && allora[i].posizioni == 2));
+        else CHECK(ora[i].posizioni == allora[i].posizioni);
         CHECK(ora[i].iniziale == allora[i].iniziale);
         spostati += ora[i].x != allora[i].x || ora[i].y != allora[i].y || ora[i].w != allora[i].w || ora[i].h != allora[i].h;
     }

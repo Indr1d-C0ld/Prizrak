@@ -93,6 +93,7 @@ void VoloProva::riempi_comandi(StrumentiVolo& s) const {
     // la radio: il canale dal selettore, la frequenza ne segue
     char q[32];
     s.radio_riga = radio_riga();
+    s.soccorso_due = !regole_.radio_0843;
     std::snprintf(q, sizeof q, "COD %02o", static_cast<unsigned>(iff_codice_));
     s.iff_riga = q;
     const int sec = static_cast<int>(passi_ / 60);
@@ -496,7 +497,9 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
     for (const auto& e : Cockpit::elementi())
         if (e.id == p.id && e.posizioni > 0) {
             int& v = posizioni_[p.id];
-            v = e.tipo == T::leva ? 1 - v : std::clamp(v + static_cast<int>(p.valore), 0, e.posizioni - 1);
+            // 0.84.3: una leva con più di due posizioni (SOCCORSO) gira fra tutte a ogni clic; a regola spenta ha le due di prima
+            if (e.tipo == T::leva && e.posizioni > 2) v = regole_.radio_0843 ? (v + 1) % e.posizioni : (v != 0 ? 0 : 1);
+            else v = e.tipo == T::leva ? 1 - v : std::clamp(v + static_cast<int>(p.valore), 0, e.posizioni - 1);
             break;
         }
     const int verso = p.valore < 0.0 ? -1 : 1;
@@ -575,11 +578,19 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         if (radio_silenzio()) annota("RADIO: SILENZIO INSERITO, IL TASTO NON EMETTE");
         else {
             trasmette_fino_ = passi_ + 120;
-            // 0.84.2: con l'ascolto di soccorso inserito e un intercettore accanto, il tasto risponde a voce su 121,5 con la frase che la
-            // situazione chiede (WILCO, CAN NOT, MAYDAY); se no fa quello che ha sempre fatto, sul canale scelto
+            // 0.84.3 (regola radio_0843): lo decide la leva SOCCORSO. Su trasmissione il tasto parla su 121,5, sempre, con la frase che la
+            // situazione chiede (WILCO, CAN NOT, e in ogni altro caso MAYDAY); su ascolto o spenta parla sul canale scelto, sempre.
+            // 0.84.2 (a regola spenta): con l'ascolto di soccorso inserito e un intercettore accanto risponde su 121,5; se no sul canale scelto
             const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
             if (!risposta_soccorso(t_s, static_cast<double>(passi_) / 60.0)) radio_tasto(t_s, static_cast<double>(passi_) / 60.0);
         }
+    }
+    if (id == "soccorso" && regole_.radio_0843) {
+        // la leva dice dov'è: la posizione si legge sul pannello, e per quattro secondi anche sul vetro
+        static constexpr const char* LUNGA[3] = {"SOCCORSO: SPENTO, IL 121,5 NON SI ASCOLTA", "SOCCORSO: ASCOLTO DEL 121,5, INSIEME AL CANALE SCELTO", "SOCCORSO: ASCOLTO E TRASMISSIONE, IL TASTO 5 PARLA SU 121,5"};
+        static constexpr const char* CORTA[3] = {"SPENTO", "ASCOLTO", "TRASMISSIONE"};
+        const int k = radio_leva_soccorso();
+        annota(LUNGA[k], {"SOCCORSO 121,5:", CORTA[k]});
     }
     if (id == "man_campo") c.campo_ciclo = true;
     if (id == "localizz" && regole_.guidate_077) {
@@ -866,7 +877,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"man_freno", "TASTO 2, AEROFRENO: TENUTO W SI APRE, AL CLIC RESTA APERTO. SOPRA I 1000 KM/H L'ARIA LO CHIUDE. APERTO, LA FIRMA SALE"},
         {"man_bengala", "TASTO 3, BENGALA: UNA SALVA, SUBITO. DI NOTTE SI VEDE A 30 KM"},
         {"man_chaff", "TASTO 4, CHAFF: UNA SALVA, SUBITO. INGANNA CHI GUARDA IN DISTANZA, NON CHI FILTRA IN DOPPLER"},
-        {"man_radio", "TASTO 5, RADIO: EMETTE SUL CANALE SCELTO, SE LA LEVA SILENZIO È ABBASSATA. CHI ASCOLTA TI SENTE"},
+        {"man_radio", "TASTO 5, RADIO: EMETTE SUL CANALE SCELTO, SE LA LEVA SILENZIO È ABBASSATA; CON LA LEVA SOCCORSO SU TRASM PARLA SU 121,5. CHI ASCOLTA TI SENTE"},
         {"man_campo", "TASTO 6, CAMPO DELLA TORRETTA: IN CICLO, COME SULLA PAGINA TV"},
         {"pompa_acc", "POMPA D'ACCENSIONE: SERVE AL PULSANTE AVVIO"},
         {"avvio", "AVVIO: PROVA A RIACCENDERE IL MOTORE FERMO. VUOLE LA POMPA D'ACCENSIONE"},
@@ -884,7 +895,7 @@ std::string VoloProva::aiuto_comando(const std::string& id) {
         {"rossa", "LUCE ROSSA: 0 SPENTA, POI SEMPRE PIÙ FORTE. SI LEGGE LA CARTA, E FUORI SI VEDE MENO. COME J"},
         {"canale", "CANALE RADIO: I 20 DELLA SCHEDA. LA LISTA È SULLA PAGINA NAV, RAD"},
         {"volume", "VOLUME RADIO: A ZERO LA RADIO È SPENTA, E LA STRISCIA TACE"},
-        {"soccorso", "ASCOLTO DI SOCCORSO: ANCHE IL 121,5, INSIEME AL CANALE SCELTO"},
+        {"soccorso", "SOCCORSO, IL 121,5: SPE SPENTO; ASC ASCOLTO, INSIEME AL CANALE SCELTO; TRASM ASCOLTO, E IL TASTO 5 DELLE MANETTE PARLA LÌ"},
         {"silenzio", "SILENZIO RADIO: ALZATA, IL TASTO NON EMETTE. ABBASSATA, CHI ASCOLTA SENTE CHE QUALCUNO PREME"},
         {"nav_modo", "MODO DEL CALCOLATORE: NAV E ATT AL PROSSIMO PUNTO, RIT ALLA BASE: HUD, PAGINE E SAU IN ROTTA. ATT: L'ATTACCO SULL'HUD LO DECIDE IL SISTEMA D'ARMA"},
         {"pr_meno", "PR-: SCEGLIE IL PUNTO DI ROTTA PRECEDENTE, COME SEL SULLA PAGINA PIAN"},

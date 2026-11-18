@@ -60,10 +60,16 @@ std::unique_ptr<VoloProva> in_volo(double lat, double lon, double sul_terreno, d
     return v;
 }
 const ReazioneAerea::Caccia* della_coppia(const VoloProva& v, bool patto, bool capo) {
+    // (0.84.3: se le coppie alzate per lui sono più d'una, quella che gli sta accanto: dentro una missione la prima può essere già rientrata,
+    // e la prova guardava quella per tutto il volo)
+    const ReazioneAerea::Caccia* primo = nullptr;
     if (const ReazioneAerea* re = v.reazione())
         for (const auto& c : re->caccia())
-            if (c->patto == patto && c->capo == capo && c->pratica >= 0 && re->per_il_prizrak(c->pratica) && c->fase != ReazioneAerea::Fase::in_attesa) return c.get();
-    return nullptr;
+            if (c->patto == patto && c->capo == capo && c->pratica >= 0 && re->per_il_prizrak(c->pratica) && c->fase != ReazioneAerea::Fase::in_attesa) {
+                if (c->fase == ReazioneAerea::Fase::scorta) return c.get();
+                if (!primo) primo = c.get();
+            }
+    return primo;
 }
 std::string storia(const VoloProva& v, int id = 1) {
     std::string s;
@@ -94,6 +100,7 @@ bool nel_registro(const VoloProva& v, const std::string& s) {
 }
 // PRIZRAK_FOTO_0842=cartella (o PRIZRAK_FOTO_0841): le istantanee della consegna, dalla vista di prova (solo disegno)
 const char* cartella_foto() {
+    if (const char* c = std::getenv("PRIZRAK_FOTO_0843")) return c;
     const char* c = std::getenv("PRIZRAK_FOTO_0842");
     return c ? c : std::getenv("PRIZRAK_FOTO_0841");
 }
@@ -188,6 +195,12 @@ struct Copione {
     double faro_gradi = -1.0;       // se positivo, il mezzo cono del faro dei caccia (numero forzato, solo per la prova)
     int dondolio_passi = 90;        // quanti passi per parte nel dondolio del pilota (un aereo lento rolla piano)
     const char* foto_segnale = nullptr;   // la cabina con la riga del segnale riconosciuto
+    // --- 0.84.3 ---
+    int leva_soccorso = 2;          // dove sta la leva SOCCORSO quando si preme il tasto della radio: 2 ascolto e trasmissione, 1 ascolto, 0 spento
+    bool radio_all_arrivo = false;  // col caccia accanto, prima della serie 1: il tasto della radio (da soli si può dire solo MAYDAY)
+    bool radio_due_volte = false;   // cinque secondi dopo, il tasto un'altra volta
+    const char* foto_pronta = nullptr;   // la cabina con la frase pronta, prima di premere il tasto
+    double dopo_radio_s = -1.0;     // se positivo, la prova finisce tanti secondi dopo il tasto della radio
 };
 struct Esito {
     bool arrivato = false, serie1 = false, visto_dondolio = false, riferito = false, richiamo = false, serie2 = false, serie3 = false, raffica = false, ordine = false, sparato = false, riconosciuto = false;
@@ -228,7 +241,7 @@ Esito scambio(const Copione& k, ScenaMissione* m = nullptr, RegistroComandi* reg
     if (k.esercitazione != 0) v.prova_esercitazione(k.esercitazione);
     if (k.visibilita_m > 0.0) v.prova_visibilita(k.visibilita_m);
     bool tempi_messi = false, radio_fatta = false, ripensato = false, codice_mandato = false, fotografato_segnale = false;
-    int luci_pista_da = -1, radio_da = -1;
+    int luci_pista_da = -1, radio_da = -1, radio_n = -1000;
     bool quota_bassa_presa = false;
     int lento_da = -1, circuito_fase = 0;
     double circuito_lato = 0.0;
@@ -369,8 +382,10 @@ Esito scambio(const Copione& k, ScenaMissione* m = nullptr, RegistroComandi* reg
             if (k.foto_segnale && !fotografato_segnale && nel_registro(v, "SEGNALE: NON POSSO ESEGUIRE")) fotografato_segnale = true, foto_cabina(v, k.foto_segnale);
             // la risposta a voce: la leva SILENZIO giù, e il tasto 5 delle manette. Nessun tasto nuovo
             if ((k.radio_seguendo && radio_da >= 0 && n >= radio_da && !radio_fatta) || (k.radio_dopo_luci && luci_da == -2 && !radio_fatta)) {
-                radio_fatta = true;
+                radio_fatta = true, radio_n = n;
                 v.radio_leve(true, false, 2);
+                v.prova_leva_soccorso(k.leva_soccorso);   // 0.84.3: è la leva SOCCORSO a dire dove parla il tasto
+                if (k.foto_pronta) foto_cabina(v, k.foto_pronta);
                 ComandiBanco z;
                 v.prova_comando("man_radio", z);
             }
@@ -482,6 +497,23 @@ Esito scambio(const Copione& k, ScenaMissione* m = nullptr, RegistroComandi* reg
                 becc_prima = v.aereo().beccheggio();
             }
         }
+        // --- 0.84.3 ---
+        // col caccia accanto, prima che faccia la serie 1: leva SOCCORSO su trasmissione, SILENZIO giù, e il tasto 5 delle manette
+        if (k.radio_all_arrivo && !radio_fatta && accanto && c->serie1 < 1 && c->sul_posto) {
+            if (radio_da < 0) radio_da = n + 180;
+            if (n >= radio_da) {
+                radio_fatta = true, radio_n = n;
+                v.radio_leve(true, false, 2);
+                v.prova_leva_soccorso(k.leva_soccorso);
+                if (k.foto_pronta) foto_cabina(v, k.foto_pronta);
+                ComandiBanco z;
+                v.prova_comando("man_radio", z);
+            }
+        }
+        if (k.radio_due_volte && radio_fatta && n == radio_n + 300) {
+            ComandiBanco z;
+            v.prova_comando("man_radio", z);
+        }
         // --- 0.84.2 ---
         // il codice giusto mandato col caccia accanto, quando i nostri lo richiedono di nuovo
         if (k.codice_accanto && accanto && !codice_mandato && v.autenticazione().in_richiesta()) {
@@ -509,6 +541,7 @@ Esito scambio(const Copione& k, ScenaMissione* m = nullptr, RegistroComandi* reg
         if (v.patto() && !v.patto()->armi().fuoco().empty()) r.sparato = true;
         if (v.fermo() != VoloProva::Fermo::no) r.a_terra = true, r.fermo = v.fermo();
         if (k.fino_a && n % 60 == 0 && !finita) finita = nel_verbale(v, k.fino_a);
+        if (k.dopo_radio_s > 0.0 && radio_fatta && n > radio_n + static_cast<int>(k.dopo_radio_s * 60.0)) break;
         // dopo la fine (il richiamo, il primo colpo, l'atterraggio, la riga cercata), ancora un poco e basta
         if ((!k.fino_a && (r.riconosciuto || r.sparato)) || r.a_terra || finita) {
             if (++dopo > static_cast<int>(k.dopo_s * 60.0)) break;
@@ -1405,4 +1438,103 @@ TEST_CASE("segnali 0.84.2 nel volo, Patto: il circuito dietro al caccia volato d
     CHECK_FALSE(nel_verbale(*r.v, "gira sul campo e non atterra"));
     CHECK_FALSE(r.raffica);
     CHECK_FALSE(r.sparato);
+}
+
+// Correzione 0.84.3 (regola radio_0843): la radio di soccorso sul pannello, coi caccia accanto. La leva SOCCORSO su trasmissione e il tasto 5
+// delle manette: la frase la sceglie il gioco, e fuori dai tre casi della 0.84.2 è MAYDAY. Le prove senza intercettori, la leva e la cabina
+// stanno in prove_radio_0843.cpp
+TEST_CASE("radio 0.84.3 nel volo, NATO: MAYDAY per radio col caccia accanto, prima della serie 1: lo sente, vale come «emergenza»; il tasto premuto due volte lo dice una volta") {
+    Copione k;
+    k.patto = false, k.dondola = false, k.segue = false, k.radio_all_arrivo = true, k.radio_due_volte = true, k.tempi_arrivo = IN_FRETTA;
+    k.foto_pronta = "cabina_frase_pronta_mayday";
+    k.dopo_radio_s = 60.0;
+    const Esito r = scambio(k);
+    INFO("la storia dei caccia:" << r.storia << "\n  il verbale:" << r.verbale << "\n  in cuffia: " << r.sentite);
+    std::printf("  0.84.3, NATO, MAYDAY per radio:%s\n", r.verbale.c_str());
+    REQUIRE(r.arrivato);
+    REQUIRE_FALSE(r.schiantato);
+    REQUIRE(r.v->regole().radio_0843);
+    // nessun segnale dato e nessuna serie 1 da seguire: la frase è MAYDAY
+    CHECK(nel_registro(*r.v, "RADIO 121,5: MAYDAY, MAYDAY"));
+    CHECK(nel_verbale(*r.v, "Prizrak: risponde per radio su 121,5: «MAYDAY, MAYDAY»", "l'ha sentito"));
+    // la seconda volta non si ridice: una riga sola nel verbale, e la cabina lo dice
+    CHECK(nel_registro(*r.v, "RADIO 121,5: «MAYDAY, MAYDAY» GIÀ DETTO"));
+    int dette = 0;
+    for (const RigaVerbale& q : r.v->verbale_segnali()) dette += q.testo().find("«MAYDAY, MAYDAY»") != std::string::npos;
+    CHECK(dette == 1);
+    // è un'emissione: il caccia l'ha sentita, e le stazioni a terra l'hanno registrata. Chi la sente e che cosa ne segue: come nella 0.84.2
+    CHECK(r.v->prove().ha_chiave("radio:soccorso"));
+    CHECK(r.v->prove().ha(4, ParteProva::nato));
+    CHECK_FALSE(r.sparato);
+}
+
+TEST_CASE("radio 0.84.3 nel volo, NATO: con la leva SOCCORSO su ascolto e il caccia accanto il tasto 5 parla sul canale scelto: su 121,5 non esce niente, e il caccia non ha una risposta") {
+    Copione k;
+    k.patto = false, k.dondola = false, k.radio_seguendo = true, k.leva_soccorso = 1, k.tempi_arrivo = IN_FRETTA;
+    k.dopo_radio_s = 40.0;
+    const Esito r = scambio(k);
+    INFO("la storia dei caccia:" << r.storia << "\n  il verbale:" << r.verbale << "\n  in cuffia: " << r.sentite);
+    std::printf("  0.84.3, NATO, leva su ascolto:%s\n", r.verbale.c_str());
+    REQUIRE(r.arrivato);
+    REQUIRE_FALSE(r.schiantato);
+    CHECK(r.serie1);
+    // nella 0.84.2, qui, il tasto avrebbe detto WILCO su 121,5 (la condizione nascosta): ora decide la leva
+    CHECK_FALSE(nel_registro(*r.v, "RADIO 121,5"));
+    CHECK_FALSE(nel_verbale(*r.v, "risponde per radio"));
+    CHECK_FALSE(r.v->prove().ha_chiave("radio:soccorso"));
+    CHECK_FALSE(r.v->prove().ha_chiave("segnali:radio"));
+    CHECK(r.v->frase_pronta_hud().empty());
+    // e il tasto ha emesso lo stesso, sul canale scelto: la spia TRASMISSIONE si è accesa
+    CHECK(r.v->radio_leva_soccorso() == 1);
+}
+
+TEST_CASE("radio 0.84.3 nel volo, NATO, dentro una missione: WILCO per radio col caccia che guida, e la pagina VERBALE del debriefing lo dice sentito") {
+    // «Occhio spento» con l'ora di partenza alle undici, il volo spostato sull'Hunsrück: la prova che nella 0.84.2 non finiva
+    std::string missione;
+    {
+        std::ifstream f(DATI + "/missioni/occhio_spento.toml");
+        std::stringstream b;
+        b << f.rdbuf();
+        missione = b.str();
+        const std::string notte = "ora_partenza = [23, 10, 0]";
+        const auto dove = missione.find(notte);
+        REQUIRE(dove != std::string::npos);
+        missione.replace(dove, notte.size(), "ora_partenza = [11, 0, 0]");
+    }
+    const std::string file = (std::filesystem::temp_directory_path() / "prizrak_prova_radio_0843.toml").string();
+    {
+        std::ofstream f(file);
+        f << missione;
+    }
+    ScenaMissione m(DATI, file);
+    regole_di_prova(m.opzioni_gioco().regole, true);
+    ComandiBanco via;
+    via.conferma = true;
+    m.passo(via, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+    Copione k;
+    k.patto = false, k.dondola = false, k.radio_seguendo = true, k.tempi_arrivo = IN_FRETTA;
+    k.foto_pronta = "cabina_frase_pronta";
+    k.fino_a = "risponde per radio";
+    k.dopo_s = 20.0;
+    const Esito r = scambio(k, &m);
+    INFO("la storia dei caccia:" << r.storia << "\n  il verbale:" << r.verbale);
+    std::printf("  0.84.3, NATO in missione, WILCO:%s\n", r.verbale.c_str());
+    REQUIRE(r.arrivato);
+    CHECK(nel_registro(*r.v, "RADIO 121,5: WILCO, WILCO"));
+    CHECK(nel_verbale(*r.v, "Prizrak: risponde per radio su 121,5: «WILCO, WILCO»", "l'ha sentito"));
+    CHECK(nel_verbale(*r.v, "Vale come il dondolio"));
+    CHECK(r.v->prove().ha_chiave("radio:soccorso"));
+    ComandiBanco fine;
+    fine.fine_missione = true;
+    m.passo(fine, DT);
+    for (int i = 0; i < 600 && m.fase() == ScenaMissione::Fase::volo; ++i) m.passo({}, DT);
+    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+    bool nel_verbale_del_debriefing = false;
+    for (const auto& e : m.missione().cronologia(m.volo())) nel_verbale_del_debriefing = nel_verbale_del_debriefing || (e.testo.rfind("Verbale. ", 0) == 0 && e.testo.find("WILCO, WILCO") != std::string::npos && e.testo.find("l'ha sentito") != std::string::npos);
+    CHECK(nel_verbale_del_debriefing);
+    m.pagina_debriefing(ScenaMissione::PAGINE_DEBRIEFING - 1);
+    Tela t;
+    m.disegna(t, 0.0, {});
+    if (const char* dove = cartella_foto()) t.salva_bmp(std::string(dove) + "/debriefing_verbale_wilco_sentito.bmp", m.palette());
 }

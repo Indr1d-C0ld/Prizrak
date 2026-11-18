@@ -373,9 +373,10 @@ TEST_CASE("cockpit col mouse: chi non ha un sistema dietro si muove e resta dov'
             CAPTURE(e.id);
             const int prima = v.posizione_comando(e.id);
             if (e.tipo == T::leva) {
+                // (0.84.3: una leva con tre posizioni, SOCCORSO, gira fra tutte: tanti clic quante posizioni e torna dov'era)
                 v.passo(clic(z.x + e.x + e.w / 2, z.y + e.y + e.h / 2), DT);
-                CHECK(v.posizione_comando(e.id) == 1 - prima);
-                v.passo(clic(z.x + e.x + e.w / 2, z.y + e.y + e.h / 2), DT);
+                CHECK(v.posizione_comando(e.id) == (e.posizioni > 2 ? (prima + 1) % e.posizioni : 1 - prima));
+                for (int i = 1; i < std::max(e.posizioni, 2); ++i) v.passo(clic(z.x + e.x + e.w / 2, z.y + e.y + e.h / 2), DT);
                 CHECK(v.posizione_comando(e.id) == prima);
             } else {
                 // a destra del centro avanti, a sinistra indietro; ai fine corsa si ferma

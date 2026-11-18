@@ -17,6 +17,7 @@ namespace prizrak {
 
 enum class Gesto : std::uint8_t { nessuno, dondolio, luci_regolari, luci_irregolari, luci_confuse, carrello_giu, carrello_su };
 const char* nome_gesto(Gesto g);
+std::vector<std::string> righe_segnale_cabina(Gesto g);   // 0.84.3: la stessa riga per l'HUD, su una o due righe di sedici lettere al più
 const char* nome_segnale_cabina(Gesto g);   // 0.84.2: la riga che dice al pilota che cosa il gioco ha riconosciuto; vuota per il carrello
 
 namespace segnali {

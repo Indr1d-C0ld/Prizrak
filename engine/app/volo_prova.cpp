@@ -1777,6 +1777,7 @@ void VoloProva::riparti() {
     gesti_.azzera(), verbale_note_.clear(), osservati_.clear();
     torre_vista_ = false, terra_sa_ = true, terra_sa_fatto_ = false, piste_date_ = false;
     segnale_dato_ = radio_soccorso_ = radio_dette_ = 0, serie1_date_.clear();
+    accanto_prima_ = false;
     prossimo_lampo_s_ = 0.0;
     rm_modo_ = RmModo::gotov, rm_scala_ = 1, rm_verso_ = 1, rm_tilt_ = 2.0, rm_az_ = 0.0, rm_stretto_ = false;
     for (auto& r : rm_eco_) r.fill(0);
@@ -1990,6 +1991,12 @@ void VoloProva::annota(const std::string& riga) {
     else if (ha("LANCIO") && !ha("LANCIO NEGATO")) suono("lancio", 0.3);   // un lancio negato non fa rumore (0.77)
     avviso_ = riga;
     avviso_s_ = 4.0;
+    avviso_breve_.clear();
+}
+
+void VoloProva::annota(const std::string& riga, std::vector<std::string> breve) {
+    annota(riga);
+    avviso_breve_ = std::move(breve);
 }
 
 void VoloProva::imposta_rotta(std::vector<Punto> rotta, double raggio_m) {
