@@ -575,7 +575,10 @@ void VoloProva::usa_comando_pannello(const Cockpit::ComandoPannello& p, ComandiB
         if (radio_silenzio()) annota("RADIO: SILENZIO INSERITO, IL TASTO NON EMETTE");
         else {
             trasmette_fino_ = passi_ + 120;
-            radio_tasto((cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, static_cast<double>(passi_) / 60.0);
+            // 0.84.2: con l'ascolto di soccorso inserito e un intercettore accanto, il tasto risponde a voce su 121,5 con la frase che la
+            // situazione chiede (WILCO, CAN NOT, MAYDAY); se no fa quello che ha sempre fatto, sul canale scelto
+            const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+            if (!risposta_soccorso(t_s, static_cast<double>(passi_) / 60.0)) radio_tasto(t_s, static_cast<double>(passi_) / 60.0);
         }
     }
     if (id == "man_campo") c.campo_ciclo = true;

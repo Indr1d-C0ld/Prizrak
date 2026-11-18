@@ -29,6 +29,10 @@ struct BaseMilitare {
     std::string id, nome;
     double x = 0, y = 0, z = 0, pista_deg = 0;
     bool patto = false;
+    // 0.84.2: dove sta e com'è orientata la pista disegnata nel mondo, se i dati di prima dicevano altro (Köthen: 900 m e 20° di differenza
+    // dai luoghi). Vale solo quando chi vola lo chiede (regola segnali_0842): CalendarioAereo::correggi_basi
+    bool ha_corretta = false, corretta = false;
+    double x_c = 0, y_c = 0, z_c = 0, pista_c = 0, x_0 = 0, y_0 = 0, z_0 = 0, pista_0 = 0;
 };
 
 struct AeroportoRete {
@@ -131,6 +135,10 @@ public:
     double militari() const { return militari_x_; }
     void rifai() { genera(giorno_, seme_, scala_, imprevisti_x_, sotto_minimi_, militari_x_); }
     const std::vector<BaseMilitare>& basi() const { return basi_; }
+    // 0.84.2 (regola segnali_0842): le basi che hanno una posizione corretta (militari.toml: lat_0842, lon_0842, pista_0842) la prendono, o
+    // tornano a quella di prima. Di serie, appena caricato, valgono quelle di prima. Poi va rifatto il calendario (genera)
+    void correggi_basi(bool si);
+    bool basi_corrette() const { return basi_corrette_; }
     int indice_base(const std::string& id) const;
     int indice_tipo(const std::string& id) const;
     void chiudi_su(VoloCalendario& v, double t, int aeroporto) const;   // da lì va dritto a quell'aeroporto, e atterra
@@ -201,6 +209,7 @@ private:
     void prepara_militare(VoloCalendario& v, const MissioneMilitare& m, std::uint64_t h) const;
     void abort_militare(VoloCalendario& v, double t) const;   // un guasto: da lì dritto alla sua base
     std::vector<BaseMilitare> basi_;
+    bool basi_corrette_ = false;
     std::vector<MissioneMilitare> missioni_;
     std::vector<std::array<double, 2>> confine_;   // la linea, senza la chiusura verso est
     double militari_x_ = 0.0;

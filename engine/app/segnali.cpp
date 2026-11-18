@@ -62,10 +62,77 @@ Gesto GestiPilota::passo(double t, double rollio_gradi, bool luci, bool carrello
     return g;
 }
 
+// 0.84.2: lo stesso, più severo col dondolio e più comodo con le luci
+Gesto GestiPilota::passo(double t, double rollio_gradi, double prua_gradi, unsigned luci, bool carrello) {
+    if (!severo_) return passo(t, rollio_gradi, luci != 0, carrello);
+    if (primo_) {
+        primo_ = false, maschera_ = luci, luci_ = luci != 0, carrello_ = carrello;
+        return Gesto::nessuno;
+    }
+    Gesto g = Gesto::nessuno;
+    // --- il dondolio: tre lati alternati oltre l'ampiezza, a ritmo, attorno alle ali in piano, tornando in piano, senza cambiare prua ---
+    const int s = rollio_gradi > DONDOLIO_AMPIEZZA_GRADI ? 1 : rollio_gradi < -DONDOLIO_AMPIEZZA_GRADI ? -1 : 0;
+    // chi resta inclinato da quella parte (una virata) non ricomincia a contare finché non passa dall'altra; chi è in piano ricomincia da capo
+    const auto lascia = [&] { lati_ = 0, lato_ = s; };
+    if (lati_ > 0) {
+        rollio_max_ = std::max(rollio_max_, rollio_gradi), rollio_min_ = std::min(rollio_min_, rollio_gradi);
+        if (std::abs(std::remainder(prua_gradi - prua0_, 360.0)) > DONDOLIO_PRUA_MAX_GRADI) lascia();   // sta virando
+        else if (t - t_lato_ > DONDOLIO_RITMO_S) lascia();                                          // troppo piano: una virata e poi un'altra
+    }
+    if (s != 0 && s != lato_) {
+        if (lati_ == 0) prua0_ = prua_gradi, rollio_max_ = rollio_min_ = rollio_gradi;
+        ++lati_, lato_ = s, t_lato_ = t;
+    }
+    if (lati_ >= DONDOLIO_LATI && std::abs(rollio_gradi) < DONDOLIO_PIANO_GRADI) {
+        // tornato in piano dopo il terzo lato: è un dondolio se stava attorno alle ali in piano (non dentro una virata)
+        // e se alla fine la prua è quella di prima (un aereo lento e pesante, dondolando, la muove di più: conta dove finisce)
+        if (std::abs((rollio_max_ + rollio_min_) * 0.5) <= DONDOLIO_CENTRO_GRADI && std::abs(std::remainder(prua_gradi - prua0_, 360.0)) <= DONDOLIO_PRUA_GRADI) g = Gesto::dondolio, t_dondolio_ = t;
+        lati_ = 0, lato_ = 0;
+    }
+    // --- le luci: ogni gruppo che si accende o si spegne è un cambio. Sette intervalli, la mediana, e quanti le stanno vicino ---
+    if (luci != maschera_) {
+        maschera_ = luci;
+        const double dt = t - t_luci_;
+        t_luci_ = t;
+        if (dt > LUCI_PAUSA_0842_S) {
+            lampi_ = 0, detto_ = false;
+        } else if (!detto_) {
+            if (lampi_ < 7) intervalli_[lampi_] = dt;
+            ++lampi_;
+            if (lampi_ >= 2 * LUCI_CICLI - 1) {
+                detto_ = true;
+                double v[7];
+                std::copy(intervalli_, intervalli_ + 7, v);
+                std::sort(v, v + 7);
+                int vicini = 0;
+                for (const double d : v) vicini += d >= v[3] / LUCI_BANDA && d <= v[3] * LUCI_BANDA ? 1 : 0;
+                g = vicini >= LUCI_REGOLARI_MIN ? Gesto::luci_regolari : vicini <= LUCI_IRREGOLARI_MAX && v[6] / std::max(v[0], 1e-3) >= LUCI_IRREGOLARE ? Gesto::luci_irregolari : Gesto::luci_confuse;
+            }
+        }
+    }
+    luci_ = luci != 0;
+    if (carrello != carrello_) {
+        carrello_ = carrello;
+        g = carrello ? Gesto::carrello_giu : Gesto::carrello_su;
+    }
+    return g;
+}
+
+const char* nome_segnale_cabina(Gesto g) {
+    switch (g) {
+        case Gesto::dondolio: return "SEGNALE: DONDOLIO DELLE ALI";
+        case Gesto::luci_regolari: return "SEGNALE: NON POSSO ESEGUIRE (LUCI A RITMO REGOLARE)";
+        case Gesto::luci_irregolari: return "SEGNALE: EMERGENZA (LUCI A RITMO IRREGOLARE)";
+        case Gesto::luci_confuse: return "SEGNALE LUCI: RITMO NON CHIARO, RIFARE DOPO UNA PAUSA";
+        default: return "";
+    }
+}
+
 std::uint64_t GestiPilota::impronta() const {
     std::uint64_t h = 1469598103934665603ull;
     const auto m = [&h](std::uint64_t v) { h = (h ^ v) * 1099511628211ull; };
     m(static_cast<std::uint64_t>(segno_ + 2)), m(static_cast<std::uint64_t>(lampi_)), m(luci_ ? 1 : 0), m(carrello_ ? 1 : 0);
+    if (severo_) m(static_cast<std::uint64_t>(lati_)), m(static_cast<std::uint64_t>(lato_ + 2)), m(maschera_);
     return h;
 }
 
@@ -129,7 +196,8 @@ Lettura leggi_gesto(const Sguardo& s) {
 std::string RigaVerbale::testo() const {
     if (nota) return chi + ": " + gesto;
     std::string r = (del_caccia ? chi : std::string("Prizrak")) + ": " + gesto + ". ";
-    if (del_caccia) r += visto ? "Si vedeva dalla cabina" : std::string("Dalla cabina non si vedeva: ") + perche;
+    if (per_radio) r += visto ? chi + " l'ha sentito" : chi + " non l'ha sentito: " + perche;
+    else if (del_caccia) r += visto ? "Si vedeva dalla cabina" : std::string("Dalla cabina non si vedeva: ") + perche;
     else r += visto ? (capito ? chi + " l'ha visto e capito" : chi + " l'ha visto e non l'ha capito: " + perche) : chi + " non l'ha visto: " + perche;
     if (!seguito.empty()) r += ". " + seguito;
     return r;

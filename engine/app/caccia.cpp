@@ -125,7 +125,7 @@ double ReazioneAerea::caso(std::uint64_t a, std::uint64_t b) const {
 void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& lista, bool notte) {
     for (const Sospetto& s : lista) {
         // con la tensione alta si guarda prima: i falsi allarmi costano meno di una sorpresa
-        const double eta = tensione_ >= 1.0 ? ETA_MINIMA_S / 3.0 : ETA_MINIMA_S;
+        const double eta = (tensione_ >= 1.0 ? ETA_MINIMA_S / 3.0 : ETA_MINIMA_S) * prova_tempi_;
         bool gia_sua = false;
         if (correzioni_0821_) {
             // 0.82.1: il quadro ha perso la traccia e ne ha una nuova lì vicino, con un altro numero. Per chi guida è la stessa: la pratica passa al numero
@@ -176,7 +176,7 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
             Pratica q;
             q.numero = s.numero, q.patto = patto, q.id_vero = s.id_vero;
             const double u = caso(static_cast<std::uint64_t>(s.numero) + (patto ? 5000 : 0), 1);
-            q.t_ordine = t + (patto ? ORDINE_PATTO_S + ORDINE_PATTO_PIU_S * u : ORDINE_NATO_S + ORDINE_NATO_PIU_S * u) * (tensione_ >= 2.0 ? 0.5 : 1.0);
+            q.t_ordine = t + (patto ? ORDINE_PATTO_S + ORDINE_PATTO_PIU_S * u : ORDINE_NATO_S + ORDINE_NATO_PIU_S * u) * (tensione_ >= 2.0 ? 0.5 : 1.0) * prova_tempi_;
             q.t_gci = t;
             pratiche_.push_back(q);
             p = &pratiche_.back();
@@ -223,7 +223,7 @@ void ReazioneAerea::scegli_sito(Pratica& p, double t, bool notte) {
     const SitoAllarme& s = siti_[static_cast<std::size_t>(scelto)];
     const BaseMilitare& b = calendario_->basi()[static_cast<std::size_t>(s.base)];
     // più coppie in Stufe I, piloti in cabina: 2 minuti invece di 5 (§3.8, §8.1). STIMA
-    const double pronto = (notte ? s.pronto_notte_s : s.pronto_s) * (tensione_ >= 1.0 ? 0.5 : 1.0);
+    const double pronto = (notte ? s.pronto_notte_s : s.pronto_s) * (tensione_ >= 1.0 ? 0.5 : 1.0) * prova_tempi_;
     fatti_.push_back({FattoCaccia::Tipo::ordine, t, s.nominativo, (p.patto ? "numero di combattimento alla traccia: decollano da " : "Alpha scramble: decollano da ") + b.nome, p.id_vero});
     const int pratica = static_cast<int>(&p - pratiche_.data());
     for (int i = 0; i < 2; ++i) {
@@ -571,10 +571,17 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                         double dm = 15000.0;
                         for (const TracciaRadar& q : viste)
                             if (q.codice < 0 && std::hypot(q.x - mira_x, q.y - mira_y) < dm) dm = std::hypot(q.x - mira_x, q.y - mira_y), meglio = &q;
+                        // 0.84.2: chi si stava avvicinando in coda col solo radar e resta senza il contatto per qualche secondo l'ha perso
+                        if (segnali_0842_ && c.radar_vicino_detto) {
+                            if (meglio) c.t_radar_perso = -1.0;
+                            else if (c.t_radar_perso < 0.0) c.t_radar_perso = t;
+                            else if (t - c.t_radar_perso > ns_.radar_perso_s) radar_fallito(c, p, t, "ha perso il contatto radar mentre si avvicinava in coda: lo riferisce e torna alla guida da terra", ", CONTATTO PERSO, NON L'HO VISTO", ", CONTACT LOST, NO VISUAL");
+                        }
                         if (meglio) {
                             mira_x = meglio->x, mira_y = meglio->y, mira_z = meglio->z;
                             // 0.84.1 (D63): di notte, col solo contatto radar, il capo non gli passa accanto senza vederlo: si mette in coda alla traccia
-                            if (segnali_ && notte && c.capo && !k.elicottero && std::hypot(meglio->x - c.x, meglio->y - c.y) < ns_.radar_vicino_m) radar_vicino = true;
+                            // (0.84.2: non subito dopo un tentativo fallito)
+                            if (segnali_ && notte && c.capo && !k.elicottero && std::hypot(meglio->x - c.x, meglio->y - c.y) < ns_.radar_vicino_m && !(segnali_0842_ && t < c.t_radar_riprova)) radar_vicino = true;
                             if (!c.contatto_radar && c.capo) {
                                 c.contatto_radar = true;
                                 fatti_.push_back({FattoCaccia::Tipo::radar, t, c.nominativo, "contatto sul radar di bordo a " + std::to_string(static_cast<int>(std::lround(std::hypot(meglio->x - c.x, meglio->y - c.y) / 1000.0))) + " km", p.id_vero});
@@ -601,8 +608,17 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                     // distanza (quella del bersaglio la sa da terra): finisce in coda a mezzo chilometro. Accende un faro e lo riferisce: da lì, se il
                     // bersaglio gli sta nel fascio, lo vede
                     hdg = std::atan2(mira_x - c.x, mira_y - c.y) / G;
-                    v_va = std::clamp(std::hypot(p.vx, p.vy) + (std::hypot(mira_x - c.x, mira_y - c.y) - ns_.radar_coda_m) / 8.0, v_min, k.tas_ms * 1.3);
-                    if (!c.radar_vicino_detto) {
+                    // 0.84.2: il faro arriva fin dove la visibilità lo lascia arrivare, e in coda ci si mette più vicini di così; ma a un aereo
+                    // che non si vede non ci si mette addosso: se il fascio è più corto di quel minimo, non si può fare
+                    const double portata = segnali_0842_ ? std::min(ns_.vista_faro_m, ns_.faro_visibilita * visibilita_m) : ns_.vista_faro_m;
+                    const double coda = segnali_0842_ ? std::min(ns_.radar_coda_m, 0.7 * portata) : ns_.radar_coda_m;
+                    v_va = std::clamp(std::hypot(p.vx, p.vy) + (std::hypot(mira_x - c.x, mira_y - c.y) - coda) / 8.0, v_min, k.tas_ms * 1.3);
+                    if (segnali_0842_ && coda < ns_.coda_minima_m) {
+                        radar_fallito(c, p, t, "ha il contatto radar, ma con questa visibilità il faro non arriva a un aereo spento senza andargli addosso: non si avvicina, lo riferisce", ", CONTATTO RADAR, VISIBILITÀ SCARSA, NON POSSO AVVICINARMI", ", RADAR CONTACT, UNABLE TO CLOSE, POOR VISIBILITY");
+                    } else if (segnali_0842_ && c.radar_vicino_detto && t - c.t_radar_vicino > ns_.radar_coda_s) {
+                        radar_fallito(c, p, t, "in coda col solo radar da due minuti senza trovarlo nel fascio del faro: lo riferisce e torna alla guida da terra", ", NON LO TROVO, È SPENTO", ", NO VISUAL, HE IS BLACKED OUT");
+                    } else if (!c.radar_vicino_detto) {
+                        c.t_radar_vicino = t, c.t_radar_perso = -1.0;
                         c.radar_vicino_detto = true, c.faro = true;
                         fatti_.push_back({FattoCaccia::Tipo::radar, t, c.nominativo, "ha il contatto radar e non lo vede: accende il faro, si avvicina in coda e lo riferisce", p.id_vero});
                         FraseCaccia f;
@@ -633,7 +649,16 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                 const bool e_lui = vero->id == 1;
                 double luce = !notte ? VISTA_GIORNO_M : (e_lui && !bersaglio_acceso ? VISTA_NOTTE_SPENTO_M : VISTA_NOTTE_ACCESO_M);
                 // 0.84.1 (D63): nel fascio del faro lo si vede anche spento. E il gregario, di notte, sta col capo che lo vede
-                if (segnali_ && notte && c.faro && std::abs(angolo(std::atan2(dx, dy) / G - c.prua)) < ns_.faro_gradi) luce = std::max(luce, ns_.vista_faro_m);
+                if (segnali_ && !segnali_0842_ && notte && c.faro && std::abs(angolo(std::atan2(dx, dy) / G - c.prua)) < ns_.faro_gradi) luce = std::max(luce, ns_.vista_faro_m);
+                if (segnali_0842_ && notte && c.faro) {
+                    // 0.84.2: il fascio arriva fin dove la visibilità lo lascia arrivare (in foschia si disperde), e un aereo spento va tenuto nel
+                    // fascio qualche secondo prima che l'occhio lo trovi
+                    const double portata = std::min(ns_.vista_faro_m, ns_.faro_visibilita * visibilita_m);
+                    const bool nel_fascio = std::abs(angolo(std::atan2(dx, dy) / G - c.prua)) < ns_.faro_gradi && d < portata && d >= luce;
+                    if (!nel_fascio) c.t_faro_dentro = -1.0;
+                    else if (c.t_faro_dentro < 0.0) c.t_faro_dentro = t;
+                    else if (t - c.t_faro_dentro >= ns_.faro_trova_s) luce = portata;
+                }
                 bool col_capo = false;
                 if (segnali_ && notte && !c.capo)
                     for (const auto& q : caccia_) col_capo = col_capo || (q->capo && q->pratica == c.pratica && q->patto == c.patto && q->fase == Fase::scorta && d < 3000.0);
@@ -643,6 +668,8 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                     if (segnali_) c.atto = p.rifiuto ? Caccia::Atto::avvisi : Caccia::Atto::arrivo, c.t_atto = t, c.sul_posto = false;
                     if (c.capo) {
                         fatti_.push_back({FattoCaccia::Tipo::in_vista, t, c.nominativo, "lo vede a " + std::to_string(static_cast<int>(std::lround(d))) + " m", p.id_vero});
+                        // 0.84.2: che un caccia l'abbia visto, il pilota del Prizrak lo può sapere solo se quel caccia lui lo vede
+                        if (segnali_0842_ && e_lui) fatti_.back().visibile = dalla_cabina(c, *vero, {notte, bersaglio_acceso, visibilita_m}).visto;
                         FraseCaccia f;
                         f.canale = c.patto ? "GCI_PATTO" : "GCI_NATO";
                         f.x = c.x, f.y = c.y, f.z = c.z;
@@ -704,6 +731,11 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
                     f.x = c.x, f.y = c.y, f.z = c.z;
                     f.evento = EventoRadio::intercetta;
                     f.testo = lui ? "AEREO NON IDENTIFICATO, QUI " + c.nominativo + ", SUL TUO FIANCO, CALL SIGN, CALL SIGN" : c.nominativo + ", NESSUN PROBLEMA";
+                    if (segnali_0842_ && c.patto) {
+                        // 0.84.2: dal lato del Patto nessuno usa 121,5 (37 §8, S8): l'elicottero, come il caccia, parla col suo posto di guida
+                        f.canale = "GCI_PATTO", f.evento = EventoRadio::gci;
+                        f.testo = c.nominativo + (lui ? ", TIPO SCONOSCIUTO, NON RISPONDE" : ", AEREO NOTO, NESSUN PROBLEMA");
+                    }
                     frasi_.push_back(std::move(f));
                     if (!lui) {
                         // Un aereo noto. Se ha un guasto gli si sta accanto fino all'atterraggio (il MiG-23 del 1989, §4.6): se no, fine
@@ -793,6 +825,23 @@ void ReazioneAerea::passo(double t, double dt, const std::vector<BersaglioRadar>
         }
         ++it;
     }
+    radio_ = 0;   // 0.84.2: la frase per radio valeva per questo passo
+}
+
+// 0.84.2 (regola segnali_0842; D63): l'avvicinamento in coda col solo radar a un aereo spento non è riuscito. Spegne il faro, lo riferisce,
+// torna alla guida da terra e riprova più tardi; dopo tre volte rinuncia a trovarlo così
+void ReazioneAerea::radar_fallito(Caccia& c, const Pratica& p, double t, const std::string& fatto, const std::string& frase_patto, const std::string& frase_nato) {
+    ++c.radar_tentativi;
+    const bool basta = c.radar_tentativi >= 3;
+    c.faro = false, c.radar_vicino_detto = false, c.t_radar_perso = -1.0, c.t_faro_dentro = -1.0;
+    c.t_radar_riprova = basta ? 1e18 : t + ns_.radar_riprova_s;
+    fatti_.push_back({FattoCaccia::Tipo::niente, t, c.nominativo, fatto + (basta ? ". È la terza volta: rinuncia a cercarlo col faro" : ""), p.id_vero});
+    FraseCaccia f;
+    f.canale = c.patto ? "GCI_PATTO" : "GCI_NATO";
+    f.x = c.x, f.y = c.y, f.z = c.z;
+    f.testo = c.nominativo + (c.patto ? frase_patto : frase_nato);
+    frasi_.push_back(std::move(f));
+    if (p.id_vero == 1) nota_verbale(c, p, t, "di notte, " + fatto + (basta ? ". È la terza volta: rinuncia a cercarlo col faro" : ""));
 }
 
 std::vector<int> ReazioneAerea::ordinati_patto() const {

@@ -400,7 +400,10 @@ void VoloProva::auth_lampo(double t) {
     if (!radio_accesa()) return;
     const bool ok = auth_.invia(t, ora_del_giorno(), codice_ruote());
     trasmette_fino_ = passi_ + 30;
-    (void)ok;
+    // 0.84.2: il codice accettato richiama subito i caccia che gli stanno addosso, e il capo lo lascia con la serie 2. Prima il richiamo non
+    // partiva (i fatti dell'autenticazione si consumano qui sotto), e dalla 0.84.1 il capo che lo vedeva teneva viva la pratica: i caccia
+    // continuavano l'intercettazione d'un aereo appena riconosciuto
+    if (ok && regole_.segnali_0842 && segnali_attivi()) reazione_->richiama_prizrak(t);
     // Il lampo è un'emissione: chi ascolta dall'altra parte, sotto i 150 km dal confine, lo prende. STIMA
     if (calendario_) {
         constexpr double ASCOLTO_M = 150000.0;

@@ -1995,10 +1995,9 @@ secondo motore del Patto (`patto_nato_`) e quello li fa sparare con `fuoco_cacci
 
 ### E4.11.8 Limiti noti
 
-- Il giocatore non può rispondere per radio (WILCO, CAN NOT, MAYDAY): non c'è un comando per trasmettere una frase.
-- Il transponder su 7700 non c'è.
-- La nota 2 della tavola (i circuiti a ippodromo attorno a un intercettato lento) non c'è: il caccia in formazione stretta
-  tiene il passo di chiunque, anche sotto la sua velocità minima.
+- *(Chiuso alla 0.84.2, §E4.11.10: le risposte per radio ci sono, col tasto che c'era.)*
+- Il transponder su 7700 non c'è, e non ci sarà finché il Prizrak non ha un transponder civile: ha solo il Parol'.
+- *(Chiuso alla 0.84.2: i circuiti a ippodromo attorno a un intercettato lento ci sono.)*
 - La nota 1 (a destra, se il tempo o il terreno lo impongono) non c'è: sempre a sinistra.
 - Il caccia non «si fa notare» col postbruciatore, e la NATO non insiste in nessun modo.
 - Gli elicotteri non fanno i segnali: affiancano e tirano i razzi, come alla 0.84.0.
@@ -2039,6 +2038,86 @@ stesso). Le quattro prove del rollio d'ala del nodo 84
 | «…il caso inverso (S9)…» | Di giorno il tipo fra 300 e 500 m e poi le marche; di notte solo il tipo sotto i 300 m |
 | «…senza radio sopra casa (S11)…» | Di giorno sì; di notte solo a luci accese |
 | «…i caccia del Patto contro un intruso della NATO in pace (D61)…» | Identificazione, serie 1, due raffiche, «fuoco non autorizzato»; nessuno spara |
+
+### E4.11.10 Ciò che mancava (correzione 0.84.2, regola `segnali_0842`)
+
+Spenta per i nastri < 0.84.2 e non scritta sul nastro; vuole `segnali_0841`. Nessun tasto, nessun bit, nessun comando dei
+pannelli spostato, nessuna scritta nuova sui pannelli. **Tutti i numeri sono STIMA**, e le soglie dei gesti restano una
+necessità del programma: la carta non ne dà.
+
+**Il dondolio** (`GestiPilota::passo` con `severo`, `segnali.hpp`). Tre lati alternati oltre `DONDOLIO_AMPIEZZA_GRADI` = 20°
+(due inversioni vere: alla 0.84.1 bastavano due lati oltre 15°, cioè un'inversione); non più di `DONDOLIO_RITMO_S` = 4 s
+fra un lato e l'altro e fra l'ultimo e le ali in piano (entro `DONDOLIO_PIANO_GRADI` = 10°); il mezzo fra le inclinazioni
+estreme entro `DONDOLIO_CENTRO_GRADI` = 12° dalle ali in piano; la prua, alla fine, entro `DONDOLIO_PRUA_GRADI` = 15° da
+dov'era, e mai oltre `DONDOLIO_PRUA_MAX_GRADI` = 30° durante il gesto (un aereo lento, dondolando, la muove: conta dove
+finisce). Chi resta inclinato da una parte non ricomincia a contare finché non passa dall'altra.
+
+**Le luci.** Lo stato è una maschera, un bit per gruppo (navigazione, formazione: il Prizrak non ne ha altri), e conta ogni
+gruppo che si accende o si spegne. Sette intervalli; `v` la loro mediana; «vicino» è fra `v`/1,8 e `v`·1,8
+(`LUCI_BANDA`). Regolare con almeno 6 vicini su 7 (`LUCI_REGOLARI_MIN`); irregolare con al più 4
+(`LUCI_IRREGOLARI_MAX`) e il più lungo almeno 2,5 volte il più corto; in mezzo «non chiaro», che non provoca niente. La
+pausa che spezza la serie è 6 s. **La misura** (un modello dichiarato d'una mano che intanto vola, non persone: ogni
+intervallo è il periodo voluto per un fattore lognormale con σ 0,22, e una volta su otto un inciampo di 0,6–2 s; 400
+serie, generatore fisso, in `prove_segnali_0842.cpp`): il ritmo regolare è riconosciuto 350 volte su 400 (con le soglie
+della 0.84.1: 40) e preso per «emergenza» 5 volte (prima: 199); l'irregolare fatto alternando un tocco breve e una pausa
+lunga, 400 su 400.
+
+**La riga in cabina.** `nome_segnale_cabina`: ogni gesto riconosciuto passa da `annota`, come gli altri avvisi (HUD e
+registro). Dice il gesto, non la lettura dell'altro.
+
+**Chi segue senza rispondere.** «NON RISPONDE AI SEGNALI, MI SEGUE»; la decisione della terra viene dopo
+(60–180 s) × `senza_risposta` = 2.
+
+**La radio** (`VoloProva::risposta_soccorso`, `ReazioneAerea::radio_sentita`). Il comando è `man_radio`, il tasto 5 delle
+manette, che c'era. Condizioni: leva SILENZIO abbassata, radio accesa, ascolto di SOCCORSO inserito, un capo in scorta sul
+Prizrak. La frase: MAYDAY se l'ultimo gesto di luci riconosciuto durante questa intercettazione era «emergenza», CAN NOT se
+era «non posso», WILCO se il capo ha fatto la serie 1 e il Prizrak gli sta dietro (entro 1500 m e 50° di rotta, o nel
+circuito); se nessuna, il tasto fa quello che faceva. Una volta per frase e per intercettazione. È una frase vera
+nell'etere, sul canale di soccorso. Il capo della NATO la tratta come il gesto (stessa strada di `gesto_visto`, senza la
+vista); quello del Patto non la sente. Se il raggio arriva alle antenne della frequenza d'emergenza (Wasserkuppe e
+Feldberg), prova di grado 4 alla NATO (`radio:soccorso`); dal caccia della NATO che l'ha sentita, un'altra di grado 4
+(`segnali:radio`). I gradi sono PROPOSTA DI GIOCO. **Il 7700 non c'è**: nel gioco il Prizrak non ha un transponder civile.
+
+**La serie 1 fatta dal Prizrak** (`serie1_del_prizrak`, `serie1_risposte`; dossier 37 §6). Un dondolio riconosciuto, in
+volo, col Prizrak fra 30 e 700 m davanti a un altro aereo, entro 400 m di lato e 200 di quota, con la rotta entro 45°: è
+una serie 1 fatta a quello (non a chi lo sta intercettando). Lo vede e lo capisce secondo `leggi_gesto`, dal suo posto. Un
+civile segue con probabilità 0,7 (prende la rotta del Prizrak per 150 s, `CalendarioAereo::devia`, e fa rapporto) o
+chiama su 121,5; un militare della NATO riferisce; un aereo del Patto chiede a terra e dopo 30–90 s si sente dire di
+continuare. Reazione dopo 5–15 s. Prove: grado 5 di giorno e 3 di notte alla parte dell'intercettato, 2 ai nostri
+(PROPOSTA DI GIOCO). Una volta al minuto per aereo, e chi ha risposto non risponde di nuovo.
+
+**Di notte col solo radar** (`caccia.cpp`). Il contatto veniva già dalla fisica del radar e dalla firma: misurato a 3000 m
+con la firma vera, Sapfir-23 35 km da dietro e 18 di fronte, APG-63 80 e 45 (con la firma ×1000 delle prove, oltre 110).
+Nuovo: portata del faro = min(900 m, `faro_visibilita` = 0,15 × visibilità); coda = min(500 m, 0,7 × portata), e sotto
+`coda_minima_m` = 150 non si tenta; il bersaglio va tenuto nel fascio `faro_trova_s` = 3 s; il tentativo dura al più
+`radar_coda_s` = 120 s e finisce anche se il radar resta senza traccia per `radar_perso_s` = 8 s; si riprova dopo
+`radar_riprova_s` = 90 s, tre volte al più.
+
+**La velocità minima** (`ippodromo`). Sotto `v_minima_ms` = 90 m/s dell'intercettato (con isteresi fino a 100) capo e
+gregario non stanno più in formazione per cinematica: volano un circuito a quattro tratti (passaggio a 150 m di lato, a
+30 m/s più dell'altro e mai sotto la minima; virata in fuori di 180° a 45°; ritorno; virata in dentro), un chilometro
+avanti e uno indietro. «Sul posto», per la sequenza, è «gli sta passando accanto, dal traverso a 600 m davanti»; la serie
+1 si fa al passaggio; la guida è lo stesso circuito lungo la rotta verso il campo, e seguire è prendere quella rotta
+entro 50°.
+
+**Correzioni.** Il codice accettato (`auth_lampo`) richiama subito i caccia: prima il richiamo non partiva, e dalla
+0.84.1 il capo che lo vedeva teneva viva la pratica. Gli elicotteri del Patto riferiscono sul canale della guida e non su
+121,5. Il fatto «in vista» porta se il caccia è visibile dalla cabina, e solo allora si annota «UN CACCIA CI HA VISTO».
+Köthen: `militari.toml` ha `lat_0842`, `lon_0842` e `pista_0842`; `CalendarioAereo::correggi_basi` li applica con la
+regola accesa, e i nastri di prima tengono 100° e la posizione vecchia.
+
+**Limiti noti.** Il caso «aereo del Patto» della serie 1 non è provato nel volo (alle ore provate nessun militare del
+Patto del calendario vola a una quota e a una velocità buone). Il 7700 non c'è. La nota 1 della tavola (a destra) non
+c'è. I circuiti a ippodromo sono provati col Prizrak lento, non con un intruso lento né per la NATO. Gli elicotteri
+restano fuori dai segnali.
+
+**Casi di prova.** `prove_segnali_0842.cpp` (4, senza il volo); in `prove_segnali_volo.cpp` 14 casi nuovi dentro il volo
+vero («segnali 0.84.2 nel volo, …»: il dondolio col pilota automatico; chi segue senza rispondere; «non posso» e CAN NOT
+col Patto, col debriefing; serie 5 e 6 con la NATO; il ripensamento; il codice col caccia accanto; WILCO con la NATO; serie
+4 con la NATO; serie 3 e 4 di notte; la notte con poca visibilità; il tentativo che fallisce; il Prizrak lento;
+esercitazione e crisi; il circuito volato fino a terra); `prove_segnali_inverso_0842.cpp` (2: la serie 1 a un civile, a un
+militare della NATO, di notte); `prove_segnali_radar_0842.cpp` (1: la misura); `prove_patto_colonne_0842.cpp` (1: la crisi
+sopra le colonne dentro il volo, rimasta dal nodo 84).
 
 **Fonti.** Dossier 37: §2.2 (la tavola com'era nel 1986), §2.4 (le tre fasi), §2.5 (le frasi), §3.1 e §3.2 (la pratica della
 NATO), §4.1 (la legge della RDT del 1982), §4.2 e §4.3 (i casi e le otto cause), §4.4 (la sequenza del Patto), §5 (il

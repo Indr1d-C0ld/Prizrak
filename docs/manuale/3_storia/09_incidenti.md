@@ -23,7 +23,9 @@ Un Boeing 747 della Korean Air Lines in rotta da Anchorage a Seul devia per cent
 aereo sovietico, sopra la Kamčatka e poi Sachalin. Un intercettore Su-15 della difesa aerea, decollato da Sachalin, lo
 abbatte coi missili presso l'isola di Moneron: 269 morti, passeggeri ed equipaggio. Nella catena di comando si discute se il bersaglio possa essere un aereo civile; il pilota non riferisce che
 è un aereo di linea, e nessuno glielo chiede (dossier 14 §1.6, [M]). Conseguenze note: gli Stati Uniti aprono il GPS
-agli usi civili e l'ICAO vieta con un emendamento del 1984 l'uso delle armi contro gli aerei civili.
+agli usi civili e l'ICAO adotta, il 10 maggio 1984, l'articolo 3 bis della Convenzione di Chicago: gli Stati si astengono
+dall'usare le armi contro gli aerei civili in volo. *Corretto alla 0.84.2:* l'articolo è del 1984, ma **entra in vigore solo
+nel 1998** (dossier 37 §2); nel 1986 del gioco è una norma adottata e non ancora in vigore.
 
 **Che cosa ne prende il gioco.** L'identificazione costa, e un contatto radar non basta: servono la sagoma, l'aerovia,
 la quota, il transponder, le luci, l'orario. Abbattere un civile o un neutrale è un evento politico, anche in guerra

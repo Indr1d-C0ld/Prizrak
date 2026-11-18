@@ -111,9 +111,10 @@ meno di 15 km dal punto, si fida di quella. La Beryoza sente il radar di un cacc
 non c'è niente per 90 secondi, rientrano: era un eco falso, o ve ne siete andati. Se vi perdono di vista per 20 s, tornano a
 cercare sulla traccia.
 
-**L'esito è un esito.** Il fuoco del caccia del Patto e i missili dei SAM dell'est non hanno traiettoria: un tempo e una
-probabilità, che dà i danni delle schegge (capitolo 12, §12.1.5). Lo stesso vale per tutto quel che vi spara in questo capitolo,
-salvo i MIM-23B delle batterie HAWK (capitolo 6, §6.3.1).
+**Chi spara, spara davvero** (*corretto alla 0.84.2*). Fino alla 0.83 il fuoco dei caccia del Patto e dei SAM dell'est era
+un tempo e una probabilità. Non è più vero: dalla 0.82 le armi della NATO e dalla 0.84 quelle del Patto (i SAM, il corto
+raggio, i missili e il cannone dei MiG) hanno traiettoria vera e fanno il danno che fanno (§10.11 e §10.13). Restano un
+esito estratto solo le raffiche e i razzi d'avvertimento, che non sono tirati per colpire.
 
 **Che cosa sentite.** Sul canale 19 e 20 le frasi della guida, se siete abbastanza alti da riceverle (capitolo 12, §12.1.5). Un
 «TALLY ONE» o «BERSAGLIO IN VISTA» vuol dire che vi hanno visto. Su 121,5 la chiamata a un aereo non identificato.
@@ -129,6 +130,20 @@ velocità sulla vostra, **accende un faro**, lo riferisce («CONTATTO RADAR, NON
 in coda a mezzo chilometro: nel fascio del faro, entro 900 m e 30° dal suo muso, vi vede anche spenti. Da lì comincia tutto
 il resto. Di notte spegnere le luci non basta più a non farsi trovare da chi ha un radar; basta ancora a non farsi **leggere**:
 a luci spente i vostri gesti non li vede nessuno, e oltre i 600 m vi perde di vista.
+
+*Alla 0.84.2 l'abbiamo riportato a ciò che radar, firma e visibilità consentono.* **Il contatto** non è a distanza fissa:
+viene dal radar di bordo del caccia e dalla vostra firma. Misurato coi radar e la firma del gioco, a 3000 m: il Sapfir-23
+del MiG-23 vi tiene da dietro fino a circa 35 km e di fronte fino a 18; l'APG-63 dell'F-15 fino a 80 e 45. I 3 km sono solo
+la distanza a cui il pilota, che il contatto l'ha già, si mette in coda. **Il faro** arriva a 900 m col tempo buono, e mai
+oltre il 15% della visibilità: con 3 km di visibilità sono 450 m, e il caccia si mette più vicino di così. **A un aereo che
+non vede non si mette addosso:** sotto i 150 m non ci va, e con meno d'un chilometro e mezzo di visibilità non ci prova
+nemmeno («CONTATTO RADAR, VISIBILITÀ SCARSA, NON POSSO AVVICINARMI»). **Ha un tempo:** due minuti in coda; deve tenervi nel
+fascio tre secondi per trovarvi; e se in coda il radar vi perde per otto secondi (alla vostra stessa velocità l'eco finisce
+fra quelli fermi: è la fisica del radar che c'era già) l'ha persa. Allora spegne il faro, lo riferisce, torna alla guida da
+terra, e riprova dopo un minuto e mezzo; alla terza volta rinuncia. Tutti numeri STIMA. **Che «UN CACCIA CI HA VISTO»**
+ora compare solo se quel caccia voi lo vedete: prima compariva anche col caccia a cinque chilometri dietro le spalle.
+
+**Gli elicotteri del Patto** (*0.84.2*) non chiamano più su 121,5: come i caccia, parlano col loro posto di guida.
 
 ## 10.4 La difesa a terra
 

@@ -43,7 +43,7 @@ struct SitoSam {
 };
 
 struct FattoCaccia {
-    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta, rwr, missile_visto, danneggiato, abbattuto, scorte, segnale, richiamo, tipo_notte, foto_sotto, risposta_luci, a_terra } tipo = Tipo::ordine;   // dalla 0.84.1: segnale e seguenti
+    enum class Tipo : std::uint8_t { ordine, decollo, radar, in_vista, identificato, razzi, raffica, fuoco, colpito, confine, niente, rientro, avvicinamento, sam_radar, sam_lancio, sam_colpito, sam_mancato, scorta, rwr, missile_visto, danneggiato, abbattuto, scorte, segnale, richiamo, tipo_notte, foto_sotto, risposta_luci, a_terra, risposta_radio } tipo = Tipo::ordine;   // dalla 0.84.1: segnale e seguenti; dalla 0.84.2: risposta_radio
     double t = 0;
     std::string chi, testo;
     int id_vero = 0;
@@ -98,6 +98,11 @@ public:
         double t_atto = -1.0, rollio_gesto = 0.0, prb_prima = 1e9, t_stacco = -1.0, stacco_prua = 0.0, t_radar_vicino = -1.0, prua_segnale = 0.0;
         int serie1 = 0;
         bool luci = false, faro = false, carrello = false, sul_posto = false, radar_vicino_detto = false, sorvolo = false;
+        // 0.84.2 (regola segnali_0842): accanto a un aereo più lento della sua velocità minima fa i circuiti a ippodromo (giro: 0 il passaggio
+        // accanto, 1 il ritorno); di notte, in coda col solo radar, ha un tempo per trovarlo nel fascio del faro, e se non lo trova riprova dopo
+        bool lento = false;
+        int giro = 0, passaggi = 0, radar_tentativi = 0;
+        double t_radar_riprova = -1.0, t_radar_perso = -1.0, t_faro_dentro = -1.0;
     };
     // 0.84.1: tutti i numeri dei segnali sono STIMA (il dossier 37 non ne dà: testimoni fra 30 e 500 m, capo a non meno di 300 m)
     struct NumeriSegnali {
@@ -119,6 +124,15 @@ public:
         double p_senza_traccianti = 1.0 / 3.0;                                                     // di notte, il reparto senza traccianti: una volta su tre (37 §8, S5: STIMA sul solo caso del 1983)
         double vista_faro_m = 900.0, faro_gradi = 30.0, radar_vicino_m = 3000.0, radar_coda_m = 500.0;   // D63: col solo contatto radar si avvicina in coda e accende un faro. STIMA
         double stacco_s = 8.0, stacco_gradi = 100.0, stacco_su_m = 600.0;                          // serie 2: «stacco brusco, virata in salita di 90° o più». STIMA
+        // --- 0.84.2 (regola segnali_0842): tutte STIMA ---
+        double senza_risposta = 2.0;   // chi segue senza aver risposto: la terra ci mette tanto di più a decidere
+        // la velocità sotto cui un caccia non sta in formazione (325 km/h per tutti i tipi, la stessa che già limitava la guida: i tipi del
+        // calendario non la danno); il circuito a ippodromo: quanto avanti e indietro va, quanto di lato passa, fin dove davanti il passaggio
+        // vale «accanto», l'inclinazione delle virate, quanto più svelto dell'altro passa
+        double v_minima_ms = 90.0, ippodromo_m = 1000.0, ippodromo_lato_m = 150.0, ippodromo_vicino_m = 600.0, ippodromo_gradi = 45.0, ippodromo_piu_ms = 30.0;
+        // di notte col solo radar: il faro non arriva oltre questa parte della visibilità; quanto dura un tentativo in coda, dopo quanto riprova,
+        // per quanto può restare senza il contatto, quanto deve tenerlo nel fascio per trovarlo, quanto vicino osa mettersi a un aereo che non vede
+        double faro_visibilita = 0.15, radar_coda_s = 120.0, radar_riprova_s = 90.0, radar_perso_s = 8.0, faro_trova_s = 3.0, coda_minima_m = 150.0;
     };
 
     static ReazioneAerea carica(const std::string& file, const std::string& cartella_radar, const Terreno& terreno, const CalendarioAereo& calendario, std::uint64_t seme, bool radar_veri = true);   // radar_veri falso: i radar di prima della 0.72.6, per i nastri di allora
@@ -185,6 +199,17 @@ public:
     std::vector<int> ordinati_patto_contro(int id) const;   // come ordinati_patto, contro un intruso della NATO
     const std::vector<RigaVerbale>& verbale() const { return verbale_; }   // il verbale: resta, non si consuma
     const NumeriSegnali& numeri_segnali() const { return ns_; }
+    // --- 0.84.2 (regola segnali_0842): ciò che mancava ---
+    void segnali_0842(bool si) { segnali_0842_ = si; }
+    // Il pilota del Prizrak risponde per radio sul canale di soccorso (37 §2.5, §8 S8): 1 WILCO, 2 CAN NOT, 3 MAYDAY. Vale per questo passo. Il
+    // caccia della NATO che gli sta accanto la sente, e per lui vale come il gesto; quello del Patto non ascolta 121,5
+    void radio_soccorso(int frase) { radio_ = frase; }
+    // C'è un intercettore accanto al Prizrak che gli ha fatto la serie 1, e il Prizrak gli sta dietro (vicino e con la sua rotta)? Allora «WILCO»
+    // è la frase che la situazione chiede. E c'è un intercettore accanto (per sapere se una frase ha senso)
+    bool prizrak_segue(const BersaglioRadar& io) const;
+    bool intercettore_accanto() const;
+    // per le prove: accorcia i tempi della catena fino al decollo (l'età della traccia, l'ordine, la prontezza), non quelli dello scambio
+    void prova_tempi_arrivo(double fattore) { prova_tempi_ = fattore; }
 
 private:
     struct Pratica {
@@ -199,6 +224,7 @@ private:
         bool risposto = false, riferito_segue = false, rifiuto = false, non_posso = false, emergenza = false, senza_traccianti = false, chiusa_a_terra = false, negato = false;
         double t_non_segue = -1.0, t_segue = -1.0, t_terra = -1.0, t_serie3 = -1.0, pazienza_s = 0.0, t_dondolio = -1e9;
         int campo = -1, inadatti = 0, decisione = 0, estrazioni = 0, ripensamenti = 0;   // campo: dove lo si porta, indice di campi_; decisione: 1 è dei nostri, 2 a terra
+        bool senza_risposta = false;   // 0.84.2: riferito «non risponde, mi segue»
     };
     void guarda(bool patto, double t, const std::vector<Sospetto>& lista, bool notte);
     void scegli_sito(Pratica& p, double t, bool notte);
@@ -256,6 +282,14 @@ private:
     int altro_campo(const Caccia& c, const Pratica& p, bool piu_vicino) const;
     int campo_di(const Caccia& c, const Pratica& p) const { return p.campo >= 0 ? p.campo : siti_[static_cast<std::size_t>(c.sito)].base; }
     std::vector<Campo> campi_;   // i primi sono le basi del calendario, con lo stesso indice
+    // 0.84.2
+    bool segnali_0842_ = false, per_radio_ = false;
+    int radio_ = 0;
+    double prova_tempi_ = 1.0;
+    void radio_sentita(Caccia& c, Pratica& p, const BersaglioRadar& b, double t, const Occhi& o);
+    void radar_fallito(Caccia& c, const Pratica& p, double t, const std::string& fatto, const std::string& frase_patto, const std::string& frase_nato);
+    // il circuito a ippodromo attorno a un aereo più lento, lungo quell'asse (gradi). Rende quanto manca al passaggio accanto: zero mentre gli passa accanto
+    double ippodromo(Caccia& c, const BersaglioRadar& b, double asse_gradi, double lato_m, double su_m, double dt);
 };
 
 }  // namespace prizrak

@@ -56,6 +56,74 @@ double ReazioneAerea::in_posto(Caccia& c, const BersaglioRadar& b, double avanti
     return std::hypot(d_slot, sz - c.z);
 }
 
+// 0.84.2 (regola segnali_0842; 37 §2.2, nota 2 della tavola: «se l'intercettato non tiene il passo, l'intercettore fa circuiti a ippodromo e
+// dondola le ali a ogni passaggio»). Un caccia ha una velocità minima: accanto a un aereo più lento non sta fermo, gli passa accanto a quella
+// velocità lungo l'asse dato, va avanti, vira in fuori, torna indietro più largo, e ripassa. Tutto volato (muovi), niente formazione per
+// cinematica. lato_m: da che parte e a quanto passa (negativo a sinistra); su_m: quanto sopra. Rende zero mentre gli sta passando accanto
+double ReazioneAerea::ippodromo(Caccia& c, const BersaglioRadar& b, double asse_gradi, double lato_m, double su_m, double dt) {
+    const double a = asse_gradi * G, ax = std::sin(a), ay = std::cos(a), dx = std::cos(a), dy = -std::sin(a);
+    const double lungo = (c.x - b.x) * ax + (c.y - b.y) * ay, lato = (c.x - b.x) * dx + (c.y - b.y) * dy;
+    // la velocità del passaggio: un po' più dell'altro (se no il giro non finisce mai), e mai sotto la sua minima
+    const double v = std::max(ns_.v_minima_ms, std::hypot(b.vx, b.vy) + ns_.ippodromo_piu_ms), fuori = lato_m < 0.0 ? -1.0 : 1.0;
+    double hdg = asse_gradi, v_va = v;
+    switch (c.giro) {
+        case 0: {
+            // il passaggio: sulla riga accanto a lui, nel suo verso, mirando a un punto della riga 800 m più avanti
+            const double px = b.x + ax * (lungo + 800.0) + dx * lato_m, py = b.y + ay * (lungo + 800.0) + dy * lato_m;
+            hdg = std::atan2(px - c.x, py - c.y) / G;
+            if (lungo > ns_.ippodromo_m) c.giro = 1;
+            break;
+        }
+        case 1:
+            // la virata in fuori, di 180°: dalla parte che non taglia la rotta dell'altro
+            hdg = c.prua + fuori * 60.0;
+            if (std::abs(angolo(c.prua - (asse_gradi + 180.0))) < 25.0) c.giro = 2;
+            break;
+        case 2:
+            // il ritorno, più svelto, nell'altro verso: due raggi di virata più in là
+            hdg = asse_gradi + 180.0, v_va = v * 1.3;
+            if (lungo < -ns_.ippodromo_m) c.giro = 3;
+            break;
+        default:
+            // la virata in dentro, di altri 180°: lo riporta sulla riga del passaggio, dietro all'altro
+            hdg = c.prua - fuori * 60.0;
+            if (std::abs(angolo(c.prua - asse_gradi)) < 25.0) c.giro = 0, ++c.passaggi;
+            break;
+    }
+    muovi(c, hdg, b.z + su_m, v_va, ns_.ippodromo_gradi, dt);
+    c.v = std::max(c.v, ns_.v_minima_ms);   // mai sotto la sua minima
+    c.prb_prima = 1e9;
+    // «accanto»: da quando gli è al traverso a quando gli è davanti, dove l'altro lo vede dalla cabina (dietro le spalle non lo vedrebbe)
+    return c.giro == 0 && lungo > -50.0 && lungo < ns_.ippodromo_vicino_m && std::abs(lato - lato_m) < 250.0 ? 0.0 : 1e6;
+}
+
+// 0.84.2: la frase detta per radio sul canale di soccorso vale, per chi la sente, come il gesto: WILCO come il dondolio, CAN NOT come la serie
+// 5, MAYDAY come la serie 6 (37 §2.5). La strada è quella del gesto visto: cambia solo che non si vede, si sente
+void ReazioneAerea::radio_sentita(Caccia& c, Pratica& p, const BersaglioRadar& b, double t, const Occhi& o) {
+    const Gesto era = gesto_;
+    gesto_ = radio_ == 1 ? Gesto::dondolio : radio_ == 2 ? Gesto::luci_regolari : Gesto::luci_irregolari;
+    per_radio_ = true;
+    gesto_visto(c, p, b, t, o);
+    per_radio_ = false, gesto_ = era;
+}
+
+bool ReazioneAerea::intercettore_accanto() const {
+    for (const auto& c : caccia_)
+        if (c->capo && c->fase == Fase::scorta && c->pratica >= 0 && per_il_prizrak(c->pratica)) return true;
+    return false;
+}
+
+bool ReazioneAerea::prizrak_segue(const BersaglioRadar& io) const {
+    for (const auto& c : caccia_) {
+        if (!c->capo || c->fase != Fase::scorta || c->pratica < 0 || !per_il_prizrak(c->pratica) || c->serie1 < 1) continue;
+        if (c->atto != Atto::dondola && c->atto != Atto::attesa && c->atto != Atto::guida && c->atto != Atto::circuito) continue;
+        if (pratiche_[static_cast<std::size_t>(c->pratica)].rifiuto) continue;
+        const double d = std::hypot(std::hypot(io.x - c->x, io.y - c->y), io.z - c->z), prb = std::atan2(io.vx, io.vy) / G;
+        if (c->atto == Atto::circuito || (d < ns_.segue_m && std::abs(angolo(prb - c->prua)) < ns_.segue_gradi)) return true;
+    }
+    return false;
+}
+
 // Il pilota del Prizrak può vedere quel caccia? Solo geometria: montanti e lato cieco della cabina, distanza, notte (S4)
 Lettura ReazioneAerea::dalla_cabina(const Caccia& c, const BersaglioRadar& b, const Occhi& o) const {
     const double rx = c.x - b.x, ry = c.y - b.y, rz = c.z - b.z;
@@ -148,10 +216,14 @@ void ReazioneAerea::gesto_visto(Caccia& c, Pratica& p, const BersaglioRadar& b, 
     const Gesto g = gesto_;
     const bool di_luci = g == Gesto::luci_regolari || g == Gesto::luci_irregolari || g == Gesto::luci_confuse;
     const bool del_carrello = g == Gesto::carrello_giu || g == Gesto::carrello_su;
+    // 0.84.2: la stessa cosa detta per radio sul canale di soccorso (WILCO, CAN NOT, MAYDAY): non si vede, si sente; e la sente solo chi ascolta
+    const bool radio = per_radio_;
+    static constexpr const char* FRASE[3] = {"WILCO, WILCO", "CAN NOT, CAN NOT", "MAYDAY, MAYDAY"};
+    const char* frase_radio = g == Gesto::dondolio ? FRASE[0] : g == Gesto::luci_regolari ? FRASE[1] : FRASE[2];
     // il carrello conta solo quando gli si sta indicando un campo
     if (del_carrello && c.atto != Atto::circuito && c.atto != Atto::guida) return;
     // chi dondola a lungo fa un gesto solo: le inversioni che seguono, per un quarto di minuto, sono lo stesso dondolio
-    if (g == Gesto::dondolio) {
+    if (g == Gesto::dondolio && !radio) {
         if (t - p.t_dondolio < 15.0) return;
         if (p.risposto && (c.atto == Atto::guida || c.atto == Atto::circuito)) return;   // ha già risposto e lo sta seguendo: non dice niente di nuovo
         p.t_dondolio = t;
@@ -166,6 +238,14 @@ void ReazioneAerea::gesto_visto(Caccia& c, Pratica& p, const BersaglioRadar& b, 
     Lettura l = leggi_gesto(s);
     RigaVerbale r;
     r.t = t, r.patto = c.patto, r.del_caccia = false, r.chi = c.nominativo, r.gesto = nome_gesto(g);
+    if (radio) {
+        // 37 §8, S8: il caccia della NATO ascolta la frequenza d'emergenza e gli è accanto; quello del Patto non la usa
+        l = Lettura{};
+        if (c.patto) l.perche = "i caccia del Patto non ascoltano 121,5: parlano solo col loro posto di guida";
+        else l.visto = l.capito = true;
+        r.per_radio = true;
+        r.gesto = std::string("risponde per radio su 121,5: «") + frase_radio + "»";
+    }
     if (l.visto && g == Gesto::luci_confuse) l.capito = false, l.perche = "il ritmo non era né regolare né irregolare";
     r.visto = l.visto, r.capito = l.capito, r.perche = l.perche;
     const Campo& campo = campi_[static_cast<std::size_t>(campo_di(c, p))];
@@ -178,18 +258,21 @@ void ReazioneAerea::gesto_visto(Caccia& c, Pratica& p, const BersaglioRadar& b, 
     };
     // serie 4 di notte: sopra la pista, alla quota del circuito, lampeggia i fari d'atterraggio «o qualunque altra luce» (il Prizrak non ha fari)
     bool serie4_di_notte = false;
-    if (di_luci && o.notte && c.atto == Atto::circuito && p.t_serie3 >= 0.0) {
+    if (di_luci && !radio && o.notte && c.atto == Atto::circuito && p.t_serie3 >= 0.0) {
         const double sul_campo = std::hypot(b.x - campo.x, b.y - campo.y), alto = b.z - campo.z;
         serie4_di_notte = sul_campo <= ns_.pista_m && alto >= ns_.serie4_min_m && alto <= ns_.serie4_max_m;
         if (serie4_di_notte && l.visto) l.capito = true, l.perche = "", r.capito = true, r.perche.clear();
     }
     if (l.visto && l.capito) {
-        if (di_luci) fatti_.push_back({FattoCaccia::Tipo::risposta_luci, t, c.nominativo, std::string("ha visto le sue luci: ") + nome_gesto(g), p.id_vero, false});
+        if (radio) fatti_.push_back({FattoCaccia::Tipo::risposta_radio, t, c.nominativo, std::string("ha sentito la sua voce su 121,5: ") + frase_radio, p.id_vero, false});
+        else if (di_luci) fatti_.push_back({FattoCaccia::Tipo::risposta_luci, t, c.nominativo, std::string("ha visto le sue luci: ") + nome_gesto(g), p.id_vero, false});
         switch (serie4_di_notte ? Gesto::carrello_su : g) {
             case Gesto::dondolio:
-                if (c.atto == Atto::dondola || c.atto == Atto::attesa || (c.atto == Atto::guida && !p.risposto)) {
+                if (radio && p.risposto) {
+                    r.seguito = "Conferma a voce la risposta già data";
+                } else if (c.atto == Atto::dondola || c.atto == Atto::attesa || (c.atto == Atto::guida && !p.risposto)) {
                     p.risposto = true;
-                    r.seguito = "Letto come «capito, eseguo»: vale se adesso lo segue";
+                    r.seguito = radio ? "Vale come il dondolio, «capito, eseguo»: vale se adesso lo segue" : "Letto come «capito, eseguo»: vale se adesso lo segue";
                     // se il caccia sta ancora dondolando finisce il suo gesto: poi, vista la risposta, comincia la virata
                     if (c.atto == Atto::attesa) c.atto = Atto::guida, c.t_atto = t;
                 } else if (c.atto == Atto::avvisi && c.patto && !p.fuoco_ordinato && p.ripensamenti < 1) {
@@ -216,7 +299,8 @@ void ReazioneAerea::gesto_visto(Caccia& c, Pratica& p, const BersaglioRadar& b, 
                     }
                 } else {
                     // 37 §7.1: l'unico rifiuto dichiarato della tavola. La NATO, in pace, non ha altro da fare che guardare
-                    r.seguito = "Letto come «non posso eseguire» (serie 5). Non insiste: lo scorta e riferisce. Le luci accese sono una prova in più";
+                    r.seguito = radio ? "Vale come la serie 5, «non posso eseguire». Non insiste: lo scorta e riferisce. La voce registrata è una prova in più"
+                                      : "Letto come «non posso eseguire» (serie 5). Non insiste: lo scorta e riferisce. Le luci accese sono una prova in più";
                     if (c.atto == Atto::davanti || c.atto == Atto::dondola || c.atto == Atto::attesa || c.atto == Atto::guida || c.atto == Atto::circuito) c.atto = Atto::fianco, c.t_atto = t, c.rollio_gesto = 0.0, c.carrello = false, c.sul_posto = false;
                     p.rifiuto = true;
                 }
@@ -238,7 +322,7 @@ void ReazioneAerea::gesto_visto(Caccia& c, Pratica& p, const BersaglioRadar& b, 
                     if (c.atto != Atto::guida && c.atto != Atto::circuito && !p.fuoco_ordinato) c.atto = Atto::davanti, c.t_atto = t, c.serie1 = 0, c.sul_posto = false;
                 } else {
                     // l'SR-71 del 1987: scortato, non costretto
-                    r.seguito = "Letto come «emergenza» (serie 6). Non lo costringe: lo scorta e riferisce";
+                    r.seguito = radio ? "Vale come la serie 6, «emergenza». Non lo costringe: lo scorta e riferisce. La voce registrata è una prova in più" : "Letto come «emergenza» (serie 6). Non lo costringe: lo scorta e riferisce";
                     if (c.atto == Atto::davanti || c.atto == Atto::dondola || c.atto == Atto::attesa || c.atto == Atto::guida || c.atto == Atto::circuito) c.atto = Atto::fianco, c.t_atto = t, c.rollio_gesto = 0.0, c.carrello = false, c.sul_posto = false;
                     p.rifiuto = true;
                 }
@@ -349,17 +433,30 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
     }
     c.luci = o.notte;
     if (!o.notte && c.atto != Atto::circuito) c.faro = false;
+    // 0.84.2: sotto la sua velocità minima un caccia non sta in formazione: fa i circuiti a ippodromo (con un po' d'isteresi)
+    if (segnali_0842_) {
+        if (!c.lento && vb < ns_.v_minima_ms) c.lento = true, c.giro = 0;
+        else if (c.lento && vb > ns_.v_minima_ms + 10.0) c.lento = false;
+    }
     // --- il gregario: ben discosto, sopra e dietro, dall'altra parte ---
     if (!c.capo) {
-        in_posto(c, vero, -ns_.gregario_dietro_m, ns_.gregario_lato_m, ns_.gregario_su_m, 40.0, dt);
+        if (c.lento) ippodromo(c, vero, prb, ns_.gregario_lato_m + 450.0, ns_.gregario_su_m, dt);
+        else in_posto(c, vero, -ns_.gregario_dietro_m, ns_.gregario_lato_m, ns_.gregario_su_m, 40.0, dt);
         return;
     }
+    // il posto del capo: in formazione, o, se l'altro è troppo lento, passandogli accanto a ogni giro (allora «sul posto» vuol dire «gli sta
+    // passando accanto»: i tempi della sequenza restano gli stessi, i gesti si fanno al passaggio)
+    const auto tieni = [&](double avanti, double destra, double su, double v_rel) {
+        if (!c.lento) return in_posto(c, vero, avanti, destra, su, v_rel, dt);
+        return ippodromo(c, vero, prb, destra > 0.0 ? ns_.ippodromo_lato_m : -ns_.ippodromo_lato_m, std::max(su, 0.0), dt);
+    };
     // finché il capo lo vede, la pratica vive dei suoi occhi e non del quadro (dove la traccia, con due caccia accanto, può confondersi): è lui
     // che dice a terra dov'è. Alla 0.84.0 la sequenza durava meno dei cinque minuti dopo i quali una traccia persa chiude la pratica
     p.t_visto = t, p.x = vero.x, p.y = vero.y, p.z = vero.z, p.vx = vero.vx, p.vy = vero.vy, p.ha_quota = true;
     // --- la NATO autorizzata a sparare (schema del nodo 82): in coda, come prima; niente segnali ---
     const bool nato_in_coda = !c.patto && nato_082_ && fuoco_nato_ && lui;
     if (lui && gesto_ != Gesto::nessuno) gesto_visto(c, p, vero, t, o);
+    if (lui && radio_ != 0 && segnali_0842_ && c.fase == Fase::scorta) radio_sentita(c, p, vero, t, o);
     if (c.fase != Fase::scorta) return;
     // la NATO lo porterebbe al campo più vicino dove si atterra davvero; il Patto alla base della coppia
     if (p.campo < 0 && !c.patto && lui)
@@ -415,6 +512,15 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             if (p.t_segue < 0.0) p.t_segue = t;
             if (c.patto && lui && !p.riferito_segue && t - p.t_segue > ns_.segue_s) {
                 p.riferito_segue = true;
+                if (segnali_0842_ && !p.risposto) {
+                    // 0.84.2: chi segue senza aver risposto resta permesso, ma è riferito com'è, e la terra, che non ha una risposta in mano, ci
+                    // mette di più a decidere (il doppio: STIMA)
+                    p.senza_risposta = true;
+                    frase("GCI_PATTO", false, c.nominativo + ", NON RISPONDE AI SEGNALI, MI SEGUE");
+                    nota_verbale(c, p, t, "riferisce a terra com'è: «non risponde ai segnali, mi segue». La terra cerca chi sa, e senza una risposta ci mette di più che con chi ha risposto bene");
+                    if (p.decisione == 0) p.t_terra = t + (PERMESSO_S + PERMESSO_PIU_S * caso(static_cast<std::uint64_t>(p.numero) + 78, 4)) * ns_.senza_risposta;
+                    return false;
+                }
                 frase("GCI_PATTO", false, c.nominativo + (p.risposto ? ", RISPONDE AI SEGNALI, MI SEGUE" : ", NON HA RISPOSTO MA MI SEGUE"));
                 nota_verbale(c, p, t, std::string(p.risposto ? "riferisce a terra: «risponde ai segnali, mi segue»" : "riferisce a terra: «non ha risposto, ma mi segue»") + ". La terra cerca chi sa");
                 if (p.decisione == 0) p.t_terra = t + PERMESSO_S + PERMESSO_PIU_S * caso(static_cast<std::uint64_t>(p.numero) + 78, 4);
@@ -433,15 +539,16 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
     switch (c.atto) {
         case Atto::arrivo:
             // fase I, l'arrivo: da dietro. La NATO da dietro e dal basso
-            manca = in_posto(c, vero, -ns_.arrivo_dietro_m, -100.0, c.patto ? 0.0 : -ns_.arrivo_sotto_nato_m, 60.0, dt);
+            manca = tieni(-ns_.arrivo_dietro_m, -100.0, c.patto ? 0.0 : -ns_.arrivo_sotto_nato_m, 60.0);
             if (manca < 150.0 || t - c.t_atto > 90.0) c.atto = Atto::fase1, c.t_atto = t, c.sul_posto = false;
             break;
         case Atto::fase1:
             // fase I: a sinistra, leggermente sopra e davanti, dentro il campo visivo del pilota, a non meno di 300 m
-            manca = in_posto(c, vero, ns_.fase1_avanti_m, -ns_.fase1_lato_m, ns_.fase1_su_m, 40.0, dt);
+            manca = tieni(ns_.fase1_avanti_m, -ns_.fase1_lato_m, ns_.fase1_su_m, 40.0);
             if (manca < 60.0 && !c.sul_posto) {
                 c.sul_posto = true, c.t_atto = t;
-                riga_caccia(c, p, vero, t, o, "fase I: arriva da dietro e si mette a sinistra, un po' sopra e davanti, a 300 m", "UN CACCIA A SINISTRA, A 300 METRI");
+                if (c.lento) riga_caccia(c, p, vero, t, o, "fase I: arriva da dietro; è più veloce e non può stargli accanto: gli passa a sinistra e comincia i circuiti a ippodromo", "UN CACCIA CI PASSA A SINISTRA, PIÙ VELOCE DI NOI");
+                else riga_caccia(c, p, vero, t, o, "fase I: arriva da dietro e si mette a sinistra, un po' sopra e davanti, a 300 m", "UN CACCIA A SINISTRA, A 300 METRI");
             }
             if (c.sul_posto && t - c.t_atto > ns_.fase1_s) c.atto = Atto::fase2, c.t_atto = t, c.sul_posto = false;
             break;
@@ -452,7 +559,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
                 c.faro = true;
                 riga_caccia(c, p, vero, t, o, "accende un faro e lo punta sul Prizrak", "UN FARO CI ILLUMINA DA SINISTRA");
             }
-            manca = in_posto(c, vero, ns_.fase2_avanti_m, -(nato_notte ? ns_.fase2_notte_nato_m : ns_.fase2_lato_m), 0.0, 8.0, dt);
+            manca = tieni(ns_.fase2_avanti_m, -(nato_notte ? ns_.fase2_notte_nato_m : ns_.fase2_lato_m), 0.0, 8.0);
             if (manca < 40.0 && !c.sul_posto) c.sul_posto = true, c.t_atto = t;
             if (c.sul_posto && !c.identificato && t - c.t_atto > IDENTIFICA_S) {
                 identifica();
@@ -462,7 +569,8 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             if (!c.identificato || !soggetto) break;
             if (!c.patto) {
                 // S7: di giorno passa sotto e cambia lato, fotografando; di notte resta dov'è e passa alla serie 1
-                if (t - c.t_atto > 8.0) c.atto = o.notte ? Atto::davanti : Atto::sotto, c.t_atto = t, c.sul_posto = false;
+                // (0.84.2: se non può stargli accanto non gli passa sotto: fotografa passando, e va alla serie 1)
+                if (t - c.t_atto > 8.0) c.atto = o.notte || c.lento ? Atto::davanti : Atto::sotto, c.t_atto = t, c.sul_posto = false;
                 break;
             }
             // il Patto: prima il permesso (come prima), e intanto resta lì
@@ -478,7 +586,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             break;
         }
         case Atto::sotto:
-            manca = in_posto(c, vero, 0.0, 0.0, -ns_.sotto_m, 15.0, dt);
+            manca = tieni(0.0, 0.0, -ns_.sotto_m, 15.0);
             if (manca < 30.0 && !c.sul_posto) c.sul_posto = true, c.t_atto = t;
             if ((c.sul_posto && t - c.t_atto > ns_.sotto_s) || t - c.t_atto > 60.0) {
                 fatti_.push_back({FattoCaccia::Tipo::foto_sotto, t, c.nominativo, "gli passa sotto e fotografa il ventre", p.id_vero});
@@ -487,7 +595,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             }
             break;
         case Atto::altro_lato:
-            manca = in_posto(c, vero, ns_.fase2_avanti_m, ns_.fase2_lato_m, 0.0, 15.0, dt);
+            manca = tieni(ns_.fase2_avanti_m, ns_.fase2_lato_m, 0.0, 15.0);
             if (manca < 40.0 && !c.sul_posto) {
                 c.sul_posto = true, c.t_atto = t;
                 riga_caccia(c, p, vero, t, o, "cambia lato: a destra, e fotografa l'altro fianco", "IL CACCIA È PASSATO A DESTRA");
@@ -496,8 +604,9 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             break;
         case Atto::davanti:
             // serie 1: davanti e a sinistra
-            manca = in_posto(c, vero, ns_.davanti_m, -ns_.davanti_lato_m, ns_.davanti_su_m, 20.0, dt);
-            if (manca < 30.0 || t - c.t_atto > 45.0) {
+            manca = tieni(ns_.davanti_m, -ns_.davanti_lato_m, ns_.davanti_su_m, 20.0);
+            // (0.84.2: chi fa i circuiti a ippodromo dondola quando gli passa accanto, non a tempo)
+            if (manca < 30.0 || t - c.t_atto > (c.lento ? 300.0 : 45.0)) {
                 c.atto = Atto::dondola, c.t_atto = t, c.sul_posto = false;
                 c.prua_segnale = prb;
                 ++c.serie1;
@@ -505,7 +614,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             }
             break;
         case Atto::dondola: {
-            in_posto(c, vero, ns_.davanti_m, -ns_.davanti_lato_m, ns_.davanti_su_m, 20.0, dt);
+            tieni(ns_.davanti_m, -ns_.davanti_lato_m, ns_.davanti_su_m, 20.0);
             const double da = t - c.t_atto;
             c.rollio_gesto = ns_.dondolio_gradi * std::sin(2.0 * std::numbers::pi * da / ns_.dondolio_periodo_s);
             // di notte le luci di navigazione a intervalli irregolari: 0,3 acceso, 0,2 spento, 0,7 acceso, 0,4 spento, 0,2 acceso, 0,6 spento…
@@ -523,7 +632,8 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             }
             if (da > ns_.dondolio_s) {
                 c.rollio_gesto = 0.0;
-                const std::string gesto = std::string(c.serie1 > 1 ? "serie 1, ripetuta" : "serie 1") + ": davanti a sinistra, dondola le ali" + (o.notte ? " e lampeggia le luci a intervalli irregolari" : "") + ", «seguimi»" +
+                const std::string gesto = std::string(c.serie1 > 1 ? "serie 1, ripetuta" : "serie 1") + (c.lento ? ": passandogli accanto a sinistra (circuito a ippodromo: l'altro è più lento della sua velocità minima), dondola le ali" : ": davanti a sinistra, dondola le ali") +
+                                          (o.notte ? " e lampeggia le luci a intervalli irregolari" : "") + ", «seguimi»" +
                                           (c.patto ? "" : " (e sul canale di soccorso: FOLLOW, FOLLOW)");
                 const std::size_t prima = verbale_.size();
                 riga_caccia(c, p, vero, t, o, gesto, o.notte ? "LE LUCI D'UN CACCIA DAVANTI A SINISTRA DONDOLANO E LAMPEGGIANO" : "IL CACCIA DAVANTI A SINISTRA DONDOLA LE ALI");
@@ -533,13 +643,15 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             break;
         }
         case Atto::attesa:
-            in_posto(c, vero, ns_.davanti_m, -ns_.davanti_lato_m, ns_.davanti_su_m, 20.0, dt);
+            tieni(ns_.davanti_m, -ns_.davanti_lato_m, ns_.davanti_su_m, 20.0);
             if (std::abs(angolo(prb - c.prua_segnale)) > ns_.fuga_segnale_gradi && !p.risposto) {
                 rifiuta(c, p, t, "vira via dopo il segnale: letto come fuga", ", VIRA VIA, SE NE VA");
             } else if (p.risposto) {
                 c.atto = Atto::guida, c.t_atto = t;   // la risposta è arrivata mentre dondolava
             } else if (t - c.t_atto > ns_.attesa_s) {
-                if (c.serie1 < (c.patto ? ns_.serie1_patto : ns_.serie1_nato)) {
+                if (c.serie1 < (c.patto ? ns_.serie1_patto : ns_.serie1_nato) && c.lento) {
+                    c.atto = Atto::davanti, c.t_atto = t, c.sul_posto = false;   // 0.84.2: la rifà al prossimo passaggio
+                } else if (c.serie1 < (c.patto ? ns_.serie1_patto : ns_.serie1_nato)) {
                     c.atto = Atto::dondola, c.t_atto = t, c.sul_posto = false;
                     c.prua_segnale = prb;
                     ++c.serie1;
@@ -552,6 +664,21 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             break;
         case Atto::guida: {
             // avuta la risposta (o esaurita l'attesa): virata lenta in piano verso il campo, alla quota e alla velocità dell'altro
+            if (c.lento) {
+                // 0.84.2 (nota 2 della tavola): chi guida un aereo più lento non può stargli davanti: fa i circuiti a ippodromo lungo la rotta
+                // verso il campo e dondola le ali a ogni passaggio. «Seguire» qui è prendere quella rotta
+                const double rotta = std::atan2(campo.x - vero.x, campo.y - vero.y) / G;
+                const double accanto = ippodromo(c, vero, rotta, -ns_.ippodromo_lato_m, ns_.davanti_su_m, dt);
+                c.rollio_gesto = accanto < 1.0 ? ns_.dondolio_gradi * std::sin(2.0 * std::numbers::pi * t / ns_.dondolio_periodo_s) : 0.0;
+                if (giudica(std::abs(angolo(prb - rotta)) < ns_.segue_gradi, false, "non prende la rotta che gli si indica")) break;
+                if (std::hypot(campo.x - vero.x, campo.y - vero.y) < ns_.circuito_m) {
+                    c.atto = Atto::circuito, c.t_atto = t, c.sul_posto = false, c.sorvolo = false, c.rollio_gesto = 0.0;
+                    const double lungo = (c.x - campo.x) * std::sin(campo.pista_deg * G) + (c.y - campo.y) * std::cos(campo.pista_deg * G);
+                    c.stacco_prua = lungo >= 0.0 ? campo.pista_deg + 180.0 : campo.pista_deg;
+                    if (!c.patto) frase("SOCCORSO", false, c.nominativo + ", DESCEND, DESCEND", EventoRadio::intercetta);
+                }
+                break;
+            }
             const double dc = std::hypot(campo.x - c.x, campo.y - c.y), pr = c.prua * G;
             const double dietro = -((vero.x - c.x) * std::sin(pr) + (vero.y - c.y) * std::cos(pr));
             const double v_guida = std::clamp(vb + (ns_.davanti_m - dietro) / 10.0, v_min, k.tas_ms);
@@ -618,8 +745,8 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             }
             // gli avvisi del Patto (S5): per un caccia il primo è il cannone davanti al muso, non i razzi (1958, 1964, 1983); poi una seconda
             // raffica, e solo allora l'ordine. Di notte, se il reparto non ha i traccianti, i colpi non si vedono (1983)
-            if (p.avvisi >= 2 && !p.negato) in_posto(c, vero, -CODA_M, 0.0, 0.0, 40.0, dt);
-            else in_posto(c, vero, ns_.fase2_avanti_m + 30.0, -ns_.fase2_lato_m, 0.0, 40.0, dt);
+            if (p.avvisi >= 2 && !p.negato) tieni(-CODA_M, 0.0, 0.0, 40.0);
+            else tieni(ns_.fase2_avanti_m + 30.0, -ns_.fase2_lato_m, 0.0, 40.0);
             if (p.t_permesso < 0.0) p.t_permesso = t;
             if (t < p.t_permesso || t < p.t_avviso || d > 2500.0) break;
             const std::uint64_t n = static_cast<std::uint64_t>(p.avvisi) + 1;
@@ -659,7 +786,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             break;
         }
         case Atto::fianco:
-            in_posto(c, vero, ns_.fase1_avanti_m, -ns_.fase1_lato_m, ns_.fase1_su_m, 40.0, dt);
+            tieni(ns_.fase1_avanti_m, -ns_.fase1_lato_m, ns_.fase1_su_m, 40.0);
             break;
     }
     // --- la terra del Patto, mentre lo si guida: cerca chi sa (S2). Coi tempi del permesso, 1–3 minuti ---
@@ -670,7 +797,7 @@ void ReazioneAerea::scorta_0841(Caccia& c, Pratica& p, const BersaglioRadar& ver
             p.aperta = false;
             frase("GCI_PATTO", true, "RIENTRATE, È DEI NOSTRI. NESSUN RAPPORTO");
             fatti_.push_back({FattoCaccia::Tipo::richiamo, t, "KRUG", "è dei nostri: i caccia rientrano", p.id_vero});
-            stacca(c, p, vero, t, o, "Da terra: «è dei nostri». Chi ha risposto e seguito non è stato toccato");
+            stacca(c, p, vero, t, o, p.senza_risposta ? "Da terra: «è dei nostri». Ha seguito senza rispondere: non è stato toccato, ma la terra ci ha messo di più" : "Da terra: «è dei nostri». Chi ha risposto e seguito non è stato toccato");
             tutti_a_casa();
         } else {
             p.decisione = 2;

@@ -226,6 +226,16 @@ Di notte li riconoscete dalle luci; i militari bassi volano spenti.
 Gli occhi a terra sono quelli del capitolo 10, §10.4; i valori sono STIMA. Il postbruciatore di notte si vede da decine di km. Il
 dondolio delle ali con cui si risponde a un caccia che vi intercetta si legge solo dalle luci accese, e il carrello di notte non si vede affatto (capitolo 12, §12.1.1, «Se vi intercettano»; dalla 0.84.1 un caccia col radar vi trova anche spenti, con un faro: capitolo 10, §10.3).
 
+**Che cosa è cambiato alla 0.84.2 per chi vola di notte a luci spente.** Il caccia col radar vi cerca ancora, da dietro, col
+faro; ma ora ha dei limiti, e sono quelli del gioco. Il faro arriva a 900 m col tempo buono e non oltre il 15% della
+visibilità: **in foschia vi cerca più da vicino, e con poca visibilità (sotto un chilometro e mezzo) non ci prova**, perché a
+un aereo che non vede non si mette a meno di 150 m. Ha **due minuti** per trovarvi nel fascio, e vi deve tenere dentro tre
+secondi; se intanto il radar vi perde, o il tempo scade, spegne, lo riferisce e riprova dopo un minuto e mezzo, **tre volte
+al più**. Il contatto radar dipende dalla vostra firma e da come vi vede (di fronte molto meno che da dietro), non da una
+distanza fissa. Per rispondere ai segnali ora potete lampeggiare le luci di formazione anche con quelle di navigazione
+accese; e una frase per radio su 121,5 arriva al caccia della NATO anche a luci spente, al prezzo d'una voce registrata
+(capitolo 12, §12.1.1).
+
 **I bengala.** Di notte, col Sole sotto −3°, una bomba che cade entro 5 km da un sito o da una colonna fa salire i bengala dopo 45 s:
 fino a sei, uno al minuto, sparsi attorno al punto. Il proiettile M485 da 155 mm: 1 000 000 di candele, 120 s, 5 m/s di discesa,
 scoppio a 600 m. Sotto c'è qualche lux, e la TV torna a vedere entro circa 500 m. **Lavorano anche contro di voi:** gli occhi a terra

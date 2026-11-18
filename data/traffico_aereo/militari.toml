@@ -456,6 +456,11 @@ nome = "Köthen"
 lat = 51.72
 lon = 11.95
 pista = 100
+# 0.84.2: la pista disegnata nel mondo (luoghi.toml e spianate.toml, dal poligono CORINE 124 [M]) sta 900 m più in là ed è orientata a 79,8°.
+# Con la regola segnali_0842 accesa valgono questi; lat, lon e pista di sopra restano per i nastri di prima.
+lat_0842 = 51.723
+lon_0842 = 11.962
+pista_0842 = 79.8
 patto = true
 [[base]]
 id = "ALTENBURG"

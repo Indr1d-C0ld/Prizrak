@@ -118,6 +118,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 84) live_->opzioni_gioco().regole.patto_084 = false;
         // lo scambio dei segnali d'intercettazione è della 0.84.1: prima il caccia si affiancava a destra e il rollio d'ala valeva da solo
         if (letti >= 2 && a == 0 && (b < 84 || (b == 84 && k < 1))) live_->opzioni_gioco().regole.segnali_0841 = false;
+        // il dondolio severo, le luci comode, le risposte per radio, il caso inverso completo, la notte e la velocità minima dei caccia sono della 0.84.2
+        if (letti >= 2 && a == 0 && (b < 84 || (b == 84 && k < 2))) live_->opzioni_gioco().regole.segnali_0842 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

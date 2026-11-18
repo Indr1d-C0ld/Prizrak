@@ -703,6 +703,23 @@ public:
         std::string che_cosa;
     };
     const std::vector<Osservato>& osservati() const { return osservati_; }   // S9: che cosa il pilota ha identificato a vista
+    // 0.84.2: una serie 1 fatta dal Prizrak a un altro aereo. esito: 0 non visto, 1 visto e non capito, 2 un civile che segue, 3 un civile che
+    // non segue e chiama su 121,5, 4 un militare della NATO che riferisce, 5 un aereo del Patto che chiede a terra. genere: 0 civile, 1 NATO, 2 Patto
+    struct Serie1Data {
+        int id = 0, esito = 0, genere = 0;
+        double t = 0.0, t_risposta = 0.0;
+        bool notte = false, est = false, risposto = false;
+        std::string chi, tipo;
+    };
+    const std::vector<Serie1Data>& serie1_date() const { return serie1_date_; }
+    int segnale_dato() const { return segnale_dato_; }
+    void prova_visibilita(double m) { visibilita_prova_m_ = m; }   // per le prove: la visibilità con cui guardano i caccia (negativa: quella vera)
+    // per le prove: un clic su quel comando d'un pannello (il tasto 5 delle manette è «man_radio»), come lo farebbe il mouse
+    void prova_comando(const std::string& id, ComandiBanco& c) {
+        Cockpit::ComandoPannello p;
+        p.id = id, p.valore = 1.0, p.tipo = Cockpit::TipoElemento::pulsante;
+        usa_comando_pannello(p, c);
+    }
     bool torre_ha_visto() const { return torre_vista_; }                     // S11: il passaggio sulla pista di casa dondolando le ali
     const GestiPilota& gesti() const { return gesti_; }                      // i gesti del pilota riconosciuti dai comandi
     void prova_luci_formazione(bool si) { luci_formazione_ = si; }           // per le prove
@@ -1535,6 +1552,14 @@ private:
     std::vector<Osservato> osservati_;
     bool torre_vista_ = false, terra_sa_ = true, terra_sa_fatto_ = false, piste_date_ = false;
     void segnali_passo(double t);
+    // 0.84.2 (regola segnali_0842): l'ultimo segnale dato con le luci a chi sta intercettando (2 «non posso», 3 «emergenza»); la frase per
+    // radio da passare ai caccia in questo passo e quelle già dette; le serie 1 fatte dal Prizrak ad altri aerei
+    int segnale_dato_ = 0, radio_soccorso_ = 0, radio_dette_ = 0;
+    double visibilita_prova_m_ = -1.0;   // per le prove: la visibilità con cui guardano i caccia
+    std::vector<Serie1Data> serie1_date_;
+    bool risposta_soccorso(double t_s, double t);
+    void serie1_del_prizrak(double t);
+    void serie1_risposte(double t);
     void osserva_passo(double t);
     void auth_scrivi(const std::string& testo);
     bool in_corridoio() const;

@@ -267,3 +267,9 @@ l'R-27R e il radar in РНП apre le baie e lancia (capitolo 9, §9.17.2). La ma
 dondolare le ali, le manopole NAVIG. e FORMAZ. del pannello LUCI (`F8`, col mouse) per «non posso» ed «emergenza», `C` per il carrello
 (capitolo 12, §12.1.1, «Se vi intercettano»; la scheda è l'appendice C). La mascherina e la scheda dei comandi delle opzioni restano quelle
 della 0.83.0.*
+
+*0.84.2: nessun tasto, pulsante o bit nuovo, e nessun comando dei pannelli spostato. **Un comando che c'era fa una cosa in più:** il tasto 5
+delle manette (`F8`, MANETTE, col mouse o dalla legenda), che emette sul canale della radio. Con la leva SILENZIO abbassata, l'ascolto di
+SOCCORSO inserito e un intercettore accanto, dice su 121,5 la frase che la situazione chiede («WILCO, WILCO», «CAN NOT, CAN NOT», «MAYDAY,
+MAYDAY»), una volta ciascuna; in ogni altro caso fa quello che ha sempre fatto sul canale scelto (capitolo 12, §12.1.1; appendice C). La
+mascherina e la scheda dei comandi delle opzioni restano quelle della 0.83.0.*

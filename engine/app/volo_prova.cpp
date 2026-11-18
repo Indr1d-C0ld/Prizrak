@@ -1776,6 +1776,7 @@ void VoloProva::riparti() {
     luci_nav_ = 0, luci_formazione_ = false, uv_ = 2;
     gesti_.azzera(), verbale_note_.clear(), osservati_.clear();
     torre_vista_ = false, terra_sa_ = true, terra_sa_fatto_ = false, piste_date_ = false;
+    segnale_dato_ = radio_soccorso_ = radio_dette_ = 0, serie1_date_.clear();
     prossimo_lampo_s_ = 0.0;
     rm_modo_ = RmModo::gotov, rm_scala_ = 1, rm_verso_ = 1, rm_tilt_ = 2.0, rm_az_ = 0.0, rm_stretto_ = false;
     for (auto& r : rm_eco_) r.fill(0);
@@ -3113,7 +3114,10 @@ bool VoloProva::prepara_calendario() {
     if (!calendario_) return false;
     const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986;
     // anche il cielo da cui si legge chi è sotto i minimi: dopo una missione col regime fissato, una col tempo del teatro ha un altro calendario (0.71: prima teneva quello di prima, e il nastro non tornava)
-    if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_) {
+    // 0.84.2: con la regola accesa le basi militari stanno dov'è la pista disegnata (Köthen); coi nastri di prima dov'erano
+    if (calendario_->giorno() != cielo_giorno_ || calendario_->seme() != seme || calendario_->scala() != regole_.traffico_aereo || calendario_->imprevisti() != regole_.imprevisti || calendario_->militari() != regole_.traffico_militare || regime_calendario_ != regime_fisso_ ||
+        calendario_->basi_corrette() != regole_.segnali_0842) {
+        calendario_->correggi_basi(regole_.segnali_0842);
         regime_calendario_ = regime_fisso_;
         // sotto i minimi: col meteo del giorno, per chi sta dentro il teatro. RVR 550 m, cat. I: dossier 23 §1.2
         const auto sotto_minimi = [this](int aeroporto, double t) {
@@ -3337,7 +3341,7 @@ void VoloProva::reazione_passo(double t, double dt) {
     reazione_->patto_084(patto_ != nullptr);   // 0.84: i SAM astratti tacciono e i caccia hanno armi vere, se le difese del Patto ci sono
     segnali_passo(t);                          // 0.84.1: i gesti del pilota, e che cosa sa la terra
     if (regole_.nato_082) nato_prepara_caccia();   // 0.82: l'avvisatore dei caccia NATO e i missili che vedono arrivare
-    reazione_->passo(t, dt, bersagli_cielo_, firma_, meteo_ora_.visibilita_m, sole_el_ <= 0.0, luci_formazione_ || luci_nav_ > 0);
+    reazione_->passo(t, dt, bersagli_cielo_, firma_, visibilita_prova_m_ >= 0.0 ? visibilita_prova_m_ : meteo_ora_.visibilita_m, sole_el_ <= 0.0, luci_formazione_ || luci_nav_ > 0);
     difesa_->radar_mobili(reazione_->radar_accesi());
     for (const auto& c : reazione_->caccia())
         if (c->fase != ReazioneAerea::Fase::in_attesa && c->pratica >= 0 && reazione_->per_il_prizrak(c->pratica)) caccia_s_ += dt;
@@ -3365,6 +3369,8 @@ void VoloProva::reazione_passo(double t, double dt) {
                 case FattoCaccia::Tipo::tipo_notte: prove_.aggiungi(3, chi, f.t, pre + "occhi:caccia:notte", f.chi + ": di notte, una sagoma e delle luci"); break;
                 case FattoCaccia::Tipo::foto_sotto: prove_.aggiungi(6, chi, f.t, pre + "foto:caccia:ventre", f.chi + " " + f.testo); break;
                 case FattoCaccia::Tipo::risposta_luci: prove_.aggiungi(patto ? 2 : 4, chi, f.t, pre + "segnali:luci", f.chi + " " + f.testo); break;
+                // 0.84.2: la voce sul canale di soccorso, sentita dal caccia della NATO che gli sta accanto (PROPOSTA DI GIOCO: come le luci)
+                case FattoCaccia::Tipo::risposta_radio: prove_.aggiungi(4, chi, f.t, pre + "segnali:radio", f.chi + " " + f.testo); break;
                 case FattoCaccia::Tipo::a_terra:
                     if (patto) prove_.aggiungi(4, ParteProva::patto, f.t, "est_segnali:verbale", "il verbale dell'intercettazione nel fascicolo: chi ha visto che cosa, e su quale campo");
                     break;
@@ -3381,7 +3387,8 @@ void VoloProva::reazione_passo(double t, double dt) {
             annota(f.tipo == FattoCaccia::Tipo::razzi ? "RAZZI DAVANTI A NOI" : "TRACCIANTI DAVANTI A NOI");
             effetti_.esplosione(s.x + avanti[0] * 250.0, s.y + avanti[1] * 250.0, s.z + avanti[2] * 250.0, 1.5, false);
         }
-        if (f.tipo == FattoCaccia::Tipo::in_vista) annota("UN CACCIA CI HA VISTO");
+        // 0.84.2: solo se il pilota può saperlo, cioè se quel caccia lui lo vede (prima compariva sempre, anche col caccia a 5 km dietro le spalle)
+        if (f.tipo == FattoCaccia::Tipo::in_vista && (!regole_.segnali_0842 || !segnali_attivi() || f.visibile)) annota("UN CACCIA CI HA VISTO");
         if (f.tipo == FattoCaccia::Tipo::sam_lancio) annota("LANCIO DI MISSILE");
         if (f.tipo == FattoCaccia::Tipo::sam_mancato || f.tipo == FattoCaccia::Tipo::sam_colpito) {
             const double scarto = f.tipo == FattoCaccia::Tipo::sam_colpito ? 30.0 : 150.0;

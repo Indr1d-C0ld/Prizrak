@@ -151,7 +151,9 @@ TEST_CASE("nato nel volo: la coppia d'allarme arriva, identifica e scorta in pac
     CHECK(v.fuoco_nato().empty());             // WEAPONS HOLD: nessuno ha sparato
     CHECK(missili_in_pace == 0);
     CHECK(v.danni() == 0);
-    CHECK(nel_registro(v, "UN CACCIA CI HA VISTO"));
+    // 0.84.2: «UN CACCIA CI HA VISTO» compare solo se quel caccia il pilota lo vede (qui lo avvista da cinque chilometri, da dietro: no). Che c'è
+    // un caccia lo sa quando gli si mette accanto, dove la cabina lo lascia vedere
+    CHECK((nel_registro(v, "UN CACCIA CI HA VISTO") || nel_registro(v, "UN CACCIA A SINISTRA, A 300 METRI")));
     bool foto_fatta = false;
     for (const auto& f : v.fatti_cielo()) foto_fatta = foto_fatta || (f.chi == nome_capo && f.testo.find("lo fotografa") != std::string::npos);
     CHECK(foto_fatta);                         // identificato: un tipo che non è in nessun libro, e la foto

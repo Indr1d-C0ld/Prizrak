@@ -41,8 +41,24 @@ void VoloProva::segnali_passo(double t) {
         reazione_->piste_vere(piste);
     }
     const bool luci = luci_nav_ > 0 || luci_formazione_, buio = notte_ || sole_el_ <= 0.0;
-    const Gesto g = gesti_.passo(t, aereo_.rollio(), luci, conf_.carrello_fuori());
+    // 0.84.2: il dondolio severo e le luci comode; «tutte le luci» sono i due gruppi che il Prizrak ha, navigazione e formazione (non ha fari
+    // d'atterraggio né luci anticollisione), e conta ogni gruppo che si accende o si spegne
+    const bool nuovo = regole_.segnali_0842;
+    reazione_->segnali_0842(nuovo);
+    gesti_.severo(nuovo);
+    const Gesto g = gesti_.passo(t, aereo_.rollio(), aereo_.prua(), (luci_nav_ > 0 ? 1u : 0u) | (luci_formazione_ ? 2u : 0u), conf_.carrello_fuori());
     reazione_->gesto(g);
+    if (nuovo) {
+        // la cabina dice al pilota che cosa il gioco ha riconosciuto: una riga, come ogni altro avviso (nessuna scritta nuova sui pannelli)
+        if (const char* riga = nome_segnale_cabina(g); *riga) annota(riga);
+        if (g == Gesto::luci_regolari) segnale_dato_ = 2;
+        if (g == Gesto::luci_irregolari) segnale_dato_ = 3;
+        if (!reazione_->intercettore_accanto()) segnale_dato_ = 0, radio_dette_ = 0;   // finita l'intercettazione, si ricomincia da capo
+        reazione_->radio_soccorso(radio_soccorso_);
+        radio_soccorso_ = 0;
+        if (g == Gesto::dondolio && !aereo_.a_terra()) serie1_del_prizrak(t);
+        serie1_risposte(t);
+    }
     if (passi_ % 60 == 23 || !terra_sa_fatto_) {
         // la terra trova chi sa della sortita se si è dentro la sua finestra oraria, senza un'esercitazione che distrae e senza la crisi
         const Protezione pr = protezione_patto();
@@ -122,6 +138,152 @@ void VoloProva::osserva_passo(double t) {
         r.t = t, r.nota = true, r.chi = "Prizrak";
         r.gesto = "identifica a vista " + q->che_cosa + " a " + numero(d, 0) + " m" + (buio ? ", di notte" : "") + (livello == 2 && !buio ? ": per le marche bisogna scendere sotto i 100 m" : "") +
                   ". Va nel rapporto; non gli può chiedere niente";
+        verbale_note_.push_back(std::move(r));
+    }
+}
+
+// --- 0.84.2 (regola segnali_0842) ---
+
+namespace {
+// Il caso inverso completo (37 §6, §8 S9), tutte STIMA: dove deve stare il Prizrak perché il suo dondolio sia una serie 1 fatta a quell'aereo
+// (davanti, di norma a sinistra, più o meno alla sua quota e sulla sua rotta); quanto ci mette l'altro a reagire; quanto spesso un civile segue
+constexpr double S1_AVANTI_MIN_M = 30.0, S1_AVANTI_MAX_M = 700.0, S1_LATO_M = 400.0, S1_QUOTA_M = 200.0, S1_ROTTA_GRADI = 45.0;
+constexpr double S1_REAGISCE_S = 5.0, S1_REAGISCE_PIU_S = 10.0, S1_P_CIVILE_SEGUE = 0.7, S1_SEGUE_S = 150.0, S1_ANCORA_S = 60.0;
+constexpr double S1_PATTO_TERRA_S = 30.0, S1_PATTO_TERRA_PIU_S = 60.0;
+double caso_s1(std::uint64_t seme, std::uint64_t a, std::uint64_t b) {
+    std::uint64_t z = (seme * 0x9E3779B97F4A7C15ull) ^ (a * 0xC2B2AE3D27D4EB4Full) ^ (b * 0x165667B19E3779F9ull) ^ 0x0842ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    return static_cast<double>(z >> 11) * 0x1.0p-53;
+}
+}  // namespace
+
+// Il tasto della radio, con l'ascolto di soccorso inserito e un intercettore accanto: la risposta a voce sul canale di soccorso (37 §2.5, §8 S8),
+// quella che la situazione chiede: MAYDAY se si è dato «emergenza» con le luci, CAN NOT se si è dato «non posso», WILCO se si sta seguendo chi
+// ha fatto la serie 1. Detta due volte, una volta sola. È un'emissione: la sente chiunque ascolti 121,5, e resta registrata. Il caccia della
+// NATO la prende come il gesto; quello del Patto non ascolta quella frequenza. Nessun tasto nuovo: è il tasto 5 delle manette, che senza un
+// intercettore accanto (o senza una frase da dire) fa quello che faceva. Vero se ha parlato sul canale di soccorso
+bool VoloProva::risposta_soccorso(double t_s, double t) {
+    if (!regole_.segnali_0842 || !segnali_attivi() || !etere_ || !radio_accesa() || !radio_guardia() || !reazione_->intercettore_accanto()) return false;
+    const int frase = segnale_dato_ == 3 ? 3 : segnale_dato_ == 2 ? 2 : reazione_->prizrak_segue(bersaglio()) ? 1 : 0;
+    if (frase == 0) return false;
+    static constexpr const char* TESTO[4] = {"", "WILCO, WILCO", "CAN NOT, CAN NOT", "MAYDAY, MAYDAY"};
+    if ((radio_dette_ & (1 << frase)) != 0) {
+        annota(std::string("RADIO 121,5: «") + TESTO[frase] + "» GIÀ DETTO");
+        return true;
+    }
+    radio_dette_ |= 1 << frase;
+    radio_soccorso_ = frase;
+    const auto& st = aereo_.stato();
+    etere_->parla("SOCCORSO", false, t_s, st.x, st.y, st.z, TESTO[frase], EventoRadio::intercetta);
+    annota(std::string("RADIO 121,5: ") + TESTO[frase]);
+    // chi ascolta da terra: le stazioni della frequenza d'emergenza, se il raggio arriva. Una voce registrata è una prova (PROPOSTA DI GIOCO: grado 4,
+    // come le luci accese per rispondere)
+    const CanaleRadio& guardia = etere_->canali()[static_cast<std::size_t>(etere_->canale_soccorso())];
+    bool sentito = false;
+    for (const AntennaRadio& a : guardia.antenne) sentito = sentito || EtereRadio::collegamento(terreno_, a.x, a.y, a.z, st.x, st.y, st.z, guardia.khz).stato != Ricezione::Stato::niente;
+    if (sentito) prove_.aggiungi(4, ParteProva::nato, t, "radio:soccorso", guardia.stazione + ": una voce su 121,5 che risponde a un'intercettazione, «" + TESTO[frase] + "», registrata");
+    return true;
+}
+
+// Il Prizrak fa lui la serie 1 a un altro aereo: gli si è messo davanti, di norma a sinistra, e ha dondolato le ali (di notte servono le luci
+// accese). Chi risponde come (37 §6: «può pretendere solo dentro il proprio spazio aereo»; qui non può pretendere niente, e chi è guardato
+// guarda): un civile vede e di norma segue per un po', o chiama sul canale di soccorso; un militare della NATO non segue e riferisce; un aereo
+// del Patto chiede a terra. In ogni caso la cosa finisce nei rapporti e fra le prove: è un aereo ignoto che intercetta
+void VoloProva::serie1_del_prizrak(double t) {
+    if (!calendario_) return;
+    const bool buio = notte_ || sole_el_ <= 0.0, luci = luci_nav_ > 0 || luci_formazione_;
+    const BersaglioRadar io = bersaglio();
+    const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0, prua_io = std::atan2(io.vx, io.vy);
+    const BersaglioRadar* scelto = nullptr;
+    double meglio = 1e18, s_avanti = 0.0, s_destra = 0.0, s_su = 0.0;
+    for (const BersaglioRadar& b : bersagli_cielo_) {
+        if (b.id == 1 || std::hypot(b.vx, b.vy) < 20.0) continue;
+        const double pr = std::atan2(b.vx, b.vy), rx = io.x - b.x, ry = io.y - b.y;
+        const double avanti = rx * std::sin(pr) + ry * std::cos(pr), destra = rx * std::cos(pr) - ry * std::sin(pr), su = io.z - b.z;
+        if (avanti < S1_AVANTI_MIN_M || avanti > S1_AVANTI_MAX_M || std::abs(destra) > S1_LATO_M || std::abs(su) > S1_QUOTA_M) continue;
+        if (std::abs(std::remainder(prua_io - pr, 2.0 * std::numbers::pi)) > S1_ROTTA_GRADI * std::numbers::pi / 180.0) continue;
+        if (const double d = std::hypot(avanti, destra, su); d < meglio) meglio = d, scelto = &b, s_avanti = avanti, s_destra = destra, s_su = su;
+    }
+    if (!scelto) return;
+    Serie1Data q;
+    q.id = scelto->id, q.t = t, q.notte = buio;
+    if (scelto->id >= 1000) {
+        for (const VoloCalendario& v : calendario_->voli())
+            if (1000 + v.coda == scelto->id && v.attivo(t_s)) q.chi = v.nominativo, q.tipo = calendario_->tipi()[static_cast<std::size_t>(v.tipo)].id, q.genere = v.genere == GenereVolo::militare ? (v.patto ? 2 : 1) : 0, q.est = v.patto;
+    } else if (const ReazioneAerea::Caccia* c = reazione_->trova(scelto->id)) {
+        // chi lo sta intercettando non è qualcuno a cui fare la serie 1: il dondolio lì è la risposta
+        if (c->pratica >= 0 && reazione_->per_il_prizrak(c->pratica)) return;
+        q.chi = c->nominativo, q.tipo = calendario_->tipi()[static_cast<std::size_t>(c->tipo)].id, q.genere = c->patto ? 2 : 1, q.est = c->patto;
+    } else if (std::any_of(intrusi_prova_.begin(), intrusi_prova_.end(), [&](const IntrusoProva& w) { return w.id == scelto->id; })) {
+        q.chi = "un aereo militare della NATO", q.genere = 1;
+    }
+    if (q.chi.empty()) return;   // un missile, una nube di chaff
+    // a quello stesso aereo, una volta al minuto al più; e chi ha già risposto non risponde un'altra volta
+    for (const Serie1Data& w : serie1_date_)
+        if (w.id == q.id && (t - w.t < S1_ANCORA_S || w.esito >= 2)) return;
+    // lo vede? lo capisce? La stessa regola degli altri (S4), dal suo posto di pilotaggio
+    Sguardo s;
+    s.avanti_m = s_avanti, s.destra_m = s_destra, s.su_m = s_su;
+    s.notte = buio, s.luci = luci, s.visibilita_m = meteo_ora_.visibilita_m;
+    const std::uint64_t seme = difesa_ ? difesa_->seme() : 1986, n = static_cast<std::uint64_t>(serie1_date_.size()) + 1;
+    s.caso_visto = caso_s1(seme, static_cast<std::uint64_t>(q.id), n), s.caso_letto = caso_s1(seme, static_cast<std::uint64_t>(q.id) + 500, n);
+    const Lettura l = leggi_gesto(s);
+    q.esito = !l.visto ? 0 : !l.capito ? 1 : q.genere == 1 ? 4 : q.genere == 2 ? 5 : caso_s1(seme, static_cast<std::uint64_t>(q.id) + 900, n) < S1_P_CIVILE_SEGUE ? 2 : 3;
+    q.t_risposta = t + (q.esito == 5 ? S1_PATTO_TERRA_S + S1_PATTO_TERRA_PIU_S * caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n) : S1_REAGISCE_S + S1_REAGISCE_PIU_S * caso_s1(seme, static_cast<std::uint64_t>(q.id) + 700, n));
+    RigaVerbale r;
+    r.t = t, r.del_caccia = false, r.chi = q.chi;
+    r.gesto = "fa lui la serie 1 a " + q.chi + (q.tipo.empty() || q.tipo == q.chi ? std::string() : " (" + q.tipo + ")") + ": davanti" + (s_destra <= 0.0 ? " a sinistra" : " a destra") + ", dondola le ali" + (buio ? (luci ? ", a luci accese" : ", a luci spente") : "") + ", «seguimi»";
+    r.visto = l.visto, r.capito = l.capito, r.perche = l.perche;
+    verbale_note_.push_back(std::move(r));
+    annota("SEGNALE: «SEGUIMI» (SERIE 1) A " + (q.tipo.empty() ? std::string("UN AEREO MILITARE") : q.tipo));
+    serie1_date_.push_back(std::move(q));
+}
+
+void VoloProva::serie1_risposte(double t) {
+    if (!calendario_) return;
+    const double t_s = (cielo_ora0_ + static_cast<double>(passi_) / 216000.0) * 3600.0;
+    for (Serie1Data& q : serie1_date_) {
+        if (q.risposto || t < q.t_risposta) continue;
+        q.risposto = true;
+        if (q.esito < 2) continue;   // non visto, o non capito: non succede niente, e il verbale dice perché
+        const BersaglioRadar io = bersaglio();
+        const BersaglioRadar* b = nullptr;
+        for (const BersaglioRadar& w : bersagli_cielo_)
+            if (w.id == q.id) b = &w;
+        if (!b) continue;
+        RigaVerbale r;
+        r.t = t, r.nota = true, r.chi = q.chi, r.patto = q.est;
+        const std::string visto = q.notte ? "delle luci e una sagoma, di notte" : "un tipo che non conosce, con le stelle rosse";
+        const ParteProva parte = q.est ? ParteProva::patto : ParteProva::nato;
+        switch (q.esito) {
+            case 2: {
+                // segue: prende la rotta del Prizrak per un paio di minuti, poi riprende la sua. Lo dice al suo controllo
+                const double gradi = std::remainder((std::atan2(io.vx, io.vy) - std::atan2(b->vx, b->vy)) * 180.0 / std::numbers::pi, 360.0);
+                if (calendario_->devia(q.chi, t_s, gradi, S1_SEGUE_S)) calendario_toccato_ = true;
+                if (etere_) etere_->rapporto(q.chi, t_s, io.x - b->x, io.y - b->y, io.z - b->z, q.notte && luci_nav_ == 0 && !luci_formazione_);
+                r.gesto = "ha visto la serie 1 e segue: un civile, di norma, obbedisce a un militare che gli fa «seguimi». Ne prende la rotta per due minuti e mezzo, lo dice al suo controllo, poi riprende la sua. Il Prizrak non può pretendere altro";
+                break;
+            }
+            case 3:
+                // non segue, e chiama sulla frequenza d'emergenza: lo sentono tutti
+                if (etere_) etere_->parla("SOCCORSO", false, t_s, b->x, b->y, b->z, q.chi + ", INTERCETTATO DA UN AEREO MILITARE NON IDENTIFICATO, NON SEGUO, CHIEDO ISTRUZIONI", EventoRadio::intercetta);
+                r.gesto = "ha visto la serie 1 e non segue: chiama sul canale di soccorso, «intercettato da un aereo militare non identificato». Lo sentono tutti quelli che ascoltano 121,5";
+                break;
+            case 4:
+                r.gesto = "ha visto la serie 1 e non segue: un militare della NATO non prende ordini da un aereo ignoto. Riferisce al suo controllo ciò che ha visto: " + visto;
+                break;
+            default:
+                r.gesto = "ha visto la serie 1 e ha chiesto a terra che cosa fare. La terra non sa di nessun intercettore lì: «continui». Non segue, e resta scritto";
+                break;
+        }
+        // PROPOSTA DI GIOCO, sulla scala che c'è: chi è stato intercettato da un aereo ignoto lo racconta, e l'ha visto da vicino. Di giorno un
+        // equipaggio descrive tipo e insegne (grado 5, sotto la fotografia); di notte luci e una sagoma (3). Ai nostri resta una riga in un registro (2)
+        const int grado = q.genere == 2 ? 2 : q.notte ? 3 : 5;
+        prove_.aggiungi(grado, parte, t, std::string(q.est ? "est_" : "") + "segnali:serie1:" + std::to_string(q.id),
+                        q.chi + ": intercettato da un aereo ignoto che gli ha fatto «seguimi». Ha visto " + visto);
+        fatti_cielo_.push_back({FattoCielo::Tipo::incontro, t, q.chi, "un aereo ignoto gli ha fatto la serie 1, «seguimi»: " + std::string(q.esito == 2 ? "l'ha seguito, e ha fatto rapporto" : q.esito == 3 ? "non l'ha seguito, e ha chiamato su 121,5" : q.esito == 4 ? "non l'ha seguito, e ha riferito" : "ha chiesto a terra, e non l'ha seguito"), q.id});
         verbale_note_.push_back(std::move(r));
     }
 }

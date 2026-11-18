@@ -237,6 +237,16 @@ bool CalendarioAereo::devia(const std::string& nominativo, double t, double grad
     return false;
 }
 
+void CalendarioAereo::correggi_basi(bool si) {
+    basi_corrette_ = si;
+    for (BaseMilitare& b : basi_) {
+        if (!b.ha_corretta) continue;
+        b.corretta = si;
+        if (si) b.x = b.x_c, b.y = b.y_c, b.z = b.z_c, b.pista_deg = b.pista_c;
+        else b.x = b.x_0, b.y = b.y_0, b.z = b.z_0, b.pista_deg = b.pista_0;
+    }
+}
+
 bool CalendarioAereo::a_est(double x, double y) const {
     if (poligono_est_.size() < 3) return false;
     bool dentro = false;
@@ -527,6 +537,13 @@ CalendarioAereo CalendarioAereo::carica(const std::string& file, const Terreno& 
                 b.z = terreno.quota(b.x, b.y);
                 b.pista_deg = t["pista"].value_or(0.0);
                 b.patto = t["patto"].value_or(false);
+                b.x_0 = b.x, b.y_0 = b.y, b.z_0 = b.z, b.pista_0 = b.pista_deg;
+                if (t.contains("lat_0842")) {
+                    b.ha_corretta = true;
+                    terreno.metri(t["lat_0842"].value_or(0.0), t["lon_0842"].value_or(0.0), b.x_c, b.y_c);
+                    b.z_c = terreno.quota(b.x_c, b.y_c);
+                    b.pista_c = t["pista_0842"].value_or(b.pista_deg);
+                }
                 c.basi_.push_back(std::move(b));
             }
         if (const auto* a = m["missione"].as_array())
