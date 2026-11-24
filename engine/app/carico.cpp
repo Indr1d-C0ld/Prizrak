@@ -236,6 +236,28 @@ CaricoMissione carico_consigliato(const Armeria& a, const DatiBaie& d, Data quan
     return c;
 }
 
+CaricoMissione carico_per_gradino(const CaricoMissione& dell_ordine, Gradino g) {
+    if (guerra_del_gradino(g)) return dell_ordine;
+    CaricoMissione c = dell_ordine;
+    for (CaricoBaia& b : c.baie) b = {};
+    c.colpi = 0;
+    return c;
+}
+
+std::string avviso_carico(const CaricoMissione& c, Gradino g, const Armeria& a) {
+    if (guerra_del_gradino(g)) return {};
+    bool armi = false, solo_aria = true;
+    for (const CaricoBaia& b : c.baie) {
+        if (b.serbatoio || b.arma.empty() || b.quante <= 0) continue;
+        armi = true;
+        const Armeria::Voce* v = a.trova(b.arma);
+        solo_aria = solo_aria && v && v->d.famiglia == "aria_aria";
+    }
+    if (g == Gradino::guerra_fredda && (armi || c.colpi > 0)) return "CONTRO LE REGOLE DELLA NOTTE: IN GUERRA FREDDA NIENTE ARMI A BORDO. NE RISPONDE IL VOTO";
+    if (g == Gradino::crisi && ((armi && !solo_aria) || c.colpi > 0)) return "CONTRO LE REGOLE DELLA NOTTE: IN CRISI SOLO I MISSILI ARIA-ARIA D'AUTODIFESA. NE RISPONDE IL VOTO";
+    return {};
+}
+
 MasseCarico masse_carico(const CaricoMissione& montato, const std::array<int, 4>& vive, const std::array<double, 4>& serbatoi, int colpi,
                          const Armeria& a, const DatiBaie& d, double trattenuto_kg) {
     MasseCarico o;

@@ -66,6 +66,11 @@ public:
     // Quello con cui si vola davvero: lo scelto, mai sotto lo stato del mondo (guerra aperta: convenzionale; tensione da 1: almeno crisi)
     Gradino gradino_del_volo() const;
     bool conflitto_acceso() const { return opzioni_.regole.conflitto_085 && !dm_.esercizio.attivo(); }
+    // 0.86 (regola voto_086, app/giudizio.hpp): il volo si giudica secondo il gradino, e il carico di serie viene dal gradino. Serve il gradino: a
+    // regola conflitto_085 spenta, o in addestramento, vale il voto di prima
+    bool voto_acceso() const { return opzioni_.regole.voto_086 && conflitto_acceso(); }
+    // l'avviso della schermata del carico, se il carico di adesso è contro le regole della notte; vuoto se no
+    std::string avviso_del_carico() const;
     double pavimento_del_volo() const { return conflitto_acceso() ? std::max(dm_.tensione_minima, pavimento_tensione(gradino_del_volo())) : dm_.tensione_minima; }
     // La riga SITUAZIONE della scheda degli ordini: il gradino guardato, il più basso che il mondo lascia, e il cambio (−1, +1) coi tasti o col clic
     Gradino situazione() const { return situazione_; }

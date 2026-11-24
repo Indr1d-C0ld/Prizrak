@@ -126,6 +126,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 85) live_->opzioni_gioco().regole.conflitto_085 = false;
         // la pratica dei caccia che non muore quando il quadro rinumera la traccia due volte è della 0.85 (regola caccia_0850)
         if (letti >= 2 && a == 0 && b < 85) live_->opzioni_gioco().regole.caccia_0850 = false;
+        // il voto per gradino è della 0.86: un nastro di prima rivisto dà il voto d'allora (regola voto_086)
+        if (letti >= 2 && a == 0 && b < 86) live_->opzioni_gioco().regole.voto_086 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

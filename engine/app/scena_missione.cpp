@@ -812,11 +812,21 @@ void ScenaMissione::fine_volo() {
     fase_ = Fase::debriefing;
     registro_.testa.impronta_finale = impronta();
     registro_.testa.fine = static_cast<std::uint8_t>(missione_->fine());
-    registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());
+    bool allargata = false;
     {
         const EsitoProve e = volo_->esito_prove();
-        missione_->prove_finali(e.negabilita, !dm_.guerra && std::max(stato_.tensione, pavimento_del_volo()) + e.tensione >= TENSIONE_GUERRA);
+        if (voto_acceso()) {
+            // 0.86 (regola voto_086): il volo giudicato secondo il gradino. Le penalità col nome della regola, il passaggio di gradino, il coefficiente
+            const Gradino g = gradino_del_volo();
+            const Giudizio q = giudica_volo(raccogli_fatti(*missione_, *volo_, g, std::max(stato_.tensione, pavimento_del_volo())));
+            missione_->prove_finali(e.negabilita, q.passaggio && !guerra_del_gradino(g));
+            allargata = q.passaggio && g == Gradino::guerra_limitata;
+            missione_->giudizio_del_gradino(q);
+        } else {
+            missione_->prove_finali(e.negabilita, !dm_.guerra && std::max(stato_.tensione, pavimento_del_volo()) + e.tensione >= TENSIONE_GUERRA);
+        }
     }
+    registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());   // dopo il giudizio: in guerra convenzionale la finestra mancata fa fallita la missione
     while (!scatti_attesi_.empty()) figurine_del_volo();   // quel che resta, col mondo di adesso che è quasi quello
     registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
     debriefing_prepara();
@@ -827,6 +837,12 @@ void ScenaMissione::fine_volo() {
         const double aggiunta = std::max(pavimento_del_volo() - stato_.tensione, 0.0);
         stato_ = volo_->chiudi_sortita(registro_.secondi());
         stato_.tensione = std::max(stato_.tensione - aggiunta, 0.0);
+        // 0.86: chi ha allargato la guerra limitata l'ha fatta diventare guerra aperta, come la crisi che precipita (docs/10 §3.6, §3.10)
+        if (allargata && !stato_.guerra_aperta) {
+            stato_.guerra_aperta = true;
+            stato_.notizie.insert(stato_.notizie.begin(), "Mosca e Washington: la guerra non è più limitata");
+            if (stato_.notizie.size() > 2) stato_.notizie.resize(2);
+        }
         salva_stato();
     }
     if (cartella_replay_.empty()) return;
@@ -1594,7 +1610,8 @@ void ScenaMissione::disegna_briefing(Tela& t) {
         if (r85) b7_.disegna(t, ox + 12, oy + 8, foglio_regole_ ? "FOGLIO 2 DI 2 · CLIC: L'ORDINE" : "FOGLIO 1 DI 2 · CLIC: LE REGOLE", tinta::MATITA_ROSSA);
         if (r85 && foglio_regole_) {
             righe = {"Allegato all'ordine № " + std::to_string(dm_.ordine), "REGOLE PER QUESTA NOTTE", std::string("Situazione: ") + nome_gradino(gradino) + ".", ""};
-            for (const std::string& r : righe_regole(gradino)) righe.push_back(r);
+            // 0.86: se il foglio dichiara la zona delle operazioni, la voce «Oltre il confine» la dice
+            for (const std::string& r : righe_regole(gradino, voto_acceso() ? dm_.conflitto.zona_testo : std::string{})) righe.push_back(r);
         } else if (dm_.regime.empty())
             for (std::size_t i = 0; i < righe.size(); ++i)
                 if (righe[i].find(". Meteo") != std::string::npos) {

@@ -261,6 +261,8 @@ dieci dell'angolo, e una è nuova.
 | **SERVE РНП**, **FUORI ASSE** | Per l'R-27R: il radar non tiene il bersaglio in РНП, o il bersaglio è oltre 50° dall'asse | HUD, MFD ARMA | 9 (§9.17.5) |
 | **D -- SENZA ЗРП** | Il cercatore è agganciato ma la distanza non si sa: non c'è zona, ПР vuol dire solo «il cercatore vede» | HUD | 9 (§9.17.3) |
 | **LANCIATORE** | Nella schermata del carico: TRAPEZIO A ROTAIA (R-73, R-60M) o EIETTORE AKU-470 (R-27R) | carico | 9 (§9.17.7) |
+| **CONTRO LE REGOLE DELLA NOTTE** | Dalla 0.86.0, in rosso nella schermata del carico: in guerra fredda c'è un'arma a bordo (o dei colpi), in crisi qualcosa che non è un missile aria-aria d'autodifesa. Non impedisce il decollo: ne risponde il voto, se l'arma si usa | carico | 9 (§9.9), 12 (§12.1.7) |
+| **COEFFICIENTE DELLA SORTITA** | Dalla 0.86.0, nel debriefing accanto all'esito: 1 con le regole di volo di serie, 0 (in rosso) se sono state cambiate. Pesa il voto nella carriera, che oggi non c'è | debriefing | 12 (§12.1.7) |
 
 ## Sigle dei pannelli cambiate con la 0.83.1
 

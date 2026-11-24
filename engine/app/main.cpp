@@ -36,6 +36,9 @@
 //   prizrak --a-terra ...                      con --istantanea-volo e --da: fermo sul suolo, carrello giù
 //   prizrak --visiera ...                      con --istantanea-volo: con la visiera giù
 //   prizrak --inquadratura <n> ...             con --istantanea-volo --vista esterna: quante volte F5
+//   prizrak --bomba <lat>,<lon> ...            con --istantanea-missione e --istantanea-debriefing: dopo un secondo di volo una KAB nostra scoppia lì (più volte: più bombe); per vedere il voto
+//   prizrak --chiudi <s> ...                   con le stesse: a quel secondo la missione è interrotta a comando, e si va al debriefing; le regole di volo restano di serie
+//   prizrak --schermata carico ...             con --istantanea-missione e s = 0: la schermata del carico (carico_consigliato: dopo il bottone CARICO CONSIGLIATO)
 //   prizrak --missione <nome> ...              con --istantanea-missione e --istantanea-debriefing: quella missione, senza .toml
 //   prizrak --salva-replay <file.prz> ...      con le due sopra: salva anche il nastro del volo
 //   prizrak --replay <file.prz>                finestra: rivede un volo
@@ -157,6 +160,8 @@ int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le ist
 std::string missione_scelta = "porta_aperta";
 std::string situazione_scelta;   // --situazione: il gradino di conflitto (chiave di app/conflitto.hpp); vuoto: quello di serie
 std::string schermata_scelta;    // --schermata: con --istantanea-ordini, «rapida» o «editor» invece della scheda
+std::vector<double> bombe_scelte;   // --bomba: lat e lon, a coppie
+double chiudi_scelto = -1.0;        // --chiudi: il secondo a cui la missione è interrotta
 bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
@@ -278,12 +283,25 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
                         const std::string& salva_nastro) {
     ScenaMissione m(dati, dati + "/missioni/" + missione_scelta + ".toml");
     PilotaProva pilota;
-    PilotaProva::regole(m.opzioni_gioco().regole);
+    if (chiudi_scelto < 0.0) PilotaProva::regole(m.opzioni_gioco().regole);   // con --chiudi il volo dura pochi secondi: le regole di volo restano di serie, e il coefficiente della sortita si vede a 1
     if (Gradino g{}; !situazione_scelta.empty()) {
         if (!gradino_da_chiave(situazione_scelta, g)) throw std::runtime_error("--situazione: gradino sconosciuto (guerra_fredda, crisi, guerra_limitata, guerra_convenzionale)");
         m.imposta_gradino(g);
     }
     m.foglio_regole(foglio_regole_scelto);
+    if (secondi == 0.0 && schermata_scelta.rfind("carico", 0) == 0) {
+        // 0.86: la schermata del carico. Col gradino imposto da riga di comando il carico resta quello dell'ordine (e la schermata avvisa);
+        // «carico_consigliato» preme il bottone, che propone quello del gradino
+        ComandiBanco c;
+        c.mfd_tasto = 9;
+        m.passo(c, 1.0 / 60.0);
+        if (schermata_scelta == "carico_consigliato") {
+            ComandiBanco b;
+            b.clic.tipo = ClicSchermo::Tipo::sinistro;
+            b.clic.x = ScenaMissione::BOTTONE_CONSIGLIATO.x + 4, b.clic.y = ScenaMissione::BOTTONE_CONSIGLIATO.y + 4;
+            m.passo(b, 1.0 / 60.0);
+        }
+    }
     if (secondi != 0.0) {
         ComandiBanco c;
         c.conferma = true;
@@ -294,7 +312,15 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
-            m.passo(vista.sau ? ComandiBanco{} : pilota.comandi(m.volo()), 1.0 / 60.0);
+            ComandiBanco cp = vista.sau ? ComandiBanco{} : pilota.comandi(m.volo());
+            if (chiudi_scelto >= 0.0 && i >= static_cast<int>(chiudi_scelto * 60.0)) cp.fine_missione = true;
+            if (i == 60)
+                for (std::size_t k = 0; k + 1 < bombe_scelte.size(); k += 2) {
+                    double x = 0, y = 0;
+                    m.volo().terreno().metri(bombe_scelte[k], bombe_scelte[k + 1], x, y);
+                    m.volo().prova_bomba_a(x, y);
+                }
+            m.passo(cp, 1.0 / 60.0);
             const auto& im = m.volo().impatti();
             if (i % 10 == 0 && (!m.volo().bombe().empty() || (!im.empty() && m.volo().registrazione().t > m.volo().tempo() - 1.5)))
                 m.disegna(t, 1.0, {});
@@ -498,6 +524,11 @@ int main(int argc, char** argv) {
             else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];
             else if (a == "--schermata" && i + 1 < argc) schermata_scelta = argv[++i];
             else if (a == "--foglio-regole") foglio_regole_scelto = true;
+            else if (a == "--bomba" && i + 1 < argc) {
+                double la = 0, lo = 0;
+                if (std::sscanf(argv[++i], "%lf,%lf", &la, &lo) != 2) throw std::runtime_error("--bomba: lat,lon");
+                bombe_scelte.push_back(la), bombe_scelte.push_back(lo);
+            } else if (a == "--chiudi" && i + 1 < argc) chiudi_scelto = std::stod(argv[++i]);
             else if (a == "--istantanea-ordini" && i + 1 < argc) istantanea_ord = argv[++i];
             else if (a == "--inquadratura" && i + 1 < argc) inquadratura_scelta = std::stoi(argv[++i]);
             else if (a == "--rompi" && i + 1 < argc) rompi_scelto = std::stoi(argv[++i]);

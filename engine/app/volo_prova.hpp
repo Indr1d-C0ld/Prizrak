@@ -1768,6 +1768,13 @@ public:
     // Le prove (nodo 54): quel che hanno in mano, a questo punto del volo. Compresi il rottame e i frammenti, se ci sono
     RegistroProve prove() const;
     EsitoProve esito_prove() const;
+    ContestoProve contesto_prove() const;   // ciò che chi giudica le prove deve sapere del teatro e di questo volo
+    // 0.86 (regola voto_086, app/giudizio.hpp): per il giudizio del volo. Bombe e missili lasciati armati, di ogni genere (il getto d'emergenza no);
+    // da che parte del confine interno sta un punto (senza la carta: a ovest, come per le bombe)
+    int armi_lasciate() const { return bombe_lanciate_; }
+    bool a_est_del_confine(double x, double y) const;
+    // per le prove: una KAB-500L nostra lasciata e arrivata in quel punto del suolo, armata. Scoppia come le altre (volo_effetti.cpp)
+    void prova_bomba_a(double x, double y);
     RegistroProve& prove_prova() { return prove_; }
     const ReazioneAerea* reazione() const { return reazione_.get(); }
     ReazioneAerea* reazione_prova() { return reazione_.get(); }

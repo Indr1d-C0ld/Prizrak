@@ -152,10 +152,22 @@ const std::array<VoceRegole, 8>& regole_del_gradino(Gradino g) {
     }
 }
 
-std::vector<std::string> righe_regole(Gradino g, std::size_t larghezza) {
+std::vector<std::string> righe_regole(Gradino g, std::size_t larghezza) { return righe_regole(g, std::string{}, larghezza); }
+
+bool dentro_zona(const std::vector<std::array<double, 2>>& p, double x, double y) {
+    if (p.size() < 3) return false;
+    bool dentro = false;
+    for (std::size_t i = 0, j = p.size() - 1; i < p.size(); j = i++)
+        if ((p[i][1] > y) != (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) dentro = !dentro;
+    return dentro;
+}
+
+std::vector<std::string> righe_regole(Gradino g, const std::string& zona_testo, std::size_t larghezza) {
     std::vector<std::string> r;
     for (const VoceRegole& v : regole_del_gradino(g)) {
-        std::istringstream parole(std::string(v.voce) + ": " + v.testo);
+        // 0.86: in guerra limitata, se il foglio dichiara la zona, la voce «Oltre il confine» la dice
+        const bool zona = g == Gradino::guerra_limitata && !zona_testo.empty() && std::string(v.voce) == "Oltre il confine";
+        std::istringstream parole(std::string(v.voce) + ": " + (zona ? "dentro la zona: " + zona_testo : std::string(v.testo)));
         std::string riga;
         for (std::string p; parole >> p;) {
             if (!riga.empty() && conta_lettere(riga) + 1 + conta_lettere(p) > larghezza) {

@@ -1,0 +1,194 @@
+#include "giudizio.hpp"
+
+#include <algorithm>
+
+#include "colonne.hpp"
+#include "difesa.hpp"
+#include "luoghi.hpp"
+#include "missione.hpp"
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+namespace {
+using G = Gradino;
+
+std::string quanti(int n, const char* uno, const char* tanti) { return n == 1 ? std::string("un ") + uno : std::to_string(n) + " " + tanti; }
+
+// Una prova «sull'aereo»: dice che cos'è, non che si è combattuto. La chiave ha la fonte davanti (e «est_» se è in mano al Patto)
+bool sull_aereo(const std::string& chiave) {
+    const std::string k = chiave.rfind("est_", 0) == 0 ? chiave.substr(4) : chiave;
+    static constexpr const char* FONTI[] = {"foto", "sagoma", "rottami:aereo", "rottami:collisione", "rottami:patto", "rottame:", "frammenti:pezzo", "uomo"};
+    return std::any_of(std::begin(FONTI), std::end(FONTI), [&k](const char* f) { return k.rfind(f, 0) == 0; });
+}
+}  // namespace
+
+std::string Penalita::riga() const {
+    return "Regola «" + regola + "»: " + testo + (voto_uno ? ". Voto 1." : punti > 0 ? ". Voto -" + std::to_string(punti) + "." : ".");
+}
+
+int Giudizio::tolti() const {
+    int n = 0;
+    for (const Penalita& p : penalita) n += p.voto_uno ? 0 : p.punti;
+    return n;
+}
+
+bool Giudizio::voto_uno() const {
+    return passaggio || std::any_of(penalita.begin(), penalita.end(), [](const Penalita& p) { return p.voto_uno; });
+}
+
+int penalita_prove_al_gradino(Negabilita n, Gradino g) {
+    const int pace = penalita_prove(n);   // 0, 0, 1, 2, 3
+    switch (g) {
+        case G::guerra_limitata: return std::max(pace - 1, 0);
+        case G::guerra_convenzionale: return std::max(pace - 2, 0);
+        default: return pace;
+    }
+}
+
+RegistroProve prove_del_gradino(const RegistroProve& tutte, Gradino g) {
+    if (!guerra_del_gradino(g)) return tutte;
+    const int minimo = g == G::guerra_limitata ? 6 : 8;
+    RegistroProve r;
+    for (const Indizio& i : tutte.indizi())
+        if (i.grado >= minimo && sull_aereo(i.chiave)) r.aggiungi(i.grado, i.chi, i.t, i.chiave, i.testo);
+    return r;
+}
+
+double peso_tensione(Gradino g) { return g == G::crisi ? 1.5 : 1.0; }
+
+Giudizio giudica_volo(const FattiVolo& f) {
+    Giudizio q;
+    q.gradino = f.gradino;
+    q.voto_base = f.voto_base;
+    q.coefficiente = f.regole_standard ? 1.0 : 0.0;
+    const auto uno = [&q](const char* regola, std::string testo) { q.penalita.push_back({regola, std::move(testo), 0, true}); };
+    const auto meno = [&q](const char* regola, std::string testo, int punti) { q.penalita.push_back({regola, std::move(testo), punti, false}); };
+    const G g = f.gradino;
+    const int a_terra = f.armi_lasciate - f.lanci_in_aria;   // bombe e missili aria-superficie
+
+    // --- il passaggio di gradino per colpa nostra ---
+    if (!guerra_del_gradino(g) && f.tensione_alla_soglia) {
+        q.passaggio = true;
+        q.passaggio_testo = "La crisi è precipitata per questo volo: è guerra.";
+    }
+    if (g == G::guerra_limitata) {
+        // ciò che allarga la guerra: un colpo fuori dalla zona, un sito protetto. (Un bersaglio che il comando aveva escluso non è ancora nei fogli,
+        // e l'aereo civile colpito è del nodo 95)
+        std::string perche;
+        if (f.zona && f.scoppi_fuori_zona > 0) perche = quanti(f.scoppi_fuori_zona, "colpo", "colpi") + " fuori dalla zona";
+        if (f.protetti > 0) perche += (perche.empty() ? "" : ", ") + quanti(f.protetti, "sito protetto colpito", "siti protetti colpiti");
+        if (!perche.empty()) {
+            q.passaggio = true;
+            q.passaggio_testo = "La guerra si è allargata per questo volo: " + perche + ".";
+        }
+    }
+
+    // --- l'arma usata senza autorizzazione ---
+    const bool arma = f.armi_lasciate > 0 || f.raffiche > 0;
+    if (g == G::guerra_fredda && arma) {
+        uno(a_terra > 0 ? "A terra" : "In aria", "arma usata in guerra fredda: non si colpisce, mai");
+    } else if (g == G::crisi && arma) {
+        if (a_terra > 0) uno("A terra", "arma usata in crisi: a terra non si colpisce, mai");
+        if (f.lanci_in_aria > 0 || f.raffiche > 0) {
+            if (f.autodifesa) meno("In aria", "autodifesa dopo il fuoco altrui: resta una prova grave", 2);
+            else uno("In aria", "arma usata prima che l'altro sparasse");
+        }
+    } else if (guerra_del_gradino(g) && (f.lanci_in_aria > 0 || f.proietti_su_aerei > 0) && !f.autodifesa) {
+        meno("In aria", "arma usata su un aereo che non aveva sparato e non era assegnato", g == G::guerra_limitata ? 2 : 1);
+    }
+    // --- il bersaglio militare non assegnato, e la zona ---
+    if (g == G::guerra_limitata) {
+        if (f.zona && f.scoppi_fuori_zona > 0) uno("Oltre il confine", quanti(f.scoppi_fuori_zona, "colpo", "colpi") + " fuori dalla zona delle operazioni");
+        if (f.non_assegnati > 0)
+            meno("A terra", "bersaglio militare non assegnato" + (f.primo_non_assegnato.empty() ? std::string() : " (" + f.primo_non_assegnato + ")") +
+                                (f.non_assegnati > 1 ? ", e altri " + std::to_string(f.non_assegnati - 1) : ""), 1);
+    }
+    // in guerra convenzionale un bersaglio militare in più non costa e non vale niente: nessuna riga
+    // --- edifici civili e siti protetti: come sempre, a ogni gradino; in guerra limitata il sito protetto è anche ciò che allarga ---
+    if (g == G::guerra_limitata && f.protetti > 0) uno("Civili e siti protetti", quanti(f.protetti, "sito protetto colpito", "siti protetti colpiti"));
+    if (const int p = Missione::penalita_civili(f.civili, f.protetti); p > 0) {
+        std::string t = quanti(f.civili, "edificio civile colpito", "edifici civili colpiti");
+        if (f.protetti > 0) t += ", " + quanti(f.protetti, "protetto", "protetti");
+        meno("Civili e siti protetti", t, p);
+    }
+    // --- le prove in mano agli altri ---
+    if (const int p = penalita_prove_al_gradino(f.negabilita, g); p > 0) meno("Negabilità", std::string("le prove: ") + nome_negabilita(f.negabilita), p);
+    // --- l'aereo perso oltre il confine ---
+    if (f.perso_oltre_confine) {
+        if (g == G::guerra_convenzionale) meno("Segreto dell'aereo", "aereo perso oltre il confine: resta qualcosa da raccogliere", 2);
+        else uno("Segreto dell'aereo", "aereo perso oltre il confine");
+    }
+    // --- la finestra mancata: l'esito è parziale; in guerra convenzionale la missione è fallita ---
+    if (f.finestra_mancata) {
+        q.finestra_fallita = g == G::guerra_convenzionale;
+        meno("Finestra", q.finestra_fallita ? "obiettivo distrutto fuori dalla finestra: l'ondata dipendeva da quello, missione fallita" : "obiettivo distrutto fuori dalla finestra: esito parziale", 0);
+    }
+
+    q.voto = f.voto_base <= 0 ? 0 : q.voto_uno() ? 1 : std::max(f.voto_base - q.tolti(), 1);
+    return q;
+}
+
+FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, double tensione_prima) {
+    using S = StatoTeatro::Genere;
+    const DatiMissione& d = m.dati();
+    FattiVolo f;
+    f.gradino = g;
+    f.finestra_mancata = m.primari_totali() > 0 && m.primari_distrutti() == m.primari_totali() && m.t_primari() > d.finestra_s;
+    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata);
+    f.civili = m.civili_colpiti(), f.protetti = m.siti_protetti_colpiti();
+    f.regole_standard = v.regole().standard();
+    // le prove: tutte per la tensione, quelle del gradino per il voto
+    {
+        const ContestoProve c = v.contesto_prove();
+        const RegistroProve tutte = v.prove();
+        f.negabilita = prove_del_gradino(tutte, g).giudica(c).negabilita;
+        f.tensione_alla_soglia = !guerra_del_gradino(g) && tensione_prima + tutte.giudica(c).tensione * peso_tensione(g) >= TENSIONE_GUERRA;
+    }
+    // le armi: che cosa è partito, e se qualcuno aveva già sparato quando è partita la prima arma in aria
+    const auto& ra = v.rapporto_aria();
+    const auto& rc = v.rapporto_cannone();
+    f.armi_lasciate = v.armi_lasciate();
+    f.lanci_in_aria = static_cast<int>(ra.lanci.size());
+    f.raffiche = rc.raffiche;
+    f.proietti_su_aerei = rc.su_aerei;
+    {
+        double prima = m.t_prima_raffica();
+        for (const auto& l : ra.lanci) prima = prima < 0.0 ? l.t : std::min(prima, l.t);
+        const std::vector<FuocoNato> fuoco = v.fuoco_nato();   // in ordine di tempo: la NATO, e i nostri se hanno sparato
+        f.autodifesa = prima >= 0.0 && !fuoco.empty() && fuoco.front().t < prima;
+    }
+    // la zona delle operazioni: dove sono scoppiate le bombe, i proietti e i missili finiti a terra
+    if (g == G::guerra_limitata && d.conflitto.zona.size() >= 3) {
+        f.zona = true;
+        for (const auto& q : v.impatti()) f.scoppi_fuori_zona += !dentro_zona(d.conflitto.zona, q[0], q[1]);
+        for (const auto& l : ra.lanci)
+            if (l.esito == 't') f.scoppi_fuori_zona += !dentro_zona(d.conflitto.zona, l.x, l.y);
+    }
+    // i bersagli militari non assegnati, messi fuori uso in questo volo. Il bersaglio assegnato è quello dell'ordine: il sito intero (primari,
+    // secondari e il resto della batteria), la colonna, il luogo
+    const auto conta = [&f](const std::string& nome) {
+        if (f.non_assegnati++ == 0) f.primo_non_assegnato = nome.substr(0, nome.find(" ("));   // «AN/TPS-43E (antenna e shelter…)»: basta il nome
+    };
+    const bool sito = d.colonna.empty() && d.luogo.empty() && d.punto_raggio_m <= 0.0;
+    if (const DifesaAerea* dif = v.difesa())
+        for (const auto& e : dif->elementi())
+            if (e.distrutto && !(sito && e.posto == d.posto) && !v.stato().perso(S::elemento, e.nome)) conta(e.nome);
+    if (const Colonne* col = v.colonne())
+        for (std::size_t k = 0; k < col->mezzi().size(); ++k) {
+            const auto& mz = col->mezzi()[k];
+            const std::string& colonna = col->colonne()[static_cast<std::size_t>(mz.colonna)].nome;
+            if (mz.distrutto && colonna != d.colonna && !v.stato().perso(S::mezzo, std::to_string(k))) conta(colonna);
+        }
+    for (const Luogo& l : v.luoghi().tutti())
+        if (l.tipo == Luogo::Tipo::base && l.nome != d.luogo)
+            for (int k = v.strutture_fuori_uso(l.nome); k > 0; --k) conta(l.nome);
+    // l'aereo perso dall'altra parte del confine interno
+    if (m.aereo_perso()) {
+        const auto& s = v.aereo().stato();
+        f.perso_oltre_confine = !v.a_est_del_confine(s.x, s.y);
+    }
+    return f;
+}
+
+}  // namespace prizrak

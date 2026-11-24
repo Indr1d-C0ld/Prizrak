@@ -40,6 +40,12 @@ struct Conflitto {
     bool nel_foglio = false;                                         // c'era la sezione; se no viene dalla lettura dei fogli di prima (§3.2)
     std::array<std::vector<std::string>, N_GRADINI> situazione;      // [conflitto.<gradino>] situazione: il punto 1 dell'ordine a quel gradino, già a righe
     std::array<std::string, N_GRADINI> non_offerta;                  // [conflitto.<gradino>] non_offerta: perché a quel gradino la missione non c'è
+    // 0.86 (regola voto_086; docs/10 §3.3, §3.6): la zona delle operazioni della guerra limitata, [conflitto.guerra_limitata] zona e zona_testo.
+    // PROPOSTA DI GIOCO. Qui è solo un poligono per il giudizio: un colpo fuori è il fatto che allarga la guerra. Lo stato delle armi per luogo
+    // e il disegno sulla carta sono del nodo 93. Vuota: il foglio non la dichiara, e il «fuori zona» non si giudica
+    std::vector<std::array<double, 2>> zona_geo;                     // lat, lon: com'è scritta nel foglio
+    std::vector<std::array<double, 2>> zona;                         // nel piano locale, metri: la riempie chi carica il foglio col terreno
+    std::string zona_testo;                                          // com'è detta sul foglio 2 dell'ordine
 
     bool ammette(Gradino g) const { return ammessi[static_cast<std::size_t>(g)]; }
     // Un foglio di prima, che ha solo `guerra`: guerra convenzionale se è vero; se no guerra fredda, o crisi se chiede una tensione da 1 in su
@@ -60,5 +66,9 @@ struct VoceRegole {
 const std::array<VoceRegole, 8>& regole_del_gradino(Gradino g);
 // Le stesse, battute a macchina: a capo fra le parole entro `larghezza` lettere, le righe di seguito rientrate
 std::vector<std::string> righe_regole(Gradino g, std::size_t larghezza = 33);
+// 0.86: le stesse, con la zona delle operazioni del foglio al posto di «la rotta dell'ordine» nella voce «Oltre il confine» della guerra limitata
+std::vector<std::string> righe_regole(Gradino g, const std::string& zona_testo, std::size_t larghezza = 33);
+// Un punto del piano locale è dentro il poligono? (pari e dispari; un poligono con meno di tre punti non contiene niente)
+bool dentro_zona(const std::vector<std::array<double, 2>>& poligono, double x, double y);
 
 }  // namespace prizrak

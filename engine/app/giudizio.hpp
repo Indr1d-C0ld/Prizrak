@@ -1,0 +1,82 @@
+#pragma once
+// Il giudizio del volo secondo il gradino di conflitto (nodo 86, regola voto_086; docs/10_progetto_missioni_traffico_conflitto.md §3.4 e §3.6).
+// Resta il voto da 1 a 5 della scala sovietica: l'esito di base nasce come sempre dall'obiettivo e da come finisce il volo; cambiano le penalità,
+// e ognuna porta il nome della regola violata (le voci del foglio 2 dell'ordine, più «Negabilità», «Finestra» e «Segreto dell'aereo»).
+// Tutto PROPOSTA DI GIOCO, da tarare volando. È una funzione pura dei fatti raccolti alla chiusura del volo: sta fuori dalla simulazione e
+// dall'impronta, e a regola spenta non c'è (il voto è quello della 0.85).
+
+#include <string>
+#include <vector>
+
+#include "conflitto.hpp"
+#include "prove.hpp"
+
+namespace prizrak {
+
+class Missione;
+class VoloProva;
+
+// Ciò che il giudizio guarda. Lo riempie `raccogli_fatti` alla fine del volo; le prove lo riempiono anche a mano
+struct FattiVolo {
+    Gradino gradino = Gradino::guerra_fredda;
+    int voto_base = 0;                 // dall'esito e dalla fine del volo, prima di ogni penalità (Missione::voto_base)
+    bool finestra_mancata = false;     // i primari sono caduti tutti, ma dopo la finestra dell'ordine
+    int civili = 0, protetti = 0;      // edifici civili e siti protetti colpiti in questo volo
+    Negabilita negabilita = Negabilita::piena;   // letta sulle sole prove che contano a questo gradino (prove_del_gradino)
+    bool tensione_alla_soglia = false; // in guerra fredda e in crisi: con questo volo la tensione arriva alla soglia di guerra
+    // le armi
+    int armi_lasciate = 0;             // bombe e missili lasciati armati, di ogni genere (il getto d'emergenza non è un'arma usata)
+    int lanci_in_aria = 0;             // di cui missili aria-aria
+    int raffiche = 0;                  // del cannone
+    int proietti_su_aerei = 0;         // colpi del cannone arrivati su un aereo
+    bool autodifesa = false;           // un altro aveva già aperto il fuoco sul Prizrak quando è partita la prima arma in aria
+    // la zona delle operazioni della guerra limitata, se il foglio la dichiara
+    bool zona = false;
+    int scoppi_fuori_zona = 0;
+    // i bersagli militari non assegnati messi fuori uso in questo volo, e il primo, per dirlo
+    int non_assegnati = 0;
+    std::string primo_non_assegnato;
+    // l'aereo perso dall'altra parte del confine interno
+    bool perso_oltre_confine = false;
+    // le regole di volo di serie (RegoleVolo::standard): se no il coefficiente della sortita è zero
+    bool regole_standard = true;
+};
+
+struct Penalita {
+    std::string regola;   // il nome della regola violata
+    std::string testo;    // che cosa è successo
+    int punti = 0;        // quanti se ne tolgono; 0 con `voto_uno`, e 0 per una nota che cambia l'esito e non toglie punti (la finestra)
+    bool voto_uno = false;
+    std::string riga() const;   // per il debriefing: «Regola «A terra»: arma usata in guerra fredda. Voto 1.»
+};
+
+struct Giudizio {
+    Gradino gradino = Gradino::guerra_fredda;
+    int voto_base = 0, voto = 0;
+    std::vector<Penalita> penalita;
+    bool finestra_fallita = false;     // in guerra convenzionale la finestra mancata fa fallita la missione
+    // Il passaggio di gradino per colpa nostra (§3.6): generalizza la «guerra scatenata». Il voto è 1, e il debriefing lo dice per primo
+    bool passaggio = false;
+    std::string passaggio_testo;
+    // Il coefficiente della sortita (U6): pesa il voto nella carriera. Oggi 1 con l'avversario «di linea» (la qualità è del nodo 92) e 0 con
+    // regole di volo non standard. Non dipende dal gradino. Una carriera in cui pesarlo oggi non c'è: si mostra soltanto
+    double coefficiente = 1.0;
+    int tolti() const;                 // la somma dei punti tolti (senza i «voto 1»)
+    bool voto_uno() const;             // c'è una regola che da sola porta il voto a 1, o il passaggio di gradino
+};
+
+// Quanto pesa la negabilità sul voto a quel gradino (§3.6): −1/−2/−3 in guerra fredda e in crisi, 0/−1/−2 in guerra limitata, 0/0/−1 in guerra convenzionale
+int penalita_prove_al_gradino(Negabilita n, Gradino g);
+// Le prove che contano a quel gradino: tutte in guerra fredda e in crisi (essere tracciati conta); in guerra limitata solo quelle sull'aereo
+// dal grado 6 (foto, sagoma, pezzi dell'aereo, rottami, un uomo); in guerra convenzionale solo rottami e uomo (gradi 8 e 9). I resti delle
+// armi (frammenti di bomba, proietti, missili) dicono che si è combattuto, non che cos'è l'aereo: a guerra iniziata non contano
+RegistroProve prove_del_gradino(const RegistroProve& tutte, Gradino g);
+// Quanto pesa la tensione aggiunta da un volo: una volta e mezza in crisi (§3.6), una volta altrove
+double peso_tensione(Gradino g);
+
+Giudizio giudica_volo(const FattiVolo& f);
+
+// I fatti di un volo chiuso, da ciò che la missione e il volo sanno. `tensione_prima`: quella del teatro al decollo, col pavimento del gradino
+FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, double tensione_prima);
+
+}  // namespace prizrak

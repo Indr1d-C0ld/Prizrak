@@ -339,12 +339,20 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     scrivi(t, ax + 6, y, prec + ".", 300);
     scrivi(t, ax + 6, y + 14, dm_.nome_primari + " fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) + "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
     scrivi(t, ax + 6, y + 28, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
+    // 0.86: il coefficiente della sortita (U6): 1 con l'avversario di linea, 0 con regole di volo non standard. Oggi si mostra soltanto
+    if (const auto& q = m.giudizio_del_gradino()) b7_.disegna(t, ax + 288, y + 30, std::string("COEFFICIENTE DELLA SORTITA ") + (q->coefficiente > 0.0 ? "1" : "0"), q->coefficiente > 0.0 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
     // il giudizio a penna e il voto cerchiato; le osservazioni ora ci stanno tutte
     int py = y + 48;
     scrivi(t, ax + 6, py, std::string("Voto: ") + m.giudizio() + ".", 0, true);
-    for (const auto& o : m.osservazioni())
-        for (const std::string& riga : a_capo(o, 42, 1))
+    // 0.86: col giudizio per gradino le righe sono più lunghe (il nome della regola): a capo a 38 lettere, che stanno nel foglio, e la prima
+    // osservazione a 32, che non tocca il voto cerchiato. A regola spenta le 42 di sempre
+    const bool per_gradino = m.giudizio_del_gradino().has_value();
+    bool prima = true;
+    for (const auto& o : m.osservazioni()) {
+        for (const std::string& riga : a_capo(o, per_gradino ? (prima ? 32 : 38) : 42, 1))
             if (py < ay + 396) scrivi(t, ax + 6, py += 14, riga, 0, true);
+        prima = false;
+    }
     const int vx = ax + 262, vy = y + 54;
     for (int k = 0; k < 24; ++k) {
         const double a = 2.0 * std::numbers::pi * k / 24;
@@ -588,6 +596,12 @@ void ScenaMissione::pagina_radar(Tela& t) {
 void ScenaMissione::pagina_prove(Tela& t) {
     ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
     const EsitoProve e = volo_->esito_prove();
+    if (voto_acceso() && dm_.guerra) {
+        // 0.86: a guerra iniziata le prove si raccolgono lo stesso, ma sul voto pesano solo quelle sull'aereo (dal grado 6 in guerra limitata, rottami e uomo in guerra convenzionale)
+        const bool limitata = gradino_del_volo() == Gradino::guerra_limitata;
+        const Negabilita n = prove_del_gradino(volo_->prove(), gradino_del_volo()).giudica(volo_->contesto_prove()).negabilita;
+        scrivi(t, 12, 26, std::string(limitata ? "LE PROVE: contano quelle sull'aereo, dal grado 6. " : "LE PROVE: contano solo rottami e uomo. ") + (n == Negabilita::piena ? std::string("Nessuna.") : "Sul voto: " + std::string(nome_negabilita(n)) + "."), 10);
+    } else
     scrivi(t, 12, 26, dm_.guerra ? (conflitto_acceso() && gradino_del_volo() == Gradino::guerra_limitata ? "LE PROVE: a guerra iniziata nessuno chiede conto di una traccia" : "LE PROVE: in guerra aperta nessuno chiede conto") : "LE PROVE: " + std::string(nome_negabilita(e.negabilita)), 10);
     const auto barre = [&](int y, const char* nome, const QuattroValori& q) {
         scrivi(t, 12, y, nome, 11);

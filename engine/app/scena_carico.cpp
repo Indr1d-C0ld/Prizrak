@@ -53,7 +53,11 @@ void ScenaMissione::carico_consigliato_di_serie() {
         const CaricoMissione m = CaricoMissione::da_testo(carico_.in_testo() + dm_.carico);
         if (verifica(m, v.armeria(), v.dati_baie(), d).empty()) carico_ = m;
     }
+    // 0.86 (regola voto_086, U7): ai gradini bassi il carico di serie non ha armi. Chi lo cambia è avvisato, non impedito
+    if (voto_acceso()) carico_ = carico_per_gradino(carico_, gradino_del_volo());
 }
+
+std::string ScenaMissione::avviso_del_carico() const { return voto_acceso() ? avviso_carico(carico_, gradino_del_volo(), volo_->armeria()) : std::string{}; }
 
 std::vector<ScenaMissione::RigaCarico> ScenaMissione::righe_carico() const {
     const VoloProva& v = *volo_;
@@ -244,6 +248,8 @@ void ScenaMissione::disegna_carico(Tela& t) {
     b7_.disegna(t, 64, yt + 16, "BARICENTRO " + numero(dx / a.corda * 100.0, 2, true) + "% DI C̄ (+ AVANTI) · " + numero(dy * 100.0, 1, true) + " CM (+ A DESTRA)", tinta::S_NERO);
     const std::string err = verifica(carico_, v.armeria(), db, d);
     b7_.disegna(t, 64, yt + 28, err.empty() ? "FRECCE: RIGA E VALORE · CLIC A SINISTRA O A DESTRA DI UNA RIGA" : in_maiuscolo(err), err.empty() ? tinta::GRAFITE : tinta::MATITA_ROSSA);
+    // 0.86: il carico contro le regole della notte. Si può decollare lo stesso: ne risponde il voto
+    if (const std::string avviso = avviso_del_carico(); !avviso.empty()) b7_.disegna(t, 320, yt + 39, avviso, tinta::MATITA_ROSSA, Allinea::centro);
     const auto bottone = [&](const Rettangolo& r, const std::string& s, std::uint8_t colore) {
         t.rettangolo_pieno(r.x, r.y, r.w, r.h, tinta::FOGLIO + 15);
         t.cornice(r.x, r.y, r.w, r.h, colore);

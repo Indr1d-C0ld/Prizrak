@@ -20,6 +20,13 @@ vento_m_s = 4.0
 ammessi = ["guerra_limitata", "guerra_convenzionale"]
 di_serie = "guerra_limitata"
 [conflitto.guerra_limitata]
+# La zona delle operazioni della guerra limitata (nodo 86, regola voto_086; docs/10 §3.3 e §3.6): PROPOSTA DI GIOCO, finzione dichiarata. È il
+# «settore di Fulda»: dal confine interno fino a un centinaio di chilometri a ovest e a una cinquantina a est, dal Sauerland a nord al Tauber a
+# sud. Dentro stanno i quattro bersagli di guerra limitata (Flechtdorf, la Wasserkuppe, la colonna di Hersfeld, Lauda); restano fuori Francoforte
+# e il Reno, e Heilbronn coi Pershing. È la stessa nei quattro fogli. Per ora è solo un poligono per il giudizio: un colpo fuori allarga la guerra
+# (voto 1). Lo stato delle armi per luogo e il disegno sulla carta arrivano col nodo 93. Vertici in [lat, lon].
+zona = [[51.80, 8.60], [51.80, 10.90], [50.00, 10.90], [49.45, 10.40], [49.45, 9.45], [50.40, 8.60]]
+zona_testo = "il settore di Fulda, dal Sauerland al Tauber."
 situazione = [
   "1. Guerra limitata. Il 3°/11° ACR",
   "   esce da Bad Hersfeld verso il",

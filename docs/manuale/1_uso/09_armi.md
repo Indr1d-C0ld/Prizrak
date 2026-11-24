@@ -269,6 +269,14 @@ Dal briefing, il cartellino **CARICO E INTERFACCIA** sul tavolo, sopra l'ordine,
 Le frecce su e giù scelgono la riga, a sinistra e a destra la cambiano; col mouse, un clic a sinistra della metà di una riga
 torna indietro, a destra va avanti. CARICO CONSIGLIATO rimette quello della missione e l'interfaccia di serie.
 
+**Il carico di serie viene dalla situazione** (*dalla 0.86.0*, regola `voto_086`; capitolo 12, §12.1.7; PROPOSTA DI GIOCO). In
+guerra limitata e in guerra convenzionale è quello dell'ordine, come sempre. **In guerra fredda e in crisi le baie sono vuote e
+il cannone è scarico**: in pace non si colpisce, e un'arma che non si porta non si può lasciare in un campo. Il serbatoio di
+baia resta una scelta vostra (uno solo sposta il baricentro di lato di 5 cm; due pesano 3200 kg). Potete cambiare tutto lo
+stesso: se il carico è contro le regole della notte, sotto i totali compare in rosso **«CONTRO LE REGOLE DELLA NOTTE: IN GUERRA
+FREDDA NIENTE ARMI A BORDO. NE RISPONDE IL VOTO»** (in crisi: «…SOLO I MISSILI ARIA-ARIA D'AUTODIFESA…»; anche i colpi del cannone
+fanno scattare l'avviso). Si decolla comunque: l'avviso non impedisce niente, e il voto risponde solo dell'arma **usata**.
+
 **Le armi e le date.** Si vedono solo le armi del lotto (dossier 21 §10.1) **in servizio il giorno della missione**: dove si sa
 solo l'anno, dal primo gennaio. Il 17 ottobre 1986 c'è quasi tutto; manca la KAB-1500L, che si carica dal 1987 (l'unica data
 trovata, [B]: STIMA dichiarata), una per baia principale. In una missione del 1983 non ci

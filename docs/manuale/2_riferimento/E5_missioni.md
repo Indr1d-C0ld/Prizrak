@@ -27,7 +27,8 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | Esercizi a fasi col giudice, volo libero | *nel gioco* | nodo 71 (0.71.0), dieci esercizi in più al nodo 72 (0.72.0) |
 | Il nastro che porta con sé il file della missione | *nel gioco* | 0.70.0 (formato `PRZRPLY7`) |
 | Il gradino di conflitto: `[conflitto]` nel foglio, la scelta sulla scheda, il livello dato alle difese, il gradino sul nastro | *nel gioco* | nodo 85 (0.85.0), regola `conflitto_085`; §E5.3.10 |
-| Voto e regole d'ingaggio per gradino, zona della guerra limitata, qualità dell'avversario | *concept* | `docs/10` §3.4–§3.7 |
+| Voto e regole nostre per gradino: penalità col nome della regola, passaggio di gradino, coefficiente della sortita, carico di serie, la zona della guerra limitata come poligono per il giudizio | *nel gioco* | nodo 86 (0.86.0), regola `voto_086`; §E5.3.11 |
+| Criteri d'identificazione e autorizzazione per radio, zona per le difese e sulla carta, qualità dell'avversario | *concept* | `docs/10` §3.4–§3.7; nodi 92 e 93 |
 | Codice partita per una missione fatta a mano | *concept* | visione §10.8 |
 | Pacchetti (un file con missione, foto, anteprima, controllo d'integrità, dipendenze) | *concept* | visione §10.8 |
 | Editor a strati (forze NATO una per una, ondate sovietiche), trigger in Lua isolato, verifica delle date | *concept* | visione §10.8, §15 |
@@ -511,7 +512,49 @@ Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello va
 
 **A regola spenta** (un nastro di prima) niente di tutto questo: `guerra` è quello del foglio, la tensione quella di `[forze]`, il livello viene da `VoloProva::livello_nato` com'era, l'ordine è quello del foglio. Le cinque missioni riassegnate tengono per questo nel foglio `guerra = false`.
 
-**Che cosa non fa.** Non cambia il voto (resta quello del §E5.3.8, con `guerra` a due valori), non sceglie il carico, non giudica le regole, non ha la zona, non cambia il cielo civile, non ha la qualità dell'avversario, non cambia il gradino durante il volo. In guerra fredda e in crisi non offre nessuna missione del gioco.
+**Che cosa non fa.** Il nodo 85 non cambiava il voto, non sceglieva il carico e non giudicava le regole: lo fa il nodo 86 (§E5.3.11). Non ha la zona per le difese, non cambia il cielo civile, non ha la qualità dell'avversario, non cambia il gradino durante il volo. In guerra fredda e in crisi non offre nessuna missione del gioco.
+
+### E5.3.11 Il voto e le regole nostre per gradino
+
+*Nodo 86, versione 0.86.0; regola `voto_086` (A1, §A1.3.8); `app/giudizio.hpp`, `app/giudizio.cpp`. Progetto: `docs/10` §3.4 e §3.6, decisioni U6, U7, U9. Tutto **PROPOSTA DI GIOCO**, da tarare volando: nessuno dei numeri qui sotto ha una fonte.*
+
+**Dove sta.** `giudica_volo(FattiVolo) → Giudizio` è una funzione pura. `raccogli_fatti` riempie i fatti alla chiusura del volo (`ScenaMissione::fine_volo`) da ciò che la missione e il volo sanno; la missione tiene il giudizio (`Missione::giudizio_del_gradino`) e da lì vengono `voto()`, `esito()` e le prime righe di `osservazioni()`. **Niente di questo entra nella simulazione o nell'impronta**: il voto si calcola a volo chiuso. A regola spenta, o in addestramento, il giudizio non c'è e vale il §E5.3.8.
+
+**Il voto di base** è quello del §E5.3.8 (`Missione::voto_base`): 5 e 4 riuscita, 3 e 2 parziale, 2 e 1 fallita. Il voto è 1 se c'è una regola da «voto 1» o il passaggio di gradino; se no `max(base − punti tolti, 1)`.
+
+**I fatti e le penalità** (`f` è `FattiVolo`; GF guerra fredda, C crisi, GL guerra limitata, GC guerra convenzionale):
+
+| Fatto | Come si misura | GF | C | GL | GC | Regola nel debriefing |
+|---|---|---|---|---|---|---|
+| Negabilità: sospetto / attribuita / crisi | `prove_del_gradino(prove, g).giudica(contesto)` | 1 / 2 / 3 | 1 / 2 / 3 | 0 / 1 / 2 | 0 / 0 / 1 | Negabilità |
+| Arma a terra | `armi_lasciate − lanci_in_aria > 0` | voto 1 | voto 1 | — | — | A terra |
+| Arma in aria | `lanci_in_aria > 0` o una raffica (a guerra iniziata: `proietti_su_aerei > 0`) | voto 1 | voto 1; 2 con `autodifesa` | 2 senza `autodifesa` | 1 senza `autodifesa` | In aria |
+| Bersaglio militare non assegnato | `non_assegnati > 0` | — | — | 1 | 0 | A terra |
+| Colpo fuori zona | `zona` e `scoppi_fuori_zona > 0` | — | — | voto 1, passaggio | — | Oltre il confine |
+| Edifici civili, siti protetti | `Missione::penalita_civili` (§E5.3.8) | ≤ 3 | ≤ 3 | ≤ 3; con un sito protetto voto 1, passaggio | ≤ 3 | Civili e siti protetti |
+| Tensione alla soglia | `tensione_prima + aggiunta × peso ≥ 4` | passaggio | passaggio (peso 1,5) | — | — | (la riga del passaggio) |
+| Finestra mancata | primari tutti caduti, `t_primari > finestra_s` | nota | nota | nota | missione fallita | Finestra |
+| Aereo perso oltre il confine | perso, e il punto è a ovest del confine interno | voto 1 | voto 1 | voto 1 | 2 | Segreto dell'aereo |
+
+- **Le prove che contano** (`prove_del_gradino`). GF e C: tutte. GL: grado ≥ 6 e «sull'aereo». GC: grado ≥ 8 e «sull'aereo». «Sull'aereo» vuol dire che la chiave dell'indizio, tolto l'«est_», comincia per `foto`, `sagoma`, `rottami:aereo`, `rottami:collisione`, `rottami:patto`, `rottame:`, `frammenti:pezzo`, `uomo`. Restano fuori i resti delle armi (`frammenti:bomba`, `frammenti:30x165`, `missile:…`, `rottami:missile`, `rottami:cannone`), l'ascolto elettronico e gli spari dei nostri. La scala da 1 a 9 e `giudica` sono quelle del nodo 54: cambia solo che cosa gli si dà in mano.
+- **Le armi.** `armi_lasciate` è il contatore degli ordigni lasciati armati (`VoloProva::armi_lasciate`: bombe libere, frenate, guidate, missili aria-superficie e aria-aria); il getto d'emergenza non lo muove. `autodifesa`: l'istante del primo fuoco di chiunque sul Prizrak (`VoloProva::fuoco_nato`, che dalla 0.84 comprende i nostri) viene prima della prima arma in aria (il primo lancio aria-aria o la prima raffica).
+- **La zona** (`Conflitto::zona`, `dentro_zona`, pari e dispari). Si guardano gli scoppi delle armi nostre (`VoloProva::impatti`: bombe, missili aria-superficie, proietti del cannone) e i missili aria-aria finiti a terra e scoppiati. Dove vola l'aereo non si giudica.
+- **I non assegnati** (`raccogli_fatti`). Elementi della difesa fuori uso che non sono del posto dell'ordine (se l'ordine ha un sito, **tutto** il sito è il bersaglio: primari, secondari e il resto), mezzi di colonne che non sono quella dell'ordine, strutture delle basi del catalogo che non sono il luogo dell'ordine. Non contano quelli già fuori uso da una sortita di prima. **Non si sa chi li ha rotti**: contano tutti quelli messi fuori uso durante il volo.
+- **Il confine** è il confine interno di `rete.toml` (`VoloProva::a_est_del_confine`), lo stesso che decide da che parte è caduta una bomba.
+
+**Il passaggio di gradino** (`Giudizio::passaggio`, col testo). GF e C: la tensione di prima del volo (col pavimento del gradino) più quella aggiunta dalle prove arriva a `TENSIONE_GUERRA`; è la «guerra scatenata» del §E5.3.8 con un peso in più, `peso_tensione`: **1,5 in crisi**, 1 altrove. Lo stesso peso vale per ciò che resta al teatro (`VoloProva::chiudi_sortita`). GL: un colpo fuori zona o un sito protetto; `fine_volo` mette allora il teatro in guerra aperta, con la notizia «Mosca e Washington: la guerra non è più limitata». GC: non c'è.
+
+**L'esito.** In GC la finestra mancata fa `fallita` la missione che sarebbe `parziale` (`Giudizio::finestra_fallita`), e il voto di base scende con lei. È il solo punto in cui il giudizio cambia l'esito. La fine della missione (che sta nell'impronta) non la tocca nessuno.
+
+**Il coefficiente della sortita** (`Giudizio::coefficiente`): 1 se `RegoleVolo::standard()`, 0 se no. Non dipende dal gradino. La qualità dell'avversario lo cambierà (nodo 92). **Non c'è una carriera in cui pesarlo**: il debriefing lo mostra soltanto.
+
+**La zona nel foglio.** `[conflitto.guerra_limitata] zona = [[lat, lon], …]` (almeno tre vertici, se no il foglio si rifiuta) e `zona_testo`. `DatiMissione::carica` la porta nel piano locale; `in_toml` la riscrive. Le quattro missioni di guerra limitata hanno la stessa: 51,80 N 8,60 E; 51,80 N 10,90 E; 50,00 N 10,90 E; 49,45 N 10,40 E; 49,45 N 9,45 E; 50,40 N 8,60 E. Il foglio 2 (`righe_regole` con la zona) scrive `zona_testo` alla voce «Oltre il confine»; deve restare entro 22 righe.
+
+**Il carico** (`carico_per_gradino`, `avviso_carico`; `ScenaMissione::carico_consigliato_di_serie`). GF e C: baie vuote e nessun colpo. GL e GC: quello dell'ordine. L'avviso scatta in GF con un'arma qualunque o dei colpi, in C con un'arma che non è della famiglia `aria_aria` o con dei colpi. Il gradino imposto da riga di comando o da una prova (`imposta_gradino`) **non** rifà il carico: resta quello caricato, e la schermata avvisa.
+
+**A regola spenta** (un nastro di prima della 0.86): nessun giudizio; il voto è quello del §E5.3.8, in guerra limitata quello della guerra aperta; la tensione pesa una volta; il carico di serie è quello dell'ordine a ogni gradino (il nastro porta comunque il suo carico).
+
+**Che cosa non giudica ancora** delle regole del foglio 2: i criteri d'identificazione e l'autorizzazione per radio (non ci sono); le emissioni come regola (pesano solo come prove); il «se scoperti»; la passata sola oltre il confine; il getto del carico dentro o fuori zona; il carico portato (avvisa soltanto); un bersaglio escluso per nome dal comando (i fogli non hanno la voce); l'aereo civile colpito da un'arma nostra (nodo 95).
 
 ## E5.4 Parametri
 
@@ -546,6 +589,14 @@ Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello va
 | Macchine della flotta, squadre | 4; 3 | — | `riparazioni.toml:31`, `[squadre]` | PROPOSTA DI GIOCO / STIMA |
 | Penalità civili: soglie 5 e 25 edifici, 1 e 3 siti, tetto | 1 o 2; 1 o 2; 3 | punti | `missione.cpp:468` | PROPOSTA DI GIOCO |
 | Penalità delle prove | 0, 0, 1, 2, 3 | punti | `prove.cpp:44` | PROPOSTA DI GIOCO |
+| Penalità delle prove per gradino (0.86): guerra limitata; convenzionale | 0, 0, 0, 1, 2; 0, 0, 0, 0, 1 | punti | `giudizio.cpp`, `penalita_prove_al_gradino` | PROPOSTA DI GIOCO |
+| Grado minimo delle prove che contano: guerra limitata; convenzionale | 6; 8 | grado | `giudizio.cpp`, `prove_del_gradino` | PROPOSTA DI GIOCO |
+| Arma in aria senza autodifesa: guerra limitata; convenzionale; in crisi con autodifesa | 2; 1; 2 | punti | `giudizio.cpp`, `giudica_volo` | PROPOSTA DI GIOCO |
+| Bersaglio militare non assegnato, in guerra limitata dentro la zona | 1 | punti | `giudizio.cpp` | PROPOSTA DI GIOCO |
+| Aereo perso oltre il confine, in guerra convenzionale | 2 | punti | `giudizio.cpp` | PROPOSTA DI GIOCO |
+| Peso della tensione aggiunta in crisi | 1,5 | — | `giudizio.cpp`, `peso_tensione` | PROPOSTA DI GIOCO |
+| Coefficiente della sortita: regole di serie; cambiate | 1; 0 | — | `giudizio.cpp` | PROPOSTA DI GIOCO |
+| Zona delle operazioni della guerra limitata (sei vertici) | vedi §E5.3.11 | lat, lon | i quattro fogli di `data/missioni/` | PROPOSTA DI GIOCO, finzione dichiarata |
 | Esercizi: soglie della media del volo | 4,5; 3,5 | — | `esercizio.cpp:298`; dossier 05 §10 | PROPOSTA DI GIOCO |
 | Esercizi: tolleranze di chiusura (quota, korobochka, finale) | 30 m; 2 km; 1,5 km e 30° | — | `esercizio.cpp:201–213` | PROPOSTA DI GIOCO |
 | Esercizi: marker interno, limite del sentiero | 1050; 12 500 | m | `esercizio.cpp:137`, `156` | STIMA (dossier 25 §E2) |
@@ -570,6 +621,7 @@ Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello va
 
 ## E5.6 Limiti noti
 
+- **Il voto per gradino (0.86.0) giudica una parte delle regole.** Non l'identificazione, non l'autorizzazione, non le emissioni, non il getto (§E5.3.11). I bersagli non assegnati si contano senza sapere chi li ha rotti: uno distrutto da un'arma altrui durante il volo costerebbe lo stesso. La zona è un poligono per gli scoppi, non per la rotta. Un aereo perso vale già 1, quindi la riga «aereo perso oltre il confine» non cambia nessun voto: dice soltanto il perché. Il coefficiente non pesa su niente, perché non c'è una carriera.
 - **Nessun controllo d'integrità né versione** nei file di missione e nei codici: un file che il gioco legge entra
   anche se è stato scritto per altri dati; un codice valido con una cifra sbagliata è un'altra missione.
 - **`std::hash` nel codice di missione.** Il seme della carta del giorno usa `std::hash<std::string>` sul nome
@@ -675,6 +727,8 @@ accelera di più; il replay di un volo con regole non standard non diverge.
 
 Senza prova propria: la carta del giorno (provata in `prove_autenticazione.cpp` per le regole del codice, non per la
 dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale), l'ordine della scheda con più di dieci file.
+
+**Il voto per gradino (0.86.0)**, `engine/test/prove_voto_086.cpp`, otto casi: la tabella delle penalità sui fatti scritti a mano, gradino per gradino (voto di base 5); le prove che contano a ogni gradino e il peso della tensione; la zona nei quattro fogli (i bersagli dentro, Francoforte, Magonza e Waldheide fuori, il foglio 2 entro 22 righe, il foglio riscritto e riletto uguale); **nel volo**, su «Cintura nord» ferma sulla pista con una KAB di prova fatta scoppiare dove serve e la missione interrotta a comando: lo stesso sgancio sui due HPI assegnati dà voto 1 in guerra fredda e in crisi e nessuna penalità a guerra iniziata; un colpo fuori zona in guerra limitata dà voto 1 e il passaggio detto per primo, e in guerra convenzionale niente; il TPS-43E della Wasserkuppe, non assegnato e dentro la zona, costa −1 in guerra limitata e niente in guerra convenzionale; una foto e una sagoma pesano 2, 2, 1, 0 ai quattro gradini; a regola spenta il voto è quello della 0.85; in crisi la tensione aggiunta pesa una volta e mezza e fa precipitare la crisi dove a regola spenta non la fa; il carico di serie e l'avviso. Il voto di base di quei voli è 2 (interrotti): il «voto pieno» sul bersaglio assegnato è provato come «nessuna penalità», e col 5 solo nella tabella.
 
 **Il gradino di conflitto (0.85.0)**, `engine/test/prove_conflitto.cpp`, otto casi: che cosa risponde ogni gradino; un foglio di prima letto dal solo `guerra`, `[conflitto]` letto e riscritto uguale, i fogli sbagliati rifiutati; le sei missioni riassegnate e l'ordine di ognuna entro 23 righe a ogni gradino ammesso; «Cintura nord» volata 15 s dal pilota di prova ai quattro gradini, con `guerra`, la tensione, `SchemaNato::livello` e `Protezione::livello` attesi, e il volo a regola spenta uguale bit per bit a quello in guerra fredda; «Porta aperta» uguale bit per bit a regola accesa e spenta; il nastro col gradino (formato 9), lo stesso nastro col gradino cambiato che diverge, un nastro «0.84.3» di «Cintura nord» che vola in pace e torna fedele, il formato 8 ancora letto; i codici della partita veloce di prima letti come prima; la scheda con la riga SITUAZIONE, il filtro, il minimo del mondo, il foglio delle regole.
 

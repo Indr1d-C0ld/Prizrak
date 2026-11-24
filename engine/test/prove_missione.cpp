@@ -1720,34 +1720,41 @@ TEST_CASE("voto: i danni civili e ai siti protetti lo abbassano, senza scendere 
     CHECK(Missione::penalita_civili(0, 3) == 2);
     CHECK(Missione::penalita_civili(25, 3) == 3);
 
-    // in una missione vera: sei case colpite mentre si interrompe. Il voto dell'interruzione è 2
-    ScenaMissione m(DATI, FILE_MISSIONE);
-    ComandiBanco c;
-    c.conferma = true;
-    m.passo(c, 1.0 / 60.0);
-    REQUIRE(m.fase() == ScenaMissione::Fase::volo);
-    const auto mondo = Popolamento::carica(DATI, m.volo().terreno());
-    double x = 0.0, y = 0.0;
-    m.volo().terreno().metri(50.555, 9.68, x, y);
-    std::vector<Popolamento::CorpoVicino> vicini;
-    mondo->corpi_vicini(x, y, 8000.0, vicini);
-    int case_colpite = 0;
-    for (const auto& q : vicini)
-        if (case_colpite < 6 && q.modello->nome.find("Casa unifamiliare") != std::string::npos) {
-            m.volo().colpo_mondo(q.x, q.y, q.z, 159.0);
-            ++case_colpite;
-        }
-    REQUIRE(case_colpite == 6);
-    c = {};
-    m.passo(c, 1.0 / 60.0);
-    CHECK(m.missione().civili_colpiti() >= 5);
-    c.fine_missione = true;
-    m.passo(c, 1.0 / 60.0);
-    REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
-    CHECK(m.missione().voto() == 1);
-    bool scritto = false;
-    for (const auto& o : m.missione().osservazioni()) scritto = scritto || o.find("Danni civili") != std::string::npos;
-    CHECK(scritto);
+    // in una missione vera: sei case colpite mentre si interrompe. Il voto dell'interruzione è 2.
+    // Dalla 0.86 (regola voto_086) la riga del comandante porta il nome della regola violata; a regola spenta è quella di sempre, «Danni civili: …»
+    for (const bool regola_086 : {true, false}) {
+        CAPTURE(regola_086);
+        ScenaMissione m(DATI, FILE_MISSIONE);
+        m.opzioni_gioco().regole.voto_086 = regola_086;
+        ComandiBanco c;
+        c.conferma = true;
+        m.passo(c, 1.0 / 60.0);
+        REQUIRE(m.fase() == ScenaMissione::Fase::volo);
+        const auto mondo = Popolamento::carica(DATI, m.volo().terreno());
+        double x = 0.0, y = 0.0;
+        m.volo().terreno().metri(50.555, 9.68, x, y);
+        std::vector<Popolamento::CorpoVicino> vicini;
+        mondo->corpi_vicini(x, y, 8000.0, vicini);
+        int case_colpite = 0;
+        for (const auto& q : vicini)
+            if (case_colpite < 6 && q.modello->nome.find("Casa unifamiliare") != std::string::npos) {
+                m.volo().colpo_mondo(q.x, q.y, q.z, 159.0);
+                ++case_colpite;
+            }
+        REQUIRE(case_colpite == 6);
+        c = {};
+        m.passo(c, 1.0 / 60.0);
+        CHECK(m.missione().civili_colpiti() >= 5);
+        c.fine_missione = true;
+        m.passo(c, 1.0 / 60.0);
+        REQUIRE(m.fase() == ScenaMissione::Fase::debriefing);
+        CHECK(m.missione().voto() == 1);
+        bool scritto = false;
+        for (const auto& o : m.missione().osservazioni())
+            scritto = scritto || (regola_086 ? o.find("Regola «Civili e siti protetti»") == 0 && o.find("edifici civili colpiti") != std::string::npos && o.find("Voto -1.") != std::string::npos
+                                             : o.find("Danni civili") != std::string::npos);
+        CHECK(scritto);
+    }
 }
 
 TEST_CASE("meteo: il vento cresce con la quota e viene dal regime") {

@@ -8,11 +8,13 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "conflitto.hpp"
 #include "esercizio.hpp"
+#include "giudizio.hpp"
 #include "prove.hpp"
 
 namespace prizrak {
@@ -120,6 +122,14 @@ public:
     EsitoMissione esito() const;
     bool aereo_perso() const;                // abbattuto, schiantato, in acqua o lasciato col sedile
     int voto() const;                        // 5 ottimo … 1 pessimo
+    // 0.86 (regola voto_086, app/giudizio.hpp): il voto dell'esito e della fine del volo, prima di ogni penalità. `finestra_fallisce`: in guerra
+    // convenzionale i primari caduti fuori dalla finestra fanno fallita la missione, non parziale
+    int voto_base(bool finestra_fallisce = false) const;
+    // Il giudizio secondo il gradino, da chi chiude il volo. Se c'è, voto, esito e osservazioni vengono da lui; se no (regola spenta, un nastro di
+    // prima, l'addestramento) vale il voto della 0.85
+    void giudizio_del_gradino(Giudizio g) { giudizio_ = std::move(g); }
+    const std::optional<Giudizio>& giudizio_del_gradino() const { return giudizio_; }
+    double t_prima_raffica() const { return t_prima_raffica_; }   // quando ha sparato il cannone la prima volta, −1 se mai
     // chi chiude il volo le ha lette: in pace pesano sul voto. Se per colpa di questo volo è guerra, è il fallimento
     void prove_finali(Negabilita n, bool guerra_scatenata = false) { negabilita_ = n, guerra_scatenata_ = guerra_scatenata; }
     bool guerra_scatenata() const { return guerra_scatenata_; }
@@ -195,6 +205,8 @@ private:
     std::string collisione_;
     Negabilita negabilita_ = Negabilita::piena;
     bool guerra_scatenata_ = false;
+    std::optional<Giudizio> giudizio_;
+    double t_prima_raffica_ = -1.0;
     int echi_notati_ = 0, echi_falsi_ = 0, radio_sentite_ = 0, radio_soccorso_ = 0;
     double quadro_sconosciuto_s_ = 0.0;
     std::string nome_quadro_;

@@ -1,5 +1,7 @@
 #include "volo_prova.hpp"
 
+#include "giudizio.hpp"
+
 #include <map>
 #include <algorithm>
 #include <bit>
@@ -1219,7 +1221,8 @@ StatoTeatro VoloProva::chiudi_sortita(double durata_s) const {
     // quel che resta dalle prove: la tensione sale, i punti si sommano. Le notizie arrivano col comando
     {
         const EsitoProve e = esito_prove();
-        s.tensione += e.tensione;
+        // 0.86 (regola voto_086, docs/10 §3.6): in crisi la tensione aggiunta pesa una volta e mezza
+        s.tensione += e.tensione * (regole_.voto_086 && gradino_ ? peso_tensione(*gradino_) : 1.0);
         s.serie += e.serie;
         s.notizie.clear();
         // la guerra: o ci si è partiti, o la tensione ci ha portati. Quella è l'unica notizia
@@ -3295,7 +3298,7 @@ RegistroProve VoloProva::prove() const {
     return r;
 }
 
-EsitoProve VoloProva::esito_prove() const {
+ContestoProve VoloProva::contesto_prove() const {
     ContestoProve c;
     c.seme = difesa_ ? difesa_->seme() : 1986;
     c.tensione = stato_.tensione;
@@ -3303,7 +3306,27 @@ EsitoProve VoloProva::esito_prove() const {
     c.civili = conteggio_mondo_.civili;
     c.protetti = conteggio_mondo_.protetti;
     c.ore_caccia = caccia_s_ / 3600.0;
-    return prove().giudica(c);
+    return c;
+}
+
+EsitoProve VoloProva::esito_prove() const { return prove().giudica(contesto_prove()); }
+
+bool VoloProva::a_est_del_confine(double x, double y) const {
+    if (confine_) return confine_->a_est(x, y);
+    const std::string f = dati_ + "/traffico_aereo/rete.toml";
+    return std::filesystem::exists(f) && ConfineInterno::carica(f, terreno_).a_est(x, y);
+}
+
+void VoloProva::prova_bomba_a(double x, double y) {
+    Ordigno b;
+    b.d = kab_;
+    b.id = ++bombe_lanciate_;
+    b.massa = kab_->massa;
+    b.x = b.ex = x, b.y = b.ey = y, b.z = b.ez = terreno_.quota(x, y);
+    b.vz = -200.0;
+    b.esito = EsitoOrdigno::esploso_impatto;
+    b.superficie = Superficie::suolo;
+    scoppio_ordigno(b);
 }
 
 void VoloProva::reazione_sospetti(double t) {

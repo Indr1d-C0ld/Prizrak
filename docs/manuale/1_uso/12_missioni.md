@@ -1,7 +1,7 @@
 # Capitolo 12 — Missioni
 
 *Stato: nel gioco sei missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026), la
-tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
+tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
 Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
 `data/missioni/porta_aperta.toml`.*
 
@@ -42,7 +42,7 @@ Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (cap
 | **HAWK della NATO** | La catena lavora: ti segue e ti aggancia, ma **nessuno lancia** per una traccia. Dopo la prima bomba a ovest del confine, o su un pezzo NATO, passati 20 s, l'allarme fa il giro e si tira. Una bomba nella RDT non libera le armi; entro 10 km dal confine accende l'allerta (dalla 0.73.1) | Si tira |
 | **SAM dell'est** | Solo se il caccia ha già sparato | Non aspettano |
 | **Cielo** | Traffico civile e militare a ogni sortita; città, piste e siti accesi; i fari dicono la verità | Chiuso quando il teatro è in guerra aperta, dopo la sortita che l'ha scatenata: con lui spariscono quadri, controllori, caccia d'allarme, SAM dell'est e autenticazione; restano la difesa a terra e gli E-3 di guerra (capitolo 6, §6.4.1); oscuramento; strade vuote; i fari dell'altra parte tacciono o mentono |
-| **Voto** | Le prove lo abbassano: sospetto −1, attribuito −2, crisi −3 | Le prove si vedono e non contano |
+| **Voto** | Le prove lo abbassano: sospetto −1, attribuito −2, crisi −3 | Le prove si vedono e non contano (dalla 0.86.0 contano rottami e uomo: §12.1.7) |
 
 **La base: l'Oggetto «Sosna».** Il Prizrak ha casa sua: una pista di 2,6 km dentro il poligono sovietico di Ohrdruf, in Turingia, a 8 km dalla città e 48 dal confine: 3,5 minuti dal confine, 5 dalla Wasserkuppe, 6 da Fulda. Sulla carta è un campo di riserva della 16ª armata aerea con un «deposito speciale»; chi fa la guardia crede di custodire testate. Il poligono è vero, tutto il resto è invenzione di progetto. Dal nodo 59 le missioni di pace partono da qui (§3.10), e dal nodo 60 ci si torna ad atterrare (§3.13).
 
@@ -518,9 +518,9 @@ A ogni gradino l'escalation resta il fallimento: cambia che cosa vuol dire. **La
 | **Difese NATO e del Patto** | livello «pace»: nessuno tira per una traccia | livello «allerta»: armi strette, il corto raggio in posizione | livello «allerta», dappertutto | livello «guerra»: si tira |
 | **Tensione con cui si parte** | quella del teatro | almeno 1 | almeno 2 (STIMA: i caccia hanno l'ordine in metà tempo) | non conta |
 | **Dopo la sortita** | il teatro resta in pace, se le prove non lo portano oltre | idem | il teatro **non** passa da solo alla guerra aperta | il teatro è in guerra aperta |
-| **Le prove e il voto** | pesano: −1, −2, −3 | pesano | non pesano (come in guerra aperta) | non pesano |
+| **Le prove e il voto** | pesano: −1, −2, −3 | pesano, e la tensione che lasciano vale una volta e mezza | pesano solo quelle sull'aereo: 0, −1, −2 | pesano solo rottami e uomo: 0, 0, −1 |
 
-Due cose della guerra limitata sono provvisorie, e vanno sapute. **La zona delle operazioni** (dentro si combatte, fuori valgono le regole della crisi) non c'è ancora: per ora vale dappertutto il livello di *fuori* dalla zona, e sulla carta non è disegnata. **Il voto** la tratta come la guerra aperta di oggi: le penalità proprie di ogni gradino arrivano con una versione successiva.
+Una cosa della guerra limitata è provvisoria, e va saputa. **La zona delle operazioni** (dentro si combatte, fuori valgono le regole della crisi) per le difese non c'è ancora: vale dappertutto il livello di *fuori* dalla zona, e sulla carta non è disegnata. Dalla 0.86.0 la zona c'è **per il giudizio**: il foglio 2 dell'ordine la dice, e un colpo fuori è il fatto che allarga la guerra (§12.1.7).
 
 **Le regole di quella notte.** Il briefing le porta scritte sul **foglio 2** dell'ordine (§12.3). In breve:
 
@@ -530,14 +530,55 @@ Due cose della guerra limitata sono provvisorie, e vanno sapute. **La zona delle
 | **Colpire a terra** | mai | mai | solo il bersaglio assegnato, identificato o autorizzato per radio | il bersaglio e i secondari dell'ordine |
 | **Colpire in aria** | mai | solo dopo che l'altro ha sparato | per autodifesa | per autodifesa e contro i bersagli assegnati |
 | **Civili e siti protetti** | intoccabili | intoccabili | intoccabili | intoccabili |
-| **Oltre il confine** | solo se l'ordine lo dice, una passata | idem | dentro la zona: per ora, la rotta dell'ordine | secondo la rotta |
+| **Oltre il confine** | solo se l'ordine lo dice, una passata | idem | dentro la zona delle operazioni, che il foglio 2 dice | secondo la rotta |
 | **Emissioni** | vietate | vietate | vietate, salvo la richiesta d'autorizzazione | radar vietato salvo ordine |
 | **Se scoperti** | interrompere e rientrare | idem | proseguire solo se l'obiettivo lo vale | proseguire |
 | **Getto del carico** | è lasciare una prova | idem | ammesso dentro la zona | ammesso |
 
-**Per ora queste regole sono solo scritte**: il gioco non le giudica ancora. Il carico consigliato non cambia col gradino, nessuno vi toglie il voto per un'arma usata fuori regola, e l'autorizzazione per radio non c'è. Arrivano con la versione che rifà il voto.
+**Dalla 0.86.0 una parte di queste regole è giudicata** (§12.1.7): il carico di serie viene dal gradino, l'arma usata fuori regola costa il voto, e così il bersaglio non assegnato e il colpo fuori dalla zona. Restano solo scritte: i criteri d'identificazione e l'autorizzazione per radio (non ci sono ancora), le emissioni, il «se scoperti», la passata sola oltre il confine, il getto del carico.
 
-**Il nastro** porta la situazione scelta, e un nastro di prima si rivede com'è stato volato: le cinque missioni che erano «in pace» tornano in pace (capitolo 15).
+**Il nastro** porta la situazione scelta, e un nastro di prima si rivede com'è stato volato: le cinque missioni che erano «in pace» tornano in pace, e il voto è quello d'allora (capitolo 15).
+
+## 12.1.7 Il voto e le regole, situazione per situazione
+
+*Nodo 86, versione 0.86.0 (regola `voto_086`). Tutto **PROPOSTA DI GIOCO**, da tarare volando. I numeri e le formule sono nel volume 2, capitolo E5, §E5.3.11.*
+
+Il voto resta quello da 1 a 5 (§12.5), e nasce come sempre dall'obiettivo e da come finisce il volo. Cambia **che cosa lo abbassa**, perché a ogni gradino le regole sono altre. Nel debriefing ogni punto tolto porta **il nome della regola violata**, che è una voce del foglio 2 dell'ordine: «Regola «A terra»: arma usata in guerra fredda: non si colpisce, mai. Voto 1.»
+
+| Che cosa | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale | Regola |
+|---|---|---|---|---|---|
+| **Prove in mano agli altri**: sospettano / sanno chi è stato / c'è una prova a terra | −1 / −2 / −3 | −1 / −2 / −3 | 0 / −1 / −2 | 0 / 0 / −1 | Negabilità |
+| **Quali prove contano** | tutte: anche una traccia | tutte | solo quelle sull'aereo, dal grado 6: foto, sagoma, pezzi dell'aereo, rottami, un uomo | solo rottami e uomo (gradi 8 e 9) | |
+| **Arma usata a terra** (bomba, missile aria-superficie) | voto 1 | voto 1 | conta il bersaglio, non l'arma | conta il bersaglio | A terra |
+| **Arma usata in aria** (missile aria-aria, cannone) | voto 1 | voto 1; **−2** se l'altro aveva già sparato | −2 se l'altro non aveva sparato | −1 se l'altro non aveva sparato | In aria |
+| **Bersaglio militare non assegnato** fuori uso | è già voto 1 | è già voto 1 | −1 dentro la zona | niente: né penalità né premio | A terra |
+| **Un colpo fuori dalla zona delle operazioni** | — | — | **voto 1**: avete allargato la guerra | — (la zona è tutto il teatro) | Oltre il confine |
+| **Edifici civili e siti protetti** (§12.5) | fino a −3 | fino a −3 | fino a −3; un sito protetto allarga la guerra: **voto 1** | fino a −3 | Civili e siti protetti |
+| **Obiettivo distrutto fuori dalla finestra** | esito parziale | parziale | parziale | **missione fallita**: l'ondata dipendeva da quello | Finestra |
+| **Aereo perso oltre il confine** | voto 1 | voto 1 | voto 1 | −2 (un aereo perso vale già 1) | Segreto dell'aereo |
+
+Alcune cose da sapere, perché la tabella non le dice tutte.
+
+- **«Arma usata»** vuol dire lasciata armata o sparata: una bomba sganciata, un missile lanciato, una raffica. **Portarla** non costa niente, e nemmeno il **getto d'emergenza**, che lascia cadere le armi inerti (lasciano però una prova, che in pace pesa per conto suo).
+- **«L'altro aveva già sparato»**: qualcuno, della NATO o dei nostri, aveva aperto il fuoco su di voi prima della vostra prima arma in aria. Un caccia che vi affianca e non spara non vi dà il diritto di tirare.
+- **Il cannone a guerra iniziata** conta come arma in aria solo se i colpi arrivano su un aereo; una raffica su una colonna assegnata è un attacco a terra come un altro.
+- **Il bersaglio assegnato** è quello dell'ordine tutto intero: il sito (primari, secondari e il resto della batteria), la colonna, il luogo. «Non assegnato» è un altro sito, un'altra colonna, un'altra base. Il punto tolto è uno, quanti che siano; il debriefing dice il primo e quanti altri.
+- **In guerra convenzionale distruggere di più non vale di più.** È voluto: il Prizrak è un mezzo raro per colpi precisi, non un cacciabombardiere.
+- **A guerra iniziata i resti delle armi non sono prove.** I frammenti di una bomba dicono che si è combattuto, non che cos'è l'aereo. In pace sì, e pesano.
+
+**Il passaggio di gradino per colpa vostra** è il fallimento, a ogni gradino, e il debriefing lo dice **per primo**:
+
+- in guerra fredda e in crisi è la tensione che con questo volo arriva alla soglia di guerra (§12.1.1, «Il fallimento»): «La crisi è precipitata per questo volo: è guerra.» In crisi la tensione che il volo lascia **pesa una volta e mezza**: gli altri sono svegli;
+- in guerra limitata è il fatto che la allarga: un colpo fuori dalla zona, un sito protetto colpito. «La guerra si è allargata per questo volo: un colpo fuori dalla zona.» Dopo, il teatro è in guerra aperta, e sulla scheda resta solo la guerra convenzionale;
+- in guerra convenzionale non c'è un gradino più su.
+
+Il voto è 1 in tutti i casi.
+
+**La zona delle operazioni** della guerra limitata è il **settore di Fulda**: dal confine interno fino a un centinaio di chilometri a ovest e a una cinquantina a est, dal Sauerland a nord al Tauber a sud. Dentro stanno Kassel, Fulda, Würzburg e i quattro bersagli di guerra limitata; **fuori** Francoforte, il Reno e Heilbronn coi Pershing. È inventata come la guerra limitata, è la stessa per le quattro missioni, e il foglio 2 dell'ordine la dice alla voce «Oltre il confine». **Sulla carta non è ancora disegnata**, e le difese non la conoscono: per ora serve solo a giudicare dove sono cadute le vostre armi. Una missione dell'editor o della partita veloce non ha zona, e lì il «fuori zona» non si giudica.
+
+**Il carico di serie** viene dal gradino (capitolo 9, §9.9): in guerra fredda e in crisi **le baie sono vuote e il cannone è scarico**; in guerra limitata e convenzionale è quello dell'ordine. Una bomba sovietica intatta in un campo è una prova: in pace il modo più sicuro di non lasciarla è non portarla. La schermata del carico vi lascia cambiare, e vi avvisa in rosso se il carico è contro le regole della notte; non ve lo impedisce. Ne risponde il voto, se l'arma si usa.
+
+**Il coefficiente della sortita** sta nel debriefing, accanto all'esito. Pesa il voto nella carriera: **1** con le regole di volo di serie, **0** se le avete cambiate (danni spenti, firma ridotta e così via: capitolo 14). Non dipende dal gradino: ogni gradino si giudica con le sue regole, e la guerra non vale più della pace. Dipenderà anche dalla qualità dell'avversario, quando ci sarà. **Oggi una carriera non c'è**: il coefficiente si legge e basta.
 
 ## 12.2 «Porta aperta»
 
@@ -568,7 +609,8 @@ ore»; nel gioco, per ora, è quella vera.
 
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
   lettere ispirate al cirillico) e la firma del comandante.
-- **Situazione e regole** (*dalla 0.85.0*, §12.1.6). Il titolo e il punto 1 li scrive la situazione scelta: «ordine speciale» in guerra fredda e in crisi, «ordine di combattimento» a guerra iniziata. L'ultimo punto, **«Regole: vedi il foglio 2»**, rimanda al retro: **un clic sull'ordine volta il foglio**, e dietro c'è l'allegato con le regole di quella notte, otto voci; un altro clic torna all'ordine. In alto a sinistra il foglio dice quale dei due state guardando. Le regole sono testo: il gioco non le giudica ancora.
+- **La zona sul foglio 2** (*dalla 0.86.0*, §12.1.7). Nelle quattro missioni di guerra limitata la voce «Oltre il confine» dice la zona delle operazioni: «dentro la zona: il settore di Fulda, dal Sauerland al Tauber». Sulla carta di lavoro non è ancora disegnata.
+- **Situazione e regole** (*dalla 0.85.0*, §12.1.6). Il titolo e il punto 1 li scrive la situazione scelta: «ordine speciale» in guerra fredda e in crisi, «ordine di combattimento» a guerra iniziata. L'ultimo punto, **«Regole: vedi il foglio 2»**, rimanda al retro: **un clic sull'ordine volta il foglio**, e dietro c'è l'allegato con le regole di quella notte, otto voci; un altro clic torna all'ordine. In alto a sinistra il foglio dice quale dei due state guardando. Dalla 0.86.0 una parte è giudicata, e il debriefing chiama ogni penalità col nome della voce (§12.1.7).
 - **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo puntinato, acqua, abitati, curve di livello con la quinta più grossa, uno sfumo a retino da nord-ovest, le quote delle cime, i nomi di monti e fiumi, autostrade, statali, ferrovie, reticolo ogni 10 km e gradi sulla cornice. A matita rossa la rotta, i punti e il bersaglio (la croce); a matita blu le minacce, con l'anello di 20 km dell'I-HAWK. Si apre sulla zona della missione; la **rotella** ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta trovate le curve e la scala di adesso. Non esce dalla zona dei dati. Da lontano si semplifica, come farebbe un cartografo: restano i fiumi grandi, e le ferrovie compaiono da ×2.
 - **I segni e la legenda.** *Nodo 22 del motore, versione 0.22.0.* Il nemico è blu e i nostri rossi, come nelle carte sovietiche; la nostra contraerea e i nostri missili sono neri, i civili pure. Il tasto **LEGENDA E FILTRI** sul cartoncino apre la legenda, al posto della foto: ogni riga è un clic che accende o spegne quel genere di segni, un lato o una parte del fondo. Un clic altrove sul foglio la chiude. I filtri valgono per la carta di questa schermata e del debriefing, non per la `F3`.
 
@@ -688,6 +730,17 @@ La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era a
 
 Nelle missioni di pace tolgono punti anche le prove (§12.1.1); il volo che porta alla guerra prende 1.
 
+**Dalla 0.86.0 il voto si dà secondo la situazione** (§12.1.7). Le due tabelle qui sopra restano: sono il voto di base. Sotto «Voto:», a penna, il comandante scrive:
+
+1. **per primo il passaggio di gradino**, se è colpa vostra («La crisi è precipitata…», «La guerra si è allargata…»);
+2. come è finito il volo, se è finito male;
+3. **una riga per ogni regola violata**, col nome della regola e i punti: «Regola «A terra»: bersaglio militare non assegnato (AN/TPS-43E), e altri 4. Voto -1.», «Regola «Negabilità»: le prove: sospettano. Voto -1.»;
+4. le osservazioni di sempre.
+
+Accanto all'esito c'è il **COEFFICIENTE DELLA SORTITA**, 1 o 0 (in rosso se è 0: avete cambiato le regole di volo). La pagina PROVE, a guerra iniziata, dice quali prove contano sul voto: in guerra limitata quelle sull'aereo dal grado 6, in guerra convenzionale solo rottami e uomo. Le prove si raccolgono sempre e si vedono tutte.
+
+Un **nastro di prima della 0.86** rivisto dà il voto d'allora, con le righe d'allora.
+
 **I danni civili abbassano il voto** (*nodo 38, PROPOSTA DI GIOCO*). Contano gli edifici civili gravi o crollati in questo volo. Il voto non scende sotto 1, e il comandante lo scrive sul foglio.
 
 | Danno | Punti tolti |
@@ -741,7 +794,7 @@ Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'or
 
 ## 12.6 Che cosa non c'è ancora
 
-- **Il gradino di conflitto è a metà** (§12.1.6): c'è la scelta, il filtro, il livello dato alle difese e il foglio delle regole. Non ci sono ancora il voto per gradino, le regole giudicate, il carico di serie per gradino, la zona della guerra limitata, il cielo civile che cambia col gradino, la qualità dell'avversario, e soprattutto le missioni di guerra fredda e di crisi.
+- **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: la zona per le difese e sulla carta, i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome, l'aereo civile colpito da un'arma nostra, il cielo civile che cambia col gradino, la qualità dell'avversario, e soprattutto le missioni di guerra fredda e di crisi.
 - Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla. L'addestramento c'è (capitolo 13, *versione 0.71.0*), ma non è una sortita e non porta avanti niente.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non misura esposizione, emissioni e precisione, che il debriefing mostra soltanto. In pace contano solo per quel che lasciano in mano agli altri: le prove (§12.1.1).

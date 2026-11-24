@@ -95,6 +95,19 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
             if (const auto* x = (*c)[chiave_gradino(static_cast<Gradino>(i))].as_table()) {
                 q.situazione[static_cast<std::size_t>(i)] = stringhe(x->get("situazione"));
                 q.non_offerta[static_cast<std::size_t>(i)] = (*x)["non_offerta"].value_or(std::string{});
+                // 0.86: la zona delle operazioni, solo in guerra limitata: i vertici in lat e lon, e come si dice sul foglio 2
+                if (static_cast<Gradino>(i) != Gradino::guerra_limitata) continue;
+                if (const auto* z = (*x)["zona"].as_array()) {
+                    for (const auto& v : *z) {
+                        const auto* c2 = v.as_array();
+                        if (!c2 || c2->size() != 2) errore(p, "[conflitto.guerra_limitata] zona: ogni vertice è [lat, lon]");
+                        std::array<double, 2> geo{(*c2)[0].value_or(0.0), (*c2)[1].value_or(0.0)}, m{};
+                        terreno.metri(geo[0], geo[1], m[0], m[1]);
+                        q.zona_geo.push_back(geo), q.zona.push_back(m);
+                    }
+                    if (q.zona.size() < 3) errore(p, "[conflitto.guerra_limitata] zona: servono almeno tre vertici");
+                }
+                q.zona_testo = (*x)["zona_testo"].value_or(std::string{});
             }
         d.conflitto = std::move(q);
     }
@@ -334,6 +347,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     // il cannone (0.79, 08 §6.1): colpi, dove, chi ha visto o sentito
     if (const auto& rc = v.rapporto_cannone(); rc.colpi > 0) {
         if (rc.raffiche > raffiche_) {
+            if (t_prima_raffica_ < 0.0) t_prima_raffica_ = t_;
             raffiche_ = rc.raffiche;
             evento("Raffica di cannone n. " + std::to_string(raffiche_) + ": " + std::to_string(rc.colpi) + " colpi finora");
         }
@@ -664,6 +678,7 @@ EsitoMissione Missione::esito() const {
     if (esercizio_.attivo()) return esercizio_.compiuto() && voto() >= 3 ? EsitoMissione::riuscita : esercizio_.fase() > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
     if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= d_.finestra_s && fine_ == FineMissione::rientro)
         return EsitoMissione::riuscita;
+    if (giudizio_ && giudizio_->finestra_fallita) return EsitoMissione::fallita;   // 0.86: in guerra convenzionale l'ondata dipendeva dalla finestra
     return primari_distrutti_ > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
 }
 
@@ -675,17 +690,26 @@ int Missione::penalita_civili(int civili, int protetti) {
     return std::min(p, 3);
 }
 
+int Missione::voto_base(bool finestra_fallisce) const {
+    // la scala sovietica dei voti: 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO)
+    EsitoMissione e = esito();
+    if (finestra_fallisce && e == EsitoMissione::parziale) e = EsitoMissione::fallita;
+    switch (e) {
+        case EsitoMissione::riuscita: return danni_ == 0 ? 5 : 4;
+        case EsitoMissione::parziale: return fine_ == FineMissione::rientro ? 3 : 2;
+        case EsitoMissione::fallita: return fine_ == FineMissione::rientro || fine_ == FineMissione::altrove || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1;
+        case EsitoMissione::in_corso: return 0;
+    }
+    return 0;
+}
+
 int Missione::voto() const {
     // l'addestramento ha il voto degli elementi, da 2 a 5; il volo libero nessuno
     if (esercizio_.attivo()) return fine_ == FineMissione::in_corso ? 0 : esercizio_.voto(aereo_perso());
-    // la scala sovietica dei voti: 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO)
-    int v = 0;
-    switch (esito()) {
-        case EsitoMissione::riuscita: v = danni_ == 0 ? 5 : 4; break;
-        case EsitoMissione::parziale: v = fine_ == FineMissione::rientro ? 3 : 2; break;
-        case EsitoMissione::fallita: v = fine_ == FineMissione::rientro || fine_ == FineMissione::altrove || fine_ == FineMissione::interrotta || fine_ == FineMissione::fuori_zona ? 2 : 1; break;
-        case EsitoMissione::in_corso: return 0;
-    }
+    // 0.86 (regola voto_086): giudicato secondo il gradino, con le penalità che portano il nome della regola violata
+    if (giudizio_) return fine_ == FineMissione::in_corso ? 0 : giudizio_->voto;
+    const int v = voto_base();
+    if (v == 0) return 0;
     // In pace conta anche quel che resta in mano agli altri: l'obiettivo non basta. Dossier 23 §8.1, docs/06_progetto_mondo_vivo.md §1
     if (guerra_scatenata_) return 1;
     const int prove = d_.guerra ? 0 : penalita_prove(negabilita_);
@@ -699,6 +723,8 @@ const char* Missione::giudizio() const {
 
 std::vector<std::string> Missione::osservazioni() const {
     std::vector<std::string> o;
+    const bool per_gradino = giudizio_ && !esercizio_.attivo();   // 0.86
+    if (per_gradino && giudizio_->passaggio) o.push_back(giudizio_->passaggio_testo);   // il passaggio di gradino per colpa nostra: per primo
     if (fine_ == FineMissione::abbattuto) o.push_back("Aereo perso sul bersaglio.");
     if (fine_ == FineMissione::schianto) o.push_back("Aereo perso contro il terreno.");
     if (fine_ == FineMissione::fuori_zona) o.push_back("Uscito dalla zona delle operazioni.");
@@ -724,13 +750,16 @@ std::vector<std::string> Missione::osservazioni() const {
         if (o.empty()) o.push_back("Esercizio pulito.");
         return o;
     }
-    if (const int p = penalita_civili(civili_colpiti_, siti_protetti_colpiti_); p > 0) {
+    // 0.86: ogni penalità col nome della regola violata; a regola spenta le tre righe di sempre
+    if (per_gradino)
+        for (const Penalita& p : giudizio_->penalita) o.push_back(p.riga());
+    if (const int p = penalita_civili(civili_colpiti_, siti_protetti_colpiti_); p > 0 && !per_gradino) {
         std::string riga = "Danni civili: " + std::to_string(civili_colpiti_) + (civili_colpiti_ == 1 ? " edificio" : " edifici");
         if (siti_protetti_colpiti_ > 0) riga += ", " + std::to_string(siti_protetti_colpiti_) + (siti_protetti_colpiti_ == 1 ? " protetto" : " protetti");
         o.push_back(riga + ". Voto -" + std::to_string(p) + ".");
     }
-    if (guerra_scatenata_) o.push_back("La crisi è precipitata per questo volo: è guerra.");
-    if (!d_.guerra && penalita_prove(negabilita_) > 0) o.push_back(std::string("Le prove: ") + nome_negabilita(negabilita_) + ". Voto -" + std::to_string(penalita_prove(negabilita_)) + ".");
+    if (guerra_scatenata_ && !per_gradino) o.push_back("La crisi è precipitata per questo volo: è guerra.");
+    if (!d_.guerra && penalita_prove(negabilita_) > 0 && !per_gradino) o.push_back(std::string("Le prove: ") + nome_negabilita(negabilita_) + ". Voto -" + std::to_string(penalita_prove(negabilita_)) + ".");
     if (scia_s_ > 60.0) o.push_back("Scia per " + std::to_string(static_cast<int>(scia_s_)) + " s: ti hanno visto da lontano.");
     if (quadro_sconosciuto_s_ > 0.0) o.push_back("Traccia ignota per " + nome_quadro_ + ": " + std::to_string(static_cast<int>(quadro_sconosciuto_s_)) + " s.");
     if (!collisione_.empty()) o.push_back("Collisione con " + collisione_ + ": nessuno potrà negare.");
@@ -842,10 +871,17 @@ std::string DatiMissione::in_toml() const {
         for (int i = 0; i < N_GRADINI; ++i) {
             const auto& sit = conflitto.situazione[static_cast<std::size_t>(i)];
             const auto& no = conflitto.non_offerta[static_cast<std::size_t>(i)];
-            if (sit.empty() && no.empty()) continue;
+            const bool zona = static_cast<Gradino>(i) == Gradino::guerra_limitata && !conflitto.zona_geo.empty();
+            if (sit.empty() && no.empty() && !zona) continue;
             t += "[conflitto." + std::string(chiave_gradino(static_cast<Gradino>(i))) + "]\n";
             if (!sit.empty()) t += "situazione = " + elenco(sit) + "\n";
             if (!no.empty()) t += "non_offerta = " + tra_virgolette(no) + "\n";
+            if (zona) {
+                t += "zona = [";
+                for (std::size_t k = 0; k < conflitto.zona_geo.size(); ++k) t += (k ? ", [" : "[") + numero(conflitto.zona_geo[k][0]) + ", " + numero(conflitto.zona_geo[k][1]) + "]";
+                t += "]\n";
+                if (!conflitto.zona_testo.empty()) t += "zona_testo = " + tra_virgolette(conflitto.zona_testo) + "\n";
+            }
         }
     }
     t += "\n[partenza]\n" + std::string(decollo ? "decollo = true\n" : "") + "lat = " + numero(partenza[0]) + "\nlon = " + numero(partenza[1]) + "\nsul_terreno_m = " + numero(partenza[2]) + "\nprua = " + numero(partenza[3]) + "\n";

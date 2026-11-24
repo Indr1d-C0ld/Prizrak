@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "conflitto.hpp"
 #include "nucleo/armi.hpp"
 
 namespace prizrak {
@@ -102,6 +103,14 @@ double massa_baia(const CaricoBaia& montato, int vive, double carburante_serbato
 std::string verifica(const CaricoMissione& c, const Armeria& a, const DatiBaie& d, std::optional<Data> quando);
 // il carico consigliato di serie, con quel che alla data non c'è ancora tolto
 CaricoMissione carico_consigliato(const Armeria& a, const DatiBaie& d, Data quando);
+
+// 0.86 (regola voto_086; docs/10 §3.4, decisione U7; PROPOSTA DI GIOCO): il carico di serie per gradino. In guerra fredda e in crisi niente
+// armi: le baie vuote e nessun colpo (il serbatoio di baia è ammesso, ma lo sceglie il pilota: uno solo sbilancia l'aereo di lato, due pesano
+// 3200 kg); in guerra limitata e convenzionale quello dell'ordine
+CaricoMissione carico_per_gradino(const CaricoMissione& dell_ordine, Gradino g);
+// Il carico sta nelle regole della notte? Vuoto: sì; se no l'avviso per la schermata. In guerra fredda niente armi; in crisi sono ammessi i
+// missili aria-aria d'autodifesa. Non impedisce niente: ne risponde il voto, se l'arma si usa
+std::string avviso_carico(const CaricoMissione& c, Gradino g, const Armeria& a);
 
 // Massa e momenti del carico per il modello di volo, rispetto al baricentro di progetto, assi corpo (x avanti, y destra, z giù)
 struct MasseCarico {
