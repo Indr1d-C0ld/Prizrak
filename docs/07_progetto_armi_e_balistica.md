@@ -900,6 +900,31 @@ Ogni nodo ha il preambolo comune, i file che può toccare, il dossier e i paragr
 >
 > **Finito vuol dire:** `engine/costruisci.sh` verde; impronta misurata e invariata; tutti i nastri di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz` fedeli; nastro nuovo `v0.85.0_pilota.prz` con la riga per il `LEGGIMI.txt`; versione 0.85.0 e sezione nel README; consegna in `nodo_85_consegna.md` con le istantanee in `nodo_85_istantanee/` (la scheda degli ordini ai quattro gradini col filtro, il briefing col punto «Regole» in guerra fredda e in guerra limitata, il debriefing con la riga del gradino, la partita veloce, l'editor), punto per punto che cosa è finito e che cosa no, dove il progetto sbagliava sullo stato di oggi, scelte da guardare, non provato, visto e non toccato. Niente commit, tag o push; `docs/07`–`docs/10` non si toccano; togli il collegamento `tools/deps` alla fine; mai `pkill`/`killall`.
 
+#### Nodo 86 — Voto e regole nostre per gradino
+
+> *Preambolo comune* (impronta di partenza: **`B11DD66B7D36DB3C`**, 28.776 passi; invariata fino alla 0.85.0), poi:
+>
+> **Compito:** far giudicare il volo secondo il gradino di conflitto (progetto `docs/10` §3.4, §3.6, §8.1 riga 86; decisioni U6, U7, U9 accettate dall'utente). Lavori nel tuo worktree, sul ramo del nodo.
+>
+> **Da leggere:** `docs/10` §1.1, §3.4, §3.6, §3.10, §9; la consegna del nodo 85 in `/home/randolph/Claude/melchior-f19_f117/prova_a_mano/consegne/nodo_85/nodo_85_consegna.md` per intero (soprattutto «dove il progetto sbagliava», la guerra limitata dichiarata e le scelte da guardare); la sezione della 0.85.0 nel README del motore; nel codice `conflitto.*`, il calcolo del voto e delle prove del debriefing (nodo 54), la «guerra scatenata», il carico di serie delle missioni e la schermata del carico.
+>
+> **Che cosa fare, in quest'ordine:**
+> 1. **Le penalità per gradino** della tabella del §3.6: prove in mano agli altri, essere tracciati, arma usata senza autorizzazione, bersaglio militare non assegnato, edifici civili e siti protetti, finestra mancata, aereo perso oltre il confine. Ogni penalità nel debriefing porta **il nome della regola violata**. Tutto PROPOSTA DI GIOCO, dichiarato nel manuale.
+> 2. **La zona qui è solo un poligono per il giudizio:** se il foglio di una missione di guerra limitata la dichiara, un colpo fuori zona è voto 1; lo stato delle armi per luogo resta del nodo 93. Dai una zona alle quattro missioni di guerra limitata (Cintura nord, Occhio spento, Colonna di Hersfeld, Lauda), ragionata sul teatro e dichiarata PROPOSTA DI GIOCO; non disegnarla ancora sulla carta se costa (è del nodo 93), ma dilla nel foglio 2 del briefing.
+> 3. **Il passaggio di gradino per colpa nostra** (§3.6): generalizza la «guerra scatenata»; in guerra limitata è il fatto che allarga (fuori zona, civile, sito protetto, bersaglio escluso). Voto 1, e il debriefing lo dice per primo.
+> 4. **Il coefficiente della sortita** (U6): si legge nel debriefing; per ora vale 1 con l'avversario «di linea» (la qualità è del nodo 92) e zero con regole di volo non standard. Non dipende dal gradino. Se oggi non c'è una carriera in cui pesarlo, mostralo soltanto e dillo.
+> 5. **Il carico di serie per gradino** (U7): in guerra fredda niente armi (sensori, serbatoio di baia); in crisi ammessi i missili aria-aria d'autodifesa; in guerra limitata e convenzionale come dice l'ordine. La schermata del carico lo propone e avvisa chi lo cambia contro le regole della notte; non lo impedisce (ne risponde il voto).
+> 6. **Il foglio 2 del briefing** resta coerente con ciò che ora si giudica davvero: se una riga del §3.4 non è ancora giudicata (per esempio l'identificazione prima del colpo), dillo nella consegna, non nel foglio.
+> 7. **Prove dentro il volo:** un volo che in guerra fredda sgancia: voto 1; lo stesso in guerra limitata sul bersaglio assegnato: voto pieno; fuori zona: voto 1; un bersaglio militare non assegnato dentro la zona: −1; in guerra convenzionale nessuna penalità e nessun premio; le prove che pesano diversamente ai quattro gradini sullo stesso volo. Il voto del pilota di prova su «Porta aperta» deve restare PARZIALE 3: se cambia, fermati e dichiaralo con il perché.
+>
+> **Regola:** `voto_086`, spenta per i nastri < 0.86.0: un nastro di prima rivisto dà il voto d'allora. Il voto è fuori dall'impronta, che non deve muoversi. Nessun tasto nuovo, nessun bit nuovo (liberi 61–63).
+>
+> **Filtro:** è giudizio di gioco e interfaccia. **Se una risposta viene bloccata da un filtro di sicurezza, quel pezzo si ferma e si riferisce. Non si riformula, non si divide e non si sposta in un'altra sessione per farlo passare.**
+>
+> **Manuale:** volume 1 capitolo 12 (la tabella del voto per gradino in breve, il carico di serie) e il capitolo del debriefing; volume 2 E5 (le regole e i numeri con le etichette PROPOSTA DI GIOCO) e A1; glossario e indici.
+>
+> **Finito vuol dire:** `engine/costruisci.sh` verde; impronta misurata e invariata; tutti i nastri di `prova_a_mano/nastri_riferimento/` e `data/regia/porta_aperta.prz` fedeli; nastro nuovo `v0.86.0_pilota.prz` con la riga per il `LEGGIMI.txt`; versione 0.86.0 e sezione nel README; consegna in `nodo_86_consegna.md` con le istantanee in `nodo_86_istantanee/` (il debriefing dello stesso volo ai quattro gradini con le penalità nominate, il debriefing del passaggio di gradino, la schermata del carico in guerra fredda con l'avviso, il foglio 2 con la zona), punto per punto che cosa è finito e che cosa no, quali righe del §3.4 non sono ancora giudicate, scelte da guardare, non provato, visto e non toccato. Tieni brevi le prove nel volo (la suite dura già un'ora). Niente commit, tag o push; `docs/07`–`docs/10` non si toccano; togli il collegamento `tools/deps` alla fine; mai `pkill`/`killall`.
+
 ### A5 — Progetto di puntamento, aggancio e cannone
 
 Chiesto dall'utente l'8/11/2026: progettare con cura tutto il sottosistema di aggancio e puntamento e l'uso del cannone, col munizionamento e lo sportello che lo nasconde. Una sottosessione scrive due file:
