@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "aggancio.hpp"
+#include "avvisi_hud.hpp"
 #include "carico.hpp"
 #include "difesa.hpp"
 #include "doctest.h"
@@ -929,7 +930,17 @@ TEST_CASE("aggancio: sull'HUD un avviso lungo va a capo, resta nel vetro fra i d
             const bool prg = v.modo_hud() == VoloProva::ModoHud::prg;
             const std::size_t larga = prg ? VoloProva::AVVISO_LETTERE_PRG : VoloProva::AVVISO_LETTERE, alte = prg ? VoloProva::AVVISO_RIGHE_PRG : VoloProva::AVVISO_RIGHE;
             CHECK(righe.size() <= alte);
-            if (vero(s)) CHECK(righe == righe_avviso(s, larga, 0));   // i veri ci stanno interi, senza «…»
+            // 0.85 (regola conflitto_085, D65): i veri hanno le loro righe corte scritte apposta, una o due, mai tagliate (prove_avvisi_hud.cpp);
+            // a regola spenta, come fino alla 0.84.3, vanno a capo da sé e ci stanno interi, senza «…»
+            if (vero(s) && v.regole().conflitto_085) {
+                const AvvisoCorto corto = avviso_corto_di(s);
+                CHECK_FALSE(corto.ripiego);
+                CHECK(righe == corto.righe);
+                CHECK(righe.size() <= AVVISO_CORTO_RIGHE);
+                for (const std::string& q : righe) CHECK(q.find("…") == std::string::npos);
+            } else if (vero(s)) {
+                CHECK(righe == righe_avviso(s, larga, 0));
+            }
             int trovate = 0;
             for (const auto& q : v.scritte_hud()) {
                 if (std::find(righe.begin(), righe.end(), q.testo) == righe.end()) continue;

@@ -645,8 +645,10 @@ Per ora finisce lì: nessuno reagisce al missile oltre l'allerta, e l'eco e l'av
 ### 9.13.7 I messaggi del registro
 
 Compaiono sull'Ekran e nel registro della missione, e per quattro secondi nella zona degli avvisi dell'HUD, in basso a sinistra (dalla
-0.80.1, uguale in ogni modo: capitolo 3, §3.5): sedici lettere per riga, e un messaggio più lungo **va a capo**, fino a cinque righe.
-Oltre finisce con «…»: per intero si legge nel registro.
+0.80.1, uguale in ogni modo: capitolo 3, §3.5): dalla 0.85.0 ogni messaggio ha sul vetro la sua **forma corta, una o due righe di sedici lettere**: restano il nome dell'arma, il numero o
+il motivo, e il resto si legge nel registro, che tiene la frase intera qui sotto. Per esempio `LANCIO Kh-58 N. 12 · B2 · QUOTA 10000 M · TESTA A'`
+diventa «LANCIO B2 N. 12 / Kh-58», e `LANCIO NEGATO: QUOTA SOTTO 300 M` diventa «NEGATO: QUOTA / SOTTO 300 M». Fino alla 0.84.3 la frase
+andava a capo da sé, fino a cinque righe, e oltre finiva con «…».
 
 | Messaggio | Quando |
 |---|---|
@@ -1178,7 +1180,7 @@ danneggiati e non volete essere presi per un intruso. Il prezzo: a est sanno che
 | RADAR: NESSUN BERSAGLIO LÌ | Niente abbastanza forte dove avete chiesto: troppo lontano per l'aggancio, al traverso, coperto |
 | RADAR: AGGANCIO PERSO / LASCIATO | Finita la memoria, o lasciato da voi |
 | IRST: NON LO VEDE · AL RADAR | L'IRST non ha trovato niente e il radar prova lui: emettete |
-| IRST → RADAR: EMETTE / RADAR → IRST / RADAR → IRST: IL RADAR TACE / L'IRST NON LO VEDE | I passaggi di PAS |
+| IRST → RADAR: EMETTE / RADAR → IRST / RADAR → IRST: IL RADAR TACE / L'IRST NON LO VEDE | I passaggi di PAS (sul vetro, dalla 0.85.0, «RADAR > IRST» e «IRST > RADAR»: il carattere dell'HUD non ha la freccia) |
 | RADAR COLPITO… / RADAR: GUASTO… | §9.16.6 |
 | IFF: PERICOLO… | La leva PERICOLO |
 

@@ -155,6 +155,9 @@ int istantanea_banco(const std::string& dati, const std::string& file) {
 // l'indice di sgancio arriva sul bersaglio, baie chiuse un secondo dopo
 int pagina_debriefing_scelta = 0, evento_debriefing_scelto = -1;   // per le istantanee
 std::string missione_scelta = "porta_aperta";
+std::string situazione_scelta;   // --situazione: il gradino di conflitto (chiave di app/conflitto.hpp); vuoto: quello di serie
+std::string schermata_scelta;    // --schermata: con --istantanea-ordini, «rapida» o «editor» invece della scheda
+bool foglio_regole_scelto = false;   // --foglio-regole: nel briefing, il foglio 2 dell'ordine
 int inquadratura_scelta = 0;   // per le istantanee: quante volte F5 dalla vista esterna
 int rompi_scelto = -1;   // per le istantanee: quella zona della struttura ceduta
 bool blocco_scelto = false;   // per le istantanee: col blocco aperto
@@ -276,6 +279,11 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
     ScenaMissione m(dati, dati + "/missioni/" + missione_scelta + ".toml");
     PilotaProva pilota;
     PilotaProva::regole(m.opzioni_gioco().regole);
+    if (Gradino g{}; !situazione_scelta.empty()) {
+        if (!gradino_da_chiave(situazione_scelta, g)) throw std::runtime_error("--situazione: gradino sconosciuto (guerra_fredda, crisi, guerra_limitata, guerra_convenzionale)");
+        m.imposta_gradino(g);
+    }
+    m.foglio_regole(foglio_regole_scelto);
     if (secondi != 0.0) {
         ComandiBanco c;
         c.conferma = true;
@@ -398,7 +406,7 @@ int main(int argc, char** argv) {
         std::string cartella_m;
         int giorno_c = 0;
         double ora_c = -1.0;
-        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, nastro, salva_nastro, replay;
+        std::string dati = PRIZRAK_DATI_PREDEFINITI, istantanea_ord, istantanea, istantanea_o, istantanea_v, istantanea_m, istantanea_r, nastro, salva_nastro, replay;
         double secondi_r = 0.0;
         bool segui = false;
         SceltaVista vista;
@@ -487,6 +495,10 @@ int main(int argc, char** argv) {
             else if (a == "--debriefing-pagina" && i + 1 < argc) pagina_debriefing_scelta = std::stoi(argv[++i]);
             else if (a == "--debriefing-evento" && i + 1 < argc) evento_debriefing_scelto = std::stoi(argv[++i]);
             else if (a == "--missione" && i + 1 < argc) missione_scelta = argv[++i];
+            else if (a == "--situazione" && i + 1 < argc) situazione_scelta = argv[++i];
+            else if (a == "--schermata" && i + 1 < argc) schermata_scelta = argv[++i];
+            else if (a == "--foglio-regole") foglio_regole_scelto = true;
+            else if (a == "--istantanea-ordini" && i + 1 < argc) istantanea_ord = argv[++i];
             else if (a == "--inquadratura" && i + 1 < argc) inquadratura_scelta = std::stoi(argv[++i]);
             else if (a == "--rompi" && i + 1 < argc) rompi_scelto = std::stoi(argv[++i]);
             else if (a == "--blocco") blocco_scelto = true;
@@ -607,6 +619,25 @@ int main(int argc, char** argv) {
             }
             SDL_free(ids);
             SDL_Quit();
+            return 0;
+        }
+        if (!istantanea_ord.empty()) {
+            // 0.85: la scheda degli ordini a una situazione, o la partita veloce, o l'editor; senza finestra e senza toccare il teatro salvato
+            ScenaMissione m(dati, dati + "/missioni/" + missione_scelta + ".toml");
+            m.apri_scelta();
+            m.imposta_stato({});
+            Gradino g = Gradino::guerra_fredda;
+            if (!situazione_scelta.empty() && !gradino_da_chiave(situazione_scelta, g)) throw std::runtime_error("--situazione: gradino sconosciuto");
+            if (!situazione_scelta.empty()) m.imposta_situazione(g), m.cambia_situazione(0);
+            ComandiBanco c;
+            if (schermata_scelta == "rapida") c.mfd_tasto = 8;
+            if (schermata_scelta == "editor") c.mfd_tasto = 9;
+            m.passo(c, 1.0 / 60.0);
+            if (schermata_scelta == "rapida" && !situazione_scelta.empty()) m.rapida().gradino = g;
+            Tela t;
+            m.disegna(t, 1.0, {});
+            t.salva_bmp(istantanea_ord, m.palette());
+            std::printf("%s: situazione %s\n", istantanea_ord.c_str(), nome_gradino(m.situazione()));
             return 0;
         }
         if (!istantanea.empty()) return istantanea_banco(dati, istantanea);

@@ -26,6 +26,8 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | Editor dell'ordine, scambio per appunti e trascinamento | *nel gioco* | 0.69.0; bersaglio, forze, meteo, testo, scambio 0.70.0 |
 | Esercizi a fasi col giudice, volo libero | *nel gioco* | nodo 71 (0.71.0), dieci esercizi in più al nodo 72 (0.72.0) |
 | Il nastro che porta con sé il file della missione | *nel gioco* | 0.70.0 (formato `PRZRPLY7`) |
+| Il gradino di conflitto: `[conflitto]` nel foglio, la scelta sulla scheda, il livello dato alle difese, il gradino sul nastro | *nel gioco* | nodo 85 (0.85.0), regola `conflitto_085`; §E5.3.10 |
+| Voto e regole d'ingaggio per gradino, zona della guerra limitata, qualità dell'avversario | *concept* | `docs/10` §3.4–§3.7 |
 | Codice partita per una missione fatta a mano | *concept* | visione §10.8 |
 | Pacchetti (un file con missione, foto, anteprima, controllo d'integrità, dipendenze) | *concept* | visione §10.8 |
 | Editor a strati (forze NATO una per una, ondate sovietiche), trigger in Lua isolato, verifica delle date | *concept* | visione §10.8, §15 |
@@ -299,7 +301,7 @@ col compito spezzato a 20 e 31 caratteri (`righe_compito`).
 | 1–2 | `R-` |
 | 3 | tipo, cifra da 0 a 5 |
 | 4 | ora, cifra da 0 a 4 |
-| 5 | `P` pace, `G` guerra |
+| 5 | la situazione: `P` guerra fredda, `C` crisi, `L` guerra limitata, `G` guerra convenzionale. Fino alla 0.84.3 solo `P` (pace) e `G` (guerra): un codice di allora si legge come allora, e ridà la stessa missione |
 | 6 | `B` dalla base, `V` in volo |
 | 7 | `A` tutto il teatro acceso, `S` solo il bersaglio |
 | 8 | `-` |
@@ -482,6 +484,35 @@ e verifica delle dipendenze. Oggi una missione è un file TOML da solo, e l'unic
 `DatiMissione::carica` lo legga; nessuna somma di controllo, nessuna firma, nessuna versione del formato. Non c'è
 codice di pacchetto nel motore (nessuna occorrenza di «pacchetto» in `engine/`).
 
+### E5.3.10 Il gradino di conflitto
+
+*Nodo 85, versione 0.85.0; regola `conflitto_085` (A1, §A1.3.8); `app/conflitto.hpp`. Progetto: `docs/10_progetto_missioni_traffico_conflitto.md` §3. Tutto **PROPOSTA DI GIOCO**: i quattro gradini come scelta vengono dai livelli di tensione della visione §10.1 e dall'idea del gioco del 1988 (volume 3, capitolo 1); la guerra limitata non ha un precedente storico nel teatro (volume 3, capitolo 6).*
+
+**Nel foglio.** La sezione `[conflitto]` ha `ammessi` (un elenco di chiavi fra `guerra_fredda`, `crisi`, `guerra_limitata`, `guerra_convenzionale`) e `di_serie` (se manca, il più basso degli ammessi; se non è fra gli ammessi il foglio si rifiuta, come per una chiave sconosciuta). Sotto, per gradino, `[conflitto.<gradino>]` con `situazione` (le righe del punto 1 dell'ordine) e `non_offerta` (il perché, per la scheda). `DatiMissione::conflitto` tiene la sezione, `DatiMissione::gradino` quello scelto per il volo.
+
+**Un foglio di prima** non ha la sezione e si legge dal solo `guerra` (`Conflitto::di_prima`): vero, guerra convenzionale; falso, guerra fredda, o crisi se `[forze] tensione` ≥ 1. L'editor, salvando, non aggiunge la sezione a chi non l'aveva finché non si tocca la riga SITUAZIONE.
+
+**Che cosa risponde il gradino.** Dove il motore chiedeva «è guerra?» per decidere più cose, ora ogni cosa ha la sua domanda:
+
+| Domanda | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale | Funzione |
+|---|---|---|---|---|---|
+| `guerra` della missione (le prove pesano sul voto? la guerra può «scoppiare» per colpa del volo?) | no | no | sì | sì | `guerra_del_gradino` |
+| Guerra aperta del volo (armi della batteria libere senza attesa, sirene, E-3 di guerra, teatro in guerra aperta dopo la sortita, i nostri che cercano anche il Prizrak) | no | no | **no** | sì | `guerra_aperta_del_gradino` |
+| Pavimento di tensione del volo | 0 | 1 | 2 (STIMA) | 0 | `pavimento_tensione` |
+| Livello dato allo schema NATO (§E4.9) e alla catena del Patto (§E4.10) | pace | allerta | allerta | guerra | `livello_del_gradino` |
+
+Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello vale per il volo: al teatro resta ciò che il volo ha aggiunto (§E5.3.4). In guerra fredda il livello segue ancora la tensione del teatro (allerta da `tensione_allerta`), com'era.
+
+**La guerra limitata, in questa versione.** Il progetto la vuole con una zona delle operazioni: livello «guerra» dentro, «allerta» fuori. La zona non c'è ancora, e il nodo 85 dà **dappertutto il livello di fuori dalla zona**, cioè allerta, più due cose che servono a volarla senza la zona: `guerra` vero per il voto (se no il primo sgancio sarebbe «la guerra scatenata», voto 1) e il pavimento di tensione a 2. Nessuna difesa fa qualcosa che non facesse alla 0.84.3: è un volo nel mondo della crisi, giudicato come un volo di guerra. Le armi della batteria attaccata restano ferme finché non cade una bomba; poi l'autodifesa è immediata e gli altri seguono coi ritardi dello schema.
+
+**Il mondo ha la precedenza.** `ScenaMissione::gradino_del_volo` parte da quello scelto e non scende sotto lo stato del mondo (`gradino_del_mondo`): teatro in guerra aperta, guerra convenzionale; tensione ≥ 1 con la guerra fredda scelta, crisi. È ciò che il motore faceva già con `guerra` e con la tensione. La scheda (`situazione`, `situazione_minima`, `cambia_situazione`) non lascia scegliere sotto quel minimo, e un ordine si apre solo se `Conflitto::ammette` la situazione.
+
+**L'ordine battuto per gradino** (`DatiMissione::righe_al_gradino`): il titolo («ORDINE SPECIALE» in pace, «ORDINE DI COMBATTIMENTO» a guerra iniziata), il punto 1 (le righe `situazione` del foglio per quel gradino; se mancano resta il punto del foglio quando il gradino è quello di serie, e altrimenti lo scrive `righe_situazione`), e dopo l'ultimo punto numerato «N. Regole: vedi il foglio 2». Il foglio 2 è `righe_regole`: le otto voci del `docs/10` §3.4 a capo entro 33 lettere. **Sono testo**: nessuna è giudicata.
+
+**A regola spenta** (un nastro di prima) niente di tutto questo: `guerra` è quello del foglio, la tensione quella di `[forze]`, il livello viene da `VoloProva::livello_nato` com'era, l'ordine è quello del foglio. Le cinque missioni riassegnate tengono per questo nel foglio `guerra = false`.
+
+**Che cosa non fa.** Non cambia il voto (resta quello del §E5.3.8, con `guerra` a due valori), non sceglie il carico, non giudica le regole, non ha la zona, non cambia il cielo civile, non ha la qualità dell'avversario, non cambia il gradino durante il volo. In guerra fredda e in crisi non offre nessuna missione del gioco.
+
 ## E5.4 Parametri
 
 | Parametro | Valore | Unità | Fonte | Confidenza |
@@ -644,6 +675,8 @@ accelera di più; il replay di un volo con regole non standard non diverge.
 
 Senza prova propria: la carta del giorno (provata in `prove_autenticazione.cpp` per le regole del codice, non per la
 dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale), l'ordine della scheda con più di dieci file.
+
+**Il gradino di conflitto (0.85.0)**, `engine/test/prove_conflitto.cpp`, otto casi: che cosa risponde ogni gradino; un foglio di prima letto dal solo `guerra`, `[conflitto]` letto e riscritto uguale, i fogli sbagliati rifiutati; le sei missioni riassegnate e l'ordine di ognuna entro 23 righe a ogni gradino ammesso; «Cintura nord» volata 15 s dal pilota di prova ai quattro gradini, con `guerra`, la tensione, `SchemaNato::livello` e `Protezione::livello` attesi, e il volo a regola spenta uguale bit per bit a quello in guerra fredda; «Porta aperta» uguale bit per bit a regola accesa e spenta; il nastro col gradino (formato 9), lo stesso nastro col gradino cambiato che diverge, un nastro «0.84.3» di «Cintura nord» che vola in pace e torna fedele, il formato 8 ancora letto; i codici della partita veloce di prima letti come prima; la scheda con la riga SITUAZIONE, il filtro, il minimo del mondo, il foglio delle regole.
 
 ## E5.8 Fonti
 

@@ -639,6 +639,7 @@ TEST_CASE("segnali nel volo, Patto, di giorno: dondola ma non segue: riferito co
         f << missione;
     }
     ScenaMissione m(DATI, file);
+    m.imposta_gradino(Gradino::guerra_fredda);   // 0.85: «Occhio spento» è di guerra limitata; questa prova è nata in pace, e in pace resta
     regole_di_prova(m.opzioni_gioco().regole, true);
     ComandiBanco via;
     via.conferma = true;
@@ -1162,6 +1163,7 @@ TEST_CASE("segnali 0.84.2 nel volo, Patto: «non posso» con le luci, la cabina 
         f << missione;
     }
     ScenaMissione m(DATI, file);
+    m.imposta_gradino(Gradino::guerra_fredda);   // 0.85: «Occhio spento» è di guerra limitata; questa prova è nata in pace, e in pace resta
     regole_di_prova(m.opzioni_gioco().regole, true);
     ComandiBanco via;
     via.conferma = true;
@@ -1507,6 +1509,7 @@ TEST_CASE("radio 0.84.3 nel volo, NATO, dentro una missione: WILCO per radio col
         f << missione;
     }
     ScenaMissione m(DATI, file);
+    m.imposta_gradino(Gradino::guerra_fredda);   // 0.85: «Occhio spento» è di guerra limitata; questa prova è nata in pace, e in pace resta
     regole_di_prova(m.opzioni_gioco().regole, true);
     ComandiBanco via;
     via.conferma = true;

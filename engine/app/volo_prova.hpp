@@ -44,6 +44,7 @@
 #include "aria_aria.hpp"
 #include "awacs.hpp"
 #include "colonne.hpp"
+#include "conflitto.hpp"
 #include "danni_mondo.hpp"
 #include "difesa.hpp"
 #include "foglio_carta.hpp"
@@ -1645,6 +1646,7 @@ private:
     static constexpr int CODICE_PAROL = 3000, IFF_GIUSTO = 017;   // il codice del giorno: quello con cui si parte. STIMA
     std::string nome_proprio_ = "PROPRIO";
     bool guerra_aperta_ = false, armi_ferme_ = false;
+    std::optional<Gradino> gradino_;
     bool iff_acceso() const;
     std::map<std::string, std::unique_ptr<Modello>> modelli_sam_;
     RegistroProve prove_;
@@ -1756,7 +1758,11 @@ public:
         return true;
     }
     void armi_ferme(bool si) { armi_ferme_ = si; }   // in pace: la difesa non lancia finché non cade una bomba
-    void guerra_aperta(bool si) { guerra_aperta_ = si; }   // la missione lo dice: i SAM non aspettano
+    void guerra_aperta(bool si) { guerra_aperta_ = si; }
+    // 0.85 (regola conflitto_085): il gradino di conflitto di questo volo, da chi lo conosce (la missione). Senza, o a regola spenta, il livello
+    // delle difese viene come prima dalla guerra e dalla tensione
+    void gradino(std::optional<Gradino> g) { gradino_ = g; }
+    std::optional<Gradino> gradino() const { return gradino_; }   // la missione lo dice: i SAM non aspettano
     void iff_prova(int modo, int codice) { posizioni_["iff_modo"] = modo, iff_codice_ = codice; }
     const VoliVivi* voli_vivi() const { return voli_vivi_.get(); }
     // Le prove (nodo 54): quel che hanno in mano, a questo punto del volo. Compresi il rottame e i frammenti, se ci sono

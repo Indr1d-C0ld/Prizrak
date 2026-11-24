@@ -115,7 +115,9 @@ rifiuta o resta un nastro leggibile coi campi nei loro intervalli: non si apre m
 | `PRZRPLY4` | nodo 48 | con le regole; stesso traffico spento |
 | `PRZRPLY5` | nodo 52 | senza i militari: `r_traffico_militare=0`, `r_caccia=0` |
 | `PRZRPLY6` | 0.69 | uguale al 7, senza il file della missione |
-| `PRZRPLY7` | oggi | |
+| `PRZRPLY7` | 0.70 | col file della missione |
+| `PRZRPLY8` | 0.75 | col carico di missione e l'interfaccia al decollo |
+| `PRZRPLY9` | oggi (0.85) | col gradino di conflitto scelto (capitolo E5, §E5.3.10) |
 
 I formati 1 e 2 (prima del nodo 27) non si leggono più: «non è un file di replay di questa versione».
 

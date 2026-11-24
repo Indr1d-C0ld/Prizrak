@@ -122,6 +122,10 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && (b < 84 || (b == 84 && k < 2))) live_->opzioni_gioco().regole.segnali_0842 = false;
         // la leva SOCCORSO a tre posizioni e il tasto 5 che parla su 121,5 solo e sempre con la leva su trasmissione sono della 0.84.3
         if (letti >= 2 && a == 0 && (b < 84 || (b == 84 && k < 3))) live_->opzioni_gioco().regole.radio_0843 = false;
+        // il gradino di conflitto è della 0.85: prima il foglio diceva solo `guerra`, e le cinque missioni d'attacco oltre «Porta aperta» si volavano in pace
+        if (letti >= 2 && a == 0 && b < 85) live_->opzioni_gioco().regole.conflitto_085 = false;
+        // la pratica dei caccia che non muore quando il quadro rinumera la traccia due volte è della 0.85 (regola caccia_0850)
+        if (letti >= 2 && a == 0 && b < 85) live_->opzioni_gioco().regole.caccia_0850 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }
@@ -133,6 +137,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (const std::string e = verifica(c, live_->volo().armeria(), live_->volo().dati_baie(), std::nullopt); !e.empty()) throw std::runtime_error("replay: il carico non è valido: " + e);
         live_->imposta_decollo(c, InterfacciaDecollo::da_testo(nastro_.testa.interfaccia));
     }
+    // 0.85: il gradino scelto per quel volo sta nell'intestazione. Un nastro di prima non l'ha: vola a regola spenta, col foglio letto come allora
+    if (Gradino g{}; !nastro_.testa.conflitto.empty() && gradino_da_chiave(nastro_.testa.conflitto, g)) live_->imposta_gradino(g);
     live_->decolla();
     obiettivo_ = nastro_.passi();
 }

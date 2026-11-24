@@ -24,6 +24,14 @@ constexpr int ID_MISSILI = 900;   // come in volo_guidate.cpp: le eco dei missil
 LivelloNato VoloProva::livello_nato() const {
     // la missione di guerra o il teatro in guerra aperta è guerra; da «allerta» in su della tensione del teatro, allerta. Un volo senza missione
     // (le scene di prova: armi non ferme, nessuna guerra dichiarata) resta in pace per i reparti del nodo 82; l'I-HAWK lì fa come ha sempre fatto
+    if (regole_.conflitto_085 && gradino_) {
+        // 0.85: lo dice il gradino (docs/10 §3.10). Il mondo già in guerra aperta è guerra, qualunque gradino dica il foglio; la guerra limitata dà
+        // dappertutto il livello di fuori dalla zona, cioè allerta (la zona è del nodo 93); in guerra fredda la tensione del teatro conta come prima
+        if (stato_.guerra_aperta) return LivelloNato::guerra;
+        const LivelloNato l = livello_del_gradino(*gradino_);
+        if (l != LivelloNato::pace) return l;
+        return stato_.tensione >= (nato_ ? nato_->dati().schema.tensione_allerta : 1.0) ? LivelloNato::allerta : LivelloNato::pace;
+    }
     if (guerra_aperta_ || stato_.guerra_aperta) return LivelloNato::guerra;
     return stato_.tensione >= (nato_ ? nato_->dati().schema.tensione_allerta : 1.0) ? LivelloNato::allerta : LivelloNato::pace;
 }

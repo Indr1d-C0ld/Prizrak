@@ -27,6 +27,7 @@ public:
         std::string regole;                  // le regole del volo, in testo; vuoto: quelle vere
         std::string stato;                   // lo stato del teatro al decollo, in testo; vuoto: un teatro intatto
         std::string carico, interfaccia;     // dalla 0.75 (PRZRPLY8): il carico di missione e l'interfaccia al decollo, in testo; vuoti nei nastri di prima
+        std::string conflitto;               // dalla 0.85 (PRZRPLY9): il gradino di conflitto scelto per quel volo, con la sua chiave («guerra_limitata»); vuoto nei nastri di prima
         std::string testo_missione;          // il file della missione, se non è una del gioco (editor, partita veloce, ricevuta): il nastro si rivede anche altrove
     };
     Intestazione testa;

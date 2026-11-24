@@ -17,7 +17,7 @@ scrivere anche a mano. Tutte e tre si scambiano con un altro giocatore, e i loro
 |---|---|
 | Bersaglio | Una batteria HAWK fra le cinque del teatro, il radar della Wasserkuppe, il centro di Lauda, una colonna NATO in marcia, un sito militare del catalogo; o a caso |
 | Ora | Alba, giorno, tramonto, notte; o a caso |
-| Situazione | In pace, da negare, o in guerra aperta |
+| Situazione | Dalla 0.85.0 i quattro gradini (capitolo 12, §12.1.6): guerra fredda, crisi, guerra limitata, guerra convenzionale. La partita veloce sa fare solo attacchi, e in pace non si colpisce: **in guerra fredda e in crisi non genera**, e lo scrive sotto il codice. Si apre sulla guerra limitata |
 | Partenza | Dalla Sosna, o già in volo dalla nostra parte del confine |
 | Difese | Tutto il teatro acceso, o solo quella del bersaglio |
 | Seme | Un numero: cambia il punto di passaggio, l'ora precisa, il vento, il bersaglio fra quelli del tipo |
@@ -26,7 +26,7 @@ Sotto compare il **codice**, per esempio `R-14PBA-0001J6`. Con gli stessi parame
 
 **Il codice, cifra per cifra.** `R-` e poi cinque segni: il tipo di bersaglio (0 a caso, 1 batteria HAWK, 2 radar, 3
 centro di controllo, 4 colonna in marcia, 5 sito militare), l'ora (0 a caso, 1 alba, 2 giorno, 3 tramonto, 4 notte),
-`P` in pace o `G` in guerra, `B` dalla base o `V` in volo, `A` tutto il teatro acceso o `S` solo il bersaglio. Dopo il
+la situazione (`P` guerra fredda, `C` crisi, `L` guerra limitata, `G` guerra convenzionale; fino alla 0.84.3 c'erano solo `P`, «in pace», e `G`, «in guerra», e **i codici di allora si leggono come allora**), `B` dalla base o `V` in volo, `A` tutto il teatro acceso o `S` solo il bersaglio. Dopo il
 trattino il seme, in sei cifre in base 36 (da `0` a `9`, poi da `A` a `Z`). `R-14PBA-0001J6` è una batteria HAWK, di
 notte, in pace, dalla Sosna, col teatro acceso, seme 1986. Il codice non si scrive nel gioco: chi lo riceve rimette
 le stesse righe e lo stesso seme, e sotto deve ricomparire lo stesso codice. Il codice va anche nel file, alla riga
@@ -46,7 +46,7 @@ Dagli ordini: **EDITOR DELL'ORDINE**, in alto a destra, o il tasto **0**: apre l
 |---|---|
 | **Bersaglio** | Scorre i bersagli veri del teatro dalla parte della NATO, gli stessi della partita veloce: le batterie HAWK, il radar della Wasserkuppe, il centro di Lauda, le colonne in marcia, i siti militari del catalogo. B va sul bersaglio; se il punto prima è PI, PI va sulla corsa d'attacco, 13 km prima. Se l'ordine ha il punto 2 scritto come quelli del gioco, il compito si riscrive da solo |
 | **Ora** | Di 10 minuti |
-| **Situazione** | In pace, da negare, o in guerra aperta |
+| **Situazione** | Dalla 0.85.0 i quattro gradini (capitolo 12, §12.1.6). Se il foglio ne ammette più d'uno, e quello scelto è fra loro, cambia solo quello di serie; se no la missione diventa di quel gradino solo. Gli obiettivi dell'editor sono tutti di distruzione: con la guerra fredda o la crisi la VERIFICA avvisa, in rosso, «IN PACE NON SI COLPISCE» |
 | **Partenza** | Dalla Sosna, o già in volo |
 | **Difese** | Solo quelle del bersaglio, o tutto il teatro acceso |
 | **Tensione** | Quella che c'è nel teatro, o almeno *qualche domanda*, *allerta*, *crisi*, le stesse della scheda degli ordini. Con l'allerta chi guida i caccia decide su una traccia sconosciuta tre volte prima, i caccia d'allarme sono pronti in metà tempo e l'E-3 di crisi è in orbita (capitolo 6, §6.4.1); con la crisi l'ordine di decollo arriva in metà tempo, e radio e autenticazione sono quelle di chi è già sveglio. *Qualche domanda* non cambia i caccia: avvicina soltanto la soglia della guerra. Vale per questo volo: dopo, al teatro resta solo quel che il volo ha aggiunto. Se il volo porta la tensione oltre la soglia, è guerra: quella resta |
@@ -75,7 +75,8 @@ quote in metri sul terreno, tempi in secondi dalla partenza.
 | `ora_partenza` | `[ore, minuti, secondi]` all'inizio del volo |
 | `scenario` | Il file della difesa in `data/scenari`: oggi `slice_fulda` |
 | `altri_siti` | `true`: accese anche le altre batterie del teatro, oltre al sito della missione |
-| `guerra` | `true`: la guerra aperta. In pace pesa quel che resta in mano agli altri (capitolo 12, §12.1.1) |
+| `guerra` | `true`: la guerra aperta. In pace pesa quel che resta in mano agli altri (capitolo 12, §12.1.1). Dalla 0.85.0 decide `[conflitto]`, e questa riga resta per i fogli e i nastri di prima |
+| `[conflitto]` | *Dalla 0.85.0.* `ammessi`: i gradini a cui la missione è offerta, fra `guerra_fredda`, `crisi`, `guerra_limitata`, `guerra_convenzionale`; `di_serie`: quello con cui si apre (se manca, il più basso degli ammessi). Sotto, facoltativi, `[conflitto.<gradino>]` con `situazione` (le righe del punto 1 dell'ordine a quel gradino) e `non_offerta` (perché lì la missione non c'è). **Un foglio senza `[conflitto]`** si legge dal solo `guerra`: vero è guerra convenzionale; falso è guerra fredda, o crisi se `[forze] tensione` è da 1 in su |
 | `sommario`, `difficolta`, `carta` | Le righe della scheda degli ordini e il titolo della carta di lavoro |
 | `codice_rapida` | Solo per la partita veloce (§14.1) |
 | `[meteo]` | `regime`: vuoto il tempo del teatro, o uno fisso (`tavola5`, `sereno`, `strato`, `prefrontale`, `settore_caldo`, `fronte_freddo`, `postfrontale`; capitolo 11); `vento_m_s`: il vento al suolo da cui viene la turbolenza |

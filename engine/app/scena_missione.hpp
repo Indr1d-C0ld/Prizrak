@@ -51,6 +51,7 @@ public:
     Fase fase() const { return fase_; }
     const VistaCarta& vista_editor() const { return vista_editor_; }
     const DatiMissione& missione_editor() const { return ed_; }
+    ParametriRapida& rapida() { return rapida_; }
     static constexpr int PAGINE_DEBRIEFING = 7;   // 0.84.1: la settima è il verbale dell'intercettazione
     int pagina_debriefing() const { return pagina_d_; }
     void pagina_debriefing(int p) { pagina_d_ = p; }
@@ -58,6 +59,23 @@ public:
     int eventi_debriefing() const { return static_cast<int>(eventi_d_.size()); }
     void evento_debriefing(int e) { evento_d_ = e; }
     void guerra_forzata(bool si) { guerra_forzata_ = si; }   // un nastro di quando era tutta guerra
+    // --- il gradino di conflitto (nodo 85, regola conflitto_085; app/conflitto.hpp) ---
+    // Il gradino scelto per il prossimo decollo, senza guardare se il foglio lo ammette: lo usano il nastro (che porta quello volato) e le prove.
+    // Sulla scheda si sceglie solo fra gli ammessi
+    void imposta_gradino(Gradino g) { dm_.gradino = g; }
+    // Quello con cui si vola davvero: lo scelto, mai sotto lo stato del mondo (guerra aperta: convenzionale; tensione da 1: almeno crisi)
+    Gradino gradino_del_volo() const;
+    bool conflitto_acceso() const { return opzioni_.regole.conflitto_085 && !dm_.esercizio.attivo(); }
+    double pavimento_del_volo() const { return conflitto_acceso() ? std::max(dm_.tensione_minima, pavimento_tensione(gradino_del_volo())) : dm_.tensione_minima; }
+    // La riga SITUAZIONE della scheda degli ordini: il gradino guardato, il più basso che il mondo lascia, e il cambio (−1, +1) coi tasti o col clic
+    Gradino situazione() const { return situazione_; }
+    Gradino situazione_minima() const { return gradino_del_mondo(stato_.guerra_aperta, stato_.tensione); }
+    void cambia_situazione(int verso);
+    void imposta_situazione(Gradino g) { situazione_ = std::max(g, situazione_minima()); }
+    bool ordine_offerto(int i) const { return ordini_[static_cast<std::size_t>(i)].conflitto.ammette(situazione_); }
+    bool foglio_regole() const { return foglio_regole_; }
+    void foglio_regole(bool si) { foglio_regole_ = si; }
+    static constexpr Rettangolo RIGA_SITUAZIONE{64, 83, 512, 14}, FOGLIO_ORDINE{6, 18, 312, 456};
     int figurine_scattate() const { return static_cast<int>(figurine_.size()); }
     VoloProva& volo() { return *volo_; }
     const VoloProva& volo() const { return *volo_; }
@@ -104,6 +122,7 @@ public:
         std::string file, nome, sommario, difficolta;
         int ordine = 0;
         bool altri_siti = false, guerra = false;
+        Conflitto conflitto;   // i gradini a cui è offerta (nodo 85)
         // l'obiettivo: se è già fuori uso non è un ordine da dare, finché non lo riparano
         std::string posto, colonna, luogo;
         std::vector<std::string> primari;
@@ -139,8 +158,9 @@ public:
     const DatiMissione& dati_missione() const { return dm_; }
     // sei ordini in righe larghe; con quelli dell'editor, fino a dodici, più strette
     Rettangolo riga_ordine(int i) const {
-        const int n = std::max(static_cast<int>(ordini_.size()), 6), h = 336 / n;
-        return {64, 84 + i * h, 512, h - 3};
+        // 0.85: sopra c'è la riga SITUAZIONE, e le righe cominciano 16 punti più in basso
+        const int n = std::max(static_cast<int>(ordini_.size()), 6), h = 320 / n;
+        return {64, 100 + i * h, 512, h - 3};
     }
     static constexpr Rettangolo FOTO_PICCOLA{322, 322, 116, 154};
     static constexpr Rettangolo BOTTONE_LEGENDA{446, 325, 58, 11}, BOTTONE_MATITA{506, 325, 124, 11}, FOGLIO_LEGENDA{336, 322, 298, 154};
@@ -201,6 +221,9 @@ private:
     std::size_t visti_missione_ = 0, visti_registro_ = 0;
     int impatti_visti_ = 0;
     bool guerra_forzata_ = false;
+    Gradino situazione_ = Gradino::guerra_fredda;
+    bool foglio_regole_ = false;   // sul briefing: il foglio 2 dell'ordine, con le regole di quella notte
+    int dir_situazione_ = 0;
     struct EventoAnalisi {
         double t = 0.0;
         std::string testo;

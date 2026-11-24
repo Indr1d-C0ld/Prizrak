@@ -147,7 +147,9 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Rotella sulla carta `F3` o sulla carta del briefing | la ingrandisce, da ×1 a ×32, a passi doppi, sul punto sotto il puntatore; indietro la riduce |
 | Destro tenuto sulla carta `F3` o sulla carta del briefing | la sposta; non esce dalla zona dei dati. Sulla `F3` lascia SEGUI |
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
-| Clic o tasti `1`…`5`, sulla scheda degli ordini | sceglie la missione; `Invio` va al briefing |
+| Clic o tasti `1`…`5`, sulla scheda degli ordini | sceglie la missione; `Invio` va al briefing (dalla 0.85.0 solo se la missione è offerta a quella situazione) |
+| Frecce a sinistra e a destra (`cloche` a sinistra e a destra), o clic a sinistra o a destra della riga SITUAZIONE, sulla scheda degli ordini | *dalla 0.85.0*: cambia la situazione, cioè il gradino di conflitto (capitolo 12, §12.1.6). Nessun tasto nuovo: sono gli stessi comandi che scorrono le righe del carico |
+| Clic sull'ordine, nel briefing | *dalla 0.85.0*: volta il foglio; dietro ci sono le regole di quella notte (capitolo 12, §12.3) |
 | Clic su ADDESTRAMENTO, in cima alla scheda degli ordini (o `A`) | il foglio degli esercizi e del volo libero (capitolo 13) |
 | Clic, tasti `1`…`0` o frecce su e giù, sul foglio dell'addestramento | sceglie l'esercizio (le frecce anche oltre il decimo); `Invio` o AL BRIEFING va al briefing, `Esc` o TORNA AGLI ORDINI torna indietro. Sulle righe del volo libero (PARTENZA, ORA, METEO): a sinistra del centro indietro, a destra avanti. Dal debriefing di un esercizio, `Invio` torna qui |
 | Clic su una riga del pannello dell'editor | a sinistra del centro indietro, a destra avanti; sulla riga degli appunti, a sinistra COPIA, a destra INCOLLA (capitolo 14, §14.2 e §14.4) |

@@ -52,7 +52,7 @@ std::string ParametriRapida::codice() const {
     std::string s = "R-";
     s += CIFRE[tipo];
     s += CIFRE[ora];
-    s += guerra ? 'G' : 'P';
+    s += "PCLG"[static_cast<int>(gradino)];
     s += in_volo ? 'V' : 'B';
     s += teatro_acceso ? 'A' : 'S';
     s += '-';
@@ -72,8 +72,9 @@ bool ParametriRapida::da_codice(const std::string& c, ParametriRapida& p) {
     ParametriRapida q;
     q.tipo = cifra(c[2]), q.ora = cifra(c[3]);
     if (q.tipo < 0 || q.tipo >= N_TIPI || q.ora < 0 || q.ora >= N_ORE) return false;
-    if ((c[4] != 'G' && c[4] != 'P') || (c[5] != 'V' && c[5] != 'B') || (c[6] != 'A' && c[6] != 'S')) return false;
-    q.guerra = c[4] == 'G', q.in_volo = c[5] == 'V', q.teatro_acceso = c[6] == 'A';
+    const std::size_t sit = std::string("PCLG").find(c[4]);
+    if (sit == std::string::npos || (c[5] != 'V' && c[5] != 'B') || (c[6] != 'A' && c[6] != 'S')) return false;
+    q.gradino = static_cast<Gradino>(sit), q.in_volo = c[5] == 'V', q.teatro_acceso = c[6] == 'A';
     std::uint64_t v = 0;
     for (int i = 8; i < 14; ++i) {
         const int d = cifra(c[static_cast<std::size_t>(i)]);
@@ -283,14 +284,17 @@ MissioneRapida genera_rapida(const ParametriRapida& p, const std::string& dati, 
     std::string t_ = "# Partita veloce (nodo 64): generata da engine/app/missione_rapida.cpp col codice " + p.codice() + ".\n# Stesso codice, stessa missione. Si può aprire nell'editor e salvare con un altro nome.\n\n";
     t_ += "nome = \"" + m.nome + "\"\nordine = " + std::to_string(100 + static_cast<int>(p.seme % 900)) + "\ndata = \"17 ottobre 1986\"\n" + h + "\nscenario = \"slice_fulda\"\n";
     t_ += "altri_siti = " + std::string(p.teatro_acceso ? "true" : "false") + "\nsommario = \"" + b.sommario + "\"\ndifficolta = \"RAPIDA\"\ncarta = \"CARTA DI LAVORO\"\n";
-    t_ += "guerra = " + std::string(p.guerra ? "true" : "false") + "\ncodice_rapida = \"" + p.codice() + "\"\n";
-    t_ += "[meteo]\nvento_m_s = " + gradi(vento) + "\n\n[partenza]\n" + std::string(p.in_volo ? "" : "decollo = true\n") + "lat = " + gradi(alat) + "\nlon = " + gradi(alon) + "\nsul_terreno_m = 300.0\nprua = " + gradi(prua) + "\n";
+    t_ += "guerra = " + std::string(p.guerra() ? "true" : "false") + "\ncodice_rapida = \"" + p.codice() + "\"\n";
+    t_ += "[meteo]\nvento_m_s = " + gradi(vento) + "\n";
+    // 0.85: il gradino di conflitto, uno solo. `guerra` qui sopra resta per chi legge il foglio come prima
+    t_ += "\n[conflitto]\nammessi = [\"" + std::string(chiave_gradino(p.gradino)) + "\"]\ndi_serie = \"" + chiave_gradino(p.gradino) + "\"\n";
+    t_ += "\n[partenza]\n" + std::string(p.in_volo ? "" : "decollo = true\n") + "lat = " + gradi(alat) + "\nlon = " + gradi(alon) + "\nsul_terreno_m = 300.0\nprua = " + gradi(prua) + "\n";
     t_ += righe_rotta;
     t_ += "\n[obiettivi]\n" + b.riga_obiettivi + "\nfinestra_s = " + std::to_string(static_cast<int>(std::lround(t_b + 600.0))) + "\nraggio_punto_m = 2000.0\nraggio_uscita_m = 3000.0\n";
     t_ += "\n[briefing]\ntimbro = \"SEGЯETISSIMO\"\nesemplare = \"Esemplare № 1\"\nprotocollo = \"Prot. № " + p.codice().substr(8) + "/R   17.10.86\"\nfoto = \"Foto 1  17.10.86\"\nrighe = [\n";
     std::vector<std::string> righe{"ORDINE DI COMBATTIMENTO № {ordine}", "al pilota del T-6S", "{data}, ore {ora}", "",
-                                   p.guerra ? "1. Situazione: guerra aperta." : "1. Situazione: pace. Nessuno",
-                                   p.guerra ? "   Nessuno chiede conto." : "   deve poter dire chi è stato."};
+                                   p.guerra() ? "1. Situazione: guerra aperta." : "1. Situazione: pace. Nessuno",
+                                   p.guerra() ? "   Nessuno chiede conto." : "   deve poter dire chi è stato."};
     for (const auto& r : righe_compito(b)) righe.push_back(r);
     for (const char* r : {"3. Passare il confine a 1,", "   corsa d'attacco da PI,", "   rientro per 3 e U.", "4. Emissioni radar vietate.", "   Codice di missione: {codice}.",
                           p.in_volo ? "5. Già in volo, a est del" : "5. Decollo dalla Sosna.", p.in_volo ? "   confine, a 300 m." : "", "", "Il comandante del reggimento", "colonnello"})

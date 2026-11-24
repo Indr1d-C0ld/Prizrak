@@ -76,6 +76,29 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.regime = t["meteo"]["regime"].value_or(std::string{});
     d.vento_076 = t["meteo"]["vento_dal_076"].value_or(false);
     d.tensione_minima = std::clamp(t["forze"]["tensione"].value_or(0.0), 0.0, 2.5);
+    // il gradino di conflitto (nodo 85). Senza la sezione il foglio è di prima e si legge dal solo `guerra` (docs/10 §3.2)
+    d.conflitto = Conflitto::di_prima(d.guerra_nel_foglio, d.tensione_minima);
+    if (const auto* c = t["conflitto"].as_table()) {
+        Conflitto q;
+        q.nel_foglio = true;
+        for (const std::string& k : stringhe(c->get("ammessi"))) {
+            Gradino g{};
+            if (!gradino_da_chiave(k, g)) errore(p, "[conflitto]: gradino «" + k + "» sconosciuto");
+            q.ammessi[static_cast<std::size_t>(g)] = true;
+        }
+        if (std::none_of(q.ammessi.begin(), q.ammessi.end(), [](bool b) { return b; })) errore(p, "[conflitto] senza gradini «ammessi»");
+        const std::string serie = (*c)["di_serie"].value_or(std::string{});
+        if (serie.empty()) q.piu_vicino(Gradino::guerra_fredda, Gradino::guerra_fredda, q.di_serie);   // il più basso degli ammessi
+        else if (!gradino_da_chiave(serie, q.di_serie)) errore(p, "[conflitto]: gradino di serie «" + serie + "» sconosciuto");
+        if (!q.ammette(q.di_serie)) errore(p, "[conflitto]: il gradino di serie non è fra gli ammessi");
+        for (int i = 0; i < N_GRADINI; ++i)
+            if (const auto* x = (*c)[chiave_gradino(static_cast<Gradino>(i))].as_table()) {
+                q.situazione[static_cast<std::size_t>(i)] = stringhe(x->get("situazione"));
+                q.non_offerta[static_cast<std::size_t>(i)] = (*x)["non_offerta"].value_or(std::string{});
+            }
+        d.conflitto = std::move(q);
+    }
+    d.gradino = d.conflitto.di_serie;
     if (const auto* o = t["ora_partenza"].as_array())
         for (std::size_t i = 0; i < 3 && i < o->size(); ++i) d.ora[i] = (*o)[i].value_or(0);
     if (const auto* pa = t["partenza"].as_table()) {
@@ -218,6 +241,44 @@ void DatiMissione::quando(double ore) {
     if (!vecchia.empty() && vecchia.ends_with(".86")) protocollo.replace(protocollo.size() - 8, 8, breve);
     data = std::to_string(g) + (nov ? " novembre 1986" : " ottobre 1986");
     scrivi_righe();
+}
+
+std::vector<std::string> DatiMissione::righe_al_gradino(Gradino g) const {
+    std::vector<std::string> r = righe;
+    if (r.empty() || esercizio.attivo()) return r;
+    // il titolo: ordine speciale in pace, ordine di combattimento a guerra iniziata
+    static const std::string SPECIALE = "ORDINE SPECIALE", COMBATTIMENTO = "ORDINE DI COMBATTIMENTO";
+    if (guerra_del_gradino(g) && r[0].rfind(SPECIALE, 0) == 0) r[0].replace(0, SPECIALE.size(), COMBATTIMENTO);
+    else if (!guerra_del_gradino(g) && r[0].rfind(COMBATTIMENTO, 0) == 0) r[0].replace(0, COMBATTIMENTO.size(), SPECIALE);
+    const auto punto = [](const std::string& s) {   // «12. …»: il numero del punto, o 0
+        std::size_t i = 0;
+        while (i < s.size() && s[i] >= '0' && s[i] <= '9') ++i;
+        return i > 0 && i + 1 < s.size() && s[i] == '.' && s[i + 1] == ' ' ? std::atoi(s.c_str()) : 0;
+    };
+    const auto seguito = [&](std::size_t i) {   // dove finisce il punto che comincia alla riga i
+        std::size_t f = i + 1;
+        while (f < r.size() && r[f].rfind("   ", 0) == 0) ++f;
+        return f;
+    };
+    // il punto 1: quello che il foglio ha scritto per questo gradino; se no resta il suo quando il gradino è quello di serie del foglio (o quello di un foglio di prima), e altrimenti lo scrive il gradino
+    const auto& sue = conflitto.situazione[static_cast<std::size_t>(g)];
+    const bool del_foglio = (conflitto.nel_foglio ? conflitto.di_serie : Conflitto::di_prima(guerra_nel_foglio, tensione_minima).di_serie) == g;
+    if (!sue.empty() || !del_foglio)
+        for (std::size_t i = 0; i < r.size(); ++i)
+            if (punto(r[i]) == 1) {
+                const std::size_t f = seguito(i);
+                const auto nuove = sue.empty() ? righe_situazione(g) : sue;
+                r.erase(r.begin() + static_cast<std::ptrdiff_t>(i), r.begin() + static_cast<std::ptrdiff_t>(f));
+                r.insert(r.begin() + static_cast<std::ptrdiff_t>(i), nuove.begin(), nuove.end());
+                break;
+            }
+    // il punto «Regole», dopo l'ultimo punto numerato: le righe stanno sul foglio 2
+    int ultimo = 0;
+    std::size_t dove = 0;
+    for (std::size_t i = 0; i < r.size(); ++i)
+        if (const int n = punto(r[i]); n > ultimo) ultimo = n, dove = seguito(i);
+    if (ultimo > 0) r.insert(r.begin() + static_cast<std::ptrdiff_t>(dove), std::to_string(ultimo + 1) + ". Regole: vedi il foglio 2.");
+    return r;
 }
 
 std::string DatiMissione::orologio(double t) const {
@@ -772,6 +833,21 @@ std::string DatiMissione::in_toml() const {
     t += "[meteo]\nvento_m_s = " + numero(vento_m_s) + "\n";
     if (!regime.empty()) t += "regime = " + tra_virgolette(regime) + "\n";
     if (tensione_minima > 0.0) t += "[forze]\ntensione = " + numero(tensione_minima) + "\n";
+    if (conflitto.nel_foglio) {
+        // il gradino (nodo 85): gli ammessi, quello di serie, e per gradino il punto 1 dell'ordine e il perché di una missione non offerta
+        std::vector<std::string> amm;
+        for (int i = 0; i < N_GRADINI; ++i)
+            if (conflitto.ammessi[static_cast<std::size_t>(i)]) amm.push_back(chiave_gradino(static_cast<Gradino>(i)));
+        t += "\n[conflitto]\nammessi = " + elenco(amm) + "\ndi_serie = " + tra_virgolette(chiave_gradino(conflitto.di_serie)) + "\n";
+        for (int i = 0; i < N_GRADINI; ++i) {
+            const auto& sit = conflitto.situazione[static_cast<std::size_t>(i)];
+            const auto& no = conflitto.non_offerta[static_cast<std::size_t>(i)];
+            if (sit.empty() && no.empty()) continue;
+            t += "[conflitto." + std::string(chiave_gradino(static_cast<Gradino>(i))) + "]\n";
+            if (!sit.empty()) t += "situazione = " + elenco(sit) + "\n";
+            if (!no.empty()) t += "non_offerta = " + tra_virgolette(no) + "\n";
+        }
+    }
     t += "\n[partenza]\n" + std::string(decollo ? "decollo = true\n" : "") + "lat = " + numero(partenza[0]) + "\nlon = " + numero(partenza[1]) + "\nsul_terreno_m = " + numero(partenza[2]) + "\nprua = " + numero(partenza[3]) + "\n";
     for (const auto& p : rotta)
         t += "\n[[rotta]]\nnome = " + tra_virgolette(p.nome) + "\nlat = " + numero(p.lat) + "\nlon = " + numero(p.lon) + "\ntempo_s = " + std::to_string(static_cast<long>(std::lround(p.tempo_s))) + "\n";

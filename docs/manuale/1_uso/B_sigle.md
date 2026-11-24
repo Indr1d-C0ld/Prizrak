@@ -196,6 +196,31 @@ sistema d'arma scrive alcune sigle in cirillico (ПР, ОТВ, ВПУ, МГН, �
   ancora le sue: CONT, MARC, POS, PUL, CONTR. In volo non si vedono.
 - Le righe intere delle pagine e i messaggi dell'HUD e dell'Ekran: sono frasi, non sigle. Li spiegano i capitoli.
 
+## Avvisi dell'HUD dalla 0.85.0
+
+Dalla 0.85.0 ogni avviso sta sul vetro in una o due righe di sedici lettere (capitolo 3, §3.5), e per starci alcune parole si accorciano. Il registro
+tiene sempre la frase intera.
+
+| Sul vetro | Vuol dire |
+|---|---|
+| ARM. | armamento |
+| AGG. | agganciato |
+| CERC., CERCAT. | cercatore |
+| MEM. | memoria |
+| ILLUMINAZ. | illuminazione |
+| BALIST. | balistica |
+| COMPR. | compressore |
+| RADIOALT. | radioaltimetro |
+| CALCOL. | calcolatore |
+| ALLINEAM. | allineamento |
+| EMERG. | emergenza |
+| INTERROGAZ. | interrogazione |
+| COMBATT. | combattimento |
+| AUTENT. | autenticazione |
+| REG., SEQ., PROGR. | regolazione, sequenza, programma |
+| ALA SIN., ALA DES. | ala sinistra, ala destra |
+| > | al posto di «→», che il carattere dell'HUD non ha |
+
 ## Sigle dell'HUD cambiate con la 0.80.1
 
 Col riordino dell'HUD (capitolo 3, §3.5) alcune scritte si sono accorciate, per stare nelle sedici lettere delle colonne basse o nelle

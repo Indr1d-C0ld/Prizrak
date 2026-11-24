@@ -19,6 +19,15 @@ regime = "tavola5"                  # il cielo sereno della tavola 5, fissato: �
 vento_m_s = 4.0                     # il vento a 6 m del punto 6 del briefing: da qui la turbolenza
 vento_dal_076 = true                # dalla 0.76 l'aria si sposta: 4 m/s a 6 m, da ovest, come dice il briefing. Il consenso allo sgancio lo conosce misurato. I nastri di prima volano fermi
 
+# Il gradino di conflitto (nodo 85; docs/10 §3; app/conflitto.hpp): i gradini a cui la missione è offerta e quello di serie, fra
+# guerra_fredda, crisi, guerra_limitata, guerra_convenzionale. Dal gradino vengono `guerra`, la tensione con cui si parte e il livello
+# delle difese. Sotto, facoltativi per gradino: [conflitto.<gradino>] con `situazione` (le righe del punto 1 dell'ordine a quel gradino) e
+# `non_offerta` (perché lì la missione non c'è). Un foglio senza [conflitto] si legge dal solo `guerra`: vero è guerra convenzionale,
+# falso è guerra fredda, o crisi se [forze] tensione è da 1 in su. «Porta aperta» è la prima ora della guerra convenzionale, e basta.
+[conflitto]
+ammessi = ["guerra_convenzionale"]
+di_serie = "guerra_convenzionale"
+
 # partenza: sopra la Turingia, a nord-est del confine, bassi verso sud-ovest
 [partenza]
 lat = 50.52

@@ -3326,6 +3326,7 @@ void VoloProva::reazione_sospetti(double t) {
             reazione_ = std::make_unique<ReazioneAerea>(ReazioneAerea::carica(f, dati_ + "/radar", terreno_, *calendario_, difesa_->seme(), regole_.correzioni_072));
         if (reazione_) reazione_->tensione(stato_.tensione);
         if (reazione_) reazione_->correzioni_0821(regole_.correzioni_0821);
+        if (reazione_) reazione_->caccia_0850(regole_.caccia_0850);
     }
     if (!reazione_) return;
     const auto riempi = [](const QuadroRadar& q, std::vector<Sospetto>& f) {

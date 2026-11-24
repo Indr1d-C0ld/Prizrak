@@ -295,7 +295,7 @@ quelli con segno in zigzag):
 
 | Parte | Contenuto |
 |---|---|
-| Magia | `PRZRPLY7` |
+| Magia | `PRZRPLY9` (dalla 0.85; la tabella sotto dice che cosa aggiunge ogni formato) |
 | Intestazione | versione del motore, nome della missione; impronta dei dati, seme, impronta finale (u64); fine, esito, voto (u8); passi (u32) |
 | Piano | i punti al decollo: nome, x, y, tempo (`double`), id |
 | Stato del teatro | testo, fino a 1 MiB; vuoto per un teatro intatto |
@@ -318,6 +318,7 @@ nome che uscirebbe da `data/missioni`, più di 24 ore di passi, byte in più in 
 | `PRZRPLY6` | nodo 53 | — (i militari in pace) | com'è |
 | `PRZRPLY7` | 0.70 | il file della missione | com'è, col carico fisso di allora e l'interfaccia di serie |
 | `PRZRPLY8` | nodo 75 (0.75) | il carico di missione e l'interfaccia scelti al decollo, in testo | com'è |
+| `PRZRPLY9` | nodo 85 (0.85) | il gradino di conflitto scelto per il volo, come chiave (`guerra_limitata`); al più 64 byte | com'è. Un «8» non l'ha, e si rivede a regola `conflitto_085` spenta |
 
 Le righe aggiunte le scrive il lettore (`replay.cpp:378–379`), perché quei voli sono stati volati così.
 
@@ -408,6 +409,8 @@ la versione del nastro basta a deciderle.
 | `segnali_0841` | < 0.84.1 | i segnali d'intercettazione (capitolo E4, §E4.11): le tre fasi dei caccia delle due parti, la serie 1, la guida al campo, la serie 3, la serie 2; il dondolio del Prizrak come risposta e non come riconoscimento; «non posso», «emergenza» e «campo inadatto»; il visto e capito; la raffica davanti al muso al posto dei razzi; il caccia col solo contatto radar; i caccia del Patto contro un intruso; il caso inverso; il verbale. Vuole `patto_084`. Spenta: la scorta e il rollio d'ala della 0.84.0 (tre inversioni, 3 km, sette su dieci). Nessun bit sul nastro: i gesti sono i comandi di sempre |
 | `segnali_0842` | < 0.84.2 | i segnali d'intercettazione, ciò che mancava (capitolo E4, §E4.11.10): il dondolio riconosciuto con due inversioni vere, a ritmo, attorno alle ali in piano e senza cambio di prua; le luci con la mediana degli intervalli, e ogni gruppo di luci conta; la riga in cabina; chi segue senza rispondere riferito com'è, e la terra ci mette il doppio; il tasto della radio che risponde su 121,5; la serie 1 fatta dal Prizrak; di notte il faro secondo la visibilità e il tentativo in coda a tempo; la velocità minima dei caccia e i circuiti a ippodromo; il codice accettato che richiama subito i caccia; gli elicotteri del Patto fuori da 121,5; «UN CACCIA CI HA VISTO» solo se si vede; Köthen sulla pista disegnata. Vuole `segnali_0841`. Spenta: come la 0.84.1. Nessun bit sul nastro |
 | `radio_0843` | < 0.84.3 | la radio di soccorso sul pannello (capitolo E4, §E4.11.10): la leva SOCCORSO a tre posizioni e un clic che gira fra le tre; il tasto 5 delle manette che parla su 121,5 solo e sempre con la leva su trasmissione, con MAYDAY in ogni caso che non sia WILCO o CAN NOT; la frase pronta e le righe corte dei segnali sull'HUD. Spenta: la leva a due posizioni e il tasto che risponde su 121,5 solo con un intercettore accanto |
+| `conflitto_085` | < 0.85.0 | il gradino di conflitto (capitolo E5, §E5.3.10): `guerra`, il pavimento di tensione, la guerra aperta del volo e il livello dato allo schema NATO e alla catena del Patto vengono dal gradino scelto, che sta nell'intestazione del nastro; le cinque missioni d'attacco che erano «in pace» sono di guerra limitata o convenzionale. Con la stessa regola, ed è solo disegno: gli avvisi dell'HUD su una o due righe corte scritte apposta (`app/avvisi_hud.cpp`). A regola spenta il foglio si legge come alla 0.84.3 (`guerra` e `[forze] tensione`), quelle cinque volano in pace, e gli avvisi vanno a capo da sé come allora |
+| `caccia_0850` | < 0.85.0 | una pratica, una coppia (capitolo E4, §E4.9.4): la traccia che il quadro perde e ritrova con un altro numero si riconosce anche dall'ultimo punto visto, entro 8 km più ciò che un aereo può aver volato nel frattempo (la velocità della traccia tenuta fra 100 e 300 m/s, STIMA), e non solo tirando dritta l'ultima velocità. A regola spenta, con un bersaglio in virata, la pratica moriva, la coppia appena decollata rientrava e ne partiva un'altra |
 | `passo_esatto` | la decide l'analisi del replay, non la versione (sotto) | la simulazione a 1/60 s esatto; spenta, a 16.667 µs (`PASSO_FINESTRA_FINO_0726`, `regole.hpp:13`) |
 
 **Il passo dei nastri di prima della 0.72.7.** Fino alla 0.72.6 la finestra dava alla simulazione 0,016667 s, mentre

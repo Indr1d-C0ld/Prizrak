@@ -1,7 +1,7 @@
 # Capitolo 12 — Missioni
 
 *Stato: nel gioco sei missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026), la
-tensione fra le sortite (nodi 54–55), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
+tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
 Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
 `data/missioni/porta_aperta.toml`.*
 
@@ -22,7 +22,7 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 ## 12.1.1 Gli ordini
 
-*Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Finita una missione, si torna qui. In cima tre bottoni: **PARTITA VELOCE** (capitolo 14, §14.1), **ADDESTRAMENTO** (capitolo 13, *versione 0.71.0*) ed **EDITOR DELL'ORDINE** (capitolo 14, §14.2). Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
+*Nodo 26 del motore, versione 0.26.0.* All'avvio una scheda elenca gli ordini: clic o tasto del numero per scegliere, **Invio** per il briefing. Dalla *0.85.0* in testa al foglio c'è la riga **SITUAZIONE**, che dice in che mondo si vola e filtra gli ordini (§12.1.6). Finita una missione, si torna qui. In cima tre bottoni: **PARTITA VELOCE** (capitolo 14, §14.1), **ADDESTRAMENTO** (capitolo 13, *versione 0.71.0*) ed **EDITOR DELL'ORDINE** (capitolo 14, §14.2). Tutte sono **proposte di gioco**: rotte, tempi e obiettivi non sono storici, i siti sì per quanto li conosciamo.
 
 | № | Missione | Ora del 17 ottobre | Obiettivo | Teatro |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
-**In pace e in guerra** (*nodo 55, versione 0.55.0*). Il mondo è in pace. Tutti gli ordini, tranne «Porta aperta», sono **azioni da negare**: l'obiettivo non basta, conta anche quel che resta in mano agli altri, e la scheda scrive IN PACE: DA NEGARE. «Porta aperta» è lo scenario «se salta tutto», scrive GUERRA APERTA, e dopo averla volata il teatro resta in guerra.
+**In pace e in guerra** (*nodo 55, versione 0.55.0; rivisto alla 0.85.0*). Fino alla 0.84.3 tutti gli ordini, tranne «Porta aperta», si volavano «in pace», come azioni da negare. Erano però tutti attacchi con le bombe, e bombardare un sito della NATO in pace contraddice la regola di questo gioco: l'escalation è il fallimento. Dalla 0.85.0 ogni ordine dice a quali **situazioni** è offerto (§12.1.6): Cintura nord, Occhio spento, Colonna di Hersfeld e Lauda in guerra limitata e in guerra convenzionale; Waldheide e «Porta aperta» solo in guerra convenzionale. «Porta aperta» resta lo scenario «se salta tutto»: dopo averla volata il teatro resta in guerra aperta. La tabella qui sotto vale ancora: «in pace» è la guerra fredda, «in guerra aperta» la guerra convenzionale; che cosa c'è in mezzo lo dice il §12.1.6.
 
 | | In pace | In guerra aperta |
 |---|---|---|
@@ -91,7 +91,7 @@ Il caccia della NATO, di giorno, fa anche quello che facevano davvero sopra il m
 **Come si fanno, coi comandi che avete.**
 - **Dondolare le ali** (*rivisto alla 0.84.2*): la cloche a sinistra, a destra, a sinistra, deciso, e poi le ali in piano. Il gioco lo riconosce quando l'ala passa i **20° tre volte, da parti alterne** (sono due inversioni vere), con **non più di 4 secondi** fra una e l'altra e fra l'ultima e le ali in piano, **attorno alle ali in piano** e **senza cambiare prua**: alla fine entro 15° da dov'era, e mai oltre 30° durante il gesto. È una necessità del programma, non un dato: la carta dice solo «dondolare le ali». Fino alla 0.84.1 bastavano 15° da una parte e dall'altra, e rimettere le ali in piano passando dall'altra parte veniva preso per un segnale. Ora l'uscita da una virata, una correzione brusca e una S di rotta non lo sono; e **dentro una virata non si dondola**: prima le ali in piano.
 - **Le luci** (*rivisto alla 0.84.2*): le manopole NAVIG. o FORMAZ. del pannello LUCI (`F8`, col mouse: capitolo 2, §2.8). La più comoda è FORMAZ., che ha due sole posizioni. Servono **quattro cicli** acceso e spento, cioè otto cambi, senza pause oltre i sei secondi. Vale **ogni gruppo di luci**: potete lampeggiare FORMAZ. anche con NAVIG. accesa fissa (prima contava solo «una luce qualunque accesa», e di notte a luci di navigazione accese il lampeggio non veniva visto dal gioco). **«Non posso»:** un clic al secondo, più o meno; il gioco guarda i sette intervalli e vuole che almeno sei stiano vicini a quello di mezzo (fra poco più della metà e poco meno del doppio): **un inciampo ve lo perdona**. **«Emergenza»:** un tocco breve e una pausa lunga, alternati. Nel dubbio il gioco non sceglie: dice «RITMO NON CHIARO», e si rifà dopo una pausa. Con le soglie di prima una mano che intanto vola veniva riconosciuta una volta su nove, e una su due presa per «emergenza»: l'abbiamo misurato con un modello dichiarato d'una mano (volume 2, §E4.11.10).
-- **La cabina vi dice che cosa ha riconosciuto** (*0.84.2, rifatta alla 0.84.3*): sull'HUD, in basso a sinistra, **due righe corte**: «SEGNALE DATO: DONDOLIO ALI», «SEGNALE DATO: NON POSSO», «SEGNALE DATO: EMERGENZA», «SEGNALE LUCI: NON CHIARO» (si rifà dopo una pausa). Il registro tiene la frase intera, com'era: «SEGNALE: NON POSSO ESEGUIRE (LUCI A RITMO REGOLARE)». Fino alla 0.84.2 quella frase intera andava a capo sul vetro in quattro righe strette. Dice che cosa avete fatto voi; se l'altro l'ha visto lo dice il debriefing.
+- **La cabina vi dice che cosa ha riconosciuto** (*0.84.2, rifatta alla 0.84.3*): sull'HUD, in basso a sinistra, **due righe corte**: «SEGNALE DATO: DONDOLIO ALI», «SEGNALE DATO: NON POSSO», «SEGNALE DATO: EMERGENZA», «SEGNALE LUCI: NON CHIARO» (si rifà dopo una pausa). Il registro tiene la frase intera, com'era: «SEGNALE: NON POSSO ESEGUIRE (LUCI A RITMO REGOLARE)». Fino alla 0.84.2 quella frase intera andava a capo sul vetro in quattro righe strette. Dalla 0.85.0 anche ciò che fa il caccia sta su due righe: «UN CACCIA A / SINISTRA, 300 M», «CACCIA DAVANTI: / DONDOLA LE ALI», «CACCIA: CARRELLO / GIÙ SULLA PISTA», «IL CACCIA SI / STACCA IN SALITA». Dice che cosa avete fatto voi; se l'altro l'ha visto lo dice il debriefing.
 - **La radio** (*rifatta alla 0.84.3, regola `radio_0843`*): decide la **leva SOCCORSO** del pannello RADIO (`F8`), che ha tre posizioni: **SPE**, **ASC**, **TRASM** (capitolo 2, §2.8). Con la leva su **TRASM**, la radio accesa e la leva SILENZIO abbassata, il **tasto 5 delle manette** parla su 121,5, **sempre**, che ci sia o no un intercettore accanto. Con la leva su ASC o su SPE parla sul canale scelto, sempre. La frase la sceglie il gioco: «MAYDAY» se avete dato «emergenza» con le luci, «CAN NOT» se avete dato «non posso», «WILCO» se un caccia vi ha fatto la serie 1 e gli state dietro; **in ogni altro caso «MAYDAY»**, la frase che su quella frequenza si può dire da soli. **La cabina ve la mostra prima:** con la leva su TRASM l'ultima riga in basso a sinistra dell'HUD dice la frase pronta, «121,5: WILCO», «121,5: CAN NOT», «121,5: MAYDAY»; «121,5: SILENZIO» se la leva SILENZIO è alzata e il tasto non parlerebbe; «121,5: GIÀ DETTO» quando quella frase l'avete già detta. Ogni frase si dice una volta; si può ridire quando un intercettore arriva o se ne va. Un MAYDAY detto da soli è una voce su 121,5: le stazioni a ovest, se il raggio arriva, la registrano, ed è una prova; nel gioco non muove soccorsi e non devia nessuno. Fino alla 0.84.2 il tasto rispondeva su 121,5 solo con un intercettore accanto, senza che niente lo dicesse. Più sotto che cosa vale.
 - **Il carrello:** `C`, come sempre. Sotto i 500 km/h.
 - **Di notte un gesto fatto con l'aereo si vede solo dalle luci.** A luci spente potete dondolare quanto volete: non vi vede nessuno. E il carrello, di notte, non si vede affatto: la carta vorrebbe i fari d'atterraggio, e il Prizrak non li ha.
@@ -490,6 +490,55 @@ Le strutture del catalogo sulla carta seguono ancora le regole di §12.1.2. Il R
 - **Il bosco brucia come un fronte.** Una bomba nel bosco o nei campi asciutti può accendere il terreno. Il fuoco passa alle celle vicine, da 90 m l'una, più in fretta sottovento e nelle conifere (5 m/min) che nelle latifoglie (2 m/min) o nell'erba e nelle stoppie (6 m/min). D'estate fa un fronte; a metà ottobre, col bosco umido, brucia a chiazze e si spegne da sé; con la pioggia non si allarga. Resta una macchia bruciata per tutta la guerra. Non più di 150 celle in fiamme alla volta.
 - **Dentro l'hangar.** Una bomba sull'arco di un ricovero rinforzato (HAS): fino a circa 90 kg di esplosivo, cioè la bomba da 226 kg del requisito NATO, buca il tetto e basta. Con più di tanto, o col secondo colpo, lo scoppio è dentro: il contenuto è perso, e fuoco e fumo escono dalle porte, non dal tetto. Il registro lo dice. *Limite:* conta solo quanto è grossa e dove cade. Perforazione e spolette ritardate vengono col carico, e dentro non c'è ancora un aereo vero: non si conta come bersaglio.
 
+## 12.1.6 La situazione: i quattro gradini
+
+*Nodo 85, versione 0.85.0 (regola `conflitto_085`). Tutto **PROPOSTA DI GIOCO**. L'idea di scegliere il tipo di conflitto prima del volo è un tributo al gioco del 1988 (volume 3, capitolo 1).*
+
+Prima del volo si sa **in che mondo si vola stanotte**. Il mondo ha quattro gradini, e il gradino non è una difficoltà: è un insieme di regole.
+
+| Situazione | In una riga | Che cosa vuol dire «escalation» |
+|---|---|---|
+| **Guerra fredda** | pace armata: il mondo va per conto suo e non sa di noi | qualunque prova che siamo stati noi; qualunque arma usata |
+| **Crisi** | le forze sono fuori dalle caserme, nessuno ha ancora sparato | il fatto che fa precipitare la crisi in guerra |
+| **Guerra limitata** | si spara, sotto regole strette, e le due parti cercano di non allargarla | allargare la guerra |
+| **Guerra convenzionale** | la prima ora dell'operazione aerea di fronte | perdere l'aereo dove altri lo raccolgono |
+
+A ogni gradino l'escalation resta il fallimento: cambia che cosa vuol dire. **La guerra limitata è inventata**: davanti a Fulda nel 1986 non c'è stata, e nessuna fonte la descrive (volume 3, capitolo 6).
+
+**La riga SITUAZIONE.** Sta in testa alla scheda degli ordini, battuta a macchina. Si cambia con le **frecce a sinistra e a destra**, o con un clic a sinistra o a destra della riga. A destra dice quanti ordini ci sono a quella situazione.
+
+- **Il filtro.** Gli ordini offerti restano neri; gli altri sbiadiscono, e in rosso dicono perché non ci sono: «NON IN PACE: SI COLPISCE SOLO A GUERRA INIZIATA», «NON OFFERTA: SOLO IN GUERRA CONVENZIONALE», e per Waldheide «IN GUERRA LIMITATA NON SI TOCCA: COLPIRLO VUOL DIRE ALLARGARLA» (un sito di missili a medio raggio è il bersaglio che una guerra limitata lascia stare). Su un ordine non offerto `Invio` non fa niente.
+- **In guerra fredda e in crisi oggi non c'è nessun ordine.** Le sei missioni del gioco sono attacchi, e in pace non si colpisce. Gli stessi luoghi torneranno come ricognizioni quando il gioco avrà i compiti senza bombe: fino ad allora i due gradini bassi si guardano e non si volano. Per questo la scheda si apre sulla situazione dell'ordine scelto, la guerra convenzionale di «Porta aperta».
+- **Sotto lo stato del mondo non si scende.** Le sortite si seguono (§12.1.2), e il mondo si ricorda: con la tensione da «allerta» in su la situazione più bassa è la crisi; col teatro in guerra aperta è una sola, la guerra convenzionale, e la riga lo mostra soltanto («È LO STATO DEL MONDO»). Non c'è ancora una campagna: quando ci sarà, lì la situazione non si sceglierà affatto.
+
+**Che cosa cambia in volo, per ora.** In questa versione il gradino dice alle difese delle due parti a che livello stare, e niente altro: le difese fanno ciò che facevano già (capitolo 10; la tabella del §12.1.1).
+
+| | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale |
+|---|---|---|---|---|
+| **Difese NATO e del Patto** | livello «pace»: nessuno tira per una traccia | livello «allerta»: armi strette, il corto raggio in posizione | livello «allerta», dappertutto | livello «guerra»: si tira |
+| **Tensione con cui si parte** | quella del teatro | almeno 1 | almeno 2 (STIMA: i caccia hanno l'ordine in metà tempo) | non conta |
+| **Dopo la sortita** | il teatro resta in pace, se le prove non lo portano oltre | idem | il teatro **non** passa da solo alla guerra aperta | il teatro è in guerra aperta |
+| **Le prove e il voto** | pesano: −1, −2, −3 | pesano | non pesano (come in guerra aperta) | non pesano |
+
+Due cose della guerra limitata sono provvisorie, e vanno sapute. **La zona delle operazioni** (dentro si combatte, fuori valgono le regole della crisi) non c'è ancora: per ora vale dappertutto il livello di *fuori* dalla zona, e sulla carta non è disegnata. **Il voto** la tratta come la guerra aperta di oggi: le penalità proprie di ogni gradino arrivano con una versione successiva.
+
+**Le regole di quella notte.** Il briefing le porta scritte sul **foglio 2** dell'ordine (§12.3). In breve:
+
+| | Guerra fredda | Crisi | Guerra limitata | Guerra convenzionale |
+|---|---|---|---|---|
+| **Carico** | sensori e serbatoio; niente armi | come in pace; ammessi i missili d'autodifesa | armi per il bersaglio assegnato e l'autodifesa | secondo l'ordine |
+| **Colpire a terra** | mai | mai | solo il bersaglio assegnato, identificato o autorizzato per radio | il bersaglio e i secondari dell'ordine |
+| **Colpire in aria** | mai | solo dopo che l'altro ha sparato | per autodifesa | per autodifesa e contro i bersagli assegnati |
+| **Civili e siti protetti** | intoccabili | intoccabili | intoccabili | intoccabili |
+| **Oltre il confine** | solo se l'ordine lo dice, una passata | idem | dentro la zona: per ora, la rotta dell'ordine | secondo la rotta |
+| **Emissioni** | vietate | vietate | vietate, salvo la richiesta d'autorizzazione | radar vietato salvo ordine |
+| **Se scoperti** | interrompere e rientrare | idem | proseguire solo se l'obiettivo lo vale | proseguire |
+| **Getto del carico** | è lasciare una prova | idem | ammesso dentro la zona | ammesso |
+
+**Per ora queste regole sono solo scritte**: il gioco non le giudica ancora. Il carico consigliato non cambia col gradino, nessuno vi toglie il voto per un'arma usata fuori regola, e l'autorizzazione per radio non c'è. Arrivano con la versione che rifà il voto.
+
+**Il nastro** porta la situazione scelta, e un nastro di prima si rivede com'è stato volato: le cinque missioni che erano «in pace» tornano in pace (capitolo 15).
+
 ## 12.2 «Porta aperta»
 
 *Lo scenario «se salta tutto»: prima ora della guerra convenzionale, 17 ottobre 1986, ore 11:20.* La batteria I-HAWK di Reiterswiesen copre il
@@ -519,6 +568,7 @@ ore»; nel gioco, per ora, è quella vera.
 
 - **L'ordine** dice situazione, compito, armi, rotta, emissioni e meteo, con il timbro «SEGRETISSIMO» (nelle
   lettere ispirate al cirillico) e la firma del comandante.
+- **Situazione e regole** (*dalla 0.85.0*, §12.1.6). Il titolo e il punto 1 li scrive la situazione scelta: «ordine speciale» in guerra fredda e in crisi, «ordine di combattimento» a guerra iniziata. L'ultimo punto, **«Regole: vedi il foglio 2»**, rimanda al retro: **un clic sull'ordine volta il foglio**, e dietro c'è l'allegato con le regole di quella notte, otto voci; un altro clic torna all'ordine. In alto a sinistra il foglio dice quale dei due state guardando. Le regole sono testo: il gioco non le giudica ancora.
 - **La carta di lavoro** è fatta dal terreno vero, come una carta dello Stato Maggiore: boschi verdi col bordo puntinato, acqua, abitati, curve di livello con la quinta più grossa, uno sfumo a retino da nord-ovest, le quote delle cime, i nomi di monti e fiumi, autostrade, statali, ferrovie, reticolo ogni 10 km e gradi sulla cornice. A matita rossa la rotta, i punti e il bersaglio (la croce); a matita blu le minacce, con l'anello di 20 km dell'I-HAWK. Si apre sulla zona della missione; la **rotella** ingrandisce fino a ×32 e riduce fino al teatro, il **destro tenuto** la sposta, e le curve passano da 500 m a 200, 100, 40 e 20 secondo la scala. Sotto la carta trovate le curve e la scala di adesso. Non esce dalla zona dei dati. Da lontano si semplifica, come farebbe un cartografo: restano i fiumi grandi, e le ferrovie compaiono da ×2.
 - **I segni e la legenda.** *Nodo 22 del motore, versione 0.22.0.* Il nemico è blu e i nostri rossi, come nelle carte sovietiche; la nostra contraerea e i nostri missili sono neri, i civili pure. Il tasto **LEGENDA E FILTRI** sul cartoncino apre la legenda, al posto della foto: ogni riga è un clic che accende o spegne quel genere di segni, un lato o una parte del fondo. Un clic altrove sul foglio la chiude. I filtri valgono per la carta di questa schermata e del debriefing, non per la `F3`.
 
@@ -600,7 +650,7 @@ ha un bordo del mondo.
 
 *Dalla versione 0.54.0. L'idea delle tacche e delle figurine viene dal nostro progetto 688; le strisce dei radar restano nostre.*
 
-Sette pagine (sei fino alla 0.84.0): le frecce a sinistra e a destra le sfogliano, o un clic sulla linguetta. Le frecce su e giù scelgono l'evento, su tutte le pagine salvo l'ultima, dove scorrono le righe del verbale; si comincia dal più grave.
+Sette pagine (sei fino alla 0.84.0): le frecce a sinistra e a destra le sfogliano, o un clic sulla linguetta. Dalla *0.85.0* la prima pagina, accanto al titolo dell'analisi, dice la **situazione** con cui si è volato (§12.1.6): quella scelta, o quella del mondo se era più alta. Le frecce su e giù scelgono l'evento, su tutte le pagine salvo l'ultima, dove scorrono le righe del verbale; si comincia dal più grave.
 
 **La linea del tempo** sta sotto ogni pagina. Ogni evento è una tacca: **più alta quanto più è grave**, con il colore del suo genere. Rosso il pericolo, verde le armi, ambra le scoperte, giallo i danni, turchese caccia e radio, bianco la rotta. Sotto, una striscia dice quando ti avevano: ambra in traccia, rossa illuminato. Un clic sulla linea sceglie l'evento più vicino. La gravità serve solo a farsi leggere (PROPOSTA DI GIOCO): non entra nel voto.
 
@@ -691,6 +741,7 @@ Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'or
 
 ## 12.6 Che cosa non c'è ancora
 
+- **Il gradino di conflitto è a metà** (§12.1.6): c'è la scelta, il filtro, il livello dato alle difese e il foglio delle regole. Non ci sono ancora il voto per gradino, le regole giudicate, il carico di serie per gradino, la zona della guerra limitata, il cielo civile che cambia col gradino, la qualità dell'avversario, e soprattutto le missioni di guerra fredda e di crisi.
 - Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla. L'addestramento c'è (capitolo 13, *versione 0.71.0*), ma non è una sortita e non porta avanti niente.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non misura esposizione, emissioni e precisione, che il debriefing mostra soltanto. In pace contano solo per quel che lasciano in mano agli altri: le prove (§12.1.1).

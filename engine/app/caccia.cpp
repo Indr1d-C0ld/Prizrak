@@ -18,6 +18,7 @@ constexpr double V_MINIMA_SOSPETTA = 25.0;    // sotto, è una nuvola o un uccel
 constexpr double ETA_MINIMA_S = 180.0;        // un eco falso dura 30–180 s (data/radar): chi resta sul quadro di più è qualcosa. STIMA, §3.9: «spesso barca, eco, meteo»
 constexpr double VIVA_S = 300.0;              // persa tanto, la pratica si chiude: §3.15, Rust
 constexpr double TRACCIA_SPARITA_S = 3.0, STESSA_PRATICA_M = 8000.0, DEVIAZIONE_M_S = 100.0, NATA_PRIMA_S = 5.0, V_MASSIMA_TRACCIA = 1200.0;   // 0.82.1: dopo quanto una traccia è sparita; quanto vicino a dove sarebbe la nuova è la stessa, e quanto si allarga col tempo; quanto prima della sparizione può essere nata; oltre che velocità non è un aereo. STIME
+constexpr double V_AEREO_M_S = 300.0;   // 0.85: fin dove può essere arrivato un aereo perso dal quadro: non più veloce di così, qualunque cosa dicesse l'ultima battuta. STIMA
 constexpr double GCI_NATO_S = 20.0, GCI_PATTO_S = 30.0;   // ogni 10–30 s, ogni 10–60 s: §5.8
 constexpr int PRATICHE_MAX = 2;               // per parte, in aria insieme: STIMA
 constexpr double VISTA_GIORNO_M = 5000.0, VISTA_NOTTE_SPENTO_M = 400.0, VISTA_NOTTE_ACCESO_M = 8000.0;   // §3.3: 5–10 s per identificare; §6.8. STIME
@@ -142,7 +143,14 @@ void ReazioneAerea::guarda(bool patto, double t, const std::vector<Sospetto>& li
                     // e vicino a dove la vecchia sarebbe adesso: 8 km, più quel che un aereo può aver deviato (100 m/s) nel tempo passato. Il quadro
                     // ci mette da uno a tre minuti a dire «sconosciuta» una traccia nuova, e intanto il bersaglio vola
                     const double buio = t - q.t_visto;
-                    if (std::hypot(s.x - (q.x + q.vx * buio), s.y - (q.y + q.vy * buio)) > STESSA_PRATICA_M + DEVIAZIONE_M_S * buio) continue;
+                    bool vicina = std::hypot(s.x - (q.x + q.vx * buio), s.y - (q.y + q.vy * buio)) <= STESSA_PRATICA_M + DEVIAZIONE_M_S * buio;
+                    // 0.85 (regola caccia_0850, D65): la velocità di una traccia che sta per sparire non vale niente (le ultime battute sono le peggiori: qui
+                    // 528 m/s per un aereo in cerchio a 200), e tirata dritta per i minuti del buio porta a cento chilometri da dove l'aereo è davvero.
+                    // La traccia nuova nasceva a 3 km dall'ultimo punto e non era riconosciuta: si apriva una seconda pratica, la prima moriva a 300 s
+                    // con la coppia appena decollata, e ne partiva un'altra. Chi guida ragiona anche al contrario: dall'ultimo punto visto, fin dove
+                    // può essere arrivato un aereo in quel tempo, alla velocità della traccia tenuta fra 100 e 300 m/s. STIMA
+                    if (!vicina && caccia_0850_) vicina = std::hypot(s.x - q.x, s.y - q.y) <= STESSA_PRATICA_M + std::clamp(std::hypot(q.vx, q.vy), DEVIAZIONE_M_S, V_AEREO_M_S) * buio;
+                    if (!vicina) continue;
                     q.numero = s.numero, q.id_vero = s.id_vero;
                     gia_sua = true;
                     break;

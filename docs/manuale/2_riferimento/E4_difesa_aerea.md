@@ -1101,6 +1101,8 @@ costruita sui fatti del 30 §8.1: gli stati WEAPONS HOLD, TIGHT e FREE dell'ATP-
 44-1-2 (1984) [A]; «the right of self-defense is never denied» [A]; l'aereo basso e non identificato che in TIGHT «non si
 ingaggia: lo si segue» [A]. Nessuna fonte lega i livelli d'allerta agli stati delle armi.
 
+**Dalla 0.85.0 il livello lo dice il gradino di conflitto** (regola `conflitto_085`; capitolo E5, §E5.3.10): pace in guerra fredda, allerta in crisi e in guerra limitata (dappertutto: la zona non c'è ancora), guerra in guerra convenzionale; lo schema resta quello che è. A regola spenta, e fuori da una missione, com'era:
+
 **Il livello** lo dà il volo (`VoloProva::livello_nato`): *guerra* se la missione è di guerra o il teatro è in guerra aperta; *allerta* se la tensione del teatro è almeno 1 (da lì `nome_tensione` dice
 «allerta»); altrimenti *pace*. Vale per tutto il volo: la tensione cambia fra una sortita e l'altra, non dentro.
 
@@ -1286,6 +1288,8 @@ muso entro 8° e a vista. La massima cala in basso (30 §3.2: 70 km in quota, me
 con la quota di chi lancia, da 0,4 al suolo a 1 a 9000 m (STIMA). Fra due lanci 3 s (6 dopo un semiattivo, STIMA). Il cannone è
 fisso: l'anticipo lo calcola come i pezzi a terra, con 4 mrad d'errore del pilota per raffica (STIMA).
 
+**Una pratica, una coppia** (0.85.0, regola `caccia_0850`; `ReazioneAerea::guarda`). La correzione della 0.82.1 qui sotto riconosceva la traccia rinata solo vicino a dove l'**ultima velocità** della vecchia l'avrebbe portata. Ma le ultime battute di una traccia che sta per sparire sono le peggiori. Caso misurato dentro «Occhio spento», col Prizrak in cerchio sull'Hunsrück a 200 m/s: il quadro perde la traccia a 288 s con una velocità di 528 m/s, e la ritrova a 503 s (nata a 301 s) a 3,5 km dall'ultimo punto; tirata dritta per i 215 s di buio, la vecchia sarebbe stata a 110 km da lì, contro una tolleranza di 8 km + 100 m/s × 215 s = 29,5 km. Non riconosciuta, la traccia nuova apriva una **seconda pratica**; la prima moriva a 300 s dall'ultima battuta, due secondi dopo il decollo del capo da Bitburg, che rientrava senza il gregario; la seconda chiamava Wildenrath. Così, a ripetizione, fino a quattro decolli per lo stesso aereo. Ora chi guida ragiona anche dall'ultimo punto visto: la traccia nuova è la stessa se sta entro 8 km più la strada che un aereo può aver fatto nel buio, con la velocità della traccia tenuta fra 100 e 300 m/s (STIMA). Nello stesso caso la coppia di Bitburg decolla una volta, tutta, e a 897 s è in fase I. Il codice è lo stesso per i caccia del Patto (`guarda` serve le due parti): lo stesso difetto, e la stessa correzione. Resta vero che una coppia può perdere la traccia: se il quadro non la ritrova entro 300 s la pratica si chiude, com'è giusto. Caso di prova: `prove_caccia_0850.cpp`.
+
 **La guida da terra e la traccia che cambia numero** (0.82.1, regola `correzioni_0821`; `ReazioneAerea::guarda`). Il quadro
 radar fonde le battute per vicinanza: quando un aereo passa dalla copertura di un radar a quella di un altro la traccia può
 morire e rinascere lì accanto con un altro numero, e per un istante con una velocità impossibile (due battute a un attimo di
@@ -1416,7 +1420,7 @@ del dossier: in pace il fuoco lo apre solo un sovietico da Wünsdorf (accordo de
 una risposta IFF giusta blocca il circuito di lancio ([M], 32 §7.1), e il gioco lo estende a tutti per semplicità; il Parol'
 non parla col Kremniy ([M], 32 §7.2).
 
-**Il livello** è lo stesso del §E4.9.1 (`VoloProva::livello_nato`): pace, crisi (per la NATO «allerta»: tensione del teatro
+**Il livello** è lo stesso del §E4.9.1 (`VoloProva::livello_nato`; dalla 0.85.0 lo dice il gradino di conflitto, capitolo E5, §E5.3.10): pace, crisi (per la NATO «allerta»: tensione del teatro
 almeno 1) o guerra, e vale per tutto il volo.
 
 **Che cosa protegge il bersaglio** lo dice il volo a ogni passo, nella struttura `Protezione`:

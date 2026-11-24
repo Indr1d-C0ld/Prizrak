@@ -74,7 +74,7 @@ senza texture, era l'eredità del 1988 (dossier 10 §1.3, [B]).
 Prizrak non è un rifacimento di quei giochi. Grafica, codice, testi, musica, missioni e nomi sono nostri. I due
 giochi e i loro manuali sono stati il riferimento di design: che cosa funzionava, che cosa era una semplificazione
 dell'epoca, che sensazione davano (visione §1). Ne restano, ripensati (visione §1, «Il tributo agli originali»):
-- **i livelli di tensione**, dalla guerra fredda alla guerra convenzionale, con l'escalation come fallimento;
+- **i livelli di tensione**, dalla guerra fredda alla guerra convenzionale, con l'escalation come fallimento; dalla 0.85.0 si scelgono prima del volo (sotto, «Il tributo: scegliere il conflitto»);
 - **il ciclo** briefing, armamento, missione, debriefing;
 - **la carriera** con gradi, decorazioni e un albo dei piloti (capitolo 8; nel gioco ancora *concept*);
 - **il pilota solo**, di notte, dentro una difesa aerea che si sveglia: il Prizrak è monoposto come l'F-19, per scelta
@@ -90,6 +90,18 @@ memoria, e il gioco le ha sostituite col modello vero quando poteva: l'equazione
 al posto dei cerchi di portata, la firma per aspetto e per banda, il volo a sei gradi di libertà, il terreno reale
 (visione §5–9). L'aereo invisibile è diventato poco visibile: una firma dieci volte peggiore dell'F-117, che si vede
 di fianco e con le baie aperte (capitolo 3).
+
+## Il tributo: scegliere il conflitto
+
+*Dalla 0.85.0 (volume 1, capitolo 12, §12.1.6). Ciò che segue sul gioco del 1988 viene dalla guida ufficiale del 1989 e dalla voce d'enciclopedia, lette il 19/11/2026 attraverso uno strumento che riassume le pagine: i particolari sono da ricontrollare sull'originale, e qui non c'è nessuna citazione.*
+
+In *F-19 Stealth Fighter* prima di ogni volo si sceglieva la regione (quattro), il **livello di conflitto** (tre: guerra fredda, guerra limitata, guerra convenzionale), il tipo di missione, la qualità dell'avversario e il realismo del volo. Il punteggio partiva dal valore dei bersagli e delle azioni, che cambiava col tipo di guerra e con le sue regole d'ingaggio, ed era poi moltiplicato secondo la difficoltà delle scelte. In guerra fredda contava soprattutto il segreto: farsi scoprire toglieva punti, e colpire bersagli non assegnati, civili o amici ne toglieva di più. In guerra limitata le penalità erano più lievi; in guerra convenzionale i bersagli valevano di più e farsi scoprire non costava. Anche la fine del volo contava: lanciarsi costava una parte del punteggio, e il gioco chiudeva con un esito raccontato.
+
+**Che cosa ne prendiamo.** L'idea, e solo quella: prima del volo si sceglie il conflitto, e con lui cambiano le regole. Da noi i gradini sono **quattro**, perché fra la guerra fredda e la guerra c'è la crisi, che la visione del progetto aveva dal principio.
+
+**Che cosa non prendiamo.** Nomi, testi, missioni, valori e tabelle. E in due punti andiamo apposta nel senso contrario: da noi **distruggere di più non vale di più**, a nessun gradino, e **i civili e i siti protetti restano intoccabili** anche in guerra. La guerra piena non è il premio: è l'esito peggiore, e il gioco abita dall'altra parte, in guerra fredda.
+
+**Che cosa non abbiamo verificato.** Il capitolo sulle regole d'ingaggio del manuale originale non è stato letto; le fonti non concordano su quanti fossero i livelli di qualità dell'avversario (tre o quattro, secondo la versione); non sappiamo se l'avversario facesse altro che pattugliare.
 
 ## Perché dal lato sovietico
 

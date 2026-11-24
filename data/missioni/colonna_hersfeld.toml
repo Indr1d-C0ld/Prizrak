@@ -10,9 +10,27 @@ sommario = "Il 3° squadrone dell'11° ACR, in marcia verso il confine."
 difficolta = "MEDIA"
 carta = "CARTA DI LAVORO · ASSIA"
 
-guerra = false   # in pace: quel che resta in mano agli altri pesa sul voto
+guerra = false   # com'era fino alla 0.84.3, «in pace»: lo leggono solo i nastri di allora (regola conflitto_085 spenta). Dalla 0.85 decide [conflitto]
 [meteo]
 vento_m_s = 4.0
+
+# Il gradino di conflitto (nodo 85; docs/10 §3.8, decisione U4): un attacco è lecito solo a guerra iniziata. In guerra fredda e in crisi
+# questa missione non è offerta: una ricognizione dello stesso luogo chiede compiti che arrivano col nodo 87.
+[conflitto]
+ammessi = ["guerra_limitata", "guerra_convenzionale"]
+di_serie = "guerra_limitata"
+[conflitto.guerra_limitata]
+situazione = [
+  "1. Guerra limitata. Il 3°/11° ACR",
+  "   esce da Bad Hersfeld verso il",
+  "   confine. Il punto ha 10 minuti.",
+]
+[conflitto.guerra_convenzionale]
+situazione = [
+  "1. Guerra aperta. Il 3°/11° ACR",
+  "   esce da Bad Hersfeld verso il",
+  "   confine. Il punto ha 10 minuti.",
+]
 
 [partenza]
 decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta
@@ -55,21 +73,21 @@ esemplare = "Esemplare № 1"
 protocollo = "Prot. № 162/S   17.10.86"
 foto = "Foto 1  17.10.86"
 righe = [
-  "ORDINE SPECIALE № {ordine}",
+  "ORDINE DI COMBATTIMENTO № {ordine}",
   "al pilota del T-6S",
   "{data}, ore {ora}",
   "",
-  "1. In pace. Il 3° squadrone dell'11°",
-  "   ACR esce da Bad Hersfeld per le",
-  "   manovre. Il punto ha 10 minuti.",
+  "1. Guerra limitata. Il 3°/11° ACR",
+  "   esce da Bad Hersfeld verso il",
+  "   confine. Il punto ha 10 minuti.",
   "2. Compito: fermare la colonna, 2",
   "   mezzi fuori uso, entro le {finestra}.",
   "3. Armi: 2 KAB-500L, laser.",
   "   Sui mezzi: lista, poi PUNTO.",
-  "4. Vicino al confine: esercitazione",
-  "   finita male. Rientro subito.",
-  "5. Emissioni vietate. Se ti vedono,",
-  "   nessuno sa di te: si nega tutto.",
+  "4. Vicino al confine: una passata",
+  "   sola. Rientro subito.",
+  "5. Emissioni vietate. Solo questo",
+  "   bersaglio: il resto non si tocca.",
   "   Codice di missione: {codice}.",
   "6. Meteo: sereno, foschia a",
   "   45 km, vento 250° 4.",

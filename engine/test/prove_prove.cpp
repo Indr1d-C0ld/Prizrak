@@ -502,11 +502,14 @@ TEST_CASE("pace: un nastro di prima della 0.55 si rivede in guerra, come è stat
     CHECK_FALSE(versione_prima_di_055("0.55.0"));
     CHECK_FALSE(versione_prima_di_055("1.0.0"));
     CHECK_FALSE(versione_prima_di_055(""));
+    // 0.85: sono nastri di prima, e volano a regola conflitto_085 spenta: il foglio di «Cintura nord» si legge come allora, in pace
     ScenaMissione m(DATI, DATI + "/missioni/cintura_nord.toml");
+    m.opzioni_gioco().regole.conflitto_085 = false;
     m.guerra_forzata(true);
     m.decolla();
     CHECK(m.dati_missione().guerra);
     ScenaMissione n(DATI, DATI + "/missioni/cintura_nord.toml");
+    n.opzioni_gioco().regole.conflitto_085 = false;
     n.decolla();
     CHECK_FALSE(n.dati_missione().guerra);
 }

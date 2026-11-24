@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "conflitto.hpp"
+
 namespace prizrak {
 
 class Luoghi;
@@ -15,10 +17,16 @@ struct ParametriRapida {
     enum Tipo { tipo_a_caso, batteria, radar, centro, colonna, sito, N_TIPI };
     enum Ora { ora_a_caso, alba, giorno, tramonto, notte, N_ORE };
     int tipo = tipo_a_caso, ora = ora_a_caso;
-    bool guerra = false, in_volo = false, teatro_acceso = true;
+    // 0.85: il gradino di conflitto al posto di «pace o guerra». La pace di prima è la guerra fredda, la guerra di prima la convenzionale
+    Gradino gradino = Gradino::guerra_fredda;
+    bool in_volo = false, teatro_acceso = true;
+    bool guerra() const { return guerra_del_gradino(gradino); }
+    // La partita veloce sa fare solo attacchi: in guerra fredda e in crisi non si colpisce, e la schermata non genera (i codici di prima si rileggono lo stesso)
+    bool offerta() const { return guerra(); }
     std::uint32_t seme = 1986;
 
-    // «R-B3PNA-0007C2»: tipo, ora, guerra, partenza, teatro, poi il seme in base 36
+    // «R-B3PNA-0007C2»: tipo, ora, situazione, partenza, teatro, poi il seme in base 36. La situazione è P, C, L, G (guerra fredda, crisi, guerra
+    // limitata, guerra convenzionale): fino alla 0.84.3 c'erano solo P (pace) e G (guerra), che si leggono come prima
     std::string codice() const;
     static bool da_codice(const std::string& c, ParametriRapida& p);
     static const char* nome_tipo(int t);

@@ -270,6 +270,12 @@ void ScenaMissione::pagina_sommario(Tela& t) {
     ombra_e_foglio(t, ax, ay, 298, 412, tinta::FOGLIO + 12);
     scrivi(t, ax + 6, ay + 6, "ANALISI DEL VOLO", 1);
     const bool addestra = m.addestramento();
+    if (conflitto_acceso()) {
+        // 0.85: il gradino con cui si è volato, accanto al titolo
+        std::string g = nome_gradino(gradino_del_volo());
+        for (auto& ch : g) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+        b7_.disegna(t, ax + 288, ay + 9, "IN " + g, tinta::S_NERO, Allinea::destra);   // «ANALISI DEL VOLO … IN GUERRA LIMITATA»: con «SITUAZIONE:» toccava il titolo
+    }
     scrivi(t, ax + 6, ay + 22, !addestra ? "missione «" + dm_.nome + "», № " + std::to_string(dm_.ordine) : m.esercizio().libero() ? std::string("volo libero") : "№ " + std::to_string(dm_.ordine) + ", «" + dm_.nome + "»", 2);
     double km = 0.0, somma_agl = 0.0, min_agl = 1e9, v_max = 0.0, mach_max = 0.0, g_max = 0.0, g_min = 9.0, sotto300 = 0.0, sotto150 = 0.0, in_traccia = 0.0;
     const auto& tel = m.telemetria();
@@ -582,7 +588,7 @@ void ScenaMissione::pagina_radar(Tela& t) {
 void ScenaMissione::pagina_prove(Tela& t) {
     ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
     const EsitoProve e = volo_->esito_prove();
-    scrivi(t, 12, 26, dm_.guerra ? "LE PROVE: in guerra aperta nessuno chiede conto" : "LE PROVE: " + std::string(nome_negabilita(e.negabilita)), 10);
+    scrivi(t, 12, 26, dm_.guerra ? (conflitto_acceso() && gradino_del_volo() == Gradino::guerra_limitata ? "LE PROVE: a guerra iniziata nessuno chiede conto di una traccia" : "LE PROVE: in guerra aperta nessuno chiede conto") : "LE PROVE: " + std::string(nome_negabilita(e.negabilita)), 10);
     const auto barre = [&](int y, const char* nome, const QuattroValori& q) {
         scrivi(t, 12, y, nome, 11);
         static constexpr const char* QUALI[4] = {"RILEVATO", "CORRELATO", "ATTRIBUITO", "INTENZIONE"};

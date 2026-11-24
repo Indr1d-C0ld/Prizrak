@@ -77,6 +77,7 @@ ScenaMissione::ScenaMissione(const std::string& d, const std::string& missione, 
       a14_(Carattere::carica(d + "/stile/caratteri/gost_a14.fnt")),
       cifre5_(Carattere::carica(d + "/stile/caratteri/gost_cifre5.fnt")) {
     opzioni_.brandeggio = r;
+    rapida_.gradino = Gradino::guerra_limitata;   // 0.85: la partita veloce parte dal primo gradino a cui ha missioni
     opzioni_serie_ = opzioni_;
     pagina_opzioni_ = std::make_unique<PaginaOpzioni>(opzioni_, opzioni_serie_);
     dm_ = DatiMissione::carica(missione, volo_->terreno());
@@ -149,7 +150,7 @@ void ScenaMissione::prepara_missione() {
         for (const auto& f : dm_.esercizio.fasi)
             for (const auto& m : f.misure) awacs |= m.cosa == MisuraEsercizio::Cosa::traccia_awacs || m.cosa == MisuraEsercizio::Cosa::aspetto_awacs;
         if (awacs)
-            for (const auto& l : volo_->orbite_awacs_a(std::max(stato_.tensione, dm_.tensione_minima), dm_.guerra_nel_foglio))
+            for (const auto& l : volo_->orbite_awacs_a(std::max(stato_.tensione, pavimento_del_volo()), conflitto_acceso() ? guerra_aperta_del_gradino(gradino_del_volo()) : dm_.guerra_nel_foglio))
                 for (const auto& q : l) allarga(q[0], q[1]);
     }
     if (volo_->difesa())
@@ -203,6 +204,7 @@ void ScenaMissione::apri_scelta() {
         }
         VoceOrdine o;
         o.guerra = q.guerra_nel_foglio;
+        o.conflitto = q.conflitto;
         o.file = f.string(), o.nome = q.nome, o.sommario = q.sommario, o.difficolta = q.difficolta, o.ordine = q.ordine, o.altri_siti = q.altri_siti;
         o.posto = q.posto, o.colonna = q.colonna, o.luogo = q.luogo, o.primari = q.primari, o.mezzi = q.mezzi, o.strutture = q.strutture, o.punto = q.punto_raggio_m > 0.0;
         ordini_.push_back(std::move(o));
@@ -216,7 +218,33 @@ void ScenaMissione::apri_scelta() {
     carica_stato();
     carica_opzioni();
     aggiorna_ordini();
+    // 0.85: la situazione di partenza è quella dell'ordine scelto (il primo: «Porta aperta», guerra convenzionale), mai sotto lo stato del mondo;
+    // se a quel gradino l'ordine scelto non c'è, il primo gradino più su a cui c'è. Così la scheda si apre sempre su un ordine che si può volare
+    {
+        const Conflitto& c = ordini_[static_cast<std::size_t>(std::clamp(ordine_scelto_, 0, static_cast<int>(ordini_.size()) - 1))].conflitto;
+        Gradino g = c.di_serie;
+        if (!c.piu_vicino(c.di_serie, situazione_minima(), g)) g = situazione_minima();
+        situazione_ = std::max(g, situazione_minima());
+    }
     fase_ = Fase::scelta;
+}
+
+Gradino ScenaMissione::gradino_del_volo() const {
+    if (stato_.guerra_aperta || guerra_forzata_) return Gradino::guerra_convenzionale;
+    if (dm_.gradino == Gradino::guerra_fredda && std::max(stato_.tensione, dm_.tensione_minima) >= 1.0) return Gradino::crisi;
+    return dm_.gradino;
+}
+
+void ScenaMissione::cambia_situazione(int verso) {
+    const int minimo = static_cast<int>(situazione_minima());
+    situazione_ = static_cast<Gradino>(std::clamp(static_cast<int>(situazione_) + verso, minimo, N_GRADINI - 1));
+    // la riga scelta resta su un ordine offerto, se ce n'è uno
+    if (ordini_.empty() || ordine_offerto(ordine_scelto_)) return;
+    for (int i = 0; i < static_cast<int>(ordini_.size()); ++i)
+        if (ordine_offerto(i)) {
+            ordine_scelto_ = i;
+            return;
+        }
 }
 
 void ScenaMissione::applica_quando() {
@@ -402,6 +430,8 @@ void ScenaMissione::scegli_ordine(int i) {
     const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
     nome_missione_ = std::filesystem::path(o.file).stem().string();
     dm_ = DatiMissione::carica(o.file, volo_->terreno());
+    if (dm_.conflitto.ammette(situazione_)) dm_.gradino = situazione_;   // 0.85: la situazione scelta sulla scheda
+    foglio_regole_ = false;
     file_missione_ = o.file;
     applica_quando();
     volo_->imposta_altri_siti(dm_.altri_siti);
@@ -589,6 +619,21 @@ void ScenaMissione::disegna_scelta(Tela& t) {
     ombra_e_foglio(t, 50, 22, 540, 436, tinta::FOGLIO + 13);
     stampino_.disegna(t, 320, 34, dm_.timbro.empty() ? "SEGЯETISSIMO" : dm_.timbro, tinta::PENNA + 1, Allinea::centro);
     a14_.disegna(t, 320, 52, "ORDINI", tinta::S_NERO, Allinea::centro);
+    {
+        // 0.85: la situazione, battuta a macchina in testa al foglio. Si cambia con le frecce o con un clic a sinistra o a destra; sotto lo stato del
+        // mondo non si scende, e quando il mondo non lascia scelta la riga lo mostra soltanto
+        const Rettangolo& r = RIGA_SITUAZIONE;
+        const int minimo = static_cast<int>(situazione_minima()), qui = static_cast<int>(situazione_);
+        std::string nome = nome_gradino(situazione_);
+        for (auto& ch : nome) ch = static_cast<char>(ch >= 'a' && ch <= 'z' ? ch - 32 : ch);
+        int offerti = 0;
+        for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) offerti += ordine_offerto(i);
+        scrivi(t, r.x + 22, r.y, "SITUAZIONE: " + nome, 85);
+        if (qui > minimo) b10_.disegna(t, r.x + 6, r.y + 2, "<", tinta::MATITA_ROSSA);
+        if (qui < N_GRADINI - 1) b10_.disegna(t, r.x + r.w - 6, r.y + 2, ">", tinta::MATITA_ROSSA, Allinea::destra);
+        b7_.disegna(t, r.x + r.w - 20, r.y + 4, (minimo == N_GRADINI - 1 ? std::string("È LO STATO DEL MONDO · ") : minimo > 0 ? std::string("IL MONDO NON SCENDE SOTTO LA CRISI · ") : std::string()) + "ORDINI " + std::to_string(offerti) + " DI " + std::to_string(ordini_.size()),
+                    offerti > 0 ? tinta::GRAFITE : tinta::MATITA_ROSSA, Allinea::destra);
+    }
     for (int i = 0; i < static_cast<int>(ordini_.size()); ++i) {
         const VoceOrdine& o = ordini_[static_cast<std::size_t>(i)];
         const Rettangolo q = riga_ordine(i);
@@ -599,9 +644,23 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b10_.disegna(t, q.x + 6, q.y + 4, std::to_string(i + 1) + ".  № " + std::to_string(o.ordine) + "  " + o.nome, tinta::S_NERO);
         b7_.disegna(t, q.x + q.w - 6, q.y + 6, o.difficolta, tinta::MATITA_ROSSA, Allinea::destra);
         b10i_.disegna(t, q.x + 6, q.y + 20, o.sommario, tinta::GRAFITE);
+        // 0.85: a questa situazione l'ordine non c'è, e la riga dice perché. Sulle righe strette lo dice al posto del sommario
+        const std::string perche_no = o.conflitto.perche_no(situazione_);
+        if (!perche_no.empty()) {
+            for (int yy = q.y + 1; yy < q.y + q.h - 3; ++yy)
+                for (int xx = q.x + 1; xx < q.x + q.w - 1; ++xx)
+                    if (BAYER4[yy & 3][xx & 3] < 6 && t.at(xx, yy) != tinta::FOGLIO + 13 && t.at(xx, yy) != tinta::FOGLIO + 15) t.pixel(xx, yy, tinta::FOGLIO + 13);
+            if (q.h < 50) {
+                t.rettangolo_pieno(q.x + 4, q.y + 18, q.w - 8, 12, i == ordine_scelto_ ? tinta::FOGLIO + 15 : tinta::FOGLIO + 13);
+                b7_.disegna(t, q.x + 6, q.y + 21, perche_no, tinta::MATITA_ROSSA);
+            } else {
+                b7_.disegna(t, q.x + 6, q.y + 38, perche_no, tinta::MATITA_ROSSA);
+            }
+            continue;
+        }
         if (q.h < 50) continue;   // strette: nome e sommario bastano
         if (o.gia_fuori_uso) b7_.disegna(t, q.x + 6, q.y + 38, o.riparato_fra_h < 0.0 ? "OBIETTIVO FUORI USO: NON LO RIPARANO, SENZA SQUADRE O RICAMBI" : "OBIETTIVO FUORI USO: LO RIPARANO FRA " + std::to_string(static_cast<int>(std::ceil(o.riparato_fra_h))) + " ORE", tinta::MATITA_ROSSA);
-        else b7_.disegna(t, q.x + 6, q.y + 38, std::string(o.guerra || stato_.guerra_aperta ? "GUERRA APERTA · " : "IN PACE: DA NEGARE · ") + (o.altri_siti ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DELLA MISSIONE"), tinta::S_NERO);
+        else b7_.disegna(t, q.x + 6, q.y + 38, std::string(situazione_ == Gradino::guerra_convenzionale ? "GUERRA APERTA · " : situazione_ == Gradino::guerra_limitata ? "GUERRA LIMITATA: NON VA ALLARGATA · " : situazione_ == Gradino::crisi ? "CRISI: DA NEGARE · " : "IN PACE: DA NEGARE · ") + (o.altri_siti ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DELLA MISSIONE"), tinta::S_NERO);
     }
     if (!stato_.vuoto()) {
         DatiMissione adesso = dm_;
@@ -619,7 +678,7 @@ void ScenaMissione::disegna_scelta(Tela& t) {
         b7_.disegna(t, 320, 412, tensione, stato_.guerra_aperta || stato_.tensione >= 2.0 ? tinta::MATITA_ROSSA : tinta::S_NERO, Allinea::centro);
     }
     if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 427, ed_messaggio_.substr(0, 90), tinta::MATITA_ROSSA, Allinea::centro);
-    b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
+    b7_.disegna(t, 320, 442, "FRECCE O CLIC SULLA RIGA: SITUAZIONE · CLIC O TASTI NUMERICI: ORDINE · INVIO: AL BRIEFING · ESC: ESCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, RIGA_OPZIONI.y + 2, "OPZIONI: CLIC QUI O TASTO O", tinta::MATITA_ROSSA, Allinea::centro);
     for (const auto& [r, testo] : {std::pair{BOTTONE_VELOCE, "PARTITA VELOCE: 9"}, std::pair{BOTTONE_ADDESTRAMENTO, "ADDESTRAMENTO: A"}, std::pair{BOTTONE_EDITOR, "EDITOR DELL'ORDINE: 0"}}) {
         t.cornice(r.x, r.y, r.w, r.h, tinta::MATITA_ROSSA);
@@ -676,6 +735,11 @@ void ScenaMissione::comandi_briefing(const ComandiBanco& c) {
         }
         if (!legenda_aperta_ && dentro(FOTO_PICCOLA)) {
             foto_grande_ = true;
+            return;
+        }
+        // 0.85: un clic sull'ordine volta il foglio: dietro ci sono le regole di quella notte
+        if (conflitto_acceso() && dentro(FOGLIO_ORDINE)) {
+            foglio_regole_ = !foglio_regole_;
             return;
         }
         if (legenda_aperta_ && dentro(FOGLIO_LEGENDA)) {
@@ -751,7 +815,7 @@ void ScenaMissione::fine_volo() {
     registro_.testa.esito = static_cast<std::uint8_t>(missione_->esito());
     {
         const EsitoProve e = volo_->esito_prove();
-        missione_->prove_finali(e.negabilita, !dm_.guerra && std::max(stato_.tensione, dm_.tensione_minima) + e.tensione >= TENSIONE_GUERRA);
+        missione_->prove_finali(e.negabilita, !dm_.guerra && std::max(stato_.tensione, pavimento_del_volo()) + e.tensione >= TENSIONE_GUERRA);
     }
     while (!scatti_attesi_.empty()) figurine_del_volo();   // quel che resta, col mondo di adesso che è quasi quello
     registro_.testa.voto = static_cast<std::uint8_t>(missione_->voto());
@@ -760,7 +824,7 @@ void ScenaMissione::fine_volo() {
     // fra le sortite passa il tempo: quel che si è rotto resta, le colonne vanno avanti, qualcosa viene riparato
     if (!ordini_.empty() && !missione_->addestramento()) {
         // la tensione delle forze della missione era un'ipotesi del volo: al teatro resta quel che il volo ha aggiunto
-        const double aggiunta = std::max(dm_.tensione_minima - stato_.tensione, 0.0);
+        const double aggiunta = std::max(pavimento_del_volo() - stato_.tensione, 0.0);
         stato_ = volo_->chiudi_sortita(registro_.secondi());
         stato_.tensione = std::max(stato_.tensione - aggiunta, 0.0);
         salva_stato();
@@ -804,7 +868,14 @@ void ScenaMissione::nuova() {
     // 0.73.1: l'esercizio vola il giorno scritto nel suo file (il 14 d'estate, coi temporali); prima sempre quello della missione, il 17 ottobre
     data_del_foglio_ = addestra && opzioni_.regole.correzioni_0731;
     const int giorno = dm_.giorno_del_volo(data_del_foglio_);
-    dm_.guerra = !addestra && (dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_);
+    // 0.85 (regola conflitto_085): `guerra`, la guerra aperta del volo, le armi ferme e il pavimento di tensione vengono dal gradino, e il volo sa il
+    // gradino per dare il livello allo schema NATO e alla catena del Patto. A regola spenta, e in addestramento, decide il foglio com'era
+    const bool r85 = conflitto_acceso();
+    const Gradino gradino = gradino_del_volo();
+    const bool guerra_aperta = r85 ? guerra_aperta_del_gradino(gradino) : (dm_.guerra_nel_foglio || stato_.guerra_aperta || guerra_forzata_);
+    const double pavimento = addestra ? dm_.tensione_minima : pavimento_del_volo();
+    dm_.guerra = !addestra && (r85 ? guerra_del_gradino(gradino) : guerra_aperta);
+    volo_->gradino(r85 ? std::optional<Gradino>(gradino) : std::nullopt);
     {
         // la carta di questa sortita: col nome, il giorno e il numero. Sul foglio degli ordini, e sul blocco in cabina
         const CartaDelGiorno carta = CartaDelGiorno::genera((volo_->difesa() ? volo_->difesa()->seme() : 1986) ^ std::hash<std::string>{}(dm_.nome), giorno, teatro.sortite);
@@ -812,7 +883,7 @@ void ScenaMissione::nuova() {
         dm_.codice_missione = carta.codice_missione;
         dm_.scrivi_righe();
     }
-    volo_->guerra_aperta(dm_.guerra);
+    volo_->guerra_aperta(!addestra && guerra_aperta);
     {
         // Il corridoio concordato: dalla base all'inizio della rotta, e dall'ultimo punto alla base. La sortita è attesa fino a mezz'ora dopo la fine prevista. STIMA
         double bx = 0.0, by = 0.0;
@@ -826,7 +897,7 @@ void ScenaMissione::nuova() {
         }
         volo_->imposta_corridoi(std::move(linee), (dm_.rotta.empty() ? 0.0 : dm_.rotta.back().tempo_s) + 1800.0);
     }
-    volo_->armi_ferme(!dm_.guerra);
+    volo_->armi_ferme(addestra || !guerra_aperta);
     volo_->imposta_ora(dm_.ora[0] * 3600.0 + dm_.ora[1] * 60.0 + dm_.ora[2]);
     volo_->usa_meteo(dm_.regime, dm_.vento_076);
     volo_->imposta_sole(giorno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
@@ -841,12 +912,12 @@ void ScenaMissione::nuova() {
     registro_.testa.piano = piano_;
     // le forze della missione: se si parte con più tensione di quella del teatro, vale per questo volo e va sul nastro
     StatoTeatro in_volo = teatro;
-    if (addestra || stato_esercizio_ || dm_.tensione_minima > in_volo.tensione || tensione_alzata_) {
-        in_volo.tensione = std::max(in_volo.tensione, dm_.tensione_minima);
+    if (addestra || stato_esercizio_ || pavimento > in_volo.tensione || tensione_alzata_) {
+        in_volo.tensione = std::max(in_volo.tensione, pavimento);
         volo_->imposta_stato(in_volo);   // anche per tornare indietro, se l'editor l'ha abbassata, o dopo un esercizio
     }
     stato_esercizio_ = addestra;
-    tensione_alzata_ = !addestra && dm_.tensione_minima > teatro.tensione;
+    tensione_alzata_ = !addestra && pavimento > teatro.tensione;
     registro_.testa.stato = in_volo.vuoto() && in_volo.tensione == 0.0 ? std::string{} : in_volo.in_testo();
     registro_.testa.testo_missione.clear();
     {
@@ -863,6 +934,7 @@ void ScenaMissione::nuova() {
     // 0.75: col carico e l'interfaccia di questo decollo il nastro si rivede uguale anche se domani i consigliati cambiano
     registro_.testa.carico = opzioni_.regole.carico_075 ? carico_.in_testo() : std::string{};
     registro_.testa.interfaccia = opzioni_.regole.carico_075 ? interfaccia_.in_testo() : std::string{};
+    registro_.testa.conflitto = r85 ? std::string(chiave_gradino(dm_.gradino)) : std::string{};   // 0.85: il gradino scelto; quello del mondo lo ridà lo stato
     if (!foto_.empty()) return;   // la foto è la stessa a ogni decollo: il sito intatto
     // la foto di ricognizione: il sito dall'alto e di sbieco, coi colori della scena, poi in grigi a retino
     foto_w_ = 150;
@@ -1014,6 +1086,11 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                     const Rettangolo q = riga_ordine(i);
                     if (c.clic.x >= q.x && c.clic.x < q.x + q.w && c.clic.y >= q.y && c.clic.y < q.y + q.h) ordine_scelto_ = i;
                 }
+            // 0.85: la situazione, con le frecce (un passo a ogni pressione) o con un clic a sinistra o a destra della sua riga
+            if (c.volo.dir_x != 0 && dir_situazione_ == 0) cambia_situazione(c.volo.dir_x);
+            dir_situazione_ = c.volo.dir_x;
+            if (c.clic.tipo == ClicSchermo::Tipo::sinistro && c.clic.x >= RIGA_SITUAZIONE.x && c.clic.x < RIGA_SITUAZIONE.x + RIGA_SITUAZIONE.w && c.clic.y >= RIGA_SITUAZIONE.y && c.clic.y < RIGA_SITUAZIONE.y + RIGA_SITUAZIONE.h)
+                cambia_situazione(c.clic.x < RIGA_SITUAZIONE.x + RIGA_SITUAZIONE.w / 2 ? -1 : 1);
             if (c.volo.riparti && !stato_.vuoto()) {
                 // due volte, perché butta via la guerra
                 if (chiede_nuova_guerra_) {
@@ -1021,11 +1098,12 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                     volo_->imposta_stato(stato_);
                     salva_stato();
                     aggiorna_ordini();
+                    cambia_situazione(0);
                 } else {
                     chiede_nuova_guerra_ = true;
                 }
             }
-            if (c.conferma && !ordini_[static_cast<std::size_t>(ordine_scelto_)].gia_fuori_uso && !stato_.senza_macchine()) scegli_ordine(ordine_scelto_);
+            if (c.conferma && !ordini_[static_cast<std::size_t>(ordine_scelto_)].gia_fuori_uso && !stato_.senza_macchine() && ordine_offerto(ordine_scelto_)) scegli_ordine(ordine_scelto_);
             break;
         case Fase::debriefing:
             debriefing_comandi(c);
@@ -1034,6 +1112,8 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
                 else if (ordini_.empty()) nuova();
                 else {
                     aggiorna_ordini();
+                    imposta_situazione(situazione_);   // il volo può aver cambiato il mondo: sotto il suo stato non si resta
+                    cambia_situazione(0);
                     fase_ = Fase::scelta;
                 }
             }
@@ -1507,8 +1587,15 @@ void ScenaMissione::disegna_briefing(Tela& t) {
     int y = oy + 76;
     {
         // Col tempo del teatro la riga del meteo la scrive la previsione; con quello fissato dall'ordine resta com'è
-        std::vector<std::string> righe = dm_.righe;
-        if (dm_.regime.empty())
+        // 0.85: l'ordine com'è battuto a questo gradino (titolo, punto «Situazione», punto «Regole»); sul foglio 2 le regole di quella notte
+        const bool r85 = conflitto_acceso();
+        const Gradino gradino = gradino_del_volo();
+        std::vector<std::string> righe = r85 ? dm_.righe_al_gradino(gradino) : dm_.righe;
+        if (r85) b7_.disegna(t, ox + 12, oy + 8, foglio_regole_ ? "FOGLIO 2 DI 2 · CLIC: L'ORDINE" : "FOGLIO 1 DI 2 · CLIC: LE REGOLE", tinta::MATITA_ROSSA);
+        if (r85 && foglio_regole_) {
+            righe = {"Allegato all'ordine № " + std::to_string(dm_.ordine), "REGOLE PER QUESTA NOTTE", std::string("Situazione: ") + nome_gradino(gradino) + ".", ""};
+            for (const std::string& r : righe_regole(gradino)) righe.push_back(r);
+        } else if (dm_.regime.empty())
             for (std::size_t i = 0; i < righe.size(); ++i)
                 if (righe[i].find(". Meteo") != std::string::npos) {
                     const std::string testa = righe[i].substr(0, righe[i].find(". Meteo") + 2);
@@ -1530,10 +1617,12 @@ void ScenaMissione::disegna_briefing(Tela& t) {
                     righe.insert(righe.begin() + static_cast<std::ptrdiff_t>(i), nuove.begin(), nuove.end());
                     break;
                 }
-        for (std::size_t i = 0; i < righe.size(); ++i, y += 16) scrivi(t, ox + 12, y, righe[i], 100 + i);
+        // se le righe sono tante (il foglio delle regole, o un ordine lungo col punto in più) si stringe l'interlinea: la firma resta sopra il protocollo
+        const int passo_riga = std::clamp((oy + oa - 30 - y) / std::max(static_cast<int>(righe.size()), 1), 13, 16);
+        for (std::size_t i = 0; i < righe.size(); ++i, y += passo_riga) scrivi(t, ox + 12, y, righe[i], 100 + i);
     }
     // firma a penna e protocollo
-    for (int i = 0; i < 30; ++i) {
+    for (int i = 0; i < 30 && !(conflitto_acceso() && foglio_regole_); ++i) {   // l'allegato delle regole non è firmato
         const int fx = ox + 104 + i * 3;
         t.linea(fx, y - 8 + static_cast<int>(5 * std::sin(i * 1.3) + 2 * std::sin(i * 3.1)), fx + 3,
                 y - 8 + static_cast<int>(5 * std::sin((i + 1) * 1.3) + 2 * std::sin((i + 1) * 3.1)), tinta::PENNA);

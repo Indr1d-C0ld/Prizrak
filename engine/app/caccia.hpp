@@ -175,6 +175,9 @@ public:
     // 0.82.1 (regola correzioni_0821, D52): quando il quadro perde una traccia e la ritrova con un altro numero lì vicino, la pratica passa al numero
     // nuovo e la coppia in aria resta sua; una velocità di traccia impossibile (una traccia appena nata fra due radar) non si insegue
     void correzioni_0821(bool si) { correzioni_0821_ = si; }
+    // 0.85 (regola caccia_0850, D65): la traccia rinata si riconosce anche dall'ultimo punto visto della vecchia, non solo da dove la sua ultima
+    // velocità la porterebbe: una pratica, una coppia. Vale per le due parti
+    void caccia_0850(bool si) { caccia_0850_ = si; }
     // --- 0.84 (regola patto_084; dossier 32 §4, §6; app/patto.*) ---
     // Le armi del Patto hanno la traiettoria vera: i SAM d'armata astratti di qui (un tempo e un esito) tacciono, li fa app/patto; e il caccia
     // che ha esaurito i segnali (razzi, raffica) non estrae più un esito: riceve l'ordine, e le sue armi vere le spara app/patto. La sequenza
@@ -255,7 +258,7 @@ private:
     int colpi_ = 0, prossimo_id_ = 700;
     bool corridoio_ = false;
     double tensione_ = 0.0;
-    bool nato_082_ = false, fuoco_nato_ = false, correzioni_0821_ = false, patto_084_ = false;
+    bool nato_082_ = false, fuoco_nato_ = false, correzioni_0821_ = false, patto_084_ = false, caccia_0850_ = false;
     double rwr_reazione_s_ = 2.0, evasione_g_ = 6.0, evasione_s_ = 12.0, visto_m_ = 6000.0, visto_notte_m_ = 12000.0;
     std::vector<int> agganciati_;
     std::vector<MissileVisto> missili_;

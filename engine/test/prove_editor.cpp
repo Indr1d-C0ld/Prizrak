@@ -85,7 +85,7 @@ std::unique_ptr<ScenaMissione> editor_aperto(const std::string& cartella) {
 
 TEST_CASE("partita veloce: il codice dice tutto, e torna indietro") {
     ParametriRapida p;
-    p.tipo = ParametriRapida::colonna, p.ora = ParametriRapida::notte, p.guerra = true, p.in_volo = false, p.teatro_acceso = false, p.seme = 123456789;
+    p.tipo = ParametriRapida::colonna, p.ora = ParametriRapida::notte, p.gradino = Gradino::guerra_convenzionale, p.in_volo = false, p.teatro_acceso = false, p.seme = 123456789;
     const std::string c = p.codice();
     CHECK(c.size() == 14);
     ParametriRapida q;

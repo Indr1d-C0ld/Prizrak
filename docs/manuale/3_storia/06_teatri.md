@@ -78,6 +78,12 @@ prima e un Patto che risponde con armi nucleari su Germania Ovest, Benelux, Dani
 Il gioco non mette in scena nessuna di queste guerre. In guerra fredda la posta è non farsi vedere; la guerra aperta,
 quando c'è, è la prima ora di un conflitto convenzionale che nessuno ha voluto (volume 1, capitolo 1).
 
+### La guerra limitata: non c'è stata
+
+*Dalla 0.85.0 il gioco ha, fra la crisi e la guerra convenzionale, un gradino che chiama «guerra limitata» (volume 1, capitolo 12, §12.1.6).* **È inventata**, e va detto qui, dove si parla dei piani veri: davanti a Fulda nel 1986 non c'è stato nessuno scontro armato fra i due blocchi, e nessuna delle fonti dei dossier descrive una guerra locale in Europa centrale tenuta dentro dei limiti. I piani veri delle due parti, qui sopra, andavano dalla pace alla guerra generale.
+
+Nel gioco è la forma più piccola che regge: un fatto d'armi locale ha aperto il fuoco, i governi trattano, e le due parti combattono con l'ordine di non allargare. Serve a una cosa sola: a tenere giocabile, anche a guerra iniziata, la regola di tutto il progetto, che l'escalation è il fallimento. Non imita nessun episodio, e i suoi ordini non portano nomi né date veri oltre a quelli dei luoghi. La «zona delle operazioni» in cui il progetto la chiude non è ancora nel gioco.
+
 ### Che cosa c'è nel gioco
 
 Il **teatro di Fulda**: 360 × 367 km, da 48,95° a 52,25° N e da 7,35° a 12,45° E, fra Assia, Baviera, Turingia e Sassonia,

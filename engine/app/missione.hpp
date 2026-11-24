@@ -4,12 +4,14 @@
 // ogni radar, cronologia degli eventi, fine (rientro, abbattimento, schianto o interruzione), esito e voto per il
 // debriefing. Deterministica: avanza col passo della scena di volo e legge solo il suo stato.
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
 
+#include "conflitto.hpp"
 #include "esercizio.hpp"
 #include "prove.hpp"
 
@@ -29,6 +31,14 @@ struct DatiMissione {
     std::string carico;   // [carico]: il carico consigliato di questa missione, nel testo di CaricoMissione; vuoto: quello di serie di baie.toml (nodo 75)
     bool guerra = false;       // guerra aperta: «se salta tutto». Le prove ci sono, ma nessuno chiede conto. Dal foglio, o dal mondo se ci si è arrivati
     bool guerra_nel_foglio = false;
+    // Il gradino di conflitto (nodo 85, app/conflitto.hpp): [conflitto] del foglio, o la lettura dei fogli di prima. `gradino` è quello scelto per questo
+    // volo fra gli ammessi: di serie quello del foglio. Vale a regola conflitto_085 accesa; a regola spenta decidono `guerra_nel_foglio` e [forze] come prima
+    Conflitto conflitto;
+    Gradino gradino = Gradino::guerra_fredda;
+    bool guerra_del_foglio(bool regola_085) const { return regola_085 ? guerra_del_gradino(gradino) : guerra_nel_foglio; }
+    double pavimento(bool regola_085) const { return regola_085 ? std::max(tensione_minima, pavimento_tensione(gradino)) : tensione_minima; }
+    // L'ordine com'è battuto a quel gradino: il titolo (ordine speciale in pace, di combattimento in guerra), il punto 1 «Situazione» e, in fondo, il punto «Regole»
+    std::vector<std::string> righe_al_gradino(Gradino g) const;
     int codice_missione = 0;   // unico per sortita: dalla carta del giorno (dossier 26)
     bool altri_siti = false;   // anche gli altri siti dello scenario, oltre al set della missione
     double vento_m_s = 0.0;   // [meteo]: il vento a 6 m, da cui la turbolenza

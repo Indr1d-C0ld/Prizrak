@@ -12,7 +12,8 @@ namespace prizrak {
 
 namespace {
 
-constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '8'};
+constexpr char MAGIA[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '9'};
+constexpr char MAGIA_8[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '8'};   // i nastri fino alla 0.84.3: uguali, senza il gradino di conflitto
 constexpr char MAGIA_7[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '7'};   // i nastri fino alla 0.74: uguali, senza carico e interfaccia
 constexpr char MAGIA_6[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '6'};   // i nastri fino alla 0.69: uguali, senza il file della missione
 constexpr char MAGIA_5[8] = {'P', 'R', 'Z', 'R', 'P', 'L', 'Y', '5'};   // i nastri fino al nodo 52: uguali, senza i militari
@@ -327,6 +328,8 @@ std::vector<std::uint8_t> RegistroComandi::in_byte() const {
     w.b.insert(w.b.end(), testa.carico.begin(), testa.carico.end());
     w.varint(testa.interfaccia.size());
     w.b.insert(w.b.end(), testa.interfaccia.begin(), testa.interfaccia.end());
+    w.varint(testa.conflitto.size());
+    w.b.insert(w.b.end(), testa.conflitto.begin(), testa.conflitto.end());
     w.varint(controlli_.size());
     for (const std::uint64_t h : controlli_) w.fisso(h, 8);
     w.varint(cambi_.size());
@@ -349,7 +352,8 @@ void RegistroComandi::salva(const std::string& percorso) const {
 RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) {
     Lettura r{byte};
     r.serve(sizeof MAGIA);
-    const bool ottavo = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool nono = std::equal(std::begin(MAGIA), std::end(MAGIA), byte.begin());
+    const bool ottavo = nono || std::equal(std::begin(MAGIA_8), std::end(MAGIA_8), byte.begin());
     const bool settimo = ottavo || std::equal(std::begin(MAGIA_7), std::end(MAGIA_7), byte.begin());
     const bool sesto = settimo || std::equal(std::begin(MAGIA_6), std::end(MAGIA_6), byte.begin());
     const bool nuovo = sesto || std::equal(std::begin(MAGIA_5), std::end(MAGIA_5), byte.begin());
@@ -410,6 +414,14 @@ RegistroComandi RegistroComandi::da_byte(const std::vector<std::uint8_t>& byte) 
             r.p += n;
         }
     }
+    if (nono) {
+        // il gradino di conflitto scelto (0.85): una chiave corta; si controlla dopo, contro i gradini che il motore conosce
+        const std::uint64_t n = r.varint();
+        if (n > 64) throw std::runtime_error("replay: il gradino di conflitto è troppo lungo, il file è rovinato");
+        r.serve(n);
+        o.testa.conflitto.assign(byte.begin() + static_cast<std::ptrdiff_t>(r.p), byte.begin() + static_cast<std::ptrdiff_t>(r.p + n));
+        r.p += n;
+    }
     if (!nuovo) o.testa.regole += "r_traffico_aereo=0\n";
     if (!sesto) o.testa.regole += "r_traffico_militare=0\nr_caccia=0\n";
     const std::uint64_t nc = r.varint();
@@ -467,6 +479,7 @@ std::uint64_t impronta_dati(const std::string& cartella_dati, std::uint64_t* fin
 }
 
 // Il file (tutti i numeri in little endian; varint a 7 bit per byte, zigzag per quelli con segno):
+//   «PRZRPLY9» (come l'«8», e dopo l'interfaccia il gradino di conflitto scelto, varint + byte: la chiave di app/conflitto.hpp; gli «8» non l'hanno e si rivedono a regola conflitto_085 spenta) ·
 //   «PRZRPLY8» (dopo lo stato le regole, varint + byte, il file della missione, varint + byte, vuoto per quelle del gioco, poi il carico e l'interfaccia al decollo,
 //   varint + byte ciascuno, in righe chiave=valore; i «7» non hanno carico e interfaccia: si rivedono col carico fisso e l'interfaccia di serie; i «6» non hanno il file; i «3» non hanno le regole;
 //   i «3» e i «4» si rivedono senza traffico, i «5» senza i militari: l'hanno volato così) · versione, missione (varint + byte) · dati, seme, impronta finale (u64) · fine, esito, voto (u8) · passi (u32)

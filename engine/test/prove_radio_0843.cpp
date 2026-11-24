@@ -24,10 +24,13 @@ namespace {
 const std::string DATI = PRIZRAK_DATI;
 constexpr double DT = 1.0 / 60.0;
 
-std::unique_ptr<VoloProva> in_volo(bool regola, double lat = 50.0, double lon = 7.6) {
+// 0.85: `avvisi_085` spento è il vetro della 0.84.3, con l'a capo automatico degli avvisi (dalla 0.85, regola conflitto_085, ogni avviso ha le
+// sue righe corte: prove_avvisi_hud.cpp). Un gioco di prima della 0.84.3 non ha né l'una né l'altra regola
+std::unique_ptr<VoloProva> in_volo(bool regola, double lat = 50.0, double lon = 7.6, bool avvisi_085 = true) {
     auto v = std::make_unique<VoloProva>(DATI);
     RegoleVolo r = v->regole();
     r.radio_0843 = regola;
+    r.conflitto_085 = r.conflitto_085 && regola && avvisi_085;
     r.guasti_avionica = false;
     v->imposta_regole(r);
     v->armi_ferme(true);
@@ -293,16 +296,24 @@ TEST_CASE("radio 0.84.3: la frase pronta, caso per caso, e che cosa dice la leva
     CHECK(righe[0].r.y >= zone.avvisi.y + zone.avvisi.h - 10);
     CHECK(righe[0].r.y + righe[0].r.h <= zone.avvisi.y + zone.avvisi.h);
     foto(v, "cabina_frase_pronta_da_soli");
-    // un avviso lungo le sta sopra, in quattro righe al più, e resta nella zona: non scende sulla frase e non sale nel tiro
-    v.prova_avviso("UN AVVISO MOLTO LUNGO CHE DA SOLO PRENDEREBBE TUTTE E CINQUE LE RIGHE DELLA ZONA DEGLI AVVISI E ANCHE DI PIÙ, MOLTO DI PIÙ");
-    v.disegna(t, 1.0, {});
-    righe = righe_avvisi(v);
-    REQUIRE(righe.size() == 5);
-    CHECK(righe.back().testo == "121,5: MAYDAY");
-    for (std::size_t i = 0; i < righe.size(); ++i) {
-        CHECK(righe[i].r.y >= zone.avvisi.y);
-        CHECK(righe[i].r.y + righe[i].r.h <= zone.avvisi.y + zone.avvisi.h);
-        if (i > 0) CHECK(righe[i].r.y >= righe[i - 1].r.y + righe[i - 1].r.h);
+    // un avviso lungo le sta sopra e resta nella zona: non scende sulla frase e non sale nel tiro. Dalla 0.85 (regola conflitto_085) un avviso
+    // ha due righe al più, anche questo che la tabella non conosce; col vetro della 0.84.3 andava a capo da sé, in quattro righe al più
+    for (const bool avvisi_085 : {true, false}) {
+        CAPTURE(avvisi_085);
+        auto qp = in_volo(true, 50.0, 7.6, avvisi_085);
+        VoloProva& q = *qp;
+        q.radio_leve(true, false, 2);
+        q.prova_leva_soccorso(2);
+        q.prova_avviso("UN AVVISO MOLTO LUNGO CHE DA SOLO PRENDEREBBE TUTTE E CINQUE LE RIGHE DELLA ZONA DEGLI AVVISI E ANCHE DI PIÙ, MOLTO DI PIÙ");
+        q.disegna(t, 1.0, {});
+        righe = righe_avvisi(q);
+        REQUIRE(righe.size() == (avvisi_085 ? 3 : 5));
+        CHECK(righe.back().testo == "121,5: MAYDAY");
+        for (std::size_t i = 0; i < righe.size(); ++i) {
+            CHECK(righe[i].r.y >= zone.avvisi.y);
+            CHECK(righe[i].r.y + righe[i].r.h <= zone.avvisi.y + zone.avvisi.h);
+            if (i > 0) CHECK(righe[i].r.y >= righe[i - 1].r.y + righe[i - 1].r.h);
+        }
     }
     // a regola spenta la riga non c'è, e l'avviso ha le sue cinque righe
     auto vecchio = in_volo(false);

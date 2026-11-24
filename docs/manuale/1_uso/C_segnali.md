@@ -25,7 +25,7 @@ STIMA: la carta non dà numeri.*
 | **5** | **Luci a ritmo regolare**: FORMAZ. o NAVIG. (`F8`), quattro volte accese e spente, **un clic al secondo** | «Non posso eseguire» | Non ferma niente: allunga i tempi d'un minuto e mezzo | Smette di chiedere e vi scorta |
 | **6** | **Luci a ritmo irregolare**: quattro volte, **un tocco breve e una pausa lunga, alternati** | «Emergenza» | Vi accompagna al campo più vicino, con pazienza | Vi scorta, non vi costringe |
 
-**La cabina vi dice che cosa ha riconosciuto** (0.84.2; dalla 0.84.3 su due righe corte), in basso a sinistra sull'HUD:
+**La cabina vi dice che cosa ha riconosciuto** (0.84.2; dalla 0.84.3 su due righe corte), in basso a sinistra sull'HUD. Dalla 0.85.0 anche ciò che fa il caccia sta su due righe («UN CACCIA A / SINISTRA, 300 M», «CACCIA DAVANTI: / DONDOLA LE ALI», «CACCIA: CARRELLO / GIÙ SULLA PISTA», «IL CACCIA SI / STACCA IN SALITA»); il registro tiene la frase intera:
 
 | Sul vetro | Nel registro |
 |---|---|

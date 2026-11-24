@@ -8,6 +8,7 @@
 #include <cmath>
 #include <numbers>
 
+#include "avvisi_hud.hpp"
 #include "grafica/tela.hpp"
 #include "testo.hpp"
 #include "volo_prova.hpp"
@@ -79,6 +80,9 @@ void VoloProva::scritta_hud(Tela& t, const Carattere& f, int x, int y, const std
 }
 
 std::vector<std::string> VoloProva::righe_avviso_hud(const std::string& s) const {
+    // 0.85 (regola conflitto_085, D65): la riga corta scritta apposta per quella frase, una o due righe (avvisi_hud.cpp), invece dell'a capo
+    // automatico. A regola spenta, per i nastri di prima, l'a capo di sempre
+    if (regole_.conflitto_085) return avviso_corto(s);
     return righe_avviso(s, AVVISO_LETTERE, AVVISO_RIGHE);   // 0.80.1: uguale in ogni modo
 }
 
@@ -928,7 +932,16 @@ void VoloProva::disegna_hud(Tela& schermo, const Camera& cam, const Rettangolo& 
     // («121,5: WILCO»): l'avviso le sta sopra, in quattro righe al più
     const std::string pronta = frase_pronta_hud();
     const bool corte = regole_.radio_0843 && avviso_s_ > 0.0 && avviso == avviso_ && !avviso_breve_.empty();
-    const std::vector<std::string> righe_dell_avviso = avviso.empty() ? std::vector<std::string>{} : corte ? avviso_breve_ : pronta.empty() ? righe_avviso_hud(avviso) : righe_avviso(avviso, AVVISO_LETTERE, AVVISO_RIGHE - 1);
+    // 0.85 (regola conflitto_085, D65): nessun avviso va più a capo da sé. Ogni frase ha il suo testo corto scritto apposta, una o due righe
+    // di sedici lettere (avvisi_hud.cpp): vale per le frasi del registro e per gli avvisi scritti qui sopra («LIMITE: MEMORIA 8 S» ne ha
+    // diciannove). Chi annota con le sue righe corte le tiene, strette alla zona se un nome le allunga. Con due righe al più l'avviso sta
+    // sempre sopra la frase pronta. Solo disegno; a regola spenta, per i nastri di prima, il vetro fa quello che faceva
+    const bool scritte = regole_.conflitto_085;
+    const std::vector<std::string> righe_dell_avviso = avviso.empty() ? std::vector<std::string>{}
+                                                       : corte ? (scritte ? stringi_avviso(avviso_breve_) : avviso_breve_)
+                                                       : scritte ? avviso_corto(avviso)
+                                                       : pronta.empty() ? righe_avviso_hud(avviso)
+                                                       : righe_avviso(avviso, AVVISO_LETTERE, AVVISO_RIGHE - 1);
     t.togli_ritaglio();
     disegna_obiettivo(t, cam, r, a, o);
     t.imposta_ritaglio(r);

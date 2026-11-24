@@ -128,7 +128,7 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
             switch (i) {
                 case 0: rapida_.tipo = (rapida_.tipo + verso + ParametriRapida::N_TIPI) % ParametriRapida::N_TIPI; break;
                 case 1: rapida_.ora = (rapida_.ora + verso + ParametriRapida::N_ORE) % ParametriRapida::N_ORE; break;
-                case 2: rapida_.guerra = !rapida_.guerra; break;
+                case 2: rapida_.gradino = static_cast<Gradino>((static_cast<int>(rapida_.gradino) + verso + N_GRADINI) % N_GRADINI); break;
                 case 3: rapida_.in_volo = !rapida_.in_volo; break;
                 case 4: rapida_.teatro_acceso = !rapida_.teatro_acceso; break;
                 default: rapida_.seme = static_cast<std::uint32_t>(static_cast<std::int64_t>(rapida_.seme) + verso) % 2176782336u; break;
@@ -137,13 +137,14 @@ void ScenaMissione::passo_rapida(const ComandiBanco& c) {
         if (dentro(c.clic, NUOVO_SEME)) rapida_.seme = static_cast<std::uint32_t>((static_cast<std::uint64_t>(rapida_.seme) * 2862933555777941757ull + 3037000493ull) >> 33) % 2176782336u;
         if (dentro(c.clic, TORNA_RAPIDA)) fase_ = Fase::scelta;
         try {
+            if (!rapida_.offerta() && (dentro(c.clic, APRI_EDITOR) || dentro(c.clic, GENERA))) return;   // 0.85: in pace e in crisi non si colpisce
             if (dentro(c.clic, APRI_EDITOR)) apri_editor(genera());
             else if (dentro(c.clic, GENERA)) apri_file(genera());
         } catch (const std::exception& e) {
             ed_messaggio_ = e.what();
         }
     }
-    if (c.conferma && fase_ == Fase::rapida) {
+    if (c.conferma && fase_ == Fase::rapida && rapida_.offerta()) {
         try {
             apri_file(genera());
         } catch (const std::exception& e) {
@@ -158,7 +159,7 @@ void ScenaMissione::disegna_rapida(Tela& t) {
     stampino_.disegna(t, 320, 34, "SEGЯETISSIMO", tinta::PENNA + 1, Allinea::centro);
     a14_.disegna(t, 320, 60, "PARTITA VELOCE", tinta::S_NERO, Allinea::centro);
     b7_.disegna(t, 320, 80, "UNA MISSIONE DA UN SEME: STESSO CODICE, STESSA MISSIONE", tinta::GRAFITE, Allinea::centro);
-    const std::string valori[6] = {ParametriRapida::nome_tipo(rapida_.tipo), ParametriRapida::nome_ora(rapida_.ora), rapida_.guerra ? "GUERRA APERTA" : "IN PACE: DA NEGARE",
+    const std::string valori[6] = {ParametriRapida::nome_tipo(rapida_.tipo), ParametriRapida::nome_ora(rapida_.ora), maiuscole(nome_gradino(rapida_.gradino)),
                                    rapida_.in_volo ? "GIÀ IN VOLO" : "DECOLLO DALLA SOSNA", rapida_.teatro_acceso ? "TUTTO IL TEATRO ACCESO" : "SOLO LA DIFESA DEL BERSAGLIO", std::to_string(rapida_.seme)};
     static constexpr const char* NOMI[6] = {"BERSAGLIO", "ORA", "SITUAZIONE", "PARTENZA", "DIFESE", "SEME"};
     for (int i = 0; i < 6; ++i) {
@@ -179,6 +180,8 @@ void ScenaMissione::disegna_rapida(Tela& t) {
     bottone(NUOVO_SEME, "UN ALTRO SEME", tinta::S_NERO);
     bottone(TORNA_RAPIDA, "TORNA AGLI ORDINI: ESC", tinta::S_NERO);
     a14_.disegna(t, 320, 392, "CODICE " + rapida_.codice(), tinta::PENNA + 1, Allinea::centro);
+    // 0.85: la partita veloce ha solo attacchi, e in guerra fredda e in crisi non si colpisce
+    if (!rapida_.offerta()) b7_.disegna(t, 320, 410, std::string(rapida_.gradino == Gradino::crisi ? "IN CRISI" : "IN GUERRA FREDDA") + " NON SI COLPISCE: A QUESTA SITUAZIONE LA PARTITA VELOCE NON HA MISSIONI", tinta::MATITA_ROSSA, Allinea::centro);
     if (!ed_messaggio_.empty()) b7_.disegna(t, 320, 420, ed_messaggio_, tinta::MATITA_ROSSA, Allinea::centro);
     b7_.disegna(t, 320, 440, "CLIC A SINISTRA O A DESTRA DI UNA RIGA: CAMBIA. IL FILE VA IN " + cartella_missioni(), tinta::S_NERO, Allinea::centro);
 }
@@ -267,6 +270,8 @@ std::vector<std::string> ScenaMissione::verifica_editor() const {
     if (!c_e_b) r.push_back("MANCA IL PUNTO B: IL BERSAGLIO");
     if (cal && passaggi == 0) r.push_back("LA ROTTA NON PASSA IL CONFINE");
     if (cal && !est_prima) r.push_back("L'ULTIMO PUNTO È OLTRE IL CONFINE");
+    // 0.85: gli obiettivi dell'editor sono tutti di distruzione, e in guerra fredda e in crisi non si colpisce (docs/10 §3.4)
+    if (!guerra_del_gradino(ed_.conflitto.di_serie)) r.push_back(ed_.conflitto.di_serie == Gradino::crisi ? "IN CRISI NON SI COLPISCE" : "IN PACE NON SI COLPISCE");
     if (r.size() == 2) r.push_back("TUTTO IN ORDINE");
     return r;
 }
@@ -506,7 +511,17 @@ void ScenaMissione::passo_editor(const ComandiBanco& c) {
                 ed_.ora[0] = m / 60, ed_.ora[1] = m % 60;
                 break;
             }
-            case R_SITUAZIONE: ed_.guerra = ed_.guerra_nel_foglio = !ed_.guerra_nel_foglio; break;
+            case R_SITUAZIONE: {
+                // 0.85: i quattro gradini. Se il foglio ne ammette più d'uno e questo è fra quelli, cambia solo quello di serie; se no il foglio diventa di questo solo
+                const Gradino g = static_cast<Gradino>((static_cast<int>(ed_.conflitto.di_serie) + verso + N_GRADINI) % N_GRADINI);
+                if (!ed_.conflitto.nel_foglio || !ed_.conflitto.ammette(g)) {
+                    ed_.conflitto.ammessi = {};
+                    ed_.conflitto.ammessi[static_cast<std::size_t>(g)] = true;
+                }
+                ed_.conflitto.nel_foglio = true, ed_.conflitto.di_serie = ed_.gradino = g;
+                ed_.guerra = ed_.guerra_nel_foglio = guerra_del_gradino(g);
+                break;
+            }
             case R_PARTENZA: ed_.decollo = !ed_.decollo; break;
             case R_DIFESE: ed_.altri_siti = !ed_.altri_siti, volo_->imposta_altri_siti(ed_.altri_siti); break;
             case R_TENSIONE: {
@@ -627,7 +642,7 @@ void ScenaMissione::disegna_editor(Tela& t) {
     char vento[48];
     std::snprintf(vento, sizeof vento, "TURBOLENZA: VENTO %.1f M/S", ed_.vento_m_s);
     const std::string valori[N_RIGHE_EDITOR] = {
-        bersaglio, "ORE " + due(ed_.ora[0]) + ":" + due(ed_.ora[1]), ed_.guerra_nel_foglio ? "GUERRA APERTA" : "IN PACE", ed_.decollo ? "DALLA SOSNA" : "GIÀ IN VOLO",
+        bersaglio, "ORE " + due(ed_.ora[0]) + ":" + due(ed_.ora[1]), std::string("SITUAZIONE: ") + maiuscole(nome_gradino(ed_.conflitto.di_serie)), ed_.decollo ? "DALLA SOSNA" : "GIÀ IN VOLO",
         ed_.altri_siti ? "DIFESE: TUTTO IL TEATRO" : "DIFESE: SOLO LE SUE", std::string("TENSIONE: ") + NOMI_TENSIONE[tens],
         std::string("METEO: ") + nome_regime(ed_.regime), ed_.regime.empty() ? std::string("TURBOLENZA: DEL TEATRO") : std::string(vento),
         "FINESTRA " + std::to_string(static_cast<int>(ed_.finestra_s / 60)) + " MIN",
