@@ -1,6 +1,6 @@
 # Capitolo 3 — Il Prizrak
 
-*Fonti: dossier 01 §2–3, §5–7 e dossier 09 §5, con la confidenza indicata lì; visione del progetto §3. Le cifre
+*Fonti: dossier 01 §2–3, §5–7 e dossier 09 §5, con la confidenza indicata lì; dossier 35 §4 per la sezione sulla misura della firma (dalla 0.87.0); visione del progetto §3. Le cifre
 dell'aereo sono quelle dei file di `data/aerei/prizrak/`; il volume 2 le spiega una per una.*
 
 ## Un aereo che non è mai esistito
@@ -136,6 +136,35 @@ ordinato nel 1984 e si vide solo nel 1993 (visione §7.1; dossier 02).
 **Una persona sola.** Su-24 e Su-34 hanno pilota e navigatore, e il dossier 01 §7.11 proponeva due posti. Il gioco
 sceglie un posto solo, come l'F-19: è una licenza consapevole, pagata con automatismi credibili dell'epoca.
 
+## Misurare la firma: il metodo, e ciò che è finzione
+
+*Dalla 0.87.0, per le missioni «Poligono in casa» e «Misura» (volume 1, capitolo 12, §12.1.8, §12.2.1 e §12.2.2). Fonte: dossier 35, §4 e §14, con le confidenze indicate lì. Quel dossier è stato compilato leggendo le fonti attraverso riassunti, e chiede lui stesso di **ricontrollare date e numeri sugli originali** prima di farne testo: per questo qui non ci sono date né cifre, e nessuna citazione. Chi le cerca le trova nel dossier, con la stessa avvertenza.*
+
+Un aereo poco visibile al radar pone una domanda che il calcolo non chiude: **da che distanza lo vedono i radar veri?** Per saperlo bisogna volarci contro. Il metodo ha due metà (dossier 35 §4.3). La prima è farsi illuminare da un radar vero. La seconda è sapere che cosa ha visto chi lo guarda, e questa non sta sull'aereo: o il radar è proprio, e lo si chiede a chi lo serve; o è dell'avversario, e allora si ascoltano le sue reti di riporto, cioè i collegamenti con cui le stazioni radar passano le tracce ai centri. L'ascolto lo fanno altri, a terra.
+
+**Che cosa è documentato**, tutto dalla parte americana:
+
+| Che cosa | In breve | Confidenza del dossier |
+|---|---|---|
+| Gli U-2 con rivestimenti assorbenti (progetto RAINBOW), fatti volare sopra i radar sovietici veri | L'esito si giudicò dal fatto che i sovietici continuavano a tracciarli. L'effetto fu giudicato marginale e la cosa abbandonata; costò prestazioni all'aereo e la vita a un collaudatore | [M]; l'incidente [A] |
+| Misure in volo dei radar sovietici: potenza, forma del fascio | Fatte anche dai corridoi di Berlino e lungo il confine, sopra e accanto alla RDT. L'Europa centrale era un posto dove queste misure si facevano | [A] |
+| Il metodo PALLADIUM: un'eco finta di grandezza scelta, rimandata al radar | Si capiva quale eco gli operatori vedevano **ascoltando i loro collegamenti di riporto**. È la seconda metà del metodo nella forma più chiara | [A] sul metodo; l'episodio più raccontato poggia su un solo testimone, [M] |
+| Il dimostratore Have Blue | Il secondo prototipo volò contro radar a terra americani e sovietici, seguito in tempo reale | [M]; il numero dei voli e i radar sovietici usati poggiano su una fonte sola |
+| L'F-117 negli anni del gioco | **Nessuna fonte lo colloca vicino a difese vere** | [M] |
+
+**La parte sovietica: quasi nulla.** Il dossier ha cercato e non ha trovato prove in volo documentate di materiali assorbenti negli anni Ottanta; ha trovato che i bersagli volanti della difesa aerea portavano dispositivi per *aumentare* l'eco, non per ridurla ([M]); e non ha trovato **nulla** su valutazioni sovietiche d'una propria bassa firma contro radar della NATO. Lo chiama un vuoto vero delle fonti aperte, non una prova che non sia successo. È coerente col resto di questo capitolo: non c'era un aereo da misurare.
+
+**Che cosa ne fa il gioco**, e che cosa dichiara:
+
+| Vero | Inventato |
+|---|---|
+| **Il metodo**: misurare la firma di un aereo contro i propri radar prima di rischiarla contro quelli altrui | Che i sovietici l'abbiano fatto con un aereo a bassa firma: **finzione, come l'aereo**. È la stessa pratica voltata dall'altra parte, per simmetria dichiarata |
+| **Il metodo**: avvicinarsi a un radar altrui e sapere dalle sue reti di riporto quando comincia a vedere | Che sia successo verso la Wasserkuppe. E nel gioco **l'ascolto delle reti di riporto è racconto** del briefing e del debriefing: a bordo non c'è nessun apparato che lo faccia, in volo il pilota non sa niente, e nel modello nessuna rete viene ascoltata. La tabella del debriefing viene dai radar del modello |
+| I luoghi: la batteria S-75 di Seebergen della NVA e la stazione radar dell'Inselsberg, dai dati che il gioco ha già (dossier 32 e i file del teatro, con le loro confidenze: l'Inselsberg è [B]); il radar AN/TPS-43E della Wasserkuppe (capitolo 5) | Il volo, le rotte, le quote, i tempi, le tolleranze, i nomi delle due missioni, la stazione che risponde «POLIGONO»: **PROPOSTA DI GIOCO** |
+| | Le distanze a cui i radar «vedono»: sono quelle del modello del gioco, non misure di un radar vero su un aereo vero |
+
+Due cose il gioco **non** fa, perché vorrebbero pezzi inventati. Non porta apparati nuovi: né un fotoregistratore né un contenitore di sensori; l'aereo vola questi compiti con ciò che ha. E non usa l'eco finta né bersagli calibrati: il dossier li scarta, perché sarebbero apparati da inventare e perché un inganno attivo sul confine tedesco, in pace, sarebbe un atto grave.
+
 ## La base
 
 L'aereo vive all'**Oggetto «Sosna»**, una pista di 2,6 km nel poligono di Ohrdruf, in Turingia, a 48 km dal confine.
@@ -145,6 +174,8 @@ la Sosna è un campo di riserva con un «deposito speciale»; per i villaggi att
 
 ## Che cosa non c'è ancora
 
+- La parte sovietica della misura della firma: se nelle memorie dei collaudatori o nella storia degli istituti ci sia qualcosa su prove in volo contro i radar
+  della difesa aerea negli anni Ottanta resta una domanda aperta del dossier 35 (§15). Finché resta aperta, le due missioni sono finzione dichiarata.
 - La biografia del reparto: chi comanda, quanti aerei, da quando. È lasciata a una decisione futura, con persone
   sempre inventate.
 - La versione biposto T-6SU esiste solo come ragione della lunghezza della cellula.

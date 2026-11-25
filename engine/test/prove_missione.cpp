@@ -239,6 +239,8 @@ TEST_CASE("missioni: la scheda degli ordini le elenca e ne carica una, con i suo
     Tela t;
     m.disegna(t, 1.0, {});
     CHECK(m.ordini().front().nome == "Porta aperta");
+    // dalla 0.87 la scheda si apre in guerra fredda, dove «Cintura nord» non è offerta: qui si guarda la situazione di prima, la guerra convenzionale
+    m.imposta_situazione(Gradino::guerra_convenzionale);
     // col tasto si sceglie, con Invio si va al briefing; la scelta si vede nei dati
     const auto trova = [&](const std::string& nome) {
         for (int i = 0; i < static_cast<int>(m.ordini().size()); ++i)

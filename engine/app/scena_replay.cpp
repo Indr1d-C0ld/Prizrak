@@ -128,6 +128,8 @@ ScenaReplay::ScenaReplay(const std::string& d, RegistroComandi nastro, Regolazio
         if (letti >= 2 && a == 0 && b < 85) live_->opzioni_gioco().regole.caccia_0850 = false;
         // il voto per gradino è della 0.86: un nastro di prima rivisto dà il voto d'allora (regola voto_086)
         if (letti >= 2 && a == 0 && b < 86) live_->opzioni_gioco().regole.voto_086 = false;
+        // i compiti senza bombe e l'autodifesa contro il solo fuoco dell'avversario sono della 0.87: un nastro di prima si rivede com'era (regola compiti_087)
+        if (letti >= 2 && a == 0 && b < 87) live_->opzioni_gioco().regole.compiti_087 = false;
         if (letti >= 2 && a == 0 && (b < 59 || (b == 59 && k < 1))) live_->opzioni_gioco().regole.fisiologia = 2;
         if (letti >= 2 && a == 0 && b < 59) live_->opzioni_gioco().regole.partenza_in_volo = true, live_->opzioni_gioco().regole.ruote = false;
     }

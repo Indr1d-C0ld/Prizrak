@@ -1990,7 +1990,7 @@ void VoloProva::annota(const std::string& riga) {
     else if (ha("GRIPPATO") || ha("ESPLOSO")) suono("esplosione_grande", 0.8);
     else if (ha("SCHEGGE") || ha("COLPITI")) suono("colpo_metallo", 0.9);
     else if (ha("IMPATTO") || ha("SCOPPIO")) suono("esplosione", 0.8);
-    else if (ha("AUTENTIC") || ha("DAL COMANDO")) suono("squelch", 0.5);
+    else if (ha("AUTENTIC") || ha("DAL COMANDO") || ha("POLIGONO: ")) suono("squelch", 0.5);
     else if (ha("LANCIO") && !ha("LANCIO NEGATO")) suono("lancio", 0.3);   // un lancio negato non fa rumore (0.77)
     avviso_ = riga;
     avviso_s_ = 4.0;

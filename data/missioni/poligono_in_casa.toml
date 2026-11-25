@@ -1,0 +1,221 @@
+# Missione «Poligono in casa» (P4; nodo 87, regola compiti_087; docs/10_progetto_missioni_traffico_conflitto.md §5.1): la firma del Prizrak
+# misurata contro i radar propri. PROPOSTA DI GIOCO: rotta, quote, tempi e tolleranze sono scelti per il gioco. Il metodo (far volare un aereo
+# contro i propri radar per sapere da che distanza lo vedono) è storia, dossier 35; che i sovietici l'abbiano fatto con un aereo a bassa
+# firma è finzione dichiarata, come l'aereo. Il formato dei fogli è spiegato in porta_aperta.toml; qui in più la sezione [compiti].
+#
+# Chi guarda: la batteria S-75 di Seebergen (FRA-513 della NVA, in servizio di pace: data/scenari/patto_fulda.toml) col suo P-18 e col radar
+# di tiro SNR-75, e la stazione dell'Inselsberg col P-37 e il P-18 (data/traffico_aereo/rete.toml). Il radar del tratto è l'SNR-75: è quello
+# che nel modello ha una distanza di scoperta dentro il poligono (una trentina di chilometri di fronte, di più con la baia aperta o di
+# fianco); il P-37 e i P-18 vedono il Prizrak a più di cento chilometri, cioè da prima che il tratto cominci. Sono i numeri del modello dei
+# radar e della firma (data/radar, data/aerei/prizrak/firma.toml): nessun ritocco per questa missione.
+
+nome = "Poligono in casa"
+ordine = 15
+data = "17 ottobre 1986"
+ora_partenza = [22, 30, 0]
+scenario = "slice_fulda"
+altri_siti = false
+sommario = "La vostra firma contro la batteria di Seebergen, in quattro tratti."
+difficolta = "FACILE · NOTTE, SENZA ARMI"
+carta = "CARTA DI LAVORO · TURINGIA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 4.0
+
+# Guerra fredda; ammessa in crisi (docs/10 §6.1), col rischio più alto: le armi a vista del Patto sono in posizione, fuori dal piano.
+[conflitto]
+ammessi = ["guerra_fredda", "crisi"]
+di_serie = "guerra_fredda"
+[conflitto.guerra_fredda]
+situazione = [
+  "1. Pace. La batteria di Seebergen",
+  "   e la stazione dell'Inselsberg",
+  "   sanno del volo. Nessun altro.",
+]
+[conflitto.crisi]
+situazione = [
+  "1. Crisi. La batteria di Seebergen",
+  "   e l'Inselsberg sanno del volo.",
+  "   I reparti in campo no: nel piano.",
+]
+[conflitto.guerra_limitata]
+non_offerta = "a guerra iniziata non si fanno misure"
+[conflitto.guerra_convenzionale]
+non_offerta = "a guerra iniziata non si fanno misure"
+
+[partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta
+lat = 50.90
+lon = 11.45
+sul_terreno_m = 2200.0
+prua = 85.0
+
+# Il giro: a sinistra, fra A (70 km a est della batteria) e V (22 km), sul parallelo della batteria. I tratti si volano puntando la batteria o
+# dandole la coda: a ogni giro la rotta vera ruota un poco attorno a lei, e sta fra una decina di chilometri a nord e una ventina a sud della
+# linea A–V. Per questo il poligono è dichiarato largo 25 km per parte (`corridoio_km`, più sotto): dentro è il piano della sortita, e fuori,
+# per la difesa, si è un ignoto (nodo 84).
+[[rotta]]
+nome = "A"
+lat = 50.925
+lon = 11.78
+tempo_s = 105
+
+[[rotta]]
+nome = "V"
+lat = 50.925
+lon = 11.10
+tempo_s = 355
+
+[[rotta]]
+nome = "A2"
+lat = 50.925
+lon = 11.78
+tempo_s = 605
+
+[[rotta]]
+nome = "V2"
+lat = 50.925
+lon = 11.10
+tempo_s = 855
+
+[[rotta]]
+nome = "U"
+lat = 50.80
+lon = 10.99
+tempo_s = 1000
+
+[obiettivi]
+nome_primari = "Tratti"
+finestra_s = 1100          # la forma ridotta del «visto da chi non doveva»: dopo quest'ora passa il volo del corridoio che guarda (la forma piena aspetta G11)
+raggio_punto_m = 2500.0
+raggio_uscita_m = 3000.0
+
+# I compiti (nodo 87). Un tratto è una fase d'esercizio (nodo 71: `fine`, `valore`, `punto`, `misure`) con in più: `genere` (misura, presenza,
+# transito), `radar` (un pezzo del nome che il radar ha nel volo), `configurazione` (due parole per la scheda e la tabella), `entro_s`.
+# Le misure nuove: distanza_radar (m), aspetto_radar (gradi fra la prua e il radar: 0 davanti, 180 in coda), ventre_radar (gradi d'inclinazione
+# che mostrano il ventre al radar), e i secondi di baie_chiuse, torretta_dentro, iff_acceso. `tolleranza`: dentro vale, fuori no.
+# Tutte le tolleranze sono PROPOSTA DI GIOCO. `stazione`: chi, dopo ogni tratto di misura, dice per radio se il radar del tratto ha visto.
+[compiti]
+stazione = "POLIGONO"
+corridoio_km = 25.0        # il poligono: PROPOSTA DI GIOCO
+
+[[compiti.tratto]]
+nome = "Al punto A"
+compito = "AL PUNTO A, A 2500 M. IFF SPENTO, BAIE CHIUSE, TORRETTA DENTRO"
+genere = "transito"
+fine = "punto"
+punto = "A"
+
+[[compiti.tratto]]
+nome = "Virata verso la batteria"
+compito = "VIRA A SINISTRA: LA BATTERIA DRITTA DAVANTI, PRUA 260"
+genere = "transito"
+fine = "virata"
+valore = -150
+
+[[compiti.tratto]]
+nome = "Di fronte, pulito"
+compito = "DRITTO SULLA BATTERIA A 2500 M, PULITO, FINO A 22 KM"
+genere = "misura"
+radar = "Seebergen SNR-75"
+configurazione = "baia chiusa, torretta dentro, di fronte"
+fine = "entro_radar"
+valore = 22000
+entro_s = 420
+misure = [
+  { cosa = "quota", valore = 2500, tolleranza = 150, dopo_s = 20 },
+  { cosa = "aspetto_radar", valore = 0, tolleranza = 12, dopo_s = 20 },
+  { cosa = "configurazione", tolleranza = 2 },
+  { cosa = "iff_acceso", tolleranza = 1 },
+]
+
+[[compiti.tratto]]
+nome = "Virata in allontanamento"
+compito = "VIRA A SINISTRA: LA BATTERIA IN CODA, PRUA 090. TORRETTA FUORI"
+genere = "transito"
+fine = "virata"
+valore = -150
+
+[[compiti.tratto]]
+nome = "Di coda, torretta fuori"
+compito = "IN ALLONTANAMENTO A 2500 M, TORRETTA FUORI, FINO A 60 KM"
+genere = "misura"
+radar = "Seebergen SNR-75"
+configurazione = "baia chiusa, torretta fuori, di coda"
+fine = "oltre_radar"
+valore = 60000
+entro_s = 420
+misure = [
+  { cosa = "quota", valore = 2500, tolleranza = 150, dopo_s = 20 },
+  { cosa = "aspetto_radar", valore = 180, tolleranza = 15, dopo_s = 20 },
+  { cosa = "torretta_dentro", tolleranza = 3, dopo_s = 20 },
+  { cosa = "iff_acceso", tolleranza = 1 },
+]
+
+[[compiti.tratto]]
+nome = "Virata verso la batteria"
+compito = "VIRA A SINISTRA: LA BATTERIA DAVANTI. TORRETTA DENTRO, BAIE APERTE"
+genere = "transito"
+fine = "virata"
+valore = -150
+
+[[compiti.tratto]]
+nome = "Di fronte, baia aperta"
+compito = "DRITTO SULLA BATTERIA A 2500 M, BAIE APERTE, FINO A 22 KM"
+genere = "misura"
+radar = "Seebergen SNR-75"
+configurazione = "baia aperta, torretta dentro, di fronte"
+fine = "entro_radar"
+valore = 22000
+entro_s = 420
+misure = [
+  { cosa = "quota", valore = 2500, tolleranza = 150, dopo_s = 20 },
+  { cosa = "aspetto_radar", valore = 0, tolleranza = 12, dopo_s = 20 },
+  { cosa = "baie_chiuse", tolleranza = 3, dopo_s = 20 },
+  { cosa = "iff_acceso", tolleranza = 1 },
+]
+
+[[compiti.tratto]]
+nome = "Virata col ventre"
+compito = "BAIE CHIUSE. VIRA A SINISTRA A 45°: IL VENTRE ALLA BATTERIA"
+genere = "misura"
+radar = "Seebergen SNR-75"
+configurazione = "baia chiusa, virata col ventre al radar"
+fine = "virata"
+valore = -140
+entro_s = 240
+misure = [
+  { cosa = "ventre_radar", valore = 45, tolleranza = 15, dopo_s = 10 },
+  { cosa = "iff_acceso", tolleranza = 1 },
+]
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 171/S   17.10.86"
+foto = "Il punto A"
+righe = [
+  "ORDINE SPECIALE № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pace. La batteria di Seebergen",
+  "   e la stazione dell'Inselsberg",
+  "   sanno del volo. Nessun altro.",
+  "2. Compito: quattro tratti contro",
+  "   l'SNR-75, a 2500 m, chiusi",
+  "   entro le {finestra}: poi il",
+  "   corridoio occidentale guarda.",
+  "3. Giro a sinistra fra A e V. Di",
+  "   fronte pulito; di coda con la",
+  "   torretta; di fronte a baie",
+  "   aperte; virata col ventre.",
+  "4. IFF spento: si misura l'eco.",
+  "   POLIGONO dice dopo ogni tratto",
+  "   da quanti km vi ha visti.",
+  "5. Baie vuote. Codice: {codice}.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

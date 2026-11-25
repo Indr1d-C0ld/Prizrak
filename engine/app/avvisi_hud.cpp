@@ -62,6 +62,11 @@ constexpr Voce TABELLA[] = {
     {"SOCCORSO: ASCOLTO E TRASMISSIONE*", "SOCCORSO 121,5:", "TRASMISSIONE"},
     {"SOCCORSO: ASCOLTO*", "SOCCORSO 121,5:", "ASCOLTO"},
     {"TORRE *: VISTO IL PASSAGGIO*", "TORRE {1}:", "VISTO, ATTERRI"},
+    // --- 0.87 (regola compiti_087): la stazione dopo ogni tratto d'una misura (missione.cpp, Missione::frase_del_tratto)
+    {"*: TRATTO *, NON VISTO DA *", "TRATTO {2}:", "NON VISTO {3}"},
+    {"*: TRATTO *, SEMPRE IN VISTA DA *", "TRATTO {2}: VISTO", "SEMPRE, {3}"},
+    {"*: TRATTO *, IN VISTA FINO A * KM DA *", "TRATTO {2}: PERSO", "A {3} KM {4}"},
+    {"*: TRATTO *, VISTO A * KM DA *", "TRATTO {2}: VISTO", "A {3} KM {4}"},
     {"A VISTA: *, MARCHE LETTE A * M", "A VISTA: {1u}", "{1p}"},
     {"A VISTA: UN * A * M*", "A VISTA: {2} M", "{1}"},
 

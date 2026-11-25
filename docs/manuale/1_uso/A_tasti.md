@@ -147,7 +147,7 @@ Il puntatore è libero: il mouse si «prende» solo mentre tenete premuto un tas
 | Rotella sulla carta `F3` o sulla carta del briefing | la ingrandisce, da ×1 a ×32, a passi doppi, sul punto sotto il puntatore; indietro la riduce |
 | Destro tenuto sulla carta `F3` o sulla carta del briefing | la sposta; non esce dalla zona dei dati. Sulla `F3` lascia SEGUI |
 | Clic su SEGUI L'AEREO, sul margine della carta `F3` | la carta sta sull'aereo, acceso o spento |
-| Clic o tasti `1`…`5`, sulla scheda degli ordini | sceglie la missione; `Invio` va al briefing (dalla 0.85.0 solo se la missione è offerta a quella situazione) |
+| Clic o tasti `1`…`8`, sulla scheda degli ordini | sceglie la missione (un tasto per riga: con gli otto ordini della 0.87.0 arrivano a `8`; `9` e `0` restano partita veloce ed editor); `Invio` va al briefing (dalla 0.85.0 solo se la missione è offerta a quella situazione) |
 | Frecce a sinistra e a destra (`cloche` a sinistra e a destra), o clic a sinistra o a destra della riga SITUAZIONE, sulla scheda degli ordini | *dalla 0.85.0*: cambia la situazione, cioè il gradino di conflitto (capitolo 12, §12.1.6). Nessun tasto nuovo: sono gli stessi comandi che scorrono le righe del carico |
 | Clic sull'ordine, nel briefing | *dalla 0.85.0*: volta il foglio; dietro ci sono le regole di quella notte (capitolo 12, §12.3) |
 | Clic su ADDESTRAMENTO, in cima alla scheda degli ordini (o `A`) | il foglio degli esercizi e del volo libero (capitolo 13) |
@@ -283,3 +283,5 @@ TRASM (la radio accesa, la leva SILENZIO abbassata), con la frase che sceglie il
 caso «MAYDAY, MAYDAY»), una volta ciascuna; con la leva su ASC o su SPE emette sul canale scelto, sempre. La condizione della 0.84.2 («solo
 con un intercettore accanto») non c'è più (capitolo 12, §12.1.1; appendice C). I nastri di prima si rivedono con la leva a due posizioni e
 il tasto d'allora. La mascherina e la scheda dei comandi delle opzioni non nominano né la leva né il tasto 5: restano quelle della 0.83.0.*
+
+*0.87.0: i compiti senza bombe («Poligono in casa» e «Misura») non aggiungono e non cambiano tasti, pulsanti né bit sul nastro. I tratti si volano coi comandi di sempre: `Q` per la quota, `B` per le baie, `T` per la torretta, il selettore IFF del pannello `F9` (capitolo 12, §12.2.1 e §12.2.2). Sulla scheda degli ordini i tasti dei numeri sono quelli di prima: con due ordini in più scelgono fino all'ottavo. La mascherina e la scheda dei comandi delle opzioni restano quelle della 0.83.0.*

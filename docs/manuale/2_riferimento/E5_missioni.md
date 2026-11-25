@@ -3,7 +3,7 @@
 *Riferimenti: visione §10.8 (editor, seme e scambio), §10.2–10.3 e §10.7, §15 (nucleo deterministico); dossier 09 §1.3
 (la ricetta del determinismo), dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 05 §3.2 (il
 voto da 2 a 5). Codice: `engine/app/missione.*`, `missione_rapida.*`, `scena_editor.cpp`, `stato_teatro.*`,
-`regole.*`, `esercizio.*`, `scena_addestramento.cpp`, `scena_missione.cpp`, `replay.cpp` (`impronta_dati`),
+`regole.*`, `esercizio.*`, `giudizio.*`, `volo_compiti.cpp`, `scena_addestramento.cpp`, `scena_missione.cpp`, `scena_debriefing.cpp`, `replay.cpp` (`impronta_dati`),
 `engine/nucleo/include/nucleo/casuale.hpp`. Dati: `data/missioni/*.toml`, `data/addestramento/*.toml`,
 `data/scenari/*.toml`, `data/danni/riparazioni.toml`. Volume 1: capitoli 12, 13 e 14.*
 
@@ -28,6 +28,8 @@ sortita e l'altra il teatro ricorda quel che si è rotto: anche quello stato è 
 | Il nastro che porta con sé il file della missione | *nel gioco* | 0.70.0 (formato `PRZRPLY7`) |
 | Il gradino di conflitto: `[conflitto]` nel foglio, la scelta sulla scheda, il livello dato alle difese, il gradino sul nastro | *nel gioco* | nodo 85 (0.85.0), regola `conflitto_085`; §E5.3.10 |
 | Voto e regole nostre per gradino: penalità col nome della regola, passaggio di gradino, coefficiente della sortita, carico di serie, la zona della guerra limitata come poligono per il giudizio | *nel gioco* | nodo 86 (0.86.0), regola `voto_086`; §E5.3.11 |
+| Compiti senza bombe: `[compiti]` nel foglio, i tratti (misura, presenza, transito) sul giudice degli esercizi, i tratti validi al posto dei bersagli, i divieti dell'ordine, la tabella delle distanze di scoperta, le frasi della stazione; due fogli («Poligono in casa», «Misura»); la scheda con otto ordini; l'autodifesa contro il solo fuoco dell'avversario (D67) | *nel gioco* | nodo 87 (0.87.0), regola `compiti_087`; §E5.3.12 |
+| L'ordine in volo autenticato e gli eventi di teatro; gli altri compiti (fra cui «non essere visto»), il disturbatore amico, «segui e riferisci»; il volo di corridoio che guarda | *concept* | `docs/10` §5; nodi 88, 89 e seguenti |
 | Criteri d'identificazione e autorizzazione per radio, zona per le difese e sulla carta, qualità dell'avversario | *concept* | `docs/10` §3.4–§3.7; nodi 92 e 93 |
 | Codice partita per una missione fatta a mano | *concept* | visione §10.8 |
 | Pacchetti (un file con missione, foto, anteprima, controllo d'integrità, dipendenze) | *concept* | visione §10.8 |
@@ -537,7 +539,7 @@ Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello va
 | Aereo perso oltre il confine | perso, e il punto è a ovest del confine interno | voto 1 | voto 1 | voto 1 | 2 | Segreto dell'aereo |
 
 - **Le prove che contano** (`prove_del_gradino`). GF e C: tutte. GL: grado ≥ 6 e «sull'aereo». GC: grado ≥ 8 e «sull'aereo». «Sull'aereo» vuol dire che la chiave dell'indizio, tolto l'«est_», comincia per `foto`, `sagoma`, `rottami:aereo`, `rottami:collisione`, `rottami:patto`, `rottame:`, `frammenti:pezzo`, `uomo`. Restano fuori i resti delle armi (`frammenti:bomba`, `frammenti:30x165`, `missile:…`, `rottami:missile`, `rottami:cannone`), l'ascolto elettronico e gli spari dei nostri. La scala da 1 a 9 e `giudica` sono quelle del nodo 54: cambia solo che cosa gli si dà in mano.
-- **Le armi.** `armi_lasciate` è il contatore degli ordigni lasciati armati (`VoloProva::armi_lasciate`: bombe libere, frenate, guidate, missili aria-superficie e aria-aria); il getto d'emergenza non lo muove. `autodifesa`: l'istante del primo fuoco di chiunque sul Prizrak (`VoloProva::fuoco_nato`, che dalla 0.84 comprende i nostri) viene prima della prima arma in aria (il primo lancio aria-aria o la prima raffica).
+- **Le armi.** `armi_lasciate` è il contatore degli ordigni lasciati armati (`VoloProva::armi_lasciate`: bombe libere, frenate, guidate, missili aria-superficie e aria-aria); il getto d'emergenza non lo muove. `autodifesa`: l'istante del primo fuoco di chiunque sul Prizrak (`VoloProva::fuoco_nato`, che dalla 0.84 comprende i nostri) viene prima della prima arma in aria (il primo lancio aria-aria o la prima raffica). **Dalla 0.87.0 conta solo il fuoco dell'avversario** (`VoloProva::fuoco_avversario`, senza i nostri: §E5.3.12, D67).
 - **La zona** (`Conflitto::zona`, `dentro_zona`, pari e dispari). Si guardano gli scoppi delle armi nostre (`VoloProva::impatti`: bombe, missili aria-superficie, proietti del cannone) e i missili aria-aria finiti a terra e scoppiati. Dove vola l'aereo non si giudica.
 - **I non assegnati** (`raccogli_fatti`). Elementi della difesa fuori uso che non sono del posto dell'ordine (se l'ordine ha un sito, **tutto** il sito è il bersaglio: primari, secondari e il resto), mezzi di colonne che non sono quella dell'ordine, strutture delle basi del catalogo che non sono il luogo dell'ordine. Non contano quelli già fuori uso da una sortita di prima. **Non si sa chi li ha rotti**: contano tutti quelli messi fuori uso durante il volo.
 - **Il confine** è il confine interno di `rete.toml` (`VoloProva::a_est_del_confine`), lo stesso che decide da che parte è caduta una bomba.
@@ -555,6 +557,145 @@ Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello va
 **A regola spenta** (un nastro di prima della 0.86): nessun giudizio; il voto è quello del §E5.3.8, in guerra limitata quello della guerra aperta; la tensione pesa una volta; il carico di serie è quello dell'ordine a ogni gradino (il nastro porta comunque il suo carico).
 
 **Che cosa non giudica ancora** delle regole del foglio 2: i criteri d'identificazione e l'autorizzazione per radio (non ci sono); le emissioni come regola (pesano solo come prove); il «se scoperti»; la passata sola oltre il confine; il getto del carico dentro o fuori zona; il carico portato (avvisa soltanto); un bersaglio escluso per nome dal comando (i fogli non hanno la voce); l'aereo civile colpito da un'arma nostra (nodo 95).
+
+### E5.3.12 I compiti senza bombe
+
+*Nodo 87, versione 0.87.0; regola `compiti_087` (A1, §A1.3.8). Codice: `app/missione.hpp` e `missione.cpp` (`DatiCompiti`, `RigaDistanze`, `Missione::passo_compiti`, `registra_distanze`, `frase_del_tratto`), `app/esercizio.hpp` e `esercizio.cpp` (le fini e le misure nuove, `entro_s`, `Risultato::valida`), `app/volo_compiti.cpp` (`VoloProva::radar_del_volo`, `posto_del_radar`, `fuoco_avversario`, `fuoco_dei_nostri`, `radio_della_stazione`), `app/giudizio.cpp`, `app/scena_debriefing.cpp` (`pagina_distanze`), `app/avvisi_hud.cpp`. Dati: `data/missioni/poligono_in_casa.toml`, `data/missioni/misura.toml`. Progetto: `docs/10` §5.1, §5.3, §6.1. **Tutto PROPOSTA DI GIOCO**: tolleranze, quote, rotte, tempi, finestre, la larghezza del poligono. **Le distanze di scoperta sono quelle del modello** dei radar e della firma (capitoli C1 e C3): nessun ritocco per queste missioni. Volume 1: capitolo 12, §12.1.8, §12.2.1, §12.2.2, §12.5.*
+
+**Che cos'è.** Un obiettivo di missione accanto alla distruzione: una serie di **tratti**. Un tratto è una *fase d'esercizio del nodo 71* (volume 1, capitolo 13; stesso lettore, `leggi_fase`, e stesso giudice, `Esercizio`) con in più un **genere**. `Missione` tiene un secondo `Esercizio`, `compiti_`, costruito dai tratti; quello dell'addestramento, `esercizio_`, resta com'era.
+
+**Le strutture.**
+
+| Struttura | Campi | Che cosa sono |
+|---|---|---|
+| `DatiCompiti` (`DatiMissione::compiti`) | `tratti` | i tratti, `std::vector<FaseEsercizio>` |
+| | `stazione` | chi parla per radio dopo ogni tratto di misura; vuoto, nessuno |
+| | `senza_sconfinare`, `senza_caccia`, `senza_foto` | i tre divieti di `fallisce` |
+| | `corridoio_m` | la larghezza per parte del piano della sortita; 0, i 15 km di sempre |
+| | `attivo()`, `chiesti()` | ci sono tratti; quanti contano (misura e presenza) |
+| `FaseEsercizio`, campi del nodo 87 | `genere` | `fase` (un esercizio), `transito`, `misura`, `presenza`; `conta()` è vero per le ultime due |
+| | `radar` | un pezzo del nome che il radar ha nel volo |
+| | `configurazione` | due parole per la tabella («baia aperta, torretta dentro, di fronte») |
+| | `raggio_m`, `torretta` | per la presenza: entro quanto dal punto (0: il raggio dei punti della missione); se conta la torretta tenuta sul punto |
+| | `entro_s` | il tratto scade tanti secondi dopo il suo inizio; 0, non scade |
+| `Esercizio::Risultato` | `scaduta`, `valida()` | chiusa perché è passato il tempo; il tratto vale |
+| `RigaDistanze` (`Missione::distanze()`) | `tratto`, `radar`, `tipo`, `est`, `inseguimento` | l'indice del tratto; il nome nel volo e il tipo («SNR-75»); dei nostri; un radar di tiro |
+| | `passaggi`, `battute`, `tenuto_s` | passaggi del fascio nel tratto e quanti con l'eco uscita (per un radar di tiro: passi, e passi con la traccia); i secondi di traccia |
+| | `prima_m`, `ultima_m`, `massima_m`, `traccia_m`, `t_prima` | metri obliqui alla prima battuta, all'ultima, alla più lontana; dove la traccia si è aperta (o c'era già); l'istante della prima; −1: mai |
+| | `dall_inizio`, `fino_alla_fine` | ha visto dal primo passaggio del tratto; fino all'ultimo |
+| | `baia_aperta`, `torretta_fuori`, `iff`, `aspetto`, `ventre` | com'era l'aereo alla prima battuta |
+
+**Il formato.** Tutte le chiavi:
+
+```toml
+[compiti]
+stazione = "POLIGONO"      # facoltativa: senza, nessuno parla
+corridoio_km = 25.0        # facoltativa: da 0 a 60 (il lettore la limita); senza o 0, i 15 km di sempre
+fallisce = ["sconfinamento", "caccia", "foto"]   # facoltativa: una chiave sconosciuta rifiuta il foglio
+
+[[compiti.tratto]]
+nome = "Di fronte, pulito"              # per il debriefing e la cronologia
+compito = "DRITTO SULLA BATTERIA A 2500 M, PULITO, FINO A 22 KM"   # per la striscia; se manca, il nome
+genere = "misura"                       # misura, presenza, transito; se manca, transito
+radar = "Seebergen SNR-75"              # il radar del tratto
+configurazione = "baia chiusa, torretta dentro, di fronte"
+fine = "entro_radar"                    # ciò che chiude il tratto
+valore = 22000                          # il numero della fine
+punto = "A"                             # per le fini che vogliono un punto della rotta
+raggio_m = 0.0                          # presenza
+torretta = false                        # presenza
+entro_s = 420                           # la scadenza
+misure = [
+  { cosa = "quota", valore = 2500, tolleranza = 150, dopo_s = 20 },
+  { cosa = "aspetto_radar", valore = 0, tolleranza = 12, dopo_s = 20 },
+  { cosa = "configurazione", tolleranza = 2 },
+  { cosa = "iff_acceso", tolleranza = 1 },
+]
+```
+
+- `guasto` si legge come nelle fasi (è lo stesso lettore); nessun foglio del gioco lo usa in un tratto.
+- Ogni misura ha `tolleranza = x` (dentro vale, fuori no: nel codice sono le tre soglie dell'esercizio messe uguali) **oppure** le tre `soglie` degli esercizi. `dopo_s`: si misura da tanti secondi dopo l'inizio del tratto. `in_toml` riscrive sempre le tre soglie.
+- **Il foglio si rifiuta** se: il genere è sconosciuto; una presenza non ha `fine = "presenza"`, un `punto` e i secondi in `valore`; `entro_radar`, `oltre_radar` o una misura `*_radar` non hanno il `radar`; `[compiti]` non ha nessun tratto che conta; c'è anche `[esercizio]`; una fine o una misura nuova sta in una fase d'esercizio (valgono solo nei tratti).
+- Un foglio con `[compiti]` non ha bisogno di `primari`. `nome_primari`, se non è scritto, diventa «Tratti».
+- **L'editor** conserva la sezione (`DatiMissione::in_toml`), non la mostra e non la cambia. La partita veloce non ne genera.
+
+**Le fini nuove** (valgono solo nei tratti; le altre sono quelle degli esercizi):
+
+| `fine` | Si chiude quando |
+|---|---|
+| `entro_radar` | la distanza **in pianta** dal radar del tratto è ≤ `valore` metri |
+| `oltre_radar` | la distanza in pianta dal radar del tratto è ≥ `valore` metri |
+| `presenza` | i secondi accumulati, anche non di seguito, sono ≥ `valore`. Senza `torretta`: i secondi in cui l'aereo è entro `raggio_m` in pianta dal `punto`. Con `torretta = true`: i secondi in cui la torretta è fuori e il punto che guarda (`VoloProva::punto_guardato`) è entro `raggio_m` dal `punto`, da dovunque sia l'aereo |
+
+**Le misure nuove** (solo nei tratti). `dx`, `dy` vanno dall'aereo al radar del tratto; `da` è l'angolo fra la linea verso il radar e la prua, riportato fra −180° e 180°, positivo a destra.
+
+| `cosa` | Definizione | Unità |
+|---|---|---|
+| `distanza_radar` | `hypot(dx, dy)`, in pianta | m |
+| `aspetto_radar` | `|da|`: 0 il radar davanti, 180 in coda | ° |
+| `ventre_radar` | col radar a destra (`da ≥ 0`) l'opposto del rollio, col radar a sinistra il rollio: quanti gradi d'inclinazione gli mostrano il ventre; negativi, il dorso | ° |
+| `baie_chiuse` | i secondi in cui le baie **non sono del tutto aperte** (per i tratti che le vogliono aperte): in moto contano come chiuse | s |
+| `torretta_dentro` | i secondi in cui la torretta non è fuori | s |
+| `iff_acceso` | i secondi in cui il Parol' risponde (`VoloProva::iff_risponde`). Serve a chiedere l'IFF spento: con l'IFF acceso la stazione vedrebbe la risposta e non l'eco | s |
+
+Le prime tre prendono lo **scarto peggiore** dal `valore`, come quota e prua; le ultime tre **accumulano secondi**, come `configurazione` (che è: baie aperte o in moto, o torretta fuori) e `in_traccia`.
+
+**Il radar del tratto** si cerca nel volo per nome: `VoloProva::posto_del_radar(pezzo)` dà il primo di `radar_del_volo()` che ha quel pezzo nel nome. L'elenco, nell'ordine: la difesa NATO della slice («HPI A», «PAR», «TPS-43E», e «<posto> …» per i siti fuori dalla missione); i radar dei centri di `data/traffico_aereo/rete.toml` («INSELSBERG P-37», «NOHRA P-37», «BROCKEN P-18»…); i reparti delle due parti col radar di ricerca e quello di tiro («FRA-513 Seebergen P-18», «FRA-513 Seebergen SNR-75»); gli E-3. La ricerca si ripete a ogni passo finché il radar non c'è (reparti e centri nascono ai primi passi). **Se il volo non ha quel radar** le misure `*_radar` non si prendono, `entro_radar` e `oltre_radar` non si chiudono (il tratto scade, se ha un tempo), e il tratto non vale.
+
+**Quando un tratto vale** (`Esercizio::Risultato::valida`): si è chiuso da sé (`fatta()` e non `scaduta`) e ogni suo elemento ha voto ≥ 3, cioè la misura è stata presa (non 0) e lo scarto peggiore, o il totale dei secondi, sta entro la terza soglia. **La scadenza**: se la fine non è vera e `t − inizio > entro_s`, il tratto si chiude con `scaduta` e si passa al seguente. Un tratto non si ripete.
+
+**Esito e voto.** `tratti_chiesti()` e `tratti_validi()` stanno al posto di `primari_totali` e `primari_distrutti`: da lì l'esito del §E5.3.8 (tutti e nella finestra con rientro, riuscita; qualcuno, parziale; nessuno, fallita) e `voto_base`. Quando l'ultimo tratto chiesto vale la cronologia scrive «tutti i tratti validi, nella finestra» (o «fuori finestra»), e la finestra mancata dà la nota «Regola «Finestra»: tratti chiusi fuori dalla finestra: esito parziale.» Per la fine della missione i compiti chiusi (`Esercizio::compiuto`) contano come il bersaglio passato. Poi il giudizio del §E5.3.11, com'è. `osservazioni()` scrive «Un tratto non vale: *nome*.» o «N tratti non valgono: *a*, *b*.», e se non c'è altro «Esecuzione pulita.» (riuscita) o «Tratti validi, missione non chiusa.». Il sommario del debriefing scrive `riga_compiti()` («Tratti validi 3 su 4.») e «Radar che hanno visto: N.» (la tabella è alla pagina RADAR), dove N conta i radar con almeno una riga `visto()`.
+
+**Ciò che fa fallire comunque** (`fallisce`; `Missione::passo_compiti`, una volta al secondo; `raccogli_fatti`):
+
+| Chiave | Il fatto | Come si misura | Regola nel debriefing |
+|---|---|---|---|
+| `sconfinamento` | `FattiVolo::sconfinato` | il Prizrak non è a est del confine interno (`VoloProva::a_est_del_confine`), anche in un solo controllo | Oltre il confine |
+| `caccia` | `FattiVolo::caccia_in_aria` | c'è un caccia non del Patto, non in attesa, con una pratica aperta sul Prizrak (`ReazioneAerea::per_il_prizrak`); `Missione::caccia_avversari_s() > 0` | Se scoperti |
+| `foto` | `FattiVolo::foto` | fra le prove c'è un indizio la cui chiave comincia per `foto` e che non è del Patto | Negabilità |
+
+Uno dei tre fa `Giudizio::compito_fallito`: l'esito è `fallita` e `voto_base` scende con lui. Le tre righe sono note da 0 punti («… missione fallita.»): i punti li tolgono le prove, col §E5.3.11. È, con la finestra della guerra convenzionale, il secondo punto in cui il giudizio cambia l'esito.
+
+**La tabella delle distanze di scoperta** (`Missione::registra_distanze`, chiamata a ogni passo **prima** del giudice, così l'ultimo passo del tratto è ancora suo; `ScenaMissione::pagina_distanze`). Non calcola niente di suo: **legge ciò che i radar del volo tengono già**.
+
+- **Un radar che gira**: la storia dei passaggi del fascio (`Radar::storia`: tempo, distanza, eco uscita o no). All'inizio d'un tratto che conta la lettura riparte da lì: ciò che è successo prima non è del tratto. Ogni passaggio nuovo è un `passaggi`; se l'eco è uscita è una `battute`, con la distanza scritta nella storia. La riga nasce al primo passaggio nel tratto.
+- **Un radar di tiro** (`TipoRadar::inseguimento`) valuta a ogni passo, e la sua storia si riempie in pochi minuti: per lui si guarda a ogni passo se **tiene la traccia** (`Radar::traccia`). `passaggi` sono i passi, `battute` i passi con la traccia, `tenuto_s` i secondi; la distanza è quella obliqua dall'aereo al radar in quel passo. La riga nasce al primo passo del tratto.
+- `traccia_m`, per tutti: la distanza obliqua al primo passo del tratto in cui il radar ha la traccia; se l'aveva già, è la distanza dell'inizio del tratto.
+- **Com'era l'aereo** si fotografa alla prima battuta: baie aperte o in moto, torretta fuori, IFF, l'aspetto e il ventre come nelle misure. `RigaDistanze::configurazione()` ne fa il testo: di fronte sotto 30°, di sbieco sotto 60°, al traverso fino a 120°, di tre quarti in coda fino a 150°, di coda; «col ventre» da +20°, «col dorso» da −20°. La pagina lo scrive corto («baia ch.», «baia ap.», «torr.», «3/4 di coda») perché stia nella colonna.
+- **La pagina**: per ogni tratto che conta la riga di testa (numero, nome, «CHIESTO: …», e VALIDO, FUORI TOLLERANZA, SCADUTO o NON VOLATO), poi la riga del radar del foglio se ha avuto almeno un passaggio nel tratto (`distanza_del_tratto`; se non ha visto, «NON HA VISTO»), poi i radar che hanno visto, per `massima_m` decrescente. Sei righe al più, poi «E ALTRI N RADAR HANNO VISTO»; senza righe, «NESSUN RADAR HA VISTO». Colonne: VISTO (`battute/passaggi`, o `tenuto_s` per un radar di tiro), PRIMA, LONTANO, ULTIMA, T, in km interi. I radar con `est` in nero, gli altri in rosso.
+- **Limite da sapere.** Un radar di tiro non ha battute ma secondi, e la sua traccia si apre con due battute su tre passi consecutivi a 60 Hz: quindi **più lontano** del raggio a Pd 0,5 delle bolle (C1). Sull'SNR-75, di fronte e pulito: circa 42 km misurati in volo contro circa 30 km di raggio a Pd 0,5. Le distanze della tabella sono oblique; quelle di `entro_radar` e `oltre_radar` in pianta.
+- **Niente di questo tocca il volo**: `radar_del_volo`, `posto_del_radar` e le storie sono letture, e la missione non è nell'impronta.
+
+**Le frasi della stazione** (`Missione::frase_del_tratto`). Alla chiusura d'un tratto di genere `misura` che ha un `radar`, se `stazione` non è vuota, la missione prepara una frase; la scena la prende (`prendi_frase`) e **dal passo dopo** la dà a `VoloProva::radio_della_stazione`, che la annota nel registro di bordo **se la radio è accesa** (se no la frase si perde, e resta la tabella). Il numero è quello del tratto fra i tratti che contano; `tipo` è il nome del tipo di radar (se il radar non ha avuto nemmeno un passaggio, l'ultima parola del nome scritto nel foglio); i chilometri sono arrotondati all'intero. La forma si sceglie dalla riga del radar del tratto, in quest'ordine:
+
+| Condizione | Frase | Sul vetro (`app/avvisi_hud.cpp`) |
+|---|---|---|
+| nessuna riga, o nessuna battuta | `<stazione>: TRATTO n, NON VISTO DA <tipo>` | `TRATTO n:` / `NON VISTO <tipo>` |
+| `dall_inizio` e `fino_alla_fine` | `… SEMPRE IN VISTA DA <tipo>` | `TRATTO n: VISTO` / `SEMPRE, <tipo>` |
+| `dall_inizio` | `… IN VISTA FINO A <ultima> KM DA <tipo>` | `TRATTO n: PERSO` / `A <ultima> KM <tipo>` |
+| altrimenti | `… VISTO A <prima> KM DA <tipo>` | `TRATTO n: VISTO` / `A <prima> KM <tipo>` |
+
+Sul vetro sono due righe di sedici lettere, come ogni avviso dalla 0.85 (quattro schemi nuovi nella tabella). Gli altri radar non hanno frase. Lo scatto della radio (`squelch`) suona per le frasi che contengono «POLIGONO: »: una stazione con un altro nome parlerebbe senza scatto.
+
+**Il piano della sortita** (`ScenaMissione`, alla partenza). Per una missione coi compiti la scena aggiunge alle linee del piano **tutta la rotta** del foglio, punto per punto, e dà al volo la larghezza `VoloProva::corridoio_largo(corridoio_m)`; senza `corridoio_km` resta `CORRIDOIO_LARGO_M`, 15 km per parte. Dentro, la catena del Patto del §E4.10 non spara e i caccia non si alzano; fuori si è un ignoto. La finestra oraria e la zona della base sono quelle del nodo 84. La foto del briefing, come per un esercizio, è quella del primo punto di rotta: un compito non ha un bersaglio da fotografare.
+
+**La scheda** (`ScenaMissione`, all'apertura). A regola accesa la scheda si apre su `situazione_minima()` se almeno un ordine la ammette, con `ordine_scelto_` sul primo ordine offerto; se no resta la scelta della 0.85 (la situazione dell'ordine scelto). Con otto ordini le righe sono quelle strette: nome e sommario, e su un ordine non offerto il perché al posto del sommario.
+
+**L'autodifesa** (D67, decisione dell'utente del 25/11/2026; `raccogli_fatti`). `FattiVolo::autodifesa` si calcola da `VoloProva::fuoco_avversario()`: le batterie I-HAWK, i reparti e i caccia della NATO, **senza i nostri**. Fino alla 0.86 veniva da `fuoco_nato()`, che dalla 0.84 comprende anche il fuoco del Patto; `fuoco_nato()` resta com'era e serve al debriefing. Se non c'è autodifesa e il primo fuoco dei nostri (`fuoco_dei_nostri()`) viene prima della prima arma in aria, `FattiVolo::fuoco_solo_dei_nostri` è vero: non cambia i punti, cambia il testo. In crisi: «Regola «In aria»: arma usata dopo il solo fuoco dei nostri: l'altro non aveva sparato. Voto 1.» A guerra iniziata vale la riga di chi spara per primo: 2 punti in guerra limitata, 1 in guerra convenzionale. **Provato sulla tabella dei fatti scritti a mano, non nel volo**: nessuna prova fa sparare i nostri al Prizrak e poi lancia un missile.
+
+**A regola spenta** (un nastro di prima della 0.87.0; o senza `voto_086` e `conflitto_085`, o in addestramento: `ScenaMissione::compiti_accesi`): nessun compito. Un foglio coi compiti vola senza (`DatiMissione::compiti` vuotato alla partenza) e dalla scheda non è offerto; la scheda si apre come alla 0.86; l'autodifesa è quella della 0.86. La regola non si scrive sul nastro, e non aggiunge bit: il formato resta `PRZRPLY9`.
+
+**Da riga di comando**: `--istantanea-missione <bmp> <s> --missione poligono_in_casa` (o `misura`) vola col pilota dei tratti (`app/pilota_tratti.hpp`), che non decolla e non atterra: parte in aria e finisce all'ultimo punto. I voli di prova di questo capitolo sono suoi.
+
+**Che cosa non fa.**
+
+- Non ha l'ordine in volo autenticato né gli eventi di teatro (nodo 88); non ha gli altri compiti del progetto, fra cui «non essere visto» (nodo 89), il disturbatore amico, «segui e riferisci»; non disegna la zona sulla carta (nodo 93).
+- **Il «visto da chi non doveva»** di «Poligono in casa» è solo `finestra_s`: nessun volo di corridoio guarda davvero.
+- **Nessun foglio usa `presenza`**: è provata nel giudice, non in una missione. Non è una fotografia: **non c'è nessun apparato nuovo**, né un fotoregistratore né un contenitore di sensori.
+- **L'«ascolto delle reti di riporto»** di «Misura» è testo del briefing e del debriefing: a bordo non c'è niente che lo faccia, e nel modello non c'è una rete di riporto ascoltata. La tabella viene dalle storie dei radar.
+- La tabella **non dice perché** un radar non ha visto (terreno, velocità radiale, distanza): dice se e dove.
+- Un tratto fallito **non si ripete**.
+- La partita veloce e l'editor non generano compiti.
 
 ## E5.4 Parametri
 
@@ -597,6 +738,22 @@ Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello va
 | Peso della tensione aggiunta in crisi | 1,5 | — | `giudizio.cpp`, `peso_tensione` | PROPOSTA DI GIOCO |
 | Coefficiente della sortita: regole di serie; cambiate | 1; 0 | — | `giudizio.cpp` | PROPOSTA DI GIOCO |
 | Zona delle operazioni della guerra limitata (sei vertici) | vedi §E5.3.11 | lat, lon | i quattro fogli di `data/missioni/` | PROPOSTA DI GIOCO, finzione dichiarata |
+| Compiti (0.87), «Poligono in casa»: quota dei tratti; tolleranza | 2500; 150 | m sul mare | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa»: aspetto di fronte; di coda | 0 ± 12; 180 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa»: virata col ventre: gradi di prua; ventre al radar | 140; 45 ± 15 | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa»: secondi fuori posto ammessi: pulito; torretta dentro; baie chiuse; IFF acceso | 2; 3; 3; 1 | s | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa»: fine dei tratti verso la batteria; in allontanamento (in pianta) | 22; 60 | km | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa»: virate di transito | 150 a sinistra | ° | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa»: attesa prima di misurare; scadenza dei tratti (la virata) | 20 (10); 420 (240) | s | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Poligono in casa»: finestra; larghezza del poligono per parte | 1100; 25 | s; km | `poligono_in_casa.toml` | PROPOSTA DI GIOCO |
+| «Misura»: quote dei tre tratti; tolleranza | 530, 670, 800; 30 | m sul mare | `misura.toml` | PROPOSTA DI GIOCO |
+| «Misura»: prua; velocità; secondi non pulito ammessi | 270 ± 12; 600 ± 80; 2 | °; km/h; s | `misura.toml` | PROPOSTA DI GIOCO |
+| «Misura»: attesa prima di misurare (primo tratto; la quota negli altri); scadenza | 8; 15; 180 | s | `misura.toml` | PROPOSTA DI GIOCO |
+| «Misura»: passo dei punti; P3 dal confine; finestra | 5,7; 12; 420 | km; km; s | `misura.toml` | PROPOSTA DI GIOCO |
+| Larghezza di serie del piano della sortita, per parte; massimo di `corridoio_km` | 15; 60 | km | `volo_prova.hpp`, `CORRIDOIO_LARGO_M`; `missione.cpp` | PROPOSTA DI GIOCO |
+| Controllo dello sconfinamento e dei caccia in aria | 1 | volte al secondo | `missione.cpp`, `passo_compiti` | PROPOSTA DI GIOCO |
+| Tabella delle distanze: righe per tratto; soglie dell'aspetto; del ventre | 6; 30, 60, 120, 150; ±20 | —; °; ° | `scena_debriefing.cpp`; `missione.cpp`, `RigaDistanze::configurazione` | PROPOSTA DI GIOCO |
+| Distanze di scoperta della tabella e delle frasi | quelle del modello | km, oblique | i radar e la firma (C1, C3), il terreno (E3): nessun ritocco | CALCOLO (dal modello) |
 | Esercizi: soglie della media del volo | 4,5; 3,5 | — | `esercizio.cpp:298`; dossier 05 §10 | PROPOSTA DI GIOCO |
 | Esercizi: tolleranze di chiusura (quota, korobochka, finale) | 30 m; 2 km; 1,5 km e 30° | — | `esercizio.cpp:201–213` | PROPOSTA DI GIOCO |
 | Esercizi: marker interno, limite del sentiero | 1050; 12 500 | m | `esercizio.cpp:137`, `156` | STIMA (dossier 25 §E2) |
@@ -621,6 +778,7 @@ Il pavimento si somma a `[forze] tensione` col massimo dei due, e come quello va
 
 ## E5.6 Limiti noti
 
+- **I compiti senza bombe (0.87.0) sono due missioni e tre generi di tratto**, di cui uno, la presenza, non è usato da nessun foglio (§E5.3.12). La tabella delle distanze dice se e dove un radar ha visto, non perché. Un radar di tiro vi compare coi secondi di traccia, e più lontano del suo raggio a Pd 0,5. Un tratto non si ripete. Il «visto da chi non doveva» è una finestra d'orario. L'ascolto delle reti di riporto è racconto. L'autodifesa contro il solo fuoco dell'avversario non è provata nel volo. Lo scatto della radio suona solo per una stazione che si chiama POLIGONO.
 - **Il voto per gradino (0.86.0) giudica una parte delle regole.** Non l'identificazione, non l'autorizzazione, non le emissioni, non il getto (§E5.3.11). I bersagli non assegnati si contano senza sapere chi li ha rotti: uno distrutto da un'arma altrui durante il volo costerebbe lo stesso. La zona è un poligono per gli scoppi, non per la rotta. Un aereo perso vale già 1, quindi la riga «aereo perso oltre il confine» non cambia nessun voto: dice soltanto il perché. Il coefficiente non pesa su niente, perché non c'è una carriera.
 - **Nessun controllo d'integrità né versione** nei file di missione e nei codici: un file che il gioco legge entra
   anche se è stato scritto per altri dati; un codice valido con una cifra sbagliata è un'altra missione.
@@ -728,6 +886,8 @@ accelera di più; il replay di un volo con regole non standard non diverge.
 Senza prova propria: la carta del giorno (provata in `prove_autenticazione.cpp` per le regole del codice, non per la
 dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale), l'ordine della scheda con più di dieci file.
 
+**I compiti senza bombe (0.87.0)**, `engine/test/prove_compiti_087.cpp`, otto casi: (1) i due fogli si leggono, coi tratti, i gradini e i radar che il volo conosce, e il file scritto si rilegge uguale; (2) il giudice dei tratti: dentro e fuori tolleranza, il tratto che scade, il transito che non conta, la presenza sul punto e con la torretta; (3) il giudizio: l'autodifesa vale solo contro il fuoco dell'avversario, ciò che fa fallire un compito, la finestra (sui fatti scritti a mano); (4) le frasi della stazione stanno in due righe di sedici lettere, e la frase intera resta nel registro; (5) **nel volo**, «Poligono in casa» volata sui tratti: la tabella coincide con le battute dei radar, la stazione parla, e con la baia aperta la distanza cresce; (6) **nel volo**, «Misura»: la traccia compare al gradino di quota che il modello prevede, nessuno parla, sconfinare fa fallire; (7) una missione di prima non ha compiti ed è identica bit per bit a regola accesa e spenta, e la scheda coi due ordini nuovi; (8) dalla scheda in guerra fredda il carico è a baie vuote, e così si decolla dalla Sosna. I voli delle prove 5 e 6 sono del pilota dei tratti (`app/pilota_tratti.hpp`), partito in aria. I numeri misurati: «Poligono in casa», 963 s, quattro tratti validi, riuscita, voto 5; SNR-75 visto a 41,9 km di fronte e pulito, tenuto fino a 59 km di coda con la torretta, visto a 61,5 km di fronte a baia aperta, sempre in vista nella virata col ventre; P-37 dell'Inselsberg in vista dall'inizio d'ogni tratto (92 km nel primo); TPS-43E della Wasserkuppe a 138 km nel primo tratto, 19 battute su 23. «Misura», 344 s, tre tratti validi, riuscita, voto 5; TPS-43E: a 530 m 0 battute su 3 passaggi (visibile per 0 s), a 670 m 3 su 3 con la prima a 52 km (visibile per 26 s su 31), a 800 m 3 su 3 (31 s); tirando dritto 110 s dopo P3: sconfinato, fallita, voto 2, coi tre tratti validi. Il decollo a baie vuote: 22 400 kg, staccato a 17,3 s con la rotazione a 290 km/h, dopo 90 s a 3190 m sulla pista e 1070 km/h. In `prove_avvisi_hud.cpp` l'inventario degli avvisi ha sei frasi in più, quelle della stazione. Senza prova nel volo: l'autodifesa dopo il solo fuoco dei nostri; il divieto `caccia` e il divieto `foto` (provati sui fatti scritti a mano); un decollo a mano a baie vuote.
+
 **Il voto per gradino (0.86.0)**, `engine/test/prove_voto_086.cpp`, otto casi: la tabella delle penalità sui fatti scritti a mano, gradino per gradino (voto di base 5); le prove che contano a ogni gradino e il peso della tensione; la zona nei quattro fogli (i bersagli dentro, Francoforte, Magonza e Waldheide fuori, il foglio 2 entro 22 righe, il foglio riscritto e riletto uguale); **nel volo**, su «Cintura nord» ferma sulla pista con una KAB di prova fatta scoppiare dove serve e la missione interrotta a comando: lo stesso sgancio sui due HPI assegnati dà voto 1 in guerra fredda e in crisi e nessuna penalità a guerra iniziata; un colpo fuori zona in guerra limitata dà voto 1 e il passaggio detto per primo, e in guerra convenzionale niente; il TPS-43E della Wasserkuppe, non assegnato e dentro la zona, costa −1 in guerra limitata e niente in guerra convenzionale; una foto e una sagoma pesano 2, 2, 1, 0 ai quattro gradini; a regola spenta il voto è quello della 0.85; in crisi la tensione aggiunta pesa una volta e mezza e fa precipitare la crisi dove a regola spenta non la fa; il carico di serie e l'avviso. Il voto di base di quei voli è 2 (interrotti): il «voto pieno» sul bersaglio assegnato è provato come «nessuna penalità», e col 5 solo nella tabella.
 
 **Il gradino di conflitto (0.85.0)**, `engine/test/prove_conflitto.cpp`, otto casi: che cosa risponde ogni gradino; un foglio di prima letto dal solo `guerra`, `[conflitto]` letto e riscritto uguale, i fogli sbagliati rifiutati; le sei missioni riassegnate e l'ordine di ognuna entro 23 righe a ogni gradino ammesso; «Cintura nord» volata 15 s dal pilota di prova ai quattro gradini, con `guerra`, la tensione, `SchemaNato::livello` e `Protezione::livello` attesi, e il volo a regola spenta uguale bit per bit a quello in guerra fredda; «Porta aperta» uguale bit per bit a regola accesa e spenta; il nastro col gradino (formato 9), lo stesso nastro col gradino cambiato che diverge, un nastro «0.84.3» di «Cintura nord» che vola in pace e torna fedele, il formato 8 ancora letto; i codici della partita veloce di prima letti come prima; la scheda con la riga SITUAZIONE, il filtro, il minimo del mondo, il foglio delle regole.
@@ -738,10 +898,11 @@ dipendenza dal nome), `bersagli_teatro` per tipo (solo il totale), l'ordine dell
   (architettura: nucleo deterministico, riuso del generatore da 688).
 - Dossier 09 §1.3: la ricetta del determinismo, fra cui «turbolenza e guasti casuali dal generatore deterministico
   della missione, mai dall'orologio».
+- Dossier 35 §4 (misurare una bassa firma contro radar veri: il metodo, e il vuoto delle fonti sulla parte sovietica; volume 3, capitolo 3).
 - Dossier 23 §8.1 (tensione e prove), dossier 16 §6.7 (riparazioni), dossier 26 (base e autenticazione), dossier 05
   §3.2 e §10 (voto e norme dell'addestramento), dossier 25 §E1–§E3 (korobochka, finale).
 - Algoritmi pubblici: xoshiro256** e splitmix64 (Blackman e Vigna), FNV-1a (Fowler, Noll, Vo).
-- `engine/README.md`: «La missione e la vista esterna (nodo 6)», «La scelta della missione (nodo 26)», «Partita
+- `engine/README.md`: «Compiti senza bombe: «Poligono in casa» e «Misura» (nodo 87)», «La missione e la vista esterna (nodo 6)», «La scelta della missione (nodo 26)», «Partita
   veloce ed editor (nodo 64)», «L'editor cresce (0.70.0)», «L'addestramento e il volo libero (nodo 71)», «L'E-3 e gli
   esercizi (nodo 72)».
 - Volume 1: capitolo 12 (§12.1.1, §12.1.2, §12.5), capitolo 13, capitolo 14. Volume 2: E6 (il nastro), A1 (passo

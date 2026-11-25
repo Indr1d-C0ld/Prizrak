@@ -333,11 +333,21 @@ void ScenaMissione::pagina_sommario(Tela& t) {
         a14_.disegna(t, vx, vy - 7, std::to_string(m.voto()), tinta::MATITA_ROSSA, Allinea::centro);
         return;
     }
+    if (m.ha_compiti()) {
+        // 0.87: un compito senza bombe. I tratti al posto dei bersagli, e quanti radar hanno visto: la tabella sta alla pagina RADAR
+        int radar_visto = 0;
+        std::vector<std::string> visti;
+        for (const RigaDistanze& r : m.distanze())
+            if (r.visto() && std::find(visti.begin(), visti.end(), r.radar) == visti.end()) visti.push_back(r.radar), ++radar_visto;
+        scrivi(t, ax + 6, y, "Radar che hanno visto: " + std::to_string(radar_visto) + ".", 300);
+        scrivi(t, ax + 6, y + 14, m.riga_compiti(), 301);
+    } else {
     const auto sc = m.scarti_impatti(*volo_);
     std::string prec = "Bombe: " + std::to_string(volo_->impatti().size());
     for (std::size_t i = 0; i < sc.size(); ++i) prec += (i ? ", " : " a ") + numero(sc[i], 0) + (i + 1 == sc.size() ? " m" : "");
     scrivi(t, ax + 6, y, prec + ".", 300);
     scrivi(t, ax + 6, y + 14, dm_.nome_primari + " fuori uso " + std::to_string(m.primari_distrutti()) + " su " + std::to_string(m.primari_totali()) + "; radar " + std::to_string(m.secondari_distrutti()) + ".", 301);
+    }
     scrivi(t, ax + 6, y + 28, std::string("Esito: ") + nome_esito(m.esito()) + ".", 303);
     // 0.86: il coefficiente della sortita (U6): 1 con l'avversario di linea, 0 con regole di volo non standard. Oggi si mostra soltanto
     if (const auto& q = m.giudizio_del_gradino()) b7_.disegna(t, ax + 288, y + 30, std::string("COEFFICIENTE DELLA SORTITA ") + (q->coefficiente > 0.0 ? "1" : "0"), q->coefficiente > 0.0 ? tinta::S_NERO : tinta::MATITA_ROSSA, Allinea::destra);
@@ -536,7 +546,74 @@ void ScenaMissione::pagina_telemetria(Tela& t) {
     }
 }
 
+// 0.87 (regola compiti_087): la tabella delle distanze di scoperta. Per ogni tratto, quale radar ha visto, a che distanza, con che
+// configurazione. Viene dalle battute dei radar che il volo ha già (Missione::distanze): i numeri sono quelli del modello
+void ScenaMissione::pagina_distanze(Tela& t) {
+    ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
+    scrivi(t, 12, 26, "DISTANZE DI SCOPERTA", 6);
+    const Missione& m = *missione_;
+    const auto& tratti = m.dati().compiti.tratti;
+    b7_.disegna(t, 626, 30, "DISTANZE OBLIQUE DEL MODELLO, IN KM · «T» LA TRACCIA · IN ROSSO CHI NON È DEI NOSTRI", tinta::S_GRIGIO, Allinea::destra);
+    b7_.disegna(t, 12, 44, "RADAR", tinta::S_GRIGIO);
+    b7_.disegna(t, 190, 44, "VISTO   PRIMA  LONTANO  ULTIMA    T   COM'ERA L'AEREO ALLA PRIMA BATTUTA", tinta::S_GRIGIO);
+    const auto km = [](double metri) {
+        char b[16];
+        if (metri < 0.0) return std::string("    —");
+        std::snprintf(b, sizeof b, "%5.0f", metri / 1000.0);
+        return std::string(b);
+    };
+    int y = 56, numero = 0;
+    for (std::size_t k = 0; k < tratti.size(); ++k) {
+        if (!tratti[k].conta()) continue;
+        ++numero;
+        if (y > 418) break;
+        const auto& ris = m.compiti().risultati()[k];
+        const bool valido = ris.valida();
+        std::string testa = "TRATTO " + std::to_string(numero) + " · " + maiuscolo_it(tratti[k].nome);
+        if (!tratti[k].configurazione.empty()) testa += " · CHIESTO: " + maiuscolo_it(tratti[k].configurazione);
+        testa += !ris.fatta() ? " · NON VOLATO" : valido ? " · VALIDO" : ris.scaduta ? " · SCADUTO" : " · FUORI TOLLERANZA";
+        b7_.disegna(t, 12, y, testa, !ris.fatta() || !valido ? tinta::MATITA_ROSSA : tinta::S_NERO);
+        y += 10;
+        // le righe del tratto: prima il radar nominato dal foglio, poi chi ha visto, dal più lontano; chi non ha visto non si elenca
+        std::vector<const RigaDistanze*> righe;
+        const RigaDistanze* suo = m.distanza_del_tratto(static_cast<int>(k));
+        for (const RigaDistanze& r : m.distanze())
+            if (r.tratto == static_cast<int>(k) && &r != suo && r.visto()) righe.push_back(&r);
+        std::stable_sort(righe.begin(), righe.end(), [](const RigaDistanze* a, const RigaDistanze* b) { return a->massima_m > b->massima_m; });
+        if (suo) righe.insert(righe.begin(), suo);
+        constexpr std::size_t RIGHE_PER_TRATTO = 6;
+        for (std::size_t i = 0; i < righe.size() && i < RIGHE_PER_TRATTO && y <= 424; ++i) {
+            const RigaDistanze& r = *righe[i];
+            std::string nome = maiuscolo_it(r.radar);
+            while (b7_.misura(nome) > 172 && nome.size() > 4) nome.pop_back();
+            b7_.disegna(t, 18, y, nome, r.est ? tinta::S_NERO : tinta::MATITA_ROSSA);
+            char q[96];
+            if (r.inseguimento) std::snprintf(q, sizeof q, "%4.0f S", r.tenuto_s);
+            else std::snprintf(q, sizeof q, "%2d/%-2d", std::min(r.battute, 99), std::min(r.passaggi, 99));
+            std::string riga = std::string(q) + "  " + km(r.prima_m) + "    " + km(r.massima_m) + "   " + km(r.ultima_m) + " " + km(r.traccia_m);
+            b7_.disegna(t, 190, y, riga, tinta::S_NERO);
+            if (r.visto()) {
+                // nella colonna la frase intera non ci sta: le stesse parole, accorciate
+                std::string com = r.configurazione();
+                for (const auto& [lunga, corta] : {std::pair<const char*, const char*>{"baia chiusa", "baia ch."}, {"baia aperta", "baia ap."}, {"torretta", "torr."}, {"di tre quarti in coda", "3/4 di coda"}})
+                    if (const std::size_t p = com.find(lunga); p != std::string::npos) com.replace(p, std::string(lunga).size(), corta);
+                com = maiuscolo_it(com);
+                while (b7_.misura(com) > 232 && com.size() > 4) com.pop_back();
+                b7_.disegna(t, 394, y, com, tinta::GRAFITE);
+            } else b7_.disegna(t, 394, y, "NON HA VISTO", tinta::S_GRIGIO);
+            y += 10;
+        }
+        if (righe.size() > RIGHE_PER_TRATTO && y <= 424) b7_.disegna(t, 18, y, "E ALTRI " + std::to_string(righe.size() - RIGHE_PER_TRATTO) + " RADAR HANNO VISTO", tinta::S_GRIGIO), y += 10;
+        if (righe.empty() && y <= 424) b7_.disegna(t, 18, y, "NESSUN RADAR HA VISTO", tinta::S_GRIGIO), y += 10;
+        y += 4;
+    }
+}
+
 void ScenaMissione::pagina_radar(Tela& t) {
+    if (missione_->ha_compiti()) {
+        pagina_distanze(t);
+        return;
+    }
     ombra_e_foglio(t, 6, 22, 628, 412, tinta::FOGLIO + 13);
     scrivi(t, 12, 26, "CHI TI HA VISTO", 6);
     const DifesaAerea* d = volo_->difesa();

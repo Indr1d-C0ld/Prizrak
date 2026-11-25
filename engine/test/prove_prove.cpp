@@ -349,7 +349,7 @@ TEST_CASE("pace: le missioni sono da negare, solo Porta aperta è guerra; le arm
         CHECK(g == (e.path().stem() == "porta_aperta"));
     }
     CHECK(guerra == 1);
-    CHECK(pace == 5);
+    CHECK(pace == 7);   // dalla 0.87 anche «Poligono in casa» e «Misura», che in pace ci stanno davvero
     // la soglia dipende dalla tensione: ci si arriva, e allora tutto chiude
     CHECK(std::string(nome_tensione(0.1)) == "calma");
     CHECK(std::string(nome_tensione(TENSIONE_GUERRA)) == "guerra");

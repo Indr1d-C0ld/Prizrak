@@ -8,6 +8,7 @@
 #define TOML_EXCEPTIONS 1
 #include "toml.hpp"
 
+#include "caccia.hpp"
 #include "nucleo/terreno.hpp"
 #include "volo_prova.hpp"
 
@@ -159,6 +160,60 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
     d.sommario = t["sommario"].value_or(std::string{});
     d.carta = t["carta"].value_or(d.carta);
     d.difficolta = t["difficolta"].value_or(std::string{});
+    // una fase d'esercizio o un tratto d'un compito: lo stesso lettore (nodo 71; dal nodo 87 i tratti hanno in più genere, radar, raggio, tempo)
+    const auto leggi_fase = [&](const toml::table& q, bool tratto) {
+        const char* cosa_e = tratto ? "tratto" : "fase";
+        FaseEsercizio f;
+        f.nome = q["nome"].value_or(std::string{"?"});
+        f.compito = q["compito"].value_or(f.nome);
+        const std::string fine = q["fine"].value_or(std::string{});
+        if (!FaseEsercizio::da_nome(fine, f.fine)) errore(p, std::string(cosa_e) + " «" + f.nome + "»: fine «" + fine + "» sconosciuta");
+        f.valore = q["valore"].value_or(0.0);
+        f.punto = q["punto"].value_or(std::string{});
+        f.guasto = q["guasto"].value_or(std::string{});
+        if (!f.guasto.empty() && f.guasto != "motore_sinistro" && f.guasto != "motore_destro" && f.guasto != "doppler") errore(p, std::string(cosa_e) + " «" + f.nome + "»: guasto «" + f.guasto + "» sconosciuto");
+        if (!f.punto.empty() && std::none_of(d.rotta.begin(), d.rotta.end(), [&](const PuntoRotta& r) { return r.nome == f.punto; }))
+            errore(p, std::string(cosa_e) + " «" + f.nome + "»: manca il punto «" + f.punto + "» nella rotta");
+        if (tratto) {
+            const std::string genere = q["genere"].value_or(std::string{"transito"});
+            if (genere == "misura") f.genere = FaseEsercizio::Genere::misura;
+            else if (genere == "presenza") f.genere = FaseEsercizio::Genere::presenza;
+            else if (genere == "transito") f.genere = FaseEsercizio::Genere::transito;
+            else errore(p, "tratto «" + f.nome + "»: genere «" + genere + "» sconosciuto (misura, presenza, transito)");
+            f.radar = q["radar"].value_or(std::string{});
+            f.configurazione = q["configurazione"].value_or(std::string{});
+            f.raggio_m = q["raggio_m"].value_or(0.0);
+            f.torretta = q["torretta"].value_or(false);
+            f.entro_s = q["entro_s"].value_or(0.0);
+            if (f.genere == FaseEsercizio::Genere::presenza && (f.fine != FaseEsercizio::Fine::presenza || f.punto.empty() || f.valore <= 0.0))
+                errore(p, "tratto «" + f.nome + "»: la presenza vuole fine = \"presenza\", un punto e i secondi in «valore»");
+        }
+        if ((f.fine == FaseEsercizio::Fine::presenza || f.fine == FaseEsercizio::Fine::entro_radar || f.fine == FaseEsercizio::Fine::oltre_radar) && !tratto)
+            errore(p, "fase «" + f.nome + "»: fine «" + fine + "» vale solo nei tratti dei [compiti]");
+        if ((f.fine == FaseEsercizio::Fine::entro_radar || f.fine == FaseEsercizio::Fine::oltre_radar) && f.radar.empty()) errore(p, "tratto «" + f.nome + "»: fine «" + fine + "» senza il «radar» del tratto");
+        if (const auto* ms = q["misure"].as_array())
+            for (const auto& mn : *ms) {
+                const auto* mt = mn.as_table();
+                if (!mt) continue;
+                MisuraEsercizio m;
+                const std::string cosa = (*mt)["cosa"].value_or(std::string{});
+                if (!MisuraEsercizio::da_nome(cosa, m.cosa)) errore(p, std::string(cosa_e) + " «" + f.nome + "»: misura «" + cosa + "» sconosciuta");
+                m.valore = (*mt)["valore"].value_or(0.0);
+                m.dopo_s = (*mt)["dopo_s"].value_or(0.0);
+                const auto* so = (*mt)["soglie"].as_array();
+                // in un tratto basta la tolleranza: dentro vale, fuori no (le tre soglie uguali)
+                if (const auto tol = (*mt)["tolleranza"].value<double>(); tratto && tol && !so) m.soglie = {*tol, *tol, *tol};
+                else {
+                    if (!so || so->size() != 3) errore(p, std::string(cosa_e) + " «" + f.nome + "», misura «" + cosa + "»: le soglie sono tre");
+                    for (std::size_t i = 0; i < 3; ++i) m.soglie[i] = (*so)[i].value_or(0.0);
+                }
+                if (!tratto && (MisuraEsercizio::del_radar(m.cosa) || m.cosa == MisuraEsercizio::Cosa::baie_chiuse || m.cosa == MisuraEsercizio::Cosa::torretta_dentro || m.cosa == MisuraEsercizio::Cosa::iff_acceso))
+                    errore(p, "fase «" + f.nome + "», misura «" + cosa + "»: vale solo nei tratti dei [compiti]");
+                if (MisuraEsercizio::del_radar(m.cosa) && f.radar.empty()) errore(p, std::string(cosa_e) + " «" + f.nome + "», misura «" + cosa + "»: manca il «radar» del tratto");
+                f.misure.push_back(m);
+            }
+        return f;
+    };
     if (const auto* e = t["esercizio"].as_table()) {
         // l'addestramento (nodo 71): le fasi, con quel che le chiude e le misure da tenere
         DatiEsercizio& x = d.esercizio;
@@ -171,39 +226,29 @@ DatiMissione DatiMissione::carica(const std::string& p, const Terreno& terreno) 
             terreno.metri(x.zona_lat, x.zona_lon, x.zona_x, x.zona_y);
         }
         if (const auto* fs = (*e)["fase"].as_array())
-            for (const auto& n : *fs) {
-                const auto* q = n.as_table();
-                if (!q) continue;
-                FaseEsercizio f;
-                f.nome = (*q)["nome"].value_or(std::string{"?"});
-                f.compito = (*q)["compito"].value_or(f.nome);
-                const std::string fine = (*q)["fine"].value_or(std::string{});
-                if (!FaseEsercizio::da_nome(fine, f.fine)) errore(p, "fase «" + f.nome + "»: fine «" + fine + "» sconosciuta");
-                f.valore = (*q)["valore"].value_or(0.0);
-                f.punto = (*q)["punto"].value_or(std::string{});
-                f.guasto = (*q)["guasto"].value_or(std::string{});
-                if (!f.guasto.empty() && f.guasto != "motore_sinistro" && f.guasto != "motore_destro" && f.guasto != "doppler") errore(p, "fase «" + f.nome + "»: guasto «" + f.guasto + "» sconosciuto");
-                if (!f.punto.empty() && std::none_of(d.rotta.begin(), d.rotta.end(), [&](const PuntoRotta& r) { return r.nome == f.punto; }))
-                    errore(p, "fase «" + f.nome + "»: manca il punto «" + f.punto + "» nella rotta");
-                if (const auto* ms = (*q)["misure"].as_array())
-                    for (const auto& mn : *ms) {
-                        const auto* mt = mn.as_table();
-                        if (!mt) continue;
-                        MisuraEsercizio m;
-                        const std::string cosa = (*mt)["cosa"].value_or(std::string{});
-                        if (!MisuraEsercizio::da_nome(cosa, m.cosa)) errore(p, "fase «" + f.nome + "»: misura «" + cosa + "» sconosciuta");
-                        m.valore = (*mt)["valore"].value_or(0.0);
-                        m.dopo_s = (*mt)["dopo_s"].value_or(0.0);
-                        const auto* so = (*mt)["soglie"].as_array();
-                        if (!so || so->size() != 3) errore(p, "fase «" + f.nome + "», misura «" + cosa + "»: le soglie sono tre");
-                        for (std::size_t i = 0; i < 3; ++i) m.soglie[i] = (*so)[i].value_or(0.0);
-                        f.misure.push_back(m);
-                    }
-                x.fasi.push_back(std::move(f));
-            }
+            for (const auto& n : *fs)
+                if (const auto* q = n.as_table()) x.fasi.push_back(leggi_fase(*q, false));
         if (!x.libero && x.fasi.empty()) errore(p, "[esercizio] senza fasi né «libero»");
     }
-    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty() && !d.esercizio.attivo()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo» o «punto»");
+    if (const auto* c = t["compiti"].as_table()) {
+        // i compiti senza bombe (nodo 87): i tratti, chi parla alla radio, e ciò che fa fallire comunque
+        DatiCompiti& x = d.compiti;
+        x.stazione = (*c)["stazione"].value_or(std::string{});
+        x.corridoio_m = std::clamp((*c)["corridoio_km"].value_or(0.0), 0.0, 60.0) * 1000.0;
+        for (const std::string& k : stringhe(c->get("fallisce"))) {
+            if (k == "sconfinamento") x.senza_sconfinare = true;
+            else if (k == "caccia") x.senza_caccia = true;
+            else if (k == "foto") x.senza_foto = true;
+            else errore(p, "[compiti] fallisce: «" + k + "» sconosciuto (sconfinamento, caccia, foto)");
+        }
+        if (const auto* ts = (*c)["tratto"].as_array())
+            for (const auto& n : *ts)
+                if (const auto* q = n.as_table()) x.tratti.push_back(leggi_fase(*q, true));
+        if (x.chiesti() == 0) errore(p, "[compiti] senza tratti di misura o di presenza");
+        if (d.esercizio.attivo()) errore(p, "[compiti] ed [esercizio] nello stesso foglio");
+        if (d.nome_primari == "HPI") d.nome_primari = "Tratti";
+    }
+    if (d.primari.empty() && d.colonna.empty() && d.punto_raggio_m <= 0.0 && d.luogo.empty() && !d.esercizio.attivo() && !d.compiti.attivo()) errore(p, "[obiettivi] senza «primari», «colonna», «luogo» o «punto»");
     if (const auto* b = t["briefing"].as_table()) {
         d.timbro = (*b)["timbro"].value_or(std::string{});
         d.esemplare = (*b)["esemplare"].value_or(std::string{});
@@ -299,6 +344,158 @@ std::string DatiMissione::orologio(double t) const {
     char b[16];
     std::snprintf(b, sizeof b, "%02d:%02d:%02d", s / 3600 % 24, s / 60 % 60, s % 60);
     return b;
+}
+
+namespace {
+DatiEsercizio esercizio_dei_compiti(const DatiCompiti& c) {
+    DatiEsercizio e;
+    e.fasi = c.tratti;
+    return e;
+}
+double gradi_fra(double a, double b) { return std::remainder(a - b, 360.0); }
+}  // namespace
+
+Missione::Missione(DatiMissione d) : d_(std::move(d)), esercizio_(d_.esercizio, d_.rotta, d_.raggio_punto_m), compiti_(esercizio_dei_compiti(d_.compiti), d_.rotta, d_.raggio_punto_m) {}
+
+std::string RigaDistanze::configurazione() const {
+    std::string r = baia_aperta ? "baia aperta" : "baia chiusa";
+    r += torretta_fuori ? ", torretta fuori" : ", torretta dentro";
+    const double a = std::abs(aspetto);
+    r += a < 30.0 ? ", di fronte" : a < 60.0 ? ", di sbieco" : a <= 120.0 ? ", al traverso" : a <= 150.0 ? ", di tre quarti in coda" : ", di coda";
+    if (ventre >= 20.0) r += ", col ventre";
+    else if (ventre <= -20.0) r += ", col dorso";
+    if (iff) r += ", IFF acceso";
+    return r;
+}
+
+int Missione::tratti_validi() const {
+    int n = 0;
+    const auto& tratti = d_.compiti.tratti;
+    for (std::size_t k = 0; k < tratti.size() && k < compiti_.risultati().size(); ++k) n += tratti[k].conta() && compiti_.risultati()[k].valida();
+    return n;
+}
+
+const RigaDistanze* Missione::distanza_del_tratto(int tratto) const {
+    if (tratto < 0 || tratto >= static_cast<int>(d_.compiti.tratti.size())) return nullptr;
+    const std::string& radar = d_.compiti.tratti[static_cast<std::size_t>(tratto)].radar;
+    if (radar.empty()) return nullptr;
+    for (const RigaDistanze& r : distanze_)
+        if (r.tratto == tratto && r.radar.find(radar) != std::string::npos) return &r;
+    return nullptr;
+}
+
+std::string Missione::riga_compiti() const {
+    return "Tratti validi " + std::to_string(tratti_validi()) + " su " + std::to_string(tratti_chiesti()) + ".";
+}
+
+// Le battute dei radar sul tratto in corso (nodo 87). Si legge ciò che i radar tengono già: la storia dei passaggi del fascio per quelli che
+// girano, la traccia tenuta per quelli di tiro (che valutano a ogni passo, e la loro storia si riempie in pochi minuti). Niente di qui tocca il volo
+void Missione::registra_distanze(const VoloProva& v, int tratto, double dt) {
+    const auto& tratti = d_.compiti.tratti;
+    const bool attivo = tratto >= 0 && tratto < static_cast<int>(tratti.size()) && tratti[static_cast<std::size_t>(tratto)].conta() && compiti_.risultati()[static_cast<std::size_t>(tratto)].inizio >= 0.0;
+    if (!attivo) {
+        tratto_registrato_ = -1;
+        return;
+    }
+    const auto& s = v.aereo().stato();
+    const bool nuovo = tratto != tratto_registrato_;
+    tratto_registrato_ = tratto;
+    for (const VoloProva::RadarDelVolo& q : v.radar_del_volo()) {
+        const std::vector<Passaggio>& storia = q.radar->storia(1);
+        auto [dove, appena] = radar_letti_.try_emplace(q.radar);
+        LettoRadar& letto = dove->second;
+        if (nuovo || appena || letto.letti > storia.size()) letto.letti = storia.size();   // ciò che è successo prima del tratto non è suo
+        const bool traccia = q.radar->traccia(1);
+        const std::size_t da = letto.letti;
+        letto.letti = storia.size();
+        if (!q.inseguimento && da == storia.size()) continue;   // un radar che gira ha una riga dal suo primo passaggio nel tratto; uno di tiro dal primo passo
+        auto [riga, nuova] = riga_di_.try_emplace({tratto, q.radar}, distanze_.size());
+        if (nuova) {
+            RigaDistanze r;
+            r.tratto = tratto, r.radar = q.nome, r.tipo = q.radar->dati().nome, r.est = q.est, r.inseguimento = q.inseguimento;
+            distanze_.push_back(std::move(r));
+        }
+        RigaDistanze& r = distanze_[riga->second];
+        const double dx = q.radar->x() - s.x, dy = q.radar->y() - s.y, dz = q.radar->z() - s.z, dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+        const auto visto = [&](double distanza) {
+            ++r.battute;
+            if (r.prima_m < 0.0) {
+                r.prima_m = distanza, r.t_prima = t_;
+                r.dall_inizio = r.passaggi == 1;
+                r.baia_aperta = v.baie_aperte() || v.baie_in_moto(), r.torretta_fuori = v.torretta_fuori(), r.iff = v.iff_risponde();
+                const double da_prua = gradi_fra(std::atan2(dx, dy) * 180.0 / 3.14159265358979, v.aereo().prua());
+                r.aspetto = std::abs(da_prua);
+                r.ventre = da_prua >= 0.0 ? -v.aereo().rollio() : v.aereo().rollio();
+            }
+            r.ultima_m = distanza, r.massima_m = std::max(r.massima_m, distanza);
+        };
+        if (q.inseguimento) {
+            // un radar di tiro: tiene o non tiene, a ogni passo
+            ++r.passaggi;
+            if (traccia) r.tenuto_s += dt, visto(dist);
+            r.fino_alla_fine = traccia;
+        } else {
+            for (std::size_t i = da; i < storia.size(); ++i) {
+                ++r.passaggi;
+                if (storia[i].scoperto) visto(storia[i].distanza);
+                r.fino_alla_fine = storia[i].scoperto;
+            }
+        }
+        if (traccia && r.traccia_m < 0.0) r.traccia_m = dist;
+    }
+}
+
+// Ciò che la stazione dice del tratto appena chiuso: se il radar del tratto ha visto, a che distanza, con che radar. Procedurale e corta: sul
+// vetro sta in due righe (app/avvisi_hud.cpp), nel registro per intero
+std::string Missione::frase_del_tratto(int tratto) const {
+    const auto& f = d_.compiti.tratti[static_cast<std::size_t>(tratto)];
+    if (d_.compiti.stazione.empty() || f.genere != FaseEsercizio::Genere::misura || f.radar.empty()) return {};
+    int numero = 0;
+    for (int k = 0; k <= tratto; ++k) numero += d_.compiti.tratti[static_cast<std::size_t>(k)].conta();
+    const RigaDistanze* r = distanza_del_tratto(tratto);
+    const std::string testa = d_.compiti.stazione + ": TRATTO " + std::to_string(numero) + ", ";
+    const auto km = [](double m) { return std::to_string(static_cast<int>(std::lround(m / 1000.0))); };
+    std::string tipo = r ? r->tipo : f.radar;
+    if (!r) {
+        // il radar non ha avuto nemmeno un passaggio del fascio: il nome è quello del foglio, l'ultima parola («Seebergen SNR-75» → «SNR-75»)
+        if (const std::size_t sp = tipo.rfind(' '); sp != std::string::npos) tipo = tipo.substr(sp + 1);
+    }
+    if (!r || !r->visto()) return testa + "NON VISTO DA " + tipo;
+    if (r->dall_inizio && r->fino_alla_fine) return testa + "SEMPRE IN VISTA DA " + tipo;
+    if (r->dall_inizio) return testa + "IN VISTA FINO A " + km(r->ultima_m) + " KM DA " + tipo;
+    return testa + "VISTO A " + km(r->prima_m) + " KM DA " + tipo;
+}
+
+void Missione::passo_compiti(const VoloProva& v, double dt) {
+    const auto& tratti = d_.compiti.tratti;
+    const auto& s = v.aereo().stato();
+    if (passi_ % 60 == 1) {
+        // lo sconfinamento: a ovest del confine interno, anche per un momento
+        if (d_.compiti.senza_sconfinare && !sconfinato_ && !v.a_est_del_confine(s.x, s.y)) {
+            sconfinato_ = true;
+            evento("sconfinato: a ovest del confine interno");
+        }
+        // i caccia dell'altra parte in aria per una traccia del Prizrak
+        if (const ReazioneAerea* r = v.reazione())
+            for (const auto& c : r->caccia())
+                if (!c->patto && c->fase != ReazioneAerea::Fase::in_attesa && c->pratica >= 0 && r->per_il_prizrak(c->pratica)) {
+                    if (caccia_avversari_s_ <= 0.0) evento("caccia dell'altra parte in aria per una traccia");
+                    caccia_avversari_s_ += 1.0;
+                    break;
+                }
+    }
+    const int prima = compiti_.fase();
+    registra_distanze(v, prima, dt);   // prima del giudice: l'ultimo passo del tratto è ancora suo
+    compiti_.passo(v, t_);
+    if (compiti_.fase() <= prima) return;
+    const auto k = static_cast<std::size_t>(prima);
+    const auto& r = compiti_.risultati()[k];
+    if (tratti[k].conta()) {
+        int numero = 0;
+        for (std::size_t i = 0; i <= k; ++i) numero += tratti[i].conta();
+        evento("tratto " + std::to_string(numero) + ", " + tratti[k].nome + (r.valida() ? ": valido" : r.scaduta ? ": scaduto, non vale" : ": fuori tolleranza, non vale"));
+        frase_ = frase_del_tratto(prima);
+    }
 }
 
 void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
@@ -568,7 +765,10 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
                 ++sd;
             }
         }
-        if (!d_.colonna.empty() && v.colonne()) {
+        if (compiti_.attivo()) {
+            // nodo 87: l'obiettivo sono i tratti. Chiesti e validi stanno al posto dei bersagli da distruggere e distrutti
+            pt = tratti_chiesti(), pd = tratti_validi();
+        } else if (!d_.colonna.empty() && v.colonne()) {
             pt = d_.mezzi, pd = 0;
             for (std::size_t k = 0; k < v.colonne()->mezzi().size(); ++k) {
                 const auto& m = v.colonne()->mezzi()[k];
@@ -588,9 +788,11 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         secondari_distrutti_ = sd;
         if (pt > 0 && pd == pt && t_primari_ < 0.0) {
             t_primari_ = t_;
-            evento(t_ <= d_.finestra_s ? "obiettivi primari distrutti nella finestra" : "obiettivi primari distrutti, fuori finestra");
+            if (compiti_.attivo()) evento(t_ <= d_.finestra_s ? "tutti i tratti validi, nella finestra" : "tutti i tratti validi, fuori finestra");
+            else evento(t_ <= d_.finestra_s ? "obiettivi primari distrutti nella finestra" : "obiettivi primari distrutti, fuori finestra");
         }
     }
+    if (compiti_.attivo()) passo_compiti(v, dt);   // nodo 87: i tratti, le battute dei radar, ciò che l'ordine vietava
     danni_ = v.danni();
     scia_s_ = v.scia_s();
     civili_colpiti_ = v.conteggio_mondo().civili;
@@ -645,7 +847,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
     } else if (esercizio_.compiuto() && fine_pendente_ == FineMissione::in_corso) {
         fine_ = FineMissione::rientro;
         evento("esercizio compiuto");
-    } else if (!d_.atterra && fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0) &&
+    } else if (!d_.atterra && fine_pendente_ == FineMissione::in_corso && (b_passato_ || primari_distrutti_ > 0 || compiti_.compiuto()) &&
         std::hypot(u.x - s.x, u.y - s.y) < d_.raggio_uscita_m) {
         fine_ = FineMissione::rientro;
         evento("rientro oltre il punto " + u.nome);
@@ -656,7 +858,7 @@ void Missione::passo(const VoloProva& v, double dt, bool interrompi) {
         evento("missione interrotta");
     } else if (fine_pendente_ == FineMissione::in_corso && v.distanza_limite() <= 0.0) {
         // Oltre il limite la missione finisce. A est si è dalla nostra parte del confine: dopo il bersaglio è un rientro
-        if ((b_passato_ || primari_distrutti_ > 0) && s.x >= v.terreno().est()) {
+        if ((b_passato_ || primari_distrutti_ > 0 || compiti_.compiuto()) && s.x >= v.terreno().est()) {
             fine_ = FineMissione::rientro;
             evento("rientro oltre il limite est");
         } else {
@@ -676,6 +878,7 @@ EsitoMissione Missione::esito() const {
     // l'addestramento: riuscito se compiuto col 3 almeno; il volo libero, se si torna alla Sosna
     if (esercizio_.libero()) return fine_ == FineMissione::rientro ? EsitoMissione::riuscita : EsitoMissione::parziale;
     if (esercizio_.attivo()) return esercizio_.compiuto() && voto() >= 3 ? EsitoMissione::riuscita : esercizio_.fase() > 0 ? EsitoMissione::parziale : EsitoMissione::fallita;
+    if (giudizio_ && giudizio_->compito_fallito) return EsitoMissione::fallita;   // 0.87: un compito senza bombe con un fatto che l'ordine vietava
     if (primari_totali_ > 0 && primari_distrutti_ == primari_totali_ && t_primari_ <= d_.finestra_s && fine_ == FineMissione::rientro)
         return EsitoMissione::riuscita;
     if (giudizio_ && giudizio_->finestra_fallita) return EsitoMissione::fallita;   // 0.86: in guerra convenzionale l'ondata dipendeva dalla finestra
@@ -690,10 +893,11 @@ int Missione::penalita_civili(int civili, int protetti) {
     return std::min(p, 3);
 }
 
-int Missione::voto_base(bool finestra_fallisce) const {
+int Missione::voto_base(bool finestra_fallisce, bool compito_fallito) const {
     // la scala sovietica dei voti: 5 ottimo … 1 pessimo (PROPOSTA DI GIOCO)
     EsitoMissione e = esito();
     if (finestra_fallisce && e == EsitoMissione::parziale) e = EsitoMissione::fallita;
+    if (compito_fallito && (e == EsitoMissione::riuscita || e == EsitoMissione::parziale)) e = EsitoMissione::fallita;
     switch (e) {
         case EsitoMissione::riuscita: return danni_ == 0 ? 5 : 4;
         case EsitoMissione::parziale: return fine_ == FineMissione::rientro ? 3 : 2;
@@ -788,6 +992,16 @@ std::vector<std::string> Missione::osservazioni() const {
         if (o.size() < 3 && e.radar.rfind("E-3", 0) == 0 && e.secondi > 30.0)
             o.push_back("L'" + e.radar + " ti ha avuto in traccia per " + std::to_string(static_cast<int>(e.secondi)) + " s: di fianco, o di fronte.");
     if (ritardo_pi_ && o.size() < 2) o.push_back("Ritardo al PI.");
+    if (compiti_.attivo()) {
+        // nodo 87: i tratti che non valgono, coi loro nomi
+        std::string no;
+        int quanti = 0;
+        for (std::size_t k = 0; k < d_.compiti.tratti.size(); ++k)
+            if (d_.compiti.tratti[k].conta() && !compiti_.risultati()[k].valida()) no += (quanti++ ? ", " : "") + d_.compiti.tratti[k].nome;
+        if (quanti > 0) o.push_back((quanti == 1 ? "Un tratto non vale: " : std::to_string(quanti) + " tratti non valgono: ") + no + ".");
+        if (o.empty()) o.push_back(esito() == EsitoMissione::riuscita ? "Esecuzione pulita." : "Tratti validi, missione non chiusa.");
+        return o;
+    }
     if (o.size() < 2 && primari_distrutti_ > 0 && primari_distrutti_ < primari_totali_)
         o.push_back(d_.nome_primari == "HPI" ? "Un HPI resta: ripassare." : "L'obiettivo resta a metà: ripassare.");
     if (o.empty()) o.push_back(esito() == EsitoMissione::riuscita ? "Esecuzione pulita." : "Bersaglio non colpito.");
@@ -908,6 +1122,32 @@ std::string DatiMissione::in_toml() const {
             for (const auto& m : f.misure) {
                 t += "  { cosa = " + tra_virgolette(MisuraEsercizio::nome_file(m.cosa)) + ", valore = " + numero(m.valore) + ", soglie = [" + numero(m.soglie[0]) + ", " + numero(m.soglie[1]) + ", " + numero(m.soglie[2]) + "], dopo_s = " + numero(m.dopo_s) + " },\n";
             }
+            t += "]\n";
+        }
+    }
+    if (compiti.attivo()) {
+        const DatiCompiti& x = compiti;
+        std::vector<std::string> fal;
+        if (x.senza_sconfinare) fal.push_back("sconfinamento");
+        if (x.senza_caccia) fal.push_back("caccia");
+        if (x.senza_foto) fal.push_back("foto");
+        t += "\n[compiti]\n";
+        if (!x.stazione.empty()) t += "stazione = " + tra_virgolette(x.stazione) + "\n";
+        if (x.corridoio_m > 0.0) t += "corridoio_km = " + numero(x.corridoio_m / 1000.0) + "\n";
+        if (!fal.empty()) t += "fallisce = " + elenco(fal) + "\n";
+        for (const auto& f : x.tratti) {
+            t += "\n[[compiti.tratto]]\nnome = " + tra_virgolette(f.nome) + "\ncompito = " + tra_virgolette(f.compito) + "\ngenere = " +
+                 tra_virgolette(f.genere == FaseEsercizio::Genere::misura ? "misura" : f.genere == FaseEsercizio::Genere::presenza ? "presenza" : "transito") + "\nfine = " +
+                 tra_virgolette(FaseEsercizio::nome_fine(f.fine)) + "\nvalore = " + numero(f.valore) + "\n";
+            if (!f.punto.empty()) t += "punto = " + tra_virgolette(f.punto) + "\n";
+            if (!f.radar.empty()) t += "radar = " + tra_virgolette(f.radar) + "\n";
+            if (!f.configurazione.empty()) t += "configurazione = " + tra_virgolette(f.configurazione) + "\n";
+            if (f.raggio_m > 0.0) t += "raggio_m = " + numero(f.raggio_m) + "\n";
+            if (f.torretta) t += "torretta = true\n";
+            if (f.entro_s > 0.0) t += "entro_s = " + numero(f.entro_s) + "\n";
+            t += "misure = [\n";
+            for (const auto& m : f.misure)
+                t += "  { cosa = " + tra_virgolette(MisuraEsercizio::nome_file(m.cosa)) + ", valore = " + numero(m.valore) + ", soglie = [" + numero(m.soglie[0]) + ", " + numero(m.soglie[1]) + ", " + numero(m.soglie[2]) + "], dopo_s = " + numero(m.dopo_s) + " },\n";
             t += "]\n";
         }
     }

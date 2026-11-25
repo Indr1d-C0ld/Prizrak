@@ -86,8 +86,9 @@ quote in metri sul terreno, tempi in secondi dalla partenza.
 | `[obiettivi]` | Che cosa va distrutto e in quanto tempo: sotto |
 | `[briefing]` | `timbro`, `esemplare`, `protocollo`, `foto`, e `righe`: il testo dell'ordine, al più 32 caratteri per riga, coi segnaposto `{ordine}`, `{data}`, `{ora}`, `{finestra}`, `{codice}` |
 | `[esercizio]` | Solo per gli esercizi: capitolo 13, §13.6 |
+| `[compiti]` | *Dalla 0.87.0.* I compiti senza bombe (capitolo 12, §12.1.8): `stazione` (chi parla per radio dopo ogni tratto di misura; senza, nessuno), `corridoio_km` (quanto è largo per parte il piano della sortita attorno alla rotta; senza, i 15 km di sempre), `fallisce` (un elenco fra `sconfinamento`, `caccia`, `foto`), e un blocco `[[compiti.tratto]]` per tratto: come una fase d'esercizio (capitolo 13, §13.6), con in più `genere` (`misura`, `presenza`, `transito`), `radar`, `configurazione`, `entro_s`, e una sola `tolleranza` per misura al posto delle tre soglie. Tutte le chiavi sono nel volume 2, §E5.3.12. Un foglio coi compiti non ha bisogno di `primari`; `[compiti]` ed `[esercizio]` insieme sono un errore. **L'editor conserva la sezione quando salva, ma non la mostra e non la cambia**: si scrive a mano, partendo da `data/missioni/poligono_in_casa.toml` |
 
-**Gli obiettivi.** Uno di questi modi, e il gioco rifiuta il file se non ce n'è nessuno:
+**Gli obiettivi.** Uno di questi modi, e il gioco rifiuta il file se non ce n'è nessuno (salvo che abbia `[compiti]`, dalla 0.87.0: allora l'obiettivo sono i tratti):
 
 | Chiave | Che cosa |
 |---|---|

@@ -40,6 +40,11 @@ struct FattiVolo {
     bool perso_oltre_confine = false;
     // le regole di volo di serie (RegoleVolo::standard): se no il coefficiente della sortita è zero
     bool regole_standard = true;
+    // 0.87 (regola compiti_087, D67): quando è partita la prima arma in aria avevano sparato solo i nostri. Non è autodifesa: si dice soltanto
+    bool fuoco_solo_dei_nostri = false;
+    // 0.87: un compito senza bombe (i tratti al posto dei bersagli), e i fatti che l'ordine vietava e che lo fanno fallire comunque
+    bool compiti = false;
+    bool sconfinato = false, caccia_in_aria = false, foto = false;
 };
 
 struct Penalita {
@@ -55,6 +60,7 @@ struct Giudizio {
     int voto_base = 0, voto = 0;
     std::vector<Penalita> penalita;
     bool finestra_fallita = false;     // in guerra convenzionale la finestra mancata fa fallita la missione
+    bool compito_fallito = false;      // 0.87: un compito senza bombe fallito per un fatto che l'ordine vietava (sconfinamento, caccia in aria, una foto)
     // Il passaggio di gradino per colpa nostra (§3.6): generalizza la «guerra scatenata». Il voto è 1, e il debriefing lo dice per primo
     bool passaggio = false;
     std::string passaggio_testo;

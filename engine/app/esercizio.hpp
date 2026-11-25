@@ -27,14 +27,21 @@ struct MisuraEsercizio {
     // fuori_corridoio, configurazione (baie aperte o torretta fuori). Gradi: aspetto_awacs, l'angolo fra la prua e la linea verso l'E-3 più vicino,
     // da 0 (di fronte o di coda) a 90 (al traverso). Alla fine della fase: errore_nav (dell'inerziale, m), scarto_bomba (dall'ultimo impatto al punto
     // della fase, m). dbz: la pioggia del radar meteo dove si vola
+    // Dal nodo 87 (i compiti delle missioni, regola compiti_087), rispetto al radar nominato dal tratto. distanza_radar: metri in pianta dal radar;
+    // aspetto_radar: gradi fra la prua e la linea verso il radar, da 0 (il radar davanti) a 180 (in coda); ventre_radar: gradi d'inclinazione dalla
+    // parte opposta al radar, cioè quanto ventre gli si mostra (negativi: gli si mostra il dorso). Secondi accumulati nel tratto: baie_chiuse (le
+    // baie non del tutto aperte, per i tratti che le vogliono aperte), torretta_dentro (la torretta non fuori), iff_acceso (il Parol' che risponde:
+    // la stazione vedrebbe la risposta e non l'eco)
     enum class Cosa : std::uint8_t { quota, altezza, sulla_pista, velocita, inclinazione, prua, vz, asse, sentiero, course, contatto, soglia, tempo,
-                                     traccia_awacs, in_traccia, emissioni, fuori_sau, fuori_corridoio, configurazione, aspetto_awacs, errore_nav, scarto_bomba, dbz };
+                                     traccia_awacs, in_traccia, emissioni, fuori_sau, fuori_corridoio, configurazione, aspetto_awacs, errore_nav, scarto_bomba, dbz,
+                                     distanza_radar, aspetto_radar, ventre_radar, baie_chiuse, torretta_dentro, iff_acceso };
     Cosa cosa = Cosa::quota;
     double valore = 0.0;
     std::array<double, 3> soglie{};   // gli scarti massimi per il 5, il 4 e il 3
     double dopo_s = 0.0;              // si comincia a misurare tanti secondi dopo l'inizio della fase
     static bool alla_fine(Cosa c) { return c == Cosa::contatto || c == Cosa::soglia || c == Cosa::tempo || c == Cosa::errore_nav || c == Cosa::scarto_bomba; }
-    static bool accumula(Cosa c) { return c >= Cosa::traccia_awacs && c <= Cosa::configurazione; }   // secondi in cui la cosa è vera
+    static bool accumula(Cosa c) { return (c >= Cosa::traccia_awacs && c <= Cosa::configurazione) || (c >= Cosa::baie_chiuse && c <= Cosa::iff_acceso); }   // secondi in cui la cosa è vera
+    static bool del_radar(Cosa c) { return c >= Cosa::distanza_radar && c <= Cosa::ventre_radar; }   // serve il radar del tratto
     static const char* nome(Cosa c);        // per la scheda
     static const char* nome_file(Cosa c);   // com'è nel file
     static const char* unita(Cosa c);
@@ -47,14 +54,27 @@ struct FaseEsercizio {
     // durata: secondi; punto: passato il punto della rotta; korobochka: al punto della virata 1–4 (dossier 25 §E2); finale_km: sull'asse, a tanti km
     // dalla soglia; contatto: le ruote toccano; fermo: fermo sulla pista. Dal nodo 72: fix (un FIX riuscito), ark (l'ARK sui `valore` kHz, con un faro
     // che risponde), sau (il SAU nel modo `valore`, come per fuori_sau), torretta (fuori), aggancio (un oggetto inseguito), identificato, impatto (una bomba)
+    // Dal nodo 87: presenza (il compito «presenza»: tanti secondi, anche non di seguito, entro `raggio_m` dal punto della fase; con `torretta`,
+    // tanti secondi con la torretta fuori che guarda entro `raggio_m` dal punto, da dovunque si sia); entro_radar e oltre_radar (arrivati a
+    // meno, o a più, di `valore` metri in pianta dal radar del tratto: così un passaggio verso un radar si chiude a una distanza, da dovunque arrivi)
     enum class Fine : std::uint8_t { in_aria, quota, sulla_pista, virata, durata, punto, korobochka, finale_km, contatto, fermo,
-                                     fix, ark, sau, torretta, aggancio, identificato, impatto };
+                                     fix, ark, sau, torretta, aggancio, identificato, impatto, presenza, entro_radar, oltre_radar };
+    // I compiti delle missioni (nodo 87): un tratto è una fase con un genere. Il transito porta al tratto dopo e non conta
+    enum class Genere : std::uint8_t { fase, transito, misura, presenza };
     std::string nome, compito;   // breve, per la scheda; il compito per intero, nella striscia in volo
     Fine fine = Fine::durata;
     double valore = 0.0;
     std::string punto;
     std::string guasto;   // quel che l'istruttore fa all'inizio della fase: «motore_sinistro», «motore_destro», «doppler»
     std::vector<MisuraEsercizio> misure;
+    // --- nodo 87: solo per i tratti dei compiti di una missione; in un esercizio restano di serie e non cambiano niente ---
+    Genere genere = Genere::fase;
+    std::string radar;            // il radar contro cui si vola il tratto: un pezzo del suo nome nel volo («Seebergen SNR-75»). Per le misure *_radar, la tabella e la stazione
+    std::string configurazione;   // come si deve volare il tratto, in due parole, per la scheda e per la tabella («baia aperta»)
+    double raggio_m = 0.0;        // presenza: entro tanto dal punto; 0: il raggio dei punti della missione
+    bool torretta = false;        // presenza: conta la torretta tenuta sul punto, non l'aereo sopra il punto
+    double entro_s = 0.0;         // il tratto scade tanti secondi dopo il suo inizio: si chiude non valido e si passa al seguente; 0: non scade
+    bool conta() const { return genere == Genere::misura || genere == Genere::presenza; }
     static bool da_nome(const std::string& s, Fine& f);
     static const char* nome_fine(Fine f);
 };
@@ -78,7 +98,10 @@ public:
     struct Risultato {
         double inizio = -1.0, fine = -1.0;
         std::vector<Elemento> elementi;
+        bool scaduta = false;   // nodo 87: chiusa perché è passato il suo tempo (`entro_s`), non perché si è compiuta
         bool fatta() const { return fine >= 0.0; }
+        // nodo 87: un tratto vale se si è chiuso da sé e ogni sua misura è stata presa e sta dentro la tolleranza (la terza soglia)
+        bool valida() const;
         int voto() const;       // il più basso dei suoi elementi; 5 se non ne ha
     };
 
@@ -101,6 +124,9 @@ public:
     std::vector<std::string> letture() const { return letture_; }
     // per la scheda del debriefing: una riga per fase, «3. Sottovento», e una con le misure, «quota 42 m · vel. 18 km/h»
     std::string riga_misure(int fase) const;
+    // nodo 87: se il volo ha trovato il radar di quel tratto; e i secondi di presenza accumulati nel tratto in corso
+    bool radar_trovato(int fase) const { return fase >= 0 && fase < static_cast<int>(rif_.size()) && rif_[static_cast<std::size_t>(fase)][2] > 0.5; }
+    double presenza_s() const { return presenza_s_; }
 
 private:
     double misura(const MisuraEsercizio& m, const VoloProva& v, double t, const FaseEsercizio& f, bool& valida) const;
@@ -118,6 +144,8 @@ private:
     std::string guasto_;
     bool decollato_ = false, fuori_zona_ = false;
     std::vector<std::string> letture_;
+    std::vector<std::array<double, 3>> rif_;     // nodo 87: per fase, il radar del tratto: x, y, e 1 se trovato
+    double presenza_s_ = 0.0;
 };
 
 }  // namespace prizrak

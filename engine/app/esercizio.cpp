@@ -39,10 +39,16 @@ constexpr NomeCosa COSE[] = {
     {MisuraEsercizio::Cosa::errore_nav, "errore_nav", "errore nav.", "m"},
     {MisuraEsercizio::Cosa::scarto_bomba, "scarto_bomba", "bomba", "m"},
     {MisuraEsercizio::Cosa::dbz, "dbz", "pioggia", "dBZ"},
+    {MisuraEsercizio::Cosa::distanza_radar, "distanza_radar", "dal radar", "m"},
+    {MisuraEsercizio::Cosa::aspetto_radar, "aspetto_radar", "aspetto", "°"},
+    {MisuraEsercizio::Cosa::ventre_radar, "ventre_radar", "ventre", "°"},
+    {MisuraEsercizio::Cosa::baie_chiuse, "baie_chiuse", "baie chiuse", "s"},
+    {MisuraEsercizio::Cosa::torretta_dentro, "torretta_dentro", "torretta dentro", "s"},
+    {MisuraEsercizio::Cosa::iff_acceso, "iff_acceso", "IFF acceso", "s"},
 };
 
 constexpr const char* FINI[] = {"in_aria", "quota", "sulla_pista", "virata", "durata", "punto", "korobochka", "finale_km", "contatto", "fermo",
-                                "fix", "ark", "sau", "torretta", "aggancio", "identificato", "impatto"};
+                                "fix", "ark", "sau", "torretta", "aggancio", "identificato", "impatto", "presenza", "entro_radar", "oltre_radar"};
 
 double a_prua(const VoloProva& v) { return v.aereo().prua(); }
 
@@ -109,6 +115,13 @@ bool FaseEsercizio::da_nome(const std::string& s, Fine& f) {
 
 const char* FaseEsercizio::nome_fine(Fine f) { return FINI[static_cast<std::size_t>(f)]; }
 
+bool Esercizio::Risultato::valida() const {
+    if (!fatta() || scaduta) return false;
+    for (const auto& e : elementi)
+        if (e.voto < 3) return false;   // non presa (0) o fuori dalla tolleranza (2)
+    return true;
+}
+
 int Esercizio::Risultato::voto() const {
     int v = 5;
     for (const auto& e : elementi)
@@ -122,6 +135,7 @@ Esercizio::Esercizio(const DatiEsercizio& d, const std::vector<PuntoRotta>& rott
         for (const auto& q : rotta)
             if (!f.punto.empty() && q.nome == f.punto) p = {q.x, q.y, q.tempo_s};
         punti_.push_back(p);
+        rif_.push_back({0.0, 0.0, 0.0});
         Risultato r;
         for (const auto& m : f.misure) r.elementi.push_back({m, -1.0, 0});
         ris_.push_back(std::move(r));
@@ -187,6 +201,24 @@ double Esercizio::misura(const MisuraEsercizio& m, const VoloProva& v, double t,
             return std::hypot(q[0] - punti_[k][0], q[1] - punti_[k][1]);
         }
         case C::dbz: return std::max(v.meteo().dbz_a(s.x, s.y, s.z), 0.0);
+        case C::distanza_radar:
+        case C::aspetto_radar:
+        case C::ventre_radar: {
+            // rispetto al radar del tratto (nodo 87): se il volo non lo ha, la misura non si prende e il tratto non vale
+            const auto k = static_cast<std::size_t>(fase_);
+            if (k >= rif_.size() || rif_[k][2] < 0.5) {
+                valida = false;
+                return 0.0;
+            }
+            const double dx = rif_[k][0] - s.x, dy = rif_[k][1] - s.y;
+            if (m.cosa == C::distanza_radar) return std::hypot(dx, dy);
+            const double da = std::remainder(std::atan2(dx, dy) * 180.0 / 3.14159265358979 - a_prua(v), 360.0);   // dove sta il radar rispetto alla prua: positivo a destra
+            if (m.cosa == C::aspetto_radar) return std::abs(da);
+            return da >= 0.0 ? -a.rollio() : a.rollio();   // il radar a destra: inclinati a sinistra gli si mostra il ventre
+        }
+        case C::baie_chiuse: return v.baie_aperte() ? 0.0 : 1.0;
+        case C::torretta_dentro: return v.torretta_fuori() ? 0.0 : 1.0;
+        case C::iff_acceso: return v.iff_risponde() ? 1.0 : 0.0;
     }
     return 0.0;
 }
@@ -221,6 +253,13 @@ bool Esercizio::chiusa(const FaseEsercizio& f, const VoloProva& v, double t) con
         case F::aggancio: return v.oggetto_inseguito();
         case F::identificato: return v.identificazione().stato == VoloProva::Identificazione::Stato::identificato;
         case F::impatto: return static_cast<int>(v.impatti().size()) > impatti_inizio_;
+        case F::presenza: return presenza_s_ >= f.valore;
+        case F::entro_radar:
+        case F::oltre_radar: {
+            if (k >= rif_.size() || rif_[k][2] < 0.5) return false;   // senza il radar il tratto non si chiude: scade, se ha un tempo
+            const double d = std::hypot(rif_[k][0] - s.x, rif_[k][1] - s.y);
+            return f.fine == F::entro_radar ? d <= f.valore : d >= f.valore;
+        }
     }
     return false;
 }
@@ -249,6 +288,27 @@ void Esercizio::passo(const VoloProva& v, double t) {
         r.inizio = t, girato_ = 0.0;
         fix_inizio_ = v.fix_fatti(), impatti_inizio_ = static_cast<int>(v.impatti().size());
         guasto_ = f.guasto;
+        presenza_s_ = 0.0;
+    }
+    // nodo 87: il radar del tratto, cercato nel volo finché non c'è (i reparti e i centri nascono ai primi passi)
+    if (auto& rif = rif_[static_cast<std::size_t>(fase_)]; !f.radar.empty() && rif[2] < 0.5) {
+        double x = 0.0, y = 0.0;
+        if (v.posto_del_radar(f.radar, x, y)) rif = {x, y, 1.0};
+    }
+    // nodo 87: la presenza. Sul punto, entro il raggio; oppure con la torretta fuori che guarda entro il raggio dal punto
+    if (f.fine == FaseEsercizio::Fine::presenza) {
+        const auto& q = punti_[static_cast<std::size_t>(fase_)];
+        const double raggio = f.raggio_m > 0.0 ? f.raggio_m : raggio_punto_m_;
+        bool ci_sono = false;
+        if (q[2] >= -0.5) {
+            if (!f.torretta) ci_sono = std::hypot(q[0] - s.x, q[1] - s.y) <= raggio;
+            else if (v.torretta_fuori())
+                if (const auto g = v.punto_guardato()) ci_sono = std::hypot((*g)[0] - q[0], (*g)[1] - q[1]) <= raggio;
+        }
+        if (ci_sono) presenza_s_ += dt;
+        char b[64];
+        std::snprintf(b, sizeof b, "%s %.0f S (%.0f S)", f.torretta ? "TORRETTA SUL PUNTO" : "SUL PUNTO", presenza_s_, f.valore);
+        letture_.push_back(b);
     }
     for (auto& e : r.elementi) {
         if (MisuraEsercizio::alla_fine(e.m.cosa)) continue;
@@ -268,8 +328,10 @@ void Esercizio::passo(const VoloProva& v, double t) {
         }
         letture_.push_back(maiuscolo(MisuraEsercizio::nome(e.m.cosa)) + " " + maiuscolo(n));
     }
-    if (!chiusa(f, v, t)) return;
+    const bool compiuta = chiusa(f, v, t);
+    if (!compiuta && !(f.entro_s > 0.0 && t - r.inizio > f.entro_s)) return;   // nodo 87: un tratto che non si chiude nel suo tempo scade
     r.fine = t;
+    r.scaduta = !compiuta;
     for (auto& e : r.elementi) {
         if (MisuraEsercizio::alla_fine(e.m.cosa)) {
             bool valida = true;

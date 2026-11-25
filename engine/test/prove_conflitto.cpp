@@ -401,21 +401,21 @@ TEST_CASE("conflitto: la scheda degli ordini. La riga SITUAZIONE filtra, non sce
             if (m.ordini()[static_cast<std::size_t>(i)].file.rfind(DATI + "/missioni", 0) == 0) r.push_back(i);
         return r;
     };
-    REQUIRE(del_gioco().size() == 6u);
+    REQUIRE(del_gioco().size() == 8u);   // dalla 0.87 con «Poligono in casa» e «Misura»
     const auto offerti_del_gioco = [&] {
         int n = 0;
         for (const int i : del_gioco()) n += m.ordine_offerto(i);
         return n;
     };
     CHECK(m.situazione() == G::guerra_fredda);
-    CHECK(offerti_del_gioco() == 0);   // in pace non si colpisce: le sei del gioco sono tutte attacchi
+    CHECK(offerti_del_gioco() == 2);   // in pace non si colpisce: dei sei attacchi nessuno; dalla 0.87 ci sono i due compiti senza bombe
     // freccia a destra, una pressione: un gradino. Tenuta non corre
     ComandiBanco destra, sinistra, niente;
     destra.volo.dir_x = 1, sinistra.volo.dir_x = -1;
     m.passo(destra, DT);
     m.passo(destra, DT);
     CHECK(m.situazione() == G::crisi);
-    CHECK(offerti_del_gioco() == 0);
+    CHECK(offerti_del_gioco() == 1);   // dalla 0.87: «Poligono in casa» è ammessa in crisi, «Misura» no
     m.passo(niente, DT);
     m.passo(destra, DT);
     CHECK(m.situazione() == G::guerra_limitata);

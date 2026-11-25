@@ -1790,6 +1790,22 @@ public:
     SuonoRadio suono_radio() const override;
     void suoni(StatoSuoni& s) override;
     void annota_per_prova(const std::string& riga) { annota(riga); }
+    // --- i compiti senza bombe (nodo 87, regola compiti_087; volo_compiti.cpp). Tutte letture, salvo la frase della stazione ---
+    // I radar che il volo ha, coi nomi con cui un foglio li chiama: la difesa della slice, i radar dei centri, i reparti delle due parti, gli E-3
+    struct RadarDelVolo {
+        std::string nome;
+        const Radar* radar = nullptr;
+        bool est = false;            // dei nostri
+        bool inseguimento = false;   // un radar di tiro: non ha battute a giri, tiene o non tiene
+    };
+    std::vector<RadarDelVolo> radar_del_volo() const;
+    bool posto_del_radar(const std::string& pezzo_del_nome, double& x, double& y) const;   // il primo che ha quel pezzo nel nome
+    bool iff_risponde() const;                        // il Parol' acceso: agli interrogatori dei nostri risponde
+    std::vector<FuocoNato> fuoco_avversario() const;  // chi ha sparato al Prizrak dall'altra parte: senza i nostri (D67)
+    std::vector<FuocoNato> fuoco_dei_nostri() const;
+    double caccia_per_noi_s() const { return caccia_s_; }   // secondi di caccia in aria per una pratica aperta sul Prizrak, delle due parti
+    // La stazione parla al pilota: la frase va nel registro e sul vetro, se la radio è accesa. Dice se è stata sentita
+    bool radio_della_stazione(const std::string& frase);
     void cambia_blocco() { blocco_aperto_ = !blocco_aperto_; }
     void foglio_blocco(int f) { blocco_foglio_ = f; }
     void prova_pannello(const std::string& id, int posizione) { posizioni_[id] = posizione; }   // per le prove
@@ -1809,6 +1825,9 @@ public:
     }
     bool blocco_aperto() const { return blocco_aperto_; }
     void imposta_corridoi(std::vector<std::vector<std::array<double, 2>>> c, double fino_s) { corridoi_ = std::move(c), corridoio_fino_s_ = fino_s; }
+    // 0.87: quanto è largo, per parte, il corridoio della sortita. Di serie 15 km; un compito senza bombe può dichiarare il suo poligono più largo
+    static constexpr double CORRIDOIO_LARGO_M = 15000.0;
+    void corridoio_largo(double m) { corridoio_largo_m_ = m; }
     const std::vector<std::vector<std::array<double, 2>>>& corridoi() const { return corridoi_; }
     const Autenticazione& autenticazione() const { return auth_; }
     Autenticazione& autenticazione() { return auth_; }   // per le prove

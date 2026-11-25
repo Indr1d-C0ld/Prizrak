@@ -76,6 +76,10 @@ std::unique_ptr<ScenaMissione> editor_aperto(const std::string& cartella) {
     auto m = std::make_unique<ScenaMissione>(DATI, DATI + "/missioni/porta_aperta.toml");
     m->salva_replay_in(cartella);
     m->apri_scelta();
+    // dalla 0.87 la scheda si apre con la riga su «Poligono in casa»: qui si vuole l'editor del primo ordine, «Porta aperta», come prima
+    ComandiBanco primo;
+    primo.mfd_tasto = 0;
+    m->passo(primo, 1.0 / 60.0);
     ComandiBanco e;
     e.mfd_tasto = 9;
     m->passo(e, 1.0 / 60.0);
@@ -158,6 +162,10 @@ TEST_CASE("editor: un punto spostato rifà i tempi; si salva altrove, mai sopra 
     m.salva_replay_in(cartella);
     m.apri_scelta();
     ComandiBanco zero;
+    // dalla 0.87 la scheda si apre con la riga su «Poligono in casa»: qui si vuole l'editor del primo ordine, «Porta aperta», come prima
+    ComandiBanco primo;
+    primo.mfd_tasto = 0;
+    m.passo(primo, 1.0 / 60.0);
     ComandiBanco e;
     e.mfd_tasto = 9;   // il tasto 0: l'editor dell'ordine scelto
     m.passo(e, 1.0 / 60.0);

@@ -28,6 +28,47 @@ struct PuntoRotta {
     double tempo_s = 0;                      // tempo previsto dalla partenza
 };
 
+// I compiti senza bombe di una missione (nodo 87, regola compiti_087; docs/10 §5.1 e §5.3; PROPOSTA DI GIOCO): la sezione [compiti] del foglio.
+// Un compito è una serie di tratti, e un tratto è una fase d'esercizio del nodo 71 (ciò che la chiude, le misure da tenere, le soglie) con un
+// genere: «misura» (quota, distanza e aspetto rispetto a un radar), «presenza» (stare su un punto, o tenervi la torretta, per un tempo),
+// «transito» (porta al tratto dopo e non conta). Un tratto vale se si chiude da sé con ogni misura dentro la tolleranza. L'esito della missione
+// sono i tratti validi su quelli chiesti, al posto dei bersagli distrutti: tutti e nella finestra, riuscita; qualcuno, parziale; nessuno, fallita
+struct DatiCompiti {
+    std::vector<FaseEsercizio> tratti;
+    std::string stazione;              // chi dice al pilota per radio, dopo ogni tratto di misura, se il radar del tratto l'ha visto. Vuoto: nessuno parla, lo dice solo il debriefing
+    // ciò che fa fallire la missione comunque siano andati i tratti: [compiti] fallisce = ["sconfinamento", "caccia", "foto"]
+    bool senza_sconfinare = false;     // passare a ovest del confine interno
+    bool senza_caccia = false;         // i caccia dell'altra parte in aria per una traccia del Prizrak
+    bool senza_foto = false;           // una foto dell'aereo in mano agli altri
+    double corridoio_m = 0.0;          // [compiti] corridoio_km: quanto è largo per parte il piano della sortita attorno alla rotta (il poligono); 0: i 15 km di sempre
+    bool attivo() const { return !tratti.empty(); }
+    int chiesti() const {
+        int n = 0;
+        for (const auto& f : tratti) n += f.conta();
+        return n;
+    }
+};
+
+// Una riga della tabella delle distanze di scoperta (nodo 87): un tratto e un radar. Viene dalle battute che i radar del volo tengono già
+// (Radar::storia) e, per i radar di tiro, dalla traccia che tengono o no: la missione le legge soltanto, il volo non ne sa niente.
+// Le distanze sono quelle del modello, oblique, in metri: nessun ritocco
+struct RigaDistanze {
+    int tratto = 0;                    // l'indice del tratto nei compiti
+    std::string radar, tipo;           // il nome nel volo («FRA-513 Seebergen SNR-75») e il tipo («SNR-75»)
+    bool est = false, inseguimento = false;
+    int passaggi = 0, battute = 0;     // passaggi del fascio nel tratto, e quanti con l'eco uscita (per un radar di tiro: passi, e passi con la traccia)
+    double tenuto_s = 0.0;             // un radar di tiro: per quanto ha tenuto
+    double prima_m = -1.0, ultima_m = -1.0, massima_m = -1.0;   // la prima e l'ultima volta che ha visto, e la più lontana; −1: mai
+    double traccia_m = -1.0;           // dove ha aperto (o aveva già) la traccia; −1: mai
+    double t_prima = -1.0;
+    bool dall_inizio = false, fino_alla_fine = false;   // ha visto dal primo passaggio del tratto; fino all'ultimo
+    // com'era l'aereo alla prima battuta
+    bool baia_aperta = false, torretta_fuori = false, iff = false;
+    double aspetto = 0.0, ventre = 0.0;   // gradi fra la prua e il radar (0 davanti, 180 in coda); gradi d'inclinazione che gli mostrano il ventre
+    bool visto() const { return battute > 0; }
+    std::string configurazione() const;   // «baia aperta, torretta dentro, di fronte»
+};
+
 struct DatiMissione {
     std::string nome, data, scenario = "slice_fulda";
     std::string carico;   // [carico]: il carico consigliato di questa missione, nel testo di CaricoMissione; vuoto: quello di serie di baie.toml (nodo 75)
@@ -84,6 +125,7 @@ struct DatiMissione {
     std::string codice_rapida;              // la partita veloce che l'ha generata, se è una
     double uscita_vecchia[2] = {0.0, 0.0};  // dove stava l'ultimo punto prima della 0.70: per i nastri di allora
     DatiEsercizio esercizio;                // [esercizio]: un volo d'addestramento, senza obiettivi (nodo 71, app/esercizio.hpp)
+    DatiCompiti compiti;                    // [compiti]: i compiti senza bombe (nodo 87). Chi fa decollare a regola spenta li toglie
 };
 
 // Un secondo di volo, per l'analisi: non entra nella simulazione
@@ -110,7 +152,7 @@ public:
         double prima = -1.0;   // primo istante in traccia, −1 se mai
     };
 
-    explicit Missione(DatiMissione d) : d_(std::move(d)), esercizio_(d_.esercizio, d_.rotta, d_.raggio_punto_m) {}
+    explicit Missione(DatiMissione d);
 
     // Un passo dopo VoloProva::passo; `interrompi` chiude la missione a comando
     void passo(const VoloProva& v, double dt, bool interrompi = false);
@@ -124,7 +166,8 @@ public:
     int voto() const;                        // 5 ottimo … 1 pessimo
     // 0.86 (regola voto_086, app/giudizio.hpp): il voto dell'esito e della fine del volo, prima di ogni penalità. `finestra_fallisce`: in guerra
     // convenzionale i primari caduti fuori dalla finestra fanno fallita la missione, non parziale
-    int voto_base(bool finestra_fallisce = false) const;
+    // 0.87: `compito_fallito`: un compito senza bombe fallito per un fatto che l'ordine vietava (sconfinamento, caccia in aria, una foto)
+    int voto_base(bool finestra_fallisce = false, bool compito_fallito = false) const;
     // Il giudizio secondo il gradino, da chi chiude il volo. Se c'è, voto, esito e osservazioni vengono da lui; se no (regola spenta, un nastro di
     // prima, l'addestramento) vale il voto della 0.85
     void giudizio_del_gradino(Giudizio g) { giudizio_ = std::move(g); }
@@ -157,12 +200,38 @@ public:
     const Esercizio& esercizio() const { return esercizio_; }
     bool addestramento() const { return esercizio_.attivo(); }
     std::string prendi_guasto() { return esercizio_.prendi_guasto(); }   // quel che l'istruttore fa adesso: la scena lo fa al volo
+    // --- i compiti senza bombe (nodo 87) ---
+    bool ha_compiti() const { return compiti_.attivo(); }
+    const Esercizio& compiti() const { return compiti_; }   // il giudice dei tratti: lo stesso degli esercizi
+    int tratti_chiesti() const { return d_.compiti.chiesti(); }
+    int tratti_validi() const;
+    const std::vector<RigaDistanze>& distanze() const { return distanze_; }   // la tabella delle distanze di scoperta, tratto per tratto
+    const RigaDistanze* distanza_del_tratto(int tratto) const;                // la riga del radar nominato dal tratto, se ha avuto un passaggio
+    bool sconfinato() const { return sconfinato_; }
+    double caccia_avversari_s() const { return caccia_avversari_s_; }
+    std::string prendi_frase() { std::string f; f.swap(frase_); return f; }   // ciò che la stazione dice adesso: la scena lo passa alla radio
+    std::string riga_compiti() const;                                         // «Tratti validi 3 su 4.»
 
 private:
     void evento(const std::string& testo) { eventi_.push_back({t_, testo}); }
 
+    void passo_compiti(const VoloProva& v, double dt);
+    void registra_distanze(const VoloProva& v, int tratto, double dt);
+    std::string frase_del_tratto(int tratto) const;
+
     DatiMissione d_;
     Esercizio esercizio_;
+    Esercizio compiti_;
+    std::vector<RigaDistanze> distanze_;
+    struct LettoRadar {
+        std::size_t letti = 0;
+    };
+    std::map<const void*, LettoRadar> radar_letti_;
+    std::map<std::pair<int, const void*>, std::size_t> riga_di_;
+    int tratto_registrato_ = -1;
+    bool sconfinato_ = false;
+    double caccia_avversari_s_ = 0.0;
+    std::string frase_;
     double t_ = 0.0, t_fine_ = -1.0, t_primari_ = -1.0, carburante_ = 0.0;
     std::uint64_t passi_ = 0;
     int pancia_classe_ = -1;

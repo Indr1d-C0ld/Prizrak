@@ -263,6 +263,19 @@ dieci dell'angolo, e una è nuova.
 | **LANCIATORE** | Nella schermata del carico: TRAPEZIO A ROTAIA (R-73, R-60M) o EIETTORE AKU-470 (R-27R) | carico | 9 (§9.17.7) |
 | **CONTRO LE REGOLE DELLA NOTTE** | Dalla 0.86.0, in rosso nella schermata del carico: in guerra fredda c'è un'arma a bordo (o dei colpi), in crisi qualcosa che non è un missile aria-aria d'autodifesa. Non impedisce il decollo: ne risponde il voto, se l'arma si usa | carico | 9 (§9.9), 12 (§12.1.7) |
 | **COEFFICIENTE DELLA SORTITA** | Dalla 0.86.0, nel debriefing accanto all'esito: 1 con le regole di volo di serie, 0 (in rosso) se sono state cambiate. Pesa il voto nella carriera, che oggi non c'è | debriefing | 12 (§12.1.7) |
+| **TRATTO n DI m: …** | Dalla 0.87.0, sulla striscia in alto di una missione coi compiti senza bombe: il tratto in corso fra quelli che contano, e che cosa fare. Sotto, le misure di adesso col valore da tenere | striscia sotto l'HUD | 12 (§12.1.8) |
+| **TRANSITO: …** | Sulla stessa striscia: un tratto che porta al seguente e non conta (una virata, l'arrivo a un punto) | striscia sotto l'HUD | 12 (§12.1.8) |
+| **COMPITI CHIUSI: n TRATTI VALIDI SU m. RIENTRARE** | Sulla stessa striscia, a tratti finiti | striscia sotto l'HUD | 12 (§12.1.8) |
+| **SUL PUNTO n S (m S)**, **TORRETTA SUL PUNTO …** | Sulla stessa striscia, in un tratto di presenza: i secondi accumulati e quelli chiesti. Nessun ordine del gioco lo usa ancora | striscia sotto l'HUD | 12 (§12.1.8) |
+| **TRATTO n: VISTO / A x KM** *radar* | Dalla 0.87.0, la stazione dopo un tratto di misura: il radar del tratto vi ha visti per la prima volta a quella distanza. Nel registro: «POLIGONO: TRATTO 1, VISTO A 42 KM DA SNR-75» | HUD, registro | 12 (§12.1.8) |
+| **TRATTO n: PERSO / A x KM** *radar* | Vi vedeva dall'inizio del tratto e vi ha persi a quella distanza. Nel registro: «… IN VISTA FINO A 59 KM DA SNR-75» | HUD, registro | 12 (§12.1.8) |
+| **TRATTO n: VISTO / SEMPRE,** *radar* | Vi ha visti dall'inizio alla fine del tratto. Nel registro: «… SEMPRE IN VISTA DA SNR-75» | HUD, registro | 12 (§12.1.8) |
+| **TRATTO n: / NON VISTO** *radar* | In quel tratto non vi ha visti. Nel registro: «… NON VISTO DA SNR-75» | HUD, registro | 12 (§12.1.8) |
+| **POLIGONO** | Il nome della stazione che parla in «Poligono in casa». Si sente solo a radio accesa | registro, cronologia | 12 (§12.2.1) |
+| **DISTANZE DI SCOPERTA** | Dalla 0.87.0, il titolo della pagina RADAR del debriefing per una missione coi compiti senza bombe: per ogni tratto, quali radar hanno visto e da dove. In nero i nostri, in rosso gli altri | debriefing | 12 (§12.5) |
+| **VISTO**, **PRIMA**, **LONTANO**, **ULTIMA**, **T** | Le colonne di quella tabella. VISTO: battute su passaggi del fascio («19/23»), o i secondi di traccia per un radar di tiro (il numero seguito da «S»). PRIMA, LONTANO, ULTIMA: i chilometri alla prima battuta del tratto, alla più lontana, all'ultima. T: i chilometri a cui si è aperta la traccia, o a cui il tratto è cominciato se c'era già. Distanze oblique del modello | debriefing | 12 (§12.5) |
+| **VALIDO**, **FUORI TOLLERANZA**, **SCADUTO**, **NON VOLATO** | In testa a ogni tratto di quella tabella: com'è andato | debriefing | 12 (§12.5) |
+| **NON HA VISTO**, **NESSUN RADAR HA VISTO**, **E ALTRI n RADAR HANNO VISTO** | Nella stessa tabella: il radar dell'ordine che non ha visto; un tratto senza righe; i radar oltre il sesto | debriefing | 12 (§12.5) |
 
 ## Sigle dei pannelli cambiate con la 0.83.1
 

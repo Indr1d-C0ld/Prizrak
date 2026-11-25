@@ -215,6 +215,29 @@ void ScenaMissione::disegna_addestramento(Tela& t) {
     b7_.disegna(t, 320, 442, "CLIC O TASTI NUMERICI: SCEGLIE · IL VOTO VA DA 2 A 5 · IL TEATRO NON CAMBIA", tinta::S_NERO, Allinea::centro);
 }
 
+// 0.87 (regola compiti_087): la striscia dei compiti di una missione. La stessa dell'esercizio: il tratto, che cosa si deve fare, e le misure
+// di adesso col valore da tenere. Solo disegno
+void ScenaMissione::disegna_striscia_compiti(Tela& t) {
+    const Esercizio& e = missione_->compiti();
+    const auto& tratti = missione_->dati().compiti.tratti;
+    const int n = static_cast<int>(tratti.size()), k = e.fase();
+    std::string compito;
+    if (k >= n) compito = "COMPITI CHIUSI: " + std::to_string(missione_->tratti_validi()) + " TRATTI VALIDI SU " + std::to_string(missione_->tratti_chiesti()) + ". RIENTRARE";
+    else {
+        const FaseEsercizio& f = tratti[static_cast<std::size_t>(k)];
+        int numero = 0;
+        for (int i = 0; i <= k; ++i) numero += tratti[static_cast<std::size_t>(i)].conta();
+        compito = (f.conta() ? "TRATTO " + std::to_string(numero) + " DI " + std::to_string(missione_->tratti_chiesti()) + ": " : std::string("TRANSITO: ")) + f.compito;
+    }
+    std::string letture;
+    for (const auto& l : e.letture()) letture += (letture.empty() ? "" : "   ") + l;
+    const int w = std::min(std::max(b7_.misura(compito), b7_.misura(letture)) + 14, 636), h = letture.empty() ? 14 : 24, y = 296 - h;
+    t.rettangolo_pieno(320 - w / 2, y, w, h, blocco::NERI);
+    t.cornice(320 - w / 2, y, w, h, blocco::AMBRA + 4);
+    b7_.disegna(t, 320, y + 3, compito, blocco::AMBRA + 7, Allinea::centro);
+    if (!letture.empty()) b7_.disegna(t, 320, y + 13, letture, blocco::NERI + 7, Allinea::centro);
+}
+
 void ScenaMissione::disegna_striscia_esercizio(Tela& t) {
     // la striscia del compito, in alto: la fase, e sotto le misure di adesso col valore da tenere
     const Esercizio& e = missione_->esercizio();

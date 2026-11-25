@@ -79,6 +79,8 @@ altrove, uguali in tutte le bande salvo l'aerofreno. **Frontale** vuol dire entr
 - **Non contano** (lacune del formato, `firma.toml`): una baia laterale aperta da un lato solo, i piloni esterni, la
   sonda, la vernice danneggiata zona per zona.
 
+**Misurarla volando** (*dalla 0.87.0*). La tabella qui sopra si può provare in volo: l'ordine «Poligono in casa» (capitolo 12, §12.2.1) fa volare quattro tratti contro il radar di tiro SNR-75 della batteria di Seebergen, e una stazione dice dopo ogni tratto da quanti chilometri vi ha visti. In un volo di prova, coi numeri del modello e senza ritocchi: di fronte e pulito, visto a 42 km; di fronte a baie aperte, a 62 km; di coda con la torretta fuori, tenuto fino a 59 km (il tratto finiva a 60); in virata col ventre al radar, sempre in vista. Il debriefing ne fa una tabella, radar per radar (capitolo 12, §12.5). «Misura» (§12.2.2) fa la stessa domanda al radar della Wasserkuppe, e lì decide il terreno più della firma.
+
 ## 5.3 Il rivestimento danneggiato
 
 Il rivestimento assorbente è parte della firma. Rovinato, non assorbe più:

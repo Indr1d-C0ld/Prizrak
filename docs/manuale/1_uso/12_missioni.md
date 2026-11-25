@@ -1,9 +1,9 @@
 # Capitolo 12 — Missioni
 
-*Stato: nel gioco sei missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026), la
-tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
+*Stato: nel gioco otto missioni con briefing, rotta, obiettivi, esito e debriefing (dal nodo 6 del motore, 3/11/2026; sei d'attacco, e dalla 0.87.0 due senza bombe), la
+tensione fra le sortite (nodi 54–55), la situazione a quattro gradini (nodo 85, §12.1.6), il voto e le regole per gradino (nodo 86, §12.1.7), i compiti senza bombe (nodo 87, §12.1.8, §12.2.1, §12.2.2), la partita veloce e l'editor (nodo 64); concept il resto: pianificatore e carriera (visione §10).
 Riferimenti: dossier 08 §4.9 (le missioni di prova), visione §10.2–10.3, tavole 7 e 11; il file della missione è
-`data/missioni/porta_aperta.toml`.*
+`data/missioni/porta_aperta.toml`; i due fogli senza bombe sono `poligono_in_casa.toml` e `misura.toml`.*
 
 ## 12.1 Come si svolge una missione
 
@@ -32,10 +32,18 @@ In missione `R` non riparte: un aereo perso è una missione fallita, e lo dice i
 | 12 | Colonna di Hersfeld | 20:20, **in piena eclissi** | 2 mezzi del 3° squadrone dell'11° ACR, che intanto si muove | tutto acceso |
 | 13 | Waldheide | 03:40, Luna piena | un ricovero del sito dei Pershing II, in fondo al teatro | tutto acceso |
 | 14 | Lauda | 02:15, Luna piena | le tre antenne del centro di controllo | tutto acceso |
+| 15 | Poligono in casa (*dalla 0.87.0*) | 22:30, di notte, sereno | **niente da colpire**: quattro tratti di misura contro il radar di tiro della batteria di Seebergen, in Turingia (§12.2.1) | le altre batterie spente |
+| 16 | Misura (*dalla 0.87.0*) | 02:10, di notte, sereno | **niente da colpire**: tre tratti a quote crescenti verso il confine, senza passarlo, davanti al radar della Wasserkuppe (§12.2.2) | le altre batterie spente |
 
 Col teatro acceso ci sono anche il centro di controllo e le batterie vicine (capitolo 6, §6.3).
 
-**In pace e in guerra** (*nodo 55, versione 0.55.0; rivisto alla 0.85.0*). Fino alla 0.84.3 tutti gli ordini, tranne «Porta aperta», si volavano «in pace», come azioni da negare. Erano però tutti attacchi con le bombe, e bombardare un sito della NATO in pace contraddice la regola di questo gioco: l'escalation è il fallimento. Dalla 0.85.0 ogni ordine dice a quali **situazioni** è offerto (§12.1.6): Cintura nord, Occhio spento, Colonna di Hersfeld e Lauda in guerra limitata e in guerra convenzionale; Waldheide e «Porta aperta» solo in guerra convenzionale. «Porta aperta» resta lo scenario «se salta tutto»: dopo averla volata il teatro resta in guerra aperta. La tabella qui sotto vale ancora: «in pace» è la guerra fredda, «in guerra aperta» la guerra convenzionale; che cosa c'è in mezzo lo dice il §12.1.6.
+**La scheda con otto ordini** (*dalla 0.87.0*, regola `compiti_087`). Tre cose sono cambiate.
+
+- **Su quale situazione si apre.** La scheda si apre sulla **situazione più bassa che il mondo lascia**, se lì c'è almeno un ordine, con la riga scelta sul primo ordine offerto: in un teatro in pace è GUERRA FREDDA, su «Poligono in casa». Fino alla 0.86 si apriva sulla situazione dell'ordine scelto, cioè la guerra convenzionale di «Porta aperta», perché in pace non c'era niente da volare. Ora c'è, ed è lì che il gioco abita: la guerra è l'eccezione. Se alla situazione più bassa non c'è nessun ordine (un teatro in guerra aperta) la scheda si apre come prima.
+- **Le righe sono strette.** Con otto ordini ogni riga porta il nome e il sommario; la terza riga, quella con la situazione, non c'è più (la situazione la dice la riga SITUAZIONE in testa). Su un ordine non offerto, al posto del sommario c'è in rosso il perché: per i due nuovi «A GUERRA INIZIATA NON SI FANNO MISURE», e per «Misura» in crisi «IN CRISI NON SI VA A FARSI VEDERE AL CONFINE».
+- **I tasti.** `1`…`8` scelgono l'ordine, `9` è la partita veloce, `0` l'editor: sono i tasti di prima, con due ordini in più.
+
+**In pace e in guerra** (*nodo 55, versione 0.55.0; rivisto alla 0.85.0*). Fino alla 0.84.3 tutti gli ordini, tranne «Porta aperta», si volavano «in pace», come azioni da negare. Erano però tutti attacchi con le bombe, e bombardare un sito della NATO in pace contraddice la regola di questo gioco: l'escalation è il fallimento. Dalla 0.85.0 ogni ordine dice a quali **situazioni** è offerto (§12.1.6): Cintura nord, Occhio spento, Colonna di Hersfeld e Lauda in guerra limitata e in guerra convenzionale; Waldheide e «Porta aperta» solo in guerra convenzionale. «Porta aperta» resta lo scenario «se salta tutto»: dopo averla volata il teatro resta in guerra aperta. Dalla 0.87.0 la guerra fredda e la crisi hanno ordini loro, senza bombe: «Poligono in casa» in guerra fredda e in crisi, «Misura» solo in guerra fredda (§12.1.8). La tabella qui sotto vale ancora: «in pace» è la guerra fredda, «in guerra aperta» la guerra convenzionale; che cosa c'è in mezzo lo dice il §12.1.6.
 
 | | In pace | In guerra aperta |
 |---|---|---|
@@ -508,7 +516,7 @@ A ogni gradino l'escalation resta il fallimento: cambia che cosa vuol dire. **La
 **La riga SITUAZIONE.** Sta in testa alla scheda degli ordini, battuta a macchina. Si cambia con le **frecce a sinistra e a destra**, o con un clic a sinistra o a destra della riga. A destra dice quanti ordini ci sono a quella situazione.
 
 - **Il filtro.** Gli ordini offerti restano neri; gli altri sbiadiscono, e in rosso dicono perché non ci sono: «NON IN PACE: SI COLPISCE SOLO A GUERRA INIZIATA», «NON OFFERTA: SOLO IN GUERRA CONVENZIONALE», e per Waldheide «IN GUERRA LIMITATA NON SI TOCCA: COLPIRLO VUOL DIRE ALLARGARLA» (un sito di missili a medio raggio è il bersaglio che una guerra limitata lascia stare). Su un ordine non offerto `Invio` non fa niente.
-- **In guerra fredda e in crisi oggi non c'è nessun ordine.** Le sei missioni del gioco sono attacchi, e in pace non si colpisce. Gli stessi luoghi torneranno come ricognizioni quando il gioco avrà i compiti senza bombe: fino ad allora i due gradini bassi si guardano e non si volano. Per questo la scheda si apre sulla situazione dell'ordine scelto, la guerra convenzionale di «Porta aperta».
+- **In guerra fredda e in crisi si vola senza bombe** (*dalla 0.87.0*). Le sei missioni d'attacco restano a guerra iniziata: in pace non si colpisce. Fino alla 0.86 ai due gradini bassi non c'era nessun ordine, e si guardavano soltanto. Ora ci sono i **compiti senza bombe** (§12.1.8): «Poligono in casa» in guerra fredda e in crisi, «Misura» solo in guerra fredda. Sono due; gli altri luoghi del gioco non sono ancora tornati come compiti senza bombe. Per questo la scheda si apre adesso sulla situazione più bassa che il mondo lascia (§12.1.1).
 - **Sotto lo stato del mondo non si scende.** Le sortite si seguono (§12.1.2), e il mondo si ricorda: con la tensione da «allerta» in su la situazione più bassa è la crisi; col teatro in guerra aperta è una sola, la guerra convenzionale, e la riga lo mostra soltanto («È LO STATO DEL MONDO»). Non c'è ancora una campagna: quando ci sarà, lì la situazione non si sceglierà affatto.
 
 **Che cosa cambia in volo, per ora.** In questa versione il gradino dice alle difese delle due parti a che livello stare, e niente altro: le difese fanno ciò che facevano già (capitolo 10; la tabella del §12.1.1).
@@ -560,7 +568,7 @@ Il voto resta quello da 1 a 5 (§12.5), e nasce come sempre dall'obiettivo e da 
 Alcune cose da sapere, perché la tabella non le dice tutte.
 
 - **«Arma usata»** vuol dire lasciata armata o sparata: una bomba sganciata, un missile lanciato, una raffica. **Portarla** non costa niente, e nemmeno il **getto d'emergenza**, che lascia cadere le armi inerti (lasciano però una prova, che in pace pesa per conto suo).
-- **«L'altro aveva già sparato»**: qualcuno, della NATO o dei nostri, aveva aperto il fuoco su di voi prima della vostra prima arma in aria. Un caccia che vi affianca e non spara non vi dà il diritto di tirare.
+- **«L'altro aveva già sparato»**: *dalla 0.87.0* l'altro è **l'avversario**. Una batteria I-HAWK, un reparto o un caccia della NATO aveva aperto il fuoco su di voi prima della vostra prima arma in aria. Un caccia che vi affianca e non spara non vi dà il diritto di tirare. **Il fuoco dei nostri non conta** (decisione di progetto D67, del 25/11/2026; fino alla 0.86 contava chiunque vi avesse sparato): se i nostri vi sparano per errore, rispondere in aria non è autodifesa. Se alla vostra prima arma in aria avevano sparato solo i nostri, in crisi il debriefing scrive «Regola «In aria»: arma usata dopo il solo fuoco dei nostri: l'altro non aveva sparato. Voto 1.»; a guerra iniziata costa come a chi spara per primo, −2 in guerra limitata e −1 in guerra convenzionale. Questo caso è provato sulla tabella del giudizio, **non in un volo**: nessuna prova fa sparare i nostri al Prizrak e poi lancia un missile.
 - **Il cannone a guerra iniziata** conta come arma in aria solo se i colpi arrivano su un aereo; una raffica su una colonna assegnata è un attacco a terra come un altro.
 - **Il bersaglio assegnato** è quello dell'ordine tutto intero: il sito (primari, secondari e il resto della batteria), la colonna, il luogo. «Non assegnato» è un altro sito, un'altra colonna, un'altra base. Il punto tolto è uno, quanti che siano; il debriefing dice il primo e quanti altri.
 - **In guerra convenzionale distruggere di più non vale di più.** È voluto: il Prizrak è un mezzo raro per colpi precisi, non un cacciabombardiere.
@@ -579,6 +587,61 @@ Il voto è 1 in tutti i casi.
 **Il carico di serie** viene dal gradino (capitolo 9, §9.9): in guerra fredda e in crisi **le baie sono vuote e il cannone è scarico**; in guerra limitata e convenzionale è quello dell'ordine. Una bomba sovietica intatta in un campo è una prova: in pace il modo più sicuro di non lasciarla è non portarla. La schermata del carico vi lascia cambiare, e vi avvisa in rosso se il carico è contro le regole della notte; non ve lo impedisce. Ne risponde il voto, se l'arma si usa.
 
 **Il coefficiente della sortita** sta nel debriefing, accanto all'esito. Pesa il voto nella carriera: **1** con le regole di volo di serie, **0** se le avete cambiate (danni spenti, firma ridotta e così via: capitolo 14). Non dipende dal gradino: ogni gradino si giudica con le sue regole, e la guerra non vale più della pace. Dipenderà anche dalla qualità dell'avversario, quando ci sarà. **Oggi una carriera non c'è**: il coefficiente si legge e basta.
+
+## 12.1.8 I compiti senza bombe: misura e presenza
+
+*Nodo 87, versione 0.87.0 (regola `compiti_087`). Tutto **PROPOSTA DI GIOCO**: tolleranze, quote, rotte, tempi, finestre, la larghezza del poligono. Le distanze a cui i radar vi vedono **non** sono ritoccate: sono quelle del modello dei radar e della firma che il gioco ha già (capitoli 5 e 6). Formato e definizioni nel volume 2, capitolo E5, §E5.3.12; il metodo e ciò che è finzione nel volume 3, capitolo 3.*
+
+Fino alla 0.86 l'obiettivo di una missione era sempre qualcosa da distruggere. Dalla 0.87.0 un ordine può chiedere invece un **compito**: volare in un certo modo, in un certo posto, e tornare. Niente si colpisce, e le baie partono vuote (§12.1.7, il carico di serie).
+
+**Compito e tratti.** Un compito è una serie di **tratti**, da volare nell'ordine in cui sono scritti. Ogni tratto ha una cosa che lo chiude (un punto raggiunto, una distanza da un radar, una virata di tanti gradi) e delle **misure** da tenere mentre dura (la quota, la prua, la velocità, l'aspetto verso un radar, le baie, la torretta, l'IFF). È lo stesso meccanismo degli esercizi dell'addestramento (capitolo 13), con lo stesso giudice. I tratti sono di tre generi:
+
+| Genere | Che cos'è | Conta per l'esito |
+|---|---|---|
+| **Misura** | un tratto prescritto contro un radar: quota, distanza, aspetto, configurazione | sì |
+| **Presenza** | stare su un punto, o tenervi la torretta, per tanti secondi anche non di seguito | sì |
+| **Transito** | porta al tratto dopo: una virata, l'arrivo a un punto | no |
+
+Nessuna delle due missioni di oggi usa la **presenza**: il pezzo c'è ed è provato, e servirà più avanti. **Non è una fotografia**: a bordo non c'è un fotoregistratore, e il gioco non ne finge uno (capitolo 8).
+
+**La striscia in alto.** È la stessa degli esercizi (capitolo 13, §13.3), sopra il cruscotto e sotto l'HUD. Dice il tratto e che cosa fare: «TRATTO 2 DI 4: IN ALLONTANAMENTO A 2500 M, TORRETTA FUORI, FINO A 60 KM», oppure «TRANSITO: VIRA A SINISTRA: LA BATTERIA IN CODA, PRUA 090. TORRETTA FUORI». Sotto, le misure del tratto com'è adesso, col valore da tenere fra parentesi. I tratti si contano senza i transiti: «2 DI 4» è il secondo dei quattro che contano. Per una presenza la riga sotto dice «SUL PUNTO 3 S (5 S)» o «TORRETTA SUL PUNTO …». A compiti chiusi: «COMPITI CHIUSI: 4 TRATTI VALIDI SU 4. RIENTRARE». La striscia è solo scritta: non va sul nastro e non tocca il volo.
+
+**Quando un tratto vale.** Deve **chiudersi da sé** e **ogni** sua misura deve essere stata presa ed essere rimasta **dentro la tolleranza**. Per le misure come la quota o l'aspetto conta lo **scarto peggiore** del tratto: una sola uscita dalla tolleranza e il tratto non vale. Per le misure che contano i secondi (le baie chiuse dove le si vuole aperte, la torretta dentro dove la si vuole fuori, l'IFF acceso dove lo si vuole spento, la configurazione non pulita) vale il totale dei secondi. Quasi ogni misura comincia qualche secondo dopo l'inizio del tratto: è il tempo per mettersi a posto, e la striscia intanto vi dice già il valore.
+
+**Il tratto che scade.** Ogni tratto che conta ha un tempo. Se non si chiude entro quel tempo **scade**: si chiude non valido, e la striscia passa al tratto dopo. **Un tratto fallito non si ripete**: non c'è un secondo giro. Un transito non scade.
+
+**Che cosa dice la stazione.** Se l'ordine ha una stazione (in «Poligono in casa» si chiama POLIGONO), subito dopo la chiusura di ogni tratto di misura dice per radio se **il radar del tratto** vi ha visti, a che distanza, e con che radar. La frase intera va nel registro di bordo e nella cronologia del debriefing; sul vetro sta in due righe corte, come ogni avviso:
+
+| Nel registro | Sul vetro | Che cosa vuol dire |
+|---|---|---|
+| POLIGONO: TRATTO 1, VISTO A 42 KM DA SNR-75 | TRATTO 1: VISTO / A 42 KM SNR-75 | vi ha visti per la prima volta, nel tratto, a quella distanza |
+| POLIGONO: TRATTO 2, IN VISTA FINO A 59 KM DA SNR-75 | TRATTO 2: PERSO / A 59 KM SNR-75 | vi vedeva dall'inizio del tratto, e vi ha persi lì |
+| POLIGONO: TRATTO 3, SEMPRE IN VISTA DA SNR-75 | TRATTO 3: VISTO / SEMPRE, SNR-75 | dall'inizio alla fine |
+| POLIGONO: TRATTO 4, NON VISTO DA SNR-75 | TRATTO 4: / NON VISTO SNR-75 | mai, in quel tratto |
+
+La stazione si sente **solo a radio accesa**, con lo scatto della radio; a radio spenta la frase non c'è, e resta la tabella del debriefing (§12.5). Parla soltanto del radar nominato dal tratto: gli altri radar che vi hanno visti, dei nostri e degli altri, stanno nella tabella. Se l'ordine non ha una stazione, come in «Misura», **in volo nessuno vi dice niente**.
+
+**Che cosa fa fallire comunque.** L'ordine può vietare tre cose, e allora la missione è **fallita** comunque siano andati i tratti:
+
+| Divieto | Quando scatta | Che cosa scrive il comandante |
+|---|---|---|
+| **Sconfinamento** | il Prizrak a ovest del confine interno, anche per un momento (si guarda una volta al secondo) | «Regola «Oltre il confine»: sconfinato, e l'ordine lo vietava: missione fallita.» |
+| **Caccia** | caccia della NATO in aria per una traccia che siete voi | «Regola «Se scoperti»: i caccia dell'altra parte in aria per una traccia: missione fallita.» |
+| **Foto** | fra le prove c'è una fotografia dell'aereo che non è in mano ai nostri | «Regola «Negabilità»: una foto dell'aereo in mano agli altri: missione fallita.» |
+
+Queste righe non tolgono punti da sé: cambiano l'esito. I punti li tolgono, se ci sono, le prove rimaste in mano agli altri, con la regola «Negabilità» di sempre (§12.1.7). «Misura» vieta tutte e tre; «Poligono in casa» nessuna.
+
+**L'esito e il voto.** I tratti validi stanno al posto dei bersagli distrutti.
+
+| Esito | Quando |
+|---|---|
+| **Riuscita** | tutti i tratti chiesti validi, chiusi dentro la finestra dell'ordine, e rientro |
+| **Parziale** | qualche tratto valido ma non tutti; o tutti, ma fuori dalla finestra («Regola «Finestra»: tratti chiusi fuori dalla finestra: esito parziale.»); o senza rientro |
+| **Fallita** | nessun tratto valido, un divieto dell'ordine violato, o l'aereo perso |
+
+Il voto di base è quello di sempre (§12.5): 5 la riuscita senza danni, 3 la parziale col rientro, 2 la fallita col rientro. Poi vale il giudizio per situazione del §12.1.7, com'è: un'arma usata in pace resta voto 1, le prove pesano.
+
+**Il piano della sortita copre tutta la rotta.** Un compito senza bombe si vola in casa, e la difesa dei nostri lo sa. Per questi ordini il piano della sortita (§12.1.1; capitolo 10, §10.13) non è solo il corridoio d'andata e quello di ritorno: è **tutta la rotta prevista**, punto per punto, larga per parte quanto dice l'ordine (25 km in «Poligono in casa», che è il suo «poligono»; i 15 km di sempre in «Misura»). **Dentro**, la catena del Patto non spara e i caccia non si alzano: i radar vi tengono e vi lasciano stare («oggetto pianificato»). **Fuori** siete un ignoto come sempre: vi chiedono il codice, e se va male alzano i caccia. In crisi le armi a vista del Patto sono in posizione: uscire dal piano costa di più.
 
 ## 12.2 «Porta aperta»
 
@@ -604,6 +667,94 @@ ore»; nel gioco, per ora, è quella vera.
 - **Due HPI e due bombe.** Gli HPI sono 120 m l'uno dall'altro: una bomba ne mette fuori uso uno e lascia l'altro
   (capitolo 9 §9.6). Il laser illumina un punto alla volta, quindi per tutti e due servono due passaggi, o un secondo
   sgancio dopo il primo impatto.
+
+## 12.2.1 «Poligono in casa»
+
+*Ordine speciale № 15, dalla 0.87.0. Guerra fredda; offerta anche in crisi. 17 ottobre 1986, ore 22:30, sereno, di notte. Baie vuote. Tutto **PROPOSTA DI GIOCO**; le distanze sono quelle del modello. Il metodo è storia, che l'abbiano fatto i sovietici con un aereo così è finzione: volume 3, capitolo 3.*
+
+Prima di rischiare la vostra firma contro i radar degli altri, la misurate contro i vostri. È la lezione del capitolo 5 volata davvero: lo stesso radar vi vede a distanze molto diverse secondo che cosa gli mostrate.
+
+**Chi guarda.** La **batteria S-75 di Seebergen** (il FRA-513 della NVA, in servizio di pace, tredici chilometri a nord della Sosna) col suo radar di ricerca P-18 e col radar di tiro **SNR-75**, e la **stazione dell'Inselsberg** col P-37 e il P-18. Sanno del volo; nessun altro lo sa. **Il radar dei tratti è l'SNR-75.** È una scelta obbligata e va detta: nel modello è il solo, fra i nostri, ad avere una distanza di scoperta *dentro* il poligono. Il P-37 e i P-18, nel modello, vedono il Prizrak a più di cento chilometri: cioè da prima che il tratto cominci.
+
+**L'ordine chiede** quattro tratti contro l'SNR-75, a **2500 m sul mare**, con l'**IFF spento** (si misura l'eco: con l'IFF acceso la stazione vedrebbe la risposta, non voi), chiusi dentro la finestra. POLIGONO vi dice dopo ogni tratto da quanti chilometri vi ha visti.
+
+**Il giro.** A sinistra, sul parallelo della batteria, fra il punto **A** (70 km a est della batteria) e il punto **V** (22 km a est). Le virate in mezzo sono transiti: a sinistra, di 150°.
+
+| Tratto | Che cosa si vola | Si chiude | Misure | Scade dopo |
+|---|---|---|---|---|
+| 1. **Di fronte, pulito** | dritti sulla batteria | a 22 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 0° ± 12° (la batteria davanti). Dall'inizio: pulito, cioè baie e torretta chiuse (al più 2 s fuori posto); IFF spento (al più 1 s acceso) | 420 s |
+| 2. **Di coda, torretta fuori** | in allontanamento, la batteria in coda | a 60 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 180° ± 15°, torretta fuori (al più 3 s dentro). Dall'inizio: IFF spento | 420 s |
+| 3. **Di fronte, baia aperta** | come il primo, con le baie aperte | a 22 km dalla batteria | dopo i primi 20 s: quota 2500 ± 150 m, aspetto 0° ± 12°, baie aperte (al più 3 s chiuse). Dall'inizio: IFF spento | 420 s |
+| 4. **Virata col ventre** | a baie chiuse, una virata a sinistra di 140° a 45° d'inclinazione | a virata fatta | dopo i primi 10 s: ventre al radar 45° ± 15°. Dall'inizio: IFF spento | 240 s |
+
+**Come si vola, coi comandi che ci sono già.** Nessun tasto nuovo.
+
+- **La quota.** Il nastro di destra dell'HUD è la quota barometrica, sul mare: 2500. Il modo QUOTA del SAU (`Q`) la tiene per voi (capitolo 3, §3.4).
+- **L'aspetto.** La striscia in alto vi dice l'aspetto di adesso e quello da tenere. A zero la batteria è dritta davanti alla prua, a 180 dritta in coda: si corregge di prua, a piccoli tocchi. I transiti vi danno una prua per cominciare (260 all'andata, 090 al ritorno).
+- **Baie e torretta.** `B` apre e chiude le baie (2,5 s), `T` porta fuori e dentro la torretta (4 s). Fatelo **nel transito**, prima che il tratto cominci. Nel secondo e nel terzo tratto i primi venti secondi non si misurano, ma dopo ogni secondo fuori posto si conta; nel primo il «pulito» si conta dall'inizio, e lì le baie che si muovono contano già come aperte. Nel terzo, al contrario, le baie mentre si muovono non sono ancora aperte.
+- **L'IFF.** Il selettore del pannello IFF (`F9`) su SPE, e lì resta. La lista del blocco lo chiede già spento al decollo.
+- **La virata col ventre.** Chiudete le baie, poi a sinistra a 45° d'inclinazione, e tenetela per 140° di prua. Virando a sinistra la batteria vi passa sulla destra, e inclinati dalla parte opposta le mostrate il ventre: la striscia vi dice i gradi (negativi vuol dire che le mostrate il dorso).
+- **Il tempo.** L'ordine dà una finestra (1100 s dal punto d'ingresso in rotta, più il tempo del decollo: l'ora è sull'ordine). Dopo, dice il briefing, «il corridoio occidentale guarda». Oggi è **solo un orario**: nessun volo di corridoio passa davvero a guardare, e chiudere tardi fa l'esito parziale.
+
+**Che cosa aspettarsi.** I numeri qui sotto vengono da **un volo di prova** (il pilota automatico dei tratti, partito in volo, 963 s) e sono numeri **del modello**, non misure di un aereo vero; i vostri cambieranno di poco con la rotta.
+
+| Tratto | Che cosa ha detto l'SNR-75 | Perché |
+|---|---|---|
+| 1. Di fronte, pulito | **visto a 42 km** | di fronte e pulito è il vostro lato migliore |
+| 2. Di coda, torretta fuori | **tenuto fino a 59 km** (il tratto finisce a 60) | la coda è peggio del muso, e la torretta fuori peggiora ancora (capitolo 5, §5.2) |
+| 3. Di fronte, baia aperta | **visto a 62 km** | le baie aperte moltiplicano la firma: venti chilometri in più del tratto 1, stesso radar, stessa rotta |
+| 4. Virata col ventre | **sempre in vista** | il ventre a un radar vicino |
+
+In quel volo: quattro tratti validi, riuscita, voto 5. Nessuno ha sparato, nessun caccia si è alzato, sempre dentro il piano. Altre cose che vedrete, e che è bene sapere prima:
+
+- **La Beryoza suona** durante i tratti: è l'SNR-75 che vi tiene. Non spara: per lui siete un oggetto pianificato.
+- **Il P-37 dell'Inselsberg** vi vede dall'inizio d'ogni tratto (a 92 km nel primo): nella tabella del debriefing la sua colonna PRIMA è la distanza a cui il tratto è cominciato, non una distanza di scoperta.
+- **Vi vede anche la NATO.** A 2500 m sopra la Turingia siete sopra l'orizzonte del TPS-43E della Wasserkuppe: nel volo di prova vi ha visti a 138 km nel primo tratto (19 battute su 23 passaggi). Per loro è una traccia oltre il confine, in casa nostra, e in quel volo le prove sono rimaste «nessuno ha niente». Ma è il motivo per cui la misura si fa a casa prima che altrove.
+- **L'indicatore di firma e la pagina RCS** (capitolo 5, §5.4) conoscono solo la difesa a terra della missione: della batteria di Seebergen non vi dicono niente. Qui vi dice la stazione.
+- **Il decollo a baie vuote.** L'aereo è leggero: in una prova, 22 400 kg al decollo; con manetta al massimo e postcombustione e la rotazione a 290 km/h il pilota di prova ha staccato a 17,3 s, e dopo 90 s era a 3190 m sopra la pista e a 1070 km/h. Nessun problema d'assetto. Un decollo a mano in questa configurazione non è stato provato.
+- **In crisi** l'ordine è lo stesso, e i reparti in campo non sanno del volo: le armi a vista del Patto sono in posizione, e fuori dal piano il rischio è più alto (capitolo 10, §10.13).
+
+## 12.2.2 «Misura»
+
+*Ordine speciale № 16, dalla 0.87.0. Solo guerra fredda. 17 ottobre 1986, ore 02:10, sereno, di notte. Baie vuote, emissioni vietate. Tutto **PROPOSTA DI GIOCO**; le distanze e le quote a cui il radar vede sono quelle del modello (radar, firma, terreno), senza ritocchi.*
+
+La stessa domanda di «Poligono in casa», fatta al radar degli altri: **a che quota comincia a vedervi la Wasserkuppe?** Si va verso il confine a quote crescenti, **senza passarlo**, e si torna.
+
+**Chi guarda.** L'**AN/TPS-43E della Wasserkuppe**, a una cinquantina di chilometri. Nel modello il Prizrak di fronte gli è visibile a più di cento chilometri: qui non decide la firma, decide il **terreno**. Bassi, la Rhön e le colline vi coprono; un po' più su, no.
+
+**In volo non saprete niente.** Nessuna stazione parla. L'ordine dice che le reti di riporto dell'altra parte «le ascolta la terra», e che lo dirà l'analisi: è **racconto** del briefing e del debriefing, non un apparato di bordo. A bordo avete la Beryoza, che vi dice quando un radar vi illumina, e non se vi ha visti.
+
+**Il percorso.** Sul **parallelo di Themar** (50,50° N), verso ovest, dal punto **E** ai punti **P1**, **P2** e **P3**, uno ogni 5,7 km: a 600 km/h è poco più di mezzo minuto per tratto.
+
+| Tratto | Quota sul mare | Si chiude | Misure | Scade dopo |
+|---|---|---|---|---|
+| 1. **A 530 metri** | 530 ± 30 m, dopo i primi 8 s | a P1 | dopo i primi 8 s: prua 270° ± 12°, 600 ± 80 km/h. Dall'inizio: pulito, cioè baie e torretta chiuse (al più 2 s fuori posto) | 180 s |
+| 2. **A 670 metri** | 670 ± 30 m, dopo i primi 15 s | a P2 | prua 270° ± 12°; 600 ± 80 km/h; pulito | 180 s |
+| 3. **A 800 metri** | 800 ± 30 m, dopo i primi 15 s | a P3 | prua 270° ± 12°; 600 ± 80 km/h; pulito | 180 s |
+
+**Come si vola.**
+
+- **Arrivate a E già a posto**: 530 m sul mare, prua 270, 600 km/h, baie e torretta chiuse. Il primo tratto comincia a E e vi dà otto secondi prima di misurare quota, prua e velocità.
+- **Le quote sono sul mare**, non sul suolo: nastro di destra dell'HUD, non il radioaltimetro. Sotto i tre tratti il suolo non passa i 460 m: a 530 m, nel punto più alto, avete sotto meno di cento metri. È notte. L'inseguimento del terreno qui non serve: terrebbe l'altezza, e l'ordine chiede la quota.
+- **I due gradini.** A P1 salite di 140 m, a P2 di 130: avete quindici secondi prima che la quota nuova si misuri, la prua e la velocità si misurano subito.
+- **A P3 virate a destra, subito.** Il confine è a 12 km: a 600 km/h è poco più di un minuto. I punti R e U vi riportano a nord, verso la Sosna.
+- **Per arrivare a E dalla Sosna si passa la cresta della Selva di Turingia**, e lì il radar vi vede. Non c'è modo di evitarlo con questa rotta, e va saputo: nel volo di prova il TPS-43E ha visto il Prizrak già a 16 secondi di volo, prima del primo tratto, e quando il primo tratto è cominciato la sua traccia era ancora aperta. La tabella conta le battute tratto per tratto: la traccia di prima si legge nella colonna T.
+
+**Che cosa fa fallire**: sconfinare, i caccia dell'altra parte in aria per la vostra traccia, una foto (§12.1.8). La finestra è di 420 s dal punto d'ingresso in rotta, più il decollo.
+
+**Che cosa aspettarsi.** Da **un volo di prova** (il pilota automatico dei tratti, partito in volo, 344 s), numeri **del modello**:
+
+| Tratto | TPS-43E della Wasserkuppe |
+|---|---|
+| 1. A 530 m | **0 battute su 3 passaggi** del fascio: coperti dal terreno per tutto il tratto |
+| 2. A 670 m | **3 su 3**, la prima a **52 km**: visibili per 26 secondi su 31 |
+| 3. A 800 m | **3 su 3**: visibili per tutti i 31 secondi |
+
+Tre tratti validi, riuscita, voto 5. La traccia compare al secondo gradino, quello che il modello prevede. Lo stesso volo, tirando dritto per 110 secondi dopo P3: sconfinato, **fallita**, voto 2, coi tre tratti validi.
+
+- **Dopo P3, a 800 m,** vi illumina anche un HPI della batteria I-HAWK di Reiterswiesen. In pace non spara.
+- **La mascheratura dipende molto dal parallelo.** Due chilometri più a nord il radar vede già da 450–540 m sul mare. Tenere la rotta conta quanto tenere la quota.
+- **In crisi non è offerta**: una traccia a dodici chilometri dal confine non sarebbe più una misura.
 
 ## 12.3 Il briefing
 
@@ -702,7 +853,7 @@ Sette pagine (sei fino alla 0.84.0): le frecce a sinistra e a destra le sfoglian
 | **EVENTI** | La figurina dell'evento scelto, che cosa faceva l'aereo in quel momento, e tutta la cronologia. La figurina è **la scena**, se c'è qualcosa da vedere, stampata come una foto; **un'icona** per quel che non si vede: un radar, un quadro, la radio |
 | **PROFILO** | Quota e suolo con i punti della rotta, quando i radar ti avevano, l'altezza sul suolo con le righe dei 150 e 300 m (il grafico si ferma a 1500 m: serve per il volo basso), la velocità. L'evento scelto è una riga rossa su tutti i grafici |
 | **TELEMETRIA** | Carico, incidenza, rollio, beccheggio, variometro, Mach, giri e postbruciatore, carburante: un campione al secondo, col minimo e il massimo |
-| **RADAR** | Per ogni radar la probabilità di scoperta nel tempo, in rosso quando ti ha scoperto, i secondi in traccia, i passaggi, la distanza minima. Sotto, che cosa ne sapevano i centri, e la Beryoza |
+| **RADAR** | Per ogni radar la probabilità di scoperta nel tempo, in rosso quando ti ha scoperto, i secondi in traccia, i passaggi, la distanza minima. Sotto, che cosa ne sapevano i centri, e la Beryoza. *Dalla 0.87.0*, per una missione coi compiti senza bombe, al suo posto c'è la tabella **DISTANZE DI SCOPERTA** (più sotto) |
 | **PROVE** | I quattro valori, chi ha che cosa, e quel che succede nei giorni dopo (§12.1.5) |
 | **VERBALE** (*dalla 0.84.1*) | Il verbale dell'intercettazione, se c'è stata: una riga per passo, con l'ora. Il gesto fatto; se è stato visto; come è stato letto; che cosa è stato riferito a terra e che cosa ha deciso la terra. **In rosso** ciò che non è stato visto o non è stato capito, **col perché** («era dietro le spalle del pilota», «di notte, a luci spente, non si vede», «di notte, senza traccianti, i colpi non si vedono»). In grigio le note: che cosa si è detto per radio fra il caccia e la terra, e ciò che avete identificato a vista voi |
 
@@ -711,6 +862,34 @@ La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era a
 **Nel replay** la linea del tempo ha le stesse tacche, sopra le strisce dei radar. Quando passa un evento grave, in basso a sinistra sulla carta compare per sei secondi la sua figurina (§15.3).
 
 **L'intercettazione nel sommario** (*dalla 0.84.1*). Fra le osservazioni c'è una riga: quanti segnali sono a verbale, quanti non sono stati visti o capiti, e il perché del primo. Le righe del verbale stanno anche nella cronologia della pagina EVENTI, abbreviate. Fra le prove (pagina PROVE) entrano: la fotografia del ventre fatta da un caccia della NATO, grado 6; la sagoma vista di notte, grado 3; le luci che avete acceso per rispondere, grado 4 se le ha viste la NATO e 2 se le hanno viste i nostri; il verbale nel fascicolo dei nostri, grado 4, se siete atterrati su un loro campo.
+
+**Il debriefing di un compito senza bombe** (*dalla 0.87.0*, §12.1.8). Tre cose cambiano; il resto è il debriefing di sempre.
+
+- **Nel SOMMARIO**, al posto delle righe delle bombe e degli obiettivi fuori uso, ci sono «Radar che hanno visto: N.» (la tabella è alla pagina RADAR) e «**Tratti validi 3 su 4.**»
+- **Sotto «Voto:»** il comandante scrive i tratti che non valgono, coi nomi: «Un tratto non vale: Di coda, torretta fuori.», «2 tratti non valgono: …»; se valgono tutti e la missione è riuscita, «Esecuzione pulita.». Prima, come sempre, le righe delle regole: quelle dei divieti dell'ordine («… missione fallita.») e quella della finestra (§12.1.8).
+- **Nella cronologia** (pagina EVENTI) ogni tratto ha la sua riga, «tratto 1, Di fronte, pulito: valido» (o «scaduto, non vale», «fuori tolleranza, non vale»), e ci sono le frasi della stazione per intero.
+
+**La tabella DISTANZE DI SCOPERTA** è la quinta pagina, RADAR, che per questi voli cambia titolo e contenuto (per le altre missioni la pagina è quella di prima). È il risultato del volo: per ogni tratto, quali radar vi hanno visti, da dove, e com'eravate. Si legge così.
+
+**La riga di testa di ogni tratto**: «TRATTO 1 · DI FRONTE, PULITO · CHIESTO: BAIA CHIUSA, TORRETTA DENTRO, DI FRONTE · VALIDO». L'ultima parola è VALIDO, FUORI TOLLERANZA, SCADUTO o NON VOLATO; se il tratto non vale, la riga è rossa. I transiti non ci sono.
+
+**Sotto, una riga per radar.** Per primo il radar nominato dall'ordine, anche se non vi ha visti («NON HA VISTO»); poi gli altri che vi hanno visti, dal più lontano. Al più sei per tratto, poi «E ALTRI N RADAR HANNO VISTO». **In nero i nostri, in rosso gli altri.**
+
+| Colonna | Che cosa dice |
+|---|---|
+| **RADAR** | il nome del radar nel volo: «FRA-513 SEEBERGEN SNR-75», «INSELSBERG P-37», «TPS-43E» |
+| **VISTO** | per un radar **che gira**: le battute sui passaggi del fascio in quel tratto, «19/23» (diciannove volte l'eco è uscita, su ventitré passaggi). Per un radar **di tiro**, che non gira e guarda sempre: i secondi per cui ha tenuto la traccia, col numero seguito da «S» |
+| **PRIMA** | i chilometri alla **prima** battuta del tratto. È la distanza di scoperta solo se all'inizio del tratto non vi vedeva: se vi vedeva già, è la distanza a cui il tratto è cominciato |
+| **LONTANO** | la battuta più lontana del tratto |
+| **ULTIMA** | i chilometri all'ultima battuta del tratto: in allontanamento, dove vi ha persi |
+| **T** | i chilometri a cui il radar ha aperto la **traccia** in quel tratto; se la traccia c'era già all'inizio, la distanza dell'inizio. Un trattino: nessuna traccia |
+| **COM'ERA L'AEREO ALLA PRIMA BATTUTA** | la configurazione vera in quel momento, non quella chiesta: baia chiusa o aperta; torretta dentro o fuori; l'aspetto (di fronte sotto i 30°, di sbieco sotto i 60°, al traverso fino a 120°, di tre quarti in coda fino a 150°, di coda); «col ventre» o «col dorso» da 20° d'inclinazione; «IFF acceso». Nella colonna è scritta corta: BAIA CH., BAIA AP., TORR., 3/4 DI CODA |
+
+Un trattino al posto di un numero vuol dire «mai». Tre cose per non leggerla male:
+
+1. **Le distanze sono oblique** (dal radar all'aereo, non sulla carta), in chilometri, e sono **quelle del modello**: nessun numero è ritoccato per queste missioni. Le distanze che chiudono i tratti («fino a 22 km») sono invece in pianta.
+2. **Un radar di tiro non ha battute.** Per l'SNR-75 la colonna VISTO sono secondi, e la sua traccia si apre appena due valutazioni su tre di seguito danno l'eco, sessanta volte al secondo: per questo vi «vede» più lontano del raggio a Pd 0,5 con cui il gioco disegna le bolle dei radar (di fronte e pulito: circa 42 km nel volo di prova, contro circa 30 km di raggio a Pd 0,5). Non è un errore di una delle due: sono due modi diversi di dire «visto».
+3. **La tabella dice se e dove, non perché.** Un radar che non vi ha visti può non avervi visti per il terreno, per la distanza, o perché gli passavate al traverso (capitolo 5, §5.5): la tabella non lo distingue. Per il perché c'è il replay, con le bolle e i fasci (capitolo 15).
 
 **L'esito e il voto**, sulla pagina SOMMARIO:
 
@@ -728,7 +907,7 @@ La scena si scatta nell'istante dell'evento, una per passo: il sito è com'era a
 | 2 insufficiente | parziale senza rientro, o rientrati senza colpire, o fermi altrove, fuori zona o interrotta |
 | 1 pessimo | aereo perso, anche col sedile o in acqua |
 
-Nelle missioni di pace tolgono punti anche le prove (§12.1.1); il volo che porta alla guerra prende 1.
+Nelle missioni di pace tolgono punti anche le prove (§12.1.1); il volo che porta alla guerra prende 1. Per un compito senza bombe (*dalla 0.87.0*) al posto dei primari fuori uso ci sono i tratti validi, e l'esito ha in più i divieti dell'ordine: §12.1.8.
 
 **Dalla 0.86.0 il voto si dà secondo la situazione** (§12.1.7). Le due tabelle qui sopra restano: sono il voto di base. Sotto «Voto:», a penna, il comandante scrive:
 
@@ -794,7 +973,8 @@ Sono al capitolo 14: la partita veloce col suo codice (§14.1), l'editor dell'or
 
 ## 12.6 Che cosa non c'è ancora
 
-- **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: la zona per le difese e sulla carta, i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome, l'aereo civile colpito da un'arma nostra, il cielo civile che cambia col gradino, la qualità dell'avversario, e soprattutto le missioni di guerra fredda e di crisi.
+- **Il gradino di conflitto è a metà** (§12.1.6, §12.1.7): c'è la scelta, il filtro, il livello dato alle difese, il foglio delle regole, e dalla 0.86.0 il voto per gradino, le regole giudicate (una parte), il carico di serie per gradino e la zona della guerra limitata come poligono per il giudizio. Non ci sono ancora: la zona per le difese e sulla carta, i criteri d'identificazione e l'autorizzazione per radio, un bersaglio che il comando esclude per nome, l'aereo civile colpito da un'arma nostra, il cielo civile che cambia col gradino, la qualità dell'avversario. Le missioni di guerra fredda e di crisi sono cominciate alla 0.87.0, e sono due (§12.1.8).
+- **I compiti senza bombe sono all'inizio** (§12.1.8). Non ci sono ancora: l'ordine che arriva in volo, autenticato, e gli eventi di teatro; le altre missioni di questa famiglia, fra cui il compito «non essere visto» e quella col disturbatore amico; la zona disegnata sulla carta; il compito «segui e riferisci». Il «visto da chi non doveva» di «Poligono in casa» è **solo una finestra d'orario**: il volo di corridoio che guarda non c'è. **Nessun ordine usa la presenza.** Un tratto fallito **non si ripete**. La tabella delle distanze **non dice perché** un radar non ha visto. La partita veloce e l'editor **non generano compiti** (l'editor li conserva se il file li ha: capitolo 14, §14.3). L'autodifesa contro il solo fuoco dell'avversario è provata sulla tabella del giudizio, non in un volo.
 - Niente carriera. Le sortite si seguono (§12.1.2), e la campagna finisce solo quando finiscono le macchine: non si può ancora vincerla, si può solo perderla. L'addestramento c'è (capitolo 13, *versione 0.71.0*), ma non è una sortita e non porta avanti niente.
 - Niente fascicolo del bersaglio (capitolo 8). Alla prima sortita le batterie stanno dove dice il briefing; dopo possono spostarsi (§12.1.2).
 - Il voto non misura esposizione, emissioni e precisione, che il debriefing mostra soltanto. In pace contano solo per quel che lasciano in mano agli altri: le prove (§12.1.1).

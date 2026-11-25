@@ -69,6 +69,9 @@ public:
     // 0.86 (regola voto_086, app/giudizio.hpp): il volo si giudica secondo il gradino, e il carico di serie viene dal gradino. Serve il gradino: a
     // regola conflitto_085 spenta, o in addestramento, vale il voto di prima
     bool voto_acceso() const { return opzioni_.regole.voto_086 && conflitto_acceso(); }
+    // 0.87 (regola compiti_087): i compiti senza bombe. Hanno bisogno del giudizio per gradino: a regola spenta, o senza il voto della 0.86, il
+    // foglio vola senza compiti (e dalla scheda non è offerto)
+    bool compiti_accesi() const { return opzioni_.regole.compiti_087 && voto_acceso(); }
     // l'avviso della schermata del carico, se il carico di adesso è contro le regole della notte; vuoto se no
     std::string avviso_del_carico() const;
     double pavimento_del_volo() const { return conflitto_acceso() ? std::max(dm_.tensione_minima, pavimento_tensione(gradino_del_volo())) : dm_.tensione_minima; }
@@ -243,6 +246,8 @@ private:
     void passo_addestramento(const ComandiBanco& c);
     void disegna_addestramento(Tela& t);
     void disegna_striscia_esercizio(Tela& t);   // in volo: la fase, il compito e le misure
+    void disegna_striscia_compiti(Tela& t);     // 0.87: lo stesso per i tratti d'un compito senza bombe
+    void pagina_distanze(Tela& t);              // 0.87: nel debriefing, la tabella delle distanze di scoperta al posto delle strisce dei radar
     std::string scrivi_volo_libero();           // il file del volo libero, coi parametri scelti
     std::vector<VoceOrdine> esercizi_;
     std::vector<DatiEsercizio> fasi_esercizi_;   // per la scheda accanto alla lista: le fasi e le soglie

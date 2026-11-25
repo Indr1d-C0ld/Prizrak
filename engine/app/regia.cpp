@@ -135,6 +135,11 @@ void Riproduttore::prepara(const Inquadratura& q) {
             if (collega_) collega_(*m);
             if (q.fase == "rapida" || q.fase == "editor") {
                 ComandiBanco c;
+                if (q.fase == "editor") {
+                    // 0.87: la scheda si apre con la riga sul primo ordine della guerra fredda; l'editor della regia resta quello del primo ordine, com'era
+                    c.mfd_tasto = 0;
+                    m->passo(c, 1.0 / 60.0);
+                }
                 c.mfd_tasto = q.fase == "rapida" ? 8 : 9;
                 m->passo(c, 1.0 / 60.0);
             }

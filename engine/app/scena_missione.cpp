@@ -202,6 +202,7 @@ void ScenaMissione::apri_scelta() {
             if (f.parent_path() == std::filesystem::path(dati_ + "/missioni")) throw;
             continue;   // un file messo a mano fra quelle dell'editor, e sbagliato: non è un ordine
         }
+        if (q.compiti.attivo() && !opzioni_.regole.compiti_087) continue;   // 0.87: senza la regola quei fogli non hanno un obiettivo
         VoceOrdine o;
         o.guerra = q.guerra_nel_foglio;
         o.conflitto = q.conflitto;
@@ -225,6 +226,18 @@ void ScenaMissione::apri_scelta() {
         Gradino g = c.di_serie;
         if (!c.piu_vicino(c.di_serie, situazione_minima(), g)) g = situazione_minima();
         situazione_ = std::max(g, situazione_minima());
+    }
+    // 0.87 (regola compiti_087; scelta dichiarata nella consegna del nodo): ora che la guerra fredda e la crisi hanno ordini loro, la scheda si
+    // apre sulla situazione più bassa che il mondo lascia, se lì c'è almeno un ordine, e la riga scelta va sul primo ordine offerto. È dove il
+    // gioco abita (docs/10 §6.1). Se lì non c'è niente (un teatro in guerra aperta, o la regola spenta) resta la scelta della 0.85
+    if (opzioni_.regole.compiti_087) {
+        const Gradino basso = situazione_minima();
+        for (int i = 0; i < static_cast<int>(ordini_.size()); ++i)
+            if (ordini_[static_cast<std::size_t>(i)].conflitto.ammette(basso)) {
+                situazione_ = basso;
+                ordine_scelto_ = i;
+                break;
+            }
     }
     fase_ = Fase::scelta;
 }
@@ -911,6 +924,15 @@ void ScenaMissione::nuova() {
             linee.push_back({{bx, by}, {px, py}, {dm_.rotta.front().x, dm_.rotta.front().y}});
             linee.push_back({{dm_.rotta.back().x, dm_.rotta.back().y}, {bx, by}});
         }
+        // 0.87 (regola compiti_087): un compito senza bombe si vola in casa e la difesa lo sa. Il piano della sortita copre tutta la rotta
+        // prevista, non solo l'andata e il ritorno: dentro, la catena del Patto non spara e i caccia non si alzano (nodo 84)
+        const bool compiti = compiti_accesi() && dm_.compiti.attivo();
+        if (compiti && dm_.rotta.size() > 1) {
+            std::vector<std::array<double, 2>> tutta;
+            for (const auto& p : dm_.rotta) tutta.push_back({p.x, p.y});
+            linee.push_back(std::move(tutta));
+        }
+        volo_->corridoio_largo(compiti && dm_.compiti.corridoio_m > 0.0 ? dm_.compiti.corridoio_m : VoloProva::CORRIDOIO_LARGO_M);
         volo_->imposta_corridoi(std::move(linee), (dm_.rotta.empty() ? 0.0 : dm_.rotta.back().tempo_s) + 1800.0);
     }
     volo_->armi_ferme(addestra || !guerra_aperta);
@@ -918,7 +940,12 @@ void ScenaMissione::nuova() {
     volo_->usa_meteo(dm_.regime, dm_.vento_076);
     volo_->imposta_sole(giorno, dm_.ora[0] + dm_.ora[1] / 60.0 + dm_.ora[2] / 3600.0, dm_.partenza[0], dm_.partenza[1]);
     volo_->turbolenza(dm_.regime.empty() ? volo_->meteo().vento_m_s : dm_.vento_m_s);
-    missione_ = std::make_unique<Missione>(dm_);
+    {
+        // 0.87: a regola spenta il foglio vola senza i suoi compiti (un nastro di prima non ne ha, e un foglio di prima neppure)
+        DatiMissione d = dm_;
+        if (!compiti_accesi()) d.compiti = {};
+        missione_ = std::make_unique<Missione>(std::move(d));
+    }
     fase_ = Fase::briefing;
     registro_.svuota();
     registro_.testa.versione = PRIZRAK_VERSIONE;
@@ -959,8 +986,8 @@ void ScenaMissione::nuova() {
     const DifesaAerea* d = volo_->difesa();
     double cx = 0, cy = 0, cz = 0;
     int n = 0;
-    if (addestra && !dm_.rotta.empty()) {
-        // dell'esercizio, il primo punto: la pista, la zona
+    if ((addestra || dm_.compiti.attivo()) && !dm_.rotta.empty()) {
+        // dell'esercizio, il primo punto: la pista, la zona. Lo stesso per un compito senza bombe (0.87): non ha un bersaglio da fotografare
         cx = dm_.rotta.front().x, cy = dm_.rotta.front().y, cz = volo_->terreno().quota(cx, cy);
     } else {
         if (!d || d->istanze().empty()) return;
@@ -1045,6 +1072,7 @@ void ScenaMissione::passo(const ComandiBanco& c, double dt) {
             volo_->passo(cv, dt);
             missione_->passo(*volo_, dt, c.fine_missione || chiudi_volo_);
             if (const std::string g = missione_->prendi_guasto(); !g.empty()) volo_->guasto_esercizio(g);   // l'istruttore (nodo 72): dal passo dopo
+            if (const std::string f = missione_->prendi_frase(); !f.empty()) volo_->radio_della_stazione(f);   // 0.87: la stazione dice del tratto appena chiuso, dal passo dopo
             chiudi_volo_ = false;
             figurine_del_volo();   // solo disegno: non tocca la simulazione
             ComandiBanco nastro = cv;
@@ -1155,6 +1183,7 @@ void ScenaMissione::disegna(Tela& t, double alfa, const Diagnostica& d) {
     else if (fase_ == Fase::volo) {
         volo_->disegna(t, in_pausa_ ? 1.0 : alfa, d);
         if (missione_->addestramento()) disegna_striscia_esercizio(t);
+        else if (missione_->ha_compiti()) disegna_striscia_compiti(t);   // 0.87
         if (in_pausa_) disegna_pausa(t);
     }
     else if (fase_ == Fase::briefing) disegna_briefing(t);

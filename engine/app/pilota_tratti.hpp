@@ -1,0 +1,95 @@
+#pragma once
+// Un pilota per i tratti dei compiti senza bombe (nodo 87), per le prove e le istantanee, non per il gioco: come il pilota di prova degli
+// attacchi (pilota_prova.hpp), ma legge il tratto in corso dai compiti della missione e fa ciò che il tratto chiede. Tiene la quota sul mare
+// della misura «quota» (mai sotto 60 m dal suolo dei prossimi 3 km), la prua verso il punto, verso il radar o via dal radar, l'inclinazione
+// di una virata prescritta, la velocità se è chiesta, e mette baie e torretta come le vuole il tratto (o il prossimo, durante un transito).
+// A compiti chiusi va all'ultimo punto della rotta. Non decolla e non atterra: si usa con la partenza in volo e la fine all'ultimo punto.
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+#include "missione.hpp"
+#include "scena.hpp"
+#include "volo_prova.hpp"
+
+namespace prizrak {
+
+struct PilotaTratti {
+    double dritto_dopo_s = 0.0;   // a compiti chiusi tira dritto per tanti secondi prima di andare all'uscita (per sconfinare apposta, nelle prove)
+
+    ComandiBanco comandi(const VoloProva& v, const Missione& m) {
+        constexpr double GR = std::numbers::pi / 180.0;
+        using F = FaseEsercizio;
+        using C = MisuraEsercizio::Cosa;
+        const auto& tratti = m.dati().compiti.tratti;
+        const auto& s = v.aereo().stato();
+        const int k = m.compiti().fase(), n = static_cast<int>(tratti.size());
+        ComandiBanco c;
+        // il tratto che decide la configurazione e la quota: quello in corso se misura, se no il prossimo che misura
+        int q = k;
+        while (q < n && !tratti[static_cast<std::size_t>(q)].conta()) ++q;
+        const F* in_corso = k < n ? &tratti[static_cast<std::size_t>(k)] : nullptr;
+        const F* prossimo = q < n ? &tratti[static_cast<std::size_t>(q)] : nullptr;
+        double quota = quota_prima_ > 0.0 ? quota_prima_ : s.z, velocita = -1.0;
+        bool vuole_baie = false, vuole_torretta = false;
+        if (prossimo) {
+            if (const auto* mq = misura(*prossimo, C::quota)) quota = mq->valore;
+            if (const auto* mv = misura(*prossimo, C::velocita)) velocita = mv->valore;
+            vuole_baie = misura(*prossimo, C::baie_chiuse) != nullptr;
+            vuole_torretta = misura(*prossimo, C::torretta_dentro) != nullptr;
+        }
+        quota_prima_ = quota;
+        // la prua voluta
+        double voluta = v.aereo().prua(), inclinazione = 1e9;
+        const auto verso = [&](double x, double y) { return std::atan2(x - s.x, y - s.y) / GR; };
+        double rx = 0.0, ry = 0.0;
+        const bool ha_radar = in_corso && v.posto_del_radar(in_corso->radar, rx, ry);
+        if (in_corso && in_corso->fine == F::Fine::virata) inclinazione = in_corso->valore < 0.0 ? -45.0 : 45.0;
+        else if (in_corso && in_corso->fine == F::Fine::entro_radar && ha_radar) voluta = verso(rx, ry);
+        else if (in_corso && in_corso->fine == F::Fine::oltre_radar && ha_radar) voluta = verso(rx, ry) + 180.0;
+        else if (in_corso && in_corso->fine == F::Fine::punto) {
+            for (const auto& p : m.dati().rotta)
+                if (p.nome == in_corso->punto) voluta = verso(p.x, p.y);
+        } else if (!in_corso) {
+            // a compiti chiusi: all'uscita; prima, se è chiesto, ancora dritti
+            if (dritto_ < 0) dritto_ = static_cast<int>(dritto_dopo_s * 60.0), prua_dritto_ = v.aereo().prua();
+            if (dritto_ > 0) --dritto_, voluta = prua_dritto_;
+            else if (!m.dati().rotta.empty()) voluta = verso(m.dati().rotta.back().x, m.dati().rotta.back().y);
+        }
+        const double errore = std::remainder(voluta - v.aereo().prua(), 360.0);
+        const double sbandamento = inclinazione < 1e8 ? inclinazione : std::clamp(errore * 2.0, -50.0, 50.0);
+        c.volo.cloche_analogica = true;
+        c.volo.cloche_x = std::clamp((sbandamento - v.aereo().rollio()) / 40.0, -1.0, 1.0);
+        // la quota: sul mare, ma mai sotto 60 m dal suolo più alto dei prossimi 3 km
+        const auto vel = v.aereo().verso_mondo({s.u, s.v, s.w});
+        const double vh = std::max(std::hypot(vel[0], vel[1]), 1.0);
+        double suolo = 0.0;
+        for (double d = 0.0; d <= 3000.0; d += 250.0) suolo = std::max(suolo, v.terreno().quota(s.x + vel[0] / vh * d, s.y + vel[1] / vh * d));
+        const double z_voluta = std::max(quota, suolo + 60.0);
+        const double nz = std::clamp(1.0 / std::cos(std::clamp(v.aereo().rollio(), -60.0, 60.0) * GR) + 0.012 * (z_voluta - s.z) - 0.10 * v.aereo().velocita_verticale(), -0.5, 3.0);
+        c.volo.cloche_y = nz >= 1.0 ? (nz - 1.0) / 6.0 : (nz - 1.0) / 3.5;
+        if (velocita > 0.0) {
+            const double kmh = v.aereo().velocita_indicata() * 3.6;
+            c.volo.manetta_analogica = true;
+            c.volo.manetta = std::clamp(0.55 + 0.01 * (velocita - kmh), 0.0, 1.0);
+            c.aerofreno = kmh > velocita + 40.0;
+        }
+        // baie e torretta: un comando alla volta, poi si aspetta che il movimento finisca
+        if (attesa_ > 0) --attesa_;
+        else if (v.torretta_fuori() != vuole_torretta) c.torretta = true, attesa_ = 360;
+        else if (!v.baie_in_moto() && v.baie_aperte() != vuole_baie) c.baie = true, attesa_ = 360;
+        return c;
+    }
+
+private:
+    static const MisuraEsercizio* misura(const FaseEsercizio& f, MisuraEsercizio::Cosa cosa) {
+        for (const auto& m : f.misure)
+            if (m.cosa == cosa) return &m;
+        return nullptr;
+    }
+    int attesa_ = 0, dritto_ = -1;
+    double quota_prima_ = -1.0, prua_dritto_ = 0.0;
+};
+
+}  // namespace prizrak

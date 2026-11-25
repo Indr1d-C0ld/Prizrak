@@ -69,6 +69,7 @@
 #include "piattaforma/finestra.hpp"
 #include "piattaforma/ingressi.hpp"
 #include "pilota_prova.hpp"
+#include "pilota_tratti.hpp"
 #include "replay.hpp"
 #include "mascherina.hpp"
 #include "opzioni.hpp"
@@ -283,7 +284,11 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
                         const std::string& salva_nastro) {
     ScenaMissione m(dati, dati + "/missioni/" + missione_scelta + ".toml");
     PilotaProva pilota;
-    if (chiudi_scelto < 0.0) PilotaProva::regole(m.opzioni_gioco().regole);   // con --chiudi il volo dura pochi secondi: le regole di volo restano di serie, e il coefficiente della sortita si vede a 1
+    // 0.87: un compito senza bombe lo vola il pilota dei tratti, che non decolla e non atterra: si parte in aria e si finisce all'ultimo punto
+    PilotaTratti pilota_tratti;
+    const bool compiti = m.dati_missione().compiti.attivo() && secondi != 0.0 && chiudi_scelto < 0.0;
+    if (compiti) m.opzioni_gioco().regole.partenza_in_volo = m.opzioni_gioco().regole.fine_al_punto = true;
+    else if (chiudi_scelto < 0.0) PilotaProva::regole(m.opzioni_gioco().regole);   // con --chiudi il volo dura pochi secondi: le regole di volo restano di serie, e il coefficiente della sortita si vede a 1
     if (Gradino g{}; !situazione_scelta.empty()) {
         if (!gradino_da_chiave(situazione_scelta, g)) throw std::runtime_error("--situazione: gradino sconosciuto (guerra_fredda, crisi, guerra_limitata, guerra_convenzionale)");
         m.imposta_gradino(g);
@@ -308,11 +313,11 @@ int istantanea_missione(const std::string& dati, const std::string& file, double
         m.passo(c, 1.0 / 60.0);
         scegli(m.volo(), vista);
         if (vista.sau) m.volo().comando_rotta();
-        const int n = static_cast<int>((secondi > 0.0 ? secondi : 900.0) * 60.0);
+        const int n = static_cast<int>((secondi > 0.0 ? secondi : compiti ? 1500.0 : 900.0) * 60.0);   // 0.87: «Poligono in casa» dura più di 15 minuti
         // il registratore prende l'immagine della torretta mentre si disegna: con una bomba in volo, 6 volte al secondo
         Tela t;
         for (int i = 0; i < n && m.fase() == ScenaMissione::Fase::volo; ++i) {
-            ComandiBanco cp = vista.sau ? ComandiBanco{} : pilota.comandi(m.volo());
+            ComandiBanco cp = vista.sau ? ComandiBanco{} : compiti ? pilota_tratti.comandi(m.volo(), m.missione()) : pilota.comandi(m.volo());
             if (chiudi_scelto >= 0.0 && i >= static_cast<int>(chiudi_scelto * 60.0)) cp.fine_missione = true;
             if (i == 60)
                 for (std::size_t k = 0; k + 1 < bombe_scelte.size(); k += 2) {

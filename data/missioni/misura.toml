@@ -1,0 +1,176 @@
+# Missione «Misura» (P5; nodo 87, regola compiti_087; docs/10_progetto_missioni_traffico_conflitto.md §5.1): la stessa misura di «Poligono in
+# casa», contro la rete NATO e senza sconfinare. PROPOSTA DI GIOCO: rotta, quote, tempi e tolleranze sono scelti per il gioco. Il metodo
+# (avvicinarsi a un radar altrui a quote crescenti e sentire, dalle sue reti di riporto, quando comincia a vedere) è storia, dossier 35; che
+# i sovietici l'abbiano fatto con un aereo a bassa firma è finzione dichiarata. L'ascolto delle reti di riporto è racconto del briefing e del
+# debriefing: a bordo non c'è nessun apparato che lo faccia, e in volo il pilota non sa niente.
+#
+# Chi guarda: l'AN/TPS-43E della Wasserkuppe (data/scenari/slice_fulda.toml), a una cinquantina di chilometri. Nel modello il Prizrak di
+# fronte gli è visibile a più di cento chilometri: sul parallelo di Themar decide il terreno. A 530 m sul mare la Rhön e le colline lo
+# coprono; a 670 e a 800 no. Sono i numeri del modello (data/radar/an_tps43e.toml, la firma, il terreno): nessun ritocco per questa missione.
+# Il suolo sotto i tre tratti non passa i 460 m: a 530 m sul mare si è a un'ottantina di metri dal suolo nel punto più alto.
+
+nome = "Misura"
+ordine = 16
+data = "17 ottobre 1986"
+ora_partenza = [2, 10, 0]
+scenario = "slice_fulda"
+altri_siti = false
+sommario = "Verso il confine senza passarlo: a che quota vi vede la Wasserkuppe."
+difficolta = "MEDIA · NOTTE, BASSA QUOTA, SENZA ARMI"
+carta = "CARTA DI LAVORO · WERRA"
+
+[meteo]
+regime = "sereno"
+vento_m_s = 3.0
+
+# Solo guerra fredda (docs/10 §6.1): in crisi una traccia a dodici chilometri dal confine non è più una misura.
+[conflitto]
+ammessi = ["guerra_fredda"]
+di_serie = "guerra_fredda"
+[conflitto.crisi]
+non_offerta = "in crisi non si va a farsi vedere al confine"
+[conflitto.guerra_limitata]
+non_offerta = "a guerra iniziata non si fanno misure"
+[conflitto.guerra_convenzionale]
+non_offerta = "a guerra iniziata non si fanno misure"
+
+[partenza]
+decollo = true    # dalla Sosna, sulla pista: qui sotto è il punto concordato per entrare in rotta
+lat = 50.50
+lon = 10.93
+sul_terreno_m = 300.0
+prua = 270.0
+
+# Il parallelo di Themar (50,50° N), da est a ovest: E, poi P1, P2 e P3 ogni 5,7 km. P3 è a dodici chilometri dal confine: lì si vira a
+# destra, subito. R e U riportano a nord, verso la Sosna.
+[[rotta]]
+nome = "E"
+lat = 50.50
+lon = 10.74
+tempo_s = 78
+
+[[rotta]]
+nome = "P1"
+lat = 50.50
+lon = 10.66
+tempo_s = 112
+
+[[rotta]]
+nome = "P2"
+lat = 50.50
+lon = 10.58
+tempo_s = 146
+
+[[rotta]]
+nome = "P3"
+lat = 50.50
+lon = 10.50
+tempo_s = 180
+
+[[rotta]]
+nome = "R"
+lat = 50.60
+lon = 10.62
+tempo_s = 258
+
+[[rotta]]
+nome = "U"
+lat = 50.74
+lon = 10.80
+tempo_s = 348
+
+[obiettivi]
+nome_primari = "Tratti"
+finestra_s = 420
+raggio_punto_m = 2000.0
+raggio_uscita_m = 3000.0
+
+# I compiti (nodo 87): vedi poligono_in_casa.toml per il formato. Niente `stazione`: qui nessuno parla, la tabella sta nel debriefing.
+# `fallisce`: ciò che fa fallire la missione comunque siano andati i tratti.
+[compiti]
+fallisce = ["sconfinamento", "caccia", "foto"]
+
+[[compiti.tratto]]
+nome = "Al punto E"
+compito = "AL PUNTO E, GIÀ A 530 M SUL MARE, PRUA 270, 600 KM/H"
+genere = "transito"
+fine = "punto"
+punto = "E"
+
+[[compiti.tratto]]
+nome = "A 530 metri"
+compito = "PRUA 270 A 530 M SUL MARE, 600 KM/H, FINO A P1"
+genere = "misura"
+radar = "TPS-43E"
+configurazione = "530 m sul mare"
+fine = "punto"
+punto = "P1"
+entro_s = 180
+misure = [
+  { cosa = "quota", valore = 530, tolleranza = 30, dopo_s = 8 },
+  { cosa = "prua", valore = 270, tolleranza = 12, dopo_s = 8 },
+  { cosa = "velocita", valore = 600, tolleranza = 80, dopo_s = 8 },
+  { cosa = "configurazione", tolleranza = 2 },
+]
+
+[[compiti.tratto]]
+nome = "A 670 metri"
+compito = "SALI A 670 M SUL MARE, PRUA 270, 600 KM/H, FINO A P2"
+genere = "misura"
+radar = "TPS-43E"
+configurazione = "670 m sul mare"
+fine = "punto"
+punto = "P2"
+entro_s = 180
+misure = [
+  { cosa = "quota", valore = 670, tolleranza = 30, dopo_s = 15 },
+  { cosa = "prua", valore = 270, tolleranza = 12 },
+  { cosa = "velocita", valore = 600, tolleranza = 80 },
+  { cosa = "configurazione", tolleranza = 2 },
+]
+
+[[compiti.tratto]]
+nome = "A 800 metri"
+compito = "SALI A 800 M SUL MARE, PRUA 270, FINO A P3. POI VIRA A DESTRA, SUBITO"
+genere = "misura"
+radar = "TPS-43E"
+configurazione = "800 m sul mare"
+fine = "punto"
+punto = "P3"
+entro_s = 180
+misure = [
+  { cosa = "quota", valore = 800, tolleranza = 30, dopo_s = 15 },
+  { cosa = "prua", valore = 270, tolleranza = 12 },
+  { cosa = "velocita", valore = 600, tolleranza = 80 },
+  { cosa = "configurazione", tolleranza = 2 },
+]
+
+[briefing]
+timbro = "SEGЯETISSIMO"
+esemplare = "Esemplare № 1"
+protocollo = "Prot. № 172/S   17.10.86"
+foto = "Il punto E"
+righe = [
+  "ORDINE SPECIALE № {ordine}",
+  "al pilota del T-6S",
+  "{data}, ore {ora}",
+  "",
+  "1. Pace. Il radar della",
+  "   Wasserkuppe copre il confine.",
+  "2. Compito: a che quota vi vede.",
+  "   Tre tratti a ovest sul",
+  "   parallelo di Themar: 530, 670",
+  "   e 800 m sul mare, a 600 km/h,",
+  "   entro le {finestra}.",
+  "3. Non si sconfina: a P3 virata a",
+  "   destra. Il confine è a 12 km.",
+  "4. In volo non saprete niente: le",
+  "   reti di riporto le ascolta la",
+  "   terra. Lo dirà l'analisi.",
+  "5. Fallita se si alzano i caccia,",
+  "   se vi fotografano, se passate.",
+  "6. Emissioni vietate. Cod.: {codice}.",
+  "",
+  "Il comandante del reggimento",
+  "colonnello",
+]

@@ -92,7 +92,7 @@ Giudizio giudica_volo(const FattiVolo& f) {
         if (a_terra > 0) uno("A terra", "arma usata in crisi: a terra non si colpisce, mai");
         if (f.lanci_in_aria > 0 || f.raffiche > 0) {
             if (f.autodifesa) meno("In aria", "autodifesa dopo il fuoco altrui: resta una prova grave", 2);
-            else uno("In aria", "arma usata prima che l'altro sparasse");
+            else uno("In aria", f.fuoco_solo_dei_nostri ? "arma usata dopo il solo fuoco dei nostri: l'altro non aveva sparato" : "arma usata prima che l'altro sparasse");
         }
     } else if (guerra_del_gradino(g) && (f.lanci_in_aria > 0 || f.proietti_su_aerei > 0) && !f.autodifesa) {
         meno("In aria", "arma usata su un aereo che non aveva sparato e non era assegnato", g == G::guerra_limitata ? 2 : 1);
@@ -122,7 +122,16 @@ Giudizio giudica_volo(const FattiVolo& f) {
     // --- la finestra mancata: l'esito è parziale; in guerra convenzionale la missione è fallita ---
     if (f.finestra_mancata) {
         q.finestra_fallita = g == G::guerra_convenzionale;
-        meno("Finestra", q.finestra_fallita ? "obiettivo distrutto fuori dalla finestra: l'ondata dipendeva da quello, missione fallita" : "obiettivo distrutto fuori dalla finestra: esito parziale", 0);
+        if (f.compiti) meno("Finestra", q.finestra_fallita ? "tratti chiusi fuori dalla finestra: missione fallita" : "tratti chiusi fuori dalla finestra: esito parziale", 0);
+        else meno("Finestra", q.finestra_fallita ? "obiettivo distrutto fuori dalla finestra: l'ondata dipendeva da quello, missione fallita" : "obiettivo distrutto fuori dalla finestra: esito parziale", 0);
+    }
+    // --- 0.87: un compito senza bombe fallisce per ciò che l'ordine vietava, comunque siano andati i tratti. Sono note che cambiano l'esito:
+    // i punti li tolgono, se ci sono, le prove rimaste in mano agli altri ---
+    if (f.compiti) {
+        if (f.sconfinato) meno("Oltre il confine", "sconfinato, e l'ordine lo vietava: missione fallita", 0);
+        if (f.caccia_in_aria) meno("Se scoperti", "i caccia dell'altra parte in aria per una traccia: missione fallita", 0);
+        if (f.foto) meno("Negabilità", "una foto dell'aereo in mano agli altri: missione fallita", 0);
+        q.compito_fallito = f.sconfinato || f.caccia_in_aria || f.foto;
     }
 
     q.voto = f.voto_base <= 0 ? 0 : q.voto_uno() ? 1 : std::max(f.voto_base - q.tolti(), 1);
@@ -135,7 +144,17 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
     FattiVolo f;
     f.gradino = g;
     f.finestra_mancata = m.primari_totali() > 0 && m.primari_distrutti() == m.primari_totali() && m.t_primari() > d.finestra_s;
-    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata);
+    // 0.87: i compiti senza bombe, e ciò che l'ordine vietava
+    if (m.ha_compiti()) {
+        f.compiti = true;
+        f.sconfinato = d.compiti.senza_sconfinare && m.sconfinato();
+        f.caccia_in_aria = d.compiti.senza_caccia && m.caccia_avversari_s() > 0.0;
+        if (d.compiti.senza_foto) {
+            const RegistroProve tutte = v.prove();
+            for (const Indizio& i : tutte.indizi()) f.foto |= i.chi != ParteProva::patto && i.chiave.rfind("foto", 0) == 0;
+        }
+    }
+    f.voto_base = m.voto_base(g == G::guerra_convenzionale && f.finestra_mancata, f.sconfinato || f.caccia_in_aria || f.foto);
     f.civili = m.civili_colpiti(), f.protetti = m.siti_protetti_colpiti();
     f.regole_standard = v.regole().standard();
     // le prove: tutte per la tensione, quelle del gradino per il voto
@@ -155,8 +174,13 @@ FattiVolo raccogli_fatti(const Missione& m, const VoloProva& v, Gradino g, doubl
     {
         double prima = m.t_prima_raffica();
         for (const auto& l : ra.lanci) prima = prima < 0.0 ? l.t : std::min(prima, l.t);
-        const std::vector<FuocoNato> fuoco = v.fuoco_nato();   // in ordine di tempo: la NATO, e i nostri se hanno sparato
+        // 0.87 (regola compiti_087, D67, decisione dell'utente del 25/11/2026): per l'autodifesa conta solo il fuoco dell'avversario. Fino alla
+        // 0.86 contava chiunque avesse sparato al Prizrak, anche i nostri (`fuoco_nato` li comprende dalla 0.84)
+        const bool solo_avversario = v.regole().compiti_087;
+        const std::vector<FuocoNato> fuoco = solo_avversario ? v.fuoco_avversario() : v.fuoco_nato();   // in ordine di tempo
         f.autodifesa = prima >= 0.0 && !fuoco.empty() && fuoco.front().t < prima;
+        if (solo_avversario && !f.autodifesa && prima >= 0.0)
+            if (const std::vector<FuocoNato> nostri = v.fuoco_dei_nostri(); !nostri.empty()) f.fuoco_solo_dei_nostri = nostri.front().t < prima;
     }
     // la zona delle operazioni: dove sono scoppiate le bombe, i proietti e i missili finiti a terra
     if (g == G::guerra_limitata && d.conflitto.zona.size() >= 3) {
