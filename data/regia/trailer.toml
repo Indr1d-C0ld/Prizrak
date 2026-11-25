@@ -1,0 +1,505 @@
+# Il trailer della 0.88 (F17): un montaggio tagliato sul brano dell'utente (MOPOK 022, 228 s, fuori dal repository in pre_assets/musica_video/).
+# Si gira e si monta con tools/video/trailer.py. Ogni inquadratura dura da una battuta del brano a un'altra: `battute = [da, a]`, con le battute
+# contate da tools/video/trailer.py seguendo i battiti (il brano accelera piano da 128 a 130 al minuto); la prima comincia a 0 s, `a = -1` è la fine.
+# Frasi di 8 battute dalla 4 (7,8 s); pause del brano alle battute 35, 73–74, 89–91 e dalla 115.
+# Le inquadrature del motore (volo, replay, missione, opzioni, cartello) sono quelle di engine/app/regia.hpp; il trailer le gira più lunghe di 1,2 s
+# e ne taglia le dissolvenze, così i tagli cadono netti sulla cassa. `intera = true` tiene le dissolvenze (il primo e l'ultimo cartello).
+# `foto`: un'istantanea delle consegne (prova_a_mano/consegne, fuori dal repository), con una lenta spinta in avanti.
+# `etichetta`: «TITOLO|riga», in inglese, montata in basso a sinistra.
+
+# ── Apertura ──────────────────────────────────────────────────────────────
+[[scena]]
+tipo = "cartello"
+battute = [0, 2]
+intera = true
+intestazione = "TOP SECRET · COPY No. 1"
+titolo = "17 OCTOBER 1986"
+sottotitolo = "CENTRAL GERMANY"
+
+[[scena]]
+tipo = "cartello"
+battute = [2, 4]
+titolo = "THE INNER BORDER"
+sottotitolo = "THE MOST WATCHED LINE ON EARTH · NOBODY FIRES FIRST"
+
+# ── Il teatro ─────────────────────────────────────────────────────────────
+[[scena]]
+battute = [4, 6]
+da = [50.62, 10.03, 3000, 90]
+ora = 11
+vista = "carta"
+etichetta = "THE THEATRE|360 × 367 km of Central Germany, both sides of the border, as it was in 1986."
+
+[[scena]]
+battute = [6, 8]
+da = [50.47, 9.98, 350, 60]
+ora = 17.3
+vista = "esterna2"
+comandi = "quota"
+etichetta = "REAL TERRAIN|The Rhön, the Fulda Gap, forests, rivers and towns where they really are."
+
+[[scena]]
+battute = [8, 10]
+da = [50.64, 9.80, 150, 95]
+ora = 17.5
+vista = "esterna1"
+comandi = "quota"
+
+[[scena]]
+battute = [10, 12]
+da = [50.11, 8.50, 500, 80]
+ora = 22.5
+vista = "frontale"
+comandi = "quota"
+etichetta = "NIGHT|City lights, moon and stars, red cabin lighting."
+
+# ── La base che non esiste ────────────────────────────────────────────────
+[[scena]]
+battute = [12, 14]
+da = [50.80483, 10.82588, 0, 60]
+ora = 17.4
+a_terra = true
+vista = "esterna3"
+etichetta = "OBJECT «SOSNA»|A base that does not exist."
+
+[[scena]]
+battute = [14, 16]
+da = [50.80483, 10.82588, 0, 60]
+ora = 17.4
+a_terra = true
+vista = "frontale"
+blocco = true
+foglio = 2
+etichetta = "THE KNEEBOARD|Checklists and cards on your knee."
+
+[[scena]]
+battute = [16, 18]
+da = [50.80483, 10.82588, 0, 60]
+ora = 17.4
+a_terra = true
+vista = "esterna3"
+comandi = "decollo"
+prima = 20
+
+[[scena]]
+battute = [18, 20]
+da = [50.80483, 10.82588, 0, 60]
+ora = 17.4
+a_terra = true
+vista = "frontale"
+comandi = "decollo"
+prima = 24
+etichetta = "TAKE-OFF|Real ground physics: brakes, rotation, gear."
+
+# ── L'aereo ───────────────────────────────────────────────────────────────
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 60
+battute = [20, 22]
+vista = "esterna"
+etichetta = "THE PRIZRAK|An experimental Soviet low-observable strike aircraft. Fictional, built from public data."
+
+[[scena]]
+battute = [22, 24]
+da = [50.30, 10.25, 2000, 230]
+ora = 11
+vista = "frontale"
+pagine = [3, -1]
+comandi = "quota"
+etichetta = "SIGNATURE|Radar cross-section by aspect and band: bays, turret and emissions give you away."
+
+[[scena]]
+battute = [24, 26]
+da = [50.30, 10.25, 2000, 230]
+ora = 15
+vista = "sensore"
+comandi = "torretta quota"
+prima = 7
+etichetta = "THE EO TURRET|TV, low-light TV and laser designator."
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 181
+battute = [26, 28]
+vista = "esterna"
+etichetta = "INTERNAL BAYS ONLY|Every weapon carried inside. Every limit a real one."
+
+# ── Gli ordini ────────────────────────────────────────────────────────────
+[[scena]]
+tipo = "missione"
+fase = "scelta"
+battute = [28, 30]
+etichetta = "FOUR LEVELS OF CONFLICT|Cold war, crisis, limited war, conventional war."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_85/nodo_85_istantanee/briefing_limitata_regole.png"
+battute = [30, 32]
+etichetta = "RULES OF ENGAGEMENT|Each level has its own: what you may hit, carry and leave behind."
+
+[[scena]]
+tipo = "missione"
+missione = "poligono_in_casa"
+fase = "briefing"
+battute = [32, 34]
+etichetta = "THE ORDER|Typed orders, the working map, the target dossier."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_86/nodo_86_istantanee/carico_fredda_avviso.png"
+battute = [34, 35]
+
+[[scena]]
+tipo = "cartello"
+battute = [35, 36]
+titolo = "NO WEAPONS"
+sottotitolo = "IN PEACETIME THE MISSION IS NOT TO BE SEEN"
+
+# ── Missioni senza bombe ──────────────────────────────────────────────────
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_87/nodo_87_istantanee/hud_frase_stazione.png"
+battute = [36, 38]
+etichetta = "MISSIONS WITHOUT BOMBS|Fly measured legs against your own radars and learn your signature."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_88/nodo_88_istantanee/debriefing_poligono_distanze.png"
+battute = [38, 40]
+etichetta = "DETECTION RANGES|Every radar, every pass, straight from the model."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_87/nodo_87_istantanee/hud_misura_tratto.png"
+battute = [40, 42]
+etichetta = "«MEASURE»|Edge toward the NATO border without crossing it. You find out afterwards."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_87/nodo_87_istantanee/debriefing_misura_distanze.png"
+battute = [42, 44]
+
+# ── Chi guarda ────────────────────────────────────────────────────────────
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 172
+battute = [44, 46]
+vista = "frontale"
+etichetta = "THE ENEMY WATCHES|I-HAWK, TPS-43E and listening posts, with radar equations and terrain masking."
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 176
+velocita = 2
+battute = [46, 48]
+vista = "divina"
+etichetta = "WHO SAW YOU|Every beam, every track, on the god's-eye map."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/correzione_0841/correzione_0841_istantanee/nato_fotografa_da_sotto.png"
+battute = [48, 50]
+etichetta = "INTERCEPTORS|NATO and Warsaw Pact pairs scramble, close in and photograph."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/correzione_0842/correzione_0842_istantanee/cabina_segnale_riconosciuto.png"
+battute = [50, 52]
+etichetta = "INTERCEPT SIGNALS|Rock your wings, answer on 121.5, or say nothing at all."
+
+# ── Ordini in volo e cielo vivo ───────────────────────────────────────────
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_88/nodo_88_istantanee/hud_ordine_richiamo.png"
+battute = [52, 54]
+etichetta = "ORDERS IN FLIGHT|Authenticated with the code of the day. A false order must not be obeyed."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_88/nodo_88_istantanee/debriefing_annullata_obbedita.png"
+battute = [54, 56]
+etichetta = "SCRUBBED|Some missions are called off. Obeying is a perfect score."
+
+[[scena]]
+battute = [56, 58]
+da = [50.05, 8.60, 700, 70]
+ora = 11
+vista = "esterna2"
+comandi = "quota"
+radio = 6
+etichetta = "A LIVING SKY|Airliners on 1986 timetables, training flights, scrambles and faults."
+
+[[scena]]
+battute = [58, 60]
+da = [50.05, 8.60, 700, 70]
+ora = 11
+vista = "frontale"
+comandi = "quota"
+radio = 6
+etichetta = "THE RADIO|English in the West, German and Russian in the East."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_88/nodo_88_istantanee/carta_allarme_generale.png"
+battute = [60, 62]
+etichetta = "THEATRE EVENTS|A general alert, a false alarm, a cover squadron at your base. All from the seed."
+
+[[scena]]
+battute = [62, 64]
+da = [50.40, 9.90, 1500, 90]
+ora = 15
+vista = "frontale"
+comandi = "quota"
+celle = [50.40, 10.10, 8, 55, 50.30, 10.25, 6, 50]
+etichetta = "WEATHER|Wind, rain, icing and thunderstorm cells on the weather radar."
+
+[[scena]]
+battute = [64, 66]
+da = [50.02, 8.38, 300, 70]
+ora = 22.5
+vista = "frontale"
+comandi = "quota"
+etichetta = "AIRFIELD LIGHTS|43 airfields lit as they were. The Sosna lights up only for you."
+
+[[scena]]
+tipo = "missione"
+fase = "briefing"
+battute = [66, 68]
+etichetta = "GROUND FORCES|Columns march on real roads; regiments and listening posts react."
+
+# ── La tensione ───────────────────────────────────────────────────────────
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/correzione_0841/correzione_0841_istantanee/patto_serie1_notte_da_vicino.png"
+battute = [68, 70]
+etichetta = "YOUR OWN SIDE|The Pact's air defence does not know you either."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_85/nodo_85_istantanee/avviso_caccia_a_sinistra_dopo.png"
+battute = [70, 72]
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_86/nodo_86_istantanee/debriefing_passaggio.png"
+battute = [72, 73]
+
+[[scena]]
+tipo = "cartello"
+battute = [73, 75]
+titolo = "ESCALATION IS FAILURE"
+sottotitolo = "IN PEACETIME NOBODY MAY EVER PROVE YOU WERE THERE"
+
+[[scena]]
+tipo = "cartello"
+battute = [75, 76]
+titolo = "IF WAR COMES"
+
+# ── La guerra: una battuta per taglio ─────────────────────────────────────
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 203
+battute = [76, 77]
+vista = "frontale"
+etichetta = "SAM ENGAGEMENT|"
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 203
+battute = [77, 78]
+vista = "esterna4"
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 184
+battute = [78, 79]
+vista = "frontale"
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 186
+battute = [79, 80]
+vista = "sensore"
+etichetta = "LASER-GUIDED|"
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 190
+battute = [80, 81]
+vista = "esterna"
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_81/nodo_81_istantanee/esterna_lancio_trapezio.png"
+battute = [81, 82]
+etichetta = "AIR-TO-AIR|"
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_81/nodo_81_istantanee/hud_r73_zona.png"
+battute = [82, 83]
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_79/nodo_79_istantanee/hud_vpu_dorozhka.png"
+battute = [83, 84]
+etichetta = "THE GUN|"
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 196
+battute = [84, 85]
+vista = "esterna"
+
+[[scena]]
+battute = [85, 86]
+da = [50.5, 10.0, 1500, 90]
+ora = 12
+kmh = 950
+vista = "frontale"
+comandi = "tira"
+prima = 4
+etichetta = "THE PILOT'S BODY|"
+
+[[scena]]
+battute = [86, 87]
+da = [50.5, 10.0, 1200, 90]
+ora = 12
+vista = "esterna2"
+guasti = "fuoco1 idr1"
+comandi = "quota"
+etichetta = "DAMAGE IN STAGES|"
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_77/nodo_77_istantanee/tv_cercatore_kh29t.png"
+battute = [87, 88]
+
+[[scena]]
+battute = [88, 89]
+da = [50.5, 10.0, 400, 90]
+ora = 12
+vista = "esterna2"
+comandi = "eiezione quota"
+prima = 1
+etichetta = "EJECTION|"
+
+[[scena]]
+tipo = "cartello"
+battute = [89, 92]
+titolo = "EVERYTHING IS EVIDENCE"
+sottotitolo = "EVERY WITNESS · EVERY TRACK · EVERY WRECK"
+
+# ── Il conto ──────────────────────────────────────────────────────────────
+[[scena]]
+tipo = "missione"
+fase = "debriefing"
+pagina = 0
+battute = [92, 94]
+etichetta = "THE DEBRIEFING|Every detection, launch and hit on a timeline."
+
+[[scena]]
+tipo = "missione"
+fase = "debriefing"
+pagina = 5
+battute = [94, 96]
+etichetta = "DENIABILITY|What the other side holds decides your grade."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_86/nodo_86_istantanee/debriefing_fredda.png"
+battute = [96, 98]
+etichetta = "GRADED BY THE LEVEL|The same bomb: a disaster in the cold war, the job in open war."
+
+[[scena]]
+tipo = "foto"
+foto = "prova_a_mano/consegne/nodo_88/nodo_88_istantanee/debriefing_annullata_ignorata.png"
+battute = [98, 100]
+etichetta = "OBEDIENCE|Ignore a genuine recall and it is on your record."
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 100
+velocita = 4
+battute = [100, 102]
+vista = "divina"
+etichetta = "REPLAY|Every flight recorded bit for bit, forever the same."
+
+[[scena]]
+tipo = "opzioni"
+scheda = 3
+battute = [102, 104]
+etichetta = "YOUR RULES|Real limits by default. Everything adjustable."
+
+[[scena]]
+battute = [104, 106]
+da = [50.55, 10.4, 300, 250]
+ora = 12
+vista = "frontale"
+comandi = "quota"
+tubo = 3
+etichetta = "THE LOOK OF 1990|640 × 480, 256 colours, period monitors."
+
+[[scena]]
+battute = [106, 108]
+da = [50.55, 10.4, 300, 250]
+ora = 12
+vista = "frontale"
+comandi = "quota"
+tubo = 5
+
+# ── Il rientro ────────────────────────────────────────────────────────────
+[[scena]]
+battute = [108, 110]
+da = [50.75, 10.72, 350, 60]
+ora = 17.4
+vista = "frontale"
+comandi = "guida"
+etichetta = "COMING HOME|Glide path, markers, drag chute."
+
+[[scena]]
+battute = [110, 112]
+da = [50.75, 10.72, 350, 60]
+ora = 17.4
+vista = "esterna3"
+comandi = "guida"
+
+[[scena]]
+tipo = "replay"
+nastro = "porta_aperta.prz"
+t = 360
+battute = [112, 114]
+vista = "esterna"
+
+[[scena]]
+battute = [114, 116]
+da = [50.64, 9.80, 150, 95]
+ora = 17.6
+vista = "esterna2"
+comandi = "quota"
+
+# ── Chiusura ──────────────────────────────────────────────────────────────
+[[scena]]
+tipo = "cartello"
+battute = [116, 118]
+intera = true
+titolo = "IF THEY SEE YOU"
+
+[[scena]]
+tipo = "cartello"
+battute = [118, -1]
+intera = true
+titolo = "PRIZRAK"
+sottotitolo = "YOU WERE NEVER HERE"
+testo = "A COLD WAR STEALTH SIMULATION · VERSION 0.88"
